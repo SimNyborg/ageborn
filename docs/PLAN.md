@@ -266,3 +266,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-11-27: no post (narration credits), tenth day. Plan unchanged.
 - 2026-11-28: no post (narration credits), eleventh day. Plan unchanged.
 - 2026-11-29: no post (narration credits), twelfth day. Plan unchanged.
+- 2026-11-30: weekly review (docs/weekly-2026-11-30.md). No post for 13 days; followers 160. Plan unchanged.
