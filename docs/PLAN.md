@@ -67,6 +67,10 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 
 ## Owner notes (direction that overrides the numbers)
 
+- 2026-12-02: from now on the narrator is a lightly flirty, interesting female voice (replaces Steve). Picked
+  ElevenLabs "Annika - Warm, Witty & Conversational" (j08RBkJwvXYv5AZ961JE), with teasing/playful tags in the
+  script; the explicit "girlfriend" voices were too intimate for a game account.
+
 - 2026-11-12: fewer battle videos; more development of graphics, animation and fun-making design choices, rotating the ages.
 
 - 2026-11-10: no subtitles in Reels; more developer-dilemma videos (two concrete options, viewers pick A or B).
@@ -270,3 +274,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-01: no post (narration credits), 14th day. Plan unchanged.
 - 2026-12-02: no post, 15th day. A narration attempt on 12-01 waited for an approval nobody gave; credit status unknown.
   Followers fell to 158. Plan unchanged; waiting on the owner (approve a narration, or Kokoro).
+- 2026-12-02: owner asked for a video with a new female voice. DV21 narration with Annika refused: still 31 credits
+  (needs 441), so the credits did not renew on 12-01.
