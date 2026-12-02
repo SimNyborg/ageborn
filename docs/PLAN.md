@@ -268,3 +268,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-11-29: no post (narration credits), twelfth day. Plan unchanged.
 - 2026-11-30: weekly review (docs/weekly-2026-11-30.md). No post for 13 days; followers 159. Plan unchanged.
 - 2026-12-01: no post (narration credits), 14th day. Plan unchanged.
+- 2026-12-02: no post, 15th day. A narration attempt on 12-01 waited for an approval nobody gave; credit status unknown.
+  Followers fell to 158. Plan unchanged; waiting on the owner (approve a narration, or Kokoro).
