@@ -276,3 +276,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   Followers fell to 158. Plan unchanged; waiting on the owner (approve a narration, or Kokoro).
 - 2026-12-02: owner asked for a video with a new female voice. DV21 narration with Annika refused: still 31 credits
   (needs 441), so the credits did not renew on 12-01.
+- 2026-12-03: no post (credits), 16th day. Plan unchanged.
