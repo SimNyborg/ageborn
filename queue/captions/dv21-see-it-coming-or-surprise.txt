@@ -1,0 +1,4 @@
+Devlog #21: see it coming, or be surprised? 🎁
+A design choice I made for the capsules in my game. Option A: you only find out what's inside at the very end. Option B: you watch the capsule climb tier by tier, and every perfect hit pushes it higher. I went with B. Would you have picked the same? A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign
