@@ -280,3 +280,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-04: no post (credits), 17th day. Plan unchanged.
 - 2026-12-04 evening: owner asked for DV21 now with Annika; both ElevenLabs connectors are the same account, still 31
   credits. Owner screenshot: Creator plan, renews 2026-12-05. DV21 goes out on 12-05 (morning run, retry 14:00 local).
+- 2026-12-05: credits had not renewed at 08:47 or 14:00 local (still 31); the 20:15 retry waited for an approval a
+  worker restart closed. DV21 edit, caption and meta are done (reels/dv21.mjs); only the narration is missing.
