@@ -18,8 +18,9 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     scale), `S/review/dipboard.py` and `S/review/dipstats.py` (the dip runs);
   - dev servers: after on 8170, before on 8171 (`tools/art/serveTree.mjs`, caches in `S/review/vite-cache-*`; PIDs in
     `S/review/logs/serve-*.pid`).
-- Done: item 1 scored; item 2 measured (first batch). Next: item 2 with the aim line, the sweep (item 4), then fix 2
-  on production builds under throttling.
+- Done: items 1-3 judged (verdicts below). In progress: item 4 (sweep: down-aimed flyers, damage marks).
+- Note for reruns: `vite preview` must be started with `cd` outside the backgrounded list, or `$!` is a subshell
+  and the server survives its kill (it happened once; stopped by exact PID afterwards).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -111,6 +112,58 @@ and steadiness and should be fixed in this round:
   `*_cycle.png`, `rifle_gamescale_shots.png`), the logs `S/review/frames/{dip,aimgs}_*_{before,after}/aim.json`.
 
 ### 3. Runtime fix 2, the opening bases (d9c16bf)
+
+Method: production builds of both trees (`vite build`, base `/ageborn/`, served by `vite preview`), a fresh browser
+context per run (cold cache), CDP CPU 4x and network 1.6 Mbps down / 150 ms RTT (and 12 Mbps / 40 ms), phone 844 x 390
+at DPR 2 (one desktop pair). The page boots under the throttle (Stone and Bronze, about 22 s), then the dev hook asks
+for `quickBattle('standard.medieval')` (and `short.modern`); a sampler reads every ~50 ms the battle view's bases
+(pending, alpha, mounts), the provider's live stand-in count, the countdown and the clock. Times are from the ask; the
+battle screen is up at about 1.2-1.6 s. Script `S/review/fix2.mjs`, results `S/review/fix2/*/summary.json`,
+`samples.json`, `responses.json`, screenshots `shot_*.jpg`.
+
+| Run | Before (live): what the lane shows | After: what the lane shows |
+|---|---|---|
+| Medieval, 1.6 Mbps (1) | stand-ins 1.6 → 38.5 s, then the bases | **no base 1.4 → 18.6 s**, stand-ins 18.6 → 36.2 s, then the bases |
+| Medieval, 1.6 Mbps (2) | stand-ins 2.1 → 37.3 s | **no base 1.2 → 18.5 s**, stand-ins → 36.7 s |
+| Medieval, 1.6 Mbps (3) | stand-ins 1.7 → 36.3 s | no base 1.2 → 4.2 s, the bases fade in (no stand-in) |
+| Modern, 1.6 Mbps | stand-ins 1.6 → 4.2 s | **no base 1.3 → 18.3 s**, stand-ins → 33.0 s |
+| Medieval, desktop, 1.6 Mbps | stand-ins 1.5 s → past the run's 26 s | **no base 1.2 → 18.6 s**, stand-ins → past 26 s |
+| Medieval, 12 Mbps / 40 ms | stand-ins 1.5 → 2.4 s | no base 1.6 → 3.0 s, fade in to 3.3 s (no stand-in) |
+
+In every slow run the art wait gives up at 15.4-15.7 s ("3"), and the clock runs at 18.0-18.6 s.
+
+- **Fast connection: the fix works as meant.** About 1.4 s of an empty slot during the art wait, then the real base
+  fades in over 0.4 s, well before the countdown; no stand-in flash (live: 0.9 s of stand-ins, then a cross-fade).
+- **Slow connection: worse than live.** In 4 of 5 slow runs the lane shows no base for about 17 s: the whole art wait
+  and the whole "3, 2, 1, Fight!" countdown. No keep, no flag, no torch; the HUD is fully up meanwhile (both bases'
+  bars at 100%, the cards, Council and Evolve, the clock frozen at 12:30), so it reads as **broken** (the base is
+  missing), not as loading. At "Fight!" the stand-ins pop in anyway (the art wait gave up, as the commit intends) and
+  stay until the real bases land at 33-37 s, as in live. Turrets: no mount markers in either tree until the battle
+  runs (a pending base has no mounts, live's stand-in shows none either during the wait), so no difference there.
+- **Cause: asked first, loaded last.** The base sheet's JSON arrives at 1.3-1.7 s, but its 42-44 KB PNG lands at
+  32-37.5 s in 6 of 8 slow runs, after about 6-7 MB of unit sheets. World and unit sheets both load through Pixi
+  `Assets.load`, whose image workers (4 here, `navigator.hardwareConcurrency`) take the newest request first
+  (`WorkerManager._next` pops its queue). Asking for the base before the decks now puts its PNG at the bottom of
+  that stack; in live it was asked after the decks and sometimes landed early (2.7 s in the Modern run). The same
+  holds for VS's `prefetchMatch`, which asks for the base sheet with the unit sheets and waits at most 8 s.
+
+**Verdict, fix 2: not as shipped. S1 ask before this release (or ship without d9c16bf):**
+
+- **S1-a, bound the empty slot.** If the opening base sheet is not in about 1.5 s after the battle screen is up, draw
+  the stand-in as live did (then cross-fade when the sheet lands). A slow load is then never worse than live, and a
+  fast one keeps the clean fade-in.
+- **S2-b, load the bases first for real.** Make the two opening base sheets (about 45 KB each) load before the decks'
+  unit sheets: start the hold's unit requests once the base sheets are in (or after about 1 s), or load world sheet
+  images outside Pixi's newest-first worker queue (`preferWorkers: false` for them, or a plain `fetch` plus
+  `createImageBitmap`). At 1.6 Mbps and 150 ms the base would then land in well under a second, so the stand-in of
+  S1-a would rarely show. Do the same in `prefetchMatch` for VS. Acceptance: at 1.6 Mbps / 150 ms / CPU 4x, the
+  base PNG in under 2 s in 5 of 5 runs, both Medieval and Modern.
+- Optional (nit) for the rare long wait: instead of nothing or the code stand-in, a soft interim in the base slot
+  (a dust or haze bank at the base's footprint that the base fades in over), presentation only and a few KB.
+- Crumble and collapse after a pending opening work: the player's own Medieval base, made from the sheet after a
+  pending start, goes through 66/33/12% and collapses as live (`S/review/fix2/own_crumble_pair.png`).
+- Evidence: `S/review/fix2/medieval_phone_wait.png` (live's stand-in vs the empty slot at 6 s; both at 18.3 s),
+  `medieval_phone_timeline.png`, `fast12_open.png`, `crumble_after.png`.
 
 ### 4. Regression sweep
 
