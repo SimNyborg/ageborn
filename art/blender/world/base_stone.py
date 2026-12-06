@@ -43,10 +43,7 @@ FIRE_CORE = "#FFF0CC"
 FIRE_OUT = "#E9823A"
 CRACK = "#3E362F"
 CHIP = "#B2A08A"
-STRATA_LT = "#A89682"     # world wave A: the lit ledges and the dark seams of the crag's strata
-STRATA_DK = "#5E554B"
-
-LIP = "#D6C7A9"           # world wave A: the big light chips on the calm faces
+STRATA_LT = "#A89682"     # world wave A: the stones that show through the grass caps
 
 DEPTHS = [-40, -24, -40, -24]
 CAVE = (-104.0, -44.0)
@@ -83,35 +80,104 @@ def _bed_z(x, z0, xc, rx, sag):
     return z0 - sag * (1.0 - u * u)
 
 
-def _ledges(face, rig, rnd, beds, boxes, joint="body"):
-    """Strata ledges along `beds` [(x0, x1, z0, xc, rx, sag)]: flat stones 4-12 lu long and 4-6 lu tall at gaps of
-    1.5-6 lu, standing 3-4 lu proud, laid along the rock's surface and tilted with the bed, in three tones; none whose
-    centre falls in a mount box (x0, x1, z0, z1), none that would float past a limb."""
-    tones = (STONE_LT, STRATA_LT, STONE_LT, STONE)
-    gs = {}
-    for k, (x0, x1, z0, xc, rx, sag) in enumerate(beds):
-        x = x0 + rnd.uniform(0.0, 4.0)
-        while True:
-            L = rnd.uniform(4.0, 12.0)
-            if x + L > x1:
-                break
-            cx = x + L / 2
-            cz = _bed_z(cx, z0, xc, rx, sag) + rnd.uniform(-0.8, 0.8)
-            slope = (_bed_z(cx + 1.0, z0, xc, rx, sag) - _bed_z(cx - 1.0, z0, xc, rx, sag)) / 2.0
-            ends = [face.hit(cx - L / 2, cz), face.hit(cx + L / 2, cz)]
-            missed = any((h - Vector((xx, 0.0, cz))).length < 1e-6 for h, xx in zip(ends, (cx - L / 2, cx + L / 2)))
-            # a ledge past a limb would float in the air: skip one whose ends miss the rock or turn too far round it
-            grazing = missed or abs((ends[0] - ends[1]).dot(face.view)) > L * 1.6
-            if not grazing and not any(a <= cx <= b and c <= cz <= d for a, b, c, d in boxes):
-                p = (ends[0] + ends[1]) * 0.5
-                t = tones[rnd.randrange(len(tones))]
-                d = ends[1] - ends[0]          # laid along the rock's surface (turned about z) and tilted with the bed
-                rock(gs.setdefault(t, Geo()), (p.x, p.y + 0.4, p.z), (L / 2, rnd.uniform(3.0, 4.2), rnd.uniform(2.0, 3.0)),
-                     seed=200 + 13 * k + int(cx) % 11, jag=0.12, p=3.0, cuts=3,
-                     rot=(0, -math.degrees(math.atan(slope)), math.degrees(math.atan2(d.y, d.x))))
-            x += L + rnd.uniform(1.5, 6.0)
-    for t, g in gs.items():
-        rig.part(joint, g, t, outline=0.6)
+def _smooth(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0))) if e1 != e0 else float(x >= e1)
+    return t * t * (3.0 - 2.0 * t)
+
+
+# a stratum's cross-section from its top (v 0) to its foot (v 1): it rises steeply to its crest at V_CREST (the planes
+# that face up take the top light: a lit top) and falls back to the rock over the rest (the planes that face down fall
+# past the terminator into the core shadow: a dark underside)
+V_CREST = 0.38
+V_STEPS = (0.0, 0.08, 0.17, 0.27, 0.38, 0.5, 0.62, 0.74, 0.86, 1.0)
+
+
+def _profile(v):
+    if v <= V_CREST:
+        return math.sin(0.5 * math.pi * v / V_CREST)
+    return math.cos(0.5 * math.pi * (v - V_CREST) / (1.0 - V_CREST))
+
+
+def _strata(rig, rocks, bands, boxes, yaw=BASE_YAW, step=1.5):
+    """Broad strata (the part 1 review's S2, in S1's language): each band a long, gently waving stratum laid along its
+    own boulder's face, 4-12 lu thick (uneven along it and between bands), standing 1.5-2.5 lu proud toward the camera
+    with a lit top and a dark underside, pinching out at its ends, where its boulder turns away from the view, and at
+    the turret boxes (nothing on the rock there). It replaces the rows of small ledge stones that read as dashes.
+    rocks: {key: (geo, joint, colour, xc, rx)}; bands: [(key, x0, x1, ztop, sag, T, P)] in face lu (x, z). A band is
+    cast on its own boulder only, so a boulder in front hides it as rock would, and it never leaves the silhouette
+    (it stands out along the view ray). Returns {(joint, colour): Geo} for the parts and the cracks' ray tests."""
+    from mathutils.bvhtree import BVHTree
+    view, _, _ = F._basis(yaw)
+    trees = {k: BVHTree.FromBMesh(v[0].bm) for k, v in rocks.items()}
+    out = {}
+    for k, (key, x0, x1, ztop, sag, T, P) in enumerate(bands):
+        _, joint, colour, xc, rx = rocks[key]
+        tree = trees[key]
+
+        def hit(x, z):
+            loc, nrm, _, _ = tree.ray_cast(Vector((x, 0.0, z)) - view * 80.0, view, 200.0)
+            return (loc, max(0.0, -nrm.dot(view))) if loc is not None else (None, 0.0)
+
+        def top(x):
+            return _bed_z(x, ztop, xc, rx, sag) + 0.9 * math.sin(0.06 * x + 2.1 * k)
+
+        def thick(x):
+            return T * (1.0 + 0.16 * math.sin(0.09 * x + 1.3 * k))
+
+        # samples along the band; a sample is out where the band would enter a turret box or leave its boulder
+        xs = [x0 + i * step for i in range(int((x1 - x0) / step) + 1)]
+        ok = []
+        for x in xs:
+            zt, t = top(x), thick(x)
+            inbox = any(a <= x <= b and c <= zt + 1.0 and zt - t <= d for a, b, c, d in boxes)
+            facing = [hit(x, zt - v * t)[1] for v in (0.0, 0.5, 1.0)]
+            ok.append(not inbox and min(facing) > 0.22)
+        runs, cur = [], []
+        for x, good in zip(xs, ok):
+            if good:
+                cur.append(x)
+            elif cur:
+                runs.append(cur)
+                cur = []
+        if cur:
+            runs.append(cur)
+        for run in runs:
+            xa, xb = run[0], run[-1]
+            L = xb - xa
+            if L < 18.0:
+                continue                      # a short piece would read as a dash again
+            e = min(11.0, 0.32 * L)
+            front, back = [], []
+            for x in run:
+                taper = _smooth(0.0, e, x - xa) * _smooth(0.0, e, xb - x)
+                zt = top(x)
+                t = thick(x) * (0.3 + 0.7 * taper)
+                fr, bk = [], []
+                for v in V_STEPS:
+                    loc, facing = hit(x, zt - v * t)
+                    if loc is None:
+                        loc, facing = hit(x, zt - v * t + 0.01)
+                    off = 0.35 + P * taper * _profile(v) * _smooth(0.22, 0.5, facing)
+                    fr.append(loc - view * off)
+                    bk.append(loc + view * 1.2)
+                front.append(fr)
+                back.append(bk)
+            n, m = len(front), len(V_STEPS)
+            verts = [tuple(p) for col in front for p in col] + [tuple(p) for col in back for p in col]
+            F0, B0 = 0, n * m
+            idx = lambda base, i, j: base + i * m + j      # noqa: E731
+            faces = []
+            for i in range(n - 1):
+                for j in range(m - 1):
+                    faces.append([idx(F0, i, j), idx(F0, i, j + 1), idx(F0, i + 1, j + 1), idx(F0, i + 1, j)])
+                    faces.append([idx(B0, i, j), idx(B0, i + 1, j), idx(B0, i + 1, j + 1), idx(B0, i, j + 1)])
+                for j in (0, m - 1):              # the long walls (top and foot) back to the rock
+                    faces.append([idx(F0, i, j), idx(F0, i + 1, j), idx(B0, i + 1, j), idx(B0, i, j)])
+            for i in (0, n - 1):                  # the end walls
+                for j in range(m - 1):
+                    faces.append([idx(F0, i, j), idx(B0, i, j), idx(B0, i, j + 1), idx(F0, i, j + 1)])
+            out.setdefault((joint, colour), Geo())._add(verts, faces, Matrix.Identity(4), smooth=True)
+    return out
 
 
 def build(rig, M):
@@ -182,57 +248,49 @@ def build(rig, M):
     rig.part("body", g, MOSS_LT, finish="hair")
     moss_drape(rig, "body", [(-70, -26, 170, 30), (-112, -24, 164, 18), (-18, -38, 176, 16), (-148, -12, 124, 16),
                              (-88, -24, 232, 20)], MOSS_DK, seed=3)
-    # strata: darker bands of flat stones on the foot
-    g = Geo()
-    rnd = random.Random(9)
-    for x, z in ((-160, 30), (-138, 22), (-118, 36), (-72, 30), (-60, 60), (-140, 90), (-40, 100), (-120, 118)):
-        rock(g, (x, -34 + rnd.uniform(-4, 2), z), (rnd.uniform(9, 14), 5, rnd.uniform(4, 6)), seed=int(x * z) % 97,
-             jag=0.2, p=2.6)
-    rig.part("body", g, STONE_DK)
-    # World wave A (the pilot review's S1): strata that read as rock at the base's density. Ledges 3-12 lu long and
-    # 3-6 lu tall at uneven gaps along beds that bend with each boulder's curve (the busy faces), calm faces with one
-    # big crack or two big chips between them, and nothing on the rock in the four turret boxes (45 lu either side of
-    # each mount, 75 lu up), so the turrets stand clear of the base. The base's material is all in shapes of 4 lu and
-    # more: the boulders carry no fine breakup (at 1.025 px/lu drawn 1.79x it turns to grain).
+    # World wave A (the pilot review's S1, and the part 1 review's S2): the rock reads as layered rock at the base's
+    # density. Broad strata 4-12 lu thick, each a long band that follows its boulder's curve with a lit top and a dark
+    # underside (the rows of small ledge stones and flat stones before them read as dashes or stitching at game scale),
+    # calm faces between them with one big crack each, and nothing on the rock in the four turret boxes (45 lu either
+    # side of each mount, 75 lu up), so the turrets stand clear of the base. The base's material is all in shapes of
+    # 4 lu and more: the boulders carry no fine breakup (at 1.025 px/lu drawn 1.79x it turns to grain).
+    boxes = [(m[0] - 45.0, m[0] + 45.0, m[2] - 6.0, m[2] + 75.0) for m in M]
+
+    def free(x, z):
+        return not any(a <= x <= b and c <= z <= d for a, b, c, d in boxes)
+
+    def boulder(*a, **k):
+        g_ = Geo()
+        rock(g_, *a, **k)
+        return g_
+    x0, y0, z0 = M[0]
+    rocks = {
+        "foot": (boulder((-96, 18, 54), (84, 46, 58), seed=1, jag=0.12), "body", STONE, -96, 84),
+        "lobe": (boulder((-140, 24, 70), (30, 34, 70), seed=2), "body", STONE, -140, 30),
+        "body": (boulder((-78, 14, 138), (62, 40, 50), seed=4, jag=0.14, rot=(0, -10, 0)), "body", STONE_LT, -78, 62),
+        "summit": (boulder((-68, 8, 236), (46, 36, 32), seed=5, jag=0.14), "body", STONE, -68, 46),
+        "gate": (boulder((x0 - 6, y0 + 16, z0 * 0.45), (26, 24, z0 * 0.5), seed=21, jag=0.14), "body", STONE_DK,
+                 x0 - 6, 26),
+    }
+    # (boulder, x from, x to, top z at the boulder's middle, sag, thickness T, proud P): uneven thicknesses and gaps
+    strata = _strata(rig, rocks, [
+        ("foot", -184, -38, 97, 5.0, 7.0, 1.8), ("foot", -184, -38, 76, 5.0, 10.0, 2.3),
+        ("foot", -184, -38, 52, 4.0, 5.5, 1.6), ("foot", -184, -38, 37, 4.0, 11.0, 2.4),
+        ("foot", -184, -38, 15, 3.0, 7.0, 1.8),
+        ("lobe", -174, -126, 119, 3.0, 8.0, 2.0), ("lobe", -174, -126, 101, 3.0, 11.0, 2.4),
+        ("body", -148, -86, 162, 4.0, 8.0, 2.0), ("body", -148, -86, 143, 4.0, 5.5, 1.6),
+        ("body", -148, -86, 124, 4.0, 11.0, 2.4), ("body", -148, -86, 104, 3.0, 7.0, 1.8),
+        ("summit", -118, -40, 247, 4.0, 7.0, 1.8), ("summit", -118, -40, 230, 4.0, 11.0, 2.4),
+        ("summit", -118, -40, 212, 3.0, 5.5, 1.6),
+        ("gate", -34, 26, 41, 3.0, 8.0, 2.0), ("gate", -34, 26, 23, 3.0, 11.0, 2.4)], boxes)
+    for (joint, colour), g in strata.items():
+        rig.part(joint, g, colour, outline=0)
     crag = Geo()
     rock(crag, (-96, 18, 54), (84, 46, 58), seed=1, jag=0.12)
     rock(crag, (-78, 14, 138), (62, 40, 50), seed=4, jag=0.14, rot=(0, -10, 0))
     rock(crag, (-68, 8, 236), (46, 36, 32), seed=5, jag=0.14)
     rock(crag, (-140, 24, 70), (30, 34, 70), seed=2)
     face = F.Face(rig, "body", [crag])
-    boxes = [(m[0] - 45.0, m[0] + 45.0, m[2] - 6.0, m[2] + 75.0) for m in M]
-
-    def free(x, z):
-        return not any(a <= x <= b and c <= z <= d for a, b, c, d in boxes)
-    rb = random.Random(47)
-    # (x from, x to, z, the boulder's centre x and half width, sag): the foot's left flank and the lobe beside the
-    # hide, the face over the cave's left, the body's top under the summit
-    _ledges(face, rig, rb, [
-        (-170, -134, 72, -96, 84, 5.0), (-168, -136, 88, -96, 84, 4.0), (-166, -134, 103, -140, 30, 3.0),
-        (-168, -138, 114, -140, 30, 2.5),                                           # the foot's and the lobe's left
-        (-118, -97, 104, -96, 84, 6.0), (-116, -97, 122, -78, 62, 4.0), (-116, -97, 138, -78, 62, 3.0),
-        (-114, -97, 154, -78, 62, 3.0), (-112, -97, 170, -78, 62, 2.5),             # between the hide and mount 1
-        (-74, -53, 64, -96, 84, 5.0), (-74, -53, 80, -96, 84, 4.0), (-74, -53, 96, -96, 84, 3.0),  # right of the cave
-        (-104, -56, 212, -68, 46, 4.0), (-108, -56, 227, -68, 46, 3.5)],          # the summit's foot
-        boxes)
-    g = Geo()    # big chips on the calm faces (light, 5-7 lu)
-    for x, z, s_ in ((-150, 40, 1.2), (-112, 22, 1.0), (-96, 158, 1.0), (-136, 70, 1.1), (-160, 100, 0.9),
-                     (-84, 60, 1.0), (-110, 250, 1.1), (-122, 186, 1.0)):
-        if free(x, z):
-            face.decal(g, face.hit(x, z), [(-2.8 * s_, -1.6 * s_), (2.4 * s_, -2.0 * s_), (3.0 * s_, 1.2 * s_),
-                                           (-1.6 * s_, 2.0 * s_)], 0.8)
-    rig.part("body", g, LIP, outline=0, highlight=False)
-    g = Geo()
-    for x, z in ((-150, 124), (-128, 126), (-104, 124), (-62, 172), (-40, 174), (-20, 170), (-90, 254), (-62, 256),
-                 (-44, 252), (-28, 204), (-12, 206)):
-        if not free(x, z):
-            continue
-        p = face.hit(x, z)
-        for j in range(3):
-            a = math.radians(-35 + 35 * j)
-            g.capsule((p.x + j * 1.8 - 1.8, p.y - 0.6, p.z - 1.0),
-                      (p.x + j * 1.8 - 1.8 + 3.0 * math.sin(a), p.y - 1.2, p.z + 4.6 - abs(j - 1)), 1.3, 0.6)
-    rig.part("body", g, MOSS_DK, outline=0.4)
     g = Geo()    # one big crack on each calm face (the crumble adds its own breaks)
     for pts in ([(-142, 50), (-138, 41), (-142, 32), (-139, 24)], [(-108, 96), (-102, 88), (-105, 79)],
                 [(-84, 70), (-80, 61), (-83, 52)], [(-118, 262), (-112, 254), (-115, 246)],
@@ -247,6 +305,8 @@ def build(rig, M):
             rock(g, (x, y, z), (r * 1.4, r, r * 0.7), seed=70 + k, jag=0.15, p=2.6, cuts=3)
     rig.part("body", g, STRATA_LT, outline=0.6)
     crag.bm.free()
+    for g_, *_ in rocks.values():
+        g_.bm.free()
     # chunks that break off
     g = Geo()
     rock(g, (-120, -28, 150), (16, 14, 14), seed=11, jag=0.2)
