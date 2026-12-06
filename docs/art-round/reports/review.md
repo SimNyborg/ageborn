@@ -95,10 +95,10 @@ weapon's angle (clip aim plus lean, through the body) minus the shot's line, at 
   at a hovering target. The Ion Ranger and Pulse Trooper still alternate (their attack_b has no aimed variant), now 0
   ↔ +14 instead of −14 ↔ +14.
 
-**Verdict, fix 1: PASS for the release, with an S2 ask.** It is net better than live: the dip held the weapon in the
-ground for a third to more than half of the time between anti-air shots, which read as broken; the new fault lasts
-only the shot (about 0.3 s each) and still points up at the flyer. But it is a visible regression in shot alignment
-and steadiness and should be fixed in this round:
+**Verdict, fix 1: PASS for the release, with an S2 ask.** It is net better than live: the dip held the weapon under
+level for 0.7-4.1 s of each 7 s run (10-58% of the time), pointing into the ground at a flyer, which reads as broken;
+the new fault is confined to the shot's own frames and the weapon still points up at the flyer. But it is a visible
+regression in shot alignment and steadiness and should be fixed in this round:
 
 - **S2 ask (render/visuals, presentation only).** Let an aimed variant lean against its own way on its aimed frames
   only, and keep `aimedLean`'s one-way clamp for its base-pose frames (its first and last frames, which are the base
