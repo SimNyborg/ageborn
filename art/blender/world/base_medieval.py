@@ -117,8 +117,10 @@ def keep_face(rig, joint, boxes):
         while x < x_r - qr - 10.0:
             x += rnd.uniform(12.0, 26.0)
             edges.append(min(x, x_r - qr))
-        if edges[-1] < x_r - qr:
+        if edges[-1] < x_r - qr - 8.0:
             edges.append(x_r - qr)
+        else:                       # (no sliver of a block beside the right quoin)
+            edges[-1] = x_r - qr
         edges.append(x_r)
         for k, (a, b) in enumerate(zip(edges, edges[1:])):
             if not _free(boxes, a, b, za, zb):
@@ -284,6 +286,10 @@ def build(rig, M):
     g = Geo()
     for x, z, r in ((bx0 - 18, bz0 - 12, 4.0), (bx0 + 16, bz0 - 12, 3.4), (bx0 + 18, bz0 + 8, 3.0), (bx0 - 16, bz0 + 12, 3.2)):
         g.blob((x, KY - KD - 3.0, z), (r, 2.6, r * 0.8), p=2.6)
+    # (world wave B: broken ashlar ends jutting from the rim, the fresh breaks a step lighter)
+    for x, z, w, h in ((bx0 - 9, bz0 + 17.5, 6.0, 2.6), (bx0 + 12, bz0 + 12.5, 5.0, 2.8), (bx0 + 19, bz0 - 2, 2.6, 5.0),
+                       (bx0 + 4, bz0 - 17.5, 6.0, 2.4)):
+        box(g, (x, KY - KD - 3.2, z), (w, 2.4, h), p=4, cuts=2)
     rig.part("breach", g, STONE_LT, outline=0.5)
 
     # the keep: core, plinth, string courses and a crenellated fighting top

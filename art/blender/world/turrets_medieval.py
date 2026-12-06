@@ -417,8 +417,16 @@ def cauldron_fire(f):
 
 
 # -- Trebuchet: a long throwing arm with a hinged counterweight and a sling ------------------------
+# World wave B: the limestone plinth on its sill; the A-frames shod in iron at their feet and bound with rope where
+# their legs cross under the axle; the arm's sling end wrapped; the counterweight box in planks with its front painted
+# in two tones (a team panel under a team-dark saltire: the team was 3.5% of the turret, a strip on the box).
+TB_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+            IRON: "iron", STEEL: "iron", ROPE: "cloth", STONE: "stone", STONE_LT: "stone", STONE_DK: "stone",
+            MOSS_M: "fur", "#6B5647": "leather", "team": "cloth"}
+
+
 def trebuchet_build(rig):
-    castle_plinth(rig, r=17, h=7)
+    castle_plinth_wb(rig, r=17, h=7, seed=7)
     g = Geo()
     for y in (-8, 8):
         g.capsule((-14, y, 7), (0, y, 36), 2.4, 2.0)
@@ -426,6 +434,15 @@ def trebuchet_build(rig):
     g.capsule((-14, -8, 8), (-14, 8, 8), 1.8).capsule((14, -8, 8), (14, 8, 8), 1.8)
     g.capsule((-7, -8, 21), (7, -8, 21), 1.5)
     rig.part("mount", g, WOOD)
+    g = Geo()                                           # iron shoes on the legs' feet
+    for y in (-8, 8):
+        for sx in (-1, 1):
+            p0 = (sx * 13.4, y, 8.2)
+            p1 = (sx * 12.3, y, 10.6)
+            g.lathe([(2.4, 0.0), (2.85, 0.4), (2.85, 2.2), (2.4, 2.6)], p0, p1, segs=12)
+    rig.part("mount", g, IRON, finish="metal", outline=0.4)
+    for y in (-8, 8):                                   # rope bound round both legs under the axle
+        KW.wraps(rig, "mount", (0, y, 30.4), (0, y, 33.0), 3.3, 2, ROPE, w=0.6, outline=0.3)
     g = Geo()
     for x, z in ((-7, 21), (7, 21), (0, 36)):
         g.sphere((x, -9.8, z), 1.1, cuts=2)
@@ -438,19 +455,31 @@ def trebuchet_build(rig):
     for x in (-8.0, 14.0, 28.0):
         g.lathe([(2.6, 0), (3.0, 0.4), (3.0, 1.4), (2.6, 1.8)], (x, 0, 36), (x + 1, 0, 36), segs=12)
     rig.part("arm", g, IRON, finish="metal", outline=0.4)
+    KW.wraps(rig, "arm", (21.0, 0, 36), (25.0, 0, 36), 2.1, 3, ROPE, w=0.6, outline=0.3)
     # the counterweight box hangs on a hinge at the back end (it swings and stays upright)
     rig.joint("cw", "arm", (-16, 0, 36))
     g = Geo()
     box(g, (-17, 0, 27), (7.5, 6.5, 6.8), p=5)
     rig.part("cw", g, WOOD)
+    g = Geo()                                           # plank seams on its near and lane faces
+    for x in (-21.6, -12.4):
+        box(g, (x, -6.62, 26.5), (0.4, 0.3, 3.4), p=4, cuts=1)
+    for y in (-2.4, 2.4):
+        box(g, (-9.42, y, 26.5), (0.3, 0.4, 3.4), p=4, cuts=1)
+    rig.part("cw", g, WOOD_DK, outline=0, highlight=False)
     g = Geo()
     box(g, (-17, 0, 30.5), (8.2, 7.2, 1.2), p=5)
     box(g, (-17, 0, 22.4), (8.2, 7.2, 1.2), p=5)
     g.capsule((-16, 0, 36), (-17, -6.6, 32), 0.9).capsule((-16, 0, 36), (-17, 6.6, 32), 0.9)
     rig.part("cw", g, IRON, finish="metal", outline=0.5)
     cwf = Geo()
-    box(cwf, (-17, -6.8, 26.5), (5, 0.6, 3.2), p=4, cuts=2)
+    box(cwf, (-17, -6.75, 26.4), (3.9, 0.5, 3.6), p=4, cuts=2)
     rig.part("cw", cwf, team=True, outline=0.4)
+    g = Geo()
+    for s in (-1, 1):
+        g.slab([(-17 - 3.6 * s - 0.9, 30.0), (-17 - 3.6 * s + 0.9, 30.0), (-17 + 3.6 * s + 0.9, 22.8),
+                (-17 + 3.6 * s - 0.9, 22.8)][::(1 if s > 0 else -1)], -7.4, 0.3)
+    look.team_part(rig, "cw", g, outline=0)
     g = Geo()
     for x, z in ((-19.5, 25.0), (-15.0, 27.5), (-18.0, 28.5)):
         g.sphere((x, -5.0, z + 4.0), 2.4, cuts=2)
@@ -492,24 +521,53 @@ TREBUCHET_OVERLAYS = {"fire": {
 
 
 # -- Honk Ballista: a big ballista loaded with an angry goose --------------------------------------
+# World wave B: the limestone plinth on its sill, iron collars on the post; the stock's groove and iron bands, the
+# butt painted in two tones; the arms capped in iron and bound at the centre; the goose's feathers in clumps, a
+# team-dark girth strap over the team harness, a dark brim on its kettle hat.
+HB_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+            IRON: "iron", STEEL: "iron", GOLD: "gold", ROPE: "cloth", MOSS_M: "fur", GOOSE: "fur", GOOSE_DK: "fur",
+            "team": "cloth"}
+
+
 def honk_build(rig):
-    castle_plinth(rig, r=16, h=9)
+    castle_plinth_wb(rig, r=16, h=9, seed=9)
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 18), 4, bevel=0.5)
     rig.part("mount", g, WOOD_DK)
     g = Geo()
+    for z0 in (11.0, 15.6):
+        g.lathe([(4.1, -0.2), (4.55, 0.3), (4.55, 1.3), (4.1, 1.8)], (0, 0, z0), (0, 0, z0 + 1.0), segs=14)
+    rig.part("mount", g, IRON, finish="metal", outline=0.4)
+    g = Geo()
     box(g, (4, 0, 21), (20, 4, 2.6), p=5)
     rig.part("head", g, WOOD)
     g = Geo()
+    box(g, (8.0, -0.3, 23.5), (13.0, 1.5, 0.35), p=4, cuts=2)              # the groove along the top
+    rig.part("head", g, WOOD_DK, outline=0)
+    g = Geo()
+    for x in (-4.0, 20.0):
+        g.lathe([(4.1, 0), (4.5, 0.4), (4.5, 1.4), (4.1, 1.8)], (x, 0, 21), (x + 1, 0, 21), segs=12)
+    rig.part("head", g, IRON, finish="metal", outline=0.4)
+    g = Geo()
     box(g, (-13, 0, 21), (5, 4.4, 4), p=5)
     rig.part("head", g, team=True)
+    g = Geo()
+    box(g, (-10.6, 0, 21), (1.2, 4.55, 4.15), p=4, cuts=2)
+    look.team_part(rig, "head", g, outline=0.3)
     rig.joint("limbs", "head", (16, 0, 22))
     g = Geo()
     for s in (-1, 1):
         g.capsule((16, 0, 22), (9, s * 26, 25), 2.6, 1.6)
     rig.part("limbs", g, WOOD_DK)
     g = Geo()
+    for s in (-1, 1):
+        g.sphere((9.1, s * 25.6, 25.0), 1.9, cuts=2)
     box(g, (16, 0, 22), (2.8, 4.4, 2.8), p=4, cuts=2)
+    rig.part("limbs", g, IRON, finish="metal", outline=0.4)
+    KW.wraps(rig, "limbs", (15.4, -7.6, 22.4), (14.8, -5.0, 22.6), 2.4, 2, ROPE, w=0.55, outline=0.3)
+    KW.wraps(rig, "limbs", (14.8, 5.0, 22.6), (15.4, 7.6, 22.4), 2.4, 2, ROPE, w=0.55, outline=0.3)
+    g = Geo()
+    box(g, (16, 0, 22), (2.9, 1.6, 2.9), p=4, cuts=2)
     rig.part("limbs", g, GOLD, finish="metal", outline=0.5)
     rig.joint("string", "head", (0, 0, 24))
     g = Geo()
@@ -523,6 +581,9 @@ def honk_build(rig):
     g = Geo().lathe([(6.2, 0), (6.6, 0.4), (6.6, 2.2), (6.2, 2.6)], (3, 0, 25.5), (4, 0, 31.5), segs=16,
                     squash=(1.0, 1.0))
     rig.part("goose", g, team=True, outline=0.4)
+    g = Geo().lathe([(5.7, -0.7), (6.25, -0.3), (6.25, 0.9), (5.7, 1.3)], (7.4, 0, 28.0), (8.4, 0, 28.0), segs=16,
+                    squash=(1.0, 0.95))
+    look.team_part(rig, "goose", g, outline=0.3)                  # (a team-dark girth strap over the harness)
     rig.joint("wing", "goose", (4, -5, 30))
     g = Geo().blob((0, -5.6, 29.5), (6.4, 1.8, 3.6), p=2.1, rot=(0, -14, 0))
     for k in range(3):
@@ -555,8 +616,9 @@ def honk_build(rig):
     rig.part("gneck", g, PUPIL, highlight=False, outline=0)
     g = Geo().blob((15.4, 0, 42.2), (4.4, 4.2, 2.8), p=2.4)
     g.clip((0, 0, 41.8), (0, 0, -1))
-    g.lathe([(0, -0.4), (5.8, -0.4), (6.2, 0.0), (5.8, 0.4), (0, 0.4)], (15.4, 0, 42.0), segs=18)
     rig.part("gneck", g, STEEL, finish="metal", outline=0.5)
+    g = Geo().lathe([(0, -0.4), (5.8, -0.4), (6.2, 0.0), (5.8, 0.4), (0, 0.4)], (15.4, 0, 42.0), segs=18)
+    rig.part("gneck", g, IRON, finish="metal", outline=0.5)        # (a dark brim under the steel crown)
 
 
 def honk_idle(f):
@@ -592,21 +654,40 @@ HONK_OVERLAYS = {"fire": {
 
 
 # -- Springald (W3 Medieval wave, CONTENT_PLAN 5.3): a torsion bolt-thrower that skewers a line -------
+# World wave B: the limestone plinth on its sill, iron collars on the post; the frame painted in two tones (team-dark
+# corner irons), the torsion bundles twisted in ridges, the trough's groove, a rope drum on the winch.
+SP_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+            IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
+
+
 def springald_build(rig):
-    castle_plinth(rig, r=16)
+    castle_plinth_wb(rig, r=16, h=10, seed=11)
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 20), 3.4, bevel=0.5)
     rig.part("mount", g, WOOD_DK)
+    g = Geo()
+    for z0 in (11.2, 17.2):
+        g.lathe([(3.5, -0.2), (3.95, 0.3), (3.95, 1.3), (3.5, 1.8)], (0, 0, z0), (0, 0, z0 + 1.0), segs=14)
+    rig.part("mount", g, IRON, finish="metal", outline=0.4)
     # head: a square timber frame with two twisted-rope torsion bundles, a long trough
     g = Geo()
     box(g, (-2, 0, 23), (13, 4.0, 2.4), p=5)            # the trough (stock)
     rig.part("head", g, WOOD)
     g = Geo()
+    box(g, (-3.0, -0.3, 25.2), (9.5, 1.5, 0.35), p=4, cuts=2)               # its groove
+    rig.part("head", g, WOOD_DK, outline=0)
+    g = Geo()
     box(g, (8, 0, 28), (3.0, 9.0, 7.0), p=5)            # the frame
     rig.part("head", g, team=True)
+    g = Geo()                                           # (two tones: team-dark irons on the frame's near corners)
+    for z in (22.4, 33.6):
+        box(g, (8, -9.15, z), (3.15, 0.35, 1.5), p=4, cuts=2)
+    look.team_part(rig, "head", g, outline=0.3)
+    prof = [(0.0, 0.0), (2.0, 0.0)] + [(2.55 if k % 2 else 2.1, 1.0 * k) for k in range(1, 16)] + [(2.0, 16.0),
+                                                                                                    (0.0, 16.0)]
     g = Geo()
     for y in (-6.0, 6.0):
-        g.capsule((8, y, 20.0), (8, y, 36.0), 2.2)      # torsion bundles (rope)
+        g.lathe(prof, (8, y, 20.0), (8, y, 36.0), segs=12)      # torsion bundles (twisted rope)
     rig.part("head", g, ROPE, outline=0.5)
     g = Geo()
     for y in (-6.0, 6.0):
@@ -630,6 +711,8 @@ def springald_build(rig):
         a = math.radians(60 * k)
         g.capsule((-14 - 5 * math.cos(a), -4.5, 23 - 5 * math.sin(a)), (-14 + 5 * math.cos(a), -4.5, 23 + 5 * math.sin(a)), 0.9)
     rig.part("winch", g, WOOD_DK, outline=0.4)
+    g = Geo().lathe([(1.5, 0.0), (2.1, 0.3), (2.1, 2.1), (1.5, 2.4)], (-14, -3.9, 23), (-14, -1.5, 23), segs=12)
+    rig.part("winch", g, ROPE, outline=0.3)
     # the big spear-bolt (iron head, parchment fletching)
     rig.joint("bolt", "head", (-6, 0, 28.5))
     g = Geo().capsule((-6, 0, 28.5), (20, 0, 28.5), 1.3)
@@ -664,16 +747,33 @@ SPRINGALD_OVERLAYS = {"fire": {
 
 
 # -- Grapple Crane (W3 Medieval wave): a swinging boom that hooks a Heavy and winches it back ---------
+# World wave B: the limestone plinth on its sill; the mast and boom banded in iron; the housing's iron corners and the
+# rope coiled on the drum; the counterweight sack tied with a team-dark cord and patched; the hook's iron with a lit
+# edge; the pennant in two tones.
+GC_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+            IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
+
+
 def crane_build(rig):
-    castle_plinth(rig, r=16)
+    castle_plinth_wb(rig, r=16, h=10, seed=13)
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 36), 3.0, bevel=0.5)       # the mast
     rig.part("mount", g, WOOD_DK)
     g = Geo()
+    for z0 in (12.0, 22.0, 31.6):
+        g.lathe([(3.1, -0.2), (3.55, 0.3), (3.55, 1.3), (3.1, 1.8)], (0, 0, z0), (0, 0, z0 + 1.0), segs=14)
+    rig.part("mount", g, IRON, finish="metal", outline=0.4)
+    g = Geo()
     box(g, (-8, 4, 15), (4.0, 3.4, 4.6), p=5)           # the winch drum housing
     rig.part("mount", g, WOOD)
+    g = Geo()
+    for sx in (-1, 1):
+        box(g, (-8 + sx * 3.5, 4, 15), (0.7, 3.55, 4.75), p=4, cuts=2)
+    rig.part("mount", g, IRON, finish="metal", outline=0.3)
     rig.joint("drum", "mount", (-8, -0.2, 15))
-    g = Geo().capsule((-8, -1.0, 15), (-8, 8.0, 15), 3.4)
+    prof = [(0.0, 0.0), (3.0, 0.0)] + [(3.4 if k % 2 else 3.0, 1.0 * k) for k in range(1, 9)] + [(3.0, 9.0),
+                                                                                                  (0.0, 9.0)]
+    g = Geo().lathe(prof, (-8, -1.0, 15), (-8, 8.0, 15), segs=14)
     rig.part("drum", g, ROPE, outline=0.5)
     g = Geo()
     for k in range(2):
@@ -683,8 +783,17 @@ def crane_build(rig):
     # head: the boom (pivots on the mast top), a team counterweight sack, the rope and the hook
     g = Geo().capsule((-14, 0, 36), (24, 0, 44), 2.0, 1.5)
     rig.part("head", g, WOOD)
+    g = Geo()
+    for x in (-6.0, 8.0, 18.0):
+        z = 36 + 8 * (x + 14) / 38
+        g.lathe([(1.7, 0), (2.1, 0.3), (2.1, 1.1), (1.7, 1.4)], (x, 0, z), (x + 0.98, 0, z + 0.21), segs=12)
+    rig.part("head", g, IRON, finish="metal", outline=0.4)
     g = Geo().blob((-14, 0, 33), (5.0, 4.4, 5.4), p=2.2)
     rig.part("head", g, team=True)
+    g = Geo()                                           # (two tones: a team-dark cord round its neck and a patch)
+    g.lathe([(2.6, -0.5), (3.2, 0.0), (2.6, 0.5)], (-14, 0, 36.6), (-14, 0, 36.7), segs=14)
+    g.blob((-15.6, -3.9, 31.6), (2.2, 0.6, 1.9), p=3.0)
+    look.team_part(rig, "head", g, outline=0.3)
     g = Geo()
     g.lathe([(2.4, -0.6), (2.8, 0), (2.4, 0.6)], (0, 0, 39), (0, 0.1, 39), segs=12)
     rig.part("head", g, IRON, finish="metal", outline=0.4)
@@ -696,9 +805,11 @@ def crane_build(rig):
     for a, b in zip(pts, pts[1:]):
         g.capsule((a[0], 0, a[1]), (b[0], 0, b[1]), 1.1)
     rig.part("line", g, IRON, finish="metal", outline=0.5)
-    # a team pennant on the boom tip
+    # a team pennant on the boom tip, its fly's edge in team-dark
     ban = Geo().slab([(22, 46), (14, 47), (16, 50), (14, 53), (22, 52)], 0.0, 0.9)
     rig.part("head", ban, team=True, outline=0.5)
+    g = Geo().slab([(16.6, 46.8), (14, 47), (16, 50), (14, 53), (16.6, 52.6), (18.2, 50.0)], -0.6, 0.3)
+    look.team_part(rig, "head", g, outline=0)
 
 
 def crane_idle(f):
@@ -740,3 +851,7 @@ TURRETS = [
 # world wave B: the items brought to the detail standard (look_world.opt_in; the others render as before)
 LW.opt_in(TURRETS[0], CN_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], PC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[2], TB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[3], HB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[4], SP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], GC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)

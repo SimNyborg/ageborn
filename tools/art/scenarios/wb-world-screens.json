@@ -1,0 +1,59 @@
+{
+ "bases_medieval_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_medieval_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_medieval_motion_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": false,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "snaps": 6,
+  "everyMs": 170,
+  "tags": [
+   "before",
+   "after"
+  ]
+ }
+}
