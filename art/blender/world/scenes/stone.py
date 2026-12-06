@@ -320,13 +320,13 @@ def sm_props():
     fire = _scr((SM_FIRE[0], SM_FIRE[1], SM_FIRE[2] + 3), SM_MID_E)
     wx, wy, wt, wb, ww = SM_FALLS
     falls = _scr((wx, wy - 2.0, wt), SM_MID_E)
-    crow = fauna.bird(body="#433C3A", wing="#342E2C", beak="#5A4E44", span=12, size=0.85)
+    crow = fauna.bird_v(body="#433C3A", wing="#342E2C", tip="#2A2524", span=26, size=0.85)   # world wave A part 2: the gull-wing M
     cx, cy = SM_CROWS
     ring = [[i * 2, round(cx + 84 * math.cos(math.pi * i / 3)), round(cy + 18 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("flame", "mid", _flame, [{f"f{f}": {"show": True}} for f in range(4)], (22, 30, 2), fire[1], outline=False),
         PaintedProp("falls", "mid", _falls_shimmer, 4, ax=0.5, ay=0.0, ppl=1.2),
-        Prop("crow", "mid", crow, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("crow", "mid", crow, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
         Prop("hunt", "mid", fauna.hunter(size=1.0), [fauna.walker_pose(f) for f in range(4)], (34, 34, 3), SM_WALK_Y),
         Prop("aur", "far", fauna.aurochs(size=0.95), [fauna.walk4_pose(f, swing=16, bob=0.6, head=2.0) for f in range(4)], (76, 42, 3), SM_HERD_Y),
         Prop("calf", "far", fauna.aurochs(size=0.62, hide="#7A6250", horn="#D8CCB4"), [fauna.walk4_pose(f, swing=18, bob=0.6) for f in range(4)], (54, 30, 3),
@@ -441,11 +441,11 @@ def gv_far(st, P):
     # (rows 4-6.5) and one bergschrund under the col that bows the other way.
     gcd, gcw = pt.g(GV["crevasse"], outline=0.0, highlight=False), pt.g(GV["ice_deep"], outline=0.0, highlight=False)
 
-    def crack_arc(t0, bow, n, u_lo=-0.86, u_hi=0.86, w=1.2, fill=0.86):
+    def crack_arc(t0, bow, n, u_lo=-0.86, u_hi=0.86, w=1.2, fill=0.86, r=rnd):
         span = (u_hi - u_lo) / n
         for k in range(n):
-            u0 = u_lo + k * span + rnd.uniform(0.0, 0.1) * span
-            u1 = u0 + span * rnd.uniform(fill - 0.1, fill)
+            u0 = u_lo + k * span + r.uniform(0.0, 0.1) * span
+            u1 = u0 + span * r.uniform(fill - 0.1, fill)
             gap, wall = [], []
             for q in range(9):
                 u = u0 + (u1 - u0) * q / 8
@@ -459,10 +459,17 @@ def gv_far(st, P):
                 gcw.capsule(wall[q], wall[q + 1], w * 1.6 * s, w * 1.6 * s)
                 gcd.capsule(gap[q], gap[q + 1], w * s, w * s)
 
-    for t0 in (1.15, 2.3, 3.45):
-        crack_arc(t0, 1.8, 2)
-    for t0, n in ((4.5, 3), (4.95, 4), (5.4, 3), (5.85, 4), (6.3, 3)):
-        crack_arc(t0, 1.1, n, w=1.1, fill=0.72)
+    # world wave A part 2 (the audit's 5.2 Scenes note: the crevasse bands read as stripes): the chevrons' spacing,
+    # bow, width and count vary by 20-35% from one to the next instead of repeating; they draw from their own random
+    # stream, and the strip's stream skips the draws the even rows took, so everything after them is unchanged
+    crnd = random.Random(53)
+    for t0, bow, n, w in ((1.0, 2.1, 2, 1.45), (2.42, 1.45, 3, 0.95), (3.3, 1.9, 2, 1.25)):
+        crack_arc(t0, bow, n, w=w, r=crnd)
+    for t0, bow, n, w, fill in ((4.42, 1.3, 3, 0.85, 0.72), (4.78, 0.85, 5, 1.35, 0.66), (5.38, 1.2, 2, 1.0, 0.8),
+                                (5.72, 1.0, 4, 1.3, 0.7), (6.32, 1.3, 3, 0.9, 0.75)):
+        crack_arc(t0, bow, n, w=w, fill=fill, r=crnd)
+    for _ in range(2 * (3 * 2 + 3 + 4 + 3 + 4 + 3)):
+        rnd.random()
     crack_arc(8.55, -0.6, 2, -0.74, 0.74, w=1.4, fill=0.92)
     # a rock island (nunatak) in the basin and the medial moraine it trails down the ice to the snout
     gm, gm2 = pt.g(GV["rock_dk"], outline=0.3), pt.g(GV["rock"], outline=0.3)
@@ -536,11 +543,15 @@ def gv_far(st, P):
             rx, h = 16 + k * 3, 30 + k * 7
             kit.peak(grd, gs2, p_[0], p_[1] + 4, p_[2] - h * 0.5, rx, h, seed=700 + k + (side > 0) * 20, snow=0.7, jag=0.24, squash=0.6)
         gsg = pt.g(mixc(GV["snow"], GV["rock"], 0.12), outline=0.0, highlight=False)
+        # (world wave A part 2: the gullies' spacing and width vary by 20-35%, not evenly 1.15 apart)
+        steps = (0.0, 0.85, 1.45, 0.82, 1.5, 0.9, 1.38) if side < 0 else (0.0, 1.42, 0.8, 1.48, 0.88, 1.35, 0.84)
+        widths = (1.0, 1.28, 0.78, 1.2, 0.8, 1.3, 0.92) if side < 0 else (1.25, 0.8, 1.3, 0.76, 1.22, 0.9, 1.1)
         for k in range(7):
-            t = 0.6 + k * 1.15 + rnd.uniform(-0.2, 0.2)
+            t = 0.6 + sum(steps[:k + 1]) + rnd.uniform(-0.2, 0.2)
             pts = [kit.loft_point(wrows, t - q * 0.09, -side * (0.05 + q * 0.16)) for q in range(6)]
             for q, (a, b) in enumerate(zip(pts, pts[1:])):
-                gsg.capsule((a[0], a[1] - 1, a[2] + 0.6), (b[0], b[1] - 1, b[2] + 0.6), 2.2 - q * 0.25, 2.0 - q * 0.25)
+                gsg.capsule((a[0], a[1] - 1, a[2] + 0.6), (b[0], b[1] - 1, b[2] + 0.6), (2.2 - q * 0.25) * widths[k],
+                            (2.0 - q * 0.25) * widths[k])
     kit.peak(gr2, gs2, 214, 360, 40, 120, 190, seed=11, snow=0.62, jag=0.2, squash=0.5)
     kit.peak(gr2, gs2, 612, 366, 40, 118, 176, seed=12, snow=0.6, jag=0.2, squash=0.5)
     kit.peak(gr2, gs2, 1200, 420, 40, 210, 250, seed=13, snow=0.58, jag=0.2, squash=0.55)
@@ -666,13 +677,13 @@ def _flame(rig):
 
 def gv_props():
     fire = _scr((GV_FIRE[0], GV_FIRE[1], GV_FIRE[2] + 3), GV_MID_E)
-    eagle = fauna.bird(body="#5E4E44", wing="#4E4038", belly="#7A6658", beak="#D8B060", span=16, size=1.3)
+    eagle = fauna.bird_v(body="#6E5C50", wing="#4E4038", tip="#3A2F28", span=34, size=1.3)   # world wave A part 2
     cx, cy = GV_EAGLE
     ring = [[i * 3, round(cx + 96 * math.cos(math.pi * i / 3)), round(cy + 20 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("mam", "far", fauna.mammoth(size=1.25), [fauna.walk4_pose(f) for f in range(4)], (100, 52, 3), GV_HERD_Y),
         Prop("calf", "far", fauna.mammoth(size=0.85, fur="#7A6050"), [fauna.walk4_pose(f) for f in range(4)], (72, 38, 3), GV_HERD_Y),
-        Prop("eagle", "far", eagle, [fauna.bird_pose(f) for f in range(5)], (60, 30, 30), GV_EAGLE[1]),
+        Prop("eagle", "far", eagle, [fauna.bird_v_pose(f) for f in range(5)], (60, 30, 30), GV_EAGLE[1]),
         Prop("flame", "mid", _flame, [{f"f{f}": {"show": True}} for f in range(4)], (22, 30, 2), fire[1], outline=False),
     ]
     sprites = [
@@ -894,14 +905,14 @@ def _grass_clump(rig):
 def ss_props():
     cx, cy, cz = SS_CAT
     cat = _scr((cx - 4, cy - 4, cz - 2), SS_MID_E)
-    vulture = fauna.bird(body="#4E4440", wing="#3E3632", belly="#6E625A", beak="#C8B090", span=17, size=1.1)
+    vulture = fauna.bird_v(body="#5E544E", wing="#3E3632", tip="#2E2826", span=34, size=1.1)   # world wave A part 2
     ring = [[i * 3, round(700 + 100 * math.cos(math.pi * i / 3)), round(-252 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     g1 = _scr((150, 44, 40), SS_MID_E)
     plist = [
         Prop("cat", "mid", fauna.sabretooth(size=1.45), [{"tail": {"r": a}} for a in (0, 14, 26, 10)], (64, 36, 4), cat[1]),
         Prop("grass", "mid", _grass_clump, [_grass_sway(f) for f in range(3)], (60, 40, 3), g1[1]),
         Prop("deer", "mid", fauna.giant_deer(size=1.15), [fauna.walk4_pose(f, swing=14, bob=0.5, head=2.0) for f in range(4)], (70, 56, 3), SS_DEER_Y),
-        Prop("vulture", "far", vulture, [fauna.bird_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
+        Prop("vulture", "far", vulture, [fauna.bird_v_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
         PaintedProp("devil", "far", lambda i: fauna.dust_devil(i, w=46, h=164), 4, ax=0.5, ay=1.0, ppl=0.9),
     ]
     sprites = [

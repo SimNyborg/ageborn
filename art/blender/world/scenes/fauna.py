@@ -65,6 +65,41 @@ def bird_pose(f):
     return {"wn": {"rx": -a}, "wf": {"rx": a}, "body": {"z": bob}}
 
 
+def bird_v(body="#4A4248", wing="#3A3438", tip=None, span=24.0, size=1.0):
+    """A bird seen head-on against the sky, the gull-wing "M" (world wave A part 2; the audit's F9: the side view's
+    fan tail and fin-like wing read as a fish at scene scale): a small oval body with its head on top, and each wing
+    two segments on their own joints, the arm from the shoulder to the wrist and the hand from the wrist to the tip
+    (`tip`, a darker hand on gulls), so the flap bends it from a V through the M. `span` is tip to tip at rest."""
+    def build(rig):
+        s = size
+        arm, hand = span * 0.2 * s, span * 0.27 * s
+        rig.joint("body", "all", (0, 0, 0))
+        rig.part("body", Geo().blob((0, 0, -0.3 * s), (1.7 * s, 1.6 * s, 2.3 * s), p=2.0, taper=(0.8, 1.0)), body,
+                 outline=0.5)
+        rig.part("body", Geo().sphere((0, -0.5 * s, 2.2 * s), 1.25 * s, cuts=3), body, outline=0.4)
+        for side, nm in ((-1, "l"), (1, "r")):
+            sx = side * 1.2 * s
+            rig.joint(f"arm_{nm}", "body", (sx, 0, 0.6 * s))
+            g = Geo().blob((sx + side * arm * 0.5, 0, 0.6 * s), (arm * 0.6, 1.1 * s, 1.35 * s), p=2.3,
+                           taper=(1.0, 0.85))
+            rig.part(f"arm_{nm}", g, wing, outline=0.4)
+            rig.joint(f"hand_{nm}", f"arm_{nm}", (sx + side * arm, 0, 0.6 * s))
+            g = Geo().blob((sx + side * (arm + hand * 0.48), 0, 0.6 * s), (hand * 0.56, 0.85 * s, 1.0 * s), p=2.2,
+                           taper=(1.0, 0.55))
+            rig.part(f"hand_{nm}", g, tip or wing, outline=0.4)
+    return build
+
+
+def bird_v_pose(f):
+    """bird_pose's five frames for bird_v: up (a V), mid stroke (the M), down, mid stroke, and a glide (a shallow M).
+    The arm turns about the shoulder and the hand about the wrist, in the screen plane."""
+    arm = [46, 16, -24, 4, 9][f]
+    hand = [10, -36, -14, -40, -17][f]
+    bob = [-0.7, 0.0, 0.8, 0.2, 0.0][f]
+    return {"arm_l": {"r": -arm}, "arm_r": {"r": arm}, "hand_l": {"r": -hand}, "hand_r": {"r": hand},
+            "body": {"z": bob}}
+
+
 # -- herd animals ---------------------------------------------------------------------------------
 def mammoth(fur="#6E5646", fur_dk="#5A4638", tusk="#E8DEC8", size=1.0):
     """A woolly mammoth facing right: a domed head with a long trunk, curling tusks, a high shoulder
