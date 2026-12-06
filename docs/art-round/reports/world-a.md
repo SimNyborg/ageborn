@@ -12,7 +12,7 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`.
 | 2. The 22 decorations | done, installed, atlas rebuilt | ef86ffe |
 | 3. The Stone base skins | done, installed with kits and thumbnails | ee1cf34 |
 | 4. The Bronze base skins | done, installed with kits and thumbnails | 7602333 |
-| 5. The scene birds and Glacier Valley | rendered and installed (five scenes), checks.json green, frame time measured; captures running | - |
+| 5. The scene birds and Glacier Valley | done, installed (five scenes), checks.json green, frame time measured, captured | (this commit) |
 | 6. The code flocks (`silhouettes.ts`) | paths generated (`S/world-a/flocks/gen.py`), tests pass; captures running (a base framing: the default one shows no sky) | - |
 | 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | scenario files written (`wa-world-2.json`, `wa-world-2-screens.json`) | - |
 
@@ -149,3 +149,81 @@ clean.
 
 Evidence: `S/world-a/ld/bk_zig_ba.png`, `bk_acro_colo_ba.png` (shipped beside after at game scale, with Bronze
 turrets), `S/world-a/renders/thumbs2/thumbs-2x.png`.
+
+## 5. The scene birds and Glacier Valley
+
+**Birds.** `fauna.bird_v` (`scenes/fauna.py`) is the gull-wing "M" seen head-on: an oval body with a round head, each
+wing an arm and a pointed hand on their own joints, the hands a step darker (the tips). Its five flap frames keep the
+scenes' frame order (wings up in a V, mid stroke, down, mid stroke, the flat glide), so the sprites' frame lists and
+paths are unchanged. It replaces the side view (`fauna.bird`, which read as a fish: a fan tail and a fin-like wing)
+in the five scenes: Stone's classic crows (span 26 lu, size 0.85), Glacier Valley's eagle (34, 1.3), Sabre Savanna's
+vultures (34, 1.1), Aegean Harbour's gulls (white, grey wings, dark tips; 27, 1.0) and City Siege's crows (26, 0.9).
+The other ages' scenes keep `fauna.bird` and were not re-rendered; for the later waves, ten scenes still fly the side
+view: Medieval's classic, Misty Moor and Harbour Town, Gunpowder's classic and Treasure Cove (the parrot), Industrial's
+Viaduct Gorge and Zeppelin Docks, Modern's classic, Desert Airbase and Monsoon River.
+
+**Glacier Valley.** The audit's note (round 3 nit 5, "Glacier Valley's regular crevasses"; the brief: the bands read as
+stripes). The eight crevasse rows on the ice (three on the tongue, five in the icefall) were evenly spaced, equally
+bowed and equally wide; now spacing, bow, width and count change by 20-35% from row to row (the tongue's rows 1.42 and
+0.88 apart where they were 1.15; the icefall's 0.36-0.60 where they were 0.45; bows 0.85-2.1, widths 0.85-1.45, 2-5
+dashes a row). They draw from their own random stream, and the strip's stream skips the draws the even rows took, so
+nothing else in the strip moves. The fourteen snow gullies on the valley walls, evenly 1.15 apart, now step 0.8-1.5
+apart and vary 0.76-1.3 in width.
+
+**Checks.** `scenes/checks.json` rewritten (`sizes.py --write`: OK). Totals of 110 KB: classic 92.2 -> 91.9 KB, Glacier
+Valley 100.9 -> 100.8, Sabre Savanna 91.5 -> 91.4, Aegean Harbour 72.8 -> 72.4, City Siege 85.7 -> 85.7; props atlases
+within 14 KB; colour rule at most 1.07% on a strip (Sabre Savanna's mid, unchanged) of 2%. The scene, backdrop and
+cosmetics tests pass. The base skin thumbnails were rebuilt (`base_thumbs.py`): the Stone tiles stand on the classic
+scene's thumbnail, whose crow changed (14 px a tile); 64.5 KB of 70.
+
+**Frame time** (`S/world-a/ft/ft_m5.json`, `ft_m5_ab.json`; `S/world-a/ft/ft.mjs`: the sandbox's real-sim battle, bot
+against bot, phone 844 x 390 at DPR 2, CPU 4x, 15 s windows after a warm-up, the two trees alternating). Means in ms
+(median, p95):
+
+| Scene | before: origin/main 9183c2c | after | A/B: HEAD export (all but this milestone) | after |
+|---|---|---|---|---|
+| Stone classic | 56.1 (50, 92) | 60.7 (67, 100) | 59.4 (50-67, 92), 4 runs | 63.2 (50-67, 108) |
+| Glacier Valley | 79.5 (83, 108) | 84.4 (83, 117) | 92.8 (83, 138), 4 runs | 90.6 (83-100, 129) |
+| Sabre Savanna | 84.8 (83, 117) | 84.2 (83, 117) | - | - |
+| Aegean Harbour | 91.7 (83, 133) | 90.7 (83, 125) | - | - |
+| City Siege | 97.2 (83-100, 133) | 91.9 (83-100, 117) | - | - |
+
+The change is pixels only: the same sprites and frames, the same draw calls, the props atlases no larger (the
+classic's 192 x 300 -> 192 x 296). The runs swing by up to 30% within one tree (the classic's HEAD runs 54-71 ms), and
+the medians sit on the same 16.7 ms steps; Stone classic's +4 ms in the means is inside that spread, and Glacier
+Valley, which has the same code flocks and the bigger bird, moved the other way. Frame time holds.
+
+**Seen at game scale** (`tools/art/scenarios/wa-world-2.json`, the `wa2_scene_*` scenarios: both halves in the
+scene, a camera of the battle's width over the birds' loop, phone and desktop, 7 frames 0.5 s apart; boards
+`S/world-a/ld/birds/wa2_scene_*.png`, before above after with x2 crops; `gv_eagle_phone.png`): the crows, vultures,
+eagle and gulls read as birds in every flap frame, where the side views read as fish or blobs; the eagle soars broad
+and flat over the ice, the gulls keep their dark wing tips on the pale sky, the City Siege crows read dark on the walls.
+The glacier's crevasse rows no longer read as stripes; they still read as crevasses.
+
+My scores (before -> after; the birds and the glacier, SS MAT SHD OUT READ MOT): Stone classic's crows 2.5 2.8 2.8 3.0
+2.2 3.0 -> 3.6 3.3 3.3 3.5 3.9 3.6; Glacier Valley 3.0 3.0 3.3 3.3 2.8 3.0 -> 3.6 3.4 3.4 3.5 3.8 3.6 (the eagle and
+the ice); Sabre Savanna's vultures 2.5 2.8 2.8 3.0 2.2 3.0 -> 3.5 3.3 3.3 3.5 3.8 3.5; Aegean Harbour's gulls 2.4 2.8
+2.8 2.8 2.0 3.0 -> 3.5 3.4 3.3 3.4 3.7 3.6; City Siege's crows 2.5 2.8 2.8 3.0 2.2 3.0 -> 3.5 3.3 3.3 3.5 3.8 3.6.
+
+## 6. The code flocks
+
+`bd.bird` and its flap frames `bd.bird.f0`-`f5` in `src/visuals/backdrops/silhouettes.ts` (the orchestrator's approved
+`src` change), path data only. Each frame is the head-on gull wing: an oval body (3 x 3.8 lu) with a round head (2 lu),
+each wing an arm and a pointed hand, 20.8-22.6 lu tip to tip; f0 wings up in a V, f1 mid stroke (an M), f2 down, f3 mid
+stroke, f4 rising, f5 the flat glide (the frame order the drift logic plays: f0-f4 flapping, f5 gliding). Part ids,
+the white zone, the alphas (a translucent trailing edge at 0.55 on the raised frames, the body at 1, the wings at 0.9)
+and the layers per frame are unchanged, so `lighting.ts`, the tints and the drift do not change. The single drifting
+bird some grounds add (`bd.bird`) takes the glide. Generated by `S/world-a/flocks/gen.py`.
+
+Where they show: the flocks fly 420-520 lu up. A phone's battle view shows about 275 lu of sky, so never them; a
+desktop's shows about 500, its top 95 under the HUD's top bar, so they cross the top edge. The capture director's
+default framing (900 lu wide) shows no sky either, so my first flock captures had no flocks in them; the evidence uses
+a base framing 1,400 lu wide (no HUD, the ground at 78%: about 610 lu of sky).
+
+Checks: the backdrop, scene and silhouette tests pass (tests/integrity + src/visuals/test 3912 passed, 1 skipped);
+typecheck and lint clean. Captures: `wa2_flock_<age>_desktop` for the six ages with birds (Future flies drones and
+Cosmic star-mantas, untouched), before and after, five frames 2 s apart; boards `S/world-a/ld/birds/wa2_flock_*.png`
+and `S/world-a/ld/flocks/flock_crops_all.png` (x2 crops of every age, before above after). Before: white or dark fish
+with fan tails and fins in every age. After: birds in a loose V, each in its own phase of the flap (V, M, down, glide),
+light on Bronze's and Gunpowder's skies, dark on the others; the drift and the tints are unchanged. My scores (the
+flocks, all six ages alike): 2.2 2.5 2.5 3.0 2.0 3.0 -> 3.6 3.2 3.2 3.5 3.9 3.6.

@@ -4,17 +4,17 @@
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0019,
-   "thumb.webp": 0.0004
+   "thumb.webp": 0.0002
   },
   "sizes": {
    "back.webp": 4020,
    "far.webp": 22390,
-   "layers.json": 2336,
+   "layers.json": 2252,
    "mid.webp": 33222,
-   "props.webp": 7738,
-   "thumb.webp": 4806
+   "props.webp": 7394,
+   "thumb.webp": 4860
   },
-  "total": 74512
+  "total": 74138
  },
  "bronze.bronze_city_siege": {
   "rule": {
@@ -26,12 +26,12 @@
   "sizes": {
    "back.webp": 4044,
    "far.webp": 32420,
-   "layers.json": 2316,
+   "layers.json": 2315,
    "mid.webp": 32794,
-   "props.webp": 11018,
-   "thumb.webp": 5184
+   "props.webp": 10948,
+   "thumb.webp": 5196
   },
-  "total": 87776
+  "total": 87717
  },
  "bronze.classic": {
   "rule": {
@@ -366,12 +366,12 @@
   "sizes": {
    "back.webp": 4260,
    "far.webp": 23144,
-   "layers.json": 3056,
+   "layers.json": 3053,
    "mid.webp": 47932,
-   "props.webp": 11282,
-   "thumb.webp": 4724
+   "props.webp": 10994,
+   "thumb.webp": 4702
   },
-  "total": 94398
+  "total": 94085
  },
  "stone.glacier_valley": {
   "rule": {
@@ -382,30 +382,30 @@
   },
   "sizes": {
    "back.webp": 4952,
-   "far.webp": 34250,
-   "layers.json": 2472,
+   "far.webp": 34018,
+   "layers.json": 2461,
    "mid.webp": 46288,
-   "props.webp": 8704,
-   "thumb.webp": 6702
+   "props.webp": 8754,
+   "thumb.webp": 6746
   },
-  "total": 103368
+  "total": 103219
  },
  "stone.sabre_savanna": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0107,
-   "thumb.webp": 0.0011
+   "thumb.webp": 0.0008
   },
   "signatureAlpha": 0.366,
   "sizes": {
    "back.webp": 4392,
    "far.webp": 23132,
-   "layers.json": 3004,
+   "layers.json": 2998,
    "mid.webp": 45044,
-   "props.webp": 13492,
-   "thumb.webp": 4646
+   "props.webp": 13450,
+   "thumb.webp": 4618
   },
-  "total": 93710
+  "total": 93634
  }
 }
