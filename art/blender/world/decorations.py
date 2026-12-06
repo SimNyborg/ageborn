@@ -385,7 +385,7 @@ def build_fern(rig):
     rig.part("body", g, "#8DBA5A", finish="hair", outline=0.5)
     # world wave A part 2 (the pilot review's S2 for every prop: a new shape of 4 lu or more with a clear value step at
     # about 50 px): two pale toadstools on the mound's front, a cap a clear step lighter than the fronds round it
-    shrooms = ((6.6, -5.8, 2.4, 4.8, 2.9), (10.2, -4.0, 2.0, 3.2, 2.1))
+    shrooms = ((5.8, -6.4, 2.2, 5.4, 3.5), (10.4, -4.6, 1.8, 3.8, 2.5))
     g = Geo()
     for x, y, z, h, r in shrooms:
         g.capsule((x, y, z), (x + 0.3, y, z + h), 0.42 * r, 0.34 * r, segs=8, rings=1)
@@ -614,12 +614,12 @@ def build_lion_statue(rig):
     r.part("body", g, LION_DK, outline=0.3)
     # world wave A part 2 (S2): a carved ball under the near front paw (5.4 lu, a step darker than the polished body),
     # with a groove round it
-    bx, by, bz = 8.8, -3.4, z + 2.7
+    bx, by, bz = 8.8, -3.4, z + 3.0
     g = Geo()
-    g.sphere((bx, by, bz), 2.7, cuts=3)
+    g.sphere((bx, by, bz), 3.0, cuts=3)
     r.part("body", g, LION_DK, finish="gloss", outline=0.5)
     g = Geo()
-    g.lathe([(2.55, -0.32), (2.82, -0.2), (2.82, 0.2), (2.55, 0.32)], (bx, by, bz), (bx + 0.35, by - 1.0, bz + 0.2), segs=16)
+    g.lathe([(2.85, -0.32), (3.12, -0.2), (3.12, 0.2), (2.85, 0.32)], (bx, by, bz), (bx + 0.35, by - 1.0, bz + 0.2), segs=16)
     r.part("body", g, "#9C8A66", outline=0, highlight=False)
 
 
@@ -878,12 +878,12 @@ def build_astro_statue(rig):
     rig.part("body", g, GOLD, finish="bronze", outline=0.3)
     # world wave A part 2 (S2): a little ringed planet on the plinth's front corner (5 lu, pale lilac on the dark
     # violet plinth), its ring in pale gold
-    px_, py_, pz_ = -6.2, -4.4, z + 2.3
+    px_, py_, pz_ = -6.0, -4.4, z + 2.8
     g = Geo()
-    g.sphere((px_, py_, pz_), 2.3, cuts=3)
+    g.sphere((px_, py_, pz_), 2.8, cuts=3)
     rig.part("body", g, PLANET, finish="gloss", outline=0.4)
     g = Geo()
-    torus(g, (px_, py_, pz_), 3.6, 0.42, segs=28, rsegs=6, rot=(72, 0, -18))
+    torus(g, (px_, py_, pz_), 4.3, 0.48, segs=28, rsegs=6, rot=(72, 0, -18))
     rig.part("body", g, GOLD_LT, finish="bronze", outline=0.3)
 
 
@@ -1067,12 +1067,14 @@ def build_royal_standard(rig):
     g = Geo()
     g.capsule((0.0, 1.6, 0.0), (0.0, 1.6, 58.0), 1.25, 1.1, segs=10, rings=1)
     rig.part("body", g, WOOD_DK, outline=0.5)
-    # world wave A part 2 (S2): the foot a stepped stone plinth (12 x 4 lu), its top step a clear value step lighter
+    # world wave A part 2 (S2): the foot in two steps, a light upper step on the dark lower one (5 x 2 lu over 7 x 2 lu),
+    # in about the shipped foot's outline: the banner's team share has no room for a wider shape (a team part here
+    # would add a body team frame and grow the sheet by a tenth)
     g = Geo()
-    box(g, (0.0, 1.6, 1.1), (6.0, 4.4, 1.1), p=5)
+    box(g, (0.0, 1.6, 1.0), (3.6, 3.0, 1.0), p=5)
     rig.part("body", g, GREY_DK, outline=0.4)
     g = Geo()
-    box(g, (0.0, 1.6, 3.2), (3.8, 3.2, 1.0), p=5)
+    box(g, (0.0, 1.6, 3.0), (2.5, 2.2, 1.0), p=5)
     rig.part("body", g, GREY_LT, outline=0.4)
     g = Geo()
     g.capsule((-10.4, 0.6, 50.4), (10.4, 0.6, 50.4), 0.95, segs=10, rings=1)
@@ -1193,13 +1195,15 @@ def build_neon_banner(rig):
     for zz in (8.0, 31.0, 40.0):
         g.sphere((0.0, -0.6, zz), 0.55, cuts=1)
     rig.part("body", g, glow=MAGENTA, outline=0)
-    # world wave A part 2 (S2): a holo emitter on the post (5 x 5 lu, a light housing round a mint screen)
+    # world wave A part 2 (S2): a mint display across the foot's front face (5 x 2 lu, inside the foot's outline: a new
+    # shape that adds no area beside the team banner)
     g = Geo()
-    box(g, (0.0, -0.6, 15.0), (2.5, 0.9, 2.5), p=5)
-    rig.part("body", g, POST_LT, finish="metal", outline=0.4)
-    g = Geo()
-    box(g, (0.0, -1.55, 15.1), (1.65, 0.2, 1.6), p=6, cuts=2)
+    box(g, (0.0, -3.7, 2.0), (2.5, 0.3, 0.95), p=6, cuts=2)
     rig.part("body", g, glow=MINT, outline=0)
+    g = Geo()
+    for x in (-1.3, 0.0, 1.3):
+        g.sphere((x, -4.1, 2.0), 0.42, cuts=1)
+    rig.part("body", g, glow="#E6FFF6", outline=0)
     g = Geo()
     box(g, (0.0, 0.0, 51.6), (11.6, 1.3, 1.1), p=5)
     box(g, (0.0, 1.0, 53.4), (2.4, 2.0, 1.6), p=4)
@@ -1543,13 +1547,13 @@ def build_knight_helm(rig):
     g.capsule((0.0, 1.0, 2.0), (0.0, 1.0, 28.0), 1.7, 1.5, segs=10, rings=1)
     g.capsule((-5.0, 1.0, 26.4), (5.0, 1.0, 26.4), 1.1, segs=8, rings=1)
     rig.part("body", g, WOOD, outline=0.5)
-    # world wave A part 2 (S2): a small steel heater shield hung on the stand's post (7 x 9 lu, light steel on the
-    # dark wood) with a darker rim and a boss
+    # world wave A part 2 (S2): a small heater shield hung on the stand's post (7 x 9 lu on the dark wood), its face in
+    # the side's colour inside a steel rim, a boss (the prop's small team zone grows instead of shrinking)
     rim = [(0.0, 4.6), (3.4, 4.2), (3.4, 0.8), (2.2, -2.6), (0.0, -4.8), (-2.2, -2.6), (-3.4, 0.8), (-3.4, 4.2)]
     g = Geo().slab([(px, 14.0 + pz) for px, pz in rim], -1.2, 1.0)
     rig.part("body", g, STEEL_DK, finish="metal", outline=0.4)
     g = Geo().slab([(px * 0.8, 14.2 + pz * 0.8) for px, pz in rim], -1.85, 0.5)
-    rig.part("body", g, STEEL, finish="metal", outline=0.2)
+    rig.part("body", g, team=True, outline=0.2)
     g = Geo()
     g.sphere((0.0, -2.2, 15.0), 0.95, cuts=2)
     rig.part("body", g, "#D7DCE4", finish="metal", outline=0.2)
@@ -1707,11 +1711,11 @@ def build_shield_rack(rig):
     # world wave A part 2 (S2): a steel kettle helmet hung on the right post's top (5.6 x 4 lu, light steel on the dark
     # wood), a dark band round its crown
     g = Geo()
-    g.lathe([(0.0, 3.6), (1.6, 3.4), (2.5, 2.4), (2.8, 0.9), (3.0, 0.4), (3.1, 0.0), (2.5, -0.15), (0.0, -0.1)],
-            (9.6, 1.6, 30.2), segs=18)
+    g.lathe([(0.0, 4.0), (1.8, 3.8), (2.7, 2.7), (3.0, 1.0), (3.2, 0.45), (3.3, 0.0), (2.7, -0.15), (0.0, -0.1)],
+            (8.9, 1.6, 30.2), segs=18)
     rig.part("body", g, STEEL, finish="metal", outline=0.4)
     g = Geo()
-    g.lathe([(2.55, -0.35), (2.75, -0.25), (2.75, 0.25), (2.55, 0.35)], (9.6, 1.6, 31.6), segs=18)
+    g.lathe([(2.75, -0.38), (2.98, -0.27), (2.98, 0.27), (2.75, 0.38)], (8.9, 1.6, 31.7), segs=18)
     rig.part("body", g, STEEL_DK, finish="metal", outline=0)
     g = Geo()
     for sx in (-1, 1):
@@ -2056,9 +2060,9 @@ def build_crystal_flower(rig):
     g.sphere((0.0, -2.2, hz), 2.6, cuts=3)
     rig.part("body", g, glow="#FFF4FF", outline=0)
     # world wave A part 2 (S2): crystal shards growing from the pot's rim (4-6 lu, pale on the dark pot)
-    for color, shards in ((CRYSTAL_LT, (((-5.6, -2.6, 9.4), (-8.4, -3.4, 15.2), 1.45),)),
-                          (CRYSTAL_MINT, (((-3.6, -4.4, 9.6), (-4.2, -5.2, 13.4), 1.1),
-                                          ((5.4, -3.0, 9.6), (7.6, -3.6, 13.8), 1.25)))):
+    for color, shards in ((CRYSTAL_LT, (((-5.6, -2.6, 9.2), (-9.0, -3.4, 16.6), 1.8),)),
+                          (CRYSTAL_MINT, (((-3.4, -4.4, 9.4), (-4.2, -5.4, 14.4), 1.4),
+                                          ((5.4, -3.0, 9.4), (8.2, -3.8, 15.0), 1.6)))):
         g = Geo()
         for base, tip, rr in shards:
             crystal_prism(g, base, tip, rr, twist=17.0)
