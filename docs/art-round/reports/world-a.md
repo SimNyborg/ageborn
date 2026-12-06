@@ -13,8 +13,8 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`.
 | 3. The Stone base skins | done, installed with kits and thumbnails | ee1cf34 |
 | 4. The Bronze base skins | done, installed with kits and thumbnails | 7602333 |
 | 5. The scene birds and Glacier Valley | done, installed (five scenes), checks.json green, frame time measured, captured | 4577f27 |
-| 6. The code flocks (`silhouettes.ts`) | done: paths in, tests pass, six ages captured before and after | (this commit) |
-| 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | scenario files written (`wa-world-2.json`, `wa-world-2-screens.json`) | - |
+| 6. The code flocks (`silhouettes.ts`) | done: paths in, tests pass, six ages captured before and after | 91fdfd6 |
+| 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | done: 84 capture runs before/after (20 scenarios, 22 screens), pair boards, full scores table | (this commit) |
 
 Long jobs and where they log: `S/world-a/logs/` (one log per render). Look-dev tools (not committed):
 `S/world-a/tools/wprev.py` (renders a subset of one world item's clips, no install, no checks),
@@ -176,7 +176,7 @@ within 14 KB; colour rule at most 1.07% on a strip (Sabre Savanna's mid, unchang
 cosmetics tests pass. The base skin thumbnails were rebuilt (`base_thumbs.py`): the Stone tiles stand on the classic
 scene's thumbnail, whose crow changed (14 px a tile); 64.5 KB of 70.
 
-**Frame time** (`S/world-a/ft/ft_m5.json`, `ft_m5_ab.json`; `S/world-a/ft/ft.mjs`: the sandbox's real-sim battle, bot
+**Frame time** (`S/world-a/ft/ft_m5.json`, `ft_m5_ab.json`, `aba/`; `S/world-a/ft/ft.mjs`: the sandbox's real-sim battle, bot
 against bot, phone 844 x 390 at DPR 2, CPU 4x, 15 s windows after a warm-up, the two trees alternating). Means in ms
 (median, p95):
 
@@ -189,9 +189,10 @@ against bot, phone 844 x 390 at DPR 2, CPU 4x, 15 s windows after a warm-up, the
 | City Siege | 97.2 (83-100, 133) | 91.9 (83-100, 117) | - | - |
 
 The change is pixels only: the same sprites and frames, the same draw calls, the props atlases no larger (the
-classic's 192 x 300 -> 192 x 296). The runs swing by up to 30% within one tree (the classic's HEAD runs 54-71 ms), and
-the medians sit on the same 16.7 ms steps; Stone classic's +4 ms in the means is inside that spread, and Glacier
-Valley, which has the same code flocks and the bigger bird, moved the other way. Frame time holds.
+classic's 192 x 300 -> 192 x 296). The runs swing by up to 30% within one tree (the classic's HEAD runs 54-71 ms; the
+first page a browser process loads runs slow), and the medians sit on the same 16.7 ms steps. To settle the classic's
++4 ms, an A-B-A-B run on one server swapped only the classic's props files (`S/world-a/ft/aba/`): old crows 59.1 ms
+(53.8-68.8, four samples), new crows 59.3 ms (50.2-69.2). Frame time holds in all five scenes.
 
 **Seen at game scale** (`tools/art/scenarios/wa-world-2.json`, the `wa2_scene_*` scenarios: both halves in the
 scene, a camera of the battle's width over the birds' loop, phone and desktop, 7 frames 0.5 s apart; boards
@@ -227,3 +228,78 @@ and `S/world-a/ld/flocks/flock_crops_all.png` (x2 crops of every age, before abo
 with fan tails and fins in every age. After: birds in a loose V, each in its own phase of the flap (V, M, down, glide),
 light on Bronze's and Gunpowder's skies, dark on the others; the drift and the tints are unchanged. My scores (the
 flocks, all six ages alike): 2.2 2.5 2.5 3.0 2.0 3.0 -> 3.6 3.2 3.2 3.5 3.9 3.6.
+
+## 7. The wave's evidence and my scores
+
+**Before** = origin/main 9183c2c (the live game: part 1), served from a `git archive` export (`S/world-a/before`, port
+8168); **after** = this branch's tree (port 8167). The same seeds and framings on both, at DPR 2:
+
+- `tools/art/scenarios/wa-world-2.json` (`battleCapture.mjs`, 20 scenarios): the Stone base (`wa2_st_base_*`,
+  `wa2_st_crumble_desktop_stills`: part 1's seeds 71-73, turrets and forts), the five scenes' birds
+  (`wa2_scene_<age>_<scene>_<vp>`, seeds 81-85, a camera of the battle's width over the birds' loop) and the code
+  flocks (`wa2_flock_<age>_desktop`, seeds 91-96, a base framing 1,400 lu wide).
+- `tools/art/scenarios/wa-world-2-screens.json` (`screenCapture.mjs`, 22 screens): Home, the 24 decorations three at a
+  time on Customize's live stage (`wa2_deco_1`-`8`), the Stone and Bronze bases and the six skins on the Bases page
+  (`wa2_bases_*`, `wa2_skin_*`), phone and desktop, Reduce motion on so before and after hold the same frame.
+
+Captures: `S/world-a/cap2/` and `S/world-a/scr2/` (`<name>_<tag>/`; 84 runs, no failures). Pair boards (before |
+after), all in `S/world-a/ld/`:
+- `evidence/wa2_*.png`: every scenario and screen at half size; `evidence/crop_desktop/*_crop.png`: Customize's stage at
+  full size; `evidence/wa2_st_base_phone_stills_crop.png`: the Stone base at full size (the
+  dashes before, the strata after); `evidence/skins_stage_all.png`: the six skins on the Bases page.
+- `birds/wa2_scene_*.png` and `birds/wa2_flock_*.png` (with x2 crops round the birds), `birds/gv_eagle_phone.png`,
+  `flocks/flock_crops_all.png` (the six ages' flocks, before above after).
+
+What they show: the decorations' new shapes hold at the stage's scale (the lion's ball, the knight's tabard, the owl's
+plate, the hearth stone, the sign, the wreath, the amphora, the dove, the shards), and the Stone base's strata read on
+Customize's stage and in battle (Home's island draws its own small base pictures, unchanged by this wave); the skins
+change in light and finish rather than shape, so at the Bases page's scale the step is small (the Ziggurat's
+terracotta a little duller); every bird is a bird.
+
+**My scores** (before -> after; SS MAT SHD OUT READ MOT and the mean; `S/world-a/scores/scores.py`). MOT is unchanged
+where the item's motion did not change.
+
+| Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | Note |
+|---|---|---|---|---|
+| Base | Stone base (S2) | 3.6 3.2 3.7 3.8 3.7 3.5 (3.58) | 3.8 3.6 3.9 3.8 4.0 3.5 (3.77) | held to 3.8 in spirit |
+| Decoration | Fern | 2.6 2.9 2.9 3.0 2.9 3.1 (2.90) | 3.7 3.7 3.7 3.8 3.7 3.1 (3.62) |  |
+| Decoration | Lion Statue | 2.6 2.7 2.8 3.0 2.8 2.9 (2.80) | 3.7 3.6 3.7 3.7 3.7 2.9 (3.55) |  |
+| Decoration | Knight Statue | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.8 3.8 3.7 3.8 3.9 3.1 (3.68) |  |
+| Decoration | Wise Owl | 2.9 3.1 3.1 3.2 3.2 3.1 (3.10) | 3.7 3.7 3.7 3.7 3.8 3.1 (3.62) |  |
+| Decoration | Star Walker | 3.0 3.2 3.2 3.3 3.3 3.2 (3.20) | 3.6 3.3 3.3 3.4 3.5 3.2 (3.38) | small team zone: shipped look |
+| Decoration | Hide Banner | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.4 3.1 3.0 3.2 3.2 3.1 (3.17) | small team zone: shipped look |
+| Decoration | Royal Standard | 2.9 3.1 3.1 3.2 3.1 3.2 (3.10) | 3.3 3.2 3.1 3.2 3.2 3.2 (3.20) | team banner: shipped look |
+| Decoration | Regiment Colours | 2.9 3.1 3.1 3.2 3.1 3.2 (3.10) | 3.3 3.2 3.1 3.2 3.2 3.2 (3.20) | team banner: shipped look |
+| Decoration | Neon Banner | 3.0 3.2 3.2 3.3 3.2 3.3 (3.20) | 3.4 3.3 3.2 3.3 3.3 3.3 (3.30) | team banner: shipped look |
+| Decoration | Iron Brazier | 2.8 3.0 3.0 3.0 3.0 3.2 (3.00) | 3.8 3.8 3.7 3.8 3.9 3.2 (3.70) |  |
+| Decoration | Gas Lamp | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.6 3.5 3.6 3.6 3.6 3.1 (3.50) |  |
+| Decoration | Plasma Brazier | 2.9 3.1 3.1 3.2 3.1 3.2 (3.10) | 3.6 3.6 3.6 3.6 3.6 3.2 (3.53) |  |
+| Decoration | Mammoth Tusks | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.5 3.2 3.2 3.3 3.3 3.1 (3.27) | small team zone: shipped look |
+| Decoration | Knight Helm | 2.9 3.1 3.1 3.2 3.1 3.2 (3.10) | 3.8 3.4 3.4 3.5 3.7 3.2 (3.50) | small team zone: shipped look |
+| Decoration | Golden Cup | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.6 3.6 3.6 3.6 3.6 3.1 (3.52) |  |
+| Decoration | Star Trophy | 2.9 3.1 3.1 3.2 3.1 3.2 (3.10) | 3.7 3.7 3.7 3.7 3.7 3.2 (3.62) |  |
+| Decoration | Shield Rack | 2.9 3.1 3.1 3.2 3.1 3.2 (3.10) | 3.5 3.2 3.2 3.3 3.3 3.2 (3.28) | small team zone: shipped look |
+| Decoration | Olive Tree | 2.7 2.9 2.9 3.0 2.9 3.0 (2.90) | 3.7 3.7 3.6 3.7 3.7 3.0 (3.57) |  |
+| Decoration | Topiary | 2.6 2.8 2.8 3.0 2.8 2.8 (2.80) | 3.6 3.6 3.6 3.6 3.6 2.8 (3.47) |  |
+| Decoration | Potted Cactus | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.5 3.6 3.6 3.6 3.6 3.1 (3.50) |  |
+| Decoration | Bonsai | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.7 3.7 3.7 3.7 3.7 3.1 (3.60) |  |
+| Decoration | Crystal Flower | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.6 3.6 3.6 3.6 3.6 3.1 (3.52) |  |
+| Base skin | Frost Cave | 3.1 3.0 3.1 3.4 3.3 3.3 (3.20) | 3.6 3.5 3.7 3.6 3.7 3.3 (3.57) |  |
+| Base skin | Mossy Den | 3.3 3.1 3.2 3.4 3.4 3.4 (3.30) | 3.6 3.5 3.7 3.6 3.7 3.4 (3.58) |  |
+| Base skin | Mammoth Bone Lodge | 3.5 3.2 3.3 3.5 3.4 3.5 (3.40) | 3.8 3.6 3.8 3.7 3.8 3.5 (3.70) |  |
+| Base skin | Gilded Ziggurat | 3.5 3.3 3.2 3.5 3.4 3.5 (3.40) | 3.8 3.7 3.7 3.7 3.8 3.5 (3.70) |  |
+| Base skin | Acropolis Temple | 3.5 3.3 3.2 3.5 3.4 3.5 (3.40) | 3.7 3.6 3.6 3.6 3.7 3.5 (3.62) |  |
+| Base skin | Colossus Lighthouse | 3.6 3.4 3.3 3.6 3.5 3.6 (3.50) | 3.8 3.7 3.7 3.7 3.8 3.6 (3.72) | kit keeps its shipped look |
+| Scene | Stone classic: crows | 2.5 2.8 2.8 3.0 2.2 3.0 (2.72) | 3.6 3.3 3.3 3.5 3.9 3.6 (3.53) |  |
+| Scene | Glacier Valley: eagle, crevasses | 3.0 3.0 3.3 3.3 2.8 3.0 (3.07) | 3.6 3.4 3.4 3.5 3.8 3.6 (3.55) |  |
+| Scene | Sabre Savanna: vultures | 2.5 2.8 2.8 3.0 2.2 3.0 (2.72) | 3.5 3.3 3.3 3.5 3.8 3.5 (3.48) |  |
+| Scene | Aegean Harbour: gulls | 2.4 2.8 2.8 2.8 2.0 3.0 (2.63) | 3.5 3.4 3.3 3.4 3.7 3.6 (3.48) |  |
+| Scene | City Siege: crows | 2.5 2.8 2.8 3.0 2.2 3.0 (2.72) | 3.5 3.3 3.3 3.5 3.8 3.6 (3.50) |  |
+| Flocks | Code flocks (six ages) | 2.2 2.5 2.5 3.0 2.0 3.0 (2.53) | 3.6 3.2 3.2 3.5 3.9 3.6 (3.50) |  |
+
+Wave mean over 35 items: 3.05 -> 3.51. Base 3.58 -> 3.77; Decoration 3.02 -> 3.47; Base skin 3.37 -> 3.65; Scene 2.77 -> 3.51; Flocks 2.53 -> 3.50. After, nothing below 3.0 in SS, MAT, SHD, OUT or READ: yes.
+
+The decorations' mean sits under 3.5 because the three team banners (Royal Standard, Regiment Colours, Neon Banner)
+and the five props whose team colour is a small zone (Hide Banner, Star Walker, Mammoth Tusks, Knight Helm, Shield
+Rack) keep their shipped look plus the new shape (the brief: the lifts cost them 1.6-2.5 points of visible team), so
+they gain only in SS and a little in READ.
