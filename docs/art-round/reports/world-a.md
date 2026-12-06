@@ -14,7 +14,11 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`.
 | 4. The Bronze base skins | done, installed with kits and thumbnails | 7602333 |
 | 5. The scene birds and Glacier Valley | done, installed (five scenes), checks.json green, frame time measured, captured | 4577f27 |
 | 6. The code flocks (`silhouettes.ts`) | done: paths in, tests pass, six ages captured before and after | 91fdfd6 |
-| 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | done: 84 capture runs before/after (20 scenarios, 22 screens), pair boards, full scores table | (this commit) |
+| 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | done: 84 capture runs before/after (20 scenarios, 22 screens), pair boards, full scores table | 78d718b |
+
+All seven milestones are committed (the wave is done; asks from the review come next). My capture servers (ports
+8167-8169) are stopped; to restart them: `node tools/art/serveTree.mjs --port 8167 --cache S/world-a/vite-8167` in the
+worktree, and the before tree (`S/world-a/before`, a `git archive` of origin/main) on 8168 with `--root`.
 
 Long jobs and where they log: `S/world-a/logs/` (one log per render). Look-dev tools (not committed):
 `S/world-a/tools/wprev.py` (renders a subset of one world item's clips, no install, no checks),
