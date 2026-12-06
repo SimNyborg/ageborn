@@ -22,7 +22,8 @@ import type { Bus } from '@/contracts';
 /**
  * The narrator's trim (queue item 39). Its lines are mastered to -16 LUFS (true peak -1.5 dBFS,
  * `tools/audio/voice`); this places them at about -25 LUFS after the master trim: around the level of the
- * game's UI clicks and effects at full volume, about 10 LU over the battle music before the duck, and with
+ * game's UI clicks and effects at full volume, about 15 LU over the battle music before the duck (10 LU before
+ * queue item 53 lowered the music by 5 dB), and with
  * their peaks just under the limiter's threshold, so a line alone is never compressed.
  */
 export const VOICE_TRIM = 0.5;
@@ -31,8 +32,12 @@ export const VOICE_TRIM = 0.5;
  * Fixed mix trim per bus (linear), applied on top of the player's volume setting. The master trim
  * sits before the limiter and offsets the limiter's automatic make-up gain, so a single sound plays at
  * about the level it was designed at.
+ *
+ * The music trim was 0.55 until queue item 53 (owner, 2026-11-10: the music is far too loud). The cues are
+ * mastered at -16 LUFS, loud for music that should sit under the effects, so the bus now plays them 5 dB
+ * lower (0.55 × 10^(-5/20) ≈ 0.31), about where cues mastered near -21 LUFS would sit.
  */
-export const MIX_TRIM: Readonly<Record<Bus, number>> = { master: 0.7, music: 0.55, sfx: 1.0, ui: 0.8, voice: VOICE_TRIM };
+export const MIX_TRIM: Readonly<Record<Bus, number>> = { master: 0.7, music: 0.31, sfx: 1.0, ui: 0.8, voice: VOICE_TRIM };
 
 /**
  * Master limiter: a hard-knee 20:1 compressor with zero attack (the browser's compressor looks ahead a

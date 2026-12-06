@@ -2462,3 +2462,47 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 - **The machine.** Vitest 5's forks pool leaves a `/tmp/<id>/ssr` folder of 80-170 MB after each run and never removes it; the disk filled to 3 GB free before the orchestrator found it, and a cleanup now runs every hour. The account's weekly usage limit stopped every agent from about 20:30 to 21:00 UTC, and the container restarted at about 23:02 UTC; the agents were resumed from their transcripts both times.
 - **The release.** `main` fast-forwarded to 4a87933 (CI green); Pages deployed it at 23:07 UTC.
 - **Next waves.** W4 (FUTCOS, the former INDUSTRIAL): every Future and Cosmic troop and skin, with the same rules plus the lunge proxy, a silhouette sign on every skin, and Cosmic's value split against the purple lane. World wave A (WORLD, the former MODERN): the world of Stone and Bronze, after a phase 0 that let world items opt into the detail standard per item (three `look.py` knobs, `LOOK_HEIGHT_LU`, `LOOK_OUTLINE` and `LOOK_CHECKS`, byte-for-byte proof for every item and unit that does not opt in), contract checks that hold every turret, base, fort and decoration contract, and metric floors per world class measured at the world density. A six-item pilot goes to the strict reviewer before the roll-out, with the world HD tier's cost measured (about +8 MB in a starter battle, up to about +19.5 MB in a full Stone battle).
+
+## Art round W4 and world wave A part 1 live; the lost part 2 and the art round's new durability rule; item 53's quick fix (the art pipeline, WP4 visuals, WP5 render, WP7 audio, WP12 tests; 2026-11-10 to 2026-12-06)
+
+- **W4.** FUTCOS (the former INDUSTRIAL) brought all 43 Future and Cosmic troops and their 8 skins to the detail standard: Synthwave, Space Cadet, Chrome Rail, Kaiju Walker and Grandfather Clock; Starlight Legionnaire, Shadow Stalker and Classic Saucer. With it every one of the 167 troops and 35 skins has a Blender sheet, so `spriteStrip.test.ts` and `lazyArt.test.ts` force their example skin back to its puppet through the provider's `manifest` option (f91c864). The Moonlings' and Swarm Matron's hand-posed spits got their aimed angles in `aimdata.SPEC` (40f09b1).
+- **The W4 strict review passed:** 3.78 over 51 items; memory 518 MB of 600. Its findings:
+  - one should (S1): the Star Leviathan's hide, dotted with tubercles and star dust;
+  - nits 1-3: the Grandfather Clock's empty dial; Chrome Rail's and Space Cadet's signs; the Ion Ranger's and Graviton Halberdier's details;
+  - nit 4: the Cosmic troops' violet lit side. It is deferred to W5, because it re-opens five units and two skins for a polish point.
+  The fixes landed after the release in 1d64c8a. They are with the reviewer now, for the next release.
+- **World wave A part 1.** WORLD (the former MODERN) built the world detail standard first: a per-item opt-in, contract checks against the installed sheets, and floors per class (see the W3 entry). It then rendered a six-item pilot. The strict review scored the pilot 3.45, under the gate's 3.5, and asked for three shoulds:
+  - the Stone base's ledges and pattern (uneven strata, no fine breakup, plain mount boxes, a lit top and a dark underside);
+  - every decoration a new shape of at least 4 lu with a value step at about 50 px;
+  - the turrets' footings a clear step from the base rock.
+
+  After those, WORLD rendered every Stone and Bronze turret (12) and fort (12) and both bases. **The part 1 gate passed at 3.54 over 28 items.**
+  - The Stone base sits under its class's floors on purpose. Those floors came from war machines and reward the fine texture the review asked to remove, so the base is judged by the rubric. The reviewer supports this exception, which holds for this base only.
+  - Open from the review: S2, the Stone base's ledge dashes (in WORLD-A's redo below), and the world HD tier (below).
+- **The world HD tier is with the owner.** The pilot review found that 1x caps the bases, and then the starter turrets, because they are drawn upscaled (1.79x and 1.49x at DPR 2). The proposed tier: HD for the current age's bases and starter turrets, with earlier ages dropping to 1x. It costs about +8 MB in a starter battle and up to about +20 MB in a full battle, inside the 600 MB budget. Nothing is built until the owner answers.
+- **The release.** On 2026-11-17, `main` was fast-forwarded to 9183c2c (CI green in Chromium, WebKit, the iPhone profile and Firefox). Pages deployed it at 22:38 UTC.
+- **Two runtime fixes from the W4 review**, on `main-ipy06f` since 2026-11-18 as 247efa9, with the reviewer for the next release:
+  - **The rifle dip (97eb915).** After an up-aimed shot, the view held the variant's lean through the clip's ends and the idle between shots, so the rifle dipped about 14 degrees under level. Now an aimed clip's lean only goes its own way, and a clip is chosen by what it reaches that way.
+  - **The opening bases (d9c16bf).** A war whose opening age the boot does not preload drew both bases as procedural stand-ins through the art wait, then cross-faded to the real bases. Now each base sheet is asked for first, the base's slot stays empty until it lands, and the base fades in. The reviewer judges how the empty moment reads on a slow load.
+- **What was lost, and why.** The session sat idle twice, from 2026-11-18 06:00 to 2026-12-04 20:38 UTC (16 days) and from 2026-12-04 21:19 to 2026-12-06 20:22 UTC. The cause both times was the orchestrator's own: after a worker restart it answered "No response requested" with work open, instead of first arming a check-in. On 2026-12-04 the container was also replaced. The agents' transcripts, the scratch folder and the local branches went with it. World part 2 existed only on WORLD's local branch and was lost:
+  - the 22 decorations' new shapes;
+  - gull-wing flocks;
+  - the scene notes;
+  - the six Stone and Bronze base skins, which were done but uncommitted.
+
+  That is about a day of agent work. Nothing on GitHub was lost. The briefs and the reports' key facts were recovered from the session log.
+- **The rule since (owner, 2026-12-04: push more often, so nothing is lost):**
+  - **Briefs and reports in the repository.** The art round's briefs live in `docs/art-round/` (COMMON, one brief per track). Each track's running report lives in `docs/art-round/reports/` and is committed with its work. `.gitignore`'s `reports/` rule now excepts that folder.
+  - **Hourly pushes.** Tracks commit at least every 45 minutes ("WIP backup" commits when the work cannot change the game yet). They message the orchestrator at every milestone and at least hourly, and it merges into `main-ipy06f` and pushes at once.
+  - **A release needs a full review.** It is still a fast-forward of `main` to a CI-green commit whose whole content the reviewer has passed.
+  - **After any restart,** the first action is a check-in, then resuming the agents.
+- **The December art round** (briefs in `docs/art-round/`):
+  - **REVIEW** re-checks W4's fixes and the two runtime fixes, then checks each world milestone as it lands.
+  - **WORLD-A** redoes part 2 for Stone and Bronze:
+    - the Stone base's S2;
+    - the 22 decorations;
+    - the six base skins, with each sheet's budget raised from 70 to 100 KB (approved 2026-11-17, `cosmetics.bases.test.ts`);
+    - the scene birds and Glacier Valley's bands;
+    - the code flocks: new path data only for `bd.bird` and its flap frames in `silhouettes.ts`, approved because today's flocks read as fish.
+  - **WORLD-B** starts world wave B: the turrets, forts, bases, base skins and scene notes of Medieval and Gunpowder. Its first milestone goes to the reviewer before the roll-out, as wave A's pilot did.
+- **Queue item 53, the quick fix: the music is 5 dB quieter.** The music bus trim goes from 0.55 to 0.31 (`MIX_TRIM`, `src/audio/mixer.ts`). Every cue, menu and battle, now plays about where cues mastered near -21 LUFS would, under the effects, and the narrator stands about 15 LU over the battle music. No files change. The real fix waits on the owner's answer about ElevenLabs: new music and effects on a paid plan's commercial licence, or better in-house sound if not.
