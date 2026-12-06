@@ -1,0 +1,411 @@
+{
+ "md_world_phone": {
+  "query": "left=medieval&right=medieval&seed=81",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   30,
+   149
+  ],
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    1,
+    "pitch_cauldron"
+   ],
+   [
+    0,
+    2,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    3,
+    "pitch_cauldron"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "shield_barricade",
+    0,
+    2
+   ],
+   [
+    0,
+    "longbow_tower",
+    0,
+    0
+   ],
+   [
+    0,
+    "wolf_pits",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ],
+   [
+    1,
+    "destrier_knight",
+    1360,
+    10
+   ],
+   [
+    0,
+    "footman",
+    330,
+    0
+   ],
+   [
+    0,
+    "pikeman",
+    310,
+    0
+   ]
+  ]
+ },
+ "md_world_desktop_stills": {
+  "query": "left=medieval&right=medieval&seed=81",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    1,
+    "pitch_cauldron"
+   ],
+   [
+    0,
+    2,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    3,
+    "pitch_cauldron"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "shield_barricade",
+    0,
+    2
+   ],
+   [
+    0,
+    "longbow_tower",
+    0,
+    0
+   ],
+   [
+    0,
+    "wolf_pits",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ],
+   [
+    1,
+    "destrier_knight",
+    1360,
+    10
+   ],
+   [
+    0,
+    "footman",
+    330,
+    0
+   ],
+   [
+    0,
+    "pikeman",
+    310,
+    0
+   ]
+  ]
+ },
+ "md_world_right_phone_stills": {
+  "query": "left=medieval&right=medieval&seed=82",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "pitch_cauldron"
+   ],
+   [
+    1,
+    1,
+    "crossbow_nest"
+   ],
+   [
+    1,
+    2,
+    "pitch_cauldron"
+   ],
+   [
+    1,
+    3,
+    "crossbow_nest"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "shield_barricade",
+    0,
+    2
+   ],
+   [
+    1,
+    "levy_camp",
+    0,
+    1
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    0,
+    "longbowman",
+    1400,
+    0
+   ],
+   [
+    0,
+    "pikeman",
+    1380,
+    6
+   ]
+  ]
+ },
+ "md_crumble_desktop_stills": {
+  "query": "left=medieval&right=medieval&seed=83",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    1,
+    "pitch_cauldron"
+   ],
+   [
+    0,
+    2,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    3,
+    "pitch_cauldron"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "shield_barricade",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ],
+   [
+    1,
+    "flailman",
+    1380,
+    6
+   ]
+  ]
+ },
+ "md_crumble3_desktop_stills": {
+  "query": "left=medieval&right=medieval&seed=84",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    1,
+    "pitch_cauldron"
+   ],
+   [
+    0,
+    2,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    3,
+    "pitch_cauldron"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "shield_barricade",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ]
+  ]
+ }
+}

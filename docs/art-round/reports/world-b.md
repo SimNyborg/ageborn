@@ -7,12 +7,19 @@
 ## State (read this first after a restart)
 
 - **Done:** the wave A study; the "before" column below (`look_world.py` on the shipped sheets against 9183c2c, raw
-  JSON in `S/world-b/before/look_world_before.json`).
-- **In flight:** milestone 1 (the Medieval base, the Crossbow Nest, the Pitch Cauldron and the Shield Barricade, the
-  Medieval starter wall).
-- **Next:** render milestone 1 one item per Blender run, check with `look_world`, install, commit, message the
-  orchestrator for the review.
-- **Locks held:** none.
+  JSON in `S/world-b/before/look_world_before.json`); milestone 1's models in the scripts (not yet installed):
+  `kit_wb.py` (new, WORLD-B only), the Crossbow Nest and Pitch Cauldron (`turrets_medieval.py`), the Shield Barricade
+  (`forts_medieval.py`), the Keep (`base_medieval.py`), all four opted in; the capture scenarios
+  `tools/art/scenarios/wb-world.json` (milestone 1's Medieval scenes).
+- **In flight:** look-dev and the checks for milestone 1. The first full render of the Crossbow Nest failed the sheet
+  budget (+10.9% pixels: a foot stirrup and the yoke grew every head frame by 3 lu; a moss tuft widened the mount
+  frame): fixed in the script (everything new stays inside the shipped frame bounds), re-rendering.
+- **Next:** install milestone 1 when every check passes, measure, capture before/after, commit, message the
+  orchestrator for the review; then the rest of Medieval.
+- **Tools (scratch, not committed):** `S/world-b/tools/wpreview.py` (a few frames of a world item at game scale, the
+  pipeline's own look), `view_item.py` (an installed sheet's composed item at game scale, before beside after),
+  `install_world.py` (installs a checked `render_world --no-install` output), `m1_batch.sh`.
+- **Locks held:** none (Blender runs go through `blender_run.sh WORLD-B`).
 
 ## Scope and order
 
@@ -76,3 +83,9 @@ DPR 2 and x3).
 | WIP backup | (this commit) | the report with the before column |
 
 ## Notes
+
+- **Frames must not grow.** The +2% pixel budget is per sheet, and the packer's layout jumps: the Crossbow Nest's head
+  frames grew 3 lu (10%) and the sheet went from 384 x 440 to 768 x 244 (+10.9%). Every new part stays inside the
+  shipped frame's bounds on screen (a turret's head clips below the butt or beyond the nose, a fort's stones beyond
+  the bank's outline, a base's props lower than the gate tower's foot all grow frames).
+- **`.gitignore`** line 11 (`reports/`) also matches `docs/art-round/reports/`: the report is added with `git add -f`.

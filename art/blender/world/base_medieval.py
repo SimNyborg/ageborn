@@ -14,11 +14,18 @@ top pennant gone.
 Treasury: sacks of grain (1), a treasure chest (2), a cart of gold (3).
 """
 import math
+import random
 
+from ageborn_art import face as F
+from ageborn_art import kit_medieval as K
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
-from world.common import (BASE_YAW, base_module, box, chipped_cracks, crenels, cyl, flag, platform, rubble, torch,
-                          window)
+from world import kit_wa as KWA
+from world import kit_wb as KB
+from world import look_world as LW
+from world.common import (BASE_YAW, SHADOW_DARK, base_module, box, chipped_cracks, crenels, cyl, flag, platform, rubble,
+                          torch, window)
 
 STONE = "#9A9C98"
 STONE_LT = "#AEB0AA"
@@ -37,6 +44,14 @@ FIRE = "#FFC47A"
 FIRE_CORE = "#FFF0CC"
 FIRE_OUT = "#EE9A5C"
 SOOT = "#66605A"
+# world wave B (the detail standard): the Keep's face in ashlar (joints, quoins, a few proud blocks a step lighter or
+# darker, chips), the machicolations under the parapet, framed windows, cross loops, the gate's planks and voussoirs,
+# the props at the foot
+JOINT = "#5C5F63"       # the ashlar joints: a dark line on the grey face
+STONE_MID = "#8B8E8C"   # a proud block a step darker than the face
+CHIP = "#C6C8C1"        # a chip knocked off a block's corner: the fresh break
+MOSS = "#6F8450"
+GRASS = "#7D9353"
 
 
 def flames(rig, joint, spots):
@@ -61,53 +76,183 @@ KX, KY, KW, KD, KH = -110.0, 22.0, 52.0, 46.0, 250.0   # keep centre, half width
 TX, TY, TR, TH = -22.0, -2.0, 22.0, 190.0             # gate tower centre, radius, height
 
 
-def keep_blocks(rig, joint):
-    """Ashlar blocks on the keep's front face: staggered rows, alternating tones, bevelled."""
-    ga, gb = Geo(), Geo()
-    y = KY - KD - 0.6
-    row = 0
-    z = 14.0
-    while z < KH - 12:
-        h = 11.0
-        x = KX - KW + (0 if row % 2 == 0 else 9)
-        k = row
-        while x < KX + KW - 4:
-            w = 16.0 + (k * 7 % 5)
-            x1 = min(KX + KW - 2, x + w)
-            (ga if (k + row) % 3 else gb).blob(((x + x1) / 2, y, z + h / 2), ((x1 - x) / 2 - 0.9, 1.4, h / 2 - 0.9),
-                                              p=5.0, cuts=2)
-            x = x1 + 0.2
-            k += 1
-        z += h + 0.4
-        row += 1
-    rig.part(joint, ga, STONE, outline=0.5)
-    rig.part(joint, gb, STONE_LT, outline=0.5)
+def _boxes(M):
+    """The four turret boxes in character space (x0, x1, z0, z1): 45 lu either side of a mount and 75 lu up (wave A:
+    nothing on the wall there, so a turret reads against a calm face)."""
+    return [(m[0] - 45.0, m[0] + 45.0, m[2] - 6.0, m[2] + 75.0) for m in M]
 
 
-def tower_blocks(rig, joint):
-    """Ashlar blocks around the visible half of the round tower (alternating tones, staggered)."""
-    ga, gb = Geo(), Geo()
-    row = 0
-    z = 10.0
-    while z < TH - 10:
-        h = 13.0
-        n = 9
-        off = 0.5 if row % 2 else 0.0
-        for i in range(n):
-            a0 = math.pi * (1.02 + (i + off) / n * 0.98)
-            a1 = math.pi * (1.02 + (i + off + 0.92) / n * 0.98)
-            if a1 > math.pi * 2.0:
+def _free(boxes, x0, x1, z0, z1, pad=1.0):
+    return not any(x1 > a - pad and x0 < b + pad and z1 > c - pad and z0 < d + pad for a, b, c, d in boxes)
+
+
+def _courses(z0, z1, seed):
+    """Uneven course heights (9-13 lu) from z0 to z1."""
+    rnd = random.Random(seed)
+    zs = [z0]
+    while zs[-1] < z1 - 1e-6:
+        h = rnd.choice((9.0, 10.0, 11.0, 12.0, 13.0, 10.5, 11.5))
+        zs.append(min(z1, zs[-1] + h) if z1 - (zs[-1] + h) >= 7.0 else z1)
+    return list(zip(zs, zs[1:]))
+
+
+def keep_face(rig, joint, boxes):
+    """The keep's front face: one plain stone face with ashlar joints in uneven courses (9-13 lu) and blocks of 12-26
+    lu, quoins at the corners, about one block in four a step lighter or darker and proud of the face, chips off a
+    few corners; outside the turret boxes only (the face there stays plain)."""
+    y = KY - KD
+    g = Geo()
+    box(g, (KX, y, (18 + 236) / 2), (KW - 0.6, 0.6, (236 - 18) / 2), p=6, cuts=2)
+    rig.part(joint, g, STONE, outline=0)
+    rnd = random.Random(41)
+    joints, lt, mid, quoin, chip = Geo(), Geo(), Geo(), Geo(), []
+    x_l, x_r = KX - KW + 0.6, KX + KW - 0.6
+    rows = _courses(18.0, 146.0, 5) + _courses(154.0, 236.0, 9)
+    for ri, (za, zb) in enumerate(rows):
+        # quoins: long and short in turn at both corners
+        ql = 16.0 if ri % 2 == 0 else 9.0
+        qr = 9.0 if ri % 2 == 0 else 16.0
+        edges = [x_l, x_l + ql]
+        x = x_l + ql
+        while x < x_r - qr - 10.0:
+            x += rnd.uniform(12.0, 26.0)
+            edges.append(min(x, x_r - qr))
+        if edges[-1] < x_r - qr:
+            edges.append(x_r - qr)
+        edges.append(x_r)
+        for k, (a, b) in enumerate(zip(edges, edges[1:])):
+            if not _free(boxes, a, b, za, zb):
                 continue
-            am = (a0 + a1) / 2
-            r = TR + 0.4
-            c = (TX + r * math.cos(am), TY + r * math.sin(am), z + h / 2)
-            half = r * (a1 - a0) / 2
-            (ga if (i + row) % 3 else gb).blob(c, (half - 0.6, 1.3, h / 2 - 0.8), p=5.0, cuts=2,
-                                              rot=(0, 0, math.degrees(am) + 90))
-        z += h + 0.4
-        row += 1
-    rig.part(joint, ga, STONE_LT, outline=0.5)
-    rig.part(joint, gb, STONE, outline=0.5)
+            first, last = k == 0, k == len(edges) - 2
+            if first or last:
+                box(quoin, ((a + b) / 2 + (0.3 if first else -0.3), y - 0.95, (za + zb) / 2),
+                    ((b - a) / 2 - 0.55, 0.5, (zb - za) / 2 - 0.5), p=6, cuts=2)
+            else:
+                r = rnd.random()
+                if r < 0.16:
+                    box(lt, ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.3, (zb - za) / 2 - 0.5),
+                        p=6, cuts=2)
+                elif r < 0.27:
+                    box(mid, ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.3, (zb - za) / 2 - 0.5),
+                        p=6, cuts=2)
+                if rnd.random() < 0.12 and b - a > 14.0:
+                    left = rnd.random() < 0.5
+                    chip.append((a + 0.6 if left else b - 0.6, zb - 0.6, 4.2, 3.6, -1 if left else 1))
+            if not first:   # the vertical joint at the block's left end
+                box(joints, (a, y - 0.85, (za + zb) / 2), (0.45, 0.35, (zb - za) / 2), p=4, cuts=1)
+            box(joints, ((a + b) / 2, y - 0.85, zb), ((b - a) / 2, 0.35, 0.5), p=4, cuts=1)
+    rig.part(joint, lt, STONE_LT, outline=0)
+    rig.part(joint, mid, STONE_MID, outline=0)
+    rig.part(joint, quoin, STONE_LT, outline=0.4)
+    rig.part(joint, joints, JOINT, outline=0, highlight=False)
+    KB.chips(rig, joint, chip, CHIP, y - 1.2, outline=0)
+
+
+def corbel_table(rig, joint):
+    """Machicolations under the parapet: stepped corbels in a row with dark slots between them (a lit parapet over
+    a dark underside)."""
+    y = KY - KD
+    g = Geo()
+    box(g, (KX, y - 0.7, 238.0), (KW - 1.0, 0.5, 4.0), p=4, cuts=1)
+    rig.part(joint, g, SHADOW_DARK, outline=0, highlight=False)
+    g = Geo()
+    for i in range(12):
+        x = KX - KW + 5.0 + i * (2 * KW - 10.0) / 11
+        box(g, (x, y - 1.4, 235.6), (2.3, 1.4, 1.6), p=5, cuts=2)
+        box(g, (x, y - 3.0, 238.4), (2.5, 3.0, 1.6), p=5, cuts=2)
+        box(g, (x, y - 4.4, 241.0), (2.6, 4.4, 1.3), p=5, cuts=2)
+    rig.part(joint, g, STONE_LT, outline=0.4)
+
+
+def window_frame(rig, joint, x, y, z, w, h):
+    """A dressed stone surround and a sill round a window (window() draws the lit glass and its dark frame)."""
+    pts = [(x - w / 2 - 2.2, z - h / 2 - 1.0), (x + w / 2 + 2.2, z - h / 2 - 1.0), (x + w / 2 + 2.2, z + h / 2 - w / 2)]
+    for i in range(1, 6):
+        a = math.pi * i / 6
+        pts.append((x + (w / 2 + 2.2) * math.cos(a), z + h / 2 - w / 2 + (w / 2 + 2.4) * math.sin(a)))
+    pts.append((x - w / 2 - 2.2, z + h / 2 - w / 2))
+    g = Geo().slab(pts, y + 0.15, 0.6)
+    box(g, (x, y - 0.6, z - h / 2 - 1.8), (w / 2 + 3.0, 1.4, 1.1), p=5, cuts=2)
+    rig.part(joint, g, STONE_LT, outline=0.4)
+
+
+def cross_loop(rig, joint, x, y, z, h=12.0):
+    """A cross-shaped arrow loop: a dark slit with a short cross slit."""
+    g = Geo().slab([(x - 0.8, z - h / 2), (x + 0.8, z - h / 2), (x + 0.8, z + h / 2), (x - 0.8, z + h / 2)], y, 0.5)
+    g.slab([(x - 3.0, z + 0.6), (x + 3.0, z + 0.6), (x + 3.0, z - 0.9), (x - 3.0, z - 0.9)], y, 0.5)
+    rig.part(joint, g, SHADOW_DARK, outline=0, highlight=False)
+    g = Geo().slab([(x - 2.0, z - h / 2 - 1.6), (x + 2.0, z - h / 2 - 1.6), (x + 2.0, z + h / 2 + 1.6),
+                    (x - 2.0, z + h / 2 + 1.6)], y + 0.3, 0.4)
+    rig.part(joint, g, STONE_LT, outline=0.3)
+
+
+def tower_face(rig, joint):
+    """The gate tower: a plain stone skin (every course above its foot stands in a turret box), the foot in three
+    courses of blocks with joints, the talus below."""
+    g = Geo()
+    cyl(g, (TX, TY, 11.0), (TX, TY, TH - 8.0), TR + 0.4, TR - 1.6, bevel=0.6, segs=36)
+    rig.part(joint, g, STONE)
+    g = Geo()
+    rnd = random.Random(17)
+    for ci, (za, zb) in enumerate(((12.0, 24.0), (24.0, 36.5), (36.5, 49.0))):
+        r = TR + 0.4 - 2.0 * (zb - 11.0) / (TH - 19.0) + 0.15
+        g.lathe([(r - 0.2, -0.5), (r + 0.15, 0.0), (r - 0.2, 0.5)], (TX, TY, zb), (TX, TY, zb + 0.01), segs=36)
+        n = 6
+        for i in range(n):
+            a = math.pi * (1.08 + (i + (0.5 if ci % 2 else 0.0) + rnd.uniform(-0.12, 0.12)) / n * 0.84)
+            rr = TR + 0.4 - 2.0 * ((za + zb) / 2 - 11.0) / (TH - 19.0) + 0.1
+            box(g, (TX + rr * math.cos(a), TY + rr * math.sin(a), (za + zb) / 2), (0.45, 0.4, (zb - za) / 2),
+                p=4, cuts=1, rot=(0, 0, math.degrees(a) + 90))
+    rig.part(joint, g, JOINT, outline=0, highlight=False)
+
+
+def gate_detail(rig, joint, gx):
+    """The gate: plank seams and iron studs on the door, a ring handle, voussoirs in two tones with a keystone."""
+    yd = TY - TR - 0.6
+    g = Geo()
+    for dx in (-6.0, 0.0, 6.0):
+        box(g, (gx + dx, yd - 1.7, 16.0), (0.45, 0.3, 15.0 if dx else 17.5), p=4, cuts=1)
+    rig.part(joint, g, WOOD_DK, outline=0, highlight=False)
+    g = Geo()
+    for z in (8, 20, 30):
+        for dx in (-9.0, -3.0, 3.0, 9.0):
+            if z == 30 and abs(dx) > 8:
+                continue
+            g.sphere((gx + dx, yd - 3.0, z), 0.9, cuts=2)
+    g.lathe([(1.4, -0.4), (2.3, 0.0), (1.4, 0.4)], (gx + 4.0, yd - 3.2, 14.0), (gx + 4.0, yd - 3.6, 14.0), segs=12)
+    rig.part(joint, g, IRON, finish="metal", outline=0.3)
+
+
+def foot_props(rig, joint):
+    """Water barrels and a crate between the keep and the gate tower, moss and grass on the keep's talus."""
+    g = Geo()                       # (no lower on screen than the gate tower's foot: the body frames keep their size)
+    for x, y in ((-66.0, -35.5), (-75.0, -32.5)):
+        g.lathe([(0, 0), (4.0, 0.2), (4.6, 5.5), (4.0, 11.0), (0, 11.2)], (x, y, 0), (x, y, 11.2), segs=16)
+    rig.part(joint, g, WOOD, outline=0.5)
+    g = Geo()
+    for x, y in ((-66.0, -35.5), (-75.0, -32.5)):
+        for z in (2.2, 8.6):
+            g.lathe([(4.2, -0.6), (4.65, 0.0), (4.2, 0.6)], (x, y, z), (x, y, z + 0.01), segs=16)
+    rig.part(joint, g, IRON, finish="metal", outline=0.3)
+    g = Geo()
+    box(g, (-57.5, -34.6, 4.0), (4.0, 3.4, 4.0), p=5, cuts=2)
+    rig.part(joint, g, "#8E7458", outline=0.5)
+    g = Geo()
+    for dz in (-2.4, 2.4):
+        box(g, (-57.5, -38.1, 4.0 + dz), (4.2, 0.3, 0.6), p=4, cuts=1)
+    box(g, (-57.5, -38.1, 4.0), (0.6, 0.3, 4.0), p=4, cuts=1)
+    rig.part(joint, g, WOOD_DK, outline=0, highlight=False)
+    g = Geo()
+    for x, z, w in ((-152.0, 17.0, 9.0), (-128.0, 16.0, 7.0), (-98.0, 17.4, 6.0), (-70.0, 16.4, 5.0)):
+        g.blob((x, KY - KD - 4.8, z), (w, 2.6, 2.2), p=2.2)
+    rig.part(joint, g, MOSS, outline=0.4)
+    g = Geo()
+    for x in (-160.0, -146.0, -118.0, -92.0, -80.0):
+        for j in range(3):
+            a = math.radians(-30 + 30 * j)
+            g.capsule((x + j * 1.8, KY - KD - 7.6, 0.6), (x + j * 1.8 + 2.4 * math.sin(a), KY - KD - 8.0, 4.6 + j % 2),
+                      0.9, 0.5)
+    rig.part(joint, g, GRASS, outline=0.3)
 
 
 def build(rig, M):
@@ -142,15 +287,26 @@ def build(rig, M):
     rig.part("breach", g, STONE_LT, outline=0.5)
 
     # the keep: core, plinth, string courses and a crenellated fighting top
+    boxes = _boxes(M)
     g = Geo()
     box(g, (KX, KY, KH / 2), (KW, KD, KH / 2), p=10)
     rig.part("body", g, STONE_DK)
-    keep_blocks(rig, "body")
+    keep_face(rig, "body", boxes)
+    corbel_table(rig, "body")
     g = Geo()
     box(g, (KX, KY - 2, 9), (KW + 5, KD + 4, 9), p=6, taper=(1.0, 0.96))
-    box(g, (KX, KY - 1, 150), (KW + 2.5, KD + 2.5, 3.2), p=6)
-    box(g, (KX, KY - 1, KH - 3), (KW + 4.5, KD + 4.5, 5), p=6)
+    box(g, (KX, KY - 1, 148.2), (KW + 1.8, KD + 1.8, 1.6), p=6, cuts=2)     # the string course's shadowed under-member
     rig.part("body", g, STONE_DKR)
+    g = Geo()
+    box(g, (KX, KY - 1, 151.2), (KW + 2.5, KD + 2.5, 2.0), p=6, cuts=2)     # its lit top member
+    rig.part("body", g, STONE_LT)
+    g = Geo()
+    box(g, (KX, KY - 1, KH - 3), (KW + 4.5, KD + 4.5, 5), p=6)
+    rig.part("body", g, STONE)
+    g = Geo()                                       # joints between the talus's big blocks
+    for x in (-152.0, -131.0, -113.0, -92.0, -71.0):
+        box(g, (x, KY - KD - 5.85, 9.0), (0.5, 0.4, 8.0), p=4, cuts=1, rot=(-6.0, 0, 0))
+    rig.part("body", g, JOINT, outline=0, highlight=False)
     g = Geo()
     crenels(g, KX - KW, KX + KW - 18, KY - KD - 2, KH + 2, 9, 10, 12, 8)
     crenels(g, KX - KW, KX + KW, KY + KD, KH + 2, 9, 10, 12, 8)
@@ -168,27 +324,36 @@ def build(rig, M):
     rig.part("keepRoof", g, STONE_DKR)
     g = Geo().lathe([(0, 0), (22, 0), (20, 3), (0.6, 46), (0, 48)], (cx, cy, KH + 33), (cx, cy, KH + 81), segs=22)
     rig.part("keepRoof", g, team=True)
+    g = Geo().lathe([(19.8, -0.6), (22.6, -0.6), (22.4, 1.0), (19.2, 7.4), (18.2, 7.4)], (cx, cy, KH + 33),
+                    (cx, cy, KH + 34), segs=22)
+    look.team_part(rig, "keepRoof", g, outline=0.4)             # (two tones: a team-dark eaves band)
     window(rig, "keepRoof", cx + 4, cy - 16, KH + 16, 6, 12)
-    # windows on the keep
+    # windows on the keep: lit glass in dark frames, in dressed surrounds with sills outside the turret boxes
     for x, z in ((KX - 30, 118), (KX, 118), (KX + 30, 118), (KX - 30, 186), (KX, 186)):
+        if _free(boxes, x - 8, x + 8, z - 12, z + 12):
+            window_frame(rig, "body", x, KY - KD - 1.6, z, 9, 16)
         window(rig, "body", x, KY - KD - 1.6, z, 9, 16)
+    for x, z in ((KX - 18, 62.0), (KX + 20, 64.0), (KX + 14, 214.0)):    # cross loops
+        cross_loop(rig, "body", x, KY - KD - 1.4, z)
     window(rig, "dark", KX + 30, KY - KD - 2.6, 186, 9.5, 16.5, glow_hex="#2A2622")
     rig.joint("win", "body", (0, 0, 0))
     window(rig, "win", KX + 30, KY - KD - 1.6, 186, 9, 16)
-    # the long team banner on the keep wall
+    # the long team banner on the keep wall: two tones in big shapes (a team-dark head under the rod and point)
     bx = KX - 36
     ban = Geo().slab([(bx - 12, 212), (bx + 12, 212), (bx + 12, 124), (bx, 114), (bx - 12, 124)], KY - KD - 3.0, 1.6)
-    from ageborn_art import face as F
-    from ageborn_art import kit_medieval as K
     bf = F.Face(rig, "banner", [ban])
     rig.part("banner", ban, team=True)
+    g = Geo().slab([(bx - 12, 212), (bx + 12, 212), (bx + 12, 205.0), (bx - 12, 205.0)], KY - KD - 3.95, 0.3)
+    g.slab([(bx - 12, 130.5), (bx, 120.5), (bx + 12, 130.5), (bx + 12, 124), (bx, 114), (bx - 12, 124)],
+           KY - KD - 3.95, 0.3)
+    look.team_part(rig, "banner", g, outline=0)
     g = Geo().capsule((bx - 14, KY - KD - 3.6, 213), (bx + 14, KY - KD - 3.6, 213), 1.4)
     rig.part("body", g, GOLD, finish="metal", outline=0.5)
     g = Geo()
-    c = bf.hit(*K.scr(bf, (bx, KY - KD - 4.0, 132.0)))
+    c = bf.hit(*K.scr(bf, (bx, KY - KD - 4.0, 136.0)))
     bf.stroke(g, c, [(-11.0, 4.0), (0.0, -2.0), (11.0, 4.0)], 1.8, 0.4)   # a parchment chevron trim
     rig.part("banner", g, PARCH, highlight=False, outline=0)
-    g = K.paw(bf, Geo(), K.scr(bf, (bx, KY - KD - 4.0, 176.0)), s=2.6)
+    g = KB.paw(bf, Geo(), K.scr(bf, (bx, KY - KD - 4.0, 172.0)), s=2.5)
     rig.part("banner", g, PARCH, highlight=False, outline=0)
     g = Geo().slab([(bx + 12, 180), (bx + 5, 168), (bx + 12, 158)], KY - KD - 4.4, 1.0)   # a rip (50%)
     rig.part("tear", g, STONE_DK, outline=0, highlight=False)
@@ -197,7 +362,7 @@ def build(rig, M):
     g = Geo()
     cyl(g, (TX, TY, 0), (TX, TY, TH), TR, TR - 2, bevel=1.0, segs=32)
     rig.part("body", g, STONE_DK)
-    tower_blocks(rig, "body")
+    tower_face(rig, "body")
     g = Geo()
     cyl(g, (TX, TY, 0), (TX, TY, 12), TR + 3, TR + 1.5, bevel=1.0, segs=32)
     cyl(g, (TX, TY, TH - 8), (TX, TY, TH + 4), TR + 3, bevel=1.0, segs=32)
@@ -215,6 +380,9 @@ def build(rig, M):
     g = Geo().lathe([(TR - 1.6, -1.2), (TR - 1.0, 0), (TR - 1.6, 1.2)], (TX - 2, TY + 6, TH + 7.5),
                     (TX - 2, TY + 6, TH + 8.5), segs=24)
     rig.part("cone", g, GOLD, finish="metal", outline=0.5)
+    g = Geo().lathe([(TR - 3.2, -0.4), (TR - 1.2, -0.4), (TR - 1.4, 1.2), (TR - 4.6, 7.0), (TR - 5.6, 7.0)],
+                    (TX - 2, TY + 6, TH + 9.0), (TX - 2, TY + 6, TH + 10.0), segs=24)
+    look.team_part(rig, "cone", g, outline=0.4)                 # (two tones: a team-dark eaves band over the gold ring)
     window(rig, "body", TX + 2, TY - TR + 0.6, 130, 6, 13)
 
     # gate: an arched wooden door with iron bands on the tower foot
@@ -227,10 +395,15 @@ def build(rig, M):
     for z in (8, 20, 30):
         box(g, (gx, TY - TR - 2.6, z), (11.5, 0.8, 1.4), p=4, cuts=2)
     rig.part("body", g, IRON, finish="metal", outline=0.4)
-    g = Geo()
-    for a in [math.pi * k / 10 for k in range(0, 11)]:
-        box(g, (gx + 15 * math.cos(a), TY - TR - 1.6, 24 + 15 * math.sin(a)), (2.6, 1.6, 2.6), p=4, cuts=2)
-    rig.part("body", g, STONE_DKR, outline=0.5)
+    ga, gb = Geo(), Geo()                           # the voussoirs in two tones, a big keystone
+    for k, a in enumerate([math.pi * k / 10 for k in range(0, 11)]):
+        big = k == 5
+        box(ga if k % 2 == 0 else gb, (gx + 15 * math.cos(a), TY - TR - 1.6, 24 + (15.6 if big else 15) * math.sin(a)),
+            (2.6, 1.6, 3.6 if big else 2.6), p=4, cuts=2, rot=(0, -math.degrees(a) + 90, 0))
+    rig.part("body", ga, STONE_LT, outline=0.5)
+    rig.part("body", gb, STONE, outline=0.5)
+    gate_detail(rig, "body", gx)
+    foot_props(rig, "body")
 
     # the turret platforms
     platform(rig, "body", M[0], WOOD, WOOD_DK, style="wood", r=(25, 16))
@@ -323,3 +496,13 @@ MODULE = base_module(
     smoke=[((KX, 0, KH + 6), 2), ((TX, TY, TH + 10), 3), ((KX - 30, -20, 120), 3)],
     horn=(-100, 360), yaw=BASE_YAW,
 )
+
+# world wave B (the detail standard; look_world.opt_in, with wave A's lessons from the start): the grey stone takes no
+# material kind (at 1.025 px/lu drawn 1.79x a fine breakup turns to grain; its material is the ashlar, the quoins, the
+# chips, the cracks and the machicolations), the timber, iron, cloth and gold keep theirs; a lit top and a dark
+# underside on every course, a strong finish highlight (the base is drawn 1.79x, where small highlights average out)
+MEDIEVAL_BASE_KINDS = {WOOD: "wood", WOOD_DK: "wood", "#8E7458": "wood", IRON: "iron", GOLD: "gold", PARCH: "cloth",
+                       SACK: "cloth", WINE: "cloth", MOSS: "fur", GRASS: "fur", "#6B5440": "wood", "#5E4836": "wood",
+                       "team": "cloth"}
+LW.opt_in(MODULE, MEDIEVAL_BASE_KINDS, highlight=2.0,
+          shade=dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76))

@@ -113,7 +113,7 @@ def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
     corners, the merlons at the back and the two-tone banner on the near face."""
     d = r * 0.8
     y0, y1 = 2.0 - d, 2.0 + d
-    KB.timber_sill(rig, "mount", -r - 0.4, r + 0.4, y0 - 0.5, y1 + 0.5, SILL, h=1.4, w=2.8)
+    KB.timber_sill(rig, "mount", -r, r, y0, y1, SILL, h=1.4, w=2.8)     # (inside the old block: the frame keeps its size)
     top = h - 1.9
     if h >= 8.5:
         lo = 1.25 + (top - 1.25) * 0.5
@@ -132,7 +132,7 @@ def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
     rig.part("mount", g, JOINT, outline=0, highlight=False)
     # chips knocked off the near face's block corners (the fresh break lighter than the face)
     yf = y0 - 0.25
-    sp = [(r * 0.4 + 0.3, top - 0.3, 2.6, 2.0, -1), (-r * 0.5 - 0.3, 1.25 + 0.3, 2.2, 1.8, -2)] if h >= 8.5 else \
+    sp = [(r * 0.4 + 0.3, top - 0.3, 2.6, 2.0, -1), (-r * 0.5 - 0.3, 1.25 + 0.3, 2.2, 1.8, 2)] if h >= 8.5 else \
         [(r * 0.36 + 0.3, top - 0.3, 2.6, 2.0, -1)]
     sp.append((r - 0.6, top - 0.3, 2.2, 1.8, 1))
     KB.chips(rig, "mount", sp, CHIP, yf)
@@ -141,9 +141,9 @@ def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
     for x in (-r + 3.0, -r + 11.0, r - 11.0, r - 3.0):
         box(g, (x, 2 + d - 1.5, h + 2.5), (2.8, 1.8, 2.6), p=6, cuts=2)
     rig.part("mount", g, LIME_LT)
-    # moss in the corners of the coping and at a merlon's foot
+    # moss at a merlon's foot and in the coping's near corner (inside the coping: the mount frame keeps its width)
     g = Geo()
-    for x, y, z, rr in ((-r - 0.2, y0 - 0.3, h + 0.9, 2.2), (r - 3.0, 2 + d - 3.6, h + 1.1, 1.8)):
+    for x, y, z, rr in ((-r + 1.8, y0 + 0.9, h + 0.9, 2.0), (r - 3.0, 2 + d - 3.6, h + 1.1, 1.8)):
         g.blob((x, y, z), (rr, rr * 0.8, rr * 0.45), p=2.2)
     rig.part("mount", g, MOSS_M, outline=0.4)
     if banner:
@@ -153,9 +153,9 @@ def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
 
 # -- Crossbow Nest: a heavy crossbow on a post with a windlass ------------------------------------
 # World wave B: the limestone plinth on its sill; the post with iron collars and an iron yoke that holds the stock;
-# the prod in pale steel with a recurve and a cord binding (it read as a brown smudge seen end on), a foot stirrup at
-# the nose (the crossbow's own silhouette sign), a darker bolt channel, the butt painted in two tones, a rope drum
-# on the windlass; the bolt box with iron corners.
+# the prod in pale steel with a recurve and a cord binding (it read as a brown smudge seen end on), a darker bolt
+# channel, the stock painted in two tones (a team band and a team-dark stripe on the butt), a rope drum on the
+# windlass; the bolt box with iron corners. (A foot stirrup at the nose grew every head frame by 3 lu: the sheet.)
 CN_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
 
@@ -192,10 +192,11 @@ def crossbow_build(rig):
     g = Geo()
     box(g, (5.0, -0.2, 27.5), (11.5, 1.3, 0.35), p=4, cuts=2)          # the bolt channel along the top
     rig.part("head", g, WOOD_DK, outline=0)
-    # the iron yoke on the post's top that holds the stock (it turns with the head)
+    # the iron yoke on the post's top that holds the stock (it turns with the head; no lower than the butt, so the
+    # head frames keep their size)
     g = Geo()
     for y in (-3.3, 3.3):
-        box(g, (0.0, y, 23.2), (2.2, 0.45, 2.8), p=4, cuts=2)
+        box(g, (0.0, y, 24.0), (2.2, 0.45, 2.4), p=4, cuts=2)
     g.sphere((0.0, -3.9, 24.4), 0.9, cuts=2)
     rig.part("head", g, IRON, finish="metal", outline=0.4)
     g = Geo()
@@ -212,12 +213,6 @@ def crossbow_build(rig):
     g = Geo()
     for x in (-2.0, 10.0):
         g.lathe([(3.2, 0), (3.5, 0.4), (3.5, 1.4), (3.2, 1.8)], (x, 0, 25), (x + 1, 0, 25), segs=12)
-    rig.part("head", g, IRON, finish="metal", outline=0.4)
-    # the foot stirrup at the nose
-    g = Geo()
-    pts = [(18.4, 23.2), (19.6, 20.6), (22.0, 19.8), (23.6, 21.4), (22.6, 24.0)]
-    for (xa, za), (xb, zb) in zip(pts, pts[1:]):
-        g.capsule((xa, -0.6, za), (xb, -0.6, zb), 0.72)
     rig.part("head", g, IRON, finish="metal", outline=0.4)
     rig.joint("limbs", "head", (15, 0, 26))
     g = Geo()
@@ -289,8 +284,8 @@ CROSSBOW_OVERLAYS = {"fire": {
 # -- Pitch Cauldron: a cauldron over a brazier that tips forward to pour -----------------------------
 # World wave B: the limestone plinth on its sill, soot above the fire on its face; a stack of split firewood on the
 # coping; the stone fire ring in blocks, charred logs in the fire; the frame's feet in iron shoes; the cauldron with
-# lug ears on S-hooks, a pouring lip at the front, pitch running down its near side, the team band in two tones (a
-# team-dark lower band), and a ladle hung on the frame.
+# lug ears on S-hooks, black pitch with a wet gleam running down its near side, the team band in two tones (a team-dark
+# lower band), and a ladle hung on the frame.
 PC_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", STONE_DK: "stone", MOSS_M: "fur", "#87725A": "wood", "#3E3430": "wood",
             "team": "cloth"}
@@ -354,9 +349,6 @@ def cauldron_build(rig):
     g = Geo().lathe([(0, 0), (6, 0.2), (10.5, 3), (12, 8), (11.5, 13), (12.8, 14), (12.5, 15.2), (10.5, 15), (0, 12)],
                     (0, 0, 18), (0, 0, 34), segs=20)
     rig.part("head", g, IRON, finish="metal")
-    g = Geo()                                           # the pouring lip at the front of the rim
-    g.blob((13.4, -0.4, 32.9), (2.4, 2.6, 0.9), p=2.4, rot=(0, -10, 0))
-    rig.part("head", g, IRON, finish="metal", outline=0.4)
     g = Geo()
     cyl(g, (0, 0, 25), (0, 0, 28), 12.2, bevel=0.4, segs=20)
     rig.part("head", g, team=True, outline=0.5)

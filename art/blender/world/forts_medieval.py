@@ -15,9 +15,16 @@ they replace, so the game's placement and the crew on the towers line up unchang
 Run: `<venv>/bin/python art/blender/world/render_forts.py --age medieval --out <scratch> [--only a,b] [--install]`.
 """
 import math
+import random
 
+from ageborn_art import face as F
+from ageborn_art import kit_medieval as K
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import kit_wb as KB
+from world import look_world as LW
 from world.common import rock
 from world.fort_toon import make, scaffold
 
@@ -54,47 +61,135 @@ def _paw(f, c, s, y, fam="body", lo=0, hi=1):
 
 
 # ============================================================================= Shield Barricade (wall)
+# World wave B (the detail standard; opted in below): each pavise a little wider (6 lu, they overlap) and in two tones, a raised ridge down its face (it
+# reads by its lit and shaded sides) and a team-dark charge in turn (a chevron, a fess, a chief over a parchment paw
+# that reads as a paw); iron bosses; arrows stuck in the standing pavises from the first crumble stage and one pavise
+# split across, its top lying in front (the stages add breaks, not just falls); the frame lashed where the rails cross
+# the posts; stones bedded in the earth bank; the banner's hems in team-dark. The stages each pavise falls at come
+# from the same random draws as before.
+TILT = -10.0
+SPLINTER = "#C8AE88"
+SB_KINDS = {EARTH: "leather", EARTH_DK: "leather", OAK: "wood", WOOD: "wood", WOOD_DK: "wood", IRON: "iron",
+            IRON_LT: "iron", ROPE: "leather", STONE: "stone", STONE_DK: "stone", SPLINTER: "wood",
+            "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "wood"}
+
+
+def _tilted(local, c):
+    """A point given in a pavise's own frame (x out of its face, y across, z up, about its centre c) in character
+    space: the pavise leans back TILT degrees about y, as its blob does (rot=(0, TILT, 0))."""
+    t = math.radians(TILT)
+    x, y, z = local
+    return (c[0] + x * math.cos(t) + z * math.sin(t), c[1] + y, c[2] - x * math.sin(t) + z * math.cos(t))
+
+
+def _pavise_detail(f, i, y, h, st, rnd):
+    """The two-tone face, boss, paw and arrows of pavise i (standing in body frames 0..st-1)."""
+    last = min(3, st - 1)
+    c = (2.0, y, h * 0.5)
+    j = f.group("body", 0, last)
+    if i in (1, 4):
+        # a team-dark base (the foot of the face) under a parchment paw
+        g = Geo().blob(_tilted((2.3, 0.0, -h * 0.5 + 8.0), c), (0.35, 5.0, 6.0), p=4.0, cuts=2, rot=(0, TILT, 0))
+        look.team_part(f.rig, j, g, outline=0.3)
+        face = Geo().blob(c, (2.2, 6.0, h * 0.5), p=3.4, rot=(0, TILT, 0), taper=(0.9, 1.0))
+        bf = F.Face(f.rig, j, [face])
+        face.bm.free()
+        px, py, pz = _tilted((2.2, 0.0, 6.0), c)
+        g = KB.paw(bf, Geo(), K.scr(bf, (px, py - 0.5, pz)), s=1.55)
+        f.rig.part(j, g, PARCH, highlight=False, outline=0)
+        return
+    # the raised ridge down the face (lit team: it reads by its shading), the boss on it
+    g = Geo().blob(_tilted((2.75, 0.0, 0.6), c), (0.95, 1.3, h * 0.5 - 4.0), p=4.0, cuts=3, rot=(0, TILT, 0),
+                   taper=(0.9, 1.0))
+    f.add(g, None, "body", 0, last, team=True, outline=0.4)
+    g = Geo().blob(_tilted((3.9, 0.0, h * -0.02), c), (1.3, 1.9, 1.9), p=2.2)
+    f.add(g, IRON_LT, "body", 0, last, finish="metal", outline=0.4)
+    zc = h * 0.18
+    g = Geo()
+    if i in (0, 3):     # a chevron
+        for s in (-1, 1):
+            g.blob(_tilted((2.35, s * 2.5, zc), c), (0.35, 3.4, 1.35), p=4.0, cuts=2, rot=(s * -38.0, TILT, 0))
+    else:               # a fess
+        g.blob(_tilted((2.35, 0.0, zc), c), (0.35, 5.2, 2.5), p=4.0, cuts=2, rot=(0, TILT, 0))
+    look.team_part(f.rig, j, g, outline=0.3)
+    # arrows stuck in the face from the first crumble stage (they stand while it does)
+    if st >= 2:
+        g, fl = Geo(), Geo()
+        for k in range(2 if i in (2, 3) else 1):
+            u, v = rnd.uniform(-3.4, 3.4), rnd.uniform(-h * 0.3, h * 0.36)
+            p0 = _tilted((2.0, u, v), c)
+            d = (0.86, -0.12 - 0.1 * k, 0.48)
+            p1 = tuple(a + b * 11.0 for a, b in zip(p0, d))
+            g.capsule(p0, p1, 0.5)
+            fl.capsule(tuple(a + b * 8.6 for a, b in zip(p0, d)), tuple(a + b * 11.8 for a, b in zip(p0, d)), 1.0, 0.7)
+        f.add(g, WOOD, "body", 1, last, outline=0.3)
+        f.add(fl, PARCH, "body", 1, last, outline=0.3)
+
+
 def _shield_barricade(f):
     f.add(Geo().blob((-2, 0, 0), (13, 40, 5.0), p=2.4), EARTH, "body", 0, 3)
     f.add(Geo().blob((-2, 0, 0), (16, 43, 4.0), p=2.4), EARTH, "rubble")
-    # the frame: posts and two rails behind the shields
+    rnd = random.Random(31)       # (the new details' own draws: the stages keep f.rnd's sequence)
+    # stones bedded in the earth bank's top (every stage; inside the bank's outline, so the frames keep their size)
+    g = Geo()
+    for k, (y, r) in enumerate(((-30.0, 2.6), (-16.5, 2.4), (-2.0, 2.8), (12.5, 2.4), (27.0, 2.5))):
+        x = 5.6 - 2.6 * (abs(y) / 30.0) ** 2
+        rock(g, (x, y, 3.4), (r, r * 1.2, r * 0.7), seed=70 + k, jag=0.16, p=2.4, cuts=3)
+    f.add(g, STONE, "body", 0, 3, outline=0.5)
+    # the frame: posts and two rails behind the shields, lashed where they cross
+    post_st = {}
     for y in (-30, -10, 10, 30):
         st = 4 if abs(y) < 20 else 3
+        post_st[y] = st
         f.breakable(lambda fallen, y=y: ((Geo().capsule((-4, y, -1), (-6, y, 54), 2.2) if not fallen
                                           else Geo().capsule((2, y, 2), (30, y + 4, 2.4), 2.0)), OAK), st)
     for z, st in ((20.0, 3), (42.0, 2)):
         f.breakable(lambda fallen, z=z: ((Geo().capsule((-4.5, -34, z), (-5.5, 34, z), 1.8) if not fallen
                                            else Geo().capsule((8, -28, 2.0), (12, 28, 2.4), 1.8)), WOOD_DK), st)
-    # six tall pavises leaning back: team faces, an oak rim, iron bosses, parchment paws on two
+        for y, pst in post_st.items():
+            x = -4.0 - 2.0 * (z + 1.0) / 55.0
+            g = KW.wrap_geo((x, y, z - 2.6), (x - 0.2, y, z + 2.6), 2.2, 2, w=0.7)
+            f.add(g, ROPE, "body", 0, min(st, pst) - 1, outline=0.4)
+    # six tall pavises leaning back: team faces, an oak rim, iron bosses, the two-tone charges and paws
     ws = [-28.0, -17.0, -5.6, 5.6, 17.0, 28.0]
     for i, y in enumerate(ws):
         h = 62.0 if i % 2 else 66.0
         st = f.stage_for(h / 66.0, edge=abs(y) / 28.0)
+        split = i == 3 and st <= 3
 
         def make_(fallen, y=y, h=h):
             g = Geo()
             if not fallen:
-                g.blob((2.0, y, h * 0.5), (2.2, 5.6, h * 0.5), p=3.4, rot=(0, -10, 0), taper=(0.9, 1.0))
+                g.blob((2.0, y, h * 0.5), (2.2, 6.0, h * 0.5), p=3.4, rot=(0, TILT, 0), taper=(0.9, 1.0))
             else:
                 g.blob((16.0, y, 2.4), (h * 0.45, 5.6, 2.0), p=3.4)
             return g, None
-        f.breakable(make_, st)
+        if split:
+            # split across: its lower part stands with a splintered break, the top lies in front
+            g, _ = make_(False)
+            f.add(g, None, "body", 0, st - 1, team=True)
+            g = Geo().blob(_tilted((0.0, 0.0, -h * 0.5 + h * 0.21), (2.0, y, h * 0.5)), (2.2, 6.0, h * 0.21), p=3.4,
+                           rot=(0, TILT, 0), taper=(0.9, 0.97))
+            f.add(g, None, "body", st, 3, team=True)
+            g = Geo()
+            for k, (u, hh) in enumerate(((-4.2, 3.4), (-1.6, 2.0), (1.0, 3.8), (3.8, 2.6))):
+                p0 = _tilted((0.6, u, -h * 0.5 + h * 0.42 - 0.8), (2.0, y, h * 0.5))
+                g.lathe([(1.2, 0), (0, hh)], p0, (p0[0] - 0.4, p0[1], p0[2] + hh), segs=6)
+            f.add(g, SPLINTER, "body", st, 3, outline=0.4)
+            g = Geo().blob((15.0, y + 1.0, 2.4), (h * 0.27, 5.6, 2.0), p=3.4, rot=(0, 0, 8))
+            f.add(g, None, "body", st, 3, team=True)
+        else:
+            f.breakable(make_, st)
 
         def rim(fallen, y=y, h=h):
             g = Geo()
             if not fallen:
-                g.blob((1.4, y, h * 0.5), (1.8, 6.4, h * 0.5 + 1.0), p=3.4, rot=(0, -10, 0), taper=(0.9, 1.0))
+                g.blob((1.4, y, h * 0.5), (1.8, 6.8, h * 0.5 + 1.0), p=3.4, rot=(0, TILT, 0), taper=(0.9, 1.0))
             else:
                 return None, None
             return g, OAK
         f.breakable(rim, st, fall=False)
-        g = Geo().blob((5.6, y, h * 0.48), (1.4, 1.8, 1.8), p=2.2)
-        f.add(g, IRON_LT, "body", 0, min(3, st - 1), finish="metal", outline=0.4)
-        if i in (1, 4):
-            g = Geo()
-            for dz in (-6.0, 6.0):
-                g.blob((5.4, y, h * 0.48 + dz), (0.6, 2.4, 1.6), p=2.0)
-            f.add(g, PARCH, "body", 0, min(3, st - 1), outline=0.2)
+        _pavise_detail(f, i, y, h, st, rnd)
     for k in range(6):
         y = -30 + k * 11
         f.add(Geo().blob((14 + (k % 2) * 6, y, 2.2), (9, 5, 1.8), p=3.0), None, "rubble", team=True)
@@ -105,6 +200,8 @@ def _shield_barricade(f):
 SHIELD_BARRICADE = make("shield_barricade", "Shield Barricade", AGE, "wall", _shield_barricade, canvas=(300, 250),
                         feet=(150, 218), height=88, hit=(4, 30), material="wood", flag=(-9.0, 1.0, 0.0, 82.0),
                         flag_len=22.0, foot=28.0, yaw=-38.0)
+KW.banner_hems(SHIELD_BARRICADE, (-9.0, 1.0, 0.0), 82.0, 22.0, 10.0)
+LW.opt_in(SHIELD_BARRICADE, SB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)   # (team-heavy: highlight at most 1.6)
 
 
 # ================================================================================ Longbow Tower (tower)

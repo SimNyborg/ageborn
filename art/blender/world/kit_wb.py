@@ -47,11 +47,11 @@ def ashlar(rig, joint, courses, colors, depth, gap=0.5, p=6.0, seed=0, core=None
 
 def chips(rig, joint, spots, color, y, outline=0.4):
     """Chips knocked off block corners on a face toward the camera (-y): `spots` = [(x, z, w, h, corner)], each a
-    small slab in a lighter stone (the fresh break), its corner (+1 upper right, -1 upper left, +2 lower right,
-    -2 lower left) the block corner it sits on."""
+    small slab in a lighter stone (the fresh break) reaching into the block from the corner point (x, z): `corner`
+    names the block's corner (+1 upper right, -1 upper left, +2 lower right, -2 lower left)."""
     g = Geo()
     for x, z, w, h, cor in spots:
-        sx = 1 if cor in (1, 2) else -1
+        sx = -1 if cor in (1, 2) else 1
         sz = 1 if cor in (1, -1) else -1
         pts = [(x, z), (x + sx * w, z), (x + sx * w, z - sz * h * 0.55), (x + sx * w * 0.45, z - sz * h)]
         if sx * sz < 0:
