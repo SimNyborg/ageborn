@@ -12,8 +12,8 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`.
 | 2. The 22 decorations | done, installed, atlas rebuilt | ef86ffe |
 | 3. The Stone base skins | done, installed with kits and thumbnails | ee1cf34 |
 | 4. The Bronze base skins | done, installed with kits and thumbnails | 7602333 |
-| 5. The scene birds and Glacier Valley | done, installed (five scenes), checks.json green, frame time measured, captured | (this commit) |
-| 6. The code flocks (`silhouettes.ts`) | paths generated (`S/world-a/flocks/gen.py`), tests pass; captures running (a base framing: the default one shows no sky) | - |
+| 5. The scene birds and Glacier Valley | done, installed (five scenes), checks.json green, frame time measured, captured | 4577f27 |
+| 6. The code flocks (`silhouettes.ts`) | done: paths in, tests pass, six ages captured before and after | (this commit) |
 | 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | scenario files written (`wa-world-2.json`, `wa-world-2-screens.json`) | - |
 
 Long jobs and where they log: `S/world-a/logs/` (one log per render). Look-dev tools (not committed):
