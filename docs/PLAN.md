@@ -285,3 +285,6 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-06: credits renewed. DV21 (capsule dilemma, first post with Annika, first narrated capsule Reel) posted
   10:38 UTC. 19 days without a post before it. Next: DV22 (heavies across eight ages), then DV20.
 - 2026-12-06 evening: DV22 (the big ones, heavies across eight ages, Annika) posted 18:44 UTC. Second age showcase (T3).
+- 2026-12-06 status: DV21 (narrated capsule) only 20 reach in 10 h with 75 % skip, the weakest start since R5; DV22
+  99 reach in 2 h with 62 % skip. One post each, but DV21 fits T7 (capsules reach least) even with a voice. The
+  19-day gap may also have cost distribution. Followers 160.
