@@ -733,12 +733,30 @@ def build_frost(rig, M):
     for x, y, z, h, w in ((-84, -40, 40, 34, 3.0), (-66, -38, 120, 26, 2.6), (-112, -32, 168, 22, 2.4)):
         g.blob((x, y, z), (w, 2.0, h * 0.5), p=2.0, cuts=3, taper=(0.4, 1.0))
     rig.part("body", g, ROCK_DKR, outline=0, highlight=False)
-    # strata: darker flat stones, permanent fissures with chipped edges, frost streaks
-    g = Geo()
-    rnd = random.Random(19)
-    for x, z in ((-158, 30), (-62, 66), (-118, 112), (-146, 64), (-96, 196), (-58, 208), (-30, 104)):
-        rock(g, (x, -33 + rnd.uniform(-4, 2), z), (rnd.uniform(9, 13), 5, rnd.uniform(3.4, 5)), seed=int(-x * z) % 97, jag=0.22, p=2.6)
-    rig.part("body", g, ROCK_DKR)
+    # world wave A part 2: broad strata on the cold rock (the Cave Hold's language, kit_wa.strata) in place of the rows
+    # of darker flat stones, which read as dashes at game scale; permanent fissures with chipped edges, frost streaks
+    def boulder(*a, **k):
+        g_ = Geo()
+        rock(g_, *a, **k)
+        return g_
+    boxes = [(m[0] - 45.0, m[0] + 45.0, m[2] - 6.0, m[2] + 75.0) for m in M]
+    rocks = {
+        "foot": (boulder((-92, 18, 46), (80, 44, 50), seed=101, jag=0.16, cuts=3), "body", ROCK, -92, 80),
+        "frontL": (boulder((-120, -18, 26), (34, 22, 28), seed=107, jag=0.18, cuts=3), "body", ROCK_DK, -120, 34),
+        "frontR": (boulder((-44, -14, 30), (30, 24, 32), seed=108, jag=0.18, cuts=3), "body", ROCK_DK, -44, 30),
+        "body": (boulder((-80, 12, 142), (60, 40, 50), seed=104, jag=0.17, rot=(0, -8, 0), cuts=3), "body", ROCK_LT, -80,
+                 60),
+        "summit": (boulder((-78, 12, 220), (48, 34, 34), seed=105, jag=0.16, cuts=3), "body", ROCK, -78, 48),
+    }
+    for (joint, colour), g in KW.strata(rig, rocks, [
+            ("foot", -178, -34, 88, 5.0, 8.0, 2.0), ("foot", -178, -34, 70, 4.0, 10.0, 2.3),
+            ("frontL", -158, -82, 32, 3.0, 9.0, 2.0), ("frontR", -78, -10, 40, 3.0, 9.0, 2.1),
+            ("frontR", -78, -10, 19, 3.0, 7.0, 1.8),
+            ("body", -148, -84, 141, 4.0, 9.0, 2.1), ("body", -148, -84, 118, 3.0, 7.0, 1.8),
+            ("summit", -130, -40, 229, 4.0, 7.0, 1.8), ("summit", -130, -40, 211, 3.0, 10.0, 2.3)], boxes).items():
+        rig.part(joint, g, colour, outline=0)
+    for g_, *_ in rocks.values():
+        g_.bm.free()
     chipped_cracks(rig, "body", [[(-136, -34, 110), (-131, -34, 100), (-136, -34, 90)], [(-54, -38, 156), (-49, -38, 146)],
                                  [(-108, -30, 214), (-102, -30, 206)], [(-160, -26, 52), (-155, -26, 42)]], ROCK_DKR, ROCK_LT, w=1.4)
     g = Geo()
@@ -1630,3 +1648,22 @@ MAMMOTH_BONE_LODGE = base_module(
 )
 
 SKINS = [MOSSY_DEN, FROST_CAVE, MAMMOTH_BONE_LODGE]
+
+
+# world wave A part 2 (the detail standard; look_world.opt_in): the Stone skins. Their large surfaces take no kind: the
+# rock, the stump's bark, the lodge's hide and the team cloth (at 1.025 px/lu drawn 1.79x a fine breakup turns to grain,
+# as on the Cave Hold: the first renders' bark grain and hide blotches read as noise and washed out the bark ridges);
+# the small parts take theirs (moss and fern clumps, bone pores, wood grain on poles and racks, ice as glass); the Cave
+# Hold's light structure (a lit top, a dark core shadow), with the finish highlight at 1.6 (a higher one whitens the
+# team surfaces' highlights and cuts the visible team share: COMMON lesson 1).
+from world import kit_wa as KW  # noqa: E402
+from world import look_world as LW  # noqa: E402
+
+_SHADE = dict(KW.SHADE_WORLD, top=0.30, core=0.42, core_width=0.34, shadow=0.74)
+LW.opt_in(MOSSY_DEN, {MOSS: "fur", MOSS_LT: "fur", MOSS_DK: "fur", FERN: "fur", FERN_DK: "fur", CREAM: "bone",
+                      CREAM_DK: "bone", HIDE: "leather", FUR: "fur"}, highlight=1.6, shade=_SHADE)
+LW.opt_in(FROST_CAVE, {ICE: "glass", ICE_LT: "glass", ICE_DK: "glass", ICE_DKR: "glass", CRYS: "glass", CRYS_DK: "glass",
+                       WOOD_DK: "wood", "#B8A47E": "leather", HIDE: "leather", FUR_W: "fur", FISH: "hide", FISH_DK: "hide"},
+          highlight=1.6, shade=_SHADE)
+LW.opt_in(MAMMOTH_BONE_LODGE, {BL_BONE: "bone", BL_BONE_LT: "bone", BL_BONE_DK: "bone", BL_WOOD: "wood",
+                               BL_WOOD_DK: "wood", BL_ROPE: "leather"}, highlight=1.6, shade=_SHADE)

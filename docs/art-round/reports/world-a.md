@@ -9,11 +9,11 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`.
 | Milestone | State | Commit |
 |---|---|---|
 | 1. Stone base S2 | done, installed | 29fafd4 |
-| 2. The 22 decorations | done, installed, atlas rebuilt | (this commit) |
-| 3. The Stone base skins | not started | - |
-| 4. The Bronze base skins | not started | - |
+| 2. The 22 decorations | done, installed, atlas rebuilt | ef86ffe |
+| 3. The Stone base skins | done, installed with kits and thumbnails | (this commit) |
+| 4. The Bronze base skins | opt-ins written, not rendered | - |
 | 5. The scene birds and Glacier Valley | `fauna.bird_v` and the bands in the scripts (WIP), not rendered | - |
-| 6. The code flocks (`silhouettes.ts`) | not started | - |
+| 6. The code flocks (`silhouettes.ts`) | paths generated (`S/world-a/flocks/gen.py`), backdrop tests pass; captures to do | - |
 | 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | not started | - |
 
 Long jobs and where they log: `S/world-a/logs/` (one log per render). Look-dev tools (not committed):
@@ -98,3 +98,30 @@ rule's 40% saturation (the Royal Standard's pole, +6.5 points with a grey plinth
 
 Evidence: `S/world-a/ld/deco1_grid_a.png`, `deco1_grid_b.png` (all 22, shipped beside after, game scale x2),
 `deco2_grid.png` (the second pass), `S/world-a/renders/deco1/deco-thumbs-preview.png` (the atlas).
+
+## 3. The Stone base skins (Mossy Den, Frost Cave, Mammoth Bone Lodge)
+
+Each opted into the standard (`look_world.opt_in` at the end of `base_skins_stone.py`) with the Cave Hold's light
+structure (a lit top, a dark core shadow) and the finish highlight at 1.6 (team-safe, COMMON lesson 1). The large
+surfaces take no material kind: a first render gave the stump's bark wood grain and the lodge's hide dome blotches, and
+at 1.025 px/lu drawn 1.79x both turned to grain that washed out the bark ridges (`S/world-a/ld/sk_mossy_x3.png`,
+`sk_bone_x3.png`); the second render keeps kinds on the small parts only (moss and fern clumps, bone pores, wood on
+poles and racks, ice and crystals as glass). The Frost Cave gets the Cave Hold's strata (now `kit_wa.strata`, shared;
+the base re-renders identically, raw frames compared) in place of its rows of dark flat stones. The skins' own collapse
+kits take the standard too (`base_collapse.WA_KIT_KINDS`, with the kits' own lighter line), and the Mossy Den kit's moss
+is a few degrees greener (lifted, its tones drifted into the colour rule's yellow band on the glowing-mushroom piece).
+
+| Skin | Sheet | Visible team (shipped) | Orange c0 / c3 (shipped) | flat / micro / edge / highlight (shipped) | My mean |
+|---|---|---|---|---|---|
+| Frost Cave | 48.0 KB (55.9), pixels 0.84 | 7.84% (7.74) | 0.6 / 1.98 (0.83 / 2.18) | 0.353 / 2.59 / 0.410 / 0.022 (0.443 / 2.37 / 0.331 / 0.007) | 3.2 -> 3.6 |
+| Mossy Den | 61.6 KB (50.6), pixels 0.91 | 10.20% (10.24) | 0.07 / 1.57 (0.42 / 2.01) | 0.270 / 3.60 / 0.303 / 0.011 (0.407 / 2.95 / 0.236 / 0.004) | 3.3 -> 3.6 |
+| Mammoth Bone Lodge | 87.4 KB (49.4), pixels 0.90 | 14.55% (14.57) | 0.54 / 1.06 (0.63 / 1.15) | 0.200 / 3.66 / 0.556 / 0.031 (0.268 / 3.53 / 0.485 / 0.010) | 3.4 -> 3.7 |
+
+Kits: pixels 0.91-0.92, 9.3-11.0 KB (15 KB budget), colour and team pass. Footprints identical to the shipped skins
+(the skins' test: width 0.019 / 0.024 / 0.047 of the standard base, the gate edge, the +20 and +44 columns, team at
+crumble 0 and 3). Thumbnail atlas 63.9 KB of 70 (quality 80). `cosmetics.bases.test.ts`: the skin sheet budget 70 ->
+100 KB (the orchestrator's approval of 2026-11-17; the Bone Lodge is 87.4 KB). tests/integrity + src/visuals: 3912
+passed; typecheck and lint clean.
+
+Evidence: `S/world-a/ld/sk_frost_ba.png`, `sk_mossy_ba.png`, `sk_bone_ba.png` (shipped beside after at game scale,
+with Stone turrets), `sk2_x3.png` (x3 after the second render), `S/world-a/renders/thumbs1/thumbs-2x.png`.
