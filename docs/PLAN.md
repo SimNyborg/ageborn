@@ -282,3 +282,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   credits. Owner screenshot: Creator plan, renews 2026-12-05. DV21 goes out on 12-05 (morning run, retry 14:00 local).
 - 2026-12-05: credits had not renewed at 08:47 or 14:00 local (still 31); the 20:15 retry waited for an approval a
   worker restart closed. DV21 edit, caption and meta are done (reels/dv21.mjs); only the narration is missing.
+- 2026-12-06: credits renewed. DV21 (capsule dilemma, first post with Annika, first narrated capsule Reel) posted
+  10:38 UTC. 19 days without a post before it. Next: DV22 (heavies across eight ages), then DV20.
