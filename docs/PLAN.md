@@ -284,3 +284,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   worker restart closed. DV21 edit, caption and meta are done (reels/dv21.mjs); only the narration is missing.
 - 2026-12-06: credits renewed. DV21 (capsule dilemma, first post with Annika, first narrated capsule Reel) posted
   10:38 UTC. 19 days without a post before it. Next: DV22 (heavies across eight ages), then DV20.
+- 2026-12-06 evening: DV22 (the big ones, heavies across eight ages, Annika) posted 18:44 UTC. Second age showcase (T3).
