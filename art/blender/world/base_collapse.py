@@ -1779,7 +1779,10 @@ def skin_kit_module(skin):
         from world import look_world as LW
         # (the world items' shading: the bases' stronger core shadow turns the moss's shadow tone into the colour
         # rule's yellow band on the small pieces)
-        LW.opt_in(mod, WA_KIT_KINDS[skin](c), highlight=1.6, shade=KW.SHADE_WORLD)
+        # (the Ziggurat's gold bits take no core shadow: darkened in linear light, the gold's sRGB saturation rose past
+        # the colour rule's 40% on the small gold piece)
+        shade = dict(KW.SHADE_WORLD, core=0.0) if skin == "gilded_ziggurat" else KW.SHADE_WORLD
+        LW.opt_in(mod, WA_KIT_KINDS[skin](c), highlight=1.6, shade=shade)
         # the kits keep their own lighter line (render_collapse: 1.9 px, fill x 0.5, value <= 0.45) with v4's inner
         # cover, as the decorations keep theirs: v4's wider, darker line added the moss's dark green to the colour
         # rule's yellow band on the small pieces and grew the sheet
@@ -1807,8 +1810,8 @@ WA_KIT_KINDS = {
     "gilded_ziggurat": lambda c: {c["gold"]: "gold", c["gold_lt"]: "gold", c["gold_dk"]: "gold", c["terra"]: "ceramic",
                                   c["wood"]: "wood", c["wood_dk"]: "wood"},
     "acropolis_temple": lambda c: {c["verd"]: "bronze", c["verd_dk"]: "bronze", c["bronze"]: "bronze"},
-    "colossus_lighthouse": lambda c: {c["bronze"]: "bronze", c["bronze_dk"]: "bronze", c["verd"]: "bronze",
-                                      c["verd_lt"]: "bronze", c["glass"]: "glass", c["wood"]: "wood"},
+    # (the Colossus Lighthouse's kit keeps its shipped look: lifted, its bronze helm, shield and lantern pieces rose 2-3
+    # points over the colour rule's share on every try; the kit shows only while the base falls)
 }
 
 

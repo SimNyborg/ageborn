@@ -10,8 +10,8 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`.
 |---|---|---|
 | 1. Stone base S2 | done, installed | 29fafd4 |
 | 2. The 22 decorations | done, installed, atlas rebuilt | ef86ffe |
-| 3. The Stone base skins | done, installed with kits and thumbnails | (this commit) |
-| 4. The Bronze base skins | opt-ins written, not rendered | - |
+| 3. The Stone base skins | done, installed with kits and thumbnails | ee1cf34 |
+| 4. The Bronze base skins | done, installed with kits and thumbnails | (this commit) |
 | 5. The scene birds and Glacier Valley | `fauna.bird_v` and the bands in the scripts (WIP), not rendered | - |
 | 6. The code flocks (`silhouettes.ts`) | paths generated (`S/world-a/flocks/gen.py`), backdrop tests pass; captures to do | - |
 | 7. The wave's evidence (`tools/art/scenarios/wa-world-2.json`, scores) | not started | - |
@@ -125,3 +125,27 @@ passed; typecheck and lint clean.
 
 Evidence: `S/world-a/ld/sk_frost_ba.png`, `sk_mossy_ba.png`, `sk_bone_ba.png` (shipped beside after at game scale,
 with Stone turrets), `sk2_x3.png` (x3 after the second render), `S/world-a/renders/thumbs1/thumbs-2x.png`.
+
+## 4. The Bronze base skins (Gilded Ziggurat, Acropolis Temple, Colossus Lighthouse)
+
+Opted in like the Stone skins, with the Ziggurat's gentle top light on light stone (top 0.14, core 0.40, shadow 0.76)
+and the finish highlight 1.6; large surfaces (sandstone, marble, limestone, sea stone, terracotta, cloth, team cloth)
+take no kind, small parts take theirs (gold and bronze accents, verdigris, wood, pots, leaves). The standard's
+saturation clamp (non-accent colours in the team bands at most 0.38) dulls the Ziggurat's terracotta runner and
+inlays a little, and the orange check falls from 13.47% to 4.89% at crumble 0.
+
+| Skin | Sheet | Visible team (shipped) | Orange c0 / c3 (shipped) | flat / micro / edge / highlight (shipped) | My mean |
+|---|---|---|---|---|---|
+| Gilded Ziggurat | 78.3 KB, pixels 0.87 | 8.12% (8.14) | 4.89 / 5.75 (13.47 / 13.39) | 0.172 / 4.05 / 0.539 / 0.031 (0.248 / 3.82 / 0.450 / 0.011) | 3.4 -> 3.7 |
+| Acropolis Temple | 79.1 KB, pixels 0.85 | 6.20% (6.21) | 0.45 / 0.96 (0.48 / 1.20) | 0.316 / 2.88 / 0.429 / 0.020 (0.376 / 2.94 / 0.350 / 0.005) | 3.4 -> 3.6 |
+| Colossus Lighthouse | 45.7 KB, pixels 0.93 | 7.38% (7.40) | 0.76 / 1.47 (0.88 / 1.52) | 0.199 / 3.93 / 0.516 / 0.018 (0.251 / 3.89 / 0.414 / 0.005) | 3.5 -> 3.7 |
+
+Kits: the Ziggurat's (no core shadow on its gold bits: darkened in linear light, the gold's sRGB saturation rose past
+the colour rule's 40% on the small gold piece) and the Acropolis's take the standard (pixels 0.89 and 0.94, 9.9 and
+9.6 KB). The Colossus Lighthouse's kit keeps its shipped look: lifted, its bronze helm, shield and lantern pieces rose
+2-3 points over the colour rule's share on every try, and the kit shows only while the base falls. Footprints identical
+to the shipped skins. Thumbnail atlas 64.4 KB of 70. tests/integrity + src/visuals: 3912 passed; typecheck and lint
+clean.
+
+Evidence: `S/world-a/ld/bk_zig_ba.png`, `bk_acro_colo_ba.png` (shipped beside after at game scale, with Bronze
+turrets), `S/world-a/renders/thumbs2/thumbs-2x.png`.

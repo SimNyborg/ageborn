@@ -1647,3 +1647,23 @@ COLOSSUS_LIGHTHOUSE = base_module(
 )
 
 SKINS = [GILDED_ZIGGURAT, ACROPOLIS_TEMPLE, COLOSSUS_LIGHTHOUSE]
+
+
+# world wave A part 2 (the detail standard; look_world.opt_in): the Bronze skins. Their large surfaces take no kind: the
+# sandstone, marble, limestone and sea stone, the terracotta runners and inlays, the cloth and the team cloth (at
+# 1.025 px/lu drawn 1.79x a fine breakup turns to grain: the Stone skins' first renders); the small parts take theirs
+# (gold and bronze accents, verdigris, wood, pots, leaves); the Ziggurat's gentle top light on light stone (a stronger
+# one blows the lit tops out) and the team-safe finish highlight (at most 1.6: COMMON lesson 1).
+from world import kit_wa as KW  # noqa: E402
+from world import look_world as LW  # noqa: E402
+
+_SHADE = dict(KW.SHADE_WORLD, top=0.14, core=0.40, core_width=0.34, shadow=0.76)
+LW.opt_in(GILDED_ZIGGURAT, {GOLD: "gold", GOLD_LT: "gold", GOLD_DK: "gold", GOLD_FACE: "gold", WOOD: "wood",
+                            WOOD_DK: "wood", CLAY: "ceramic", OLIVE: "fur", OLIVE_DK: "fur"}, highlight=1.6, shade=_SHADE)
+LW.opt_in(ACROPOLIS_TEMPLE, {AC_VERD: "bronze", AC_VERD_DK: "bronze", AC_VERD_LT: "bronze", AC_BRONZE: "bronze",
+                             AC_AGED: "bronze", AC_OLIVE: "fur", AC_OLIVE_LT: "fur", AC_OLIVE_DK: "fur", AC_BARK: "wood",
+                             AC_SCRUB: "fur", AC_TERRA: "ceramic", AC_SILVER: "iron", AC_WOOD: "wood"},
+          highlight=1.6, shade=_SHADE)
+LW.opt_in(COLOSSUS_LIGHTHOUSE, {CL_BRONZE: "bronze", CL_BRONZE_DK: "bronze", CL_VERD: "bronze", CL_VERD_LT: "bronze",
+                                CL_WATER: "glass", CL_WATER_LT: "glass", CL_WOOD: "wood", CL_WOOD_DK: "wood"},
+          highlight=1.6, shade=_SHADE)
