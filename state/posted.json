@@ -771,6 +771,21 @@
    "hook_type": "evolution",
    "experiment": "ages-art",
    "arm": "devlog"
+  },
+  {
+   "id": "18115977794201794",
+   "permalink": "https://www.instagram.com/reel/DgmqB3Zhs8F/",
+   "timestamp": "2026-12-06T10:38:06+0000",
+   "name": "dv21-see-it-coming-or-surprise",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "See it coming or be surprised",
+   "trial": false,
+   "length_s": 27.0,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "capsule-narrated",
+   "arm": "devlog"
   }
  ]
 }
