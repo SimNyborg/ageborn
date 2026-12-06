@@ -249,9 +249,18 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
   in broad shapes: uneven strata 4-12 lu thick, no fine breakup (at 1.025 px/lu drawn 1.79x it turns to grain), a
   clear lit top and dark underside, plain turret boxes (45 lu to either side of a mount and 75 lu up). Rows of small
   stones read as stitching or dashes (the part 1 review's S2); long bands that follow each boulder's face read as
-  strata (`base_stone._strata`: cast on the band's own boulder, so a boulder in front hides it; raised along the view
-  ray, so the silhouette and the skins' footprint test cannot change). A `rock()` bmesh has zero normals until
-  `normal_update()` and is wound inward until `Geo.mesh()`: take ray-hit facing as `abs(n . view)` after an update.
+  strata (`kit_wa.strata`, shared by the Stone base and the Frost Cave: cast on the band's own boulder, so a boulder in
+  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change). A `rock()`
+  bmesh has zero normals until `normal_update()` and is wound inward until `Geo.mesh()`: take ray-hit facing as
+  `abs(n . view)` after an update.
+- *Large surfaces take no material kind* on a base or a skin (rock, bark, hide, sand, marble, team cloth): at 1.025
+  px/lu drawn 1.79x the kinds' breakup turns to grain. Kinds stay on the small parts (moss clumps, bone, poles, gold).
+- *Birds read as birds head-on.* A side view with a fan tail and a fin-like wing reads as a fish at sky scale (10-40
+  px). `fauna.bird_v` is the gull-wing "M" seen from the front: an oval body and head, each wing an arm and a pointed
+  hand a step darker, five flap frames in the scenes' frame order (up in a V, mid stroke, down, mid stroke, glide). The
+  code flocks (`bd.bird.f0`-`f5` in `src/visuals/backdrops/silhouettes.ts`) take the same shape. They fly 420-520 lu
+  up: a phone's battle view shows about 275 lu of sky and a desktop's about 500 (its top 95 under the HUD's top bar),
+  so check them on the capture page with a base framing 1,400 lu wide (no HUD, the ground at 78%: about 610 lu).
 - *Turret footings* take a clear value step from the base rock (dressed stone on a dark sill, darker bark).
 - *The floors were built from war machines* and reward fine texture: a base that reads well in broad shapes may sit
   under them, and the reviewer judges it by the rubric.
