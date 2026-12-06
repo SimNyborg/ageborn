@@ -18,7 +18,7 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     scale), `S/review/dipboard.py` and `S/review/dipstats.py` (the dip runs);
   - dev servers: after on 8170, before on 8171 (`tools/art/serveTree.mjs`, caches in `S/review/vite-cache-*`; PIDs in
     `S/review/logs/serve-*.pid`).
-- Done: items 1-3 judged (verdicts below). In progress: item 4 (sweep: down-aimed flyers, damage marks).
+- Done: job 1 complete (verdict at the end). Waiting for the orchestrator's next job (world milestones).
 - Note for reruns: `vite preview` must be started with `cd` outside the backgrounded list, or `$!` is a subshell
   and the server survives its kill (it happened once; stopped by exact PID afterwards).
 
@@ -167,4 +167,47 @@ In every slow run the art wait gives up at 15.4-15.7 s ("3"), and the clock runs
 
 ### 4. Regression sweep
 
+Future and Cosmic battles, phone and desktop at DPR 2, before and after on the same seeds (`S/review/scen-sweep.json`,
+`scen-dmg.json`, the `down_*` runs in `scen-j1.json`):
+
+- **Skins:** Synthwave, Kaiju Walker, Space Cadet, Chrome Rail and Grandfather Clock (Future), Starlight Legionnaire,
+  Shadow Stalker and Classic Saucer (Cosmic) in mixed battles (`sweep_*`): all draw from their sheets, animate and
+  die as before; only the three re-rendered skins differ.
+- **Aim:** up-aimers as in item 2. Down-aimed flyers (Jetpack Trooper, Attack Drone, Star Fighter against ground
+  troops): identical frame for frame before and after in these runs (their lines, -46° to -75°, are steeper than the
+  down clips, so the new one-way rule never binds). The ground-only Antimatter Rifler: 210 of 210 frames identical.
+- **Damage marks:** the Star Leviathan tracked from 100% to death (`dmg_lev_*`) and the Grandfather Clock from 100% to
+  death (`dmg_clock_*`): marks and sparks on visible surfaces at every stage, on the new folds and beside the new
+  dial; HP curves identical before and after (the sim is untouched).
+- **Bases' crumble and collapse:** Future and Cosmic bases with four turrets through 60/30/10% and a collapse, phone
+  and desktop (`base_*`): the same as live; the only pixel differences are flyers whose lean changed by the aim rule
+  (an Attack Drone and a Star Fighter, a few degrees). In the app after a pending opening, the player's own Medieval
+  base crumbles and collapses as live (item 3).
+- Nothing broken by the fixes beyond what items 2 and 3 report.
+- Evidence: `S/review/boards/sweep_*`, `base_*_pair.png`, `dmg_lev_stages.png`, `dmg_clock_stages.png`,
+  `diff_base_*.png`.
+
 ### What I could not check
+
+- Real devices (iPhone Safari, Android Chrome): all runs are Chromium with SwiftShader WebGL on this machine.
+- The real network to GitHub Pages: fix 2 was measured on local production builds with CDP throttling (HTTP/1.1,
+  six connections). The newest-first order is in Pixi's worker queue, so it holds on Pages too, but the exact times
+  will differ.
+- The VS flows (online Battle, War Path) on a slow network: not measured; from the code, `prefetchMatch` asks for
+  the base sheet together with the unit sheets and VS waits at most 8 s, so a slow link can still open on a pending
+  base there.
+- A down-aimed shooter whose line lies between its level and down clips (the one-way rule would bind): not hit by
+  these runs.
+- Frame time and the memory e2e were not re-run (the sheets moved at most +0.6% in pixels; the runtime fixes add no
+  textures). Sound was not judged. The Carbineer was not measured (the Rifleman stands for the brief's one Industrial
+  or Modern rifleman).
+
+## Verdict, job 1 (summary)
+
+| Fix | Verdict | Asks |
+|---|---|---|
+| W4 review's fixes (1d64c8a) | **PASS** (6 items, mean 3.56 → 3.83, none under 3) | nit A (Leviathan fold lips) |
+| Rifle dip (97eb915) | **PASS for the release** (no dip, no sign flip) | **S2**: shot alignment (20-27° off the tracer) and the Rifleman's and Rail Gunner's shot-to-shot rock |
+| Opening bases (d9c16bf) | **Not as shipped**: fine on 12 Mbps, ~17 s empty base slot at 1.6 Mbps | **S1**: fall back to the stand-in after ~1.5 s; **S2**: load the base sheets first; nit: a haze interim |
+
+Counts: 6 art items scored (6 pass); 2 runtime fixes (1 pass with an S2, 1 needs an S1); asks: 1 S1, 2 S2, 2 nits.
