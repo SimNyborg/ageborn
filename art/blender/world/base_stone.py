@@ -88,8 +88,8 @@ def _smooth(e0, e1, x):
 # a stratum's cross-section from its top (v 0) to its foot (v 1): it rises steeply to its crest at V_CREST (the planes
 # that face up take the top light: a lit top) and falls back to the rock over the rest (the planes that face down fall
 # past the terminator into the core shadow: a dark underside)
-V_CREST = 0.38
-V_STEPS = (0.0, 0.08, 0.17, 0.27, 0.38, 0.5, 0.62, 0.74, 0.86, 1.0)
+V_CREST = 0.45
+V_STEPS = (0.0, 0.08, 0.17, 0.27, 0.36, 0.45, 0.56, 0.67, 0.78, 0.89, 1.0)
 
 
 def _profile(v):
@@ -108,6 +108,8 @@ def _strata(rig, rocks, bands, boxes, yaw=BASE_YAW, step=1.5):
     (it stands out along the view ray). Returns {(joint, colour): Geo} for the parts and the cracks' ray tests."""
     from mathutils.bvhtree import BVHTree
     view, _, _ = F._basis(yaw)
+    for v in rocks.values():
+        v[0].bm.normal_update()          # the ray hits' normals (zero until computed)
     trees = {k: BVHTree.FromBMesh(v[0].bm) for k, v in rocks.items()}
     out = {}
     for k, (key, x0, x1, ztop, sag, T, P) in enumerate(bands):
@@ -116,7 +118,8 @@ def _strata(rig, rocks, bands, boxes, yaw=BASE_YAW, step=1.5):
 
         def hit(x, z):
             loc, nrm, _, _ = tree.ray_cast(Vector((x, 0.0, z)) - view * 80.0, view, 200.0)
-            return (loc, max(0.0, -nrm.dot(view))) if loc is not None else (None, 0.0)
+            # (the rock's faces are wound inward until Geo.mesh() recalculates them: take the facing either way)
+            return (loc, abs(nrm.dot(view))) if loc is not None else (None, 0.0)
 
         def top(x):
             return _bed_z(x, ztop, xc, rx, sag) + 0.9 * math.sin(0.06 * x + 2.1 * k)
@@ -274,15 +277,12 @@ def build(rig, M):
     }
     # (boulder, x from, x to, top z at the boulder's middle, sag, thickness T, proud P): uneven thicknesses and gaps
     strata = _strata(rig, rocks, [
-        ("foot", -184, -38, 97, 5.0, 7.0, 1.8), ("foot", -184, -38, 76, 5.0, 10.0, 2.3),
-        ("foot", -184, -38, 52, 4.0, 5.5, 1.6), ("foot", -184, -38, 37, 4.0, 11.0, 2.4),
-        ("foot", -184, -38, 15, 3.0, 7.0, 1.8),
-        ("lobe", -174, -126, 119, 3.0, 8.0, 2.0), ("lobe", -174, -126, 101, 3.0, 11.0, 2.4),
-        ("body", -148, -86, 162, 4.0, 8.0, 2.0), ("body", -148, -86, 143, 4.0, 5.5, 1.6),
-        ("body", -148, -86, 124, 4.0, 11.0, 2.4), ("body", -148, -86, 104, 3.0, 7.0, 1.8),
-        ("summit", -118, -40, 247, 4.0, 7.0, 1.8), ("summit", -118, -40, 230, 4.0, 11.0, 2.4),
-        ("summit", -118, -40, 212, 3.0, 5.5, 1.6),
-        ("gate", -34, 26, 41, 3.0, 8.0, 2.0), ("gate", -34, 26, 23, 3.0, 11.0, 2.4)], boxes)
+        ("foot", -184, -38, 97, 5.0, 7.0, 1.8), ("foot", -184, -38, 77, 5.0, 10.0, 2.3),
+        ("foot", -184, -38, 40, 4.0, 12.0, 2.5), ("foot", -184, -38, 16, 3.0, 6.0, 1.7),
+        ("lobe", -174, -126, 118, 3.0, 8.0, 2.0), ("lobe", -174, -126, 100, 3.0, 11.0, 2.4),
+        ("body", -148, -86, 127, 4.0, 10.0, 2.2), ("body", -148, -86, 108, 3.0, 7.0, 1.8),
+        ("summit", -118, -40, 245, 4.0, 8.0, 2.0), ("summit", -118, -40, 222, 3.0, 11.0, 2.4),
+        ("gate", -34, 26, 41, 3.0, 8.0, 2.0), ("gate", -34, 26, 22, 3.0, 11.0, 2.4)], boxes)
     for (joint, colour), g in strata.items():
         rig.part(joint, g, colour, outline=0)
     crag = Geo()
