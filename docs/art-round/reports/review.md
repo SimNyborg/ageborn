@@ -64,7 +64,51 @@ Scores, before → after (SS, MAT, SHD, OUT, READ, MOT; mean):
 
 ### 2. Runtime fix 1, the rifle dip (97eb915)
 
-(in progress; see State)
+Method: the probe page logs every sim step the shooter's clip and frame drawn, the lean as drawn (`aimTilt`), and the
+line from the muzzle as drawn to its target (`aim.ts` `lineDegXY`). Runs of 7 s (210 steps), shooter at level 1
+against a level-10 flyer so it fires at least three times, before and after on the same seed; a tracked camera at
+560 lu (about 1.6x game scale) and a game-scale run (923 lu) of the Ion Ranger and the Rifleman. "Miss" is the drawn
+weapon's angle (clip aim plus lean, through the body) minus the shot's line, at the shot's impact frame.
+
+| Shooter vs target | Lean under −1° on base-pose frames after an up-aimed shot (frames of 210) | Lean change between shots | Mean miss at the release (max) |
+|---|---|---|---|
+| Ion Ranger vs Attack Drone | 40 (1.33 s) → **0** | 28° → 14° | 6.5° (16.5°) → **20.5° (25.7°)** |
+| Pulse Trooper vs Attack Drone | 59 (1.97 s) → **0** | 28° → 14° | 5.4° (17.4°) → **21.6° (28.3°)** |
+| Rail Gunner vs Attack Drone | 22 (0.73 s) → **0** | 2° → **14°** | 3.0° (4.5°) → **26.9° (28.4°)** |
+| Rifleman vs Gyrocopter | 122 (4.07 s) → **0** | 2° → **14°** | 0.5° (1.0°) → **22.1° (22.9°)** |
+| Antimatter Rifler vs Asteroid Golem (ground only) | 0 → 0 | 8° → 8° | 0.1° → 0.1° (identical, as expected) |
+
+- **What the fix set out to do, it does.** No lean under level on any base-pose frame after an up-aimed shot, for all
+  four up-aimers (the Rifleman held its rifle in the ground for 4 of 7 s before). The lean never flips sign; its step
+  per frame is at most 6° (10.4° before), so no pop at the clip changes. The ground-only shooter is unchanged frame for
+  frame.
+- **But the error moved into the shot.** An up-aimed variant may no longer lean down, and the clip is now chosen by
+  what it reaches with a one-way lean. In these runs the flyer sits 19-26° above the up45 clip's raised muzzle,
+  which that clip (drawn at 45°, lean 0) overshoots by 19-28°, and 36-41° above the level clip's lower muzzle, which
+  the base clip (lean +14 at most, drawn 12-21°) undershoots by 16-28°. So the drawn rifle and its tracer now part by
+  about 20-27° at every anti-air shot (0.5-6.5° before). At game scale the tracer visibly leaves the barrel sideways:
+  `S/review/boards/dip/rifle_gamescale_shots.png`, `ion_impact_50-53.png`.
+- **And the shooters with two aimed attack clips now rock.** The Rifleman and the Rail Gunner fired up45 on every shot
+  before (lean −14, barrel 31-33°). Now the lean-aware choice sits on its boundary at these lines and alternates the
+  base clip leaned up (barrel 12-15°) with up45 (45°): a 30° swing of the barrel and a 14° body rock from shot to shot
+  at a hovering target. The Ion Ranger and Pulse Trooper still alternate (their attack_b has no aimed variant), now 0
+  ↔ +14 instead of −14 ↔ +14.
+
+**Verdict, fix 1: PASS for the release, with an S2 ask.** It is net better than live: the dip held the weapon in the
+ground for a third to more than half of the time between anti-air shots, which read as broken; the new fault lasts
+only the shot (about 0.3 s each) and still points up at the flyer. But it is a visible regression in shot alignment
+and steadiness and should be fixed in this round:
+
+- **S2 ask (render/visuals, presentation only).** Let an aimed variant lean against its own way on its aimed frames
+  only, and keep `aimedLean`'s one-way clamp for its base-pose frames (its first and last frames, which are the base
+  clip's) and the gap between shots; the lean spring eases between them, so the body settles into the aim while the
+  weapon swings up and stands up again in the recovery. With that, choose the clip with the two-way reach again (as
+  before the fix), so a hovering target keeps one level. Acceptance on the probe runs (`S/review/scen-j1.json`
+  `dip_*`, `aimgs_*`; `dipstats.py`, `shotlines.py`): no lean under 0 on a base-pose frame after an up-aimed shot
+  (as now); miss at the release within 8° on aimed shots; the Rifleman and the Rail Gunner on one aimed level shot
+  after shot; lean step per frame at most 6°.
+- Evidence: `S/review/boards/dip/` (`ion_36-75.png`, `ion_shot_49-54.png`, `ion_impact_50-53.png`, `ion_92-99.png`,
+  `*_cycle.png`, `rifle_gamescale_shots.png`), the logs `S/review/frames/{dip,aimgs}_*_{before,after}/aim.json`.
 
 ### 3. Runtime fix 2, the opening bases (d9c16bf)
 
