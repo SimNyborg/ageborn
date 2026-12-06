@@ -9,6 +9,7 @@ dist-ssr/
 # Test and tool output
 coverage/
 reports/
+!docs/art-round/reports/
 playwright-report/
 test-results/
 blob-report/

@@ -2,6 +2,45 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2026-11-10 to 2026-12-06: Art round W4 (every Future and Cosmic troop and skin) and world wave A part 1 (the turrets, forts and bases of Stone and Bronze), **live since 2026-11-17 22:38 UTC** (`main` 9183c2c); quieter music; a lost day of world work and the new push rule (cloud session, branch `main-ipy06f`, draft PR #16)
+
+**What a player sees now.**
+
+- **Every troop in the game is at the detail standard.** W4 added all 43 Future and Cosmic troops and their 8 skins. Among them:
+  - the Kaiju Walker;
+  - a Grandfather Clock titan;
+  - a Classic Saucer mothership;
+  - plate seams, glowing cores and lit tops on the machines;
+  - the Cosmic troops split from the purple lane by value.
+- **The world of Stone and Bronze is at the same standard.** It covers every Stone and Bronze turret (12), fort (12) and both bases:
+  - uneven rock strata on the Stone base;
+  - dressed footings;
+  - porphyry plinths and the Ziggurat in Bronze.
+- **Once the next release ships:** the music plays 5 dB quieter (the owner's item 53, quick fix). It is in `main-ipy06f` now.
+
+**The strict reviews passed.** W4 scored 3.78 over 51 items, with memory at 518 MB of 600. World part 1 scored 3.54 over 28 items. Two notes:
+- The Stone base is judged by the rubric, not by the floors made from war machines.
+- The world HD tier is an owner question.
+
+**Released:** `main` was fast-forwarded to 9183c2c (CI green in every project). Pages deployed it on 2026-11-17 at 22:38 UTC.
+
+**What went wrong.** The session sat idle from 2026-11-18 to 2026-12-04 and again from 2026-12-04 to 2026-12-06: after worker restarts the orchestrator did not re-arm its check-in. On 2026-12-04 the container was replaced. World part 2 (the decorations, flocks, scene notes and six base skins) existed only on a local branch and was lost, about a day of agent work. Nothing on GitHub was lost.
+
+**The rule since then.** The owner's rule is to push more often, so nothing is lost:
+- the art round's briefs and reports live in the repository (`docs/art-round/`);
+- tracks commit at least every 45 minutes;
+- the orchestrator merges and pushes every milestone, and at least hourly.
+
+**Under way:**
+- **REVIEW** re-checks W4's fixes (the Star Leviathan and four nits) and two runtime fixes: a rifle no longer dips after an up-aimed shot, and a war never opens on a stand-in base.
+- **WORLD-A** redoes world part 2 for Stone and Bronze.
+- **WORLD-B** starts the world of Medieval and Gunpowder.
+
+**What the owner can do:** answer the open questions:
+- items 51 and 52: unique troops and formations, three questions, all recommended yes;
+- item 53: which ElevenLabs plan you have, and whether its monthly credits may be used for the game's music and effects;
+- the world HD tier: sharper bases and starter turrets for about 8-20 MB more memory per battle, recommended yes.
+
 ## 2026-11-10: Art round W3 (every Industrial and Modern troop and their skins) and the W2 review's fixes; W4 and the world wave started; W3 **live since 2026-11-10 23:07 UTC** (`main` 4a87933; cloud session, branch `main-ipy06f`, draft PR #14)
 
 **What a player sees now.**
