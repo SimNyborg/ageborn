@@ -786,6 +786,21 @@
    "hook_type": "dilemma",
    "experiment": "capsule-narrated",
    "arm": "devlog"
+  },
+  {
+   "id": "18137523202669970",
+   "permalink": "https://www.instagram.com/reel/DgnhpDbhgM3/",
+   "timestamp": "2026-12-06T18:44:01+0000",
+   "name": "dv22-the-big-ones",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "The big ones",
+   "trial": false,
+   "length_s": 28.2,
+   "format": "devlog",
+   "hook_type": "evolution",
+   "experiment": "ages-art",
+   "arm": "devlog"
   }
  ]
 }
