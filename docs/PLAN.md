@@ -288,3 +288,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-06 status: DV21 (narrated capsule) only 20 reach in 10 h with 75 % skip, the weakest start since R5; DV22
   99 reach in 2 h with 62 % skip. One post each, but DV21 fits T7 (capsules reach least) even with a voice. The
   19-day gap may also have cost distribution. Followers 160.
+- 2026-12-07: weekly review (docs/weekly-2026-12-07.md). DV21 24 reach at 21 h, DV22 107 at 13 h. Capsule Reels
+  stay dropped (T7 holds with a voice too). New open question: Annika vs Steve, compare after three dilemmas each.
