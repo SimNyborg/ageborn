@@ -292,3 +292,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   stay dropped (T7 holds with a voice too). New open question: Annika vs Steve, compare after three dilemmas each.
 - 2026-12-07: DV20 (screen shake dilemma, Annika, game's own shake only, zoomed on the fight) posted 10:28 UTC.
   First Annika dilemma; the next two dilemmas decide the Annika vs Steve comparison.
+- 2026-12-07 evening: DV20 119 reach in 10 h, 58 % skip (best of the three Annika posts); DV22 111 at 26 h;
+  DV21 24. Followers 161. No plan change.
