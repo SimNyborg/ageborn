@@ -290,3 +290,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   19-day gap may also have cost distribution. Followers 160.
 - 2026-12-07: weekly review (docs/weekly-2026-12-07.md). DV21 24 reach at 21 h, DV22 107 at 13 h. Capsule Reels
   stay dropped (T7 holds with a voice too). New open question: Annika vs Steve, compare after three dilemmas each.
+- 2026-12-07: DV20 (screen shake dilemma, Annika, game's own shake only, zoomed on the fight) posted 10:28 UTC.
+  First Annika dilemma; the next two dilemmas decide the Annika vs Steve comparison.
