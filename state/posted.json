@@ -801,6 +801,21 @@
    "hook_type": "evolution",
    "experiment": "ages-art",
    "arm": "devlog"
+  },
+  {
+   "id": "17951893173072501",
+   "permalink": "https://www.instagram.com/reel/DgpNszTPXkB/",
+   "timestamp": "2026-12-07T10:28:08+0000",
+   "name": "dv20-screen-shake-or-not",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "Screen shake or not",
+   "trial": false,
+   "length_s": 24.1,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma",
+   "arm": "devlog"
   }
  ]
 }

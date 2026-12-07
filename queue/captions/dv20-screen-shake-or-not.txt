@@ -1,4 +1,0 @@
-Devlog #20: screen shake or not? 💥
-A small choice that changes how my whole game feels. Same fight, same seed, filmed twice. Option A: no screen shake, calm and easy to read. Option B: every big hit shakes the screen. It feels great, but would it wear you out after ten battles? A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign
