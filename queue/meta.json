@@ -5,5 +5,12 @@
     "hook_type": "problem",
     "experiment": "indie-angle",
     "arm": "devlog"
+  },
+  "dv20-screen-shake-or-not": {
+    "length_s": 24.1,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma",
+    "arm": "devlog"
   }
 }
