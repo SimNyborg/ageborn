@@ -57,6 +57,10 @@ CH_SKY = {"top": "#8FB4D8", "bottom": "#EAE6D6", "horizon": "#F2EEDE", "cloudTin
 CH_FAR_E = math.radians(8.0)
 CH_MID_E = math.radians(12.0)
 CH_CASTLE = (460.0, 400.0, 90.0)      # the castle's centre and base height (far)
+# (world wave B) the cones of the keep's corner turrets and the outer wall's towers: 22 lu from 13. Under Winterfall's
+# snow rim (11 lu deep on the far strip) a 13 lu cone turned all white and read as a pale cone (review 3a's nit 1); a
+# taller one keeps a slate core under a snowy tip and snowy eaves
+CH_CONE = 22.0
 CH_HILL = (460.0, 404.0, -10.0, 230.0, 92.0, 102.0)   # its hill: x, y, z, rx, ry, h
 CH_WHEEL = (482.0, 74.0, 40.0, 17.0)  # the mill wheel: x, y, foot z, radius (mid)
 CH_CART_Y = -50.0                     # the cart's lane along the bank (mid, screen lu)
@@ -180,7 +184,7 @@ def ch_far(st, P):
         kit.merlons(go_w, ax, ay, bx, by, (az + bz) / 2 + 10, step=5.0, w=2.2, d=2.0, h=2.4)
     for (tx, ty, tz) in (ow[0], ow[-1]):
         kit.round_tower(go_w, pt.g(CH["slate_dk"], outline=0.3), pt.g(CH["dark"], outline=0.0, highlight=False), tx, ty, tz - 3, tz + 16, 6.0,
-                        roof_h=13, slits=1)
+                        roof_h=CH_CONE, slits=1)
     # the road up to the castle gate: a pale track winding up the hill's face through the outer wall
     gro = pt.g(CH["road"], outline=0.0, highlight=False)
     road = [(214, 6), (260, 22), (318, 36), (372, 46), (356, 58), (396, 70), (436, 80), (458, 88)]
@@ -200,6 +204,15 @@ def ch_far(st, P):
         rock(gcr, (cx + dx, cy + dy, cz - 5), (rx, 7, rz), seed=97 + k, jag=0.24, p=2.2)
     out = kit.castle(pt, cx, cy, cz, yaw=-12.0, stone=CH["stone"], stone_dk=CH["stone_dk"], roof=CH["slate"], roof_dk=CH["slate_dk"],
                      dark=CH["dark"], banner=CH["wine"], trim=CH["gold"])
+    # (world wave B) the keep's corner turrets under taller cones (CH_CONE), each round the kit's 13 lu cone, in the
+    # castle's own roof group (the same slate and outline), profile as kit.round_tower draws it
+    gcone = pt.g(CH["slate"], outline=0.4)
+    kx_, ky_ = kit._at(cx, cy, 16, 4, -12.0)
+    for lx, ly in ((-24, -17), (24, -17), (-24, 17), (24, 17)):
+        tx, ty = kit._at(kx_, ky_, lx, ly, -12.0)
+        r, rh, z1 = 5.4, CH_CONE, cz + 74
+        gcone.lathe([(0.01, 0), (r + 2.6, 0), (r + 1.4, rh * 0.14), (r * 0.5, rh * 0.62), (0.3, rh), (0.01, rh + 0.6)],
+                    (tx, ty, z1 + 2.2), (tx, ty, z1 + 2.2 + rh), segs=20)
     for w in out["windows"][:6]:
         st.light(w, 3)
     st.amb("emit", "bd.puff", (cx - 4, cy + 14, cz + 40), rate=0.3, speed=6, scale=0.7, tint=0xE6E2DA, alpha=0.3, life=3200, drift=5)
@@ -418,7 +431,7 @@ def ch_props():
     great = kit._at(cx, cy, -42, 16, -12.0)
     keep = kit._at(*kit._at(cx, cy, 16, 4, -12.0), 24, -17, -12.0)
     pa = _scr((great[0], great[1], cz + 76 + 2.2 + 26), CH_FAR_E)
-    pb = _scr((keep[0], keep[1], cz + 74 + 2.2 + 13), CH_FAR_E)
+    pb = _scr((keep[0], keep[1], cz + 74 + 2.2 + CH_CONE), CH_FAR_E)   # (world wave B: on the taller cone's tip)
     wx, wy, wz, wr = CH_WHEEL
     wheel = _scr((wx, wy - 6, wz), CH_MID_E)
     crow = fauna.bird_v(body="#3E3A40", wing="#2E2A32", tip="#242026", span=26, size=0.9)   # world wave B: the gull-wing M

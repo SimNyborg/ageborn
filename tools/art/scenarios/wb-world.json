@@ -407,5 +407,876 @@
     0
    ]
   ]
+ },
+ "md_rest_phone": {
+  "query": "left=medieval&right=medieval&seed=85",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   119
+  ],
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "trebuchet"
+   ],
+   [
+    0,
+    1,
+    "honk_ballista"
+   ],
+   [
+    0,
+    2,
+    "springald"
+   ],
+   [
+    0,
+    3,
+    "grapple_crane"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "crossbow_keep",
+    0,
+    0
+   ],
+   [
+    0,
+    "levy_camp",
+    0,
+    2
+   ],
+   [
+    0,
+    "bear_snares",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ],
+   [
+    1,
+    "destrier_knight",
+    1360,
+    10
+   ],
+   [
+    0,
+    "footman",
+    330,
+    0
+   ],
+   [
+    0,
+    "pikeman",
+    310,
+    0
+   ]
+  ]
+ },
+ "md_rest_desktop_stills": {
+  "query": "left=medieval&right=medieval&seed=85",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "trebuchet"
+   ],
+   [
+    0,
+    1,
+    "honk_ballista"
+   ],
+   [
+    0,
+    2,
+    "springald"
+   ],
+   [
+    0,
+    3,
+    "grapple_crane"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "crossbow_keep",
+    0,
+    0
+   ],
+   [
+    0,
+    "levy_camp",
+    0,
+    2
+   ],
+   [
+    0,
+    "bear_snares",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ],
+   [
+    1,
+    "destrier_knight",
+    1360,
+    10
+   ],
+   [
+    0,
+    "footman",
+    330,
+    0
+   ],
+   [
+    0,
+    "pikeman",
+    310,
+    0
+   ]
+  ]
+ },
+ "md_rest_crumble_desktop_stills": {
+  "query": "left=medieval&right=medieval&seed=86",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "grapple_crane"
+   ],
+   [
+    0,
+    1,
+    "springald"
+   ],
+   [
+    0,
+    2,
+    "honk_ballista"
+   ],
+   [
+    0,
+    3,
+    "trebuchet"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "longbow_tower",
+    0,
+    0
+   ],
+   [
+    0,
+    "levy_camp",
+    0,
+    2
+   ],
+   [
+    0,
+    "wolf_pits",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "footman",
+    1420,
+    0
+   ],
+   [
+    1,
+    "crossbowman",
+    1400,
+    0
+   ],
+   [
+    1,
+    "flailman",
+    1380,
+    6
+   ]
+  ]
+ },
+ "gp_world_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=91",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   119
+  ],
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "swivel_gun"
+   ],
+   [
+    0,
+    1,
+    "grapeshot_gun"
+   ],
+   [
+    0,
+    2,
+    "swivel_gun"
+   ],
+   [
+    0,
+    3,
+    "grapeshot_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "gabion_wall",
+    0,
+    2
+   ],
+   [
+    0,
+    "musket_redoubt",
+    0,
+    0
+   ],
+   [
+    0,
+    "powder_keg",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    1,
+    "fusilier",
+    1400,
+    0
+   ],
+   [
+    1,
+    "cuirassier",
+    1360,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    330,
+    0
+   ],
+   [
+    0,
+    "fusilier",
+    310,
+    0
+   ]
+  ]
+ },
+ "gp_world_desktop_stills": {
+  "query": "left=gunpowder&right=gunpowder&seed=91",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "swivel_gun"
+   ],
+   [
+    0,
+    1,
+    "grapeshot_gun"
+   ],
+   [
+    0,
+    2,
+    "swivel_gun"
+   ],
+   [
+    0,
+    3,
+    "grapeshot_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "gabion_wall",
+    0,
+    2
+   ],
+   [
+    0,
+    "musket_redoubt",
+    0,
+    0
+   ],
+   [
+    0,
+    "powder_keg",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    1,
+    "fusilier",
+    1400,
+    0
+   ],
+   [
+    1,
+    "cuirassier",
+    1360,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    330,
+    0
+   ],
+   [
+    0,
+    "fusilier",
+    310,
+    0
+   ]
+  ]
+ },
+ "gp_world_right_phone_stills": {
+  "query": "left=gunpowder&right=gunpowder&seed=92",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "grapeshot_gun"
+   ],
+   [
+    1,
+    1,
+    "swivel_gun"
+   ],
+   [
+    1,
+    2,
+    "grapeshot_gun"
+   ],
+   [
+    1,
+    3,
+    "swivel_gun"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "gabion_wall",
+    0,
+    2
+   ],
+   [
+    1,
+    "militia_muster",
+    0,
+    0
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    0,
+    "fusilier",
+    1400,
+    0
+   ],
+   [
+    1,
+    "corsair",
+    330,
+    0
+   ]
+  ]
+ },
+ "gp_crumble_desktop_stills": {
+  "query": "left=gunpowder&right=gunpowder&seed=93",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "swivel_gun"
+   ],
+   [
+    0,
+    1,
+    "grapeshot_gun"
+   ],
+   [
+    0,
+    2,
+    "swivel_gun"
+   ],
+   [
+    0,
+    3,
+    "grapeshot_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "gabion_wall",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    1,
+    "fusilier",
+    1400,
+    0
+   ],
+   [
+    1,
+    "cuirassier",
+    1380,
+    6
+   ]
+  ]
+ },
+ "gp_crumble3_desktop_stills": {
+  "query": "left=gunpowder&right=gunpowder&seed=95",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "swivel_gun"
+   ],
+   [
+    0,
+    1,
+    "grapeshot_gun"
+   ],
+   [
+    0,
+    2,
+    "swivel_gun"
+   ],
+   [
+    0,
+    3,
+    "grapeshot_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "gabion_wall",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    1,
+    "fusilier",
+    1400,
+    0
+   ]
+  ]
+ },
+ "gp_rest_desktop_stills": {
+  "query": "left=gunpowder&right=gunpowder&seed=94",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "congreve_rack"
+   ],
+   [
+    0,
+    1,
+    "chainshot_cannon"
+   ],
+   [
+    0,
+    2,
+    "carronade"
+   ],
+   [
+    0,
+    3,
+    "sea_mortar"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "cavalry_picket",
+    0,
+    2
+   ],
+   [
+    0,
+    "musket_redoubt",
+    0,
+    0
+   ],
+   [
+    0,
+    "fougasse",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    1,
+    "fusilier",
+    1400,
+    0
+   ],
+   [
+    1,
+    "cuirassier",
+    1360,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    330,
+    0
+   ],
+   [
+    0,
+    "fusilier",
+    310,
+    0
+   ]
+  ]
+ },
+ "gp_rest_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=94",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   119
+  ],
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "congreve_rack"
+   ],
+   [
+    0,
+    1,
+    "chainshot_cannon"
+   ],
+   [
+    0,
+    2,
+    "carronade"
+   ],
+   [
+    0,
+    3,
+    "sea_mortar"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "cavalry_picket",
+    0,
+    2
+   ],
+   [
+    0,
+    "militia_muster",
+    0,
+    0
+   ],
+   [
+    0,
+    "fougasse",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "corsair",
+    1420,
+    0
+   ],
+   [
+    1,
+    "fusilier",
+    1400,
+    0
+   ],
+   [
+    1,
+    "cuirassier",
+    1360,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    330,
+    0
+   ],
+   [
+    0,
+    "fusilier",
+    310,
+    0
+   ]
+  ]
  }
 }
