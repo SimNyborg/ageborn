@@ -106,6 +106,8 @@ export class AppController {
   private countdownTimer: ReturnType<typeof setTimeout> | null = null;
   /** The battle on screen whose clock waits for its decks' unit sheets (G7), or null. */
   private waitingForArt: BattleHandle | null = null;
+  /** The battle on screen whose countdown (or clock) waits for its view's first frames (`BattleSession.shown`), or null. */
+  private waitingForScreen: BattleHandle | null = null;
 
   /** The dev autopilot for the battles started from now on (`?dev=1&autopilot=1`, or `setAutopilot`). */
   private autopilot: boolean;
@@ -179,9 +181,10 @@ export class AppController {
 
   /**
    * Starts a battle that is on screen (route and music), after the countdown when it has one. The clock
-   * (or the countdown) waits until the decks' unit sheets are in (G7), at most `ART_WAIT_MS`. A battle the
-   * player paused meanwhile (`pauseBattle`) starts paused then, without its countdown: Resume runs it at once,
-   * as a pause during the countdown ends the countdown.
+   * (or the countdown) waits until the decks' unit sheets are in (G7), at most `ART_WAIT_MS`, and then until the
+   * battle view has drawn its first frames (`whenShown`). A battle the player paused meanwhile (`pauseBattle`)
+   * starts paused then, without its countdown: Resume runs it at once, as a pause during the countdown ends the
+   * countdown.
    */
   private startBattle(battle: BattleHandle): void {
     this.routeSig.value = { id: 'battle', battle };
@@ -195,7 +198,7 @@ export class AppController {
     };
     const art = battle.session.artReady();
     if (!art) {
-      go();
+      this.whenShown(battle, go);
       return;
     }
     this.waitingForArt = battle;
@@ -208,19 +211,47 @@ export class AppController {
       // the dev fast-forward may have started it already (`startNow`)
       if (this.waitingForArt !== battle) return;
       this.waitingForArt = null;
-      go();
+      this.whenShown(battle, go);
+    });
+  }
+
+  /**
+   * Runs `start` once the battle view has drawn its first frames (`BattleSession.shown`; review job 5 S2 a). With the
+   * art waits gone (VS warms the art, a Restart finds it in), the countdown started with the route: its "3" was spent
+   * under the new view's set-up frame, which holds the screen before (VS's last frame) for up to 2 s on a slow phone,
+   * and showed for 0.22-0.30 s instead of 0.7 s. At most `ART_WAIT_MS`: a hidden page draws no frames (its battle
+   * then starts paused, as before).
+   */
+  private whenShown(battle: BattleHandle, start: () => void): void {
+    const shown = battle.session.shown();
+    if (!shown) {
+      start();
+      return;
+    }
+    this.waitingForScreen = battle;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, ART_WAIT_MS);
+    });
+    void Promise.race([shown, timeout]).then(() => {
+      if (timer !== null) clearTimeout(timer);
+      // started already (`startNow`), or gone
+      if (this.waitingForScreen !== battle) return;
+      this.waitingForScreen = null;
+      start();
     });
   }
 
   /**
    * The dev fast-forward (`?dev=1`, B13) and a Retreat before the start (`retreat`): the battle on screen
-   * starts at once, without waiting for its unit sheets (G7) or running its countdown.
+   * starts at once, without waiting for its unit sheets (G7), its first frames or its countdown.
    */
   startNow(): void {
     const r = this.routeSig.peek();
     if (r.id !== 'battle') return;
-    if (this.waitingForArt === r.battle) {
+    if (this.waitingForArt === r.battle || this.waitingForScreen === r.battle) {
       this.waitingForArt = null;
+      this.waitingForScreen = null;
       r.battle.session.start();
       return;
     }
@@ -552,6 +583,7 @@ export class AppController {
   private disposeRoute(): void {
     this.clearCountdown();
     this.waitingForArt = null;
+    this.waitingForScreen = null;
     const r = this.routeSig.peek();
     if (r.id === 'title' || r.id === 'battle') r.battle?.dispose();
     else if (r.id === 'result') r.result.battle?.dispose();

@@ -81,6 +81,12 @@ export interface SessionView {
    * null when it already has. The controller starts the clock only then, so no unit appears without its art.
    */
   artReady?(): Promise<void> | null;
+  /**
+   * Resolves once the view has drawn its first frames, so the battle screen is on screen past the view's set-up frame;
+   * null once it has, or for a view that cannot tell. The controller starts the countdown (and the clock) only then, so
+   * its "3" is not spent under the set-up frame (review job 5 S2 a).
+   */
+  shown?(): Promise<void> | null;
   /** Mutes the view's sounds while a live match catches up (queue item 34; `live/silence.ts`). */
   setSilent?(on: boolean): void;
 }
@@ -361,6 +367,11 @@ export class BattleSessionImpl implements BattleSession {
   /** The view's opening art (G7): a promise while it still loads, else null (see `SessionView.artReady`). */
   artReady(): Promise<void> | null {
     return this.view?.artReady?.() ?? null;
+  }
+
+  /** The view's first frames on screen: a promise until it has drawn them, else null (see `SessionView.shown`). */
+  shown(): Promise<void> | null {
+    return this.view?.shown?.() ?? null;
   }
 
   start(): void {

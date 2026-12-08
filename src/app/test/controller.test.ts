@@ -5,7 +5,7 @@ import { FixedClock } from '@/contracts/fakes/clock';
 import { AppController, ART_WAIT_MS, COUNTDOWN_STEP_MS, QUICK_BATTLE_GENERAL } from '../controller';
 import { difficultyTier } from '../matchSetup';
 import { buildServices, DEFAULT_CHOICE } from '../services';
-import { settle, slowArt } from './helpers';
+import { settle, slowArt, slowScreen } from './helpers';
 
 /** The controller's own flow without meta and save (the meta screens are tested in metaUi.test.ts). */
 const NO_META = { ...DEFAULT_CHOICE, save: 'memory', meta: 'none' } as const;
@@ -321,5 +321,131 @@ describe('AppController: Pause while the art loads (the battle is on screen with
     next.session.advance(50);
     expect(next.session.result?.input.outcome.reason).toBe('retreat');
     c.dispose();
+  });
+});
+
+describe('AppController: the countdown starts once the battle screen is on screen (review job 5 S2 a)', () => {
+  /**
+   * A Quick Battle with its countdown whose view has not drawn its first frames yet (`slowScreen`): with the art in
+   * (VS warmed it, a Restart finds it) the countdown started with the route, under the view's set-up frame.
+   */
+  async function opening(art: 'in' | 'slow' = 'in') {
+    const services = await buildServices({ choice: NO_META, clock: new FixedClock() });
+    const screen = slowScreen({ art });
+    const c = new AppController(services, { save: null, countdown: true, delay: async () => undefined, createView: screen.view });
+    const b = c.quickBattle('short');
+    return { c, b, screen };
+  }
+
+  it('waits for the view\'s first frames, then runs "3", "2", "1" and starts the clock', async () => {
+    vi.useFakeTimers();
+    try {
+      const { c, b, screen } = await opening();
+      await settle();
+      expect(b.countdown.value).toBe(-1);
+      expect(b.session.status.value).toBe('ready');
+      // the set-up frame can take seconds on a slow phone: the countdown has not begun meanwhile
+      await vi.advanceTimersByTimeAsync(COUNTDOWN_STEP_MS * 3);
+      expect(b.countdown.value).toBe(-1);
+      screen.drawn();
+      await settle();
+      expect(b.countdown.value).toBe(3);
+      await vi.advanceTimersByTimeAsync(COUNTDOWN_STEP_MS);
+      expect(b.countdown.value).toBe(2);
+      await vi.advanceTimersByTimeAsync(COUNTDOWN_STEP_MS);
+      expect(b.countdown.value).toBe(1);
+      expect(b.session.status.value).toBe('ready');
+      await vi.advanceTimersByTimeAsync(COUNTDOWN_STEP_MS);
+      expect(b.countdown.value).toBe(0);
+      expect(b.session.status.value).toBe('running');
+      c.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('waits for the art first, then the frames, in either order', async () => {
+    const first = await opening('slow');
+    first.screen.artDone();
+    await settle();
+    expect(first.b.countdown.value).toBe(-1);
+    first.screen.drawn();
+    await settle();
+    expect(first.b.countdown.value).toBe(3);
+    first.c.dispose();
+
+    // the frames drawn while the art still loads (a slow link): the countdown starts with the art
+    const second = await opening('slow');
+    second.screen.drawn();
+    await settle();
+    expect(second.b.countdown.value).toBe(-1);
+    second.screen.artDone();
+    await settle();
+    expect(second.b.countdown.value).toBe(3);
+    second.c.dispose();
+  });
+
+  it('a pause meanwhile opens the menu at once, and the battle starts paused once the frames are drawn', async () => {
+    const { c, b, screen } = await opening();
+    c.pauseBattle(b);
+    expect(b.session.status.value).toBe('paused');
+    screen.drawn();
+    await settle();
+    expect(b.countdown.value).toBe(-1);
+    expect(b.session.status.value).toBe('paused');
+    b.session.resume();
+    expect(b.session.status.value).toBe('running');
+    c.dispose();
+  });
+
+  it('the dev fast-forward and a Retreat start it at once; the frames drawn later start nothing twice', async () => {
+    const { c, b, screen } = await opening();
+    c.startNow();
+    expect(b.session.status.value).toBe('running');
+    b.session.pause();
+    screen.drawn();
+    await settle();
+    expect(b.countdown.value).toBe(-1);
+    expect(b.session.status.value).toBe('paused');
+    c.dispose();
+
+    const other = await opening();
+    expect(other.b.countdown.value).toBe(-1);
+    other.c.retreat(other.b);
+    expect(other.b.session.status.value).toBe('running');
+    other.b.session.advance(50);
+    expect(other.b.session.result?.input.outcome.reason).toBe('retreat');
+    other.screen.drawn();
+    await settle();
+    expect(other.b.countdown.value).toBe(-1);
+    other.c.dispose();
+  });
+
+  it('a Restart or Quit meanwhile leaves no countdown behind', async () => {
+    const { c, b, screen } = await opening();
+    const again = c.quickBattle('short');
+    expect(b.session.status.value).toBe('disposed');
+    screen.drawn();
+    await settle();
+    expect(b.countdown.value).toBe(-1);
+    // the same view factory: the new battle's frames are drawn too
+    expect(again.countdown.value).toBe(3);
+    c.quit();
+    expect(c.route.value.id).toBe('title');
+    c.dispose();
+  });
+
+  it('starts anyway after ART_WAIT_MS when no frame is drawn (a hidden page)', async () => {
+    vi.useFakeTimers();
+    try {
+      const { c, b } = await opening();
+      await vi.advanceTimersByTimeAsync(ART_WAIT_MS - 100);
+      expect(b.countdown.value).toBe(-1);
+      await vi.advanceTimersByTimeAsync(200);
+      expect(b.countdown.value).toBe(3);
+      c.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
