@@ -305,7 +305,8 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect(sounds(brk)).toContain('swing_whoosh');
     // a stun drops a closed shell open at once: the break plays too
     run(m, [ev('testudo', { id: 15, phase: 'closed' })], T + 8);
-    expect(fx(run(m, [ev('testudo', { id: 15, phase: 'open' })], T + 50))).toContain('fx.dust_poof');
+    const drop = run(m, [ev('testudo', { id: 15, phase: 'open' })], T + 50);
+    expect(pick(drop, 'fx').find((f) => f.effectId === 'fx.tortoise_lock')?.opts?.['break']).toBe(1);
     expect(m.sig.testudo.has(15)).toBe(false);
   });
 

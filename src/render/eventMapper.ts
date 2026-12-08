@@ -1422,7 +1422,7 @@ export class EventMapper {
       this.rule('sig.testudo.lock', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), delayMs: Math.min(120, rank * t.lockRippleMs) }, x: u.x, gapKey: group }, out);
     } else if (ev.phase === 'opening' || (ev.phase === 'open' && (prev === 'closed' || prev === 'closing'))) {
       // the shields swing out (or are knocked open)
-      this.rule('sig.testudo.break', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: 0 }, x: u.x, gapKey: group }, out);
+      this.rule('sig.testudo.break', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: 0, break: 1 }, x: u.x, gapKey: group }, out);
     }
   }
 

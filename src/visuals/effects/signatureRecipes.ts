@@ -981,12 +981,27 @@ export function tortoiseLockRecipe(k: FxKit, lite: boolean, reduce: boolean): Fx
     { ...k.ring(1.7, 260, 0xf4ecdc, 0.26) },
   ];
   const particles: ParticleSpec[] = [];
-  if (!lite) {
-    // the slam's dust at the shield feet, rolling out both ways
+  // the slam's dust at the shield feet, rolling out both ways (not in Lite; Reduce motion: no dust, item 45 4.1)
+  if (!lite && !reduce) {
     particles.push({ ...k.dust(3, 0.75), angle: [-12, -2], speed: [55 * v, 110 * v], drag: 3, gravity: -4, life: [320, 480] });
     particles.push({ ...k.dust(3, 0.75), angle: [-178, -168], speed: [55 * v, 110 * v], drag: 3, gravity: -4, life: [320, 480] });
   }
   return { id: `fx.tortoise_lock${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 480, sprites, particles };
+}
+
+/**
+ * The shell breaking (item 45 4.1): the shields swing down and out, kicking dust off both sides; Lite a ring without
+ * particles; Reduce motion nothing (the pose's cross-fade and the sound carry it).
+ */
+export function tortoiseBreakRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  if (reduce) return { id: 'fx.tortoise_lock/break/reduce', durationMs: 1, sprites: [], particles: [] };
+  const sprites: SpriteSpec[] = [{ ...k.ring(2.1, 300, 0xf4ecdc, 0.3) }];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ ...k.dust(3, 0.8), angle: [-40, -12], speed: [70, 130], drag: 2.6, gravity: -6, life: [340, 520] });
+    particles.push({ ...k.dust(3, 0.8), angle: [-168, -140], speed: [70, 130], drag: 2.6, gravity: -6, life: [340, 520] });
+  }
+  return { id: `fx.tortoise_lock/break${lite ? '/lite' : ''}`, durationMs: 520, sprites, particles };
 }
 
 /** Plays a nested recipe after `delayMs` (the lock's ripple along the shell, 0-120 ms). */
@@ -1314,8 +1329,10 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
       maxInstances: 1,
       custom: (ctx) => {
         const [lite, reduce] = motion(ctx.o);
-        const recipe = cached(`lock|${lite}|${reduce}`, () => tortoiseLockRecipe(k, lite, reduce));
-        return new DelayedFx(ctx, recipe, Math.max(0, Math.min(200, ctx.o['delayMs'] ?? 0)));
+        // `break: 1`: the shell breaking (the shields swing out), else its lock rippling along it by `delayMs`
+        const brk = flag(ctx.o, 'break');
+        const recipe = brk ? cached(`break|${lite}|${reduce}`, () => tortoiseBreakRecipe(k, lite, reduce)) : cached(`lock|${lite}|${reduce}`, () => tortoiseLockRecipe(k, lite, reduce));
+        return new DelayedFx(ctx, recipe, brk ? 0 : Math.max(0, Math.min(200, ctx.o['delayMs'] ?? 0)));
       },
     },
     {

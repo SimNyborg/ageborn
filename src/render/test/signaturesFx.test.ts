@@ -178,6 +178,24 @@ describe('signature effects play inside the tell budget (A18.17.1: an event tell
 });
 
 describe('signature effects: Lite and Reduce motion (A18.17.1)', () => {
+  it('the shell\'s break kicks dust in High, rings in Lite and draws nothing with Reduce motion', () => {
+    const high = play('fx.tortoise_lock', { break: 1, dir: 1 });
+    high.update(40);
+    const lite = play('fx.tortoise_lock', { break: 1, dir: 1, lite: 1 });
+    lite.update(40);
+    const reduce = play('fx.tortoise_lock', { break: 1, dir: 1, reduce: 1 });
+    reduce.update(40);
+    expect(sprites(high.root).length).toBeGreaterThan(sprites(lite.root).length);
+    expect(sprites(lite.root).length).toBeGreaterThan(0);
+    expect(sprites(reduce.root)).toHaveLength(0);
+    // Reduce motion's lock: the clack and the ring, no dust
+    const lock = play('fx.tortoise_lock', { dir: 1, reduce: 1 });
+    lock.update(40);
+    const lockHigh = play('fx.tortoise_lock', { dir: 1 });
+    lockHigh.update(40);
+    expect(sprites(lock.root).length).toBeLessThan(sprites(lockHigh.root).length);
+  });
+
   const count = (id: string, o: Record<string, number>, at = 30): number => {
     const e = play(id, o);
     e.update(at);

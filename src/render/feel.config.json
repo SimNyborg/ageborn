@@ -505,7 +505,7 @@
     "sig.formed.phalanx": { "particles": [{ "effectId": "fx.land_dust", "count": 1, "priority": 1 }], "sound": "brace_clank", "soundVolumeDb": -6, "soundGapMs": 600 },
     "sig.formed.pack": { "particles": [{ "effectId": "fx.roar_ring", "count": 1, "priority": 2 }], "soundGapMs": 600 },
     "sig.testudo.lock": { "particles": [{ "effectId": "fx.tortoise_lock", "count": 1, "priority": 2 }], "sound": "stance_hold", "soundVolumeDb": -4, "soundGapMs": 300 },
-    "sig.testudo.break": { "particles": [{ "effectId": "fx.dust_poof", "count": 2, "priority": 1 }], "sound": "swing_whoosh", "soundVolumeDb": -4, "soundGapMs": 300 },
+    "sig.testudo.break": { "particles": [{ "effectId": "fx.tortoise_lock", "count": 1, "priority": 1 }], "sound": "swing_whoosh", "soundVolumeDb": -4, "soundGapMs": 300 },
     "sig.warcry": { "trauma": 0.06, "particles": [{ "effectId": "fx.war_cry_ring", "count": 1, "priority": 3 }] }
   }
 }
