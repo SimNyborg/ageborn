@@ -12,8 +12,8 @@ go on while a run waits for the lock. Boards: `S/world-a/j2/`.
 | Step | State | Commit |
 |---|---|---|
 | Batch A: the three team banners and the hide banner (S1-a, S1-b) | installed with the atlas; look_world against 9183c2c passes | 8438741 |
-| Batch B: the star walker, the tusks, the knight helm, the shield rack | installed with the atlas (88,320 B); look_world passes | (this commit) |
-| Batch C: the gas lamp, the star trophy, the potted cactus, the fern | rendered, pass; to install | - |
+| Batch B: the star walker, the tusks, the knight helm, the shield rack | installed with the atlas (88,320 B); look_world passes | 47cc38e |
+| Batch C: the gas lamp, the star trophy, the potted cactus, the fern | installed with the atlas (89,396 B); look_world passes | (this commit) |
 | Batch D: the lion, the owl, the cup, the plasma brazier, the crystal flower, the knight statue, the topiary | rendered, pass; to install | - |
 | Atlas budget | `alpha_quality` 80 (was 90) at quality 90: 89,620 -> 81,984 B on the installed props, 90,244 B with all 18 new ones (of 92,160) | (this commit) |
 | Nit 3, the code flocks 100 lu lower | committed; in-app captures to do | 563ca84 |
