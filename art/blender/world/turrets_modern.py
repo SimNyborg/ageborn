@@ -485,7 +485,9 @@ def searchlight_build(rig):
     g = Geo()
     cyl(g, (0, 0, 4), (0, 0, 14), 3, bevel=0.4)
     rig.part("mount", g, STEEL, finish="metal", outline=0.5)
-    KW.pennant(rig, "mount", -13, 5, 4, h=32, pole=STEEL, finial=STEEL, tie="pole")
+    # (kit_wc's pennant, 1 lu shorter and 1.5 lu deeper: v4's wider line grew the mount frames 1-2 px and the packer
+    # jumped to a bigger sheet, 1.020 x the shipped one; the deeper cloth keeps the mount frame's team)
+    KC.pennant_wc(rig, "mount", -13, 5, 4, h=32, length=15.0, width=10.5, pole=STEEL, finial=STEEL)
     # the searchlight drum with the rifle along its side
     g = Geo()
     cyl(g, (-8, 0, 20), (8, 0, 20), 7, 8, bevel=1.0, segs=20)

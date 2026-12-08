@@ -1195,10 +1195,10 @@ def build_radar(rig, M):
     jg_slits(rig, "body", (-136.0, -78.0, -46.0), -42.4, 38.0)
     # a broad team band with pale trim lines (readable at a glance)
     g = Geo()
-    box(g, (-92.0, -42.8, 24.0), (56.0, 0.6, 4.4), p=5, cuts=2)
+    box(g, (-92.0, -42.8, 24.0), (56.0, 0.6, 5.0), p=5, cuts=2)   # (world wave C: 1.2 lu taller)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()                   # (world wave C: cast ledges framing the band, in place of thin pale lines)
-    for z in (18.3, 29.7):
+    for z in (17.7, 30.3):
         box(g, (-92.0, -43.3, z), (55.5, 0.9, 1.0), p=6, cuts=2)
     rig.part("body", g, AR_CONC_LT, outline=0)
     g = Geo()
@@ -1219,10 +1219,10 @@ def build_radar(rig, M):
     jg_slits(rig, "body", (-110.0, -60.0), -28.4, 96.0)
     ar_window(rig, "body", -136.0, -28.6, 98.0, 10.0, 10.0)
     g = Geo()
-    box(g, (-84.0, -28.8, 80.0), (60.0, 0.6, 4.2), p=5, cuts=2)
+    box(g, (-84.0, -28.8, 80.0), (60.0, 0.6, 4.8), p=5, cuts=2)   # (world wave C: 1.2 lu taller)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()
-    for z in (74.5, 85.5):
+    for z in (73.9, 86.1):
         box(g, (-84.0, -29.3, z), (59.5, 0.9, 1.0), p=6, cuts=2)
     rig.part("body", g, AR_CONC_LT, outline=0)
     # formwork panels on the upper block (world wave C: in place of thin seam lines)

@@ -590,11 +590,10 @@ RIFLE_DEPOT = make("rifle_depot", "Rifle Depot", AGE, "camp", _rifle_depot, canv
 
 # ============================================================================== Wire Snare (trap)
 # World wave C (the detail standard; opted in below): the pickets, wire and stake in their kinds, the marker flag in
-# two tones (a team-dark fly edge), one of the team sandbags in team-dark, a hazard board on the stake (cream with
-# dark stripes: the new shape, light on the dark stake).
+# two tones (a team-dark fly edge), one of the team sandbags in team-dark; the concertina wire a little thinner and
+# the unarmed coil laid clear of the team bags (lifted and under v4's line it covered two to four points of them). A
+# hazard board on the stake, tried in two places, hid team either way and was dropped.
 WS_KINDS = {GUNMETAL: "iron", GUNMETAL_DK: "iron", WIRE: "iron", TIMBER_DK: "wood", EARTH: "leather", "team": "cloth"}
-STRIPE_LT_M = "#D9CFA8"
-STRIPE_DK_M = "#2F2E33"
 
 
 def _wire_snare(f):
@@ -608,12 +607,12 @@ def _wire_snare(f):
     g = Geo().capsule((6.0, -13.0, 0), (6.0, -13.0, 11.0), 0.6).capsule((6.0, 13.0, 0.8), (14.0, 16.0, 1.2), 0.6)
     f.add(g, GUNMETAL_DK, "trap", 3, 3, finish="metal", outline=0.3)
     # unarmed: a compact coil lying beside the pickets
-    _coil(f, -1.0, -4.0, 8.0, 3.6, 3.4, 5, 0, 0, fam="trap", ax="x")      # (world wave C: clear of the team bags)
+    _coil(f, -4.0, 2.0, 8.0, 3.6, 3.4, 4, 0, 0, fam="trap", ax="x", wire_r=0.22)     # (world wave C: thinner wire,
     # armed: the coil drawn taut across the lane between the pickets (springy loops), a trip strand
-    _coil(f, -13.0, 13.0, 6.0, 5.0, 4.4, 9, 1, 1, fam="trap", ax="y")
+    _coil(f, -13.0, 13.0, 6.0, 5.0, 4.4, 9, 1, 1, fam="trap", ax="y", wire_r=0.22)  # the coil clear of the team bags:
     _wire(f, [(6.0, -13.0, 9.4), (6.0, 0.0, 8.6), (6.0, 13.0, 9.4)], 1, 1, fam="trap", r=0.25)
     # sprung: the coil snapped tight round the victim's spot, loose ends flying
-    _coil(f, -6.0, 6.0, 6.0, 4.4, 5.6, 6, 2, 2, fam="trap", ax="y")
+    _coil(f, -6.0, 6.0, 6.0, 4.4, 5.6, 6, 2, 2, fam="trap", ax="y", wire_r=0.22)    # v4's line thickened the wire)
     _wire(f, [(6.0, -13.0, 9.4), (2.0, -9.0, 12.0), (-3.0, -11.0, 15.0)], 2, 2, fam="trap", r=0.25)
     _wire(f, [(6.0, 13.0, 9.4), (10.0, 9.0, 13.0), (14.0, 11.0, 15.0)], 2, 2, fam="trap", r=0.25)
     f.add(Geo().blob((4.0, 0, 6.0), (4.0, 3.0, 4.0), p=2.0), None, "trap", 2, 2, glow="#FFF4D6", outline=0.3)
@@ -630,21 +629,15 @@ def _wire_snare(f):
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
     g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
-    hz = Geo().blob((-22.0, 9.0, 8.4), (2.4, 0.45, 1.5), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
-    f.add(hz, STRIPE_LT_M, "trap", 0, 3, outline=0.3)                       # (between the team bags and the flag)
-    g = Geo()
-    for k in range(3):
-        g.blob((-23.6 + k * 1.6, 8.45, 8.4), (0.45, 0.2, 1.35), p=3.0, rot=(0, 30, 0))
-    f.add(g, STRIPE_DK_M, "trap", 0, 3, outline=0)
-    g = Geo()
-    _sandbag(g, -16.0, 12.0, 2.2, ln=8.0)
-    _sandbag(g, -16.4, 8.0, 5.8, ln=8.0, ang=8)
+    g = Geo()                                   # (world wave C: the team bags a little plumper, v4's line eats their rims)
+    _sandbag(g, -16.0, 12.0, 2.3, ln=9.2, w=3.3, h=2.2)
+    _sandbag(g, -16.4, 8.0, 6.0, ln=9.2, ang=8, w=3.3, h=2.2)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.4)
-    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.2, ln=8.0, ang=20), outline=0)
+    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.3, ln=9.2, ang=20, w=3.3, h=2.2), outline=0)
     # team marker rags tied to the pickets
     g = Geo()
     for y in (-13.0, 13.0):
-        g.blob((7.4, y, 8.6), (1.9, 0.5, 2.7), p=2.2, rot=(0, -20, 0))
+        g.blob((7.4, y, 8.6), (1.6, 0.5, 2.4), p=2.2, rot=(0, -20, 0))
     f.add(g, None, "trap", 0, 2, team=True, outline=0.2)
     _chevron(f, -26.4, 9.3, 12.4, 0.55, fam="trap", lo=0, hi=3)
 
