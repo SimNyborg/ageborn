@@ -17,8 +17,8 @@
  *
  * THE RAIDER HOLD-BACK (A18.17.12, owner-approved): if raids make early games swingy for new players, the raid
  * comes off the early ages first: 1. Torch Runner (Stone), 2. Thracian Raider (Bronze), 3. Brigand (Medieval). A
- * held-back raider is a one-line change in this file: delete the `raider` ability from its patch (the three lines
- * are marked HOLD-BACK); the card then keeps today's behaviour (fast, double damage to bases, fights what it meets).
+ * held-back raider is a one-line change in this file: add its id to `HELD_BACK` (search "HOLD-BACK"); the card then
+ * keeps today's behaviour and text (fast, double damage to bases, fights what it meets).
  */
 import type { AbilityDef, SignatureDef, SignatureFamily, StatusApply, UnitDef } from '@/contracts/content';
 import type { CardId } from '@/contracts/ids';
@@ -54,6 +54,21 @@ const SHOVE = { every: 3, knockback: 20 } as const;
 /** The support follow rule every drop-1 support keeps (today's numbers). */
 const FOLLOW: AbilityDef = { kind: 'followSupport', behindFront: 60, soloMaxP: 200 };
 
+/**
+ * HOLD-BACK (A18.17.12, owner-approved): add a raider's id here to hold its raid back, in this order: 1.
+ * `torch_runner`, 2. `thracian_raider`, 3. `brigand`. Its patch then loses the `raider` ability and its new card
+ * text, so it keeps today's behaviour and text (fast, double damage to bases, fights what it meets) under its Raider
+ * chip; its `card.<id>.sig.desc` string goes unused (the content strings test names it for deletion).
+ */
+const HELD_BACK: ReadonlySet<CardId> = new Set<CardId>([]);
+
+/** A raider's patch (A18.17.3), or a held-back raider's (see {@link HELD_BACK}). */
+function raider(id: CardId, counters: CardId[], plunderGold?: number): UnitPatch {
+  const signature = sig(id, 'raider', counters);
+  if (HELD_BACK.has(id)) return { signature };
+  return { abilities: [plunderGold === undefined ? { kind: 'raider' } : { kind: 'raider', plunderGold }], descKey: text(id), signature };
+}
+
 const stone: Record<CardId, UnitPatch> = {
   // Shove "Bonk" (A18.17.7): every third swing, knockback 20
   bonker: { attackPatches: { 0: { shove: SHOVE } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'pebbler']) },
@@ -71,8 +86,8 @@ const stone: Record<CardId, UnitPatch> = {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
     signature: sig('hide_shield', 'cover', ['atlatl_thrower', 'rockfall_shaman', 'boulder_hurler', 'tuskback']),
   },
-  // Raider. HOLD-BACK 1 (A18.17.12): delete the raider ability to hold the raid back
-  torch_runner: { abilities: [{ kind: 'raider' }], descKey: text('torch_runner'), signature: sig('torch_runner', 'raider', ['bonker', 'hide_shield', 'bolas_thrower']) },
+  // Raider; first to hold back (HOLD-BACK above)
+  torch_runner: raider('torch_runner', ['bonker', 'hide_shield', 'bolas_thrower']),
   // Snag, sharpened: 35% slower for 2 s (was 20% for 1.5 s)
   bolas_thrower: {
     attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 3500, durationMs: 2000 }] } }, descKey: text('bolas_thrower'),
@@ -122,8 +137,8 @@ const bronze: Record<CardId, UnitPatch> = {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('shield_bearer'),
     signature: sig('shield_bearer', 'cover', ['cretan_archer', 'scorpion', 'bronze_colossus']),
   },
-  // Raider. HOLD-BACK 2 (A18.17.12): delete the raider ability to hold the raid back
-  thracian_raider: { abilities: [{ kind: 'raider' }], descKey: text('thracian_raider'), signature: sig('thracian_raider', 'raider', ['hoplite', 'shield_bearer', 'tragic_chorus']) },
+  // Raider; second to hold back (HOLD-BACK above)
+  thracian_raider: raider('thracian_raider', ['hoplite', 'shield_bearer', 'tragic_chorus']),
   rhodian_slingers: { signature: sig('rhodian_slingers', 'squad', ['discus_thrower', 'cretan_archer', 'hydra']) },
   discus_thrower: { signature: sig('discus_thrower', 'ricochet', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
   // Hardened 6; its cleave goes
@@ -184,8 +199,8 @@ const medieval: Record<CardId, UnitPatch> = {
     attackPatches: { 0: { cleave: undefined, shatter: true } }, descKey: text('flailman'),
     signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),
   },
-  // Raider with Plunder 3. HOLD-BACK 3 (A18.17.12): delete the raider ability to hold the raid back
-  brigand: { abilities: [{ kind: 'raider', plunderGold: 3 }], descKey: text('brigand'), signature: sig('brigand', 'raider', ['footman', 'longbowman']) },
+  // Raider with Plunder 3; third to hold back (HOLD-BACK above)
+  brigand: raider('brigand', ['footman', 'longbowman'], 3),
   // Aimed Shot "Cranked Bolt": a 70% windup of its 2.5 s (a 1.75 s aim) and the sight line; ×1.25 against armored stays
   crossbowman: {
     attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),

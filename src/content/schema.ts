@@ -1901,7 +1901,11 @@ const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: Un
   shatter: { has: 'a Shatter attack', ok: (u) => anyAttack(u, (a) => a.shatter === true) },
   shove: { has: 'a shove attack', ok: (u) => anyAttack(u, (a) => a.shove !== undefined) },
   aimedShot: { has: 'an aimed attack', ok: (u) => anyAttack(u, (a) => a.aim === true) },
-  raider: { has: 'a raider ability', ok: (u) => hasAbility(u, 'raider') },
+  // A raider held back (A18.17.12) keeps today's row: a runner with extra damage to bases and no raider ability
+  raider: {
+    has: 'a raider ability (held back: extra damage to bases)',
+    ok: (u) => hasAbility(u, 'raider') || anyAttack(u, (a) => a.vsBaseDamage !== undefined && a.vsBaseDamage > a.damage),
+  },
   warCry: { has: 'a periodic shield aura', ok: (u) => hasAbility(u, 'periodicShieldAura') },
   siegeRange: { has: 'an attack reaching ≥ 500 lu with a minimum range ≥ 150', ok: (u) => anyAttack(u, (a) => a.range >= 500 && (a.minRange ?? 0) >= 150) },
   testudo: { has: 'a testudo ability', ok: (u) => hasAbility(u, 'testudo') },

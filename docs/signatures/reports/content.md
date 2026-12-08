@@ -4,6 +4,10 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 
 ## Status (kept current; newest first)
 
+- 2026-12-08 ~21:45 UTC: **C5 done**: `generated/counters.sig1.json` (12,880 pairs in 136 s through
+  `S/bin/quiet.sh`), registered for `contentFor({ signatures: 1 })`; input hash `sig1-2a90d572`. The raider hold-back is
+  now a true one-line change (`HELD_BACK` in `drop1.ts`). All CONTENT tasks of job 1 are done; next: regenerate the
+  drop-1 matrix after each SIM milestone (M1, M2, M3) and tuning pass, and answer the other tracks' key requests.
 - 2026-12-08 ~21:40 UTC: **C3 and C4 done**: the drop-1 rows (60 cards, the Legion, the War Hound), the formation
   table, the meta patches and the strings. `contentFor({ signatures: 1 })` validates (hash `bf98ade1`); the live
   hash stays `7261ed9b`. Next: C5, the drop-1 counter matrix (waits for the quiet lock; before SIM's kinds land it
@@ -18,9 +22,9 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 |---|---|---|---|
 | C1 | `contentFor({ signatures })`, `LIVE_SIGNATURE_DROP` 0, the overlay type and `applySignatures`, tests | done | 4697ad7 |
 | C2 | Schema for the new fields and the semantic checks; `stripPresentation` drops `signature` and `aim` | done | da46a4c |
-| C3 | The drop-1 rows (60 cards, the Legion, the War Hound), `formation.links`, the meta patches | done | see git log |
-| C4 | The strings in `src/i18n/content.en.json` | done | with C3 |
-| C5 | `tools/counters.ts --signatures 1` and `generated/counters.sig1.json` | next | |
+| C3 | The drop-1 rows (60 cards, the Legion, the War Hound), `formation.links`, the meta patches | done | b4a75eb |
+| C4 | The strings in `src/i18n/content.en.json` | done | b4a75eb |
+| C5 | `tools/counters.ts --signatures 1` and `generated/counters.sig1.json` | done | see git log |
 
 ## How to use the switch (for GATES, AI, UI and VIEW)
 
@@ -58,8 +62,10 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 - Economy patches deep-merge (`{ formation: { links } }` keeps the ranks' fields). Meta patches: `rosterShape` (ages
   replaced whole), `cardArena` (added), `planSwaps`.
 - `drop1.ts`: the rows below, `links`, the meta patches, the album entry and the lore line. **The raider hold-back**
-  (A18.17.12) is one line per raider, marked `HOLD-BACK 1/2/3` (Torch Runner, Thracian Raider, Brigand): delete the
-  `raider` ability and the card keeps today's behaviour.
+  (A18.17.12) is one line: add the raider's id to `HELD_BACK` (order: Torch Runner, Thracian Raider, Brigand). Its
+  patch then loses the `raider` ability and its new text, so it keeps today's row and text under its Raider chip (the
+  schema accepts a Raider family on a runner with extra base damage); its `card.<id>.sig.desc` string then goes unused
+  and the content strings test names it for deletion. A test proves each of the three holds back cleanly.
 - `keys.ts`: the key helpers above.
 
 ## Every card's patch (drop 1)
@@ -183,10 +189,28 @@ its counters by display name, and chip names fit 12 characters.
 
 ## C5: the drop-1 counter matrix
 
-Not run yet (next). Until SIM's kinds land (M1, M2, M3), the sim ignores the new fields, so the matrix shows today's
-behaviour for the changed mechanics: the stat changes (no cleave on the Woolly Rhino, War Elephant and Flailman; the
-Bolas and Longbowman slows; the Belly Bowman's slower, heavier shot; siege range; the Ursa's roar; the War Hound's leap)
-show, but Momentum, Cover, Hardened, Shatter, Shove, Raider, War Cry boons and the testudo do not.
+- `npx tsx tools/counters.ts --signatures 1` (or the env `AGEBORN_SIGNATURES=1`) duels every collectable unit of
+  `contentFor({ signatures: 1 })` (161, the Legion included) and writes `src/content/generated/counters.sig1.json`; its
+  input hash names the drop (`sig1-<hash>`). `--check` and `--report` work per drop too. Without `--signatures` the
+  tool is the live run, unchanged (`counters.json` still up to date, `53203c9e`).
+- Run 2026-12-08 21:37-21:39 UTC through `S/bin/quiet.sh SIG-CONTENT 10 "counters sig1 (CONTENT C5)"`: 12,880 pairs in
+  136 s. Log: `S/sig-content/counters-sig1.log`; the live-vs-drop table: `S/sig-content/matrixdiff.txt`.
+- `contentFor({ signatures: 1 })` compiles with it (`counterFileFor(1)`), so drop 1's `counters`, Strong vs / Weak vs
+  chips and the AI's counter scoring use it. Staleness is reported, not a test failure (unlike the live matrix): the
+  drop's matrix lags on purpose while the sim's drop-1 kinds land with `SIM_VERSION` unchanged.
+- Production builds tree-shake it (checked with `vite build`: no chunk holds `sig1-`), as long as only tests, tools
+  and `import.meta.env.DEV`-gated code call `contentFor`; a production path or a dev page that calls it would put the
+  500 KB matrix into the boot-loaded content chunk.
+- **What it shows before SIM's kinds land (M1-M3):** the sim ignores the new fields today, so only the stat changes
+  show. Average M against the card's own age, live → drop 1: Woolly Rhino 67.1 → 58.6 and War Elephant 65.9 → 57.2
+  (cleave gone, Hardened not yet live), Flailman 59.5 → 52.6 (cleave gone, Shatter not yet), Scorpion 38.2 → 30.4 and
+  Mangonel 40.7 → 34.0 (slower shots, minimum range 150; duels start 300 lu apart), Belly Bowman 70.7 → 65.2 (slower,
+  heavier shot), Elk Chieftain 47.0 → 45.1 (aura and first hit gone, War Cry boons not yet), Hide Shield 55.0 → 53.9
+  (resist gone, Cover not yet); Momentum, Shove, Raider, War Cry, Cover and the testudo do not act yet. The Legion
+  (58.7) fights as plain infantry. Regenerate after M1, M2 and M3.
+- G2 preview (GATES owns the gate): 56 named-counter pairs score below 60 in this matrix, many of them the scenario
+  cases duels cannot show (arcs against Cover, a raider against a blocker, siege range against a leap, the Kennel
+  Master's hounds). The list is in `S/sig-content/matrixdiff.txt`.
 
 ## Tests
 
@@ -196,8 +220,10 @@ show, but Momentum, Cover, Hardened, Shatter, Shove, Raider, War Cry boons and t
 - `src/content/test/signatures.schema.test.ts` (C2): the live content and every drop validate; every drop-1 shape is
   accepted; each check catches its mistake; `signature` and `aim` never move a hash, a formation role does.
 - `src/content/test/signatures.drop1.test.ts` (C3, C4): the roster, the rows, the unchanged numbers, the roles and links,
-  the Legion and its meta patches, plain levies, the strings.
-- Green: `src/content` (20 files), `src/sim/test/golden.test.ts`, `tests/integrity` (strings, ids, copy review),
+  the Legion and its meta patches, the raider hold-back, plain levies, the strings.
+- `src/content/test/signatures.counters.test.ts` (C5): drop 1's own file, its hash names the drop, it covers every
+  collectable drop-1 unit (the Legion included) and is a full antisymmetric matrix.
+- Green: `src/content` (21 files), `src/sim/test/golden.test.ts`, `tests/integrity` (strings, ids, copy review),
   `src/meta`; both `tsc` projects; `eslint` on `src/content`.
 
 ## Changes outside the brief's file list (tell the lead)

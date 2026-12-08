@@ -18,6 +18,7 @@ import { parseCounterFile } from './counters/matrix';
 import { dailyModifiers } from './dailyModifiers';
 import { feats } from './feats';
 import countersJson from './generated/counters.json';
+import countersSig1Json from './generated/counters.sig1.json';
 import { generals } from './generals';
 import { names } from './names';
 import { quests } from './quests';
@@ -90,7 +91,7 @@ export const content: Content = compileContent({ raw: live.raw, meta: metaTables
  * The counter matrices of drops above the live one, by drop: `generated/counters.sig<drop>.json`, written by
  * `npx tsx tools/counters.ts --signatures <drop>` (CONTENT C5). A drop without its own file uses the live one.
  */
-const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = {};
+const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json };
 
 /** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}). */
 export function counterFileFor(drop: number): CounterFile {

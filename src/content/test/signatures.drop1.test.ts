@@ -8,21 +8,26 @@ import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { ALBUM, albumFor, albumNoFor } from '../album';
+import { compileContent } from '../compile';
 import {
   ageFlavourKey,
   ageFlavourKeyFor,
   applySignatures,
   content,
   contentFor,
+  counterFile,
   formationsIn,
   formationsOfRole,
   kwNameKey,
   kwRuleKey,
   metaTables,
   signatureStringKeys,
+  type SignatureOverlay,
 } from '../index';
 import { raw } from '../raw';
 import { drop1 } from '../raw/signatures/drop1';
+import { validateContent } from '../schema';
+import { skinList } from '../skins';
 import { stripPresentation } from '../util';
 
 const c = contentFor({ signatures: 1 });
@@ -143,6 +148,18 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
     expect(ability('war_hound', 'pounce')).toEqual({ kind: 'pounce', searchRange: 150, cooldownMs: 10000, leapMs: 500, firstBiteBp: 15000 });
     // The Mammoth, Hydra and Lindworm keep today's mechanics in drop 1 (A18.17.16)
     for (const id of ['mammoth_matriarch', 'hydra', 'lindworm']) expect(stripPresentation(unit(id)), id).toEqual(stripPresentation(live(id)));
+  });
+
+  it('holds a raider back with one change: today\'s row and text under its Raider chip (A18.17.12)', () => {
+    for (const id of ['torch_runner', 'thracian_raider', 'brigand']) {
+      const held: SignatureOverlay = { ...drop1, units: { ...drop1.units, [id]: { signature: drop1.units[id]?.signature } } };
+      const t = applySignatures(raw, metaTables, 1, [held]);
+      const hc = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFile });
+      expect(validateContent(hc), id).toEqual([]);
+      expect(stripPresentation(hc.units[id]), id).toEqual(stripPresentation(live(id)));
+      expect(hc.units[id]?.descKey, id).toBe(live(id)?.descKey);
+      expect(hc.units[id]?.signature?.family, id).toBe('raider');
+    }
   });
 
   it('keeps a levy plain: a Bonker or Hoplite levy does not shove (A16.14.3)', () => {
