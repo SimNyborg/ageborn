@@ -77,10 +77,12 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Cleaned at the start: job 3's comparison builds `dist-d8739c2`, `dist-noport` and their `tree-*` exports, and the
     decoration re-check's raw frames (its boards are kept). `S/review/j3/dist-after` (a8ec763) is kept for RUNTIME's
     job 2 re-check.
-  - **Item 1 scored (17:55 UTC): wave B does not pass the gate** (3.10 -> 3.41 over 32 items, nothing under 3; S1 the
-    forts, S2 the Star Fort's split and the Gunpowder starters); 06c7795, messaged. Queued (`S/review/j4/bin/chain-b.sh`,
-    then `S/review/j4/rt/bin/chain-e.sh`): batch C (Customize screens, `run-screens.sh`, capture lock), batch D (the
-    Gunpowder classic's frame time, `run-ft.sh`, quiet), batch E (RUNTIME job 2's re-check, `rt/bin/run-e.sh`, quiet).
+  - **Item 1 done (18:30 UTC): wave B does not pass the gate** (3.10 -> 3.41 over 32 items, nothing under 3; S1 the
+    forts, S2 the Star Fort's split and the Gunpowder starters); verdict 06c7795, complete with Customize (batch C,
+    18:11-18:25) and the frame time (batch D, 18:25-18:29) at bbf0c27; messaged. For a re-check: the live frames of the
+    `b_*`, `f_*`, `t_*` and `s_*` runs are kept in `S/review/j4/frames/*_before`.
+  - **Item 2** (RUNTIME job 2's re-check): batch E (`S/review/j4/rt/bin/run-e.sh` via `chain-e.sh`, quiet) queued behind
+    RUNTIME's batch V (18:28-18:54).
   - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
     second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
     probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
