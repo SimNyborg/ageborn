@@ -217,7 +217,8 @@ nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art an
 - **The view's frames run the wait, not a timer** (`openingFrame`, after the first measurements): in the forced runs the
   bound's timer task ran 0.16 s late behind the loads the opening gate had just let go, and the stand-in it made waited
   for the next frame (0.2 s more): the empty slot was on screen 1.74-1.85 s. A frame past the bound makes the stand-in
-  and draws it at once.
+  and draws it at once. For the reviewer's sampler: `pendingWait` and `pendingTimer` are gone; the wait's state is
+  `openingPhase` (`screen`, `bound`, `build`, then null) and `openingAt` (the page's clock when the bound started).
 - Tests (fail before, pass after): `src/render/test/matchArt.test.ts` (the bound from the frame after the first, a
   catch-up step not counted; bytes in at the bound: no stand-in for up to 1 s more, the base made inside that is the
   clean fade-in, one not made by then fades its stand-in in; bytes still on the network at the bound: the stand-in then,
@@ -302,3 +303,10 @@ countdown and clock as before (24.08 / 26.48 against 23.76 / 26.25).
 - Tests (fail before, pass after): `src/visuals/test/openingBases.test.ts` (nit 1: a scene image at high priority; nit
   3: VS asks for the HUD cards' stills right after the bases, ahead of the decks' sheets, at high priority, the foe's
   cards not), `src/app/test/metaUi.test.ts` (the warm-up passes your units in the opening age as `cards`).
+
+### Checks
+
+- Unit tests, on 51ef90a (the nits, merged with `main-ipy06f` 3ebbf1e): render, visuals and integrity suites 91 files,
+  4383 tests pass (on the S2-1 tree); the full suite 349 files, 8373 tests pass, but for `src/sim/test/perf.test.ts`
+  timing out at a load average of 18 (two Blender renders and a capture batch beside it), which passes alone. Typecheck
+  and lint clean.
