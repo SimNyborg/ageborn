@@ -30,7 +30,7 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   The shared diff for the registration and the Legion's install (`S/sig-art/shared_all.diff`) waits for the
   orchestrator. The Legion's front role now turns its scutum 45 degrees (was 70) so that it covers its own flank:
   the shell then holds whichever near member the view draws on top (re-check queued).
-- 23:50 UTC: **W1 milestone committed** (seven cards and their three skins installed, every shipped frame kept,
+- 23:45 UTC: **W1 milestone committed** (83aee06) (seven cards and their three skins installed, every shipped frame kept,
   timing unchanged, tests green; scores below). The sheets carry their pose clips, but the manifest registration and
   the Legion's install wait for the orchestrator's approval of the shared diff, so the committed summaries do not name
   the poses yet. The Belly Bowman's optional `aim` and the Legion's render wait for HD's `e2e` lock (until about 00:16).
@@ -54,7 +54,7 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   (`atlasMotion.EXTRA_CLIPS`); every drop-1 pose unit also has `attack_b` in its extras sheet, so the sheet loads and
   `mergeExtras` brings the pose frames in.
 
-## The W1 clips (authored; renders pending)
+## The W1 clips (installed: see "W1 installs")
 
 Every clip is a pose on the unit's existing rig, no new parts, in the extras sheet (`pipeline.POSE_CLIPS`).
 
@@ -179,6 +179,7 @@ sheets byte for byte and every shipped extras frame pixel for pixel, with its si
 | Phalangite | `bronze/phalangite.x` | byte for byte | all 20 kept | `spear_set` rows added only | 6.64% (attack_b_03, shipped), 19.9% (die_03, shipped); no failures |
 | Tuskback (+ Woolly Tuskback) | `stone/tuskback.x`, `@woolly_tuskback.x` | byte for byte | all 18 kept (each) | `charge` rows added only | 0.04% (die_02), 18.5% (die_04, shipped); the skin: one exception, below |
 | War Chariot (+ Sun Chariot) | `bronze/war_chariot.x`, `@sun_chariot.x` | byte for byte | all 24 kept (each) | `charge` rows added only | 4.41% (attack_b_02, shipped), 20.0% (die_05, shipped); the skin 5.6% and 19.5%, its pixels 1.018 x the unit's (limit 1.02); no failures |
+| Belly Bowman | `bronze/belly_bowman.x` (JSON only: `aim` names attack A's frames 4-5 in the core sheet) | byte for byte | all 10 kept, both PNGs byte for byte | `aim` rows added only | 5.08% (attack_b_03, shipped), 23.9% (walk_07, shipped); no failures |
 
 **One recorded exception: the Woolly Tuskback's pixel check.** The pipeline checks a skin's HD sheet pixels against
 its unit's reference sheet (`SKIN_OF`), not against the skin's own. The shipped Woolly Tuskback (rendered 11-01) is
@@ -204,9 +205,11 @@ game scale on the boards (`w1_board.png`, x2) and in the strips.
 | Phalangite | `spear_set` | 3.7 3.6 3.7 3.8 2.5 2.5 (3.30) | 3.7 3.6 3.7 3.8 4.2 3.8 (3.80) | the sarissa from the port down in one stroke to a long level line: the strongest new silhouette of the wave |
 | Tuskback (+ Woolly) | `charge` | 3.8 3.7 3.7 3.7 3.0 2.5 (3.40) | 3.8 3.7 3.7 3.7 4.0 4.0 (3.82) | a bounding gallop at x1.5 the trot, head down, tusks levelled, ears pinned, dirt kicked back |
 | War Chariot (+ Sun) | `charge` | 3.8 3.7 3.6 3.6 3.0 2.5 (3.37) | 3.8 3.7 3.6 3.6 4.0 4.0 (3.78) | the horse flat out, the car bouncing a frame late with dust off the wheels, the driver leaning in with the khopesh up |
+| Belly Bowman | `aim` | 3.6 3.6 3.6 3.7 3.0 2.5 (3.33) | 3.6 3.6 3.6 3.7 3.5 3.0 (3.50) | the gastraphetes drawn and levelled, the squint wobble: a held aim instead of a frozen attack frame |
 
-W1 mean 3.31 before, 3.79 after; no item under 3 in SS, MAT, SHD, OUT or READ after. The Belly Bowman's
-optional `aim` (attack A's hold and its wobble frame reused, no new pixels) is queued behind HD's `e2e` lock.
+W1 mean 3.32 before, 3.75 after (the seven cards without the optional `aim`: 3.31 and 3.79); no item under 3 in SS,
+MAT, SHD, OUT or READ.
+
 ## Evidence
 
 All under `S/sig-art/` (not committed).
