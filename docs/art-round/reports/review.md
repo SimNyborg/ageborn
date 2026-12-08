@@ -50,6 +50,14 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     server's), each port checked to serve its build's entry script, stopped by PID at the end of each batch.
   - Probe page (uncommitted, this tree only): job 2's plus `basePose` (an aimed clip drawing its base clip's frame,
     read from the sheet) and the shot's release time `rel` in the aim log. Dev server for the aim runs on 8172.
+  - **Item 1 done (14:00 UTC): RUNTIME's fixes pass** (S1-a, S2-b, the aim, and 6984c46; one S2 for the stand-in flash
+    and 4 nits; verdict table at the end of item 1). Raw frames deleted; boards in `S/review/j3/boards/` and
+    `boards/open/`; the runs' summaries, samples and request logs kept in `S/review/j3/fix2/`, the aim logs in
+    `S/review/j3/frames/`. Builds kept: `S/review/j3/dist-{after,d8739c2,noport}` (the exports in `tree-*`).
+  - **Item 2 next** (world wave B milestone 1, once the orchestrator says it is merged): scenarios
+    `S/review/j3/m1/scen-m1.json` (`gen_scen_m1.py`: the Keep with the starter turrets on all eight mounts and the
+    Shield Barricade per side, crumble 0-3 and the collapse, desktop stills, turret frame runs), runner
+    `S/review/j3/m1/run-m1.sh` (inside `S/bin/capture.sh`: after = this worktree on 8170, before = live on 8171).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -513,11 +521,118 @@ Under review first: `main-ipy06f` a8ec763 with RUNTIME's fixes (abee586 S1-a, ac
 the refinements) and the orchestrator's 6984c46 (a card portrait asks for its still and its team layer at once).
 Before: live 9183c2c, and job 1's own runs of 247efa9. RUNTIME's claims: `docs/art-round/reports/runtime.md`.
 
-### 1. S1-a, the bounded empty slot, and 2. S2-b, the bases load first
+### 1. The opening bases (S1-a and S2-b)
 
-In progress (13:20 UTC): batch A done (21 runs), a controlled comparison and the screencast runs follow.
+Method: job 1's `fix2.mjs` with RUNTIME's request times, plus a sample on every animation frame (so the view's first
+frame is caught), the opening wait's timer, the HUD cards' portraits as drawn (an `img` in each card), and a route that
+holds back or blocks the opening age's base PNG (to force the S1-a path). Production builds served by `vite preview`:
+after = a8ec763, live = 9183c2c; a fresh browser context per run, CDP CPU 4x, phone 844 x 390 at DPR 2 (and one
+desktop pair), the slow link 1.6 Mbps / 150 ms RTT and the fast link 12 Mbps / 40 ms; times in seconds from the
+battle's ask. Script `S/review/j3/bin/fix2.mjs`, table `optable.py`, results `S/review/j3/fix2/*/summary.json`.
+Batch A's four screenshot runs (r1) overlapped another track's `tsc` and are left out of the timing numbers; their
+pictures are used.
 
-### 3. The aim (S2: c0cd3cb, d8739c2)
+Batches: A (21 runs), A3 (a controlled comparison: a8ec763, d8739c2 with its own Keep and turret sheets, and a8ec763
+without 6984c46, alternating), A2 (live repeats, screencasts of every frame the page draws, the War Path's VS flow).
+
+#### S1-a, the bounded empty slot (abee586, d8739c2)
+
+Forced runs (the opening age's base PNG held back by a route, after = a8ec763, phone):
+
+| Run | View's first frame | Stand-ins fade in | Sheet lands / its bases drawn | Stand-ins gone |
+|---|---|---|---|---|
+| slow link, PNG held 6 s | 0.77 | 2.33 (1.56 after the first frame) | 8.09 / 8.31 | 8.59 |
+| fast link, PNG held 4 s | 0.81 | 2.38 (1.57 after) | 4.92 / 5.58 | 5.71 |
+| slow link, PNG blocked | 0.83 | 1.93 (the load failed at 1.45) | never | kept to the end (26 s) |
+| fast link, natural (3 runs) | 0.74-0.79 | none | 1.54-1.80 / 2.24-2.30 (1.50-1.54 after) | - |
+
+- **The mechanism works as asked.** The empty slot ends about 1.5 s after the view's first frame (to the sampler's
+  resolution), the stand-ins fade in on their slots over 0.4 s, and the sheet's bases cross-fade over them when it
+  lands (`boards/open/hold6_after_phone.jpg`); a failed sheet shows the stand-in at once, and the opening gate opens at
+  the failure (the decks' sheets were asked for at 1.86 s). The fast link keeps the clean fade-in: no stand-in in 3 of
+  3 runs.
+- **Note on the first frame:** RUNTIME's report has the first frame at 2.4-2.6 s; on my runs the view draws its first
+  frame at 0.7-1.3 s (a sample on every animation frame, and the wait's timer is seen set from that frame on). That
+  difference matters below.
+
+**But on the slow link the bound and the base's arrival coincide** (natural runs, no route):
+
+| Build (Medieval, phone, 1.6 Mbps) | Runs | Base PNG done | Base on screen | ... after the first frame | Runs with a stand-in flash |
+|---|---|---|---|---|---|
+| after a8ec763 | 7 | 1.70-2.31 | 2.37-4.47 | 1.43-3.21 | 3 (r2: 3.05-4.55; r4: 2.33-2.86, handed over half faded; r7: 2.44-3.03) |
+| after a8ec763, desktop | 1 | 1.88 | 3.60 | 2.74 | 1 (2.70, cross-faded out by 3.85) |
+| d8739c2 (RUNTIME's measured commit, its own Keep sheet) | 3 | 1.53-1.91 | 2.27-3.04 | 1.44-2.02 | 1 (2.54-3.04) |
+| a8ec763 without 6984c46 | 3 | 1.72-1.74 | 2.45-2.47 | 1.58-1.67 | 0 |
+| after a8ec763, Modern | 5 | 1.50-1.62 | 2.25-2.49 | 1.41-1.55 | 0 |
+
+The screencast runs (batch A2, whose encoding adds some load) flashed in 1 of 2 Medieval phone runs, the desktop run
+and the one fast-link run, and not in the Modern run.
+
+On this phone profile (CPU 4x) the base sheet's PNG is in 0.9-1.5 s after the view's first frame, and the base reaches
+the screen another 0.6-2.2 s later: the PNG is decoded, the sheet parsed and the base built on a main thread that is
+busy with the battle's first frames, the HUD, the card portraits and the backdrop layers (a PNG done at 8.1 s in the
+held run is on screen 0.2 s later). So the base lands 1.4-2.0 s (once 3.2 s) after the first frame, right at the 1.5
+s bound, and in 5 of 14 slow Medieval runs (3 of 7 after, 1 of 3 on d8739c2, 0 of 3 without 6984c46, and the desktop
+run) the stand-in faded in and was replaced 0.3-1.5 s later: the base changes shape twice in the first three seconds.
+RUNTIME's runs drew the base about 1.2 s after their first frame and never hit it; the race is in the design, not in
+6984c46 or the new Keep sheet (d8739c2 flashes too; the runs without 6984c46 did not, but 3 runs cannot tell those
+apart).
+
+**What it looks like** (screencasts: every frame the page draws, from the ask, `fix2c.mjs --cast`;
+`boards/open/cast_c1_base_live_vs_after.jpg`, `cast_after_c1_flash_base.jpg`):
+- The view draws its first frame about 0.5 s before the player sees the battle: until then the title screen is still
+  painted over it (after: view 0.73 s, battle on screen 1.21 s; 0.88 and 1.39 s in the second run; live 1.12 and 2.00
+  s). The wait's 1.5 s therefore gives the player only about 1.0 s of battle before the stand-in.
+- Then the slow opening reads: about 1.2 s of a bare lane end (no base, no flag, no brazier: the pending base has no
+  dressing either) with the whole HUD up, then a translucent stand-in keep for about 0.4 s, then the new Keep. Three
+  states of the player's base in 1.7 s, and the middle one a different building. Live shows its stand-in from the
+  battle's first frame and keeps it (this run: all 20 s).
+- In the run without the flash the base faded in 1.2-1.5 s after the battle was on screen. Counted from the painted
+  battle screen, the bound would have missed the flash run above by 10 ms (base at 2.70 s, bound at 2.71 s).
+
+#### S2-b, the bases load first (ac3152f, d8739c2), and 6984c46
+
+| Build, opening, link | Runs | Base PNG done | Bases on screen | Cards drawn: first / all four | Backdrop layers done | Countdown "3" / clock |
+|---|---|---|---|---|---|---|
+| after a8ec763, Medieval, 1.6 Mbps | 7 | 1.70-2.31 (6 of 7 under 2 s) | 2.37-4.47 | 2.81-3.68 / 4.47-8.07 | 8.74-9.57 | 15.32-15.56 / 17.76-18.16 |
+| after a8ec763, Modern, 1.6 Mbps | 5 | 1.50-1.62 (5 of 5) | 2.25-2.49 | 2.68-3.00 / 7.80-8.14 | 9.28-9.54 | 15.38-15.47 / 17.89-18.40 |
+| d8739c2, Medieval, 1.6 Mbps | 3 | 1.53-1.91 (3 of 3) | 2.27-3.04 | 8.54-9.29 / 8.98-11.20 | 8.37-9.03 | 15.36-15.46 / 17.77-18.21 |
+| a8ec763 without 6984c46, Medieval, 1.6 Mbps | 3 | 1.72-1.74 (3 of 3) | 2.45-2.47 | 8.45-9.19 / 10.21-10.87 | 8.60-8.94 | 15.35-15.41 / 17.79-18.14 |
+| live 9183c2c, Medieval, 1.6 Mbps | 2 (r1 overlapped) | 3.91; not in 24 s (r1 4.38) | stand-ins from the first frame (1.1 s) to 4.38; to the end | 6.92-7.50 / 7.68-8.61 | 6.04-6.68 | 15.46-15.49 / 17.99-18.25 |
+| live 9183c2c, Modern, 1.6 Mbps | 1 (r1 overlapped) | not in 24 s (r1 4.42) | stand-ins to the end (r1: to 4.82) | 7.62 / 8.41 | 6.37 | 15.52 / 18.37 |
+| after a8ec763, Medieval, 12 Mbps | 3 | 1.54-1.80 | 2.24-2.30 (fade-in) | 1.47-1.60 / 1.47-1.60 | 1.82-2.10 | 6.21-6.26 / 8.69-9.01 |
+| live 9183c2c, Medieval, 12 Mbps | 1 | 2.59 | 2.71 (stand-ins from 0.94) | 2.13 / 2.34 | 2.60 | 5.58 / 8.37 |
+
+- **The acceptance (the base PNG under 2 s in 5 of 5, Medieval and Modern): met in intent, 11 of 12 on the number.**
+  The opening's base sheet is now its first request (JSON and PNG at 0.5-0.9 s, before everything else) and is in at
+  1.50-1.81 s in 11 of 12 slow runs (Medieval 6 of 7, Modern 5 of 5); the one miss, 2.31 s, is the run whose set-up
+  held the page longest (first frame 1.26 s). The fast link gives the same 1.54-1.80 s: what is left is the phone's
+  main thread (the fetch's body is read there), not the network order this ask was about. Live today: 3.9-4.4 s in 3
+  of 9 slow runs, not within the run (20-26 s) in the other 6 (job 1: 32-37 s in 6 of 8). RUNTIME's own build d8739c2
+  measures the same on today's machine (1.53-1.91 s), so nothing regressed since.
+- **The cards (6984c46): yes, back to about live's time, and the first ones much earlier.** All four portraits are
+  drawn at 7.8-8.1 s (live 7.7-8.6; d8739c2 and a8ec763 without 6984c46: 9.0-11.2) and the first at 2.7-3.7 s (live
+  6.9-7.6; without 6984c46 8.5-9.3).
+- **The backdrop layers** land at 8.7-9.6 s against live's 6.0-6.7 s, as RUNTIME reported. They cross-fade in over 0.3 s
+  over the code-painted stand-in of the same scene, which differs only in small props (a wheel, a sheep, pennants on
+  the far castle), before the countdown in both trees (`cast_c1_backdrop_live_vs_after.jpg`): hardly visible. Nit.
+- **The countdown and the clock** are unchanged on the slow link (the art wait gives up at 15.3-15.6 s, the clock runs
+  at 17.8-18.4 s in every build). On the fast link the countdown starts 0.6 s later than live (6.2 against 5.6 s): the
+  decks' sheets start once the bases are in. Nit.
+- **Against live before the countdown:** from about 3 s on the after build is better in every frame: the real base
+  (the new Keep) instead of the stand-in (live kept its stand-in for the whole 20-26 s of 6 of 9 slow runs), and card
+  portraits from about 3 s instead of 7.5 s. The first 1.5-2 s are worse: the bare lane end, and in about a third of
+  the slow Medieval runs the stand-in flash (S1-a above). Nothing else looks worse.
+- **VS's warm-up (`prefetchMatch`)**, reached through the real UI: a save past the Stone and Bronze War Path regions,
+  the map, Medieval L1 (`w1.medieval`), Play, VS, the battle, with the throttle from the tap
+  (`S/review/j3/bin/vsrun.mjs`, `cast_vs_live_vs_after.jpg`). Both trees: VS up for about 10 s, then the battle opens
+  on the real bases at once (no empty slot, no stand-in); the countdown at 23.9 s. The map had already loaded the
+  Medieval base sheet (unthrottled, 9 s before Play), so this run does not test a cold base sheet behind VS; RUNTIME's
+  unit test covers that order. Seen on the way, the same in both trees: the War Path battle's card portraits are asked
+  only when the battle opens and queue behind the decks' sheets VS started, so the cards show role glyphs until 27-29 s,
+  after "Fight!" (nit).
+
+### 2. The aim (S2: c0cd3cb, d8739c2)
 
 Method: job 1's probe runs on a8ec763 (`scen-j1.json` `dip_*`, `aimgs_*`, `down_*`; `rcap.mjs`; 30 fps; phone at DPR
 2, the tracked camera at 560 lu and game scale at 923 lu). The probe page now also logs whether an aimed clip draws its
@@ -537,7 +652,8 @@ frame of the impact hold) and RUNTIME's `aim_compare.py` for the shooters that m
 
 Job 1 measured 20.5 degrees of miss on average (max 25.7) on 247efa9, and live's dip (122 base-pose frames under -1 for
 the Rifleman). Against job 1's acceptance:
-- **No lean under 0 on a base-pose frame after an up-aimed shot:** met in every run (0 of 252 frames, the deaths aside).
+- **No lean under 0 on a base-pose frame after an up-aimed shot:** met in every run (0 of 213 frames in the dip runs
+  and 0 of 39 at game scale, the deaths aside).
 - **The miss at the release within 8 degrees on aimed shots:** met: 0.4-7.3 degrees, mean 2.9 over 14 aimed shots.
 - **The Rifleman and the Rail Gunner on one aimed clip, shot after shot:** met. Both fire up45 on every shot
   (`attack_up45` and `attack_b_up45` alternate as the sim's two attack variants; both are up45).
@@ -562,3 +678,60 @@ What I see (boards at 1.6x and 3x game scale, and at game scale):
 
 **Verdict, the aim (S2): PASS.** Every acceptance point is met on my runs, and on screen the shot now leaves along the
 weapon with no dip and no rock.
+
+### Verdict, job 3 item 1: RUNTIME's fixes
+
+| Fix | Verdict | Asks |
+|---|---|---|
+| S1-a, the bounded empty slot (abee586, d8739c2) | **PASS**: works as asked (an unseen wait of at most 1.5 s from the view's first frame, then the stand-in, a cross-fade when the sheet lands, a failed sheet at once); the fast link keeps the clean fade-in | **S2-1**, the stand-in flash (below) |
+| S2-b, the bases load first (ac3152f, d8739c2) | **PASS**: the base sheet is the opening's first request and is in at 1.5-1.8 s in 11 of 12 slow runs (one at 2.31 s, main-thread bound), the same as on the fast link; live 3.9 s to never | nits 1-2 |
+| 6984c46, the card portraits | **PASS**: all four cards at 7.8-8.1 s (without it 9.0-11.2; live 7.7-8.6), the first at about 3 s | - |
+| S2, the aim (c0cd3cb, d8739c2) | **PASS** (above) | nit 3 |
+
+**S2-1 (RUNTIME, presentation only; this round, not blocking the release): no stand-in flash at a slow opening.** On
+the phone profile (CPU 4x) the base sheet is in 0.9-1.5 s after the view's first frame and on screen 0.6-2.2 s later,
+so the 1.5 s bound fires while the sheet is already being built: in 5 of 14 slow Medieval runs, both desktop runs and
+the one fast run made with a screencast's extra load, a different building (the stand-in keep) faded in and was
+replaced 0.3-1.5 s later, after a bare lane end. Two changes, both needed:
+- **Count the bound from the battle screen on screen**, not from the view's first `render()`, which runs about 0.5 s
+  (0.4-0.9 s) earlier under the still-painted title screen. For example, start it at the first frame after the battle
+  UI has mounted and painted. Counted that way, the flash run above would have missed by 10 ms, so this alone is not
+  enough.
+- **Show the stand-in only for a sheet still on the network.** When the bound passes with the sheet's bytes in (its PNG
+  fetched, decoding, parsing or its base being built), keep waiting for it (up to about 1 s more); the stand-in is for a
+  slow link, not for a busy main thread. A sheet that has not arrived keeps today's behaviour.
+- Acceptance on my runs (`S/review/j3/bin/run-a.sh` and `run-a3.sh`: the slow-link Medieval runs, 7 phone and 2
+  desktop): no stand-in in any run whose base PNG is in within 2.5 s of the ask; the forced runs (PNG held 4 and 6 s,
+  blocked) as now; the empty slot on screen at most about 1.5 s for a sheet still loading (2.5 s for one being built).
+
+**Nits (optional):**
+1. The backdrop's painted layers land about 2.5-3 s later than live on the slow link (hardly visible: they cross-fade
+   over a code-painted stand-in of the same scene). If cheap, ask the opening scene's four layer images before the held
+   decks' sheets go out.
+2. On the fast link the countdown starts 0.6 s later than live (the decks wait for the bases). Fine as it is; open the
+   gate on the bases' PNG arriving rather than parsed if that is cheap.
+3. The Ion Ranger's and the Pulse Trooper's attack_b (no aimed variant) still leave about 16 degrees steeper than the
+   barrel at a high target, as live. An attack_b up45 variant (art), or preferring the aimed clip at a high target
+   (render), would close it.
+4. The War Path's battle cards show role glyphs until about 27 s on a slow link (VS warms the decks' sheets but not the
+   cards' eight portraits, about 95 KB; the same in live). VS could ask for them first.
+
+Counts, item 1: 4 changes re-checked (3 fixes and 6984c46), 4 pass; asks: 0 S1, 1 S2, 4 nits.
+
+What I could not check for item 1:
+- Real phones and the real network to GitHub Pages: SwiftShader WebGL under CDP throttling on this machine, as in job 1.
+- A cold base sheet behind VS (the War Path map loads the age's base before Play); the battle view's own path is the one
+  measured. Reduce motion's lean timings (190 ms) and the e2e specs were not rerun (RUNTIME's run of 36 passed; the
+  orchestrator's full suite on 08245ba passed).
+
+
+## Job 3, item 2: world wave B, milestone 1 (the Keep, the Crossbow Nest, the Pitch Cauldron, the Shield Barricade)
+
+Waiting for the orchestrator's word that milestone 1 is merged (WORLD-B was re-rendering the Keep's string course at
+13:45 UTC). Prepared meanwhile:
+- `look_world.py --ref 9183c2c` on the four sheets as installed in `main-ipy06f` 9d9101d: no failure; the Keep 0.92 of
+  its shipped pixels, team visible 13.3% (13.0), orange 0.13 / 1.74 (live 0.22 / 2.15); the Crossbow Nest 0.90 of its
+  pixels, colour rule 0%, team 10.1% (9.0); the Pitch Cauldron 0.95, colour rule 5.4%, team 12.5% (8.6); the
+  Barricade 0.96 (HD 0.95), team 54.3% (52.5). To be rerun on the merged milestone.
+- Sheet boards at game scale (`S/review/j3/m1/boards/sheet_*.png`), the battle scenarios (`scen-m1.json`) and the live
+  side of the battle captures (running under `capture.sh`).
