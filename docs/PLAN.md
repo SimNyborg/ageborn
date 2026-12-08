@@ -296,3 +296,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   DV21 24. Followers 161. No plan change.
 - 2026-12-08: DV23 (all at once or one by one: 6 Hoplites vs the Hydra, packed win with 1 left, spread lose and the
   Hydra lives on 4 %; Annika) posted 18:39 UTC. Second Annika dilemma.
+- 2026-12-08 evening: DV23 106 reach in 2 h with 54 % skip, the strongest start since DV19; DV20 139 at 34 h.
+  Dilemmas keep working with Annika (T1). Followers 161.
