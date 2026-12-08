@@ -53,7 +53,7 @@ import { UnitDamage } from '../damage/unitDamage';
 import { trackerReach } from '../damage/trackers';
 import { AtlasBaseView } from './world/atlasBaseView';
 import { AtlasTurretView } from './world/atlasTurretView';
-import { isWorldSource, WorldAtlas, worldSourceAge } from './worldAtlas';
+import { isWorldSource, WorldAtlas, worldSourceAge, type LoadGate } from './worldAtlas';
 import { renderWorldPortrait } from './worldPortrait';
 import {
   ALT_ATTACK,
@@ -416,6 +416,11 @@ export interface AtlasOptions {
   lazyUnits?: boolean;
   /** The app's renderer: each loaded unit sheet is uploaded and its decoded CPU copy released (G7). */
   gpu?: GpuHooks;
+  /**
+   * The art provider's opening gate (W4 review S2-b): while a match's opening bases load, every sheet file asked for
+   * here (and every world sheet but those bases, `WorldAtlas`) waits for them, at most the gate's bound.
+   */
+  gate?: LoadGate;
 }
 
 /**
@@ -530,6 +535,7 @@ export class AtlasAdapter implements VisualAdapter {
     this.releaser = o.gpu ? new SheetReleaser(o.gpu) : null;
     if (this.releaser) this.releaser.onDequeued = (ts) => this.uploaded(ts);
     this.world = new WorldAtlas((s) => this.url(s));
+    this.world.gate = o.gate ?? null;
     this.main = sheetSet(o.hd === true);
     this.hdOnly = sheetSet(true);
     this.sd = sheetSet(false);
@@ -720,15 +726,19 @@ export class AtlasAdapter implements VisualAdapter {
 
   /**
    * Loads one sheet file for a set, which holds its URL from now on (until `dropUrl`), once any unload of that URL
-   * in flight is done.
+   * in flight is done, and once a match's opening bases are in (the provider's opening gate, W4 review S2-b: a
+   * battle's decks are 6-7 MB, its bases about 50 KB each, and on a slow link the bases landed last).
    */
   private loadFile(set: SheetSet, url: string): Promise<AtlasData> {
     const load = this.o.load ?? loadWithAssets;
     const holders = this.urlHolders.get(url) ?? new Set<SheetSet>();
     holders.add(set);
     this.urlHolders.set(url, holders);
-    const prior = this.urlUnloads.get(url);
-    return (prior ? prior.then(() => load(url)) : load(url)).then(
+    const go = (): Promise<AtlasData> => {
+      const prior = this.urlUnloads.get(url);
+      return prior ? prior.then(() => load(url)) : load(url);
+    };
+    return (this.o.gate ? this.o.gate.after(go) : go()).then(
       (d) => {
         const got = this.urlLoaded.get(url) ?? new Set<TextureSource>();
         if (d.source) got.add(d.source);

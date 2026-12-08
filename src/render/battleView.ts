@@ -713,15 +713,16 @@ export class BattleView {
    * The opening bases (W4 review: a war opening in Medieval or later on a fresh page opened on four bases drawn by
    * their stand-ins, until their sheets loaded). Each side's base sheet is asked for before its base is made, as the
    * decks' unit sheets are (`syncHold`; VS asks for both earlier still, `prefetchMatch`, but Quick Battle, Play
-   * again, Restart, Training and the onboarding matches open without VS). A sheet that is in draws the base at once;
-   * one still loading is waited for unseen: the side's base is an empty placeholder (`pendingBaseView`), so no
-   * stand-in is made, and once the sheet is in `swapBase` makes the base from it and fades it in. The battle's clock
-   * waits for the sheets (`artReady`); a sheet that failed, one still loading `OPENING_BASE_WAIT_MS` after the view
-   * was made (W4 review S1-a: a slow link left the slot empty through the whole art wait and countdown, about 17 s), or
-   * one still loading when the battle runs (the app's art wait gave up), leaves the base to its stand-in until the
-   * sheet lands (`showStandIns`, `syncBases`). Only at a fresh opening (tick 0, no turret built): a view made
-   * mid-match (a replay seek) needs its base's mounts at once, so it draws the stand-in and swaps it as before.
-   * Duck-typed: a provider without `baseSheetReady` (fakes) draws as before.
+   * again, Restart, Training and the onboarding matches open without VS); the provider's `beginMatch` has started
+   * them already, ahead of the decks' sheets and the rest of the opening's art (W4 review S2-b). A sheet that is in
+   * draws the base at once; one still loading is waited for unseen: the side's base is an empty placeholder
+   * (`pendingBaseView`), so no stand-in is made, and once the sheet is in `swapBase` makes the base from it and fades
+   * it in. The battle's clock waits for the sheets (`artReady`); a sheet that failed, one still loading
+   * `OPENING_BASE_WAIT_MS` after the view was made (W4 review S1-a: a slow link left the slot empty through the whole
+   * art wait and countdown, about 17 s), or one still loading when the battle runs (the app's art wait gave up), leaves
+   * the base to its stand-in until the sheet lands (`showStandIns`, `syncBases`). Only at a fresh opening (tick 0, no
+   * turret built): a view made mid-match (a replay seek) needs its base's mounts at once, so it draws the stand-in and
+   * swaps it as before. Duck-typed: a provider without `baseSheetReady` (fakes) draws as before.
    */
   private openingBases(): [BaseEntry, BaseEntry] {
     const st = this.sim.state;

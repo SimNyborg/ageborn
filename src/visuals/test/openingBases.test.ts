@@ -1,0 +1,283 @@
+/**
+ * W4 review S2-b: a match's opening bases load first. On the reviewer's slow link (1.6 Mbps, 150 ms, CPU 4x) the
+ * base sheet, asked for before the decks' unit sheets, landed after about 6-7 MB of them: Pixi's image workers take
+ * the newest request first, and the bases shared the line with everything else. Now:
+ * - `beginMatch` starts the opening ages' plain base sheets ahead of the rest, and the provider's opening gate holds
+ *   every unit sheet, turret, fort, next age's base and damage bundle asked for meanwhile until they are in, at most
+ *   `OPENING_BASES_FIRST_MS` (the battle view's own asks and VS's `prefetchMatch` go through it alike);
+ * - the age world sheets (bases, turrets, forts) load outside Pixi's worker queue: their JSON and PNG are fetched on
+ *   the main thread and the PNG decoded with `createImageBitmap`, as the workers decode it; the decoded copy counts
+ *   in the memory hook as Pixi's cache counted it, and goes when the sheet is let go of.
+ */
+import { Assets, ImageSource, Texture } from 'pixi.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { VisualDef } from '@/contracts/art';
+import { AtlasAdapter, type AtlasData, type AtlasOptions } from '../adapters/atlas';
+import { LoadGate, sheetImageUrl, WorldAtlas, type WorldLoader, type WorldSheet } from '../adapters/worldAtlas';
+import { MANIFEST } from '../manifest';
+import { createArtProvider, OPENING_BASES_FIRST_MS } from '../provider';
+import { textureMemory } from '../textureMemory';
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+async function settle(n = 12): Promise<void> {
+  for (let i = 0; i < n; i++) await Promise.resolve();
+}
+
+/** A stand-in ImageBitmap (Node has none): `close()` detaches it (0 x 0), as in the browser. */
+class FakeBitmap {
+  constructor(
+    public width: number,
+    public height: number,
+  ) {}
+  close(): void {
+    this.width = 0;
+    this.height = 0;
+  }
+}
+
+function worldSheet(): WorldSheet {
+  const source = new ImageSource({ resource: new FakeBitmap(64, 64) as unknown as ImageBitmap });
+  return { animations: { body: [new Texture({ source })] }, luPerUnit: 1, meta: { heightLu: 50, pxPerLu: 1, clips: {} } };
+}
+
+function unitData(): AtlasData {
+  const t = (): Texture[] => [new Texture(), new Texture()];
+  return { luPerUnit: 1, animations: { idle: t(), walk: t(), attack: t() }, clips: { idle: { durationsMs: [100, 100], loop: true }, walk: { durationsMs: [100, 100], loop: true }, attack: { durationsMs: [100, 100], impactAt: 0.5 } } };
+}
+
+describe('the opening gate (LoadGate)', () => {
+  it('holds the loads asked for while the first ones load, until they settle or the bound passes; loads start at once otherwise', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const gate = new LoadGate();
+    const started: string[] = [];
+    const go = (id: string) => (): Promise<string> => (started.push(id), Promise.resolve(id));
+    void gate.after(go('free'));
+    expect(started).toEqual(['free']);
+    expect(gate.holding).toBe(false);
+    let land: () => void = () => undefined;
+    gate.hold(new Promise<void>((r) => (land = r)), 1000);
+    expect(gate.holding).toBe(true);
+    const held = gate.after(go('held'));
+    await settle();
+    expect(started).toEqual(['free']);
+    land();
+    expect(await held).toBe('held');
+    expect(started).toEqual(['free', 'held']);
+    expect(gate.holding).toBe(false);
+    // a first load that never lands (or fails) holds nothing up past the bound
+    gate.hold(new Promise<void>(() => undefined), 1000);
+    void gate.after(go('late'));
+    await vi.advanceTimersByTimeAsync(999);
+    expect(started).not.toContain('late');
+    await vi.advanceTimersByTimeAsync(1);
+    await settle();
+    expect(started).toContain('late');
+    expect(gate.holding).toBe(false);
+    gate.hold(Promise.reject(new Error('lost')), 1000);
+    void gate.after(go('after a failure'));
+    await settle();
+    expect(started).toContain('after a failure');
+  });
+
+  it('world sheets: a first one starts at once, any other waits for the gate', async () => {
+    const loads: string[] = [];
+    const lands = new Map<string, (s: WorldSheet) => void>();
+    const w = new WorldAtlas(
+      (s) => s,
+      (url) => (loads.push(url), new Promise<WorldSheet>((r) => lands.set(url, r))),
+    );
+    const gate = new LoadGate();
+    w.gate = gate;
+    const base = w.ensure('art/bases/medieval.json', { first: true });
+    gate.hold(base, 1000);
+    const turret = w.ensure('art/turrets/medieval/crossbow_nest.json');
+    const next = w.ensure('art/bases/gunpowder.json');
+    await settle();
+    expect(loads).toEqual(['art/bases/medieval.json']);
+    lands.get('art/bases/medieval.json')!(worldSheet());
+    await base;
+    await settle();
+    expect(loads).toEqual(['art/bases/medieval.json', 'art/turrets/medieval/crossbow_nest.json', 'art/bases/gunpowder.json']);
+    lands.get('art/turrets/medieval/crossbow_nest.json')!(worldSheet());
+    lands.get('art/bases/gunpowder.json')!(worldSheet());
+    expect(await turret).not.toBeNull();
+    expect(await next).not.toBeNull();
+  });
+
+  it('unit sheets: a lease asked for while the gate holds loads its file once the gate opens', async () => {
+    const def = MANIFEST['unit.footman'] as VisualDef & { source: string };
+    const loads: string[] = [];
+    const gate = new LoadGate();
+    const art = createArtProvider({ warn: () => {} });
+    const a = new AtlasAdapter({
+      entries: () => [{ ...def, clips: { idle: def.clips['idle']! } }],
+      decor: art.procedural.baker,
+      baseUrl: '/ageborn/',
+      lazyUnits: true,
+      load: async (url) => (loads.push(url), unitData()),
+      unload: () => undefined,
+      gate,
+    });
+    let land: () => void = () => undefined;
+    gate.hold(new Promise<void>((r) => (land = r)), 1000);
+    const lease = a.lease(def.source);
+    await settle();
+    expect(loads).toEqual([]);
+    land();
+    await lease.core;
+    expect(loads).toEqual(['/ageborn/art/units/medieval/footman.json']);
+    expect(a.hasSheet(def.source)).toBe(true);
+    lease.release();
+  });
+});
+
+describe("a match's opening (the provider)", () => {
+  /** A game provider whose loaders record what they load, in order; the base sheet lands when the test says. */
+  function recorded() {
+    const art = createArtProvider({ warn: () => {}, unitSheets: 'match' });
+    // (the fake extras sheets add no clips: the atlas says so)
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const order: string[] = [];
+    // (the app's base path is the build's: recorded from `art/` on)
+    const at = (url: string): string => url.slice(url.indexOf('art/'));
+    let landBase: () => void = () => undefined;
+    const baseIn = new Promise<void>((r) => (landBase = r));
+    const worldLoad: WorldLoader = (url) => {
+      order.push(`world ${at(url)}`);
+      return url.endsWith('art/bases/medieval.json') ? baseIn.then(worldSheet) : Promise.resolve(worldSheet());
+    };
+    (art.atlas.world as unknown as { load: WorldLoader }).load = worldLoad;
+    (art.forts as unknown as { load: WorldLoader }).load = (url) => (order.push(`fort ${at(url)}`), Promise.resolve(worldSheet()));
+    (art.atlas as unknown as { o: AtlasOptions }).o.load = async (url) => (order.push(`unit ${at(url)}`), unitData());
+    vi.stubGlobal('fetch', async (url: string) => {
+      order.push(`fetch ${at(url)}`);
+      throw new Error('404 (tests)');
+    });
+    return { art, order, landBase };
+  }
+
+  /** What the battle view asks for at its opening, in its order (`BattleView`'s constructor). */
+  function openBattle(art: ReturnType<typeof createArtProvider>): { base: Promise<void> | null } {
+    art.beginMatch({ sides: [{ age: 'medieval' }, { age: 'medieval' }], arena: 'tar_pits' });
+    const base = art.baseSheetReady('medieval');
+    void art.holdArt().set([{ visualId: 'unit.footman' }, { visualId: 'unit.longbowman' }, { visualId: 'fort.longbow_tower' }]);
+    void art.preloadMatch({ ages: ['medieval', 'gunpowder'], turrets: [{ visualId: 'turret.crossbow_nest' }, { visualId: 'turret.swivel_gun' }] });
+    void art.damageBundleReady('medieval');
+    return { base };
+  }
+
+  it('the opening bases load first: the decks, turrets, forts, the next age and the damage bundle wait until they are in', async () => {
+    const { art, order, landBase } = recorded();
+    const { base } = openBattle(art);
+    expect(base).not.toBeNull();
+    await settle(30);
+    expect(order).toEqual(['world art/bases/medieval.json']);
+    expect(art.loadGate.holding).toBe(true);
+    landBase();
+    await base;
+    await settle(30);
+    expect(art.loadGate.holding).toBe(false);
+    expect(order[0]).toBe('world art/bases/medieval.json');
+    expect(order).toEqual(
+      expect.arrayContaining([
+        'unit art/units/medieval/footman.json',
+        'unit art/units/medieval/longbowman.json',
+        'fort art/forts/medieval/longbow_tower.json',
+        'world art/turrets/medieval/crossbow_nest.json',
+        'world art/turrets/gunpowder/swivel_gun.json',
+        'world art/bases/gunpowder.json',
+      ]),
+    );
+    expect(order.some((u) => u.startsWith('fetch ') && u.endsWith('art/damage/medieval.json'))).toBe(true);
+    // the base sheet was asked for once, by `beginMatch`; the view's ask joined it
+    expect(order.filter((u) => u.endsWith('art/bases/medieval.json'))).toHaveLength(1);
+  });
+
+  it('a base sheet that does not land holds the rest back for OPENING_BASES_FIRST_MS at most; VS goes through the same gate', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { art, order } = recorded();
+    void art.prefetchMatch({ age: 'medieval', sides: [{}, {}], units: [{ visualId: 'unit.footman' }] });
+    await settle(30);
+    expect(order).toEqual(['world art/bases/medieval.json']);
+    await vi.advanceTimersByTimeAsync(OPENING_BASES_FIRST_MS - 1);
+    expect(order.some((u) => u.startsWith('unit '))).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await settle(30);
+    expect(order).toContain('unit art/units/medieval/footman.json');
+    expect(art.loadGate.holding).toBe(false);
+  });
+
+  it('a match whose bases are in holds nothing back; a forced tier other than the sheets asks for no base', async () => {
+    const { art, order } = recorded();
+    art.atlas.world.register('art/bases/medieval.json', worldSheet());
+    openBattle(art);
+    await settle(30);
+    expect(art.loadGate.holding).toBe(false);
+    expect(order).toContain('unit art/units/medieval/footman.json');
+    const forced = createArtProvider({ warn: () => {}, unitSheets: 'match', force: 'procedural' });
+    const ensure = vi.spyOn(forced.atlas.world, 'ensure');
+    forced.beginMatch({ sides: [{ age: 'medieval' }, { age: 'gunpowder' }], arena: 'tar_pits' });
+    expect(ensure).not.toHaveBeenCalled();
+    expect(forced.loadGate.holding).toBe(false);
+  });
+});
+
+describe('age world sheets load outside Pixi\'s image workers', () => {
+  const SHEET = {
+    frames: {
+      body_00: { frame: { x: 0, y: 0, w: 32, h: 32 }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: 32, h: 32 }, sourceSize: { w: 32, h: 32 } },
+      body_01: { frame: { x: 32, y: 0, w: 32, h: 32 }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: 32, h: 32 }, sourceSize: { w: 32, h: 32 } },
+    },
+    animations: { body: ['body_00', 'body_01'] },
+    meta: { image: 'medieval.png', scale: '1', size: { w: 64, h: 32 }, ageborn: { kind: 'base', heightLu: 100, pxPerLu: 0.5, clips: {} } },
+  };
+
+  it('the JSON, then the PNG next to it, on the main thread, decoded by createImageBitmap; counted while kept, closed when let go of', async () => {
+    vi.stubGlobal('document', {});
+    vi.stubGlobal('ImageBitmap', FakeBitmap);
+    const fetched: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      fetched.push(url);
+      return url.endsWith('.json') ? { ok: true, json: async () => structuredClone(SHEET) } : { ok: true, blob: async () => new Blob([]) };
+    });
+    const bitmaps: FakeBitmap[] = [];
+    vi.stubGlobal('createImageBitmap', async () => {
+      const b = new FakeBitmap(64, 32);
+      bitmaps.push(b);
+      return b;
+    });
+    const assets = vi.spyOn(Assets, 'load');
+    const before = textureMemory().cpu;
+    const w = new WorldAtlas((s) => `/ageborn/${s}`);
+    const sheet = await w.ensure('art/bases/medieval.json');
+    expect(sheet).not.toBeNull();
+    expect(fetched).toEqual(['/ageborn/art/bases/medieval.json', '/ageborn/art/bases/medieval.png']);
+    expect(assets).not.toHaveBeenCalled();
+    expect(sheet!.animations['body']).toHaveLength(2);
+    expect(sheet!.luPerUnit).toBe(2);
+    const source = sheet!.animations['body']![0]!.source;
+    expect(source.label).toBe('/ageborn/art/bases/medieval.png');
+    expect(source.alphaMode).toBe('premultiply-alpha-on-upload');
+    // its decoded copy counts in the memory hook, as Pixi's cache counted it
+    expect(textureMemory().cpu - before).toBe(64 * 32 * 4);
+    // a battle letting go of a passed age's sheets: the copy is closed and the textures go
+    expect(w.release(() => true)).toBe(1);
+    expect(bitmaps[0]!.width).toBe(0);
+    expect(source.destroyed).toBe(true);
+    expect(textureMemory().cpu).toBe(before);
+    // asked for again, it loads again
+    await w.ensure('art/bases/medieval.json');
+    expect(fetched).toHaveLength(4);
+  });
+
+  it('a sheet image resolves next to its JSON, as Pixi resolves it', () => {
+    expect(sheetImageUrl('/ageborn/art/bases/medieval.json', 'medieval.png')).toBe('/ageborn/art/bases/medieval.png');
+    expect(sheetImageUrl('/ageborn/art/turrets/stone/a.hd.json?v=2', 'a.hd.png')).toBe('/ageborn/art/turrets/stone/a.hd.png');
+    expect(sheetImageUrl('art/forts/x/y.json', '/abs/y.png')).toBe('/abs/y.png');
+  });
+});

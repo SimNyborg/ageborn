@@ -10,7 +10,7 @@ import type { AgeId, CardId, CosmeticKey, EffectId, Foil, Side, SideLook, SkinId
 import { parseSkinnedVisualId, skinnedVisualId } from '@/core/ids';
 import { AtlasAdapter, wantsHdSheets, type AtlasData, type SheetLease } from './adapters/atlas';
 import type { GpuHooks } from './gpuUpload';
-import { isBaseSkinSource, isWorldSource, WorldAtlas, worldSourceAge } from './adapters/worldAtlas';
+import { isBaseSkinSource, isWorldSource, LoadGate, WorldAtlas, worldSourceAge } from './adapters/worldAtlas';
 import { forgetWorldSheets, renderWorldPortrait } from './adapters/worldPortrait';
 import { BASE_SKINS } from './cosmetics/baseSkins';
 import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './adapters/spriteStrip';
@@ -132,6 +132,13 @@ function mergeWant(had: HoldWant | undefined, w: HoldWant): HoldWant {
 /** How long VS's warm-up keeps a match's opening sheets (the battle's own hold takes over long before). */
 export const PREFETCH_HOLD_MS = 30_000;
 
+/**
+ * How long (ms) the art asked for at a match's opening waits for its opening bases' sheets at most (W4 review S2-b,
+ * `beginMatch`, {@link LoadGate}): the decks' unit sheets, turrets, forts, the next age's base and the damage bundles
+ * start once the bases are in, or after this.
+ */
+export const OPENING_BASES_FIRST_MS = 1000;
+
 /** While new HD loads wait for copies a plan is leaving (`holdBackNewHd`), the governor plans again this often (ms) at least. */
 const HOLD_BACK_RECHECK_MS = 500;
 
@@ -162,6 +169,11 @@ export class VisualsArtProvider implements ArtProvider {
   /** The sprite-sheet tier (loads every 'atlas' manifest entry on preload). */
   readonly atlas: AtlasAdapter;
   readonly placeholder = new PlaceholderAdapter();
+  /**
+   * The opening gate (W4 review S2-b): while a match's opening bases load (`beginMatch`), every other sheet, bundle
+   * and world sheet asked for waits for them, at most {@link OPENING_BASES_FIRST_MS}.
+   */
+  readonly loadGate = new LoadGate();
   private readonly adapters: Record<VisualKind, VisualAdapter>;
   private readonly portraits = new Map<string, Promise<string>>();
   private readonly warned = new Set<string>();
@@ -203,6 +215,7 @@ export class VisualsArtProvider implements ArtProvider {
       hd: this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr),
       lazyUnits: o.unitSheets === 'match',
       ...(o.gpu ? { gpu: o.gpu } : {}),
+      gate: this.loadGate,
     });
     // a raised sheet's views switch to HD once its HD copy is on the GPU (`settle`)
     this.atlas.onHdUploaded = (source) => this.settle(source);
@@ -210,6 +223,7 @@ export class VisualsArtProvider implements ArtProvider {
     this.fortHd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
     const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
     this.forts = new WorldAtlas((s) => (/^(https?:|data:|\/)/.test(s) ? s : `${base}${s}`));
+    this.forts.gate = this.loadGate;
     this.warn = o.warn ?? ((m) => console.warn(m));
   }
 
@@ -1010,7 +1024,8 @@ export class VisualsArtProvider implements ArtProvider {
    */
   damageBundleReady(age: AgeId): Promise<void> | null {
     if (damageBundles.loaded(age)) return null;
-    return damageBundles.request(age);
+    // (at a match's opening, after its bases: W4 review S2-b)
+    return this.loadGate.after(() => damageBundles.request(age));
   }
 
   /**
@@ -1039,8 +1054,9 @@ export class VisualsArtProvider implements ArtProvider {
    * 1): each side's base skin model of that age and each half's scene of it (the classic when it has
    * none), so the battle's first frame shows the models and the Blender scenery instead of the tint and
    * the painted layers swapping over; and the age's plain base sheet (review S2: the boot loads Stone and
-   * Bronze only). Duck-typed for the app (no contract change); resolves once the base sheet and the skin
-   * models are in (the scenes stream into the backdrop textures the battle's backdrop reads).
+   * Bronze only), which loads first: the skin models, decorations and the decks' unit sheets asked for here wait
+   * for it (`beginMatch`, W4 review S2-b). Duck-typed for the app (no contract change); resolves once the base
+   * sheet and the skin models are in (the scenes stream into the backdrop textures the battle's backdrop reads).
    */
   prefetchMatch(o: {
     age: AgeId;
@@ -1086,10 +1102,12 @@ export class VisualsArtProvider implements ArtProvider {
    * else loads again when something asks for it (an evolve's prefetch, Customize after the match). Called
    * by the battle view before it builds its backdrop and by the VS warm-up (`prefetchMatch`); duck-typed
    * (no contract change), idempotent. A world sheet that failed to load before (a dropped fetch on mobile
-   * data) is tried again for the match.
+   * data) is tried again for the match. The opening ages' base sheets start loading here, ahead of the rest of
+   * the match's art (`openingBasesFirst`, W4 review S2-b).
    */
   beginMatch(o: { sides: readonly { age: AgeId; scene?: CosmeticKey | null; skin?: SkinId | null }[]; arena: string | null }): void {
     this.atlas.world.forgetFailures();
+    this.openingBasesFirst(o.sides.map((s) => s.age));
     const scenes = new Set<string>();
     const ages = new Set<AgeId>();
     const dirs: string[] = [];
@@ -1112,6 +1130,25 @@ export class VisualsArtProvider implements ArtProvider {
     // decoration props stay (round 3: a few KB each, all 24 under 2 MB decoded; VS warmed this match's), so
     // their decoded copies stay counted by the menus' loader too
     forgetWorldSheets((url) => [...skins].some((s) => url === this.atlasUrl(s)) || /\/art\/cosmetics\/decorations\/[a-z0-9_]+\.json$/.test(url));
+  }
+
+  /**
+   * A match opens (`beginMatch`, W4 review S2-b): the plain base sheets of its opening ages that are not in yet start
+   * loading now, ahead of everything else, and the opening gate holds every sheet, bundle and world sheet asked for
+   * after them until they are in, at most `OPENING_BASES_FIRST_MS`. The reviewer's slow link (1.6 Mbps, 150 ms, CPU
+   * 4x) had the base sheet, asked for before the decks, land after about 6-7 MB of unit sheets (Pixi's image workers
+   * take the newest request first), and the lane showed no base for about 17 s. The battle view's own ask
+   * (`baseSheetReady`) and VS's (`prefetchMatch`) join these loads.
+   */
+  private openingBasesFirst(ages: readonly AgeId[]): void {
+    if (this.force !== null && this.force !== 'atlas') return;
+    const firsts: Promise<unknown>[] = [];
+    for (const age of new Set(ages)) {
+      const def = this.resolve(`base.${age}`)?.def;
+      if (!def || def.kind !== 'atlas' || !isWorldSource(def.source) || this.atlas.world.get(def.source)) continue;
+      firsts.push(this.atlas.world.ensure(def.source, { first: true }));
+    }
+    if (firsts.length > 0) this.loadGate.hold(Promise.all(firsts), OPENING_BASES_FIRST_MS);
   }
 
   /**

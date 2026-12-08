@@ -15,9 +15,10 @@
  *   `treasury` (frame n = Treasury level n + 1), plus `mountsLu`, `lightsLu`, `smokeLu`, `hornLu`.
  * Every clip has a `<clip>_team` twin: grey team surfaces drawn tinted UNDER the base frame.
  */
-import { Assets, ImageSource, Spritesheet, Texture, type SpritesheetData } from 'pixi.js';
+import { ImageSource, Spritesheet, Texture, type SpritesheetData } from 'pixi.js';
 import type { VisualDef } from '@/contracts/art';
 import type { AgeId } from '@/contracts/ids';
+import { trackSource } from '../textureMemory';
 import { loadWorldSheet } from './worldPortrait';
 
 export interface WorldClipMeta {
@@ -90,18 +91,124 @@ export interface WorldSheet {
   /** Lu per texture unit (`meta.scale / meta.ageborn.pxPerLu`). */
   luPerUnit: number;
   meta: WorldMeta;
+  /**
+   * Lets go of the sheet's textures and decoded copy (a sheet this module loaded itself, `loadDirect`); without it a
+   * released sheet is unloaded by its URL (`WorldAtlas`'s `unload`).
+   */
+  dispose?: () => void;
 }
 
 interface SheetJson {
-  meta: { scale?: string | number; ageborn?: WorldMeta };
+  meta: { scale?: string | number; ageborn?: WorldMeta; image?: string };
 }
 
 export type WorldLoader = (url: string) => Promise<WorldSheet>;
 
-async function loadWithAssets(url: string): Promise<WorldSheet> {
+/**
+ * The world sheets' loader: a base skin model or a decoration's prop through the menus' shared loader
+ * (`loadSharedSheet`), every other world sheet (the age's bases, turrets and forts) by `loadDirect`.
+ */
+async function loadWorldSheetFile(url: string): Promise<WorldSheet> {
   if (isBaseSkinSource(url) || isDecorationSource(url)) return loadSharedSheet(url);
-  const sheet = (await Assets.load(url)) as Spritesheet;
-  return worldSheetOf(sheet, url);
+  return loadDirect(url);
+}
+
+/**
+ * An age's world sheet (a base, a turret, a fort; W4 review S2-b): its JSON and its PNG are fetched here, on the main
+ * thread, and the PNG is decoded with `createImageBitmap` as Pixi's loader decodes it in its image workers. Those
+ * workers take the newest request first (`WorkerManager._next` pops its queue), so a battle's base sheet, asked for
+ * before the decks' unit sheets, landed after all of them: 6-7 MB on a slow link, and an empty base slot for about
+ * 17 s. Here a sheet's two requests go out as they are asked, outside that queue (and the opening bases' ahead of
+ * everything else, `LoadGate`). The decoded copy counts in the memory hook as Pixi's cache counted it (`trackSource`)
+ * and is closed when the sheet is let go of (`dispose`, or `releaseDecoded` when the page goes).
+ */
+async function loadDirect(url: string): Promise<WorldSheet> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`World sheet "${url}": ${res.status} ${res.statusText}`);
+  const data = (await res.json()) as SpritesheetData & SheetJson;
+  const image = sheetImageUrl(url, String(data.meta.image ?? ''));
+  const resource = await decodeImage(image);
+  // the source as Pixi's texture loader makes it (premultiplied on upload, labelled with the image's URL)
+  const source = new ImageSource({ resource, alphaMode: 'premultiply-alpha-on-upload', label: image });
+  const sheet = new Spritesheet(new Texture({ source, label: image }), data);
+  await sheet.parse();
+  trackSource(source);
+  let gone = false;
+  return {
+    ...worldSheetOf(sheet, url),
+    dispose: () => {
+      if (gone) return;
+      gone = true;
+      if (typeof ImageBitmap !== 'undefined' && resource instanceof ImageBitmap) resource.close();
+      sheet.destroy(true);
+    },
+  };
+}
+
+/** A sheet's image URL: `meta.image` next to the sheet's JSON, as Pixi's spritesheet loader resolves it. */
+export function sheetImageUrl(jsonUrl: string, image: string): string {
+  if (/^(https?:|data:|blob:|\/)/.test(image)) return image;
+  const q = jsonUrl.search(/[?#]/);
+  const path = q >= 0 ? jsonUrl.slice(0, q) : jsonUrl;
+  return `${path.slice(0, path.lastIndexOf('/') + 1)}${image}`;
+}
+
+/** Fetches and decodes an image as Pixi's texture loader does (`createImageBitmap` where there is one, else an image). */
+async function decodeImage(url: string): Promise<ImageBitmap | HTMLImageElement> {
+  if (typeof createImageBitmap === 'function') {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`World sheet image "${url}": ${res.status} ${res.statusText}`);
+    return createImageBitmap(await res.blob());
+  }
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error(`World sheet image "${url}" failed`));
+    im.src = url;
+  });
+}
+
+/**
+ * The opening bases go first (W4 review S2-b). While a match's opening base sheets load (`hold`, the art provider's
+ * `beginMatch`), every other art load asked for meanwhile waits (`after`): the decks' unit sheets and their extras, the
+ * turret and fort sheets, the next age's base, the damage bundles. A base sheet is about 50 KB, the decks' sheets
+ * 6-7 MB: on a slow link the bases otherwise shared the line with all of it and landed last. The wait is bounded
+ * (`maxMs`), so a slow or lost base sheet holds nothing up for long; a fast one lets the rest go almost at once.
+ * Loads already on the way are not touched.
+ */
+export class LoadGate {
+  private gate: Promise<void> | null = null;
+  /** What is held now (tests, the dev hook). */
+  get holding(): boolean {
+    return this.gate !== null;
+  }
+
+  /** Later loads wait until `first` has settled, or `maxMs` have passed (and any earlier hold still up has ended). */
+  hold(first: Promise<unknown>, maxMs: number): void {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const bound = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, maxMs);
+    });
+    const settled = first.then(
+      () => undefined,
+      () => undefined,
+    );
+    const done = Promise.race([settled, bound]).then(() => {
+      if (timer !== null) clearTimeout(timer);
+    });
+    const prev = this.gate;
+    const gate: Promise<void> = (prev ? Promise.all([prev, done]) : done).then(() => {
+      if (this.gate === gate) this.gate = null;
+    });
+    this.gate = gate;
+  }
+
+  /** Starts a load now, or once the gate has opened. */
+  after<T>(start: () => Promise<T>): Promise<T> {
+    const g = this.gate;
+    return g ? g.then(start) : start();
+  }
 }
 
 function worldSheetOf(sheet: Spritesheet, url: string): WorldSheet {
@@ -171,20 +278,26 @@ export class WorldAtlas {
   /** Live views drawing each sheet (turrets, forts): `release` never takes a sheet from under one. */
   private readonly views = new Map<string, number>();
   /**
-   * Unloads in flight (`release`): a new load of the same sheet waits for them, since Pixi's loader would hand
-   * back the asset it is destroying (review N2; the unit sheets' `AtlasAdapter` does the same).
+   * Unloads in flight (`release`): a new load of the same sheet waits for them, since a loader by URL may hand back
+   * the asset it is destroying (review N2; the unit sheets' `AtlasAdapter` does the same).
    */
   private readonly unloading = new Map<string, Promise<void>>();
+  /**
+   * The art provider's opening gate (W4 review S2-b, {@link LoadGate}): a sheet asked for while the opening bases
+   * load starts once they are in (at most the gate's bound later); the opening bases themselves go first (`ensure`'s
+   * `first`). Null: every sheet starts at once.
+   */
+  gate: LoadGate | null = null;
 
   /**
-   * `load` loads a sheet (tests pass a fake), `unload` lets go of a released sheet's URL (default Pixi's
-   * `Assets.unload` for Pixi's loader, nothing for another loader), `now` is the clock of the retry window
-   * (tests pass a fake).
+   * `load` loads a sheet (tests pass a fake; default `loadWorldSheetFile`, whose sheets dispose of themselves),
+   * `unload` lets go of a released sheet's URL when the sheet has no `dispose` (default nothing), `now` is the clock
+   * of the retry window (tests pass a fake).
    */
   constructor(
     private readonly url: (source: string) => string,
-    private readonly load: WorldLoader = loadWithAssets,
-    private readonly unload: ((url: string) => Promise<void> | void) | null = load === loadWithAssets ? (u) => Assets.unload(u) : null,
+    private readonly load: WorldLoader = loadWorldSheetFile,
+    private readonly unload: ((url: string) => Promise<void> | void) | null = null,
     private readonly now: () => number = () => performance.now(),
   ) {}
 
@@ -199,9 +312,10 @@ export class WorldAtlas {
 
   /**
    * Loads one sheet (once); resolves null when it failed. A failed sheet resolves null at once for
-   * {@link WORLD_RETRY_MS}; the first ask after that (or after `forgetFailures`) fetches it again.
+   * {@link WORLD_RETRY_MS}; the first ask after that (or after `forgetFailures`) fetches it again. `first` (a match's
+   * opening base, W4 review S2-b): its load starts now even while the opening gate holds the others back.
    */
-  ensure(source: string): Promise<WorldSheet | null> {
+  ensure(source: string, o: { first?: boolean } = {}): Promise<WorldSheet | null> {
     const hit = this.sheets.get(source);
     if (hit) return Promise.resolve(hit);
     const retryAt = this.failed.get(source);
@@ -209,7 +323,7 @@ export class WorldAtlas {
       if (this.now() < retryAt) return Promise.resolve(null);
       this.failed.delete(source);
     }
-    if (this.load === loadWithAssets && typeof document === 'undefined') {
+    if (this.load === loadWorldSheetFile && typeof document === 'undefined') {
       // headless (tests, tools): no fetch of app assets; the procedural tier draws instead
       this.failed.set(source, Infinity);
       return Promise.resolve(null);
@@ -220,7 +334,10 @@ export class WorldAtlas {
       // still being unloaded loads again only once that is done)
       const prior = this.unloading.get(source);
       const url = this.url(source);
-      const mine: Promise<WorldSheet | null> = (prior ? prior.then(() => this.load(url)) : this.load(url))
+      const load = (): Promise<WorldSheet> => (prior ? prior.then(() => this.load(url)) : this.load(url));
+      // the opening bases first: any other sheet asked for meanwhile waits for them (`LoadGate`, bounded)
+      const gate = o.first === true ? null : this.gate;
+      const mine: Promise<WorldSheet | null> = (gate ? gate.after(load) : load())
         .then((s) => {
           if (this.pending.get(source) === mine) this.sheets.set(source, s);
           return s;
@@ -292,16 +409,21 @@ export class WorldAtlas {
 
   /**
    * Lets go of the loaded sheets `drop` names that no live view draws (a battle's passed ages, 2026-10-18):
-   * their textures and decoded copies go (Pixi's `Assets.unload`); a sheet asked for again loads again. Base
-   * skin models are left to `forgetSkins`, loads in flight to finish. Returns how many sheets went.
+   * their textures and decoded copies go (the sheet's `dispose`, else the `unload` of its URL); a sheet asked for
+   * again loads again. Base skin models are left to `forgetSkins`, loads in flight to finish. Returns how many
+   * sheets went.
    */
   release(drop: (source: string) => boolean): number {
     let n = 0;
-    for (const source of [...this.sheets.keys()]) {
+    for (const [source, sheet] of [...this.sheets]) {
       if (isBaseSkinSource(source) || (this.views.get(source) ?? 0) > 0 || !drop(source)) continue;
       this.sheets.delete(source);
       this.failed.delete(source);
       n++;
+      if (sheet.dispose) {
+        sheet.dispose();
+        continue;
+      }
       const unload = this.unload;
       if (unload) {
         const url = this.url(source);
