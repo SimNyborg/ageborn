@@ -85,8 +85,10 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     before; nit 1 the layers at about 5.0 s; nit 3 the cards at about 3.9 s and on VS's first frame; nit 2 accepted
     as dropped). Batch E 18:32-18:47 (`S/review/j4/rt/bin/run-e.sh`, quiet); results `S/review/j4/rt/fix/`, boards
     `rt/boards/`. Build kept: `S/review/j4/rt/dist-after` (fdc94dd). All preview and dev servers stopped by PID.
-  - **Job 4 is complete** (both items, verdicts messaged). Open for a re-check: WORLD-B's fort pass (S1) and S2-1/S2-2;
-    the live frames for it are kept in `S/review/j4/frames/*_before`.
+  - **Job 4 is complete** (both items, verdicts messaged; afa7514). Open for a re-check: WORLD-B's fort pass (S1) and
+    S2-1/S2-2. Kept for it in `S/review/j4/frames/`: every live run (`*_before`), and this round's after frames of the
+    forts (`f_*_after`), the Star Fort (`b_star_fort_*_after`) and the Gunpowder starters (`t_gp1_phone_after`), so the
+    re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
   - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
     second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
     probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
