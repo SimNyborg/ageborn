@@ -204,10 +204,10 @@ def mg_build(rig):
     box(g, (1, -4.8, 16), (4, 1.6, 3.4), p=5)
     rig.part("gun", g, OLIVE, outline=0.5)
     g = Geo()
-    box(g, (-2, 3.4, 23), (6, 0.8, 4.4), p=5)
+    box(g, (-2, 3.4, 23.1), (6.3, 0.8, 4.6), p=5)       # (a little larger than shipped: v4's line costs team)
     rig.part("gun", g, team=True, outline=0.4)
     g = Geo()   # (two tones: the plate's top edge in team-dark)
-    box(g, (-2, 3.4, 26.6), (6.05, 0.9, 0.85), p=4, cuts=2)
+    box(g, (-2, 3.4, 26.85), (6.35, 0.9, 0.85), p=4, cuts=2)
     look.team_part(rig, "gun", g, outline=0)
     # the ammo belt: brass rounds on a khaki strip hanging from the feed, two phase copies (it feeds)
     for ph in range(2):

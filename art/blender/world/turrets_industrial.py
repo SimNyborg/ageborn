@@ -453,7 +453,7 @@ BM_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", COAL_LT: "iron", KC.
 
 
 def boiler_build(rig):
-    KC.works_plinth_wc(rig, r=17.0, h=10.0, seed=4)
+    KC.works_plinth_wc(rig, r=17.0, h=10.0, seed=4, sign_big=True, sign_s=0.7)
     g = Geo()   # firebox door with a warm grate on the brick front
     cyl(g, (6, -10.4, 5), (6, -11.4, 5), 3.4, bevel=0.3, segs=16)
     rig.part("mount", g, COAL_LT, finish="metal", outline=0.4)
@@ -576,7 +576,7 @@ TT_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", COPPER: "bronze", BR
 
 
 def tesla_build(rig):
-    KC.works_plinth_wc(rig, r=13.0, h=9.0, seed=6)
+    KC.works_plinth_wc(rig, r=13.0, h=9.0, seed=6, sign_big=True, sign_s=0.7)
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 13), 9.0, 8.0, bevel=0.8, segs=22)
     rig.part("mount", g, IRON_DK, finish="metal")
@@ -595,8 +595,11 @@ def tesla_build(rig):
     for k in range(n):
         z = 17.0 + k * (top - 30.0) / (n - 1)
         cyl(g if k % 2 == 0 else gd, (0, 0, z - 0.9), (0, 0, z + 0.9), 6.4 - k * 0.14, bevel=0.5, segs=18)
-    rig.part("head", g, COPPER, finish="metal", outline=0.3)
-    look.team_part(rig, "head", gd, outline=0.3)            # (the team turns in team-dark: two tones)
+    rig.part("head", g, COPPER, finish="metal", outline=0)
+    rig.part("head", gd, team=True, outline=0)              # (copper and team turns: the two tones; no line between the
+    #                                                         thin turns, v4's darker line ate their team share, and a
+    #                                                         team-dark turn stops counting once the destroyed frames
+    #                                                         char it)
     g = Geo()
     for z, r in ((14.6, 8.2), (top - 11.0, 7.0)):
         cyl(g, (0, 0, z - 1.1), (0, 0, z + 1.1), r, bevel=0.5, segs=20)
@@ -672,7 +675,7 @@ RS_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", CO
 
 
 def rivet_build(rig):
-    KC.works_plinth_wc(rig, r=15.0, h=7.0, seed=8)
+    KC.works_plinth_wc(rig, r=15.0, h=7.0, seed=8, sign_big=True, sign_s=0.7)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 15), 3.0, bevel=0.4)
     rig.part("mount", g, IRON_DK, finish="metal", outline=0.6)
@@ -701,6 +704,9 @@ def rivet_build(rig):
     # the rivet hopper on top with glowing rivet heads
     g = Geo().lathe([(0, 0), (3.6, 0), (5.0, 6.0), (0, 6.0)], (-2, 0, 25), (-2, 0, 31), segs=16)
     rig.part("gun", g, COPPER, finish="metal", outline=0.6)
+    g = Geo()   # (world wave C: an iron lip round the hopper's mouth: a dark band on the copper, under the colour rule)
+    cyl(g, (-2, 0, 29.4), (-2, 0, 31.2), 5.25, bevel=0.4, segs=16)
+    rig.part("gun", g, IRON_DK, finish="metal", outline=0.4)
     rig.joint("hop", "gun", (-2, 0, 31))
     g = Geo()
     for dx, dy in ((-1.6, -1.0), (1.4, -0.8), (0.0, 1.4), (-0.4, -2.2)):
@@ -748,7 +754,7 @@ SH_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", CO
 
 
 def hammer_build(rig):
-    KC.works_plinth_wc(rig, r=17.0, h=6.0, seed=10)
+    KC.works_plinth_wc(rig, r=17.0, h=6.0, seed=10, sign_big=True, sign_s=0.7)
     # the A-frame (static) with a crossbeam and the steam cylinder on top
     g = Geo()
     for x in (-12.0, 12.0):
@@ -760,11 +766,11 @@ def hammer_build(rig):
     cyl(g, (0, 1, HAMMER_TOP - 2), (0, 1, HAMMER_TOP + 8), 6.0, bevel=0.8, segs=20)
     rig.part("mount", g, IRON, finish="metal")
     g = Geo()
-    cyl(g, (0, 1, HAMMER_TOP + 1), (0, 1, HAMMER_TOP + 3), 6.3, bevel=0.3, segs=20)
+    cyl(g, (0, 1, HAMMER_TOP + 0.6), (0, 1, HAMMER_TOP + 3.4), 6.3, bevel=0.3, segs=20)
     rig.part("mount", g, team=True, outline=0.4)
     g = Geo()   # (two tones: a team-dark band under the team one)
-    cyl(g, (0, 1, HAMMER_TOP - 0.2), (0, 1, HAMMER_TOP + 1.0), 6.25, bevel=0.2, segs=20)
-    look.team_part(rig, "mount", g, outline=0.3)
+    cyl(g, (0, 1, HAMMER_TOP - 0.4), (0, 1, HAMMER_TOP + 0.6), 6.25, bevel=0.2, segs=20)
+    look.team_part(rig, "mount", g, outline=0)
     KI.gauge(rig, "mount", (-3.2, -4.8, HAMMER_TOP + 4.6), r=2.2, name="hgauge", normal=(-0.4, -1.0))
     g = Geo()
     I_rivets = [(6.0 * math.cos(math.radians(a)), 1 + 6.0 * math.sin(math.radians(a)), HAMMER_TOP + 6.0) for a in range(200, 341, 35)]
@@ -785,7 +791,7 @@ def hammer_build(rig):
     g = KI.stripes(bf, Geo(), K.scr(bf, (0, -7.1, 13.0)), 17.0, 5.0, n=5, slant=0.8)
     rig.part("head", g, STRIPE_LT, highlight=False, outline=0)
     g = Geo()
-    box(g, (0, 1, 20.0), (10.3, 8.3, 1.2), p=5, cuts=2)
+    box(g, (0, 1, 20.3), (10.3, 8.3, 1.9), p=5, cuts=2)       # (taller than shipped: v4's line costs a thin stripe)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo()   # the steel strike plate round the ram's foot (inside its old bounds: the frames keep their size)
     box(g, (0, 1, 7.7), (10.35, 8.35, 1.05), p=5, cuts=2)

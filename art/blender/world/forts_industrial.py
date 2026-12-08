@@ -280,15 +280,14 @@ def _sniper_nest(f):
         if st >= 3:
             continue
         z = PZ if st < 2 else 37.0
-        w, h = ((13.0, 6.0), (13.0, 5.0), (8.0, 4.4))[st]
+        w, h = ((13.0, 6.3), (13.0, 5.3), (8.3, 4.7))[st]     # (world wave C: a little larger, v4's line costs team)
         rot = ((0, 0, 0), (0, 0, 0), (12, 6, 0))[st]
         f.add(Geo().blob((0 if st < 2 else -4.0, -12.8, z + 7.4), (w, 0.9, h), p=4.0, rot=rot), None, "front", st, st,
               team=True, outline=0.5)
-        rim = Geo().blob((0 if st < 2 else -4.0, -13.55, z + 7.4 + h - 0.9), (w - 0.2, 0.3, 0.85), p=4.0, rot=rot)
-        look.team_part(f.rig, f.group("front", st, st), rim, outline=0)      # the plate in two tones
+        if st < 2:                  # the plate in two tones (the shot-up plate keeps one: a charred team-dark rim
+            rim = Geo().blob((0, -13.55, z + 7.4 + h - 0.9), (w - 0.2, 0.3, 0.85), p=4.0, rot=rot)    # stops counting)
+            look.team_part(f.rig, f.group("front", st, st), rim, outline=0)
         if st < 2:
-            f.add(Geo().blob((5.0, -13.75, z + 10.2), (3.3, 0.35, 1.1), p=3.0), KC_STEEL, "front", st, st, outline=0.2,
-                  finish="metal")
             f.add(Geo().blob((5.0, -13.8, z + 10.2), (2.8, 0.4, 0.7), p=3.0), COAL, "front", st, st, outline=0)
             g = Geo()
             for k in range(6):
@@ -306,7 +305,7 @@ def _sniper_nest(f):
     for k in range(6):
         rock(g, (-6 + k * 4.0, -8 + (k % 2) * 10, 1.8), (3.4, 2.8, 1.8), seed=20 + k, jag=0.2)
     f.add(g, CONCRETE, "rubble")
-    f.add(Geo().blob((12, -8, 1.2), (11, 6, 0.8), p=4.0, rot=(0, 0, 18)), None, "rubble", team=True)
+    f.add(Geo().blob((12, -8, 1.3), (11.6, 6.4, 0.9), p=4.0, rot=(0, 0, 18)), None, "rubble", team=True)   # (a touch larger)
     scaffold(f, -16, 16, -14, 14, PZ + 6)
 
 
@@ -542,13 +541,13 @@ def _tripwire_charge(f):
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
     g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
-    hz = Geo().blob((-22.0, 9.0, 8.0), (3.5, 0.45, 2.4), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
-    f.add(hz, STRIPE_LT, "trap", 0, 3, outline=0.3)
+    hz = Geo().blob((-22.0, 9.0, 6.6), (2.9, 0.45, 1.9), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
+    f.add(hz, STRIPE_LT, "trap", 0, 3, outline=0.3)                                     # (low, clear of the pennant)
     g = Geo()
     for k in range(3):
-        g.blob((-24.2 + k * 2.2, 8.45, 8.0), (0.55, 0.2, 2.2), p=3.0, rot=(0, 30, 0))
+        g.blob((-23.9 + k * 1.9, 8.45, 6.6), (0.5, 0.2, 1.75), p=3.0, rot=(0, 30, 0))
     f.add(g, STRIPE_DK, "trap", 0, 3, outline=0)
-    f.add(Geo().blob((-19.6, 12.0, 2.0), (3.4, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
+    f.add(Geo().blob((-19.2, 12.0, 2.6), (4.4, 3.2, 2.8), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
 
 TRIPWIRE_CHARGE = make("tripwire_charge", "Tripwire Charge", AGE, "trap", _tripwire_charge, canvas=(200, 120),

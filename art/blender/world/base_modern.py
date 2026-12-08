@@ -45,7 +45,7 @@ CRACK = "#4C4A44"
 LIFT_A = "#959289"       # the glacis' foot lift (the darkest: a core shadow down the lower courses)
 LIFT_B = "#ABA89F"       # its top lift (lit)
 CASE_LO = "#807D75"      # the casemate's lower lift, a step under its upper one (CONCRETE_DK)
-STAIN = "#7C7971"        # rain stains under the slits (weathering, 15-20 levels under the face)
+STAIN = "#8A877F"        # rain stains under the slits (weathering, 15-20 levels under the face)
 STEEL_LT = "#A9B0B7"     # bright worked steel: the blast door's frame and wheel
 REBAR = "#6E5A4A"
 
@@ -141,12 +141,13 @@ def stains(rig):
     """Rain stains under the slits: soft dark streaks narrowing downward, laid on the face below each slit (on the
     glacis along its slope: 0.31 lu back per lu up), weathering without lines."""
     g = Geo()
-    for x, L in ((-140, 12.0), (-104, 10.0), (-68, 13.0)):          # the glacis slits (z 26)
+    for x, L in ((-140, 17.0), (-104, 13.0)):                       # the glacis slits (z 26)
         zc = 23.0 - L / 2
-        g.blob((x + 1.0, -40.0 + 0.3115 * zc - 0.7, zc), (4.2, 0.5, L / 2), p=2.4, taper=(0.45, 1.0), rot=(-17.3, 0, 0))
-    for x, L in ((-140, 16.0), (-104, 14.0)):                       # the casemate slits (z 84)
+        g.blob((x + 1.0, -40.0 + 0.3115 * zc - 0.7, zc), (2.8, 0.5, L / 2), p=2.4, taper=(0.3, 1.0), rot=(-17.3, 0, 0))
+    for x, L in ((-140, 21.0), (-104, 15.0)):                       # the casemate slits (z 84)
         zc = 81.0 - L / 2
-        g.blob((x + 1.0, -14.9, zc), (4.2, 0.5, L / 2), p=2.4, taper=(0.45, 1.0), rot=(-4.0, 0, 0))
+        g.blob((x + 1.0, -14.9, zc), (2.8, 0.5, L / 2), p=2.4, taper=(0.3, 1.0), rot=(-4.0, 0, 0))
+    # (long, narrow and soft: short wide stains in a regular row read as drops at game scale)
     rig.part("body", g, STAIN, outline=0, highlight=False)
 
 
