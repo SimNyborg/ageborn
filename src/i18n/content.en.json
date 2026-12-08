@@ -107,7 +107,7 @@
     "beast_caller": {
       "name": "Beast Caller",
       "desc": "Summoner: calls a Cave Pup every 8 s at no gold cost, two at a time. Pups use no population, pay no bounty and always march. Stays behind the front line.",
-      "sig": { "desc": "Summoner: calls a Cave Pup every 8 s at no gold cost, two at a time. Pups use no population, pay no bounty, always march and join a Pack with other beasts. Stays behind the front line." },
+      "sig": { "desc": "Summoner: calls a Cave Pup every 8 s at no gold cost, two at a time. Pups use no population, always march and join a Pack with other beasts." },
       "strong": "Single big hitters: its pups soak the blows.",
       "weak": "The Pebbler's bouncing rocks, the Sabertooth and the Atlatl Thrower."
     },

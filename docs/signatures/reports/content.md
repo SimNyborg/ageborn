@@ -179,7 +179,8 @@ the 60, the Legion and the War Hound), `card.legion.name` and `.desc`, `kw.<fami
 drop-1 cards use), `formation.<kind>.name` and `.rule` (Shield Wall, Phalanx, Wedge, Pack, Tortoise), and
 `age.bronze.sig.flavour`. Deviations from the roster's card text: "after a **clear** run" for "after a free run"
 (Pillar 4's copy test bans "free" in every string file); the Beast Caller's text merges the added sentence into today's
-("... always march and join a Pack with other beasts"). The "Weak:" lines name the Kennel Master's hounds where the
+("... always march and join a Pack with other beasts") and drops "pay no bounty" and "Stays behind the front line" so
+it fits the phone card detail (139 characters; the longest new text). The "Weak:" lines name the Kennel Master's hounds where the
 roster names War Hounds. No line names the Legion while it is held back.
 
 Tests check every key exists, numbers in the texts match the data (slows, Hardened, War Cry timings and boons, the roar,
