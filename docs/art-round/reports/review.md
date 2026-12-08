@@ -103,7 +103,7 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     `S/review/j5/scores/scores5.py`; job 4's raw frames deleted once boarded (the boards stay in `S/review/j4/boards/`).
   - **Item 3 (wave C's gate) done at 21:00: 37 items 3.07 -> 3.44, not passed by the number; recommended to ship with a
     recorded exception** (the orchestrator's decision: waves B and C ship with recorded exceptions in the release
-    candidate `main-ipy06f` 19bc466; the S2s and nits go to the finish wave). The Modern classic's frame time is queued under `quiet.sh` (`j5/bin/run-i3ft.sh`, chain 5h).
+    candidate `main-ipy06f` 19bc466; the S2s and nits go to the finish wave).
     Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/`: the live side deleted
     once boarded, the `*_after` side (a2231fa) kept as a non-HD baseline on these seeds for Track HD's review; boards
     `S/review/j5/boards-i3/`; Customize
@@ -1828,10 +1828,21 @@ with WORLD-C's in brackets.
   turrets' level also gives about 3.46. MOT at 3.5 over the whole wave gives 3.48, and OUT with it 3.49. Another art
   pass inside the contracts would gain little. The rest needs the levers outside them.
 
-#### Frame time
+#### Frame time (the Modern classic with the Bunker, 21:18-21:21 UTC, inside `quiet.sh`)
 
-(Pending: the Modern classic with the Bunker, after against live, under `quiet.sh`; it runs once the capture lock is
-free of RUNTIME's batch.)
+Job 4's method (`S/review/j4/bin/ft.mjs` by `S/review/j5/bin/run-i3ft.sh`): the sandbox's real-sim battle in the Modern
+age on the classic scene, phone 844 x 390 at DPR 2, CPU 4x, a 15 s window after the warm-up, three pairs alternating;
+dev servers by exec, each port checked by `bases/modern.png` (after 47,358 B, live 41,832 B). Data
+`S/review/j5/metrics/ft_modern_classic.json`. In ms per frame:
+
+| Tree | Mean (3 runs) | Median | p95 | Frames in 15 s |
+|---|---|---|---|---|
+| live 9183c2c | 68.7, 61.7, 80.5 | 66.7, 66.6, 83.3 | 100.1, 100.0, 116.7 | 219, 244, 187 |
+| after a2231fa | 47.8, 51.5, 62.8 | 50.0, 50.0, 66.6 | 66.8, 83.3, 100.0 | 314, 292, 239 |
+
+**No regression:** the after tree is faster in every pair (mean 20-30% lower). The difference is not the art alone,
+since the after tree also carries the runtime work since live (jobs 1-3). It is enough to say that wave C's heavier
+base sheet and scenes cost no frame time that shows at CPU 4x.
 
 #### Findings by severity
 
@@ -1853,7 +1864,7 @@ free of RUNTIME's batch.)
 
 **Wave C does not pass the gate by the number: 3.44 against 3.5 over 37 items, with nothing under 3.** The bases and the
 starters are under 3.8 in spirit. Every item is better than live, all checks are green (look_world on 52 sheets, every
-budget, the contracts in battle, Customize), and nothing regressed. The job 2 pass did what its brief asked. The walls
+budget, the contracts in battle, Customize, the Modern classic's frame time), and nothing regressed. The job 2 pass did what its brief asked. The walls
 and towers took the light split and a shape that reads at 1x (the Recruiting Depot's roof, the Sniper Nest's screen, the
 Sandbag Bunker's plate, the Rifle Depot's target). The bases took their split; the Foundry's reads, the Bunker's barely.
 
