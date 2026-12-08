@@ -148,14 +148,35 @@ describe('signatures in the battle view: drop-1 content', () => {
     s.view.destroy();
   });
 
-  it('the sight line runs from the bowman to its target for the whole aim and goes with the shot', () => {
+  it('the sight line and the reticle run for the whole aim; the line goes with the shot, the reticle locks', () => {
     const s = setup();
+    const reticle = (): number => s.view.layers.vfx.children.filter((c) => c.label === 'fx.aim_line' && !c.destroyed).length;
+    runTo(s, 4);
+    expect(reticle()).toBe(1);
     runTo(s, 10);
     const g = aimLines(s.view);
     expect(g.bounds.width).toBeGreaterThan(100);
+    // one reticle for the aim, made when it began, closing over the whole wind-up (30 ticks; never made again)
+    const made = s.art.effects('fx.aim_line');
+    expect(made).toHaveLength(1);
+    expect(made[0]).toMatchObject({ side: 1 });
+    expect(made[0]?.['durationMs']).toBeGreaterThan(1300);
     runTo(s, 34);
     frames(s, 2);
     expect(g.bounds.width).toBe(0);
+    frames(s, 30);
+    expect(reticle()).toBe(0);
+    s.view.destroy();
+  });
+
+  it('a stun that spoils the aim breaks the reticle at once', () => {
+    const s = setup();
+    runTo(s, 10);
+    s.view.onEvents([{ tick: 10, e: 'statusApplied', id: 3, kind: 'stun', ms: 1000, frozen: false }]);
+    frames(s, 2);
+    expect(aimLines(s.view).bounds.width).toBe(0);
+    frames(s, 22);
+    expect(s.view.layers.vfx.children.filter((c) => c.label === 'fx.aim_line' && !c.destroyed)).toHaveLength(0);
     s.view.destroy();
   });
 

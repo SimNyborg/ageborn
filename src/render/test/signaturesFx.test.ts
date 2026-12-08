@@ -173,7 +173,7 @@ describe('signature effects play inside the tell budget (A18.17.1: an event tell
       expect(sprites(e.root).length, id).toBeGreaterThan(0);
       expect(runOut(e), id).toBeLessThan(700);
     }
-    for (const id of ['fx.formation_band', 'fx.formation_glyph', 'fx.state_icon']) expect(runOut(play(id, { out: 1, side: 0 })), id).toBeLessThanOrEqual(260);
+    for (const id of ['fx.formation_band', 'fx.formation_glyph', 'fx.state_icon', 'fx.aim_line']) expect(runOut(play(id, { out: 1, side: 0 })), id).toBeLessThanOrEqual(260);
   });
 });
 

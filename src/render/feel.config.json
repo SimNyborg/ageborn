@@ -497,7 +497,7 @@
     "sig.glance.legion": { "particles": [{ "effectId": "fx.shield_glance", "count": 1, "priority": 2 }], "sound": "mat_armour", "soundVolumeDb": -7, "soundGapMs": 120 },
     "sig.cover.arc": { "particles": [{ "effectId": "fx.cover_arc", "count": 1, "priority": 1 }] },
     "sig.shatter": { "particles": [{ "effectId": "fx.shatter", "count": 1, "priority": 3 }], "sound": "hit_armor_crack", "soundGapMs": 90 },
-    "sig.aim": { "particles": [{ "effectId": "fx.aim_line", "count": 1, "priority": 2 }], "sound": "power_lock", "soundVolumeDb": -12, "soundGapMs": 300 },
+    "sig.aim": { "sound": "power_lock", "soundVolumeDb": -12, "soundGapMs": 300 },
     "sig.aim.spoil": { "particles": [{ "effectId": "fx.puff_resisted", "count": 1, "priority": 2 }] },
     "sig.raid.past": { "particles": [{ "effectId": "fx.raider_trail", "count": 1, "priority": 2 }], "sound": "swing_whoosh", "soundVolumeDb": -6, "soundGapMs": 400 },
     "sig.plunder": { "particles": [{ "effectId": "fx.plunder_coins", "count": 1, "priority": 3 }], "sound": "coin_gain", "soundGapMs": 150 },

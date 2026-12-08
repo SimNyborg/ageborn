@@ -204,25 +204,24 @@ describe('signatures: Shove (A18.17.3)', () => {
 });
 
 describe('signatures: Aimed Shot (A18.17.3)', () => {
-  it('an aim shows its reticle on the target for the whole wind-up and holds the sight line until the shot leaves', () => {
+  it('an aim sounds its tone and is kept (the reticle and the sight line are the view\'s) until the shot leaves', () => {
     const m = mapper();
     const out = run(m, [ev('attackStarted', { id: 9, targetId: 2, windupTicks: 40, attackIndex: 0 })]);
-    const r = pick(out, 'fx').find((f) => f.effectId === 'fx.aim_line');
-    expect(r?.at).toEqual({ k: 'unit', id: 2, part: 'hit' });
-    expect(r?.follow).toBe(true);
-    expect(r?.opts).toMatchObject({ side: 0, durationMs: 2000 });
+    expect(fx(out)).not.toContain('fx.aim_line');
     expect(sounds(out)).toContain('power_lock');
     expect(m.sig.aims.get(9)).toEqual({ targetId: 2, tick: T, impactTick: T + 40 });
     run(m, [ev('projectileFired', { pid: 99, from: 9, targetId: 2, toX: 640_000, travelTicks: 6, visualId: 'proj.bolt' })], T + 40);
     expect(m.sig.aims.has(9)).toBe(false);
   });
 
-  it('a stun or a knockback spoils the aim: the line goes with a puff', () => {
+  it('a stun or a knockback spoils the aim: the line and the reticle go with a puff', () => {
     for (const spoil of [ev('statusApplied', { id: 9, kind: 'stun', ms: 1000, frozen: false }), ev('knockback', { id: 9, fromX: 400_000, toX: 380_000 })]) {
       const m = mapper();
       run(m, [ev('attackStarted', { id: 9, targetId: 2, windupTicks: 40, attackIndex: 0 })]);
       const out = run(m, [spoil], T + 10);
       expect(m.sig.aims.has(9)).toBe(false);
+      // the view breaks the reticle of a spoiled aim (a shot that leaves lets it lock)
+      expect(m.sig.spoiled.has(9)).toBe(true);
       expect(fx(out)).toContain('fx.puff_resisted');
     }
   });

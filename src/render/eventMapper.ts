@@ -1302,10 +1302,8 @@ export class EventMapper {
       return;
     }
     this.sig.aim(ev.id, { targetId: ev.targetId, tick: ev.tick, impactTick: ev.tick + ev.windupTicks });
-    // the reticle closes on the target over the whole aim (the sight line is the view's, from the state) and the aim tone
-    const onUnit = ev.targetId > 0 && unit(ev.targetId) !== undefined;
-    const at: Anchor = onUnit ? { k: 'unit', id: ev.targetId, part: 'hit' } : { k: 'base', side: other(u.side), part: 'front' };
-    this.rule('sig.aim', { at, ...(onUnit ? { follow: true } : {}), opts: { side: u.side, durationMs: ev.windupTicks * 50 }, x: u.x, gapKey: String(ev.id) }, out);
+    // the aim tone (the reticle and the sight line are the view's, from the state: a spoiled aim breaks them at once)
+    this.rule('sig.aim', { at: { k: 'unit', id: ev.id, part: 'hit' }, x: u.x, gapKey: String(ev.id) }, out);
   }
 
   /** A blow lands (A18.17.3): the charge hit, the shove's dust and slide, a Shatter's shards. */
@@ -1338,7 +1336,7 @@ export class EventMapper {
 
   /** A stun or a knockback spoils an aim (A18.17.3): the sight line goes with a puff. */
   private sigSpoil(id: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
-    if (!this.sig.endAim(id)) return;
+    if (!this.sig.endAim(id, true)) return;
     const u = unit(id);
     if (u) this.rule('sig.aim.spoil', { at: { k: 'unit', id, part: 'hit' }, x: u.x }, out);
   }

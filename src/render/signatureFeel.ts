@@ -183,6 +183,8 @@ export class SignatureState {
   readonly weaves = new Map<number, { tick: number; pastId: number }>();
   /** Units knocked back by a shove this batch (their knockback is drawn as a slide). */
   readonly shoved = new Set<number>();
+  /** Shooters whose aim a stun or a knockback spoiled since the view last looked (it breaks their reticles). */
+  readonly spoiled = new Set<number>();
   private readonly swings = new Map<number, SigSwing>();
   private readonly memberOf = new Map<number, SigFormation>();
   private indexed = -1;
@@ -219,9 +221,14 @@ export class SignatureState {
     this.aims.set(id, a);
   }
 
-  /** An aim ends: its shot left, or a stun or knockback spoiled it (A18.17.3). Returns whether one was running. */
-  endAim(id: number): boolean {
-    return this.aims.delete(id);
+  /**
+   * An aim ends: its shot left, or (`spoiled`) a stun or knockback spoiled it (A18.17.3; the view breaks its reticle).
+   * Returns whether one was running.
+   */
+  endAim(id: number, spoiled = false): boolean {
+    const had = this.aims.delete(id);
+    if (had && spoiled) this.spoiled.add(id);
+    return had;
   }
 
   formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): SigFormation {
@@ -379,6 +386,8 @@ export class SignatureOverlay {
   /** The shell phase each legionary's view last showed (its lock and break play on a change). */
   private readonly shellShown = new Map<number, TestudoPhase>();
   private readonly duelIds = new Set<number>();
+  /** The reticle closing on each aiming shooter's target (it follows the target; a spoiled aim breaks it). */
+  private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
   private clockMs = 0;
   private marchPx = 0;
 
@@ -405,6 +414,7 @@ export class SignatureOverlay {
     this.updatePoses(gameDt);
     this.updatePips(gameDt);
     this.updateFormations(gameDt);
+    this.updateReticles(gameDt);
     this.drawAims();
     for (let i = this.leaving.length - 1; i >= 0; i--) {
       const fx = this.leaving[i] as EffectView;
@@ -511,6 +521,8 @@ export class SignatureOverlay {
       s.glyph.destroy();
     }
     for (const fx of this.leaving) fx.destroy();
+    for (const r of this.reticles.values()) r.fx.destroy();
+    this.reticles.clear();
     this.pips.clear();
     this.shown.clear();
     this.leaving.length = 0;
@@ -732,6 +744,65 @@ export class SignatureOverlay {
     fx.playAt(at, { out: 1 });
     fx.root.scale.set(sx, sy);
     this.leaving.push(fx);
+  }
+
+  // -- the reticle of an aimed shot: it closes on the target over the wind-up and locks as the shot leaves; a stun or
+  //    a knockback that spoils the aim breaks it at once (A18.17.3)
+
+  private updateReticles(gameDt: number): void {
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    const reduce = this.host.motion().reduce;
+    for (const [id, a] of this.state.aims) {
+      // one reticle per aim (it stays, locked or not, until its aim ends; the next aim gets a new one)
+      const had = this.reticles.get(id);
+      if (had && had.aimTick === a.tick) continue;
+      if (had) {
+        if (!had.gone) had.fx.destroy();
+        this.reticles.delete(id);
+      }
+      const u = this.host.unit(id);
+      const at = u && !u.dying ? this.aimPoint(a.targetId, u.side) : null;
+      if (!u || !at) continue;
+      // the whole wind-up from its start (a reticle made a frame late closes in what is left of it)
+      const ms = Math.max(200, (a.impactTick - tick - alpha) * 50);
+      const o = { side: u.side, durationMs: ms, ...(reduce ? { reduce: 1 } : {}) };
+      const fx = this.host.art.createEffect('fx.aim_line', o);
+      this.host.layers.vfx.addChild(fx.root);
+      fx.playAt(at, o);
+      this.reticles.set(id, { fx, aimTick: a.tick, targetId: a.targetId, side: u.side, ended: false, gone: false });
+    }
+    for (const [id, r] of this.reticles) {
+      if (r.gone) {
+        if (r.ended || this.state.aims.get(id)?.tick !== r.aimTick) this.reticles.delete(id);
+        continue;
+      }
+      if (!r.ended && this.state.aims.get(id)?.tick !== r.aimTick) {
+        r.ended = true;
+        if (this.state.spoiled.has(id)) {
+          // spoiled: the brackets spring apart and fade (`out: 1`)
+          const at = { x: r.fx.root.x, y: r.fx.root.y };
+          r.fx.playAt(at, { side: r.side, out: 1, ...(reduce ? { reduce: 1 } : {}) });
+          r.fx.root.position.set(at.x, at.y);
+        }
+      }
+      const at = this.aimPoint(r.targetId, r.side);
+      if (at) r.fx.root.position.set(at.x, at.y);
+      else if (!r.ended) {
+        // the target is gone: the reticle goes with it (and is not made again for this aim)
+        r.fx.destroy();
+        r.gone = true;
+        continue;
+      }
+      r.fx.root.visible = this.host.near(r.fx.root.x);
+      r.fx.update(gameDt);
+      if (r.fx.done) {
+        r.fx.destroy();
+        r.gone = true;
+        if (r.ended) this.reticles.delete(id);
+      }
+    }
+    this.state.spoiled.clear();
   }
 
   // -- the sight line of an aimed shot, from the weapon to the target, for the whole wind-up (A18.17.3)

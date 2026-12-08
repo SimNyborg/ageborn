@@ -812,12 +812,15 @@ class AimReticleFx implements CustomFx {
   private readonly corners: Sprite[] = [];
   private readonly dur: number;
   private readonly reduce: boolean;
+  /** `out: 1`: the aim was spoiled (a stun, a knockback): the brackets spring apart and fade in 160 ms. */
+  private readonly out: boolean;
   done = false;
 
   constructor(ctx: CustomFxContext) {
     const o = ctx.o;
     this.dur = Math.max(200, o['durationMs'] ?? 1400);
     this.reduce = flag(o, 'reduce');
+    this.out = flag(o, 'out');
     const tint = o['side'] !== undefined ? mixRgb(ctx.teamColor(o['side']), WHITE, 0.35) : WHITE;
     for (let i = 0; i < 4; i++) {
       const s = ctx.sprite('fx.sig.p.bracket');
@@ -831,6 +834,24 @@ class AimReticleFx implements CustomFx {
   update(dtMs: number): void {
     if (this.done) return;
     this.t += dtMs;
+    if (this.out) {
+      // the lock is lost: the brackets spring apart from where they were, twist away and fade
+      const v = Math.min(1, this.t / 160);
+      const r = 7 + 7.5 * (1 - (1 - v) * (1 - v));
+      const turn = this.reduce ? 0 : (-v * Math.PI) / 7;
+      for (let i = 0; i < 4; i++) {
+        const s = this.corners[i] as Sprite;
+        const [bx, by] = RETICLE_CORNERS[i] ?? [1, 1];
+        s.position.set(bx * r * Math.cos(turn) - by * r * Math.sin(turn), bx * r * Math.sin(turn) + by * r * Math.cos(turn));
+        s.rotation = (i * Math.PI) / 2 + turn;
+        s.alpha = 0.95 * (1 - v);
+      }
+      if (v >= 1) {
+        for (const s of this.corners) s.visible = false;
+        this.done = true;
+      }
+      return;
+    }
     const u = Math.min(1, this.t / this.dur);
     // closes from 1.9x to 1x (ease-out), turning 45 degrees into place; locks with a short squeeze at the end
     const e = 1 - (1 - u) * (1 - u) * (1 - u);
