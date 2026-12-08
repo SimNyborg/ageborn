@@ -574,15 +574,16 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
 
 ### State
 
-- 21:50 UTC: all three items coded and unit-tested; items 1 and 2 measured (batches A and B2), item 3 captured (batch C).
-  Commits: 2ec7134 (item 1: the countdown after the view's first two frames), 84ed537 and fc37233 (item 2: Graphics
-  Auto's page verdict and severe drop), 1ce00c3 (item 1: the countdown steps on frames), c08892c (item 1: the start
-  inside a frame on every path), and the commit with this report (item 3: the class gem on tiny cards, its e2e test).
-- Still to run (they wait for the e2e lock another track holds until about 22:30, then for the machine to be quiet):
-  batch C2 (the final gem's screenshots, `chain-c2.sh`), batch B3 (c08892c measured against head on a quieter machine),
-  and the e2e specs (`S/runtime/j4/bin/run-e2e.sh`: hud, ux, boot, flows, modes, live, onboarding, memory).
+- 22:25 UTC: all three items coded, unit-tested and measured: items 1 and 2 in batches A, B2 and B3, item 3 in
+  batches C and C2. Commits: 2ec7134 (item 1: the countdown after the view's first two frames), 84ed537 and fc37233
+  (item 2: Graphics Auto's page verdict and severe drop), 1ce00c3 (item 1: the countdown steps on frames), c08892c
+  (item 1: the start inside a frame on every path), 7cf7d8b (item 3: the class gem on tiny cards, its e2e test),
+  11b6cfe (item 1: the countdown counts on the frames' own times, after batch B3).
+- Still to run (`S/runtime/j4/bin/chain-b4.sh`, waiting for the machine): batch B4 (11b6cfe against c08892c, after VS
+  above all) in the quiet lock, then the e2e specs in the e2e lock (`run-e2e.sh`: hud, ux, boot, flows, modes, live,
+  onboarding, memory).
 - Checks so far: the full unit suite on d0dfaed (merged with `main-ipy06f` 0667358) 351 files, 8413 tests pass (2
-  skipped); typecheck and lint clean.
+  skipped); on 11b6cfe the app suites (35 files, 345 tests); typecheck and lint clean.
 
 ### 1. The countdown starts once the battle screen is on screen
 
@@ -671,7 +672,44 @@ frames were 1.5-3 times batch A's and erratic; head against 1ce00c3, the countdo
 - The cold Quick Battle's 450 ms "3" showed a gap that c08892c closes: its art wait ended between frames, after a long
   task, and the countdown counted "3" from the start of the last frame, about 250 ms before. The start now runs inside
   the next frame on every path (`whenShown`), so "3" is counted from the frame it is set in. Test: controller.test.ts
-  (an art wait that ends between frames). c08892c is not measured yet: batch B3, on a quieter machine.
+  (an art wait that ends between frames). Batch B3 measures c08892c.
+
+Batch B3 (22:02-22:11, the quiet lock, no Blender slot held, load 2.0-4.4: the quietest batch; head against c08892c;
+data `runs/b3/`):
+
+| Opening | Build | Runs | "3" / "2" / "1" (ms) | "3" / mean | Within 10 % |
+|---|---|---|---|---|---|
+| after VS, phone | head | 2 | 234-250 / 816-916 / 817-867 | 0.28-0.29 | 0 of 2 |
+| after VS, phone | c08892c | 2 | 700-750 / 684-717 / 666-683 | 1.00-1.11 | 1 of 2 |
+| after VS, desktop | head | 2 | 367-383 / 1067-1100 / 1100-1117 | 0.34-0.35 | 0 of 2 |
+| after VS, desktop | c08892c | 2 | 750-800 / 683-734 / 667-683 | 1.06-1.19 | 1 of 2 |
+| Restart, phone | head | 6 | 583-767 / 717-883 / 734-883 | 0.71-0.91 | 1 of 6 |
+| Restart, phone | c08892c | 6 | 684-717 / 683-716 / 683-733 | 0.97-1.04 | 6 of 6 |
+| Restart, desktop | head | 3 | 616-800 / 717-1033 / 866-1267 | 0.65-0.88 | 0 of 3 |
+| Restart, desktop | c08892c | 3 | 650-700 / 716-750 / 649-700 | 0.90-1.00 | 2 of 3 |
+| cold Quick Battle, phone | head | 2 | 883-950 / 833-867 / 700-717 | 1.13-1.23 | 0 of 2 |
+| cold Quick Battle, phone | c08892c | 2 | 683-750 / 650-717 / 766 | 0.92-1.06 | 2 of 2 |
+| cold Quick Battle, desktop | head | 1 | 1216 / 834 / 900 | 1.40 | 0 of 1 |
+| cold Quick Battle, desktop | c08892c | 1 | 750 / 666 / 734 | 1.07 | 1 of 1 |
+
+- 13 of 16 countdowns within 10 % (head: 1 of 16); every Restart on the phone and the cold path now are. The Restart
+  on the desktop just outside (0.897) is a frame's rounding: at 83 ms frames each step lands up to 42 ms from its time.
+- **After VS "3" still ran 50-125 ms long** (4 of 4 runs here, 2 of 2 in batch B2), more than a frame's rounding. The
+  session took each frame's time from when the Pixi ticker's callbacks ran (`performance.now`), not from the frame's
+  own timestamp, and in the countdown's first frame after VS, right after the set-up frame, they ran late: the long
+  animation frame entries show the rendering starting 26-43 ms after the frame's timestamp, behind a timer task.
+  Working back from the frames each step landed on, the countdown's start
+  was taken 10-100 ms after its frame's own time after VS (B2, B3), and within a few ms of it on a Restart. "3" was
+  then due that much later on the frames' own clock, which the reviewer's measure and the number's CSS animation both
+  use.
+- **The frames' own times** (11b6cfe): the ticker scheduler now gives each callback the frame's own time too (the
+  browser's frame timestamp: Pixi's `lastTime` plus `elapsedMS` while its listeners run; `pixiHost.ts`
+  `frameTime`), and `BattleSession.frameTiming` uses it, so the countdown counts on the frames' own clock. The
+  session's frame clock (`frameMs`, how many ticks a frame runs) still counts from when the callbacks run, as before:
+  nothing in the sim, the replays or the ticks changes. Tests, fail before and pass after: `pixiHost.test.ts` (the
+  frame's own time; the time the callbacks run when the ticker does not say), `session.test.ts` (`frameTiming` by the
+  frames' own times), `controller.test.ts` (a frame whose callbacks ran 60 ms late: "2" 700 ms after "3", was 800).
+  Batch B4 measures it.
 
 ### 2. The battle's heavy first seconds
 
@@ -760,6 +798,12 @@ frames were 1.5-3 times batch A's and erratic; head against 1ce00c3, the countdo
   waits for the set-up frame instead of running under it (item 1).
 - The max frames in the clock's first seconds after VS and on a cold page (317-533 ms) are the opening's own work (the
   decks' sheets landing and uploading, the first fights' first effects), in both builds.
+- Batch B3 (the quietest, load 2.0-4.4; c08892c against head; the median frame per second from the set-up frame's end)
+  confirms it. A Restart: Lite from its first frame, the phone's frames 33-50 ms for the first 6 s (head 100-108 until
+  Auto dropped at 4.7-4.8 s), the desktop's 67-83 ms (head 242-275 until 5.2-5.8 s). The first battle drops 2-5 s
+  sooner: after VS at 4.0-4.2 s on the phone (head 6.6-6.9 s) and 4.4-4.5 s on the desktop (head 8.6-9.4 s), about as
+  its clock starts (3.9-4.3 s); a cold Quick Battle at 3.8-3.9 s on the phone (head 5.9-6.3 s) and 4.25 s on the
+  desktop (head 7.35 s), before its clock starts.
 
 #### What a real phone should show, and what only a device can tell
 
@@ -796,6 +840,13 @@ frames were 1.5-3 times batch A's and erratic; head against 1ce00c3, the countdo
 - Test (`tests/e2e/hud.spec.ts`, fails before at 667 x 375, passes after): at 667 x 375 and the four budget sizes, both
   trays, every card's class disc stays off the cost pill (as a disc against a stadium) and off every word of the name,
   inside the screen and clear of the next card.
+- **Measured** (batch C2, 21:59-22:01, the capture lock: the gem as committed, d0dfaed, against head's captures from
+  batch C, the same script and states; data `S/runtime/j4/shots/cards/head.json` and `j4d.json`, before-and-after boards
+  `S/runtime/j4/boards/cards_final/`): at 667 x 375 the disc covers no name (the starters: 4 of 4 before, 0 after; the
+  tightest tray: 7 of 7 before, 0 after) and no cost pill (the disc's edge stays 2.1-5.9 px from the pill on the
+  starters, 1.0-2.9 px from the tightest tray's three-digit pills), inside the screen and off the next card. At
+  844 x 390, 844 x 340, 800 x 360 and 1280 x 720, both trays, every card's box and disc is where it was before (to
+  0.1 px): no disc over a name or a cost there, before or after.
 - **Not fixed, older than the badge** (a tray layout question for WP9 and the owner): at 667 x 375 the cards are 35 x 47
   px (the tightest tray 29 x 39), under the 44 px target width before and after; seven slots, the stance's three buttons
   (an owner request), the power dock and the left cluster leave the cards 272 px (227 px). A single long word cannot
