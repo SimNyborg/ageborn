@@ -62,12 +62,12 @@ def _paw(f, c, s, y, fam="body", lo=0, hi=1):
 
 
 # ============================================================================= Shield Barricade (wall)
-# World wave B (the detail standard; opted in below): each pavise a little wider (6 lu, they overlap) and in two tones, a raised ridge down its face (it
-# reads by its lit and shaded sides) and a team-dark charge in turn (a chevron, a fess, a chief over a parchment paw
-# that reads as a paw); iron bosses; arrows stuck in the standing pavises from the first crumble stage and one pavise
-# split across, its top lying in front (the stages add breaks, not just falls); the frame lashed where the rails cross
-# the posts; stones bedded in the earth bank; the banner's hems in team-dark. The stages each pavise falls at come
-# from the same random draws as before.
+# World wave B (the detail standard; opted in below): each pavise a little wider (6 lu, they overlap), its face divided
+# in two tones in turn as heraldry does (per bend, per pale, a team-dark chief over a parchment paw that reads as a
+# paw); iron bosses; arrows stuck in the standing pavises from the first crumble stage and one pavise split across, its
+# top lying in front (the stages add breaks, not just falls); the frame lashed where the rails cross the posts; stones
+# bedded in the earth bank; the banner's hems in team-dark. The stages each pavise falls at come from the same random
+# draws as before.
 TILT = -10.0
 SPLINTER = "#C8AE88"
 SB_KINDS = {EARTH: "leather", EARTH_DK: "leather", OAK: "wood", WOOD: "wood", WOOD_DK: "wood", IRON: "iron",
@@ -83,36 +83,53 @@ def _tilted(local, c):
     return (c[0] + x * math.cos(t) + z * math.sin(t), c[1] + y, c[2] - x * math.sin(t) + z * math.cos(t))
 
 
+def _tilt_vec(v):
+    """A direction in a pavise's own frame in character space (the lean of _tilted, without the centre)."""
+    t = math.radians(TILT)
+    x, y, z = v
+    return (x * math.cos(t) + z * math.sin(t), y, -x * math.sin(t) + z * math.cos(t))
+
+
+# each pavise's face is divided in two tones, heraldry's partitions in turn (a plane through the face in its own frame:
+# the lit side keeps the team, the other side is team-dark): the face is cut, so its outline and team area stay
+DIVISIONS = {0: ((0.0, 0.0, 0.0), (0.0, 0.7, 0.7)),         # per bend
+             1: ((0.0, 0.0, 7.0), (0.0, 0.0, 1.0)),         # per fess (a dark chief over the paw)
+             2: ((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)),         # per pale
+             3: ((0.0, 0.0, 0.0), (0.0, -0.7, 0.7)),        # per bend sinister
+             4: ((0.0, 0.0, 7.0), (0.0, 0.0, 1.0)),
+             5: ((0.0, 0.0, 0.0), (0.0, 1.0, 0.0))}
+
+
+def _pavise_face(f, i, y, h, lo, hi, geo_fn):
+    """Pavise i's face in two tones on body frames lo..hi: `geo_fn()` makes the face's geometry (fresh each call)."""
+    c = (2.0, y, h * 0.5)
+    pt, n = DIVISIONS[i]
+    p_w = _tilted(pt, c)
+    n_w = _tilt_vec(n)
+    g = geo_fn()
+    g.clip(p_w, n_w)
+    f.add(g, None, "body", lo, hi, team=True)
+    g = geo_fn()
+    g.clip(p_w, tuple(-v for v in n_w))
+    look.team_part(f.rig, f.group("body", lo, hi), g)
+
+
 def _pavise_detail(f, i, y, h, st, rnd):
-    """The two-tone face, boss, paw and arrows of pavise i (standing in body frames 0..st-1)."""
+    """The boss, paw and arrows of pavise i (standing in body frames 0..st-1)."""
     last = min(3, st - 1)
     c = (2.0, y, h * 0.5)
     j = f.group("body", 0, last)
     if i in (1, 4):
-        # a team-dark base (the foot of the face) under a parchment paw
-        g = Geo().blob(_tilted((2.3, 0.0, -h * 0.5 + 8.0), c), (0.35, 5.0, 6.0), p=4.0, cuts=2, rot=(0, TILT, 0))
-        look.team_part(f.rig, j, g, outline=0.3)
+        # a parchment paw on the lit field under the dark chief
         face = Geo().blob(c, (2.2, 6.0, h * 0.5), p=3.4, rot=(0, TILT, 0), taper=(0.9, 1.0))
         bf = F.Face(f.rig, j, [face])
         face.bm.free()
-        px, py, pz = _tilted((2.2, 0.0, 6.0), c)
-        g = KB.paw(bf, Geo(), K.scr(bf, (px, py - 0.5, pz)), s=1.55)
+        px, py, pz = _tilted((2.2, 0.0, -4.0), c)
+        g = KB.paw(bf, Geo(), K.scr(bf, (px, py - 0.5, pz)), s=1.6)
         f.rig.part(j, g, PARCH, highlight=False, outline=0)
-        return
-    # the raised ridge down the face (lit team: it reads by its shading), the boss on it
-    g = Geo().blob(_tilted((2.75, 0.0, 0.6), c), (0.95, 1.3, h * 0.5 - 4.0), p=4.0, cuts=3, rot=(0, TILT, 0),
-                   taper=(0.9, 1.0))
-    f.add(g, None, "body", 0, last, team=True, outline=0.4)
-    g = Geo().blob(_tilted((3.9, 0.0, h * -0.02), c), (1.3, 1.9, 1.9), p=2.2)
-    f.add(g, IRON_LT, "body", 0, last, finish="metal", outline=0.4)
-    zc = h * 0.18
-    g = Geo()
-    if i in (0, 3):     # a chevron
-        for s in (-1, 1):
-            g.blob(_tilted((2.35, s * 2.5, zc), c), (0.35, 3.4, 1.35), p=4.0, cuts=2, rot=(s * -38.0, TILT, 0))
-    else:               # a fess
-        g.blob(_tilted((2.35, 0.0, zc), c), (0.35, 5.2, 2.5), p=4.0, cuts=2, rot=(0, TILT, 0))
-    look.team_part(f.rig, j, g, outline=0.3)
+    else:
+        g = Geo().blob(_tilted((2.9, 0.0, h * -0.02), c), (1.3, 1.9, 1.9), p=2.2)
+        f.add(g, IRON_LT, "body", 0, last, finish="metal", outline=0.4)
     # arrows stuck in the face from the first crumble stage (they stand while it does)
     if st >= 2:
         g, fl = Geo(), Geo()
@@ -165,10 +182,11 @@ def _shield_barricade(f):
             else:
                 g.blob((16.0, y, 2.4), (h * 0.45, 5.6, 2.0), p=3.4)
             return g, None
+        face_fn = (lambda y=y, h=h: Geo().blob((2.0, y, h * 0.5), (2.2, 6.0, h * 0.5), p=3.4, rot=(0, TILT, 0),
+                                               taper=(0.9, 1.0)))
         if split:
             # split across: its lower part stands with a splintered break, the top lies in front
-            g, _ = make_(False)
-            f.add(g, None, "body", 0, st - 1, team=True)
+            _pavise_face(f, i, y, h, 0, st - 1, face_fn)
             g = Geo().blob(_tilted((0.0, 0.0, -h * 0.5 + h * 0.21), (2.0, y, h * 0.5)), (2.2, 6.0, h * 0.21), p=3.4,
                            rot=(0, TILT, 0), taper=(0.9, 0.97))
             f.add(g, None, "body", st, 3, team=True)
@@ -180,7 +198,10 @@ def _shield_barricade(f):
             g = Geo().blob((15.0, y + 1.0, 2.4), (h * 0.27, 5.6, 2.0), p=3.4, rot=(0, 0, 8))
             f.add(g, None, "body", st, 3, team=True)
         else:
-            f.breakable(make_, st)
+            _pavise_face(f, i, y, h, 0, min(3, st - 1), face_fn)
+            if st <= 3:
+                g, _ = make_(True)
+                f.add(g, None, "body", st, 3, team=True)
 
         def rim(fallen, y=y, h=h):
             g = Geo()

@@ -249,17 +249,12 @@ def foot_props(rig, joint):
         box(g, (-57.5, -38.1, 4.0 + dz), (4.2, 0.3, 0.6), p=4, cuts=1)
     box(g, (-57.5, -38.1, 4.0), (0.6, 0.3, 4.0), p=4, cuts=1)
     rig.part(joint, g, WOOD_DK, outline=0, highlight=False)
+    # two broad moss cushions draped over the talus's left blocks (a row of small tufts read as dashes)
     g = Geo()
-    for x, z, w in ((-152.0, 17.0, 9.0), (-128.0, 16.0, 7.0), (-98.0, 17.4, 6.0), (-70.0, 16.4, 5.0)):
-        g.blob((x, KY - KD - 4.8, z), (w, 2.6, 2.2), p=2.2)
+    for x, z, w, dz in ((-150.0, 16.2, 13.0, 4.2), (-121.0, 15.6, 9.0, 3.4)):
+        g.blob((x, KY - KD - 4.6, z), (w, 2.8, 2.6), p=2.4)
+        g.blob((x - w * 0.35, KY - KD - 5.6, z - dz), (w * 0.42, 2.2, dz * 0.8), p=2.2, taper=(0.6, 1.0))
     rig.part(joint, g, MOSS, outline=0.4)
-    g = Geo()
-    for x in (-160.0, -146.0, -118.0, -92.0, -80.0):
-        for j in range(3):
-            a = math.radians(-30 + 30 * j)
-            g.capsule((x + j * 1.8, KY - KD - 7.6, 0.6), (x + j * 1.8 + 2.4 * math.sin(a), KY - KD - 8.0, 4.6 + j % 2),
-                      0.9, 0.5)
-    rig.part(joint, g, GRASS, outline=0.3)
 
 
 def build(rig, M):
@@ -508,12 +503,11 @@ MODULE = base_module(
     horn=(-100, 360), yaw=BASE_YAW,
 )
 
-# world wave B (the detail standard; look_world.opt_in, with wave A's lessons from the start): the grey stone takes no
-# material kind (at 1.025 px/lu drawn 1.79x a fine breakup turns to grain; its material is the ashlar, the quoins, the
-# chips, the cracks and the machicolations), the timber, iron, cloth and gold keep theirs; a lit top and a dark
+# world wave B (the detail standard; look_world.opt_in, with wave A's lessons from the start): the grey stone and the
+# team cloth take no material kind (at 1.025 px/lu drawn 1.79x a fine breakup turns to grain; the stone's material is
+# the ashlar, the quoins, the chips, the cracks and the machicolations), the small timber, iron and gold keep theirs; a lit top and a dark
 # underside on every course, a strong finish highlight (the base is drawn 1.79x, where small highlights average out)
 MEDIEVAL_BASE_KINDS = {WOOD: "wood", WOOD_DK: "wood", "#8E7458": "wood", IRON: "iron", GOLD: "gold", PARCH: "cloth",
-                       SACK: "cloth", WINE: "cloth", MOSS: "fur", GRASS: "fur", "#6B5440": "wood", "#5E4836": "wood",
-                       "team": "cloth"}
+                       SACK: "cloth", WINE: "cloth", MOSS: "fur", "#6B5440": "wood", "#5E4836": "wood"}
 LW.opt_in(MODULE, MEDIEVAL_BASE_KINDS, highlight=2.0,
           shade=dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76))
