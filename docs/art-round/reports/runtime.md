@@ -355,13 +355,12 @@ Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not
 
 ### State
 
-- 19:05 UTC: **job 3 done**, but for the e2e run on the last build (queued behind REVIEW's quiet runs; the result goes
-  in section 3). Item 1, Pause during the art wait: 4208d3e. Item 2, a fast Restart: the wait was the damage kit's
+- 19:15 UTC: **job 3 done.** Item 1, Pause during the art wait: 4208d3e. Item 2, a fast Restart: the wait was the damage kit's
   bake, starved of idle time in Chromium (not the decks' sheets, not jobs 1-2); fixed in 90ad99a (a shared file, the
   diff approved by the orchestrator); with it a Restart's art is in 0.11-0.27 s instead of 2.1-2.4 s, and VS lasts
   3.7-3.9 s instead of its 8 s bound. The approved follow-up, VS warming the opening age's damage bundle: b753eb2 (the
   battle after VS opens with no art wait); 2045ead fixes a test it touched. Item 3: boot.spec's Quick Battle route 4 of
-  4 and the six specs 30 of 30 on 5fe458d; WebKit is not installed here.
+  4 and the six specs 30 of 30, on 5fe458d and again on the last build (ab5cec0); WebKit is not installed here.
 - Commits: 4208d3e, 90ad99a, 5fe458d (a test bound), b753eb2, 2045ead; reports 12daa0f, c3bb202, ef283db, 3928c37
   and this one.
 - Checks on 2045ead: the integrity, visuals, render and app suites 126 files, 4713 tests pass; the full suite on
@@ -558,5 +557,8 @@ the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by 
   peak at 432, 439 and 462 MB (budget 600; job 1 435-458, job 2 435-464), no unit, turret or base stand-in. Then
   boot.spec's Quick Battle route 4 more times on its own: **4 of 4 pass** (6.4-6.6 s each; job 2 had it fail 4 of 4 at
   the 90 s timeout, on the head build as well). Log `S/runtime/j3/logs/run-e2e.log`.
+- Again on the last build (ab5cec0 = 2045ead's code: the bundle warm-up in), 19:05-19:13 under the e2e lock: **30 of
+  30 pass** (7.4 min), the wars peak at 433, 451 and 452 MB; boot's Quick Battle route **4 of 4** (28.8 s). Log
+  `S/runtime/j3/logs/run-e2e.log` (the first run's: `run-e2e-5fe458d.log`).
 - WebKit: not installed on this machine (`/opt/pw-browsers` has Chromium only) and nothing may be installed, so the
   WebKit run of boot.spec and flows.spec is CI's (its `webkit` and `webkit-phone` projects run both).
