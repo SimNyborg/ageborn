@@ -1248,8 +1248,8 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
         const [lite, reduce] = motion(ctx.o);
         const dir = dirOf(ctx.o);
         ctx.play(cached(`legion|${lite}|${reduce}`, () => glanceRecipe(k, 2, lite, reduce, true)), 0, 0, { dir: -dir });
-        // an arrow that sticks in the shield (the mapper's `stick`) does not flip off
-        return flag(ctx.o, 'stick') ? NOTHING : new FlipFx(ctx, dir, code(ctx.o, 'shot', SIG_SHOTS.length), reduce);
+        // an arrow that sticks in the shield (the mapper's `stick`) does not flip off; Lite flips none (item 45 4.1)
+        return flag(ctx.o, 'stick') || lite ? NOTHING : new FlipFx(ctx, dir, code(ctx.o, 'shot', SIG_SHOTS.length), reduce);
       },
     },
     { id: 'fx.cover_arc', durationMs: 380, maxInstances: 1, custom: (ctx) => new CoverArcFx(ctx) },

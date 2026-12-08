@@ -76,7 +76,7 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 | `glanced` (testudo) | `fx.shield_glance`; deterministically, one arrow in three sticks in the shield (`fx.stuck`) | `mat_armour` | none |
 | hit on a `hardened` troop (light or medium, not a Shatter hit) | `fx.hardened_clink` in place of the contact spark | `mat_armour` | none |
 | hit by a `shatter` attack | `fx.shatter` when there is a shield, a hide or a shield bubble (`pop`) to break | `hit_armor_crack` | none |
-| `attackStarted` with `aim` | `fx.aim_line` (the reticle) on the target | `power_lock` | the sight line and the aiming pip, until `projectileFired`; a stun or knockback spoils it with `fx.puff_resisted` |
+| `attackStarted` with `aim` | the reticle (`fx.aim_line`, one per aim) and the sight line, both drawn by the overlay and following the target | `power_lock` | the aiming pip until `projectileFired`; a stun or knockback spoils the aim: the line goes, the reticle breaks (`out: 1`) and `fx.puff_resisted` plays |
 | a War Cry (`abilityUsed` by a `warCry` crier) | `fx.war_cry_ring` by its boons (damage > speed > shield) | the age's horn (stone `escalate_horn`, bronze `aulos_note`, medieval `trumpet_toot`) | the `ability` clip; the allies it reached flash once |
 | `raidPast` | `fx.raider_trail` | `swing_whoosh` | the 200 ms duck-and-weave (14 lu, crouch) |
 | `plundered` | `fx.plunder_coins` toward the raider's side; for our raider, coins fly to the gold counter with the number | `coin_gain` | none |
@@ -93,13 +93,13 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 | `fx.cover_arc` | a faint team dome sweeping from the shield top back over the covered troops | the core line only | no sweep |
 | `fx.hardened_clink` | a small grey tink and ring, a few slow sparks or a hide tuft (replaces the contact spark of small hits) | tink and ring | slower |
 | `fx.shatter` | a crack star, shield shards along the blow; with `pop`, a bubble bursting into pale shards | half the shards | little spin |
-| `fx.aim_line` | the target's reticle closing in over the aim (the line itself is the view's) | same | no turn |
+| `fx.aim_line` | the target's reticle closing in over the aim and locking as the shot leaves; `out: 1` (a spoiled aim) springs the brackets apart and fades them in 160 ms | same | no turn |
 | `fx.shove_dust` | dust skating along the push, two furrows growing along the slide | furrows, half the dust | no clods |
 | `fx.war_cry_ring` | a shout at the head, a ground ring out to the radius, motes by variant (shield pips, chevrons, sparks) | rings and shout | slower |
 | `fx.raider_trail` | speed streaks and dust kicks for the duck-and-weave | streaks | none |
 | `fx.plunder_coins` | coins leaping out of the base toward the raider's side, with a glint | same | same |
 | `fx.formation_band` | a faint team band the view stretches under the members | same | fade-in |
-| `fx.shield_glance` | the Legion's glance (bronze, larger); `stick` keeps the arrow in the shield | as cover | as cover |
+| `fx.shield_glance` | the Legion's glance (bronze, larger); `stick` keeps the arrow in the shield | no flipping arrow (item 45 4.1) | as cover |
 | `fx.tortoise_lock` | a clack along the shield tops and the slam's dust, rippled by `delayMs` | clack and ring | slower |
 | `fx.formation_glyph`, `fx.state_icon` | a white glyph on a team disc, popping in; `out: 1` exits | same | fade |
 
