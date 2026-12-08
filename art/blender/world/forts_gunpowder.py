@@ -238,15 +238,15 @@ def _ridge_tent(f, lo, hi, sag=0.0, x0=-24.0, x1=14.0, y=-2.0, w=15.0, h=34.0):
     g.clip((0, 0, 0.2), (0, 0, -1))
     f.add(g, CANVAS, "body", lo, hi)
     g = Geo()
-    for k in range(5):   # team stripes down the roof
+    for k in range(5):   # team stripes down the roof (world wave B: 5 lu wide, were 4.4)
         xx = x0 + 4 + k * (x1 - x0 - 8) / 4
-        g.blob((xx, y, (h - sag) * 0.5), (2.2, w * 0.52, (h - sag) * 0.5), p=2.0, taper=(1.0, 0.18))
+        g.blob((xx, y, (h - sag) * 0.5), (2.5, w * 0.52, (h - sag) * 0.5), p=2.0, taper=(1.0, 0.18))
     g.clip((0, 0, 0.2), (0, 0, -1))
     f.add(g, None, "body", lo, hi, team=True, outline=0.3)
     g = Geo()
     for k in range(9):   # a scalloped team valance along the near eave (world wave B: team-dark, a two-tone zone)
         g.blob((x0 + 2 + k * (x1 - x0 - 4) / 8, y - w * 0.5 - 0.6, 8.0), (2.2, 0.8, 2.2), p=2.0)
-    look.team_part(f.rig, f.group("body", lo, hi), g, outline=0)
+    look.team_part(f.rig, f.group("body", lo, hi), g, outline=0.3)   # (a team part's interior line is team)
 
 
 def _militia_muster(f):
@@ -285,13 +285,13 @@ def _militia_muster(f):
     f.add(g, CREAM, "body", 0, 2, outline=0.3)
     f.add(Geo().lathe([(0, 0), (4.9, 0), (4.9, 0.4), (0, 0.4)], (24, -18, 7.0), (24, -18, 7.4), segs=20), "#EFE9DA",
           "body", 0, 2)
-    g = Geo()                           # (world wave B) the drum's tension cords zigzag between its hoops
-    for k in range(6):
+    g = Geo()                           # (world wave B) the drum's tension cords zigzag between its hoops, team-dark
+    for k in range(6):                  # (cream, they covered the team drum: the frames lost team share)
         a0, a1 = math.radians(196 + 30 * k), math.radians(196 + 30 * (k + 1))
         z0, z1 = (1.2, 5.8) if k % 2 == 0 else (5.8, 1.2)
         g.capsule((24 + 5.25 * math.cos(a0), -18 + 5.25 * math.sin(a0), z0),
                   (24 + 5.25 * math.cos(a1), -18 + 5.25 * math.sin(a1), z1), 0.32)
-    f.add(g, CREAM, "body", 0, 2, outline=0)
+    look.team_part(f.rig, f.group("body", 0, 2), g, outline=0)
     for k, (x, y) in enumerate(((-34, -14), (-28, -18))):
         g = Geo().lathe([(3.2, 0), (3.8, 4.5), (3.2, 9.0)], (x, y, 0), (x, y, 9.0), segs=16)
         f.add(g, WALNUT, "body", 0, 2)
@@ -511,14 +511,17 @@ def _fougasse(f):
         rock(g, (math.cos(a) * 14.0, math.sin(a) * 9.0, 1.4), (2.4, 2.0, 1.4), seed=60 + k, jag=0.25)
     f.add(g, STONE_DK, "trap", 3, 3)
     # the fuse snakes to a team marker (every frame)
-    g = Geo().capsule((-4.0, 3.0, 1.0), (-11.0, 6.0, 0.8), 0.45).capsule((-11.0, 6.0, 0.8), (-17.0, 8.0, 0.8), 0.45)
+    # (world wave B: the marker 1 lu toward the trap, MX: the team highlight over the rag's tip widened the trap
+    # frames and the HD sheet's packing jumped to 1.16 x; the rag's foot 0.4 lu deeper, its tail team-dark)
+    MX = 1.0
+    g = Geo().capsule((-4.0, 3.0, 1.0), (-11.0, 6.0, 0.8), 0.45).capsule((-11.0, 6.0, 0.8), (-17.0 + MX, 8.0, 0.8), 0.45)
     f.add(g, "#3A3632", "trap", 0, 1, outline=0.2)
-    f.add(Geo().capsule((-19.0, 8.0, 0), (-20.0, 8.0, 16.0), 1.0), WALNUT, "trap", 0, 3)
-    g = Geo().slab([(-20.0, 15.5), (-28.0, 14.0), (-26.0, 10.6), (-20.0, 11.1)], 8.0, 1.0)   # (world wave B: the
-    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)                                       # foot 0.4 lu deeper)
-    g = Geo().slab([(-24.4, 14.75), (-28.0, 14.0), (-26.0, 10.6), (-23.6, 10.8)], 7.4, 0.3)   # (world wave B: the
-    look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                                 # tail in team-dark)
-    f.add(Geo().blob((-17.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
+    f.add(Geo().capsule((-19.0 + MX, 8.0, 0), (-20.0 + MX, 8.0, 16.0), 1.0), WALNUT, "trap", 0, 3)
+    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-20.0 + MX, 10.4)], 8.0, 1.0)
+    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)     # (its foot 1.2 lu deeper: the marker's move cost 1.2 points)
+    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-23.6 + MX, 10.1)], 7.4, 0.3)
+    look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
+    f.add(Geo().blob((-17.0 + MX, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
 
 FOUGASSE = make("fougasse", "Fougasse", AGE, "trap", _fougasse, canvas=(200, 120), feet=(100, 92), height=22,

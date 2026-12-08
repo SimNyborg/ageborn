@@ -94,63 +94,63 @@ def castle_plinth(rig, r=15.0, h=10.0):
     rig.part("mount", g, PARCH, highlight=False, outline=0)
 
 
-# world wave B (the detail standard, with wave A's lessons from the start): the plinth in a warm limestone, a clear
-# step lighter and warmer than the Keep's grey ashlar behind it (wave A's S3), on a dark oak sill; dressed blocks in
-# two courses (5-6 lu tall at render, joints that read as dark lines, chips off a few corners); a lit coping; the
-# crenellated rim at the back; the team banner in two tones (a team-dark head and hem) with a paw that reads as a paw.
-# The limestone takes no material kind: on the light stone the breakup's cracks read as dirt specks at game scale (its
-# material is the blocks, the joints and the chips)
-LIME = "#C8BCA2"
-LIME_LT = "#D8CEB8"
-LIME_DK = "#ABA087"
-JOINT = "#5F574C"
+# world wave B (the detail standard, with wave A's lessons from the start; then the milestone 1 review's S2-1): the
+# plinth in a warm limestone at about the value of the Keep's lit blocks (a clear warm step from the Keep's grey, wave
+# A's S3, but not the lightest shape on the base: at first it was, and its fine dark joints, chips and moss made it the
+# busiest too and pulled the eye from the turret heads), on a dark oak sill; two courses of long blocks (12-19 lu at
+# render) whose joints are soft value steps, one chip; the lit coping the plinth's one bright edge; the crenellated rim
+# at the back; the team banner in two tones (a team-dark head and hem; its paw left out: a small paw read as a pale
+# blob at 1x, nit 1). The limestone takes no material kind: on the light stone the breakup's cracks read as dirt
+# specks at game scale (its material is the blocks and their joints)
+LIME = "#AEA38B"
+LIME_LT = "#B7AD96"
+LIME_DK = "#A39880"
+LIME_JOINT = "#938872"      # a soft joint: a value step under the blocks, not a dark line
+COPING = "#B2A790"          # the coping, the plinth's one lit edge (its top plane takes the top light and the edge
+                            # highlight; cream-white at #D3C9B2, and still at #C0B59E, its broad top was the lightest
+                            # large shape at the mounts, over the turret heads)
+COPING_SH = "#7E7462"       # the shadow line under the coping
 SILL = "#4A3B2E"
-CHIP = "#E6DECC"
+CHIP = "#C4BAA4"
 MOSS_M = "#8C9B52"
 
 
 def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
     """castle_plinth's footprint and top (the coping's top at h + 1.1, no wider: the mount frame sets the width) in
-    dressed limestone: a dark oak sill, two courses of blocks (one for a low plinth), the coping, chips, moss in the
-    corners, the merlons at the back and the two-tone banner on the near face."""
+    dressed limestone: a dark oak sill, two courses of long blocks (one for a low plinth) with soft joints, one chip,
+    the bright coping, the merlons at the back and the two-tone banner on the near face."""
     d = r * 0.8
     y0, y1 = 2.0 - d, 2.0 + d
     KB.timber_sill(rig, "mount", -r, r, y0, y1, SILL, h=1.4, w=2.8)     # (inside the old block: the frame keeps its size)
     top = h - 1.9
     if h >= 8.5:
         lo = 1.25 + (top - 1.25) * 0.5
-        courses = [(1.25, lo, [-r, -r * 0.5, -r * 0.04, r * 0.4, r]),
-                   (lo, top, [-r + 0.3, -r * 0.74, -r * 0.27, r * 0.16, r * 0.62, r - 0.3])]
+        courses = [(1.25, lo, [-r, -r * 0.25, r * 0.28, r]),
+                   (lo, top, [-r + 0.3, -r * 0.5, r * 0.02, r * 0.52, r - 0.3])]
     else:
-        courses = [(1.25, top, [-r, -r * 0.55, -r * 0.08, r * 0.36, r])]
-    KB.ashlar(rig, "mount", courses, (LIME, LIME_LT, LIME_DK), (y0, y1), gap=0.55, seed=seed, core=(JOINT, 0.7))
+        courses = [(1.25, top, [-r, -r * 0.3, r * 0.34, r])]
+    # (the tones within about 10 levels of each other, seeded so neighbours differ)
+    KB.ashlar(rig, "mount", courses, (LIME, LIME_LT, LIME_DK), (y0, y1), gap=0.35, seed=seed, core=(LIME_JOINT, 0.6),
+              tone_of=lambda ci, k: (ci + k * 2 + seed) % 3)
     g = Geo()                                           # the coping in three stones (their joints cross the top)
     xs = [-r - 1.2, -r * 0.36, r * 0.3, r + 1.2]
     for a, b in zip(xs, xs[1:]):
         box(g, ((a + b) / 2, 2, h - 0.5), ((b - a) / 2 - 0.3, d + 1.2, 1.6), p=6, cuts=2)
-    rig.part("mount", g, LIME_LT)
+    rig.part("mount", g, COPING)
     g = Geo()
     box(g, (0, 2, h - 0.6), (r + 0.9, d + 0.9, 1.3), p=6, cuts=2)
-    rig.part("mount", g, JOINT, outline=0, highlight=False)
-    # chips knocked off the near face's block corners (the fresh break lighter than the face)
-    yf = y0 - 0.25
-    sp = [(r * 0.4 + 0.3, top - 0.3, 2.6, 2.0, -1), (-r * 0.5 - 0.3, 1.25 + 0.3, 2.2, 1.8, 2)] if h >= 8.5 else \
-        [(r * 0.36 + 0.3, top - 0.3, 2.6, 2.0, -1)]
-    sp.append((r - 0.6, top - 0.3, 2.2, 1.8, 1))
-    KB.chips(rig, "mount", sp, CHIP, yf)
-    # merlons along the back edge of the top, each a dressed block
+    rig.part("mount", g, COPING_SH, outline=0, highlight=False)
+    # one chip knocked off a block's upper corner on the near face (the fresh break a step lighter)
+    KB.chips(rig, "mount", [(r * 0.52 - 0.3 if h >= 8.5 else r * 0.34 + 0.3, top - 0.3, 2.4, 1.9, 1 if h >= 8.5 else -1)],
+             CHIP, y0 - 0.2, outline=0.2)
+    # merlons along the back edge of the top, each a dressed block (the limestone's own tone: only the coping is bright)
     g = Geo()
     for x in (-r + 3.0, -r + 11.0, r - 11.0, r - 3.0):
         box(g, (x, 2 + d - 1.5, h + 2.5), (2.8, 1.8, 2.6), p=6, cuts=2)
-    rig.part("mount", g, LIME_LT)
-    # moss at a merlon's foot and in the coping's near corner (inside the coping: the mount frame keeps its width)
-    g = Geo()
-    for x, y, z, rr in ((-r + 1.8, y0 + 0.9, h + 0.9, 2.0), (r - 3.0, 2 + d - 3.6, h + 1.1, 1.8)):
-        g.blob((x, y, z), (rr, rr * 0.8, rr * 0.45), p=2.2)
-    rig.part("mount", g, MOSS_M, outline=0.4)
+    rig.part("mount", g, LIME)
     if banner:
-        KB.hanging_banner(rig, "mount", -r * 0.45, y0 - 1.0, h - 1.2, 1.2, 11.2, 2.2, WOOD_DK, PARCH, emblem_s=0.95,
-                          emblem_z=h * 0.5, hem=1.3, head=1.5)
+        KB.hanging_banner(rig, "mount", -r * 0.45, y0 - 1.0, h - 1.2, 1.2, 11.2, 2.2, WOOD_DK, None,
+                          hem=1.3, head=1.5)
 
 
 # -- Crossbow Nest: a heavy crossbow on a post with a windlass ------------------------------------
