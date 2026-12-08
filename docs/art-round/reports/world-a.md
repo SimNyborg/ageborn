@@ -5,18 +5,95 @@
 Brief `docs/art-round/world-a2.md` (the review's S1 on the decorations, and nits 1-5). Started 2026-12-08 12:51 UTC.
 Look-dev tools in `S/world-a/tools/`: `decobattle.py` (props composed as a phone battle draws them, on a real Stone
 base frame, blue and orange, x1 and x3; `solo_board` for close-ups), `wexp.py` (renders props under opt-in variants,
-no install, and prints their look_world numbers), `wbatch.py` (render, check, install). Blender runs go from a
-snapshot of `art/blender` (`S/world-a/snap<N>`, `AGEBORN_LOOK_REF=S/world-a/before`, the 9183c2c export), so edits can
-go on while a run waits for the lock. Boards: `S/world-a/j2/`.
+no install, and prints their look_world numbers), `wbatch.py` (render, check; `--no-install`), `j2install.py`
+(installs sheets and rebuilds the atlas from the installed state's HD sheets, `S/world-a/atlas_src`), `atlas_exp.py`
+(the atlas at several WebP settings), `uibirds.mjs` and `flocks_app.mjs` (nits 3-4 in the app), `j2evidence.sh` (the
+reviewer's `d_*` and `deco_*` scenarios, before and after). Blender runs go from a snapshot of `art/blender`
+(`S/world-a/snap<N>`, `AGEBORN_LOOK_REF=S/world-a/before`, the 9183c2c export), so edits go on while a run waits for a
+lock. Boards: `S/world-a/j2/`. Servers: 8167 this worktree, 8168 the 9183c2c export (`S/world-a/before`, the probe
+page copied in, uncommitted), 8169 the control tree for frame time (`S/world-a/ctl2`); PIDs in
+`S/world-a/logs/serve-*.log`; stop them by PID.
 
 | Step | State | Commit |
 |---|---|---|
-| Batch 1: the eight kept-look props (S1-a, S1-b) | modelled (cairn + dyed strip, pedestal + arms, drum, display, planet + bands, team-dark knot, barbute + plume); render queued | - |
-| Batch 2: the other S1-b shapes and the lifts (sign, moon, pup + saucer, toadstools, granite ball, plate, cup mouth, chrome ring, amber shards) | modelled; render after batch 1 | - |
-| Atlas budget | to plan on the first full render (89,620 B of 92,160 now) | - |
-| Nit 3, the code flocks 100 lu lower | code in, to capture (phone, desktop, every age) and test | - |
-| Nit 4, Home's and the War Path's birds | gull-wing frames for crows, gulls and pigeons in, to capture and test | - |
-| Nits 1, 2, 5 | to do | - |
+| Batch A: the hide banner and the three team banners (S1-a, S1-b) | installed with the atlas | 8438741 |
+| Batch B: the star walker, the tusks, the knight helm, the shield rack (S1-a) | installed | 47cc38e |
+| Batch C: the gas lamp, the star trophy, the potted cactus, the fern (S1-b) | installed | 0b7829a |
+| Batch D: the lion, the owl, the cup, the plasma brazier, the crystal flower (ask 3) | installed | 52641bf |
+| Batch E: the knight statue, the topiary, the olive tree, the bonsai | installed; all 24 pass look_world; tests 60 files 3925 passed; typecheck, lint | 99d5775 |
+| Nits 3 and 4: the code flocks 100 lu lower; Home's and the War Path's birds | committed; in-app captures running | 563ca84 |
+| Nit 1, the Stone base's chipped strata lips | installed, look_world passes; tests running | - |
+| Nit 2, Glacier Valley's crevasses | installed, `checks.json` written (sizes OK); tests running; frame time to measure | - |
+| Nit 5, the two big skin sheets | measured: no gain without loss (below); left as they are | - |
+| Evidence on the reviewer's scenarios, scores | to do | - |
+
+## Job 2: the decoration pass (S1) and the part 2 nits
+
+**How the team trade was paid.** A first experiment (`wexp.py`, the eight kept-look props, each shipped, lifted,
+lifted without a team kind, and lifted with the shipped team material) showed the lifts themselves cost the small-zone
+props almost nothing once their new shape carried team, and that the banners' loss had one cause: outline v4 fades
+only the sprite's outermost 0.287 px under the line where the shipped prop line faded 0.9 px, so the thin gold and mint
+trims on the cloth's edges stayed base over the team cloth (1.9-3.1 points per loop frame, in every variant; a weaker
+top rim did nothing). The three banners keep the 0.9 px cover (`decorations.BANNERS`); everything else is the
+standard. Every prop's new shape is a value step against what stands behind it in battle (the base's mid-dark rock,
+the gate's glow), judged on a real phone frame (`decobattle.py`), not on a flat background.
+
+| Prop | New shape (job 2) | Visible team (live) | Sheet (of live) |
+|---|---|---|---|
+| Hide Banner | a pale limestone cairn, four flat stones with dark gaps (9 x 10 lu); a strip dyed the side's colour bound round the pole, its end over the cairn; the lifts | 7.62% (4.25) | 0.77 |
+| Royal Standard | a pale dressed-stone pedestal (step, block, cornice; 8.6 x 10 lu) under a dark iron collar, the side's arms on its face; the lifts | 48.43% (47.82) | 0.85 |
+| Regiment Colours | the regiment's drum at the pole's foot (9 x 7.4 lu), its shell in the side's colour, pale hoops, cords and head, two sticks; the lifts | 56.79% (51.89) | 0.80 |
+| Neon Banner | a taller hexagonal pedestal (13 x 7.4 lu), a display in the side's colour (5.3 x 4.6 lu) in a mint bezel with a pale chevron, its top face team-dark; the lifts | 69.74% (67.26) | 0.82 |
+| Star Walker | the planet 7 lu, a warm pale with a darker band and a gold ring, on the dark plinth; team bands on the upper arms, team-dark knee rings; the lifts | 14.55% (12.72) | 1.00 |
+| Mammoth Tusks | the knot binding the tips (8 x 5.6 lu) and the root lashings in team-dark leather, thong ends with bone beads; the lifts | 20.35% (10.75) | 0.94 |
+| Knight Helm | the lifts (its team shield was the part 2 shape) | 29.42% (19.96) | 1.00 |
+| Shield Rack | a barbute (7 x 8.4 lu, its T-slot dark) with a plume in the side's colour, in place of the kettle hat; the lifts | 21.07% (12.42) | 1.00 |
+| Gas Lamp | a street-name plate on the post (9.4 x 5.8 lu of cream enamel in a dark rim, two lines of lettering) | - | 1.00 |
+| Star Trophy | the moon as a medallion on the ring: a night-violet disc (9 lu), a gold rim, a warm pale crescent (7.4 lu) | - | 1.00 |
+| Potted Cactus | the pup at the pot's front right, over the pale rim and out against the ground, with a pale pink bloom; a pale glazed saucer (20 lu) | - | 1.00 |
+| Fern | three toadstools (caps 8.4, 6, 4.6 lu) in front of the dark fronds, pale caps over dark gills | - | 1.00 |
+| Lion Statue | the ball under the paw in dark granite (6.8 lu, dark on the pale stone) | - | 1.00 |
+| Wise Owl | the gilt plate a size up (10.8 x 4.6 lu) | - | 1.00 |
+| Golden Cup | the bowl's mouth in shadow (a dark ellipse inside the lip) | - | 1.00 |
+| Plasma Brazier | a chrome ring capping the foot (13 lu) | - | 0.71 |
+| Crystal Flower | the rim's shards warm amber (6-10 lu), apart from the bloom's lilac, mint and pink | - | 1.00 |
+| Knight Statue | the plinth a darker slate under the pale statue | 18.44% (10.42) | 1.00 |
+| Topiary | the dove a size up (7.8 lu) | - | 1.00 |
+| Olive Tree, Bonsai | (their part 2 shapes) | - | 1.00 |
+
+All lifted props but the pilot's two and the iron brazier take a stronger top light and core shadow (top 0.36, core
+0.5, shadow 0.78; an A/B on ten props, `S/world-a/j2/r1/shade_ab_*.png`: the forms model more clearly at 50 px). The
+fire bowl, the stone idol and the iron brazier are unchanged byte for byte. Every sheet is 2.2-6.6 KB.
+
+**Checks.** `look_world.py` on the 24 installed props and the Stone base against 9183c2c: no failure (contract,
+pixels 0.71-1.00 of live, colour, team per frame and visible; `S/world-a/j2/look_world_all.json`). Customize atlas
+90,244 B of 92,160 with all 24: its alpha is encoded at 80 instead of 90 (`base_thumbs.build_decorations`), which saves
+7.6 KB on the same props for 0.27 levels of mean alpha error and at most 2 levels on any pixel (`atlas_exp.py`; at 2x
+on light and dark backgrounds the two encodings look the same, `S/world-a/j2/atlas_aq_x2.png`); at alpha 90 the new
+props would need 98.5 KB. Tests after batch E: tests/integrity + src/visuals/test 60 files, 3925 passed, 1 skipped;
+typecheck and lint clean.
+
+**Nit 1 (the Stone base).** `kit_wa.strata` takes an opt-in `lips` spec: chips that bite V notches into a band's lit
+top edge (the top drops, the band thins, its foot stays) and a crest that moves along the profile, so the lit lip grows
+and thins along the band; bands without a spec are built as before (the Frost Cave is unchanged). Four of the base's
+twelve bands take two or three chips each (`base_stone.py`). At game scale the lowest lips break into segments at the
+chips and read as chipped ledges rather than lines of one weight (`S/world-a/j2/r2/base_lips_x2.png`). look_world:
+pixels 1.00, visible team 6.60% (6.55), orange 0.8 / 6.83% (0.8 / 6.77), anchors exact.
+
+**Nit 2 (Glacier Valley).** Six long single crevasses with a gentle S, staggered on either side of the medial moraine
+(uneven lengths, 1.0-1.7 lu wide), each with a lit lip along its near edge (snow white), the dark gap and the blue far
+wall, in place of twenty-four dashes in rows; the main random stream is untouched (the cracks draw from their own),
+so nothing else in the strip moves (back, mid and props byte for byte). `S/world-a/j2/r2/gv_far_x3.png`. Far strip
+34,018 -> 33,268 B, scene 102,249 B of 110 KB; `sizes.py --write`: OK.
+
+**Nit 5 (the Bone Lodge's 85 KiB and the Acropolis's 77 KiB sheets).** The sheets are Pillow FASTOCTREE PNG8 (256
+colours, no dither, `optimize=True`). Re-encoding the installed sheets from their own colours (a Python check, no
+Blender): 256 colours 86.0 / 78.4 KB; 192 colours 86.4 / 78.0 KB (mean error 0.1 levels); 128 colours 84.1 / 75.6 KB
+(p99 error 12-14 levels: visible banding on the bone and the marble); 96 colours 81.5 / 73.0 KB (p99 18-20 levels).
+Dithering only adds bytes. A lossless palette reorder (by frequency, pixels checked equal) saves 0.6-1.2 KB (1-1.4%),
+not worth new files, and no lossless PNG optimizer is installed (none may be). The bytes are in the texture, not in
+the palette, so no palette or dither setting brings either sheet near 65 KiB without a visible loss; both stay as they
+are (within the 100 KB budget), and their thumbnails are untouched (WORLD-B's this round).
 
 Brief: `docs/art-round/world-a.md`; shared rules: `docs/art-round/COMMON.md`. Worktree `S/wt-world-a` (branch
 `world-a`), scratch `S/world-a/`, lock tag `WORLD-A`, ports 8167-8169, `AGEBORN_LOOK_REF=9183c2c`.

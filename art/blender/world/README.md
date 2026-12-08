@@ -240,17 +240,34 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
   existing outline (a foot in two steps, a display on the foot's face) or give it team area (the Knight Helm's shield
   face, the Knight Statue's team-dark tabard). A team part on a body frame that had none adds a body team frame: it grew
   the Royal Standard's sheet by 11%.
+- *Pay for the lifts with team area* (part 2, job 2): a new shape in the side's colour, or in the team-dark tone, keeps
+  a small team zone's share while the prop takes the lifts (the hide banner's dyed strip, the royal standard's arms on
+  its pedestal, the regiment's drum, the neon banner's display and team-dark pedestal top, the tusks' team-dark knot
+  and lashings, the rack's plume, the astronaut's arm bands and knee rings). A team part on a body frame that had none
+  costs little when the opt-in's maxrects packer repacks the sheet (the royal standard went from 128 x 184 to 192 x 104).
+- *A banner's cloth keeps the shipped inner cover.* Outline v4 fades only the sprite's outermost 0.287 px under the
+  line where the shipped prop line faded 0.9 px (`config.OUTER_OUTLINE_INNER_PX_1X`). On a banner the thin trims
+  along the cloth's edges (gold borders and fringes, mint light strips) sit on the silhouette, and with v4's smaller
+  cover their outermost pixels stay base over the team cloth: the loop frames lost 1.9-3.1 points of team under every
+  opt-in variant (the lifted team material, a plain one, or none made no difference; a weaker top rim neither). The
+  banners' opt-in sets `LOOK_OUTLINE` back to the 0.9 px cover (`decorations.BANNERS`).
 - *Thin team zones under outline v4* lose visible share; props in front of a team zone hide it; team parts outside the
   old team box grow the sheet. Dull paints keep the colour rule.
 - *The PNG8 palette moves.* A new colour on a sheet can push an existing dark part's palette entries over the colour
   rule's 40% saturation (the Royal Standard's pole: +6.5 points with a grey plinth). Check every frame after a change.
-- *Decorations* need a new shape of at least 4 lu with a clear value step at about 50 px; smaller shapes vanish.
+- *Decorations* need a new shape of at least 4 lu with a clear value step at about 50 px; smaller shapes vanish. The
+  part 2 review sharpened it: at least 6 lu across its short side where the prop allows, and light on a dark part or
+  dark on a light one, never the prop's own value (a grey cairn on the grey rock, a green pup on a green cactus, a cream
+  moon on a pale ring and a 4 lu sign beside a dark post all vanished in a phone battle). Judge it on a battle frame
+  (the props in front of the base's rock and the gate's glow), not on a flat background.
 - *Bases* keep the v3 line's width (2.5 px) with v4's colour, and the team tolerance is 0.5 points. Their rock reads
   in broad shapes: uneven strata 4-12 lu thick, no fine breakup (at 1.025 px/lu drawn 1.79x it turns to grain), a
   clear lit top and dark underside, plain turret boxes (45 lu to either side of a mount and 75 lu up). Rows of small
   stones read as stitching or dashes (the part 1 review's S2); long bands that follow each boulder's face read as
   strata (`kit_wa.strata`, shared by the Stone base and the Frost Cave: cast on the band's own boulder, so a boulder in
-  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change). A `rock()`
+  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change; part 2's
+  job 2 added an opt-in `lips` spec: chips that bite V notches into a few lit lips and a lip weight that varies along
+  the band, so at desktop scale the bands read as chipped ledges, not as drawn lines of one weight). A `rock()`
   bmesh has zero normals until `normal_update()` and is wound inward until `Geo.mesh()`: take ray-hit facing as
   `abs(n . view)` after an update.
 - *Large surfaces take no material kind* on a base or a skin (rock, bark, hide, sand, marble, team cloth): at 1.025
