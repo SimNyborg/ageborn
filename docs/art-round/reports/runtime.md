@@ -7,7 +7,7 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 
 - **Job 4** (brief `docs/art-round/runtime-4.md`: the countdown after the view's first drawn frames, the battle's heavy
   first seconds, the HUD deck cards at 667 x 375) started 2026-12-08 20:17 UTC by a new RUNTIME agent, on `runtime` =
-  `main-ipy06f` 04f278c. Scratch `S/runtime/j4/`. Section "Job 4" at the end holds the state of the work.
+  `main-ipy06f` 04f278c; done 22:47 UTC. Scratch `S/runtime/j4/`. Section "Job 4" at the end holds its state.
 - **Job 3** (brief `docs/art-round/runtime-3.md`: Pause works during the art wait, a fast Restart, the boot spec)
   started 2026-12-08 17:05 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` e365c9f. Scratch `S/runtime/j3/`.
   Section "Job 3" at the end holds the state of the work.
@@ -574,18 +574,22 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
 
 ### State
 
-- 22:35 UTC: all three items coded, unit-tested and measured: items 1 and 2 in batches A, B2, B3 and B4, item 3 in
-  batches C and C2. Commits: 2ec7134 (item 1: the countdown after the view's first two frames), 84ed537 and fc37233
+- 22:47 UTC: job 4 done. All three items coded, unit-tested and measured: items 1 and 2 in batches A, B2, B3 and B4,
+  item 3 in batches C and C2. Commits: 2ec7134 (item 1: the countdown after the view's first two frames), 84ed537 and fc37233
   (item 2: Graphics Auto's page verdict and severe drop), 1ce00c3 (item 1: the countdown steps on frames), c08892c
   (item 1: the start inside a frame on every path), 7cf7d8b (item 3: the class gem on tiny cards, its e2e test),
   11b6cfe (item 1: the countdown counts on the frames' own times, after batch B3).
-- Item 1 in short: "3" after VS 650-683 ms on the phone (head 234-250), as long as "2" and "1" in 11 of 13 countdowns
-  (head 1 of 16); the two left are the desktop after VS on 217-233 ms frames, where each step already lands on the
-  frame nearest its time.
-- Running: the e2e specs in the e2e lock (`S/runtime/j4/bin/run-e2e.sh` on f5241f9: hud, ux, boot, flows, modes,
-  live, onboarding, memory), then the full unit suite on the last tree.
-- Checks so far: the full unit suite on d0dfaed (merged with `main-ipy06f` 0667358) 351 files, 8413 tests pass (2
-  skipped); on 11b6cfe the app suites (35 files, 345 tests); typecheck and lint clean.
+- Item 1 in short: "3" after VS 650-683 ms on the phone (head 234-250), within 10 % of "2" and "1" in 11 of 13
+  countdowns in batch B4 (head 1 of 16 in batch B3); the two left are the desktop after VS on 217-233 ms frames, where
+  each step already lands on the frame nearest its time. Item 2: a Restart runs at Lite from its first frame, the
+  first battle drops 2-5 s sooner. Item 3: at 667 x 375 the class gem covers no name or cost (before: every card's
+  name).
+- Checks on the last tree (832d20d, the code of 11b6cfe, merged with `main-ipy06f` 0667358): the full unit suite 351
+  files, 8417 tests pass (2 skipped); typecheck and lint clean; the e2e specs in the e2e lock (`run-e2e.sh`, a
+  production build of f5241f9, the same code, Chromium, 2 workers: hud, ux, boot, flows, modes, live, onboarding,
+  memory) 54 passed in 9.9 min, among them the new HUD card test and "a Quick Battle opens with 3-2-1 Fight! before
+  the sim runs"; the memory spec's wars peak at 432-457 MB with no unit, turret or base stand-in.
+- For the owner, a two-minute check on the phone: item 2's last part below.
 
 ### 1. The countdown starts once the battle screen is on screen
 
