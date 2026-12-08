@@ -8,15 +8,18 @@
 ## Job 2 state (read this first after a restart; job 2 is in the "Job 2" section at the end)
 
 - **Brief:** `docs/art-round/world-c2.md` (the forts and bases at game scale, with wave B's review lessons).
-- **Done in the scripts (WIP, not installed yet):** all twelve forts (`forts_industrial.py`, `forts_modern.py`, helpers at
-  the end of `kit_wc.py`), the Foundry's and the Bunker's face light split (`base_industrial.py`, `base_modern.py`).
+- **Installed (milestones 1 and 2):** all twelve forts (`forts_industrial.py`, `forts_modern.py`, helpers at the end of
+  `kit_wc.py`), the Foundry's and the Bunker's light split (`base_industrial.py`, `base_modern.py`), and the Steam
+  Hammer's A-frame split (`turrets_industrial.py`). Renders: the forts from `S/world-c/render/p5` (the Tesla Pylon from
+  `p6`; the Pillbox, the Trench Parapet and the Sandbag Bunker from `p7`), the bases and the Steam Hammer from `p7`.
+  `look_world` on all 27 changed sheets against 9183c2c: no failure (`S/world-c/j2/lw_m2.json`).
 - **Tools (scratch):** `S/world-c/j2/tools/` (`j2run.sh <name> ITEM...` snapshots `art/blender`, overlays files from
   `OVL`, renders with `S/world-c/tools/wcb.py` through `blender_run.sh WORLD-C` into `S/world-c/render/<name>`;
   `fview.py` forts at game scale on a battle-like background, before | now | renders, the flag drawn behind the body as
   `atlasFortView` does; `native.py` one fort at the HD sheet's density; `bview.py` a base at game scale). Install with
   `S/world-c/tools/wci.py <render dir> ITEM...` (only items whose checks passed).
-- **Next:** install the forts, tests, commit (milestone 1: the forts), render and install the bases (milestone 2),
-  captures on the same seeds, scores.
+- **Next:** captures on the same seeds, before (9183c2c) and after (`cap_j2.battle` and `cap_j2.screens` in
+  `S/world-c/`, run with `S/world-c/tools/cap.sh j2` inside `capture.sh`), boards, scores, the report.
 
 ## State of job 1 (world wave C)
 
@@ -478,3 +481,83 @@ flap (fauna.bird_v), and a fort's MOT rises only where its stages now break.
 - **A `Face` before its part.** `F.Face(rig, joint, [geo])` reads the geometry's bmesh; `rig.part` consumes it, so a
   Face built after the part segfaults Blender (my first base render, b1). Build the Face first, as the turret signs
   do.
+
+## Job 2: the forts and bases at game scale, before wave C's gate
+
+Brief: `docs/art-round/world-c2.md`. Wave B's gate (`review.md`, "Job 4") found that the forts' fine-grained lifts
+vanish at the 40-130 device px a fort spans in battle, so their gap was in the art columns. Wave C's forts had the same
+risk. This job applies the review's asks (S1-a, S1-b, S2-1) to wave C before its gate. Look reference 9183c2c, as in
+job 1.
+
+### Why the forts read as one dark value
+
+The toon light (`config.LIGHT_DIR`) comes from above and in front, with no side component, and its terminator sits at
+n.l 0.30 (soft over 0.27-0.33). Each fort class meets it differently:
+
+- **The walls** (yaw -38 degrees) show their lane face at n.l 0.21 and their end at 0.28. Both sit in the shadow band,
+  at the peak of the world shading's core shadow.
+- **A camp's front** (yaw -24) sits at 0.32, barely lit.
+- **A tower's front** (yaw -14) sits at 0.34, lit.
+
+So the light alone gives a fort lit tops over one dark value. A cone or a cylinder is lit the same on its left and its
+right. Leaning the Trench Parapet's planks back 10 degrees lit them (a test, `S/world-c/render/x_lean`), but painting
+gave the same value lift without moving any geometry (`x_paint`). So the light split is painted: tone groups by where
+a piece sits on the screen (`kit_wc.lit_t` and `lit_group`), lit at the upper left and shadowed toward the base and
+the far end. Each group is about 25-40 levels apart in fill, which gives about 15-25 levels in the shadow band.
+
+### The forts (installed from `S/world-c/render/p5`)
+
+Each fort's design note sits above its build in `forts_industrial.py` and `forts_modern.py`.
+
+| Fort | Light split | New shapes at game scale (at least 6 lu, a value step against what is behind) |
+|---|---|---|
+| Trench Parapet (Industrial starter wall) | the planks in three tone groups, lit at the near end and two close tones each; their feet stained dark to 11-13 lu (no line); the sheets' feet a step darker, the team sheet's in team-dark | a trench sign on the far planks: a cream board, 10 x 8 lu, with a dark stencilled arrow toward the lane (it lies on the bank at 12%) |
+| Rail Barricade | the sleepers in three tone groups by course and place (the upper courses lit, the near end more), in place of courses alternating light and dark (stripes) | a heap of pale railway ballast at the crib's foot on the lane side, 36 x 8 lu, with loose stones (it replaces a stone and two weeds) |
+| Sniper Nest | the lattice: the front face's legs and braces lit, the lane side mid, the back dark | a hessian screen lashed across the front lattice under the deck, 21 x 11 lu (pale on the tower's dark core), with two folds and a dark sniper's slot; torn and hanging at 33%. The lattice's silhouette is solid there, so it costs no team share |
+| Recruiting Depot | the bricks in three tone groups (the upper courses lit, the left end more, the lane side a group darker); the mortar a soft joint near the mid brick | the roof pitched as a gable. Shipped, each slope was tilted the wrong way, so the roof was a V that showed the camera the near slope's dark underside, with course lines floating over it (two dark bars at game scale). The near slope now faces the light: a lit slate top over the brick. The two crates by the door are pale timber with dark iron straps |
+| Tesla Pylon | the lattice: front lit, lane side mid, far side dark; the plinth's foot a step darker (the plinth cut in two, no larger) | the warning sign moved to the lattice's front face and enlarged: a pale diamond 11 lu across with a dark lightning bolt. Its team plate is a little larger, because the visible team share sat exactly at the tolerance |
+| Sandbag Bunker (Modern starter wall) | the light split by bag, not by course: three tone groups (about 35-45 levels apart in fill), the upper courses lit (the near end more), the foot and the far end in shadow | a dark steel loophole plate set in the bags, 18 x 9 lu, in place of the pale slit frame; the gun's barrel through its slit with a bright muzzle ring |
+| Pillbox | the toon light's own facet split (the front facet lit, the near-left facet in the core shadow) | an observation slit across the front facet under the roof's lip: a dark recess, 10 x 2.6 lu, on a lit concrete sill. The gun's embrasure faces the lane, edge-on to the camera, and did not read |
+| Forward Base | the shell a step darker than shipped, so its lit top reads over it; the near side's foot a darker band above the bags | two oil drums at the bag row's near end, 6 x 8 lu: one olive with pale hoops (dark on the pale shell), one in team with team-dark hoops (team area that pays for the drums) |
+| Rifle Depot | the canvas's lit side against its shadow side: the bell tent's left half a lit olive, its lane half a shadow olive (about 20 levels apart), so the dark rifle rack reads against the lit canvas | a practice target on a stake between the rack and the crates: a cream disc 7.6 lu across with a dark ring and bull |
+
+The traps (S1-b): one bold sign each, so the three read apart in a battle.
+
+- **Tripwire Charge:** a dark ammunition tin with a cream stencilled burst on its front (5.4 lu) and pale straps. In
+  the armed frame it is sunk less, with its left end in team (a team end cap, not a band over the burst). Dark on the
+  pale bags and earth.
+- **Minefield:** the armed mines as pale domed plates (5.2 lu across, bright steel) on dark mine bodies in darker dug
+  rings: a row of pale discs. The crated mines take their plates too.
+- **Wire Snare:** the concertina coil in pale new steel (its loops 0.26 lu, from 0.22): a pale coil on the dark
+  ground. The trampled wire of the spent frame stays dark.
+
+**Checks** (all green; `look_world.py` on the installed sheets against 9183c2c: `S/world-c/j2/lw_m1.json`). The
+columns are: sheet pixels against shipped, 1x / HD; the worst frame's team drop; the visible team share, new /
+shipped; the HD sheet's game-scale rest metrics, flat / micro / edge / highlight (shipped in brackets).
+
+| Fort | Sheet px | Worst team drop | Visible team % | Rest metrics (shipped) |
+|---|---|---|---|---|
+| Trench Parapet | 0.877 / 0.844 | 0.24 | 12.34 / 12.29 | 0.119 / 5.22 / 0.601 / 0.066 (0.279 / 3.91 / 0.460 / 0.024) |
+| Sniper Nest | 0.992 / 0.965 | 0.21 | 25.15 / 24.47 | 0.164 / 4.73 / 0.574 / 0.069 (0.358 / 3.14 / 0.431 / 0.024) |
+| Recruiting Depot | 0.944 / 0.955 | 0.33 | 18.29 / 13.65 | 0.154 / 4.71 / 0.582 / 0.086 (0.231 / 4.32 / 0.548 / 0.050) |
+| Tripwire Charge | 1.000 / 1.000 | 0.05 | 14.08 / 13.53 | 0.125 / 5.56 / 0.677 / 0.116 (0.349 / 3.08 / 0.443 / 0.031) |
+| Rail Barricade | 0.842 / 0.899 | 0.35 | 8.68 / 8.75 (tolerance 0.3) | 0.099 / 5.38 / 0.668 / 0.106 (0.237 / 4.02 / 0.534 / 0.058) |
+| Tesla Pylon | 0.957 / 0.860 | 0.20 | 15.86 / 15.58 | 0.121 / 5.05 / 0.652 / 0.112 (0.258 / 3.62 / 0.538 / 0.063) |
+| Sandbag Bunker | 0.831 / 0.836 | 0.00 | 17.48 / 16.39 | 0.137 / 4.87 / 0.599 / 0.084 (0.249 / 3.82 / 0.514 / 0.052) |
+| Pillbox | 0.906 / 0.918 | 0.06 | 16.59 / 16.40 | 0.132 / 5.09 / 0.624 / 0.090 (0.262 / 3.89 / 0.487 / 0.036) |
+| Forward Base | 0.950 / 1.000 | 0.00 | 23.69 / 19.73 | 0.146 / 4.78 / 0.643 / 0.110 (0.314 / 3.41 / 0.480 / 0.040) |
+| Minefield | 1.000 / 0.881 | 0.00 | 23.98 / 16.03 | 0.211 / 4.36 / 0.511 / 0.087 (0.488 / 1.95 / 0.304 / 0.024) |
+| Rifle Depot | 0.955 / 0.918 | 0.34 | 18.85 / 19.06 (tolerance 0.3) | 0.143 / 4.53 / 0.584 / 0.095 (0.364 / 2.89 / 0.419 / 0.035) |
+| Wire Snare | 1.000 / 0.875 | 0.00 | 31.00 / 30.28 | 0.161 / 5.11 / 0.608 / 0.109 (0.368 / 2.59 / 0.376 / 0.030) |
+
+**What the renders taught.**
+- *The Tesla Pylon's visible team share* sat exactly at the tolerance (15.28 against 15.58 - 0.3). Any change, even a
+  plinth band 0.06 lu proud, failed it by 0.01. A team plate 6% larger pays for it.
+- *A team band in front of a new sign covers team:* on the armed Tripwire Charge, the burst over the tin's team band
+  would have hidden it. A team lid on top widened the team frame by 7 px, and the packer chose an HD sheet 11% larger.
+  A team end cap keeps both the team area and the frame.
+- *Hidden by the bank:* the ballast heap first sat inside the bank's height and did not show. It now rises 8 lu,
+  against the crib's two lowest courses.
+
+Look-dev runs: `S/world-c/render/x_lean`, `x_paint`, `p1`-`p5`. Boards: `S/world-c/j2/look/` (`p1_*`, `p5_ind.png`,
+`p5_mod.png`: before above after at 2x game scale; `n_p*`: one fort at the HD sheet's density).

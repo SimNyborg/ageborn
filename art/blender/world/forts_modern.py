@@ -134,14 +134,14 @@ def _coil(f, x0, x1, y, z, r, turns, lo, hi, fam="body", ax="y", wire_r=0.28, fi
 STEEL_LT = "#A9B0B7"
 SB_KINDS = {KHAKI: "cloth", KHAKI_LT: "cloth", KHAKI_DK: "cloth", TIMBER: "wood", TIMBER_DK: "wood", CORR: "iron",
             CORR_LT: "iron", OLIVE: "iron", GUNMETAL: "iron", GUNMETAL_DK: "iron", STEEL_LT: "iron", EARTH: "leather",
-            EARTH_DK: "leather", KC.GRASS: "fur", KC.STONE: "stone", KC.SAND: "cloth", "#D8CCAA": "cloth",
-            "#B4A783": "cloth", "#857A5D": "cloth", "team": "cloth"}
+            EARTH_DK: "leather", KC.GRASS: "fur", KC.STONE: "stone", KC.SAND: "cloth", "#DED2B0": "cloth",
+            "#ADA17E": "cloth", "#7C7156": "cloth", "team": "cloth"}
 SB_TONE = {0: KHAKI_DK, 1: KHAKI_DK, 2: KHAKI, 3: KHAKI, 4: KHAKI, 5: KHAKI_LT, 6: KHAKI_LT}
 # Job 2 (game scale; kit_wc's note): the light split by bag, not by course: the upper courses lit (the near end more),
 # a mid band, the foot courses and the far end in shadow (three tone groups about 20 levels apart; by course alone the
 # bags' own lit tops evened the wall out to one beige); a steel loophole plate in the bags in place of the pale slit
 # frame (dark on the light bags, 18 x 9 lu), its gun's barrel out through the slit.
-SB_BAGS = ("#D8CCAA", "#B4A783", "#857A5D")
+SB_BAGS = ("#DED2B0", "#ADA17E", "#7C7156")
 
 
 def _sandbag_bunker(f):
@@ -267,8 +267,9 @@ def _hex(r, z0, z1, rot=0.0):
 # weeds outside the ring of bags.
 # Job 2 (game scale): an observation slit across the front facet under the roof's lip (a dark recess, 10 x 2.6 lu:
 # dark on the lit concrete; the gun's embrasure faces the lane, edge-on to the camera, and did not read), the slit's
-# sill in lit concrete. The hex walls' own light split (the front facet lit, the near-left facet in the core shadow)
-# is the toon light's.
+# sill in lit concrete. The hex walls' own light split (the front facet lit, the near-left facet in the core shadow) is
+# the toon light's. (A camouflage net on the roof was tried: seen at 16 degrees, the roof's top is a sliver and it read
+# as rubble; dropped.)
 PB_KINDS = {CONCRETE: "stone", CONCRETE_LT: "stone", CONCRETE_DK: "stone", GUNMETAL: "iron", GUNMETAL_DK: "iron",
             KHAKI: "cloth", KHAKI_DK: "cloth", EARTH: "leather", KC.GRASS: "fur", KC.STONE: "stone", "team": "cloth"}
 

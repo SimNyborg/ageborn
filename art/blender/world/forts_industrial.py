@@ -112,8 +112,8 @@ STONE_BANK = "#A8A194"
 # sheet's in team-dark, its team area kept); a trench sign (a cream board with a dark stencilled arrow, 10 x 8 lu: light
 # on the dark planks) on the far end's planks.
 TP_LEAN = 4.0
-TP_PLANK = (("#BCA388", "#B29A80"), ("#9A826B", "#917962"), ("#7E6956", "#76614F"))
-TP_FOOT = "#56463A"
+TP_PLANK = (("#C2A98E", "#B8A085"), ("#9C846D", "#937B64"), ("#7E6956", "#76614F"))
+TP_FOOT = "#4E4036"
 SIGN_LT = "#DDD3B6"
 TP_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth", KHAKI_DK: "cloth", SAND_LT: "cloth", EARTH: "leather",
             EARTH_DK: "leather", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", "#6E6C6A": "iron",
@@ -851,9 +851,10 @@ TOP = 58.0
 # kinds; the plinth's team plate in two tones (a team-dark rim along its top); the warning sign larger (8 lu, a hazard
 # diamond that reads); the flag's team-dark hem. (Second pass: stones and weeds round the plinth widened the sprite
 # 3.2 lu past the contract and cost the stage-2 frame 1.6 points of team share; none.)
-# Job 2 (game scale; no silhouette or team headroom, so paint only): the lattice's light split (the front face's legs
-# and braces lit, the lane side mid, the far side dark) and the plinth's foot a step darker; the plinth's team plate a
-# little larger (8.5 x 2.75 lu half sizes, from 8 x 2.6: the visible team share sat exactly at the tolerance).
+# Job 2 (game scale; no silhouette headroom): the lattice's light split (the front face's legs and braces lit, the lane
+# side mid, the far side dark), the plinth's foot a step darker, the warning sign on the lattice's front face, larger,
+# with a lightning bolt; the plinth's team plate a little larger (8.5 x 2.75 lu half sizes, from 8 x 2.6: the visible
+# team share sat exactly at the tolerance).
 TY_LAT = ("#979EA7", IRON, IRON_DK)
 TY_PLINTH_DK = "#8B877E"
 TY_KINDS = {CONCRETE: "stone", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", BRASS: "bronze", BRASS_LT: "bronze",
@@ -920,9 +921,12 @@ def _tesla_pylon(f):
         p1 = (r1 * math.cos(a), r1 * math.sin(a), z1)
         g.capsule(p0, pm, 0.35).capsule(pm, p1, 0.35)
     f.add(g, None, "body", 0, 0, glow=ARC, outline=0.15)
-    # a hazard-striped warning sign on the leg, a cable to a junction box
-    f.add(Geo().blob((7.0, -10.6, 12.0), (3.4, 0.5, 3.4), p=3.0, rot=(0, 45, 0)), STRIPE_LT, "body", 0, 2, outline=0.4)
-    f.add(Geo().star((7.0, -11.2, 12.0), 2.0, 0.75, 0.3, points=4, rot=(0, 20, 0)), STRIPE_DK, "body", 0, 2, outline=0)
+    # a hazard-striped warning sign on the leg, a cable to a junction box; (job 2) the sign moved to the lattice's front
+    # face and made larger (a pale diamond 11 lu across, a dark lightning bolt on it: high voltage at a glance, light on
+    # the tower's dark core; the lattice's silhouette is solid there, so it costs no team share)
+    f.add(Geo().blob((1.5, -9.6, 13.5), (4.0, 0.5, 4.0), p=3.0, rot=(0, 45, 0)), STRIPE_LT, "body", 0, 2, outline=0.4)
+    f.add(Geo().slab([(0.4, 17.4), (3.1, 17.4), (1.9, 14.1), (3.6, 14.1), (0.6, 9.4), (1.3, 12.6), (-0.4, 12.6)],
+                     -10.25, 0.3), STRIPE_DK, "body", 0, 2, outline=0)
     f.add(Geo().blob((-16.0, -6.0, 3.6), (3.2, 2.6, 3.6), p=5.0), IRON_DK, "body", 0, 3, finish="metal", outline=0.4)
     g = Geo().capsule((-13.0, -6.0, 3.0), (-9.0, -6.0, 1.0), 0.6).capsule((-9.0, -6.0, 1.0), (-6.0, -4.0, 6.4), 0.6)
     f.add(g, COAL, "body", 0, 3, outline=0.2)

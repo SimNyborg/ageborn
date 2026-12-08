@@ -60,10 +60,11 @@ BRICK_SPOT = "#9A7A71"       # a few bricks proud of the dado, a step lighter th
 CHIM_DK = "#4E4442"          # the chimney's sooty crown
 # job 2 (game scale, after wave B's review: the Keep's light split): the hall face in tone groups by bay, the upper wall
 # of the left bay lit over the right bay's wall (the shipped brick), the dado darker under the right bay, so the face
-# runs from a lit upper left to a dark lower right, 13-19 levels a step; an iron downpipe at the seam (a dark vertical
+# runs from a lit upper left to a dark lower right, 14-26 levels a step; an iron downpipe at the seam (a dark vertical
 # accent, 2.6 lu, between the third and fourth windows, from a hopper head under the corbelled band to a shoe at the
-# plinth)
-HALL_LIT = "#9F7F77"
+# plinth); the chimney's right half in shadow brick (a cel-shaded round stack)
+HALL_LIT = "#A4847C"          # about 26 levels over the hall's brick
+CHIM_SH = "#715753"          # the chimney's shadow half, about 17 levels under its brick
 
 DEPTHS = [-40, -24, -40, -24]
 HALL = (-92.0, 12.0, 78.0, 42.0)     # x, y, half length, half depth (height from the mounts)
@@ -239,6 +240,16 @@ def build(rig, M):
     g = Geo()
     cyl(g, (cx, cy, CHIM_TOP - 40), (cx, cy, CHIM_TOP - 6), 11.5, 10.2, bevel=0.6, segs=24)
     rig.part("chimupper", g, BRICK)
+    # (job 2) the chimney's light split: its right half in shadow brick, a hair proud, no line (a cel-shaded round
+    # stack; the toon light has no side, so the shaft read as one even tone); the chimney stands clear of the turret
+    # boxes
+    for joint, z0, z1, r0, r1 in (("body", hall_h - 10, CHIM_TOP - 70, 15.0, 12.6),
+                                  ("chimupper", CHIM_TOP - 70, CHIM_TOP - 40, 12.6, 11.5),
+                                  ("chimupper", CHIM_TOP - 40, CHIM_TOP - 6, 11.5, 10.2)):
+        g = Geo()
+        cyl(g, (cx, cy, z0 + 0.2), (cx, cy, z1 - 0.2), r0 + 0.14, r1 + 0.14, bevel=0.5, segs=24)
+        g.clip((cx + 1.5, 0, 0), (-1, 0, 0))
+        rig.part(joint, g, CHIM_SH, outline=0, highlight=False)
     g = Geo()
     cyl(g, (cx, cy, CHIM_TOP - 8), (cx, cy, CHIM_TOP), 12.8, 12.2, bevel=1.0, segs=24)
     rig.part("chimtop", g, BRICK_LT)
