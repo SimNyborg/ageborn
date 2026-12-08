@@ -2607,3 +2607,37 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
     slice, as Safari's fallback always had. It adds no hitch in the countdown.
   - **Pause** works during the art wait; a live match still never pauses.
+
+## Signatures drop 1 (SIG-VIEW): the tells, effects and view hooks (2026-12-08)
+
+- **Persistent tells are state, not actions.** The event mapper keeps a small per-match tracker, `SignatureState`
+  (`mapper.sig`). It records who charges, who aims at whom until when, which formations stand, each legionary's shell
+  phase and the raiders' passes.
+  - `SignatureOverlay` (`render/signatureFeel.ts`) draws from it every frame: bands, glyphs, pips, the sight line,
+    trails, poses and the weave.
+  - So no new `ViewAction` kinds were needed. One-shot tells are ordinary `sig.*` feel rules.
+- **State pips are effects at the HP bar's left end.** The charging, aiming and raid icons are a `fx.state_icon` effect
+  that the overlay places at a constant screen size. They are not drawn in `healthbars.ts`.
+  - There is one pip per unit, with priority aiming > charging > raid. It shows also before the bar appears, so a
+    raider always carries its glyph.
+- **The charge fallback is a 7° lean** (a shear about the feet), when the view has no `charge` clip. It stays with
+  Reduce motion, because it is a pose: with Reduce motion the trail goes, and the lean and the pip carry the tell.
+- **Shots on troops behind a shield.** The sim's coverage rule lowers the damage; it does not stop the shot. So the
+  projectile still lands on the covered troop (with its spark, number and stuck arrow).
+  - The glance flashes at the covering shield, and the faint arc lights over the covered troops at most once per
+    650 ms per shield.
+  - When the hit troop's own shield covered the shot (Cover itself, the testudo), the glance replaces the body spark,
+    the hit sound and the stuck arrow.
+  - Deterministically by match data, one arrow in three sticks in a legionary's shield (item 45 4.1).
+- **Formation staging.** A formation's front member keeps its depth row. Each member behind it stands 10 lu further
+  from the viewer, so the one ahead is drawn over it and the shields overlap. A member in a duel keeps the duel's row.
+- **The shell.** A testudo group fills a near row and a far row, 12 lu apart. Roles go front, side, roof.
+  - Closed legionaries gather up to 12 lu toward the group's middle, on the drawn x only.
+  - The shell's glyph and band show only while it closes or stands closed.
+- **Lite keeps tells as sprites without particles** (A18.17.1). The charge hit keeps its star, burst lines and ring;
+  the shove keeps its furrows.
+- **Sounds are A13 stand-ins** until AUDIO lands the PLAN ids. Each stand-in is listed in
+  `docs/signatures/reports/view.md`.
+- **Keyword glyphs** (`icon.kw.<family>`, 46 families) are 24 × 24 SVG path data in the class-icon style. The data is
+  in `src/visuals/effects/keywordGlyphs.ts` until the orchestrator decides where the UI should read it from (UI may not
+  import visuals).

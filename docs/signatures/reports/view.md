@@ -5,24 +5,32 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 
 ## State (keep current)
 
-- **Task 1, the effects:** done in a first pass and unit-tested. The code is `src/visuals/effects/signatureRecipes.ts`,
-  registered in `recipes.ts`, with the test `src/render/test/signaturesFx.test.ts`. Not yet judged on screen: the
-  quiet and e2e locks were held by other tracks.
+- **Task 1, the effects:** done and unit-tested. The code is `src/visuals/effects/signatureRecipes.ts`, with the test
+  `signaturesFx.test.ts`.
+  - Lite keeps the tells as sprites without particles.
+  - The keyword glyphs of all 46 families are drawn (`src/visuals/effects/keywordGlyphs.ts`, contact sheet
+    `S/sig-view/board-keyword-glyphs.png`). Where they should live for the UI is asked; see request 5.
 - **Task 2, the mapper and feel:** done and unit-tested. The code is in `render/eventMapper.ts`,
-  `render/signatureFeel.ts` and `render/feel.config.json` (the `sig.*` rules and `tuning.signatures`). The tests are
-  `src/render/test/signatures.test.ts` (22) and `src/render/test/signaturesView.test.ts` (8).
-- **Task 3, staging:** partly done.
-  - Done: the raider's weave, and the Cover and Phalanx poses through a duck-typed `setPoses` hook.
-  - Waiting: neighbouring depth rows for formation members, and the Legion's roles and gather.
-- **Task 4, icons on units:** done through the overlay. The pips are a `fx.state_icon` effect at the left end of the
-  HP bar, in the bars layer at a constant screen size. `healthbars.ts` is unchanged.
-- **Task 5, real battles:** waits for SIM M1 (`?dev=1&sig=1`).
+  `render/signatureFeel.ts` and `render/feel.config.json`.
+- **Task 3, staging:** done.
+  - Formation members stand in neighbouring depth rows.
+  - The raider weaves past shooters.
+  - A testudo group fills two rows with front, side and roof roles; its closed members gather toward the middle; role
+    poses and the lock and break one-shots play when the art has them.
+  - The Legion's own clips wait for ART.
+- **Task 4, icons on units:** done through the overlay (a `fx.state_icon` at the HP bar's left end). `healthbars.ts`
+  is unchanged.
+- **Task 5, real battles:** waits for SIM M1 and the UI's `?dev=1&sig=1`.
+- **G10:** a local dev page, `src/dev/sigfx/page.tsx` (not committed; request 4), runs the real art and battle view
+  on a scripted drop-1 stream with 10 scenes. The first capture batch is queued.
+- **G9:** a stress scene and a timing script are ready: 80 troops with every tell running, against the same troops on
+  live content. They run through `S/bin/quiet.sh` after the captures.
 - **Waiting on:**
-  - the orchestrator's approval of two shared-file diffs (see below)
+  - the orchestrator: requests 1-5
   - SIM M1 for real events
   - AUDIO's sound ids (stand-ins until then)
-  - CONTENT C1 for `contentFor({ signatures: 1 })`; tests use `src/render/test/drop1Content.ts` until then
-  - the machine locks, for the G10 boards and the G9 timing
+  - CONTENT C1 for `contentFor({ signatures: 1 })`; tests and the dev page use `src/render/test/drop1Content.ts`
+    until then
 
 ## Design of the view side
 
@@ -48,6 +56,9 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
     screen size and plays `out: 1` when they leave.
   - The same shapes are the manifest's `icon.formation.<glyph>`, `icon.state.*` and `icon.raid`, for the gallery and
     the UI. These wait for request 1.
+- **Tests:** `signatures.test.ts` (the mapper), `signaturesView.test.ts` (the overlay in BattleView),
+  `signaturesStaging.test.ts` (rows, the shell, the gather), `signaturesFx.test.ts` (the effects) and
+  `signaturesGlyphs.test.ts` (the keyword glyphs). `signaturesPoses.test.ts` (the atlas pose loops) waits for request 2.
 - **Lite and Reduce motion:** the recipes read `lite` and `reduce` from their options, like the combat recipes.
   - With Reduce motion, the overlay emits no trail.
   - The lean stays with Reduce motion: it is a pose, and together with the pip it carries the tell.
@@ -99,20 +110,25 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
    - It goes with 3 lines in `manifest.ts` (mine) that register `icon.formation.*`, `icon.state.*` and `icon.raid`.
    - It is held back until approved. The diff is at `S/sig-view/library-icons.diff`.
 2. **`src/visuals/adapters/atlas.ts` (pose loops, about 60 lines).**
-   - The pose clips ART installs (`charge`, `shield_lock`, `spear_set`, `pike_set`, `aim`, `kneel_fire`, `square`)
-     loop as the base clip while the view asks for them. The view asks through `setPoses({ stand, move })` and
-     `hasPose(name)`.
+   - The pose clips ART installs loop as the base clip while the view asks for them: `charge`, `shield_lock`,
+     `spear_set`, `pike_set`, `aim`, `kneel_fire`, `square`, and the Legion's `hold_*` and `walk_*`.
+   - The view asks through `setPoses({ stand, move })` and `hasPose`.
    - A charge is retimed at its own `gaitSpeedLuPerS`.
    - A view nobody asks plays exactly as before.
-   - The test is `src/render/test/signaturesPoses.test.ts` (4 cases).
-   - It is held back until approved. The diff is at `S/sig-view/atlas-poses.diff`, and the whole pending set is in
+   - The test is `signaturesPoses.test.ts`. The diff is at `S/sig-view/atlas-poses.diff`, with all of it in
      `S/sig-view/pending/`.
-   - Until it lands, the view uses the brief's fallback: the walk with a lean.
-3. **Sounds.**
-   - None of PLAN section 6's sound ids exists yet. The feel rules use the A13 stand-ins in the mapping table.
-   - They switch to the PLAN ids as AUDIO lands them: `charge_rise`, `shield_glance`, `armour_clink`,
-     `shield_shatter`, `aim_draw`, `warcry_*`, `raid_dash`, `plunder_coins`, `shield_lock`, `pike_set`,
-     `legion_*`, `gladius_thrust`.
+3. **A smaller, muted number** for a clinked hit and for a hit the troop's own shield covered (A18.17.3: "the clink
+   and a smaller number"; item 45 4.1: small grey numbers under the shell).
+   - `src/render/types.ts` gets a `small?` field on the `number` action.
+   - `src/render/feel/numbers.ts` draws such a label at 0.76 × its size, in a muted grey.
+   - The rest is in my own files.
+   - The diff is at `S/sig-view/small-number.diff` (it applies cleanly; tests included).
+4. **The dev page `src/dev/sigfx/page.tsx`** (commit or keep local?). It runs the real art and battle view on a
+   scripted drop-1 stream: 10 scenes, frame-exact `window.__sigfx`, and the G9 stress scenes with a `measure()`.
+5. **Where the keyword glyph data lives.** UI may import only contracts, core, content and i18n. I propose a pure-data
+   `src/core/keywordGlyphs.ts`, in the `GlyphPart` style of `core/cardClass.ts`.
+6. **Sounds.** None of PLAN section 6's sound ids exists yet. The feel rules use the A13 stand-ins in the mapping table
+   and switch to the PLAN ids as AUDIO lands them.
 
 ## Evidence
 
@@ -123,3 +139,7 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 - `618fb1e`: the drop-1 signature effects, glyphs and state icons (first pass, unit-tested).
 - `1cbe8d0`: merge main-ipy06f (0667358).
 - `9db4e7a`: the signature tells in the mapper and the battle view (state, overlay, feel rules, 30 tests).
+- `42d5940`: report.
+- `64fd6b8`: formation staging: neighbouring rows, the Legion's shell and gather.
+- `8237299`: the keyword glyphs of all 46 families.
+- `ccae508`: Lite tells without particles; three keyword glyphs redrawn.
