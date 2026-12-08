@@ -581,8 +581,8 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
 - Still to run (they wait for the e2e lock another track holds until about 22:30, then for the machine to be quiet):
   batch C2 (the final gem's screenshots, `chain-c2.sh`), batch B3 (c08892c measured against head on a quieter machine),
   and the e2e specs (`S/runtime/j4/bin/run-e2e.sh`: hud, ux, boot, flows, modes, live, onboarding, memory).
-- Checks so far: the full unit suite on 84ed537's tree 351 files, 8407 tests pass (2 skipped); app, render and ui
-  suites on c08892c 116 files, 1699 tests pass; typecheck and lint clean.
+- Checks so far: the full unit suite on d0dfaed (merged with `main-ipy06f` 0667358) 351 files, 8413 tests pass (2
+  skipped); typecheck and lint clean.
 
 ### 1. The countdown starts once the battle screen is on screen
 
@@ -711,11 +711,11 @@ frames were 1.5-3 times batch A's and erratic; head against 1ce00c3, the countdo
   after VS the decks' unit sheets go up during VS, one a frame (18 uploads, 1.4-26 ms each); the set-up frame then
   uploads 26 more, about 140 ms at CPU 1x: the opening scene's backdrop layers (three webp images, 1.2-2.1k px wide,
   65 ms), a 2048 px canvas page (47 ms), the base skin's image (11 ms), the decorations and small canvases.
-- **Next cuts, not made here** (each moves work out of the set-up frame on a phone too; for the orchestrator): upload
-  the opening scene's layers, the base skins and the canvas pages during VS, one a frame, as the unit sheets already
-  are (visuals: the provider's warm-up and `gpuUpload.ts`); run `warmCollapse` in an idle callback after the opening
-  instead of with the first base view (its job is to have the collapse compiled before a base falls, minutes later);
-  the HUD's first-render label fits.
+- **The next cut, not made here** (for the orchestrator): upload the opening scene's layers, the base skins and the
+  canvas pages during VS, one a frame, as the unit sheets already are (visuals: the provider's warm-up and
+  `gpuUpload.ts`); that moves the set-up frame's biggest script cost into VS's frames, on a phone too. `warmCollapse`
+  is best left where it is: the set-up frame holds the screen anyway, and an idle callback would run it at its
+  timeout in the battle (Chromium leaves a battle no idle time, job 3), a hitch in play instead.
 
 #### The change (84ed537, fc37233)
 
