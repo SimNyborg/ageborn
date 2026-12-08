@@ -1834,9 +1834,9 @@ free of RUNTIME's batch.)
 - **S1:** none.
 - **S2 (WORLD-C, a later wave):**
   1. **The Bunker** (3.43, art columns 3.48) is the weakest base of the four waves. Its bays read as a step on a large
-     grey mass. It needs a turned form: a lit and a shadowed face on each block, like the Keep's 25-40 levels. It also
-     needs one value anchor between the turrets, such as a dark recessed bay or a painted unit marking, so it can
-     approach the 3.8 the bases are held to in spirit.
+     grey mass. It needs a turned form: a lit and a shadowed face on each block, with tone groups 25-40 levels apart in
+     fill, as WORLD-C's own forts use. It also needs one value anchor between the turrets, such as a dark recessed bay
+     or a painted unit marking, so it can approach the 3.8 the bases are held to in spirit.
   2. **The three traps** (3.26, art columns 3.32), as in wave B: the Tripwire Charge's burst, the mine plates and the
      coil read at x2, not at 1x in a phone battle. Each needs a value step at the size of the Recruiting Depot's roof.
 - **Nits:**
