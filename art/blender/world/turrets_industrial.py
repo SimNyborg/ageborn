@@ -18,8 +18,12 @@ import math
 from ageborn_art import face as F
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import kit_wc as KC
+from world import look_world as LW
 from world.common import TURRET_YAW, box, cyl, muzzle_flash, pennant, smoke_puff, turret_module
 
 IRON = "#5B6168"
@@ -163,8 +167,18 @@ def sandbags(rig, joint, r=17.0, rows=2, color=SAND, team_tarp=False):
 
 
 # -- Gatling Gun: a crank-fed six-barrel gun with a hopper on a riveted pedestal -------------------
+# World wave C (the detail standard; opted in below with look_world): the works plinth a value step below the head
+# (kit_wc.works_plinth_wc: dark brick in long courses with soft joints, the cap plate in team-dark, the hazard edge its
+# one bright coping); the receiver in two tones (team-dark bands at its breech
+# and muzzle ends, the drum in team-dark: team area kept); the hopper's lid band in team-dark; the barrel cluster held
+# by a bright steel band at the muzzle and a copper band at its middle (the gun's business end reads at game scale);
+# the two-tone pennant (kit_wa).
+GG_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", BRASS: "bronze", BRASS_LT: "bronze",
+            COPPER: "bronze", WOOD: "wood", KC.BRICK_DK: "stone", "team": "iron"}
+
+
 def gatling_build(rig):
-    works_plinth(rig, r=16.0, h=6.0)
+    KC.works_plinth_wc(rig, r=16.0, h=6.0, seed=2, sign_big=True)
     g = Geo()   # a heap of spent brass casings on the plinth
     for dx, dy, a in ((9.0, -6.0, 20), (11.0, -4.4, -40), (8.4, -3.6, 70), (12.4, -7.0, 5)):
         t = math.radians(a)
@@ -178,17 +192,25 @@ def gatling_build(rig):
         t = math.radians(a)
         g.sphere((6.9 * math.cos(t), 6.9 * math.sin(t) * 0.9, 7.4), 0.8, cuts=2)
     rig.part("mount", g, BRASS_LT, finish="metal", outline=0)
-    pennant(rig, "mount", -14, 6, 5, h=30, pole=IRON_DK, finial=BRASS_LT)
+    KW.pennant(rig, "mount", -14, 6, 5, h=30, pole=IRON_DK, finial=BRASS_LT, tie="pole")
     # head: yoke, the gun on a joint (barrels on their own spinning joint)
     g = Geo()
     box(g, (0, 0, 15.5), (5, 6.5, 2.0), p=5)
     for y in (-6.2, 6.2):
         box(g, (0, y, 18.5), (2.4, 0.9, 4.4), p=4)
     rig.part("head", g, IRON_DK, finish="metal")
+    g = Geo()   # the trunnion bolts through the yoke's cheeks
+    for y in (-7.2, 7.2):
+        cyl(g, (0, y, 20.0), (0, y * 1.12, 20.0), 1.5, bevel=0.3, segs=12)
+    rig.part("head", g, BRASS_LT, finish="metal", outline=0.3)
     rig.joint("gun", "head", (0, 0, 20))
     g = Geo()   # the team-painted receiver housing and the breech drum
     cyl(g, (-9, 0, 20.5), (4, 0, 20.5), 4.6, bevel=0.8, segs=18)
     rig.part("gun", g, team=True)
+    g = Geo()   # (two tones: team-dark bands at the breech and the muzzle end, over the team housing)
+    cyl(g, (-9.0, 0, 20.5), (-7.4, 0, 20.5), 4.78, bevel=0.5, segs=18)
+    cyl(g, (2.8, 0, 20.5), (4.0, 0, 20.5), 4.78, bevel=0.4, segs=18)
+    look.team_part(rig, "gun", g, outline=0.4)
     g = Geo()
     cyl(g, (-6, 0, 20.5), (-4.6, 0, 20.5), 4.9, bevel=0.2, segs=18)
     cyl(g, (1, 0, 20.5), (2.4, 0, 20.5), 4.9, bevel=0.2, segs=18)
@@ -201,19 +223,22 @@ def gatling_build(rig):
     rig.part("crank", g, IRON_DK, finish="metal", outline=0.4)
     g = Geo().capsule((-10.5, -9.4, 16.5), (-10.5, -11.4, 16.5), 1.3)
     rig.part("crank", g, WOOD, outline=0.4)
-    # a round team ammo drum on the far side and an ejected casing (hidden)
+    # a round ammo drum on the far side in team-dark, and an ejected casing (hidden)
     g = Geo()
     cyl(g, (-3.0, 5.0, 24.0), (-3.0, 8.4, 24.0), 5.4, bevel=0.6, segs=20)
-    rig.part("gun", g, team=True)
+    look.team_part(rig, "gun", g)
     rig.joint("casing", "gun", (-4.0, -4.0, 18.0), hidden=True)
     g = Geo().capsule((-4.0, -5.0, 18.0), (-4.0, -5.0, 15.6), 0.8)
     rig.part("casing", g, SHELL_BRASS, finish="metal", outline=0.4)
     g = Geo()   # the gravity hopper on top
     box(g, (-1.0, 0, 28.0), (3.6, 2.4, 5.2), p=4, taper=(0.8, 1.1))
     rig.part("gun", g, team=True, outline=0.5)                 # a team-painted hopper
+    g = Geo()   # its lid band in team-dark
+    box(g, (-1.0, 0, 32.4), (3.95, 2.75, 0.95), p=4, cuts=2)
+    look.team_part(rig, "gun", g, outline=0.3)
     g = Geo()
-    for z in (26.0, 29.0, 32.0):
-        cyl(g, (-3.0, -2.4, z), (1.0, -2.4, z), 0.7, bevel=0.1, segs=8)
+    for z in (25.6, 29.2):
+        cyl(g, (-3.2, -2.5, z), (1.2, -2.5, z), 0.8, bevel=0.15, segs=8)
     rig.part("gun", g, BRASS_LT, finish="metal", outline=0)
     rig.joint("barrels", "gun", (4, 0, 20.5))
     g = Geo()
@@ -222,10 +247,13 @@ def gatling_build(rig):
         dy, dz = 2.3 * math.cos(a), 2.3 * math.sin(a)
         cyl(g, (4, dy, 20.5 + dz), (27, dy, 20.5 + dz), 0.95, bevel=0.1, segs=10)
     rig.part("barrels", g, IRON_DK, finish="metal", outline=0.4)
-    g = Geo()
-    for x in (12.0, 24.0):
-        cyl(g, (x, 0, 20.5), (x + 1.6, 0, 20.5), 3.7, bevel=0.3, segs=18)
+    g = Geo()   # the copper middle band, and the cluster's rear clamp
+    cyl(g, (13.4, 0, 20.5), (15.2, 0, 20.5), 3.75, bevel=0.3, segs=18)
+    cyl(g, (5.2, 0, 20.5), (6.6, 0, 20.5), 3.7, bevel=0.3, segs=18)
     rig.part("barrels", g, COPPER, finish="metal", outline=0.4)
+    g = Geo()   # the bright steel muzzle band (light on the dark barrels: the business end)
+    cyl(g, (23.8, 0, 20.5), (26.0, 0, 20.5), 3.85, bevel=0.4, segs=18)
+    rig.part("barrels", g, KC.STEEL, finish="metal", outline=0.4)
     muzzle_flash(rig, "gun", (27.5, 0, 20.5), 0.9)
     smoke_puff(rig, "gun", (29, 0, 21.5), 0.55)
 
@@ -257,24 +285,82 @@ GATLING_OVERLAYS = {"fire": {
 
 
 # -- Mortar Pit: a wide ring of sandbags round a short, fat tube on a base plate ----------------------
+# World wave C (the detail standard; opted in below): the sandbags in two tones (the top row a lit khaki over a darker
+# lower row: a lit top and a dark underside) with tied ends, the team tarp roll bound with team-dark lashings (two
+# tones, team area kept); the tube slimmer so it reads as a tube from the side (the shipped tube was as wide as it
+# was long and read as a tyre), a reinforcing ring with a bright steel lip round a dark bore at the muzzle (its tip, the
+# muzzle anchor, unchanged), the team band and a team-dark ring behind it; the crate with iron corners and a
+# two-tone lid; the shells' brass fuses; the two-tone pennant (kit_wa).
 PIT_ANG = 50.0
 PIT_L = 13.0
+KHAKI_DK = "#968A6C"        # the lower row of sandbags: a step below the lit top row (SAND)
+TIE = "#7C7058"
+FLOOR = "#6F665A"
+MP_KINDS = {SAND: "cloth", KHAKI_DK: "cloth", TIE: "cloth", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron",
+            KC.STEEL: "iron", WOOD: "wood", LEATHER: "leather", SKIN: "skin", COPPER: "bronze", BRASS_LT: "bronze",
+            FLOOR: "stone", "team": "cloth"}
+
+
+def sandbags_wc(rig, joint, r=17.0, rows=2, gap=(1, 2, 3)):
+    """`sandbags` (the same bags, the same ring) in two tones: the lower row darker, the top row a lit khaki, each bag
+    with tied ends; the top row open in front of the tube (`gap`: the bags left out), so the tube and its bipod show
+    from the side (behind two rows the tube read as a ring); the team tarp moved onto the left front bags, bound with
+    three team-dark lashings."""
+    rows_g = [Geo() for _ in range(rows)]
+    ties = Geo()
+    for row in range(rows):
+        n = 7
+        for k in range(n):
+            if row == 1 and k in gap:
+                continue
+            a = math.pi * (0.1 + 0.8 * k / (n - 1)) + (0.06 if row % 2 else 0)
+            x, y = r * math.cos(a) * 0.9, -r * math.sin(a) * 0.55 + 2
+            rows_g[row].blob((x, y, 3 + row * 5), (5.4, 4.0, 3.0), p=2.6, rot=(0, 0, math.degrees(-a) + 90))
+            # the tied ends: a pinched knot at each end of the bag, along the ring
+            ta = math.radians(math.degrees(-a) + 90)
+            for s_ in (-1, 1):
+                tx, ty = x + s_ * 5.2 * math.cos(ta), y + s_ * 5.2 * math.sin(ta)
+                ties.blob((tx, ty, 3 + row * 5 + 0.4), (1.2, 1.4, 1.5), p=2.2)
+    rows_g[0].blob((0, 6, 4), (r * 0.9, 6, 4), p=3)
+    rig.part(joint, rows_g[0], KHAKI_DK, finish="hair")
+    for g in rows_g[1:]:
+        rig.part(joint, g, SAND, finish="hair")
+    rig.part(joint, ties, TIE, outline=0.3)
+    g = Geo()   # a team tarpaulin thrown over the left front sandbags
+    for k in range(5):
+        a = math.pi * (0.58 + 0.34 * k / 4)
+        x, y = r * math.cos(a) * 0.9, -r * math.sin(a) * 0.55 + 1.2
+        g.blob((x, y, 9.5), (6.3, 4.5, 2.75), p=2.6, rot=(0, 0, math.degrees(-a) + 90))
+    rig.part(joint, g, team=True, outline=0.5)
+    g = Geo()   # the lashings round the roll (team-dark: the tarp in two tones)
+    for a in (0.645, 0.75, 0.855):
+        a *= math.pi
+        x, y = r * math.cos(a) * 0.9, -r * math.sin(a) * 0.55 + 1.2
+        g.blob((x, y, 9.6), (1.1, 4.85, 3.1), p=2.4, rot=(0, 0, math.degrees(-a) + 90))
+    look.team_part(rig, joint, g, outline=0.3)
 
 
 def pit_build(rig):
     g = Geo()
     cyl(g, (0, 2, 0), (0, 2, 3), 17.5, 16.5, bevel=0.8, segs=24, squash=(1.0, 0.75))
-    rig.part("mount", g, "#6F665A")
-    sandbags(rig, "head", r=20.0, rows=2, team_tarp=True)   # the ring is part of the head: squat and wide
-    pennant(rig, "mount", -15, 7, 8, h=28, pole=IRON_DK, finial=BRASS_LT)
+    rig.part("mount", g, FLOOR)
+    sandbags_wc(rig, "head", r=20.0, rows=2)   # the ring is part of the head: squat and wide
+    KW.pennant(rig, "mount", -15, 7, 8, h=28, pole=IRON_DK, finial=BRASS_LT, tie="pole")
     g = Geo()   # an ammo crate with a team lid behind the pit
     box(g, (-13.0, -8.0, 4.4), (5.2, 3.6, 3.6), p=5)
     rig.part("mount", g, WOOD)
     g = Geo()
     box(g, (-13.0, -8.0, 8.6), (5.8, 4.2, 1.2), p=5)
     rig.part("mount", g, team=True, outline=0.5)
+    g = Geo()   # the lid's front edge in team-dark (two tones)
+    box(g, (-13.0, -12.0, 8.3), (5.85, 0.45, 0.95), p=4, cuts=2)
+    look.team_part(rig, "mount", g, outline=0)
+    g = Geo()   # iron corner straps on the crate
+    for dx in (-4.6, 4.6):
+        box(g, (-13.0 + dx, -8.0, 4.4), (0.8, 3.75, 3.75), p=4, cuts=2)
+    rig.part("mount", g, IRON_DK, finish="metal", outline=0.3)
     g = Geo()
-    for dx in (-3.4, 0.0, 3.4):
+    for dx in (-1.7, 1.7):
         box(g, (-13.0 + dx, -11.7, 4.4), (0.9, 0.3, 3.2), p=4, cuts=2)
     rig.part("mount", g, STRIPE_DK, outline=0, highlight=False)
     g = Geo()   # shells stacked by the tube
@@ -284,7 +370,7 @@ def pit_build(rig):
     g = Geo()
     for dx, dy in ((9, 6), (12, 3.6)):
         g.sphere((dx, dy, 9.4), 1.2, cuts=2)
-    rig.part("mount", g, COPPER, finish="metal", outline=0.3)
+    rig.part("mount", g, BRASS_LT, finish="metal", outline=0.3)
     # head: base plate, bipod and the tube pointing up and forward
     g = Geo()
     cyl(g, (0, 0, 3.0), (0, 0, 5.0), 8.0, bevel=0.4, segs=18, squash=(1.0, 0.7))
@@ -293,17 +379,23 @@ def pit_build(rig):
     ang = math.radians(PIT_ANG)
     ux, uz = math.cos(ang), math.sin(ang)
     L = PIT_L
-    g = Geo()
-    cyl(g, (0, 0, 6), (ux * L, 0, 6 + uz * L), 5.6, 5.2, bevel=0.6, segs=18)
+    at = lambda t: (ux * t, 0, 6 + uz * t)      # noqa: E731  (a point along the tube's axis)
+    g = Geo()   # (a lighter iron than the pit's dark khaki behind it, so the tube reads against it)
+    cyl(g, at(-1.0), at(L), 4.3, 3.9, bevel=0.6, segs=18)
+    rig.part("gun", g, IRON_LT, finish="metal")
+    g = Geo()   # the reinforcing ring at the muzzle, its mouth a bright steel lip round the dark bore
+    cyl(g, at(L - 2.6), at(L - 0.2), 4.75, bevel=0.6, segs=18)
     rig.part("gun", g, IRON, finish="metal")
     g = Geo()
-    cyl(g, (ux * (L - 3), 0, 6 + uz * (L - 3)), (ux * (L + 0.5), 0, 6 + uz * (L + 0.5)), 6.3, bevel=0.6, segs=18)
-    rig.part("gun", g, IRON_DK, finish="metal")
+    cyl(g, at(L - 0.4), at(L + 0.5), 4.95, bevel=0.35, segs=18)
+    rig.part("gun", g, KC.STEEL, finish="metal", outline=0.4)
     g = Geo()
-    cyl(g, (ux * 5, 0, 6 + uz * 5), (ux * 8, 0, 6 + uz * 8), 5.9, bevel=0.3, segs=18)
+    cyl(g, at(4.6), at(8.2), 4.55, bevel=0.3, segs=18)
     rig.part("gun", g, team=True, outline=0.4)
-    g = Geo().lathe([(0, -0.2), (4.2, -0.2), (4.2, 0.4), (0, 0.4)], (ux * (L + 0.6), 0, 6 + uz * (L + 0.6)),
-                    (ux * (L + 1.6), 0, 6 + uz * (L + 1.6)), segs=14)
+    g = Geo()   # (two tones: a team-dark ring behind the team band)
+    cyl(g, at(3.4), at(4.7), 4.6, bevel=0.3, segs=18)
+    look.team_part(rig, "gun", g, outline=0.3)
+    g = Geo().lathe([(0, -0.2), (3.3, -0.2), (3.3, 0.4), (0, 0.4)], at(L + 0.6), at(L + 1.6), segs=14)
     rig.part("gun", g, BORE, outline=0)
     # the loader crouched behind the tube with a shell (hidden once it is dropped in)
     hand = crewman(rig, "head", (-12.5, 3.0, 8.0), name="crew", k=1.12)
@@ -311,7 +403,7 @@ def pit_build(rig):
     g = Geo().capsule((hand[0], hand[1] - 3.0, hand[2] - 2.0), (hand[0], hand[1] - 3.0, hand[2] + 4.0), 2.0)
     rig.part("shell", g, IRON_DK, finish="metal", outline=0.5)
     g = Geo().sphere((hand[0], hand[1] - 3.0, hand[2] + 4.4), 1.6, cuts=2)
-    rig.part("shell", g, COPPER, finish="metal", outline=0.3)
+    rig.part("shell", g, BRASS_LT, finish="metal", outline=0.3)
     g = Geo()   # bipod
     for y in (-4.5, 4.5):
         g.capsule((ux * 9, 0, 6 + uz * 9), (13.0, y * 1.4, 3.0), 0.9)
@@ -696,3 +788,8 @@ TURRETS = [
                   hammer_build, hammer_idle, hammer_fire, aim=(0, 0), fire_kind="slam", idle_frames=6,
                   overlays=HAMMER_OVERLAYS),
 ]
+
+# world wave C: the items brought to the detail standard (look_world.opt_in; the others render as before). The
+# Industrial turrets are team-heavy (25-42% of the silhouette): the finish highlight at most 1.6 (COMMON lesson 1)
+LW.opt_in(TURRETS[0], GG_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[1], MP_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)

@@ -13,9 +13,16 @@ Treasury ("steam mill"): sacks of grain and a coal cart (1), a steam mill engine
 a belt (2), its stack and a brass-banded strongbox (3).
 """
 import math
+import random
 
+from ageborn_art import face as F
+from ageborn_art import kit_industrial as KI
+from ageborn_art import kit_medieval as K
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KWA
+from world import look_world as LW
 from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, platform, rubble, window
 
 BRICK = "#8A6A63"
@@ -43,6 +50,15 @@ DIAL = "#FBF5E2"
 CRACK = "#4A3A36"
 GOLD = "#D4A437"
 
+# world wave C (the detail standard): the hall's face in brick tone groups (a lit upper wall and lit pilasters over a
+# darker dado: the face's lit side and shadow side, 18-23 levels apart), cream-brick arches with stone keystones, a
+# stone sill course and a corbelled band, scattered bricks in the dado, cogs on the team sign; calm brick panels at
+# low contrast where the turret boxes are (the clock tower)
+CREAM_BRICK = "#C9B79C"      # the window arches (polychrome brick, a Victorian works hall)
+BRICK_PANEL = "#937269"      # the tower's recessed panels: about 9 levels under its pilasters (calm, not plain)
+BRICK_SPOT = "#9A7A71"       # a few bricks proud of the dado, a step lighter than it
+CHIM_DK = "#4E4442"          # the chimney's sooty crown
+
 DEPTHS = [-40, -24, -40, -24]
 HALL = (-92.0, 12.0, 78.0, 42.0)     # x, y, half length, half depth (height from the mounts)
 TW = (-6.0, -19.0, 17.0)             # clock tower: x, y, half size
@@ -58,6 +74,115 @@ def courses(rig, joint, x0, x1, y, z0, z1, step=10.0, color=BRICK_DK):
         box(g, ((x0 + x1) / 2, y, z), ((x1 - x0) / 2, 0.8, 0.6), p=4, cuts=2)
         z += step
     rig.part(joint, g, color, outline=0, highlight=False)
+
+
+def _boxes(M):
+    """The four turret boxes in character space (x0, x1, z0, z1): 45 lu either side of a mount and 75 lu up (waves A
+    and B: a calm field behind each turret)."""
+    return [(m[0] - 45.0, m[0] + 45.0, m[2] - 6.0, m[2] + 75.0) for m in M]
+
+
+def _free(boxes, x0, x1, z0, z1, pad=1.0):
+    return not any(x1 > a - pad and x0 < b + pad and z1 > c - pad and z0 < d + pad for a, b, c, d in boxes)
+
+
+WIN_X = (-150.0, -126.0, -102.0, -78.0)
+
+
+def hall_face(rig, M, hx, hy, hl, hd, hall_h):
+    """The hall's front face (y = hy - hd) at the detail standard (world wave C): a darker dado under a stone sill
+    course and a lit upper wall (the face's light split: lit above, a core shadow down the lower courses, 23 levels
+    apart), a corbelled brick band in two steps under the team sign, lit pilasters at the corner and beside the gate
+    bay, and a few bricks proud of the dado in loose staggered pairs (never in rows: rows of small bricks read as
+    dashes), all outside the turret boxes. It replaces the shipped thin course lines every 10 lu (they read as
+    stripes)."""
+    boxes = _boxes(M)
+    fy = hy - hd
+    x0, x1 = hx - hl + 3.0, -57.0
+    g = Geo()                                                   # the dado (z 10-40)
+    box(g, ((x0 + x1) / 2, fy - 0.2, 25.0), ((x1 - x0) / 2, 0.55, 15.0), p=6, cuts=2)
+    rig.part("body", g, BRICK_DK, outline=0)
+    g = Geo()                                                   # the sill course under the windows
+    box(g, ((x0 + x1) / 2 + 0.5, fy - 0.9, 41.5), ((x1 - x0) / 2 - 3.0, 1.1, 2.0), p=6, cuts=2)
+    rig.part("body", g, STONE, outline=0.4)
+    g = Geo()                                                   # the corbelled band under the sign
+    xa, xb = hx - hl + 6, hx + hl - 26
+    box(g, ((xa + xb) / 2, fy - 0.45, 90.4), ((xb - xa) / 2, 0.6, 1.5), p=6, cuts=2)
+    box(g, ((xa + xb) / 2, fy - 0.95, 94.2), ((xb - xa) / 2 + 1.0, 1.1, 2.2), p=6, cuts=2)
+    rig.part("body", g, BRICK_LT, outline=0.4)
+    g = Geo()                                                   # the pilasters (lit brick, proud of the wall)
+    for xc, w in ((-163.5, 7.0), (-64.5, 7.0)):
+        box(g, (xc, fy - 0.6, 49.0), (w / 2, 1.4, 39.0), p=6, cuts=2)
+    rig.part("body", g, BRICK_LT, outline=0.4)
+    rnd = random.Random(23)
+    g = Geo()                                                   # bricks proud of the dado, in staggered pairs
+    for xc in WIN_X:
+        for zc in (17.0, 31.0):
+            bx = xc + rnd.uniform(-6.0, 6.0)
+            bz = zc + rnd.uniform(-2.5, 2.5)
+            if not _free(boxes, bx - 7, bx + 7, bz - 3, bz + 3):
+                continue
+            for dx, dz in ((0.0, 0.0), (3.4 * (1 if rnd.random() < 0.5 else -1), 3.0)):
+                box(g, (bx + dx, fy - 0.95, bz + dz), (2.9, 0.45, 1.25), p=4, cuts=2)
+    rig.part("body", g, BRICK, outline=0)
+
+
+def arches_wc(rig, fy):
+    """Polychrome window heads: a cream-brick arch band over each arched window (radii 8.2 to 11.0 about the arch's
+    centre) and a stone keystone. They replace the shipped pale lintel blocks (which read as dashes)."""
+    g, k_ = Geo(), Geo()
+    for x in WIN_X:
+        zc = 70.0
+        for i in range(12):
+            a0, a1 = math.pi * i / 12, math.pi * (i + 1) / 12
+            pts = [(x + 11.0 * math.cos(a0), zc + 11.0 * math.sin(a0)), (x + 8.2 * math.cos(a0), zc + 8.2 * math.sin(a0)),
+                   (x + 8.2 * math.cos(a1), zc + 8.2 * math.sin(a1)), (x + 11.0 * math.cos(a1), zc + 11.0 * math.sin(a1))]
+            g.slab(pts, fy - 0.9, 1.4)
+        k_.slab([(x - 1.7, zc + 7.6), (x + 1.7, zc + 7.6), (x + 2.4, zc + 12.4), (x - 2.4, zc + 12.4)], fy - 1.3, 2.0)
+    rig.part("body", g, CREAM_BRICK, outline=0.3)
+    rig.part("body", k_, STONE, outline=0.4)
+
+
+def sign_wc(rig, hx, hy, hl, hd, hall_h, sf):
+    """The team sign in two tones (team-dark bands along its top and foot) with a cream cog at each end, in place of
+    the shipped row of small cream plates (they read as dots)."""
+    fy = hy - hd
+    xa, xb = hx - hl + 6, hx + hl - 26
+    g = Geo()
+    for z0, z1 in ((hall_h - 8.5, hall_h - 7.0), (hall_h - 21.0, hall_h - 19.5)):
+        g.slab([(xa, z1), (xb, z1), (xb, z0), (xa, z0)], fy - 1.85, 0.3)
+    look.team_part(rig, "body", g, outline=0)
+    g = Geo()
+    for x in (xa + 9.0, xb - 9.0):
+        KI.cog(sf, g, K.scr(sf, (x, fy - 2.0, hall_h - 14.0)), s=1.45)
+    rig.part("body", g, CREAM, highlight=False, outline=0)
+
+
+def gate_wc(rig, fy):
+    """The gate: a stone keystone over the arch, iron strap hinges across both leaves and brass ring pulls."""
+    g = Geo().slab([(-42.6, 39.0), (-37.4, 39.0), (-36.4, 47.0), (-43.6, 47.0)], fy - 1.6, 2.2)
+    rig.part("body", g, STONE, outline=0.4)
+    g = Geo()
+    for z in (9.0, 28.0):
+        for s_ in (-1, 1):
+            box(g, (-40.0 + s_ * 6.4, fy - 3.9, z), (5.0, 0.4, 1.2), p=4, cuts=2)
+    rig.part("body", g, IRON_DK, finish="metal", outline=0.3)
+    g = Geo()
+    for x in (-43.2, -36.8):
+        g.lathe([(1.3, -0.35), (2.0, 0.0), (1.3, 0.35), (0.9, 0.0)], (x, fy - 4.2, 18.0), (x, fy - 4.25, 18.0), segs=14)
+    rig.part("body", g, BRASS_LT, finish="metal", outline=0.3)
+
+
+def tower_panels_wc(rig, tx, ty, th, tower_h):
+    """The clock tower stands in two turret boxes, so it stays calm, not plain (wave B's S2-2): recessed brick panels
+    about 9 levels under the tower's own brick between its string courses, no lines and no stone dashes (the shipped
+    quoins and course lines read as a row of pale studs and stripes)."""
+    g = Geo()
+    for z0, z1 in ((9.0, 86.0), (97.0, 131.0)):
+        zc = (z0 + z1) / 2
+        k = 1.05 - 0.1 * zc / tower_h
+        box(g, (tx, ty - th * k - 0.15, zc), (th * k - 4.6, 0.7, (z1 - z0) / 2), p=6, cuts=2)
+    rig.part("body", g, BRICK_PANEL, outline=0, highlight=False)
 
 
 def build(rig, M):
@@ -87,6 +212,12 @@ def build(rig, M):
     g = Geo()
     cyl(g, (cx, cy, CHIM_TOP - 0.5), (cx, cy, CHIM_TOP + 0.4), 9.6, bevel=0.2, segs=20)
     rig.part("chimtop", g, COAL, outline=0, highlight=False)
+    g = Geo()   # the crown corbelled out in two steps under the cap, its top course sooty
+    cyl(g, (cx, cy, CHIM_TOP - 15.0), (cx, cy, CHIM_TOP - 11.0), 11.4, bevel=0.6, segs=24)
+    rig.part("chimupper", g, BRICK_LT)
+    g = Geo()
+    cyl(g, (cx, cy, CHIM_TOP - 11.2), (cx, cy, CHIM_TOP - 8.2), 12.2, bevel=0.5, segs=24)
+    rig.part("chimtop", g, CHIM_DK)
     g = Geo()   # a soft smoke plume leaving the chimney (the code adds rising puffs on top)
     for dx, dz, r in ((0, 6, 8.0), (-7, 14, 7.0), (-16, 20, 6.4), (-26, 24, 5.4), (-36, 26, 4.4)):
         g.sphere((cx + dx, cy - 2, CHIM_TOP + dz), r, cuts=4)
@@ -109,7 +240,7 @@ def build(rig, M):
     g = Geo()
     box(g, (hx, hy, 5.0), (hl + 2, hd + 2, 5.0), p=6)
     rig.part("body", g, STONE_DK)
-    courses(rig, "body", hx - hl + 2, hx + hl - 2, hy - hd - 0.4, 10.0, hall_h - 12)
+    hall_face(rig, M, hx, hy, hl, hd, hall_h)
     g = Geo()   # the roof: a stone cornice and a low slate hip
     box(g, (hx, hy, hall_h - 2.0), (hl + 3, hd + 3, 3.0), p=6)
     rig.part("body", g, STONE)
@@ -135,11 +266,9 @@ def build(rig, M):
     g = Geo()   # the team sign band under the cornice
     g.slab([(hx - hl + 6, hall_h - 7), (hx + hl - 26, hall_h - 7), (hx + hl - 26, hall_h - 21),
             (hx - hl + 6, hall_h - 21)], hy - hd - 1.0, 1.4)
+    sf = F.Face(rig, "body", [g], yaw_deg=BASE_YAW)       # (before the part: rig.part consumes the geometry)
     rig.part("body", g, team=True)
-    g = Geo()
-    for x in range(int(hx - hl + 14), int(hx + hl - 30), 16):
-        box(g, (x, hy - hd - 2.0, hall_h - 14), (4.0, 0.6, 3.0), p=4, cuts=2)
-    rig.part("body", g, CREAM, outline=0.3)
+    sign_wc(rig, hx, hy, hl, hd, hall_h, sf)
     for i, x in enumerate((-150.0, -126.0, -102.0, -78.0)):
         window(rig, "body", x, hy - hd - 0.4, 60.0, 14, 34, glow_hex=WINDOW, frame=STONE_DK)
         g = Geo()   # the furnace glare in the lower panes
@@ -151,10 +280,7 @@ def build(rig, M):
         box(g, (x, hy - hd - 1.4, 70.0), (6.6, 0.4, 0.5), p=4, cuts=2)
         rig.part("body", g, IRON_DK, outline=0, highlight=False)
     window(rig, "brokenwin", -102.0, hy - hd - 1.8, 60.0, 14, 34, glow_hex="#2E2826", frame=STONE_DK)
-    g = Geo()
-    for x in (-150.0, -126.0, -102.0, -78.0):
-        box(g, (x, hy - hd - 1.2, 80.0), (9.0, 1.6, 2.0), p=5)   # lintels
-    rig.part("body", g, STONE, outline=0.4)
+    arches_wc(rig, hy - hd)
     # the iron gate with rivets and a stone arch
     g = Geo()
     box(g, (-40.0, hy - hd - 1.0, 22.0), (15.0, 1.6, 22.0), p=6)
@@ -168,20 +294,17 @@ def build(rig, M):
             g.sphere((x, hy - hd - 3.8, z), 0.9, cuts=2)
     box(g, (-40.0, hy - hd - 3.4, 19.0), (0.5, 0.5, 18.0), p=4, cuts=2)
     rig.part("body", g, IRON_LT, finish="metal", outline=0)
+    gate_wc(rig, hy - hd)
 
     # -- the clock tower at the lane edge ------------------------------------------------------
     g = Geo()
     box(g, (tx, ty, tower_h / 2), (th, th, tower_h / 2), p=7, taper=(1.05, 0.95))
     rig.part("body", g, BRICK_LT)
-    courses(rig, "body", tx - th + 1, tx + th - 1, ty - th - 0.2, 6.0, tower_h - 4, step=9.0)
     g = Geo()
     for z in (4.0, 92.0, tower_h - 30):
         box(g, (tx, ty, z), (th + 2.0, th + 2.0, 2.4), p=5)
-    for sx in (-1, 1):   # stone quoins on the corners
-        for k in range(int(tower_h // 16)):
-            z = 10 + k * 16
-            box(g, (tx + sx * (th - 1.5), ty - th - 0.4, z), (2.6, 1.2, 3.4 if k % 2 else 2.6), p=5, cuts=2)
     rig.part("body", g, STONE, outline=0.4)
+    tower_panels_wc(rig, tx, ty, th, tower_h)
     # the clock face
     # the clock face: about twice the area it was, a bright cream dial in a brass rim with a
     # stone surround that overhangs the tower a little, bold hour marks and hands
@@ -214,6 +337,9 @@ def build(rig, M):
     g = Geo()
     box(g, (tx, ty, tower_h - 12.0), (th + 3.0, th + 3.0, 7.0), p=6, taper=(1.0, 1.08))
     rig.part("body", g, team=True)
+    g = Geo()   # (two tones: a team-dark band at the cap's foot)
+    box(g, (tx, ty, tower_h - 17.4), (th + 3.25, th + 3.25, 1.6), p=6, cuts=2)
+    look.team_part(rig, "body", g, outline=0)
     g = Geo()
     for sx in (-1, 0, 1):
         box(g, (tx + sx * 9.0, ty - th - 3.2, tower_h - 12.0), (2.4, 0.6, 4.4), p=4, cuts=2)
@@ -243,6 +369,9 @@ def build(rig, M):
     g = Geo()
     box(g, (x3 - 2, y3 - 5.4, top - 5.0), (24.0, 1.2, 3.0), p=4, cuts=2)
     rig.part("body", g, team=True, outline=0.4)
+    g = Geo()
+    box(g, (x3 - 2, y3 - 6.65, top - 6.9), (24.1, 0.3, 1.0), p=4, cuts=1)
+    look.team_part(rig, "body", g, outline=0)
     g = Geo()   # the boom: a lattice girder reaching back, a pulley, the chain and a crate
     bx0, bz0 = x3 - 26.0, top + 2.0
     bx1, bz1 = bx0 - 76.0, top + 18.0
@@ -487,3 +616,12 @@ MODULE = base_module(
     smoke=[(_smoke_top(), 0), ((-100.0, -30.0, 90.0), 2), ((-6.0, -36.0, 150.0), 3)],
     horn=(-100, 360), yaw=BASE_YAW,
 )
+
+# world wave C (the detail standard; look_world.opt_in, with waves A and B's lessons from the start): the brick, slate
+# and stone take no material kind (at 1.025 px/lu drawn 1.79x a fine breakup turns to grain; the brick's material is
+# its tone groups, the arches, the sill course, the corbels and the scattered bricks), the small iron, brass, copper,
+# timber and sacks take theirs; a lit top and a dark underside on every course, the finish highlight 2.0
+IND_BASE_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", BRASS: "bronze", BRASS_LT: "bronze",
+                  COPPER: "bronze", GOLD: "gold", WOOD: "wood", SACK: "cloth", "#5A4A3E": "leather"}
+LW.opt_in(MODULE, IND_BASE_KINDS, highlight=2.0,
+          shade=dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76))
