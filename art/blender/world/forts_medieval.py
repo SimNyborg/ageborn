@@ -220,14 +220,14 @@ LW.opt_in(SHIELD_BARRICADE, SB_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={
 
 # ================================================================================ Longbow Tower (tower)
 # (job 2, S1-a: the Keep's light split) the courses in three tone groups, bottom up: the upper two lit, the middle two
-# a step down, the lower two in the core shadow toward the base (groups about 20 levels apart, each two close tones);
+# a step down, the lower two in the core shadow toward the base (groups about 30 levels apart, each two close tones);
 # the joints are soft steps in the course's own shade (about 0.85 of its tone) instead of dark mortar lines, and the
 # quoins and chips lose their lines, so the lit face reads as one mass against the shadowed side face at game scale
 # (the review: the quoins and chips small at 1x, no lit side)
-LT_COURSE = ("#9F9C93", "#A8A59C", "#B8B5AB", "#C0BDB3", "#CFCCC1", "#D6D3C8")
-LT_JOINT = ("#8A877F", "#918E86", "#9E9B92", "#A5A298", "#B1AEA4", "#B8B5AB")
-LT_QUOIN = ("#ACA9A0", "#B5B2A9", "#C5C2B8", "#CDCAC0", "#DBD8CD", "#E1DED3")    # the lit corner, a step over its course
-LT_BLOCK_LT = ("#A5A299", "#AEABA2", "#BEBBB1", "#C6C3B9", "#D5D2C7", "#DCD9CE")  # each course's second block tone
+LT_COURSE = ("#8E8C84", "#9A9890", "#AEACA4", "#BAB8B0", "#D0CEC6", "#D8D6CE")
+LT_JOINT = ("#79776F", "#838179", "#94928A", "#9E9C94", "#B1AFA7", "#B8B6AE")
+LT_QUOIN = ("#9A9890", "#A6A49C", "#BAB8B0", "#C6C4BC", "#DCDAD2", "#E4E2DA")    # the lit corner, a step over its course
+LT_BLOCK_LT = ("#95938B", "#A19F97", "#B5B3AB", "#C1BFB7", "#D7D5CD", "#DFDDD5")  # each course's second block tone
 PLANK_LT = "#CDB690"          # the hoarding's lit front plank
 
 
@@ -653,8 +653,8 @@ def _wolf_pits(f):
     spikes(2, 2)
     spikes(3, 3, broken=True)
     # armed: a woven wattle hurdle with a scatter of straw hides the pit (job 2, S1-b: the hurdle a dark step, so the
-    # pale stake points that pierce it read as the trap's one bold sign at game scale: a row of seven, 3.4 lu across
-    # and 7 lu tall; inside the trap frame's bounds)
+    # pale stake points that pierce it read as the trap's one bold sign at game scale: a row of seven, 3.2 lu across
+    # and 6 lu tall; inside the trap frame's bounds)
     g = Geo().blob((0, 0, 2.6), (19.0, 11.0, 0.9), p=3.4)
     f.add(g, WOOD_DK, "trap", 1, 1)
     g, w = Geo(), Geo()
@@ -673,7 +673,7 @@ def _wolf_pits(f):
     g = Geo()
     for i, (x, y) in enumerate(stakes):
         xx = x + 1.2 + (0.8 if i % 2 else 0.0)          # (each between two rods)
-        g.lathe([(1.7, 0), (1.25, 2.2), (0, 7.0)], (xx, y * 0.85, 2.9), (xx + 0.9, y * 0.85, 9.9), segs=10)
+        g.lathe([(1.6, 0), (1.2, 2.0), (0, 6.2)], (xx, y * 0.85, 2.9), (xx + 0.8, y * 0.85, 9.1), segs=10)
     f.add(g, POINT, "trap", 1, 1, outline=0.4)
     g = Geo()   # sprung: the hurdle snapped in two, its halves flung up
     g.blob((-9, -3, 7.0), (9.0, 6.0, 0.9), p=3.4, rot=(0, -30, 0))
@@ -681,10 +681,11 @@ def _wolf_pits(f):
     f.add(g, WOOD, "trap", 2, 2)
     # a marker stick with a team rag (every frame), its tail end in team-dark
     f.add(Geo().capsule((-17.0, 8.0, 0), (-18.0, 8.0, 16.0), 0.9), OAK, "trap", 0, 3)
-    # (world wave B: the rag 0.4 lu deeper at its foot; its top and the pile keep the team frame's bounds)
-    g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 10.6), (-18.0, 11.1)], 8.0, 1.0)
+    # (world wave B: the rag 0.4 lu deeper at its foot; its top and the pile keep the team frame's bounds; job 2: its
+    # foot 0.8 lu deeper again, for the stake points' new silhouette on the armed frame)
+    g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 9.8), (-18.0, 10.3)], 8.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
-    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 10.6), (-21.6, 10.8)], 7.4, 0.3)
+    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 9.8), (-21.6, 10.0)], 7.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
     g = Geo().blob((-15.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)

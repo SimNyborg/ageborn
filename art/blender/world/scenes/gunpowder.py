@@ -86,8 +86,19 @@ def _cloud_bank(st, x, y, z, w, h, seed):
         g.blob((px, y + rnd.uniform(-24, 24), z + hk * 0.42), (r, r * 0.8, hk * 0.62), p=2.1, cuts=3)
     g.clip((0, 0, z + h * 0.06), (0, 0, -1))
     st.part(g, SF_CLOUD, outline=0.0)
+    # (job 2, the review's nit 2: the flat cream banks on one straight grey base read a little paper-cut beside the
+    # painted sky) the belly broken into overlapping lobes at uneven heights and widths, the outer ones higher and
+    # smaller, so the underside undulates and thins toward the ends as a cumulus base does; from the bank's own draws
+    # after its puffs, so the puffs keep their shapes
     g = Geo()
-    g.blob((x, y + 40, z + h * 0.1), (w * 0.5, 44, h * 0.13), p=2.8, cuts=2)
+    nb = max(3, int(w / 70))
+    for k in range(nb):
+        u = (k + 0.5) / nb
+        edge = abs(u - 0.5) * 2.0
+        bx = x - w / 2 + u * w + rnd.uniform(-10, 10)
+        bw = w / nb * rnd.uniform(0.62, 0.8) * (1.0 - 0.25 * edge)
+        bz = z + h * (0.1 + 0.08 * edge) + rnd.uniform(-0.04, 0.04) * h
+        g.blob((bx, y + 40, bz), (bw, 44, h * (0.12 - 0.03 * edge) * rnd.uniform(0.85, 1.15)), p=2.2, cuts=2)
     st.part(g, SF_CLOUD_DK, outline=0.0, highlight=False)
 
 
@@ -589,7 +600,9 @@ def _foam(rig):
 
 
 def tc_props():
-    parrot = fauna.bird_v(body="#5E9A5A", wing="#4A7C50", tip="#355A3C", span=24, size=1.0)   # world wave B: the gull-wing M
+    # world wave B: the gull-wing M; job 2 (the review's nit 4: green on the beige fort wall, a soft step): a deep green
+    # with near-black hands, a clear dark step on the pale wall and the sky (green is outside the colour rule's bands)
+    parrot = fauna.bird_v(body="#3E7A47", wing="#2F6339", tip="#1E3826", span=24, size=1.0)
     sx, sy = TC_SLOOP
     sloop_at = _scr((sx, sy, TC_SEA_Z - 2), TC_FAR_E)
     fx = 520.0
