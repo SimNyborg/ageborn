@@ -1049,22 +1049,178 @@ the evidence). Before = 9183c2c (live before today's release). WORLD-B's claims:
   `tur_gunpowder_x3.png`, `forts_medieval_x2.png`, `forts_gunpowder_x2.png`, `traps_x3.png`, `bases_x1.png`,
   `skins_x1.png`.
 
-### What I captured (in progress)
+### What I captured
 
 My own captures of both trees on the same seeds, DPR 2, phone 844 x 390 and desktop 1280 x 720 at game scale (923 and
-1,400 lu across), x2-x3 crops; scenarios `S/review/j4/scen-j4.json` (`gen_scen_j4.py`), runner `run.sh` inside
-`S/bin/capture.sh` (dev servers on 8170 and 8171 started with exec, each port checked by the Medieval and Gunpowder base
-sheets' byte sizes, stopped by PID; no failed run):
-- **Batch A1** (16:59-17:11 UTC, 28 runs): the Star Fort and the six skins with turrets on all eight mounts and a fort per
-  side, stills at crumble 0 (both sides), 1, 2, 3 (blue), 3 (orange), the blue side's collapse (phone), desktop stills.
+1,400 lu across, 1.83 device px per lu), x2-x3 crops; scenarios `S/review/j4/scen-j4.json` (`gen_scen_j4.py`), runner
+`run.sh` inside `S/bin/capture.sh` (dev servers on 8170 and 8171 started with exec, each port checked by the Medieval
+and Gunpowder base sheets' byte sizes, stopped by PID; no failed run):
+- **Batch A1** (16:59-17:11 UTC, 28 runs): the Star Fort and the six skins with turrets on all eight mounts and a fort
+  per side, stills at crumble 0 (both sides), 1, 2, 3 (blue), 3 (orange), the blue side's collapse (phone), desktop
+  stills.
 - **Batch A2** (17:11-17:27): the Keep on job 3's scenarios and seeds with the tag `now` (`m_base_*`, `m_tur_phone`,
-  `m_pour_phone`), so its boards show live, reviewed (b458a56) and now; turret frame runs at game scale, every frame for
-  5 s (`t_md2`: Trebuchet, Honk Ballista, Springald, Grapple Crane; `t_gp1`: Swivel Gun, Grapeshot Gun, Congreve Rack,
-  Chainshot Cannon; `t_gp2`: Carronade, Sea Mortar, Chainshot Cannon, Congreve Rack); every fort and trap of each age
-  on both sides (`f_medieval`, `f_gunpowder`), then heavy enemies on the blue side's front forts (their crumble stages
-  and collapse).
+  `m_pour_phone`), so its boards show live, reviewed (b458a56) and now; turret frame runs at game scale, every frame
+  for 5 s (`t_md2`: Trebuchet, Honk Ballista, Springald, Grapple Crane; `t_gp1`: Swivel Gun, Grapeshot Gun, Congreve
+  Rack, Chainshot Cannon; `t_gp2`: Carronade, Sea Mortar, Chainshot Cannon, Congreve Rack); every fort and trap of each
+  age on both sides (`f_medieval`, `f_gunpowder`), then heavy enemies on the blue side's front forts (their crumble
+  stages and fall).
+- **Batch A3** (17:27-17:38): the five scenes and the Medieval classic under Winterfall over the birds' loop (a 16-frame
+  burst and a sparse run on the phone, four stills on the desktop).
 - Boards: `S/review/j4/boards/bases/` (`<base>_{phone,desktop}_stills.png`, `_crumble`, `_collapse`, `_x3`; the Keep's
-  in three rows), `boards/tur/` (`keep_xbow_fire_x2.png`, `keep_pour.png`, `barricade_x3.png`, `md2_stack.png`,
-  `md2_treb_honk_x2.png`, `gp1_stack.png`, `gp2_stack.png`), `boards/forts/` (`md_forts_x3.png`, `gp_forts_x3.png`,
-  `md_damage.png`, `gp_damage.png`, `waveA_vs_waveB_forts_x2.png`), `boards/sheets/`, `boards/thumbs/thumbs_wb_x2.png`.
-- Still to come: the scenes (batch A3), Customize's Bases page (batch C), the frame time (batch D, `quiet.sh`).
+  in three rows, `keep_rubble_c3_x3.png`), `boards/tur/` (`keep_xbow_fire_x2.png`, `keep_pour.png`,
+  `barricade_x3.png`, `md2_stack.png`, `md2_treb_honk_x2.png`, `gp1_stack.png`, `gp2_stack.png`,
+  `gp_starters_x3.png`), `boards/forts/` (`md_forts_x3.png`, `gp_forts_x3.png`, `traps_x2.png`, `md_damage.png`,
+  `gp_damage.png`, `waveA_vs_waveB_forts_x2.png`), `boards/scenes/`, `boards/birds/`, `boards/sheets/`,
+  `boards/thumbs/thumbs_wb_x2.png`.
+
+### Scores
+
+Mine, live -> after (SS MAT SHD OUT READ MOT, mean), at game scale in battle (phone and desktop, x2-x3 crops),
+cross-checked on the sheet boards; WORLD-B's after in brackets. MOT is unchanged where the motion did not change.
+Milestone 1's live column is job 3's. Script: `S/review/j4/scores/scores.py`.
+
+| Group | Item | Live | After | What holds it back |
+|---|---|---|---|---|
+| Base | Keep | 3.2 2.7 2.9 3.4 3.4 3.2 (3.13) | 3.8 3.6 3.7 3.6 3.8 3.2 (3.62) [3.67] | reviewed 3.52. S2-1 and S2-2 are done: the plinths sit a step under the Keep's lit blocks, the prod, the pot and the banners carry the mounts, and an empty mount shows a calm stone tower; the paw is whole on the banner. Holds back: the face's light split is modest at phone scale (the upper-left courses lit and the lower ones darker, but the joints' fine lines still even the face out); MOT |
+| Turret | Crossbow Nest | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.8 3.7 3.7 3.6 3.7 3.4 (3.65) [3.67] | reviewed 3.60; the plinth a step down, the pale steel prod reads first |
+| Turret | Pitch Cauldron | 3.0 2.8 3.0 3.4 3.4 3.6 (3.20) | 3.8 3.7 3.7 3.6 3.8 3.6 (3.70) [3.70] | reviewed 3.68; the black pot with its wet gleam; the pour as live |
+| Fort | Shield Barricade | 2.7 2.5 2.7 3.2 3.2 3.0 (2.88) | 3.5 3.4 3.4 3.3 3.6 3.2 (3.40) [3.45] | reviewed 3.32; the darker field reads as heraldry on every pavise, no pale blobs; the frame and bank much as live |
+| Turret | Trebuchet | 3.0 2.8 3.0 3.4 3.2 3.6 (3.17) | 3.7 3.6 3.6 3.6 3.7 3.6 (3.63) [3.58] | the team panel and dark saltire read on the box; the rope bindings at x3 only |
+| Turret | Honk Ballista | 3.2 2.8 3.0 3.4 3.4 3.6 (3.23) | 3.7 3.5 3.6 3.6 3.6 3.6 (3.60) [3.63] | the goose's kettle hat and girth strap; the arms' iron caps small at 1x |
+| Turret | Springald | 3.0 2.6 2.8 3.2 3.2 3.4 (3.03) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) [3.55] | the two-tone frame; the twisted bundles at x3 only |
+| Turret | Grapple Crane | 3.0 2.6 2.8 3.2 3.2 3.4 (3.03) | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) [3.53] | the iron bands and the hook's lit edge; the sack still a brown lump |
+| Fort | Longbow Tower | 3.0 2.8 3.0 3.4 3.4 3.2 (3.13) | 3.4 3.4 3.4 3.4 3.6 3.2 (3.40) [3.47] | the paw whole on the banner; the quoins and chips small at 1x; no lit side |
+| Fort | Crossbow Keep | 2.8 2.6 2.8 3.2 3.2 3.2 (2.97) | 3.5 3.4 3.4 3.4 3.5 3.2 (3.40) [3.45] | block joints on the round keep where live had smooth rings; the team-dark chief |
+| Fort | Levy Camp | 2.8 2.5 2.7 3.2 3.4 3.2 (2.97) | 3.3 3.2 3.3 3.3 3.5 3.2 (3.30) [3.37] | the team-dark valance reads; the canvas seams and pegs do not at 1x |
+| Fort | Wolf Pits | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.1 3.1 3.1 3.2 3.1 3.0 (3.10) [3.28] | a lattice hurdle instead of bars; at 1x nearly live |
+| Fort | Bear Snares | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.1 3.1 3.1 3.2 3.1 3.0 (3.10) [3.28] | at 1x nearly live |
+| Base | Star Fort | 3.0 2.5 2.7 3.3 3.2 3.2 (2.98) | 3.7 3.5 3.5 3.5 3.6 3.2 (3.50) [3.55] | a real step: ashlar on the bastions, cordons, splayed embrasures, the sentry box, the gate, calm curved blocks on the round tower. Holds back: the sandstone's tones sit close, so at phone scale the bastions read as an even beige with fine lines, with no lit side and shadow side (the Keep's S2-2 split is not applied); MOT |
+| Turret | Swivel Gun | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.5 3.3 3.5 3.5 3.5 3.4 (3.45) [3.55] | starter. Cleaner, but the iron finish made the bronze gun read as steel: live's brass hoops, its one warm accent, are gone |
+| Turret | Grapeshot Gun | 2.8 2.6 2.8 3.2 3.2 3.4 (3.00) | 3.5 3.4 3.5 3.5 3.6 3.4 (3.48) [3.53] | starter. The spoked wheels with iron tyres read; the green cheeks stay one flat dark green at 1x |
+| Turret | Congreve Rack | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) [3.55] | the rockets' dark iron heads read in the rack |
+| Turret | Chainshot Cannon | 2.8 2.6 2.8 3.2 3.2 3.4 (3.00) | 3.4 3.3 3.4 3.4 3.5 3.4 (3.40) [3.47] | the cheek straps; at 1x close to live |
+| Turret | Carronade | 3.0 2.8 3.0 3.4 3.4 3.4 (3.17) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.55] | the slide's iron cap and the two-tone stripe, small at 1x |
+| Turret | Sea Mortar | 3.0 2.8 3.0 3.4 3.4 3.4 (3.17) | 3.6 3.4 3.5 3.5 3.6 3.4 (3.50) [3.55] | the bed's iron bands |
+| Fort | Gabion Wall | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.4 3.3 3.3 3.3 3.4 3.0 (3.28) [3.33] | starter wall. The withies are fine texture, brown on brown at 1x; the team boards and the bigger anchor read |
+| Fort | Musket Redoubt | 3.0 2.8 3.0 3.4 3.3 3.2 (3.12) | 3.3 3.2 3.2 3.4 3.4 3.2 (3.28) [3.32] | at 1x nearly live (the ties and the earth are fine texture) |
+| Fort | Militia Muster | 2.9 2.6 2.7 3.2 3.3 3.2 (2.98) | 3.1 3.0 3.0 3.2 3.3 3.2 (3.13) [3.25] | the valance in team-dark; otherwise nearly live at 1x |
+| Fort | Cavalry Picket | 2.9 2.6 2.8 3.2 3.2 3.2 (2.98) | 3.1 3.0 3.1 3.2 3.3 3.2 (3.15) [3.25] | nearly live at 1x |
+| Fort | Powder Keg | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.0 3.0 3.0 3.2 3.1 3.0 (3.05) [3.20] | unchanged at 1x; reads like the Fougasse (a grey oval with a mound and a flag) |
+| Fort | Fougasse | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.0 3.0 3.0 3.2 3.1 3.0 (3.05) [3.20] | the same |
+| Skin | Rose Keep | 3.6 3.2 3.2 3.5 3.4 3.3 (3.37) | 3.6 3.4 3.5 3.5 3.6 3.3 (3.48) [3.52] | the rose and chevron whole on the banner; a finish step |
+| Skin | Snowy Keep | 3.6 3.2 3.2 3.5 3.5 3.3 (3.38) | 3.6 3.4 3.4 3.5 3.5 3.3 (3.45) [3.45] | a finish step, small at game scale |
+| Skin | Wyrm-Coil Keep | 3.6 3.2 3.2 3.5 3.5 3.4 (3.40) | 3.8 3.4 3.4 3.5 3.7 3.4 (3.53) [3.63] | the audit's ask is met: the neck arch rises about 32 lu higher beside the corner turret (its top 300 -> 333 lu over the base's foot on the sheet), a clear break in the keep's outline |
+| Skin | Coral Fort | 3.6 3.2 3.2 3.5 3.4 3.3 (3.37) | 3.6 3.4 3.4 3.5 3.5 3.3 (3.45) [3.43] | a finish step (lit edges on the stones and the lighthouse) |
+| Skin | Windmill Redoubt | 3.6 3.0 3.0 3.4 3.5 3.6 (3.35) | 3.6 3.1 3.2 3.4 3.5 3.6 (3.40) [3.33] | the opt-in alone: nearly live at game scale |
+| Skin | Galleon Bastion | 3.5 3.1 3.1 3.5 3.4 3.4 (3.33) | 3.5 3.3 3.3 3.5 3.4 3.4 (3.40) [3.32] | a finish step on the hull and rigging |
+| Scene | Star Fort Coast (Gunpowder classic) | 3.0 3.0 3.0 3.2 3.0 3.0 (3.03) | 3.5 3.3 3.3 3.3 3.5 3.2 (3.35) [3.37] | the cloud banks fill the empty upper sky, the headland and the larger fort read; the clouds are flat cream shapes on a straight grey base, a little cut-out |
+| Scene | Castle Hills under Winterfall | 3.0 3.0 3.0 3.2 3.0 3.0 (3.03) | 3.1 3.0 3.1 3.2 3.2 3.0 (3.10) [3.25] | the keep's four corner cones are taller (874 px of the far strip changed); at game scale the snow still turns them pale: hardly visible |
+| Scene | The birds (five scenes) | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.3 3.6 3.6 (3.40) [3.30] | gull-wing birds now: the crows dark on the pale sky, the gulls pale with dark tips; the Treasure Cove parrots green on the beige fort wall, a soft step |
+
+**Means.**
+- The wave, 32 items: **3.10 -> 3.41** (WORLD-B 3.05 -> 3.46); with the three scene notes, 35 items: 3.09 -> 3.39.
+- By group: the two bases 3.06 -> 3.56; the 12 turrets 3.12 -> 3.54 (Medieval 3.61, Gunpowder 3.47); the 12 forts
+  2.96 -> 3.22 (the eight walls, towers and camps 3.29, the four traps 3.08); the six skins 3.37 -> 3.45; the scene
+  notes 2.91 -> 3.28.
+- The bases and turrets alone: 14 items at 3.54; with the skins, 20 items at 3.52.
+- Every item is better than live, and none sits under 3 in SS, MAT, SHD, OUT or READ (the lowest: the Powder Keg and
+  the Fougasse at 3.0 in SS, MAT and SHD).
+- Against WORLD-B's own count: within 0.05 on the bases, turrets and skins; 0.10 lower on the forts (0.15-0.18 on the
+  four traps), which is most of the difference.
+
+### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met**.
+- The wave's mean at least 3.5: **not met: 3.41** (2.9 item-points short over 32 items).
+- The bases and starter turrets held to 3.8 in spirit: **not met.** The Keep 3.62 (reviewed 3.52) and the Medieval
+  starters 3.65 and 3.70 are close; the Star Fort 3.50 and the Gunpowder starters 3.45 (Swivel Gun) and 3.48
+  (Grapeshot Gun) are not.
+
+**Verdict: world wave B does not pass the gate.** The turrets and both bases would pass on their own (14 items, 3.54),
+and the skins are a finish step at 3.45. The forts hold the wave: 12 items at 3.22.
+
+**Where the gap is, and whether a contract holds it.** The forts' column means are SS 3.23, MAT 3.18, SHD 3.19, OUT
+3.28, READ 3.33 and MOT 3.12. Unlike job 3's decorations (art columns at 3.52, held by OUT and MOT), the forts' gap is
+in the art columns, which another art pass can move:
+- MOT is held by contract (the flags' six frames, the camps' doors, the crumble stages; every clip's timing as today):
+  3.12.
+- OUT is the forts' v4 line on the HD sheet, as for the units; an art pass does not change it: 3.28.
+- With those two as they are, the wave reaches 3.5 when the forts reach 3.475, which needs their four art columns at
+  3.61: about where the turrets' art columns are now (3.56), and 0.38 over today's 3.23.
+- What holds the art columns: WORLD-B's fort lifts are fine-grain (withies, ties, stave joints, seams, hems).
+  look_world counts them (the HD sheets' flat share 0.29-0.45 -> 0.12-0.29, highlight two to four times), but at game
+  scale a fort is 40-130 device px tall and they vanish: the Musket Redoubt, the Militia Muster, the Cavalry Picket and
+  the four traps look nearly as live in a phone battle (`boards/forts/gp_forts_x3.png`, `md_forts_x3.png`,
+  `traps_x2.png`). It is wave A's lesson 6 again: floors built from war machines reward texture that does not read at
+  this size.
+
+### Findings by severity, with asks
+
+**S1 (WORLD-B; before wave B can pass): the forts at game scale** (presentation only; re-render, look_world against
+9183c2c as before, the HD and 1x sheets within +2% of their pixels):
+- **S1-a, the eight walls, towers and camps:** one or two new shapes per fort that read at game scale (at least 6 lu
+  across, a value step against what stands behind: light on dark or dark on light, not the fort's own value), plus the
+  Keep's light split (a lit top and side, a core shadow down the lower courses). For example:
+  - the Gabion Wall (the starter wall): pale earth or stone tops in the baskets under a lit rim, a darker lower band
+    (today brown on brown);
+  - the Musket Redoubt: pale earth caps on the fascine baskets, one lit plank course;
+  - the Militia Muster: pale capped tops on the frame's posts, the drum in team with pale hoops;
+  - the Cavalry Picket: one pale accent at the lean-to (a saddle, a hay bale, a lit roof edge);
+  - the Levy Camp: the canvas's lit side against its shadow side;
+  - the Longbow Tower and the Crossbow Keep: a lit side on the tower.
+- **S1-b, the four traps:** one bold sign each, a value step at 1x, so that the four read apart in a battle: the Wolf
+  Pits' pale stake points, the Bear Snares' lit steel jaws, the Powder Keg's dark keg with a pale band, the Fougasse's
+  pale cairn stones. Today the keg and the cairn read alike.
+- **Target:** the forts' mean at least 3.45 (each at least 3.2). With the other 20 items as they are, that brings the
+  wave to about 3.49; S2-1 and S2-2 add about 0.01.
+- **Acceptance:** my re-check on the same scenarios and seeds (`scen-j4.json` `f_*`, the forts in the `b_*` runs, the
+  Keep's `m_base_*`).
+
+**S2-1 (WORLD-B): the Star Fort's light split.** Give the bastions and the cavalier S2-2's split: the upper and lit-side
+courses lit, a core shadow toward the gate and down the batter, tone groups 12-20 levels apart. Today the sandstone
+reads as an even beige with fine joint lines in a phone battle (`boards/bases/star_fort_phone_x3.png`). The Keep's face
+would gain from the same push (its lit and shadow groups covering more of the face). Target: the Star Fort near 3.65.
+
+**S2-2 (WORLD-B): the Gunpowder starter turrets.** The Swivel Gun reads as steel since the iron finish: give its lit
+side a warm, low-saturation bronze and keep the brass hoops as a small gold accent (the colour rule's trouble was the
+encoded dark line, not the accent: a greyer line colour fixes that); give the Grapeshot Gun's green cheeks a lit top
+edge, so the carriage is not one flat dark green at 1x (`boards/tur/gp_starters_x3.png`).
+
+**Nits (optional, no gate impact):**
+1. Castle Hills under Winterfall: the taller cones hardly show at game scale (the snow rim still turns the far strip's
+   small cones pale). If the scene is touched again, a darker slate on the cones' shadow side would keep them apart
+   from the snow.
+2. The Star Fort Coast's cloud banks are flat cream shapes on a straight grey base, a little paper-cut beside the
+   painted sky; a softer, broken underside would seat them in the sky.
+3. The base crumble's round debris ovals over the wall (brown and grey, at crumble 1-3) are not on the sheet (the
+   crumble frames have none) and keep live's rounded-pill look next to the new angular ashlar at the foot (job 3's nit 2
+   is done for the rubble). Render or visuals, a later wave.
+4. The Treasure Cove parrots are green on the beige fort wall: a darker green or a pale belly would lift them.
+
+Seen and fine: the Wyrm-Coil Keep's silhouette breaker; the paw (nit 1) whole and flat on the Keep's and the Longbow
+Tower's banners; the angular rubble (nit 2) at the Keep's foot; the barricade's darker field (nit 3); the three kept
+kits (Rose Keep, Windmill Redoubt, Galleon Bastion) unchanged (look_world: pixels 1.00, the same metrics).
+
+### The contracts in battle
+
+- **Mounts:** all eight turrets sit on their mounts on the Keep, the Star Fort and all six skins, live and after alike,
+  through crumble 0-3 on both sides.
+- **Flags, lights and smoke:** present and placed as live on every base and skin, both sides (the Keep's torch and
+  window glow, the Coral Fort's lighthouse, the Galleon's lanterns).
+- **Footprints:** the skins' silhouettes match live at game scale on both sides, but for the Wyrm-Coil Keep's neck arch
+  above the corner turret (the asked breaker, inside its frame).
+- **Crumble and collapse:** every base and skin crumbles through stages 1-3 and collapses as live; the three new kits
+  (Snowy Keep, Wyrm-Coil Keep, Coral Fort) fall with their new pieces (`boards/bases/*_collapse.png`).
+- **Forts:** every fort and trap stands on its pad on both sides; the camps' doors and levies, the flags' wave, the
+  crumble stages under heavy attackers and the rubble play as live (`boards/forts/md_damage.png`, `gp_damage.png`).
+- **Turrets:** idle, aim, fire, recoil and smoke on the same frames as live in every run (`boards/tur/`); the pour as
+  live.
+- **Team colours and the orange check by eye:** the team zones read blue and orange per side on every item; no
+  blue-side part reads as the orange team.
+
+### Still to come (this job)
+
+- Customize's Bases page with the two bases and each skin equipped, phone and desktop, and the thumbnails in their
+  tiles (batch C, queued behind WORLD-C's capture batch). The atlas itself: `boards/thumbs/thumbs_wb_x2.png` (the six
+  cells live above after: each reads as its skin at 128 px).
+- The frame time of the Gunpowder classic with the Star Fort under `quiet.sh` (batch D).
