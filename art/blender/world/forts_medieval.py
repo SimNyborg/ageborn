@@ -213,15 +213,19 @@ def _shield_barricade(f):
         _pavise_detail(f, i, y, h, st, rnd)
     for k in range(6):
         y = -30 + k * 11
-        f.add(Geo().blob((14 + (k % 2) * 6, y, 2.2), (9, 5, 1.8), p=3.0), None, "rubble", team=True)
+        # (world wave B: the fallen pavises a little larger, 9.4 x 5.2: outline v4's inner cover took a pixel off every
+        # team edge of the small rubble frame, 0.7 points of its team share)
+        f.add(Geo().blob((14 + (k % 2) * 6, y, 2.2), (9.4, 5.2, 1.8), p=3.0), None, "rubble", team=True)
         f.add(Geo().capsule((8, y + 3, 2.0), (26, y + 8, 2.4), 1.8), OAK, "rubble")
     scaffold(f, -12, 12, -36, 36, 64)
 
 
+# (world wave B: the banner 10.6 lu wide, was 10: outline v4's inner cover took a pixel off its edges, and with the
+# tall pole's share of the frame the flag frames lost up to 0.7 points of team share)
 SHIELD_BARRICADE = make("shield_barricade", "Shield Barricade", AGE, "wall", _shield_barricade, canvas=(300, 250),
                         feet=(150, 218), height=88, hit=(4, 30), material="wood", flag=(-9.0, 1.0, 0.0, 82.0),
-                        flag_len=22.0, foot=28.0, yaw=-38.0)
-KW.banner_hems(SHIELD_BARRICADE, (-9.0, 1.0, 0.0), 82.0, 22.0, 10.0)
+                        flag_len=22.0, flag_width=10.6, foot=28.0, yaw=-38.0)
+KW.banner_hems(SHIELD_BARRICADE, (-9.0, 1.0, 0.0), 82.0, 22.0, 10.6)
 # (team-heavy, its fallen pavises lying lit: highlight 1.4 and a faint white top rim on team, so the two white
 # overlays together stay under half cover and the lit team still counts as team)
 LW.opt_in(SHIELD_BARRICADE, SB_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
