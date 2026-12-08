@@ -464,6 +464,30 @@ units take marks. Head (4208d3e, the kit unfixed) against the fix, 3 runs each, 
   fix the same marks, baked before the clock starts and uploaded once (two pages at `flushAll`); nothing of the kit
   bakes in the battle (0 on the spot).
 
+#### VS waited for the kit too (batch V)
+
+VS waits for its warm-up (`warmMatchArt`; `WARM_WAIT_MS` = 8 s at most), and the warm-up waits for the kit's bake
+(`prefetchMatch`). `S/runtime/j3/bin/run-v.sh` (18:28-18:33, the quiet lock): `vsprobe.mjs`, Home's Battle (Ranked: the
+search, VS against the found player, the battle) on a cold page with a veteran profile, CPU 4x, phone and desktop at
+DPR 2, head against the fix, 2 runs each; times in s. The search's own length varies (6.9-10.4 s from the tap), so the
+times below count from VS on screen.
+
+| Build | Viewport | VS on screen | Kit at the battle's start | Battle's art wait | VS on screen to clock running |
+|---|---|---|---|---|---|
+| head | phone | 9.05, 9.11 | not baked | 1.42, 1.38 | 12.99, 12.94 |
+| fix | phone | **3.73, 3.76** | baked | 0.98, 1.08 | **7.21, 7.30** |
+| head | desktop | 9.00, 9.21 | not baked | 1.64, 1.72 | 13.80, 14.31 |
+| fix | desktop | **3.78, 3.91** | baked | 1.53, 1.36 | **8.22, 8.08** |
+
+- Before the fix VS stayed up until its 8 s bound ran out, every time (the online VS is 2.6 s, `VS_ONLINE_MS`); with it
+  VS is 3.7-3.9 s (2.6 s plus the decks' sheets at CPU 4x), and the clock runs 5.6-6.2 s sooner. The same holds for
+  every match started through VS (War Path, Daily, Conquest, Skirmish), and before the fix for every one of a session
+  while the kit stayed unbaked.
+- The battle's art wait after VS (1.0-1.5 s with the fix) is now the opening age's damage bundle, which the battle view
+  asks for when it is made and VS does not warm. A follow-up for whoever owns the warm-up: `prefetchMatch` asking for
+  `damageBundleReady(age)` as it asks for the kit would take most of that second off (not done here: outside this
+  job's brief).
+
 #### Restart measured (batch R)
 
 `S/runtime/j3/bin/run-r.sh` (17:53-18:03, the quiet lock, load 1.1-2.5): production builds by `vite preview`, a fresh
