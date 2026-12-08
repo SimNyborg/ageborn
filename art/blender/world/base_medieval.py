@@ -307,8 +307,9 @@ def build(rig, M):
     box(g, (KX, KY - 1, 148.2), (KW + 1.8, KD + 1.8, 1.6), p=6, cuts=2)     # the string course's shadowed under-member
     rig.part("body", g, STONE_DKR)
     g = Geo()
-    box(g, (KX, KY - 1, 151.2), (KW + 2.5, KD + 2.5, 2.0), p=6, cuts=2)     # its lit top member
-    rig.part("body", g, STONE_LT)
+    box(g, (KX, KY - 1, 151.2), (KW + 2.5, KD + 2.5, 2.0), p=6, cuts=2)     # its top member: a mid-grey ledge without
+    rig.part("body", g, STONE_MID, highlight=False)                          # the finish highlight (lit at 2.0, its
+    # thin top read as a white scratch across the face at desktop scale, the more so under the window glow)
     g = Geo()
     box(g, (KX, KY - 1, KH - 3), (KW + 4.5, KD + 4.5, 5), p=6)
     rig.part("body", g, STONE)
