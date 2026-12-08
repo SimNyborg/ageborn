@@ -2559,3 +2559,51 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 - **One contract beyond the design's list: `UnitDef.signature`** (`family`, `strongKey`, `weakKey`, `counters`). The keyword chips, the "Strong:" and "Weak:" lines and gate G2 need the named counters as data, and keying the screens on it keeps them unchanged until the switch. It is presentation and gates only (stripped from the content hash by CONTENT).
 - **Events for the view.** `charged` carries `on` (both edges of a charge), and `attackStarted` gains `charge` and `shove`, so the view plays the right variant at the start of the swing instead of inferring it. The render event mapper maps the new events to nothing until the FX and VIEW track lands (its exhaustive switch would not compile otherwise).
 - **The Momentum stall is 5 ticks (0.25 s)**, a sim rule like the de-phase wait; the coverage rule also needs the shot to come from ahead of the shield (a leaper that lands behind a wall is not covered against).
+
+## World waves B and C ship with recorded exceptions; the faster openings ship (the art pipeline, WP4 visuals, WP5 render, WP9 UI, WP11 app; 2026-12-08)
+
+- **What ships** (`main-ipy06f` 19bc466):
+  - **World wave B (Medieval and Gunpowder):** 32 items and five scene notes, with the fort pass;
+  - **World wave C (Industrial and Modern):** 37 items, with its forts and bases at game scale;
+  - **Track RUNTIME's jobs 2 and 3:**
+    - no stand-in flash at a slow opening;
+    - the scene's layers and the HUD cards' stills at high priority, and VS warms the HUD cards and the damage bundle;
+    - Pause during the art wait;
+    - the damage kit's bake fixed in Chromium;
+  - **the pause card fix.**
+
+  RUNTIME's job 4 and the signatures work are not in it.
+- **The exceptions (orchestrator, on the strict reviewer's recommendation).** Every item is better than live, and
+  nothing scores under 3 in SS, MAT, SHD, OUT or READ.
+
+  | Wave | Mean (reviewer) | Gate |
+  |---|---|---|
+  | B | 3.45 over 32 items | 3.5 |
+  | C | 3.44 over 37 items | 3.5 |
+
+  - **Wave B:** the forts are at 3.32 after two passes. Most of their gap is art, but a third fine-grain pass gained
+    only 0.16 and would leave the wave near 3.48.
+  - **Wave C:** 76% of the shortfall is in the contract-held columns (MOT 3.27, OUT 3.44); the art columns sit at 3.48.
+  - **The levers that reach 3.5 lie outside the waves' briefs:**
+    - HD sheets in battle (about +0.05), which Track HD is building now;
+    - a fort and trap hit reaction (about +0.02);
+    - the far strips of three scenes (about +0.02).
+  - **For the finish wave:**
+    - wave B's eight weak forts (the Powder Keg first) and the Star Fort's tone groups;
+    - wave C's Bunker, which needs a turned form and a value anchor;
+    - the three traps' signs, which read only at x2;
+    - Clocktower Works' plainer tower;
+    - the Foundry sheet's bytes in the opening load;
+    - the base crumble's debris ovals (`atlasBaseView.ts` `debrisOf`).
+- **The faster openings, measured by RUNTIME and re-checked by the reviewer (CPU 4x):**
+
+  | | Before | After |
+  |---|---|---|
+  | A Restart's art wait | 2.1-2.4 s | 0.1-0.3 s |
+  | VS on screen | 9.0 s | 3.7-4.7 s |
+  | VS shown to the clock running | 12.9-14.3 s | 6.4-7.9 s |
+
+  - **The cause** was the damage kit's bake: in Chromium, idle callbacks always time out on a page that draws every
+    frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
+    slice, as Safari's fallback always had. It adds no hitch in the countdown.
+  - **Pause** works during the art wait; a live match still never pauses.
