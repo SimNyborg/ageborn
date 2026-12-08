@@ -5,9 +5,9 @@
  * reach undelayed state (DESIGN B6 loop, B10). Positions are `p`, relative to the observer (A2.1).
  */
 import type { StanceMode } from './commands';
-import type { FortKind, PowerSlot } from './content';
+import type { FormationKind, FortKind, PowerSlot } from './content';
 import type { AgeId, CardId, Side } from './ids';
-import type { SideState, SimState } from './sim';
+import type { SideState, SimState, TestudoPhase } from './sim';
 
 /** A side's War Council as both players see it (A18.5.1: research is public). */
 export interface ResearchView {
@@ -169,6 +169,12 @@ export interface Observation {
     fort?: Exclude<FortKind, 'trap'>;
     /** A fort still under scaffold (it does not block, fire or spawn yet). */
     scaffold?: boolean;
+    /** Signatures (DESIGN A18.17), public like HP: a Momentum troop that charges now (its next hit is the charge). */
+    charging?: boolean;
+    /** The formation it belongs to now (A18.17.5); absent when none. */
+    formation?: FormationKind;
+    /** A legionary's shell phase (A18.17.6); absent on every other unit and while open. */
+    testudo?: Exclude<TestudoPhase, 'open'>;
   }[];
   /** Traps of both sides (always visible, A16.14.3). */
   traps?: ObservedTrap[];

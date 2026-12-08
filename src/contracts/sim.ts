@@ -210,6 +210,27 @@ export interface UnitState {
   lastDamageTick: number;
   /** Walls, towers and camps (their hidden twin cards, A16.14.8); absent on every other unit. */
   fort?: FortState;
+  /**
+   * Momentum (DESIGN A18.17.3): milli-lu walked forward freely since the run-up last emptied, capped at the
+   * card's run-up (the unit charges while it is full). Present only on units whose card has Momentum.
+   */
+  runUp?: number;
+  /** The Legion's testudo (A18.17.6, queue item 45); present only on units whose card has the ability. */
+  testudo?: TestudoState;
+}
+
+/** The phases of a legionary's shell (A18.17.6): closing and opening are the tells, closed covers. */
+export type TestudoPhase = 'open' | 'closing' | 'closed' | 'opening';
+
+/** One legionary's testudo state (A18.17.6). Ticks are sim ticks. */
+export interface TestudoState {
+  phase: TestudoPhase;
+  /** The tick the current phase began. */
+  since: number;
+  /** The last tick a shot its shields stop was aimed at it or at a linked member of its card. */
+  aimedTick: number;
+  /** It may not start closing before this tick (the relock wait after it opens or is dropped). */
+  relockTick: number;
 }
 
 /**
