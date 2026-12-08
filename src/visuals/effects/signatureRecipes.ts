@@ -551,7 +551,6 @@ class TrailFx implements CustomFx {
 export function chargeHitRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean): FxRecipe {
   const s = SIZE_K[size] ?? 1;
   const v = reduce ? 0.6 : 1;
-  const n = (base: number): number => Math.max(1, Math.round(base * (lite ? 0.5 : 1)));
   const sprites: SpriteSpec[] = [
     { sprite: 'fx.p.flash', life: 95, jitter: { r: 22, s: [0.92, 1.08] }, keys: [{ t: 0, sx: 0.5 * s, sy: 0.5 * s, a: 1 }, { t: 0.28, sx: 1.55 * s, sy: 1.55 * s, a: 1 }, { t: 1, sx: 1.75 * s, sy: 1.75 * s, a: 0 }], tint: WHITE },
     { sprite: 'fx.sig.p.burst', life: 210, jitter: { r: 20 }, keys: [{ t: 0, sx: 0.55 * s, sy: 0.55 * s, a: 1 }, { t: 0.35, sx: 1.2 * s, sy: 1.2 * s, a: 0.95 }, { t: 1, sx: 1.55 * s, sy: 1.55 * s, a: 0 }], tint: CREAM },
@@ -559,12 +558,14 @@ export function chargeHitRecipe(k: FxKit, size: number, lite: boolean, reduce: b
   ];
   if (!lite) sprites.unshift(k.bloom(1.5 * s, 200, 0xfff0d8, 0.55));
   if (!lite) sprites.push({ ...k.ring(3.4 * s, 300, 0xf4ecdc, 0.42), delay: 45 });
-  const particles: ParticleSpec[] = [
-    // dust and pebbles thrown along the blow
-    { ...k.dust(n(5), 0.95 * s), angle: [-42, 8], speed: [90 * v, 200 * v], drag: 2.4, gravity: -10, life: [320, 480] },
-    { ...k.sparks(n(4), [160 * s * v, 300 * s * v], 'fx.p.spark', [-75, 12]), gravity: 380 },
-  ];
-  if (!reduce) particles.push({ ...k.chunks(n(3), 'fx.p.rock'), tint: 0x8e867c, scale: [0.6, 0.5], speed: [100, 200], angle: [-78, -14], life: [360, 500] });
+  // dust, sparks and pebbles thrown along the blow; Lite keeps the tell as sprites without particles (A18.17.1)
+  const particles: ParticleSpec[] = lite
+    ? []
+    : [
+        { ...k.dust(5, 0.95 * s), angle: [-42, 8], speed: [90 * v, 200 * v], drag: 2.4, gravity: -10, life: [320, 480] },
+        { ...k.sparks(4, [160 * s * v, 300 * s * v], 'fx.p.spark', [-75, 12]), gravity: 380 },
+      ];
+  if (!lite && !reduce) particles.push({ ...k.chunks(3, 'fx.p.rock'), tint: 0x8e867c, scale: [0.6, 0.5], speed: [100, 200], angle: [-78, -14], life: [360, 500] });
   return { id: `fx.charge_hit/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
 }
 
@@ -878,15 +879,15 @@ function mixRgb(a: number, b: number, t: number): number {
 export function shoveDustRecipe(k: FxKit, size: number, distance: number, lite: boolean, reduce: boolean): FxRecipe {
   const s = SIZE_K[size] ?? 1;
   const v = reduce ? 0.6 : 1;
-  const n = (base: number): number => Math.max(1, Math.round(base * (lite ? 0.5 : 1)));
   const d = Math.max(8, Math.min(40, distance));
   const sprites: SpriteSpec[] = [
     // two furrows growing along the slide, then fading
     { sprite: 'fx.sig.p.skid', life: 420, keys: [{ t: 0, y: 1, sx: 0.15, sy: 1.1 * s, a: 0.55 }, { t: 0.5, sx: d / 10, sy: 1.1 * s, a: 0.5 }, { t: 1, sx: d / 10, sy: 1.1 * s, a: 0 }], tint: EARTH },
     { ...k.ring(1.9 * s, 260, 0xf4ecdc, 0.24) },
   ];
+  // the dust skating along the push; Lite keeps the furrows (sprites) without particles (A18.17.1)
   const particles: ParticleSpec[] = [];
-  particles.push({ ...k.dust(n(5), 0.85 * s), angle: [-24, -3], speed: [70 * v, 150 * v], drag: 2.8, gravity: -6, spread: 2.5, life: [360, 560] });
+  if (!lite) particles.push({ ...k.dust(5, 0.85 * s), angle: [-24, -3], speed: [70 * v, 150 * v], drag: 2.8, gravity: -6, spread: 2.5, life: [360, 560] });
   if (!lite) particles.push({ ...k.dust(2, 0.6 * s), angle: [-178, -160], speed: [40 * v, 80 * v], drag: 3, life: [300, 460] });
   if (!lite && !reduce) particles.push({ sprite: 'fx.p.clod', count: 2, life: [320, 460], speed: [60, 120], angle: [-60, -20], gravity: 700, scale: [0.85, 0.7], alpha: [1, 0.3], spin: [-500, 500] });
   return { id: `fx.shove_dust/${SIG_SIZES[size] ?? 'm'}/${Math.round(d)}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 560, sprites, particles };

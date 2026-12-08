@@ -205,11 +205,11 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: spark(18.4, 16.2, 6.4), fill: 'accent', stroke: 10, transform: 'translate(0 .2)' },
     { d: circle(18.4, 16.2, 2.6), fill: 'glyph', stroke: 12 },
   ],
-  // A long arrow with range marks.
+  // A long arrow over a measured distance.
   longRange: [
-    ...line('M1.8 12h17.4', 36, 16),
-    { d: 'M17.6 7.8 22.6 12l-5 4.2z', fill: 'glyph', stroke: 12 },
-    ...line('M5 7v10M10.4 8.4v7.2', 30, 14, 'accent'),
+    ...line('M2 9.4h16.6', 36, 16),
+    { d: 'M17.2 5.2 22.4 9.4l-5.2 4.2z', fill: 'glyph', stroke: 12 },
+    ...line('M2.6 18h18.8M2.6 15.6v4.8M12 16.4v3.2M21.4 15.6v4.8', 30, 14, 'accent'),
   ],
   // Three arrows in a flight.
   volley: [
@@ -227,11 +227,12 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: circle(17.6, 7.2, 3.8), fill: 'glyph', stroke: 13 },
     ...line('M14.6 15.2c2.4 2 3.4 4 3.6 6.4', 30, 12, 'accent'),
   ],
-  // A breastplate with a crack.
+  // A helmet split by a crack (armour sundered).
   sunder: [
-    { d: 'M5 3.4h4.2c.8 1.6 1.6 2.2 2.8 2.2s2-.6 2.8-2.2H19l1.6 5.4-2.4 1.6v7.4c0 2.2-2.8 3.6-6.2 3.6s-6.2-1.4-6.2-3.6v-7.4L3.4 8.8z', fill: 'glyph', stroke: 14 },
-    { d: 'M13.4 6.4l-2.2 4 2.4 2.6-2.6 3.4 1.6 3.4', fill: 'none', stroke: 18 },
-    { d: 'M13.4 6.4l-2.2 4 2.4 2.6-2.6 3.4 1.6 3.4', fill: 'none', stroke: 8, strokeFill: 'accent' },
+    { d: 'M4.2 14.4C4.2 8 7.6 3.4 12 3.4s7.8 4.6 7.8 11v4.4l-3.4 1.6v-4.8h-2.6v6H10.2v-6H7.6v4.8l-3.4-1.6z', fill: 'glyph', stroke: 14 },
+    { d: 'M4.6 12.2h14.8', fill: 'none', stroke: 11 },
+    { d: 'M13.8 3.8l-2.4 3.6 2.4 2.4-2.2 2.4', fill: 'none', stroke: 20 },
+    { d: 'M13.8 3.8l-2.4 3.6 2.4 2.4-2.2 2.4', fill: 'none', stroke: 9, strokeFill: 'accent' },
   ],
   // A grappling hook on a rope.
   hook: [
@@ -323,9 +324,9 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     ...line('M2 12h8', 44, 24),
     { d: 'M9 7.6h2.8a1.6 1.6 0 0 1 1.6 1.6v5.6a1.6 1.6 0 0 1-1.6 1.6H9z', fill: 'accent', stroke: 13 },
   ],
-  // A single feathered wing.
+  // A bird's wing, its flight feathers in gold.
   flying: [
-    { d: 'M21.6 4.2C14.4 4 7 7.4 3 14.4c-.6 1-.2 2.4 1.2 2.4 3 0 5.8-.8 8.2-2.4-1.2 1.8-2.8 3.2-4.6 4.2 5.8 0 10.8-4.2 12.4-9.4.6-1.8 1-3.4 1.4-5z', fill: 'glyph', stroke: 14 },
-    { d: 'M8.4 12.6c2.6-1.8 5.6-3.6 9.8-5.4M10.6 16c2.6-1.4 4.8-3.2 6.8-5.6', fill: 'none', stroke: 12, strokeFill: 'accent' },
+    { d: 'M2 16.8C5.4 9.6 12.4 4.4 22 3.4c-1.4 3-3.6 5.4-6.4 7 1.6.2 3 0 4.4-.6-1.6 2.6-4 4.4-7 5.2 1.2.4 2.4.4 3.6.2-2.4 2.4-6.2 3.4-10.4 3.4-1.8 0-3.4-.6-4.2-1.8z', fill: 'glyph', stroke: 14 },
+    { d: 'M7.4 14.4c3.4-3 7.4-5.4 12.2-7.4M9.6 16.4c2.8-1.2 5.2-2.8 7.4-4.8', fill: 'none', stroke: 12, strokeFill: 'accent' },
   ],
 };
