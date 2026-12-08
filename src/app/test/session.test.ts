@@ -77,7 +77,7 @@ describe('BattleSession loop (DESIGN B6)', () => {
 
   it('pause stops time, resume continues; the view and HUD see the state', () => {
     const { s, view, sim } = fakeSession();
-    expect(s.hud.value.paused).toBe(true);
+    expect(view.paused).toBe(true);
     s.start();
     expect(view.paused).toBe(false);
     expect(s.hud.value.paused).toBe(false);
@@ -118,6 +118,99 @@ describe('BattleSession loop (DESIGN B6)', () => {
     s.resume();
     expect(s.status.value).toBe('running');
     s.dispose();
+  });
+
+  it("the player's pause before the start (the art wait, G7) pauses at once; the start keeps it paused, Resume runs it", () => {
+    const { s, view, sim } = fakeSession();
+    expect(s.status.value).toBe('ready');
+    s.pause();
+    expect(s.status.value).toBe('paused');
+    expect(s.pauseReason).toBe('player');
+    expect(s.hud.value.paused).toBe(true);
+    s.advance(500);
+    expect(sim.state.tick).toBe(0);
+    // the art is in: the battle starts, paused
+    s.start();
+    expect(s.status.value).toBe('paused');
+    expect(view.paused).toBe(true);
+    s.advance(500);
+    expect(sim.state.tick).toBe(0);
+    s.issue({ t: 'train', side: 0, slot: 0 });
+    s.resume();
+    expect(s.status.value).toBe('running');
+    expect(view.paused).toBe(false);
+    expect(s.hud.value.paused).toBe(false);
+    s.advance(100);
+    expect(sim.state.tick).toBe(2);
+    // a tap while paused was not queued, as in any pause
+    expect(sim.received).toEqual([]);
+    // started once: a late start changes nothing
+    s.pause();
+    s.start();
+    expect(s.status.value).toBe('paused');
+  });
+
+  it('Resume before the start goes back to waiting: the clock runs once the start comes', () => {
+    const { s, view, sim } = fakeSession();
+    s.pause();
+    s.resume();
+    expect(s.status.value).toBe('ready');
+    expect(s.pauseReason).toBeNull();
+    expect(view.paused).toBe(true);
+    s.advance(500);
+    expect(sim.state.tick).toBe(0);
+    s.start();
+    expect(s.status.value).toBe('running');
+    expect(view.paused).toBe(false);
+    s.advance(100);
+    expect(sim.state.tick).toBe(2);
+  });
+
+  it("only the player's pause holds a start: a hidden tab or the system before it changes nothing", () => {
+    const { s } = fakeSession();
+    s.pause('hidden');
+    s.pause('system');
+    expect(s.status.value).toBe('ready');
+    expect(s.pauseReason).toBeNull();
+    s.start();
+    expect(s.status.value).toBe('running');
+  });
+
+  it("the HUD's button reads Pause while the clock waits to start, and Resume once paused (or ended)", () => {
+    const { s } = fakeSession();
+    expect(s.hud.value.paused).toBe(false);
+    s.pause();
+    expect(s.hud.value.paused).toBe(true);
+    s.resume();
+    expect(s.hud.value.paused).toBe(false);
+    s.start();
+    expect(s.hud.value.paused).toBe(false);
+    s.fastForward(10_000);
+    expect(s.status.value).toBe('ended');
+    expect(s.hud.value.paused).toBe(true);
+  });
+
+  it('a battle paused before its start tells the platform nothing until it runs', () => {
+    const calls: string[] = [];
+    const platform = {
+      init: async () => undefined,
+      loadingFinished: () => calls.push('loaded'),
+      gameplayStart: () => calls.push('start'),
+      gameplayStop: () => calls.push('stop'),
+      commercialBreak: async () => undefined,
+      features: { reelReveal: true, externalLinks: true },
+    };
+    const { s } = fakeSession({ platform });
+    s.pause();
+    s.start();
+    expect(calls).toEqual([]);
+    s.resume();
+    s.pause();
+    expect(calls).toEqual(['start', 'stop']);
+    const other = fakeSession({ platform }).s;
+    other.pause();
+    other.dispose();
+    expect(calls).toEqual(['start', 'stop']);
   });
 
   it('stamps human commands with sim.tick + 1 and a per-side seq, and records them', () => {

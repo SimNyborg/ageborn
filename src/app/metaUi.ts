@@ -267,10 +267,9 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
       warm,
       resume: () => current()?.session.resume(),
       retreat: () => {
+        // (a battle paused while its art loads starts now, so the Retreat lands at once: `AppController.retreat`)
         const b = current();
-        if (!b) return;
-        b.session.resume();
-        b.session.issue({ t: 'retreat', side: 0 });
+        if (b) controller.retreat(b);
       },
       quitSkirmish: () => {
         router.reset({ id: 'home' });
