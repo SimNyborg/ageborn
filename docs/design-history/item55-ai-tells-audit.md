@@ -8,16 +8,38 @@
 
 ## 0. The ten findings a player would notice first
 
-Ranked by how strongly a player would read each as AI-made, weighted by how often it is seen.
+Ranked by how strongly a player would read each as AI-made, weighted by how often it is seen or heard.
 
-<!-- RANKING -->
+| # | Finding | Tells | Strength | Batch |
+|---|---|---|---|---|
+| 1 | **The music is stock General MIDI**: every cue plays the FluidR3 soundfont, all eight battle cues share one 96-second form, tempo and theme, and the dynamics are flat (loudness range 1.3-7.1 LU across the cues). The owner already hears it as "AI-like" (item 53). (T-A1) | AUD-1, AUD-2, AUD-4 | high | B1 |
+| 2 | **The game's fonts never ship**: no font file exists in the build, so every title, button, number, the logo and the evolve banner use the device's system font (Inter in all our screenshots, the first AI default Anthropic names). (T-U1) | UI-7 | high | Q2 |
+| 3 | **The splash is the placeholder the owner rejected in item 3**: a gold triangle and two blocks on a plank over an indigo glow, the first frame of every visit. (T-U4) | ART-11, UI-1, X-5 | high | Q3 |
+| 4 | **Sameness across the roster**: every human unit has the same face, and each age repeats one roster under new names, often with word-for-word the same card text (Pikeman = Graviton Halberdier; 280 description pairs over 80% alike). (T-R2, T-C2, T-D2) | GD-5, X-6 | medium-high | B2, P2 |
+| 5 | **An indigo-violet second palette**: Collection, Customize, the War Council, the capsule stage and the splash sit on purple-blue gradients the design system never chose. (T-U3) | UI-1, UI-2 | medium-high | Q3 |
+| 6 | **One General MIDI gunshot behind every gun and explosion**, from the musket to the howitzer. (T-A2) | AUD-1, AUD-7 | medium-high | B1 |
+| 7 | **A text-to-speech narrator reading stock-epic lines** ("A new age dawns!", "Victory! The first of many."): 55 voiced lines, most of them heard in the first sessions. (T-A3, T-C4) | AUD-6, COPY-2 | medium | Q1, B1 |
+| 8 | **Capsule and meter sprawl**: seven tiers, nine capsule kinds, crates, bags, stacks, six pity counters and patch-note notices to explain them. (T-D1, T-C7) | GD-2, GD-3 | medium | P1, Q1 |
+| 9 | **Stock sci-fi names in the late ages**: 71% of Cosmic card names are built from stock space words (Star, Void, Ion, Warp, Nova, Tachyon), against the witty, specific names of the early ages. (T-C1) | COPY-5 | medium | Q1 |
+| 10 | **Backdrops from one template and two art styles side by side**: every scene is the same hazy strip of evenly spaced props, and vector backdrops, power icons and avatar faces sit next to the toon renders. (T-R3, T-R4) | ART-9, ART-6 | medium | B3, B4 |
+
+Below these: the dashboard density of chips, caps labels and stat tables (T-U5 to T-U7), squeezed and covered text
+(T-U8), decorative glow (T-R5), soft portraits (T-R1), term drift and exclamation marks (T-C3, T-C5), grand cosmetic
+names (T-C6), the +5% upgrades (T-D3), the generator names of the AI Commanders (T-C8) and Epic's Tailwind purple
+(T-U2).
+
+**What is not there.** None of the classic image-model errors (extra fingers, melted props, fake lettering), no
+emoji, no em dashes, no chatbot residue and no "unleash your destiny" copy. The game reads as made by a careful team
+whose type and music were left at their defaults, whose palette drifted toward the AI default in places, and whose
+content was multiplied faster than it was made distinct.
 
 ## 1. Method
 
 **What was checked.**
 
 - **Every screen** of the dev screens page (`?dev=1#screens/<variant>/mid/<size>`) at 844 x 390 and 1280 x 720:
-  <!-- SCREEN-COUNT --> (`shots/screens/phone/`, `shots/screens/desktop/`, contact sheets in `sheets/s-*.png`).
+  129 variants at each size, 258 screenshots (`shots/screens/phone/`, `shots/screens/desktop/`, contact sheets in
+  `sheets/s-*.png`).
 - **The real flows** in the running game (`?dev=1&game=1` and `&autopilot=1`), at both sizes and DPR 2: the splash and
   the title as a new player meets them, the first battle with its prompts, a whole autopiloted onboarding battle to
   the result, and Home with the five tabs after onboarding (`shots/flow/`, `shots/home/`).
@@ -50,14 +72,10 @@ Medium: a player who looks closely, or a reviewer, would. Low: only a designer o
 
 ### 2.1 Art
 
-<!-- ART-SCREENS -->
-
-**T-R1. Portraits and sheets are 256-colour palette PNGs without dither (ART-1, ART-4).**
-- Where: `art/blender/ageborn_art/sheet.py` quantizes every unit sheet and portrait (`FASTOCTREE`, no dither; "no
-  visible loss at game size"). The portraits are 256 x 256 palette PNGs of about 15 KB each (`public/art/portraits/`).
-- What: at twice their size the faces and cloth break into blotchy bands with smeared edges (`sheets/grenadier_x2.png`),
-  the look people describe as smeared AI faces.
-<!-- T-R1-SCREENS -->
+The troops, turrets, forts and bases share one toon render with one outline and one light, and nothing on the lane
+shows the classic image-model errors (no extra fingers, no melted props, no fake lettering). The art tells are of the
+other kind: sameness across a large set (T-R2, T-R3), a seam between two art styles (T-R4), and image hygiene
+(T-R1).
 
 **T-R2. One face for everyone (GD-5, X-6). Strength: medium-high.**
 - Where: all 201 portraits (`sheets/portraits_all.png`) and the units on the lane.
@@ -71,12 +89,48 @@ Medium: a player who looks closely, or a reviewer, would. Low: only a designer o
 - Where: the 24 scenes (`sheets/backdrops.png`).
 - What: a big hazy sky over one horizon strip of evenly spaced props on the same ground band; rows of identical
   houses, trees, towers and ships. Each scene is pleasant; side by side they read as one generator with eight themes.
+  In battle (`sheets/ages-phone-1.png`, `sheets/ages-phone-2.png`) a soft haze washes out every age, light shafts fall
+  from the top-left in Stone and Medieval, the Future city is white on white (its white robots blend into it), and
+  the Cosmic age is the stock purple crystal field.
 - Fix: vary the composition per scene (a near foreground piece, a landmark off-centre, depth layers that overlap,
   breaks in the strip), and no identical prop twice in one view. Owner: the world tracks.
 
+**T-R4. Two art styles side by side (ART-6). Strength: medium.**
+- Where: the toon 3D renders (troops, turrets, bases, portraits) sit next to flat vector art in the same frame:
+  the backdrops and the title island (soft fills, no outlines), the Age Power icons (the Army row puts render
+  portraits and vector power discs side by side, `shots/screens/desktop/army.png`), and the avatar faces on the VS,
+  Result, emote and Profile screens (`sheets/s-phone-vsres.png`).
+- Why: one asset family that looks like a different game is the trigger players name most (Anno 117, Doomscroll).
+  Each family is fine; the seam is what shows.
+- Fix: bring the families toward one look: the same outline colour rule and highlight shape on the vector art (A11),
+  the power cards drawn from the power's in-battle effect or a rendered prop, and avatar faces shaded like the troops
+  or rendered from the same heads (T-R2). Owner: art, UI.
+
+**T-R5. Glow and light rays as decoration (ART-8). Strength: low-medium.**
+- Where: the light shafts on the Stone and Medieval backdrops; the capsule stage, where every phase sits in white rays
+  and the Legendary step adds a purple sphere, purple lightning and sparkles (`shots/capsule/legendary-first-15.png`);
+  the Aeon drum's neon rings; the purple and mint glows on the Future and Cosmic troops.
+- Why: when everything glows, nothing is emphasised, and soft rays and neon are the stock decoration of generated art.
+- Fix: glow only where it signals an event (the reveal of the rarity itself, a power, a ready state); no rays on the
+  backdrops; the capsule stage on a neutral ground so the tier colour and the card carry the moment. Owner: art, UI.
+
+**T-R1. Portraits and sheets are 256-colour palette PNGs without dither (ART-1, ART-4). Strength: low-medium.**
+- Where: `art/blender/ageborn_art/sheet.py` quantizes every unit sheet and portrait (`FASTOCTREE`, no dither; "no
+  visible loss at game size"). The portraits are 256 x 256 palette PNGs of about 15 KB each (`public/art/portraits/`).
+- What: at twice their size the faces and cloth break into blotchy bands with smeared edges (`sheets/grenadier_x2.png`),
+  the look people describe as smeared AI faces.
+- In the screens: at the card-tile size (72 CSS px at DPR 2, `sheets/portrait-crop-x3.png`) the portraits are soft
+  and the shading breaks into patches, a muddier look than the crisp vector icons beside them; nothing in the game
+  shows them much larger than they are stored. The crops also cut hats and heads at the frame edge on several cards.
+- Fix: export the portraits as RGBA WebP (or dithered PNG) at twice the largest display size and check the bytes
+  against the budget; frame every portrait on the head with the same margin. Owner: the art pipeline.
+
 ### 2.2 UI and layout
 
-<!-- UI-SCREENS -->
+The menus are competent: a clear grammar, one gold primary on most screens, drawn icons, no emoji. What reads as
+generated is the type (T-U1), an indigo-violet second palette that the design system never chose (T-U3), the first
+frame every player sees (T-U4), and a density of chips, badges, caps labels and stat tables that makes several screens
+look like a dashboard (T-U5 to T-U7).
 
 **T-U1. The game's own fonts never ship, so every screen uses the device's system font (UI-7). Strength: high.**
 - Where: `src/ui/theme.css` names `--ui-font-text: 'Inter', system-ui, ...` and `--ui-font-display: 'Barlow
@@ -89,11 +143,70 @@ Medium: a player who looks closely, or a reviewer, would. Low: only a designer o
   number, and the logo's letters (`Wordmark.tsx`, a 900-weight `<text>` squeezed to a fixed width with
   `lengthAdjust="spacingAndGlyphs"`) are a system font stretched to fit. This machine has Inter installed, so every
   screenshot review so far has seen Inter: the first font Anthropic names as an AI default.
-<!-- T-U1-SCREENS -->
+- Seen in the screens: Chromium's own report (CSS `getPlatformFontsForNode`, `shots/screens/phone/home.fonts.json`)
+  gives "Inter" for the screen titles whose CSS asks for Barlow Condensed. Every title, the logo, "VICTORY", "BATTLE"
+  and the capsule names are Inter Black or Bold in the captures (`shots/flow/first-phone/b-title.png`,
+  `shots/screens/phone/result-win.png`): the look of a web template, and the biggest single reason the menus read as
+  generic. The evolve banner ("Medieval Age!", "Future Age!"), the moment DESIGN A1 calls the best of every match, is
+  the same system font with a gold fill and an outline (`shots/flow/auto-phone/b00-ff900.png`).
 - Fix: pick the faces again with the tells in mind (a display face with character for titles, numbers, buttons and the
   logo; a text face that is not Inter), ship them as subset woff2 under the OFL with `font-display: swap` and a
   preload, turn the logo's letters into paths so they never depend on a font, and point the canvas texts at the same
   faces. A test that fails when a `--ui-font-*` token names a face the build does not ship. Owner: UI.
+
+**T-U4. The splash is still the placeholder the owner rejected in item 3 (ART-11, UI-1, X-5). Strength: high.**
+- Where: `index.html` (`#splash`), the first frame of every visit (`shots/flow/first-phone/a00-639ms.png`).
+- What: a gold triangle and a blue and a red block on a brown plank, a thin shimmering bar, on a dark indigo radial
+  gradient (`#2f2b52` to `#1b1a2e`) with a gold glow. The owner described exactly this on 2026-10-03 (queue item 3:
+  "flat blue and red blocks and a gold triangle on a plank, plus a thin grey bar") and asked for a real logo mark and
+  wordmark and an animated loading scene. It looks like a placeholder made of primitives, which is what players read
+  as unattended.
+- Fix: item 3 as the owner asked it: the logo lockup (emblem and lettering as paths) and a small scene made of the
+  game's own art (units marching, a base being built) with a lively progress element, on the game's slate; static
+  HTML, CSS and images so it still paints at once. Owner: UI.
+
+**T-U3. An indigo-violet second palette (UI-1, UI-2, X-3). Strength: medium-high.**
+- Where: the Collection and Customize panels (`.col-panel` in `src/ui/screens/collection/collection.css`: a
+  translucent gradient from `rgba(58, 53, 111, 0.85)` to `rgba(31, 27, 62, 0.9)`, about `#333062` on screen); the War
+  Council panel in battle (`src/ui/hud/council.css`: `--cn-panel: #2a2150`, gradients `#5c4a8a` to `#2e2450`); the
+  splash and the page colour (`index.html`: `#2f2b52`, `#1b1a2e`, `theme-color`); avatar and class-icon discs
+  (`#2b2754`, `#3a356f`); the locked card tiles; the Aeon capsule's electric indigo (`--ui-tier-aeon: #5d3dff`) with
+  its glow.
+- Why: the design system (`theme.css`, ui-plan 3.2 and 3.7) chose a neutral dark slate so the art and the reserved
+  colours carry the colour. The indigo-violet surfaces are the colour most named as the AI default, and a whole tab
+  (Customize, `sheets/s-desktop-cust.png`) sits on one.
+- Fix: Collection, Customize, the Council and the splash on the slate surfaces (`--ui-surface-*`); violet kept for
+  Epic and the Cosmic age only. Owner: UI. Quick win.
+
+**T-U5. Mode select is a row of identical cards with rainbow headers (UI-6, UI-10). Strength: medium.**
+- Where: `shots/screens/phone/modeSelect.png`. Quick Battle green, Ladder blue, Conquest red, the next card yellow:
+  glossy header bars of the same shape in rotating colours, each card with its own gold "Battle". Red here means
+  nothing destructive, against the game's own grammar.
+- Fix: one panel per mode with its own art or emblem, colour by meaning only, one primary on the screen. Owner: UI.
+
+**T-U6. Chips, badges and caps labels everywhere (UI-4, UI-8). Strength: medium.**
+- Where: Army tiles carry five or six marks each (cost coin, class badge, level, rarity gem, cooldown, slot);
+  status dots ("● ONLINE", "● CONNECTED"); 98 CSS rules set `text-transform: uppercase` (WAR PATH, ARENA 4, RANKED,
+  ONLINE, OPPONENT, TRAINING MATCH, AVAILABLE · 6, LOCKED · 19, STRONG VS, WEAK VS, BATTLE WHEEL, STARTER EMOTES,
+  INFANTRY, RANGED, AGE POWER); the onboarding tip "New: 3 decks. Tap one to switch." overlaps the "IN BATTLE" title
+  on Army and the format line on Home at both sizes (`shots/screens/*/army.png`, `home.png`).
+- Fix: caps only for the few short tags the UI plan allows (3.3); class words in sentence case under the name; one
+  status mark per item; the tip placed so it never covers a label. Owner: UI.
+
+**T-U7. Spreadsheet stats on the card detail (UI-9, GD-4). Strength: low-medium.**
+- Where: every card detail shows eight to ten numbers in a two-column table (HP, Damage, Attack every, Damage per
+  second, Range, Speed, Army size, Train time, Splash, Cost; `sheets/s-phone-cards1.png`); the Profile is a grid of
+  identical stat tiles with icons.
+- Fix: the three numbers that decide (for example HP, damage per second, range) as large figures with icons; the rest
+  behind "More". Owner: UI.
+
+**T-U8. Squeezed and covered text (X-5). Strength: low-medium.**
+- Where: card names squeezed sideways to fit their tile ("Longbowman" in the battle tray, `shots/flow/auto-phone/
+  b00-ff900.png`), the logo's letters stretched by `lengthAdjust`, a level badge over "Pulse Trooper" (`b01-ff900.png`),
+  the "Evolving..." pill over the gold counter, and the onboarding tip over labels (T-U6).
+- Why: distorted letters and labels that cover numbers read as output nobody looked at.
+- Fix: names wrap to two lines or scale down evenly to the 11 px floor (ui-plan 3.3 already says so); pills and tips
+  placed so they never cover a number or a title. Owner: UI. Quick win.
 
 **T-U2. Epic purple is Tailwind's default purple-500 (UI-1). Strength: low.**
 - Where: `--ui-epic: #a855f7` (`theme.css`, `icons.tsx`, the Result screen, the victory art); the old Aeon colour was
@@ -163,7 +276,7 @@ Medium: a player who looks closely, or a reviewer, would. Low: only a designer o
 
 ### 2.4 Game design
 
-**T-D1. Capsule and meter sprawl (GD-2, GD-3). Strength: medium-high. A proposal for the owner.**
+**T-D1. Capsule and meter sprawl (GD-2, GD-3). Strength: medium. A proposal for the owner.**
 - The currencies are few (Amber and Dust, plus copies and trophies), which is right. The sprawl is in the reward
   machinery: seven capsule tiers (Clay, Bronze, Silver, Jade, Gold, Platinum, Aeon), nine capsule kinds (Sundial,
   Supply, Trophy Road, Clay Meter, Age, Codex, Conquest, Age Unlock, War Path), Starter Capsules, Wardrobe Crates, a
@@ -190,7 +303,7 @@ honest odds and no timers on Home.
 
 **T-A1. Stock General MIDI music with flat dynamics, one form in every age (AUD-1, AUD-2, AUD-4). Strength: high.**
 - Where: `public/audio/music/`; recipe in `tools/audio/README.md`.
-- What: every cue plays FluidR3_GM soundfont samples. All eight battle cues share one form, tempo, length and theme (44
+- What: every cue plays FluidR3_GM soundfont samples (with a few synthesized layers). All eight battle cues share one form, tempo, length and theme (44
   bars, 110 BPM, 96.6 s). Their loudness range is low (3.7-7.1 LU; the menu 2.0 LU, the capsule room 1.3 LU). The
   waveform of `music.stone` is one even band for 96 seconds and its spectrogram a dense block below 500 Hz from start to
   end (`audio/music.stone.wave.png`, `audio/music.stone.spec.png`). This is the owner's "very bad and AI-like" (item
@@ -218,11 +331,61 @@ seamless loops, the phone-speaker check, and the music level under the effects.
 
 ### 2.6 What already avoids the tells
 
-<!-- KEEP -->
+Keep these; they are what a team with taste looks like, and several are rare in AI-made games.
+
+- **The copy's voice.** No em dashes, no emoji, no "unleash your" or "embark on", no "not just X, it's Y", no chatbot
+  residue in 3,643 strings; short tutorial prompts; Generals and feats with real character ("Grogg ready. Grogg nap
+  first.", "Money first. Manners later.", "Commons can conquer."); the early ages' card names (Bonker, Pebbler,
+  Belly Bowman, Honk Ballista, Coehorn Crew).
+- **Drawn icons and emotes.** No emoji anywhere in the UI; the class, currency and system icons are one drawn set
+  (`icons.tsx`), and the 24 collected emotes are small animated characters with a mascot (Pebble), not stock faces.
+- **The colour grammar.** Gold means go, green spend, red destructive, slate neutral, in most screens (the exceptions
+  are T-U3 and T-U5).
+- **One render pipeline for the troops and the world.** Every troop, turret, fort and base is a toon render with the
+  same outline and light (the detail-standard waves), so the lane does not mix rendering tiers.
+- **The comic moments.** The Result vignettes ("SPLAT!", "BONK!", the pie, the rain cloud) and the hit words are
+  specific jokes, not generic celebration.
+- **The design's own hook** ("From clubs to lasers in one battle"), eleven Generals that play differently, only two
+  spendable currencies, honest odds, no timers on Home, and a simulated online player with human timing that is never
+  mean.
+- **Audio craft where it is not the soundfont:** three variants and pitch and volume spread on frequent sounds,
+  seamless loops, a phone-speaker check, and the music now under the effects.
 
 ## 3. Fix batches
 
-<!-- BATCHES -->
+Each batch can go to one track as one job. Sizes are rough agent-days.
+
+### 3.1 Quick wins (copy and small UI; no rule changes)
+
+| Batch | Holds | Owner | Size |
+|---|---|---|---|
+| Q1 Copy pass | T-C1 (rename the Cosmic and Future rosters by method; ids stay), T-C3 (glossary, keyword templates, one pattern for age names), T-C4 (three narrator lines, "epic battle", "unleashes"), T-C5 (exclamation marks), T-C6 (premium cosmetic names), T-C7 (short notices); plus the string lint and the "no shared description across ages" test (section 4). The three narrator files are re-rendered with the current voice until item 54 decides the voice. | copy (any track with the copy guide), audio for the re-render | 1 |
+| Q2 Fonts and type | T-U1: choose the faces (a display face with character, a text face that is not Inter; OFL), subset woff2 with Danish letters, `@font-face` with `font-display: swap` and a preload, the logo's letters as paths, the canvas texts (battle numbers, mount labels, power targeting, capsule words) on the same faces, the font test; screenshots on both sizes | UI | 1 |
+| Q3 Palette and splash | T-U3 (Collection, Customize, the War Council and the capsule stage onto the slate surfaces; violet only for Epic and the Cosmic age), T-U4 (the splash as item 3 asked: the logo lockup as paths and a small scene of the game's own art with a lively progress element, on the slate; still static so it paints at once), T-U2 (an Epic purple of our own) | UI | 1 |
+| Q4 Calmer screens | T-U5 (mode select without rainbow headers, one primary), T-U6 (caps only for short tags, one status mark per item, the tip placed off the labels), T-U7 (three key stats large, the rest behind "More"), T-U8 (no squeezed names, nothing covering numbers) | UI | 1-2 |
+| Q5 Portrait export | T-R1: RGBA WebP or dithered PNG at twice the largest display size, a consistent head-and-shoulders frame, the byte budget checked | art pipeline | 0.5 |
+
+### 3.2 Big ones (re-renders, redesigns, audio)
+
+| Batch | Holds | Owner | Size |
+|---|---|---|---|
+| B1 Music, effects and voice | T-A1, T-A2, T-A3: items 53 and 54 as planned (the owner's ElevenLabs plan decides the route); a theme players can hum, real sections and dynamics, ages that differ in more than instruments, a source per weapon family, the narrator's flat lines | audio | 2-4 (already sized in item 53) |
+| B2 Faces | T-R2: three to five head types and variation inside each age, written into the art README, then applied with the next troop wave (portraits re-render with them) | art | 3-5 |
+| B3 Backdrop composition | T-R3: a composition pass over the 24 scenes (foreground pieces, off-centre landmarks, overlapping depth, no repeated prop in one view) | world tracks | 2-3 |
+| B4 One art family | T-R4 and T-R5: the vector families (power icons, avatar faces, emotes, the title island) brought to the troops' outline and highlight rules or replaced by renders; glow only where it signals | art, UI | 2-3 |
+
+### 3.3 Proposals for the owner (rules or structure)
+
+| Proposal | What it would change | Why |
+|---|---|---|
+| P1 Fewer capsules | Merge the nine capsule kinds into a few named by their source, four or five tiers instead of seven, retire the legacy notices | T-D1: the reward machinery is the most "generated" part of the design; it needs paragraphs to explain |
+| P2 Every card its own | Each card gets a rule or behaviour no card of another age has, or merges with its twin; identical descriptions become impossible (a test) | T-D2, T-C2, owner items 51 and 52 |
+| P3 Levels that show | One visible behaviour step per card at L5 or L10 in place of a plain +5% | T-D3 |
+| P4 Ages that sound different | Each age gets its own cue (form, tempo, theme variation), not one 96-second arrangement in eight instrument sets; this changes A13's "one form so an evolve cross-fades at the same point" rule | T-A1; item 53 may decide it anyway |
+
+**Order.** Q1, Q2 and Q3 first: they are cheap, need no Blender slot and fix the three things every player sees in
+the first minute (the splash, the type, the palette) plus the copy. B1 is already queued as items 53 and 54. Then Q4
+and Q5, then B2 to B4 with the art round's waves. The proposals go to the owner with the next status.
 
 ## 4. Prevention: proposed text for the standing guides
 
@@ -273,4 +436,34 @@ is shipped; placeholder art and audio tagged in data and refused in a release bu
 
 ## 5. Kort resumé til ejeren
 
-<!-- DANISH -->
+Jeg har gennemgået hele spillet for tegn på, at det ser ud som noget AI har lavet: alle skærme på telefon og
+computer, kampe i alle otte tidsaldre, kortenes billeder, baggrunde, ikoner, alle tekster og navne, systemerne og
+lyden. Undersøgelsen bag (hvad folk kalder AI-tegn, med kilder) ligger i `docs/research/ai-tells.md`.
+
+**Det vigtigste, der skal rettes:**
+1. **Musikken** lyder som standard-MIDI, og alle tidsaldre spiller den samme melodi i samme form med flad dynamik.
+   Det er punkt 53 og 54 (ny musik og lyd), som allerede står i køen.
+2. **Skrifttyperne** bliver aldrig sendt med spillet, så alle overskrifter, knapper, logoet og "Medieval Age!" står
+   med telefonens standardskrift. Det får menuerne til at ligne en hjemmeside-skabelon. Det er en hurtig rettelse.
+3. **Indlæsningsskærmen** er stadig den med trekanten og de to klodser på en planke, som du bad om at få skiftet ud
+   (punkt 3). Det er det første, alle ser.
+4. **Alle menneskelige enheder har det samme ansigt**, og mange kort findes i hver tidsalder med et nyt navn og præcis
+   samme tekst.
+5. **En lilla-blå farve** på Customize, Card Album, rådet i kampen og kapsel-scenen, som ikke hører til spillets
+   farver. Lilla er den farve, folk oftest forbinder med AI-design.
+6. **Ét og samme MIDI-skud** bruges til alle våben og eksplosioner.
+7. **Fortællerstemmen** er computerstemme (Kokoro) og siger standardlinjer som "A new age dawns!".
+8. **Mange slags kapsler og tællere**, som kræver lange forklaringer.
+9. **Navnene i Cosmic-alderen** er standard sci-fi ("Star ...", "Void ...", "Ion ..."), mens de tidlige aldre har
+   sjove, præcise navne.
+10. **Baggrundene** følger alle samme skabelon, og to tegnestile står side om side.
+
+**Det gode:** teksterne er rene og har personlighed (Generalerne, feats), der er ingen emoji og ingen typiske
+AI-ord, ikonerne er tegnet til spillet, og der er kun to valutaer.
+
+**Hvad sker der nu:** hurtige rettelser først (tekster og navne, skrifttyper, farver og indlæsningsskærm), derefter
+musik og lyd (punkt 53/54), ansigter og baggrunde. Fire ting kræver dit ja eller nej, fordi de ændrer spillets
+regler eller opbygning: færre slags kapsler, at hvert kort får noget helt sit eget i hver tidsalder, at
+opgraderinger giver et synligt nyt trin i stedet for kun +5%, og at hver tidsalder får sin egen musik i stedet for
+samme melodi med nye instrumenter. Reglerne, der skal forhindre AI-tegn fremover, er
+foreslået til CLAUDE.md, UI-principperne, kunst-guiden og en ny tekst-guide.
