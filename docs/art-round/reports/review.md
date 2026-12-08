@@ -18,9 +18,21 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     scale), `S/review/dipboard.py` and `S/review/dipstats.py` (the dip runs);
   - dev servers: after on 8170, before on 8171 (`tools/art/serveTree.mjs`, caches in `S/review/vite-cache-*`; PIDs in
     `S/review/logs/serve-*.pid`).
-- Done: job 1 complete (verdict at the end). Waiting for the orchestrator's next job (world milestones).
+- Done: job 1 complete (verdict at the end).
 - Note for reruns: `vite preview` must be started with `cd` outside the backgrounded list, or `$!` is a subshell
   and the server survives its kill (it happened once; stopped by exact PID afterwards).
+- **Job 2** (brief `docs/art-round/review-2.md`: the gate for world wave A part 2) started 2026-12-08 08:55 UTC by a
+  new REVIEW agent after the container restart. Branch `review` = `main-ipy06f` 05148a9 (WORLD-A's whole part 2 is
+  in it). Before = `S/wt-review-before` (9183c2c), unchanged.
+  - Probe page (both trees, uncommitted): job 1's page plus base skins per side (`bskin0=stone:mossy_den`,
+    `bskin1=`) and decorations per side in anchor order (`deco0=fern,lion_statue,knight_statue`; `-` leaves an
+    anchor empty), set on the side's `look` before the sim is made.
+  - Job 2 scratch: `S/review/j2/` (`rcap2.mjs` = rcap.mjs plus camera cuts `shots: [[frame, shot]]`, frames by
+    `snapAt` and PNG frames by `pngAt`; `gen_scen.py` writes `scen-j2.json`; `wboard.py` makes before/after sheet
+    boards at game scale; `run-*.sh` the batches; `frames/`, `boards/`, `metrics/`).
+  - Servers: after on 8170 (pid 3640), before on 8171 (pid 3664), `tools/art/serveTree.mjs`, caches
+    `S/review/vite-cache-817x`; the PIDs in `S/review/logs/serve-*.pid` are the node processes (the `$!` of the
+    backgrounded `cd && nohup` list was a subshell again; corrected by hand).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -211,3 +223,30 @@ Future and Cosmic battles, phone and desktop at DPR 2, before and after on the s
 | Opening bases (d9c16bf) | **Not as shipped**: fine on 12 Mbps, ~17 s empty base slot at 1.6 Mbps | **S1**: fall back to the stand-in after ~1.5 s; **S2**: load the base sheets first; nit: a haze interim |
 
 Counts: 6 art items scored (6 pass); 2 runtime fixes (1 pass with an S2, 1 needs an S1); asks: 1 S1, 2 S2, 2 nits.
+
+## Job 2: the gate for world wave A part 2 (Stone and Bronze)
+
+Under review: `main-ipy06f` 05148a9 with WORLD-A's part 2 (29fafd4 Stone base S2, ef86ffe the 22 decorations, ee1cf34
+and 7602333 the six base skins, 4577f27 the scene birds and Glacier Valley, 91fdfd6 the code flocks, 78d718b the
+evidence). Before = 9183c2c (live). WORLD-A's claims: `docs/art-round/reports/world-a.md` (35 items, wave 3.05 →
+3.51, nothing under 3).
+
+Method: my own captures of both trees on the same seeds, at DPR 2, phone 844 x 390 and desktop 1280 x 720, game scale
+(923 and 1,400 lu across), x3 crops; the battle through the probe page (`S/review/j2/scen-j2.json`): each base and
+skin with turrets on all eight mounts and a fort per side, crumble 0-3 on both sides and the blue side's collapse; the
+decorations three per side on the bases' anchors; the five scenes over the birds' loop (a 16-frame burst for the flap
+and a sparse run for the drift). Customize and Home through `tools/art/screenCapture.mjs`. Sheet boards (before above
+after, composed as the game draws them at 1.83 px/lu) with `S/review/j2/wboard.py`.
+
+### Checks I ran myself (no browser)
+
+- `look_world.py` on all 35 sheets (22 decorations, the Stone base, 6 skins and their 6 kits) against 9183c2c:
+  **no failure** (contract, pixels, colour, team per frame and visible, orange). Output
+  `S/review/j2/metrics/look_world_all.json`. The numbers match WORLD-A's report (for example the Stone base's
+  visible team 6.60% (6.55), orange 0.80 / 6.83 (0.80 / 6.77); the Ziggurat's orange 4.89 / 5.75 (13.47 / 13.39); the
+  Knight Helm's visible team 30.56% (19.96), the Knight Statue's 18.50% (10.42)).
+- `scenes/sizes.py`: OK; the five scenes 72.4-100.8 KB of 110, colour rule at most 1.07% on a strip.
+- **Budgets:** decoration atlas `thumbs.webp` 89,620 B (87.5 KiB of 90, +10.2 KB over live); base-skin thumbnail
+  atlas 64,476 B (63.0 KiB of 70); skin sheets 44.6-85.3 KiB of 100 (the Bone Lodge 48.2 → 85.3, the Acropolis
+  46.3 → 77.3, the Ziggurat 63.5 → 76.5, the Mossy Den 49.4 → 60.1, the Colossus 39.8 → 44.6, the Frost Cave 54.6 →
+  46.9); kits 9.1-10.7 KiB of 15. **All within budget.**
