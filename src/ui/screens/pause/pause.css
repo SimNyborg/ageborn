@@ -123,6 +123,11 @@
   .pause.ui-screen[data-overlay] {
     padding-top: 86px;
   }
+  /* a 16 px spacer keeps a Skirmish's four buttons on one row at 667 x 375 too (it wrapped for 4 px); Retreat stays
+     far from Resume, with Quit battle and Settings between them */
+  .pause .ui-actionbar__spacer {
+    min-width: 16px;
+  }
   .pause__head {
     min-height: 40px;
   }
