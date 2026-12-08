@@ -154,33 +154,62 @@ rubric.
 Look-dev runs `S/world-c/render/t1`-`t4`, `b1`-`b3`; boards in `S/world-c/boards/` (`v<N>_<item>.png`: before above
 after at game scale x3; `b3_base_tur.png`, `b3_x3_hall.png`, `b3_x3_top.png`, `b3_crumble.png`).
 
-## The roll-out: the rest of Industrial, Modern (in progress)
+## Milestones 2 and 3: the rest of Industrial, Modern
 
-Every turret and fort of the two ages in the scripts at the detail standard (each item's design note sits above its
-build in the script). The first renders lost team share where thin team zones met v4's wider, darker line (COMMON
-lesson 2), as milestone 1's had; the fixes, item by item:
+Every turret and fort of the two ages at the detail standard (each item's design note sits above its build in the
+script): the works plinth (`kit_wc.works_plinth_wc`) and the concrete pad (`concrete_pad_wc`) a value step below the
+heads, two-tone team zones, bright steel at the business ends (muzzle brakes, flash hiders, lips), material kinds,
+the world shading with the finish highlight at 1.5 (turrets) and 1.4-1.6 (forts). The Modern Bunker as the Foundry:
+the board-formed concrete cast in lifts (each lift its own tone, soft joints) in place of thin formwork seams, long
+soft rain stains under the slits, broken-concrete rubble, a blast-door frame with its wheel.
 
-- **The works plinth** (every Industrial turret): `works_plinth_wc(sign_big=True, sign_s=0.7)`, the team sign 10%
-  larger with the shipped cog size (the bigger cog of milestone 1 covered team).
-- **Tesla Tower:** the coil's turns copper and team with no line between them, its two team bands a little taller:
-  in the destroyed frames the head lies on its side and v4's line along the many thin turns cost 2.4 points of team
-  (the lost pixels sit along the turns' edges). The Steam Hammer's team band and the ram's team stripe a little taller
-  for the same reason.
-- **Rivet Spitter:** an iron lip round the copper hopper's mouth (the colour rule was at 10.1%, over its 10% by a
-  tenth); the pressure gauge on the cylinder (a cream face that reads) stays.
-- **Sniper Nest:** a steel frame round the slit covered 2 points of the front frames' team: dropped; the plates a
-  little larger, the team plate in the rubble too.
-- **Tripwire Charge:** the hazard board smaller and lower on the stake (it hid the marker pennant's foot), the team
-  sack at the stake's foot a little larger.
-- **MG Nest:** the gun's team plate a little larger (an idle frame was 0.5 points short).
+**What the first renders taught** (the team checks failed on 13 of 26 items, by 0.5 to 4 points; every fix keeps the
+look):
+- **v4's wider line eats a team shape's rim.** Small and thin team shapes lose share at their edges: the Tesla
+  Tower's turns, the Steam Hammer's bands, the Minefield's tape and strap, the Rifle Depot's awning and crate panels,
+  the MG Nest's gun plate are each a little larger than shipped (0.2-0.5 lu); a line between two team tones costs team
+  too, so team-dark parts beside team take no line.
+- **The top rim's white and the finish highlight together lift the upper edge of an all-team shape out of the team
+  mask** (base alpha over 0.5: the Sniper Nest's front plate, 100% team when shipped, lost 21 of 1,766 px). The forts
+  with small all-team shapes take `rim={"team_white": 0.08}` and highlight 1.4, as WORLD-B's Shield Barricade does.
+- **New parts in front of team cost team:** a steel slit frame on the Sniper Nest's plate (2 points) and hazard boards
+  on the Tripwire's and the Wire Snare's stakes (between the pennant and the team sack in any place tried) were
+  dropped; the Wire Snare's concertina wire, lifted and outlined, covered 3-4 points of the team bags behind it and is
+  a little thinner (0.22 lu, from 0.28).
+- **The packer jumps:** the Searchlight Sniper's frames grew 1-2 px under v4 (0.2% of their area) and the packer chose a
+  512 x 600 sheet for the shipped 896 x 336 (1.020); its pennant is 1 lu shorter (`kit_wc.pennant_wc`, which also
+  draws the team-dark fly border and emblem with no line).
+- The Rivet Spitter's colour rule was 10.1%: an iron lip round its copper hopper.
 
-| Run | Items | Result |
-|---|---|---|
-| t5, f5 | the four turrets; the five forts | Recruiting Depot, Rail Barricade, Tesla Pylon pass (installed) |
-| t6 | the six that failed | Boiler Mortar and Rivet Spitter pass (installed) |
-| t7 | Tesla Tower, Steam Hammer, Sniper Nest, Tripwire Charge | queued |
-| mo1 | the Bunker, MG Nest, Flak Gun, Sandbag Bunker | Flak Gun and Sandbag Bunker pass (installed); the Bunker passes (re-rendered with softer rain stains: short wide stains in a row read as drops) |
-| mo2 | the other Modern turrets and forts, the MG Nest, the Bunker | queued |
+**Checks** (all green; new / shipped; the game-scale rest metrics flat / micro / edge / highlight):
+
+| Item | Sheet px (1x / HD) | Worst team drop | Visible team % | Colour | Rest metrics (shipped) |
+|---|---|---|---|---|---|
+| Boiler Mortar | 1.006 | 0.00 | 41.29 / 36.57 | rule 5.3% | 0.135 / 4.69 / 0.527 / 0.043 (0.260 / 3.75 / 0.433 / 0.027) |
+| Tesla Tower | 0.940 | 0.00 | 44.39 / 42.14 | rule 3.3% | 0.074 / 5.51 / 0.639 / 0.063 (0.200 / 4.63 / 0.541 / 0.035) |
+| Rivet Spitter | 0.885 | 0.06 | 30.68 / 29.46 | rule 4.6% | 0.152 / 4.76 / 0.536 / 0.044 (0.275 / 3.72 / 0.429 / 0.023) |
+| Steam Hammer | 0.944 | 0.31 | 29.08 / 25.83 | rule 1.4% | 0.113 / 4.84 / 0.544 / 0.060 (0.233 / 3.96 / 0.444 / 0.029) |
+| Sniper Nest | 0.854 / 0.844 | 0.21 | 24.82 / 24.47 | - | 0.187 / 4.48 / 0.556 / 0.060 (0.358 / 3.14 / 0.431 / 0.024) |
+| Recruiting Depot | 0.918 / 0.955 | 0.33 | 13.67 / 13.65 | - | 0.105 / 5.39 / 0.642 / 0.107 (0.231 / 4.32 / 0.548 / 0.050) |
+| Tripwire Charge | 1.000 / 0.982 | 0.00 | 14.30 / 13.53 | - | 0.151 / 5.14 / 0.614 / 0.101 (0.349 / 3.08 / 0.443 / 0.031) |
+| Rail Barricade | 0.842 / 0.899 | 0.16 | 8.70 / 8.75 | - | 0.111 / 5.22 / 0.655 / 0.103 (0.237 / 4.02 / 0.534 / 0.058) |
+| Tesla Pylon | 0.957 / 0.860 | 0.17 | 15.28 / 15.58 | - | 0.127 / 5.01 / 0.643 / 0.109 (0.258 / 3.62 / 0.538 / 0.063) |
+| Bunker (Modern base, 1x) | 0.912 | 0.07 | 6.34 / 6.39 | orange 0.99 / 1.01 (crumble 3) | 0.299 / 3.12 / 0.408 / 0.012 (0.396 / 2.71 / 0.298 / 0.005) |
+| MG Nest | 0.962 | 0.48 | 23.65 / 23.35 | rule 0.0% | 0.091 / 5.10 / 0.593 / 0.044 (0.244 / 3.73 / 0.503 / 0.017) |
+| Flak Gun | 0.973 | 0.13 | 25.50 / 25.59 | rule 0.0% | 0.118 / 4.65 / 0.546 / 0.062 (0.263 / 3.78 / 0.449 / 0.030) |
+| Howitzer | 0.956 | 0.36 | 27.12 / 27.14 | rule 0.0% | 0.142 / 4.47 / 0.495 / 0.031 (0.306 / 3.55 / 0.406 / 0.014) |
+| Anti-Tank Gun | 0.962 | 0.42 | 31.82 / 31.54 | rule 0.0% | 0.113 / 4.85 / 0.544 / 0.048 (0.297 / 3.62 / 0.433 / 0.024) |
+| Rocket Battery | 1.000 | 0.44 | 35.53 / 35.65 | rule 0.0% | 0.164 / 4.33 / 0.516 / 0.037 (0.331 / 3.16 / 0.398 / 0.014) |
+| Sandbag Bunker | 0.831 / 0.836 | 0.00 | 17.61 / 16.39 | - | 0.138 / 4.87 / 0.602 / 0.084 (0.249 / 3.82 / 0.514 / 0.052) |
+| Pillbox | 0.906 / 0.918 | 0.06 | 16.75 / 16.40 | - | 0.137 / 4.94 / 0.612 / 0.082 (0.262 / 3.89 / 0.487 / 0.036) |
+| Forward Base | 0.854 / 0.925 | 0.00 | 20.02 / 19.73 | - | 0.164 / 4.64 / 0.632 / 0.107 (0.314 / 3.41 / 0.480 / 0.040) |
+| Minefield | 1.000 / 0.881 | 0.00 | 24.53 / 16.03 | - | 0.259 / 4.03 / 0.445 / 0.077 (0.488 / 1.95 / 0.304 / 0.024) |
+| Rifle Depot | 0.955 / 0.907 | 0.30 | 18.96 / 19.06 (tolerance 0.3) | - | 0.225 / 3.89 / 0.521 / 0.082 (0.364 / 2.89 / 0.419 / 0.035) |
+
+The Searchlight Sniper and the Wire Snare are in their last render (t11). Forts show their HD sheet's metrics; the
+Minefield's visible team rose 8.5 points (its tape, 2.7 lu tall now, was mostly eaten by the line when shipped).
+Runs: `S/world-c/render/t5`-`t10`, `f5`, `mo1`, `mo2`; boards `S/world-c/boards/` (`t6_pair.png`, `f_ind3.png`,
+`f5_pass3.png`, `mo1_*.png`, `mo2_*.png`, `mo2_base_x2.png`).
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
