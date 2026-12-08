@@ -90,15 +90,21 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     forts (`f_*_after`), the Star Fort (`b_star_fort_*_after`) and the Gunpowder starters (`t_gp1_phone_after`), so the
     re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
 - **Job 5** (brief `docs/art-round/review-5.md`: RUNTIME's job 3, then WORLD-B's fort pass, then wave C's gate, each as
-  its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Branch `review` = `main-ipy06f` 6fba2af
-  merged (cddeeb8). Scratch `S/review/j5/`.
-  - Item 1 (RUNTIME job 3): RUNTIME's commits 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice),
-    5fe458d are in `main-ipy06f`. Before the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: the pause fix, not the kit
-    fix); live = `S/review/dist-before`. Waiting for RUNTIME's done report (and the VS damage-bundle warm-up, if made).
-  - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
-    second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
-    probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
-    state (`openingPhase`, `openingAt`), `rt/bin/vsrun.mjs`; servers `rt/bin/serve.sh` (exec, entry script checked).
+  its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Scratch `S/review/j5/`. Branch `review`
+  at `main-ipy06f` 4b39f87 (merged 19:42).
+  - **Item 1 (RUNTIME's job 3) done at 19:50: it passes and can ship**, with one S2 for RUNTIME's next job (verdict at
+    the end of Job 5's item 1). Builds: `S/review/j5/dist-after` (5cc82ca), `S/review/j5/dist-final` (4b39f87), before
+    the kit fix `S/review/j4/rt/dist-after` (fdc94dd), live `S/review/dist-before`; `j5/bin/serve.sh start NAME:PORT`
+    (vite preview by exec, the entry script checked) and `stop NAME`; runners `pause5.mjs`, `frames5.mjs` (tables
+    `ftable5.py`, `pieces5.py`), `pausecard5.mjs`; batches `run-*.sh`, chained by `chain5*.sh`.
+  - Item 2 (WORLD-B's fort pass): waiting for WORLD-B's done report. Kept for it: job 4's frames in
+    `S/review/j4/frames/` (every `*_before`, `f_*_after`, `b_star_fort_*_after`, `t_gp1_phone_after`, the scenes'
+    `s_*_after`), `S/review/j4/scen-j4.json`, the boards' tools in `S/review/j4/bin/`, the scores in
+    `S/review/j4/scores/scores.py`.
+  - Item 3 (wave C's gate): waiting for WORLD-C's job 2. Scenarios `S/review/j5/scen-c.json` (34: the Foundry, the
+    Bunker and six skins, the turrets, the forts, five scenes; `j5/bin/gen_scen_c.py`); the live side (`*_before`)
+    captured into `S/review/j5/frames/` (batches C0 and C0b); `j5/bin/run-cap.sh SCEN NAMES TAGS` (after on 8170 =
+    this worktree, before on 8171 = live).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -1397,12 +1403,15 @@ fades; the e2e specs (RUNTIME's run: 35 of 36, the one failure on the head build
 
 Brief: `docs/art-round/review-5.md`. Each item is done as its track reports done; this section grows with them.
 
-### 1. RUNTIME's job 3 (in progress)
+### 1. RUNTIME's job 3: passes, it can ship
 
-Under review: `main-ipy06f` with RUNTIME's 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice) and
-5fe458d, merged into `review` (5cc82ca). My production build `S/review/j5/dist-after` (5cc82ca, no probe page); the
-build before the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: the pause fix, not the kit fix); live =
-`S/review/dist-before`. Tools in `S/review/j5/bin/`; runs in `S/review/j5/runs/`.
+Under review: `main-ipy06f` with RUNTIME's 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice),
+5fe458d, b753eb2 and 2045ead (VS warms the damage bundle), and the orchestrator's pause card fix (8db589c, c1181e5),
+merged into `review` in three steps (5cc82ca, 03ecb03, 4b39f87). Production builds without the probe page:
+`S/review/j5/dist-after` (5cc82ca: the kit fix, no warm-up) and `dist-final` (03ecb03, then 4b39f87); the build before
+the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: Pause during the art wait in, the kit fix not; nothing else in `src`
+or `public` differs from 5cc82ca); live = `S/review/dist-before`. Tools in `S/review/j5/bin/`; runs in
+`S/review/j5/runs/`. Verdicts at the end of this item.
 
 #### Pause during the art wait (batch P, 18:55-18:59 UTC, inside `capture.sh`)
 
@@ -1456,12 +1465,80 @@ before the kit fix (fdc94dd), alternating; phone x2 and desktop x1 each. Table `
   takes 200-517 ms (its set-up), and its frames stay at 1.8-3x the battle's steady median for its first 4.4-6.6 s
   (desktop: about 200 ms frames, 5 fps, against 67-83 ms in battle; phone 100-180 ms against 33-50). Before the fix
   that period fell in the 2 s art wait and the countdown, and the battle started just as it ended. Now the countdown
-  starts on the set-up frame (a 0.2-0.5 s stall on "3" in 5 of 6 Restarts, none before), and the heavy frames run
+  starts on the set-up frame (a 0.2-0.5 s stall on "3" in all 9 Restarts, none before), and the heavy frames run
   through the countdown into the battle's first 2-3 s (desktop: 200-267 ms frames for its first 1.4-2.5 s; before,
   none of 150 ms or more in any Restart's first 5 s).
 - **The first battle of a cold page** has no new countdown hitch (countdown frames over twice its median: 1 of 17-24 a
   run, before and after alike). Its art came in later after the fix in these runs (4.56-4.87 s against 3.17-4.15 s);
-  a controlled A/B of the first battle with the view's art pieces recorded is queued (batch Q3) to find out why.
+  a controlled A/B with the view's art pieces recorded (batch Q3, below) did not repeat it.
+
+#### VS, and VS warming the damage bundle (batch Q2, 19:33-19:38 UTC, inside `quiet.sh`)
+
+`frames5.mjs` vs mode: a cold page, a veteran save, Home's Battle (Ranked: the search, VS, the battle) to 6 s after
+the clock runs, CPU 4x; every Ranked match opened in Stone. Three builds: before the kit fix (fdc94dd), the kit fix
+without the warm-up (5cc82ca) and the final code (03ecb03); phone x2 (x1 for 5cc82ca) and desktop x1, interleaved.
+Times in s from VS on screen unless named; the battle's art wait counts from VS off. Data `runs/frames/vs_*`; tables
+`ftable5.py` and `pieces5.py` (the view's pieces and the art files' timings).
+
+| Build | Viewport | VS on screen | Damage bundle fetched | Battle's art wait | VS on to clock running | The view's set-up frame (ms) | "3" on screen |
+|---|---|---|---|---|---|---|---|
+| before the kit fix | phone | 8.45, 8.45 | 8.72-8.73, by the battle | 2.38, 2.45 | 13.30, 13.45 | 1767-1800, in the art wait | 0.82-0.88 s |
+| kit fix | phone | 3.15 | 3.47, by the battle | 2.35 | 8.02 | 1817, in the art wait | 0.88 s |
+| final | phone | 3.10, 3.12 | **0.36-0.46, by VS** | **0.00** | **6.90, 6.98** | 1767-1983, **in "3"** | **0.22-0.27 s** |
+| before the kit fix | desktop | 8.47 | 8.70 | 2.62 | 14.05 | 1733, in the art wait | 0.92 s |
+| kit fix | desktop | 3.07 | 3.34 | 2.40 | 8.40 | 1800, in the art wait | 0.93 s |
+| final | desktop | 3.05 | **0.36** | **0.00** | **7.23** | 1817, **in "3"** | **0.30 s** |
+
+- **The kit fix ends VS's wait for the kit:** VS is up 3.05-3.15 s instead of its 8 s bound plus 0.45 s, and the clock
+  runs 5.3-5.7 s sooner (RUNTIME: 5.6-6.2 s); the kit is baked when the battle opens.
+- **The warm-up does what it says:** the bundle comes in by VS, 0.36-0.46 s after VS shows (before, by the battle, 3.3 s
+  later), the battle opens with all its art in (no wait), and the clock runs another 1.0-1.2 s sooner: 6.3-6.8 s
+  sooner than before the kit fix in all.
+- **But the countdown now starts on the battle view's set-up frame.** In every build the battle view's first frame
+  after VS takes 1.7-2.0 s here (CPU 4x, software GL), during which the screen keeps VS's last frame. Before, it fell in
+  the art wait; now it falls in the countdown's "3", which the player sees for 0.22-0.30 s instead of 0.8-0.9 s (the
+  countdown's timer does not count the frozen frame in full, so the countdown lasts 3.8-4.2 s, not 2.5-3.0).
+
+#### A cold page's first battle (batch Q3, 19:38-19:40 UTC, inside `quiet.sh`)
+
+`frames5.mjs` opening mode (a Quick Battle, `standard.medieval`, from a cold page, CPU 4x), with the view's art pieces
+recorded on every frame (the decks' hold, the damage wait, the bases' waits) and the art files' timings; final against
+the build before the kit fix, interleaved, phone x2 and desktop x1 each. Times in s from the ask.
+
+| Build | Viewport | Bases in | Damage wait over | Decks' hold settled = art in | Kit baked | Clock running | Countdown frames: p50 / max ms (over 2x p50) |
+|---|---|---|---|---|---|---|---|
+| before the kit fix | phone | 2.17, 1.85 | 2.84, 2.56 | 4.01, 3.42 | not in the run | 6.54, 5.94 | 117 / 217 (0), 117 / 183 (0) |
+| final | phone | 1.95, 1.94 | 2.69, 2.72 | 3.44, 3.54 | 3.97, 4.57 | 6.07, 5.99 | 133 / 217 (0), 117 / 167 (0) |
+| before the kit fix | desktop | 2.34 | 2.92 | 4.47 | not in the run | 7.04 | 117 / 350 (6 of 19) |
+| final | desktop | 2.32 | 2.94 | 4.57 | 4.19 | 7.27 | 100 / 383 (8 of 20) |
+
+- **The first battle is unchanged, as RUNTIME found.** In every run the last piece is the decks' hold: the ten unit
+  sheets (241 KB) start after the bases, as the opening gate means them to (2.0-2.5 s), and are in at 3.4-4.6 s. The
+  damage wait still runs out at its 2 s bound in both builds (the kit is not baked yet at CPU 4x), under the hold. The
+  slower first battles of batch Q1 were noise of that batch; the gap did not repeat here.
+- **No new hitch in its countdown:** no frame over twice the median on the phone in either build; on the desktop 6 of
+  19 before and 8 of 20 after, at the same p50 and max.
+
+#### What the faster openings uncover: a battle view's first seconds
+
+Per second from each battle view's first frame (the battle route), the median frame time, in every frames5 run so far
+(Q1-Q3: 38 battles, three builds):
+
+| Opening | Build | Set-up frame | Median frame time per second from the route (ms) | Clock running at |
+|---|---|---|---|---|
+| Restart, desktop | before the kit fix | 400-450 ms | 250 200 200 200 200, **then 83 67 67** | 4.9-5.1 s |
+| Restart, desktop | kit fix | 417-517 ms | 267 233 183 217 208, **then 92 67 83** | **2.7-3.4 s** |
+| after VS, desktop | before the kit fix | 1733 ms | (set-up) 283 225 233 217 250 258, **then 100 100 83** | 5.6 s |
+| after VS, desktop | final | 1817 ms | (set-up) 267 217 283 233 242 233, **then 108 83 83** | **4.2 s** |
+| first battle, phone | both | 1183-2317 ms | 133-200 for about 5 s, **then 50-67** | 5.9-7.4 s |
+
+- In every battle of every build, the frames run at 2-3x the battle's steady time for about 5 s from the view's first
+  drawn frame, then drop in one step (phone 100-150 ms to 33-67; desktop 200-300 to 67-100), whatever the countdown
+  and the clock are doing. It is older than job 3. The slow openings hid it: the clock started as it ended. The fast
+  ones start the clock inside it: the battle's first 1.5-2.5 s on a Restart (before: about none) and its first 2-3 s
+  after VS (before: 1-2 s) run at the heavy frame time, and the countdown's "3" sits on the set-up frame (after VS,
+  0.22-0.30 s on screen; on a Restart a 0.2-0.5 s stall, in all 9 Restarts with the fix).
+- These are software-GL frames at CPU 4x, so the size on a real phone is unknown. That makes it an ask, not a block.
 
 #### The orchestrator's pause card fix (8db589c), in the real battle overlay (batch PC, 19:23-19:28 UTC, `capture.sh`)
 
@@ -1489,9 +1566,40 @@ Screenshots `S/review/j5/pause-card/<build>_<size>_<n>.png`, numbers in `final.j
   bar's 24 + 16 px padding) and the card's bar has 633. The wrap works as designed, but the card grows from 212 to
   261 px (70 % of the screen's height, over the deck) with an empty band left of Resume. A spacer minimum of 16 px at
   the phone size (Settings already keeps Retreat far from Resume, UA-21) or 20 px of left padding would keep one row.
+- **The nit is fixed** (the orchestrator's c1181e5, a 16 px spacer at the phone size; batch PC2, 19:44-19:46 UTC, my
+  build of 4b39f87): at 667 x 375 the four buttons are on one row (Retreat 41-150, Quit battle 158-291, Settings
+  335-462, Resume 474-634 px), the card is 212 px tall as at 844 x 390, no overlap, before and after 25 s of battle;
+  844 x 390 is unchanged.
+- Seen in passing (not this job's items): at 667 x 375 the HUD's deck cards are about 55 px wide, and each card's
+  class badge covers its unit's name ("Bo…", "Pe…", "Tus…"; `pause-card/deck_667_zoom.png`, under the pause overlay,
+  which does not change the deck's layout). At 844 x 390 the names read in full. A HUD item for a later UI pass.
 
 #### The boot spec (19:04-19:05 UTC, my own `e2e` lock)
 
 `boot.spec.ts` on my production build (previewed on 8170, Chromium at `/opt/pw-browsers/chromium`, 1 worker): **5 of 5
 pass** (the Quick Battle dev route in 6.1 s), then its Quick Battle route 4 more times on its own: **4 of 4** (6.4-6.9 s).
 The spec is unchanged since 211e7aa: it passes because the flow is right, not by waiting.
+
+#### Verdict, item 1
+
+| Item | Verdict | Can it ship? |
+|---|---|---|
+| Pause during the art wait (4208d3e) | **Pass**: all seven checks of the brief, offline and in a live match (batches P, P2) | **Yes** |
+| The damage kit's bake (90ad99a) | **Pass**: a Restart's clock runs 2.5-3.4 s after the ask (before: 4.5-5.1 s), VS is up 3.1 s (before: its 8 s bound, 8.5 s), the clock runs 5.3-5.7 s sooner after VS, the first battle is unchanged, and the kit's slices add no hitch | **Yes**, with S2 below |
+| VS warms the damage bundle (b753eb2, 2045ead) | **Pass**: the bundle is in by VS (0.4 s after VS shows), the battle after VS opens with no art wait, the clock runs 1.0-1.2 s sooner again (6.3-6.8 s sooner in all) | **Yes**, with S2 below |
+| The boot spec | **Pass**: 5 of 5, its Quick Battle route 4 of 4, no added wait | **Yes** |
+| The pause card (the orchestrator's 8db589c, c1181e5) | **Pass** at 844 x 390, 667 x 375, 1280 x 720 and 1920 x 1080; my nit is fixed in c1181e5 | **Yes** |
+
+**S2 (RUNTIME's next job; it does not hold the release): start the countdown on the battle view's first drawn frame,
+and find what makes a view's first 5 s heavy.**
+
+- (a) With the art waits gone, the countdown starts on the route switch, so its "3" sits on the new view's set-up
+  frame: after VS (1.7-2.0 s here, in every build) "3" is on screen for 0.22-0.30 s instead of 0.8-0.9 s; on a Restart
+  "3" stalls 0.2-0.5 s. Starting the countdown after the view's first two drawn frames gives "3" its time back and
+  costs a frame.
+- (b) Every battle view draws at 2-3x the battle's steady frame time for about 5 s from its first frame, in every build
+  and every opening, then drops in one step. The fast openings now run the clock inside it (a Restart's first
+  1.5-2.5 s, the battle's first 2-3 s after VS). Profile it (long animation frames by script, as RUNTIME's
+  `frames.mjs` records them) and check on a real phone; if it shows there, finish or spread that work before the clock
+  starts. The same profile covers the set-up frame after VS, which holds VS's last frame still for about 2 s in every
+  build.
