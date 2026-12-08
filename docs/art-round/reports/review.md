@@ -1138,6 +1138,16 @@ Milestone 1's live column is job 3's. Script: `S/review/j4/scores/scores.py`.
 - Against WORLD-B's own count: within 0.05 on the bases, turrets and skins; 0.10 lower on the forts (0.15-0.18 on the
   four traps), which is most of the difference.
 
+**Job 3's asks on milestone 1 (eeb77ba).**
+- **S2-1, the plinth: closed.** The limestone sits at about the Keep's lit blocks with soft joints and one lit coping;
+  on the phone stills the prod, the pot, the smoke and the banners carry the mounts, not the plinths
+  (`boards/bases/keep_phone_x3.png`, three rows). The Gunpowder granite plinth passes the same check.
+- **S2-2, the Keep: done as asked, the target not quite reached.** The gate tower shows calm curved blocks wherever a
+  mount is empty, and the face has a lit upper-left and darker lower courses. At phone scale the split is modest, so
+  the Keep is 3.62 (art columns 3.70) against the 3.8 in spirit; carried as part of S2-1 below.
+- **Nits 1-3: done.** The paw is whole and flat on the banners (a pad and three toes), the rubble at the foot is
+  angular ashlar (`boards/bases/keep_rubble_c3_x3.png`), and the barricade's darker field reads as heraldry.
+
 ### The gate (audit 7.4)
 
 - No item under 3 in SS, MAT, SHD, OUT or READ: **met**.
