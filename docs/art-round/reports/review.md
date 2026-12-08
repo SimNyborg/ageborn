@@ -39,6 +39,17 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - For the re-check (job 3): batches A-D are rerunnable as they are (`run-a.sh` to `run-d.sh`; the after tree needs
     its server restarted after a merge). The decoration re-check is `scen-j2.json` `d_*` plus `screens-j2.json`
     `deco_*`; its before frames (live) are kept in `frames/` and `screens/`. Boards: `S/review/j2/boards/`.
+- **Job 3** (brief `docs/art-round/review-3.md`: re-check Track RUNTIME's fixes, then world wave B's milestone 1)
+  started 2026-12-08 12:50 UTC by a new REVIEW agent after another container restart. Branch `review` = `main-ipy06f`
+  a8ec763 (RUNTIME's abee586, ac3152f, c0cd3cb, d8739c2 and the orchestrator's 6984c46 are in it).
+  - Job 3 scratch: `S/review/j3/` (`bin/`: `build.sh`, `servers.sh`, `fix2.mjs` = job 1's plus RUNTIME's request times
+    plus the view's first frame, the HUD cards as drawn and `--delay-base`/`--block-base`, `run-a.sh` the opening runs;
+    `rcap.mjs`, `run-aim.sh`, `aimstats.py` the aim runs; `fix2/`, `frames/`, `boards/`, `logs/`).
+  - Builds: after = `S/review/j3/dist-after` (a8ec763, without the probe page); live = `S/review/dist-before`
+    (9183c2c, job 1's). Preview servers on 8170 (after) and 8171 (live), started with `exec` (the PID file is the
+    server's), each port checked to serve its build's entry script, stopped by PID at the end of each batch.
+  - Probe page (uncommitted, this tree only): job 2's plus `basePose` (an aimed clip drawing its base clip's frame,
+    read from the sheet) and the shot's release time `rel` in the aim log. Dev server for the aim runs on 8172.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -495,3 +506,11 @@ The 13 items other than the decorations would pass on their own. Whether part 2 
 orchestrator's call. The decorations are a strict improvement over live, so shipping them earlier would need a
 recorded exception; I recommend running the decoration pass alongside RUNTIME's fixes, so that job 3 re-checks both
 together.
+
+## Job 3: Track RUNTIME's fixes, then world wave B's milestone 1
+
+Under review first: `main-ipy06f` a8ec763 with RUNTIME's fixes (abee586 S1-a, ac3152f S2-b, c0cd3cb the aim, d8739c2
+the refinements) and the orchestrator's 6984c46 (a card portrait asks for its still and its team layer at once).
+Before: live 9183c2c, and job 1's own runs of 247efa9. RUNTIME's claims: `docs/art-round/reports/runtime.md`.
+
+Work in progress (12:57 UTC): batch A (the throttled opening runs) is running; the aim runs follow.
