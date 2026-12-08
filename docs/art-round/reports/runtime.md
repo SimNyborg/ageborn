@@ -8,14 +8,15 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 - Started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
   `S` = `/tmp/claude-0/s/448263306536/scratchpad`. Scratch and evidence: `S/runtime/` (not committed).
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
-- Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd (work in progress: the refinements after the
-  first browser runs, committed for durability before its checks).
-- 10:35 UTC: the aim measured and accepted (tag s3, below). S2-b measured (after2, below), with one side effect fixed
-  since (the held-back world sheets at a low fetch priority); its runs (after3) under the quiet lock, log
-  `S/runtime/logs/s2b3-batch.log`, results `S/runtime/fix2/*after3*/summary.json`.
-- Next: the after3 numbers into this report; merge main-ipy06f, the visuals, render and integrity suites, typecheck,
-  lint; the milestone commit and message; then the e2e specs under the e2e lock (`S/runtime/bin/run-e2e.sh` through
-  `S/runtime/bin/e2e_lock.sh`) and the full unit suite.
+- Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd and cbfd24e (work in progress), then the
+  milestone commit with this report (the refinements after the browser runs; the loader as measured).
+- 11:10 UTC: all three measured and accepted (numbers below). Open: the cards' portraits on a slow link (a request to
+  the orchestrator for `atlasPortrait.ts`), the Rifleman's 5 death frames (explained in the aim section).
+- Next: the e2e specs under the e2e lock (`S/runtime/bin/run-e2e.sh` through `S/runtime/bin/e2e_lock.sh`), the full
+  unit suite, the last commit.
+- Evidence: opening runs `S/runtime/fix2/*/summary.json` (+ `responses.json`, `samples.json`, `shot_*.jpg`; tables by
+  `S/runtime/bin/s2b_table.py`, `s2b_kinds.py`), aim runs `S/runtime/frames/*_s3/aim.json` (numbers by
+  `S/runtime/bin/aim_report.py`, `stepinfo.py`, `aim_compare.py`), boards `S/runtime/boards/`.
 
 ## S1-a: bound the empty base slot
 
@@ -33,7 +34,9 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
   stand-ins fading out); a fast sheet never makes a stand-in, a view gone before the bound draws nothing, the fade
   hand-over; a battle opens its match (`beginMatch`) before it asks for any art, then its bases' sheets before the decks,
   turrets and damage bundles.
-- In the browser runs below no stand-in was needed: the bases landed before the bound in every run (both speeds).
+- In the browser runs (S2-b below) no stand-in was needed on the slow link: the bases were drawn on the battle
+  view's first frames. In one fast run of six, on a loaded machine, the bound passed while the base was being made;
+  the stand-ins were made and replaced before the next sample.
 
 ## S2-b: the opening bases load first
 
@@ -53,31 +56,54 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
   decoded copy counts in the memory hook as Pixi's cache counted it (`trackSource`); a released sheet disposes of its
   textures and closes its bitmap (`WorldSheet.dispose`); the page going away still closes them (`releaseDecoded`).
   Base skin models and decoration props keep the menus' shared loader.
-- **Priority**: the opening bases' requests go out at high priority; the world sheets the opening held back (turrets,
-  forts, the next age's base) load at low priority once the gate opens, their PNG through an image element, so they
-  queue behind what the battle screen draws meanwhile (the backdrop layers, the cards' portraits), none of them being
-  drawn before the battle runs. Without this (after2) they went out as main-thread fetches the moment the gate opened
-  and pushed the backdrop layers 2-3 s later (done 8.7-9.0 s instead of 6.0) and two of the four card portraits from
-  about 4.3 s to 7.3 s. A low fetch priority alone (after3) changed nothing: the browser serves fetches, even
-  low-priority ones, ahead of image elements, and the screen's backdrop and portraits are image elements asked for
-  just before the gate opens. Sheets asked for outside an opening (boot, menus, an evolve) load as before this step.
 - Unchanged: the art wait's give-up (`ART_WAIT_MS`), what is loaded and kept (the memory budget), the sim.
 - Tests (`src/visuals/test/openingBases.test.ts`): the gate (held until the first loads settle or the bound, a failure
-  releases it); a first world sheet starts at once at high priority while the others wait and then load at low
-  priority (as before once the gate is open); a lease's unit file waits for the gate; the provider's opening
-  asks only for the base until it lands, then the decks, turret, fort, next age's base and damage bundle (before: all of
-  them at once), VS's warm-up alike, at most `OPENING_BASES_FIRST_MS` for a base that never lands, nothing held when the
-  bases are in or for a forced tier; the direct loader (JSON and PNG at once, `createImageBitmap`, never `Assets.load`;
-  counted while kept, closed when released; an image named otherwise; a failing JSON; the priorities, a held-back
-  sheet's image through an image element, counted alike).
+  releases it); a first world sheet starts at once while the others wait; a lease's unit file waits for the gate; the
+  provider's opening asks only for the base until it lands, then the decks, turret, fort, next age's base and damage
+  bundle (before: all of them at once), VS's warm-up alike, at most `OPENING_BASES_FIRST_MS` for a base that never
+  lands, nothing held when the bases are in or for a forced tier; the direct loader (JSON and PNG at once,
+  `createImageBitmap`, never `Assets.load`; counted while kept, closed when released; an image named otherwise, decoded
+  before it is found unwanted, is closed; a failing JSON).
 
 ### Measured (the reviewer's method)
 
-`S/runtime/bin/fix2.mjs` (the reviewer's `fix2.mjs`, plus request ask and finish times): production builds served by
-`vite preview`, a fresh context per run, CDP CPU 4x, 1.6 Mbps down / 150 ms RTT (and 12 Mbps / 40 ms), phone 844 x 390
-at DPR 2, `quickBattle` after the boot settles; times in seconds from the battle's ask. Before = main-ipy06f (05148a9).
+`S/runtime/bin/fix2.mjs` (the reviewer's `fix2.mjs`, plus request ask, answer and finish times): production builds
+served by `vite preview`, a fresh context per run, CDP CPU 4x, 1.6 Mbps down / 150 ms RTT (and 12 Mbps / 40 ms), phone
+844 x 390 at DPR 2, `quickBattle` after the boot settles; times in seconds from the battle's ask. Before = main-ipy06f
+(05148a9); after = this branch's loader as committed (runs tagged after2-after5 in `S/runtime/fix2`, see the note
+below). "Cards" = the HUD cards' portraits: a card draws its still once the still and its team layer are both in.
 
-AFTER3_TABLE
+| Build | Opening, link | Runs | Base PNG done | Bases drawn | Stand-ins | Backdrop layers done | Cards: stills / team layers | Countdown "3" / clock |
+|---|---|---|---|---|---|---|---|---|
+| before | Medieval, 1.6 Mbps | 2 | 3.61; not in 25 s | 4.27; stand-ins at 18.37 | 0; 2 | 6.0-6.1 | 4.3-4.6 / 6.5-6.6 | 15.39-15.44 / 18.17-18.37 |
+| before | Modern, 1.6 Mbps | 1 | not in 25 s | stand-ins at 18.30 | 2 | 5.8 | 4.6 / 6.5 | 15.38 / 18.30 |
+| before | Medieval, 12 Mbps | 3 | 1.93-2.19 | 2.54-2.99 | 0 | 2.0-2.2 | 1.3-1.6 / 1.5-2.0 | 5.42-5.92 / 8.34-8.75 |
+| after | Medieval, 1.6 Mbps | 17 | **1.46-1.63** (17 of 17 under 2 s) | 2.47-2.79 | 0 | 8.6-9.0 | 6.9-7.4 / 10.1-11.2 | 15.33-15.44 / 17.96-18.34 |
+| after | Modern, 1.6 Mbps | 15 | **1.44-1.83** (15 of 15 under 2 s) | 2.37-3.00 | 0 | 8.4-8.9 | 7.0-7.4 / 10.1-11.1 | 15.33-15.54 / 18.05-18.50 |
+| after | Medieval, 12 Mbps | 6 | 1.26-1.89 | 2.37-3.08 (fade-in) | made in 1 run, never on screen | 1.5-2.2 | 1.2-1.8 / 1.4-2.1 | 5.99-6.87 / 8.64-9.62 |
+
+- **Acceptance met**: the base PNG lands in under 2 s in every slow run, Medieval and Modern (32 of 32), and both
+  bases fade in at 2.4-3.0 s, with the first frames the battle view draws (its set-up holds the page until then); no
+  slow run made a stand-in. Before, the base PNG came at 3.6 s in one run and not within 25 s in two, whose stand-ins
+  drew only at the art wait's end (18.3 s). The art wait gives up as before (countdown 15.3-15.5 s, clock 18.0-18.5 s).
+  Memory: the same sheets are loaded and kept; the decoded copies are counted (`trackSource`).
+- **Fast link**: the fade-in is kept (bases drawn at 2.4-3.1 s). The countdown starts about 0.5 s later than before
+  (5.99-6.87 s against 5.42-5.92): the decks' sheets start once the bases are in instead of at the ask. Under a heavily
+  loaded main thread the S1-a bound can pass while the base is being made; the stand-ins were then made and replaced
+  before the next sample (one run of six).
+- **Side effect on the slow link, not fixed**: the held-back loads go out together when the gate opens (about 2.1 s),
+  as main-thread fetches, and the browser serves fetches ahead of the image elements the battle screen asked for
+  meanwhile (its backdrop layers, the cards' portraits). So the backdrop layers land at 8.4-9.0 s instead of 5.8-6.1,
+  and the cards draw their stills at 10.1-11.2 s instead of 6.5-6.6 (a card's team layer is only asked once its still
+  is in). All of it lands before the countdown, while the art wait holds the battle. Tried and dropped (after6, 10
+  slow and 4 fast runs): the held-back world sheets' PNGs as plain image elements brought the backdrop back to
+  5.2-6.9 s but put the cards' team layers behind them (9.7-12.8 s), and the fast link got worse (stand-ins on screen
+  in 2 of 4 runs, countdown 6.3-7.9 s), so the committed loader keeps the fetches. A follow-up outside my files would
+  fix the cards: `atlasPortrait.ts` asking for a still and its team layer at once (asked of the orchestrator, 10:58).
+- **Note on the runs**: a preview server started at 10:18 kept port 8173 (my script stored the PID of the subshell,
+  not of the server), so the runs tagged after3, after4 and after5 measured the same build as after2; they count as
+  after runs above. The servers now start with `exec` and every batch checks that the port serves its own build;
+  after6 is the only variant measured on its own build.
 
 ## The aim (S2): lean into the shot on the aimed frames, stand up on the base pose, one clip per hovering target
 
@@ -116,6 +142,9 @@ The reviewer's tools on the reviewer's scenarios (`S/runtime/bin/rcap.mjs`, `sce
 `aimgs_*` and `down_*` runs, the probe page uncommitted in the worktree during the runs only), 30 fps, numbers by
 `dipstats.py` and `shotlines.py` (`S/runtime/bin/aim_report.py`, `stepinfo.py`, `aim_compare.py`). Logs:
 `S/runtime/frames/*_s3/aim.json` (after), `S/review/frames/*_{before,after}` (the reviewer's 9183c2c and 97eb915).
+Boards (after only; the reviewer's raw frames are gone): `S/runtime/boards/aim_rifle_shot1_after.png` (a shot leaned
+into, upright from the base-pose frames), `aim_rifle_shot2_death_after.png` (killed mid-lean),
+`aim_ion_swing_after.png` (up45 then attack_b).
 
 | Run | Clips, shot by shot | Miss at the release, aimed shots (deg) | Base-pose frames under 0 | Largest lean step |
 |---|---|---|---|---|
