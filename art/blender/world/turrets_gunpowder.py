@@ -204,8 +204,12 @@ def _burst(joint, point, r0=4.0, r1=9.0, n=5, a0=-60.0, arc=120.0):
 # -- Swivel Gun: a small bronze gun on a swivel post with a wooden tiller --------------------------
 # World wave B: the granite platform; the gun's team cloth and the tiller's tassel in two tones (a team-dark hem and
 # cord), a brass ferrule on the tiller.
+# (its barrel in a greyer bronze than BRONZE: lifted and shaded in linear light, the shared bronze's dark underside and
+# its line encoded as saturated dark yellow, 12.6% of a head frame against the colour rule's 10%)
+SG_BRONZE = "#B09F82"
+SG_BRONZE_DK = "#8C7F69"
 SG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
-            BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
+            SG_BRONZE: "bronze", SG_BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
 
 
 def swivel_build(rig):
@@ -222,7 +226,7 @@ def swivel_build(rig):
     g.capsule((0, -4.6, 19), (0, 4.6, 19), 1.3)
     rig.part("head", g, IRON, finish="metal", outline=0.5)
     rig.joint("gun", "head", (0, 0, 24))
-    barrel(rig, "gun", -8, 22, 24, 3.8, 2.8)
+    barrel(rig, "gun", -8, 22, 24, 3.8, 2.8, color=SG_BRONZE, dark=SG_BRONZE_DK)
     g = Geo()
     for x in (-2.0, 12.0):                                    # brass bands
         g.lathe([(4.2, -0.6), (4.4, 0), (4.2, 0.6)], (x, 0, 24), (x + 1, 0, 24), segs=16)
@@ -654,9 +658,7 @@ TURRETS = [
 ]
 
 # world wave B: the items brought to the detail standard (look_world.opt_in; the others render as before)
-# (the Swivel Gun without the core shadow: the bronze barrel's darkened underside and line passed the colour rule's 40%
-# saturation once encoded, 12.6% of a head frame; wave A's Gilded Ziggurat gold took the same)
-LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=dict(KW.SHADE_WORLD, core=0.0))
+LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], GG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[2], CR_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[3], CC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
