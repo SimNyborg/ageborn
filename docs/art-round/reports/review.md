@@ -1300,3 +1300,82 @@ The 14 bases and turrets would pass on their own (3.54). Unlike job 3's decorati
 columns, so an art pass inside the contracts can close most of it: I recommend WORLD-B's fort pass before the wave's
 gate. Releasing the wave earlier is a strict improvement over live and the orchestrator's call, but it would need a
 recorded exception for the forts.
+
+## Job 4, item 2: Track RUNTIME's job 2 (S2-1, nits 1 and 3)
+
+Under review: `main-ipy06f` d2ab70d merged into `review` (fdc94dd): RUNTIME's c46b25d, 46f21dd (S2-1) and e25b5ca (nits
+1 and 3), merged at bfc9505. RUNTIME's claims: `docs/art-round/reports/runtime.md`, "Job 2" (0 stand-ins in 36 slow
+runs; the scene's layers at about 5 s; the cards at about 3.9 s; VS's cards on the battle's first frame).
+
+Method: job 3's runs on my own production build (`S/review/j4/rt/dist-after`, fdc94dd without the probe page; live =
+`S/review/dist-before`), served by `vite preview` (started with exec, each port checked by its entry script and the
+Keep's PNG size). `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus the view's new wait state (`openingPhase`, `openingAt`:
+the page's clock at the view's second frame, the battle screen on screen); `rt/bin/vsrun.mjs` for the War Path's VS;
+table `rt/bin/optable4.py` ("onscr" = the battle screen on screen, "emptyOn" = from then until both slots draw a base or
+a stand-in). Batch E, 18:32-18:47 UTC inside `quiet.sh`, no other lock held: a fresh browser context per run, CPU 4x,
+phone 844 x 390 (and desktop 1280 x 720) at DPR 2, the slow link 1.6 Mbps / 150 ms and the fast link 12 Mbps / 40 ms;
+times in s from the battle's ask. No page error in any run. Results `S/review/j4/rt/fix/*/summary.json`, boards
+`S/review/j4/rt/boards/`.
+
+| Runs (after fdc94dd unless named) | Base PNG done | Battle on screen | Stand-ins | Base drawn | Empty slot on screen | HUD cards: first / all four | Scene layers in | Countdown "3" / clock |
+|---|---|---|---|---|---|---|---|---|
+| Medieval, phone, slow, 7 | 1.72-1.79 | 1.20-1.39 | **0 of 7** | 2.32-2.50 | 1.05-1.22 | 2.86-3.00 / 3.88-3.96 | 4.99-5.11 | 15.33-15.39 / 17.81-18.12 |
+| Medieval, desktop, slow, 2 | 1.85-1.88 | 1.38-1.40 | **0 of 2** | 2.90-2.94 | 1.50-1.56 (being built) | 3.26-3.30 / 3.98-4.05 | 4.95-5.07 | 15.41-15.46 / 17.84-17.91 |
+| Modern, phone, slow, 2 | 1.61-1.66 | 1.32-1.37 | 0 of 2 | 2.36-2.37 | 0.99-1.05 | 2.78-2.85 / 3.80 | 5.04-5.05 | 15.42 / 18.11-18.20 |
+| Medieval, phone, fast, 2 | 1.51-1.70 | 1.26-1.32 | 0 of 2 (fade-in) | 2.21-2.37 | 0.95-1.05 | 1.51-1.58 / 1.51-1.58 | 1.79-2.02 | 6.21-6.33 / 8.99-9.10 |
+| Forced: PNG held 6 s, slow | 9.01 | 1.24 | 2.94 -> 9.50 | 9.36 (cross-fade) | 1.70 | 2.33 / 3.48 | 4.71 | 15.32 / 18.07 |
+| Forced: PNG held 4 s, fast | 4.90 | 1.23 | 2.94 -> 5.81 | 5.61 (cross-fade) | 1.72 | 1.60 / 1.60 | 1.73 | 6.65 / 9.12 |
+| Forced: PNG blocked, slow | failed 1.40 | 1.39 | 1.89 -> the end | never | 0.50 | 2.50 / 3.59 | 7.87 | 15.37 / 18.10 |
+| Live 9183c2c, Medieval, phone, slow (today's control) | not in 20 s | - | 0.90 -> the end | never | - | 7.29 / 8.39 | 6.47 | 15.45 / 18.14 |
+
+The War Path's Medieval L1 through VS (`vsrun.mjs`, a save past Stone and Bronze, the throttle from the tap on Play,
+2 runs): VS asks for the HUD cards' stills and they are in by 2.37 and 2.63 s of VS; the battle view's first frame comes
+at 9.66 and 9.90 s and **draws the cards from them on that frame** (job 3: role glyphs until 27-29 s, a8ec763 and live
+alike); countdown 23.85 and 24.21 s, clock 26.22 and 26.87 s (job 3: 23.9 s and about 26.5 s).
+
+**Against my acceptance (job 3's S2-1 and nits):**
+- **No stand-in in any run whose base PNG is in within 2.5 s of the ask** (the slow-link Medieval runs, 7 phone and 2
+  desktop): **met, 0 of 9** (PNG in at 1.72-1.88 s); also 0 of 2 Modern and 0 of 2 on the fast link. Job 3 measured
+  5 of 14 slow Medieval runs and both desktop runs flashing on a8ec763. The desktop runs are the close ones: their base
+  is drawn 0.02-0.06 s after the bound would have fired, inside S2-1's build wait, so without it both would have
+  flashed again.
+- **The forced runs behave as before:** **met.** A held sheet's stand-ins come after the bound and the sheet's bases
+  cross-fade over them when it lands (held 6 s: PNG 9.01, bases 9.36, stand-ins gone 9.50; held 4 s: 4.90, 5.61,
+  5.81); a blocked sheet's stand-in comes 0.5 s after the failure and stays (`boards/forced_open_base.jpg`).
+- **The empty slot on screen at most about 1.5 s for a sheet still loading, 2.5 s for one being built:** **met** for a
+  sheet being built (1.50-1.56 s on the desktop, 0.95-1.22 s on the phone); for a sheet still on the network it is
+  **1.70-1.72 s**: the bound passes at 1.5 s and the stand-in is made on the next frame, which under CPU 4x with the
+  opening's loads comes 0.2 s later (RUNTIME measured 1.61-1.66 s). Accepted: one frame past the bound, on a path the
+  base-first loading makes rare (no natural run in either job came near it).
+- **Nit 1, the scene's layers at about 5 s on the slow link:** **met**, 4.95-5.11 s (live today 6.47 s; job 3's a8ec763
+  8.7-9.6 s).
+- **Nit 3, the HUD cards' stills:** **met.** Quick Battle: all four cards drawn at 3.80-4.05 s on the slow link (live
+  today 8.39 s; a8ec763 7.8-8.1 s); the War Path's VS: drawn on the battle's first frame.
+- Nit 2 (RUNTIME dropped it with a measured reason: opening the gate on the bytes delayed the base's fade-in by 0.3-0.4
+  s on the fast link): accepted. The fast link's countdown is 6.21-6.33 s, as in job 3 (live 5.6 s).
+- Nothing else moved: the slow link's countdown (15.3-15.5 s) and clock (17.8-18.2 s), and VS's, are as in job 3.
+
+What the player sees now on the slow phone link (`boards/r1_phone_open.jpg`, `forced_open_base.jpg`): the battle screen
+with a bare lane end for about 1.1 s, then the Keep fading in; no second building in between. On a held or failed sheet:
+the bare lane end for about 1.7 s, then the stand-in keep, then (when the sheet lands) the real Keep over it.
+
+Code read (no finding): the wait runs on the view's drawn frames (`openingFrame`), counts the battle screen from the
+second drawn frame (a catch-up step does not count), shows the stand-in at the bound only for a sheet still on the
+network (`baseSheetArrived`: the JSON read and the image's body in) and for any base still not made 1 s later; a failed
+sheet still swaps at once through `awaitBase`. The scene images and the card stills go out with `fetchPriority` high
+(ignored where unsupported); VS's warm-up passes only the player's cards (the stills cache holds 24).
+
+### Verdict, job 4 item 2
+
+| Change | Verdict | Asks |
+|---|---|---|
+| S2-1, no stand-in flash at a slow opening (c46b25d, 46f21dd) | **PASS**: 0 of 9 slow Medieval runs and 0 of 13 natural runs in all; forced runs as before | - (the forced runs' 1.7 s accepted) |
+| Nit 1, the scene's layers first (e25b5ca) | **PASS**: about 5.0 s, before live's 6.5 s | - |
+| Nit 3, the HUD cards' stills, Quick Battle and VS (e25b5ca) | **PASS**: about 3.9 s in Quick Battle; on VS's first battle frame | - |
+| Nit 2 (not shipped) | accepted as measured | - |
+
+Counts, item 2: 3 changes re-checked, 3 pass; asks: 0 S1, 0 S2, 0 nits.
+
+What I could not check for item 2: real phones and the real network to GitHub Pages (SwiftShader under CDP throttling,
+as in jobs 1 and 3); a cold base sheet behind VS (the War Path map loads the age's base before Play); Reduce motion's
+fades; the e2e specs (RUNTIME's run: 35 of 36, the one failure on the head build too).
