@@ -15,6 +15,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AtlasAdapter } from '../adapters/atlas';
 import { LruLoads, PORTRAIT_STILLS_KEPT } from '../adapters/atlasPortrait';
 import { WorldAtlas, type WorldSheet } from '../adapters/worldAtlas';
+import { damageBundles } from '../damage/bundle';
 import { PartBaker } from '../bake';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from '../manifest';
 import { getPart } from '../parts/registry';
@@ -293,7 +294,9 @@ describe('the opening bases and the stand-in counters (review S2, N7)', () => {
     const ready = art.baseSheetReady('gunpowder');
     expect(ready).not.toBeNull();
     expect(ensured).toEqual([src]);
-    // VS's warm-up of a match opening in Gunpowder waits for the same sheet
+    // VS's warm-up of a match opening in Gunpowder waits for the same sheet (and for the age's damage bundle, RUNTIME
+    // job 3: in already here, this test is about the base sheet)
+    damageBundles.add('gunpowder', null);
     let warmed = false;
     void art.prefetchMatch({ age: 'gunpowder', sides: [{}, {}] }).then(() => (warmed = true));
     for (let i = 0; i < 5; i++) await Promise.resolve();
@@ -302,6 +305,7 @@ describe('the opening bases and the stand-in counters (review S2, N7)', () => {
     await ready;
     for (let i = 0; i < 5; i++) await Promise.resolve();
     expect(warmed).toBe(true);
+    damageBundles.clear();
     art.atlas.world.register(src, worldSheet().sheet);
     expect(art.baseSheetReady('gunpowder')).toBeNull();
     // a forced tier other than the sheets draws its own bases: nothing to wait for

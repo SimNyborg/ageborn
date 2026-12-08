@@ -6,6 +6,16 @@
 
 ## State (read this first after a restart)
 
+**Job 2** (`docs/art-round/world-b2.md`, the review's asks on wave B; section "Job 2" at the end of this report):
+- **Now:** S1-a, S1-b, S2-1 and S2-2 in the scripts (`forts_medieval.py`, `forts_gunpowder.py`, `base_gunpowder.py`,
+  `turrets_gunpowder.py`); renders without install in `S/world-b/j2/render/<tag>/` (`md1`, `gp1` first pass; `md2`,
+  `gp2`, `tw1` the second); nothing installed yet.
+- **Tools (scratch):** `S/world-b/j2/tools/rf.sh <tag> <age> <slugs>` (forts, one Blender job each, no install),
+  `rw.sh <tag> <ids>` (turrets and bases), `fboard.py` (forts at game scale, rows live / wave B / job 2),
+  `chain*.sh`; the earlier agent's `S/world-b/tools/` (`summ.py`, `install_fort.py`, `install_world.py`, `frame.py`).
+- **Locks held:** none (Blender only through `blender_run.sh WORLD-B`).
+
+**Job 1** (the wave):
 - **All five milestones are installed, tested and captured** (the commits below). Milestone 1 was reviewed (REVIEW
   job 3, item 2: 3.09 -> 3.53, the approach passes); its two S2s and three nits are fixed (eeb77ba; "The review's
   asks" below). The roll-out took both S2 lessons from the start. Self-scored over the wave: 32 items 3.05 -> 3.46.
@@ -488,3 +498,55 @@ every clip at game scale). The after side again (16:05, the fixed items):
   saturation; the "bronze" and "gold" kinds are accents, so a bronze barrel's shadowed underside and its line stay
   saturated dark yellow and break a turret's colour rule once encoded (the Swivel Gun: 10.6%). A bronze that only has
   to read as metal takes the "iron" finish (3.8%).
+
+## Job 2: the forts at game scale, the Star Fort's light split, the Gunpowder starters (the review's asks)
+
+Brief: `docs/art-round/world-b2.md`. The review (`reports/review.md`, "Job 4") scored wave B 3.10 -> 3.41 over 32 items
+against the gate's 3.5: the bases (3.56) and turrets (3.54) at the standard, the 12 forts at 3.22 holding the wave,
+their gap in the art columns (fine-grain lifts that vanish at 40-130 device px). Order: S1-a (the eight walls, towers
+and camps), S1-b (the four traps), S2-1 (the Star Fort's light split) with S2-2 (the Swivel Gun's bronze, the
+Grapeshot Gun's cheeks), then the nits. Look reference 9183c2c as before; checks and budgets unchanged.
+
+### What I am doing, fort by fort (in progress)
+
+- **The approach.** Judged on composed items at game scale (`fboard.py`: the HD sheet composed as the game draws it,
+  bilinear to 1.83 device px per lu, x3-x5) before the battle captures. Two causes of the "even, busy" read showed on
+  the HD frames: thin rounded parts (course stones, lathe rings) draw a lit edge and a dark crease every course, and the
+  joints render dark whatever their fill (thin, sideways-facing, in the cavity crease). So the light split goes on
+  flat faces (blocks over the course stones, rings with level normals) with soft joints, in tone groups 18-24 levels
+  apart, and each fort gets one or two shapes of 6 lu or more with a value step against what is behind.
+- **Longbow Tower:** the six courses in three tone groups (the upper two lit, a core shadow toward the foot), faced
+  with flat blocks on the front and the shadowed side (the course stone in a joint tone shows only in their 0.6 lu
+  joints), the lit corner's quoins a step over their course, no lines on quoins and chips; new: the hoarding's dark
+  timber skirt under the platform (a 5 lu dark band across the tower's top, with two shooting slots) under the
+  platform's lit front plank.
+- **Crossbow Keep:** each course ring cut at its own joints into three sectors (left lit, front a step down, right in
+  the core shadow), the courses in three groups bottom up; two profile rings inside the bevels keep the normals level
+  (each course had split into a lit top and dark bottom); new: machicolations under the platform's lip (stepped lit
+  corbels over dark slots, a 5 lu band that reads dark under the lit rim).
+- **Levy Camp:** the canvas wall in three sectors (lit left, front a step down, shadow toward the fire and the door),
+  the seams in each sector's shade; new: a dark water barrel with pale hoops before the lit canvas (7 lu, dark on
+  light) with a band in the side's colour (its silhouette had cost the first body frame 0.6 points of team share).
+- **Shield Barricade:** the pavises' rims in a lit oak (a light frame round each dark-blue face, so the six read apart),
+  the bank's stones larger and pale (6-7 lu, light on the dark earth).
+- **Gabion Wall:** the tiers a step apart (top lit, bottom in the core shadow), every basket a darker lower third, a
+  lit wicker rim and pale earth mounded in its top under a grey stone (the pale tops read as a row of light lenses
+  along each tier); the withies soft steps on the lit upper part; the top tier's two baskets that fall at stage 1 now
+  take their detail on frame 0 too (live and wave B drew them plain).
+- **Musket Redoubt:** the courses from a dark foot to a lit top (earth, fascines and ties), pale earth caps under lit
+  rims in the parapet's baskets, the platform's front plank lit.
+- **Militia Muster:** pale turned caps on the frame's posts (5.6 lu), the drum's hoops bold (1.3 lu), the canvas lit
+  above with its lower third in shadow; the team stripes 5.4 lu (were 5) to pay for the caps' silhouette.
+- **Cavalry Picket:** a bale of pale straw stacked inside the lean-to against its back wall (light on dark, 12 lu),
+  a lit front beam on the front posts over the cream scallops, the back wall lit above and darker below.
+- **The traps (S1-b), one bold sign each on the armed frame (the one a battle shows):** the Wolf Pits' seven pale
+  stake points through a darker hurdle (and pale points on every frame); the Bear Snares' open jaws in a lit steel
+  among the leaves (three toothed rings, 10 lu); the Powder Keg dark with a pale painted band (3 lu), standing 7.5 lu
+  out of the straw, cut at the ground (its foot had shown as a dark lens under the earth); the Fougasse's cairn of
+  pale stones on a dark mound (two courses and a capstone).
+- **S2-1, the Star Fort:** the bastions' blocks between the joints in three tone groups (lit toward the salient and up,
+  a core shadow toward the gate and down the batter), from their own seeded draws so the joints keep their layout;
+  the cavalier faced in blocks of 14-20 lu in the same split, set close inside the turret boxes over soft joints.
+- **S2-2:** the Swivel Gun's barrel a warm bronze of low saturation (0.34) under the polished bronze finish (its
+  shadow band desaturated, so the underside and the line beside it are grey brown) with brass hoops again (1.2 lu,
+  grey interior lines); the Grapeshot Gun's near cheek a lit band (3 lu) along its top edge under the iron strap.

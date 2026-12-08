@@ -81,8 +81,20 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     forts, S2 the Star Fort's split and the Gunpowder starters); verdict 06c7795, complete with Customize (batch C,
     18:11-18:25) and the frame time (batch D, 18:25-18:29) at bbf0c27; messaged. For a re-check: the live frames of the
     `b_*`, `f_*`, `t_*` and `s_*` runs are kept in `S/review/j4/frames/*_before`.
-  - **Item 2** (RUNTIME job 2's re-check): batch E (`S/review/j4/rt/bin/run-e.sh` via `chain-e.sh`, quiet) queued behind
-    RUNTIME's batch V (18:28-18:54).
+  - **Item 2 done (18:55 UTC): RUNTIME's job 2 passes** (S2-1: 0 stand-ins in 9 slow Medieval runs, forced runs as
+    before; nit 1 the layers at about 5.0 s; nit 3 the cards at about 3.9 s and on VS's first frame; nit 2 accepted
+    as dropped). Batch E 18:32-18:47 (`S/review/j4/rt/bin/run-e.sh`, quiet); results `S/review/j4/rt/fix/`, boards
+    `rt/boards/`. Build kept: `S/review/j4/rt/dist-after` (fdc94dd). All preview and dev servers stopped by PID.
+  - **Job 4 is complete** (both items, verdicts messaged; afa7514). Open for a re-check: WORLD-B's fort pass (S1) and
+    S2-1/S2-2. Kept for it in `S/review/j4/frames/`: every live run (`*_before`), and this round's after frames of the
+    forts (`f_*_after`), the Star Fort (`b_star_fort_*_after`) and the Gunpowder starters (`t_gp1_phone_after`), so the
+    re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
+- **Job 5** (brief `docs/art-round/review-5.md`: RUNTIME's job 3, then WORLD-B's fort pass, then wave C's gate, each as
+  its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Branch `review` = `main-ipy06f` 6fba2af
+  merged (cddeeb8). Scratch `S/review/j5/`.
+  - Item 1 (RUNTIME job 3): RUNTIME's commits 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice),
+    5fe458d are in `main-ipy06f`. Before the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: the pause fix, not the kit
+    fix); live = `S/review/dist-before`. Waiting for RUNTIME's done report (and the VS damage-bundle warm-up, if made).
   - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
     second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
     probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
@@ -1300,3 +1312,186 @@ The 14 bases and turrets would pass on their own (3.54). Unlike job 3's decorati
 columns, so an art pass inside the contracts can close most of it: I recommend WORLD-B's fort pass before the wave's
 gate. Releasing the wave earlier is a strict improvement over live and the orchestrator's call, but it would need a
 recorded exception for the forts.
+
+## Job 4, item 2: Track RUNTIME's job 2 (S2-1, nits 1 and 3)
+
+Under review: `main-ipy06f` d2ab70d merged into `review` (fdc94dd): RUNTIME's c46b25d, 46f21dd (S2-1) and e25b5ca (nits
+1 and 3), merged at bfc9505. RUNTIME's claims: `docs/art-round/reports/runtime.md`, "Job 2" (0 stand-ins in 36 slow
+runs; the scene's layers at about 5 s; the cards at about 3.9 s; VS's cards on the battle's first frame).
+
+Method: job 3's runs on my own production build (`S/review/j4/rt/dist-after`, fdc94dd without the probe page; live =
+`S/review/dist-before`), served by `vite preview` (started with exec, each port checked by its entry script and the
+Keep's PNG size). `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus the view's new wait state (`openingPhase`, `openingAt`:
+the page's clock at the view's second frame, the battle screen on screen); `rt/bin/vsrun.mjs` for the War Path's VS;
+table `rt/bin/optable4.py` ("onscr" = the battle screen on screen, "emptyOn" = from then until both slots draw a base or
+a stand-in). Batch E, 18:32-18:47 UTC inside `quiet.sh`, no other lock held: a fresh browser context per run, CPU 4x,
+phone 844 x 390 (and desktop 1280 x 720) at DPR 2, the slow link 1.6 Mbps / 150 ms and the fast link 12 Mbps / 40 ms;
+times in s from the battle's ask. No page error in any run. Results `S/review/j4/rt/fix/*/summary.json`, boards
+`S/review/j4/rt/boards/`.
+
+| Runs (after fdc94dd unless named) | Base PNG done | Battle on screen | Stand-ins | Base drawn | Empty slot on screen | HUD cards: first / all four | Scene layers in | Countdown "3" / clock |
+|---|---|---|---|---|---|---|---|---|
+| Medieval, phone, slow, 7 | 1.72-1.79 | 1.20-1.39 | **0 of 7** | 2.32-2.50 | 1.05-1.22 | 2.86-3.00 / 3.88-3.96 | 4.99-5.11 | 15.33-15.39 / 17.81-18.12 |
+| Medieval, desktop, slow, 2 | 1.85-1.88 | 1.38-1.40 | **0 of 2** | 2.90-2.94 | 1.50-1.56 (being built) | 3.26-3.30 / 3.98-4.05 | 4.95-5.07 | 15.41-15.46 / 17.84-17.91 |
+| Modern, phone, slow, 2 | 1.61-1.66 | 1.32-1.37 | 0 of 2 | 2.36-2.37 | 0.99-1.05 | 2.78-2.85 / 3.80 | 5.04-5.05 | 15.42 / 18.11-18.20 |
+| Medieval, phone, fast, 2 | 1.51-1.70 | 1.26-1.32 | 0 of 2 (fade-in) | 2.21-2.37 | 0.95-1.05 | 1.51-1.58 / 1.51-1.58 | 1.79-2.02 | 6.21-6.33 / 8.99-9.10 |
+| Forced: PNG held 6 s, slow | 9.01 | 1.24 | 2.94 -> 9.50 | 9.36 (cross-fade) | 1.70 | 2.33 / 3.48 | 4.71 | 15.32 / 18.07 |
+| Forced: PNG held 4 s, fast | 4.90 | 1.23 | 2.94 -> 5.81 | 5.61 (cross-fade) | 1.72 | 1.60 / 1.60 | 1.73 | 6.65 / 9.12 |
+| Forced: PNG blocked, slow | failed 1.40 | 1.39 | 1.89 -> the end | never | 0.50 | 2.50 / 3.59 | 7.87 | 15.37 / 18.10 |
+| Live 9183c2c, Medieval, phone, slow (today's control) | not in 20 s | - | 0.90 -> the end | never | - | 7.29 / 8.39 | 6.47 | 15.45 / 18.14 |
+
+The War Path's Medieval L1 through VS (`vsrun.mjs`, a save past Stone and Bronze, the throttle from the tap on Play,
+2 runs): VS asks for the HUD cards' stills and they are in by 2.37 and 2.63 s of VS; the battle view's first frame comes
+at 9.66 and 9.90 s and **draws the cards from them on that frame** (job 3: role glyphs until 27-29 s, a8ec763 and live
+alike); countdown 23.85 and 24.21 s, clock 26.22 and 26.87 s (job 3: 23.9 s and about 26.5 s).
+
+**Against my acceptance (job 3's S2-1 and nits):**
+- **No stand-in in any run whose base PNG is in within 2.5 s of the ask** (the slow-link Medieval runs, 7 phone and 2
+  desktop): **met, 0 of 9** (PNG in at 1.72-1.88 s); also 0 of 2 Modern and 0 of 2 on the fast link. Job 3 measured
+  5 of 14 slow Medieval runs and both desktop runs flashing on a8ec763. The desktop runs are the close ones: their base
+  is drawn 0.02-0.06 s after the bound would have fired, inside S2-1's build wait, so without it both would have
+  flashed again.
+- **The forced runs behave as before:** **met.** A held sheet's stand-ins come after the bound and the sheet's bases
+  cross-fade over them when it lands (held 6 s: PNG 9.01, bases 9.36, stand-ins gone 9.50; held 4 s: 4.90, 5.61,
+  5.81); a blocked sheet's stand-in comes 0.5 s after the failure and stays (`boards/forced_open_base.jpg`).
+- **The empty slot on screen at most about 1.5 s for a sheet still loading, 2.5 s for one being built:** **met** for a
+  sheet being built (1.50-1.56 s on the desktop, 0.95-1.22 s on the phone); for a sheet still on the network it is
+  **1.70-1.72 s**: the bound passes at 1.5 s and the stand-in is made on the next frame, which under CPU 4x with the
+  opening's loads comes 0.2 s later (RUNTIME measured 1.61-1.66 s). Accepted: one frame past the bound, on a path the
+  base-first loading makes rare (no natural run in either job came near it).
+- **Nit 1, the scene's layers at about 5 s on the slow link:** **met**, 4.95-5.11 s (live today 6.47 s; job 3's a8ec763
+  8.7-9.6 s).
+- **Nit 3, the HUD cards' stills:** **met.** Quick Battle: all four cards drawn at 3.80-4.05 s on the slow link (live
+  today 8.39 s; a8ec763 7.8-8.1 s); the War Path's VS: drawn on the battle's first frame.
+- Nit 2 (RUNTIME dropped it with a measured reason: opening the gate on the bytes delayed the base's fade-in by 0.3-0.4
+  s on the fast link): accepted. The fast link's countdown is 6.21-6.33 s, as in job 3 (live 5.6 s).
+- Nothing else moved: the slow link's countdown (15.3-15.5 s) and clock (17.8-18.2 s), and VS's, are as in job 3.
+
+What the player sees now on the slow phone link (`boards/r1_phone_open.jpg`, `forced_open_base.jpg`): the battle screen
+with a bare lane end for about 1.1 s, then the Keep fading in; no second building in between. On a held or failed sheet:
+the bare lane end for about 1.7 s, then the stand-in keep, then (when the sheet lands) the real Keep over it.
+
+Code read (no finding): the wait runs on the view's drawn frames (`openingFrame`), counts the battle screen from the
+second drawn frame (a catch-up step does not count), shows the stand-in at the bound only for a sheet still on the
+network (`baseSheetArrived`: the JSON read and the image's body in) and for any base still not made 1 s later; a failed
+sheet still swaps at once through `awaitBase`. The scene images and the card stills go out with `fetchPriority` high
+(ignored where unsupported); VS's warm-up passes only the player's cards (the stills cache holds 24).
+
+### Verdict, job 4 item 2
+
+| Change | Verdict | Asks |
+|---|---|---|
+| S2-1, no stand-in flash at a slow opening (c46b25d, 46f21dd) | **PASS**: 0 of 9 slow Medieval runs and 0 of 13 natural runs in all; forced runs as before | - (the forced runs' 1.7 s accepted) |
+| Nit 1, the scene's layers first (e25b5ca) | **PASS**: about 5.0 s, before live's 6.5 s | - |
+| Nit 3, the HUD cards' stills, Quick Battle and VS (e25b5ca) | **PASS**: about 3.9 s in Quick Battle; on VS's first battle frame | - |
+| Nit 2 (not shipped) | accepted as measured | - |
+
+Counts, item 2: 3 changes re-checked, 3 pass; asks: 0 S1, 0 S2, 0 nits.
+
+What I could not check for item 2: real phones and the real network to GitHub Pages (SwiftShader under CDP throttling,
+as in jobs 1 and 3); a cold base sheet behind VS (the War Path map loads the age's base before Play); Reduce motion's
+fades; the e2e specs (RUNTIME's run: 35 of 36, the one failure on the head build too).
+
+
+## Job 5: RUNTIME's job 3, WORLD-B's fort pass, wave C's gate
+
+Brief: `docs/art-round/review-5.md`. Each item is done as its track reports done; this section grows with them.
+
+### 1. RUNTIME's job 3 (in progress)
+
+Under review: `main-ipy06f` with RUNTIME's 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice) and
+5fe458d, merged into `review` (5cc82ca). My production build `S/review/j5/dist-after` (5cc82ca, no probe page); the
+build before the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: the pause fix, not the kit fix); live =
+`S/review/dist-before`. Tools in `S/review/j5/bin/`; runs in `S/review/j5/runs/`.
+
+#### Pause during the art wait (batch P, 18:55-18:59 UTC, inside `capture.sh`)
+
+`pause5.mjs`: a veteran save, then a Quick Battle (`standard.medieval`) whose decks' unit sheets a route holds back 9 s,
+so the art wait is long enough to act in; a sampler on every animation frame (route, the session's status, the
+countdown, the tick and outcome, the controller's art wait, the pause card, the HUD button's label, the live menu) and
+every click. Phone at CPU 1x unless named (the flow does not depend on the CPU), one run on the phone at CPU 4x and one
+on the desktop.
+
+| Check (the brief's list) | Result |
+|---|---|
+| The HUD shows Pause, not Play, during the wait | **yes**: the button reads "Pause" from the battle screen's first frame through the wait, "Resume" once paused (live 9183c2c: "Resume" during the wait, the old bug) |
+| The menu opens at once | **yes**: the pause card is on the first frame after the tap, 12-20 ms at CPU 1x and 37 ms at CPU 4x, with Resume, Retreat, Restart and Quit (live: the tap does nothing, no card in 20 s) |
+| The battle starts paused when its art is in | **yes**: the art lands at 15.4-15.5 s, the session stays `paused` at tick 0 with no countdown; Resume runs it within 0.10-0.14 s, without a countdown (phone CPU 4x and desktop) |
+| Resume before the start lets it start as usual | **yes**: back to `ready` under the art wait; when the art lands the countdown runs 3, 2, 1, then the clock |
+| Quit and Restart work from the menu | **yes**: Restart opens a new battle (its own art wait, countdown and clock), the card gone; Quit lands on Home |
+| Retreat before the start lands at tick 1 | **yes**: the outcome (`retreat`) is set on tick 1, then the result screen |
+| A live (Ranked) match never pauses: before the start, Pause asks for the menu | **yes**: P during the countdown opens the live menu, the session stays `ready`, the countdown runs on and the clock starts on time (2.4 s later) |
+
+The live checks, re-run during the art wait itself (batch P2, 19:13-19:15 UTC, `capture.sh`; Home's Battle, Ranked, the
+decks' sheets held back 15 s; in batch P my three clicks took 2.2 s and the countdown had ended first, so that Retreat
+landed on tick 10 of a running match):
+
+- **P during the art wait opens the live menu, and the match is not held:** the menu is up 9 ms after the key, the
+  session stays `ready` through the 14 s wait, then the countdown runs 3, 2, 1 (0.7 s each) and the clock starts, with
+  the menu still open over the running match. It never enters `paused`.
+- **The live menu's Retreat before the start lands at tick 1:** menu, Retreat and its confirm during the wait; the
+  confirm starts the match (`running`, tick 0, the art wait dropped) and the outcome (`retreat`) is set on tick 1,
+  0.3 s later; the result screen follows.
+
+#### The damage kit's bake: Restart, and the frames through the opening (batch Q1, 18:59-19:04 UTC, inside `quiet.sh`)
+
+`frames5.mjs` restart mode: a cold page (CPU 4x from the boot, no network throttle, a save past onboarding), a Quick
+Battle (`standard.medieval`), then three Restarts the Restart button's way (`controller.quickBattle`), each after 5 s
+of battle; every animation frame on the page's clock, with the route, the session's status, the countdown, the
+controller's art wait and the kit's state. After (5cc82ca) against the build
+before the kit fix (fdc94dd), alternating; phone x2 and desktop x1 each. Table `S/review/j5/bin/ftable5.py`; data
+`S/review/j5/runs/frames/restart_*`.
+
+| Build | Viewport | Kit baked (s after the first ask) | First battle: art in / clock | Restarts (3 a run): art in / clock running | Restarts' countdown: first frame (ms) |
+|---|---|---|---|---|---|
+| before the fix | phone (2 runs) | 33.9, 35.3 | 3.17-3.53 / 5.66-6.01 | 2.12-2.30 / 4.46-4.84 | 200-300 (in the art wait) |
+| after | phone (2 runs) | 4.3, 5.6 | 4.56-4.76 / 7.13-7.35 | **0.00 / 2.49-2.81** | **217-333** (2.2-3x the countdown's median) |
+| before the fix | desktop | 38.2 | 4.15 / 6.81 | 2.04-2.22 / 4.86-5.07 | 400-450 (in the art wait) |
+| after | desktop | 3.5 | 4.87 / 7.50 | **0.00 / 2.73-3.36** | **417-517** (about 2x) |
+
+- **A Restart opens about 2 s sooner, as RUNTIME measured:** its art is in on its first frame (the decks are resident,
+  the kit is baked) and its clock runs 2.5-3.4 s after the ask, against 4.5-5.1 s before the fix (every one of them
+  the 2 s damage bound). The kit is baked 3.5-5.6 s after the first ask (before: only in the third Restart, 34-38 s).
+- **But the time it saved was hiding the new view's settling.** In both builds a restarted view's first drawn frame
+  takes 200-517 ms (its set-up), and its frames stay at 1.8-3x the battle's steady median for its first 4.4-6.6 s
+  (desktop: about 200 ms frames, 5 fps, against 67-83 ms in battle; phone 100-180 ms against 33-50). Before the fix
+  that period fell in the 2 s art wait and the countdown, and the battle started just as it ended. Now the countdown
+  starts on the set-up frame (a 0.2-0.5 s stall on "3" in 5 of 6 Restarts, none before), and the heavy frames run
+  through the countdown into the battle's first 2-3 s (desktop: 200-267 ms frames for its first 1.4-2.5 s; before,
+  none of 150 ms or more in any Restart's first 5 s).
+- **The first battle of a cold page** has no new countdown hitch (countdown frames over twice its median: 1 of 17-24 a
+  run, before and after alike). Its art came in later after the fix in these runs (4.56-4.87 s against 3.17-4.15 s);
+  a controlled A/B of the first battle with the view's art pieces recorded is queued (batch Q3) to find out why.
+
+#### The orchestrator's pause card fix (8db589c), in the real battle overlay (batch PC, 19:23-19:28 UTC, `capture.sh`)
+
+`pausecard5.mjs` on my production build of 03ecb03 (`S/review/j5/dist-final`) and, for the before, 5cc82ca: a veteran
+save, Mode select's Quick Battle (a Skirmish card: Retreat, Quit battle, Settings, Resume), WP9's Pause overlay over the
+running battle at 1 s and again at 27 s (Scouted filled), and its two confirmations; each card measured (the panel and
+the four buttons' boxes, overlaps, clipped labels, rows, Resume's corner). Phones at DPR 2 with touch, desktops at DPR 1.
+Screenshots `S/review/j5/pause-card/<build>_<size>_<n>.png`, numbers in `final.json` and `before.json` there.
+
+| Size | Card (w x h) | Bar | Overlaps | Resume |
+|---|---|---|---|---|
+| 844 x 390, before | 600 x 212 | one row, the spacer squeezed to 9 px | none | bottom-right |
+| 844 x 390 | 660 x 212 | one row; 69 px between Quit battle and Settings | none | bottom-right |
+| 667 x 375 | 635 x 261 | **two rows**: Retreat, Quit battle, Settings; then Resume | none | bottom-right |
+| 1280 x 720, before | 600 x 263 | one row | **Settings over Quit battle, 26 x 48 px** (the bug) | bottom-right |
+| 1280 x 720 | 720 x 263 | one row; 94 px between | none | bottom-right |
+| 1920 x 1080 | 900 x 297 | one row; 159 px between | none | bottom-right |
+
+- **Fixed, and it can ship:** no button overlaps another or leaves the card at any size, before or after 25 s of battle;
+  no label is clipped; Resume (gold, the largest) keeps the bottom-right corner, Retreat the far left; the Retreat and
+  Quit confirmations open over the card and fit at every size. The before build shows the reported overlap at
+  1280 x 720.
+- **Nit (UI):** at 667 x 375 (iPhone 6-8 and SE landscape, a common size, not an edge case) the bar wraps for 4 px: one
+  row needs 637 px (the buttons 529, the tertiary pair's 8 px gap, three 12 px gaps, the spacer's 24 px minimum, the
+  bar's 24 + 16 px padding) and the card's bar has 633. The wrap works as designed, but the card grows from 212 to
+  261 px (70 % of the screen's height, over the deck) with an empty band left of Resume. A spacer minimum of 16 px at
+  the phone size (Settings already keeps Retreat far from Resume, UA-21) or 20 px of left padding would keep one row.
+
+#### The boot spec (19:04-19:05 UTC, my own `e2e` lock)
+
+`boot.spec.ts` on my production build (previewed on 8170, Chromium at `/opt/pw-browsers/chromium`, 1 worker): **5 of 5
+pass** (the Quick Battle dev route in 6.1 s), then its Quick Battle route 4 more times on its own: **4 of 4** (6.4-6.9 s).
+The spec is unchanged since 211e7aa: it passes because the flow is right, not by waiting.

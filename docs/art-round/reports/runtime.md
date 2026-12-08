@@ -355,20 +355,19 @@ Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not
 
 ### State
 
-- 17:20 UTC: item 1 (Pause during the art wait) done with its unit tests: 4208d3e.
-- 17:35 UTC: item 2's cause found and fixed (the damage kit's bake, not the decks' sheets): 90ad99a, approved by the
-  orchestrator for `src/visuals/damage/unitDamage.ts`. Queued behind REVIEW's capture batch (until about 18:07), in this
-  order: batch R (Restart timings, CPU 4x, phone and desktop: before job 1, head, the kit fix;
-  `S/runtime/j3/bin/run-r.sh`, log `logs/run-r.log`), batch F (frame times through the opening with the kit's slices, and
-  the first battle's on-the-spot bakes, before and after the fix; `run-f.sh`, `logs/run-f.log`), then the e2e specs
-  under the e2e lock (`run-e2e.sh`, `logs/run-e2e.log`). Tools: `restart.mjs`, `kitprobe.mjs`, `frames.mjs`.
-- 17:50 UTC: the same starvation also held VS (its warm-up waits for the kit, up to `WARM_WAIT_MS`): batch V
-  (`run-v.sh`, `vsprobe.mjs`, Home's Battle on a cold page, before and after the fix) queued after F, then the e2e run,
-  then the screenshots (`run-shots.sh`, `shots.mjs`, capture lock). The capture lock went from REVIEW to WORLD-C (until
-  about 18:18), so the batches start then. Unit checks on 12daa0f: the full suite 350 files, 8391 tests pass
-  (340 s); integrity, visuals, render and app suites 126 files, 4712 pass; typecheck and lint clean.
-- 18:15 UTC: batches R (17:53-18:03) and F (18:03-18:11) done, below. The e2e specs run under the e2e lock from 18:13
-  (REVIEW's capture batch holds the capture lock until about 18:51 beside it); batch V and the screenshots follow.
+- 19:15 UTC: **job 3 done.** Item 1, Pause during the art wait: 4208d3e. Item 2, a fast Restart: the wait was the damage kit's
+  bake, starved of idle time in Chromium (not the decks' sheets, not jobs 1-2); fixed in 90ad99a (a shared file, the
+  diff approved by the orchestrator); with it a Restart's art is in 0.11-0.27 s instead of 2.1-2.4 s, and VS lasts
+  3.7-3.9 s instead of its 8 s bound. The approved follow-up, VS warming the opening age's damage bundle: b753eb2 (the
+  battle after VS opens with no art wait); 2045ead fixes a test it touched. Item 3: boot.spec's Quick Battle route 4 of
+  4 and the six specs 30 of 30, on 5fe458d and again on the last build (ab5cec0); WebKit is not installed here.
+- Commits: 4208d3e, 90ad99a, 5fe458d (a test bound), b753eb2, 2045ead; reports 12daa0f, c3bb202, ef283db, 3928c37
+  and this one.
+- Checks on 2045ead: the integrity, visuals, render and app suites 126 files, 4713 tests pass; the full suite on
+  b753eb2 349 of 350 files (8391 tests), the one failure the lazyArt test 2045ead fixes; typecheck and lint clean.
+- Evidence (not committed): `S/runtime/j3/` = `bin/` (the tools: `restart.mjs`, `kitprobe.mjs`, `frames.mjs`,
+  `vsprobe.mjs`, `shots.mjs`, `table.py`, the `run-*.sh` batches and the lock wrappers), `runs/` (batch R), `frames/`
+  (F), `vs/` (V, V2), `shots/` (the screenshots), `logs/`.
 
 ### 1. Pause works during the art wait
 
@@ -407,6 +406,19 @@ session). The HUD even showed the Play icon ("Resume") then, as its model read e
   `battleScreen.test.tsx` (the app's battle screen with the real HUD in the tiny DOM: the button reads Pause, the tap
   opens the card with Resume, Retreat, Restart and Quit, the button then reads Resume, each action works).
 
+- **Screenshots** (`S/runtime/j3/bin/shots.mjs` by `run-shots.sh`, the capture lock, 18:47-18:49; a production build
+  of 5fe458d with the decks' unit sheets held back 14 s so the art wait lasts; phone 844 x 390 and desktop 1280 x 720 at
+  DPR 2; `S/runtime/j3/shots/<vp>_<name>.png`): A1 the HUD during the art wait, its button showing Pause; A2 after a
+  tap, the app's pause card (Paused: Resume, Retreat, Restart, Quit) over the waiting battle, the button showing Play;
+  A3 waiting again after Resume; A4 the countdown with the Pause button; B1-B3 Mode select's Quick Battle in the meta
+  flow: WP9's Pause overlay during the wait (Battle time 0:00, Scouted (0), Retreat, Quit battle, Settings, Resume),
+  then waiting again; C1 a Ranked match during the wait, where the back button opened the live menu ("No pause in live
+  matches") and the clock was not held.
+- Seen in passing, not changed (not this job's files): on the desktop, WP9's Pause overlay for a Skirmish fits four
+  buttons in its 600 px card and Settings overlaps "Quit battle" (`desktop_B2_meta_wait_pause_overlay.png`); it is the
+  same over a running battle (the overlay does not depend on the session's status). In C1 an Age Power tooltip covers
+  the live menu's Retreat: a capture artefact (the mouse rested where Home's Battle button was; no hover on touch).
+
 ### 2. A fast Restart: the wait was the damage kit, not the decks' sheets
 
 - **What a Restart waits for** (`S/runtime/j3/bin/restart.mjs`: a Quick Battle restarted three times the Restart
@@ -425,8 +437,9 @@ session). The HUD even showed the Play icon ("Resume") then, as its model read e
 - **The fix** (`src/visuals/damage/unitDamage.ts` `whenIdle`, 90ad99a; a shared file, the exact diff approved by the
   orchestrator): a callback run at its timeout gets the same fixed slice (`KIT_SLICE_MS`, 8 ms) as the timer fallback.
   At CPU 1x the kit is then baked in one slice during the art wait (done 1.1 s after the ask, then its one upload); at
-  CPU 4x it is done about 8 s after the ask (before: not within 30 s). Test: `src/visuals/test/damageFx.test.ts` (every
-  callback at its timeout with no time left: before, 7 of 44 parts in 7 callbacks; after, all 44).
+  CPU 4x 4.1-7.3 s after the ask, in the countdown (batches R and F; before: 34-41 s, during the third battle). Test:
+  `src/visuals/test/damageFx.test.ts` (every callback at its timeout with no time left: before, 7 of 44 parts in 7
+  callbacks; after, all 44).
 
 #### The kit fix's cost in frames, and what a player saw (batch F; the orchestrator's two questions)
 
@@ -483,10 +496,29 @@ times below count from VS on screen.
   VS is 3.7-3.9 s (2.6 s plus the decks' sheets at CPU 4x), and the clock runs 5.6-6.2 s sooner. The same holds for
   every match started through VS (War Path, Daily, Conquest, Skirmish), and before the fix for every one of a session
   while the kit stayed unbaked.
-- The battle's art wait after VS (1.0-1.5 s with the fix) is now the opening age's damage bundle, which the battle view
-  asks for when it is made and VS does not warm. A follow-up for whoever owns the warm-up: `prefetchMatch` asking for
-  `damageBundleReady(age)` as it asks for the kit would take most of that second off (not done here: outside this
-  job's brief).
+- The battle's art wait after VS (1.0-1.5 s with the fix) was the opening age's damage bundle, which the battle view
+  asks for when it is made and VS did not warm: the follow-up below (approved by the orchestrator) takes it off.
+
+#### Follow-up: VS warms the opening age's damage bundle (batch V2)
+
+- **The change** (`src/visuals/provider.ts` `prefetchMatch`, b753eb2): VS's warm-up asks for the opening age's damage
+  bundle (`damageBundleReady(age)`, through the opening gate after the bases, as the battle view asks for it) and waits
+  for it with the rest of its warm-up. Test (`src/visuals/test/openingBases.test.ts`, fails before: VS asked for no
+  bundle; passes after): VS asks for `art/damage/<age>.json` once, after the base sheet, and when its warm-up settles
+  the battle view's own ask finds it in.
+- **Measured** (`run-v2.sh`, 18:49-18:55, the quiet lock; the same runs as batch V, the kit fix without (`dist-p2`) and
+  with the warm-up (`dist-p3`), 3 runs each; every match opened in Stone, whose bundle is 220 KB):
+
+| Build | Viewport | VS on screen | Bundle fetched (s after VS shows) | Battle's art wait | VS on screen to clock running |
+|---|---|---|---|---|---|
+| kit fix | phone | 3.80-4.04 | 3.03-3.08, by the battle | 1.07-1.12 | 7.41-7.74 |
+| + bundle warm-up | phone | 3.71-3.96 | 0.10-0.13, by VS | **0.00** | **6.36-6.52** |
+| kit fix | desktop | 3.72-4.99 | 3.06-4.31, by the battle | 1.41-1.66 | 8.38-9.45 |
+| + bundle warm-up | desktop | 3.86-4.72 | 0.13-0.17, by VS | **0.00** | **6.97-7.90** |
+
+- The battle after VS now opens with all its art in (no art wait: its countdown starts on its first frame), and the
+  clock runs 1.0-1.5 s sooner; VS itself is as long as before (the bundle is in well before the decks' sheets). With
+  the kit fix, VS on screen to the clock running went from 12.9-14.3 s (head) to 6.4-7.9 s.
 
 #### Restart measured (batch R)
 
@@ -511,8 +543,8 @@ the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by 
   settles in 0.09-0.25 s in every build: nothing is fetched or decoded again.
 - **A cold page's first battle is unchanged** (art in 2.7-3.3 s in every build): at CPU 4x the kit is baked 4.1-5.8 s
   after the ask, during the countdown, past its 2 s wait; the decks' hold itself takes 2.3-3.2 s there. Before the fix
-  the kit was baked only in the third Restart, 25-30 s after the first ask (one part a callback); after it, every
-  battle from the second on opens without waiting for it.
+  (both older builds alike) the kit was baked only during the third Restart, 34-41 s after the first ask (one part a
+  callback); with it, every battle from the second on opens without waiting for it.
 
 ### 3. The boot spec, and the e2e specs
 
@@ -525,5 +557,8 @@ the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by 
   peak at 432, 439 and 462 MB (budget 600; job 1 435-458, job 2 435-464), no unit, turret or base stand-in. Then
   boot.spec's Quick Battle route 4 more times on its own: **4 of 4 pass** (6.4-6.6 s each; job 2 had it fail 4 of 4 at
   the 90 s timeout, on the head build as well). Log `S/runtime/j3/logs/run-e2e.log`.
+- Again on the last build (ab5cec0 = 2045ead's code: the bundle warm-up in), 19:05-19:13 under the e2e lock: **30 of
+  30 pass** (7.4 min), the wars peak at 433, 451 and 452 MB; boot's Quick Battle route **4 of 4** (28.8 s). Log
+  `S/runtime/j3/logs/run-e2e.log` (the first run's: `run-e2e-5fe458d.log`).
 - WebKit: not installed on this machine (`/opt/pw-browsers` has Chromium only) and nothing may be installed, so the
   WebKit run of boot.spec and flows.spec is CI's (its `webkit` and `webkit-phone` projects run both).
