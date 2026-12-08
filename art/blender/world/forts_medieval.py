@@ -125,21 +125,20 @@ def _pavise_detail(f, i, y, h, st, rnd):
         bf = F.Face(f.rig, j, [face])
         face.bm.free()
         px, py, pz = _tilted((2.2, 0.0, -4.0), c)
-        g = KB.paw(bf, Geo(), K.scr(bf, (px, py - 0.5, pz)), s=1.6)
+        g = KB.paw(bf, Geo(), K.scr(bf, (px, py - 0.5, pz)), s=1.4)
         f.rig.part(j, g, PARCH, highlight=False, outline=0)
     else:
         g = Geo().blob(_tilted((2.9, 0.0, h * -0.02), c), (1.3, 1.9, 1.9), p=2.2)
         f.add(g, IRON_LT, "body", 0, last, finish="metal", outline=0.4)
-    # arrows stuck in the face from the first crumble stage (they stand while it does)
-    if st >= 2:
+    # an arrow stuck in each of the two middle faces from the first crumble stage (they stand while it does; more
+    # arrows over the faces cost the frames' team share)
+    if st >= 2 and i in (2, 3):
         g, fl = Geo(), Geo()
-        for k in range(2 if i in (2, 3) else 1):
-            u, v = rnd.uniform(-3.4, 3.4), rnd.uniform(-h * 0.3, h * 0.36)
-            p0 = _tilted((2.0, u, v), c)
-            d = (0.86, -0.12 - 0.1 * k, 0.48)
-            p1 = tuple(a + b * 11.0 for a, b in zip(p0, d))
-            g.capsule(p0, p1, 0.5)
-            fl.capsule(tuple(a + b * 8.6 for a, b in zip(p0, d)), tuple(a + b * 11.8 for a, b in zip(p0, d)), 1.0, 0.7)
+        u, v = rnd.uniform(-3.0, 3.0), rnd.uniform(-h * 0.2, h * 0.3)
+        p0 = _tilted((2.0, u, v), c)
+        d = (0.86, -0.15, 0.48)
+        g.capsule(p0, tuple(a + b * 9.0 for a, b in zip(p0, d)), 0.5)
+        fl.capsule(tuple(a + b * 6.8 for a, b in zip(p0, d)), tuple(a + b * 9.6 for a, b in zip(p0, d)), 1.0, 0.7)
         f.add(g, WOOD, "body", 1, last, outline=0.3)
         f.add(fl, PARCH, "body", 1, last, outline=0.3)
 
@@ -223,7 +222,9 @@ SHIELD_BARRICADE = make("shield_barricade", "Shield Barricade", AGE, "wall", _sh
                         feet=(150, 218), height=88, hit=(4, 30), material="wood", flag=(-9.0, 1.0, 0.0, 82.0),
                         flag_len=22.0, foot=28.0, yaw=-38.0)
 KW.banner_hems(SHIELD_BARRICADE, (-9.0, 1.0, 0.0), 82.0, 22.0, 10.0)
-LW.opt_in(SHIELD_BARRICADE, SB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)   # (team-heavy: highlight at most 1.6)
+# (team-heavy, its fallen pavises lying lit: highlight 1.4 and a faint white top rim on team, so the two white
+# overlays together stay under half cover and the lit team still counts as team)
+LW.opt_in(SHIELD_BARRICADE, SB_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
 
 
 # ================================================================================ Longbow Tower (tower)

@@ -105,7 +105,7 @@ def keep_face(rig, joint, boxes):
     box(g, (KX, y, (18 + 236) / 2), (KW - 0.6, 0.6, (236 - 18) / 2), p=6, cuts=2)
     rig.part(joint, g, STONE, outline=0)
     rnd = random.Random(41)
-    joints, lt, mid, quoin, chip = Geo(), Geo(), Geo(), Geo(), []
+    joints, lt, mid, face, quoin, faint, chip = Geo(), Geo(), Geo(), Geo(), Geo(), Geo(), []
     x_l, x_r = KX - KW + 0.6, KX + KW - 0.6
     rows = _courses(18.0, 146.0, 5) + _courses(154.0, 236.0, 9)
     for ri, (za, zb) in enumerate(rows):
@@ -124,29 +124,32 @@ def keep_face(rig, joint, boxes):
         edges.append(x_r)
         for k, (a, b) in enumerate(zip(edges, edges[1:])):
             if not _free(boxes, a, b, za, zb):
+                # in a turret box only the course line, faint: the wall reads on, calm behind the turret
+                box(faint, ((a + b) / 2, y - 0.75, zb), ((b - a) / 2, 0.3, 0.45), p=4, cuts=1)
                 continue
             first, last = k == 0, k == len(edges) - 2
             if first or last:
                 box(quoin, ((a + b) / 2 + (0.3 if first else -0.3), y - 0.95, (za + zb) / 2),
                     ((b - a) / 2 - 0.55, 0.5, (zb - za) / 2 - 0.5), p=6, cuts=2)
             else:
+                # every block dressed proud of the face with softened arrises, in three tones at uneven odds (a block
+                # is 12-26 lu: a shape, not a breakup; its bevel catches the edge light, its joint the cavity)
                 r = rnd.random()
-                if r < 0.16:
-                    box(lt, ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.3, (zb - za) / 2 - 0.5),
-                        p=6, cuts=2)
-                elif r < 0.27:
-                    box(mid, ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.3, (zb - za) / 2 - 0.5),
-                        p=6, cuts=2)
+                tgt = lt if r < 0.24 else (mid if r < 0.42 else face)
+                box(tgt, ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.35, (zb - za) / 2 - 0.5),
+                    p=4.5, cuts=2)
                 if rnd.random() < 0.12 and b - a > 14.0:
                     left = rnd.random() < 0.5
                     chip.append((a + 0.6 if left else b - 0.6, zb - 0.6, 4.2, 3.6, -1 if left else 1))
             if not first:   # the vertical joint at the block's left end
                 box(joints, (a, y - 0.85, (za + zb) / 2), (0.45, 0.35, (zb - za) / 2), p=4, cuts=1)
             box(joints, ((a + b) / 2, y - 0.85, zb), ((b - a) / 2, 0.35, 0.5), p=4, cuts=1)
+    rig.part(joint, face, STONE, outline=0)
     rig.part(joint, lt, STONE_LT, outline=0)
     rig.part(joint, mid, STONE_MID, outline=0)
     rig.part(joint, quoin, STONE_LT, outline=0.4)
     rig.part(joint, joints, JOINT, outline=0, highlight=False)
+    rig.part(joint, faint, "#878A88", outline=0, highlight=False)
     KB.chips(rig, joint, chip, CHIP, y - 1.2, outline=0)
 
 
