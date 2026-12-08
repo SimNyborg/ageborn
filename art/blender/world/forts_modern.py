@@ -28,6 +28,7 @@ from ageborn_art import look
 from ageborn_art.geometry import Geo
 
 from world import kit_wa as KW
+from world import kit_wc as KC
 from world import look_world as LW
 from world.common import rock
 from world.fort_toon import make, scaffold
@@ -128,17 +129,28 @@ def _coil(f, x0, x1, y, z, r, turns, lo, hi, fam="body", ax="y", wire_r=0.28):
 # middle khaki, the top courses lit: a lit top and a dark foot), the team tarp in two tones (a team-dark hem along its
 # lane edge), a trench periscope standing over the bags (a dark steel tube with a bright lens: a new shape that reads
 # against the light bags), a bright steel frame round the firing slit, the corrugated sheet in lit ridges and dark
-# valleys; the flag's team-dark hem.
+# valleys; the flag's team-dark hem. Second pass: stones and weeds in the bank, and the stages add breaks, not only
+# falls: a split bag runs sand down the courses into a pale heap on the bank (66%), a lower one at 33%, the heap stays.
 STEEL_LT = "#A9B0B7"
 SB_KINDS = {KHAKI: "cloth", KHAKI_LT: "cloth", KHAKI_DK: "cloth", TIMBER: "wood", TIMBER_DK: "wood", CORR: "iron",
             CORR_LT: "iron", OLIVE: "iron", GUNMETAL: "iron", GUNMETAL_DK: "iron", STEEL_LT: "iron", EARTH: "leather",
-            EARTH_DK: "leather", "team": "cloth"}
+            EARTH_DK: "leather", KC.GRASS: "fur", KC.STONE: "stone", KC.SAND: "cloth", "team": "cloth"}
 SB_TONE = {0: KHAKI_DK, 1: KHAKI_DK, 2: KHAKI, 3: KHAKI, 4: KHAKI, 5: KHAKI_LT, 6: KHAKI_LT}
 
 
 def _sandbag_bunker(f):
     f.add(Geo().blob((-4, 0, 0), (19, 44, 5.0), p=2.4), EARTH, "body", 0, 3)                # the dug-in bank
     f.add(Geo().blob((-4, 0, 0), (22, 46, 4.2), p=2.4), EARTH, "rubble")
+    f.add(KC.stones_geo([(14.2, -9.0, 1.3, 1.8), (13.4, 30.0, 1.6, 2.0)], seed=61), KC.STONE, "body", 0, 3,
+          outline=0.3)                                                                 # (second pass) stones, weeds
+    f.add(KC.weeds_geo([(12.6, -38.0, 2.3), (13.4, -20.0, 1.8), (13.6, 2.0, 1.8), (12.0, 36.0, 2.6)], seed=62),
+          KC.GRASS, "body", 0, 3, outline=0.4)
+    # (second pass) a split bag runs sand down the courses into a heap on the bank: from the sixth course at 66%,
+    # from the fourth at 33% (the heap a little bigger), the heap stays when the wall is down
+    f.add(KC.spill_geo((8.6, -6.0, 22.2), (12.2, -6.0, 2.6)), KC.SAND, "body", 1, 1, outline=0.3)
+    f.add(KC.spill_geo((9.6, -6.0, 15.4), (12.2, -6.0, 2.6)), KC.SAND, "body", 2, 2, outline=0.3)
+    f.add(KC.heap_geo((13.6, -6.0, 1.8), (3.6, 3.6, 1.6)), KC.SAND, "body", 1, 1, outline=0.3)
+    f.add(KC.heap_geo((13.8, -6.0, 1.9), (4.4, 4.2, 1.9)), KC.SAND, "body", 2, 3, outline=0.3)
     # five courses of sandbags in a shallow arc bowed toward the lane; the top courses fall first
     courses = [(2.2, 4), (6.4, 4), (10.6, 3), (14.8, 3), (19.0, 2), (23.2, 2), (27.4, 1)]
     for ci, (z, st) in enumerate(courses):
@@ -240,13 +252,18 @@ def _hex(r, z0, z1, rot=0.0):
 
 # World wave C (the detail standard; opted in below): the concrete, steel and bags in their kinds (the bags in two
 # tones with tied ends), the team band in two tones (a team-dark band under it), a dark steel embrasure plate round
-# the slit (dark on the light concrete: the new shape that reads); the flag's team-dark hem.
+# the slit (dark on the light concrete: the new shape that reads); the flag's team-dark hem. Second pass: stones and
+# weeds outside the ring of bags.
 PB_KINDS = {CONCRETE: "stone", CONCRETE_LT: "stone", CONCRETE_DK: "stone", GUNMETAL: "iron", GUNMETAL_DK: "iron",
-            KHAKI: "cloth", KHAKI_DK: "cloth", EARTH: "leather", "team": "cloth"}
+            KHAKI: "cloth", KHAKI_DK: "cloth", EARTH: "leather", KC.GRASS: "fur", KC.STONE: "stone", "team": "cloth"}
 
 
 def _pillbox(f):
     f.add(Geo().blob((0, 0, 0), (24, 22, 3.0), p=2.4), EARTH, "body", 0, 3)
+    f.add(KC.stones_geo([(-17.0, -14.0, 0.8, 1.6), (22.0, -1.0, 0.6, 1.5)], seed=71), KC.STONE, "body", 0, 3,
+          outline=0.3)                                                                 # (second pass) stones, weeds
+    f.add(KC.weeds_geo([(-12.4, -18.6, 0.6, 0.85), (5.6, -21.2, 0.4, 0.85), (20.6, -8.2, 0.5, 0.85),
+                        (21.4, 6.0, 0.5, 0.8)], seed=72), KC.GRASS, "body", 0, 3, outline=0.4)
     # the concrete walls (break from the top: full, chipped, cracked half, a stump)
     for st, h in enumerate((PB_H, PB_H, PB_H * 0.62, PB_H * 0.3)):
         f.add(_hex(PB_R, 0.0, h, rot=30), CONCRETE, "body", st, st, outline=0.55)
@@ -321,14 +338,18 @@ HUT_L, HUT_R = 22.0, 14.0
 # World wave C (the detail standard; opted in below): the corrugated hut, planks, canvas and bags in their kinds
 # (the bags in two tones with tied ends), the porch and the shell's team panel in two tones (team-dark hems), the
 # jerrycans with bright steel caps and a pale band (light on the dark cans: the new shape that reads); the flag's
-# team-dark hem.
+# team-dark hem. Second pass: stones and weeds round the hut.
 FB_KINDS = {CORR: "iron", CORR_LT: "iron", GUNMETAL: "iron", GUNMETAL_DK: "iron", TIMBER: "wood", TIMBER_DK: "wood",
             OLIVE_DK: "iron", KHAKI: "cloth", KHAKI_LT: "cloth", KHAKI_DK: "cloth", EARTH: "leather",
-            "#A9B0B7": "iron", "team": "cloth"}
+            "#A9B0B7": "iron", KC.GRASS: "fur", KC.STONE: "stone", "team": "cloth"}
 
 
 def _forward_base(f):
     f.add(Geo().blob((0, 0, 0), (34, 26, 1.0), p=3.0), EARTH, "body", 0, 3, outline=0)
+    f.add(KC.stones_geo([(-27.0, -10.0, 0.6, 1.6), (31.0, -14.0, 0.6, 1.5)], seed=81), KC.STONE, "body", 0, 3,
+          outline=0.3)                                                                 # (second pass) stones, weeds
+    f.add(KC.weeds_geo([(-25.0, -16.0, 0.3, 0.85), (-4.0, -22.6, 0.3, 0.85), (13.0, -22.6, 0.3, 0.85),
+                        (29.6, -19.0, 0.3, 0.8)], seed=82), KC.GRASS, "body", 0, 3, outline=0.4)
     # the corrugated half-round hut along x (a squashed lathe), breaking from the top
     for st, (k, tilt) in enumerate(((1.0, 0), (1.0, 0), (0.62, 6), (0.32, 10))):
         g = Geo().capsule((-HUT_L, 0, 0), (HUT_L, 0, 0), HUT_R, segs=20)
@@ -434,13 +455,17 @@ def _mine(g, x, y, z):
 
 # World wave C (the detail standard; opted in below): the mines, crate and stakes in their kinds, the mines' pressure
 # plates in bright steel (light discs on the dark mines: the armed mines read at 50 px), the warning plate in two tones
-# (a team-dark border), the tape in two tones.
+# (a team-dark border), the tape in two tones. Second pass: weeds in the field (the inner tuft burns with the
+# blast).
 MF_KINDS = {GUNMETAL: "iron", "#A9B0B7": "iron", OLIVE: "iron", TIMBER_DK: "wood", EARTH: "leather",
-            EARTH_DK: "leather", "team": "cloth"}
+            EARTH_DK: "leather", KC.GRASS: "fur", "team": "cloth"}
 
 
 def _minefield(f):
     f.add(Geo().blob((0, 0, 0.3), (22, 14, 0.7), p=2.4), EARTH, "trap", 0, 3, outline=0)
+    f.add(KC.weeds_geo([(-19.0, -2.0, 0.4, 0.75), (8.0, -11.0, 0.4, 0.75), (19.4, 4.4, 0.4, 0.7)], seed=91), KC.GRASS,
+          "trap", 0, 3, outline=0.4)                                                   # (second pass) weeds
+    f.add(KC.weeds_geo([(-5.6, 0.4, 0.4, 0.7)], seed=92), KC.GRASS, "trap", 0, 1, outline=0.4)
     # unarmed: the mines stacked in a crate, not yet laid
     f.add(Geo().blob((-6.0, 6.0, 3.0), (5.0, 4.0, 3.0), p=5.0), OLIVE, "trap", 0, 0, outline=0.4)
     g = Geo()
@@ -506,13 +531,17 @@ def _rifle(g, x, y, z0, lean):
 
 # World wave C (the detail standard; opted in below): the canvas, poles, rifles and crates in their kinds, the
 # awning in two tones (its scalloped hem in team-dark), the crates' team panels with pale stencil bands, a brass
-# lantern frame; the flag's team-dark hem.
+# lantern frame; the flag's team-dark hem. Second pass: stones and weeds round the tent.
 RD_KINDS = {OLIVE: "cloth", OLIVE_LT: "cloth", OLIVE_DK: "cloth", TIMBER: "wood", TIMBER_DK: "wood", GUNMETAL: "iron",
-            GUNMETAL_DK: "iron", KHAKI_DK: "cloth", EARTH: "leather", "team": "cloth"}
+            GUNMETAL_DK: "iron", KHAKI_DK: "cloth", EARTH: "leather", KC.GRASS: "fur", KC.STONE: "stone", "team": "cloth"}
 
 
 def _rifle_depot(f):
     f.add(Geo().blob((0, 0, 0), (32, 24, 1.0), p=3.0), EARTH, "body", 0, 3, outline=0)
+    f.add(KC.stones_geo([(-24.0, -8.0, 0.6, 1.6), (11.0, -21.0, 0.6, 1.4)], seed=101), KC.STONE, "body", 0, 3,
+          outline=0.3)                                                                 # (second pass) stones, weeds
+    f.add(KC.weeds_geo([(-17.0, -16.0, 0.3, 0.85), (9.0, -23.4, 0.3, 0.8), (24.0, -18.0, 0.3, 0.85),
+                        (-27.0, 2.0, 0.3, 0.8)], seed=102), KC.GRASS, "body", 0, 3, outline=0.4)
     # the olive bell tent: a cone on a short wall, losing its top as it breaks
     for st, (h, lean) in enumerate(((34.0, 0), (30.0, 4), (20.0, 10), (9.0, 0))):
         g = Geo().lathe([(18.0, 0), (17.6, 5.0), (8.0, h * 0.62), (1.2, h - 1.0), (0, h)], (0, 0, 0), (0, 0, h), segs=24,
@@ -592,12 +621,19 @@ RIFLE_DEPOT = make("rifle_depot", "Rifle Depot", AGE, "camp", _rifle_depot, canv
 # World wave C (the detail standard; opted in below): the pickets, wire and stake in their kinds, the marker flag in
 # two tones (a team-dark fly edge), one of the team sandbags in team-dark; the concertina wire a little thinner and
 # the unarmed coil laid clear of the team bags (lifted and under v4's line it covered two to four points of them). A
-# hazard board on the stake, tried in two places, hid team either way and was dropped.
-WS_KINDS = {GUNMETAL: "iron", GUNMETAL_DK: "iron", WIRE: "iron", TIMBER_DK: "wood", EARTH: "leather", "team": "cloth"}
+# hazard board on the stake, tried in two places, hid team either way and was dropped. Second pass: weeds round the
+# pickets, paid for with team area (the team bags a little plumper again: the weeds cost the composed item 0.8 points
+# of visible team share). A cable drum of spare wire was tried: pale, it cost team share; team-painted by the pickets
+# its team pixels widened the team frames and the packer chose a sheet 8% larger; team-painted in front of the bags it
+# read as one more blue blob beside them. Dropped.
+WS_KINDS = {GUNMETAL: "iron", GUNMETAL_DK: "iron", WIRE: "iron", TIMBER_DK: "wood", EARTH: "leather", KC.GRASS: "fur",
+            "team": "cloth"}
 
 
 def _wire_snare(f):
     f.add(Geo().blob((0, 0, 0.3), (22, 13, 0.7), p=2.4), EARTH, "trap", 0, 3, outline=0)
+    f.add(KC.weeds_geo([(-8.0, -8.4, 0.4, 0.75), (12.6, -7.6, 0.4, 0.75)], seed=111), KC.GRASS, "trap", 0, 3,
+          outline=0.4)                                                                 # (second pass) weeds
     # two screw pickets either side of the lane (every frame but spent, when one is bent flat)
     g = Geo()
     for y in (-13.0, 13.0):
@@ -629,11 +665,12 @@ def _wire_snare(f):
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
     g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
-    g = Geo()                                   # (world wave C: the team bags a little plumper, v4's line eats their rims)
-    _sandbag(g, -16.0, 12.0, 2.3, ln=9.2, w=3.3, h=2.2)
-    _sandbag(g, -16.4, 8.0, 6.0, ln=9.2, ang=8, w=3.3, h=2.2)
+    g = Geo()                                   # (world wave C: the team bags a little plumper, v4's line eats their rims;
+    _sandbag(g, -16.0, 12.0, 2.4, ln=9.8, w=3.5, h=2.35)                           # the second pass: again, for the weeds)
+    _sandbag(g, -16.4, 8.0, 6.2, ln=9.8, ang=8, w=3.5, h=2.35)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.4)
-    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.3, ln=9.2, ang=20, w=3.3, h=2.2), outline=0)
+    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.4, ln=9.8, ang=20, w=3.5, h=2.35),
+                   outline=0)
     # team marker rags tied to the pickets
     g = Geo()
     for y in (-13.0, 13.0):
