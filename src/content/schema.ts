@@ -12,10 +12,20 @@
  * Visual, effect and sound ids are checked against the manifests in `tests/integrity` (WP12, B4).
  */
 import * as v from 'valibot';
-import type { AttackDef, FortKind, PowerDef, PowerEffect, PowerFamily, UnitDef } from '@/contracts/content';
+import type {
+  AbilityDef,
+  AttackDef,
+  FormationRole,
+  FortKind,
+  PowerDef,
+  PowerEffect,
+  PowerFamily,
+  SignatureFamily,
+  UnitDef,
+} from '@/contracts/content';
 import type { AgeId, CardId, Rarity, RoleGroup } from '@/contracts/ids';
 import type { Loadout } from '@/contracts/sim';
-import { BP, LANE_MLU, MILLI } from '@/core/fixed';
+import { BP, LANE_MLU, MILLI, TICK_MS } from '@/core/fixed';
 import { skinnedVisualId } from '@/core/ids';
 import { AGE_ORDER } from './ages';
 import type { RawContent } from './raw/types';
@@ -115,17 +125,31 @@ export const AttackSchema = v.strictObject({
   onHit: v.optional(v.array(StatusApplyS)),
   drag: v.optional(v.strictObject({ distance: pos })),
   pull: v.optional(v.strictObject({ radius: pos, fractionBp: bp })),
+  // Signatures drop 1 (A18.17.3): Shove, Shatter, the Aimed Shot's view flag, a siege bolt that passes shields
+  shove: v.optional(v.strictObject({ every: v.pipe(v.number(), v.integer(), v.minValue(2)), knockback: pos })),
+  shatter: v.optional(v.boolean()),
+  aim: v.optional(v.boolean()),
+  coverPass: v.optional(v.boolean()),
 });
 
+/** Damage types a shield stops (the coverage rule, A18.17.4): at least one. */
+const STOPS = v.pipe(v.array(DMG), v.minLength(1));
+
 export const AbilitySchema = v.variant('kind', [
-  v.strictObject({ kind: v.literal('firstHitBonus'), multBp: bp, knockback: int, idleResetMs: pos }),
+  v.strictObject({
+    kind: v.literal('firstHitBonus'), multBp: bp, knockback: int, idleResetMs: pos,
+    // Momentum (A18.17.3): the run-up and the charge pace
+    runUpLu: v.optional(pos), chargeSpeedBp: v.optional(bp),
+  }),
   v.strictObject({ kind: v.literal('aura'), radius: pos, status: StatusApplyS, foe: v.optional(v.boolean()) }),
   v.strictObject({ kind: v.literal('heal'), hpPerSec: pos, radius: pos, targets: pos, pulseMs: pos }),
   v.strictObject({ kind: v.literal('pounce'), searchRange: pos, cooldownMs: pos, leapMs: pos, firstBiteBp: bp }),
   v.strictObject({ kind: v.literal('riders'), count: pos, attack: AttackSchema, onDeathSpawn: id }),
   v.strictObject({ kind: v.literal('onDeathExplode'), damage: pos, radius: pos }),
   v.strictObject({
-    kind: v.literal('periodicShieldAura'), everyMs: pos, radius: pos, maxTargets: pos, shield: pos, durationMs: pos,
+    // War Cry (A18.17.3): timed boons with the shields; shield 0 = none
+    kind: v.literal('periodicShieldAura'), everyMs: pos, radius: pos, maxTargets: pos, shield: nonNeg, durationMs: pos,
+    statuses: v.optional(v.array(StatusApplyS)),
   }),
   v.strictObject({
     kind: v.literal('callStrike'), everyMs: pos, searchRange: pos, delayMs: pos, damage: pos, radius: pos, sideLockoutMs: nonNeg,
@@ -141,7 +165,26 @@ export const AbilitySchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('siegeOnly') }),
   v.strictObject({ kind: v.literal('bomber'), dropWindow: pos }),
   v.strictObject({ kind: v.literal('followSupport'), behindFront: nonNeg, soloMaxP: pos }),
+  // Signatures drop 1 (A18.17.3, A18.17.6): Cover, Hardened, Raider and the Legion's testudo
+  v.strictObject({ kind: v.literal('cover'), behindLu: nonNeg, bp, stops: STOPS }),
+  v.strictObject({ kind: v.literal('hardened'), perHit: pos }),
+  v.strictObject({ kind: v.literal('raider'), plunderGold: v.optional(pos) }),
+  v.strictObject({
+    kind: v.literal('testudo'), bp, stops: STOPS, maxSplashLu: nonNeg, paceBp: pos, linkLu: pos, openLu: pos,
+    closeMs: pos, openMs: pos, quietMs: pos, relockMs: pos,
+  }),
 ]);
+
+const FORMATION_ROLE = v.picklist(['cover', 'shove', 'reach', 'charger', 'beast', 'line']);
+const SIGNATURE_FAMILY = v.picklist([
+  'momentum', 'cover', 'hardened', 'shatter', 'shove', 'aimedShot', 'raider', 'warCry', 'siegeRange', 'firingLine', 'testudo',
+  'burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'fuse', 'dive',
+  'leap', 'ricochet', 'pierce', 'cleave', 'cone', 'lob', 'longRange', 'volley', 'reach', 'snag', 'sunder', 'hook', 'barrier',
+  'frenzy', 'aura', 'dread', 'heal', 'summon', 'callIn', 'daze', 'emp', 'riders', 'deathBlast', 'squad', 'siege', 'flying',
+]);
+
+/** A card's signature (A18.17.1): presentation and gates only. */
+const SignatureSchema = v.strictObject({ family: SIGNATURE_FAMILY, strongKey: key, weakKey: key, counters: v.array(id) });
 
 export const UnitSchema = v.strictObject({
   id,
@@ -170,12 +213,15 @@ export const UnitSchema = v.strictObject({
   fort: v.optional(v.strictObject({ kind: v.picklist(['wall', 'tower', 'camp']) })),
   levy: v.optional(v.boolean()),
   aiValue: v.optional(nonNeg),
-  // X0: M3 summons, M1 squads and the starter flag
+  // X0: M3 summons, M1 squads and the starter flag (squads of 4: the Legion, A18.17.6)
   summon: v.optional(v.boolean()),
-  squad: v.optional(v.strictObject({ count: v.picklist([2, 3]) })),
+  squad: v.optional(v.strictObject({ count: v.picklist([2, 3, 4]) })),
   starter: v.optional(v.boolean()),
   // The release gate (`release.ts`): false hides the card from players and bots until its art ships.
   released: v.optional(v.boolean()),
+  // Signatures (A18.17.1, A18.17.5): the formation role and the signature (content of a signature drop only)
+  formation: v.optional(FORMATION_ROLE),
+  signature: v.optional(SignatureSchema),
 });
 
 /** A Fort card (A16.14.8). */
@@ -307,6 +353,18 @@ const FormatSchema = v.strictObject({
   endByMs: v.optional(pos),
 });
 
+/** The formation pass's link table (A18.17.5); an absent formation is switched off. */
+const minTwo = v.pipe(v.number(), v.integer(), v.minValue(2));
+const FormationLinksSchema = v.strictObject({
+  linkLu: pos,
+  shieldWall: v.optional(v.strictObject({ min: minTwo, behindLu: pos, bp })),
+  phalanx: v.optional(v.strictObject({ damageBp: bp })),
+  wedge: v.optional(v.strictObject({ min: minTwo, behindBp: bp, extraKnockbackLu: nonNeg })),
+  pack: v.optional(v.strictObject({ min: minTwo, speedBp: bp, attackSpeedBp: bp })),
+  firingLine: v.optional(v.strictObject({ min: minTwo, damageBp: bp, kneelBp: bp })),
+  square: v.optional(v.strictObject({ min: minTwo, triggerLu: pos, holdMs: pos, vsChargeBp: bp, fireRateBp: pos, speedBp: pos })),
+});
+
 const EconomySchema = v.strictObject({
   startGold: nonNeg, passiveGoldPerSec: nonNeg, passiveXpPerSec: nonNeg,
   mountCosts: v.array(nonNeg),
@@ -336,7 +394,13 @@ const EconomySchema = v.strictObject({
   gateFall: v.optional(v.strictObject({ lu: nonNeg, hpBp: bp })),
   openGateLu: v.optional(nonNeg),
   // A2.7 Ranks (formation, SIM_VERSION 8.0.0): gaps as a share of the first attack's range
-  formation: v.optional(v.strictObject({ meleeRangeLu: pos, rangedGapBp: bp, longGapBp: bp, jitterBp: bp, rangedCloseUpLu: nonNeg, longCloseUpLu: nonNeg })),
+  formation: v.optional(
+    v.strictObject({
+      meleeRangeLu: pos, rangedGapBp: bp, longGapBp: bp, jitterBp: bp, rangedCloseUpLu: nonNeg, longCloseUpLu: nonNeg,
+      // Formations by link (A18.17.5, queue item 52); absent in content before signature drop 1
+      links: v.optional(FormationLinksSchema),
+    }),
+  ),
   lastStand: v.strictObject({ thresholdBp: bp, autoBp: bp, radius: pos, damagePerP: pos, knockback: nonNeg, chargeMs: pos }),
   spawnP: nonNeg, holdLine: pos, holdRetreatSpeedBp: bp, leash: nonNeg, spacingBp: bp,
   retargetMs: pos, retargetCloserLu: nonNeg, rangedSelfDefenseLu: nonNeg, firstHitIdleMs: pos,
@@ -1109,10 +1173,18 @@ function checkCards(issues: Issues, c: Content): void {
       issues.check(!(u.levy === true && u.summon === true), p, 'a card is a levy or a summon, not both');
       // X0 M1: a squad's group pop splits evenly over its members.
       if (u.squad) issues.check(u.pop % u.squad.count === 0 && u.cost % u.squad.count === 0, p, 'a squad card\'s pop and cost divide evenly by its count (X0 M1)');
-      if (u.squad) issues.check(u.group === 'infantry' || u.group === 'ranged', p, 'squads are Infantry or Ranged cards (X0 M1)');
+      if (u.squad) {
+        issues.check(
+          u.squad.count === 4 ? u.group === 'epic' : u.group === 'infantry' || u.group === 'ranged',
+          p,
+          'squads of 2 or 3 are Infantry or Ranged cards (X0 M1); a squad of 4 is an Epic (the Legion, A18.17.6)',
+        );
+      }
       if (u.starter) issues.check(!u.hidden && (u.rarity === 'common' || (u.rarity === 'rare' && u.group === 'antiArmor')), p, 'starters are Commons and the Anti-heavy Rare (X0)');
     }
-    issues.check(u.nameKey === `card.${u.id}.name` && u.descKey === `card.${u.id}.desc`, p, 'string keys must be card.<slug>.name/desc');
+    // A18.17.9: a signature drop points a changed card's text at `card.<slug>.sig.desc`
+    const desc = u.descKey === `card.${u.id}.desc` || (u.signature !== undefined && u.descKey === `card.${u.id}.sig.desc`);
+    issues.check(u.nameKey === `card.${u.id}.name` && desc, p, 'string keys must be card.<slug>.name/desc (a signature card may use card.<slug>.sig.desc)');
     issues.check(new Set(u.tags).size === u.tags.length, p, 'duplicate tag');
     issues.check((u.rarity === 'legendary') === u.tags.includes('legendary'), p, 'the legendary tag marks exactly the Legendary cards');
     u.attacks.forEach((a, i) => checkAttack(issues, `${p}.attacks.${i}`, a, c));
@@ -1814,6 +1886,155 @@ function checkAvatar(issues: Issues, c: Content): void {
   }
 }
 
+const hasAbility = (u: UnitDef, kind: AbilityDef['kind']): boolean => u.abilities.some((a) => a.kind === kind);
+const anyAttack = (u: UnitDef, f: (a: AttackDef) => boolean): boolean => u.attacks.some(f);
+const isMomentum = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'firstHitBonus' && a.runUpLu !== undefined);
+
+/**
+ * What each family's mechanic looks like in the content (A18.17.2), so a keyword chip never names a mechanic
+ * the card does not have. Families of later drops are added with their drop.
+ */
+const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: UnitDef) => boolean }>> = {
+  momentum: { has: 'a firstHitBonus with a run-up', ok: isMomentum },
+  cover: { has: 'a cover ability', ok: (u) => hasAbility(u, 'cover') },
+  hardened: { has: 'a hardened ability', ok: (u) => hasAbility(u, 'hardened') },
+  shatter: { has: 'a Shatter attack', ok: (u) => anyAttack(u, (a) => a.shatter === true) },
+  shove: { has: 'a shove attack', ok: (u) => anyAttack(u, (a) => a.shove !== undefined) },
+  aimedShot: { has: 'an aimed attack', ok: (u) => anyAttack(u, (a) => a.aim === true) },
+  raider: { has: 'a raider ability', ok: (u) => hasAbility(u, 'raider') },
+  warCry: { has: 'a periodic shield aura', ok: (u) => hasAbility(u, 'periodicShieldAura') },
+  siegeRange: { has: 'an attack reaching ≥ 500 lu with a minimum range ≥ 150', ok: (u) => anyAttack(u, (a) => a.range >= 500 && (a.minRange ?? 0) >= 150) },
+  testudo: { has: 'a testudo ability', ok: (u) => hasAbility(u, 'testudo') },
+  leap: { has: 'a pounce', ok: (u) => hasAbility(u, 'pounce') },
+  ricochet: { has: 'a chain attack', ok: (u) => anyAttack(u, (a) => a.chain !== undefined) },
+  pierce: { has: 'a pierce attack', ok: (u) => anyAttack(u, (a) => a.pierce !== undefined) },
+  cleave: { has: 'a cleave attack', ok: (u) => anyAttack(u, (a) => a.cleave !== undefined) },
+  cone: { has: 'a follow-behind attack', ok: (u) => anyAttack(u, (a) => a.followBehind !== undefined) },
+  longRange: {
+    has: 'an arcing attack with a minimum range',
+    ok: (u) => anyAttack(u, (a) => a.projectile !== undefined && 'speed' in a.projectile && a.projectile.arc === true && (a.minRange ?? 0) > 0),
+  },
+  volley: { has: 'a volley attack', ok: (u) => anyAttack(u, (a) => a.volley !== undefined) },
+  reach: { has: 'a melee attack reaching ≥ 50 lu', ok: (u) => anyAttack(u, (a) => a.projectile === undefined && a.range >= 50) },
+  snag: { has: 'an on-hit slow', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'slow' || s.kind === 'snare')) },
+  sunder: { has: 'an on-hit mark', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'mark')) },
+  hook: { has: 'a pull', ok: (u) => anyAttack(u, (a) => a.pull !== undefined) || u.abilities.some((a) => a.kind === 'firstHitBonus' && a.knockback < 0) },
+  barrier: { has: 'an innate shield', ok: (u) => hasAbility(u, 'innateShield') },
+  frenzy: { has: 'a frenzy', ok: (u) => hasAbility(u, 'frenzy') },
+  aura: { has: 'an ally aura', ok: (u) => u.abilities.some((a) => a.kind === 'aura' && a.foe !== true) },
+  dread: { has: 'a foe aura', ok: (u) => u.abilities.some((a) => a.kind === 'aura' && a.foe === true) },
+  heal: { has: 'a heal', ok: (u) => hasAbility(u, 'heal') },
+  summon: { has: 'a summon', ok: (u) => hasAbility(u, 'summon') },
+  callIn: { has: 'a called strike', ok: (u) => hasAbility(u, 'callStrike') },
+  daze: { has: 'a time stop', ok: (u) => hasAbility(u, 'timeStop') },
+  emp: { has: 'an EMP', ok: (u) => hasAbility(u, 'emp') },
+  riders: { has: 'riders', ok: (u) => hasAbility(u, 'riders') },
+  deathBlast: { has: 'a death blast', ok: (u) => hasAbility(u, 'onDeathExplode') },
+  squad: { has: 'a squad', ok: (u) => u.squad !== undefined },
+  siege: { has: 'siegeOnly', ok: (u) => hasAbility(u, 'siegeOnly') },
+  flying: { has: 'the air tag', ok: (u) => u.tags.includes('air') },
+};
+
+/** The drop-1 mechanics and the family each one is shown as (a card never hides one of them, A18.17.1). */
+const DROP1_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) => boolean }[] = [
+  { family: 'momentum', ok: isMomentum },
+  { family: 'cover', ok: (u) => hasAbility(u, 'cover') },
+  { family: 'hardened', ok: (u) => hasAbility(u, 'hardened') },
+  { family: 'raider', ok: (u) => hasAbility(u, 'raider') },
+  { family: 'testudo', ok: (u) => hasAbility(u, 'testudo') },
+  { family: 'shove', ok: (u) => anyAttack(u, (a) => a.shove !== undefined) },
+  { family: 'shatter', ok: (u) => anyAttack(u, (a) => a.shatter === true) },
+  { family: 'aimedShot', ok: (u) => anyAttack(u, (a) => a.aim === true) },
+];
+
+/** Each formation role and what a member needs (A18.17.5). */
+const ROLE_MECHANIC: Record<FormationRole, { has: string; ok: (u: UnitDef) => boolean }> = {
+  cover: { has: 'a cover ability', ok: (u) => hasAbility(u, 'cover') },
+  shove: { has: 'a shove attack', ok: (u) => anyAttack(u, (a) => a.shove !== undefined) },
+  reach: { has: 'a melee attack reaching ≥ 50 lu', ok: (u) => anyAttack(u, (a) => a.projectile === undefined && a.range >= 50) },
+  charger: { has: 'Momentum', ok: isMomentum },
+  beast: { has: 'the melee tag', ok: (u) => u.tags.includes('melee') },
+  line: { has: 'a ranged attack', ok: (u) => anyAttack(u, (a) => a.projectile !== undefined) },
+};
+
+/**
+ * Signatures and formations (A18.17.1-A18.17.6): the new attack fields and abilities hold their rules (the A18.2
+ * floor, one tick at least, the Legion's testudo on a squad), formation roles match their mechanic, a signature
+ * names a family the card really has and same-age counters, no two cards of one age share a family (Flying
+ * excepted), and the link table stays inside the A18.2 caps. Key existence (`card.<id>.strong` ...) is checked
+ * by the content tests, since this module does not read strings.
+ */
+function checkSignatures(issues: Issues, c: Content): void {
+  const caps = c.economy.statCaps;
+  const families = new Map<string, string>();
+  for (const u of Object.values(c.units)) {
+    const p = `units.${u.id}`;
+    u.attacks.forEach((a, i) => {
+      const q = `${p}.attacks.${i}`;
+      if (a.aim) issues.check(a.projectile !== undefined && (a.windupPct ?? 0) >= 50, q, 'an Aimed Shot is a ranged attack with a long windup (A18.17.3)');
+      if (a.coverPass) issues.check(a.projectile !== undefined, q, 'only a shot can pass shields (A18.17.4)');
+    });
+    for (const ab of u.abilities) {
+      if (ab.kind === 'cover') issues.check(ab.bp > 0 && ab.bp <= caps.takenBp, p, 'cover stops at most the A18.2 floor (A18.17.3)');
+      if (ab.kind === 'raider') issues.check(u.tags.includes('ground'), p, 'a raider is a ground troop: melee troops and forts stop it (A18.17.3)');
+      if (ab.kind === 'firstHitBonus') {
+        issues.check((ab.chargeSpeedBp === undefined) === (ab.runUpLu === undefined), p, 'Momentum needs both runUpLu and chargeSpeedBp (A18.17.3)');
+        if (ab.runUpLu !== undefined) issues.check(ab.knockback >= 0, p, 'a charge knocks back, never pulls (A18.17.3)');
+      }
+      if (ab.kind === 'periodicShieldAura') {
+        const statuses = ab.statuses ?? [];
+        issues.check(ab.shield > 0 || statuses.length > 0, p, 'a War Cry gives a shield or a status (A18.17.3)');
+        issues.check(statuses.every((s) => ['speedBuff', 'damageBuff', 'attackSpeedBuff'].includes(s.kind) && s.magnitudeBp > 0 && s.durationMs >= TICK_MS), p, 'War Cry statuses are timed speed, damage or attack-speed boons (A18.17.3)');
+      }
+      if (ab.kind === 'testudo') {
+        issues.check(u.squad !== undefined, p, 'the testudo needs a squad: one alone cannot close (A18.17.6)');
+        issues.check(ab.linkLu < ab.openLu, p, 'the testudo links closer than it opens (linkLu < openLu, A18.17.6)');
+        issues.check(ab.bp > 0 && ab.bp < BP, p, 'a covered hit on a closed shell still deals damage (bp < 10,000, A18.17.6)');
+        issues.check(ab.paceBp <= BP, p, 'the shell never speeds a legionary up (A18.17.6)');
+        issues.check([ab.closeMs, ab.openMs, ab.quietMs, ab.relockMs].every((ms) => ms >= TICK_MS), p, 'every testudo time is at least one tick (A18.17.6)');
+      }
+    }
+    if (u.formation) {
+      const r = ROLE_MECHANIC[u.formation];
+      issues.check(r.ok(u), p, `the ${u.formation} formation role needs ${r.has} (A18.17.5)`);
+      issues.check(u.tags.includes('ground') && !u.fort && !u.levy && (u.summon !== true || u.formation === 'beast'), p, 'formation members are ground troops; of the summons only beasts (A18.17.5)');
+    }
+    const s = u.signature;
+    if (!s) continue;
+    const m = FAMILY_MECHANIC[s.family];
+    issues.check(m !== undefined, `${p}.signature`, `the ${s.family} family has no sim kind in this drop`);
+    if (m) issues.check(m.ok(u), `${p}.signature`, `the ${s.family} signature needs ${m.has} (A18.17.2)`);
+    if (u.rarity !== 'legendary') {
+      for (const x of DROP1_MECHANICS) issues.check(!x.ok(u) || x.family === s.family, `${p}.signature`, `its ${x.family} mechanic must be its signature (A18.17.1: one keyword below Legendary)`);
+    }
+    issues.check(s.strongKey === `card.${u.id}.strong` && s.weakKey === `card.${u.id}.weak`, `${p}.signature`, 'keys must be card.<slug>.strong and card.<slug>.weak (A18.17.9)');
+    issues.check(s.counters.length > 0 && new Set(s.counters).size === s.counters.length, `${p}.signature`, 'names at least one counter, each once (A18.17.1)');
+    for (const x of s.counters) {
+      const cu = c.units[x];
+      issues.check(cu !== undefined && cu.age === u.age && cu.hidden !== true && x !== u.id, `${p}.signature`, `counter "${x}" is not another collectable card of its age (A18.17.7)`);
+    }
+    if (s.family !== 'flying') {
+      const k = `${u.age}.${s.family}`;
+      const first = families.get(k);
+      issues.check(first === undefined, `${p}.signature`, `shares the ${s.family} family with "${first}" in its age (A18.17.1)`);
+      if (first === undefined) families.set(k, u.id);
+    }
+  }
+  const links = c.economy.formation?.links;
+  if (links) {
+    const l = 'economy.formation.links';
+    if (links.shieldWall) issues.check(links.shieldWall.bp <= caps.takenBp, `${l}.shieldWall`, 'the Shield Wall stops at most the A18.2 floor');
+    if (links.phalanx) issues.check(links.phalanx.damageBp <= caps.damageBp, `${l}.phalanx`, 'the Phalanx bonus stays in the damage cap');
+    if (links.pack) issues.check(links.pack.speedBp <= caps.speedBp && links.pack.attackSpeedBp <= caps.attackSpeedBp, `${l}.pack`, 'the Pack stays in the speed caps');
+    if (links.firingLine) {
+      issues.check(links.firingLine.damageBp <= caps.damageBp && links.firingLine.kneelBp <= caps.takenBp, `${l}.firingLine`, 'the Firing Line stays in the caps');
+    }
+    if (links.square) {
+      issues.check(links.square.fireRateBp <= BP && links.square.speedBp <= BP && links.square.holdMs >= TICK_MS, `${l}.square`, 'the Square slows its fire and pace and holds at least a tick');
+    }
+  }
+}
+
 function checkCounters(issues: Issues, c: Content): void {
   for (const a of c.order.units) {
     const row = c.counters[a];
@@ -1845,6 +2066,7 @@ export function validateContent(c: Content): ContentIssue[] {
   checkAgesAndFormats(issues, c);
   checkGenerals(issues, c);
   checkMeta(issues, c);
+  checkSignatures(issues, c);
   checkCounters(issues, c);
   return issues.list;
 }
