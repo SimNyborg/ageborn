@@ -513,9 +513,18 @@ Under review first: `main-ipy06f` a8ec763 with RUNTIME's fixes (abee586 S1-a, ac
 the refinements) and the orchestrator's 6984c46 (a card portrait asks for its still and its team layer at once).
 Before: live 9183c2c, and job 1's own runs of 247efa9. RUNTIME's claims: `docs/art-round/reports/runtime.md`.
 
-### 1. S1-a, the bounded empty slot, and 2. S2-b, the bases load first
+### The opening runs (S1-a and S2-b)
 
-In progress (13:20 UTC): batch A done (21 runs), a controlled comparison and the screencast runs follow.
+Method: job 1's `fix2.mjs` with RUNTIME's request times, plus a sample on every animation frame (so the view's first
+frame is caught), the opening wait's timer, the HUD cards' portraits as drawn (an `img` in each card), and a route that
+holds back or blocks the opening age's base PNG (to force the S1-a path). Production builds served by `vite preview`:
+after = a8ec763, live = 9183c2c; a fresh browser context per run, CDP CPU 4x, phone 844 x 390 at DPR 2 (and one
+desktop pair), the slow link 1.6 Mbps / 150 ms RTT and the fast link 12 Mbps / 40 ms; times in seconds from the
+battle's ask. Script `S/review/j3/bin/fix2.mjs`, table `optable.py`, results `S/review/j3/fix2/*/summary.json`.
+Batch A's four screenshot runs (r1) overlapped another track's `tsc` and are left out of the timing numbers; their
+pictures are used.
+
+(Results being written: batch A done, 21 runs; the controlled comparison and the screencast runs follow.)
 
 ### 3. The aim (S2: c0cd3cb, d8739c2)
 
