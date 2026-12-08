@@ -5,6 +5,9 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 
 ## State (kept current; read this first after a restart)
 
+- **Job 4** (brief `docs/art-round/runtime-4.md`: the countdown after the view's first drawn frames, the battle's heavy
+  first seconds, the HUD deck cards at 667 x 375) started 2026-12-08 20:17 UTC by a new RUNTIME agent, on `runtime` =
+  `main-ipy06f` 04f278c. Scratch `S/runtime/j4/`. Section "Job 4" at the end holds the state of the work.
 - **Job 3** (brief `docs/art-round/runtime-3.md`: Pause works during the art wait, a fast Restart, the boot spec)
   started 2026-12-08 17:05 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` e365c9f. Scratch `S/runtime/j3/`.
   Section "Job 3" at the end holds the state of the work.
@@ -562,3 +565,29 @@ the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by 
   `S/runtime/j3/logs/run-e2e.log` (the first run's: `run-e2e-5fe458d.log`).
 - WebKit: not installed on this machine (`/opt/pw-browsers` has Chromium only) and nothing may be installed, so the
   WebKit run of boot.spec and flows.spec is CI's (its `webkit` and `webkit-phone` projects run both).
+
+## Job 4: the countdown after the view's first frames, the heavy first seconds, the HUD cards at 667 x 375
+
+Brief: `docs/art-round/runtime-4.md`; the reviewer's S2: `docs/art-round/reports/review.md`, job 5 item 1 (S2 a and b,
+and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not committed): `bin/` the tools,
+`dist-head` the build of 04f278c (a clean export, `tree-head`), `runs/`, `shots/`, `logs/`.
+
+### State
+
+- 20:40 UTC: item 1 coded and unit-tested (2ec7134), not measured yet. Items 2 and 3 next; the measured runs of items
+  1 and 2 go in one quiet batch.
+
+### 1. The countdown starts once the battle screen is on screen
+
+- **The change** (2ec7134): the controller starts the countdown (or, with none, the clock) once the art is in, as
+  before, and then once the battle view has drawn its first two frames (`AppController.whenShown`,
+  `BattleSession.shown`, `BattleView.shown`, `SHOWN_AFTER_FRAMES` = 2): `shown` resolves as the view's third frame
+  begins, so "3" is set at the start of a frame after the set-up frame and the one after it, and its 700 ms run from
+  there. A live match's catch-up step is no drawn frame. The wait is bounded by `ART_WAIT_MS` (a hidden page draws no
+  frames; its battle then starts paused, as before). Pause, Retreat, the dev fast-forward, Restart and Quit work during
+  it as during the art wait. Nothing in the sim, the replays or the session's ticks changes: the countdown is
+  presentation before the first tick.
+- Tests, fail before and pass after (7 of 8; the eighth, a pause meanwhile, passes before too and guards the flow):
+  `src/app/test/controller.test.ts` (the countdown waits for the frames, then "3", "2", "1" and the clock; art and frames
+  in either order; a pause, the fast-forward, a Retreat, a Restart, the bound), `src/render/test/battleView.test.ts`
+  (`shown` resolves as the third frame begins, a catch-up step not counted, null once drawn, released when the view goes).
