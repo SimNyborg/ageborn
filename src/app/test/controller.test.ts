@@ -455,9 +455,9 @@ describe('AppController: the countdown steps on the battle\'s frames (review job
    * A Quick Battle with its countdown on a frame scheduler the test drives (`frame(ms)`): the view draws its first
    * frames, then the countdown runs; returns the frame times at which each number was first seen.
    */
-  async function framed() {
+  async function framed(art: 'in' | 'slow' = 'in') {
     const services = await buildServices({ choice: NO_META, clock: new FixedClock() });
-    const screen = slowScreen();
+    const screen = slowScreen({ art });
     const sched = new ManualScheduler();
     const c = new AppController(services, { save: null, countdown: true, delay: async () => undefined, createView: screen.view, scheduler: sched });
     const b = c.quickBattle('short');
@@ -479,8 +479,27 @@ describe('AppController: the countdown steps on the battle\'s frames (review job
       await settle();
       note();
     };
-    return { c, b, sched, frame, shown, seen };
+    return { c, b, sched, frame, shown, seen, artDone: screen.artDone };
   }
+
+  it('an art wait that ends between frames starts the countdown in the next frame, and counts "3" from it', async () => {
+    const { c, b, frame, shown, seen, artDone } = await framed('slow');
+    frame(100);
+    await shown();
+    for (let i = 0; i < 5; i++) frame(100);
+    // the decks' sheets land between frames, long after the last frame began (a long task meanwhile)
+    artDone();
+    await settle();
+    expect(b.countdown.value).toBe(-1);
+    expect(seen).toEqual([]);
+    frame(100);
+    expect(seen.map((x) => [x.t, x.cd])).toEqual([[700, 3]]);
+    for (let i = 0; i < 30; i++) frame(100);
+    const at = (cd: number) => seen.find((x) => x.cd === cd)!.t;
+    expect(at(2) - at(3)).toBe(COUNTDOWN_STEP_MS);
+    expect(at(1) - at(2)).toBe(COUNTDOWN_STEP_MS);
+    c.dispose();
+  });
 
   it('each number changes on the frame nearest its time, so heavy frames do not lengthen it', async () => {
     const { c, frame, shown, seen } = await framed();

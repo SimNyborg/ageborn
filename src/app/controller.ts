@@ -223,30 +223,39 @@ export class AppController {
   }
 
   /**
-   * Runs `start` once the battle view has drawn its first frames (`BattleSession.shown`; review job 5 S2 a). With the
-   * art waits gone (VS warms the art, a Restart finds it in), the countdown started with the route: its "3" was spent
-   * under the new view's set-up frame, which holds the screen before (VS's last frame) for up to 2 s on a slow phone,
-   * and showed for 0.22-0.30 s instead of 0.7 s. At most `ART_WAIT_MS`: a hidden page draws no frames (its battle
-   * then starts paused, as before).
+   * Runs `start` once the battle view has drawn its first frames (`BattleSession.shown`; review job 5 S2 a), inside the
+   * frame that follows them, before it is painted; or, when they are drawn already (the art waited longer, the title's
+   * battle), inside the next frame. With the art waits gone (VS warms the art, a Restart finds it in), the countdown
+   * started with the route: its "3" was spent under the new view's set-up frame, which holds the screen before (VS's
+   * last frame) for up to 2 s on a slow phone, and showed for 0.22-0.30 s instead of 0.7 s. Starting inside a frame also
+   * gives the countdown its first frame (`runCountdown`): an art wait that ends between frames, after a long task,
+   * would otherwise count "3" from a frame long gone. A session driven by hand (no scheduler) starts at once. At most
+   * `ART_WAIT_MS`: a hidden page draws no frames (its battle then starts paused, as before).
    */
   private whenShown(battle: BattleHandle, start: () => void): void {
-    const shown = battle.session.shown();
-    if (!shown) {
+    const s = battle.session;
+    const shown = s.shown();
+    if (!shown && s.frameTiming === null) {
       start();
       return;
     }
     this.waitingForScreen = battle;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const timeout = new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, ART_WAIT_MS);
-    });
-    void Promise.race([shown, timeout]).then(() => {
+    let off: (() => void) | null = null;
+    const go = (): void => {
       if (timer !== null) clearTimeout(timer);
+      timer = null;
+      off?.();
+      off = null;
       // started already (`startNow`), or gone
       if (this.waitingForScreen !== battle) return;
       this.waitingForScreen = null;
       start();
-    });
+    };
+    timer = setTimeout(go, ART_WAIT_MS);
+    // `shown` resolves as the view's third frame begins: its callbacks run in that frame
+    if (shown) void shown.then(go);
+    else off = s.onFrame(go);
   }
 
   /**
