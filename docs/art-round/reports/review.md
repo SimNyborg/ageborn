@@ -54,10 +54,13 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     and 4 nits; verdict table at the end of item 1). Raw frames deleted; boards in `S/review/j3/boards/` and
     `boards/open/`; the runs' summaries, samples and request logs kept in `S/review/j3/fix2/`, the aim logs in
     `S/review/j3/frames/`. Builds kept: `S/review/j3/dist-{after,d8739c2,noport}` (the exports in `tree-*`).
-  - **Item 2 next** (world wave B milestone 1, once the orchestrator says it is merged): scenarios
-    `S/review/j3/m1/scen-m1.json` (`gen_scen_m1.py`: the Keep with the starter turrets on all eight mounts and the
-    Shield Barricade per side, crumble 0-3 and the collapse, desktop stills, turret frame runs), runner
-    `S/review/j3/m1/run-m1.sh` (inside `S/bin/capture.sh`: after = this worktree on 8170, before = live on 8171).
+  - **Item 2 done (14:10 UTC): milestone 1 reviewed** (3.09 -> 3.53 over 4 items, nothing under 3; roll out after
+    two S2s: the shared plinth, and the Keep's mount zone and light split). Scenarios `S/review/j3/m1/scen-m1.json`
+    (`gen_scen_m1.py` plus `m_pour_phone`), runner `run-m1.sh` (inside `S/bin/capture.sh`: after = this worktree on
+    8170, before = live on 8171; dev servers started with exec, stopped by PID), boards `S/review/j3/m1/boards/`, raw
+    frames `S/review/j3/m1/frames/` (to delete once the re-check is done).
+  - **Next in the queue** (orchestrator, 13:53): WORLD-A's decoration pass (merged as 18c6696) with its nits 3 and 4
+    (563ca84: the code flocks 100 lu lower; Home's and the War Path's birds as gull wings).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -727,11 +730,108 @@ What I could not check for item 1:
 
 ## Job 3, item 2: world wave B, milestone 1 (the Keep, the Crossbow Nest, the Pitch Cauldron, the Shield Barricade)
 
-Waiting for the orchestrator's word that milestone 1 is merged (WORLD-B was re-rendering the Keep's string course at
-13:45 UTC). Prepared meanwhile:
-- `look_world.py --ref 9183c2c` on the four sheets as installed in `main-ipy06f` 9d9101d: no failure; the Keep 0.92 of
-  its shipped pixels, team visible 13.3% (13.0), orange 0.13 / 1.74 (live 0.22 / 2.15); the Crossbow Nest 0.90 of its
-  pixels, colour rule 0%, team 10.1% (9.0); the Pitch Cauldron 0.95, colour rule 5.4%, team 12.5% (8.6); the
-  Barricade 0.96 (HD 0.95), team 54.3% (52.5). To be rerun on the merged milestone.
-- Sheet boards at game scale (`S/review/j3/m1/boards/sheet_*.png`), the battle scenarios (`scen-m1.json`) and the live
-  side of the battle captures (running under `capture.sh`).
+Under review: `main-ipy06f` b458a56 (world-b 71b6250 with cb47a6b and 1fb0f9b: the four items installed). Before =
+9183c2c (live). WORLD-B's claims: `docs/art-round/reports/world-b.md` (milestone 3.06 -> 3.59; the Keep 3.63, the
+Crossbow Nest 3.63, the Pitch Cauldron 3.68, the Shield Barricade 3.43).
+
+Method: my own captures of both trees on the same seeds through `S/bin/capture.sh` (`S/review/j3/m1/scen-m1.json`,
+`run-m1.sh`, `rcap2.mjs`): the Keep with the starter turrets on all eight mounts and the Shield Barricade per side, at
+crumble 0 on both sides, 1-3 on the blue side, 3 on the orange side and through the blue side's collapse (phone), the
+desktop stills, and turret frame runs at game scale (idle, then enemies walking into the Crossbow Nests' range; a second
+run with enemies at the gate for the Pitch Cauldrons' pour). Sheet boards at game scale (`wboard.py`), `look_world.py`
+on the four sheets, and WORLD-B's clip strips (`S/world-b/m1/strips/`) for every frame of the turrets' clips. Boards:
+`S/review/j3/m1/boards/` (`base_phone_{stills,crumble,collapse,x3}.png`, `base_desktop_stills.png`,
+`tur_phone_strip.png`, `pour_phone_strip.png`, `barricade_x3.png`, `sheet_*.png`).
+
+### Checks I ran myself
+
+`look_world.py --ref 9183c2c`: no failure on the four sheets; the numbers match WORLD-B's.
+
+| Item | Sheet px vs shipped | Team visible % (shipped) | Worst team drop | Colour / orange | Game-scale rest: flat / micro / edge / highlight (shipped) |
+|---|---|---|---|---|---|
+| Keep | 0.92 | 13.3 (13.0) | 0.10 | orange 0.13 / 1.74 (0.22 / 2.15) | 0.320 / 3.11 / 0.417 / 0.015 (0.308 / 3.57 / 0.344 / 0.004); 4 base floors missed, as live |
+| Crossbow Nest | 0.90 | 10.1 (9.0) | 0 | rule 0.0% | 0.108 / 4.87 / 0.641 / 0.063 (0.214 / 4.24 / 0.460 / 0.017) |
+| Pitch Cauldron | 0.95 | 12.5 (8.6) | 0 | rule 5.4% | 0.131 / 4.67 / 0.609 / 0.074 (0.220 / 4.19 / 0.478 / 0.021) |
+| Shield Barricade (HD; 1x) | 0.95; 0.96 | 52.6 (49.9) | 0.41; 0.23 | - | 0.192 / 4.24 / 0.431 / 0.023 (0.392 / 3.02 / 0.373 / 0.011); edge and highlight floors missed |
+
+In battle: all eight turrets sit on their mounts on both sides through crumble 0-3; the flags, torches, lights and
+window glow are in place; the crumble stages and the collapse play as live with the new frames (the collapse kit is
+unchanged); the turrets' idle, aim, fire and pour play as live (the clips' timing is unchanged).
+
+### Scores
+
+Mine, before -> after (SS MAT SHD OUT READ MOT, mean), at game scale in battle (phone and desktop, x3 crops),
+cross-checked on the sheet boards; WORLD-B's in brackets.
+
+| Item | Before | After | What holds it back |
+|---|---|---|---|
+| Keep (base) | 3.2 2.7 2.9 3.4 3.4 3.2 (3.13) | 3.7 3.5 3.5 3.6 3.6 3.2 (3.52) [3.63] | the gate tower is a plain skin (every course of it lies in a turret box), a smooth cylinder wherever a mount is empty; the ashlar's three tones sit close in value, so at phone scale the face reads as an even mid-grey with fine lines, without a lit side and a shadow side |
+| Crossbow Nest | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.8 3.7 3.6 3.6 3.5 3.4 (3.60) [3.63] | the limestone plinth is the lightest and busiest shape of the turret (small dark joints, chips, moss): it pulls the eye from the bow |
+| Pitch Cauldron | 3.0 2.8 3.0 3.4 3.4 3.6 (3.20) | 3.8 3.7 3.7 3.6 3.7 3.6 (3.68) [3.68] | the same plinth; the black pot on it reads strongly, so less harm here |
+| Shield Barricade | 2.7 2.5 2.7 3.2 3.2 3.0 (2.88) | 3.4 3.3 3.3 3.3 3.4 3.2 (3.32) [3.43] | the two-tone heraldry reads as darker patches at 1x, the parchment paws as pale blobs; the frame and bank much as before |
+
+**Milestone 1: 3.09 -> 3.53 over 4 items** (WORLD-B 3.06 -> 3.59); nothing under 3 in SS, MAT, SHD, OUT or READ. Every
+item is better than live. The base and the starter turrets, held to 3.8 in spirit, are at 3.52-3.68.
+
+What I see:
+- **The Keep** reads as a built castle now, not a wall of pills: ashlar courses, a machicolation band under a lit
+  parapet (a real new silhouette band), dressed windows, an arched gate with a studded door, barrels and a crate at the
+  foot (`base_phone_x3.png`, `base_desktop_stills.png`). Two things keep it from 3.8. The gate tower carries all four
+  mounts, so by the turret-box rule it is a plain skin; behind built turrets that is right, but on Home, on Customize,
+  in a battle's first minutes and at every empty mount it is a smooth grey cylinder beside a detailed keep (live's
+  tower had stones). And the face has no clear light split: the three ashlar tones are close, so at phone scale it is
+  an even grey with fine lines, where the Stone base's broad lit and shadowed strata read at once.
+- **The turrets** are the clearest step of the four: the Crossbow Nest's pale steel prod, iron collars and drum read at
+  game scale, the Pitch Cauldron's black pot with its wet gleam and two-tone band reads strongly, and the pour plays as
+  before (`pour_phone_strip.png`). But the shared limestone plinth (`castle_plinth_wb`) is now the lightest large shape
+  on the whole base: four stacked cream boxes with dark joints, chips and moss down the gate tower, brighter than the
+  Keep's face and the turret heads (`base_phone_stills.png`, `tur_phone_strip.png`). Wave A's S3 asked for a clear
+  value step from the base rock; this one overshoots, and its fine joints make it busy.
+- **The Shield Barricade** is a clear step from live's flat blue boards (two-tone pavises, bosses, lashings), but at
+  game scale the heraldry reads as darker patches and the paws as blobs (`barricade_x3.png`).
+- The crumble overlays (cracks, holes) and the rubble at the foot are live's (rounded pill stones), now a little out of
+  style beside the ashlar face.
+
+### The approach, before the other 24 items
+
+The approach holds: per-item kinds and finish, the turret-box rule, the team in two tones, the pixel budgets (0.90-0.96
+of the shipped sheets) and every check green. The turrets' numbers moved the most (flat 0.21 -> 0.11, edge 0.46 ->
+0.64, highlight 0.02 -> 0.07). Two changes before the roll-out, because they repeat:
+
+**S2-1 (WORLD-B, before the other turrets are rendered): the shared plinth one value step down and calmer.** Keep the
+warm hue step from the Keep's grey, but bring the limestone's value down to about the Keep's lit blocks (a clear step,
+not the lightest shape on the base), and calm the face: one or two courses of long blocks (8-12 lu) whose joints are
+soft value steps rather than dark lines, few chips, no moss specks. Keep the lit coping as the plinth's one bright
+edge, so the turret head stays the read. Acceptance: on the phone battle still, the turret heads and the banners are
+the brightest accents at the mounts, not the plinths; the four Medieval turrets still to come take the corrected
+plinth (and the Gunpowder granite plinth gets the same check).
+
+**S2-2 (WORLD-B, the Keep, and the rule for the Star Fort and the six skins): calm, not plain, where the mounts are;
+and a light split.** Give the gate tower the Keep's own masonry at low contrast (a few large blocks of 15-25 lu, value
+steps of about 8-12 levels, no dark joints), so an empty mount shows a stone tower and a built turret still sits on a
+calm field. Split the main face into a lit side and a shadow side (the upper and left courses lit, a core shadow
+toward the gate tower and down the lower courses), with the ashlar's tone groups 12-20 levels apart. Target: the
+Keep at 3.8 in spirit. The Star Fort and the skins take the same reading of the turret-box rule.
+
+**Nits:**
+1. The paw emblem (banners, plinth banners, pavises) reads as a pale blob at 1x: a bolder emblem of at least 6 lu (a
+   paw with three distinct toes), or leave the emblem to the heraldic division alone.
+2. The crumble stages' rubble and the collapse kit's pieces are still live's rounded stones; angular ashlar rubble
+   would match the new face (only if the kits are re-rendered anyway).
+3. The Shield Barricade's team-dark division is about one value step from the team tone at 1x; a slightly darker or
+   larger dark field would make the heraldry read in battle.
+
+### Verdict, item 2
+
+| Item | Before -> after | Verdict |
+|---|---|---|
+| Keep | 3.13 -> 3.52 | under 3.8 in spirit: **S2-2** |
+| Crossbow Nest | 3.13 -> 3.60 | the bow at the standard; the plinth: **S2-1** |
+| Pitch Cauldron | 3.20 -> 3.68 | at the standard; the plinth: **S2-1** |
+| Shield Barricade | 2.88 -> 3.32 | better than live; nits 1 and 3 |
+| **Milestone 1** | **3.09 -> 3.53** | **the approach passes; roll out after S2-1 (the shared plinth) and S2-2 (calm, not plain; the light split)** |
+
+Counts, item 2: 4 items scored, 0 under 3; asks: 0 S1, 2 S2, 3 nits.
+
+What I could not check: real devices (SwiftShader only); the frame time (not measured: the four sheets hold 0.90-0.96
+of their shipped pixels and no per-frame code changed); Home (it draws its own island, as in job 2).
