@@ -91,20 +91,22 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
 - **Job 5** (brief `docs/art-round/review-5.md`: RUNTIME's job 3, then WORLD-B's fort pass, then wave C's gate, each as
   its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Scratch `S/review/j5/`. Branch `review`
-  at `main-ipy06f` 4b39f87 (merged 19:42).
+  at `main-ipy06f` a2231fa (merged 20:33; later `main-ipy06f` commits are RUNTIME's job 4, other tracks' briefs and
+  evidence, and no wave C art).
   - **Item 1 (RUNTIME's job 3) done at 19:50: it passes and can ship**, with one S2 for RUNTIME's next job (verdict at
-    the end of Job 5's item 1). Builds: `S/review/j5/dist-after` (5cc82ca), `S/review/j5/dist-final` (4b39f87), before
-    the kit fix `S/review/j4/rt/dist-after` (fdc94dd), live `S/review/dist-before`; `j5/bin/serve.sh start NAME:PORT`
+    the end of Job 5's item 1). Builds: `S/review/j5/dist-final` (4b39f87) and live `S/review/dist-before` kept; the
+    5cc82ca and fdc94dd builds deleted once item 1 was done; `j5/bin/serve.sh start NAME:PORT`
     (vite preview by exec, the entry script checked) and `stop NAME`; runners `pause5.mjs`, `frames5.mjs` (tables
     `ftable5.py`, `pieces5.py`), `pausecard5.mjs`; batches `run-*.sh`, chained by `chain5*.sh`.
-  - Item 2 (WORLD-B's fort pass): waiting for WORLD-B's done report. Kept for it: job 4's frames in
-    `S/review/j4/frames/` (every `*_before`, `f_*_after`, `b_star_fort_*_after`, `t_gp1_phone_after`, the scenes'
-    `s_*_after`), `S/review/j4/scen-j4.json`, the boards' tools in `S/review/j4/bin/`, the scores in
-    `S/review/j4/scores/scores.py`.
-  - Item 3 (wave C's gate): waiting for WORLD-C's job 2. Scenarios `S/review/j5/scen-c.json` (34: the Foundry, the
-    Bunker and six skins, the turrets, the forts, five scenes; `j5/bin/gen_scen_c.py`); the live side (`*_before`)
-    captured into `S/review/j5/frames/` (batches C0 and C0b); `j5/bin/run-cap.sh SCEN NAMES TAGS` (after on 8170 =
-    this worktree, before on 8171 = live).
+  - **Item 2 (WORLD-B's fort pass) done at 20:45: wave B 3.41 -> 3.45, not passed by the number; recommended to ship
+    with a recorded exception** (accepted, `main-ipy06f` b74a86e). Boards `S/review/j5/boards-i2/`, scores
+    `S/review/j5/scores/scores5.py`; job 4's raw frames deleted once boarded (the boards stay in `S/review/j4/boards/`).
+  - **Item 3 (wave C's gate) done at 21:00: 37 items 3.07 -> 3.44, not passed by the number; recommended to ship with a
+    recorded exception.** The Modern classic's frame time is queued under `quiet.sh` (`j5/bin/run-i3ft.sh`, chain 5h).
+    Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/` (`*_before` live,
+    `*_after` a2231fa; kept for a follow-up, delete once wave C is closed); boards `S/review/j5/boards-i3/`; Customize
+    `S/review/j5/screens/`; look_world `S/review/j5/metrics/lw_wc.json`; scores `S/review/j5/scores/scoresc.py`.
+    `j5/bin/run-cap2.sh SCEN NAMES after[:tag],before[:tag] [OUT]` captures under any tag.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
