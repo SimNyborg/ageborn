@@ -18,9 +18,27 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     scale), `S/review/dipboard.py` and `S/review/dipstats.py` (the dip runs);
   - dev servers: after on 8170, before on 8171 (`tools/art/serveTree.mjs`, caches in `S/review/vite-cache-*`; PIDs in
     `S/review/logs/serve-*.pid`).
-- Done: job 1 complete (verdict at the end). Waiting for the orchestrator's next job (world milestones).
+- Done: job 1 complete (verdict at the end).
 - Note for reruns: `vite preview` must be started with `cd` outside the backgrounded list, or `$!` is a subshell
   and the server survives its kill (it happened once; stopped by exact PID afterwards).
+- **Job 2** (brief `docs/art-round/review-2.md`: the gate for world wave A part 2) started 2026-12-08 08:55 UTC by a
+  new REVIEW agent after the container restart. Branch `review` = `main-ipy06f` 05148a9 (WORLD-A's whole part 2 is
+  in it). Before = `S/wt-review-before` (9183c2c), unchanged.
+  - Probe page (both trees, uncommitted): job 1's page plus base skins per side (`bskin0=stone:mossy_den`,
+    `bskin1=`) and decorations per side in anchor order (`deco0=fern,lion_statue,knight_statue`; `-` leaves an
+    anchor empty), set on the side's `look` before the sim is made.
+  - Job 2 scratch: `S/review/j2/` (`rcap2.mjs` = rcap.mjs plus camera cuts `shots: [[frame, shot]]`, frames by
+    `snapAt` and PNG frames by `pngAt`; `gen_scen.py` writes `scen-j2.json`; `wboard.py` makes before/after sheet
+    boards at game scale; `run-*.sh` the batches; `frames/`, `boards/`, `metrics/`).
+  - Servers: after on 8170 (pid 3640), before on 8171 (pid 3664), `tools/art/serveTree.mjs`, caches
+    `S/review/vite-cache-817x`; the PIDs in `S/review/logs/serve-*.pid` are the node processes (the `$!` of the
+    backgrounded `cd && nohup` list was a subshell again; corrected by hand). Stopped at the end of job 2.
+  - **Done: job 2 complete (verdict at its end): the gate is not passed (3.03 → 3.36 over 35 items, nothing under
+    3).** The 13 items other than the decorations would pass on their own (3.52). One S1 for the decorations (S1-a the
+    eight kept-look props, S1-b the new shapes at 50 px) and 5 nits.
+  - For the re-check (job 3): batches A-D are rerunnable as they are (`run-a.sh` to `run-d.sh`; the after tree needs
+    its server restarted after a merge). The decoration re-check is `scen-j2.json` `d_*` plus `screens-j2.json`
+    `deco_*`; its before frames (live) are kept in `frames/` and `screens/`. Boards: `S/review/j2/boards/`.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -211,3 +229,269 @@ Future and Cosmic battles, phone and desktop at DPR 2, before and after on the s
 | Opening bases (d9c16bf) | **Not as shipped**: fine on 12 Mbps, ~17 s empty base slot at 1.6 Mbps | **S1**: fall back to the stand-in after ~1.5 s; **S2**: load the base sheets first; nit: a haze interim |
 
 Counts: 6 art items scored (6 pass); 2 runtime fixes (1 pass with an S2, 1 needs an S1); asks: 1 S1, 2 S2, 2 nits.
+
+## Job 2: the gate for world wave A part 2 (Stone and Bronze)
+
+Under review: `main-ipy06f` 05148a9 with WORLD-A's part 2 (29fafd4 Stone base S2, ef86ffe the 22 decorations, ee1cf34
+and 7602333 the six base skins, 4577f27 the scene birds and Glacier Valley, 91fdfd6 the code flocks, 78d718b the
+evidence). Before = 9183c2c (live). WORLD-A's claims: `docs/art-round/reports/world-a.md` (35 items, wave 3.05 →
+3.51, nothing under 3).
+
+Method: my own captures of both trees on the same seeds, at DPR 2, phone 844 x 390 and desktop 1280 x 720, game scale
+(923 and 1,400 lu across), with x3 crops:
+- the battle through the probe page (`S/review/j2/scen-j2.json`):
+  - each base and skin with turrets on all eight mounts and a fort per side, at crumble 0 and 3 on both sides, 1 and 2
+    on the blue side, and through the blue side's collapse;
+  - the decorations, three per side on the bases' anchors;
+  - the five scenes over the birds' loop (a 16-frame burst for the flap and a sparse run for the drift);
+- Customize and Home through `tools/art/screenCapture.mjs`;
+- sheet boards (before above after, composed as the game draws them at 1.83 px/lu) with `S/review/j2/wboard.py`.
+
+### Checks I ran myself (no browser)
+
+- `look_world.py` on all 35 sheets (22 decorations, the Stone base, 6 skins and their 6 kits) against 9183c2c:
+  **no failure** (contract, pixels, colour, team per frame and visible, orange). Output
+  `S/review/j2/metrics/look_world_all.json`. The numbers match WORLD-A's report (for example the Stone base's
+  visible team 6.60% (6.55), orange 0.80 / 6.83 (0.80 / 6.77); the Ziggurat's orange 4.89 / 5.75 (13.47 / 13.39); the
+  Knight Helm's visible team 30.56% (19.96), the Knight Statue's 18.50% (10.42)).
+- `scenes/sizes.py`: OK; the five scenes 72.4-100.8 KB of 110, colour rule at most 1.07% on a strip.
+- **Budgets:** decoration atlas `thumbs.webp` 89,620 B (87.5 KiB of 90, +10.2 KB over live); base-skin thumbnail
+  atlas 64,476 B (63.0 KiB of 70); skin sheets 44.6-85.3 KiB of 100 (the Bone Lodge 48.2 → 85.3, the Acropolis
+  46.3 → 77.3, the Ziggurat 63.5 → 76.5, the Mossy Den 49.4 → 60.1, the Colossus 39.8 → 44.6, the Frost Cave 54.6 →
+  46.9); kits 9.1-10.7 KiB of 15. **All within budget.**
+- Tests: the orchestrator's full suite on 98701e6 (05148a9 adds only the briefs): 348 files, 8,352 tests passed, 2
+  skipped (`S/logs/fullsuite-98701e6.log`); typecheck clean. Not rerun (my branch adds only this report).
+
+### What I captured
+
+All under `S/bin/quiet.sh`, both trees, no failed run (scripts and logs in `S/review/j2/`):
+- **Batch A** (`run-a.sh`, 28 runs): `b_<base>_{phone,desktop}` for the Stone base and the six skins. All eight mounts
+  carry the age's turrets, a fort stands on each side; stills at crumble 0 (both sides), 1, 2, 3 (blue) and 3
+  (orange); the blue side's collapse every 5 frames for 3 s.
+- **Batch B** (36 runs): the decorations in battle (`d_1`-`d_4`: three per side on the anchors, phone and desktop) and
+  the five scenes (`s_<age>_<scene>_{phone,desktop}`: WORLD-A's framings, a 16-frame burst for the flap, the drift to
+  5 s).
+- **Batch C** (`tools/art/screenCapture.mjs`, 26 screens a tree): Home; Customize's Decorations stage with all 24 props
+  (eight groups on the phone, four on the desktop); the Bases page with each skin equipped (phone; four on the
+  desktop) and its cards and thumbnails.
+- **Batch D**: the code flocks in the real app (`flocks_app.mjs`: a Quick Battle in `w1.<age>`, desktop 1280 x 720
+  with the HUD, 12 shots a second apart, the six ages with birds; the phone once) and the frame time (below).
+
+### Scores
+
+Mine, before → after (SS MAT SHD OUT READ MOT and the mean), at game scale: battle on the phone and the desktop with x3
+crops, cross-checked on Customize's stage and in the thumbnails. MOT is unchanged where the motion did not change.
+Script and table: `S/review/j2/scores/scores.py`.
+
+| Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | What holds it back |
+|---|---|---|---|---|
+| Base | Stone base (S2) | 3.5 3.0 3.6 3.8 3.4 3.5 (3.47) | 3.8 3.5 3.9 3.8 3.9 3.5 (3.73) | the strata stop at the turret boxes, so the column under the mounts reads plainer; the bands' lit lips are one weight (at desktop scale a little like drawn lines); the rock between bands is a flat fill |
+| Decoration | Fern | 2.7 2.8 2.9 3.0 3.0 3.1 (2.92) | 3.4 3.4 3.5 3.2 3.4 3.1 (3.33) | the toadstools (5-7 lu) sit at the mound's front edge: a small pale accent at 50 px; the soft prop line |
+| Decoration | Lion Statue | 2.7 2.8 2.9 3.0 2.9 2.9 (2.87) | 3.5 3.4 3.6 3.2 3.5 2.9 (3.35) | the darker mane reads; the marble ball on a marble plinth is a weak value step; no idle |
+| Decoration | Knight Statue | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.6 3.5 3.6 3.3 3.7 3.1 (3.47) | the team-dark tabard is the strongest new shape of the batch; the grey body still close to its plinth |
+| Decoration | Wise Owl | 2.9 3.0 3.0 3.1 3.1 3.1 (3.03) | 3.4 3.5 3.6 3.2 3.4 3.1 (3.37) | the gilt plate reads gold on dark; small (9 x 3.4 lu); the verdigris body stays mid-value |
+| Decoration | Star Walker | 3.0 3.0 3.0 3.1 3.2 3.1 (3.07) | 3.4 3.0 3.0 3.1 3.3 3.1 (3.15) | shipped look: no lifts; the lilac planet reads on the dark plinth |
+| Decoration | Hide Banner | 2.8 3.0 3.0 3.0 3.0 3.2 (3.00) | 3.1 3.0 3.0 3.0 3.0 3.2 (3.05) | shipped look; the cairn at the pole's foot is grey on the grey-brown ground: it reads on the stage, not at 50 px in battle |
+| Decoration | Royal Standard | 2.9 3.0 3.0 3.1 3.1 3.2 (3.05) | 3.1 3.0 3.0 3.1 3.1 3.2 (3.08) | shipped look; the two-step foot inside the old outline is barely a change at game scale |
+| Decoration | Regiment Colours | 2.9 3.0 3.0 3.1 3.1 3.2 (3.05) | 3.2 3.0 3.0 3.1 3.1 3.2 (3.10) | shipped look; the stone step and iron collar read as a grey band on the pole's foot |
+| Decoration | Neon Banner | 3.0 3.1 3.1 3.2 3.2 3.3 (3.15) | 3.2 3.1 3.1 3.2 3.2 3.3 (3.18) | shipped look; the mint display on the foot reads as a thin mint line |
+| Decoration | Iron Brazier | 2.8 3.0 3.0 3.0 3.0 3.3 (3.02) | 3.6 3.5 3.6 3.3 3.7 3.3 (3.50) | the pale hearth stone gives the prop a clear base and a value step; the best of the batch |
+| Decoration | Gas Lamp | 2.8 3.0 3.0 3.0 3.0 3.1 (2.98) | 3.2 3.4 3.5 3.2 3.2 3.1 (3.27) | the sign (5.4 x 3.8 lu, about 10 x 7 device px) beside the dark post reads as a speck |
+| Decoration | Plasma Brazier | 2.9 3.0 3.1 3.1 3.1 3.3 (3.08) | 3.4 3.5 3.5 3.2 3.4 3.3 (3.38) | the chrome collar reads as a light band; the orb and post as before |
+| Decoration | Mammoth Tusks | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.2 3.0 3.0 3.0 3.1 3.0 (3.05) | shipped look; the dark knot at the crossed tips reads as a dark apex |
+| Decoration | Knight Helm | 2.9 3.0 3.0 3.1 3.1 3.2 (3.05) | 3.6 3.1 3.0 3.1 3.5 3.2 (3.25) | shipped look, but the team heater shield on the post is a real new shape (and +10.6 points of team) |
+| Decoration | Golden Cup | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.4 3.5 3.5 3.2 3.4 3.0 (3.33) | the green laurel at the bowl's foot reads; no idle |
+| Decoration | Star Trophy | 2.9 3.0 3.1 3.1 3.1 3.2 (3.07) | 3.3 3.4 3.5 3.2 3.3 3.2 (3.32) | the cream moon on the pale orbit ring is a weak value step: in battle it reads as a brighter part of the ring (it shows on the desktop stage) |
+| Decoration | Shield Rack | 2.9 3.0 3.0 3.0 3.0 3.0 (2.98) | 3.2 3.0 3.0 3.0 3.0 3.0 (3.03) | shipped look; the steel helmet on the post reads as a grey smudge over the crossed blades |
+| Decoration | Olive Tree | 2.7 2.8 2.8 3.0 2.9 3.0 (2.87) | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | the pale amphora at the trunk's foot reads; the canopy clumps take a lit top |
+| Decoration | Topiary | 2.6 2.8 2.9 3.0 2.9 3.0 (2.87) | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the white dove is a clear value step on the dark hedge |
+| Decoration | Potted Cactus | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.2 3.4 3.4 3.2 3.2 3.0 (3.23) | the pup is green on green: no value step at 50 px in battle (a ball at the rim on the desktop stage) |
+| Decoration | Bonsai | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | the pale scholar's stone with its dark hole reads in the tray |
+| Decoration | Crystal Flower | 2.8 3.0 3.0 3.0 3.0 3.2 (3.00) | 3.4 3.5 3.5 3.2 3.4 3.2 (3.37) | the shards give the pot a crown; they share the bloom's pale mint |
+| Base skin | Frost Cave | 3.4 3.0 3.2 3.5 3.3 3.3 (3.28) | 3.6 3.4 3.6 3.5 3.6 3.3 (3.50) | the strata replace the dark flat stones; the grey rock is still large and plain between the ice |
+| Base skin | Mossy Den | 3.7 3.2 3.2 3.5 3.5 3.4 (3.42) | 3.7 3.5 3.5 3.5 3.6 3.4 (3.53) | a finish change (the trunk's core shadow, moss clumps): small at game scale |
+| Base skin | Mammoth Bone Lodge | 3.7 3.2 3.2 3.4 3.4 3.5 (3.40) | 3.7 3.5 3.5 3.4 3.5 3.5 (3.52) | the bones are cleaner and whiter, but the skull pile stays busy at phone scale; sheet 48 → 85 KB for a small step |
+| Base skin | Gilded Ziggurat | 3.7 3.3 3.3 3.5 3.5 3.5 (3.47) | 3.7 3.5 3.5 3.5 3.7 3.5 (3.57) | the duller terracotta clears the blue side of orange (13.5 → 4.9%) but the tiers lose a little warmth |
+| Base skin | Acropolis Temple | 3.7 3.2 3.2 3.5 3.5 3.5 (3.43) | 3.7 3.4 3.7 3.5 3.6 3.5 (3.57) | the cliff's masses are modelled now (the clearest step of the six); the marble temple as before |
+| Base skin | Colossus Lighthouse | 3.8 3.4 3.3 3.6 3.6 3.6 (3.55) | 3.8 3.5 3.5 3.6 3.6 3.6 (3.60) | a finish change on the tower and blocks; nearly the shipped look at game scale |
+| Scene | Stone classic: crows | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.4 3.8 3.7 (3.47) | birds now (V, M, down, glide); 15-20 CSS px, soft at the props atlas' density |
+| Scene | Glacier Valley: eagle, crevasses | 3.0 3.0 3.2 3.2 2.8 3.0 (3.03) | 3.5 3.2 3.3 3.4 3.6 3.6 (3.43) | the eagle soars broad and dark over the ice; the crevasse rows vary but still read as rows of dashes |
+| Scene | Sabre Savanna: vultures | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.4 3.8 3.6 (3.45) | birds now; dark on the pale sky |
+| Scene | Aegean Harbour: gulls | 2.3 2.8 2.8 2.8 2.0 3.0 (2.62) | 3.5 3.3 3.2 3.2 3.6 3.7 (3.42) | gulls now (white, grey wings, dark tips); pale on a pale sky, so the edge is soft |
+| Scene | City Siege: crows | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.4 3.8 3.6 (3.45) | birds now, dark on the walls |
+| Flocks | Code flocks (six ages) | 2.2 2.5 2.5 3.0 1.8 3.0 (2.50) | 3.6 3.1 3.1 3.4 4.0 3.7 (3.48) | a school of fish became a flock of birds in loose V, each in its own phase |
+
+**Part 2's mean over 35 items: 3.03 → 3.36.** By group:
+- the Stone base 3.47 → 3.73;
+- the 22 decorations 3.00 → 3.27 (the 14 lifted 2.97 → 3.36; the 8 that kept the shipped look 3.04 → 3.11);
+- the six skins 3.43 → 3.55;
+- the five scenes' birds 2.72 → 3.44;
+- the code flocks 2.50 → 3.48.
+
+Everything but the decorations: 3.09 → 3.52. Every item is better than live, and none sits under 3 in SS, MAT, SHD,
+OUT or READ (seven decorations sit on 3.0 in one or more).
+
+Against WORLD-A's own scores (3.05 → 3.51): within about 0.1 on the base, the skins, the scenes and the flocks. On the
+decorations I am 0.2 lower (3.27 against 3.47), and that decides the gate. A decoration is about 50 CSS px tall in a
+phone battle (100 device px, the 1x sheet drawn 1.49x), and at that size the lifts read as a slightly crisper prop
+rather than a new one. Eight of the 22 new shapes do not read there (below), and the eight kept-look props changed
+little. Their outlines are the shipped prop line, a mid-value line with a soft fringe, so OUT moves by 0.2 at most.
+The desktop Customize stage draws them about 1.5 times larger; there most new shapes show, and I credited that in SS.
+
+### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met**.
+- The part's mean at least 3.5: **not met: 3.36** (4.85 item-points short; with the other 13 items as they are, the
+  decorations would need a mean of 3.49).
+- The Stone base held to 3.8 in spirit: **3.73, accepted.** S2 is closed: the dashes are gone, and broad strata with a
+  lit top and a dark underside read at phone scale. What keeps it under 3.8 is the plain turret boxes (by design) and
+  MOT (as in part 1).
+
+**Verdict: part 2 does not pass the gate.** The base, the six skins, the five scenes' birds and the code flocks would
+pass on their own (13 items, 3.52, nothing under 3). The 22 decorations hold the part under 3.5.
+
+### The decorations: the new shapes at 50 px, and the team trade
+
+The pilot review's S2 asked every decoration for a new shape of at least 4 lu with a clear value step at about 50 px.
+In a phone battle (`S/review/j2/boards/deco/d1-d4_phone.png`, `weak_shapes_x4.png`):
+- **Reads clearly (9):**
+  - the Knight Statue's tabard;
+  - the Wise Owl's plate;
+  - the Iron Brazier's hearth stone;
+  - the Knight Helm's team shield;
+  - the Golden Cup's laurel;
+  - the Olive Tree's amphora;
+  - the Topiary's dove;
+  - the Bonsai's scholar's stone;
+  - the Lion's darker mane (its ball is marble on a marble plinth).
+- **Reads weakly (5):** the Fern's toadstools, the Star Walker's planet, the Plasma Brazier's collar, the Mammoth
+  Tusks' knot and the Crystal Flower's shards.
+- **Does not read at 50 px (8):**
+  - the Hide Banner's cairn (grey on the grey ground);
+  - the Royal Standard's two-step foot;
+  - the Regiment Colours' step and collar;
+  - the Neon Banner's display (a thin mint line);
+  - the Gas Lamp's sign (3.8 lu tall: about 7 device px);
+  - the Star Trophy's moon (pale on the pale ring);
+  - the Shield Rack's helmet (a grey smudge on the blades);
+  - the Potted Cactus's pup (green on green).
+
+  Most of these show on the desktop Customize stage (`boards/screens/deco_*_desktop_stage.png`).
+
+**The team trade (the brief's question).** Keeping team share is right: "never less team than today" is a contract, and
+on these eight props the team colour is the point. But keeping the shipped look is not the only way to keep the share.
+As built, it leaves them as the part's weakest items (3.03-3.25, mean 3.11), with new shapes that mostly vanish at
+game scale. A better answer is already in this wave:
+- the Knight Helm put its new shape in the side's colour: +10.6 points of team, the best of the eight at 3.25;
+- the Knight Statue's team-dark tabard paid for the full lifts: +8.1 points, 3.47.
+
+So pay for the lifts with team area instead of skipping them:
+- **Make the new shape carry team where it fits:** the tusks' leather knot in team-dark; a team plume on the rack's
+  helmet, or a second shield in team; a team patch or stripe on the Star Walker's suit; a team-dyed strip on the Hide
+  Banner's cairn.
+- **Or grow the small team zone** by the 1.6-2.5 points the lifts cost: the sun disc, the chest badge, the tusks' and
+  the rack's shields.
+- **On the three banners** (team cloth 48-67%): lift only what is not cloth (pole, finial, foot, plinth: kinds, cavity,
+  top light, core shadow). Try leaving the cloth's material as shipped (no team kind, `team_core` 0) and measure with
+  look_world. The foot's new shape can then be a real value step (for example a pale dressed-stone block under a
+  dark collar), where today it hides inside the old outline.
+
+### Findings by severity, with asks
+
+**S1 (before part 2 can pass): the decoration pass** (WORLD-A; presentation only; re-render, look_world against
+9183c2c as before, the atlas within 90 KB):
+- **S1-a:** the eight kept-look props to the standard with their team share kept, as above.
+- **S1-b:** every new shape a clear value step at 50 px in a phone battle. The step must be at least 6 lu across its
+  short side where the prop allows, and light on a dark part or dark on a light one (not the prop's own value). This
+  covers the eight in the third list above, and the weak five where it is cheap. On the banners and the
+  small-team-zone props the step goes inside the old outline or is paid with team area (S1-a). For example:
+  - the Gas Lamp's sign 8 x 5 lu in cream with a dark rim (or lit glass);
+  - the Cactus's pup with its own pink bloom, or a pale saucer under the pot;
+  - the Star Trophy's moon in warm gold off the pale ring;
+  - a pale limestone cairn with dark gaps;
+  - the rack's helmet with a dark visor slot or a team plume.
+- **Target:** the decorations' mean 3.5 (each at least 3.3). By my estimate S1-a and S1-b alone bring them to about
+  3.40 and the part to about 3.44. The rest has to come from the lifted props whose only change reads small at 50 px
+  (the Fern, the Lion's ball, the Owl, the Cup, the Plasma Brazier, the Crystal Flower): a stronger top-light and
+  shadow split, or a second clear accent.
+- **Acceptance:** my re-check on the same scenarios (`S/review/j2/scen-j2.json` `d_*`, `screens-j2.json` `deco_*`; the
+  before frames are kept); the part's mean at least 3.5 with nothing under 3.
+
+**No S2.**
+
+**Nits (optional, no gate impact):**
+1. **The Stone base:** a few strata lips with a chipped or darker edge, so that at desktop scale the bands read as rock
+   ledges rather than drawn lines.
+2. **Glacier Valley:** the crevasse rows vary now but still read as rows of dashes. Fewer, longer, curved crevasses
+   with a lit lip would read as ice.
+3. **The code flocks** fly 420-520 lu up. In the desktop game they cross half under the HUD's top-left panel and
+   behind the timeline's home button (`boards/flocks_app_desktop_a.png`, `_b.png`), and a phone never sees them. A band
+   60-100 lu lower would show them fully under the HUD and give the phone's sky some life. That is drift code, not path
+   data, so it needs the orchestrator's approval.
+4. **Home and the War Path (UI, outside part 2):** their birds (`src/ui/screens/warPath/skyArt.tsx`, `Flock`) still
+   draw the side view, which at Home's size reads as a fish next to the battle's new gull-wing birds
+   (`boards/screens/home_phone_leftedge_x3.png`, Reduce motion on; judge them in motion too). Align them with the
+   gull-wing look when the UI is next open.
+5. **Sheet sizes:** the Bone Lodge's sheet grew from 48 to 85 KiB and the Acropolis's from 46 to 77 KiB, for a small
+   step at game scale. Both are within budget, but an equipped skin's sheet is what a war's opening waits for (job 1's
+   S1-a and S2-b). If a lower palette or dither setting brings them nearer 65 KiB with no visible loss, take it.
+
+Seen, out of scope: Medieval's classic scene and the other side-view scenes keep their fish-like birds until their
+waves (WORLD-A's list of ten).
+
+### The contracts in battle
+
+- **Mounts:** all eight turrets sit on their mounts on the Stone base and on all six skins, before and after alike,
+  through crumble 0-3; the forts stand in place.
+- **Flags, lights and smoke:** present and placed as before on every base and skin, on both sides. The horn is
+  contract-equal (look_world, `hornLu`) but not seen, because it plays on an event.
+- **Footprints:** the skins' silhouettes match before and after at game scale on both sides, and the skins' footprint
+  test passes in the suite.
+- **Crumble and collapse:** every base and skin crumbles through stages 1-3 and collapses as live, with the new kits
+  (the Colossus's kit is unchanged byte for byte): `boards/bases/*_crumble.png`, `*_collapse.png`.
+- **Team colours and the orange check by eye:** the team zones read blue and orange on both sides, and no part of a
+  blue-side skin reads as the orange team. Two blue-side parts are duller than live, which helps: the Ziggurat's
+  terracotta (look_world orange 13.5% → 4.9%) and the Bone Lodge's beads (0.63% → 0.54%).
+- **Decorations:** on both sides' anchors, mirrored for side 1, with the team zones tinted per side.
+
+### Frame time
+
+I measured the Stone classic, the scene every new player sees, with WORLD-A's method (`S/review/j2/ft.mjs`: the
+sandbox's real-sim battle, phone 844 x 390 at DPR 2, CPU 4x, 15 s windows, the two trees alternating, three pairs).
+Results (`S/review/j2/metrics/ft_classic.json`):
+- before: 72.8, 69.0 and 67.3 ms (mean 69.7);
+- after: 65.3, 69.4 and 65.1 ms (mean 66.6);
+- the median is 66.7 ms in all six runs; p95 is 100 ms (one before run 150).
+
+No change beyond the noise, which confirms WORLD-A's result.
+
+### What I could not check
+
+- **Real devices:** SwiftShader WebGL on this machine only.
+- **Home:** it shows no decorations and no base skins (the hub draws its own island), so I judged the decorations in
+  battle and on Customize. Home is unchanged by part 2: the only differences are the generated name and the tooltip.
+- **The decorations' motion over a full cycle:** I captured three frames a side, so the sway, flicker and banner loops
+  were not judged at length (MOT as WORLD-A's, which did not change).
+- **The horn** (it plays on an event); **sound** (no change); **memory** (the sheets' pixels are 0.71-1.0 of live, so
+  it cannot grow).
+
+## Verdict, job 2 (summary)
+
+| Group | Items | Before → after | Verdict |
+|---|---|---|---|
+| Stone base (S2) | 1 | 3.47 → 3.73 | S2 closed; 3.8 in spirit accepted |
+| Base skins | 6 | 3.43 → 3.55 | at the standard |
+| Scene birds and Glacier Valley | 5 | 2.72 → 3.44 | birds now, none under 3 |
+| Code flocks | 1 | 2.50 → 3.48 | birds now, none under 3 |
+| Decorations | 22 | 3.00 → 3.27 | under the bar: **S1** (S1-a the eight kept-look props, S1-b the new shapes at 50 px) |
+| **Part 2** | **35** | **3.03 → 3.36** | **gate not passed** (mean under 3.5; nothing under 3) |
+
+All checks are green: look_world 35 of 35, sizes, every budget, the suite, and the frame time. There is no regression
+and no broken contract, and every item is better than live.
+
+Counts: 35 items scored; 0 items under 3; asks: 1 S1 (in two parts), 0 S2, 5 nits.
+
+The 13 items other than the decorations would pass on their own. Whether part 2 waits for the decoration pass is the
+orchestrator's call. The decorations are a strict improvement over live, so shipping them earlier would need a
+recorded exception; I recommend running the decoration pass alongside RUNTIME's fixes, so that job 3 re-checks both
+together.
