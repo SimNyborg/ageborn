@@ -306,7 +306,7 @@ def _longbow_tower(f):
         g = Geo().blob((11.0, 0, 56.0 + h * 0.5), (2.2, 14.0, h * 0.55 + 0.5), p=3.6)
         f.add(g, WOOD_DK, "front", st, st)
         for y in (-8.0, 0.0, 8.0):
-            g = Geo().blob((12.8, y, 56.0 + h * 0.5), (1.0, 3.2, h * 0.5), p=2.6)
+            g = Geo().blob((12.8, y, 56.0 + h * 0.5), (1.0, 3.3, h * 0.5 + 0.3), p=2.6)
             if y == 0.0:
                 look.team_part(f.rig, f.group("front", st, st), g, outline=0.4)
             else:
@@ -323,7 +323,8 @@ LONGBOW_TOWER = make("longbow_tower", "Longbow Tower", AGE, "tower", _longbow_to
                      height=112, hit=(0, 32), material="stone", flag=(-8.0, 9.0, 57.5, 40.0), flag_len=16.0, foot=17.0,
                      yaw=-14.0, crew=dict(visualId="unit.longbowman", at=(1.5, 0.0, 58.2), scale=0.6))
 KW.banner_hems(LONGBOW_TOWER, (-8.0, 9.0, 57.5), 40.0, 16.0, 10.0)
-LW.opt_in(LONGBOW_TOWER, LT_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+# (highlight 1.6: at 1.8 the team highlight's white overlay, 0.3 x 1.8, passes the 0.5 team cut on the lit shields)
+LW.opt_in(LONGBOW_TOWER, LT_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # ================================================================================ Crossbow Keep (tower)
@@ -358,8 +359,8 @@ def _crossbow_keep(f):
         f.add(Geo().blob((4.0, -11.6, z), (0.8, 0.8, 3.6), p=2.4), "#3A3632", "body", 0, last, outline=0)
     g = Geo().blob((-4.0, -12.4, 34.0), (5.4, 1.4, 6.4), p=2.6, taper=(0.4, 1.0))
     f.add(g, None, "body", 0, 1, team=True, outline=0.5)
-    g = Geo().blob((-4.0, -12.9, 38.2), (5.2, 1.1, 2.2), p=3.0)       # (two tones: a team-dark chief)
-    g.clip((0, 0, 36.4), (0, 0, -1))
+    g = Geo().blob((-4.0, -12.55, 34.0), (5.42, 1.5, 6.42), p=2.6, taper=(0.4, 1.0))   # (two tones: a team-dark chief,
+    g.clip((0, 0, 36.4), (0, 0, -1))                                                  # cut from the shield's shape)
     look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)
     g = Geo().capsule((-7.4, -13.6, 37.0), (-0.6, -13.6, 31.0), 0.7)
     g.capsule((-1.4, -13.6, 31.6), (-0.4, -13.6, 30.6), 1.1)
@@ -379,7 +380,9 @@ def _crossbow_keep(f):
             a = math.radians(-70 + 35 * k)
             g.blob((13.0 * math.cos(a), 13.0 * math.sin(a), 56.0 + h * 0.5), (2.6, 3.0, h * 0.55), p=4.0)
         f.add(g, STONE_LT, "front", st, st)
-        g = Geo().lathe([(14.6, -0.6), (15.2, 0), (14.6, 0.6)], (0, 0, 56.6 + h * 0.3), (0, 0, 56.7 + h * 0.3), segs=28)
+        # (world wave B: the band 2.6 lu tall, was 1.2: the shipped v3 line round the thin ring was team-coloured)
+        g = Geo().lathe([(14.6, -1.3), (15.2, -0.8), (15.2, 0.8), (14.6, 1.3)], (0, 0, 56.6 + h * 0.3),
+                        (0, 0, 56.7 + h * 0.3), segs=28)
         f.add(g, None, "front", st, st, team=True, outline=0.3)
     for k in range(6):
         g = Geo()
@@ -396,28 +399,29 @@ CROSSBOW_KEEP = make("crossbow_keep", "Crossbow Keep", AGE, "tower", _crossbow_k
 CK_KINDS = {STONE: "stone", STONE_LT: "stone", STONE_DK: "stone", OAK: "wood", WOOD: "wood", WOOD_DK: "wood",
             "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth"}
 KW.banner_hems(CROSSBOW_KEEP, (-9.0, 9.0, 57.5), 40.0, 16.0, 10.0)
-LW.opt_in(CROSSBOW_KEEP, CK_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+LW.opt_in(CROSSBOW_KEEP, CK_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # =================================================================================== Levy Camp (camp)
 def _levy_camp(f):
     # a striped bell tent: a cone roof in team and parchment stripes, a wall, a scalloped team valance
-    def tent(lo, hi, sag=0.0):
+    def tent(lo, hi, sag=0.0, k_=1.0):
+        # (world wave B: `k_` widens the roof, the stripes and the valance: the sagging roof of stage 2 slumps out)
         g = Geo().lathe([(20.0, 0), (20.0, 20.0 - sag)], (0, 0, 0), (0, 0, 20.0 - sag), segs=28)
         f.add(g, CANVAS, "body", lo, hi)
-        g = Geo().lathe([(23.0, 0), (14.0, 16.0), (5.0, 30.0 - sag), (0, 34.0 - sag)], (0, 0, 20.0 - sag),
+        g = Geo().lathe([(23.0 * k_, 0), (14.0 * k_, 16.0), (5.0 * k_, 30.0 - sag), (0, 34.0 - sag)], (0, 0, 20.0 - sag),
                         (0, 0, 54.0 - 2 * sag), segs=28)
         f.add(g, None, "body", lo, hi, team=True)
         g = Geo()
         for k in range(8):   # parchment stripes on the roof
             a = k * math.pi / 4
-            g.capsule((math.cos(a) * 22.0, math.sin(a) * 22.0, 20.6 - sag), (math.cos(a) * 2.0, math.sin(a) * 2.0, 52.0 - 2 * sag),
-                      2.2, 0.8)
+            g.capsule((math.cos(a) * 22.0 * k_, math.sin(a) * 22.0 * k_, 20.6 - sag),
+                      (math.cos(a) * 2.0, math.sin(a) * 2.0, 52.0 - 2 * sag), 2.2, 0.8)
         f.add(g, PARCH, "body", lo, hi, outline=0.3)
         g = Geo()
         for k in range(14):   # scalloped valance (world wave B: team-dark, so the tent is a two-tone team zone)
             a = k * 2 * math.pi / 14
-            g.blob((math.cos(a) * 23.2, math.sin(a) * 23.2, 18.6 - sag), (3.6, 3.6, 2.6), p=2.0)
+            g.blob((math.cos(a) * 23.2 * k_, math.sin(a) * 23.2 * k_, 18.6 - sag), (3.6, 3.6, 2.6), p=2.0)
         look.team_part(f.rig, f.group("body", lo, hi), g, outline=0.4)
         g = Geo()             # (world wave B) seams down the canvas wall's near half
         for k in range(5):
@@ -426,13 +430,17 @@ def _levy_camp(f):
                                                                           15.6 - sag), 0.42)
         f.add(g, "#BDB29A", "body", lo, hi, outline=0)
     tent(0, 1)
-    tent(2, 2, sag=5.0)
+    tent(2, 2, sag=5.0, k_=1.08)
     g = Geo().lathe([(21.0, 0), (21.0, 10.0), (12.0, 18.0), (0, 20.0)], (0, 0, 0), (0, 0, 20.0), segs=28)
     f.add(g, CANVAS, "body", 3, 3)
     g = Geo().capsule((0, 0, 50.0), (0, 0, 64.0), 1.1)
-    f.add(g, OAK, "body", 0, 2, outline=0.4)
+    f.add(g, OAK, "body", 0, 1, outline=0.4)
     g = Geo().sphere((0, 0, 65.0), 1.8, cuts=3)
-    f.add(g, "#D4A437", "body", 0, 2, finish="metal", outline=0.5)
+    f.add(g, "#D4A437", "body", 0, 1, finish="metal", outline=0.5)
+    g = Geo().capsule((0, 0, 41.0), (0, 0, 55.0), 1.1)              # (world wave B: stage 2's pole sinks with the roof)
+    f.add(g, OAK, "body", 2, 2, outline=0.4)
+    g = Geo().sphere((0, 0, 56.0), 1.8, cuts=3)
+    f.add(g, "#D4A437", "body", 2, 2, finish="metal", outline=0.5)
     # guy ropes and pegs
     g = Geo()
     for k in range(5):
@@ -527,9 +535,10 @@ def _wolf_pits(f):
     f.add(g, WOOD, "trap", 2, 2)
     # a marker stick with a team rag (every frame), its tail end in team-dark
     f.add(Geo().capsule((-17.0, 8.0, 0), (-18.0, 8.0, 16.0), 0.9), OAK, "trap", 0, 3)
-    g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 11.0), (-18.0, 11.5)], 8.0, 1.0)
+    # (world wave B: the rag 0.4 lu deeper at its foot; its top and the pile keep the team frame's bounds)
+    g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 10.6), (-18.0, 11.1)], 8.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
-    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 11.0), (-21.6, 11.2)], 7.4, 0.3)
+    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 10.6), (-21.6, 10.8)], 7.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
     g = Geo().blob((-15.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
@@ -540,7 +549,7 @@ WOLF_PITS = make("wolf_pits", "Wolf Pits", AGE, "trap", _wolf_pits, canvas=(200,
 # World wave B (the detail standard): fire-hardened stake points, withies woven across the hurdle, the rag in two tones
 WP_KINDS = {EARTH: "leather", EARTH_DK: "leather", TIP: "wood", CHAR: "wood", WOOD: "wood", WOOD_DK: "wood",
             "#B49A78": "wood", "#CDBB92": "fur", OAK: "wood", "team": "cloth"}
-LW.opt_in(WOLF_PITS, WP_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+LW.opt_in(WOLF_PITS, WP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # ================================================================================== Bear Snares (trap)
@@ -585,9 +594,10 @@ def _bear_snares(f):
         g.capsule((x, y, 1.0), (-19.0, 8.0, 3.0), 0.5)
     f.add(g, IRON, "trap", 0, 3, finish="metal", outline=0.3)
     f.add(Geo().capsule((-19.0, 8.0, 0), (-20.0, 8.0, 16.0), 1.0), OAK, "trap", 0, 3)
-    g = Geo().slab([(-20.0, 15.5), (-28.0, 14.0), (-26.0, 11.0), (-20.0, 11.5)], 8.0, 1.0)
+    # (world wave B: the rag 0.4 lu deeper at its foot; its top and the pile keep the team frame's bounds)
+    g = Geo().slab([(-20.0, 15.5), (-28.0, 14.0), (-26.0, 10.6), (-20.0, 11.1)], 8.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
-    g = Geo().slab([(-24.4, 14.75), (-28.0, 14.0), (-26.0, 11.0), (-23.6, 11.2)], 7.4, 0.3)
+    g = Geo().slab([(-24.4, 14.75), (-28.0, 14.0), (-26.0, 10.6), (-23.6, 10.8)], 7.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
     g = Geo().blob((-17.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
@@ -602,7 +612,8 @@ BEAR_SNARES = make("bear_snares", "Bear Snares", AGE, "trap", _bear_snares, canv
 # shapes and take the lifts
 BS_KINDS = {EARTH: "leather", IRON: "iron", IRON_LT: "iron", LEAF: "fur", LEAF_DK: "fur", OAK: "wood",
             "team": "cloth"}
-LW.opt_in(BEAR_SNARES, BS_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
+# (the rim's white overlay on the team rag widened the trap frames by 3 px: the HD sheet's packing jumped to 1.13 x)
+LW.opt_in(BEAR_SNARES, BS_KINDS, highlight=1.6, shade=KW.SHADE_WORLD, rim={"team_white": 0.0})
 
 
 FORTS = [SHIELD_BARRICADE, LONGBOW_TOWER, CROSSBOW_KEEP, LEVY_CAMP, WOLF_PITS, BEAR_SNARES]

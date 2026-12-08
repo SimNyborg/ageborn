@@ -461,7 +461,7 @@ def trebuchet_build(rig):
     box(g, (-17, 0, 27), (7.5, 6.5, 6.8), p=5)
     rig.part("cw", g, WOOD)
     g = Geo()                                           # plank seams on its near and lane faces
-    for x in (-21.6, -12.4):
+    for x in (-22.6, -11.4):
         box(g, (x, -6.62, 26.5), (0.4, 0.3, 3.4), p=4, cuts=1)
     for y in (-2.4, 2.4):
         box(g, (-9.42, y, 26.5), (0.3, 0.4, 3.4), p=4, cuts=1)
@@ -472,8 +472,8 @@ def trebuchet_build(rig):
     g.capsule((-16, 0, 36), (-17, -6.6, 32), 0.9).capsule((-16, 0, 36), (-17, 6.6, 32), 0.9)
     rig.part("cw", g, IRON, finish="metal", outline=0.5)
     cwf = Geo()
-    box(cwf, (-17, -6.75, 26.4), (3.9, 0.5, 3.6), p=4, cuts=2)
-    rig.part("cw", cwf, team=True, outline=0.4)
+    box(cwf, (-17, -6.75, 26.4), (4.6, 0.5, 3.75), p=4, cuts=2)      # (9.2 x 7.5 lu: at 7.8 x 7.2 the head frames
+    rig.part("cw", cwf, team=True, outline=0.4)                      # lost 0.6 points of the shipped strip's team)
     g = Geo()
     for s in (-1, 1):
         g.slab([(-17 - 3.6 * s - 0.9, 30.0), (-17 - 3.6 * s + 0.9, 30.0), (-17 + 3.6 * s + 0.9, 22.8),
@@ -548,11 +548,11 @@ def honk_build(rig):
         g.lathe([(4.1, 0), (4.5, 0.4), (4.5, 1.4), (4.1, 1.8)], (x, 0, 21), (x + 1, 0, 21), segs=12)
     rig.part("head", g, IRON, finish="metal", outline=0.4)
     g = Geo()
-    box(g, (-13, 0, 21), (5, 4.4, 4), p=5)
-    rig.part("head", g, team=True)
+    box(g, (-13, 0, 21.4), (5, 4.4, 4.4), p=5)          # (0.8 lu taller at the top: outline v4's inner cover took
+    rig.part("head", g, team=True)                      # 0.9 points of the empty-groove frames' team share)
     g = Geo()
-    box(g, (-10.6, 0, 21), (1.2, 4.55, 4.15), p=4, cuts=2)
-    look.team_part(rig, "head", g, outline=0.3)
+    box(g, (-10.6, 0, 21.4), (1.2, 4.55, 4.55), p=4, cuts=2)
+    look.team_part(rig, "head", g, outline=0)
     rig.joint("limbs", "head", (16, 0, 22))
     g = Geo()
     for s in (-1, 1):
@@ -787,12 +787,12 @@ def crane_build(rig):
         z = 36 + 8 * (x + 14) / 38
         g.lathe([(1.7, 0), (2.1, 0.3), (2.1, 1.1), (1.7, 1.4)], (x, 0, z), (x + 0.98, 0, z + 0.21), segs=12)
     rig.part("head", g, IRON, finish="metal", outline=0.4)
-    g = Geo().blob((-14, 0, 33), (5.0, 4.4, 5.4), p=2.2)
+    g = Geo().blob((-14, 0, 32.8), (5.0, 4.8, 5.9), p=2.2)      # (fuller: outline v4's inner cover took 0.5 points)
     rig.part("head", g, team=True)
     g = Geo()                                           # (two tones: a team-dark cord round its neck and a patch)
     g.lathe([(2.6, -0.5), (3.2, 0.0), (2.6, 0.5)], (-14, 0, 36.6), (-14, 0, 36.7), segs=14)
-    g.blob((-15.6, -3.9, 31.6), (2.2, 0.6, 1.9), p=3.0)
-    look.team_part(rig, "head", g, outline=0.3)
+    g.blob((-15.6, -4.3, 31.6), (2.2, 0.6, 1.9), p=3.0)
+    look.team_part(rig, "head", g, outline=0)
     g = Geo()
     g.lathe([(2.4, -0.6), (2.8, 0), (2.4, 0.6)], (0, 0, 39), (0, 0.1, 39), segs=12)
     rig.part("head", g, IRON, finish="metal", outline=0.4)

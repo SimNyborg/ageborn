@@ -560,6 +560,7 @@ SLATE_MID = "#76818E"
 SLATE_DK = "#5B6571"
 SLATE_DKR = "#4D5661"
 SNOW = "#F2F4F4"
+SN_POLE = "#6A6154"           # (world wave B: greyer flag poles than the default 0.40-saturation brown, for the colour rule)
 SNOW_DK = "#DCE3E7"
 ICE_LT = "#E4F2F7"
 PINE = "#3F6B4A"         # evergreen garlands
@@ -954,8 +955,8 @@ def build_snowy(rig, M):
     box(g, (-60, -40, 3.0), (8.4, 8.4, 3.0), p=6, rot=(0, 18, 30))
     rig.part("rubble1", g, SLATE_DKR)
 
-    flag(rig, "root", "flagA", (GTX - 2, GTY + 6, GTH + 92), length=30, height=16, pole=GTH + 62)
-    flag(rig, "root", "flagB", (WX - 14, WY + 2, 352), length=26, height=14, pole=264)
+    flag(rig, "root", "flagA", (GTX - 2, GTY + 6, GTH + 92), length=30, height=16, pole=GTH + 62, pole_color=SN_POLE)
+    flag(rig, "root", "flagB", (WX - 14, WY + 2, 352), length=26, height=14, pole=264, pole_color=SN_POLE)
 
     # Treasury: firewood and sacks (1), a chest of gold under snow (2), a sled of gold and gifts (3)
     g = Geo()
@@ -1081,6 +1082,7 @@ WY_TRIM_DK = "#9DA3AA"
 WY_CRACK = "#3E444C"
 WY_CHIP = "#A9B0B8"
 WY_SOOT = "#4E5056"
+WY_SACK = "#C2B9A2"           # (world wave B: greyer linen sacks; SACK's shadow and line encoded as saturated dark yellow)
 DR_GREEN = "#4F7A4A"          # dragon green
 DR_GREEN_LT = "#6A9660"
 DR_GREEN_DK = "#3E6239"
@@ -1426,7 +1428,8 @@ def build_wyrm(rig, M):
 
     # -- the team banner between the coils, a dragon-eye roundel on it ----------------------------------------------
     cx = WKX - 6.0
-    ban = Geo().slab([(cx - 12, 210), (cx + 12, 210), (cx + 12, 136), (cx, 126), (cx - 12, 136)], WFY - 3.0, 1.6)
+    # (world wave B: 25.6 lu wide, was 24: the arched neck's silhouette lowered the visible team share 0.3 points)
+    ban = Geo().slab([(cx - 12.8, 210), (cx + 12.8, 210), (cx + 12.8, 136), (cx, 125), (cx - 12.8, 136)], WFY - 3.0, 1.6)
     rig.part("banner", ban, team=True)
     g = Geo().capsule((cx - 14, WFY - 3.8, 211), (cx + 14, WFY - 3.8, 211), 1.4)
     g.sphere((cx - 15, WFY - 3.8, 211), 2.0, cuts=2).sphere((cx + 15, WFY - 3.8, 211), 2.0, cuts=2)
@@ -1577,7 +1580,7 @@ def build_wyrm(rig, M):
     for x, y in ((-168, -48), (-160, -54), (-164, -40)):
         g.blob((x, y, 9), (7, 6, 9), p=2.4, taper=(1.0, 0.7))
         g.blob((x, y, 18.5), (2.8, 2.6, 1.6), p=2.0)
-    rig.part("treasury1", g, SACK)
+    rig.part("treasury1", g, WY_SACK)
     g = Geo()
     box(g, (-146, -62, 7), (10, 7, 7), p=5)
     rig.part("treasury2", g, WOOD)
@@ -1665,6 +1668,6 @@ LW.opt_in(ROSE_KEEP, dict(_SMALL, **{WOOD_LT: "wood", LEAF_DK: "fur", LEAF_LT: "
                                      BLOOM_DK: "cloth", PINK: "cloth", PINK_LT: "cloth", PINK_DK: "cloth",
                                      **{c: "glass" for c in PANES}}), highlight=1.6, shade=_SHADE)
 LW.opt_in(SNOWY_KEEP, dict(_SMALL, **{ICE_LT: "glass", PINE: "fur", PINE_LT: "fur", BERRY: "cloth", COAL: "stone",
-                                      CARROT: "cloth"}), highlight=1.6, shade=_SHADE)
+                                      CARROT: "cloth"}), highlight=1.4, shade=_SHADE, rim={"team_white": 0.08})
 LW.opt_in(WYRM_COIL_KEEP, dict(_SMALL, **{DR_HORN: "bone", DR_HORN_DK: "bone", "#E6BE5A": "gold"}), highlight=1.6,
           shade=_SHADE)

@@ -1278,5 +1278,245 @@
     0
    ]
   ]
+ },
+ "md_scene_classic_phone": {
+  "query": "left=medieval&right=medieval&seed=86&scenes=game",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "md_scene_classic_desktop": {
+  "query": "left=medieval&right=medieval&seed=86&scenes=game",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "md_scene_classic_winterfall_phone": {
+  "query": "left=medieval&right=medieval&seed=86&scenes=game&sky=winterfall",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "md_scene_classic_winterfall_desktop": {
+  "query": "left=medieval&right=medieval&seed=86&scenes=game&sky=winterfall",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "md_scene_misty_moor_phone": {
+  "query": "left=medieval&right=medieval&seed=87&scene=misty_moor&foeScene=misty_moor",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "md_scene_misty_moor_desktop": {
+  "query": "left=medieval&right=medieval&seed=87&scene=misty_moor&foeScene=misty_moor",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "md_scene_harbour_town_phone": {
+  "query": "left=medieval&right=medieval&seed=88&scene=harbour_town&foeScene=harbour_town",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "md_scene_harbour_town_desktop": {
+  "query": "left=medieval&right=medieval&seed=88&scene=harbour_town&foeScene=harbour_town",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "gp_scene_classic_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=96&scenes=game",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "gp_scene_classic_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=96&scenes=game",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "gp_scene_treasure_cove_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=97&scene=treasure_cove&foeScene=treasure_cove",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "gp_scene_treasure_cove_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=97&scene=treasure_cove&foeScene=treasure_cove",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
  }
 }
