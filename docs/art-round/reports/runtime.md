@@ -192,24 +192,73 @@ nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art an
 
 ### State
 
-- 14:15 UTC: S2-1 written and unit-tested, not measured yet. The diagnostic batch D1 (the head build: when the battle
-  screen reaches the screen after the view's first frame, and what the page does between the base PNG's bytes and the
-  base drawn) waits for another track's capture batch to end.
+- 15:00 UTC: S2-1 done and measured (below), committed with the bound now run by the view's frames (the forced runs'
+  timer ran late behind the opening's loads). Running: batch N (the nits, on the timer builds: the nits do not touch
+  the bound), then the stress batch S (head against the frame build `dist-s21f`, CPU 6x phone, desktop, and the forced
+  runs again). The nits are written and tested, uncommitted (`git stash` "job2 nits" while S2-1 was committed); the
+  orchestrator approved the two-file diff in `src/app/metaUi.ts` and its test for nit 3 (14:20).
+- Evidence: runs `S/runtime/j2/fix/<format>_<vp>_<build>[_shots|_cast]_<name>/` (`summary.json`, `samples.json`,
+  `ld.json` the loader stages and resource timings, `loaf.json` long frames, `cast/` screencast frames); tables by
+  `S/runtime/j2/bin/table.py`, `accept.py`, `timeline.py` (run with `.venv-blender/bin/python -I` for the casts); boards
+  `S/runtime/j2/boards/`; logs `S/runtime/j2/logs/`.
 
 ### S2-1: the two changes
 
-- **The bound counts from the battle screen on screen** (`src/render/battleView.ts`, `OPENING_SCREEN_FRAMES`): the
-  view's first frame is drawn while the page still paints the screen before over it, and reaches the screen with that
-  frame's end (the battle screen's own first paint, the HUD's, is in the same frame); the bound now starts at the view's
-  second frame, which can only begin after that. A live match's catch-up step is not counted as a frame.
+- **The bound counts from the battle screen on screen** (`src/render/battleView.ts`, `OPENING_SCREEN_FRAMES` = 2): the
+  view's first frame is drawn while the page still shows the screen before, and reaches the screen about half a second
+  later (the GPU side: no main-thread task runs in that gap); the bound starts at the view's second frame, which can only
+  begin once the first is on screen. Measured in 7 screencast runs (5 mine, head and S2-1, phone and desktop; 3 of the
+  reviewer's): the second frame comes 0.01-0.07 s after the first painted frame of the battle screen (the first frame
+  0.49-0.85 s before it). A live match's catch-up step is not counted as a frame.
 - **The stand-in only for a sheet still on the network** (`openingBound`, `OPENING_BASE_BUILD_WAIT_MS` = 1000): at the
   bound, a pending base whose sheet's bytes are all in waits up to 1 s more for its base (decoded, parsed and made on a
   busy main thread); one still on the network shows its stand-in at the bound, as before. The provider tells which
-  (`baseSheetArrived`, duck-typed): `WorldAtlas.bytesIn` is true once the sheet's JSON is read and its image's body is in
-  (`loadDirect`'s `arrived` hook, before the decode), or once it is loaded.
+  (`baseSheetArrived`, duck-typed): `WorldAtlas.bytesIn` is true once the sheet's JSON is read and its image's body is
+  in (`loadDirect`'s `arrived` hook, before the decode), or once it is loaded.
+- **The view's frames run the wait, not a timer** (`openingFrame`, after the first measurements): in the forced runs the
+  bound's timer task ran 0.16 s late behind the loads the opening gate had just let go, and the stand-in it made waited
+  for the next frame (0.2 s more): the empty slot was on screen 1.74-1.85 s. A frame past the bound makes the stand-in
+  and draws it at once.
 - Tests (fail before, pass after): `src/render/test/matchArt.test.ts` (the bound from the frame after the first, a
   catch-up step not counted; bytes in at the bound: no stand-in for up to 1 s more, the base made inside that is the
   clean fade-in, one not made by then fades its stand-in in; bytes still on the network at the bound: the stand-in then,
-  as before), `src/visuals/test/openingBases.test.ts` (`bytesIn` and `arrival` through a sheet's load: the image's body
-  alone or the JSON alone is not enough, a sheet naming another image counts that image's body, a failed image never
-  counts; the provider's `baseSheetArrived`, false with a forced tier).
+  as before; each side by its own sheet; the wait run by the frames on the page's clock), `src/visuals/test/
+  openingBases.test.ts` (`bytesIn` and `arrival` through a sheet's load: the image's body alone or the JSON alone is not
+  enough, a sheet naming another image counts that image's body, a failed image never counts; the provider's
+  `baseSheetArrived`, false with a forced tier).
+
+### S2-1 measured
+
+The reviewer's runs (`S/review/j3/bin/run-a.sh`, `run-a3.sh`) on my copy of their tools (`fix3.mjs` = `fix2c.mjs` plus
+the page-side loader stages): production builds by `vite preview`, a fresh context per run, CDP CPU 4x, phone 844 x 390
+and desktop 1280 x 720 at DPR 2, the slow link 1.6 Mbps / 150 ms (and 12 Mbps / 40 ms); times in s from the battle's
+ask. Head = `runtime` before job 2 (2097dbd, `dist-head`), S2-1 = db08b01 (`dist-s21`, the timer version; the frame
+version `dist-s21f` follows in batch S). Batches D1 (14:30) and A (14:35-14:53, head and S2-1 alternating), the machine
+quiet (no Blender, no capture). "Empty" = the slot empty on screen: from the battle screen on screen (the second frame)
+to both slots drawing something.
+
+| Build, runs | Base PNG done | Battle on screen | Stand-in flash | Base drawn | Empty slot on screen |
+|---|---|---|---|---|---|
+| head, phone Medieval, 9 (D1 c1, d1; A 7) | 1.69-1.80 | 1.27-1.41 | 1 of 9 (d1: 2.34 to 2.84) | 2.33-2.84 | 0.99-1.10 |
+| S2-1, phone Medieval, 11 (D1 c1, c2, d1, d2; A 7) | 1.67-1.77 | 1.18-1.47 | **0 of 11** | 2.28-2.47 | 0.95-1.16 |
+| head, desktop Medieval, 3 (D1 dc1; A a1, a2) | 1.84-1.89 | 1.27-1.42 | 3 of 3 (2.37-2.62 to 3.39-3.50) | 3.39-3.50 | 1.15-1.20 |
+| S2-1, desktop Medieval, 3 | 1.85-1.90 | 1.26-1.63 | **0 of 3** | 2.85-3.02 | 1.44-1.64 |
+| S2-1, phone Modern, 3 | 1.55-1.58 | 1.32-1.46 | 0 of 3 | 2.25-2.29 | 0.83-0.93 |
+| S2-1, phone Medieval, fast link, 3 | 1.60-1.66 | 1.42-1.50 | 0 of 3 (fade-in) | 2.33-2.53 | 0.86-1.03 |
+
+- **Acceptance, no stand-in in any run whose base PNG is in within 2.5 s of the ask:** met on the S2-1 build, 0 of 14
+  slow-link Medieval runs (11 phone, 3 desktop), every PNG in at 1.67-1.90 s. The head build flashed in 4 of 12 (the
+  3 desktop runs and 1 phone run; the quiet machine of batch A made the phone race rare, so batch S repeats it at CPU 6x).
+  Board: `S/runtime/j2/boards/s21_desktop_head_vs_s21.jpg` (screencast frames of the base slot, desktop: head empty,
+  then the stand-in keep from 2.8 to 3.2 s, then the new Keep; S2-1 empty, then the Keep fading in at 3.2 s).
+- **Being built:** the base's bytes are in at 1.6-1.9 s and the base is drawn 0.6-1.2 s later (the decode alone took
+  0.25-1.15 s on the page, the parse and the base another 0.3 s): on the desktop that is past the 1.5 s bound in all 3
+  runs, inside the build wait. The empty slot on screen is at most 1.64 s (target: at most about 2.5 s while built).
+- **The forced runs** (the PNG held 6 s on the slow link and 4 s on the fast one, or blocked; timer version): as
+  before, the stand-ins at the bound, the sheet's bases cross-fading over them when it lands (held 6 s: PNG 8.14, bases
+  8.49, stand-ins gone 8.63; held 4 s: 4.96, 5.67, 5.88), a blocked PNG's stand-in at its failure (1.76). The stand-ins
+  came 1.74 and 1.85 s after the battle screen was on screen, past the 1.5 s target by the late timer (above): the
+  frame version is measured again in batch S.
+- Unchanged: the countdown and the clock (slow link: the art wait gives up, countdown at 15.30-15.47 and clock at
+  17.68-18.14, head 15.31-15.48 and 17.79-18.05; fast link 6.28-6.55 and 8.84-9.17), the cards (all four at 7.86-8.05 s on the slow link) and
+  the backdrop layers (9.25-9.62 s): the nits below.
