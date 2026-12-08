@@ -65,6 +65,18 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     exception.
     Captures in `S/review/j3/deco/` (`run-deco.sh` inside `S/bin/capture.sh`; dev server on 8170 by exec, stopped by
     PID), boards in `S/review/j3/deco/boards/`, scores in `S/review/j3/deco/scores/scores.py`.
+- **Job 4** (brief `docs/art-round/review-4.md`: the gate for world wave B, then RUNTIME's job 2) started 2026-12-08
+  16:47 UTC by a new REVIEW agent. Branch `review` = `main-ipy06f` f04940b (world-b 6cbbaad, world-c 5df8af9 and
+  runtime 680354a are in it). Before = `S/wt-review-before` (9183c2c), unchanged.
+  - Job 4 scratch: `S/review/j4/` (`bin/`: `gen_scen_j4.py` writes `scen-j4.json`; `run.sh` = the dev servers on 8170
+    (after) and 8171 (live) started with exec, each port checked by the Medieval and Gunpowder base sheets' byte
+    sizes, rcap2.mjs with `--locks`, both servers stopped by PID; `chain-a.sh` the three battle batches A1-A3 inside
+    `S/bin/capture.sh`; `wboard.py` job 2's sheet boards; `frames/`, `boards/`, `metrics/`, `logs/`).
+  - The Keep reuses job 3's scenarios (`S/review/j3/m1/scen-m1.json`) with the tag `now`, so its boards have three
+    rows: live, reviewed (b458a56), now.
+  - Cleaned at the start: job 3's comparison builds `dist-d8739c2`, `dist-noport` and their `tree-*` exports, and the
+    decoration re-check's raw frames (its boards are kept). `S/review/j3/dist-after` (a8ec763) is kept for RUNTIME's
+    job 2 re-check.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -1005,3 +1017,33 @@ carried), 1 follow-up (an idle on the static props).
 What I could not check: real devices (SwiftShader only); the decorations' motion over a full cycle (three frames a
 side, as in job 2); Glacier Valley's frame time (WORLD-A's measure; its far strip shrank from 34.0 to 33.3 KB); the
 War Path's birds and Home in motion; the tests (not rerun: my branch adds only this report).
+
+## Job 4: the gate for world wave B (Medieval and Gunpowder)
+
+Under review: `main-ipy06f` f04940b with WORLD-B's whole wave (eeb77ba milestone 1 after job 3's asks, 83b37dc the rest of
+Medieval, c2c2ac9 Gunpowder, 990b8f4 the six skins, three kits and five scenes, f94d686 the thumbnail atlas, 6cbbaad
+the evidence). Before = 9183c2c (live before today's release). WORLD-B's claims: `docs/art-round/reports/world-b.md`
+(32 items 3.05 -> 3.46; with the three scene notes 3.44).
+
+### Checks I ran myself (no browser)
+
+- `look_world.py --ref 9183c2c` on all 52 sheets of the wave (the two bases and their collapse kits, the 12 turrets,
+  the 12 forts' 1x and HD sheets, the six skins and their kits): **no failure** (contract, pixels, colour, team per
+  frame and visible, orange). Output `S/review/j4/metrics/look_world_wb.json`. The numbers match WORLD-B's report
+  (the Keep: pixels 0.916, team 13.22% (13.04), orange 0.15 / 1.79 (0.22 / 2.15); the Star Fort 0.863, 6.88% (7.03),
+  0.10 / 0.59 (0.11 / 0.73)). Every sheet holds 0.81-1.00 of its shipped pixels. Visible team: higher on every
+  turret but the Carronade (19.96 against 20.11) and on every fort, within 0.16 points of live on the Star Fort and
+  the six skins (all inside the tool's 0.3 tolerance).
+- `scenes/sizes.py`: OK. Medieval classic 96.9 KB, Misty Moor 67.8, Harbour Town 82.4, Gunpowder classic 72.3,
+  Treasure Cove 93.0 (of 110); the colour rule at most 0.02% on any strip. Medieval classic's props strip is 14,304 B
+  of its 14,336 B budget.
+- **Budgets:** the skin sheets 50.5-69.1 KiB of 100 (Rose Keep 59.6 -> 67.5, Snowy Keep 52.6 -> 58.9, Wyrm-Coil Keep
+  56.9 -> 69.1, Coral Fort 44.9 -> 50.5, Windmill Redoubt 60.9 -> 68.5, Galleon Bastion 53.6 -> 65.3); the three
+  re-rendered kits 9.4-10.1 KiB; the thumbnail atlas 65,692 B (64.2 KiB of 70; 62,772 B live). **All within budget.**
+  Not a budget, but it matters to the opening (job 1's S2-b): the base sheets grew in bytes, the Keep 43.2 -> 50.9 KiB
+  and the Star Fort 40.2 -> 55.6 KiB (+38%), at the same pixels.
+- Tests: the orchestrator's run on 6daa9c7 (the wave merged): 137 files, 4,890 tests passed, typecheck clean
+  (`S/logs/merged-6daa9c7.log`). Not rerun (my branch adds only this report).
+- Sheet boards at game scale (live above the wave; `S/review/j4/boards/sheets/`): `tur_medieval_x3.png`,
+  `tur_gunpowder_x3.png`, `forts_medieval_x2.png`, `forts_gunpowder_x2.png`, `traps_x3.png`, `bases_x1.png`,
+  `skins_x1.png`.
