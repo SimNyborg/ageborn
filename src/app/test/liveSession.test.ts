@@ -98,6 +98,20 @@ describe('a live match never pauses (queue item 34)', () => {
     expect(s.hud.value.paused).toBe(false);
   });
 
+  it("before the start (the art wait) the player's pause asks for the menu too, and the match starts on time", () => {
+    const { s, sim } = liveSession();
+    s.pause();
+    s.pause('hidden');
+    expect(s.status.value).toBe('ready');
+    expect(s.pauseAsks.value).toBe(1);
+    expect(s.hud.value.paused).toBe(false);
+    s.resume();
+    s.start();
+    expect(s.status.value).toBe('running');
+    s.advance(100);
+    expect(sim.state.tick).toBe(2);
+  });
+
   it('a hidden tab does not pause it', () => {
     const vis = new FakeVisibility();
     const { s } = liveSession({ visibility: vis });
