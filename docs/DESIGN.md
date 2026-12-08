@@ -6540,7 +6540,7 @@ Global freezes set `freeze` for their duration, within the A12 cap.
 |---|---|---|---|---|---|---|
 | Lite | 1 | 300 | 2 | off | off | ≤ 40 |
 | High | 2 | 1,500 | 3 | on | on | ≤ 80 |
-| Auto | High on desktop, Lite on mobile or when the average frame time over 3 s exceeds 20 ms | | | | | |
+| Auto | High on desktop, Lite on mobile or when the average frame time over 3 s exceeds 20 ms (or over the window's first 1 s exceeds 40 ms); after an early drop (within the first 20 s of a battle's frames) the page's later battles start at Lite (`AutoVerdict`) | | | | | |
 
 ## B7. Audio
 

@@ -2539,3 +2539,15 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - all of world wave B (Medieval and Gunpowder: 32 items and five scenes);
   - world wave C (Industrial and Modern), in progress;
   - RUNTIME's job 2: no stand-in flash at a slow opening; the scene's layers and the HUD cards' stills ask at high priority; VS warms the HUD cards first.
+
+## Graphics Auto remembers an early drop (WP5 render, Track RUNTIME job 4; 2026-12-08)
+
+- **Before.** Auto started every battle view at High and dropped to Lite only after 4.5 s of frames: a 1.5 s warm-up, then a 3 s window over 20 ms. On a device that cannot hold High, every battle (and every Restart) spent its first seconds at 2-3x the steady frame time. The reviewer measured it right where the faster openings now start the clock.
+- **Now** (`AutoVerdict`, kept by `main.tsx` for the page):
+  - after an early drop (within the first 20 s of a view's frames), the page's later battles start at Lite;
+  - a device far over the limit (an average over 40 ms in the window's first second) drops then, instead of after 3 s.
+- **Unchanged:**
+  - the 20 ms / 3 s rule and the 1.5 s warm-up;
+  - Auto never climbs back within a match;
+  - a late drop (a big fight, a hot phone) does not carry over, because it may be a passing load.
+- DESIGN B16's Auto row says this now; the 2026-09-27 presets entry above describes the original rule.
