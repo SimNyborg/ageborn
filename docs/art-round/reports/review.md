@@ -1254,6 +1254,26 @@ live above after).
   bank.
 - Nothing broken, no missing art, no layout change.
 
-### Still to come (this job)
+### Frame time (batch D)
 
-- The frame time of the Gunpowder classic with the Star Fort under `quiet.sh` (batch D, running since 18:25).
+The Gunpowder classic (Star Fort Coast) with the Star Fort on both sides, job 2's method (`S/review/j4/bin/ft.mjs`: the
+sandbox's real-sim battle in `w1.gunpowder`, bot against bot, phone 844 x 390 at DPR 2, CPU 4x, a 15 s window after a
+warm-up, the two trees alternating, three pairs; 18:25-18:29 UTC inside `quiet.sh`, no other lock held). Results
+(`S/review/j4/metrics/ft_gunpowder_classic.json`):
+- live: 63.4, 58.2 and 57.3 ms (mean 59.6); p95 133, 83 and 83;
+- after: 48.8, 53.8 and 55.2 ms (mean 52.6); p95 67, 83 and 67;
+- the median is 50 ms in five of six runs (one live run 66.6).
+
+No regression: the after tree is as fast or faster in every pair (the sheets hold 0.81-1.00 of their pixels and no
+per-frame code changed).
+
+### What I could not check
+
+- **Real devices:** SwiftShader WebGL on this machine only.
+- **Home:** its diorama draws the player's current age (Stone on the capture save), so the Medieval and Gunpowder bases
+  were judged in battle and on Customize's stage only.
+- **The forts' levies over a long fight, the traps' triggers and the camps' doors over a full cycle:** seen in one
+  damage run per age (the doors, a levy, the crumble stages and the rubble), not judged at length.
+- **The skins' collapse on the orange side:** the collapse runs are the blue side's, as in job 2.
+- **Sound** (no change) and **memory** (every sheet at 0.81-1.00 of its shipped pixels, so it cannot grow).
+- **The tests:** not rerun (my branch adds only this report); the orchestrator's run on 6daa9c7 passed.
