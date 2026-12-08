@@ -14,7 +14,7 @@ import { isBaseSkinSource, isWorldSource, LoadGate, WorldAtlas, worldSourceAge }
 import { forgetWorldSheets, renderWorldPortrait } from './adapters/worldPortrait';
 import { BASE_SKINS } from './cosmetics/baseSkins';
 import { spriteStripArt, stripInfoUrl, stripRequest, type StripSource } from './adapters/spriteStrip';
-import { forgetPortraitStills, portraitStillBase } from './adapters/atlasPortrait';
+import { forgetPortraitStills, portraitStillBase, warmStillPortrait } from './adapters/atlasPortrait';
 import { AtlasFortView } from './fortViews/atlasFortView';
 import { damageBundles } from './damage/bundle';
 import { bakeDamageKit } from './damage/unitDamage';
@@ -1077,6 +1077,11 @@ export class VisualsArtProvider implements ArtProvider {
     sides: readonly { skins?: Partial<Record<AgeId, SkinId>>; scenes?: Partial<Record<AgeId, CosmeticKey>>; decorations?: readonly (CosmeticKey | null)[] }[];
     /** The units both decks can field in the opening age (G7): held for {@link PREFETCH_HOLD_MS}. */
     units?: readonly HeldVisual[];
+    /**
+     * The cards the battle's HUD shows (the player's units in the opening age, with their skins): their portraits'
+     * stills load right after the bases, before the decks' sheets (W4 review, job 3 nit 4).
+     */
+    cards?: readonly HeldVisual[];
   }): Promise<void> {
     const skins: Partial<Record<AgeId, SkinId>>[] = [];
     const scenes: { age: AgeId; scene: string }[] = [];
@@ -1088,6 +1093,12 @@ export class VisualsArtProvider implements ArtProvider {
     }
     // the menus' leftovers go first (the battle's own `beginMatch` names the arena; VS keeps every ground)
     this.beginMatch({ sides: o.sides.map((s) => ({ age: o.age, scene: s.scenes?.[o.age] ?? null, skin: s.skins?.[o.age] ?? null })), arena: null });
+    // the HUD's cards next, ahead of the decks' sheets (asked for below, after them through the same gate): on a slow
+    // link the War Path's cards showed their role glyphs until about 27 s, their stills queued behind the decks
+    if (o.cards && o.cards.length > 0) {
+      const cards = o.cards;
+      void this.loadGate.after(() => this.warmCardStills(cards));
+    }
     if (this.force === null || this.force === 'procedural' || this.force === 'atlas') this.procedural.backdrops.prefetch([o.age], [], scenes);
     const waits: Promise<unknown>[] = skins.map((s) => this.prefetchBaseSkins(s));
     const base = this.baseSheetReady(o.age);
@@ -1104,6 +1115,23 @@ export class VisualsArtProvider implements ArtProvider {
       setTimeout(() => hold.release(), PREFETCH_HOLD_MS);
     }
     return Promise.all(waits).then(() => undefined);
+  }
+
+  /**
+   * Loads the portrait stills of cards a screen is about to show (VS's warm-up of the battle's HUD, `prefetchMatch`):
+   * the still a card's portrait draws, as `portrait` picks it (a skin's own still when it has one). Cards drawn by the
+   * procedural tier, and a forced tier other than the sheets, load nothing. Settles once all have loaded or failed.
+   */
+  private warmCardStills(cards: readonly HeldVisual[]): Promise<void> {
+    if (this.force !== null && this.force !== 'atlas') return Promise.resolve();
+    const urls = new Set<string>();
+    for (const c of cards) {
+      const id = c.skin && this.hasSkinStill(c.visualId, c.skin) ? skinnedVisualId(c.visualId, c.skin) : c.visualId;
+      const def = this.manifest[id];
+      const still = def && def.kind === 'atlas' ? portraitStillBase(def.source) : null;
+      if (still) urls.add(this.atlasUrl(still));
+    }
+    return Promise.all([...urls].map((u) => warmStillPortrait(u))).then(() => undefined);
   }
 
   /**

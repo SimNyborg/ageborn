@@ -192,11 +192,10 @@ nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art an
 
 ### State
 
-- 15:00 UTC: S2-1 done and measured (below), committed with the bound now run by the view's frames (the forced runs'
-  timer ran late behind the opening's loads). Running: batch N (the nits, on the timer builds: the nits do not touch
-  the bound), then the stress batch S (head against the frame build `dist-s21f`, CPU 6x phone, desktop, and the forced
-  runs again). The nits are written and tested, uncommitted (`git stash` "job2 nits" while S2-1 was committed); the
-  orchestrator approved the two-file diff in `src/app/metaUi.ts` and its test for nit 3 (14:20).
+- 15:15 UTC: S2-1 done and measured (46f21dd: the bound run by the view's frames); nits 1 and 3 done and measured,
+  nit 2 measured and dropped (below). Next: the stress batch S (head against the frame build `dist-s21f`: CPU 6x phone,
+  desktop, and the forced runs again; queued behind REVIEW's capture batch, to about 15:42), then the e2e specs and the
+  full unit suite on the final tree.
 - Evidence: runs `S/runtime/j2/fix/<format>_<vp>_<build>[_shots|_cast]_<name>/` (`summary.json`, `samples.json`,
   `ld.json` the loader stages and resource timings, `loaf.json` long frames, `cast/` screencast frames); tables by
   `S/runtime/j2/bin/table.py`, `accept.py`, `timeline.py` (run with `.venv-blender/bin/python -I` for the casts); boards
@@ -262,3 +261,44 @@ to both slots drawing something.
 - Unchanged: the countdown and the clock (slow link: the art wait gives up, countdown at 15.30-15.47 and clock at
   17.68-18.14, head 15.31-15.48 and 17.79-18.05; fast link 6.28-6.55 and 8.84-9.17), the cards (all four at 7.86-8.05 s on the slow link) and
   the backdrop layers (9.25-9.62 s): the nits below.
+
+### The nits
+
+Batch N (15:00-15:07, the machine quiet): S2-1 alone (`dist-s21`) against S2-1 with nits 1 and 3 (`dist-n13`) and with
+nits 1, 2 and 3 (`dist-n123`), alternating; slow link phone Medieval x4 each, fast link x3 each of n13 and n123, and the
+War Path's VS flow (the reviewer's `vsrun.mjs`: a save past Stone and Bronze, Medieval L1 through Play and VS, the
+throttle from the tap) on s21 and n13.
+
+| Build | Slow link: HUD cards, all four drawn | Backdrop layers in | Base PNG (page) / base drawn | Stand-ins | Fast link: countdown "3" / base drawn |
+|---|---|---|---|---|---|
+| S2-1 (s21) | 7.86-8.03 (live 7.7-8.6) | 9.40-9.54 (live 6.0-6.7) | 1.63-1.65 / 2.44-2.54 | 0 of 4 | 6.28-6.55 / 2.33-2.53 (batch A) |
+| + nits 1, 3 (n13) | **3.88-3.95** | **4.92-5.02** | 1.63-1.66 / 2.31-3.03 | 0 of 4 | 6.19-6.45 / 2.23-2.48 |
+| + nit 2 (n123) | 3.90-4.00 | 4.94-5.02 | 1.62-1.66 / 2.42-3.01 | 0 of 4 | 5.82-6.31 / 2.60-2.85 |
+
+War Path VS flow (Medieval L1, slow link): the HUD cards drawn at **9.78 s, the battle view's first frame** (n13), against
+26.84 / 28.37 s, first / all (s21; the reviewer measured 27.35 / 29.23 on a8ec763 and 28.28 / 29.04 live). The
+countdown and clock as before (24.08 / 26.48 against 23.76 / 26.25).
+
+- **Why they waited.** The opening scene's four layer images (asked at 1.45 s) and the HUD's card stills (1.22 s) were
+  asked before the decks' sheets went out (2.28 s, when the opening gate opened), but as image elements they go out at
+  low priority: the browser queued them behind the decks' high-priority fetches (the scene's layers landed at 7.8-9.4 s,
+  the stills at 2.0-7.8 s; in the War Path flow the stills, asked when the battle opened at 10.35 s, came in at
+  26.7-29.2 s behind the decks VS had started).
+- **Nit 1, done** (`src/visuals/backdrops/sceneFiles.ts`): a scene image is asked for at `fetchPriority` high, as the
+  fetches beside it are (the lane's layers and ground, VS's and Customize's stills; what the screen shows next). The
+  layers now land in about 5 s, before live's 6.0-6.7.
+- **Nit 3, done** (`src/visuals/adapters/atlasPortrait.ts`, `src/visuals/provider.ts`, and the orchestrator-approved
+  diff in `src/app/metaUi.ts` and its test): the card stills are asked for at high priority too (the Quick Battle's
+  cards come at 3.9 s instead of 7.9-8.0), and VS's warm-up (`prefetchMatch`) takes the HUD's cards (`cards`: your
+  units in the opening age, from `warmMatchArt`) and loads their stills through the opening gate, right after the bases
+  and ahead of the decks' sheets (`warmCardStills`, `warmStillPortrait`): in the run they were asked at 1.09 s of VS and
+  in by 2.64 s, and the battle's HUD drew its cards from them on its first frame. Only the player's cards: both decks'
+  stills would overflow the stills cache (24) and evict the player's own.
+- **Nit 2, not done.** Opening the gate once the bases' bytes are in (instead of parsed) moved the fast link's countdown
+  about 0.25 s earlier (5.82-6.31 against 6.19-6.45), but the decks' loads then compete with the base's decode, parse and
+  making on the phone's main thread: the base faded in 0.3-0.4 s later on the fast link (2.60-2.85 against 2.23-2.48),
+  which is what S2-1 is about; the reviewer had called the countdown fine as it is. Dropped, with the `arrival` API it
+  needed.
+- Tests (fail before, pass after): `src/visuals/test/openingBases.test.ts` (nit 1: a scene image at high priority; nit
+  3: VS asks for the HUD cards' stills right after the bases, ahead of the decks' sheets, at high priority, the foe's
+  cards not), `src/app/test/metaUi.test.ts` (the warm-up passes your units in the opening age as `cards`).

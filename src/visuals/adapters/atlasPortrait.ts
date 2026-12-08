@@ -103,6 +103,9 @@ const stills = new LruLoads<HTMLImageElement>(
   (url) =>
     new Promise((resolve, reject) => {
       const im = new Image();
+      // a card's still is what the HUD and the menus show next: asked for as the fetches beside it are, not behind
+      // them (an image goes out at low priority; on a slow link a battle's cards waited behind its decks' unit sheets)
+      im.fetchPriority = 'high';
       im.onload = () => resolve(im);
       im.onerror = () => reject(new Error(`portrait still "${url}" failed`));
       im.src = url;
@@ -112,6 +115,16 @@ const stills = new LruLoads<HTMLImageElement>(
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return stills.get(url);
+}
+
+/**
+ * Loads a card's two stills (`<url>.png` and `<url>_team.png`, as `renderStillPortrait` asks for them) into the cache
+ * ahead of its portrait (VS's warm-up of the battle's cards, W4 review job 3 nit 4); settles once both have loaded or
+ * failed.
+ */
+export function warmStillPortrait(url: string): Promise<void> {
+  if (typeof Image === 'undefined') return Promise.resolve();
+  return Promise.allSettled([loadImage(`${url}.png`), loadImage(`${url}_team.png`)]).then(() => undefined);
 }
 
 /** Lets go of every cached still (the page is going away: the provider's `releaseAll`). */
