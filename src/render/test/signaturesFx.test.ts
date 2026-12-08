@@ -1,0 +1,204 @@
+/**
+ * The signature effects (DESIGN A18.17.10, queue items 51 and 52, drop 1; `src/visuals/effects/signatureRecipes.ts`):
+ * every id of PLAN section 6 is in the manifest, every variant keeps the A11 colour rule, every effect plays to its end
+ * inside the A18.17.1 tell budget, Lite draws less and Reduce motion drops the trails. Visual only: nothing here reads
+ * or changes sim state. (A render test may cross layers: it checks the art the render's feel rules name.)
+ */
+import { Container, Sprite } from 'pixi.js';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { EffectView } from '@/contracts/art';
+import { effectColorRule } from '@/visuals/checks';
+import { signatureFxVariants } from '@/visuals/effects/recipes';
+import {
+  FORMATION_GLYPH_LAYERS,
+  SIGNATURE_FX_IDS,
+  SIGNATURE_ICON_PUPPETS,
+  SIGNATURE_PARTS,
+  SIG_FORMATION_GLYPHS,
+  SIG_MATS,
+  SIG_STATE_ICONS,
+  SIG_WAR_CRIES,
+  STATE_ICON_LAYERS,
+} from '@/visuals/effects/signatureRecipes';
+import { MANIFEST } from '@/visuals/manifest';
+import { getPart } from '@/visuals/parts/registry';
+import { createArtProvider } from '@/visuals/provider';
+
+const art = createArtProvider({ warn: () => {}, dpr: 1 });
+const open: EffectView[] = [];
+
+function play(id: string, o: Record<string, number> = {}): EffectView {
+  const e = art.createEffect(id, o);
+  e.playAt({ x: 0, y: 0 }, o);
+  open.push(e);
+  return e;
+}
+
+afterEach(() => {
+  for (const e of open.splice(0)) e.destroy();
+});
+
+/** Every visible sprite drawn under a container (the effect's own and its nested recipes'). */
+function sprites(c: Container): Sprite[] {
+  const out: Sprite[] = [];
+  for (const ch of c.children) {
+    if (ch instanceof Sprite) {
+      if (ch.visible) out.push(ch);
+    } else if (ch instanceof Container) out.push(...sprites(ch));
+  }
+  return out;
+}
+
+function runOut(e: EffectView, step = 20, max = 12_000): number {
+  let t = 0;
+  while (!e.done && t < max) {
+    e.update(step);
+    t += step;
+  }
+  return t;
+}
+
+describe('signature effects: manifest and colour rule (A11, A18.17.10)', () => {
+  it('registers every effect id of PLAN section 6 (plus the glyph and state players)', () => {
+    for (const id of SIGNATURE_FX_IDS) expect(MANIFEST[id], id).toBeDefined();
+    expect(SIGNATURE_FX_IDS).toEqual(
+      expect.arrayContaining([
+        'fx.momentum_trail',
+        'fx.charge_hit',
+        'fx.cover_glance',
+        'fx.cover_arc',
+        'fx.hardened_clink',
+        'fx.shatter',
+        'fx.aim_line',
+        'fx.shove_dust',
+        'fx.war_cry_ring',
+        'fx.raider_trail',
+        'fx.plunder_coins',
+        'fx.formation_band',
+        'fx.shield_glance',
+        'fx.tortoise_lock',
+      ]),
+    );
+  });
+
+  it.each(signatureFxVariants().map((r) => [r.id, r] as const))('%s keeps the colour rule', (_id, r) => {
+    expect(effectColorRule(r, getPart).share).toBeLessThanOrEqual(0.1);
+  });
+
+  it.each(SIGNATURE_PARTS.map((p) => [p] as const))('part %s exists and keeps the colour rule', (p) => {
+    expect(getPart(p), p).toBeDefined();
+    expect(effectColorRule({ id: p, durationMs: 1, sprites: [{ sprite: p, life: 1, keys: [{ t: 0 }] }] }, getPart).share).toBeLessThanOrEqual(0.1);
+  });
+
+  it('draws every glyph and state icon as a lane part and a manifest icon part', () => {
+    expect(Object.keys(FORMATION_GLYPH_LAYERS).sort()).toEqual([...SIG_FORMATION_GLYPHS].sort());
+    expect(Object.keys(STATE_ICON_LAYERS).sort()).toEqual([...SIG_STATE_ICONS].sort());
+    for (const g of SIG_FORMATION_GLYPHS) expect(getPart(`icon.formation.${g}`), g).toBeDefined();
+    for (const id of ['icon.state.charging', 'icon.state.aiming', 'icon.raid']) expect(getPart(id), id).toBeDefined();
+    for (const p of SIGNATURE_ICON_PUPPETS) expect(getPart(p.id), p.id).toBeDefined();
+  });
+});
+
+describe('signature effects play inside the tell budget (A18.17.1: an event tell of at most about 400 ms)', () => {
+  const ONE_SHOTS: [string, Record<string, number>, number][] = [
+    ['fx.charge_hit', { dir: 1, size: 1 }, 540],
+    ['fx.cover_glance', { dir: -1, mat: 1, shot: 0 }, 520],
+    ['fx.cover_arc', { dir: 1, length: 60, side: 0 }, 460],
+    ['fx.hardened_clink', { dir: 1, mat: 0, tier: 1 }, 460],
+    ['fx.shatter', { dir: 1, mat: 2, pop: 1, size: 1 }, 800],
+    ['fx.shove_dust', { dir: -1, size: 0, distance: 20 }, 640],
+    ['fx.war_cry_ring', { variant: 1, radius: 200, heightLu: 64, side: 1 }, 800],
+    ['fx.plunder_coins', {}, 820],
+    ['fx.shield_glance', { dir: 1, shot: 0 }, 520],
+    ['fx.tortoise_lock', { delayMs: 0 }, 600],
+  ];
+
+  it.each(ONE_SHOTS)('%s draws and ends', (id, o, max) => {
+    const e = play(id, o);
+    e.update(30);
+    expect(sprites(e.root).length, id).toBeGreaterThan(0);
+    expect(runOut(e)).toBeLessThanOrEqual(max);
+  });
+
+  it('the tortoise lock ripples: a delayed member slams later', () => {
+    const e = play('fx.tortoise_lock', { delayMs: 120 });
+    e.update(60);
+    expect(sprites(e.root).length).toBe(0);
+    e.update(80);
+    expect(sprites(e.root).length).toBeGreaterThan(0);
+    expect(runOut(e)).toBeLessThan(700);
+  });
+
+  it('plays every material, shot and war cry variant', () => {
+    for (let mat = 0; mat < SIG_MATS.length; mat++) {
+      for (const id of ['fx.cover_glance', 'fx.hardened_clink', 'fx.shatter']) {
+        const e = play(id, { mat, shot: mat % 4, dir: mat % 2 === 0 ? 1 : -1 });
+        expect(runOut(e), `${id} ${mat}`).toBeLessThan(1000);
+      }
+    }
+    for (let variant = 0; variant < SIG_WAR_CRIES.length; variant++) expect(runOut(play('fx.war_cry_ring', { variant, radius: 180 }))).toBeLessThan(1000);
+  });
+
+  it('a trail kicks while it runs, then lets its dust settle and ends', () => {
+    const e = play('fx.momentum_trail', { dir: 1, size: 1, durationMs: 300 });
+    e.update(120);
+    expect(sprites(e.root).length).toBeGreaterThan(2);
+    expect(runOut(e)).toBeLessThan(1000);
+    expect(runOut(play('fx.raider_trail', { dir: -1, durationMs: 320 }))).toBeLessThan(1000);
+  });
+
+  it('the trail\'s dust stays on the ground it was kicked from while the effect follows its unit', () => {
+    const e = play('fx.momentum_trail', { dir: 1, size: 1, durationMs: 300 });
+    e.update(16);
+    const dust = sprites(e.root).filter((s) => s.tint === 0xe6dac2);
+    expect(dust.length).toBeGreaterThan(0);
+    const d = dust[0] as Sprite;
+    const before = d.getGlobalPosition().x;
+    // the unit runs on 40 lu: the root follows it, the dust does not
+    e.root.position.x += 40;
+    e.update(16);
+    expect(Math.abs(d.getGlobalPosition().x - before)).toBeLessThan(6);
+  });
+
+  it('the loops (band, glyph, state pip, aim reticle) run for their duration and exit quickly with out: 1', () => {
+    for (const [id, o] of [
+      ['fx.formation_band', { side: 0, durationMs: 400 }],
+      ['fx.formation_glyph', { side: 1, kind: 6, durationMs: 400 }],
+      ['fx.state_icon', { side: 0, kind: 0, durationMs: 400 }],
+      ['fx.aim_line', { side: 1, durationMs: 400 }],
+    ] as const) {
+      const e = play(id, o);
+      e.update(100);
+      expect(e.done, id).toBe(false);
+      expect(sprites(e.root).length, id).toBeGreaterThan(0);
+      expect(runOut(e), id).toBeLessThan(700);
+    }
+    for (const id of ['fx.formation_band', 'fx.formation_glyph', 'fx.state_icon']) expect(runOut(play(id, { out: 1, side: 0 })), id).toBeLessThanOrEqual(260);
+  });
+});
+
+describe('signature effects: Lite and Reduce motion (A18.17.1)', () => {
+  const count = (id: string, o: Record<string, number>, at = 30): number => {
+    const e = play(id, o);
+    e.update(at);
+    return sprites(e.root).length;
+  };
+
+  it('Lite draws fewer pieces and keeps the tell', () => {
+    for (const id of ['fx.charge_hit', 'fx.shatter', 'fx.war_cry_ring', 'fx.cover_glance']) {
+      const high = count(id, { dir: 1, size: 1, mat: 2, pop: 1, variant: 2, radius: 200 });
+      const lite = count(id, { dir: 1, size: 1, mat: 2, pop: 1, variant: 2, radius: 200, lite: 1 });
+      expect(lite, id).toBeLessThan(high);
+      expect(lite, id).toBeGreaterThan(0);
+    }
+  });
+
+  it('Reduce motion drops the trails but keeps the glyphs, the icons and the one-shot tells', () => {
+    expect(count('fx.momentum_trail', { dir: 1, reduce: 1, durationMs: 300 }, 100)).toBe(0);
+    expect(count('fx.raider_trail', { dir: 1, reduce: 1, durationMs: 300 }, 100)).toBe(0);
+    expect(count('fx.formation_glyph', { reduce: 1, kind: 0 }, 200)).toBeGreaterThan(0);
+    expect(count('fx.state_icon', { reduce: 1, kind: 1 }, 200)).toBeGreaterThan(0);
+    expect(count('fx.charge_hit', { reduce: 1 })).toBeGreaterThan(0);
+    expect(count('fx.cover_glance', { reduce: 1 })).toBeGreaterThan(0);
+  });
+});

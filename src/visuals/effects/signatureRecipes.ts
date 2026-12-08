@@ -1,0 +1,1316 @@
+/**
+ * Signature tells (DESIGN A18.17, queue items 51 and 52, drop 1; track SIG-VIEW, `docs/signatures/view-1.md`): what a
+ * troop's signature looks like on the lane, and the glyphs of the formations, the unit states and the keyword chips.
+ * The event mapper (`src/render/eventMapper.ts`, the `sig.*` rules of `feel.config.json`) and the battle view's
+ * signature overlay (`src/render/signatureFeel.ts`) trigger them from the sim's events and read-only state; nothing
+ * here decides when or where anything happens (B5: the sim owns all timing).
+ *
+ * Effects (ids fixed by `docs/signatures/PLAN.md` section 6 and A18.17.10):
+ * - `fx.momentum_trail` `{ dir, size, durationMs }` at a charging troop's feet: dust kicked up behind it (it stays where
+ *   it was kicked) and speed lines streaming off its back. The view re-emits it while the troop charges.
+ * - `fx.charge_hit` `{ dir, size }` at the charge hit's contact point: an impact star, burst lines, rings, dust and
+ *   pebbles thrown along the blow.
+ * - `fx.cover_glance` `{ dir, mat, shot }` on the shield that stopped a shot: a bright tick, a flash on the shield face
+ *   and the shot flipping off back toward the shooter (a stone bounces). `dir` is the shot's world direction.
+ * - `fx.cover_arc` `{ dir, length, side }` over the troops a shield covers, only when it stops a shot: a faint team
+ *   arc sweeping from the shield top back over `length` lu. `dir` is the covering troop's facing.
+ * - `fx.hardened_clink` `{ dir, mat, tier }` at the contact point: a dull grey tink and a ring, a few slow sparks or a
+ *   tuft of hide: a small hit bouncing off armour (it replaces the contact spark of light and medium hits).
+ * - `fx.shatter` `{ dir, mat, pop, size }` at the contact point: a crack star, shield shards along the blow, and with
+ *   `pop: 1` a shield bubble bursting into pale shards.
+ * - `fx.aim_line` `{ side, durationMs }` on an aimed shot's target: brackets closing in over the aim. The line from the
+ *   weapon to the target is drawn by the battle view (A18.17.10).
+ * - `fx.shove_dust` `{ dir, size, distance }` at the shoved troop's feet: dust skating along the push and two furrows
+ *   growing along the slide.
+ * - `fx.war_cry_ring` `{ variant, radius, heightLu, side }` at the crier's feet: a shout at its head, a ground ring out
+ *   to the radius, and motes by variant (shield pips, speed chevrons, damage sparks).
+ * - `fx.raider_trail` `{ dir, durationMs }` on a raider ducking past a shooter: speed streaks and a few dust kicks.
+ * - `fx.plunder_coins` at the enemy base where a plundering hit lands: coins leaping out with a glint.
+ * - `fx.formation_band` `{ side, durationMs, out }` under a formation: a faint team band 100 lu long that the view
+ *   stretches over the members (`root.scale.x`).
+ * - `fx.shield_glance` `{ dir, shot, stick }`: the Legion's glance, bronze, louder in shape than a lone shield's.
+ * - `fx.tortoise_lock` `{ dir, delayMs }` at a legionary's feet: the slam's dust and the clack along the shield tops.
+ * - `fx.formation_glyph` `{ kind, side, out }` and `fx.state_icon` `{ kind, side, out }`: the formation's glyph over its
+ *   front member and a unit's state pip (charging, aiming, raid), white on a team disc like the role glyphs, popping in;
+ *   `out: 1` plays the exit. The view keeps them at a constant screen size.
+ *
+ * Icons (manifest ids, `SIGNATURE_ICON_PUPPETS`): `icon.formation.<glyph>`, `icon.state.charging`,
+ * `icon.state.aiming`, `icon.raid` (white on a team disc, as `icon.role.*`) and the keyword glyphs `icon.kw.<family>`
+ * for the UI's chips (cream with gold accents, in the class-icon style; `keywordGlyphs.ts`).
+ *
+ * Every effect reads `lite: 1` (Graphics Lite: the tell as sprites, about half the pieces, no loose particles where the
+ * sprites already tell it) and `reduce: 1` (Reduce motion: no trails, no spin, less travel; poses, glyphs and icons
+ * stay), which the battle view passes. Options are numbers; the codes below are mirrored in
+ * `src/render/signatureFeel.ts` (render may not import visuals). Randomness is the view's seeded RNG, never
+ * `Math.random`. Colours follow A11: pale warm whites and dusts, the ages' muted materials, the team colour only on
+ * team-tinted pieces; nothing glows unless it is the event itself (ai-tells ART-8).
+ */
+import type { Sprite } from 'pixi.js';
+import { arcBand, blob, circle, ellipse, join, limb, poly, rect, reversePath, rrect, star, transformPath, matCompose } from '../svg';
+import { part } from '../parts/registry';
+import type { PuppetDef } from '../types';
+import type { FxKit } from './powerRecipes';
+import type { CustomFx, CustomFxContext, FxRecipe, ParticleSpec, SpriteSpec } from './recipes';
+import { FX_ZONES } from './sprites';
+
+// ---------------------------------------------------------------------------------------------
+// Option codes (numbers; the index is the code). Mirrored in src/render/signatureFeel.ts.
+
+/** `size`: the troop's body class (small, medium, large). */
+export const SIG_SIZES = ['s', 'm', 'l'] as const;
+/** `mat`: what the shield or hide is made of (a glance's tick, a clink's tuft, a shatter's shards). */
+export const SIG_MATS = ['hide', 'wood', 'bronze', 'metal', 'stone'] as const;
+/** `shot`: what flips off a shield that stops it. */
+export const SIG_SHOTS = ['arrow', 'javelin', 'stone', 'other'] as const;
+/** `variant` of `fx.war_cry_ring`: the boon it gives (A18.17.3). */
+export const SIG_WAR_CRIES = ['shield', 'speed', 'damage'] as const;
+/** `kind` of `fx.formation_glyph` (A18.17.5: shield, spears, musket, arrowhead, paw; the Square and the shell). */
+export const SIG_FORMATION_GLYPHS = ['shield', 'spears', 'musket', 'arrowhead', 'paw', 'square', 'shell'] as const;
+/** `kind` of `fx.state_icon` (A18.17.1: one state icon per unit; the raid glyph on a raider's HP pip). */
+export const SIG_STATE_ICONS = ['charging', 'aiming', 'raid'] as const;
+
+export type SigFormationGlyph = (typeof SIG_FORMATION_GLYPHS)[number];
+export type SigStateIcon = (typeof SIG_STATE_ICONS)[number];
+
+type Opts = Readonly<Record<string, number>>;
+
+/** An option read as a code in [0, n). */
+function code(o: Opts, key: string, n: number): number {
+  const v = Math.round(o[key] ?? 0);
+  return Number.isFinite(v) ? Math.max(0, Math.min(n - 1, v)) : 0;
+}
+
+const flag = (o: Opts, key: string): boolean => (o[key] ?? 0) > 0;
+const dirOf = (o: Opts): 1 | -1 => ((o['dir'] ?? 1) < 0 ? -1 : 1);
+
+/** A custom player that has nothing left to draw itself (its nested recipe plays as the view's sub-effect). */
+const NOTHING: CustomFx = { update: () => {}, done: true, destroy: () => {} };
+
+/** Body scale by `size` (the effects are authored for infantry, about 68 lu tall). */
+const SIZE_K: readonly number[] = [0.85, 1.12, 1.45];
+/** Body height (lu) by `size`, where speed lines and streaks sit. */
+const SIZE_H: readonly number[] = [62, 96, 150];
+
+// Tints (A11 colour rule: pale, or desaturated under 40% where they sit in the team bands).
+const CREAM = 0xfff6e6;
+const WHITE = 0xffffff;
+const DUST = 0xe6dac2;
+const EARTH = 0x8a7e70;
+const STEEL = 0xe4e9ec;
+const MINT_PALE = 0xd6f4e6;
+const GOLD_PALE = 0xf6eacc;
+/** Shield and hide shards by `mat` (hide, wood, bronze, metal, stone). */
+const MAT_TINT: readonly number[] = [0xcabba0, 0xb39c7e, 0xb8a27c, 0xbcc0c4, 0x9a9288];
+
+// ---------------------------------------------------------------------------------------------
+// Parts (effect pieces; white unless noted, tinted per use)
+
+/** Impact burst lines: eight tapered spikes around a clear centre (a comic "impact" at the charge hit). */
+part('fx.sig.p.burst', [
+  {
+    d: join(
+      ...Array.from({ length: 8 }, (_, i) => {
+        const a = ((i * 45 + 22.5) * Math.PI) / 180;
+        const w = ((i % 2 === 0 ? 1.5 : 1.1) * Math.PI) / 180;
+        const r0 = 5.2;
+        const r1 = i % 2 === 0 ? 11.5 : 9.4;
+        const p = (r: number, aa: number): [number, number] => [Math.cos(aa) * r, Math.sin(aa) * r];
+        const [x0, y0] = p(r0, a - w * 6);
+        const [x1, y1] = p(r1, a);
+        const [x2, y2] = p(r0, a + w * 6);
+        return poly([x0, y0, x1, y1, x2, y2]);
+      }),
+    ),
+    zone: 'white',
+    line: 0,
+    shade: false,
+    light: false,
+  },
+]);
+
+/** A jagged crack star (a shield giving way). */
+part('fx.sig.p.crack', [
+  {
+    d: join(
+      poly([0, -0.9, 3.4, -2.4, 4.6, -5.6, 5.3, -5.4, 4.4, -1.6, 9.4, -2.2, 9.6, -1.4, 3.6, 0.6]),
+      poly([0.4, 0.4, 2.2, 4.4, 1.0, 8.6, 1.8, 8.8, 3.4, 4.2, 1.6, 0.2]),
+      poly([-0.4, 0.6, -4.0, 2.6, -8.8, 2.0, -8.8, 2.9, -3.6, 3.6, -0.2, 1.6]),
+      poly([-0.6, -0.6, -2.6, -4.6, -1.8, -8.6, -2.7, -8.8, -3.8, -4.4, -1.4, -0.2]),
+    ),
+    zone: 'white',
+    line: 0,
+    shade: false,
+    light: false,
+  },
+]);
+
+/** A shield or hide shard: a bent plate with a lit edge (tinted by material). */
+part('fx.sig.p.shard', [
+  { d: poly([-3.4, -2.2, 3.2, -1.6, 2.0, 2.6, -2.6, 1.8]), zone: 'white', line: 0.9 },
+  { d: poly([-3.0, -1.8, 2.8, -1.3, 2.5, -0.5, -2.8, -0.9]), zone: 'white', line: 0, shade: false, light: false, alpha: 0.55 },
+]);
+
+/** The lit crescent of a shield face taking a hit (faces +x). */
+part('fx.sig.p.shieldFace', [{ d: arcBand(0, 0, 6.2, 8.6, -72, 72), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** Two furrows a sliding troop's feet leave (10 lu long from the origin along +x). */
+part('fx.sig.p.skid', [{ d: join(rrect(0, -1.7, 10, 1.1, 0.55), rrect(0, 0.7, 10, 1.1, 0.55)), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** A soft flat band on the ground, 100 lu long (the formation band; tinted with the team colour). */
+part('fx.sig.p.band', [
+  { d: ellipse(0, 0, 50, 7.4), zone: 'white', line: 0, alpha: 0.3, shade: false, light: false },
+  { d: ellipse(0, 0, 47, 5.6), zone: 'white', line: 0, alpha: 0.28, shade: false, light: false },
+  { d: ellipse(0, 0, 43, 3.6), zone: 'white', line: 0, alpha: 0.22, shade: false, light: false },
+]);
+/** The band's rim: a thin ellipse ring. */
+part('fx.sig.p.bandRim', [{ d: join(ellipse(0, 0, 50, 7.4), reversePath(ellipse(0, 0, 49, 6.5))), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** One corner bracket of an aim reticle (its corner at the origin, arms along +x and +y). */
+part('fx.sig.p.bracket', [{ d: poly([0, 0, 4.6, 0, 4.6, 1.3, 1.3, 1.3, 1.3, 4.6, 0, 4.6]), zone: 'white', line: 0.7, shade: false, light: false }]);
+
+/** A shout: one sound-wave arc (faces +x). */
+part('fx.sig.p.shout', [{ d: arcBand(0, 0, 8, 9.6, -52, 52), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** A small heater shield (the War Cry's shield motes). */
+part('fx.sig.p.shieldPip', [
+  { d: blob([-3.6, -3.4, 0, -4.3, 3.6, -3.4, 3.2, 1.0, 0, 4.2, -3.2, 1.0], 0.7), zone: 'white', line: 0.9 },
+  { d: rect(-0.45, -3.2, 0.9, 6.6), zone: '#B8B0A0', line: 0, shade: false, light: false },
+]);
+
+/** The disc under a glyph or state icon (white, tinted with the team colour; its outline darkens with the tint). */
+part('fx.sig.p.plate', [{ d: circle(0, 0, 8.6), zone: 'white', line: 1.6, shade: false, light: false }]);
+
+// ---------------------------------------------------------------------------------------------
+// Glyphs: one shape set for the lane (white on the plate) and the manifest icons (white on a team disc)
+
+interface GlyphLayer {
+  d: string;
+  /** White by default; a dark detail where a white shape needs an inner line. */
+  zone?: 'white' | 'dark';
+  /** An outline separating overlapping white shapes (grey: white darkened, A11). */
+  line?: number;
+}
+
+/** Points of a heater shield, scaled by k around (cx, cy). */
+function heater(cx: number, cy: number, k: number): string {
+  const pts = [-5, -5, 0, -6.2, 5, -5, 4.6, 1.4, 0, 6, -4.6, 1.4];
+  return blob(
+    pts.map((v, i) => (i % 2 === 0 ? cx + v * k : cy + v * k)),
+    0.7,
+  );
+}
+
+/** A thick chevron pointing +x with its tip at (x, 0). */
+function chevron(x: number, h = 5.6, arm = 2.8): string {
+  return poly([x - 4.6, -h, x, 0, x - 4.6, h, x - 4.6 - arm, h, x - arm, 0, x - 4.6 - arm, -h]);
+}
+
+/** A leaf spearhead at (x, y) pointing along `deg` (y down). */
+function spearhead(x: number, y: number, deg: number, k = 1): string {
+  return transformPath(poly([0, -1.25 * k, 3.4 * k, 0, 0, 1.25 * k, -0.8 * k, 0]), matCompose(x, y, deg));
+}
+
+/** The formation glyphs (A18.17.5: "the glyph (shield, spears, musket, arrowhead, paw) over the front member"). */
+export const FORMATION_GLYPH_LAYERS: Readonly<Record<SigFormationGlyph, readonly GlyphLayer[]>> = {
+  // Shield Wall: two overlapping heater shields, the front one outlined so the overlap reads
+  shield: [{ d: heater(-2.3, -0.9, 0.74) }, { d: heater(2.3, 0.9, 0.74), line: 0.9 }, { d: rrect(1.85, -2.9, 0.9, 6.6, 0.4), zone: 'dark' }],
+  // Phalanx: two spears set over a round shield
+  spears: [
+    { d: circle(-1.9, 2.1, 4.1), line: 0.9 },
+    { d: circle(-1.9, 2.1, 1.1), zone: 'dark' },
+    { d: join(limb(-6.6, 4.2, 0.6, 4.4, -4.8, 0.6), spearhead(4.4, -4.8, -42)), line: 0.6 },
+    { d: join(limb(-3.6, 6.6, 0.6, 6.8, -1.9, 0.6), spearhead(6.8, -1.9, -42)), line: 0.6 },
+  ],
+  // Firing Line: a musket aimed forward with a powder flash, a second one behind it
+  musket: [
+    { d: join(limb(-6.4, 2.6, 0.75, 5.0, -3.4, 0.6), poly([-7.4, 1.4, -3.6, 1.0, -4.6, 4.8, -7.8, 4.4])), line: 0.6 },
+    { d: join(limb(-5.4, 6.2, 0.75, 6.0, 0.2, 0.6), poly([-6.4, 5.0, -2.6, 4.6, -3.6, 8.2, -6.8, 7.8])), line: 0.6 },
+    { d: star(7.0, -4.2, 4, 0.9, 2.6, 0) },
+  ],
+  // Wedge: an arrowhead pointing at the enemy, notched
+  arrowhead: [{ d: poly([-6.2, -6.4, 6.6, 0, -6.2, 6.4, -2.4, 0]) }, { d: poly([-4.6, -3.8, 1.8, 0, -4.6, 3.8, -2.9, 0]), zone: 'dark' }],
+  // Pack: a paw print
+  paw: [
+    { d: blob([-3.6, 1.4, 0, -0.4, 3.6, 1.4, 2.8, 4.8, 0, 5.6, -2.8, 4.8], 0.9) },
+    { d: join(ellipse(-4.9, -2.0, 1.55, 2.1), ellipse(-1.7, -4.7, 1.55, 2.1), ellipse(1.7, -4.7, 1.55, 2.1), ellipse(4.9, -2.0, 1.55, 2.1)) },
+  ],
+  // Square: a square of four bayonets levelled outward
+  square: [
+    { d: join(rect(-4.4, -4.4, 8.8, 1.7), rect(-4.4, 2.7, 8.8, 1.7), rect(-4.4, -4.4, 1.7, 8.8), rect(2.7, -4.4, 1.7, 8.8)) },
+    { d: join(poly([-0.9, -4.4, 0, -7.6, 0.9, -4.4]), poly([-0.9, 4.4, 0, 7.6, 0.9, 4.4]), poly([-4.4, -0.9, -7.6, 0, -4.4, 0.9]), poly([4.4, -0.9, 7.6, 0, 4.4, 0.9])) },
+  ],
+  // Testudo: a shell of tiled shields, two rows arched like a roof
+  shell: [
+    { d: rrect(-6.8, 0.4, 4.3, 5.0, 0.8), line: 0.7 },
+    { d: rrect(-2.15, 0.9, 4.3, 5.0, 0.8), line: 0.7 },
+    { d: rrect(2.5, 0.4, 4.3, 5.0, 0.8), line: 0.7 },
+    { d: rrect(-4.6, -4.4, 4.4, 4.6, 0.9), line: 0.7 },
+    { d: rrect(0.2, -4.4, 4.4, 4.6, 0.9), line: 0.7 },
+  ],
+};
+
+/** The state icons (A18.17.1: the charging and aiming icons; the raid glyph on a raider's HP pip). */
+export const STATE_ICON_LAYERS: Readonly<Record<SigStateIcon, readonly GlyphLayer[]>> = {
+  // Charging: a double chevron running at the enemy
+  charging: [{ d: join(chevron(0.6), chevron(5.8)) }],
+  // Aiming: a crosshair
+  aiming: [
+    { d: arcBand(0, 0, 3.7, 5.3, 0, 360) },
+    { d: join(rect(-0.75, -7.4, 1.5, 3.2), rect(-0.75, 4.2, 1.5, 3.2), rect(-7.4, -0.75, 3.2, 1.5), rect(4.2, -0.75, 3.2, 1.5), circle(0, 0, 1.15)) },
+  ],
+  // Raid: a dash arrow hopping over a shooter's post
+  raid: [
+    { d: join(rrect(-1.1, 1.8, 2.2, 5.2, 0.9), circle(0, 0.6, 1.6)), line: 0.6 },
+    { d: join(arcBand(0, 2.6, 5.0, 6.7, 196, 330), poly([4.0, -0.4, 8.4, -1.4, 6.6, 3.2])) },
+  ],
+};
+
+function glyphLayer(l: GlyphLayer): { d: string; zone: string; line: number; shade: false; light: false } {
+  return { d: l.d, zone: l.zone === 'dark' ? 'dark' : 'white', line: l.line ?? 0, shade: false, light: false };
+}
+
+/** The lane parts of a glyph: the white shape alone (the plate is its own sprite). */
+const formationGlyphPart = (g: SigFormationGlyph): string => `fx.sig.p.glyph.${g}`;
+const stateIconPart = (s: SigStateIcon): string => `fx.sig.p.state.${s}`;
+for (const g of SIG_FORMATION_GLYPHS) part(formationGlyphPart(g), FORMATION_GLYPH_LAYERS[g].map(glyphLayer));
+for (const s of SIG_STATE_ICONS) part(stateIconPart(s), STATE_ICON_LAYERS[s].map(glyphLayer));
+
+// The manifest icons: white on a team disc, like `icon.role.<group>` (parts/shared.ts)
+const teamDisc = { d: circle(0, 0, 8.6), zone: 'team', line: 1.6, shade: false as const, light: false as const };
+for (const g of SIG_FORMATION_GLYPHS) part(`icon.formation.${g}`, [teamDisc, ...FORMATION_GLYPH_LAYERS[g].map(glyphLayer)]);
+part('icon.state.charging', [teamDisc, ...STATE_ICON_LAYERS.charging.map(glyphLayer)]);
+part('icon.state.aiming', [teamDisc, ...STATE_ICON_LAYERS.aiming.map(glyphLayer)]);
+part('icon.raid', [teamDisc, ...STATE_ICON_LAYERS.raid.map(glyphLayer)]);
+
+/** The palette the icon puppets bake with (A11 effect zones plus the UI cream and gold). */
+const ICON_PALETTE: Record<string, number> = { ...FX_ZONES, bone: 0xede3c8, gold: 0xe6c45c, plate: 0x3a3656, ink: 0x4a3f36 };
+
+function iconPuppet(id: string, heightLu: number): PuppetDef {
+  return {
+    id,
+    kind: 'sprite',
+    rig: 'sprite',
+    age: null,
+    bones: [{ id: 'root', parent: null, x: 0, y: 0 }],
+    slots: [{ part: id, bone: 'root', z: 0 }],
+    palette: ICON_PALETTE,
+    heightLu,
+    anchors: { feet: { x: 0, y: 0 }, head: { x: 0, y: -heightLu / 2 }, muzzle: { x: 0, y: 0 }, hitCenter: { x: 0, y: 0 } },
+    motion: { family: 'sprite', attack: '', ability: '' },
+    impactAt: 0,
+  };
+}
+
+/** Every signature icon as a one-part sprite visual (the manifest's `icon.*` entries; the gallery and the UI's chips). */
+export const SIGNATURE_ICON_PUPPETS: readonly PuppetDef[] = [
+  ...SIG_FORMATION_GLYPHS.map((g) => iconPuppet(`icon.formation.${g}`, 18)),
+  iconPuppet('icon.state.charging', 18),
+  iconPuppet('icon.state.aiming', 18),
+  iconPuppet('icon.raid', 18),
+];
+
+/** The parts the custom players draw themselves (the colour-rule test rasterises them). */
+export const SIGNATURE_PARTS: readonly string[] = [
+  'fx.sig.p.burst',
+  'fx.sig.p.crack',
+  'fx.sig.p.shard',
+  'fx.sig.p.shieldFace',
+  'fx.sig.p.skid',
+  'fx.sig.p.bracket',
+  'fx.sig.p.shout',
+  'fx.sig.p.shieldPip',
+  ...SIG_FORMATION_GLYPHS.map(formationGlyphPart),
+  ...SIG_STATE_ICONS.map(stateIconPart),
+];
+
+// ---------------------------------------------------------------------------------------------
+// Motes: sprites a custom player moves itself; `world` ones stay where they were spawned while the effect's root
+// follows its unit (dust kicked up behind a runner stays on the ground it was kicked from)
+
+interface Mote {
+  s: Sprite;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  g: number;
+  drag: number;
+  age: number;
+  life: number;
+  s0: number;
+  s1: number;
+  /** Vertical squash of the scale (flat streaks, ground dust). */
+  sy: number;
+  a0: number;
+  a1: number;
+  spin: number;
+  rot: number;
+  world: boolean;
+  /** Fade in over this share of the life (0: start at a0). */
+  inShare: number;
+}
+
+class Motes {
+  private readonly list: Mote[] = [];
+  private rootX: number;
+  private rootY: number;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const r = ctx.layer.parent;
+    this.rootX = r?.x ?? 0;
+    this.rootY = r?.y ?? 0;
+  }
+
+  get empty(): boolean {
+    return this.list.length === 0;
+  }
+
+  add(sprite: string, m: Partial<Omit<Mote, 's' | 'age'>> & { life: number }, tint: number = WHITE, add = false): void {
+    const s = this.ctx.sprite(sprite);
+    s.tint = tint;
+    if (add) s.blendMode = 'add';
+    this.ctx.layer.addChild(s);
+    const mote: Mote = { s, x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0, age: 0, s0: 1, s1: 1, sy: 1, a0: 1, a1: 0, spin: 0, rot: 0, world: false, inShare: 0, ...m };
+    this.list.push(mote);
+    this.place(mote);
+  }
+
+  update(dtMs: number): void {
+    // world motes stay put while the root follows its unit: undo the root's move (in the layer's scale)
+    const r = this.ctx.layer.parent;
+    const k = this.ctx.layer.scale.x || 1;
+    const rx = r?.x ?? 0;
+    const ry = r?.y ?? 0;
+    const dx = (rx - this.rootX) / k;
+    const dy = (ry - this.rootY) / k;
+    this.rootX = rx;
+    this.rootY = ry;
+    const dt = dtMs / 1000;
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const m = this.list[i] as Mote;
+      m.age += dtMs;
+      if (m.age >= m.life) {
+        m.s.destroy();
+        this.list.splice(i, 1);
+        continue;
+      }
+      if (m.world) {
+        m.x -= dx;
+        m.y -= dy;
+      }
+      if (m.drag) {
+        const f = Math.max(0, 1 - m.drag * dt);
+        m.vx *= f;
+        m.vy *= f;
+      }
+      m.vy += m.g * dt;
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      m.rot += m.spin * dt;
+      this.place(m);
+    }
+  }
+
+  private place(m: Mote): void {
+    const u = m.life > 0 ? Math.min(1, m.age / m.life) : 1;
+    const sc = m.s0 + (m.s1 - m.s0) * u;
+    m.s.position.set(m.x, m.y);
+    m.s.scale.set(sc, sc * m.sy);
+    m.s.rotation = m.rot;
+    const fadeIn = m.inShare > 0 && u < m.inShare ? u / m.inShare : 1;
+    m.s.alpha = Math.max(0, (m.a0 + (m.a1 - m.a0) * u * u) * fadeIn);
+  }
+
+  destroy(): void {
+    for (const m of this.list) m.s.destroy();
+    this.list.length = 0;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.momentum_trail and fx.raider_trail (custom: speed lines on the body, dust left on the ground)
+
+/** A kick every this many ms while the trail runs (Lite: every other one, without dust). */
+const TRAIL_KICK_MS = 55;
+
+class TrailFx implements CustomFx {
+  private t = 0;
+  private acc = 0;
+  private n = 0;
+  private readonly motes: Motes;
+  private readonly dir: 1 | -1;
+  private readonly k: number;
+  private readonly h: number;
+  private readonly lite: boolean;
+  private readonly dur: number;
+  private readonly off: boolean;
+
+  constructor(
+    private readonly ctx: CustomFxContext,
+    private readonly raider: boolean,
+  ) {
+    const o = ctx.o;
+    const size = code(o, 'size', SIG_SIZES.length);
+    this.dir = dirOf(o);
+    this.k = SIZE_K[size] ?? 1;
+    this.h = SIZE_H[size] ?? 62;
+    this.lite = flag(o, 'lite');
+    // Reduce motion drops trails (A18.17.1): the pose and the icon tell it
+    this.off = flag(o, 'reduce');
+    this.dur = Math.max(0, o['durationMs'] ?? (raider ? 320 : 300));
+    this.motes = new Motes(ctx);
+    if (!this.off) this.kick();
+  }
+
+  get done(): boolean {
+    return this.off || (this.t >= this.dur && this.motes.empty);
+  }
+
+  update(dtMs: number): void {
+    if (this.off) return;
+    this.t += dtMs;
+    if (this.t < this.dur) {
+      this.acc += dtMs;
+      while (this.acc >= TRAIL_KICK_MS) {
+        this.acc -= TRAIL_KICK_MS;
+        this.kick();
+      }
+    }
+    this.motes.update(dtMs);
+  }
+
+  private kick(): void {
+    const r = this.ctx.rng;
+    const d = this.dir;
+    const n = this.n++;
+    const lite = this.lite;
+    // speed lines stream off the back of the body (they ride with it, sliding back as they fade)
+    if (!lite || n % 2 === 0) {
+      const lanes = this.raider ? [0.32, 0.5, 0.7] : [0.28, 0.46, 0.64, 0.8];
+      const lane = lanes[n % lanes.length] ?? 0.5;
+      const len = (this.raider ? 2.6 : 3.2) + r.next() * 1.4;
+      this.motes.add(
+        'fx.p.beam',
+        {
+          x: -d * (this.h * (this.raider ? 0.22 : 0.34) + r.next() * 8),
+          y: -this.h * lane + (r.next() - 0.5) * 4,
+          vx: -d * (150 + r.next() * 70),
+          life: 150 + r.next() * 80,
+          s0: len,
+          s1: len * 1.3,
+          sy: 0.11 + r.next() * 0.06,
+          a0: this.raider ? 0.75 : 0.62,
+          a1: 0,
+          rot: d < 0 ? Math.PI : 0,
+          inShare: 0.15,
+        },
+        CREAM,
+      );
+    }
+    if (lite) return;
+    // dust kicked up from the feet stays where it was kicked
+    this.motes.add(
+      'fx.p.dust',
+      {
+        x: -d * (4 + r.next() * 10) * this.k,
+        y: -1 - r.next() * 3,
+        vx: -d * (12 + r.next() * 26),
+        vy: -(10 + r.next() * 22),
+        drag: 1.6,
+        g: -8,
+        life: 360 + r.next() * 180,
+        s0: (0.45 + r.next() * 0.2) * this.k,
+        s1: (1.15 + r.next() * 0.35) * this.k,
+        sy: 0.8,
+        a0: 0.72,
+        a1: 0,
+        spin: (r.next() - 0.5) * 1.2,
+        world: true,
+        inShare: 0.1,
+      },
+      DUST,
+    );
+    // now and then a clod flicks up
+    if (!this.raider && n % 3 === 1) {
+      this.motes.add(
+        'fx.p.clod',
+        { x: -d * 3 * this.k, y: -2, vx: -d * (35 + r.next() * 45), vy: -(70 + r.next() * 50), g: 640, life: 360, s0: 0.85 * this.k, s1: 0.7 * this.k, a0: 1, a1: 0.4, spin: (r.next() - 0.5) * 14, world: true },
+        WHITE,
+      );
+    }
+  }
+
+  destroy(): void {
+    this.motes.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.charge_hit
+
+export function chargeHitRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  const n = (base: number): number => Math.max(1, Math.round(base * (lite ? 0.5 : 1)));
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.flash', life: 95, jitter: { r: 22, s: [0.92, 1.08] }, keys: [{ t: 0, sx: 0.5 * s, sy: 0.5 * s, a: 1 }, { t: 0.28, sx: 1.55 * s, sy: 1.55 * s, a: 1 }, { t: 1, sx: 1.75 * s, sy: 1.75 * s, a: 0 }], tint: WHITE },
+    { sprite: 'fx.sig.p.burst', life: 210, jitter: { r: 20 }, keys: [{ t: 0, sx: 0.55 * s, sy: 0.55 * s, a: 1 }, { t: 0.35, sx: 1.2 * s, sy: 1.2 * s, a: 0.95 }, { t: 1, sx: 1.55 * s, sy: 1.55 * s, a: 0 }], tint: CREAM },
+    k.ring(2.5 * s, 230, CREAM, 0.9),
+  ];
+  if (!lite) sprites.unshift(k.bloom(1.5 * s, 200, 0xfff0d8, 0.55));
+  if (!lite) sprites.push({ ...k.ring(3.4 * s, 300, 0xf4ecdc, 0.42), delay: 45 });
+  const particles: ParticleSpec[] = [
+    // dust and pebbles thrown along the blow
+    { ...k.dust(n(5), 0.95 * s), angle: [-42, 8], speed: [90 * v, 200 * v], drag: 2.4, gravity: -10, life: [320, 480] },
+    { ...k.sparks(n(4), [160 * s * v, 300 * s * v], 'fx.p.spark', [-75, 12]), gravity: 380 },
+  ];
+  if (!reduce) particles.push({ ...k.chunks(n(3), 'fx.p.rock'), tint: 0x8e867c, scale: [0.6, 0.5], speed: [100, 200], angle: [-78, -14], life: [360, 500] });
+  return { id: `fx.charge_hit/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.cover_glance and fx.shield_glance (the tick and flash as a recipe; the shot flipping off is custom)
+
+/** What flips off the shield by `shot` (arrow, javelin, stone, other) and how big. */
+const FLIP_PARTS: readonly (readonly [string, number])[] = [
+  ['fx.p.stuckArrow', 0.85],
+  ['fx.p.stuckJavelin', 0.7],
+  ['proj.rock', 1.0],
+  ['fx.p.splinter', 1.0],
+];
+
+export function glanceRecipe(k: FxKit, mat: number, lite: boolean, reduce: boolean, legion: boolean): FxRecipe {
+  const name = SIG_MATS[mat] ?? 'wood';
+  const metal = name === 'bronze' || name === 'metal';
+  const s = legion ? 1.12 : 1;
+  const v = reduce ? 0.6 : 1;
+  const sprites: SpriteSpec[] = [
+    // the shield face lights where it took the shot (the flash faces the shooter: the player plays it mirrored)
+    { sprite: 'fx.sig.p.shieldFace', life: 170, keys: [{ t: 0, x: -1, sx: 0.85 * s, sy: 0.85 * s, a: 0.9 }, { t: 1, x: -2, sx: 1.1 * s, sy: 1.1 * s, a: 0 }], tint: WHITE },
+    { sprite: 'fx.p.flash', life: 60, jitter: { r: 30 }, keys: [{ t: 0, sx: 0.3 * s, sy: 0.3 * s, a: 1 }, { t: 0.4, sx: 0.8 * s, sy: 0.8 * s, a: 1 }, { t: 1, sx: 0.9 * s, sy: 0.9 * s, a: 0 }], tint: WHITE },
+    k.ring((metal ? 0.95 : 0.8) * s, metal ? 140 : 170, metal ? WHITE : 0xf4ecdc, 0.85),
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    // sparks (bronze, steel) or chips (hide, wood) fan back toward the shooter and up (the recipe plays facing the shooter)
+    if (metal) particles.push({ ...k.sparks(4, [140 * v, 250 * v], 'fx.p.spark', [-85, -15]), gravity: 460, life: [140, 260] });
+    else if (name === 'hide') particles.push({ ...k.dust(2, 0.45), tint: 0xd6ccbc, angle: [-80, -25], speed: [40 * v, 80 * v], life: [220, 360] });
+    else {
+      // wood chips (the splinter's own pale wood) or stone grit
+      const chip = name === 'stone' ? 'fx.p.chunk' : 'fx.p.splinter';
+      particles.push({ ...k.chunks(2, chip), speed: [70 * v, 130 * v], angle: [-80, -25], gravity: 820, scale: [0.75, 0.65], life: [260, 400], spin: reduce ? [0, 0] : [-560, 560] });
+    }
+  }
+  return { id: `fx.${legion ? 'shield' : 'cover'}_glance/${name}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
+}
+
+/** The shot that glanced off: it flips back up toward the shooter, spinning, and falls away. */
+class FlipFx implements CustomFx {
+  private t = 0;
+  private readonly s: Sprite;
+  private x = 0;
+  private y = 0;
+  private readonly vx: number;
+  private vy: number;
+  private readonly spin: number;
+  private rot: number;
+  done = false;
+
+  constructor(ctx: CustomFxContext, dir: 1 | -1, shot: number, reduce: boolean) {
+    const [id, k] = FLIP_PARTS[shot] ?? FLIP_PARTS[0] ?? ['fx.p.stuckArrow', 0.85];
+    const r = ctx.rng;
+    const v = reduce ? 0.55 : 1;
+    this.s = ctx.sprite(id);
+    // the shaft trails its buried head along the shot (the part's shaft runs along -x)
+    this.s.scale.set(k * dir, k);
+    ctx.layer.addChild(this.s);
+    // back toward the shooter (against the shot) and up
+    this.vx = -dir * (55 + r.next() * 55) * v;
+    this.vy = -(95 + r.next() * 55) * v;
+    this.spin = reduce ? -dir * 2 : -dir * (10 + r.next() * 8);
+    this.rot = -dir * 0.3;
+    this.place();
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const dt = dtMs / 1000;
+    this.vy += 720 * dt;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.rot += this.spin * dt;
+    this.place();
+    if (this.t >= 430) {
+      this.s.visible = false;
+      this.done = true;
+    }
+  }
+
+  private place(): void {
+    this.s.position.set(this.x, this.y);
+    this.s.rotation = this.rot;
+    this.s.alpha = this.t < 260 ? 1 : Math.max(0, 1 - (this.t - 260) / 170);
+  }
+
+  destroy(): void {
+    this.s.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.cover_arc (custom: a sweep of short segments along a dome from the shield back over the covered troops)
+
+/** The arc's segments (Lite: the core line only, no team glow). */
+const ARC_SEGMENTS = 10;
+
+interface ArcSeg {
+  core: Sprite;
+  glow: Sprite | null;
+  /** When the sweep reaches it (ms). */
+  at: number;
+}
+
+/** Peak alphas of the arc's cream core and its team glow. */
+const ARC_CORE_A = 0.78;
+const ARC_GLOW_A = 0.36;
+
+class CoverArcFx implements CustomFx {
+  private t = 0;
+  private readonly segs: ArcSeg[] = [];
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    const dir = dirOf(o);
+    const lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    const len = Math.max(30, Math.min(140, o['length'] ?? 60)) + 12;
+    const team = ctx.teamColor(o['side'] ?? 0);
+    // a quadratic dome from the shield's top (0, -18) over the heads to behind the last covered troop
+    const p0 = { x: 0, y: -18 };
+    const p1 = { x: -dir * len * 0.42, y: -66 };
+    const p2 = { x: -dir * len, y: 6 };
+    const at = (u: number): { x: number; y: number } => ({
+      x: (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * p1.x + u * u * p2.x,
+      y: (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * p1.y + u * u * p2.y,
+    });
+    for (let i = 0; i < ARC_SEGMENTS; i++) {
+      const a = at(i / ARC_SEGMENTS);
+      const b = at((i + 0.82) / ARC_SEGMENTS);
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const l = Math.hypot(b.x - a.x, b.y - a.y);
+      const mk = (w: number, tint: number): Sprite => {
+        const s = ctx.sprite('fx.p.beam');
+        s.anchor.set(0, 0.5);
+        s.position.set(a.x, a.y);
+        s.rotation = ang;
+        s.scale.set(l / 10, w / 4);
+        s.tint = tint;
+        s.alpha = 0;
+        s.visible = false;
+        ctx.layer.addChild(s);
+        return s;
+      };
+      const glow = lite ? null : mk(5.2, team);
+      const core = mk(1.5, CREAM);
+      this.segs.push({ core, glow, at: this.reduce ? 0 : i * 11 });
+    }
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    // the sweep runs from the shield back over the troops in about 110 ms, holds, and fades by 380 ms
+    const fadeFrom = 150;
+    const end = 380;
+    const fade = this.t <= fadeFrom ? 1 : Math.max(0, 1 - (this.t - fadeFrom) / (end - fadeFrom));
+    for (const s of this.segs) {
+      const on = this.t >= s.at && fade > 0;
+      const pop = on ? Math.min(1, (this.t - s.at) / 50) : 0;
+      s.core.visible = on;
+      s.core.alpha = ARC_CORE_A * pop * fade;
+      if (s.glow) {
+        s.glow.visible = on;
+        s.glow.alpha = ARC_GLOW_A * pop * fade;
+      }
+    }
+    if (this.t >= end) this.done = true;
+  }
+
+  destroy(): void {
+    for (const s of this.segs) {
+      s.core.destroy();
+      s.glow?.destroy();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.hardened_clink
+
+export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = [0.85, 1, 1.12, 1.2][tier] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  const sprites: SpriteSpec[] = [
+    // a dull grey-white tink (smaller and greyer than a contact spark: the blow did not get through)
+    { sprite: 'fx.p.glint', life: 95, jitter: { r: 25 }, keys: [{ t: 0, sx: 0.22 * s, sy: 0.22 * s, a: 1 }, { t: 0.35, sx: 0.5 * s, sy: 0.5 * s, a: 1 }, { t: 1, sx: 0.56 * s, sy: 0.56 * s, a: 0 }], tint: 0xe9e5dc },
+    k.ring(0.78 * s, 130, 0xd6d0c4, 0.85),
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    if (hide) {
+      particles.push({ ...k.dust(2, 0.5 * s), tint: 0xbdb3a2, angle: [-205, -125], speed: [28 * v, 62 * v], life: [260, 420] });
+      particles.push({ ...k.chunks(1, 'fx.p.chunk'), tint: 0x9a9288, scale: [0.45, 0.4], speed: [60 * v, 110 * v], angle: [-200, -140], gravity: 760, life: [260, 380], spin: reduce ? [0, 0] : [-300, 300] });
+    } else {
+      // a few slow, short sparks bouncing back: a clink, not a clang
+      particles.push({ ...k.sparks(3, [70 * v, 135 * v], 'fx.p.spark', [-205, -138]), tint: 0xeeeae2, gravity: 520, life: [130, 230] });
+    }
+  }
+  return { id: `fx.hardened_clink/${hide ? 'hide' : 'metal'}/${tier}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 380, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.shatter
+
+export function shatterRecipe(k: FxKit, mat: number, pop: boolean, size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  const n = (base: number): number => Math.max(1, Math.round(base * (lite ? 0.5 : 1)));
+  const tint = MAT_TINT[mat] ?? 0xb39c7e;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.flash', life: 70, jitter: { r: 30 }, keys: [{ t: 0, sx: 0.45 * s, sy: 0.45 * s, a: 1 }, { t: 0.35, sx: 1.2 * s, sy: 1.2 * s, a: 1 }, { t: 1, sx: 1.3 * s, sy: 1.3 * s, a: 0 }], tint: WHITE },
+    { sprite: 'fx.sig.p.crack', life: 170, jitter: { r: 40 }, keys: [{ t: 0, sx: 0.6 * s, sy: 0.6 * s, a: 1 }, { t: 0.3, sx: 1.15 * s, sy: 1.15 * s, a: 1 }, { t: 1, sx: 1.25 * s, sy: 1.25 * s, a: 0 }], tint: 0xf8f2e6 },
+    k.ring(1.6 * s, 200, CREAM, 0.8),
+  ];
+  if (pop) sprites.push({ sprite: 'fx.p.bubble', life: 160, keys: [{ t: 0, sx: 1.5 * s, sy: 1.5 * s, a: 0.95 }, { t: 1, sx: 2.4 * s, sy: 2.4 * s, a: 0 }], tint: 0xe6f6fa });
+  const particles: ParticleSpec[] = [
+    // the shield's shards fly along the blow, spinning, and fall
+    { sprite: 'fx.sig.p.shard', count: n(6), life: [420, 680], speed: [120 * s * v, 240 * s * v], angle: [-82, 12], spread: 3, gravity: 760, scale: [1.15 * s, 0.95 * s], alpha: [1, 0.25], spin: reduce ? [-90, 90] : [-760, 760], tint },
+    { ...k.dust(n(2), 0.7 * s), angle: [-150, -30], speed: [30 * v, 80 * v] },
+  ];
+  if (pop) particles.push({ sprite: 'fx.p.shard', count: n(6), life: [240, 400], speed: [80 * v, 170 * v], angle: [-180, 180], spread: 4 * s, gravity: 180, scale: [1, 0.5], alpha: [1, 0], spin: reduce ? [0, 0] : [-360, 360], tint: 0xeef8fc });
+  return { id: `fx.shatter/${SIG_MATS[mat] ?? 'wood'}${pop ? '/pop' : ''}/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 700, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.aim_line (the target's reticle: four brackets closing in over the aim)
+
+/** The reticle's corners in turn: top-left, top-right, bottom-right, bottom-left. */
+const RETICLE_CORNERS: readonly (readonly [number, number])[] = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+];
+
+class AimReticleFx implements CustomFx {
+  private t = 0;
+  private readonly corners: Sprite[] = [];
+  private readonly dur: number;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(200, o['durationMs'] ?? 1400);
+    this.reduce = flag(o, 'reduce');
+    const tint = o['side'] !== undefined ? mixRgb(ctx.teamColor(o['side']), WHITE, 0.35) : WHITE;
+    for (let i = 0; i < 4; i++) {
+      const s = ctx.sprite('fx.sig.p.bracket');
+      s.tint = tint;
+      ctx.layer.addChild(s);
+      this.corners.push(s);
+    }
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const u = Math.min(1, this.t / this.dur);
+    // closes from 1.9x to 1x (ease-out), turning 45 degrees into place; locks with a short squeeze at the end
+    const e = 1 - (1 - u) * (1 - u) * (1 - u);
+    const lockT = this.t - this.dur;
+    const squeeze = lockT > 0 ? 1 - 0.18 * Math.sin(Math.min(1, lockT / 120) * Math.PI) : 1;
+    const r = (7 + 6.5 * (1 - e)) * squeeze;
+    const turn = this.reduce ? 0 : ((1 - e) * Math.PI) / 4;
+    const alpha = lockT > 0 ? Math.max(0, 1 - lockT / 140) : 0.35 + 0.6 * Math.min(1, u * 1.6);
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    for (let i = 0; i < 4; i++) {
+      const s = this.corners[i] as Sprite;
+      // the corners of a square (top-left, top-right, bottom-right, bottom-left), each bracket turned a quarter more,
+      // so its arms run along the square's sides; the whole reticle turns into place as it closes
+      const [bx, by] = RETICLE_CORNERS[i] ?? [1, 1];
+      const cx = bx * r;
+      const cy = by * r;
+      s.position.set(cx * cos - cy * sin, cx * sin + cy * cos);
+      s.rotation = (i * Math.PI) / 2 + turn;
+      s.alpha = alpha;
+    }
+    if (lockT >= 140) {
+      for (const s of this.corners) s.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    for (const s of this.corners) s.destroy();
+  }
+}
+
+/** `a` toward `b` by `t` (0..1), per channel. */
+function mixRgb(a: number, b: number, t: number): number {
+  const ch = (shift: number): number => {
+    const x = (a >> shift) & 0xff;
+    const y = (b >> shift) & 0xff;
+    return Math.round(x + (y - x) * t) & 0xff;
+  };
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.shove_dust
+
+export function shoveDustRecipe(k: FxKit, size: number, distance: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  const n = (base: number): number => Math.max(1, Math.round(base * (lite ? 0.5 : 1)));
+  const d = Math.max(8, Math.min(40, distance));
+  const sprites: SpriteSpec[] = [
+    // two furrows growing along the slide, then fading
+    { sprite: 'fx.sig.p.skid', life: 420, keys: [{ t: 0, y: 1, sx: 0.15, sy: 1.1 * s, a: 0.55 }, { t: 0.5, sx: d / 10, sy: 1.1 * s, a: 0.5 }, { t: 1, sx: d / 10, sy: 1.1 * s, a: 0 }], tint: EARTH },
+    { ...k.ring(1.9 * s, 260, 0xf4ecdc, 0.24) },
+  ];
+  const particles: ParticleSpec[] = [];
+  particles.push({ ...k.dust(n(5), 0.85 * s), angle: [-24, -3], speed: [70 * v, 150 * v], drag: 2.8, gravity: -6, spread: 2.5, life: [360, 560] });
+  if (!lite) particles.push({ ...k.dust(2, 0.6 * s), angle: [-178, -160], speed: [40 * v, 80 * v], drag: 3, life: [300, 460] });
+  if (!lite && !reduce) particles.push({ sprite: 'fx.p.clod', count: 2, life: [320, 460], speed: [60, 120], angle: [-60, -20], gravity: 700, scale: [0.85, 0.7], alpha: [1, 0.3], spin: [-500, 500] });
+  return { id: `fx.shove_dust/${SIG_SIZES[size] ?? 'm'}/${Math.round(d)}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 560, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.war_cry_ring (the ground ring and motes at the feet; the shout at the head)
+
+const WAR_CRY_TINT: readonly number[] = [STEEL, MINT_PALE, GOLD_PALE];
+/** The radius is quantized to this (lu) for the recipe cache. */
+const RADIUS_STEP = 10;
+
+export function warCryRingRecipe(k: FxKit, variant: number, radius: number, lite: boolean, reduce: boolean): FxRecipe {
+  const tint = WAR_CRY_TINT[variant] ?? STEEL;
+  const r = Math.max(60, Math.min(260, Math.round(radius / RADIUS_STEP) * RADIUS_STEP));
+  const v = reduce ? 0.6 : 1;
+  const flat = 0.28;
+  const sprites: SpriteSpec[] = [
+    // the call rolls out along the ground to its radius (`fx.p.ring` is 10 lu: the scale is radius / 10)
+    { sprite: 'fx.p.ringThick', life: 600, keys: [{ t: 0, sx: 0.12 * (r / 10), sy: 0.12 * (r / 10) * flat, a: 0.9 }, { t: 0.62, sx: 0.96 * (r / 10), sy: 0.96 * (r / 10) * flat, a: 0.55 }, { t: 1, sx: 1.04 * (r / 10), sy: 1.04 * (r / 10) * flat, a: 0 }], tint },
+    k.flash(1.3, tint, 130),
+  ];
+  if (!lite) sprites.push({ sprite: 'fx.p.ring', life: 520, delay: 70, keys: [{ t: 0, sx: 0.1 * (r / 10), sy: 0.1 * (r / 10) * flat, a: 0.75 }, { t: 1, sx: 0.9 * (r / 10), sy: 0.9 * (r / 10) * flat, a: 0 }], tint: 'team' });
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    const name = SIG_WAR_CRIES[variant] ?? 'shield';
+    if (name === 'speed') {
+      // chevrons skating out along the ground both ways
+      particles.push({ sprite: 'fx.p.wedge', count: 4, life: [380, 520], speed: [r * 0.9 * v, r * 1.25 * v], angle: [-8, 8], box: [6, 2], drag: 1.6, scale: [0.9, 0.6], alpha: [0.9, 0], align: true, tint });
+      particles.push({ sprite: 'fx.p.wedge', count: 4, life: [380, 520], speed: [r * 0.9 * v, r * 1.25 * v], angle: [172, 188], box: [6, 2], drag: 1.6, scale: [0.9, 0.6], alpha: [0.9, 0], align: true, tint });
+    } else if (name === 'damage') {
+      particles.push({ ...k.sparks(8, [90 * v, 170 * v], 'fx.p.spark', [-150, -30]), tint, gravity: 120, life: [260, 460], box: [r * 0.35, 4] });
+    } else {
+      particles.push({ sprite: 'fx.sig.p.shieldPip', count: 5, life: [460, 700], speed: [30 * v, 60 * v], angle: [-110, -70], box: [r * 0.3, 3], gravity: -30, scale: [0.4, 1.0], alpha: [1, 0], spin: reduce ? [0, 0] : [-40, 40], tint });
+    }
+    particles.push({ ...k.dust(4, 0.8), box: [r * 0.25, 2], angle: [-170, -10], speed: [20 * v, 60 * v], tint: 0xeae0cc });
+  }
+  return { id: `fx.war_cry_ring/${SIG_WAR_CRIES[variant] ?? 'shield'}/${r}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 720, sprites, particles };
+}
+
+export function warCryShoutRecipe(variant: number, lite: boolean, reduce: boolean): FxRecipe {
+  const tint = WAR_CRY_TINT[variant] ?? STEEL;
+  const arcs = lite ? 2 : 3;
+  const sprites: SpriteSpec[] = [];
+  for (let i = 0; i < arcs; i++) {
+    for (const side of [1, -1]) {
+      sprites.push({
+        sprite: 'fx.sig.p.shout',
+        life: 360,
+        delay: i * 70,
+        keys: [
+          { t: 0, x: side * 4, sx: side * 0.55, sy: 0.55, a: 0.95 },
+          { t: 1, x: side * (reduce ? 10 : 18), sx: side * 1.25, sy: 1.25, a: 0 },
+        ],
+        tint,
+      });
+    }
+  }
+  return { id: `fx.war_cry_shout/${SIG_WAR_CRIES[variant] ?? 'shield'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 520, sprites };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.tortoise_lock
+
+export function tortoiseLockRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const v = reduce ? 0.5 : 1;
+  const sprites: SpriteSpec[] = [
+    // the clack along the shield tops
+    { sprite: 'fx.p.beam', life: 110, keys: [{ t: 0, x: -10, y: -44, sx: 0.4, sy: 0.4, a: 0.95 }, { t: 0.4, x: -10, y: -44, sx: 2.0, sy: 0.45, a: 0.95 }, { t: 1, x: -10, y: -44, sx: 2.2, sy: 0.3, a: 0 }], tint: WHITE },
+    { ...k.ring(1.7, 260, 0xf4ecdc, 0.26) },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    // the slam's dust at the shield feet, rolling out both ways
+    particles.push({ ...k.dust(3, 0.75), angle: [-12, -2], speed: [55 * v, 110 * v], drag: 3, gravity: -4, life: [320, 480] });
+    particles.push({ ...k.dust(3, 0.75), angle: [-178, -168], speed: [55 * v, 110 * v], drag: 3, gravity: -4, life: [320, 480] });
+  }
+  return { id: `fx.tortoise_lock${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 480, sprites, particles };
+}
+
+/** Plays a nested recipe after `delayMs` (the lock's ripple along the shell, 0-120 ms). */
+class DelayedFx implements CustomFx {
+  private t = 0;
+  private started = false;
+  done = false;
+
+  constructor(
+    private readonly ctx: CustomFxContext,
+    private readonly recipe: FxRecipe,
+    private readonly delayMs: number,
+  ) {
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    if (!this.started && this.t >= this.delayMs) {
+      this.started = true;
+      this.ctx.play(this.recipe, 0, 0);
+      this.done = true;
+    }
+  }
+
+  destroy(): void {}
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.plunder_coins (a UI cue: coins are exempt from the lane colour rule, like fx.coin)
+
+export const PLUNDER_COINS: FxRecipe = {
+  id: 'fx.plunder_coins',
+  durationMs: 760,
+  exemptColorRule: true,
+  sprites: [
+    { sprite: 'fx.p.glint', life: 260, keys: [{ t: 0, y: -12, sx: 0.3, sy: 0.3, a: 0 }, { t: 0.3, y: -14, sx: 1.2, sy: 1.2, a: 1, r: 30 }, { t: 1, y: -16, sx: 0.5, sy: 0.5, a: 0, r: 70 }], tint: 0xfff2c4, blendAdd: true },
+  ],
+  particles: [
+    { sprite: 'fx.p.coin', count: 4, life: [520, 720], speed: [100, 180], angle: [-128, -52], spread: 4, gravity: 560, scale: [1.35, 1.15], alpha: [1, 0.15], spin: [-420, 420] },
+    { sprite: 'fx.p.xp', count: 5, life: [380, 600], speed: [30, 80], angle: [-150, -30], spread: 8, scale: [1, 0.3], alpha: [1, 0], tint: 0xfff0b8, blendAdd: true },
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------
+// fx.formation_band, fx.formation_glyph and fx.state_icon (custom loops; the view places, scales and ends them)
+
+class BandFx implements CustomFx {
+  private t = 0;
+  private readonly band: Sprite;
+  private readonly rim: Sprite;
+  private readonly dur: number;
+  private readonly out: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(1, o['durationMs'] ?? 600_000);
+    this.out = flag(o, 'out');
+    this.reduce = flag(o, 'reduce');
+    const team = ctx.teamColor(o['side'] ?? 0);
+    this.band = ctx.sprite('fx.sig.p.band');
+    this.band.tint = team;
+    this.rim = ctx.sprite('fx.sig.p.bandRim');
+    this.rim.tint = mixRgb(team, WHITE, 0.45);
+    ctx.layer.addChild(this.band, this.rim);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let a: number;
+    let sx: number;
+    if (this.out) {
+      const u = Math.min(1, this.t / 220);
+      a = 1 - u;
+      sx = 1 - 0.12 * u;
+      if (u >= 1) this.done = true;
+    } else {
+      // the band draws out from the middle as the troops lock (ease-out-back; Reduce motion: a fade)
+      const u = Math.min(1, this.t / 240);
+      a = Math.min(1, this.t / 140);
+      sx = this.reduce ? 1 : easeOutBack(u, 1.4) * 0.6 + 0.4;
+      if (this.t >= this.dur) this.done = true;
+    }
+    this.band.scale.set(sx, 1);
+    this.rim.scale.set(sx, 1);
+    this.band.alpha = 0.95 * a;
+    this.rim.alpha = 0.42 * a;
+  }
+
+  destroy(): void {
+    this.band.destroy();
+    this.rim.destroy();
+  }
+}
+
+function easeOutBack(u: number, s = 1.70158): number {
+  const x = u - 1;
+  return 1 + (s + 1) * x * x * x + s * x * x;
+}
+
+/** A glyph or state pip: the team plate and the white glyph popping in (0 -> 1.18 -> 1), or out with `out: 1`. */
+class GlyphFx implements CustomFx {
+  private t = 0;
+  private readonly plate: Sprite;
+  private readonly glyph: Sprite;
+  private readonly dur: number;
+  private readonly out: boolean;
+  private readonly reduce: boolean;
+  private readonly nudge: boolean;
+  private readonly dir: 1 | -1;
+  done = false;
+
+  constructor(ctx: CustomFxContext, glyphPart: string, nudge: boolean) {
+    const o = ctx.o;
+    this.dur = Math.max(1, o['durationMs'] ?? 600_000);
+    this.out = flag(o, 'out');
+    this.reduce = flag(o, 'reduce');
+    this.nudge = nudge && !this.reduce;
+    // a glyph that points (the chevrons, the arrowhead, the raid's arrow) faces the enemy
+    this.dir = dirOf(o);
+    this.plate = ctx.sprite('fx.sig.p.plate');
+    this.plate.tint = ctx.teamColor(o['side'] ?? 0);
+    this.glyph = ctx.sprite(glyphPart);
+    ctx.layer.addChild(this.plate, this.glyph);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let k: number;
+    let a: number;
+    if (this.out) {
+      const u = Math.min(1, this.t / 160);
+      k = 1 - 0.4 * u;
+      a = 1 - u;
+      if (u >= 1) this.done = true;
+    } else {
+      const u = Math.min(1, this.t / 220);
+      k = this.reduce ? 1 : u < 0.6 ? 1.18 * easeOut(u / 0.6) : 1.18 - 0.18 * easeOut((u - 0.6) / 0.4);
+      a = this.reduce ? Math.min(1, this.t / 150) : Math.min(1, this.t / 60);
+      if (this.t >= this.dur) this.done = true;
+    }
+    // the charging chevrons lean forward at 3 Hz, a small nudge (no flashing)
+    const nx = this.nudge && !this.out && this.t > 220 ? Math.max(0, Math.sin(((this.t - 220) / 333) * Math.PI * 2)) * 1.1 : 0;
+    this.plate.scale.set(k);
+    this.glyph.scale.set(k * this.dir, k);
+    this.glyph.position.set(nx * this.dir, 0);
+    this.plate.alpha = a;
+    this.glyph.alpha = a;
+  }
+
+  destroy(): void {
+    this.plate.destroy();
+    this.glyph.destroy();
+  }
+}
+
+function easeOut(u: number): number {
+  const x = Math.max(0, Math.min(1, u));
+  return 1 - (1 - x) * (1 - x);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The recipes
+
+/** Every concrete variant recipe the signature effects can play (the colour-rule test runs over them). */
+export function signatureVariantRecipes(k: FxKit): FxRecipe[] {
+  const out: FxRecipe[] = [];
+  for (const lite of [false, true]) {
+    for (const reduce of [false, true]) {
+      for (let size = 0; size < SIG_SIZES.length; size++) {
+        out.push(chargeHitRecipe(k, size, lite, reduce));
+        out.push(shoveDustRecipe(k, size, 20, lite, reduce));
+        for (let mat = 0; mat < SIG_MATS.length; mat++) for (const pop of [false, true]) out.push(shatterRecipe(k, mat, pop, size, lite, reduce));
+      }
+      for (let mat = 0; mat < SIG_MATS.length; mat++) out.push(glanceRecipe(k, mat, lite, reduce, false));
+      out.push(glanceRecipe(k, 2, lite, reduce, true));
+      for (let tier = 0; tier < 4; tier++) for (const hide of [false, true]) out.push(clinkRecipe(k, hide, tier, lite, reduce));
+      for (let v = 0; v < SIG_WAR_CRIES.length; v++) out.push(warCryRingRecipe(k, v, 200, lite, reduce), warCryShoutRecipe(v, lite, reduce));
+      out.push(tortoiseLockRecipe(k, lite, reduce));
+    }
+  }
+  return out;
+}
+
+/** The ids of the signature effects (PLAN section 6) plus the glyph and state-icon players. */
+export const SIGNATURE_FX_IDS = [
+  'fx.momentum_trail',
+  'fx.charge_hit',
+  'fx.cover_glance',
+  'fx.cover_arc',
+  'fx.hardened_clink',
+  'fx.shatter',
+  'fx.aim_line',
+  'fx.shove_dust',
+  'fx.war_cry_ring',
+  'fx.raider_trail',
+  'fx.plunder_coins',
+  'fx.formation_band',
+  'fx.shield_glance',
+  'fx.tortoise_lock',
+  'fx.formation_glyph',
+  'fx.state_icon',
+] as const;
+
+/**
+ * The signature recipes. Each one-shot is one complete effect sized by its options, so a multi-count emit draws it
+ * once (`maxInstances: 1`); the loops (trails, band, glyphs) are custom players the view ends.
+ */
+export function signatureFxRecipes(k: FxKit): FxRecipe[] {
+  const cache = new Map<string, FxRecipe>();
+  const cached = (key: string, make: () => FxRecipe): FxRecipe => {
+    let r = cache.get(key);
+    if (!r) {
+      r = make();
+      cache.set(key, r);
+    }
+    return r;
+  };
+  const motion = (o: Opts): [boolean, boolean] => [flag(o, 'lite'), flag(o, 'reduce')];
+  return [
+    { id: 'fx.momentum_trail', durationMs: 300, maxInstances: 1, custom: (ctx) => new TrailFx(ctx, false) },
+    {
+      id: 'fx.charge_hit',
+      durationMs: 420,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const size = code(ctx.o, 'size', SIG_SIZES.length);
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`charge|${size}|${lite}|${reduce}`, () => chargeHitRecipe(k, size, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.cover_glance',
+      durationMs: 430,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const mat = code(ctx.o, 'mat', SIG_MATS.length);
+        const [lite, reduce] = motion(ctx.o);
+        const dir = dirOf(ctx.o);
+        // the shield face lights toward the shooter: the recipe faces +x, so it plays against the shot
+        ctx.play(cached(`glance|${mat}|${lite}|${reduce}`, () => glanceRecipe(k, mat, lite, reduce, false)), 0, 0, { dir: -dir });
+        return new FlipFx(ctx, dir, code(ctx.o, 'shot', SIG_SHOTS.length), reduce);
+      },
+    },
+    {
+      id: 'fx.shield_glance',
+      durationMs: 430,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const dir = dirOf(ctx.o);
+        ctx.play(cached(`legion|${lite}|${reduce}`, () => glanceRecipe(k, 2, lite, reduce, true)), 0, 0, { dir: -dir });
+        // an arrow that sticks in the shield (the mapper's `stick`) does not flip off
+        return flag(ctx.o, 'stick') ? NOTHING : new FlipFx(ctx, dir, code(ctx.o, 'shot', SIG_SHOTS.length), reduce);
+      },
+    },
+    { id: 'fx.cover_arc', durationMs: 380, maxInstances: 1, custom: (ctx) => new CoverArcFx(ctx) },
+    {
+      id: 'fx.hardened_clink',
+      durationMs: 380,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const hide = code(ctx.o, 'mat', SIG_MATS.length) === 0;
+        const tier = code(ctx.o, 'tier', 4);
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`clink|${hide}|${tier}|${lite}|${reduce}`, () => clinkRecipe(k, hide, tier, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.shatter',
+      durationMs: 700,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const mat = code(ctx.o, 'mat', SIG_MATS.length);
+        const pop = flag(ctx.o, 'pop');
+        const size = code(ctx.o, 'size', SIG_SIZES.length);
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`shatter|${mat}|${pop}|${size}|${lite}|${reduce}`, () => shatterRecipe(k, mat, pop, size, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    { id: 'fx.aim_line', durationMs: 1400, maxInstances: 1, loops: true, custom: (ctx) => new AimReticleFx(ctx) },
+    {
+      id: 'fx.shove_dust',
+      durationMs: 560,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const size = code(ctx.o, 'size', SIG_SIZES.length);
+        const d = Math.round(Math.max(8, Math.min(40, ctx.o['distance'] ?? 20)) / 4) * 4;
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`shove|${size}|${d}|${lite}|${reduce}`, () => shoveDustRecipe(k, size, d, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.war_cry_ring',
+      durationMs: 720,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const variant = code(ctx.o, 'variant', SIG_WAR_CRIES.length);
+        const r = Math.max(60, Math.min(260, Math.round((ctx.o['radius'] ?? 190) / RADIUS_STEP) * RADIUS_STEP));
+        const head = Math.max(30, Math.min(220, ctx.o['heightLu'] ?? 64));
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`cry|${variant}|${r}|${lite}|${reduce}`, () => warCryRingRecipe(k, variant, r, lite, reduce)), 0, 0);
+        ctx.play(cached(`shout|${variant}|${lite}|${reduce}`, () => warCryShoutRecipe(variant, lite, reduce)), 0, -head * 0.86);
+        return NOTHING;
+      },
+    },
+    { id: 'fx.raider_trail', durationMs: 320, maxInstances: 1, custom: (ctx) => new TrailFx(ctx, true) },
+    PLUNDER_COINS,
+    { id: 'fx.formation_band', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new BandFx(ctx) },
+    {
+      id: 'fx.tortoise_lock',
+      durationMs: 600,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const recipe = cached(`lock|${lite}|${reduce}`, () => tortoiseLockRecipe(k, lite, reduce));
+        return new DelayedFx(ctx, recipe, Math.max(0, Math.min(200, ctx.o['delayMs'] ?? 0)));
+      },
+    },
+    {
+      id: 'fx.formation_glyph',
+      durationMs: 600_000,
+      maxInstances: 1,
+      loops: true,
+      custom: (ctx) => new GlyphFx(ctx, formationGlyphPart(SIG_FORMATION_GLYPHS[code(ctx.o, 'kind', SIG_FORMATION_GLYPHS.length)] ?? 'shield'), false),
+    },
+    {
+      id: 'fx.state_icon',
+      durationMs: 600_000,
+      maxInstances: 1,
+      loops: true,
+      custom: (ctx) => {
+        const kind = SIG_STATE_ICONS[code(ctx.o, 'kind', SIG_STATE_ICONS.length)] ?? 'charging';
+        return new GlyphFx(ctx, stateIconPart(kind), kind === 'charging');
+      },
+    },
+  ];
+}
