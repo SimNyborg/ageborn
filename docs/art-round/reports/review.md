@@ -102,9 +102,11 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     with a recorded exception** (accepted, `main-ipy06f` b74a86e). Boards `S/review/j5/boards-i2/`, scores
     `S/review/j5/scores/scores5.py`; job 4's raw frames deleted once boarded (the boards stay in `S/review/j4/boards/`).
   - **Item 3 (wave C's gate) done at 21:00: 37 items 3.07 -> 3.44, not passed by the number; recommended to ship with a
-    recorded exception.** The Modern classic's frame time is queued under `quiet.sh` (`j5/bin/run-i3ft.sh`, chain 5h).
-    Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/` (`*_before` live,
-    `*_after` a2231fa; kept for a follow-up, delete once wave C is closed); boards `S/review/j5/boards-i3/`; Customize
+    recorded exception** (the orchestrator's decision: waves B and C ship with recorded exceptions in the release
+    candidate `main-ipy06f` 19bc466; the S2s and nits go to the finish wave). The Modern classic's frame time is queued under `quiet.sh` (`j5/bin/run-i3ft.sh`, chain 5h).
+    Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/`: the live side deleted
+    once boarded, the `*_after` side (a2231fa) kept as a non-HD baseline on these seeds for Track HD's review; boards
+    `S/review/j5/boards-i3/`; Customize
     `S/review/j5/screens/`; look_world `S/review/j5/metrics/lw_wc.json`; scores `S/review/j5/scores/scoresc.py`.
     `j5/bin/run-cap2.sh SCEN NAMES after[:tag],before[:tag] [OUT]` captures under any tag.
 
