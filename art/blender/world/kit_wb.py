@@ -85,12 +85,13 @@ def paw(face, g, center_xz, s=1.0, depth=0.4):
 
 
 def hanging_banner(rig, joint, bx, by, z_top, z_bot, w, notch, rod_color, emblem_color=None, emblem_s=1.0,
-                   emblem_z=None, hem=1.4, head=1.4, rod_r=0.8, outline=0.5):
+                   emblem_z=None, hem=1.4, head=1.4, rod_r=0.8, outline=0.5, emblem=None, rod_finish="matte"):
     """A team banner hanging from a rod on a face toward the camera (-y): the cloth in team, a team-dark head under
     the rod and a team-dark hem along its notched foot (two tones in bands of `head` and `hem` lu: audit rule 5), the
-    rod, and a parchment paw (`emblem_color`) on the lit cloth between them."""
+    rod, and an emblem in `emblem_color` on the lit cloth between them: the Medieval paw, or `emblem(face, geo,
+    (x, z), s)` (Gunpowder's anchor)."""
     g = Geo().capsule((bx - w / 2 - 1.0, by, z_top + 0.4), (bx + w / 2 + 1.0, by, z_top + 0.4), rod_r)
-    rig.part(joint, g, rod_color, outline=outline)
+    rig.part(joint, g, rod_color, finish=rod_finish, outline=outline)
     pts = [(bx - w / 2, z_top), (bx + w / 2, z_top), (bx + w / 2, z_bot), (bx, z_bot + notch), (bx - w / 2, z_bot)]
     ban = Geo().slab(pts, by, 0.9)
     bf = F.Face(rig, joint, [ban])
@@ -103,6 +104,6 @@ def hanging_banner(rig, joint, bx, by, z_top, z_bot, w, notch, rod_color, emblem
     if emblem_color:
         ez = emblem_z if emblem_z is not None else (z_top - head + z_bot + notch + hem) / 2
         from ageborn_art import kit_medieval as K
-        g = paw(bf, Geo(), K.scr(bf, (bx, by - 0.5, ez)), s=emblem_s)
+        g = (emblem or paw)(bf, Geo(), K.scr(bf, (bx, by - 0.5, ez)), s=emblem_s)
         rig.part(joint, g, emblem_color, highlight=False, outline=0)
     return bf

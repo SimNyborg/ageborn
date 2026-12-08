@@ -206,6 +206,11 @@ def tower_face(rig, joint):
             box(g, (TX + rr * math.cos(a), TY + rr * math.sin(a), (za + zb) / 2), (0.45, 0.4, (zb - za) / 2),
                 p=4, cuts=1, rot=(0, 0, math.degrees(a) + 90))
     rig.part(joint, g, JOINT, outline=0, highlight=False)
+    g = Geo()                       # faint course lines up the shaft (inside the turret boxes: calm, a stone read)
+    for z in range(62, int(TH - 12), 12):
+        r = TR + 0.4 - 2.0 * (z - 11.0) / (TH - 19.0) + 0.12
+        g.lathe([(r - 0.2, -0.45), (r + 0.1, 0.0), (r - 0.2, 0.45)], (TX, TY, z), (TX, TY, z + 0.01), segs=36)
+    rig.part(joint, g, "#878A88", outline=0, highlight=False)
 
 
 def gate_detail(rig, joint, gx):
