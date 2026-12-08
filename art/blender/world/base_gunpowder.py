@@ -152,11 +152,12 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
                 if k > 0:
                     box(sg, (a, yf - 0.45, zc), (0.4, 0.35, (zb - za) / 2), p=4, cuts=1, rot=(slope, 0, 0))
                 box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.36, zc), ((b - a) / 2 - 0.4, 0.22, (zb - za) / 2 - 0.4),
-                    p=12, cuts=2, rot=(slope, 0, 0))
+                    p=12, cuts=2, rot=(-slope, 0, 0))
                 continue
             if k > 0:      # (flat panels with sharp arrises: rounded blocks read as pillows with dark lower edges)
                 box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.36, zc), ((b - a) / 2 - 0.45, 0.22, (zb - za) / 2 - 0.45),
-                    p=12, cuts=2, rot=(slope, 0, 0))
+                    p=12, cuts=2, rot=(-slope, 0, 0))   # (-slope: the face leans back, its normal up; the joints'
+                #   shipped +slope turns a panel's face down into the shadow band: dark stripes)
             yj = _face(c, r, zb)[0] - 0.45
             box(joints, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.45), p=4, cuts=1, rot=(slope, 0, 0))
             if k > 0:

@@ -600,3 +600,39 @@ of its shipped pixels (0.805-1.000); the visible team share at or above live on 
 but the Barricade's edge (0.447) and highlight, the Muster's and the Picket's highlight (soft floors). The final
 render of all twelve from the committed scripts matched the reviewed renders byte for byte but the Barricade's HD sheet
 (2 pixels, render noise).
+
+### S2-1: the Star Fort's light split
+
+- **The bastions:** the blocks between the ashlar joints are flat, sharp-edged panels in three tone groups about 20
+  levels apart (lit 188/182, mid 167/161, shadow 148/143): lit toward the salient (left) and up the courses, a core
+  shadow toward the gate and down the batter (about two fifths lit, a quarter mid, a third in shadow, as the Keep's
+  face). Their edges hide under the shipped joints, which keep their layout (the panels draw from their own seeded
+  generator). Inside the turret boxes the same panels set close over soft joints a step under their own group
+  (calm, not plain). The panels lie on the batter (tilted back with the face: tilted the other way, as the shipped
+  joint boxes are, their faces turned down into the shadow band and read as dark stripes).
+- **The cavalier** (almost wholly inside the turret boxes): three broad bands of its stone cut at its own course lines
+  (which hide the cuts), the upper courses lit (190), a step down through the windows (171), the lower courses in the
+  core shadow toward the bastions (152); blocks on it read as a stack of rounded pillows at phone scale.
+- **Checks** (`look_world.py`, `S/world-b/j2/metrics/look_world_starfort.json`): sheet pixels 0.863 (as wave B), worst
+  team drop 0.26, visible team 6.88 against live 7.03 (as wave B, inside the 0.3 tolerance), orange 0.11 / 0.61 against
+  live 0.11 / 0.73, no frame worse in the colour rule; game-scale rest flat 0.223 / micro 3.66 / edge 0.448 / highlight
+  0.015 (live 0.474 / 2.48 / 0.297 / 0.004). The sheet's bytes 56,985 -> 58,302 (+2.3%; live 41,197).
+- Boards: `S/world-b/j2/boards/sf4_x3.png` (wave B beside job 2, x3), `sf_tw1_x3.png` and `sf3_x3.png` (the two
+  failed passes: pillows, then dark stripes).
+- **The Keep:** the review noted its face would gain from the same push. A wider lit and shadow group (thresholds
+  0.47 / 0.55 for 0.44 / 0.58) changed too little to be worth a new base sheet (`boards/keep1_x3.png`); the Keep
+  stays as reviewed.
+
+### S2-2: the Gunpowder starter turrets
+
+- **Swivel Gun:** the barrel's lit side a warm bronze of low saturation (#B59E78, 0.34) under the polished bronze
+  finish, whose shadow band is desaturated, so the underside and the dark line beside it are a grey brown; the brass
+  hoops back as live's gold accent (1.2 lu), each the front arc of a ring that stops short of the barrel's silhouette
+  (where the hoops reached it, their dark encoded line was a saturated dark yellow, the colour rule's real trouble),
+  their interior line grey, the rear hoop moved forward of the team cloth that hid it; the tiller's ferrule iron.
+  Colour rule 7.5% on the encoded sheet (wave B 3.8%, the brass first back at full rings 9.0%), visible team 13.8
+  against live 11.9.
+- **Grapeshot Gun:** the near cheek's upper edge a lit green band (3.5 lu, #578B79 over #2E5E4E) under the iron strap:
+  a lit top over the dark body, so the carriage is not one flat green at 1x. Colour rule 5.1%, visible team 5.9
+  against live 5.1.
+- Boards: `S/world-b/j2/boards/final_starters_x4.png` (live, wave B, job 2).
