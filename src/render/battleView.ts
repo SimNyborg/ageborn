@@ -107,6 +107,12 @@ export interface BattleViewOptions {
   labelFactory?: LabelFactory;
   /** Called when the Auto preset drops to Lite (the host lowers the resolution). */
   onPresetChange?: (preset: GraphicsPreset) => void;
+  /**
+   * The preset Graphics Auto starts at (default High): the app passes Lite once Auto has dropped in an earlier battle
+   * on this page (`AutoVerdict`, RUNTIME job 4), so a Restart or the next match does not spend its first seconds at
+   * High again. An explicit Graphics setting ignores it.
+   */
+  autoStart?: GraphicsPreset;
   /** The next-mount tag ("New slot · 150"); render has no i18n, so the app passes the text. */
   mountLabel?: (cost: number) => string;
   /** Replays: auto-follow the midpoint of both fronts with no bias toward `mySide` (A17.4). */
@@ -541,6 +547,7 @@ export class BattleView {
   private settings: ViewSettings;
   private readonly isMobile: boolean;
   private autoPreset: AutoPresetMonitor;
+  private readonly autoStart: GraphicsPreset | undefined;
   private seam = SEAM_START_LU;
   private speed = 1;
   private paused = false;
@@ -606,7 +613,8 @@ export class BattleView {
     this.layers.flash.addChild(this.director.flash.root);
     this.mapper = new EventMapper({ content: this.config.content, feel: this.feel, mySide: this.mySide, rng: this.rng });
     this.hold = (o.art as ArtProvider & { holdArt?: () => ArtHoldLike }).holdArt?.() ?? null;
-    this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile);
+    this.autoStart = o.autoStart;
+    this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile, { start: this.autoStart });
     this.particles = new ParticlePool(o.art, this.layers.vfx, 0, this.rng, { layer: this.layers.ground, ids: GROUND_FX });
     this.numbers = new FloatingNumbers(this.layers.text, this.feel.tuning, this.rng, o.labelFactory);
     this.labelFactory = o.labelFactory;
@@ -1149,7 +1157,7 @@ export class BattleView {
   setSettings(s: Partial<ViewSettings>): void {
     const graphicsChanged = s.graphics !== undefined && s.graphics !== this.settings.graphics;
     this.settings = { ...this.settings, ...s };
-    if (graphicsChanged) this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile);
+    if (graphicsChanged) this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile, { start: this.autoStart });
     this.applySettings(this.settings);
   }
 

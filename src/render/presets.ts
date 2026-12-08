@@ -5,7 +5,8 @@
  * | Lite   | 1   | 300          | 2               | off     | off             | ≤ 40             |
  * | High   | 2   | 1,500        | 3               | on      | on              | ≤ 80             |
  * Auto = High everywhere (owner feedback 2026-10-03: phones looked simple in Lite), dropping to Lite
- * when the average frame time over 3 s exceeds 20 ms.
+ * when the average frame time over 3 s exceeds 20 ms (or over 1 s exceeds 40 ms); once it has dropped on a
+ * page, the battles after it start at Lite (`AutoVerdict`).
  *
  * The render applies DPR (as a recommendation to the host), the particle cap, shadows and Legendary
  * auras; parallax layers are passed on to whoever builds the art provider.
@@ -48,27 +49,51 @@ export function presetDpr(preset: GraphicsPreset, devicePixelRatio: number): num
   return Math.max(1, Math.min(PRESETS[preset].maxDpr, devicePixelRatio || 1));
 }
 
+export interface AutoPresetOptions {
+  /**
+   * The preset Auto starts at (default High). The app passes Lite once Auto has dropped in an earlier battle on this
+   * page (`AutoVerdict`), so each later battle does not spend its first seconds at High again (RUNTIME job 4).
+   */
+  start?: GraphicsPreset;
+  windowMs?: number;
+  limitMs?: number;
+  warmupMs?: number;
+  /** A severe overrun drops after this much of the window (ms) when the average is over `severe` x the limit. */
+  severeAfterMs?: number;
+  severe?: number;
+}
+
 /**
  * The Auto fallback: watches frame times and drops to Lite once the average over a 3 s window exceeds
  * 20 ms. It never climbs back during a match, so the picture does not flip back and forth. The first
  * `warmupMs` of frames are ignored: the first frames of a battle pay for texture uploads and lazy bakes,
- * which say nothing about the steady frame rate (decision WP5 "Auto warm-up").
+ * which say nothing about the steady frame rate (decision WP5 "Auto warm-up"). A device far over the limit (twice
+ * it over the window's first second: under 25 fps) drops then rather than after the full window (RUNTIME job 4: every
+ * battle view spent its first 4.5 s at High before, on such a device 2-3 times slower than at Lite).
  */
 export class AutoPresetMonitor {
   private samples: { t: number; ms: number }[] = [];
   private now = 0;
   private sum = 0;
   private warm = 0;
+  readonly windowMs: number;
+  readonly limitMs: number;
+  readonly warmupMs: number;
+  readonly severeAfterMs: number;
+  readonly severe: number;
   preset: GraphicsPreset;
 
   constructor(
     readonly setting: GraphicsSetting,
     isMobile: boolean,
-    readonly windowMs = 3000,
-    readonly limitMs = 20,
-    readonly warmupMs = 1500,
+    o: AutoPresetOptions = {},
   ) {
-    this.preset = initialPreset(setting, isMobile);
+    this.windowMs = o.windowMs ?? 3000;
+    this.limitMs = o.limitMs ?? 20;
+    this.warmupMs = o.warmupMs ?? 1500;
+    this.severeAfterMs = o.severeAfterMs ?? 1000;
+    this.severe = o.severe ?? 2;
+    this.preset = setting === 'auto' && o.start === 'lite' ? 'lite' : initialPreset(setting, isMobile);
   }
 
   /** Feeds one frame. Returns true when the preset just changed. */
@@ -86,12 +111,34 @@ export class AutoPresetMonitor {
     while (this.samples.length > 0 && (this.samples[0]?.t ?? 0) <= this.now - this.windowMs) {
       this.sum -= this.samples.shift()?.ms ?? 0;
     }
+    const avg = this.sum / this.samples.length;
     const full = this.now >= this.windowMs;
-    if (full && this.sum / this.samples.length > this.limitMs) {
+    const severe = this.now >= this.severeAfterMs && avg > this.limitMs * this.severe;
+    if ((full && avg > this.limitMs) || severe) {
       this.preset = 'lite';
       return true;
     }
     return false;
+  }
+}
+
+/**
+ * Graphics Auto's verdict on this page (RUNTIME job 4): once a battle view's Auto has dropped to Lite, the views made
+ * after it start at Lite (`AutoPresetOptions.start`). Before, every battle (a Restart, the next match) started at High
+ * again and spent its first seconds there, at 2-3 times the frame time, before it dropped once more. The page keeps
+ * it (a reload measures again); an explicit Graphics setting is never touched.
+ */
+export class AutoVerdict {
+  private lite = false;
+
+  /** The preset a new battle view's Auto starts at. */
+  get start(): GraphicsPreset {
+    return this.lite ? 'lite' : 'high';
+  }
+
+  /** A battle view's preset changed (only Auto changes it, and only down to Lite). */
+  note(preset: GraphicsPreset): void {
+    if (preset === 'lite') this.lite = true;
   }
 }
 
