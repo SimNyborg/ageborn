@@ -1307,6 +1307,7 @@ WINDMILL_REDOUBT = base_module(
 GB_WOOD = "#4A3B2E"
 GB_WOOD_LT = "#5E4C3C"
 GB_WOOD_DK = "#3A2E24"
+GB_POLE = "#3C3732"
 GB_WALE = "#2E241C"
 GB_DECK = "#7A6652"
 GB_BRASS = "#C9A227"
@@ -1718,8 +1719,10 @@ def build_galleon(rig, M):
     box(g, (-66.0, -60.0, 2.0), (4.4, 3.0, 0.7), p=5, rot=(10, 0, 20))
     rig.part("rubble1", g, GB_WOOD_LT, outline=0.4)
 
-    flag(rig, "root", "flagA", (GB_MAIN[0] + 4.0, GB_MAIN[1] + 6.0, 330.0), length=30, height=17, pole=298.0, pole_color=GB_WOOD_DK)
-    flag(rig, "root", "flagB", (-150.0, 20.0, 190.0), length=24, height=14, pole=134.0, pole_color=GB_WOOD_DK)
+    # (world wave B: the poles in a greyer dark wood: GB_WOOD_DK's darkened line encoded as saturated dark red, flagB
+    # 13% against the shipped 5.7%)
+    flag(rig, "root", "flagA", (GB_MAIN[0] + 4.0, GB_MAIN[1] + 6.0, 330.0), length=30, height=17, pole=298.0, pole_color=GB_POLE)
+    flag(rig, "root", "flagB", (-150.0, 20.0, 190.0), length=24, height=14, pole=134.0, pole_color=GB_POLE)
 
     # -- Treasury: barrels and rope (1), a chest of coins (2), an open treasure chest with gold and pearls (3) -----
     g = Geo()
@@ -1833,5 +1836,7 @@ LW.opt_in(WINDMILL_REDOUBT, {WR_WOOD: "wood", WR_WOOD_DK: "wood", WR_WOOD_LT: "w
                              WR_SHINGLE_DK: "wood", WR_LEAF: "fur", WR_LEAF_DK: "fur", WR_PINK: "cloth", WR_LAV: "cloth",
                              WR_IRON: "iron", WR_SACK: "cloth", WR_CHEESE: "ceramic", WR_WATER: "glass",
                              WR_WATER_LT: "glass"}, highlight=1.6, shade=_SHADE)
+# (the Galleon Bastion team-heavy in its sails and flutter: highlight 1.4 with a faint white rim on team, as the Shield
+# Barricade, so the lit team still counts as team)
 LW.opt_in(GALLEON_BASTION, {GB_DECK: "wood", GB_BRASS: "gold", GB_GOLD: "gold", GB_CANVAS: "cloth", GB_ROPE: "leather",
-                            GB_IRON: "iron", GB_SEAWEED: "fur"}, highlight=1.6, shade=_SHADE)
+                            GB_IRON: "iron", GB_SEAWEED: "fur"}, highlight=1.4, shade=_SHADE, rim={"team_white": 0.08})

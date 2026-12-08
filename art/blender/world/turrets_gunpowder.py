@@ -121,8 +121,9 @@ def _anchor(face, g, c, s=1.0):
     return KG.anchor(face, g, c, s=s, w=1.5)
 
 
-def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1):
-    """fort_plinth's footprint and deck (its top at h + 1.0; no wider: the mount frame sets the width) in granite."""
+def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner_x=None):
+    """fort_plinth's footprint and deck (its top at h + 1.0; no wider: the mount frame sets the width) in granite;
+    `banner_x` moves the team banner along the face (default -0.45 r, where the shipped banner hung)."""
     d = r * 0.8
     y0, y1 = 2.0 - d, 2.0 + d
     top = h - 1.4
@@ -146,7 +147,8 @@ def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1):
     g = Geo()
     box(g, (0, 2, h - 0.4), (r + 0.3, d + 0.3, 0.9), p=6, cuts=2)
     rig.part("mount", g, PINE_DK, outline=0, highlight=False)
-    KB.hanging_banner(rig, "mount", -r * 0.45, y0 - 1.0, h - 1.6, 0.8, 9.6, 2.2, BRASS, CREAM, emblem_s=0.62,
+    KB.hanging_banner(rig, "mount", -r * 0.45 if banner_x is None else banner_x, y0 - 1.0, h - 1.6, 0.8, 9.6, 2.2,
+                      BRASS, CREAM, emblem_s=0.62,
                       emblem_z=h * 0.5, hem=1.2, head=1.4, emblem=_anchor, rod_finish="metal")
     # a powder keg at the back and a pyramid of shot at the front corner
     g = Geo().lathe([(0, 0), (3.2, 0), (3.7, 3.4), (3.2, 6.8), (0, 6.8)], (-r + 4.0, d - 1.0, h), (-r + 4.0, d - 1.0, h + 6.8), segs=14)
@@ -267,7 +269,7 @@ GG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOO
 
 
 def grapeshot_build(rig):
-    fort_plinth_wb(rig, r=17, h=8, seed=23)
+    fort_plinth_wb(rig, r=17, h=8, seed=23, banner_x=-10.6)   # (clear of the near wheel when the carriage tips)
     rig.joint("carr", "head", (0, 0, 8))
     g = Geo()
     for y in (-6, 6):
@@ -378,8 +380,10 @@ def congreve_build(rig):
         rig.part(f"r{i}", g, IRON, finish="metal", outline=0.5)
         g = Geo()
         cyl(g, (4, y, z), (6.4, y, z), 2.6, bevel=0.2, segs=12)
-        cyl(g, (-9, y, z), (-7, y, z), 2.6, bevel=0.2, segs=12)
         rig.part(f"r{i}", g, CREAM, outline=0.3)
+        g = Geo()                       # (world wave B: the rear band team-dark: the fallen rack hid its team panel)
+        cyl(g, (-9, y, z), (-7, y, z), 2.6, bevel=0.2, segs=12)
+        look.team_part(rig, f"r{i}", g, outline=0.3)
         g = Geo().capsule((-10, y, z), (-22, y, z - 3), 0.6)
         rig.part(f"r{i}", g, WOOD_DK, outline=0.3)
         rig.joint(f"fz{i}", f"r{i}", (-10.5, y - 1.0, z - 0.4))
@@ -576,10 +580,10 @@ def sea_mortar_build(rig):
         box(g, (x, 0, 12.0), (0.75, 9.15, 3.8), p=4, cuts=2)           # the bed: the frames keep their size)
     rig.part("carr", g, IRON, finish="metal", outline=0.3)
     g = Geo()
-    box(g, (0, -9.4, 12.0), (9.0, 0.8, 2.8), p=4, cuts=2)
+    box(g, (0, -9.4, 11.8), (9.0, 0.8, 3.0), p=4, cuts=2)           # (0.4 lu deeper: outline v4 took 0.7 points)
     rig.part("carr", g, team=True, outline=0.4)
     g = Geo()
-    box(g, (0, -10.05, 9.95), (9.05, 0.3, 0.75), p=4, cuts=2)
+    box(g, (0, -10.05, 9.55), (9.05, 0.3, 0.75), p=4, cuts=2)
     look.team_part(rig, "carr", g, outline=0)
     g = Geo()
     for x in (-8.0, 8.0):
@@ -594,7 +598,7 @@ def sea_mortar_build(rig):
     g = Geo()
     for t in (0.3, 0.75):
         c = (p0[0] + (p1[0] - p0[0]) * t, 0, p0[2] + (p1[2] - p0[2]) * t)
-        g.lathe([(7.0, -0.8), (7.5, 0), (7.0, 0.8)], (c[0] - ax[0] * 0.8, 0, c[2] - ax[2] * 0.8),
+        g.lathe([(7.0, -1.0), (7.5, -0.4), (7.5, 0.4), (7.0, 1.0)], (c[0] - ax[0] * 0.8, 0, c[2] - ax[2] * 0.8),
                 (c[0] + ax[0] * 0.8, 0, c[2] + ax[2] * 0.8), segs=20)
     rig.part("gun", g, team=True, outline=0.4)
     g = Geo().lathe([(0, -0.2), (5.4, -0.2), (5.4, 0.4), (0, 0.4)], p1, (p1[0] + ax[0] * 0.5, 0, p1[2] + ax[2] * 0.5), segs=18)
@@ -650,7 +654,9 @@ TURRETS = [
 ]
 
 # world wave B: the items brought to the detail standard (look_world.opt_in; the others render as before)
-LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+# (the Swivel Gun without the core shadow: the bronze barrel's darkened underside and line passed the colour rule's 40%
+# saturation once encoded, 12.6% of a head frame; wave A's Gilded Ziggurat gold took the same)
+LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=dict(KW.SHADE_WORLD, core=0.0))
 LW.opt_in(TURRETS[1], GG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[2], CR_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[3], CC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
