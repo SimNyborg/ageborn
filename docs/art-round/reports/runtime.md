@@ -5,7 +5,13 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 
 ## State (kept current; read this first after a restart)
 
-- Started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
+- **Job 2** (brief `docs/art-round/runtime-2.md`: S2-1, no stand-in flash at a slow opening, and three nits) started
+  2026-12-08 13:53 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` 2097dbd. Scratch `S/runtime/j2/` (`bin/`:
+  `fix3.mjs` = the reviewer's `fix2c.mjs` plus the base sheet's loader stages, resource timings and long frames on the
+  page's clock; `timeline.py` one run's timeline; `serve.sh` preview servers on 8173-8175 by exact PID; `qrun.sh` waits
+  for no capture, quiet or e2e lock, then `quiet.sh`; `run-*.sh` the batches; `fix/` the runs; `logs/`). Builds:
+  `S/runtime/j2/dist-head` (2097dbd, before). Section "Job 2" below holds the state of the work.
+- Job 1 (done, below): started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
   `S` = `/tmp/claude-0/s/448263306536/scratchpad`. Scratch and evidence: `S/runtime/` (not committed).
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
 - Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd and cbfd24e (work in progress), d8739c2 (the
@@ -178,3 +184,32 @@ alternating; 9183c2c had the dip (122 Rifleman base-pose frames under -1, 40 Ion
 - **Nit, the haze interim: not done.** With the bases first, the bases fade in with the battle view's first frames in every
   slow run measured, and a stand-in covers any longer wait after 1.5 s; a haze shown for a few frames would read as a
   flicker.
+
+## Job 2: no stand-in flash at a slow opening (S2-1), and the opening's nits
+
+Brief: `docs/art-round/runtime-2.md`; the reviewer's finding: `docs/art-round/reports/review.md`, job 3 item 1 (S2-1 and
+nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art and not mine).
+
+### State
+
+- 14:15 UTC: S2-1 written and unit-tested, not measured yet. The diagnostic batch D1 (the head build: when the battle
+  screen reaches the screen after the view's first frame, and what the page does between the base PNG's bytes and the
+  base drawn) waits for another track's capture batch to end.
+
+### S2-1: the two changes
+
+- **The bound counts from the battle screen on screen** (`src/render/battleView.ts`, `OPENING_SCREEN_FRAMES`): the
+  view's first frame is drawn while the page still paints the screen before over it, and reaches the screen with that
+  frame's end (the battle screen's own first paint, the HUD's, is in the same frame); the bound now starts at the view's
+  second frame, which can only begin after that. A live match's catch-up step is not counted as a frame.
+- **The stand-in only for a sheet still on the network** (`openingBound`, `OPENING_BASE_BUILD_WAIT_MS` = 1000): at the
+  bound, a pending base whose sheet's bytes are all in waits up to 1 s more for its base (decoded, parsed and made on a
+  busy main thread); one still on the network shows its stand-in at the bound, as before. The provider tells which
+  (`baseSheetArrived`, duck-typed): `WorldAtlas.bytesIn` is true once the sheet's JSON is read and its image's body is in
+  (`loadDirect`'s `arrived` hook, before the decode), or once it is loaded.
+- Tests (fail before, pass after): `src/render/test/matchArt.test.ts` (the bound from the frame after the first, a
+  catch-up step not counted; bytes in at the bound: no stand-in for up to 1 s more, the base made inside that is the
+  clean fade-in, one not made by then fades its stand-in in; bytes still on the network at the bound: the stand-in then,
+  as before), `src/visuals/test/openingBases.test.ts` (`bytesIn` and `arrival` through a sheet's load: the image's body
+  alone or the JSON alone is not enough, a sheet naming another image counts that image's body, a failed image never
+  counts; the provider's `baseSheetArrived`, false with a forced tier).
