@@ -526,6 +526,45 @@ pictures are used.
 
 (Results being written: batch A done, 21 runs; the controlled comparison and the screencast runs follow.)
 
+#### S1-a, the bounded empty slot (abee586, d8739c2)
+
+Forced runs (the opening age's base PNG held back by a route, after = a8ec763, phone):
+
+| Run | View's first frame | Stand-ins fade in | Sheet lands / its bases drawn | Stand-ins gone |
+|---|---|---|---|---|
+| slow link, PNG held 6 s | 0.77 | 2.33 (1.56 after the first frame) | 8.09 / 8.31 | 8.59 |
+| fast link, PNG held 4 s | 0.81 | 2.38 (1.57 after) | 4.92 / 5.58 | 5.71 |
+| slow link, PNG blocked | 0.83 | 1.93 (the load failed at 1.45) | never | kept to the end (26 s) |
+| fast link, natural (3 runs) | 0.74-0.79 | none | 1.54-1.80 / 2.24-2.30 (1.50-1.54 after) | - |
+
+- **The mechanism works as asked.** The empty slot ends about 1.5 s after the view's first frame (to the sampler's
+  resolution), the stand-ins fade in on their slots over 0.4 s, and the sheet's bases cross-fade over them when it
+  lands (`boards/open/hold6_after_phone.jpg`); a failed sheet shows the stand-in at once, and the opening gate opens at
+  the failure (the decks' sheets were asked for at 1.86 s). The fast link keeps the clean fade-in: no stand-in in 3 of
+  3 runs.
+- **Note on the first frame:** RUNTIME's report has the first frame at 2.4-2.6 s; on my runs the view draws its first
+  frame at 0.7-1.3 s (a sample on every animation frame, and the wait's timer is seen set from that frame on). That
+  difference matters below.
+
+**But on the slow link the bound and the base's arrival coincide** (natural runs, no route):
+
+| Build (Medieval, phone, 1.6 Mbps) | Runs | Base PNG done | Base on screen | ... after the first frame | Runs with a stand-in flash |
+|---|---|---|---|---|---|
+| after a8ec763 | 7 | 1.70-2.31 | 2.37-4.47 | 1.43-3.21 | 3 (r2: 3.05-4.55; r4: 2.33-2.86, handed over half faded; r7: 2.44-3.03) |
+| after a8ec763, desktop | 1 | 1.88 | 3.60 | 2.74 | 1 (2.70, cross-faded out by 3.85) |
+| d8739c2 (RUNTIME's measured commit, its own Keep sheet) | 3 | 1.53-1.91 | 2.27-3.04 | 1.44-2.02 | 1 (2.54-3.04) |
+| a8ec763 without 6984c46 | 3 | 1.72-1.74 | 2.45-2.47 | 1.58-1.67 | 0 |
+| after a8ec763, Modern | 5 | 1.50-1.62 | 2.25-2.49 | 1.41-1.55 | 0 |
+
+On this phone profile (CPU 4x) the base sheet's PNG is in 0.9-1.5 s after the view's first frame, and the base reaches
+the screen another 0.6-2.2 s later: the PNG is decoded, the sheet parsed and the base built on a main thread that is
+busy with the battle's first frames, the HUD, the card portraits and the backdrop layers (a PNG done at 8.1 s in the
+held run is on screen 0.2 s later). So the base lands 1.4-2.0 s (once 3.2 s) after the first frame, right at the 1.5
+s bound, and in 4 of 11 slow Medieval runs (3 of 7 after, 1 of 3 on d8739c2, plus the desktop run) the stand-in faded
+in and was replaced 0.3-1.5 s later: the base changes shape twice in the first three seconds. RUNTIME's runs drew the
+base about 1.2 s after their first frame and never hit it; the race is in the design, not in 6984c46 or the new Keep
+sheet (d8739c2 flashes too; the runs without 6984c46 did not, but 3 runs cannot tell those apart).
+
 ### 3. The aim (S2: c0cd3cb, d8739c2)
 
 Method: job 1's probe runs on a8ec763 (`scen-j1.json` `dip_*`, `aimgs_*`, `down_*`; `rcap.mjs`; 30 fps; phone at DPR
