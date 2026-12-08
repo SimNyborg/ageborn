@@ -18,6 +18,9 @@
  *   Emotes of the other side are relayed to bots that answer them (A7.2).
  * - Pause, speed (1x / 1.5x / 2x), global freezes (`view.simFrozen`, A12) and the visibility pause
  *   (the tab is hidden) stop time. The HUD model signal updates at 15 Hz (B6 HUD).
+ * - The player may pause before the clock starts (its art still loading, G7: the HUD is up meanwhile): the
+ *   session shows 'paused' at once (the pause menu opens) and `start` keeps it paused; Resume before the start
+ *   lets it start as usual (`pause`, `resume`, `start`).
  * - A live match (`live`, an online opponent; owner request 2026-10-13, queue item 34) never pauses and
  *   has no tempo of its own: a player's pause becomes a menu request (`pauseAsks`), a hidden tab does not
  *   pause, and the speed changes only through `setAgreedSpeed` (the live layer's proposals, `live/`).
@@ -78,6 +81,12 @@ export interface SessionView {
    * null when it already has. The controller starts the clock only then, so no unit appears without its art.
    */
   artReady?(): Promise<void> | null;
+  /**
+   * Resolves once the view has drawn its first frames, so the battle screen is on screen past the view's set-up frame;
+   * null once it has, or for a view that cannot tell. The controller starts the countdown (and the clock) only then, so
+   * its "3" is not spent under the set-up frame (review job 5 S2 a).
+   */
+  shown?(): Promise<void> | null;
   /** Mutes the view's sounds while a live match catches up (queue item 34; `live/silence.ts`). */
   setSilent?(on: boolean): void;
 }
@@ -276,6 +285,11 @@ export class BattleSessionImpl implements BattleSession {
   private readonly tickListeners = new Set<(events: readonly SimEvent[], sim: Sim) => void>();
   private ended: SessionResult | null = null;
   private pauseReasonValue: PauseReason | null = null;
+  /**
+   * `start` has run (the art is in, the countdown done): the clock may run. Until then a player's pause holds the
+   * start (status 'paused' while not started; `pause`, `resume`).
+   */
+  private started = false;
   /** Commands a bot returned for the other side; dropped (a bot may only command its own side). */
   droppedBotCommands = 0;
   /** A live match (queue item 34): no pause, tempo only by agreement, missed time caught up. */
@@ -355,8 +369,20 @@ export class BattleSessionImpl implements BattleSession {
     return this.view?.artReady?.() ?? null;
   }
 
+  /** The view's first frames on screen: a promise until it has drawn them, else null (see `SessionView.shown`). */
+  shown(): Promise<void> | null {
+    return this.view?.shown?.() ?? null;
+  }
+
   start(): void {
-    if (this.statusSig.peek() !== 'ready') return;
+    const status = this.statusSig.peek();
+    if (this.started || (status !== 'ready' && status !== 'paused')) return;
+    this.started = true;
+    if (status === 'paused') {
+      // the player paused while its art loaded (G7): it starts paused, and Resume runs it (`resume`)
+      this.refreshHud(true);
+      return;
+    }
     this.setStatus('running');
     this.view?.setPaused(false);
     this.platform?.gameplayStart();
@@ -376,7 +402,12 @@ export class BattleSessionImpl implements BattleSession {
   }
 
   pause(reason: PauseReason = 'player'): void {
-    if (this.statusSig.peek() !== 'running') return;
+    const status = this.statusSig.peek();
+    if (status === 'ready') {
+      this.pauseBeforeStart(reason);
+      return;
+    }
+    if (status !== 'running') return;
     if (this.live) {
       // A live match never pauses (queue item 34): the player's pause (P, the back button) asks for the
       // menu instead; a hidden tab or the system changes nothing.
@@ -393,6 +424,12 @@ export class BattleSessionImpl implements BattleSession {
   resume(): void {
     if (this.statusSig.peek() !== 'paused') return;
     this.pauseReasonValue = null;
+    if (!this.started) {
+      // paused before the start: it starts as usual once its art is in (`start`)
+      this.setStatus('ready');
+      this.refreshHud(true);
+      return;
+    }
     this.setStatus('running');
     this.view?.setPaused(false);
     this.platform?.gameplayStart();
@@ -448,7 +485,10 @@ export class BattleSessionImpl implements BattleSession {
   // Extras for the app, the tutorial and dev tools
   // ------------------------------------------------------------------------------------------
 
-  /** 'ready' → 'running' ⇄ 'paused' → 'ended' → 'disposed'. */
+  /**
+   * 'ready' → 'running' ⇄ 'paused' → 'ended' → 'disposed'; before the start also 'ready' ⇄ 'paused' (the player's
+   * pause while the art loads), and `start` then keeps it 'paused'.
+   */
   get status(): ReadonlySignal<SessionStatus> {
     return this.statusSig;
   }
@@ -604,6 +644,24 @@ export class BattleSessionImpl implements BattleSession {
   }
 
   /**
+   * A pause before the clock starts: the battle is on screen with its HUD while its art loads (G7: up to
+   * `ART_WAIT_MS` on a slow link) or its countdown runs. The player's pause takes effect at once (the pause menu
+   * opens), and `start` keeps the battle paused; Resume meanwhile lets it start as usual. A live match never pauses:
+   * it asks for its menu, as while it runs, and starts on time. A hidden tab needs nothing here: `start` pauses a
+   * battle that starts hidden.
+   */
+  private pauseBeforeStart(reason: PauseReason): void {
+    if (reason !== 'player') return;
+    if (this.live) {
+      this.pauseAsksSig.value = this.pauseAsksSig.peek() + 1;
+      return;
+    }
+    this.pauseReasonValue = 'player';
+    this.setStatus('paused');
+    this.refreshHud(true);
+  }
+
+  /**
    * A live match's page went hidden or came back. The away time is measured on the wall clock as well as
    * by the frame gap (a suspended app can stop the frame clock); frames a browser still ran in the
    * background were already counted, so they are taken off.
@@ -688,7 +746,10 @@ export class BattleSessionImpl implements BattleSession {
   }
 
   private extras(): HudExtras {
-    return { speed: this.speed, paused: this.statusSig.peek() !== 'running', foils: this.foils };
+    // a clock that has not started yet (the art wait, the countdown) is no pause: the HUD's button reads Pause and
+    // pauses then (`pause`), and Resume once paused
+    const status = this.statusSig.peek();
+    return { speed: this.speed, paused: status !== 'running' && status !== 'ready', foils: this.foils };
   }
 
   private setStatus(s: SessionStatus): void {

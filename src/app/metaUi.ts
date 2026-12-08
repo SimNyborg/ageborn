@@ -83,6 +83,8 @@ type PrefetchMatch = (o: {
   age: AgeId;
   sides: readonly { skins?: Partial<Record<AgeId, SkinId>>; scenes?: Partial<Record<AgeId, CosmeticKey>>; decorations?: readonly (CosmeticKey | null)[] }[];
   units?: readonly HeldVisual[];
+  /** The cards the battle's HUD shows: their portraits' stills load ahead of the decks' sheets. */
+  cards?: readonly HeldVisual[];
 }) => Promise<void>;
 
 /**
@@ -109,7 +111,14 @@ export function warmMatchArt(art: ArtProvider, setup: MatchSetup): Promise<void>
       if (v) units.push(v);
     }
   }
-  return prefetch.call(art, { age, sides, units }).catch(() => undefined);
+  // your units in the opening age, as the HUD shows them: their stills load right after the bases, ahead of the decks'
+  // sheets (W4 review, job 3 nit 4: on a slow link the War Path's cards showed role glyphs until about 27 s)
+  const cards: HeldVisual[] = [];
+  for (const card of setup.config.sides[0].loadouts[age]?.units ?? []) {
+    const v = card ? cardVisual(setup.config, 0, card) : null;
+    if (v) cards.push(v);
+  }
+  return prefetch.call(art, { age, sides, units, cards }).catch(() => undefined);
 }
 
 /** Pause overlay contents from the battle on screen (A9 #6). */
@@ -258,10 +267,9 @@ export function createMetaUi(o: MetaUiOptions): MetaUi {
       warm,
       resume: () => current()?.session.resume(),
       retreat: () => {
+        // (a battle paused while its art loads starts now, so the Retreat lands at once: `AppController.retreat`)
         const b = current();
-        if (!b) return;
-        b.session.resume();
-        b.session.issue({ t: 'retreat', side: 0 });
+        if (b) controller.retreat(b);
       },
       quitSkirmish: () => {
         router.reset({ id: 'home' });

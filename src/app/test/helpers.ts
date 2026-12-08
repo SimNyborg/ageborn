@@ -90,6 +90,64 @@ export class RecordingView implements SessionView {
   }
 }
 
+/** A view factory whose decks' sheets (G7, `SessionView.artReady`) load until the test calls `done`. */
+export function slowArt(): { view: () => SessionView; done: () => void } {
+  let resolve: (() => void) | null = null;
+  let loaded = false;
+  const ready = new Promise<void>((r) => (resolve = r));
+  return {
+    view: () => ({
+      onEvents: () => undefined,
+      render: () => undefined,
+      simFrozen: false,
+      setSpeed: () => undefined,
+      setPaused: () => undefined,
+      artReady: () => (loaded ? null : ready),
+    }),
+    done: () => {
+      loaded = true;
+      resolve?.();
+    },
+  };
+}
+
+/**
+ * A view factory whose first frames (`SessionView.shown`: the battle screen on screen past its set-up frame) are drawn
+ * when the test calls `drawn`; its decks' sheets are in, or (`art: 'slow'`) load until `artDone`.
+ */
+export function slowScreen(o: { art?: 'in' | 'slow' } = {}): { view: () => SessionView; drawn: () => void; artDone: () => void } {
+  let shownResolve: (() => void) | null = null;
+  let isShown = false;
+  const shown = new Promise<void>((r) => (shownResolve = r));
+  let artResolve: (() => void) | null = null;
+  let artIn = o.art !== 'slow';
+  const art = new Promise<void>((r) => (artResolve = r));
+  return {
+    view: () => ({
+      onEvents: () => undefined,
+      render: () => undefined,
+      simFrozen: false,
+      setSpeed: () => undefined,
+      setPaused: () => undefined,
+      artReady: () => (artIn ? null : art),
+      shown: () => (isShown ? null : shown),
+    }),
+    drawn: () => {
+      isShown = true;
+      shownResolve?.();
+    },
+    artDone: () => {
+      artIn = true;
+      artResolve?.();
+    },
+  };
+}
+
+/** Lets the promise callbacks queued so far run (the art wait's `then`). */
+export async function settle(): Promise<void> {
+  for (let i = 0; i < 4; i += 1) await Promise.resolve();
+}
+
 export interface FakeMetaCall {
   method: 'pickOpponent' | 'applyMatchResult';
   mode?: MatchResultInput['mode'];

@@ -16,7 +16,6 @@ Treasury: sacks of grain (1), a treasure chest (2), a cart of gold (3).
 import math
 import random
 
-from ageborn_art import face as F
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art.geometry import Geo
@@ -96,16 +95,34 @@ def _courses(z0, z1, seed):
     return list(zip(zs, zs[1:]))
 
 
+# the face's light split (milestone 1 review, S2-2): three tone groups 15-20 levels apart, the upper and left courses
+# lit, a core shadow toward the gate tower and down the lower courses; each group in two close tones (about 6 levels)
+FACE_LIT = ("#BABCB6", "#B3B5AF")
+FACE_MID = ("#A2A49F", "#9C9E99")
+FACE_SHADOW = ("#8B8D89", "#868884")
+
+
+def _face_group(x, z, x_l, x_r, jit):
+    """0 lit, 1 mid, 2 shadow: the upper left lit, toward the gate tower (right) and down the courses darker. (About
+    two fifths lit, a quarter mid, a third in shadow: with a broad mid group, 0.4 and 0.64, the split stayed too
+    gentle to read through the blocks' own edge light at phone scale.)"""
+    t = 0.55 * (x - x_l) / (x_r - x_l) + 0.45 * (1.0 - (z - 18.0) / (236.0 - 18.0)) + jit
+    return 0 if t < 0.44 else (1 if t < 0.58 else 2)
+
+
 def keep_face(rig, joint, boxes):
-    """The keep's front face: one plain stone face with ashlar joints in uneven courses (9-13 lu) and blocks of 12-26
-    lu, quoins at the corners, about one block in four a step lighter or darker and proud of the face, chips off a
-    few corners; outside the turret boxes only (the face there stays plain)."""
+    """The keep's front face: ashlar in uneven courses (9-13 lu) of blocks 12-26 lu, quoins at the corners, chips off a
+    few corners; the light split in three tone groups (milestone 1 review, S2-2). Inside the turret boxes the same
+    blocks at low contrast without dark joints (calm, not plain: an empty mount still shows a stone wall)."""
     y = KY - KD
     g = Geo()
     box(g, (KX, y, (18 + 236) / 2), (KW - 0.6, 0.6, (236 - 18) / 2), p=6, cuts=2)
     rig.part(joint, g, STONE, outline=0)
     rnd = random.Random(41)
-    joints, lt, mid, face, quoin, faint, chip = Geo(), Geo(), Geo(), Geo(), Geo(), Geo(), []
+    tones = [FACE_LIT, FACE_MID, FACE_SHADOW]
+    geos = {(gi, ti): Geo() for gi in range(3) for ti in range(2)}
+    calm = {(gi, ti): Geo() for gi in range(3) for ti in range(2)}
+    joints, quoin_l, quoin_r, chip = Geo(), Geo(), Geo(), []
     x_l, x_r = KX - KW + 0.6, KX + KW - 0.6
     rows = _courses(18.0, 146.0, 5) + _courses(154.0, 236.0, 9)
     for ri, (za, zb) in enumerate(rows):
@@ -123,33 +140,41 @@ def keep_face(rig, joint, boxes):
             edges[-1] = x_r - qr
         edges.append(x_r)
         for k, (a, b) in enumerate(zip(edges, edges[1:])):
-            if not _free(boxes, a, b, za, zb):
-                # in a turret box only the course line, faint: the wall reads on, calm behind the turret
-                box(faint, ((a + b) / 2, y - 0.75, zb), ((b - a) / 2, 0.3, 0.45), p=4, cuts=1)
-                continue
             first, last = k == 0, k == len(edges) - 2
+            jit = rnd.uniform(-0.05, 0.05)
+            grp = _face_group((a + b) / 2, (za + zb) / 2, x_l, x_r, jit)
+            ti = 0 if rnd.random() < 0.55 else 1
+            if not _free(boxes, a, b, za, zb):
+                # in a turret box: the block at low contrast, set close (a 0.3 lu gap on the face behind), no joint
+                if not (first or last):
+                    box(calm[(grp, ti)], ((a + b) / 2, y - 0.5, (za + zb) / 2),
+                        ((b - a) / 2 - 0.15, 0.2, (zb - za) / 2 - 0.15), p=5, cuts=2)
+                    continue
             if first or last:
-                box(quoin, ((a + b) / 2 + (0.3 if first else -0.3), y - 0.95, (za + zb) / 2),
+                box(quoin_l if first else quoin_r, ((a + b) / 2 + (0.3 if first else -0.3), y - 0.95, (za + zb) / 2),
                     ((b - a) / 2 - 0.55, 0.5, (zb - za) / 2 - 0.5), p=6, cuts=2)
             else:
-                # every block dressed proud of the face with softened arrises, in three tones at uneven odds (a block
-                # is 12-26 lu: a shape, not a breakup; its bevel catches the edge light, its joint the cavity)
-                r = rnd.random()
-                tgt = lt if r < 0.24 else (mid if r < 0.42 else face)
-                box(tgt, ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.35, (zb - za) / 2 - 0.5),
+                # every block dressed proud of the face with softened arrises (a block is 12-26 lu: a shape, not a
+                # breakup; its bevel catches the edge light, its joint the cavity)
+                box(geos[(grp, ti)], ((a + b) / 2, y - 0.75, (za + zb) / 2), ((b - a) / 2 - 0.5, 0.35, (zb - za) / 2 - 0.5),
                     p=4.5, cuts=2)
                 if rnd.random() < 0.12 and b - a > 14.0:
                     left = rnd.random() < 0.5
                     chip.append((a + 0.6 if left else b - 0.6, zb - 0.6, 4.2, 3.6, -1 if left else 1))
+            if not _free(boxes, a, b, za, zb):
+                continue
             if not first:   # the vertical joint at the block's left end
                 box(joints, (a, y - 0.85, (za + zb) / 2), (0.45, 0.35, (zb - za) / 2), p=4, cuts=1)
             box(joints, ((a + b) / 2, y - 0.85, zb), ((b - a) / 2, 0.35, 0.5), p=4, cuts=1)
-    rig.part(joint, face, STONE, outline=0)
-    rig.part(joint, lt, STONE_LT, outline=0)
-    rig.part(joint, mid, STONE_MID, outline=0)
-    rig.part(joint, quoin, STONE_LT, outline=0.4)
+    for (gi, ti), gg in geos.items():
+        if gg.bm.verts:
+            rig.part(joint, gg, tones[gi][ti], outline=0)
+    for (gi, ti), gg in calm.items():
+        if gg.bm.verts:
+            rig.part(joint, gg, tones[gi][ti], outline=0)
+    rig.part(joint, quoin_l, FACE_LIT[0], outline=0.4)
+    rig.part(joint, quoin_r, FACE_MID[1], outline=0.4)
     rig.part(joint, joints, JOINT, outline=0, highlight=False)
-    rig.part(joint, faint, "#878A88", outline=0, highlight=False)
     KB.chips(rig, joint, chip, CHIP, y - 1.2, outline=0)
 
 
@@ -191,12 +216,21 @@ def cross_loop(rig, joint, x, y, z, h=12.0):
     rig.part(joint, g, STONE_LT, outline=0.3)
 
 
+TOWER_SKIN = "#969894"      # the gate tower's skin behind its blocks: a soft joint, a step under the blocks
+TOWER_TONES = ("#A4A6A1", "#9A9C98", "#AEB0AA")   # its blocks at low contrast (8-12 levels apart), lit side lighter
+
+
 def tower_face(rig, joint):
-    """The gate tower: a plain stone skin (every course above its foot stands in a turret box), the foot in three
-    courses of blocks with joints, the talus below."""
-    g = Geo()
-    cyl(g, (TX, TY, 11.0), (TX, TY, TH - 8.0), TR + 0.4, TR - 1.6, bevel=0.6, segs=36)
+    """The gate tower: its foot in three courses of blocks with joints and the talus below; above the foot (every
+    course lies in a turret box) the Keep's masonry at low contrast (milestone 1 review, S2-2: calm, not plain): large
+    curved blocks of 15-25 lu in courses of 12 lu, value steps of 8-12 levels, no dark joints, so an empty mount shows
+    a stone tower and a built turret still sits on a calm field."""
+    g = Geo()                       # the foot in the face's stone, the shaft's skin a step darker behind its blocks
+    cyl(g, (TX, TY, 11.0), (TX, TY, 49.6), TR + 0.4, TR - 0.05, bevel=0.6, segs=36)
     rig.part(joint, g, STONE)
+    g = Geo()
+    cyl(g, (TX, TY, 49.0), (TX, TY, TH - 8.0), TR - 0.04, TR - 1.6, bevel=0.6, segs=36)
+    rig.part(joint, g, TOWER_SKIN)
     g = Geo()
     rnd = random.Random(17)
     for ci, (za, zb) in enumerate(((12.0, 24.0), (24.0, 36.5), (36.5, 49.0))):
@@ -209,11 +243,19 @@ def tower_face(rig, joint):
             box(g, (TX + rr * math.cos(a), TY + rr * math.sin(a), (za + zb) / 2), (0.45, 0.4, (zb - za) / 2),
                 p=4, cuts=1, rot=(0, 0, math.degrees(a) + 90))
     rig.part(joint, g, JOINT, outline=0, highlight=False)
-    g = Geo()                       # faint course lines up the shaft (inside the turret boxes: calm, a stone read)
-    for z in range(62, int(TH - 12), 12):
-        r = TR + 0.4 - 2.0 * (z - 11.0) / (TH - 19.0) + 0.12
-        g.lathe([(r - 0.2, -0.45), (r + 0.1, 0.0), (r - 0.2, 0.45)], (TX, TY, z), (TX, TY, z + 0.01), segs=36)
-    rig.part(joint, g, "#878A88", outline=0, highlight=False)
+    # the shaft: four blocks a course round the near half (15-25 lu), the lit side (left) a little lighter
+    courses = []
+    z = 49.4
+    while z < TH - 9.0:
+        z1 = min(TH - 8.6, z + 12.0)
+        if TH - 8.6 - z1 < 5.0:
+            z1 = TH - 8.6
+        courses.append((z, z1, 4))
+        z = z1
+    r_at = lambda zz: TR + 0.4 - 2.0 * (zz - 11.0) / (TH - 19.0)   # noqa: E731
+    # (nearly flush, with hairline gaps and small bevels: deeper gaps took the cavity's crease and read as dark rings)
+    KB.tower_blocks(rig, joint, TX, TY, r_at, courses, TOWER_TONES, a0=1.0, a1=2.0, gap=0.12, proud=0.14, seed=29,
+                    tone_of=lambda ci, k: 2 if k <= 0 else ((ci + k) % 2), bevel=0.12)
 
 
 def gate_detail(rig, joint, gx):
@@ -351,7 +393,7 @@ def build(rig, M):
     # the long team banner on the keep wall: two tones in big shapes (a team-dark head under the rod and point)
     bx = KX - 36
     ban = Geo().slab([(bx - 12, 212), (bx + 12, 212), (bx + 12, 124), (bx, 114), (bx - 12, 124)], KY - KD - 3.0, 1.6)
-    bf = F.Face(rig, "banner", [ban])
+    bf = KB.flat_face(rig, "banner", [ban])         # (the paw and the chevron flat on the cloth)
     rig.part("banner", ban, team=True)
     g = Geo().slab([(bx - 12, 212), (bx + 12, 212), (bx + 12, 205.0), (bx - 12, 205.0)], KY - KD - 3.95, 0.3)
     g.slab([(bx - 12, 130.5), (bx, 120.5), (bx + 12, 130.5), (bx + 12, 124), (bx, 114), (bx - 12, 124)],
@@ -439,9 +481,11 @@ def build(rig, M):
     chipped_cracks(rig, "crack3", [[(KX, KY - KD - 2, 230), (KX + 6, KY - KD - 2, 220), (KX, KY - KD - 2, 208)],
                                    [(KX + 30, KY - KD - 2, 150), (KX + 36, KY - KD - 2, 140), (KX + 30, KY - KD - 2, 130)],
                                    [(TX - 4, TY - TR - 1, 110), (TX + 1, TY - TR - 1, 100)]], CRACK, STONE_LT)
-    rubble(rig, "rubble1", [(-156, -40), (-136, -50)], STONE_DK, seed=3)
-    rubble(rig, "rubble2", [(-96, -52), (18, -46), (-66, -58)], STONE_DK, seed=13)
-    rubble(rig, "rubble3", [(-154, -60), (-124, -64), (-44, -62), (22, -56)], STONE_DK, seed=23, size=1.2)
+    # (milestone 1 review, nit 2: angular ashlar rubble in two tones where live's rounded stones lay, in their footprint)
+    KB.ashlar_rubble(rig, "rubble1", [(-156, -40), (-136, -50)], (STONE_DK, STONE_DKR), seed=3)
+    KB.ashlar_rubble(rig, "rubble2", [(-96, -52), (18, -46), (-66, -58)], (STONE_DK, STONE_DKR), seed=13)
+    KB.ashlar_rubble(rig, "rubble3", [(-154, -60), (-124, -64), (-44, -62), (22, -56)], (STONE_DK, STONE_DKR), seed=23,
+                     size=1.2)
 
     flag(rig, "root", "flagA", (TX - 2, TY + 6, TH + 88), length=30, height=16, pole=TH + 56)
     flag(rig, "root", "flagB", (cx, cy, KH + 104), length=26, height=14, pole=KH + 78)

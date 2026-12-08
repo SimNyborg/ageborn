@@ -17,6 +17,18 @@ from ageborn_art.geometry import Geo
 from world.common import box
 
 
+def flat_face(rig, joint, geos):
+    """A `face.Face` for decals painted flat on a cloth or wall that faces the camera's side (-y in character space):
+    its basis is the plane's own (screen x = x, screen z = z), so `K.scr(face, p)` is (x, z) and a decal lies in the
+    plane. (`Face`'s own basis is the camera's: on a flat banner under the world items' yaw (-12, a fort's -28) and
+    the 16 degree elevation, an emblem's receding side and top sank behind the cloth, so the Keep's paw kept one toe
+    of three and its chevron one arm.)"""
+    from mathutils import Vector
+    fc = F.Face(rig, joint, geos)
+    fc.view, fc.right, fc.up = Vector((0.0, 1.0, 0.0)), Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+    return fc
+
+
 def ashlar(rig, joint, courses, colors, depth, gap=0.5, p=6.0, seed=0, core=None, tone_of=None):
     """Dressed ashlar: `courses` = [(z0, z1, [x0, x1, x2, ...]), ...] bottom up, each course a row of rounded blocks
     between consecutive x edges, spanning `depth` (y0, y1) and cut `gap` apart so the joints read as dark lines over
@@ -73,15 +85,68 @@ def timber_sill(rig, joint, x0, x1, y0, y1, color, h=1.5, w=3.0):
 
 
 def paw(face, g, center_xz, s=1.0, depth=0.4):
-    """The Medieval bear paw (kit_medieval.paw) drawn to read at game scale: a broad pad and four toes set clear of
-    it and of each other (gaps of about 0.5 s), so it reads as a paw and not as one pale blob."""
+    """The Medieval bear paw drawn to read at game scale (milestone 1 review, nit 1: four small toes merged into a pale
+    blob at 1x): a broad pad and three bold toes, each toe clear of the pad and of its neighbours by about s lu, the
+    whole about 6.4 s wide and 6.6 s tall."""
     c = face.hit(*center_xz)
-    face.decal(g, c, F.ellipse(0, -1.1 * s, 2.6 * s, 2.0 * s, 16), depth)
-    for a, rr in ((158, 0.86), (118, 0.98), (62, 0.98), (22, 0.86)):
-        u = math.cos(math.radians(a)) * 3.5 * s
-        v = math.sin(math.radians(a)) * 2.6 * s + 1.2 * s
-        face.decal(g, c, F.ellipse(u, v, 0.92 * s * rr, 1.1 * s * rr, 12), depth)
+    face.decal(g, c, F.ellipse(0, -1.5 * s, 2.5 * s, 1.85 * s, 18), depth)
+    for a in (146, 90, 34):
+        u = math.cos(math.radians(a)) * 3.25 * s
+        v = math.sin(math.radians(a)) * 3.25 * s - 0.35 * s
+        face.decal(g, c, F.ellipse(u, v, 0.98 * s, 1.08 * s, 14), depth)
     return g
+
+
+def tower_blocks(rig, joint, cx, cy, r_at, courses, tones, a0=1.0, a1=2.0, gap=0.4, proud=0.45, seed=0,
+                 tone_of=None, outline=0, bevel=0.45):
+    """Curved ashlar on the visible half of a round tower (milestone 1 review, S2-2: calm, not plain, where the turret
+    mounts are): `courses` = [(z0, z1, n), ...] bottom up, n blocks between the angles a0 and a1 (in units of pi; the
+    camera looks along +y, so 1-2 is the near half), staggered course by course. Each block is a band of the tower's
+    own curvature (a lathe ring cut by two planes through the axis) `proud` lu off the radius `r_at(z)` and `gap` lu
+    from its neighbours, so a joint reads as a soft step to the tower's skin behind, not a dark line. Tones per block
+    from `tone_of(course, block)` (an index into `tones`) or seeded."""
+    rnd = random.Random(seed)
+    for ci, (z0, z1, n) in enumerate(courses):
+        zm = (z0 + z1) / 2
+        r = r_at(zm) + proud
+        span = (a1 - a0) * math.pi / n
+        off = 0.5 * span if ci % 2 else 0.0
+        da = gap / max(r, 1e-3)
+        for k in range(-1, n + 1):
+            aa = a0 * math.pi + k * span + off + da / 2
+            ab = aa + span - da
+            lo, hi = max(aa, a0 * math.pi - 0.2), min(ab, a1 * math.pi + 0.2)
+            if hi - lo < span * 0.3:
+                continue
+            h = z1 - z0
+            # (two rings just inside the bevels keep the face's smooth normals level: with the bevel's rings alone
+            # the normal turned from down to up across the whole course, and the toon step split every course into
+            # a lit top half and a dark bottom half, rings again)
+            e = min(0.35, h * 0.1)
+            prof = [(r - proud - 0.3, gap / 2), (r, gap / 2 + bevel), (r, gap / 2 + bevel + e),
+                    (r, h - gap / 2 - bevel - e), (r, h - gap / 2 - bevel), (r - proud - 0.3, h - gap / 2)]
+            g = Geo().lathe(prof, (cx, cy, z0), (cx, cy, z1), segs=72)
+            g.clip((cx, cy, zm), (math.sin(lo), -math.cos(lo), 0.0))
+            g.clip((cx, cy, zm), (-math.sin(hi), math.cos(hi), 0.0))
+            i = tone_of(ci, k) if tone_of else int(rnd.random() * len(tones))
+            rig.part(joint, g, tones[i % len(tones)], outline=outline)
+
+
+def ashlar_rubble(rig, joint, pts, colors, seed=0, size=1.0, y_lift=0.0):
+    """Angular rubble of dressed blocks where the rounded `common.rubble` stones lay (milestone 1 review, nit 2: the
+    pill-stone rubble sat out of style beside the ashlar face): per point a big broken block and a smaller one, tilted
+    and turned, in the given tones, inside the old stones' footprint (so the frames keep their size)."""
+    rnd = random.Random(seed)
+    geos = [Geo() for _ in colors]
+    for k, (x, y) in enumerate(pts):
+        yaw, tilt = rnd.uniform(-24, 24), rnd.uniform(-9, 9)
+        box(geos[k % len(colors)], (x, y + y_lift, 4.0 * size), (7.4 * size, 5.4 * size, 4.4 * size), p=6, cuts=2,
+            rot=(tilt, rnd.uniform(-6, 6), yaw))
+        yaw2, tilt2 = rnd.uniform(-30, 30), rnd.uniform(-14, 14)
+        box(geos[(k + 1) % len(colors)], (x + 8 * size, y - 2 + y_lift, 2.6 * size), (4.2 * size, 3.2 * size, 2.8 * size),
+            p=6, cuts=2, rot=(tilt2, rnd.uniform(-8, 8), yaw2))
+    for g, col in zip(geos, colors):
+        rig.part(joint, g, col)
 
 
 def hanging_banner(rig, joint, bx, by, z_top, z_bot, w, notch, rod_color, emblem_color=None, emblem_s=1.0,

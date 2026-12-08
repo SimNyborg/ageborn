@@ -16,7 +16,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MANIFEST } from '@/visuals/manifest';
 import { createArtProvider } from '@/visuals/provider';
 import { SHEET_RANK } from '@/visuals/sheetBudget';
-import { BASE_SWAP_FADE_MS, BattleView, EVOLVE_QUIET_AFTER_MS, OPENING_BASE_WAIT_MS } from '../battleView';
+import { BASE_SWAP_FADE_MS, BattleView, EVOLVE_QUIET_AFTER_MS, OPENING_BASE_BUILD_WAIT_MS, OPENING_BASE_WAIT_MS, OPENING_SCREEN_FRAMES } from '../battleView';
 import { ageOrder, xpThreshold } from '../hudModel';
 import { cardVisual, handingOver, heldVisuals, HOLD_RANK, keptAges, nearEvolve, PARADROP_SOON_PPM, sideAgeCards, type HeldVisual } from '../matchArt';
 
@@ -43,6 +43,26 @@ function config(o: { side0?: Partial<Record<AgeId, Loadout>>; skins?: Record<str
   });
   return { seed: 7, format: 'short', content, sides: [side('a', o.side0), side('b')] };
 }
+
+/**
+ * Draws the frames that put a new battle view's screen on screen (`OPENING_SCREEN_FRAMES`, W4 review S2-1): the opening
+ * bases' bound starts.
+ */
+function openingOnScreen(view: BattleView): void {
+  for (let i = 0; i < OPENING_SCREEN_FRAMES; i++) view.render(1, 0);
+}
+
+/**
+ * `ms` of the page's clock pass (fake timers with `performance`), then the view draws a frame (with no time of its
+ * own, so a fade made in it starts at 0): the frames run the opening bases' wait (W4 review S2-1).
+ */
+function after(view: BattleView, ms: number): void {
+  vi.advanceTimersByTime(ms);
+  view.render(1, 0);
+}
+
+/** The fake clocks the opening bases' tests run on: the page's clock (`performance`) and timers. */
+const OPENING_CLOCKS: Parameters<typeof vi.useFakeTimers>[0] = { toFake: ['setTimeout', 'clearTimeout', 'performance'] };
 
 /** A battle view's base entries (private; the base swap tests). */
 type BaseRoot = { destroyed: boolean; alpha: number; children: unknown[]; parent: unknown };
@@ -514,8 +534,8 @@ describe('review fixes (2026-10-18)', () => {
     view.destroy();
   });
 
-  it('W4 review S1-a: a base whose opening sheet is not in 1.5 s after the view was made shows its stand-in, fading in; the sheet\'s base cross-fades over it', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  it('W4 review S1-a: a base whose opening sheet is not in 1.5 s after the battle screen is on screen shows its stand-in, fading in; the sheet\'s base cross-fades over it', async () => {
+    vi.useFakeTimers(OPENING_CLOCKS);
     try {
       const cfg = config();
       let land: () => void = () => undefined;
@@ -531,16 +551,16 @@ describe('review fixes (2026-10-18)', () => {
       const slots = baseEntries(view).map((b) => b.view);
       const layer = slots[0]!.root.parent as { children: unknown[] };
       const slot = layer.children.indexOf(slots[0]!.root);
-      // the wait runs from the battle screen being up (the view's first frame), not from its making: a slow phone's
-      // set-up holds the page for most of a second after it
+      // the wait runs from the battle screen on screen, not from the view's making: a slow phone's set-up holds the
+      // page for most of a second after it
       vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
       expect(made()).toBe(0);
-      view.render(1, 0);
+      openingOnScreen(view);
       // the art wait and the countdown: a slow sheet keeps the slot empty for at most the bound (live drew the
-      // stand-ins at once; the review's slow link left it empty for about 17 s)
-      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS - 1);
+      // stand-ins at once; the review's slow link left it empty for about 17 s); the frame past it makes the stand-ins
+      after(view, OPENING_BASE_WAIT_MS - 1);
       expect(made()).toBe(0);
-      vi.advanceTimersByTime(1);
+      after(view, 1);
       expect(made()).toBe(2);
       const standIns = baseEntries(view).map((b) => b.view);
       expect(baseEntries(view).some((b) => b.pending)).toBe(false);
@@ -575,7 +595,7 @@ describe('review fixes (2026-10-18)', () => {
   });
 
   it('W4 review S1-a: a sheet in before the bound keeps the clean fade-in (no stand-in, ever); one landing while its stand-in fades in takes the fade over', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.useFakeTimers(OPENING_CLOCKS);
     try {
       const cfg = config();
       // fast: the sheet lands within the bound; the bound passing later makes nothing
@@ -584,15 +604,15 @@ describe('review fixes (2026-10-18)', () => {
       const loading = new Promise<void>((r) => (land = r));
       const fast = Object.assign(new FakeArtProvider(), { baseSheetReady: (_age: AgeId): Promise<void> | null => (landed ? null : loading) });
       const view = new BattleView({ sim: createSim(cfg), art: fast, audio: new FakeAudio() });
-      view.render(1, 0);
-      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS / 2);
+      openingOnScreen(view);
+      after(view, OPENING_BASE_WAIT_MS / 2);
       landed = true;
       land();
       await loading;
       await Promise.resolve();
       expect(fast.calls.filter((c) => c.method === 'createBase')).toHaveLength(2);
       const real = baseEntries(view).map((b) => b.view);
-      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
+      after(view, OPENING_BASE_WAIT_MS * 2);
       expect(fast.calls.filter((c) => c.method === 'createBase')).toHaveLength(2);
       expect(baseEntries(view).every((b, i) => b.view === real[i])).toBe(true);
       expect(real.map((v) => v.root.alpha)).toEqual([0, 0]);
@@ -600,7 +620,7 @@ describe('review fixes (2026-10-18)', () => {
       // a view gone before the bound draws nothing more
       const gone = Object.assign(new FakeArtProvider(), { baseSheetReady: (_age: AgeId): Promise<void> | null => new Promise<void>(() => undefined) });
       const v2 = new BattleView({ sim: createSim(cfg), art: gone, audio: new FakeAudio() });
-      v2.render(1, 0);
+      openingOnScreen(v2);
       v2.destroy();
       vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
       expect(gone.calls.filter((c) => c.method === 'createBase')).toHaveLength(0);
@@ -614,8 +634,8 @@ describe('review fixes (2026-10-18)', () => {
         replacedStandIn: (v: unknown) => replaced.push(v),
       });
       const v3 = new BattleView({ sim: createSim(cfg), art: late, audio: new FakeAudio() });
-      v3.render(1, 0);
-      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS);
+      openingOnScreen(v3);
+      after(v3, OPENING_BASE_WAIT_MS);
       const standIns = baseEntries(v3).map((b) => b.view);
       v3.render(1, 150);
       const mid = standIns[0]!.root.alpha;
@@ -634,6 +654,127 @@ describe('review fixes (2026-10-18)', () => {
       v3.render(1, 250);
       expect(real3.map((v) => v.root.alpha)).toEqual([1, 1]);
       v3.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('W4 review S2-1: the bound counts from the battle screen on screen (the frame after the first), not from the view\'s first frame', async () => {
+    vi.useFakeTimers(OPENING_CLOCKS);
+    try {
+      const art = Object.assign(new FakeArtProvider(), { baseSheetReady: (_age: AgeId): Promise<void> | null => new Promise<void>(() => undefined) });
+      const made = (): number => art.calls.filter((c) => c.method === 'createBase').length;
+      const view = new BattleView({ sim: createSim(config()), art, audio: new FakeAudio() });
+      // the first frame is drawn while the page still paints the screen before over it: on a slow phone it reaches the
+      // screen about half a second later, with the battle screen's own first paint
+      view.render(1, 0);
+      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
+      expect(made()).toBe(0);
+      // a live match's catch-up step ages the scene but is not a drawn frame
+      view.render(1, 16, true);
+      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
+      expect(made()).toBe(0);
+      // the next frame: the battle screen is on screen, and the bound runs from here
+      view.render(1, 16);
+      after(view, OPENING_BASE_WAIT_MS - 1);
+      expect(made()).toBe(0);
+      after(view, 1);
+      expect(made()).toBe(2);
+      view.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('W4 review S2-1: at the bound a base whose sheet\'s bytes are in waits up to OPENING_BASE_BUILD_WAIT_MS more for its base (no stand-in flash); one still on the network shows its stand-in', async () => {
+    vi.useFakeTimers(OPENING_CLOCKS);
+    try {
+      const cfg = config();
+      /** A provider whose base sheet lands and whose bytes arrive when the test says. */
+      const provider = (o: { arrived: boolean }) => {
+        let land: () => void = () => undefined;
+        const s = { landed: false, arrived: o.arrived, replaced: [] as unknown[], land: () => undefined as void, loading: new Promise<void>((r) => (land = r)) };
+        s.land = () => {
+          s.landed = true;
+          land();
+        };
+        const art = Object.assign(new FakeArtProvider(), {
+          baseSheetReady: (_age: AgeId): Promise<void> | null => (s.landed ? null : s.loading),
+          baseSheetArrived: (_age: AgeId): boolean => s.arrived,
+          replacedStandIn: (v: unknown) => s.replaced.push(v),
+        });
+        const made = (): number => art.calls.filter((c) => c.method === 'createBase').length;
+        return { s, art, made };
+      };
+      // the PNG is in just before the bound: the device decodes it, parses the sheet and makes the base meanwhile
+      const a = provider({ arrived: false });
+      const view = new BattleView({ sim: createSim(cfg), art: a.art, audio: new FakeAudio() });
+      openingOnScreen(view);
+      after(view, OPENING_BASE_WAIT_MS - 200);
+      a.s.arrived = true;
+      after(view, 200);
+      expect(a.made()).toBe(0);
+      after(view, OPENING_BASE_BUILD_WAIT_MS - 1);
+      expect(a.made()).toBe(0);
+      expect(baseEntries(view).every((b) => b.pending)).toBe(true);
+      // made just inside the build wait: the clean fade-in, no stand-in ever
+      a.s.land();
+      await a.s.loading;
+      await Promise.resolve();
+      expect(a.made()).toBe(2);
+      expect(a.s.replaced).toEqual([]);
+      const real = baseEntries(view).map((b) => b.view);
+      expect(real.map((v) => v.root.alpha)).toEqual([0, 0]);
+      after(view, OPENING_BASE_BUILD_WAIT_MS * 2);
+      expect(a.made()).toBe(2);
+      expect(baseEntries(view).every((b, i) => b.view === real[i])).toBe(true);
+      view.destroy();
+      // bytes in, but the base still not made OPENING_BASE_BUILD_WAIT_MS after the bound: its stand-in fades in then
+      const b = provider({ arrived: true });
+      const v2 = new BattleView({ sim: createSim(cfg), art: b.art, audio: new FakeAudio() });
+      const slots = baseEntries(v2).map((e) => e.view);
+      openingOnScreen(v2);
+      after(v2, OPENING_BASE_WAIT_MS);
+      after(v2, OPENING_BASE_BUILD_WAIT_MS - 1);
+      expect(b.made()).toBe(0);
+      after(v2, 1);
+      expect(b.made()).toBe(2);
+      expect(slots.every((v) => v.root.destroyed)).toBe(true);
+      expect(baseEntries(v2).map((e) => e.view.root.alpha)).toEqual([0, 0]);
+      v2.destroy();
+      // still on the network at the bound: the stand-ins then, as before; the bytes arriving later change nothing
+      const c = provider({ arrived: false });
+      const v3 = new BattleView({ sim: createSim(cfg), art: c.art, audio: new FakeAudio() });
+      openingOnScreen(v3);
+      after(v3, OPENING_BASE_WAIT_MS);
+      expect(c.made()).toBe(2);
+      const standIns = baseEntries(v3).map((e) => e.view);
+      c.s.arrived = true;
+      after(v3, OPENING_BASE_BUILD_WAIT_MS * 2);
+      expect(c.made()).toBe(2);
+      // and the sheet's bases cross-fade over them when it lands
+      c.s.land();
+      await c.s.loading;
+      await Promise.resolve();
+      expect(c.made()).toBe(4);
+      expect(c.s.replaced).toEqual(standIns);
+      v3.destroy();
+      // each side by its own sheet: a side opening in Bronze whose sheet is still on the network shows its stand-in at
+      // the bound, while the Stone side whose bytes are in waits on
+      const d = provider({ arrived: false });
+      const ages: AgeId[] = [];
+      d.art.baseSheetArrived = (age: AgeId): boolean => (ages.push(age), age === 'stone');
+      const sim4 = createSim(cfg);
+      (sim4.state as unknown as { sides: { ageIndex: number }[] }).sides[1]!.ageIndex = 1;
+      const v4 = new BattleView({ sim: sim4, art: d.art, audio: new FakeAudio() });
+      openingOnScreen(v4);
+      after(v4, OPENING_BASE_WAIT_MS);
+      expect(ages.sort()).toEqual(['bronze', 'stone']);
+      expect(baseEntries(v4).map((e) => e.pending === true)).toEqual([true, false]);
+      after(v4, OPENING_BASE_BUILD_WAIT_MS);
+      expect(baseEntries(v4).some((e) => e.pending)).toBe(false);
+      expect(d.made()).toBe(2);
+      v4.destroy();
     } finally {
       vi.useRealTimers();
     }

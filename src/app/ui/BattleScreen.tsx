@@ -46,16 +46,16 @@ export function BattleScreen(p: {
   const countdown = b.countdown.value;
   const prompt = b.prompt.value;
   const togglePause = (): void => {
-    // Pausing during "3-2-1" ends the countdown, so the pause screen shows a running battle.
-    if (b.countdown.peek() > 0) ui.controller.skipCountdown();
+    // Pausing during "3-2-1" ends the countdown, so the pause screen shows a running battle; pausing while the
+    // art still loads opens the pause screen at once (the battle starts paused): `AppController.pauseBattle`.
     if (s.status.peek() === 'paused') s.resume();
-    else s.pause();
+    else ui.controller.pauseBattle(b);
   };
   const live = b.live;
   const onSettings = p.onSettings;
   const liveMenu: LiveMenuActions | null = useMemo(
-    () => (live ? { retreat: () => s.issue({ t: 'retreat', side: 0 }), ...(onSettings ? { settings: onSettings } : {}) } : null),
-    [live, s, onSettings],
+    () => (live ? { retreat: () => ui.controller.retreat(b), ...(onSettings ? { settings: onSettings } : {}) } : null),
+    [live, b, ui, onSettings],
   );
   // Settings › Mute opponents (the default for every match) applies to the running live match when changed
   const mutedSetting = settings?.mutedEmotes;
@@ -113,15 +113,7 @@ export function BattleScreen(p: {
                 {ui.t('app.resume')}
               </Button>
               {hud.canRetreat && b.setup.mode !== 'tutorial' ? (
-                <Button
-                  kind="destructive"
-                  size="s"
-                  testid="retreat"
-                  onClick={() => {
-                    s.resume();
-                    s.issue({ t: 'retreat', side: 0 });
-                  }}
-                >
+                <Button kind="destructive" size="s" testid="retreat" onClick={() => ui.controller.retreat(b)}>
                   {ui.t('app.retreat')}
                 </Button>
               ) : null}

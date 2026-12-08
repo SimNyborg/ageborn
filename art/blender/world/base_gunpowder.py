@@ -19,7 +19,6 @@ Treasury: powder kegs (1), crates and a cannonball pyramid (2), a gold chest (3)
 import math
 import random
 
-from ageborn_art import face as F
 from ageborn_art import kit_gunpowder as KG
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
@@ -74,10 +73,16 @@ SG = (-128.0, 36.0)                  # signal tower (dome)
 
 # world wave B (the detail standard): the bastions laid in ashlar on their batter (uneven courses 8-10 lu, blocks of
 # 10-18 lu, staggered joints), quoins at the salient corners, a round cordon under each parapet (a lit roll over its
-# shadow), splayed embrasures, a sentry box on the lower bastion's salient, the gate's voussoirs in two tones; plain
-# turret boxes; the dome and the banner in two tones
+# shadow), splayed embrasures, a sentry box on the lower bastion's salient, the gate's voussoirs in two tones; calm,
+# not plain, where the mounts are (soft joints in the turret boxes, the round bastion tower in large curved blocks at
+# low contrast: the milestone 1 review's S2-2 rule); the dome and the banner in two tones, the anchor flat on the cloth
 JOINT = "#7D7060"
 CHIP = "#DCD0B6"
+# (milestone 1 review, S2-2's rule for the Star Fort: calm, not plain, where the mounts are: inside the turret boxes
+# the same joints a soft value step under the stone instead of nothing)
+JOINT_SOFT = "#A69A80"      # on the sandstone (SAND), about 17 levels under it
+JOINT_SOFT_LT = "#B8AA8E"   # on the cavalier's lighter stone (SAND_LT)
+BT_TONES = ("#C3B495", "#BAAB8D", "#CDBE9F")   # the bastion tower's blocks round its SAND_LT skin (lit side lighter)
 TIERS = [((-82, 14, 25), (80, 52, 25)), ((-96, 22, 80), (58, 42, 30))]
 TAPER = 0.86
 
@@ -97,12 +102,31 @@ def _face(c, r, z):
     return c[1] - r[1] * k, r[0] * k
 
 
+# (job 2, S2-1: the Keep's light split, which the review asked for here) the blocks of the bastions' and the cavalier's
+# faces in three tone groups about 18-20 levels apart, each two close tones: lit toward the salient (left) and up the
+# courses, a core shadow toward the gate and down the batter (the sandstone's tones sat close, so at phone scale the
+# bastions read as an even beige with fine lines); inside the turret boxes the same blocks set close (calm, not plain)
+FACE_TONES = (("#CABB9C", "#C4B597"), ("#B6A688", "#B0A083"), ("#A29377", "#9C8E73"))
+SOFT_TONES = ("#B2A486", "#9F9175", "#8D8066")      # the soft joints in the turret boxes, each about 18 levels under
+
+
+def _face_group(x, z, x_l, x_r, z_lo, z_hi, jit):
+    """0 lit, 1 mid, 2 shadow (about two fifths lit, a quarter mid, a third in shadow, as the Keep's face)."""
+    t = 0.55 * (x - x_l) / (x_r - x_l) + 0.45 * (1.0 - (z - z_lo) / (z_hi - z_lo)) + jit
+    return 0 if t < 0.44 else (1 if t < 0.6 else 2)
+
+
 def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
     """Ashlar joints on a tier's battered front face between z_lo and z_hi, quoins at its left (salient) end, a few
-    chips; nothing in the turret boxes."""
+    chips; inside the turret boxes the joints a soft value step (calm, not plain). (Job 2, S2-1: the blocks between the
+    joints in the light split's tone groups, from their own seeded draws, so the joints keep their layout.)"""
     rnd = random.Random(seed)
+    rt = random.Random(seed + 101)
     slope = math.degrees(math.atan(r[1] * (1.0 - TAPER) / (2 * r[2])))
-    joints, quoin, chips = Geo(), Geo(), []
+    joints, soft, quoin, chips = Geo(), Geo(), Geo(), []
+    blocks = {(gi, ti): Geo() for gi in range(3) for ti in range(2)}
+    soft_g = [Geo(), Geo(), Geo()]
+    x_l, x_r = c[0] - r[0], c[0] + r[0]
     zs = [z_lo]
     while zs[-1] < z_hi - 1e-6:
         h = rnd.choice((8.0, 9.0, 10.0, 8.5, 9.5))
@@ -119,8 +143,21 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
             edges.append(min(x, x1))
         edges[-1] = x1
         for k, (a, b) in enumerate(zip(edges, edges[1:])):
+            grp = _face_group((a + b) / 2, zc, x_l, x_r, z_lo, z_hi, rt.uniform(-0.05, 0.05))
+            ti = 0 if rt.random() < 0.55 else 1
             if not _free(boxes, a, b, za, zb):
+                yj = _face(c, r, zb)[0] - 0.45
+                sg = soft_g[grp]          # (job 2: the soft joints a step under their block's group, not one tone)
+                box(sg, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.4), p=4, cuts=1, rot=(slope, 0, 0))
+                if k > 0:
+                    box(sg, (a, yf - 0.45, zc), (0.4, 0.35, (zb - za) / 2), p=4, cuts=1, rot=(slope, 0, 0))
+                box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.36, zc), ((b - a) / 2 - 0.4, 0.22, (zb - za) / 2 - 0.4),
+                    p=12, cuts=2, rot=(-slope, 0, 0))
                 continue
+            if k > 0:      # (flat panels with sharp arrises: rounded blocks read as pillows with dark lower edges)
+                box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.36, zc), ((b - a) / 2 - 0.45, 0.22, (zb - za) / 2 - 0.45),
+                    p=12, cuts=2, rot=(-slope, 0, 0))   # (-slope: the face leans back, its normal up; the joints'
+                #   shipped +slope turns a panel's face down into the shadow band: dark stripes)
             yj = _face(c, r, zb)[0] - 0.45
             box(joints, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.45), p=4, cuts=1, rot=(slope, 0, 0))
             if k > 0:
@@ -131,10 +168,37 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
             elif rnd.random() < 0.14 and b - a > 12.0:
                 left = rnd.random() < 0.5
                 chips.append((a + 0.6 if left else b - 0.6, zb - 0.6, 3.6, 3.0, -1 if left else 1))
+    for (gi, ti), gg in blocks.items():
+        if gg.bm.verts:
+            rig.part(joint, gg, FACE_TONES[gi][ti], outline=0)
     rig.part(joint, quoin, SAND_LT, outline=0.4)
     rig.part(joint, joints, JOINT, outline=0, highlight=False)
+    for gi, sg in enumerate(soft_g):
+        if sg.bm.verts:
+            rig.part(joint, sg, SOFT_TONES[gi], outline=0, highlight=False)
     if chips:
         KB.chips(rig, joint, chips, CHIP, _face(c, r, (z_lo + z_hi) / 2)[0] - 0.9, outline=0)
+
+
+# (job 2, S2-1) the cavalier's light split: it lies almost wholly in the turret boxes (calm, not plain), so its split is
+# three broad bands of its own stone cut at its course lines (the lines hide the cuts): the upper courses lit, a step
+# down through the windows, the lower courses in the core shadow toward the bastions. (Blocks on it read as a stack of
+# rounded pillows at phone scale.) Bottom up, about 19 levels apart.
+CAV_BANDS = ((110.0, 160.0, "#A49579"), (160.0, 200.0, "#B9AA8C"), (200.0, 250.0, "#CDBEA0"))
+
+
+def cavalier_body(rig, joint):
+    """The cavalier's tapered box in CAV_BANDS: each band the whole box cut by two level planes without caps (a capped
+    cut's flat face would bend the smooth normals along the cut; the neighbouring band closes the surface)."""
+    cx, cy, cr, ch = CV
+    for za, zb, col in CAV_BANDS:
+        g = Geo()
+        box(g, (cx, cy, (110 + ch) / 2), (cr, cr, (ch - 110) / 2), p=8, taper=(1.0, 0.9))
+        if za > 110.0:
+            g.clip((0, 0, za), (0, 0, -1), fill=False)
+        if zb < ch:
+            g.clip((0, 0, zb), (0, 0, 1), fill=False)
+        rig.part(joint, g, col)
 
 
 def cordon(rig, joint, c, r, z):
@@ -206,17 +270,18 @@ def build(rig, M):
 
     # the cavalier tower in the middle (carries the top mount)
     cx, cy, cr, ch = CV
-    g = Geo()
-    box(g, (cx, cy, (110 + ch) / 2), (cr, cr, (ch - 110) / 2), p=8, taper=(1.0, 0.9))
-    rig.part("body", g, SAND_LT)
-    g = Geo()                                       # (world wave B: course lines only outside the turret boxes)
-    for zc in range(120, int(ch - 6), 10):
+    cavalier_body(rig, "body")                       # (job 2, S2-1: was one box in SAND_LT)
+    g, gs = Geo(), Geo()                            # (world wave B: course lines; inside the turret boxes a soft
+    for zc in range(120, int(ch - 6), 10):          # value step, calm, not plain: the milestone 1 review's S2-2)
         a, b = cx - cr * 0.9, cx + cr * 0.9
         if not _free(boxes, a, b, zc - 1, zc + 1):
-            b = -97.0                               # the strip left of the boxes
+            sa = max(a, -97.0)
+            box(gs, ((sa + b) / 2, cy - cr * 0.97, zc), ((b - sa) / 2, 0.9, 0.5), p=4, cuts=2)
+            b = -97.0                               # the strip left of the boxes in the full joint colour
         if b - a > 2.0 and _free(boxes, a, b, zc - 1, zc + 1):
             box(g, ((a + b) / 2, cy - cr * 0.97, zc), ((b - a) / 2, 0.9, 0.6), p=4, cuts=2)
     rig.part("body", g, JOINT, outline=0, highlight=False)
+    rig.part("body", gs, JOINT_SOFT_LT, outline=0, highlight=False)
     g = Geo()
     box(g, (cx, cy, ch - 3), (cr + 2, cr + 2, 4), p=6)
     rig.part("cavtop", g, SAND_DK)
@@ -280,6 +345,15 @@ def build(rig, M):
         cyl(g, (bx, by, z - 2.5), (bx, by, z + 2.5), br + 4.4 - z * 0.022, bevel=0.8, segs=28)
     cyl(g, (bx, by, bh - 6), (bx, by, bh), br + 2.2, bevel=0.8, segs=28)
     rig.part("body", g, SAND_DK)
+    # (milestone 1 review, S2-2's rule for the Star Fort: the tower carries the third mount, so where it was a plain
+    # skin it takes the fort's own masonry at low contrast, large curved blocks of 15-20 lu in courses of 11-12 lu
+    # between the bands, value steps of about 8-12 levels and no dark joints: an empty mount shows a built tower)
+    courses = []
+    for z0, z1 in ((3.0, 45.5), (50.5, 117.5), (122.5, bh - 6.0)):
+        n = max(1, round((z1 - z0) / 12.0))
+        courses += [(z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n, 4) for k in range(n)]
+    KB.tower_blocks(rig, "body", bx, by, lambda zz: br + 4.0 - 4.0 * zz / bh, courses, BT_TONES, a0=1.0, a1=2.0,
+                    gap=0.12, proud=0.14, seed=31, tone_of=lambda ci, k: 2 if k <= 0 else ((ci + k) % 2), bevel=0.12)
     for z in (84, 150):
         g = Geo()
         box(g, (bx + 4, by - br - 1.5, z), (2.2, 2, 6), p=4, cuts=2)
@@ -324,7 +398,7 @@ def build(rig, M):
     rig.part("body", g, IRON, finish="metal", outline=0.3)
     # long team banner on the upper tier
     ban = Geo().slab([(-148, 104), (-128, 104), (-128, 58), (-138, 50), (-148, 58)], -21.5, 1.6)
-    bf = F.Face(rig, "banner", [ban])
+    bf = KB.flat_face(rig, "banner", [ban])         # (the anchor flat on the cloth)
     rig.part("banner", ban, team=True)
     g = Geo().slab([(-148, 62), (-128, 62), (-128, 58), (-138, 50), (-148, 58)], -22.6, 0.6)
     rig.part("banner", g, CREAM, outline=0.4)          # cream hem

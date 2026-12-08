@@ -13,6 +13,7 @@ import { createMetaUi, dailyDateKey, dailyDifficultyOf, pauseInfo, warmMatchArt 
 import type { MatchSetup } from '../matchSetup';
 import { buildServices, DEFAULT_CHOICE, type Services } from '../services';
 import { createUiServices, isMetaRules, opponentOptions, type UiFlow } from '../uiServices';
+import { settle, slowArt } from './helpers';
 import type { MetaRules } from '@/meta';
 
 const CHOICE = { ...DEFAULT_CHOICE, save: 'memory', audio: 'fake', art: 'fake' } as const;
@@ -289,6 +290,7 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
           expect.objectContaining({ skins: foeSkins, decorations: foeLook?.decorations }),
         ],
         units: expect.any(Array),
+        cards: expect.any(Array),
       },
     ]);
     // a new player's base has the default props (the fire bowl and the fern)
@@ -300,6 +302,10 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
         if (card) expect(held).toContain(services.content.units[card]!.visualId);
       }
     }
+    // the HUD's cards: your units in the opening age, whose stills load ahead of the decks' sheets (job 3 nit 4)
+    const cards = (calls[0] as { cards: { visualId: string }[] }).cards.map((u) => u.visualId);
+    const mine = (warmed[0]!.config.sides[0].loadouts.stone?.units ?? []).flatMap((c) => (c ? [services.content.units[c]!.visualId] : []));
+    expect(cards).toEqual(mine);
     // a provider without the warm-up (fakes) is fine
     expect(() => warmMatchArt({} as Parameters<typeof warmMatchArt>[0], warmed[0]!)).not.toThrow();
   });
@@ -476,6 +482,44 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('Pause while the art loads opens the Pause overlay at once; Resume closes it, and Retreat from it ends the battle at once', async () => {
+    const { services, meta, save } = await setup();
+    const art = slowArt();
+    const c = new AppController(services, { save, delay: async () => undefined, homeScreen: true, countdown: true, createView: art.view });
+    const ui = createMetaUi({ controller: c, services, meta });
+    c.showTitle();
+    const req: MatchRequest = { mode: 'ladder', format: 'short' };
+    ui.services.beginBattle(req, ui.services.prepareMatch(req));
+    const r = c.route.value;
+    if (r.id !== 'battle') throw new Error('battle expected');
+    expect(r.battle.session.status.value).toBe('ready');
+    // the HUD's Pause (or the back button) while the decks' sheets load
+    r.battle.session.pause();
+    expect(ui.router.current.value.id).toBe('pause');
+    expect(pauseInfo(r.battle).retreatAfterMs).toBe(0);
+    // Resume closes it; the battle still waits for its art
+    ui.router.back();
+    ui.services.resume();
+    expect(ui.router.current.value.id).toBe('battle');
+    expect(r.battle.session.status.value).toBe('ready');
+    // Retreat (confirmed): the battle starts now and ends as a Retreat on its first tick
+    r.battle.session.pause();
+    expect(ui.router.current.value.id).toBe('pause');
+    ui.router.back();
+    ui.services.retreat();
+    expect(r.battle.session.status.value).toBe('running');
+    r.battle.session.advance(50);
+    for (let i = 0; i < 20 && c.route.value.id === 'battle'; i += 1) await Promise.resolve();
+    const res = c.route.value;
+    expect(res.id).toBe('result');
+    if (res.id === 'result') expect(res.result.input.outcome).toMatchObject({ winner: 1, reason: 'retreat' });
+    // the art landing late starts nothing
+    art.done();
+    await settle();
+    expect(c.route.value.id).toBe('result');
+    ui.dispose();
   });
 
   it('Quit from Pause returns Home without a result', async () => {

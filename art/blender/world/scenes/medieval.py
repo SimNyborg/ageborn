@@ -61,6 +61,7 @@ CH_CASTLE = (460.0, 400.0, 90.0)      # the castle's centre and base height (far
 # snow rim (11 lu deep on the far strip) a 13 lu cone turned all white and read as a pale cone (review 3a's nit 1); a
 # taller one keeps a slate core under a snowy tip and snowy eaves
 CH_CONE = 22.0
+CH_CONE_SLATE = 0x4C5662     # (job 2) the corner cones' deeper slate (the castle's roofs are 0x6B7682)
 CH_HILL = (460.0, 404.0, -10.0, 230.0, 92.0, 102.0)   # its hill: x, y, z, rx, ry, h
 CH_WHEEL = (482.0, 74.0, 40.0, 17.0)  # the mill wheel: x, y, foot z, radius (mid)
 CH_CART_Y = -50.0                     # the cart's lane along the bank (mid, screen lu)
@@ -205,8 +206,10 @@ def ch_far(st, P):
     out = kit.castle(pt, cx, cy, cz, yaw=-12.0, stone=CH["stone"], stone_dk=CH["stone_dk"], roof=CH["slate"], roof_dk=CH["slate_dk"],
                      dark=CH["dark"], banner=CH["wine"], trim=CH["gold"])
     # (world wave B) the keep's corner turrets under taller cones (CH_CONE), each round the kit's 13 lu cone, in the
-    # castle's own roof group (the same slate and outline), profile as kit.round_tower draws it
-    gcone = pt.g(CH["slate"], outline=0.4)
+    # castle's own roof group (the same slate and outline), profile as kit.round_tower draws it. (Job 2, the review's
+    # nit 1: under Winterfall's grade and snow rim the slate cones still read pale at game scale: they take a deeper
+    # slate, so their shadow sides stay dark under the snowy tips and eaves)
+    gcone = pt.g(CH_CONE_SLATE, outline=0.4)
     kx_, ky_ = kit._at(cx, cy, 16, 4, -12.0)
     for lx, ly in ((-24, -17), (24, -17), (-24, 17), (24, 17)):
         tx, ty = kit._at(kx_, ky_, lx, ly, -12.0)

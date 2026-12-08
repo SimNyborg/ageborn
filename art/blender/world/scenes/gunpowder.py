@@ -73,22 +73,31 @@ SF_CLOUD_DK = 0xD6DDE2      # the flat belly under each bank, a cool step darker
 
 def _cloud_bank(st, x, y, z, w, h, seed):
     """A cumulus bank far beyond the coast (world wave B, the audit's F9: half the classic's sky was empty): a row of
-    overlapping puffs, tallest near the middle, cut flat at the base over a cool belly. Its own parts (the flat cut
-    applies to one bank)."""
+    overlapping puffs, tallest near the middle, cut at the base over a cool belly. (Job 2, the review's nit 2: the
+    banks, cut flat in one line over one straight grey belly, read a little paper-cut beside the painted sky: each
+    puff is now cut at its own height, the outer ones higher, and the belly is a cool lobe under each puff, so the
+    underside steps and scallops and thins toward the bank's ends. The new draws come from a second generator, so
+    the puffs keep their places and shapes.)"""
     rnd = random.Random(seed)
-    g = Geo()
+    rb = random.Random(seed + 7)
+    from mathutils import Matrix
+    g, gb = Geo(), Geo()
     n = max(4, int(w / 44))
     for k in range(n):
         u = (k + 0.5) / n
         px = x - w / 2 + u * w + rnd.uniform(-9, 9)
         hk = h * (0.5 + 0.5 * math.sin(math.pi * u) ** 0.8) * rnd.uniform(0.82, 1.1)
         r = w / n * rnd.uniform(0.78, 1.02)
-        g.blob((px, y + rnd.uniform(-24, 24), z + hk * 0.42), (r, r * 0.8, hk * 0.62), p=2.1, cuts=3)
-    g.clip((0, 0, z + h * 0.06), (0, 0, -1))
+        py = y + rnd.uniform(-24, 24)
+        edge = abs(u - 0.5) * 2.0
+        zc = z + h * (0.02 + 0.1 * edge + rb.uniform(0.0, 0.07))
+        one = Geo().blob((px, py, z + hk * 0.42), (r, r * 0.8, hk * 0.62), p=2.1, cuts=3)
+        one.clip((0, 0, zc), (0, 0, -1), fill=False)      # (no cap: merged, a cap would take smooth normals)
+        g._add_bm(one.bm, Matrix.Identity(4))
+        gb.blob((px + rb.uniform(-6, 6), y + 40, zc + h * 0.03), (r * rb.uniform(0.72, 0.86), 40, h * rb.uniform(0.09, 0.13)),
+                p=2.0, cuts=2)
     st.part(g, SF_CLOUD, outline=0.0)
-    g = Geo()
-    g.blob((x, y + 40, z + h * 0.1), (w * 0.5, 44, h * 0.13), p=2.8, cuts=2)
-    st.part(g, SF_CLOUD_DK, outline=0.0, highlight=False)
+    st.part(gb, SF_CLOUD_DK, outline=0.0, highlight=False)
 
 
 def sf_back(st, P):
@@ -589,7 +598,10 @@ def _foam(rig):
 
 
 def tc_props():
-    parrot = fauna.bird_v(body="#5E9A5A", wing="#4A7C50", tip="#355A3C", span=24, size=1.0)   # world wave B: the gull-wing M
+    # world wave B: the gull-wing M; job 2 (the review's nit 4: green on the beige fort wall, a soft step): a deep green
+    # with near-black hands (the far layer's haze lifts them a step), a clear dark step on the pale wall and the sky (green
+    # is outside the colour rule's bands)
+    parrot = fauna.bird_v(body="#2C5E39", wing="#214C2D", tip="#122818", span=24, size=1.0)
     sx, sy = TC_SLOOP
     sloop_at = _scr((sx, sy, TC_SEA_Z - 2), TC_FAR_E)
     fx = 520.0

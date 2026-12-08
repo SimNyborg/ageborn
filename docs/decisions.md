@@ -2506,3 +2506,104 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     - the code flocks: new path data only for `bd.bird` and its flap frames in `silhouettes.ts`, approved because today's flocks read as fish.
   - **WORLD-B** starts world wave B: the turrets, forts, bases, base skins and scene notes of Medieval and Gunpowder. Its first milestone goes to the reviewer before the roll-out, as wave A's pilot did.
 - **Queue item 53, the quick fix: the music is 5 dB quieter.** The music bus trim goes from 0.55 to 0.31 (`MIX_TRIM`, `src/audio/mixer.ts`). Every cue, menu and battle, now plays about where cues mastered near -21 LUFS would, under the effects, and the narrator stands about 15 LU over the battle music. No files change. The real fix waits on the owner's answer about ElevenLabs: new music and effects on a paid plan's commercial licence, or better in-house sound if not.
+
+## World wave A part 2, wave B's first milestone, and the runtime fixes are live; the decorations' recorded exception (the art pipeline, WP4 visuals, WP5 render, WP11 app, WP12 tests; 2026-12-06 to 2026-12-08)
+
+- **What shipped** (`main` d8594c5, released 2026-12-08 at 16:45 UTC):
+  - **World wave A part 2, Stone and Bronze, redone after the loss:**
+    - the Stone base's S2: broad strata in place of the dash-like ledge stones;
+    - all 24 decorations with a new shape each, and a second pass from the review;
+    - the six base skins with their kits and thumbnails (sheets up to 100 KB, approved);
+    - the scene birds as gull wings in five scenes, and Glacier Valley's crevasses;
+    - the code flocks: new paths and a band 100 lu lower;
+    - Home's and the War Path's birds with the same wing.
+  - **World wave B's milestone 1:** the Keep, the Crossbow Nest, the Pitch Cauldron and the Shield Barricade, as the reviewer passed them (3.09 → 3.53).
+  - **RUNTIME's fixes:**
+    - the aim: an aimed variant leans into its shot on its own aimed frames and stands up on the base pose. The miss at the release went from about 20 degrees to 0.4-7.3, with no dip and no rock.
+    - the opening bases: the base sheets load first, outside Pixi's newest-first worker queue, and land in 1.5-1.8 s on a 1.6 Mbps link (live: 3.9 s to never). An unseen wait is bounded at 1.5 s, then the stand-in shows.
+  - **Card portraits** ask for their still and team layer at once (6984c46).
+  - **The music** is 5 dB quieter (item 53's quick fix).
+- **The decorations' recorded exception (orchestrator, on the reviewer's recommendation).** After the decoration pass, part 2 scored 3.36 → 3.44 over 35 items, under the gate's 3.5 mean, with nothing under 3.
+  - The 22 decorations went 3.27 → 3.40, each at least 3.33. Their art columns (SS, MAT, SHD, READ) average 3.52, at the standard.
+  - Two columns are set by contracts, not by the art: OUT, the shared thin prop line (3.20), and MOT, because a static prop has one frame (3.11). With those, a 3.5 mean would need the art columns at 3.67.
+  - **The levers tried.** v4's line is only 0.2 px wider than the props' line and breaks the sheet-pixel contract on six props. A darker line passes every check but adds about +0.02, and would make the props' line darker than every other line in the game, so it is not taken. HD decoration sheets in battle (about +0.05) wait for the owner's world HD answer.
+  - **The decision.** Every item is a strict improvement over live, so part 2 ships with the exception recorded. The follow-up, an idle loop for the static props, needs the sheet-pixel contract to allow frames and goes to the finish wave.
+- **Open nits, carried to the finish wave:**
+  - the flocks on a phone, which still fly just above the view: a band that follows the view's top would fix it;
+  - the Galleon Bastion's kit (a proven one-line `base_collapse.py` change);
+  - the Rose Keep's and Windmill Redoubt's kits, which keep their shipped look;
+  - the Star Leviathan's fold lips;
+  - the Ion Ranger's and Pulse Trooper's attack_b, which has no up-aimed variant.
+- **The machine's locks changed (2026-12-08).** Screenshot-only capture batches take a `capture` lock that neither waits for nor blocks Blender (`S/bin/capture.sh`), because quiet-held captures had starved the Blender tracks for up to an hour. Timed runs keep the quiet lock.
+- **In the next release** (main-ipy06f, under review):
+  - all of world wave B (Medieval and Gunpowder: 32 items and five scenes);
+  - world wave C (Industrial and Modern), in progress;
+  - RUNTIME's job 2: no stand-in flash at a slow opening; the scene's layers and the HUD cards' stills ask at high priority; VS warms the HUD cards first.
+
+## Graphics Auto remembers an early drop (WP5 render, Track RUNTIME job 4; 2026-12-08)
+
+- **Before.** Auto started every battle view at High and dropped to Lite only after 4.5 s of frames: a 1.5 s warm-up, then a 3 s window over 20 ms. On a device that cannot hold High, every battle (and every Restart) spent its first seconds at 2-3x the steady frame time. The reviewer measured it right where the faster openings now start the clock.
+- **Now** (`AutoVerdict`, kept by `main.tsx` for the page):
+  - after an early drop (within the first 20 s of a view's frames), the page's later battles start at Lite;
+  - a device far over the limit (an average over 40 ms in the window's first second) drops then, instead of after 3 s.
+- **Unchanged:**
+  - the 20 ms / 3 s rule and the 1.5 s warm-up;
+  - Auto never climbs back within a match;
+  - a late drop (a big fight, a hot phone) does not carry over, because it may be a passing load.
+- DESIGN B16's Auto row says this now; the 2026-09-27 presets entry above describes the original rule.
+
+## Signatures drop 1 (queue items 51 and 52, SIG-LEAD): the design in DESIGN.md, the contracts and the parallel plan (2026-12-08)
+
+- **Approved and started.** The owner approved `docs/design-history/item51-signatures.md` on 2026-12-08: the direction, the raider safeguard with its hold-back order, and drop 1 (Stone, Bronze and Medieval with the Legion). The spec is now DESIGN A18.17 (with follow-ups in A2.6, A2.7, A16.17, A18.2, A18.12, B3 and B15.3); the design doc stays as history. The build plan with one brief per track is `docs/signatures/PLAN.md`.
+- **The release switch is a content overlay.** A drop's rows, its `economy.formation.links` and its meta-table patches live in `src/content/raw/signatures/` and are applied only by `contentFor({ signatures: n })`; the live `content` compiles with `LIVE_SIGNATURE_DROP` 0. A flag on the live rows would have changed the content hash and so every stored replay and the counter matrix before anything shipped. Every new sim, AI, view and UI rule acts only on the new fields, and new sim state is hashed only where it is used, so goldens 01-17 keep their hashes and `SIM_VERSION` stays 10.0.0 until the switch-on (11.0.0).
+- **One contract beyond the design's list: `UnitDef.signature`** (`family`, `strongKey`, `weakKey`, `counters`). The keyword chips, the "Strong:" and "Weak:" lines and gate G2 need the named counters as data, and keying the screens on it keeps them unchanged until the switch. It is presentation and gates only (stripped from the content hash by CONTENT).
+- **Events for the view.** `charged` carries `on` (both edges of a charge), and `attackStarted` gains `charge` and `shove`, so the view plays the right variant at the start of the swing instead of inferring it. The render event mapper maps the new events to nothing until the FX and VIEW track lands (its exhaustive switch would not compile otherwise).
+- **The Momentum stall is 5 ticks (0.25 s)**, a sim rule like the de-phase wait; the coverage rule also needs the shot to come from ahead of the shield (a leaper that lands behind a wall is not covered against).
+
+## World waves B and C ship with recorded exceptions; the faster openings ship (the art pipeline, WP4 visuals, WP5 render, WP9 UI, WP11 app; 2026-12-08)
+
+- **What ships** (`main-ipy06f` 19bc466):
+  - **World wave B (Medieval and Gunpowder):** 32 items and five scene notes, with the fort pass;
+  - **World wave C (Industrial and Modern):** 37 items, with its forts and bases at game scale;
+  - **Track RUNTIME's jobs 2 and 3:**
+    - no stand-in flash at a slow opening;
+    - the scene's layers and the HUD cards' stills at high priority, and VS warms the HUD cards and the damage bundle;
+    - Pause during the art wait;
+    - the damage kit's bake fixed in Chromium;
+  - **the pause card fix.**
+
+  RUNTIME's job 4 and the signatures work are not in it.
+- **The exceptions (orchestrator, on the strict reviewer's recommendation).** Every item is better than live, and
+  nothing scores under 3 in SS, MAT, SHD, OUT or READ.
+
+  | Wave | Mean (reviewer) | Gate |
+  |---|---|---|
+  | B | 3.45 over 32 items | 3.5 |
+  | C | 3.44 over 37 items | 3.5 |
+
+  - **Wave B:** the forts are at 3.32 after two passes. Most of their gap is art, but a third fine-grain pass gained
+    only 0.16 and would leave the wave near 3.48.
+  - **Wave C:** 76% of the shortfall is in the contract-held columns (MOT 3.27, OUT 3.44); the art columns sit at 3.48.
+  - **The levers that reach 3.5 lie outside the waves' briefs:**
+    - HD sheets in battle (about +0.05), which Track HD is building now;
+    - a fort and trap hit reaction (about +0.02);
+    - the far strips of three scenes (about +0.02).
+  - **For the finish wave:**
+    - wave B's eight weak forts (the Powder Keg first) and the Star Fort's tone groups;
+    - wave C's Bunker, which needs a turned form and a value anchor;
+    - the three traps' signs, which read only at x2;
+    - Clocktower Works' plainer tower;
+    - the Foundry sheet's bytes in the opening load;
+    - the base crumble's debris ovals (`atlasBaseView.ts` `debrisOf`).
+- **The faster openings, measured by RUNTIME and re-checked by the reviewer (CPU 4x):**
+
+  | | Before | After |
+  |---|---|---|
+  | A Restart's art wait | 2.1-2.4 s | 0.1-0.3 s |
+  | VS on screen | 9.0 s | 3.7-4.7 s |
+  | VS shown to the clock running | 12.9-14.3 s | 6.4-7.9 s |
+
+  - **The cause** was the damage kit's bake: in Chromium, idle callbacks always time out on a page that draws every
+    frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
+    slice, as Safari's fallback always had. It adds no hitch in the countdown.
+  - **Pause** works during the art wait; a live match still never pauses.

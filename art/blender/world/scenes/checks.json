@@ -160,14 +160,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 1474,
-   "far.webp": 20016,
-   "layers.json": 2211,
+   "back.webp": 6996,
+   "far.webp": 21666,
+   "layers.json": 2208,
    "mid.webp": 32544,
-   "props.webp": 6292,
-   "thumb.webp": 3392
+   "props.webp": 6222,
+   "thumb.webp": 4354
   },
-  "total": 65929
+  "total": 73990
  },
  "gunpowder.treasure_cove": {
   "rule": {
@@ -179,12 +179,12 @@
   "sizes": {
    "back.webp": 5114,
    "far.webp": 22498,
-   "layers.json": 2304,
+   "layers.json": 2129,
    "mid.webp": 46770,
-   "props.webp": 14160,
-   "thumb.webp": 4828
+   "props.webp": 13870,
+   "thumb.webp": 4836
   },
-  "total": 95674
+  "total": 95217
  },
  "gunpowder.windmill_polder": {
   "rule": {
@@ -230,12 +230,12 @@
   "sizes": {
    "back.webp": 7342,
    "far.webp": 32666,
-   "layers.json": 2015,
+   "layers.json": 1935,
    "mid.webp": 46770,
-   "props.webp": 4220,
-   "thumb.webp": 5852
+   "props.webp": 4074,
+   "thumb.webp": 5824
   },
-  "total": 98865
+  "total": 98611
  },
  "industrial.zeppelin_docks": {
   "rule": {
@@ -247,12 +247,12 @@
   "sizes": {
    "back.webp": 4544,
    "far.webp": 32974,
-   "layers.json": 1823,
+   "layers.json": 1817,
    "mid.webp": 28624,
-   "props.webp": 2808,
-   "thumb.webp": 4814
+   "props.webp": 2596,
+   "thumb.webp": 4800
   },
-  "total": 75587
+  "total": 75355
  },
  "medieval.classic": {
   "rule": {
@@ -263,13 +263,13 @@
   },
   "sizes": {
    "back.webp": 2682,
-   "far.webp": 29194,
-   "layers.json": 2731,
+   "far.webp": 29324,
+   "layers.json": 2723,
    "mid.webp": 45732,
-   "props.webp": 14294,
-   "thumb.webp": 4436
+   "props.webp": 14304,
+   "thumb.webp": 4526
   },
-  "total": 99069
+  "total": 99291
  },
  "medieval.harbour_town": {
   "rule": {
@@ -281,12 +281,12 @@
   "sizes": {
    "back.webp": 3230,
    "far.webp": 21548,
-   "layers.json": 2248,
+   "layers.json": 2245,
    "mid.webp": 39826,
-   "props.webp": 13532,
-   "thumb.webp": 4038
+   "props.webp": 13420,
+   "thumb.webp": 4070
   },
-  "total": 84422
+  "total": 84339
  },
  "medieval.misty_moor": {
   "rule": {
@@ -298,12 +298,12 @@
   "sizes": {
    "back.webp": 3426,
    "far.webp": 23150,
-   "layers.json": 2036,
+   "layers.json": 1913,
    "mid.webp": 31666,
-   "props.webp": 5374,
-   "thumb.webp": 4008
+   "props.webp": 5216,
+   "thumb.webp": 4012
   },
-  "total": 69660
+  "total": 69383
  },
  "modern.classic": {
   "rule": {
@@ -314,13 +314,13 @@
   },
   "sizes": {
    "back.webp": 3410,
-   "far.webp": 36944,
-   "layers.json": 2588,
+   "far.webp": 37400,
+   "layers.json": 2584,
    "mid.webp": 44486,
-   "props.webp": 3440,
-   "thumb.webp": 4872
+   "props.webp": 3266,
+   "thumb.webp": 5042
   },
-  "total": 95740
+  "total": 96188
  },
  "modern.desert_airbase": {
   "rule": {
@@ -330,14 +330,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 5926,
-   "far.webp": 23634,
-   "layers.json": 2669,
+   "back.webp": 5562,
+   "far.webp": 25086,
+   "layers.json": 2661,
    "mid.webp": 46228,
-   "props.webp": 5494,
-   "thumb.webp": 4774
+   "props.webp": 5288,
+   "thumb.webp": 4844
   },
-  "total": 88725
+  "total": 89669
  },
  "modern.monsoon_river": {
   "rule": {
@@ -349,12 +349,12 @@
   "sizes": {
    "back.webp": 4056,
    "far.webp": 35992,
-   "layers.json": 2110,
+   "layers.json": 2109,
    "mid.webp": 47534,
-   "props.webp": 5940,
+   "props.webp": 5742,
    "thumb.webp": 6526
   },
-  "total": 102158
+  "total": 101959
  },
  "stone.classic": {
   "rule": {

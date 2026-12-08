@@ -52,8 +52,9 @@ export function MetaHost(p: MetaHostProps) {
     }),
     [p.meta, ui],
   );
-  // Browser and Android back (ui-plan 2.2, U7): close the top sheet, go back, or pause in battle;
-  // at Home the first back warns and only a second one within 2 s leaves the site.
+  // Browser and Android back (ui-plan 2.2, U7): close the top sheet, go back, or pause in battle (also while its
+  // art loads or its countdown runs, as the Pause button: `AppController.pauseBattle`); at Home the first back
+  // warns and only a second one within 2 s leaves the site.
   useEffect(() => {
     if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return undefined;
     return bindHistory({
@@ -61,7 +62,7 @@ export function MetaHost(p: MetaHostProps) {
       onBack: () => {
         const r = ui.controller.route.peek();
         if (r.id === 'battle' && env.router.current.peek().id === 'battle') {
-          if (r.battle.session.status.peek() === 'running') r.battle.session.pause();
+          ui.controller.pauseBattle(r.battle);
           return true;
         }
         return handleBack(env);

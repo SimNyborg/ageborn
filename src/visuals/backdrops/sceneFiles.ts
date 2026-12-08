@@ -40,6 +40,11 @@ export function sceneImage(url: string): Promise<HTMLImageElement> {
   const load = new Promise<HTMLImageElement>((resolve, reject) => {
     const im = new Image();
     im.decoding = 'async';
+    // what the screen shows next (the lane's layers and ground, VS's and Customize's stills): asked for as the fetches
+    // beside them are, not behind them. An image goes out at low priority, and on a slow link the opening scene's
+    // layers, asked before a battle's decks' unit sheets, landed 2.5-3 s later than live behind their fetches (W4 review,
+    // job 3 nit 1).
+    im.fetchPriority = 'high';
     im.onload = () => {
       const decoded = typeof im.decode === 'function' ? im.decode().catch(() => undefined) : Promise.resolve();
       void decoded.then(() => {

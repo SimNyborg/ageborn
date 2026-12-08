@@ -1307,7 +1307,7 @@ WINDMILL_REDOUBT = base_module(
 GB_WOOD = "#4A3B2E"
 GB_WOOD_LT = "#5E4C3C"
 GB_WOOD_DK = "#3A2E24"
-GB_POLE = "#3C3732"
+GB_POLE = "#5C564E"            # (lighter: a near-black pole's line encoded as the palette's saturated #100000)
 GB_WALE = "#2E241C"
 GB_DECK = "#7A6652"
 GB_BRASS = "#C9A227"
@@ -1680,7 +1680,9 @@ def build_galleon(rig, M):
     for f in range(GB_SAIL_FRAMES):
         j = f"flutter{f}"
         rig.joint(j, "flutter", (GB_FORE[0], GB_FORE[1] - 4.0, 150.0), hidden=True)
-        box_ = (GB_FORE[0] - 26.0, GB_FORE[0] + 26.0, GB_FORE[1] - 5.0, 104.0, 148.0)
+        # (world wave B: 53.2 x 44.6 lu, was 52 x 44: the lifts round its bolt rope cost the flutter frames 0.6 points
+        # of team share)
+        box_ = (GB_FORE[0] - 26.6, GB_FORE[0] + 26.6, GB_FORE[1] - 5.0, 103.4, 148.0)
         sail = gb_sail_geo(f, *box_)
         rig.part(j, sail, team=True, outline=0.4)
         gb_sail_trim(rig, j, f, box_)
@@ -1836,7 +1838,8 @@ LW.opt_in(WINDMILL_REDOUBT, {WR_WOOD: "wood", WR_WOOD_DK: "wood", WR_WOOD_LT: "w
                              WR_SHINGLE_DK: "wood", WR_LEAF: "fur", WR_LEAF_DK: "fur", WR_PINK: "cloth", WR_LAV: "cloth",
                              WR_IRON: "iron", WR_SACK: "cloth", WR_CHEESE: "ceramic", WR_WATER: "glass",
                              WR_WATER_LT: "glass"}, highlight=1.6, shade=_SHADE)
-# (the Galleon Bastion team-heavy in its sails and flutter: highlight 1.4 with a faint white rim on team, as the Shield
-# Barricade, so the lit team still counts as team)
+# (the Galleon Bastion is team-heavy in its billowing sails, where the finish and edge highlights fall together on
+# many small lit facets: highlight 1.0 and no white rim on team, so the lit team still counts as team; at 1.4 the set
+# fore course lost 0.6 points of its team share)
 LW.opt_in(GALLEON_BASTION, {GB_DECK: "wood", GB_BRASS: "gold", GB_GOLD: "gold", GB_CANVAS: "cloth", GB_ROPE: "leather",
-                            GB_IRON: "iron", GB_SEAWEED: "fur"}, highlight=1.4, shade=_SHADE, rim={"team_white": 0.08})
+                            GB_IRON: "iron", GB_SEAWEED: "fur"}, highlight=1.0, shade=_SHADE, rim={"team_white": 0.0})

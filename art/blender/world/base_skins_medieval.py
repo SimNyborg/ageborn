@@ -323,7 +323,8 @@ def build(rig, M):
     ban = Geo().slab([(bx - 13, 234), (bx + 13, 234), (bx + 13, 140), (bx, 129), (bx - 13, 140)], FY - 3.0, 1.6)
     from ageborn_art import face as F
     from ageborn_art import kit_medieval as K
-    bf = F.Face(rig, "banner", [ban])
+    from world import kit_wb as KB
+    bf = KB.flat_face(rig, "banner", [ban])         # (the rose and the chevron flat on the cloth)
     rig.part("banner", ban, team=True)
     g = Geo().capsule((bx - 15, FY - 3.6, 235), (bx + 15, FY - 3.6, 235), 1.4)
     rig.part("body", g, GOLD, finish="metal", outline=0.5)
@@ -1008,7 +1009,9 @@ def build_snowy(rig, M):
     box(g, (-110, -74.8, 17), (0.8, 0.3, 4.8), p=4, cuts=2)
     box(g, (-110, -74.8, 17), (4.8, 0.3, 0.8), p=4, cuts=2)
     rig.part("treasury3", g, GOLD, finish="metal", outline=0.2)
-    g = Geo().slab([(-116, 13), (-90, 13), (-92, 6), (-114, 6)], -76.6, 1.0)
+    # (world wave B: the team side board 2.4 lu deeper, down toward the runners: the shipped v3 line filled the gap under
+    # it in the team colour, and the lifted iron runners now show there; 2.1 points of the frame's team share)
+    g = Geo().slab([(-116, 13), (-90, 13), (-92, 3.6), (-114, 3.6)], -76.6, 1.0)
     rig.part("treasury3", g, team=True, outline=0.4)
 
 

@@ -59,8 +59,52 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     (`gen_scen_m1.py` plus `m_pour_phone`), runner `run-m1.sh` (inside `S/bin/capture.sh`: after = this worktree on
     8170, before = live on 8171; dev servers started with exec, stopped by PID), boards `S/review/j3/m1/boards/`, raw
     frames `S/review/j3/m1/frames/` (to delete once the re-check is done).
-  - **Next in the queue** (orchestrator, 13:53): WORLD-A's decoration pass (merged as 18c6696) with its nits 3 and 4
-    (563ca84: the code flocks 100 lu lower; Home's and the War Path's birds as gull wings).
+  - **Queue done (15:35 UTC): the re-check of world wave A part 2** (the decoration pass and nits 1-4, d8594c5).
+    S1 is closed; the decorations 3.27 → 3.40 and the part 3.36 → 3.44, nothing under 3. The gate is not passed by
+    the number, because OUT and MOT, which contracts set, hold the decorations. Recommended: release with a recorded
+    exception.
+    Captures in `S/review/j3/deco/` (`run-deco.sh` inside `S/bin/capture.sh`; dev server on 8170 by exec, stopped by
+    PID), boards in `S/review/j3/deco/boards/`, scores in `S/review/j3/deco/scores/scores.py`.
+- **Job 4** (brief `docs/art-round/review-4.md`: the gate for world wave B, then RUNTIME's job 2) started 2026-12-08
+  16:47 UTC by a new REVIEW agent. Branch `review` = `main-ipy06f` f04940b (world-b 6cbbaad, world-c 5df8af9 and
+  runtime 680354a are in it). Before = `S/wt-review-before` (9183c2c), unchanged.
+  - Job 4 scratch: `S/review/j4/` (`bin/`: `gen_scen_j4.py` writes `scen-j4.json`; `run.sh` = the dev servers on 8170
+    (after) and 8171 (live) started with exec, each port checked by the Medieval and Gunpowder base sheets' byte
+    sizes, rcap2.mjs with `--locks`, both servers stopped by PID; `chain-a.sh` the three battle batches A1-A3 inside
+    `S/bin/capture.sh`; `wboard.py` job 2's sheet boards; `frames/`, `boards/`, `metrics/`, `logs/`).
+  - The Keep reuses job 3's scenarios (`S/review/j3/m1/scen-m1.json`) with the tag `now`, so its boards have three
+    rows: live, reviewed (b458a56), now.
+  - Cleaned at the start: job 3's comparison builds `dist-d8739c2`, `dist-noport` and their `tree-*` exports, and the
+    decoration re-check's raw frames (its boards are kept). `S/review/j3/dist-after` (a8ec763) is kept for RUNTIME's
+    job 2 re-check.
+  - **Item 1 done (18:30 UTC): wave B does not pass the gate** (3.10 -> 3.41 over 32 items, nothing under 3; S1 the
+    forts, S2 the Star Fort's split and the Gunpowder starters); verdict 06c7795, complete with Customize (batch C,
+    18:11-18:25) and the frame time (batch D, 18:25-18:29) at bbf0c27; messaged. For a re-check: the live frames of the
+    `b_*`, `f_*`, `t_*` and `s_*` runs are kept in `S/review/j4/frames/*_before`.
+  - **Item 2 done (18:55 UTC): RUNTIME's job 2 passes** (S2-1: 0 stand-ins in 9 slow Medieval runs, forced runs as
+    before; nit 1 the layers at about 5.0 s; nit 3 the cards at about 3.9 s and on VS's first frame; nit 2 accepted
+    as dropped). Batch E 18:32-18:47 (`S/review/j4/rt/bin/run-e.sh`, quiet); results `S/review/j4/rt/fix/`, boards
+    `rt/boards/`. Build kept: `S/review/j4/rt/dist-after` (fdc94dd). All preview and dev servers stopped by PID.
+  - **Job 4 is complete** (both items, verdicts messaged; afa7514). Open for a re-check: WORLD-B's fort pass (S1) and
+    S2-1/S2-2. Kept for it in `S/review/j4/frames/`: every live run (`*_before`), and this round's after frames of the
+    forts (`f_*_after`), the Star Fort (`b_star_fort_*_after`) and the Gunpowder starters (`t_gp1_phone_after`), so the
+    re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
+- **Job 5** (brief `docs/art-round/review-5.md`: RUNTIME's job 3, then WORLD-B's fort pass, then wave C's gate, each as
+  its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Scratch `S/review/j5/`. Branch `review`
+  at `main-ipy06f` 4b39f87 (merged 19:42).
+  - **Item 1 (RUNTIME's job 3) done at 19:50: it passes and can ship**, with one S2 for RUNTIME's next job (verdict at
+    the end of Job 5's item 1). Builds: `S/review/j5/dist-after` (5cc82ca), `S/review/j5/dist-final` (4b39f87), before
+    the kit fix `S/review/j4/rt/dist-after` (fdc94dd), live `S/review/dist-before`; `j5/bin/serve.sh start NAME:PORT`
+    (vite preview by exec, the entry script checked) and `stop NAME`; runners `pause5.mjs`, `frames5.mjs` (tables
+    `ftable5.py`, `pieces5.py`), `pausecard5.mjs`; batches `run-*.sh`, chained by `chain5*.sh`.
+  - Item 2 (WORLD-B's fort pass): waiting for WORLD-B's done report. Kept for it: job 4's frames in
+    `S/review/j4/frames/` (every `*_before`, `f_*_after`, `b_star_fort_*_after`, `t_gp1_phone_after`, the scenes'
+    `s_*_after`), `S/review/j4/scen-j4.json`, the boards' tools in `S/review/j4/bin/`, the scores in
+    `S/review/j4/scores/scores.py`.
+  - Item 3 (wave C's gate): waiting for WORLD-C's job 2. Scenarios `S/review/j5/scen-c.json` (34: the Foundry, the
+    Bunker and six skins, the turrets, the forts, five scenes; `j5/bin/gen_scen_c.py`); the live side (`*_before`)
+    captured into `S/review/j5/frames/` (batches C0 and C0b); `j5/bin/run-cap.sh SCEN NAMES TAGS` (after on 8170 =
+    this worktree, before on 8171 = live).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -835,3 +879,841 @@ Counts, item 2: 4 items scored, 0 under 3; asks: 0 S1, 2 S2, 3 nits.
 
 What I could not check: real devices (SwiftShader only); the frame time (not measured: the four sheets hold 0.90-0.96
 of their shipped pixels and no per-frame code changed); Home (it draws its own island, as in job 2).
+
+## Job 3, queue: the re-check of world wave A part 2 (WORLD-A's decoration pass, nits 1-4)
+
+Asked by the orchestrator (13:53 and 14:16 UTC): job 2's S1 (the decoration pass, S1-a and S1-b) and nits 1-4, all
+merged in `main-ipy06f` d8594c5 (world-a 8438741, 47cc38e, 0b7829a, 52641bf, 99d5775: the decorations in five
+batches; 563ca84: the code flocks 100 lu lower, Home's and the War Path's birds as gull wings; 5193a5d: the Stone
+base's chipped strata lips, Glacier Valley's six curved crevasses). Job 2's acceptance: my re-check on the same
+scenarios (`S/review/j2/scen-j2.json` `d_*`, `screens-j2.json` `deco_*`), the part's mean at least 3.5 with nothing
+under 3.
+
+Checks I ran myself (no browser):
+- `look_world.py --ref 9183c2c` on the 22 decorations and the Stone base: no failure. Every team prop keeps or gains
+  visible team against live: the Hide Banner 4.25 -> 7.62%, the Royal Standard 47.82 -> 48.43, the Regiment Colours
+  51.89 -> 56.79, the Neon Banner 67.26 -> 69.74, the Star Walker 12.72 -> 14.55, the Mammoth Tusks 10.75 -> 20.35, the
+  Knight Helm 19.96 -> 29.42, the Shield Rack 12.42 -> 21.07, the Knight Statue 10.42 -> 18.44. Sheet pixels 0.71-1.00
+  of live. The Stone base: pixels 1.00, team 6.60% (6.55), orange 0.8 / 6.83% (0.8 / 6.77), as in job 2.
+- Budgets: the decoration atlas `thumbs.webp` 90,244 B (88.1 KiB of 90); Glacier Valley 99.9 KiB of 110 (far strip
+  32.5 of 38), `scenes/sizes.py` OK.
+- Sheet boards at game scale, live above the pass (`S/review/j3/deco/boards/sheet_*_x3.png`): each of job 2's S1-b
+  examples is done (the Gas Lamp's larger plate, the Star Trophy's gold moon, the Cactus pup with a bloom and a pale
+  saucer, the Hide Banner's pale cairn with a team band, the Shield Rack's team plume), and the kept-look props carry
+  their new shapes in team (the tusks' knot, the Star Walker's suit stripes, the banners' feet).
+
+What I captured (15:07-15:28 UTC, `S/review/j3/deco/run-deco.sh` inside `S/bin/capture.sh`: this worktree at d8594c5
+on a dev server on 8170, started with exec and stopped by PID; job 2's scenarios and seeds):
+- the decorations in battle (`d_1`-`d_4`, phone and desktop), the Stone base (`b_stone_*`) and Glacier Valley
+  (`s_stone_glacier_valley_*`);
+- Customize's stage (`deco_1`-`deco_8` on the phone, `deco_1`, `_3`, `_5` and `_7` on the desktop) and Home (phone and
+  desktop, Reduce motion on);
+- the code flocks in a Quick Battle (`flocks_app.mjs`: the six ages on the desktop, 12 shots a second apart; the Stone
+  age on the phone, 4 shots).
+
+Job 2's live frames are kept, and its boards keep part 2 as job 2 saw it (05148a9), so my boards show three rows: live,
+part 2 and now (`S/review/j3/deco/boards/`: `d<k>_phone_3rows.png`, `d<k>_{phone,desktop}.png`,
+`stage_{phone,desktop}.png`, `stone_desktop_stills_3rows.png`, `stone_desktop_blue_strata_x2.png`,
+`gv_phone_f90_3rows.png`, `gv_phone_glacier_x2.png`, `home_phone_leftedge_3.png`, `flocks_pass_desktop_x1.5.png`,
+`flocks_pass_phone_top.png`).
+
+### The decorations at 50 px
+
+- **S1-b is closed.** Every new shape now reads in a phone battle, as a value step against what stands behind it:
+  - the eight that did not read in job 2:
+    - the Hide Banner's pale cairn with its team strip;
+    - the Royal Standard's pale pedestal with the side's arms;
+    - the Regiment Colours' team drum with pale hoops;
+    - the Neon Banner's pedestal with its lit team display (a box now, not a line);
+    - the Gas Lamp's cream plate on the dark post;
+    - the Star Trophy's night-violet moon off the pale ring;
+    - the Shield Rack's team plume over the barbute;
+    - the Cactus's pale saucer (the pup's pink bloom is only a dot);
+  - the weak five: the Fern's toadstools (pale caps in front of the fronds), the Star Walker's warm planet with a gold
+    ring, the Plasma Brazier's chrome ring, the Tusks' team knot and lashings, and the Crystal Flower's amber shards
+    (no longer the bloom's mint).
+- **S1-a is closed.** The eight kept-look props carry the lifts (look_world's flat share 0.075-0.439 → 0.026-0.265,
+  more highlight on seven of them) and their new shapes in team, and each keeps or gains visible team (numbers
+  above). The team zones read blue and orange per side, and no blue-side prop reads as the orange team
+  (look_world's colour rule passes on all 22: 0-7.1% on every prop but the Iron Brazier, whose fire is unchanged).
+- **The six lifted props whose change read small:** each has its second accent (the Lion's dark granite ball, the
+  Owl's larger plate, the Cup's shadowed mouth, the Plasma Brazier's ring, the Crystal Flower's amber, the Fern's
+  larger toadstools). The stronger top light and core shadow shows on the stage. At 50 px it is a small step:
+  look_world's highlight share moves by -0.013 to +0.035 on the 14 lifted props (up on ten).
+- On Customize's stage, phone and desktop, every new shape reads (the plate's lettering on the desktop only).
+
+### Scores, now
+
+Same method and scale as job 2 (`S/review/j3/deco/scores/scores.py`). MOT is unchanged, as the motion is.
+
+| Item | Part 2 (job 2) | Now: SS MAT SHD OUT READ MOT (mean) | What moved, what holds it |
+|---|---|---|---|
+| Hide Banner | 3.05 | 3.5 3.4 3.4 3.2 3.5 3.2 (3.37) | the pale cairn and the team strip read at the pole's foot; the lifts; the hide as shipped |
+| Royal Standard | 3.08 | 3.5 3.4 3.4 3.1 3.5 3.2 (3.35) | the pale pedestal with the side's arms; the cloth keeps the shipped line |
+| Regiment Colours | 3.10 | 3.6 3.4 3.4 3.1 3.5 3.2 (3.37) | the team drum with pale hoops reads against the gate's glow; the cloth keeps the shipped line |
+| Neon Banner | 3.18 | 3.5 3.4 3.4 3.2 3.5 3.3 (3.38) | the team display reads as a box on its pedestal |
+| Star Walker | 3.15 | 3.6 3.5 3.5 3.2 3.5 3.1 (3.40) | the team arm bands, the warm planet with its ring; the lifts (the largest highlight gain of the 22) |
+| Mammoth Tusks | 3.05 | 3.5 3.4 3.4 3.2 3.5 3.0 (3.33) | the team knot caps the arch, the lashings mark its feet; no idle |
+| Knight Helm | 3.25 | 3.6 3.4 3.5 3.2 3.6 3.2 (3.42) | the lifts on the helm and the post |
+| Shield Rack | 3.03 | 3.5 3.4 3.4 3.2 3.5 3.0 (3.33) | the team plume reads; the rack is still busy at 50 px; no idle |
+| Gas Lamp | 3.27 | 3.4 3.4 3.6 3.2 3.5 3.1 (3.37) | the cream plate reads on the dark post; its lettering only on the desktop stage |
+| Star Trophy | 3.32 | 3.5 3.4 3.5 3.2 3.6 3.2 (3.40) | the night-violet moon is a dark step off the pale ring |
+| Potted Cactus | 3.23 | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | the pale saucer gives the pot a base; the pup's bloom is a dot at 50 px |
+| Fern | 3.33 | 3.5 3.4 3.6 3.2 3.5 3.1 (3.38) | the toadstools read as pale caps; the soft prop line |
+| Lion Statue | 3.35 | 3.6 3.5 3.7 3.2 3.6 2.9 (3.42) | the dark ball is a clear step on the pale stone; no idle |
+| Wise Owl | 3.37 | 3.5 3.5 3.6 3.2 3.5 3.1 (3.40) | the larger gilt plate; the verdigris body stays mid-value |
+| Golden Cup | 3.33 | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the shadowed mouth shows on the stage, small at 50 px; no idle |
+| Plasma Brazier | 3.38 | 3.5 3.5 3.6 3.2 3.5 3.3 (3.43) | the chrome ring caps the foot |
+| Crystal Flower | 3.37 | 3.5 3.5 3.5 3.2 3.6 3.2 (3.42) | the amber shards stand apart from the bloom |
+| Knight Statue | 3.47 | 3.6 3.5 3.7 3.3 3.8 3.1 (3.50) | the darker slate plinth parts the pale statue from its base |
+| Topiary | 3.38 | 3.6 3.5 3.6 3.2 3.6 3.0 (3.42) | the bigger dove |
+| Olive Tree | 3.37 | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the stronger shade only |
+| Bonsai | 3.37 | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the stronger shade only |
+| Iron Brazier | 3.50 | 3.6 3.5 3.6 3.3 3.7 3.3 (3.50) | unchanged, byte for byte |
+| Stone base (nit 1) | 3.73 | 3.8 3.6 3.9 3.8 3.9 3.5 (3.75) | the chipped lips read as ledges at desktop scale |
+| Glacier Valley (nit 2) | 3.43 | 3.6 3.4 3.3 3.4 3.7 3.6 (3.50) | cracks in the ice, not rows of dashes |
+| Code flocks (nit 3) | 3.48 | 3.7 3.1 3.1 3.4 4.0 3.7 (3.50) | whole flocks in the desktop's open sky; still none on a phone |
+
+**Part 2's mean over 35 items: 3.36 → 3.44.** The decorations 3.27 → 3.40 (the eight kept-look props 3.11 → 3.37,
+the other 14 3.36 → 3.41); the other 13 items 3.52 → 3.52 (3.517 → 3.524). WORLD-A's own count (9886164) is 3.40
+and 3.44; we agree within 0.02 on every item.
+
+### The gate
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is 3.1: OUT on the two banners whose cloth keeps
+  the shipped line, MAT and SHD on the code flocks).
+- Each decoration at least 3.3: **met** (the lowest are the Tusks and the Shield Rack at 3.33).
+- The decorations' mean 3.5: **not met: 3.40.** The part's mean 3.5: **not met: 3.44** (the decorations would need
+  3.49).
+
+**Where the gap is.** The decorations' column means are SS 3.53, MAT 3.45, SHD 3.53, OUT 3.20, READ 3.55 and MOT
+3.11. The four columns the art controls are at 3.52, at the standard. Contracts set the other two, not this pass:
+- OUT is the props' shared line, drawn soft because a phone battle scales the 1x sheet about 1.5x up. WORLD-A's
+  lever test: a darker line adds 0.02-0.03.
+- MOT is the shipped motion: a static prop has one frame under the sheet-pixel contract.
+
+With OUT and MOT where they are, a decoration mean of 3.5 needs the four art columns at 3.67, close to the Stone
+base's 3.80. My job 2 target did not account for this, and another art pass inside the current contracts will not
+close the gap.
+
+**Verdict: part 2 does not pass the gate by the number (3.44 against 3.5).** The decoration pass did everything S1
+asked: S1-a and S1-b are closed, and the six second accents are in. Every item is better than live, and none sits
+under 3.
+
+**Recommendation (the orchestrator's call):** release part 2 with a recorded exception for the decorations' mean (3.40
+against 3.5), together with RUNTIME's fixes and WORLD-B's milestone 1, for the reasons above. Without an exception,
+only levers outside WORLD-A's brief can close the gap:
+- an idle on the static props (a glint, a sway): MOT +0.2 on about ten props, about +0.09 on the decorations' mean.
+  It is the only lever big enough on its own, and it needs the sheet-pixel contract to allow frames;
+- the 2x sheet in battle on 2x screens: about +0.05. It belongs to the open world-HD question with the owner;
+- the darker line: +0.02-0.03, and it makes the props' line darker than the units' and the bases'.
+
+I recommend filing the idle as a follow-up for a later wave, not as a condition of this release.
+
+### The nits
+
+- **Nit 1 (the Stone base): done.** Four bands take chipped lips. At desktop scale the lowest lips break into segments
+  with a darker notch and read as ledges rather than drawn lines (`stone_desktop_blue_strata_x2.png`). The contracts
+  hold (look_world: pixels 1.00, team 6.60%, orange 0.8 / 6.83%).
+- **Nit 2 (Glacier Valley): done.** Six long cracks with a gentle S and a lit near lip replace the rows of dashes, and
+  they read as crevasses in the ice (`gv_phone_glacier_x2.png`). 99.9 KiB of 110; `sizes.py` OK.
+- **Nit 3 (the code flocks): the desktop half is done.** In all six ages whole flocks now fly in the open sky under the
+  timeline bar (device rows 253-399 of 1440), none under the HUD (`flocks_pass_desktop_x1.5.png`). On the phone the
+  flocks stay just above the screen, since the view ends about 317 lu up and the band is 312-418 lu; the phone's sky
+  shows the scene's own birds (`flocks_pass_phone_top.png`), as WORLD-A reports. Bringing them onto a phone needs a
+  band about 120 lu lower again, or one that follows the view's top: the orchestrator's call (carried as a nit).
+- **Nit 4 (Home's and the War Path's birds): done.** Home's birds draw the gull wing seen head-on and read as birds,
+  like the battle's (`home_phone_leftedge_3.png`; phone and desktop, Reduce motion on). The War Path and the motion
+  are WORLD-A's check, not mine.
+- **Nit 5 (the two big skin sheets):** accepted as measured (no palette or dither setting saves bytes without a
+  visible loss).
+
+### Verdict, the re-check (summary)
+
+| Group | Items | Job 2 → now | Verdict |
+|---|---|---|---|
+| Decorations | 22 | 3.27 → 3.40 | S1 closed (S1-a, S1-b, the six accents); each at least 3.3; the mean under 3.5 (OUT, MOT) |
+| Stone base | 1 | 3.73 → 3.75 | nit 1 done |
+| Base skins | 6 | 3.55 → 3.55 | unchanged |
+| Scene birds and Glacier Valley | 5 | 3.44 → 3.46 | nit 2 done |
+| Code flocks | 1 | 3.48 → 3.50 | nit 3: the desktop done; the phone is the orchestrator's call |
+| **Part 2** | **35** | **3.36 → 3.44** | **gate not passed by the number; recommended: release with a recorded exception** |
+
+Counts, the re-check: 35 items scored (25 re-scored), 0 under 3; asks: 0 S1, 0 S2, 1 nit (nit 3's phone half,
+carried), 1 follow-up (an idle on the static props).
+
+What I could not check: real devices (SwiftShader only); the decorations' motion over a full cycle (three frames a
+side, as in job 2); Glacier Valley's frame time (WORLD-A's measure; its far strip shrank from 34.0 to 33.3 KB); the
+War Path's birds and Home in motion; the tests (not rerun: my branch adds only this report).
+
+## Job 4: the gate for world wave B (Medieval and Gunpowder)
+
+Under review: `main-ipy06f` f04940b with WORLD-B's whole wave (eeb77ba milestone 1 after job 3's asks, 83b37dc the rest of
+Medieval, c2c2ac9 Gunpowder, 990b8f4 the six skins, three kits and five scenes, f94d686 the thumbnail atlas, 6cbbaad
+the evidence). Before = 9183c2c (live before today's release). WORLD-B's claims: `docs/art-round/reports/world-b.md`
+(32 items 3.05 -> 3.46; with the three scene notes 3.44).
+
+### Checks I ran myself (no browser)
+
+- `look_world.py --ref 9183c2c` on all 52 sheets of the wave (the two bases and their collapse kits, the 12 turrets,
+  the 12 forts' 1x and HD sheets, the six skins and their kits): **no failure** (contract, pixels, colour, team per
+  frame and visible, orange). Output `S/review/j4/metrics/look_world_wb.json`. The numbers match WORLD-B's report
+  (the Keep: pixels 0.916, team 13.22% (13.04), orange 0.15 / 1.79 (0.22 / 2.15); the Star Fort 0.863, 6.88% (7.03),
+  0.10 / 0.59 (0.11 / 0.73)). Every sheet holds 0.81-1.00 of its shipped pixels. Visible team: higher on every
+  turret but the Carronade (19.96 against 20.11), higher or equal on every fort sheet but the Cavalry Picket's 1x
+  (23.36 against 23.51), and within 0.16 points of live on the Star Fort and the six skins (all inside the tool's 0.3
+  tolerance).
+- `scenes/sizes.py`: OK. Medieval classic 96.9 KB, Misty Moor 67.8, Harbour Town 82.4, Gunpowder classic 72.3,
+  Treasure Cove 93.0 (of 110); the colour rule at most 0.02% on any strip. Medieval classic's props strip is 14,304 B
+  of its 14,336 B budget.
+- **Budgets:** the skin sheets 50.5-69.1 KiB of 100 (Rose Keep 59.6 -> 67.5, Snowy Keep 52.6 -> 58.9, Wyrm-Coil Keep
+  56.9 -> 69.1, Coral Fort 44.9 -> 50.5, Windmill Redoubt 60.9 -> 68.5, Galleon Bastion 53.6 -> 65.3); the three
+  re-rendered kits 9.4-10.1 KiB; the thumbnail atlas 65,692 B (64.2 KiB of 70; 62,772 B live), and 65,948 B since
+  WORLD-C's rebuild with every wave's skins (212f569; wave B's six cells differ from f04940b's by re-encoding noise,
+  1.8 levels on average). **All within budget.**
+  Not a budget, but it matters to the opening (job 1's S2-b): the base sheets grew in bytes, the Keep 43.2 -> 50.9 KiB
+  and the Star Fort 40.2 -> 55.6 KiB (+38%), at the same pixels.
+- Tests: the orchestrator's run on 6daa9c7 (the wave merged): 137 files, 4,890 tests passed, typecheck clean
+  (`S/logs/merged-6daa9c7.log`). Not rerun (my branch adds only this report).
+- Sheet boards at game scale (live above the wave; `S/review/j4/boards/sheets/`): `tur_medieval_x3.png`,
+  `tur_gunpowder_x3.png`, `forts_medieval_x2.png`, `forts_gunpowder_x2.png`, `traps_x3.png`, `bases_x1.png`,
+  `skins_x1.png`.
+
+### What I captured
+
+My own captures of both trees on the same seeds, DPR 2, phone 844 x 390 and desktop 1280 x 720 at game scale (923 and
+1,400 lu across, 1.83 device px per lu), x2-x3 crops; scenarios `S/review/j4/scen-j4.json` (`gen_scen_j4.py`), runner
+`run.sh` inside `S/bin/capture.sh` (dev servers on 8170 and 8171 started with exec, each port checked by the Medieval
+and Gunpowder base sheets' byte sizes, stopped by PID; no failed run):
+- **Batch A1** (16:59-17:11 UTC, 28 runs): the Star Fort and the six skins with turrets on all eight mounts and a fort
+  per side, stills at crumble 0 (both sides), 1, 2, 3 (blue), 3 (orange), the blue side's collapse (phone), desktop
+  stills.
+- **Batch A2** (17:11-17:27): the Keep on job 3's scenarios and seeds with the tag `now` (`m_base_*`, `m_tur_phone`,
+  `m_pour_phone`), so its boards show live, reviewed (b458a56) and now; turret frame runs at game scale, every frame
+  for 5 s (`t_md2`: Trebuchet, Honk Ballista, Springald, Grapple Crane; `t_gp1`: Swivel Gun, Grapeshot Gun, Congreve
+  Rack, Chainshot Cannon; `t_gp2`: Carronade, Sea Mortar, Chainshot Cannon, Congreve Rack); every fort and trap of each
+  age on both sides (`f_medieval`, `f_gunpowder`), then heavy enemies on the blue side's front forts (their crumble
+  stages and fall).
+- **Batch A3** (17:27-17:38): the five scenes and the Medieval classic under Winterfall over the birds' loop (a 16-frame
+  burst and a sparse run on the phone, four stills on the desktop).
+- Boards: `S/review/j4/boards/bases/` (`<base>_{phone,desktop}_stills.png`, `_crumble`, `_collapse`, `_x3`; the Keep's
+  in three rows, `keep_rubble_c3_x3.png`), `boards/tur/` (`keep_xbow_fire_x2.png`, `keep_pour.png`,
+  `barricade_x3.png`, `md2_stack.png`, `md2_treb_honk_x2.png`, `gp1_stack.png`, `gp2_stack.png`,
+  `gp_starters_x3.png`), `boards/forts/` (`md_forts_x3.png`, `gp_forts_x3.png`, `traps_x2.png`, `md_damage.png`,
+  `gp_damage.png`, `waveA_vs_waveB_forts_x2.png`), `boards/scenes/`, `boards/birds/`, `boards/sheets/`,
+  `boards/thumbs/thumbs_wb_x2.png`.
+
+### Scores
+
+Mine, live -> after (SS MAT SHD OUT READ MOT, mean), at game scale in battle (phone and desktop, x2-x3 crops),
+cross-checked on the sheet boards; WORLD-B's after in brackets. MOT is unchanged where the motion did not change.
+Milestone 1's live column is job 3's. Script: `S/review/j4/scores/scores.py`.
+
+| Group | Item | Live | After | What holds it back |
+|---|---|---|---|---|
+| Base | Keep | 3.2 2.7 2.9 3.4 3.4 3.2 (3.13) | 3.8 3.6 3.7 3.6 3.8 3.2 (3.62) [3.67] | reviewed 3.52. S2-1 and S2-2 are done: the plinths sit a step under the Keep's lit blocks, the prod, the pot and the banners carry the mounts, and an empty mount shows a calm stone tower; the paw is whole on the banner. Holds back: the face's light split is modest at phone scale (the upper-left courses lit and the lower ones darker, but the joints' fine lines still even the face out); MOT |
+| Turret | Crossbow Nest | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.8 3.7 3.7 3.6 3.7 3.4 (3.65) [3.67] | reviewed 3.60; the plinth a step down, the pale steel prod reads first |
+| Turret | Pitch Cauldron | 3.0 2.8 3.0 3.4 3.4 3.6 (3.20) | 3.8 3.7 3.7 3.6 3.8 3.6 (3.70) [3.70] | reviewed 3.68; the black pot with its wet gleam; the pour as live |
+| Fort | Shield Barricade | 2.7 2.5 2.7 3.2 3.2 3.0 (2.88) | 3.5 3.4 3.4 3.3 3.6 3.2 (3.40) [3.45] | reviewed 3.32; the darker field reads as heraldry on every pavise, no pale blobs; the frame and bank much as live |
+| Turret | Trebuchet | 3.0 2.8 3.0 3.4 3.2 3.6 (3.17) | 3.7 3.6 3.6 3.6 3.7 3.6 (3.63) [3.58] | the team panel and dark saltire read on the box; the rope bindings at x3 only |
+| Turret | Honk Ballista | 3.2 2.8 3.0 3.4 3.4 3.6 (3.23) | 3.7 3.5 3.6 3.6 3.6 3.6 (3.60) [3.63] | the goose's kettle hat and girth strap; the arms' iron caps small at 1x |
+| Turret | Springald | 3.0 2.6 2.8 3.2 3.2 3.4 (3.03) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) [3.55] | the two-tone frame; the twisted bundles at x3 only |
+| Turret | Grapple Crane | 3.0 2.6 2.8 3.2 3.2 3.4 (3.03) | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) [3.53] | the iron bands and the hook's lit edge; the sack still a brown lump |
+| Fort | Longbow Tower | 3.0 2.8 3.0 3.4 3.4 3.2 (3.13) | 3.4 3.4 3.4 3.4 3.6 3.2 (3.40) [3.47] | the paw whole on the banner; the quoins and chips small at 1x; no lit side |
+| Fort | Crossbow Keep | 2.8 2.6 2.8 3.2 3.2 3.2 (2.97) | 3.5 3.4 3.4 3.4 3.5 3.2 (3.40) [3.45] | block joints on the round keep where live had smooth rings; the team-dark chief |
+| Fort | Levy Camp | 2.8 2.5 2.7 3.2 3.4 3.2 (2.97) | 3.3 3.2 3.3 3.3 3.5 3.2 (3.30) [3.37] | the team-dark valance reads; the canvas seams and pegs do not at 1x |
+| Fort | Wolf Pits | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.1 3.1 3.1 3.2 3.1 3.0 (3.10) [3.28] | a lattice hurdle instead of bars; at 1x nearly live |
+| Fort | Bear Snares | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.1 3.1 3.1 3.2 3.1 3.0 (3.10) [3.28] | at 1x nearly live |
+| Base | Star Fort | 3.0 2.5 2.7 3.3 3.2 3.2 (2.98) | 3.7 3.5 3.5 3.5 3.6 3.2 (3.50) [3.55] | a real step: ashlar on the bastions, cordons, splayed embrasures, the sentry box, the gate, calm curved blocks on the round tower. Holds back: the sandstone's tones sit close, so at phone scale the bastions read as an even beige with fine lines, with no lit side and shadow side (the Keep's S2-2 split is not applied); MOT |
+| Turret | Swivel Gun | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.5 3.3 3.5 3.5 3.5 3.4 (3.45) [3.55] | starter. Cleaner, but the iron finish made the bronze gun read as steel: live's brass hoops, its one warm accent, are gone |
+| Turret | Grapeshot Gun | 2.8 2.6 2.8 3.2 3.2 3.4 (3.00) | 3.5 3.4 3.5 3.5 3.6 3.4 (3.48) [3.53] | starter. The spoked wheels with iron tyres read; the green cheeks stay one flat dark green at 1x |
+| Turret | Congreve Rack | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) [3.55] | the rockets' dark iron heads read in the rack |
+| Turret | Chainshot Cannon | 2.8 2.6 2.8 3.2 3.2 3.4 (3.00) | 3.4 3.3 3.4 3.4 3.5 3.4 (3.40) [3.47] | the cheek straps; at 1x close to live |
+| Turret | Carronade | 3.0 2.8 3.0 3.4 3.4 3.4 (3.17) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.55] | the slide's iron cap and the two-tone stripe, small at 1x |
+| Turret | Sea Mortar | 3.0 2.8 3.0 3.4 3.4 3.4 (3.17) | 3.6 3.4 3.5 3.5 3.6 3.4 (3.50) [3.55] | the bed's iron bands |
+| Fort | Gabion Wall | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.4 3.3 3.3 3.3 3.4 3.0 (3.28) [3.33] | starter wall. The withies are fine texture, brown on brown at 1x; the team boards and the bigger anchor read |
+| Fort | Musket Redoubt | 3.0 2.8 3.0 3.4 3.3 3.2 (3.12) | 3.3 3.2 3.2 3.4 3.4 3.2 (3.28) [3.32] | at 1x nearly live (the ties and the earth are fine texture) |
+| Fort | Militia Muster | 2.9 2.6 2.7 3.2 3.3 3.2 (2.98) | 3.1 3.0 3.0 3.2 3.3 3.2 (3.13) [3.25] | the valance in team-dark; otherwise nearly live at 1x |
+| Fort | Cavalry Picket | 2.9 2.6 2.8 3.2 3.2 3.2 (2.98) | 3.1 3.0 3.1 3.2 3.3 3.2 (3.15) [3.25] | nearly live at 1x |
+| Fort | Powder Keg | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.0 3.0 3.0 3.2 3.1 3.0 (3.05) [3.20] | unchanged at 1x; reads like the Fougasse (a grey oval with a mound and a flag) |
+| Fort | Fougasse | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.0 3.0 3.0 3.2 3.1 3.0 (3.05) [3.20] | the same |
+| Skin | Rose Keep | 3.6 3.2 3.2 3.5 3.4 3.3 (3.37) | 3.6 3.4 3.5 3.5 3.6 3.3 (3.48) [3.52] | the rose and chevron whole on the banner; a finish step |
+| Skin | Snowy Keep | 3.6 3.2 3.2 3.5 3.5 3.3 (3.38) | 3.6 3.4 3.4 3.5 3.5 3.3 (3.45) [3.45] | a finish step, small at game scale |
+| Skin | Wyrm-Coil Keep | 3.6 3.2 3.2 3.5 3.5 3.4 (3.40) | 3.8 3.4 3.4 3.5 3.7 3.4 (3.53) [3.63] | the audit's ask is met: the neck arch rises about 32 lu higher beside the corner turret (its top 300 -> 333 lu over the base's foot on the sheet), a clear break in the keep's outline |
+| Skin | Coral Fort | 3.6 3.2 3.2 3.5 3.4 3.3 (3.37) | 3.6 3.4 3.4 3.5 3.5 3.3 (3.45) [3.43] | a finish step (lit edges on the stones and the lighthouse) |
+| Skin | Windmill Redoubt | 3.6 3.0 3.0 3.4 3.5 3.6 (3.35) | 3.6 3.1 3.2 3.4 3.5 3.6 (3.40) [3.33] | the opt-in alone: nearly live at game scale |
+| Skin | Galleon Bastion | 3.5 3.1 3.1 3.5 3.4 3.4 (3.33) | 3.5 3.3 3.3 3.5 3.4 3.4 (3.40) [3.32] | a finish step on the hull and rigging |
+| Scene | Star Fort Coast (Gunpowder classic) | 3.0 3.0 3.0 3.2 3.0 3.0 (3.03) | 3.5 3.3 3.3 3.3 3.5 3.2 (3.35) [3.37] | the cloud banks fill the empty upper sky, the headland and the larger fort read; the clouds are flat cream shapes on a straight grey base, a little cut-out |
+| Scene | Castle Hills under Winterfall | 3.0 3.0 3.0 3.2 3.0 3.0 (3.03) | 3.1 3.0 3.1 3.2 3.2 3.0 (3.10) [3.25] | the keep's four corner cones are taller (874 px of the far strip changed); at game scale the snow still turns them pale: hardly visible |
+| Scene | The birds (five scenes) | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.3 3.6 3.6 (3.40) [3.30] | gull-wing birds now: the crows dark on the pale sky, the gulls pale with dark tips; the Treasure Cove parrots green on the beige fort wall, a soft step |
+
+**Means.**
+- The wave, 32 items: **3.10 -> 3.41** (WORLD-B 3.05 -> 3.46); with the three scene notes, 35 items: 3.09 -> 3.39.
+- By group: the two bases 3.06 -> 3.56; the 12 turrets 3.12 -> 3.54 (Medieval 3.61, Gunpowder 3.47); the 12 forts
+  2.96 -> 3.22 (the eight walls, towers and camps 3.29, the four traps 3.08); the six skins 3.37 -> 3.45; the scene
+  notes 2.91 -> 3.28.
+- The bases and turrets alone: 14 items at 3.54; with the skins, 20 items at 3.52.
+- Every item is better than live, and none sits under 3 in SS, MAT, SHD, OUT or READ (the lowest: the Powder Keg and
+  the Fougasse at 3.0 in SS, MAT and SHD).
+- Against WORLD-B's own count: within 0.05 on the bases, turrets and skins; 0.10 lower on the forts (0.15-0.18 on the
+  four traps), which is most of the difference.
+
+**Job 3's asks on milestone 1 (eeb77ba).**
+- **S2-1, the plinth: closed.** The limestone sits at about the Keep's lit blocks with soft joints and one lit coping;
+  on the phone stills the prod, the pot, the smoke and the banners carry the mounts, not the plinths
+  (`boards/bases/keep_phone_x3.png`, three rows). The Gunpowder granite plinth passes the same check.
+- **S2-2, the Keep: done as asked, the target not quite reached.** The gate tower shows calm curved blocks wherever a
+  mount is empty, and the face has a lit upper-left and darker lower courses. At phone scale the split is modest, so
+  the Keep is 3.62 (art columns 3.70) against the 3.8 in spirit; carried as part of S2-1 below.
+- **Nits 1-3: done.** The paw is whole and flat on the banners (a pad and three toes), the rubble at the foot is
+  angular ashlar (`boards/bases/keep_rubble_c3_x3.png`), and the barricade's darker field reads as heraldry.
+
+### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met**.
+- The wave's mean at least 3.5: **not met: 3.41** (2.9 item-points short over 32 items).
+- The bases and starter turrets held to 3.8 in spirit: **not met.** A static base cannot raise its MOT (3.2: flags,
+  torch, smoke), so "in spirit" is its art columns near 3.8, as the Stone base's 3.80 were. The Keep (3.62, reviewed
+  3.52; art columns 3.70) and the Medieval starters (3.65 and 3.70) are close; the Star Fort (3.50; art columns 3.56)
+  and the Gunpowder starters (Swivel Gun 3.45, Grapeshot Gun 3.48) are not.
+
+**Verdict: world wave B does not pass the gate.** The turrets and both bases would pass on their own (14 items, 3.54),
+and the skins are a finish step at 3.45. The forts hold the wave: 12 items at 3.22.
+
+**Where the gap is, and whether a contract holds it.** The forts' column means are SS 3.23, MAT 3.18, SHD 3.19, OUT
+3.28, READ 3.33 and MOT 3.12. Unlike job 3's decorations (art columns at 3.52, held by OUT and MOT), the forts' gap is
+in the art columns, which another art pass can move:
+- MOT is held by contract (the flags' six frames, the camps' doors, the crumble stages; every clip's timing as today):
+  3.12.
+- OUT is the forts' v4 line on the HD sheet, as for the units; an art pass does not change it: 3.28.
+- With those two as they are, the wave reaches 3.5 when the forts reach 3.475, which needs their four art columns at
+  3.61: about where the turrets' art columns are now (3.56), and 0.38 over today's 3.23.
+- What holds the art columns: WORLD-B's fort lifts are fine-grain (withies, ties, stave joints, seams, hems).
+  look_world counts them (the HD sheets' flat share 0.29-0.45 -> 0.12-0.29, highlight two to four times), but at game
+  scale a fort is 40-130 device px tall and they vanish: the Musket Redoubt, the Militia Muster, the Cavalry Picket and
+  the four traps look nearly as live in a phone battle (`boards/forts/gp_forts_x3.png`, `md_forts_x3.png`,
+  `traps_x2.png`). It is wave A's lesson 6 again: floors built from war machines reward texture that does not read at
+  this size.
+
+### Findings by severity, with asks
+
+**S1 (WORLD-B; before wave B can pass): the forts at game scale** (presentation only; re-render, look_world against
+9183c2c as before, the HD and 1x sheets within +2% of their pixels):
+- **S1-a, the eight walls, towers and camps:** one or two new shapes per fort that read at game scale (at least 6 lu
+  across, a value step against what stands behind: light on dark or dark on light, not the fort's own value), plus the
+  Keep's light split (a lit top and side, a core shadow down the lower courses). For example:
+  - the Gabion Wall (the starter wall): pale earth or stone tops in the baskets under a lit rim, a darker lower band
+    (today brown on brown);
+  - the Musket Redoubt: pale earth caps on the fascine baskets, one lit plank course;
+  - the Militia Muster: pale capped tops on the frame's posts, the drum in team with pale hoops;
+  - the Cavalry Picket: one pale accent at the lean-to (a saddle, a hay bale, a lit roof edge);
+  - the Levy Camp: the canvas's lit side against its shadow side;
+  - the Longbow Tower and the Crossbow Keep: a lit side on the tower.
+- **S1-b, the four traps:** one bold sign each, a value step at 1x, so that the four read apart in a battle: the Wolf
+  Pits' pale stake points, the Bear Snares' lit steel jaws, the Powder Keg's dark keg with a pale band, the Fougasse's
+  pale cairn stones. Today the keg and the cairn read alike.
+- **Target:** the forts' mean at least 3.45 (each at least 3.2). With the other 20 items as they are, that brings the
+  wave to about 3.49; S2-1 and S2-2 add about 0.01.
+- **Acceptance:** my re-check on the same scenarios and seeds (`scen-j4.json` `f_*`, the forts in the `b_*` runs, the
+  Keep's `m_base_*`).
+
+**S2-1 (WORLD-B): the Star Fort's light split.** Give the bastions and the cavalier S2-2's split: the upper and lit-side
+courses lit, a core shadow toward the gate and down the batter, tone groups 12-20 levels apart. Today the sandstone
+reads as an even beige with fine joint lines in a phone battle (`boards/bases/star_fort_phone_x3.png`). The Keep's face
+would gain from the same push (its lit and shadow groups covering more of the face). Target: the Star Fort near 3.65.
+
+**S2-2 (WORLD-B): the Gunpowder starter turrets.** The Swivel Gun reads as steel since the iron finish: give its lit
+side a warm, low-saturation bronze and keep the brass hoops as a small gold accent (the colour rule's trouble was the
+encoded dark line, not the accent: a greyer line colour fixes that); give the Grapeshot Gun's green cheeks a lit top
+edge, so the carriage is not one flat dark green at 1x (`boards/tur/gp_starters_x3.png`).
+
+**Nits (optional, no gate impact):**
+1. Castle Hills under Winterfall: the taller cones hardly show at game scale (the snow rim still turns the far strip's
+   small cones pale). If the scene is touched again, a darker slate on the cones' shadow side would keep them apart
+   from the snow.
+2. The Star Fort Coast's cloud banks are flat cream shapes on a straight grey base, a little paper-cut beside the
+   painted sky; a softer, broken underside would seat them in the sky.
+3. The base crumble's round debris ovals over the wall (brown and grey, at crumble 1-3) are not on the sheet (the
+   crumble frames have none) and keep live's rounded-pill look next to the new angular ashlar at the foot (job 3's nit 2
+   is done for the rubble). Render or visuals, a later wave.
+4. The Treasure Cove parrots are green on the beige fort wall: a darker green or a pale belly would lift them.
+
+Seen and fine: the Wyrm-Coil Keep's silhouette breaker; the paw (nit 1) whole and flat on the Keep's and the Longbow
+Tower's banners; the angular rubble (nit 2) at the Keep's foot; the barricade's darker field (nit 3); the three kept
+kits (Rose Keep, Windmill Redoubt, Galleon Bastion) unchanged (look_world: pixels 1.00, the same metrics).
+
+### The contracts in battle
+
+- **Mounts:** all eight turrets sit on their mounts on the Keep, the Star Fort and all six skins, live and after alike,
+  through crumble 0-3 on both sides.
+- **Flags, lights and smoke:** present and placed as live on every base and skin, both sides (the Keep's torch and
+  window glow, the Coral Fort's lighthouse, the Galleon's lanterns).
+- **Footprints:** the skins' silhouettes match live at game scale on both sides, but for the Wyrm-Coil Keep's neck arch
+  above the corner turret (the asked breaker, inside its frame).
+- **Crumble and collapse:** every base and skin crumbles through stages 1-3 and collapses as live; the three new kits
+  (Snowy Keep, Wyrm-Coil Keep, Coral Fort) fall with their new pieces (`boards/bases/*_collapse.png`).
+- **Forts:** every fort and trap stands on its pad on both sides; the camps' doors and levies, the flags' wave, the
+  crumble stages under heavy attackers and the rubble play as live (`boards/forts/md_damage.png`, `gp_damage.png`).
+- **Turrets:** idle, aim, fire, recoil and smoke on the same frames as live in every run (`boards/tur/`); the pour as
+  live.
+- **Team colours and the orange check by eye:** the team zones read blue and orange per side on every item; no
+  blue-side part reads as the orange team.
+
+### Customize (batch C)
+
+`S/review/j4/screens-j4.json` with `tools/art/screenCapture.mjs` (18:11-18:25 UTC inside `capture.sh`, the after tree at
+fdc94dd on 8170 with the rebuilt atlas, live on 8171; Reduce motion on, one motion run each on the phone and the desktop):
+the Bases page in the Medieval and Gunpowder tabs with the standard base and with each of the six skins equipped,
+phone and desktop. Boards: `S/review/j4/boards/screens/customize_{md,gp}_desktop.png` (the stage and the tile row,
+live above after).
+- Every skin draws on the stage from its sheet, with its flags, its two idle turrets on their mounts and the side's
+  three decorations, as live; the Wyrm-Coil Keep's neck arch reads above the corner turret on the stage too. The stage
+  frames the base at its left edge in both trees (the stage's framing, not the art).
+- The tiles: each of the six thumbnails reads as its skin at tile size (the lighthouse, the sails, the masts, the snow,
+  the roses, the dragon), locked tiles greyed as live. The Gunpowder stage's sky shows the Star Fort Coast's new cloud
+  bank.
+- Nothing broken, no missing art, no layout change.
+
+### Frame time (batch D)
+
+The Gunpowder classic (Star Fort Coast) with the Star Fort on both sides, job 2's method (`S/review/j4/bin/ft.mjs`: the
+sandbox's real-sim battle in `w1.gunpowder`, bot against bot, phone 844 x 390 at DPR 2, CPU 4x, a 15 s window after a
+warm-up, the two trees alternating, three pairs; 18:25-18:29 UTC inside `quiet.sh`, no other lock held). Results
+(`S/review/j4/metrics/ft_gunpowder_classic.json`):
+- live: 63.4, 58.2 and 57.3 ms (mean 59.6); p95 133, 83 and 83;
+- after: 48.8, 53.8 and 55.2 ms (mean 52.6); p95 67, 83 and 67;
+- the median is 50 ms in five of six runs (one live run 66.6).
+
+No regression: the after tree is as fast or faster in every pair (the sheets hold 0.81-1.00 of their pixels and no
+per-frame code changed).
+
+### What I could not check
+
+- **Real devices:** SwiftShader WebGL on this machine only.
+- **Home:** its diorama draws the player's current age (Stone on the capture save), so the Medieval and Gunpowder bases
+  were judged in battle and on Customize's stage only.
+- **The forts' levies over a long fight, the traps' triggers and the camps' doors over a full cycle:** seen in one
+  damage run per age (the doors, a levy, the crumble stages and the rubble), not judged at length.
+- **The skins' collapse on the orange side:** the collapse runs are the blue side's, as in job 2.
+- **Sound** (no change) and **memory** (every sheet at 0.81-1.00 of its shipped pixels, so it cannot grow).
+- **The tests:** not rerun (my branch adds only this report); the orchestrator's run on 6daa9c7 passed.
+
+### Verdict, job 4 item 1 (summary)
+
+| Group | Items | Live -> after | Verdict |
+|---|---|---|---|
+| Bases (Keep, Star Fort) | 2 | 3.06 -> 3.56 | the Keep 3.62 close to 3.8 in spirit (art columns 3.70); the Star Fort 3.50: **S2-1** (its light split) |
+| Turrets | 12 | 3.12 -> 3.54 | Medieval 3.61 at the standard; Gunpowder 3.47; the starters 3.45 and 3.48: **S2-2** |
+| Forts | 12 | 2.96 -> 3.22 | under the bar at game scale: **S1** (S1-a new shapes and a light split on the eight walls, towers and camps; S1-b one bold sign per trap) |
+| Base skins | 6 | 3.37 -> 3.45 | a finish step; the Wyrm-Coil Keep's breaker done; the three kept kits unchanged |
+| Scene notes | 3 | 2.91 -> 3.28 | the clouds and the birds read; Winterfall's cones hardly visible (nit 1) |
+| **Wave B** | **32 (35)** | **3.10 -> 3.41 (3.39)** | **gate not passed** (mean under 3.5; nothing under 3; the bases and Gunpowder starters under 3.8 in spirit) |
+
+All checks are green: look_world on 52 sheets, sizes, every budget, the contracts in battle, Customize, and the frame
+time. There is no regression, and every item is better than live.
+
+Counts: 32 items scored (35 with the scene notes), 0 under 3; asks: 1 S1 (in two parts), 2 S2, 4 nits.
+
+The 14 bases and turrets would pass on their own (3.54). Unlike job 3's decorations, the forts' gap is in the art
+columns, so an art pass inside the contracts can close most of it: I recommend WORLD-B's fort pass before the wave's
+gate. Releasing the wave earlier is a strict improvement over live and the orchestrator's call, but it would need a
+recorded exception for the forts.
+
+## Job 4, item 2: Track RUNTIME's job 2 (S2-1, nits 1 and 3)
+
+Under review: `main-ipy06f` d2ab70d merged into `review` (fdc94dd): RUNTIME's c46b25d, 46f21dd (S2-1) and e25b5ca (nits
+1 and 3), merged at bfc9505. RUNTIME's claims: `docs/art-round/reports/runtime.md`, "Job 2" (0 stand-ins in 36 slow
+runs; the scene's layers at about 5 s; the cards at about 3.9 s; VS's cards on the battle's first frame).
+
+Method: job 3's runs on my own production build (`S/review/j4/rt/dist-after`, fdc94dd without the probe page; live =
+`S/review/dist-before`), served by `vite preview` (started with exec, each port checked by its entry script and the
+Keep's PNG size). `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus the view's new wait state (`openingPhase`, `openingAt`:
+the page's clock at the view's second frame, the battle screen on screen); `rt/bin/vsrun.mjs` for the War Path's VS;
+table `rt/bin/optable4.py` ("onscr" = the battle screen on screen, "emptyOn" = from then until both slots draw a base or
+a stand-in). Batch E, 18:32-18:47 UTC inside `quiet.sh`, no other lock held: a fresh browser context per run, CPU 4x,
+phone 844 x 390 (and desktop 1280 x 720) at DPR 2, the slow link 1.6 Mbps / 150 ms and the fast link 12 Mbps / 40 ms;
+times in s from the battle's ask. No page error in any run. Results `S/review/j4/rt/fix/*/summary.json`, boards
+`S/review/j4/rt/boards/`.
+
+| Runs (after fdc94dd unless named) | Base PNG done | Battle on screen | Stand-ins | Base drawn | Empty slot on screen | HUD cards: first / all four | Scene layers in | Countdown "3" / clock |
+|---|---|---|---|---|---|---|---|---|
+| Medieval, phone, slow, 7 | 1.72-1.79 | 1.20-1.39 | **0 of 7** | 2.32-2.50 | 1.05-1.22 | 2.86-3.00 / 3.88-3.96 | 4.99-5.11 | 15.33-15.39 / 17.81-18.12 |
+| Medieval, desktop, slow, 2 | 1.85-1.88 | 1.38-1.40 | **0 of 2** | 2.90-2.94 | 1.50-1.56 (being built) | 3.26-3.30 / 3.98-4.05 | 4.95-5.07 | 15.41-15.46 / 17.84-17.91 |
+| Modern, phone, slow, 2 | 1.61-1.66 | 1.32-1.37 | 0 of 2 | 2.36-2.37 | 0.99-1.05 | 2.78-2.85 / 3.80 | 5.04-5.05 | 15.42 / 18.11-18.20 |
+| Medieval, phone, fast, 2 | 1.51-1.70 | 1.26-1.32 | 0 of 2 (fade-in) | 2.21-2.37 | 0.95-1.05 | 1.51-1.58 / 1.51-1.58 | 1.79-2.02 | 6.21-6.33 / 8.99-9.10 |
+| Forced: PNG held 6 s, slow | 9.01 | 1.24 | 2.94 -> 9.50 | 9.36 (cross-fade) | 1.70 | 2.33 / 3.48 | 4.71 | 15.32 / 18.07 |
+| Forced: PNG held 4 s, fast | 4.90 | 1.23 | 2.94 -> 5.81 | 5.61 (cross-fade) | 1.72 | 1.60 / 1.60 | 1.73 | 6.65 / 9.12 |
+| Forced: PNG blocked, slow | failed 1.40 | 1.39 | 1.89 -> the end | never | 0.50 | 2.50 / 3.59 | 7.87 | 15.37 / 18.10 |
+| Live 9183c2c, Medieval, phone, slow (today's control) | not in 20 s | - | 0.90 -> the end | never | - | 7.29 / 8.39 | 6.47 | 15.45 / 18.14 |
+
+The War Path's Medieval L1 through VS (`vsrun.mjs`, a save past Stone and Bronze, the throttle from the tap on Play,
+2 runs): VS asks for the HUD cards' stills and they are in by 2.37 and 2.63 s of VS; the battle view's first frame comes
+at 9.66 and 9.90 s and **draws the cards from them on that frame** (job 3: role glyphs until 27-29 s, a8ec763 and live
+alike); countdown 23.85 and 24.21 s, clock 26.22 and 26.87 s (job 3: 23.9 s and about 26.5 s).
+
+**Against my acceptance (job 3's S2-1 and nits):**
+- **No stand-in in any run whose base PNG is in within 2.5 s of the ask** (the slow-link Medieval runs, 7 phone and 2
+  desktop): **met, 0 of 9** (PNG in at 1.72-1.88 s); also 0 of 2 Modern and 0 of 2 on the fast link. Job 3 measured
+  5 of 14 slow Medieval runs and both desktop runs flashing on a8ec763. The desktop runs are the close ones: their base
+  is drawn 0.02-0.06 s after the bound would have fired, inside S2-1's build wait, so without it both would have
+  flashed again.
+- **The forced runs behave as before:** **met.** A held sheet's stand-ins come after the bound and the sheet's bases
+  cross-fade over them when it lands (held 6 s: PNG 9.01, bases 9.36, stand-ins gone 9.50; held 4 s: 4.90, 5.61,
+  5.81); a blocked sheet's stand-in comes 0.5 s after the failure and stays (`boards/forced_open_base.jpg`).
+- **The empty slot on screen at most about 1.5 s for a sheet still loading, 2.5 s for one being built:** **met** for a
+  sheet being built (1.50-1.56 s on the desktop, 0.95-1.22 s on the phone); for a sheet still on the network it is
+  **1.70-1.72 s**: the bound passes at 1.5 s and the stand-in is made on the next frame, which under CPU 4x with the
+  opening's loads comes 0.2 s later (RUNTIME measured 1.61-1.66 s). Accepted: one frame past the bound, on a path the
+  base-first loading makes rare (no natural run in either job came near it).
+- **Nit 1, the scene's layers at about 5 s on the slow link:** **met**, 4.95-5.11 s (live today 6.47 s; job 3's a8ec763
+  8.7-9.6 s).
+- **Nit 3, the HUD cards' stills:** **met.** Quick Battle: all four cards drawn at 3.80-4.05 s on the slow link (live
+  today 8.39 s; a8ec763 7.8-8.1 s); the War Path's VS: drawn on the battle's first frame.
+- Nit 2 (RUNTIME dropped it with a measured reason: opening the gate on the bytes delayed the base's fade-in by 0.3-0.4
+  s on the fast link): accepted. The fast link's countdown is 6.21-6.33 s, as in job 3 (live 5.6 s).
+- Nothing else moved: the slow link's countdown (15.3-15.5 s) and clock (17.8-18.2 s), and VS's, are as in job 3.
+
+What the player sees now on the slow phone link (`boards/r1_phone_open.jpg`, `forced_open_base.jpg`): the battle screen
+with a bare lane end for about 1.1 s, then the Keep fading in; no second building in between. On a held or failed sheet:
+the bare lane end for about 1.7 s, then the stand-in keep, then (when the sheet lands) the real Keep over it.
+
+Code read (no finding): the wait runs on the view's drawn frames (`openingFrame`), counts the battle screen from the
+second drawn frame (a catch-up step does not count), shows the stand-in at the bound only for a sheet still on the
+network (`baseSheetArrived`: the JSON read and the image's body in) and for any base still not made 1 s later; a failed
+sheet still swaps at once through `awaitBase`. The scene images and the card stills go out with `fetchPriority` high
+(ignored where unsupported); VS's warm-up passes only the player's cards (the stills cache holds 24).
+
+### Verdict, job 4 item 2
+
+| Change | Verdict | Asks |
+|---|---|---|
+| S2-1, no stand-in flash at a slow opening (c46b25d, 46f21dd) | **PASS**: 0 of 9 slow Medieval runs and 0 of 13 natural runs in all; forced runs as before | - (the forced runs' 1.7 s accepted) |
+| Nit 1, the scene's layers first (e25b5ca) | **PASS**: about 5.0 s, before live's 6.5 s | - |
+| Nit 3, the HUD cards' stills, Quick Battle and VS (e25b5ca) | **PASS**: about 3.9 s in Quick Battle; on VS's first battle frame | - |
+| Nit 2 (not shipped) | accepted as measured | - |
+
+Counts, item 2: 3 changes re-checked, 3 pass; asks: 0 S1, 0 S2, 0 nits.
+
+What I could not check for item 2: real phones and the real network to GitHub Pages (SwiftShader under CDP throttling,
+as in jobs 1 and 3); a cold base sheet behind VS (the War Path map loads the age's base before Play); Reduce motion's
+fades; the e2e specs (RUNTIME's run: 35 of 36, the one failure on the head build too).
+
+
+## Job 5: RUNTIME's job 3, WORLD-B's fort pass, wave C's gate
+
+Brief: `docs/art-round/review-5.md`. Each item is done as its track reports done; this section grows with them.
+
+### 1. RUNTIME's job 3: passes, it can ship
+
+Under review: `main-ipy06f` with RUNTIME's 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice),
+5fe458d, b753eb2 and 2045ead (VS warms the damage bundle), and the orchestrator's pause card fix (8db589c, c1181e5),
+merged into `review` in three steps (5cc82ca, 03ecb03, 4b39f87). Production builds without the probe page:
+`S/review/j5/dist-after` (5cc82ca: the kit fix, no warm-up) and `dist-final` (03ecb03, then 4b39f87); the build before
+the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: Pause during the art wait in, the kit fix not; nothing else in `src`
+or `public` differs from 5cc82ca); live = `S/review/dist-before`. Tools in `S/review/j5/bin/`; runs in
+`S/review/j5/runs/`. Verdicts at the end of this item.
+
+#### Pause during the art wait (batch P, 18:55-18:59 UTC, inside `capture.sh`)
+
+`pause5.mjs`: a veteran save, then a Quick Battle (`standard.medieval`) whose decks' unit sheets a route holds back 9 s,
+so the art wait is long enough to act in; a sampler on every animation frame (route, the session's status, the
+countdown, the tick and outcome, the controller's art wait, the pause card, the HUD button's label, the live menu) and
+every click. Phone at CPU 1x unless named (the flow does not depend on the CPU), one run on the phone at CPU 4x and one
+on the desktop.
+
+| Check (the brief's list) | Result |
+|---|---|
+| The HUD shows Pause, not Play, during the wait | **yes**: the button reads "Pause" from the battle screen's first frame through the wait, "Resume" once paused (live 9183c2c: "Resume" during the wait, the old bug) |
+| The menu opens at once | **yes**: the pause card is on the first frame after the tap, 12-20 ms at CPU 1x and 37 ms at CPU 4x, with Resume, Retreat, Restart and Quit (live: the tap does nothing, no card in 20 s) |
+| The battle starts paused when its art is in | **yes**: the art lands at 15.4-15.5 s, the session stays `paused` at tick 0 with no countdown; Resume runs it within 0.10-0.14 s, without a countdown (phone CPU 4x and desktop) |
+| Resume before the start lets it start as usual | **yes**: back to `ready` under the art wait; when the art lands the countdown runs 3, 2, 1, then the clock |
+| Quit and Restart work from the menu | **yes**: Restart opens a new battle (its own art wait, countdown and clock), the card gone; Quit lands on Home |
+| Retreat before the start lands at tick 1 | **yes**: the outcome (`retreat`) is set on tick 1, then the result screen |
+| A live (Ranked) match never pauses: before the start, Pause asks for the menu | **yes**: P during the countdown opens the live menu, the session stays `ready`, the countdown runs on and the clock starts on time (2.4 s later) |
+
+The live checks, re-run during the art wait itself (batch P2, 19:13-19:15 UTC, `capture.sh`; Home's Battle, Ranked, the
+decks' sheets held back 15 s; in batch P my three clicks took 2.2 s and the countdown had ended first, so that Retreat
+landed on tick 10 of a running match):
+
+- **P during the art wait opens the live menu, and the match is not held:** the menu is up 9 ms after the key, the
+  session stays `ready` through the 14 s wait, then the countdown runs 3, 2, 1 (0.7 s each) and the clock starts, with
+  the menu still open over the running match. It never enters `paused`.
+- **The live menu's Retreat before the start lands at tick 1:** menu, Retreat and its confirm during the wait; the
+  confirm starts the match (`running`, tick 0, the art wait dropped) and the outcome (`retreat`) is set on tick 1,
+  0.3 s later; the result screen follows.
+
+#### The damage kit's bake: Restart, and the frames through the opening (batch Q1, 18:59-19:04 UTC, inside `quiet.sh`)
+
+`frames5.mjs` restart mode: a cold page (CPU 4x from the boot, no network throttle, a save past onboarding), a Quick
+Battle (`standard.medieval`), then three Restarts the Restart button's way (`controller.quickBattle`), each after 5 s
+of battle; every animation frame on the page's clock, with the route, the session's status, the countdown, the
+controller's art wait and the kit's state. After (5cc82ca) against the build
+before the kit fix (fdc94dd), alternating; phone x2 and desktop x1 each. Table `S/review/j5/bin/ftable5.py`; data
+`S/review/j5/runs/frames/restart_*`.
+
+| Build | Viewport | Kit baked (s after the first ask) | First battle: art in / clock | Restarts (3 a run): art in / clock running | Restarts' countdown: first frame (ms) |
+|---|---|---|---|---|---|
+| before the fix | phone (2 runs) | 33.9, 35.3 | 3.17-3.53 / 5.66-6.01 | 2.12-2.30 / 4.46-4.84 | 200-300 (in the art wait) |
+| after | phone (2 runs) | 4.3, 5.6 | 4.56-4.76 / 7.13-7.35 | **0.00 / 2.49-2.81** | **217-333** (2.2-3x the countdown's median) |
+| before the fix | desktop | 38.2 | 4.15 / 6.81 | 2.04-2.22 / 4.86-5.07 | 400-450 (in the art wait) |
+| after | desktop | 3.5 | 4.87 / 7.50 | **0.00 / 2.73-3.36** | **417-517** (about 2x) |
+
+- **A Restart opens about 2 s sooner, as RUNTIME measured:** its art is in on its first frame (the decks are resident,
+  the kit is baked) and its clock runs 2.5-3.4 s after the ask, against 4.5-5.1 s before the fix (every one of them
+  the 2 s damage bound). The kit is baked 3.5-5.6 s after the first ask (before: only in the third Restart, 34-38 s).
+- **But the time it saved was hiding the new view's settling.** In both builds a restarted view's first drawn frame
+  takes 200-517 ms (its set-up), and its frames stay at 1.8-3x the battle's steady median for its first 4.4-6.6 s
+  (desktop: about 200 ms frames, 5 fps, against 67-83 ms in battle; phone 100-180 ms against 33-50). Before the fix
+  that period fell in the 2 s art wait and the countdown, and the battle started just as it ended. Now the countdown
+  starts on the set-up frame (a 0.2-0.5 s stall on "3" in all 9 Restarts, none before), and the heavy frames run
+  through the countdown into the battle's first 2-3 s (desktop: 200-267 ms frames for its first 1.4-2.5 s; before,
+  none of 150 ms or more in any Restart's first 5 s).
+- **The first battle of a cold page** has no new countdown hitch (countdown frames over twice its median: 1 of 17-24 a
+  run, before and after alike). Its art came in later after the fix in these runs (4.56-4.87 s against 3.17-4.15 s);
+  a controlled A/B with the view's art pieces recorded (batch Q3, below) did not repeat it.
+
+#### VS, and VS warming the damage bundle (batch Q2, 19:33-19:38 UTC, inside `quiet.sh`)
+
+`frames5.mjs` vs mode: a cold page, a veteran save, Home's Battle (Ranked: the search, VS, the battle) to 6 s after
+the clock runs, CPU 4x; every Ranked match opened in Stone. Three builds: before the kit fix (fdc94dd), the kit fix
+without the warm-up (5cc82ca) and the final code (03ecb03); phone x2 (x1 for 5cc82ca) and desktop x1, interleaved.
+Times in s from VS on screen unless named; the battle's art wait counts from VS off. Data `runs/frames/vs_*`; tables
+`ftable5.py` and `pieces5.py` (the view's pieces and the art files' timings).
+
+| Build | Viewport | VS on screen | Damage bundle fetched | Battle's art wait | VS on to clock running | The view's set-up frame (ms) | "3" on screen |
+|---|---|---|---|---|---|---|---|
+| before the kit fix | phone | 8.45, 8.45 | 8.72-8.73, by the battle | 2.38, 2.45 | 13.30, 13.45 | 1767-1800, in the art wait | 0.82-0.88 s |
+| kit fix | phone | 3.15 | 3.47, by the battle | 2.35 | 8.02 | 1817, in the art wait | 0.88 s |
+| final | phone | 3.10, 3.12 | **0.36-0.46, by VS** | **0.00** | **6.90, 6.98** | 1767-1983, **in "3"** | **0.22-0.27 s** |
+| before the kit fix | desktop | 8.47 | 8.70 | 2.62 | 14.05 | 1733, in the art wait | 0.92 s |
+| kit fix | desktop | 3.07 | 3.34 | 2.40 | 8.40 | 1800, in the art wait | 0.93 s |
+| final | desktop | 3.05 | **0.36** | **0.00** | **7.23** | 1817, **in "3"** | **0.30 s** |
+
+- **The kit fix ends VS's wait for the kit:** VS is up 3.05-3.15 s instead of its 8 s bound plus 0.45 s, and the clock
+  runs 5.3-5.7 s sooner (RUNTIME: 5.6-6.2 s); the kit is baked when the battle opens.
+- **The warm-up does what it says:** the bundle comes in by VS, 0.36-0.46 s after VS shows (before, by the battle, 3.3 s
+  later), the battle opens with all its art in (no wait), and the clock runs another 1.0-1.2 s sooner: 6.3-6.8 s
+  sooner than before the kit fix in all.
+- **But the countdown now starts on the battle view's set-up frame.** In every build the battle view's first frame
+  after VS takes 1.7-2.0 s here (CPU 4x, software GL), during which the screen keeps VS's last frame. Before, it fell in
+  the art wait; now it falls in the countdown's "3", which the player sees for 0.22-0.30 s instead of 0.8-0.9 s (the
+  countdown's timer does not count the frozen frame in full, so the countdown lasts 3.8-4.2 s, not 2.5-3.0).
+
+#### A cold page's first battle (batch Q3, 19:38-19:40 UTC, inside `quiet.sh`)
+
+`frames5.mjs` opening mode (a Quick Battle, `standard.medieval`, from a cold page, CPU 4x), with the view's art pieces
+recorded on every frame (the decks' hold, the damage wait, the bases' waits) and the art files' timings; final against
+the build before the kit fix, interleaved, phone x2 and desktop x1 each. Times in s from the ask.
+
+| Build | Viewport | Bases in | Damage wait over | Decks' hold settled = art in | Kit baked | Clock running | Countdown frames: p50 / max ms (over 2x p50) |
+|---|---|---|---|---|---|---|---|
+| before the kit fix | phone | 2.17, 1.85 | 2.84, 2.56 | 4.01, 3.42 | not in the run | 6.54, 5.94 | 117 / 217 (0), 117 / 183 (0) |
+| final | phone | 1.95, 1.94 | 2.69, 2.72 | 3.44, 3.54 | 3.97, 4.57 | 6.07, 5.99 | 133 / 217 (0), 117 / 167 (0) |
+| before the kit fix | desktop | 2.34 | 2.92 | 4.47 | not in the run | 7.04 | 117 / 350 (6 of 19) |
+| final | desktop | 2.32 | 2.94 | 4.57 | 4.19 | 7.27 | 100 / 383 (8 of 20) |
+
+- **The first battle is unchanged, as RUNTIME found.** In every run the last piece is the decks' hold: the ten unit
+  sheets (241 KB) start after the bases, as the opening gate means them to (2.0-2.5 s), and are in at 3.4-4.6 s. The
+  damage wait still runs out at its 2 s bound in both builds (the kit is not baked yet at CPU 4x), under the hold. The
+  slower first battles of batch Q1 were noise of that batch; the gap did not repeat here.
+- **No new hitch in its countdown:** no frame over twice the median on the phone in either build; on the desktop 6 of
+  19 before and 8 of 20 after, at the same p50 and max.
+
+#### What the faster openings uncover: a battle view's first seconds
+
+Per second from each battle view's first frame (the battle route), the median frame time, in every frames5 run so far
+(Q1-Q3: 38 battles, three builds):
+
+| Opening | Build | Set-up frame | Median frame time per second from the route (ms) | Clock running at |
+|---|---|---|---|---|
+| Restart, desktop | before the kit fix | 400-450 ms | 250 200 200 200 200, **then 83 67 67** | 4.9-5.1 s |
+| Restart, desktop | kit fix | 417-517 ms | 267 233 183 217 208, **then 92 67 83** | **2.7-3.4 s** |
+| after VS, desktop | before the kit fix | 1733 ms | (set-up) 283 225 233 217 250 258, **then 100 100 83** | 5.6 s |
+| after VS, desktop | final | 1817 ms | (set-up) 267 217 283 233 242 233, **then 108 83 83** | **4.2 s** |
+| first battle, phone | both | 1183-2317 ms | 133-200 for about 5 s, **then 50-67** | 5.9-7.4 s |
+
+- In every battle of every build, the frames run at 2-3x the battle's steady time for about 5 s from the view's first
+  drawn frame, then drop in one step (phone 100-150 ms to 33-67; desktop 200-300 to 67-100), whatever the countdown
+  and the clock are doing. It is older than job 3. The slow openings hid it: the clock started as it ended. The fast
+  ones start the clock inside it: the battle's first 1.5-2.5 s on a Restart (before: about none) and its first 2-3 s
+  after VS (before: 1-2 s) run at the heavy frame time, and the countdown's "3" sits on the set-up frame (after VS,
+  0.22-0.30 s on screen; on a Restart a 0.2-0.5 s stall, in all 9 Restarts with the fix).
+- These are software-GL frames at CPU 4x, so the size on a real phone is unknown. That makes it an ask, not a block.
+
+#### The orchestrator's pause card fix (8db589c), in the real battle overlay (batch PC, 19:23-19:28 UTC, `capture.sh`)
+
+`pausecard5.mjs` on my production build of 03ecb03 (`S/review/j5/dist-final`) and, for the before, 5cc82ca: a veteran
+save, Mode select's Quick Battle (a Skirmish card: Retreat, Quit battle, Settings, Resume), WP9's Pause overlay over the
+running battle at 1 s and again at 27 s (Scouted filled), and its two confirmations; each card measured (the panel and
+the four buttons' boxes, overlaps, clipped labels, rows, Resume's corner). Phones at DPR 2 with touch, desktops at DPR 1.
+Screenshots `S/review/j5/pause-card/<build>_<size>_<n>.png`, numbers in `final.json` and `before.json` there.
+
+| Size | Card (w x h) | Bar | Overlaps | Resume |
+|---|---|---|---|---|
+| 844 x 390, before | 600 x 212 | one row, the spacer squeezed to 9 px | none | bottom-right |
+| 844 x 390 | 660 x 212 | one row; 69 px between Quit battle and Settings | none | bottom-right |
+| 667 x 375 | 635 x 261 | **two rows**: Retreat, Quit battle, Settings; then Resume | none | bottom-right |
+| 1280 x 720, before | 600 x 263 | one row | **Settings over Quit battle, 26 x 48 px** (the bug) | bottom-right |
+| 1280 x 720 | 720 x 263 | one row; 94 px between | none | bottom-right |
+| 1920 x 1080 | 900 x 297 | one row; 159 px between | none | bottom-right |
+
+- **Fixed, and it can ship:** no button overlaps another or leaves the card at any size, before or after 25 s of battle;
+  no label is clipped; Resume (gold, the largest) keeps the bottom-right corner, Retreat the far left; the Retreat and
+  Quit confirmations open over the card and fit at every size. The before build shows the reported overlap at
+  1280 x 720.
+- **Nit (UI):** at 667 x 375 (iPhone 6-8 and SE landscape, a common size, not an edge case) the bar wraps for 4 px: one
+  row needs 637 px (the buttons 529, the tertiary pair's 8 px gap, three 12 px gaps, the spacer's 24 px minimum, the
+  bar's 24 + 16 px padding) and the card's bar has 633. The wrap works as designed, but the card grows from 212 to
+  261 px (70 % of the screen's height, over the deck) with an empty band left of Resume. A spacer minimum of 16 px at
+  the phone size (Settings already keeps Retreat far from Resume, UA-21) or 20 px of left padding would keep one row.
+- **The nit is fixed** (the orchestrator's c1181e5, a 16 px spacer at the phone size; batch PC2, 19:44-19:46 UTC, my
+  build of 4b39f87): at 667 x 375 the four buttons are on one row (Retreat 41-150, Quit battle 158-291, Settings
+  335-462, Resume 474-634 px), the card is 212 px tall as at 844 x 390, no overlap, before and after 25 s of battle;
+  844 x 390 is unchanged.
+- Seen in passing (not this job's items): at 667 x 375 the HUD's deck cards are about 55 px wide, and each card's
+  class badge covers its unit's name ("Bo…", "Pe…", "Tus…"; `pause-card/deck_667_zoom.png`, under the pause overlay,
+  which does not change the deck's layout). At 844 x 390 the names read in full. A HUD item for a later UI pass.
+
+#### The boot spec (19:04-19:05 UTC, my own `e2e` lock)
+
+`boot.spec.ts` on my production build (previewed on 8170, Chromium at `/opt/pw-browsers/chromium`, 1 worker): **5 of 5
+pass** (the Quick Battle dev route in 6.1 s), then its Quick Battle route 4 more times on its own: **4 of 4** (6.4-6.9 s).
+The spec is unchanged since 211e7aa: it passes because the flow is right, not by waiting.
+
+#### Verdict, item 1
+
+| Item | Verdict | Can it ship? |
+|---|---|---|
+| Pause during the art wait (4208d3e) | **Pass**: all seven checks of the brief, offline and in a live match (batches P, P2) | **Yes** |
+| The damage kit's bake (90ad99a) | **Pass**: a Restart's clock runs 2.5-3.4 s after the ask (before: 4.5-5.1 s), VS is up 3.1 s (before: its 8 s bound, 8.5 s), the clock runs 5.3-5.7 s sooner after VS, the first battle is unchanged, and the kit's slices add no hitch | **Yes**, with S2 below |
+| VS warms the damage bundle (b753eb2, 2045ead) | **Pass**: the bundle is in by VS (0.4 s after VS shows), the battle after VS opens with no art wait, the clock runs 1.0-1.2 s sooner again (6.3-6.8 s sooner in all) | **Yes**, with S2 below |
+| The boot spec | **Pass**: 5 of 5, its Quick Battle route 4 of 4, no added wait | **Yes** |
+| The pause card (the orchestrator's 8db589c, c1181e5) | **Pass** at 844 x 390, 667 x 375, 1280 x 720 and 1920 x 1080; my nit is fixed in c1181e5 | **Yes** |
+
+**S2 (RUNTIME's next job; it does not hold the release): start the countdown on the battle view's first drawn frame,
+and find what makes a view's first 5 s heavy.**
+
+- (a) With the art waits gone, the countdown starts on the route switch, so its "3" sits on the new view's set-up
+  frame: after VS (1.7-2.0 s here, in every build) "3" is on screen for 0.22-0.30 s instead of 0.8-0.9 s; on a Restart
+  "3" stalls 0.2-0.5 s. Starting the countdown after the view's first two drawn frames gives "3" its time back and
+  costs a frame.
+- (b) Every battle view draws at 2-3x the battle's steady frame time for about 5 s from its first frame, in every build
+  and every opening, then drops in one step. The fast openings now run the clock inside it (a Restart's first
+  1.5-2.5 s, the battle's first 2-3 s after VS). Profile it (long animation frames by script, as RUNTIME's
+  `frames.mjs` records them) and check on a real phone; if it shows there, finish or spread that work before the clock
+  starts. The same profile covers the set-up frame after VS, which holds VS's last frame still for about 2 s in every
+  build.
+
+### 2. WORLD-B's fort pass: wave B's gate, again
+
+Under review: `main-ipy06f` a2231fa with WORLD-B's job 2 (76a6755 S1-a, c284bc5 S1-b, 6b402b6 S2-1 and S2-2, 913dcc7
+the nits, cdfb7b6 the evidence), merged into `review`. My captures are of 04f278c: no file under `public/art` differs
+between 04f278c and a2231fa. WORLD-B's own count on my scale: the forts 3.22 -> 3.38, the Star Fort 3.57, the Swivel
+Gun 3.52, the Grapeshot Gun 3.50, the wave 3.41 -> 3.47. Nit 3 (the crumble's round debris) is in
+`atlasBaseView.ts`, not WORLD-B's files, and stays open for later (the orchestrator's call).
+
+#### What I checked
+
+- `look_world.py --ref 9183c2c` on all 52 sheets of the wave: **no failure** (`S/review/j5/metrics/lw_wb.json`, table by
+  `j5/bin/lwtable.py`). The 24 fort sheets hold 0.805-1.000 of their shipped pixels, and their visible team share is at
+  or above live on every one. The Star Fort is as in job 4 (pixels 0.863; team 6.88 against live 7.03, inside the 0.3
+  tolerance). The Swivel Gun's colour rule is 7.48% (job 4 3.8%, live's brass back; the bound broke at 10.6%), and the
+  Grapeshot Gun's is 5.06%. The numbers match WORLD-B's report.
+- **Budgets:** the scenes in budget (`sizes.py` OK); the Star Fort's sheet 58,302 B (+2.3% on job 4's); the skins
+  unchanged.
+- **Captures** (job 4's scenarios and seeds, `S/review/j4/scen-j4.json`, tag `now`; `j5/bin/run-i2.sh` inside
+  `capture.sh`, 20:25-20:32 UTC, 13 runs, none failed): the forts of both ages on both sides (phone and desktop) with
+  heavy enemies on the front forts; the Star Fort (stills, crumble, collapse); the Gunpowder starters (every frame for
+  5 s); the three scenes of the nits. Boards in three rows, live / job 4 / now (`S/review/j5/boards-i2/`):
+  `forts/md_forts_x3.png`, `gp_forts_x3.png`, `traps_x2.png`, `medieval_forts_1x.png` and `gunpowder_forts_1x.png`
+  (device px 1:1), `me_damage.png`, `gu_damage.png`; `bases/star_fort_*` (with `star_fort_faces_x2.png` and the job 4
+  -> now difference map `star_fort_job4_vs_now_diff.png`); `tur/gp_starters_x3.png`, `gp1_stack.png`; `scenes/`,
+  `birds/`. Sheet boards at game scale, live above now: `boards-i2/sheets/`.
+- **The contracts in battle:** the forts' stages, crumble and fall; the Star Fort's eight mounts through crumble 0-3
+  on both sides and its collapse: the same as job 4. Nothing broken, no stand-in.
+
+#### Scores (job 4's rubric and scale; the items job 2 touched)
+
+| Group | Item | Job 4 | Now: SS MAT SHD OUT READ MOT (mean) | What changed at game scale |
+|---|---|---|---|---|
+| Fort | Shield Barricade (starter wall) | 3.40 | 3.6 3.5 3.5 3.3 3.6 3.2 (3.45) | the pavises' lit oak rims part the six faces; the pale bank stones read |
+| Fort | Longbow Tower | 3.40 | 3.6 3.5 3.6 3.4 3.6 3.2 (3.48) | the courses in three groups, lit top to shadowed foot; the hoarding's dark band under the platform is a new shape that reads |
+| Fort | Crossbow Keep | 3.40 | 3.6 3.5 3.6 3.4 3.6 3.2 (3.48) | the rings cut into lit, front and shadow sectors; the machicolations' dark band under the lip |
+| Fort | Levy Camp | 3.30 | 3.4 3.3 3.4 3.3 3.5 3.2 (3.35) | the canvas's three sectors are faint at 1x; the water barrel is a small dark shape with its band |
+| Fort | Gabion Wall (starter wall) | 3.28 | 3.6 3.6 3.6 3.3 3.7 3.0 (3.47) | the best of the pass: pale earth tops over darker lower thirds make the tiers read as baskets at 1x |
+| Fort | Musket Redoubt | 3.28 | 3.4 3.4 3.4 3.4 3.5 3.2 (3.38) | the pale earth caps in the parapet's baskets read; the lit plank |
+| Fort | Militia Muster | 3.13 | 3.3 3.2 3.2 3.2 3.4 3.2 (3.25) | the posts' pale caps and the drum's hoops are two pale accents; the canvas split is faint |
+| Fort | Cavalry Picket | 3.15 | 3.3 3.2 3.2 3.2 3.4 3.2 (3.25) | the pale straw bale reads inside the lean-to; the lit beam is faint |
+| Trap | Wolf Pits | 3.10 | 3.3 3.2 3.2 3.2 3.4 3.0 (3.22) | the seven pale stake points read at 1x: the sign works |
+| Trap | Bear Snares | 3.10 | 3.3 3.3 3.2 3.2 3.4 3.0 (3.23) | the lit steel jaws read as pale rings among the leaves |
+| Trap | Powder Keg | 3.05 | 3.1 3.1 3.1 3.2 3.2 3.0 (3.12) | the keg's pale band barely reads at 1x: the weakest sign |
+| Trap | Fougasse | 3.05 | 3.2 3.2 3.2 3.2 3.3 3.0 (3.18) | the pale cairn reads on its dark mound |
+| Base | Star Fort | 3.50 | 3.7 3.5 3.6 3.5 3.6 3.2 (3.52) | the cavalier's broad tone bands and the bastions' panels show at x2 but are faint at phone scale (job 4 -> now changes only the cavalier and the lower faces): S2-1 partly met |
+| Turret | Swivel Gun (starter) | 3.45 | 3.5 3.5 3.5 3.5 3.6 3.4 (3.50) | bronze again: a warm barrel with brass hoops, no longer steel. S2-2 met |
+| Turret | Grapeshot Gun (starter) | 3.48 | 3.5 3.4 3.6 3.5 3.6 3.4 (3.50) | the cheek's lit top band breaks the flat green. S2-2 met |
+| Scene note | Star Fort Coast | 3.35 | 3.5 3.3 3.4 3.3 3.5 3.2 (3.37) | the clouds' bellies are a little broken; still a paper cut-out |
+| Scene note | Castle Hills under Winterfall | 3.10 | 3.1 3.0 3.2 3.2 3.3 3.0 (3.13) | the inner towers' small cones are a darker slate now, apart from the snow; the corner cones as before |
+| Scene note | The birds (five scenes) | 3.40 | 3.5 3.2 3.2 3.3 3.7 3.6 (3.42) | the Treasure Cove parrots are a darker green, a firmer step on the fort wall |
+
+Scores sheet `S/review/j5/scores/scores5.py` (job 4's for every other item).
+
+- **The forts: 3.22 -> 3.32** (walls, towers and camps 3.29 -> 3.39; traps 3.08 -> 3.19). WORLD-B counts 3.38 (3.42 and
+  3.29). We differ most on the traps and the two camps: at 1x their new signs are 2-5 device px features, and only the
+  Wolf Pits' points, the Bear Snares' rings and the Fougasse's cairn read in a phone battle.
+- **The wave, 32 items: 3.41 -> 3.45** (3.445; WORLD-B 3.47); with the three scene notes, 35 items: 3.43. By group: the
+  bases 3.57, the turrets 3.54, the forts 3.32, the skins 3.45.
+
+#### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is the Powder Keg's 3.1).
+- The wave's mean at least 3.5: **not met: 3.445**, 1.75 item-points short over 32 items (job 4: 3.05).
+- The bases and the starter turrets at 3.8 in spirit: **not met**, as in job 4. The Keep is at 3.62 (art columns
+  3.70) and the Star Fort at 3.52 (art columns 3.60). The Swivel Gun and the Grapeshot Gun are at 3.50 (art columns
+  3.53 each).
+
+#### Where the gap is: about half in the forts' art, half in the held columns
+
+Two views, which agree on the answer:
+
+- **By column, over the whole wave:** the four art columns average 3.49 (SS 3.54, MAT 3.41, SHD 3.45, READ 3.55), at the
+  standard. The two contract-held columns are OUT 3.43 (the v4 line on the HD sheets, as for the units) and MOT 3.30
+  (the shipped motion: turret clips keep their timing, the bases' crumble is the shipped one, and a fort or trap has no
+  idle and no hit reaction). Of the shortfall to 3.5, 84% is in OUT and MOT (MOT alone 62%) and 16% in MAT and SHD.
+- **By item:** the 20 items besides the forts average 3.52. The 12 forts average 3.32: art columns 3.39 (job 4 3.23),
+  OUT 3.28, MOT 3.12. Four forts are at the art standard (3.52, job 3's decorations; the turrets are at 3.56): the two
+  starter walls (the Shield Barricade 3.55, the Gabion Wall 3.63) and the two stone towers (3.58 each). Eight are
+  short: the Levy Camp 3.40, the Musket Redoubt 3.43, the Militia Muster and the Cavalry Picket 3.28, and the four
+  traps 3.13-3.30.
+- **What each lever is worth:** the eight forts' art at the standard takes the wave to about 3.48. The forts' and traps'
+  OUT and MOT at the turrets' level (3.53 and 3.45) also takes it to about 3.48. Neither closes the gap alone; both
+  together do.
+- So wave B's gap is about half the forts' art and half the held columns. The forts' art is the only part an art pass
+  inside the contracts can reach. But the second pass added 0.16 to it, against 0.26 for the first, at 40-130 device px,
+  and a third pass on the eight forts would gain less.
+
+#### Verdict, item 2
+
+**Wave B does not pass the gate by the number: 3.445 against 3.5, with nothing under 3.** The pass did what it set
+out to do. S1-a is met for the walls and towers, and in part for the camps. S1-b's signs read on three traps of four
+(the Powder Keg's band barely reads). S2-2 is met. S2-1 is met in part: the Star Fort's split is faint at phone scale.
+Every item is better than job 4 and than live, all checks are green, and nothing regressed.
+
+**Can wave B ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call). The exception: the
+wave's mean is 3.445 against 3.5, the forts are at 3.32, and the bases and starters are under 3.8 in spirit. Another
+fine-grain pass inside the contracts would not reach 3.5 on its own. The levers that can are outside WORLD-B's brief,
+the same as for the decorations:
+- a fort and trap hit reaction (a shake and a flash, at runtime): MOT +0.2 to +0.3 on all twelve, about +0.01 to +0.02
+  on the wave;
+- the HD sheets in battle on 2x screens: SS, OUT and READ on the forts and turrets, about +0.05 by WORLD-C's estimate.
+  It belongs to the open world-HD question with the owner.
+- Together, the two would take the wave to about 3.51.
+
+Asks, none of them a condition of the release:
+- **S2 (WORLD-B, a later wave):** the eight forts under the art standard, the traps first. The Powder Keg needs a
+  bolder sign (its band is 2-3 device px at 1x; a pale keg on dark straw, or a fuse spark, would read). The camps need
+  value steps at the size of the Gabion Wall's tops, not hoops and caps.
+- **Nit:** the Star Fort's bastions still read as an even beige with fine lines at phone scale. Tone groups wider than
+  its 20 levels (WORLD-C's forts use 25-40 in fill) would show the split. If the base is touched again, do it then.
+- Open from job 4: nit 3, the crumble's round debris ovals (`atlasBaseView.ts`, not WORLD-B's files).
+
+Counts: 15 items re-scored (18 with the scene notes), 0 under 3; the wave 3.41 -> 3.45; asks: 1 S2, 1 nit, 1 carried.

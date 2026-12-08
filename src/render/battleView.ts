@@ -105,8 +105,17 @@ export interface BattleViewOptions {
   seed?: number;
   /** Text factory for numbers and labels (tests pass a plain one). */
   labelFactory?: LabelFactory;
-  /** Called when the Auto preset drops to Lite (the host lowers the resolution). */
-  onPresetChange?: (preset: GraphicsPreset) => void;
+  /**
+   * Called when the Auto preset drops to Lite (the host lowers the resolution), with the view's frame time until then
+   * (capped frames, `AutoPresetMonitor.elapsedMs`).
+   */
+  onPresetChange?: (preset: GraphicsPreset, afterMs: number) => void;
+  /**
+   * The preset Graphics Auto starts at (default High): the app passes Lite once Auto has dropped in an earlier battle
+   * on this page (`AutoVerdict`, RUNTIME job 4), so a Restart or the next match does not spend its first seconds at
+   * High again. An explicit Graphics setting ignores it.
+   */
+  autoStart?: GraphicsPreset;
   /** The next-mount tag ("New slot · 150"); render has no i18n, so the app passes the text. */
   mountLabel?: (cost: number) => string;
   /** Replays: auto-follow the midpoint of both fronts with no bias toward `mySide` (A17.4). */
@@ -372,13 +381,34 @@ const HOLD_SYNC_MS = 1000;
 /** A base made again from its sheet (`swapBase`) shows under the stand-in, which fades out this long (real ms). */
 export const BASE_SWAP_FADE_MS = 400;
 /**
- * How long (real ms from the view's first frame, the battle screen being up) a base waits unseen for its opening sheet
- * (`openingBases`, W4 review S1-a). A sheet in by then fades in on an empty slot; one still loading leaves the base to
- * its stand-in, as live drew it, and the sheet's base cross-fades over it when it lands. A slow link never shows an
- * empty base slot (with the HUD fully up it read as broken) for longer than this. Counted from the first frame, not
- * from the view's making: a battle's set-up holds the page for most of a second more on a slow phone (CPU 4x).
+ * How long (real ms from the battle screen on screen) a base waits unseen for its opening sheet (`openingBases`, W4
+ * review S1-a). A sheet in by then fades in on an empty slot; one still on the network leaves the base to its
+ * stand-in, as live drew it, and the sheet's base cross-fades over it when it lands. A slow link never shows an empty
+ * base slot (with the HUD fully up it read as broken) for longer than this. Counted from the battle screen on screen
+ * (W4 review S2-1): not from the view's making (a battle's set-up holds a slow phone's page for most of a second after
+ * it), nor from its first frame, which a slow phone puts on screen about half a second later, under the still-painted
+ * screen before (`OPENING_SCREEN_FRAMES`).
  */
 export const OPENING_BASE_WAIT_MS = 1500;
+/**
+ * The view's frame that counts as the battle screen on screen (W4 review S2-1): its first frame is drawn while the
+ * page still paints the screen before over it (the battle screen's own first paint, the HUD's, is that frame's), and
+ * reaches the screen with that frame's end; the second frame can only begin after it. The bound starts there.
+ */
+export const OPENING_SCREEN_FRAMES = 2;
+/**
+ * The app's countdown ("3-2-1 Fight!") starts once the view has drawn this many frames (`shown`; review job 5 S2 a). A
+ * new view's first frame is its set-up frame: it pays for the view's first draw and holds the screen before meanwhile
+ * (1.7-2.0 s after VS on a CPU-4x software-GL phone profile, 0.2-0.5 s on a Restart), and the frame after it is still
+ * heavier than the rest. A countdown started with the route showed its "3" for 0.22-0.30 s instead of its 0.7 s.
+ */
+export const SHOWN_AFTER_FRAMES = 2;
+/**
+ * After the bound, a base whose sheet's bytes are all in (decoding, parsing, or its base being made on a busy device)
+ * waits this much longer (real ms) before its stand-in shows (W4 review S2-1): the stand-in is for a slow link, not for
+ * a busy main thread. A sheet still on the network at the bound shows its stand-in then.
+ */
+export const OPENING_BASE_BUILD_WAIT_MS = 1000;
 /**
  * Big sheet uploads wait from an Ascension's start until this long (real ms) after its age-up (review S1: no
  * upload of 16 MB or more within 3 s of an evolve; your camera push holds 1.4 s past the age-up). Counted from
@@ -473,11 +503,22 @@ export class BattleView {
    */
   private baseWaits: Promise<void>[] = [];
   /**
-   * The end of the opening bases' unseen wait (`OPENING_BASE_WAIT_MS`), while a base is still pending; `pendingWait`: a
-   * base waits, and the first frame starts the timer.
+   * The opening bases' unseen wait while a base is pending (W4 review S1-a, S2-1): `screen` until the battle screen is
+   * on screen (`OPENING_SCREEN_FRAMES` drawn: `openingFrames`), then `bound` (`OPENING_BASE_WAIT_MS` from `openingAt`,
+   * the page's clock then), then `build` (`OPENING_BASE_BUILD_WAIT_MS` more) while a sheet whose bytes are in is made;
+   * null when no base waits or the wait is over. The view's frames run it (`openingFrame`), not a timer: on a busy phone
+   * a timer's task ran late behind the opening's loads and its stand-in waited for the next frame besides (0.3 s), where
+   * a frame makes the stand-in and draws it at once.
    */
-  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
-  private pendingWait = false;
+  private openingPhase: 'screen' | 'bound' | 'build' | null = null;
+  private openingFrames = 0;
+  private openingAt = 0;
+  /**
+   * The frames this view has begun to draw (catch-up steps not counted), up to the one after `SHOWN_AFTER_FRAMES`; and
+   * the wait for them that `shown` handed out, resolved when that frame begins (or the view goes).
+   */
+  private framesBegun = 0;
+  private shownWait: { promise: Promise<void>; resolve: () => void } | null = null;
   /** Item 40: the opening ages' damage bundles while they load (bounded), and every age asked for (W0 review S2). */
   private damageWait: Promise<void> | null = null;
   private readonly damageAsked = new Set<AgeId>();
@@ -504,11 +545,12 @@ export class BattleView {
   /** Queue item 40: damage steps' bursts and sounds, and the emitters of damaged units (`damageFeel.ts`). */
   private readonly damage: DamageFeel;
   private damageTuning: DamageTuning = DAMAGE_TUNING_DEFAULTS;
-  private readonly onPresetChange: ((p: GraphicsPreset) => void) | undefined;
+  private readonly onPresetChange: ((p: GraphicsPreset, afterMs: number) => void) | undefined;
   private feel: RenderFeelConfig;
   private settings: ViewSettings;
   private readonly isMobile: boolean;
   private autoPreset: AutoPresetMonitor;
+  private readonly autoStart: GraphicsPreset | undefined;
   private seam = SEAM_START_LU;
   private speed = 1;
   private paused = false;
@@ -574,7 +616,8 @@ export class BattleView {
     this.layers.flash.addChild(this.director.flash.root);
     this.mapper = new EventMapper({ content: this.config.content, feel: this.feel, mySide: this.mySide, rng: this.rng });
     this.hold = (o.art as ArtProvider & { holdArt?: () => ArtHoldLike }).holdArt?.() ?? null;
-    this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile);
+    this.autoStart = o.autoStart;
+    this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile, { start: this.autoStart });
     this.particles = new ParticlePool(o.art, this.layers.vfx, 0, this.rng, { layer: this.layers.ground, ids: GROUND_FX });
     this.numbers = new FloatingNumbers(this.layers.text, this.feel.tuning, this.rng, o.labelFactory);
     this.labelFactory = o.labelFactory;
@@ -715,6 +758,33 @@ export class BattleView {
   }
 
   /**
+   * Resolves once the view has drawn its first `SHOWN_AFTER_FRAMES` frames, as the next one begins: the battle screen is
+   * on screen, past the view's set-up frame (review job 5 S2 a); null once it has, or once the view is gone. The app starts
+   * the countdown only then (`AppController.startBattle`), so its "3" shows for as long as "2" and "1". A live match's
+   * catch-up step is no drawn frame.
+   */
+  shown(): Promise<void> | null {
+    if (this.framesBegun > SHOWN_AFTER_FRAMES || this.gone) return null;
+    if (!this.shownWait) {
+      let resolve: () => void = () => undefined;
+      const promise = new Promise<void>((r) => (resolve = r));
+      this.shownWait = { promise, resolve };
+    }
+    return this.shownWait.promise;
+  }
+
+  /** A frame begins (`render`): the one after the first `SHOWN_AFTER_FRAMES` resolves `shown`. */
+  private countShownFrame(): void {
+    this.framesBegun += 1;
+    if (this.framesBegun > SHOWN_AFTER_FRAMES) this.endShownWait();
+  }
+
+  private endShownWait(): void {
+    this.shownWait?.resolve();
+    this.shownWait = null;
+  }
+
+  /**
    * The opening bases (W4 review: a war opening in Medieval or later on a fresh page opened on four bases drawn by
    * their stand-ins, until their sheets loaded). Each side's base sheet is asked for before its base is made, as the
    * decks' unit sheets are (`syncHold`; VS asks for both earlier still, `prefetchMatch`, but Quick Battle, Play
@@ -722,10 +792,11 @@ export class BattleView {
    * them already, ahead of the decks' sheets and the rest of the opening's art (W4 review S2-b). A sheet that is in
    * draws the base at once; one still loading is waited for unseen: the side's base is an empty placeholder
    * (`pendingBaseView`), so no stand-in is made, and once the sheet is in `swapBase` makes the base from it and fades
-   * it in. The battle's clock waits for the sheets (`artReady`); a sheet that failed, one still loading
-   * `OPENING_BASE_WAIT_MS` after the view's first frame (W4 review S1-a: a slow link left the slot empty through the
-   * whole art wait and countdown, about 17 s), or one still loading when the battle runs (the app's art wait gave up),
-   * leaves the base to its stand-in until the sheet lands (`showStandIns`, `syncBases`). Only at a fresh opening (tick 0,
+   * it in. The battle's clock waits for the sheets (`artReady`); a sheet that failed, one still on the network
+   * `OPENING_BASE_WAIT_MS` after the battle screen is on screen (W4 review S1-a: a slow link left the slot empty through
+   * the whole art wait and countdown, about 17 s), one whose bytes are in but whose base is still not made
+   * `OPENING_BASE_BUILD_WAIT_MS` later (S2-1), or one still loading when the battle runs (the app's art wait gave up),
+   * leaves the base to its stand-in until the sheet lands (`openingBound`, `syncBases`). Only at a fresh opening (tick 0,
    * no turret built): a view made mid-match (a replay seek) needs its base's mounts at once, so it draws the stand-in and
    * swaps it as before. Duck-typed: a provider without `baseSheetReady` (fakes) draws as before.
    */
@@ -740,17 +811,51 @@ export class BattleView {
       return entry;
     };
     const bases: [BaseEntry, BaseEntry] = [open(0), open(1)];
-    this.pendingWait = bases.some((b) => b.pending);
+    if (bases.some((b) => b.pending)) this.openingPhase = 'screen';
     return bases;
   }
 
   /**
-   * The opening bases' unseen wait is over (`OPENING_BASE_WAIT_MS`, W4 review S1-a): a base whose sheet is still not in
-   * is drawn by its stand-in now, fading in on its slot, and its sheet's base cross-fades over it when it lands
-   * (`awaitBase`).
+   * A frame of the opening bases' unseen wait (W4 review S1-a, S2-1): the `OPENING_SCREEN_FRAMES`th drawn frame finds
+   * the battle screen on screen and starts the bound (a live match's catch-up step is not a drawn frame); a frame past
+   * the bound shows the stand-ins of the bases whose sheets are still on the network (`openingBound`), and one past the
+   * build wait those of any base still not made (`showStandIns`). Over once no base waits.
    */
+  private openingFrame(catchUp: boolean): void {
+    if (!this.bases.some((b) => b.pending)) {
+      this.openingPhase = null;
+      return;
+    }
+    if (this.openingPhase === 'screen') {
+      if (catchUp || ++this.openingFrames < OPENING_SCREEN_FRAMES) return;
+      this.openingPhase = 'bound';
+      this.openingAt = performance.now();
+      return;
+    }
+    const waited = performance.now() - this.openingAt;
+    if (this.openingPhase === 'bound' && waited >= OPENING_BASE_WAIT_MS) this.openingBound();
+    if (this.openingPhase === 'build' && waited >= OPENING_BASE_WAIT_MS + OPENING_BASE_BUILD_WAIT_MS) this.showStandIns();
+  }
+
+  /**
+   * The bound has passed (W4 review S1-a): a base whose sheet is still on the network is drawn by its stand-in now,
+   * fading in on its slot, and its sheet's base cross-fades over it when it lands (`awaitBase`). One whose sheet's
+   * bytes are all in (decoded, parsed or made on a busy device) waits up to `OPENING_BASE_BUILD_WAIT_MS` more (S2-1).
+   */
+  private openingBound(): void {
+    let building = false;
+    for (const side of [0, 1] as const) {
+      const b = this.bases[side];
+      if (!b.pending) continue;
+      if (this.baseSheetArrived(b.age)) building = true;
+      else this.swapBase(side, b.age);
+    }
+    this.openingPhase = building ? 'build' : null;
+  }
+
+  /** The opening bases' unseen wait is over: a base still pending is drawn by its stand-in now (`openingBound`). */
   private showStandIns(): void {
-    this.pendingTimer = null;
+    this.openingPhase = null;
     for (const side of [0, 1] as const) if (this.bases[side].pending) this.swapBase(side, this.bases[side].age);
   }
 
@@ -758,6 +863,15 @@ export class BattleView {
   private baseSheetLoad(age: AgeId): Promise<void> | null {
     const art = this.art as ArtProvider & { baseSheetReady?: (age: AgeId) => Promise<void> | null };
     return typeof art.baseSheetReady === 'function' ? art.baseSheetReady(age) : null;
+  }
+
+  /**
+   * Whether all of the bytes of an age's base sheet are in, only the work on this device left (W4 review S2-1); false
+   * for a provider that cannot tell (duck-typed).
+   */
+  private baseSheetArrived(age: AgeId): boolean {
+    const art = this.art as ArtProvider & { baseSheetArrived?: (age: AgeId) => boolean };
+    return typeof art.baseSheetArrived === 'function' && art.baseSheetArrived(age);
   }
 
   /** A side's base while its opening sheet loads (`openingBases`): the placeholder in the base's place. */
@@ -792,10 +906,10 @@ export class BattleView {
 
   /**
    * Makes a side's base again (its sheet has loaded or failed: `awaitBase`; or its opening wait is over, or the battle
-   * runs, while it is still pending: `showStandIns`, `syncBases`). A pending base gives way to the new one, which fades
-   * in over `BASE_SWAP_FADE_MS`; a stand-in stays over the new view and fades out (both at once with Reduce motion),
-   * and one still fading in hands its fade-in over to the new view. A base that morphed into another age meanwhile
-   * waits for that age's sheet instead; a collapsing base keeps its view, as does an ended battle.
+   * runs, while it is still pending: `openingBound`, `showStandIns`, `syncBases`). A pending base gives way to the new
+   * one, which fades in over `BASE_SWAP_FADE_MS`; a stand-in stays over the new view and fades out (both at once with
+   * Reduce motion), and one still fading in hands its fade-in over to the new view. A base that morphed into another
+   * age meanwhile waits for that age's sheet instead; a collapsing base keeps its view, as does an ended battle.
    */
   private swapBase(side: Side, age: AgeId): void {
     const old = this.bases[side];
@@ -1046,7 +1160,7 @@ export class BattleView {
   setSettings(s: Partial<ViewSettings>): void {
     const graphicsChanged = s.graphics !== undefined && s.graphics !== this.settings.graphics;
     this.settings = { ...this.settings, ...s };
-    if (graphicsChanged) this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile);
+    if (graphicsChanged) this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile, { start: this.autoStart });
     this.applySettings(this.settings);
   }
 
@@ -1667,14 +1781,13 @@ export class BattleView {
    */
   render(alpha: number, frameMs: number, catchUp = false): void {
     const realDt = Math.max(0, Math.min(frameMs, 250));
-    if (this.pendingWait) {
-      // the battle screen is up: the opening bases' unseen wait runs from here (W4 review S1-a)
-      this.pendingWait = false;
-      this.pendingTimer = setTimeout(() => this.showStandIns(), OPENING_BASE_WAIT_MS);
-    }
+    // the app's countdown waits for the view's first frames (`shown`, review job 5 S2 a)
+    if (!catchUp && this.framesBegun <= SHOWN_AFTER_FRAMES) this.countShownFrame();
+    // the opening bases' unseen wait runs from the battle screen on screen (W4 review S1-a, S2-1)
+    if (this.openingPhase !== null) this.openingFrame(catchUp);
     if (!catchUp && this.autoPreset.frame(frameMs)) {
       this.applySettings(this.settings);
-      this.onPresetChange?.(this.autoPreset.preset);
+      this.onPresetChange?.(this.autoPreset.preset, this.autoPreset.elapsedMs);
     }
     const frozen = this.director.frozen;
     // the match slow motion (A8) runs the view's game time at the rate the host runs the sim (`simTimeScale`)
@@ -2087,10 +2200,9 @@ export class BattleView {
   destroy(): void {
     this.endWarmup();
     this.gone = true;
-    if (this.pendingTimer !== null) {
-      clearTimeout(this.pendingTimer);
-      this.pendingTimer = null;
-    }
+    this.openingPhase = null;
+    // a start still waiting for this view's frames goes on (the app checks the battle is still on screen)
+    this.endShownWait();
     // the battle ambience goes quiet with the battle (A7)
     if (this.ambienceSent > 0 || this.ambienceAt > -Infinity) (this.audio as AudioService & { setBattleAmbience?: (level: number) => void }).setBattleAmbience?.(0);
     this.input?.destroy();

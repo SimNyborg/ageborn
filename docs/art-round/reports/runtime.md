@@ -5,7 +5,19 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 
 ## State (kept current; read this first after a restart)
 
-- Started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
+- **Job 4** (brief `docs/art-round/runtime-4.md`: the countdown after the view's first drawn frames, the battle's heavy
+  first seconds, the HUD deck cards at 667 x 375) started 2026-12-08 20:17 UTC by a new RUNTIME agent, on `runtime` =
+  `main-ipy06f` 04f278c. Scratch `S/runtime/j4/`. Section "Job 4" at the end holds the state of the work.
+- **Job 3** (brief `docs/art-round/runtime-3.md`: Pause works during the art wait, a fast Restart, the boot spec)
+  started 2026-12-08 17:05 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` e365c9f. Scratch `S/runtime/j3/`.
+  Section "Job 3" at the end holds the state of the work.
+- **Job 2** (brief `docs/art-round/runtime-2.md`: S2-1, no stand-in flash at a slow opening, and three nits) started
+  2026-12-08 13:53 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` 2097dbd. Scratch `S/runtime/j2/` (`bin/`:
+  `fix3.mjs` = the reviewer's `fix2c.mjs` plus the base sheet's loader stages, resource timings and long frames on the
+  page's clock; `timeline.py` one run's timeline; `serve.sh` preview servers on 8173-8175 by exact PID; `qrun.sh` waits
+  for no capture, quiet or e2e lock, then `quiet.sh`; `run-*.sh` the batches; `fix/` the runs; `logs/`). Builds:
+  `S/runtime/j2/dist-head` (2097dbd, before). Section "Job 2" below holds the state of the work.
+- Job 1 (done, below): started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
   `S` = `/tmp/claude-0/s/448263306536/scratchpad`. Scratch and evidence: `S/runtime/` (not committed).
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
 - Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd and cbfd24e (work in progress), d8739c2 (the
@@ -178,3 +190,413 @@ alternating; 9183c2c had the dip (122 Rifleman base-pose frames under -1, 40 Ion
 - **Nit, the haze interim: not done.** With the bases first, the bases fade in with the battle view's first frames in every
   slow run measured, and a stand-in covers any longer wait after 1.5 s; a haze shown for a few frames would read as a
   flicker.
+
+## Job 2: no stand-in flash at a slow opening (S2-1), and the opening's nits
+
+Brief: `docs/art-round/runtime-2.md`; the reviewer's finding: `docs/art-round/reports/review.md`, job 3 item 1 (S2-1 and
+nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art and not mine).
+
+### State
+
+- 17:05 UTC: **job 2 done.** S2-1 done and measured (46f21dd: the bound run by the view's frames); nits 1 and 3 done
+  and measured (e25b5ca), nit 2 measured and dropped; the stress batch, the forced runs on the frame build, the unit
+  suites and the e2e specs run (below). One e2e step fails on the head build as well (boot.spec, below): reported to the
+  orchestrator, not job 2's.
+- Evidence: runs `S/runtime/j2/fix/<format>_<vp>_<build>[_shots|_cast]_<name>/` (`summary.json`, `samples.json`,
+  `ld.json` the loader stages and resource timings, `loaf.json` long frames, `cast/` screencast frames); tables by
+  `S/runtime/j2/bin/table.py`, `accept.py`, `timeline.py` (run with `.venv-blender/bin/python -I` for the casts); boards
+  `S/runtime/j2/boards/`; logs `S/runtime/j2/logs/`.
+
+### S2-1: the two changes
+
+- **The bound counts from the battle screen on screen** (`src/render/battleView.ts`, `OPENING_SCREEN_FRAMES` = 2): the
+  view's first frame is drawn while the page still shows the screen before, and reaches the screen about half a second
+  later (the GPU side: no main-thread task runs in that gap); the bound starts at the view's second frame, which can only
+  begin once the first is on screen. Measured in 7 screencast runs (5 mine, head and S2-1, phone and desktop; 3 of the
+  reviewer's): the second frame comes 0.01-0.07 s after the first painted frame of the battle screen (the first frame
+  0.49-0.85 s before it). A live match's catch-up step is not counted as a frame.
+- **The stand-in only for a sheet still on the network** (`openingBound`, `OPENING_BASE_BUILD_WAIT_MS` = 1000): at the
+  bound, a pending base whose sheet's bytes are all in waits up to 1 s more for its base (decoded, parsed and made on a
+  busy main thread); one still on the network shows its stand-in at the bound, as before. The provider tells which
+  (`baseSheetArrived`, duck-typed): `WorldAtlas.bytesIn` is true once the sheet's JSON is read and its image's body is
+  in (`loadDirect`'s `arrived` hook, before the decode), or once it is loaded.
+- **The view's frames run the wait, not a timer** (`openingFrame`, after the first measurements): in the forced runs the
+  bound's timer task ran 0.16 s late behind the loads the opening gate had just let go, and the stand-in it made waited
+  for the next frame (0.2 s more): the empty slot was on screen 1.74-1.85 s. A frame past the bound makes the stand-in
+  and draws it at once. For the reviewer's sampler: `pendingWait` and `pendingTimer` are gone; the wait's state is
+  `openingPhase` (`screen`, `bound`, `build`, then null) and `openingAt` (the page's clock when the bound started).
+- Tests (fail before, pass after): `src/render/test/matchArt.test.ts` (the bound from the frame after the first, a
+  catch-up step not counted; bytes in at the bound: no stand-in for up to 1 s more, the base made inside that is the
+  clean fade-in, one not made by then fades its stand-in in; bytes still on the network at the bound: the stand-in then,
+  as before; each side by its own sheet; the wait run by the frames on the page's clock), `src/visuals/test/
+  openingBases.test.ts` (`bytesIn` and `arrival` through a sheet's load: the image's body alone or the JSON alone is not
+  enough, a sheet naming another image counts that image's body, a failed image never counts; the provider's
+  `baseSheetArrived`, false with a forced tier).
+
+### S2-1 measured
+
+The reviewer's runs (`S/review/j3/bin/run-a.sh`, `run-a3.sh`) on my copy of their tools (`fix3.mjs` = `fix2c.mjs` plus
+the page-side loader stages): production builds by `vite preview`, a fresh context per run, CDP CPU 4x, phone 844 x 390
+and desktop 1280 x 720 at DPR 2, the slow link 1.6 Mbps / 150 ms (and 12 Mbps / 40 ms); times in s from the battle's
+ask. Head = `runtime` before job 2 (2097dbd, `dist-head`), S2-1 = db08b01 (`dist-s21`, the timer version; the frame
+version `dist-s21f` follows in batch S). Batches D1 (14:30) and A (14:35-14:53, head and S2-1 alternating), the machine
+quiet (no Blender, no capture). "Empty" = the slot empty on screen: from the battle screen on screen (the second frame)
+to both slots drawing something.
+
+| Build, runs | Base PNG done | Battle on screen | Stand-in flash | Base drawn | Empty slot on screen |
+|---|---|---|---|---|---|
+| head, phone Medieval, 9 (D1 c1, d1; A 7) | 1.69-1.80 | 1.27-1.41 | 1 of 9 (d1: 2.34 to 2.84) | 2.33-2.84 | 0.99-1.10 |
+| S2-1, phone Medieval, 11 (D1 c1, c2, d1, d2; A 7) | 1.67-1.77 | 1.18-1.47 | **0 of 11** | 2.28-2.47 | 0.95-1.16 |
+| head, desktop Medieval, 3 (D1 dc1; A a1, a2) | 1.84-1.89 | 1.27-1.42 | 3 of 3 (2.37-2.62 to 3.39-3.50) | 3.39-3.50 | 1.15-1.20 |
+| S2-1, desktop Medieval, 3 | 1.85-1.90 | 1.26-1.63 | **0 of 3** | 2.85-3.02 | 1.44-1.64 |
+| S2-1, phone Modern, 3 | 1.55-1.58 | 1.32-1.46 | 0 of 3 | 2.25-2.29 | 0.83-0.93 |
+| S2-1, phone Medieval, fast link, 3 | 1.60-1.66 | 1.42-1.50 | 0 of 3 (fade-in) | 2.33-2.53 | 0.86-1.03 |
+
+- **Acceptance, no stand-in in any run whose base PNG is in within 2.5 s of the ask:** met on the S2-1 build, 0 of 14
+  slow-link Medieval runs (11 phone, 3 desktop), every PNG in at 1.67-1.90 s. The head build flashed in 4 of 12 (the
+  3 desktop runs and 1 phone run; the quiet machine of batch A made the phone race rare, so batch S repeats it at CPU 6x).
+  Board: `S/runtime/j2/boards/s21_desktop_head_vs_s21.jpg` (screencast frames of the base slot, desktop: head empty,
+  then the stand-in keep from 2.8 to 3.2 s, then the new Keep; S2-1 empty, then the Keep fading in at 3.2 s).
+- **Being built:** the base's bytes are in at 1.6-1.9 s and the base is drawn 0.6-1.2 s later (the decode alone took
+  0.25-1.15 s on the page, the parse and the base another 0.3 s): on the desktop that is past the 1.5 s bound in all 3
+  runs, inside the build wait. The empty slot on screen is at most 1.64 s (target: at most about 2.5 s while built).
+- **The forced runs** (the PNG held 6 s on the slow link and 4 s on the fast one, or blocked; timer version): as
+  before, the stand-ins at the bound, the sheet's bases cross-fading over them when it lands (held 6 s: PNG 8.14, bases
+  8.49, stand-ins gone 8.63; held 4 s: 4.96, 5.67, 5.88), a blocked PNG's stand-in at its failure (1.76). The stand-ins
+  came 1.74 and 1.85 s after the battle screen was on screen, past the 1.5 s target by the late timer (above): the
+  frame version is measured again in batch S.
+- Unchanged: the countdown and the clock (slow link: the art wait gives up, countdown at 15.30-15.47 and clock at
+  17.68-18.14, head 15.31-15.48 and 17.79-18.05; fast link 6.28-6.55 and 8.84-9.17), the cards (all four at 7.86-8.05 s on the slow link) and
+  the backdrop layers (9.25-9.62 s): the nits below.
+
+### S2-1 again, under stress and on the frame build
+
+Batch S (15:29-15:43, quiet): head against the frame build (`dist-s21f` = 46f21dd), alternating. The phone at CPU 6x
+does not make the race likelier (head 0 of 5 too: its first frame comes later as well), the desktop does:
+
+| Build, runs | Base PNG done | Stand-in flash | Base drawn | Empty slot on screen |
+|---|---|---|---|---|
+| head, desktop, 3 | 1.69-1.86 | 3 of 3 (2.43-2.49 to 3.16-3.23) | 3.16-3.23 | 1.10-1.29 |
+| S2-1 frames, desktop, 3 | 1.69-1.89 | **0 of 3** | 2.75-2.87 | 1.50-1.58 |
+| head, phone CPU 6x, 5 | 1.73-1.83 | 0 of 5 | 2.57-2.72 | 1.01-1.16 |
+| S2-1 frames, phone CPU 6x, 5 / CPU 4x, 2 | 1.69-1.82 | **0 of 7** | 2.27-2.77 | 0.92-1.12 |
+
+**All slow-link Medieval runs whose base PNG was in within 2.5 s of the ask (every one here: 1.67-2.35 s), every S2-1
+build (timer, frames, with the nits): 0 stand-ins in 36 runs (30 phone, 6 desktop). Head: 7 of 20 (6 of 6 desktop, 1 of
+14 phone).**
+
+The forced runs on the frame build (the PNG held 6 s on the slow link and 4 s on the fast one, blocked, and a held run
+with a screencast): as before, the stand-ins after the bound and the sheet's bases cross-fading over them when it lands
+(held 6 s: stand-ins 2.88, PNG 8.04, bases 8.38, stand-ins gone 8.52; held 4 s: 2.86, 4.78, 5.45, 5.65), a blocked PNG's
+stand-in at its failure (1.58). The stand-ins are made and start fading in **1.61-1.66 s after the battle screen is on
+screen** (the bound, then the frame it passes in: 0.1-0.24 s apart while the opening's loads run; the timer version
+1.74-1.85). In the screencast run they reach the screen 0.25 s later still (battle screen painted 1.19 s, the stand-in
+faint at 3.12, whole at 3.39: `S/runtime/j2/boards/s21f_phone_hold6_standin_fine.jpg`): on this CPU-4x SwiftShader
+profile a newly made view's first frames take that long, as before. The bound cannot come earlier without breaking the
+main acceptance: a 1.2 s bound would pass before a PNG in at 2.4-2.5 s of the ask had been read.
+
+### The nits
+
+Batch N (15:00-15:07, the machine quiet): S2-1 alone (`dist-s21`) against S2-1 with nits 1 and 3 (`dist-n13`) and with
+nits 1, 2 and 3 (`dist-n123`), alternating; slow link phone Medieval x4 each, fast link x3 each of n13 and n123, and the
+War Path's VS flow (the reviewer's `vsrun.mjs`: a save past Stone and Bronze, Medieval L1 through Play and VS, the
+throttle from the tap) on s21 and n13.
+
+| Build | Slow link: HUD cards, all four drawn | Backdrop layers in | Base PNG (page) / base drawn | Stand-ins | Fast link: countdown "3" / base drawn |
+|---|---|---|---|---|---|
+| S2-1 (s21) | 7.86-8.03 (live 7.7-8.6) | 9.40-9.54 (live 6.0-6.7) | 1.63-1.65 / 2.44-2.54 | 0 of 4 | 6.28-6.55 / 2.33-2.53 (batch A) |
+| + nits 1, 3 (n13) | **3.88-3.95** | **4.92-5.02** | 1.63-1.66 / 2.31-3.03 | 0 of 4 | 6.19-6.45 / 2.23-2.48 |
+| + nit 2 (n123) | 3.90-4.00 | 4.94-5.02 | 1.62-1.66 / 2.42-3.01 | 0 of 4 | 5.82-6.31 / 2.60-2.85 |
+
+War Path VS flow (Medieval L1, slow link): the HUD cards drawn at **9.78 s, the battle view's first frame** (n13), against
+26.84 / 28.37 s, first / all (s21; the reviewer measured 27.35 / 29.23 on a8ec763 and 28.28 / 29.04 live). The
+countdown and clock as before (24.08 / 26.48 against 23.76 / 26.25).
+
+- **Why they waited.** The opening scene's four layer images (asked at 1.45 s) and the HUD's card stills (1.22 s) were
+  asked before the decks' sheets went out (2.28 s, when the opening gate opened), but as image elements they go out at
+  low priority: the browser queued them behind the decks' high-priority fetches (the scene's layers landed at 7.8-9.4 s,
+  the stills at 2.0-7.8 s; in the War Path flow the stills, asked when the battle opened at 10.35 s, came in at
+  26.7-29.2 s behind the decks VS had started).
+- **Nit 1, done** (`src/visuals/backdrops/sceneFiles.ts`): a scene image is asked for at `fetchPriority` high, as the
+  fetches beside it are (the lane's layers and ground, VS's and Customize's stills; what the screen shows next). The
+  layers now land in about 5 s, before live's 6.0-6.7.
+- **Nit 3, done** (`src/visuals/adapters/atlasPortrait.ts`, `src/visuals/provider.ts`, and the orchestrator-approved
+  diff in `src/app/metaUi.ts` and its test): the card stills are asked for at high priority too (the Quick Battle's
+  cards come at 3.9 s instead of 7.9-8.0), and VS's warm-up (`prefetchMatch`) takes the HUD's cards (`cards`: your
+  units in the opening age, from `warmMatchArt`) and loads their stills through the opening gate, right after the bases
+  and ahead of the decks' sheets (`warmCardStills`, `warmStillPortrait`): in the run they were asked at 1.09 s of VS and
+  in by 2.64 s, and the battle's HUD drew its cards from them on its first frame. Only the player's cards: both decks'
+  stills would overflow the stills cache (24) and evict the player's own.
+- **Nit 2, not done.** Opening the gate once the bases' bytes are in (instead of parsed) moved the fast link's countdown
+  about 0.25 s earlier (5.82-6.31 against 6.19-6.45), but the decks' loads then compete with the base's decode, parse and
+  making on the phone's main thread: the base faded in 0.3-0.4 s later on the fast link (2.60-2.85 against 2.23-2.48),
+  which is what S2-1 is about; the reviewer had called the countdown fine as it is. Dropped, with the `arrival` API it
+  needed.
+- Tests (fail before, pass after): `src/visuals/test/openingBases.test.ts` (nit 1: a scene image at high priority; nit
+  3: VS asks for the HUD cards' stills right after the bases, ahead of the decks' sheets, at high priority, the foe's
+  cards not), `src/app/test/metaUi.test.ts` (the warm-up passes your units in the opening age as `cards`).
+
+### Checks
+
+- Unit tests, on 51ef90a (the nits, merged with `main-ipy06f` 3ebbf1e): render, visuals and integrity suites 91 files,
+  4383 tests pass (on the S2-1 tree); the full suite 349 files, 8373 tests pass, but for `src/sim/test/perf.test.ts`
+  timing out at a load average of 18 (two Blender renders and a capture batch beside it), which passes alone. Typecheck
+  and lint clean.
+- e2e, under the e2e lock (`S/runtime/j2/bin/run-e2e.sh`: a production build of 51ef90a's tree previewed on 8173,
+  Chromium at `/opt/pw-browsers/chromium`, 2 workers): memory, onboarding, modes, live, flows, boot and forts specs,
+  35 of 36 pass; the memory spec's wars peak at 435-464 MB (job 1: 435-458), no unit, turret or base stand-in. The one
+  failure, boot.spec "the Quick Battle dev route starts a Short War vs an AI-labeled General", fails the same way on
+  the head build before job 2 (2097dbd: 4 of 4 runs, and 4 of 4 on this branch; job 1's run at d8739c2 passed it):
+  after Restart the test clicks Pause 0.9 s later, while the restarted battle still waits for its decks' unit sheets
+  (the old battle's hold let them go; the art wait took about 2 s in `S/runtime/j2/bin/restartprobe.mjs`,
+  `logs/restartprobe-head.json`), and the session ignores a pause before it runs, so `quit` never shows. A race in the
+  test step (or a Pause that does nothing during the art wait), outside RUNTIME's files: for the orchestrator.
+
+## Job 3: Pause works during the art wait, a fast Restart, the boot spec
+
+Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not committed).
+
+### State
+
+- 19:15 UTC: **job 3 done.** Item 1, Pause during the art wait: 4208d3e. Item 2, a fast Restart: the wait was the damage kit's
+  bake, starved of idle time in Chromium (not the decks' sheets, not jobs 1-2); fixed in 90ad99a (a shared file, the
+  diff approved by the orchestrator); with it a Restart's art is in 0.11-0.27 s instead of 2.1-2.4 s, and VS lasts
+  3.7-3.9 s instead of its 8 s bound. The approved follow-up, VS warming the opening age's damage bundle: b753eb2 (the
+  battle after VS opens with no art wait); 2045ead fixes a test it touched. Item 3: boot.spec's Quick Battle route 4 of
+  4 and the six specs 30 of 30, on 5fe458d and again on the last build (ab5cec0); WebKit is not installed here.
+- Commits: 4208d3e, 90ad99a, 5fe458d (a test bound), b753eb2, 2045ead; reports 12daa0f, c3bb202, ef283db, 3928c37
+  and this one.
+- Checks on 2045ead: the integrity, visuals, render and app suites 126 files, 4713 tests pass; the full suite on
+  b753eb2 349 of 350 files (8391 tests), the one failure the lazyArt test 2045ead fixes; typecheck and lint clean.
+- Evidence (not committed): `S/runtime/j3/` = `bin/` (the tools: `restart.mjs`, `kitprobe.mjs`, `frames.mjs`,
+  `vsprobe.mjs`, `shots.mjs`, `table.py`, the `run-*.sh` batches and the lock wrappers), `runs/` (batch R), `frames/`
+  (F), `vs/` (V, V2), `shots/` (the screenshots), `logs/`.
+
+### 1. Pause works during the art wait
+
+The finding was a dead button: while a battle waits for its decks' unit sheets (G7, up to `ART_WAIT_MS` = 15 s on a slow
+link) its HUD is up, and the session ignored a pause before it ran (`BattleSessionImpl.pause` only paused a `running`
+session). The HUD even showed the Play icon ("Resume") then, as its model read every status but `running` as paused.
+
+- **The session** (`src/app/session.ts`): a player's pause in `ready` (before the start) takes effect at once: status
+  `paused` (reason `player`), so the pause menu opens. `start` honours it: the session is marked started and stays
+  paused (no platform `gameplayStart` until it runs); Resume then runs it. Resume before the start goes back to `ready`,
+  and the start runs it as usual. A hidden tab or a system pause before the start changes nothing (`start` already
+  pauses a battle that starts hidden). The state machine: `ready` ⇄ `paused` before the start, then `ready`/`paused` →
+  `running` ⇄ `paused` → `ended` → `disposed`, with one `started` flag; nothing else changed (ticks, commands, the
+  replay: a paused session runs no tick and takes no command, as before).
+- **The HUD's button** reads Pause while the clock waits to start (the art wait, the countdown) and Resume once paused:
+  the session's HUD model counts `ready` as not paused (it counted it as paused, so the button showed Play then).
+- **The controller** (`src/app/controller.ts`): `pauseBattle` is the player's pause for the battle on screen (the HUD's
+  button and P through `BattleScreen`, the back button through `MetaHost`, which did nothing before the battle ran):
+  during "3-2-1" the countdown ends and the battle starts paused (as before); during the art wait the pause holds the
+  start. When the art lands on a held battle it starts paused, without its countdown (Resume runs it at once, as after a
+  pause during the countdown). `retreat` is the player's Retreat (the app's pause card, WP9's Pause overlay, the live
+  menu): a battle that has not started (art wait or countdown) starts now, so the Retreat lands on its first tick
+  instead of being dropped (it was: `issue` ignores a session that is not running).
+- **Restart and Quit** from the menu during the wait work as over a running battle (they dispose the battle).
+- **A live (Ranked) match** keeps its rule: no pause, ever. Before the start the player's pause (the back button; P and
+  the HUD's menu button open the live menu in the HUD itself) asks for the menu (`pauseAsks`), the clock is not held,
+  and the countdown runs on (`pauseBattle` skips no countdown for a live match). The live menu's Retreat before the
+  start starts the match and retreats at once (it did nothing). The opponent's persona runs on the session's frames as
+  before.
+- Tests, fail before and pass after (12 of 12 failed on the old app code): `src/app/test/session.test.ts` (the held
+  pause, the start keeping it, Resume before and after the start, the platform calls, the HUD's paused flag),
+  `liveSession.test.ts` (before the start the pause asks for the menu and the match starts on time),
+  `controller.test.ts` (the art lands on a held battle: started paused, no countdown; Resume during the wait: the
+  countdown then; Retreat during the wait and during the countdown; Restart and Quit), `metaUi.test.ts` (WP9's Pause
+  overlay opens at once during the wait, Resume closes it, its Retreat ends the battle at once), and the new
+  `battleScreen.test.tsx` (the app's battle screen with the real HUD in the tiny DOM: the button reads Pause, the tap
+  opens the card with Resume, Retreat, Restart and Quit, the button then reads Resume, each action works).
+
+- **Screenshots** (`S/runtime/j3/bin/shots.mjs` by `run-shots.sh`, the capture lock, 18:47-18:49; a production build
+  of 5fe458d with the decks' unit sheets held back 14 s so the art wait lasts; phone 844 x 390 and desktop 1280 x 720 at
+  DPR 2; `S/runtime/j3/shots/<vp>_<name>.png`): A1 the HUD during the art wait, its button showing Pause; A2 after a
+  tap, the app's pause card (Paused: Resume, Retreat, Restart, Quit) over the waiting battle, the button showing Play;
+  A3 waiting again after Resume; A4 the countdown with the Pause button; B1-B3 Mode select's Quick Battle in the meta
+  flow: WP9's Pause overlay during the wait (Battle time 0:00, Scouted (0), Retreat, Quit battle, Settings, Resume),
+  then waiting again; C1 a Ranked match during the wait, where the back button opened the live menu ("No pause in live
+  matches") and the clock was not held.
+- Seen in passing, not changed (not this job's files): on the desktop, WP9's Pause overlay for a Skirmish fits four
+  buttons in its 600 px card and Settings overlaps "Quit battle" (`desktop_B2_meta_wait_pause_overlay.png`); it is the
+  same over a running battle (the overlay does not depend on the session's status). In C1 an Age Power tooltip covers
+  the live menu's Retreat: a capture artefact (the mouse rested where Home's Battle button was; no hover on touch).
+
+### 2. A fast Restart: the wait was the damage kit, not the decks' sheets
+
+- **What a Restart waits for** (`S/runtime/j3/bin/restart.mjs`: a Quick Battle restarted three times the Restart
+  button's way, `controller.quickBattle(format)`, sampling the controller's art wait and each piece of the view's
+  `artReady`; production builds): no unit sheet is fetched again (0 unit files after each Restart: the old battle's hold
+  lets go and the new view's hold leases the same sheets in the same task, which cancels their unload), the decks' hold
+  settles in 0.12-0.14 s, the bases are in, the gate holds nothing. The art wait is the view's damage wait
+  (`DAMAGE_BUNDLE_WAIT_MS` = 2 s) for the damage kit's bake (`bakeDamageKit`, item 40), which runs out at its bound: art
+  in 2.2-2.3 s after the ask on the head build, 2.1-2.2 s on the build from before job 1 (05148a9, the same at CPU 1x).
+  So the opening gate of jobs 1-2 never held a Restart, and the 2 s are older than job 1.
+- **Why the kit never finishes** (`kitprobe.mjs`): the kit bakes in idle callbacks (`requestIdleCallback`, timeout
+  500 ms). In Chromium a page that draws every frame has no idle time: all 50 of 50 callbacks over 30 s ran at their
+  timeout, with `timeRemaining()` 0, so each baked one part (the loop's minimum), and the kit was still unbaked 30 s
+  into the battle. Every battle opened meanwhile, the first and each Restart, waited out the full 2 s for it. Safari has
+  no `requestIdleCallback` and already bakes 8 ms slices on a timer.
+- **The fix** (`src/visuals/damage/unitDamage.ts` `whenIdle`, 90ad99a; a shared file, the exact diff approved by the
+  orchestrator): a callback run at its timeout gets the same fixed slice (`KIT_SLICE_MS`, 8 ms) as the timer fallback.
+  At CPU 1x the kit is then baked in one slice during the art wait (done 1.1 s after the ask, then its one upload); at
+  CPU 4x 4.1-7.3 s after the ask, in the countdown (batches R and F; before: 34-41 s, during the third battle). Test:
+  `src/visuals/test/damageFx.test.ts` (every callback at its timeout with no time left: before, 7 of 44 parts in 7
+  callbacks; after, all 44).
+
+#### The kit fix's cost in frames, and what a player saw (batch F; the orchestrator's two questions)
+
+`S/runtime/j3/bin/run-f.sh` (18:03-18:11, the quiet lock): `frames.mjs`, a cold page's first Quick Battle, CPU 4x,
+phone and desktop at DPR 2, 30 s from the ask; every animation frame on the page's clock, every idle callback (start,
+length, timed out), the kit's last upload (`flushAll`), the parts the battle baked on the spot (a part a view asked for
+that was not baked yet) and every page upload; the player's side trains a unit every 1.5 s, so the lane fights and
+units take marks. Head (4208d3e, the kit unfixed) against the fix, 3 runs each, alternating. Data
+`S/runtime/j3/frames/<vp>_<build>_f<n>/data.json`; tables by `table.py f`.
+
+| Build | Viewport | Kit baked (s from the ask) | Idle callbacks in 30 s (all at their timeout): kit work | Countdown frames: p50 / max ms; frames over 2x p50 | First 5 s of the battle: p50 / max; over 2x p50 | Damage parts baked on the spot | Page uploads: by views / at `flushAll` |
+|---|---|---|---|---|---|---|---|
+| head | phone | not in 30 s (3 of 3) | 55-56, one part each: 53-61 ms in all | 100-117 / 150; 0 | 50-83 / 467-550; 4, 5, 7 | 1-2 (`dmg.strip.cloth3` at 13.5-13.7 s, `cloth1`) | 6-7 / 0 |
+| fix | phone | 4.4-6.1 (in the countdown) | 10-12: 4-5 slices of 7-17 ms, then done; 44-55 ms in all | 117-133 / 183-267; 0 | 67 / 550-583; 4, 8, 5 | 0 | 3-4 / 2 |
+| head | desktop | not in 30 s (3 of 3) | 46-50, one part each: 49-86 ms in all | 233-283 / 333-383; 0 | 100-117 / 533-667; 3, 3, 4 | 2 | 6-8 / 0 |
+| fix | desktop | 4.1-7.3 (in the countdown; once at the start) | 10-11: 4-6 slices of 7-14 ms, then done; 40-57 ms in all | 233-283 / 317-433; 0 | 100-133 / 500-733; 2, 4, 4 | 0 | 3 / 2 |
+
+- **Frame time.** No frame of the countdown is longer than twice its run's median in any run, before or after (0 of
+  12). After the fix 2-4 countdown frames a run hold a kit slice: 100-433 ms against medians of 117-283 ms, within the
+  countdown's own spread. The long ones are long by their own work: the 267 ms phone frame (median 133) was a 176 ms
+  long animation frame whose rAF callbacks took 109 ms and a timer 29 ms, the slice 7 ms of it; the 217 ms one had rAF
+  work of 105 ms and a 9 ms slice. A slice at CPU 4x is 7-17 ms of main-thread time (the 8 ms budget is wall time; a
+  part can overrun it), one every 0.6-0.8 s, 4-6 in all; the `flushAll` (1-14 ms, two pages) once at the end, in the
+  countdown in 5 of 6 runs and in the battle's start frame in one (desktop: 733 ms; the start frame is 533-667 ms
+  without it). The first 5 s of the battle have as many frames over twice the median before (26 in 6 runs) as after
+  (27), and kit work fell into one of them after the start in 1 of 6 runs (a 133 ms frame, median 67). So no new hitch
+  shows; on this software-GL profile frames are 50-280 ms long whatever the kit does. For scale: Safari (no
+  `requestIdleCallback`) has always baked the kit in 8 ms slices every 16 ms; the fix gives a starved Chromium page one
+  such slice per 500 ms timeout.
+- **What a player saw.** Before the fix, Chromium battles showed complete damage: a mark or strip the kit had not baked
+  yet was baked on the spot the moment a unit first needed it (`PartNode.set`: `baker.get`, then the view's `flush`),
+  so the marks looked the same; but those first hits (13-17 s into the battle here: `dmg.strip.cloth3`,
+  `dmg.strip.cloth1`) baked mid-battle and each re-uploaded its 512 px atlas page, which is what the kit exists to
+  avoid (W0), and every battle's opening waited out the kit's 2 s bound, VS its 8 s bound (batch V below). After the
+  fix the same marks, baked before the clock starts and uploaded once (two pages at `flushAll`); nothing of the kit
+  bakes in the battle (0 on the spot).
+
+#### VS waited for the kit too (batch V)
+
+VS waits for its warm-up (`warmMatchArt`; `WARM_WAIT_MS` = 8 s at most), and the warm-up waits for the kit's bake
+(`prefetchMatch`). `S/runtime/j3/bin/run-v.sh` (18:28-18:33, the quiet lock): `vsprobe.mjs`, Home's Battle (Ranked: the
+search, VS against the found player, the battle) on a cold page with a veteran profile, CPU 4x, phone and desktop at
+DPR 2, head against the fix, 2 runs each; times in s. The search's own length varies (6.9-10.4 s from the tap), so the
+times below count from VS on screen.
+
+| Build | Viewport | VS on screen | Kit at the battle's start | Battle's art wait | VS on screen to clock running |
+|---|---|---|---|---|---|
+| head | phone | 9.05, 9.11 | not baked | 1.42, 1.38 | 12.99, 12.94 |
+| fix | phone | **3.73, 3.76** | baked | 0.98, 1.08 | **7.21, 7.30** |
+| head | desktop | 9.00, 9.21 | not baked | 1.64, 1.72 | 13.80, 14.31 |
+| fix | desktop | **3.78, 3.91** | baked | 1.53, 1.36 | **8.22, 8.08** |
+
+- Before the fix VS stayed up until its 8 s bound ran out, every time (the online VS is 2.6 s, `VS_ONLINE_MS`); with it
+  VS is 3.7-3.9 s (2.6 s plus the decks' sheets at CPU 4x), and the clock runs 5.6-6.2 s sooner. The same holds for
+  every match started through VS (War Path, Daily, Conquest, Skirmish), and before the fix for every one of a session
+  while the kit stayed unbaked.
+- The battle's art wait after VS (1.0-1.5 s with the fix) was the opening age's damage bundle, which the battle view
+  asks for when it is made and VS did not warm: the follow-up below (approved by the orchestrator) takes it off.
+
+#### Follow-up: VS warms the opening age's damage bundle (batch V2)
+
+- **The change** (`src/visuals/provider.ts` `prefetchMatch`, b753eb2): VS's warm-up asks for the opening age's damage
+  bundle (`damageBundleReady(age)`, through the opening gate after the bases, as the battle view asks for it) and waits
+  for it with the rest of its warm-up. Test (`src/visuals/test/openingBases.test.ts`, fails before: VS asked for no
+  bundle; passes after): VS asks for `art/damage/<age>.json` once, after the base sheet, and when its warm-up settles
+  the battle view's own ask finds it in.
+- **Measured** (`run-v2.sh`, 18:49-18:55, the quiet lock; the same runs as batch V, the kit fix without (`dist-p2`) and
+  with the warm-up (`dist-p3`), 3 runs each; every match opened in Stone, whose bundle is 220 KB):
+
+| Build | Viewport | VS on screen | Bundle fetched (s after VS shows) | Battle's art wait | VS on screen to clock running |
+|---|---|---|---|---|---|
+| kit fix | phone | 3.80-4.04 | 3.03-3.08, by the battle | 1.07-1.12 | 7.41-7.74 |
+| + bundle warm-up | phone | 3.71-3.96 | 0.10-0.13, by VS | **0.00** | **6.36-6.52** |
+| kit fix | desktop | 3.72-4.99 | 3.06-4.31, by the battle | 1.41-1.66 | 8.38-9.45 |
+| + bundle warm-up | desktop | 3.86-4.72 | 0.13-0.17, by VS | **0.00** | **6.97-7.90** |
+
+- The battle after VS now opens with all its art in (no art wait: its countdown starts on its first frame), and the
+  clock runs 1.0-1.5 s sooner; VS itself is as long as before (the bundle is in well before the decks' sheets). With
+  the kit fix, VS on screen to the clock running went from 12.9-14.3 s (head) to 6.4-7.9 s.
+
+#### Restart measured (batch R)
+
+`S/runtime/j3/bin/run-r.sh` (17:53-18:03, the quiet lock, load 1.1-2.5): production builds by `vite preview`, a fresh
+context per run, CDP CPU 4x, no network throttle, phone 844 x 390 and desktop 1280 x 720 at DPR 2. Each run boots the
+game, opens a Quick Battle and restarts it three times the Restart button's way, each battle having run 5 s; times in s
+from each battle's ask. Builds: before job 1 (05148a9, `dist-before`), head (4208d3e: the pause fix, the kit unfixed),
+the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by `S/runtime/j3/bin/table.py r`; data
+`S/runtime/j3/runs/<vp>_<build>_r<n>/`.
+
+| Build | Viewport | First battle: art in | Restarts (6): art in = countdown "3" | Restarts: clock running | Unit files fetched on a Restart |
+|---|---|---|---|---|---|
+| before job 1 | phone | 2.71-2.74 | 2.07-2.25 | 4.54-4.79 | 0 |
+| before job 1 | desktop | 2.84-2.90 | 2.10-2.42 | 4.97-5.35 | 0 |
+| head | phone | 2.66-2.93 | 2.10-2.23 | 4.49-4.80 | 0 |
+| head | desktop | 2.68-3.15 | 2.13-2.40 | 5.05-5.28 | 0 |
+| kit fix | phone | 2.80-2.85 | **0.11-0.17** | **2.39-2.68** | 0 |
+| kit fix | desktop | 2.92-3.28 | **0.17-0.27** | **2.83-3.52** | 0 |
+
+- **A Restart now opens about 2 s sooner than before job 1**: its art is in 0.11-0.27 s after the ask (2.07-2.42 s
+  before, every one of them the kit's 2 s bound), and the clock runs once the 2.1 s countdown is over. The decks' hold
+  settles in 0.09-0.25 s in every build: nothing is fetched or decoded again.
+- **A cold page's first battle is unchanged** (art in 2.7-3.3 s in every build): at CPU 4x the kit is baked 4.1-5.8 s
+  after the ask, during the countdown, past its 2 s wait; the decks' hold itself takes 2.3-3.2 s there. Before the fix
+  (both older builds alike) the kit was baked only during the third Restart, 34-41 s after the first ask (one part a
+  callback); with it, every battle from the second on opens without waiting for it.
+
+### 3. The boot spec, and the e2e specs
+
+- `tests/e2e/boot.spec.ts`, "the Quick Battle dev route", is unchanged: its Pause right after Restart now lands while
+  the restarted battle still waits for its art or counts down, and opens the pause card either way (item 1); and with
+  the kit fix the restarted battle's art is in within about 0.2 s anyway (item 2). It passes because the flow is right.
+- `S/runtime/j3/bin/run-e2e.sh` under the e2e lock (18:13-18:21; REVIEW's capture batch ran beside it, load 4-5): a
+  production build of 5fe458d previewed on 8173 (port 4173 checked free), Chromium at `/opt/pw-browsers/chromium`,
+  2 workers: boot, flows, modes, live, onboarding and memory specs, **30 of 30 pass** (7.3 min); the memory spec's wars
+  peak at 432, 439 and 462 MB (budget 600; job 1 435-458, job 2 435-464), no unit, turret or base stand-in. Then
+  boot.spec's Quick Battle route 4 more times on its own: **4 of 4 pass** (6.4-6.6 s each; job 2 had it fail 4 of 4 at
+  the 90 s timeout, on the head build as well). Log `S/runtime/j3/logs/run-e2e.log`.
+- Again on the last build (ab5cec0 = 2045ead's code: the bundle warm-up in), 19:05-19:13 under the e2e lock: **30 of
+  30 pass** (7.4 min), the wars peak at 433, 451 and 452 MB; boot's Quick Battle route **4 of 4** (28.8 s). Log
+  `S/runtime/j3/logs/run-e2e.log` (the first run's: `run-e2e-5fe458d.log`).
+- WebKit: not installed on this machine (`/opt/pw-browsers` has Chromium only) and nothing may be installed, so the
+  WebKit run of boot.spec and flows.spec is CI's (its `webkit` and `webkit-phone` projects run both).
+
+## Job 4: the countdown after the view's first frames, the heavy first seconds, the HUD cards at 667 x 375
+
+Brief: `docs/art-round/runtime-4.md`; the reviewer's S2: `docs/art-round/reports/review.md`, job 5 item 1 (S2 a and b,
+and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not committed): `bin/` the tools,
+`dist-head` the build of 04f278c (a clean export, `tree-head`), `runs/`, `shots/`, `logs/`.
+
+### State
+
+- 20:55 UTC: items 1 and 2 coded and unit-tested (2ec7134; 84ed537 and fc37233), not measured yet; item 3 coded (the
+  class icon as a corner gem on tiny cards), not committed until its screenshots are checked. Queued (`S/runtime/j4/bin/
+  chain-ca.sh`, `chain-a2.sh`, logs in `S/runtime/j4/logs/`): batch C (the deck cards' screenshots, capture lock), then
+  batch A (items 1 and 2 timed, head 04f278c against `dist-j4b` = fc37233, the reviewer's three openings, CPU 4x, phone
+  and desktop, plus the head build with Graphics forced to Lite and to High), then batch A2 (Chrome traces of the
+  opening). They wait for REVIEW's capture batch (until about 21:18).
+- The cause of the heavy first seconds, found so far (code and two CPU-1x sanity traces, not measurements): Graphics
+  Auto starts every battle view at High and drops it to Lite after 4.5 s of frames (1.5 s warm-up, a 3 s window); on
+  this machine a High frame costs 4-5 times a Lite one, because the page's WebGL runs in SwiftShader and the display is
+  composited in software, so every frame the canvas (1688 x 780 at DPR 2) is read back (`readPixels` in the
+  compositor's commit), which waits for the GPU process to finish the frame.
+
+### 1. The countdown starts once the battle screen is on screen
+
+- **The change** (2ec7134): the controller starts the countdown (or, with none, the clock) once the art is in, as
+  before, and then once the battle view has drawn its first two frames (`AppController.whenShown`,
+  `BattleSession.shown`, `BattleView.shown`, `SHOWN_AFTER_FRAMES` = 2): `shown` resolves as the view's third frame
+  begins, so "3" is set at the start of a frame after the set-up frame and the one after it, and its 700 ms run from
+  there. A live match's catch-up step is no drawn frame. The wait is bounded by `ART_WAIT_MS` (a hidden page draws no
+  frames; its battle then starts paused, as before). Pause, Retreat, the dev fast-forward, Restart and Quit work during
+  it as during the art wait. Nothing in the sim, the replays or the session's ticks changes: the countdown is
+  presentation before the first tick.
+- Tests, fail before and pass after (7 of 8; the eighth, a pause meanwhile, passes before too and guards the flow):
+  `src/app/test/controller.test.ts` (the countdown waits for the frames, then "3", "2", "1" and the clock; art and frames
+  in either order; a pause, the fast-forward, a Retreat, a Restart, the bound), `src/render/test/battleView.test.ts`
+  (`shown` resolves as the third frame begins, a catch-up step not counted, null once drawn, released when the view goes).
