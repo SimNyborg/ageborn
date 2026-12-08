@@ -7,19 +7,19 @@
 ## State (read this first after a restart)
 
 - **Milestone 1 was reviewed** (REVIEW job 3, item 2: 3.09 -> 3.53 over 4 items, the approach passes) with two S2s and
-  three nits before the roll-out. All five are fixed and the four items re-rendered, checked and installed (this
-  commit; section "The review's asks" below); their after side is captured again with milestones 2-3.
+  three nits before the roll-out. All five are fixed and the four items re-rendered, checked and installed (eeb77ba;
+  section "The review's asks" below); their after side is captured again with milestones 2-3.
 - **The roll-out** (milestones 2-5) takes both S2 lessons from the start: the Medieval turrets on the corrected plinth,
   the Gunpowder turrets on the checked granite, the Star Fort's round tower in calm blocks, the bold paw drawn flat on
-  its cloth. Rendered and passing, not yet installed: `S/world-b/render/` (`m2t_s` the Medieval turrets, `m2f_*` the
-  Medieval forts, `m3w_r` and `m3w_e` the Gunpowder turrets, `m3w_f` the Star Fort, `m3f_*` the Gunpowder forts,
-  `m4s_*` the skins, `m5_b` the scenes); the queue is `S/world-b/tools/chain_r.sh` and `chain_s.sh` (logs
-  `render/*.log`), the installs, tests and captures per milestone `tools/m{2,3,4,5}_install.sh` and `m{2,3}_cap.sh`
-  (logs `S/world-b/logs/`).
+  its cloth. **Milestone 2** (the rest of Medieval) is installed and tested (this commit).
+  Rendered and passing, not yet installed: `S/world-b/render/` (`m3w_r` and `m3w_g` the Gunpowder turrets, `m3w_f`
+  the Star Fort, `m3f_e` the Gunpowder forts, `m4s_*` the skins, `m5_b` the scenes); the queue is
+  `S/world-b/tools/chain_r.sh` and `chain_s.sh` (logs `render/*.log`), the installs, tests and captures per milestone
+  `tools/m{3,4,5}_install.sh` and `cap_all.sh` (logs `S/world-b/logs/`).
 - **The skin kits** (`base_collapse.py`, the orchestrator's approved diff, committed in 98907b3 with its proof): three
   pass (Snowy Keep, Wyrm-Coil Keep, Coral Fort); Rose Keep and Galleon Bastion fail the colour rule on the encoded
   sheet and Windmill Redoubt a team share (`render/kits_a.log`); a finish test is in `tools/kit_test.sh`.
-- **Next:** milestones 2 (the rest of Medieval), 3 (Gunpowder), 4 (the skins, their kits and the thumbnail atlas,
+- **Next:** milestones 3 (Gunpowder), 4 (the skins, their kits and the thumbnail atlas,
   rebuilt with `base_thumbs.py` after merging `main-ipy06f`) and 5 (the scenes): install, tests, captures (scenarios
   `md_rest_*`, `gp_*`, `md_scene_*`, `gp_scene_*` in `wb-world.json`; skin screens in `wb-world-screens.json`), scores,
   a commit and a message each.
@@ -175,6 +175,48 @@ turret boxes are calm, so micro stays under 4.0 (the shipped pill stones were al
 to 0.458) and highlight (0.004 to 0.015) rose; the light split and the calm tower moved flat from 0.319
 (reviewed) to 0.270. The reviewer judges it by the rubric.
 
+## Milestone 2: the rest of Medieval
+
+All on the corrected plinth (S2-1) and with the review's lessons from the start; finish highlight 1.6 and wave A's
+world shading (`KW.SHADE_WORLD`) unless noted.
+
+- **Trebuchet:** the A-frames shod in iron at their feet and bound with rope where their legs cross under the axle;
+  the arm's sling end wrapped; the counterweight box in planks with its front painted in two tones (a team panel
+  under a team-dark saltire: the team was 3.5% of the turret, a strip on the box; now 5.3%).
+- **Honk Ballista:** iron collars on the post; the stock's groove and iron bands, the butt in two tones; the arms
+  capped in iron and bound at the centre; the goose's feathers in clumps, a team-dark girth strap over the team
+  harness, a dark brim on its kettle hat (its beak stays desaturated: the colour rule's band).
+- **Springald:** iron collars on the post; the frame in two tones (team-dark corner irons), the torsion bundles
+  twisted in ridges, the trough's groove, a rope drum on the winch.
+- **Grapple Crane:** the mast and boom banded in iron; the housing's iron corners and the rope coiled on the drum; the
+  counterweight sack tied with a team-dark cord and patched; the hook's iron with a lit edge; the pennant in two tones.
+- **Longbow Tower:** quoins at the near corners and chips on the courses; the banner in two tones (a team-dark head
+  and point) with the bold paw drawn flat on the cloth (nit 1); the parapet's middle shield team-dark; the flag's hems.
+- **Crossbow Keep:** the joints of the courses' blocks round the keep's near half, staggered course by course; a
+  team-dark chief cut from the team shield's shape; the parapet's team band 2.6 lu tall (was 1.2: the shipped v3 line
+  round the thin ring was team-coloured); the flag's hems 10.6 lu wide.
+- **Levy Camp:** the valance in team-dark (the tent was one flat team cone), seams down the canvas wall, the slumped
+  roof a little wider (v3's line across the bare pole's gap had counted as team), pegs at the guy ropes' feet, the
+  flag's hems; the parchment stripes kept.
+- **Wolf Pits:** fire-hardened stake points, withies woven across the hurdle, the rag in two tones.
+- **Bear Snares:** the rag in two tones, an iron ring on the stake; the jaws and leaves keep their shapes and take the
+  lifts. (The marker stake moved 1 lu inward: its highlight overlay widened the trap frame's bounds and the HD sheet's
+  packer layout jumped to 1.13x.)
+
+**Checks** (all green; as for milestone 1):
+
+| Item | Sheet px | Worst team drop | Visible team % | Colour | Game-scale rest: flat / micro / edge / highlight (shipped) | Floors missed |
+|---|---|---|---|---|---|---|
+| Trebuchet | 0.910 | 0.00 | 5.3 / 3.5 | rule 0.0% | 0.078 / 5.34 / 0.600 / 0.039 (0.224 / 4.14 / 0.437 / 0.011) | none |
+| Honk Ballista | 1.000 | 0.00 | 16.5 / 12.9 | rule 1.4% | 0.102 / 4.94 / 0.593 / 0.048 (0.238 / 3.92 / 0.443 / 0.015) | none |
+| Springald | 0.959 | 0.00 | 14.8 / 11.6 | rule 0.0% | 0.109 / 4.79 / 0.575 / 0.042 (0.252 / 3.81 / 0.419 / 0.016) | none |
+| Grapple Crane | 0.933 | 0.00 | 20.0 / 18.6 | rule 0.0% | 0.112 / 5.11 / 0.593 / 0.039 (0.293 / 3.90 / 0.421 / 0.010) | none |
+| Longbow Tower (HD) | 0.855 (1x 0.909) | 0.00 (1x 0.00) | 24.5 / 22.6 | no frame worse | 0.137 / 4.73 / 0.572 / 0.069 (0.290 / 3.41 / 0.482 / 0.041) | none |
+| Crossbow Keep (HD) | 0.894 (1x 0.878) | 0.00 (1x 0.00) | 15.7 / 14.3 | no frame worse | 0.150 / 4.88 / 0.573 / 0.055 (0.341 / 3.00 / 0.410 / 0.020) | highlight |
+| Levy Camp (HD) | 0.850 (1x 0.887) | 0.00 (1x 0.00) | 45.1 / 43.7 | no frame worse | 0.285 / 3.53 / 0.455 / 0.076 (0.453 / 2.16 / 0.365 / 0.042) | none |
+| Wolf Pits (HD) | 1.000 (1x 1.000) | 0.39 (1x 0.00) | 6.7 / 6.7 | no frame worse | 0.134 / 5.21 / 0.602 / 0.082 (0.306 / 3.69 / 0.462 / 0.018) | none |
+| Bear Snares (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.00) | 12.6 / 11.8 | no frame worse | 0.144 / 5.11 / 0.680 / 0.153 (0.311 / 3.05 / 0.492 / 0.046) | none |
+
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
 Before = 9183c2c, after = this branch; judged at game scale in battle on the phone (844 x 390) and the desktop (1280 x
@@ -188,8 +230,18 @@ fixed version.
 | Turret | Crossbow Nest | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.8 3.7 3.7 3.6 3.8 3.4 (3.67) | reviewed 3.60; the plinth a step down, the head the read |
 | Turret | Pitch Cauldron | 3.0 2.8 3.0 3.4 3.4 3.6 (3.20) | 3.8 3.7 3.7 3.6 3.8 3.6 (3.70) | reviewed 3.68 |
 | Fort | Shield Barricade | 2.6 2.4 2.6 3.2 3.2 3.0 (2.83) | 3.6 3.4 3.5 3.4 3.6 3.2 (3.45) | reviewed 3.32; the darker field, no pale blobs |
+| Turret | Trebuchet | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.7 3.6 3.6 3.6 3.6 3.4 (3.58) | the team panel and saltire read on the box |
+| Turret | Honk Ballista | 3.2 2.8 3.0 3.4 3.4 3.6 (3.23) | 3.7 3.6 3.6 3.6 3.7 3.6 (3.63) | |
+| Turret | Springald | 3.0 2.6 2.8 3.2 3.2 3.4 (3.03) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) | |
+| Turret | Grapple Crane | 3.0 2.6 2.8 3.2 3.2 3.4 (3.03) | 3.6 3.5 3.6 3.5 3.6 3.4 (3.53) | |
+| Fort | Longbow Tower | 3.0 2.8 3.0 3.4 3.4 3.0 (3.10) | 3.6 3.5 3.6 3.5 3.6 3.0 (3.47) | the paw whole and flat on the cloth |
+| Fort | Crossbow Keep | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.6 3.5 3.5 3.5 3.6 3.0 (3.45) | |
+| Fort | Levy Camp | 2.8 2.4 2.6 3.2 3.4 3.0 (2.90) | 3.5 3.3 3.4 3.4 3.6 3.0 (3.37) | |
+| Fort | Wolf Pits | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.3 3.3 3.4 3.4 3.3 3.0 (3.28) | a small trap: the stakes and the rag carry it |
+| Fort | Bear Snares | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.3 3.3 3.4 3.4 3.3 3.0 (3.28) | |
 
 Milestone 1: mean 3.06 before, 3.62 after the fixes (reviewed 3.53); no item under 3 in SS, MAT, SHD, OUT or READ.
+Milestone 2: mean 3.02 before, 3.46 after over 9 items; no item under 3 after.
 
 **Evidence** (`S/world-b/m1/`): `boards/md_world_desktop_{full,x2}_0.png`, `boards/md_world_phone_{full,x2}_{0,30}.png`,
 `boards/md_right_phone_*`, `boards/md_crumble_*` (crumble 1-2), `boards/md_crumble3_*` (crumble 3),
@@ -211,7 +263,8 @@ every clip at game scale). The after side of the battle and Customize captures i
 | WIP backup | 8b1465e | the fixes for the rest of the wave's failed checks (scripts only) |
 | Milestone 1 | 71b6250 | the Keep's string course; milestone 1's checks, captures and scores, for the review |
 | WIP backup | 9ea182d, 98907b3 | the review's fixes in the scripts; the skin kits' opt-in (`base_collapse.py`, approved) |
-| Milestone 1, reviewed | (this commit) | S2-1, S2-2 and the three nits: the four items re-rendered, installed, captured |
+| Milestone 1, reviewed | eeb77ba, 970743d | S2-1, S2-2 and the three nits: the four items re-rendered and installed; merge of main-ipy06f |
+| Milestone 2 | (this commit) | the rest of Medieval: four turrets and five forts installed |
 
 ## Notes
 

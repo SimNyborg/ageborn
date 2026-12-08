@@ -212,8 +212,11 @@ def _burst(joint, point, r0=4.0, r1=9.0, n=5, a0=-60.0, arc=120.0):
 # its line encoded as saturated dark yellow, 12.6% of a head frame against the colour rule's 10%)
 SG_BRONZE = "#AFA28B"
 SG_BRONZE_DK = "#8C8270"
+# (the barrel takes the iron finish: "bronze" is an accent kind, so its dark underside escaped the saturation clamp
+# and its line encoded as saturated dark yellow, and the bands are iron hoops: with brass bands the head frames kept
+# 10.6% against the colour rule's 10%)
 SG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
-            SG_BRONZE: "bronze", SG_BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
+            SG_BRONZE: "iron", SG_BRONZE_DK: "iron", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
 
 
 def swivel_build(rig):
@@ -234,9 +237,9 @@ def swivel_build(rig):
     rig.joint("gun", "head", (0, 0, 24))
     barrel(rig, "gun", -8, 22, 24, 3.8, 2.8, color=SG_BRONZE, dark=SG_BRONZE_DK)
     g = Geo()
-    for x in (-2.0, 12.0):                                    # brass bands (world wave B: 0.9 lu wide, were 1.2:
-        g.lathe([(4.2, -0.45), (4.4, 0), (4.2, 0.45)], (x, 0, 24), (x + 1, 0, 24), segs=16)   # the colour rule's 10%)
-    rig.part("gun", g, BRASS, finish="metal", outline=0.4)
+    for x in (-2.0, 12.0):                                    # iron hoops (world wave B: 0.9 lu wide, were 1.2
+        g.lathe([(4.2, -0.45), (4.4, 0), (4.2, 0.45)], (x, 0, 24), (x + 1, 0, 24), segs=16)   # in brass)
+    rig.part("gun", g, IRON, finish="metal", outline=0.4)
     g = Geo().capsule((-8, 0, 24), (-19, 0, 21.5), 1.5, 1.2)
     rig.part("gun", g, WOOD, outline=0.5)
     g = Geo().lathe([(1.25, -0.6), (1.65, -0.3), (1.65, 0.8), (1.25, 1.1)], (-17.6, 0, 21.8), (-16.6, 0, 22.0), segs=12)
