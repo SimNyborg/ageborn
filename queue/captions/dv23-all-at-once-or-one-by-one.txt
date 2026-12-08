@@ -1,0 +1,4 @@
+Devlog #23: all at once, or one by one? 🐍
+Six hoplites against my Hydra, run on the game's own simulation. Option A: they charge in together and win, with one survivor. Option B: the same six arrive one by one, and the Hydra survives on 4% health. Would you wait for the whole pack, or send them in the moment you can? A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign
