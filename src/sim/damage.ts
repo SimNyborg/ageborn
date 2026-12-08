@@ -14,6 +14,7 @@ import { emit } from './events';
 import { escalationNow } from './escalation';
 import { HEAVY_HIT_BP, type StatusRules, type UnitRules } from './rules';
 import { pOf } from './geometry';
+import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
 
@@ -156,13 +157,21 @@ export function healUnit(ctx: Ctx, u: UnitRt, amount: number): number {
   return a;
 }
 
+/** What one unit hit came to: the damage in centi, the type mod used, and the shield that stopped part of it (A18.17.4). */
+export interface UnitHit {
+  dmg: number;
+  modBp: number;
+  /** The troop whose shield (Cover, Shield Wall, kneel) reduced this hit, for `glanced`; null when none. */
+  glance: UnitRt | null;
+}
+
 /**
  * Runs the pipeline for one unit target of an impact. `primary` is false for area secondaries.
- * Returns the damage in centi and the type mod used.
+ * Returns the damage in centi, the type mod used and the covering shield, if any.
  */
-export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boolean): { dmg: number; modBp: number } {
+export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boolean): UnitHit {
   const tr = ctx.rules.unitList[target.ci] as UnitRules;
-  if (target.fort) return fortDamage(ctx, imp, primary);
+  if (target.fort) return { ...fortDamage(ctx, imp, primary), glance: null };
   let v = imp.dmg;
   // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7).
   if (primary && imp.bonusBp !== BP && !tr.brace) v = Math.trunc((v * imp.bonusBp) / BP);
@@ -175,17 +184,30 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // research; attacks with range ≥ 100, never powers), Plating / Skirmish against Infantry, and the
   // Bulwark / Rally aura.
   const caps = ctx.econ.caps;
-  let red = 0;
-  if (tr.resist && !imp.power && imp.srcRange >= tr.resist.minRange) red += tr.resist.bp;
+  const resistCard = tr.resist && !imp.power && imp.srcRange >= tr.resist.minRange ? tr.resist.bp : 0;
+  let resistResearch = 0;
+  let takenFrom = 0;
   const fx = target.fx;
   if (fx) {
-    if (fx.resistBp > 0 && !imp.power && imp.srcRange >= fx.resistMin) red += fx.resistBp;
-    if (fx.takenFrom >= 0 && imp.srcCls === fx.takenFrom) red += fx.takenBp;
+    if (fx.resistBp > 0 && !imp.power && imp.srcRange >= fx.resistMin) resistResearch = fx.resistBp;
+    if (fx.takenFrom >= 0 && imp.srcCls === fx.takenFrom) takenFrom = fx.takenBp;
   }
   // Guard auras never stack: the strongest applies. The Sandbag Bunker's cover counts only against
   // attacks with range ≥ 100 (A16.14.3), never powers.
-  const cover = target.auraCoverBp > 0 && !imp.power && ctx.econ.fort !== null && imp.srcRange >= ctx.econ.fort.rangedMin ? target.auraCoverBp : 0;
-  red += target.auraGuardBp > cover ? target.auraGuardBp : cover;
+  const bunker = target.auraCoverBp > 0 && !imp.power && ctx.econ.fort !== null && imp.srcRange >= ctx.econ.fort.rangedMin ? target.auraCoverBp : 0;
+  const guard = target.auraGuardBp > bunker ? target.auraGuardBp : bunker;
+  // Signatures (A18.17.4): a shield held up over the target (Cover, the Shield Wall, a kneeling front) that
+  // stops this shot. Then the largest of the shield, each resist and the guard auras applies, never their
+  // sum; with no shield in play the sources add as before.
+  const shield = ctx.coverers[target.side].length > 0 ? shieldOver(ctx, imp, target) : null;
+  let red: number;
+  if (shield && shield.bp > 0) {
+    let best = shield.bp;
+    if (resistCard > best) best = resistCard;
+    if (resistResearch > best) best = resistResearch;
+    if (guard > best) best = guard;
+    red = best + takenFrom;
+  } else red = resistCard + resistResearch + takenFrom + guard;
   if (red > caps.takenBp) red = caps.takenBp;
   if (red > 0) v = Math.trunc((v * (BP - red)) / BP);
   // 5. attacker damage buff (already capped at fire time), plus research against the target's tags (Hunters)
@@ -206,7 +228,7 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
     v = v - target.mail > floor ? v - target.mail : floor;
   }
   if (v < 100) v = 100;
-  return { dmg: v, modBp };
+  return { dmg: v, modBp, glance: shield && shield.bp > 0 ? shield.by : null };
 }
 
 /**

@@ -16,7 +16,7 @@ import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
-import { emptyRunUp } from '../signatures';
+import { emptyRunUp, glanceKind } from '../signatures';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
@@ -180,8 +180,10 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
 
 /** Damage, on-hit statuses and queued displacements for one target of an impact. */
 function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit = true): void {
-  const { dmg, modBp } = unitDamage(ctx, imp, t, primary);
+  const { dmg, modBp, glance } = unitDamage(ctx, imp, t, primary);
   dealDamage(ctx, imp, t, dmg, modBp);
+  // A shield stopped part of the shot (A18.17.4): the glance for the view.
+  if (glance) emit(ctx, { e: 'glanced', id: t.id, by: glance.id, sourceId: imp.sourceId, kind: glanceKind(glance), x: t.x });
   // A power's statuses land after its damage (fields, A2.9.7), on survivors only; a trap's likewise (A16.14.3).
   if (imp.powerStatuses && t.hp > 0) for (const st of imp.powerStatuses) applyPowerStatus(ctx, t, st);
   if (imp.trapStatuses && t.hp > 0) for (const st of imp.trapStatuses) applyStatus(ctx, t, st, imp.sourceId);
