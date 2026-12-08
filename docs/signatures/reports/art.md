@@ -18,6 +18,12 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   spike's first composite (`S/sig-art/evidence/legion_spike1.png`) did NOT yet read as a shell: the far-row roof
   slabs sat behind the near row's helmets. Fixed in the script (the near row crouches deeper with the crests hidden,
   the roof slab rides 8 lu above the raised hand); re-check pending (Blender waits on RUNTIME's `quiet` until 22:33).
+- 22:55 UTC: **the Legion's art spike passes** (section "The Legion", below): composed the way SIG-VIEW's
+  `shellLayout` stages a closed squad, the four read as one shell at phone size, on the condition that the view draws
+  the near row's side member over its front member. The W1 full renders with `--install` are running one unit at a
+  time (Hide Shield and Shield Bearer installed: core sheets byte for byte; in both extras sheets three existing
+  `attack_b` frames re-render with a small shading drift, under investigation with a control render of the base
+  revision, so nothing is committed yet).
 
 ## Survey (2026-12-08)
 
@@ -71,6 +77,43 @@ with `gait`, `gaitSpeedLuPerS` and `cycleMs` like the Destrier Knight's (VIEW fr
 | Crossbowman | `aim` (320 ms loop, attack frames 3-4 reused) | `crossbowman.x` | the crossbow shouldered and held: reads |
 
 All four were installed but **not registered** (see the survey); the registration change covers them.
+
+## The Legion
+
+### The art spike (item 45 5.6 point 9): passes
+
+Four legionary sprites, closed and gathered, composed from the model's own outlined frames (`hold_<role>` step 0)
+the way the battle view stages a closed squad in SIG-VIEW's `shellLayout` (`src/render/depth.ts` on `sig-view`,
+commit 64fd6b8): the near row (front and side) and the far row (two roofs) 12 lu apart in depth, the far row drawn
+behind; the sim's single-file spacing for small units (`(24 + 24) x spacingBp 0.3` = 14.4 lu) gathered up to 12 lu
+toward the group's middle, which puts the near row's front member 9.6 lu ahead of the side member and the roofs 9.6
+lu apart. Shown at game scale, at 32 px per legionary, as a silhouette, in both team colours, and pasted at the
+capture's own scale (2.08 device px/lu, measured on the Hoplite) into a real 844 x 390 Bronze Age battle capture
+beside the live Bronze infantry, with the same four open for comparison.
+
+| Check | Result |
+|---|---|
+| Reads as one shell at phone size | yes: a compact block, a roof of team-coloured scuta over a wall of them, the helmets and eyes peeking between; the open squad (four crested soldiers) is unmistakably different |
+| Silhouette (game scale and 32 px) | one solid block with the gladius's point as its only spike; no gaps between the members |
+| Team colour, both presets | the roof and the wall carry it; team share of the closed shell 24.0% (needs 18%) |
+| Colour rule | 3.39% (limit 10%) |
+| 32 px strip | the Legion's rectangular scutum and banded steel separate it from the Hoplite (round aspis), the Shield Bearer (oval thureos) and the Phalangite (sarissa) |
+
+**Conditions for the view (SIG-VIEW):**
+
+1. In the near row, draw the side member(s) over the front member (a fraction of a lu nearer, or by role): drawn the
+   other way the front member's bare flank (shoulder hoop, sword arm) covers the side member's scutum and the wall
+   breaks up (`legion_spike3_variants.png`, V2).
+2. Keep the far row 12-16 lu up the screen (the composite holds at 12, 14 and 16); the roof slabs then sit on the
+   near row's helmets.
+3. Members at the same sim x (the army's three-wide front stands side by side) would draw on top of each other:
+   the gather alone cannot spread them. A closed squad needs about 10 lu between its members' drawn x.
+
+**Evidence** (`S/sig-art/evidence/`): `legion_spike3.png` (game scale x2 blue/orange, silhouette, the open squad, 32
+px strip, the Bronze infantry at 32 px, the numbers), `legion_spike3_variants.png` (the staging variants),
+`legion_spike3_phone.png` and `legion_spike3_phone_css.png` (the phone capture at device and CSS size),
+`legion_spike3_phone_css_x3.png` (a 3x crop); earlier rounds `legion_spike1.png` (failed: the roof hid behind the
+helmets) and `legion_spike2.png`.
 
 ## Work log
 

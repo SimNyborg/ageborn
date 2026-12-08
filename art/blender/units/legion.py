@@ -58,6 +58,7 @@ WINE_DK = "#5E3444"
 CREAM = "#EDE3C8"         # the wing emblem
 
 DETAIL_STANDARD = True
+LOOK_HIGHLIGHT = 0.9      # steel and bronze over most of him: the highlight share back inside the audit's 0.06-0.10
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
@@ -380,9 +381,11 @@ def _walk(f, report=None):
 
 # attack A, the boss punch and thrust: 11 unique frames, moves.SMALL_MELEE_MS
 #        read  dip  PUNCH HOLD smear lead  IMP  over recoil settle settle
-S_A = [-40, -60, -70, -120, -60, -30, -14, -10, -24, -36, -40]     # gladius (far) arm, upper (world deg)
-S_F = [8, -20, -30, -150, -40, -14, -6, -4, -12, 0, 6]             # forearm (world deg)
-S_W = [16, 6, 4, -4, -4, -6, -8, -10, -4, 10, 14]                  # the blade (world deg): level for the thrust
+# the gladius is pulled back low on the punch, cocked back at the shoulder with its point behind him on the HOLD (so it
+# reads in the black silhouette, clear of the body), swung over and driven level past the shield's edge on the IMPACT
+S_A = [-40, -60, -100, 190, 100, 20, -6, -8, -24, -36, -40]       # gladius (far) arm, upper (world deg)
+S_F = [8, -20, -150, 160, 40, 6, -4, -6, -12, 0, 6]               # forearm (world deg)
+S_W = [16, 6, -170, 175, 60, -4, -8, -10, -4, 10, 14]             # the blade (world deg)
 H_A = [-56, -40, -4, -36, -40, -44, -46, -48, -50, -54, -56]       # scutum arm (torso deg)
 H_F = [-18, -4, 16, -2, -6, -10, -12, -14, -14, -16, -18]
 A_T = [-3, -8, -14, 8, -4, -12, -18, -20, -12, -6, -3]
