@@ -141,8 +141,11 @@ export async function renderStillPortrait(o: StillPortraitOptions): Promise<stri
   let base: HTMLImageElement;
   let team: HTMLImageElement | null;
   try {
+    // both stills are asked for at once: on a slow link the team layer used to wait for the base still's
+    // whole download first (Track RUNTIME's opening runs: cards drawn at 10-11 s instead of about 7)
+    const teamLoad = loadImage(`${o.url}_team.png`).catch(() => null);
     base = await loadImage(`${o.url}.png`);
-    team = await loadImage(`${o.url}_team.png`).catch(() => null);
+    team = await teamLoad;
   } catch {
     return null;
   }
