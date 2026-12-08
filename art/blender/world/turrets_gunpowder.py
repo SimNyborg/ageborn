@@ -167,7 +167,10 @@ def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner_x=None, banner=(9.6, 0.8,
     rig.part("mount", g, IRON, finish="gloss", outline=0.4)
 
 
-def barrel(rig, joint, x0, x1, z, r0, r1, color=BRONZE, dark=BRONZE_DK, y=0.0, rings=(0.1, 0.5, 0.92), knob=True):
+def barrel(rig, joint, x0, x1, z, r0, r1, color=BRONZE, dark=BRONZE_DK, y=0.0, rings=(0.1, 0.5, 0.92), knob=True,
+           finish="metal", line=None):
+    """A gun barrel. (Job 2: `finish` and `line`, the interior line's colour, for the Swivel Gun's bronze; the
+    defaults are the shipped barrel.)"""
     L = x1 - x0
     prof = [(0, -2.4), (1.6, -2.2), (1.4, -1.0), (r0, -0.6), (r0, 0.0), (r0 * 0.98, L * 0.3), (r1, L * 0.86),
             (r1 * 1.18, L * 0.9), (r1 * 1.2, L), (r1 * 0.7, L), (0, L)]
@@ -175,7 +178,7 @@ def barrel(rig, joint, x0, x1, z, r0, r1, color=BRONZE, dark=BRONZE_DK, y=0.0, r
         prof = prof[3:]
         prof.insert(0, (0, -0.6))
     g = Geo().lathe(prof, (x0, y, z), (x0 + 1, y, z), segs=20)
-    rig.part(joint, g, color, finish="metal", outline_hex=dark)
+    rig.part(joint, g, color, finish=finish, outline_hex=line or dark)
     g = Geo()
     for t in rings:
         x = x0 + L * t
@@ -210,11 +213,16 @@ def _burst(joint, point, r0=4.0, r1=9.0, n=5, a0=-60.0, arc=120.0):
 # cord), a brass ferrule on the tiller.
 # (its barrel in a greyer bronze than BRONZE: lifted and shaded in linear light, the shared bronze's dark underside and
 # its line encoded as saturated dark yellow, 12.6% of a head frame against the colour rule's 10%)
-SG_BRONZE = "#AFA28B"
-SG_BRONZE_DK = "#8C8270"
-# (the barrel takes the iron finish: "bronze" is an accent kind, so its dark underside escaped the saturation clamp
+# (the barrel takes the iron kind: "bronze" is an accent kind, so its dark underside escaped the saturation clamp
 # and its line encoded as saturated dark yellow, and the bands are iron hoops: with brass bands the head frames kept
 # 10.6% against the colour rule's 10%)
+# (job 2, S2-2: the review saw the iron-finished barrel read as steel, live's brass hoops gone. The barrel's lit side
+# in a warm bronze of low saturation (0.34) under the polished bronze finish, whose shadow band is desaturated, so its
+# underside, and the dark line beside it, are a grey brown; the brass hoops back as a small gold accent with grey
+# interior lines (the colour rule's trouble was the dark encoded line, not the accent))
+SG_BRONZE = "#B59E78"
+SG_BRONZE_DK = "#7E776B"
+SG_LINE = "#77726A"
 SG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
             SG_BRONZE: "iron", SG_BRONZE_DK: "iron", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
 
@@ -235,11 +243,11 @@ def swivel_build(rig):
     g.capsule((0, -4.6, 19), (0, 4.6, 19), 1.3)
     rig.part("head", g, IRON, finish="metal", outline=0.5)
     rig.joint("gun", "head", (0, 0, 24))
-    barrel(rig, "gun", -8, 22, 24, 3.8, 2.8, color=SG_BRONZE, dark=SG_BRONZE_DK)
+    barrel(rig, "gun", -8, 22, 24, 3.8, 2.8, color=SG_BRONZE, dark=SG_BRONZE_DK, finish="bronze", line=SG_LINE)
     g = Geo()
-    for x in (-2.0, 12.0):                                    # iron hoops (world wave B: 0.9 lu wide, were 1.2
-        g.lathe([(4.2, -0.45), (4.4, 0), (4.2, 0.45)], (x, 0, 24), (x + 1, 0, 24), segs=16)   # in brass)
-    rig.part("gun", g, IRON, finish="metal", outline=0.4)
+    for x in (-2.0, 12.0):                                    # (job 2: brass hoops again, 1.2 lu as live's, their
+        g.lathe([(4.15, -0.6), (4.4, 0), (4.15, 0.6)], (x, 0, 24), (x + 1, 0, 24), segs=16)   # interior line grey)
+    rig.part("gun", g, BRASS, finish="metal", outline=0.4, outline_hex=SG_LINE)
     g = Geo().capsule((-8, 0, 24), (-19, 0, 21.5), 1.5, 1.2)
     rig.part("gun", g, WOOD, outline=0.5)
     g = Geo().lathe([(1.25, -0.6), (1.65, -0.3), (1.65, 0.8), (1.25, 1.1)], (-17.6, 0, 21.8), (-16.6, 0, 22.0), segs=12)
@@ -276,9 +284,10 @@ SWIVEL_OVERLAYS = {"fire": {1: [_burst("gun", (26, 0, 24))]}}
 # -- Grapeshot Gun: a stubby blunderbuss with a flared mouth on a green carriage -------------------
 # World wave B: the granite platform; the carriage's cheeks strapped in iron along their top edge, the team panel in two
 # tones (a team-dark band); the wheels with spokes, a felloe and an iron tyre (they were plain discs).
+GREEN_LT = "#4E8170"          # (job 2, S2-2) the cheek's lit upper edge
 GG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
             GREEN: "wood", BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", "#2A2C30": "iron", BRASS: "gold",
-            CREAM: "cloth", "#3A2E24": "wood", "team": "cloth"}
+            CREAM: "cloth", "#3A2E24": "wood", "team": "cloth", GREEN_LT: "wood"}
 
 
 def grapeshot_build(rig):
@@ -288,6 +297,10 @@ def grapeshot_build(rig):
     for y in (-6, 6):
         g.slab([(-14, 8), (12, 8), (10, 22), (-2, 24), (-14, 14)], y, 3.0)
     rig.part("carr", g, GREEN)
+    # (job 2, S2-2: the review saw the cheeks one flat dark green at 1x) the near cheek's upper edge lit, a band of 3 lu
+    # in a lighter green under the iron strap, its lower part the shadowed green: a lit top over a dark body
+    g = Geo().slab([(-14, 14), (-2, 24), (10, 22), (10.4, 19.0), (-2, 20.9), (-14, 10.9)], -7.62, 0.3)
+    rig.part("carr", g, GREEN_LT, outline=0)
     g = Geo()                                           # iron straps along the near cheek's top edge
     g.capsule((-13.4, -7.65, 14.4), (-2.2, -7.65, 23.2), 0.55).capsule((-1.6, -7.65, 23.3), (9.4, -7.65, 21.5), 0.55)
     rig.part("carr", g, IRON, finish="metal", outline=0.3)

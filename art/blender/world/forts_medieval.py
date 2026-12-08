@@ -59,9 +59,12 @@ CHAR = "#4E4038"
 # the banner's hems in team-dark. The stages each pavise falls at come from the same random draws as before.
 TILT = -10.0
 SPLINTER = "#C8AE88"
+SB_STONE = "#CCC8BC"          # (job 2) the bank's stones, pale on the dark earth
+SB_RIM = "#A58B6C"            # (job 2) the pavises' rims a lit oak: a light frame round each dark-blue face
 SB_KINDS = {EARTH: "leather", EARTH_DK: "leather", OAK: "wood", WOOD: "wood", WOOD_DK: "wood", IRON: "iron",
             IRON_LT: "iron", ROPE: "leather", STONE: "stone", STONE_DK: "stone", SPLINTER: "wood",
-            "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "wood"}
+            "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "wood", SB_STONE: "stone",
+            SB_RIM: "wood"}
 
 
 def _tilted(local, c):
@@ -131,11 +134,12 @@ def _shield_barricade(f):
     f.add(Geo().blob((-2, 0, 0), (16, 43, 4.0), p=2.4), EARTH, "rubble")
     rnd = random.Random(31)       # (the new details' own draws: the stages keep f.rnd's sequence)
     # stones bedded in the earth bank's top (every stage; inside the bank's outline, so the frames keep their size)
+    # (job 2, S1-a: larger and pale, 6-7 lu, light on the dark earth at game scale; the bank's top lit, its foot dark)
     g = Geo()
-    for k, (y, r) in enumerate(((-30.0, 2.6), (-16.5, 2.4), (-2.0, 2.8), (12.5, 2.4), (27.0, 2.5))):
+    for k, (y, r) in enumerate(((-30.0, 3.2), (-16.5, 2.9), (-2.0, 3.4), (12.5, 3.0), (27.0, 3.1))):
         x = 5.6 - 2.6 * (abs(y) / 30.0) ** 2
-        rock(g, (x, y, 3.4), (r, r * 1.2, r * 0.7), seed=70 + k, jag=0.16, p=2.4, cuts=3)
-    f.add(g, STONE, "body", 0, 3, outline=0.5)
+        rock(g, (x, y, 3.4), (r, r * 1.15, r * 0.7), seed=70 + k, jag=0.16, p=2.4, cuts=3)
+    f.add(g, SB_STONE, "body", 0, 3, outline=0.5)
     # the frame: posts and two rails behind the shields, lashed where they cross
     post_st = {}
     for y in (-30, -10, 10, 30):
@@ -191,7 +195,7 @@ def _shield_barricade(f):
                 g.blob((1.4, y, h * 0.5), (1.8, 6.8, h * 0.5 + 1.0), p=3.4, rot=(0, TILT, 0), taper=(0.9, 1.0))
             else:
                 return None, None
-            return g, OAK
+            return g, SB_RIM
         f.breakable(rim, st, fall=False)
         _pavise_detail(f, i, y, h, st, rnd)
     for k in range(6):
@@ -215,9 +219,47 @@ LW.opt_in(SHIELD_BARRICADE, SB_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={
 
 
 # ================================================================================ Longbow Tower (tower)
-def _stone_courses(f, x0, x1, y0, y1, z0, z1, rows, name_fill=STONE, stages=None, quoins=False):
+# (job 2, S1-a: the Keep's light split) the courses in three tone groups, bottom up: the upper two lit, the middle two
+# a step down, the lower two in the core shadow toward the base (groups about 20 levels apart, each two close tones);
+# the joints are soft steps in the course's own shade (about 0.85 of its tone) instead of dark mortar lines, and the
+# quoins and chips lose their lines, so the lit face reads as one mass against the shadowed side face at game scale
+# (the review: the quoins and chips small at 1x, no lit side)
+LT_COURSE = ("#9F9C93", "#A8A59C", "#B8B5AB", "#C0BDB3", "#CFCCC1", "#D6D3C8")
+LT_JOINT = ("#8A877F", "#918E86", "#9E9B92", "#A5A298", "#B1AEA4", "#B8B5AB")
+LT_QUOIN = ("#ACA9A0", "#B5B2A9", "#C5C2B8", "#CDCAC0", "#DBD8CD", "#E1DED3")    # the lit corner, a step over its course
+LT_BLOCK_LT = ("#A5A299", "#AEABA2", "#BEBBB1", "#C6C3B9", "#D5D2C7", "#DCD9CE")  # each course's second block tone
+PLANK_LT = "#CDB690"          # the hoarding's lit front plank
+
+
+def _course_face(f, r, za, h, x0, x1, y0, y1, st, tones):
+    """(Job 2) course r's two visible faces in flat dressed blocks over its rounded course stone (which shows only in
+    their soft 0.6 lu joints, in the joint tone): on the front between the quoins two or three blocks with staggered
+    joints, on the right (shadowed) side two; the blocks in the course's tone and a step over it in turn. Flat faces,
+    so the courses no longer draw a lit edge and a dark crease every 8 lu, and the light split reads."""
+    ins = r * 0.2
+    yf, xr = y0 + ins, x1 - ins
+    last = min(3, st - 1)
+    lq = 6.5 if r % 2 else 3.8                      # the quoins' lengths (as _stone_courses lays them)
+    rq = 6.5 if (r + 1) % 2 else 3.8
+    a0, a1 = x0 + 0.3 + lq + 0.3, x1 - 0.3 - rq - 0.3
+    cut = a0 + (a1 - a0) * (0.45 if r % 2 else 0.6)
+    tone = (tones[r], LT_BLOCK_LT[r])
+    gs = (Geo(), Geo())
+    zc, hz = za + h / 2, h / 2 - 0.3
+    for k, (a, b) in enumerate(((a0, cut), (cut, a1))):
+        box(gs[(k + r) % 2], ((a + b) / 2, yf - 0.25, zc), ((b - a) / 2 - 0.3, 0.25, hz), p=6, cuts=2)
+    ys_ = (y0 + ins + 0.6, (y0 + y1) / 2 + (2.0 if r % 2 else -2.0), y1 - ins - 0.6)
+    for k, (a, b) in enumerate(zip(ys_, ys_[1:])):
+        box(gs[(k + r + 1) % 2], (xr + 0.25, (a + b) / 2, zc), (0.25, (b - a) / 2 - 0.3, hz), p=6, cuts=2)
+    for g, col in zip(gs, tone):
+        f.add(g, col, "body", 0, last, outline=0)
+
+
+def _stone_courses(f, x0, x1, y0, y1, z0, z1, rows, name_fill=STONE, stages=None, quoins=False, tones=None,
+                   joint=None):
     """A square block of dressed stone in courses; upper courses break first (`stages` fixes the stage
-    each course falls at, bottom first, so a platform can follow the broken top)."""
+    each course falls at, bottom first, so a platform can follow the broken top). `tones` and `joint` (bottom up,
+    one per course) give the courses a light split with soft joints (job 2); without them the shipped two tones."""
     h = (z1 - z0) / rows
     for r in range(rows):
         za = z0 + r * h
@@ -228,50 +270,75 @@ def _stone_courses(f, x0, x1, y0, y1, z0, z1, rows, name_fill=STONE, stages=None
             if not fallen:
                 g.blob(((x0 + x1) / 2, (y0 + y1) / 2, za + h / 2), ((x1 - x0) / 2 - r * 0.2, (y1 - y0) / 2 - r * 0.2, h / 2 + 0.2),
                        p=6.0)
-                return g, STONE if r % 2 else STONE_LT
+                return g, (joint[r] if tones else STONE if r % 2 else STONE_LT)   # (job 2: the joints' tone behind)
             g = Geo()
             for k in range(3):
                 rock(g, (x1 + 8 + k * 7, (y0 + y1) / 2 - 8 + k * 6, 2.2), (4.0, 3.4, 2.4), seed=r * 3 + k, jag=0.15)
             return g, STONE_DK
         f.breakable(make_, st)
-        g = Geo()   # mortar line on the near face
-        g.capsule((x0 + 1, y0 - 0.3, za + h), (x1 - 1, y0 - 0.3, za + h), 0.5)
-        for k in range(3):
-            xx = x0 + 3 + ((k * 7 + r * 4) % int(x1 - x0 - 4))
-            g.capsule((xx, y0 - 0.3, za + 0.6), (xx, y0 - 0.3, za + h - 0.6), 0.5)
-        f.add(g, MORTAR, "body", 0, min(3, st - 1), outline=0)
+        if tones:
+            _course_face(f, r, za, h, x0, x1, y0, y1, st, tones)
+        else:
+            g = Geo()   # mortar line on the near face
+            g.capsule((x0 + 1, y0 - 0.3, za + h), (x1 - 1, y0 - 0.3, za + h), 0.5)
+            for k in range(3):
+                xx = x0 + 3 + ((k * 7 + r * 4) % int(x1 - x0 - 4))
+                g.capsule((xx, y0 - 0.3, za + 0.6), (xx, y0 - 0.3, za + h - 0.6), 0.5)
+            f.add(g, MORTAR, "body", 0, min(3, st - 1), outline=0)
         if quoins:
             # (world wave B) quoins at the near corners, long and short in turn, in the other course's tone, and a
-            # chip off one block of every second course
-            g = Geo()
+            # chip off one block of every second course (job 2: the lit corner's quoins a step over the course, the
+            # other corner's in the course's tone, no lines)
+            g, gl = Geo(), Geo()
             for side in (-1, 1):
                 L = 6.5 if (r + (side > 0)) % 2 else 3.8
                 xc = (x0 + L / 2 + 0.3) if side < 0 else (x1 - L / 2 - 0.3)
-                box(g, (xc, y0 - 0.45, za + h / 2), (L / 2, 0.45, h / 2 - 0.45), p=5, cuts=2)
-            f.add(g, STONE_LT if r % 2 else STONE, "body", 0, min(3, st - 1), outline=0.3)
+                box(gl if (tones and side < 0) else g, (xc, y0 - 0.45, za + h / 2), (L / 2, 0.45, h / 2 - 0.45), p=5,
+                    cuts=2)
+            if tones:
+                f.add(gl, LT_QUOIN[r], "body", 0, min(3, st - 1), outline=0)
+                f.add(g, tones[r], "body", 0, min(3, st - 1), outline=0)
+            else:
+                f.add(g, STONE_LT if r % 2 else STONE, "body", 0, min(3, st - 1), outline=0.3)
             if r % 2 == 0:
                 j = f.group("body", 0, min(3, st - 1))
                 xx = x0 + 3 + ((7 + r * 4) % int(x1 - x0 - 4))
-                KB.chips(f.rig, j, [(xx + 0.7, za + h - 0.6, 2.6, 2.4, -1)], CHIP, y0 - 0.75, outline=0.3)
+                KB.chips(f.rig, j, [(xx + 0.7, za + h - 0.6, 2.6, 2.4, -1)], CHIP, y0 - 0.75, outline=0 if tones else 0.3)
 
 
 # World wave B (the detail standard; opted in below): quoins at the near corners and chips on the courses, the banner
 # in two tones (a team-dark head and point) with the bold three-toe paw drawn flat on the cloth (milestone 1 review,
 # nit 1), the parapet's middle shield team-dark, the flag's hems.
 LT_KINDS = {STONE: "stone", STONE_LT: "stone", STONE_DK: "stone", OAK: "wood", WOOD: "wood", WOOD_DK: "wood",
-            ROPE: "leather", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth"}
+            ROPE: "leather", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth",
+            PLANK_LT: "wood", **{c: "stone" for c in LT_COURSE + LT_JOINT + LT_QUOIN + LT_BLOCK_LT}}
 CHIP = "#D6D3CA"
 
 
 def _longbow_tower(f):
     # the top two courses fall at stage 2, the next two at stage 3, the base stands (the platform follows)
-    _stone_courses(f, -11, 11, -11, 11, 0, 50, 6, stages=[4, 4, 3, 3, 2, 2], quoins=True)
+    _stone_courses(f, -11, 11, -11, 11, 0, 50, 6, stages=[4, 4, 3, 3, 2, 2], quoins=True, tones=LT_COURSE,
+                   joint=LT_JOINT)
     # a timber hoarding (platform) at z 56 on corbels, the crew stands on it; it sinks with the broken top
     g = Geo()
     for x in (-10, 0, 10):
         g.capsule((x, -12, 49), (x, -12, 55), 1.4)
     f.add(g, OAK, "body", 0, 1, outline=0.4)
     f.add(Geo().blob((1, 0, 56.0), (15, 15, 2.4), p=4.0), WOOD, "body", 0, 1)
+    # (job 2, S1-a: new shapes that read at game scale) the hoarding's skirt, dark boards hung under the platform's
+    # front edge over the corbels (a 5 lu dark band across the tower's top, dark on the lit courses) with two shooting
+    # slots, and the platform's front plank lit (light on dark); inside the platform's outline, so the frame keeps
+    # its size
+    g = Geo()
+    box(g, (0.6, -13.0, 51.9), (11.6, 1.2, 2.5), p=5, cuts=2)
+    f.add(g, WOOD_DK, "body", 0, 1, outline=0.4)
+    g = Geo()
+    for x in (-5.0, 6.0):
+        box(g, (x, -14.3, 51.6), (1.0, 0.3, 1.6), p=4, cuts=1)
+    f.rig.part(f.group("body", 0, 1), g, "#3A3632", outline=0, highlight=False)
+    g = Geo()
+    box(g, (1.0, -14.9, 56.4), (13.6, 0.7, 1.35), p=5, cuts=2)
+    f.add(g, PLANK_LT, "body", 0, 1, outline=0.3)
     f.add(Geo().blob((2, 0, 35.0), (14, 13, 2.2), p=4.0, rot=(0, 6, 0)), WOOD, "body", 2, 2)
     f.add(Geo().blob((3, 0, 18.8), (13, 12, 2.0), p=4.0, rot=(0, -9, 0)), WOOD_DK, "body", 3, 3)
     # a team banner hanging down the near face with a parchment paw, an arrow slit
@@ -316,6 +383,33 @@ LW.opt_in(LONGBOW_TOWER, LT_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # ================================================================================ Crossbow Keep (tower)
+def _ck_sector(r, za, lo, hi):
+    """Course r's ring between the angles lo and hi (radians; the camera looks along +y, so pi..2*pi is the near half,
+    screen left to right): the ring cut by two planes through the keep's axis (the cuts capped). Two more profile rings
+    just inside the bevels keep the face's smooth normals level (with the bevels' rings alone every course split into
+    a lit top and a dark bottom: the Keep's gate tower's lesson); the top course stops 0.2 lu under the platform's top
+    (its cap was coplanar with the platform's, and the sectors' seams showed through)."""
+    r0, r1 = 12.4 - 0.15 * r, 12.6 - 0.15 * r
+    top = 7.8 if r == 5 else 8.0
+    g = Geo().lathe([(r0, 0), (r1, 0.6), (r1, 0.85), (r1, top - 0.85), (r1, top - 0.6), (r0, top)],
+                    (0, 0, za), (0, 0, za + top), segs=56)
+    g.clip((0, 0, za + 4.0), (math.sin(lo), -math.cos(lo), 0.0))
+    g.clip((0, 0, za + 4.0), (-math.sin(hi), math.cos(hi), 0.0))
+    return g
+
+
+# (job 2, S1-a: the Keep's light split on a round keep) each course in three sectors cut at its own block joints (so
+# the tone steps follow the masonry, staggered course by course): the left blocks lit, the front ones a step down, the
+# right ones in the core shadow; and the courses in three groups bottom up as the Longbow Tower's (the upper two lit,
+# a core shadow toward the plinth). Rows bottom up, each (lit, mid, shadow), the groups and sectors 14-20 levels apart.
+CK_TONES = (("#AEACA4", "#9A9890", "#828078"), ("#B4B2AA", "#A09E96", "#88867E"),
+            ("#C0BEB6", "#ACAAA2", "#94928A"), ("#C6C4BC", "#B2B0A8", "#9A9890"),
+            ("#D4D2CA", "#C0BEB6", "#A8A69E"), ("#DAD8D0", "#C6C4BC", "#AEACA4"))
+CK_JOINT = ("#8D8A82", "#928F87", "#9C9990", "#A29F96", "#ABA89F", "#B0ADA4")
+CK_CORBEL = "#D2CFC4"
+CK_SLOT = "#4A4642"
+
+
 def _crossbow_keep(f):
     # a round keep in courses, a battered plinth, arrow slits, a team shield with a parchment cross-bolt
     f.add(Geo().lathe([(15.0, 0), (14.0, 6.0), (13.0, 8.0), (0, 8.0)], (0, 0, 0), (0, 0, 8.0), segs=28),
@@ -324,25 +418,30 @@ def _crossbow_keep(f):
     for r in range(rows):
         za = 8.0 + r * 8.0
         st = [4, 4, 3, 3, 2, 2][r]   # the top two courses fall at stage 2, the next two at 3 (the platform follows)
+        # the course's joints round its near half (world wave B), staggered course by course; the sectors' cuts at the
+        # second and fourth joints (job 2)
+        joints_a = [math.pi * (1.1 + (i + (0.5 if r % 2 else 0.0)) * 0.16) for i in range(5)]
+        cuts = (math.pi * 0.5, joints_a[2], joints_a[4], math.pi * 2.5)
 
         def make_(fallen, za=za, r=r):
             if not fallen:
-                g = Geo().lathe([(12.4 - 0.15 * r, 0), (12.6 - 0.15 * r, 0.6), (12.6 - 0.15 * r, 7.4), (12.4 - 0.15 * r, 8.0)],
-                                (0, 0, za), (0, 0, za + 8.0), segs=28)
-                return g, STONE if r % 2 else STONE_LT
+                return None, None
             g = Geo()
             for k in range(3):
                 rock(g, (16 + k * 6, -6 + k * 6, 2.2), (4.0, 3.4, 2.4), seed=60 + r * 3 + k, jag=0.15)
             return g, STONE_DK
-        f.breakable(make_, st)
+        # (the standing ring in its three sectors on the same frames as the shipped ring; the fallen stones as before)
+        for si in range(3):
+            f.add(_ck_sector(r, za, cuts[si], cuts[si + 1]), CK_TONES[r][si], "body", 0, min(3, st - 1))
+        if st <= 3:
+            g, fill = make_(True)
+            f.add(g, fill, "body", st, 3)
         g = Geo().lathe([(12.7, -0.25), (12.9, 0), (12.7, 0.25)], (0, 0, za + 8.0), (0, 0, za + 8.05), segs=28)
-        # (world wave B) the joints between the course's blocks round its near half, staggered course by course
         rr = 12.75 - 0.15 * r
-        for i in range(5):
-            a = math.pi * (1.1 + (i + (0.5 if r % 2 else 0.0)) * 0.16)
+        for a in joints_a[1:]:                     # (job 2: four a course, the far left one dropped)
             g.capsule((rr * math.cos(a), rr * math.sin(a), za + 0.7), (rr * math.cos(a), rr * math.sin(a), za + 7.3),
-                      0.42)
-        f.add(g, MORTAR, "body", 0, min(3, st - 1), outline=0)
+                      0.36)
+        f.add(g, CK_JOINT[r], "body", 0, min(3, st - 1), outline=0)    # (job 2: soft steps, not dark mortar lines)
     for z, last in ((22.0, 2), (42.0, 1)):
         f.add(Geo().blob((4.0, -11.6, z), (0.8, 0.8, 3.6), p=2.4), "#3A3632", "body", 0, last, outline=0)
     g = Geo().blob((-4.0, -12.4, 34.0), (5.4, 1.4, 6.4), p=2.6, taper=(0.4, 1.0))
@@ -356,6 +455,17 @@ def _crossbow_keep(f):
     # a stone platform at z 56 with a projecting wooden hoarding
     f.add(Geo().lathe([(13.0, 0), (15.0, 2.0), (15.0, 4.0), (0, 4.0)], (0, 0, 52.0), (0, 0, 56.0), segs=28),
           STONE_LT, "body", 0, 1)
+    # (job 2, S1-a: a new shape at game scale) machicolations under the platform's lip: stepped corbels in the lit
+    # stone over dark slots, a 5 lu band that reads dark under the lit rim (inside the platform's outline)
+    g = Geo().lathe([(12.05, 0), (12.25, 0.3), (12.25, 4.9), (12.05, 5.2)], (0, 0, 47.2), (0, 0, 52.4), segs=40)
+    f.rig.part(f.group("body", 0, 1), g, CK_SLOT, outline=0, highlight=False)
+    g = Geo()
+    for i in range(8):
+        a = math.pi * (1.06 + i * 0.88 / 7)
+        d = math.degrees(a)
+        box(g, (13.3 * math.cos(a), 13.3 * math.sin(a), 50.4), (1.5, 1.3, 1.9), p=5, cuts=2, rot=(0, 0, d))
+        box(g, (12.6 * math.cos(a), 12.6 * math.sin(a), 47.9), (0.9, 1.1, 0.8), p=5, cuts=2, rot=(0, 0, d))
+    f.add(g, CK_CORBEL, "body", 0, 1, outline=0.3)
     f.add(Geo().blob((2, 0, 41.0), (14, 13, 2.2), p=4.0, rot=(0, 6, 0)), WOOD, "body", 2, 2)
     f.add(Geo().blob((3, 0, 25.0), (13, 12, 2.0), p=4.0, rot=(0, -9, 0)), WOOD_DK, "body", 3, 3)
     # crenellated parapet over the crew (front family), team pennons on the merlons
@@ -386,18 +496,37 @@ CROSSBOW_KEEP = make("crossbow_keep", "Crossbow Keep", AGE, "tower", _crossbow_k
                      yaw=-14.0, crew=dict(visualId="unit.crossbowman", at=(1.5, 0.0, 58.2), scale=0.6))
 # World wave B (the detail standard): the joints of the courses' blocks, the team shield in two tones, the flag's hems
 CK_KINDS = {STONE: "stone", STONE_LT: "stone", STONE_DK: "stone", OAK: "wood", WOOD: "wood", WOOD_DK: "wood",
-            "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth"}
+            "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth", CK_CORBEL: "stone",
+            **{c: "stone" for row in CK_TONES for c in row}, **{c: "stone" for c in CK_JOINT}}
 KW.banner_hems(CROSSBOW_KEEP, (-9.0, 9.0, 57.5), 40.0, 16.0, 10.6)   # (10.6 wide: outline v4 took 0.6 points)
 LW.opt_in(CROSSBOW_KEEP, CK_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # =================================================================================== Levy Camp (camp)
+# (job 2, S1-a: the canvas's lit side against its shadow side) the tent's canvas wall in three sectors, the left lit,
+# the front a step down, the right (toward the cook fire and the door) in shadow, about 20 levels apart; the seams in
+# each sector's own shade
+LC_CANVAS = ("#ECE3CC", "#C9BEA6", "#A2977F")
+LC_SEAM = ("#D0C7AF", "#B0A58D", "#8C826D")
+LC_CUTS = (math.pi * 0.5, math.pi * 1.36, math.pi * 1.7, math.pi * 2.5)
+BARREL = "#5A4A3E"
+HOOP_LT = "#D9CDB0"
+
+
+def _lc_wall(r, z1, lo, hi):
+    """The canvas wall's sector between the angles lo and hi (pi..2*pi the near half, screen left to right)."""
+    g = Geo().lathe([(r, 0), (r, z1)], (0, 0, 0), (0, 0, z1), segs=56)
+    g.clip((0, 0, z1 / 2), (math.sin(lo), -math.cos(lo), 0.0))
+    g.clip((0, 0, z1 / 2), (-math.sin(hi), math.cos(hi), 0.0))
+    return g
+
+
 def _levy_camp(f):
     # a striped bell tent: a cone roof in team and parchment stripes, a wall, a scalloped team valance
     def tent(lo, hi, sag=0.0, k_=1.0):
         # (world wave B: `k_` widens the roof, the stripes and the valance: the sagging roof of stage 2 slumps out)
-        g = Geo().lathe([(20.0, 0), (20.0, 20.0 - sag)], (0, 0, 0), (0, 0, 20.0 - sag), segs=28)
-        f.add(g, CANVAS, "body", lo, hi)
+        for si in range(3):
+            f.add(_lc_wall(20.0, 20.0 - sag, LC_CUTS[si], LC_CUTS[si + 1]), LC_CANVAS[si], "body", lo, hi)
         g = Geo().lathe([(23.0 * k_, 0), (14.0 * k_, 16.0), (5.0 * k_, 30.0 - sag), (0, 34.0 - sag)], (0, 0, 20.0 - sag),
                         (0, 0, 54.0 - 2 * sag), segs=28)
         f.add(g, None, "body", lo, hi, team=True)
@@ -412,12 +541,14 @@ def _levy_camp(f):
             a = k * 2 * math.pi / 14
             g.blob((math.cos(a) * 23.2 * k_, math.sin(a) * 23.2 * k_, 18.6 - sag), (3.6, 3.6, 2.6), p=2.0)
         look.team_part(f.rig, f.group("body", lo, hi), g, outline=0.4)
-        g = Geo()             # (world wave B) seams down the canvas wall's near half
+        gs = [Geo(), Geo(), Geo()]    # (world wave B) seams down the canvas wall's near half (job 2: in its sector's shade)
         for k in range(5):
             a = math.pi * (1.12 + k * 0.19)
-            g.capsule((math.cos(a) * 20.15, math.sin(a) * 20.15, 0.6), (math.cos(a) * 20.15, math.sin(a) * 20.15,
-                                                                          15.6 - sag), 0.42)
-        f.add(g, "#BDB29A", "body", lo, hi, outline=0)
+            si = 0 if a < LC_CUTS[1] else (1 if a < LC_CUTS[2] else 2)
+            gs[si].capsule((math.cos(a) * 20.15, math.sin(a) * 20.15, 0.6), (math.cos(a) * 20.15, math.sin(a) * 20.15,
+                                                                              15.6 - sag), 0.42)
+        for si, g in enumerate(gs):
+            f.add(g, LC_SEAM[si], "body", lo, hi, outline=0)
     tent(0, 1, k_=1.04)            # (the shipped v3 line round the left guy rope was team-coloured: 1.8 points)
     tent(2, 2, sag=5.0, k_=1.08)
     g = Geo().lathe([(21.0, 0), (21.0, 10.0), (12.0, 18.0), (0, 20.0)], (0, 0, 0), (0, 0, 20.0), segs=28)
@@ -436,6 +567,19 @@ def _levy_camp(f):
         a = math.radians(-150 + 60 * k)
         g.capsule((math.cos(a) * 22.0, math.sin(a) * 22.0, 19.0), (math.cos(a) * 34.0, math.sin(a) * 30.0, 0.5), 0.5)
     f.add(g, ROPE, "body", 0, 2, outline=0.3)
+    # (job 2, S1-a: a new shape at game scale) a dark water barrel with pale hoops in front of the lit canvas, dark on
+    # light (7 lu across; inside the camp's frame: its foot stays above the front peg's)
+    bx, by = -8.0, -24.0
+    f.add(Geo().lathe([(3.2, 0), (3.7, 3.8), (3.2, 7.6), (0, 7.6)], (bx, by, 0), (bx, by, 7.6), segs=20), BARREL,
+          "body", 0, 3)
+    g = Geo()
+    for z in (1.4, 6.1):
+        g.lathe([(3.45, -0.65), (3.85, 0.0), (3.45, 0.65)], (bx, by, z), (bx, by, z + 0.05), segs=20)
+    f.add(g, HOOP_LT, "body", 0, 3, outline=0.3)
+    # (a band painted in the side's colour between the hoops: the barrel's new silhouette cost the first body frame
+    # 0.6 points of team share, and the band pays it back)
+    g = Geo().lathe([(3.55, -1.15), (3.86, -0.9), (3.86, 0.9), (3.55, 1.15)], (bx, by, 3.75), (bx, by, 3.8), segs=20)
+    f.add(g, None, "body", 0, 3, team=True, outline=0.3)
     g = Geo()
     for k in range(5):
         a = math.radians(-150 + 60 * k)
@@ -478,12 +622,17 @@ LEVY_CAMP = make("levy_camp", "Levy Camp", AGE, "camp", _levy_camp, canvas=(300,
 # wall, pegs at the guy ropes' feet, the flag's hems; the parchment stripes kept
 LC_KINDS = {CANVAS: "cloth", "#BDB29A": "cloth", PARCH: "cloth", OAK: "wood", WOOD: "wood", ROPE: "leather",
             STONE_DK: "stone", ASH: "stone", IRON: "iron", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather",
-            "team": "cloth"}
+            "team": "cloth", BARREL: "wood", HOOP_LT: "wood", **{c: "cloth" for c in LC_CANVAS + LC_SEAM}}
 KW.banner_hems(LEVY_CAMP, (-26.0, -20.0, 0.0), 74.0, 20.0, 10.0)
 LW.opt_in(LEVY_CAMP, LC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)     # (team-heavy: highlight at most 1.6)
 
 
 # ==================================================================================== Wolf Pits (trap)
+POINT = "#E8DEC6"             # (job 2, S1-b) the stakes' bleached points, the trap's sign
+HURDLE_DK = "#55473A"
+HURDLE_WITHY = "#806C56"
+
+
 def _wolf_pits(f):
     rim = Geo().lathe([(14.0, 0), (17.0, 1.6), (15.4, 3.0), (12.0, 2.0)], (0, 0, 0), (0, 0, 3.0), segs=28, squash=(1.6, 1.0))
     f.add(rim, EARTH, "trap", 0, 3)
@@ -498,13 +647,16 @@ def _wolf_pits(f):
             if not broken or i % 2:
                 t.lathe([(1.0, 0), (0, 3.6)], (x + 1.5, y, h), (x + 2.2, y, h + 3.4), segs=8)
         f.add(g, TIP, "trap", lo, hi, outline=0.4)
-        f.add(t, CHAR, "trap", lo, hi, outline=0.4)       # (world wave B: fire-hardened points, a dark step)
+        # (world wave B: fire-hardened points; job 2, S1-b: bleached pale, so the points are the trap's sign)
+        f.add(t, POINT, "trap", lo, hi, outline=0.4)
     spikes(0, 0)
     spikes(2, 2)
     spikes(3, 3, broken=True)
-    # armed: a woven wattle hurdle with a scatter of straw hides the pit
+    # armed: a woven wattle hurdle with a scatter of straw hides the pit (job 2, S1-b: the hurdle a dark step, so the
+    # pale stake points that pierce it read as the trap's one bold sign at game scale: a row of seven, 3.4 lu across
+    # and 7 lu tall; inside the trap frame's bounds)
     g = Geo().blob((0, 0, 2.6), (19.0, 11.0, 0.9), p=3.4)
-    f.add(g, WOOD, "trap", 1, 1)
+    f.add(g, WOOD_DK, "trap", 1, 1)
     g, w = Geo(), Geo()
     for k in range(7):
         x = -15 + k * 5.0
@@ -512,12 +664,17 @@ def _wolf_pits(f):
     for k in range(4):        # (world wave B) withies woven across the rods in a lighter tone
         y = -7.5 + k * 5.0
         w.capsule((-17.0, y, 3.9), (17.0, y + 0.6, 3.9), 0.75)
-    f.add(g, WOOD_DK, "trap", 1, 1, outline=0.3)
-    f.add(w, "#B49A78", "trap", 1, 1, outline=0.3)
+    f.add(g, HURDLE_DK, "trap", 1, 1, outline=0.3)
+    f.add(w, HURDLE_WITHY, "trap", 1, 1, outline=0.3)
     g = Geo()
-    for k in range(6):
-        g.blob((-12 + k * 5.0, ((k * 37) % 11) - 5.0, 3.8), (2.6, 1.6, 0.6), p=2.0)
-    f.add(g, "#CDBB92", "trap", 1, 1, outline=0.2)
+    for k in range(4):
+        g.blob((-12 + k * 8.0, ((k * 37) % 11) - 5.0, 3.8), (2.6, 1.6, 0.6), p=2.0)
+    f.add(g, "#B2A27C", "trap", 1, 1, outline=0.2)
+    g = Geo()
+    for i, (x, y) in enumerate(stakes):
+        xx = x + 1.2 + (0.8 if i % 2 else 0.0)          # (each between two rods)
+        g.lathe([(1.7, 0), (1.25, 2.2), (0, 7.0)], (xx, y * 0.85, 2.9), (xx + 0.9, y * 0.85, 9.9), segs=10)
+    f.add(g, POINT, "trap", 1, 1, outline=0.4)
     g = Geo()   # sprung: the hurdle snapped in two, its halves flung up
     g.blob((-9, -3, 7.0), (9.0, 6.0, 0.9), p=3.4, rot=(0, -30, 0))
     g.blob((9, 3, 7.0), (9.0, 6.0, 0.9), p=3.4, rot=(0, 30, 0))
@@ -537,11 +694,15 @@ WOLF_PITS = make("wolf_pits", "Wolf Pits", AGE, "trap", _wolf_pits, canvas=(200,
                  hit=(0, 6), material="wood", foot=28.0, yaw=-12.0)
 # World wave B (the detail standard): fire-hardened stake points, withies woven across the hurdle, the rag in two tones
 WP_KINDS = {EARTH: "leather", EARTH_DK: "leather", TIP: "wood", CHAR: "wood", WOOD: "wood", WOOD_DK: "wood",
-            "#B49A78": "wood", "#CDBB92": "fur", OAK: "wood", "team": "cloth"}
+            "#B49A78": "wood", "#CDBB92": "fur", OAK: "wood", "team": "cloth", POINT: "wood", HURDLE_DK: "wood",
+            HURDLE_WITHY: "wood", "#B2A27C": "fur"}
 LW.opt_in(WOLF_PITS, WP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # ================================================================================== Bear Snares (trap)
+STEEL_LT = "#B6BEC7"          # (job 2, S1-b) the armed jaws' lit steel, the trap's sign
+
+
 def _jaw(x, y, open_):
     """An iron jaw snare: a ring of teeth, open flat (two half rings) or snapped shut (upright)."""
     g = Geo()
@@ -568,14 +729,19 @@ def _bear_snares(f):
         f.add(_jaw(x, y, True), IRON_LT, "trap", 0, 0, finish="metal", outline=0.4)       # unarmed: open, showing
         f.add(_jaw(x, y, False), IRON_LT, "trap", 2, 2, finish="metal", outline=0.4)      # sprung: snapped up
         f.add(_jaw(x, y, i != 1), IRON, "trap", 3, 3, finish="metal", outline=0.4)       # spent: some shut, rusty
-    # armed: leaves and twigs hide the jaws
+    # armed: leaves and twigs hide the jaws' plates (job 2, S1-b: the open jaws' toothed rings show through in a lit
+    # steel, the trap's one bold sign at game scale: three pale rings of teeth, 10 lu across, light on the dark leaves
+    # and earth; the leaves lie round them and over their back halves)
+    for x, y in spots:
+        f.add(_jaw(x, y, True), STEEL_LT, "trap", 1, 1, finish="metal", outline=0.4)
     g = Geo()
-    for k in range(12):
-        g.blob((-16 + k * 3.0, ((k * 29) % 13) - 6.0, 2.0), (3.0, 2.4, 1.0), p=2.0)
+    for lx, ly in ((-14.0, 2.6), (-8.4, 3.2), (-3.0, 9.4), (3.6, 10.6), (9.4, 3.8), (14.8, 2.8), (-17.2, -2.4),
+                   (17.4, -0.6), (-4.4, -9.0), (5.0, -2.6)):   # (the outer two inside the shipped frame's width)
+        g.blob((lx, ly, 2.0), (3.0, 2.4, 1.0), p=2.0)
     f.add(g, LEAF, "trap", 1, 1)
     g = Geo()
-    for k in range(6):
-        g.blob((-13 + k * 5.2, ((k * 17) % 9) - 4.0, 2.6), (2.4, 1.8, 0.8), p=2.0)
+    for lx, ly in ((-11.2, 5.6), (0.0, 12.0), (12.6, 6.0), (6.4, -9.6), (-16.6, -7.0)):
+        g.blob((lx, ly, 2.6), (2.4, 1.8, 0.8), p=2.0)
     f.add(g, LEAF_DK, "trap", 1, 1, outline=0.3)
     # chains to a stake with a team rag (every frame). (World wave B: the whole marker 1 lu toward the snares, MX: the
     # detail standard's team highlight over the rag's tip widened the trap frames by 3 px, and the HD sheet's packing
@@ -602,7 +768,7 @@ BEAR_SNARES = make("bear_snares", "Bear Snares", AGE, "trap", _bear_snares, canv
 # World wave B (the detail standard): the rag in two tones, an iron ring on the stake; the jaws and leaves keep their
 # shapes and take the lifts
 BS_KINDS = {EARTH: "leather", IRON: "iron", IRON_LT: "iron", LEAF: "fur", LEAF_DK: "fur", OAK: "wood",
-            "team": "cloth"}
+            "team": "cloth", STEEL_LT: "iron"}
 LW.opt_in(BEAR_SNARES, BS_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
