@@ -294,3 +294,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   First Annika dilemma; the next two dilemmas decide the Annika vs Steve comparison.
 - 2026-12-07 evening: DV20 119 reach in 10 h, 58 % skip (best of the three Annika posts); DV22 111 at 26 h;
   DV21 24. Followers 161. No plan change.
+- 2026-12-08: DV23 (all at once or one by one: 6 Hoplites vs the Hydra, packed win with 1 left, spread lose and the
+  Hydra lives on 4 %; Annika) posted 18:39 UTC. Second Annika dilemma.
