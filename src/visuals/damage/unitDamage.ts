@@ -83,16 +83,21 @@ class PartNode {
 const KIT_BAKES = new WeakMap<PartBaker, Promise<void>>();
 const KIT_DONE = new WeakSet<PartBaker>();
 
-/** The browser's idle callback with the time left in it (ms), else a timer with a fixed slice. */
+/**
+ * The browser's idle callback with the time left in it (ms), else a timer with a fixed slice. A callback run at its
+ * timeout has no idle time left by its own count (a page that draws every frame, as a battle does on a busy device,
+ * leaves none): it gets the fixed slice too, so the kit bakes a slice's worth of parts every 500 ms, not one part
+ * (RUNTIME job 3: one part a callback left the kit unbaked for more than half a minute, and every battle opened meanwhile
+ * waited out `DAMAGE_BUNDLE_WAIT_MS` for it, a Restart too).
+ */
 function whenIdle(fn: (left: () => number) => void): void {
-  const ric = (globalThis as { requestIdleCallback?: (cb: (d: { timeRemaining(): number }) => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  if (ric) ric((d) => fn(() => d.timeRemaining()), { timeout: 500 });
-  else {
-    setTimeout(() => {
-      const t0 = Date.now();
-      fn(() => KIT_SLICE_MS - (Date.now() - t0));
-    }, 16);
-  }
+  const ric = (globalThis as { requestIdleCallback?: (cb: (d: { timeRemaining(): number; didTimeout?: boolean }) => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  const slice = (): void => {
+    const t0 = Date.now();
+    fn(() => KIT_SLICE_MS - (Date.now() - t0));
+  };
+  if (ric) ric((d) => (d.didTimeout === true ? slice() : fn(() => d.timeRemaining())), { timeout: 500 });
+  else setTimeout(slice, 16);
 }
 
 /** At most this long of baking in one idle slice (ms). */

@@ -168,6 +168,38 @@ describe('the kit bakes ahead of the battle (W0: no part bakes and no page uploa
     }
   });
 
+  it('on a page that draws every frame (no idle time, each idle callback runs at its timeout) a callback still bakes a slice of parts, not one (RUNTIME job 3)', async () => {
+    vi.useFakeTimers();
+    const callbacks: number[] = [];
+    // Chromium with a battle on screen: an idle callback runs at its timeout only, with no time left by its own count
+    vi.stubGlobal('requestIdleCallback', (cb: (d: { didTimeout: boolean; timeRemaining(): number }) => void, o?: { timeout?: number }) => {
+      callbacks.push(o?.timeout ?? 0);
+      return setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 0 }), o?.timeout ?? 0);
+    });
+    try {
+      const got: string[] = [];
+      // each bake takes 1 ms: a slice of KIT_SLICE_MS (8 ms) bakes 7
+      const bake = (p: { id?: string }): void => {
+        got.push(p.id ?? '?');
+        vi.setSystemTime(Date.now() + 1);
+      };
+      const baker = { enabled: true, has: (p: { id?: string }) => got.includes(p.id ?? '?'), get: bake, flushAll: () => undefined } as unknown as PartBaker;
+      expect(bakeDamageKit(baker)).not.toBeNull();
+      const n = damageKitParts().length;
+      const slices = Math.ceil(n / 7);
+      // every callback at the 500 ms timeout
+      expect(callbacks[0]).toBe(500);
+      await vi.advanceTimersByTimeAsync(500 * slices + 100);
+      // one part a callback would have baked `slices + 1` parts by now, and would take n callbacks (minutes)
+      expect(got.length).toBe(n);
+      expect(callbacks.length).toBeLessThanOrEqual(slices + 1);
+      expect(bakeDamageKit(baker)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+
   it("the baker: parts baked ahead leave their page to the batch's last upload, and a view that gets one has it uploaded", () => {
     vi.stubGlobal('Path2D', class {
       addPath(): void {}
