@@ -11,12 +11,25 @@ go on while a run waits for the lock. Boards: `S/world-a/j2/`.
 
 | Step | State | Commit |
 |---|---|---|
-| Batch 1: the eight kept-look props (S1-a, S1-b) | modelled (cairn + dyed strip, pedestal + arms, drum, display, planet + bands, team-dark knot, barbute + plume); render queued | - |
-| Batch 2: the other S1-b shapes and the lifts (sign, moon, pup + saucer, toadstools, granite ball, plate, cup mouth, chrome ring, amber shards) | modelled; render after batch 1 | - |
-| Atlas budget | to plan on the first full render (89,620 B of 92,160 now) | - |
-| Nit 3, the code flocks 100 lu lower | code in, to capture (phone, desktop, every age) and test | - |
-| Nit 4, Home's and the War Path's birds | gull-wing frames for crows, gulls and pigeons in, to capture and test | - |
-| Nits 1, 2, 5 | to do | - |
+| Batch A: the three team banners and the hide banner (S1-a, S1-b) | installed with the atlas; look_world against 9183c2c passes | (this commit) |
+| Batch B: the star walker, the tusks, the knight helm, the shield rack | rendered (run 2), all checks pass; to install | - |
+| Batch C: the gas lamp, the star trophy, the potted cactus, the fern | rendered, pass; to install | - |
+| Batch D: the lion, the owl, the cup, the plasma brazier, the crystal flower, the knight statue, the topiary | rendered, pass; to install | - |
+| Atlas budget | `alpha_quality` 80 (was 90) at quality 90: 89,620 -> 81,984 B on the installed props, 90,244 B with all 18 new ones (of 92,160) | (this commit) |
+| Nit 3, the code flocks 100 lu lower | committed; in-app captures to do | 563ca84 |
+| Nit 4, Home's and the War Path's birds | committed; captures to do | 563ca84 |
+| Nit 1, the Stone base's strata lips | rendered (run 2), all checks pass; to look at and install | - |
+| Nit 2, Glacier Valley's crevasses | rendered (run 2), six staggered cracks; to look at, install, checks.json, frame time | - |
+| Nit 5, the two big skin sheets | measured: no gain without loss (below); left as they are | - |
+
+**Nit 5 (the Bone Lodge's 85 KiB and the Acropolis's 77 KiB sheets).** The sheets are Pillow FASTOCTREE PNG8 (256
+colours, no dither, `optimize=True`). Re-encoding the installed sheets from their own colours (`S/world-a/j2`, a
+Python check, no Blender): 256 colours 86.0 / 78.4 KB; 192 colours 86.4 / 78.0 KB (mean error 0.1 levels); 128
+colours 84.1 / 75.6 KB (p99 error 12-14 levels: visible banding on the bone and marble); 96 colours 81.5 / 73.0 KB
+(p99 18-20 levels). Dithering only adds bytes. A lossless palette reorder (by frequency, pixels checked equal) saves
+0.6-1.2 KB (1-1.4%), not worth new files, and no lossless PNG optimizer is installed (none may be). The bytes are in the texture, not in the palette, so no palette or
+dither setting brings either sheet near 65 KiB without a visible loss; both stay as they are (within the 100 KB
+budget).
 
 Brief: `docs/art-round/world-a.md`; shared rules: `docs/art-round/COMMON.md`. Worktree `S/wt-world-a` (branch
 `world-a`), scratch `S/world-a/`, lock tag `WORLD-A`, ports 8167-8169, `AGEBORN_LOOK_REF=9183c2c`.

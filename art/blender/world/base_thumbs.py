@@ -274,7 +274,9 @@ def build_decorations(out_dir):
     q = 90
     while True:
         buf = io.BytesIO()
-        atlas.save(buf, "WEBP", quality=q, alpha_quality=90, method=6)
+        # (world wave A part 2, job 2: the alpha at 80 instead of 90 saves 7.6 KB on the 24 props, 8.5%, for 0.23 levels
+        # of mean alpha error and 1 level at p99, where a lower colour quality saves as much for visible loss)
+        atlas.save(buf, "WEBP", quality=q, alpha_quality=80, method=6)
         if buf.tell() <= DECO_BUDGET * len(ids) / 24 or q <= 60:
             break
         q -= 4
