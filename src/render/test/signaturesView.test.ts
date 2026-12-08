@@ -198,6 +198,20 @@ describe('signatures in the battle view: drop-1 content', () => {
     s.view.destroy();
   });
 
+  it('the Firing Line\'s front member kneels and the Square levels its bayonets (built in drop 1, on in drop 2)', () => {
+    const s = setup({ hooks: true });
+    runTo(s, 3);
+    s.view.onEvents([
+      { tick: 3, e: 'formed', side: 0, kind: 'firingLine', ids: [4, 1] },
+      { tick: 3, e: 'formed', side: 1, kind: 'square', ids: [6, 3] },
+    ]);
+    frames(s, 2);
+    expect(s.art.views.get('unit.tuskback')?.poses.at(-1)?.stand).toBe('kneel_fire');
+    expect(s.art.views.get('unit.pebbler')?.poses.at(-1)?.stand).toBe('square');
+    expect(s.art.views.get('unit.belly_bowman')?.poses.at(-1)?.stand).toBe('square');
+    s.view.destroy();
+  });
+
   it('a raider ducks and weaves past the shooter for 200 ms, then runs on its row', () => {
     const s = setup();
     runTo(s, 3);

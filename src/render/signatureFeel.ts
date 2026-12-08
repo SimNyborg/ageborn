@@ -545,10 +545,14 @@ export class SignatureOverlay {
       let stand: string | null = null;
       let move: string | null = null;
       const role: FormationRole | undefined = u.def?.formation;
-      const f = role ? this.state.formationOf(u.id) : null;
+      // the sim names the members (`formed`): the formation is read for every unit (an index, not a scan)
+      const f = this.state.formations.size > 0 ? this.state.formationOf(u.id) : null;
       if (abilityOf(u.def, 'cover')) stand = t.coverPose;
       if (f && role === 'reach' && f.kind === 'phalanx') stand = t.setPose[u.def?.id ?? ''] ?? 'spear_set';
       if (f && (role === 'cover' || role === 'shove') && (f.kind === 'phalanx' || f.kind === 'shieldWall')) stand = t.coverPose;
+      // the Firing Line's front member kneels to fire; the Square levels its bayonets (A18.17.5; on in drop 2)
+      if (f && f.kind === 'firingLine' && f.ids[0] === u.id) stand = 'kneel_fire';
+      if (f && f.kind === 'square') stand = 'square';
       const charging = this.state.charging.has(u.id);
       if (charging) move = 'charge';
       // the Legion's shell (item 45 4.1): each closed legionary holds its role's shield and shuffles under it
