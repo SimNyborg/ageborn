@@ -79,6 +79,43 @@ than 140 MB of room under 600 MB.
 - **Proof that the 1x sheets did not change:** `git diff --name-status b74a86e -- public/art` lists only added
   `*.hd.png` and `*.hd.json` files.
 
+## 3. Rendered and installed
+
+- **From earlier renders** (`render_hd.py from`, no Blender): every render folder of WORLD-A, B and C whose 1x sheet is
+  byte for byte the installed one gave its HD sheet: the 24 decorations, the bases of Stone, Medieval, Gunpowder,
+  Industrial and Modern, the 12 Medieval, Gunpowder, Industrial and Modern skins, and the 24 Medieval, Gunpowder,
+  Industrial and Modern turrets (`S/hd/from/*.json`, `*.log`).
+- **Rendered by Track HD** (`render_hd.py render` through `blender_run.sh HD`, one slot, 2 threads; 30-70 s a turret,
+  70-120 s a base): the bases of Bronze, Future and Cosmic, the Stone, Bronze, Future and Cosmic turrets, and the Stone,
+  Bronze, Future and Cosmic skins (`S/hd/render/b1/<item>/`, log `S/hd/logs/render-b1.log`). Every render reproduced
+  the installed 1x sheet byte for byte (Arc Coil's JSON adds later-pipeline meta keys; its installed meta ships).
+- **Every turret,** not only the starters: memory allows it (section 1). `net_caster` and `polybolos` have HD sheets
+  but the game does not draw their sheets yet (see "Findings").
+
+## 4. The runtime
+
+- **Selection** (`src/visuals/worldHd.ts`): `wantsWorldHd` (a dense screen by the unit sheets' rule, outside Lite, not
+  on a device that reports under 4 GB); `worldHdSource` / `worldHdBytes` from the generated size table
+  (`worldHdSheets.gen.ts`), so a sheet without an HD sheet never asks for one.
+- **Holds** (`WorldAtlas.hdLink`): one hold per view; the first loads the HD sheet once `hdGate` lets it (the atlas
+  tier's `unitLoadsSettled`: no unit sheet in flight, at most `WORLD_HD_WAIT_MS` 8 s), hands it to the releaser, and
+  makes it drawable once uploaded (its decoded copy closed then, as the unit sheets'); the last hold to go disposes of
+  it; a load that lands after its last hold went is disposed of at once; the battle's release of passed ages never
+  takes an HD sheet from under a view; a failed load is asked for again after `WORLD_RETRY_MS`.
+- **Turrets** (`AtlasTurretView`): the 1x sheet until the HD one can be drawn, then at once in the air of the build
+  drop or before a Modernise's light opens, else a 360 ms cross-fade (the 1x frames fade out over the HD ones in step);
+  Lite goes back to the 1x sheet and lets go; destroy releases.
+- **Bases** (`AtlasBaseView`): the same with a 420 ms cross-fade, never in the middle of an evolve, a skin's bloom or
+  the collapse; the build-up of an evolve asks for the next age's HD sheet so the new body assembles in HD; the passed
+  age's HD hold goes once its shards are gone (the drop-back); a skin model that lands takes its own HD sheet; the
+  collapse cuts its pieces along the 1x sheet's outline (which keeps its decoded copy) and draws them from the HD sheet.
+- **Memory:** the memory hook counts the HD sheets as their own kind (`worldHd`); the governor plans the unit sheets
+  with `unitSheetBudget(320 MB, world HD held)`: 48 MB of room (`WORLD_HD_ROOM_BYTES`), anything above it comes out of
+  the unit sheets' budget.
+- **Menus keep 1x:** the card showcase and the Customize diorama draw on WebGL contexts of their own, which can only
+  upload a sheet from its decoded copy; their views (and the capsule show's, whose lease is the same) take no HD hold
+  while a `showcaseLease` lives (`WorldAtlas.openStage`).
+
 ## Tools (scratch)
 
 - `S/hd/bin/build.sh <tree> <dist>`, `serve.sh start NAME:PORT | stop NAME` (ports 8182-8184, stopped by PID),
