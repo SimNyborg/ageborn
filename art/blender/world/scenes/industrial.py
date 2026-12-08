@@ -634,7 +634,7 @@ def _shimmer(i):
 
 
 def vg_props():
-    hawk = fauna.bird(body="#6A5446", wing="#5A463A", belly="#9A8470", beak="#D8B060", span=15, size=1.2)
+    hawk = fauna.bird_v(body="#7A6456", wing="#5A463A", tip="#3E3028", span=32, size=1.2)   # world wave C: the gull-wing M
     fx, fy, fz, drop = VG_FALL
     fall = [round(fx, 1), -round((fz - drop * 0.5) * math.cos(VG_FAR_E) + (fy - 30) * math.sin(VG_FAR_E), 1)]
     ring = [[i * 2.5, round(470 + 100 * math.cos(math.pi * i / 3)), round(-268 + 18 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
@@ -643,7 +643,7 @@ def vg_props():
         Prop("loco", "far", fauna.steam_loco(size=1.25), [{"rod0": {"show": True}}, {"rod1": {"show": True}}], (64, 40, 3), VG_DECK_Y),
         Prop("tender", "far", fauna.tender(size=1.25), [{}], (30, 28, 3), VG_DECK_Y),
         Prop("coach", "far", fauna.train_car(body="#6A4A44", roof="#45494F", size=1.25, length=22), [{}], (40, 26, 3), VG_DECK_Y),
-        Prop("hawk", "far", hawk, [fauna.bird_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
+        Prop("hawk", "far", hawk, [fauna.bird_v_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
         PaintedProp("sheen", "far", _shimmer, 3, ax=0.5, ay=0.5),
     ]
     sprites = [
@@ -908,12 +908,12 @@ def zd_mid(st, P):
 def zd_props():
     mx, my, mh = ZD_MAST
     moored = scr((mx - 2, my - 2, ZD_FIELD_Z + mh - 6), ZD_FAR_E)
-    gull = fauna.bird(body="#E8E4DA", wing="#D6D2C8", belly="#F2EFE8", beak="#C8A060", span=12, size=0.9)
+    gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=0.9)   # world wave C: the gull-wing M
     ring = [[i * 2, round(980 + 90 * math.cos(math.pi * i / 3)), round(-200 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("moored", "far", _moored_airship, [{}], (240, 50, 40), moored[1]),
         Prop("ship", "far", fauna.airship(size=0.8, envelope="#D2CABA"), [{}], (120, 40, 30), ZD_DRIFT_Y),
-        Prop("gull", "far", gull, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         # the signature: the airship moored nose-on to the mast sways on its mooring

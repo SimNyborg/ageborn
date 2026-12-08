@@ -1,0 +1,1866 @@
+{
+ "in_world_phone": {
+  "query": "left=industrial&right=industrial&seed=91",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   179
+  ],
+  "every": 2,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_world_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=91",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_world_right_phone_stills": {
+  "query": "left=industrial&right=industrial&seed=92",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   121
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "mortar_pit"
+   ],
+   [
+    1,
+    1,
+    "gatling_gun"
+   ],
+   [
+    1,
+    2,
+    "mortar_pit"
+   ],
+   [
+    1,
+    3,
+    "gatling_gun"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    0,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    0,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "in_empty_phone_stills": {
+  "query": "left=industrial&right=industrial&seed=93",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "riveter",
+    300,
+    0
+   ],
+   [
+    0,
+    "carbineer",
+    280,
+    0
+   ]
+  ]
+ },
+ "in_empty_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=93",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "riveter",
+    300,
+    0
+   ],
+   [
+    0,
+    "carbineer",
+    280,
+    0
+   ]
+  ]
+ },
+ "in_crumble1_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=94",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    6000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "in_crumble_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=95",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "in_crumble3_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=96",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "in_rest_phone": {
+  "query": "left=industrial&right=industrial&seed=97",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   119
+  ],
+  "every": 6,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "boiler_mortar"
+   ],
+   [
+    0,
+    1,
+    "tesla_tower"
+   ],
+   [
+    0,
+    2,
+    "rivet_spitter"
+   ],
+   [
+    0,
+    3,
+    "steam_hammer"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sniper_nest",
+    0,
+    0
+   ],
+   [
+    0,
+    "recruiting_depot",
+    0,
+    1
+   ],
+   [
+    0,
+    "rail_barricade",
+    0,
+    2
+   ],
+   [
+    0,
+    "tripwire_charge",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_rest_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=97",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "boiler_mortar"
+   ],
+   [
+    0,
+    1,
+    "tesla_tower"
+   ],
+   [
+    0,
+    2,
+    "rivet_spitter"
+   ],
+   [
+    0,
+    3,
+    "steam_hammer"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sniper_nest",
+    0,
+    0
+   ],
+   [
+    0,
+    "recruiting_depot",
+    0,
+    1
+   ],
+   [
+    0,
+    "rail_barricade",
+    0,
+    2
+   ],
+   [
+    0,
+    "tripwire_charge",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_rest2_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=98",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "steam_hammer"
+   ],
+   [
+    0,
+    1,
+    "rivet_spitter"
+   ],
+   [
+    0,
+    2,
+    "tesla_tower"
+   ],
+   [
+    0,
+    3,
+    "boiler_mortar"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "tesla_pylon",
+    0,
+    0
+   ],
+   [
+    0,
+    "recruiting_depot",
+    0,
+    1
+   ],
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_rest_crumble_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=99",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "steam_hammer"
+   ],
+   [
+    0,
+    1,
+    "rivet_spitter"
+   ],
+   [
+    0,
+    2,
+    "tesla_tower"
+   ],
+   [
+    0,
+    3,
+    "boiler_mortar"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "rail_barricade",
+    0,
+    2
+   ],
+   [
+    0,
+    "tesla_pylon",
+    0,
+    0
+   ]
+  ],
+  "spawns": []
+ },
+ "md_world_phone": {
+  "query": "left=modern&right=modern&seed=101",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   179
+  ],
+  "every": 6,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "mg_nest"
+   ],
+   [
+    0,
+    3,
+    "flak_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ],
+   [
+    0,
+    "pillbox",
+    0,
+    0
+   ],
+   [
+    0,
+    "minefield",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "rifleman",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "trench_raider",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "tankette",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "md_world_desktop_stills": {
+  "query": "left=modern&right=modern&seed=101",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "mg_nest"
+   ],
+   [
+    0,
+    3,
+    "flak_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ],
+   [
+    0,
+    "pillbox",
+    0,
+    0
+   ],
+   [
+    0,
+    "minefield",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "rifleman",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "trench_raider",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "tankette",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "md_world_right_phone_stills": {
+  "query": "left=modern&right=modern&seed=102",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   121
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "flak_gun"
+   ],
+   [
+    1,
+    1,
+    "mg_nest"
+   ],
+   [
+    1,
+    2,
+    "flak_gun"
+   ],
+   [
+    1,
+    3,
+    "mg_nest"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "sandbag_bunker",
+    0,
+    2
+   ],
+   [
+    1,
+    "forward_base",
+    0,
+    1
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "rifleman",
+    1580,
+    30,
+    10
+   ],
+   [
+    0,
+    "trench_raider",
+    1530,
+    30,
+    10
+   ],
+   [
+    0,
+    "tankette",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "md_empty_phone_stills": {
+  "query": "left=modern&right=modern&seed=103",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ]
+  ],
+  "spawns": []
+ },
+ "md_empty_desktop_stills": {
+  "query": "left=modern&right=modern&seed=103",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ]
+  ],
+  "spawns": []
+ },
+ "md_crumble1_desktop_stills": {
+  "query": "left=modern&right=modern&seed=104",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    6000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "mg_nest"
+   ],
+   [
+    0,
+    3,
+    "flak_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ]
+  ],
+  "spawns": []
+ },
+ "md_crumble_desktop_stills": {
+  "query": "left=modern&right=modern&seed=105",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "mg_nest"
+   ],
+   [
+    0,
+    3,
+    "flak_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ]
+  ],
+  "spawns": []
+ },
+ "md_crumble3_desktop_stills": {
+  "query": "left=modern&right=modern&seed=106",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "mg_nest"
+   ],
+   [
+    0,
+    3,
+    "flak_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ]
+  ],
+  "spawns": []
+ },
+ "md_rest_phone": {
+  "query": "left=modern&right=modern&seed=107",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   119
+  ],
+  "every": 6,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "howitzer"
+   ],
+   [
+    0,
+    1,
+    "searchlight_sniper"
+   ],
+   [
+    0,
+    2,
+    "anti_tank_gun"
+   ],
+   [
+    0,
+    3,
+    "rocket_battery"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "pillbox",
+    0,
+    0
+   ],
+   [
+    0,
+    "forward_base",
+    0,
+    1
+   ],
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ],
+   [
+    0,
+    "wire_snare",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "rifleman",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "trench_raider",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "tankette",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "md_rest_desktop_stills": {
+  "query": "left=modern&right=modern&seed=107",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "howitzer"
+   ],
+   [
+    0,
+    1,
+    "searchlight_sniper"
+   ],
+   [
+    0,
+    2,
+    "anti_tank_gun"
+   ],
+   [
+    0,
+    3,
+    "rocket_battery"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "pillbox",
+    0,
+    0
+   ],
+   [
+    0,
+    "forward_base",
+    0,
+    1
+   ],
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ],
+   [
+    0,
+    "wire_snare",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "rifleman",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "trench_raider",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "tankette",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "md_rest2_desktop_stills": {
+  "query": "left=modern&right=modern&seed=108",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "rocket_battery"
+   ],
+   [
+    0,
+    1,
+    "anti_tank_gun"
+   ],
+   [
+    0,
+    2,
+    "searchlight_sniper"
+   ],
+   [
+    0,
+    3,
+    "howitzer"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "rifle_depot",
+    0,
+    1
+   ],
+   [
+    0,
+    "minefield",
+    0,
+    3
+   ],
+   [
+    0,
+    "sandbag_bunker",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "rifleman",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "trench_raider",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "tankette",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "rifleman",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "sc_modern_classic_phone": {
+  "query": "left=modern&right=modern&seed=111&scenes=game",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_modern_classic_desktop": {
+  "query": "left=modern&right=modern&seed=111&scenes=game",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_modern_desert_airbase_phone": {
+  "query": "left=modern&right=modern&seed=112&scene=desert_airbase&foeScene=desert_airbase",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_modern_desert_airbase_desktop": {
+  "query": "left=modern&right=modern&seed=112&scene=desert_airbase&foeScene=desert_airbase",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_modern_monsoon_river_phone": {
+  "query": "left=modern&right=modern&seed=113&scene=monsoon_river&foeScene=monsoon_river",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_modern_monsoon_river_desktop": {
+  "query": "left=modern&right=modern&seed=113&scene=monsoon_river&foeScene=monsoon_river",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_industrial_viaduct_gorge_phone": {
+  "query": "left=industrial&right=industrial&seed=114&scene=viaduct_gorge&foeScene=viaduct_gorge",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_industrial_viaduct_gorge_desktop": {
+  "query": "left=industrial&right=industrial&seed=114&scene=viaduct_gorge&foeScene=viaduct_gorge",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_industrial_zeppelin_docks_phone": {
+  "query": "left=industrial&right=industrial&seed=115&scene=zeppelin_docks&foeScene=zeppelin_docks",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_industrial_zeppelin_docks_desktop": {
+  "query": "left=industrial&right=industrial&seed=115&scene=zeppelin_docks&foeScene=zeppelin_docks",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ }
+}
