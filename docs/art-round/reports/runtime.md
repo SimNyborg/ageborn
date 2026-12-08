@@ -574,14 +574,16 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
 
 ### State
 
-- 22:25 UTC: all three items coded, unit-tested and measured: items 1 and 2 in batches A, B2 and B3, item 3 in
+- 22:35 UTC: all three items coded, unit-tested and measured: items 1 and 2 in batches A, B2, B3 and B4, item 3 in
   batches C and C2. Commits: 2ec7134 (item 1: the countdown after the view's first two frames), 84ed537 and fc37233
   (item 2: Graphics Auto's page verdict and severe drop), 1ce00c3 (item 1: the countdown steps on frames), c08892c
   (item 1: the start inside a frame on every path), 7cf7d8b (item 3: the class gem on tiny cards, its e2e test),
   11b6cfe (item 1: the countdown counts on the frames' own times, after batch B3).
-- Still to run (`S/runtime/j4/bin/chain-b4.sh`, waiting for the machine): batch B4 (11b6cfe against c08892c, after VS
-  above all) in the quiet lock, then the e2e specs in the e2e lock (`run-e2e.sh`: hud, ux, boot, flows, modes, live,
-  onboarding, memory).
+- Item 1 in short: "3" after VS 650-683 ms on the phone (head 234-250), as long as "2" and "1" in 11 of 13 countdowns
+  (head 1 of 16); the two left are the desktop after VS on 217-233 ms frames, where each step already lands on the
+  frame nearest its time.
+- Running: the e2e specs in the e2e lock (`S/runtime/j4/bin/run-e2e.sh` on f5241f9: hud, ux, boot, flows, modes,
+  live, onboarding, memory), then the full unit suite on the last tree.
 - Checks so far: the full unit suite on d0dfaed (merged with `main-ipy06f` 0667358) 351 files, 8413 tests pass (2
   skipped); on 11b6cfe the app suites (35 files, 345 tests); typecheck and lint clean.
 
@@ -698,10 +700,10 @@ data `runs/b3/`):
   session took each frame's time from when the Pixi ticker's callbacks ran (`performance.now`), not from the frame's
   own timestamp, and in the countdown's first frame after VS, right after the set-up frame, they ran late: the long
   animation frame entries show the rendering starting 26-43 ms after the frame's timestamp, behind a timer task.
-  Working back from the frames each step landed on, the countdown's start
-  was taken 10-100 ms after its frame's own time after VS (B2, B3), and within a few ms of it on a Restart. "3" was
-  then due that much later on the frames' own clock, which the reviewer's measure and the number's CSS animation both
-  use.
+  Working back from the frames each step landed on (`S/runtime/j4/bin/t0off.py`), the countdown's start
+  was taken at least 8-33 ms and up to 41-150 ms after its frame's own time in 4 of the 6 runs after VS (B2, B3; the
+  other two leave it open). "3" was then due that much later on the frames' own clock, which the reviewer's measure
+  and the number's CSS animation both use.
 - **The frames' own times** (11b6cfe): the ticker scheduler now gives each callback the frame's own time too (the
   browser's frame timestamp: Pixi's `lastTime` plus `elapsedMS` while its listeners run; `pixiHost.ts`
   `frameTime`), and `BattleSession.frameTiming` uses it, so the countdown counts on the frames' own clock. The
@@ -709,7 +711,37 @@ data `runs/b3/`):
   nothing in the sim, the replays or the ticks changes. Tests, fail before and pass after: `pixiHost.test.ts` (the
   frame's own time; the time the callbacks run when the ticker does not say), `session.test.ts` (`frameTiming` by the
   frames' own times), `controller.test.ts` (a frame whose callbacks ran 60 ms late: "2" 700 ms after "3", was 800).
-  Batch B4 measures it.
+
+Batch B4 (22:19-22:27, the quiet lock, no Blender slot held, load 2.4-4.4; c08892c against 11b6cfe, alternating; data
+`runs/b4/`):
+
+| Opening | Build | Runs | "3" / "2" / "1" (ms) | "3" / mean | Within 10 % |
+|---|---|---|---|---|---|
+| after VS, phone | c08892c | 3 | 700-834 / 533-816 / 600-717 | 0.99-1.33 | 1 of 3 |
+| after VS, phone | 11b6cfe | 3 | 650-683 / 684-767 / 650-734 | 0.92-0.98 | 3 of 3 |
+| after VS, desktop | c08892c | 2 | 766-783 / 650-667 / 650-666 | 1.17-1.18 | 0 of 2 |
+| after VS, desktop | 11b6cfe | 2 | 750-767 / 617-650 / 633-650 | 1.15-1.23 | 0 of 2 |
+| Restart, phone | c08892c | 3 | 684-717 / 683-716 / 683-717 | 0.97-1.05 | 3 of 3 |
+| Restart, phone | 11b6cfe | 3 | 683-700 / 700-717 / 683-733 | 0.94-1.00 | 3 of 3 |
+| Restart, desktop | c08892c | 3 | 700-717 / 666-700 / 683-750 | 1.01-1.04 | 3 of 3 |
+| Restart, desktop | 11b6cfe | 3 | 666-716 / 717-767 / 650-717 | 0.93-1.05 | 3 of 3 |
+| cold Quick Battle, phone | c08892c | 1 | 634 / 883 / 600 | 0.86 | 0 of 1 |
+| cold Quick Battle, phone | 11b6cfe | 1 | 650 / 784 / 650 | 0.91 | 1 of 1 |
+| cold Quick Battle, desktop | c08892c | 1 | 750 / 650 / 767 | 1.06 | 1 of 1 |
+| cold Quick Battle, desktop | 11b6cfe | 1 | 733 / 733 / 667 | 1.05 | 1 of 1 |
+
+- **After VS on the phone "3" is now as long as "2" and "1"**: 3 of 3 within 10 % (0.92-0.98), against 1 of 3 for
+  c08892c in the same batch (0.99-1.33, "3" up to 834 ms). Working back from the steps, 11b6cfe's countdown starts on
+  its frame's own time in every run after VS (each run's range holds 0), where c08892c's started 41-116 ms after it
+  in 2 of 3. With 11b6cfe 11 of 13 countdowns are within 10 % (c08892c 8 of 13; head 1 of 16 in batch B3).
+- **The two left are the desktop after VS, and they are the frames, not the timing**: the countdown's first second
+  there runs at High on 217-233 ms frames (this machine draws a 2560 x 1440 canvas in software), so a number can only
+  change every 217-233 ms. In each run "2" landed on the frame nearest its time, 50-67 ms after it (the frame before
+  was 166-184 ms early), "1" within 16 ms of its time, and "3" / mean comes out 1.15-1.23 because "2" is then that
+  much shorter. No step rule can do better on these frames; at 60 fps every step lands within 8 ms of its time
+  (controller.test.ts). On a phone that holds High there are no such frames; on one that does not, the battles after
+  the first start at Lite (item 2).
+- Every Restart, phone and desktop, stays within 10 % (6 of 6 per build), and the cold Quick Battle too.
 
 ### 2. The battle's heavy first seconds
 
