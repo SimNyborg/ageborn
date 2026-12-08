@@ -367,6 +367,8 @@ Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not
   then the screenshots (`run-shots.sh`, `shots.mjs`, capture lock). The capture lock went from REVIEW to WORLD-C (until
   about 18:18), so the batches start then. Unit checks on 12daa0f: the full suite 350 files, 8391 tests pass
   (340 s); integrity, visuals, render and app suites 126 files, 4712 pass; typecheck and lint clean.
+- 18:15 UTC: batches R (17:53-18:03) and F (18:03-18:11) done, below. The e2e specs run under the e2e lock from 18:13
+  (REVIEW's capture batch holds the capture lock until about 18:51 beside it); batch V and the screenshots follow.
 
 ### 1. Pause works during the art wait
 
@@ -425,4 +427,65 @@ session). The HUD even showed the Play icon ("Resume") then, as its model read e
   At CPU 1x the kit is then baked in one slice during the art wait (done 1.1 s after the ask, then its one upload); at
   CPU 4x it is done about 8 s after the ask (before: not within 30 s). Test: `src/visuals/test/damageFx.test.ts` (every
   callback at its timeout with no time left: before, 7 of 44 parts in 7 callbacks; after, all 44).
-- Measurements (batches R and F) follow below.
+
+#### The kit fix's cost in frames, and what a player saw (batch F; the orchestrator's two questions)
+
+`S/runtime/j3/bin/run-f.sh` (18:03-18:11, the quiet lock): `frames.mjs`, a cold page's first Quick Battle, CPU 4x,
+phone and desktop at DPR 2, 30 s from the ask; every animation frame on the page's clock, every idle callback (start,
+length, timed out), the kit's last upload (`flushAll`), the parts the battle baked on the spot (a part a view asked for
+that was not baked yet) and every page upload; the player's side trains a unit every 1.5 s, so the lane fights and
+units take marks. Head (4208d3e, the kit unfixed) against the fix, 3 runs each, alternating. Data
+`S/runtime/j3/frames/<vp>_<build>_f<n>/data.json`; tables by `table.py f`.
+
+| Build | Viewport | Kit baked (s from the ask) | Idle callbacks in 30 s (all at their timeout): kit work | Countdown frames: p50 / max ms; frames over 2x p50 | First 5 s of the battle: p50 / max; over 2x p50 | Damage parts baked on the spot | Page uploads: by views / at `flushAll` |
+|---|---|---|---|---|---|---|---|
+| head | phone | not in 30 s (3 of 3) | 55-56, one part each: 53-61 ms in all | 100-117 / 150; 0 | 50-83 / 467-550; 4, 5, 7 | 1-2 (`dmg.strip.cloth3` at 13.5-13.7 s, `cloth1`) | 6-7 / 0 |
+| fix | phone | 4.4-6.1 (in the countdown) | 10-12: 4-5 slices of 7-17 ms, then done; 44-55 ms in all | 117-133 / 183-267; 0 | 67 / 550-583; 4, 8, 5 | 0 | 3-4 / 2 |
+| head | desktop | not in 30 s (3 of 3) | 46-50, one part each: 49-86 ms in all | 233-283 / 333-383; 0 | 100-117 / 533-667; 3, 3, 4 | 2 | 6-8 / 0 |
+| fix | desktop | 4.1-7.3 (in the countdown; once at the start) | 10-11: 4-6 slices of 7-14 ms, then done; 40-57 ms in all | 233-283 / 317-433; 0 | 100-133 / 500-733; 2, 4, 4 | 0 | 3 / 2 |
+
+- **Frame time.** No frame of the countdown is longer than twice its run's median in any run, before or after (0 of
+  12). After the fix 2-4 countdown frames a run hold a kit slice: 100-433 ms against medians of 117-283 ms, within the
+  countdown's own spread. The long ones are long by their own work: the 267 ms phone frame (median 133) was a 176 ms
+  long animation frame whose rAF callbacks took 109 ms and a timer 29 ms, the slice 7 ms of it; the 217 ms one had rAF
+  work of 105 ms and a 9 ms slice. A slice at CPU 4x is 7-17 ms of main-thread time (the 8 ms budget is wall time; a
+  part can overrun it), one every 0.6-0.8 s, 4-6 in all; the `flushAll` (1-14 ms, two pages) once at the end, in the
+  countdown in 5 of 6 runs and in the battle's start frame in one (desktop: 733 ms; the start frame is 533-667 ms
+  without it). The first 5 s of the battle have as many frames over twice the median before (26 in 6 runs) as after
+  (27), and kit work fell into one of them after the start in 1 of 6 runs (a 133 ms frame, median 67). So no new hitch
+  shows; on this software-GL profile frames are 50-280 ms long whatever the kit does. For scale: Safari (no
+  `requestIdleCallback`) has always baked the kit in 8 ms slices every 16 ms; the fix gives a starved Chromium page one
+  such slice per 500 ms timeout.
+- **What a player saw.** Before the fix, Chromium battles showed complete damage: a mark or strip the kit had not baked
+  yet was baked on the spot the moment a unit first needed it (`PartNode.set`: `baker.get`, then the view's `flush`),
+  so the marks looked the same; but those first hits (13-17 s into the battle here: `dmg.strip.cloth3`,
+  `dmg.strip.cloth1`) baked mid-battle and each re-uploaded its 512 px atlas page, which is what the kit exists to
+  avoid (W0), and every battle's opening waited out the kit's 2 s bound, VS its 8 s bound (batch V below). After the
+  fix the same marks, baked before the clock starts and uploaded once (two pages at `flushAll`); nothing of the kit
+  bakes in the battle (0 on the spot).
+
+#### Restart measured (batch R)
+
+`S/runtime/j3/bin/run-r.sh` (17:53-18:03, the quiet lock, load 1.1-2.5): production builds by `vite preview`, a fresh
+context per run, CDP CPU 4x, no network throttle, phone 844 x 390 and desktop 1280 x 720 at DPR 2. Each run boots the
+game, opens a Quick Battle and restarts it three times the Restart button's way, each battle having run 5 s; times in s
+from each battle's ask. Builds: before job 1 (05148a9, `dist-before`), head (4208d3e: the pause fix, the kit unfixed),
+the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by `S/runtime/j3/bin/table.py r`; data
+`S/runtime/j3/runs/<vp>_<build>_r<n>/`.
+
+| Build | Viewport | First battle: art in | Restarts (6): art in = countdown "3" | Restarts: clock running | Unit files fetched on a Restart |
+|---|---|---|---|---|---|
+| before job 1 | phone | 2.71-2.74 | 2.07-2.25 | 4.54-4.79 | 0 |
+| before job 1 | desktop | 2.84-2.90 | 2.10-2.42 | 4.97-5.35 | 0 |
+| head | phone | 2.66-2.93 | 2.10-2.23 | 4.49-4.80 | 0 |
+| head | desktop | 2.68-3.15 | 2.13-2.40 | 5.05-5.28 | 0 |
+| kit fix | phone | 2.80-2.85 | **0.11-0.17** | **2.39-2.68** | 0 |
+| kit fix | desktop | 2.92-3.28 | **0.17-0.27** | **2.83-3.52** | 0 |
+
+- **A Restart now opens about 2 s sooner than before job 1**: its art is in 0.11-0.27 s after the ask (2.07-2.42 s
+  before, every one of them the kit's 2 s bound), and the clock runs once the 2.1 s countdown is over. The decks' hold
+  settles in 0.09-0.25 s in every build: nothing is fetched or decoded again.
+- **A cold page's first battle is unchanged** (art in 2.7-3.3 s in every build): at CPU 4x the kit is baked 4.1-5.8 s
+  after the ask, during the countdown, past its 2 s wait; the decks' hold itself takes 2.3-3.2 s there. Before the fix
+  the kit was baked only in the third Restart, 25-30 s after the first ask (one part a callback); after it, every
+  battle from the second on opens without waiting for it.
