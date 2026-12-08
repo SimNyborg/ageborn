@@ -421,13 +421,13 @@ def ch_props():
     pb = _scr((keep[0], keep[1], cz + 74 + 2.2 + 13), CH_FAR_E)
     wx, wy, wz, wr = CH_WHEEL
     wheel = _scr((wx, wy - 6, wz), CH_MID_E)
-    crow = fauna.bird(body="#3E3A40", wing="#2E2A32", beak="#4A4448", span=12, size=0.9)
+    crow = fauna.bird_v(body="#3E3A40", wing="#2E2A32", tip="#242026", span=26, size=0.9)   # world wave B: the gull-wing M
     ring = [[i * 2, round(cx - 30 + 90 * math.cos(math.pi * i / 3)), round(pa[1] - 30 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     swan_at = _scr((CH_POND[0] - 30, CH_POND[1] - 10, CH_POND[2] + 1.0), CH_MID_E)
     plist = [
         Prop("pen", "far", _pennant, [{f"p{f}": {"show": True}} for f in range(4)], (24, 22, 2), pa[1]),
         Prop("wheel", "mid", _wheel, [{"w": {"r": -15 * f}} for f in range(4)], (2 * wr + 10, 2 * wr + 6, 3), wheel[1]),
-        Prop("crow", "far", crow, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("crow", "far", crow, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
         Prop("swan", "mid", fauna.swans(), [{}], (40, 18, 3), swan_at[1]),
         Prop("cart", "mid", fauna.horse_cart(size=1.0), [dict(fauna.walk4_pose(f, swing=16, bob=0.6, head=2.0), wh={"r": -15 * f}) for f in range(4)],
              (90, 46, 3), CH_CART_Y),
@@ -674,12 +674,12 @@ def _fog(i):
 
 def mm_props():
     bell = _scr(MM_BELL, MM_FAR_E)
-    crow = fauna.bird(body="#3E3A40", wing="#2E2A32", beak="#4A4448", span=12, size=1.0)
+    crow = fauna.bird_v(body="#3E3A40", wing="#2E2A32", tip="#242026", span=26, size=1.0)   # world wave B: the gull-wing M
     bx = MM_BELL[0]
     ring = [[i * 2, round(bx + 80 * math.cos(math.pi * i / 3)), round(bell[1] - 46 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("bell", "far", _bell, [{"b": {"r": a}} for a in (0, 14, 0, -14)], (24, 4, 16), bell[1]),
-        Prop("crow", "far", crow, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("crow", "far", crow, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
         PaintedProp("fog", "far", lambda i: _fog(0), 1, ax=0.5, ay=0.9),
         PaintedProp("mist", "mid", lambda i: _fog(1), 1, ax=0.5, ay=0.9, ppl=1.0),
     ]
@@ -871,14 +871,14 @@ def ht_props():
     mx, my, mz, mh, mr = HT_MILL
     hub = _scr_m(kit.windmill_hub(mx, my, mz, mh, mr), HT_MID_E)
     cogs = [_scr_m((x, y, HT_SEA_Z - 2), HT_FAR_E) for (x, y) in HT_COGS]
-    gull = fauna.bird(body="#E8E4DA", wing="#D6D2C8", belly="#F2EFE8", beak="#C8A060", span=12, size=1.0)
+    gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=1.0)   # world wave B: the gull-wing M
     ring = [[i * 2, round(560 + 90 * math.cos(math.pi * i / 3)), round(-228 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("sails", "mid", fauna.windmill_sails(sail="#E6DECC", frame="#5E4C3E", length=46, width=9), [{"s": {"r": -22.5 * f}} for f in range(4)],
              (110, 56, 56), hub[1]),
         Prop("cog", "far", fauna.cog(size=1.0), [{}], (60, 60, 3), cogs[0][1]),
         Prop("cogb", "far", fauna.cog(size=0.8, hull="#6A5646", stripe="#5E6A72"), [{}], (50, 50, 3), cogs[1][1]),
-        Prop("gull", "far", gull, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "mid", "frames": [f"sails_{i}" for i in range(4)], "fps": 3, "at": hub},

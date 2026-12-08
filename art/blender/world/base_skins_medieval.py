@@ -1052,8 +1052,10 @@ SNOWY_KEEP = base_module(
 # ---------------------------------------------------------------------------------------------------
 # Wyrm-Coil Keep (round 3; Legendary, Trophy Road 4,800): a slate keep with a sleeping green dragon (our own design)
 # coiled round it. Its head rests on its forepaws on the keep's front-left parapet, eyes shut, swept ivory horns, two
-# little fangs over its lip, looking out over the lane; the neck comes down the keep's front-left corner into the upper
-# coil, which crosses the front between the corner balcony's turret and the bartizan; the body wraps behind the keep
+# little fangs over its lip, looking out over the lane; the neck rises from the back of the head in a high arch beside
+# the corner turret (the skin's silhouette breaker, its dorsal spines against the sky), comes down the keep's front-left
+# corner into the upper coil, which crosses the front between the corner balcony's turret and the bartizan; the body
+# wraps behind the keep
 # and comes round again as the lower coil, under the corner balcony's mount, with a folded bat wing on it; the tail
 # comes down the keep's foot, drapes over a small corbelled balcony's rail and curls round a hoard of gold on the
 # ground (glints) to a leaf-shaped spade. The scales are dragon green in cel bands (scale rings, a cream belly, dark
@@ -1101,8 +1103,12 @@ DR_BREATH = [(0.0, 0.0), (0.3, 1.1), (0.6, 2.2), (0.8, 3.0)]   # (rise lu, snout
 DR_BALC = (-82.0, 48.0)                                    # the small balcony the tail drapes over (x, floor z)
 DR_HOARD = (-106.0, -66.0)                                 # the gold on the ground the tail curls round
 DR_PATH = [
-    # the neck, from inside the skull down the keep's front-left corner into the upper coil
-    ((-147.0, -34.0, 277.0), 8.5), ((-155.0, -38.0, 263.0), 9.5), ((-158.0, -41.0, 247.0), 10.5), ((-155.0, DR_Y - 1.0, 233.0), 11.5),
+    # the neck, from inside the skull up in a high arch beside the corner turret (world wave B: the silhouette breaker,
+    # the coiled wyrm rising well above the roofline: the audit found the skin's outline was the standard keep's), down
+    # the keep's front-left corner past the forepaws' shoulders into the upper coil
+    ((-146.0, -31.0, 284.0), 8.0), ((-150.0, -29.0, 299.0), 8.5), ((-159.0, -29.0, 308.0), 9.0), ((-168.0, -32.0, 300.0), 9.5),
+    ((-169.0, -36.0, 284.0), 10.0), ((-162.0, -40.0, 266.0), 10.5), ((-158.0, -41.0, 249.0), 11.0),
+    ((-155.0, DR_Y - 1.0, 235.0), 11.5),
     # the upper coil across the front, round the front-right corner
     ((-142.0, DR_Y, 227.0), 13.0), ((-122.0, DR_Y, 225.0), 13.0), ((-102.0, DR_Y, 223.0), 13.0), ((-84.0, DR_Y, 221.0), 12.5),
     ((-67.0, DR_Y, 218.0), 12.0), ((-53.0, -21.0, 213.0), 11.5), ((-49.0, 10.0, 205.0), 11.5),
@@ -1320,7 +1326,8 @@ def dr_head(rig, joint):
 
 def dr_paws(rig, joint):
     """The forepaws over the parapet: one under the chin, one stretched out along the merlons (three ivory claws each)."""
-    legs = [((-150.0, -40.0, 262.0), (-142.0, -46.0, 262.0), (-124.0, -38.0, 268.5)), ((-152.0, -32.0, 260.0), (-134.0, -30.0, 262.0), (-108.0, -33.0, 267.5))]
+    # (world wave B: the shoulders inside the chest where the arched neck comes down)
+    legs = [((-155.0, -40.0, 262.0), (-142.0, -46.0, 262.0), (-124.0, -38.0, 268.5)), ((-157.0, -32.0, 260.0), (-134.0, -30.0, 262.0), (-108.0, -33.0, 267.5))]
     g, c = Geo(), Geo()
     for sh, el, paw in legs:
         g.capsule(sh, el, 5.4, 4.4, segs=12, rings=1)
@@ -1641,3 +1648,23 @@ WYRM_COIL_KEEP = base_module(
 )
 
 SKINS = [ROSE_KEEP, SNOWY_KEEP, WYRM_COIL_KEEP]
+
+
+# world wave B (the detail standard; look_world.opt_in, with wave A's lessons): the Medieval skins. Their large surfaces
+# take no kind (the rose and slate ashlar, the snow, the dragon's scales and the team roofs, cones, dome and banners: at
+# 1.025 px/lu drawn 1.79x a fine breakup turns to grain); the small parts take theirs (timber, iron, gold, parchment,
+# the climbing roses' leaves as clumps and their blooms as folds, the rose window and the ice as glass, the garlands,
+# the dragon's horns and claws as bone). The Keep's light structure (a lit top, a dark core shadow), with the finish
+# highlight at 1.6 (a higher one whitens the team roofs' highlights and cuts the visible team share).
+from world import kit_wa as KWA  # noqa: E402  (KW is the keep's half width here)
+from world import look_world as LW  # noqa: E402
+
+_SHADE = dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76)
+_SMALL = {WOOD: "wood", WOOD_DK: "wood", IRON: "iron", GOLD: "gold", PARCH: "cloth", SACK: "cloth", WINE: "cloth"}
+LW.opt_in(ROSE_KEEP, dict(_SMALL, **{WOOD_LT: "wood", LEAF_DK: "fur", LEAF_LT: "fur", STEM: "wood", BLOOM_LT: "cloth",
+                                     BLOOM_DK: "cloth", PINK: "cloth", PINK_LT: "cloth", PINK_DK: "cloth",
+                                     **{c: "glass" for c in PANES}}), highlight=1.6, shade=_SHADE)
+LW.opt_in(SNOWY_KEEP, dict(_SMALL, **{ICE_LT: "glass", PINE: "fur", PINE_LT: "fur", BERRY: "cloth", COAL: "stone",
+                                      CARROT: "cloth"}), highlight=1.6, shade=_SHADE)
+LW.opt_in(WYRM_COIL_KEEP, dict(_SMALL, **{DR_HORN: "bone", DR_HORN_DK: "bone", "#E6BE5A": "gold"}), highlight=1.6,
+          shade=_SHADE)

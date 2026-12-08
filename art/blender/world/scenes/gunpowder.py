@@ -291,7 +291,7 @@ def sf_props():
     a_y = _scr((0, SF_SHIP_A, SF_SEA_Z), SF_FAR_E)[1]
     b_y = _scr((0, SF_SHIP_B, SF_SEA_Z), SF_FAR_E)[1]
     sl = _scr((SF_SLOOP[0], SF_SLOOP[1], SF_SEA_Z), SF_FAR_E)
-    gull = fauna.bird(body="#E8E6E0", wing="#C8C8C4", beak="#C89A50", span=13, size=0.9)
+    gull = fauna.bird_v(body="#EEEAE2", wing="#D2D2CC", tip="#55504C", span=27, size=0.9)   # world wave B: the gull-wing M
     gx, gy = SF_GULLS
     ring = [[i * 2, round(gx + 110 * math.cos(math.pi * i / 3)), round(gy + 20 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
@@ -300,7 +300,7 @@ def sf_props():
         Prop("shipA", "far", fauna.frigate(size=0.9), [{}], (100, 70, 3), a_y),
         Prop("shipB", "far", fauna.frigate(size=0.6, hull="#55463A"), [{}], (70, 48, 3), b_y),
         Prop("sloop", "far", fauna.sloop(size=0.7), [{}], (50, 36, 3), sl[1]),
-        Prop("gull", "mid", gull, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("gull", "mid", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"flag_{i}" for i in range(4)], "fps": 5, "at": fl},
@@ -550,13 +550,13 @@ def _foam(rig):
 
 
 def tc_props():
-    parrot = fauna.bird(body="#5E9A5A", wing="#4A7C50", belly="#C8B060", beak="#E0C070", span=11, size=1.0)
+    parrot = fauna.bird_v(body="#5E9A5A", wing="#4A7C50", tip="#355A3C", span=24, size=1.0)   # world wave B: the gull-wing M
     sx, sy = TC_SLOOP
     sloop_at = _scr((sx, sy, TC_SEA_Z - 2), TC_FAR_E)
     fx = 520.0
     ring = [[i * 2, round(fx + 110 * math.cos(math.pi * i / 4)), round(-230 + 18 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
     plist = [Prop("sloop", "far", fauna.sloop(size=1.3), [{}], (100, 70, 8), sloop_at[1]),
-             Prop("parrot", "far", parrot, [fauna.bird_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
+             Prop("parrot", "far", parrot, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
     sprites = [
         {"kind": "bob", "layer": "far", "frames": ["sloop_0"], "fps": 1, "at": sloop_at, "amp": [0.6, 1.0], "periodS": 5.2, "tilt": 2.0},
         {"kind": "path", "layer": "far", "fps": 7, "periodS": 16, "keys": ring,
