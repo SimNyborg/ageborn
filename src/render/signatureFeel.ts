@@ -1,0 +1,688 @@
+/**
+ * Signature tells on the lane (DESIGN A18.17, queue items 51 and 52, drop 1; track SIG-VIEW, `docs/signatures/view-1.md`).
+ *
+ * - **One-shot tells** (a charge hit, a glance, a clink, shards, a shove, a war cry, a raid, plunder, a lock) are feel
+ *   rules (`sig.*` in `feel.config.json`) the event mapper plays from the sim's events.
+ * - **Persistent tells** are state: `SignatureState` keeps what the drop-1 events say is going on (who charges, who
+ *   aims at whom until when, which formations stand, each legionary's shell phase, raiders ducking past shooters), fed
+ *   by the event mapper; `SignatureOverlay` draws it every frame for the battle view (the charge trail, the sight line,
+ *   the state pips, the formation bands and glyphs, the stance and charge poses, the raider's weave).
+ *
+ * Presentation only (B5): the sim owns every timing, nothing here changes a number, and the drawn offsets (the weave)
+ * never move the sim x (the minimap, camera and power zones keep it). Live content never produces a drop-1 event or
+ * carries a drop-1 field (the release switch, A18.17.13), so on live content all of this stays empty.
+ *
+ * The option codes below mirror `src/visuals/effects/signatureRecipes.ts` (render may not import visuals).
+ */
+import type { ArtProvider, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, UnitDef, UnitView } from '@/contracts';
+import { Graphics, type Container } from 'pixi.js';
+import { facingOf, gateX } from './layout';
+
+// ---------------------------------------------------------------------------------------------
+// Option codes (mirrored from src/visuals/effects/signatureRecipes.ts)
+
+/** `mat` of the glance, clink and shatter effects. */
+export const SIG_MAT_CODE = { hide: 0, wood: 1, bronze: 2, metal: 3, stone: 4 } as const;
+export type SigMat = keyof typeof SIG_MAT_CODE;
+/** `shot` of a glance: what flips off the shield. */
+export const SIG_SHOT_CODE = { arrow: 0, javelin: 1, stone: 2, other: 3 } as const;
+export type SigShot = keyof typeof SIG_SHOT_CODE;
+/** `variant` of `fx.war_cry_ring`. */
+export const WAR_CRY_CODE = { shield: 0, speed: 1, damage: 2 } as const;
+/** `kind` of `fx.formation_glyph` by formation (A18.17.5: shield, spears, musket, arrowhead, paw; square, shell). */
+export const FORMATION_GLYPH_CODE: Readonly<Record<FormationKind, number>> = { shieldWall: 0, phalanx: 1, firingLine: 2, wedge: 3, pack: 4, square: 5, testudo: 6 };
+/** `kind` of `fx.state_icon`. */
+export const STATE_ICON_CODE = { charging: 0, aiming: 1, raid: 2 } as const;
+export type SigStateIcon = keyof typeof STATE_ICON_CODE;
+
+// ---------------------------------------------------------------------------------------------
+// Tuning (`feel.config.json` `tuning.signatures`)
+
+export interface SignatureTuning {
+  /** The shield's material by card (a glance's tick and chips, a shatter's shards); else by age. */
+  shieldMats: Readonly<Record<string, SigMat>>;
+  /** A Hardened troop's hide or plate by card (a clink's tuft or sparks); else hide. */
+  hardMats: Readonly<Record<string, SigMat>>;
+  /** Projectile visuals that bounce off a shield as stones (arrows and javelins come from `combat.stuck`). */
+  stoneShots: readonly string[];
+  /** The attack variant a card's shove swing plays (the heavier one); else the view's last variant. */
+  shoveVariant: Readonly<Record<string, string>>;
+  /** The set pose of a Reach card in a Phalanx (`spear_set`, `pike_set`); else `spear_set`. */
+  setPose: Readonly<Record<string, string>>;
+  /** The stance a Cover troop holds while it stands (A18.17.3: `shield_lock` while it covers). */
+  coverPose: string;
+  /** The charge trail is re-emitted this often (game ms) while a troop charges; each emission lasts this long. */
+  trailEveryMs: number;
+  /** The raider's duck-and-weave (A18.17.3): its length (ms, 200) and how far it slips sideways in depth (lu). */
+  weave: { ms: number; lu: number };
+  /** On-screen size (CSS px) of a state pip and of a formation glyph. */
+  iconPx: number;
+  glyphPx: number;
+  /** One cover arc per covering troop per this long (a volley would light it up for good). */
+  arcGapMs: number;
+  /** One glance effect per covering troop per this long (the sound has its own gap). */
+  glanceGapMs: number;
+  /** Lean of the walk while charging, when the view has no `charge` clip (degrees, forward). */
+  chargeLeanDeg: number;
+  /** The Legion's lock ripples along the shell: each member this much later than the one in front (ms, at most 120). */
+  lockRippleMs: number;
+  /** A War Cry's allies flash once in this colour and length. */
+  warCryFlash: { color: number; ms: number };
+  /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
+  warCrySounds: Readonly<Record<string, string>>;
+}
+
+export const SIGNATURE_DEFAULTS: SignatureTuning = {
+  shieldMats: {},
+  hardMats: {},
+  stoneShots: ['proj.rock', 'proj.boulder', 'proj.snowball', 'proj.discus'],
+  shoveVariant: {},
+  setPose: {},
+  coverPose: 'shield_lock',
+  trailEveryMs: 240,
+  weave: { ms: 200, lu: 14 },
+  iconPx: 13,
+  glyphPx: 17,
+  arcGapMs: 650,
+  glanceGapMs: 70,
+  chargeLeanDeg: 7,
+  lockRippleMs: 40,
+  warCryFlash: { color: 0xfff1d0, ms: 130 },
+  warCrySounds: {},
+};
+
+/** The default shield material by age, for a card the table does not name. */
+const AGE_SHIELD: Readonly<Record<string, SigMat>> = { stone: 'hide', bronze: 'bronze', medieval: 'wood' };
+
+// ---------------------------------------------------------------------------------------------
+// Content readers: the gates of the release switch (only the drop-1 overlay carries these fields)
+
+type Ability<K extends UnitDef['abilities'][number]['kind']> = Extract<UnitDef['abilities'][number], { kind: K }>;
+
+export function abilityOf<K extends UnitDef['abilities'][number]['kind']>(def: UnitDef | undefined, kind: K): Ability<K> | undefined {
+  return def?.abilities.find((a): a is Ability<K> => a.kind === kind);
+}
+
+/** A War Cry crier (A18.17.3): a drop-1 signature, or a periodic aura that gives statuses. Live content has neither. */
+export function isWarCry(def: UnitDef | undefined): boolean {
+  if (!def) return false;
+  if (def.signature?.family === 'warCry') return true;
+  const a = abilityOf(def, 'periodicShieldAura');
+  return a !== undefined && (a.statuses?.length ?? 0) > 0;
+}
+
+/** The ring variant of a War Cry by its boons: damage, else speed, else the shield. */
+export function warCryVariant(statuses: readonly StatusApply[] | undefined): number {
+  const kinds = new Set((statuses ?? []).map((s) => s.kind));
+  if (kinds.has('damageBuff')) return WAR_CRY_CODE.damage;
+  if (kinds.has('speedBuff') || kinds.has('attackSpeedBuff')) return WAR_CRY_CODE.speed;
+  return WAR_CRY_CODE.shield;
+}
+
+/** A card's shield material (the table, else its age's: hide in Stone, bronze in Bronze, wood in Medieval, metal later). */
+export function shieldMatOf(def: UnitDef | undefined, t: SignatureTuning): number {
+  const m = def ? (t.shieldMats[def.id] ?? AGE_SHIELD[def.age] ?? 'metal') : 'wood';
+  return SIG_MAT_CODE[m];
+}
+
+/** What flips off a shield: an arrow or bolt, a javelin, a stone, or another shot. */
+export function shotCodeOf(visualId: string | null | undefined, arrows: readonly string[], javelins: readonly string[], t: SignatureTuning): number {
+  if (!visualId) return SIG_SHOT_CODE.other;
+  if (arrows.includes(visualId)) return SIG_SHOT_CODE.arrow;
+  if (javelins.includes(visualId)) return SIG_SHOT_CODE.javelin;
+  if (t.stoneShots.includes(visualId)) return SIG_SHOT_CODE.stone;
+  return SIG_SHOT_CODE.other;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The state the persistent tells draw from
+
+/** A formation the view shows (A18.17.5): one band and one glyph over its members, front first. */
+export interface SigFormation {
+  key: number;
+  side: Side;
+  kind: FormationKind;
+  ids: number[];
+  tick: number;
+}
+
+/** An aimed shot winding up (A18.17.3): the sight line runs from `tick` to `impactTick`. */
+export interface SigAim {
+  targetId: number;
+  tick: number;
+  impactTick: number;
+}
+
+/** A swing whose landing is a signature beat: the charge hit or the shove (matched to its `hit` by source and tick). */
+export interface SigSwing {
+  targetId: number;
+  impactTick: number;
+  charge: boolean;
+  shove: boolean;
+  /** The shove's knockback (lu), for its furrows. */
+  knockback: number;
+}
+
+/** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
+const SWING_SLACK_TICKS = 1;
+
+export class SignatureState {
+  /** Momentum troops charging now (A18.17.3), with the tick the charge began. */
+  readonly charging = new Map<number, number>();
+  /** Aimed shots winding up, by shooter. */
+  readonly aims = new Map<number, SigAim>();
+  /** Formations standing now, by key. */
+  readonly formations = new Map<number, SigFormation>();
+  /** Each legionary's shell phase while it is not open (A18.17.6), with the tick the phase began. */
+  readonly testudo = new Map<number, { phase: TestudoPhase; tick: number }>();
+  /** Raiders ducking past a shooter: the tick the pass began and the shooter. */
+  readonly weaves = new Map<number, { tick: number; pastId: number }>();
+  /** Units knocked back by a shove this batch (their knockback is drawn as a slide). */
+  readonly shoved = new Set<number>();
+  private readonly swings = new Map<number, SigSwing>();
+  private nextKey = 1;
+  /** Bumped on every change of formations or charging (the overlay refreshes poses then). */
+  version = 0;
+
+  charged(id: number, on: boolean, tick: number): void {
+    if (on) this.charging.set(id, tick);
+    else this.charging.delete(id);
+    this.version++;
+  }
+
+  swing(id: number, s: SigSwing): void {
+    this.swings.set(id, s);
+  }
+
+  /** The signature swing `id` has under way, if any (the view plays a shove swing's heavier variant). */
+  swingOf(id: number): SigSwing | undefined {
+    return this.swings.get(id);
+  }
+
+  /** The signature swing of `sourceId` this hit lands (and forgets it), or null. */
+  takeSwing(sourceId: number, targetId: number, tick: number): SigSwing | null {
+    const s = this.swings.get(sourceId);
+    if (!s) return null;
+    if (tick < s.impactTick - SWING_SLACK_TICKS) return null;
+    this.swings.delete(sourceId);
+    if (tick > s.impactTick + SWING_SLACK_TICKS || (s.targetId > 0 && targetId !== s.targetId)) return null;
+    return s;
+  }
+
+  aim(id: number, a: SigAim): void {
+    this.aims.set(id, a);
+  }
+
+  /** An aim ends: its shot left, or a stun or knockback spoiled it (A18.17.3). Returns whether one was running. */
+  endAim(id: number): boolean {
+    return this.aims.delete(id);
+  }
+
+  formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): SigFormation {
+    // a formation that forms again with a changed membership replaces the one it overlaps
+    this.dropOverlapping(side, kind, ids);
+    const f: SigFormation = { key: this.nextKey++, side, kind, ids: [...ids], tick };
+    this.formations.set(f.key, f);
+    this.version++;
+    return f;
+  }
+
+  unformed(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
+    const gone = this.dropOverlapping(side, kind, ids);
+    if (gone.length > 0) this.version++;
+    return gone;
+  }
+
+  /** The formation a unit stands in now, or null. */
+  formationOf(id: number): SigFormation | null {
+    for (const f of this.formations.values()) if (f.ids.includes(id)) return f;
+    return null;
+  }
+
+  shell(id: number, phase: TestudoPhase, tick: number): void {
+    if (phase === 'open') this.testudo.delete(id);
+    else this.testudo.set(id, { phase, tick });
+    this.version++;
+  }
+
+  raidPast(id: number, pastId: number, tick: number): void {
+    this.weaves.set(id, { tick, pastId });
+  }
+
+  /** A unit is gone: it leaves every state (a formation that falls under two members stays until the sim breaks it). */
+  died(id: number): void {
+    this.charging.delete(id);
+    this.aims.delete(id);
+    this.swings.delete(id);
+    this.testudo.delete(id);
+    this.weaves.delete(id);
+    for (const f of this.formations.values()) {
+      const i = f.ids.indexOf(id);
+      if (i < 0) continue;
+      f.ids.splice(i, 1);
+      if (f.ids.length === 0) this.formations.delete(f.key);
+    }
+    this.version++;
+  }
+
+  private dropOverlapping(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
+    const gone: SigFormation[] = [];
+    for (const f of this.formations.values()) {
+      if (f.side !== side || f.kind !== kind || !f.ids.some((x) => ids.includes(x))) continue;
+      this.formations.delete(f.key);
+      gone.push(f);
+    }
+    return gone;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The overlay: what the battle view draws from the state every frame
+
+/** What the overlay needs to know about a unit the battle view draws. */
+export interface SigUnit {
+  readonly id: number;
+  readonly side: Side;
+  readonly def: UnitDef | undefined;
+  /** The drawn x and depth row (world lu). */
+  readonly drawX: number;
+  readonly y: number;
+  readonly sizeLu: number;
+  readonly air: boolean;
+  readonly dying: boolean;
+  readonly view: UnitView;
+}
+
+/** The battle view's side of the overlay. */
+export interface SignatureHost {
+  unit(id: number): SigUnit | undefined;
+  units(): Iterable<SigUnit>;
+  readonly art: Pick<ArtProvider, 'createEffect'>;
+  /** The ground layer (bands, under the units' discs), the bars layer (glyphs and pips) and the effects layer (lines). */
+  readonly layers: { ground: Container; bars: Container; vfx: Container };
+  /** Camera px per lu. */
+  scale(): number;
+  /** Whether a world x is in or near the view (A17.7: nothing is drawn far off screen). */
+  near(x: number): boolean;
+  motion(): { lite: boolean; reduce: boolean };
+  teamColor(side: Side): number;
+  /** The sim tick and the interpolation alpha of this frame. */
+  tick(): number;
+  alpha(): number;
+  /** The top of the unit's health bar (world y). */
+  barTop(u: SigUnit): number;
+  /** The bar's width (lu). */
+  barWidth(u: SigUnit): number;
+  /** Emits an effect through the particle pool (its cap and priorities), following the unit. */
+  emitOn(effectId: string, unitId: number, part: 'feet' | 'hit' | 'head', opts: Record<string, number>, priority: number): void;
+}
+
+/** Duck-typed view hooks (the atlas view's, items 51/52; absent on older views and stand-ins). */
+interface PoseView {
+  setPoses?(o: { stand: string | null; move: string | null }): void;
+  hasPose?(name: string): boolean;
+  aimNow?(attackIndex?: number): { x: number; y: number } | null;
+}
+
+interface Pip {
+  fx: EffectView;
+  kind: SigStateIcon;
+  leaving: boolean;
+}
+
+interface Shown {
+  band: EffectView;
+  glyph: EffectView;
+  leaving: boolean;
+}
+
+/** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
+const BASE_AIM_Y = -44;
+/** The sight line's strokes (CSS px): a dark shadow, the team colour and a white core; dash and gap of the core. */
+const AIM_SHADOW_PX = 3.4;
+const AIM_TEAM_PX = 1.9;
+const AIM_CORE_PX = 1.0;
+const AIM_DASH_PX = 7;
+const AIM_GAP_PX = 5;
+/** The core's dashes march toward the target at this many CSS px per second. */
+const AIM_MARCH_PX_S = 60;
+/** A glyph floats this far (CSS px) above its front member's bar. */
+const GLYPH_LIFT_PX = 15;
+
+export class SignatureOverlay {
+  private readonly aimG = new Graphics();
+  private readonly pips = new Map<number, Pip>();
+  private readonly shown = new Map<number, Shown>();
+  private readonly leaving: EffectView[] = [];
+  /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
+  private readonly poseSent = new Map<number, string>();
+  /** The game ms each charging unit last re-emitted its trail. */
+  private readonly trailAt = new Map<number, number>();
+  /** The charge lean each view without a `charge` clip shows now (degrees, eased). */
+  private readonly lean = new Map<number, number>();
+  private clockMs = 0;
+  private marchPx = 0;
+
+  constructor(
+    private readonly host: SignatureHost,
+    private readonly state: SignatureState,
+    private tuning: SignatureTuning,
+  ) {
+    this.aimG.label = 'sigAimLines';
+    this.aimG.eventMode = 'none';
+    host.layers.vfx.addChildAt(this.aimG, 0);
+  }
+
+  setTuning(t: SignatureTuning): void {
+    this.tuning = t;
+  }
+
+  /** One frame: `gameDt` in game ms (0 while paused or frozen). */
+  update(gameDt: number): void {
+    this.clockMs += gameDt;
+    const { reduce } = this.host.motion();
+    if (!reduce) this.marchPx = (this.marchPx + (AIM_MARCH_PX_S * gameDt) / 1000) % (AIM_DASH_PX + AIM_GAP_PX);
+    this.updateTrails();
+    this.updatePoses(gameDt);
+    this.updatePips(gameDt);
+    this.updateFormations(gameDt);
+    this.drawAims();
+    for (let i = this.leaving.length - 1; i >= 0; i--) {
+      const fx = this.leaving[i] as EffectView;
+      fx.update(gameDt);
+      if (fx.done) {
+        fx.destroy();
+        this.leaving.splice(i, 1);
+      }
+    }
+  }
+
+  /** The raider's duck-and-weave now (A18.17.3): a depth offset (lu) and a crouch (0..1) at game ms `nowMs`. */
+  weaveOf(u: SigUnit, tick: number, alpha: number): { dy: number; duck: number } | null {
+    const w = this.state.weaves.get(u.id);
+    if (!w) return null;
+    const ms = this.tuning.weave.ms;
+    const t = (tick - w.tick + alpha) * 50;
+    if (t >= ms) {
+      this.state.weaves.delete(u.id);
+      return null;
+    }
+    if (t < 0) return null;
+    const k = Math.sin((t / ms) * Math.PI);
+    // slip to the side away from the shooter's row (in front of it when they share one)
+    const past = this.host.unit(w.pastId);
+    const away = past && past.y > u.y + 0.5 ? -1 : 1;
+    const lu = this.tuning.weave.lu * (this.host.motion().reduce ? 0.5 : 1);
+    return { dy: away * lu * k, duck: k };
+  }
+
+  /** Is this unit charging now (the view leans or swaps its walk)? */
+  charging(id: number): boolean {
+    return this.state.charging.has(id);
+  }
+
+  destroy(): void {
+    this.aimG.destroy();
+    for (const p of this.pips.values()) p.fx.destroy();
+    for (const s of this.shown.values()) {
+      s.band.destroy();
+      s.glyph.destroy();
+    }
+    for (const fx of this.leaving) fx.destroy();
+    this.pips.clear();
+    this.shown.clear();
+    this.leaving.length = 0;
+  }
+
+  // -- the charge trail: re-emitted through the pool while a troop charges, so its dust settles by itself after
+
+  private updateTrails(): void {
+    const every = this.tuning.trailEveryMs;
+    // Reduce motion draws no trail (the pip and the lean or the charge clip carry the tell): nothing to emit
+    const reduce = this.host.motion().reduce;
+    for (const [id] of this.state.charging) {
+      if (reduce) break;
+      const u = this.host.unit(id);
+      if (!u || u.dying || !this.host.near(u.drawX)) continue;
+      const last = this.trailAt.get(id);
+      if (last !== undefined && this.clockMs - last < every) continue;
+      this.trailAt.set(id, this.clockMs);
+      const size = u.def?.size === 'huge' || u.def?.group === 'legendary' ? 2 : u.def?.group === 'heavy' || u.def?.size === 'large' ? 1 : 0;
+      this.host.emitOn('fx.momentum_trail', id, 'feet', { dir: facingOf(u.side), size, durationMs: every + 30 }, 1);
+    }
+    for (const id of this.trailAt.keys()) if (!this.state.charging.has(id)) this.trailAt.delete(id);
+  }
+
+  // -- poses: the Cover stance, the Phalanx's set spears, the charge (or the walk with a lean)
+
+  private updatePoses(gameDt: number): void {
+    const t = this.tuning;
+    for (const u of this.host.units()) {
+      if (u.dying) continue;
+      const v = u.view as UnitView & PoseView;
+      let stand: string | null = null;
+      let move: string | null = null;
+      const role: FormationRole | undefined = u.def?.formation;
+      const f = role ? this.state.formationOf(u.id) : null;
+      if (abilityOf(u.def, 'cover')) stand = t.coverPose;
+      if (f && role === 'reach' && f.kind === 'phalanx') stand = t.setPose[u.def?.id ?? ''] ?? 'spear_set';
+      if (f && (role === 'cover' || role === 'shove') && (f.kind === 'phalanx' || f.kind === 'shieldWall')) stand = t.coverPose;
+      const charging = this.state.charging.has(u.id);
+      if (charging) move = 'charge';
+      const key = `${stand ?? ''}|${move ?? ''}`;
+      if (this.poseSent.get(u.id) !== key) {
+        if (key === '|' && !this.poseSent.has(u.id)) {
+          // never asked: nothing to undo
+        } else {
+          v.setPoses?.({ stand, move });
+          this.poseSent.set(u.id, key);
+        }
+      }
+      // the fallback (A18.17.10): the walk with a lean while charging, when the view has no `charge` clip (a pose like
+      // the clip it stands in for, so it stays with Reduce motion, where it and the pip carry the tell without the trail)
+      const hasCharge = typeof v.hasPose === 'function' && v.hasPose('charge');
+      const want = charging && !hasCharge ? t.chargeLeanDeg : 0;
+      const cur = this.lean.get(u.id) ?? 0;
+      if (want === 0 && cur === 0) continue;
+      const step = (gameDt / 150) * t.chargeLeanDeg;
+      const next = cur < want ? Math.min(want, cur + step) : Math.max(want, cur - step);
+      if (next === 0) this.lean.delete(u.id);
+      else this.lean.set(u.id, next);
+      // a shear about the feet: the body leans into the run while the feet stay planted
+      u.view.root.skew.x = next === 0 ? 0 : (-facingOf(u.side) * next * Math.PI) / 180;
+    }
+    for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
+    for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
+  }
+
+  // -- state pips: aiming, charging, or a raider's glyph on its HP pip (one per unit, A18.17.1)
+
+  private pipKindOf(u: SigUnit): SigStateIcon | null {
+    if (this.state.aims.has(u.id)) return 'aiming';
+    if (this.state.charging.has(u.id)) return 'charging';
+    if (abilityOf(u.def, 'raider')) return 'raid';
+    return null;
+  }
+
+  private updatePips(gameDt: number): void {
+    const scale = Math.max(0.0001, this.host.scale());
+    const k = this.tuning.iconPx / 17.2 / scale;
+    const reduce = this.host.motion().reduce;
+    const seen = new Set<number>();
+    for (const u of this.host.units()) {
+      if (u.dying || u.air) continue;
+      const kind = this.pipKindOf(u);
+      if (!kind || !this.host.near(u.drawX)) continue;
+      seen.add(u.id);
+      let p = this.pips.get(u.id);
+      if (p && (p.kind !== kind || p.leaving)) {
+        this.retire(p.fx);
+        this.pips.delete(u.id);
+        p = undefined;
+      }
+      if (!p) {
+        const fx = this.host.art.createEffect('fx.state_icon', { kind: STATE_ICON_CODE[kind], side: u.side, dir: facingOf(u.side), ...(reduce ? { reduce: 1 } : {}) });
+        this.host.layers.bars.addChild(fx.root);
+        fx.playAt({ x: 0, y: 0 }, { kind: STATE_ICON_CODE[kind], side: u.side, dir: facingOf(u.side), ...(reduce ? { reduce: 1 } : {}) });
+        p = { fx, kind, leaving: false };
+        this.pips.set(u.id, p);
+      }
+      // on the left end of the bar (the HP pip), a little below its top
+      const w = this.host.barWidth(u);
+      p.fx.root.position.set(u.drawX - w / 2 - 5 / scale, this.host.barTop(u) + 2.5 / scale);
+      p.fx.root.scale.set(k);
+      p.fx.root.visible = u.view.root.visible;
+      p.fx.update(gameDt);
+    }
+    for (const [id, p] of this.pips) {
+      if (seen.has(id)) continue;
+      this.pips.delete(id);
+      this.retire(p.fx, this.host.unit(id) === undefined);
+    }
+  }
+
+  // -- formations: one band under the members and one glyph over the front member (A18.17.5)
+
+  private updateFormations(gameDt: number): void {
+    const scale = Math.max(0.0001, this.host.scale());
+    const reduce = this.host.motion().reduce;
+    for (const f of this.state.formations.values()) {
+      const members = f.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
+      let s = this.shown.get(f.key);
+      if (members.length === 0) {
+        if (s) {
+          this.shown.delete(f.key);
+          this.retire(s.band);
+          this.retire(s.glyph);
+        }
+        continue;
+      }
+      let lo = Infinity;
+      let hi = -Infinity;
+      let ySum = 0;
+      for (const m of members) {
+        lo = Math.min(lo, m.drawX - m.sizeLu * 0.6);
+        hi = Math.max(hi, m.drawX + m.sizeLu * 0.6);
+        ySum += m.y;
+      }
+      const mid = (lo + hi) / 2;
+      if (!this.host.near(mid)) {
+        if (s) {
+          s.band.root.visible = false;
+          s.glyph.root.visible = false;
+        }
+        continue;
+      }
+      if (!s) {
+        const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
+        const band = this.host.art.createEffect('fx.formation_band', o);
+        const glyph = this.host.art.createEffect('fx.formation_glyph', o);
+        this.host.layers.ground.addChildAt(band.root, 0);
+        this.host.layers.bars.addChild(glyph.root);
+        band.playAt({ x: 0, y: 0 }, o);
+        glyph.playAt({ x: 0, y: 0 }, o);
+        s = { band, glyph, leaving: false };
+        this.shown.set(f.key, s);
+      }
+      s.band.root.visible = true;
+      s.glyph.root.visible = true;
+      // the band lies on the ground under the members' rows (its sprite is 100 lu long)
+      s.band.root.position.set(mid, ySum / members.length + 1.5);
+      s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+      s.band.update(gameDt);
+      // the glyph floats over the front member, above its bar, at a constant size on screen
+      const front = members[0] as SigUnit;
+      s.glyph.root.position.set(front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
+      s.glyph.root.scale.set(this.tuning.glyphPx / 17.2 / scale);
+      s.glyph.update(gameDt);
+    }
+    for (const [key, s] of this.shown) {
+      if (this.state.formations.has(key)) continue;
+      this.shown.delete(key);
+      this.retire(s.band);
+      this.retire(s.glyph);
+    }
+  }
+
+  /** Plays an effect's exit (`out: 1`) and lets it finish; `now` drops it at once (its unit is gone). */
+  private retire(fx: EffectView, now = false): void {
+    if (now) {
+      fx.destroy();
+      return;
+    }
+    const at = { x: fx.root.x, y: fx.root.y };
+    const sx = fx.root.scale.x;
+    const sy = fx.root.scale.y;
+    fx.playAt(at, { out: 1 });
+    fx.root.scale.set(sx, sy);
+    this.leaving.push(fx);
+  }
+
+  // -- the sight line of an aimed shot, from the weapon to the target, for the whole wind-up (A18.17.3)
+
+  private drawAims(): void {
+    const g = this.aimG;
+    g.clear();
+    if (this.state.aims.size === 0) return;
+    const scale = Math.max(0.0001, this.host.scale());
+    const px = 1 / scale;
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    for (const [id, a] of this.state.aims) {
+      const u = this.host.unit(id);
+      if (!u || u.dying) {
+        this.state.endAim(id);
+        continue;
+      }
+      const span = Math.max(1, a.impactTick - a.tick);
+      const prog = Math.min(1, Math.max(0, (tick - a.tick + alpha) / span));
+      if (tick + alpha >= a.impactTick + 1) {
+        this.state.endAim(id);
+        continue;
+      }
+      const from = this.muzzle(u);
+      const to = this.aimPoint(a.targetId, u.side);
+      if (!to || (!this.host.near(from.x) && !this.host.near(to.x))) continue;
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 4) continue;
+      const ux = dx / len;
+      const uy = dy / len;
+      // the line firms up over the aim: faint at the start, full just before the shot
+      const k = 0.45 + 0.55 * prog;
+      const team = this.host.teamColor(u.side);
+      g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ width: AIM_SHADOW_PX * px, color: 0x14101c, alpha: 0.32 * k, cap: 'round' });
+      g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ width: AIM_TEAM_PX * px, color: team, alpha: 0.8 * k, cap: 'round' });
+      // the white core in dashes marching toward the target
+      const dash = AIM_DASH_PX * px;
+      const gap = AIM_GAP_PX * px;
+      let d = (this.marchPx * px) % (dash + gap) - gap;
+      while (d < len) {
+        const a0 = Math.max(0, d);
+        const a1 = Math.min(len, d + dash);
+        if (a1 > a0) g.moveTo(from.x + ux * a0, from.y + uy * a0).lineTo(from.x + ux * a1, from.y + uy * a1);
+        d += dash + gap;
+      }
+      g.stroke({ width: AIM_CORE_PX * px, color: 0xffffff, alpha: 0.9 * k, cap: 'round' });
+    }
+  }
+
+  private muzzle(u: SigUnit): { x: number; y: number } {
+    const v = u.view as UnitView & PoseView;
+    const now = v.aimNow?.(0);
+    if (now) return { x: u.view.root.x + now.x, y: u.view.root.y + now.y };
+    const m = u.view.anchors.muzzle;
+    return { x: u.drawX + m.x * facingOf(u.side), y: u.y + m.y };
+  }
+
+  private aimPoint(targetId: number, side: Side): { x: number; y: number } | null {
+    if (targetId > 0) {
+      const t = this.host.unit(targetId);
+      if (!t || t.dying) return null;
+      const c = t.view.anchors.hitCenter;
+      return { x: t.drawX + c.x * facingOf(t.side), y: t.y + c.y };
+    }
+    return targetId === -1 ? { x: gateX(side === 0 ? 1 : 0), y: BASE_AIM_Y } : null;
+  }
+}

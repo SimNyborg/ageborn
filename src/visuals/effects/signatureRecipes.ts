@@ -1005,7 +1005,8 @@ export const PLUNDER_COINS: FxRecipe = {
     { sprite: 'fx.p.glint', life: 260, keys: [{ t: 0, y: -12, sx: 0.3, sy: 0.3, a: 0 }, { t: 0.3, y: -14, sx: 1.2, sy: 1.2, a: 1, r: 30 }, { t: 1, y: -16, sx: 0.5, sy: 0.5, a: 0, r: 70 }], tint: 0xfff2c4, blendAdd: true },
   ],
   particles: [
-    { sprite: 'fx.p.coin', count: 4, life: [520, 720], speed: [100, 180], angle: [-128, -52], spread: 4, gravity: 560, scale: [1.35, 1.15], alpha: [1, 0.15], spin: [-420, 420] },
+    // the coins leap toward the plunderer's side (`dir`)
+    { sprite: 'fx.p.coin', count: 4, life: [520, 720], speed: [100, 180], angle: [-112, -40], spread: 4, gravity: 560, scale: [1.35, 1.15], alpha: [1, 0.15], spin: [-420, 420] },
     { sprite: 'fx.p.xp', count: 5, life: [380, 600], speed: [30, 80], angle: [-150, -30], spread: 8, scale: [1, 0.3], alpha: [1, 0], tint: 0xfff0b8, blendAdd: true },
   ],
 };
