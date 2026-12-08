@@ -1717,3 +1717,148 @@ Asks, none of them a condition of the release:
 - Open from job 4: nit 3, the crumble's round debris ovals (`atlasBaseView.ts`, not WORLD-B's files).
 
 Counts: 15 items re-scored (18 with the scene notes), 0 under 3; the wave 3.41 -> 3.45; asks: 1 S2, 1 nit, 1 carried.
+
+### 3. World wave C's gate (Industrial and Modern)
+
+Under review: `main-ipy06f` a2231fa with WORLD-C's jobs 1 and 2 (job 2: 16c9892 the forts and both bases, 7d46120 the
+Rail Barricade and the report, 3df4f99 the evidence and the scores; 4abdcbc, later, adds evidence only). Before =
+9183c2c (live). WORLD-C's own count: 3.07 -> 3.46 (job 1) -> 3.49 (job 2) over 37 items, the forts 3.45, the bases
+3.54. Scores sheet `S/review/j5/scores/scoresc.py`; boards `S/review/j5/boards-i3/`.
+
+#### What I checked
+
+- `look_world.py --ref 9183c2c` on all 52 sheets of the wave (the two bases and their collapse kits, the 12 turrets,
+  the 12 forts' 1x and HD sheets, the six skins and their kits): **no failure** (`S/review/j5/metrics/lw_wc.json`).
+  Sheet pixels 0.82-1.006 of the shipped (the Boiler Mortar +0.6%, inside +2%). The visible team share is at or above
+  live on every turret and fort, and within the 0.3 tolerance on the rest (the Bunker 6.34 against 6.39, the Rail
+  Barricade 8.68 against 8.75, the Rifle Depot 18.85 against 19.06). Only small special frames top the colour rule (a
+  signal lamp, a beacon, a fort's rubble), and the tool passes them as shipped. The numbers match WORLD-C's report.
+- **Budgets:** the skin sheets 43.3-71.7 KB (at most 100); the thumbnail atlas 64.4 KB (at most 70, unchanged since job
+  1); the five scenes 73.6-99.6 KB (at most 110; `sizes.py` OK, every colour rule under its bound). The base sheets
+  are in budget too, but the Foundry's grew 50.0 -> 77.0 KB and the Bunker's 41.8 -> 47.4 KB. That weight is in the
+  opening's first load (job 1's S2-b).
+- **Captures** (`S/review/j5/scen-c.json`, 34 scenarios on job 4's layout, phone 844 x 390 and desktop 1280 x 720 at DPR
+  2; `run-cap.sh` inside `capture.sh`): the live side 19:15-19:52 UTC (batches C0 and C0b) and the after side
+  20:38-20:53 (34 runs, none failed). They cover the Foundry, the Bunker and the six skins with turrets on all eight
+  mounts and a fort per side (stills at crumble 0-3 on both sides, the blue side's collapse); the four turret sets at
+  every frame for 5 s; every fort and trap of each age on both sides, with heavy enemies on the front forts; and the
+  five scenes over the birds' loop. Customize: WORLD-C's `wc-world-screens.json` (16 screens, both trees, 20:53-21:00).
+- **Boards** (live above after): `bases/<base>_{phone,desktop}_*` (stills, crumble, collapse, x3) and
+  `bases/skins_blue_c0_live_after.png`, `collapse_all_half.png`; `tur/<set>_stack.png`, `_x3.png`;
+  `forts/in_forts_x3.png`, `mo_forts_x3.png`, `in_damage.png`, `mo_damage.png`; `scenes/scenes_desktop_f90.png`;
+  `screens/bases_{phone,desktop}.png`; sheets at game scale in `sheets/`.
+- **The contracts in battle:** every turret sits on its mount on both bases and all six skins, through crumble 0-3 on
+  both sides. The eight collapses play as live (flash, shatter, debris, dust, the turrets falling). The forts break
+  through their stages and fall. The team colours hold on both sides. Customize: the stage shows each base, and the
+  tiles read as their skins, laid out as live. Nothing is broken or missing, and no stand-in shows.
+
+#### Scores (job 4's rubric and scale)
+
+The before column is WORLD-C's, which I checked against my live captures and kept: it sits on my scale. After is mine,
+with WORLD-C's in brackets.
+
+| Group | Item | Before | After: SS MAT SHD OUT READ MOT (mean) [WORLD-C] | At game scale |
+|---|---|---|---|---|
+| Base | Foundry | 3.00 | 3.6 3.5 3.6 3.6 3.7 3.2 (3.53) [3.57] | the hall face lit at its upper left, dark at its lower right; arched window frames, the downpipe, the cog band, the chimney's split. The brick's tone groups are broad |
+| Turret | Gatling Gun (starter) | 3.23 | 3.7 3.5 3.6 3.6 3.7 3.4 (3.58) [3.63] | the lit barrel cluster and copper bands read first among the turrets |
+| Turret | Mortar Pit (starter) | 2.90 | 3.5 3.4 3.5 3.5 3.6 3.2 (3.45) [3.52] | the tube is lit; the crew is still the shipped soft shape |
+| Turret | Boiler Mortar | 3.10 | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) [3.53] | the steel bands and the gauge |
+| Turret | Tesla Tower | 3.27 | 3.6 3.5 3.5 3.5 3.6 3.5 (3.53) [3.55] | the coil's rings and the globe |
+| Turret | Rivet Spitter | 3.05 | 3.5 3.5 3.5 3.5 3.5 3.3 (3.47) [3.52] | a gauge on the body, lit metal |
+| Turret | Steam Hammer | 3.10 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the A-frame's lit front legs: a small step at 1x |
+| Fort | Trench Parapet (starter wall) | 2.93 | 3.5 3.5 3.5 3.4 3.6 3.2 (3.45) [3.50] | the planks lit at the near end over stained feet; the trench sign reads, small |
+| Fort | Sniper Nest | 2.88 | 3.5 3.4 3.5 3.4 3.6 3.1 (3.42) [3.50] | the pale hessian screen under the deck reads on the lattice |
+| Fort | Recruiting Depot | 3.03 | 3.6 3.5 3.6 3.4 3.7 3.1 (3.48) [3.55] | the lit slate gable roof reads first among the forts; the pale crates |
+| Fort | Tripwire Charge (trap) | 2.87 | 3.2 3.3 3.3 3.2 3.3 3.0 (3.22) [3.38] | the dark tin reads on its pad; its burst only at x2 |
+| Fort | Rail Barricade | 3.03 | 3.4 3.5 3.5 3.4 3.4 3.0 (3.37) [3.45] | the sleepers from a lit top to a dark foot; the ballast heap faint |
+| Fort | Tesla Pylon | 3.15 | 3.4 3.4 3.5 3.4 3.5 3.2 (3.40) [3.47] | the pale warning diamond reads at the foot |
+| Base | Bunker | 2.95 | 3.4 3.4 3.6 3.5 3.5 3.2 (3.43) [3.52] | the lit left bays over darker right bays read as a step, not a turned form; still a large grey mass between the turrets |
+| Turret | MG Nest (starter) | 3.08 | 3.6 3.5 3.5 3.5 3.6 3.3 (3.50) [3.52] | the helmets' lit tops, the barrel's highlight |
+| Turret | Flak Gun (starter) | 3.18 | 3.6 3.5 3.6 3.5 3.6 3.4 (3.53) [3.57] | as the MG Nest; the shield plate |
+| Turret | Howitzer | 3.02 | 3.5 3.5 3.5 3.5 3.6 3.3 (3.48) [3.52] | the finish's highlights |
+| Turret | Searchlight Sniper | 3.08 | 3.6 3.5 3.5 3.5 3.6 3.3 (3.50) [3.52] | the lamp's lit rim |
+| Turret | Anti-Tank Gun | 3.02 | 3.5 3.5 3.5 3.5 3.6 3.3 (3.48) [3.52] | the finish's highlights |
+| Turret | Rocket Battery | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.3 (3.45) [3.45] | the finish's highlights |
+| Fort | Sandbag Bunker (starter wall) | 3.03 | 3.5 3.5 3.5 3.4 3.5 3.2 (3.43) [3.50] | the dark loophole plate reads in the bags; the bags' split |
+| Fort | Pillbox | 3.03 | 3.4 3.4 3.4 3.4 3.5 3.0 (3.35) [3.43] | the dark observation slit on its lit sill |
+| Fort | Forward Base | 2.97 | 3.5 3.4 3.5 3.4 3.5 3.0 (3.38) [3.45] | the drums at the bag row's end; the shell's darker band |
+| Fort | Minefield (trap) | 2.72 | 3.3 3.3 3.3 3.3 3.4 3.0 (3.27) [3.35] | a row of pale mine plates |
+| Fort | Rifle Depot | 2.87 | 3.5 3.4 3.5 3.3 3.5 3.0 (3.37) [3.45] | the tent's lit half; the cream target |
+| Fort | Wire Snare (trap) | 2.78 | 3.3 3.4 3.3 3.3 3.4 3.0 (3.28) [3.35] | the pale coil reads |
+| Skin | Copper Foundry | 3.32 | 3.5 3.5 3.5 3.5 3.6 3.5 (3.52) [3.62] | dressed stone over the pill-like blocks; the turrets' finish |
+| Skin | Rail Depot | 3.32 | 3.5 3.4 3.5 3.5 3.5 3.5 (3.48) [3.57] | the brick's lit band; the locomotive |
+| Skin | Clocktower Works | 3.23 | 3.5 3.4 3.5 3.5 3.5 3.5 (3.48) [3.60] | the tower's pale quoins are gone: calmer, but plainer at game scale |
+| Skin | Desert Bunker | 3.20 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.50] | the adobe's shading |
+| Skin | Jungle Outpost | 3.20 | 3.5 3.4 3.5 3.5 3.5 3.5 (3.48) [3.52] | the concrete's shading; the falls |
+| Skin | Arctic Radar Station | 3.15 | 3.4 3.4 3.5 3.5 3.5 3.4 (3.45) [3.48] | the snow-capped concrete; the dome |
+| Scene | Viaduct Gorge | 3.32 | 3.4 3.3 3.3 3.4 3.6 3.4 (3.40) [3.42] | the gull-wing hawks only |
+| Scene | Zeppelin Docks | 3.32 | 3.4 3.3 3.3 3.4 3.6 3.4 (3.40) [3.42] | the gull-wing gulls only |
+| Scene | Modern classic | 3.00 | 3.4 3.2 3.4 3.3 3.5 3.4 (3.37) [3.45] | the skyline's depth bands and darker landmarks; the birds |
+| Scene | Desert Airbase | 2.97 | 3.4 3.3 3.4 3.3 3.5 3.4 (3.38) [3.42] | the mesas' cliffs; the birds |
+| Scene | Monsoon River | 3.30 | 3.4 3.3 3.3 3.4 3.5 3.4 (3.38) [3.40] | the birds only |
+
+- **The wave, 37 items: 3.07 -> 3.44** (3.437; WORLD-C 3.49). Without the five scenes, 32 items: 3.05 -> 3.45.
+- By group: the bases 2.98 -> 3.48; the turrets 3.09 -> 3.50; the forts 2.94 -> 3.37 (walls, towers and camps 3.41,
+  the three traps 3.26); the skins 3.24 -> 3.48; the scenes 3.18 -> 3.39.
+- We differ most on the forts (0.07 under WORLD-C's count, the traps 0.10), the skins (0.07) and the Bunker (0.09), as
+  WORLD-C itself predicted from wave B ("about 3.46 by the reviewer's scale").
+
+#### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest are 3.2: the Tripwire Charge's SS, the Modern
+  classic's MAT).
+- The wave's mean at least 3.5: **not met: 3.44**, 2.33 item-points short over 37 items.
+- The bases and the starter turrets at 3.8 in spirit: **not met.** The Foundry is at 3.53 (art columns 3.60), the
+  Bunker at 3.43 (3.48), the Gatling Gun 3.58, the Mortar Pit 3.45, the MG Nest 3.50 and the Flak Gun 3.53.
+
+#### Where the gap is: mostly in the held columns, as with the decorations
+
+- **By column, over the whole wave:** SS 3.48, MAT 3.42, SHD 3.47, READ 3.54 (the art columns 3.48), OUT 3.44 and MOT
+  3.27. Of the shortfall to 3.5, 76% is in OUT and MOT (MOT alone 60%: the turrets' clips, the bases' crumble and the
+  forts' stages are the shipped motion, and this wave is presentation only), and 24% is in the art columns, nearly
+  all of it MAT (brick, concrete and canvas read as broad tone groups).
+- **By item:** no group holds the wave as wave B's forts did. The turrets are at 3.50, the bases 3.48, the skins 3.48,
+  the forts 3.37 and the scenes 3.39. The forts' art columns are at 3.45 (the walls 3.49, the traps 3.32), and their
+  OUT and MOT at 3.36 and 3.07.
+- **What each lever is worth:** the forts' art at the standard takes the wave to about 3.46. Their OUT and MOT at the
+  turrets' level also gives about 3.46. MOT at 3.5 over the whole wave gives 3.48, and OUT with it 3.49. Another art
+  pass inside the contracts would gain little. The rest needs the levers outside them.
+
+#### Frame time
+
+(Pending: the Modern classic with the Bunker, after against live, under `quiet.sh`; it runs once the capture lock is
+free of RUNTIME's batch.)
+
+#### Findings by severity
+
+- **S1:** none.
+- **S2 (WORLD-C, a later wave):**
+  1. **The Bunker** (3.43, art columns 3.48) is the weakest base of the four waves. Its bays read as a step on a large
+     grey mass. It needs a turned form: a lit and a shadowed face on each block, like the Keep's 25-40 levels. It also
+     needs one value anchor between the turrets, such as a dark recessed bay or a painted unit marking, so it can
+     approach the 3.8 the bases are held to in spirit.
+  2. **The three traps** (3.26, art columns 3.32), as in wave B: the Tripwire Charge's burst, the mine plates and the
+     coil read at x2, not at 1x in a phone battle. Each needs a value step at the size of the Recruiting Depot's roof.
+- **Nits:**
+  1. Clocktower Works lost its pale quoins: the tower is calmer but plainer at game scale. Bring back a lit corner.
+  2. The crumble's round debris ovals show on the Industrial and Modern bases at crumble 1-3 too (`atlasBaseView.ts`,
+     as wave B's nit 3).
+  3. The Foundry's sheet grew 54% in bytes (50.0 -> 77.0 KB): within budget, but in the opening's first load.
+
+#### Verdict, item 3
+
+**Wave C does not pass the gate by the number: 3.44 against 3.5 over 37 items, with nothing under 3.** The bases and the
+starters are under 3.8 in spirit. Every item is better than live, all checks are green (look_world on 52 sheets, every
+budget, the contracts in battle, Customize), and nothing regressed. The job 2 pass did what its brief asked. The walls
+and towers took the light split and a shape that reads at 1x (the Recruiting Depot's roof, the Sniper Nest's screen, the
+Sandbag Bunker's plate, the Rifle Depot's target). The bases took their split; the Foundry's reads, the Bunker's barely.
+
+**Can wave C ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call), the same as wave B.
+Three quarters of the gap is in the held columns, and the art columns are at the standard but for MAT. A third art
+pass inside the contracts would not reach 3.5. The levers that would are outside WORLD-C's brief:
+- the HD sheets in battle on 2x screens: about +0.05 (WORLD-C's estimate). Track HD (the world HD tier) was approved by
+  the owner today;
+- a fort and trap hit reaction (MOT): about +0.02;
+- the far and mid strips of Viaduct Gorge, Zeppelin Docks and Monsoon River: about +0.02.
+
+Counts: 37 items scored, 0 under 3; the wave 3.07 -> 3.44; asks: 2 S2, 3 nits.
