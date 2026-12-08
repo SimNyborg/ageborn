@@ -489,3 +489,17 @@ the kit fix (= 90ad99a's `unitDamage.ts`). Two runs each, alternating. Table by 
   after the ask, during the countdown, past its 2 s wait; the decks' hold itself takes 2.3-3.2 s there. Before the fix
   the kit was baked only in the third Restart, 25-30 s after the first ask (one part a callback); after it, every
   battle from the second on opens without waiting for it.
+
+### 3. The boot spec, and the e2e specs
+
+- `tests/e2e/boot.spec.ts`, "the Quick Battle dev route", is unchanged: its Pause right after Restart now lands while
+  the restarted battle still waits for its art or counts down, and opens the pause card either way (item 1); and with
+  the kit fix the restarted battle's art is in within about 0.2 s anyway (item 2). It passes because the flow is right.
+- `S/runtime/j3/bin/run-e2e.sh` under the e2e lock (18:13-18:21; REVIEW's capture batch ran beside it, load 4-5): a
+  production build of 5fe458d previewed on 8173 (port 4173 checked free), Chromium at `/opt/pw-browsers/chromium`,
+  2 workers: boot, flows, modes, live, onboarding and memory specs, **30 of 30 pass** (7.3 min); the memory spec's wars
+  peak at 432, 439 and 462 MB (budget 600; job 1 435-458, job 2 435-464), no unit, turret or base stand-in. Then
+  boot.spec's Quick Battle route 4 more times on its own: **4 of 4 pass** (6.4-6.6 s each; job 2 had it fail 4 of 4 at
+  the 90 s timeout, on the head build as well). Log `S/runtime/j3/logs/run-e2e.log`.
+- WebKit: not installed on this machine (`/opt/pw-browsers` has Chromium only) and nothing may be installed, so the
+  WebKit run of boot.spec and flows.spec is CI's (its `webkit` and `webkit-phone` projects run both).
