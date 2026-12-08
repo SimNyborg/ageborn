@@ -21,10 +21,15 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 - **Task 4, icons on units:** done through the overlay (a `fx.state_icon` at the HP bar's left end). `healthbars.ts`
   is unchanged.
 - **Task 5, real battles:** waits for SIM M1 and the UI's `?dev=1&sig=1`.
-- **G10:** a local dev page, `src/dev/sigfx/page.tsx` (not committed; request 4), runs the real art and battle view
-  on a scripted drop-1 stream with 10 scenes. The first capture batch is queued.
-- **G9:** a stress scene and a timing script are ready: 80 troops with every tell running, against the same troops on
-  live content. They run through `S/bin/quiet.sh` after the captures.
+- **G10:** done on the scripted stream (see Evidence). A local dev page, `src/dev/sigfx/page.tsx` with `scenes.ts`
+  (not committed; request 4), runs the real art and battle view on drop-1 content and events.
+  - It covers 10 scenes, plus the stress pair.
+  - Every scene is captured at 844 × 390 and 1280 × 720, in High, Lite and Reduce motion.
+  - The one-shot tells are also captured as frame sequences.
+  - Real battles wait for SIM M1.
+- **G9:** passes on the stress battle (see Evidence). It compares 80 troops with every tell running against the same
+  troops on live content: +0.06 ms a frame at 1280 × 720 and +0.30 ms at 844 × 390 (High), with draw calls +2 and
+  particles far under the cap.
 - **Waiting on:**
   - the orchestrator: requests 1-5
   - SIM M1 for real events
@@ -72,16 +77,16 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 | `charged` on | `fx.land_dust` at the feet | `swing_whoosh` | the charging state: trail every 240 ms, pip, `charge` pose or a 7° lean |
 | `attackStarted.charge`, then its hit | `fx.charge_hit` with `fx.land_dust`; hit-stop 110 ms (victim) and 70 ms (attacker); kick 4 px | `clash_crash` | the swing waits for its own hit (±1 tick, same target) |
 | `attackStarted.shove`, then its hit | `fx.shove_dust` along the push | `leap_land` | the knockback is drawn as a slide (low lift, no tumble); the heavier attack variant plays |
-| `glanced` (cover, shield wall) | `fx.cover_glance` at the shield; `fx.cover_arc` over the covered troops (at most once per 650 ms per shield) | `mat_wood` (hide, wood) or `mat_armour` (bronze, metal) | the troop's own shield: no body spark, hit sound or stuck arrow |
+| `glanced` (cover, shield wall) | `fx.cover_glance` at the shield; `fx.cover_arc` over the covered troops (at most once per 650 ms per shield) | `mat_wood` (hide, wood) or `mat_armour` (bronze, metal) | the troop's own shield: no body spark, hit sound, stuck arrow, body flash or flinch |
 | `glanced` (testudo) | `fx.shield_glance`; deterministically, one arrow in three sticks in the shield (`fx.stuck`) | `mat_armour` | none |
-| hit on a `hardened` troop (light or medium, not a Shatter hit) | `fx.hardened_clink` in place of the contact spark | `mat_armour` | none |
+| hit on a `hardened` troop (light or medium, not a Shatter hit) | `fx.hardened_clink` in place of the contact spark | `mat_armour` | no body flash, no flinch (a kill still falls) |
 | hit by a `shatter` attack | `fx.shatter` when there is a shield, a hide or a shield bubble (`pop`) to break | `hit_armor_crack` | none |
 | `attackStarted` with `aim` | the reticle (`fx.aim_line`, one per aim) and the sight line, both drawn by the overlay and following the target | `power_lock` | the aiming pip until `projectileFired`; a stun or knockback spoils the aim: the line goes, the reticle breaks (`out: 1`) and `fx.puff_resisted` plays |
 | a War Cry (`abilityUsed` by a `warCry` crier) | `fx.war_cry_ring` by its boons (damage > speed > shield) | the age's horn (stone `escalate_horn`, bronze `aulos_note`, medieval `trumpet_toot`) | the `ability` clip; the allies it reached flash once |
 | `raidPast` | `fx.raider_trail` | `swing_whoosh` | the 200 ms duck-and-weave (14 lu, crouch) |
 | `plundered` | `fx.plunder_coins` toward the raider's side; for our raider, coins fly to the gold counter with the number | `coin_gain` | none |
 | `formed` / `unformed` | `fx.land_dust` (Shield Wall, Phalanx), `fx.roar_ring` (Pack) | `stance_hold` / `brace_clank` | band and glyph; Cover, Shove and Reach poses |
-| `testudo` closing / opening | `fx.tortoise_lock`, rippled from the front (40 ms a rank); `fx.dust_poof` ×2 on the break | `stance_hold` / `swing_whoosh` | the shell state |
+| `testudo` closing / opening | `fx.tortoise_lock`, rippled from the front (40 ms a rank); the break as `fx.tortoise_lock` with `break: 1` | `stance_hold` / `swing_whoosh` | the shell state; roles, gather, poses |
 
 ## Effects (task 1)
 
@@ -100,7 +105,7 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 | `fx.plunder_coins` | coins leaping out of the base toward the raider's side, with a glint | same | same |
 | `fx.formation_band` | a faint team band the view stretches under the members | same | fade-in |
 | `fx.shield_glance` | the Legion's glance (bronze, larger); `stick` keeps the arrow in the shield | no flipping arrow (item 45 4.1) | as cover |
-| `fx.tortoise_lock` | a clack along the shield tops and the slam's dust, rippled by `delayMs` | clack and ring | slower |
+| `fx.tortoise_lock` | a clack along the shield tops and the slam's dust, rippled by `delayMs`; `break: 1` the shields swinging out with dust off both sides | clack and ring; the break a ring | no dust; the break nothing (the pose's cross-fade) |
 | `fx.formation_glyph`, `fx.state_icon` | a white glyph on a team disc, popping in; `out: 1` exits | same | fade |
 
 ## Requests and coordination
@@ -132,7 +137,37 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 
 ## Evidence
 
-(Boards in `S/sig-view/` once the captures run.)
+All of it is under `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad`).
+
+- **G10 boards:** `boards/board-<scene>-<phone|desktop>.png` (the middle of the frame) and
+  `boards/board-<scene>-<phone|desktop>-zoom.png` (the action, about 3×).
+  - Rows are High, Lite and Reduce motion; columns are the beats.
+  - Scenes: `wall` (Cover, the Shield Wall, glances, the arc), `phalanx`, `charge` (Momentum, the Wedge), `aim`,
+    `hard` (Hardened, Shatter), `shove`, `warcry`, `raid` (Raider, Plunder), `testudo` (Hoplites stand in for the
+    Legion), `live` (live content: nothing new), and the G9 pair `stress` and `stressLive`.
+  - The captures are in `shots2/`. The script is `cap.mjs` through `run-cap.sh` and `S/bin/capture.sh`.
+- **Frame sequences:** `seq/` and `seq2/`, `<scene>-<tick>-<tell>-desktop-high.png`. Each is 12 frames, 33 ms
+  apart, from the beat on: the glance and the arc, the own-shield glance, the clink, both Shatters, the shove, the
+  charge hit, the testudo's lock, glance and break, the War Cry and the weave.
+- **Keyword glyphs:** `board-keyword-glyphs.png` (glyphs/sheet3.png), at 72, 28, 20, 18 and 14 px, beside the class
+  glyphs.
+- **G9:** `g9.json` from `g9.mjs` through `run-g9.sh` and `S/bin/quiet.sh`. The view's own CPU time a frame (event
+  mapping and `render`, not Pixi's draw) was measured over 300 frames after a 120-frame warm-up, in two alternating
+  rounds:
+
+  | Viewport | Live content | Drop 1, every tell | Δ | p95 live / drop 1 | Draw calls live / drop 1 (max) | Particles (cap 1,500) |
+  |---|---|---|---|---|---|---|
+  | 1280 × 720 | 1.82 ms | 1.88 ms | +0.06 ms | 3.15 / 3.25 ms | 25.2 / 27.3 (40) | max 96, none dropped |
+  | 844 × 390 | 1.33 ms | 1.63 ms | +0.30 ms | 2.30 / 2.85 ms | 25.1 / 27.5 (40) | max 96, none dropped |
+
+  A Node proxy with the real visuals provider (`g9-node.json`, no GPU) gave +0.48 ms (9.35 → 9.83 ms) while the
+  machine was under e2e load.
+- **What the boards showed, and what changed because of them:**
+  - The aim reticle was a few pixels on a phone. It now has a constant screen size.
+  - A spoiled aim's reticle kept closing. It now breaks.
+  - The body flash drowned the clink. A blocked blow no longer flashes or flinches the body.
+  - The glance is now brighter, and its shot flips higher.
+  - The testudo's break played dust in every mode. It now has its own effect, with no dust in Lite or Reduce motion.
 
 ## Commits
 
@@ -143,3 +178,11 @@ scratch and evidence `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad
 - `64fd6b8`: formation staging: neighbouring rows, the Legion's shell and gather.
 - `8237299`: the keyword glyphs of all 46 families.
 - `ccae508`: Lite tells without particles; three keyword glyphs redrawn.
+- `729dbea`: report and decisions.
+- `fccfb60`: a legionary that falls in the shell stays where it fell.
+- `7e195a1`: the Firing Line's kneel and the Square's levelled bayonets.
+- `a355baa`: the aim reticle follows its aim; a spoiled aim breaks it.
+- `fb056a5`: Lite flips no arrow off the Legion's shields.
+- `0b8f1e0`: the aim reticle at a constant size on screen.
+- `b1698fc`: the shell's break as its own beat; no dust on the lock with Reduce motion.
+- `a0e8d0e`: a blocked blow reads as blocked: no body flash or flinch; a brighter glance.
