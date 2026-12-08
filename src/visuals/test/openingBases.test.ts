@@ -85,12 +85,13 @@ describe('the opening gate (LoadGate)', () => {
     expect(started).toContain('after a failure');
   });
 
-  it('world sheets: a first one starts at once, any other waits for the gate', async () => {
+  it('world sheets: a first one starts at once (high priority), any other waits for the gate (then low priority)', async () => {
     const loads: string[] = [];
+    const priorities: string[] = [];
     const lands = new Map<string, (s: WorldSheet) => void>();
     const w = new WorldAtlas(
       (s) => s,
-      (url) => (loads.push(url), new Promise<WorldSheet>((r) => lands.set(url, r))),
+      (url, o) => (loads.push(url), priorities.push(`${url} ${o?.priority ?? 'auto'}`), new Promise<WorldSheet>((r) => lands.set(url, r))),
     );
     const gate = new LoadGate();
     w.gate = gate;
@@ -108,6 +109,17 @@ describe('the opening gate (LoadGate)', () => {
     lands.get('art/bases/gunpowder.json')!(worldSheet());
     expect(await turret).not.toBeNull();
     expect(await next).not.toBeNull();
+    // the gate open again: a sheet asked for now (an evolve's, a menu's) goes out at the browser's own priority
+    const later = w.ensure('art/turrets/medieval/pitch_cauldron.json');
+    await settle();
+    lands.get('art/turrets/medieval/pitch_cauldron.json')!(worldSheet());
+    expect(await later).not.toBeNull();
+    expect(priorities).toEqual([
+      'art/bases/medieval.json high',
+      'art/turrets/medieval/crossbow_nest.json low',
+      'art/bases/gunpowder.json low',
+      'art/turrets/medieval/pitch_cauldron.json auto',
+    ]);
   });
 
   it('unit sheets: a lease asked for while the gate holds loads its file once the gate opens', async () => {
@@ -239,17 +251,22 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
   };
 
   /** Stubs the page's fetch and decode: requests, reads and aborts go to `log` in order. */
-  function stubPage(sheet: unknown = SHEET, o: { jsonLateMs?: number } = {}): { log: string[]; bitmaps: FakeBitmap[] } {
+  function stubPage(sheet: typeof SHEET = SHEET, o: { jsonLateMs?: number } = {}): { log: string[]; bitmaps: FakeBitmap[]; priorities: string[] } {
     vi.stubGlobal('document', {});
     vi.stubGlobal('ImageBitmap', FakeBitmap);
     const log: string[] = [];
-    vi.stubGlobal('fetch', async (url: string, init?: { signal?: AbortSignal }) => {
+    const priorities: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: { signal?: AbortSignal; priority?: RequestPriority }) => {
       log.push(`fetch ${url}`);
+      priorities.push(`${url} ${init?.priority ?? 'auto'}`);
       init?.signal?.addEventListener('abort', () => log.push(`abort ${url}`));
       const json = async (): Promise<unknown> => {
         if (o.jsonLateMs) await new Promise((r) => setTimeout(r, o.jsonLateMs));
         log.push(`read ${url}`);
-        return structuredClone(sheet);
+        const body = structuredClone(sheet);
+        // the default sheet names its image after itself, as the pipeline does (`x.json` and `x.png`)
+        if (sheet === SHEET) body.meta.image = url.slice(url.lastIndexOf('/') + 1).replace(/\.json$/, '.png');
+        return body;
       };
       return url.endsWith('.json') ? { ok: true, json } : { ok: true, blob: async () => (log.push(`read ${url}`), new Blob([])) };
     });
@@ -259,8 +276,64 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
       bitmaps.push(b);
       return b;
     });
-    return { log, bitmaps };
+    // an image element: loads when given its src, decodes on `decode()`
+    class FakeImage {
+      crossOrigin = '';
+      decoding = '';
+      fetchPriority = 'auto';
+      width = 64;
+      height = 32;
+      naturalWidth = 64;
+      naturalHeight = 32;
+      complete = true;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      private url = '';
+      get src(): string {
+        return this.url;
+      }
+      set src(v: string) {
+        this.url = v;
+        if (!v) return;
+        priorities.push(`img ${v} ${this.fetchPriority}`);
+        setTimeout(() => this.onload?.(), 0);
+      }
+      decode(): Promise<void> {
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal('Image', FakeImage);
+    vi.stubGlobal('HTMLImageElement', FakeImage);
+    return { log, bitmaps, priorities };
   }
+
+  it("the opening bases' requests go out at high priority, the sheets the opening held back at low priority, their images as plain image elements", async () => {
+    const { priorities, bitmaps } = stubPage();
+    const w = new WorldAtlas((s) => `/ageborn/${s}`);
+    const gate = new LoadGate();
+    w.gate = gate;
+    const base = w.ensure('art/bases/medieval.json', { first: true });
+    gate.hold(base, 1000);
+    const turret = w.ensure('art/turrets/medieval/crossbow_nest.json');
+    expect(await base).not.toBeNull();
+    const withBase = textureMemory().cpu;
+    const sheet = await turret;
+    expect(sheet).not.toBeNull();
+    // (the browser serves any fetch, and an image with a priority hint even a low one, ahead of a plain image element:
+    // the battle screen's backdrop layers and portraits, asked for earlier, are plain image elements)
+    expect(priorities).toEqual([
+      '/ageborn/art/bases/medieval.png high',
+      '/ageborn/art/bases/medieval.json high',
+      'img /ageborn/art/turrets/medieval/crossbow_nest.png auto',
+      '/ageborn/art/turrets/medieval/crossbow_nest.json low',
+    ]);
+    expect(bitmaps).toHaveLength(1);
+    const source = sheet!.animations['body']![0]!.source;
+    expect(source.label).toBe('/ageborn/art/turrets/medieval/crossbow_nest.png');
+    expect(source.alphaMode).toBe('premultiply-alpha-on-upload');
+    // its decoded image counts in the memory hook as a bitmap does
+    expect(textureMemory().cpu - withBase).toBe(64 * 32 * 4);
+  });
 
   it('the JSON and the PNG next to it at once, on the main thread, decoded by createImageBitmap; counted while kept, closed when let go of', async () => {
     const { log, bitmaps } = stubPage();

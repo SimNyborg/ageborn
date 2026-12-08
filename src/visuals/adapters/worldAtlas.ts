@@ -102,35 +102,45 @@ interface SheetJson {
   meta: { scale?: string | number; ageborn?: WorldMeta; image?: string };
 }
 
-export type WorldLoader = (url: string) => Promise<WorldSheet>;
+/**
+ * How a world sheet is fetched (W4 review S2-b): `priority`, the priority of its requests (default the browser's):
+ * high for a match's opening bases, low for the sheets the opening held back (`WorldAtlas.ensure`; a low one's image
+ * loads through an image element, `decodeImage`).
+ */
+export interface WorldLoadOptions {
+  priority?: RequestPriority;
+}
+
+export type WorldLoader = (url: string, o?: WorldLoadOptions) => Promise<WorldSheet>;
 
 /**
  * The world sheets' loader: a base skin model or a decoration's prop through the menus' shared loader
  * (`loadSharedSheet`), every other world sheet (the age's bases, turrets and forts) by `loadDirect`.
  */
-async function loadWorldSheetFile(url: string): Promise<WorldSheet> {
+async function loadWorldSheetFile(url: string, o: WorldLoadOptions = {}): Promise<WorldSheet> {
   if (isBaseSkinSource(url) || isDecorationSource(url)) return loadSharedSheet(url);
-  return loadDirect(url);
+  return loadDirect(url, o.priority);
 }
 
 /**
  * An age's world sheet (a base, a turret, a fort; W4 review S2-b): its JSON and its PNG are fetched here, on the main
- * thread, and the PNG is decoded with `createImageBitmap` as Pixi's loader decodes it in its image workers. Those
- * workers take the newest request first (`WorkerManager._next` pops its queue), so a battle's base sheet, asked for
- * before the decks' unit sheets, landed after all of them: 6-7 MB on a slow link, and an empty base slot for about
- * 17 s. Here a sheet's two requests go out as they are asked, outside that queue (and the opening bases' ahead of
- * everything else, `LoadGate`). The decoded copy counts in the memory hook as Pixi's cache counted it (`trackSource`)
- * and is closed when the sheet is let go of (`dispose`, or `releaseDecoded` when the page goes).
+ * thread, and the PNG is decoded with `createImageBitmap` as Pixi's loader decodes it in its image workers (a
+ * low-priority one through an image element, `decodeImage`). Those workers take the newest request first
+ * (`WorkerManager._next` pops its queue), so a battle's base sheet, asked for before the decks' unit sheets, landed
+ * after all of them: 6-7 MB on a slow link, and an empty base slot for about 17 s. Here a sheet's two requests go out
+ * as they are asked, outside that queue (and the opening bases' ahead of everything else, `LoadGate`). The decoded copy
+ * counts in the memory hook as Pixi's cache counted it (`trackSource`) and is closed when the sheet is let go of
+ * (`dispose`, or `releaseDecoded` when the page goes).
  */
-async function loadDirect(url: string): Promise<WorldSheet> {
+async function loadDirect(url: string, priority?: RequestPriority): Promise<WorldSheet> {
   // the image goes out with the JSON when its name can be told from the sheet's (`x.json` and `x.png`, as every world
   // sheet the pipeline writes): a battle's opening asks for its bases while its set-up still holds the main thread, and
   // a second request only after the JSON is read waited for that, then for the line (W4 review S2-b)
   const guess = /\.json$/.test(url) ? url.replace(/\.json$/, '.png') : null;
-  const early = guess !== null ? startImage(guess) : null;
+  const early = guess !== null ? startImage(guess, priority) : null;
   let data: SpritesheetData & SheetJson;
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, priority ? { priority } : undefined);
     if (!res.ok) throw new Error(`World sheet "${url}": ${res.status} ${res.statusText}`);
     data = (await res.json()) as SpritesheetData & SheetJson;
   } catch (e) {
@@ -142,7 +152,7 @@ async function loadDirect(url: string): Promise<WorldSheet> {
   if (early && image === guess) resource = await early.image;
   else {
     early?.cancel();
-    resource = await decodeImage(image);
+    resource = await decodeImage(image, undefined, priority);
   }
   // the source as Pixi's texture loader makes it (premultiplied on upload, labelled with the image's URL)
   const source = new ImageSource({ resource, alphaMode: 'premultiply-alpha-on-upload', label: image });
@@ -173,9 +183,9 @@ export function sheetImageUrl(jsonUrl: string, image: string): string {
  * Starts fetching and decoding an image (`decodeImage`) that may turn out not to be wanted: `cancel` stops its download,
  * closes it if it was decoded all the same, and lets its failure pass unseen.
  */
-function startImage(url: string): { image: Promise<ImageBitmap | HTMLImageElement>; cancel(): void } {
+function startImage(url: string, priority?: RequestPriority): { image: Promise<ImageBitmap | HTMLImageElement>; cancel(): void } {
   const abort = typeof AbortController === 'function' ? new AbortController() : null;
-  const image = decodeImage(url, abort?.signal);
+  const image = decodeImage(url, abort?.signal, priority);
   // (a cancelled or unwanted guess never reports its failure)
   image.catch(() => undefined);
   return {
@@ -192,10 +202,19 @@ function closeImage(image: ImageBitmap | HTMLImageElement): void {
   if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
 }
 
-/** Fetches and decodes an image as Pixi's texture loader does (`createImageBitmap` where there is one, else an image). */
-async function decodeImage(url: string, signal?: AbortSignal): Promise<ImageBitmap | HTMLImageElement> {
-  if (typeof createImageBitmap === 'function') {
-    const res = await fetch(url, signal ? { signal } : undefined);
+/**
+ * Fetches and decodes an image as Pixi's texture loader does (`createImageBitmap` where there is one, else an image).
+ * A low-priority image (a sheet a match's opening held back) loads through an image element at the browser's own
+ * priority for one, decoded before it is drawn, so it queues behind the battle screen's own images asked for before it
+ * (the backdrop layers, the cards' portraits, image elements too): the browser serves any fetch, and an image with a
+ * priority hint even a low one, ahead of those (W4 review S2-b).
+ */
+async function decodeImage(url: string, signal?: AbortSignal, priority?: RequestPriority): Promise<ImageBitmap | HTMLImageElement> {
+  if (typeof createImageBitmap === 'function' && priority !== 'low') {
+    const init: RequestInit = {};
+    if (signal) init.signal = signal;
+    if (priority) init.priority = priority;
+    const res = await fetch(url, signal || priority ? init : undefined);
     if (!res.ok) throw new Error(`World sheet image "${url}": ${res.status} ${res.statusText}`);
     const blob = await res.blob();
     if (signal?.aborted) throw new Error(`World sheet image "${url}" was not wanted`);
@@ -204,7 +223,12 @@ async function decodeImage(url: string, signal?: AbortSignal): Promise<ImageBitm
   return new Promise((resolve, reject) => {
     const im = new Image();
     im.crossOrigin = 'anonymous';
-    im.onload = () => resolve(im);
+    im.decoding = 'async';
+    if (priority === 'high') im.fetchPriority = priority;
+    im.onload = () => {
+      const decoded = typeof im.decode === 'function' ? im.decode().catch(() => undefined) : Promise.resolve();
+      void decoded.then(() => (signal?.aborted ? reject(new Error(`World sheet image "${url}" was not wanted`)) : resolve(im)));
+    };
     im.onerror = () => reject(new Error(`World sheet image "${url}" failed`));
     signal?.addEventListener('abort', () => {
       im.src = '';
@@ -379,9 +403,14 @@ export class WorldAtlas {
       // still being unloaded loads again only once that is done)
       const prior = this.unloading.get(source);
       const url = this.url(source);
-      const load = (): Promise<WorldSheet> => (prior ? prior.then(() => this.load(url)) : this.load(url));
-      // the opening bases first: any other sheet asked for meanwhile waits for them (`LoadGate`, bounded)
+      // the opening bases first: any other sheet asked for meanwhile waits for them (`LoadGate`, bounded), then loads
+      // at a low priority (its image through an image element, `decodeImage`), behind what the battle screen draws
+      // meanwhile (its backdrop, the cards' portraits): a turret's or the next age's sheet is not drawn before the
+      // battle runs
       const gate = o.first === true ? null : this.gate;
+      const held = gate !== null && gate.holding;
+      const how: WorldLoadOptions = o.first === true ? { priority: 'high' } : held ? { priority: 'low' } : {};
+      const load = (): Promise<WorldSheet> => (prior ? prior.then(() => this.load(url, how)) : this.load(url, how));
       const mine: Promise<WorldSheet | null> = (gate ? gate.after(load) : load())
         .then((s) => {
           if (this.pending.get(source) === mine) this.sheets.set(source, s);

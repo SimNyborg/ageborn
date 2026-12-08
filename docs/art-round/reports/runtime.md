@@ -8,50 +8,76 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 - Started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
   `S` = `/tmp/claude-0/s/448263306536/scratchpad`. Scratch and evidence: `S/runtime/` (not committed).
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
-- Done: S1-a (abee586), S2-b (ac3152f), the aim (c0cd3cb), each with its unit tests.
-- 10:20 UTC, work in progress (committed for durability, not yet checked): the refinements after the first browser
-  runs (S1-a's bound counted from the view's first frame; S2-b's base PNG fetched with its JSON, the opening gate's bound
-  2.5 s; the aim's recovery and death easing back an against-way lean). Browser runs of them: aim probes done (tag s3,
-  `S/runtime/frames/*_s3/aim.json`: acceptance met but for 5 death frames, see the aim section); S2-b runs (after2,
-  `S/runtime/fix2/*after2*/summary.json`, log `S/runtime/logs/final-batch.log`) running under the quiet lock.
-- Next: the S2-b numbers into this report; merge main-ipy06f, the visuals, render and integrity suites, typecheck, lint;
-  milestone commit and message; then the e2e specs under the e2e lock (`S/runtime/bin/run-e2e.sh` through
+- Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd (work in progress: the refinements after the
+  first browser runs, committed for durability before its checks).
+- 10:35 UTC: the aim measured and accepted (tag s3, below). S2-b measured (after2, below), with one side effect fixed
+  since (the held-back world sheets at a low fetch priority); its runs (after3) under the quiet lock, log
+  `S/runtime/logs/s2b3-batch.log`, results `S/runtime/fix2/*after3*/summary.json`.
+- Next: the after3 numbers into this report; merge main-ipy06f, the visuals, render and integrity suites, typecheck,
+  lint; the milestone commit and message; then the e2e specs under the e2e lock (`S/runtime/bin/run-e2e.sh` through
   `S/runtime/bin/e2e_lock.sh`) and the full unit suite.
 
 ## S1-a: bound the empty base slot
 
 - `src/render/battleView.ts`: `OPENING_BASE_WAIT_MS` = 1500. A base still waiting unseen for its opening sheet 1.5 s
-  (wall clock, a timer from the view's making, i.e. the battle screen being up) after the view was made is drawn by its
-  stand-in, fading in on its slot over `BASE_SWAP_FADE_MS`, as live drew it; when the sheet lands its base goes under the
-  stand-in, which fades out (the cross-fade live had). A sheet in before the bound keeps the clean fade-in (no stand-in
-  ever). A sheet landing while the stand-in is still fading in takes the fade over at the same alpha (no flash of the
-  half-faded stand-in, no pop). The timer is cleared when the view goes.
-- Tests (`src/render/test/matchArt.test.ts`, fail before, pass after): the bound (nothing at 1,499 ms, both stand-ins
-  at 1,500 ms, fading in on the placeholders' slots, then the sheet's bases under them and the stand-ins fading out);
-  a fast sheet never makes a stand-in, a view gone before the bound draws nothing, and the fade hand-over.
+  after the battle view's first frame (the battle screen being up) is drawn by its stand-in, fading in on its slot
+  over `BASE_SWAP_FADE_MS`, as live drew it; when the sheet lands its base goes under the stand-in, which fades out
+  (the cross-fade live had). A sheet in before the bound keeps the clean fade-in (no stand-in ever). A sheet landing
+  while the stand-in is still fading in takes the fade over at the same alpha (no flash of the half-faded stand-in,
+  no pop). The timer is cleared when the view goes.
+- Counted from the first frame, not from the view's making (abee586 counted from the making): under CPU 4x a battle's
+  set-up holds the page about 1.2 s after the view is made (view made at 1.2-1.3 s from the ask, first frame at
+  2.4-2.6 s), so a bound from the making would show the stand-ins on the very first frame.
+- Tests (`src/render/test/matchArt.test.ts`, fail before, pass after): the bound (nothing at 1,499 ms after the first
+  frame, both stand-ins at 1,500 ms, fading in on the placeholders' slots, then the sheet's bases under them and the
+  stand-ins fading out); a fast sheet never makes a stand-in, a view gone before the bound draws nothing, the fade
+  hand-over; a battle opens its match (`beginMatch`) before it asks for any art, then its bases' sheets before the decks,
+  turrets and damage bundles.
+- In the browser runs below no stand-in was needed: the bases landed before the bound in every run (both speeds).
 
 ## S2-b: the opening bases load first
 
 - **Order** (`src/visuals/provider.ts` `beginMatch` / `openingBasesFirst`, `adapters/worldAtlas.ts` `LoadGate`): a
   match's opening (the battle view's constructor and VS's `prefetchMatch` both call `beginMatch` first) starts the
   opening ages' plain base sheets that are not in yet, ahead of everything else, and the provider's opening gate holds
-  every load asked for after them until they are in, at most `OPENING_BASES_FIRST_MS` (1 s): the decks' unit sheets
+  every load asked for after them until they are in, at most `OPENING_BASES_FIRST_MS` (2.5 s): the decks' unit sheets
   and their extras (`AtlasAdapter.loadFile`), the turret, fort and next age's base sheets (`WorldAtlas.ensure`), and
   the damage bundles (`damageBundleReady`). Loads already on the way are not touched; a fast base lets the rest go
-  almost at once; a lost one holds nothing up past the bound.
+  almost at once; a lost one holds nothing up past the bound. (The bound was 1 s in ac3152f: under CPU 4x the set-up
+  holds the page past it, so it ran out before the base's requests had even gone out; the base PNG then took 3.4-5.6 s.)
 - **Outside Pixi's newest-first worker queue** (`worldAtlas.ts` `loadDirect`): the age world sheets (bases, turrets,
   forts) fetch their JSON and PNG on the main thread and decode the PNG with `createImageBitmap`, as Pixi's image
   workers do (same `ImageSource` settings and labels). Pixi's `WorkerManager._next` pops the newest request, so the
-  base PNG asked for first was served last. The decoded copy counts in the memory hook as Pixi's cache counted it
-  (`trackSource`); a released sheet disposes of its textures and closes its bitmap (`WorldSheet.dispose`); the page
-  going away still closes them (`releaseDecoded`). Base skin models and decoration props keep the menus' shared loader.
+  base PNG asked for first was served last. The PNG goes out with the JSON (`x.json` and `x.png`; an image named
+  otherwise is fetched once the JSON is read, the early one aborted, and closed if it was decoded all the same). The
+  decoded copy counts in the memory hook as Pixi's cache counted it (`trackSource`); a released sheet disposes of its
+  textures and closes its bitmap (`WorldSheet.dispose`); the page going away still closes them (`releaseDecoded`).
+  Base skin models and decoration props keep the menus' shared loader.
+- **Priority**: the opening bases' requests go out at high priority; the world sheets the opening held back (turrets,
+  forts, the next age's base) load at low priority once the gate opens, their PNG through an image element, so they
+  queue behind what the battle screen draws meanwhile (the backdrop layers, the cards' portraits), none of them being
+  drawn before the battle runs. Without this (after2) they went out as main-thread fetches the moment the gate opened
+  and pushed the backdrop layers 2-3 s later (done 8.7-9.0 s instead of 6.0) and two of the four card portraits from
+  about 4.3 s to 7.3 s. A low fetch priority alone (after3) changed nothing: the browser serves fetches, even
+  low-priority ones, ahead of image elements, and the screen's backdrop and portraits are image elements asked for
+  just before the gate opens. Sheets asked for outside an opening (boot, menus, an evolve) load as before this step.
 - Unchanged: the art wait's give-up (`ART_WAIT_MS`), what is loaded and kept (the memory budget), the sim.
 - Tests (`src/visuals/test/openingBases.test.ts`): the gate (held until the first loads settle or the bound, a failure
-  releases it); a first world sheet starts at once while the others wait; a lease's unit file waits for the gate; the
-  provider's opening asks only for the base until it lands, then the decks, turret, fort, next age's base and damage
-  bundle (before: all of them at once), VS's warm-up alike, at most 1 s for a base that never lands, nothing held when
-  the bases are in or for a forced tier; the direct loader (JSON then the PNG next to it, `createImageBitmap`, never
-  `Assets.load`; counted while kept, closed when released; loads again when asked again).
+  releases it); a first world sheet starts at once at high priority while the others wait and then load at low
+  priority (as before once the gate is open); a lease's unit file waits for the gate; the provider's opening
+  asks only for the base until it lands, then the decks, turret, fort, next age's base and damage bundle (before: all of
+  them at once), VS's warm-up alike, at most `OPENING_BASES_FIRST_MS` for a base that never lands, nothing held when the
+  bases are in or for a forced tier; the direct loader (JSON and PNG at once, `createImageBitmap`, never `Assets.load`;
+  counted while kept, closed when released; an image named otherwise; a failing JSON; the priorities, a held-back
+  sheet's image through an image element, counted alike).
+
+### Measured (the reviewer's method)
+
+`S/runtime/bin/fix2.mjs` (the reviewer's `fix2.mjs`, plus request ask and finish times): production builds served by
+`vite preview`, a fresh context per run, CDP CPU 4x, 1.6 Mbps down / 150 ms RTT (and 12 Mbps / 40 ms), phone 844 x 390
+at DPR 2, `quickBattle` after the boot settles; times in seconds from the battle's ask. Before = main-ipy06f (05148a9).
+
+AFTER3_TABLE
 
 ## The aim (S2): lean into the shot on the aimed frames, stand up on the base pose, one clip per hovering target
 
@@ -68,13 +94,56 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
   the clip's way turns at most `LEAN_MAX_RATE_DEG_S` (170 deg/s, 5.7 degrees a 30 fps frame): it only eases the Ion
   Ranger's swing from attack_b leaned 14 up into up45 leaned 14 down (8.6 degrees a frame without). Leans that go the
   clip's own way (down-aimed flyers at steep lines, every base clip, ground-only shooters) take exactly the old path.
+- **Cuts and deaths while leaned against the clip's way** (after the first probe runs: 96 base-pose frames under 0 in
+  the Rifleman's run): a hit pose or a walk-on no longer cuts an aimed shot's recovery while its lean still goes
+  against the clip's way by more than a degree (`leaningAgainst`), so the base pose that follows is never drawn leaned
+  down; the sim's next attack, a stun or a death still take over at once. A death keeps the lean in the fall as before,
+  except one against the last aimed clip's way, which eases back at the capped rate (it froze through the whole fall).
 - **The clip** (`pickAimedClip`): chosen by its two-way reach again (drawn angle plus or minus the lean), with the
   last shot's level kept within `AIMED_SLACK_DEG`, so a hovering target keeps one clip.
 - Unit tests (`src/visuals/test/aimedClips.test.ts`; the review's dip runs rebuilt with the Rifleman's and the Ion
   Ranger's own clip timings, drawn angles, release points and base-pose frames, a flyer 190 lu ahead and 130 up, shots
   every second, the battle view's per-frame lean at 30 fps): before (main-ipy06f) the Rifleman alternates the base
-  clip and up45 and misses by 23.3 degrees, the Ion Ranger by 26.6; after, the Rifleman plays up45 on every shot (A and
-  B), misses 0.8-3.5 degrees at the release (0.8-3.6 at the review's sample, the release step's last), leans 14 down at
-  the release and never under 0 on the 88 base-pose frames; the Ion Ranger misses 6.3 on its up45 shots, never under 0
-  on base-pose frames; the largest lean step is 5.7 (Rifleman) and 6.0 (Ion: its unchanged attack_b lean-in with the
-  counter-lean, the same as before).
+  clip and up45 and misses by 23.3 degrees, the Ion Ranger by 26.6; after, the Rifleman plays up45 on every shot,
+  misses 0.8-3.5 degrees at the release, never under 0 on the base-pose frames, also with the sim's long wind-up and a
+  blow just after each release; a Rifleman killed leaning 10+ degrees into an up-aimed shot is upright within 150 ms
+  of its death; the Ion Ranger misses 6.3 on its up45 shots; the largest lean step is 5.7 (Rifleman) and 6.0 (Ion:
+  its unchanged attack_b lean-in, the same as before).
+
+### Measured on the reviewer's probe runs
+
+The reviewer's tools on the reviewer's scenarios (`S/runtime/bin/rcap.mjs`, `scen-aim.json` = the review's `dip_*`,
+`aimgs_*` and `down_*` runs, the probe page uncommitted in the worktree during the runs only), 30 fps, numbers by
+`dipstats.py` and `shotlines.py` (`S/runtime/bin/aim_report.py`, `stepinfo.py`, `aim_compare.py`). Logs:
+`S/runtime/frames/*_s3/aim.json` (after), `S/review/frames/*_{before,after}` (the reviewer's 9183c2c and 97eb915).
+
+| Run | Clips, shot by shot | Miss at the release, aimed shots (deg) | Base-pose frames under 0 | Largest lean step |
+|---|---|---|---|---|
+| dip_rifle | up45 x4 (A, B, A, B) | 1.0, 0.4, 5.6 | 0 of 21 (idle, aimed first/last); see the death below | 5.5 |
+| aimgs_rifle | up45 x4 | 1.0, 0.4, 5.6 | 0 of 21; the death below | 5.5 |
+| dip_rail | up45 x3 (B, A, B) | 4.5, 1.5 (third: target gone) | 0 of 135 (walk, idle, aimed first/last) | 5.5 |
+| dip_ion | c_up45, up45 x3, attack_b x3 | 0.8, 4.4, 4.4, 3.7 | 0 of 30 (hit, idle, aimed first/last) | 6.0 |
+| aimgs_ion | c_up45, up45 x2, attack_b | 0.8, 4.4, 4.4 | 0 of 19 | 6.0 |
+| dip_pulse | c_up45, up45 x3, attack_b x3 | 2.1, 4.1, 7.3, 4.5 | 0 of 30 | 6.0 |
+| down_jet, down_drone, down_fighter, dip_ground | as main-ipy06f | as main-ipy06f | as main-ipy06f | 0 of 181, 181, 181, 211 frames differ |
+
+For comparison, the reviewer's runs: 97eb915 missed by 20.5 on average (max 25.7, Ion) with the Rifleman's level clip
+alternating; 9183c2c had the dip (122 Rifleman base-pose frames under -1, 40 Ion) and a 10.4-degree step.
+
+- **The 6.0-degree step** of the Ion Ranger and the Pulse Trooper is their attack_b's lean-in (2.9 to 8.9 in one
+  frame), a base clip leaning its own way: the same frame in 97eb915's runs (5.999 both).
+- **The Rifleman's death**: `dipstats.py` counts every frame that is not an aimed clip's interior as a base-pose frame,
+  the die clip's too, and reports 5 frames under -1 (167 ms) in dip_rifle and aimgs_rifle: the Rifleman is killed
+  during its up45 wind-up while leaning 13.9 down into the shot, the killing blow's hitstop holds 2 frames, then the
+  lean eases upright at 5.5, 4.0 and 1.8 degrees a frame (upright 167 ms after the blow; c0cd3cb froze it for the
+  whole 88-frame fall). Zero frames would take a 14-degree snap inside the hitstop, against the 6-degree step bound,
+  so I kept the ease. No base-pose frame as the brief names them (an aimed clip's first and last frame, the gap
+  between shots) is under 0 in any run.
+- **Ion Ranger and Pulse Trooper**: their attack_b has no aimed variant, so the sim's alternation of attack and
+  attack_b shows up45 leaned 14 down, then attack_b leaned 14 up: a 28-degree swing between shots (as in 9183c2c,
+  where it stepped 10.4 degrees a frame), now eased at 5.7-6.0 degrees a frame. 97eb915 had half that swing because
+  its up45 never leaned down, at the cost of missing by 20-26 degrees. Ending the swing takes an up45 attack_b (art)
+  or a variant choice that prefers the aimed clip when the target is high (render, not mine); not in this job.
+- **Nit, the haze interim: not done.** With the bases first, the slot is empty at most until the base's fade-in on the
+  battle view's first frames (the base is drawn on its first frame in every run measured), and a stand-in covers any
+  longer wait after 1.5 s; a haze shown for a few frames would read as a flicker.
