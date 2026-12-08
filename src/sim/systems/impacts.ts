@@ -16,6 +16,7 @@ import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
+import { emptyRunUp } from '../signatures';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
@@ -240,7 +241,11 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   for (const a of u.attacks) {
     a.impactTick = 0;
     a.firstHit = false;
+    if (a.chargeSwing) a.chargeSwing = false;
+    if (a.shoveSwing) a.shoveSwing = false;
   }
+  // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
+  if (u.runUp !== undefined) emptyRunUp(ctx, u);
   emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });
 }
 

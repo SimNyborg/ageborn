@@ -17,6 +17,7 @@ import { emit } from '../events';
 import { xOf } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, other, type AttackRt, type Ctx, type UnitRt } from '../state';
+import { chargeBonus, emptyRunUp, isCharging } from '../signatures';
 import { alive, findUnit, unitRules } from '../units';
 import { pickContacts, towerFire } from './forts';
 import { fireProjectile } from './projectiles';
@@ -56,6 +57,8 @@ export function combatSystem(ctx: Ctx): void {
 
 /** Is a first-hit bonus armed for this unit (card ability or research, A2.7, A18.5.2)? */
 function hasFirstHit(ctx: Ctx, u: UnitRt, r: UnitRules): boolean {
+  // Momentum (A18.17.3) replaces the engagement's first hit: its bonus (with first-hit research) rides the charge.
+  if (r.sig?.momentum) return false;
   if (r.firstHit) return true;
   const fx = u.fx;
   if (!fx) return false;
@@ -133,10 +136,22 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   }
   // A18.4.2: the first hit of an engagement is the first attack after 4 s with no target in range.
   st.firstHit = ai === 0 && tick - u.lastEngagedTick >= ctx.econ.freshTicks && hasFirstHit(ctx, u, r);
+  // Momentum (A18.17.3): a swing started while charging is the charge swing; any swing empties the run-up.
+  if (st.chargeSwing !== undefined) {
+    st.chargeSwing = isCharging(ctx, u);
+    emptyRunUp(ctx, u);
+  }
   st.lastAttackTick = tick;
   st.nextAttackTick = tick + interval;
   st.impactTick = tick + windup;
-  emit(ctx, { e: 'attackStarted', id: u.id, targetId: st.targetId, windupTicks: windup, attackIndex: ai });
+  emit(ctx, {
+    e: 'attackStarted',
+    id: u.id,
+    targetId: st.targetId,
+    windupTicks: windup,
+    attackIndex: ai,
+    ...(st.chargeSwing === true ? { charge: true as const } : {}),
+  });
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
 }
 
@@ -147,14 +162,17 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   if (!valid && ctx.econ.retargetWhiffs && repickForImpact(ctx, u, r, ai)) valid = targetValidForImpact(ctx, u, r, ai);
   const firstHit = st.firstHit;
   const bite = st.bite;
+  const charge = st.chargeSwing === true;
   st.impactTick = 0;
   st.firstHit = false;
+  if (charge) st.chargeSwing = false;
   if (ai === 0) st.bite = false;
   if (!valid) return;
   const dmg = u.dmg[ai] ?? 0;
   const vsBase = u.vsBase[ai] ?? 0;
   const buff = unitDamageBonusBp(ctx, u);
-  const fh = firstHit ? firstHitBonus(ctx, u, r) : null;
+  // A charge hit (Momentum, A18.17.3) uses the first-hit path: ×multBp and its knockback, ignored by Brace.
+  const fh = charge ? chargeBonus(u, r) : firstHit ? firstHitBonus(ctx, u, r) : null;
   if (a.melee) {
     const imp = makeImpact(u.side, u.id, u.card);
     imp.dmgType = a.dmgType;

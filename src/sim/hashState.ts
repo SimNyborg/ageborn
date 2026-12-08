@@ -52,7 +52,11 @@ export function hashState(s: SimStateRt): number {
     for (const a of u.attacks) {
       h.int(a.targetId).int(a.impactTick).int(a.nextAttackTick).int(a.lastAttackTick).int(a.retargetTick);
       h.bool(a.firstHit).bool(a.bite);
+      // Signatures (A18.17.13): hashed only where used, so older states hash as before.
+      if (a.chargeSwing !== undefined) h.int(-12).bool(a.chargeSwing);
+      if (a.swings !== undefined) h.int(-11).int(a.swings).bool(a.shoveSwing === true);
     }
+    if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);
     for (const st of u.statuses) h.str(st.kind).int(st.magnitudeBp).int(st.untilTick).int(st.amount);
     for (const t of u.timers) h.int(t);
     // X0 M3: a summoner's live summons (hashed only when it has sent any, so older states hash as before).
@@ -71,7 +75,10 @@ export function hashState(s: SimStateRt): number {
   h.int(s.traps.length);
   for (const t of s.traps) h.int(t.id).int(t.side).str(t.card).int(t.pad).int(t.p).int(t.armTick).int(t.untilTick).int(t.charges).int(t.nextTick).int(t.multBp);
   h.int(s.projectiles.length);
-  for (const p of s.projectiles) h.int(p.pid).int(p.x).int(p.toX).int(p.impactTick).int(p.targetId).bool(p.miss).bool(p.tower);
+  for (const p of s.projectiles) {
+    h.int(p.pid).int(p.x).int(p.toX).int(p.impactTick).int(p.targetId).bool(p.miss).bool(p.tower);
+    if (p.shoveKb > 0) h.int(-14).int(p.shoveKb);
+  }
   h.int(s.casts.length);
   for (const c of s.casts) {
     h.int(c.castId).int(c.side).str(c.slot).str(c.power).int(c.startTick).int(c.x).int(c.zone).int(c.nextIndex).int(c.levelBp).int(c.targetId);

@@ -87,13 +87,14 @@ export function frenzyBp(ctx: Ctx, u: UnitRt, stat: 0 | 1): number {
 
 /** Damage dealt bonus of a unit's attack now, bp: research and side modifiers plus buffs, capped (A18.2). */
 export function unitDamageBonusBp(ctx: Ctx, u: UnitRt): number {
-  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0);
+  // A formation's damage bonus (Phalanx, Firing Line; A18.17.5) sits inside the cap like research.
+  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0) + u.formDamageBp;
   return capSum(fixed, damageBuffBp(u), ctx.econ.caps.damageBp);
 }
 
 /** Attack speed bonus of a unit now, bp (may be negative: Long Draw), capped (A18.2). */
 export function unitAttackSpeedBp(ctx: Ctx, u: UnitRt): number {
-  return capSum((u.fx ? u.fx.attackSpeedBp : 0) + frenzyBp(ctx, u, 1), attackSpeedBuffBp(u), ctx.econ.caps.attackSpeedBp);
+  return capSum((u.fx ? u.fx.attackSpeedBp : 0) + frenzyBp(ctx, u, 1) + u.formAttackSpeedBp, attackSpeedBuffBp(u), ctx.econ.caps.attackSpeedBp);
 }
 
 /** Extra range of a unit's ranged attacks, mlu (Long Draw), capped (A18.2). Melee attacks never gain range. */
@@ -112,6 +113,9 @@ export function cancelWindups(u: UnitRt): void {
   for (const a of u.attacks) {
     a.impactTick = 0;
     a.firstHit = false;
+    // Signatures (A18.17.3): a spoiled charge or shove swing is lost (the fields exist only where used).
+    if (a.chargeSwing) a.chargeSwing = false;
+    if (a.shoveSwing) a.shoveSwing = false;
   }
 }
 
@@ -367,5 +371,6 @@ export function makeImpact(side: Side, sourceId: number, sourceCard: string): Im
     srcCls: -1,
     forts: false,
     trapStatuses: null,
+    shoveKb: 0,
   };
 }

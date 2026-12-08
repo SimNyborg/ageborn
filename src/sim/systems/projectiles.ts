@@ -45,6 +45,8 @@ export interface FireOpts {
   srcCls?: number;
   /** A field tower's shot (A16.14.3): ×0.5 in Siege like a turret, never touches forts. */
   tower?: boolean;
+  /** Shove (A18.17.3): a shove shot's knockback on its primary, mlu. */
+  shoveKb?: number;
 }
 
 /** Travel time in ticks for a distance (mlu) at a speed (lu/s): ceil(d × 20 / (speed × 1,000)), min 1. */
@@ -106,6 +108,7 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
     vsBp: o.vsBp ?? 0,
     srcCls: o.srcCls ?? -1,
     tower: o.tower === true,
+    shoveKb: o.shoveKb ?? 0,
   };
   ctx.s.nextId += 1;
   ctx.s.projectiles.push(p);
@@ -211,6 +214,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       imp.x = t.x;
       imp.bonusBp = p.bonusBp;
       imp.bonusKb = p.bonusKb;
+      imp.shoveKb = p.shoveKb;
     }
   }
   ctx.impacts.push(imp);
