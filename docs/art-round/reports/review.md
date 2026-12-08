@@ -1603,3 +1603,115 @@ and find what makes a view's first 5 s heavy.**
   `frames.mjs` records them) and check on a real phone; if it shows there, finish or spread that work before the clock
   starts. The same profile covers the set-up frame after VS, which holds VS's last frame still for about 2 s in every
   build.
+
+### 2. WORLD-B's fort pass: wave B's gate, again
+
+Under review: `main-ipy06f` a2231fa with WORLD-B's job 2 (76a6755 S1-a, c284bc5 S1-b, 6b402b6 S2-1 and S2-2, 913dcc7
+the nits, cdfb7b6 the evidence), merged into `review`. My captures are of 04f278c: no file under `public/art` differs
+between 04f278c and a2231fa. WORLD-B's own count on my scale: the forts 3.22 -> 3.38, the Star Fort 3.57, the Swivel
+Gun 3.52, the Grapeshot Gun 3.50, the wave 3.41 -> 3.47. Nit 3 (the crumble's round debris) is in
+`atlasBaseView.ts`, not WORLD-B's files, and stays open for later (the orchestrator's call).
+
+#### What I checked
+
+- `look_world.py --ref 9183c2c` on all 52 sheets of the wave: **no failure** (`S/review/j5/metrics/lw_wb.json`, table by
+  `j5/bin/lwtable.py`). The 24 fort sheets hold 0.805-1.000 of their shipped pixels, and their visible team share is at
+  or above live on every one. The Star Fort is as in job 4 (pixels 0.863; team 6.88 against live 7.03, inside the 0.3
+  tolerance). The Swivel Gun's colour rule is 7.48% (job 4 3.8%, live's brass back; the bound broke at 10.6%), and the
+  Grapeshot Gun's is 5.06%. The numbers match WORLD-B's report.
+- **Budgets:** the scenes in budget (`sizes.py` OK); the Star Fort's sheet 58,302 B (+2.3% on job 4's); the skins
+  unchanged.
+- **Captures** (job 4's scenarios and seeds, `S/review/j4/scen-j4.json`, tag `now`; `j5/bin/run-i2.sh` inside
+  `capture.sh`, 20:25-20:32 UTC, 13 runs, none failed): the forts of both ages on both sides (phone and desktop) with
+  heavy enemies on the front forts; the Star Fort (stills, crumble, collapse); the Gunpowder starters (every frame for
+  5 s); the three scenes of the nits. Boards in three rows, live / job 4 / now (`S/review/j5/boards-i2/`):
+  `forts/md_forts_x3.png`, `gp_forts_x3.png`, `traps_x2.png`, `medieval_forts_1x.png` and `gunpowder_forts_1x.png`
+  (device px 1:1), `me_damage.png`, `gu_damage.png`; `bases/star_fort_*` (with `star_fort_faces_x2.png` and the job 4
+  -> now difference map `star_fort_job4_vs_now_diff.png`); `tur/gp_starters_x3.png`, `gp1_stack.png`; `scenes/`,
+  `birds/`. Sheet boards at game scale, live above now: `boards-i2/sheets/`.
+- **The contracts in battle:** the forts' stages, crumble and fall; the Star Fort's eight mounts through crumble 0-3
+  on both sides and its collapse: the same as job 4. Nothing broken, no stand-in.
+
+#### Scores (job 4's rubric and scale; the items job 2 touched)
+
+| Group | Item | Job 4 | Now: SS MAT SHD OUT READ MOT (mean) | What changed at game scale |
+|---|---|---|---|---|
+| Fort | Shield Barricade (starter wall) | 3.40 | 3.6 3.5 3.5 3.3 3.6 3.2 (3.45) | the pavises' lit oak rims part the six faces; the pale bank stones read |
+| Fort | Longbow Tower | 3.40 | 3.6 3.5 3.6 3.4 3.6 3.2 (3.48) | the courses in three groups, lit top to shadowed foot; the hoarding's dark band under the platform is a new shape that reads |
+| Fort | Crossbow Keep | 3.40 | 3.6 3.5 3.6 3.4 3.6 3.2 (3.48) | the rings cut into lit, front and shadow sectors; the machicolations' dark band under the lip |
+| Fort | Levy Camp | 3.30 | 3.4 3.3 3.4 3.3 3.5 3.2 (3.35) | the canvas's three sectors are faint at 1x; the water barrel is a small dark shape with its band |
+| Fort | Gabion Wall (starter wall) | 3.28 | 3.6 3.6 3.6 3.3 3.7 3.0 (3.47) | the best of the pass: pale earth tops over darker lower thirds make the tiers read as baskets at 1x |
+| Fort | Musket Redoubt | 3.28 | 3.4 3.4 3.4 3.4 3.5 3.2 (3.38) | the pale earth caps in the parapet's baskets read; the lit plank |
+| Fort | Militia Muster | 3.13 | 3.3 3.2 3.2 3.2 3.4 3.2 (3.25) | the posts' pale caps and the drum's hoops are two pale accents; the canvas split is faint |
+| Fort | Cavalry Picket | 3.15 | 3.3 3.2 3.2 3.2 3.4 3.2 (3.25) | the pale straw bale reads inside the lean-to; the lit beam is faint |
+| Trap | Wolf Pits | 3.10 | 3.3 3.2 3.2 3.2 3.4 3.0 (3.22) | the seven pale stake points read at 1x: the sign works |
+| Trap | Bear Snares | 3.10 | 3.3 3.3 3.2 3.2 3.4 3.0 (3.23) | the lit steel jaws read as pale rings among the leaves |
+| Trap | Powder Keg | 3.05 | 3.1 3.1 3.1 3.2 3.2 3.0 (3.12) | the keg's pale band barely reads at 1x: the weakest sign |
+| Trap | Fougasse | 3.05 | 3.2 3.2 3.2 3.2 3.3 3.0 (3.18) | the pale cairn reads on its dark mound |
+| Base | Star Fort | 3.50 | 3.7 3.5 3.6 3.5 3.6 3.2 (3.52) | the cavalier's broad tone bands and the bastions' panels show at x2 but are faint at phone scale (job 4 -> now changes only the cavalier and the lower faces): S2-1 partly met |
+| Turret | Swivel Gun (starter) | 3.45 | 3.5 3.5 3.5 3.5 3.6 3.4 (3.50) | bronze again: a warm barrel with brass hoops, no longer steel. S2-2 met |
+| Turret | Grapeshot Gun (starter) | 3.48 | 3.5 3.4 3.6 3.5 3.6 3.4 (3.50) | the cheek's lit top band breaks the flat green. S2-2 met |
+| Scene note | Star Fort Coast | 3.35 | 3.5 3.3 3.4 3.3 3.5 3.2 (3.37) | the clouds' bellies are a little broken; still a paper cut-out |
+| Scene note | Castle Hills under Winterfall | 3.10 | 3.1 3.0 3.2 3.2 3.3 3.0 (3.13) | the inner towers' small cones are a darker slate now, apart from the snow; the corner cones as before |
+| Scene note | The birds (five scenes) | 3.40 | 3.5 3.2 3.2 3.3 3.7 3.6 (3.42) | the Treasure Cove parrots are a darker green, a firmer step on the fort wall |
+
+Scores sheet `S/review/j5/scores/scores5.py` (job 4's for every other item).
+
+- **The forts: 3.22 -> 3.32** (walls, towers and camps 3.29 -> 3.39; traps 3.08 -> 3.19). WORLD-B counts 3.38 (3.42 and
+  3.29). We differ most on the traps and the two camps: at 1x their new signs are 2-5 device px features, and only the
+  Wolf Pits' points, the Bear Snares' rings and the Fougasse's cairn read in a phone battle.
+- **The wave, 32 items: 3.41 -> 3.45** (3.445; WORLD-B 3.47); with the three scene notes, 35 items: 3.43. By group: the
+  bases 3.57, the turrets 3.54, the forts 3.32, the skins 3.45.
+
+#### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is the Powder Keg's 3.1).
+- The wave's mean at least 3.5: **not met: 3.445**, 1.75 item-points short over 32 items (job 4: 3.05).
+- The bases and the starter turrets at 3.8 in spirit: **not met**, as in job 4. The Keep is at 3.62 (art columns
+  3.70) and the Star Fort at 3.52 (art columns 3.60). The Swivel Gun and the Grapeshot Gun are at 3.50 (art columns
+  3.53 each).
+
+#### Where the gap is: in the art columns first, then the held ones
+
+The 20 items besides the forts average 3.52. The 12 forts average 3.32: their art columns (SS, MAT, SHD, READ) are at
+3.39 (job 4 3.23), and their two contract-held columns are at OUT 3.28 (the v4 line on the HD sheet, as for the
+units) and MOT 3.12 (the shipped stage set: a fort or trap has no idle and no hit reaction).
+
+- **With OUT and MOT as they are,** the wave reaches 3.5 when the forts' art columns reach 3.60. They are at 3.39.
+- **If the forts' art columns were at the standard** (the 3.52 of job 3's decorations; the turrets' are at 3.56), the
+  wave would be at 3.48. About 1.07 of the 1.75 missing points (60%) are the art columns' shortfall. The other 0.68
+  (40%) are the held columns. Lifting OUT and MOT to the turrets' level (3.53 and 3.45) is worth 1.18 points alone,
+  which is not enough by itself either.
+- **Which forts are short in art:** four are at the standard: the two starter walls (the Shield Barricade 3.55, the
+  Gabion Wall 3.63) and the two stone towers (3.58 each). Eight are short: the Levy Camp 3.40, the Musket Redoubt 3.43,
+  the Militia Muster and the Cavalry Picket 3.28, and the four traps 3.13-3.30.
+- So, unlike the decorations, wave B's gap is still mostly in the art columns. But the second pass added 0.16 to them,
+  against 0.26 for the first, at 40-130 device px. A third pass on the eight would gain less. Even taking those eight
+  to the standard leaves the wave at about 3.48, short of 3.5 while OUT and MOT stay where the contract holds them.
+
+#### Verdict, item 2
+
+**Wave B does not pass the gate by the number: 3.445 against 3.5, with nothing under 3.** The pass did what it set
+out to do. S1-a is met for the walls and towers, and in part for the camps. S1-b's signs read on three traps of four
+(the Powder Keg's band barely reads). S2-2 is met. S2-1 is met in part: the Star Fort's split is faint at phone scale.
+Every item is better than job 4 and than live, all checks are green, and nothing regressed.
+
+**Can wave B ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call). The exception: the
+wave's mean is 3.445 against 3.5, the forts are at 3.32, and the bases and starters are under 3.8 in spirit. Another
+fine-grain pass inside the contracts would not reach 3.5 on its own. The levers that can are outside WORLD-B's brief,
+the same as for the decorations:
+- a fort and trap hit reaction (a shake and a flash, at runtime): MOT +0.2 to +0.3 on all twelve, about +0.01 to +0.02
+  on the wave;
+- the HD sheets in battle on 2x screens: SS, OUT and READ on the forts and turrets, about +0.05 by WORLD-C's estimate.
+  It belongs to the open world-HD question with the owner.
+- Together, the two would take the wave to about 3.51.
+
+Asks, none of them a condition of the release:
+- **S2 (WORLD-B, a later wave):** the eight forts under the art standard, the traps first. The Powder Keg needs a
+  bolder sign (its band is 2-3 device px at 1x; a pale keg on dark straw, or a fuse spark, would read). The camps need
+  value steps at the size of the Gabion Wall's tops, not hoops and caps.
+- **Nit:** the Star Fort's bastions still read as an even beige with fine lines at phone scale. Tone groups wider than
+  its 20 levels (WORLD-C's forts use 25-40 in fill) would show the split. If the base is touched again, do it then.
+- Open from job 4: nit 3, the crumble's round debris ovals (`atlasBaseView.ts`, not WORLD-B's files).
+
+Counts: 15 items re-scored (18 with the scene notes), 0 under 3; the wave 3.41 -> 3.45; asks: 1 S2, 1 nit, 1 carried.
