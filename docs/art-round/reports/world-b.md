@@ -11,18 +11,14 @@
   section "The review's asks" below); their after side is captured again with milestones 2-3.
 - **The roll-out** (milestones 2-5) takes both S2 lessons from the start: the Medieval turrets on the corrected plinth,
   the Gunpowder turrets on the checked granite, the Star Fort's round tower in calm blocks, the bold paw drawn flat on
-  its cloth. **Milestone 2** (the rest of Medieval, 83b37dc) and **milestone 3** (Gunpowder, this commit) are
-  installed and tested. Rendered and passing, not yet installed: `S/world-b/render/` (`m4s_f`, `m4s_g`, `m4s_e` the
-  skins, `m5_b` the scenes); the queue is `S/world-b/tools/chain_r.sh` and `chain_s.sh` (logs `render/*.log`), the
-  installs and tests `tools/m{4,5}_install.sh`, the captures of milestones 1-3 `tools/cap_all.sh` (logs
-  `S/world-b/logs/`).
-- **The skin kits** (`base_collapse.py`, the orchestrator's approved diff, committed in 98907b3 with its proof): three
-  pass (Snowy Keep, Wyrm-Coil Keep, Coral Fort); Rose Keep and Galleon Bastion fail the colour rule on the encoded
-  sheet and Windmill Redoubt a team share (`render/kits_a.log`); a finish test is in `tools/kit_test.sh`.
-- **Next:** the captures of milestones 1-3 (`md_world_*`, `md_rest_*`, `gp_*`, Customize's Bases pages), milestones 4
-  (the skins, their kits and the thumbnail atlas, rebuilt with `base_thumbs.py` after the scenes and a merge of
-  `main-ipy06f`) and 5 (the scenes): install, tests, captures (`md_scene_*`, `gp_scene_*`; the skin screens in
-  `wb-world-screens.json`), scores, a commit and a message each.
+  its cloth. Milestones 2 (83b37dc) and 3 (c2c2ac9) are installed and tested; milestones 4 (the six skins and three
+  kits) and 5 (the five scenes) are installed and tested in this commit; the thumbnail atlas follows after a merge of
+  `main-ipy06f`.
+- **The skin kits:** the Snowy Keep's, Wyrm-Coil Keep's and Coral Fort's take the detail standard; the Rose Keep, the
+  Windmill Redoubt and the Galleon Bastion keep their shipped kits (milestone 4 below; `render/kits_a.log`,
+  `kits_b.log`).
+- **Next:** the captures (milestones 1-3 in `tools/cap_all.sh`; then the skins' screens and the scene scenarios
+  `md_scene_*`, `gp_scene_*`), the thumbnail atlas, the boards and the final scores.
 - **Tools (scratch, not committed):** `S/world-b/tools/one.sh` (one item rendered without install), `summ.py` (the
   look checks of a render folder in one line per sheet), `rows.py` (this report's check rows from the look stats),
   `vi.py` (an item at game scale, before above after), `row.py` (sheets at game scale side by side), `scene.py` (a
@@ -275,6 +271,76 @@ world shading (`KW.SHADE_WORLD`) unless noted.
 | Cavalry Picket (HD) | 0.840 (1x 0.856) | 0.07 (1x 0.43) | 22.7 / 22.4 | no frame worse | 0.153 / 5.07 / 0.525 / 0.049 (0.365 / 3.25 / 0.386 / 0.022) | highlight |
 | Fougasse (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.46) | 13.7 / 13.1 | no frame worse | 0.152 / 4.92 / 0.625 / 0.118 (0.308 / 3.40 / 0.465 / 0.046) | none |
 
+## Milestone 4: the six Medieval and Gunpowder base skins, their collapse kits and thumbnails
+
+The skins take the detail standard through their opt-ins (`base_skins_medieval.py`, `base_skins_gunpowder.py`): their
+large surfaces take no kind (the rose and slate ashlar, the snow, the dragon's scales, the sea stone, the plaster,
+the brick, the hull, the sand and the team cloth: at 1.025 px/lu drawn 1.79x a fine breakup turns to grain), the
+small parts take theirs (timber, iron, gold, rope, canvas, the climbing roses' leaves as clumps and their blooms as
+folds, the rose window and the ice as glass, the corals and barnacles as porous bone, the dragon's horns as bone);
+the Keep's light structure on the Medieval skins, the Star Fort's gentle top light on the Gunpowder ones. Each keeps
+its masonry at the mounts (none was plain), so S2-2's rule holds as they stand.
+
+- **Wyrm-Coil Keep:** the silhouette breaker the audit asked for: the wyrm's neck rises from the back of its head in a
+  high arch beside the corner turret, its crown at 317 lu, 51 lu over the merlons' tops (266 lu); the banner 25.6 lu
+  wide (the arch's silhouette cost 0.3 points of visible team); the hoard's sacks in a greyer cream (a dark warm sack
+  broke the colour rule on the treasury frame once encoded).
+- **Rose Keep:** the banner's rose and chevron drawn flat on the cloth (`kit_wb.flat_face`; the chevron had one arm).
+- **Snowy Keep:** greyer flag poles (#6A6154: the default #6B5440 sits at the colour rule's 40% saturation); the sled's
+  team slab larger (outline v4's inner cover took 2.1 points of the treasury frame's team); finish highlight 1.4 and
+  the rim's white at 0.08 (team-heavy).
+- **Galleon Bastion:** greyer flag poles (#5C564E); finish highlight 1.0 and no white rim on team (the billowing sails'
+  many small lit facets took the lit team over the 0.5 cut); the set fore course's box 53 lu wide.
+- **Coral Fort, Windmill Redoubt:** the opt-in alone (kinds and shading).
+
+**Checks** (all green; base class rules: no frame worse than the shipped one in the colour rule, the orange check for
+both sides, the team share; each sheet within its 100 KB budget):
+
+| Item | Sheet px | Worst team drop | Visible team % | Colour | Game-scale rest: flat / micro / edge / highlight (shipped) | Floors missed |
+|---|---|---|---|---|---|---|
+| Rose Keep | 0.929 | 0.14 | 19.4 / 19.6 | orange 0.29 / 1.70 (shipped 0.38 / 1.98) | 0.190 / 4.11 / 0.516 / 0.021 (0.275 / 3.66 / 0.406 / 0.007) | highlight |
+| Wyrm-Coil Keep | 0.911 | 0.10 | 10.7 / 10.8 | orange 0.56 / 1.65 (shipped 0.74 / 2.03) | 0.170 / 4.35 / 0.520 / 0.019 (0.253 / 3.94 / 0.403 / 0.005) | highlight |
+| Snowy Keep | 0.934 | 0.02 | 13.6 / 13.7 | orange 0.63 / 2.23 (shipped 0.72 / 2.27) | 0.247 / 3.68 / 0.463 / 0.020 (0.288 / 3.51 / 0.376 / 0.009) | flat, micro, highlight |
+| Coral Fort | 0.909 | 0.17 | 11.3 / 11.3 | orange 0.34 / 1.53 (shipped 1.83 / 2.95) | 0.188 / 4.06 / 0.499 / 0.020 (0.267 / 3.82 / 0.397 / 0.008) | highlight |
+| Windmill Redoubt | 0.842 | 0.08 | 12.2 / 12.3 | orange 0.02 / 0.91 (shipped 0.08 / 0.93) | 0.268 / 3.38 / 0.384 / 0.023 (0.276 / 3.37 / 0.330 / 0.010) | flat, micro, edge |
+| Galleon Bastion | 0.871 | 0.32 | 14.6 / 14.7 | orange 1.06 / 1.86 (shipped 1.16 / 2.16) | 0.226 / 3.72 / 0.409 / 0.021 (0.310 / 3.27 / 0.329 / 0.013) | flat, micro, edge, highlight |
+
+**The collapse kits** (`base_collapse.py`: `WB_KIT_KINDS` and the opt-in condition, the orchestrator's approved diff,
+98907b3, with the proof that WORLD-A's kits re-render byte for byte): the Snowy Keep's, the Wyrm-Coil Keep's and the
+Coral Fort's kits take the detail standard (kinds, wave A's world shading, the kits' own lighter line), each 0.89 of
+its shipped sheet's pixels, every check green. The Rose Keep, the Windmill Redoubt and the Galleon Bastion keep their
+shipped kits: with the kits' shared finish the Rose Keep's bloom piece and the Galleon's gilded chest broke the colour
+rule once encoded (8.3 points over the shipped frame) and the Windmill's sail piece lost 7.9 points of team share; a
+per-skin finish (no core shadow; highlight 1.4 with less white on team) fixed only the Galleon's
+(`render/kits_b.log`), so they stay out of `WB_KIT_KINDS` rather than widen the shared tool.
+
+**The thumbnail atlas** (`public/art/bases/skins/thumbs.webp`, `base_thumbs.py`, after the scenes and a merge of
+`main-ipy06f`): {THUMBS}
+
+## Milestone 5: the scene notes (the audit's W2 list)
+
+- **Gunpowder classic** ("Star Fort Coast", `scenes/gunpowder.py`): cloud banks in two layers over the upper sky (half
+  the sky was empty, the audit's F9), a distant headland with a pale cliff on the horizon, gulls; the star fort larger
+  (walls 30 lu from 26, bastions 122 from 100) with more contrast (a darker plinth and slate under a firmer outline
+  round the pale walls).
+- **Castle Hills under Winterfall** (`scenes/medieval.py`): the keep's corner turrets and the outer wall's towers under
+  22 lu cones (were 13): under Winterfall's snow rim (11 lu deep on the far strip) a 13 lu cone turned all white and
+  read as a pale cone; the taller one keeps a slate core under a snowy tip and snowy eaves.
+- **The birds:** WORLD-A's gull-wing scene bird (`fauna.bird_v`, an M with dark tips over five wingbeat poses) in my
+  scenes: the crows over Castle Hills and Misty Moor, the gulls over Harbour Town and the Star Fort Coast, the parrots
+  over Treasure Cove.
+
+**Checks** (`scenes/sizes.py`: every scene within its 110 KB; the colour rule per strip; `scenes/checks.json` holds
+only my five entries changed):
+
+| Scene | Total KB (of 110) | Colour rule back / far / mid % |
+|---|---|---|
+| Gunpowder classic (Star Fort Coast) | 72.3 (shipped 64.4) | 0.00 / 0.00 / 0.00 |
+| Medieval classic (Castle Hills) | 96.9 (shipped 96.7) | 0.00 / 0.00 / 0.00 |
+| Misty Moor | 67.8 (shipped 68.0) | 0.00 / 0.00 / 0.00 |
+| Harbour Town | 82.4 (shipped 82.4) | 0.00 / 0.00 / 0.00 |
+| Treasure Cove | 93.0 (shipped 93.4) | 0.00 / 0.00 / 0.00 |
+
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
 Before = 9183c2c, after = this branch; judged at game scale in battle on the phone (844 x 390) and the desktop (1280 x
@@ -310,10 +376,17 @@ fixed version.
 | Fort | Powder Keg | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.2 3.2 3.3 3.3 3.2 3.0 (3.20) | a small trap |
 | Fort | Cavalry Picket | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.3 3.2 3.3 3.3 3.4 3.0 (3.25) | |
 | Fort | Fougasse | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.2 3.2 3.3 3.3 3.2 3.0 (3.20) | a small trap |
+| Skin | Rose Keep | 3.2 2.8 2.8 3.4 3.4 3.2 (3.13) | 3.6 3.5 3.6 3.6 3.6 3.2 (3.52) | the rose and chevron whole |
+| Skin | Wyrm-Coil Keep | 3.2 3.0 3.0 3.4 3.4 3.4 (3.23) | 3.8 3.6 3.6 3.6 3.8 3.4 (3.63) | the arched neck breaks the keep's outline |
+| Skin | Snowy Keep | 3.2 2.8 2.8 3.4 3.4 3.2 (3.13) | 3.5 3.4 3.5 3.5 3.6 3.2 (3.45) | |
+| Skin | Coral Fort | 3.2 3.0 3.0 3.4 3.4 3.2 (3.20) | 3.5 3.4 3.5 3.5 3.5 3.2 (3.43) | |
+| Skin | Windmill Redoubt | 3.2 2.8 2.8 3.4 3.4 3.6 (3.20) | 3.3 3.1 3.2 3.4 3.4 3.6 (3.33) | the opt-in alone: a small step |
+| Skin | Galleon Bastion | 3.2 2.8 2.8 3.4 3.4 3.4 (3.17) | 3.4 3.2 3.3 3.4 3.4 3.4 (3.32) | the opt-in and the team fixes: a small step |
 
 Milestone 1: mean 3.06 before, 3.62 after the fixes (reviewed 3.53); no item under 3 in SS, MAT, SHD, OUT or READ.
 Milestone 2: mean 3.02 before, 3.46 after over 9 items; no item under 3 after.
 Milestone 3: mean 3.01 before, 3.41 after over 13 items; no item under 3 after.
+Milestone 4: mean 3.18 before, 3.45 after over the 6 skins.
 
 **Evidence** (`S/world-b/m1/`): `boards/md_world_desktop_{full,x2}_0.png`, `boards/md_world_phone_{full,x2}_{0,30}.png`,
 `boards/md_right_phone_*`, `boards/md_crumble_*` (crumble 1-2), `boards/md_crumble3_*` (crumble 3),
@@ -337,7 +410,8 @@ every clip at game scale). The after side of the battle and Customize captures i
 | WIP backup | 9ea182d, 98907b3 | the review's fixes in the scripts; the skin kits' opt-in (`base_collapse.py`, approved) |
 | Milestone 1, reviewed | eeb77ba, 970743d | S2-1, S2-2 and the three nits: the four items re-rendered and installed; merge of main-ipy06f |
 | Milestone 2 | 83b37dc | the rest of Medieval: four turrets and five forts installed |
-| Milestone 3 | (this commit) | Gunpowder: the Star Fort, six turrets and six forts installed |
+| Milestone 3 | c2c2ac9 | Gunpowder: the Star Fort, six turrets and six forts installed |
+| Milestones 4 and 5 | (this commit) | the six skins, three skin kits and the five scenes installed |
 
 ## Notes
 

@@ -1818,18 +1818,15 @@ WA_KIT_KINDS = {
 # world wave B: the material kinds of the Medieval and Gunpowder skins' kits (their rose stone, slate, sea stone, brick,
 # hull and sand take none, as on the skins), from each kit's palette
 WB_KIT_KINDS = {
-    "rose_keep": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["leaf"]: "fur", c["leaf_lt"]: "fur",
-                            c["bloom"]: "cloth", c["bloom_lt"]: "cloth", c["pink"]: "cloth", c["pink_lt"]: "cloth"},
     "snowy_keep": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["ice_lt"]: "glass", c["pine"]: "fur",
                              c["pine_lt"]: "fur", c["berry"]: "cloth"},
     "wyrm_coil_keep": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["gold"]: "gold", c["horn"]: "bone"},
     "coral_fort": lambda c: {c["coral"]: "bone", c["coral_lt"]: "bone", c["brain"]: "bone", c["brain_dk"]: "bone",
                              c["star"]: "hide", c["wood"]: "wood", c["wood_lt"]: "wood", c["wood_dk"]: "wood",
                              c["iron"]: "iron", c["shell"]: "ceramic", c["shell_pink"]: "ceramic", c["cream"]: "cloth"},
-    "windmill_redoubt": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["wood_lt"]: "wood", c["pink"]: "cloth",
-                                   c["lav"]: "cloth", c["leaf"]: "fur"},
-    "galleon_bastion": lambda c: {c["deck"]: "wood", c["gold"]: "gold", c["canvas"]: "cloth", c["rope"]: "leather",
-                                  c["iron"]: "iron"},
+    # (the Rose Keep, the Windmill Redoubt and the Galleon Bastion keep their shipped kits: with the kits' shared finish
+    # the Rose Keep's bloom piece and the Galleon's gilded chest broke the colour rule once encoded, and the Windmill's
+    # sail piece lost 7.9 points of team share)
 }
 
 
