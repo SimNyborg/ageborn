@@ -315,7 +315,8 @@ per-skin finish (no core shadow; highlight 1.4 with less white on team) fixed on
 (`render/kits_b.log`), so they stay out of `WB_KIT_KINDS` rather than widen the shared tool.
 
 **The thumbnail atlas** (`public/art/bases/skins/thumbs.webp`, `base_thumbs.py`, after the scenes and a merge of
-`main-ipy06f`): {THUMBS}
+`main-ipy06f`): all 24 cells at one quality (80) in 65,692 B (was 64,476 B; the budget 71,680 B), my six cells drawn
+from the new sheets over the new classic scenes (`S/world-b/m4/thumbs_preview/thumbs-2x.png`).
 
 ## Milestone 5: the scene notes (the audit's W2 list)
 
@@ -411,7 +412,8 @@ every clip at game scale). The after side of the battle and Customize captures i
 | Milestone 1, reviewed | eeb77ba, 970743d | S2-1, S2-2 and the three nits: the four items re-rendered and installed; merge of main-ipy06f |
 | Milestone 2 | 83b37dc | the rest of Medieval: four turrets and five forts installed |
 | Milestone 3 | c2c2ac9 | Gunpowder: the Star Fort, six turrets and six forts installed |
-| Milestones 4 and 5 | (this commit) | the six skins, three skin kits and the five scenes installed |
+| Milestones 4 and 5 | 990b8f4 | the six skins, three skin kits and the five scenes installed |
+| Milestone 4, thumbnails | (this commit) | the shared skin thumbnail atlas rebuilt (65,692 B of 71,680) |
 
 ## Notes
 
