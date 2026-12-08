@@ -835,3 +835,27 @@ Counts, item 2: 4 items scored, 0 under 3; asks: 0 S1, 2 S2, 3 nits.
 
 What I could not check: real devices (SwiftShader only); the frame time (not measured: the four sheets hold 0.90-0.96
 of their shipped pixels and no per-frame code changed); Home (it draws its own island, as in job 2).
+
+## Job 3, queue: the re-check of world wave A part 2 (WORLD-A's decoration pass, nits 1-4)
+
+Asked by the orchestrator (13:53 and 14:16 UTC): job 2's S1 (the decoration pass, S1-a and S1-b) and nits 1-4, all
+merged in `main-ipy06f` d8594c5 (world-a 8438741, 47cc38e, 0b7829a, 52641bf, 99d5775: the decorations in five
+batches; 563ca84: the code flocks 100 lu lower, Home's and the War Path's birds as gull wings; 5193a5d: the Stone
+base's chipped strata lips, Glacier Valley's six curved crevasses). Job 2's acceptance: my re-check on the same
+scenarios (`S/review/j2/scen-j2.json` `d_*`, `screens-j2.json` `deco_*`), the part's mean at least 3.5 with nothing
+under 3.
+
+Checks I ran myself (no browser):
+- `look_world.py --ref 9183c2c` on the 22 decorations and the Stone base: no failure. Every team prop keeps or gains
+  visible team against live: the Hide Banner 4.25 -> 7.62%, the Royal Standard 47.82 -> 48.43, the Regiment Colours
+  51.89 -> 56.79, the Neon Banner 67.26 -> 69.74, the Star Walker 12.72 -> 14.55, the Mammoth Tusks 10.75 -> 20.35, the
+  Knight Helm 19.96 -> 29.42, the Shield Rack 12.42 -> 21.07, the Knight Statue 10.42 -> 18.44. Sheet pixels 0.71-1.00
+  of live. The Stone base: pixels 1.00, team 6.60% (6.55), orange 0.8 / 6.83% (0.8 / 6.77), as in job 2.
+- Budgets: the decoration atlas `thumbs.webp` 90,244 B (88.1 KiB of 90); Glacier Valley 99.9 KiB of 110 (far strip
+  32.5 of 38), `scenes/sizes.py` OK.
+- Sheet boards at game scale, live above the pass (`S/review/j3/deco/boards/sheet_*_x3.png`): each of job 2's S1-b
+  examples is done (the Gas Lamp's larger plate, the Star Trophy's gold moon, the Cactus pup with a bloom and a pale
+  saucer, the Hide Banner's pale cairn with a team band, the Shield Rack's team plume), and the kept-look props carry
+  their new shapes in team (the tusks' knot, the Star Walker's suit stripes, the banners' feet).
+
+Battle, Customize, Home and flock captures: queued behind other tracks' locks (14:45 UTC).
