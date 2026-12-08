@@ -83,6 +83,11 @@ export class AutoPresetMonitor {
   readonly severe: number;
   preset: GraphicsPreset;
 
+  /** Frame time fed so far (each frame capped at 250 ms), the warm-up included: when a drop came. */
+  get elapsedMs(): number {
+    return this.warm + this.now;
+  }
+
   constructor(
     readonly setting: GraphicsSetting,
     isMobile: boolean,
@@ -123,10 +128,18 @@ export class AutoPresetMonitor {
 }
 
 /**
- * Graphics Auto's verdict on this page (RUNTIME job 4): once a battle view's Auto has dropped to Lite, the views made
- * after it start at Lite (`AutoPresetOptions.start`). Before, every battle (a Restart, the next match) started at High
- * again and spent its first seconds there, at 2-3 times the frame time, before it dropped once more. The page keeps
- * it (a reload measures again); an explicit Graphics setting is never touched.
+ * A drop to Lite this early in a battle view's frames (frame time, the warm-up included) says the device cannot hold
+ * High even in a battle's light opening; one later (a big fight, a hot phone) may be a passing load (`AutoVerdict`).
+ */
+export const AUTO_VERDICT_EARLY_MS = 20_000;
+
+/**
+ * Graphics Auto's verdict on this page (RUNTIME job 4): once a battle view's Auto has dropped to Lite early in its
+ * frames (`AUTO_VERDICT_EARLY_MS`), the views made after it start at Lite (`AutoPresetOptions.start`). Before, every
+ * battle (a Restart, the next match) started at High again and spent its first seconds there, at 2-3 times the frame
+ * time, before it dropped once more. A later drop is not kept: that battle stays Lite as before, the next one tries High
+ * again (the owner wants High on phones that can hold it). The page keeps the verdict (a reload measures again); an
+ * explicit Graphics setting never reads it.
  */
 export class AutoVerdict {
   private lite = false;
@@ -136,9 +149,9 @@ export class AutoVerdict {
     return this.lite ? 'lite' : 'high';
   }
 
-  /** A battle view's preset changed (only Auto changes it, and only down to Lite). */
-  note(preset: GraphicsPreset): void {
-    if (preset === 'lite') this.lite = true;
+  /** A battle view's preset changed (only Auto changes it, and only down to Lite) after `afterMs` of its frames. */
+  note(preset: GraphicsPreset, afterMs = 0): void {
+    if (preset === 'lite' && afterMs <= AUTO_VERDICT_EARLY_MS) this.lite = true;
   }
 }
 

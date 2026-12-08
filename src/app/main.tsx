@@ -119,8 +119,8 @@ async function start(root: HTMLElement): Promise<void> {
       arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
       autoStart: autoVerdict.start,
-      onPresetChange: (preset) => {
-        autoVerdict.note(preset);
+      onPresetChange: (preset, afterMs) => {
+        autoVerdict.note(preset, afterMs);
         pixi.setResolution(view.resolution(dpr));
       },
     });

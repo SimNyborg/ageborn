@@ -105,8 +105,11 @@ export interface BattleViewOptions {
   seed?: number;
   /** Text factory for numbers and labels (tests pass a plain one). */
   labelFactory?: LabelFactory;
-  /** Called when the Auto preset drops to Lite (the host lowers the resolution). */
-  onPresetChange?: (preset: GraphicsPreset) => void;
+  /**
+   * Called when the Auto preset drops to Lite (the host lowers the resolution), with the view's frame time until then
+   * (capped frames, `AutoPresetMonitor.elapsedMs`).
+   */
+  onPresetChange?: (preset: GraphicsPreset, afterMs: number) => void;
   /**
    * The preset Graphics Auto starts at (default High): the app passes Lite once Auto has dropped in an earlier battle
    * on this page (`AutoVerdict`, RUNTIME job 4), so a Restart or the next match does not spend its first seconds at
@@ -542,7 +545,7 @@ export class BattleView {
   /** Queue item 40: damage steps' bursts and sounds, and the emitters of damaged units (`damageFeel.ts`). */
   private readonly damage: DamageFeel;
   private damageTuning: DamageTuning = DAMAGE_TUNING_DEFAULTS;
-  private readonly onPresetChange: ((p: GraphicsPreset) => void) | undefined;
+  private readonly onPresetChange: ((p: GraphicsPreset, afterMs: number) => void) | undefined;
   private feel: RenderFeelConfig;
   private settings: ViewSettings;
   private readonly isMobile: boolean;
@@ -1784,7 +1787,7 @@ export class BattleView {
     if (this.openingPhase !== null) this.openingFrame(catchUp);
     if (!catchUp && this.autoPreset.frame(frameMs)) {
       this.applySettings(this.settings);
-      this.onPresetChange?.(this.autoPreset.preset);
+      this.onPresetChange?.(this.autoPreset.preset, this.autoPreset.elapsedMs);
     }
     const frozen = this.director.frozen;
     // the match slow motion (A8) runs the view's game time at the rate the host runs the sim (`simTimeScale`)
