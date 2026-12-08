@@ -1032,8 +1032,9 @@ the evidence). Before = 9183c2c (live before today's release). WORLD-B's claims:
   frame and visible, orange). Output `S/review/j4/metrics/look_world_wb.json`. The numbers match WORLD-B's report
   (the Keep: pixels 0.916, team 13.22% (13.04), orange 0.15 / 1.79 (0.22 / 2.15); the Star Fort 0.863, 6.88% (7.03),
   0.10 / 0.59 (0.11 / 0.73)). Every sheet holds 0.81-1.00 of its shipped pixels. Visible team: higher on every
-  turret but the Carronade (19.96 against 20.11) and on every fort, within 0.16 points of live on the Star Fort and
-  the six skins (all inside the tool's 0.3 tolerance).
+  turret but the Carronade (19.96 against 20.11), higher or equal on every fort sheet but the Cavalry Picket's 1x
+  (23.36 against 23.51), and within 0.16 points of live on the Star Fort and the six skins (all inside the tool's 0.3
+  tolerance).
 - `scenes/sizes.py`: OK. Medieval classic 96.9 KB, Misty Moor 67.8, Harbour Town 82.4, Gunpowder classic 72.3,
   Treasure Cove 93.0 (of 110); the colour rule at most 0.02% on any strip. Medieval classic's props strip is 14,304 B
   of its 14,336 B budget.
