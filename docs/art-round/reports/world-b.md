@@ -6,19 +6,15 @@
 
 ## State (read this first after a restart)
 
-- **Milestone 1 was reviewed** (REVIEW job 3, item 2: 3.09 -> 3.53 over 4 items, the approach passes) with two S2s and
-  three nits before the roll-out. All five are fixed and the four items re-rendered, checked and installed (eeb77ba;
-  section "The review's asks" below); their after side is captured again with milestones 2-3.
-- **The roll-out** (milestones 2-5) takes both S2 lessons from the start: the Medieval turrets on the corrected plinth,
-  the Gunpowder turrets on the checked granite, the Star Fort's round tower in calm blocks, the bold paw drawn flat on
-  its cloth. Milestones 2 (83b37dc) and 3 (c2c2ac9) are installed and tested; milestones 4 (the six skins and three
-  kits) and 5 (the five scenes) are installed and tested in this commit; the thumbnail atlas follows after a merge of
-  `main-ipy06f`.
+- **All five milestones are installed, tested and captured** (the commits below). Milestone 1 was reviewed (REVIEW
+  job 3, item 2: 3.09 -> 3.53, the approach passes); its two S2s and three nits are fixed (eeb77ba; "The review's
+  asks" below). The roll-out took both S2 lessons from the start. Self-scored over the wave: 32 items 3.05 -> 3.46.
 - **The skin kits:** the Snowy Keep's, Wyrm-Coil Keep's and Coral Fort's take the detail standard; the Rose Keep, the
   Windmill Redoubt and the Galleon Bastion keep their shipped kits (milestone 4 below; `render/kits_a.log`,
-  `kits_b.log`).
-- **Next:** the captures (milestones 1-3 in `tools/cap_all.sh`; then the skins' screens and the scene scenarios
-  `md_scene_*`, `gp_scene_*`), the thumbnail atlas, the boards and the final scores.
+  `kits_b.log`). An optional one-line change to `base_collapse.py` would let the Galleon's join (offered to the
+  orchestrator, not applied).
+- **The thumbnail atlas** is rebuilt (f94d686: 65,692 B of 71,680).
+- **Next:** the reviewer's pass over milestones 2-5 and the milestone 1 fixes.
 - **Tools (scratch, not committed):** `S/world-b/tools/one.sh` (one item rendered without install), `summ.py` (the
   look checks of a render folder in one line per sheet), `rows.py` (this report's check rows from the look stats),
   `vi.py` (an item at game scale, before above after), `row.py` (sheets at game scale side by side), `scene.py` (a
@@ -213,6 +209,11 @@ world shading (`KW.SHADE_WORLD`) unless noted.
 | Wolf Pits (HD) | 1.000 (1x 1.000) | 0.39 (1x 0.00) | 6.7 / 6.7 | no frame worse | 0.134 / 5.21 / 0.602 / 0.082 (0.306 / 3.69 / 0.462 / 0.018) | none |
 | Bear Snares (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.00) | 12.6 / 11.8 | no frame worse | 0.144 / 5.11 / 0.680 / 0.153 (0.311 / 3.05 / 0.492 / 0.046) | none |
 
+**Evidence** (`S/world-b/m2/boards/`): `md_turrets_before_above_after.png` and `md_forts_before_above_after.png` (the
+items at game scale, 9183c2c above this branch), `md_rest_phone_full.png` (the battle on the phone at frames 0, 30 and
+59), `md_rest_desktop_full.png`, `md_rest_crumble_full.png`; the raw captures in `S/world-b/cap_m2/` (scenarios
+`md_rest_*` in `wb-world.json`, the same seeds both sides).
+
 ## Milestone 3: Gunpowder
 
 - **The Star Fort** (`base_gunpowder.py`; the sandstone takes no kind, the timber, iron, brass and cloth theirs; a
@@ -271,6 +272,12 @@ world shading (`KW.SHADE_WORLD`) unless noted.
 | Cavalry Picket (HD) | 0.840 (1x 0.856) | 0.07 (1x 0.43) | 22.7 / 22.4 | no frame worse | 0.153 / 5.07 / 0.525 / 0.049 (0.365 / 3.25 / 0.386 / 0.022) | highlight |
 | Fougasse (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.46) | 13.7 / 13.1 | no frame worse | 0.152 / 4.92 / 0.625 / 0.118 (0.308 / 3.40 / 0.465 / 0.046) | none |
 
+**Evidence** (`S/world-b/m3/boards/`): `gp_turrets_before_above_after.png`, `gp_forts_before_above_after.png` (game
+scale, 9183c2c above this branch), `star_fort_live_turrets_empty.png` (live with turrets | this branch with turrets |
+this branch with empty mounts), `gp_world_phone_{full,x2}.png`, `gp_world_desktop_full.png`, `gp_crumble.png`,
+`gp_crumble3.png`, `gp_rest_phone_full.png`, `gp_rest_desktop_full.png`, `bases_gunpowder_phone.png` (Customize); the
+raw captures in `S/world-b/cap_m3/` and `scr_m3/`.
+
 ## Milestone 4: the six Medieval and Gunpowder base skins, their collapse kits and thumbnails
 
 The skins take the detail standard through their opt-ins (`base_skins_medieval.py`, `base_skins_gunpowder.py`): their
@@ -318,6 +325,11 @@ per-skin finish (no core shadow; highlight 1.4 with less white on team) fixed on
 `main-ipy06f`): all 24 cells at one quality (80) in 65,692 B (was 64,476 B; the budget 71,680 B), my six cells drawn
 from the new sheets over the new classic scenes (`S/world-b/m4/thumbs_preview/thumbs-2x.png`).
 
+**Evidence** (`S/world-b/m4/boards/`): `md_skins_before_above_after.png` and `gp_skins_live_beside_wb.png` (the skins
+at game scale), `skin_<skin>_desktop.png` and `skin_{wyrm_coil_keep,coral_fort}_phone.png` (Customize's skin pages,
+before | after); `S/world-b/m4/thumbs_preview/thumbs-2x.png` (the atlas at 2x); the raw captures in
+`S/world-b/scr_m45/`.
+
 ## Milestone 5: the scene notes (the audit's W2 list)
 
 - **Gunpowder classic** ("Star Fort Coast", `scenes/gunpowder.py`): cloud banks in two layers over the upper sky (half
@@ -341,6 +353,11 @@ only my five entries changed):
 | Misty Moor | 67.8 (shipped 68.0) | 0.00 / 0.00 / 0.00 |
 | Harbour Town | 82.4 (shipped 82.4) | 0.00 / 0.00 / 0.00 |
 | Treasure Cove | 93.0 (shipped 93.4) | 0.00 / 0.00 / 0.00 |
+
+**Evidence** (`S/world-b/m5/boards/`): `gunpowder_classic_live_above_wb.png` (the strips composed at 1 px per lane lu,
+live above this branch), `gp_scene_classic_desktop.png`, `md_scene_classic_winterfall_desktop.png`,
+`md_scene_classic_desktop.png`, `md_scene_misty_moor_desktop.png`, `md_scene_harbour_town_desktop.png` (in battle,
+before | after); the raw captures in `S/world-b/cap_m45/` (scenarios `md_scene_*`, `gp_scene_*`, phone and desktop).
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
@@ -383,11 +400,18 @@ fixed version.
 | Skin | Coral Fort | 3.2 3.0 3.0 3.4 3.4 3.2 (3.20) | 3.5 3.4 3.5 3.5 3.5 3.2 (3.43) | |
 | Skin | Windmill Redoubt | 3.2 2.8 2.8 3.4 3.4 3.6 (3.20) | 3.3 3.1 3.2 3.4 3.4 3.6 (3.33) | the opt-in alone: a small step |
 | Skin | Galleon Bastion | 3.2 2.8 2.8 3.4 3.4 3.4 (3.17) | 3.4 3.2 3.3 3.4 3.4 3.4 (3.32) | the opt-in and the team fixes: a small step |
+| Scene | Star Fort Coast (Gunpowder classic) | 3.0 3.0 3.0 3.2 3.2 3.0 (3.07) | 3.5 3.3 3.4 3.3 3.5 3.2 (3.37) | the cloud banks, the headland, the larger fort |
+| Scene | Castle Hills under Winterfall | 3.0 3.0 3.0 3.2 3.0 3.0 (3.03) | 3.3 3.2 3.3 3.3 3.4 3.0 (3.25) | the taller cones keep a slate core under the snow |
+| Scene | the birds (my five scenes) | 3.0 3.0 3.0 3.2 2.8 3.2 (3.03) | 3.3 3.1 3.2 3.3 3.5 3.4 (3.30) | a gull-wing M reads as a bird, not a fish |
 
 Milestone 1: mean 3.06 before, 3.62 after the fixes (reviewed 3.53); no item under 3 in SS, MAT, SHD, OUT or READ.
 Milestone 2: mean 3.02 before, 3.46 after over 9 items; no item under 3 after.
 Milestone 3: mean 3.01 before, 3.41 after over 13 items; no item under 3 after.
 Milestone 4: mean 3.18 before, 3.45 after over the 6 skins.
+Milestone 5: mean 3.04 before, 3.31 after over the three scene notes.
+
+**The wave:** 32 items, mean 3.05 before, 3.46 after (with the three scene notes, 3.05 -> 3.44); the most-seen (the
+two bases and the four starter turrets) at 3.53-3.70. Self-scored; the reviewer's count decides.
 
 **Evidence** (`S/world-b/m1/`): `boards/md_world_desktop_{full,x2}_0.png`, `boards/md_world_phone_{full,x2}_{0,30}.png`,
 `boards/md_right_phone_*`, `boards/md_crumble_*` (crumble 1-2), `boards/md_crumble3_*` (crumble 3),
@@ -397,7 +421,9 @@ steps), `strips/<item>_{before,after}.png` (every clip at game scale, the turret
 The review fixes against the reviewed version: `S/world-b/m1fix/` (`scene_at.png` the Keep with its turrets at game
 scale, reviewed | fixed; `keep_final_game.png` live | reviewed | fixed; `keep_u_banner.png` the paw and chevron whole;
 `crossbow_nest.png`, `pitch_cauldron.png`, `barricade.png`, reviewed above fixed; `S/world-b/m1/strips/*_review_fix.png`
-every clip at game scale). The after side of the battle and Customize captures is taken again with milestones 2-3.
+every clip at game scale). The after side again (16:05, the fixed items):
+`S/world-b/m1/boards/md_world_phone_fix_{full,x2}.png`, `md_world_desktop_fix_full.png`, `md_crumble_fix.png`,
+`md_crumble3_fix.png`, `bases_medieval_phone_fix.png`.
 
 ## Milestones and commits
 
@@ -413,7 +439,8 @@ every clip at game scale). The after side of the battle and Customize captures i
 | Milestone 2 | 83b37dc | the rest of Medieval: four turrets and five forts installed |
 | Milestone 3 | c2c2ac9 | Gunpowder: the Star Fort, six turrets and six forts installed |
 | Milestones 4 and 5 | 990b8f4 | the six skins, three skin kits and the five scenes installed |
-| Milestone 4, thumbnails | (this commit) | the shared skin thumbnail atlas rebuilt (65,692 B of 71,680) |
+| Milestone 4, thumbnails | f94d686 | the shared skin thumbnail atlas rebuilt (65,692 B of 71,680) |
+| The wave's evidence | (this commit) | the captures of milestones 1-5, the boards and the full scores table |
 
 ## Notes
 
