@@ -85,8 +85,8 @@ export const LEAVING_LANE_BYTES = 24_000_000;
 
 /**
  * Room for the world HD tier's sheets next to the unit sheets' budget (bytes; `worldHd.ts`, Track HD 2026-12-08): the
- * battle's bases and the turrets on the mounts drawn at twice the 1x density. Both sides' bases (6-11 MB each in HD,
- * skins included) and six turrets (2-6 MB each) fit, so a typical war's world HD costs the units nothing; what the
+ * battle's bases and the turrets on the mounts drawn at twice the 1x density. Both sides' bases (6-13.5 MB each in HD,
+ * skins included) and six turrets (2-6 MB each, 3.5 typical) fit, so a typical war's world HD costs the units nothing; what the
  * world HD sheets held take above it (all eight mounts filled with the biggest turrets, both bases' next age loading at
  * an evolve) comes out of the unit sheets' budget (`unitSheetBudget`). With it a war's decoded images stay under about
  * 320 + 24 + 48 + 150 = 542 MB, under the 600 MB budget at DPR 2.

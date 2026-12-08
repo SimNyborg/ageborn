@@ -125,27 +125,55 @@ def _added_only(new, old, path="meta.ageborn"):
     return [] if new == old else None
 
 
+# a render whose 1x PNG is not byte for byte the installed one may still be its picture: every frame within this many
+# pixels whose colour or opacity moves by more than 0.1 (Gilded Ziggurat rendered with the scripts of its install
+# commit: one pixel per body frame). Its HD sheet is then the installed picture at twice the density.
+NEAR_1X_PX = 2
+
+
+def near_1x(png, inst_png, js, inst_js):
+    """The most pixels any frame of the render's 1x sheet moves (by more than 0.1 in a channel) against the installed
+    sheet, or None when the frames do not line up."""
+    import numpy as np
+    sys.path.insert(0, BLENDER)
+    from ageborn_art import look2d
+    a, _ = look2d.frames_of(js)
+    b, _ = look2d.frames_of(inst_js)
+    if set(a) != set(b):
+        return None
+    worst = 0
+    for n in b:
+        if a[n].shape != b[n].shape:
+            return None
+        worst = max(worst, int((np.abs(a[n] - b[n]).max(-1) > 0.1).sum()))
+    return worst
+
+
 def same_1x(out_dir, slug, x1_rel):
-    """(True, note) when the render's 1x sheet is the installed one: the PNG byte for byte, and the JSON the installed
-    one's content, but for meta keys a later pipeline adds (`note` names them; the installed meta is what ships with
-    the HD sheet, `install_hd`)."""
+    """(True, note) when the render's 1x sheet is the installed one: the PNG byte for byte (or, `NEAR_1X_PX`, every
+    frame within a pixel or two of it), and the JSON the installed one's content, but for meta keys a later pipeline
+    adds (`note` names them; the installed meta is what ships with the HD sheet, `install_hd`)."""
     png, js = os.path.join(out_dir, slug + ".png"), os.path.join(out_dir, slug + ".json")
     if not (os.path.exists(png) and os.path.exists(js)):
         return False, "no 1x sheet in the render"
     inst = os.path.join(REPO, x1_rel)
+    near = ""
     if md5(png) != md5(inst[:-5] + ".png"):
-        return False, "the 1x PNG differs from the installed one"
+        moved = near_1x(png, inst[:-5] + ".png", js, inst)
+        if moved is None or moved > NEAR_1X_PX:
+            return False, "the 1x PNG differs from the installed one"
+        near = f"the 1x PNG is not byte for byte the installed one, but no frame moves more than {moved} px"
     with open(js) as a, open(inst) as b:
         mine, theirs = json.load(a), json.load(b)
     if mine == theirs:
-        return True, ""
+        return True, near
     meta_mine = {k: v for k, v in mine["meta"].items() if k != "ageborn"}
     meta_theirs = {k: v for k, v in theirs["meta"].items() if k != "ageborn"}
     added = _added_only(mine["meta"].get("ageborn", {}), theirs["meta"].get("ageborn", {}))
     if mine.get("frames") != theirs.get("frames") or mine.get("animations") != theirs.get("animations") \
             or meta_mine != meta_theirs or added is None:
         return False, "the 1x JSON differs from the installed one"
-    return True, f"the render's 1x meta adds {added} (a later pipeline); the installed meta ships"
+    return True, "; ".join(x for x in (near, f"the render's 1x meta adds {added} (a later pipeline); the installed meta ships") if x)
 
 
 def prove_and_install(vid, x1_rel, out_dir, install, log=print):

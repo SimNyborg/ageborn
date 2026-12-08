@@ -315,8 +315,9 @@ frames). The forts had theirs already.
   re-rendered world art, regenerate the size table: `UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`.
 - **The checks** (`look_world.check_hd`, like with like: each HD frame halved by the pipeline's own 2:1 filter): the
   same contract (frames, clips, anchors, meta; density, feet and `meta.scale` twice), the same picture (mean difference
-  at most 6 levels, or 6 x sqrt(256 / px) for a frame under 256 px such as a signal lamp; at most 2 pixels whose
-  opacity moves by more than half: the two 256-colour palettes' quantization), the A11 colour rule on
+  at most 6 levels for a frame of 1,024 px or more, up to 16 for one of 256 px or fewer such as a signal lamp or a blink,
+  whose colour is one palette entry of each sheet; at most 2 pixels whose opacity moves by more than half: the two
+  256-colour palettes' quantization), the A11 colour rule on
   turret frames, no halved frame's team share (every class) or colour rule (turrets, decorations) worse than its 1x
   frame's, and no worse orange share of the composed base (bases, skins: crumble 0 and 3, and with its full Treasury;
   each frame's reported), with the standard's tolerances or 6 px of a small frame; the team mass kept; the HD row's

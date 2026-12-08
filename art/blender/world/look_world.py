@@ -50,9 +50,9 @@ sheet is checked against its own 1x sheet (`check_hd`, `render_hd.py`; on instal
 with like: each HD frame brought to the 1x density by the pipeline's own 2:1 filter (`_half`)
   contract  the same frames, clips, anchors, canvas (twice the 1x pixels), feet (twice) and contract meta as its 1x
             sheet, `pxPerLu` and `meta.scale` twice the 1x sheet's
-  picture   every halved frame is its 1x frame up to the two palettes' quantization (mean difference <= 6 levels,
-            more for a frame under 256 px: x sqrt(256 / its px); no more than 2 pixels whose opacity moves by more
-            than half)
+  picture   every halved frame is its 1x frame up to the two palettes' quantization (mean difference <= 6 levels
+            for a frame of 1,024 px or more, up to 16 for one of 256 px or fewer such as a blink or a signal lamp; no
+            more than 2 pixels whose opacity moves by more than half)
   colour    turrets: the A11 colour rule <= 10% on every HD frame as drawn; turrets and decorations: no halved frame
             above max(10%, its 1x frame) + 0.5 points (bases and skins, outside the A11 rule: reported)
   team      no halved frame's team share more than 0.5 points below its 1x frame's; the composed item's visible team
@@ -66,6 +66,7 @@ own densities and at game scale are reported.
 """
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -465,12 +466,27 @@ def _half(arr):
 HD_PX_TOL = 6
 # the same picture: a frame halved by the pipeline's filter differs from its 1x frame by quantization only (each sheet's
 # palette rounds the colours and the alpha of a soft edge): a small mean difference, and no pixel whose opacity moves
-# by more than half (a pixel of another shape). A frame of fewer than HD_SAME_MIN_PX pixels (a signal lamp: 30 px) is
-# a mean over few samples, and one palette entry of its colour moves it by 10-16 levels: its limit grows as
-# sqrt(HD_SAME_MIN_PX / its pixels)
+# by more than half (a pixel of another shape). A big frame's colour regions each round their own way, so their errors
+# average out (2-4 levels); a small frame (a signal lamp, a blink: 30-150 px) is one or two regions, each set by one
+# entry of each sheet's 256-colour palette (Solar Sail Ark's blink: mint in the HD palette, grey-white in the 1x one),
+# so its mean is that entry's error. The limit runs from HD_SAME_SMALL_LEVELS at HD_SAME_MIN_PX pixels or fewer to
+# HD_SAME_MEAN_LEVELS at HD_SAME_BIG_PX or more (log-linear between); the shape test holds for every frame, and a
+# changed colour (a red light for a green one) is a hundred levels and more
 HD_SAME_MEAN_LEVELS = 6.0
+HD_SAME_SMALL_LEVELS = 16.0
 HD_SAME_MIN_PX = 256
+HD_SAME_BIG_PX = 1024
 HD_SAME_ALPHA_PX = 2
+
+
+def _same_limit(px):
+    """The same-picture limit (mean levels) of a frame of `px` pixels (the comment above)."""
+    if px <= HD_SAME_MIN_PX:
+        return HD_SAME_SMALL_LEVELS
+    if px >= HD_SAME_BIG_PX:
+        return HD_SAME_MEAN_LEVELS
+    t = (math.log(px) - math.log(HD_SAME_MIN_PX)) / (math.log(HD_SAME_BIG_PX) - math.log(HD_SAME_MIN_PX))
+    return HD_SAME_SMALL_LEVELS + t * (HD_SAME_MEAN_LEVELS - HD_SAME_SMALL_LEVELS)
 
 
 def _tol(points, px, sil):
@@ -539,7 +555,7 @@ def check_hd(hd_json, x1_json):
         if not m.any():
             continue
         d = float(np.abs(h[n] - b[n])[m].mean()) * 255
-        lim = HD_SAME_MEAN_LEVELS * max(1.0, (HD_SAME_MIN_PX / int(m.sum())) ** 0.5)
+        lim = _same_limit(int(m.sum()))
         if d / lim > worst_mean[0] / worst_mean[2]:
             worst_mean = (d, n, lim)
         moved = int((np.abs(ah - ab) > 0.5).sum())

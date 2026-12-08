@@ -7,16 +7,14 @@
 ## State (read this first after a restart)
 
 - **Done:** the pipeline (`render_hd.py`, `look_world.check_hd`, `render_world.install` installs the HD pair with every
-  new render); the HD sheets of all 8 bases, 12 of the 24 base skins, 26 of the 48 turrets and all 24 decorations,
-  proven and installed; the runtime (world atlas holds and landing, turret and base views with the cross-fade and the
+  new render); the HD sheets of all 104 world items (8 bases, 24 base skins, 48 turrets, 24 decorations), proven and
+  installed; the runtime (world atlas holds and landing, turret and base views with the cross-fade and the
   drop-back, the collapse's mask sheet, the atlas wiring, the memory kind `worldHd`, the governor's room
   `WORLD_HD_ROOM_BYTES` and `unitSheetBudget`); the tests (`src/visuals/test/worldHd.test.ts`); the before measurements.
 - **Off until the provider opts in:** `AtlasOptions.worldHd` defaults to off. The provider.ts change (pass `worldHd`,
   plan the unit sheets with `unitSheetBudget`, `sheetPlan().worldHd`, decorations' HD sheets, `openStage` in
   `showcaseLease`) waits for the orchestrator's yes (asked 21:08, 21:45 and 21:59 UTC); the script is
   `S/hd/tools/apply_provider.py`, its tests `S/hd/tools/provider-tests.ts.txt`.
-- **Running:** the Blender batch for the other 12 skins and 22 turrets (`S/hd/bin/render-items.sh b1 ...`, log
-  `S/hd/logs/render-b1.log`; it waits while any quiet or e2e lock is held, HD's own included).
 - **Next:** the provider change once approved; the "after" build (`S/hd/bin/build.sh`), memory runs
   (`S/hd/bin/after-mem.sh` under `e2e_lock.sh`), frame time (`S/hd/bin/ft-run.sh` under `quiet.sh`), captures
   (`S/hd/bin/captures.sh` under `capture.sh`).
@@ -45,13 +43,14 @@ sheets):
 | Class | Items | HD sheet | 1x sheet |
 |---|---|---|---|
 | Bases | 8 | 5.9-9.0 MB (median 8.4) | 1.5-2.2 MB |
-| Base skins (installed so far) | 12 | 8.8-11.4 MB (median 10.1) | 2.2-2.8 MB |
-| Turrets (installed so far) | 26 | 2.0-5.9 MB (median 3.3) | 0.5-1.6 MB |
+| Base skins | 24 | 6.8-13.5 MB (median 9.6) | 1.7-3.6 MB |
+| Turrets | 48 | 2.0-5.9 MB (median 3.5) | 0.5-1.6 MB |
 | Decorations | 24 | 0.06-0.29 MB | 0.03-0.08 MB |
 
 A starter battle (two Stone bases, a Rock Tosser each) adds about 16 MB; a full battle in one age (both bases skinned,
-six median turrets) about 40 MB; the worst case (both skinned bases, all eight mounts with the biggest turrets, and
-both next bases loading at an evolve) about 87 MB. The audit's +8 / +20 MB estimate was low, but every war had more
+six median turrets) about 40 MB; the worst case (the two biggest skins, all eight mounts with the biggest turrets, and
+both next bases loading at an evolve) about 100 MB, of which the governor gives the world HD sheets 48 MB of room and
+takes the rest from the unit sheets (section 4). The audit's +8 / +20 MB estimate was low, but every war had more
 than 140 MB of room under 600 MB.
 
 ## 2. The pipeline
@@ -88,7 +87,14 @@ than 140 MB of room under 600 MB.
 - **Rendered by Track HD** (`render_hd.py render` through `blender_run.sh HD`, one slot, 2 threads; 30-70 s a turret,
   70-120 s a base): the bases of Bronze, Future and Cosmic, the Stone, Bronze, Future and Cosmic turrets, and the Stone,
   Bronze, Future and Cosmic skins (`S/hd/render/b1/<item>/`, log `S/hd/logs/render-b1.log`). Every render reproduced
-  the installed 1x sheet byte for byte (Arc Coil's JSON adds later-pipeline meta keys; its installed meta ships).
+  the installed 1x sheet byte for byte (Arc Coil's JSON adds later-pipeline meta keys; its installed meta ships), but
+  one: the Gilded Ziggurat's Treasury has changed in the shared scripts since its sheet was installed (16 levels on
+  treasury_01), so it was rendered again with the scripts of its install commit 7602333 (extracted with `git archive`,
+  `S/hd/bin/render-old.sh`), which reproduce the installed sheet to one pixel per frame (`render_hd.NEAR_1X_PX`).
+- **Two checks loosened for tiny frames after a look:** the same-picture limit runs from 16 levels at 256 px or fewer
+  to 6 at 1,024 px or more (Rail Depot's 32 px signal lamp, Solar Sail Ark's 154 px blink: one palette entry of each
+  sheet, mint in the HD palette and grey-white in the 1x one); the composed base's orange check includes the full
+  Treasury, and each frame's orange share is reported (a coin pile's gold moves a few tenths with the palettes).
 - **Every turret,** not only the starters: memory allows it (section 1). `net_caster` and `polybolos` have HD sheets
   but the game does not draw their sheets yet (see "Findings").
 
