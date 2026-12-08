@@ -231,6 +231,40 @@ edge -0.01, highlight x0.44 / x0.37 at 1.23 / 1.025 px/lu).
 Decorations are small (60-70 sheet px tall), so their flat, micro and edge are size-dominated and mostly met already;
 the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clear top rim) is their real bar.
 
+**What wave A taught (parts 1 and 2):**
+- *Team highlight.* A team-heavy item takes `highlight` at most 1.6: `TEAM_HIGHLIGHT_ALPHA` 0.3 times a highlight
+  above 0.5 breaks the team-share cut.
+- *Team share is a fraction of the silhouette.* On a prop whose team zone is small (a disc, a badge, a plume, a kite
+  shield) or a team banner, every lu2 of new non-team silhouette lowers the visible share (the Royal Standard has about
+  5 lu2 inside the 0.3-point tolerance), and the lifts cost such props 1.6-2.5 points. Put the new shape inside the
+  existing outline (a foot in two steps, a display on the foot's face) or give it team area (the Knight Helm's shield
+  face, the Knight Statue's team-dark tabard). A team part on a body frame that had none adds a body team frame: it grew
+  the Royal Standard's sheet by 11%.
+- *Thin team zones under outline v4* lose visible share; props in front of a team zone hide it; team parts outside the
+  old team box grow the sheet. Dull paints keep the colour rule.
+- *The PNG8 palette moves.* A new colour on a sheet can push an existing dark part's palette entries over the colour
+  rule's 40% saturation (the Royal Standard's pole: +6.5 points with a grey plinth). Check every frame after a change.
+- *Decorations* need a new shape of at least 4 lu with a clear value step at about 50 px; smaller shapes vanish.
+- *Bases* keep the v3 line's width (2.5 px) with v4's colour, and the team tolerance is 0.5 points. Their rock reads
+  in broad shapes: uneven strata 4-12 lu thick, no fine breakup (at 1.025 px/lu drawn 1.79x it turns to grain), a
+  clear lit top and dark underside, plain turret boxes (45 lu to either side of a mount and 75 lu up). Rows of small
+  stones read as stitching or dashes (the part 1 review's S2); long bands that follow each boulder's face read as
+  strata (`kit_wa.strata`, shared by the Stone base and the Frost Cave: cast on the band's own boulder, so a boulder in
+  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change). A `rock()`
+  bmesh has zero normals until `normal_update()` and is wound inward until `Geo.mesh()`: take ray-hit facing as
+  `abs(n . view)` after an update.
+- *Large surfaces take no material kind* on a base or a skin (rock, bark, hide, sand, marble, team cloth): at 1.025
+  px/lu drawn 1.79x the kinds' breakup turns to grain. Kinds stay on the small parts (moss clumps, bone, poles, gold).
+- *Birds read as birds head-on.* A side view with a fan tail and a fin-like wing reads as a fish at sky scale (10-40
+  px). `fauna.bird_v` is the gull-wing "M" seen from the front: an oval body and head, each wing an arm and a pointed
+  hand a step darker, five flap frames in the scenes' frame order (up in a V, mid stroke, down, mid stroke, glide). The
+  code flocks (`bd.bird.f0`-`f5` in `src/visuals/backdrops/silhouettes.ts`) take the same shape. They fly 420-520 lu
+  up: a phone's battle view shows about 275 lu of sky and a desktop's about 500 (its top 95 under the HUD's top bar),
+  so check them on the capture page with a base framing 1,400 lu wide (no HUD, the ground at 78%: about 610 lu).
+- *Turret footings* take a clear value step from the base rock (dressed stone on a dark sill, darker bark).
+- *The floors were built from war machines* and reward fine texture: a base that reads well in broad shapes may sit
+  under them, and the reviewer judges it by the rubric.
+
 ## Backdrops and grounds
 
 ```sh

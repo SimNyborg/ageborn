@@ -26,6 +26,7 @@ from types import SimpleNamespace
 
 from mathutils import Matrix, Vector
 
+from ageborn_art import look
 from ageborn_art.anim import Clip, merge
 from ageborn_art.geometry import Geo, _euler
 
@@ -382,6 +383,21 @@ def build_fern(rig):
         g.capsule(prev, q, 1.0 - 0.35 * t, 0.95 - 0.35 * t, segs=8, rings=1)
         prev = q
     rig.part("body", g, "#8DBA5A", finish="hair", outline=0.5)
+    # world wave A part 2 (the pilot review's S2 for every prop: a new shape of 4 lu or more with a clear value step at
+    # about 50 px): two pale toadstools on the mound's front, a cap a clear step lighter than the fronds round it
+    shrooms = ((5.8, -6.4, 2.2, 5.4, 3.5), (10.4, -4.6, 1.8, 3.8, 2.5))
+    g = Geo()
+    for x, y, z, h, r in shrooms:
+        g.capsule((x, y, z), (x + 0.3, y, z + h), 0.42 * r, 0.34 * r, segs=8, rings=1)
+    rig.part("body", g, SHROOM_STALK, outline=0.4)
+    g = Geo()
+    for x, y, z, h, r in shrooms:
+        g.blob((x + 0.3, y, z + h + 0.2 * r), (r, r * 0.9, r * 0.62), p=2.2, cuts=3)
+    rig.part("body", g, SHROOM, outline=0.5)
+
+
+SHROOM = "#D9C59C"       # world wave A part 2: the toadstools' caps and stalks (pale: sat < 40%)
+SHROOM_STALK = "#EEE6D4"
 
 
 def fern():
@@ -509,7 +525,7 @@ def stone_idol():
 
 LION = "#E2D4B0"         # pale limestone, polished (sat < 40%: never the orange team)
 LION_DK = "#C7B58C"
-MANE = "#B39A70"         # the mane a shade darker, so the face reads inside it
+MANE = "#A08866"         # the mane a step darker, so the face reads inside it (world wave A part 2: 18 levels darker)
 MANE_DK = "#977F58"
 
 
@@ -596,6 +612,15 @@ def build_lion_statue(rig):
     for sy in (-1, 1):
         g.blob((hx + 4.0, -2.6 + sy * 2.4, hz + 3.4), (1.5, 1.0, 0.5), p=2.0, cuts=2)
     r.part("body", g, LION_DK, outline=0.3)
+    # world wave A part 2 (S2): a carved ball under the near front paw (5.4 lu, a step darker than the polished body),
+    # with a groove round it
+    bx, by, bz = 8.8, -3.4, z + 3.0
+    g = Geo()
+    g.sphere((bx, by, bz), 3.0, cuts=3)
+    r.part("body", g, LION_DK, finish="gloss", outline=0.5)
+    g = Geo()
+    g.lathe([(2.85, -0.32), (3.12, -0.2), (3.12, 0.2), (2.85, 0.32)], (bx, by, bz), (bx + 0.35, by - 1.0, bz + 0.2), segs=16)
+    r.part("body", g, "#9C8A66", outline=0, highlight=False)
 
 
 def lion_statue():
@@ -630,6 +655,11 @@ def build_knight_statue(rig):
     for sx in (-1, 1):
         g.blob((sx * 6.4, 1.0, z + 27.4), (3.4, 3.8, 2.6), p=2.4, cuts=3)
     rig.part("body", g, KST_LT, outline=0.5)
+    # world wave A part 2 (S2): a tabard over the torso in the team-dark tone, cut to a point below the belt (team
+    # area that also gives the statue's middle a clear value step; look.team_part)
+    g = Geo().slab([(-4.6, z + 26.8), (4.6, z + 26.8), (5.0, z + 16.6), (5.4, z + 11.0), (0.0, z + 8.6),
+                    (-5.4, z + 11.0), (-5.0, z + 16.6)], -3.75, 0.7)
+    look.team_part(rig, "body", g, outline=0.3)
     # the arms come down to the pommel in front of the belt
     g = Geo()
     for sx in (-1, 1):
@@ -687,6 +717,15 @@ def build_owl_statue(rig):
     g = Geo()
     box(g, (0.0, 1.0, 9.0), (9.2, 7.2, 0.45), p=6, cuts=2)
     rig.part("body", g, GOLD, finish="bronze", outline=0.3)
+    # world wave A part 2 (S2): a gilt nameplate on the plinth's face (9 x 3.4 lu, pale gold on the dark marble),
+    # two engraved lines on it
+    g = Geo()
+    box(g, (0.0, -6.25, 4.9), (4.6, 0.45, 1.7), p=5, cuts=2)
+    rig.part("body", g, GOLD_LT, finish="bronze", outline=0.3)
+    g = Geo()
+    for zz, w in ((5.5, 3.2), (4.2, 2.2)):
+        g.capsule((-w, -6.8, zz), (w, -6.8, zz), 0.3, segs=6, rings=1)
+    rig.part("body", g, "#8A6E3A", outline=0, highlight=False)
     z = 11.0
     g = Geo()
     g.blob((0.0, 1.0, z + 12.0), (8.0, 7.0, 11.0), p=2.1, cuts=5, taper=(1.05, 0.86))
@@ -837,6 +876,18 @@ def build_astro_statue(rig):
     g = Geo()
     g.star((-7.9, -2.4, z + 40.2), 2.2, 0.95, 1.2)
     rig.part("body", g, GOLD, finish="bronze", outline=0.3)
+    # world wave A part 2 (S2): a little ringed planet on the plinth's front corner (5 lu, pale lilac on the dark
+    # violet plinth), its ring in pale gold
+    px_, py_, pz_ = -6.0, -4.4, z + 2.8
+    g = Geo()
+    g.sphere((px_, py_, pz_), 2.8, cuts=3)
+    rig.part("body", g, PLANET, finish="gloss", outline=0.4)
+    g = Geo()
+    torus(g, (px_, py_, pz_), 4.3, 0.48, segs=28, rsegs=6, rot=(72, 0, -18))
+    rig.part("body", g, GOLD_LT, finish="bronze", outline=0.3)
+
+
+PLANET = "#BBB0E6"       # world wave A part 2: the astronaut's planet (pale lilac, sat < 40%)
 
 
 def astro_statue():
@@ -944,6 +995,13 @@ def build_hide_banner(rig):
     g = Geo()
     rock(g, (-10.6, 1.0, 1.4), (4.0, 3.4, 1.8), seed=71, jag=0.15)
     rig.part("body", g, GREY_DK, outline=0.4)
+    # world wave A part 2 (S2): a cairn of pale flat stones piled against the pole's foot (7 lu, a clear step lighter
+    # than the pole and the foot stone)
+    g = Geo()
+    rock(g, (-8.2, -1.8, 2.6), (3.4, 2.6, 1.7), seed=74, jag=0.12, p=2.8)
+    rock(g, (-13.0, -1.0, 2.2), (2.6, 2.2, 1.4), seed=75, jag=0.12, p=2.8)
+    rock(g, (-9.4, -1.6, 5.2), (2.4, 2.0, 1.3), seed=76, jag=0.12, p=2.8)
+    rig.part("body", g, GREY_LT, outline=0.4)
     g = Geo()
     for dz in (48.6, 50.0, 51.4):
         g.lathe([(1.5, -0.4), (1.95, -0.2), (1.95, 0.2), (1.5, 0.4)], (-10.7, 1.0, dz), segs=10)
@@ -1009,9 +1067,15 @@ def build_royal_standard(rig):
     g = Geo()
     g.capsule((0.0, 1.6, 0.0), (0.0, 1.6, 58.0), 1.25, 1.1, segs=10, rings=1)
     rig.part("body", g, WOOD_DK, outline=0.5)
+    # world wave A part 2 (S2): the foot in two steps, a light upper step on the dark lower one (5 x 2 lu over 7 x 2 lu),
+    # in about the shipped foot's outline: the banner's team share has no room for a wider shape (a team part here
+    # would add a body team frame and grow the sheet by a tenth)
     g = Geo()
-    box(g, (0.0, 1.6, 1.4), (3.6, 3.0, 1.4), p=5)
+    box(g, (0.0, 1.6, 1.0), (3.6, 3.0, 1.0), p=5)
     rig.part("body", g, GREY_DK, outline=0.4)
+    g = Geo()
+    box(g, (0.0, 1.6, 3.0), (2.5, 2.2, 1.0), p=5)
+    rig.part("body", g, GREY_LT, outline=0.4)
     g = Geo()
     g.capsule((-10.4, 0.6, 50.4), (10.4, 0.6, 50.4), 0.95, segs=10, rings=1)
     g.sphere((-11.0, 0.6, 50.4), 1.25, cuts=2)
@@ -1062,6 +1126,14 @@ def build_regiment_colors(rig):
     g = Geo()
     box(g, (-12.0, 1.0, 1.3), (3.4, 3.0, 1.3), p=5)
     rig.part("body", g, GREY_DK, outline=0.4)
+    # world wave A part 2 (S2): a pale stone step on the foot with a gilt-free iron collar (no wider than the foot,
+    # so the body frame keeps its size): 4.4 lu of light stone over the dark foot
+    g = Geo()
+    box(g, (-12.0, 1.0, 3.5), (2.6, 2.3, 0.95), p=5)
+    rig.part("body", g, GREY_LT, outline=0.4)
+    g = Geo()
+    g.lathe([(1.2, -0.9), (1.75, -0.7), (1.85, 0.0), (1.75, 0.7), (1.2, 0.9)], (-12.0, 1.0, 5.6), segs=10)
+    rig.part("body", g, IRON, finish="metal", outline=0.3)
     g = Geo()
     g.lathe([(0, 0), (1.5, 0.5), (2.2, 2.4), (0.8, 5.4), (0, 8.4)], (-12.0, 1.0, 55.0), segs=10)
     g.lathe([(1.2, -0.6), (1.7, -0.3), (1.7, 0.3), (1.2, 0.6)], (-12.0, 1.0, 54.4), segs=10)
@@ -1123,6 +1195,15 @@ def build_neon_banner(rig):
     for zz in (8.0, 31.0, 40.0):
         g.sphere((0.0, -0.6, zz), 0.55, cuts=1)
     rig.part("body", g, glow=MAGENTA, outline=0)
+    # world wave A part 2 (S2): a mint display across the foot's front face (5 x 2 lu, inside the foot's outline: a new
+    # shape that adds no area beside the team banner)
+    g = Geo()
+    box(g, (0.0, -3.7, 2.0), (2.5, 0.3, 0.95), p=6, cuts=2)
+    rig.part("body", g, glow=MINT, outline=0)
+    g = Geo()
+    for x in (-1.3, 0.0, 1.3):
+        g.sphere((x, -4.1, 2.0), 0.42, cuts=1)
+    rig.part("body", g, glow="#E6FFF6", outline=0)
     g = Geo()
     box(g, (0.0, 0.0, 51.6), (11.6, 1.3, 1.1), p=5)
     box(g, (0.0, 1.0, 53.4), (2.4, 2.0, 1.6), p=4)
@@ -1175,6 +1256,10 @@ def build_iron_brazier(rig):
             prev = q
     torus(g, (0.0, 1.0, 9.0), 8.6, 0.5, segs=28, rsegs=6)
     rig.part("body", g, IRON, finish="metal", outline=0.5)
+    # world wave A part 2 (S2): a pale hearth stone under the feet (26 x 2.4 lu, a clear step lighter than the iron)
+    g = Geo()
+    rock(g, (0.0, 1.0, 0.4), (12.6, 9.2, 1.2), seed=81, jag=0.07, p=3.0)
+    rig.part("body", g, GREY_LT, outline=0.5)
     z0 = 21.0
     g = Geo()
     g.lathe([(0, 0), (4.0, 0), (8.0, 1.4), (10.4, 4.6), (11.4, 8.4), (11.0, 9.0), (10.0, 8.4), (7.0, 5.0),
@@ -1247,6 +1332,20 @@ def build_gas_lamp(rig):
     g.sphere((-5.8, 1.0, 36.4), 0.95, cuts=2)
     g.sphere((5.8, 1.0, 36.4), 0.95, cuts=2)
     rig.part("body", g, LAMP, finish="metal", outline=0.4)
+    # world wave A part 2 (S2): a street sign hung from the ladder bar (5.4 x 3.8 lu, cream enamel in an iron frame,
+    # two dark letter strokes)
+    g = Geo()
+    for x in (1.9, 5.1):
+        g.capsule((x, 0.6, 36.0), (x, 0.6, 33.6), 0.3, segs=6, rings=1)
+    box(g, (3.5, 0.2, 31.5), (2.85, 0.4, 2.05), p=6, cuts=2)
+    rig.part("body", g, LAMP, finish="metal", outline=0.3)
+    g = Geo()
+    box(g, (3.5, -0.3, 31.5), (2.3, 0.2, 1.5), p=6, cuts=2)
+    rig.part("body", g, SIGN, outline=0)
+    g = Geo()
+    for x0, x1, zz in ((1.9, 4.9, 32.2), (2.3, 5.1, 30.8)):
+        g.capsule((x0, -0.6, zz), (x1, -0.6, zz), 0.32, segs=6, rings=1)
+    rig.part("body", g, LAMP, outline=0, highlight=False)
     # the lantern: warm panes, the frame's corner bars, a bottom plate, the pyramid cap and finial
     z0 = 40.2
     # the glass: a lit frustum, wider at the top, the mantle's hot core inside it
@@ -1272,6 +1371,9 @@ def build_gas_lamp(rig):
     rig.part("body", g, LAMP_LT, finish="metal", outline=0.4)
 
 
+SIGN = "#EFE6CF"         # world wave A part 2: the street sign's cream enamel
+
+
 def gas_lamp():
     return deco_module("gas_lamp", "Gas Lamp", build_gas_lamp, height=60, canvas=(100, 160), feet=(50, 144),
                        glow=((0.0, -1.0, 45.8), 15.0, "#FFE08A"), shadow=8.0)
@@ -1292,6 +1394,14 @@ def build_plasma_brazier(rig):
     g = Geo()
     cyl(g, (0.0, 1.0, 20.6), (0.0, 1.0, 23.6), 4.4, 3.6, bevel=0.6, segs=6)
     rig.part("body", g, POST, finish="metal", outline=0.5)
+    # world wave A part 2 (S2): a chrome collar round the pedestal (8.6 x 3.6 lu, a clear step lighter than the dark
+    # metal), with a mint slot across its face
+    g = Geo()
+    cyl(g, (0.0, 1.0, 11.4), (0.0, 1.0, 15.0), 4.3, 4.0, bevel=0.6, segs=6)
+    rig.part("body", g, CHROME, finish="metal", outline=0.4)
+    g = Geo()
+    box(g, (0.0, -2.75, 13.2), (1.9, 0.2, 0.42), p=5, cuts=2)
+    rig.part("body", g, glow=MINT, outline=0)
     g = Geo()
     for a in front_arc(3.4, 240, 300, 2):
         g.blob((math.cos(a) * 3.15, 1.0 + math.sin(a) * 3.15, 12.6), (0.3, 0.2, 6.4), p=4, cuts=2,
@@ -1314,6 +1424,9 @@ def build_plasma_brazier(rig):
     g = Geo()
     torus(g, (0.0, 1.0, 30.2), 8.0, 0.35, segs=36, rsegs=6, rot=(14, 0, 0))
     rig.part("body", g, glow=MINT, outline=0)
+
+
+CHROME = "#A3ACBF"       # world wave A part 2: the plasma brazier's collar (sat 15%)
 
 
 def plasma_orb(rig, parent, center, r=5.0, n=4):
@@ -1388,6 +1501,13 @@ def build_mammoth_tusks(rig):
                           segs=12, rings=1)
     rig.part("body", tusk, BONE, finish="gloss", outline=0.6)
     rig.part("body", bands, BONE_DK, outline=0.2)
+    # world wave A part 2 (S2): the tips where the tusks cross bound in dark leather (a 6 x 4 lu knot, a clear step
+    # darker than the bone), its thong ends hanging
+    g = Geo()
+    g.blob((0.4, -0.6, 45.6), (2.9, 2.4, 1.9), p=2.2, cuts=3)
+    for x, x2 in ((-0.6, -1.4), (1.6, 2.6)):
+        g.capsule((x, -2.2, 44.4), (x2, -2.4, 40.4), 0.55, 0.42, segs=6, rings=1)
+    rig.part("body", g, "#6E5034", finish="hair", outline=0.4)
     g = Geo()
     for sx, sy in ((1, -1.4), (-1, 2.0)):
         for dz in (8.6, 10.2):
@@ -1427,6 +1547,16 @@ def build_knight_helm(rig):
     g.capsule((0.0, 1.0, 2.0), (0.0, 1.0, 28.0), 1.7, 1.5, segs=10, rings=1)
     g.capsule((-5.0, 1.0, 26.4), (5.0, 1.0, 26.4), 1.1, segs=8, rings=1)
     rig.part("body", g, WOOD, outline=0.5)
+    # world wave A part 2 (S2): a small heater shield hung on the stand's post (7 x 9 lu on the dark wood), its face in
+    # the side's colour inside a steel rim, a boss (the prop's small team zone grows instead of shrinking)
+    rim = [(0.0, 4.6), (3.4, 4.2), (3.4, 0.8), (2.2, -2.6), (0.0, -4.8), (-2.2, -2.6), (-3.4, 0.8), (-3.4, 4.2)]
+    g = Geo().slab([(px, 14.0 + pz) for px, pz in rim], -1.2, 1.0)
+    rig.part("body", g, STEEL_DK, finish="metal", outline=0.4)
+    g = Geo().slab([(px * 0.8, 14.2 + pz * 0.8) for px, pz in rim], -1.85, 0.5)
+    rig.part("body", g, team=True, outline=0.2)
+    g = Geo()
+    g.sphere((0.0, -2.2, 15.0), 0.95, cuts=2)
+    rig.part("body", g, "#D7DCE4", finish="metal", outline=0.2)
     z0 = 27.4
     g = Geo()
     box(g, (0.0, 1.0, z0 + 8.6), (6.4, 6.0, 8.4), p=3.2, taper=(1.08, 0.92))
@@ -1491,6 +1621,17 @@ def build_golden_cup(rig):
     g = Geo()
     g.star((0.0, 1.0 - 7.2, z + 16.6), 2.6, 1.1, 0.8)
     rig.part("body", g, GOLD_LT, finish="bronze", outline=0.2)
+    # world wave A part 2 (S2): a laurel wreath round the bowl's foot (green leaves in two tones, a clear step darker
+    # than the gold), its two ends tied at the front
+    gd, gl = Geo(), Geo()
+    for k in range(16):
+        a = math.radians(-90 + 360 * k / 16)
+        rr, zz = 5.1, z + 13.6 + 0.5 * math.sin(2 * a)
+        c = (math.cos(a) * rr, 1.0 + math.sin(a) * rr, zz)
+        (gl if k % 2 else gd).blob(c, (1.7, 0.9, 0.95), p=2.0, cuts=2, rot=(0, 24 if k % 2 else -24,
+                                                                          math.degrees(a) + 90))
+    rig.part("body", gd, LAUREL, finish="hair", outline=0.3)
+    rig.part("body", gl, LAUREL_LT, finish="hair", outline=0.3)
     # the handles: C loops from under the lip out and down to the bowl's waist
     g = Geo()
     for sx in (-1, 1):
@@ -1499,6 +1640,10 @@ def build_golden_cup(rig):
         for a, b in zip(pts, pts[1:]):
             g.capsule(a, b, 1.0, 1.0, segs=8, rings=1)
     rig.part("body", g, GOLD, finish="bronze", outline=0.4)
+
+
+LAUREL = "#5E8A4E"       # world wave A part 2: the cup's laurel (hue 104: outside the team bands)
+LAUREL_LT = "#78A462"
 
 
 def golden_cup():
@@ -1529,6 +1674,17 @@ def build_star_trophy(rig):
     g = Geo()
     torus(g, (0.0, 0.0, 33.0), 18.0, 0.85, segs=44, rsegs=6, rot=(12, 0, 12))
     rig.part("body", g, "#C7B8F2", finish="gloss", outline=0.3)
+    # world wave A part 2 (S2): a cream crescent moon riding the ring's near left (6.6 lu tall, pale on the dark plinth
+    # and the sky behind it)
+    mx, mz = -15.4, 34.6
+    outer = [(mx + 3.3 * math.cos(math.radians(a)), mz + 3.3 * math.sin(math.radians(a))) for a in range(60, 301, 20)]
+    inner = [(mx + 1.5 + 2.5 * math.cos(math.radians(a)), mz + 2.5 * math.sin(math.radians(a)))
+             for a in range(280, 79, -20)]
+    g = Geo().slab(outer + inner, -3.2, 1.4)
+    rig.part("body", g, MOON, finish="gloss", outline=0.4)
+
+
+MOON = "#F2E6C2"         # world wave A part 2: the star trophy's crescent (cream, sat < 40%)
 
 
 def star_trophy():
@@ -1552,6 +1708,15 @@ def build_shield_rack(rig):
     for sx in (-1, 1):
         g.capsule((sx * -10.4, 4.0, 1.0), (sx * 8.6, 4.0, 44.0), 0.7, segs=8, rings=1)
     rig.part("body", g, WOOD_LT, outline=0.4)
+    # world wave A part 2 (S2): a steel kettle helmet hung on the right post's top (5.6 x 4 lu, light steel on the dark
+    # wood), a dark band round its crown
+    g = Geo()
+    g.lathe([(0.0, 4.0), (1.8, 3.8), (2.7, 2.7), (3.0, 1.0), (3.2, 0.45), (3.3, 0.0), (2.7, -0.15), (0.0, -0.1)],
+            (8.9, 1.6, 30.2), segs=18)
+    rig.part("body", g, STEEL, finish="metal", outline=0.4)
+    g = Geo()
+    g.lathe([(2.75, -0.38), (2.98, -0.27), (2.98, 0.27), (2.75, 0.38)], (8.9, 1.6, 31.7), segs=18)
+    rig.part("body", g, STEEL_DK, finish="metal", outline=0)
     g = Geo()
     for sx in (-1, 1):
         g.blob((sx * 9.5, 4.0, 47.4), (1.9, 0.7, 4.4), p=2.0, cuts=2, taper=(1.0, 0.05), rot=(0, sx * -24, 0))
@@ -1637,6 +1802,19 @@ def build_olive_tree(rig):
     for z0, dx in ((4.0, -1.0), (9.0, 1.2), (14.0, -0.6)):
         g.capsule((dx, -1.6, z0), (dx + 0.8, -1.4, z0 + 4.0), 0.35, segs=6, rings=1)
     rig.part("body", g, BARK_DK, outline=0, highlight=False)
+    # world wave A part 2 (S2): a pale clay amphora leaning at the trunk's foot (5 x 9 lu, a clear step lighter than
+    # the earth and the bark), two handles and a dark band
+    a0, a1 = (6.2, -4.0, 1.6), (8.4, -4.4, 10.4)
+    g = Geo()
+    g.lathe([(0.0, 0.0), (0.9, 0.2), (1.8, 1.4), (2.7, 3.6), (2.6, 5.4), (1.5, 7.0), (1.0, 7.9), (1.5, 8.5), (1.4, 9.0),
+             (0.0, 8.9)], a0, a1, segs=14)
+    for s_ in (-1, 1):
+        g.capsule((7.9 + s_ * 1.3, -4.3, 8.6), (8.0 + s_ * 2.4, -4.3, 7.4), 0.42, segs=6, rings=1)
+        g.capsule((8.0 + s_ * 2.4, -4.3, 7.4), (7.5 + s_ * 2.0, -4.2, 6.0), 0.42, segs=6, rings=1)
+    rig.part("body", g, AMPHORA, outline=0.4)
+    g = Geo()
+    g.lathe([(2.6, -0.45), (2.85, -0.3), (2.85, 0.3), (2.6, 0.45)], (7.35, -4.2, 5.8), (7.45, -4.22, 6.8), segs=14)
+    rig.part("body", g, "#6E5640", outline=0, highlight=False)
     g = Geo()
     canopy(g, (0.0, 1.6, 36.6), (10.6, 7.8, 7.4), seed=103)
     canopy(g, (-11.0, 0.6, 29.6), (7.6, 6.6, 5.8), seed=104, lumps=4)
@@ -1651,6 +1829,9 @@ def build_olive_tree(rig):
                     (-8.0, -5.0, 30.0)):
         g.sphere((x, y, z), 0.95, cuts=2)
     rig.part("body", g, "#4E3B5C", finish="gloss", outline=0.2)
+
+
+AMPHORA = "#CDB494"      # world wave A part 2: the amphora's pale clay (sat < 40%)
 
 
 def olive_tree():
@@ -1691,6 +1872,23 @@ def build_topiary(rig):
     for c, r in (((-1.4, -3.6, 33.6), (4.6, 2.4, 2.0)), ((-1.0, -2.0, 46.4), (3.0, 1.8, 1.4))):
         g.blob(c, r, p=2.1, cuts=3)
     rig.part("body", g, HEDGE_LT, finish="hair", outline=0)
+    # world wave A part 2 (S2): a white dove perched on the lower ball's shoulder (6.5 lu, white on the dark hedge)
+    dx, dz = 6.4, 34.6
+    g = Geo()
+    g.blob((dx, -2.0, dz), (2.5, 1.7, 1.75), p=2.1, cuts=3, rot=(0, -14, 0))
+    g.sphere((dx + 2.3, -2.2, dz + 1.7), 1.3, cuts=2)
+    g.blob((dx - 2.6, -1.8, dz + 0.5), (1.8, 0.9, 0.6), p=2.0, cuts=2, rot=(0, 22, 0))
+    rig.part("body", g, DOVE, outline=0.4)
+    g = Geo()
+    g.blob((dx - 0.3, -3.5, dz + 0.2), (1.7, 0.6, 1.0), p=2.0, cuts=2, rot=(0, 18, 0))
+    rig.part("body", g, DOVE_DK, outline=0, highlight=False)
+    g = Geo()
+    g.blob((dx + 3.6, -2.4, dz + 1.5), (0.75, 0.45, 0.4), p=2.0, cuts=2, taper=(1.0, 0.3))
+    rig.part("body", g, "#9A8C78", outline=0)
+
+
+DOVE = "#F1EFE9"         # world wave A part 2: the topiary's dove
+DOVE_DK = "#C9CAD0"
 
 
 def topiary():
@@ -1740,6 +1938,15 @@ def build_potted_cactus(rig):
             sp.sphere((sx * out, -1.9, z), 0.4, cuts=1)
     rig.part("body", ribs, CACTUS_LT, finish="gloss", outline=0)
     rig.part("body", sp, "#F4EFD8", outline=0)
+    # world wave A part 2 (S2): a pup cactus beside the column (a 5 lu ball, a clear step lighter than its parent),
+    # with its own spines
+    g = Geo()
+    g.blob((4.4, -2.2, 15.4), (2.6, 2.4, 2.9), p=2.1, cuts=3)
+    rig.part("body", g, CACTUS_LT, finish="gloss", outline=0.4)
+    g = Geo()
+    for x, z in ((3.4, 16.8), (5.4, 16.6), (4.4, 18.0), (6.4, 15.2)):
+        g.sphere((x, -4.5, z), 0.38, cuts=1)
+    rig.part("body", g, "#F4EFD8", outline=0)
     g = Geo()
     for k in range(5):
         a = math.radians(90 + 72 * k)
@@ -1777,6 +1984,15 @@ def build_bonsai(rig):
     g = Geo()
     rock(g, (5.4, -1.0, 8.6), (2.6, 2.2, 1.8), seed=121, jag=0.15)
     rig.part("body", g, GREY, outline=0.4)
+    # world wave A part 2 (S2): a scholar's stone standing in the tray (4.6 x 8 lu of pale, pitted limestone, a clear
+    # step lighter than the glaze and the pads), a dark hole through it
+    g = Geo()
+    rock(g, (9.4, -0.4, 12.0), (2.3, 1.9, 4.2), seed=125, jag=0.22, p=2.2, rot=(0, -8, 0))
+    rock(g, (8.6, -0.2, 16.0), (1.6, 1.4, 1.6), seed=126, jag=0.2, p=2.2)
+    rig.part("body", g, GREY_LT, outline=0.4)
+    g = Geo()
+    g.blob((9.2, -2.2, 12.8), (0.8, 0.4, 1.1), p=2.0, cuts=2)
+    rig.part("body", g, INK, outline=0, highlight=False)
     g = Geo()
     g.blob((-3.0, 0.0, 8.4), (6.0, 4.6, 1.6), p=2.2, cuts=3)
     rig.part("body", g, MOSS, finish="hair", outline=0.4)
@@ -1843,6 +2059,14 @@ def build_crystal_flower(rig):
     g = Geo()
     g.sphere((0.0, -2.2, hz), 2.6, cuts=3)
     rig.part("body", g, glow="#FFF4FF", outline=0)
+    # world wave A part 2 (S2): crystal shards growing from the pot's rim (4-6 lu, pale on the dark pot)
+    for color, shards in ((CRYSTAL_LT, (((-5.6, -2.6, 9.2), (-9.0, -3.4, 16.6), 1.8),)),
+                          (CRYSTAL_MINT, (((-3.4, -4.4, 9.4), (-4.2, -5.4, 14.4), 1.4),
+                                          ((5.4, -3.0, 9.4), (8.2, -3.8, 15.0), 1.6)))):
+        g = Geo()
+        for base, tip, rr in shards:
+            crystal_prism(g, base, tip, rr, twist=17.0)
+        rig.part("body", g, color, finish="gloss", outline=0.4)
 
 
 def crystal_flower():
@@ -1864,6 +2088,33 @@ SINEW = "#A88F6E"
 WA_KINDS = {
     "fire_bowl": {STONE: "stone", STONE_LT: "stone", STONE_DK: "stone", MOSS: "fur", SINEW: "leather", CHAR: "wood"},
     "stone_idol": {GREY: "stone", GREY_LT: "stone", GREY_DK: "stone", MOSS: "fur", BONE_DK: "bone"},
+    # part 2: every prop without a small team zone takes the lifts too (the knight with its new team-dark tabard); the
+    # props whose only team colour is a small zone (the astronaut's badge, the hide's sun disc, the tusks' shield, the
+    # helm's plume, the rack's kite shield) and the three team banners keep their shipped look plus the new shape: with
+    # the lifts they lost 1.6-2.5 points of visible team (the first run of part 2, 2026-11-17)
+    "fern": {EARTH: "stone", GREY: "stone", MOSS: "fur", FERN: "fur", FERN_DK: "fur", FERN_LT: "fur", "#8DBA5A": "fur",
+             FERN_STEM: "wood"},
+    "lion_statue": {LION: "stone", LION_DK: "stone", MANE: "stone", MARBLE: "stone", MARBLE_LT: "stone",
+                    MARBLE_DK: "stone", "#BCB4A5": "stone"},
+    "knight_statue": {KST: "stone", KST_DK: "stone", KST_LT: "stone", "#A7ADB8": "stone", "#BCC1CA": "stone",
+                      "#8A909B": "stone", "team": "cloth"},
+    "owl_statue": {VERD: "bronze", VERD_DK: "bronze", VERD_LT: "bronze", "#5A5564": "stone", "#6E6878": "stone",
+                   "#45414E": "stone", GOLD: "gold", GOLD_LT: "gold", "#B88A4A": "bronze"},
+    "iron_brazier": {IRON: "iron", IRON_LT: "iron", "#8C929C": "iron", CHAR: "wood", GREY_LT: "stone"},
+    "gas_lamp": {LAMP: "iron", LAMP_LT: "iron", SIGN: "ceramic"},
+    "plasma_brazier": {POST: "iron", POST_LT: "iron", "#5A6178": "iron", CHROME: "iron"},
+    "golden_cup": {GOLD: "gold", GOLD_LT: "gold", "#C9A84E": "gold", "#5E4C78": "stone", "#72608C": "stone",
+                   "#4A3B60": "stone", LAUREL: "fur", LAUREL_LT: "fur"},
+    "star_trophy": {GOLD: "gold", GOLD_LT: "gold", "#3A2E50": "stone", "#4C3E66": "stone", "#2C2340": "stone",
+                    "#B8B0D0": "iron", MOON: "stone"},
+    "olive_tree": {EARTH: "stone", GREY: "stone", BARK: "wood", OLIVE_LEAF: "fur", OLIVE_LEAF_LT: "fur",
+                   AMPHORA: "ceramic"},
+    "topiary": {GREY_LT: "stone", GREY: "stone", HEDGE: "fur", HEDGE_LT: "fur", BARK: "wood", DOVE: "fur"},
+    "potted_cactus": {CLAY: "ceramic", CACTUS: "hide", CACTUS_LT: "hide"},
+    "bonsai": {GLAZE: "ceramic", "#3F5749": "ceramic", GREY: "stone", GREY_LT: "stone", MOSS: "fur", BARK: "wood",
+               PAD: "fur", PAD_LT: "fur"},
+    "crystal_flower": {"#3E3350": "ceramic", "#5E9A55": "wood", "#6FAE5E": "fur", CRYSTAL: "glass", CRYSTAL_MINT: "glass",
+                       CRYSTAL_PINK: "glass", CRYSTAL_LT: "glass"},
 }
 
 

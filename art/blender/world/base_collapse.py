@@ -1773,7 +1773,46 @@ def skin_kit_module(skin):
     mod = _kit_namespace(age, f"{skin}_kit", f"{skin}.collapse", build, f"base.{age}@{skin}.collapse", f"{skin} collapse kit")
     mod.EXTRA_META["skin"] = skin
     mod.SKIN = skin
+    if skin in WA_KIT_KINDS:
+        # world wave A part 2: the Stone and Bronze skins' kits take the detail standard with their models
+        from world import kit_wa as KW
+        from world import look_world as LW
+        # (the world items' shading: the bases' stronger core shadow turns the moss's shadow tone into the colour
+        # rule's yellow band on the small pieces)
+        # (the Ziggurat's gold bits take no core shadow: darkened in linear light, the gold's sRGB saturation rose past
+        # the colour rule's 40% on the small gold piece)
+        shade = dict(KW.SHADE_WORLD, core=0.0) if skin == "gilded_ziggurat" else KW.SHADE_WORLD
+        LW.opt_in(mod, WA_KIT_KINDS[skin](c), highlight=1.6, shade=shade)
+        # the kits keep their own lighter line (render_collapse: 1.9 px, fill x 0.5, value <= 0.45) with v4's inner
+        # cover, as the decorations keep theirs: v4's wider, darker line added the moss's dark green to the colour
+        # rule's yellow band on the small pieces and grew the sheet
+        from ageborn_art import look
+        mod.LOOK_OUTLINE = (1.9, 0.5, 0.45, look.UNIT_OUTLINE_V4[3])
     return mod
+
+
+# world wave A part 2: the Mossy Den kit's moss a few degrees greener (hue 87 and 86, from 82 and 81): lifted, its shadow
+# and lit tones drifted into the colour rule's yellow band (hue 81 and under) on the small glowing-mushroom piece
+SKIN_P["mossy_den"].update(moss="#6A8C42", moss_lt="#7A9C4E")
+
+# world wave A part 2: the material kinds of the Stone and Bronze skins' kits (their rock and plaster take none, as on
+# the bases), from each kit's palette
+WA_KIT_KINDS = {
+    "mossy_den": lambda c: {c["bark"]: "wood", c["bark_lt"]: "wood", c["bark_dk"]: "wood", c["bark_dkr"]: "wood",
+                            c["heart"]: "wood", c["rings"]: "wood", c["moss"]: "fur", c["moss_lt"]: "fur",
+                            c["shelf"]: "hide", c["shelf_rim"]: "hide", c["shelf_dk"]: "hide", c["cream"]: "bone",
+                            "team": "leather"},
+    "frost_cave": lambda c: {c["ice"]: "glass", c["ice_lt"]: "glass", c["crys"]: "glass", c["crys_dk"]: "glass",
+                             c["bone"]: "bone", "team": "leather"},
+    "mammoth_bone_lodge": lambda c: {c["bone"]: "bone", c["bone_lt"]: "bone", c["bone_dk"]: "bone", c["hide"]: "hide",
+                                     c["hide_lt"]: "hide", c["hide_dk"]: "hide", c["wall"]: "wood",
+                                     c["rope"]: "leather", "team": "hide"},
+    "gilded_ziggurat": lambda c: {c["gold"]: "gold", c["gold_lt"]: "gold", c["gold_dk"]: "gold", c["terra"]: "ceramic",
+                                  c["wood"]: "wood", c["wood_dk"]: "wood"},
+    "acropolis_temple": lambda c: {c["verd"]: "bronze", c["verd_dk"]: "bronze", c["bronze"]: "bronze"},
+    # (the Colossus Lighthouse's kit keeps its shipped look: lifted, its bronze helm, shield and lantern pieces rose 2-3
+    # points over the colour rule's share on every try; the kit shows only while the base falls)
+}
 
 
 def _kit_namespace(age, slug, file_slug, build, visual_id, name):

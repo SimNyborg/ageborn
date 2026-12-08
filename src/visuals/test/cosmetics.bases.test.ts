@@ -442,7 +442,7 @@ describe('base skin models: the standard base contract (PLAN 2c)', () => {
     });
     // frame names never collide with the age's own sheet in Pixi's texture cache
     for (const names of Object.values(s.animations)) for (const n of names) expect(n.startsWith(`${skin}_`), n).toBe(true);
-    expect(pngBytes(`art/bases/skins/${s.meta.image}`).length, 'sheet budget 70 KB').toBeLessThanOrEqual(70 * 1024);
+    expect(pngBytes(`art/bases/skins/${s.meta.image}`).length, 'sheet budget 100 KB').toBeLessThanOrEqual(100 * 1024);
   });
 
   it.each(MODELS)('%s: footprint and height band within 5%% of the standard base, dressing anchors clear, team share', async (skin, age) => {

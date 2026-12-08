@@ -527,7 +527,7 @@ def _fire(rig):
 def ah_props():
     lx, ly, lz = AH_LIGHT
     fire = _scr((lx, ly, lz - 6), AH_FAR_E)
-    gull = fauna.bird(body="#E8E4DA", wing="#D6D2C8", belly="#F2EFE8", beak="#C8A060", span=12, size=1.0)
+    gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=1.0)   # world wave A part 2: the gull-wing M
     ring = [[i * 2, round(lx + 70 * math.cos(math.pi * i / 3)), round(fire[1] - 40 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("fire", "far", _fire, [{f"f{f}": {"show": True}} for f in range(4)], (20, 26, 2), fire[1], outline=False),
@@ -536,7 +536,7 @@ def ah_props():
         Prop("moor", "mid", fauna.galley(size=1.6, sail_up=False, oars=False, hull="#6E5646", hull_dk="#5A4638"), [{}], (150, 76, 8), -62),
         Prop("moorb", "mid", fauna.galley(size=1.4, sail_up=False, oars=False, hull="#7A6250", hull_dk="#624E40", sail="#D8CCB4"), [{}],
              (136, 68, 8), -62),
-        Prop("gull", "far", gull, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     m0 = _scr((AH_MOORED[0][0], AH_MOORED[0][1], 38.0), AH_MID_E)
     m1 = _scr((AH_MOORED[1][0], AH_MOORED[1][1], 38.0), AH_MID_E)
@@ -893,14 +893,14 @@ def sb_props():
     tops = [(gate - 30, SB_WALL[2] - 4, SB_GROUND + SB_WALL[3] + 36), (gate + 30, SB_WALL[2] - 4, SB_GROUND + SB_WALL[3] + 36)]
     fa = _scr(tops[0], SB_FAR_E)
     fb = _scr(tops[1], SB_FAR_E)
-    crow = fauna.bird(body="#3E3834", wing="#2E2A28", beak="#8A7A6A", span=12, size=0.9)
+    crow = fauna.bird_v(body="#3E3834", wing="#2E2A28", tip="#242120", span=26, size=0.9)   # world wave A part 2
     ring = [[i * 2, round(560 + 110 * math.cos(math.pi * i / 3)), round(-232 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("ban", "far", fauna.flag_frames(colour="#8A5048", stripe="#D8CCB2", length=16, width=10, pole=22, tail=True),
              [{f"f{f}": {"show": True}} for f in range(4)], (24, 36, 2), fa[1]),
         Prop("char", "mid", fauna.chariot(size=1.5), [dict(fauna.walk4_pose(f, swing=30, bob=1.2, head=3.0), wh={"r": -30 * f}) for f in range(4)],
              (80, 60, 3), SB_CHARIOT_Y),
-        Prop("crow", "far", crow, [fauna.bird_pose(f) for f in range(5)], (36, 20, 20), ring[0][2]),
+        Prop("crow", "far", crow, [fauna.bird_v_pose(f) for f in range(5)], (36, 20, 20), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"ban_{i}" for i in range(4)], "fps": 5, "at": fa},
