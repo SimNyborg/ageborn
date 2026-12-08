@@ -186,3 +186,6 @@ All of it is under `S/sig-view/` (S = `/tmp/claude-0/s/448263306536/scratchpad`)
 - `0b8f1e0`: the aim reticle at a constant size on screen.
 - `b1698fc`: the shell's break as its own beat; no dust on the lock with Reduce motion.
 - `a0e8d0e`: a blocked blow reads as blocked: no body flash or flinch; a brighter glance.
+- `0acc318`, `40515c9`: report (G9, G10) and decisions.
+- Final check on the committed set (the gated files and the dev page set aside): render, integrity and visuals suites,
+  97 files and 4,720 tests green; `tsc` (app and node) and eslint clean.
