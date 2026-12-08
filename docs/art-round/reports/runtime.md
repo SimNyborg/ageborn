@@ -362,6 +362,11 @@ Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not
   `S/runtime/j3/bin/run-r.sh`, log `logs/run-r.log`), batch F (frame times through the opening with the kit's slices, and
   the first battle's on-the-spot bakes, before and after the fix; `run-f.sh`, `logs/run-f.log`), then the e2e specs
   under the e2e lock (`run-e2e.sh`, `logs/run-e2e.log`). Tools: `restart.mjs`, `kitprobe.mjs`, `frames.mjs`.
+- 17:50 UTC: the same starvation also held VS (its warm-up waits for the kit, up to `WARM_WAIT_MS`): batch V
+  (`run-v.sh`, `vsprobe.mjs`, Home's Battle on a cold page, before and after the fix) queued after F, then the e2e run,
+  then the screenshots (`run-shots.sh`, `shots.mjs`, capture lock). The capture lock went from REVIEW to WORLD-C (until
+  about 18:18), so the batches start then. Unit checks on 12daa0f: the full suite 350 files, 8391 tests pass
+  (340 s); integrity, visuals, render and app suites 126 files, 4712 pass; typecheck and lint clean.
 
 ### 1. Pause works during the art wait
 
