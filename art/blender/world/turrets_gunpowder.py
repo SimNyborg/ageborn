@@ -109,36 +109,38 @@ def fort_plinth(rig, r=15.0, h=10.0):
 # set back: a batter) with chips; a pine deck in three planks; the team banner in two tones under a brass rod, its
 # cream anchor; the powder keg and the shot as before
 GRAN = "#7D7970"
-GRAN_LT = "#918C83"
-GRAN_DK = "#6A665F"
-GJOINT = "#4A4742"
+GRAN_LT = "#87827A"
+GRAN_DK = "#736F67"
+GJOINT = "#67635C"          # (milestone 1 review, S2-1's check: a soft joint, a value step, not a dark line)
 PINE = "#A2845F"
 PINE_DK = "#5E4B37"
-GCHIP = "#A9A49A"
+GCHIP = "#948F86"
 
 
 def _anchor(face, g, c, s=1.0):
     return KG.anchor(face, g, c, s=s, w=1.5)
 
 
-def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner_x=None):
+def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner_x=None, banner=(9.6, 0.8, 2.2)):
     """fort_plinth's footprint and deck (its top at h + 1.0; no wider: the mount frame sets the width) in granite;
-    `banner_x` moves the team banner along the face (default -0.45 r, where the shipped banner hung)."""
+    `banner_x` moves the team banner along the face (default -0.45 r, where the shipped banner hung), `banner` is its
+    (width, foot, notch) in lu."""
     d = r * 0.8
     y0, y1 = 2.0 - d, 2.0 + d
     top = h - 1.4
     if h >= 8.5:
         lo = top * 0.52
-        KB.ashlar(rig, "mount", [(0.0, lo, [-r, -r * 0.46, r * 0.06, r * 0.52, r])], (GRAN, GRAN_LT, GRAN_DK),
-                  (y0, y1), gap=0.55, seed=seed, core=(GJOINT, 0.7))
-        KB.ashlar(rig, "mount", [(lo, top, [-r + 0.7, -r * 0.72, -r * 0.2, r * 0.3, r * 0.76, r - 0.7])],
-                  (GRAN, GRAN_LT, GRAN_DK), (y0 + 0.7, y1 - 0.7), gap=0.55, seed=seed + 3, core=(GJOINT, 0.7))
-        KB.chips(rig, "mount", [(r * 0.06 + 0.4, lo - 0.4, 2.6, 2.0, -1)], GCHIP, y0 - 0.25, outline=0.3)
-        KB.chips(rig, "mount", [(r * 0.76 - 0.4, top - 0.4, 2.2, 1.8, 1)], GCHIP, y0 + 0.45, outline=0.3)
+        # (milestone 1 review, S2-1's check: long blocks, soft joints, the tones within about 10 levels, one chip)
+        KB.ashlar(rig, "mount", [(0.0, lo, [-r, -r * 0.3, r * 0.36, r])], (GRAN, GRAN_LT, GRAN_DK),
+                  (y0, y1), gap=0.4, seed=seed, core=(GJOINT, 0.7), tone_of=lambda ci, k: (k + seed) % 3)
+        KB.ashlar(rig, "mount", [(lo, top, [-r + 0.7, -r * 0.62, -r * 0.02, r * 0.58, r - 0.7])],
+                  (GRAN, GRAN_LT, GRAN_DK), (y0 + 0.7, y1 - 0.7), gap=0.4, seed=seed + 3, core=(GJOINT, 0.7),
+                  tone_of=lambda ci, k: (k + seed + 2) % 3)
+        KB.chips(rig, "mount", [(r * 0.58 - 0.4, top - 0.4, 2.2, 1.8, 1)], GCHIP, y0 + 0.45, outline=0.2)
     else:
-        KB.ashlar(rig, "mount", [(0.0, top, [-r, -r * 0.5, r * 0.04, r * 0.52, r])], (GRAN, GRAN_LT, GRAN_DK),
-                  (y0, y1), gap=0.55, seed=seed, core=(GJOINT, 0.7))
-        KB.chips(rig, "mount", [(r * 0.04 + 0.4, top - 0.4, 2.6, 2.0, -1)], GCHIP, y0 - 0.25, outline=0.3)
+        KB.ashlar(rig, "mount", [(0.0, top, [-r, -r * 0.3, r * 0.34, r])], (GRAN, GRAN_LT, GRAN_DK),
+                  (y0, y1), gap=0.4, seed=seed, core=(GJOINT, 0.7), tone_of=lambda ci, k: (k + seed) % 3)
+        KB.chips(rig, "mount", [(r * 0.34 + 0.4, top - 0.4, 2.4, 1.9, -1)], GCHIP, y0 - 0.25, outline=0.2)
     g = Geo()                                           # the deck: three pine planks (their gaps read as lines)
     w = (2 * d + 1.2) / 3
     for k in range(3):
@@ -147,7 +149,8 @@ def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner_x=None):
     g = Geo()
     box(g, (0, 2, h - 0.4), (r + 0.3, d + 0.3, 0.9), p=6, cuts=2)
     rig.part("mount", g, PINE_DK, outline=0, highlight=False)
-    KB.hanging_banner(rig, "mount", -r * 0.45 if banner_x is None else banner_x, y0 - 1.0, h - 1.6, 0.8, 9.6, 2.2,
+    bw, bz, bn = banner
+    KB.hanging_banner(rig, "mount", -r * 0.45 if banner_x is None else banner_x, y0 - 1.0, h - 1.6, bz, bw, bn,
                       BRASS, CREAM, emblem_s=0.62,
                       emblem_z=h * 0.5, hem=1.2, head=1.4, emblem=_anchor, rod_finish="metal")
     # a powder keg at the back and a pyramid of shot at the front corner
@@ -204,28 +207,34 @@ def _burst(joint, point, r0=4.0, r1=9.0, n=5, a0=-60.0, arc=120.0):
 # -- Swivel Gun: a small bronze gun on a swivel post with a wooden tiller --------------------------
 # World wave B: the granite platform; the gun's team cloth and the tiller's tassel in two tones (a team-dark hem and
 # cord), a brass ferrule on the tiller.
+# (its barrel in a greyer bronze than BRONZE: lifted and shaded in linear light, the shared bronze's dark underside and
+# its line encoded as saturated dark yellow, 12.6% of a head frame against the colour rule's 10%)
+SG_BRONZE = "#AFA28B"
+SG_BRONZE_DK = "#8C8270"
 SG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
-            BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
+            SG_BRONZE: "bronze", SG_BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
 
 
 def swivel_build(rig):
-    fort_plinth_wb(rig, seed=21)
+    # (a wider banner to the plinth's foot with a shallow notch: the shipped one, a plain block to the foot, held more
+    # team than the notched one on the gun's small plinth)
+    fort_plinth_wb(rig, seed=21, banner=(10.4, 0.0, 1.2))
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 20), 2.8, bevel=0.4)
     rig.part("mount", g, IRON, finish="metal", outline=0.6)
-    g = Geo()
-    cyl(g, (0, 0, 17.5), (0, 0, 19.5), 4.0, bevel=0.4)
-    rig.part("mount", g, BRASS, finish="metal", outline=0.5)
+    g = Geo()                                   # (the post's collar in iron, was brass: with the bands, the ferrule
+    cyl(g, (0, 0, 17.5), (0, 0, 19.5), 4.0, bevel=0.4)      # and their dark line it took the head frames past 10%)
+    rig.part("mount", g, IRON, finish="metal", outline=0.5)
     g = Geo()
     for s in (-1, 1):
         g.capsule((0, s * 4.6, 19), (0, s * 4.6, 25), 1.3)
     g.capsule((0, -4.6, 19), (0, 4.6, 19), 1.3)
     rig.part("head", g, IRON, finish="metal", outline=0.5)
     rig.joint("gun", "head", (0, 0, 24))
-    barrel(rig, "gun", -8, 22, 24, 3.8, 2.8)
+    barrel(rig, "gun", -8, 22, 24, 3.8, 2.8, color=SG_BRONZE, dark=SG_BRONZE_DK)
     g = Geo()
-    for x in (-2.0, 12.0):                                    # brass bands
-        g.lathe([(4.2, -0.6), (4.4, 0), (4.2, 0.6)], (x, 0, 24), (x + 1, 0, 24), segs=16)
+    for x in (-2.0, 12.0):                                    # brass bands (world wave B: 0.9 lu wide, were 1.2:
+        g.lathe([(4.2, -0.45), (4.4, 0), (4.2, 0.45)], (x, 0, 24), (x + 1, 0, 24), segs=16)   # the colour rule's 10%)
     rig.part("gun", g, BRASS, finish="metal", outline=0.4)
     g = Geo().capsule((-8, 0, 24), (-19, 0, 21.5), 1.5, 1.2)
     rig.part("gun", g, WOOD, outline=0.5)
@@ -654,9 +663,7 @@ TURRETS = [
 ]
 
 # world wave B: the items brought to the detail standard (look_world.opt_in; the others render as before)
-# (the Swivel Gun without the core shadow: the bronze barrel's darkened underside and line passed the colour rule's 40%
-# saturation once encoded, 12.6% of a head frame; wave A's Gilded Ziggurat gold took the same)
-LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=dict(KW.SHADE_WORLD, core=0.0))
+LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], GG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[2], CR_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[3], CC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)

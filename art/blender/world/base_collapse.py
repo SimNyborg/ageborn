@@ -1773,8 +1773,9 @@ def skin_kit_module(skin):
     mod = _kit_namespace(age, f"{skin}_kit", f"{skin}.collapse", build, f"base.{age}@{skin}.collapse", f"{skin} collapse kit")
     mod.EXTRA_META["skin"] = skin
     mod.SKIN = skin
-    if skin in WA_KIT_KINDS:
-        # world wave A part 2: the Stone and Bronze skins' kits take the detail standard with their models
+    if skin in WA_KIT_KINDS or skin in WB_KIT_KINDS:
+        # world wave A part 2: the Stone and Bronze skins' kits take the detail standard with their models (world wave
+        # B: the Medieval and Gunpowder skins' kits too, WB_KIT_KINDS)
         from world import kit_wa as KW
         from world import look_world as LW
         # (the world items' shading: the bases' stronger core shadow turns the moss's shadow tone into the colour
@@ -1782,7 +1783,7 @@ def skin_kit_module(skin):
         # (the Ziggurat's gold bits take no core shadow: darkened in linear light, the gold's sRGB saturation rose past
         # the colour rule's 40% on the small gold piece)
         shade = dict(KW.SHADE_WORLD, core=0.0) if skin == "gilded_ziggurat" else KW.SHADE_WORLD
-        LW.opt_in(mod, WA_KIT_KINDS[skin](c), highlight=1.6, shade=shade)
+        LW.opt_in(mod, (WA_KIT_KINDS.get(skin) or WB_KIT_KINDS[skin])(c), highlight=1.6, shade=shade)
         # the kits keep their own lighter line (render_collapse: 1.9 px, fill x 0.5, value <= 0.45) with v4's inner
         # cover, as the decorations keep theirs: v4's wider, darker line added the moss's dark green to the colour
         # rule's yellow band on the small pieces and grew the sheet
@@ -1812,6 +1813,23 @@ WA_KIT_KINDS = {
     "acropolis_temple": lambda c: {c["verd"]: "bronze", c["verd_dk"]: "bronze", c["bronze"]: "bronze"},
     # (the Colossus Lighthouse's kit keeps its shipped look: lifted, its bronze helm, shield and lantern pieces rose 2-3
     # points over the colour rule's share on every try; the kit shows only while the base falls)
+}
+
+# world wave B: the material kinds of the Medieval and Gunpowder skins' kits (their rose stone, slate, sea stone, brick,
+# hull and sand take none, as on the skins), from each kit's palette
+WB_KIT_KINDS = {
+    "rose_keep": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["leaf"]: "fur", c["leaf_lt"]: "fur",
+                            c["bloom"]: "cloth", c["bloom_lt"]: "cloth", c["pink"]: "cloth", c["pink_lt"]: "cloth"},
+    "snowy_keep": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["ice_lt"]: "glass", c["pine"]: "fur",
+                             c["pine_lt"]: "fur", c["berry"]: "cloth"},
+    "wyrm_coil_keep": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["gold"]: "gold", c["horn"]: "bone"},
+    "coral_fort": lambda c: {c["coral"]: "bone", c["coral_lt"]: "bone", c["brain"]: "bone", c["brain_dk"]: "bone",
+                             c["star"]: "hide", c["wood"]: "wood", c["wood_lt"]: "wood", c["wood_dk"]: "wood",
+                             c["iron"]: "iron", c["shell"]: "ceramic", c["shell_pink"]: "ceramic", c["cream"]: "cloth"},
+    "windmill_redoubt": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["wood_lt"]: "wood", c["pink"]: "cloth",
+                                   c["lav"]: "cloth", c["leaf"]: "fur"},
+    "galleon_bastion": lambda c: {c["deck"]: "wood", c["gold"]: "gold", c["canvas"]: "cloth", c["rope"]: "leather",
+                                  c["iron"]: "iron"},
 }
 
 
