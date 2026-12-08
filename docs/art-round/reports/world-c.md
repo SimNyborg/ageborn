@@ -143,8 +143,9 @@ team: the worst frame's drop and the composed item's visible share, new / shippe
 | Trench Parapet (HD; 1x) | 0.844; 0.877 | 0.07; 0.24 | 12.09 / 11.78 | no frame worse | 0.125 / 5.25 / 0.582 / 0.055 (0.279 / 3.91 / 0.460 / 0.024) | highlight |
 
 Sheet bytes: the Foundry 50.0 -> 77.2 KB (the Bronze base, live, is 78.5 KB), the Gatling Gun 51.0 -> 62.4 KB, the
-Mortar Pit 49.4 -> 62.5 KB, the Trench Parapet's HD sheet 37.9 -> 49.6 KB. Tests: `tests/integrity` and
-`src/visuals/test` 60 files, 3925 passed (1 skipped); `npm run typecheck` and `npm run lint` clean.
+Mortar Pit 49.4 -> 62.5 KB, the Trench Parapet's HD sheet 37.9 -> 49.6 KB. Tests after merging `main-ipy06f` 3ebbf1e:
+`tests/integrity` and `src/visuals/test` 60 files, 3927 passed (1 skipped); `npm run typecheck` and `npm run lint`
+clean.
 
 The Foundry sits under the base floors as the Stone base and the Keep do (COMMON lesson 6): its brick reads in
 broad tone groups with no fine breakup, so micro stays low; edge and highlight rose. The reviewer judges it by the
@@ -152,6 +153,36 @@ rubric.
 
 Look-dev runs `S/world-c/render/t1`-`t4`, `b1`-`b3`; boards in `S/world-c/boards/` (`v<N>_<item>.png`: before above
 after at game scale x3; `b3_base_tur.png`, `b3_x3_hall.png`, `b3_x3_top.png`, `b3_crumble.png`).
+
+## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
+
+Before = 9183c2c, after = this branch. Milestone 1 is scored at game scale on my own boards (the item composed on
+its mount or base at the game's 1.025 / 1.23 px per lu, x3 crops, every clip and the crumble stages:
+`S/world-c/boards/b3_*.png`, `v2_gatling.png`, `v4_mortar.png`, `v4_trench.png`). The battle captures on the
+phone and the desktop (`tools/art/scenarios/wc-world.json`, `in_*`) follow, and the scores are checked against them.
+MOT is unchanged where the item's motion did not change.
+
+| Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | Note |
+|---|---|---|---|---|
+| Base | Foundry | 2.8 2.6 2.6 3.4 3.4 3.2 (3.00) | 3.6 3.4 3.6 3.6 3.7 3.2 (3.52) | held to 3.8 in spirit; see below |
+| Turret | Gatling Gun | 3.2 3.0 3.0 3.4 3.4 3.4 (3.23) | 3.8 3.6 3.6 3.6 3.8 3.4 (3.63) | starter |
+| Turret | Mortar Pit | 2.8 2.6 2.8 3.2 2.8 3.2 (2.90) | 3.6 3.5 3.6 3.5 3.7 3.2 (3.52) | starter |
+| Fort | Trench Parapet | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | starter wall |
+
+Milestone 1: mean 3.02 before, 3.50 after; no item under 3 in SS, MAT, SHD, OUT or READ. What holds the Foundry and
+the starter turrets under 3.8: the Foundry's brick reads in broad tone groups with no fine breakup and its turret
+boxes are calm (wave A's rule), so on Home and in Customize the empty base is quieter than the Keep's ashlar; the
+Mortar Pit's crew figure is the shipped one (a large soft shape that the pit's new detail sits around); the Trench
+Parapet's shapes are small at 1x (the loophole plate and the bank stones read only at x2).
+
+## Milestones and commits
+
+| Milestone | Commit | What |
+|---|---|---|
+| WIP backup | e785885, 396775b | milestone 1 in look-dev; the roll-out in the scripts; the scenarios |
+| Merge | d2151d6 | `main-ipy06f` 3ebbf1e into `world-c` |
+| WIP backup | cfca476 | the six skins' opt-ins and targeted fixes, the scenes in the scripts |
+| Milestone 1 | (this commit) | the Foundry, the Gatling Gun, the Mortar Pit and the Trench Parapet installed, for the review |
 
 ## Notes
 
