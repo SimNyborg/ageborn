@@ -17,8 +17,11 @@ Run: `<venv>/bin/python art/blender/world/render_forts.py --age gunpowder --out 
 """
 import math
 
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import look_world as LW
 from world.common import rock
 from world.fort_toon import make, scaffold
 
@@ -71,6 +74,26 @@ def _gabion_bands(x, y, z, r, h):
 
 
 # ============================================================================== Gabion Wall (wall)
+# World wave B (the detail standard; opted in below): every gabion woven, its upright withies a dark step on the near
+# side between the bands; stones bedded in the earth on top of each; the team boards in two tones (team-dark edges) with
+# a bigger cream anchor; the flag's hems.
+WITHY = "#6A5A46"
+GW_KINDS = {WICKER: "wood", WICKER_DK: "wood", WITHY: "wood", EARTH: "leather", EARTH_DK: "leather", ROPE: "leather",
+            CREAM: "cloth", STONE: "stone", STONE_DK: "stone", "#6E5A45": "wood", "#9C8468": "wood",
+            "#CDBB92": "leather", "team": "wood"}
+
+
+def _gabion_withies(x, y, z, r, h):
+    """The upright withies of a gabion's near half (the weave between the bands)."""
+    g = Geo()
+    for k in range(6):
+        a = math.pi * (1.1 + k * 0.16)
+        rr = r + 0.3
+        g.capsule((x + rr * math.cos(a), y + rr * math.sin(a), z + 1.0),
+                  (x + (rr + 0.1) * math.cos(a), y + (rr + 0.1) * math.sin(a), z + h - 1.0), 0.45)
+    return g
+
+
 def _gabion_wall(f):
     f.add(Geo().blob((0, 0, 0), (16, 42, 4.0), p=2.4), EARTH, "body", 0, 3)
     f.add(Geo().blob((0, 0, 0), (19, 45, 3.4), p=2.4), EARTH, "rubble")
@@ -91,12 +114,21 @@ def _gabion_wall(f):
                 f.add(_gabion_bands(x, y, z, r, h), WICKER_DK, "body", 0, min(3, st - 1), outline=0.2)
                 f.add(Geo().blob((x, y, z + h), (r * 0.9, r * 0.9, 1.6), p=2.4), EARTH_DK, "body", 0, min(3, st - 1),
                       outline=0)
+                f.add(_gabion_withies(x, y, z, r, h), WITHY, "body", 0, min(3, st - 1), outline=0)
+                g = Geo()
+                rock(g, (x - r * 0.25, y + r * 0.2, z + h + 0.9), (r * 0.3, r * 0.26, 1.0), seed=int(31 + y + 7 * ri),
+                     jag=0.18, p=2.4, cuts=3)
+                f.add(g, STONE, "body", 0, min(3, st - 1), outline=0.3)
     # team boards lashed across the front of the bottom tier, a cream anchor
     for y0, y1, st in ((-40.0, -8.0, 3), (8.0, 40.0, 3)):
         g = Geo().blob((7.6, (y0 + y1) / 2, 9.0), (1.2, (y1 - y0) / 2, 4.6), p=4.0)
         f.add(g, None, "body", 0, st - 1, team=True, outline=0.4)
-    _anchor(f, (8.0, 9.0), 1.4, -24.0, lo=0, hi=1)
-    _anchor(f, (8.0, 9.0), 1.4, 24.0, lo=0, hi=1)
+        g = Geo()                                       # (two tones: team-dark top and bottom edges)
+        for z in (12.6, 5.4):
+            g.blob((8.45, (y0 + y1) / 2, z), (0.45, (y1 - y0) / 2 - 0.3, 0.95), p=4.0, cuts=2)
+        look.team_part(f.rig, f.group("body", 0, st - 1), g, outline=0)
+    _anchor(f, (8.0, 9.0), 1.6, -24.0, lo=0, hi=1)
+    _anchor(f, (8.0, 9.0), 1.6, 24.0, lo=0, hi=1)
     g = Geo()
     for y in (-30.0, 0.0, 30.0):
         g.capsule((8.4, y, 3.0), (8.4, y, 15.0), 0.6)
@@ -110,6 +142,8 @@ def _gabion_wall(f):
 GABION_WALL = make("gabion_wall", "Gabion Wall", AGE, "wall", _gabion_wall, canvas=(300, 250), feet=(150, 218),
                    height=86, hit=(3, 28), material="stone", flag=(-9.0, 0.0, 0.0, 84.0), flag_len=24.0, foot=28.0,
                    yaw=-38.0)
+KW.banner_hems(GABION_WALL, (-9.0, 0.0, 0.0), 84.0, 24.0, 10.0)
+LW.opt_in(GABION_WALL, GW_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
 # ============================================================================ Musket Redoubt (tower)

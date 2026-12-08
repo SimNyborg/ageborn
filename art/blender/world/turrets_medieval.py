@@ -147,15 +147,16 @@ def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
         g.blob((x, y, z), (rr, rr * 0.8, rr * 0.45), p=2.2)
     rig.part("mount", g, MOSS_M, outline=0.4)
     if banner:
-        KB.hanging_banner(rig, "mount", -r * 0.45, y0 - 1.0, h - 1.2, 1.2, 10.0, 2.2, WOOD_DK, PARCH, emblem_s=1.05,
+        KB.hanging_banner(rig, "mount", -r * 0.45, y0 - 1.0, h - 1.2, 1.2, 11.2, 2.2, WOOD_DK, PARCH, emblem_s=0.95,
                           emblem_z=h * 0.5, hem=1.3, head=1.5)
 
 
 # -- Crossbow Nest: a heavy crossbow on a post with a windlass ------------------------------------
 # World wave B: the limestone plinth on its sill; the post with iron collars and an iron yoke that holds the stock;
 # the prod in pale steel with a recurve and a cord binding (it read as a brown smudge seen end on), a darker bolt
-# channel, the stock painted in two tones (a team band and a team-dark stripe on the butt), a rope drum on the
-# windlass; the bolt box with iron corners. (A foot stirrup at the nose grew every head frame by 3 lu: the sheet.)
+# channel, the butt painted in two tones (a team-dark stripe and heel), a rope drum on the windlass; the bolt box with
+# iron corners. (A foot stirrup at the nose grew every head frame by 3 lu, and a team band on the stock doubled every
+# team frame's box: both cost the sheet budget.)
 CN_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
 
@@ -200,12 +201,8 @@ def crossbow_build(rig):
     g.sphere((0.0, -3.9, 24.4), 0.9, cuts=2)
     rig.part("head", g, IRON, finish="metal", outline=0.4)
     g = Geo()
-    box(g, (-10, 0, 24), (4, 3.4, 3.6), p=5)
-    box(g, (5.2, 0, 25.0), (2.0, 3.15, 2.75), p=5, cuts=2)                # a painted band on the stock
-    rig.part("head", g, team=True)
-    g = Geo()
-    box(g, (7.7, 0, 25.0), (0.55, 3.2, 2.8), p=4, cuts=2)
-    look.team_part(rig, "head", g, outline=0.3)
+    box(g, (-10, 0, 24), (4, 3.55, 3.85), p=5)        # (team parts kept together: a team frame's box spans every
+    rig.part("head", g, team=True)                     # team part in it, and the sheet pays for that box)
     g = Geo()                                                             # the butt's team-dark stripe and heel
     box(g, (-8.6, 0, 24.0), (1.15, 3.55, 3.75), p=4, cuts=2)
     box(g, (-13.6, 0, 22.0), (0.7, 3.5, 1.7), p=4, cuts=2)

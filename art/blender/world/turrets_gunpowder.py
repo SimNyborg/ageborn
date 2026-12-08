@@ -29,8 +29,12 @@ import math
 from ageborn_art import face as F
 from ageborn_art import kit_gunpowder as KG
 from ageborn_art import kit_medieval as K
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import kit_wb as KB
+from world import look_world as LW
 from world.common import box, cyl, muzzle_flash, smoke_puff, turret_module
 
 SAND = "#B8A88A"
@@ -100,6 +104,63 @@ def fort_plinth(rig, r=15.0, h=10.0):
     rig.part("mount", g, IRON, finish="gloss", outline=0.4)
 
 
+# world wave B (the detail standard, with wave A's lessons from the start): the gun platform in a dark grey granite, a
+# clear step darker than the Star Fort's sandstone behind it (wave A's S3), in two courses of dressed blocks (the upper
+# set back: a batter) with chips; a pine deck in three planks; the team banner in two tones under a brass rod, its
+# cream anchor; the powder keg and the shot as before
+GRAN = "#7D7970"
+GRAN_LT = "#918C83"
+GRAN_DK = "#6A665F"
+GJOINT = "#4A4742"
+PINE = "#A2845F"
+PINE_DK = "#5E4B37"
+GCHIP = "#A9A49A"
+
+
+def _anchor(face, g, c, s=1.0):
+    return KG.anchor(face, g, c, s=s, w=1.5)
+
+
+def fort_plinth_wb(rig, r=15.0, h=10.0, seed=1):
+    """fort_plinth's footprint and deck (its top at h + 1.0; no wider: the mount frame sets the width) in granite."""
+    d = r * 0.8
+    y0, y1 = 2.0 - d, 2.0 + d
+    top = h - 1.4
+    if h >= 8.5:
+        lo = top * 0.52
+        KB.ashlar(rig, "mount", [(0.0, lo, [-r, -r * 0.46, r * 0.06, r * 0.52, r])], (GRAN, GRAN_LT, GRAN_DK),
+                  (y0, y1), gap=0.55, seed=seed, core=(GJOINT, 0.7))
+        KB.ashlar(rig, "mount", [(lo, top, [-r + 0.7, -r * 0.72, -r * 0.2, r * 0.3, r * 0.76, r - 0.7])],
+                  (GRAN, GRAN_LT, GRAN_DK), (y0 + 0.7, y1 - 0.7), gap=0.55, seed=seed + 3, core=(GJOINT, 0.7))
+        KB.chips(rig, "mount", [(r * 0.06 + 0.4, lo - 0.4, 2.6, 2.0, -1)], GCHIP, y0 - 0.25, outline=0.3)
+        KB.chips(rig, "mount", [(r * 0.76 - 0.4, top - 0.4, 2.2, 1.8, 1)], GCHIP, y0 + 0.45, outline=0.3)
+    else:
+        KB.ashlar(rig, "mount", [(0.0, top, [-r, -r * 0.5, r * 0.04, r * 0.52, r])], (GRAN, GRAN_LT, GRAN_DK),
+                  (y0, y1), gap=0.55, seed=seed, core=(GJOINT, 0.7))
+        KB.chips(rig, "mount", [(r * 0.04 + 0.4, top - 0.4, 2.6, 2.0, -1)], GCHIP, y0 - 0.25, outline=0.3)
+    g = Geo()                                           # the deck: three pine planks (their gaps read as lines)
+    w = (2 * d + 1.2) / 3
+    for k in range(3):
+        box(g, (0, y0 - 0.6 + (k + 0.5) * w, h - 0.2), (r + 0.6, w / 2 - 0.3, 1.2), p=6, cuts=2)
+    rig.part("mount", g, PINE)
+    g = Geo()
+    box(g, (0, 2, h - 0.4), (r + 0.3, d + 0.3, 0.9), p=6, cuts=2)
+    rig.part("mount", g, PINE_DK, outline=0, highlight=False)
+    KB.hanging_banner(rig, "mount", -r * 0.45, y0 - 1.0, h - 1.6, 0.8, 9.6, 2.2, BRASS, CREAM, emblem_s=0.62,
+                      emblem_z=h * 0.5, hem=1.2, head=1.4, emblem=_anchor, rod_finish="metal")
+    # a powder keg at the back and a pyramid of shot at the front corner
+    g = Geo().lathe([(0, 0), (3.2, 0), (3.7, 3.4), (3.2, 6.8), (0, 6.8)], (-r + 4.0, d - 1.0, h), (-r + 4.0, d - 1.0, h + 6.8), segs=14)
+    rig.part("mount", g, WOOD)
+    g = Geo()
+    for z in (h + 1.2, h + 5.6):
+        g.lathe([(3.5, -0.5), (3.6, 0.5)], (-r + 4.0, d - 1.0, z), (-r + 4.0, d - 1.0, z + 1), segs=14)
+    rig.part("mount", g, IRON, finish="metal", outline=0.3)
+    g = Geo()
+    for dx, dy, dz in ((0, 0, 1.6), (3.2, 0, 1.6), (1.6, 0, 4.2), (1.6, 2.6, 1.6)):
+        g.sphere((r - 6.0 + dx, 2 - d + 4.0 + dy, h + dz), 1.7, cuts=3)
+    rig.part("mount", g, IRON, finish="gloss", outline=0.4)
+
+
 def barrel(rig, joint, x0, x1, z, r0, r1, color=BRONZE, dark=BRONZE_DK, y=0.0, rings=(0.1, 0.5, 0.92), knob=True):
     L = x1 - x0
     prof = [(0, -2.4), (1.6, -2.2), (1.4, -1.0), (r0, -0.6), (r0, 0.0), (r0 * 0.98, L * 0.3), (r1, L * 0.86),
@@ -139,8 +200,14 @@ def _burst(joint, point, r0=4.0, r1=9.0, n=5, a0=-60.0, arc=120.0):
 
 
 # -- Swivel Gun: a small bronze gun on a swivel post with a wooden tiller --------------------------
+# World wave B: the granite platform; the gun's team cloth and the tiller's tassel in two tones (a team-dark hem and
+# cord), a brass ferrule on the tiller.
+SG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
+            BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
+
+
 def swivel_build(rig):
-    fort_plinth(rig)
+    fort_plinth_wb(rig, seed=21)
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 20), 2.8, bevel=0.4)
     rig.part("mount", g, IRON, finish="metal", outline=0.6)
@@ -160,11 +227,17 @@ def swivel_build(rig):
     rig.part("gun", g, BRASS, finish="metal", outline=0.4)
     g = Geo().capsule((-8, 0, 24), (-19, 0, 21.5), 1.5, 1.2)
     rig.part("gun", g, WOOD, outline=0.5)
+    g = Geo().lathe([(1.25, -0.6), (1.65, -0.3), (1.65, 0.8), (1.25, 1.1)], (-17.6, 0, 21.8), (-16.6, 0, 22.0), segs=12)
+    rig.part("gun", g, BRASS, finish="metal", outline=0.3)
     g = Geo().blob((-3, -4.1, 24), (3.6, 0.8, 2.4), p=2.4)
     rig.part("gun", g, team=True, outline=0.4)
+    g = Geo().blob((-3, -4.5, 22.5), (3.3, 0.55, 0.85), p=2.6)
+    look.team_part(rig, "gun", g, outline=0)
     rig.secondary("tassel", "gun", (-19.0, -1.6, 21.0), (-20.0, -1.8, 14.0), max_deg=20, gain=1.4)
-    g = Geo().capsule((-19.0, -1.6, 21.0), (-19.4, -1.8, 17.6), 0.6).blob((-19.5, -1.8, 16.8), (1.3, 1.2, 1.9), p=2.2)
+    g = Geo().blob((-19.5, -1.8, 16.8), (1.3, 1.2, 1.9), p=2.2)
     rig.part("tassel", g, team=True, outline=0.4)
+    g = Geo().capsule((-19.0, -1.6, 21.0), (-19.4, -1.8, 17.6), 0.6).blob((-19.45, -1.8, 18.0), (1.0, 0.95, 0.6), p=2.4)
+    look.team_part(rig, "tassel", g, outline=0.4)
     muzzle_flash(rig, "gun", (23, 0, 24), 1.1)
     smoke_puff(rig, "gun", (27, 0, 25), 0.85)
 
@@ -186,16 +259,29 @@ SWIVEL_OVERLAYS = {"fire": {1: [_burst("gun", (26, 0, 24))]}}
 
 
 # -- Grapeshot Gun: a stubby blunderbuss with a flared mouth on a green carriage -------------------
+# World wave B: the granite platform; the carriage's cheeks strapped in iron along their top edge, the team panel in two
+# tones (a team-dark band); the wheels with spokes, a felloe and an iron tyre (they were plain discs).
+GG_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
+            GREEN: "wood", BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", "#2A2C30": "iron", BRASS: "gold",
+            CREAM: "cloth", "#3A2E24": "wood", "team": "cloth"}
+
+
 def grapeshot_build(rig):
-    fort_plinth(rig, r=17, h=8)
+    fort_plinth_wb(rig, r=17, h=8, seed=23)
     rig.joint("carr", "head", (0, 0, 8))
     g = Geo()
     for y in (-6, 6):
         g.slab([(-14, 8), (12, 8), (10, 22), (-2, 24), (-14, 14)], y, 3.0)
     rig.part("carr", g, GREEN)
+    g = Geo()                                           # iron straps along the near cheek's top edge
+    g.capsule((-13.4, -7.65, 14.4), (-2.2, -7.65, 23.2), 0.55).capsule((-1.6, -7.65, 23.3), (9.4, -7.65, 21.5), 0.55)
+    rig.part("carr", g, IRON, finish="metal", outline=0.3)
     g = Geo()
     box(g, (-5, -7.8, 16), (6, 0.8, 2.2), p=4, cuts=2)
     rig.part("carr", g, team=True, outline=0.4)
+    g = Geo()
+    box(g, (-5, -8.45, 16), (6.05, 0.3, 0.75), p=4, cuts=2)
+    look.team_part(rig, "carr", g, outline=0)
     g = Geo()
     for x, z in ((6.0, 12.0), (-8.0, 12.0), (2.0, 18.0)):
         g.sphere((x, -7.8, z), 0.9, cuts=2)
@@ -204,6 +290,15 @@ def grapeshot_build(rig):
     for y in (-10, 10):
         cyl(g, (-2, y, 12), (-2, y * 1.3, 12), 5.5, bevel=0.6, segs=14)
     rig.part("carr", g, WOOD_DK)
+    g = Geo()                                           # the near wheel's spokes, inside a felloe, under an iron tyre
+    for k in range(6):
+        a = math.radians(30 + 60 * k)
+        box(g, (-2 + 2.9 * math.cos(a), -13.25, 12 + 2.9 * math.sin(a)), (1.75, 0.3, 0.55), p=4, cuts=1,
+            rot=(0, -math.degrees(a), 0))
+    rig.part("carr", g, "#3A2E24", outline=0, highlight=False)
+    g = Geo().lathe([(4.75, -0.35), (5.45, -0.35), (5.45, 0.35), (4.75, 0.35)], (-2, -13.15, 12), (-2, -13.25, 12),
+                    segs=18)
+    rig.part("carr", g, IRON, finish="metal", outline=0.3)
     g = Geo()
     for y in (-13.6, 13.6):
         cyl(g, (-2, y, 12), (-2, y * 1.05, 12), 2.2, bevel=0.3, segs=10)
@@ -495,3 +590,7 @@ TURRETS = [
     turret_module("sea_mortar", "Sea Mortar", "gunpowder", 34, CANVAS, FEET, (0, 18), (12, 0, 30), sea_mortar_build,
                   sea_mortar_idle, sea_mortar_fire, muzzle_joint="gun", idle_frames=6, overlays=MORTAR_OVERLAYS),
 ]
+
+# world wave B: the items brought to the detail standard (look_world.opt_in; the others render as before)
+LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[1], GG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
