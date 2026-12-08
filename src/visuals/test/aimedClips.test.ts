@@ -9,9 +9,9 @@
 import { Texture, type Container, type Sprite } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
-import { aimWantDeg, ARC_MIN_LOFT_DEG, leanFor, MAX_LAUNCH_DEG, pickAimVariant } from '@/render/aim';
+import { aimWantDeg, ARC_MIN_LOFT_DEG, leanFor, lineDegXY, MAX_LAUNCH_DEG, pickAimVariant } from '@/render/aim';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
-import { AIMED_SLACK_DEG, aimedBaseOf, aimedLean, aimedNamesOf, aimLevelOf, clipAimOf, pickAimedClip, releasePoint, type AimCandidate } from '../adapters/atlasAim';
+import { AIMED_SLACK_DEG, aimedBaseOf, aimedLean, aimedNamesOf, aimLevelOf, clipAimOf, holdOwnWay, LEAN_MAX_RATE_DEG_S, pickAimedClip, releasePoint, stepLeanSpring, type AimCandidate } from '../adapters/atlasAim';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -70,24 +70,67 @@ describe('choosing the aimed clip (atlasAim.ts)', () => {
     expect(pickAimedClip(C, Number.NaN)).toBe(0);
   });
 
-  it("an aimed clip's lean goes only its own way, and the clip is chosen with that reach (the W4 review's rifle dip)", () => {
-    // a lean held against an aimed clip outlives its aimed frames (its wind-up and recovery and the idle between shots
-    // draw the base clip's pose): never down for an up-aimed clip, never up for a down-aimed one
+  it("an aimed clip leans its own way only where it draws its base pose; the clip is chosen by its two-way reach (W4 review S2)", () => {
+    // where an aimed variant draws its base clip's pose (its first and last frames, the idle between shots) a lean held
+    // against it points the weapon past level the other way (the rifle dip): there it only goes its own way
     expect(aimedLean('up45', -14)).toBe(0);
     expect(aimedLean('up70', 6)).toBe(6);
     expect(aimedLean('down', 9)).toBe(0);
     expect(aimedLean('down', -4)).toBe(-4);
     expect(aimedLean('', -14)).toBe(-14);
-    // the Ion Ranger's levels and a biped's 14 degree lean: the base clip reaches -19.9..8.1, up45 45.1..59.1, up70 70..84
+    // on its aimed frames it leans either way, so a clip is chosen by what it reaches both ways (the Ion Ranger's levels
+    // and a biped's 14 degrees): the base clip -19.9..8.1, up45 31.1..59.1, up70 56..84
     const ion: AimCandidate[] = [{ anim: 'attack', deg: -5.9 }, { anim: 'attack_up45', deg: 45.1 }, { anim: 'attack_up70', deg: 70 }];
-    const at = (want: number, lean = 14): string => ion[pickAimedClip(ion, want, null, lean)]!.anim;
-    expect(at(20)).toBe('attack');          // 11.9 short leaned up, against 25.1 over drawn up
-    expect(at(31)).toBe('attack_up45');     // 14.1 over against 22.9 short
-    expect(at(60)).toBe('attack_up45');     // up45 leaned 14.9 up, short by 0.9
-    expect(at(65)).toBe('attack_up70');     // 5 over against 5.9 short
+    const at = (want: number, prev: '' | 'up45' | null = null, lean = 14): string => ion[pickAimedClip(ion, want, prev, lean)]!.anim;
+    expect(at(31)).toBe('attack_up45'); // up45 leaned 14 down (with one way it fell 22.9 short and the base played)
+    expect(at(20)).toBe('attack_up45'); // 11.1 short of up45 leaned down, 11.9 over the base leaned up
+    expect(at(60)).toBe('attack_up70'); // up70 leaned 10 down
     expect(at(5)).toBe('attack');
+    // a target hovering between two reaches keeps its clip (the Rifleman and the Rail Gunner swung between the base
+    // clip leaned up and up45 from shot to shot), within the slack
+    expect(at(20, '')).toBe('attack');
+    expect(at(18, 'up45')).toBe('attack_up45');
+    expect(at(16, 'up45')).toBe('attack');
     // without a lean the drawn angle alone decides, as before
-    expect(at(20, 0)).toBe('attack_up45');
+    expect(at(20, null, 0)).toBe('attack_up45');
+  });
+
+  it('a lean spring held to its way where the base pose shows, and turned no faster than asked (W4 review S2)', () => {
+    const s = { x: -3, v: -40 };
+    holdOwnWay(s, 'up45');
+    expect(s).toEqual({ x: 0, v: 0 });
+    const own = { x: 2, v: -40 };
+    holdOwnWay(own, 'up70');
+    expect(own).toEqual({ x: 2, v: -40 });
+    const d = { x: 1.5, v: 10 };
+    holdOwnWay(d, 'down');
+    expect(d).toEqual({ x: 0, v: 0 });
+    const lvl = { x: -9, v: 3 };
+    holdOwnWay(lvl, '');
+    expect(lvl).toEqual({ x: -9, v: 3 });
+    // a swing from 14 up to 14 down: about 10 degrees a 33 ms frame, unless the turn is bounded
+    const swing = (rate?: number): number => {
+      const sp = { x: 14, v: 0 };
+      let most = 0;
+      for (let t = 0; t < 900; t += 1000 / 30) {
+        const was = sp.x;
+        stepLeanSpring(sp, -14, 1000 / 30, false, rate);
+        most = Math.max(most, Math.abs(sp.x - was));
+      }
+      expect(sp.x).toBeCloseTo(-14, 0);
+      return most;
+    };
+    expect(swing()).toBeGreaterThan(9);
+    expect(swing(LEAN_MAX_RATE_DEG_S)).toBeLessThanOrEqual((LEAN_MAX_RATE_DEG_S * 1000) / 30 / 1000 + 1e-9);
+    expect((LEAN_MAX_RATE_DEG_S * 1000) / 30 / 1000).toBeLessThanOrEqual(6);
+    // a biped's whole lean from rest is not slowed by it
+    const free = { x: 0, v: 0 };
+    const capped = { x: 0, v: 0 };
+    for (let t = 0; t < 600; t += 16) {
+      stepLeanSpring(free, -14, 16, false);
+      stepLeanSpring(capped, -14, 16, false, LEAN_MAX_RATE_DEG_S);
+      expect(Math.abs(capped.x - free.x)).toBeLessThan(0.2);
+    }
   });
 
   it('the launch angle a shot asks for: down the line, an arc with its least loft (render/aim.ts)', () => {
@@ -220,6 +263,157 @@ function onScreen(v: UnitView): string {
   return '?';
 }
 
+/**
+ * A shooter built like a real one (W4 review S2: the numbers of the Rifleman's and the Ion Ranger's sheets): each shot
+ * clip with its drawn angle and release, an aimed variant reusing its base clip's frames where its weapon is not turned
+ * (`B` in `poses`), as the pipeline writes them (aimed.py: a frame of weight 0 is the base frame, not rendered again).
+ */
+interface ShooterSpec {
+  /** The shot clips' impact point (a share of the clip; the base clip and its variants share it). */
+  impactAt: number;
+  durations: number[];
+  impact: number;
+  clips: { name: string; deg: number; at: [number, number]; poses?: string }[];
+  /** The flyer's hit centre, lu from the shooter's feet (x forward, y up). */
+  target: [number, number];
+}
+
+const RIFLEMAN: ShooterSpec = {
+  impactAt: 291 / 748,
+  durations: [40, 60, 191, 60, 70, 60, 70, 60, 67, 70],
+  impact: 3,
+  clips: [
+    { name: 'attack', deg: -2.8, at: [56.2, 27.2] },
+    { name: 'attack_up45', deg: 45, at: [35.5, 68.4], poses: 'BaaaaaaaBB' },
+    { name: 'attack_up70', deg: 70.1, at: [14.7, 82.5], poses: 'BaaaaaaaBB' },
+    { name: 'attack_b', deg: 1.4, at: [53.7, 18.9] },
+    { name: 'attack_b_up45', deg: 45, at: [33.3, 55.9], poses: 'BaaaaaaaBB' },
+    { name: 'attack_b_up70', deg: 70.1, at: [12.2, 69.7], poses: 'BaaaaaaaBB' },
+  ],
+  // about 22 degrees over up45's raised muzzle standing, 37 over the base clip's (the review's 19-26 and 36-41)
+  target: [190, 130],
+};
+
+const ION: ShooterSpec = {
+  impactAt: 0.5,
+  durations: [50, 60, 80, 184, 90, 70, 70, 60, 84],
+  impact: 4,
+  clips: [
+    { name: 'attack', deg: -5.9, at: [61.6, 28] },
+    { name: 'attack_up45', deg: 45.1, at: [36.7, 78.6], poses: 'BaaaaaaaB' },
+    { name: 'attack_up70', deg: 70, at: [18, 88], poses: 'BaaaaaaaB' },
+    { name: 'attack_b', deg: 6.9, at: [53.2, 20.9] },
+  ],
+  target: [190, 130],
+};
+
+function shooterSheet(s: ShooterSpec): AtlasData {
+  const animations: Record<string, Texture[]> = { idle: frames('idle'), walk: frames('walk'), hit: frames('hit'), die: frames('die') };
+  const total = s.durations.reduce((a, b) => a + b, 0);
+  const timing = { durationsMs: s.durations, durationMs: total, impactAt: s.impactAt, impactStep: s.impact, impactFrame: s.impact, holdStep: s.impact - 1, frames: s.durations.length, sequence: s.durations.map((_, i) => i) };
+  const clips: Record<string, ClipMeta> = {
+    idle: { durationsMs: [200, 200, 200, 200], loop: true },
+    walk: { durationsMs: [150, 150, 150, 150], loop: true, naturalSpeedLuPerS: 60 },
+    hit: { durationsMs: [100, 100, 100, 100] },
+    die: { durationsMs: [100, 100, 100, 100], hideUnitAtMs: 400 },
+  };
+  for (const c of s.clips) {
+    const base = aimedBaseOf(c.name);
+    const own = s.durations.map(() => new Texture());
+    animations[c.name] = base ? own.map((t, i) => (c.poses?.[i] === 'B' ? animations[base]![i]! : t)) : own;
+    clips[c.name] = { ...timing, aimDeg: c.deg, release: { frame: s.impact, atLu: c.at }, ...(base ? { aimOf: base } : {}) };
+  }
+  return { luPerUnit: 1, animations, clips, heightLu: 68, gait: 'biped' } as unknown as AtlasData;
+}
+
+/**
+ * The review's aim runs (`dip_*`, its probe's per-frame log): the shooter fires at the flyer every `everyMs` (attack
+ * variants in turn, each shot asking for the launch angle from the weapon as drawn, `render/aim.ts`), and every 30 fps
+ * frame the battle view leans it from the drawn weapon to the target (`leanFor`). Returns the clip each shot played, the
+ * miss of the drawn weapon against the shot's line at each aimed release (deg), the lowest lean where the base pose
+ * shows after an up-aimed shot (its base-pose frames and the gap between shots) and how many such frames, the lowest
+ * lean at an up-aimed release, and the largest step of the lean from one frame to the next.
+ */
+function runShooter(s: ShooterSpec, o: { variants: string[]; seconds?: number; everyMs?: number; impactMs?: number; hitAfterMs?: number; dieAtMs?: number }) {
+  const base = MANIFEST['unit.crossbowman'] ?? MANIFEST['unit.bonker'];
+  if (!base) throw new Error('no base entry');
+  const source = 'art/units/medieval/crossbowman.json';
+  const def: VisualDef = { ...base, source, heightLu: 68, events: { attack: { impactAt: s.impactAt } } };
+  const art = createArtProvider({ warn: () => {} });
+  const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
+  const sheetData = shooterSheet(s);
+  a.register(source, sheetData);
+  const v = a.createUnit({ key: 'unit.crossbowman', def, side: 0, teamPreset: 'default', seed: 3 }) as unknown as AimHooks;
+  v.setIdentity({ id: 2, seed: 3 });
+  v.setPose({ x: 100, y: 0, facing: 1, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'ranged' });
+  v.setGait({ speedLuPerS: 0 });
+  const max = v.aimInfo()!.maxLeanDeg;
+  const [tx, ty] = [s.target[0], -s.target[1]];
+  const dt = 1000 / 30;
+  // the sim's wind-up (the battle stretches the clip's hold to it: R5), the clip's own by default
+  const impactMs = o.impactMs ?? s.impactAt * s.durations.reduce((x, y) => x + y, 0);
+  const everyMs = o.everyMs ?? 1000;
+  const action = (): { name: string; anim: string; frames: readonly Texture[] } | null => (v as unknown as { action: { name: string; anim: string; frames: readonly Texture[] } | null }).action;
+  const out = { shots: [] as string[], misses: [] as number[], basePoseLow: Infinity, basePoseFrames: 0, releaseLow: Infinity, maxStep: 0, leanAtDeath: 0, deadBackMs: Infinity };
+  let shotAt = 0;
+  let hit = false;
+  let deadAt = -1;
+  let miss: number | null = null;
+  let upShot = false;
+  let prev = 0;
+  for (let f = 0; f < (o.seconds ?? 7) * 30; f++) {
+    if (deadAt < 0 && f * dt >= 200 + out.shots.length * everyMs) {
+      if (miss !== null) out.misses.push(miss);
+      miss = null;
+      const now = v.aimNow(0)!;
+      const line = lineDegXY(now.x, now.y, tx, ty, 1)!;
+      v.play('attack', { impactAtMs: impactMs, aimAt: aimWantDeg('direct', line), variant: o.variants[out.shots.length % o.variants.length] } as never);
+      out.shots.push(action()!.anim);
+      shotAt = f * dt;
+      hit = false;
+      const lvl = aimLevelOf(action()!.anim);
+      upShot = lvl === 'up45' || lvl === 'up70';
+    }
+    // a blow landing just after the release (the flyer shoots back), and a death
+    if (o.hitAfterMs !== undefined && !hit && deadAt < 0 && f * dt >= shotAt + impactMs + o.hitAfterMs) {
+      hit = true;
+      (v as unknown as { react(tier: string, dir: 1 | -1): void }).react('medium', -1);
+    }
+    if (o.dieAtMs !== undefined && deadAt < 0 && f * dt >= o.dieAtMs) {
+      deadAt = f * dt;
+      out.leanAtDeath = prev;
+      (v as unknown as { dieWith(o: { dir: 1 | -1; tier: string; heavy: boolean; lieMs: number; fadeMs: number }): void }).dieWith({ dir: -1, tier: 'kill', heavy: false, lieMs: 4000, fadeMs: 300 });
+    }
+    const now = v.aimNow(0)!;
+    const line = lineDegXY(now.x, now.y, tx, ty, 1);
+    if (deadAt < 0) v.aimLean(line === null ? 0 : leanFor('direct', line, now.drawnDeg, max));
+    v.update(dt);
+    const after = v.aimNow(0)!;
+    out.maxStep = Math.max(out.maxStep, Math.abs(after.leanDeg - prev));
+    prev = after.leanDeg;
+    if (deadAt >= 0) {
+      if (after.leanDeg >= -1 && out.deadBackMs === Infinity) out.deadBackMs = f * dt - deadAt;
+      continue;
+    }
+    const act = action();
+    const shot = act !== null && act.name === 'attack' ? act : null;
+    const aimedOf = shot ? aimedBaseOf(shot.anim) : null;
+    const i = shot ? shot.frames.indexOf(shown(v)) : -1;
+    const basePose = shot ? aimedOf !== null && shot.frames[i] === sheetData.animations[aimedOf]?.[i] : upShot;
+    if (basePose && upShot) {
+      out.basePoseFrames++;
+      out.basePoseLow = Math.min(out.basePoseLow, after.leanDeg);
+    }
+    if (shot && aimedOf !== null && i === s.impact) {
+      const at = lineDegXY(after.x, after.y, tx, ty, 1)!;
+      miss = Math.max(miss ?? 0, Math.abs(after.deg - at));
+      if (upShot) out.releaseLow = Math.min(out.releaseLow, after.leanDeg);
+    }
+  }
+  if (miss !== null) out.misses.push(miss);
+  return out;
+}
+
 describe('the atlas view plays the aimed clip of its variant (contract C2)', () => {
   it('a shot up at about 45 degrees plays attack_up45; its weapon angle and release are that clip\'s', () => {
     const v = view(sheet());
@@ -334,24 +528,47 @@ describe('the atlas view plays the aimed clip of its variant (contract C2)', () 
     expect(onScreen(plain)).toBe('attack_alt:0');
   });
 
-  it("an up-aimed shot drawn above its target never leans the weapon under the base pose, during the shot or after it (the W4 review's rifle dip)", () => {
-    const v = view(sheet());
-    const max = v.aimInfo()?.maxLeanDeg ?? 0;
-    expect(max).toBeGreaterThan(0);
-    // the target 31 degrees up: the base clip leaned up falls short, so the shot plays attack_up45 (drawn at 44.6)
-    v.play('attack', { impactAtMs: 300, aimAt: 31 } as never);
-    v.update(16);
-    expect(onScreen(v)).toBe('attack_up45:0');
-    // the battle view asks every frame for the lean from the drawn weapon to the target: about 14 down
-    let low = 0;
-    for (let t = 0; t < 1600; t += 16) {
-      const now = v.aimNow(0)!;
-      v.aimLean(leanFor('direct', 31, now.drawnDeg, max));
-      v.update(16);
-      low = Math.min(low, v.aimNow(0)!.leanDeg);
-    }
-    // the clip and the idle after it draw the base pose at its ends: a lean held down would dip it under level
-    expect(low).toBeGreaterThanOrEqual(-0.5);
+  it("W4 review S2: shot after shot at a flyer, the Rifleman stays on up45, leans into each shot so it leaves along the barrel, and stands up again with no dip", () => {
+    const r = runShooter(RIFLEMAN, { variants: ['attack', 'attack_b'] });
+    // one aimed level shot after shot (it swung between the base clip leaned up and up45 at a hovering target)
+    expect(r.shots.length).toBeGreaterThanOrEqual(6);
+    expect(r.shots.every((a) => aimLevelOf(a) === 'up45')).toBe(true);
+    // the drawn weapon and the shot's line at the release: within 8 degrees (20-27 with the one-way lean)
+    expect(r.misses.length).toBeGreaterThanOrEqual(r.shots.length - 1);
+    expect(Math.max(...r.misses)).toBeLessThanOrEqual(8);
+    // never a lean under level where the base pose shows after an up-aimed shot (the rifle dip), and no pop
+    expect(r.basePoseFrames).toBeGreaterThan(30);
+    expect(r.basePoseLow).toBeGreaterThanOrEqual(-1);
+    expect(r.maxStep).toBeLessThanOrEqual(6);
+    // it does lean into the shot: about 14 down at the release
+    expect(r.releaseLow).toBeLessThan(-10);
+  });
+
+  it('W4 review S2: in battle (the sim\'s long wind-up, a blow just after each release) the Rifleman stays on up45, hits its line and never shows its base pose leaned down', () => {
+    // the battle stretches the hold to the sim's wind-up (R5), and the flyer's shots land as each recovery starts: a
+    // blow may cut a recovery for the hit pose, but not while the body still leans against its clip's way
+    const r = runShooter(RIFLEMAN, { variants: ['attack', 'attack_b'], impactMs: 700, hitAfterMs: 70 });
+    expect(r.shots.every((a) => aimLevelOf(a) === 'up45')).toBe(true);
+    expect(Math.max(...r.misses)).toBeLessThanOrEqual(8);
+    expect(r.basePoseLow).toBeGreaterThanOrEqual(-1);
+    expect(r.maxStep).toBeLessThanOrEqual(6);
+  });
+
+  it('W4 review S2: a shooter killed while it leans into an up-aimed shot straightens as it falls (a lean its own way stays in the fall)', () => {
+    // killed in the hold of its third shot, leaned about 14 down
+    const r = runShooter(RIFLEMAN, { variants: ['attack', 'attack_b'], impactMs: 700, dieAtMs: 200 + 2000 + 500 });
+    expect(r.leanAtDeath).toBeLessThan(-10);
+    expect(r.deadBackMs).toBeLessThanOrEqual(150);
+    expect(r.maxStep).toBeLessThanOrEqual(6);
+  });
+
+  it('W4 review S2: the Ion Ranger, whose attack_b has no aimed clip, swings from attack_b leaned up into up45 leaned down at most 6 degrees a frame', () => {
+    const r = runShooter(ION, { variants: ['attack', 'attack_b'] });
+    expect(r.shots.filter((a) => a === 'attack_up45')).toHaveLength(Math.ceil(r.shots.length / 2));
+    expect(r.shots.filter((a) => a === 'attack_b')).toHaveLength(Math.floor(r.shots.length / 2));
+    expect(Math.max(...r.misses)).toBeLessThanOrEqual(8);
+    expect(r.basePoseLow).toBeGreaterThanOrEqual(-1);
+    expect(r.maxStep).toBeLessThanOrEqual(6);
   });
 
   it('the lean covers the residual: between shots the weapon counts as aimed as in the last (aimed) shot', () => {

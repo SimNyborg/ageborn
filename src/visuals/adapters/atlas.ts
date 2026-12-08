@@ -46,14 +46,14 @@ import { partSprite, PuffList, tintPartSprite } from './procedural/shared';
 import { aimedBulge, classicBulge } from '../effects/flight';
 import { leanPolicyOf, unitAimFor, type ClipAim, type LeanPolicy, type UnitAim } from '../unitAim';
 import { aimedBaseOf, aimedNamesOf, aimLevelOf, clipAimOf, pickAimedClip, type AimCandidate, type ClipRelease } from './atlasAim';
-import { aimedLean, aimLeanGoal, angleThroughBody, clampLean, LEAN_REDUCED_SHARE, stepLeanSpring, throughBody, type BodyXform, type LeanTiming, type SpringState } from './atlasAim';
+import { AIMED_LEAN_RETURN_MS, AIMED_LEAN_RETURN_REDUCED_MS, aimedLean, aimLeanGoal, angleThroughBody, clampLean, holdOwnWay, LEAN_MAX_RATE_DEG_S, LEAN_REDUCED_SHARE, stepLeanSpring, throughBody, type BodyXform, type LeanTiming, type SpringState } from './atlasAim';
 import { damageSlug } from '../damage/families';
 import type { BlowKind, DamageEmitter, DamageStepEvent } from '../damage/types';
 import { UnitDamage } from '../damage/unitDamage';
 import { trackerReach } from '../damage/trackers';
 import { AtlasBaseView } from './world/atlasBaseView';
 import { AtlasTurretView } from './world/atlasTurretView';
-import { isWorldSource, WorldAtlas, worldSourceAge } from './worldAtlas';
+import { isWorldSource, WorldAtlas, worldSourceAge, type LoadGate } from './worldAtlas';
 import { renderWorldPortrait } from './worldPortrait';
 import {
   ALT_ATTACK,
@@ -416,6 +416,11 @@ export interface AtlasOptions {
   lazyUnits?: boolean;
   /** The app's renderer: each loaded unit sheet is uploaded and its decoded CPU copy released (G7). */
   gpu?: GpuHooks;
+  /**
+   * The art provider's opening gate (W4 review S2-b): while a match's opening bases load, every sheet file asked for
+   * here (and every world sheet but those bases, `WorldAtlas`) waits for them, at most the gate's bound.
+   */
+  gate?: LoadGate;
 }
 
 /**
@@ -530,6 +535,7 @@ export class AtlasAdapter implements VisualAdapter {
     this.releaser = o.gpu ? new SheetReleaser(o.gpu) : null;
     if (this.releaser) this.releaser.onDequeued = (ts) => this.uploaded(ts);
     this.world = new WorldAtlas((s) => this.url(s));
+    this.world.gate = o.gate ?? null;
     this.main = sheetSet(o.hd === true);
     this.hdOnly = sheetSet(true);
     this.sd = sheetSet(false);
@@ -720,15 +726,19 @@ export class AtlasAdapter implements VisualAdapter {
 
   /**
    * Loads one sheet file for a set, which holds its URL from now on (until `dropUrl`), once any unload of that URL
-   * in flight is done.
+   * in flight is done, and once a match's opening bases are in (the provider's opening gate, W4 review S2-b: a
+   * battle's decks are 6-7 MB, its bases about 50 KB each, and on a slow link the bases landed last).
    */
   private loadFile(set: SheetSet, url: string): Promise<AtlasData> {
     const load = this.o.load ?? loadWithAssets;
     const holders = this.urlHolders.get(url) ?? new Set<SheetSet>();
     holders.add(set);
     this.urlHolders.set(url, holders);
-    const prior = this.urlUnloads.get(url);
-    return (prior ? prior.then(() => load(url)) : load(url)).then(
+    const go = (): Promise<AtlasData> => {
+      const prior = this.urlUnloads.get(url);
+      return prior ? prior.then(() => load(url)) : load(url);
+    };
+    return (this.o.gate ? this.o.gate.after(go) : go()).then(
       (d) => {
         const got = this.urlLoaded.get(url) ?? new Set<TextureSource>();
         if (d.source) got.add(d.source);
@@ -1839,6 +1849,66 @@ class AtlasUnitView implements UnitView {
     return b;
   }
 
+  /**
+   * Whether step `i` of the aimed attack `shot` shows one of its own aimed frames (contract C2; W4 review S2), not a
+   * frame of its base clip: an aimed variant reuses the base clip's frames where its weapon is not turned (the start of
+   * its wind-up, the end of its recovery), and those draw the base clip's pose.
+   */
+  private aimedFrame(shot: Track, i: number): boolean {
+    const base = aimedBaseOf(shot.anim);
+    if (base === null) return false;
+    const frames = this.sheet.animations[base];
+    return frames === undefined || shot.frames[i] !== frames[i];
+  }
+
+  /**
+   * Whether the attack `a` is an aimed clip whose lean as drawn still goes against its way by more than a degree (W4
+   * review S2: leaned into its shot). Its recovery then stays until the lean is back (no hit pose or walk cuts it, so its
+   * base pose never shows leaned the other way); the sim's next attack, a stun or a death still take over at once.
+   */
+  private leaningAgainst(a: Track): boolean {
+    const lvl = aimLevelOf(a.anim);
+    const x = this.aimTilt.x;
+    return lvl !== '' && Math.abs(x) > 1 && aimedLean(lvl, x) !== x;
+  }
+
+  /** An attack's release step: its impact step (the clip's own when it plays without the sim's timing), else none. */
+  private releaseStep(shot: Track): number {
+    const meta = this.sheet.clips[shot.anim];
+    return shot.impactStep ?? meta?.impactStep ?? meta?.impactFrame ?? Infinity;
+  }
+
+  /** The aimed shot `aimedLeanEnd` last worked out, and its answer. */
+  private leanEndOf: Track | null = null;
+  private leanEndMs = 0;
+
+  /**
+   * Until when (ms into the track) the aimed shot `shot` may lean against its own way (W4 review S2): its release and
+   * the frames after it while its weapon is still up, until the spring's time to stand up again
+   * (`AIMED_LEAN_RETURN_MS`) before the base clip's first frame after the release (or the clip's end), so the base pose
+   * never shows leaned the other way. Worked out once per shot (its timeline is fixed when it starts).
+   */
+  private aimedLeanEnd(shot: Track): number {
+    if (this.leanEndOf === shot) return this.leanEndMs;
+    const base = aimedBaseOf(shot.anim);
+    const own = base !== null ? this.sheet.animations[base] : undefined;
+    const release = this.releaseStep(shot);
+    const total = shot.steps.reduce((a, b) => a + b, 0);
+    const segs = shot.timeline ?? shot.steps.map((ms, step) => ({ step, ms: total > 0 ? (ms * shot.durationMs) / total : ms }));
+    let at = 0;
+    let end = shot.durationMs;
+    for (const s of segs) {
+      if (s.step > release && own !== undefined && shot.frames[s.step] === own[s.step]) {
+        end = at;
+        break;
+      }
+      at += s.ms;
+    }
+    this.leanEndOf = shot;
+    this.leanEndMs = end - (this.reduceMotion ? AIMED_LEAN_RETURN_REDUCED_MS : AIMED_LEAN_RETURN_MS);
+    return this.leanEndMs;
+  }
+
   /** Where the attack playing now is in its timeline, for the lean's anticipation; null between attacks. */
   private leanTiming(): LeanTiming | null {
     const a = this.action;
@@ -1994,7 +2064,8 @@ class AtlasUnitView implements UnitView {
     const hasHit = (this.sheet.animations[hitAnim]?.length ?? 0) >= 2;
     const a = this.action;
     if (a && (isAttackAnim(a.anim) || a.name === 'attack' || a.name === 'ability')) {
-      if (a.t < a.releaseMs) return;
+      // (an aimed shot leaning against its clip's way keeps its recovery until the lean is back: W4 review S2)
+      if (a.t < a.releaseMs || this.leaningAgainst(a)) return;
       // the recovery gives way to the hit: the attack ends here and the hit pose bridges to the idle
       this.action = null;
       this.actionMuzzle = null;
@@ -2256,7 +2327,7 @@ class AtlasUnitView implements UnitView {
     if (clip === 'hit' && this.isMoving()) return;
     // a hit never cuts an attack (or the riders' attack_alt) before its impact hold has shown; the
     // battle view guards the body attack, this guards attack_alt too (it sets no one-shot timer there)
-    if (clip === 'hit' && this.action && isAttackAnim(this.action.anim) && this.action.t < this.action.releaseMs) return;
+    if (clip === 'hit' && this.action && isAttackAnim(this.action.anim) && (this.action.t < this.action.releaseMs || this.leaningAgainst(this.action))) return;
     const loops = LOOP_CLIPS.has(clip);
     let opts = o;
     if (clip === 'walk') {
@@ -2511,8 +2582,9 @@ class AtlasUnitView implements UnitView {
         if (this.action.name === ALT_ATTACK && this.isMoving()) this.action = null;
         else if (!this.action.hold && !this.action.loop && this.action.t >= this.action.durationMs) this.action = null;
         // review M1: once a target dies the sim walks the unit on; the follow-through gives way to
-        // the walk after the impact hold instead of sliding down the lane
-        else if (!this.dead && this.action.t >= this.action.releaseMs && this.isMoving()) this.action = null;
+        // the walk after the impact hold instead of sliding down the lane (an aimed shot once its lean is back its own
+        // way, W4 review S2: `leaningAgainst`)
+        else if (!this.dead && this.action.t >= this.action.releaseMs && this.isMoving() && !this.leaningAgainst(this.action)) this.action = null;
       }
       this.startLateAlt();
       this.updateRetreat(animDt);
@@ -2563,13 +2635,38 @@ class AtlasUnitView implements UnitView {
       this.lean = easeExp(this.lean, leanTo, animDt, LEAN_TAU_MS);
       // item 44: the aim lean toward the target (a turn of the front up is counter-clockwise for a right-facing unit),
       // held while the battle view aims; a stun stands the body up, a death keeps the lean in the fall
-      if (this.dead) this.aimTilt.v = 0;
-      else {
-        // an aimed clip's lean only goes its own way (`aimedLean`): the clip playing, else the last shot's, whose hold
-        // the gap between shots keeps (the W4 review's rifle dip)
-        const leanClip = this.action !== null && this.action.name === 'attack' ? this.action.anim : this.lastAttackAnim;
-        const aimWant = this.stunned ? 0 : aimedLean(leanClip ? aimLevelOf(leanClip) : '', clampLean(this.aimWant, this.leanPolicy.maxDeg, this.reduceMotion));
-        stepLeanSpring(this.aimTilt, aimLeanGoal(aimWant, this.aimFromUpright, this.leanTiming(), this.reduceMotion), animDt, this.reduceMotion);
+      if (this.dead) {
+        // a death keeps the lean in the fall; one against the last aimed clip's way (the body leaned into an up- or
+        // down-aimed shot) eases back to that way instead, as the clip's recovery would have (W4 review S2)
+        const lvl = this.lastAttackAnim ? aimLevelOf(this.lastAttackAnim) : '';
+        const back = aimedLean(lvl, this.aimTilt.x);
+        if (back !== this.aimTilt.x) stepLeanSpring(this.aimTilt, back, animDt, this.reduceMotion, LEAN_MAX_RATE_DEG_S);
+        else this.aimTilt.v = 0;
+      } else {
+        // an aimed clip (the clip playing, else the last shot's, whose hold the gap between shots keeps) leans either
+        // way on its aimed frames, through its release while its weapon is up (`aimedLeanEnd`), so the shot leaves
+        // along the drawn weapon, and only its own way (`aimedLean`) where it draws the base clip's pose, late in its
+        // recovery and between shots (W4 review S2; the rifle dip): the spring eases between them, so the body settles
+        // into the aim while the weapon swings up and stands up again in the recovery. A lean against the clip's way
+        // turns at most `LEAN_MAX_RATE_DEG_S`.
+        const shot = this.action !== null && this.action.name === 'attack' ? this.action : null;
+        const leanClip = shot ? shot.anim : this.lastAttackAnim;
+        const level = leanClip ? aimLevelOf(leanClip) : '';
+        const want = this.stunned ? 0 : clampLean(this.aimWant, this.leanPolicy.maxDeg, this.reduceMotion);
+        const own = aimedLean(level, want);
+        let aimWant = own;
+        // on its base clip's frames after its release the lean as drawn holds its way (`holdOwnWay`: what a recovery
+        // too short for the spring would leave over); a shot cut short (a stun, a walk on) eases back instead
+        let hold = false;
+        if (shot && level !== '') {
+          const i = stepOf(shot);
+          const aimed = this.aimedFrame(shot, i);
+          if (aimed && shot.t <= this.aimedLeanEnd(shot)) aimWant = want;
+          else if (!aimed && i > this.releaseStep(shot)) hold = true;
+        }
+        const rate = shot && own !== want ? LEAN_MAX_RATE_DEG_S : Infinity;
+        stepLeanSpring(this.aimTilt, aimLeanGoal(aimWant, this.aimFromUpright, this.leanTiming(), this.reduceMotion), animDt, this.reduceMotion, rate);
+        if (hold) holdOwnWay(this.aimTilt, level);
       }
       let rot = this.lean - (this.aimTilt.x * Math.PI) / 180;
       // item 40: a sputtering flyer flies nose down (clockwise for a unit facing right)
