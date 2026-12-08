@@ -1425,3 +1425,39 @@ on the desktop.
 One live check is not yet valid: the live menu's Retreat "before the start" landed on tick 10, because my three clicks
 (menu, Retreat, confirm) took 2.2 s and the countdown ended first. A re-run with a longer pre-start wait is queued
 (batch P2).
+
+#### The damage kit's bake: Restart, and the frames through the opening (batch Q1, 18:59-19:04 UTC, inside `quiet.sh`)
+
+`frames5.mjs` restart mode: a cold page (CPU 4x from the boot, no network throttle, a veteran-free save past
+onboarding), a Quick Battle (`standard.medieval`), then three Restarts the Restart button's way
+(`controller.quickBattle`), each after 5 s of battle; every animation frame on the page's clock, with the route, the
+session's status, the countdown, the controller's art wait and the kit's state. After (5cc82ca) against the build
+before the kit fix (fdc94dd), alternating; phone x2 and desktop x1 each. Table `S/review/j5/bin/ftable5.py`; data
+`S/review/j5/runs/frames/restart_*`.
+
+| Build | Viewport | Kit baked (s after the first ask) | First battle: art in / clock | Restarts (3 a run): art in / clock running | Restarts' countdown: first frame (ms) |
+|---|---|---|---|---|---|
+| before the fix | phone (2 runs) | 33.9, 35.3 | 3.17-3.53 / 5.66-6.01 | 2.12-2.30 / 4.46-4.84 | 200-300 (in the art wait) |
+| after | phone (2 runs) | 4.3, 5.6 | 4.56-4.76 / 7.13-7.35 | **0.00 / 2.49-2.81** | **217-333** (2.2-3x the countdown's median) |
+| before the fix | desktop | 38.2 | 4.15 / 6.81 | 2.04-2.22 / 4.86-5.07 | 400-450 (in the art wait) |
+| after | desktop | 3.5 | 4.87 / 7.50 | **0.00 / 2.73-3.36** | **417-517** (about 2x) |
+
+- **A Restart opens about 2 s sooner, as RUNTIME measured:** its art is in on its first frame (the decks are resident,
+  the kit is baked) and its clock runs 2.5-3.4 s after the ask, against 4.5-5.1 s before the fix (every one of them
+  the 2 s damage bound). The kit is baked 3.5-5.6 s after the first ask (before: only in the third Restart, 34-38 s).
+- **But the time it saved was hiding the new view's settling.** In both builds a restarted view's first drawn frame
+  takes 200-517 ms (its set-up), and its frames stay at 1.8-3x the battle's steady median for its first 4.4-6.6 s
+  (desktop: about 200 ms frames, 5 fps, against 67-83 ms in battle; phone 100-180 ms against 33-50). Before the fix
+  that period fell in the 2 s art wait and the countdown, and the battle started just as it ended. Now the countdown
+  starts on the set-up frame (a 0.2-0.5 s stall on "3" in 5 of 6 Restarts, none before), and the heavy frames run
+  through the countdown into the battle's first 2-3 s (desktop: 200-267 ms frames for its first 1.4-2.5 s; before,
+  none of 150 ms or more in any Restart's first 5 s).
+- **The first battle of a cold page** has no new countdown hitch (countdown frames over twice its median: 1 of 17-24 a
+  run, before and after alike). Its art came in later after the fix in these runs (4.56-4.87 s against 3.17-4.15 s);
+  a controlled A/B of the first battle with the view's art pieces recorded is queued (batch Q3) to find out why.
+
+#### The boot spec (19:04-19:05 UTC, my own `e2e` lock)
+
+`boot.spec.ts` on my production build (previewed on 8170, Chromium at `/opt/pw-browsers/chromium`, 1 worker): **5 of 5
+pass** (the Quick Battle dev route in 6.1 s), then its Quick Battle route 4 more times on its own: **4 of 4** (6.4-6.9 s).
+The spec is unchanged since 211e7aa: it passes because the flow is right, not by waiting.
