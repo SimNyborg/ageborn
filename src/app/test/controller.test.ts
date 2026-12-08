@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { UtilityController } from '@/ai';
 import type { FakeAudio } from '@/contracts/fakes/audio';
 import { FixedClock } from '@/contracts/fakes/clock';
-import { AppController, ART_WAIT_MS, COUNTDOWN_STEP_MS, QUICK_BATTLE_GENERAL } from '../controller';
+import { AppController, ART_WAIT_MS, COUNTDOWN_FIGHT_MS, COUNTDOWN_LATE_MS, COUNTDOWN_STEP_MS, QUICK_BATTLE_GENERAL } from '../controller';
 import { difficultyTier } from '../matchSetup';
 import { buildServices, DEFAULT_CHOICE } from '../services';
-import { settle, slowArt, slowScreen } from './helpers';
+import { ManualScheduler, settle, slowArt, slowScreen } from './helpers';
 
 /** The controller's own flow without meta and save (the meta screens are tested in metaUi.test.ts). */
 const NO_META = { ...DEFAULT_CHOICE, save: 'memory', meta: 'none' } as const;
@@ -447,5 +447,113 @@ describe('AppController: the countdown starts once the battle screen is on scree
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('AppController: the countdown steps on the battle\'s frames (review job 5 S2 a)', () => {
+  /**
+   * A Quick Battle with its countdown on a frame scheduler the test drives (`frame(ms)`): the view draws its first
+   * frames, then the countdown runs; returns the frame times at which each number was first seen.
+   */
+  async function framed() {
+    const services = await buildServices({ choice: NO_META, clock: new FixedClock() });
+    const screen = slowScreen();
+    const sched = new ManualScheduler();
+    const c = new AppController(services, { save: null, countdown: true, delay: async () => undefined, createView: screen.view, scheduler: sched });
+    const b = c.quickBattle('short');
+    const seen: { t: number; cd: number; status: string }[] = [];
+    let last = -1;
+    /** Notes a changed number at the frame clock's time. */
+    const note = (): void => {
+      const cd = b.countdown.peek();
+      if (cd !== last) seen.push({ t: sched.now(), cd, status: b.session.status.peek() });
+      last = cd;
+    };
+    const frame = (ms: number): void => {
+      sched.frame(ms);
+      note();
+    };
+    /** The view's first frames are drawn: the countdown starts ("3"). */
+    const shown = async (): Promise<void> => {
+      screen.drawn();
+      await settle();
+      note();
+    };
+    return { c, b, sched, frame, shown, seen };
+  }
+
+  it('each number changes on the frame nearest its time, so heavy frames do not lengthen it', async () => {
+    const { c, frame, shown, seen } = await framed();
+    frame(250);
+    await shown();
+    // "3" was set in the frame that began at 250 ms; frames of 250 ms from there
+    for (let i = 0; i < 16; i++) frame(250);
+    const at = (cd: number) => seen.find((x) => x.cd === cd)?.t;
+    expect(at(2)! - 250).toBe(750); // due at 700: the frame at 750 is nearer than the one at 500
+    expect(at(1)! - 250).toBe(1500); // due at 1400
+    expect(at(0)! - 250).toBe(2000); // due at 2100: 2000 and 2250 are as near, the earlier frame takes it
+    expect(seen.find((x) => x.cd === 0)?.status).toBe('running');
+    expect(at(-1)! - 250).toBe(2750); // "Fight!" stays 650 ms: due at 2750
+    c.dispose();
+  });
+
+  it('at 60 fps each number shows its time to the frame', async () => {
+    const { c, frame, shown, seen } = await framed();
+    frame(1000 / 60);
+    await shown();
+    const t0 = 1000 / 60;
+    for (let i = 0; i < 200; i++) frame(1000 / 60);
+    const at = (cd: number) => seen.find((x) => x.cd === cd)!.t - t0;
+    expect(Math.abs(at(2) - COUNTDOWN_STEP_MS)).toBeLessThanOrEqual(1000 / 120 + 0.01);
+    expect(Math.abs(at(1) - 2 * COUNTDOWN_STEP_MS)).toBeLessThanOrEqual(1000 / 120 + 0.01);
+    expect(Math.abs(at(0) - 3 * COUNTDOWN_STEP_MS)).toBeLessThanOrEqual(1000 / 120 + 0.01);
+    expect(Math.abs(at(-1) - (3 * COUNTDOWN_STEP_MS + COUNTDOWN_FIGHT_MS))).toBeLessThanOrEqual(1000 / 120 + 0.01);
+    c.dispose();
+  });
+
+  it('takes one step a frame: a long frame never skips a number', async () => {
+    const { c, frame, shown, seen } = await framed();
+    frame(100);
+    await shown();
+    frame(2000);
+    expect(seen.map((x) => x.cd)).toEqual([3, 2]);
+    frame(100);
+    frame(100);
+    expect(seen.map((x) => x.cd)).toEqual([3, 2, 1, 0]);
+    c.dispose();
+  });
+
+  it('a timer takes a step when no frame does (a hidden page draws none)', async () => {
+    vi.useFakeTimers();
+    try {
+      const { c, b, frame, shown } = await framed();
+      frame(100);
+      await shown();
+      expect(b.countdown.value).toBe(3);
+      await vi.advanceTimersByTimeAsync(COUNTDOWN_STEP_MS + COUNTDOWN_LATE_MS - 10);
+      expect(b.countdown.value).toBe(3);
+      await vi.advanceTimersByTimeAsync(20);
+      expect(b.countdown.value).toBe(2);
+      await vi.advanceTimersByTimeAsync(2 * (COUNTDOWN_STEP_MS + COUNTDOWN_LATE_MS));
+      expect(b.countdown.value).toBe(0);
+      expect(b.session.status.value).toBe('running');
+      c.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a pause during the countdown ends it: later frames step nothing', async () => {
+    const { c, b, frame, shown, seen } = await framed();
+    frame(100);
+    await shown();
+    frame(100);
+    c.pauseBattle(b);
+    expect(b.countdown.value).toBe(-1);
+    expect(b.session.status.value).toBe('paused');
+    for (let i = 0; i < 40; i++) frame(100);
+    expect(seen.map((x) => x.cd)).toEqual([3, -1]);
+    expect(b.session.status.value).toBe('paused');
+    c.dispose();
   });
 });

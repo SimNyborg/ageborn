@@ -301,6 +301,9 @@ export class BattleSessionImpl implements BattleSession {
   private readonly frameListeners = new Set<(nowMs: number) => void>();
   /** The frame clock when there is no scheduler (tests and headless tools): the sum of `advance` calls. */
   private manualNow = 0;
+  /** The scheduler's last frame: when it began and its interval (`frameTiming`); null without a scheduler. */
+  private frameStartAt: number | null = null;
+  private frameIntervalMs = 0;
   /** Game time a live match still has to catch up (ms). */
   private owedGameMs = 0;
   /** The size of the catch-up in progress (game ms), for its progress. */
@@ -527,6 +530,14 @@ export class BattleSessionImpl implements BattleSession {
   /** The frame clock (ms): the scheduler's, or the sum of `advance` calls when driven by hand. */
   now(): number {
     return this.scheduler ? this.scheduler.now() : this.manualNow;
+  }
+
+  /**
+   * The frame being drawn (or the last one): when it began on the scheduler's clock and the interval since the frame
+   * before it (ms); null when the session is driven by hand (no scheduler). The app's countdown steps on frames by it.
+   */
+  get frameTiming(): { at: number; ms: number } | null {
+    return this.frameStartAt === null ? null : { at: this.frameStartAt, ms: this.frameIntervalMs };
   }
 
   /** Counts the pauses a live match turned into menu requests (P, the back button); the HUD opens its menu. */
@@ -764,6 +775,8 @@ export class BattleSessionImpl implements BattleSession {
       if (this.statusSig.peek() === 'disposed') return;
       const frameMs = this.lastFrameAt === null ? 0 : now - this.lastFrameAt;
       this.lastFrameAt = now;
+      this.frameIntervalMs = this.frameStartAt === null ? 0 : now - this.frameStartAt;
+      this.frameStartAt = now;
       this.advance(frameMs);
       this.frame = sch.request(loop);
     };

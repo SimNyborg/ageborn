@@ -54,6 +54,11 @@ export const END_DELAY_MS = 2500;
 export const COUNTDOWN_STEP_MS = 700;
 /** How long "Fight!" stays after the battle has started. */
 export const COUNTDOWN_FIGHT_MS = 650;
+/**
+ * The countdown steps on the battle's frames; if none takes a step this long after it is due (a hidden page draws no
+ * frames), a timer takes it.
+ */
+export const COUNTDOWN_LATE_MS = 400;
 
 /**
  * The longest a battle waits for its decks' unit sheets before its clock starts anyway (G7: they load
@@ -104,6 +109,8 @@ export class AppController {
   /** The difficulty of the last title Quick Battle, for "Play again". */
   private lastQuickDifficulty: Difficulty | undefined;
   private countdownTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The countdown's frame listener on the battle's session (`runCountdown`), or null. */
+  private countdownFrames: (() => void) | null = null;
   /** The battle on screen whose clock waits for its decks' unit sheets (G7), or null. */
   private waitingForArt: BattleHandle | null = null;
   /** The battle on screen whose countdown (or clock) waits for its view's first frames (`BattleSession.shown`), or null. */
@@ -262,34 +269,71 @@ export class AppController {
    * "3-2-1 Fight!" (audit #21): the sim waits in 'ready' (no ticks, no commands) while the numbers
    * show, so nobody is hit while still reading the screen. `countdown` goes 3, 2, 1, 0 ("Fight!",
    * the battle is running), then -1 (hidden).
+   *
+   * Each step is due `COUNTDOWN_STEP_MS` after the one before, counted from the frame "3" is set in, and lands on the
+   * frame nearest its time, one step a frame (review job 5 S2 a): a timer's step waits for the main thread and then
+   * for the frame after it, so on a slow device each number showed about a frame longer than its time, and the more so
+   * the heavier the frames, which made "3" (the battle's first, heaviest frames) longer than "1". A frame-driven step
+   * has no such bias. A session driven by hand (no scheduler: tests, headless tools) steps on timers, as before; and a
+   * timer still steps if frames stop coming (a hidden page), `COUNTDOWN_LATE_MS` after the step's gap.
    */
   private runCountdown(battle: BattleHandle): void {
     this.clearCountdown();
     const cd = battle.countdown;
+    const s = battle.session;
     cd.value = 3;
-    const step = (): void => {
+    // when "2", "1", "Fight!" (the battle starts) and the end are due, in ms from "3"
+    const due = [COUNTDOWN_STEP_MS, 2 * COUNTDOWN_STEP_MS, 3 * COUNTDOWN_STEP_MS, 3 * COUNTDOWN_STEP_MS + COUNTDOWN_FIGHT_MS];
+    let k = 0;
+    /** The next step; false once the countdown is over or its battle has gone. */
+    const step = (): boolean => {
       const r = this.routeSig.peek();
-      if (r.id !== 'battle' || r.battle !== battle) return;
-      if (cd.peek() > 1) {
-        cd.value = cd.peek() - 1;
-        this.countdownTimer = setTimeout(step, COUNTDOWN_STEP_MS);
-        return;
-      }
-      if (cd.peek() === 1) {
+      // the battle has gone (its countdown was cleared with it; a stale step changes nothing)
+      if (r.id !== 'battle' || r.battle !== battle) return false;
+      if (k < 2) cd.value = 2 - k;
+      else if (k === 2) {
         cd.value = 0;
         battle.session.start();
-        this.countdownTimer = setTimeout(step, COUNTDOWN_FIGHT_MS);
-        return;
-      }
-      cd.value = -1;
-      this.countdownTimer = null;
+      } else cd.value = -1;
+      k += 1;
+      if (k < due.length) return true;
+      this.clearCountdown();
+      return false;
     };
-    this.countdownTimer = setTimeout(step, COUNTDOWN_STEP_MS);
+    const t0 = s.frameTiming?.at ?? null;
+    if (t0 === null) {
+      const next = (): void => {
+        if (step()) this.countdownTimer = setTimeout(next, (due[k] ?? 0) - (due[k - 1] ?? 0));
+      };
+      this.countdownTimer = setTimeout(next, due[0] ?? 0);
+      return;
+    }
+    // the backstop: with no frame (frames stopped), a timer takes the next step its gap plus `COUNTDOWN_LATE_MS` after
+    // this one
+    const late = (): void => {
+      if (this.countdownTimer !== null) clearTimeout(this.countdownTimer);
+      this.countdownTimer = setTimeout(
+        () => {
+          this.countdownTimer = null;
+          if (step()) late();
+        },
+        (due[k] ?? 0) - (due[k - 1] ?? 0) + COUNTDOWN_LATE_MS,
+      );
+    };
+    this.countdownFrames = s.onFrame(() => {
+      const f = s.frameTiming;
+      // this frame is nearer the step's time than the next one (about one more interval away) would be
+      if (!f || f.at - t0 + f.ms / 2 < (due[k] ?? Infinity)) return;
+      if (step()) late();
+    });
+    late();
   }
 
   private clearCountdown(): void {
     if (this.countdownTimer !== null) clearTimeout(this.countdownTimer);
     this.countdownTimer = null;
+    this.countdownFrames?.();
+    this.countdownFrames = null;
   }
 
   /** Ends a running countdown at once and starts the battle (pause button, dev fast-forward). */
