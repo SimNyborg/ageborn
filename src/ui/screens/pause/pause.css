@@ -20,7 +20,8 @@
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  width: min(600px, 100%);
+  /* wide enough for a Skirmish's four buttons (Retreat, Quit battle, Settings, Resume) on a phone; larger below */
+  width: min(660px, 100%);
   max-height: 100%;
   border: 1px solid rgba(107, 120, 144, 0.45);
   border-radius: var(--ui-r-xl);
@@ -64,6 +65,27 @@
   padding-left: var(--ui-s5);
   padding-right: var(--ui-s4);
   background: rgba(15, 18, 24, 0.6);
+  /* a safety net: if the buttons ever outgrow the card (longer labels in a later language), the bar wraps to a
+     second row instead of letting one button cover another */
+  flex-wrap: wrap;
+  row-gap: var(--ui-s2);
+}
+/* on a wrapped bar Resume keeps the bottom-right corner (on one row the spacer takes the free space first) */
+.pause .ui-actionbar__primary {
+  margin-left: auto;
+}
+/* The buttons are taller and wider at the regular and large sizes than on phones, so the card grows with them: in a
+   Skirmish (Retreat, Quit battle, Settings, Resume) the 600 px card let Settings cover Quit battle at 1280 x 720, and
+   the row overflowed by about 25 px on a phone. */
+@container ui-root (min-height: 481px) {
+  .pause__panel {
+    width: min(720px, 100%);
+  }
+}
+@container ui-root (min-height: 800px) {
+  .pause__panel {
+    width: min(900px, 100%);
+  }
 }
 /* Retreat sits at the far left, at least 24 px from Resume (UA-21). */
 .pause .ui-actionbar__spacer {
