@@ -8,15 +8,17 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 - Started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
   `S` = `/tmp/claude-0/s/448263306536/scratchpad`. Scratch and evidence: `S/runtime/` (not committed).
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
-- Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd and cbfd24e (work in progress), then the
-  milestone commit with this report (the refinements after the browser runs; the loader as measured).
-- 11:10 UTC: all three measured and accepted (numbers below). Open: the cards' portraits on a slow link (a request to
-  the orchestrator for `atlasPortrait.ts`), the Rifleman's 5 death frames (explained in the aim section).
-- Next: the e2e specs under the e2e lock (`S/runtime/bin/run-e2e.sh` through `S/runtime/bin/e2e_lock.sh`), the full
-  unit suite, the last commit.
+- Commits: abee586 (S1-a), ac3152f (S2-b), c0cd3cb (the aim), 057facd and cbfd24e (work in progress), d8739c2 (the
+  measured milestone: merge this one), then this report's last numbers.
+- 11:25 UTC: job 1 done. All three measured and accepted (numbers below). Checks on d8739c2: render, visuals and
+  integrity suites (91 files, 4376 tests) and the full unit suite (349 files, 8368 tests) pass; typecheck and lint
+  clean; e2e under the e2e lock (memory, onboarding, modes, live, flows, boot, forts; production build of the branch,
+  Chromium): 36 passed; the memory spec's wars peak at 435-458 MB, no base, turret or unit stand-in.
+- Open: the cards' portraits on a slow link (a one-line change in `atlasPortrait.ts`, asked of the orchestrator at
+  10:58, not answered); the Rifleman's 5 death frames in `dipstats.py` (explained in the aim section).
 - Evidence: opening runs `S/runtime/fix2/*/summary.json` (+ `responses.json`, `samples.json`, `shot_*.jpg`; tables by
   `S/runtime/bin/s2b_table.py`, `s2b_kinds.py`), aim runs `S/runtime/frames/*_s3/aim.json` (numbers by
-  `S/runtime/bin/aim_report.py`, `stepinfo.py`, `aim_compare.py`), boards `S/runtime/boards/`.
+  `S/runtime/bin/aim_report.py`, `stepinfo.py`, `aim_compare.py`), boards `S/runtime/boards/`, logs `S/runtime/logs/`.
 
 ## S1-a: bound the empty base slot
 
@@ -164,7 +166,7 @@ alternating; 9183c2c had the dip (122 Rifleman base-pose frames under -1, 40 Ion
 - **The Rifleman's death**: `dipstats.py` counts every frame that is not an aimed clip's interior as a base-pose frame,
   the die clip's too, and reports 5 frames under -1 (167 ms) in dip_rifle and aimgs_rifle: the Rifleman is killed
   during its up45 wind-up while leaning 13.9 down into the shot, the killing blow's hitstop holds 2 frames, then the
-  lean eases upright at 5.5, 4.0 and 1.8 degrees a frame (upright 167 ms after the blow; c0cd3cb froze it for the
+  lean eases upright at 2.2, 5.5, 4.0 and 1.8 degrees a frame (above -1 167 ms after the blow; c0cd3cb froze it for the
   whole 88-frame fall). Zero frames would take a 14-degree snap inside the hitstop, against the 6-degree step bound,
   so I kept the ease. No base-pose frame as the brief names them (an aimed clip's first and last frame, the gap
   between shots) is under 0 in any run.
@@ -173,6 +175,6 @@ alternating; 9183c2c had the dip (122 Rifleman base-pose frames under -1, 40 Ion
   where it stepped 10.4 degrees a frame), now eased at 5.7-6.0 degrees a frame. 97eb915 had half that swing because
   its up45 never leaned down, at the cost of missing by 20-26 degrees. Ending the swing takes an up45 attack_b (art)
   or a variant choice that prefers the aimed clip when the target is high (render, not mine); not in this job.
-- **Nit, the haze interim: not done.** With the bases first, the slot is empty at most until the base's fade-in on the
-  battle view's first frames (the base is drawn on its first frame in every run measured), and a stand-in covers any
-  longer wait after 1.5 s; a haze shown for a few frames would read as a flicker.
+- **Nit, the haze interim: not done.** With the bases first, the bases fade in with the battle view's first frames in every
+  slow run measured, and a stand-in covers any longer wait after 1.5 s; a haze shown for a few frames would read as a
+  flicker.
