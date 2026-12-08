@@ -16,6 +16,7 @@
  */
 import type { ArtProvider, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, UnitDef, UnitView } from '@/contracts';
 import { Graphics, type Container } from 'pixi.js';
+import { formationRows, shellLayout, type ShellRole } from './depth';
 import { facingOf, gateX } from './layout';
 
 // ---------------------------------------------------------------------------------------------
@@ -100,7 +101,10 @@ const AGE_SHIELD: Readonly<Record<string, SigMat>> = { stone: 'hide', bronze: 'b
 type Ability<K extends UnitDef['abilities'][number]['kind']> = Extract<UnitDef['abilities'][number], { kind: K }>;
 
 export function abilityOf<K extends UnitDef['abilities'][number]['kind']>(def: UnitDef | undefined, kind: K): Ability<K> | undefined {
-  return def?.abilities.find((a): a is Ability<K> => a.kind === kind);
+  // a plain loop: the overlay asks for every unit every frame (no closure per call)
+  if (!def) return undefined;
+  for (const a of def.abilities) if (a.kind === kind) return a as Ability<K>;
+  return undefined;
 }
 
 /** A War Cry crier (A18.17.3): a drop-1 signature, or a periodic aura that gives statuses. Live content has neither. */
@@ -180,6 +184,8 @@ export class SignatureState {
   /** Units knocked back by a shove this batch (their knockback is drawn as a slide). */
   readonly shoved = new Set<number>();
   private readonly swings = new Map<number, SigSwing>();
+  private readonly memberOf = new Map<number, SigFormation>();
+  private indexed = -1;
   private nextKey = 1;
   /** Bumped on every change of formations or charging (the overlay refreshes poses then). */
   version = 0;
@@ -233,10 +239,14 @@ export class SignatureState {
     return gone;
   }
 
-  /** The formation a unit stands in now, or null. */
+  /** The formation a unit stands in now, or null (an index rebuilt on a change: the view asks for every unit a frame). */
   formationOf(id: number): SigFormation | null {
-    for (const f of this.formations.values()) if (f.ids.includes(id)) return f;
-    return null;
+    if (this.indexed !== this.version) {
+      this.indexed = this.version;
+      this.memberOf.clear();
+      for (const f of this.formations.values()) for (const m of f.ids) this.memberOf.set(m, f);
+    }
+    return this.memberOf.get(id) ?? null;
   }
 
   shell(id: number, phase: TestudoPhase, tick: number): void {
@@ -284,6 +294,8 @@ export interface SigUnit {
   readonly id: number;
   readonly side: Side;
   readonly def: UnitDef | undefined;
+  /** The interpolated sim x (lu): the staging works from it. */
+  readonly x: number;
   /** The drawn x and depth row (world lu). */
   readonly drawX: number;
   readonly y: number;
@@ -355,11 +367,18 @@ export class SignatureOverlay {
   private readonly shown = new Map<number, Shown>();
   private readonly leaving: EffectView[] = [];
   /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
-  private readonly poseSent = new Map<number, string>();
+  private readonly poseSent = new Map<number, { stand: string | null; move: string | null }>();
   /** The game ms each charging unit last re-emitted its trail. */
   private readonly trailAt = new Map<number, number>();
   /** The charge lean each view without a `charge` clip shows now (degrees, eased). */
   private readonly lean = new Map<number, number>();
+  /** Each legionary's gather into its shell: the eased weight (0..1) and the full offset (lu). */
+  private readonly gathers = new Map<number, { k: number; lu: number }>();
+  /** Each legionary's role in its shell, this frame. */
+  private readonly roles = new Map<number, ShellRole>();
+  /** The shell phase each legionary's view last showed (its lock and break play on a change). */
+  private readonly shellShown = new Map<number, TestudoPhase>();
+  private readonly duelIds = new Set<number>();
   private clockMs = 0;
   private marchPx = 0;
 
@@ -421,6 +440,66 @@ export class SignatureOverlay {
     return this.state.charging.has(id);
   }
 
+  /**
+   * The formations' staging, after the contact staging each frame (A18.17.5, item 45 4.1; view only): linked members in
+   * neighbouring depth rows, a testudo group in its two rows with each legionary's role, and the gather of the closed
+   * legionaries toward their group's centre (eased in over the lock's `closeMs`, out over the break's `openMs`).
+   * `rows` are the staging's target rows (changed in place); a unit in a `duels` pair keeps its row.
+   */
+  stage(rows: Map<number, number>, duels: readonly { a: number; b: number }[], gameDt: number): void {
+    if (this.state.formations.size === 0 && this.gathers.size === 0) {
+      this.roles.clear();
+      return;
+    }
+    this.duelIds.clear();
+    for (const d of duels) {
+      this.duelIds.add(d.a);
+      this.duelIds.add(d.b);
+    }
+    const pinned = (id: number): boolean => this.duelIds.has(id);
+    this.roles.clear();
+    for (const f of this.state.formations.values()) {
+      if (f.kind !== 'testudo') {
+        formationRows(rows, f.ids, pinned);
+        continue;
+      }
+      const members = f.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying && rows.has(u.id));
+      const front = members[0];
+      if (!front) continue;
+      const places = shellLayout(
+        members.map((m) => m.id),
+        members.map((m) => m.x),
+        rows.get(front.id) ?? 0,
+      );
+      for (const p of places) {
+        if (!pinned(p.id)) rows.set(p.id, p.row);
+        this.roles.set(p.id, p.role);
+        const g = this.gathers.get(p.id);
+        if (g) g.lu = p.gather;
+        else this.gathers.set(p.id, { k: 0, lu: p.gather });
+      }
+    }
+    for (const [id, g] of this.gathers) {
+      const phase = this.state.testudo.get(id)?.phase;
+      const shell = this.roles.has(id) && (phase === 'closing' || phase === 'closed');
+      const t = abilityOf(this.host.unit(id)?.def, 'testudo');
+      g.k = shell ? Math.min(1, g.k + gameDt / Math.max(1, t?.closeMs ?? 400)) : Math.max(0, g.k - gameDt / Math.max(1, t?.openMs ?? 300));
+      if (g.k === 0 && !shell) this.gathers.delete(id);
+    }
+  }
+
+  /** The gather of a legionary into its shell this frame (lu, on the drawn x only; 0 for everyone else). */
+  gatherOf(id: number): number {
+    const g = this.gathers.get(id);
+    if (!g) return 0;
+    return g.lu * g.k * g.k * (3 - 2 * g.k);
+  }
+
+  /** A legionary's role in its shell this frame (front, side or roof), or undefined outside a testudo group. */
+  roleOf(id: number): ShellRole | undefined {
+    return this.roles.get(id);
+  }
+
   destroy(): void {
     this.aimG.destroy();
     for (const p of this.pips.values()) p.fx.destroy();
@@ -469,20 +548,26 @@ export class SignatureOverlay {
       if (f && (role === 'cover' || role === 'shove') && (f.kind === 'phalanx' || f.kind === 'shieldWall')) stand = t.coverPose;
       const charging = this.state.charging.has(u.id);
       if (charging) move = 'charge';
-      const key = `${stand ?? ''}|${move ?? ''}`;
-      if (this.poseSent.get(u.id) !== key) {
-        if (key === '|' && !this.poseSent.has(u.id)) {
-          // never asked: nothing to undo
-        } else {
-          v.setPoses?.({ stand, move });
-          this.poseSent.set(u.id, key);
-        }
+      // the Legion's shell (item 45 4.1): each closed legionary holds its role's shield and shuffles under it
+      const shellRole = this.roles.get(u.id);
+      const phase = this.state.testudo.get(u.id)?.phase ?? 'open';
+      if (shellRole && (phase === 'closing' || phase === 'closed') && v.hasPose?.(`hold_${shellRole}`) === true) {
+        stand = `hold_${shellRole}`;
+        move = v.hasPose(`walk_${shellRole}`) ? `walk_${shellRole}` : null;
       }
+      // told only on a change (a view never asked keeps playing exactly as before)
+      const sent = this.poseSent.get(u.id);
+      if (sent ? sent.stand !== stand || sent.move !== move : stand !== null || move !== null) {
+        v.setPoses?.({ stand, move });
+        this.poseSent.set(u.id, { stand, move });
+      }
+      this.shellBeat(u, v, shellRole, phase);
       // the fallback (A18.17.10): the walk with a lean while charging, when the view has no `charge` clip (a pose like
       // the clip it stands in for, so it stays with Reduce motion, where it and the pip carry the tell without the trail)
+      const cur = this.lean.get(u.id) ?? 0;
+      if (!charging && cur === 0) continue;
       const hasCharge = typeof v.hasPose === 'function' && v.hasPose('charge');
       const want = charging && !hasCharge ? t.chargeLeanDeg : 0;
-      const cur = this.lean.get(u.id) ?? 0;
       if (want === 0 && cur === 0) continue;
       const step = (gameDt / 150) * t.chargeLeanDeg;
       const next = cur < want ? Math.min(want, cur + step) : Math.max(want, cur - step);
@@ -493,6 +578,22 @@ export class SignatureOverlay {
     }
     for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
     for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
+    for (const id of this.shellShown.keys()) if (!this.host.unit(id)) this.shellShown.delete(id);
+  }
+
+  /**
+   * A legionary's lock and break (item 45 4.1) as one-shots over its pose on a phase change, when its view has them
+   * (`lock_<role>` 0.4 s, `break_<role>` 0.3 s); with Reduce motion the pose's cross-fade alone (no slam, no swing).
+   */
+  private shellBeat(u: SigUnit, v: UnitView & PoseView, role: ShellRole | undefined, phase: TestudoPhase): void {
+    const last = this.shellShown.get(u.id) ?? 'open';
+    if (last === phase) return;
+    if (phase === 'open') this.shellShown.delete(u.id);
+    else this.shellShown.set(u.id, phase);
+    if (!role || this.host.motion().reduce) return;
+    const opened = phase === 'opening' || (phase === 'open' && (last === 'closed' || last === 'closing'));
+    const clip = phase === 'closing' ? `lock_${role}` : opened ? `break_${role}` : null;
+    if (clip && v.hasPose?.(clip) === true) u.view.play(clip);
   }
 
   // -- state pips: aiming, charging, or a raider's glyph on its HP pip (one per unit, A18.17.1)
@@ -549,7 +650,9 @@ export class SignatureOverlay {
     for (const f of this.state.formations.values()) {
       const members = f.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
       let s = this.shown.get(f.key);
-      if (members.length === 0) {
+      // a testudo group shows its shell's glyph and band only while it closes or stands closed (item 45 4.1)
+      const shut = f.kind !== 'testudo' || members.some((m) => this.closedShell(m.id));
+      if (members.length === 0 || !shut) {
         if (s) {
           this.shown.delete(f.key);
           this.retire(s.band);
@@ -590,9 +693,10 @@ export class SignatureOverlay {
       s.band.root.position.set(mid, ySum / members.length + 1.5);
       s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
       s.band.update(gameDt);
-      // the glyph floats over the front member, above its bar, at a constant size on screen
+      // the glyph floats over the front member (a shell's over the middle of the squad), above its bar, at a constant
+      // size on screen
       const front = members[0] as SigUnit;
-      s.glyph.root.position.set(front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
+      s.glyph.root.position.set(f.kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
       s.glyph.root.scale.set(this.tuning.glyphPx / 17.2 / scale);
       s.glyph.update(gameDt);
     }
@@ -602,6 +706,11 @@ export class SignatureOverlay {
       this.retire(s.band);
       this.retire(s.glyph);
     }
+  }
+
+  private closedShell(id: number): boolean {
+    const p = this.state.testudo.get(id)?.phase;
+    return p === 'closing' || p === 'closed';
   }
 
   /** Plays an effect's exit (`out: 1`) and lets it finish; `now` drops it at once (its unit is gone). */

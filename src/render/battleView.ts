@@ -3276,6 +3276,8 @@ export class BattleView {
    */
   private stageUnits(gameDt: number): Map<number, number> {
     const r = stage(this.stageInput(true), this.stageRows, this.feel.tuning.contact ?? CONTACT_DEFAULTS);
+    // items 51/52: linked formation members in neighbouring rows, the Legion's shell in its two (drop-1 content only)
+    this.sigOverlay.stage(r.row, r.pairs, gameDt);
     this.stageRows = r.row;
     for (const e of this.units.values()) {
       // a falling body stays where it was drawn (its slide along the blow is A4's)
@@ -3321,7 +3323,8 @@ export class BattleView {
       off += sl.lu * k;
       if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
     }
-    e.drawX = e.x + off;
+    // items 51/52: a closed legionary gathers toward its shell's middle (view only)
+    e.drawX = e.x + off + this.sigOverlay.gatherOf(e.id);
   }
 
   /**
