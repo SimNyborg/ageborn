@@ -18,6 +18,8 @@ import { LoadGate, sheetImageUrl, WorldAtlas, type WorldLoader, type WorldSheet 
 import { MANIFEST } from '../manifest';
 import { createArtProvider, OPENING_BASES_FIRST_MS } from '../provider';
 import { textureMemory } from '../textureMemory';
+import { forgetSceneImages, sceneImage } from '../backdrops/sceneFiles';
+import { forgetPortraitStills } from '../adapters/atlasPortrait';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -199,6 +201,41 @@ describe("a match's opening (the provider)", () => {
     expect(order.filter((u) => u.endsWith('art/bases/medieval.json'))).toHaveLength(1);
   });
 
+  it('job 3 nit 4: VS asks for the HUD cards\' stills right after the bases, ahead of the decks\' sheets, at high priority', async () => {
+    const { art, order, landBase } = recorded();
+    const stills: { fetchPriority: string }[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        fetchPriority = 'auto';
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        set src(v: string) {
+          order.push(`still ${v.slice(v.indexOf('art/'))}`);
+          stills.push(this);
+        }
+      },
+    );
+    try {
+      void art.prefetchMatch({ age: 'medieval', sides: [{}, {}], units: [{ visualId: 'unit.footman' }, { visualId: 'unit.longbowman' }], cards: [{ visualId: 'unit.footman' }] });
+      await settle(30);
+      // the bases first
+      expect(order.some((u) => u.startsWith('still '))).toBe(false);
+      landBase();
+      await settle(30);
+      const at = (k: string): number => order.indexOf(k);
+      expect(at('still art/portraits/footman.png')).toBeGreaterThan(0);
+      expect(at('still art/portraits/footman_team.png')).toBeGreaterThan(0);
+      expect(at('unit art/units/medieval/footman.json')).toBeGreaterThan(at('still art/portraits/footman_team.png'));
+      expect(at('unit art/units/medieval/longbowman.json')).toBeGreaterThan(at('still art/portraits/footman_team.png'));
+      expect(stills.map((s) => s.fetchPriority)).toEqual(['high', 'high']);
+      // the HUD's cards only: the foe's are not shown
+      expect(order.some((u) => u.includes('portraits/longbowman'))).toBe(false);
+    } finally {
+      forgetPortraitStills();
+    }
+  });
+
   it('a base sheet that does not land holds the rest back for OPENING_BASES_FIRST_MS at most; VS goes through the same gate', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { art, order } = recorded();
@@ -348,25 +385,19 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
     const w = new WorldAtlas((s) => `/ageborn/${s}`);
     const src = 'art/bases/medieval.json';
     expect(w.bytesIn(src)).toBe(false);
-    expect(w.arrival(src)).toBeNull();
     const loading = w.ensure(src);
-    let arrived = false;
-    void w.arrival(src)!.then(() => (arrived = true));
     await settle(20);
     expect(w.bytesIn(src)).toBe(false);
     // the image's body in first: the JSON is still on the network
     await go('png medieval.png');
     expect(w.bytesIn(src)).toBe(false);
-    expect(arrived).toBe(false);
     // the JSON read: every byte is in, though the image is not decoded yet
     await go('json medieval.json');
     expect(w.bytesIn(src)).toBe(true);
-    expect(arrived).toBe(true);
     // decoded and parsed: the sheet is in
     await go('decode medieval.png');
     expect(await loading).not.toBeNull();
     expect(w.bytesIn(src)).toBe(true);
-    expect(w.arrival(src)).toBeNull();
     // a sheet naming another image: the early guess's body does not count, the named image's does
     const other = structuredClone(SHEET);
     other.meta.image = 'gunpowder_v2.png';
@@ -380,14 +411,13 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
     expect(w.bytesIn(src2)).toBe(true);
     await go('decode gunpowder_v2.png');
     expect(await loading2).not.toBeNull();
-    // a failing image: the arrival settles with the load, and its bytes never count as in
+    // a failing image: its bytes never count as in
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     vi.stubGlobal('fetch', async (url: string) => (url.endsWith('.json') ? { ok: true, json: async () => structuredClone(SHEET) } : { ok: false, status: 404, statusText: 'Not Found' }));
     const src3 = 'art/bases/modern.json';
     const lost = w.ensure(src3);
-    const arrival3 = w.arrival(src3)!;
+    expect(w.bytesIn(src3)).toBe(false);
     expect(await lost).toBeNull();
-    await arrival3;
     expect(w.bytesIn(src3)).toBe(false);
   });
 
@@ -420,5 +450,36 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
     expect(sheetImageUrl('/ageborn/art/bases/medieval.json', 'medieval.png')).toBe('/ageborn/art/bases/medieval.png');
     expect(sheetImageUrl('/ageborn/art/turrets/stone/a.hd.json?v=2', 'a.hd.png')).toBe('/ageborn/art/turrets/stone/a.hd.png');
     expect(sheetImageUrl('art/forts/x/y.json', '/abs/y.png')).toBe('/abs/y.png');
+  });
+});
+
+describe("the opening's other files on a slow link (W4 review, job 3 nits)", () => {
+  it('nit 1: a scene image is asked for at high priority, as the fetches beside it (an image goes out at low priority)', async () => {
+    const made: { src: string; fetchPriority: string; onload: (() => void) | null }[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        decoding = '';
+        fetchPriority = 'auto';
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        src = '';
+        constructor() {
+          made.push(this);
+        }
+        decode(): Promise<void> {
+          return Promise.resolve();
+        }
+      },
+    );
+    forgetSceneImages(() => false);
+    const url = '/ageborn/art/backdrops/medieval/classic/far.webp';
+    const load = sceneImage(url);
+    expect(made).toHaveLength(1);
+    expect(made[0]!.src).toBe(url);
+    expect(made[0]!.fetchPriority).toBe('high');
+    made[0]!.onload?.();
+    await load;
+    forgetSceneImages(() => false);
   });
 });

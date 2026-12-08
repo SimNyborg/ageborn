@@ -352,11 +352,8 @@ export const WORLD_RETRY_MS = 5000;
 export class WorldAtlas {
   private readonly sheets = new Map<string, WorldSheet>();
   private readonly pending = new Map<string, Promise<WorldSheet | null>>();
-  /**
-   * The loads in flight and their bytes (W4 review S2-1): `in` once all of a sheet's bytes have arrived (the loader's
-   * `arrived`), `settled` when that or the load's end comes first.
-   */
-  private readonly arrivals = new Map<string, { in: boolean; settled: Promise<void> }>();
+  /** The loads in flight and whether all of a sheet's bytes have arrived (the loader's `arrived`, W4 review S2-1). */
+  private readonly arrivals = new Map<string, { in: boolean }>();
   /** Sheets that failed, with the time from which the next ask fetches them again (never: headless). */
   private readonly failed = new Map<string, number>();
   /** Live views drawing each sheet (turrets, forts): `release` never takes a sheet from under one. */
@@ -418,12 +415,10 @@ export class WorldAtlas {
       // still being unloaded loads again only once that is done)
       const prior = this.unloading.get(source);
       const url = this.url(source);
-      let settle: () => void = () => undefined;
-      const arrival = { in: false, settled: new Promise<void>((r) => (settle = r)) };
+      const arrival = { in: false };
       const hooks: WorldLoadHooks = {
         arrived: () => {
           arrival.in = true;
-          settle();
         },
       };
       const load = (): Promise<WorldSheet> => (prior ? prior.then(() => this.load(url, hooks)) : this.load(url, hooks));
@@ -440,7 +435,6 @@ export class WorldAtlas {
           return null;
         })
         .finally(() => {
-          settle();
           if (this.pending.get(source) === mine) {
             this.pending.delete(source);
             this.arrivals.delete(source);
@@ -462,13 +456,6 @@ export class WorldAtlas {
     return this.sheets.has(source) || this.arrivals.get(source)?.in === true;
   }
 
-  /**
-   * Settles once a sheet's bytes are in or its load has ended (loaded or failed), whichever comes first (W4 review
-   * S2-1); null when nothing is loading it.
-   */
-  arrival(source: string): Promise<void> | null {
-    return this.arrivals.get(source)?.settled ?? null;
-  }
 
   /**
    * Forgets the sheets that failed to load (a new match: `prefetchMatch`, `beginMatch`), so the next ask

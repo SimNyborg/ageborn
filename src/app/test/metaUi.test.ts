@@ -289,6 +289,7 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
           expect.objectContaining({ skins: foeSkins, decorations: foeLook?.decorations }),
         ],
         units: expect.any(Array),
+        cards: expect.any(Array),
       },
     ]);
     // a new player's base has the default props (the fire bowl and the fern)
@@ -300,6 +301,10 @@ describe('createMetaUi: the meta screens and the battle in step', () => {
         if (card) expect(held).toContain(services.content.units[card]!.visualId);
       }
     }
+    // the HUD's cards: your units in the opening age, whose stills load ahead of the decks' sheets (job 3 nit 4)
+    const cards = (calls[0] as { cards: { visualId: string }[] }).cards.map((u) => u.visualId);
+    const mine = (warmed[0]!.config.sides[0].loadouts.stone?.units ?? []).flatMap((c) => (c ? [services.content.units[c]!.visualId] : []));
+    expect(cards).toEqual(mine);
     // a provider without the warm-up (fakes) is fine
     expect(() => warmMatchArt({} as Parameters<typeof warmMatchArt>[0], warmed[0]!)).not.toThrow();
   });

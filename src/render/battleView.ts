@@ -488,13 +488,15 @@ export class BattleView {
   private baseWaits: Promise<void>[] = [];
   /**
    * The opening bases' unseen wait while a base is pending (W4 review S1-a, S2-1): `screen` until the battle screen is
-   * on screen (`OPENING_SCREEN_FRAMES` drawn: `openingFrames`), then `bound` (`OPENING_BASE_WAIT_MS`), then `build`
-   * (`OPENING_BASE_BUILD_WAIT_MS`) while a sheet whose bytes are in is made; null when no base waits or the wait is
-   * over. `pendingTimer` is the running phase's timer.
+   * on screen (`OPENING_SCREEN_FRAMES` drawn: `openingFrames`), then `bound` (`OPENING_BASE_WAIT_MS` from `openingAt`,
+   * the page's clock then), then `build` (`OPENING_BASE_BUILD_WAIT_MS` more) while a sheet whose bytes are in is made;
+   * null when no base waits or the wait is over. The view's frames run it (`openingFrame`), not a timer: on a busy phone
+   * a timer's task ran late behind the opening's loads and its stand-in waited for the next frame besides (0.3 s), where
+   * a frame makes the stand-in and draws it at once.
    */
   private openingPhase: 'screen' | 'bound' | 'build' | null = null;
   private openingFrames = 0;
-  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
+  private openingAt = 0;
   /** Item 40: the opening ages' damage bundles while they load (bounded), and every age asked for (W0 review S2). */
   private damageWait: Promise<void> | null = null;
   private readonly damageAsked = new Set<AgeId>();
@@ -763,13 +765,25 @@ export class BattleView {
   }
 
   /**
-   * A frame of the opening bases' unseen wait (W4 review S2-1): the `OPENING_SCREEN_FRAMES`th frame finds the battle
-   * screen on screen and starts the bound (`OPENING_BASE_WAIT_MS`).
+   * A frame of the opening bases' unseen wait (W4 review S1-a, S2-1): the `OPENING_SCREEN_FRAMES`th drawn frame finds
+   * the battle screen on screen and starts the bound (a live match's catch-up step is not a drawn frame); a frame past
+   * the bound shows the stand-ins of the bases whose sheets are still on the network (`openingBound`), and one past the
+   * build wait those of any base still not made (`showStandIns`). Over once no base waits.
    */
-  private openingFrame(): void {
-    if (++this.openingFrames < OPENING_SCREEN_FRAMES) return;
-    this.openingPhase = 'bound';
-    this.pendingTimer = setTimeout(() => this.openingBound(), OPENING_BASE_WAIT_MS);
+  private openingFrame(catchUp: boolean): void {
+    if (!this.bases.some((b) => b.pending)) {
+      this.openingPhase = null;
+      return;
+    }
+    if (this.openingPhase === 'screen') {
+      if (catchUp || ++this.openingFrames < OPENING_SCREEN_FRAMES) return;
+      this.openingPhase = 'bound';
+      this.openingAt = performance.now();
+      return;
+    }
+    const waited = performance.now() - this.openingAt;
+    if (this.openingPhase === 'bound' && waited >= OPENING_BASE_WAIT_MS) this.openingBound();
+    if (this.openingPhase === 'build' && waited >= OPENING_BASE_WAIT_MS + OPENING_BASE_BUILD_WAIT_MS) this.showStandIns();
   }
 
   /**
@@ -778,7 +792,6 @@ export class BattleView {
    * bytes are all in (decoded, parsed or made on a busy device) waits up to `OPENING_BASE_BUILD_WAIT_MS` more (S2-1).
    */
   private openingBound(): void {
-    this.pendingTimer = null;
     let building = false;
     for (const side of [0, 1] as const) {
       const b = this.bases[side];
@@ -786,17 +799,11 @@ export class BattleView {
       if (this.baseSheetArrived(b.age)) building = true;
       else this.swapBase(side, b.age);
     }
-    if (!building) {
-      this.openingPhase = null;
-      return;
-    }
-    this.openingPhase = 'build';
-    this.pendingTimer = setTimeout(() => this.showStandIns(), OPENING_BASE_BUILD_WAIT_MS);
+    this.openingPhase = building ? 'build' : null;
   }
 
   /** The opening bases' unseen wait is over: a base still pending is drawn by its stand-in now (`openingBound`). */
   private showStandIns(): void {
-    this.pendingTimer = null;
     this.openingPhase = null;
     for (const side of [0, 1] as const) if (this.bases[side].pending) this.swapBase(side, this.bases[side].age);
   }
@@ -1724,7 +1731,7 @@ export class BattleView {
   render(alpha: number, frameMs: number, catchUp = false): void {
     const realDt = Math.max(0, Math.min(frameMs, 250));
     // the opening bases' unseen wait runs from the battle screen on screen (W4 review S1-a, S2-1)
-    if (this.openingPhase === 'screen' && !catchUp) this.openingFrame();
+    if (this.openingPhase !== null) this.openingFrame(catchUp);
     if (!catchUp && this.autoPreset.frame(frameMs)) {
       this.applySettings(this.settings);
       this.onPresetChange?.(this.autoPreset.preset);
@@ -2140,10 +2147,6 @@ export class BattleView {
   destroy(): void {
     this.endWarmup();
     this.gone = true;
-    if (this.pendingTimer !== null) {
-      clearTimeout(this.pendingTimer);
-      this.pendingTimer = null;
-    }
     this.openingPhase = null;
     // the battle ambience goes quiet with the battle (A7)
     if (this.ambienceSent > 0 || this.ambienceAt > -Infinity) (this.audio as AudioService & { setBattleAmbience?: (level: number) => void }).setBattleAmbience?.(0);
