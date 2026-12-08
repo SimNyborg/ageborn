@@ -1149,6 +1149,16 @@ export class EventMapper {
         out.push({ a: 'view', ev: { t: 'matchEnded', outcome: r } });
         return;
       }
+      // Signatures and formations (DESIGN A18.17, drop 1 contracts): the FX and VIEW track maps these tells.
+      // No live content emits them while the drop's release switch is off, so they map to nothing yet.
+      case 'charged':
+      case 'formed':
+      case 'unformed':
+      case 'glanced':
+      case 'raidPast':
+      case 'plundered':
+      case 'testudo':
+        return;
       default: {
         const never: never = ev;
         void never;
