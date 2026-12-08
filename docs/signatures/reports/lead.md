@@ -4,17 +4,24 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job: `docs/signa
 
 ## Status (kept current; newest first)
 
-- 2026-12-08 ~21:05 UTC: the drop-1 contracts and the design in DESIGN.md (A18.17, B15.3) committed. Next: the plan and the
-  briefs, then the SIM core.
+- 2026-12-08 ~21:30 UTC: the plan and the eight briefs committed (`docs/signatures/PLAN.md`, `sim-1.md`, `content-1.md`,
+  `ai-1.md`, `gates-1.md`, `view-1.md`, `ui-1.md`, `art-1.md`, `audio-1.md`); the orchestrator can launch the tracks.
+  Next: the SIM core (M1), one commit per family.
+- 2026-12-08 ~21:05 UTC: the drop-1 contracts and the design in DESIGN.md (A18.17, B15.3) committed (8ee0b2c).
 
 ## Job 1 checklist
 
 | # | Item | State | Commit |
 |---|---|---|---|
-| 1 | DESIGN.md: A18.17 (drop 1 in full, drops 2-3 planned), follow-ups in A2.6, A2.7, A16.17, A18.2, A18.12, B3, B15.3 | done | see git log |
-| 2 | Contracts for drop 1 (`src/contracts`), no behaviour change, typecheck and goldens green | done | see git log |
-| 3 | `docs/signatures/PLAN.md` and one brief per track | in progress | |
-| 4 | SIM core: the formation pass, Momentum, Cover, Hardened, Shatter, Shove (commit per family) | next | |
+| 1 | DESIGN.md: A18.17 (drop 1 in full, drops 2-3 planned), follow-ups in A2.6, A2.7, A16.17, A18.2, A18.12, B3, B15.3 | done | 8ee0b2c |
+| 2 | Contracts for drop 1 (`src/contracts`), no behaviour change, typecheck and goldens green | done | 8ee0b2c |
+| 3 | `docs/signatures/PLAN.md` and one brief per track | done | see git log |
+| 4 | SIM core: the formation pass, Momentum, Cover, Hardened, Shatter, Shove (commit per family) | in progress | |
+
+## Notes for the tracks
+
+- The W2-W4 art waves already rendered their ages' pose clips (`pipeline.POSE_CLIPS`): the Medieval four exist, the
+  W1 re-renders are the ART job's first work (`art-1.md`).
 
 ## Decisions taken as lead (also in `docs/decisions.md` when the plan lands)
 
