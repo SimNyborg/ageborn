@@ -1,0 +1,187 @@
+# Signatures drop 1: the parallel build plan (queue items 51 and 52)
+
+Owner approval 2026-12-08 of `docs/design-history/item51-signatures.md`: the direction, the raider safeguard with its
+hold-back order, and drop 1 (Stone, Bronze and Medieval with the Legion). **The spec is `docs/DESIGN.md` A18.17**
+(rules, numbers, roster, gates); B15.3 lists the contracts. This plan splits drop 1 (about 38-46 agent-days) into
+tracks that can run in parallel without touching each other's files. The lead (Track SIG-LEAD) keeps it current.
+
+S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch as in `docs/art-round/COMMON.md`.
+
+## 1. What is already in place (2026-12-08)
+
+| What | Where | Commit |
+|---|---|---|
+| The design, single source of truth | `docs/DESIGN.md` A18.17 (and A2.6, A2.7, A16.17, A18.2, A18.12, B3, B15.3) | 8ee0b2c |
+| The drop-1 contracts (types only, no behaviour change) | `src/contracts/{content,sim,events,observation}.ts` | 8ee0b2c |
+| A no-op mapping of the new events (so the exhaustive switch compiles) | `src/render/eventMapper.ts` | 8ee0b2c |
+| This plan and one brief per track | `docs/signatures/` | this commit |
+
+## 2. Rules for every track
+
+1. **The release switch (A18.17.13).** Until drop 1 ships, the live game, its content hash, stored replays, the counter
+   matrix and goldens 01-17 behave exactly as today. Every drop-1 row and table lives in the content overlay
+   (`src/content/raw/signatures/`), and every new behaviour (sim, AI, view, UI) acts only when the content carries
+   the new fields. Live content never does. Prove it on every commit: `src/sim/test/golden.test.ts` green, and the
+   live `content.hash` unchanged (CONTENT's test).
+2. **`SIM_VERSION` stays 10.0.0** until the switch-on commit, which sets 11.0.0 (the lead's).
+3. **The sim, AI, content, meta and core stay pure and deterministic** (CLAUDE.md, DESIGN B2, B3): integer maths, the
+   seeded RNG only, no `Date`, no floats in stat maths, the B3 order (A18.17.13). Layering is enforced by lint and
+   the import-graph test.
+4. **Content is data; strings go through i18n; art goes through the ArtProvider and the manifests.** No hard-coded
+   card ids in rules: read the content's fields (`cover`, `raider`, `formation`, `signature`, ...).
+5. **Git (COMMON.md 2).** Work only in your worktree, commit only on your branch, never push, never rebase, never
+   touch another branch. `git merge main-ipy06f` before each milestone commit. End every commit message with the two
+   attribution lines. Never change `package.json` or the lockfile without a request.
+6. **Durability (COMMON.md 0).** Commit at least every 45 minutes (small, green; "WIP backup" commits are fine for
+   work that cannot change the game). Keep your report `docs/signatures/reports/<track>.md` current and commit it
+   (it sits under a `reports/` ignore rule: `git add -f`). Message the orchestrator (`SendMessage` to `main`) with the
+   commit hash at every milestone and at least hourly.
+7. **The machine (COMMON.md 3).** Match batches, balance and benches go through `S/bin/quiet.sh <TAG> <min> "<what>"`
+   in short batches; screenshot batches through `S/bin/capture.sh`; Blender through `S/bin/blender_run.sh`. While
+   `quiet` or `e2e` is held by someone else, start no Blender run, capture batch or page load. After a full test run,
+   `S/bin/clean_vitest_tmp.sh`. Never delete `/tmp/code-sign`, `/tmp/claude-0` or `/tmp/tsx-0`.
+8. **Tests before each milestone commit:** the tests of what you touched, `npx tsc -p tsconfig.json --noEmit`,
+   `npx tsc -p tsconfig.node.json --noEmit`, and `npx eslint` on your paths (typecheck and lint may show errors in
+   other tracks' unfinished files: filter to yours). UI and view changes: Playwright screenshots at 844 × 390 and
+   1280 × 720.
+
+## 3. The tracks
+
+| Track | Agent | Worktree, branch, ports | Owns (exact) | Brief |
+|---|---|---|---|---|
+| **SIM** | SIG-LEAD (the lead) | `S/wt-sig`, `sig`, 8185-8187 | `src/sim/**`; `src/contracts/**`; `tests/fixtures/signatures1.ts` (new); `src/sim/test/golden/18-*.json`; `docs/DESIGN.md`; `docs/signatures/**` (plan, briefs, `reports/lead.md`) | `sim-1.md` |
+| **CONTENT** | SIG-CONTENT | `S/wt-sig-content`, `sig-content`, 8188-8190 | `src/content/raw/signatures/**` (new; delegated by the lead from WP0's `raw/`); in `src/content/`: `schema.ts`, `compile.ts`, `index.ts`, `types.ts`, `util.ts`, `release.ts`, `rosterShape.ts`, `album.ts`, `cardArena.ts`, `generals.ts`, `test/signatures*.test.ts` (new), `generated/counters.sig1.json` (new); `tools/counters.ts`; `src/i18n/content.en.json` | `content-1.md` |
+| **AI** | SIG-AI | `S/wt-sig-ai`, `sig-ai`, 8191-8193 | `src/ai/**` (the signature rules and `src/ai/test/signatures*.test.ts`) | `ai-1.md` |
+| **GATES** | SIG-GATES | `S/wt-sig-gates`, `sig-gates`, 8194-8196 | `tools/**` except `tools/counters.ts` (new code under `tools/signatures/` and in `tools/lib/`); `tests/integrity/**` additions; `tests/e2e/signatures*.spec.ts` (new) | `gates-1.md` |
+| **FX and VIEW** | SIG-VIEW | `S/wt-sig-view`, `sig-view`, 8197-8199 | `src/visuals/effects/signatureRecipes.ts` (new) and its registration; effect and icon ids in `src/visuals/manifest.ts`; `src/render/eventMapper.ts` (the signature cases); `src/render/feel.config.json` and `feelConfig.ts`; `src/render/{battleView,depth,healthbars,aim}.ts`; `src/render/signatureFeel.ts` (new); `src/render/test/signatures*.test.ts` (new); `src/i18n/hud.en.json` (state labels, if any) | `view-1.md` |
+| **UI and TEACH** | SIG-UI | `S/wt-sig-ui`, `sig-ui`, 8200-8202 | `src/ui/screens/cardDetail/**`, `src/ui/screens/collection/**`, `src/ui/components/**` (the chip), `src/render/showcase/**` (the Info preview staging), `src/i18n/ui.en.json`; `src/tutorial/hints.ts`, `src/i18n/tutorial.en.json`; in `src/app/`: the caption wiring and the dev switch flag only; the pre-approved contract line `ShowcaseMove` + `'signature'` | `ui-1.md` |
+| **ART** | an art track (the orchestrator picks it) | its own worktree and ports | the W1 and W2 pose clips (`art/blender/units/<card>.py` of the 12 cards in `art-1.md`, their installed sheets, their `src/visuals/manifest.units.ts` entries) and, after W2, `art/blender/units/legion.py` with its sheets, portrait and manifest entry | `art-1.md` |
+| **AUDIO** | Track AUDIO (items 53/54) | its own | the drop's sound ids in `src/audio/sounds.ts` and their assets | `audio-1.md` |
+
+The lead may later split the SIM track: the testudo and the four-member squads (about 3-4 days) can go to a second
+agent once the coverage code has landed (milestone M2 below); `sim-1.md` section 4 is written so it can be handed over.
+
+## 4. Order and dependencies
+
+```
+P0  (done)  DESIGN A18.17 + contracts + this plan
+             │
+P1  ┌────────┼──────────────┬─────────────┬──────────────┬──────────────┬───────────┬──────────┐
+    SIM      CONTENT        GATES         AI             VIEW           UI          ART        AUDIO
+    M1 core  C1 switch ───▶ (uses C1)     (uses C1)      (uses events)  (uses C1)   (clips)    (ids)
+    M2 kinds C2 schema
+    M3 legion C3 rows ────▶ counters.sig1 (needs M1-M2)
+    M4 golden C4 strings ─▶ UI lines, chips
+             │
+P2  integration: golden 18 (SIM), counters.sig1 regenerated (CONTENT), smoke gates (GATES), AI on drop-1 content,
+    tells on the real sim (VIEW), showcase beats (UI), dev switch `?sig=1` for the owner preview (UI)
+P3  tuning to G1-G8 (lead + GATES, short batches), G9-G10, the owner's video check
+P4  switch-on (the lead): LIVE_SIGNATURE_DROP 1, SIM_VERSION 11.0.0, goldens re-recorded, counters.json, art live
+```
+
+Hard dependencies (a track waits only on these):
+
+| Needs | From | When it lands |
+|---|---|---|
+| The drop-1 contracts | lead | done (8ee0b2c) |
+| `contentFor({ signatures: 1 })` and the empty overlay | CONTENT C1 | first, within about half a day |
+| The schema accepting the new fields | CONTENT C2 | with or right after C1 |
+| The drop-1 rows (60 cards, the Legion, the War Hound) | CONTENT C3 | about day 2 |
+| The strings (`sig.desc`, `strong`, `weak`, `kw.*`, `formation.*`) | CONTENT C4 | with C3 |
+| Sim events for Momentum, Cover, Hardened, Shatter, Shove and the formation pass | SIM M1 | about day 2-3 |
+| Raider, War Cry, siege range, Aimed Shot checks | SIM M2 | about day 4-5 |
+| The testudo and squads of 4 | SIM M3 | about day 6-8 |
+| Golden 18 | SIM M4 | after M3 |
+| A drop-1 counter matrix | CONTENT, after SIM M2 (again after M3) | regenerated per SIM milestone |
+| Sound ids | AUDIO | any time; VIEW maps ids that exist, then the rest as they land |
+| Clips | ART | any time; VIEW uses code fallbacks until then |
+
+Soft rules: SIM events come before the FX that shows them (VIEW builds against a fake event stream first);
+CONTENT's switch comes before anything that compiles drop-1 content; numbers are final only after the last counter
+regeneration (G1).
+
+## 5. Shared files: who may change them, and when
+
+| File | Who | When |
+|---|---|---|
+| `src/contracts/**` | the lead only | any change by request (`docs/requests/sig-contracts-<topic>.md` or a message); pre-approved: UI adds `'signature'` to `ShowcaseMove` together with its uses |
+| `docs/DESIGN.md` | the lead only | tracks send corrections in their report or a message |
+| `docs/decisions.md` | every track, append only | its own dated entries under a heading "Signatures drop 1 (<TRACK>)" |
+| `src/render/eventMapper.ts` | VIEW | from VIEW's first commit (it replaces the lead's no-op case) |
+| `src/visuals/manifest.ts` | VIEW for effect and icon ids; ART only through `manifest.units.ts` | any time, additive |
+| `src/i18n/content.en.json` | CONTENT | any time; others send keys to CONTENT |
+| `src/i18n/ui.en.json`, `tutorial.en.json` | UI | any time |
+| `src/content/index.ts`, `compile.ts`, `schema.ts`, `util.ts` | CONTENT | any time; the live `content` object and its hash must not change |
+| `src/content/raw/<age>.ts`, `economy.ts`, `warPath.ts` (live rows) | nobody | until the switch-on commit (the lead) |
+| `tools/counters.ts` | CONTENT | any time |
+| `tools/lib/**`, `tools/sim-cli.ts` | GATES | any time |
+| `src/render/showcase/**` | UI | any time |
+| `src/app/**` | UI | only the caption wiring and the dev switch flag (`?sig=1`), as small commits |
+| `src/sim/**` | the lead (SIM) | any change requested by others goes through the lead |
+| `src/ai/**` | AI | any time; live behaviour unchanged (section 2 rule 1) |
+| `package.json`, the lockfile, CI workflows | nobody | request through the orchestrator |
+
+## 6. The interfaces between tracks
+
+- **Content switch (CONTENT C1).** `import { contentFor } from '@/content'`; `contentFor({ signatures: 0 })` is the
+  live `content` (same object); `contentFor({ signatures: 1 })` is the drop-1 content, compiled once and frozen. The
+  constant `LIVE_SIGNATURE_DROP` (`src/content/raw/signatures/index.ts`) is 0 until the switch.
+- **Tools switch (GATES).** `--signatures <n>` on `sim-cli` (`balance`, `exploits`, `strength`, the duels) and on
+  `tools/counters.ts` (CONTENT); workers read the env `AGEBORN_SIGNATURES`. A report always names its drop.
+- **The app's dev switch (UI).** `?dev=1&sig=1` makes the app use `contentFor({ signatures: 1 })` (dev only; never in
+  a production URL), so VIEW, UI and the owner can watch drop 1 in the sandbox and real battles.
+- **Fields everyone reads** (contracts, A18.17): `AbilityDef` kinds `cover`, `hardened`, `raider`, `testudo`;
+  `firstHitBonus.runUpLu`; `periodicShieldAura.statuses`; `AttackDef.shove`, `shatter`, `aim`, `coverPass`;
+  `UnitDef.formation`, `UnitDef.signature` (`family`, `strongKey`, `weakKey`, `counters`); `economy.formation.links`.
+- **Events** (the sim emits; VIEW, AI stats and GATES read): `attackStarted.charge` and `.shove`, `charged`, `formed`,
+  `unformed`, `glanced`, `raidPast`, `plundered`, `testudo`; plus the built `hit`, `knockback`, `statusApplied`,
+  `abilityUsed` (War Cry fires as `abilityUsed { ability: 'periodicShieldAura' }`).
+- **Observation** (AI): `units[].charging`, `.formation`, `.testudo`.
+- **String keys** (CONTENT writes, UI reads): `card.<id>.sig.desc`, `card.<id>.strong`, `card.<id>.weak`,
+  `kw.<family>.name`, `kw.<family>.rule`, `formation.<kind>.name`, `formation.<kind>.rule`, `card.legion.name`,
+  `card.legion.desc`; captions `hint.sig.<family>` (UI, `tutorial.en.json`).
+- **Effect and icon ids** (VIEW registers; A18.17.10): `fx.momentum_trail`, `fx.charge_hit`, `fx.cover_glance`,
+  `fx.cover_arc`, `fx.hardened_clink`, `fx.shatter`, `fx.aim_line`, `fx.shove_dust`, `fx.war_cry_ring`,
+  `fx.raider_trail`, `fx.plunder_coins`, `fx.formation_band`, `fx.shield_glance`, `fx.tortoise_lock`; icons
+  `icon.formation.<kind>`, `icon.state.charging`, `icon.state.aiming`, `icon.raid`, `icon.kw.<family>` (the keyword
+  glyphs, used by UI).
+- **Sound ids** (AUDIO registers): `charge_rise`, `shield_glance`, `armour_clink`, `shield_shatter`, `aim_draw`,
+  `warcry_horn`, `warcry_tune`, `warcry_fanfare`, `raid_dash`, `plunder_coins`, `shield_lock`, `pike_set`,
+  `legion_lock`, `legion_glance`, `legion_break`, `gladius_thrust`.
+- **Clip names** (ART renders, VIEW plays with fallbacks): `charge`, `shield_lock`, `spear_set`, `pike_set`, `aim`;
+  the Legion's `lock_<role>`, `walk_<role>`, `hold_<role>`, `break_<role>`, `glance` (roles `front`, `side`, `roof`).
+
+## 7. Milestones
+
+| # | Milestone | Owner | Ends with |
+|---|---|---|---|
+| M0 | Design, contracts, plan | lead | done |
+| C1 | The switch (`contentFor`), an empty overlay, the live hash test | CONTENT | message to all through the orchestrator |
+| M1 | SIM core: the formation pass, Momentum, Cover (with the coverage rule), Hardened, Shatter, Shove | lead | one commit per family, unit tests, goldens unchanged |
+| C3 | The drop-1 rows and strings | CONTENT | schema-valid drop-1 content, every card with a signature |
+| M2 | Raider and Plunder, War Cry, siege range and Aimed Shot checks, the formation bonuses (Phalanx, Wedge, Pack), the Firing Line and Square built | lead | unit tests per rule |
+| M3 | The testudo and squads of 4 | lead (or SIM-B) | unit tests per state; item 45's static checks |
+| M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | the golden plays every drop-1 kind and formation |
+| G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
+| T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner |
+| R | The owner's video check, then the switch-on | lead | `SIM_VERSION` 11.0.0, live |
+
+**The switch-on checklist (the lead's commit, after the owner's check):** `LIVE_SIGNATURE_DROP` 1; `SIM_VERSION`
+11.0.0 and goldens 01-17 re-recorded for the string (their hashes unchanged) plus golden 18; `counters.sig1.json`
+becomes `counters.json`; the clips and sounds installed; captions on; DESIGN A18.17's status line says "built";
+`docs/PROGRESS.md` and `docs/decisions.md` updated.
+
+## 8. Effort (agent-days, from A18.17.15)
+
+| Track | Drop 1 |
+|---|---|
+| SIM (contracts 1.5, kinds, formations, testudo, goldens 14-16) | about 16 |
+| CONTENT (rows, strings, switch, schema) | 2-3 |
+| AI | 3 |
+| GATES (tools and gates) | 3 |
+| Tuning (lead + tuning agent) | 5-7 |
+| FX and VIEW | 6-7 |
+| UI and TEACH | 3 |
+| ART clips (inside the waves) and the Legion's model | 1 + 3-4 |
+| AUDIO | 1.5 |
+| **Total** | **about 38-46** |

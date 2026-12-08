@@ -32,6 +32,8 @@ Changes since 1.3: 2026-10-25, the Customize build, round 3 (owner queue items 1
 
 Changes since 1.3: 2026-10-26, the Customize build, round 3's second release (owner queue items 18, 20 and 21, now done; presentation and content release flags only): the eight Epic scenes ship (Sabre Savanna, Siege of the Bronze City, Harbour Town, Windmill Polder, Zeppelin Docks, Monsoon River, Terraformed Gardens and Nebula Shipyard), so every age has its classic plus two scenes to win; Customize shows the full set with locked cards that name their source, a NEW item's age tab wears a dot until its page is opened, and the Trophy Road shows the road's skins and scenes; bots pick base skins evenly (A18.9.4). Reasons and numbers in `docs/decisions.md` ("Customize build round 3b").
 
+Changes since 1.3: 2026-12-08, owner approval of queue items 51 and 52 ("a signature for every troop, counters you can see, formations", `docs/design-history/item51-signatures.md`; drop 1 being built, drops 2 and 3 planned): **A18.17** (new) holds the families, the coverage rule, the formations, the Legion (item 45), the drop-1 roster of Stone, Bronze and Medieval, the counter web, UI, effects, AI, the raider safeguards with their hold-back order, the release switch and the gates G1-G10. Drop 1 ships behind a release switch with `SIM_VERSION` 11.0.0 at its switch-on; until then the live game, its content hash and the goldens are unchanged. One-line follow-ups in A2.6, A2.7, A16.17, A18.2, A18.12, B3 and B15 (B15.3, the drop-1 contracts). The build plan with one brief per track is `docs/signatures/PLAN.md`.
+
 The document has four parts plus an appendix:
 
 - **Part A:** game design. It ends with A15 (engagement and long-term progression), A16 (strategic depth, variety and long-term play, with the ranked wishlist after v1 in A16.24), A17 (a longer lane and eight ages) and A18 (harder, longer, deeper). Where A18 and an older section differ, A18 wins; the older text is updated and points to it. A rule marked "A18" takes effect in the build with its A18.13 phase; until then the build follows the older rule, which is kept beside it.
@@ -261,6 +263,8 @@ Ages are data. New ages need only content, visuals and audio entries plus one `A
 
 **Roles:** Infantry, Ranged, Heavy, Anti-armor (AA; shown to players as **Anti-heavy**, below), Support, plus Epic and Legendary specialists. Each card also has a **role group** (Infantry, Ranged, Heavy, Anti-armor, Support, Epic, Legendary) used by pop, queue conversion and bot scoring.
 
+**Signatures (A18.17, owner approval 2026-12-08).** On top of its class every troop gets one signature: a mechanic family with a visible tell, a strength and a named counter, shown as a keyword chip and "Strong:" / "Weak:" lines; troops of one side also form formations by themselves when they stand linked (A18.17.5). Drop 1 (Stone, Bronze, Medieval, the Legion) ships behind a release switch; drops 2 and 3 are planned.
+
 **Classes (A18.9).** Every card shows its class with an icon and a label (A18.9.1). Research lines (A18.5.2) are bought per class; Epics and Legendaries count in their base role's class. Three classes join later: **Air** as a full class with its own counters and research line (phase 8; air units already exist), **Underground** tunnelers (A16.15, phase 8) and the stationary **Fort** card type (A16.14, phase 6).
 
 **Anti-heavy (owner feedback 2026-09-29: "Heavy is very strong; we need a class that counters it"; decided, build phases H1-H5 in `docs/decisions.md`).** The Anti-armor role keeps its ids (`antiArmor`) but its player-facing class is **Anti-heavy**, drawn as the Heavy class's kite shield split by a spear, so the two icons read as a pair. Measured before (tree `9f427999`): a single Anti-armor lost to a single Heavy in every age (1v1 M 7-28), groups won only narrowly (6v4 M 41-80, Modern 41), no card or hint named Heavy as its prey, the bots' counter table rated the pair a coin flip in six ages, mono Anti-armor lost to mono Heavy in 100% of matches, and mono Heavy beat the tier VII bot 73%. It needed no new category, only numbers, a name, availability and an AI rule:
@@ -311,7 +315,7 @@ Edge distance between two entities = |xA − xB| − (wA + wB)/2, minimum 0. All
 **Movement (ground):**
 
 - A unit advances at its speed unless it has a valid target in range for its first attack.
-- A unit cannot move into the nearest enemy ground unit ahead of it (it stops at edge distance 0).
+- A unit cannot move into the nearest enemy ground unit ahead of it (it stops at edge distance 0). A raider (A18.17.3) is not blocked by enemy ranked troops and support followers, only by melee troops, forts and the base.
 - **Soft single file with a three-wide front** (`economy.frontWidth` 3; A16.4 lever L4, adopted and built with A17 step 1). Each tick, sort a side's ground units by p descending, then id ascending. Units 1 to 3 form the front rank: units 2 and 3 may walk up to unit 1's position. From unit 4 on, a unit may not come closer than (wA + wB) × 0.3 centre to centre behind the ally directly ahead.
   - The result: three melee units fight side by side. Units behind the front rank fight only if their range covers the gap (ranged units; melee overtakes parked ranged units, below). Lever L3 (melee closes to contact so a rear rank reaches) was measured and not built, so the old "third position" claims are removed.
   - **Siege crowd** (`economy.siege.gateCrowdLu` 60, built): in Siege a unit may stand level with the ally ahead once that ally is within 60 lu of the enemy gate, so an army at the gate hits the base with every unit.
@@ -385,15 +389,17 @@ The pipeline truncates after each step, in this fixed order, with a minimum of 1
 1. base × levelMult
 2. × typeMod (first matching mod)
 3. × areaSecondary (50% for non-primary area targets)
-4. × target resist (Shield Wall)
+4. × target resist (Shield Wall); with signatures (A18.17.4) Cover, the Shield Wall formation and a kneeling front join this step (the largest of them and the resists applies, never their sum), and a closed testudo's ×0.30 on covered shots replaces it (the one floor exception, A18.17.6)
 5. × attacker damage buffs (strongest damageBuff)
 6. × mark (1.2)
 7. × phase mods (turret damage ×0.5 in Siege; damage to bases ×2 in Siege)
 8. × Legendary target of a power or Last Stand (0.5)
 
+Then Mail and Hardened (A18.17.3): a flat cut per hit (the larger of the two), within the −35% floor, never below 1 HP. A Shatter hit (A18.17.3) strips the target's shields first and skips Cover, the Shield Wall, the kneel, the testudo, Mail and Hardened.
+
 Damage is absorbed by a temporary shield first, then an innate shield, then HP.
 
-**Stacking caps (A18.2 rule 4).** All sources summed in bp (research, doctrines, relics, modifiers, weather, auras): damage dealt ≤ +35%; damage taken ≥ −35% (no unit ever takes less than 65% of a hit); max HP ≤ +30%; attack speed ≤ +25%; move speed ≤ +20% (forced march and slows apply after); unit range ≤ +60 lu. Research applies to units spawned after it completes, never to units already on the lane.
+**Stacking caps (A18.2 rule 4).** All sources summed in bp (research, doctrines, relics, modifiers, weather, auras): damage dealt ≤ +35%; damage taken ≥ −35% (no unit ever takes less than 65% of a hit; the one exception is a closed testudo against covered shots, A18.17.6); max HP ≤ +30%; attack speed ≤ +25%; move speed ≤ +20% (forced march and slows apply after); unit range ≤ +60 lu. Research applies to units spawned after it completes, never to units already on the lane.
 
 **Bases take damage only from attacks that targeted them,** using `vsBaseDamage` if set, else the listed damage. Splash never damages a base.
 
@@ -402,6 +408,9 @@ Damage is absorbed by a temporary shield first, then an innate shield, then HP.
 - p −= knockback × (100 − resist) / 100, clamped at the unit's own gate (p ≥ 0). Negative knockback pulls toward the attacker.
 - Resist values: small and medium 0%, large and huge 50%, Brace 100%, Air 100%.
 - Knockback cancels a pending windup.
+- Shove (A18.17.3): every third swing of a shove attack knocks its primary back (this resist applies).
+
+**Momentum (A18.17.3)** replaces the first-hit bonus on cards whose `firstHitBonus` has a run-up: the bonus hit follows a free run of 120 lu instead of engagement freshness.
 
 **First-hit bonus.** "First hit of each engagement" means the first attack started after ≥ 2 s without attacking. From A18 phase 2 it follows **engagement freshness** (A18.4.2): a unit is fresh after 4 s with no target, its first hit then is the engagement's first hit, and stance changes never reset it. Brace units ignore attackers' first-hit bonuses (multiplier and knockback). A ranged first-hit bonus rides on the first projectile of the attack (built with A17 step 2 for the Harpoon Gunner).
 
@@ -4236,6 +4245,7 @@ Chess grew on a loop, not on content: short fair games, puzzles from real games,
 | Size, phase, owners | S · v1.1 · WP1, WP9, WP4 (10 glyphs). L · v1.2 · WP0, WP2, WP1, WP3, WP5, WP12 |
 | From | DP-25; architecture 3; SV v1 slice 5; BS 2 |
 
+- **Superseded for troops by A18.17 (owner approval 2026-12-08):** every troop's signature family is its keyword chip (`kw.<family>`), with a "Forms:" chip for formation roles and a Collection filter, drop by drop (A18.17.9). The rules below still bound new cards.
 - **v1:** no chips and no filter. Card descriptions already name each behaviour in words.
 - **v1.1 glossary: only keywords that at least 2 v1 cards share.** Impact, Reach, Ricochet, Splash, Cleave, Pierce, Heal, Suppress, Flying, Drag. Behaviours found on one card (Pounce, Riders, Time Stop, EMP, Roar, Call-in and others) stay card text; that is card text, not a keyword system.
 - **Rules for new cards:** at most 2 keywords per card; at most 2 new keywords per season, about 25 evergreen in the long run; keyword numbers vary per card but type multipliers stay within ±25% (only the existing triangle keeps ×2); no keyword may hide state.
@@ -5535,7 +5545,7 @@ All six were answered on 2026-09-28:
 1. **A decision in every minute.** In the middle of an age a player has at least: spawn choices, one research about every 60-90 s, a stance or flag choice, and an Age Power cast (with the power rework: one or two power decisions, which slot, where and whether it is worth the gold, A2.9). If playtests show standoffs, the Supply Cache (A18.3.5) adds a timed objective.
 2. **Research is never retroactive.** A finished pick applies to units spawned after it completes; units already on the lane keep their stats. The completion shimmer on existing units is visual only and marks the timing.
 3. **Picks differ in kind.** Two picks of a pair never differ only in size (+10% damage vs +12% HP). One answers swarms, the other Heavies; one pays in quiet games, the other in busy ones.
-4. **Hard stacking caps** (all sources summed in bp: research, doctrines, relics, modifiers, weather, auras): damage dealt ≤ +35%; damage taken ≥ −35% (a floor: no unit ever takes less than 65% of a hit); max HP ≤ +30%; attack speed ≤ +25%; move speed ≤ +20% (forced march and slows apply after); unit range ≤ +60 lu; turret range hard cap **560 lu** from the own gate. The A16.1 budget (±20% additive, range +15%) still limits doctrines, weather and modifiers among themselves.
+4. **Hard stacking caps** (all sources summed in bp: research, doctrines, relics, modifiers, weather, auras): damage dealt ≤ +35%; damage taken ≥ −35% (a floor: no unit ever takes less than 65% of a hit; the one exception: a closed testudo takes ×0.30 from the shots its shields stop, with nothing stacked on it, A18.17.6); max HP ≤ +30%; attack speed ≤ +25%; move speed ≤ +20% (forced march and slows apply after); unit range ≤ +60 lu; turret range hard cap **560 lu** from the own gate. The A16.1 budget (±20% additive, range +15%) still limits doctrines, weather and modifiers among themselves.
 5. **Disclosed modifiers are allowed; hidden ones never.** Difficulty changes behaviour, not stats. The only stat differences between sides are disclosed on the node and the VS screen (boss base HP, extra turret, The Warden's L9 Legendaries, relics in single player).
 6. **The winner is not paid twice.** Kill XP and base-damage XP are cut; bounty is cut; the side behind gets cheaper research.
 7. **Content is data.** Every pick, threshold, clock, level, objective and boss rule is a table in `src/content`. The only new sim code is listed in A18.11.
@@ -6188,6 +6198,8 @@ If `flag_ball` fails, the flag cap drops from 800 to 700. MVP balance pass (2026
 
 **Fort gates (A16.14.9)** join this table, on paired seeds: a `placebo` row within ±2 points; `wall_turtle`, `camp_turtle` and `tower_turtle` with ≤ 15% at the Bell in every format and ≤ +5 points over `turret_turtle` (wins ≤ 45% as a sanity check); `home_turtle` with each kind in the turtle band ceiling; `camp_hold_mirror`, `flag_ball` + towers and `runner_camp`; a tier VII `fort_spam` ≤ 55%; the forced-placement and fort-AI mirrors with a paired Bell difference ≤ +2 (upper bound ≤ +5) and a median not more than 30 s longer, at 1,000 per format; the fort AI value 50-62%; each fort card ±3 against its age's wall; the static trap, tower-reach, cover, wall-hold, Siege-life, levy and starter-answer checks. The 2026-09-30 emulation is indicative only (old pads, missing rules, few placements, noise); on it some Bell rows already fail (`camp_turtle` 20% and `wall_turtle` 17% in Full War on the old pads; `tower_turtle` 18.5% and `camp_turtle` 16.5% in Standard War on the new pads), so F0 re-measures on the full rules and the levers come first.
 
+**Signature gates (A18.17.14)** join this table for each drop: G1-G10 (per-card rows, named counters, two answers, distinctness, the exploit proxies `raider_rush`, `cover_ball`, `formation_ball`, `mono_momentum`, `mono_hardened`, `siege_turtle` and the Legion's rows, formations +2 to +8, every row above unchanged, item 13, performance and readability).
+
 **Power rework gates (A2.9.12)** join this table (setups stated once in A2.9.12: proxies vs tier VII in Short, Standard and Full War; Bell comparisons at P0 and P1 on tier V mirrors, release on the tier VII rows): the P0 go/no-go, power share of gold and of kills, the per-cast army value share and largest cast, casts per age, the static family targets, and the `power_hoarder`, `bait_wave`, `plain_wave`, `power_spam`, `no_power`, `home_turtle`, `drop_spam`, `runner_reach` and `gate_sniper` proxies.
 
 ---
@@ -6304,6 +6316,307 @@ The owner delegated these decisions; on 2026-09-28 the orchestrator took every o
 | D6 | Three stances (Charge, Hold at a draggable flag up to just before mid-lane, Fall back)? | Yes | Yes |
 | D7 | Legendary: behaviour only, or also a disclosed head start for the AI? | Behaviour only | Behaviour only |
 | D8 | Saved replays stop playing after a balance update (their result stays, labelled)? | Accept | Accept (from `SIM_VERSION` 3.0.0) |
+
+---
+
+### A18.17 Signatures and formations (queue items 51 and 52)
+
+**Status.** On 2026-12-08 the owner approved `docs/design-history/item51-signatures.md` ("it must be done"): (1) the direction: one clear signature per troop, counters you can see, and formations that form by themselves; (2) the raider safeguard with its hold-back order (A18.17.12); (3) start drop 1: Stone, Bronze and Medieval with the Legion (queue item 45, Option A of `item45-testudo.md`). **Drop 1 is being built** behind a release switch (A18.17.13; the build plan with one brief per track is `docs/signatures/PLAN.md`). **Drops 2 and 3 are planned** (A18.17.16). The design doc and the research (`docs/research/unit-abilities.md`, `unit-synergies.md`) stay as history and sources; this section wins where they differ.
+
+#### A18.17.1 What a signature is
+
+- **A family** is a rule the sim runs: one sim kind with parameters, content data. **A signature** is a card's family with its numbers and age flavour ("Gore" is the Tuskback's Momentum, "Lance" the Destrier Knight's).
+- Every signature has a **tell** (an event or a pose), a **strength** (what it beats and why) and a **named counter** (the cards or class that beat it and why). The card text names the mechanic in one line; the card detail and the Info preview show a "Strong:" and a "Weak:" line (A18.17.9).
+- **Class rules are not signatures:** Brace and ×3 for Anti-heavy, the follow rule for Support, Blunt for melee Infantry, ranks for ranged troops. A signature sits on top of its class (A18.9.1).
+- **No two cards of one age share a signature.** The one family that appears more than once in an age is Flying, whose three variants (gunship, carpet bomber, dive bomber) are separate signatures. Across ages families repeat with age flavour, so a player learns a family once.
+- **Readable on a phone (844 × 390, up to 80 units):** one mechanic, one tell (an event tell of at most about 400 ms, plus a pose where it changes how to fight it); persistent state only when it decides the fight, at most one state icon per unit (priority burrowed, aiming, charging, burning, shielded, raging) and only on units in view; every big hit telegraphed; shot geometry visible (arcs stay arcs, a stopped straight shot glances off); never colour alone; Lite keeps tells as sprites without particles, Reduce motion keeps poses and icons; the lane shows the mechanic, the card text and Info preview teach it.
+- **Counters by geometry and interaction:** straight shots against arcs, along the line against from above, in front against behind, small against large or braced; resets (a shove or a stun spoils an aim and empties a charge), blocks (only melee stops a raider), baits (a cheap squad eats an aimed shot or a charge), switches (an EMP turns hardlight cover off).
+- **Numbers stay modest:** new type multipliers within ±25% (A16.17); only the existing triangle keeps ×2-×3. Every reduction obeys the A18.2 floor (no unit takes less than 65% of a hit), except the Legion's testudo (A18.17.6).
+- **No randomness, no hard immunity, no stealth:** every mechanic triggers on a rule the player can see.
+- **One strength, one named counter, two answers:** each card names its counters in its "Weak:" line and that counter must beat it (gate G2); separately every threat has at least two same-age answers at different costs (G3).
+- **The rarity ladder:** Commons one simple keyword (Shove, Cover, Hardened, Raider, Snag, Squad, Lob; Momentum on the starter Heavies); Rares one conditional keyword (Aimed Shot, Focus, Shatter, Hook, War Cry, Heal, Aura); Epics a showpiece with a tell and a cooldown or a state (Leap, Tunnel, Overrun, Siege range, Daze, Testudo); Legendaries a rule-breaker with up to two keywords.
+- **The stat budget:** a keyword is paid for in stats (A16.17). Starting stats are today's; each card is tuned by its per-card row (G1) after its drop's last counter regeneration.
+- **Names, roles, rarities and art stay;** only mechanics change, plus the clips of A18.17.10.
+
+How signatures meet the other systems:
+
+| System | Rule |
+|---|---|
+| Classes (A18.9) | The class icon and label stay; the signature chip sits next to them; War Council lines still apply per class |
+| Stances (A18.4) | Hold gathers troops at the flag, where formations form; Momentum needs a free run, so "Hold, then Charge" from a held line is a real tactic; Fall back has no formations or ranks |
+| War Council (A18.5) | Research and signatures never stack the same effect twice (the larger applies): Mail and Hardened take the larger flat cut; Shield Wall research, Bulwark and Cover take the largest; Trample adds to a charge's knockback; Juggernaut (immune to knockback and pulls) counters Shove and Hook; the Phalanx pick (Brace) counters Momentum; Fire Arrows shares Burn (drop 2); Veterans shares Rampage's kill count (drop 2); Field Care raises War Cry shields; Banners widens War Cry |
+| Forts (A16.14) | Forts block raiders (they are structures); a wall is no formation member; Siege and Shatter keep the ×2 against structures; Cover never applies to forts; the Tunnel passes under forts (drop 2) |
+| Powers (A2.9) | Powers ignore Cover, Hardened, the testudo and formations (they skip unit reductions today) and hit burrowed troops at 50% (A16.15); squads and formations still soak power caps (A2.9.5) |
+| AI (A7) | Same commands and public information; the counter matrix learns most signatures by itself; a few hints cover what duels cannot see (A18.17.11) |
+
+#### A18.17.2 Families and drops
+
+43 families cover the 160 cards; every age uses 20 distinct ones. 16 are new or extended sim kinds, the rest exist. "Drop" is when the family's sim kind ships.
+
+| Family | Kind | Drop | Cards (signature) |
+|---|---|---|---|
+| **Momentum** | `firstHitBonus` + `runUpLu`, `chargeSpeedBp` | 1 | Tuskback, War Chariot, Destrier Knight; Cuirassier, Steam Golem (2); Tankette, Hover Tank (3) |
+| **Cover** | `cover` | 1 | Hide Shield, Shield Bearer, Footman; Iron Mantlet (2); Sandbag Carrier, Barrier Trooper, Crystal Guard (3) |
+| **Hardened** | `hardened` | 1 | Woolly Rhino, War Elephant; Dragoon, Armoured Car (2); Behemoth Tank, Crab Mech, Asteroid Golem (3) |
+| **Shatter** | `AttackDef.shatter` | 1 | Boulder Hurler, Flailman; Riveter (2); Bazooka Trooper, Needle Gunner (3) |
+| **Shove** | `AttackDef.shove` | 1 | Bonker, Hoplite; Steam Tractor (2); Assault Gun (3) |
+| **Aimed Shot** | `windupPct` 70 + `AttackDef.aim` (view flag) | 1 | Belly Bowman, Crossbowman; Wall Gunner (2); Ghillie Sniper, Particle Cannon (3) |
+| **Raider** | `raider` (`plunderGold?`) | 1 | Torch Runner, Thracian Raider, Brigand (Plunder); Powder Monkey, Dispatch Rider (2); Commando, Hover Bike, Void Skimmer (3) |
+| **War Cry** | `periodicShieldAura` + `statuses?` | 1 | Elk Chieftain, Aulos Piper, Herald; Grand Marshal (2); Starwarden (3) |
+| **Siege range** | data, `AttackDef.coverPass` | 1 | Scorpion, Mangonel; Bronze Cannon (2) |
+| **Formations** | the formation pass, `UnitDef.formation`, `economy.formation.links` | 1 | memberships (A18.17.5); Firing Line and Square built in 1, switched on in 2 (Fusilier, Carbineer) |
+| **Testudo** | `testudo`, squads of 4 | 1 | the Legion (new Bronze Epic) |
+| Burn, Focus, Backstep, Tunnel, Overrun, Rampage, Spotting | new kinds | 2 (planned) | A18.17.16 |
+| Fuse, Dive | new kinds | 3 (planned) | A18.17.16 |
+| Leap, Ricochet, Pierce, Cleave, Cone, Lob, Long range, Volley, Reach, Snag, Sunder, Hook, Barrier, Frenzy, Aura, Dread, Heal, Summon, Call-in, Daze (and Time Stop), EMP, Riders, Death Blast, Squad, Siege, Flying | built | | kept; sharper card text and a named counter; a few new numbers (Bolas Thrower's slow, the Longbowman's Snag, the War Hound's leap) |
+
+#### A18.17.3 The drop-1 family rules
+
+Numbers are starting values; the per-card rows (G1) set the final ones. All integer maths (milli-lu, centi-HP, ticks, bp), no RNG, every intermediate within ±2^31, the B3 order (A18.17.13).
+
+**Momentum** (replaces "first hit of each engagement" on the starter Heavies).
+- A troop with `firstHitBonus.runUpLu` (120) builds a run-up (`UnitState.runUp`, milli-lu) from its forward movement in B3 step 15. Full run-up: it **charges**: `charged { on: true }`, its pace ×(1 + `chargeSpeedBp`) (5,000: +50%), applied after the A18.2 caps and the slows like the Siege forced march, and its next attack-0 swing is a charge swing (`attackStarted.charge`): on landing its primary takes `multBp` (×2) and is knocked back `knockback` lu (30-40 by card, today's values). A braced target ignores both, as today.
+- **The run-up empties** (`charged { on: false }` if it was charging) when the troop starts an attack (the charge swing included), has not moved forward for 5 ticks (0.25 s: blocked, held at the flag, stuck behind a stopped ally, retreating), is slowed or snared by any amount (a timed status or a Dread aura), stunned, or displaced by a knockback, pull or drag. Engagement freshness no longer applies to it (`idleResetMs` unused).
+- Tell: the `charge` clip (head down, lance couched), a dust trail with speed lines while charging, the charging icon, a heavy impact with a short hit-stop. Counters: braced Anti-heavy (no bonus, ×3 back), any slow (Bolas, Snag, Dread), a cheap squad in front (chaff eats the double hit), Shove (a knockback resets it), the Square (drop 2). It makes "Hold, then Charge" from a held line with room ahead a real tactic (gate `mono_momentum` ≤ 35%; lever run-up 120 → 160 lu).
+
+**Cover.** `cover { behindLu: 60, bp: 2,500, stops }`: the troop's shield covers itself and its side's ground troops whose centre is at most `behindLu` behind its centre: they take `bp` less from shots it stops (the coverage rule, A18.17.4). Two or more linked Cover troops form a **Shield Wall** (100 lu, 3,500 bp, A18.17.5). Per impact the sim scans the target side's Cover troops (a handful) and takes the largest; at pipeline step 4 the largest of Cover, the card's resist, Shield Wall research and the guard auras applies, never their sum (with no cover in play step 4 sums them as before), inside the −35% floor. A shot it reduces emits `glanced`. Materials (data): hide, bronze and wood shields stop `blunt`, `pierce` and `slash`; steel and sandbags `bullet` and `pierce`; hardlight and crystal `laser`, `bullet` and `pierce` (an EMP switches hardlight off for its stun, drop 3). Tell: `shield_lock` pose while it covers; stopped shots glance off with a spark and a thud (`fx.cover_glance`). Counters: arcs and lobs, call-ins, powers, Shatter, any melee (Heavies above all), a hook that pulls the shield out. It replaces the "guard" resist (−25% from range ≥ 100) on Hide Shield, Shield Bearer and Footman.
+
+**Hardened.** `hardened { perHit }`: every hit it takes is `perHit` weaker (whole HP at L1, ×levelMult like damage), never below 1 HP and never past the −35% floor: the Mail research's code path; with Mail too, the larger cut applies. N is about 25% of the age's starter Infantry hit for Commons (Stone 5, Bronze 6, Gunpowder 9, Future 16, Cosmic 22), up to 35% for Epics and Legendaries (Armoured Car 12, Behemoth 17). Tell: a dull thud or clink and a smaller number (`fx.hardened_clink`); no icon. Counters: big hits (Aimed Shot, the ×3 Anti-heavy, artillery, Focus) and Shatter.
+
+**Shatter.** `AttackDef.shatter`: before its damage each hit strips the target's temporary shield and innate shield (Barrier) pool, and the hit ignores Cover, the Shield Wall, a kneeling front, Hardened, Mail and the testudo (not the card `resist` kind, not guard auras). Tell: shards and a shield pop (`fx.shatter`). Counters: its own class's answers (light troops against the Anti-heavy Shatters, Heavies against the infantry Shatters).
+
+**Shove.** `AttackDef.shove { every: 3, knockback: 20-25 }`: the count runs per unit and attack over swings started; every third swing is a shove swing (`attackStarted.shove`; the view plays the heavier attack variant). If it lands, its primary is knocked back (size resist as today: large and huge 50%, Brace and air 100%), which cancels a pending windup: it spoils an aim, a charge, a ramp and a heavy swing. Tell: the heavier variant, dust at the feet, the target slides. Counters: braced and large troops, ranged troops that kill it first.
+
+**Aimed Shot.** Data: `windupPct` 70 (the aim, 1.4-2.8 s by card) and the view flag `AttackDef.aim`. A stun or a knockback during the aim spoils it (the built windup cancel, A2.7): the shot is lost and the cooldown runs. Tell: a sight line from the weapon to the target for the whole windup (`fx.aim_line`, drawn by the view from `attackStarted`), an optional `aim` hold clip, the aiming icon. Counters: Shove and stuns (spoil), squads and decoys (bait), Cover (it is a straight shot), Barrier (absorbs it).
+
+**Raider.** `raider { plunderGold? }`. Enemy ranked troops (a first attack reaching ≥ 100 lu, the A2.7 ranks' line) and support followers never block a raider and it never targets them: it runs past them. Enemy melee troops, forts and the base stop it, and it fights only what stops it (enemy turrets still shoot it). Hits on the base deal its `vsBaseDamage` (double). When it passes an enemy ranked troop or support the sim emits `raidPast` (once per pass). The Brigand's **Plunder**: each of his hits on the enemy base also moves `plunderGold` (3) whole gold from the enemy to his side, never below zero (`plundered`). Tell (the orchestrator's condition): the view ducks and weaves it past the shooter in the depth rows (200 ms, view only) with a speed-streak trail (`fx.raider_trail`) and the `raid_dash` cue once per pass (rate-limited); a raid glyph on its HP pip; the existing off-screen badge at the base; Plunder flies coins (`fx.plunder_coins`). Counters: any melee troop (the cheapest Common blocks it), slows, turrets, a fort. Safeguards: A18.17.12.
+
+**War Cry.** `periodicShieldAura` gains `statuses?`: every `everyMs` (9-15 s) while the crier or its army is fighting (the built trigger), up to `maxTargets` (8) allies within `radius` (180-200) get the shield (when `shield` > 0) and the timed statuses (speed, damage), each applied like any status (the larger of old and new). It replaces the always-on aura on the Elk Chieftain and the Aulos Piper (and the Grand Marshal in drop 2), where a constant aura was invisible. Tell: a horn blast, a tune or a fanfare with a ring (`fx.war_cry_ring`, three variants), allies flash once, the built `ability` clip. Counters: kill or outrange the crier, spread the fight beyond its radius.
+
+**Siege range** (item 5's family, data). The age's artillery Epic fires from far back: range 560-600, `minRange` 150, one shot every 5-6 s, splash 50-60 (the Scorpion keeps its piercing bolt and gets `coverPass`), `vsBaseDamage` a quarter of its damage, ground only, the built landing marker; ranks keep it 40% of its range behind its melee front. Counters: Leap, raiders and air reach it (it cannot hit within 150), lane powers, counter-battery once the fronts meet. Gate `siege_turtle` in the turtle band.
+
+#### A18.17.4 The coverage rule
+
+One rule decides which shots a shield stops, shared by Cover, the Shield Wall, the kneeling Firing Line front and the testudo (the same code). A hit is **covered** by a shield when all hold:
+
+1. it comes from a unit, turret or field tower attack whose compiled range is ≥ 100 lu (`Impact.srcRange`; melee is never covered);
+2. its damage type is in the shield's `stops` (the kneeling front has no type limit);
+3. it is not `coverPass` and not a power, Last Stand, death blast or called strike;
+4. its shape is single, pierce or chain; splash, line, gate zone, cleave and follow-behind pass. The testudo's roof also stops splash up to `maxSplashLu` (35);
+5. it is not an arc (`projectile.arc`, which the sim now reads); the testudo's roof also stops arcs;
+6. it comes from ahead of the shield (the shot's origin is level with or ahead of the covering troop in its facing).
+
+A hit by a Shatter attack is never covered. Every covered hit still deals at least 1 HP. A shield covers itself and its side's ground troops (not air, not forts) whose centre lies within its reach behind it.
+
+#### A18.17.5 Formations (queue item 52)
+
+**The rule.** Once per side per tick (B3 step 6, beside the aura recompute) the formation pass sorts the side's ground troops by progress (p descending, then id; air, forts, levies and summons outside except beasts) and links **neighbours in that file whose centres are at most 48 lu apart** (`economy.formation.links.linkLu`). Members must be alive, not stunned and not leaping. A knockback, hook or slow that opens a gap over 48 lu breaks the link at once. A troop belongs to **one formation** at most, the first it qualifies for in the priority order Testudo, Square, Shield Wall, Phalanx, Firing Line, Wedge, Pack. **No growth with size:** the bonus for 2 members equals that for 6. Formations form where troops gather (the contact point, the Hold flag, a released wave) and string out on the march, so "Hold to form up, then Charge" is the tactic a player learns. Every bonus stays inside the A18.2 caps (the testudo keeps its narrow exception). The state is derived from positions every tick like the Dread aura and the ranks (no hashed state, except the Square's end timer, hashed on `line` troops only); `formed` and `unformed { side, kind, ids }` tell the view and the AI.
+
+| Formation | Members (`UnitDef.formation`) | Rule | Bonus (`links` starting values) | Pose and tell | Counter | Drop |
+|---|---|---|---|---|---|---|
+| **Shield Wall** | `cover` | 2+ consecutive linked | Cover reaches 100 lu behind and stops 3,500 bp (60 lu and 2,500 alone) | `shield_lock`; overlapping shields; glancing sparks | Arcs and lobs, call-ins, powers, Shatter, melee, a hook | 1 |
+| **Phalanx** | a `reach` troop linked directly behind a `cover` or `shove` troop | the pair (the front may sit in a Shield Wall) | the Reach troop +2,500 bp damage (in the +35% cap) | `spear_set` / `pike_set` over the shield | Divers landing behind, a shove or hook that breaks the pair, arcs, killing the shield | 1 |
+| **Wedge** | `charger` | 2+ consecutive linked, all charging | a charge hit also hits the enemy directly behind its target for 5,000 bp of the hit, and knocks back 20 lu further | shared dust and streamers | Braced troops, the Square, a slow on one of them | 1 |
+| **Pack** | `beast` | 3+ consecutive linked | +1,500 bp move and attack speed (in the caps) | a howl ring | Splash, ricochet, cleave, dazes | 1 |
+| **Firing Line** | `line`, one card | 2+ consecutive linked, shooting (attack 0 has a target or a windup) | +2,000 bp damage; the front member kneels and takes 2,000 bp less from straight shots (the coverage rule, no type limit) | `kneel_fire` on the front member | Artillery and lobs, chargers in the open, divers | built in 1, on in 2 |
+| **Square** | `line`, one card | a Firing Line or 2+ linked, with an enemy charging or leaping troop within 160 lu | Brace; +5,000 bp (`bonusBp`) against charging or leaping troops; attack intervals ×2 and pace ×0.5; ends 2 s after the last threat | `square` (bayonets levelled) | Artillery, lobs and splash; shooters out-fire it | built in 1, on in 2 |
+| **Testudo** | the Legion (its ability) | by itself (A18.17.6) | 70% less from covered shots, half pace, no attacks | the shell | Blasts, fire, artillery, siege bolts, melee, stuns, powers | 1 |
+
+Drop 1 memberships: `cover` Hide Shield, Shield Bearer, Footman; `shove` Bonker, Hoplite; `reach` Spear Hunter, Phalangite, Pikeman; `charger` Tuskback, War Chariot, Destrier Knight; `beast` Hunting Wolves, Cave Pup, Sabertooth, War Hound. Later ages join with their drop (A18.17.16).
+
+**Combos without a rule** come from signatures that fit: a shield in front of shooters, spears behind shields, a healer behind armour, a War Cry into a charge, a slow plus arcs, a hook into splash or a cone, a daze or slow plus siege, decoys or a squad in front of an aimed shot, drums plus a Firing Line, chaff in front of a charger, cavalry plus guns (Gunpowder). **What breaks synergy:** splash and arcs punish tight groups; divers and tunnelers land behind lines; shoves and hooks open a gap; slows pull a member out of step; dazes stop a formation from acting; an overrun tramples formations of small troops; killing the linchpin ends the bonus. G6 measures every breaker.
+
+**View.** The staging keeps linked members in neighbouring depth rows and plays their pose; the glyph (shield, spears, musket, arrowhead, paw) over the front member and the faint team-coloured ground band are one sprite per formation, not per troop. Lite keeps the glyph; Reduce motion keeps poses and glyphs.
+
+#### A18.17.6 The Legion (queue item 45, Option A)
+
+A new **Bronze Epic**, `legion` ("Legion"; the troops are "legionaries"): one card trains **four** legionaries (a squad of 4, the X0 squad widened). Card: Epic, role Infantry (class Infantry for research), group `epic`; **200 gold, 8 pop, 4.0 s**; each member 2 pop and 50 gold (bounty and XP on 50); member HP 195, attack 21 per 1.0 s, range 16, windup 40%, pierce, Infantry mods (armored ×0.70); speed 65, small, `light bio melee ground`; arena E (Arena 4); album No. 321; Bronze becomes 8 / 6 / 5 / 2 and the Epic pool 40 → 41.
+
+The `testudo` ability (A18.17.3 contract), starting values: `bp` 7,000 (covered shots ×0.30), `stops` blunt, pierce and slash, `maxSplashLu` 35, `paceBp` 5,000, `linkLu` 40, `openLu` 50, `closeMs` 400, `openMs` 300, `quietMs` 1,500, `relockMs` 2,000.
+
+| Phase | Enters when | Does |
+|---|---|---|
+| Open | the start; after opening | plain infantry |
+| Closing (0.4 s) | a shot its shields stop is aimed at it or a linked legionary (another of this card within 40 lu); no enemy ground unit within 50 lu; nothing in reach; not falling back, stunned or alone; past the relock wait | half pace, not yet covered: the tell |
+| Closed | closing completes | covered shots ×0.30; half pace; starts no attack |
+| Opening (0.3 s) | an enemy ground unit within 50 lu (edge); something in reach (a unit, a fort, the base); no covered shot aimed at the group for 1.5 s; alone; Fall back | stands; not covered; no attack yet |
+| (dropped) | a stun, knockback, drag or pull on it | to Open at once; the 2 s relock wait starts when the stun ends |
+
+"Aimed at" means an enemy attack whose target is the legionary (a started windup or a projectile in flight homing on it, from a unit, turret or field tower) and whose shot its shields would cover. The pace factor applies after the slows and before the Siege march. In Siege turret damage is ×0.5 and then ×0.30 if covered; the shell opens at the gate to hit the base.
+
+**The floor exception (A18.2 rule 4).** Only a closed legionary, and only against covered shots: the ×0.30 replaces step 4 and Mail (nothing else stacks on it); mark and phase mods still apply after it; shields absorb after the pipeline; every hit deals at least 1 HP. Closing, opening and open legionaries, and uncovered hits on a closed one, take the normal pipeline with the floor. Without the exception the mechanic inverts: at 35% and half pace a shell would take 0.65 × 2 = 1.3× the damage per lane length.
+
+Tell: the lock (a 0.4 s crouch and slam in a 0-120 ms ripple, `legion_lock`, dust at the shield feet), the shell silhouette with a 10 px shield glyph, arrows glancing off and sticking in the shields (`fx.shield_glance`, `legion_glance`), the break (shields swing out, `legion_break`). Counters: the Scorpion's siege bolts (`coverPass`), blasts, fire and lasers (Sun Mirror, Onager, Gorgon Bust), melee (it opens), stuns and knockbacks (they drop it), slows (it crawls under Cretan arcs), every power; one legionary alone cannot close. Card text: "Squad ×4: Roman legionaries. Under arrows they lock shields into a tortoise: 70% less damage from arrows, javelins, stones and bolts, at half pace and without attacking. Melee, fire, boulders and powers break them." Lore line: the Bronze flavour gains "and, from the west, the first legions."
+
+#### A18.17.7 The drop-1 roster
+
+Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mechanic; starting numbers, tuned by G1); strong vs; weak vs (the named counters, `signature.counters`); card text (`card.<id>.sig.desc`; "kept" = today's text); formation role; new clip. A card not listed keeps today's row.
+
+**Stone**
+
+| Card | Signature | Strong vs | Weak vs | Card text | Role | Clip |
+|---|---|---|---|---|---|---|
+| Bonker (C Inf 50, starter) | **Shove** "Bonk": every 3rd swing, knockback 20 | holding the front; spoiling windups | Tuskback, Woolly Rhino, Pebbler | "Every third bonk knocks the target back and spoils its swing." | shove | |
+| Pebbler (C Rng 75, starter) | Ricochet (kept) | squads and pups | Hide Shield, Atlatl Thrower, Sabertooth | kept | | |
+| Tuskback (C Hvy 150, starter) | **Momentum** "Gore": run-up 120, +50% pace, ×2, knockback 30 | the first enemy after a free run; shooters in open lane | Spear Hunter, Bolas Thrower, Hunting Wolves | "After a free run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
+| Spear Hunter (R AH 100, starter) | Reach (kept) | Heavies; the Mammoth | Bonker, Hunting Wolves, Pebbler | kept | reach | `spear_set` (W1) |
+| Drum Shaman (R Sup 110) | Aura +20% attack speed (kept) | even fights at the front | Sabertooth, Atlatl Thrower, Rockfall Shaman | kept | | |
+| Sabertooth (E 200) | Leap (kept) | Atlatl Thrower, Drum Shaman, Herbalist | Cave Bear, Woolly Rhino, Bonker | kept | beast | |
+| Mammoth Matriarch (L 350) | kept (Overrun in drop 2) | squads at her feet | Spear Hunter, Boulder Hurler, Tuskback | kept | | |
+| Hunting Wolves (C Inf 50, squad 2) | Squad (kept) | aimed shots, single big hitters, eating a charge | Pebbler, Woolly Rhino, Elk Chieftain | "Two fast wolves in one card. With a third beast they form a Pack and run and bite faster." | beast | |
+| Hide Shield (C Inf 50) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its resist) | Pebbler, Bolas Thrower, every straight shot; shooters behind it | Atlatl Thrower, Rockfall Shaman, Boulder Hurler, Tuskback | "Its hide shield covers it and the troops just behind it from straight shots. Arcs pass over." | cover | `shield_lock` (W1) |
+| Torch Runner (C Inf 50) | **Raider** | all-ranged armies, turtles, an empty lane | Bonker, Hide Shield, Bolas Thrower | "Runs past enemy shooters for the base, where its torch deals double. Any melee troop stops it." | | |
+| Bolas Thrower (C Rng 75) | Snag (sharpened): 35% slower for 2 s | Tuskback (no charge while slowed), Torch Runner | Hide Shield, Atlatl Thrower, Sabertooth | "Its bolas tangle legs: the target slows by 35% for 2 s and cannot charge." | | |
+| Woolly Rhino (C Hvy 150) | **Hardened** 5 (its cleave goes) | Hunting Wolves, Cave Pups, Bonkers, pebbles | Boulder Hurler, Spear Hunter, Atlatl Thrower | "Thick wool: every hit it takes is 5 weaker. Big hits still hurt." | | |
+| Atlatl Thrower (R Rng 75, Long range) | Long range (kept) | shield walls, clumps, held lines | Sabertooth, Mammoth Matriarch | kept | | |
+| Boulder Hurler (R AH 100) | **Shatter** and the class kit | Woolly Rhino, a Hide Shield wall, Heavies, the Mammoth | Bonker, Hunting Wolves, Sabertooth | "Its boulders smash shields and thick hides: they ignore cover and armour, and deal triple damage to armored and mech." | | |
+| Herbalist (R Sup 110) | Heal (kept) | long fights; a Hardened Rhino | Sabertooth, Atlatl Thrower, Rockfall Shaman | kept | | |
+| Pelt Rager (R Inf 50) | Frenzy (kept) | long scrums | Atlatl Thrower, Tuskback, Cave Bear | kept | | |
+| Beast Caller (E Sup 200) | Summon (kept); pups join a Pack | single big hitters, aimed shots | Pebbler, Sabertooth, Atlatl Thrower | kept, plus "Pups join a Pack with other beasts." | | |
+| Cave Bear (E Hvy 200) | Daze (kept) | clumps, a Sabertooth landing, chargers | Spear Hunter, Boulder Hurler, Pebbler | kept | | |
+| Rockfall Shaman (E Sup 200) | Call-in (kept) | shield walls from above, clumps | Sabertooth, Atlatl Thrower | kept | | |
+| Elk Chieftain (L 350) | **War Cry** every 12 s: up to 8 allies within 200 lu +20% pace and +15% damage for 4 s (replaces its aura and first-hit bonus); cleave kept | making a wave or a charge land at once | Spear Hunter, Boulder Hurler | "Every 12 s its horn calls a charge: nearby allies run faster and hit harder for 4 s. Its antlers sweep two." | | |
+| Cave Pup (hidden summon) | joins a Pack | | | kept | beast | |
+
+**Bronze**
+
+| Card | Signature | Strong vs | Weak vs | Card text | Role | Clip |
+|---|---|---|---|---|---|---|
+| Hoplite (C Inf 50, starter) | **Shove** "Shield Bash": every 3rd swing, knockback 20 (replaces its first-hit bonus) | holding the front; spoiling aimed shots | War Chariot, War Elephant, Javelineer | "Every third blow is a shield bash that knocks the target back and spoils its swing." | shove | `shield_lock` (W1) |
+| Javelineer (C Rng 75, starter) | Pierce (kept) | infantry in file, squads | Shield Bearer, Cretan Archer, Amazon Rider | kept | | |
+| War Chariot (C Hvy 150, starter) | **Momentum** "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30 | shooters and supports in open lane | Phalangite, Tragic Chorus, Rhodian Slingers | "After a free run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
+| Phalangite (R AH 100, starter) | Reach (kept) | Heavies, chariots, the Wooden Horse | Hoplite, Shield Bearer, Rhodian Slingers | kept | reach | `spear_set` (W1) |
+| Standard Bearer (R Sup 110) | Aura +15% damage (kept) | even fights | Amazon Rider, Cretan Archer, Scorpion | kept | | |
+| Scorpion (E Art 200) | **Siege range**: range 560, min 150, 5-6 s, bolt pierces 3, `coverPass`, a quarter to bases, ground only | held lines, shield walls, the Legion's shell, turtles | Amazon Rider, Cretan Archer | "Siege range: from very far back it fires a bolt that skewers up to 3 in a row. Cannot hit troops closer than 150, or air. Quarter damage to bases." | | |
+| Bronze Colossus (L 350) | Death Blast (kept) | melee clumps | Belly Bowman, Phalangite | kept | | |
+| Shield Bearer (C Inf 50) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its resist) | Javelineer, Discus Thrower, Rhodian Slingers | Cretan Archer, Scorpion, Bronze Colossus | "Its big shield covers it and the troops just behind from straight shots. Arcs and siege bolts pass." | cover | `shield_lock` (W1) |
+| Thracian Raider (C Inf 50) | **Raider** | all-ranged armies, turtles | Hoplite, Shield Bearer, Tragic Chorus | "Runs past enemy shooters for the base, where its blade deals double. Any melee troop stops it." | | |
+| Rhodian Slingers (C Rng 75, squad 3) | Squad (kept) | the Belly Bowman's bolt (bait), single hitters | Discus Thrower, Cretan Archer, Hydra | kept | | |
+| Discus Thrower (C Rng 75) | Ricochet (kept) | Slingers, Hoplite lines | Shield Bearer, Cretan Archer, Amazon Rider | kept | | |
+| War Elephant (C Hvy 150) | **Hardened** 6 (its cleave goes) | Slingers, Javelineers, Hoplites | Belly Bowman, Phalangite, Scorpion | "Thick hide: every hit it takes is 6 weaker. Big hits still hurt." | | |
+| Cretan Archer (R Rng 75, Long range) | Long range (kept) | shield walls, the Legion's shell | Amazon Rider, Scorpion | kept | | |
+| Belly Bowman (R AH 100) | **Aimed Shot**: windup 70%, `aim`; the class kit | War Elephant, War Chariot, the Colossus, the Hydra | Hoplite, Shield Bearer, Rhodian Slingers | "Spans its belly-bow for about 2 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." | | `aim` (W1, optional) |
+| Aulos Piper (R Sup 110) | **War Cry** "Marching Tune": every 10 s, up to 8 allies within 180 lu +30% pace for 4 s (replaces its speed aura) | getting chariots to their charge sooner; racing raiders to the gate | Amazon Rider, Cretan Archer | "Every 10 s a marching tune: nearby allies move 30% faster for 4 s." | | |
+| Tragic Chorus (R Sup 110) | Dread slow (kept) | chariots (no charge while slowed), raiders | Amazon Rider, Cretan Archer, Scorpion | kept | | |
+| Wooden Horse (E Siege 200) | Siege and riders (kept) | bases and forts | Phalangite, Belly Bowman, Hoplite | kept | | |
+| Amazon Rider (E 200) | Leap (kept) | Cretan Archer, Scorpion, supports | Minotaur, War Elephant, Hoplite | kept | | |
+| Minotaur (E Hvy 200) | Frenzy (kept; its first-hit charge goes) | long brawls | Belly Bowman, Phalangite | "Armored brawler. Below half health it rages: 30% more damage and faster blows." | | |
+| Hydra (L 350) | kept (Rampage in drop 2) | infantry lines | Belly Bowman, Phalangite | kept | | |
+| **Legion** (E Inf 200, squad 4; new) | **Testudo** (A18.17.6) | shooters and arrow turrets | Scorpion, War Elephant, Tragic Chorus | A18.17.6 | (its ability) | the full model (art tracks, after W2) |
+
+**Medieval**
+
+| Card | Signature | Strong vs | Weak vs | Card text | Role | Clip |
+|---|---|---|---|---|---|---|
+| Footman (C Inf 50, starter) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its Shield Wall resist) | Longbowman, Crossbowman | Yeoman Archer, Flailman, Mangonel, Alchemist | "Its shield covers it and the troops just behind from straight shots. Arcs pass over." | cover | `shield_lock` (W2) |
+| Longbowman (C Rng 75, starter) | **Snag** (new): 20% slower for 1.5 s | Destrier Knight (no charge while slowed), Brigand | Footman, Yeoman Archer, War Hound | "Its arrows pin the target: it slows by 20% for 1.5 s and cannot charge. Hits air." | | |
+| Destrier Knight (C Hvy 150, starter) | **Momentum** "Lance": run-up 120, +50% pace, ×2, knockback 30 | shooters in open lane | Pikeman, Longbowman, Squires | "After a free run it charges: faster, and its lance deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W2) |
+| Pikeman (R AH 100, starter) | Reach (kept) | Destrier, Greatsword, the Ram, the Belfry | Footman, Squires, Flailman | kept | reach | `pike_set` (W2) |
+| Friar (R Sup 110) | Heal (kept) | long fights | Yeoman Archer, Mangonel, War Hound | kept | | |
+| Battering Ram (E Siege 200) | Siege (kept) | bases, forts | Pikeman, Warhammer Sergeant, Footman | kept | | |
+| Ursa Paladin (L 350) | **Daze** "Roar" (changed from its shield roar: the Herald keeps the shields): every 15 s stuns nearby enemies 1 s (Legendaries half), `timeStop` with `frozen: false`; cleave 2 | clumps, Squires, a Destrier wedge | Pikeman, Warhammer Sergeant, Kennel Master | "Every 15 s its roar stuns nearby enemies for 1 s (Legendaries half as long). It cleaves two." | | |
+| Squires (C Inf 50, squad 2) | Squad (kept) | the Crossbowman's bolt (bait), a Destrier charge (chaff) | Greatsword Knight, Mangonel, Lindworm | kept | | |
+| Flailman (C Inf 50) | **Shatter** (its cleave goes) | Footman walls; shields | Destrier Knight, Greatsword Knight, Longbowman | "Its flail swings over shields: hits ignore cover and armour, and smash shields." | | |
+| Brigand (C Inf 50) | **Raider** with **Plunder** 3 | turtles, all-ranged armies, banked gold | Footman, Longbowman | "Runs past enemy shooters for the base. Each hit there deals double and steals 3 gold. Any melee troop stops him." | | |
+| Crossbowman (C Rng 75) | **Aimed Shot** "Cranked Bolt": windup 70%, `aim`; keeps ×1.25 against armored | Greatsword Knight, Destrier Knight | Footman, Squires, War Hound | "Cranks and aims for about 1.7 s (a line shows the target), then a heavy bolt, 25% harder against armour. A shove or stun spoils it. Hits air." | | `aim` (W2, if cheap) |
+| Greatsword Knight (C Hvy 150) | Cleave (kept) | Squires, War Hounds, infantry lines | Pikeman, Warhammer Sergeant, Crossbowman | kept | | |
+| Yeoman Archer (R Rng 75, Long range) | Long range (kept) | shield walls, clumps, the Mangonel once the fronts meet | Mangonel, Kennel Master | kept | | |
+| Warhammer Sergeant (R AH 100) | Sunder (kept) | Greatsword, Ursa, Lindworm | Footman, Squires, Flailman | kept | | |
+| Herald (R Sup 110) | **War Cry** "Fanfare": today's periodic shields | protecting a push and the Ram | Yeoman Archer, Mangonel, Kennel Master | kept | | |
+| Kennel Master (R Sup 110) | Summon (kept); its War Hounds now leap the front and hunt in packs | back lines, single hitters | Greatsword Knight, Mangonel, Yeoman Archer | "Unleashes a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters and hunt in packs." | | |
+| Mangonel (E 200) | **Siege range**: range 580, min 150, 5-6 s, splash 50-60, a quarter to bases | walls, held lines, Squires | Yeoman Archer, Kennel Master | "Siege range: hurls a stone from very far back for big splash. Cannot hit troops closer than 150, or air. Quarter damage to bases." | | |
+| Siege Belfry (E 200) | Riders (kept) | escorting the Ram | Pikeman, Warhammer Sergeant | kept | | |
+| Alchemist (E Sup 200) | Call-in (kept) | walls from above, clumps | Yeoman Archer, Kennel Master | kept | | |
+| Lindworm (L 350) | kept (Burn in drop 2) | clumps | Pikeman, Warhammer Sergeant, Crossbowman | kept | | |
+| War Hound (hidden summon) | gains **Leap**: `pounce` search 150, cooldown 10 s, first bite ×1.5 | shooters at the back | Greatsword Knight, splash | kept | beast | |
+
+Card ids follow the content (`src/content/raw/<age>.ts`); where the table's name differs from a card's display name the id rules. The named counters (`signature.counters`) are the "Weak vs" cards; the expected two answers per threat (G3) are the threat tables of `item51-signatures.md` 6.2, checked on the measured matrix.
+
+#### A18.17.8 The family counter web
+
+| Threat | Beaten by | Why |
+|---|---|---|
+| Charger (Momentum) | braced Anti-heavy; any slow; a cheap squad in front; the Square; Shove | no bonus against Brace and ×3 back; a slow empties the run-up; chaff eats the double hit; a knockback resets it |
+| Cover and Shield Wall | arcs and lobs, call-ins, powers, Shatter, melee | Cover stops only straight shots of its material |
+| Hardened | Aimed Shot, the ×3 Anti-heavy, artillery, Focus, Shatter | a flat cut matters only on small hits |
+| Barrier | many small hits, Shatter, EMP | a pool pops under any damage |
+| Squads and summons | splash, ricochet, cleave, cone, lobs, Overrun, Hardened | many small bodies |
+| Aimed Shot | Shove and stuns, squads and decoys, Cover, Barrier | spoiled, baited, blocked or absorbed |
+| Long range and siege range | Leap, Tunnel, Overrun, air, lane powers, raiders | minimum range; they stand alone at the back |
+| Leap | melee near the back, dazes, the Square | it lands alone among your shooters |
+| Raider | any melee troop, slows, turrets, forts | only melee and structures stop it |
+| Shove | braced and large troops | half or no push |
+| Heal, War Cry, Aura | divers, artillery, Burn, hooks | the supporter stands at the back |
+| Formations | splash and arcs, divers, shoves and hooks, dazes, killing the linchpin | they need tight, linked troops |
+| The testudo | siege bolts, blasts, fire, lasers, melee, stuns, powers | it stops only covered shots, and it must open to fight |
+
+No dominant strategy: every popular threat has two or more answers at different costs and at least one costs no more than the threat; mono-family plans lose to their family's counter (mono-Momentum to braced Anti-heavy and slows, mono-Cover with shooters to arcs, mono-Hardened to Shatter and ×3, mono-raiders to any melee); every formation has a cheap breaker in its age. G3, G5 and the plan-meta search check it.
+
+#### A18.17.9 UI, teaching and strings
+
+- **Strings (WP1).** `card.<id>.sig.desc` (the one line of A18.17.7; the drop's content points `descKey` at it, so live cards keep `card.<id>.desc` until the switch), `card.<id>.strong` and `card.<id>.weak` (shown as "Strong:" and "Weak:"), `kw.<family>.name` and `kw.<family>.rule`, `formation.<kind>.name` and `.rule`, the Legion's keys and the captions below. English now, Danish in v1.1.
+- **Keyword chip** (WP9): the family name and a glyph in the class-icon style next to the class chip, and a "Forms: Shield Wall" chip on cards with a formation role; a Collection filter by keyword. Shown only for cards whose content has a `signature` (so nothing changes before the switch).
+- **Card detail and Info preview** (item 25, WP9 with the showcase in `src/render/showcase`): the "Strong:" and "Weak:" lines above the existing Strong vs / Weak vs chips from the matrix; the showcase stages the signature (a run-up and a charge against a dummy; arrows glancing off a shield with a dummy behind it; small hits clinking off armour; a shield shattering; an aim line and the shot; a shove; a raider running past a shooter dummy; a War Cry ring over dummies; two of the card locking into their formation pose; the Legion closing under arrows and opening at contact). Reduce motion shows the pose and the chip only.
+- **Teaching** (WP11): first-seen captions on the A8 limits (one at a time, 5 s) for Momentum, Cover and the Shield Wall, Raider ("Raiders run past shooters. Block them with melee."), Aimed Shot and the testudo ("Tortoise! Arrows glance off; melee breaks it."), and the Square in drop 2; a War Path node per drop teaches one family ("Hold, then Charge" with Momentum on Stone L2, where Hold is already taught).
+- **HUD:** no new control (A16.1). Tray cards keep their size; the lane shows the tells.
+- Every screen change is reviewed with Playwright at 844 × 390 and 1280 × 720.
+
+#### A18.17.10 Effects, sounds and clips
+
+**Effects** (WP4 recipes, ids through the manifest, mapped by the WP5 event mapper): `fx.momentum_trail`, `fx.charge_hit`, `fx.cover_glance`, `fx.cover_arc`, `fx.hardened_clink`, `fx.shatter`, `fx.aim_line` (drawn by the view), `fx.shove_dust`, `fx.war_cry_ring` (shield, speed, damage), `fx.raider_trail`, `fx.plunder_coins`, `fx.formation_band` and the five formation glyphs, `fx.shield_glance` and `fx.tortoise_lock` (the Legion); most reuse existing parts. **Sounds** (WP6, the audio track): a charge gallop rise, a shield glance, a clink, a shatter, an aim tone, three war-cry stingers (horn, tune, fanfare), `raid_dash`, coins, a shield-lock clack, a pike thud, and the Legion's `legion_lock`, `legion_glance`, `legion_break`, `gladius_thrust`. All within the particle caps and the voice limits, with Lite and Reduce motion versions. The sim owns every timing; art never changes a number.
+
+**Clips** (poses on the existing rigs, in the art waves; optional clips have code fallbacks: the attack clip held for an aim, the walk with a lean for a charge): W1 re-render `charge` (Tuskback, War Chariot), `shield_lock` (Hide Shield, Shield Bearer, Hoplite), `spear_set` (Spear Hunter, Phalangite), optional `aim` (Belly Bowman); W2 Medieval `pike_set` (Pikeman), `shield_lock` (Footman), `charge` (Destrier Knight), `aim` if cheap (Crossbowman); after W2 the Legion's full model (rig, base clips, the front, side and roof formation clips `lock_*`, `walk_*`, `hold_*`, `break_*`, `glance`, anchors `shieldFront`, `shieldSide`, `shieldRoof`, portrait; `item45-testudo.md` 4.1).
+
+#### A18.17.11 The AI (WP3)
+
+Same commands and public observation (A7.1); persona and AI labels unchanged.
+- **Book** (`src/ai/book.ts`): per-card flags for raider, cover, hardened, shatter, momentum, aimed and the formation roles, read from the content's fields (never hard-coded ids); the counter matrix regenerated per drop.
+- **Threats** (`estimate.ts`): raiders count as base threats (they ignore its shooters); a charging troop's next hit counts double.
+- **Building** (`brain.ts`): in a banked wave, train the Cover troop before the shooters and formation cards in pairs; hold to form up before a push (the push gate exists); release chargers from Hold when the lane ahead is clear for 120 lu.
+- **Answering:** counter scoring as today, plus ×1.25 for splash, arcs, Shatter, shoves and divers against an observed formation; one melee troop kept between the gate and the fight when enemy raiders are scouted; against a scouted Legion, a turret its shields do not stop (Sun Mirror, Onager, Gorgon Bust) gets the anti-air style +50% (tier V+), and in the push gate an enemy arrow turret counts 50% while the bot's own front is a legionary (tier V+).
+- **Tiers:** 0-II never plan formations (they still form by chance); III-IV train Cover before shooters; V+ build and break formations; VII+ time pushes to their own War Cry.
+- **Generals** (`personalities.ts`, through the drop's content): Captain Kettle raids and charges (the Legion in place of the Amazon Rider); Mama Moss walls and shooters; Baroness Ledger Hardened heavies; Sgt. Boomsworth artillery; Rook Shatter and braced answers to scouted families (the Legion in place of the Discus Thrower); Madame Tempest War Cries and supports.
+
+#### A18.17.12 Raider safeguards
+
+- **Tells** (the orchestrator's condition): the run-past duck-and-weave and speed trail, the `raid_dash` cue once per pass, the raid glyph on the HP pip, the off-screen badge at the base, coins for Plunder, and the first-seen caption.
+- **Gate:** `raider_rush` ≤ 25% against tier VII; the existing `runner_reach` row; and a new-player report: in War Path Stone and Bronze levels and Short Wars against tiers II-IV, the share of matches where raids dealt more than 30% of the loser's base damage.
+- **The hold-back order** (owner-approved): all raiders are Commons, so there is no higher rarity to keep the raid on. If raids make early games swingy for new players, the raid comes off the early ages' raiders first: **1. Torch Runner** (Stone, every new player's first age), **2. Thracian Raider** (Bronze), **3. Brigand** (Medieval). A held-back raider keeps today's behaviour (fast, double damage to bases, fights what it meets): its drop row simply has no `raider` ability.
+
+#### A18.17.13 The release switch, the B3 order, versions and goldens
+
+- **The release switch.** A drop's rows (changed cards, new cards, meta-table changes such as General plans, the roster shape and the album, and `economy.formation.links`) live as an overlay in `src/content/raw/signatures/` (one module per drop). `compileContent` applies the overlays up to a drop only when asked: the live content compiles with `LIVE_SIGNATURE_DROP` 0, so the live game, its content hash, stored replays, the counter matrix and goldens 01-17 do not change; tools, tests and dev pages compile `contentFor({ signatures: 1 })` (the tools' `--signatures 1`) for the gates. Until the switch, no screen shows a drop-1 chip, line or card. At release the constant becomes 1 in one commit with `SIM_VERSION` 11.0.0, the regenerated `counters.json` (its drop-1 copy `generated/counters.sig1.json` before that), the strings swap and the clips' art.
+- **Inert until used.** Every new sim rule acts only when content uses its field, and new state hashes only when present (`runUp`, the shove count, the testudo, the Square timer), the X0 pattern, so every golden keeps its hash and the version stays 10.0.0 until the switch.
+- **The B3 order.** Step 6: the formation pass (links, memberships, the Shield Wall reach, Pack and Phalanx bonuses, the Square's threat check) beside the aura recompute. Step 7: War Cry statuses with the periodic shields. Step 8: shove counts and charge swings at attack start; the testudo starts no attack while closing, closed or opening. Step 13: Shatter strips shields before the damage; Cover, the Shield Wall, the kneel and the testudo at step 4; Hardened with Mail; Plunder with the base hit; shove and Wedge knockbacks after all damage. Step 15: the Momentum run-up, the charge pace, the raider's blocking filter and `raidPast`, the testudo's state machine and pace. Targeting: the raider's candidate filter.
+- **Versions.** Drop 1 is `SIM_VERSION` **11.0.0** (its own major bump at the switch; items 12 and 42 keep theirs). Goldens 01-17 play the frozen fixture without the new fields and keep their hashes (re-recorded for the version string); a new golden `18-signatures-1.json` plays every drop-1 kind and every formation, the Firing Line and the Square included, on a fixture copy (`tests/fixtures/signatures1.ts`). Drops 2 and 3 add a golden each and bump by the F3 policy (minor unless an existing golden's hash moves). Replays recorded before a drop keep their result card, labelled "Recorded on an older build" (D8).
+- **Saves.** No save change: the Legion is a card row; its album number and capsule odds come with its content.
+
+#### A18.17.14 Gates (WP12; measured with `npx tsx tools/sim-cli.ts balance | exploits | strength` and `--signatures 1`, smoke size on every run, full size at the release; short batches through `S/bin/quiet.sh` while the machine is shared)
+
+| Gate | Target |
+|---|---|
+| **G1 per-card rows** | Every card whose content changed: win-rate delta within ±3 (95% CI, 2,000 mirrored matches) at release, ±6 at smoke (400), in its one-age window, tier V Balanced, L7; two-age windows reported. Measured after the drop's last counter regeneration |
+| **G2 named counter** | Each card's `signature.counters` score ≥ 60 against it in the drop's matrix, or pass a scripted scenario where duels cannot show it (a raider against a blocker, artillery against a leap, cover against arcs, the Square against a charge, Aimed Shot against a shove, the testudo against siege bolts and melee) |
+| **G3 two answers** | Every card has at least two same-age answers scoring ≥ 55, at least one costing no more than it (turrets and powers through scenarios) |
+| **G4 distinctness** | No pair of same-age fighting cards (supports, summoners and air excluded) with a duel-profile correlation ≥ 0.92 (46 pairs reach 0.95 today) |
+| **G5 exploit proxies** against tier VII, Short and Standard (400 each; Full at release) | `raider_rush` ≤ 25%; `cover_ball` (Cover, mass shooters, Hold at the flag) ≤ 45% with a Bell share ≤ the baseline + 2; `formation_ball` (hold to form walls and phalanxes, then Charge) ≤ 50%; `mono_momentum` ≤ 35%; `mono_hardened` ≤ 35%; `siege_turtle` (siege range, Cover, Hold) in the turtle band; the Legion's `mono_legion` ≤ 35%, `legion_screen` ≤ 45% (Bell ≤ `flag_ball` + 5) and `legion_push` ≤ 55% |
+| **G6 formations** | Each formation adds +2 to +8 points to its cards (the per-card rows with `links` on and off, paired seeds); its named breaker cuts the formation's win share by ≥ 5 points in a scenario; the Legion's `formation.off` row (testudo off) +2 to +8 |
+| **G7 unchanged rows** | Final Bell and medians (A18.12), first-mover 47-53%, spam and mono rows (A2.14), the Anti-heavy lane gate, research rows, power rows (A2.9.12), turtle band |
+| **G8 item 13** | Mono-Heavy against tier VII ≤ 35%; Heavy beats Infantry ≥ 65; the Heavy share of winning armies reported (expected to fall from 28.5-31.2%) |
+| **G9 performance** | Worst-case Full War bench within +15% (about 256 ms against 223 ms today; budget 850 ms); the 80-unit stress battle within +1 ms a frame (High), draw calls and particles within their caps |
+| **G10 readability** | Playwright captures of every family's tell and every formation at 844 × 390 and 1280 × 720; the owner's video check after drop 1 |
+
+Levers, in order: Cover 25 → 20%, link 48 → 40 lu, Shield Wall 35 → 30% (held balls); run-up 120 → 160 lu (Momentum); the testudo's item 45 levers (5.7); the hold-back order (raiders).
+
+#### A18.17.15 Effort, risks and the cut list
+
+Drop 1 is about 38-46 agent-days (contracts 1.5; sim kinds, formations, testudo and goldens 14-16; content and strings 2; AI 3; tools and gates 3; tuning 5-7; effects and view hooks 6-7; audio 1.5; UI and teaching 3; clips 1; the Legion's model 3-4), run as parallel tracks (`docs/signatures/PLAN.md`); the whole plan about 82-102. Risks: tuning drags (tune after the last regeneration; the switch keeps live content stable); tells clutter a phone (event tells, one icon, glyphs per formation, G10); raiders make early games swingy (A18.17.12); formations and Cover make held balls stronger (`cover_ball`, `formation_ball`, `flag_ball`, the levers); the AI misuses new mechanics (`strength` gates, tier-scaled use); the W1 re-renders wait for the art round. **Cut list** (from the top): Dive, Fuse, Spotting, Rampage, Backstep, the optional clips. **Never cut:** the core families, the counter web of each shipped age, the tells, the gates.
+
+#### A18.17.16 Drops 2 and 3 (planned)
+
+- **Drop 2: Gunpowder and Industrial** (the 40 cards), plus the drop-1 Legendaries' showpieces (the Mammoth's Overrun, the Hydra's Rampage, the Lindworm's Burn): new kinds Burn (a status, shared with item 12's Fire Arrows: 15% of the hit per second for 3 s, heals halved), Focus (+30% per consecutive hit on one target up to ×2.5, reset by a new target, a stun, a knockback or 2 s), Backstep (a hop back 60 lu from melee within 30 lu, every 5 s), Tunnel (the item 8 prototype: underground travel, a 1.5 s surfacing telegraph at the enemy gate), Overrun (small and medium unbraced enemies do not block it; it tramples each it passes), Rampage (+10% damage and a bite target per kill, at most 2), Spotting (Long range and siege range may fire 100 lu beyond their range at a marked enemy); the Firing Line and the Square switched on (Fusilier, Carbineer). `SIM_VERSION` 11.1.0 if no golden moves, else 12.0.0.
+- **Drop 3: Modern, Future and Cosmic** (the 60 cards): Fuse (a delayed homing blast) and Dive (a telegraphed dive on the densest group); the hardlight Cover and the EMP switch.
+- Their rosters, threat tables and clips are in `item51-signatures.md` sections 6.2 and 7.4-7.8; each drop's lead writes them into this section before its build starts, with the same contracts pattern (`AbilityDef` and `AttackDef` fields), switch, golden and gates.
 
 ---
 
@@ -6442,6 +6755,7 @@ Meta gets time only through an injected `Clock`.
 - **Replays:** `ReplayDoc` (B15): `{ v: 1, simVersion, contentHash, seed, format, sides, modifiers, training, commands, result, finalHash, hashes }`, about 5-20 KB.
   - Verification re-simulates and compares `finalHash`.
   - A replay whose `contentHash` differs from the current build is shown as "from an older version" and cannot be played. From A18 (owner decision D8) this is stated plainly: replays from an older build keep their result card, are labelled "Recorded on an older build" and no longer play; replays never promise to survive balance work.
+  - **Signatures (A18.17.13).** The drop-1 kinds slot into this order: the formation pass in step 6; War Cry statuses in step 7; shove counts, charge swings and the testudo's no-attack rule in step 8; Shatter, Cover, the testudo, Hardened, Plunder and the shove and Wedge knockbacks in step 13; the Momentum run-up and charge pace, the raider's blocking and `raidPast`, and the testudo's phases and pace in step 15. Drop 1 is `SIM_VERSION` 11.0.0 at its release switch; until then every rule is inert on live content.
   - **Versions.** `SIM_VERSION` 2.0.0 (A17 lane), 2.1.0 (ranged first-hit bonus), 2.2.0 (the falling gate). A18 phase 2 bundles every sim-visible contract change into one bump, `SIM_VERSION` 3.0.0, with one golden re-record (A18.11). Later bumps are listed in `src/sim/replay.ts`; 8.0.0 (2026-10-08) is the ranks (A2.7): a major bump, every golden re-recorded on the fixture with `economy.formation` (14 of 17 changed their hashes; the three that field no ranked unit kept theirs). The latest, 9.0.0 and 10.0.0 (queue item 38, merged 2026-10-23), are the combat levers (A2.7 Attack cycle): the de-phased first swing and the retargeted melee whiff, two major bumps with every golden re-recorded each time; the Clockwork Tinker retune that came with them changed the content hash (db3a0a26 → 7261ed9b), so older replays show their result card only.
 - **Single-player resume (A18.7.9, v1.1).** Single-player matches save seed, config and command log every 10 s and on page hide; "Resume battle" re-simulates the log to the saved tick. Never in PvP.
 - **Match stats.** `sim/stats.ts` (WP2) is a pure reducer over `SimEvent`s that produces `MatchStats`, including MVP card, quest counters and power hit counts.
@@ -7174,6 +7488,16 @@ The owner's request for a narrator voice (queue item 39) came with an approved c
 | 2 | `Settings` (`save.ts`) | + `narrator?: boolean`, default true: Settings › Narrator | A9 #15 |
 
 Save v16 writes both into older saves (B8).
+
+### B15.3 Signatures amendment, drop 1 (queue items 51 and 52, 2026-12-08)
+
+The drop-1 contracts (A18.17), landed before the build with no behaviour change (no content uses them until the release switch, A18.17.13):
+
+- `content.ts`: `AttackDef` gains `shove?: { every, knockback }`, `shatter?`, `aim?` (view flag) and `coverPass?`. `AbilityDef` gains `cover { behindLu, bp, stops }`, `hardened { perHit }`, `raider { plunderGold? }` and `testudo { bp, stops, maxSplashLu, paceBp, linkLu, openLu, closeMs, openMs, quietMs, relockMs }`; `firstHitBonus` gains `runUpLu?` and `chargeSpeedBp?` (Momentum); `periodicShieldAura` gains `statuses?` (War Cry; `shield` 0 = none). `UnitDef` gains `formation?: FormationRole` (`cover`, `shove`, `reach`, `charger`, `beast`, `line`), `signature?: SignatureDef` (`family`, `strongKey`, `weakKey`, `counters`; presentation and gates only) and a squad count of 2, 3 or 4. `FormationRules` (`economy.formation`) gains `links?: FormationLinkRules` (`linkLu`, and per formation `shieldWall`, `phalanx`, `wedge`, `pack`, `firingLine`, `square`; an absent entry is off). New types `FormationKind`, `SignatureFamily`.
+- `sim.ts`: `UnitState` gains `runUp?` (Momentum troops only) and `testudo?: TestudoState` (`phase`, `since`, `aimedTick`, `relockTick`); `TestudoPhase`.
+- `events.ts`: `attackStarted` gains `charge?` and `shove?`; new events `charged { id, on }`, `formed` / `unformed { side, kind, ids }`, `glanced { id, by, sourceId, kind: GlanceKind, x }`, `raidPast { id, pastId, x }`, `plundered { id, from, gold }`, `testudo { id, phase }`.
+- `observation.ts`: `units[]` gains `charging?`, `formation?` and `testudo?` (public, like HP).
+- No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`, so the replay and save schema mirrors (`src/save/replaySchema.ts`, `src/save/schema.ts`) are unchanged. The render event mapper maps the new events to nothing until the FX and VIEW track lands. Pre-approved follow-ups by their tracks: `ShowcaseMove` gains `'signature'` (UI), `stripPresentation` gains `signature` and `aim` (content).
 
 ## B16. Performance budget
 
