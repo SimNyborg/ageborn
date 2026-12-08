@@ -107,8 +107,12 @@ your wave's base commit.
 **Locks.** They live in `S/locks`.
 - Run Blender only through `S/bin/blender_run.sh <TRACK> "<what>" <command...>`. It waits while someone else holds
   `quiet` or `e2e`, takes `blender-1` or `blender-2`, and always frees it.
-- Run measurements and capture batches only through `S/bin/quiet.sh <TRACK> <minutes, at most 40> "<what>"
-  <command...>`.
+- Run measurements only through `S/bin/quiet.sh <TRACK> <minutes, at most 40> "<what>" <command...>`. That covers
+  frame time, throttled load timings, memory, and anything whose numbers a busy CPU would change.
+- Run screenshot-only capture batches, which give pictures and no timing numbers, through `S/bin/capture.sh <TRACK>
+  <minutes, at most 40> "<what>" <command...>`. It takes one shared `capture` lock, so one batch runs at a time, but it
+  neither waits for nor blocks the Blender slots. Added 2026-12-08, because quiet-held capture batches starved the
+  Blender tracks for up to an hour.
 - While `quiet` or `e2e` exists and is not yours, start no Blender run, capture batch or page load.
 - WORLD-A and WORLD-B use one Blender slot each: never hold both. Release the slot between items, and do look-dev with
   preview strips, keeping full renders for finished models.
