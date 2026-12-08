@@ -250,3 +250,45 @@ after, composed as the game draws them at 1.83 px/lu) with `S/review/j2/wboard.p
   atlas 64,476 B (63.0 KiB of 70); skin sheets 44.6-85.3 KiB of 100 (the Bone Lodge 48.2 → 85.3, the Acropolis
   46.3 → 77.3, the Ziggurat 63.5 → 76.5, the Mossy Den 49.4 → 60.1, the Colossus 39.8 → 44.6, the Frost Cave 54.6 →
   46.9); kits 9.1-10.7 KiB of 15. **All within budget.**
+
+### Scores (provisional, written as I go; the Customize screens, the flocks in the app and the frame time are still running)
+
+| Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | What holds it back |
+|---|---|---|---|---|
+| Base | Stone base (S2) | 3.5 3.0 3.6 3.8 3.4 3.5 (3.47) | 3.8 3.5 3.9 3.8 3.9 3.5 (3.73) | the strata stop at the turret boxes, so the column under the mounts reads plainer; the bands' lit lips are one weight (at desktop scale a little like drawn lines); the rock between bands is a flat fill |
+| Decoration | Fern | 2.7 2.8 2.9 3.0 3.0 3.1 (2.92) | 3.4 3.4 3.5 3.2 3.4 3.1 (3.33) | the toadstools (5-7 lu) sit at the mound's front edge: a small pale accent at 50 px; the soft prop line |
+| Decoration | Lion Statue | 2.7 2.8 2.9 3.0 2.9 2.9 (2.87) | 3.5 3.4 3.6 3.2 3.5 2.9 (3.35) | the darker mane reads; the marble ball on a marble plinth is a weak value step; no idle |
+| Decoration | Knight Statue | 2.8 3.0 3.0 3.1 3.0 3.1 (3.00) | 3.6 3.5 3.6 3.3 3.7 3.1 (3.47) | the team-dark tabard is the strongest new shape of the batch; the grey body still close to its plinth |
+| Decoration | Wise Owl | 2.9 3.0 3.0 3.1 3.1 3.1 (3.03) | 3.4 3.5 3.6 3.2 3.4 3.1 (3.37) | the gilt plate reads gold on dark; small (9 x 3.4 lu); the verdigris body stays mid-value |
+| Decoration | Star Walker | 3.0 3.0 3.0 3.1 3.2 3.1 (3.07) | 3.4 3.0 3.0 3.1 3.3 3.1 (3.15) | shipped look: no lifts; the lilac planet reads on the dark plinth |
+| Decoration | Hide Banner | 2.8 3.0 3.0 3.0 3.0 3.2 (3.00) | 3.0 3.0 3.0 3.0 3.0 3.2 (3.03) | shipped look; the cairn at the pole's foot is grey on the grey-brown ground and does not read at 50 px |
+| Decoration | Royal Standard | 2.9 3.0 3.0 3.1 3.1 3.2 (3.05) | 3.1 3.0 3.0 3.1 3.1 3.2 (3.08) | shipped look; the two-step foot inside the old outline is barely a change at game scale |
+| Decoration | Regiment Colours | 2.9 3.0 3.0 3.1 3.1 3.2 (3.05) | 3.2 3.0 3.0 3.1 3.1 3.2 (3.10) | shipped look; the stone step and iron collar read as a grey band on the pole's foot |
+| Decoration | Neon Banner | 3.0 3.1 3.1 3.2 3.2 3.3 (3.15) | 3.2 3.1 3.1 3.2 3.2 3.3 (3.18) | shipped look; the mint display on the foot reads as a thin mint line |
+| Decoration | Iron Brazier | 2.8 3.0 3.0 3.0 3.0 3.3 (3.02) | 3.6 3.5 3.6 3.3 3.7 3.3 (3.50) | the pale hearth stone gives the prop a clear base and a value step; the best of the batch |
+| Decoration | Gas Lamp | 2.8 3.0 3.0 3.0 3.0 3.1 (2.98) | 3.2 3.4 3.5 3.2 3.2 3.1 (3.27) | the sign (5.4 x 3.8 lu, about 10 x 7 device px) beside the dark post reads as a speck |
+| Decoration | Plasma Brazier | 2.9 3.0 3.1 3.1 3.1 3.3 (3.08) | 3.4 3.5 3.5 3.2 3.4 3.3 (3.38) | the chrome collar reads as a light band; the orb and post as before |
+| Decoration | Mammoth Tusks | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.2 3.0 3.0 3.0 3.1 3.0 (3.05) | shipped look; the dark knot at the crossed tips reads as a dark apex |
+| Decoration | Knight Helm | 2.9 3.0 3.0 3.1 3.1 3.2 (3.05) | 3.6 3.1 3.0 3.1 3.5 3.2 (3.25) | shipped look, but the team heater shield on the post is a real new shape (and +10.6 points of team) |
+| Decoration | Golden Cup | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.4 3.5 3.5 3.2 3.4 3.0 (3.33) | the green laurel at the bowl's foot reads; no idle |
+| Decoration | Star Trophy | 2.9 3.0 3.1 3.1 3.1 3.2 (3.07) | 3.2 3.4 3.5 3.2 3.3 3.2 (3.30) | the cream moon on the pale orbit ring is a weak value step: it reads as a brighter part of the ring |
+| Decoration | Shield Rack | 2.9 3.0 3.0 3.0 3.0 3.0 (2.98) | 3.2 3.0 3.0 3.0 3.0 3.0 (3.03) | shipped look; the steel helmet on the post reads as a grey smudge over the crossed blades |
+| Decoration | Olive Tree | 2.7 2.8 2.8 3.0 2.9 3.0 (2.87) | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | the pale amphora at the trunk's foot reads; the canopy clumps take a lit top |
+| Decoration | Topiary | 2.6 2.8 2.9 3.0 2.9 3.0 (2.87) | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the white dove is a clear value step on the dark hedge |
+| Decoration | Potted Cactus | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.1 3.4 3.4 3.2 3.2 3.0 (3.22) | the pup is green on green: no value step at 50 px |
+| Decoration | Bonsai | 2.8 3.0 3.0 3.0 3.0 3.0 (2.97) | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | the pale scholar's stone with its dark hole reads in the tray |
+| Decoration | Crystal Flower | 2.8 3.0 3.0 3.0 3.0 3.2 (3.00) | 3.4 3.5 3.5 3.2 3.4 3.2 (3.37) | the shards give the pot a crown; they share the bloom's pale mint |
+| Base skin | Frost Cave | 3.4 3.0 3.2 3.5 3.3 3.3 (3.28) | 3.6 3.4 3.6 3.5 3.6 3.3 (3.50) | the strata replace the dark flat stones; the grey rock is still large and plain between the ice |
+| Base skin | Mossy Den | 3.7 3.2 3.2 3.5 3.5 3.4 (3.42) | 3.7 3.5 3.5 3.5 3.6 3.4 (3.53) | a finish change (the trunk's core shadow, moss clumps): small at game scale |
+| Base skin | Mammoth Bone Lodge | 3.7 3.2 3.2 3.4 3.4 3.5 (3.40) | 3.7 3.5 3.5 3.4 3.4 3.5 (3.50) | the bones are cleaner and whiter, but the skull pile stays busy at phone scale; sheet 48 -> 85 KB for a small step |
+| Base skin | Gilded Ziggurat | 3.7 3.3 3.3 3.5 3.5 3.5 (3.47) | 3.7 3.5 3.5 3.5 3.7 3.5 (3.57) | the duller terracotta clears the blue side of orange (13.5 -> 4.9%) but the tiers lose a little warmth |
+| Base skin | Acropolis Temple | 3.7 3.2 3.2 3.5 3.5 3.5 (3.43) | 3.7 3.4 3.7 3.5 3.6 3.5 (3.57) | the cliff's masses are modelled now (the clearest step of the six); the marble temple as before |
+| Base skin | Colossus Lighthouse | 3.8 3.4 3.3 3.6 3.6 3.6 (3.55) | 3.8 3.5 3.5 3.6 3.6 3.6 (3.60) | a finish change on the tower and blocks; nearly the shipped look at game scale |
+| Scene | Stone classic: crows | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.4 3.8 3.7 (3.47) | birds now (V, M, down, glide); 15-20 CSS px, soft at the props atlas' density |
+| Scene | Glacier Valley: eagle, crevasses | 3.0 3.0 3.2 3.2 2.8 3.0 (3.03) | 3.5 3.2 3.3 3.4 3.6 3.6 (3.43) | the eagle soars broad and dark over the ice; the crevasse rows vary but still read as rows of dashes |
+| Scene | Sabre Savanna: vultures | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.4 3.8 3.6 (3.45) | birds now; dark on the pale sky |
+| Scene | Aegean Harbour: gulls | 2.3 2.8 2.8 2.8 2.0 3.0 (2.62) | 3.5 3.3 3.2 3.2 3.6 3.7 (3.42) | gulls now (white, grey wings, dark tips); pale on a pale sky, so the edge is soft |
+| Scene | City Siege: crows | 2.3 2.8 2.8 3.0 2.0 3.0 (2.65) | 3.5 3.2 3.2 3.4 3.8 3.6 (3.45) | birds now, dark on the walls |
+| Flocks | Code flocks (six ages) | 2.2 2.5 2.5 3.0 1.8 3.0 (2.50) | 3.6 3.1 3.1 3.4 3.9 3.7 (3.47) | a school of fish became a flock of birds in loose V, each in its own phase |
+
+Provisional part mean over 35 items: 3.03 → 3.36 (decorations 3.00 → 3.27, the 14 lifted 3.36, the 8 kept 3.11; everything but the decorations 3.09 → 3.51). No item under 3 in SS, MAT, SHD, OUT or READ.
