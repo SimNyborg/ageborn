@@ -6,29 +6,30 @@
 
 ## State (read this first after a restart)
 
-- **Milestone 1 is done** (this commit): the Keep, the Crossbow Nest, the Pitch Cauldron and the Shield Barricade pass
-  every `look_world` check, are installed, captured before/after (`S/world-b/m1/`, below) and scored; it goes to the
-  reviewer (REVIEW job 3, item 2) before the roll-out.
-- **The rest** (milestones 2-5) is modelled, and the failures of the first renders are fixed in the scripts (8b1465e;
-  see Notes for the causes). Re-rendered and passing, not installed: Trebuchet, Honk Ballista (`render/m2t_b`); from
-  the first renders also passing: Springald (`m2t_a`), the Star Fort, Chainshot Cannon, Carronade (`m3w_a`), Gabion
-  Wall (`m3f_a`), Rose Keep, Coral Fort, Windmill Redoubt (`m4s_a`) and the five scenes (`m5_a`). Rendering now
-  (`S/world-b/tools/chain_b2.sh`, one Blender job per item, logs `render/m*_b.log`): the Grapple Crane, the five
-  Medieval forts (`m2f_b`), four Gunpowder turrets (`m3w_b`), five Gunpowder forts (`m3f_b`) and three skins
-  (`m4s_b`); then `chain_c.sh`: the collapse-kit proof and the six skin kits from a patched scratch copy
-  (`tools/kit_proof.sh`, `render/kit_proof.log`).
-- **Asked of the orchestrator** (2026-12-08 13:4x): the `base_collapse.py` diff for the six skins' kits
-  (`S/world-b/requests/base_collapse_wb.diff`), and who rebuilds the shared skin thumbnail atlas.
-- **Next:** check and install the chain's items, the tests, captures of milestones 2-3 (`capture.sh`; scenarios
-  `md_rest_*`, `gp_*`), scores, commit; then the skins with their kits and thumbnails, then the scenes
-  (`S/world-b/tools/install_scenes.py` copies them and updates only my entries of `scenes/checks.json`; their capture
-  scenarios `md_scene_*`, `gp_scene_*` are in `wb-world.json`).
+- **Milestone 1 was reviewed** (REVIEW job 3, item 2: 3.09 -> 3.53 over 4 items, the approach passes) with two S2s and
+  three nits before the roll-out. All five are fixed and the four items re-rendered, checked and installed (this
+  commit; section "The review's asks" below); their after side is captured again with milestones 2-3.
+- **The roll-out** (milestones 2-5) takes both S2 lessons from the start: the Medieval turrets on the corrected plinth,
+  the Gunpowder turrets on the checked granite, the Star Fort's round tower in calm blocks, the bold paw drawn flat on
+  its cloth. Rendered and passing, not yet installed: `S/world-b/render/` (`m2t_s` the Medieval turrets, `m2f_*` the
+  Medieval forts, `m3w_r` and `m3w_e` the Gunpowder turrets, `m3w_f` the Star Fort, `m3f_*` the Gunpowder forts,
+  `m4s_*` the skins, `m5_b` the scenes); the queue is `S/world-b/tools/chain_r.sh` and `chain_s.sh` (logs
+  `render/*.log`), the installs, tests and captures per milestone `tools/m{2,3,4,5}_install.sh` and `m{2,3}_cap.sh`
+  (logs `S/world-b/logs/`).
+- **The skin kits** (`base_collapse.py`, the orchestrator's approved diff, committed in 98907b3 with its proof): three
+  pass (Snowy Keep, Wyrm-Coil Keep, Coral Fort); Rose Keep and Galleon Bastion fail the colour rule on the encoded
+  sheet and Windmill Redoubt a team share (`render/kits_a.log`); a finish test is in `tools/kit_test.sh`.
+- **Next:** milestones 2 (the rest of Medieval), 3 (Gunpowder), 4 (the skins, their kits and the thumbnail atlas,
+  rebuilt with `base_thumbs.py` after merging `main-ipy06f`) and 5 (the scenes): install, tests, captures (scenarios
+  `md_rest_*`, `gp_*`, `md_scene_*`, `gp_scene_*` in `wb-world.json`; skin screens in `wb-world-screens.json`), scores,
+  a commit and a message each.
 - **Tools (scratch, not committed):** `S/world-b/tools/one.sh` (one item rendered without install), `summ.py` (the
-  look checks of a render folder in one line per sheet), `vi.py` (an item at game scale, before above after),
-  `teamframes.py` (per-frame team share against the shipped sheet), `teamdiff.py` (where a frame's team pixels went),
-  `rulepix.py` (which colours break the colour rule in a frame), `frame.py` (one frame enlarged), `bounds.py`,
-  `install_world.py` (turrets, bases and skins), `install_fort.py`, `install_scenes.py`, `m1_cap.sh` (captures; `TAGS`
-  picks a side), `chain_*.sh`.
+  look checks of a render folder in one line per sheet), `rows.py` (this report's check rows from the look stats),
+  `vi.py` (an item at game scale, before above after), `row.py` (sheets at game scale side by side), `scene.py` (a
+  base with turrets on its mounts at game scale), `teamframes.py`, `teamdiff.py` (where a frame's team pixels went),
+  `rulepix.py` (which colours break the colour rule in a frame), `frame.py` (one frame enlarged), `install_world.py`
+  (turrets, bases and skins), `install_fort.py`, `install_scenes.py`, `m1_cap.sh` (captures; `TAGS` picks a side),
+  `pairboard.py` (before/after boards), `chain_*.sh`.
 - **Locks held:** none (Blender through `blender_run.sh WORLD-B`, captures through `capture.sh WORLD-B`).
 
 ## Scope and order
@@ -78,32 +79,37 @@ Class floors (`look_world.FLOORS`): turrets flat <= 0.25, micro >= 3.85, edge >=
 | powder_keg (HD) | fort | 256 x 216 | 0.373 / 2.72 / 0.399 / 0.028 | 0.331 / 3.08 / 0.446 / 0.038 | 14.3 | 4 of 4 |
 | cavalry_picket (HD) | fort | 768 x 428 | 0.365 / 3.25 / 0.386 / 0.022 | 0.386 / 3.23 / 0.376 / 0.018 | 22.4 | 4 of 4 |
 | fougasse (HD) | fort | 256 x 212 | 0.308 / 3.40 / 0.465 / 0.046 | 0.294 / 3.51 / 0.484 / 0.048 | 13.1 | 2 of 4 |
+| rose_keep | base skin | 896 x 672 | 0.275 / 3.66 / 0.406 / 0.007 | - | 19.6 | 4 of 4 |
+| wyrm_coil_keep | base skin | 1024 x 672 | 0.253 / 3.94 / 0.403 / 0.005 | - | 10.8 | 4 of 4 |
+| snowy_keep | base skin | 896 x 784 | 0.288 / 3.51 / 0.376 / 0.009 | - | 13.7 | 4 of 4 |
+| coral_fort | base skin | 896 x 660 | 0.267 / 3.82 / 0.397 / 0.008 | - | 11.3 | 4 of 4 |
+| windmill_redoubt | base skin | 896 x 880 | 0.276 / 3.37 / 0.330 / 0.010 | - | 12.3 | 4 of 4 |
+| galleon_bastion | base skin | 768 x 892 | 0.310 / 3.27 / 0.329 / 0.013 | - | 14.7 | 4 of 4 |
 
 Orange check (the blue side's orange-reading share, crumble 0 / 3): the Keep 0.22 / 2.15, the Star Fort 0.11 / 0.73.
 
 ## Milestone 1: the Keep, the Crossbow Nest, the Pitch Cauldron, the Shield Barricade
 
 **The Keep** (`base_medieval.py`; `MEDIEVAL_BASE_KINDS`, finish highlight 2.0, a lit top and a dark core shadow):
-- the keep's face in ashlar: uneven courses of 9-13 lu, blocks of 12-26 lu each dressed proud of the face in three
-  tones at uneven odds (no regular alternation, the Stone pilot's S1), long and short quoins at both corners, chips off
-  a few corners; inside the four turret boxes only faint course lines (a calm face behind each turret, wave A's rule);
-- the top: machicolations (stepped corbels over dark slots) under a lit parapet band, a string course in two members;
+- the keep's face in ashlar: uneven courses of 9-13 lu, blocks of 12-26 lu each dressed proud of the face, long and
+  short quoins at both corners, chips off a few corners; the light split in three tone groups (review S2-2, below);
+  inside the four turret boxes the same blocks at low contrast without joints;
+- the top: machicolations (stepped corbels over dark slots) under a lit parapet band, a string course in two members
+  (a mid-grey ledge without the finish highlight: lit, its thin top read as a white scratch across the face);
 - dressed window surrounds and sills, cross loops, the gate's plank seams, iron studs and ring, voussoirs in two tones
   with a keystone;
-- the gate tower: a plain skin with faint course lines (every course above its foot stands in a turret box), its foot
-  in three courses of blocks, a talus; the cone roofs with team-dark eaves; the banner with a team-dark head and
-  point and a paw that reads as a paw (`kit_wb.paw`);
+- the gate tower: its foot in three courses of blocks over a talus, its shaft (every course in a turret box) in large
+  curved blocks at low contrast (S2-2); the cone roofs with team-dark eaves; the banner with a team-dark head and
+  point, a parchment chevron and the bold paw, drawn flat on the cloth (nit 1);
 - props at the foot (two barrels, a crate, moss cushions); the breach's broken ashlar ends, the fresh breaks lighter;
-- the string course a mid-grey ledge over a dark under-member, without the finish highlight (lit at 2.0, its thin
-  top read as a white scratch across the face at desktop scale, the more so under the window glow).
+  the crumble stages' rubble in angular broken ashlar (nit 2).
 - The grey stone and the team cloth take no material kind (at 1.025 px/lu drawn 1.79x a fine breakup turns to
   grain); the timber, iron, gold and cloth take theirs.
 
-**The Crossbow Nest and the Pitch Cauldron** (`turrets_medieval.py`, the shared `castle_plinth_wb`): the plinth in a
-warm limestone a clear step lighter than the Keep's grey (wave A's S3), on a dark oak sill, in two courses of dressed
-blocks (5-6 lu at render) with joints that read as dark lines and chips; a lit coping in three stones; merlons at the
-back; moss in the corners; the team banner in two tones with the paw. The limestone takes no kind (its breakup read as
-dirt specks on the light stone).
+**The Crossbow Nest and the Pitch Cauldron** (`turrets_medieval.py`, the shared `castle_plinth_wb`, S2-1 below): the
+plinth in a warm limestone at about the value of the Keep's lit blocks on a dark oak sill, two courses of long blocks
+with soft joints, one chip, the lit coping its one bright edge, merlons at the back, the team banner in two tones. The
+limestone takes no kind (its breakup read as dirt specks on the light stone).
 - Crossbow Nest: iron collars on the post and an iron yoke holding the stock; the prod in pale steel with a recurve
   and a cord binding (it read as a brown smudge end on); a darker bolt channel; the butt in two tones; a rope drum on
   the windlass; the bolt box's iron corners.
@@ -112,50 +118,88 @@ dirt specks on the light stone).
   under the top light); the team band in two tones; a ladle on the frame.
 
 **The Shield Barricade** (`forts_medieval.py`, the Medieval starter wall): each pavise a little wider (they overlap),
-its face divided in two tones as heraldry does (per bend, per pale, a team-dark chief over a parchment paw); iron
-bosses; an arrow in two standing pavises from the first crumble stage and one pavise split across with its top in
-front (the stages add breaks, not only falls); the frame lashed where the rails cross the posts; stones bedded in the
-earth bank; the flag's hems. Finish highlight 1.4 and the rim's white at 0.08 (team-heavy). The banner 10.6 lu wide
-(was 10) and the fallen pavises in the rubble 9.4 x 5.2 (were 9 x 5): outline v4's inner cover took a pixel off every
-team edge, 0.7 points of the rubble frame's and the flag frames' team share.
+its face divided in two tones as heraldry does (per bend, per pale, a team-dark chief; the dark field at tone 0.5,
+nit 3); an iron boss on every pavise; an arrow in two standing pavises from the first crumble stage and one pavise
+split across with its top in front (the stages add breaks, not only falls); the frame lashed where the rails cross
+the posts; stones bedded in the earth bank; the flag's hems. Finish highlight 1.4 and the rim's white at 0.08
+(team-heavy). The banner 10.6 lu wide (was 10) and the fallen pavises in the rubble 9.4 x 5.2 (were 9 x 5): outline
+v4's inner cover took a pixel off every team edge.
+
+### The review's asks (REVIEW job 3, item 2) and what changed
+
+- **S2-1, the shared plinth one value step down and calmer** (`castle_plinth_wb`): the limestone #AEA38B with
+  #B7AD96 and #A39880 (within about 10 levels; it was a cream a step over the Keep's lightest), two courses of long
+  blocks (12-19 lu at render; a low plinth one course) whose joints are soft value steps over a joint-coloured core
+  (#938872) instead of dark lines, one chip, no moss; the coping #B2A790, its top and front edge the plinth's one lit
+  edge. Measured on the game-scale item, the plinth's lower courses fell from luminance p90 181 to 150 (Crossbow Nest)
+  and 198 to 157 (Pitch Cauldron), and on the phone composite the prod, the pot, the smoke and the banners carry the
+  mounts (`S/world-b/m1fix/scene_at.png`, reviewed | fixed). The Gunpowder granite plinth (`fort_plinth_wb`) got the
+  same check: long blocks in tones within about 10 levels (#7D7970, #87827A, #736F67), soft joints (#67635C), one
+  chip, its deck in three pine planks.
+- **S2-2, the Keep calm, not plain, with a light split**: the gate tower's shaft in four curved blocks a course round
+  its near half (15-20 lu) in courses of 12 lu (`kit_wb.tower_blocks`), tones 8-12 levels apart (#A4A6A1, #9A9C98,
+  the lit side #AEB0AA) over a skin a step darker, hairline gaps, no dark joints: an empty mount shows a stone tower,
+  a built turret sits on a calm field. (The first try read as rings: the lathe's smooth normals turned from down to up
+  across each course and the toon step split every course into a lit and a dark half; two extra rings by the bevels
+  keep the faces level.) The face in three tone groups (lit #BABCB6/#B3B5AF, mid #A2A49F/#9C9E99, shadow
+  #8B8D89/#868884), the upper and left courses lit and a core shadow toward the gate tower and down the lower courses
+  (about two fifths lit, a quarter mid, a third in shadow); on the HD body frame the groups read 181 / 152 / 134.
+  The Star Fort takes the same reading (milestone 3): its round bastion tower, which carries the third mount, gets the
+  same calm curved blocks, and the joints inside its turret boxes are soft value steps. The six skins keep their own
+  masonry at the mounts (ring blocks, ashlar), none of them plain.
+- **Nit 1, the paw**: `kit_wb.paw`, a broad pad and three bold toes each clear of the pad and its neighbours (about
+  6.4 x 6.6 times its scale), on the Keep's banner (16 lu) and the Longbow Tower's; the plinth banners and the
+  pavises drop it. A second cause the review could not see: the emblems were decals in the camera's plane
+  (`face.Face`), so on a flat banner under the world items' yaw (-12 for bases and turrets, -28 for forts) and the 16
+  degree elevation their receding side and top sank behind the cloth: the Keep's paw kept one toe of four and its
+  chevron one arm (live's too), the Longbow Tower's paw one toe. `kit_wb.flat_face` lays them flat on the cloth (also the Star
+  Fort's anchor and the Rose Keep's rose and chevron).
+- **Nit 2, the rubble**: the crumble stages' rubble in angular broken ashlar (`kit_wb.ashlar_rubble`: per point a big
+  tilted block and a smaller one inside the old stones' footprint, so the frames keep their size). The Medieval age
+  collapse kit is WORLD-A's and is not re-rendered in this wave, so it keeps its stones.
+- **Nit 3, the barricade's dark field**: the pavises' team-dark division at tone 0.5 (the default 0.62), so the
+  heraldry reads at 1x in battle.
 
 **Checks** (all green; `look_world` against 9183c2c; sheet pixels against the shipped sheet; team: the worst frame's
-drop and the composed item's visible share, new / shipped):
+drop and the composed item's visible share, new / shipped; forts on their HD sheet, 1x in brackets):
 
 | Item | Sheet px | Worst team drop | Visible team % | Colour | Game-scale rest: flat / micro / edge / highlight (shipped) | Floors missed |
 |---|---|---|---|---|---|---|
-| Keep (base, 1x) | 0.922 | 0.10 | 13.3 / 13.0 | orange 0.13 / 1.74 (shipped 0.22 / 2.15) | 0.319 / 3.10 / 0.420 / 0.016 (0.308 / 3.57 / 0.344 / 0.004) | 4 of 4 |
-| Crossbow Nest | 0.902 | 0.00 | 10.1 / 9.0 | rule 1.0% | 0.108 / 4.87 / 0.641 / 0.063 (0.214 / 4.24 / 0.460 / 0.017) | none |
-| Pitch Cauldron | 0.951 | 0.00 | 12.5 / 8.6 | rule 6.0% | 0.131 / 4.67 / 0.609 / 0.074 (0.220 / 4.19 / 0.478 / 0.021) | none |
-| Shield Barricade (HD) | 0.954 (1x 0.956) | 0.41 (1x 0.23) | 52.6 / 49.9 | no frame worse | 0.192 / 4.24 / 0.431 / 0.023 (0.392 / 3.02 / 0.373 / 0.011) | edge, highlight |
+| Keep (base, 1x) | 0.916 | 0.10 | 13.2 / 13.0 | orange 0.15 / 1.79 (shipped 0.22 / 2.15) | 0.270 / 3.46 / 0.458 / 0.015 (0.308 / 3.57 / 0.344 / 0.004) | flat, micro, highlight |
+| Crossbow Nest | 0.901 | 0.00 | 11.1 / 9.0 | rule 0.0% | 0.081 / 5.29 / 0.631 / 0.048 (0.214 / 4.24 / 0.460 / 0.017) | none |
+| Pitch Cauldron | 0.951 | 0.00 | 13.2 / 8.6 | rule 5.6% | 0.125 / 4.81 / 0.600 / 0.060 (0.220 / 4.19 / 0.478 / 0.021) | none |
+| Shield Barricade (HD) | 0.954 (1x 0.956) | 0.07 (1x 0.00) | 52.9 / 49.9 | no frame worse | 0.181 / 4.40 / 0.439 / 0.020 (0.392 / 3.02 / 0.373 / 0.011) | edge, highlight |
 
 The Keep sits under the base floors as the Stone base did (wave A lesson 6): its ashlar reads in broad blocks and its
-turret boxes are calm, so micro fell (3.57 to 3.10: the shipped pill stones were all small gradients) while edge and
-highlight rose. The reviewer judges it by the rubric.
+turret boxes are calm, so micro stays under 4.0 (the shipped pill stones were all small gradients), while edge (0.344
+to 0.458) and highlight (0.004 to 0.015) rose; the light split and the calm tower moved flat from 0.319
+(reviewed) to 0.270. The reviewer judges it by the rubric.
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
 Before = 9183c2c, after = this branch; judged at game scale in battle on the phone (844 x 390) and the desktop (1280 x
 720) at DPR 2 with x2-x3 crops, through the crumble stages, and on Customize's Bases page. MOT is unchanged where the
-item's motion did not change.
+item's motion did not change. Milestone 1's reviewed column is REVIEW's (job 3, item 2); its after column is the
+fixed version.
 
 | Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | Note |
 |---|---|---|---|---|
-| Base | Keep | 3.2 2.6 2.8 3.4 3.4 3.2 (3.10) | 3.8 3.6 3.7 3.7 3.8 3.2 (3.63) | held to 3.8 in spirit: the gate tower is plain by the turret-box rule |
-| Turret | Crossbow Nest | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.8 3.6 3.7 3.6 3.7 3.4 (3.63) | starter |
-| Turret | Pitch Cauldron | 3.0 2.8 3.0 3.4 3.4 3.6 (3.20) | 3.8 3.7 3.7 3.6 3.7 3.6 (3.68) | starter |
-| Fort | Shield Barricade | 2.6 2.4 2.6 3.2 3.2 3.0 (2.83) | 3.6 3.4 3.4 3.4 3.6 3.2 (3.43) | starter wall |
+| Base | Keep | 3.2 2.6 2.8 3.4 3.4 3.2 (3.10) | 3.8 3.7 3.8 3.7 3.8 3.2 (3.67) | reviewed 3.52; the calm tower, the light split, the paw whole |
+| Turret | Crossbow Nest | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.8 3.7 3.7 3.6 3.8 3.4 (3.67) | reviewed 3.60; the plinth a step down, the head the read |
+| Turret | Pitch Cauldron | 3.0 2.8 3.0 3.4 3.4 3.6 (3.20) | 3.8 3.7 3.7 3.6 3.8 3.6 (3.70) | reviewed 3.68 |
+| Fort | Shield Barricade | 2.6 2.4 2.6 3.2 3.2 3.0 (2.83) | 3.6 3.4 3.5 3.4 3.6 3.2 (3.45) | reviewed 3.32; the darker field, no pale blobs |
 
-Milestone 1: mean 3.06 before, 3.59 after; no item under 3 in SS, MAT, SHD, OUT or READ. What holds the Keep and the
-starter turrets under 3.8: the plain gate tower and the calm turret boxes (wave A's rule; a turret covers them in
-battle, but Home, Customize and a battle's first seconds show them bare), the paw on the banners reads as a pale blob
-at 1x, and the limestone plinths are busy with small joints next to the Keep's calm face.
+Milestone 1: mean 3.06 before, 3.62 after the fixes (reviewed 3.53); no item under 3 in SS, MAT, SHD, OUT or READ.
 
 **Evidence** (`S/world-b/m1/`): `boards/md_world_desktop_{full,x2}_0.png`, `boards/md_world_phone_{full,x2}_{0,30}.png`,
 `boards/md_right_phone_*`, `boards/md_crumble_*` (crumble 1-2), `boards/md_crumble3_*` (crumble 3),
 `boards/bases_medieval_phone.png` (Customize), `boards/turret_run_phone.png` (the turrets' idle and fire over 56 sim
 steps), `strips/<item>_{before,after}.png` (every clip at game scale, the turrets on their mount); the raw captures in
 `S/world-b/cap_m1/` and `scr_m1/` (`tools/art/scenarios/wb-world.json` and `wb-world-screens.json`, the same seeds).
+The review fixes against the reviewed version: `S/world-b/m1fix/` (`scene_at.png` the Keep with its turrets at game
+scale, reviewed | fixed; `keep_final_game.png` live | reviewed | fixed; `keep_u_banner.png` the paw and chevron whole;
+`crossbow_nest.png`, `pitch_cauldron.png`, `barricade.png`, reviewed above fixed; `S/world-b/m1/strips/*_review_fix.png`
+every clip at game scale). The after side of the battle and Customize captures is taken again with milestones 2-3.
 
 ## Milestones and commits
 
@@ -165,7 +209,9 @@ steps), `strips/<item>_{before,after}.png` (every clip at game scale, the turret
 | WIP backup | cb47a6b | the Keep, Crossbow Nest and Pitch Cauldron installed (by the orchestrator after the restart) |
 | WIP backup | 1fb0f9b | the Shield Barricade passes its checks and is installed |
 | WIP backup | 8b1465e | the fixes for the rest of the wave's failed checks (scripts only) |
-| Milestone 1 | (this commit) | the Keep's string course; milestone 1's checks, captures and scores, for the review |
+| Milestone 1 | 71b6250 | the Keep's string course; milestone 1's checks, captures and scores, for the review |
+| WIP backup | 9ea182d, 98907b3 | the review's fixes in the scripts; the skin kits' opt-in (`base_collapse.py`, approved) |
+| Milestone 1, reviewed | (this commit) | S2-1, S2-2 and the three nits: the four items re-rendered, installed, captured |
 
 ## Notes
 
@@ -197,3 +243,15 @@ steps), `strips/<item>_{before,after}.png` (every clip at game scale, the turret
   counting as team. With the rim's white (0.3) and the edge highlight on the same pixel, even 1.6 can pass it, so
   team-heavy items take 1.4 with `team_white` 0.08 (the Shield Barricade, the Militia Muster, the Snowy Keep, the
   Galleon Bastion).
+- **Smooth normals across a tall lathe band split it in two.** A lathe ring whose profile has only its bevel points
+  takes vertex normals averaged with the bevels, so across a 12 lu course the normal turns from down to up and the
+  toon step lights the top half and darkens the bottom half: the gate tower's courses read as rings. Two more profile
+  rings just inside the bevels keep the face's normals level (`kit_wb.tower_blocks`).
+- **Decals on flat cloth go flat.** `face.Face` decals lie in the camera's plane: on a flat banner under a yaw and the
+  16 degree elevation, an emblem's receding side and top sink behind the cloth (the Keep's paw showed one toe of four
+  and its chevron one arm, the Longbow Tower's paw one toe, for a whole milestone). `kit_wb.flat_face` gives the face
+  the plane's own basis; keep `face.Face` for round heads and faces.
+- **Measure what the eye compares.** The luminance p90 of a turret's plinth band against its head's at game scale told
+  whether the plinth was still the brightest shape at a mount, and the face's block tones on the HD frame whether the
+  three tone groups were really apart (they were, 181 / 152 / 134; at phone scale the joints and the blocks' own edge
+  light still hid the split until its lit and shadow groups covered more of the face).

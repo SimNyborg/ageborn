@@ -105,9 +105,10 @@ def fort_plinth(rig, r=15.0, h=10.0):
 
 
 # world wave B (the detail standard, with wave A's lessons from the start): the gun platform in a dark grey granite, a
-# clear step darker than the Star Fort's sandstone behind it (wave A's S3), in two courses of dressed blocks (the upper
-# set back: a batter) with chips; a pine deck in three planks; the team banner in two tones under a brass rod, its
-# cream anchor; the powder keg and the shot as before
+# clear step darker than the Star Fort's sandstone behind it (wave A's S3), in two courses of long dressed blocks (the
+# upper set back: a batter) in tones within about 10 levels, soft joints and one chip (the milestone 1 review's S2-1
+# check); a pine deck in three planks; the team banner in two tones under a brass rod, its cream anchor; the powder keg
+# and the shot as before
 GRAN = "#7D7970"
 GRAN_LT = "#87827A"
 GRAN_DK = "#736F67"
