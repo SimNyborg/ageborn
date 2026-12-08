@@ -81,8 +81,12 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     forts, S2 the Star Fort's split and the Gunpowder starters); verdict 06c7795, complete with Customize (batch C,
     18:11-18:25) and the frame time (batch D, 18:25-18:29) at bbf0c27; messaged. For a re-check: the live frames of the
     `b_*`, `f_*`, `t_*` and `s_*` runs are kept in `S/review/j4/frames/*_before`.
-  - **Item 2** (RUNTIME job 2's re-check): batch E (`S/review/j4/rt/bin/run-e.sh` via `chain-e.sh`, quiet) queued behind
-    RUNTIME's batch V (18:28-18:54).
+  - **Item 2 done (18:55 UTC): RUNTIME's job 2 passes** (S2-1: 0 stand-ins in 9 slow Medieval runs, forced runs as
+    before; nit 1 the layers at about 5.0 s; nit 3 the cards at about 3.9 s and on VS's first frame; nit 2 accepted
+    as dropped). Batch E 18:32-18:47 (`S/review/j4/rt/bin/run-e.sh`, quiet); results `S/review/j4/rt/fix/`, boards
+    `rt/boards/`. Build kept: `S/review/j4/rt/dist-after` (fdc94dd). All preview and dev servers stopped by PID.
+  - **Job 4 is complete** (both items, verdicts messaged). Open for a re-check: WORLD-B's fort pass (S1) and S2-1/S2-2;
+    the live frames for it are kept in `S/review/j4/frames/*_before`.
   - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
     second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
     probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
