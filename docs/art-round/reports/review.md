@@ -1048,3 +1048,23 @@ the evidence). Before = 9183c2c (live before today's release). WORLD-B's claims:
 - Sheet boards at game scale (live above the wave; `S/review/j4/boards/sheets/`): `tur_medieval_x3.png`,
   `tur_gunpowder_x3.png`, `forts_medieval_x2.png`, `forts_gunpowder_x2.png`, `traps_x3.png`, `bases_x1.png`,
   `skins_x1.png`.
+
+### What I captured (in progress)
+
+My own captures of both trees on the same seeds, DPR 2, phone 844 x 390 and desktop 1280 x 720 at game scale (923 and
+1,400 lu across), x2-x3 crops; scenarios `S/review/j4/scen-j4.json` (`gen_scen_j4.py`), runner `run.sh` inside
+`S/bin/capture.sh` (dev servers on 8170 and 8171 started with exec, each port checked by the Medieval and Gunpowder base
+sheets' byte sizes, stopped by PID; no failed run):
+- **Batch A1** (16:59-17:11 UTC, 28 runs): the Star Fort and the six skins with turrets on all eight mounts and a fort per
+  side, stills at crumble 0 (both sides), 1, 2, 3 (blue), 3 (orange), the blue side's collapse (phone), desktop stills.
+- **Batch A2** (17:11-17:27): the Keep on job 3's scenarios and seeds with the tag `now` (`m_base_*`, `m_tur_phone`,
+  `m_pour_phone`), so its boards show live, reviewed (b458a56) and now; turret frame runs at game scale, every frame for
+  5 s (`t_md2`: Trebuchet, Honk Ballista, Springald, Grapple Crane; `t_gp1`: Swivel Gun, Grapeshot Gun, Congreve Rack,
+  Chainshot Cannon; `t_gp2`: Carronade, Sea Mortar, Chainshot Cannon, Congreve Rack); every fort and trap of each age
+  on both sides (`f_medieval`, `f_gunpowder`), then heavy enemies on the blue side's front forts (their crumble stages
+  and collapse).
+- Boards: `S/review/j4/boards/bases/` (`<base>_{phone,desktop}_stills.png`, `_crumble`, `_collapse`, `_x3`; the Keep's
+  in three rows), `boards/tur/` (`keep_xbow_fire_x2.png`, `keep_pour.png`, `barricade_x3.png`, `md2_stack.png`,
+  `md2_treb_honk_x2.png`, `gp1_stack.png`, `gp2_stack.png`), `boards/forts/` (`md_forts_x3.png`, `gp_forts_x3.png`,
+  `md_damage.png`, `gp_damage.png`, `waveA_vs_waveB_forts_x2.png`), `boards/sheets/`, `boards/thumbs/thumbs_wb_x2.png`.
+- Still to come: the scenes (batch A3), Customize's Bases page (batch C), the frame time (batch D, `quiet.sh`).
