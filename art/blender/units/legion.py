@@ -589,8 +589,9 @@ def _die(k):
 
 
 # -- the testudo's formation clips (extras sheet) ------------------------------------------------------------------
-# Every role is a pose on the same rig. FRONT: crouched behind the scutum held out in front and turned to face the foe
-# (its team face still reads at the yaw), the galea and the eyes over the rim, the gladius drawn back at the hip.
+# Every role is a pose on the same rig. FRONT: crouched behind the scutum held out in front and turned 45 degrees to
+# face the foe (its team face still reads, and it covers his own flank, so the wall holds whichever of the near row's
+# members the view draws on top), the galea and the eyes over the rim, the gladius drawn back at the hip.
 # SIDE: crouched behind the scutum held flat on the near side, a wall of team colour from shin to chin. ROOF: the far
 # depth row: the scutum raised as high as the arm goes and tilted up toward the camera like a roof slab, so that drawn
 # in the far row (12-16 lu up the screen) it covers the near row's helmets. The lock: a dip (the knees give, the
@@ -599,7 +600,7 @@ def _die(k):
 # body (x, z, torso, head pitch, head drop), the scutum arm (a, f, w), the scutum's own roll and yaw, the gladius arm
 # (a, f, w world) and the planted feet (near x, far x, far foot angle)
 ROLE = {
-    "front": dict(x=1.6, z=-7.0, t=-10, h=8, hz=0.0, shield=(-50, -40, 96), sc=(0.0, 70.0), lift=0.0,
+    "front": dict(x=1.6, z=-7.0, t=-10, h=8, hz=0.0, shield=(-50, -40, 96), sc=(0.0, 45.0), lift=0.0,
                   sword=(-100, -40, 6), feet=(9.0, -9.0, -22.0), crest=False),
     "side": dict(x=0.8, z=-7.0, t=-6, h=6, hz=0.0, shield=(-70, -40, 92), sc=(0.0, 0.0), lift=0.0,
                  sword=(-100, -40, 6), feet=(6.0, -7.0, -18.0), crest=False),
@@ -760,18 +761,20 @@ def clips():
 # -- the card portrait: the four in a tortoise, one helmet peeking over the front shield ------------------------------
 # gen_portraits.py makes every other card still from the first idle frame; the Legion's still is the squad closed
 # (item 45 4.1), composed from the render's outlined formation frames the way the battle view stages a closed squad:
-# the roof pair in the far row (up the screen and behind), the side and the front member in the near row, the front
-# one peeking over his rim.
+# the roof pair in the far row (up the screen and behind), the front and the side member in the near row, the front
+# one peeking over his rim, the side member drawn last (his scutum over the front member's flank, as the spike found:
+# the other way round the wall breaks up). gen_portraits.py calls this for the Legion (OWN_STILL), or by hand:
 #   <venv>/bin/python -c "import sys; sys.path.insert(0, 'art/blender'); from units import legion; \
 #       legion.portrait('<render out dir>')"     (after a render that kept its _frames/)
-PORTRAIT = [("hold_roof_00", -13.0, 14.0), ("hold_roof_01", 7.0, 14.0), ("hold_side_00", -6.0, 0.0),
-            ("hold_front_02", 14.0, 0.0)]
+PORTRAIT = [("hold_roof_00", -12.0, 14.0), ("hold_roof_01", 6.0, 14.0), ("hold_front_02", 11.0, 0.0),
+            ("hold_side_00", -4.0, 0.0)]
 
 
 def portrait(out_dir):
     import os
-    import numpy as np
+
     import gen_portraits as GP
+    import numpy as np
     fin = os.path.join(out_dir, "_frames", SLUG, "final")
     ppl = 2.46                        # the HD render density (lu to px)
     base_acc = team_acc = None
@@ -783,7 +786,7 @@ def portrait(out_dir):
             H, W = b.shape[:2]
             base_acc = np.zeros((H + 60, W + 80, 4), np.float32)
             team_acc = np.zeros_like(base_acc)
-        dx, dy = int(round(40 + x * ppl)), int(round(50 - y * ppl))
+        dx, dy = round(40 + x * ppl), round(50 - y * ppl)
         a = np.maximum(b[..., 3], t[..., 3])[..., None]
         for acc, lay in ((base_acc, b), (team_acc, t)):
             sub = acc[dy:dy + b.shape[0], dx:dx + b.shape[1]]

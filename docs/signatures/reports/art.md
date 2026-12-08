@@ -24,6 +24,12 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   time (Hide Shield and Shield Bearer installed: core sheets byte for byte; in both extras sheets three existing
   `attack_b` frames re-render with a small shading drift, under investigation with a control render of the base
   revision, so nothing is committed yet).
+- 23:05 UTC: the drift is the extras sheet's palette, not the render (section "Every shipped frame kept"); fixed by
+  `keep_palette.py` after each install: Hide Shield, Shield Bearer, Hoplite (+ Marble), Spear Hunter installed with
+  every shipped frame kept; the Phalangite rendering, then the Tuskback, War Chariot (with skins) and Belly Bowman.
+  The shared diff for the registration and the Legion's install (`S/sig-art/shared_all.diff`) waits for the
+  orchestrator. The Legion's front role now turns its scutum 45 degrees (was 70) so that it covers its own flank:
+  the shell then holds whichever near member the view draws on top (re-check queued).
 
 ## Survey (2026-12-08)
 
@@ -115,10 +121,77 @@ px strip, the Bronze infantry at 32 px, the numbers), `legion_spike3_variants.pn
 `legion_spike3_phone_css_x3.png` (a 3x crop); earlier rounds `legion_spike1.png` (failed: the roof hid behind the
 helmets) and `legion_spike2.png`.
 
+### The model (`art/blender/units/legion.py`)
+
+The Bronze biped (`skeleton_v3`, `sandal_legs_v3` as caligae, no greaves), 68 lu, at the detail standard
+(`DETAIL_STANDARD`, material kinds, the damage family `armoured`). Desaturated steel lorica in bands over a wine-plum
+tunic and studded apron, a team scarf; a steel galea with a bronze brow band, cheek guards, neck guard and a team
+crest; a tall curved scutum (team face, team-dark border bands, aged bronze rim and boss plate, a bronze boss, a cream
+wing-and-thunderbolt emblem); a short gladius. Trackers: `gladiusTip`, and `shieldFront`, `shieldSide`, `shieldRoof`
+at the boss (per frame, for VIEW's sparks and stuck arrows). Damage spots: the scutum's face, the galea, the lorica,
+the hem.
+
+| Clip | What it shows | Unique frames | Steps (ms) |
+|---|---|---|---|
+| idle | peeks over the rim, taps the gladius on the boss | 6 | 153 154 153 153 154 153 |
+| walk | a march at 81.25 lu/s (the jog gait), the scutum on the near forearm swinging a frame late, the gladius low | 8 | the gait's |
+| attack A | boss punch (burst at the boss, dust), the gladius cocked back over the shoulder, a level thrust past the rim | 11 | SMALL_MELEE |
+| attack B | low stab: crouched behind the scutum, stabs under the rim | (extras) | A's timing |
+| attack C | step and stab: steps in, the scutum high, stabs over the rim | (extras) | A's timing |
+| hit | armoured: ducks behind the scutum, the galea clanks | 5 | HIT_MS |
+| die | kneels, falls forward onto the scutum, the galea rolls away | 8 | DIE_MS |
+| `hold_<role>` | the closed idle: grip shifts, a breath, the front member's helmet peeks over the rim | 3 a role | 220 200 220 200 180 180 |
+| `lock_<role>` | 0.4 s: the dip (shared), the swing into the role, the SLAM (0.9 / 1.1 squash, dust except on the roof), the settle (the hold's first frame) | 2-3 a role | 120 80 100 100 |
+| `walk_<role>` | the covered shuffle at 40.6 lu/s (the closed pace), feet planted most of the cycle, shields steady with a 1.4 lu bob | 6 a role | 720 ms cycle |
+| `break_<role>` | 0.3 s: out of the role, the shield swung down and out with the gladius up (shared), the open guard (idle 0) | 1-2 a role | 100 100 100 |
+| `glance_<role>` | a 2 lu shudder of the scutum alone (knocked back, a small rebound), no body flinch | 2 a role | 60 70 |
+
+The portrait: the four in a tortoise, composed by the script (`legion.portrait`, called by `gen_portraits.py` for the
+Legion) from its outlined formation frames, staged as the view stages them, the front member peeking.
+
 ## Work log
 
-(per clip: what it shows, frames, timing, checks, evidence paths, rubric)
+### Every shipped frame kept: the extras sheet's palette
 
+Each sheet ships as one 256-colour palette PNG quantised over the whole atlas (`sheet.build_atlas`). Adding the pose
+frames to an extras sheet therefore re-quantises the frames already in it: after the Hide Shield's install, its
+shipped `attack_b`/`attack_c` frames came back a few levels off (at most 24/255), although the render is unchanged
+(checked: each shipped frame's old palette index maps to one new index, all but 1-5 pixels a frame). W2's pose pass
+did the same (the Footman's 30 shipped extras frames all moved, at most 35/255). To keep this job's promise that
+every existing frame stays byte for byte, each W1 install is followed by `S/sig-art/tools/keep_palette.py abbe8b5
+<age>/<slug>`: it rewrites the installed extras PNG on the shipped sheet's palette, puts every shipped frame's own
+indices back and maps only the new pose frames to their nearest palette colour (a visible change of at most 10-33
+levels on a few pixels, invisible at game scale; the JSON is the pipeline's). `same_frames.py` then proves the core
+sheets byte for byte and every shipped extras frame pixel for pixel, with its size, anchor and clip meta.
+
+### W1 installs
+
+| Unit | Installed | Core sheets | Shipped extras frames | Damage atlas | Checks (colour rule worst, team fill min) |
+|---|---|---|---|---|---|
+| Hide Shield | `stone/hide_shield.x` | byte for byte | all 20 kept | `shield_lock` rows added only | 1.14% (die_05, shipped), 24.7% (attack_c_04, shipped); no failures |
+| Shield Bearer | `bronze/shield_bearer.x` | byte for byte | all 24 kept | `shield_lock` rows added only | 4.36% (attack_03, shipped), 19.8% (die_06, shipped); no failures |
+| Hoplite (+ Marble Hoplite) | `bronze/hoplite.x`, `@marble_hoplite.x` | byte for byte | all 24 kept (each) | `shield_lock` rows added only | 8.9% (die_05, shipped), 31.6% (shield_lock_02); no failures |
+| Spear Hunter | `stone/spear_hunter.x` | byte for byte | all 18 kept | `spear_set` rows added only | 2.18% (attack_02, shipped), 18.6% (attack_b_03, shipped); no failures |
+| Phalangite | `bronze/phalangite.x` | byte for byte | all 20 kept | `spear_set` rows added only | 6.64% (attack_b_03, shipped), 19.9% (die_03, shipped); no failures |
+| Tuskback (+ Woolly Tuskback) | `stone/tuskback.x`, `@woolly_tuskback.x` | byte for byte | all 18 kept (each) | `charge` rows added only | 0.04% (die_02), 18.5% (die_04, shipped); the skin: one exception, below |
+
+**One recorded exception: the Woolly Tuskback's pixel check.** The pipeline checks a skin's HD sheet pixels against
+its unit's reference sheet (`SKIN_OF`), not against the skin's own. The shipped Woolly Tuskback (rendered 11-01) is
+already 5.7% over the shipped Tuskback, so any re-render of it fails the +2% check, pose clip or not. With the charge
+(budgeted apart like every pose) it comes to 4.5% over the Tuskback and 1.2% under its own shipped sheet; its frame
+parity with the unit is clean and every other check passes (colour rule 0.04%, team fill 20.2%). The skin was installed
+with the pipeline's own `render_all.install` after the render, every shipped frame kept; the orchestrator decides
+whether the exception stands.
+
+### Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
+
+Before = abbe8b5, where a drop-1 event finds no clip and VIEW's code fallback plays (the guard held for a lock or a
+set, the walk with a lean for a charge, the attack held for an aim); after = this branch. SS, MAT, SHD and OUT are the
+model's (a pose on the shipped rig changes none of them; judged on the new frames); READ and MOT judge the clip, at
+game scale on the boards (`w1_board.png`, x2) and in the strips.
+
+| Card | Clip | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | Note |
+|---|---|---|---|---|
 ## Evidence
 
 All under `S/sig-art/` (not committed).
