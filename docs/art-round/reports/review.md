@@ -1463,6 +1463,33 @@ before the kit fix (fdc94dd), alternating; phone x2 and desktop x1 each. Table `
   run, before and after alike). Its art came in later after the fix in these runs (4.56-4.87 s against 3.17-4.15 s);
   a controlled A/B of the first battle with the view's art pieces recorded is queued (batch Q3) to find out why.
 
+#### The orchestrator's pause card fix (8db589c), in the real battle overlay (batch PC, 19:23-19:28 UTC, `capture.sh`)
+
+`pausecard5.mjs` on my production build of 03ecb03 (`S/review/j5/dist-final`) and, for the before, 5cc82ca: a veteran
+save, Mode select's Quick Battle (a Skirmish card: Retreat, Quit battle, Settings, Resume), WP9's Pause overlay over the
+running battle at 1 s and again at 27 s (Scouted filled), and its two confirmations; each card measured (the panel and
+the four buttons' boxes, overlaps, clipped labels, rows, Resume's corner). Phones at DPR 2 with touch, desktops at DPR 1.
+Screenshots `S/review/j5/pause-card/<build>_<size>_<n>.png`, numbers in `final.json` and `before.json` there.
+
+| Size | Card (w x h) | Bar | Overlaps | Resume |
+|---|---|---|---|---|
+| 844 x 390, before | 600 x 212 | one row, the spacer squeezed to 9 px | none | bottom-right |
+| 844 x 390 | 660 x 212 | one row; 69 px between Quit battle and Settings | none | bottom-right |
+| 667 x 375 | 635 x 261 | **two rows**: Retreat, Quit battle, Settings; then Resume | none | bottom-right |
+| 1280 x 720, before | 600 x 263 | one row | **Settings over Quit battle, 26 x 48 px** (the bug) | bottom-right |
+| 1280 x 720 | 720 x 263 | one row; 94 px between | none | bottom-right |
+| 1920 x 1080 | 900 x 297 | one row; 159 px between | none | bottom-right |
+
+- **Fixed, and it can ship:** no button overlaps another or leaves the card at any size, before or after 25 s of battle;
+  no label is clipped; Resume (gold, the largest) keeps the bottom-right corner, Retreat the far left; the Retreat and
+  Quit confirmations open over the card and fit at every size. The before build shows the reported overlap at
+  1280 x 720.
+- **Nit (UI):** at 667 x 375 (iPhone 6-8 and SE landscape, a common size, not an edge case) the bar wraps for 4 px: one
+  row needs 637 px (the buttons 529, the tertiary pair's 8 px gap, three 12 px gaps, the spacer's 24 px minimum, the
+  bar's 24 + 16 px padding) and the card's bar has 633. The wrap works as designed, but the card grows from 212 to
+  261 px (70 % of the screen's height, over the deck) with an empty band left of Resume. A spacer minimum of 16 px at
+  the phone size (Settings already keeps Retreat far from Resume, UA-21) or 20 px of left padding would keep one row.
+
 #### The boot spec (19:04-19:05 UTC, my own `e2e` lock)
 
 `boot.spec.ts` on my production build (previewed on 8170, Chromium at `/opt/pw-browsers/chromium`, 1 worker): **5 of 5
