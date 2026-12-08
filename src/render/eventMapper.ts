@@ -230,6 +230,8 @@ interface RuleTarget {
    * player's own kill; a big fight's dozens of kills otherwise jitter the screen).
    */
   kick?: boolean;
+  /** True: the victim does not flash (items 51/52: a blow clinked off armour or caught by the troop's own shield). */
+  noFlash?: boolean;
 }
 
 /** A field's damage numbers merge across its 0.5 s pulses into one running total per unit. */
@@ -413,7 +415,9 @@ export class EventMapper {
     if (r.kickPx && r.kickPx > 0 && t.dir && t.kick !== false) out.push({ a: 'kick', px: r.kickPx, dir: t.dir, at: t.at });
     if (r.flashMs && r.flashMs > 0) {
       const target = r.flashTarget ?? (t.victim !== undefined ? 'victim' : 'screen');
-      if (target === 'victim' && t.victim !== undefined) out.push({ a: 'unitFlash', id: t.victim, ms: r.flashMs, ...(r.flashColor !== undefined ? { color: r.flashColor } : {}) });
+      if (target === 'victim' && t.victim !== undefined) {
+        if (!t.noFlash) out.push({ a: 'unitFlash', id: t.victim, ms: r.flashMs, ...(r.flashColor !== undefined ? { color: r.flashColor } : {}) });
+      }
       else if (target === 'screen') out.push({ a: 'screenFlash', ms: r.flashMs, color: r.flashColor ?? 0xffffff, alpha: r.flashAlpha ?? 0.8 });
       else if (target === 'base' && t.base !== undefined) out.push({ a: 'baseFlash', side: t.base, ms: r.flashMs });
     }
@@ -680,6 +684,8 @@ export class EventMapper {
           ...(melee ? { attacker: ev.sourceId } : {}),
           ...(dir ? { dir } : {}),
           ...(kick ? {} : { kick: false }),
+          // a blow that did not get through (clinked off armour, caught by the troop's own shield) does not flash the body
+          ...(clink || ownShield ? { noFlash: true } : {}),
           opts: { dir: dirX, tier: TIER_CODE[tier], kind: sparkKind(ev.dmgType, material), size: SIZE_CODE[bodySizeOf(vDef)], ...(clink ? { mat: hardMat } : {}) },
           subs,
           spreadLu: 6,
@@ -696,8 +702,10 @@ export class EventMapper {
           if (melee && hs.attacker > 0) out.push({ a: 'unitFreeze', id: ev.sourceId, ms: hs.attacker });
           // the victim's material rings under the hit (armour clanks, wood thocks), never for lasers and blasts
           if (material && ev.dmgType !== 'laser' && ev.dmgType !== 'blast' && !clink && !ownShield) this.rule(`hit.material.${material}`, { at, x, opts: { dir: dirX, tier: TIER_CODE[tier] }, ...(contact ? { contact } : {}) }, out);
-          // queue item 40: the blow's damage type keys the damage mark of a step it crosses (an effective hit draws bigger)
-          out.push({ a: 'unitClip', id: ev.targetId, clip: 'hit', tier, dir: dirX, kind: ev.dmgType, ...(ev.modBp >= EFFECTIVE_BP ? { effective: true } : {}) });
+          // queue item 40: the blow's damage type keys the damage mark of a step it crosses (an effective hit draws bigger);
+          // items 51/52: a pebble clinking off a Hardened hide or a shot the troop's own shield caught does not make it
+          // flinch (a killing blow still falls)
+          if (!(clink || ownShield) || tier === 'kill') out.push({ a: 'unitClip', id: ev.targetId, clip: 'hit', tier, dir: dirX, kind: ev.dmgType, ...(ev.modBp >= EFFECTIVE_BP ? { effective: true } : {}) });
           // A5: an arrow, a bolt, a javelin, a quill or a needle (a unit's or a turret's) sticks where it hit for a
           // moment and moves with the body (not in a falling one)
           const visual = killed || vDef?.fort ? null : src ? projectileOfHit(aDef, ev.dmgType) : turret ? this.turretShot(turret.side, turret.mount) : null;

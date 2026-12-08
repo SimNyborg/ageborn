@@ -587,9 +587,9 @@ export function glanceRecipe(k: FxKit, mat: number, lite: boolean, reduce: boole
   const v = reduce ? 0.6 : 1;
   const sprites: SpriteSpec[] = [
     // the shield face lights where it took the shot (the flash faces the shooter: the player plays it mirrored)
-    { sprite: 'fx.sig.p.shieldFace', life: 170, keys: [{ t: 0, x: -1, sx: 0.85 * s, sy: 0.85 * s, a: 0.9 }, { t: 1, x: -2, sx: 1.1 * s, sy: 1.1 * s, a: 0 }], tint: WHITE },
-    { sprite: 'fx.p.flash', life: 60, jitter: { r: 30 }, keys: [{ t: 0, sx: 0.3 * s, sy: 0.3 * s, a: 1 }, { t: 0.4, sx: 0.8 * s, sy: 0.8 * s, a: 1 }, { t: 1, sx: 0.9 * s, sy: 0.9 * s, a: 0 }], tint: WHITE },
-    k.ring((metal ? 0.95 : 0.8) * s, metal ? 140 : 170, metal ? WHITE : 0xf4ecdc, 0.85),
+    { sprite: 'fx.sig.p.shieldFace', life: 210, keys: [{ t: 0, x: -1, sx: 1.05 * s, sy: 1.05 * s, a: 0.95 }, { t: 0.3, x: -1.5, sx: 1.2 * s, sy: 1.2 * s, a: 0.8 }, { t: 1, x: -2, sx: 1.32 * s, sy: 1.32 * s, a: 0 }], tint: WHITE },
+    { sprite: 'fx.p.flash', life: 85, jitter: { r: 30 }, keys: [{ t: 0, sx: 0.45 * s, sy: 0.45 * s, a: 1 }, { t: 0.35, sx: 1.2 * s, sy: 1.2 * s, a: 1 }, { t: 1, sx: 1.3 * s, sy: 1.3 * s, a: 0 }], tint: WHITE },
+    k.ring((metal ? 1.2 : 1.05) * s, metal ? 160 : 190, metal ? WHITE : 0xf4ecdc, 0.9),
   ];
   const particles: ParticleSpec[] = [];
   if (!lite) {
@@ -626,9 +626,9 @@ class FlipFx implements CustomFx {
     this.s.scale.set(k * dir, k);
     ctx.layer.addChild(this.s);
     // back toward the shooter (against the shot) and up
-    this.vx = -dir * (55 + r.next() * 55) * v;
-    this.vy = -(95 + r.next() * 55) * v;
-    this.spin = reduce ? -dir * 2 : -dir * (10 + r.next() * 8);
+    this.vx = -dir * (70 + r.next() * 50) * v;
+    this.vy = -(150 + r.next() * 60) * v;
+    this.spin = reduce ? -dir * 2 : -dir * (8 + r.next() * 6);
     this.rot = -dir * 0.3;
     this.place();
   }
@@ -757,8 +757,8 @@ export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean
   const v = reduce ? 0.6 : 1;
   const sprites: SpriteSpec[] = [
     // a dull grey-white tink (smaller and greyer than a contact spark: the blow did not get through)
-    { sprite: 'fx.p.glint', life: 95, jitter: { r: 25 }, keys: [{ t: 0, sx: 0.22 * s, sy: 0.22 * s, a: 1 }, { t: 0.35, sx: 0.5 * s, sy: 0.5 * s, a: 1 }, { t: 1, sx: 0.56 * s, sy: 0.56 * s, a: 0 }], tint: 0xe9e5dc },
-    k.ring(0.78 * s, 130, 0xd6d0c4, 0.85),
+    { sprite: 'fx.p.glint', life: 130, jitter: { r: 25 }, keys: [{ t: 0, sx: 0.3 * s, sy: 0.3 * s, a: 1 }, { t: 0.3, sx: 0.72 * s, sy: 0.72 * s, a: 1 }, { t: 1, sx: 0.8 * s, sy: 0.8 * s, a: 0 }], tint: 0xf2efe8 },
+    k.ring(0.95 * s, 150, 0xd6d0c4, 0.9),
   ];
   const particles: ParticleSpec[] = [];
   if (!lite) {

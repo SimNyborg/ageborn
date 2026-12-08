@@ -158,7 +158,9 @@ describe('signatures: Cover and the Shield Wall (A18.17.3-5)', () => {
     expect(fx(out)).toContain('fx.cover_glance');
     expect(fx(out)).not.toContain('fx.contact_spark');
     expect(fx(out)).not.toContain('fx.cover_arc');
-    expect(pick(out, 'unitClip').some((c) => c.id === 3 && c.clip === 'hit')).toBe(true);
+    // the shield caught it: no body flash and no flinch
+    expect(pick(out, 'unitClip').some((c) => c.id === 3 && c.clip === 'hit')).toBe(false);
+    expect(pick(out, 'unitFlash').some((f) => f.id === 3)).toBe(false);
   });
 });
 
@@ -168,9 +170,13 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     expect(fx(small)).toContain('fx.hardened_clink');
     expect(fx(small)).not.toContain('fx.contact_spark');
     expect(sounds(small)).toContain('mat_armour');
+    // a pebble does not make the rhino flash or flinch; a blow that lands does
+    expect(pick(small, 'unitFlash').some((f) => f.id === 5)).toBe(false);
+    expect(pick(small, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(false);
     expect(pick(small, 'fx').find((f) => f.effectId === 'fx.hardened_clink')?.opts?.['mat']).toBe(SIG_MAT_CODE.hide);
     const big = run(mapper(), [hit({ targetId: 5, sourceId: 2, sourceCard: 'pebbler', damage: 30_000 })]);
     expect(fx(big)).not.toContain('fx.hardened_clink');
+    expect(pick(big, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(true);
   });
 
   it('a Shatter hit breaks a shield or a hide into shards, pops a shield bubble, and plays nothing on a bare troop', () => {
