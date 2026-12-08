@@ -636,3 +636,23 @@ render of all twelve from the committed scripts matched the reviewed renders byt
   a lit top over the dark body, so the carriage is not one flat green at 1x. Colour rule 5.1%, visible team 5.9
   against live 5.1.
 - Boards: `S/world-b/j2/boards/final_starters_x4.png` (live, wave B, job 2).
+
+### The review's nits
+
+1. **Castle Hills under Winterfall** (`scenes/medieval.py`): the keep's four corner cones in a deeper slate
+   (#4C5662; the castle's roofs #6B7682), so their shadow sides stay a step darker under Winterfall's grade and snow
+   rim (`S/world-b/j2/boards/sc_md_far.png`, the far strip before and after).
+2. **The Star Fort Coast's cloud banks** (`scenes/gunpowder.py`): each puff cut at its own height (the outer ones
+   higher) over a cool lobe under each puff, so the underside steps and scallops and thins toward the bank's ends
+   instead of one flat cut over one straight grey belly (`boards/sc2_gp_back.png`). The puffs keep their places.
+3. **The base crumble's round debris:** not in WORLD-B's files. The ovals are code-drawn particles
+   (`src/visuals/adapters/world/atlasBaseView.ts`, `debrisOf`, the shared `fx.p.rock` sprites tinted per age), so the
+   fix belongs to that path's owner (render or visuals, a later wave, as the review says).
+4. **The Treasure Cove parrots** (`scenes/gunpowder.py`): a deep green with near-black hands (#2C5E39, the far layer's
+   haze lifts them a step), a clear dark step on the beige wall; green is outside the colour rule's bands
+   (`boards/sc2_tc_props.png`). `fauna.bird_v` is WORLD-A's, so no pale belly part.
+
+Checks: `scenes/sizes.py` OK (Medieval classic 99,291 B, the Star Fort Coast 73,990 B, Treasure Cove 95,217 B of
+112,640; the colour rule at most 0.02% on any strip); only these three entries of `scenes/checks.json` changed; the
+scene test passes. The skin thumbnail atlas draws each age's classic thumb behind its skins; the change there is a
+few pixels of cloud and cone at 128 px, so the shared atlas is not rebuilt.
