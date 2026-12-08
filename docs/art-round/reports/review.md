@@ -77,6 +77,14 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Cleaned at the start: job 3's comparison builds `dist-d8739c2`, `dist-noport` and their `tree-*` exports, and the
     decoration re-check's raw frames (its boards are kept). `S/review/j3/dist-after` (a8ec763) is kept for RUNTIME's
     job 2 re-check.
+  - **Item 1 scored (17:55 UTC): wave B does not pass the gate** (3.10 -> 3.41 over 32 items, nothing under 3; S1 the
+    forts, S2 the Star Fort's split and the Gunpowder starters); 06c7795, messaged. Queued (`S/review/j4/bin/chain-b.sh`,
+    then `S/review/j4/rt/bin/chain-e.sh`): batch C (Customize screens, `run-screens.sh`, capture lock), batch D (the
+    Gunpowder classic's frame time, `run-ft.sh`, quiet), batch E (RUNTIME job 2's re-check, `rt/bin/run-e.sh`, quiet).
+  - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
+    second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
+    probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
+    state (`openingPhase`, `openingAt`), `rt/bin/vsrun.mjs`; servers `rt/bin/serve.sh` (exec, entry script checked).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -1040,7 +1048,9 @@ the evidence). Before = 9183c2c (live before today's release). WORLD-B's claims:
   of its 14,336 B budget.
 - **Budgets:** the skin sheets 50.5-69.1 KiB of 100 (Rose Keep 59.6 -> 67.5, Snowy Keep 52.6 -> 58.9, Wyrm-Coil Keep
   56.9 -> 69.1, Coral Fort 44.9 -> 50.5, Windmill Redoubt 60.9 -> 68.5, Galleon Bastion 53.6 -> 65.3); the three
-  re-rendered kits 9.4-10.1 KiB; the thumbnail atlas 65,692 B (64.2 KiB of 70; 62,772 B live). **All within budget.**
+  re-rendered kits 9.4-10.1 KiB; the thumbnail atlas 65,692 B (64.2 KiB of 70; 62,772 B live), and 65,948 B since
+  WORLD-C's rebuild with every wave's skins (212f569; wave B's six cells differ from f04940b's by re-encoding noise,
+  1.8 levels on average). **All within budget.**
   Not a budget, but it matters to the opening (job 1's S2-b): the base sheets grew in bytes, the Keep 43.2 -> 50.9 KiB
   and the Star Fort 40.2 -> 55.6 KiB (+38%), at the same pixels.
 - Tests: the orchestrator's run on 6daa9c7 (the wave merged): 137 files, 4,890 tests passed, typecheck clean
