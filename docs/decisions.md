@@ -2607,3 +2607,18 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
     slice, as Safari's fallback always had. It adds no hitch in the countdown.
   - **Pause** works during the art wait; a live match still never pauses.
+
+## Signatures drop 1 (CONTENT): the switch, the schema, the drop-1 rows and strings (queue items 51 and 52; 2026-12-08)
+
+- **The switch is `contentFor({ signatures })`.** `src/content/raw/signatures/` holds one overlay per drop (`drop1.ts`); `applySignatures(raw, meta, drop)` returns patched copies and never touches the live tables (drop 0 returns them as they are), so the live `content`, its hash (7261ed9b), the counter matrix and goldens 01-17 stay put until the lead's switch-on. `contentFor` compiles a drop once, on its first call, and freezes it; `albumFor`, `albumNoFor` and `ageFlavourKeyFor` give the drop's album and lore line.
+- **A patch names only what changes.** A unit patch is a shallow merge over today's row plus `attackPatches` by attack index, and a field set to `undefined` is removed (the Woolly Rhino's cleave). Every number the roster does not change stays today's, and a test proves it for all 62 patched rows.
+- **Choices where the design gives a range or leaves a gap:**
+  - Siege range fires every 5 s (the design's 5-6 s; 5 s keeps the most of today's 3.0-3.5 s) at today's damage; the Mangonel keeps splash 50 (50-60); base damage is a quarter, rounded down (Scorpion 16, Mangonel 20).
+  - The Belly Bowman's card text promises "about 2 s" of aim and the family's aims run 1.4-2.8 s, so its interval goes 1.2 → 2.8 s (a 1.96 s aim) with damage 40 → 93, today's damage per second. The Crossbowman's 2.5 s interval already gives its "about 1.7 s".
+  - The Ursa Paladin's roar takes the Cave Bear's 110 lu radius; War Cries without a shield carry a 4 s `durationMs` like their boons.
+  - The "Weak vs" War Hounds name the card a player plays, the Kennel Master, in `signature.counters` (a hidden summon has no matrix row for gate G2).
+  - The hidden War Hound gets its own signature (Leap, countered by the Greatsword Knight); the Cave Pup only its Pack role.
+- **A levy stays plain militia.** A camp's levy copies the age's Infantry Common, so in drop 1 the Bonker's and Hoplite's levies would have inherited the shove. `compileContent` drops a levy's `signature`, `formation` and signature attack fields; live levies have none, so nothing live moves.
+- **"Clear run", not "free run".** The roster's Momentum text says "after a free run", but Pillar 4's copy test bans the word "free" in strings, so the strings say "after a clear run".
+- **The "Strong:" and "Weak:" strings carry no label.** The screens add the labels, so they can style and translate them.
+- **The drops' keys count as used.** The content strings test now also collects the keys every defined drop references (`signatureStringKeys`), so drop-1 strings can live in `content.en.json` before the switch.

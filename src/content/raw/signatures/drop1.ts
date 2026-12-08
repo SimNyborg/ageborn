@@ -1,11 +1,278 @@
 /**
- * Signature drop 1 (DESIGN A18.17.7): Stone, Bronze and Medieval with the Legion, behind the release switch
- * (`index.ts`, A18.17.13). Empty until the rows land (CONTENT C3).
+ * Signature drop 1 (DESIGN A18.17.7, queue items 51 and 52): Stone, Bronze and Medieval with the Legion, behind the
+ * release switch (`index.ts`, A18.17.13).
+ *
+ * - Every collectable card of the three ages gets its signature: the family its keyword chip shows, its "Strong:"
+ *   and "Weak:" lines (`card.<id>.strong`, `card.<id>.weak`) and its named counters (the roster's "Weak vs" cards,
+ *   gate G2). The hidden War Hound gets its new leap's signature too; the Cave Pup only its Pack role.
+ * - A changed card gets its new mechanic as a patch over today's row (only what changes; every other number stays
+ *   today's) and its new card text (`card.<id>.sig.desc`); a kept card keeps its row and text.
+ * - The formation roles of A18.17.5, `economy.formation.links` (Shield Wall, Phalanx, Wedge and Pack; the Firing
+ *   Line and the Square come with drop 2), and the Legion (A18.17.6) with its roster shape, arena, album number,
+ *   General plans and the Bronze lore line.
+ *
+ * Numbers are starting values (A18.17.3, A18.17.6); the per-card rows (gate G1) tune them after the drop's last
+ * counter regeneration. Where the design gives a range, the value chosen is noted on its row and in
+ * `docs/signatures/reports/content.md`.
+ *
+ * THE RAIDER HOLD-BACK (A18.17.12, owner-approved): if raids make early games swingy for new players, the raid
+ * comes off the early ages first: 1. Torch Runner (Stone), 2. Thracian Raider (Bronze), 3. Brigand (Medieval). A
+ * held-back raider is a one-line change in this file: delete the `raider` ability from its patch (the three lines
+ * are marked HOLD-BACK); the card then keeps today's behaviour (fast, double damage to bases, fights what it meets).
  */
-import type { SignatureOverlay } from './index';
+import type { AbilityDef, SignatureDef, SignatureFamily, StatusApply, UnitDef } from '@/contracts/content';
+import type { CardId } from '@/contracts/ids';
+import { NEW_CARD_ARENA } from '../../cardArena';
+import { rosterShape } from '../../rosterShape';
+import { damageMods } from '../economy';
+import type { SignatureOverlay, UnitPatch } from './index';
+
+/** A card's signature (A18.17.1): its family, its "Strong:" and "Weak:" keys and its named counters. */
+function sig(id: CardId, family: SignatureFamily, counters: CardId[]): SignatureDef {
+  return { family, strongKey: `card.${id}.strong`, weakKey: `card.${id}.weak`, counters };
+}
+
+/** The drop's card text of a card whose text changes (A18.17.9). */
+const text = (id: CardId): string => `card.${id}.sig.desc`;
+
+/** What every shield of hide, bronze or wood stops (A18.17.3): blunt, pierce and slash shots. */
+const SHIELD_STOPS: Extract<AbilityDef, { kind: 'cover' }> = { kind: 'cover', behindLu: 60, bp: 2500, stops: ['blunt', 'pierce', 'slash'] };
+
+/** Momentum (A18.17.3): today's ×2 and knockback, a 120 lu run-up and a +50% charge pace. */
+function momentum(knockback: number): AbilityDef {
+  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 };
+}
+
+/** A War Cry (A18.17.3): every `everyMs` up to 8 allies within `radius` get the timed boons; no shield. */
+function warCry(everyMs: number, radius: number, statuses: StatusApply[]): AbilityDef {
+  return { kind: 'periodicShieldAura', everyMs, radius, maxTargets: 8, shield: 0, durationMs: statuses[0]?.durationMs ?? 4000, statuses };
+}
+
+/** Shove (A18.17.3): every third swing knocks the target back 20 lu. */
+const SHOVE = { every: 3, knockback: 20 } as const;
+
+/** The support follow rule every drop-1 support keeps (today's numbers). */
+const FOLLOW: AbilityDef = { kind: 'followSupport', behindFront: 60, soloMaxP: 200 };
+
+const stone: Record<CardId, UnitPatch> = {
+  // Shove "Bonk" (A18.17.7): every third swing, knockback 20
+  bonker: { attackPatches: { 0: { shove: SHOVE } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'pebbler']) },
+  pebbler: { signature: sig('pebbler', 'ricochet', ['hide_shield', 'atlatl_thrower', 'sabertooth']) },
+  // Momentum "Gore": run-up 120, +50% pace, ×2, knockback 30
+  tuskback: { abilities: [momentum(30)], formation: 'charger', descKey: text('tuskback'), signature: sig('tuskback', 'momentum', ['spear_hunter', 'bolas_thrower', 'hunting_wolves']) },
+  spear_hunter: { formation: 'reach', signature: sig('spear_hunter', 'reach', ['bonker', 'hunting_wolves', 'pebbler']) },
+  drum_shaman: { signature: sig('drum_shaman', 'aura', ['sabertooth', 'atlatl_thrower', 'rockfall_shaman']) },
+  sabertooth: { formation: 'beast', signature: sig('sabertooth', 'leap', ['cave_bear', 'woolly_rhino', 'bonker']) },
+  // Drop 1 keeps her stomp and riders (Overrun comes with drop 2)
+  mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler', 'tuskback']) },
+  hunting_wolves: { formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'elk_chieftain']) },
+  // Cover: 60 lu, 2,500 bp; stops blunt, pierce and slash (replaces its resist)
+  hide_shield: {
+    abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
+    signature: sig('hide_shield', 'cover', ['atlatl_thrower', 'rockfall_shaman', 'boulder_hurler', 'tuskback']),
+  },
+  // Raider. HOLD-BACK 1 (A18.17.12): delete the raider ability to hold the raid back
+  torch_runner: { abilities: [{ kind: 'raider' }], descKey: text('torch_runner'), signature: sig('torch_runner', 'raider', ['bonker', 'hide_shield', 'bolas_thrower']) },
+  // Snag, sharpened: 35% slower for 2 s (was 20% for 1.5 s)
+  bolas_thrower: {
+    attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 3500, durationMs: 2000 }] } }, descKey: text('bolas_thrower'),
+    signature: sig('bolas_thrower', 'snag', ['hide_shield', 'atlatl_thrower', 'sabertooth']),
+  },
+  // Hardened 5; its cleave goes
+  woolly_rhino: {
+    attackPatches: { 0: { cleave: undefined } }, abilities: [{ kind: 'hardened', perHit: 5 }], descKey: text('woolly_rhino'),
+    signature: sig('woolly_rhino', 'hardened', ['boulder_hurler', 'spear_hunter', 'atlatl_thrower']),
+  },
+  atlatl_thrower: { signature: sig('atlatl_thrower', 'longRange', ['sabertooth', 'mammoth_matriarch']) },
+  // Shatter, with the class kit (triple to armored and mech, Brace)
+  boulder_hurler: { attackPatches: { 0: { shatter: true } }, descKey: text('boulder_hurler'), signature: sig('boulder_hurler', 'shatter', ['bonker', 'hunting_wolves', 'sabertooth']) },
+  herbalist: { signature: sig('herbalist', 'heal', ['sabertooth', 'atlatl_thrower', 'rockfall_shaman']) },
+  pelt_rager: { signature: sig('pelt_rager', 'frenzy', ['atlatl_thrower', 'tuskback', 'cave_bear']) },
+  // Summon kept; its pups join a Pack (the Cave Pup's beast role)
+  beast_caller: { descKey: text('beast_caller'), signature: sig('beast_caller', 'summon', ['pebbler', 'sabertooth', 'atlatl_thrower']) },
+  cave_bear: { signature: sig('cave_bear', 'daze', ['spear_hunter', 'boulder_hurler', 'pebbler']) },
+  rockfall_shaman: { signature: sig('rockfall_shaman', 'callIn', ['sabertooth', 'atlatl_thrower']) },
+  // War Cry every 12 s: up to 8 allies within 200 lu +20% pace and +15% damage for 4 s (replaces its aura and
+  // first-hit bonus); its cleave stays
+  elk_chieftain: {
+    abilities: [warCry(12000, 200, [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }])],
+    descKey: text('elk_chieftain'), signature: sig('elk_chieftain', 'warCry', ['spear_hunter', 'boulder_hurler']),
+  },
+  // The Beast Caller's pup joins a Pack
+  cave_pup: { formation: 'beast' },
+};
+
+const bronze: Record<CardId, UnitPatch> = {
+  // Shove "Shield Bash": every third swing, knockback 20 (replaces its first-hit bonus)
+  hoplite: { attackPatches: { 0: { shove: SHOVE } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'javelineer']) },
+  javelineer: { signature: sig('javelineer', 'pierce', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
+  // Momentum "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30
+  war_chariot: { abilities: [momentum(30)], formation: 'charger', descKey: text('war_chariot'), signature: sig('war_chariot', 'momentum', ['phalangite', 'tragic_chorus', 'rhodian_slingers']) },
+  phalangite: { formation: 'reach', signature: sig('phalangite', 'reach', ['hoplite', 'shield_bearer', 'rhodian_slingers']) },
+  standard_bearer: { signature: sig('standard_bearer', 'aura', ['amazon_rider', 'cretan_archer', 'scorpion']) },
+  // Siege range: range 560, minimum 150, one bolt every 5 s (the design's 5-6 s; 5 s keeps the most of today's
+  // 3 s), today's damage and its pierce of 3, `coverPass`, a quarter of its damage to bases (64 / 4), ground only
+  scorpion: {
+    attackPatches: { 0: { range: 560, minRange: 150, intervalMs: 5000, vsBaseDamage: 16, coverPass: true } }, descKey: text('scorpion'),
+    signature: sig('scorpion', 'siegeRange', ['amazon_rider', 'cretan_archer']),
+  },
+  bronze_colossus: { signature: sig('bronze_colossus', 'deathBlast', ['belly_bowman', 'phalangite']) },
+  // Cover (replaces its resist)
+  shield_bearer: {
+    abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('shield_bearer'),
+    signature: sig('shield_bearer', 'cover', ['cretan_archer', 'scorpion', 'bronze_colossus']),
+  },
+  // Raider. HOLD-BACK 2 (A18.17.12): delete the raider ability to hold the raid back
+  thracian_raider: { abilities: [{ kind: 'raider' }], descKey: text('thracian_raider'), signature: sig('thracian_raider', 'raider', ['hoplite', 'shield_bearer', 'tragic_chorus']) },
+  rhodian_slingers: { signature: sig('rhodian_slingers', 'squad', ['discus_thrower', 'cretan_archer', 'hydra']) },
+  discus_thrower: { signature: sig('discus_thrower', 'ricochet', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
+  // Hardened 6; its cleave goes
+  war_elephant: {
+    attackPatches: { 0: { cleave: undefined } }, abilities: [{ kind: 'hardened', perHit: 6 }], descKey: text('war_elephant'),
+    signature: sig('war_elephant', 'hardened', ['belly_bowman', 'phalangite', 'scorpion']),
+  },
+  cretan_archer: { signature: sig('cretan_archer', 'longRange', ['amazon_rider', 'scorpion']) },
+  // Aimed Shot: a 70% windup and the sight line, with the class kit. Its card text promises "about 2 s" of aim
+  // (A18.17.7) and the family's aims run 1.4-2.8 s (A18.17.3), so the interval goes 1.2 → 2.8 s (a 1.96 s aim)
+  // and the damage 40 → 93 (today's damage per second, 40 × 2.8 / 1.2)
+  belly_bowman: {
+    attackPatches: { 0: { windupPct: 70, aim: true, intervalMs: 2800, damage: 93 } }, descKey: text('belly_bowman'),
+    signature: sig('belly_bowman', 'aimedShot', ['hoplite', 'shield_bearer', 'rhodian_slingers']),
+  },
+  // War Cry "Marching Tune": every 10 s, up to 8 allies within 180 lu +30% pace for 4 s (replaces its speed aura)
+  aulos_piper: {
+    abilities: [warCry(10000, 180, [{ kind: 'speedBuff', magnitudeBp: 3000, durationMs: 4000 }]), FOLLOW], descKey: text('aulos_piper'),
+    signature: sig('aulos_piper', 'warCry', ['amazon_rider', 'cretan_archer']),
+  },
+  tragic_chorus: { signature: sig('tragic_chorus', 'dread', ['amazon_rider', 'cretan_archer', 'scorpion']) },
+  wooden_horse: { signature: sig('wooden_horse', 'siege', ['phalangite', 'belly_bowman', 'hoplite']) },
+  amazon_rider: { signature: sig('amazon_rider', 'leap', ['minotaur', 'war_elephant', 'hoplite']) },
+  // Frenzy kept; its first-hit charge goes (the War Chariot owns Momentum in Bronze)
+  minotaur: {
+    abilities: [{ kind: 'frenzy', belowHpBp: 5000, damageBp: 3000, attackSpeedBp: 2000 }], descKey: text('minotaur'),
+    signature: sig('minotaur', 'frenzy', ['belly_bowman', 'phalangite']),
+  },
+  // Drop 1 keeps its three-headed cleave and venom (Rampage comes with drop 2)
+  hydra: { signature: sig('hydra', 'cleave', ['belly_bowman', 'phalangite']) },
+};
+
+const medieval: Record<CardId, UnitPatch> = {
+  // Cover (replaces its Shield Wall resist)
+  footman: {
+    abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('footman'),
+    signature: sig('footman', 'cover', ['yeoman_archer', 'flailman', 'mangonel_cart', 'alchemist']),
+  },
+  // Snag (new): 20% slower for 1.5 s. Its "Weak vs" War Hounds come from the Kennel Master, the card a player plays
+  longbowman: {
+    attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 2000, durationMs: 1500 }] } }, descKey: text('longbowman'),
+    signature: sig('longbowman', 'snag', ['footman', 'yeoman_archer', 'kennel_master']),
+  },
+  // Momentum "Lance": run-up 120, +50% pace, ×2, knockback 30
+  destrier_knight: { abilities: [momentum(30)], formation: 'charger', descKey: text('destrier_knight'), signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']) },
+  pikeman: { formation: 'reach', signature: sig('pikeman', 'reach', ['footman', 'squire_pair', 'flailman']) },
+  friar: { signature: sig('friar', 'heal', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
+  battering_ram: { signature: sig('battering_ram', 'siege', ['pikeman', 'warhammer_sergeant', 'footman']) },
+  // Daze "Roar" (the Herald keeps the shields): every 15 s stuns enemies within 110 lu (the Cave Bear's roar) for
+  // 1 s, Legendaries half as long, dizzy not frozen; its cleave of 2 stays; its shield roar goes
+  ursa_paladin: {
+    abilities: [{ kind: 'timeStop', everyMs: 15000, radius: 110, freezeMs: 1000, legendaryFreezeMs: 500, frozen: false }], descKey: text('ursa_paladin'),
+    signature: sig('ursa_paladin', 'daze', ['pikeman', 'warhammer_sergeant', 'kennel_master']),
+  },
+  squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'mangonel_cart', 'lindworm']) },
+  // Shatter; its cleave goes
+  flailman: {
+    attackPatches: { 0: { cleave: undefined, shatter: true } }, descKey: text('flailman'),
+    signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),
+  },
+  // Raider with Plunder 3. HOLD-BACK 3 (A18.17.12): delete the raider ability to hold the raid back
+  brigand: { abilities: [{ kind: 'raider', plunderGold: 3 }], descKey: text('brigand'), signature: sig('brigand', 'raider', ['footman', 'longbowman']) },
+  // Aimed Shot "Cranked Bolt": a 70% windup of its 2.5 s (a 1.75 s aim) and the sight line; ×1.25 against armored stays
+  crossbowman: {
+    attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),
+    signature: sig('crossbowman', 'aimedShot', ['footman', 'squire_pair', 'kennel_master']),
+  },
+  greatsword_knight: { signature: sig('greatsword_knight', 'cleave', ['pikeman', 'warhammer_sergeant', 'crossbowman']) },
+  yeoman_archer: { signature: sig('yeoman_archer', 'longRange', ['mangonel_cart', 'kennel_master']) },
+  warhammer_sergeant: { signature: sig('warhammer_sergeant', 'sunder', ['footman', 'squire_pair', 'flailman']) },
+  // War Cry "Fanfare": today's periodic shields, now shown as a War Cry
+  herald: { signature: sig('herald', 'warCry', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
+  // Summon kept; its War Hounds now leap the front and hunt in packs
+  kennel_master: { descKey: text('kennel_master'), signature: sig('kennel_master', 'summon', ['greatsword_knight', 'mangonel_cart', 'yeoman_archer']) },
+  // Siege range: range 580, minimum 150, one stone every 5 s (the design's 5-6 s; see the Scorpion), today's damage
+  // and splash 50 (the design's 50-60), a quarter of its damage to bases (82 / 4, rounded down)
+  mangonel_cart: {
+    attackPatches: { 0: { range: 580, minRange: 150, intervalMs: 5000, vsBaseDamage: 20 } }, descKey: text('mangonel_cart'),
+    signature: sig('mangonel_cart', 'siegeRange', ['yeoman_archer', 'kennel_master']),
+  },
+  siege_belfry: { signature: sig('siege_belfry', 'riders', ['pikeman', 'warhammer_sergeant']) },
+  alchemist: { signature: sig('alchemist', 'callIn', ['yeoman_archer', 'kennel_master']) },
+  // Drop 1 keeps its breath (Burn comes with drop 2)
+  lindworm: { signature: sig('lindworm', 'cone', ['pikeman', 'warhammer_sergeant', 'crossbowman']) },
+  // The Kennel Master's hound gains a leap (search 150, cooldown 10 s, the Sabertooth's 0.5 s leap, first bite ×1.5)
+  // and joins a Pack
+  war_hound: {
+    abilities: [{ kind: 'pounce', searchRange: 150, cooldownMs: 10000, leapMs: 500, firstBiteBp: 15000 }], formation: 'beast',
+    signature: sig('war_hound', 'leap', ['greatsword_knight']),
+  },
+};
+
+/**
+ * The Legion (A18.17.6, queue item 45 Option A): a Bronze Epic squad of four legionaries with the testudo. Held
+ * back by the release gate until its model, clips and sounds ship (`released: false`).
+ */
+const legion: UnitDef = {
+  id: 'legion', kind: 'unit', age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic',
+  cost: 200, trainMs: 4000, pop: 8, hp: 195, speed: 65, size: 'small',
+  tags: ['light', 'bio', 'melee', 'ground'],
+  attacks: [
+    {
+      damage: 21, intervalMs: 1000, windupPct: 40, range: 16, hitsGround: true, hitsAir: false,
+      dmgType: 'pierce', sfx: 'gladius_thrust', mods: damageMods.blunt,
+    },
+  ],
+  abilities: [
+    {
+      kind: 'testudo', bp: 7000, stops: ['blunt', 'pierce', 'slash'], maxSplashLu: 35, paceBp: 5000, linkLu: 40, openLu: 50,
+      closeMs: 400, openMs: 300, quietMs: 1500, relockMs: 2000,
+    },
+  ],
+  squad: { count: 4 },
+  visualId: 'unit.legion', sfx: { spawn: 'spawn_heavy', die: 'die_bio' },
+  nameKey: 'card.legion.name', descKey: 'card.legion.desc', strongVs: [], weakVs: [],
+  signature: sig('legion', 'testudo', ['scorpion', 'war_elephant', 'tragic_chorus']),
+  released: false,
+};
 
 export const drop1: SignatureOverlay = {
   drop: 1,
-  units: {},
-  newUnits: [],
+  units: { ...stone, ...bronze, ...medieval },
+  newUnits: [legion],
+  // A18.17.5 starting values; the Firing Line and the Square are built and switched on with drop 2
+  economy: {
+    formation: {
+      links: {
+        linkLu: 48,
+        shieldWall: { min: 2, behindLu: 100, bp: 3500 },
+        phalanx: { damageBp: 2500 },
+        wedge: { min: 2, behindBp: 5000, extraKnockbackLu: 20 },
+        pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
+      },
+    },
+  },
+  meta: {
+    // Bronze becomes 8 / 6 / 5 / 2 with the Legion (its other counts as today)
+    rosterShape: { bronze: { ...rosterShape.bronze, units: { common: 8, rare: 6, epic: 5, legendary: 2 } } },
+    // Like every content-wave Epic: from Arena 4
+    cardArena: { legion: NEW_CARD_ARENA.epic },
+    // A18.17.11: Captain Kettle raids and charges with the Legion in place of the Amazon Rider; Rook takes it in
+    // place of the Discus Thrower (the release gate refills the slot until the Legion ships)
+    planSwaps: [
+      { general: 'kettle', age: 'bronze', out: 'amazon_rider', in: 'legion' },
+      { general: 'rook', age: 'bronze', out: 'discus_thrower', in: 'legion' },
+    ],
+  },
+  // The Card Album: the Legion is No. 321 (shown under Bronze)
+  album: ['legion'],
+  // "... and, from the west, the first legions." (A18.17.6)
+  ageFlavourKeys: { bronze: 'age.bronze.sig.flavour' },
 };

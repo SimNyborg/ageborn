@@ -43,6 +43,16 @@ export * from './keys';
 
 export { LATEST_SIGNATURE_DROP, LIVE_SIGNATURE_DROP, applySignatures } from './raw/signatures';
 export type { SignatureOverlay, UnitPatch } from './raw/signatures';
+export {
+  FORMATIONS_OF_ROLE,
+  formationNameKey,
+  formationRuleKey,
+  formationsIn,
+  formationsOfRole,
+  kwNameKey,
+  kwRuleKey,
+  signatureStringKeys,
+} from './raw/signatures/keys';
 
 /** The meta tables without signature drops (`applySignatures` patches them per drop). */
 const baseMetaTables: MetaTables = {
