@@ -13,8 +13,8 @@
 - **Approved by the orchestrator (2026-12-08) and committed:** `WC_KIT_KINDS` in `base_collapse.py` with the five kits
   and the rebuilt skin thumbnail atlas (212f569), the forts' second pass (a5526cb), after a fast-forward of `world-c`
   to `main-ipy06f` a089979.
-- **Evidence:** before = the 9183c2c export (`S/world-c/before`, port 8177), after = a snapshot of this branch
-  (`S/world-c/after_fin` at a5526cb, port 8176), the same seeds, through `S/bin/capture.sh`. Boards:
+- **Evidence:** before = the 9183c2c export (`S/world-c/before`, port 8177), after = snapshots of this branch (the last
+  at a5526cb, port 8176), the same seeds, through `S/bin/capture.sh`; see "Evidence" below. Boards:
   `S/world-c/m1/boards/` (milestone 1), `S/world-c/boards/ro1/` (Industrial's other turrets and forts, Modern's base,
   turrets and forts; the forts there are the first pass), `S/world-c/boards/fin/` (the scenes, the skins on Customize,
   the forts after their second pass, whose before frames are roll-out 1's). Sheet boards in `S/world-c/boards/`.
@@ -339,6 +339,26 @@ above after at game scale, x3), `f2a_tp.png`, `f2a_sb.png`, `f2c_rd.png` (the st
 | Rifle Depot | 0.955 / 0.918 | 0.30 | 18.85 / 19.06 (tolerance 0.3) | 0.214 / 3.92 / 0.539 / 0.084 (0.364 / 2.89 / 0.419 / 0.035) |
 | Wire Snare | 1.000 / 0.875 | 0.00 | 31.42 / 30.28 | 0.160 / 5.10 / 0.605 / 0.103 (0.368 / 2.59 / 0.376 / 0.030) |
 
+## Evidence (before = 9183c2c, after = this branch, the same seeds)
+
+The scenarios: `tools/art/scenarios/wc-world.json` (33: `in_*` Industrial battles, `md_*` Modern battles, `sc_*` the
+five scenes; phone 844 x 390 and desktop 1280 x 720 at DPR 2) and `wc-world-screens.json` (16: the bases and the six
+skins on Customize). Captured with `tools/art/battleCapture.mjs` and `screenCapture.mjs` through `S/bin/capture.sh`,
+before from the 9183c2c export (port 8177), after from a snapshot of this branch (port 8176). Boards (before | after,
+every frame; raw frames deleted once boarded):
+
+- `S/world-c/m1/boards/`: milestone 1 (the Foundry, the Gatling Gun, the Mortar Pit, the Trench Parapet in battle,
+  empty, through the crumble; the Industrial bases on Customize).
+- `S/world-c/boards/ro1/`: Industrial's other turrets and forts (`in_rest*`), Modern's base, turrets and forts
+  (`md_world*`, `md_empty*`, `md_crumble*`, `md_rest*`), the Modern bases on Customize (the forts there are their first
+  pass).
+- `S/world-c/boards/fin/`: the five scenes (`sc_*`, phone and desktop), the six skins on Customize (`skin_*`), the
+  forts after their second pass in battle (`in_rest*`, `md_rest*`, `md_world_desktop_stills`; before frames from
+  roll-out 1).
+- Sheet boards in `S/world-c/boards/` (game scale, x2-x4): `f2_ind.png`, `f2_mod.png` (every fort, shipped above
+  second pass), `f2a_tp.png`, `f2a_sb.png`, `f2c_rd.png` (the stages), `t6_pair.png`, `mo2_*.png`, `sk_*.png`,
+  `sk2_*.png`, `sc3_da.png`, `sc_classic_far.png`; the thumbnail atlas preview `S/world-c/thumbs/thumbs-2x.png`.
+
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
 Before = 9183c2c, after = this branch, by my count. Each item scored at game scale on its board (the item composed on
@@ -436,6 +456,9 @@ flap (fauna.bird_v), and a fort's MOT rises only where its stages now break.
 | Merge | (fast-forward) | `world-c` to `main-ipy06f` a089979, which holds 5df8af9 (f36393c) |
 | Milestone 4 completed | 212f569 | `WC_KIT_KINDS` (approved) and the five kits; the skin thumbnail atlas rebuilt |
 | Forts' second pass | a5526cb | weeds and stones at the foot, breaks in the stages, bold shapes; all twelve installed |
+| Report | e0a0bea | the kits, the atlas, the forts' second pass, the full scores table |
+| Merge | 60ef53e | `main-ipy06f` d2ab70d into `world-c` (RUNTIME job 2 and job 3's first milestone; a5526cb merged) |
+| Report | this commit | the evidence boards of the scenes, the skins on Customize and the forts' second pass |
 
 ## Notes
 
