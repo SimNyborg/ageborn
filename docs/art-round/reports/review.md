@@ -1239,9 +1239,21 @@ kits (Rose Keep, Windmill Redoubt, Galleon Bastion) unchanged (look_world: pixel
 - **Team colours and the orange check by eye:** the team zones read blue and orange per side on every item; no
   blue-side part reads as the orange team.
 
+### Customize (batch C)
+
+`S/review/j4/screens-j4.json` with `tools/art/screenCapture.mjs` (18:11-18:25 UTC inside `capture.sh`, the after tree at
+fdc94dd on 8170 with the rebuilt atlas, live on 8171; Reduce motion on, one motion run each on the phone and the desktop):
+the Bases page in the Medieval and Gunpowder tabs with the standard base and with each of the six skins equipped,
+phone and desktop. Boards: `S/review/j4/boards/screens/customize_{md,gp}_desktop.png` (the stage and the tile row,
+live above after).
+- Every skin draws on the stage from its sheet, with its flags, its two idle turrets on their mounts and the side's
+  three decorations, as live; the Wyrm-Coil Keep's neck arch reads above the corner turret on the stage too. The stage
+  frames the base at its left edge in both trees (the stage's framing, not the art).
+- The tiles: each of the six thumbnails reads as its skin at tile size (the lighthouse, the sails, the masts, the snow,
+  the roses, the dragon), locked tiles greyed as live. The Gunpowder stage's sky shows the Star Fort Coast's new cloud
+  bank.
+- Nothing broken, no missing art, no layout change.
+
 ### Still to come (this job)
 
-- Customize's Bases page with the two bases and each skin equipped, phone and desktop, and the thumbnails in their
-  tiles (batch C, queued behind WORLD-C's capture batch). The atlas itself: `boards/thumbs/thumbs_wb_x2.png` (the six
-  cells live above after: each reads as its skin at 128 px).
-- The frame time of the Gunpowder classic with the Star Fort under `quiet.sh` (batch D).
+- The frame time of the Gunpowder classic with the Star Fort under `quiet.sh` (batch D, running since 18:25).
