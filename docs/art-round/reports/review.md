@@ -1490,9 +1490,9 @@ Times in s from VS on screen unless named; the battle's art wait counts from VS 
 | final | desktop | 3.05 | **0.36** | **0.00** | **7.23** | 1817, **in "3"** | **0.30 s** |
 
 - **The kit fix ends VS's wait for the kit:** VS is up 3.05-3.15 s instead of its 8 s bound plus 0.45 s, and the clock
-  runs 5.3-5.6 s sooner (RUNTIME: 5.6-6.2 s); the kit is baked when the battle opens.
+  runs 5.3-5.7 s sooner (RUNTIME: 5.6-6.2 s); the kit is baked when the battle opens.
 - **The warm-up does what it says:** the bundle comes in by VS, 0.36-0.46 s after VS shows (before, by the battle, 3.3 s
-  later), the battle opens with all its art in (no wait), and the clock runs another 1.0-1.2 s sooner: 6.4-6.8 s
+  later), the battle opens with all its art in (no wait), and the clock runs another 1.0-1.2 s sooner: 6.3-6.8 s
   sooner than before the kit fix in all.
 - **But the countdown now starts on the battle view's set-up frame.** In every build the battle view's first frame
   after VS takes 1.7-2.0 s here (CPU 4x, software GL), during which the screen keeps VS's last frame. Before, it fell in
@@ -1522,7 +1522,7 @@ the build before the kit fix, interleaved, phone x2 and desktop x1 each. Times i
 #### What the faster openings uncover: a battle view's first seconds
 
 Per second from each battle view's first frame (the battle route), the median frame time, in every frames5 run so far
-(Q1-Q3: 27 battles, three builds):
+(Q1-Q3: 38 battles, three builds):
 
 | Opening | Build | Set-up frame | Median frame time per second from the route (ms) | Clock running at |
 |---|---|---|---|---|
@@ -1535,8 +1535,8 @@ Per second from each battle view's first frame (the battle route), the median fr
 - In every battle of every build, the frames run at 2-3x the battle's steady time for about 5 s from the view's first
   drawn frame, then drop in one step (phone 100-150 ms to 33-67; desktop 200-300 to 67-100), whatever the countdown
   and the clock are doing. It is older than job 3. The slow openings hid it: the clock started as it ended. The fast
-  ones start the clock inside it: the battle's first 1.5-2.5 s on a Restart (before: about none) and its first 2.8 s
-  after VS (before: 1.4 s) run at the heavy frame time, and the countdown's "3" sits on the set-up frame (after VS,
+  ones start the clock inside it: the battle's first 1.5-2.5 s on a Restart (before: about none) and its first 2-3 s
+  after VS (before: 1-2 s) run at the heavy frame time, and the countdown's "3" sits on the set-up frame (after VS,
   0.22-0.30 s on screen; on a Restart a 0.2-0.5 s stall, in all 9 Restarts with the fix).
 - These are software-GL frames at CPU 4x, so the size on a real phone is unknown. That makes it an ask, not a block.
 
@@ -1585,8 +1585,8 @@ The spec is unchanged since 211e7aa: it passes because the flow is right, not by
 | Item | Verdict | Can it ship? |
 |---|---|---|
 | Pause during the art wait (4208d3e) | **Pass**: all seven checks of the brief, offline and in a live match (batches P, P2) | **Yes** |
-| The damage kit's bake (90ad99a) | **Pass**: a Restart's clock runs 2.5-3.4 s after the ask (before: 4.5-5.1 s), VS is up 3.1 s (before: its 8 s bound, 8.5 s), the clock runs 5.3-5.6 s sooner after VS, the first battle is unchanged, and the kit's slices add no hitch | **Yes**, with S2 below |
-| VS warms the damage bundle (b753eb2, 2045ead) | **Pass**: the bundle is in by VS (0.4 s after VS shows), the battle after VS opens with no art wait, the clock runs 1.0-1.2 s sooner again (6.4-6.8 s sooner in all) | **Yes**, with S2 below |
+| The damage kit's bake (90ad99a) | **Pass**: a Restart's clock runs 2.5-3.4 s after the ask (before: 4.5-5.1 s), VS is up 3.1 s (before: its 8 s bound, 8.5 s), the clock runs 5.3-5.7 s sooner after VS, the first battle is unchanged, and the kit's slices add no hitch | **Yes**, with S2 below |
+| VS warms the damage bundle (b753eb2, 2045ead) | **Pass**: the bundle is in by VS (0.4 s after VS shows), the battle after VS opens with no art wait, the clock runs 1.0-1.2 s sooner again (6.3-6.8 s sooner in all) | **Yes**, with S2 below |
 | The boot spec | **Pass**: 5 of 5, its Quick Battle route 4 of 4, no added wait | **Yes** |
 | The pause card (the orchestrator's 8db589c, c1181e5) | **Pass** at 844 x 390, 667 x 375, 1280 x 720 and 1920 x 1080; my nit is fixed in c1181e5 | **Yes** |
 
@@ -1599,7 +1599,7 @@ and find what makes a view's first 5 s heavy.**
   costs a frame.
 - (b) Every battle view draws at 2-3x the battle's steady frame time for about 5 s from its first frame, in every build
   and every opening, then drops in one step. The fast openings now run the clock inside it (a Restart's first
-  1.5-2.5 s, the battle's first 2.8 s after VS). Profile it (long animation frames by script, as RUNTIME's
+  1.5-2.5 s, the battle's first 2-3 s after VS). Profile it (long animation frames by script, as RUNTIME's
   `frames.mjs` records them) and check on a real phone; if it shows there, finish or spread that work before the clock
   starts. The same profile covers the set-up frame after VS, which holds VS's last frame still for about 2 s in every
   build.
