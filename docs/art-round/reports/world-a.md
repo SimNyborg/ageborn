@@ -5,32 +5,178 @@
 Brief `docs/art-round/world-a2.md` (the review's S1 on the decorations, and nits 1-5). Started 2026-12-08 12:51 UTC.
 Look-dev tools in `S/world-a/tools/`: `decobattle.py` (props composed as a phone battle draws them, on a real Stone
 base frame, blue and orange, x1 and x3; `solo_board` for close-ups), `wexp.py` (renders props under opt-in variants,
-no install, and prints their look_world numbers), `wbatch.py` (render, check, install). Blender runs go from a
-snapshot of `art/blender` (`S/world-a/snap<N>`, `AGEBORN_LOOK_REF=S/world-a/before`, the 9183c2c export), so edits can
-go on while a run waits for the lock. Boards: `S/world-a/j2/`.
+no install, and prints their look_world numbers), `wbatch.py` (render, check; `--no-install`), `j2install.py`
+(installs sheets and rebuilds the atlas from the installed state's HD sheets, `S/world-a/atlas_src`), `atlas_exp.py`
+(the atlas at several WebP settings), `uibirds.mjs` and `flocks_app.mjs` (nits 3-4 in the app), `j2evidence.sh` (the
+reviewer's `d_*` and `deco_*` scenarios, before and after). Blender runs go from a snapshot of `art/blender`
+(`S/world-a/snap<N>`, `AGEBORN_LOOK_REF=S/world-a/before`, the 9183c2c export), so edits go on while a run waits for a
+lock. Boards: `S/world-a/j2/`. Servers: 8167 this worktree, 8168 the 9183c2c export (`S/world-a/before`, the probe
+page copied in, uncommitted), 8169 the control tree for frame time (`S/world-a/ctl2`); PIDs in
+`S/world-a/logs/serve-*.log`; stop them by PID.
 
 | Step | State | Commit |
 |---|---|---|
-| Batch A: the three team banners and the hide banner (S1-a, S1-b) | installed with the atlas; look_world against 9183c2c passes | 8438741 |
-| Batch B: the star walker, the tusks, the knight helm, the shield rack | installed with the atlas (88,320 B); look_world passes | 47cc38e |
-| Batch C: the gas lamp, the star trophy, the potted cactus, the fern | installed with the atlas (89,396 B); look_world passes | 0b7829a |
-| Batch D: the lion, the owl, the cup, the plasma brazier, the crystal flower | installed with the atlas (89,968 B); look_world passes | 52641bf |
-| Batch E: the knight statue, the topiary, the olive tree, the bonsai | installed with the atlas (90,244 B of 92,160); look_world passes on all 24 props; tests/integrity + src/visuals 60 files 3925 passed; typecheck, lint | (this commit) |
-| Atlas budget | `alpha_quality` 80 (was 90) at quality 90: 89,620 -> 81,984 B on the installed props, 90,244 B with all 18 new ones (of 92,160) | (this commit) |
-| Nit 3, the code flocks 100 lu lower | committed; in-app captures to do | 563ca84 |
-| Nit 4, Home's and the War Path's birds | committed; captures to do | 563ca84 |
-| Nit 1, the Stone base's strata lips | rendered (run 2), all checks pass; to look at and install | - |
-| Nit 2, Glacier Valley's crevasses | rendered (run 2), six staggered cracks; to look at, install, checks.json, frame time | - |
+| Batch A: the hide banner and the three team banners (S1-a, S1-b) | installed with the atlas | 8438741 |
+| Batch B: the star walker, the tusks, the knight helm, the shield rack (S1-a) | installed | 47cc38e |
+| Batch C: the gas lamp, the star trophy, the potted cactus, the fern (S1-b) | installed | 0b7829a |
+| Batch D: the lion, the owl, the cup, the plasma brazier, the crystal flower (ask 3) | installed | 52641bf |
+| Batch E: the knight statue, the topiary, the olive tree, the bonsai | installed; all 24 pass look_world; tests 60 files 3925 passed; typecheck, lint | 99d5775 |
+| Nits 3 and 4: the code flocks 100 lu lower; Home's and the War Path's birds | committed; checked in the app (below): the desktop half of nit 3 holds, the phone half cannot in 60-100 lu | 563ca84 |
+| Nit 1, the Stone base's chipped strata lips | committed | 5193a5d |
+| Nit 2, Glacier Valley's crevasses | committed; frame time: to measure (`S/world-a/ft/gv/run.sh`, under quiet) | 5193a5d |
 | Nit 5, the two big skin sheets | measured: no gain without loss (below); left as they are | - |
+| Evidence on the reviewer's scenarios, scores | done: the decorations 3.27 → 3.40 by my count (each at least 3.33; the mean 3.5 not met), below | this commit |
+
+## Job 2: the decoration pass (S1) and the part 2 nits
+
+**How the team trade was paid.** A first experiment (`wexp.py`, the eight kept-look props, each shipped, lifted,
+lifted without a team kind, and lifted with the shipped team material) showed the lifts themselves cost the small-zone
+props almost nothing once their new shape carried team, and that the banners' loss had one cause: outline v4 fades
+only the sprite's outermost 0.287 px under the line where the shipped prop line faded 0.9 px, so the thin gold and mint
+trims on the cloth's edges stayed base over the team cloth (1.9-3.1 points per loop frame, in every variant; a weaker
+top rim did nothing). The three banners keep the 0.9 px cover (`decorations.BANNERS`); everything else is the
+standard. Every prop's new shape is a value step against what stands behind it in battle (the base's mid-dark rock,
+the gate's glow), judged on a real phone frame (`decobattle.py`), not on a flat background.
+
+| Prop | New shape (job 2) | Visible team (live) | Sheet (of live) |
+|---|---|---|---|
+| Hide Banner | a pale limestone cairn, four flat stones with dark gaps (9 x 10 lu); a strip dyed the side's colour bound round the pole, its end over the cairn; the lifts | 7.62% (4.25) | 0.77 |
+| Royal Standard | a pale dressed-stone pedestal (step, block, cornice; 8.6 x 10 lu) under a dark iron collar, the side's arms on its face; the lifts | 48.43% (47.82) | 0.85 |
+| Regiment Colours | the regiment's drum at the pole's foot (9 x 7.4 lu), its shell in the side's colour, pale hoops, cords and head, two sticks; the lifts | 56.79% (51.89) | 0.80 |
+| Neon Banner | a taller hexagonal pedestal (13 x 7.4 lu), a display in the side's colour (5.3 x 4.6 lu) in a mint bezel with a pale chevron, its top face team-dark; the lifts | 69.74% (67.26) | 0.82 |
+| Star Walker | the planet 7 lu, a warm pale with a darker band and a gold ring, on the dark plinth; team bands on the upper arms, team-dark knee rings; the lifts | 14.55% (12.72) | 1.00 |
+| Mammoth Tusks | the knot binding the tips (8 x 5.6 lu) and the root lashings in team-dark leather, thong ends with bone beads; the lifts | 20.35% (10.75) | 0.94 |
+| Knight Helm | the lifts (its team shield was the part 2 shape) | 29.42% (19.96) | 1.00 |
+| Shield Rack | a barbute (7 x 8.4 lu, its T-slot dark) with a plume in the side's colour, in place of the kettle hat; the lifts | 21.07% (12.42) | 1.00 |
+| Gas Lamp | a street-name plate on the post (9.4 x 5.8 lu of cream enamel in a dark rim, two lines of lettering) | - | 1.00 |
+| Star Trophy | the moon as a medallion on the ring: a night-violet disc (9 lu), a gold rim, a warm pale crescent (7.4 lu) | - | 1.00 |
+| Potted Cactus | the pup at the pot's front right, over the pale rim and out against the ground, with a pale pink bloom; a pale glazed saucer (20 lu) | - | 1.00 |
+| Fern | three toadstools (caps 8.4, 6, 4.6 lu) in front of the dark fronds, pale caps over dark gills | - | 1.00 |
+| Lion Statue | the ball under the paw in dark granite (6.8 lu, dark on the pale stone) | - | 1.00 |
+| Wise Owl | the gilt plate a size up (10.8 x 4.6 lu) | - | 1.00 |
+| Golden Cup | the bowl's mouth in shadow (a dark ellipse inside the lip) | - | 1.00 |
+| Plasma Brazier | a chrome ring capping the foot (13 lu) | - | 0.71 |
+| Crystal Flower | the rim's shards warm amber (6-10 lu), apart from the bloom's lilac, mint and pink | - | 1.00 |
+| Knight Statue | the plinth a darker slate under the pale statue | 18.44% (10.42) | 1.00 |
+| Topiary | the dove a size up (7.8 lu) | - | 1.00 |
+| Olive Tree, Bonsai | (their part 2 shapes) | - | 1.00 |
+
+All lifted props but the pilot's two and the iron brazier take a stronger top light and core shadow (top 0.36, core
+0.5, shadow 0.78; an A/B on ten props, `S/world-a/j2/r1/shade_ab_*.png`: the forms model more clearly at 50 px). The
+fire bowl, the stone idol and the iron brazier are unchanged byte for byte. Every sheet is 2.2-6.6 KB.
+
+**Checks.** `look_world.py` on the 24 installed props and the Stone base against 9183c2c: no failure (contract,
+pixels 0.71-1.00 of live, colour, team per frame and visible; `S/world-a/j2/look_world_all.json`). Customize atlas
+90,244 B of 92,160 with all 24: its alpha is encoded at 80 instead of 90 (`base_thumbs.build_decorations`), which saves
+7.6 KB on the same props for 0.27 levels of mean alpha error and at most 2 levels on any pixel (`atlas_exp.py`; at 2x
+on light and dark backgrounds the two encodings look the same, `S/world-a/j2/atlas_aq_x2.png`); at alpha 90 the new
+props would need 98.5 KB. Tests after batch E: tests/integrity + src/visuals/test 60 files, 3925 passed, 1 skipped;
+typecheck and lint clean.
+
+**Nit 1 (the Stone base).** `kit_wa.strata` takes an opt-in `lips` spec: chips that bite V notches into a band's lit
+top edge (the top drops, the band thins, its foot stays) and a crest that moves along the profile, so the lit lip grows
+and thins along the band; bands without a spec are built as before (the Frost Cave is unchanged). Four of the base's
+twelve bands take two or three chips each (`base_stone.py`). At game scale the lowest lips break into segments at the
+chips and read as chipped ledges rather than lines of one weight (`S/world-a/j2/r2/base_lips_x2.png`). look_world:
+pixels 1.00, visible team 6.60% (6.55), orange 0.8 / 6.83% (0.8 / 6.77), anchors exact.
+
+**Nit 2 (Glacier Valley).** Six long single crevasses with a gentle S, staggered on either side of the medial moraine
+(uneven lengths, 1.0-1.7 lu wide), each with a lit lip along its near edge (snow white), the dark gap and the blue far
+wall, in place of twenty-four dashes in rows; the main random stream is untouched (the cracks draw from their own),
+so nothing else in the strip moves (back, mid and props byte for byte). `S/world-a/j2/r2/gv_far_x3.png`. Far strip
+34,018 -> 33,268 B, scene 102,249 B of 110 KB; `sizes.py --write`: OK.
 
 **Nit 5 (the Bone Lodge's 85 KiB and the Acropolis's 77 KiB sheets).** The sheets are Pillow FASTOCTREE PNG8 (256
-colours, no dither, `optimize=True`). Re-encoding the installed sheets from their own colours (`S/world-a/j2`, a
-Python check, no Blender): 256 colours 86.0 / 78.4 KB; 192 colours 86.4 / 78.0 KB (mean error 0.1 levels); 128
-colours 84.1 / 75.6 KB (p99 error 12-14 levels: visible banding on the bone and marble); 96 colours 81.5 / 73.0 KB
-(p99 18-20 levels). Dithering only adds bytes. A lossless palette reorder (by frequency, pixels checked equal) saves
-0.6-1.2 KB (1-1.4%), not worth new files, and no lossless PNG optimizer is installed (none may be). The bytes are in the texture, not in the palette, so no palette or
-dither setting brings either sheet near 65 KiB without a visible loss; both stay as they are (within the 100 KB
-budget).
+colours, no dither, `optimize=True`). Re-encoding the installed sheets from their own colours (a Python check, no
+Blender): 256 colours 86.0 / 78.4 KB; 192 colours 86.4 / 78.0 KB (mean error 0.1 levels); 128 colours 84.1 / 75.6 KB
+(p99 error 12-14 levels: visible banding on the bone and the marble); 96 colours 81.5 / 73.0 KB (p99 18-20 levels).
+Dithering only adds bytes. A lossless palette reorder (by frequency, pixels checked equal) saves 0.6-1.2 KB (1-1.4%),
+not worth new files, and no lossless PNG optimizer is installed (none may be). The bytes are in the texture, not in
+the palette, so no palette or dither setting brings either sheet near 65 KiB without a visible loss; both stay as they
+are (within the 100 KB budget), and their thumbnails are untouched (WORLD-B's this round).
+
+**Nit 3 (the code flocks), 563ca84.** The band flies 100 lu lower (`extraAmbient` in `lighting.ts`: 312-418 lu up,
+was 412-518); the drift tests are green. In a Quick Battle in the real app (`flocks_app.mjs`, the six ages with birds,
+eight shots 1.5 s apart, `S/world-a/ev/flocks/`): on a desktop both flocks of every age now fly in the open sky under
+the HUD's top panels (screen rows 69-173 of 720, where the old band sat at -22 to 82, under the bar;
+`S/world-a/j2/nit3_desktop_top.jpg`). The phone half of the nit cannot hold within 60-100 lu: a phone's camera shows
+the world up to about 317 lu above the ground line (the line at row 284 of 390, 0.896 px/lu), so the band (rows -94 to
+8) stays just above the screen, as the old one did (rows -184 to -82). An A/B on the same seed, the old band served from
+a control tree, gives the same phone frames but for flap phases (`S/world-a/j2/nit3_phone_proof.jpg`,
+`nit3_phone_top.jpg`). A phone's sky has the scenes' own birds (the Stone classic pair, the crows over the Medieval
+castle). Bringing the code flocks onto a phone needs either a band about 120 lu lower again (about 200-300 lu up, in
+front of the far ridges on a desktop) or a band that follows the view's top (`backdropView.ts`, not my file): the
+orchestrator's call. The code comment says so now.
+
+**Nit 4 (Home's and the War Path's birds), 563ca84.** `skyArt.tsx`'s `Bird` draws the crows, gulls and pigeons with
+the code flocks' gull wing seen head-on (five flap poses and the glide, arms in the wing colour, pointed hands a step
+darker, a lit leading edge, the body and beak); the drones and mantas keep their shapes, and the motion (the strip, its
+steps and timing) is unchanged. In the app at 844 x 390 and 1280 x 720, Home and the War Path, in motion and under
+Reduce motion (`uibirds.mjs`, `S/world-a/ev/uibirds/`, crops x4 in `S/world-a/j2/uibirds_x4.png`): every pose reads
+as a bird, and Reduce motion holds the glide.
+
+**A correction.** Batch E's commit message (99d5775) says six props are unchanged byte for byte; three are (the fire
+bowl, the stone idol and the iron brazier). The olive tree and the bonsai changed in batch E (the stronger shade).
+
+### Job 2's evidence and my scores
+
+The reviewer's scenarios on the same seeds, live (9183c2c, served on 8168) and job 2 (8167): the decorations in
+battle (`scen-j2.json` `d_1`-`d_4`, phone and desktop) in `S/world-a/ev/frames/`, and Customize (`screens-j2.json`
+`deco_1`-`deco_8`) in `S/world-a/ev/screens/`. Boards in `S/world-a/ev/boards/`:
+- `d<k>_<vp>_3rows.png`: live, part 2 (cut from the reviewer's boards, the same crops) and job 2, x2;
+- `deco_stage_phone_*.png`: Customize's stage (it draws the battle sheets), live | job 2;
+- `deco_cards_desktop.png`: the tiles, cut from the atlas, at 2x CSS. The fire bowl's and the stone idol's tiles
+  (props that did not change) look the same from the alpha-80 atlas as from the alpha-90 one, and no tile shows a
+  fringe, so the atlas plan holds the orchestrator's condition.
+
+Mine, part 2 (the reviewer's scores) → job 2, SS MAT SHD OUT READ MOT and the mean, calibrated on the reviewer's part
+2 table and judged on the three-row boards at game scale, the phone first (`S/world-a/j2/scores/scores.py`):
+
+| Decoration | Part 2 (the reviewer) | Job 2 (mine) | What moved, what holds it |
+|---|---|---|---|
+| Hide Banner | 3.1 3.0 3.0 3.0 3.0 3.2 (3.05) | 3.5 3.4 3.4 3.2 3.5 3.2 (3.37) | the pale cairn and the team strip read at the pole's foot; the lifts; the cloth as shipped |
+| Royal Standard | 3.1 3.0 3.0 3.1 3.1 3.2 (3.08) | 3.5 3.3 3.4 3.2 3.5 3.2 (3.35) | a pale pedestal with the side's arms under a dark collar; the cloth as shipped |
+| Regiment Colours | 3.2 3.0 3.0 3.1 3.1 3.2 (3.10) | 3.6 3.4 3.4 3.2 3.5 3.2 (3.38) | the team drum with pale hoops is a new shape that reads in front of the gate's glow |
+| Neon Banner | 3.2 3.1 3.1 3.2 3.2 3.3 (3.18) | 3.5 3.4 3.4 3.2 3.5 3.3 (3.38) | the pedestal's team display in its mint bezel reads as a box, not a line |
+| Star Walker | 3.4 3.0 3.0 3.1 3.3 3.1 (3.15) | 3.6 3.4 3.5 3.2 3.5 3.1 (3.38) | the warm planet with its ring, the team arm bands; the lifts |
+| Mammoth Tusks | 3.2 3.0 3.0 3.0 3.1 3.0 (3.05) | 3.5 3.4 3.4 3.2 3.5 3.0 (3.33) | the team-dark knot caps the arch and the lashings mark its feet; no idle |
+| Knight Helm | 3.6 3.1 3.0 3.1 3.5 3.2 (3.25) | 3.6 3.4 3.5 3.2 3.6 3.2 (3.42) | the lifts on the helm and post |
+| Shield Rack | 3.2 3.0 3.0 3.0 3.0 3.0 (3.03) | 3.5 3.4 3.4 3.2 3.5 3.0 (3.33) | the team plume over a barbute; the rack is still busy at 50 px; no idle |
+| Gas Lamp | 3.2 3.4 3.5 3.2 3.2 3.1 (3.27) | 3.4 3.4 3.6 3.2 3.5 3.1 (3.37) | the cream plate reads on the dark post; its lettering only on the stage |
+| Star Trophy | 3.3 3.4 3.5 3.2 3.3 3.2 (3.32) | 3.5 3.4 3.6 3.2 3.5 3.2 (3.40) | the night-violet medallion is a dark step off the pale ring |
+| Potted Cactus | 3.2 3.4 3.4 3.2 3.2 3.0 (3.23) | 3.5 3.4 3.5 3.2 3.5 3.0 (3.35) | the pale saucer reads; the pup's bloom is a small pink dot |
+| Fern | 3.4 3.4 3.5 3.2 3.4 3.1 (3.33) | 3.5 3.4 3.6 3.2 3.5 3.1 (3.38) | the toadstools read as pale caps in front of the fronds |
+| Lion Statue | 3.5 3.4 3.6 3.2 3.5 2.9 (3.35) | 3.6 3.5 3.7 3.2 3.6 2.9 (3.42) | the granite ball is dark on the pale stone; no idle |
+| Wise Owl | 3.4 3.5 3.6 3.2 3.4 3.1 (3.37) | 3.5 3.5 3.7 3.2 3.5 3.1 (3.42) | the bigger gilt plate |
+| Golden Cup | 3.4 3.5 3.5 3.2 3.4 3.0 (3.33) | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the shadowed mouth is small at 50 px; no idle |
+| Plasma Brazier | 3.4 3.5 3.5 3.2 3.4 3.3 (3.38) | 3.5 3.5 3.6 3.2 3.5 3.3 (3.43) | the chrome ring caps the foot |
+| Crystal Flower | 3.4 3.5 3.5 3.2 3.4 3.2 (3.37) | 3.5 3.5 3.6 3.2 3.5 3.2 (3.42) | the amber shards stand apart from the bloom |
+| Knight Statue | 3.6 3.5 3.6 3.3 3.7 3.1 (3.47) | 3.6 3.5 3.7 3.3 3.8 3.1 (3.50) | the darker plinth |
+| Topiary | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | 3.6 3.5 3.7 3.2 3.6 3.0 (3.43) | the bigger dove; the stronger shade |
+| Olive Tree | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the stronger shade only |
+| Bonsai | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the stronger shade only |
+| Iron Brazier | 3.6 3.5 3.6 3.3 3.7 3.3 (3.50) | (unchanged) (3.50) | |
+
+- **The 22 decorations: 3.27 → 3.40** (the eight kept-look props 3.11 → 3.37). Each at least 3.3: **met** (the
+  lowest are the Tusks and the Shield Rack at 3.33). The mean 3.5: **not met** by my count.
+- The nits: the Stone base 3.73 → 3.75 (the chipped lips read as ledges at desktop scale), Glacier Valley 3.43 → 3.50
+  (cracks in the ice, not dashes), the code flocks 3.48 → 3.50 (a desktop shows whole flocks). Part 2 over its 35
+  items: 3.36 → 3.44 by my count; the gate needs the decorations at about 3.49.
+- **What holds the decorations under 3.5.** Job 2's column means are SS 3.53, MAT 3.44, SHD 3.55, OUT 3.21, READ 3.54
+  and MOT 3.11: the four columns the art controls are at 3.52. OUT is each prop's own thin prop line (the shipped
+  width and value with v4's inner cover), and MOT is the shipped motion (a static prop has one frame; new frames
+  would break the sheet-pixel contract).
+- **What would close it** (outside this brief's contracts and my files; the orchestrator's call):
+  1. *HD sheets in battle on 2x screens.* A phone battle draws the 1x sheet (1.23 px/lu) about 1.5x up; the HD sheet
+     every render already makes for the atlas (2.46 px/lu), drawn at 0.74x, is visibly crisper in the line, the small
+     shapes and the lettering (`S/world-a/j2/hd_vs_1x.png`). Cost: 160 KB for all 24 (6.7 KB a prop; a battle shows at
+     most six) and a runtime choice by device px per lu. About +0.05 on the mean (SS, OUT and READ).
+  2. *v4's darker line on the decorations* (2.3 px, value cap 0.42, in place of each prop's thinner mid-value line),
+     if a test render keeps the team share and the sheet pixels (a wider line grows the sprite) and the atlas still
+     fits 90 KB. About +0.05 (OUT +0.2, READ +0.1).
+  3. *An idle on the static props* (a glint, a sway): MOT +0.2 on about ten props, but it needs frames, so the
+     sheet-pixel contract would have to allow them.
+  1 and 2 together would bring the decorations to about 3.5.
 
 Brief: `docs/art-round/world-a.md`; shared rules: `docs/art-round/COMMON.md`. Worktree `S/wt-world-a` (branch
 `world-a`), scratch `S/world-a/`, lock tag `WORLD-A`, ports 8167-8169, `AGEBORN_LOOK_REF=9183c2c`.
