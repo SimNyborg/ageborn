@@ -85,8 +85,16 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     before; nit 1 the layers at about 5.0 s; nit 3 the cards at about 3.9 s and on VS's first frame; nit 2 accepted
     as dropped). Batch E 18:32-18:47 (`S/review/j4/rt/bin/run-e.sh`, quiet); results `S/review/j4/rt/fix/`, boards
     `rt/boards/`. Build kept: `S/review/j4/rt/dist-after` (fdc94dd). All preview and dev servers stopped by PID.
-  - **Job 4 is complete** (both items, verdicts messaged). Open for a re-check: WORLD-B's fort pass (S1) and S2-1/S2-2;
-    the live frames for it are kept in `S/review/j4/frames/*_before`.
+  - **Job 4 is complete** (both items, verdicts messaged; afa7514). Open for a re-check: WORLD-B's fort pass (S1) and
+    S2-1/S2-2. Kept for it in `S/review/j4/frames/`: every live run (`*_before`), and this round's after frames of the
+    forts (`f_*_after`), the Star Fort (`b_star_fort_*_after`) and the Gunpowder starters (`t_gp1_phone_after`), so the
+    re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
+- **Job 5** (brief `docs/art-round/review-5.md`: RUNTIME's job 3, then WORLD-B's fort pass, then wave C's gate, each as
+  its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Branch `review` = `main-ipy06f` 6fba2af
+  merged (cddeeb8). Scratch `S/review/j5/`.
+  - Item 1 (RUNTIME job 3): RUNTIME's commits 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice),
+    5fe458d are in `main-ipy06f`. Before the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: the pause fix, not the kit
+    fix); live = `S/review/dist-before`. Waiting for RUNTIME's done report (and the VS damage-bundle warm-up, if made).
   - Merged `main-ipy06f` d2ab70d at 17:47 (RUNTIME job 2 done at bfc9505, RUNTIME job 3's 4208d3e, WORLD-C's forts'
     second pass and the rebuilt thumbnail atlas). RUNTIME re-check: build `S/review/j4/rt/dist-after` (fdc94dd, no
     probe page), live `S/review/dist-before`; runner `rt/bin/fix4.mjs` = job 3's `fix2c.mjs` plus RUNTIME's new wait
@@ -1383,3 +1391,37 @@ Counts, item 2: 3 changes re-checked, 3 pass; asks: 0 S1, 0 S2, 0 nits.
 What I could not check for item 2: real phones and the real network to GitHub Pages (SwiftShader under CDP throttling,
 as in jobs 1 and 3); a cold base sheet behind VS (the War Path map loads the age's base before Play); Reduce motion's
 fades; the e2e specs (RUNTIME's run: 35 of 36, the one failure on the head build too).
+
+
+## Job 5: RUNTIME's job 3, WORLD-B's fort pass, wave C's gate
+
+Brief: `docs/art-round/review-5.md`. Each item is done as its track reports done; this section grows with them.
+
+### 1. RUNTIME's job 3 (in progress)
+
+Under review: `main-ipy06f` with RUNTIME's 4208d3e (Pause during the art wait), 90ad99a (the damage kit's slice) and
+5fe458d, merged into `review` (5cc82ca). My production build `S/review/j5/dist-after` (5cc82ca, no probe page); the
+build before the kit fix = `S/review/j4/rt/dist-after` (fdc94dd: the pause fix, not the kit fix); live =
+`S/review/dist-before`. Tools in `S/review/j5/bin/`; runs in `S/review/j5/runs/`.
+
+#### Pause during the art wait (batch P, 18:55-18:59 UTC, inside `capture.sh`)
+
+`pause5.mjs`: a veteran save, then a Quick Battle (`standard.medieval`) whose decks' unit sheets a route holds back 9 s,
+so the art wait is long enough to act in; a sampler on every animation frame (route, the session's status, the
+countdown, the tick and outcome, the controller's art wait, the pause card, the HUD button's label, the live menu) and
+every click. Phone at CPU 1x unless named (the flow does not depend on the CPU), one run on the phone at CPU 4x and one
+on the desktop.
+
+| Check (the brief's list) | Result |
+|---|---|
+| The HUD shows Pause, not Play, during the wait | **yes**: the button reads "Pause" from the battle screen's first frame through the wait, "Resume" once paused (live 9183c2c: "Resume" during the wait, the old bug) |
+| The menu opens at once | **yes**: the pause card is on the first frame after the tap, 12-20 ms at CPU 1x and 37 ms at CPU 4x, with Resume, Retreat, Restart and Quit (live: the tap does nothing, no card in 20 s) |
+| The battle starts paused when its art is in | **yes**: the art lands at 15.4-15.5 s, the session stays `paused` at tick 0 with no countdown; Resume runs it within 0.10-0.14 s, without a countdown (phone CPU 4x and desktop) |
+| Resume before the start lets it start as usual | **yes**: back to `ready` under the art wait; when the art lands the countdown runs 3, 2, 1, then the clock |
+| Quit and Restart work from the menu | **yes**: Restart opens a new battle (its own art wait, countdown and clock), the card gone; Quit lands on Home |
+| Retreat before the start lands at tick 1 | **yes**: the outcome (`retreat`) is set on tick 1, then the result screen |
+| A live (Ranked) match never pauses: before the start, Pause asks for the menu | **yes**: P during the countdown opens the live menu, the session stays `ready`, the countdown runs on and the clock starts on time (2.4 s later) |
+
+One live check is not yet valid: the live menu's Retreat "before the start" landed on tick 10, because my three clicks
+(menu, Retreat, confirm) took 2.2 s and the countdown ended first. A re-run with a longer pre-start wait is queued
+(batch P2).
