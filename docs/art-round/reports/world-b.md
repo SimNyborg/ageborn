@@ -6,29 +6,34 @@
 
 ## State (read this first after a restart)
 
-- **Done:** the wave A study; the "before" column below (`look_world.py` on the shipped sheets against 9183c2c, raw
-  JSON in `S/world-b/before/look_world_before.json`); `kit_wb.py` (new, WORLD-B only); milestone 1's four items
-  modelled and opted in. The Keep (`S/world-b/render/m1b_c`), the Crossbow Nest and the Pitch Cauldron
-  (`render/m1t_c`) pass every `look_world` check and are installed in the worktree (not yet committed); the Shield
-  Barricade's last render (`render/m1f_c`) failed one check (the rubble frame's team share 0.7 points below the
-  shipped frame: the new highlight and the rim's white overlay pushed team pixels over the 0.5 overlay limit), fixed in
-  the script (highlight 1.4, rim `team_white` 0.08, one arrow each on shields 2 and 3), re-rendering as `render/m1f_d`.
-  The rest of Medieval is modelled and opted in (not yet rendered). Scripted, not yet rendered: the whole of
-  Gunpowder (the Star Fort, the six turrets on a granite plinth, the six forts), the six skins' opt-ins and the
-  Wyrm-Coil Keep's arched neck (the silhouette breaker), the gull-wing birds in my five scenes with birds.
-- **Queued** (`S/world-b/tools/chain_m2t.sh`, then `chain_rest.sh`, one item per Blender job, logs in
-  `S/world-b/render/`): the barricade (`m1f_d`), the milestone 2 turrets (`m2t_a`) and forts (`m2f_a`), milestone 3
-  (`m3w_a`, `m3f_a`). The quiet lock was held back to back by REVIEW and RUNTIME from 09:07.
-- **Next:** the barricade's checks, then install it (`S/world-b/tools/install_fort.py`, the same copy and card stills
-  as `render_forts.py --install`), the tests, the captures (`S/world-b/tools/m1_cap.sh` inside `quiet.sh`: before tree
-  `S/world-b/before_tree` on 8165, the worktree on 8164), the scores, the milestone commit and the message for the
-  review; then the rest of Medieval.
+- **2026-12-08 12:51, after the second container restart** (a new agent took over; the earlier agent's chains had all
+  run by 11:29, see `S/world-b/render/*.log`):
+  - **Milestone 1:** the Keep, the Crossbow Nest and the Pitch Cauldron pass every `look_world` check and are installed
+    (cb47a6b). The Shield Barricade now passes too (`render/m1f_e`): outline v4's inner cover took a pixel off every
+    team edge, so the rubble frame lost 0.7 points and the flag frames up to 0.7 (the earlier highlight 1.4 and rim
+    `team_white` 0.08 changed nothing there); fixed with the banner 10.6 lu wide (was 10) and the fallen rubble
+    pavises 9.4 x 5.2 (were 9 x 5). Installed with its card stills (`S/world-b/tools/install_fort.py`). Tests
+    (`tests/integrity`, `src/visuals/test`: 3925 passed) and typecheck green; lint and the captures wait for the quiet
+    lock (REVIEW until about 13:37).
+  - **The rest, rendered once by the earlier chains (`render/m2t_a`, `m2f_a`, `m3w_a`, `m3f_a`, `m4s_a`, `m5_a`), not
+    installed.** Passed their checks: Springald; the Star Fort (Gunpowder base), Chainshot Cannon, Carronade, Gabion
+    Wall; Rose Keep, Coral Fort, Windmill Redoubt; all five scenes (in budget). Failed: Trebuchet (team -0.6), Honk
+    Ballista (-0.9), Grapple Crane (-0.5), Longbow Tower (front -2.6), Crossbow Keep (front -8.8: the shipped v3 line
+    was team-coloured round the parapet ring), Levy Camp (body 2 -3.9: the shipped v3 line tinted the bare tent pole
+    team), Wolf Pits (-0.7), Bear Snares (-1.5, and its HD sheet +13%: the rim's white on the rag widened the base
+    frame by 3 px), Swivel Gun (colour rule 12.6%), Grapeshot Gun (-0.8), Congreve Rack (-1.3), Sea Mortar (-0.7),
+    Musket Redoubt (-1.3), Militia Muster (-1.6), Powder Keg / Cavalry Picket / Fougasse (a script error:
+    `FortBuilder.add()` takes no `highlight`), Wyrm-Coil Keep, Snowy Keep and Galleon Bastion (colour rule and team).
+  - Causes found so far: outline v4's inner cover on team edges; highlight 1.8 (team overlay 0.54, over the 0.5 cut)
+    and the rim's white together on lit team tops; the shipped v3 line counted as team where it was team-coloured. The
+    Crossbow Keep's team-dark chief also stuck out past its shield (a model bug, to fix).
+- **Next:** lint, the milestone 1 captures (`S/world-b/tools/m1_cap.sh` inside `quiet.sh`), the scores, the milestone 1
+  commit and the message for the review; then fix and re-render the failures above, one Blender job per item.
 - **Tools (scratch, not committed):** `S/world-b/tools/wpreview.py` (a few frames of a world item at game scale, the
-  pipeline's own look), `view_item.py` (a sheet's composed item at game scale, before beside after), `bounds.py`
-  (frame bounds per clip, to keep the +2% budget), `install_world.py` (installs a checked `render_world --no-install`
-  output), `install_fort.py` (installs a checked `render_forts.py` output with its card stills), `scene.py` (WORLD-A's
-  game-scale base view with turrets on the mounts, `--tur-root` for the before tree), `m1_*.sh`, `m2_*.sh`, `m3_*.sh`,
-  `chain_*.sh`.
+  pipeline's own look), `view_item.py` and `vi.py` (a sheet's composed item at game scale, before beside after),
+  `teamframes.py` (per-frame team share against the shipped sheet), `teamdiff.py` (where a frame's team pixels went),
+  `frame.py` (one frame enlarged), `bounds.py` (frame bounds per clip, to keep the +2% budget), `install_world.py`,
+  `install_fort.py`, `scene.py`, `m*_*.sh`, `chain_*.sh`.
 - **Locks held:** none (Blender runs go through `blender_run.sh WORLD-B`).
 
 ## Scope and order
@@ -90,7 +95,9 @@ DPR 2 and x3).
 
 | Milestone | Commit | What |
 |---|---|---|
-| WIP backup | (this commit) | the report with the before column |
+| WIP backup | 89600d5 ... 71bfb7e | the scripts and the report (the earlier agent) |
+| WIP backup | cb47a6b | the Keep, Crossbow Nest and Pitch Cauldron installed (by the orchestrator after the restart) |
+| WIP backup | (this commit) | the Shield Barricade passes its checks and is installed |
 
 ## Notes
 

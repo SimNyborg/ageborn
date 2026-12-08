@@ -1,5 +1,23 @@
 # Track WORLD-A report: Stone and Bronze world, part 2 (the redo)
 
+## Job 2 state (keep current: restarts are frequent; read this first)
+
+Brief `docs/art-round/world-a2.md` (the review's S1 on the decorations, and nits 1-5). Started 2026-12-08 12:51 UTC.
+Look-dev tools in `S/world-a/tools/`: `decobattle.py` (props composed as a phone battle draws them, on a real Stone
+base frame, blue and orange, x1 and x3; `solo_board` for close-ups), `wexp.py` (renders props under opt-in variants,
+no install, and prints their look_world numbers), `wbatch.py` (render, check, install). Blender runs go from a
+snapshot of `art/blender` (`S/world-a/snap<N>`, `AGEBORN_LOOK_REF=S/world-a/before`, the 9183c2c export), so edits can
+go on while a run waits for the lock. Boards: `S/world-a/j2/`.
+
+| Step | State | Commit |
+|---|---|---|
+| Batch 1: the eight kept-look props (S1-a, S1-b) | modelled (cairn + dyed strip, pedestal + arms, drum, display, planet + bands, team-dark knot, barbute + plume); render queued | - |
+| Batch 2: the other S1-b shapes and the lifts (sign, moon, pup + saucer, toadstools, granite ball, plate, cup mouth, chrome ring, amber shards) | modelled; render after batch 1 | - |
+| Atlas budget | to plan on the first full render (89,620 B of 92,160 now) | - |
+| Nit 3, the code flocks 100 lu lower | code in, to capture (phone, desktop, every age) and test | - |
+| Nit 4, Home's and the War Path's birds | gull-wing frames for crows, gulls and pigeons in, to capture and test | - |
+| Nits 1, 2, 5 | to do | - |
+
 Brief: `docs/art-round/world-a.md`; shared rules: `docs/art-round/COMMON.md`. Worktree `S/wt-world-a` (branch
 `world-a`), scratch `S/world-a/`, lock tag `WORLD-A`, ports 8167-8169, `AGEBORN_LOOK_REF=9183c2c`.
 S = `/tmp/claude-0/s/448263306536/scratchpad`.
