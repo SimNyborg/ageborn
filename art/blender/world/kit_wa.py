@@ -163,13 +163,18 @@ V_CREST = 0.45
 V_STEPS = (0.0, 0.08, 0.17, 0.27, 0.36, 0.45, 0.56, 0.67, 0.78, 0.89, 1.0)
 
 
-def _profile(v):
-    if v <= V_CREST:
-        return math.sin(0.5 * math.pi * v / V_CREST)
-    return math.cos(0.5 * math.pi * (v - V_CREST) / (1.0 - V_CREST))
+def _profile(v, crest=V_CREST):
+    if v <= crest:
+        return math.sin(0.5 * math.pi * v / crest)
+    return math.cos(0.5 * math.pi * (v - crest) / (1.0 - crest))
 
 
-def strata(rig, rocks, bands, boxes, yaw=-12.0, step=1.5):
+def _notch(x, chips):
+    """How far a band's top edge drops at x for its chips [(x, depth, half width)]: a V-shaped bite."""
+    return sum(d * max(0.0, 1.0 - abs(x - xc) / hw) ** 1.4 for xc, d, hw in chips)
+
+
+def strata(rig, rocks, bands, boxes, yaw=-12.0, step=1.5, lips=None):
     """Broad strata (the part 1 review's S2, in S1's language): each band a long, gently waving stratum laid along its
     own boulder's face, 4-12 lu thick (uneven along it and between bands), standing 1.5-2.5 lu proud toward the camera
     with a lit top and a dark underside, pinching out at its ends, where its boulder turns away from the view, and at
@@ -177,7 +182,12 @@ def strata(rig, rocks, bands, boxes, yaw=-12.0, step=1.5):
     read as dashes (`base_stone`) and gives the Stone skins' rock the same language.
     rocks: {key: (geo, joint, colour, xc, rx)}; bands: [(key, x0, x1, ztop, sag, T, P)] in face lu (x, z). A band is
     cast on its own boulder only, so a boulder in front hides it as rock would, and it never leaves the silhouette
-    (it stands out along the view ray). Returns {(joint, colour): Geo} for the parts and the cracks' ray tests."""
+    (it stands out along the view ray). Returns {(joint, colour): Geo} for the parts and the cracks' ray tests.
+    lips: {band index: {"chips": [(x, depth, half width)], "crest": (amplitude, frequency)}} (world wave A part 2,
+    job 2: the review's nit 1, so a few lips read as rock ledges at desktop scale and not as drawn lines of one
+    weight): chips bite into the band's lit top edge (the top drops there and the band thins, its foot stays), and the
+    crest's place along the profile varies, so the lit lip grows and thins along the band. A band without an entry is
+    built exactly as before."""
     from mathutils.bvhtree import BVHTree
     view, _, _ = F._basis(yaw)
     for v in rocks.values():
@@ -187,6 +197,9 @@ def strata(rig, rocks, bands, boxes, yaw=-12.0, step=1.5):
     for k, (key, x0, x1, ztop, sag, T, P) in enumerate(bands):
         _, joint, colour, xc, rx = rocks[key]
         tree = trees[key]
+        lip = (lips or {}).get(k) or {}
+        chips = lip.get("chips", ())
+        c_amp, c_freq = lip.get("crest", (0.0, 0.0))
 
         def hit(x, z):
             loc, nrm, _, _ = tree.ray_cast(Vector((x, 0.0, z)) - view * 80.0, view, 200.0)
@@ -194,10 +207,15 @@ def strata(rig, rocks, bands, boxes, yaw=-12.0, step=1.5):
             return (loc, abs(nrm.dot(view))) if loc is not None else (None, 0.0)
 
         def top(x):
-            return bed_z(x, ztop, xc, rx, sag) + 0.9 * math.sin(0.06 * x + 2.1 * k)
+            z = bed_z(x, ztop, xc, rx, sag) + 0.9 * math.sin(0.06 * x + 2.1 * k)
+            return z - _notch(x, chips) if chips else z
 
         def thick(x):
-            return T * (1.0 + 0.16 * math.sin(0.09 * x + 1.3 * k))
+            t = T * (1.0 + 0.16 * math.sin(0.09 * x + 1.3 * k))
+            return max(0.35 * t, t - _notch(x, chips)) if chips else t
+
+        def crest(x):
+            return V_CREST * (1.0 + c_amp * math.sin(c_freq * x + 0.7 * k)) if c_amp else V_CREST
 
         # samples along the band; a sample is out where the band would enter a turret box or leave its boulder
         xs = [x0 + i * step for i in range(int((x1 - x0) / step) + 1)]
@@ -228,11 +246,14 @@ def strata(rig, rocks, bands, boxes, yaw=-12.0, step=1.5):
                 zt = top(x)
                 t = thick(x) * (0.3 + 0.7 * taper)
                 fr, bk = [], []
-                for v in V_STEPS:
+                cr = crest(x)
+                # (a lip's crest moves along the band within its neighbouring steps, 0.36-0.56: c_amp <= 0.2)
+                steps = V_STEPS if cr == V_CREST else V_STEPS[:5] + (cr,) + V_STEPS[6:]
+                for v in steps:
                     loc, facing = hit(x, zt - v * t)
                     if loc is None:
                         loc, facing = hit(x, zt - v * t + 0.01)
-                    off = 0.35 + P * taper * _profile(v) * _smooth(0.22, 0.5, facing)
+                    off = 0.35 + P * taper * (_profile(v) if cr == V_CREST else _profile(v, cr)) * _smooth(0.22, 0.5, facing)
                     fr.append(loc - view * off)
                     bk.append(loc + view * 1.2)
                 front.append(fr)
