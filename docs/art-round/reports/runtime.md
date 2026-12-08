@@ -192,10 +192,10 @@ nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art an
 
 ### State
 
-- 15:15 UTC: S2-1 done and measured (46f21dd: the bound run by the view's frames); nits 1 and 3 done and measured,
-  nit 2 measured and dropped (below). Next: the stress batch S (head against the frame build `dist-s21f`: CPU 6x phone,
-  desktop, and the forced runs again; queued behind REVIEW's capture batch, to about 15:42), then the e2e specs and the
-  full unit suite on the final tree.
+- 17:05 UTC: **job 2 done.** S2-1 done and measured (46f21dd: the bound run by the view's frames); nits 1 and 3 done
+  and measured (e25b5ca), nit 2 measured and dropped; the stress batch, the forced runs on the frame build, the unit
+  suites and the e2e specs run (below). One e2e step fails on the head build as well (boot.spec, below): reported to the
+  orchestrator, not job 2's.
 - Evidence: runs `S/runtime/j2/fix/<format>_<vp>_<build>[_shots|_cast]_<name>/` (`summary.json`, `samples.json`,
   `ld.json` the loader stages and resource timings, `loaf.json` long frames, `cast/` screencast frames); tables by
   `S/runtime/j2/bin/table.py`, `accept.py`, `timeline.py` (run with `.venv-blender/bin/python -I` for the casts); boards
@@ -336,3 +336,12 @@ countdown and clock as before (24.08 / 26.48 against 23.76 / 26.25).
   4383 tests pass (on the S2-1 tree); the full suite 349 files, 8373 tests pass, but for `src/sim/test/perf.test.ts`
   timing out at a load average of 18 (two Blender renders and a capture batch beside it), which passes alone. Typecheck
   and lint clean.
+- e2e, under the e2e lock (`S/runtime/j2/bin/run-e2e.sh`: a production build of 51ef90a's tree previewed on 8173,
+  Chromium at `/opt/pw-browsers/chromium`, 2 workers): memory, onboarding, modes, live, flows, boot and forts specs,
+  35 of 36 pass; the memory spec's wars peak at 435-464 MB (job 1: 435-458), no unit, turret or base stand-in. The one
+  failure, boot.spec "the Quick Battle dev route starts a Short War vs an AI-labeled General", fails the same way on
+  the head build before job 2 (2097dbd: 4 of 4 runs, and 4 of 4 on this branch; job 1's run at d8739c2 passed it):
+  after Restart the test clicks Pause 0.9 s later, while the restarted battle still waits for its decks' unit sheets
+  (the old battle's hold let them go; the art wait took about 2 s in `S/runtime/j2/bin/restartprobe.mjs`,
+  `logs/restartprobe-head.json`), and the session ignores a pause before it runs, so `quit` never shows. A race in the
+  test step (or a Pause that does nothing during the art wait), outside RUNTIME's files: for the orchestrator.
