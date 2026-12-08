@@ -103,11 +103,10 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     `S/review/j5/scores/scores5.py`; job 4's raw frames deleted once boarded (the boards stay in `S/review/j4/boards/`).
   - **Item 3 (wave C's gate) done at 21:00: 37 items 3.07 -> 3.44, not passed by the number; recommended to ship with a
     recorded exception** (the orchestrator's decision: waves B and C ship with recorded exceptions in the release
-    candidate `main-ipy06f` 19bc466; the S2s and nits go to the finish wave).
-    Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/`: the live side deleted
+    candidate `main-ipy06f` 19bc466; the S2s and nits go to the finish wave). The Modern classic's frame time ran at
+    21:18-21:21 UTC: no regression. Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/`: the live side deleted
     once boarded, the `*_after` side (a2231fa) kept as a non-HD baseline on these seeds for Track HD's review; boards
-    `S/review/j5/boards-i3/`; Customize
-    `S/review/j5/screens/`; look_world `S/review/j5/metrics/lw_wc.json`; scores `S/review/j5/scores/scoresc.py`.
+    `S/review/j5/boards-i3/`; Customize `S/review/j5/screens/`; look_world `S/review/j5/metrics/lw_wc.json`; scores `S/review/j5/scores/scoresc.py`.
     `j5/bin/run-cap2.sh SCEN NAMES after[:tag],before[:tag] [OUT]` captures under any tag.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
@@ -1864,9 +1863,10 @@ base sheet and scenes cost no frame time that shows at CPU 4x.
 
 **Wave C does not pass the gate by the number: 3.44 against 3.5 over 37 items, with nothing under 3.** The bases and the
 starters are under 3.8 in spirit. Every item is better than live, all checks are green (look_world on 52 sheets, every
-budget, the contracts in battle, Customize, the Modern classic's frame time), and nothing regressed. The job 2 pass did what its brief asked. The walls
-and towers took the light split and a shape that reads at 1x (the Recruiting Depot's roof, the Sniper Nest's screen, the
-Sandbag Bunker's plate, the Rifle Depot's target). The bases took their split; the Foundry's reads, the Bunker's barely.
+budget, the contracts in battle, Customize, the Modern classic's frame time), and nothing regressed. The job 2 pass did
+what its brief asked. The walls and towers took the light split and a shape that reads at 1x (the Recruiting Depot's
+roof, the Sniper Nest's screen, the Sandbag Bunker's plate, the Rifle Depot's target). The bases took their split; the
+Foundry's reads, the Bunker's barely.
 
 **Can wave C ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call), the same as wave B.
 Three quarters of the gap is in the held columns, and the art columns are at the standard but for MAT. A third art
