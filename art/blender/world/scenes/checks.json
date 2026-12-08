@@ -160,14 +160,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 7028,
+   "back.webp": 6996,
    "far.webp": 21666,
    "layers.json": 2208,
    "mid.webp": 32544,
    "props.webp": 6222,
-   "thumb.webp": 4334
+   "thumb.webp": 4354
   },
-  "total": 74002
+  "total": 73990
  },
  "gunpowder.treasure_cove": {
   "rule": {
@@ -181,10 +181,10 @@
    "far.webp": 22498,
    "layers.json": 2129,
    "mid.webp": 46770,
-   "props.webp": 13906,
-   "thumb.webp": 4840
+   "props.webp": 13870,
+   "thumb.webp": 4836
   },
-  "total": 95257
+  "total": 95217
  },
  "gunpowder.windmill_polder": {
   "rule": {
@@ -263,13 +263,13 @@
   },
   "sizes": {
    "back.webp": 2682,
-   "far.webp": 29308,
+   "far.webp": 29324,
    "layers.json": 2723,
    "mid.webp": 45732,
    "props.webp": 14304,
-   "thumb.webp": 4500
+   "thumb.webp": 4526
   },
-  "total": 99249
+  "total": 99291
  },
  "medieval.harbour_town": {
   "rule": {

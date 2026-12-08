@@ -511,7 +511,7 @@ def _cavalry_picket(f):
             g.blob((-19.0, -1.0, z - sag * 0.1), (6.5, 4.1, 0.45), p=4.0)
         f.add(g, BALE_TIE, "body", lo, hi, outline=0)
         g = Geo()                       # (on the front posts' tops, over the scallops, which hang below it)
-        box(g, (-18.0, -12.6, 19.0 - sag * 0.5), (14.6, 0.55, 0.95), p=5, cuts=2)
+        box(g, (-18.0, -12.6, 19.0 - sag * 0.5), (13.0, 0.55, 0.95), p=5, cuts=2)
         f.add(g, FASCIA, "body", lo, hi, outline=0.3)
     leanto(0, 1)
     leanto(2, 2, sag=7.0)
@@ -523,7 +523,7 @@ def _cavalry_picket(f):
         g.capsule((x, 0.0, 0), (x, 0.0, 20.0), 1.3)
     g.capsule((0.0, 0.0, 19.0), (28.0, 0.0, 19.0), 1.2)
     f.add(g, WALNUT, "body", 0, 2, outline=0.4)
-    g = Geo().blob((14.0, 0.0, 15.0), (6.0, 2.0, 6.0), p=3.0)
+    g = Geo().blob((14.0, 0.0, 15.0), (6.5, 2.0, 6.4), p=3.0)       # (job 2: 0.5 lu larger, for the lean-to's new beam)
     f.add(g, None, "body", 0, 1, team=True, outline=0.4)
     g = Geo().blob((14.0, -0.45, 10.0), (5.7, 1.9, 0.95), p=3.0)     # (world wave B) the cloth's team-dark hem
     look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)

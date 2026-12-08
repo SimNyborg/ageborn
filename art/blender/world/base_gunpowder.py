@@ -107,6 +107,7 @@ def _face(c, r, z):
 # courses, a core shadow toward the gate and down the batter (the sandstone's tones sat close, so at phone scale the
 # bastions read as an even beige with fine lines); inside the turret boxes the same blocks set close (calm, not plain)
 FACE_TONES = (("#CABB9C", "#C4B597"), ("#B6A688", "#B0A083"), ("#A29377", "#9C8E73"))
+SOFT_TONES = ("#B2A486", "#9F9175", "#8D8066")      # the soft joints in the turret boxes, each about 18 levels under
 
 
 def _face_group(x, z, x_l, x_r, z_lo, z_hi, jit):
@@ -124,6 +125,7 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
     slope = math.degrees(math.atan(r[1] * (1.0 - TAPER) / (2 * r[2])))
     joints, soft, quoin, chips = Geo(), Geo(), Geo(), []
     blocks = {(gi, ti): Geo() for gi in range(3) for ti in range(2)}
+    soft_g = [Geo(), Geo(), Geo()]
     x_l, x_r = c[0] - r[0], c[0] + r[0]
     zs = [z_lo]
     while zs[-1] < z_hi - 1e-6:
@@ -145,15 +147,17 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
             ti = 0 if rt.random() < 0.55 else 1
             if not _free(boxes, a, b, za, zb):
                 yj = _face(c, r, zb)[0] - 0.45
-                box(soft, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.4), p=4, cuts=1, rot=(slope, 0, 0))
+                sg = soft_g[grp]          # (job 2: the soft joints a step under their block's group, not one tone)
+                box(sg, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.4), p=4, cuts=1, rot=(slope, 0, 0))
                 if k > 0:
-                    box(soft, (a, yf - 0.45, zc), (0.4, 0.35, (zb - za) / 2), p=4, cuts=1, rot=(slope, 0, 0))
-                box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.42, zc), ((b - a) / 2 - 0.4, 0.3, (zb - za) / 2 - 0.4),
-                    p=4.5, cuts=2, rot=(slope, 0, 0))
+                    box(sg, (a, yf - 0.45, zc), (0.4, 0.35, (zb - za) / 2), p=4, cuts=1, rot=(slope, 0, 0))
+                box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.36, zc), ((b - a) / 2 - 0.4, 0.22, (zb - za) / 2 - 0.4),
+                    p=12, cuts=2, rot=(-slope, 0, 0))
                 continue
-            if k > 0:
-                box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.42, zc), ((b - a) / 2 - 0.45, 0.3, (zb - za) / 2 - 0.45),
-                    p=4.5, cuts=2, rot=(slope, 0, 0))
+            if k > 0:      # (flat panels with sharp arrises: rounded blocks read as pillows with dark lower edges)
+                box(blocks[(grp, ti)], ((a + b) / 2, yf - 0.36, zc), ((b - a) / 2 - 0.45, 0.22, (zb - za) / 2 - 0.45),
+                    p=12, cuts=2, rot=(-slope, 0, 0))   # (-slope: the face leans back, its normal up; the joints'
+                #   shipped +slope turns a panel's face down into the shadow band: dark stripes)
             yj = _face(c, r, zb)[0] - 0.45
             box(joints, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.45), p=4, cuts=1, rot=(slope, 0, 0))
             if k > 0:
@@ -169,56 +173,32 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
             rig.part(joint, gg, FACE_TONES[gi][ti], outline=0)
     rig.part(joint, quoin, SAND_LT, outline=0.4)
     rig.part(joint, joints, JOINT, outline=0, highlight=False)
-    if soft.bm.verts:
-        rig.part(joint, soft, JOINT_SOFT, outline=0, highlight=False)
+    for gi, sg in enumerate(soft_g):
+        if sg.bm.verts:
+            rig.part(joint, sg, SOFT_TONES[gi], outline=0, highlight=False)
     if chips:
         KB.chips(rig, joint, chips, CHIP, _face(c, r, (z_lo + z_hi) / 2)[0] - 0.9, outline=0)
 
 
-CAV_TONES = (("#D3C5A6", "#CDBFA0"), ("#C0B193", "#BAAB8D"), ("#AB9C7F", "#A59779"))   # SAND_LT's split, a step up
-CAV_JOINT = "#9D8F75"         # the soft joints between them, a step under the shadow group
+# (job 2, S2-1) the cavalier's light split: it lies almost wholly in the turret boxes (calm, not plain), so its split is
+# three broad bands of its own stone cut at its course lines (the lines hide the cuts): the upper courses lit, a step
+# down through the windows, the lower courses in the core shadow toward the bastions. (Blocks on it read as a stack of
+# rounded pillows at phone scale.) Bottom up, about 19 levels apart.
+CAV_BANDS = ((110.0, 160.0, "#A49579"), (160.0, 200.0, "#B9AA8C"), (200.0, 250.0, "#CDBEA0"))
 
 
-def cavalier_face(rig, joint, boxes):
-    """(Job 2, S2-1) the cavalier's front face in blocks of 14-20 lu between its course lines (10 lu), in the light
-    split's tone groups (lit up and toward the salient, a core shadow toward the gate and down the tower), set close:
-    the face lies almost wholly in the turret boxes, so its joints stay the soft course lines (calm, not plain)."""
+def cavalier_body(rig, joint):
+    """The cavalier's tapered box in CAV_BANDS: each band the whole box cut by two level planes without caps (a capped
+    cut's flat face would bend the smooth normals along the cut; the neighbouring band closes the surface)."""
     cx, cy, cr, ch = CV
-    rnd = random.Random(53)
-    geos = {(gi, ti): Geo() for gi in range(3) for ti in range(2)}
-    core = Geo()
-    zm, zr = (110.0 + ch) / 2, (ch - 110.0) / 2
-
-    def face_y(x, z):
-        """The tower's front face at (x, z): its rounded box is a superellipse (p 8) tapered to 0.9 at the top."""
-        k = 1.0 - 0.1 * (z - 110.0) / (ch - 110.0)
-        xl, zl = abs(x - cx) / (cr * k), abs(z - zm) / zr
-        return cy - cr * k * max(0.0, 1.0 - xl ** 8 - zl ** 8) ** 0.125
-    zs = list(range(120, int(ch - 6), 10))           # (between the course lines: the rounded foot and top stay plain)
-    for ci, (za, zb) in enumerate(zip(zs, zs[1:])):
-        zc = (za + zb) / 2
-        k = 1.0 - 0.1 * (zc - 110.0) / (ch - 110.0)
-        hw = cr * k * 0.78
-        x0, x1 = cx - hw, cx + hw
-        edges = [x0]
-        x = x0 + (8.0 if ci % 2 else 0.0)
-        while x < x1 - 12.0:
-            x += rnd.uniform(14.0, 20.0)
-            edges.append(min(x, x1))
-        edges[-1] = x1
-        yc = min(face_y(x0, zc), face_y(x1, zc), face_y(cx, zc))
-        box(core, (cx, yc + 0.05, zc), (hw, 0.4, (zb - za) / 2), p=4, cuts=1)    # (the soft joints behind the blocks)
-        for a, b in zip(edges, edges[1:]):
-            grp = _face_group((a + b) / 2, zc, cx - hw, cx + hw, 120.0, 240.0, rnd.uniform(-0.05, 0.05))
-            ti = 0 if rnd.random() < 0.55 else 1
-            gap = 0.22 if not _free(boxes, a, b, za, zb) else 0.4
-            yf = min(face_y(a, zc), face_y(b, zc), face_y((a + b) / 2, zc))   # (proud of the face over its width)
-            box(geos[(grp, ti)], ((a + b) / 2, yf - 0.35, zc), ((b - a) / 2 - gap, 0.45, (zb - za) / 2 - gap), p=4.5,
-                cuts=2)
-    for (gi, ti), gg in geos.items():
-        if gg.bm.verts:
-            rig.part(joint, gg, CAV_TONES[gi][ti], outline=0)
-    rig.part(joint, core, CAV_JOINT, outline=0, highlight=False)
+    for za, zb, col in CAV_BANDS:
+        g = Geo()
+        box(g, (cx, cy, (110 + ch) / 2), (cr, cr, (ch - 110) / 2), p=8, taper=(1.0, 0.9))
+        if za > 110.0:
+            g.clip((0, 0, za), (0, 0, -1), fill=False)
+        if zb < ch:
+            g.clip((0, 0, zb), (0, 0, 1), fill=False)
+        rig.part(joint, g, col)
 
 
 def cordon(rig, joint, c, r, z):
@@ -290,10 +270,7 @@ def build(rig, M):
 
     # the cavalier tower in the middle (carries the top mount)
     cx, cy, cr, ch = CV
-    g = Geo()
-    box(g, (cx, cy, (110 + ch) / 2), (cr, cr, (ch - 110) / 2), p=8, taper=(1.0, 0.9))
-    rig.part("body", g, SAND_LT)
-    cavalier_face(rig, "body", boxes)                # (job 2, S2-1: the light split on the cavalier's face)
+    cavalier_body(rig, "body")                       # (job 2, S2-1: was one box in SAND_LT)
     g, gs = Geo(), Geo()                            # (world wave B: course lines; inside the turret boxes a soft
     for zc in range(120, int(ch - 6), 10):          # value step, calm, not plain: the milestone 1 review's S2-2)
         a, b = cx - cr * 0.9, cx + cr * 0.9

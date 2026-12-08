@@ -507,46 +507,152 @@ their gap in the art columns (fine-grain lifts that vanish at 40-130 device px).
 and camps), S1-b (the four traps), S2-1 (the Star Fort's light split) with S2-2 (the Swivel Gun's bronze, the
 Grapeshot Gun's cheeks), then the nits. Look reference 9183c2c as before; checks and budgets unchanged.
 
-### What I am doing, fort by fort (in progress)
+### How I judged, and what the HD frames taught
 
-- **The approach.** Judged on composed items at game scale (`fboard.py`: the HD sheet composed as the game draws it,
-  bilinear to 1.83 device px per lu, x3-x5) before the battle captures. Two causes of the "even, busy" read showed on
-  the HD frames: thin rounded parts (course stones, lathe rings) draw a lit edge and a dark crease every course, and the
-  joints render dark whatever their fill (thin, sideways-facing, in the cavity crease). So the light split goes on
-  flat faces (blocks over the course stones, rings with level normals) with soft joints, in tone groups 18-24 levels
-  apart, and each fort gets one or two shapes of 6 lu or more with a value step against what is behind.
-- **Longbow Tower:** the six courses in three tone groups (the upper two lit, a core shadow toward the foot), faced
-  with flat blocks on the front and the shadowed side (the course stone in a joint tone shows only in their 0.6 lu
-  joints), the lit corner's quoins a step over their course, no lines on quoins and chips; new: the hoarding's dark
-  timber skirt under the platform (a 5 lu dark band across the tower's top, with two shooting slots) under the
-  platform's lit front plank.
+Judged on the composed items at game scale before the battle captures (`S/world-b/j2/tools/fboard.py`: the HD sheet
+composed as the game draws it, body, crew front and flag or the trap frame, bilinear to 1.83 device px per lu, x3-x5;
+rows live 9183c2c / wave B / job 2). Four lessons, worth knowing for any stone fort:
+
+- **Thin rounded parts draw a line pair every course.** The Longbow Tower's course stones (superellipse boxes, p 6)
+  and the Crossbow Keep's lathe rings (bevels with smooth normals) each turned their upper edge to the light and their
+  lower edge into the cavity crease: a lit line over a dark crease every 8 lu, the "fine lines" that evened the faces
+  out. Flat faces fix it: flat blocks over the course stones, two extra profile rings inside each ring's bevels (the
+  Keep's gate tower lesson).
+- **Joints render dark whatever their fill.** Thin, sideways-facing and in the cavity crease, a mortar capsule came
+  out at 60-110 against blocks at 150-210 even in a joint tone 0.85 of its block. So the joints became the gaps
+  between blocks over a course stone in the joint tone, with fewer vertical joints.
+- **Rounded blocks read as pillows.** The Star Fort's first pass (blocks p 4.5, proud of the face) read as a stack of
+  pale pills with dark lower edges at phone scale (`S/world-b/j2/boards/sf_tw1_x3.png`). Flat, sharp-edged panels
+  whose edges hide under the existing joints, and on the cavalier broad tone bands cut at its course lines, read as
+  the split.
+- **Every new silhouette costs team share.** Six of the new shapes first failed the team check (a barrel, the posts'
+  caps, the taller stake points, the cairn, a beam over the team roof, leaves that widened a trap frame and jumped the
+  HD packing to 1.13x). Each was paid back with team area where the frame allows it (a painted band on the barrel, the
+  Muster's stripes 5.4 lu, the rag 0.8 lu deeper, the saddle-cloth 0.5 lu larger) or pulled inside the shipped frame.
+
+### S1-a: the eight walls, towers and camps
+
+Each takes the Keep's light split (tone groups 18-30 levels apart: lit up and on the lit side, a core shadow toward
+the foot) and one or two new shapes of 6 lu or more with a value step against what is behind:
+
+- **Shield Barricade** (the Medieval starter wall): the pavises' rims in a lit oak (a light frame round each dark-blue
+  face, so the six read apart and their tops read lit); the bank's stones larger and pale (6-7 lu, light on the dark
+  earth).
+- **Longbow Tower:** the six courses in three groups (the upper two lit, about 207; the middle 184; the lower two in
+  the core shadow, about 150), faced with flat blocks on the front and the shadowed side, the lit corner's quoins a
+  step over their course, no lines on quoins and chips; new: the hoarding's dark timber skirt under the platform (a 5
+  lu dark band across the tower's top with two shooting slots) under the platform's lit front plank.
 - **Crossbow Keep:** each course ring cut at its own joints into three sectors (left lit, front a step down, right in
-  the core shadow), the courses in three groups bottom up; two profile rings inside the bevels keep the normals level
-  (each course had split into a lit top and dark bottom); new: machicolations under the platform's lip (stepped lit
-  corbels over dark slots, a 5 lu band that reads dark under the lit rim).
-- **Levy Camp:** the canvas wall in three sectors (lit left, front a step down, shadow toward the fire and the door),
+  the core shadow, about 20 levels apart), the courses in three groups bottom up, level normals, four joints a course;
+  new: machicolations under the platform's lip (stepped lit corbels over dark slots: a dark band under the lit rim).
+  The top course stops 0.2 lu under the platform's top (its cap was coplanar with the platform's, and the sector seams
+  showed through).
+- **Levy Camp:** the canvas wall in three sectors (lit left 225, front 190, shadow 152 toward the fire and the door),
   the seams in each sector's shade; new: a dark water barrel with pale hoops before the lit canvas (7 lu, dark on
-  light) with a band in the side's colour (its silhouette had cost the first body frame 0.6 points of team share).
-- **Shield Barricade:** the pavises' rims in a lit oak (a light frame round each dark-blue face, so the six read apart),
-  the bank's stones larger and pale (6-7 lu, light on the dark earth).
-- **Gabion Wall:** the tiers a step apart (top lit, bottom in the core shadow), every basket a darker lower third, a
-  lit wicker rim and pale earth mounded in its top under a grey stone (the pale tops read as a row of light lenses
-  along each tier); the withies soft steps on the lit upper part; the top tier's two baskets that fall at stage 1 now
-  take their detail on frame 0 too (live and wave B drew them plain).
-- **Musket Redoubt:** the courses from a dark foot to a lit top (earth, fascines and ties), pale earth caps under lit
-  rims in the parapet's baskets, the platform's front plank lit.
-- **Militia Muster:** pale turned caps on the frame's posts (5.6 lu), the drum's hoops bold (1.3 lu), the canvas lit
-  above with its lower third in shadow; the team stripes 5.4 lu (were 5) to pay for the caps' silhouette.
-- **Cavalry Picket:** a bale of pale straw stacked inside the lean-to against its back wall (light on dark, 12 lu),
-  a lit front beam on the front posts over the cream scallops, the back wall lit above and darker below.
-- **The traps (S1-b), one bold sign each on the armed frame (the one a battle shows):** the Wolf Pits' seven pale
-  stake points through a darker hurdle (and pale points on every frame); the Bear Snares' open jaws in a lit steel
-  among the leaves (three toothed rings, 10 lu); the Powder Keg dark with a pale painted band (3 lu), standing 7.5 lu
-  out of the straw, cut at the ground (its foot had shown as a dark lens under the earth); the Fougasse's cairn of
-  pale stones on a dark mound (two courses and a capstone).
-- **S2-1, the Star Fort:** the bastions' blocks between the joints in three tone groups (lit toward the salient and up,
-  a core shadow toward the gate and down the batter), from their own seeded draws so the joints keep their layout;
-  the cavalier faced in blocks of 14-20 lu in the same split, set close inside the turret boxes over soft joints.
-- **S2-2:** the Swivel Gun's barrel a warm bronze of low saturation (0.34) under the polished bronze finish (its
-  shadow band desaturated, so the underside and the line beside it are grey brown) with brass hoops again (1.2 lu,
-  grey interior lines); the Grapeshot Gun's near cheek a lit band (3 lu) along its top edge under the iron strap.
+  light), with a band painted in the side's colour.
+- **Gabion Wall** (the Gunpowder starter wall): the tiers a step apart (top lit, bottom in the core shadow), every
+  basket a darker lower third, a lit wicker rim and pale earth mounded in its top under a grey stone (the pale tops
+  read as rows of light lenses along the tiers: the review's "pale earth tops under a lit rim, a darker lower band");
+  the withies soft steps on the lit upper part. The top tier's two baskets that fall at stage 1 now take their detail
+  on frame 0 too (live and wave B drew them plain: the wall's most seen baskets).
+- **Musket Redoubt:** the courses from a dark foot to a lit top (earth, fascines and ties); new: pale earth caps under
+  lit rims in the parapet's three baskets, the platform's front plank lit (one lit plank course over the mound).
+- **Militia Muster:** new: pale turned caps on the frame's posts (5.6 lu), the drum's hoops bold (1.3 lu, pale on the
+  team shell); the canvas lit above with its lower third in shadow; the team stripes 5.4 lu (were 5) to pay for the
+  caps' silhouette.
+- **Cavalry Picket:** new: a bale of pale straw stacked inside the lean-to against its back wall (light on the dark
+  wall, 12 lu) and a lit front beam on the front posts over the cream scallops; the back wall lit above, its lower
+  third in shadow; the saddle-cloth 0.5 lu larger (team). Its 1x visible team share, under live in wave B (23.36
+  against 23.51), is level again.
+
+### S1-b: the four traps, one bold sign each
+
+On the armed frame (the one a battle shows; frame 0 shows while the trap builds), each a value step at 1x, so the four
+read apart (`S/world-b/j2/boards/final_traps_armed_x4.png`):
+- **Wolf Pits:** seven pale stake points (3.2 lu, 6 lu tall) through a darker hurdle; the points pale on every frame.
+- **Bear Snares:** the open jaws' toothed rings in a lit steel among the leaves (three rings, 10 lu), the leaves round
+  and behind them.
+- **Powder Keg:** the keg dark with a pale painted band (3 lu), standing 7.5 lu out of the straw (which lies round its
+  foot, not over its front), cut at the ground: its foot had shown as a dark lens under the earth disc since live.
+- **Fougasse:** a cairn of pale stones in two courses and a capstone (9 lu) on a dark mound; the sprung frame's flung
+  stones and the unarmed pile in the same pale stone.
+
+**Checks, S1** (all green; `look_world.py` on the 24 installed sheets against 9183c2c,
+`S/world-b/j2/metrics/look_world_forts.json`; the HD sheet, the 1x sheet in brackets):
+
+| Fort | Sheet px HD (1x) | Worst team drop HD (1x) | Visible team % HD, job 2 / live (1x) | Colour rule worst % HD (1x) | HD rest flat / micro / edge / highlight (live) |
+|---|---|---|---|---|---|
+| Shield Barricade | 0.954 (0.956) | 0.44 (0.25) | 52.9 / 49.9 (53.9 / 52.5) | 0.0 (0.0) | 0.184 / 4.38 / 0.447 / 0.030 (0.392 / 3.02 / 0.373 / 0.011) |
+| Longbow Tower | 0.855 (0.909) | 0.00 (0.00) | 24.8 / 22.6 (25.6 / 23.6) | 0.0 (0.0) | 0.142 / 4.75 / 0.566 / 0.073 (0.290 / 3.41 / 0.482 / 0.041) |
+| Crossbow Keep | 0.894 (0.878) | 0.00 (0.00) | 15.6 / 14.3 (16.3 / 15.3) | 0.0 (0.0) | 0.160 / 4.84 / 0.580 / 0.063 (0.341 / 3.00 / 0.410 / 0.020) |
+| Levy Camp | 0.859 (0.900) | 0.00 (0.00) | 45.5 / 43.7 (46.8 / 45.0) | 0.5 (0.4) | 0.268 / 3.61 / 0.463 / 0.077 (0.453 / 2.16 / 0.365 / 0.042) |
+| Gabion Wall | 0.805 (0.857) | 0.04 (0.06) | 14.8 / 14.5 (15.3 / 15.2) | 0.0 (0.0) | 0.123 / 5.17 / 0.619 / 0.073 (0.319 / 3.44 / 0.443 / 0.021) |
+| Musket Redoubt | 0.919 (0.942) | 0.00 (0.00) | 19.0 / 17.7 (20.3 / 18.9) | 0.0 (0.0) | 0.126 / 5.04 / 0.634 / 0.099 (0.290 / 3.46 / 0.512 / 0.056) |
+| Militia Muster | 0.886 (0.931) | 0.08 (0.46) | 29.3 / 29.1 (30.3 / 30.2) | 0.0 (0.0) | 0.179 / 4.85 / 0.536 / 0.048 (0.343 / 3.12 / 0.397 / 0.027) |
+| Cavalry Picket | 0.860 (0.868) | 0.34 (0.43) | 22.9 / 22.4 (23.5 / 23.5) | 0.0 (1.7) | 0.144 / 5.06 / 0.552 / 0.059 (0.365 / 3.25 / 0.386 / 0.022) |
+| Wolf Pits | 1.000 (1.000) | 0.00 (0.00) | 7.3 / 6.7 (7.7 / 7.0) | 0.0 (0.0) | 0.130 / 5.25 / 0.613 / 0.084 (0.306 / 3.69 / 0.462 / 0.018) |
+| Bear Snares | 1.000 (1.000) | 0.00 (0.00) | 12.6 / 11.8 (13.2 / 12.4) | 0.5 (0.1) | 0.142 / 5.17 / 0.683 / 0.152 (0.311 / 3.05 / 0.492 / 0.046) |
+| Powder Keg | 0.963 (0.966) | 0.00 (0.00) | 14.5 / 14.3 (15.0 / 14.6) | 0.0 (0.0) | 0.157 / 5.09 / 0.604 / 0.125 (0.373 / 2.72 / 0.399 / 0.028) |
+| Fougasse | 1.000 (1.000) | 0.00 (0.46) | 13.7 / 13.1 (14.1 / 13.5) | 0.0 (0.0) | 0.147 / 4.97 / 0.628 / 0.120 (0.308 / 3.40 / 0.465 / 0.046) |
+
+Contracts unchanged (clips, canvas, feet, crew, muzzle, lights, smoke, the door and flag keys); every sheet within 1.000
+of its shipped pixels (0.805-1.000); the visible team share at or above live on all 24 sheets; the forts' floors met
+but the Barricade's edge (0.447) and highlight, the Muster's and the Picket's highlight (soft floors). The final
+render of all twelve from the committed scripts matched the reviewed renders byte for byte but the Barricade's HD sheet
+(2 pixels, render noise).
+
+### S2-1: the Star Fort's light split
+
+- **The bastions:** the blocks between the ashlar joints are flat, sharp-edged panels in three tone groups about 20
+  levels apart (lit 188/182, mid 167/161, shadow 148/143): lit toward the salient (left) and up the courses, a core
+  shadow toward the gate and down the batter (about two fifths lit, a quarter mid, a third in shadow, as the Keep's
+  face). Their edges hide under the shipped joints, which keep their layout (the panels draw from their own seeded
+  generator). Inside the turret boxes the same panels set close over soft joints a step under their own group
+  (calm, not plain). The panels lie on the batter (tilted back with the face: tilted the other way, as the shipped
+  joint boxes are, their faces turned down into the shadow band and read as dark stripes).
+- **The cavalier** (almost wholly inside the turret boxes): three broad bands of its stone cut at its own course lines
+  (which hide the cuts), the upper courses lit (190), a step down through the windows (171), the lower courses in the
+  core shadow toward the bastions (152); blocks on it read as a stack of rounded pillows at phone scale.
+- **Checks** (`look_world.py`, `S/world-b/j2/metrics/look_world_starfort.json`): sheet pixels 0.863 (as wave B), worst
+  team drop 0.26, visible team 6.88 against live 7.03 (as wave B, inside the 0.3 tolerance), orange 0.11 / 0.61 against
+  live 0.11 / 0.73, no frame worse in the colour rule; game-scale rest flat 0.223 / micro 3.66 / edge 0.448 / highlight
+  0.015 (live 0.474 / 2.48 / 0.297 / 0.004). The sheet's bytes 56,985 -> 58,302 (+2.3%; live 41,197).
+- Boards: `S/world-b/j2/boards/sf4_x3.png` (wave B beside job 2, x3), `sf_tw1_x3.png` and `sf3_x3.png` (the two
+  failed passes: pillows, then dark stripes).
+- **The Keep:** the review noted its face would gain from the same push. A wider lit and shadow group (thresholds
+  0.47 / 0.55 for 0.44 / 0.58) changed too little to be worth a new base sheet (`boards/keep1_x3.png`); the Keep
+  stays as reviewed.
+
+### S2-2: the Gunpowder starter turrets
+
+- **Swivel Gun:** the barrel's lit side a warm bronze of low saturation (#B59E78, 0.34) under the polished bronze
+  finish, whose shadow band is desaturated, so the underside and the dark line beside it are a grey brown; the brass
+  hoops back as live's gold accent (1.2 lu), each the front arc of a ring that stops short of the barrel's silhouette
+  (where the hoops reached it, their dark encoded line was a saturated dark yellow, the colour rule's real trouble),
+  their interior line grey, the rear hoop moved forward of the team cloth that hid it; the tiller's ferrule iron.
+  Colour rule 7.5% on the encoded sheet (wave B 3.8%, the brass first back at full rings 9.0%), visible team 13.8
+  against live 11.9.
+- **Grapeshot Gun:** the near cheek's upper edge a lit green band (3.5 lu, #578B79 over #2E5E4E) under the iron strap:
+  a lit top over the dark body, so the carriage is not one flat green at 1x. Colour rule 5.1%, visible team 5.9
+  against live 5.1.
+- Boards: `S/world-b/j2/boards/final_starters_x4.png` (live, wave B, job 2).
+
+### The review's nits
+
+1. **Castle Hills under Winterfall** (`scenes/medieval.py`): the keep's four corner cones in a deeper slate
+   (#4C5662; the castle's roofs #6B7682), so their shadow sides stay a step darker under Winterfall's grade and snow
+   rim (`S/world-b/j2/boards/sc_md_far.png`, the far strip before and after).
+2. **The Star Fort Coast's cloud banks** (`scenes/gunpowder.py`): each puff cut at its own height (the outer ones
+   higher) over a cool lobe under each puff, so the underside steps and scallops and thins toward the bank's ends
+   instead of one flat cut over one straight grey belly (`boards/sc2_gp_back.png`). The puffs keep their places.
+3. **The base crumble's round debris:** not in WORLD-B's files. The ovals are code-drawn particles
+   (`src/visuals/adapters/world/atlasBaseView.ts`, `debrisOf`, the shared `fx.p.rock` sprites tinted per age), so the
+   fix belongs to that path's owner (render or visuals, a later wave, as the review says).
+4. **The Treasure Cove parrots** (`scenes/gunpowder.py`): a deep green with near-black hands (#2C5E39, the far layer's
+   haze lifts them a step), a clear dark step on the beige wall; green is outside the colour rule's bands
+   (`boards/sc2_tc_props.png`). `fauna.bird_v` is WORLD-A's, so no pale belly part.
+
+Checks: `scenes/sizes.py` OK (Medieval classic 99,291 B, the Star Fort Coast 73,990 B, Treasure Cove 95,217 B of
+112,640; the colour rule at most 0.02% on any strip); only these three entries of `scenes/checks.json` changed; the
+scene test passes. The skin thumbnail atlas draws each age's classic thumb behind its skins; the change there is a
+few pixels of cloud and cone at 128 px, so the shared atlas is not rebuilt.
