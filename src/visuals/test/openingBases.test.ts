@@ -20,6 +20,7 @@ import { createArtProvider, OPENING_BASES_FIRST_MS } from '../provider';
 import { textureMemory } from '../textureMemory';
 import { forgetSceneImages, sceneImage } from '../backdrops/sceneFiles';
 import { forgetPortraitStills } from '../adapters/atlasPortrait';
+import { damageBundles } from '../damage/bundle';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -233,6 +234,25 @@ describe("a match's opening (the provider)", () => {
       expect(order.some((u) => u.includes('portraits/longbowman'))).toBe(false);
     } finally {
       forgetPortraitStills();
+    }
+  });
+
+  it("RUNTIME job 3: VS warms the opening age's damage bundle after the bases, so the battle after VS finds it in", async () => {
+    damageBundles.clear();
+    try {
+      const { art, order, landBase } = recorded();
+      const warm = art.prefetchMatch({ age: 'medieval', sides: [{}, {}], units: [{ visualId: 'unit.footman' }] });
+      await settle(30);
+      // the bases first
+      expect(order.some((u) => u.endsWith('art/damage/medieval.json'))).toBe(false);
+      landBase();
+      await warm;
+      expect(order.filter((u) => u.startsWith('fetch ') && u.endsWith('art/damage/medieval.json'))).toHaveLength(1);
+      expect(order.indexOf('fetch art/damage/medieval.json')).toBeGreaterThan(order.indexOf('world art/bases/medieval.json'));
+      // in by the time VS's warm-up settles: the battle view's own ask has nothing to wait for
+      expect(art.damageBundleReady('medieval')).toBeNull();
+    } finally {
+      damageBundles.clear();
     }
   });
 

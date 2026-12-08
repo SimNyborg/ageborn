@@ -1068,8 +1068,9 @@ export class VisualsArtProvider implements ArtProvider {
    * none), so the battle's first frame shows the models and the Blender scenery instead of the tint and
    * the painted layers swapping over; and the age's plain base sheet (review S2: the boot loads Stone and
    * Bronze only), which loads first: the skin models, decorations and the decks' unit sheets asked for here wait
-   * for it (`beginMatch`, W4 review S2-b). Duck-typed for the app (no contract change); resolves once the base
-   * sheet and the skin models are in (the scenes stream into the backdrop textures the battle's backdrop reads).
+   * for it (`beginMatch`, W4 review S2-b). Also the damage kit's bake and the age's damage bundle (item 40), which the
+   * battle's opening waits for. Duck-typed for the app (no contract change); resolves once the base sheet, the skin
+   * models, the kit and the bundle are in (the scenes stream into the backdrop textures the battle's backdrop reads).
    */
   prefetchMatch(o: {
     age: AgeId;
@@ -1108,6 +1109,11 @@ export class VisualsArtProvider implements ArtProvider {
     // the damage kit (item 40): baked while VS is up, uploaded once, so the battle bakes and uploads none of it
     const kit = this.damageKitReady();
     if (kit) waits.push(kit);
+    // and the opening age's damage bundle (item 40), which the battle view waits for at its opening (at most 2 s): asked
+    // for here, after the bases like the battle's own ask, it is in when the battle opens (RUNTIME job 3: the battle
+    // after VS waited 1.0-1.5 s for it at CPU 4x)
+    const bundle = this.damageBundleReady(o.age);
+    if (bundle) waits.push(bundle);
     if (o.units && o.units.length > 0) {
       // the battle's own hold takes the same sheets over when it starts; this one lets go a while later
       const hold = this.holdArt();
