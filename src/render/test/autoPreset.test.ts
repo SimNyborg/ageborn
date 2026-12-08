@@ -9,7 +9,7 @@ import { FakeAudio } from '@/contracts/fakes/audio';
 import { FakeSim } from '@/contracts/fakes/sim';
 import { describe, expect, it } from 'vitest';
 import { BattleView } from '../battleView';
-import { AutoPresetMonitor, AutoVerdict } from '../presets';
+import { AUTO_VERDICT_EARLY_MS, AutoPresetMonitor, AutoVerdict } from '../presets';
 
 /** Frames of `ms` until the monitor drops (or `maxMs` of frames pass); the frame time fed until the drop, or null. */
 function dropAfter(m: AutoPresetMonitor, ms: number, maxMs = 20_000): number | null {
@@ -50,15 +50,26 @@ describe('Graphics Auto: a device far over the limit drops sooner', () => {
 });
 
 describe('Graphics Auto: the page keeps its verdict (AutoVerdict)', () => {
-  it('starts High until a view has dropped, then Lite; never climbs back', () => {
+  it('starts High until a view has dropped early in its frames, then Lite; never climbs back', () => {
     const v = new AutoVerdict();
     expect(v.start).toBe('high');
-    v.note('high');
+    v.note('high', 3000);
     expect(v.start).toBe('high');
-    v.note('lite');
+    // a drop late in a battle (a big fight, a hot phone) is not kept: the next battle tries High again
+    v.note('lite', AUTO_VERDICT_EARLY_MS + 1);
+    expect(v.start).toBe('high');
+    v.note('lite', 2640);
     expect(v.start).toBe('lite');
-    v.note('high');
+    v.note('high', 1000);
     expect(v.start).toBe('lite');
+  });
+
+  it('a view reports how far into its frames Auto dropped', () => {
+    const drops: [string, number][] = [];
+    const view = new BattleView({ sim: new FakeSim(), art: new FakeArtProvider(), audio: new FakeAudio(), onPresetChange: (p, ms) => drops.push([p, ms]) });
+    for (let i = 0; i < 40 && drops.length === 0; i++) view.render(1, 120);
+    expect(drops).toEqual([['lite', 2640]]);
+    view.destroy();
   });
 
   it('a monitor started at Lite stays there; an explicit setting ignores the verdict', () => {
