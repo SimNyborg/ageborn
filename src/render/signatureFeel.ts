@@ -367,6 +367,8 @@ const AIM_GAP_PX = 5;
 const AIM_MARCH_PX_S = 60;
 /** A glyph floats this far (CSS px) above its front member's bar. */
 const GLYPH_LIFT_PX = 15;
+/** The aim reticle's locked radius on screen (CSS px; its recipe locks at 7 lu): it reads on a phone as on a desktop. */
+const RETICLE_PX = 13;
 
 export class SignatureOverlay {
   private readonly aimG = new Graphics();
@@ -787,6 +789,7 @@ export class SignatureOverlay {
         }
       }
       const at = this.aimPoint(r.targetId, r.side);
+      r.fx.root.scale.set(RETICLE_PX / 7 / Math.max(0.0001, this.host.scale()));
       if (at) r.fx.root.position.set(at.x, at.y);
       else if (!r.ended) {
         // the target is gone: the reticle goes with it (and is not made again for this aim)
