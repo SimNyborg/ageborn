@@ -283,8 +283,11 @@ export class AppController {
    * frame nearest its time, one step a frame (review job 5 S2 a): a timer's step waits for the main thread and then
    * for the frame after it, so on a slow device each number showed about a frame longer than its time, and the more so
    * the heavier the frames, which made "3" (the battle's first, heaviest frames) longer than "1". A frame-driven step
-   * has no such bias. A session driven by hand (no scheduler: tests, headless tools) steps on timers, as before; and a
-   * timer still steps if frames stop coming (a hidden page), `COUNTDOWN_LATE_MS` after the step's gap.
+   * has no such bias. The times are the frames' own (`frameTiming`: the browser's frame timestamps, which the number's
+   * CSS animation runs on), not when their callbacks ran: right after the set-up frame those ran 10-100 ms late, and a
+   * "3" counted from such a frame came out that much longer. A session driven by hand (no scheduler: tests, headless
+   * tools) steps on timers, as before; and a timer still steps if frames stop coming (a hidden page),
+   * `COUNTDOWN_LATE_MS` after the step's gap.
    */
   private runCountdown(battle: BattleHandle): void {
     this.clearCountdown();

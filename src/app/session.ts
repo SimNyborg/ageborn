@@ -100,7 +100,12 @@ export interface HudBuilder {
 
 /** A source of animation frames. The browser one wraps `requestAnimationFrame`. */
 export interface FrameScheduler {
-  request(cb: (nowMs: number) => void): number;
+  /**
+   * Runs `cb` once in the next frame with the time it runs (`nowMs`, on `now`'s clock) and, when the scheduler knows
+   * it, the frame's own time on the same clock (`frameAtMs`: the browser's timestamp for the frame, which CSS
+   * animations run on; the session's `frameTiming`).
+   */
+  request(cb: (nowMs: number, frameAtMs?: number) => void): number;
   cancel(handle: number): void;
   now(): number;
 }
@@ -301,7 +306,7 @@ export class BattleSessionImpl implements BattleSession {
   private readonly frameListeners = new Set<(nowMs: number) => void>();
   /** The frame clock when there is no scheduler (tests and headless tools): the sum of `advance` calls. */
   private manualNow = 0;
-  /** The scheduler's last frame: when it began and its interval (`frameTiming`); null without a scheduler. */
+  /** The scheduler's last frame: its own time and its interval (`frameTiming`); null without a scheduler. */
   private frameStartAt: number | null = null;
   private frameIntervalMs = 0;
   /** Game time a live match still has to catch up (ms). */
@@ -534,7 +539,10 @@ export class BattleSessionImpl implements BattleSession {
 
   /**
    * The frame being drawn (or the last one): when it began on the scheduler's clock and the interval since the frame
-   * before it (ms); null when the session is driven by hand (no scheduler). The app's countdown steps on frames by it.
+   * before it (ms); null when the session is driven by hand (no scheduler). The frame's own time when the scheduler
+   * gives it (`FrameScheduler.request`), not when its callbacks ran: after a long frame or a long task they run tens of
+   * ms late, and a countdown counted from such a frame came out that much longer. The app's countdown steps on frames
+   * by it.
    */
   get frameTiming(): { at: number; ms: number } | null {
     return this.frameStartAt === null ? null : { at: this.frameStartAt, ms: this.frameIntervalMs };
@@ -770,13 +778,15 @@ export class BattleSessionImpl implements BattleSession {
   private schedule(): void {
     const sch = this.scheduler;
     if (!sch || this.frame !== null) return;
-    const loop = (now: number): void => {
+    const loop = (now: number, frameAt?: number): void => {
       this.frame = null;
       if (this.statusSig.peek() === 'disposed') return;
       const frameMs = this.lastFrameAt === null ? 0 : now - this.lastFrameAt;
       this.lastFrameAt = now;
-      this.frameIntervalMs = this.frameStartAt === null ? 0 : now - this.frameStartAt;
-      this.frameStartAt = now;
+      // `frameTiming` counts on the frames' own times when the scheduler gives them (the frame clock above does not)
+      const at = frameAt ?? now;
+      this.frameIntervalMs = this.frameStartAt === null ? 0 : at - this.frameStartAt;
+      this.frameStartAt = at;
       this.advance(frameMs);
       this.frame = sch.request(loop);
     };

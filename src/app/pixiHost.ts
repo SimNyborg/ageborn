@@ -48,18 +48,20 @@ export function pixiGpuHooks(app: Application): GpuHooks {
 
 /**
  * A `FrameScheduler` over a Pixi ticker: one high-priority listener runs the callbacks requested
- * before this frame (callbacks that request again run next frame, never twice in one frame).
+ * before this frame (callbacks that request again run next frame, never twice in one frame). Each gets the time it
+ * runs and the frame's own time (`frameTime`).
  */
 export function tickerScheduler(app: Application): FrameScheduler {
   let next = 1;
-  let queue = new Map<number, (now: number) => void>();
+  let queue = new Map<number, (now: number, frameAt?: number) => void>();
   app.ticker.add(
     () => {
       if (queue.size === 0) return;
       const run = queue;
       queue = new Map();
       const now = performance.now();
-      for (const cb of run.values()) cb(now);
+      const at = frameTime(app.ticker, now);
+      for (const cb of run.values()) cb(now, at);
     },
     undefined,
     UPDATE_PRIORITY.HIGH,
@@ -75,6 +77,18 @@ export function tickerScheduler(app: Application): FrameScheduler {
     },
     now: () => performance.now(),
   };
+}
+
+/**
+ * The frame's own time on `performance.now`'s clock: the browser's timestamp for the frame (`requestAnimationFrame`'s,
+ * the document timeline's, which CSS animations run on), not the time its callbacks got to run, which after a long
+ * frame or a long task can be tens of ms later (review job 5 S2 a: the countdown steps on it). Pixi's ticker sets
+ * `lastTime` after its listeners, so during them the frame's time is the last frame's plus the time elapsed since
+ * (`elapsedMS`, neither capped nor scaled). `now` when the ticker does not say.
+ */
+function frameTime(ticker: { readonly lastTime?: number; readonly elapsedMS?: number }, now: number): number {
+  const at = (ticker.lastTime ?? Number.NaN) + (ticker.elapsedMS ?? Number.NaN);
+  return Number.isFinite(at) && at <= now ? at : now;
 }
 
 /**

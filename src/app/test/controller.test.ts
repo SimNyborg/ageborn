@@ -469,8 +469,9 @@ describe('AppController: the countdown steps on the battle\'s frames (review job
       if (cd !== last) seen.push({ t: sched.now(), cd, status: b.session.status.peek() });
       last = cd;
     };
-    const frame = (ms: number): void => {
-      sched.frame(ms);
+    /** A frame `ms` after the last one; `late`: its callbacks run that much after it began. */
+    const frame = (ms: number, late = 0): void => {
+      sched.frame(ms, late);
       note();
     };
     /** The view's first frames are drawn: the countdown starts ("3"). */
@@ -527,6 +528,21 @@ describe('AppController: the countdown steps on the battle\'s frames (review job
     expect(Math.abs(at(1) - 2 * COUNTDOWN_STEP_MS)).toBeLessThanOrEqual(1000 / 120 + 0.01);
     expect(Math.abs(at(0) - 3 * COUNTDOWN_STEP_MS)).toBeLessThanOrEqual(1000 / 120 + 0.01);
     expect(Math.abs(at(-1) - (3 * COUNTDOWN_STEP_MS + COUNTDOWN_FIGHT_MS))).toBeLessThanOrEqual(1000 / 120 + 0.01);
+    c.dispose();
+  });
+
+  it('counts on the frames\' own times: a frame whose callbacks ran late does not lengthen "3"', async () => {
+    const { c, frame, shown, seen } = await framed();
+    // the frame "3" is set in: its callbacks ran 60 ms after it began (a long task before them, as after the set-up
+    // frame); the frames after it run on time, 100 ms apart
+    frame(100, 60);
+    await shown();
+    for (let i = 0; i < 30; i++) frame(100);
+    const at = (cd: number) => seen.find((x) => x.cd === cd)!.t;
+    expect(at(3)).toBe(100);
+    expect(at(2) - at(3)).toBe(COUNTDOWN_STEP_MS); // counted from when the callbacks ran: 800
+    expect(at(1) - at(2)).toBe(COUNTDOWN_STEP_MS);
+    expect(at(0) - at(1)).toBe(COUNTDOWN_STEP_MS);
     c.dispose();
   });
 
