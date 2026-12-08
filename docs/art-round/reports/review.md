@@ -39,6 +39,17 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - For the re-check (job 3): batches A-D are rerunnable as they are (`run-a.sh` to `run-d.sh`; the after tree needs
     its server restarted after a merge). The decoration re-check is `scen-j2.json` `d_*` plus `screens-j2.json`
     `deco_*`; its before frames (live) are kept in `frames/` and `screens/`. Boards: `S/review/j2/boards/`.
+- **Job 3** (brief `docs/art-round/review-3.md`: re-check Track RUNTIME's fixes, then world wave B's milestone 1)
+  started 2026-12-08 12:50 UTC by a new REVIEW agent after another container restart. Branch `review` = `main-ipy06f`
+  a8ec763 (RUNTIME's abee586, ac3152f, c0cd3cb, d8739c2 and the orchestrator's 6984c46 are in it).
+  - Job 3 scratch: `S/review/j3/` (`bin/`: `build.sh`, `servers.sh`, `fix2.mjs` = job 1's plus RUNTIME's request times
+    plus the view's first frame, the HUD cards as drawn and `--delay-base`/`--block-base`, `run-a.sh` the opening runs;
+    `rcap.mjs`, `run-aim.sh`, `aimstats.py` the aim runs; `fix2/`, `frames/`, `boards/`, `logs/`).
+  - Builds: after = `S/review/j3/dist-after` (a8ec763, without the probe page); live = `S/review/dist-before`
+    (9183c2c, job 1's). Preview servers on 8170 (after) and 8171 (live), started with `exec` (the PID file is the
+    server's), each port checked to serve its build's entry script, stopped by PID at the end of each batch.
+  - Probe page (uncommitted, this tree only): job 2's plus `basePose` (an aimed clip drawing its base clip's frame,
+    read from the sheet) and the shot's release time `rel` in the aim log. Dev server for the aim runs on 8172.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -495,3 +506,59 @@ The 13 items other than the decorations would pass on their own. Whether part 2 
 orchestrator's call. The decorations are a strict improvement over live, so shipping them earlier would need a
 recorded exception; I recommend running the decoration pass alongside RUNTIME's fixes, so that job 3 re-checks both
 together.
+
+## Job 3: Track RUNTIME's fixes, then world wave B's milestone 1
+
+Under review first: `main-ipy06f` a8ec763 with RUNTIME's fixes (abee586 S1-a, ac3152f S2-b, c0cd3cb the aim, d8739c2
+the refinements) and the orchestrator's 6984c46 (a card portrait asks for its still and its team layer at once).
+Before: live 9183c2c, and job 1's own runs of 247efa9. RUNTIME's claims: `docs/art-round/reports/runtime.md`.
+
+### 1. S1-a, the bounded empty slot, and 2. S2-b, the bases load first
+
+In progress (13:20 UTC): batch A done (21 runs), a controlled comparison and the screencast runs follow.
+
+### 3. The aim (S2: c0cd3cb, d8739c2)
+
+Method: job 1's probe runs on a8ec763 (`scen-j1.json` `dip_*`, `aimgs_*`, `down_*`; `rcap.mjs`; 30 fps; phone at DPR
+2, the tracked camera at 560 lu and game scale at 923 lu). The probe page now also logs whether an aimed clip draws its
+base clip's frame (`basePose`, read from the sheet, not guessed from the frame index) and the shot's release time.
+Numbers by `S/review/j3/bin/aimstats.py` (job 1's `dipstats.py` and `shotlines.py` measures, the miss taken on the last
+frame of the impact hold) and RUNTIME's `aim_compare.py` for the shooters that must not change. Logs
+`S/review/j3/frames/*_j3/aim.json`; boards `S/review/j3/boards/aim_*.png`.
+
+| Run | Clips, shot by shot | Miss at the release, aimed shots (deg) | Base-pose frames after an up-aimed shot: lean under 0 | Largest lean step (deg/frame) |
+|---|---|---|---|---|
+| dip_rifle | b_up45, up45, b_up45, up45 | -1.0, -1.5, +0.4, -0.5 | 0 of 20 (the death: below) | 5.5 |
+| dip_rail | b_up45, up45, b_up45 | +4.5, +1.5 (third: the target was gone) | 0 of 133 (walk, idle, base-clip frames) | 5.5 |
+| dip_ion | c_up45, up45, b, up45, b, up45, b | -0.8, +4.4, +4.4, +3.7 | 0 of 30 | 6.0 (attack_b's lean-in, as live) |
+| dip_pulse | c_up45, up45, b, up45, b, up45, b | +2.1, +4.1, +7.3, +4.5 | 0 of 30 | 6.0 (the same) |
+| aimgs_rifle, aimgs_ion (game scale) | as dip_rifle, dip_ion | as dip_rifle, dip_ion | 0 of 20, 0 of 19 | 5.5, 6.0 |
+| down_jet, down_drone, down_fighter, dip_ground | | | | 0 of 181, 181, 181 and 211 frames differ from job 1's logs of both 9183c2c and 247efa9 |
+
+Job 1 measured 20.5 degrees of miss on average (max 25.7) on 247efa9, and live's dip (122 base-pose frames under -1 for
+the Rifleman). Against job 1's acceptance:
+- **No lean under 0 on a base-pose frame after an up-aimed shot:** met in every run (0 of 252 frames, the deaths aside).
+- **The miss at the release within 8 degrees on aimed shots:** met: 0.4-7.3 degrees, mean 2.9 over 14 aimed shots.
+- **The Rifleman and the Rail Gunner on one aimed clip, shot after shot:** met. Both fire up45 on every shot
+  (`attack_up45` and `attack_b_up45` alternate as the sim's two attack variants; both are up45).
+- **A lean step of at most 6 degrees per frame:** met (5.5; 6.0 is attack_b's own lean-in, the same frame as live).
+- **Down-aimed flyers and ground-only shooters unchanged:** met, frame for frame.
+
+What I see (boards at 1.6x and 3x game scale, and at game scale):
+- **The shot leaves along the barrel.** The Rifleman winds up in about 5 frames, leans 14 degrees into the aim
+  (hunched forward over a raised rifle, which reads as aiming up), and the tracer leaves the muzzle along the barrel at
+  every release, also at game scale (`aim_rifle_shot1_zoom.png`, `aim_rifle_gamescale_shots.png`). The recovery
+  straightens the body over 4 frames while the rifle comes down, and the rifle never points under level
+  (`aim_rifle_recovery_x2.png`). No rock between shots: one level, one lean.
+- **The Rifleman's death mid-shot** (dip_rifle f110: killed in its wind-up, leaned 13.9 degrees into the shot): RUNTIME
+  eases the lean back over 5 frames (167 ms, at most 5.5 degrees a frame) instead of snapping it. On screen the die
+  clip's first frames show the hit flash with the rifle still raised, and the knock-back carries the body away, so no
+  frame reads as a rifle pointed into the ground (`aim_rifle_death_x2.png`). Accepted.
+- **The Ion Ranger and the Pulse Trooper** alternate up45 (leaned 14 down) and attack_b (leaned 14 up), as the sim
+  alternates their attack variants. The body now stands up between them (upright by 6 frames after the release),
+  then leans back for attack_b at 6 degrees a frame (`aim_ion_swing.png`); live swung 28 degrees in 10.4-degree steps.
+  Their attack_b shots (no aimed variant) still leave about 16 degrees steeper than the barrel, as live (an attack_b
+  up45 variant, or preferring the aimed clip at a high target, would close it: see the nits).
+
+**Verdict, the aim (S2): PASS.** Every acceptance point is met on my runs, and on screen the shot now leaves along the
+weapon with no dip and no rock.
