@@ -574,8 +574,17 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
 
 ### State
 
-- 20:40 UTC: item 1 coded and unit-tested (2ec7134), not measured yet. Items 2 and 3 next; the measured runs of items
-  1 and 2 go in one quiet batch.
+- 20:55 UTC: items 1 and 2 coded and unit-tested (2ec7134; 84ed537 and fc37233), not measured yet; item 3 coded (the
+  class icon as a corner gem on tiny cards), not committed until its screenshots are checked. Queued (`S/runtime/j4/bin/
+  chain-ca.sh`, `chain-a2.sh`, logs in `S/runtime/j4/logs/`): batch C (the deck cards' screenshots, capture lock), then
+  batch A (items 1 and 2 timed, head 04f278c against `dist-j4b` = fc37233, the reviewer's three openings, CPU 4x, phone
+  and desktop, plus the head build with Graphics forced to Lite and to High), then batch A2 (Chrome traces of the
+  opening). They wait for REVIEW's capture batch (until about 21:18).
+- The cause of the heavy first seconds, found so far (code and two CPU-1x sanity traces, not measurements): Graphics
+  Auto starts every battle view at High and drops it to Lite after 4.5 s of frames (1.5 s warm-up, a 3 s window); on
+  this machine a High frame costs 4-5 times a Lite one, because the page's WebGL runs in SwiftShader and the display is
+  composited in software, so every frame the canvas (1688 x 780 at DPR 2) is read back (`readPixels` in the
+  compositor's commit), which waits for the GPU process to finish the frame.
 
 ### 1. The countdown starts once the battle screen is on screen
 

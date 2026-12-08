@@ -2,6 +2,28 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2026-12-08 (evening): the world of Medieval, Gunpowder, Industrial and Modern; faster battle starts; Pause while a battle loads (`main` 19bc466 once CI is green; cloud session, branch `main-ipy06f`, draft PR #16)
+
+**What a player sees.**
+
+- **Turrets, forts, bases and base skins at the detail standard:**
+  - Medieval and Gunpowder: the Keep, the Star Fort with its bastions, bronze guns on granite plinths, and the
+    Wyrm-Coil Keep's coiled neck;
+  - Industrial and Modern: the Foundry, the Bunker, the trenches and the depots;
+  - livelier skies, with gull-wing birds in more scenes and Gunpowder's clouds and headland.
+- **Battles start much faster:** a Restart in about 0.2 s instead of 2.3, and the battle after VS about 6 s sooner.
+- **Pause works while a battle is still loading.** The pause card's buttons never overlap any more.
+
+**Reviews.** Waves B and C ship at 3.45 and 3.44 against the gate's 3.5, with recorded exceptions (`docs/decisions.md`):
+every item is better than live, and nothing is under 3. The rest comes from the HD tier, now being built.
+
+**Owner decisions today:**
+- items 51/52 (unique troops and formations) approved, with drop 1 started;
+- the world HD tier approved, with Track HD started;
+- items 53/54: music, effects and voices with ElevenLabs, on the Creator plan with overage billing off. A test batch
+  comes first.
+- New item 55: find and remove the signs of AI-made design. The research is done, and the audit is running.
+
 ## 2026-12-08: World wave A part 2 (Stone and Bronze), the Medieval base and starter turrets, sharper aim and faster openings, quieter music; **live since 2026-12-08 16:45 UTC** (`main` d8594c5; cloud session, branch `main-ipy06f`, draft PR #16)
 
 **What a player sees now.**

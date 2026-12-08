@@ -1671,23 +1671,25 @@ Scores sheet `S/review/j5/scores/scores5.py` (job 4's for every other item).
   3.70) and the Star Fort at 3.52 (art columns 3.60). The Swivel Gun and the Grapeshot Gun are at 3.50 (art columns
   3.53 each).
 
-#### Where the gap is: in the art columns first, then the held ones
+#### Where the gap is: about half in the forts' art, half in the held columns
 
-The 20 items besides the forts average 3.52. The 12 forts average 3.32: their art columns (SS, MAT, SHD, READ) are at
-3.39 (job 4 3.23), and their two contract-held columns are at OUT 3.28 (the v4 line on the HD sheet, as for the
-units) and MOT 3.12 (the shipped stage set: a fort or trap has no idle and no hit reaction).
+Two views, which agree on the answer:
 
-- **With OUT and MOT as they are,** the wave reaches 3.5 when the forts' art columns reach 3.60. They are at 3.39.
-- **If the forts' art columns were at the standard** (the 3.52 of job 3's decorations; the turrets' are at 3.56), the
-  wave would be at 3.48. About 1.07 of the 1.75 missing points (60%) are the art columns' shortfall. The other 0.68
-  (40%) are the held columns. Lifting OUT and MOT to the turrets' level (3.53 and 3.45) is worth 1.18 points alone,
-  which is not enough by itself either.
-- **Which forts are short in art:** four are at the standard: the two starter walls (the Shield Barricade 3.55, the
-  Gabion Wall 3.63) and the two stone towers (3.58 each). Eight are short: the Levy Camp 3.40, the Musket Redoubt 3.43,
-  the Militia Muster and the Cavalry Picket 3.28, and the four traps 3.13-3.30.
-- So, unlike the decorations, wave B's gap is still mostly in the art columns. But the second pass added 0.16 to them,
-  against 0.26 for the first, at 40-130 device px. A third pass on the eight would gain less. Even taking those eight
-  to the standard leaves the wave at about 3.48, short of 3.5 while OUT and MOT stay where the contract holds them.
+- **By column, over the whole wave:** the four art columns average 3.49 (SS 3.54, MAT 3.41, SHD 3.45, READ 3.55), at the
+  standard. The two contract-held columns are OUT 3.43 (the v4 line on the HD sheets, as for the units) and MOT 3.30
+  (the shipped motion: turret clips keep their timing, the bases' crumble is the shipped one, and a fort or trap has no
+  idle and no hit reaction). Of the shortfall to 3.5, 84% is in OUT and MOT (MOT alone 62%) and 16% in MAT and SHD.
+- **By item:** the 20 items besides the forts average 3.52. The 12 forts average 3.32: art columns 3.39 (job 4 3.23),
+  OUT 3.28, MOT 3.12. Four forts are at the art standard (3.52, job 3's decorations; the turrets are at 3.56): the two
+  starter walls (the Shield Barricade 3.55, the Gabion Wall 3.63) and the two stone towers (3.58 each). Eight are
+  short: the Levy Camp 3.40, the Musket Redoubt 3.43, the Militia Muster and the Cavalry Picket 3.28, and the four
+  traps 3.13-3.30.
+- **What each lever is worth:** the eight forts' art at the standard takes the wave to about 3.48. The forts' and traps'
+  OUT and MOT at the turrets' level (3.53 and 3.45) also takes it to about 3.48. Neither closes the gap alone; both
+  together do.
+- So wave B's gap is about half the forts' art and half the held columns. The forts' art is the only part an art pass
+  inside the contracts can reach. But the second pass added 0.16 to it, against 0.26 for the first, at 40-130 device px,
+  and a third pass on the eight forts would gain less.
 
 #### Verdict, item 2
 
