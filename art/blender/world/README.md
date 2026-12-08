@@ -317,14 +317,18 @@ frames). The forts had theirs already.
   same contract (frames, clips, anchors, meta; density, feet and `meta.scale` twice), the same picture (mean difference
   at most 6 levels, or 6 x sqrt(256 / px) for a frame under 256 px such as a signal lamp; at most 2 pixels whose
   opacity moves by more than half: the two 256-colour palettes' quantization), the A11 colour rule on
-  turret frames, no halved frame's team share (every class), colour rule (turrets, decorations) or orange share
-  (bases, skins: every frame and the composed base) worse than its 1x frame's (the standard's tolerances, or 6 px of a
-  small frame), the team mass kept; the HD row's floors reported. Compared at their own
+  turret frames, no halved frame's team share (every class) or colour rule (turrets, decorations) worse than its 1x
+  frame's, and no worse orange share of the composed base (bases, skins: crumble 0 and 3, and with its full Treasury;
+  each frame's reported), with the standard's tolerances or 6 px of a small frame; the team mass kept; the HD row's
+  floors reported. Compared at their own
   densities the 1x sheet's box filter spreads thin team zones and blends small saturated accents (gold, flames), so
   those shares move 2-6 points either way without saying anything about the HD sheet.
-- **In the game** (`src/visuals/worldHd.ts`): dense screens outside Lite (not on devices that report under 4 GB) draw
-  the 1x sheet first and cross-fade to the HD sheet once it has loaded (after the unit sheets on their way) and is on
-  the GPU; a passed age, a sold turret or Lite lets go of it. The memory governor counts the HD sheets held.
+- **In the game** (`src/visuals/worldHd.ts`): in battle, on dense screens outside Lite (not on devices that report
+  under 4 GB), a base or turret draws its 1x sheet first and cross-fades to the HD sheet once that has loaded (after
+  the unit sheets on their way) and is on the GPU; a passed age, a sold or modernised turret, or Lite lets go of it.
+  Decorations draw their HD sheets from the start (a few hundred KB). The memory governor counts the HD sheets held:
+  48 MB of room (`WORLD_HD_ROOM_BYTES`), anything above it comes out of the unit sheets' budget. Menu stages (the card
+  showcase, the Customize diorama, the capsule show) draw on WebGL contexts of their own and keep the 1x sheets.
 
 ## Backdrops and grounds
 

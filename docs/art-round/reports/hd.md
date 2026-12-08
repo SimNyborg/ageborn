@@ -7,20 +7,77 @@
 ## State (read this first after a restart)
 
 - **Done:** the pipeline (`render_hd.py`, `look_world.check_hd`, `render_world.install` installs the HD pair with every
-  new render); 69 of the 104 world items have a proven, installed HD sheet (24 decorations, the bases of stone, bronze,
-  gunpowder, medieval, industrial, modern and cosmic, 14 base skins, 26 turrets); the runtime (world atlas holds and
-  landing, turret and base views with the cross-fade and the drop-back, the collapse's mask sheet, the atlas wiring, the
-  memory kind `worldHd`, the governor's room `WORLD_HD_ROOM_BYTES` and `unitSheetBudget`); the tests
-  (`src/visuals/test/worldHd.test.ts`, 22).
+  new render); the HD sheets of all 8 bases, 12 of the 24 base skins, 26 of the 48 turrets and all 24 decorations,
+  proven and installed; the runtime (world atlas holds and landing, turret and base views with the cross-fade and the
+  drop-back, the collapse's mask sheet, the atlas wiring, the memory kind `worldHd`, the governor's room
+  `WORLD_HD_ROOM_BYTES` and `unitSheetBudget`); the tests (`src/visuals/test/worldHd.test.ts`); the before measurements.
 - **Off until the provider opts in:** `AtlasOptions.worldHd` defaults to off. The provider.ts change (pass `worldHd`,
   plan the unit sheets with `unitSheetBudget`, `sheetPlan().worldHd`, decorations' HD sheets, `openStage` in
-  `showcaseLease`) waits for the orchestrator's yes (asked 21:08 and 21:45 UTC); the script is
-  `S/hd/tools/apply_provider.py`.
-- **Running:** the Blender batch for the other 35 items (`S/hd/bin/render-items.sh b1 ...`, log
-  `S/hd/logs/render-b1.log`); the "before" memory runs on b74a86e (`S/hd/bin/before-pair.sh`: the memory spec's four wars
-  at DPR 2, as they run today with Graphics Auto, then with High forced; logs `S/hd/logs/memhd-before-h*.log`).
-- **Next:** the provider change once approved, the "after" build and memory runs, frame time through `quiet.sh`, the
-  captures (`tools/art/scenarios/hd-world.json`).
+  `showcaseLease`) waits for the orchestrator's yes (asked 21:08, 21:45 and 21:59 UTC); the script is
+  `S/hd/tools/apply_provider.py`, its tests `S/hd/tools/provider-tests.ts.txt`.
+- **Running:** the Blender batch for the other 12 skins and 22 turrets (`S/hd/bin/render-items.sh b1 ...`, log
+  `S/hd/logs/render-b1.log`; it waits while any quiet or e2e lock is held, HD's own included).
+- **Next:** the provider change once approved; the "after" build (`S/hd/bin/build.sh`), memory runs
+  (`S/hd/bin/after-mem.sh` under `e2e_lock.sh`), frame time (`S/hd/bin/ft-run.sh` under `quiet.sh`), captures
+  (`S/hd/bin/captures.sh` under `capture.sh`).
+
+## 1. Measured first (b74a86e, before the tier)
+
+The memory spec's four tests at DPR 2 in Chromium (`tests/e2e/memory.spec.ts`; Track HD's copy
+`S/hd/e2e/memory.hd.spec.ts` adds a log line per step: the preset, the decoded bytes by kind, the world HD sheets
+held). Headless Chromium (SwiftShader) drops Graphics Auto to Lite from the start (every step logs `preset lite`), and
+Lite keeps the 1x world sheets, so each war also ran with High forced (the save's graphics setting), as an iPhone that
+holds High plays it. All 8 runs passed.
+
+| War (DPR 2) | Auto: peak | High: peak | Unit sheets (HD + 1x) | World sheets (1x) | Rest (bake, backdrop, other) |
+|---|---|---|---|---|---|
+| G7 mirror war (your side skinned) | 439 MB | 431 MB | 322 / 305 MB | 25 / 33 MB | 93 / 92 MB |
+| Test profile, Standard War | 456 MB | 438 MB | 325 / 319 MB | 29 / 26 MB | 102 / 93 MB |
+| Customize, then a Standard War | 452 MB | 452 MB | 308 / 308 MB | 41 / 41 MB | 103 / 103 MB |
+| Onboarding's two battles, then the upgrade stage | passed | passed | | | |
+
+Logs: `S/hd/logs/memhd-before-h0-2140.log` (Auto), `memhd-before-h1-2148.log` (High), `mem-before-2115.log` (the
+unchanged spec, test 1: 442 MB).
+
+**The cost of each piece** (decoded RGBA of the installed sheets; on the GPU only once uploaded, as the unit HD
+sheets):
+
+| Class | Items | HD sheet | 1x sheet |
+|---|---|---|---|
+| Bases | 8 | 5.9-9.0 MB (median 8.4) | 1.5-2.2 MB |
+| Base skins (installed so far) | 12 | 8.8-11.4 MB (median 10.1) | 2.2-2.8 MB |
+| Turrets (installed so far) | 26 | 2.0-5.9 MB (median 3.3) | 0.5-1.6 MB |
+| Decorations | 24 | 0.06-0.29 MB | 0.03-0.08 MB |
+
+A starter battle (two Stone bases, a Rock Tosser each) adds about 16 MB; a full battle in one age (both bases skinned,
+six median turrets) about 40 MB; the worst case (both skinned bases, all eight mounts with the biggest turrets, and
+both next bases loading at an evolve) about 87 MB. The audit's +8 / +20 MB estimate was low, but every war had more
+than 140 MB of room under 600 MB.
+
+## 2. The pipeline
+
+- **One render, two densities.** `pipeline.run_unit` already wrote `<slug>.hd.json` at the render density (bases and
+  skins 2.05 px/lu, turrets and decorations 2.46) and `<slug>.json` box-filtered 2:1 from it; only the 1x sheet was
+  installed. `art/blender/world/render_hd.py` (`render`, `from`, `status`) gets an item's HD sheet without touching its
+  1x sheet: it renders the item as `render_world.py` does (or finds an earlier render's output, `from`), proves that the
+  render's 1x sheet is the installed one byte for byte (PNG bytes; JSON content, where a later pipeline only adds meta
+  keys the installed meta ships), checks the HD sheet against its own 1x sheet and installs the HD pair only
+  (`meta.hdOf` = the installed 1x PNG's md5, which `worldHd.test.ts` holds equal). `render_world.py install` installs
+  both sheets of every new render from now on.
+- **The checks** (`look_world.check_hd`, `look_world.py --hd`; README "The world HD tier"): the same contract (frames,
+  clips, anchors, canvas, meta; density, feet and `meta.scale` twice); the same picture (each HD frame halved by the
+  pipeline's own filter is its 1x frame up to the two 256-colour palettes: mean difference at most 6 levels, scaled up
+  for frames under 256 px; at most 2 pixels whose opacity moves by more than half); colour (turrets: the A11 rule on
+  every HD frame; turrets and decorations: no halved frame above its 1x frame), team (no halved frame's share more than
+  0.5 points under its 1x frame's; the composed item's visible share and team mass kept) and orange (bases and skins:
+  the composed base at crumble 0 and 3 and with its full Treasury) no worse than the 1x sheet's. Compared at their own
+  densities the 1x box filter moves the threshold shares by 2-6 points either way (thin team trims spread, small gold
+  and flame accents blend), which says nothing about the HD sheet, so those numbers and the game-scale ones are
+  reported, not gated. The floors per class are reported as for the 1x sheets (the review's guide): the HD sheets miss
+  the HD row where their 1x sheets miss their row, plus a few near the line (copper_foundry and two turrets'
+  highlight, regiment_colors' micro).
+- **Proof that the 1x sheets did not change:** `git diff --name-status b74a86e -- public/art` lists only added
+  `*.hd.png` and `*.hd.json` files.
 
 ## Tools (scratch)
 

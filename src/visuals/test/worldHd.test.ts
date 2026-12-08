@@ -526,6 +526,30 @@ describe('AtlasBaseView on the world HD tier', () => {
     v.destroy();
   });
 
+  it("an equipped base skin: the model's HD sheet once the model is in, the standard base's let go of after the bloom", () => {
+    const { v, sheets, links, hdLink } = setup();
+    const SKIN = 'art/bases/skins/frost_cave.json';
+    const skin = sheetOf(BASE_CLIPS, { label: 'frost_cave', meta: baseMeta });
+    const skinHd = sheetOf(BASE_CLIPS, { label: 'frost_cave.hd', meta: baseMeta });
+    // the side wears the skin: the view draws the standard base until the model is in (`checkModel`)
+    (v as unknown as { o: { sourceFor: (age: string) => string } }).o.sourceFor = (age) => (age === 'stone' ? SKIN : `art/bases/${age}.json`);
+    links.get(BASE)![0]!.ready = sheets.stoneHd;
+    v.update(16);
+    expect(v.drawnSheet).toBe(sheets.stoneHd);
+    (v as unknown as { o: { world: WorldAtlas } }).o.world.register(SKIN, skin);
+    v.update(16);
+    // the model blooms in on its 1x sheet; its HD hold starts at once
+    expect(hdLink).toHaveBeenCalledWith(SKIN);
+    const link = links.get(SKIN)![0]!;
+    link.ready = skinHd;
+    for (let t = 0; t < 3000; t += 50) v.update(50);
+    expect(v.drawnSheet).toBe(skinHd);
+    // the standard base's HD sheet goes once the bloom's ghost is gone
+    expect(links.get(BASE)![0]!.released).toBe(1);
+    v.destroy();
+    expect(link.released).toBe(1);
+  });
+
   it('collapses along the 1x outline while drawing the HD pieces', () => {
     const { v, sheets, links } = setup();
     links.get(BASE)![0]!.ready = sheets.stoneHd;
