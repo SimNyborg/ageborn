@@ -59,8 +59,12 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     (`gen_scen_m1.py` plus `m_pour_phone`), runner `run-m1.sh` (inside `S/bin/capture.sh`: after = this worktree on
     8170, before = live on 8171; dev servers started with exec, stopped by PID), boards `S/review/j3/m1/boards/`, raw
     frames `S/review/j3/m1/frames/` (to delete once the re-check is done).
-  - **Next in the queue** (orchestrator, 13:53): WORLD-A's decoration pass (merged as 18c6696) with its nits 3 and 4
-    (563ca84: the code flocks 100 lu lower; Home's and the War Path's birds as gull wings).
+  - **Queue done (15:35 UTC): the re-check of world wave A part 2** (the decoration pass and nits 1-4, d8594c5).
+    S1 is closed; the decorations 3.27 → 3.40 and the part 3.36 → 3.44, nothing under 3. The gate is not passed by
+    the number, because OUT and MOT, which contracts set, hold the decorations. Recommended: release with a recorded
+    exception.
+    Captures in `S/review/j3/deco/` (`run-deco.sh` inside `S/bin/capture.sh`; dev server on 8170 by exec, stopped by
+    PID), boards in `S/review/j3/deco/boards/`, scores in `S/review/j3/deco/scores/scores.py`.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -835,3 +839,169 @@ Counts, item 2: 4 items scored, 0 under 3; asks: 0 S1, 2 S2, 3 nits.
 
 What I could not check: real devices (SwiftShader only); the frame time (not measured: the four sheets hold 0.90-0.96
 of their shipped pixels and no per-frame code changed); Home (it draws its own island, as in job 2).
+
+## Job 3, queue: the re-check of world wave A part 2 (WORLD-A's decoration pass, nits 1-4)
+
+Asked by the orchestrator (13:53 and 14:16 UTC): job 2's S1 (the decoration pass, S1-a and S1-b) and nits 1-4, all
+merged in `main-ipy06f` d8594c5 (world-a 8438741, 47cc38e, 0b7829a, 52641bf, 99d5775: the decorations in five
+batches; 563ca84: the code flocks 100 lu lower, Home's and the War Path's birds as gull wings; 5193a5d: the Stone
+base's chipped strata lips, Glacier Valley's six curved crevasses). Job 2's acceptance: my re-check on the same
+scenarios (`S/review/j2/scen-j2.json` `d_*`, `screens-j2.json` `deco_*`), the part's mean at least 3.5 with nothing
+under 3.
+
+Checks I ran myself (no browser):
+- `look_world.py --ref 9183c2c` on the 22 decorations and the Stone base: no failure. Every team prop keeps or gains
+  visible team against live: the Hide Banner 4.25 -> 7.62%, the Royal Standard 47.82 -> 48.43, the Regiment Colours
+  51.89 -> 56.79, the Neon Banner 67.26 -> 69.74, the Star Walker 12.72 -> 14.55, the Mammoth Tusks 10.75 -> 20.35, the
+  Knight Helm 19.96 -> 29.42, the Shield Rack 12.42 -> 21.07, the Knight Statue 10.42 -> 18.44. Sheet pixels 0.71-1.00
+  of live. The Stone base: pixels 1.00, team 6.60% (6.55), orange 0.8 / 6.83% (0.8 / 6.77), as in job 2.
+- Budgets: the decoration atlas `thumbs.webp` 90,244 B (88.1 KiB of 90); Glacier Valley 99.9 KiB of 110 (far strip
+  32.5 of 38), `scenes/sizes.py` OK.
+- Sheet boards at game scale, live above the pass (`S/review/j3/deco/boards/sheet_*_x3.png`): each of job 2's S1-b
+  examples is done (the Gas Lamp's larger plate, the Star Trophy's gold moon, the Cactus pup with a bloom and a pale
+  saucer, the Hide Banner's pale cairn with a team band, the Shield Rack's team plume), and the kept-look props carry
+  their new shapes in team (the tusks' knot, the Star Walker's suit stripes, the banners' feet).
+
+What I captured (15:07-15:28 UTC, `S/review/j3/deco/run-deco.sh` inside `S/bin/capture.sh`: this worktree at d8594c5
+on a dev server on 8170, started with exec and stopped by PID; job 2's scenarios and seeds):
+- the decorations in battle (`d_1`-`d_4`, phone and desktop), the Stone base (`b_stone_*`) and Glacier Valley
+  (`s_stone_glacier_valley_*`);
+- Customize's stage (`deco_1`-`deco_8` on the phone, `deco_1`, `_3`, `_5` and `_7` on the desktop) and Home (phone and
+  desktop, Reduce motion on);
+- the code flocks in a Quick Battle (`flocks_app.mjs`: the six ages on the desktop, 12 shots a second apart; the Stone
+  age on the phone, 4 shots).
+
+Job 2's live frames are kept, and its boards keep part 2 as job 2 saw it (05148a9), so my boards show three rows: live,
+part 2 and now (`S/review/j3/deco/boards/`: `d<k>_phone_3rows.png`, `d<k>_{phone,desktop}.png`,
+`stage_{phone,desktop}.png`, `stone_desktop_stills_3rows.png`, `stone_desktop_blue_strata_x2.png`,
+`gv_phone_f90_3rows.png`, `gv_phone_glacier_x2.png`, `home_phone_leftedge_3.png`, `flocks_pass_desktop_x1.5.png`,
+`flocks_pass_phone_top.png`).
+
+### The decorations at 50 px
+
+- **S1-b is closed.** Every new shape now reads in a phone battle, as a value step against what stands behind it:
+  - the eight that did not read in job 2:
+    - the Hide Banner's pale cairn with its team strip;
+    - the Royal Standard's pale pedestal with the side's arms;
+    - the Regiment Colours' team drum with pale hoops;
+    - the Neon Banner's pedestal with its lit team display (a box now, not a line);
+    - the Gas Lamp's cream plate on the dark post;
+    - the Star Trophy's night-violet moon off the pale ring;
+    - the Shield Rack's team plume over the barbute;
+    - the Cactus's pale saucer (the pup's pink bloom is only a dot);
+  - the weak five: the Fern's toadstools (pale caps in front of the fronds), the Star Walker's warm planet with a gold
+    ring, the Plasma Brazier's chrome ring, the Tusks' team knot and lashings, and the Crystal Flower's amber shards
+    (no longer the bloom's mint).
+- **S1-a is closed.** The eight kept-look props carry the lifts (look_world's flat share 0.075-0.439 → 0.026-0.265,
+  more highlight on seven of them) and their new shapes in team, and each keeps or gains visible team (numbers
+  above). The team zones read blue and orange per side, and no blue-side prop reads as the orange team
+  (look_world's colour rule passes on all 22: 0-7.1% on every prop but the Iron Brazier, whose fire is unchanged).
+- **The six lifted props whose change read small:** each has its second accent (the Lion's dark granite ball, the
+  Owl's larger plate, the Cup's shadowed mouth, the Plasma Brazier's ring, the Crystal Flower's amber, the Fern's
+  larger toadstools). The stronger top light and core shadow shows on the stage. At 50 px it is a small step:
+  look_world's highlight share moves by -0.013 to +0.035 on the 14 lifted props (up on ten).
+- On Customize's stage, phone and desktop, every new shape reads (the plate's lettering on the desktop only).
+
+### Scores, now
+
+Same method and scale as job 2 (`S/review/j3/deco/scores/scores.py`). MOT is unchanged, as the motion is.
+
+| Item | Part 2 (job 2) | Now: SS MAT SHD OUT READ MOT (mean) | What moved, what holds it |
+|---|---|---|---|
+| Hide Banner | 3.05 | 3.5 3.4 3.4 3.2 3.5 3.2 (3.37) | the pale cairn and the team strip read at the pole's foot; the lifts; the hide as shipped |
+| Royal Standard | 3.08 | 3.5 3.4 3.4 3.1 3.5 3.2 (3.35) | the pale pedestal with the side's arms; the cloth keeps the shipped line |
+| Regiment Colours | 3.10 | 3.6 3.4 3.4 3.1 3.5 3.2 (3.37) | the team drum with pale hoops reads against the gate's glow; the cloth keeps the shipped line |
+| Neon Banner | 3.18 | 3.5 3.4 3.4 3.2 3.5 3.3 (3.38) | the team display reads as a box on its pedestal |
+| Star Walker | 3.15 | 3.6 3.5 3.5 3.2 3.5 3.1 (3.40) | the team arm bands, the warm planet with its ring; the lifts (the largest highlight gain of the 22) |
+| Mammoth Tusks | 3.05 | 3.5 3.4 3.4 3.2 3.5 3.0 (3.33) | the team knot caps the arch, the lashings mark its feet; no idle |
+| Knight Helm | 3.25 | 3.6 3.4 3.5 3.2 3.6 3.2 (3.42) | the lifts on the helm and the post |
+| Shield Rack | 3.03 | 3.5 3.4 3.4 3.2 3.5 3.0 (3.33) | the team plume reads; the rack is still busy at 50 px; no idle |
+| Gas Lamp | 3.27 | 3.4 3.4 3.6 3.2 3.5 3.1 (3.37) | the cream plate reads on the dark post; its lettering only on the desktop stage |
+| Star Trophy | 3.32 | 3.5 3.4 3.5 3.2 3.6 3.2 (3.40) | the night-violet moon is a dark step off the pale ring |
+| Potted Cactus | 3.23 | 3.5 3.5 3.5 3.2 3.5 3.0 (3.37) | the pale saucer gives the pot a base; the pup's bloom is a dot at 50 px |
+| Fern | 3.33 | 3.5 3.4 3.6 3.2 3.5 3.1 (3.38) | the toadstools read as pale caps; the soft prop line |
+| Lion Statue | 3.35 | 3.6 3.5 3.7 3.2 3.6 2.9 (3.42) | the dark ball is a clear step on the pale stone; no idle |
+| Wise Owl | 3.37 | 3.5 3.5 3.6 3.2 3.5 3.1 (3.40) | the larger gilt plate; the verdigris body stays mid-value |
+| Golden Cup | 3.33 | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the shadowed mouth shows on the stage, small at 50 px; no idle |
+| Plasma Brazier | 3.38 | 3.5 3.5 3.6 3.2 3.5 3.3 (3.43) | the chrome ring caps the foot |
+| Crystal Flower | 3.37 | 3.5 3.5 3.5 3.2 3.6 3.2 (3.42) | the amber shards stand apart from the bloom |
+| Knight Statue | 3.47 | 3.6 3.5 3.7 3.3 3.8 3.1 (3.50) | the darker slate plinth parts the pale statue from its base |
+| Topiary | 3.38 | 3.6 3.5 3.6 3.2 3.6 3.0 (3.42) | the bigger dove |
+| Olive Tree | 3.37 | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the stronger shade only |
+| Bonsai | 3.37 | 3.5 3.5 3.6 3.2 3.5 3.0 (3.38) | the stronger shade only |
+| Iron Brazier | 3.50 | 3.6 3.5 3.6 3.3 3.7 3.3 (3.50) | unchanged, byte for byte |
+| Stone base (nit 1) | 3.73 | 3.8 3.6 3.9 3.8 3.9 3.5 (3.75) | the chipped lips read as ledges at desktop scale |
+| Glacier Valley (nit 2) | 3.43 | 3.6 3.4 3.3 3.4 3.7 3.6 (3.50) | cracks in the ice, not rows of dashes |
+| Code flocks (nit 3) | 3.48 | 3.7 3.1 3.1 3.4 4.0 3.7 (3.50) | whole flocks in the desktop's open sky; still none on a phone |
+
+**Part 2's mean over 35 items: 3.36 → 3.44.** The decorations 3.27 → 3.40 (the eight kept-look props 3.11 → 3.37,
+the other 14 3.36 → 3.41); the other 13 items 3.52 → 3.52 (3.517 → 3.524). WORLD-A's own count (9886164) is 3.40
+and 3.44; we agree within 0.02 on every item.
+
+### The gate
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is 3.1: OUT on the two banners whose cloth keeps
+  the shipped line, MAT and SHD on the code flocks).
+- Each decoration at least 3.3: **met** (the lowest are the Tusks and the Shield Rack at 3.33).
+- The decorations' mean 3.5: **not met: 3.40.** The part's mean 3.5: **not met: 3.44** (the decorations would need
+  3.49).
+
+**Where the gap is.** The decorations' column means are SS 3.53, MAT 3.45, SHD 3.53, OUT 3.20, READ 3.55 and MOT
+3.11. The four columns the art controls are at 3.52, at the standard. Contracts set the other two, not this pass:
+- OUT is the props' shared line, drawn soft because a phone battle scales the 1x sheet about 1.5x up. WORLD-A's
+  lever test: a darker line adds 0.02-0.03.
+- MOT is the shipped motion: a static prop has one frame under the sheet-pixel contract.
+
+With OUT and MOT where they are, a decoration mean of 3.5 needs the four art columns at 3.67, close to the Stone
+base's 3.80. My job 2 target did not account for this, and another art pass inside the current contracts will not
+close the gap.
+
+**Verdict: part 2 does not pass the gate by the number (3.44 against 3.5).** The decoration pass did everything S1
+asked: S1-a and S1-b are closed, and the six second accents are in. Every item is better than live, and none sits
+under 3.
+
+**Recommendation (the orchestrator's call):** release part 2 with a recorded exception for the decorations' mean (3.40
+against 3.5), together with RUNTIME's fixes and WORLD-B's milestone 1, for the reasons above. Without an exception,
+only levers outside WORLD-A's brief can close the gap:
+- an idle on the static props (a glint, a sway): MOT +0.2 on about ten props, about +0.09 on the decorations' mean.
+  It is the only lever big enough on its own, and it needs the sheet-pixel contract to allow frames;
+- the 2x sheet in battle on 2x screens: about +0.05. It belongs to the open world-HD question with the owner;
+- the darker line: +0.02-0.03, and it makes the props' line darker than the units' and the bases'.
+
+I recommend filing the idle as a follow-up for a later wave, not as a condition of this release.
+
+### The nits
+
+- **Nit 1 (the Stone base): done.** Four bands take chipped lips. At desktop scale the lowest lips break into segments
+  with a darker notch and read as ledges rather than drawn lines (`stone_desktop_blue_strata_x2.png`). The contracts
+  hold (look_world: pixels 1.00, team 6.60%, orange 0.8 / 6.83%).
+- **Nit 2 (Glacier Valley): done.** Six long cracks with a gentle S and a lit near lip replace the rows of dashes, and
+  they read as crevasses in the ice (`gv_phone_glacier_x2.png`). 99.9 KiB of 110; `sizes.py` OK.
+- **Nit 3 (the code flocks): the desktop half is done.** In all six ages whole flocks now fly in the open sky under the
+  timeline bar (device rows 253-399 of 1440), none under the HUD (`flocks_pass_desktop_x1.5.png`). On the phone the
+  flocks stay just above the screen, since the view ends about 317 lu up and the band is 312-418 lu; the phone's sky
+  shows the scene's own birds (`flocks_pass_phone_top.png`), as WORLD-A reports. Bringing them onto a phone needs a
+  band about 120 lu lower again, or one that follows the view's top: the orchestrator's call (carried as a nit).
+- **Nit 4 (Home's and the War Path's birds): done.** Home's birds draw the gull wing seen head-on and read as birds,
+  like the battle's (`home_phone_leftedge_3.png`; phone and desktop, Reduce motion on). The War Path and the motion
+  are WORLD-A's check, not mine.
+- **Nit 5 (the two big skin sheets):** accepted as measured (no palette or dither setting saves bytes without a
+  visible loss).
+
+### Verdict, the re-check (summary)
+
+| Group | Items | Job 2 → now | Verdict |
+|---|---|---|---|
+| Decorations | 22 | 3.27 → 3.40 | S1 closed (S1-a, S1-b, the six accents); each at least 3.3; the mean under 3.5 (OUT, MOT) |
+| Stone base | 1 | 3.73 → 3.75 | nit 1 done |
+| Base skins | 6 | 3.55 → 3.55 | unchanged |
+| Scene birds and Glacier Valley | 5 | 3.44 → 3.46 | nit 2 done |
+| Code flocks | 1 | 3.48 → 3.50 | nit 3: the desktop done; the phone is the orchestrator's call |
+| **Part 2** | **35** | **3.36 → 3.44** | **gate not passed by the number; recommended: release with a recorded exception** |
+
+Counts, the re-check: 35 items scored (25 re-scored), 0 under 3; asks: 0 S1, 0 S2, 1 nit (nit 3's phone half,
+carried), 1 follow-up (an idle on the static props).
+
+What I could not check: real devices (SwiftShader only); the decorations' motion over a full cycle (three frames a
+side, as in job 2); Glacier Valley's frame time (WORLD-A's measure; its far strip shrank from 34.0 to 33.3 KB); the
+War Path's birds and Home in motion; the tests (not rerun: my branch adds only this report).
