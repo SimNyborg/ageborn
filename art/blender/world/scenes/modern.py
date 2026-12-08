@@ -326,7 +326,7 @@ def _quonset(gmet, gmet2, gd, x, y, z, r, L, yaw=0.0, ribs=5):
 _MESA_PROFILE = ((0.0, 1.0), (0.45, 0.975), (0.86, 0.945), (0.875, 0.972), (1.0, 0.962))
 
 
-def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, seed=0, tier=0.0):
+def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, seed=0, tier=0.0, flutes=True):
     from world.common import _jitter
     rnd = random.Random(seed)
     plan = kit._butte_plan(rx, ry, seed)
@@ -347,16 +347,19 @@ def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, se
     # the flutes: on every camera-facing side of the plan, gullies from under the cap down to the talus, each with a
     # lit rib on its left (the light comes from above and in front: the rib's top catches it)
     n = len(plan)
-    for i in range(n):
+    for i in range(n if flutes else 0):
         j = (i + 1) % n
         (ax, ay), (bx, by) = plan[i], plan[j]
         if (ay + by) / 2 > -0.32 * ry:
             continue
         side = math.hypot(bx - ax, by - ay)
-        for q in range(max(1, int(side / 11))):
-            t = (q + 0.5) / max(1, int(side / 11)) + rnd.uniform(-0.12, 0.12)
+        # (few, uneven and of uneven length: a flute every 11 lu read as a row of stripes, a fence on the cliff)
+        for q in range(max(1, int(side / 22))):
+            if rnd.random() < 0.35:
+                continue
+            t = (q + 0.5) / max(1, int(side / 22)) + rnd.uniform(-0.2, 0.2)
             px, py = ax + (bx - ax) * t, ay + (by - ay) * t
-            f_top, f_bot = rnd.uniform(0.72, 0.85), rnd.uniform(0.3, 0.42)
+            f_top, f_bot = rnd.uniform(0.62, 0.86), rnd.uniform(0.22, 0.48)
             r0 = rnd.uniform(1.6, 2.4)
             p0 = (x + px * inset(f_top), y + py * inset(f_top) - 0.6, z + h * f_top)
             p1 = (x + px * inset(f_bot), y + py * inset(f_bot) - 0.6, z + h * f_bot)
@@ -391,7 +394,8 @@ def da_back(st, P):
     grib = pt.g(hz(DA["strata_lt"], 0.34), outline=0.0, highlight=False)
     for x, rx, h, seed in ((-200, 120, 150, 1), (-20, 50, 170, 2), (190, 90, 130, 3), (420, 140, 160, 4), (640, 60, 140, 5), (900, 70, 40, 6),
                            (1120, 130, 150, 7), (1300, 46, 170, 8), (1460, 100, 130, 9)):
-        _mesa(gm, gt, gcap, gg, grib, gb, x, 1500, -60, rx, rx * 0.55, h + 60, seed=seed)     # (world wave C)
+        _mesa(gm, gt, gcap, gg, grib, gb, x, 1500, -60, rx, rx * 0.55, h + 60, seed=seed, flutes=False)  # (world wave C:
+        # no flutes so far off: hazed thin gullies read as a fringe of grass)
     pt.flush(st)
 
 
@@ -404,8 +408,8 @@ def da_far(st, P):
     gm, gt = pt.g(DA["mesa"], outline=0.3), pt.g(mixc(DA["mesa_dk"], DA["sand_dk"], 0.45), outline=0.2)
     gline = pt.g(DA["strata"], outline=0.0, highlight=False)
     gcap = pt.g(DA["strata_lt"], outline=0.3)
-    ggul = pt.g(DA["gully"], outline=0.0, highlight=False)
-    grib = pt.g(DA["strata_lt"], outline=0.0, highlight=False)
+    ggul = pt.g(mixc(DA["gully"], DA["mesa"], 0.4), outline=0.0, highlight=False)          # (soft: a step, not a line)
+    grib = pt.g(mixc(DA["strata_lt"], DA["mesa"], 0.5), outline=0.0, highlight=False)
     for x, y, rx, ry, h, seed, tier in ((-170, 650, 84, 46, 160, 11, 0.22), (-30, 640, 30, 22, 170, 15, 0.0), (330, 640, 118, 58, 140, 12, 0.18),
                                         (700, 650, 36, 24, 150, 16, 0.0), (1090, 650, 76, 42, 170, 13, 0.0), (1215, 640, 28, 20, 160, 17, 0.0),
                                         (1390, 640, 116, 56, 150, 14, 0.2)):

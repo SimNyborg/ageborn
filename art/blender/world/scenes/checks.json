@@ -230,12 +230,12 @@
   "sizes": {
    "back.webp": 7342,
    "far.webp": 32666,
-   "layers.json": 2015,
+   "layers.json": 1935,
    "mid.webp": 46770,
-   "props.webp": 4220,
-   "thumb.webp": 5852
+   "props.webp": 4074,
+   "thumb.webp": 5824
   },
-  "total": 98865
+  "total": 98611
  },
  "industrial.zeppelin_docks": {
   "rule": {
@@ -247,12 +247,12 @@
   "sizes": {
    "back.webp": 4544,
    "far.webp": 32974,
-   "layers.json": 1823,
+   "layers.json": 1817,
    "mid.webp": 28624,
-   "props.webp": 2808,
-   "thumb.webp": 4814
+   "props.webp": 2596,
+   "thumb.webp": 4800
   },
-  "total": 75587
+  "total": 75355
  },
  "medieval.classic": {
   "rule": {
@@ -314,13 +314,13 @@
   },
   "sizes": {
    "back.webp": 3410,
-   "far.webp": 36944,
-   "layers.json": 2588,
+   "far.webp": 37400,
+   "layers.json": 2584,
    "mid.webp": 44486,
-   "props.webp": 3440,
-   "thumb.webp": 4872
+   "props.webp": 3266,
+   "thumb.webp": 5042
   },
-  "total": 95740
+  "total": 96188
  },
  "modern.desert_airbase": {
   "rule": {
@@ -330,14 +330,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 5926,
-   "far.webp": 23634,
-   "layers.json": 2669,
+   "back.webp": 5562,
+   "far.webp": 25086,
+   "layers.json": 2661,
    "mid.webp": 46228,
-   "props.webp": 5494,
-   "thumb.webp": 4774
+   "props.webp": 5288,
+   "thumb.webp": 4844
   },
-  "total": 88725
+  "total": 89669
  },
  "modern.monsoon_river": {
   "rule": {
@@ -349,12 +349,12 @@
   "sizes": {
    "back.webp": 4056,
    "far.webp": 35992,
-   "layers.json": 2110,
+   "layers.json": 2109,
    "mid.webp": 47534,
-   "props.webp": 5940,
+   "props.webp": 5742,
    "thumb.webp": 6526
   },
-  "total": 102158
+  "total": 101959
  },
  "stone.classic": {
   "rule": {
