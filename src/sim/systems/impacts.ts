@@ -180,6 +180,11 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
 
 /** Damage, on-hit statuses and queued displacements for one target of an impact. */
 function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit = true): void {
+  // Shatter (A18.17.3): the hit breaks the target's temporary shield and its Barrier pool before the damage.
+  if (imp.atk !== null && imp.atk.shatter && !t.fort) {
+    t.shield = 0;
+    t.innateShield = 0;
+  }
   const { dmg, modBp, glance } = unitDamage(ctx, imp, t, primary);
   dealDamage(ctx, imp, t, dmg, modBp);
   // A shield stopped part of the shot (A18.17.4): the glance for the view.

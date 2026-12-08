@@ -222,8 +222,9 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // 8. Legendary target of a power or Last Stand; an Epic hit by a strike (A2.9.6; not stacked)
   if (imp.power && tr.legendary) v = Math.trunc((v * ctx.econ.legendaryPowerDamageBp) / BP);
   else if (imp.strike && tr.def.rarity === 'epic') v = Math.trunc((v * ctx.econ.power.strikeEpicBp) / BP);
-  // Mail (A18.5.2): a flat cut per hit, never below 1 HP and never past the −35% damage-taken floor.
-  if (target.mail > 0) {
+  // Mail (A18.5.2) and Hardened (A18.17.3): a flat cut per hit, never below 1 HP and never past the −35%
+  // damage-taken floor. A Shatter hit ignores both.
+  if (target.mail > 0 && !(imp.atk !== null && imp.atk.shatter)) {
     const floor = Math.trunc((v * (BP - caps.takenBp)) / (red < BP ? BP - red : 1));
     v = v - target.mail > floor ? v - target.mail : floor;
   }
