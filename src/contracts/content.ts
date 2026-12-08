@@ -94,12 +94,55 @@ export interface AttackDef {
   onHit?: StatusApply[];
   drag?: { distance: number };
   pull?: { radius: number; fractionBp: number };
+  /**
+   * Shove (signatures, DESIGN A18.17.3): every `every`-th swing of this attack is a shove (the count runs per
+   * unit and attack, over swings started, and restarts after each shove swing). A shove swing that lands
+   * knocks its primary target back `knockback` lu (resist by size, Brace and air as A2.7), which cancels the
+   * target's pending windup (it spoils an aim, a charge and a heavy swing). Absent = no shove.
+   */
+  shove?: { every: number; knockback: number };
+  /**
+   * Shatter (A18.17.3): before its damage, each hit strips the target's temporary shield and innate shield
+   * pool, and the hit ignores Cover, the Shield Wall, Hardened, Mail and the testudo.
+   */
+  shatter?: boolean;
+  /** Aimed Shot (A18.17.3): a view flag only (the sight line and aim hold during the windup); the aim time is `windupPct`. */
+  aim?: boolean;
+  /**
+   * A siege weapon's shot that passes every shield (A18.17.4, the coverage rule): Cover, the Shield Wall,
+   * a kneeling front and the testudo never stop it, whatever its damage type (the Scorpion's bolt).
+   */
+  coverPass?: boolean;
 }
 
-/** Unit abilities and traits (DESIGN A2.7, A5.2-A5.6). */
+/**
+ * A troop's role in the formations that form by themselves (DESIGN A18.17.5, queue item 52): `cover` joins
+ * a Shield Wall and fronts a Phalanx, `shove` fronts a Phalanx, `reach` is a Phalanx's spear, `charger` a
+ * Wedge, `beast` a Pack, `line` a Firing Line and a Square.
+ */
+export type FormationRole = 'cover' | 'shove' | 'reach' | 'charger' | 'beast' | 'line';
+
+/**
+ * The formations (A18.17.5), in priority order: a troop belongs to at most one, the first it qualifies for.
+ * `testudo` is the Legion's own shell (its ability, not a link rule); the others form from linked neighbours.
+ */
+export type FormationKind = 'testudo' | 'square' | 'shieldWall' | 'phalanx' | 'firingLine' | 'wedge' | 'pack';
+
+/**
+ * Unit abilities and traits (DESIGN A2.7, A5.2-A5.6; the signature kinds `cover`, `hardened`, `raider` and
+ * `testudo` and the Momentum and War Cry fields: A18.17).
+ */
 export type AbilityDef =
-  /** First hit of each engagement (after ≥ 2 s idle); negative knockback pulls (DESIGN A2.7, A5.4 Corsair). */
-  | { kind: 'firstHitBonus'; multBp: number; knockback: number; idleResetMs: number }
+  /**
+   * First hit of each engagement (after ≥ 2 s idle); negative knockback pulls (DESIGN A2.7, A5.4 Corsair).
+   *
+   * Momentum (A18.17.3): with `runUpLu` the bonus is a charge instead. The unit builds a run-up while it
+   * walks forward freely; once it has walked `runUpLu` lu it charges (it moves `chargeSpeedBp` faster, after
+   * the A18.2 caps like a forced march) and its next hit is the bonus hit (`multBp`, `knockback`). The
+   * run-up empties when the unit attacks, stands still for 0.25 s, is slowed, snared, stunned or knocked
+   * back. A braced target ignores the bonus and the knockback (as today). `idleResetMs` is then unused.
+   */
+  | { kind: 'firstHitBonus'; multBp: number; knockback: number; idleResetMs: number; runUpLu?: number; chargeSpeedBp?: number }
   /**
    * Auras never stack; the strongest applies (DESIGN A2.7). An ally aura gives `damageBuff`,
    * `attackSpeedBuff` or `speedBuff` (Bronze wave: the Aulos Piper) to allies in `radius`. A Dread aura
@@ -112,7 +155,12 @@ export type AbilityDef =
   | { kind: 'pounce'; searchRange: number; cooldownMs: number; leapMs: number; firstBiteBp: number }
   | { kind: 'riders'; count: number; attack: AttackDef; onDeathSpawn: CardId }
   | { kind: 'onDeathExplode'; damage: number; radius: number }
-  | { kind: 'periodicShieldAura'; everyMs: number; radius: number; maxTargets: number; shield: number; durationMs: number }
+  /**
+   * A periodic boon to allies within `radius` (at most `maxTargets`): a shield of `shield` (0 = none) for
+   * `durationMs`. War Cry (A18.17.3): `statuses` adds timed boons (speed, damage) with the same timing; each
+   * applies like any status (the larger of old and new) inside the A18.2 caps.
+   */
+  | { kind: 'periodicShieldAura'; everyMs: number; radius: number; maxTargets: number; shield: number; durationMs: number; statuses?: StatusApply[] }
   | { kind: 'callStrike'; everyMs: number; searchRange: number; delayMs: number; damage: number; radius: number; sideLockoutMs: number }
   | { kind: 'emp'; everyMs: number; triggerRadius: number; radius: number; stunMs: number }
   /**
@@ -143,7 +191,51 @@ export type AbilityDef =
   /** Never stops, ignores Hold, drops bombs within ±dropWindow (DESIGN A2.7 Air units). */
   | { kind: 'bomber'; dropWindow: number }
   /** Stays `behindFront` lu behind the frontmost non-follower; alone, at most p = soloMaxP (DESIGN A2.7). */
-  | { kind: 'followSupport'; behindFront: number; soloMaxP: number };
+  | { kind: 'followSupport'; behindFront: number; soloMaxP: number }
+  /**
+   * Cover (A18.17.3): the troop's shield covers itself and its side's ground troops up to `behindLu` behind
+   * it (toward its own gate): they take `bp` less from straight shots it stops (the coverage rule,
+   * A18.17.4: a source range ≥ 100 lu, a damage type in `stops`, a shot from ahead, a single, pierce or chain
+   * hit, not an arc and not `coverPass`; never splash, blasts, call-ins, powers or Last Stand). Applied at
+   * pipeline step 4 inside the −35% floor; the largest of Cover, the Shield Wall, the other resists and
+   * guard auras applies, never their sum.
+   */
+  | { kind: 'cover'; behindLu: number; bp: number; stops: DmgType[] }
+  /**
+   * Hardened (A18.17.3): every hit the troop takes is `perHit` weaker (whole HP at level 1, scaled by level
+   * like damage), never below 1 HP and never past the −35% floor (the Mail rule). Shatter ignores it.
+   */
+  | { kind: 'hardened'; perHit: number }
+  /**
+   * Raider (A18.17.3): enemy ranked troops (a first attack reaching ≥ 100 lu, the A2.7 ranks' line) and
+   * support followers never block it, and it never targets them; only enemy melee troops, forts and the
+   * base stop it, and it fights only what stops it. `plunderGold`: each of its hits on the enemy base also
+   * moves this much whole gold from the enemy to its side (never below zero).
+   */
+  | { kind: 'raider'; plunderGold?: number }
+  /**
+   * The Legion's testudo (A18.17.6, queue item 45): when a shot its shields stop (the coverage rule with a
+   * roof: arcs and splash up to `maxSplashLu` count too) is aimed at a linked member (another of the card
+   * within `linkLu`), the squad closes (`closeMs`, half pace, not yet covered), then stays closed: covered
+   * shots deal `bp` less (outside the −35% floor, the one exception: nothing else stacks on it), pace
+   * ×`paceBp`, no attack starts. It opens (`openMs`, standing) when an enemy ground unit comes within
+   * `openLu` (edge), something is in reach, no covered shot was aimed at the group for `quietMs`, it is
+   * alone, or its side falls back; a stun, knockback, drag or pull drops it open at once. No closing for
+   * `relockMs` after it opens.
+   */
+  | {
+      kind: 'testudo';
+      bp: number;
+      stops: DmgType[];
+      maxSplashLu: number;
+      paceBp: number;
+      linkLu: number;
+      openLu: number;
+      closeMs: number;
+      openMs: number;
+      quietMs: number;
+      relockMs: number;
+    };
 
 /** A unit card (DESIGN A5.1-A5.6). Level scaling applies to HP, damage, heals and shields only (A5.1). */
 export interface UnitDef {
@@ -194,8 +286,20 @@ export interface UnitDef {
   /**
    * Squad (X0 M1): one train command spawns `count` members on the same tick. Stats are per member; the
    * card's cost and pop are the group's, split evenly (each member pop ÷ count, bounty on cost ÷ count).
+   * A squad of 4 (A18.17.6: the Legion, an Epic) needs cost and pop divisible by 4.
    */
-  squad?: { count: 2 | 3 };
+  squad?: { count: 2 | 3 | 4 };
+  /**
+   * The troop's formation role (A18.17.5, queue item 52): formations form by themselves from linked
+   * neighbours (`economy.formation.links`). Absent = never a member of a link formation.
+   */
+  formation?: FormationRole;
+  /**
+   * The card's signature as players learn it (A18.17.1, A18.17.9): the keyword chip, the "Strong:" and
+   * "Weak:" lines and the named counters. Presentation and gates only (stripped from the content hash); the
+   * sim never reads it. Absent on content that predates signatures, so screens show no chip or lines.
+   */
+  signature?: SignatureDef;
   /**
    * A starter card (X0): part of every player's starter kit for its age (the three original Commons and
    * the Anti-heavy Rare). Later Commons are capsule cards with discovery and copies.
@@ -207,6 +311,69 @@ export interface UnitDef {
    * The content wave that owns the card flips it to true (or deletes the line) when the art lands.
    */
   released?: boolean;
+}
+
+/**
+ * The mechanic families (DESIGN A18.17.2): a family is a rule the sim runs; a card's signature is its family
+ * with its numbers. Each family has one keyword chip (`kw.<family>.name` and `kw.<family>.rule`) and glyph.
+ */
+export type SignatureFamily =
+  | 'momentum'
+  | 'cover'
+  | 'hardened'
+  | 'shatter'
+  | 'shove'
+  | 'aimedShot'
+  | 'raider'
+  | 'warCry'
+  | 'siegeRange'
+  | 'firingLine'
+  | 'testudo'
+  | 'burn'
+  | 'focus'
+  | 'backstep'
+  | 'tunnel'
+  | 'overrun'
+  | 'rampage'
+  | 'spotting'
+  | 'fuse'
+  | 'dive'
+  | 'leap'
+  | 'ricochet'
+  | 'pierce'
+  | 'cleave'
+  | 'cone'
+  | 'lob'
+  | 'longRange'
+  | 'volley'
+  | 'reach'
+  | 'snag'
+  | 'sunder'
+  | 'hook'
+  | 'barrier'
+  | 'frenzy'
+  | 'aura'
+  | 'dread'
+  | 'heal'
+  | 'summon'
+  | 'callIn'
+  | 'daze'
+  | 'emp'
+  | 'riders'
+  | 'deathBlast'
+  | 'squad'
+  | 'siege'
+  | 'flying';
+
+/** A card's signature (A18.17.1): presentation and gates only. String keys follow `card.<id>.strong` and `card.<id>.weak`. */
+export interface SignatureDef {
+  family: SignatureFamily;
+  /** The "Strong:" line (one sentence, i18n). */
+  strongKey: string;
+  /** The "Weak:" line naming its counter (one sentence, i18n). */
+  weakKey: string;
+  /** The named counters of the "Weak:" line, same-age card ids (gate G2 checks each against this card). */
+  counters: CardId[];
 }
 
 /** The four fort kinds (DESIGN A16.14.1). */
@@ -575,6 +742,46 @@ export interface FormationRules {
    */
   rangedCloseUpLu: number;
   longCloseUpLu: number;
+  /**
+   * Formations by link (DESIGN A18.17.5, queue item 52). Absent = no link formation forms (content that
+   * predates signatures plays as before); an absent formation entry is switched off (drop 1 builds the
+   * Firing Line and the Square and switches them on in drop 2).
+   */
+  links?: FormationLinkRules;
+}
+
+/**
+ * The formation pass (A18.17.5): once per side per tick (B3 step 6), over the side's ground file sorted by
+ * progress, two troops are linked when they are neighbours in the file and their centres are at most
+ * `linkLu` apart (alive, not stunned, not leaping). A troop belongs to at most one formation (priority as
+ * {@link FormationKind}); the bonus never grows with size. Every bonus stays inside the A18.2 caps.
+ * Distances in lu, shares in bp, times in ms.
+ */
+export interface FormationLinkRules {
+  /** Two neighbours in the file are linked when their centres are at most this far apart (48). */
+  linkLu: number;
+  /** Shield Wall: `min`+ linked Cover troops; their cover reaches `behindLu` and stops `bp` (2, 100 lu, 3,500). */
+  shieldWall?: { min: number; behindLu: number; bp: number };
+  /** Phalanx: a Reach troop linked directly behind a Cover or Shove troop deals `damageBp` more (2,500). */
+  phalanx?: { damageBp: number };
+  /**
+   * Wedge: `min`+ linked Momentum troops, all charging: a charge hit also hits the enemy directly behind its
+   * target for `behindBp` of the hit (5,000) and knocks back `extraKnockbackLu` further (20).
+   */
+  wedge?: { min: number; behindBp: number; extraKnockbackLu: number };
+  /** Pack: `min`+ linked beasts move and attack `speedBp` and `attackSpeedBp` faster (3, 1,500, 1,500). */
+  pack?: { min: number; speedBp: number; attackSpeedBp: number };
+  /**
+   * Firing Line: `min`+ linked troops of one `line` card, shooting: `damageBp` more (2,000); its front member
+   * kneels and takes `kneelBp` less from straight shots (2,000, the coverage rule with no damage-type limit).
+   */
+  firingLine?: { min: number; damageBp: number; kneelBp: number };
+  /**
+   * Square: a Firing Line (or `min`+ linked `line` troops of one card) with an enemy charging or leaping troop
+   * within `triggerLu`: Brace, and `vsChargeBp` more against charging or leaping troops (5,000), but attack
+   * intervals ×`fireRateBp` slower and pace ×`speedBp` (5,000 each); it ends `holdMs` after the last threat.
+   */
+  square?: { min: number; triggerLu: number; holdMs: number; vsChargeBp: number; fireRateBp: number; speedBp: number };
 }
 
 /**
