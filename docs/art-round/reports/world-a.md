@@ -25,7 +25,9 @@ page copied in, uncommitted), 8169 the control tree for frame time (`S/world-a/c
 | Nit 1, the Stone base's chipped strata lips | committed | 5193a5d |
 | Nit 2, Glacier Valley's crevasses | committed; frame time: to measure (`S/world-a/ft/gv/run.sh`, under quiet) | 5193a5d |
 | Nit 5, the two big skin sheets | measured: no gain without loss (below); left as they are | - |
-| Evidence on the reviewer's scenarios, scores | done: the decorations 3.27 → 3.40 by my count (each at least 3.33; the mean 3.5 not met), below | this commit |
+| Evidence on the reviewer's scenarios, scores | done: the decorations 3.27 → 3.40 by my count (each at least 3.33; the mean 3.5 not met), below | 9886164 |
+| Lever 2 (the orchestrator's experiment: v4's line, a darker line) | done in scratch, nothing installed: v4 fails sheet pixels on six props; the darker line passes everything, about +0.02-0.03 | - |
+| The full test run on the merged tree (main-ipy06f 2060993 + 9886164) | tests/integrity + src/visuals/test 60 files, 3927 passed, 1 skipped; typecheck and lint clean | - |
 
 ## Job 2: the decoration pass (S1) and the part 2 nits
 
@@ -163,20 +165,35 @@ Mine, part 2 (the reviewer's scores) → job 2, SS MAT SHD OUT READ MOT and the 
   (cracks in the ice, not dashes), the code flocks 3.48 → 3.50 (a desktop shows whole flocks). Part 2 over its 35
   items: 3.36 → 3.44 by my count; the gate needs the decorations at about 3.49.
 - **What holds the decorations under 3.5.** Job 2's column means are SS 3.53, MAT 3.44, SHD 3.55, OUT 3.21, READ 3.54
-  and MOT 3.11: the four columns the art controls are at 3.52. OUT is each prop's own thin prop line (the shipped
-  width and value with v4's inner cover), and MOT is the shipped motion (a static prop has one frame; new frames
-  would break the sheet-pixel contract).
+  and MOT 3.11: the four columns the art controls are at 3.52. OUT is the props' line (`PROP_OUTLINE`: 2.1 px at 1x,
+  fill x0.46, value <= 0.42, v4's inner cover), drawn soft because a phone battle scales the 1x sheet about 1.5x up;
+  MOT is the shipped motion (a static prop has one frame; new frames would break the sheet-pixel contract).
 - **What would close it** (outside this brief's contracts and my files; the orchestrator's call):
   1. *HD sheets in battle on 2x screens.* A phone battle draws the 1x sheet (1.23 px/lu) about 1.5x up; the HD sheet
      every render already makes for the atlas (2.46 px/lu), drawn at 0.74x, is visibly crisper in the line, the small
      shapes and the lettering (`S/world-a/j2/hd_vs_1x.png`). Cost: 160 KB for all 24 (6.7 KB a prop; a battle shows at
-     most six) and a runtime choice by device px per lu. About +0.05 on the mean (SS, OUT and READ).
-  2. *v4's darker line on the decorations* (2.3 px, value cap 0.42, in place of each prop's thinner mid-value line),
-     if a test render keeps the team share and the sheet pixels (a wider line grows the sprite) and the atlas still
-     fits 90 KB. About +0.05 (OUT +0.2, READ +0.1).
+     most six) and a runtime choice by device px per lu. About +0.05 on the mean (SS, OUT and READ). Not now: it
+     touches the world HD question that is open with the owner.
+  2. *A darker line* (lever 2, tested below): about +0.02-0.03.
   3. *An idle on the static props* (a glint, a sway): MOT +0.2 on about ten props, but it needs frames, so the
      sheet-pixel contract would have to allow them.
-  1 and 2 together would bring the decorations to about 3.5.
+
+**Lever 2, the orchestrator's experiment (scratch only, nothing installed).** A correction first: the props' line
+already has v4's value (`PROP_OUTLINE` 2.1 px, fill x0.46, value <= 0.42; v4 is 2.30, 0.46, 0.42), so "v4's darker
+line" in my first list was wrong: v4 is only 0.2 px wider. Two variants on all 24 props (`wexp.py` variants `v4` and
+`dark`, `S/world-a/tools/j2_lever2.sh`, `S/world-a/renders/l2/`), look_world against 9183c2c and each variant's atlas
+built into scratch at quality 90 / alpha 80:
+- *v4 as is (2.30 px):* sheet pixels 1.022-1.059x on six props (the lion, the olive tree and the cactus 1.059, the
+  helm 1.050, the gas lamp 1.048, the Royal Standard 1.022 with a 1.2-point team drop on a loop frame), and no change
+  that shows at game scale. Atlas 88.3 KB. Not viable.
+- *dark (2.1 px, fill x0.34, value <= 0.30):* every check passes on all 24, the team share and the sheet pixels as
+  now; the atlas keeps its layout at 88.0 KB (2.2 KB under the installed 90.2 KB). At game scale each prop's rim
+  darkens, so the silhouettes stand off the mid-dark rock a little more, the pale props most (the lion, the knight
+  statue, the star walker, the cup, the stone idol); the soft fringe of the upscaled sheet stays. About OUT +0.1 and
+  READ +0.05 on most props, +0.02-0.03 on the decorations' mean: safe, but small, and it would make the props' line
+  darker than the units' and the bases' (value cap 0.42). Boards: `S/world-a/renders/l2/l2_battle_x2_a.png`,
+  `l2_battle_x2_b.png` (as a phone battle draws them, now | v4 | dark, x2) and `l2_solo8_x3.png` (eight props alone in
+  front of the gate, x3); numbers in `l2_numbers.txt` and `atlas.json`.
 
 Brief: `docs/art-round/world-a.md`; shared rules: `docs/art-round/COMMON.md`. Worktree `S/wt-world-a` (branch
 `world-a`), scratch `S/world-a/`, lock tag `WORLD-A`, ports 8167-8169, `AGEBORN_LOOK_REF=9183c2c`.
