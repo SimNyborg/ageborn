@@ -493,6 +493,27 @@ describe('review fixes (2026-10-18)', () => {
     view.destroy();
   });
 
+  it('W4 review S2-b: a battle opens its match (`beginMatch`) before it asks for any art, then its bases\' sheets before the decks, turrets and damage bundles', () => {
+    // the provider starts the opening bases at `beginMatch` and holds everything asked for after them until they are
+    // in (visuals' `LoadGate`): that needs the view to open the match first
+    const order: string[] = [];
+    const art = Object.assign(new FakeArtProvider(), {
+      beginMatch: () => order.push('beginMatch'),
+      baseSheetReady: (age: AgeId): Promise<void> | null => (order.push(`base ${age}`), null),
+      holdArt: () => ({ set: () => (order.push('hold'), Promise.resolve()), release: () => undefined }),
+      preloadMatch: () => (order.push('preloadMatch'), Promise.resolve()),
+      damageBundleReady: (age: AgeId): Promise<void> | null => (order.push(`damage ${age}`), null),
+    });
+    const createBackdrop = art.createBackdrop.bind(art);
+    art.createBackdrop = (o) => (order.push('backdrop'), createBackdrop(o));
+    const view = new BattleView({ sim: createSim(config()), art, audio: new FakeAudio() });
+    expect(order[0]).toBe('beginMatch');
+    const at = (k: string): number => order.indexOf(k);
+    expect(at('base stone')).toBeGreaterThan(0);
+    for (const later of ['hold', 'preloadMatch', 'damage stone']) expect(at(later), later).toBeGreaterThan(at('base stone'));
+    view.destroy();
+  });
+
   it('W4 review S1-a: a base whose opening sheet is not in 1.5 s after the view was made shows its stand-in, fading in; the sheet\'s base cross-fades over it', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
@@ -510,6 +531,11 @@ describe('review fixes (2026-10-18)', () => {
       const slots = baseEntries(view).map((b) => b.view);
       const layer = slots[0]!.root.parent as { children: unknown[] };
       const slot = layer.children.indexOf(slots[0]!.root);
+      // the wait runs from the battle screen being up (the view's first frame), not from its making: a slow phone's
+      // set-up holds the page for most of a second after it
+      vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
+      expect(made()).toBe(0);
+      view.render(1, 0);
       // the art wait and the countdown: a slow sheet keeps the slot empty for at most the bound (live drew the
       // stand-ins at once; the review's slow link left it empty for about 17 s)
       vi.advanceTimersByTime(OPENING_BASE_WAIT_MS - 1);
@@ -558,6 +584,7 @@ describe('review fixes (2026-10-18)', () => {
       const loading = new Promise<void>((r) => (land = r));
       const fast = Object.assign(new FakeArtProvider(), { baseSheetReady: (_age: AgeId): Promise<void> | null => (landed ? null : loading) });
       const view = new BattleView({ sim: createSim(cfg), art: fast, audio: new FakeAudio() });
+      view.render(1, 0);
       vi.advanceTimersByTime(OPENING_BASE_WAIT_MS / 2);
       landed = true;
       land();
@@ -573,6 +600,7 @@ describe('review fixes (2026-10-18)', () => {
       // a view gone before the bound draws nothing more
       const gone = Object.assign(new FakeArtProvider(), { baseSheetReady: (_age: AgeId): Promise<void> | null => new Promise<void>(() => undefined) });
       const v2 = new BattleView({ sim: createSim(cfg), art: gone, audio: new FakeAudio() });
+      v2.render(1, 0);
       v2.destroy();
       vi.advanceTimersByTime(OPENING_BASE_WAIT_MS * 2);
       expect(gone.calls.filter((c) => c.method === 'createBase')).toHaveLength(0);
@@ -586,6 +614,7 @@ describe('review fixes (2026-10-18)', () => {
         replacedStandIn: (v: unknown) => replaced.push(v),
       });
       const v3 = new BattleView({ sim: createSim(cfg), art: late, audio: new FakeAudio() });
+      v3.render(1, 0);
       vi.advanceTimersByTime(OPENING_BASE_WAIT_MS);
       const standIns = baseEntries(v3).map((b) => b.view);
       v3.render(1, 150);

@@ -8,12 +8,15 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 - Started 2026-12-08 09:00 UTC. Worktree `S/wt-runtime` (branch `runtime`, from `main-ipy06f` 05148a9).
   `S` = `/tmp/claude-0/s/448263306536/scratchpad`. Scratch and evidence: `S/runtime/` (not committed).
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
-- Done: S1-a (abee586). S2-b code and tests committed; its browser runs are queued under the quiet lock
-  (`S/runtime/bin/run-s2b.sh`, log `S/runtime/logs/s2b-batch.log`, results `S/runtime/fix2/*/summary.json`).
-- Aim (S2): code and unit tests committed; the reviewer's probe runs are queued after the S2-b runs
-  (`S/runtime/bin/run-aim.sh`, log `S/runtime/logs/aim-batch.log`, logs `S/runtime/frames/*_{s2,base}/aim.json`).
-- Next: the S2-b and aim numbers into this report, the milestone messages, then the e2e specs under the e2e lock
-  (`S/runtime/bin/run-e2e.sh` through `S/runtime/bin/e2e_lock.sh`) and the full unit suite.
+- Done: S1-a (abee586), S2-b (ac3152f), the aim (c0cd3cb), each with its unit tests.
+- 10:20 UTC, work in progress (committed for durability, not yet checked): the refinements after the first browser
+  runs (S1-a's bound counted from the view's first frame; S2-b's base PNG fetched with its JSON, the opening gate's bound
+  2.5 s; the aim's recovery and death easing back an against-way lean). Browser runs of them: aim probes done (tag s3,
+  `S/runtime/frames/*_s3/aim.json`: acceptance met but for 5 death frames, see the aim section); S2-b runs (after2,
+  `S/runtime/fix2/*after2*/summary.json`, log `S/runtime/logs/final-batch.log`) running under the quiet lock.
+- Next: the S2-b numbers into this report; merge main-ipy06f, the visuals, render and integrity suites, typecheck, lint;
+  milestone commit and message; then the e2e specs under the e2e lock (`S/runtime/bin/run-e2e.sh` through
+  `S/runtime/bin/e2e_lock.sh`) and the full unit suite.
 
 ## S1-a: bound the empty base slot
 

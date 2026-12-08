@@ -372,10 +372,11 @@ const HOLD_SYNC_MS = 1000;
 /** A base made again from its sheet (`swapBase`) shows under the stand-in, which fades out this long (real ms). */
 export const BASE_SWAP_FADE_MS = 400;
 /**
- * How long (real ms from the view's making, the battle screen being up) a base waits unseen for its opening sheet
+ * How long (real ms from the view's first frame, the battle screen being up) a base waits unseen for its opening sheet
  * (`openingBases`, W4 review S1-a). A sheet in by then fades in on an empty slot; one still loading leaves the base to
  * its stand-in, as live drew it, and the sheet's base cross-fades over it when it lands. A slow link never shows an
- * empty base slot (with the HUD fully up it read as broken) for longer than this.
+ * empty base slot (with the HUD fully up it read as broken) for longer than this. Counted from the first frame, not
+ * from the view's making: a battle's set-up holds the page for most of a second more on a slow phone (CPU 4x).
  */
 export const OPENING_BASE_WAIT_MS = 1500;
 /**
@@ -471,8 +472,12 @@ export class BattleView {
    * over it (`leavingBases`).
    */
   private baseWaits: Promise<void>[] = [];
-  /** The end of the opening bases' unseen wait (`OPENING_BASE_WAIT_MS`), while a base is still pending. */
+  /**
+   * The end of the opening bases' unseen wait (`OPENING_BASE_WAIT_MS`), while a base is still pending; `pendingWait`: a
+   * base waits, and the first frame starts the timer.
+   */
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingWait = false;
   /** Item 40: the opening ages' damage bundles while they load (bounded), and every age asked for (W0 review S2). */
   private damageWait: Promise<void> | null = null;
   private readonly damageAsked = new Set<AgeId>();
@@ -718,10 +723,10 @@ export class BattleView {
    * draws the base at once; one still loading is waited for unseen: the side's base is an empty placeholder
    * (`pendingBaseView`), so no stand-in is made, and once the sheet is in `swapBase` makes the base from it and fades
    * it in. The battle's clock waits for the sheets (`artReady`); a sheet that failed, one still loading
-   * `OPENING_BASE_WAIT_MS` after the view was made (W4 review S1-a: a slow link left the slot empty through the whole
-   * art wait and countdown, about 17 s), or one still loading when the battle runs (the app's art wait gave up), leaves
-   * the base to its stand-in until the sheet lands (`showStandIns`, `syncBases`). Only at a fresh opening (tick 0, no
-   * turret built): a view made mid-match (a replay seek) needs its base's mounts at once, so it draws the stand-in and
+   * `OPENING_BASE_WAIT_MS` after the view's first frame (W4 review S1-a: a slow link left the slot empty through the
+   * whole art wait and countdown, about 17 s), or one still loading when the battle runs (the app's art wait gave up),
+   * leaves the base to its stand-in until the sheet lands (`showStandIns`, `syncBases`). Only at a fresh opening (tick 0,
+   * no turret built): a view made mid-match (a replay seek) needs its base's mounts at once, so it draws the stand-in and
    * swaps it as before. Duck-typed: a provider without `baseSheetReady` (fakes) draws as before.
    */
   private openingBases(): [BaseEntry, BaseEntry] {
@@ -735,7 +740,7 @@ export class BattleView {
       return entry;
     };
     const bases: [BaseEntry, BaseEntry] = [open(0), open(1)];
-    if (bases.some((b) => b.pending)) this.pendingTimer = setTimeout(() => this.showStandIns(), OPENING_BASE_WAIT_MS);
+    this.pendingWait = bases.some((b) => b.pending);
     return bases;
   }
 
@@ -1662,6 +1667,11 @@ export class BattleView {
    */
   render(alpha: number, frameMs: number, catchUp = false): void {
     const realDt = Math.max(0, Math.min(frameMs, 250));
+    if (this.pendingWait) {
+      // the battle screen is up: the opening bases' unseen wait runs from here (W4 review S1-a)
+      this.pendingWait = false;
+      this.pendingTimer = setTimeout(() => this.showStandIns(), OPENING_BASE_WAIT_MS);
+    }
     if (!catchUp && this.autoPreset.frame(frameMs)) {
       this.applySettings(this.settings);
       this.onPresetChange?.(this.autoPreset.preset);

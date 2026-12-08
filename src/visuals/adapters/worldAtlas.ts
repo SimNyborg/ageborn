@@ -123,11 +123,27 @@ async function loadWorldSheetFile(url: string): Promise<WorldSheet> {
  * and is closed when the sheet is let go of (`dispose`, or `releaseDecoded` when the page goes).
  */
 async function loadDirect(url: string): Promise<WorldSheet> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`World sheet "${url}": ${res.status} ${res.statusText}`);
-  const data = (await res.json()) as SpritesheetData & SheetJson;
+  // the image goes out with the JSON when its name can be told from the sheet's (`x.json` and `x.png`, as every world
+  // sheet the pipeline writes): a battle's opening asks for its bases while its set-up still holds the main thread, and
+  // a second request only after the JSON is read waited for that, then for the line (W4 review S2-b)
+  const guess = /\.json$/.test(url) ? url.replace(/\.json$/, '.png') : null;
+  const early = guess !== null ? startImage(guess) : null;
+  let data: SpritesheetData & SheetJson;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`World sheet "${url}": ${res.status} ${res.statusText}`);
+    data = (await res.json()) as SpritesheetData & SheetJson;
+  } catch (e) {
+    early?.cancel();
+    throw e;
+  }
   const image = sheetImageUrl(url, String(data.meta.image ?? ''));
-  const resource = await decodeImage(image);
+  let resource: ImageBitmap | HTMLImageElement;
+  if (early && image === guess) resource = await early.image;
+  else {
+    early?.cancel();
+    resource = await decodeImage(image);
+  }
   // the source as Pixi's texture loader makes it (premultiplied on upload, labelled with the image's URL)
   const source = new ImageSource({ resource, alphaMode: 'premultiply-alpha-on-upload', label: image });
   const sheet = new Spritesheet(new Texture({ source, label: image }), data);
@@ -139,7 +155,7 @@ async function loadDirect(url: string): Promise<WorldSheet> {
     dispose: () => {
       if (gone) return;
       gone = true;
-      if (typeof ImageBitmap !== 'undefined' && resource instanceof ImageBitmap) resource.close();
+      closeImage(resource);
       sheet.destroy(true);
     },
   };
@@ -153,18 +169,47 @@ export function sheetImageUrl(jsonUrl: string, image: string): string {
   return `${path.slice(0, path.lastIndexOf('/') + 1)}${image}`;
 }
 
+/**
+ * Starts fetching and decoding an image (`decodeImage`) that may turn out not to be wanted: `cancel` stops its download,
+ * closes it if it was decoded all the same, and lets its failure pass unseen.
+ */
+function startImage(url: string): { image: Promise<ImageBitmap | HTMLImageElement>; cancel(): void } {
+  const abort = typeof AbortController === 'function' ? new AbortController() : null;
+  const image = decodeImage(url, abort?.signal);
+  // (a cancelled or unwanted guess never reports its failure)
+  image.catch(() => undefined);
+  return {
+    image,
+    cancel: () => {
+      abort?.abort();
+      image.then(closeImage, () => undefined);
+    },
+  };
+}
+
+/** Closes a decoded image's bitmap (an image element has nothing to close). */
+function closeImage(image: ImageBitmap | HTMLImageElement): void {
+  if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
+}
+
 /** Fetches and decodes an image as Pixi's texture loader does (`createImageBitmap` where there is one, else an image). */
-async function decodeImage(url: string): Promise<ImageBitmap | HTMLImageElement> {
+async function decodeImage(url: string, signal?: AbortSignal): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === 'function') {
-    const res = await fetch(url);
+    const res = await fetch(url, signal ? { signal } : undefined);
     if (!res.ok) throw new Error(`World sheet image "${url}": ${res.status} ${res.statusText}`);
-    return createImageBitmap(await res.blob());
+    const blob = await res.blob();
+    if (signal?.aborted) throw new Error(`World sheet image "${url}" was not wanted`);
+    return createImageBitmap(blob);
   }
   return new Promise((resolve, reject) => {
     const im = new Image();
     im.crossOrigin = 'anonymous';
     im.onload = () => resolve(im);
     im.onerror = () => reject(new Error(`World sheet image "${url}" failed`));
+    signal?.addEventListener('abort', () => {
+      im.src = '';
+      reject(new Error(`World sheet image "${url}" was not wanted`));
+    });
     im.src = url;
   });
 }

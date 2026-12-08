@@ -1861,6 +1861,17 @@ class AtlasUnitView implements UnitView {
     return frames === undefined || shot.frames[i] !== frames[i];
   }
 
+  /**
+   * Whether the attack `a` is an aimed clip whose lean as drawn still goes against its way by more than a degree (W4
+   * review S2: leaned into its shot). Its recovery then stays until the lean is back (no hit pose or walk cuts it, so its
+   * base pose never shows leaned the other way); the sim's next attack, a stun or a death still take over at once.
+   */
+  private leaningAgainst(a: Track): boolean {
+    const lvl = aimLevelOf(a.anim);
+    const x = this.aimTilt.x;
+    return lvl !== '' && Math.abs(x) > 1 && aimedLean(lvl, x) !== x;
+  }
+
   /** An attack's release step: its impact step (the clip's own when it plays without the sim's timing), else none. */
   private releaseStep(shot: Track): number {
     const meta = this.sheet.clips[shot.anim];
@@ -2053,7 +2064,8 @@ class AtlasUnitView implements UnitView {
     const hasHit = (this.sheet.animations[hitAnim]?.length ?? 0) >= 2;
     const a = this.action;
     if (a && (isAttackAnim(a.anim) || a.name === 'attack' || a.name === 'ability')) {
-      if (a.t < a.releaseMs) return;
+      // (an aimed shot leaning against its clip's way keeps its recovery until the lean is back: W4 review S2)
+      if (a.t < a.releaseMs || this.leaningAgainst(a)) return;
       // the recovery gives way to the hit: the attack ends here and the hit pose bridges to the idle
       this.action = null;
       this.actionMuzzle = null;
@@ -2315,7 +2327,7 @@ class AtlasUnitView implements UnitView {
     if (clip === 'hit' && this.isMoving()) return;
     // a hit never cuts an attack (or the riders' attack_alt) before its impact hold has shown; the
     // battle view guards the body attack, this guards attack_alt too (it sets no one-shot timer there)
-    if (clip === 'hit' && this.action && isAttackAnim(this.action.anim) && this.action.t < this.action.releaseMs) return;
+    if (clip === 'hit' && this.action && isAttackAnim(this.action.anim) && (this.action.t < this.action.releaseMs || this.leaningAgainst(this.action))) return;
     const loops = LOOP_CLIPS.has(clip);
     let opts = o;
     if (clip === 'walk') {
@@ -2570,8 +2582,9 @@ class AtlasUnitView implements UnitView {
         if (this.action.name === ALT_ATTACK && this.isMoving()) this.action = null;
         else if (!this.action.hold && !this.action.loop && this.action.t >= this.action.durationMs) this.action = null;
         // review M1: once a target dies the sim walks the unit on; the follow-through gives way to
-        // the walk after the impact hold instead of sliding down the lane
-        else if (!this.dead && this.action.t >= this.action.releaseMs && this.isMoving()) this.action = null;
+        // the walk after the impact hold instead of sliding down the lane (an aimed shot once its lean is back its own
+        // way, W4 review S2: `leaningAgainst`)
+        else if (!this.dead && this.action.t >= this.action.releaseMs && this.isMoving() && !this.leaningAgainst(this.action)) this.action = null;
       }
       this.startLateAlt();
       this.updateRetreat(animDt);
@@ -2622,8 +2635,14 @@ class AtlasUnitView implements UnitView {
       this.lean = easeExp(this.lean, leanTo, animDt, LEAN_TAU_MS);
       // item 44: the aim lean toward the target (a turn of the front up is counter-clockwise for a right-facing unit),
       // held while the battle view aims; a stun stands the body up, a death keeps the lean in the fall
-      if (this.dead) this.aimTilt.v = 0;
-      else {
+      if (this.dead) {
+        // a death keeps the lean in the fall; one against the last aimed clip's way (the body leaned into an up- or
+        // down-aimed shot) eases back to that way instead, as the clip's recovery would have (W4 review S2)
+        const lvl = this.lastAttackAnim ? aimLevelOf(this.lastAttackAnim) : '';
+        const back = aimedLean(lvl, this.aimTilt.x);
+        if (back !== this.aimTilt.x) stepLeanSpring(this.aimTilt, back, animDt, this.reduceMotion, LEAN_MAX_RATE_DEG_S);
+        else this.aimTilt.v = 0;
+      } else {
         // an aimed clip (the clip playing, else the last shot's, whose hold the gap between shots keeps) leans either
         // way on its aimed frames, through its release while its weapon is up (`aimedLeanEnd`), so the shot leaves
         // along the drawn weapon, and only its own way (`aimedLean`) where it draws the base clip's pose, late in its

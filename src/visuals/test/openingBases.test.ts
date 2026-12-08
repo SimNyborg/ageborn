@@ -6,8 +6,9 @@
  *   every unit sheet, turret, fort, next age's base and damage bundle asked for meanwhile until they are in, at most
  *   `OPENING_BASES_FIRST_MS` (the battle view's own asks and VS's `prefetchMatch` go through it alike);
  * - the age world sheets (bases, turrets, forts) load outside Pixi's worker queue: their JSON and PNG are fetched on
- *   the main thread and the PNG decoded with `createImageBitmap`, as the workers decode it; the decoded copy counts
- *   in the memory hook as Pixi's cache counted it, and goes when the sheet is let go of.
+ *   the main thread, both at once (the image's name is the sheet's), and the PNG decoded with `createImageBitmap`, as
+ *   the workers decode it; the decoded copy counts in the memory hook as Pixi's cache counted it, and goes when the
+ *   sheet is let go of.
  */
 import { Assets, ImageSource, Texture } from 'pixi.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -237,13 +238,20 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
     meta: { image: 'medieval.png', scale: '1', size: { w: 64, h: 32 }, ageborn: { kind: 'base', heightLu: 100, pxPerLu: 0.5, clips: {} } },
   };
 
-  it('the JSON, then the PNG next to it, on the main thread, decoded by createImageBitmap; counted while kept, closed when let go of', async () => {
+  /** Stubs the page's fetch and decode: requests, reads and aborts go to `log` in order. */
+  function stubPage(sheet: unknown = SHEET, o: { jsonLateMs?: number } = {}): { log: string[]; bitmaps: FakeBitmap[] } {
     vi.stubGlobal('document', {});
     vi.stubGlobal('ImageBitmap', FakeBitmap);
-    const fetched: string[] = [];
-    vi.stubGlobal('fetch', async (url: string) => {
-      fetched.push(url);
-      return url.endsWith('.json') ? { ok: true, json: async () => structuredClone(SHEET) } : { ok: true, blob: async () => new Blob([]) };
+    const log: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: { signal?: AbortSignal }) => {
+      log.push(`fetch ${url}`);
+      init?.signal?.addEventListener('abort', () => log.push(`abort ${url}`));
+      const json = async (): Promise<unknown> => {
+        if (o.jsonLateMs) await new Promise((r) => setTimeout(r, o.jsonLateMs));
+        log.push(`read ${url}`);
+        return structuredClone(sheet);
+      };
+      return url.endsWith('.json') ? { ok: true, json } : { ok: true, blob: async () => (log.push(`read ${url}`), new Blob([])) };
     });
     const bitmaps: FakeBitmap[] = [];
     vi.stubGlobal('createImageBitmap', async () => {
@@ -251,12 +259,21 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
       bitmaps.push(b);
       return b;
     });
+    return { log, bitmaps };
+  }
+
+  it('the JSON and the PNG next to it at once, on the main thread, decoded by createImageBitmap; counted while kept, closed when let go of', async () => {
+    const { log, bitmaps } = stubPage();
     const assets = vi.spyOn(Assets, 'load');
     const before = textureMemory().cpu;
     const w = new WorldAtlas((s) => `/ageborn/${s}`);
     const sheet = await w.ensure('art/bases/medieval.json');
     expect(sheet).not.toBeNull();
-    expect(fetched).toEqual(['/ageborn/art/bases/medieval.json', '/ageborn/art/bases/medieval.png']);
+    // both requests go out before the JSON is read (a battle's set-up holds the page meanwhile on a slow phone)
+    const at = (e: string): number => log.indexOf(e);
+    expect(log.filter((e) => e.startsWith('fetch ')).sort()).toEqual(['fetch /ageborn/art/bases/medieval.json', 'fetch /ageborn/art/bases/medieval.png']);
+    expect(at('fetch /ageborn/art/bases/medieval.png')).toBeLessThan(at('read /ageborn/art/bases/medieval.json'));
+    expect(log.some((e) => e.startsWith('abort '))).toBe(false);
     expect(assets).not.toHaveBeenCalled();
     expect(sheet!.animations['body']).toHaveLength(2);
     expect(sheet!.luPerUnit).toBe(2);
@@ -272,7 +289,38 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
     expect(textureMemory().cpu).toBe(before);
     // asked for again, it loads again
     await w.ensure('art/bases/medieval.json');
-    expect(fetched).toHaveLength(4);
+    expect(log.filter((e) => e.startsWith('fetch '))).toHaveLength(4);
+  });
+
+  it('a sheet whose image is named otherwise drops the early image and loads its own; a sheet that fails drops it too', async () => {
+    const other = structuredClone(SHEET);
+    other.meta.image = 'medieval_v2.png';
+    // (the JSON read late: the early image is decoded before it is found unwanted, and closed)
+    const { log, bitmaps } = stubPage(other, { jsonLateMs: 5 });
+    const w = new WorldAtlas((s) => `/ageborn/${s}`);
+    const sheet = await w.ensure('art/bases/medieval.json');
+    expect(sheet!.animations['body']![0]!.source.label).toBe('/ageborn/art/bases/medieval_v2.png');
+    expect(log).toContain('abort /ageborn/art/bases/medieval.png');
+    expect(log).toContain('fetch /ageborn/art/bases/medieval_v2.png');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(bitmaps).toHaveLength(2);
+    const open = bitmaps.filter((b) => b.width > 0);
+    expect(open).toHaveLength(1);
+    expect(open[0]).toBe(sheet!.animations['body']![0]!.source.resource);
+    vi.unstubAllGlobals();
+    // the JSON fails: the early image is dropped, the sheet counts as failed (the stand-in draws), nothing throws
+    vi.stubGlobal('document', {});
+    const aborted: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init?: { signal?: AbortSignal }) => {
+      init?.signal?.addEventListener('abort', () => aborted.push(url));
+      return url.endsWith('.json') ? { ok: false, status: 404, statusText: 'Not Found' } : { ok: true, blob: async () => new Blob([]) };
+    });
+    vi.stubGlobal('createImageBitmap', async () => new FakeBitmap(8, 8));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const w2 = new WorldAtlas((s) => `/ageborn/${s}`);
+    expect(await w2.ensure('art/bases/gunpowder.json')).toBeNull();
+    expect(aborted).toEqual(['/ageborn/art/bases/gunpowder.png']);
+    expect(w2.isFailed('art/bases/gunpowder.json')).toBe(true);
   });
 
   it('a sheet image resolves next to its JSON, as Pixi resolves it', () => {

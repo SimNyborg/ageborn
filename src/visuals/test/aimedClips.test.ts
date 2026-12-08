@@ -334,7 +334,7 @@ function shooterSheet(s: ShooterSpec): AtlasData {
  * shows after an up-aimed shot (its base-pose frames and the gap between shots) and how many such frames, the lowest
  * lean at an up-aimed release, and the largest step of the lean from one frame to the next.
  */
-function runShooter(s: ShooterSpec, o: { variants: string[]; seconds?: number; everyMs?: number }) {
+function runShooter(s: ShooterSpec, o: { variants: string[]; seconds?: number; everyMs?: number; impactMs?: number; hitAfterMs?: number; dieAtMs?: number }) {
   const base = MANIFEST['unit.crossbowman'] ?? MANIFEST['unit.bonker'];
   if (!base) throw new Error('no base entry');
   const source = 'art/units/medieval/crossbowman.json';
@@ -350,31 +350,51 @@ function runShooter(s: ShooterSpec, o: { variants: string[]; seconds?: number; e
   const max = v.aimInfo()!.maxLeanDeg;
   const [tx, ty] = [s.target[0], -s.target[1]];
   const dt = 1000 / 30;
-  const impactMs = s.impactAt * s.durations.reduce((x, y) => x + y, 0);
+  // the sim's wind-up (the battle stretches the clip's hold to it: R5), the clip's own by default
+  const impactMs = o.impactMs ?? s.impactAt * s.durations.reduce((x, y) => x + y, 0);
   const everyMs = o.everyMs ?? 1000;
   const action = (): { name: string; anim: string; frames: readonly Texture[] } | null => (v as unknown as { action: { name: string; anim: string; frames: readonly Texture[] } | null }).action;
-  const out = { shots: [] as string[], misses: [] as number[], basePoseLow: Infinity, basePoseFrames: 0, releaseLow: Infinity, maxStep: 0 };
+  const out = { shots: [] as string[], misses: [] as number[], basePoseLow: Infinity, basePoseFrames: 0, releaseLow: Infinity, maxStep: 0, leanAtDeath: 0, deadBackMs: Infinity };
+  let shotAt = 0;
+  let hit = false;
+  let deadAt = -1;
   let miss: number | null = null;
   let upShot = false;
   let prev = 0;
   for (let f = 0; f < (o.seconds ?? 7) * 30; f++) {
-    if (f * dt >= 200 + out.shots.length * everyMs) {
+    if (deadAt < 0 && f * dt >= 200 + out.shots.length * everyMs) {
       if (miss !== null) out.misses.push(miss);
       miss = null;
       const now = v.aimNow(0)!;
       const line = lineDegXY(now.x, now.y, tx, ty, 1)!;
       v.play('attack', { impactAtMs: impactMs, aimAt: aimWantDeg('direct', line), variant: o.variants[out.shots.length % o.variants.length] } as never);
       out.shots.push(action()!.anim);
+      shotAt = f * dt;
+      hit = false;
       const lvl = aimLevelOf(action()!.anim);
       upShot = lvl === 'up45' || lvl === 'up70';
     }
+    // a blow landing just after the release (the flyer shoots back), and a death
+    if (o.hitAfterMs !== undefined && !hit && deadAt < 0 && f * dt >= shotAt + impactMs + o.hitAfterMs) {
+      hit = true;
+      (v as unknown as { react(tier: string, dir: 1 | -1): void }).react('medium', -1);
+    }
+    if (o.dieAtMs !== undefined && deadAt < 0 && f * dt >= o.dieAtMs) {
+      deadAt = f * dt;
+      out.leanAtDeath = prev;
+      (v as unknown as { dieWith(o: { dir: 1 | -1; tier: string; heavy: boolean; lieMs: number; fadeMs: number }): void }).dieWith({ dir: -1, tier: 'kill', heavy: false, lieMs: 4000, fadeMs: 300 });
+    }
     const now = v.aimNow(0)!;
     const line = lineDegXY(now.x, now.y, tx, ty, 1);
-    v.aimLean(line === null ? 0 : leanFor('direct', line, now.drawnDeg, max));
+    if (deadAt < 0) v.aimLean(line === null ? 0 : leanFor('direct', line, now.drawnDeg, max));
     v.update(dt);
     const after = v.aimNow(0)!;
     out.maxStep = Math.max(out.maxStep, Math.abs(after.leanDeg - prev));
     prev = after.leanDeg;
+    if (deadAt >= 0) {
+      if (after.leanDeg >= -1 && out.deadBackMs === Infinity) out.deadBackMs = f * dt - deadAt;
+      continue;
+    }
     const act = action();
     const shot = act !== null && act.name === 'attack' ? act : null;
     const aimedOf = shot ? aimedBaseOf(shot.anim) : null;
@@ -522,6 +542,24 @@ describe('the atlas view plays the aimed clip of its variant (contract C2)', () 
     expect(r.maxStep).toBeLessThanOrEqual(6);
     // it does lean into the shot: about 14 down at the release
     expect(r.releaseLow).toBeLessThan(-10);
+  });
+
+  it('W4 review S2: in battle (the sim\'s long wind-up, a blow just after each release) the Rifleman stays on up45, hits its line and never shows its base pose leaned down', () => {
+    // the battle stretches the hold to the sim's wind-up (R5), and the flyer's shots land as each recovery starts: a
+    // blow may cut a recovery for the hit pose, but not while the body still leans against its clip's way
+    const r = runShooter(RIFLEMAN, { variants: ['attack', 'attack_b'], impactMs: 700, hitAfterMs: 70 });
+    expect(r.shots.every((a) => aimLevelOf(a) === 'up45')).toBe(true);
+    expect(Math.max(...r.misses)).toBeLessThanOrEqual(8);
+    expect(r.basePoseLow).toBeGreaterThanOrEqual(-1);
+    expect(r.maxStep).toBeLessThanOrEqual(6);
+  });
+
+  it('W4 review S2: a shooter killed while it leans into an up-aimed shot straightens as it falls (a lean its own way stays in the fall)', () => {
+    // killed in the hold of its third shot, leaned about 14 down
+    const r = runShooter(RIFLEMAN, { variants: ['attack', 'attack_b'], impactMs: 700, dieAtMs: 200 + 2000 + 500 });
+    expect(r.leanAtDeath).toBeLessThan(-10);
+    expect(r.deadBackMs).toBeLessThanOrEqual(150);
+    expect(r.maxStep).toBeLessThanOrEqual(6);
   });
 
   it('W4 review S2: the Ion Ranger, whose attack_b has no aimed clip, swings from attack_b leaned up into up45 leaned down at most 6 degrees a frame', () => {

@@ -137,7 +137,7 @@ export const PREFETCH_HOLD_MS = 30_000;
  * `beginMatch`, {@link LoadGate}): the decks' unit sheets, turrets, forts, the next age's base and the damage bundles
  * start once the bases are in, or after this.
  */
-export const OPENING_BASES_FIRST_MS = 1000;
+export const OPENING_BASES_FIRST_MS = 2500;
 
 /** While new HD loads wait for copies a plan is leaving (`holdBackNewHd`), the governor plans again this often (ms) at least. */
 const HOLD_BACK_RECHECK_MS = 500;
