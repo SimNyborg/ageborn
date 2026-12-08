@@ -179,7 +179,9 @@ export class AppController {
 
   /**
    * Starts a battle that is on screen (route and music), after the countdown when it has one. The clock
-   * (or the countdown) waits until the decks' unit sheets are in (G7), at most `ART_WAIT_MS`.
+   * (or the countdown) waits until the decks' unit sheets are in (G7), at most `ART_WAIT_MS`. A battle the
+   * player paused meanwhile (`pauseBattle`) starts paused then, without its countdown: Resume runs it at once,
+   * as a pause during the countdown ends the countdown.
    */
   private startBattle(battle: BattleHandle): void {
     this.routeSig.value = { id: 'battle', battle };
@@ -187,7 +189,8 @@ export class AppController {
     const go = (): void => {
       const r = this.routeSig.peek();
       if (r.id !== 'battle' || r.battle !== battle) return;
-      if (this.o.countdown && !this.autopilot && battle.setup.mode !== 'tutorial') this.runCountdown(battle);
+      const held = battle.session.status.peek() === 'paused';
+      if (!held && this.o.countdown && !this.autopilot && battle.setup.mode !== 'tutorial') this.runCountdown(battle);
       else battle.session.start();
     };
     const art = battle.session.artReady();
@@ -210,8 +213,8 @@ export class AppController {
   }
 
   /**
-   * The dev fast-forward (`?dev=1`, B13): the battle on screen starts at once, without waiting for its
-   * unit sheets (G7) or running its countdown.
+   * The dev fast-forward (`?dev=1`, B13) and a Retreat before the start (`retreat`): the battle on screen
+   * starts at once, without waiting for its unit sheets (G7) or running its countdown.
    */
   startNow(): void {
     const r = this.routeSig.peek();
@@ -265,6 +268,35 @@ export class AppController {
     this.clearCountdown();
     r.battle.countdown.value = -1;
     r.battle.session.start();
+  }
+
+  /**
+   * The player's pause (the HUD's Pause button or P, the back button) on the battle on screen. During "3-2-1"
+   * the countdown ends and the battle starts, paused (audit #21: the pause screen shows a running battle);
+   * while its art still loads (G7) the pause menu opens at once and the battle starts paused once the art is in
+   * (`BattleSession.pause` before the start, `startBattle`). A live match never pauses: it asks for its menu,
+   * and its countdown runs on.
+   */
+  pauseBattle(battle: BattleHandle): void {
+    const r = this.routeSig.peek();
+    if (r.id !== 'battle' || r.battle !== battle) return;
+    if (!battle.live && battle.countdown.peek() > 0) this.skipCountdown();
+    battle.session.pause();
+  }
+
+  /**
+   * The player's Retreat (the pause menu, a live match's menu) on the battle on screen: a loss with no rewards
+   * (A2.10), open from the start (owner decision 2026-10-07). A battle that has not started yet (its art still
+   * loading, G7, or its countdown running) starts now, so the Retreat lands on its first tick instead of after
+   * the wait and the countdown.
+   */
+  retreat(battle: BattleHandle): void {
+    const r = this.routeSig.peek();
+    if (r.id !== 'battle' || r.battle !== battle) return;
+    const s = battle.session;
+    s.resume();
+    if (s.status.peek() === 'ready') this.startNow();
+    s.issue({ t: 'retreat', side: s.mySide });
   }
 
   /** Shows the title: the next onboarding match is built and waits, rendered, behind Play. */

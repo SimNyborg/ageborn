@@ -90,6 +90,32 @@ export class RecordingView implements SessionView {
   }
 }
 
+/** A view factory whose decks' sheets (G7, `SessionView.artReady`) load until the test calls `done`. */
+export function slowArt(): { view: () => SessionView; done: () => void } {
+  let resolve: (() => void) | null = null;
+  let loaded = false;
+  const ready = new Promise<void>((r) => (resolve = r));
+  return {
+    view: () => ({
+      onEvents: () => undefined,
+      render: () => undefined,
+      simFrozen: false,
+      setSpeed: () => undefined,
+      setPaused: () => undefined,
+      artReady: () => (loaded ? null : ready),
+    }),
+    done: () => {
+      loaded = true;
+      resolve?.();
+    },
+  };
+}
+
+/** Lets the promise callbacks queued so far run (the art wait's `then`). */
+export async function settle(): Promise<void> {
+  for (let i = 0; i < 4; i += 1) await Promise.resolve();
+}
+
 export interface FakeMetaCall {
   method: 'pickOpponent' | 'applyMatchResult';
   mode?: MatchResultInput['mode'];
