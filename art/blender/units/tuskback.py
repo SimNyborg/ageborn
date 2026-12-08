@@ -685,7 +685,6 @@ def _charge_gait():
 def _charge(f, report=None):
     g = _charge_gait()
     t = f / g.frames
-    rock = math.cos(2 * math.pi * (t - C_UP))                  # +1 forehand up (0), -1 forehand down (4-5)
     pump = math.cos(2 * math.pi * (t - 0.55))                   # +1 where the head drives down over the forelegs
 
     def extra(ctx):

@@ -12,6 +12,12 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   about 22:30; then: previews of the Phalangite, Tuskback and War Chariot, then the full renders with `--install`
   (units with skins: `--skins`). The manifest registration (generator + `manifest.units.ts` + a test) is written and
   green, **uncommitted until the orchestrator approves the diff** (`S/sig-art/registration.diff`).
+- 22:20 UTC: the Legion's model script `art/blender/units/legion.py` written (build, idle, walk, attacks A/B/C, hit,
+  die, the formation clips in three roles, the portrait composer); a first full render (not installed) in
+  `S/sig-art/legion_r/` passed its checks (colour rule worst 1.44%, team fill min 22.1%, no clipped frame). The art
+  spike's first composite (`S/sig-art/evidence/legion_spike1.png`) did NOT yet read as a shell: the far-row roof
+  slabs sat behind the near row's helmets. Fixed in the script (the near row crouches deeper with the crests hidden,
+  the roof slab rides 8 lu above the raised hand); re-check pending (Blender waits on RUNTIME's `quiet` until 22:33).
 
 ## Survey (2026-12-08)
 
@@ -54,6 +60,17 @@ a clip outside `LOOP_CLIPS` as a one-shot and wraps a loop to step 0; to show th
 clips and wrap a `loopFrom` clip to that step (`t = intro + (t - intro) mod (duration - intro)`, intro = the steps
 before `loopFrom`). A player that ignores `loopFrom` would replay the slam every 1.06 s. The charges are plain loops
 with `gait`, `gaitSpeedLuPerS` and `cycleMs` like the Destrier Knight's (VIEW frame-locks them like the walk).
+
+## W2 Medieval clips: verified
+
+| Card | Clip | Installed | Read at game scale (`S/sig-art/evidence/w2_board.png`, strips `S/sig-art/w2/`) |
+|---|---|---|---|
+| Pikeman | `pike_set` (760 ms loop, 4 frames) | `medieval/pikeman.x` | down on the far knee, the pike set at a horse's chest: a new silhouette (the pike low and long), reads |
+| Footman (and Tin Can) | `shield_lock` (800 ms loop, 4 frames) | `footman.x`, `footman@tin_can.x` | the kite shield raised to the eyes, the sword cocked back over the shoulder: reads |
+| Destrier Knight (and Chess Knight) | `charge` (520 ms, gait `rider` 150 lu/s) | `destrier_knight.x`, `@chess_knight.x` | the lance couched level, a gathered gallop: reads (no dust in the clip; VIEW's `fx.momentum_trail` adds the trail) |
+| Crossbowman | `aim` (320 ms loop, attack frames 3-4 reused) | `crossbowman.x` | the crossbow shouldered and held: reads |
+
+All four were installed but **not registered** (see the survey); the registration change covers them.
 
 ## Work log
 
