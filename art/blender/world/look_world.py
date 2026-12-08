@@ -42,6 +42,25 @@ git ref, default HEAD: pass the wave's base commit so a re-render is measured ag
             check": hue 10-45 degrees, saturation and value >= 45%) not above the reference's (+0.5 points)
   metrics   the composed item at game scale (`look2d.game_metrics` at the sheet's own density) against its class's
             floors (`FLOORS`; reported, the review's guide, not a gate)
+
+The world HD tier (Track HD, owner approved 2026-12-08): bases, base skins, turrets and decorations ship an HD sheet
+next to the 1x one (`<slug>.hd.json`: the same render at twice the density, which the game draws on dense screens).
+`installed` names it as the second reference, so a later re-render is checked against both shipped sheets. A new HD
+sheet is checked against its own 1x sheet (`check_hd`, `render_hd.py`; on installed sheets `look_world.py --hd`), like
+with like: each HD frame brought to the 1x density by the pipeline's own 2:1 filter (`_half`)
+  contract  the same frames, clips, anchors, canvas (twice the 1x pixels), feet (twice) and contract meta as its 1x
+            sheet, `pxPerLu` and `meta.scale` twice the 1x sheet's
+  picture   every halved frame is its 1x frame up to the two palettes' quantization (mean difference <= 6 levels,
+            silhouette overlap >= 0.97)
+  colour    turrets: the A11 colour rule <= 10% on every HD frame as drawn; every class: no halved frame above
+            max(10%, its 1x frame) + 0.5 points
+  team      no halved frame's team share more than 0.5 points below its 1x frame's; the composed item's visible team
+            share not below the 1x item's (-0.3 points) and its team mass not below 0.98 of it
+  orange    bases and skins: the blue side's orange-reading share at crumble 0 and 3 not above the 1x sheet's (+0.5)
+  metrics   the composed item at game scale against the HD row (`FLOORS["hd"]`, the war machines' HD row, as the
+            forts take it; reported)
+A share on a small frame may also move by `HD_PX_TOL` pixels (two 256-colour palettes); the numbers at both sheets'
+own densities and at game scale are reported.
 """
 import argparse
 import json
@@ -65,7 +84,12 @@ FLOORS = {
     "decoration": {"flat": 0.25, "micro": 3.85, "edge": 0.44, "highlight": 0.026},   # 1x in battle; HD in Customize
     "base": {"flat": 0.22, "micro": 4.0, "edge": 0.44, "highlight": 0.022},          # 1.025 px/lu, drawn 1.79x
     "fort": {"flat": 0.30, "micro": 3.4, "edge": 0.45, "highlight": 0.06},           # HD, 2.46 px/lu, drawn 0.74x
+    # the world HD tier's sheets (bases and skins 2.05 px/lu drawn 0.89x, turrets and decorations 2.46 drawn 0.74x
+    # at DPR 2): the forts' row, the war machines' HD row of audit 5.2
+    "hd": {"flat": 0.30, "micro": 3.4, "edge": 0.45, "highlight": 0.06},
 }
+# the world HD tier: the classes that ship an HD sheet next to the 1x one (`<slug>.hd.json`)
+HD_KINDS = ("turret", "base", "decoration")
 CONTRACT_META = ("kind", "age", "pxPerLu", "feetPx", "heightLu", "pivotLu", "aimLimits", "fireKind", "modelScale",
                  "mountsLu", "flags", "lightsLu", "smokeLu", "hornLu", "props", "skin", "topple", "collapseMaterial",
                  "auraLu", "glowLu", "glintsLu", "shadowLu", "motion", "mirror", "id", "style", "fortKind", "material",
@@ -104,18 +128,28 @@ def opt_in(mod, kinds, *, highlight=None, shade=None, rim=None):
 
 # -- the reference sheet --------------------------------------------------------------------------------------------
 def installed(mod):
-    """The repository paths of an item's installed sheets (the 1x sheet first; a fort also its HD sheet)."""
+    """The repository paths of an item's installed sheets: the 1x sheet first, then the HD sheet the game loads on
+    dense screens (forts; the world HD tier's bases, skins, turrets and decorations)."""
     k = mod.EXTRA_META.get("kind")
     skin = getattr(mod, "SKIN", None)
     if k == "turret":
-        return [f"public/art/turrets/{mod.AGE}/{mod.FILE_SLUG}.json"]
-    if k in ("base", "baseCollapseKit"):
+        x1 = f"public/art/turrets/{mod.AGE}/{mod.FILE_SLUG}.json"
+    elif k == "base":
+        x1 = f"public/art/bases/skins/{mod.FILE_SLUG}.json" if skin else f"public/art/bases/{mod.FILE_SLUG}.json"
+    elif k == "baseCollapseKit":
         return [f"public/art/bases/skins/{mod.FILE_SLUG}.json" if skin else f"public/art/bases/{mod.FILE_SLUG}.json"]
-    if k == "decoration":
-        return [f"public/art/cosmetics/decorations/{mod.FILE_SLUG}.json"]
-    if k == "fort":
+    elif k == "decoration":
+        x1 = f"public/art/cosmetics/decorations/{mod.FILE_SLUG}.json"
+    elif k == "fort":
         return [f"public/art/forts/{mod.AGE}/{mod.SLUG}.json", f"public/art/forts/{mod.AGE}/{mod.SLUG}.hd.json"]
-    raise ValueError(f"{mod.SLUG}: no world kind {k!r}")
+    else:
+        raise ValueError(f"{mod.SLUG}: no world kind {k!r}")
+    return [x1, hd_path(x1)]
+
+
+def hd_path(x1):
+    """The HD twin of a 1x sheet path (`<slug>.json` -> `<slug>.hd.json`)."""
+    return x1[: -len(".json")] + ".hd.json"
 
 
 def ref_sheet(rel, ref=None):
@@ -192,24 +226,44 @@ def composed(fr, d, tint=TEAM_BLUE, step=0):
     return _comp(fr, _named(fr, "piece", step), tint)
 
 
-def team_visible(fr, d, step=0):
-    """The composed item's visible team share (% of its silhouette): pixels whose colour changes with the tint."""
+def _identity(arr):
+    return arr
+
+
+def team_visible(fr, d, step=0, view=_identity, thr=0.08):
+    """The composed item's visible team share (% of its silhouette): pixels whose colour changes with the tint (by more
+    than `thr` in a channel). `view` resamples the composite first (the HD check's game scale)."""
     a = composed(fr, d, TEAM_BLUE, step)
     b = composed(fr, d, ALT_TINT, step)
     if a is None:
         return 0.0
+    a, b = view(a), view(b)
     sil = a[..., 3] > 0.5
-    diff = np.abs(a[..., :3] - b[..., :3]).max(-1) > 0.08
+    diff = np.abs(a[..., :3] - b[..., :3]).max(-1) > thr
     return 100.0 * (diff & sil).sum() / max(1, sil.sum())
 
 
-def orange_pct(fr, d, step=0):
-    """README's orange check on the blue side: non-team pixels with hue 10-45 degrees and saturation and value at
-    least 45%, % of the silhouette of the composed item."""
+def team_mass(fr, d, step=0, view=_identity):
+    """The composed item's team colour per silhouette pixel: the mean of how far its colour moves with the tint (summed
+    over the channels). Resampling keeps it (the tint enters every pixel linearly), so an HD sheet and its 1x sheet
+    drawn at one scale carry the same team mass, whatever their edges' softness."""
     a = composed(fr, d, TEAM_BLUE, step)
     b = composed(fr, d, ALT_TINT, step)
     if a is None:
         return 0.0
+    a, b = view(a), view(b)
+    sil = a[..., 3] > 0.5
+    return float(np.abs(a[..., :3] - b[..., :3]).sum(-1)[sil].sum() / max(1, sil.sum()))
+
+
+def orange_pct(fr, d, step=0, view=_identity):
+    """README's orange check on the blue side: non-team pixels with hue 10-45 degrees and saturation and value at
+    least 45%, % of the silhouette of the composed item (`view`: as in `team_visible`)."""
+    a = composed(fr, d, TEAM_BLUE, step)
+    b = composed(fr, d, ALT_TINT, step)
+    if a is None:
+        return 0.0
+    a, b = view(a), view(b)
     sil = a[..., 3] > 0.5
     team = np.abs(a[..., :3] - b[..., :3]).max(-1) > 0.08
     rgb = a[..., :3]
@@ -370,6 +424,166 @@ def compare(new_path, ref_path, rgba_rule=None):
     return res, hard
 
 
+def _half(arr):
+    """The pipeline's own 2:1 downsample (`pipeline._half`: premultiplied box): an HD frame at its 1x sheet's density."""
+    h, w = arr.shape[0] // 2 * 2, arr.shape[1] // 2 * 2
+    a = arr[:h, :w]
+    pm = a[..., :3] * a[..., 3:4]
+    pm = pm.reshape(h // 2, 2, w // 2, 2, 3).mean(axis=(1, 3))
+    al = a[..., 3].reshape(h // 2, 2, w // 2, 2).mean(axis=(1, 3))[..., None]
+    rgb = np.where(al > 1e-6, pm / np.maximum(al, 1e-6), 0)
+    return np.concatenate([rgb, al], -1).astype(np.float32)
+
+
+# the HD check's like-for-like comparison: the two sheets are quantized to their own 256-colour palettes, which moves
+# a few pixels of a small frame (a flame, a coin pile, a pennant: 400-2,500 px at 1x) past the rule's thresholds, so a
+# share may move by this many pixels of the frame as well as by the standard's points
+HD_PX_TOL = 6
+# the same picture: a frame halved by the pipeline's filter differs from its 1x frame by quantization only
+HD_SAME_MEAN_LEVELS = 6.0
+HD_SAME_IOU = 0.97
+
+
+def _tol(points, px, sil):
+    """A share's tolerance in points: the standard's, or HD_PX_TOL pixels of a small silhouette when that is more."""
+    return max(points, 100.0 * HD_PX_TOL / max(1, sil))
+
+
+def check_hd(hd_json, x1_json):
+    """The world HD tier's checks of an HD sheet against its own 1x sheet (the module doc's list). Returns (results,
+    hard failures).
+
+    The HD sheet and its 1x sheet are the same render at two densities, so the checks compare like with like: every HD
+    frame is brought to the 1x density by the pipeline's own 2:1 filter (`_half`) and must then be its 1x frame up to
+    the two sheets' palette quantization (the same picture), and the standard's colour, team and orange checks hold
+    against the 1x numbers (with `HD_PX_TOL` pixels for small frames). Compared at their own densities, the 1x sheet's
+    box filter spreads thin team zones and blends small saturated accents (gold, flames), which moves the threshold
+    shares by up to 2-6 points either way and says nothing about the HD sheet; those numbers and the ones at game scale
+    (both drawn at 1.83 device px per lu, as the GPU draws them at DPR 2) are reported."""
+    from ageborn_art import look2d
+    a, ad = look2d.frames_of(hd_json)
+    b, bd = look2d.frames_of(x1_json)
+    am, bm = ad["meta"]["ageborn"], bd["meta"]["ageborn"]
+    cls = _class(ad)
+    hard, res = [], {"class": cls}
+    # contract: every key but the density, which doubles
+    for key in sorted(set(am) | set(bm)):
+        if key in ("pxPerLu", "feetPx"):
+            continue
+        if am.get(key) != bm.get(key):
+            hard.append(f"meta {key} differs from the 1x sheet")
+    if abs(am.get("pxPerLu", 0) - 2 * bm.get("pxPerLu", 0)) > 1e-3:
+        hard.append(f"pxPerLu {am.get('pxPerLu')} != 2 x {bm.get('pxPerLu')}")
+    if [round(2 * v, 3) for v in bm.get("feetPx", [])] != [round(v, 3) for v in am.get("feetPx", [])]:
+        hard.append(f"feetPx {am.get('feetPx')} != 2 x {bm.get('feetPx')}")
+    if abs(float(ad["meta"].get("scale", 0)) - 2 * float(bd["meta"].get("scale", 0))) > 1e-6:
+        hard.append(f"meta.scale {ad['meta'].get('scale')} != 2 x {bd['meta'].get('scale')}")
+    if ad.get("animations") != bd.get("animations"):
+        hard.append("animations differ from the 1x sheet")
+    fa, fb = ad["frames"], bd["frames"]
+    if set(fa) != set(fb):
+        hard.append(f"frames differ: {sorted(set(fa) ^ set(fb))[:6]}")
+    for n in sorted(set(fa) & set(fb)):
+        sa, sb = fa[n]["sourceSize"], fb[n]["sourceSize"]
+        if sa["w"] != 2 * sb["w"] or sa["h"] != 2 * sb["h"]:
+            hard.append(f"canvas of {n} {sa} != 2 x {sb}")
+            break
+        if fa[n].get("anchor") != fb[n].get("anchor"):
+            hard.append(f"anchor of {n} differs")
+            break
+    res["sheetPx"] = [ad["meta"]["size"]["w"], ad["meta"]["size"]["h"]]
+    res["decodedMB"] = round(ad["meta"]["size"]["w"] * ad["meta"]["size"]["h"] * 4 / 1e6, 2)
+    res["x1DecodedMB"] = round(bd["meta"]["size"]["w"] * bd["meta"]["size"]["h"] * 4 / 1e6, 2)
+    if hard:
+        return res, hard
+    names = [n for n in b if n in a]
+    h = {n: _half(a[n]) for n in names}
+    sil = {n: int(look2d.silhouette(b, n).sum()) for n in names if not n.endswith("_team")}
+    # the same picture
+    worst_mean, worst_iou = (0.0, None), (1.0, None)
+    for n in names:
+        if h[n].shape != b[n].shape:
+            hard.append(f"{n} halved is {h[n].shape[:2]}, its 1x frame {b[n].shape[:2]}")
+            continue
+        m = (h[n][..., 3] > 0.05) | (b[n][..., 3] > 0.05)
+        if not m.any():
+            continue
+        d = float(np.abs(h[n] - b[n])[m].mean()) * 255
+        if d > worst_mean[0]:
+            worst_mean = (d, n)
+        sa, sb = h[n][..., 3] > 0.5, b[n][..., 3] > 0.5
+        iou = (sa & sb).sum() / max(1, (sa | sb).sum())
+        if (sa | sb).sum() >= 40 and iou < worst_iou[0]:
+            worst_iou = (float(iou), n)
+    res["sameMeanLevelsWorst"] = [round(worst_mean[0], 2), worst_mean[1]]
+    res["sameIouWorst"] = [round(worst_iou[0], 4), worst_iou[1]]
+    if worst_mean[0] > HD_SAME_MEAN_LEVELS:
+        hard.append(f"{worst_mean[1]} halved differs from its 1x frame by {worst_mean[0]:.1f} levels (limit {HD_SAME_MEAN_LEVELS})")
+    if worst_iou[0] < HD_SAME_IOU:
+        hard.append(f"{worst_iou[1]} halved overlaps its 1x frame {worst_iou[0]:.3f} (limit {HD_SAME_IOU})")
+    # colour rule: turrets the A11 rule on every HD frame as drawn; every class no frame above its 1x frame (halved)
+    worst, worst_up, native_up = (0.0, None), (0.0, None), (0.0, None)
+    for n in names:
+        if n.endswith("_team"):
+            continue
+        p = look2d.rule_pct(a[n], a.get(n + "_team"))
+        if p > worst[0]:
+            worst = (p, n)
+        q = look2d.rule_pct(b[n], b.get(n + "_team"))
+        ph = look2d.rule_pct(h[n], h.get(n + "_team"))
+        up = ph - max(10.0, q)
+        if up > _tol(0.5, 0, sil[n]) and up > worst_up[0]:
+            worst_up = (up, n)
+        if p - max(10.0, q) > native_up[0]:
+            native_up = (p - max(10.0, q), n)
+    res["colourRuleEncodedPct"] = [round(worst[0], 2), worst[1]]
+    res["colourRuleUpNative"] = [round(native_up[0], 2), native_up[1]]
+    if cls == "turret" and worst[0] > 10.0:
+        hard.append(f"colour rule {worst[0]:.1f}% > 10% ({worst[1]})")
+    if worst_up[1]:
+        hard.append(f"colour rule of {worst_up[1]} (halved) {worst_up[0]:.1f} points above max(10%, its 1x frame)")
+    # team share per frame, and the composed item's visible team share and team mass
+    low = (0.0, None)
+    for n in names:
+        if n.endswith("_team") or b.get(n + "_team") is None:
+            continue
+        q = look2d.team_share(b[n], b[n + "_team"])
+        p = look2d.team_share(h[n], h.get(n + "_team"))
+        if q - p > _tol(TEAM_FRAME_TOL, 0, sil[n]) and q - p > low[0]:
+            low = (q - p, n)
+    res["teamFrameDropWorst"] = [round(low[0], 2), low[1]]
+    if low[1]:
+        hard.append(f"team share of {low[1]} (halved) {low[0]:.1f} points below its 1x frame")
+    csil = int((composed(b, bd)[..., 3] > 0.5).sum())
+    tv, tr = team_visible(h, ad), team_visible(b, bd)
+    res["teamVisiblePct"] = [round(tv, 2), round(tr, 2)]
+    if tv < tr - _tol(0.3, 0, csil):
+        hard.append(f"visible team share (halved) {tv:.2f}% < the 1x sheet's {tr:.2f}%")
+    mh, mx1 = team_mass(h, ad), team_mass(b, bd)
+    res["teamMass"] = [round(mh, 4), round(mx1, 4)]
+    if mh < mx1 * 0.98:
+        hard.append(f"team mass (halved) {mh:.4f} < 0.98 x the 1x sheet's {mx1:.4f}")
+    at_hd = lambda arr: look2d.gpu_bilinear(arr, look2d.GAME_PX_PER_LU / am["pxPerLu"])     # noqa: E731
+    at_x1 = lambda arr: look2d.gpu_bilinear(arr, look2d.GAME_PX_PER_LU / bm["pxPerLu"])     # noqa: E731
+    res["atGameScale"] = {"teamVisiblePct": [round(team_visible(a, ad, view=at_hd), 2), round(team_visible(b, bd, view=at_x1), 2)],
+                          "teamMass": [round(team_mass(a, ad, view=at_hd), 4), round(team_mass(b, bd, view=at_x1), 4)]}
+    # orange check (bases and skins)
+    if am.get("kind") == "base":
+        steps = [0, am["clips"]["body"]["frames"] - 1]
+        ora = [(round(orange_pct(h, ad, s), 2), round(orange_pct(b, bd, s), 2)) for s in steps]
+        res["orangePct"] = ora
+        res["atGameScale"]["orangePct"] = [(round(orange_pct(a, ad, s, view=at_hd), 2), round(orange_pct(b, bd, s, view=at_x1), 2)) for s in steps]
+        for (p, q), s in zip(ora, steps):
+            if p > q + 0.5:
+                hard.append(f"orange share at crumble {s} (halved) {p}% > the 1x sheet's {q}%")
+    # metrics (soft): the HD item against the HD row, and its 1x sheet against its class's row
+    m_hd = look2d.game_metrics(composed(a, ad), am["pxPerLu"])
+    m_x1 = look2d.game_metrics(composed(b, bd), bm["pxPerLu"])
+    res["metrics"] = {"hd": m_hd, "x1": m_x1}
+    res["floorMisses"] = {"hd": floor_misses("hd", m_hd), "x1": floor_misses(cls, m_x1)}
+    return res, hard
+
+
 def checks(mod, out_dir, file_slug, stats, clip_meta, log=print):
     """`look.checks` for an opted-in world item (LOOK_CHECKS): see the module doc. Returns stats["look"]."""
     res = {"outline": "v4", "world": True}
@@ -396,8 +610,20 @@ def main():
     ap = argparse.ArgumentParser(description="Compare installed world sheets with their reference copies.")
     ap.add_argument("sheets", nargs="+", help="world sheets under public/art (a fort's .json and .hd.json)")
     ap.add_argument("--ref", default=None, help="a directory tree or a git ref (default AGEBORN_LOOK_REF or HEAD)")
+    ap.add_argument("--hd", action="store_true",
+                    help="check each HD sheet (`<slug>.hd.json`) against its own 1x sheet next to it (check_hd)")
     args = ap.parse_args()
     out = {}
+    if args.hd:
+        for p in args.sheets:
+            x1 = p[: -len(".hd.json")] + ".json" if p.endswith(".hd.json") else None
+            if x1 is None or not os.path.exists(x1):
+                out[p] = {"note": "not an HD sheet with a 1x sheet next to it"}
+                continue
+            res, hard = check_hd(p, x1)
+            out[p] = dict(res, failures=hard)
+        print(json.dumps(out, indent=1))
+        return
     for p in args.sheets:
         rel = os.path.relpath(os.path.abspath(p), REPO)
         ref = ref_sheet(rel, args.ref)

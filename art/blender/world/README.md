@@ -227,6 +227,7 @@ edge -0.01, highlight x0.44 / x0.37 at 1.23 / 1.025 px/lu).
 | Decorations | 1x in battle (HD in Customize) | 0.25 | 3.85 | 0.44 | 0.026 |
 | Bases and base skins | 1x, 1.025 px/lu, drawn 1.79x | 0.22 | 4.0 | 0.44 | 0.022 |
 | Forts | HD, 2.46 px/lu, drawn 0.74x | 0.30 | 3.4 | 0.45 | 0.06 |
+| The world HD tier's sheets (reported by `check_hd`) | HD on dense screens: bases 2.05 px/lu drawn 0.89x, turrets and decorations 2.46 drawn 0.74x | 0.30 | 3.4 | 0.45 | 0.06 |
 
 Decorations are small (60-70 sheet px tall), so their flat, micro and edge are size-dominated and mostly met already;
 the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clear top rim) is their real bar.
@@ -287,6 +288,41 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
 - *Turret footings* take a clear value step from the base rock (dressed stone on a dark sill, darker bark).
 - *The floors were built from war machines* and reward fine texture: a base that reads well in broad shapes may sit
   under them, and the reviewer judges it by the rubric.
+
+## The world HD tier (owner approved 2026-12-08, Track HD)
+
+At DPR 2 the 1x sheets were drawn upscaled (bases about 1.79x, turrets and decorations about 1.49x), which capped how
+crisp they could look. Every base, base skin, turret and decoration now ships an HD sheet next to its 1x sheet:
+`<slug>.hd.{png,json}`, the same render at twice the density (bases and skins 2.05 px/lu, turrets and decorations
+2.46), which `pipeline.run_unit` writes anyway (`<slug>.hd.json`, then `<slug>.json` downsampled 2:1 from the same
+frames). The forts had theirs already.
+
+```sh
+# what has an HD sheet, and whether it belongs to the installed 1x sheet (`meta.hdOf`: the 1x PNG's md5)
+<venv>/bin/python art/blender/world/render_hd.py status
+# HD sheets for installed items, keeping their 1x sheets: render, prove the render's 1x sheet is the installed one byte
+# for byte, check the HD sheet against it, install the HD pair only (Blender: through S/bin/blender_run.sh)
+<venv>/bin/python art/blender/world/render_hd.py render --out /tmp/hd --only base.bronze,turret.arc_coil --install
+# the same from earlier renders' output folders (no Blender)
+<venv>/bin/python art/blender/world/render_hd.py from --search <render dirs root> --only 'turret.*' --install
+# check installed HD sheets against their 1x sheets
+<venv>/bin/python art/blender/world/look_world.py --hd public/art/bases/stone.hd.json public/art/turrets/stone/*.hd.json
+```
+
+- **New renders install both sheets.** `render_world.install` (and the age drivers that call it) copies the HD pair
+  with the 1x pair after `look_world.check_hd` passes, so an HD sheet never shows an older picture than its 1x sheet;
+  `src/visuals/test/worldHd.test.ts` fails when `meta.hdOf` does not match the installed 1x PNG. After new or
+  re-rendered world art, regenerate the size table: `UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`.
+- **The checks** (`look_world.check_hd`, like with like: each HD frame halved by the pipeline's own 2:1 filter): the
+  same contract (frames, clips, anchors, meta; density, feet and `meta.scale` twice), the same picture (mean difference
+  at most 6 levels, silhouette overlap at least 0.97: the two 256-colour palettes' quantization), the A11 colour rule on
+  turret frames, no halved frame's colour rule, team share or orange share worse than its 1x frame's (the standard's
+  tolerances, or 6 px of a small frame), the team mass kept; the HD row's floors reported. Compared at their own
+  densities the 1x sheet's box filter spreads thin team zones and blends small saturated accents (gold, flames), so
+  those shares move 2-6 points either way without saying anything about the HD sheet.
+- **In the game** (`src/visuals/worldHd.ts`): dense screens outside Lite (not on devices that report under 4 GB) draw
+  the 1x sheet first and cross-fade to the HD sheet once it has loaded (after the unit sheets on their way) and is on
+  the GPU; a passed age, a sold turret or Lite lets go of it. The memory governor counts the HD sheets held.
 
 ## Backdrops and grounds
 
