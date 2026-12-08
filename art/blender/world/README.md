@@ -265,7 +265,9 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
   clear lit top and dark underside, plain turret boxes (45 lu to either side of a mount and 75 lu up). Rows of small
   stones read as stitching or dashes (the part 1 review's S2); long bands that follow each boulder's face read as
   strata (`kit_wa.strata`, shared by the Stone base and the Frost Cave: cast on the band's own boulder, so a boulder in
-  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change). A `rock()`
+  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change; part 2's
+  job 2 added an opt-in `lips` spec: chips that bite V notches into a few lit lips and a lip weight that varies along
+  the band, so at desktop scale the bands read as chipped ledges, not as drawn lines of one weight). A `rock()`
   bmesh has zero normals until `normal_update()` and is wound inward until `Geo.mesh()`: take ray-hit facing as
   `abs(n . view)` after an update.
 - *Large surfaces take no material kind* on a base or a skin (rock, bark, hide, sand, marble, team cloth): at 1.025

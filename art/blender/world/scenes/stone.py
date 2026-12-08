@@ -440,37 +440,48 @@ def gv_far(st, P):
     # lit blue far wall just above it. Three chevrons on the tongue, dense broken ones in the icefall
     # (rows 4-6.5) and one bergschrund under the col that bows the other way.
     gcd, gcw = pt.g(GV["crevasse"], outline=0.0, highlight=False), pt.g(GV["ice_deep"], outline=0.0, highlight=False)
+    gcl = pt.g(GV["snow"], outline=0.0, highlight=False)
 
-    def crack_arc(t0, bow, n, u_lo=-0.86, u_hi=0.86, w=1.2, fill=0.86, r=rnd):
+    def crack_arc(t0, bow, n, u_lo=-0.86, u_hi=0.86, w=1.2, fill=0.86, r=rnd, lip=False, wave=0.0, steps=8):
+        """n cracks along one chevron. lip: a lit lip along each crack's near (downhill) edge, where the ice breaks
+        and catches the light (job 2, nit 2); wave: a gentle S along the crack, so a long one reads curved."""
         span = (u_hi - u_lo) / n
         for k in range(n):
             u0 = u_lo + k * span + r.uniform(0.0, 0.1) * span
             u1 = u0 + span * r.uniform(fill - 0.1, fill)
-            gap, wall = [], []
-            for q in range(9):
-                u = u0 + (u1 - u0) * q / 8
-                t = t0 + bow * (u * u - 0.5)
+            gap, wall, rim = [], [], []
+            for q in range(steps + 1):
+                u = u0 + (u1 - u0) * q / steps
+                t = t0 + bow * (u * u - 0.5) + wave * math.sin(math.pi * (u - u0) / max(1e-6, u1 - u0) * 2.0)
                 a = kit.loft_point(rows, max(0.02, t), u)
                 b = kit.loft_point(rows, max(0.02, t + 0.07), u)
+                c = kit.loft_point(rows, max(0.02, t - 0.05), u)
                 gap.append((a[0], a[1] - 0.8, a[2] + 0.9))
                 wall.append((b[0], b[1] - 0.8, b[2] + 0.9))
-            for q in range(8):
-                s = 0.3 + 0.7 * math.sin(math.pi * (q + 0.5) / 8)
+                rim.append((c[0], c[1] - 1.0, c[2] + 1.1))
+            for q in range(steps):
+                s = 0.3 + 0.7 * math.sin(math.pi * (q + 0.5) / steps)
                 gcw.capsule(wall[q], wall[q + 1], w * 1.6 * s, w * 1.6 * s)
                 gcd.capsule(gap[q], gap[q + 1], w * s, w * s)
+                if lip:
+                    gcl.capsule(rim[q], rim[q + 1], w * 0.75 * s, w * 0.75 * s)
 
     # world wave A part 2 (the audit's 5.2 Scenes note: the crevasse bands read as stripes): the chevrons' spacing,
     # bow, width and count vary by 20-35% from one to the next instead of repeating; they draw from their own random
     # stream, and the strip's stream skips the draws the even rows took, so everything after them is unchanged
+    # Job 2 (the part 2 review's nit 2: the varied rows still read as rows of dashes): fewer, longer, curved crevasses,
+    # six in place of twenty-four, each one long crack across part of the flow with a gentle S, a lit lip along its near
+    # edge (the ice breaking into the light), the dark gap and the blue far wall above it
     crnd = random.Random(53)
-    for t0, bow, n, w in ((1.0, 2.1, 2, 1.45), (2.42, 1.45, 3, 0.95), (3.3, 1.9, 2, 1.25)):
-        crack_arc(t0, bow, n, w=w, r=crnd)
-    for t0, bow, n, w, fill in ((4.42, 1.3, 3, 0.85, 0.72), (4.78, 0.85, 5, 1.35, 0.66), (5.38, 1.2, 2, 1.0, 0.8),
-                                (5.72, 1.0, 4, 1.3, 0.7), (6.32, 1.3, 3, 0.9, 0.75)):
-        crack_arc(t0, bow, n, w=w, fill=fill, r=crnd)
+    # (t0, bow, u from, u to, width, wave): staggered single cracks of uneven length on either side of the medial
+    # moraine, so no two make a row
+    for t0, bow, u_lo, u_hi, w, wave in ((1.1, 2.4, -0.88, 0.2, 1.7, 0.05), (1.95, 2.0, -0.12, 0.88, 1.4, -0.04),
+                                         (3.05, 1.8, -0.84, 0.5, 1.5, 0.05), (4.65, 1.4, -0.5, 0.86, 1.3, -0.05),
+                                         (5.6, 1.2, -0.86, 0.12, 1.25, 0.04), (6.35, 1.3, 0.05, 0.8, 1.0, 0.0)):
+        crack_arc(t0, bow, 1, u_lo, u_hi, w=w, fill=0.96, r=crnd, lip=True, wave=wave, steps=16)
     for _ in range(2 * (3 * 2 + 3 + 4 + 3 + 4 + 3)):
         rnd.random()
-    crack_arc(8.55, -0.6, 2, -0.74, 0.74, w=1.4, fill=0.92)
+    crack_arc(8.55, -0.6, 2, -0.74, 0.74, w=1.4, fill=0.92, lip=True)
     # a rock island (nunatak) in the basin and the medial moraine it trails down the ice to the snout
     gm, gm2 = pt.g(GV["rock_dk"], outline=0.3), pt.g(GV["rock"], outline=0.3)
     nt = kit.loft_point(rows, 7.7, 0.05)
