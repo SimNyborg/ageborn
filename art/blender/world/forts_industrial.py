@@ -22,8 +22,11 @@ Run: `<venv>/bin/python art/blender/world/render_forts.py --age industrial --out
 """
 import math
 
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import look_world as LW
 from world.common import rock
 from world.fort_toon import make, scaffold
 
@@ -91,9 +94,33 @@ def _wire(f, pts, lo, hi, fam="body", r=0.35):
 
 
 # ============================================================================== Trench Parapet (wall)
+# World wave C (the detail standard; opted in below): the sandbags in three tones (the top course a lit khaki, the
+# middle khaki, the foot row darker: a lit top and a dark foot), each with its tied ends; the corrugated sheets in two
+# tones (lit ridges and dark valleys: the team sheet's valleys in team-dark, so its team area holds), a dark iron
+# loophole plate with a slit in the top course (a new shape, dark on the light bags), stones bedded in the earth
+# bank, iron eyes on the wire pickets, the flag's team-dark hem (kit_wa.banner_hems).
+SAND_LT = "#C6BA98"
+STONE_BANK = "#A8A194"
+TP_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth", KHAKI_DK: "cloth", SAND_LT: "cloth", EARTH: "leather",
+            EARTH_DK: "leather", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", "#6E6C6A": "iron",
+            STONE_BANK: "stone", BRASS_LT: "bronze", "team": "cloth"}
+
+
+def _tied(ties, x, y, z, ln=9.0, ang=0.0):
+    """The two tied ends of a `_sandbag` (pinched knots at its ends, along its length)."""
+    a = math.radians(ang)
+    for s_ in (-1, 1):
+        ties.blob((x + s_ * ln * 0.47 * math.cos(a), y + s_ * ln * 0.47 * math.sin(a), z + 0.25), (1.0, 1.35, 1.35),
+                  p=2.2)
+
+
 def _trench_parapet(f):
     f.add(Geo().blob((-4, 0, 0), (18, 42, 6.0), p=2.4), EARTH, "body", 0, 3)          # the spoil bank
     f.add(Geo().blob((-4, 0, 0), (21, 45, 4.6), p=2.4), EARTH, "rubble")
+    g = Geo()                                                                          # stones bedded in the bank
+    for x, y, r in ((12.0, -30.0, 2.6), (13.5, -18.0, 2.0), (12.5, 25.0, 2.4), (8.5, 36.0, 2.1)):
+        rock(g, (x, y, 2.4), (r, r * 1.2, r * 0.8), seed=int(abs(y)), jag=0.2, p=3.0)
+    f.add(g, STONE_BANK, "body", 0, 3, outline=0.3)
     # the timber revetment: upright planks that tip over toward the lane as the wall breaks
     for i in range(12):
         y = -33.0 + i * 6.0
@@ -109,40 +136,49 @@ def _trench_parapet(f):
     for y in (-34.0, -12.0, 12.0, 34.0):
         g.capsule((-1.6, y, -1.0), (-2.4, y, 31.0), 1.3)
     f.add(g, TIMBER_DK, "body", 0, 3, outline=0.4)
-    # sandbags: two courses along the top (they slump first), one in front of the planks
-    for row, (x, z, st) in enumerate(((-2.4, 30.0, 1), (-2.4, 34.0, 1), (6.2, 2.2, 3))):
-        g = Geo()
+    # sandbags: two courses along the top (they slump first), one in front of the planks; three tones
+    for row, (x, z, st, col) in enumerate(((-2.4, 30.0, 1, KHAKI), (-2.4, 34.0, 1, SAND_LT), (6.2, 2.2, 3, KHAKI_DK))):
+        g, ties = Geo(), Geo()
         n = 8 if row < 2 else 7
         for k in range(n):
             y = -35.0 + (k + (0.5 if row == 1 else 0.0)) * (70.0 / (n - (1 if row == 1 else 0)))
             if row == 1 and y > 32:
                 continue
             _sandbag(g, x, y, z)
-        f.add(g, KHAKI, "body", 0, st - 1)
-        g = Geo()
-        for k in range(n):
-            y = -35.0 + (k + (0.5 if row == 1 else 0.0)) * (70.0 / (n - (1 if row == 1 else 0)))
-            if row == 1 and y > 32:
-                continue
-            g.capsule((x - 1.4, y - 1.4, z + 1.6), (x + 1.4, y - 1.4, z + 1.6), 0.35)
-        f.add(g, KHAKI_DK, "body", 0, st - 1, outline=0.15)                            # tie strings
-    g = Geo()
+            _tied(ties, x, y, z)
+        f.add(g, col, "body", 0, st - 1)
+        f.add(ties, KHAKI_DK if col != KHAKI_DK else TIMBER_DK, "body", 0, st - 1, outline=0.15)
+    g, ties = Geo(), Geo()
     for k in range(5):
-        _sandbag(g, -2.4 + (k % 2) * 3.0, -20.0 + k * 9.0, 22.0 + (k % 2) * 2.2, ang=10 * (k - 2))
+        x, y, z, a = -2.4 + (k % 2) * 3.0, -20.0 + k * 9.0, 22.0 + (k % 2) * 2.2, 10 * (k - 2)
+        _sandbag(g, x, y, z, ang=a)
+        _tied(ties, x, y, z, ang=a)
     f.add(g, KHAKI, "body", 1, 1)                                                      # 66%: the top slumped
-    # a corrugated iron sheet (grey) and a team-painted one with a cream cog, nailed over the planks
+    f.add(ties, KHAKI_DK, "body", 1, 1, outline=0.15)
+    # the loophole plate in the top course: dark iron with a slit (a new shape, dark on the lit bags)
+    f.add(Geo().blob((2.4, 17.0, 32.6), (0.8, 3.8, 3.0), p=4.0), IRON_DK, "body", 0, 0, outline=0.35, finish="metal")
+    f.add(Geo().blob((3.25, 17.0, 33.0), (0.3, 2.0, 0.55), p=3.0), COAL, "body", 0, 0, outline=0)
+    # a corrugated iron sheet (grey) and a team-painted one with a cream cog, nailed over the planks: lit ridges over
+    # dark valleys (the team sheet's valleys in team-dark: two tones, its team area kept)
     for (y0, y1, team, lo, hi) in ((-30.0, -14.0, False, 0, 2), (-6.0, 14.0, True, 0, 1)):
-        g = Geo()
+        ridge, valley = Geo(), Geo()
         for k in range(5):
             yy = y0 + (k + 0.5) * (y1 - y0) / 5
-            g.blob((2.4, yy, 13.0), (0.9, (y1 - y0) / 10 + 0.3, 11.0), p=2.2)
-        f.add(g, None if team else IRON_LT, "body", lo, hi, team=team, outline=0.35, finish="matte" if team else "metal")
+            (ridge if k % 2 == 0 else valley).blob((2.4 + (0.15 if k % 2 == 0 else 0.0), yy, 13.0),
+                                                     (0.9, (y1 - y0) / 10 + 0.3, 11.0), p=2.2)
+        if team:
+            f.add(ridge, None, "body", lo, hi, team=True, outline=0.35)
+            look.team_part(f.rig, f.group("body", lo, hi), valley, outline=0.35)
+        else:
+            f.add(ridge, IRON_LT, "body", lo, hi, outline=0.35, finish="metal")
+            f.add(valley, IRON, "body", lo, hi, outline=0.35, finish="metal")
     _cog_x(f, (4.0, 14.0), 1.5, 3.4, lo=0, hi=1)
     f.add(Geo().blob((3.0, 2.0, 9.0), (1.0, 8.0, 7.0), p=3.0, rot=(18, 0, 0)), None, "body", 2, 2, team=True, outline=0.35)
-    # barbed wire on angle-iron pickets in front (the lane side)
+    # barbed wire on angle-iron pickets in front (the lane side), each with an iron eye at its head
     g = Geo()
     for y in (-30.0, -10.0, 10.0, 30.0):
         g.capsule((22.0, y, 0), (22.0, y, 12.0), 0.6)
+        g.lathe([(0.9, -0.35), (1.5, 0.0), (0.9, 0.35), (0.5, 0.0)], (22.0, y, 12.6), (22.0, y + 0.01, 12.6), segs=10)
     f.add(g, IRON_DK, "body", 0, 2, outline=0.3, finish="metal")
     pts = [(22.0, -34.0 + k * 8.5, 7.0 + (2.0 if k % 2 else -1.4)) for k in range(9)]
     _wire(f, pts, 0, 1, r=0.28)
@@ -634,3 +670,7 @@ TESLA_PYLON = make("tesla_pylon", "Tesla Pylon", AGE, "tower", _tesla_pylon, can
 
 
 FORTS = [TRENCH_PARAPET, SNIPER_NEST, RECRUITING_DEPOT, TRIPWIRE_CHARGE, RAIL_BARRICADE, TESLA_PYLON]
+
+# world wave C: the items brought to the detail standard (look_world.opt_in; the others render as before)
+KW.banner_hems(TRENCH_PARAPET, (-8.0, 0.0, 0.0), 76.0, 22.0, 10.0)
+LW.opt_in(TRENCH_PARAPET, TP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)

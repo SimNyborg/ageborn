@@ -102,15 +102,24 @@ interface SheetJson {
   meta: { scale?: string | number; ageborn?: WorldMeta; image?: string };
 }
 
-export type WorldLoader = (url: string) => Promise<WorldSheet>;
+/**
+ * What a world sheet's loader tells while it loads (W4 review S2-1): `arrived` once all of the sheet's bytes are in
+ * (its JSON read and its image's body downloaded), when only work on the device is left (the decode, the parse).
+ */
+export interface WorldLoadHooks {
+  arrived?: () => void;
+}
+
+export type WorldLoader = (url: string, hooks?: WorldLoadHooks) => Promise<WorldSheet>;
 
 /**
  * The world sheets' loader: a base skin model or a decoration's prop through the menus' shared loader
- * (`loadSharedSheet`), every other world sheet (the age's bases, turrets and forts) by `loadDirect`.
+ * (`loadSharedSheet`, which tells nothing before it is done), every other world sheet (the age's bases, turrets and
+ * forts) by `loadDirect`.
  */
-async function loadWorldSheetFile(url: string): Promise<WorldSheet> {
+async function loadWorldSheetFile(url: string, hooks?: WorldLoadHooks): Promise<WorldSheet> {
   if (isBaseSkinSource(url) || isDecorationSource(url)) return loadSharedSheet(url);
-  return loadDirect(url);
+  return loadDirect(url, hooks);
 }
 
 /**
@@ -120,14 +129,28 @@ async function loadWorldSheetFile(url: string): Promise<WorldSheet> {
  * before the decks' unit sheets, landed after all of them: 6-7 MB on a slow link, and an empty base slot for about
  * 17 s. Here a sheet's two requests go out as they are asked, outside that queue (and the opening bases' ahead of
  * everything else, `LoadGate`). The decoded copy counts in the memory hook as Pixi's cache counted it (`trackSource`)
- * and is closed when the sheet is let go of (`dispose`, or `releaseDecoded` when the page goes).
+ * and is closed when the sheet is let go of (`dispose`, or `releaseDecoded` when the page goes). `hooks.arrived` is told
+ * once the JSON is read and the image's body is in (W4 review S2-1: from then on only this device's work is left).
  */
-async function loadDirect(url: string): Promise<WorldSheet> {
+async function loadDirect(url: string, hooks: WorldLoadHooks = {}): Promise<WorldSheet> {
   // the image goes out with the JSON when its name can be told from the sheet's (`x.json` and `x.png`, as every world
   // sheet the pipeline writes): a battle's opening asks for its bases while its set-up still holds the main thread, and
   // a second request only after the JSON is read waited for that, then for the line (W4 review S2-b)
   const guess = /\.json$/.test(url) ? url.replace(/\.json$/, '.png') : null;
-  const early = guess !== null ? startImage(guess) : null;
+  // the images whose bytes are in, and the one the sheet names once its JSON is read
+  const bytesIn = new Set<string>();
+  let named: string | null = null;
+  let told = false;
+  const tell = (): void => {
+    if (told || named === null || !bytesIn.has(named)) return;
+    told = true;
+    hooks.arrived?.();
+  };
+  const inFor = (image: string) => (): void => {
+    bytesIn.add(image);
+    tell();
+  };
+  const early = guess !== null ? startImage(guess, inFor(guess)) : null;
   let data: SpritesheetData & SheetJson;
   try {
     const res = await fetch(url);
@@ -139,10 +162,14 @@ async function loadDirect(url: string): Promise<WorldSheet> {
   }
   const image = sheetImageUrl(url, String(data.meta.image ?? ''));
   let resource: ImageBitmap | HTMLImageElement;
-  if (early && image === guess) resource = await early.image;
-  else {
+  if (early && image === guess) {
+    named = image;
+    tell();
+    resource = await early.image;
+  } else {
     early?.cancel();
-    resource = await decodeImage(image);
+    named = image;
+    resource = await decodeImage(image, undefined, inFor(image));
   }
   // the source as Pixi's texture loader makes it (premultiplied on upload, labelled with the image's URL)
   const source = new ImageSource({ resource, alphaMode: 'premultiply-alpha-on-upload', label: image });
@@ -171,11 +198,11 @@ export function sheetImageUrl(jsonUrl: string, image: string): string {
 
 /**
  * Starts fetching and decoding an image (`decodeImage`) that may turn out not to be wanted: `cancel` stops its download,
- * closes it if it was decoded all the same, and lets its failure pass unseen.
+ * closes it if it was decoded all the same, and lets its failure pass unseen. `bytesIn`: its body is in.
  */
-function startImage(url: string): { image: Promise<ImageBitmap | HTMLImageElement>; cancel(): void } {
+function startImage(url: string, bytesIn?: () => void): { image: Promise<ImageBitmap | HTMLImageElement>; cancel(): void } {
   const abort = typeof AbortController === 'function' ? new AbortController() : null;
-  const image = decodeImage(url, abort?.signal);
+  const image = decodeImage(url, abort?.signal, bytesIn);
   // (a cancelled or unwanted guess never reports its failure)
   image.catch(() => undefined);
   return {
@@ -192,19 +219,26 @@ function closeImage(image: ImageBitmap | HTMLImageElement): void {
   if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close();
 }
 
-/** Fetches and decodes an image as Pixi's texture loader does (`createImageBitmap` where there is one, else an image). */
-async function decodeImage(url: string, signal?: AbortSignal): Promise<ImageBitmap | HTMLImageElement> {
+/**
+ * Fetches and decodes an image as Pixi's texture loader does (`createImageBitmap` where there is one, else an image).
+ * `bytesIn` is told once the image's body is in, before the decode.
+ */
+async function decodeImage(url: string, signal?: AbortSignal, bytesIn?: () => void): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === 'function') {
     const res = await fetch(url, signal ? { signal } : undefined);
     if (!res.ok) throw new Error(`World sheet image "${url}": ${res.status} ${res.statusText}`);
     const blob = await res.blob();
     if (signal?.aborted) throw new Error(`World sheet image "${url}" was not wanted`);
+    bytesIn?.();
     return createImageBitmap(blob);
   }
   return new Promise((resolve, reject) => {
     const im = new Image();
     im.crossOrigin = 'anonymous';
-    im.onload = () => resolve(im);
+    im.onload = () => {
+      bytesIn?.();
+      resolve(im);
+    };
     im.onerror = () => reject(new Error(`World sheet image "${url}" failed`));
     signal?.addEventListener('abort', () => {
       im.src = '';
@@ -318,6 +352,11 @@ export const WORLD_RETRY_MS = 5000;
 export class WorldAtlas {
   private readonly sheets = new Map<string, WorldSheet>();
   private readonly pending = new Map<string, Promise<WorldSheet | null>>();
+  /**
+   * The loads in flight and their bytes (W4 review S2-1): `in` once all of a sheet's bytes have arrived (the loader's
+   * `arrived`), `settled` when that or the load's end comes first.
+   */
+  private readonly arrivals = new Map<string, { in: boolean; settled: Promise<void> }>();
   /** Sheets that failed, with the time from which the next ask fetches them again (never: headless). */
   private readonly failed = new Map<string, number>();
   /** Live views drawing each sheet (turrets, forts): `release` never takes a sheet from under one. */
@@ -379,7 +418,15 @@ export class WorldAtlas {
       // still being unloaded loads again only once that is done)
       const prior = this.unloading.get(source);
       const url = this.url(source);
-      const load = (): Promise<WorldSheet> => (prior ? prior.then(() => this.load(url)) : this.load(url));
+      let settle: () => void = () => undefined;
+      const arrival = { in: false, settled: new Promise<void>((r) => (settle = r)) };
+      const hooks: WorldLoadHooks = {
+        arrived: () => {
+          arrival.in = true;
+          settle();
+        },
+      };
+      const load = (): Promise<WorldSheet> => (prior ? prior.then(() => this.load(url, hooks)) : this.load(url, hooks));
       // the opening bases first: any other sheet asked for meanwhile waits for them (`LoadGate`, bounded)
       const gate = o.first === true ? null : this.gate;
       const mine: Promise<WorldSheet | null> = (gate ? gate.after(load) : load())
@@ -393,12 +440,34 @@ export class WorldAtlas {
           return null;
         })
         .finally(() => {
-          if (this.pending.get(source) === mine) this.pending.delete(source);
+          settle();
+          if (this.pending.get(source) === mine) {
+            this.pending.delete(source);
+            this.arrivals.delete(source);
+          }
         });
       p = mine;
       this.pending.set(source, p);
+      this.arrivals.set(source, arrival);
     }
     return p;
+  }
+
+  /**
+   * Whether all of a sheet's bytes are in (W4 review S2-1): it is loaded, or its load has its JSON and its image's
+   * body and only the decode and the parse are left; false while any of it is on the network, or when nothing loads
+   * it.
+   */
+  bytesIn(source: string): boolean {
+    return this.sheets.has(source) || this.arrivals.get(source)?.in === true;
+  }
+
+  /**
+   * Settles once a sheet's bytes are in or its load has ended (loaded or failed), whichever comes first (W4 review
+   * S2-1); null when nothing is loading it.
+   */
+  arrival(source: string): Promise<void> | null {
+    return this.arrivals.get(source)?.settled ?? null;
   }
 
   /**
@@ -422,7 +491,11 @@ export class WorldAtlas {
    */
   forgetSkins(keep: (source: string) => boolean): number {
     let n = 0;
-    for (const source of [...this.pending.keys()]) if (isBaseSkinSource(source) && !keep(source)) this.pending.delete(source);
+    for (const source of [...this.pending.keys()]) {
+      if (!isBaseSkinSource(source) || keep(source)) continue;
+      this.pending.delete(source);
+      this.arrivals.delete(source);
+    }
     for (const [source, sheet] of [...this.sheets]) {
       if (!isBaseSkinSource(source) || keep(source)) continue;
       this.sheets.delete(source);

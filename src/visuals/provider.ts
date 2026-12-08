@@ -1017,6 +1017,19 @@ export class VisualsArtProvider implements ArtProvider {
   }
 
   /**
+   * Whether all of the bytes of an age's plain base sheet are in (W4 review S2-1, duck-typed for the battle view): it
+   * is loaded, or its JSON and its image have arrived and only the decode, the parse and the base made from it are
+   * left, work on the device however busy it is. False while any of it is still on the network, or when there is no
+   * sheet to wait for. The battle view shows a base's stand-in for a slow link, not for a busy main thread.
+   */
+  baseSheetArrived(age: AgeId): boolean {
+    if (this.force !== null && this.force !== 'atlas') return false;
+    const def = this.resolve(`base.${age}`)?.def;
+    if (!def || def.kind !== 'atlas' || !isWorldSource(def.source)) return false;
+    return this.atlas.world.bytesIn(def.source);
+  }
+
+  /**
    * Queue item 40 / item 38 B0 (duck-typed for the battle view): an age's damage bundle (spots and the tracked torso
    * and head), loaded once per page; null when it is in already, else a promise that settles once it has loaded or
    * failed (a missing bundle is the effects-only fallback). Battles ask for their ages up front, so the staging and the

@@ -172,7 +172,13 @@ def build(rig, M):
         ("lobe", -174, -126, 118, 3.0, 8.0, 2.0), ("lobe", -174, -126, 100, 3.0, 11.0, 2.4),
         ("body", -148, -86, 127, 4.0, 10.0, 2.2), ("body", -148, -86, 108, 3.0, 7.0, 1.8),
         ("summit", -118, -40, 245, 4.0, 8.0, 2.0), ("summit", -118, -40, 222, 3.0, 11.0, 2.4),
-        ("gate", -34, 26, 41, 3.0, 8.0, 2.0), ("gate", -34, 26, 22, 3.0, 11.0, 2.4)], boxes)
+        ("gate", -34, 26, 41, 3.0, 8.0, 2.0), ("gate", -34, 26, 22, 3.0, 11.0, 2.4)], boxes,
+        # job 2 (the part 2 review's nit 1: at desktop scale the lit lips read a little like drawn lines of one
+        # weight): four lips chipped where the ledge broke, their lit top growing and thinning along them
+        lips={1: {"chips": [(-151.0, 4.0, 3.8), (-97.0, 3.2, 3.1)], "crest": (0.18, 0.21)},
+              2: {"chips": [(-166.0, 3.8, 3.6), (-117.0, 4.6, 4.0), (-70.0, 3.5, 3.4)], "crest": (0.16, 0.17)},
+              6: {"chips": [(-131.0, 3.5, 3.4)], "crest": (0.2, 0.24)},
+              9: {"chips": [(-99.0, 4.0, 3.6), (-63.0, 3.0, 2.9)], "crest": (0.18, 0.19)}})
     for (joint, colour), g in strata.items():
         rig.part(joint, g, colour, outline=0)
     crag = Geo()

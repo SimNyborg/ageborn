@@ -265,7 +265,9 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
   clear lit top and dark underside, plain turret boxes (45 lu to either side of a mount and 75 lu up). Rows of small
   stones read as stitching or dashes (the part 1 review's S2); long bands that follow each boulder's face read as
   strata (`kit_wa.strata`, shared by the Stone base and the Frost Cave: cast on the band's own boulder, so a boulder in
-  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change). A `rock()`
+  front hides it; raised along the view ray, so the silhouette and the skins' footprint test cannot change; part 2's
+  job 2 added an opt-in `lips` spec: chips that bite V notches into a few lit lips and a lip weight that varies along
+  the band, so at desktop scale the bands read as chipped ledges, not as drawn lines of one weight). A `rock()`
   bmesh has zero normals until `normal_update()` and is wound inward until `Geo.mesh()`: take ray-hit facing as
   `abs(n . view)` after an update.
 - *Large surfaces take no material kind* on a base or a skin (rock, bark, hide, sand, marble, team cloth): at 1.025
@@ -273,9 +275,11 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
 - *Birds read as birds head-on.* A side view with a fan tail and a fin-like wing reads as a fish at sky scale (10-40
   px). `fauna.bird_v` is the gull-wing "M" seen from the front: an oval body and head, each wing an arm and a pointed
   hand a step darker, five flap frames in the scenes' frame order (up in a V, mid stroke, down, mid stroke, glide). The
-  code flocks (`bd.bird.f0`-`f5` in `src/visuals/backdrops/silhouettes.ts`) take the same shape. They fly 420-520 lu
-  up: a phone's battle view shows about 275 lu of sky and a desktop's about 500 (its top 95 under the HUD's top bar),
-  so check them on the capture page with a base framing 1,400 lu wide (no HUD, the ground at 78%: about 610 lu).
+  code flocks (`bd.bird.f0`-`f5` in `src/visuals/backdrops/silhouettes.ts`) take the same shape. They fly 312-418 lu
+  up (`extraAmbient` in `src/visuals/backdrops/lighting.ts`; 100 lu lower since the part 2 review): a desktop's battle
+  view reaches about 500 lu up (its top 95 under the HUD's top bar), so they fly under the bar, while a phone's view
+  ends about 317 lu up, so a phone shows only the scenes' own birds. Check them in a Quick Battle on a desktop, or on
+  the capture page with a base framing 1,400 lu wide (no HUD, the ground at 78%: about 610 lu).
 - *Turret footings* take a clear value step from the base rock (dressed stone on a dark sill, darker bark).
 - *The floors were built from war machines* and reward fine texture: a base that reads well in broad shapes may sit
   under them, and the reviewer judges it by the rubric.

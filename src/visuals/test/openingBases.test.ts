@@ -323,6 +323,99 @@ describe('age world sheets load outside Pixi\'s image workers', () => {
     expect(w2.isFailed('art/bases/gunpowder.json')).toBe(true);
   });
 
+  it('W4 review S2-1: tells when all of a sheet\'s bytes are in (its JSON read, its image\'s body in), before the decode and the parse', async () => {
+    // the page's fetch and decode, each step let go of by the test
+    vi.stubGlobal('document', {});
+    vi.stubGlobal('ImageBitmap', FakeBitmap);
+    const steps = new Map<string, () => void>();
+    const step = (k: string): Promise<void> => new Promise<void>((r) => steps.set(k, r));
+    const go = async (k: string): Promise<void> => {
+      for (let i = 0; i < 50 && !steps.has(k); i++) await Promise.resolve();
+      const next = steps.get(k);
+      expect(next, k).toBeDefined();
+      steps.delete(k);
+      next!();
+      await settle(20);
+    };
+    let sheet: unknown = SHEET;
+    vi.stubGlobal('fetch', async (url: string) => {
+      const name = url.slice(url.lastIndexOf('/') + 1);
+      return url.endsWith('.json')
+        ? { ok: true, json: async () => (await step(`json ${name}`), structuredClone(sheet)) }
+        : { ok: true, blob: async () => (await step(`png ${name}`), new Blob([name])) };
+    });
+    vi.stubGlobal('createImageBitmap', async (b: Blob) => (await step(`decode ${await b.text()}`), new FakeBitmap(64, 32)));
+    const w = new WorldAtlas((s) => `/ageborn/${s}`);
+    const src = 'art/bases/medieval.json';
+    expect(w.bytesIn(src)).toBe(false);
+    expect(w.arrival(src)).toBeNull();
+    const loading = w.ensure(src);
+    let arrived = false;
+    void w.arrival(src)!.then(() => (arrived = true));
+    await settle(20);
+    expect(w.bytesIn(src)).toBe(false);
+    // the image's body in first: the JSON is still on the network
+    await go('png medieval.png');
+    expect(w.bytesIn(src)).toBe(false);
+    expect(arrived).toBe(false);
+    // the JSON read: every byte is in, though the image is not decoded yet
+    await go('json medieval.json');
+    expect(w.bytesIn(src)).toBe(true);
+    expect(arrived).toBe(true);
+    // decoded and parsed: the sheet is in
+    await go('decode medieval.png');
+    expect(await loading).not.toBeNull();
+    expect(w.bytesIn(src)).toBe(true);
+    expect(w.arrival(src)).toBeNull();
+    // a sheet naming another image: the early guess's body does not count, the named image's does
+    const other = structuredClone(SHEET);
+    other.meta.image = 'gunpowder_v2.png';
+    sheet = other;
+    const src2 = 'art/bases/gunpowder.json';
+    const loading2 = w.ensure(src2);
+    await go('png gunpowder.png');
+    await go('json gunpowder.json');
+    expect(w.bytesIn(src2)).toBe(false);
+    await go('png gunpowder_v2.png');
+    expect(w.bytesIn(src2)).toBe(true);
+    await go('decode gunpowder_v2.png');
+    expect(await loading2).not.toBeNull();
+    // a failing image: the arrival settles with the load, and its bytes never count as in
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.stubGlobal('fetch', async (url: string) => (url.endsWith('.json') ? { ok: true, json: async () => structuredClone(SHEET) } : { ok: false, status: 404, statusText: 'Not Found' }));
+    const src3 = 'art/bases/modern.json';
+    const lost = w.ensure(src3);
+    const arrival3 = w.arrival(src3)!;
+    expect(await lost).toBeNull();
+    await arrival3;
+    expect(w.bytesIn(src3)).toBe(false);
+  });
+
+  it('W4 review S2-1: the provider says whether an opening base sheet\'s bytes are in (none to wait for: no)', async () => {
+    const art = createArtProvider({ warn: () => {}, unitSheets: 'match' });
+    let arrive: () => void = () => undefined;
+    let land: () => void = () => undefined;
+    const landed = new Promise<void>((r) => (land = r));
+    (art.atlas.world as unknown as { load: WorldLoader }).load = (url, hooks) => {
+      if (!url.endsWith('art/bases/medieval.json')) return Promise.resolve(worldSheet());
+      arrive = () => hooks?.arrived?.();
+      return landed.then(worldSheet);
+    };
+    expect(art.baseSheetArrived('medieval')).toBe(false);
+    const ready = art.baseSheetReady('medieval');
+    expect(ready).not.toBeNull();
+    await settle();
+    expect(art.baseSheetArrived('medieval')).toBe(false);
+    arrive();
+    expect(art.baseSheetArrived('medieval')).toBe(true);
+    land();
+    await ready;
+    expect(art.baseSheetArrived('medieval')).toBe(true);
+    expect(art.baseSheetReady('medieval')).toBeNull();
+    // a forced tier other than the sheets waits for no base sheet
+    expect(createArtProvider({ warn: () => {}, force: 'procedural' }).baseSheetArrived('medieval')).toBe(false);
+  });
+
   it('a sheet image resolves next to its JSON, as Pixi resolves it', () => {
     expect(sheetImageUrl('/ageborn/art/bases/medieval.json', 'medieval.png')).toBe('/ageborn/art/bases/medieval.png');
     expect(sheetImageUrl('/ageborn/art/turrets/stone/a.hd.json?v=2', 'a.hd.png')).toBe('/ageborn/art/turrets/stone/a.hd.png');
