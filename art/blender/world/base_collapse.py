@@ -1773,9 +1773,10 @@ def skin_kit_module(skin):
     mod = _kit_namespace(age, f"{skin}_kit", f"{skin}.collapse", build, f"base.{age}@{skin}.collapse", f"{skin} collapse kit")
     mod.EXTRA_META["skin"] = skin
     mod.SKIN = skin
-    if skin in WA_KIT_KINDS or skin in WB_KIT_KINDS:
+    if skin in WA_KIT_KINDS or skin in WB_KIT_KINDS or skin in WC_KIT_KINDS:
         # world wave A part 2: the Stone and Bronze skins' kits take the detail standard with their models (world wave
-        # B: the Medieval and Gunpowder skins' kits too, WB_KIT_KINDS)
+        # B: the Medieval and Gunpowder skins' kits too, WB_KIT_KINDS; world wave C: the Industrial and Modern skins'
+        # kits, WC_KIT_KINDS)
         from world import kit_wa as KW
         from world import look_world as LW
         # (the world items' shading: the bases' stronger core shadow turns the moss's shadow tone into the colour
@@ -1783,7 +1784,8 @@ def skin_kit_module(skin):
         # (the Ziggurat's gold bits take no core shadow: darkened in linear light, the gold's sRGB saturation rose past
         # the colour rule's 40% on the small gold piece)
         shade = dict(KW.SHADE_WORLD, core=0.0) if skin == "gilded_ziggurat" else KW.SHADE_WORLD
-        LW.opt_in(mod, (WA_KIT_KINDS.get(skin) or WB_KIT_KINDS[skin])(c), highlight=1.6, shade=shade)
+        LW.opt_in(mod, (WA_KIT_KINDS.get(skin) or WB_KIT_KINDS.get(skin) or WC_KIT_KINDS[skin])(c), highlight=1.6,
+                  shade=shade)
         # the kits keep their own lighter line (render_collapse: 1.9 px, fill x 0.5, value <= 0.45) with v4's inner
         # cover, as the decorations keep theirs: v4's wider, darker line added the moss's dark green to the colour
         # rule's yellow band on the small pieces and grew the sheet
@@ -1827,6 +1829,23 @@ WB_KIT_KINDS = {
     # (the Rose Keep, the Windmill Redoubt and the Galleon Bastion keep their shipped kits: with the kits' shared finish
     # the Rose Keep's bloom piece and the Galleon's gilded chest broke the colour rule once encoded, and the Windmill's
     # sail piece lost 7.9 points of team share)
+}
+
+# world wave C: the material kinds of the Industrial and Modern skins' kits (their stone, brick, slate, sand, adobe,
+# concrete and snow take none, as on the skins; the depot's red as an accent), from each kit's palette
+WC_KIT_KINDS = {
+    "rail_depot": lambda c: {c["iron"]: "iron", c["iron_lt"]: "iron", c["iron_dk"]: "iron", c["armor"]: "iron",
+                             c["coal"]: "iron", c["red"]: "bronze"},
+    "clocktower_works": lambda c: {c["iron"]: "iron", c["iron_lt"]: "iron", c["iron_dk"]: "iron", c["brass"]: "bronze",
+                                   c["brass_dk"]: "bronze"},
+    "desert_bunker": lambda c: {c["wood"]: "wood", c["wood_dk"]: "wood", c["olive"]: "iron", c["steel"]: "iron",
+                                c["bag"]: "cloth", c["frond"]: "fur", c["frond_lt"]: "fur"},
+    "jungle_outpost": lambda c: {c["leaf"]: "fur", c["leaf_lt"]: "fur", c["leaf_dk"]: "fur", c["moss"]: "fur",
+                                 c["bamboo"]: "wood", c["bamboo_dk"]: "wood"},
+    "arctic_radar_station": lambda c: {c["ice"]: "glass", c["ice_lt"]: "glass", c["crys"]: "glass", c["crys_dk"]: "glass",
+                                       c["steel"]: "iron"},
+    # (the Copper Foundry's kit keeps its shipped look: lifted, its polished copper piece rose 5.7 points over the
+    # colour rule's share; the kit shows only while the base falls)
 }
 
 

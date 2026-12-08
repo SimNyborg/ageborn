@@ -5,6 +5,9 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 
 ## State (kept current; read this first after a restart)
 
+- **Job 3** (brief `docs/art-round/runtime-3.md`: Pause works during the art wait, a fast Restart, the boot spec)
+  started 2026-12-08 17:05 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` e365c9f. Scratch `S/runtime/j3/`.
+  Section "Job 3" at the end holds the state of the work.
 - **Job 2** (brief `docs/art-round/runtime-2.md`: S2-1, no stand-in flash at a slow opening, and three nits) started
   2026-12-08 13:53 UTC by a new RUNTIME agent, on `runtime` = `main-ipy06f` 2097dbd. Scratch `S/runtime/j2/` (`bin/`:
   `fix3.mjs` = the reviewer's `fix2c.mjs` plus the base sheet's loader stages, resource timings and long frames on the
@@ -192,10 +195,10 @@ nits 1, 2 and 4; nit 3, the Ion Ranger's and Pulse Trooper's attack_b, is art an
 
 ### State
 
-- 15:15 UTC: S2-1 done and measured (46f21dd: the bound run by the view's frames); nits 1 and 3 done and measured,
-  nit 2 measured and dropped (below). Next: the stress batch S (head against the frame build `dist-s21f`: CPU 6x phone,
-  desktop, and the forced runs again; queued behind REVIEW's capture batch, to about 15:42), then the e2e specs and the
-  full unit suite on the final tree.
+- 17:05 UTC: **job 2 done.** S2-1 done and measured (46f21dd: the bound run by the view's frames); nits 1 and 3 done
+  and measured (e25b5ca), nit 2 measured and dropped; the stress batch, the forced runs on the frame build, the unit
+  suites and the e2e specs run (below). One e2e step fails on the head build as well (boot.spec, below): reported to the
+  orchestrator, not job 2's.
 - Evidence: runs `S/runtime/j2/fix/<format>_<vp>_<build>[_shots|_cast]_<name>/` (`summary.json`, `samples.json`,
   `ld.json` the loader stages and resource timings, `loaf.json` long frames, `cast/` screencast frames); tables by
   `S/runtime/j2/bin/table.py`, `accept.py`, `timeline.py` (run with `.venv-blender/bin/python -I` for the casts); boards
@@ -336,3 +339,57 @@ countdown and clock as before (24.08 / 26.48 against 23.76 / 26.25).
   4383 tests pass (on the S2-1 tree); the full suite 349 files, 8373 tests pass, but for `src/sim/test/perf.test.ts`
   timing out at a load average of 18 (two Blender renders and a capture batch beside it), which passes alone. Typecheck
   and lint clean.
+- e2e, under the e2e lock (`S/runtime/j2/bin/run-e2e.sh`: a production build of 51ef90a's tree previewed on 8173,
+  Chromium at `/opt/pw-browsers/chromium`, 2 workers): memory, onboarding, modes, live, flows, boot and forts specs,
+  35 of 36 pass; the memory spec's wars peak at 435-464 MB (job 1: 435-458), no unit, turret or base stand-in. The one
+  failure, boot.spec "the Quick Battle dev route starts a Short War vs an AI-labeled General", fails the same way on
+  the head build before job 2 (2097dbd: 4 of 4 runs, and 4 of 4 on this branch; job 1's run at d8739c2 passed it):
+  after Restart the test clicks Pause 0.9 s later, while the restarted battle still waits for its decks' unit sheets
+  (the old battle's hold let them go; the art wait took about 2 s in `S/runtime/j2/bin/restartprobe.mjs`,
+  `logs/restartprobe-head.json`), and the session ignores a pause before it runs, so `quit` never shows. A race in the
+  test step (or a Pause that does nothing during the art wait), outside RUNTIME's files: for the orchestrator.
+
+## Job 3: Pause works during the art wait, a fast Restart, the boot spec
+
+Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not committed).
+
+### State
+
+- 17:20 UTC: item 1 (Pause during the art wait) done with its unit tests; items 2 (Restart) and 3 (the e2e specs) next.
+
+### 1. Pause works during the art wait
+
+The finding was a dead button: while a battle waits for its decks' unit sheets (G7, up to `ART_WAIT_MS` = 15 s on a slow
+link) its HUD is up, and the session ignored a pause before it ran (`BattleSessionImpl.pause` only paused a `running`
+session). The HUD even showed the Play icon ("Resume") then, as its model read every status but `running` as paused.
+
+- **The session** (`src/app/session.ts`): a player's pause in `ready` (before the start) takes effect at once: status
+  `paused` (reason `player`), so the pause menu opens. `start` honours it: the session is marked started and stays
+  paused (no platform `gameplayStart` until it runs); Resume then runs it. Resume before the start goes back to `ready`,
+  and the start runs it as usual. A hidden tab or a system pause before the start changes nothing (`start` already
+  pauses a battle that starts hidden). The state machine: `ready` ⇄ `paused` before the start, then `ready`/`paused` →
+  `running` ⇄ `paused` → `ended` → `disposed`, with one `started` flag; nothing else changed (ticks, commands, the
+  replay: a paused session runs no tick and takes no command, as before).
+- **The HUD's button** reads Pause while the clock waits to start (the art wait, the countdown) and Resume once paused:
+  the session's HUD model counts `ready` as not paused (it counted it as paused, so the button showed Play then).
+- **The controller** (`src/app/controller.ts`): `pauseBattle` is the player's pause for the battle on screen (the HUD's
+  button and P through `BattleScreen`, the back button through `MetaHost`, which did nothing before the battle ran):
+  during "3-2-1" the countdown ends and the battle starts paused (as before); during the art wait the pause holds the
+  start. When the art lands on a held battle it starts paused, without its countdown (Resume runs it at once, as after a
+  pause during the countdown). `retreat` is the player's Retreat (the app's pause card, WP9's Pause overlay, the live
+  menu): a battle that has not started (art wait or countdown) starts now, so the Retreat lands on its first tick
+  instead of being dropped (it was: `issue` ignores a session that is not running).
+- **Restart and Quit** from the menu during the wait work as over a running battle (they dispose the battle).
+- **A live (Ranked) match** keeps its rule: no pause, ever. Before the start the player's pause (the back button; P and
+  the HUD's menu button open the live menu in the HUD itself) asks for the menu (`pauseAsks`), the clock is not held,
+  and the countdown runs on (`pauseBattle` skips no countdown for a live match). The live menu's Retreat before the
+  start starts the match and retreats at once (it did nothing). The opponent's persona runs on the session's frames as
+  before.
+- Tests, fail before and pass after (12 of 12 failed on the old app code): `src/app/test/session.test.ts` (the held
+  pause, the start keeping it, Resume before and after the start, the platform calls, the HUD's paused flag),
+  `liveSession.test.ts` (before the start the pause asks for the menu and the match starts on time),
+  `controller.test.ts` (the art lands on a held battle: started paused, no countdown; Resume during the wait: the
+  countdown then; Retreat during the wait and during the countdown; Restart and Quit), `metaUi.test.ts` (WP9's Pause
+  overlay opens at once during the wait, Resume closes it, its Retreat ends the battle at once), and the new
+  `battleScreen.test.tsx` (the app's battle screen with the real HUD in the tiny DOM: the button reads Pause, the tap
+  opens the card with Resume, Retreat, Restart and Quit, the button then reads Resume, each action works).

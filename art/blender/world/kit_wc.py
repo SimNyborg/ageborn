@@ -18,7 +18,7 @@ from ageborn_art import kit_modern as KM
 from ageborn_art import look
 from ageborn_art.geometry import Geo
 
-from world.common import TURRET_YAW, box, cyl
+from world.common import TURRET_YAW, box, cyl, rock
 
 # the Industrial works palette (turrets_industrial, base_industrial)
 BRICK = "#8A6A63"
@@ -267,3 +267,71 @@ def sandbags_tied(rig, joint, r=17.0, rows=2, z0=3.0, arc=(0.1, 0.9), n=7, color
     if team_top:
         rig.part(joint, gt, team=True, outline=0.5)
         look.team_part(rig, joint, gtd, outline=0.5)
+
+
+# ------------------------------------------------------------------------ the forts' second pass (world wave C)
+STONE = "#A8A194"           # a stone bedded in a fort's bank or round its footings (the Trench Parapet's)
+GRASS = "#7E9654"           # wave A's fort grass (forts_stone.GRASS): weeds on the banks and round the footings
+TIP = "#CDB48E"             # fresh-split wood: a snapped plank's splintered top (light on the dark timber)
+SAND = "#D3C7A3"            # dry sand running from a split bag (a step lighter than the lit bags)
+
+
+def weeds_geo(tufts, h=4.4, seed=0, g=None):
+    """Weed tufts, the world's fort grass (wave A's forts carry it in their banks; a green accent on the brown bank
+    that reads at 50 px): three tapered blades each, fanned along x (the forts' yaws of -12 to -38 degrees put world x
+    mostly across the screen), leaning a little toward the camera (-y). `tufts` = [(x, y, z[, size])]; z is the
+    blades' root (set it a little into the bank)."""
+    g = g or Geo()
+    rnd = random.Random(seed)
+    for t in tufts:
+        x, y, z = t[:3]
+        s = t[3] if len(t) > 3 else 1.0
+        for j in range(3):
+            a = math.radians((j - 1) * 28 + rnd.uniform(-7, 7))
+            hh = h * s * (1.15 if j == 1 else 0.85) * rnd.uniform(0.92, 1.08)
+            x0 = x + (j - 1) * 1.1 * s
+            g.capsule((x0, y, z), (x0 + hh * math.sin(a), y - 0.7 * s, z + hh * math.cos(a)), 0.85 * s, 0.4 * s)
+    return g
+
+
+def stones_geo(stones, seed=0, g=None):
+    """Stones bedded in a bank or round a footing (wave A's forts): [(x, y, z, r)], lumpy and a little flat."""
+    g = g or Geo()
+    for k, (x, y, z, r) in enumerate(stones):
+        rock(g, (x, y, z), (r, r * 1.2, r * 0.8), seed=seed + k, jag=0.18, p=2.6, cuts=3)
+    return g
+
+
+def spill_geo(top, foot, w=(0.6, 2.6), depth=0.9, g=None):
+    """Sand running out of a split bag (a crumble stage's break, not only a fall): a fan from `top` (the split) down
+    to `foot`, narrow at the split and spreading as it falls (half-widths w along y, top and foot), lying on the face
+    it runs down. The heap it makes on the ground is `heap_geo`."""
+    g = g or Geo()
+    dx, dz = foot[0] - top[0], top[2] - foot[2]
+    half = math.hypot(dx, dz) / 2
+    c = ((top[0] + foot[0]) / 2, (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2)
+    g.blob(c, (depth, w[1], half), p=2.0, rot=(0, math.degrees(math.atan2(-dx, dz)), 0), taper=(1.0, w[0] / w[1]))
+    return g
+
+
+def heap_geo(c, r, g=None):
+    """A heap of spilled sand on the ground: a low dome (centre c, radii r)."""
+    g = g or Geo()
+    g.blob(c, r, p=2.0)
+    return g
+
+
+def splinters_geo(x, y, z, w=2.6, n=3, seed=0, axis="y", g=None):
+    """A snapped plank's or post's top: `n` short tapered splinters standing on the break at (x, y, z), spread `w`
+    along `axis` (the board's width), the middle one tallest."""
+    g = g or Geo()
+    rnd = random.Random(seed)
+    for k in range(n):
+        u = (k - (n - 1) / 2) * (2 * w / max(1, n)) * 0.8
+        hh = (3.2 if k == n // 2 else 2.1) * rnd.uniform(0.85, 1.15)
+        lean = rnd.uniform(-0.5, 0.5)
+        if axis == "y":
+            g.capsule((x, y + u, z - 0.4), (x + lean * 0.4, y + u + lean, z + hh), 0.85, 0.2)
+        else:
+            g.capsule((x + u, y, z - 0.4), (x + u + lean, y + lean * 0.4, z + hh), 0.85, 0.2)
+    return g

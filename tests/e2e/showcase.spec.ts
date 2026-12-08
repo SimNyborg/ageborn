@@ -15,10 +15,30 @@ async function openCard(page: Page, card: string, vp: string, state = 'mid'): Pr
   await expect(page.locator('[data-testid="card-stage"]').first()).toHaveAttribute('data-live', 'true', { timeout: 30_000 });
 }
 
+/**
+ * Waits for the page's finite animations to end (at most 3 s). The card detail opens with eased transforms, and a
+ * box measured in their last frames is scaled by a hair: CI once measured the 44 px Next button at 43.99999237 px
+ * (a scale of 0.99999983), which failed the 44 px touch-target check without anything being wrong.
+ */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]),
+  );
+}
+
 for (const vp of VIEWPORTS) {
   test(`the live stage and its controls fit at ${vp}`, async ({ page }) => {
     await openCard(page, 'bonker', vp);
     await expect(page.getByTestId('showcase-canvas')).toHaveCount(1);
+    await settle(page);
     const stage = (await page.locator('[data-testid="card-stage"]').first().boundingBox())!;
     const card = (await page.locator('.cd-stage__card').first().boundingBox())!;
     for (const id of ['showcase-next', 'showcase-play']) {
