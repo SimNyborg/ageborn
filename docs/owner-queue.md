@@ -83,3 +83,13 @@
 - 2026-11-10: live on `main` (4a87933, Pages 23:07 UTC; CI green in Chromium, WebKit, the iPhone profile and Firefox): art round W3 (items 47 and 46 for every Industrial and Modern troop and their 8 skins; item 40's visible damage; item 44's aimed clips; item 38's B1′ fix for the Steam Golem) and the W2 review's fixes. The W3 art gate passed (Modern 3.79, Industrial 3.78). In progress: art round W4 (Future and Cosmic) and world wave A (the world of Stone and Bronze). Waiting on the owner: items 51/52 (three questions) and 53 (the ElevenLabs plan).
 - 2026-11-17: live on `main` (9183c2c, Pages 22:38 UTC; CI green in Chromium, WebKit, the iPhone profile and Firefox): art round W4 (items 47, 46, 40 and 44 for every Future and Cosmic troop and their 8 skins; every troop and skin in the game is now at the detail standard) and world wave A part 1 (every Stone and Bronze turret, fort and base). The W4 gate passed at 3.78 over 51 items, and world part 1 at 3.54 over 28 items. Waiting on the owner: items 51/52 (three questions), 53 (the ElevenLabs plan) and the world HD tier (sharper bases and starter turrets for about 8-20 MB more per battle).
 - 2026-12-06: after two idle stretches (2026-11-18 to 12-04, then 12-04 to 12-06) and a replaced container that took world part 2 with it (about a day of agent work, never pushed), the owner's rule is to push more often. Briefs and reports now live in `docs/art-round/`, and every milestone and at least every hour of work is pushed. Running: REVIEW (W4's fixes and two runtime fixes), WORLD-A (Stone and Bronze part 2, redone) and WORLD-B (Medieval and Gunpowder). Item 53's quick fix is in `main-ipy06f`: the music plays 5 dB quieter (music bus trim 0.55 to 0.31); the new music and effects wait on the owner's ElevenLabs answer.
+- 2026-12-08: live on `main` (d8594c5, Pages 2026-12-08; CI green in every project):
+  - world wave A part 2 (Stone and Bronze: the 24 decorations, six base skins, the scene birds and flocks, the Stone base's strata), with a recorded exception for the decorations' mean (3.40 against 3.5);
+  - world wave B's first four items (the Medieval Keep and its starter turrets and wall);
+  - the aim and opening fixes;
+  - the music 5 dB quieter (item 53's quick fix).
+
+  Waiting on the owner:
+  - items 53/54: reconnect ElevenLabs, and the credits;
+  - items 51/52;
+  - the world HD tier.
