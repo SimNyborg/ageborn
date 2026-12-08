@@ -14,7 +14,8 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch 
 | The design, single source of truth | `docs/DESIGN.md` A18.17 (and A2.6, A2.7, A16.17, A18.2, A18.12, B3, B15.3) | 8ee0b2c |
 | The drop-1 contracts (types only, no behaviour change) | `src/contracts/{content,sim,events,observation}.ts` | 8ee0b2c |
 | A no-op mapping of the new events (so the exhaustive switch compiles) | `src/render/eventMapper.ts` | 8ee0b2c |
-| This plan and one brief per track | `docs/signatures/` | this commit |
+| This plan and one brief per track | `docs/signatures/` | 2a2a8ac |
+| SIM M1: the formation pass, Momentum, Cover (the coverage rule), Hardened, Shatter, Shove, with their events | `src/sim/**` (see `reports/lead.md`) | c14c9f0 to 3c34b18 |
 
 ## 2. Rules for every track
 
