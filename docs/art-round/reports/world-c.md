@@ -205,11 +205,87 @@ look):
 | Forward Base | 0.854 / 0.925 | 0.00 | 20.02 / 19.73 | - | 0.164 / 4.64 / 0.632 / 0.107 (0.314 / 3.41 / 0.480 / 0.040) |
 | Minefield | 1.000 / 0.881 | 0.00 | 24.53 / 16.03 | - | 0.259 / 4.03 / 0.445 / 0.077 (0.488 / 1.95 / 0.304 / 0.024) |
 | Rifle Depot | 0.955 / 0.907 | 0.30 | 18.96 / 19.06 (tolerance 0.3) | - | 0.225 / 3.89 / 0.521 / 0.082 (0.364 / 2.89 / 0.419 / 0.035) |
+| Searchlight Sniper | 0.993 | 0.25 | 36.35 / 36.21 | rule 0.0% | 0.132 / 4.65 / 0.538 / 0.054 (0.300 / 3.45 / 0.440 / 0.031) |
+| Wire Snare | 1.000 / 0.875 | 0.00 | 30.07 / 30.28 (tolerance 0.3) | - | 0.200 / 4.77 / 0.536 / 0.100 (0.368 / 2.59 / 0.376 / 0.030) |
 
-The Searchlight Sniper and the Wire Snare are in their last render (t11). Forts show their HD sheet's metrics; the
+Forts show their HD sheet's metrics; the
 Minefield's visible team rose 8.5 points (its tape, 2.7 lu tall now, was mostly eaten by the line when shipped).
-Runs: `S/world-c/render/t5`-`t10`, `f5`, `mo1`, `mo2`; boards `S/world-c/boards/` (`t6_pair.png`, `f_ind3.png`,
+Runs: `S/world-c/render/t5`-`t13`, `f5`, `mo1`, `mo2`; boards `S/world-c/boards/` (`t6_pair.png`, `f_ind3.png`,
 `f5_pass3.png`, `mo1_*.png`, `mo2_*.png`, `mo2_base_x2.png`).
+
+## Milestone 4: the six Industrial and Modern base skins
+
+Each opted in at the end of its script (`base_skins_industrial.py`, `base_skins_modern.py`) with the age bases' light
+structure (a lit top, a dark core shadow) and the finish highlight at 1.6 (the Arctic Radar Station at 1.4 with the
+top rim's team white at 0.08, as WORLD-B's Snowy Keep: at 1.6 and 0.3 its bands' upper edges left the team mask). The
+large surfaces take no kind (stone, brick, slate, verdigris, weathered copper, sand, adobe, concrete, snow, the
+radome); the small parts take theirs (iron, timber, sacks; polished copper, brass and the depot's red buffer beam as
+accents that keep their colour). One targeted fix each, from the audit's notes and the reviews' lessons:
+
+- **Copper Foundry:** the pale ashlar in long, thin, crisp-cornered blocks with soft joints and no highlight
+  (`kit_wc.ashlar_wc`), a darker dado under the lit wall, in place of short rounded blocks outlined one by one (a wall
+  of pale pills; a first try with deep rounded long blocks read as rows of planks); the sign in two tones with two
+  cogs in place of a row of cream dots, clear of the lane-side mount's box.
+- **Rail Depot:** the roundhouse front in brick tone groups (a lit upper wall over a stone string course, lit brick
+  pilasters at the corners, a corbelled band in two steps under the cornice) in place of course lines every 8 lu
+  (stripes) and quoins of alternating stone blocks (dashes).
+- **Clocktower Works:** the tower calm and built (lit brick pilasters at its corners, a recessed panel a step darker
+  framing each window, a stone string course between the stages) in place of stone quoins in alternating blocks, course
+  lines and a scatter of single bricks; the hall in tone groups (a dark dado under a stone sill, lit pilasters); the
+  chimneys plain between their iron bands with a lit course under the sooty crown.
+- **Desert Bunker:** three places where the render has fallen away from the watchtower and shows mud bricks (a darker
+  recess with two or three courses of lighter bricks, all outside the turret boxes) in place of nine small pale render
+  patches (blobs).
+- **Jungle Outpost and Arctic Radar Station:** the casemates cast in formwork panels whose seams are soft value steps
+  (`kit_wc.formwork_wc`; a darker damp foot on the jungle's) in place of thin seam lines every 18 lu; the arctic's team
+  bands framed by cast ledges (1.2 lu taller than shipped) in place of thin pale lines.
+
+| Skin | Sheet (KB, px vs shipped) | Visible team % | Orange crumble 0 / 3 (shipped) | Rest metrics (shipped) |
+|---|---|---|---|---|
+| Copper Foundry | 46.6, 0.982 | 7.07 / 7.01 | 3.67 / 4.29 (4.50 / 4.94) | 0.205 / 4.09 / 0.451 / 0.022 (0.261 / 3.84 / 0.385 / 0.010) |
+| Rail Depot | 64.5, 0.893 | 10.24 / 10.18 | 0.66 / 1.58 (0.74 / 1.52) | 0.285 / 3.28 / 0.409 / 0.031 (0.329 / 3.33 / 0.342 / 0.011) |
+| Clocktower Works | 42.3, 1.000 | 6.79 / 6.77 | 0.00 / 0.43 (0.00 / 0.46) | 0.380 / 2.76 / 0.330 / 0.015 (0.317 / 3.28 / 0.307 / 0.006) |
+| Desert Bunker | 47.1, 0.918 | 8.19 / 8.31 | 0.05 / 1.08 (0.02 / 1.11) | 0.260 / 3.51 / 0.441 / 0.014 (0.345 / 3.21 / 0.356 / 0.005) |
+| Jungle Outpost | 70.0, 0.821 | 6.24 / 6.32 | 0.12 / 0.63 (0.13 / 0.68) | 0.307 / 3.18 / 0.408 / 0.012 (0.368 / 2.99 / 0.321 / 0.003) |
+| Arctic Radar Station | 58.5, 0.840 | 9.75 / 9.56 | 0.42 / 0.81 (0.40 / 0.80) | 0.335 / 2.88 / 0.401 / 0.016 (0.411 / 2.61 / 0.286 / 0.005) |
+
+All six pass `look_world` (team within the bases' tolerances, orange, pixels); every sheet is under the 100 KB budget.
+The Clocktower Works' micro fell (3.28 to 2.76): its shipped quoins, course lines and single bricks were all small
+gradients; the reviewer judges it by the rubric (calm, not plain).
+
+**Kits** (`base_collapse.WC_KIT_KINDS`, the exact diff at `S/world-c/wc_kit_kinds.diff`, waiting for the
+orchestrator's approval; rendered from a snapshot overlay only): the Rail Depot's, Clocktower Works', Desert
+Bunker's, Jungle Outpost's and Arctic Radar Station's kits pass (pixels 0.88-0.95); the Copper Foundry's keeps its
+shipped look (lifted, its polished copper piece rose 5.7 points over the colour rule's share). Proof that the other
+kits are untouched: the Mossy Den's (wave A) and the Rose Keep's (wave B) kits render byte for byte identical with and
+without the change, PNG and JSON (`S/world-c/render/kp0` and `kp1`).
+
+## Milestone 5: the scenes
+
+All five re-rendered with `backdrop.py --no-install` and installed by copying each scene's work folder (as the
+script's own install does); `scenes/checks.json` rewritten by `sizes.py --write` with every other scene's entry kept
+byte for byte. The renders are deterministic: every layer I did not touch came out byte identical to the shipped one.
+
+- **The gull-wing scene bird** (`fauna.bird_v`, WORLD-A's) in place of the side-view birds: Viaduct Gorge's hawks
+  (brown, 32 lu span), Zeppelin Docks' gulls (white with dark tips), Modern's classic pigeons, Desert Airbase's vultures
+  and Monsoon River's birds (only the props atlases and thumbnails change).
+- **Modern's classic skyline** in three depth bands with value steps: the back row 30% taller and hazed toward the sky
+  (0.52), the middle row half hazed, the quay row and the fill along it in dark brick and slate with no haze; the Art
+  Deco tower a dark landmark (slate grey with lit windows, 92 lu) in place of an even pale wall of towers.
+- **Desert Airbase's mesas** on the kit's irregular butte plan with one straight battered cliff, a cap rock with a lit
+  lip and a few uneven erosion flutes (a soft gully beside a lit rib), faint strata lines and the talus cone, in place
+  of stepped drums (cake tiers); the distant back strip's mesas take no flutes (hazed, thin gullies read as a fringe).
+
+| Scene | Total (KB of 110) | far / mid / back / props / thumb (KB) | Colour rule |
+|---|---|---|---|
+| Viaduct Gorge | 96.3 | 31.9 / 45.7 / 7.2 / 4.0 / 5.7 | 0.03% |
+| Zeppelin Docks | 73.6 | 32.2 / 28.0 / 4.4 / 2.5 / 4.7 | 0 |
+| Modern classic | 93.9 | 36.5 / 43.4 / 3.3 / 3.2 / 4.9 | 0 |
+| Desert Airbase | (re-rendering: fewer, softer flutes) | | |
+| Monsoon River | 99.6 | 35.1 / 46.4 / 4.0 / 5.6 / 6.4 | 0 |
+
+No frame-time run: the scenes keep their layer count and their props' frame count, the strips are pre-rendered
+images, and only the birds' atlas frames changed.
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
