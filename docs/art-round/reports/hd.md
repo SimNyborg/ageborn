@@ -6,15 +6,21 @@
 
 ## State (read this first after a restart)
 
-- **Done (uncommitted at the time of writing, then WIP-committed):** the pipeline (`render_hd.py`, `look_world.check_hd`,
-  `render_world.install` installs the HD pair with every new render), the runtime's world atlas, turret and base views,
-  the collapse's mask sheet, the atlas wiring, the memory kind `worldHd`, the tests (`src/visuals/test/worldHd.test.ts`).
-- **Waiting:** the orchestrator's yes for the provider.ts diff (asked 21:08 UTC: the governor counts the world HD sheets,
-  decorations load their HD sheets, `sheetPlan().worldHd`).
-- **Running:** the memory e2e "before" on b74a86e (`S/hd/bin/e2e_lock.sh` -> `S/hd/bin/run-mem.sh before 8182`, log
-  `S/hd/logs/e2e-before.log` and `S/hd/logs/mem-before-*.log`), queued behind RUNTIME's quiet lock.
-- **Next:** install the 65 HD sheets proven from earlier renders (`render_hd.py from`), render the other 39 items
-  (`render_hd.py render` through `blender_run.sh HD`), regenerate `worldHdSheets.gen.ts`, measure after, captures.
+- **Done:** the pipeline (`render_hd.py`, `look_world.check_hd`, `render_world.install` installs the HD pair with every
+  new render); 69 of the 104 world items have a proven, installed HD sheet (24 decorations, the bases of stone, bronze,
+  gunpowder, medieval, industrial, modern and cosmic, 14 base skins, 26 turrets); the runtime (world atlas holds and
+  landing, turret and base views with the cross-fade and the drop-back, the collapse's mask sheet, the atlas wiring, the
+  memory kind `worldHd`, the governor's room `WORLD_HD_ROOM_BYTES` and `unitSheetBudget`); the tests
+  (`src/visuals/test/worldHd.test.ts`, 22).
+- **Off until the provider opts in:** `AtlasOptions.worldHd` defaults to off. The provider.ts change (pass `worldHd`,
+  plan the unit sheets with `unitSheetBudget`, `sheetPlan().worldHd`, decorations' HD sheets, `openStage` in
+  `showcaseLease`) waits for the orchestrator's yes (asked 21:08 and 21:45 UTC); the script is
+  `S/hd/tools/apply_provider.py`.
+- **Running:** the Blender batch for the other 35 items (`S/hd/bin/render-items.sh b1 ...`, log
+  `S/hd/logs/render-b1.log`); the "before" memory runs on b74a86e (`S/hd/bin/before-pair.sh`: the memory spec's four wars
+  at DPR 2, as they run today with Graphics Auto, then with High forced; logs `S/hd/logs/memhd-before-h*.log`).
+- **Next:** the provider change once approved, the "after" build and memory runs, frame time through `quiet.sh`, the
+  captures (`tools/art/scenarios/hd-world.json`).
 
 ## Tools (scratch)
 

@@ -315,9 +315,11 @@ frames). The forts had theirs already.
   re-rendered world art, regenerate the size table: `UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`.
 - **The checks** (`look_world.check_hd`, like with like: each HD frame halved by the pipeline's own 2:1 filter): the
   same contract (frames, clips, anchors, meta; density, feet and `meta.scale` twice), the same picture (mean difference
-  at most 6 levels, silhouette overlap at least 0.97: the two 256-colour palettes' quantization), the A11 colour rule on
-  turret frames, no halved frame's colour rule, team share or orange share worse than its 1x frame's (the standard's
-  tolerances, or 6 px of a small frame), the team mass kept; the HD row's floors reported. Compared at their own
+  at most 6 levels, or 6 x sqrt(256 / px) for a frame under 256 px such as a signal lamp; at most 2 pixels whose
+  opacity moves by more than half: the two 256-colour palettes' quantization), the A11 colour rule on
+  turret frames, no halved frame's team share (every class), colour rule (turrets, decorations) or orange share
+  (bases, skins: every frame and the composed base) worse than its 1x frame's (the standard's tolerances, or 6 px of a
+  small frame), the team mass kept; the HD row's floors reported. Compared at their own
   densities the 1x sheet's box filter spreads thin team zones and blends small saturated accents (gold, flames), so
   those shares move 2-6 points either way without saying anything about the HD sheet.
 - **In the game** (`src/visuals/worldHd.ts`): dense screens outside Lite (not on devices that report under 4 GB) draw

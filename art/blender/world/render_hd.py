@@ -109,8 +109,26 @@ def module_of(vid, x1_rel):
     raise SystemExit(f"{vid}: not a world item")
 
 
+def _added_only(new, old, path="meta.ageborn"):
+    """The keys `new` adds to `old` (a later pipeline's meta: an attack clip's `holdStep`, `impactStep`, `muzzle`),
+    or None when `new` changes anything `old` has."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        added = []
+        for k, v in old.items():
+            if k not in new:
+                return None
+            sub = _added_only(new[k], v, f"{path}.{k}")
+            if sub is None:
+                return None
+            added += sub
+        return added + [f"{path}.{k}" for k in new if k not in old]
+    return [] if new == old else None
+
+
 def same_1x(out_dir, slug, x1_rel):
-    """(True, '') when the render's 1x sheet is the installed one byte for byte (PNG bytes, JSON content)."""
+    """(True, note) when the render's 1x sheet is the installed one: the PNG byte for byte, and the JSON the installed
+    one's content, but for meta keys a later pipeline adds (`note` names them; the installed meta is what ships with
+    the HD sheet, `install_hd`)."""
     png, js = os.path.join(out_dir, slug + ".png"), os.path.join(out_dir, slug + ".json")
     if not (os.path.exists(png) and os.path.exists(js)):
         return False, "no 1x sheet in the render"
@@ -118,9 +136,16 @@ def same_1x(out_dir, slug, x1_rel):
     if md5(png) != md5(inst[:-5] + ".png"):
         return False, "the 1x PNG differs from the installed one"
     with open(js) as a, open(inst) as b:
-        if json.load(a) != json.load(b):
-            return False, "the 1x JSON differs from the installed one"
-    return True, ""
+        mine, theirs = json.load(a), json.load(b)
+    if mine == theirs:
+        return True, ""
+    meta_mine = {k: v for k, v in mine["meta"].items() if k != "ageborn"}
+    meta_theirs = {k: v for k, v in theirs["meta"].items() if k != "ageborn"}
+    added = _added_only(mine["meta"].get("ageborn", {}), theirs["meta"].get("ageborn", {}))
+    if mine.get("frames") != theirs.get("frames") or mine.get("animations") != theirs.get("animations") \
+            or meta_mine != meta_theirs or added is None:
+        return False, "the 1x JSON differs from the installed one"
+    return True, f"the render's 1x meta adds {added} (a later pipeline); the installed meta ships"
 
 
 def prove_and_install(vid, x1_rel, out_dir, install, log=print):
@@ -130,8 +155,9 @@ def prove_and_install(vid, x1_rel, out_dir, install, log=print):
     row = {"id": vid, "dir": out_dir}
     ok, why = same_1x(out_dir, slug, x1_rel)
     row["x1Same"] = ok
-    if not ok:
+    if why:
         row["note"] = why
+    if not ok:
         log(f"  {vid}: NOT installed: {why}")
         return row
     hd_json = os.path.join(out_dir, slug + ".hd.json")
@@ -153,11 +179,20 @@ def prove_and_install(vid, x1_rel, out_dir, install, log=print):
 
 
 def install_hd(out_dir, slug, x1_rel):
-    """Copies the HD pair next to the installed 1x sheet: the PNG as rendered, the JSON compact with `meta.hdOf`."""
+    """Copies the HD pair next to the installed 1x sheet: the PNG as rendered, the JSON compact with `meta.hdOf` (the
+    1x PNG's md5) and the installed 1x sheet's `meta.ageborn` at twice the density (`pxPerLu`, `feetPx`), so the two
+    ship one contract even where a later pipeline's render adds meta keys."""
     dest = os.path.join(REPO, os.path.dirname(x1_rel))
     shutil.copyfile(os.path.join(out_dir, slug + ".hd.png"), os.path.join(dest, slug + ".hd.png"))
     with open(os.path.join(out_dir, slug + ".hd.json")) as fh:
         data = json.load(fh)
+    with open(os.path.join(REPO, x1_rel)) as fh:
+        x1 = json.load(fh)["meta"]["ageborn"]
+    hd = data["meta"]["ageborn"]
+    meta = dict(x1)
+    meta["pxPerLu"] = hd["pxPerLu"]
+    meta["feetPx"] = hd["feetPx"]
+    data["meta"]["ageborn"] = meta
     data["meta"]["hdOf"] = {"png": md5(os.path.join(REPO, x1_rel[:-5] + ".png"))}
     with open(os.path.join(dest, slug + ".hd.json"), "w") as fh:
         json.dump(data, fh, separators=(",", ":"))
