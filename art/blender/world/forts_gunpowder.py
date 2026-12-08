@@ -517,9 +517,9 @@ def _fougasse(f):
     g = Geo().capsule((-4.0, 3.0, 1.0), (-11.0, 6.0, 0.8), 0.45).capsule((-11.0, 6.0, 0.8), (-17.0 + MX, 8.0, 0.8), 0.45)
     f.add(g, "#3A3632", "trap", 0, 1, outline=0.2)
     f.add(Geo().capsule((-19.0 + MX, 8.0, 0), (-20.0 + MX, 8.0, 16.0), 1.0), WALNUT, "trap", 0, 3)
-    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 10.6), (-20.0 + MX, 11.1)], 8.0, 1.0)
-    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
-    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 10.6), (-23.6 + MX, 10.8)], 7.4, 0.3)
+    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-20.0 + MX, 10.4)], 8.0, 1.0)
+    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)     # (its foot 1.2 lu deeper: the marker's move cost 1.2 points)
+    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-23.6 + MX, 10.1)], 7.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
     f.add(Geo().blob((-17.0 + MX, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 

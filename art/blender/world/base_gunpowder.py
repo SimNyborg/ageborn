@@ -78,6 +78,10 @@ SG = (-128.0, 36.0)                  # signal tower (dome)
 # turret boxes; the dome and the banner in two tones
 JOINT = "#7D7060"
 CHIP = "#DCD0B6"
+# (milestone 1 review, S2-2's rule for the Star Fort: calm, not plain, where the mounts are: inside the turret boxes
+# the same joints a soft value step under the stone instead of nothing)
+JOINT_SOFT = "#A69A80"      # on the sandstone (SAND), about 17 levels under it
+JOINT_SOFT_LT = "#B8AA8E"   # on the cavalier's lighter stone (SAND_LT)
 TIERS = [((-82, 14, 25), (80, 52, 25)), ((-96, 22, 80), (58, 42, 30))]
 TAPER = 0.86
 
@@ -99,10 +103,10 @@ def _face(c, r, z):
 
 def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
     """Ashlar joints on a tier's battered front face between z_lo and z_hi, quoins at its left (salient) end, a few
-    chips; nothing in the turret boxes."""
+    chips; inside the turret boxes the joints a soft value step (calm, not plain)."""
     rnd = random.Random(seed)
     slope = math.degrees(math.atan(r[1] * (1.0 - TAPER) / (2 * r[2])))
-    joints, quoin, chips = Geo(), Geo(), []
+    joints, soft, quoin, chips = Geo(), Geo(), Geo(), []
     zs = [z_lo]
     while zs[-1] < z_hi - 1e-6:
         h = rnd.choice((8.0, 9.0, 10.0, 8.5, 9.5))
@@ -120,6 +124,10 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
         edges[-1] = x1
         for k, (a, b) in enumerate(zip(edges, edges[1:])):
             if not _free(boxes, a, b, za, zb):
+                yj = _face(c, r, zb)[0] - 0.45
+                box(soft, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.4), p=4, cuts=1, rot=(slope, 0, 0))
+                if k > 0:
+                    box(soft, (a, yf - 0.45, zc), (0.4, 0.35, (zb - za) / 2), p=4, cuts=1, rot=(slope, 0, 0))
                 continue
             yj = _face(c, r, zb)[0] - 0.45
             box(joints, ((a + b) / 2, yj, zb), ((b - a) / 2, 0.35, 0.45), p=4, cuts=1, rot=(slope, 0, 0))
@@ -133,6 +141,8 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
                 chips.append((a + 0.6 if left else b - 0.6, zb - 0.6, 3.6, 3.0, -1 if left else 1))
     rig.part(joint, quoin, SAND_LT, outline=0.4)
     rig.part(joint, joints, JOINT, outline=0, highlight=False)
+    if soft.bm.verts:
+        rig.part(joint, soft, JOINT_SOFT, outline=0, highlight=False)
     if chips:
         KB.chips(rig, joint, chips, CHIP, _face(c, r, (z_lo + z_hi) / 2)[0] - 0.9, outline=0)
 
@@ -209,14 +219,17 @@ def build(rig, M):
     g = Geo()
     box(g, (cx, cy, (110 + ch) / 2), (cr, cr, (ch - 110) / 2), p=8, taper=(1.0, 0.9))
     rig.part("body", g, SAND_LT)
-    g = Geo()                                       # (world wave B: course lines only outside the turret boxes)
-    for zc in range(120, int(ch - 6), 10):
+    g, gs = Geo(), Geo()                            # (world wave B: course lines; inside the turret boxes a soft
+    for zc in range(120, int(ch - 6), 10):          # value step, calm, not plain: the milestone 1 review's S2-2)
         a, b = cx - cr * 0.9, cx + cr * 0.9
         if not _free(boxes, a, b, zc - 1, zc + 1):
-            b = -97.0                               # the strip left of the boxes
+            sa = max(a, -97.0)
+            box(gs, ((sa + b) / 2, cy - cr * 0.97, zc), ((b - sa) / 2, 0.9, 0.5), p=4, cuts=2)
+            b = -97.0                               # the strip left of the boxes in the full joint colour
         if b - a > 2.0 and _free(boxes, a, b, zc - 1, zc + 1):
             box(g, ((a + b) / 2, cy - cr * 0.97, zc), ((b - a) / 2, 0.9, 0.6), p=4, cuts=2)
     rig.part("body", g, JOINT, outline=0, highlight=False)
+    rig.part("body", gs, JOINT_SOFT_LT, outline=0, highlight=False)
     g = Geo()
     box(g, (cx, cy, ch - 3), (cr + 2, cr + 2, 4), p=6)
     rig.part("cavtop", g, SAND_DK)
