@@ -141,6 +141,12 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     st.chargeSwing = isCharging(ctx, u);
     emptyRunUp(ctx, u);
   }
+  // Shove (A18.17.3): every `every`-th swing started is a shove swing; the count restarts after it.
+  if (a.shove && st.swings !== undefined) {
+    st.swings += 1;
+    st.shoveSwing = st.swings >= a.shove.every;
+    if (st.shoveSwing) st.swings = 0;
+  }
   st.lastAttackTick = tick;
   st.nextAttackTick = tick + interval;
   st.impactTick = tick + windup;
@@ -151,6 +157,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     windupTicks: windup,
     attackIndex: ai,
     ...(st.chargeSwing === true ? { charge: true as const } : {}),
+    ...(st.shoveSwing === true ? { shove: true as const } : {}),
   });
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
 }
@@ -163,9 +170,11 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const firstHit = st.firstHit;
   const bite = st.bite;
   const charge = st.chargeSwing === true;
+  const shove = st.shoveSwing === true && a.shove !== null ? a.shove.kb : 0;
   st.impactTick = 0;
   st.firstHit = false;
   if (charge) st.chargeSwing = false;
+  if (shove > 0) st.shoveSwing = false;
   if (ai === 0) st.bite = false;
   if (!valid) return;
   const dmg = u.dmg[ai] ?? 0;
@@ -204,6 +213,7 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       imp.bonusKb = fh.kb;
     }
     if (bite && r.pounce) imp.bonusBp = Math.trunc((imp.bonusBp * r.pounce.biteBp) / BP);
+    imp.shoveKb = shove;
     ctx.impacts.push(imp);
     return;
   }
@@ -232,6 +242,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       ...(u.fx ? { vsTags: u.fx.vsTags, vsBp: u.fx.vsBp } : {}),
       // A ranged first hit (A17.15: Harpoon Gunner's Reel In) rides on the first projectile of the volley.
       ...(fh && v === 0 ? { bonusBp: fh.bp, bonusKb: fh.kb } : {}),
+      // A shove shot (A18.17.3) rides on the first projectile of the volley, like a ranged first hit.
+      ...(shove > 0 && v === 0 ? { shoveKb: shove } : {}),
     });
   }
 }

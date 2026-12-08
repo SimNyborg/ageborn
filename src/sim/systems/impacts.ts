@@ -200,6 +200,8 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   // Forts ignore knockback, pulls and drags (A16.14.2).
   if (t.fort) return;
   if (primary && imp.bonusKb !== 0 && !tr.brace) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
+  // Shove (A18.17.3): the primary slides back; size, Brace and air resist it in `applyKnock` (A2.7).
+  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
 }
