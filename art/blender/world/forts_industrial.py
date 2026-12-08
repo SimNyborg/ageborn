@@ -737,7 +737,7 @@ def _hedgehog(g, x, y, s=1.0):
 # Job 2 (game scale): the light split: the sleepers in three tone groups (the upper courses lit, the near end more, the
 # foot courses in shadow) in place of courses alternating light and dark (stripes at game scale); a heap of pale
 # railway ballast at the crib's foot on the lane side (light on the dark foot courses; it replaces a stone and two weeds).
-RB_SLEEPER = ("#B8A088", TIMBER, "#675545")
+RB_SLEEPER = ("#C3AB91", TIMBER, "#5F4E40")
 BALLAST = "#B8B4AA"
 BALLAST_LT = "#C8C4BA"
 RB_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC_STEEL: "iron",
