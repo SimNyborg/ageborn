@@ -27,9 +27,14 @@ slumped on a buckled leg, a second fire. Treasury: copper ingots and a coal cart
 import math
 import random
 
+from ageborn_art import face as F
+from ageborn_art import kit_industrial as KI
+from ageborn_art import kit_medieval as K
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
-from world.base_skins_kit import ashlar, flames
+from world import kit_wc as KC
+from world.base_skins_kit import flames
 from world.common import (BASE_YAW, ambient_lu, base_module, box, chipped_cracks, cyl, flag, platform, prop_loop, rubble,
                           topple_lu, window)
 
@@ -207,8 +212,9 @@ def build(rig, M):
         gate = abs(px - GATE_X) < 17 and pz < 46
         return win or gate or (px > ENG_X0 - 2 and pz > WALL_H - 18)
 
-    ashlar(rig, "body", x0 + 3, x1 - 3, 12, WALL_H - 6, fy - 0.8, [STONE, STONE_LT, STONE_MID], h=9.0, w=(12.0, 18.0),
-           seed=7, skip=skip)
+    # (world wave C: dressed ashlar in long courses with soft joints, in place of short blocks outlined one by one that
+    # read as a wall of pale pills; a darker dado under the lit upper wall, the face's light split)
+    KC.ashlar_wc(rig, "body", x0 + 3, x1 - 3, 12, WALL_H - 6, fy - 0.8, None, h=9.0, seed=7, skip=skip, tone_z=_cf_tones)
     g = Geo()
     box(g, ((x0 + x1) / 2, hy, 6.0), ((x1 - x0) / 2 + 2, hd + 2, 6.0), p=6)
     rig.part("body", g, STONE_DKR)
@@ -249,18 +255,24 @@ def build(rig, M):
     g = Geo()
     box(g, ((ENG_X0 + x1) / 2, hy, eng_h / 2), ((x1 - ENG_X0) / 2, hd, eng_h / 2), p=7)
     rig.part("body", g, STONE)
-    ashlar(rig, "body", ENG_X0 + 3, x1 - 3, WALL_H - 18, eng_h - 21, fy - 0.8, [STONE, STONE_LT, STONE_MID], h=9.0,
-           w=(12.0, 18.0), seed=9)
+    KC.ashlar_wc(rig, "body", ENG_X0 + 3, x1 - 3, WALL_H - 18, eng_h - 21, fy - 0.8, None, h=9.0, seed=9, tone_z=_cf_tones)
     g = Geo()
     box(g, ((ENG_X0 + x1) / 2, hy, eng_h - 1.5), ((x1 - ENG_X0) / 2 + 3, hd + 3, 3.0), p=6)
     rig.part("body", g, STONE_LT)
     g = Geo()
     g.slab([(ENG_X0 + 4, eng_h - 6), (x1 - 4, eng_h - 6), (x1 - 4, eng_h - 19), (ENG_X0 + 4, eng_h - 19)], fy - 1.2, 1.4)
+    sf = F.Face(rig, "body", [g], yaw_deg=BASE_YAW)       # (world wave C; before the part, which consumes the geometry)
     rig.part("body", g, team=True)
+    # (world wave C: the sign in two tones, team-dark bands along its top and foot, with two cream cogs in place of a
+    # row of small cream plates that read as dots)
     g = Geo()
-    for px in range(int(ENG_X0 + 12), int(x1 - 6), 13):
-        box(g, (px, fy - 2.2, eng_h - 12.5), (3.6, 0.6, 2.8), p=4, cuts=2)
-    rig.part("body", g, CREAM, outline=0.3)
+    for z0, z1 in ((eng_h - 7.5, eng_h - 6.0), (eng_h - 19.0, eng_h - 17.5)):
+        g.slab([(ENG_X0 + 4, z1), (x1 - 4, z1), (x1 - 4, z0), (ENG_X0 + 4, z0)], fy - 2.05, 0.3)
+    look.team_part(rig, "body", g, outline=0)
+    g = Geo()
+    for px in (ENG_X0 + 14.0, x1 - 16.0):
+        KI.cog(sf, g, K.scr(sf, (px, fy - 2.8, eng_h - 12.5)), s=1.3)
+    rig.part("body", g, CREAM, highlight=False, outline=0)
     # tall furnace windows with copper frames and glazing bars
     for wx in WINDOWS:
         window(rig, "body", wx, fy - 0.4, 58.0, 14, 36, glow_hex=WINDOW, frame=COPPER_DK)
@@ -541,6 +553,13 @@ def build(rig, M):
 
 WINDOWS = (-156.0, -132.0, -108.0)
 GATE_X = -52.0
+STONE_DADO = "#BDB4A0"          # world wave C: the dado's ashlar, 15-20 levels under the lit upper wall
+STONE_DADO_LT = "#C4BBA7"
+
+
+def _cf_tones(z):
+    """The ashlar's tones by height: a darker dado up to the windows' sills, the lit wall above (world wave C)."""
+    return [STONE_DADO, STONE_DADO_LT] if z < 38.0 else [STONE, STONE_MID]
 
 
 def crumble(stage):
@@ -679,16 +698,19 @@ def build_rail_depot(rig, M):
     g = Geo()
     box(g, (-93.0, 15.0, RD_ROOF - 0.6), (89.0, 40.0, 0.6), p=6)
     rig.part("body", g, RD_SLATE_LT)
-    # brick courses on the front, stone quoins at the corners
+    # (world wave C: the front in brick tone groups, in place of thin course lines every 8 lu (stripes at game scale)
+    # and quoins of alternating stone blocks (dashes): the lit upper wall over a stone string course, the lower wall
+    # behind the bays and the engine in the brick's own tone, lit brick pilasters at the corners)
     g = Geo()
-    for z in range(8, 108, 8):
-        g.capsule((-182.0, -26.4, float(z)), (-4.0, -26.4, float(z)), 0.35, segs=4, rings=1)
-    rig.part("body", g, RD_BRICK_DKR, outline=0, highlight=False)
+    box(g, (-93.0, -26.2, 89.0), (86.5, 0.5, 22.5), p=6, cuts=2)
+    rig.part("body", g, RD_BRICK_LT, outline=0)
     g = Geo()
-    for x in (-182.0, -3.0):
-        for k, z in enumerate(range(0, 108, 9)):
-            box(g, (x, -26.6, z + 4.5), (5.0 if k % 2 == 0 else 3.2, 1.6, 3.9), p=8, cuts=2)
+    box(g, (-93.0, -27.0, 65.0), (87.0, 1.2, 1.8), p=6, cuts=2)
     rig.part("body", g, RD_STONE, outline=0.4)
+    g = Geo()
+    for x in (-179.5, -6.5):                    # (over the string course: the bays and the engine fill the corners below)
+        box(g, (x, -26.9, 88.0), (3.6, 1.3, 24.0), p=6, cuts=2)
+    rig.part("body", g, RD_BRICK_LT, outline=0.4)
     # the arched engine bays: dark interiors with a warm glow, team doors folded open, stone voussoirs
     for i, bx in enumerate((-170.0, -136.0)):
         pts = [(bx - 13.0, 0.0), (bx + 13.0, 0.0), (bx + 13.0, 44.0)]
@@ -1079,6 +1101,7 @@ CW_BRICK = "#8A6A63"
 CW_BRICK_LT = "#9C7C74"
 CW_BRICK_DK = "#735852"
 CW_BRICK_DKR = "#624B46"
+CW_PANEL = "#7F615A"            # world wave C: the tower's recessed panels, about 9 levels under its brick
 CW_STONE = "#C3BCAC"
 CW_STONE_DK = "#A69F90"
 CW_SLATE = "#403F45"
@@ -1151,10 +1174,19 @@ def build_clockworks(rig, M):
     g = Geo()
     box(g, (-83.0, 10.0, CW_HALL_TOP / 2), (93.0, 40.0, CW_HALL_TOP / 2), p=10)
     rig.part("body", g, CW_BRICK)
+    # (world wave C: the face in brick tone groups, in place of thin course lines every 8 lu (stripes at game scale):
+    # a darker dado under a stone sill course, the lit wall above, lit brick pilasters at the corner and beside the gear
+    # window; the turret box over the gate end stays calm)
     g = Geo()
-    for z in range(8, int(CW_HALL_TOP) - 4, 8):
-        g.capsule((-174.0, -30.4, float(z)), (8.0, -30.4, float(z)), 0.35, segs=4, rings=1)
-    rig.part("body", g, CW_BRICK_DKR, outline=0, highlight=False)
+    box(g, (-92.5, -30.25, 22.0), (81.5, 0.5, 14.0), p=6, cuts=2)
+    rig.part("body", g, CW_BRICK_DK, outline=0)
+    g = Geo()
+    box(g, (-92.0, -31.0, 35.2), (80.0, 1.1, 1.6), p=6, cuts=2)
+    rig.part("body", g, CW_STONE, outline=0.4)
+    g = Geo()
+    for x, h0 in ((-171.0, 8.0), (-124.0, 8.0)):
+        box(g, (x, -31.3, (h0 + 76.0) / 2), (3.6, 1.2, (76.0 - h0) / 2), p=6, cuts=2)
+    rig.part("body", g, CW_BRICK_LT, outline=0.4)
     g = Geo()
     box(g, (-83.0, 9.4, CW_HALL_TOP - 2.0), (94.0, 40.8, 2.4), p=6)
     box(g, (-83.0, -30.6, 4.0), (93.6, 1.0, 4.0), p=6, cuts=2)
@@ -1220,29 +1252,21 @@ def build_clockworks(rig, M):
     g = Geo()
     box(g, (tx, ty, 150.0), (tw, tw, 150.0), p=10)
     rig.part("body", g, CW_BRICK)
+    # (world wave C: the shaft calm and built, in place of stone quoins in alternating blocks (a row of pale dashes),
+    # course lines every 8 lu and a scatter of single bricks (grain at game scale): lit brick pilasters at the corners,
+    # a recessed panel a step darker framing each window, a stone string course between the two stages)
+    yf = ty - tw
     g = Geo()
-    for x in (tx - tw, tx + tw):
-        for k, z in enumerate(range(CW_HALL_TOP.__int__(), 290, 10)):
-            box(g, (x, ty - tw - 0.4, z + 5.0), (4.6 if k % 2 == 0 else 3.0, 1.4, 4.4), p=8, cuts=2)
+    for x in (tx - tw + 3.4, tx + tw - 3.4):
+        box(g, (x, yf - 0.5, 188.0), (3.4, 1.0, 92.0), p=6, cuts=2)
+    rig.part("body", g, CW_BRICK_LT, outline=0.4)
+    g = Geo()
+    for z0, z1 in ((112.0, 180.0), (192.0, 272.0)):
+        box(g, (tx, yf - 0.15, (z0 + z1) / 2), (tw - 9.5, 0.35, (z1 - z0) / 2), p=6, cuts=2)
+    rig.part("body", g, CW_PANEL, outline=0, highlight=False)
+    g = Geo()
+    box(g, (tx, yf - 0.9, 186.0), (tw + 0.6, 1.2, 2.0), p=6, cuts=2)
     rig.part("body", g, CW_STONE, outline=0.4)
-    # brick courses on the shaft (mortar lines, a scatter of lighter and darker bricks), clear of the windows
-    g, gl, gd = Geo(), Geo(), Geo()
-    rnd = random.Random(73)
-    xa, xb, yf = tx - tw + 4.6, tx + tw - 4.6, ty - tw - 0.3
-    for row, z in enumerate(range(int(CW_HALL_TOP) + 4, 280, 8)):
-        in_win = any(z0 <= z <= z1 for z0, z1 in ((139, 166), (203, 230)))
-        for a_, b_ in (((xa, tx - 7.0), (tx + 7.0, xb)) if in_win else ((xa, xb),)):
-            g.capsule((a_, yf, float(z)), (b_, yf, float(z)), 0.35, segs=4, rings=1)
-        for k in range(4):
-            if rnd.random() < 0.5:
-                bx = xa + 3.6 + k * 9.5 + (4.0 if row % 2 else 0.0) + rnd.uniform(-1.0, 1.0)
-                zz = z + 4.0
-                if bx > xb - 3.0 or (abs(bx - tx) < 9.0 and any(z0 - 4 <= zz <= z1 + 4 for z0, z1 in ((139, 166), (203, 230)))):
-                    continue
-                (gl if rnd.random() < 0.55 else gd).blob((bx, yf + 0.1, zz), (3.6, 0.6, 2.5), p=4.0, cuts=1)
-    rig.part("body", g, CW_BRICK_DKR, outline=0, highlight=False)
-    rig.part("body", gl, CW_BRICK_LT, outline=0, highlight=False)
-    rig.part("body", gd, CW_BRICK_DK, outline=0, highlight=False)
     for z in (150.0, 214.0):
         window(rig, "body", tx, ty - tw - 0.4, z, 8.0, 18.0, glow_hex=CW_WINDOW, frame=CW_STONE_DK, arch=True)
     g = Geo()
@@ -1303,22 +1327,11 @@ def build_clockworks(rig, M):
 
         def rad(z):
             return r0_ - (r0_ - r1_) * (z - CW_HALL_TOP) / (top - CW_HALL_TOP)
-        # brick courses: mortar lines every few lu, staggered lighter and darker bricks on the visible half, a sooty crown
-        g, gl, gd = Geo(), Geo(), Geo()
-        rnd = random.Random(61 + i)
-        for row, z in enumerate(range(int(CW_HALL_TOP) + 6, int(top) - 4, 6)):
-            rr = rad(z) + 0.05
-            g.lathe([(rr - 0.2, -0.3), (rr + 0.12, 0.0), (rr - 0.2, 0.3)], (x, y, float(z)), (x, y, z + 1.0), segs=24)
-            for k in range(5):
-                if rnd.random() < 0.45:
-                    a = math.radians(200.0 + (k + (0.5 if row % 2 else 0.0)) * 30.0 + rnd.uniform(-4.0, 4.0))
-                    zz = z + 3.0
-                    rb = rad(zz) + 0.3
-                    (gl if rnd.random() < 0.55 else gd).blob((x + rb * math.cos(a), y + rb * math.sin(a), zz), (rb * 0.22, 0.8, 2.2), p=4.0,
-                                                             cuts=1, rot=(0, 0, math.degrees(a) + 90))
-        rig.part(j, g, CW_BRICK_DKR, outline=0, highlight=False)
-        rig.part(j, gl, CW_BRICK, outline=0, highlight=False)
-        rig.part(j, gd, CW_BRICK_DKR, outline=0, highlight=False)
+        # (world wave C: the shaft's course lines every 6 lu and its scatter of single bricks (stripes and grain at game
+        # scale) gone: a plain brick shaft between its iron bands, a lit brick course under the sooty crown)
+        g = Geo()
+        cyl(g, (x, y, top - 12.0), (x, y, top - 8.0), rad(top - 10.0) + 0.6, bevel=0.4, segs=24)
+        rig.part(j, g, CW_BRICK_LT, outline=0.3)
         g = Geo()
         cyl(g, (x, y, top - 6.0), (x, y, top - 2.2), rad(top - 4.0) + 0.5, bevel=0.4, segs=24)
         rig.part(j, g, "#4E403C", outline=0, highlight=False)
@@ -1463,3 +1476,23 @@ CLOCKTOWER_WORKS = base_module(
 )
 
 SKINS = [COPPER_FOUNDRY, RAIL_DEPOT, CLOCKTOWER_WORKS]
+
+
+# world wave C (the detail standard; look_world.opt_in, with waves A and B's lessons): the Industrial skins. Their large
+# surfaces take no kind (the pale ashlar, the brick, the slate, the verdigris vault, tower and sphere, the weathered
+# copper stacks and tank: at 1.025 px/lu drawn 1.79x a fine breakup turns to grain); the small parts take theirs (iron,
+# timber, sacks, the belt; polished copper, brass and the depot's red buffer beam and wheel centres as accents, which
+# keep their colour; gold). The Foundry's light structure (a lit top, a dark core shadow), with the finish highlight
+# at 1.6 (a higher one whitens the team parts' highlights and cuts the visible team share).
+from world import kit_wa as KWA  # noqa: E402
+from world import look_world as LW  # noqa: E402
+
+_SHADE = dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76)
+LW.opt_in(COPPER_FOUNDRY, {COPPER: "bronze", COPPER_LT: "bronze", COPPER_DK: "bronze", BRASS: "bronze", BRASS_LT: "bronze",
+                           GOLD: "gold", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", WOOD: "wood", SACK: "cloth",
+                           "#5A4A3E": "leather"}, highlight=1.6, shade=_SHADE)
+LW.opt_in(RAIL_DEPOT, {RD_IRON: "iron", RD_IRON_LT: "iron", RD_IRON_DK: "iron", RD_ARMOR: "iron", RD_COAL: "iron",
+                       RD_BRASS: "bronze", RD_RED: "bronze", "#C9A227": "gold", "#7A5F48": "wood"},
+          highlight=1.6, shade=_SHADE)
+LW.opt_in(CLOCKTOWER_WORKS, {CW_IRON: "iron", CW_IRON_LT: "iron", CW_IRON_DK: "iron", CW_BRASS: "bronze",
+                             CW_BRASS_DK: "bronze", "#C9A227": "gold", "#7A5F48": "wood"}, highlight=1.6, shade=_SHADE)

@@ -96,6 +96,66 @@ def works_plinth_wc(rig, r=15.0, h=9.0, sign=True, seed=0, sign_s=0.82, courses=
         rig.part("mount", g, CREAM, highlight=False, outline=0)
 
 
+def ashlar_wc(rig, joint, x0, x1, z0, z1, y, tones, h=9.0, w=(18.0, 28.0), seed=0, gap=0.45, skip=None,
+              tone_z=None, outline=0.0):
+    """Dressed ashlar on a wall facing the camera (at y), in place of `base_skins_kit.ashlar`'s short blocks cut 0.9 lu
+    apart and outlined one by one (a wall of pale pills at game scale): long blocks in a running bond, cut `gap` apart
+    so the wall behind them shows in the joints as a soft value step, unoutlined, in a seeded, uneven order of `tones`
+    (no regular alternation); `tone_z(z)` -> the tone list of the course at height z (a darker dado under a lit upper
+    wall: the face's light split). `skip(x, z)` -> True leaves a block out (windows, a gate, a sign)."""
+    rnd = random.Random(seed)
+    groups = {}
+    z = z0
+    row = 0
+    while z < z1 - 3:
+        hh = min(h, z1 - z)
+        ts = tone_z(z + hh / 2) if tone_z else tones
+        x = x0
+        first = True
+        while x < x1 - 3:
+            bw = rnd.uniform(*w) * (0.5 if first and row % 2 else 1.0)
+            xe = min(x1, x + bw)
+            if x1 - xe < w[0] * 0.4:
+                xe = x1
+            if not (skip and skip((x + xe) / 2, z + hh / 2)):
+                c = ts[0] if rnd.random() < 0.55 else ts[1 + int(rnd.random() * (len(ts) - 1))]
+                box(groups.setdefault(c, Geo()), ((x + xe) / 2, y, z + hh / 2), ((xe - x) / 2 - gap / 2, 1.2, hh / 2 - gap / 2),
+                    p=6, cuts=2)
+            x = xe
+            first = False
+        z += hh
+        row += 1
+    for c, g in groups.items():
+        rig.part(joint, g, c, outline=outline)
+
+
+def formwork_wc(rig, joint, x0, x1, z0, z1, y, tone_z, w=18.0, gap=0.5, seed=0, skip=None):
+    """Cast concrete in formwork panels on a wall facing the camera (at y), in place of thin seam lines every 18 lu
+    (stripes at game scale): panels `w` lu wide (a little uneven) standing 0.5 lu proud, cut `gap` apart so the seams
+    read as soft value steps, in a seeded, uneven order of two close tones; `tone_z(z)` -> the tones of a panel row at
+    height z (a darker damp foot under the lit wall). `skip(x0, x1, z0, z1)` -> True leaves a panel out (a door, a
+    sign). Rows: the foot (z0 .. z0 + 10) and the wall above it."""
+    rnd = random.Random(seed)
+    groups = {}
+    rows = ((z0, min(z1, z0 + 10.0)), (min(z1, z0 + 10.0), z1))
+    for za, zb in rows:
+        if zb - za < 2.0:
+            continue
+        ts = tone_z((za + zb) / 2)
+        x = x0
+        while x < x1 - 2.0:
+            xe = min(x1, x + w * rnd.uniform(0.85, 1.15))
+            if x1 - xe < w * 0.4:
+                xe = x1
+            if not (skip and skip(x, xe, za, zb)):
+                c = ts[0] if rnd.random() < 0.6 else ts[1]
+                box(groups.setdefault(c, Geo()), ((x + xe) / 2, y - 0.25, (za + zb) / 2),
+                    ((xe - x) / 2 - gap / 2, 0.5, (zb - za) / 2 - gap / 2), p=6, cuts=2)
+            x = xe
+    for c, g in groups.items():
+        rig.part(joint, g, c, outline=0)
+
+
 def ring(g, p0, p1, r, w=None, bevel=0.3, segs=18):
     """A band round an axis from p0 to p1 (a cylinder of radius r: cyl with a bevel)."""
     cyl(g, p0, p1, r, bevel=bevel, segs=segs)
