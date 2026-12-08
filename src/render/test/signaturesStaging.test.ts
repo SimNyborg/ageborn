@@ -187,6 +187,27 @@ describe('formations staged in the battle view', () => {
     s.view.destroy();
   });
 
+  it('a legionary that falls in the shell stays where it fell', () => {
+    const ids = [11, 12];
+    const events: SimEvent[] = [
+      spawn(11, 0, 'hoplite', 500_000),
+      spawn(12, 0, 'hoplite', 480_000),
+      { tick: 2, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      { tick: 20, e: 'died', id: 11, side: 0, card: 'hoplite', killerId: null, killerCard: 'boulder_hurler', killerKind: 'unit', killerSide: 1, bountyGold: 0, bountyXp: 0, x: 500_000 },
+    ];
+    const s = setup(events);
+    runTo(s, 19);
+    frames(s, 10);
+    const front = s.art.views.get(1)!;
+    expect(front.lastPose!.x).toBeCloseTo(490, 1);
+    runTo(s, 21);
+    frames(s, 12);
+    expect(front.lastPose!.x).toBeCloseTo(490, 1);
+    s.view.destroy();
+  });
+
   it('with Reduce motion the shell still gathers and holds its poses, without the lock and break one-shots', () => {
     const ids = [11, 12];
     const events: SimEvent[] = [

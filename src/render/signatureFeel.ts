@@ -480,11 +480,14 @@ export class SignatureOverlay {
       }
     }
     for (const [id, g] of this.gathers) {
+      const u = this.host.unit(id);
+      // a falling legionary stays where it fell (its body does not slide back out of the shell)
+      if (u?.dying) continue;
       const phase = this.state.testudo.get(id)?.phase;
       const shell = this.roles.has(id) && (phase === 'closing' || phase === 'closed');
-      const t = abilityOf(this.host.unit(id)?.def, 'testudo');
+      const t = abilityOf(u?.def, 'testudo');
       g.k = shell ? Math.min(1, g.k + gameDt / Math.max(1, t?.closeMs ?? 400)) : Math.max(0, g.k - gameDt / Math.max(1, t?.openMs ?? 300));
-      if (g.k === 0 && !shell) this.gathers.delete(id);
+      if ((g.k === 0 && !shell) || !u) this.gathers.delete(id);
     }
   }
 
