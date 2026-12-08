@@ -260,6 +260,10 @@ the rubric (three secondary shapes of at least 3 lu, a two-tone material, a clea
   dark on a light one, never the prop's own value (a grey cairn on the grey rock, a green pup on a green cactus, a cream
   moon on a pale ring and a 4 lu sign beside a dark post all vanished in a phone battle). Judge it on a battle frame
   (the props in front of the base's rock and the gate's glow), not on a flat background.
+- *The decorations' line* (`PROP_OUTLINE`, 2.1 px at 1x) has v4's value already (fill x0.46, value <= 0.42). v4's
+  2.30 px grows six props' sheets past the 1.02 pixel contract for no visible gain; a darker value (x0.34, <= 0.30)
+  passes every check and the atlas, but reads only a little at 50 px (part 2 job 2, lever 2). What softens a prop in a
+  phone battle is the 1x sheet (1.23 px/lu) drawn about 1.5x up, not the line.
 - *Bases* keep the v3 line's width (2.5 px) with v4's colour, and the team tolerance is 0.5 points. Their rock reads
   in broad shapes: uneven strata 4-12 lu thick, no fine breakup (at 1.025 px/lu drawn 1.79x it turns to grain), a
   clear lit top and dark underside, plain turret boxes (45 lu to either side of a mount and 75 lu up). Rows of small
