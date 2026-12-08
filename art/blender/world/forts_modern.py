@@ -447,7 +447,7 @@ def _minefield(f):
     for k in range(2):
         _mine(g, -6.0 + (k - 0.5) * 4.0, 6.0, 6.0)
     f.add(g, GUNMETAL, "trap", 0, 0, finish="metal", outline=0.35)
-    f.add(Geo().blob((-6.0, 1.8, 3.4), (5.2, 0.4, 1.0), p=4.0), None, "trap", 0, 0, team=True, outline=0.25)
+    f.add(Geo().blob((-6.0, 1.8, 3.4), (5.6, 0.4, 1.4), p=4.0), None, "trap", 0, 0, team=True, outline=0.25)
     # armed: dug-in discs with little prongs, dirt rings
     g = Geo()
     for (x, y) in MINES:
@@ -483,9 +483,9 @@ def _minefield(f):
     for (x, y) in ((-22.0, 10.0), (20.0, 10.0)):
         g.capsule((x, y, 0), (x, y, 12.0), 0.6)
     f.add(g, TIMBER_DK, "trap", 0, 3, outline=0.15)
-    g = Geo().blob((-1.0, 10.0, 9.2), (21.0, 0.3, 0.9), p=4.0)
+    g = Geo().blob((-1.0, 10.0, 9.2), (21.0, 0.3, 1.35), p=4.0)          # (world wave C: a little wider: v4's line)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.12)
-    f.add(Geo().blob((-22.0, 9.0, 13.6), (3.6, 0.5, 2.8), p=4.0), None, "trap", 0, 3, team=True, outline=0.4)
+    f.add(Geo().blob((-22.0, 9.0, 13.6), (3.9, 0.5, 3.0), p=4.0), None, "trap", 0, 3, team=True, outline=0.4)
     look.team_part(f.rig, f.group("trap", 0, 3), Geo().blob((-22.0, 8.4, 11.3), (3.5, 0.2, 0.55), p=4.0), outline=0)
     _chevron(f, -22.0, 8.3, 12.6, 0.7, fam="trap", lo=0, hi=3)
 
@@ -533,12 +533,12 @@ def _rifle_depot(f):
         g.capsule((16.0 * math.cos(a), 16.0 * math.sin(a), 6.0), (24.0 * math.cos(a), 22.0 * math.sin(a), 0.4), 0.22)
     f.add(g, KHAKI_DK, "body", 0, 2, outline=0.1)
     # the team awning over the door (+x side, the lane) on two poles, scalloped hem with a chevron
-    g = Geo().blob((22.0, -1.0, 15.0), (6.0, 11.0, 0.8), p=3.0, rot=(0, 16, 0))
-    f.add(g, None, "body", 0, 1, team=True, outline=0.45)
+    g = Geo().blob((22.0, -1.0, 15.0), (6.3, 11.5, 0.8), p=3.0, rot=(0, 16, 0))     # (world wave C: v4's wider
+    f.add(g, None, "body", 0, 1, team=True, outline=0.45)                           # line eats a team shape's rim)
     g = Geo()
     for k in range(5):
         g.blob((27.6, -10.0 + k * 4.6, 13.0), (0.5, 2.2, 1.6), p=2.0)                     # scalloped hem (team-dark)
-    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0.25)
+    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)     # (no line between the two tones: v4's costs team)
     _chevron_x(f, -1.0, 15.6, 1.0, 28.2, lo=0, hi=1)
     g = Geo()
     for y in (-11.0, 9.0):
@@ -567,7 +567,7 @@ def _rifle_depot(f):
     f.add(g, GUNMETAL, "body", 0, 1, finish="metal", outline=0.2)
     for (x, y, z, rz, lo, hi) in ((18.0, -16.0, 3.0, 8, 0, 3), (19.0, -15.0, 8.4, -6, 0, 1)):
         f.add(Geo().blob((x, y, z), (4.0, 2.8, 2.6), p=5.0, rot=(0, 0, rz)), OLIVE_DK, "body", lo, hi, outline=0.4)
-        f.add(Geo().blob((x, y - 2.9, z), (2.6, 0.3, 1.2), p=4.0, rot=(0, 0, rz)), None, "body", lo, hi, team=True,
+        f.add(Geo().blob((x, y - 2.9, z), (3.0, 0.3, 1.5), p=4.0, rot=(0, 0, rz)), None, "body", lo, hi, team=True,
               outline=0.2)
     # a lantern by the door
     f.add(Geo().capsule((26.0, 12.0, 0), (26.0, 12.0, 18.0), 0.5), GUNMETAL_DK, "body", 0, 2, finish="metal")
@@ -608,7 +608,7 @@ def _wire_snare(f):
     g = Geo().capsule((6.0, -13.0, 0), (6.0, -13.0, 11.0), 0.6).capsule((6.0, 13.0, 0.8), (14.0, 16.0, 1.2), 0.6)
     f.add(g, GUNMETAL_DK, "trap", 3, 3, finish="metal", outline=0.3)
     # unarmed: a compact coil lying beside the pickets
-    _coil(f, -14.0, -4.0, 8.0, 3.6, 3.4, 5, 0, 0, fam="trap", ax="x")
+    _coil(f, -1.0, -4.0, 8.0, 3.6, 3.4, 5, 0, 0, fam="trap", ax="x")      # (world wave C: clear of the team bags)
     # armed: the coil drawn taut across the lane between the pickets (springy loops), a trip strand
     _coil(f, -13.0, 13.0, 6.0, 5.0, 4.4, 9, 1, 1, fam="trap", ax="y")
     _wire(f, [(6.0, -13.0, 9.4), (6.0, 0.0, 8.6), (6.0, 13.0, 9.4)], 1, 1, fam="trap", r=0.25)
@@ -630,21 +630,21 @@ def _wire_snare(f):
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
     g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
-    hz = Geo().blob((-22.0, 9.0, 8.0), (3.5, 0.45, 2.4), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
-    f.add(hz, STRIPE_LT_M, "trap", 0, 3, outline=0.3)
+    hz = Geo().blob((-22.0, 9.0, 8.4), (2.4, 0.45, 1.5), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
+    f.add(hz, STRIPE_LT_M, "trap", 0, 3, outline=0.3)                       # (between the team bags and the flag)
     g = Geo()
     for k in range(3):
-        g.blob((-24.2 + k * 2.2, 8.45, 8.0), (0.55, 0.2, 2.2), p=3.0, rot=(0, 30, 0))
+        g.blob((-23.6 + k * 1.6, 8.45, 8.4), (0.45, 0.2, 1.35), p=3.0, rot=(0, 30, 0))
     f.add(g, STRIPE_DK_M, "trap", 0, 3, outline=0)
     g = Geo()
     _sandbag(g, -16.0, 12.0, 2.2, ln=8.0)
     _sandbag(g, -16.4, 8.0, 5.8, ln=8.0, ang=8)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.4)
-    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.2, ln=8.0, ang=20), outline=0.4)
+    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.2, ln=8.0, ang=20), outline=0)
     # team marker rags tied to the pickets
     g = Geo()
     for y in (-13.0, 13.0):
-        g.blob((7.4, y, 8.6), (1.6, 0.5, 2.4), p=2.2, rot=(0, -20, 0))
+        g.blob((7.4, y, 8.6), (1.9, 0.5, 2.7), p=2.2, rot=(0, -20, 0))
     f.add(g, None, "trap", 0, 2, team=True, outline=0.2)
     _chevron(f, -26.4, 9.3, 12.4, 0.55, fam="trap", lo=0, hi=3)
 
@@ -662,7 +662,10 @@ KW.banner_hems(PILLBOX, (-8.0, 8.0, PB_H + 4.4), 30.0, 14.0, 10.0)
 LW.opt_in(PILLBOX, PB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 KW.banner_hems(FORWARD_BASE, (-14.0, 6.0, HUT_R + 30.0), 14.0, 16.0, 10.0)
 LW.opt_in(FORWARD_BASE, FB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
-LW.opt_in(MINEFIELD, MF_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+# (the Minefield, the Rifle Depot and the Wire Snare: the top rim's white over team surfaces at 0.08, not 0.3, and the
+# finish highlight at 1.4: together they put the upper edges of the thin team tape, awning and flag over the team
+# mask's 0.5 base alpha, up to three points of team share)
+LW.opt_in(MINEFIELD, MF_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
 KW.banner_hems(RIFLE_DEPOT, (0.0, 0.0, 36.0), 14.0, 16.0, 10.0)
-LW.opt_in(RIFLE_DEPOT, RD_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
-LW.opt_in(WIRE_SNARE, WS_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(RIFLE_DEPOT, RD_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
+LW.opt_in(WIRE_SNARE, WS_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})

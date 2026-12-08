@@ -214,7 +214,7 @@ def build(rig, M):
 
     # (world wave C: dressed ashlar in long courses with soft joints, in place of short blocks outlined one by one that
     # read as a wall of pale pills; a darker dado under the lit upper wall, the face's light split)
-    KC.ashlar_wc(rig, "body", x0 + 3, x1 - 3, 12, WALL_H - 6, fy - 0.8, None, h=9.0, seed=7, skip=skip, tone_z=_cf_tones)
+    KC.ashlar_wc(rig, "body", x0 + 3, x1 - 3, 12, WALL_H - 6, fy, None, h=9.0, seed=7, skip=skip, tone_z=_cf_tones)
     g = Geo()
     box(g, ((x0 + x1) / 2, hy, 6.0), ((x1 - x0) / 2 + 2, hd + 2, 6.0), p=6)
     rig.part("body", g, STONE_DKR)
@@ -255,7 +255,7 @@ def build(rig, M):
     g = Geo()
     box(g, ((ENG_X0 + x1) / 2, hy, eng_h / 2), ((x1 - ENG_X0) / 2, hd, eng_h / 2), p=7)
     rig.part("body", g, STONE)
-    KC.ashlar_wc(rig, "body", ENG_X0 + 3, x1 - 3, WALL_H - 18, eng_h - 21, fy - 0.8, None, h=9.0, seed=9, tone_z=_cf_tones)
+    KC.ashlar_wc(rig, "body", ENG_X0 + 3, x1 - 3, WALL_H - 18, eng_h - 21, fy, None, h=9.0, seed=9, tone_z=_cf_tones)
     g = Geo()
     box(g, ((ENG_X0 + x1) / 2, hy, eng_h - 1.5), ((x1 - ENG_X0) / 2 + 3, hd + 3, 3.0), p=6)
     rig.part("body", g, STONE_LT)
@@ -270,7 +270,7 @@ def build(rig, M):
         g.slab([(ENG_X0 + 4, z1), (x1 - 4, z1), (x1 - 4, z0), (ENG_X0 + 4, z0)], fy - 2.05, 0.3)
     look.team_part(rig, "body", g, outline=0)
     g = Geo()
-    for px in (ENG_X0 + 14.0, x1 - 16.0):
+    for px in (ENG_X0 + 14.0, ENG_X0 + 34.0):         # (both left of the lane-side mount's box)
         KI.cog(sf, g, K.scr(sf, (px, fy - 2.8, eng_h - 12.5)), s=1.3)
     rig.part("body", g, CREAM, highlight=False, outline=0)
     # tall furnace windows with copper frames and glazing bars
@@ -711,6 +711,10 @@ def build_rail_depot(rig, M):
     for x in (-179.5, -6.5):                    # (over the string course: the bays and the engine fill the corners below)
         box(g, (x, -26.9, 88.0), (3.6, 1.3, 24.0), p=6, cuts=2)
     rig.part("body", g, RD_BRICK_LT, outline=0.4)
+    g = Geo()                                   # a corbelled band in two steps under the cornice (the Foundry's)
+    box(g, (-93.0, -26.75, 106.2), (85.0, 0.6, 1.5), p=6, cuts=2)
+    box(g, (-93.0, -27.25, 110.0), (86.0, 1.1, 2.1), p=6, cuts=2)
+    rig.part("body", g, RD_BRICK, outline=0.4)
     # the arched engine bays: dark interiors with a warm glow, team doors folded open, stone voussoirs
     for i, bx in enumerate((-170.0, -136.0)):
         pts = [(bx - 13.0, 0.0), (bx + 13.0, 0.0), (bx + 13.0, 44.0)]

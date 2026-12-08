@@ -32,5 +32,291 @@
    "decoration.stone_idol",
    "decoration.hide_banner"
   ]
+ },
+ "bases_modern_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_modern_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_copper_foundry_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "industrial",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "industrial": "baseSkin.copper_foundry"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.copper_foundry"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_copper_foundry_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "industrial",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "industrial": "baseSkin.copper_foundry"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.copper_foundry"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_rail_depot_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "industrial",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "industrial": "baseSkin.rail_depot"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.rail_depot"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_rail_depot_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "industrial",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "industrial": "baseSkin.rail_depot"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.rail_depot"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_clocktower_works_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "industrial",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "industrial": "baseSkin.clocktower_works"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.clocktower_works"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_clocktower_works_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "industrial",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "industrial": "baseSkin.clocktower_works"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.clocktower_works"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_desert_bunker_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "modern": "baseSkin.desert_bunker"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.desert_bunker"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_desert_bunker_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "modern": "baseSkin.desert_bunker"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.desert_bunker"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_jungle_outpost_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "modern": "baseSkin.jungle_outpost"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.jungle_outpost"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_jungle_outpost_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "modern": "baseSkin.jungle_outpost"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.jungle_outpost"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_arctic_radar_station_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "modern": "baseSkin.arctic_radar_station"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.arctic_radar_station"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_arctic_radar_station_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "modern",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "modern": "baseSkin.arctic_radar_station"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.arctic_radar_station"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
  }
 }

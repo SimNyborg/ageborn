@@ -481,7 +481,7 @@ SS_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron",
 
 def searchlight_build(rig):
     KC.concrete_pad_wc(rig, r=14.0, h=4.0, seed=4)
-    KC.sandbags_tied(rig, "mount", r=14.0, rows=1, z0=6.0, arc=(0.15, 0.85), n=5, colors=(SAND, SAND))
+    KC.sandbags_tied(rig, "mount", r=14.0, rows=1, z0=6.0, arc=(0.15, 0.85), n=5, colors=(SAND, SAND), end_ties=False)
     g = Geo()
     cyl(g, (0, 0, 4), (0, 0, 14), 3, bevel=0.4)
     rig.part("mount", g, STEEL, finish="metal", outline=0.5)
@@ -498,10 +498,11 @@ def searchlight_build(rig):
     cyl(g, (-8, 0, 20.5), (1.5, 0, 20.5), 7.4, 7.9, bevel=0.5, segs=20)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo()   # (two tones: a team-dark rim at the band's back)
-    cyl(g, (-8.2, 0, 20.5), (-6.4, 0, 20.5), 7.55, bevel=0.3, segs=20)
-    look.team_part(rig, "head", g, outline=0.3)
-    g = Geo().lathe([(6.6, -0.5), (8.3, -0.2), (8.3, 0.6), (6.6, 0.9)], (7.6, 0, 20), (8.6, 0, 20), segs=22)
-    rig.part("head", g, KC.STEEL, finish="metal", outline=0.4)                 # the lens's bright bezel
+    cyl(g, (-8.0, 0, 20.5), (-6.4, 0, 20.5), 7.45, bevel=0.3, segs=20)
+    look.team_part(rig, "head", g, outline=0)          # (no line between the two tones: v4's costs team)
+    g = Geo().lathe([(6.6, -0.5), (7.95, -0.2), (7.95, 0.6), (6.6, 0.9)], (7.6, 0, 20), (8.6, 0, 20), segs=22)
+    rig.part("head", g, KC.STEEL, finish="metal", outline=0.4)                 # the lens's bright bezel (inside the
+    #                                                                            drum's radius: the frames keep their size)
     g = Geo().lathe([(0, 0), (6.8, 0), (6.8, 0.5), (0, 1.2)], (8.2, 0, 20), (9.2, 0, 20), segs=20)
     rig.part("head", g, glow=LENS, outline=0.8, outline_hex=STEEL)
     g = Geo()   # the rifle and its scope

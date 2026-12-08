@@ -283,7 +283,8 @@ def watchtower(rig, M):
     # (world wave C: three places where the render has fallen away and shows the mud bricks under it, a darker recess
     # with two or three courses of lighter bricks, in place of nine small pale render patches (blobs at game scale))
     g, gb = Geo(), Geo()
-    for px_, pz_, sw, sh in ((x - 9.0, 70.0, 9.0, 7.0), (x + 9.0, 128.0, 8.0, 6.0), (x - 5.0, 206.0, 7.5, 6.0)):
+    for px_, pz_, sw, sh in ((x - 9.0, 70.0, 9.0, 7.0), (x - 14.0, 110.0, 8.0, 5.5), (x - 5.0, 206.0, 7.5, 6.0)):
+        # (all three outside the turret boxes: the balcony's mount box covers the shaft from z 117 to 198)
         fy_ = y - half(pz_) - 0.2
         g.slab([(px_ - sw, pz_ - sh * 0.6), (px_ - sw * 0.3, pz_ - sh), (px_ + sw * 0.8, pz_ - sh * 0.8), (px_ + sw, pz_ + sh * 0.2),
                 (px_ + sw * 0.4, pz_ + sh), (px_ - sw * 0.6, pz_ + sh * 0.85), (px_ - sw * 1.05, pz_ + sh * 0.1)], fy_, 0.6)
@@ -1197,9 +1198,9 @@ def build_radar(rig, M):
     box(g, (-92.0, -42.8, 24.0), (56.0, 0.6, 4.4), p=5, cuts=2)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()                   # (world wave C: cast ledges framing the band, in place of thin pale lines)
-    for z in (18.6, 29.4):
+    for z in (18.3, 29.7):
         box(g, (-92.0, -43.3, z), (55.5, 0.9, 1.0), p=6, cuts=2)
-    rig.part("body", g, AR_CONC_LT, outline=0.3)
+    rig.part("body", g, AR_CONC_LT, outline=0)
     g = Geo()
     box(g, (14.0, -42.8, 18.0), (11.0, 1.2, 18.0), p=6)
     rig.part("body", g, AR_CONC_DKR)
@@ -1221,9 +1222,9 @@ def build_radar(rig, M):
     box(g, (-84.0, -28.8, 80.0), (60.0, 0.6, 4.2), p=5, cuts=2)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()
-    for z in (74.8, 85.2):
+    for z in (74.5, 85.5):
         box(g, (-84.0, -29.3, z), (59.5, 0.9, 1.0), p=6, cuts=2)
-    rig.part("body", g, AR_CONC_LT, outline=0.3)
+    rig.part("body", g, AR_CONC_LT, outline=0)
     # formwork panels on the upper block (world wave C: in place of thin seam lines)
     KC.formwork_wc(rig, "body", -146.0, -22.0, AR_LOW + 1.0, AR_UP - 4.5, -28.0, lambda z: (AR_CONC_DK, "#878B90"), seed=7)
     ar_snowcap(rig, "body", -148.0, -20.0, -28.0, 52.0, AR_UP - 1.0, depth=6.0, seed=2)
@@ -1495,4 +1496,7 @@ LW.opt_in(JUNGLE_OUTPOST, {JG_GUN: "iron", JG_LEAF: "fur", JG_LEAF_LT: "fur", JG
                            JG_THATCH: "fur", JG_THATCH_DK: "fur", JG_BAMBOO: "wood", JG_BAMBOO_DK: "wood",
                            JG_ROPE: "leather", JG_WATER: "glass", JG_WATER_DK: "glass", JG_WATER_LT: "glass"},
           highlight=1.6, shade=_SHADE)
-LW.opt_in(ARCTIC_RADAR_STATION, {AR_GUN: "iron", AR_STEEL: "iron", AR_ICE: "glass"}, highlight=1.6, shade=_SHADE)
+# (the Arctic Radar Station as the Snowy Keep: the top rim's white over team surfaces at 0.08 and the finish highlight
+# at 1.4; at 1.6 and 0.3 the bands' upper edges left the team mask, half a point of the body's team share)
+LW.opt_in(ARCTIC_RADAR_STATION, {AR_GUN: "iron", AR_STEEL: "iron", AR_ICE: "glass"}, highlight=1.4, shade=_SHADE,
+          rim={"team_white": 0.08})

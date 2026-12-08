@@ -62,12 +62,13 @@ def brick_courses(rig, joint, x0, x1, y0, y1, z0, z1, courses, color=BRICK_DK, c
     rig.part(joint, g, core, outline=0, highlight=False)
 
 
-def works_plinth_wc(rig, r=15.0, h=9.0, sign=True, seed=0, sign_s=0.82, courses=None, sign_big=False):
+def works_plinth_wc(rig, r=15.0, h=9.0, sign=True, seed=0, sign_s=0.82, courses=None, sign_big=False, sign_k=None):
     """`turrets_industrial.works_plinth`'s footprint and top (the cap's top at h + 0.2, no wider: the mount frame keeps
     its size) at the detail standard: a dark brick footing in long courses with soft joints, under a riveted iron cap
     plate in the team-dark tone (its team area kept, a value step below the head's lit team), its near edge
     hazard-striped (the coping: the plinth's one bright edge), brass rivets, and the team enamel sign with a cream
-    cog on the near face (`sign_big`: 10% larger, where the mount frame needs back the team area its lifts cost)."""
+    cog on the near face (`sign_big`: 10% larger, where the mount frame needs back the team area its lifts cost;
+    `sign_k` sets the scale outright)."""
     d = r * 0.78
     fh = h - 2.4
     n = courses or (2 if fh >= 5.0 else 1)
@@ -88,7 +89,7 @@ def works_plinth_wc(rig, r=15.0, h=9.0, sign=True, seed=0, sign_s=0.82, courses=
     if sign:
         sx, sz = -r * 0.42, fh * 0.5
         plate = Geo()
-        k = 1.1 if sign_big else 1.0
+        k = sign_k or (1.1 if sign_big else 1.0)
         box(plate, (sx, 2 - d - 0.9, sz), (5.6 * k, 0.5, 3.4 * k), p=5, cuts=2)
         pf = F.Face(rig, "mount", [plate], yaw_deg=TURRET_YAW)
         rig.part("mount", plate, team=True, outline=0.5)
@@ -96,13 +97,15 @@ def works_plinth_wc(rig, r=15.0, h=9.0, sign=True, seed=0, sign_s=0.82, courses=
         rig.part("mount", g, CREAM, highlight=False, outline=0)
 
 
-def ashlar_wc(rig, joint, x0, x1, z0, z1, y, tones, h=9.0, w=(18.0, 28.0), seed=0, gap=0.45, skip=None,
-              tone_z=None, outline=0.0):
-    """Dressed ashlar on a wall facing the camera (at y), in place of `base_skins_kit.ashlar`'s short blocks cut 0.9 lu
+def ashlar_wc(rig, joint, x0, x1, z0, z1, y, tones, h=9.0, w=(18.0, 28.0), seed=0, gap=0.3, skip=None,
+              tone_z=None, outline=0.0, relief=0.35):
+    """Dressed ashlar on a wall whose face toward the camera is at y, in place of `base_skins_kit.ashlar`'s short blocks cut 0.9 lu
     apart and outlined one by one (a wall of pale pills at game scale): long blocks in a running bond, cut `gap` apart
     so the wall behind them shows in the joints as a soft value step, unoutlined, in a seeded, uneven order of `tones`
     (no regular alternation); `tone_z(z)` -> the tone list of the course at height z (a darker dado under a lit upper
-    wall: the face's light split). `skip(x, z)` -> True leaves a block out (windows, a gate, a sign)."""
+    wall: the face's light split). `skip(x, z)` -> True leaves a block out (windows, a gate, a sign). The blocks are
+    thin, crisp-cornered plates (`relief` lu proud) with no highlight: deep rounded blocks caught a lit top and a dark
+    foot each and read as rows of planks."""
     rnd = random.Random(seed)
     groups = {}
     z = z0
@@ -119,14 +122,14 @@ def ashlar_wc(rig, joint, x0, x1, z0, z1, y, tones, h=9.0, w=(18.0, 28.0), seed=
                 xe = x1
             if not (skip and skip((x + xe) / 2, z + hh / 2)):
                 c = ts[0] if rnd.random() < 0.55 else ts[1 + int(rnd.random() * (len(ts) - 1))]
-                box(groups.setdefault(c, Geo()), ((x + xe) / 2, y, z + hh / 2), ((xe - x) / 2 - gap / 2, 1.2, hh / 2 - gap / 2),
-                    p=6, cuts=2)
+                box(groups.setdefault(c, Geo()), ((x + xe) / 2, y + (0.6 - relief) / 2, z + hh / 2),
+                    ((xe - x) / 2 - gap / 2, (0.6 + relief) / 2, hh / 2 - gap / 2), p=12, cuts=2)
             x = xe
             first = False
         z += hh
         row += 1
     for c, g in groups.items():
-        rig.part(joint, g, c, outline=outline)
+        rig.part(joint, g, c, outline=outline, highlight=False)
 
 
 def formwork_wc(rig, joint, x0, x1, z0, z1, y, tone_z, w=18.0, gap=0.5, seed=0, skip=None):
@@ -154,6 +157,28 @@ def formwork_wc(rig, joint, x0, x1, z0, z1, y, tone_z, w=18.0, gap=0.5, seed=0, 
             x = xe
     for c, g in groups.items():
         rig.part(joint, g, c, outline=0)
+
+
+def pennant_wc(rig, joint, x, y, z0, h=30.0, length=16.0, width=9.0, pole="#6A5A4A", finial="#C8B488"):
+    """`kit_wa.pennant` (tie "pole") with no line round its team-dark fly border and disc emblem: the default interior
+    line drew a dark ring inside the small team cloth, and with v4's wider outer line the cloth lost a point of team
+    share on the frames that show it whole (the Steam Hammer's destroyed frames)."""
+    from world import kit_wa as KW
+    g = Geo().capsule((x, y, z0), (x, y, z0 + h), 1.1)
+    rig.part(joint, g, pole, outline=0.6)
+    g = Geo().sphere((x, y, z0 + h + 1.5), 1.8, cuts=2)
+    rig.part(joint, g, finial, finish="metal", outline=0.5)
+    zt = z0 + h - 1
+    g = Geo().slab([(x - 0.5, zt), (x - length, zt - width * 0.35), (x - length * 0.8, zt - width * 0.6),
+                    (x - 0.5, zt - width)], y, 1.2)
+    rig.part(joint, g, team=True, outline=0.5)
+    g = Geo().slab([(x - length + 0.4, zt - width * 0.35), (x - length * 0.8, zt - width * 0.6),
+                    (x - length * 0.8 + 2.4, zt - width * 0.62), (x - length + 3.0, zt - width * 0.36)], y - 0.75, 0.3)
+    look.team_part(rig, joint, g, outline=0)
+    cx, cz = x - length * 0.42, zt - width * 0.42
+    pts = [(cx + 2.0 * math.cos(a), cz + 2.0 * math.sin(a)) for a in (2 * math.pi * k / 12 for k in range(12))]
+    look.team_part(rig, joint, Geo().slab(pts, y - 0.75, 0.3), outline=0)
+    KW.wraps(rig, joint, (x, y, zt - width - 3.6), (x, y, zt - width - 0.6), 1.1, 2, "#8A6A50", w=0.55, outline=0.3)
 
 
 def ring(g, p0, p1, r, w=None, bevel=0.3, segs=18):
@@ -209,7 +234,7 @@ def concrete_pad_wc(rig, r=16.0, h=5.0, sign=True, seed=0):
 
 
 def sandbags_tied(rig, joint, r=17.0, rows=2, z0=3.0, arc=(0.1, 0.9), n=7, colors=("#9C8F72", "#B7A98C"),
-                  tie="#7C7058", team_top=False, team_dark_odd=True):
+                  tie="#7C7058", team_top=False, team_dark_odd=True, end_ties=True):
     """`turrets_modern.sandbags` (the same bags in the same ring) at the detail standard: the rows in two tones (the lower
     rows darker, the top row lit), each bag with its tied ends; with `team_top` the top row's odd bags team (as shipped),
     every other one of them in team-dark (two tones, the team area kept)."""
@@ -233,6 +258,8 @@ def sandbags_tied(rig, joint, r=17.0, rows=2, z0=3.0, arc=(0.1, 0.9), n=7, color
                 continue                                  # (a knot at a bag's end lies on its neighbour: team)
             ta = math.radians(math.degrees(-a) + 90)
             for s_ in (-1, 1):
+                if not end_ties and ((k == 0 and s_ == -1) or (k == n - 1 and s_ == 1)):
+                    continue                              # (the ring's two outer knots would widen the frame)
                 ties.blob((x + s_ * 5.2 * math.cos(ta), y + s_ * 5.2 * math.sin(ta), z + 0.4), (1.2, 1.4, 1.5), p=2.2)
     for row, g in enumerate(rows_g):
         rig.part(joint, g, colors[0] if row < rows - 1 else colors[1], finish="hair")

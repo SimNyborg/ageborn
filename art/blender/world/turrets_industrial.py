@@ -569,8 +569,9 @@ TESLA_TOP = 64.0      # the globe centre: the coil is about twice as tall as bef
 
 
 # World wave C (the detail standard; opted in below): the works plinth a step below the head (kit_wc); the coil's
-# windings in copper and team-dark (the team turns in two tones with the lit team bands), the insulators in glazed
-# ceramic, a brass collar under the corona ring, the globe in glass; the two-tone pennant.
+# windings in copper and team turns with no line between them and its two team bands a little taller (v4's line along
+# the thin turns cost the lying head of the destroyed frames 2.4 points of team), the insulators in glazed ceramic, a
+# brass collar under the corona ring, the globe in glass; the two-tone pennant.
 TT_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", COPPER: "bronze", BRASS: "bronze", BRASS_LT: "bronze",
             CREAM: "ceramic", GLASS: "glass", KC.BRICK_DK: "stone", "team": "iron"}
 
@@ -597,16 +598,14 @@ def tesla_build(rig):
         cyl(g if k % 2 == 0 else gd, (0, 0, z - 0.9), (0, 0, z + 0.9), 6.4 - k * 0.14, bevel=0.5, segs=18)
     rig.part("head", g, COPPER, finish="metal", outline=0)
     rig.part("head", gd, team=True, outline=0)              # (copper and team turns: the two tones; no line between the
-    #                                                         thin turns, v4's darker line ate their team share, and a
-    #                                                         team-dark turn stops counting once the destroyed frames
-    #                                                         char it)
+    #                                                         thin turns, v4's darker line ate their team share)
     g = Geo()
     for z, r in ((14.6, 8.2), (top - 11.0, 7.0)):
         cyl(g, (0, 0, z - 1.1), (0, 0, z + 1.1), r, bevel=0.5, segs=20)
     rig.part("head", g, CREAM, finish="gloss", outline=0.4)
-    g = Geo()
-    cyl(g, (0, 0, 28.0), (0, 0, 33.0), 7.4, bevel=0.5, segs=20)
-    cyl(g, (0, 0, top - 16.0), (0, 0, top - 13.6), 6.6, bevel=0.4, segs=20)
+    g = Geo()   # (world wave C: both bands a little taller than shipped; v4's line between the thin turns costs team)
+    cyl(g, (0, 0, 27.2), (0, 0, 34.2), 7.5, bevel=0.5, segs=20)
+    cyl(g, (0, 0, top - 16.8), (0, 0, top - 13.2), 6.7, bevel=0.4, segs=20)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo()   # a lattice of iron struts round the coil
     for a in (-150, -90, -30, 90):
@@ -754,7 +753,7 @@ SH_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", CO
 
 
 def hammer_build(rig):
-    KC.works_plinth_wc(rig, r=17.0, h=6.0, seed=10, sign_big=True, sign_s=0.7)
+    KC.works_plinth_wc(rig, r=17.0, h=6.0, seed=10, sign_k=1.15, sign_s=0.7)
     # the A-frame (static) with a crossbeam and the steam cylinder on top
     g = Geo()
     for x in (-12.0, 12.0):
@@ -766,7 +765,7 @@ def hammer_build(rig):
     cyl(g, (0, 1, HAMMER_TOP - 2), (0, 1, HAMMER_TOP + 8), 6.0, bevel=0.8, segs=20)
     rig.part("mount", g, IRON, finish="metal")
     g = Geo()
-    cyl(g, (0, 1, HAMMER_TOP + 0.6), (0, 1, HAMMER_TOP + 3.4), 6.3, bevel=0.3, segs=20)
+    cyl(g, (0, 1, HAMMER_TOP + 0.6), (0, 1, HAMMER_TOP + 3.4), 6.45, bevel=0.3, segs=20)
     rig.part("mount", g, team=True, outline=0.4)
     g = Geo()   # (two tones: a team-dark band under the team one)
     cyl(g, (0, 1, HAMMER_TOP - 0.4), (0, 1, HAMMER_TOP + 0.6), 6.25, bevel=0.2, segs=20)
@@ -791,7 +790,7 @@ def hammer_build(rig):
     g = KI.stripes(bf, Geo(), K.scr(bf, (0, -7.1, 13.0)), 17.0, 5.0, n=5, slant=0.8)
     rig.part("head", g, STRIPE_LT, highlight=False, outline=0)
     g = Geo()
-    box(g, (0, 1, 20.3), (10.3, 8.3, 1.9), p=5, cuts=2)       # (taller than shipped: v4's line costs a thin stripe)
+    box(g, (0, 1, 20.4), (10.3, 8.3, 2.3), p=5, cuts=2)       # (taller than shipped: v4's line costs a thin stripe)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo()   # the steel strike plate round the ram's foot (inside its old bounds: the frames keep their size)
     box(g, (0, 1, 7.7), (10.35, 8.35, 1.05), p=5, cuts=2)
@@ -851,4 +850,4 @@ LW.opt_in(TURRETS[1], MP_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[2], BM_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[3], TT_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[4], RS_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
-LW.opt_in(TURRETS[5], SH_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], SH_KINDS, highlight=1.35, shade=KW.SHADE_WORLD)     # (team margin on the destroyed frames)

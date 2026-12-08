@@ -223,8 +223,8 @@ def _lattice(f, legs, z0, z1, lo, hi, r=1.3, fill=IRON_LT):
 
 # World wave C (the detail standard; opted in below): the lattice, deck, ladder and lamp take their kinds; the sandbags
 # on the deck with tied ends; the shield plate in two tones (a team-dark top rim over the team plate, its team area
-# kept) with a bright steel slit frame (light round the dark slit: a new shape at the crew's eye line); the flag's
-# team-dark hem.
+# kept; a little larger than shipped, as v4's line costs team; a steel slit frame cost the front frames 2 points of
+# team and was dropped); the flag's team-dark hem.
 SN_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth",
             KHAKI_DK: "cloth", CONCRETE: "stone", BRASS_LT: "bronze", "team": "iron"}
 
@@ -284,8 +284,8 @@ def _sniper_nest(f):
         rot = ((0, 0, 0), (0, 0, 0), (12, 6, 0))[st]
         f.add(Geo().blob((0 if st < 2 else -4.0, -12.8, z + 7.4), (w, 0.9, h), p=4.0, rot=rot), None, "front", st, st,
               team=True, outline=0.5)
-        if st < 2:                  # the plate in two tones (the shot-up plate keeps one: a charred team-dark rim
-            rim = Geo().blob((0, -13.55, z + 7.4 + h - 0.9), (w - 0.2, 0.3, 0.85), p=4.0, rot=rot)    # stops counting)
+        if st < 2:                  # the plate in two tones (the shot-up, tilted plate keeps one)
+            rim = Geo().blob((0, -13.55, z + 7.4 + h - 0.9), (w - 0.2, 0.3, 0.85), p=4.0, rot=rot)
             look.team_part(f.rig, f.group("front", st, st), rim, outline=0)
         if st < 2:
             f.add(Geo().blob((5.0, -13.8, z + 10.2), (2.8, 0.4, 0.7), p=3.0), COAL, "front", st, st, outline=0)
@@ -541,13 +541,13 @@ def _tripwire_charge(f):
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
     g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
-    hz = Geo().blob((-22.0, 9.0, 6.6), (2.9, 0.45, 1.9), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
-    f.add(hz, STRIPE_LT, "trap", 0, 3, outline=0.3)                                     # (low, clear of the pennant)
+    hz = Geo().blob((-22.0, 9.0, 8.4), (2.4, 0.45, 1.5), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
+    f.add(hz, STRIPE_LT, "trap", 0, 3, outline=0.3)                    # (between the team sack and the pennant)
     g = Geo()
     for k in range(3):
-        g.blob((-23.9 + k * 1.9, 8.45, 6.6), (0.5, 0.2, 1.75), p=3.0, rot=(0, 30, 0))
+        g.blob((-23.6 + k * 1.6, 8.45, 8.4), (0.45, 0.2, 1.35), p=3.0, rot=(0, 30, 0))
     f.add(g, STRIPE_DK, "trap", 0, 3, outline=0)
-    f.add(Geo().blob((-19.2, 12.0, 2.6), (4.4, 3.2, 2.8), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
+    f.add(Geo().blob((-19.4, 12.0, 2.3), (3.9, 2.9, 2.5), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
 
 TRIPWIRE_CHARGE = make("tripwire_charge", "Tripwire Charge", AGE, "trap", _tripwire_charge, canvas=(200, 120),
@@ -754,10 +754,13 @@ FORTS = [TRENCH_PARAPET, SNIPER_NEST, RECRUITING_DEPOT, TRIPWIRE_CHARGE, RAIL_BA
 KW.banner_hems(TRENCH_PARAPET, (-8.0, 0.0, 0.0), 76.0, 22.0, 10.0)
 LW.opt_in(TRENCH_PARAPET, TP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 KW.banner_hems(SNIPER_NEST, (-12.0, 10.0, 47.8), 32.0, 14.0, 10.0)
-LW.opt_in(SNIPER_NEST, SN_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+# (the Sniper Nest and the Tripwire Charge: the top rim's white over team surfaces at 0.08, not 0.3, and the finish
+# highlight at 1.4: together they put the upper edges of the small all-team plates and pennant over the team mask's
+# 0.5 base alpha, a point of team share)
+LW.opt_in(SNIPER_NEST, SN_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
 KW.banner_hems(RECRUITING_DEPOT, (20.0, 12.0, 0.0), 64.0, 18.0, 10.0)
 LW.opt_in(RECRUITING_DEPOT, RD_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
-LW.opt_in(TRIPWIRE_CHARGE, TC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TRIPWIRE_CHARGE, TC_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
 KW.banner_hems(RAIL_BARRICADE, (-10.0, 0.0, 0.0), 80.0, 22.0, 10.0)
 LW.opt_in(RAIL_BARRICADE, RB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 KW.banner_hems(TESLA_PYLON, (-16.0, 8.0, 0.0), 44.0, 16.0, 10.0)

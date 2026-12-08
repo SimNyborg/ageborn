@@ -154,6 +154,34 @@ rubric.
 Look-dev runs `S/world-c/render/t1`-`t4`, `b1`-`b3`; boards in `S/world-c/boards/` (`v<N>_<item>.png`: before above
 after at game scale x3; `b3_base_tur.png`, `b3_x3_hall.png`, `b3_x3_top.png`, `b3_crumble.png`).
 
+## The roll-out: the rest of Industrial, Modern (in progress)
+
+Every turret and fort of the two ages in the scripts at the detail standard (each item's design note sits above its
+build in the script). The first renders lost team share where thin team zones met v4's wider, darker line (COMMON
+lesson 2), as milestone 1's had; the fixes, item by item:
+
+- **The works plinth** (every Industrial turret): `works_plinth_wc(sign_big=True, sign_s=0.7)`, the team sign 10%
+  larger with the shipped cog size (the bigger cog of milestone 1 covered team).
+- **Tesla Tower:** the coil's turns copper and team with no line between them, its two team bands a little taller:
+  in the destroyed frames the head lies on its side and v4's line along the many thin turns cost 2.4 points of team
+  (the lost pixels sit along the turns' edges). The Steam Hammer's team band and the ram's team stripe a little taller
+  for the same reason.
+- **Rivet Spitter:** an iron lip round the copper hopper's mouth (the colour rule was at 10.1%, over its 10% by a
+  tenth); the pressure gauge on the cylinder (a cream face that reads) stays.
+- **Sniper Nest:** a steel frame round the slit covered 2 points of the front frames' team: dropped; the plates a
+  little larger, the team plate in the rubble too.
+- **Tripwire Charge:** the hazard board smaller and lower on the stake (it hid the marker pennant's foot), the team
+  sack at the stake's foot a little larger.
+- **MG Nest:** the gun's team plate a little larger (an idle frame was 0.5 points short).
+
+| Run | Items | Result |
+|---|---|---|
+| t5, f5 | the four turrets; the five forts | Recruiting Depot, Rail Barricade, Tesla Pylon pass (installed) |
+| t6 | the six that failed | Boiler Mortar and Rivet Spitter pass (installed) |
+| t7 | Tesla Tower, Steam Hammer, Sniper Nest, Tripwire Charge | queued |
+| mo1 | the Bunker, MG Nest, Flak Gun, Sandbag Bunker | Flak Gun and Sandbag Bunker pass (installed); the Bunker passes (re-rendered with softer rain stains: short wide stains in a row read as drops) |
+| mo2 | the other Modern turrets and forts, the MG Nest, the Bunker | queued |
+
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
 Before = 9183c2c, after = this branch. Milestone 1 is scored at game scale on my own boards (the item composed on
@@ -182,7 +210,8 @@ Parapet's shapes are small at 1x (the loophole plate and the bank stones read on
 | WIP backup | e785885, 396775b | milestone 1 in look-dev; the roll-out in the scripts; the scenarios |
 | Merge | d2151d6 | `main-ipy06f` 3ebbf1e into `world-c` |
 | WIP backup | cfca476 | the six skins' opt-ins and targeted fixes, the scenes in the scripts |
-| Milestone 1 | (this commit) | the Foundry, the Gatling Gun, the Mortar Pit and the Trench Parapet installed, for the review |
+| Milestone 1 | e749a04 | the Foundry, the Gatling Gun, the Mortar Pit and the Trench Parapet installed, for the review |
+| WIP backup | b825030 | the roll-out's team fixes in the scripts |
 
 ## Notes
 
