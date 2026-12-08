@@ -574,17 +574,15 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
 
 ### State
 
-- 20:55 UTC: items 1 and 2 coded and unit-tested (2ec7134; 84ed537 and fc37233), not measured yet; item 3 coded (the
-  class icon as a corner gem on tiny cards), not committed until its screenshots are checked. Queued (`S/runtime/j4/bin/
-  chain-ca.sh`, `chain-a2.sh`, logs in `S/runtime/j4/logs/`): batch C (the deck cards' screenshots, capture lock), then
-  batch A (items 1 and 2 timed, head 04f278c against `dist-j4b` = fc37233, the reviewer's three openings, CPU 4x, phone
-  and desktop, plus the head build with Graphics forced to Lite and to High), then batch A2 (Chrome traces of the
-  opening). They wait for REVIEW's capture batch (until about 21:18).
-- The cause of the heavy first seconds, found so far (code and two CPU-1x sanity traces, not measurements): Graphics
-  Auto starts every battle view at High and drops it to Lite after 4.5 s of frames (1.5 s warm-up, a 3 s window); on
-  this machine a High frame costs 4-5 times a Lite one, because the page's WebGL runs in SwiftShader and the display is
-  composited in software, so every frame the canvas (1688 x 780 at DPR 2) is read back (`readPixels` in the
-  compositor's commit), which waits for the GPU process to finish the frame.
+- 21:50 UTC: all three items coded and unit-tested; items 1 and 2 measured (batches A and B2), item 3 captured (batch C).
+  Commits: 2ec7134 (item 1: the countdown after the view's first two frames), 84ed537 and fc37233 (item 2: Graphics
+  Auto's page verdict and severe drop), 1ce00c3 (item 1: the countdown steps on frames), c08892c (item 1: the start
+  inside a frame on every path), and the commit with this report (item 3: the class gem on tiny cards, its e2e test).
+- Still to run (they wait for the e2e lock another track holds until about 22:30, then for the machine to be quiet):
+  batch C2 (the final gem's screenshots, `chain-c2.sh`), batch B3 (c08892c measured against head on a quieter machine),
+  and the e2e specs (`S/runtime/j4/bin/run-e2e.sh`: hud, ux, boot, flows, modes, live, onboarding, memory).
+- Checks so far: the full unit suite on 84ed537's tree 351 files, 8407 tests pass (2 skipped); app, render and ui
+  suites on c08892c 116 files, 1699 tests pass; typecheck and lint clean.
 
 ### 1. The countdown starts once the battle screen is on screen
 
@@ -600,3 +598,207 @@ and the deck cards seen in passing). Scratch and evidence: `S/runtime/j4/` (not 
   `src/app/test/controller.test.ts` (the countdown waits for the frames, then "3", "2", "1" and the clock; art and frames
   in either order; a pause, the fast-forward, a Retreat, a Restart, the bound), `src/render/test/battleView.test.ts`
   (`shown` resolves as the third frame begins, a catch-up step not counted, null once drawn, released when the view goes).
+
+- **The steps on the frames** (1ce00c3, after batch A below): each step is due `COUNTDOWN_STEP_MS` after the one before,
+  counted from the frame "3" is set in, and lands on the frame nearest its time, one step a frame (the session's
+  `frameTiming`; a session driven by hand, as in the unit tests, keeps the timers, and a timer still takes a step
+  `COUNTDOWN_LATE_MS` (400 ms) after its gap when no frame comes, as on a hidden page). Batch A showed why: a timer's
+  step waits for the main thread and then for the frame after it, so each number showed its 700 ms plus about a frame,
+  and "3", in the battle's first and heaviest frames, came out 8-17 % longer than "1" after VS. Tests, fail before
+  and pass after (4 of 5; the fifth, a pause, guards the flow): `src/app/test/controller.test.ts` (at 250 ms frames
+  each number on the frame nearest its time; at 60 fps to the frame; one step a frame; the backstop timer).
+
+#### Item 1 measured (batch A, then batch B2)
+
+The reviewer's runs (`S/runtime/j4/bin/frames6.mjs` = the reviewer's `frames5.mjs` plus the view's preset, the canvas's
+size, the countdown number's text and animated opacity on every frame, and long animation frames with their scripts):
+production builds by `vite preview`, a fresh context per run, CDP CPU 4x, no network throttle, phone 844 x 390 and
+desktop 1280 x 720 at DPR 2; restart mode (a cold Quick Battle, `standard.medieval`, then three Restarts the Restart
+button's way) and vs mode (Home's Battle, Ranked, a veteran save, through VS). "3", "2", "1" = how long each number
+showed, the reviewer's way (from the frame its value is first seen to the frame the next one is; for "3" from the
+later of that and the set-up frame's end); "3 / mean" = "3" against the mean of "2" and "1". Tables by
+`S/runtime/j4/bin/accept6.py`; data `S/runtime/j4/runs/a/` and `runs/b/`.
+
+Batch A (21:02-21:13, the quiet lock, load 3-4 from the runs themselves): head = 04f278c, items 1-2 = fc37233 (the
+countdown after the first frames on timers, before 1ce00c3).
+
+| Opening | Build | Runs | Set-up frame (ms) | "3" from the route (s) | "3" / "2" / "1" (ms) | "3" / mean | Within 10 % |
+|---|---|---|---|---|---|---|---|
+| after VS, phone | head | 2 | 1767-1916 | 0.00 | 250 / 833-867 / 800-816 | 0.30-0.31 | 0 of 2 |
+| after VS, phone | items 1-2 | 2 | 1683 | 1.95-1.97 | 867-900 / 850-867 / 733 | 1.08-1.14 | 1 of 2 |
+| after VS, desktop | head | 1 | 1617 | 0.00 | 350 / 1167 / 1000 | 0.32 | 0 of 1 |
+| after VS, desktop | items 1-2 | 1 | 3416 | 3.78 | 1050 / 950 / 850 | 1.17 | 0 of 1 |
+| Restart, phone | head | 6 | 183-267 | 0.00 | 617-733 / 734-867 / 716-833 | 0.80-0.95 | 2 of 6 |
+| Restart, phone | items 1-2 | 6 | 83-133 | 0.12-0.18 | 717-784 / 733-767 / 717-750 | 0.95-1.06 | 6 of 6 |
+| Restart, desktop | head | 3 | 400-433 | 0.00 | 650-683 / 967-1033 / 784-800 | 0.72-0.77 | 0 of 3 |
+| Restart, desktop | items 1-2 | 3 | 100-200 | 0.20-0.35 | 783-867 / 767-816 / 799-800 | 0.98-1.11 | 2 of 3 |
+| cold Quick Battle, phone | head | 2 | 1150-1267 | 3.18-3.45 | 834-884 / 816-916 / 817-867 | 0.96-1.05 | 2 of 2 |
+| cold Quick Battle, phone | items 1-2 | 2 | 1183-1750 | 3.32-3.88 | 717-767 / 750-766 / 700-733 | 0.98-1.03 | 2 of 2 |
+| cold Quick Battle, desktop | head | 1 | 1150 | 4.37 | 983 / 900 / 716 | 1.22 | 0 of 1 |
+| cold Quick Battle, desktop | items 1-2 | 1 | 1267 | 4.47 | 817 / 733 / 700 | 1.14 | 0 of 1 |
+
+- **"3" has its time back.** After VS it showed 250-350 ms on head (the reviewer: 220-300 ms) and now 867-1050 ms; on a
+  Restart it is as long as "2" and "1" on the phone (6 of 6 within 10 %, head 2 of 6). The countdown now begins 1.95 s
+  (phone) and 3.8 s (desktop; that run's VS ended late, 5.3 s, with art still arriving) after the route, on the view's
+  third frame, instead of under the set-up frame.
+- **What was left was the frames, not the start**: on timers each number showed 700 ms plus about a frame (timer
+  lateness on a busy main thread, then the frame after it). At High a phone frame here is 83-120 ms and a desktop one
+  200-330 ms, at Lite 33-50 and 67-125, and Auto drops during the countdown after VS: "3" ran at High, "1" at Lite, so
+  "3" came out 8-17 % longer than "1". Replaying batch A's own frames through the frame-driven rule gives "3" / mean
+  1.02-1.04 after VS and 0.96-1.04 on a Restart (phone), the desktop VS run 0.82 (its 250-330 ms frames). Batch B2
+  measures 1ce00c3.
+- The cold Quick Battle is unchanged by design: its art wait (3.2-4.5 s here) has the view's frames drawn long before.
+
+Batch B2 (21:24-21:35, the quiet lock, but beside another track's capture batch and a Blender render: load 5-9, so the
+frames were 1.5-3 times batch A's and erratic; head against 1ce00c3, the countdown on frames; data `runs/b/`):
+
+| Opening | Build | Runs | "3" / "2" / "1" (ms) | "3" / mean | Within 10 % |
+|---|---|---|---|---|---|
+| after VS, phone | head | 2 | 217-400 / 817-833 / 816-850 | 0.26-0.49 | 0 of 2 |
+| after VS, phone | 1ce00c3 | 2 | 783-784 / 650-683 / 634-733 | 1.13-1.19 | 0 of 2 |
+| after VS, desktop | head | 2 | 434-600 / 1083-1117 / 933-1133 | 0.43-0.53 | 0 of 2 |
+| after VS, desktop | 1ce00c3 | 2 (1 with all three) | 733 / 650-684 / 633-816 | 0.98 | 1 of 1 |
+| Restart, phone | head | 3 | 649-717 / 817-900 / 700-883 | 0.77-0.94 | 1 of 3 |
+| Restart, phone | 1ce00c3 | 3 | 716-733 / 683-684 / 666-716 | 1.04-1.06 | 3 of 3 |
+| Restart, desktop | head | 3 | 716-950 / 917-1184 / 1117-1166 | 0.66-0.92 | 1 of 3 |
+| Restart, desktop | 1ce00c3 | 3 | 683-734 / 750-817 / 566-667 | 0.96-1.12 | 2 of 3 |
+| cold Quick Battle, phone | head | 1 | 800 / 983 / 800 | 0.90 | 0 of 1 |
+| cold Quick Battle, phone | 1ce00c3 | 1 | 450 / 700 / 683 | 0.65 | 0 of 1 |
+
+- On frames the numbers are 650-830 ms where head's are 800-1180 (head's steps carry a frame of lateness each): the
+  steps keep their 700 ms. Under this load the frames were erratic (a frame of 50 ms, then one of 130), and a step
+  lands on the frame its last interval says is nearest, so single numbers still move by up to half a frame.
+- The cold Quick Battle's 450 ms "3" showed a gap that c08892c closes: its art wait ended between frames, after a long
+  task, and the countdown counted "3" from the start of the last frame, about 250 ms before. The start now runs inside
+  the next frame on every path (`whenShown`), so "3" is counted from the frame it is set in. Test: controller.test.ts
+  (an art wait that ends between frames). c08892c is not measured yet: batch B3, on a quieter machine.
+
+### 2. The battle's heavy first seconds
+
+#### What they are
+
+- **The step down is Graphics Auto.** Auto starts every battle view at High (DPR 2, three parallax layers, shadows,
+  Legendary auras; owner feedback 2026-10-03) and drops it to Lite when the average frame over a 3 s window exceeds
+  20 ms, after a 1.5 s warm-up: 4.5 s of frames. On this machine that is every battle: batch A's frames per second from
+  the set-up frame's end ran at 83-117 ms (phone) and 200-233 ms (desktop) and dropped in one step when the view's
+  preset went to Lite, at 4.7-4.9 s from the route on a Restart, 5.8-6.1 s on a cold Quick Battle, 6.6-7.7 s after VS.
+  The same runs with Graphics forced (head, phone): High stays at 100-117 ms for the whole battle, Lite runs at 33 ms
+  from the first frame, with no heavy seconds. A Restart's view started at High again and paid the 4.5 s again.
+- **Why High costs 3-4 times Lite here** (Chrome traces of the opening, `S/runtime/j4/bin/trace6.mjs` and `trace6.py`,
+  batch A2, CPU 4x, phone; `S/runtime/j4/traces/`): this Chromium composites the page in software (viz's
+  `SoftwareRenderer`), so in every frame's commit the page reads the WebGL canvas back (`GLES2::ReadPixels` in
+  `LayerTreeHost::DoUpdateLayers`) and waits until SwiftShader, on the CPU in the GPU process, has drawn the frame
+  (`ContextVk::finishImpl`). In the first 5 s from the battle route the page's main thread was busy 4.4-5.0 s, of
+  which 2.2-3.0 s waiting for the GPU process (`WaitForGetOffset`), 0.8-1.1 s script and 0.3-0.4 s layout and commit;
+  the GPU process was busy 2.1-2.9 s, the software compositor 0.3-1.2 s. At DPR 2 the canvas has 4 times the pixels to
+  draw, read back and composite.
+- **The set-up frame** (the view's first frame, which holds the screen before) is not the preset: after VS it was
+  1.7-1.9 s at High and 2.1 s with Graphics forced to Lite. Its long frame (LoAF) holds the battle's construction in
+  one task (VS's timer calls `beginBattle`: the sim, the bots, the view's constructor, the HUD's mount; 420-630 ms of
+  script at CPU 4x), the view's first render (320-480 ms of animation-frame script), then the first draw's GPU work
+  (the opening's first texture uploads and SwiftShader's shader compiles: 0.5-1.4 s in the traces) and the software
+  compositor's first draw of the new screen (0.3-1.0 s). On a Restart, with everything on the GPU and compiled, it is
+  83-433 ms.
+
+- **What the set-up frame's script is** (a V8 CPU profile of the opening after VS on a source-mapped build of fc37233,
+  `S/runtime/j4/bin/prof6.mjs`, `profreport.mjs`, `profcallers.mjs`, batch B2, CPU 4x under load, so the times are
+  inflated; `S/runtime/j4/profiles/`): besides the browser's own work (`(program)`, half of it), Pixi's first upload of
+  the textures the view draws (`texImage2D` from `GlTextureSystem.bindSource`, 319 ms), the base collapse's warm-up
+  (`warmCollapse` and its fracture and dry run, `visuals/adapters/world/collapse`, about 115 ms, once per page, when
+  the first base view is made), the HUD's first render with its fitted labels (`TopBar.tsx` `foeNameEl`, `Tray.tsx`
+  card name fit: about 120 ms of forced layouts), the HUD cards' stills (`atlasPortrait.ts` `renderStillPortrait`'s
+  `toDataURL`, 29 ms) and the first shader links (`getProgramParameter`, 24 ms). The uploads (`uploads6.mjs`, CPU 1x):
+  after VS the decks' unit sheets go up during VS, one a frame (18 uploads, 1.4-26 ms each); the set-up frame then
+  uploads 26 more, about 140 ms at CPU 1x: the opening scene's backdrop layers (three webp images, 1.2-2.1k px wide,
+  65 ms), a 2048 px canvas page (47 ms), the base skin's image (11 ms), the decorations and small canvases.
+- **Next cuts, not made here** (each moves work out of the set-up frame on a phone too; for the orchestrator): upload
+  the opening scene's layers, the base skins and the canvas pages during VS, one a frame, as the unit sheets already
+  are (visuals: the provider's warm-up and `gpuUpload.ts`); run `warmCollapse` in an idle callback after the opening
+  instead of with the first base view (its job is to have the collapse compiled before a base falls, minutes later);
+  the HUD's first-render label fits.
+
+#### The change (84ed537, fc37233)
+
+- **The page keeps Auto's verdict** (`AutoVerdict` in `src/render/presets.ts`, kept by `main.tsx` for the page): once
+  a battle view's Auto has dropped to Lite within its first 20 s of frames (`AUTO_VERDICT_EARLY_MS`), the views made
+  after it start at Lite (`BattleViewOptions.autoStart`), so a Restart or the next match does not spend its first
+  seconds at High again. A later drop (a big fight, a hot phone) stays that battle's own, as before, and the next one
+  tries High again: the owner wants High on phones that can hold it. A reload measures again; an explicit Graphics
+  setting never reads it.
+- **A device far over the limit drops sooner**: an average over twice the limit (40 ms, under 25 fps) over the
+  window's first second drops then, not after the full 3 s window. The warm-up and the 20 ms / 3 s rule are unchanged,
+  so a device near the limit is judged as before (`AutoPresetMonitor`, `severeAfterMs`, `severe`).
+- Not changed: the set-up frame. Its script is the battle's construction and first render; spreading those over
+  frames or building the battle during VS would move the stall into VS's animation, and its GPU part is SwiftShader's.
+  On a phone it should be far shorter (below); only a device can say how long.
+- Tests (fail before, pass after; 2 guard the unchanged rule): `src/render/test/autoPreset.test.ts`.
+- For the orchestrator: DESIGN B16 (the presets table's Auto row, "Lite on mobile or when the average frame time over
+  3 s exceeds 20 ms", already out of date since 2026-10-03) and decisions.md's 2026-09-27 presets entry want these two
+  additions; the wording is in `presets.ts`.
+
+#### Item 2 measured (batch A; the frame times in ms, the medians of each run's frames)
+
+| Opening | Build | Runs | First 5 s after the set-up frame | Auto drops to Lite (s from the route) | The clock starts | The clock's first 3 s: median / max |
+|---|---|---|---|---|---|---|
+| Restart, phone | head | 6 | 83-100 | 4.67-4.77 | 2.42-2.60 | 83-100 / 100-133 |
+| Restart, phone | items 1-2 | 6 | 33 | at the start | 2.33-2.42 | 33-50 / 50-83 |
+| Restart, desktop | head | 3 | 200 | 4.73-4.92 | 2.85-2.88 | 83-133 / 217-233 |
+| Restart, desktop | items 1-2 | 3 | 83-125 | at the start | 2.58-2.78 | 83-117 / 133-233 |
+| after VS, phone | head | 2 | 100-117 | 6.55-6.77 | 3.65-3.85 | 117 / 333-383 |
+| after VS, phone | items 1-2 | 2 | 50 | 4.12 | 4.43 | 42-50 / 317-367 |
+| after VS, desktop | head | 1 | 217 | 7.65 | 4.13 | 225 / 367 |
+| after VS, desktop | items 1-2 | 1 | 233 | 6.28 | 6.63 | 117 / 533 |
+| cold Quick Battle, phone | head | 2 | 100-117 | 5.75-5.93 | 5.75-6.02 | 50 / 500 |
+| cold Quick Battle, phone | items 1-2 | 2 | 33-50 | 3.72-4.32 | 5.57-6.07 | 50 / 417-483 |
+| Restart, phone, Graphics High (head) | head | 3 | 100 | never | 2.30-2.53 | 100 / 117 |
+| Restart, phone, Graphics Lite (head) | head | 3 | 33 | at the start | 2.20-2.25 | 33 / 50-67 |
+
+- **Every battle's clock now starts at Lite on this machine**: a Restart runs at Lite from its first frame (the
+  phone's frames 33 ms instead of 83-100 ms for 4.7 s), and the first battle of a page drops 1.4-2.6 s sooner, before
+  its clock starts (after VS at 4.1 s, the clock at 4.4 s; head ran the clock's first 3 s at High, 117 ms frames on
+  the phone and 225 ms on the desktop). After VS the clock starts 0.6-2.5 s later than on head: the countdown now
+  waits for the set-up frame instead of running under it (item 1).
+- The max frames in the clock's first seconds after VS and on a cold page (317-533 ms) are the opening's own work (the
+  decks' sheets landing and uploading, the first fights' first effects), in both builds.
+
+#### What a real phone should show, and what only a device can tell
+
+- On a phone the GPU draws the canvas and composites the page itself: no readback, no CPU raster. High at DPR 2 costs
+  the GPU little and the main thread about what Lite does (the particle cap and auras aside), so Auto should hold
+  High on a recent phone and there should be no heavy first seconds at all; on a weak phone that does drop, every
+  battle after the first now opens at Lite, and the first drops after about 2.5 s of frames when it is far over.
+- The set-up frame's script (the battle's construction and first render, about 1 s here at CPU 4x) is real work on a
+  phone too, but shorter; its GPU part there is the first upload of the opening's textures and the first compile of
+  the battle canvas's shaders (its own WebGL context: Home's island draws on another).
+- **For the owner** (a two-minute check on the phone): (1) from Home, play a Ranked battle: after VS, does the battle
+  appear at once, or does VS freeze for a moment first? Does "3, 2, 1, Fight!" tick evenly? (2) In the first seconds
+  of the battle, does the picture stutter and then become smooth? (3) Pause, Restart (a Skirmish from Mode select):
+  the same questions. A freeze after VS or a stutter in the first seconds would be worth a profile on the device.
+
+### 3. The HUD deck cards at 667 x 375
+
+- **What it was** (batch C, `S/runtime/j4/bin/hudcards.mjs`, the capture lock: a returning player's Quick Battle as
+  `tests/e2e/hud.spec.ts` sets it up, the four Stone starters and the tightest tray (seven troops, the Fort button and
+  both powers); phones at DPR 2 with touch, desktop at DPR 1; each card's box, its class disc, its cost pill and the
+  name's words): at 667 x 375 the seven slots get 272 px, so a card is 35 x 47 px (the tightest tray: 227 px, 29 x 39).
+  Below a 380 px cards area the class icon sits under the cost row (`top: 20px`, made for 48 px cards at 800 x 360); on
+  a 47 px card that is the name's band: the disc covered the name on 4 of 4 starter cards and 7 of 7 in the tightest
+  tray. At 844 x 390, 844 x 340, 800 x 360 and 1280 x 720 no disc touched a name.
+- **The change** (`src/ui/hud/hud.css`, the orchestrator-approved HUD change; CSS only): on tiny cards (a cards area
+  of at most 350 px, a card under about 46 px wide) the class disc sits on the card's top-right corner like a gem,
+  resting on the card's top border, 12 of its 16 px above it, and 3 px past its right edge (the gap to the next card is
+  4-5 px), so it covers neither the cost nor the name, even on the tightest tray's 29 px cards where a three-digit cost
+  pill fills the card's width; the card then clips its own layers (the art, the training wipe, the affordable fill,
+  rounded as the card) instead of its contents, and the hold ring fits the card. While the counter tab ("Beats heavy")
+  shows above the card, the gem steps aside: the tab carries the same glyph. Every other size is unchanged (the same
+  boxes before and after at all four budget sizes, both trays). Card art, cost pill, name and every target keep their
+  sizes.
+- Test (`tests/e2e/hud.spec.ts`, fails before at 667 x 375, passes after): at 667 x 375 and the four budget sizes, both
+  trays, every card's class disc stays off the cost pill (as a disc against a stadium) and off every word of the name,
+  inside the screen and clear of the next card.
+- **Not fixed, older than the badge** (a tray layout question for WP9 and the owner): at 667 x 375 the cards are 35 x 47
+  px (the tightest tray 29 x 39), under the 44 px target width before and after; seven slots, the stance's three buttons
+  (an owner request), the power dock and the left cluster leave the cards 272 px (227 px). A single long word cannot
+  reach the card's width even condensed to the 62 % floor ("Tuskback" loses part of its last letter, before and after),
+  and in the tightest tray a two-line name's first line sits under the cost pill (6 of 7 names cut, before and after).
+  The budget sizes (`docs/ui-principles-short.md` 5) do not include 667 x 375.
