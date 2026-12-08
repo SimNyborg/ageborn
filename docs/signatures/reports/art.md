@@ -30,6 +30,10 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   The shared diff for the registration and the Legion's install (`S/sig-art/shared_all.diff`) waits for the
   orchestrator. The Legion's front role now turns its scutum 45 degrees (was 70) so that it covers its own flank:
   the shell then holds whichever near member the view draws on top (re-check queued).
+- 23:50 UTC: **W1 milestone committed** (seven cards and their three skins installed, every shipped frame kept,
+  timing unchanged, tests green; scores below). The sheets carry their pose clips, but the manifest registration and
+  the Legion's install wait for the orchestrator's approval of the shared diff, so the committed summaries do not name
+  the poses yet. The Belly Bowman's optional `aim` and the Legion's render wait for HD's `e2e` lock (until about 00:16).
 
 ## Survey (2026-12-08)
 
@@ -174,6 +178,7 @@ sheets byte for byte and every shipped extras frame pixel for pixel, with its si
 | Spear Hunter | `stone/spear_hunter.x` | byte for byte | all 18 kept | `spear_set` rows added only | 2.18% (attack_02, shipped), 18.6% (attack_b_03, shipped); no failures |
 | Phalangite | `bronze/phalangite.x` | byte for byte | all 20 kept | `spear_set` rows added only | 6.64% (attack_b_03, shipped), 19.9% (die_03, shipped); no failures |
 | Tuskback (+ Woolly Tuskback) | `stone/tuskback.x`, `@woolly_tuskback.x` | byte for byte | all 18 kept (each) | `charge` rows added only | 0.04% (die_02), 18.5% (die_04, shipped); the skin: one exception, below |
+| War Chariot (+ Sun Chariot) | `bronze/war_chariot.x`, `@sun_chariot.x` | byte for byte | all 24 kept (each) | `charge` rows added only | 4.41% (attack_b_02, shipped), 20.0% (die_05, shipped); the skin 5.6% and 19.5%, its pixels 1.018 x the unit's (limit 1.02); no failures |
 
 **One recorded exception: the Woolly Tuskback's pixel check.** The pipeline checks a skin's HD sheet pixels against
 its unit's reference sheet (`SKIN_OF`), not against the skin's own. The shipped Woolly Tuskback (rendered 11-01) is
@@ -192,6 +197,25 @@ game scale on the boards (`w1_board.png`, x2) and in the strips.
 
 | Card | Clip | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | Note |
 |---|---|---|---|---|
+| Hide Shield | `shield_lock` | 3.6 3.6 3.7 3.8 2.5 2.5 (3.28) | 3.6 3.6 3.7 3.8 4.0 4.0 (3.78) | the slam lands on the planted foot with dust and impact lines; the axe cocked over the rim reads as the threat behind the wall |
+| Shield Bearer | `shield_lock` | 3.7 3.6 3.7 3.8 2.5 2.5 (3.30) | 3.7 3.6 3.7 3.8 4.0 4.0 (3.80) | the thureos planted low, the pilos and eyes over its rim, the kopis high behind: a different shape from the Hide Shield's |
+| Hoplite (+ Marble) | `shield_lock` | 3.8 3.7 3.7 3.8 2.5 2.5 (3.33) | 3.8 3.7 3.7 3.8 4.2 4.0 (3.87) | the spear swung from the ear down level over the aspis: with the Phalangite behind, the phalanx reads at a glance |
+| Spear Hunter | `spear_set` | 3.5 3.5 3.6 3.7 2.5 2.5 (3.22) | 3.5 3.5 3.6 3.7 3.8 3.8 (3.65) | cock, the drop with a streak, the hold level at the shoulder over the Hide Shield's rim |
+| Phalangite | `spear_set` | 3.7 3.6 3.7 3.8 2.5 2.5 (3.30) | 3.7 3.6 3.7 3.8 4.2 3.8 (3.80) | the sarissa from the port down in one stroke to a long level line: the strongest new silhouette of the wave |
+| Tuskback (+ Woolly) | `charge` | 3.8 3.7 3.7 3.7 3.0 2.5 (3.40) | 3.8 3.7 3.7 3.7 4.0 4.0 (3.82) | a bounding gallop at x1.5 the trot, head down, tusks levelled, ears pinned, dirt kicked back |
+| War Chariot (+ Sun) | `charge` | 3.8 3.7 3.6 3.6 3.0 2.5 (3.37) | 3.8 3.7 3.6 3.6 4.0 4.0 (3.78) | the horse flat out, the car bouncing a frame late with dust off the wheels, the driver leaning in with the khopesh up |
+
+W1 mean 3.31 before, 3.79 after; no item under 3 in SS, MAT, SHD, OUT or READ after. The Belly Bowman's
+optional `aim` (attack A's hold and its wobble frame reused, no new pixels) is queued behind HD's `e2e` lock.
 ## Evidence
 
 All under `S/sig-art/` (not committed).
+
+- W1 game-scale scene board (before and after: the Stone and Bronze Phalanx, the Shield Wall, the two charges):
+  `evidence/w1_board.png` (spec `evidence/w1a.json`); per unit, idle and the new clip at HD x2:
+  `evidence/strips/<unit>_<clip>.png` (the skins too).
+- W2 verification board: `evidence/w2_board.png`, strips `w2/`.
+- The Legion's spike: `evidence/legion_spike3*.png` (see "The Legion").
+- Proof tools (`tools/`): `same_frames.py` (core sheets byte for byte, shipped extras frames pixel for pixel, clip meta
+  and animations), `keep_palette.py` (the shipped palette back on an extras sheet), `damage_diff.py` (the damage
+  atlases gain rows only), `scene.py`, `shell.py`, `phone_mock.py`, `frames.py`.
