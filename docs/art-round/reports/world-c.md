@@ -618,6 +618,7 @@ The before tree is `S/world-c/before` (9183c2c). The after tree is a snapshot of
 |---|---|---|
 | 1 | 19:53-20:06 | before and after (20d0088): 15 battle scenarios (the forts in the rest scenes, the bases empty and in battle, phone and desktop) and Customize's Bases page for both ages, phone and desktop |
 | 2 | 20:10-20:12 | the after side again for the three scenarios that show the Rail Barricade, with its final sheet (7d46120); otherwise the snapshot already matched 7d46120 |
+| 3 | 20:32-20:38 | before and after (7d46120): the bases' crumble in battle at 6000, 3000 and 900 bp (`in_crumble*`, `md_crumble*`) and the orange side (`in_world_right_phone_stills`, `md_world_right_phone_stills`: the Trench Parapet, the Sandbag Bunker and the Forward Base on side 1) |
 
 Boards in `S/world-c/boards/j2/` (before on the left, after on the right):
 - `in_rest_phone_crop.png`, `md_rest_phone_crop.png`, `md_world_phone_crop.png`: the forts in a phone battle, x2.
@@ -626,6 +627,8 @@ Boards in `S/world-c/boards/j2/` (before on the left, after on the right):
   the second).
 - `in_world_phone_base.png`, `md_world_phone_base.png`, `*_empty_*_base.png`, `in_world_desktop_stills_base.png`: the
   bases with their turrets.
+- `in_crumble_bases.png`, `md_crumble_bases.png`: each base at crumble stages 1, 2 and 3 in battle (desktop).
+- `*_world_right_phone_stills_full.png` and `*_forts.png` (x3): the orange side.
 - `bases_*.png`: Customize. The other files are the full pairboards (every frame).
 - From the sheets: `S/world-c/j2/look/all_1x.png` (the twelve forts at 1x, job 1 above job 2) and
   `crumble_industrial.png`, `crumble_modern.png` (each base's body frames 00-03, job 1 above job 2).
@@ -640,9 +643,14 @@ What the captures show:
   seam, and its chimney is cel-shaded. The Bunker's glacis steps from a lit left bay to darker right bays. On the phone
   the Bunker's turrets cover most of the casemate, so the glacis carries the split.
 - **The contracts in battle.** The turrets sit on their mounts on both bases. The flags, lights and smoke are as
-  before. Every fort stands on its pad, and the camps' levies, the flags' wave and the trap frames play as before. The
-  crumble stages on the sheets are job 1's with the new paint: the downpipe, the lit bays and the mast's lit legs follow
-  their parts through stages 1-3, and the mast falls with its lit front. The collapse kits and the skins did not change.
+  before. Every fort stands on its pad, and the camps' levies, the flags' wave and the trap frames play as before. Both
+  bases crumble through stages 1-3 in battle as before (batch 3), with the turrets on their mounts. On the sheets, the
+  crumble stages are job 1's with the new paint: the downpipe, the lit bays and the mast's lit legs follow their parts,
+  and the mast falls with its lit front. The collapse kits and the skins did not change.
+- **The orange side.** The team zones read orange on the Foundry, the Bunker, the Trench Parapet, the Sandbag Bunker and
+  the Forward Base (its team drum included). No part reads blue. A base or fort on the right is the mirrored sprite, so
+  its painted light falls from its back toward the lane, as on the left; the Trench Parapet's arrow still points to the
+  lane.
 - **Customize.** The stage draws both standard bases from their sheets, with their flags and two idle turrets. The tiles
   did not change (the thumbnail atlas holds only the skins).
 
@@ -677,8 +685,8 @@ scores. Script: `S/world-c/j2/tools/scores_j2.py`.
 - Column means after job 2: SS 3.57, MAT 3.49, SHD 3.56, OUT 3.46, READ 3.59, MOT 3.29.
 
 **The gate (audit 7.4), by my count.**
-- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is 3.3, the OUT of the traps and the Rifle
-  Depot).
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met**. The lowest is 3.3: the OUT of the three traps and the Rifle
+  Depot, and job 1's MAT and SHD on four scenes.
 - The wave's mean at least 3.5: **not met: 3.49**, 0.33 item-points short over 37 items.
 - The bases and the starter turrets held to 3.8 in spirit: the Foundry (3.57, art columns 3.65) is close; the Bunker
   (3.52, art columns 3.60) is not. The starters are as in job 1 (Gatling Gun 3.63, Mortar Pit 3.52, MG Nest 3.52, Flak
@@ -703,4 +711,5 @@ scores. Script: `S/world-c/j2/tools/scores_j2.py`.
 | Milestones 1 and 2 | 16c9892 | all twelve forts, both bases and the Steam Hammer installed; `look_world` green on all 27 sheets |
 | Merge | 20d0088 | `main-ipy06f` 4b39f87 into `world-c` |
 | Rail Barricade | 7d46120 | its sleepers further apart in tone; the report's forts, bases and checks |
-| Report | this commit | the evidence and the scores |
+| Report | 3df4f99 | the evidence and the scores (after a fast-forward to `main-ipy06f` 59a936b) |
+| Report | this commit | batch 3: the bases' crumble in battle and the orange side (after a fast-forward to `main-ipy06f` 3fee759) |
