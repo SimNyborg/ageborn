@@ -10,7 +10,10 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
 - Milestones: S1-a (opening bases: bound the empty slot), S2-b (opening bases: load the bases first), the aim (S2).
 - Done: S1-a (abee586). S2-b code and tests committed; its browser runs are queued under the quiet lock
   (`S/runtime/bin/run-s2b.sh`, log `S/runtime/logs/s2b-batch.log`, results `S/runtime/fix2/*/summary.json`).
-- Next: the S2-b numbers into this report, then the aim (code and unit tests in the worktree; probe runs next).
+- Aim (S2): code and unit tests committed; the reviewer's probe runs are queued after the S2-b runs
+  (`S/runtime/bin/run-aim.sh`, log `S/runtime/logs/aim-batch.log`, logs `S/runtime/frames/*_{s2,base}/aim.json`).
+- Next: the S2-b and aim numbers into this report, the milestone messages, then the e2e specs under the e2e lock
+  (`S/runtime/bin/run-e2e.sh` through `S/runtime/bin/e2e_lock.sh`) and the full unit suite.
 
 ## S1-a: bound the empty base slot
 
@@ -46,3 +49,29 @@ Brief: `docs/art-round/runtime-1.md` (job 1: the reviewer's asks on the opening 
   bundle (before: all of them at once), VS's warm-up alike, at most 1 s for a base that never lands, nothing held when
   the bases are in or for a forced tier; the direct loader (JSON then the PNG next to it, `createImageBitmap`, never
   `Assets.load`; counted while kept, closed when released; loads again when asked again).
+
+## The aim (S2): lean into the shot on the aimed frames, stand up on the base pose, one clip per hovering target
+
+- **The lean** (`src/visuals/adapters/atlas.ts`, the view's update; `atlasAim.ts`): an aimed variant (`_up45`,
+  `_up70`, `_down`) leans either way on its own aimed frames, through its release while its weapon is up, so the shot
+  leaves along the drawn weapon; it leans only its own way (`aimedLean`, as since 97eb915) on its base clip's frames and
+  between shots. Which frames are the base clip's is read from the sheet, not guessed: the pipeline reuses the base
+  clip's frame where an aimed frame's weight is 0 (`aimed.py`), so the variant's texture at that step *is* the base
+  clip's (`aimedFrame`; the Rifleman's `BaaaaaaaBB`, the Ion Ranger's `BaaaaaaaB`, the Rail Gunner's B `aaaaaaaaB`).
+  The two-way window ends `AIMED_LEAN_RETURN_MS` (140 ms; 190 under Reduce motion) before the base clip's first frame
+  after the release (or the clip's end), the time the spring takes to stand up from any lean (`aimedLeanEnd`), so the
+  base pose never shows leaned the other way; `holdOwnWay` bounds what a recovery too short for that would leave over
+  on those trailing frames (no real sheet needs it: the direct shooters' recoveries leave 176-300 ms). A lean against
+  the clip's way turns at most `LEAN_MAX_RATE_DEG_S` (170 deg/s, 5.7 degrees a 30 fps frame): it only eases the Ion
+  Ranger's swing from attack_b leaned 14 up into up45 leaned 14 down (8.6 degrees a frame without). Leans that go the
+  clip's own way (down-aimed flyers at steep lines, every base clip, ground-only shooters) take exactly the old path.
+- **The clip** (`pickAimedClip`): chosen by its two-way reach again (drawn angle plus or minus the lean), with the
+  last shot's level kept within `AIMED_SLACK_DEG`, so a hovering target keeps one clip.
+- Unit tests (`src/visuals/test/aimedClips.test.ts`; the review's dip runs rebuilt with the Rifleman's and the Ion
+  Ranger's own clip timings, drawn angles, release points and base-pose frames, a flyer 190 lu ahead and 130 up, shots
+  every second, the battle view's per-frame lean at 30 fps): before (main-ipy06f) the Rifleman alternates the base
+  clip and up45 and misses by 23.3 degrees, the Ion Ranger by 26.6; after, the Rifleman plays up45 on every shot (A and
+  B), misses 0.8-3.5 degrees at the release (0.8-3.6 at the review's sample, the release step's last), leans 14 down at
+  the release and never under 0 on the 88 base-pose frames; the Ion Ranger misses 6.3 on its up45 shots, never under 0
+  on base-pose frames; the largest lean step is 5.7 (Rifleman) and 6.0 (Ion: its unchanged attack_b lean-in with the
+  counter-lean, the same as before).

@@ -67,12 +67,12 @@ export const AIMED_SLACK_DEG = 5;
 /**
  * The clip a shot plays within its attack variant (contract C2): of the base clip and its loaded aimed variants
  * (`candidates`, the base first), the one that reaches `wantDeg`, the launch angle `render/aim.ts` asks for
- * (`aimWantDeg`), most closely: drawn at its own angle and leaned at most `maxLean` (0: the drawn angle alone), an aimed
- * variant only its own way (`aimedLean`); the lean then covers the rest. Of two that reach it alike, the one drawn
- * nearer to it (the smaller lean), then the pose nearer the base clip's; the level the last shot played (`prevLevel`;
- * null: no shot yet) stays while it is within `AIMED_SLACK_DEG` of the best. Returns the candidate's index (0: the base
- * clip, also for no candidates or no angle). Angles are relative to the facing direction, so facing left or right
- * chooses alike.
+ * (`aimWantDeg`), most closely: drawn at its own angle and leaned at most `maxLean` either way (0: the drawn angle
+ * alone; an aimed variant leans against its own way on its aimed frames, W4 review S2); the lean then covers the rest.
+ * Of two that reach it alike, the one drawn nearer to it (the smaller lean), then the pose nearer the base clip's; the
+ * level the last shot played (`prevLevel`; null: no shot yet) stays while it is within `AIMED_SLACK_DEG` of the best,
+ * so a target hovering between two reaches keeps one clip. Returns the candidate's index (0: the base clip, also for no
+ * candidates or no angle). Angles are relative to the facing direction, so facing left or right chooses alike.
  */
 export function pickAimedClip(candidates: readonly AimCandidate[], wantDeg: number, prevLevel: AimLevel | null = null, maxLean = 0): number {
   const base = candidates[0];
@@ -99,26 +99,39 @@ export function pickAimedClip(candidates: readonly AimCandidate[], wantDeg: numb
   return best;
 }
 
-/** How far `wantDeg` lies outside what a candidate reaches: its drawn angle, leaned at most `m` (`aimedLean`'s way). */
+/** How far `wantDeg` lies outside what a candidate reaches: its drawn angle, leaned at most `m` either way. */
 function reachErr(c: AimCandidate, wantDeg: number, m: number): number {
-  const lvl = aimLevelOf(c.anim);
-  const lo = c.deg - (lvl === 'up45' || lvl === 'up70' ? 0 : m);
-  const hi = c.deg + (lvl === 'down' ? 0 : m);
-  return wantDeg < lo ? lo - wantDeg : wantDeg > hi ? wantDeg - hi : 0;
+  return Math.max(0, Math.abs(wantDeg - c.deg) - m);
 }
 
 /**
- * The lean an aimed clip may take (the W4 review's rifle dip): an aimed variant is drawn up (or down) on its own frames
- * only. Its wind-up and recovery start and end on the base clip's pose, and the idle between shots holds the weapon as
- * the base clip does, so a lean held against the variant (down for an up-aimed clip drawn above the target, up for a
- * down-aimed one drawn below it) outlived its aimed frames and pointed the weapon past level the other way (the Ion
- * Ranger's rifle dipped about 35 degrees under level for some 170 ms after each up-aimed shot). A lean only ever goes
- * the aimed clip's way; the clip is chosen with that (`pickAimedClip`'s `maxLean`). `level` is the clip's (`aimLevelOf`).
+ * The lean an aimed clip may take where it draws the base clip's pose (the W4 review's rifle dip): an aimed variant is
+ * drawn up (or down) on its own frames only. Its wind-up and recovery start and end on the base clip's frames, and the
+ * idle between shots holds the weapon as the base clip does, so a lean held against the variant there (down for an
+ * up-aimed clip drawn above the target, up for a down-aimed one drawn below it) pointed the weapon past level the other
+ * way (the Ion Ranger's rifle dipped about 35 degrees under level for some 170 ms after each up-aimed shot). There a
+ * lean only goes the aimed clip's way; on its aimed frames up to its release it may lean either way (W4 review S2: the
+ * shot then leaves along the drawn weapon). `level` is the clip's (`aimLevelOf`).
  */
 export function aimedLean(level: AimLevel, leanDeg: number): number {
   if (level === 'up45' || level === 'up70') return Math.max(0, leanDeg);
   if (level === 'down') return Math.min(0, leanDeg);
   return leanDeg;
+}
+
+/**
+ * Holds a lean spring to an aimed clip's own way (`aimedLean`) on the base clip's frames that end the clip, after its
+ * release: the lean as drawn never goes the other way there, nor heads that way. The view eases the lean back before
+ * them (the recovery after the release); this only bounds what a recovery too short for the spring would leave over.
+ */
+export function holdOwnWay(s: SpringState, level: AimLevel): void {
+  if (level === 'up45' || level === 'up70') {
+    if (s.x < 0) s.x = 0;
+    if (s.x === 0 && s.v < 0) s.v = 0;
+  } else if (level === 'down') {
+    if (s.x > 0) s.x = 0;
+    if (s.x === 0 && s.v > 0) s.v = 0;
+  }
 }
 
 /** A release as the point it names (lu from the feet, x forward, y up), or undefined. */
@@ -161,6 +174,19 @@ export const LEAN_SPRING_DAMPING = 0.72;
 /** Reduce motion: critically damped, no anticipation, half the lean. */
 export const LEAN_REDUCED_DAMPING = 1;
 export const LEAN_REDUCED_SHARE = 0.5;
+/**
+ * The fastest an aimed clip's lean against its own way turns (deg/s; W4 review S2): about 5.7 degrees a frame at 30
+ * fps. A biped's whole lean (14 degrees) from rest peaks at about 174 deg/s, so it only eases a swing between two held
+ * leans: the Ion Ranger's level attack_b leaned 14 up, then its up45 shot leaned 14 down (8.6 degrees a frame without).
+ */
+export const LEAN_MAX_RATE_DEG_S = 170;
+/**
+ * How long (ms) the lean spring takes to stand up again from a held lean (W4 review S2): about 133 ms from any lean
+ * (the spring's first zero crossing), critically damped under Reduce motion about 185 ms to within half a degree. An
+ * aimed shot leans against its own way only until this long before the base clip's frames that end it.
+ */
+export const AIMED_LEAN_RETURN_MS = 140;
+export const AIMED_LEAN_RETURN_REDUCED_MS = 190;
 /** Integration step of the spring (ms). */
 const SPRING_STEP_MS = 8;
 
@@ -190,8 +216,11 @@ export interface SpringState {
   v: number;
 }
 
-/** Advances the lean spring toward `goal` over `dtMs` (semi-implicit Euler in small steps; stable for any frame time). */
-export function stepLeanSpring(s: SpringState, goal: number, dtMs: number, reduce: boolean): void {
+/**
+ * Advances the lean spring toward `goal` over `dtMs` (semi-implicit Euler in small steps; stable for any frame time),
+ * turning at most `maxRate` deg/s (`LEAN_MAX_RATE_DEG_S` where the view eases a lean; unbounded by default).
+ */
+export function stepLeanSpring(s: SpringState, goal: number, dtMs: number, reduce: boolean, maxRate = Infinity): void {
   // at rest upright (almost every unit almost every frame): nothing to do
   if (dtMs <= 0 || (goal === 0 && s.x === 0 && s.v === 0)) return;
   const w = 2 * Math.PI * LEAN_SPRING_HZ;
@@ -200,6 +229,8 @@ export function stepLeanSpring(s: SpringState, goal: number, dtMs: number, reduc
   while (left > 0) {
     const h = Math.min(SPRING_STEP_MS, left) / 1000;
     s.v += (w * w * (goal - s.x) - 2 * z * w * s.v) * h;
+    if (s.v > maxRate) s.v = maxRate;
+    else if (s.v < -maxRate) s.v = -maxRate;
     s.x += s.v * h;
     left -= SPRING_STEP_MS;
   }
