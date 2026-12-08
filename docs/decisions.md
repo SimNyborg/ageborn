@@ -2641,3 +2641,12 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 - **Keyword glyphs** (`icon.kw.<family>`, 46 families) are 24 × 24 SVG path data in the class-icon style. The data is
   in `src/visuals/effects/keywordGlyphs.ts` until the orchestrator decides where the UI should read it from (UI may not
   import visuals).
+- **A blocked blow reads as blocked.** It is either a light or medium hit clinked off a Hardened hide, or a shot the
+  troop's own shield caught.
+  - The body does not flash white and does not flinch; a killing blow still falls.
+  - Judged on frame sequences: the body flash drowned the clink and contradicted it.
+- **The aim reticle belongs to the overlay**, like the sight line.
+  - There is one reticle per aim. It follows its target at a constant 13 px on screen.
+  - A stun or knockback that spoils the aim breaks the reticle at once.
+- **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
+  with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
