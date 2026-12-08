@@ -1277,3 +1277,24 @@ per-frame code changed).
 - **The skins' collapse on the orange side:** the collapse runs are the blue side's, as in job 2.
 - **Sound** (no change) and **memory** (every sheet at 0.81-1.00 of its shipped pixels, so it cannot grow).
 - **The tests:** not rerun (my branch adds only this report); the orchestrator's run on 6daa9c7 passed.
+
+### Verdict, job 4 item 1 (summary)
+
+| Group | Items | Live -> after | Verdict |
+|---|---|---|---|
+| Bases (Keep, Star Fort) | 2 | 3.06 -> 3.56 | the Keep 3.62 close to 3.8 in spirit (art columns 3.70); the Star Fort 3.50: **S2-1** (its light split) |
+| Turrets | 12 | 3.12 -> 3.54 | Medieval 3.61 at the standard; Gunpowder 3.47; the starters 3.45 and 3.48: **S2-2** |
+| Forts | 12 | 2.96 -> 3.22 | under the bar at game scale: **S1** (S1-a new shapes and a light split on the eight walls, towers and camps; S1-b one bold sign per trap) |
+| Base skins | 6 | 3.37 -> 3.45 | a finish step; the Wyrm-Coil Keep's breaker done; the three kept kits unchanged |
+| Scene notes | 3 | 2.91 -> 3.28 | the clouds and the birds read; Winterfall's cones hardly visible (nit 1) |
+| **Wave B** | **32 (35)** | **3.10 -> 3.41 (3.39)** | **gate not passed** (mean under 3.5; nothing under 3; the bases and Gunpowder starters under 3.8 in spirit) |
+
+All checks are green: look_world on 52 sheets, sizes, every budget, the contracts in battle, Customize, and the frame
+time. There is no regression, and every item is better than live.
+
+Counts: 32 items scored (35 with the scene notes), 0 under 3; asks: 1 S1 (in two parts), 2 S2, 4 nits.
+
+The 14 bases and turrets would pass on their own (3.54). Unlike job 3's decorations, the forts' gap is in the art
+columns, so an art pass inside the contracts can close most of it: I recommend WORLD-B's fort pass before the wave's
+gate. Releasing the wave earlier is a strict improvement over live and the orchestrator's call, but it would need a
+recorded exception for the forts.
