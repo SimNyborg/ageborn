@@ -18,7 +18,7 @@ from ageborn_art import kit_modern as KM
 from ageborn_art import look
 from ageborn_art.geometry import Geo
 
-from world.common import TURRET_YAW, box, cyl, rock
+from world.common import TURRET_YAW, box, cyl, project, rock
 
 # the Industrial works palette (turrets_industrial, base_industrial)
 BRICK = "#8A6A63"
@@ -334,4 +334,53 @@ def splinters_geo(x, y, z, w=2.6, n=3, seed=0, axis="y", g=None):
             g.capsule((x, y + u, z - 0.4), (x + lean * 0.4, y + u + lean, z + hh), 0.85, 0.2)
         else:
             g.capsule((x + u, y, z - 0.4), (x + u + lean, y + lean * 0.4, z + hh), 0.85, 0.2)
+    return g
+
+
+# ------------------------------------------------------------------------ job 2: the forts at game scale (world wave C)
+# Wave B's review (docs/art-round/reports/review.md, "Job 4") found that the forts' fine-grained lifts vanish at the
+# 40-130 device px a fort spans in battle. So each wall, tower and camp takes the Keep's light split (tone groups 12-20
+# levels apart in the render: the upper, lit-side pieces a step lighter, a core shadow toward the base) and one or two
+# new shapes of at least 6 lu with a value step against what stands behind them; each trap one bold sign.
+#
+# Why paint: the toon light (config.LIGHT_DIR) is above and in front with no side component, and the terminator sits at
+# n.l 0.30. A wall yawed -38 degrees shows its lane face at n.l 0.21 and its end at 0.28, both in the shadow band, at
+# the core shadow's peak; a camp's front (yaw -24) is at 0.32. So the light alone gives a fort lit tops over one dark
+# value; the split is painted in tone groups by where a piece sits on the screen.
+
+def lit_t(p, yaw, box_, w_x=0.35, jit=0.0):
+    """A piece's place in a fort's light split: 0 at the lit upper left of the face's screen box, 1 at its lower right.
+    `p` is the piece's centre (character space), projected as the game draws it (common.project); `box_` is the face's
+    screen box (x0, x1, y0, y1 in lu, y up); the height weighs 1 - w_x."""
+    sx, sy = project(p, yaw)
+    x0, x1, y0, y1 = box_
+    u = min(1.0, max(0.0, (sx - x0) / (x1 - x0)))
+    v = min(1.0, max(0.0, (sy - y0) / (y1 - y0)))
+    return w_x * u + (1.0 - w_x) * (1.0 - v) + jit
+
+
+def lit_group(t, cuts=(0.40, 0.64)):
+    """The tone group of a light-split value: 0 lit, 1 mid, 2 shadow."""
+    return 0 if t < cuts[0] else (1 if t < cuts[1] else 2)
+
+
+def burst_geo(c, r_out, r_in, depth, points=8, rot=(0, 0, 0), g=None):
+    """A stencilled burst (an explosive mark): a many-pointed star facing -y at c (Geo.star)."""
+    g = g or Geo()
+    g.star(c, r_out, r_in, depth, points=points, rot=rot)
+    return g
+
+
+def arrow_slab(x0, x1, z, w, head, y, depth=0.3, g=None, on_x=False):
+    """A stencilled arrow pointing +x in the x-z plane (a slab at y): a shaft w lu thick from x0 to x1 - head and a
+    head `head` lu long. With `on_x` the same arrow lies in the y-z plane at x = y (on a face toward +x), pointing +y
+    (x0, x1 are then y coordinates)."""
+    g = g or Geo()
+    xh = x1 - head
+    pts = [(x0, z - w / 2), (xh, z - w / 2), (xh, z - head * 0.62), (x1, z), (xh, z + head * 0.62), (xh, z + w / 2),
+           (x0, z + w / 2)]
+    if on_x:     # built at slab y = -x and turned 90 degrees about z: (x, y) -> (-y, x)
+        g.slab(pts, -y, depth, rot=(0, 0, 90))
+    else:
+        g.slab(pts, y, depth)
     return g

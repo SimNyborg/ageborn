@@ -5,7 +5,20 @@
 - **Brief:** `docs/art-round/world-c.md`; rules in `docs/art-round/COMMON.md`.
 - **Evidence** (not committed): `S/world-c/` (`S` = `/tmp/claude-0/s/448263306536/scratchpad`).
 
-## State (read this first after a restart)
+## Job 2 state (read this first after a restart; job 2 is in the "Job 2" section at the end)
+
+- **Brief:** `docs/art-round/world-c2.md` (the forts and bases at game scale, with wave B's review lessons).
+- **Done in the scripts (WIP, not installed yet):** all twelve forts (`forts_industrial.py`, `forts_modern.py`, helpers at
+  the end of `kit_wc.py`), the Foundry's and the Bunker's face light split (`base_industrial.py`, `base_modern.py`).
+- **Tools (scratch):** `S/world-c/j2/tools/` (`j2run.sh <name> ITEM...` snapshots `art/blender`, overlays files from
+  `OVL`, renders with `S/world-c/tools/wcb.py` through `blender_run.sh WORLD-C` into `S/world-c/render/<name>`;
+  `fview.py` forts at game scale on a battle-like background, before | now | renders, the flag drawn behind the body as
+  `atlasFortView` does; `native.py` one fort at the HD sheet's density; `bview.py` a base at game scale). Install with
+  `S/world-c/tools/wci.py <render dir> ITEM...` (only items whose checks passed).
+- **Next:** install the forts, tests, commit (milestone 1: the forts), render and install the bases (milestone 2),
+  captures on the same seeds, scores.
+
+## State of job 1 (world wave C)
 
 - **Installed and merged** (`main-ipy06f` 6daa9c7 holds everything to 5df8af9): milestone 1 (the Foundry, the Gatling
   Gun, the Mortar Pit, the Trench Parapet), milestone 2 (the rest of Industrial), milestone 3 (Modern), milestone 4

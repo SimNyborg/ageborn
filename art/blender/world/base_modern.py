@@ -47,6 +47,13 @@ LIFT_B = "#ABA89F"       # its top lift (lit)
 CASE_LO = "#807D75"      # the casemate's lower lift, a step under its upper one (CONCRETE_DK)
 STAIN = "#8A877F"        # rain stains under the slits (weathering, 15-20 levels under the face)
 STEEL_LT = "#A9B0B7"     # bright worked steel: the blast door's frame and wheel
+# job 2 (game scale, after wave B's review: the Keep's light split): the glacis' and the casemate's lifts each in two
+# bays, split at x -122 between the slits: the left bay lit (a lighter overlay on the lift, a hair proud, no line), the
+# right bay a step darker than shipped, so the face runs from a lit upper left to a dark lower right (13-19 levels a
+# step); the tower and the command block stand in the turret boxes and stay calm
+SPLIT_X = -122.0
+GLACIS_BAYS = (("#96938B", "#85827B"), ("#A6A39A", "#94918A"), ("#B6B3AA", "#A3A097"))   # (left, right) foot, mid, top
+CASE_BAYS = (("#8E8B83", "#7E7B73"), ("#A6A39A", "#94918A"))                            # (left, right) lower, upper
 REBAR = "#6E5A4A"
 
 DEPTHS = [-40, -24, -40, -24]
@@ -131,10 +138,14 @@ def glacis_lifts(rig):
     lifts, each its own box with the same taper line, so the lifts' rounded edges meet in soft grooves: the foot lift
     dark, the middle one the shipped concrete, the top one lit (the face's light split, 9-13 levels a step)."""
     k = lambda z: 1.0 - 0.28 * z / 52.0      # noqa: E731
-    for z0, z1, col in ((0.0, 18.0, LIFT_A), (18.0, 36.0, CONCRETE), (36.0, 52.0, LIFT_B)):
+    for i, (z0, z1) in enumerate(((0.0, 18.0), (18.0, 36.0), (36.0, 52.0))):
         g = Geo()
         box(g, (-84, 18, (z0 + z1) / 2), (84, 58, (z1 - z0) / 2 + 0.4), p=6, taper=(k(z0), k(z1)))
-        rig.part("body", g, col)
+        rig.part("body", g, GLACIS_BAYS[i][1])
+        g = Geo()                   # (job 2) the left bay lit: the same lift a hair proud, cut at the split
+        box(g, (-84, 18, (z0 + z1) / 2), (84.1, 58.1, (z1 - z0) / 2 + 0.45), p=6, taper=(k(z0), k(z1)))
+        g.clip((SPLIT_X, 0, 0), (1, 0, 0))
+        rig.part("body", g, GLACIS_BAYS[i][0], outline=0)
 
 
 def stains(rig):
@@ -187,12 +198,14 @@ def build(rig, M):
     g = Geo()
     box(g, (-86, 18, 50), (62, 42, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
-    g = Geo()
-    box(g, (-104, 24, 66), (60, 38, 14), p=5.2, taper=(1.0, 0.95))
-    rig.part("body", g, CASE_LO)
-    g = Geo()
-    box(g, (-104, 24, 94), (57, 36.1, 14), p=5.2, taper=(1.0, 0.947))
-    rig.part("body", g, CONCRETE_DK)
+    for i, (zc, rr, tp) in enumerate(((66.0, (60, 38, 14), (1.0, 0.95)), (94.0, (57, 36.1, 14), (1.0, 0.947)))):
+        g = Geo()
+        box(g, (-104, 24, zc), rr, p=5.2, taper=tp)
+        rig.part("body", g, CASE_BAYS[i][1])
+        g = Geo()                   # (job 2) the left bay lit, as on the glacis
+        box(g, (-104, 24, zc), (rr[0] + 0.1, rr[1] + 0.1, rr[2] + 0.05), p=5.2, taper=tp)
+        g.clip((SPLIT_X, 0, 0), (1, 0, 0))
+        rig.part("body", g, CASE_BAYS[i][0], outline=0)
     g = Geo()
     box(g, (-104, 24, 106), (57, 36, 3), p=5)
     rig.part("body", g, CONCRETE_LT)

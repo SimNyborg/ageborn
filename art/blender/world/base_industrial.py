@@ -58,6 +58,12 @@ CREAM_BRICK = "#C9B79C"      # the window arches (polychrome brick, a Victorian 
 BRICK_PANEL = "#937269"      # the tower's recessed panels: about 9 levels under its pilasters (calm, not plain)
 BRICK_SPOT = "#9A7A71"       # a few bricks proud of the dado, a step lighter than it
 CHIM_DK = "#4E4442"          # the chimney's sooty crown
+# job 2 (game scale, after wave B's review: the Keep's light split): the hall face in tone groups by bay, the upper wall
+# of the left bay lit over the right bay's wall (the shipped brick), the dado darker under the right bay, so the face
+# runs from a lit upper left to a dark lower right, 13-19 levels a step; an iron downpipe at the seam (a dark vertical
+# accent, 2.6 lu, between the third and fourth windows, from a hopper head under the corbelled band to a shoe at the
+# plinth)
+HALL_LIT = "#9F7F77"
 
 DEPTHS = [-40, -24, -40, -24]
 HALL = (-92.0, 12.0, 78.0, 42.0)     # x, y, half length, half depth (height from the mounts)
@@ -114,6 +120,21 @@ def hall_face(rig, M, hx, hy, hl, hd, hall_h):
     for xc, w in ((-163.5, 7.0), (-64.5, 7.0)):
         box(g, (xc, fy - 0.6, 49.0), (w / 2, 1.4, 39.0), p=6, cuts=2)
     rig.part("body", g, BRICK_LT, outline=0.4)
+    # (job 2) the light split: the left bay's upper wall lit, the right bay's dado a step darker, a downpipe at the seam
+    xs = -90.0                  # (between the third and fourth windows, clear of crack2 at x -114..-108)
+    g = Geo()
+    box(g, ((x0 + 3.0 + xs) / 2, fy - 0.12, 66.0), ((xs - x0 - 3.0) / 2, 0.14, 22.5), p=8, cuts=2)
+    rig.part("body", g, HALL_LIT, outline=0, highlight=False)
+    g = Geo()
+    box(g, ((xs + x1) / 2, fy - 0.5, 25.0), ((x1 - xs) / 2, 0.3, 14.9), p=8, cuts=2)
+    rig.part("body", g, BRICK_DKR, outline=0, highlight=False)
+    g = Geo()
+    cyl(g, (xs, fy - 2.4, 9.0), (xs, fy - 2.4, 85.0), 1.3, bevel=0.3, segs=12)
+    box(g, (xs, fy - 2.6, 87.0), (2.6, 1.9, 2.4), p=5, cuts=2, taper=(0.7, 1.0))        # the hopper head
+    box(g, (xs + 1.0, fy - 3.2, 10.0), (2.4, 1.6, 1.2), p=5, cuts=2)                   # the shoe
+    g.capsule((xs, fy - 0.4, 60.0), (xs, fy - 2.6, 60.0), 0.5)
+    g.capsule((xs, fy - 0.4, 30.0), (xs, fy - 2.6, 30.0), 0.5)
+    rig.part("body", g, IRON_DK, finish="metal", outline=0.4)
 
 
 def brick_rubble(rig, joint, pts, seed=0, size=1.0):
