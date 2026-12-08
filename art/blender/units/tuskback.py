@@ -20,6 +20,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, heavy timing):
   hit     beast: head shake with the ears back, a hop of the hind legs
   die     D4 legs-up flop: staggers, rolls onto its back with the legs in the air, X eyes
           and the tongue out
+  charge  (items 51/52, extras sheet) THE CHARGE: a bounding gallop with the head down and the tusks levelled,
+          ears pinned, tail up, dirt kicked back (Momentum's run-up)
 """
 import math
 
@@ -656,6 +658,57 @@ def _idle_breath():
                  "puffs": 3, "seed": 9, "color": STEAM, "spread": 0.6, "dir": 1.0}]}
 
 
+# -- items 51/52 pose: charge (Momentum's run-up; the extras sheet, pipeline.POSE_CLIPS) ----------------------------
+# A war boar's bounding gallop with its head down. The hinds land one after the other under the raised forehand and
+# drive (dirt kicked back from both), the leading pair hands over, the forelegs take the weight as the body rocks
+# down over them, and the leading foreleg vaults it into a gathered suspension with all four legs tucked. 8 x 65 ms
+# at 103 lu/s (the trot's 68.75 x 1.5, the charge pace of A18.17.3): the game plays it frame-locked at the charge's
+# real speed from the clip's gait meta, as for the walk. The head is low with the tusks levelled at the foe, the
+# ears pinned back, the brow down, the tail up stiff; the mane and the pennant stream.
+CHARGE_SPEED = 103.0
+GALLOP = {"bl": 0.0, "br": 0.1, "fl": 0.375, "fr": 0.475}   # touchdown phases: hind, hind, fore, leading fore
+C_LOW = 0.4        # the body is lowest where the weight passes from the hinds to the forelegs (3-4)
+C_UP = 0.05        # the forehand is highest as the hinds land
+CHARGE_GAIT = None
+
+
+def _charge_gait():
+    global CHARGE_GAIT
+    if CHARGE_GAIT is None:
+        CHARGE_GAIT = G.Gait(8, 520, CHARGE_SPEED,
+                             G.quad_feet(LEGS, GALLOP, scale=BODY_SCALE,
+                                         x_off={"fr": 3.0, "fl": 3.0, "br": -1.0, "bl": -1.0}),
+                             0.32, lift=11.0, kick=6.0, reach=6.0, toe_off=0.0, heel_strike=0.0, early_lift=6.0)
+    return CHARGE_GAIT
+
+
+def _charge(f, report=None):
+    g = _charge_gait()
+    t = f / g.frames
+    rock = math.cos(2 * math.pi * (t - C_UP))                  # +1 forehand up (0), -1 forehand down (4-5)
+    pump = math.cos(2 * math.pi * (t - 0.55))                   # +1 where the head drives down over the forelegs
+
+    def extra(ctx):
+        return {"neck": {"r": -16 - 4 * pump}, "head": {"r": -8 + 3 * pump},     # low, the tusks levelled
+                "jaw": {"r": -3.0}, "ears": {"r": -28}, "brow": {"z": -1.2},
+                "tail": {"r": 26 + 6 * math.sin(2 * math.pi * t - 1.0)}}
+    return G.quad_walk(RIG, f, g, {}, base_z=-4.0, bob=3.0, beats=1, low_at=C_LOW, pitch=6.0,
+                       pitch_phase=2 * math.pi * (C_LOW - C_UP) + math.pi / 2, roll=1.0, extra=extra, report=report)
+
+
+def _charge_clip():
+    # dirt kicked back from the hind hooves as they drive (frames 1-2), and from the leading foreleg's vault (6)
+    ov = {1: [{"kind": "dust", "ground": (-22.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 71, "dir": -1.0,
+               "spread": 0.9}],
+          2: [{"kind": "dust", "ground": (-27.0, 0.0), "size_lu": 7.0, "puffs": 4, "seed": 72, "dir": -1.0,
+               "spread": 1.1}],
+          6: [{"kind": "dust", "ground": (6.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 73, "dir": -1.0,
+               "spread": 0.8}]}
+    c = M.walk_clip("charge", RIG, _charge, _charge_gait(), "quad")
+    c.overlays2 = ov
+    return c
+
+
 def clips():
     keep = M.HEAVY_DIE_KEEP
     cl = [
@@ -669,5 +722,6 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die_pose(keep[i]) for i in range(len(keep))], M.DIE_MS_HEAVY,
                sequence=M.DIE_SEQ_HEAVY, extra=M.die_meta(HEIGHT_LU, heavy=True)),
+        _charge_clip(),
     ]
     return M.check_variants(M.check_contract(cl, heavy=True))

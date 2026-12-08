@@ -21,11 +21,14 @@ Animation (ANIM_SPEC G1, appendix B shield infantry: bash then chop, guard-and-c
             its edge at knee height
   attack_c  SHIELD SLAM: lifts the shield high overhead with both arms and slams its edge down
   hit       light, the shield dips;  die  D1 fling and spin, the shield rolls away, X eyes
+  shield_lock  (items 51/52, extras sheet) THE SHIELD PLANTED: a dip, the slam with a squash and dust, then a held
+            brace behind the rim, eyes over it, the axe cocked over his shoulder (Cover and the Shield Wall)
 """
 import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import gait as G
 from ageborn_art import kit_stone as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -418,6 +421,60 @@ def _die(k):
     return K.die_d1(k, stance(), HEIGHT_LU, extra=extra)
 
 
+# -- items 51/52 pose: shield_lock (Cover's tell and the Shield Wall's; the extras sheet, pipeline.POSE_CLIPS) ------
+# The shield raised and planted. From the guard he dips (the anticipation: the knees give, the shield drawn in to the
+# chest, the far foot stepping back and the near one lifting), slams the shield forward onto the planted near foot
+# with a 0.9 / 1.1 squash (dust at its rim, three impact lines), rebounds a touch, then holds: braced low behind the
+# rim, the near leg forward and bent, the far leg driven back onto the ball of its foot, his eyes peering over the rim
+# and the axe cocked back over his shoulder, ready to chop over it. Steps 0-2 are the 260 ms lock, played once;
+# steps 3-6 the 800 ms held loop (`loopFrom` 3: he leans in, the shield nudges forward, he settles back; the mane a
+# frame late). From the slam on, the feet are solved onto fixed marks: they never slide.
+LOCK_MS = [80, 90, 90]
+HOLD_MS = [220, 180, 220, 180]
+#            x     z      q     torso head  shield (a, b, c)   axe (a, b, c)    near foot (x, lift, ang)  far foot
+LOCK = [(-1.0, -3.0, -0.04, 2, -2, (-42, 22, 92), (20, 80, 112), (4.0, 3.0, 12.0), (-8.0, 0.0, -14.0)),  # dip
+        (2.5, -5.8, -0.10, -12, 6, (-6, 12, 100), (60, 112, 136), (9.0, 0.0, 0.0), (-11.0, 0.0, -24.0)),  # SLAM
+        (1.6, -4.4, 0.03, -14, 9, (-12, 16, 101), (66, 116, 140), (9.0, 0.0, 0.0), (-11.0, 0.0, -24.0))]  # rebound
+HOLD = (1.4, -5.0, 0.0, -14, 9, (-12, 18, 100), (66, 118, 140), (9.0, 0.0, 0.0), (-11.0, 0.0, -24.0))
+
+
+def _planted(s, x, lift=0.0, ang=0.0):
+    """IK target of foot `s`: its ankle at x (when flat), rolled `ang` degrees about the toe (negative: the heel
+    up), lifted `lift` lu."""
+    leg = LEGS[s]
+    gz = leg.end.z
+    px, pz = x + leg.toe.x - leg.end.x, gz + leg.toe.z - leg.end.z
+    dx, dz = x - px, gz - pz
+    r = math.radians(ang)
+    return (leg, px + dx * math.cos(r) - dz * math.sin(r), pz + dx * math.sin(r) + dz * math.cos(r) + lift, ang)
+
+
+def _lock_pose(f):
+    if f < 3:
+        x, z, q, t, h, (sa, sb, sc), (aa, ab, ac), nr, fl = LOCK[f]
+        br = 0.0
+    else:
+        br = [0.0, 0.5, 1.0][f - 3]
+        x, z, q, t, h, (sa, sb, sc), (aa, ab, ac), nr, fl = HOLD
+        x, z, t, h = x + 0.6 * br, z - 0.4 * br, t - 2.0 * br, h + 1.5 * br
+        sa, sb, ac = sa + 3.0 * br, sb + 2.0 * br, ac - 3.0 * br
+    pose = merge(axe(aa, ab, ac), shield(sa, sb, sc), {
+        "torso": {"r": t}, "head": {"r": h}, "mane": {"r": -4.0 * br}, "pupils": {"x": 0.6},
+    }, M.body_about((0, 0, 20), x=x, z=z, q=q))
+    pose = G.solve(RIG, pose, {"r": _planted("r", nr[0], nr[1], nr[2]), "l": _planted("l", fl[0], fl[1], fl[2])})
+    if f == 1:
+        return merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
+    return merge(pose, F.expr("grit"), {"brow": {"z": -1.0 if f == 0 else -0.9}})
+
+
+def _shield_lock():
+    ov = {1: [{"kind": "dust", "ground": (13.0, 0.0), "size_lu": 5.5, "puffs": 3, "seed": 61, "spread": 0.9},
+              {"kind": "burst", "joint": "shield", "point": (8.0, 6.0, 22.0), "r0_lu": 13.5, "r1_lu": 17.5, "n": 3,
+               "a0": -30.0, "arc": 60.0}]}
+    return M.clip("shield_lock", [_lock_pose(f) for f in range(6)], LOCK_MS + HOLD_MS, loop=True,
+                  sequence=[0, 1, 2, 3, 4, 5, 4], overlays=ov, extra={"loopFrom": 3})
+
+
 def clips():
     cl = [
         M.clip("idle", [_idle(f) for f in range(M.IDLE_FRAMES)], [M.IDLE_MS] * M.IDLE_FRAMES, loop=True),
@@ -427,5 +484,6 @@ def clips():
         _attack_c(),
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        _shield_lock(),
     ]
     return M.check_variants(M.check_contract(cl))

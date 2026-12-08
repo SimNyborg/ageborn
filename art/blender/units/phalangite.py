@@ -22,6 +22,8 @@ Animation (cartoon kit v2; a viewer expects a pike to be thrust straight and har
   hit     armoured: dips behind the pelte, the helmet clanks down over his eyes
   die     D2 topple: he goes over backwards stiff as a plank, the sarissa drops and the
           helmet pops off; X eyes and tongue
+  spear_set  (items 51/52, extras sheet) THE SARISSA LOWERED: lifts it to the port, lowers it in one stroke as he
+          sets onto the near foot, then holds it level at chest height over the shield in front (the Phalanx)
 """
 import math
 
@@ -446,6 +448,51 @@ def _die(k):
     return _pennon(pose, w)
 
 
+# -- items 51/52 pose: spear_set (the Phalanx: the sarissa lowered over the shield in front; the extras sheet) ------
+# From the guard he lifts the sarissa to the port (the anticipation: the point swings up, he rocks back on the far
+# foot), then lowers it in one stroke past level as he sets onto the planted near foot (a 0.94 / 1.06 squash, the
+# point overshooting low and the pennon whipping), and settles: braced wide, the sarissa level at chest height in
+# both hands so it rides over the rim of the Hoplite or Shield Bearer in front, the point a little down at the foe.
+# Steps 0-2 are the 260 ms lowering, played once (the third step is the first held frame); steps 3-6 the 800 ms held
+# loop (`loopFrom` 3: the point dips and he leans in, then settles; the pennon and crest a frame late). The feet are
+# planted by IK on fixed marks from the set on.
+SET_MS = [80, 90, 90, 220, 180, 220, 180]
+#              x     z     q     torso head  rear hand (a, f), sarissa world  near foot (x, lift, ang)  far foot
+SET_COCK = (-1.5, -0.6, 0.03, 6, -2, (-80, -10, 36), (6.0, 2.5, 10.0), (-10.0, 0.0, -10.0))
+SET_DROP = (3.0, -3.4, -0.06, -12, -4, (-62, 16, -9), (12.0, 0.0, 0.0), (-11.0, 0.0, -18.0))
+SET_HOLD = (2.4, -2.6, 0.0, -9, -3, (-64, 14, -3), (12.0, 0.0, 0.0), (-11.0, 0.0, -18.0))
+
+
+def _set_pose(f):
+    br = 0.0
+    if f == 0:
+        x, z, q, t, h, (a, fo, ww), nr, fl = SET_COCK
+    elif f == 1:
+        x, z, q, t, h, (a, fo, ww), nr, fl = SET_DROP
+    else:
+        br = [0.0, 0.5, 1.0][f - 2]
+        x, z, q, t, h, (a, fo, ww), nr, fl = SET_HOLD
+        x, z, t, h, ww = x + 0.5 * br, z - 0.4 * br, t - 1.5 * br, h + 1.0 * br, ww - 1.8 * br
+    w = ww - t
+    pose = merge(sarissa(a, fo, w), {
+        "hips": {"z": z}, "torso": {"r": t}, "head": {"r": h}, "pupils": {"x": 0.5},
+    }, M.body_about((0, 0, 22), x=x, q=q))
+    pose = _feet(pose, nr[0], fl[0], lr=nr[1], ll=fl[1], ar=nr[2], al=fl[2])
+    if f == 1:
+        pose["hand_r"]["sx"] = 1.05
+        pose = merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
+    else:
+        pose = merge(pose, F.expr("grit"), {"brow": {"z": -0.9}})
+    return _pennon(pose, w)
+
+
+def _spear_set():
+    ov = {1: [dict(STREAK, **{"from": 0, "t0": 0.3, "t1": 0.95}),
+              {"kind": "dust", "ground": (14.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 65, "spread": 0.8}]}
+    return M.clip("spear_set", [_set_pose(f) for f in range(5)], SET_MS, loop=True,
+                  sequence=[0, 1, 2, 2, 3, 4, 3], overlays=ov, extra={"loopFrom": 3})
+
+
 def clips():
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
@@ -456,5 +503,6 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        _spear_set(),
     ]
     return M.check_variants(M.check_contract(cl))

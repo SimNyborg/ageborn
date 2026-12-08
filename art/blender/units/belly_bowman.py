@@ -22,6 +22,8 @@ Animation (cartoon kit v2):
           A and B hold the aim with a squint wobble while the sim wind-up lasts (holdLoop)
   hit     light: head snaps back, the belly wobbles
   die     D1 fling and spin, the belly-bow tumbles away
+  aim     (items 51/52, extras sheet) the bow spanned, shouldered and held with a squint wobble (Aimed Shot):
+          attack A's hold and its partner frame, reused (no new pixels)
 """
 import math
 
@@ -365,5 +367,10 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        # items 51/52 pose: aim (Aimed Shot's hold: the belly-bow spanned, shouldered and held, his eye squinting
+        # along the bolt with a wobble): attack A's HOLD and its squint-wobble partner, reused, so it costs no
+        # pixels; the extras sheet, pipeline.POSE_CLIPS
+        M.clip("aim", [_attack_pose(4), _attack_pose(5)], [160, 160], loop=True,
+               reuse={0: ("attack", 4), 1: ("attack", 5)}),
     ]
     return M.check_variants(M.check_contract(cl))

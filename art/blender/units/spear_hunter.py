@@ -16,6 +16,8 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`):
           down and forward (streak smear, dust, impact lines); the spear quivers, then he
           pulls it out
   hit     light;  die  D1 fling and spin, X eyes
+  spear_set  (items 51/52, extras sheet) THE SPEAR SET OVER THE SHIELD: cocks the spear up, swings it down level as
+          he lunges onto the near foot, then holds it level at shoulder height (the Phalanx's second rank)
 """
 import math
 
@@ -488,6 +490,63 @@ def _die(k):
     return pose
 
 
+# -- items 51/52 pose: spear_set (the Phalanx's second rank; the extras sheet, pipeline.POSE_CLIPS) ----------------
+# The spear lowered over a shield in front and held. From the guard he cocks the spear up (the anticipation: the
+# point rises, he rocks back, the far foot steps back and the near one lifts), swings it down past level as he lunges
+# onto the planted near foot (a 0.94 / 1.06 squash, the point overshooting low), and settles: braced in a lunge, the
+# spear level at shoulder height in both hands (the near hand back by the shoulder, the far hand forward on the
+# shaft), so it rides over the rim of the shield in front, the point a little down at the foe. Steps 0-2 are the
+# 260 ms lowering, played once (the third step is the first held frame); steps 3-6 the 800 ms held loop (`loopFrom`
+# 3: the point dips and he leans in, then settles back; the feathers and the tassel a frame late). The feet are
+# solved onto fixed marks from the lunge on.
+SET_MS = [80, 90, 90, 220, 180, 220, 180]
+#              x     z     q     torso head  spear arm (a, b, c world)  off arm (a, b)  near foot (x, lift, ang)  far
+SET_COCK = (-1.0, -1.0, 0.03, 4, -4, (-70, 30, 48), (-40, 30), (5.0, 3.0, 12.0), (-9.0, 0.0, -14.0))
+SET_DROP = (2.6, -3.4, -0.06, -12, 8, (4, 76, -12), (26, 30), (10.0, 0.0, 0.0), (-12.0, 0.0, -24.0))
+SET_HOLD = (2.0, -2.6, 0.0, -9, 6, (0, 80, -4), (24, 34), (10.0, 0.0, 0.0), (-12.0, 0.0, -24.0))
+
+
+def _planted(s, x, lift=0.0, ang=0.0):
+    """IK target of foot `s`: its ankle at x (when flat), rolled `ang` degrees about the toe (negative: the heel
+    up), lifted `lift` lu."""
+    leg = LEGS[s]
+    gz = leg.end.z
+    px, pz = x + leg.toe.x - leg.end.x, gz + leg.toe.z - leg.end.z
+    dx, dz = x - px, gz - pz
+    r = math.radians(ang)
+    return (leg, px + dx * math.cos(r) - dz * math.sin(r), pz + dx * math.sin(r) + dz * math.cos(r) + lift, ang)
+
+
+def _set_pose(f):
+    br = 0.0
+    if f == 0:
+        x, z, q, t, h, (a, b, c), (oa, ob), nr, fl = SET_COCK
+    elif f == 1:
+        x, z, q, t, h, (a, b, c), (oa, ob), nr, fl = SET_DROP
+    else:
+        br = [0.0, 0.5, 1.0][f - 2]
+        x, z, q, t, h, (a, b, c), (oa, ob), nr, fl = SET_HOLD
+        x, z, t, h, c = x + 0.5 * br, z - 0.4 * br, t - 1.5 * br, h + 1.0 * br, c - 2.0 * br
+        a, oa = a + 1.5 * br, oa + 1.5 * br
+    pose = merge(spear_arm(a, b, c, t), off_arm(oa, ob), {
+        "torso": {"r": t}, "head": {"r": h}, "pupils": {"x": 0.5}, "feathers": {"r": -4.0 * br},
+    }, M.body_about((0, 0, 22), x=x, z=z, q=q))
+    pose = G.solve(RIG, pose, {"r": _planted("r", *nr), "l": _planted("l", *fl)})
+    if f == 1:
+        pose["spear"]["sx"] = 1.06
+        return merge(pose, F.expr("yell"), {"brow": {"z": -1.0}})
+    return merge(pose, F.expr("grit"), {"brow": {"z": -0.8}})
+
+
+def _spear_set():
+    tip = TIPSPEC["outer"]
+    ov = {1: [{"kind": "streak", "joint": "spear", "point": tip, "color": FLINT_HI, "width_lu": 6.0, "from": 0,
+               "t0": 0.35},
+              {"kind": "dust", "ground": (12.0, 0.0), "size_lu": 4.5, "puffs": 3, "seed": 64, "spread": 0.8}]}
+    return M.clip("spear_set", [_set_pose(f) for f in range(5)], SET_MS, loop=True,
+                  sequence=[0, 1, 2, 2, 3, 4, 3], overlays=ov, extra={"loopFrom": 3})
+
+
 def clips():
     cl = [
         # 6 unique idle poses in the same 920 ms (atlas budget)
@@ -498,5 +557,6 @@ def clips():
         _attack_c(),
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in range(10)], M.DIE_MS, extra=M.die_meta(HEIGHT_LU)),
+        _spear_set(),
     ]
     return M.check_variants(M.check_contract(cl))
