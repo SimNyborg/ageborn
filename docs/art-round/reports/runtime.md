@@ -263,6 +263,32 @@ to both slots drawing something.
   17.68-18.14, head 15.31-15.48 and 17.79-18.05; fast link 6.28-6.55 and 8.84-9.17), the cards (all four at 7.86-8.05 s on the slow link) and
   the backdrop layers (9.25-9.62 s): the nits below.
 
+### S2-1 again, under stress and on the frame build
+
+Batch S (15:29-15:43, quiet): head against the frame build (`dist-s21f` = 46f21dd), alternating. The phone at CPU 6x
+does not make the race likelier (head 0 of 5 too: its first frame comes later as well), the desktop does:
+
+| Build, runs | Base PNG done | Stand-in flash | Base drawn | Empty slot on screen |
+|---|---|---|---|---|
+| head, desktop, 3 | 1.69-1.86 | 3 of 3 (2.43-2.49 to 3.16-3.23) | 3.16-3.23 | 1.10-1.29 |
+| S2-1 frames, desktop, 3 | 1.69-1.89 | **0 of 3** | 2.75-2.87 | 1.50-1.58 |
+| head, phone CPU 6x, 5 | 1.73-1.83 | 0 of 5 | 2.57-2.72 | 1.01-1.16 |
+| S2-1 frames, phone CPU 6x, 5 / CPU 4x, 2 | 1.69-1.82 | **0 of 7** | 2.27-2.77 | 0.92-1.12 |
+
+**All slow-link Medieval runs whose base PNG was in within 2.5 s of the ask (every one here: 1.67-2.35 s), every S2-1
+build (timer, frames, with the nits): 0 stand-ins in 36 runs (30 phone, 6 desktop). Head: 7 of 20 (6 of 6 desktop, 1 of
+14 phone).**
+
+The forced runs on the frame build (the PNG held 6 s on the slow link and 4 s on the fast one, blocked, and a held run
+with a screencast): as before, the stand-ins after the bound and the sheet's bases cross-fading over them when it lands
+(held 6 s: stand-ins 2.88, PNG 8.04, bases 8.38, stand-ins gone 8.52; held 4 s: 2.86, 4.78, 5.45, 5.65), a blocked PNG's
+stand-in at its failure (1.58). The stand-ins are made and start fading in **1.61-1.66 s after the battle screen is on
+screen** (the bound, then the frame it passes in: 0.1-0.24 s apart while the opening's loads run; the timer version
+1.74-1.85). In the screencast run they reach the screen 0.25 s later still (battle screen painted 1.19 s, the stand-in
+faint at 3.12, whole at 3.39: `S/runtime/j2/boards/s21f_phone_hold6_standin_fine.jpg`): on this CPU-4x SwiftShader
+profile a newly made view's first frames take that long, as before. The bound cannot come earlier without breaking the
+main acceptance: a 1.2 s bound would pass before a PNG in at 2.4-2.5 s of the ask had been read.
+
 ### The nits
 
 Batch N (15:00-15:07, the machine quiet): S2-1 alone (`dist-s21`) against S2-1 with nits 1 and 3 (`dist-n13`) and with
