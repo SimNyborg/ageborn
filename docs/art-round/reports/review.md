@@ -560,10 +560,35 @@ On this phone profile (CPU 4x) the base sheet's PNG is in 0.9-1.5 s after the vi
 the screen another 0.6-2.2 s later: the PNG is decoded, the sheet parsed and the base built on a main thread that is
 busy with the battle's first frames, the HUD, the card portraits and the backdrop layers (a PNG done at 8.1 s in the
 held run is on screen 0.2 s later). So the base lands 1.4-2.0 s (once 3.2 s) after the first frame, right at the 1.5
-s bound, and in 4 of 11 slow Medieval runs (3 of 7 after, 1 of 3 on d8739c2, plus the desktop run) the stand-in faded
-in and was replaced 0.3-1.5 s later: the base changes shape twice in the first three seconds. RUNTIME's runs drew the
+s bound, and in 5 of 14 slow Medieval runs (3 of 7 after, 1 of 3 on d8739c2, 0 of 3 without 6984c46, and the desktop
+run) the stand-in faded in and was replaced 0.3-1.5 s later: the base changes shape twice in the first three seconds. RUNTIME's runs drew the
 base about 1.2 s after their first frame and never hit it; the race is in the design, not in 6984c46 or the new Keep
 sheet (d8739c2 flashes too; the runs without 6984c46 did not, but 3 runs cannot tell those apart).
+
+**What it looks like** (screencasts: every frame the page draws, from the ask, `fix2c.mjs --cast`;
+`boards/open/cast_c1_base_live_vs_after.jpg`, `cast_after_c1_flash_base.jpg`):
+- The view draws its first frame about 0.5 s before the player sees the battle: until then the title screen is still
+  painted over it (after: view 0.73 s, battle on screen 1.21 s; 0.88 and 1.39 s in the second run; live 1.12 and 2.00
+  s). The wait's 1.5 s therefore gives the player only about 1.0 s of battle before the stand-in.
+- Then the slow opening reads: about 1.2 s of a bare lane end (no base, no flag, no brazier: the pending base has no
+  dressing either) with the whole HUD up, then a translucent stand-in keep for about 0.4 s, then the new Keep. Three
+  states of the player's base in 1.7 s, and the middle one a different building. Live shows its stand-in from the
+  battle's first frame and keeps it (this run: all 20 s).
+- In the run without the flash the base faded in 1.2-1.5 s after the battle was on screen. Counted from the painted
+  battle screen, the bound would have missed the flash run above by 10 ms (base at 2.70 s, bound at 2.71 s).
+
+#### S2-b, the bases load first (ac3152f, d8739c2), and 6984c46
+
+| Build, opening, link | Runs | Base PNG done | Bases on screen | Cards drawn: first / all four | Backdrop layers done | Countdown "3" / clock |
+|---|---|---|---|---|---|---|
+| after a8ec763, Medieval, 1.6 Mbps | 7 | 1.70-2.31 (6 of 7 under 2 s) | 2.37-4.47 | 2.81-3.68 / 4.47-8.07 | 8.74-9.57 | 15.32-15.56 / 17.76-18.16 |
+| after a8ec763, Modern, 1.6 Mbps | 5 | 1.50-1.62 (5 of 5) | 2.25-2.49 | 2.68-3.00 / 7.80-8.14 | 9.28-9.54 | 15.38-15.47 / 17.89-18.40 |
+| d8739c2, Medieval, 1.6 Mbps | 3 | 1.53-1.91 (3 of 3) | 2.27-3.04 | 8.54-9.29 / 8.98-11.20 | 8.37-9.03 | 15.36-15.46 / 17.77-18.21 |
+| a8ec763 without 6984c46, Medieval, 1.6 Mbps | 3 | 1.72-1.74 (3 of 3) | 2.45-2.47 | 8.45-9.19 / 10.21-10.87 | 8.60-8.94 | 15.35-15.41 / 17.79-18.14 |
+| live 9183c2c, Medieval, 1.6 Mbps | 2 (r1 overlapped) | 3.91; not in 24 s (r1 4.38) | stand-ins from the first frame (1.1 s) to 4.38; to the end | 6.92-7.50 / 7.68-8.61 | 6.04-6.68 | 15.46-15.49 / 17.99-18.25 |
+| live 9183c2c, Modern, 1.6 Mbps | 1 (r1 overlapped) | not in 24 s (r1 4.42) | stand-ins to the end (r1: to 4.82) | 7.62 / 8.41 | 6.37 | 15.52 / 18.37 |
+| after a8ec763, Medieval, 12 Mbps | 3 | 1.54-1.80 | 2.24-2.30 (fade-in) | 1.47-1.60 / 1.47-1.60 | 1.82-2.10 | 6.21-6.26 / 8.69-9.01 |
+| live 9183c2c, Medieval, 12 Mbps | 1 | 2.59 | 2.71 (stand-ins from 0.94) | 2.13 / 2.34 | 2.60 | 5.58 / 8.37 |
 
 ### 3. The aim (S2: c0cd3cb, d8739c2)
 
