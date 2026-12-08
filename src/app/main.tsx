@@ -13,7 +13,7 @@
 import { render } from 'preact';
 import type { FormatId, Sim } from '@/contracts';
 import { DevRouter, isDevMode } from '@/dev/router';
-import { BattleView, DEFAULT_VIEW_SETTINGS, detectMobile, type ViewSettings } from '@/render';
+import { AutoVerdict, BattleView, DEFAULT_VIEW_SETTINGS, detectMobile, type ViewSettings } from '@/render';
 import { textureMemory } from '@/visuals/textureMemory';
 import { boot, bootFlags, validateContentInDev } from './boot';
 import { AppController, ART_WAIT_MS } from './controller';
@@ -98,6 +98,8 @@ async function start(root: HTMLElement): Promise<void> {
         }
       : DEFAULT_VIEW_SETTINGS;
   };
+  // Graphics Auto's verdict on this page: once a battle has dropped to Lite, the next ones start there (RUNTIME job 4)
+  const autoVerdict = new AutoVerdict();
   const arenas = (services.content as { arenas?: { list?: { id: string }[] } | null }).arenas;
   const arena = arenas?.list?.[booted.save?.arenaIndex ?? 0]?.id ?? 'tar_pits';
 
@@ -116,7 +118,11 @@ async function start(root: HTMLElement): Promise<void> {
       isMobile,
       arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
-      onPresetChange: () => pixi.setResolution(view.resolution(dpr)),
+      autoStart: autoVerdict.start,
+      onPresetChange: (preset) => {
+        autoVerdict.note(preset);
+        pixi.setResolution(view.resolution(dpr));
+      },
     });
     pixi.setResolution(view.resolution(dpr));
     const detach = pixi.mount(view.root, (w, h) => view.resize(w, h));
