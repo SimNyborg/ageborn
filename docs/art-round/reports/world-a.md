@@ -23,7 +23,7 @@ page copied in, uncommitted), 8169 the control tree for frame time (`S/world-a/c
 | Batch E: the knight statue, the topiary, the olive tree, the bonsai | installed; all 24 pass look_world; tests 60 files 3925 passed; typecheck, lint | 99d5775 |
 | Nits 3 and 4: the code flocks 100 lu lower; Home's and the War Path's birds | committed; checked in the app (below): the desktop half of nit 3 holds, the phone half cannot in 60-100 lu | 563ca84 |
 | Nit 1, the Stone base's chipped strata lips | committed | 5193a5d |
-| Nit 2, Glacier Valley's crevasses | committed; frame time: to measure (`S/world-a/ft/gv/run.sh`, under quiet) | 5193a5d |
+| Nit 2, Glacier Valley's crevasses | committed; frame time measured: 90.4 → 91.7 ms, within the run-to-run spread (below) | 5193a5d, this commit |
 | Nit 5, the two big skin sheets | measured: no gain without loss (below); left as they are | - |
 | Evidence on the reviewer's scenarios, scores | done: the decorations 3.27 → 3.40 by my count (each at least 3.33; the mean 3.5 not met), below | 9886164 |
 | Lever 2 (the orchestrator's experiment: v4's line, a darker line) | done in scratch, nothing installed: v4 fails sheet pixels on six props; the darker line passes everything, about +0.02-0.03 | - |
@@ -86,7 +86,11 @@ pixels 1.00, visible team 6.60% (6.55), orange 0.8 / 6.83% (0.8 / 6.77), anchors
 (uneven lengths, 1.0-1.7 lu wide), each with a lit lip along its near edge (snow white), the dark gap and the blue far
 wall, in place of twenty-four dashes in rows; the main random stream is untouched (the cracks draw from their own),
 so nothing else in the strip moves (back, mid and props byte for byte). `S/world-a/j2/r2/gv_far_x3.png`. Far strip
-34,018 -> 33,268 B, scene 102,249 B of 110 KB; `sizes.py --write`: OK.
+34,018 -> 33,268 B, scene 102,249 B of 110 KB; `sizes.py --write`: OK. Frame time (`S/world-a/ft/gv/run.sh` under
+quiet, with no Blender, capture or e2e run on the machine: one server, only the scene's files swapped, A-B-A-B, two
+15 s samples a call, the sandbox's real-sim battle on a phone at DPR 2 and CPU 4x): part 2's crevasses 90.4 ms mean
+(83.6-93.3), the new ones 91.7 ms (88.3-97.8); medians 83-100 ms and p95 100-117 ms in both. No difference beyond the
+run-to-run spread, as expected: the strip's size and layout are unchanged, only its pixels changed.
 
 **Nit 5 (the Bone Lodge's 85 KiB and the Acropolis's 77 KiB sheets).** The sheets are Pillow FASTOCTREE PNG8 (256
 colours, no dither, `optimize=True`). Re-encoding the installed sheets from their own colours (a Python check, no
