@@ -445,16 +445,25 @@ PIT_OVERLAYS = {"fire": {
 
 
 # -- Boiler Mortar: a fat mortar on trunnions over a riveted boiler, with a steam vent -------------
+# World wave C (the detail standard; opted in below): the works plinth a step below the head (kit_wc), the firebox door
+# in a brass frame (a light ring on the dark brick); the boiler in two tones (its two middle bands in team-dark over the
+# team drum, so its team area grows), the barrel's mouth a bright steel lip round the dark bore, the two-tone pennant.
+BM_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", COAL_LT: "iron", KC.STEEL: "iron", COPPER: "bronze",
+            BRASS: "bronze", BRASS_LT: "bronze", KC.BRICK_DK: "stone", "team": "iron"}
+
+
 def boiler_build(rig):
-    works_plinth(rig, r=17.0, h=10.0)
+    KC.works_plinth_wc(rig, r=17.0, h=10.0, seed=4)
     g = Geo()   # firebox door with a warm grate on the brick front
     cyl(g, (6, -10.4, 5), (6, -11.4, 5), 3.4, bevel=0.3, segs=16)
     rig.part("mount", g, COAL_LT, finish="metal", outline=0.4)
+    g = Geo().lathe([(3.3, -0.3), (4.3, 0.0), (3.3, 0.3)], (6, -11.0, 5), (6, -11.2, 5), segs=18)
+    rig.part("mount", g, BRASS_LT, finish="metal", outline=0.3)
     g = Geo()
     for dz in (-1.2, 0.0, 1.2):
         box(g, (6, -11.8, 5 + dz), (2.4, 0.3, 0.35), p=4, cuts=2)
     rig.part("mount", g, glow=EMBER, outline=0)
-    pennant(rig, "mount", -15, 7, 10, h=28, pole=IRON_DK, finial=BRASS_LT)
+    KW.pennant(rig, "mount", -15, 7, 10, h=28, pole=IRON_DK, finial=BRASS_LT, tie="pole")
     # the boiler (a horizontal drum across the plinth), part of the head so it vents on fire
     g = Geo()
     cyl(g, (-13, 0, 17), (13, 0, 17), 9.2, bevel=1.6, segs=24)
@@ -467,10 +476,10 @@ def boiler_build(rig):
     for x in (-9.0, 9.0):
         cyl(g, (x, 0, 17), (x + 1.5, 0, 17), 9.6, bevel=0.3, segs=22)
     rig.part("head", g, COPPER, finish="metal", outline=0.4)
-    g = Geo()
+    g = Geo()   # (the middle bands in team-dark: the drum in two tones)
     for x in (-5.2, 1.8):
         cyl(g, (x, 0, 17), (x + 3.4, 0, 17), 9.5, bevel=0.3, segs=22)
-    rig.part("head", g, IRON_DK, finish="metal", outline=0.4)
+    look.team_part(rig, "head", g, outline=0.4)
     g = Geo()   # rivets along the drum
     for x in range(-11, 12, 4):
         g.sphere((x, -8.4, 20.0), 0.8, cuts=2)
@@ -504,9 +513,12 @@ def boiler_build(rig):
     cyl(g, (-ux * 6, 0, 26 - uz * 6), (ux * L, 0, 26 + uz * L), 5.8, 4.8, bevel=1.0, segs=20)
     rig.part("gun", g, IRON_DK, finish="metal")
     g = Geo()
-    cyl(g, (ux * (L - 3), 0, 26 + uz * (L - 3)), (ux * (L + 1), 0, 26 + uz * (L + 1)), 5.9, bevel=0.8, segs=20)
+    cyl(g, (ux * (L - 3), 0, 26 + uz * (L - 3)), (ux * (L + 0.2), 0, 26 + uz * (L + 0.2)), 5.9, bevel=0.8, segs=20)
     cyl(g, (0, -6.8, 26), (0, 6.8, 26), 2.0, bevel=0.3, segs=12)
     rig.part("gun", g, IRON, finish="metal")
+    g = Geo()   # the mouth: a bright steel lip round the dark bore
+    cyl(g, (ux * (L + 0.0), 0, 26 + uz * (L + 0.0)), (ux * (L + 1.0), 0, 26 + uz * (L + 1.0)), 6.05, bevel=0.4, segs=20)
+    rig.part("gun", g, KC.STEEL, finish="metal", outline=0.4)
     g = Geo()
     cyl(g, (ux * 5, 0, 26 + uz * 5), (ux * 6.5, 0, 26 + uz * 6.5), 5.6, bevel=0.3, segs=20)
     rig.part("gun", g, COPPER, finish="metal", outline=0.4)
@@ -556,15 +568,22 @@ BOILER_OVERLAYS = {"fire": {
 TESLA_TOP = 64.0      # the globe centre: the coil is about twice as tall as before
 
 
+# World wave C (the detail standard; opted in below): the works plinth a step below the head (kit_wc); the coil's
+# windings in copper and team-dark (the team turns in two tones with the lit team bands), the insulators in glazed
+# ceramic, a brass collar under the corona ring, the globe in glass; the two-tone pennant.
+TT_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", COPPER: "bronze", BRASS: "bronze", BRASS_LT: "bronze",
+            CREAM: "ceramic", GLASS: "glass", KC.BRICK_DK: "stone", "team": "iron"}
+
+
 def tesla_build(rig):
-    works_plinth(rig, r=13.0, h=9.0)
+    KC.works_plinth_wc(rig, r=13.0, h=9.0, seed=6)
     g = Geo()
     cyl(g, (0, 0, 9), (0, 0, 13), 9.0, 8.0, bevel=0.8, segs=22)
     rig.part("mount", g, IRON_DK, finish="metal")
     g = Geo()
     cyl(g, (0, 0, 10.5), (0, 0, 12.5), 9.2, bevel=0.3, segs=22)
     rig.part("mount", g, team=True, outline=0.3)
-    pennant(rig, "mount", -12, 7, 8, h=28, pole=IRON_DK, finial=BRASS_LT)
+    KW.pennant(rig, "mount", -12, 7, 8, h=28, pole=IRON_DK, finial=BRASS_LT, tie="pole")
     # head: the coil column (an iron core wound with copper, cream insulators, a team band and
     # an iron lattice), the corona ring and the globe (glass over a glowing core) with arcs
     top = TESLA_TOP
@@ -577,7 +596,7 @@ def tesla_build(rig):
         z = 17.0 + k * (top - 30.0) / (n - 1)
         cyl(g if k % 2 == 0 else gd, (0, 0, z - 0.9), (0, 0, z + 0.9), 6.4 - k * 0.14, bevel=0.5, segs=18)
     rig.part("head", g, COPPER, finish="metal", outline=0.3)
-    rig.part("head", gd, team=True, outline=0.3)
+    look.team_part(rig, "head", gd, outline=0.3)            # (the team turns in team-dark: two tones)
     g = Geo()
     for z, r in ((14.6, 8.2), (top - 11.0, 7.0)):
         cyl(g, (0, 0, z - 1.1), (0, 0, z + 1.1), r, bevel=0.5, segs=20)
@@ -594,6 +613,9 @@ def tesla_build(rig):
     rig.part("head", g, IRON_DK, finish="metal", outline=0.3)
     g = Geo().lathe([(9.0, -1.4), (10.6, 0), (9.0, 1.4), (7.6, 0)], (0, 0, top - 7.6), (0, 0, top - 6.6), segs=24)
     rig.part("head", g, team=True, outline=0.4)                                    # corona ring
+    g = Geo()   # a brass collar between the corona ring and the globe
+    cyl(g, (0, 0, top - 9.4), (0, 0, top - 7.2), 5.2, bevel=0.5, segs=20)
+    rig.part("head", g, BRASS_LT, finish="metal", outline=0.4)
     g = Geo().sphere((0, 0, top), 8.4, cuts=4)
     rig.part("head", g, GLASS, finish="gloss", outline=0.8, outline_hex=IRON_DK)
     g = Geo().sphere((0, -3.4, top), 5.0, cuts=3)
@@ -642,8 +664,15 @@ TESLA_OVERLAYS = {
 RIVET_TIP = (25.0, 0, 21.0)
 
 
+# World wave C (the detail standard; opted in below): the works plinth a step below the head (kit_wc); the air
+# cylinder's back band in team-dark (two tones), a pressure gauge on its flank (a cream face on the dark iron: a new
+# shape that reads), the nozzle's mouth a bright steel lip, the rubber hose, the leather grip.
+RS_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", COPPER: "bronze", BRASS_LT: "bronze",
+            COAL_LT: "polymer", LEATHER: "leather", KC.BRICK_DK: "stone", "team": "iron"}
+
+
 def rivet_build(rig):
-    works_plinth(rig, r=15.0, h=7.0)
+    KC.works_plinth_wc(rig, r=15.0, h=7.0, seed=8)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 15), 3.0, bevel=0.4)
     rig.part("mount", g, IRON_DK, finish="metal", outline=0.6)
@@ -655,12 +684,18 @@ def rivet_build(rig):
     cyl(g, (-9, 0, 21), (10, 0, 21), 5.2, 4.6, bevel=0.8, segs=20)
     rig.part("gun", g, IRON, finish="metal")                       # the air cylinder body
     g = Geo()
-    for x in (-5.0, 4.0):
-        g.lathe([(5.3, -0.7), (5.7, 0), (5.3, 0.7)], (x, 0, 21), (x + 1, 0, 21), segs=20)
-    rig.part("gun", g, team=True, outline=0.4)                     # team bands
+    g.lathe([(5.3, -0.7), (5.7, 0), (5.3, 0.7)], (4.0, 0, 21), (5.0, 0, 21), segs=20)
+    rig.part("gun", g, team=True, outline=0.4)                     # team bands (the back one team-dark)
+    g = Geo()
+    g.lathe([(5.3, -0.7), (5.7, 0), (5.3, 0.7)], (-5.0, 0, 21), (-4.0, 0, 21), segs=20)
+    look.team_part(rig, "gun", g, outline=0.4)
+    KI.gauge(rig, "gun", (-0.6, -5.0, 22.4), r=2.6, name="pgauge", normal=(0.0, -1.0))
     g = Geo()
     cyl(g, (10, 0, 21), (RIVET_TIP[0] - 1, 0, 21), 2.2, 1.6, bevel=0.3, segs=14)
     rig.part("gun", g, IRON_DK, finish="metal", outline=0.6)       # nozzle
+    g = Geo()   # the nozzle's mouth: a bright steel lip
+    cyl(g, (RIVET_TIP[0] - 2.2, 0, 21), (RIVET_TIP[0] - 0.4, 0, 21), 2.05, bevel=0.3, segs=14)
+    rig.part("gun", g, KC.STEEL, finish="metal", outline=0.4)
     g = Geo().lathe([(0, -0.2), (1.2, -0.2), (1.2, 0.4), (0, 0.4)], (RIVET_TIP[0] - 0.6, 0, 21), (RIVET_TIP[0], 0, 21), segs=12)
     rig.part("gun", g, BORE, outline=0)
     # the rivet hopper on top with glowing rivet heads
@@ -705,8 +740,15 @@ RIVET_OVERLAYS = {"fire": {
 HAMMER_TOP = 46.0
 
 
+# World wave C (the detail standard; opted in below): the works plinth a step below the head (kit_wc); the steam
+# cylinder's team band over a team-dark band (two tones) and a pressure gauge on its face (a cream face on the dark
+# iron); the ram shod with a bright steel strike plate at its foot (light under the dark block: the business end).
+SH_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", COPPER: "bronze", BRASS_LT: "bronze",
+            KC.BRICK_DK: "stone", "team": "iron"}
+
+
 def hammer_build(rig):
-    works_plinth(rig, r=17.0, h=6.0)
+    KC.works_plinth_wc(rig, r=17.0, h=6.0, seed=10)
     # the A-frame (static) with a crossbeam and the steam cylinder on top
     g = Geo()
     for x in (-12.0, 12.0):
@@ -720,6 +762,10 @@ def hammer_build(rig):
     g = Geo()
     cyl(g, (0, 1, HAMMER_TOP + 1), (0, 1, HAMMER_TOP + 3), 6.3, bevel=0.3, segs=20)
     rig.part("mount", g, team=True, outline=0.4)
+    g = Geo()   # (two tones: a team-dark band under the team one)
+    cyl(g, (0, 1, HAMMER_TOP - 0.2), (0, 1, HAMMER_TOP + 1.0), 6.25, bevel=0.2, segs=20)
+    look.team_part(rig, "mount", g, outline=0.3)
+    KI.gauge(rig, "mount", (-3.2, -4.8, HAMMER_TOP + 4.6), r=2.2, name="hgauge", normal=(-0.4, -1.0))
     g = Geo()
     I_rivets = [(6.0 * math.cos(math.radians(a)), 1 + 6.0 * math.sin(math.radians(a)), HAMMER_TOP + 6.0) for a in range(200, 341, 35)]
     for pt in I_rivets:
@@ -741,6 +787,9 @@ def hammer_build(rig):
     g = Geo()
     box(g, (0, 1, 20.0), (10.3, 8.3, 1.2), p=5, cuts=2)
     rig.part("head", g, team=True, outline=0.4)
+    g = Geo()   # the steel strike plate round the ram's foot (inside its old bounds: the frames keep their size)
+    box(g, (0, 1, 7.7), (10.35, 8.35, 1.05), p=5, cuts=2)
+    rig.part("head", g, KC.STEEL, finish="metal", outline=0.4)
     rig.joint("jet", "mount", (8.0, -6.0, HAMMER_TOP + 10.0), hidden=True)
     g = Geo()
     for dx, dz, r in ((2, 2, 3.0), (5, 5, 2.4), (8, 8, 2.0)):
@@ -793,3 +842,7 @@ TURRETS = [
 # Industrial turrets are team-heavy (25-42% of the silhouette): the finish highlight at most 1.6 (COMMON lesson 1)
 LW.opt_in(TURRETS[0], GG_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], MP_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[2], BM_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[3], TT_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[4], RS_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], SH_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)

@@ -14,6 +14,7 @@ import random
 from ageborn_art import face as F
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
+from ageborn_art import kit_modern as KM
 from ageborn_art import look
 from ageborn_art.geometry import Geo
 
@@ -104,3 +105,78 @@ def ring(g, p0, p1, r, w=None, bevel=0.3, segs=18):
 def axis_pt(o, u, t):
     """o + u * t for 3-vectors."""
     return tuple(a + b * t for a, b in zip(o, u))
+
+
+# the Modern works palette (turrets_modern, base_modern)
+CONCRETE = "#A29F96"
+CONCRETE_LT = "#B6B3A9"
+CONCRETE_PAD = "#8E8B82"     # the turret pad's weathered concrete: a step under the base's lit platforms
+CONCRETE_JOINT = "#75726B"   # a soft formwork joint: a darker concrete, not a line
+
+
+def concrete_pad_wc(rig, r=16.0, h=5.0, sign=True, seed=0):
+    """`turrets_modern.concrete_pad`'s footprint and top at the detail standard: the pad in a weathered concrete a step
+    under the base's lit platforms, cast in two long panels whose joint is a soft value step (S2-1: no busy joints), the
+    near edge's hazard strip as its one bright coping, and the team sign with a cream chevron in two tones (a team-dark
+    rim)."""
+    d = r * 0.72
+    g = Geo()
+    gap = 0.4
+    xs = [-r, -r * 0.18 + (0.6 if seed % 2 else -0.6), r]
+    for a, b in zip(xs, xs[1:]):
+        box(g, ((a + b) / 2, 2, h / 2), ((b - a) / 2 - gap / 2, d, h / 2), p=6)
+    rig.part("mount", g, CONCRETE_PAD)
+    g = Geo()
+    box(g, (0, 2, h / 2), (r - 0.6, d - 0.6, h / 2 - 0.2), p=6, cuts=2)
+    rig.part("mount", g, CONCRETE_JOINT, outline=0, highlight=False)
+    edge = Geo()
+    box(edge, (0, 2 - d - 0.2, h - 1.0), (r - 0.4, 0.3, 1.0), p=6, cuts=2)
+    ef = F.Face(rig, "mount", [edge], yaw_deg=TURRET_YAW)
+    rig.part("mount", edge, KM.STRIPE_LT, outline=0.3)
+    g = KM.stripes(ef, Geo(), K.scr(ef, (0, 2 - d - 0.5, h - 1.0)), 2 * r - 1.0, 1.8, n=int(r / 1.6), slant=0.9)
+    rig.part("mount", g, KM.STRIPE_DK, highlight=False, outline=0)
+    if sign:
+        sx, sz = r * 0.45, h * 0.42
+        plate = Geo()
+        box(plate, (sx, 2 - d - 0.6, sz), (4.6, 0.5, 2.3), p=5, cuts=2)
+        pf = F.Face(rig, "mount", [plate], yaw_deg=TURRET_YAW)
+        rig.part("mount", plate, team=True, outline=0.5)
+        g = Geo()
+        box(g, (sx, 2 - d - 1.15, sz - 1.75), (4.5, 0.2, 0.5), p=4, cuts=1)
+        look.team_part(rig, "mount", g, outline=0)
+        g = KM.chevron(pf, Geo(), K.scr(pf, (sx, 2 - d - 1.2, sz + 0.3)), s=0.55, n=1, w=1.8)
+        rig.part("mount", g, KM.CREAM, highlight=False, outline=0)
+
+
+def sandbags_tied(rig, joint, r=17.0, rows=2, z0=3.0, arc=(0.1, 0.9), n=7, colors=("#9C8F72", "#B7A98C"),
+                  tie="#7C7058", team_top=False, team_dark_odd=True):
+    """`turrets_modern.sandbags` (the same bags in the same ring) at the detail standard: the rows in two tones (the lower
+    rows darker, the top row lit), each bag with its tied ends; with `team_top` the top row's odd bags team (as shipped),
+    every other one of them in team-dark (two tones, the team area kept)."""
+    rows_g = [Geo() for _ in range(rows)]
+    ties = Geo()
+    gt, gtd = Geo(), Geo()
+    ti = 0
+    for row in range(rows):
+        for k in range(n):
+            a = math.pi * (arc[0] + (arc[1] - arc[0]) * k / (n - 1)) + (0.06 if row % 2 else 0)
+            x, y = r * math.cos(a) * 0.9, -r * math.sin(a) * 0.55 + 2
+            z = z0 + row * 5
+            team = team_top and row == rows - 1 and k % 2 == 1
+            if team:
+                (gtd if (team_dark_odd and ti % 2 == 1) else gt).blob((x, y, z), (5.4, 4.0, 3.0), p=2.6,
+                                                                       rot=(0, 0, math.degrees(-a) + 90))
+                ti += 1
+                continue                                  # (no knots on the team bags: their team area holds)
+            rows_g[row].blob((x, y, z), (5.4, 4.0, 3.0), p=2.6, rot=(0, 0, math.degrees(-a) + 90))
+            if team_top and row == rows - 1:
+                continue                                  # (a knot at a bag's end lies on its neighbour: team)
+            ta = math.radians(math.degrees(-a) + 90)
+            for s_ in (-1, 1):
+                ties.blob((x + s_ * 5.2 * math.cos(ta), y + s_ * 5.2 * math.sin(ta), z + 0.4), (1.2, 1.4, 1.5), p=2.2)
+    for row, g in enumerate(rows_g):
+        rig.part(joint, g, colors[0] if row < rows - 1 else colors[1], finish="hair")
+    rig.part(joint, ties, tie, outline=0.3)
+    if team_top:
+        rig.part(joint, gt, team=True, outline=0.5)
+        look.team_part(rig, joint, gtd, outline=0.5)

@@ -238,7 +238,7 @@ def cs_props():
     river = _scr((0, 500, CS_RIVER_Z), CS_FAR_E)[1]
     px_, py_ = CS_PIGEONS
     ring = [[i * 2, round(px_ + 70 * math.cos(math.pi * i / 3)), round(py_ + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
-    pigeon = fauna.bird(body="#8A8C94", wing="#6E7078", beak="#C8A060", span=10, size=0.8)
+    pigeon = fauna.bird_v(body="#8A8C94", wing="#6E7078", tip="#4E5058", span=24, size=0.8)   # world wave C: the gull-wing M
     plist = [
         Prop("car", "far", fauna.car(size=0.9), [{}], (20, 10, 2), deck),
         Prop("bus", "far", fauna.bus(size=0.8), [{}], (26, 12, 2), deck),
@@ -246,7 +246,7 @@ def cs_props():
         Prop("tug", "far", fauna.tug(size=1.0), [{}], (40, 26, 3), river),
         Prop("loco", "mid", fauna.diesel_loco(size=1.3), [{}], (44, 20, 3), CS_TRAIN_Y),
         Prop("wagon", "mid", fauna.train_car(body="#7E6A5E", roof="#4E4A46", window="#3E3A40", size=1.3, length=26), [{}], (40, 20, 3), CS_TRAIN_Y),
-        Prop("pigeon", "mid", pigeon, [fauna.bird_pose(f) for f in range(5)], (34, 20, 20), ring[0][2]),
+        Prop("pigeon", "mid", pigeon, [fauna.bird_v_pose(f) for f in range(5)], (34, 20, 20), ring[0][2]),
     ]
     sprites = [
         # traffic over the bridge: three vehicles 38 lu apart, out of the city and over the bay
@@ -526,7 +526,7 @@ def _sock_pose(f):
 def da_props():
     dish = _scr(DA_DISH, DA_FAR_E)
     sock = _scr(DA_SOCK, DA_MID_E)
-    vulture = fauna.bird(body="#4E4440", wing="#3E3632", belly="#6E625A", beak="#C8B090", span=17, size=1.1)
+    vulture = fauna.bird_v(body="#5E544E", wing="#3E3632", tip="#2E2826", span=34, size=1.1)   # world wave C
     ring = [[i * 3, round(860 + 90 * math.cos(math.pi * i / 3)), round(-262 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     y = DA_RUNWAY_SCR
     plist = [
@@ -535,7 +535,7 @@ def da_props():
         Prop("plane", "far", fauna.prop_plane(size=1.0, prop_frame=0), [{}], (100, 34, 4), y),
         Prop("planeb", "far", fauna.prop_plane(size=1.0, prop_frame=1), [{}], (100, 34, 4), y),
         Prop("planeu", "far", fauna.prop_plane(size=1.0, prop_frame=1, gear=False), [{}], (100, 34, 4), y),
-        Prop("vulture", "far", vulture, [fauna.bird_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
+        Prop("vulture", "far", vulture, [fauna.bird_v_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"dish_{k}" for k in range(4)], "fps": 1.5, "pingpong": True, "at": dish},
@@ -782,7 +782,7 @@ def mr_mid(st, P):
 
 
 def mr_props():
-    birds = fauna.bird(body="#4A4A42", wing="#3A3A34", belly="#6E6A5E", beak="#C8A060", span=12, size=0.9)
+    birds = fauna.bird_v(body="#4A4A42", wing="#3A3A34", tip="#2A2A26", span=26, size=0.9)   # world wave C
     falls = []
     for fall in (MR_FALL, MR_FALL2):
         fx, fy, fz, drop = fall
@@ -792,7 +792,7 @@ def mr_props():
         Prop("boat", "mid", fauna.patrol_boat(size=1.3), [{}], (80, 40, 4), MR_BOAT_Y),
         PaintedProp("sheen", "far", lambda i: _mr_shimmer(i), 3, ax=0.5, ay=0.5),
         PaintedProp("fog", "far", lambda i: soft_blob(340, 56, 0xE6E8E2, alpha=0.6, lumps=6, seed=5), 1, ax=0.5, ay=0.9),
-        Prop("bird", "far", birds, [fauna.bird_pose(f) for f in range(5)], (36, 22, 22), ring[0][2]),
+        Prop("bird", "far", birds, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2]),
     ]
     sprites = [
         # the signature: a river patrol boat runs up the river every 50 s

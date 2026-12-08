@@ -1,0 +1,535 @@
+{
+ "in_world_phone": {
+  "query": "left=industrial&right=industrial&seed=91",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   179
+  ],
+  "every": 2,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_world_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=91",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "riveter",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "in_world_right_phone_stills": {
+  "query": "left=industrial&right=industrial&seed=92",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   121
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "mortar_pit"
+   ],
+   [
+    1,
+    1,
+    "gatling_gun"
+   ],
+   [
+    1,
+    2,
+    "mortar_pit"
+   ],
+   [
+    1,
+    3,
+    "gatling_gun"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    0,
+    "carbineer",
+    1530,
+    30,
+    10
+   ],
+   [
+    0,
+    "steam_golem",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "in_empty_phone_stills": {
+  "query": "left=industrial&right=industrial&seed=93",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "riveter",
+    300,
+    0
+   ],
+   [
+    0,
+    "carbineer",
+    280,
+    0
+   ]
+  ]
+ },
+ "in_empty_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=93",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "riveter",
+    300,
+    0
+   ],
+   [
+    0,
+    "carbineer",
+    280,
+    0
+   ]
+  ]
+ },
+ "in_crumble1_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=94",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    6000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "in_crumble_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=95",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "in_crumble3_desktop_stills": {
+  "query": "left=industrial&right=industrial&seed=96",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "gatling_gun"
+   ],
+   [
+    0,
+    3,
+    "mortar_pit"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "trench_parapet",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "riveter",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    1530,
+    30,
+    10
+   ]
+  ]
+ }
+}

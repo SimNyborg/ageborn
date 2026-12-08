@@ -24,8 +24,11 @@ Run: `<venv>/bin/python art/blender/world/render_forts.py --age modern --out <sc
 """
 import math
 
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import look_world as LW
 from world.common import rock
 from world.fort_toon import make, scaffold
 
@@ -121,6 +124,18 @@ def _coil(f, x0, x1, y, z, r, turns, lo, hi, fam="body", ax="y", wire_r=0.28):
 
 
 # ============================================================================== Sandbag Bunker (wall)
+# World wave C (the detail standard; opted in below): the courses in three tone groups (the foot courses darker, the
+# middle khaki, the top courses lit: a lit top and a dark foot), the team tarp in two tones (a team-dark hem along its
+# lane edge), a trench periscope standing over the bags (a dark steel tube with a bright lens: a new shape that reads
+# against the light bags), a bright steel frame round the firing slit, the corrugated sheet in lit ridges and dark
+# valleys; the flag's team-dark hem.
+STEEL_LT = "#A9B0B7"
+SB_KINDS = {KHAKI: "cloth", KHAKI_LT: "cloth", KHAKI_DK: "cloth", TIMBER: "wood", TIMBER_DK: "wood", CORR: "iron",
+            CORR_LT: "iron", OLIVE: "iron", GUNMETAL: "iron", GUNMETAL_DK: "iron", STEEL_LT: "iron", EARTH: "leather",
+            EARTH_DK: "leather", "team": "cloth"}
+SB_TONE = {0: KHAKI_DK, 1: KHAKI_DK, 2: KHAKI, 3: KHAKI, 4: KHAKI, 5: KHAKI_LT, 6: KHAKI_LT}
+
+
 def _sandbag_bunker(f):
     f.add(Geo().blob((-4, 0, 0), (19, 44, 5.0), p=2.4), EARTH, "body", 0, 3)                # the dug-in bank
     f.add(Geo().blob((-4, 0, 0), (22, 46, 4.2), p=2.4), EARTH, "rubble")
@@ -139,7 +154,7 @@ def _sandbag_bunker(f):
                     _sandbag(g, 2.0 + bow - ci * 0.5, y, z, ang=-6.0 * y / 35.0)
                 elif k % 2 == 0:
                     _sandbag(g, 14.0 + bow + (k % 3) * 3.0, y + 2.0, 2.0 + (k % 2) * 1.2, ang=k * 41)
-            return g, KHAKI if ci % 2 else KHAKI_LT
+            return g, SB_TONE[ci] if not fallen else KHAKI
         f.breakable(make_, st)
     # tie strings on the near face of the lower courses
     g = Geo()
@@ -150,7 +165,7 @@ def _sandbag_bunker(f):
                 continue
             bow = 4.0 * math.cos(math.pi * y / 80.0)
             g.capsule((2.0 + bow - ci * 0.5 + 4.2, y - 1.8, z + 0.4), (2.0 + bow - ci * 0.5 + 4.2, y + 1.8, z + 0.4), 0.3)
-    f.add(g, KHAKI_DK, "body", 0, 2, outline=0.12)
+    f.add(g, TIMBER_DK, "body", 0, 2, outline=0.12)
     # the timber frame behind the bags: posts and a roof beam, the team tarp draped over it
     g = Geo()
     for y in (-30.0, -10.0, 10.0, 30.0):
@@ -164,6 +179,9 @@ def _sandbag_bunker(f):
     for st, (z, sag, ext) in enumerate(((36.0, 0.0, 34.0), (35.0, 1.6, 30.0), (24.0, 3.0, 18.0))):
         g = Geo().blob((-3.0, -4.0 if st == 2 else 0.0, z + 1.0 - sag), (9.0, ext, 1.2), p=3.0, rot=(0, -14 - st * 6, 0))
         f.add(g, None, "body", st, st, team=True, outline=0.45)
+        hem = Geo().blob((5.4, -4.0 if st == 2 else 0.0, z + 1.0 - sag - 2.3), (1.2, ext - 0.4, 1.15), p=3.0,
+                         rot=(0, -14 - st * 6, 0))
+        look.team_part(f.rig, f.group("body", st, st), hem, outline=0)         # the tarp in two tones
         g = Geo()
         for k in range(5):
             yy = -ext + (k + 0.5) * (2 * ext / 5)
@@ -171,15 +189,23 @@ def _sandbag_bunker(f):
         f.add(g, KHAKI_DK, "body", st, st, outline=0.15)
     _chevron_x(f, -2.0, 33.6, 1.2, 4.4, lo=0, hi=0)
     # a corrugated sheet propped against the bags (grey) and a team-painted ammo box with a chevron
-    g = Geo()
+    ridge, valley = Geo(), Geo()
     for k in range(5):
-        g.blob((12.0, -26.0 + k * 3.0, 9.0), (0.9, 1.8, 8.0), p=2.2, rot=(0, -18, 0))
-    f.add(g, CORR_LT, "body", 0, 2, outline=0.35, finish="metal")
+        (ridge if k % 2 == 0 else valley).blob((12.0 + (0.15 if k % 2 == 0 else 0.0), -26.0 + k * 3.0, 9.0),
+                                                 (0.9, 1.8, 8.0), p=2.2, rot=(0, -18, 0))
+    f.add(ridge, CORR_LT, "body", 0, 2, outline=0.35, finish="metal")
+    f.add(valley, CORR, "body", 0, 2, outline=0.35, finish="metal")
     f.add(Geo().blob((14.0, 18.0, 3.0), (3.6, 5.0, 3.0), p=5.0), OLIVE, "body", 0, 2, outline=0.4)
     f.add(Geo().blob((14.0, 18.0, 4.6), (3.8, 5.2, 0.9), p=4.0), None, "body", 0, 2, team=True, outline=0.3)
     # the firing slit (dark gap with a gunmetal lip) between the third and fourth courses
+    f.add(Geo().blob((7.2, 6.0, 15.4), (1.0, 8.2, 2.4), p=4.0), STEEL_LT, "body", 0, 1, outline=0.25, finish="metal")
     f.add(Geo().blob((7.6, 6.0, 15.4), (1.0, 7.0, 1.4), p=4.0), COAL, "body", 0, 1, outline=0)
     f.add(Geo().capsule((8.0, -1.0, 13.8), (8.0, 13.0, 13.8), 0.6), GUNMETAL, "body", 0, 1, finish="metal", outline=0.2)
+    # a trench periscope over the bags (dark steel, a bright lens toward the lane)
+    g = Geo().capsule((1.0, -18.0, 24.0), (1.0, -18.0, 35.5), 1.5)
+    g.blob((1.8, -18.0, 35.8), (2.3, 1.7, 1.7), p=3.0)
+    f.add(g, GUNMETAL_DK, "body", 0, 0, finish="metal", outline=0.3)
+    f.add(Geo().blob((3.9, -18.0, 35.8), (0.35, 1.2, 1.1), p=2.4), STEEL_LT, "body", 0, 0, finish="metal", outline=0)
     # barbed wire on pickets in front
     g = Geo()
     for y in (-30.0, -8.0, 14.0, 34.0):
@@ -212,6 +238,13 @@ def _hex(r, z0, z1, rot=0.0):
     return Geo().lathe([(r, 0), (r, z1 - z0), (0, z1 - z0)], (0, 0, z0), (0, 0, z1), segs=6, rot=(0, 0, rot))
 
 
+# World wave C (the detail standard; opted in below): the concrete, steel and bags in their kinds (the bags in two
+# tones with tied ends), the team band in two tones (a team-dark band under it), a dark steel embrasure plate round
+# the slit (dark on the light concrete: the new shape that reads); the flag's team-dark hem.
+PB_KINDS = {CONCRETE: "stone", CONCRETE_LT: "stone", CONCRETE_DK: "stone", GUNMETAL: "iron", GUNMETAL_DK: "iron",
+            KHAKI: "cloth", KHAKI_DK: "cloth", EARTH: "leather", "team": "cloth"}
+
+
 def _pillbox(f):
     f.add(Geo().blob((0, 0, 0), (24, 22, 3.0), p=2.4), EARTH, "body", 0, 3)
     # the concrete walls (break from the top: full, chipped, cracked half, a stump)
@@ -235,8 +268,12 @@ def _pillbox(f):
     for st, z in enumerate((PB_H - 6.4, PB_H - 6.4, PB_H * 0.62 - 4.0)):
         g = Geo().lathe([(PB_R + 0.45, -1.8), (PB_R + 0.45, 1.8)], (0, 0, z), (0, 0, z + 0.01), segs=6, rot=(0, 0, 30))
         f.add(g, None, "body", st, st, team=True, outline=0.3)
+        g = Geo().lathe([(PB_R + 0.5, -2.35), (PB_R + 0.5, -1.45)], (0, 0, z), (0, 0, z + 0.01), segs=6, rot=(0, 0, 30))
+        look.team_part(f.rig, f.group("body", st, st), g, outline=0)            # (two tones: a team-dark band)
     _chevron(f, -2.0, -PB_R * 0.87 - 0.9, PB_H - 8.2, 0.9, lo=0, hi=1)
     # the firing slit and the machine-gun barrel (the muzzle) on the lane side
+    f.add(Geo().blob((PB_R * 0.87 + 0.2, 0, PB_MUZ[2]), (0.7, 7.6, 3.0), p=4.0), GUNMETAL_DK, "body", 0, 1, outline=0.3,
+          finish="metal")                                                                # the embrasure plate
     f.add(Geo().blob((PB_R * 0.87 + 0.4, 0, PB_MUZ[2]), (0.8, 6.0, 1.4), p=4.0), COAL, "body", 0, 1, outline=0)
     g = Geo().capsule((PB_R * 0.87 - 1.0, 0, PB_MUZ[2]), (PB_MUZ[0] + 2.0, 0, PB_MUZ[2]), 0.9)
     g.lathe([(1.4, -0.8), (1.5, 0), (1.4, 0.8)], (PB_MUZ[0] + 1.0, 0, PB_MUZ[2]), (PB_MUZ[0] + 2.4, 0, PB_MUZ[2]), segs=12)
@@ -249,14 +286,17 @@ def _pillbox(f):
     f.add(Geo().lathe([(2.0, 0), (2.0, 2.0), (2.8, 2.4), (0, 3.0)], (5.0, -5.0, PB_H + 4.0), (5.0, -5.0, PB_H + 7.0),
                       segs=12), CONCRETE_DK, "body", 0, 1, outline=0.35)
     # sandbags round the base (front and lane side), a steel door at the back
-    g = Geo()
+    g, gt, ties = Geo(), Geo(), Geo()
     for k in range(9):
         a = math.radians(-150 + k * 22)
         x, y = math.cos(a) * (PB_R + 4.0), math.sin(a) * (PB_R + 4.0)
         _sandbag(g, x, y, 2.0, ln=8.0, ang=math.degrees(a) + 90)
+        _ties(ties, x, y, 2.0, ang=math.degrees(a) + 90)
         if k % 2 == 0:
-            _sandbag(g, x * 0.98, y * 0.98, 5.4, ln=7.4, ang=math.degrees(a) + 90)
-    f.add(g, KHAKI, "body", 0, 3)
+            _sandbag(gt, x * 0.98, y * 0.98, 5.4, ln=7.4, ang=math.degrees(a) + 90)
+    f.add(g, KHAKI_DK, "body", 0, 3)
+    f.add(gt, KHAKI_LT, "body", 0, 3)
+    f.add(ties, TIMBER_DK, "body", 0, 3, outline=0.12)
     f.add(Geo().blob((-PB_R * 0.87 - 0.3, 4.0, 6.4), (0.6, 4.0, 6.4), p=4.0), GUNMETAL, "body", 0, 1, finish="metal",
           outline=0.35)
     # rubble: concrete blocks, the band, the barrel
@@ -276,6 +316,15 @@ PILLBOX = make("pillbox", "Pillbox", AGE, "tower", _pillbox, canvas=(240, 200), 
 
 # ============================================================================ Forward Base (camp)
 HUT_L, HUT_R = 22.0, 14.0
+
+
+# World wave C (the detail standard; opted in below): the corrugated hut, planks, canvas and bags in their kinds
+# (the bags in two tones with tied ends), the porch and the shell's team panel in two tones (team-dark hems), the
+# jerrycans with bright steel caps and a pale band (light on the dark cans: the new shape that reads); the flag's
+# team-dark hem.
+FB_KINDS = {CORR: "iron", CORR_LT: "iron", GUNMETAL: "iron", GUNMETAL_DK: "iron", TIMBER: "wood", TIMBER_DK: "wood",
+            OLIVE_DK: "iron", KHAKI: "cloth", KHAKI_LT: "cloth", KHAKI_DK: "cloth", EARTH: "leather",
+            "#A9B0B7": "iron", "team": "cloth"}
 
 
 def _forward_base(f):
@@ -305,11 +354,17 @@ def _forward_base(f):
     # the olive canvas porch over the door, on two poles
     g = Geo().blob((HUT_L + 7.0, -2.0, 14.4), (7.0, 10.0, 0.8), p=3.0, rot=(0, 14, 0))
     f.add(g, None, "body", 0, 1, team=True, outline=0.45)
+    g = Geo().blob((HUT_L + 13.2, -2.0, 12.6), (0.7, 9.9, 1.0), p=3.0, rot=(0, 14, 0))
+    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)                  # the porch's team-dark hem
     # a team-painted panel on the near side of the shell with a cream chevron (stays to 33%)
     g = Geo().capsule((-12.0, 0, 0), (2.0, 0, 0), HUT_R + 0.5, segs=20)
     g.clip((0, 0, 3.0), (0, 0, -1)).clip((0, 0, 9.0), (0, 0, 1)).clip((0, -4.0, 0), (0, 1, 0))
     g.clip((2.0, 0, 0), (1, 0, 0)).clip((-12.0, 0, 0), (-1, 0, 0))
     f.add(g, None, "body", 0, 2, team=True, outline=0.35)
+    g = Geo().capsule((-12.0, 0, 0), (2.0, 0, 0), HUT_R + 0.65, segs=20)
+    g.clip((0, 0, 3.0), (0, 0, -1)).clip((0, 0, 4.4), (0, 0, 1)).clip((0, -4.0, 0), (0, 1, 0))
+    g.clip((2.0, 0, 0), (1, 0, 0)).clip((-12.0, 0, 0), (-1, 0, 0))
+    look.team_part(f.rig, f.group("body", 0, 2), g, outline=0)                  # (two tones: its foot in team-dark)
     _chevron(f, -5.0, -HUT_R - 0.9, 4.6, 0.8, lo=0, hi=1)
     g = Geo()
     for y in (-11.0, 7.0):
@@ -325,16 +380,25 @@ def _forward_base(f):
     # a window with a lit lamp on the near side, sandbag walls round the front, jerrycans
     f.add(Geo().blob((4.0, -HUT_R + 1.2, 9.0), (3.2, 0.8, 2.6), p=4.0, rot=(18, 0, 0)), None, "body", 0, 1, glow=LAMP,
           outline=0.45)
-    g = Geo()
+    g, gt, ties = Geo(), Geo(), Geo()
     for k in range(6):
         _sandbag(g, -16.0 + k * 6.6, -HUT_R - 4.0, 2.0, ln=7.0)
+        _ties(ties, -16.0 + k * 6.6, -HUT_R - 4.0, 2.0)
         if k % 2:
-            _sandbag(g, -13.0 + k * 6.6, -HUT_R - 4.0, 5.4, ln=7.0)
-    f.add(g, KHAKI, "body", 0, 3)
+            _sandbag(gt, -13.0 + k * 6.6, -HUT_R - 4.0, 5.4, ln=7.0)
+    f.add(g, KHAKI_DK, "body", 0, 3)
+    f.add(gt, KHAKI_LT, "body", 0, 3)
+    f.add(ties, TIMBER_DK, "body", 0, 3, outline=0.12)
     g = Geo()
     for k in range(3):
         g.blob((HUT_L + 6.0, 10.0 + k * 3.6, 3.4), (1.6, 1.2, 3.4), p=5.0)
     f.add(g, OLIVE_DK, "body", 0, 2, outline=0.35)
+    g, gc = Geo(), Geo()                                                               # the cans' pale bands, steel caps
+    for k in range(3):
+        g.blob((HUT_L + 6.0, 10.0 + k * 3.6, 3.6), (1.7, 1.3, 0.55), p=4.0)
+        gc.blob((HUT_L + 6.6, 10.0 + k * 3.6, 7.1), (0.6, 0.6, 0.5), p=2.4)
+    f.add(g, KHAKI_LT, "body", 0, 2, outline=0)
+    f.add(gc, "#A9B0B7", "body", 0, 2, outline=0.2, finish="metal")
     # the radio mast (the team pennant on top is the fort flag) with guy wires
     g = Geo().capsule((-14.0, 6.0, HUT_R - 2.0), (-14.0, 6.0, HUT_R + 30.0), 0.6)
     g.capsule((-16.0, 6.0, HUT_R + 24.0), (-12.0, 6.0, HUT_R + 24.0), 0.4)
@@ -368,6 +432,13 @@ def _mine(g, x, y, z):
     return g
 
 
+# World wave C (the detail standard; opted in below): the mines, crate and stakes in their kinds, the mines' pressure
+# plates in bright steel (light discs on the dark mines: the armed mines read at 50 px), the warning plate in two tones
+# (a team-dark border), the tape in two tones.
+MF_KINDS = {GUNMETAL: "iron", "#A9B0B7": "iron", OLIVE: "iron", TIMBER_DK: "wood", EARTH: "leather",
+            EARTH_DK: "leather", "team": "cloth"}
+
+
 def _minefield(f):
     f.add(Geo().blob((0, 0, 0.3), (22, 14, 0.7), p=2.4), EARTH, "trap", 0, 3, outline=0)
     # unarmed: the mines stacked in a crate, not yet laid
@@ -386,6 +457,10 @@ def _minefield(f):
     for (x, y) in MINES:
         _mine(g, x, y, -0.6)
     f.add(g, GUNMETAL, "trap", 1, 1, finish="metal", outline=0.35)
+    g = Geo()
+    for (x, y) in MINES:
+        g.lathe([(0, 0), (1.9, 0), (1.9, 0.4), (0, 0.6)], (x, y, 1.1), (x, y, 1.7), segs=14)
+    f.add(g, "#A9B0B7", "trap", 1, 1, outline=0.12, finish="metal")                    # the pressure plates
     g = Geo()
     for (x, y) in MINES:
         g.capsule((x, y, 1.0), (x, y, 2.4), 0.4)
@@ -411,6 +486,7 @@ def _minefield(f):
     g = Geo().blob((-1.0, 10.0, 9.2), (21.0, 0.3, 0.9), p=4.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.12)
     f.add(Geo().blob((-22.0, 9.0, 13.6), (3.6, 0.5, 2.8), p=4.0), None, "trap", 0, 3, team=True, outline=0.4)
+    look.team_part(f.rig, f.group("trap", 0, 3), Geo().blob((-22.0, 8.4, 11.3), (3.5, 0.2, 0.55), p=4.0), outline=0)
     _chevron(f, -22.0, 8.3, 12.6, 0.7, fam="trap", lo=0, hi=3)
 
 
@@ -426,6 +502,13 @@ def _rifle(g, x, y, z0, lean):
     g.capsule((x, y, z0 + 1.0), (x + math.sin(a) * 7.0, y, z0 + math.cos(a) * 7.0), 1.2, 0.9)
     g.capsule((x + math.sin(a) * 7.0, y, z0 + math.cos(a) * 7.0), top, 0.5)
     return g
+
+
+# World wave C (the detail standard; opted in below): the canvas, poles, rifles and crates in their kinds, the
+# awning in two tones (its scalloped hem in team-dark), the crates' team panels with pale stencil bands, a brass
+# lantern frame; the flag's team-dark hem.
+RD_KINDS = {OLIVE: "cloth", OLIVE_LT: "cloth", OLIVE_DK: "cloth", TIMBER: "wood", TIMBER_DK: "wood", GUNMETAL: "iron",
+            GUNMETAL_DK: "iron", KHAKI_DK: "cloth", EARTH: "leather", "team": "cloth"}
 
 
 def _rifle_depot(f):
@@ -454,8 +537,8 @@ def _rifle_depot(f):
     f.add(g, None, "body", 0, 1, team=True, outline=0.45)
     g = Geo()
     for k in range(5):
-        g.blob((27.6, -10.0 + k * 4.6, 13.0), (0.5, 2.2, 1.6), p=2.0)                     # scalloped hem
-    f.add(g, None, "body", 0, 1, team=True, outline=0.25)
+        g.blob((27.6, -10.0 + k * 4.6, 13.0), (0.5, 2.2, 1.6), p=2.0)                     # scalloped hem (team-dark)
+    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0.25)
     _chevron_x(f, -1.0, 15.6, 1.0, 28.2, lo=0, hi=1)
     g = Geo()
     for y in (-11.0, 9.0):
@@ -506,6 +589,14 @@ RIFLE_DEPOT = make("rifle_depot", "Rifle Depot", AGE, "camp", _rifle_depot, canv
 
 
 # ============================================================================== Wire Snare (trap)
+# World wave C (the detail standard; opted in below): the pickets, wire and stake in their kinds, the marker flag in
+# two tones (a team-dark fly edge), one of the team sandbags in team-dark, a hazard board on the stake (cream with
+# dark stripes: the new shape, light on the dark stake).
+WS_KINDS = {GUNMETAL: "iron", GUNMETAL_DK: "iron", WIRE: "iron", TIMBER_DK: "wood", EARTH: "leather", "team": "cloth"}
+STRIPE_LT_M = "#D9CFA8"
+STRIPE_DK_M = "#2F2E33"
+
+
 def _wire_snare(f):
     f.add(Geo().blob((0, 0, 0.3), (22, 13, 0.7), p=2.4), EARTH, "trap", 0, 3, outline=0)
     # two screw pickets either side of the lane (every frame but spent, when one is bent flat)
@@ -537,11 +628,19 @@ def _wire_snare(f):
     f.add(Geo().capsule((-22.0, 10.0, 0), (-22.6, 10.0, 16.0), 0.9), TIMBER_DK, "trap", 0, 3)
     g = Geo().slab([(-22.6, 15.6), (-30.0, 14.0), (-28.0, 11.0), (-22.6, 11.6)], 10.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
+    g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
+    look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
+    hz = Geo().blob((-22.0, 9.0, 8.0), (3.5, 0.45, 2.4), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
+    f.add(hz, STRIPE_LT_M, "trap", 0, 3, outline=0.3)
+    g = Geo()
+    for k in range(3):
+        g.blob((-24.2 + k * 2.2, 8.45, 8.0), (0.55, 0.2, 2.2), p=3.0, rot=(0, 30, 0))
+    f.add(g, STRIPE_DK_M, "trap", 0, 3, outline=0)
     g = Geo()
     _sandbag(g, -16.0, 12.0, 2.2, ln=8.0)
-    _sandbag(g, -16.0, 4.0, 2.2, ln=8.0, ang=20)
     _sandbag(g, -16.4, 8.0, 5.8, ln=8.0, ang=8)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.4)
+    look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.2, ln=8.0, ang=20), outline=0.4)
     # team marker rags tied to the pickets
     g = Geo()
     for y in (-13.0, 13.0):
@@ -555,3 +654,15 @@ WIRE_SNARE = make("wire_snare", "Wire Snare", AGE, "trap", _wire_snare, canvas=(
 
 
 FORTS = [SANDBAG_BUNKER, PILLBOX, FORWARD_BASE, MINEFIELD, RIFLE_DEPOT, WIRE_SNARE]
+
+# world wave C: the items brought to the detail standard (look_world.opt_in; the others render as before)
+KW.banner_hems(SANDBAG_BUNKER, (-12.0, 0.0, 0.0), 72.0, 22.0, 10.0)
+LW.opt_in(SANDBAG_BUNKER, SB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+KW.banner_hems(PILLBOX, (-8.0, 8.0, PB_H + 4.4), 30.0, 14.0, 10.0)
+LW.opt_in(PILLBOX, PB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+KW.banner_hems(FORWARD_BASE, (-14.0, 6.0, HUT_R + 30.0), 14.0, 16.0, 10.0)
+LW.opt_in(FORWARD_BASE, FB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(MINEFIELD, MF_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+KW.banner_hems(RIFLE_DEPOT, (0.0, 0.0, 36.0), 14.0, 16.0, 10.0)
+LW.opt_in(RIFLE_DEPOT, RD_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(WIRE_SNARE, WS_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
