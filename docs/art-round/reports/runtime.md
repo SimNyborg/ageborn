@@ -355,7 +355,13 @@ Brief: `docs/art-round/runtime-3.md`. Scratch and evidence: `S/runtime/j3/` (not
 
 ### State
 
-- 17:20 UTC: item 1 (Pause during the art wait) done with its unit tests; items 2 (Restart) and 3 (the e2e specs) next.
+- 17:20 UTC: item 1 (Pause during the art wait) done with its unit tests: 4208d3e.
+- 17:35 UTC: item 2's cause found and fixed (the damage kit's bake, not the decks' sheets): 90ad99a, approved by the
+  orchestrator for `src/visuals/damage/unitDamage.ts`. Queued behind REVIEW's capture batch (until about 18:07), in this
+  order: batch R (Restart timings, CPU 4x, phone and desktop: before job 1, head, the kit fix;
+  `S/runtime/j3/bin/run-r.sh`, log `logs/run-r.log`), batch F (frame times through the opening with the kit's slices, and
+  the first battle's on-the-spot bakes, before and after the fix; `run-f.sh`, `logs/run-f.log`), then the e2e specs
+  under the e2e lock (`run-e2e.sh`, `logs/run-e2e.log`). Tools: `restart.mjs`, `kitprobe.mjs`, `frames.mjs`.
 
 ### 1. Pause works during the art wait
 
@@ -393,3 +399,25 @@ session). The HUD even showed the Play icon ("Resume") then, as its model read e
   overlay opens at once during the wait, Resume closes it, its Retreat ends the battle at once), and the new
   `battleScreen.test.tsx` (the app's battle screen with the real HUD in the tiny DOM: the button reads Pause, the tap
   opens the card with Resume, Retreat, Restart and Quit, the button then reads Resume, each action works).
+
+### 2. A fast Restart: the wait was the damage kit, not the decks' sheets
+
+- **What a Restart waits for** (`S/runtime/j3/bin/restart.mjs`: a Quick Battle restarted three times the Restart
+  button's way, `controller.quickBattle(format)`, sampling the controller's art wait and each piece of the view's
+  `artReady`; production builds): no unit sheet is fetched again (0 unit files after each Restart: the old battle's hold
+  lets go and the new view's hold leases the same sheets in the same task, which cancels their unload), the decks' hold
+  settles in 0.12-0.14 s, the bases are in, the gate holds nothing. The art wait is the view's damage wait
+  (`DAMAGE_BUNDLE_WAIT_MS` = 2 s) for the damage kit's bake (`bakeDamageKit`, item 40), which runs out at its bound: art
+  in 2.2-2.3 s after the ask on the head build, 2.1-2.2 s on the build from before job 1 (05148a9, the same at CPU 1x).
+  So the opening gate of jobs 1-2 never held a Restart, and the 2 s are older than job 1.
+- **Why the kit never finishes** (`kitprobe.mjs`): the kit bakes in idle callbacks (`requestIdleCallback`, timeout
+  500 ms). In Chromium a page that draws every frame has no idle time: all 50 of 50 callbacks over 30 s ran at their
+  timeout, with `timeRemaining()` 0, so each baked one part (the loop's minimum), and the kit was still unbaked 30 s
+  into the battle. Every battle opened meanwhile, the first and each Restart, waited out the full 2 s for it. Safari has
+  no `requestIdleCallback` and already bakes 8 ms slices on a timer.
+- **The fix** (`src/visuals/damage/unitDamage.ts` `whenIdle`, 90ad99a; a shared file, the exact diff approved by the
+  orchestrator): a callback run at its timeout gets the same fixed slice (`KIT_SLICE_MS`, 8 ms) as the timer fallback.
+  At CPU 1x the kit is then baked in one slice during the art wait (done 1.1 s after the ask, then its one upload); at
+  CPU 4x it is done about 8 s after the ask (before: not within 30 s). Test: `src/visuals/test/damageFx.test.ts` (every
+  callback at its timeout with no time left: before, 7 of 44 parts in 7 callbacks; after, all 44).
+- Measurements (batches R and F) follow below.
