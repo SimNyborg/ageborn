@@ -134,6 +134,7 @@ async function start(root: HTMLElement): Promise<void> {
       setSpeed: (s) => view.setSpeed(s),
       setPaused: (p) => view.setPaused(p),
       artReady: () => view.artReady(),
+      shown: () => view.shown(),
       setSilent: (on) => sound.setSilent(on),
       destroy: () => {
         detachInput();

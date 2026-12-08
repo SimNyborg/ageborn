@@ -4,7 +4,7 @@ import { FakeAudio } from '@/contracts/fakes/audio';
 import { FakeSim, cannedBattleEvents, fakeMatchConfig } from '@/contracts/fakes/sim';
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { BattleView, baseSkinsOf, collapseSeed, type BattleViewOptions } from '../battleView';
+import { BattleView, baseSkinsOf, collapseSeed, SHOWN_AFTER_FRAMES, type BattleViewOptions } from '../battleView';
 import { EVOLVE_CUE_FADE_MS } from '../eventMapper';
 import type { LabelFactory } from '../feel/numbers';
 import { FixedStepClock } from '../loop';
@@ -537,5 +537,43 @@ describe('a destroyed base collapses on its beats (A11, A12)', () => {
     const r = runEnd({}, 2);
     expect(r.at.get('base_destroyed')).toBeLessThanOrEqual(BEATS.breakMs / 2 + 40);
     expect(r.at.get('base_settle_thud')).toBeLessThan(1500);
+  });
+});
+
+describe('the battle screen on screen: the countdown waits for the view\'s first frames (review job 5 S2 a)', () => {
+  it('resolves `shown` as the frame after the first two drawn begins; a catch-up step is no drawn frame', async () => {
+    const { view } = setup();
+    expect(SHOWN_AFTER_FRAMES).toBe(2);
+    let done = false;
+    const shown = view.shown();
+    expect(shown).not.toBeNull();
+    void shown?.then(() => (done = true));
+    // the set-up frame, then a live match's catch-up step, then the second frame: not yet
+    view.render(1, 1800);
+    view.render(1, 50, true);
+    view.render(1, 216);
+    await Promise.resolve();
+    expect(done).toBe(false);
+    expect(view.shown()).toBe(shown);
+    // the third frame begins once the first two are drawn
+    view.render(1, 216);
+    await Promise.resolve();
+    expect(done).toBe(true);
+    expect(view.shown()).toBeNull();
+  });
+
+  it('a view that has drawn its frames (the title\'s battle behind Play) waits for nothing; a view gone lets go', async () => {
+    const drawn = setup().view;
+    for (let i = 0; i <= SHOWN_AFTER_FRAMES; i++) drawn.render(1, 16);
+    expect(drawn.shown()).toBeNull();
+
+    const gone = setup().view;
+    const shown = gone.shown();
+    let done = false;
+    void shown?.then(() => (done = true));
+    gone.destroy();
+    await Promise.resolve();
+    expect(done).toBe(true);
+    expect(gone.shown()).toBeNull();
   });
 });

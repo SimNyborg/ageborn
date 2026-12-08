@@ -388,6 +388,13 @@ export const OPENING_BASE_WAIT_MS = 1500;
  */
 export const OPENING_SCREEN_FRAMES = 2;
 /**
+ * The app's countdown ("3-2-1 Fight!") starts once the view has drawn this many frames (`shown`; review job 5 S2 a). A
+ * new view's first frame is its set-up frame: it pays for the view's first draw and holds the screen before meanwhile
+ * (1.7-2.0 s after VS on a CPU-4x software-GL phone profile, 0.2-0.5 s on a Restart), and the frame after it is still
+ * heavier than the rest. A countdown started with the route showed its "3" for 0.22-0.30 s instead of its 0.7 s.
+ */
+export const SHOWN_AFTER_FRAMES = 2;
+/**
  * After the bound, a base whose sheet's bytes are all in (decoding, parsing, or its base being made on a busy device)
  * waits this much longer (real ms) before its stand-in shows (W4 review S2-1): the stand-in is for a slow link, not for
  * a busy main thread. A sheet still on the network at the bound shows its stand-in then.
@@ -497,6 +504,12 @@ export class BattleView {
   private openingPhase: 'screen' | 'bound' | 'build' | null = null;
   private openingFrames = 0;
   private openingAt = 0;
+  /**
+   * The frames this view has begun to draw (catch-up steps not counted), up to the one after `SHOWN_AFTER_FRAMES`; and
+   * the wait for them that `shown` handed out, resolved when that frame begins (or the view goes).
+   */
+  private framesBegun = 0;
+  private shownWait: { promise: Promise<void>; resolve: () => void } | null = null;
   /** Item 40: the opening ages' damage bundles while they load (bounded), and every age asked for (W0 review S2). */
   private damageWait: Promise<void> | null = null;
   private readonly damageAsked = new Set<AgeId>();
@@ -731,6 +744,33 @@ export class BattleView {
     if (waits.length === 0) return null;
     if (waits.length === 1) return waits[0] as Promise<void>;
     return Promise.all(waits).then(() => undefined);
+  }
+
+  /**
+   * Resolves once the view has drawn its first `SHOWN_AFTER_FRAMES` frames, as the next one begins: the battle screen is
+   * on screen, past the view's set-up frame (review job 5 S2 a); null once it has, or once the view is gone. The app starts
+   * the countdown only then (`AppController.startBattle`), so its "3" shows for as long as "2" and "1". A live match's
+   * catch-up step is no drawn frame.
+   */
+  shown(): Promise<void> | null {
+    if (this.framesBegun > SHOWN_AFTER_FRAMES || this.gone) return null;
+    if (!this.shownWait) {
+      let resolve: () => void = () => undefined;
+      const promise = new Promise<void>((r) => (resolve = r));
+      this.shownWait = { promise, resolve };
+    }
+    return this.shownWait.promise;
+  }
+
+  /** A frame begins (`render`): the one after the first `SHOWN_AFTER_FRAMES` resolves `shown`. */
+  private countShownFrame(): void {
+    this.framesBegun += 1;
+    if (this.framesBegun > SHOWN_AFTER_FRAMES) this.endShownWait();
+  }
+
+  private endShownWait(): void {
+    this.shownWait?.resolve();
+    this.shownWait = null;
   }
 
   /**
@@ -1730,6 +1770,8 @@ export class BattleView {
    */
   render(alpha: number, frameMs: number, catchUp = false): void {
     const realDt = Math.max(0, Math.min(frameMs, 250));
+    // the app's countdown waits for the view's first frames (`shown`, review job 5 S2 a)
+    if (!catchUp && this.framesBegun <= SHOWN_AFTER_FRAMES) this.countShownFrame();
     // the opening bases' unseen wait runs from the battle screen on screen (W4 review S1-a, S2-1)
     if (this.openingPhase !== null) this.openingFrame(catchUp);
     if (!catchUp && this.autoPreset.frame(frameMs)) {
@@ -2148,6 +2190,8 @@ export class BattleView {
     this.endWarmup();
     this.gone = true;
     this.openingPhase = null;
+    // a start still waiting for this view's frames goes on (the app checks the battle is still on screen)
+    this.endShownWait();
     // the battle ambience goes quiet with the battle (A7)
     if (this.ambienceSent > 0 || this.ambienceAt > -Infinity) (this.audio as AudioService & { setBattleAmbience?: (level: number) => void }).setBattleAmbience?.(0);
     this.input?.destroy();
