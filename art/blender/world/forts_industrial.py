@@ -54,6 +54,7 @@ EARTH_DK = "#6E604F"
 CONCRETE = "#A9A59C"
 STRIPE_DK = "#2F2E33"
 STRIPE_LT = "#D9CFA8"
+KC_STEEL = "#A3AAB2"       # bright worked steel (kit_wc.STEEL): a slit frame, the buffers' faces
 WIRE = "#3C3A3A"
 FIRE = "#FFE3B0"
 ARC = "#E4DAFF"
@@ -220,6 +221,14 @@ def _lattice(f, legs, z0, z1, lo, hi, r=1.3, fill=IRON_LT):
     f.add(g, fill, "body", lo, hi, outline=0.35)
 
 
+# World wave C (the detail standard; opted in below): the lattice, deck, ladder and lamp take their kinds; the sandbags
+# on the deck with tied ends; the shield plate in two tones (a team-dark top rim over the team plate, its team area
+# kept; a little larger than shipped, as v4's line costs team; a steel slit frame cost the front frames 2 points of
+# team and was dropped); the flag's team-dark hem.
+SN_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth",
+            KHAKI_DK: "cloth", CONCRETE: "stone", BRASS_LT: "bronze", "team": "iron"}
+
+
 def _sniper_nest(f):
     legs = [(-10.0, -9.0), (10.0, -9.0), (-10.0, 9.0), (10.0, 9.0)]
     g = Geo()
@@ -255,10 +264,12 @@ def _sniper_nest(f):
         g.capsule((-26.0 + 11 * t, -3.5, (PZ + 2) * t), (-26.0 + 11 * t, 3.5, (PZ + 2) * t), 0.4)
     f.add(g, IRON_DK, "body", 0, 1, finish="metal", outline=0.3)
     # sandbags on the back corners, a side plate and a lamp on a hook
-    g = Geo()
+    g, ties = Geo(), Geo()
     for (x, y) in ((-11.0, 9.0), (-11.0, -2.0), (11.0, 9.0)):
         _sandbag(g, x, y, PZ + 3.6, ln=8.0, ang=90)
+        _tied(ties, x, y, PZ + 3.6, ln=8.0, ang=90)
     f.add(g, KHAKI, "body", 0, 1)
+    f.add(ties, KHAKI_DK, "body", 0, 1, outline=0.15)
     f.add(Geo().blob((14.6, 0, PZ + 6.5), (1.0, 11.0, 5.0), p=4.0), None, "body", 0, 1, team=True, outline=0.4)
     f.add(Geo().blob((13.0, -4.0, 30.0), (1.0, 7.0, 4.0), p=4.0, rot=(0, 0, 0)), None, "body", 2, 2, team=True, outline=0.4)
     f.add(Geo().blob((12.0, -4.0, 4.0), (1.0, 6.0, 3.0), p=4.0, rot=(0, 30, 0)), None, "body", 3, 3, team=True, outline=0.4)
@@ -269,10 +280,13 @@ def _sniper_nest(f):
         if st >= 3:
             continue
         z = PZ if st < 2 else 37.0
-        w, h = ((13.0, 6.0), (13.0, 5.0), (8.0, 4.4))[st]
+        w, h = ((13.0, 6.3), (13.0, 5.3), (8.3, 4.7))[st]     # (world wave C: a little larger, v4's line costs team)
         rot = ((0, 0, 0), (0, 0, 0), (12, 6, 0))[st]
         f.add(Geo().blob((0 if st < 2 else -4.0, -12.8, z + 7.4), (w, 0.9, h), p=4.0, rot=rot), None, "front", st, st,
               team=True, outline=0.5)
+        if st < 2:                  # the plate in two tones (the shot-up, tilted plate keeps one)
+            rim = Geo().blob((0, -13.55, z + 7.4 + h - 0.9), (w - 0.2, 0.3, 0.85), p=4.0, rot=rot)
+            look.team_part(f.rig, f.group("front", st, st), rim, outline=0)
         if st < 2:
             f.add(Geo().blob((5.0, -13.8, z + 10.2), (2.8, 0.4, 0.7), p=3.0), COAL, "front", st, st, outline=0)
             g = Geo()
@@ -291,7 +305,7 @@ def _sniper_nest(f):
     for k in range(6):
         rock(g, (-6 + k * 4.0, -8 + (k % 2) * 10, 1.8), (3.4, 2.8, 1.8), seed=20 + k, jag=0.2)
     f.add(g, CONCRETE, "rubble")
-    f.add(Geo().blob((12, -8, 1.2), (11, 6, 0.8), p=4.0, rot=(0, 0, 18)), None, "rubble", team=True)
+    f.add(Geo().blob((12, -8, 1.3), (11.6, 6.4, 0.9), p=4.0, rot=(0, 0, 18)), None, "rubble", team=True)   # (a touch larger)
     scaffold(f, -16, 16, -14, 14, PZ + 6)
 
 
@@ -305,8 +319,9 @@ SNIPER_NEST = make("sniper_nest", "Sniper Nest", AGE, "tower", _sniper_nest, can
 W, D, H = 44.0, 26.0, 22.0
 
 
-def _bricks(z0, z1, skip_door=True):
-    """Cartoon bricks on the two faces the camera sees (-y and +x), courses z0..z1, in one Geo."""
+def _bricks(z0, z1, skip_door=True, skip=None):
+    """Cartoon bricks on the two faces the camera sees (-y and +x), courses z0..z1, in one Geo; `skip` = (x0, x1, za, zb)
+    leaves a window opening on the -y face."""
     g = Geo()
     ch = 3.4
     ci = int(z0 // ch)
@@ -316,7 +331,8 @@ def _bricks(z0, z1, skip_door=True):
         x = -W / 2 + 1.0 - off
         while x < W / 2 - 1.0:
             cx = x + 3.3
-            if -W / 2 + 1.5 < cx < W / 2 - 1.5 and not (skip_door and -10.0 < cx < 2.0 and z < 15.0):
+            if -W / 2 + 1.5 < cx < W / 2 - 1.5 and not (skip_door and -10.0 < cx < 2.0 and z < 15.0) and not (
+                    skip and skip[0] < cx < skip[1] and skip[2] < z + ch / 2 < skip[3]):
                 g.blob((cx, -D / 2 - 0.4, z + ch / 2), (3.0, 1.0, ch / 2 - 0.25), p=4.0)
             x += 6.8
         y = -D / 2 + 1.0 - off
@@ -330,12 +346,20 @@ def _bricks(z0, z1, skip_door=True):
     return g
 
 
+# World wave C (the detail standard; opted in below): a lit window left of the door (warm glass in a dark frame with a
+# stone sill: light on the brick, a new shape), the team bunting in two tones (every other pennant team-dark), the
+# poster in a team-dark border, the bricks, slate, timber and iron in their kinds; the flag's team-dark hem.
+RD_KINDS = {BRICK: "stone", BRICK_DK: "stone", BRICK_LT: "stone", MORTAR: "stone", SLATE: "stone", SLATE_LT: "stone",
+            TIMBER: "wood", TIMBER_DK: "wood", IRON_DK: "iron", BRASS_LT: "bronze", "#C2AE86": "cloth", "team": "cloth"}
+RD_WIN = (-19.4, -13.0, 6.0, 15.0)      # the window opening on the front face: x0, x1, z0, z1
+
+
 def _recruiting_depot(f):
     # the core walls (mortar colour shows between the bricks), in three bands that break from the top
     for (z0, z1, st) in ((0.0, 10.2, 4), (10.2, 17.0, 3), (17.0, H, 2)):
         f.add(Geo().blob((0, 0, (z0 + z1) / 2), (W / 2, D / 2, (z1 - z0) / 2 + 0.2), p=6.0), MORTAR, "body", 0,
               min(3, st - 1), outline=0.5)
-        f.add(_bricks(z0, z1), BRICK, "body", 0, min(3, st - 1), outline=0.2)
+        f.add(_bricks(z0, z1, skip=RD_WIN), BRICK, "body", 0, min(3, st - 1), outline=0.2)
         if st <= 3:
             g = Geo()
             for k in range(7):
@@ -343,6 +367,16 @@ def _recruiting_depot(f):
                      jag=0.15)
             f.add(g, BRICK_DK, "body", st, 3)
     f.add(Geo().blob((0, -D / 2 + 0.2, 6.6), (5.6, 0.6, 7.0), p=4.0), COAL, "body", 0, 3, outline=0)   # the doorway
+    x0, x1, wz0, wz1 = RD_WIN
+    f.add(Geo().blob(((x0 + x1) / 2, -D / 2 - 0.5, (wz0 + wz1) / 2), ((x1 - x0) / 2 + 0.6, 0.6, (wz1 - wz0) / 2 + 0.6),
+                     p=4.0), TIMBER_DK, "body", 0, 2, outline=0.3)                     # the window: frame, glass, bars
+    f.add(Geo().blob(((x0 + x1) / 2, -D / 2 - 0.9, (wz0 + wz1) / 2), ((x1 - x0) / 2 - 0.6, 0.4, (wz1 - wz0) / 2 - 0.6),
+                     p=4.0), None, "body", 0, 1, glow="#FFE0A8", outline=0)
+    g = Geo().blob(((x0 + x1) / 2, -D / 2 - 1.3, (wz0 + wz1) / 2), (0.35, 0.3, (wz1 - wz0) / 2 - 0.6), p=3.0)
+    g.blob(((x0 + x1) / 2, -D / 2 - 1.3, (wz0 + wz1) / 2), ((x1 - x0) / 2 - 0.6, 0.3, 0.35), p=3.0)
+    f.add(g, TIMBER_DK, "body", 0, 1, outline=0)
+    f.add(Geo().blob(((x0 + x1) / 2, -D / 2 - 1.2, wz0 - 0.9), ((x1 - x0) / 2 + 1.4, 1.2, 0.8), p=4.0), CREAM, "body",
+          0, 2, outline=0.3)
     # a brick quoin trim and a door frame
     g = Geo()
     for x in (-W / 2, W / 2):
@@ -381,6 +415,10 @@ def _recruiting_depot(f):
     # the recruiting poster board (team colour, a cream cog) and a gas lamp
     f.add(Geo().blob((12.0, -D / 2 - 1.6, 12.0), (6.4, 0.7, 7.6), p=4.0), TIMBER_DK, "body", 0, 1, outline=0.4)
     f.add(Geo().blob((12.0, -D / 2 - 2.3, 12.4), (5.2, 0.5, 6.4), p=4.0), None, "body", 0, 1, team=True, outline=0.3)
+    g = Geo()                                                                          # the poster's team-dark border
+    for zz in (17.9, 6.9):
+        g.blob((12.0, -D / 2 - 2.65, zz), (5.0, 0.2, 0.55), p=3.0)
+    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)
     _cog(f, (12.0, 14.0), 1.2, -D / 2 - 2.9)
     g = Geo()
     for z in (8.0, 9.6):
@@ -396,12 +434,14 @@ def _recruiting_depot(f):
     f.add(Geo().lathe([(0, 0), (2.4, 0), (0, 1.4)], (22.0, -18.0, 31.0), (22.0, -18.0, 32.4), segs=12), IRON_DK, "body", 0,
           2, finish="metal")
     # team bunting along the near eave
-    g = Geo()
+    g, gd = Geo(), Geo()
     for k in range(7):
         x = -W / 2 + 3 + k * (W - 6) / 6
         sag = 1.4 * math.sin(math.pi * k / 6)
-        g.slab([(x - 2.4, H + 1.6 - sag), (x + 2.4, H + 1.6 - sag), (x, H - 3.0 - sag)], -D / 2 - 2.8, 0.5)
+        (g if k % 2 == 0 else gd).slab([(x - 2.4, H + 1.6 - sag), (x + 2.4, H + 1.6 - sag), (x, H - 3.0 - sag)],
+                                       -D / 2 - 2.8, 0.5)
     f.add(g, None, "body", 0, 1, team=True, outline=0.3)
+    look.team_part(f.rig, f.group("body", 0, 1), gd, outline=0.3)                    # bunting in two tones
     g = Geo()
     for k in range(6):
         x0 = -W / 2 + 3 + k * (W - 6) / 6
@@ -443,6 +483,13 @@ def _ammo_box(f, lo, hi, z=0.0, team_band=False):
     f.add(Geo().star((-2.0, 0.2, z + 2.6), 1.6, 0.7, 0.4, points=5), CREAM, "trap", lo, hi, outline=0.15)
 
 
+# World wave C (the detail standard; opted in below): the box, wire, pickets and sandbags in their kinds (the bags
+# with tied ends); a hazard board on the marker stake (cream with dark stripes, 7 lu: a new shape, light on the dark
+# stake), the marker pennant in two tones (a team-dark fly edge).
+TC_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth", KHAKI_DK: "cloth", EARTH: "leather", EARTH_DK: "leather",
+            IRON_DK: "iron", WIRE: "iron", "team": "cloth"}
+
+
 def _tripwire_charge(f):
     f.add(Geo().blob((0, 2, 0.3), (18, 11, 0.7), p=2.4), EARTH, "trap", 0, 3, outline=0)
     # unarmed: the box sits on the ground, the wire still coiled beside it
@@ -463,10 +510,12 @@ def _tripwire_charge(f):
     g = Geo().capsule((14.0, -12.0, 5.6), (14.0, 0.0, 5.0), 0.25).capsule((14.0, 0.0, 5.0), (14.0, 12.0, 5.6), 0.25)
     g.capsule((14.0, 0.0, 5.0), (6.0, 2.0, 2.6), 0.22).capsule((6.0, 2.0, 2.6), (-0.5, 4.0, 3.4), 0.22)
     f.add(g, WIRE, "trap", 1, 1, outline=0.15)
-    g = Geo()
+    g, ties = Geo(), Geo()
     for k in range(3):
         _sandbag(g, -10.0 + k * 5.0, 12.0, 2.2, ln=7.0)
+        _tied(ties, -10.0 + k * 5.0, 12.0, 2.2, ln=7.0)
     f.add(g, KHAKI, "trap", 0, 1)
+    f.add(ties, KHAKI_DK, "trap", 0, 1, outline=0.15)
     # sprung: a burst with flung planks; spent: a scorched crater with shards
     f.add(Geo().blob((0, 2, 0.5), (14, 9, 0.7), p=2.4), SCORCH, "trap", 2, 3, outline=0)
     f.add(Geo().blob((0, 2, 5.0), (7.0, 5.0, 5.0), p=2.0), None, "trap", 2, 2, glow=FIRE, outline=0.4)
@@ -490,7 +539,15 @@ def _tripwire_charge(f):
     f.add(Geo().capsule((-22.0, 10.0, 0), (-22.6, 10.0, 16.0), 0.9), TIMBER_DK, "trap", 0, 3)
     g = Geo().slab([(-22.6, 15.6), (-30.0, 14.0), (-28.0, 11.0), (-22.6, 11.6)], 10.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
-    f.add(Geo().blob((-19.6, 12.0, 2.0), (3.4, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
+    g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
+    look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
+    hz = Geo().blob((-22.0, 9.0, 8.4), (2.4, 0.45, 1.5), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
+    f.add(hz, STRIPE_LT, "trap", 0, 3, outline=0.3)                    # (between the team sack and the pennant)
+    g = Geo()
+    for k in range(3):
+        g.blob((-23.6 + k * 1.6, 8.45, 8.4), (0.45, 0.2, 1.35), p=3.0, rot=(0, 30, 0))
+    f.add(g, STRIPE_DK, "trap", 0, 3, outline=0)
+    f.add(Geo().blob((-19.4, 12.0, 2.3), (3.9, 2.9, 2.5), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
 
 TRIPWIRE_CHARGE = make("tripwire_charge", "Tripwire Charge", AGE, "trap", _tripwire_charge, canvas=(200, 120),
@@ -508,6 +565,13 @@ def _hedgehog(g, x, y, s=1.0):
         g.capsule((c[0] - ux * L * 0.6, c[1] - uy * L * 0.6, max(0.8, c[2] - uz * L * 0.6)),
                   (c[0] + ux * L * 0.6, c[1] + uy * L * 0.6, c[2] + uz * L * 0.6), 1.5 * s)
     return g
+
+
+# World wave C (the detail standard; opted in below): the sleepers, rails and hedgehogs in their kinds, the sleepers'
+# pale sawn ends on the lane face; the buffer beam in two tones (a team-dark band along its foot), its two buffers
+# with bright steel faces (light discs on the dark iron: the new shape that reads); the flag's team-dark hem.
+RB_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC_STEEL: "iron",
+            EARTH: "leather", EARTH_DK: "leather", BRASS_LT: "bronze", "team": "iron"}
 
 
 def _rail_barricade(f):
@@ -540,6 +604,9 @@ def _rail_barricade(f):
     # the team buffer beam across the lane face with hazard stripes and a cream cog, two buffers
     for st, (z, rot) in enumerate(((18.0, (0, 0, 0)), (18.0, (0, 0, 0)), (12.0, (14, 0, 0)))):
         f.add(Geo().blob((7.2, 0, z), (1.6, 22.0, 4.2), p=4.0, rot=rot), None, "body", st, st, team=True, outline=0.5)
+        if st < 2:
+            band = Geo().blob((7.75, 0, z - 3.2), (1.15, 21.9, 1.0), p=4.0)
+            look.team_part(f.rig, f.group("body", st, st), band, outline=0)       # the beam in two tones
         g = Geo()
         for k in range(6):
             yy = -19.0 + k * 7.6
@@ -550,6 +617,10 @@ def _rail_barricade(f):
     for y in (-14.0, 14.0):
         g.lathe([(2.6, 0), (2.6, 3.0), (3.6, 3.4), (3.6, 4.8), (0, 4.8)], (8.8, y, 18.0), (13.6, y, 18.0), segs=16)
     f.add(g, IRON_DK, "body", 0, 1, finish="metal", outline=0.4)
+    g = Geo()                                                                          # the buffers' bright faces
+    for y in (-14.0, 14.0):
+        g.lathe([(0, 0), (3.2, 0), (3.2, 0.4), (0, 0.7)], (12.9, y, 18.0), (13.7, y, 18.0), segs=16)
+    f.add(g, KC_STEEL, "body", 0, 1, finish="metal", outline=0.3)
     # two rail hedgehogs in front, one bigger behind the crib end
     g = Geo()
     _hedgehog(g, 20.0, -28.0)
@@ -591,10 +662,18 @@ RAIL_BARRICADE = make("rail_barricade", "Rail Barricade", AGE, "wall", _rail_bar
 TOP = 58.0
 
 
+# World wave C (the detail standard; opted in below): the concrete, lattice, coils, insulators and sphere in their
+# kinds; the plinth's team plate in two tones (a team-dark rim along its top); the warning sign larger (8 lu, a hazard
+# diamond that reads); the flag's team-dark hem.
+TY_KINDS = {CONCRETE: "stone", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", BRASS: "bronze", BRASS_LT: "bronze",
+            COPPER: "bronze", CREAM: "ceramic", COAL: "polymer", "team": "iron"}
+
+
 def _tesla_pylon(f):
     # a concrete plinth with a team plate and a cream cog
     f.add(Geo().blob((0, 0, 3.4), (13.0, 13.0, 3.4), p=5.0), CONCRETE, "body", 0, 3, outline=0.5)
     f.add(Geo().blob((0, -13.4, 3.6), (8.0, 0.7, 2.6), p=4.0), None, "body", 0, 2, team=True, outline=0.3)
+    look.team_part(f.rig, f.group("body", 0, 2), Geo().blob((0, -14.0, 5.7), (7.8, 0.3, 0.6), p=4.0), outline=0)
     _cog(f, (0.0, 3.6), 0.8, -14.2, lo=0, hi=2)
     # the tapering iron lattice (four legs and X braces), losing its top as it breaks
     legs = [(-5.0, -5.0), (5.0, -5.0), (-5.0, 5.0), (5.0, 5.0)]
@@ -643,8 +722,8 @@ def _tesla_pylon(f):
         g.capsule(p0, pm, 0.35).capsule(pm, p1, 0.35)
     f.add(g, None, "body", 0, 0, glow=ARC, outline=0.15)
     # a hazard-striped warning sign on the leg, a cable to a junction box
-    f.add(Geo().blob((7.0, -10.6, 12.0), (2.8, 0.5, 2.8), p=3.0, rot=(0, 45, 0)), STRIPE_LT, "body", 0, 2, outline=0.4)
-    f.add(Geo().star((7.0, -11.2, 12.0), 1.6, 0.6, 0.3, points=4, rot=(0, 20, 0)), STRIPE_DK, "body", 0, 2, outline=0)
+    f.add(Geo().blob((7.0, -10.6, 12.0), (3.4, 0.5, 3.4), p=3.0, rot=(0, 45, 0)), STRIPE_LT, "body", 0, 2, outline=0.4)
+    f.add(Geo().star((7.0, -11.2, 12.0), 2.0, 0.75, 0.3, points=4, rot=(0, 20, 0)), STRIPE_DK, "body", 0, 2, outline=0)
     f.add(Geo().blob((-16.0, -6.0, 3.6), (3.2, 2.6, 3.6), p=5.0), IRON_DK, "body", 0, 3, finish="metal", outline=0.4)
     g = Geo().capsule((-13.0, -6.0, 3.0), (-9.0, -6.0, 1.0), 0.6).capsule((-9.0, -6.0, 1.0), (-6.0, -4.0, 6.4), 0.6)
     f.add(g, COAL, "body", 0, 3, outline=0.2)
@@ -674,3 +753,15 @@ FORTS = [TRENCH_PARAPET, SNIPER_NEST, RECRUITING_DEPOT, TRIPWIRE_CHARGE, RAIL_BA
 # world wave C: the items brought to the detail standard (look_world.opt_in; the others render as before)
 KW.banner_hems(TRENCH_PARAPET, (-8.0, 0.0, 0.0), 76.0, 22.0, 10.0)
 LW.opt_in(TRENCH_PARAPET, TP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+KW.banner_hems(SNIPER_NEST, (-12.0, 10.0, 47.8), 32.0, 14.0, 10.0)
+# (the Sniper Nest and the Tripwire Charge: the top rim's white over team surfaces at 0.08, not 0.3, and the finish
+# highlight at 1.4: together they put the upper edges of the small all-team plates and pennant over the team mask's
+# 0.5 base alpha, a point of team share)
+LW.opt_in(SNIPER_NEST, SN_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
+KW.banner_hems(RECRUITING_DEPOT, (20.0, 12.0, 0.0), 64.0, 18.0, 10.0)
+LW.opt_in(RECRUITING_DEPOT, RD_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TRIPWIRE_CHARGE, TC_KINDS, highlight=1.4, shade=KW.SHADE_WORLD, rim={"team_white": 0.08})
+KW.banner_hems(RAIL_BARRICADE, (-10.0, 0.0, 0.0), 80.0, 22.0, 10.0)
+LW.opt_in(RAIL_BARRICADE, RB_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+KW.banner_hems(TESLA_PYLON, (-16.0, 8.0, 0.0), 44.0, 16.0, 10.0)
+LW.opt_in(TESLA_PYLON, TY_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)

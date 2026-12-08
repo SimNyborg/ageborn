@@ -17,7 +17,6 @@ Run: `<venv>/bin/python art/blender/world/render_forts.py --age medieval --out <
 import math
 import random
 
-from ageborn_art import face as F
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art.geometry import Geo
@@ -51,23 +50,13 @@ ASH = "#5A524A"
 CHAR = "#4E4038"
 
 
-def _paw(f, c, s, y, fam="body", lo=0, hi=1):
-    """A parchment bear paw on a team surface facing -y (pad and four toes, flat discs)."""
-    x, z = c
-    g = Geo().blob((x, y, z - 0.8 * s), (2.6 * s, 0.6, 2.1 * s), p=2.2)
-    for a in (152, 114, 66, 28):
-        r = math.radians(a)
-        g.blob((x + math.cos(r) * 3.0 * s, y, z + math.sin(r) * 2.4 * s + 0.9 * s), (1.2 * s, 0.6, 1.3 * s), p=2.0)
-    f.add(g, PARCH, fam, lo, hi, outline=0.2)
-
-
 # ============================================================================= Shield Barricade (wall)
 # World wave B (the detail standard; opted in below): each pavise a little wider (6 lu, they overlap), its face divided
-# in two tones in turn as heraldry does (per bend, per pale, a team-dark chief over a parchment paw that reads as a
-# paw); iron bosses; arrows stuck in the standing pavises from the first crumble stage and one pavise split across, its
-# top lying in front (the stages add breaks, not just falls); the frame lashed where the rails cross the posts; stones
-# bedded in the earth bank; the banner's hems in team-dark. The stages each pavise falls at come from the same random
-# draws as before.
+# in two tones in turn as heraldry does (per bend, per pale, a team-dark chief; the dark field a step darker than the
+# team-dark default, nit 3); an iron boss on each (their parchment paws read as pale blobs at 1x, nit 1); arrows
+# stuck in the standing pavises from the first crumble stage and one pavise split across, its top lying in front (the
+# stages add breaks, not just falls); the frame lashed where the rails cross the posts; stones bedded in the earth bank;
+# the banner's hems in team-dark. The stages each pavise falls at come from the same random draws as before.
 TILT = -10.0
 SPLINTER = "#C8AE88"
 SB_KINDS = {EARTH: "leather", EARTH_DK: "leather", OAK: "wood", WOOD: "wood", WOOD_DK: "wood", IRON: "iron",
@@ -93,7 +82,7 @@ def _tilt_vec(v):
 # each pavise's face is divided in two tones, heraldry's partitions in turn (a plane through the face in its own frame:
 # the lit side keeps the team, the other side is team-dark): the face is cut, so its outline and team area stay
 DIVISIONS = {0: ((0.0, 0.0, 0.0), (0.0, 0.7, 0.7)),         # per bend
-             1: ((0.0, 0.0, 7.0), (0.0, 0.0, 1.0)),         # per fess (a dark chief over the paw)
+             1: ((0.0, 0.0, 7.0), (0.0, 0.0, 1.0)),         # per fess (a dark chief)
              2: ((0.0, 0.0, 0.0), (0.0, 1.0, 0.0)),         # per pale
              3: ((0.0, 0.0, 0.0), (0.0, -0.7, 0.7)),        # per bend sinister
              4: ((0.0, 0.0, 7.0), (0.0, 0.0, 1.0)),
@@ -117,7 +106,7 @@ def _pavise_face(f, i, y, h, lo, hi, geo_fn):
 
 
 def _pavise_detail(f, i, y, h, st, rnd):
-    """The boss, paw and arrows of pavise i (standing in body frames 0..st-1)."""
+    """The boss and arrows of pavise i (standing in body frames 0..st-1)."""
     last = min(3, st - 1)
     c = (2.0, y, h * 0.5)
     # an iron boss on every pavise (milestone 1 review, nit 1: the parchment paws on two of them read as pale blobs at
@@ -161,7 +150,7 @@ def _shield_barricade(f):
             x = -4.0 - 2.0 * (z + 1.0) / 55.0
             g = KW.wrap_geo((x, y, z - 2.6), (x - 0.2, y, z + 2.6), 2.2, 2, w=0.7)
             f.add(g, ROPE, "body", 0, min(st, pst) - 1, outline=0.4)
-    # six tall pavises leaning back: team faces, an oak rim, iron bosses, the two-tone charges and paws
+    # six tall pavises leaning back: team faces, an oak rim, iron bosses, the two-tone divisions
     ws = [-28.0, -17.0, -5.6, 5.6, 17.0, 28.0]
     for i, y in enumerate(ws):
         h = 62.0 if i % 2 else 66.0
@@ -267,7 +256,8 @@ def _stone_courses(f, x0, x1, y0, y1, z0, z1, rows, name_fill=STONE, stages=None
 
 
 # World wave B (the detail standard; opted in below): quoins at the near corners and chips on the courses, the banner
-# in two tones (a team-dark head and point), the parapet's middle shield team-dark, the flag's hems.
+# in two tones (a team-dark head and point) with the bold three-toe paw drawn flat on the cloth (milestone 1 review,
+# nit 1), the parapet's middle shield team-dark, the flag's hems.
 LT_KINDS = {STONE: "stone", STONE_LT: "stone", STONE_DK: "stone", OAK: "wood", WOOD: "wood", WOOD_DK: "wood",
             ROPE: "leather", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth"}
 CHIP = "#D6D3CA"
@@ -291,8 +281,8 @@ def _longbow_tower(f):
     g = Geo().slab([(-6.6, 47), (6.6, 47), (6.6, 43.6), (-6.6, 43.6)], -12.45, 0.3)
     g.slab([(-6.6, 24.8), (0, 20.4), (6.6, 24.8), (6.6, 22), (0, 17.6), (-6.6, 22)], -12.45, 0.3)
     look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)
-    bf = F.Face(f.rig, f.group("body", 0, 1), [Geo().slab([(-6.6, 47), (6.6, 47), (6.6, 22), (0, 17.6), (-6.6, 22)],
-                                                          -11.8, 1.0)])
+    bf = KB.flat_face(f.rig, f.group("body", 0, 1), [Geo().slab([(-6.6, 47), (6.6, 47), (6.6, 22), (0, 17.6),
+                                                                 (-6.6, 22)], -11.8, 1.0)])   # (the paw flat on the cloth)
     f.rig.part(f.group("body", 0, 1), KB.paw(bf, Geo(), K.scr(bf, (0.0, -12.6, 33.0)), s=1.15), PARCH,
                highlight=False, outline=0)          # (the bold three-toe paw: nit 1)
     f.add(Geo().blob((7.0, -11.6, 16.0), (0.6, 0.8, 3.6), p=2.4), "#3A3632", "body", 0, 2, outline=0)

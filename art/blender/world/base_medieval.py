@@ -16,7 +16,6 @@ Treasury: sacks of grain (1), a treasure chest (2), a cart of gold (3).
 import math
 import random
 
-from ageborn_art import face as F
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art.geometry import Geo
@@ -394,7 +393,7 @@ def build(rig, M):
     # the long team banner on the keep wall: two tones in big shapes (a team-dark head under the rod and point)
     bx = KX - 36
     ban = Geo().slab([(bx - 12, 212), (bx + 12, 212), (bx + 12, 124), (bx, 114), (bx - 12, 124)], KY - KD - 3.0, 1.6)
-    bf = F.Face(rig, "banner", [ban])
+    bf = KB.flat_face(rig, "banner", [ban])         # (the paw and the chevron flat on the cloth)
     rig.part("banner", ban, team=True)
     g = Geo().slab([(bx - 12, 212), (bx + 12, 212), (bx + 12, 205.0), (bx - 12, 205.0)], KY - KD - 3.95, 0.3)
     g.slab([(bx - 12, 130.5), (bx, 120.5), (bx + 12, 130.5), (bx + 12, 124), (bx, 114), (bx - 12, 124)],

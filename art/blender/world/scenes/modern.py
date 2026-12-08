@@ -94,31 +94,37 @@ def cs_far(st, P):
     kit.hill(gh, 1400, 600, CS_RIVER_Z - 6, 170, 110, 76, seed=31, jag=0.05, p=2.4)
     kit.hill(gh2, 1250, 760, CS_RIVER_Z - 6, 150, 90, 60, seed=32, jag=0.05, p=2.4)
     rock(pt.g(CS["quay_dk"], outline=0.3), (860, 520, CS_RIVER_Z + 6), (30, 30, 14), seed=33, jag=0.1, p=3.0)
-    # 3. the skyline: rows of towers from the back (hazier) to the quay, the Art Deco spire tower the landmark
+    # 3. the skyline: rows of towers from the back (hazier) to the quay, the Art Deco spire tower the landmark.
+    #    World wave C (the audit's F9: "an even pale wall with no value steps and no dark landmark"): three depth
+    #    bands with clear value steps, the back row taller and hazed toward the sky, the middle row half hazed, the
+    #    quay row and the fill along it in dark brick and slate (no haze); the Art Deco tower a dark landmark
     lights = []
     rows = (
         # (y, haze, [(x, w, d, h, tiers, crown, wall), ...]): wide blocks and towers of different heights and crowns
-        (840, 0.34, [(-210, 46, 26, 56, 2, "flat", "grey"), (-110, 30, 22, 88, 3, "mast", "stone"), (60, 54, 26, 50, 1, "flat", "tan"), (250, 34, 24, 96, 3, "flat", "stone"),
+        (840, 0.52, [(-210, 46, 26, 56, 2, "flat", "grey"), (-110, 30, 22, 88, 3, "mast", "stone"), (60, 54, 26, 50, 1, "flat", "tan"), (250, 34, 24, 96, 3, "flat", "stone"),
                      (560, 30, 22, 100, 3, "mast", "tan"), (700, 50, 26, 60, 2, "flat", "grey"), (1060, 44, 24, 46, 1, "flat", "stone"), (1180, 30, 22, 66, 2, "flat", "tan")]),
-        (720, 0.2, [(-170, 36, 26, 66, 2, "flat", "tan"), (-40, 56, 30, 44, 1, "flat", "stone"), (120, 34, 24, 74, 3, "flat", "grey"), (300, 64, 34, 40, 2, "dome", "cream"),
+        (720, 0.26, [(-170, 36, 26, 66, 2, "flat", "tan"), (-40, 56, 30, 44, 1, "flat", "stone"), (120, 34, 24, 74, 3, "flat", "grey"), (300, 64, 34, 40, 2, "dome", "cream"),
                     (650, 40, 28, 86, 3, "mast", "stone"), (780, 52, 30, 40, 1, "flat", "tan")]),
-        (630, 0.06, [(-230, 52, 28, 30, 1, "flat", "brick"), (-120, 40, 26, 40, 2, "flat", "stone"), (10, 46, 26, 34, 1, "flat", "tan"), (200, 50, 28, 30, 1, "flat", "brick"),
-                     (580, 44, 28, 38, 2, "flat", "stone"), (730, 56, 30, 26, 1, "flat", "brick")]),
+        (630, 0.0, [(-230, 52, 28, 30, 1, "flat", "brick"), (-120, 40, 26, 40, 2, "flat", "slate"), (10, 46, 26, 34, 1, "flat", "brick"), (200, 50, 28, 30, 1, "flat", "slate"),
+                    (580, 44, 28, 38, 2, "flat", "brick"), (730, 56, 30, 26, 1, "flat", "slate")]),
     )
     walls = {"grey": (CS["grey"], CS["grey_dk"]), "stone": (CS["stone"], CS["stone_dk"]), "tan": (CS["tan"], CS["tan_dk"]), "cream": (CS["cream"], CS["stone"]),
-             "brick": (CS["brick"], CS["brick_dk"])}
+             "brick": (CS["brick"], CS["brick_dk"]), "slate": (0x6E6C6A, 0x5A5856)}
     for y, haze, towers in rows:
         for k, (x, w, d, h, tiers, crown, wall) in enumerate(towers):
+            if y == 840:
+                h = round(h * 1.3)                       # (the back row rises over the others: a distant band of towers)
             wl, wd = walls[wall]
             roof = CS["patina"] if (k + y) % 3 == 0 and wall != "brick" else CS["roof"]
             top, ls = kit.setback_tower(pt, x + rnd.uniform(-6, 6), y + rnd.uniform(-8, 8), CS_BANK_Z, w, d, h, wall=hz(wl, haze), wall_dk=hz(wd, haze),
                                         win=hz(mixc(CS["glass"], wl, 0.25), haze * 0.8), trim=hz(CS["cream"], haze), yaw=rnd.choice((-14, -8, 8, 14)), tiers=tiers,
                                         crown=crown, roof=hz(roof, haze), seed=200 + k + y, outline=0.3 if haze > 0.1 else 0.4)
-            if haze < 0.25:
+            if haze < 0.3:                               # (the same rows light up at night as before)
                 lights += ls[:1]
     # the city's fabric between the towers: rows of lower blocks along the quay and behind it (a continuous
     # base for the skyline, no sky showing between the towers' feet)
-    fill = ((610, 0.04, 14, 30, ("brick", "stone", "tan")), (680, 0.12, 22, 46, ("stone", "grey", "tan", "brick")), (770, 0.24, 26, 56, ("grey", "stone", "tan")))
+    fill = ((610, 0.0, 14, 30, ("brick", "slate", "brick_dk")), (680, 0.22, 22, 46, ("stone", "grey", "tan", "brick")), (770, 0.44, 26, 56, ("grey", "stone", "tan")))
+    walls["brick_dk"] = (CS["brick_dk"], 0x5E4A42)
     for y, haze, hmin, hmax, kinds in fill:
         x = -255.0
         k = 0
@@ -131,8 +137,8 @@ def cs_far(st, P):
             x += w + rnd.uniform(-4, 2)
             k += 1
     # the landmark: an Art Deco tower with a stepped crown and a needle spire
-    top, ls = kit.setback_tower(pt, 430, 660, CS_BANK_Z, 40, 30, 80, wall=CS["cream"], wall_dk=CS["stone"], win=CS["glass"], trim=CS["stone_dk"], yaw=-10,
-                                tiers=3, crown="spire", roof=CS["roof"], seed=7, outline=0.4, rows=4.2)
+    top, ls = kit.setback_tower(pt, 430, 660, CS_BANK_Z, 40, 30, 92, wall=0x5E5C60, wall_dk=0x4A484C, win=0x8E98A0, trim=CS["cream"], yaw=-10,
+                                tiers=3, crown="spire", roof=CS["dark"], seed=7, outline=0.4, rows=4.2)   # (world wave C: the dark landmark)
     lights += ls
     # 4. the radio mast on its block, its warning light blinking (a scene light at night too)
     mx, my = CS_MAST
@@ -238,7 +244,7 @@ def cs_props():
     river = _scr((0, 500, CS_RIVER_Z), CS_FAR_E)[1]
     px_, py_ = CS_PIGEONS
     ring = [[i * 2, round(px_ + 70 * math.cos(math.pi * i / 3)), round(py_ + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
-    pigeon = fauna.bird(body="#8A8C94", wing="#6E7078", beak="#C8A060", span=10, size=0.8)
+    pigeon = fauna.bird_v(body="#8A8C94", wing="#6E7078", tip="#4E5058", span=24, size=0.8)   # world wave C: the gull-wing M
     plist = [
         Prop("car", "far", fauna.car(size=0.9), [{}], (20, 10, 2), deck),
         Prop("bus", "far", fauna.bus(size=0.8), [{}], (26, 12, 2), deck),
@@ -246,7 +252,7 @@ def cs_props():
         Prop("tug", "far", fauna.tug(size=1.0), [{}], (40, 26, 3), river),
         Prop("loco", "mid", fauna.diesel_loco(size=1.3), [{}], (44, 20, 3), CS_TRAIN_Y),
         Prop("wagon", "mid", fauna.train_car(body="#7E6A5E", roof="#4E4A46", window="#3E3A40", size=1.3, length=26), [{}], (40, 20, 3), CS_TRAIN_Y),
-        Prop("pigeon", "mid", pigeon, [fauna.bird_pose(f) for f in range(5)], (34, 20, 20), ring[0][2]),
+        Prop("pigeon", "mid", pigeon, [fauna.bird_v_pose(f) for f in range(5)], (34, 20, 20), ring[0][2]),
     ]
     sprites = [
         # traffic over the bridge: three vehicles 38 lu apart, out of the city and over the bay
@@ -313,14 +319,83 @@ def _quonset(gmet, gmet2, gd, x, y, z, r, L, yaw=0.0, ribs=5):
     return (p0[0] - dx * 2, p0[1] - dy * 2, z + r * 0.9)
 
 
+# world wave C (the audit's F9: "the mesas read as drums or cake tiers"): a mesa of my own on the kit's irregular
+# butte plan, its cliff one straight battered face (no setbacks and no proud strata bands: those were the tiers), a
+# cap rock with a lit lip, vertical erosion flutes down the camera faces (a dark gully beside a lit rib: the cliff
+# reads as fluted rock, not a turned drum), faint strata lines, and the talus cone with fallen boulders
+_MESA_PROFILE = ((0.0, 1.0), (0.45, 0.975), (0.86, 0.945), (0.875, 0.972), (1.0, 0.962))
+
+
+def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, seed=0, tier=0.0, flutes=True):
+    from world.common import _jitter
+    rnd = random.Random(seed)
+    plan = kit._butte_plan(rx, ry, seed)
+
+    def inset(f):
+        for (f0, s0), (f1, s1) in zip(_MESA_PROFILE, _MESA_PROFILE[1:]):
+            if f0 <= f <= f1:
+                return s0 + (s1 - s0) * (f - f0) / max(1e-6, f1 - f0)
+        return _MESA_PROFILE[-1][1]
+
+    kit._prism(g_body, x, y, z, plan, [(z + f * h, sc) for f, sc in _MESA_PROFILE])
+    kit._prism(g_cap, x, y, z, plan, [(z + 0.878 * h, 0.976), (z + h + 0.5, 0.966)])
+    if tier > 0:
+        sub = [(px * 0.5 + rx * 0.18, py * 0.6) for px, py in kit._butte_plan(rx, ry, seed + 3)]
+        th = h * tier
+        kit._prism(g_body, x, y, z + h, sub, [(z + h - 1, 1.0), (z + h + th * 0.88, 0.96), (z + h + th, 0.97)])
+        kit._prism(g_cap, x, y, z + h, sub, [(z + h + th * 0.88, 0.99), (z + h + th + 0.5, 0.98)])
+    # the flutes: on every camera-facing side of the plan, gullies from under the cap down to the talus, each with a
+    # lit rib on its left (the light comes from above and in front: the rib's top catches it)
+    n = len(plan)
+    for i in range(n if flutes else 0):
+        j = (i + 1) % n
+        (ax, ay), (bx, by) = plan[i], plan[j]
+        if (ay + by) / 2 > -0.32 * ry:
+            continue
+        side = math.hypot(bx - ax, by - ay)
+        # (few, uneven and of uneven length: a flute every 11 lu read as a row of stripes, a fence on the cliff)
+        for q in range(max(1, int(side / 22))):
+            if rnd.random() < 0.35:
+                continue
+            t = (q + 0.5) / max(1, int(side / 22)) + rnd.uniform(-0.2, 0.2)
+            px, py = ax + (bx - ax) * t, ay + (by - ay) * t
+            f_top, f_bot = rnd.uniform(0.62, 0.86), rnd.uniform(0.22, 0.48)
+            r0 = rnd.uniform(1.6, 2.4)
+            p0 = (x + px * inset(f_top), y + py * inset(f_top) - 0.6, z + h * f_top)
+            p1 = (x + px * inset(f_bot), y + py * inset(f_bot) - 0.6, z + h * f_bot)
+            g_gully.capsule(p0, p1, r0, r0 * 0.6)
+            ox = 2.6 * (bx - ax) / max(1e-6, side)
+            oy = 2.6 * (by - ay) / max(1e-6, side)
+            g_rib.capsule((p0[0] - ox, p0[1] - oy - 0.3, p0[2] - 1.0), (p1[0] - ox, p1[1] - oy - 0.3, p1[2] + 2.0), r0 * 0.7,
+                          r0 * 0.45)
+    # faint strata: two thin lines a step darker round the cliff (no proud tiers)
+    for f in (0.36 + rnd.uniform(-0.03, 0.03), 0.62 + rnd.uniform(-0.03, 0.03)):
+        kit._prism(g_line, x, y, z, plan, [(z + f * h, inset(f) * 1.004), (z + (f + 0.018) * h, inset(f + 0.018) * 1.004)])
+    # the talus: a scree cone flaring round the lower part of the cliffs, boulders fallen onto it
+    n0 = len(g_talus.bm.verts)
+    g_talus.lathe([(0.01, 0.0), (rx * 1.5, 0.0), (rx * 1.24, h * 0.12), (rx * 1.06, h * 0.27), (rx * 0.97, h * 0.4), (0.01, h * 0.41)],
+                  (x, y, z), (x, y, z + h), segs=26, squash=(1.0, ry / rx * 1.04))
+    _jitter(g_talus, n0, (x, y, z), 0.08, seed + 7, 2.2 / max(1.0, min(rx, ry)))
+    for k in range(int(rx / 9)):
+        a = rnd.uniform(math.pi * 1.05, math.pi * 1.95)
+        r = rnd.uniform(1.05, 1.4)
+        bx_, by_ = x + math.cos(a) * rx * r, y + math.sin(a) * ry * r
+        bz = z + h * max(0.0, 0.4 - (r - 1.0) * 1.05)
+        rock(g_body, (bx_, by_, bz), (rnd.uniform(3, 7), rnd.uniform(3, 6), rnd.uniform(2.5, 5)), seed=seed + 30 + k, jag=0.25, p=2.2,
+             cuts=2)
+
+
 def da_back(st, P):
     """Mesas on the horizon (low under the moons' place, x 820-980)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     gm, gb, gt = pt.g(hz(DA["mesa"], 0.32), outline=0.0), pt.g(hz(DA["strata"], 0.32), outline=0.0), pt.g(hz(DA["sand_dk"], 0.3), outline=0.0)
+    gcap, gg = pt.g(hz(DA["strata_lt"], 0.32), outline=0.0), pt.g(hz(DA["gully"], 0.36), outline=0.0, highlight=False)
+    grib = pt.g(hz(DA["strata_lt"], 0.34), outline=0.0, highlight=False)
     for x, rx, h, seed in ((-200, 120, 150, 1), (-20, 50, 170, 2), (190, 90, 130, 3), (420, 140, 160, 4), (640, 60, 140, 5), (900, 70, 40, 6),
                            (1120, 130, 150, 7), (1300, 46, 170, 8), (1460, 100, 130, 9)):
-        kit.butte(gm, [gb], gt, x, 1500, -60, rx, rx * 0.55, h + 60, seed=seed, bands=((0.3, 0.38), (0.6, 0.66)))
+        _mesa(gm, gt, gcap, gg, grib, gb, x, 1500, -60, rx, rx * 0.55, h + 60, seed=seed, flutes=False)  # (world wave C:
+        # no flutes so far off: hazed thin gullies read as a fringe of grass)
     pt.flush(st)
 
 
@@ -331,12 +406,14 @@ def da_far(st, P):
     # 1. buttes and mesas behind the field (round 3: tall cliffed columns and two slender spires on talus
     #    cones; none over x 820-1000, where the sky themes hang their moons) and the rise the field stands on
     gm, gt = pt.g(DA["mesa"], outline=0.3), pt.g(mixc(DA["mesa_dk"], DA["sand_dk"], 0.45), outline=0.2)
-    gbs = [pt.g(DA["strata_lt"], outline=0.0), pt.g(DA["strata"], outline=0.0)]
-    gcap = pt.g(DA["cap"], outline=0.3)
+    gline = pt.g(DA["strata"], outline=0.0, highlight=False)
+    gcap = pt.g(DA["strata_lt"], outline=0.3)
+    ggul = pt.g(mixc(DA["gully"], DA["mesa"], 0.4), outline=0.0, highlight=False)          # (soft: a step, not a line)
+    grib = pt.g(mixc(DA["strata_lt"], DA["mesa"], 0.5), outline=0.0, highlight=False)
     for x, y, rx, ry, h, seed, tier in ((-170, 650, 84, 46, 160, 11, 0.22), (-30, 640, 30, 22, 170, 15, 0.0), (330, 640, 118, 58, 140, 12, 0.18),
                                         (700, 650, 36, 24, 150, 16, 0.0), (1090, 650, 76, 42, 170, 13, 0.0), (1215, 640, 28, 20, 160, 17, 0.0),
                                         (1390, 640, 116, 56, 150, 14, 0.2)):
-        kit.butte(gm, gbs, gt, x, y, 0, rx, ry, h, seed=seed, g_cap=gcap, bands=((0.3, 0.37), (0.6, 0.64)), tier=tier)
+        _mesa(gm, gt, gcap, ggul, grib, gline, x, y, 0, rx, ry, h, seed=seed, tier=tier)          # (world wave C)
     # low dunes behind the buttes, up over the back strip's foot (review 2: the far mesas floated over a
     # band of sky where the back strip ends; round 3: behind the buttes, so their talus cones show)
     gdn = pt.g(mixc(DA["sand_dk"], P["skyBottom"], 0.25), outline=0.0)
@@ -526,7 +603,7 @@ def _sock_pose(f):
 def da_props():
     dish = _scr(DA_DISH, DA_FAR_E)
     sock = _scr(DA_SOCK, DA_MID_E)
-    vulture = fauna.bird(body="#4E4440", wing="#3E3632", belly="#6E625A", beak="#C8B090", span=17, size=1.1)
+    vulture = fauna.bird_v(body="#5E544E", wing="#3E3632", tip="#2E2826", span=34, size=1.1)   # world wave C
     ring = [[i * 3, round(860 + 90 * math.cos(math.pi * i / 3)), round(-262 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     y = DA_RUNWAY_SCR
     plist = [
@@ -535,7 +612,7 @@ def da_props():
         Prop("plane", "far", fauna.prop_plane(size=1.0, prop_frame=0), [{}], (100, 34, 4), y),
         Prop("planeb", "far", fauna.prop_plane(size=1.0, prop_frame=1), [{}], (100, 34, 4), y),
         Prop("planeu", "far", fauna.prop_plane(size=1.0, prop_frame=1, gear=False), [{}], (100, 34, 4), y),
-        Prop("vulture", "far", vulture, [fauna.bird_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
+        Prop("vulture", "far", vulture, [fauna.bird_v_pose(f) for f in range(5)], (50, 26, 26), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"dish_{k}" for k in range(4)], "fps": 1.5, "pingpong": True, "at": dish},
@@ -782,7 +859,7 @@ def mr_mid(st, P):
 
 
 def mr_props():
-    birds = fauna.bird(body="#4A4A42", wing="#3A3A34", belly="#6E6A5E", beak="#C8A060", span=12, size=0.9)
+    birds = fauna.bird_v(body="#4A4A42", wing="#3A3A34", tip="#2A2A26", span=26, size=0.9)   # world wave C
     falls = []
     for fall in (MR_FALL, MR_FALL2):
         fx, fy, fz, drop = fall
@@ -792,7 +869,7 @@ def mr_props():
         Prop("boat", "mid", fauna.patrol_boat(size=1.3), [{}], (80, 40, 4), MR_BOAT_Y),
         PaintedProp("sheen", "far", lambda i: _mr_shimmer(i), 3, ax=0.5, ay=0.5),
         PaintedProp("fog", "far", lambda i: soft_blob(340, 56, 0xE6E8E2, alpha=0.6, lumps=6, seed=5), 1, ax=0.5, ay=0.9),
-        Prop("bird", "far", birds, [fauna.bird_pose(f) for f in range(5)], (36, 22, 22), ring[0][2]),
+        Prop("bird", "far", birds, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2]),
     ]
     sprites = [
         # the signature: a river patrol boat runs up the river every 50 s

@@ -23,7 +23,7 @@ from ageborn_art.geometry import Geo
 
 from world import kit_wa as KWA
 from world import look_world as LW
-from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, platform, rubble, window
+from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, platform, window
 
 BRICK = "#8A6A63"
 BRICK_LT = "#9C7C74"
@@ -93,9 +93,9 @@ def hall_face(rig, M, hx, hy, hl, hd, hall_h):
     """The hall's front face (y = hy - hd) at the detail standard (world wave C): a darker dado under a stone sill
     course and a lit upper wall (the face's light split: lit above, a core shadow down the lower courses, 23 levels
     apart), a corbelled brick band in two steps under the team sign, lit pilasters at the corner and beside the gate
-    bay, and a few bricks proud of the dado in loose staggered pairs (never in rows: rows of small bricks read as
-    dashes), all outside the turret boxes. It replaces the shipped thin course lines every 10 lu (they read as
-    stripes)."""
+    bay, all outside the turret boxes. It replaces the shipped thin course lines every 10 lu (they read as stripes);
+    the dado stays a plain dark field (a few bricks proud of it, tried in pairs, read as a row of dashes at game
+    scale)."""
     boxes = _boxes(M)
     fy = hy - hd
     x0, x1 = hx - hl + 3.0, -57.0
@@ -114,17 +114,29 @@ def hall_face(rig, M, hx, hy, hl, hd, hall_h):
     for xc, w in ((-163.5, 7.0), (-64.5, 7.0)):
         box(g, (xc, fy - 0.6, 49.0), (w / 2, 1.4, 39.0), p=6, cuts=2)
     rig.part("body", g, BRICK_LT, outline=0.4)
-    rnd = random.Random(23)
-    g = Geo()                                                   # bricks proud of the dado, in staggered pairs
-    for xc in WIN_X:
-        for zc in (17.0, 31.0):
-            bx = xc + rnd.uniform(-6.0, 6.0)
-            bz = zc + rnd.uniform(-2.5, 2.5)
-            if not _free(boxes, bx - 7, bx + 7, bz - 3, bz + 3):
-                continue
-            for dx, dz in ((0.0, 0.0), (3.4 * (1 if rnd.random() < 0.5 else -1), 3.0)):
-                box(g, (bx + dx, fy - 0.95, bz + dz), (2.9, 0.45, 1.25), p=4, cuts=2)
-    rig.part("body", g, BRICK, outline=0)
+
+
+def brick_rubble(rig, joint, pts, seed=0, size=1.0):
+    """The crumble stages' rubble as broken brickwork (the shipped round stones read as pebbles beside the brick
+    face): at each point a heap of tumbled lumps of brickwork (angular, two tones) with loose bricks and a dark
+    hollow, on the same footprint as `common.rubble` (a 9 x 7 x 6 lu heap and a 5 lu one beside it)."""
+    rnd = random.Random(seed)
+    lumps, light, dark = Geo(), Geo(), Geo()
+    for k, (x, y) in enumerate(pts):
+        for j in range(3):
+            cx = x + rnd.uniform(-4.0, 5.0) * size
+            cy = y + rnd.uniform(-2.0, 2.0)
+            r = (rnd.uniform(4.0, 6.0) * size, rnd.uniform(3.2, 4.6) * size, rnd.uniform(2.4, 3.6) * size)
+            box(lumps if j else dark, (cx, cy, r[2] * 0.7), r, p=3.4, cuts=2,
+                rot=(rnd.uniform(-14, 14), rnd.uniform(-18, 18), rnd.uniform(-35, 35)))
+        for j in range(4):
+            bx = x + rnd.uniform(-8.0, 11.0) * size
+            by = y + rnd.uniform(-3.0, 1.0)
+            box(light, (bx, by, 1.2 * size), (2.9 * size, 1.4 * size, 1.2 * size), p=4, cuts=2,
+                rot=(0, rnd.uniform(-12, 12), rnd.uniform(-60, 60)))
+    rig.part(joint, dark, BRICK_DKR)
+    rig.part(joint, lumps, BRICK_DK)
+    rig.part(joint, light, BRICK_LT, outline=0.5)
 
 
 def arches_wc(rig, fy):
@@ -153,7 +165,7 @@ def sign_wc(rig, hx, hy, hl, hd, hall_h, sf):
         g.slab([(xa, z1), (xb, z1), (xb, z0), (xa, z0)], fy - 1.85, 0.3)
     look.team_part(rig, "body", g, outline=0)
     g = Geo()
-    for x in (xa + 9.0, xb - 9.0):
+    for x in (-152.0, -88.0):         # (the gantry's legs stand in front of the sign's right end)
         KI.cog(sf, g, K.scr(sf, (x, fy - 2.0, hall_h - 14.0)), s=1.45)
     rig.part("body", g, CREAM, highlight=False, outline=0)
 
@@ -433,9 +445,9 @@ def build(rig, M):
                                    [(-160, hy - hd - 1.2, 100), (-154, hy - hd - 1.2, 88)],
                                    [(cx - 4, cy - 15.2, 200), (cx + 1, cy - 15.2, 186), (cx - 3, cy - 15.2, 172)]],
                    CRACK, BRICK_LT)
-    rubble(rig, "rubble1", [(-150, -44), (-128, -50)], BRICK_DK, seed=4)
-    rubble(rig, "rubble2", [(-96, -50), (-66, -54)], BRICK_DK, seed=14)
-    rubble(rig, "rubble3", [(-156, -58), (-120, -60), (-40, -60)], BRICK_DKR, seed=24, size=1.2)
+    brick_rubble(rig, "rubble1", [(-150, -44), (-128, -50)], seed=4)
+    brick_rubble(rig, "rubble2", [(-96, -50), (-66, -54)], seed=14)
+    brick_rubble(rig, "rubble3", [(-156, -58), (-120, -60), (-40, -60)], seed=24, size=1.2)
     _damage(rig, hx, hy, hl, hd, hall_h, tx, ty, th, tower_h)
 
     # -- flags ---------------------------------------------------------------------------------

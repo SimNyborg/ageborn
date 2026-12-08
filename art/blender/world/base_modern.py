@@ -15,12 +15,16 @@ fire, the mast bent with the dish hanging, the antenna snapped, the gate sandbag
 Treasury: supply crates (1), fuel drums (2), a stack of ammo crates with a gold-banded case (3).
 """
 import math
+import random
 
 from ageborn_art import face as F
 from ageborn_art import kit_modern as KM
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
-from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, platform, rock, rubble
+from world import kit_wa as KWA
+from world import look_world as LW
+from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, platform, rock
 
 CONCRETE = "#A29F96"
 CONCRETE_LT = "#B6B3A9"
@@ -34,6 +38,16 @@ STEEL = "#8C949C"
 SIGNAL = "#B0306A"
 DRUM = "#5E6A5A"
 CRACK = "#4C4A44"
+
+# world wave C (the detail standard): board-formed concrete cast in lifts (each lift its own tone, the joints soft
+# grooves, the glacis lit from its dark foot up to its lit top: the face's light split), rain stains under the
+# slits, a bright steel blast door, the team zones in two tones, concrete rubble with rebar
+LIFT_A = "#959289"       # the glacis' foot lift (the darkest: a core shadow down the lower courses)
+LIFT_B = "#ABA89F"       # its top lift (lit)
+CASE_LO = "#807D75"      # the casemate's lower lift, a step under its upper one (CONCRETE_DK)
+STAIN = "#8A877F"        # rain stains under the slits (weathering, 15-20 levels under the face)
+STEEL_LT = "#A9B0B7"     # bright worked steel: the blast door's frame and wheel
+REBAR = "#6E5A4A"
 
 DEPTHS = [-40, -24, -40, -24]
 OT = (-8.0, -22.0, 16.0, 188.0)       # observation tower: x, y, half size, height
@@ -112,6 +126,52 @@ def hazard(rig, joint, x0, x1, z0, z1, y, n):
     rig.part(joint, g, KM.STRIPE_DK, outline=0, highlight=False)
 
 
+def glacis_lifts(rig):
+    """The glacis (the shipped box: centre (-84, 18, 26), half (84, 58, 26), tapering to 0.72 at its top) cast in three
+    lifts, each its own box with the same taper line, so the lifts' rounded edges meet in soft grooves: the foot lift
+    dark, the middle one the shipped concrete, the top one lit (the face's light split, 9-13 levels a step)."""
+    k = lambda z: 1.0 - 0.28 * z / 52.0      # noqa: E731
+    for z0, z1, col in ((0.0, 18.0, LIFT_A), (18.0, 36.0, CONCRETE), (36.0, 52.0, LIFT_B)):
+        g = Geo()
+        box(g, (-84, 18, (z0 + z1) / 2), (84, 58, (z1 - z0) / 2 + 0.4), p=6, taper=(k(z0), k(z1)))
+        rig.part("body", g, col)
+
+
+def stains(rig):
+    """Rain stains under the slits: soft dark streaks narrowing downward, laid on the face below each slit (on the
+    glacis along its slope: 0.31 lu back per lu up), weathering without lines."""
+    g = Geo()
+    for x, L in ((-140, 17.0), (-104, 13.0)):                       # the glacis slits (z 26)
+        zc = 23.0 - L / 2
+        g.blob((x + 1.0, -40.0 + 0.3115 * zc - 0.7, zc), (2.8, 0.5, L / 2), p=2.4, taper=(0.3, 1.0), rot=(-17.3, 0, 0))
+    for x, L in ((-140, 21.0), (-104, 15.0)):                       # the casemate slits (z 84)
+        zc = 81.0 - L / 2
+        g.blob((x + 1.0, -14.9, zc), (2.8, 0.5, L / 2), p=2.4, taper=(0.3, 1.0), rot=(-4.0, 0, 0))
+    # (long, narrow and soft: short wide stains in a regular row read as drops at game scale)
+    rig.part("body", g, STAIN, outline=0, highlight=False)
+
+
+def concrete_rubble(rig, joint, pts, seed=0, size=1.0):
+    """The crumble stages' rubble as broken concrete (the shipped round stones read as pebbles): at each point angular
+    slabs and chunks in two tones with rebar sticking out, on the footprint of `common.rubble`."""
+    rnd = random.Random(seed)
+    lo, hi, bars = Geo(), Geo(), Geo()
+    for k, (x, y) in enumerate(pts):
+        for j in range(3):
+            cx = x + rnd.uniform(-4.0, 5.0) * size
+            cy = y + rnd.uniform(-2.0, 2.0)
+            r = (rnd.uniform(4.0, 6.0) * size, rnd.uniform(3.2, 4.6) * size, rnd.uniform(2.2, 3.4) * size)
+            box(hi if j == 1 else lo, (cx, cy, r[2] * 0.7), r, p=3.2, cuts=2,
+                rot=(rnd.uniform(-14, 14), rnd.uniform(-20, 20), rnd.uniform(-35, 35)))
+        for j in range(2):
+            bx, by = x + rnd.uniform(-4.0, 6.0) * size, y + rnd.uniform(-2.0, 1.0)
+            a = rnd.uniform(0, 2 * math.pi)
+            bars.capsule((bx, by, 3.0 * size), (bx + 6.0 * size * math.cos(a), by - 2.0, 3.0 * size + 5.0 * size), 0.6)
+    rig.part(joint, lo, CONCRETE_DK)
+    rig.part(joint, hi, CONCRETE_LT)
+    rig.part(joint, bars, REBAR, outline=0.3)
+
+
 def build(rig, M):
     for j, pos in (("mast", (MAST[0], MAST[1], 110)), ("bag", (M[0][0], M[0][1], M[0][2]))):
         rig.joint(j, "body", pos)
@@ -121,26 +181,22 @@ def build(rig, M):
     for j in ("lit", "tufts", "lens", "wallbag"):
         rig.joint(j, "body", (0, 0, 0))
 
-    # the glacis: a long sloped concrete front, and the casemate above it
-    g = Geo()
-    box(g, (-84, 18, 26), (84, 58, 26), p=6, taper=(1.0, 0.72))
-    rig.part("body", g, CONCRETE)
+    # the glacis: a long sloped concrete front cast in three lifts (dark foot, mid, lit top), the casemate above it in
+    # two (the shipped thin form-work seams read as lines; the lifts' rounded edges make soft grooves instead)
+    glacis_lifts(rig)
     g = Geo()
     box(g, (-86, 18, 50), (62, 42, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
     g = Geo()
-    box(g, (-104, 24, 80), (60, 38, 28), p=5.2, taper=(1.0, 0.9))
+    box(g, (-104, 24, 66), (60, 38, 14), p=5.2, taper=(1.0, 0.95))
+    rig.part("body", g, CASE_LO)
+    g = Geo()
+    box(g, (-104, 24, 94), (57, 36.1, 14), p=5.2, taper=(1.0, 0.947))
     rig.part("body", g, CONCRETE_DK)
     g = Geo()
     box(g, (-104, 24, 106), (57, 36, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
-    # form-work seams on the glacis and casemate
-    g = Geo()
-    for x in range(-156, -20, 26):
-        box(g, (x, -26, 28), (0.7, 1.0, 20), p=4, cuts=2, rot=(-30, 0, 0))
-    for x in range(-156, -50, 24):
-        box(g, (x, -14.5, 80), (0.7, 0.8, 24), p=4, cuts=2)
-    rig.part("body", g, CONCRETE_DKR, outline=0)
+    stains(rig)
     # firing slits with concrete hoods
     for x, z, y in ((-140, 26, -30), (-104, 26, -30), (-68, 26, -30), (-140, 84, -15), (-104, 84, -15)):
         slit(rig, "body", x, y, z, warm=(x, z) in ((-104, 26), (-140, 84), (-104, 84)))
@@ -188,6 +244,8 @@ def build(rig, M):
     # team stripe band on the glacis and the roundel on the tower
     g = Geo().slab([(-160, 40), (-38, 40), (-36, 33), (-162, 33)], -33.2, 1.2)
     rig.part("body", g, team=True)
+    g = Geo().slab([(-161.2, 34.6), (-36.6, 34.6), (-36.2, 33.0), (-161.6, 33.0)], -34.1, 0.4)
+    look.team_part(rig, "body", g, outline=0)                    # (two tones: a team-dark foot to the band)
     ox, oy, oh, oH = OT
     g = Geo()
     cyl(g, (ox, oy - oh - 0.5, 130), (ox, oy - oh - 2.5, 130), 9, bevel=0.3)
@@ -206,13 +264,21 @@ def build(rig, M):
     rig.part("body", g, CONCRETE_DK)
     slit(rig, "body", ox, oy - oh - 2.5, 160, 9)
     slit(rig, "body", ox, oy - oh - 3.5, 92, 9)
-    # steel door at the tower foot
+    # steel door at the tower foot: a blast door in a bright steel frame with a locking wheel (light on the dark door)
     g = Geo()
     box(g, (ox - 4, oy - oh - 3, 17), (9, 1.8, 17), p=6)
     rig.part("body", g, GUNMETAL, finish="metal")
     g = Geo()
     box(g, (ox + 2, oy - oh - 5, 17), (1.2, 1.0, 3.5), p=4, cuts=2)
     rig.part("body", g, STEEL, finish="metal", outline=0.3)
+    g = Geo()
+    for zz in (1.2, 32.8):
+        box(g, (ox - 4, oy - oh - 4.6, zz), (9.6, 0.5, 1.2), p=4, cuts=2)
+    for xx in (-13.0, 5.0):
+        box(g, (ox + xx, oy - oh - 4.6, 17), (1.0, 0.5, 16.6), p=4, cuts=2)
+    g.lathe([(2.6, -0.35), (3.5, 0.0), (2.6, 0.35), (2.2, 0.0)], (ox - 5, oy - oh - 5.2, 19), (ox - 5, oy - oh - 5.25, 19),
+            segs=16)
+    rig.part("body", g, STEEL_LT, finish="metal", outline=0.3)
 
     # the command block (top mount), with a vision slit and an antenna
     cx, cy, ch, cH = CB
@@ -230,6 +296,9 @@ def build(rig, M):
     rig.part("body", plate, team=True, outline=0.5)
     g = KM.chevron(pface, Geo(), (cx - 4, 187.4), s=1.3, n=2, w=1.8, gap=2.8)
     rig.part("body", g, KM.CREAM, highlight=False, outline=0)
+    g = Geo()   # (two tones: the plate's foot in team-dark)
+    box(g, (cx - 4, cy - ch - 2.15, 180.9), (8.9, 0.2, 0.9), p=4, cuts=1)
+    look.team_part(rig, "body", g, outline=0)
     # a whip antenna on the command block roof (it snaps at crumble stage 3)
     rig.joint("antenna", "body", (cx + 12, cy + 22, cH))
     g = Geo()
@@ -306,9 +375,9 @@ def build(rig, M):
     chipped_cracks(rig, "crack3", [[(cx + 10, cy - ch - 1, 240), (cx + 15, cy - ch - 1, 230), (cx + 10, cy - ch - 1, 218)],
                                    [(-130, -16, 96), (-124, -16, 86), (-130, -16, 74)],
                                    [(ox - 6, oy - oh - 3, 170), (ox - 1, oy - oh - 3, 160)]], CRACK, CONCRETE_LT)
-    rubble(rig, "rubble1", [(-160, -56), (-138, -62)], CONCRETE_DK, seed=3)
-    rubble(rig, "rubble2", [(-106, -62), (-74, -66)], CONCRETE_DK, seed=13)
-    rubble(rig, "rubble3", [(-150, -68), (-120, -70), (-46, -70)], CONCRETE_DK, seed=23, size=1.2)
+    concrete_rubble(rig, "rubble1", [(-160, -56), (-138, -62)], seed=3)
+    concrete_rubble(rig, "rubble2", [(-106, -62), (-74, -66)], seed=13)
+    concrete_rubble(rig, "rubble3", [(-150, -68), (-120, -70), (-46, -70)], seed=23, size=1.2)
 
     _damage(rig, ox, oy, oh, cx, cy, ch, cH)
 
@@ -395,3 +464,12 @@ MODULE = base_module(
     smoke=[((CB[0], 10, 256), 2), ((-60, -30, 60), 3), ((-130, -10, 100), 3)],
     horn=(-100, 350), yaw=BASE_YAW,
 )
+
+# world wave C (the detail standard; look_world.opt_in, with waves A and B's lessons from the start): the concrete
+# takes no material kind (at 1.025 px/lu drawn 1.79x a fine breakup turns to grain; its material is the lifts, the
+# stains, the hoods and the ledges), the small steel, gunmetal, net and sandbags take theirs; a lit top and a dark
+# underside on every lift and ledge, the finish highlight 2.0
+MOD_BASE_KINDS = {STEEL: "iron", STEEL_LT: "iron", GUNMETAL: "iron", OLIVE: "cloth", OLIVE_LT: "fur", KHAKI: "cloth",
+                  DRUM: "iron", "#D4A437": "gold", REBAR: "iron"}
+LW.opt_in(MODULE, MOD_BASE_KINDS, highlight=2.0,
+          shade=dict(KWA.SHADE_WORLD, top=0.20, core=0.40, core_width=0.34, shadow=0.76))

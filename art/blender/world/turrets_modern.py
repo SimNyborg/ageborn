@@ -14,8 +14,12 @@ from ageborn_art import face as F
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
 from ageborn_art import kit_modern as KM
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import kit_wc as KC
+from world import look_world as LW
 from world.common import TURRET_YAW, box, cyl, muzzle_flash, pennant, smoke_puff, turret_module
 
 OLIVE = "#62664A"
@@ -152,13 +156,25 @@ def _burst(joint, point, r0=5.0, r1=10.0, n=5, a0=-60.0, arc=120.0):
 MG_MUZ = (24.0, 0.0, 19.5)
 
 
+# World wave C (the detail standard; opted in below): the pad in weathered concrete a step under the base
+# (kit_wc.concrete_pad_wc), the sandbags in two tones with tied ends, the top row's team bags in two tones; a bright
+# steel flash hider on the muzzle and a bright foresight (light on the dark gun: the business end reads at 50 px); the
+# ammo can with a stencilled lid band; the two-tone pennant.
+MG_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron", STEEL: "iron", KC.STEEL: "iron",
+            SAND: "cloth", KHAKI: "cloth", "#9C8F72": "cloth", "#7C7058": "cloth", WOOD: "wood", BRASS: "bronze",
+            SKIN: "skin", KC.CONCRETE_PAD: "stone", "team": "cloth"}
+
+
 def mg_build(rig):
-    concrete_pad(rig, r=17.0, h=3.0, sign=False)
-    sandbags(rig, "mount", r=19.0, rows=3, z0=5.0, team_top=True)
-    pennant(rig, "mount", -15, 6, 4, h=32, pole=STEEL, finial=STEEL)
+    KC.concrete_pad_wc(rig, r=17.0, h=3.0, sign=False, seed=1)
+    KC.sandbags_tied(rig, "mount", r=19.0, rows=3, z0=5.0, colors=("#9C8F72", SAND), team_top=True)
+    KW.pennant(rig, "mount", -15, 6, 4, h=32, pole=STEEL, finial=STEEL, tie="pole")
     g = Geo()   # an ammo can on the sandbags
     box(g, (-12.0, -6.0, 18.5), (3.2, 2.2, 2.4), p=5)
     rig.part("mount", g, OLIVE, outline=0.5)
+    g = Geo()   # its lid band and latch, pale
+    box(g, (-12.0, -6.0, 20.2), (3.3, 2.3, 0.6), p=4, cuts=2)
+    rig.part("mount", g, KHAKI, outline=0.3)
     g = Geo()
     for dx, dy in ((-6, -5), (6, -5), (0, 6)):
         g.capsule((dx, dy, 8), (0, 0, 17), 0.9)
@@ -171,9 +187,13 @@ def mg_build(rig):
     box(g, (0, 0, 19), (7, 3, 3.2), p=5)
     rig.part("gun", g, GUNMETAL, finish="metal")
     g = Geo()
-    cyl(g, (6, 0, 19.5), (MG_MUZ[0], 0, 19.5), 1.6, bevel=0.2, segs=12)
+    cyl(g, (6, 0, 19.5), (MG_MUZ[0] - 2.4, 0, 19.5), 1.6, bevel=0.2, segs=12)
     cyl(g, (6, 0, 19.5), (15, 0, 19.5), 2.7, bevel=0.4, segs=12)            # cooling jacket
     rig.part("gun", g, STEEL, finish="metal", outline=0.5)
+    g = Geo()   # the flash hider, bright steel (a cone that reads as the gun's mouth), and the foresight
+    cyl(g, (MG_MUZ[0] - 2.6, 0, 19.5), (MG_MUZ[0], 0, 19.5), 1.8, 2.3, bevel=0.3, segs=12)
+    box(g, (MG_MUZ[0] - 3.6, 0, 22.2), (0.5, 0.4, 1.3), p=4, cuts=2)
+    rig.part("gun", g, KC.STEEL, finish="metal", outline=0.4)
     g = Geo()
     for x in (8.0, 10.5, 13.0):
         cyl(g, (x, 0, 19.5), (x + 0.8, 0, 19.5), 2.9, bevel=0.1, segs=12)
@@ -184,8 +204,11 @@ def mg_build(rig):
     box(g, (1, -4.8, 16), (4, 1.6, 3.4), p=5)
     rig.part("gun", g, OLIVE, outline=0.5)
     g = Geo()
-    box(g, (-2, 3.4, 23), (6, 0.8, 4.4), p=5)
+    box(g, (-2, 3.4, 23.1), (6.3, 0.8, 4.6), p=5)       # (a little larger than shipped: v4's line costs team)
     rig.part("gun", g, team=True, outline=0.4)
+    g = Geo()   # (two tones: the plate's top edge in team-dark)
+    box(g, (-2, 3.4, 26.85), (6.35, 0.9, 0.85), p=4, cuts=2)
+    look.team_part(rig, "gun", g, outline=0)
     # the ammo belt: brass rounds on a khaki strip hanging from the feed, two phase copies (it feeds)
     for ph in range(2):
         rig.joint(f"belt{ph}", "gun", (1.0, -5.0, 17.0), hidden=True)
@@ -236,8 +259,16 @@ MG_OVERLAYS = {"fire": {1: [_burst("gun", (MG_MUZ[0] + 2.0, 0, 19.5), 5.0, 9.0)]
 FLAK_MUZ = (31.0, 0.0, 20.0)
 
 
+# World wave C (the detail standard; opted in below): the pad in weathered concrete a step under the base, with its sign
+# in two tones (kit_wc); the traverse box's lower band in team-dark (two tones); bright steel flash hiders on both
+# barrels (cones of light on the dark tubes: the business end), the shield's camo patches and team band kept; the
+# two-tone pennant.
+FG_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron", STEEL: "iron", KC.STEEL: "iron",
+            BRASS: "bronze", SKIN: "skin", KC.CONCRETE_PAD: "stone", "team": "cloth"}
+
+
 def flak_build(rig):
-    concrete_pad(rig, r=17.0, h=5.0)
+    KC.concrete_pad_wc(rig, r=17.0, h=5.0, seed=2)
     g = Geo()
     cyl(g, (0, 0, 5), (0, 0, 8), 12, 11, bevel=0.8, segs=24, squash=(1.0, 0.8))
     rig.part("mount", g, OLIVE_DK, finish="metal")
@@ -249,10 +280,13 @@ def flak_build(rig):
         t = math.radians(a)
         g.sphere((7.6 * math.cos(t), 7.6 * math.sin(t) * 0.8, 10.4), 0.7, cuts=2)
     rig.part("mount", g, STEEL, finish="metal", outline=0)
-    pennant(rig, "mount", -15, 6, 5, h=32, pole=STEEL, finial=STEEL)
+    KW.pennant(rig, "mount", -15, 6, 5, h=32, pole=STEEL, finial=STEEL, tie="pole")
     g = Geo()
     box(g, (0, 0, 16), (9, 7, 4.5), p=5)
     rig.part("head", g, team=True)
+    g = Geo()   # (two tones: a team-dark band along the box's foot)
+    box(g, (0, 0, 12.6), (9.1, 7.1, 1.2), p=5, cuts=2)
+    look.team_part(rig, "head", g, outline=0)
     # the shield plate with camo and a team band
     shield = Geo().slab([(-6, 12), (8, 12), (10, 26), (-4, 26)], -8, 1.6)
     sface = F.Face(rig, "head", [shield], yaw_deg=TURRET_YAW)
@@ -270,10 +304,12 @@ def flak_build(rig):
     for i, y in enumerate((-3, 3)):
         rig.joint(f"bar{i}", "gun", (0, y, 20))
         g = Geo()
-        cyl(g, (-4, y, 20), (30, y, 20), 1.6, bevel=0.2, segs=12)
+        cyl(g, (-4, y, 20), (28.4, y, 20), 1.6, bevel=0.2, segs=12)
         cyl(g, (-4, y, 20), (8, y, 20), 2.7, bevel=0.4, segs=12)
-        cyl(g, (26, y, 20), (31, y, 20), 2.4, bevel=0.3, segs=12)
         rig.part(f"bar{i}", g, GUNMETAL, finish="metal", outline=0.5)
+        g = Geo()   # the flash hider, bright steel
+        cyl(g, (26, y, 20), (31, y, 20), 2.1, 2.5, bevel=0.3, segs=12)
+        rig.part(f"bar{i}", g, KC.STEEL, finish="metal", outline=0.4)
         g = Geo()
         cyl(g, (12, y, 20), (13.4, y, 20), 2.0, bevel=0.2, segs=12)
         rig.part(f"bar{i}", g, SIGNAL, outline=0.3)
@@ -313,8 +349,16 @@ FLAK_OVERLAYS = {"fire": {1: [_burst("gun", (FLAK_MUZ[0] + 2.0, -3.0, 20.0), 6.0
 HOW_MUZ = (38.0, 0.0, 19.0)
 
 
+# World wave C (the detail standard; opted in below): the pad a step under the base (kit_wc), the wheels' team hubs
+# and the shield's team panel in two tones (team-dark caps and borders), the tyres in rubber, a bright steel muzzle
+# brake (the business end reads at 50 px), the two-tone pennant.
+RUBBER = "#34373C"
+HW_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron", STEEL: "iron", KC.STEEL: "iron",
+            RUBBER: "polymer", BRASS: "bronze", SKIN: "skin", KC.CONCRETE_PAD: "stone", "team": "iron"}
+
+
 def howitzer_build(rig):
-    concrete_pad(rig, r=18.0, h=4.0)
+    KC.concrete_pad_wc(rig, r=18.0, h=4.0, seed=3)
     g = Geo()   # split trails with spades dug in behind
     for y in (-7.0, 7.0):
         g.capsule((-4.0, y * 0.5, 9.0), (-20.0, y, 4.5), 1.8)
@@ -323,15 +367,19 @@ def howitzer_build(rig):
     for y in (-7.0, 7.0):
         box(g, (-21.0, y, 4.0), (1.0, 2.6, 2.4), p=4)
     rig.part("mount", g, GUNMETAL, finish="metal", outline=0.4)
-    pennant(rig, "mount", -17, 7, 5, h=30, pole=STEEL, finial=STEEL)
+    KW.pennant(rig, "mount", -17, 7, 5, h=30, pole=STEEL, finial=STEEL, tie="pole")
     g = Geo()
     for y in (-9, 9):
         cyl(g, (-2, y, 9), (-2, y * 1.3, 9), 7, bevel=0.8, segs=16)
-    rig.part("mount", g, "#34373C")
+    rig.part("mount", g, RUBBER)
     g = Geo()
     for y in (-12, 12):
         cyl(g, (-2, y, 9), (-2, y * 1.02, 9), 4.2, bevel=0.3, segs=14)
     rig.part("mount", g, team=True, outline=0.4)
+    g = Geo()   # (two tones: team-dark hub caps)
+    for y in (-12.25, 12.25):
+        cyl(g, (-2, y, 9), (-2, y * 1.02, 9), 1.9, bevel=0.2, segs=12)
+    look.team_part(rig, "mount", g, outline=0)
     g = Geo()
     for a in range(0, 360, 60):
         t = math.radians(a)
@@ -343,6 +391,8 @@ def howitzer_build(rig):
     panel = Geo().slab([(3.8, 11), (8.6, 11), (9.6, 29.6), (3.8, 31.2)], -8.4, 0.8)
     pface = F.Face(rig, "head", [panel], yaw_deg=TURRET_YAW)
     rig.part("head", panel, team=True, outline=0.4)
+    g = Geo().slab([(3.8, 11), (8.6, 11), (8.75, 13.6), (3.8, 13.6)], -8.95, 0.3)    # (two tones: a team-dark foot)
+    look.team_part(rig, "head", g, outline=0)
     g = KM.chevron(pface, Geo(), K.scr(pface, (6.5, -9.2, 23.5)), s=0.5, n=1, w=1.9)
     rig.part("head", g, KM.CREAM, highlight=False, outline=0)
     g = Geo()
@@ -359,8 +409,10 @@ def howitzer_build(rig):
     rig.part("gun", g, OLIVE_LT, finish="metal")
     g = Geo()
     cyl(g, (6, 0, 19), (34, 0, 19), 2.9, 2.5, bevel=0.3, segs=16)
-    cyl(g, (32, 0, 19), (HOW_MUZ[0] - 1, 0, 19), 3.5, bevel=0.5, segs=16)
     rig.part("gun", g, GUNMETAL, finish="metal", outline=0.5)
+    g = Geo()   # the muzzle brake, bright steel
+    cyl(g, (32, 0, 19), (HOW_MUZ[0] - 1, 0, 19), 3.5, bevel=0.5, segs=16)
+    rig.part("gun", g, KC.STEEL, finish="metal", outline=0.5)
     g = Geo()
     cyl(g, (18, 0, 19), (19.5, 0, 19), 3.1, bevel=0.2, segs=16)
     rig.part("gun", g, SIGNAL, outline=0.3)
@@ -419,13 +471,23 @@ HOW_OVERLAYS = {"fire": {1: [_burst("gun", (HOW_MUZ[0] + 3.0, 0, 19.0), 8.0, 15.
 SL_MUZ = (27.0, -9.0, 15.0)
 
 
+# World wave C (the detail standard; opted in below): the pad a step under the base and its sandbags with tied ends
+# (kit_wc), the drum's team band in two tones (a team-dark rim), a bright steel bezel round the lens (a light ring:
+# the searchlight reads at 50 px), the two-tone pennant.
+SS_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron", STEEL: "iron", KC.STEEL: "iron",
+            SAND: "cloth", "#9C8F72": "cloth", "#7C7058": "cloth", WOOD: "wood", SKIN: "skin",
+            KC.CONCRETE_PAD: "stone", "team": "iron"}
+
+
 def searchlight_build(rig):
-    concrete_pad(rig, r=14.0, h=4.0)
-    sandbags(rig, "mount", r=14.0, rows=1, z0=6.0, arc=(0.15, 0.85), n=5)
+    KC.concrete_pad_wc(rig, r=14.0, h=4.0, seed=4)
+    KC.sandbags_tied(rig, "mount", r=14.0, rows=1, z0=6.0, arc=(0.15, 0.85), n=5, colors=(SAND, SAND), end_ties=False)
     g = Geo()
     cyl(g, (0, 0, 4), (0, 0, 14), 3, bevel=0.4)
     rig.part("mount", g, STEEL, finish="metal", outline=0.5)
-    pennant(rig, "mount", -13, 5, 4, h=32, pole=STEEL, finial=STEEL)
+    # (kit_wc's pennant, 1 lu shorter and 1.5 lu deeper: v4's wider line grew the mount frames 1-2 px and the packer
+    # jumped to a bigger sheet, 1.020 x the shipped one; the deeper cloth keeps the mount frame's team)
+    KC.pennant_wc(rig, "mount", -13, 5, 4, h=32, length=15.0, width=10.5, pole=STEEL, finial=STEEL)
     # the searchlight drum with the rifle along its side
     g = Geo()
     cyl(g, (-8, 0, 20), (8, 0, 20), 7, 8, bevel=1.0, segs=20)
@@ -437,6 +499,12 @@ def searchlight_build(rig):
     g = Geo()
     cyl(g, (-8, 0, 20.5), (1.5, 0, 20.5), 7.4, 7.9, bevel=0.5, segs=20)
     rig.part("head", g, team=True, outline=0.4)
+    g = Geo()   # (two tones: a team-dark rim at the band's back)
+    cyl(g, (-8.0, 0, 20.5), (-6.4, 0, 20.5), 7.45, bevel=0.3, segs=20)
+    look.team_part(rig, "head", g, outline=0)          # (no line between the two tones: v4's costs team)
+    g = Geo().lathe([(6.6, -0.5), (7.95, -0.2), (7.95, 0.6), (6.6, 0.9)], (7.6, 0, 20), (8.6, 0, 20), segs=22)
+    rig.part("head", g, KC.STEEL, finish="metal", outline=0.4)                 # the lens's bright bezel (inside the
+    #                                                                            drum's radius: the frames keep their size)
     g = Geo().lathe([(0, 0), (6.8, 0), (6.8, 0.5), (0, 1.2)], (8.2, 0, 20), (9.2, 0, 20), segs=20)
     rig.part("head", g, glow=LENS, outline=0.8, outline_hex=STEEL)
     g = Geo()   # the rifle and its scope
@@ -496,8 +564,15 @@ TURRETS = [
 AT_MUZ = (40.0, 0.0, 15.0)
 
 
+# World wave C (the detail standard; opted in below): the pad a step under the base (kit_wc), the wheels' team hubs
+# and the shield's panel in two tones, the tyres in rubber, the muzzle brake in bright steel (light on the long dark
+# barrel: the business end), the two-tone pennant.
+AT_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron", STEEL: "iron", KC.STEEL: "iron",
+            RUBBER: "polymer", BRASS: "bronze", SKIN: "skin", KC.CONCRETE_PAD: "stone", "team": "iron"}
+
+
 def at_gun_build(rig):
-    concrete_pad(rig, r=18.0, h=3.0)
+    KC.concrete_pad_wc(rig, r=18.0, h=3.0, seed=5)
     g = Geo()   # split trails and spades
     for y in (-6.0, 6.0):
         g.capsule((-2.0, y * 0.5, 8.0), (-20.0, y, 4.0), 1.6)
@@ -509,18 +584,24 @@ def at_gun_build(rig):
     g = Geo()   # small wheels with a team hub
     for y in (-8, 8):
         cyl(g, (-1, y, 7), (-1, y * 1.3, 7), 5.4, bevel=0.6, segs=16)
-    rig.part("mount", g, "#34373C")
+    rig.part("mount", g, RUBBER)
     g = Geo()
     for y in (-10.4, 10.4):
         cyl(g, (-1, y, 7), (-1, y * 1.02, 7), 3.0, bevel=0.3, segs=14)
     rig.part("mount", g, team=True, outline=0.4)
-    pennant(rig, "mount", -17, 7, 4, h=28, pole=STEEL, finial=STEEL)
+    g = Geo()   # (two tones: team-dark hub caps)
+    for y in (-10.65, 10.65):
+        cyl(g, (-1, y, 7), (-1, y * 1.02, 7), 1.3, bevel=0.2, segs=12)
+    look.team_part(rig, "mount", g, outline=0)
+    KW.pennant(rig, "mount", -17, 7, 4, h=28, pole=STEEL, finial=STEEL, tie="pole")
     # a low angled shield with a team panel
     shield = Geo().slab([(2, 6), (8, 6), (9.4, 22), (2, 24)], -6.5, 1.6)
     rig.part("head", shield, OLIVE)
     panel = Geo().slab([(2.8, 8), (7.6, 8), (8.6, 20.6), (2.8, 22.0)], -7.8, 0.8)
     pface = F.Face(rig, "head", [panel], yaw_deg=TURRET_YAW)
     rig.part("head", panel, team=True, outline=0.4)
+    g = Geo().slab([(2.8, 8), (7.6, 8), (7.8, 10.4), (2.8, 10.4)], -8.35, 0.3)     # (two tones: a team-dark foot)
+    look.team_part(rig, "head", g, outline=0)
     g = KM.chevron(pface, Geo(), K.scr(pface, (5.6, -8.6, 15.5)), s=0.5, n=1, w=1.9)
     rig.part("head", g, KM.CREAM, highlight=False, outline=0)
     hand = gunner(rig, "head", (-12.0, -3.0, 3.0), name="crew", k=1.0, cap=False)
@@ -533,8 +614,8 @@ def at_gun_build(rig):
     cyl(g, (6, 0, 15), (AT_MUZ[0] - 4, 0, 15), 1.8, 1.6, bevel=0.2, segs=14)
     rig.part("gun", g, GUNMETAL, finish="metal", outline=0.5)
     g = Geo().lathe([(2.0, 0), (3.0, 0.8), (3.0, 3.6), (2.2, 4.4)], (AT_MUZ[0] - 4.5, 0, 15), (AT_MUZ[0] + 0.5, 0, 15),
-                    segs=14)                                                   # muzzle brake
-    rig.part("gun", g, GUNMETAL, finish="metal", outline=0.5)
+                    segs=14)                                                   # muzzle brake, bright steel
+    rig.part("gun", g, KC.STEEL, finish="metal", outline=0.5)
     g = Geo()
     cyl(g, (16, 0, 15), (17.5, 0, 15), 2.0, bevel=0.2, segs=14)
     rig.part("gun", g, SIGNAL, outline=0.3)
@@ -576,8 +657,16 @@ AT_OVERLAYS = {"fire": {1: [_burst("gun", (AT_MUZ[0] + 3.0, 0, 15.0), 7.0, 13.0,
 RB_MUZ = (18.0, 0.0, 36.0)
 
 
+# World wave C (the detail standard; opted in below): the pad a step under the base (kit_wc), the truck's team plate
+# and the rack's side plate in two tones (team-dark borders), the tyres in rubber, a bright steel front bumper and
+# rail tips (light on the olive: the truck reads at 50 px), the two-tone pennant.
+RK_KINDS = {OLIVE: "iron", OLIVE_LT: "iron", OLIVE_DK: "iron", GUNMETAL: "iron", STEEL: "iron", KC.STEEL: "iron",
+            RUBBER: "polymer", KHAKI: "cloth", SKIN: "skin", "#BFD8E0": "glass", KC.CONCRETE_PAD: "stone",
+            "team": "iron"}
+
+
 def rocket_build(rig):
-    concrete_pad(rig, r=19.0, h=3.0, sign=False)
+    KC.concrete_pad_wc(rig, r=19.0, h=3.0, sign=False, seed=6)
     g = Geo()   # the truck bed and cab
     box(g, (-2, 0, 8.5), (16, 8, 3.0), p=5)
     rig.part("mount", g, OLIVE)
@@ -591,14 +680,20 @@ def rocket_build(rig):
     box(plate, (-2, -8.2, 8.5), (12, 0.5, 2.4), p=5, cuts=2)
     pf = F.Face(rig, "mount", [plate], yaw_deg=TURRET_YAW)
     rig.part("mount", plate, team=True, outline=0.4)
-    g = KM.chevron(pf, Geo(), K.scr(pf, (-2.0, -8.8, 8.5)), s=0.55, n=2, w=1.8)
+    g = Geo()   # (two tones: the plate's foot in team-dark)
+    box(g, (-2, -8.75, 6.6), (12.05, 0.2, 0.55), p=4, cuts=1)
+    look.team_part(rig, "mount", g, outline=0)
+    g = KM.chevron(pf, Geo(), K.scr(pf, (-2.0, -8.8, 8.9)), s=0.55, n=2, w=1.8)
     rig.part("mount", g, KM.CREAM, highlight=False, outline=0)
     g = Geo()
     for x in (-12.0, 10.0):
         for y in (-8.0, 8.0):
             cyl(g, (x, y, 5.0), (x, y * 1.2, 5.0), 3.8, bevel=0.5, segs=14)
-    rig.part("mount", g, "#34373C")
-    pennant(rig, "mount", -16, 6, 11, h=26, pole=STEEL, finial=STEEL)
+    rig.part("mount", g, RUBBER)
+    g = Geo()   # the front bumper, bright steel
+    box(g, (19.0, 0, 7.2), (0.75, 7.6, 1.3), p=4, cuts=2)
+    rig.part("mount", g, KC.STEEL, finish="metal", outline=0.4)
+    KW.pennant(rig, "mount", -16, 6, 11, h=26, pole=STEEL, finial=STEEL, tie="pole")
     hand = gunner(rig, "mount", (-18.0, -9.0, 2.0), name="crew", k=0.95, cap=True)
     rig.joint("box", "crew_arms", hand)
     g = Geo()
@@ -612,6 +707,8 @@ def rocket_build(rig):
     side = Geo().slab([(-12, 14), (16, 30), (16, 38), (-12, 22)], -7.0, 1.0)
     sface = F.Face(rig, "gun", [side], yaw_deg=TURRET_YAW)
     rig.part("gun", side, team=True, outline=0.5)
+    g = Geo().slab([(-12, 14), (16, 30), (16, 31.6), (-12, 15.6)], -7.65, 0.3)      # (two tones: a team-dark foot)
+    look.team_part(rig, "gun", g, outline=0)
     for k in range(2):
         rig.joint(f"rk{k}", "gun", (0, 0, 16), hidden=k == 1)
         g = Geo()
@@ -663,3 +760,12 @@ TURRETS += [
     turret_module("rocket_battery", "Rocket Battery", "modern", 38, CANVAS, FEET, (0, 16), RB_MUZ, rocket_build,
                   rocket_idle, rocket_fire, muzzle_joint="gun", aim=(-30, 20), idle_frames=6, overlays=RB_OVERLAYS),
 ]
+
+# world wave C: the items brought to the detail standard (look_world.opt_in; the others render as before). The Modern
+# turrets are team-heavy (23-36% of the silhouette): the finish highlight at most 1.6 (COMMON lesson 1)
+LW.opt_in(TURRETS[0], MG_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[1], FG_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[2], HW_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[3], SS_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[4], AT_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], RK_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)

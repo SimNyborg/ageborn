@@ -17,6 +17,18 @@ from ageborn_art.geometry import Geo
 from world.common import box
 
 
+def flat_face(rig, joint, geos):
+    """A `face.Face` for decals painted flat on a cloth or wall that faces the camera's side (-y in character space):
+    its basis is the plane's own (screen x = x, screen z = z), so `K.scr(face, p)` is (x, z) and a decal lies in the
+    plane. (`Face`'s own basis is the camera's: on a flat banner under the world items' yaw (-12, a fort's -28) and
+    the 16 degree elevation, an emblem's receding side and top sank behind the cloth, so the Keep's paw kept one toe
+    of three and its chevron one arm.)"""
+    from mathutils import Vector
+    fc = F.Face(rig, joint, geos)
+    fc.view, fc.right, fc.up = Vector((0.0, 1.0, 0.0)), Vector((1.0, 0.0, 0.0)), Vector((0.0, 0.0, 1.0))
+    return fc
+
+
 def ashlar(rig, joint, courses, colors, depth, gap=0.5, p=6.0, seed=0, core=None, tone_of=None):
     """Dressed ashlar: `courses` = [(z0, z1, [x0, x1, x2, ...]), ...] bottom up, each course a row of rounded blocks
     between consecutive x edges, spanning `depth` (y0, y1) and cut `gap` apart so the joints read as dark lines over

@@ -2506,3 +2506,36 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     - the code flocks: new path data only for `bd.bird` and its flap frames in `silhouettes.ts`, approved because today's flocks read as fish.
   - **WORLD-B** starts world wave B: the turrets, forts, bases, base skins and scene notes of Medieval and Gunpowder. Its first milestone goes to the reviewer before the roll-out, as wave A's pilot did.
 - **Queue item 53, the quick fix: the music is 5 dB quieter.** The music bus trim goes from 0.55 to 0.31 (`MIX_TRIM`, `src/audio/mixer.ts`). Every cue, menu and battle, now plays about where cues mastered near -21 LUFS would, under the effects, and the narrator stands about 15 LU over the battle music. No files change. The real fix waits on the owner's answer about ElevenLabs: new music and effects on a paid plan's commercial licence, or better in-house sound if not.
+
+## World wave A part 2, wave B's first milestone, and the runtime fixes are live; the decorations' recorded exception (the art pipeline, WP4 visuals, WP5 render, WP11 app, WP12 tests; 2026-12-06 to 2026-12-08)
+
+- **What shipped** (`main` d8594c5, released 2026-12-08 at 16:45 UTC):
+  - **World wave A part 2, Stone and Bronze, redone after the loss:**
+    - the Stone base's S2: broad strata in place of the dash-like ledge stones;
+    - all 24 decorations with a new shape each, and a second pass from the review;
+    - the six base skins with their kits and thumbnails (sheets up to 100 KB, approved);
+    - the scene birds as gull wings in five scenes, and Glacier Valley's crevasses;
+    - the code flocks: new paths and a band 100 lu lower;
+    - Home's and the War Path's birds with the same wing.
+  - **World wave B's milestone 1:** the Keep, the Crossbow Nest, the Pitch Cauldron and the Shield Barricade, as the reviewer passed them (3.09 → 3.53).
+  - **RUNTIME's fixes:**
+    - the aim: an aimed variant leans into its shot on its own aimed frames and stands up on the base pose. The miss at the release went from about 20 degrees to 0.4-7.3, with no dip and no rock.
+    - the opening bases: the base sheets load first, outside Pixi's newest-first worker queue, and land in 1.5-1.8 s on a 1.6 Mbps link (live: 3.9 s to never). An unseen wait is bounded at 1.5 s, then the stand-in shows.
+  - **Card portraits** ask for their still and team layer at once (6984c46).
+  - **The music** is 5 dB quieter (item 53's quick fix).
+- **The decorations' recorded exception (orchestrator, on the reviewer's recommendation).** After the decoration pass, part 2 scored 3.36 → 3.44 over 35 items, under the gate's 3.5 mean, with nothing under 3.
+  - The 22 decorations went 3.27 → 3.40, each at least 3.33. Their art columns (SS, MAT, SHD, READ) average 3.52, at the standard.
+  - Two columns are set by contracts, not by the art: OUT, the shared thin prop line (3.20), and MOT, because a static prop has one frame (3.11). With those, a 3.5 mean would need the art columns at 3.67.
+  - **The levers tried.** v4's line is only 0.2 px wider than the props' line and breaks the sheet-pixel contract on six props. A darker line passes every check but adds about +0.02, and would make the props' line darker than every other line in the game, so it is not taken. HD decoration sheets in battle (about +0.05) wait for the owner's world HD answer.
+  - **The decision.** Every item is a strict improvement over live, so part 2 ships with the exception recorded. The follow-up, an idle loop for the static props, needs the sheet-pixel contract to allow frames and goes to the finish wave.
+- **Open nits, carried to the finish wave:**
+  - the flocks on a phone, which still fly just above the view: a band that follows the view's top would fix it;
+  - the Galleon Bastion's kit (a proven one-line `base_collapse.py` change);
+  - the Rose Keep's and Windmill Redoubt's kits, which keep their shipped look;
+  - the Star Leviathan's fold lips;
+  - the Ion Ranger's and Pulse Trooper's attack_b, which has no up-aimed variant.
+- **The machine's locks changed (2026-12-08).** Screenshot-only capture batches take a `capture` lock that neither waits for nor blocks Blender (`S/bin/capture.sh`), because quiet-held captures had starved the Blender tracks for up to an hour. Timed runs keep the quiet lock.
+- **In the next release** (main-ipy06f, under review):
+  - all of world wave B (Medieval and Gunpowder: 32 items and five scenes);
+  - world wave C (Industrial and Modern), in progress;
+  - RUNTIME's job 2: no stand-in flash at a slow opening; the scene's layers and the HUD cards' stills ask at high priority; VS warms the HUD cards first.
