@@ -724,3 +724,14 @@ What I could not check for item 1:
   measured. Reduce motion's lean timings (190 ms) and the e2e specs were not rerun (RUNTIME's run of 36 passed; the
   orchestrator's full suite on 08245ba passed).
 
+
+## Job 3, item 2: world wave B, milestone 1 (the Keep, the Crossbow Nest, the Pitch Cauldron, the Shield Barricade)
+
+Waiting for the orchestrator's word that milestone 1 is merged (WORLD-B was re-rendering the Keep's string course at
+13:45 UTC). Prepared meanwhile:
+- `look_world.py --ref 9183c2c` on the four sheets as installed in `main-ipy06f` 9d9101d: no failure; the Keep 0.92 of
+  its shipped pixels, team visible 13.3% (13.0), orange 0.13 / 1.74 (live 0.22 / 2.15); the Crossbow Nest 0.90 of its
+  pixels, colour rule 0%, team 10.1% (9.0); the Pitch Cauldron 0.95, colour rule 5.4%, team 12.5% (8.6); the
+  Barricade 0.96 (HD 0.95), team 54.3% (52.5). To be rerun on the merged milestone.
+- Sheet boards at game scale (`S/review/j3/m1/boards/sheet_*.png`), the battle scenarios (`scen-m1.json`) and the live
+  side of the battle captures (running under `capture.sh`).
