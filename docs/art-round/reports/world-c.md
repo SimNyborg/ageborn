@@ -8,6 +8,8 @@
 ## Job 2 state (read this first after a restart; job 2 is in the "Job 2" section at the end)
 
 - **Brief:** `docs/art-round/world-c2.md` (the forts and bases at game scale, with wave B's review lessons).
+- **Status:** job 2 is done and waiting for REVIEW's gate of wave C (job 5). Evidence and scores are in the Job 2
+  section: by my count the wave goes 3.46 -> 3.49 (the forts 3.36 -> 3.45, the bases 3.49 -> 3.54).
 - **Installed (milestones 1 and 2):** all twelve forts (`forts_industrial.py`, `forts_modern.py`, helpers at the end of
   `kit_wc.py`), the Foundry's and the Bunker's light split (`base_industrial.py`, `base_modern.py`), and the Steam
   Hammer's A-frame split (`turrets_industrial.py`). Renders: the forts from `S/world-c/render/p5` (the Tesla Pylon from
@@ -19,8 +21,8 @@
   `fview.py` forts at game scale on a battle-like background, before | now | renders, the flag drawn behind the body as
   `atlasFortView` does; `native.py` one fort at the HD sheet's density; `bview.py` a base at game scale). Install with
   `S/world-c/tools/wci.py <render dir> ITEM...` (only items whose checks passed).
-- **Next:** captures on the same seeds, before (9183c2c) and after (`cap_j2.battle` and `cap_j2.screens` in
-  `S/world-c/`, run with `S/world-c/tools/cap.sh j2` inside `capture.sh`), boards, scores, the report.
+- **Evidence:** captures with `S/world-c/tools/cap.sh j2` inside `capture.sh` (lists `cap_j2.battle` and
+  `cap_j2.screens` in `S/world-c/`), boards in `S/world-c/boards/j2/`, scores with `S/world-c/j2/tools/scores_j2.py`.
 
 ## State of job 1 (world wave C)
 
@@ -605,3 +607,100 @@ JSON is unchanged.
 
 Boards: `S/world-c/j2/look/b7.png` (both bases, before | after, at game scale), `b6_ind_crop.png`,
 `b6_mod_crop.png` (x2 crops of the faces at `p6`), `t7_sh.png` (the Steam Hammer before | job 1 | job 2, x3).
+
+### Evidence (before = 9183c2c, after = this branch, the same seeds)
+
+Captured with `S/world-c/tools/cap.sh j2` inside `capture.sh`: the battle scenarios of
+`tools/art/scenarios/wc-world.json` and the Customize screens of `wc-world-screens.json`, on the same seeds as job 1.
+The before tree is `S/world-c/before` (9183c2c). The after tree is a snapshot of this branch, `S/world-c/after_j2`.
+
+| Batch | UTC | What |
+|---|---|---|
+| 1 | 19:53-20:06 | before and after (20d0088): 15 battle scenarios (the forts in the rest scenes, the bases empty and in battle, phone and desktop) and Customize's Bases page for both ages, phone and desktop |
+| 2 | 20:10-20:12 | the after side again for the three scenarios that show the Rail Barricade, with its final sheet (7d46120); otherwise the snapshot already matched 7d46120 |
+
+Boards in `S/world-c/boards/j2/` (before on the left, after on the right):
+- `in_rest_phone_crop.png`, `md_rest_phone_crop.png`, `md_world_phone_crop.png`: the forts in a phone battle, x2.
+- `*_desktop_stills_crop.png`, with tighter `*_forts.png` (x2) and `*_trap.png` (x4): the forts and the traps on the
+  desktop. `md_rest2_desktop_stills_depot.png`: the Rifle Depot over four frames (its levy stands in front of it from
+  the second).
+- `in_world_phone_base.png`, `md_world_phone_base.png`, `*_empty_*_base.png`, `in_world_desktop_stills_base.png`: the
+  bases with their turrets.
+- `bases_*.png`: Customize. The other files are the full pairboards (every frame).
+- From the sheets: `S/world-c/j2/look/all_1x.png` (the twelve forts at 1x, job 1 above job 2) and
+  `crumble_industrial.png`, `crumble_modern.png` (each base's body frames 00-03, job 1 above job 2).
+
+What the captures show:
+- **The forts.** On the phone the Recruiting Depot's lit gable roof reads first. The Sniper Nest's hessian screen, the
+  Sandbag Bunker's dark loophole plate and the Rail Barricade's lit upper sleepers read too. The light splits read as a
+  lit top and near end over a darker foot, where job 1 showed one dark value. The three traps read apart: the Tripwire
+  Charge's dark tin, the Minefield's row of pale plates and the Wire Snare's pale coil. The small shapes still need x2:
+  the Tripwire's burst, the Trench Parapet's sign and the Tesla Pylon's bolt.
+- **The bases.** The Foundry's hall reads lit at the upper left and darker toward the dado, with the downpipe at the
+  seam, and its chimney is cel-shaded. The Bunker's glacis steps from a lit left bay to darker right bays. On the phone
+  the Bunker's turrets cover most of the casemate, so the glacis carries the split.
+- **The contracts in battle.** The turrets sit on their mounts on both bases. The flags, lights and smoke are as
+  before. Every fort stands on its pad, and the camps' levies, the flags' wave and the trap frames play as before. The
+  crumble stages on the sheets are job 1's with the new paint: the downpipe, the lit bays and the mast's lit legs follow
+  their parts through stages 1-3, and the mast falls with its lit front. The collapse kits and the skins did not change.
+- **Customize.** The stage draws both standard bases from their sheets, with their flags and two idle turrets. The tiles
+  did not change (the thumbnail atlas holds only the skins).
+
+### Scores (job 2)
+
+Mine, at game scale in battle (the boards above), cross-checked on the sheets. Before = 9183c2c; job 1 = job 1's count.
+MOT is unchanged where the motion did not change. Only the 15 changed items are listed; the other 22 keep job 1's
+scores. Script: `S/world-c/j2/tools/scores_j2.py`.
+
+| Group | Item | Before (mean) | Job 1: SS MAT SHD OUT READ MOT (mean) | Job 2 (mean) | What reads, what holds it back |
+|---|---|---|---|---|---|
+| Base | Foundry (Industrial) | 3.00 | 3.6 3.4 3.6 3.6 3.7 3.2 (3.52) | 3.6 3.5 3.7 3.6 3.8 3.2 (3.57) | held to 3.8 in spirit (art columns 3.65). The hall face from a lit upper left to a dark lower right, a downpipe at the seam, the chimney cel-shaded: the split reads on the phone. Holds back: the brick's tone groups are broad, the silhouette as job 1; MOT |
+| Turret | Steam Hammer | 3.10 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | 3.5 3.4 3.6 3.5 3.5 3.4 (3.48) | the A-frame's front legs lit over its dark back legs: a small step at 1x (the frame still reads dark) |
+| Fort | Trench Parapet | 2.93 | 3.6 3.5 3.4 3.4 3.5 3.2 (3.43) | 3.6 3.6 3.6 3.4 3.6 3.2 (3.50) | starter wall. The planks lit at the near end over stained feet; the cream trench sign reads as a small pale board at 1x |
+| Fort | Sniper Nest | 2.88 | 3.5 3.4 3.4 3.4 3.4 3.0 (3.35) | 3.7 3.6 3.6 3.4 3.6 3.1 (3.50) | the hessian screen (21 x 11 lu) reads pale on the dark lattice on the phone; the lattice's lit front; torn at 33% |
+| Fort | Recruiting Depot | 3.03 | 3.7 3.5 3.5 3.4 3.7 3.1 (3.48) | 3.7 3.6 3.7 3.4 3.8 3.1 (3.55) | the lit gable roof (it shipped as a V with a dark underside) reads first among the forts; the brick split; pale crates |
+| Fort | Tripwire Charge | 2.87 | 3.3 3.4 3.4 3.3 3.3 3.0 (3.28) | 3.5 3.5 3.5 3.3 3.5 3.0 (3.38) | the dark tin on the pale pad reads at 1x; its cream burst (5.4 lu) only at x2 |
+| Fort | Rail Barricade | 3.03 | 3.5 3.5 3.5 3.4 3.4 3.0 (3.38) | 3.5 3.6 3.6 3.4 3.6 3.0 (3.45) | the sleepers from a lit top to a dark foot; the pale ballast heap at the crib's foot |
+| Fort | Tesla Pylon | 3.15 | 3.4 3.4 3.5 3.4 3.5 3.2 (3.40) | 3.5 3.5 3.6 3.4 3.6 3.2 (3.47) | the lattice's lit front; the pale warning diamond reads at the foot |
+| Base | Bunker (Modern) | 2.95 | 3.5 3.4 3.6 3.5 3.6 3.2 (3.47) | 3.5 3.5 3.7 3.5 3.7 3.2 (3.52) | held to 3.8 in spirit (art columns 3.60). The glacis and casemate in a lit left bay over darker right bays, the mast's front lit. Holds back: the concrete's lifts keep their own lit tops and grooves, so the bays read as a step, not a turn of the form; MOT |
+| Fort | Sandbag Bunker | 3.03 | 3.5 3.5 3.5 3.4 3.4 3.2 (3.42) | 3.6 3.6 3.6 3.4 3.6 3.2 (3.50) | starter wall. The bags from a lit top to a shadowed foot; the dark loophole plate with the barrel reads |
+| Fort | Pillbox | 3.03 | 3.5 3.5 3.5 3.4 3.4 3.0 (3.38) | 3.6 3.5 3.5 3.4 3.6 3.0 (3.43) | the dark observation slit on its lit sill; the drum's split is the toon light's own |
+| Fort | Forward Base | 2.97 | 3.5 3.5 3.5 3.4 3.4 3.0 (3.38) | 3.6 3.6 3.6 3.4 3.5 3.0 (3.45) | the shell's darker near band; the olive and team drums at the bag row's end |
+| Fort | Minefield | 2.72 | 3.3 3.4 3.3 3.3 3.3 3.0 (3.27) | 3.4 3.5 3.4 3.3 3.5 3.0 (3.35) | a row of pale mine plates in dark rings; at 1x a row of pale dots |
+| Fort | Rifle Depot | 2.87 | 3.4 3.4 3.4 3.3 3.3 3.0 (3.30) | 3.6 3.5 3.7 3.3 3.6 3.0 (3.45) | the tent's lit left half against its shadow half; the cream target on its stake |
+| Fort | Wire Snare | 2.78 | 3.3 3.4 3.3 3.3 3.2 3.0 (3.25) | 3.4 3.5 3.4 3.3 3.5 3.0 (3.35) | the pale steel coil reads on the dark ground |
+
+**Means.**
+- The wave, 37 items: **3.07 -> 3.46 (job 1) -> 3.49 (job 2)**.
+- By group: the bases 2.97 -> 3.49 -> 3.54; the turrets 3.09 -> 3.52 -> 3.53; the forts 2.94 -> 3.36 -> 3.45 (the
+  walls, towers and camps 3.48, the three traps 3.36). The skins (3.55) and the scenes (3.42) are as in job 1.
+- Column means after job 2: SS 3.57, MAT 3.49, SHD 3.56, OUT 3.46, READ 3.59, MOT 3.29.
+
+**The gate (audit 7.4), by my count.**
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is 3.3, the OUT of the traps and the Rifle
+  Depot).
+- The wave's mean at least 3.5: **not met: 3.49**, 0.33 item-points short over 37 items.
+- The bases and the starter turrets held to 3.8 in spirit: the Foundry (3.57, art columns 3.65) is close; the Bunker
+  (3.52, art columns 3.60) is not. The starters are as in job 1 (Gatling Gun 3.63, Mortar Pit 3.52, MG Nest 3.52, Flak
+  Gun 3.57).
+- **Against the reviewer's scale:** on wave B, the reviewer's count ran 0.10 under the track's own on the forts (0.15-0.18
+  on the traps) and within 0.05 elsewhere. If wave C's forts sit the same way, the wave is about 3.46 by the reviewer's
+  scale.
+
+**What holds the wave under 3.5.**
+- The forts (12 items, 3.45), most of all the three traps (3.36). A trap spans 20-40 device px in battle, so its one
+  bold sign gives one value step, and its smaller shapes need x2. Their MOT is the shipped trigger frames (3.0).
+- The forts' OUT (the v4 line, 3.3-3.4) and MOT (the shipped stages, 3.0-3.2) keep their means under their art
+  columns.
+- Outside this job: the scenes (3.42) and MOT across the wave (3.29). Job 1's levers still apply: the HD sheets in
+  battle on 2x screens, a fort hit reaction, and the scenes' far strips.
+
+### Milestones and commits (job 2)
+
+| Milestone | Commit | What |
+|---|---|---|
+| WIP backup | 0c4cfe8 | the forts' and bases' game-scale pass in the scripts |
+| Milestones 1 and 2 | 16c9892 | all twelve forts, both bases and the Steam Hammer installed; `look_world` green on all 27 sheets |
+| Merge | 20d0088 | `main-ipy06f` 4b39f87 into `world-c` |
+| Rail Barricade | 7d46120 | its sleepers further apart in tone; the report's forts, bases and checks |
+| Report | this commit | the evidence and the scores |
