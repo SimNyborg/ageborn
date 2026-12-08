@@ -19,7 +19,6 @@ Treasury: powder kegs (1), crates and a cannonball pyramid (2), a gold chest (3)
 import math
 import random
 
-from ageborn_art import face as F
 from ageborn_art import kit_gunpowder as KG
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
@@ -74,14 +73,16 @@ SG = (-128.0, 36.0)                  # signal tower (dome)
 
 # world wave B (the detail standard): the bastions laid in ashlar on their batter (uneven courses 8-10 lu, blocks of
 # 10-18 lu, staggered joints), quoins at the salient corners, a round cordon under each parapet (a lit roll over its
-# shadow), splayed embrasures, a sentry box on the lower bastion's salient, the gate's voussoirs in two tones; plain
-# turret boxes; the dome and the banner in two tones
+# shadow), splayed embrasures, a sentry box on the lower bastion's salient, the gate's voussoirs in two tones; calm,
+# not plain, where the mounts are (soft joints in the turret boxes, the round bastion tower in large curved blocks at
+# low contrast: the milestone 1 review's S2-2 rule); the dome and the banner in two tones, the anchor flat on the cloth
 JOINT = "#7D7060"
 CHIP = "#DCD0B6"
 # (milestone 1 review, S2-2's rule for the Star Fort: calm, not plain, where the mounts are: inside the turret boxes
 # the same joints a soft value step under the stone instead of nothing)
 JOINT_SOFT = "#A69A80"      # on the sandstone (SAND), about 17 levels under it
 JOINT_SOFT_LT = "#B8AA8E"   # on the cavalier's lighter stone (SAND_LT)
+BT_TONES = ("#C3B495", "#BAAB8D", "#CDBE9F")   # the bastion tower's blocks round its SAND_LT skin (lit side lighter)
 TIERS = [((-82, 14, 25), (80, 52, 25)), ((-96, 22, 80), (58, 42, 30))]
 TAPER = 0.86
 
@@ -293,6 +294,15 @@ def build(rig, M):
         cyl(g, (bx, by, z - 2.5), (bx, by, z + 2.5), br + 4.4 - z * 0.022, bevel=0.8, segs=28)
     cyl(g, (bx, by, bh - 6), (bx, by, bh), br + 2.2, bevel=0.8, segs=28)
     rig.part("body", g, SAND_DK)
+    # (milestone 1 review, S2-2's rule for the Star Fort: the tower carries the third mount, so where it was a plain
+    # skin it takes the fort's own masonry at low contrast, large curved blocks of 15-20 lu in courses of 11-12 lu
+    # between the bands, value steps of about 8-12 levels and no dark joints: an empty mount shows a built tower)
+    courses = []
+    for z0, z1 in ((3.0, 45.5), (50.5, 117.5), (122.5, bh - 6.0)):
+        n = max(1, round((z1 - z0) / 12.0))
+        courses += [(z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n, 4) for k in range(n)]
+    KB.tower_blocks(rig, "body", bx, by, lambda zz: br + 4.0 - 4.0 * zz / bh, courses, BT_TONES, a0=1.0, a1=2.0,
+                    gap=0.12, proud=0.14, seed=31, tone_of=lambda ci, k: 2 if k <= 0 else ((ci + k) % 2), bevel=0.12)
     for z in (84, 150):
         g = Geo()
         box(g, (bx + 4, by - br - 1.5, z), (2.2, 2, 6), p=4, cuts=2)
@@ -337,7 +347,7 @@ def build(rig, M):
     rig.part("body", g, IRON, finish="metal", outline=0.3)
     # long team banner on the upper tier
     ban = Geo().slab([(-148, 104), (-128, 104), (-128, 58), (-138, 50), (-148, 58)], -21.5, 1.6)
-    bf = F.Face(rig, "banner", [ban])
+    bf = KB.flat_face(rig, "banner", [ban])         # (the anchor flat on the cloth)
     rig.part("banner", ban, team=True)
     g = Geo().slab([(-148, 62), (-128, 62), (-128, 58), (-138, 50), (-148, 58)], -22.6, 0.6)
     rig.part("banner", g, CREAM, outline=0.4)          # cream hem

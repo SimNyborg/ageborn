@@ -160,14 +160,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 1474,
-   "far.webp": 20016,
-   "layers.json": 2211,
+   "back.webp": 7028,
+   "far.webp": 21666,
+   "layers.json": 2208,
    "mid.webp": 32544,
-   "props.webp": 6292,
-   "thumb.webp": 3392
+   "props.webp": 6222,
+   "thumb.webp": 4334
   },
-  "total": 65929
+  "total": 74002
  },
  "gunpowder.treasure_cove": {
   "rule": {
@@ -179,12 +179,12 @@
   "sizes": {
    "back.webp": 5114,
    "far.webp": 22498,
-   "layers.json": 2304,
+   "layers.json": 2129,
    "mid.webp": 46770,
-   "props.webp": 14160,
-   "thumb.webp": 4828
+   "props.webp": 13906,
+   "thumb.webp": 4840
   },
-  "total": 95674
+  "total": 95257
  },
  "gunpowder.windmill_polder": {
   "rule": {
@@ -263,13 +263,13 @@
   },
   "sizes": {
    "back.webp": 2682,
-   "far.webp": 29194,
-   "layers.json": 2731,
+   "far.webp": 29308,
+   "layers.json": 2723,
    "mid.webp": 45732,
-   "props.webp": 14294,
-   "thumb.webp": 4436
+   "props.webp": 14304,
+   "thumb.webp": 4500
   },
-  "total": 99069
+  "total": 99249
  },
  "medieval.harbour_town": {
   "rule": {
@@ -281,12 +281,12 @@
   "sizes": {
    "back.webp": 3230,
    "far.webp": 21548,
-   "layers.json": 2248,
+   "layers.json": 2245,
    "mid.webp": 39826,
-   "props.webp": 13532,
-   "thumb.webp": 4038
+   "props.webp": 13420,
+   "thumb.webp": 4070
   },
-  "total": 84422
+  "total": 84339
  },
  "medieval.misty_moor": {
   "rule": {
@@ -298,12 +298,12 @@
   "sizes": {
    "back.webp": 3426,
    "far.webp": 23150,
-   "layers.json": 2036,
+   "layers.json": 1913,
    "mid.webp": 31666,
-   "props.webp": 5374,
-   "thumb.webp": 4008
+   "props.webp": 5216,
+   "thumb.webp": 4012
   },
-  "total": 69660
+  "total": 69383
  },
  "modern.classic": {
   "rule": {

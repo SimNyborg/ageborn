@@ -323,7 +323,8 @@ def build(rig, M):
     ban = Geo().slab([(bx - 13, 234), (bx + 13, 234), (bx + 13, 140), (bx, 129), (bx - 13, 140)], FY - 3.0, 1.6)
     from ageborn_art import face as F
     from ageborn_art import kit_medieval as K
-    bf = F.Face(rig, "banner", [ban])
+    from world import kit_wb as KB
+    bf = KB.flat_face(rig, "banner", [ban])         # (the rose and the chevron flat on the cloth)
     rig.part("banner", ban, team=True)
     g = Geo().capsule((bx - 15, FY - 3.6, 235), (bx + 15, FY - 3.6, 235), 1.4)
     rig.part("body", g, GOLD, finish="metal", outline=0.5)
