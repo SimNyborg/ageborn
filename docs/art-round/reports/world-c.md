@@ -7,24 +7,25 @@
 
 ## State (read this first after a restart)
 
-- **Milestone 1** (the Industrial base, the Gatling Gun, the Mortar Pit, the Trench Parapet): installed, checks green,
-  merged with `main-ipy06f` 3ebbf1e; for the reviewer. Its before/after captures run from `S/world-c/after_m1` (a copy
-  of the tree at the milestone, so work can go on in the worktree).
-- **The roll-out** is in the scripts: the rest of Industrial (`t5`: Boiler Mortar, Tesla Tower, Rivet Spitter, Steam
-  Hammer; `f5`: the five forts), Modern (`mo1`: the Bunker, MG Nest, Flak Gun, Sandbag Bunker; `mo2`: the other four
-  turrets and five forts), the six skins (`sk1`, with targeted fixes: the Copper Foundry's pill ashlar, the Rail Depot's
-  and Clocktower Works' course stripes and quoins, the jungle and arctic formwork seams, the desert tower's render
-  patches), the scenes (`sc1`). Queued in order through `S/world-c/tools/chain1.sh`-`chain3.sh`; none installed yet.
-- **Shared files:** the skins' kits need `WC_KIT_KINDS` in `base_collapse.py` (the exact diff:
-  `S/world-c/wc_kit_kinds.diff`, sent to the orchestrator for approval; renders test it from a snapshot overlay,
-  `BC_NEW=... run.sh`, never in the worktree).
+- **Installed and merged** (`main-ipy06f` 6daa9c7 holds everything to 5df8af9): milestone 1 (the Foundry, the Gatling
+  Gun, the Mortar Pit, the Trench Parapet), milestone 2 (the rest of Industrial), milestone 3 (Modern), milestone 4
+  (the six skins), milestone 5 (the scenes).
+- **Approved by the orchestrator (2026-12-08) and committed:** `WC_KIT_KINDS` in `base_collapse.py` with the five kits
+  and the rebuilt skin thumbnail atlas (212f569), the forts' second pass (a5526cb), after a fast-forward of `world-c`
+  to `main-ipy06f` a089979.
+- **Evidence:** before = the 9183c2c export (`S/world-c/before`, port 8177), after = a snapshot of this branch
+  (`S/world-c/after_fin` at a5526cb, port 8176), the same seeds, through `S/bin/capture.sh`. Boards:
+  `S/world-c/m1/boards/` (milestone 1), `S/world-c/boards/ro1/` (Industrial's other turrets and forts, Modern's base,
+  turrets and forts; the forts there are the first pass), `S/world-c/boards/fin/` (the scenes, the skins on Customize,
+  the forts after their second pass, whose before frames are roll-out 1's). Sheet boards in `S/world-c/boards/`.
+- **Scores:** the full table below (3.07 -> 3.46 over 37 items by my count; the mean 3.5 not met).
 - **Tools (scratch, not committed):** `S/world-c/tools/run.sh <name> ITEM...` snapshots `art/blender` to
   `S/world-c/snap/<name>` and renders the items through `S/bin/blender_run.sh WORLD-C` with `wcb.py` (a copy of
   WORLD-A's `wbatch.py` with forts and kits: look checks against the live export, a failure per item recorded in
-  `batch.json`, never installs); `wci.py` installs an item that passed (turret, base, skin, kit, fort with its card
-  stills); `before.py` (the game-scale metrics of shipped sheets), `scene.py` (a base at game scale with turrets on
-  its mounts), `vi.py` (an item before above after, x3), `teamframes.py`, `teammask.py` (where a frame's team went),
-  `rulepix.py`, `gview.py`, `unitview.py`.
+  `batch.json`, never installs; `BC_NEW=<file>` overlays a proposed `base_collapse.py` on the snapshot only); `wci.py`
+  installs an item that passed (turret, base, skin, kit, fort with its card stills); `cap.sh` (the before/after
+  captures, 8176/8177), `pairboard.py`, `fortgrid.py` (every fort before above after at game scale), `before.py`,
+  `scene.py`, `vi.py`, `teamframes.py`, `teammask.py`, `rulepix.py`, `gview.py`, `unitview.py`.
 - **Locks held:** none between runs (Blender through `blender_run.sh WORLD-C`, one slot).
 
 ## Scope and order
@@ -253,12 +254,18 @@ All six pass `look_world` (team within the bases' tolerances, orange, pixels); e
 The Clocktower Works' micro fell (3.28 to 2.76): its shipped quoins, course lines and single bricks were all small
 gradients; the reviewer judges it by the rubric (calm, not plain).
 
-**Kits** (`base_collapse.WC_KIT_KINDS`, the exact diff at `S/world-c/wc_kit_kinds.diff`, waiting for the
-orchestrator's approval; rendered from a snapshot overlay only): the Rail Depot's, Clocktower Works', Desert
-Bunker's, Jungle Outpost's and Arctic Radar Station's kits pass (pixels 0.88-0.95); the Copper Foundry's keeps its
-shipped look (lifted, its polished copper piece rose 5.7 points over the colour rule's share). Proof that the other
-kits are untouched: the Mossy Den's (wave A) and the Rose Keep's (wave B) kits render byte for byte identical with and
-without the change, PNG and JSON (`S/world-c/render/kp0` and `kp1`).
+**Kits** (`base_collapse.WC_KIT_KINDS`, approved by the orchestrator and applied on `main-ipy06f` a089979's file in
+212f569): the Rail Depot's, Clocktower Works', Desert Bunker's, Jungle Outpost's and Arctic Radar Station's kits take the
+world opt-in with their material kinds and pass `look_world` (sheet pixels 0.88-0.95 of the shipped kits; the colour
+rule within the shipped frames'); the Copper Foundry's keeps its shipped look (lifted, its polished copper piece rose
+5.7 points over the colour rule's share). Proof that the other kits are untouched: the merged file rendered without and
+with the change (`S/world-c/render/kq0`, `kq1`) gives the Mossy Den's (wave A) and the Rose Keep's (wave B) kits byte
+for byte identical, PNG and JSON, 1x and HD.
+
+**Thumbnails** (212f569): `public/art/bases/skins/thumbs.webp` rebuilt with `base_thumbs.py` after WORLD-B's atlas
+(f94d686), from the installed skins and the classic scenes' thumbnails (the Modern skins stand on the new Modern classic
+thumbnail): 24 cells at one quality (80), 65,948 B of the 70 KB budget (WORLD-B's was 65,692 B); `thumbs.json`
+unchanged. Preview: `S/world-c/thumbs/thumbs-2x.png`.
 
 ## Milestone 5: the scenes
 
@@ -278,35 +285,138 @@ byte for byte. The renders are deterministic: every layer I did not touch came o
 
 | Scene | Total (KB of 110) | far / mid / back / props / thumb (KB) | Colour rule |
 |---|---|---|---|
-| Viaduct Gorge | 96.3 | 31.9 / 45.7 / 7.2 / 4.0 / 5.7 | 0.03% |
+| Viaduct Gorge | 96.3 | 31.9 / 45.7 / 7.2 / 4.0 / 5.7 | 0.01% mid, 1.44% thumbnail (both as shipped) |
 | Zeppelin Docks | 73.6 | 32.2 / 28.0 / 4.4 / 2.5 / 4.7 | 0 |
 | Modern classic | 93.9 | 36.5 / 43.4 / 3.3 / 3.2 / 4.9 | 0 |
-| Desert Airbase | (re-rendering: fewer, softer flutes) | | |
+| Desert Airbase | 87.6 | 24.5 / 45.1 / 5.4 / 5.2 / 4.7 | 0 |
 | Monsoon River | 99.6 | 35.1 / 46.4 / 4.0 / 5.6 / 6.4 | 0 |
 
 No frame-time run: the scenes keep their layer count and their props' frame count, the strips are pre-rendered
 images, and only the birds' atlas frames changed.
 
+## The forts' second pass (approved 2026-12-08, a5526cb)
+
+The roll-out left the forts the weakest group (2.94 -> 3.31 by my count): at game scale they are 50-100 px, and the
+first pass's shading, kinds and two-tone team read only at x2. The second pass adds what reads at 1x, in the order the
+orchestrator approved (`kit_wc`: `weeds_geo`, `stones_geo`, `spill_geo`, `heap_geo`, `splinters_geo`):
+
+- **Weeds and stones at the foot** (wave A's forts carry them in their banks): three-bladed tufts of the world's fort
+  grass, fanned across the screen, a green accent on the brown bank; stones where the bank has room. On eleven forts.
+- **The stages add breaks, not only falls** (WORLD-B's Shield Barricade lesson): the Trench Parapet's fallen planks each
+  leave a snapped stump with a fresh-split top, and a split bag of the slumped course runs sand down the grey sheet into a
+  heap that stays; the Sandbag Bunker's split bag runs sand down the courses at 66% and 33% into a heap that stays; the
+  Recruiting Depot's window is broken at 33% (dark, with pale shards).
+- **A bold readable shape where the budgets allow:** the Trench Parapet's gas-alarm gong (a brass shell case on an iron
+  arm at the near end, light on the dark timber); the Recruiting Depot's office sign on the ridge (team, a team-dark
+  frame, cream lettering: it reads at once against the dark slate); the Sniper Nest's two pale ammunition crates at the
+  foot, each with a team stencil panel.
+
+**What the budgets taught.** Team share is a fraction of the silhouette, so everything added outside team lowers it:
+the weeds alone cost the Wire Snare 0.8 points of visible team share, stones cost the Sniper Nest's body frame 0.5, and
+a cream sign cost the Recruiting Depot 0.3. Each was paid with team area (the Sniper Nest's crate panels, the depot's
+sign in team, the Wire Snare's bags a little plumper). The Tesla Pylon has no headroom (its stones and weeds widened the
+sprite 3.2 lu past the contract and cost the stage-2 frame 1.6 points): it stays as in the first pass, re-rendered byte
+for byte identical. A cable drum for the Wire Snare was tried three ways and dropped: pale, it cost team share;
+team-painted by the pickets, its team pixels widened the team frames and the packer chose a sheet 8% larger;
+team-painted in front of the bags, it read as one more blue blob beside them.
+
+**Checks** (all green against 9183c2c; new / shipped; the HD sheet's game-scale rest metrics flat / micro / edge /
+highlight; runs `S/world-c/render/f2a`-`f2d`, boards `S/world-c/boards/f2_ind.png`, `f2_mod.png` (every fort before
+above after at game scale, x3), `f2a_tp.png`, `f2a_sb.png`, `f2c_rd.png` (the stages)):
+
+| Fort | Sheet px (1x / HD) | Worst team drop | Visible team % | Rest metrics (shipped) |
+|---|---|---|---|---|
+| Trench Parapet | 0.877 / 0.844 | 0.24 | 12.28 / 12.29 (tolerance 0.3) | 0.122 / 5.21 / 0.589 / 0.059 (0.279 / 3.91 / 0.460 / 0.024) |
+| Sniper Nest | 0.992 / 0.965 | 0.21 | 25.15 / 24.47 | 0.168 / 4.58 / 0.575 / 0.067 (0.358 / 3.14 / 0.431 / 0.024) |
+| Recruiting Depot | 0.944 / 0.955 | 0.33 | 18.34 / 13.65 | 0.102 / 5.34 / 0.645 / 0.107 (0.231 / 4.32 / 0.548 / 0.050) |
+| Tripwire Charge | 1.000 / 0.982 | 0.01 | 14.13 / 13.53 | 0.118 / 5.82 / 0.680 / 0.106 (0.349 / 3.08 / 0.443 / 0.031) |
+| Rail Barricade | 0.842 / 0.899 | 0.16 | 8.68 / 8.75 (tolerance 0.3) | 0.103 / 5.32 / 0.662 / 0.106 (0.237 / 4.02 / 0.534 / 0.058) |
+| Tesla Pylon | unchanged | | | |
+| Sandbag Bunker | 0.831 / 0.836 | 0.00 | 17.50 / 16.39 | 0.133 / 4.87 / 0.605 / 0.086 (0.249 / 3.82 / 0.514 / 0.052) |
+| Pillbox | 0.906 / 0.918 | 0.06 | 16.74 / 16.40 | 0.135 / 5.03 / 0.620 / 0.083 (0.262 / 3.89 / 0.487 / 0.036) |
+| Forward Base | 0.854 / 0.933 | 0.00 | 19.97 / 19.73 | 0.145 / 4.87 / 0.649 / 0.108 (0.314 / 3.41 / 0.480 / 0.040) |
+| Minefield | 1.000 / 0.881 | 0.00 | 23.98 / 16.03 | 0.218 / 4.29 / 0.506 / 0.083 (0.488 / 1.95 / 0.304 / 0.024) |
+| Rifle Depot | 0.955 / 0.918 | 0.30 | 18.85 / 19.06 (tolerance 0.3) | 0.214 / 3.92 / 0.539 / 0.084 (0.364 / 2.89 / 0.419 / 0.035) |
+| Wire Snare | 1.000 / 0.875 | 0.00 | 31.42 / 30.28 | 0.160 / 5.10 / 0.605 / 0.103 (0.368 / 2.59 / 0.376 / 0.030) |
+
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
-Before = 9183c2c, after = this branch. Milestone 1 is scored at game scale on my own boards (the item composed on
-its mount or base at the game's 1.025 / 1.23 px per lu, x3 crops, every clip and the crumble stages:
-`S/world-c/boards/b3_*.png`, `v2_gatling.png`, `v4_mortar.png`, `v4_trench.png`). The battle captures on the
-phone and the desktop (`tools/art/scenarios/wc-world.json`, `in_*`) follow, and the scores are checked against them.
-MOT is unchanged where the item's motion did not change.
+Before = 9183c2c, after = this branch, by my count. Each item scored at game scale on its board (the item composed on
+its mount, base or ground at the game's px per lu, x3 crops, every clip and crumble stage: `S/world-c/boards/`) and
+checked in battle on the phone and the desktop (`tools/art/scenarios/wc-world.json` and `wc-world-screens.json`, the
+same seeds before and after; boards in `S/world-c/m1/boards/`, `S/world-c/boards/ro1/`, `S/world-c/boards/fin/`). MOT is
+unchanged where the item's motion did not change (the turrets' clips, the bases' and skins' crumble); the scenes' birds
+flap (fauna.bird_v), and a fort's MOT rises only where its stages now break.
 
 | Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | Note |
 |---|---|---|---|---|
-| Base | Foundry | 2.8 2.6 2.6 3.4 3.4 3.2 (3.00) | 3.6 3.4 3.6 3.6 3.7 3.2 (3.52) | held to 3.8 in spirit; see below |
+| Base | Foundry (Industrial) | 2.8 2.6 2.6 3.4 3.4 3.2 (3.00) | 3.6 3.4 3.6 3.6 3.7 3.2 (3.52) | held to 3.8 in spirit |
 | Turret | Gatling Gun | 3.2 3.0 3.0 3.4 3.4 3.4 (3.23) | 3.8 3.6 3.6 3.6 3.8 3.4 (3.63) | starter |
 | Turret | Mortar Pit | 2.8 2.6 2.8 3.2 2.8 3.2 (2.90) | 3.6 3.5 3.6 3.5 3.7 3.2 (3.52) | starter |
-| Fort | Trench Parapet | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | starter wall |
+| Turret | Boiler Mortar | 3.0 2.8 2.9 3.3 3.2 3.4 (3.10) | 3.6 3.5 3.6 3.5 3.6 3.4 (3.53) |  |
+| Turret | Tesla Tower | 3.3 3.0 3.0 3.4 3.4 3.5 (3.27) | 3.6 3.5 3.6 3.5 3.6 3.5 (3.55) |  |
+| Turret | Rivet Spitter | 2.9 2.8 2.9 3.3 3.1 3.3 (3.05) | 3.6 3.5 3.6 3.5 3.6 3.3 (3.52) |  |
+| Turret | Steam Hammer | 3.0 2.8 2.9 3.3 3.2 3.4 (3.10) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) |  |
+| Fort | Trench Parapet | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.6 3.5 3.4 3.4 3.5 3.2 (3.43) | starter wall; second pass: the gong, weeds, snapped stumps and spilled sand in the stages |
+| Fort | Sniper Nest | 2.8 2.6 2.7 3.2 3.0 3.0 (2.88) | 3.5 3.4 3.4 3.4 3.4 3.0 (3.35) | second pass: the crates at the foot, weeds |
+| Fort | Recruiting Depot | 3.0 2.8 2.9 3.3 3.2 3.0 (3.03) | 3.7 3.5 3.5 3.4 3.7 3.1 (3.48) | second pass: the team sign on the ridge, the window broken at 33%, weeds |
+| Fort | Tripwire Charge | 2.8 2.6 2.7 3.1 3.0 3.0 (2.87) | 3.3 3.4 3.4 3.3 3.3 3.0 (3.28) | second pass: weeds |
+| Fort | Rail Barricade | 3.0 2.8 2.9 3.3 3.2 3.0 (3.03) | 3.5 3.5 3.5 3.4 3.4 3.0 (3.38) | second pass: stones, weeds |
+| Fort | Tesla Pylon | 3.1 2.9 3.0 3.4 3.3 3.2 (3.15) | 3.4 3.4 3.5 3.4 3.5 3.2 (3.40) | second pass: none (no width or team headroom) |
+| Base | Bunker (Modern) | 2.8 2.5 2.6 3.3 3.3 3.2 (2.95) | 3.5 3.4 3.6 3.5 3.6 3.2 (3.47) | held to 3.8 in spirit |
+| Turret | MG Nest | 3.0 2.8 2.9 3.3 3.2 3.3 (3.08) | 3.6 3.5 3.6 3.5 3.6 3.3 (3.52) | starter |
+| Turret | Flak Gun | 3.1 2.9 3.0 3.4 3.3 3.4 (3.18) | 3.7 3.5 3.6 3.5 3.7 3.4 (3.57) | starter |
+| Turret | Howitzer | 2.9 2.7 2.8 3.3 3.1 3.3 (3.02) | 3.6 3.5 3.6 3.5 3.6 3.3 (3.52) |  |
+| Turret | Searchlight Sniper | 3.0 2.8 2.9 3.3 3.2 3.3 (3.08) | 3.6 3.5 3.6 3.5 3.6 3.3 (3.52) |  |
+| Turret | Anti-Tank Gun | 2.9 2.7 2.8 3.3 3.1 3.3 (3.02) | 3.6 3.5 3.6 3.5 3.6 3.3 (3.52) |  |
+| Turret | Rocket Battery | 2.9 2.7 2.8 3.3 3.1 3.3 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.3 (3.45) |  |
+| Fort | Sandbag Bunker | 3.0 2.8 2.9 3.3 3.2 3.0 (3.03) | 3.5 3.5 3.5 3.4 3.4 3.2 (3.42) | starter wall; second pass: spilled sand in the stages, stones, weeds |
+| Fort | Pillbox | 3.0 2.8 2.9 3.3 3.2 3.0 (3.03) | 3.5 3.5 3.5 3.4 3.4 3.0 (3.38) | second pass: stones, weeds |
+| Fort | Forward Base | 2.9 2.7 2.8 3.3 3.1 3.0 (2.97) | 3.5 3.5 3.5 3.4 3.4 3.0 (3.38) | second pass: stones, weeds |
+| Fort | Minefield | 2.6 2.4 2.5 3.0 2.8 3.0 (2.72) | 3.3 3.4 3.3 3.3 3.3 3.0 (3.27) | second pass: weeds |
+| Fort | Rifle Depot | 2.8 2.6 2.7 3.1 3.0 3.0 (2.87) | 3.4 3.4 3.4 3.3 3.3 3.0 (3.30) | second pass: stones, weeds |
+| Fort | Wire Snare | 2.7 2.5 2.6 3.0 2.9 3.0 (2.78) | 3.3 3.4 3.3 3.3 3.2 3.0 (3.25) | second pass: weeds |
+| Base skin | Copper Foundry | 3.4 3.0 3.1 3.5 3.4 3.5 (3.32) | 3.7 3.6 3.6 3.6 3.7 3.5 (3.62) | its kit keeps the shipped look |
+| Base skin | Rail Depot | 3.4 3.0 3.1 3.5 3.4 3.5 (3.32) | 3.6 3.5 3.6 3.6 3.6 3.5 (3.57) |  |
+| Base skin | Clocktower Works | 3.3 2.9 3.0 3.4 3.3 3.5 (3.23) | 3.7 3.5 3.6 3.6 3.7 3.5 (3.60) |  |
+| Base skin | Desert Bunker | 3.2 2.9 3.0 3.4 3.3 3.4 (3.20) | 3.5 3.5 3.6 3.5 3.5 3.4 (3.50) |  |
+| Base skin | Jungle Outpost | 3.2 2.9 2.9 3.4 3.3 3.5 (3.20) | 3.5 3.5 3.6 3.5 3.5 3.5 (3.52) |  |
+| Base skin | Arctic Radar Station | 3.1 2.8 2.9 3.4 3.3 3.4 (3.15) | 3.5 3.4 3.6 3.5 3.5 3.4 (3.48) |  |
+| Scene | Viaduct Gorge | 3.4 3.3 3.3 3.4 3.5 3.0 (3.32) | 3.5 3.3 3.3 3.4 3.5 3.5 (3.42) | the gull-wing hawks |
+| Scene | Zeppelin Docks | 3.4 3.3 3.3 3.4 3.5 3.0 (3.32) | 3.5 3.3 3.3 3.4 3.5 3.5 (3.42) | the gull-wing gulls |
+| Scene | Modern classic | 3.0 3.0 2.8 3.2 3.0 3.0 (3.00) | 3.5 3.3 3.5 3.4 3.5 3.5 (3.45) | the skyline's depth bands, the birds |
+| Scene | Desert Airbase | 2.8 2.9 2.9 3.2 3.0 3.0 (2.97) | 3.4 3.4 3.4 3.4 3.4 3.5 (3.42) | the mesas, the birds |
+| Scene | Monsoon River | 3.4 3.3 3.3 3.4 3.4 3.0 (3.30) | 3.5 3.3 3.3 3.4 3.4 3.5 (3.40) | the birds |
 
-Milestone 1: mean 3.02 before, 3.50 after; no item under 3 in SS, MAT, SHD, OUT or READ. What holds the Foundry and
-the starter turrets under 3.8: the Foundry's brick reads in broad tone groups with no fine breakup and its turret
-boxes are calm (wave A's rule), so on Home and in Customize the empty base is quieter than the Keep's ashlar; the
-Mortar Pit's crew figure is the shipped one (a large soft shape that the pit's new detail sits around); the Trench
-Parapet's shapes are small at 1x (the loophole plate and the bank stones read only at x2).
+**The wave: 3.07 -> 3.46 over 37 items** (bases 2.97 -> 3.49, turrets 3.09 -> 3.52, forts 2.94 -> 3.36, base skins
+3.24 -> 3.55, scenes 3.18 -> 3.42). Column means after: SS 3.54, MAT 3.45, SHD 3.51, OUT 3.46, READ 3.52, MOT 3.28.
+
+**The gate (audit 7.4), by my count:**
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is the Wire Snare's READ, 3.2).
+- The wave's mean at least 3.5: **not met** (3.46; 1.5 item-mean points short over 37 items).
+- The base and the starter turrets of each age held to 3.8 in spirit: the Foundry 3.52, the Gatling Gun 3.63, the
+  Mortar Pit 3.52; the Bunker 3.47, the MG Nest 3.52, the Flak Gun 3.57. Every item is better than live. What holds
+  the bases under 3.8: their brick and concrete read in broad tone groups with no fine breakup and their turret boxes
+  are calm (wave A's rule), so on Home and in Customize an empty base is quieter than a detailed troop; their MOT is the
+  shipped crumble. The Mortar Pit's crew figure is the shipped one (a large soft shape the pit's new detail sits around).
+
+**What holds the wave under 3.5.**
+- *The forts* (12 of 37 items, 3.36): at game scale they are 50-100 px, so the first pass's shading, kinds and two-tone
+  team read only at x2, and their MOT is the shipped stage set (3.0; 3.1-3.2 where the second pass's stages now break).
+  Every addition outside team lowers their team share, so several have no room for more shapes (the Tesla Pylon, the
+  Wire Snare).
+- *MOT across the wave* (3.28): the turrets' clips, the bases' crumble and the forts' stages are the shipped motion;
+  this wave is presentation only and keeps every clip's timing.
+- *The scenes* (3.42): three of the five took only the gull-wing birds (the brief's scene notes).
+
+**What would close it** (outside this brief's contracts; the orchestrator's call):
+1. *HD sheets in battle on 2x screens* (WORLD-A's lever 1): a phone battle draws the 1x sheet about 1.5x up; the forts'
+   HD sheets already exist and are visibly crisper in the small shapes. About +0.05 on the wave (forts and turrets: SS,
+   OUT, READ).
+2. *A fort hit reaction* (a shake and a flash when struck, at runtime): MOT +0.2 to +0.3 on all twelve forts, about
+   +0.02 on the wave.
+3. *A second pass on the scenes' far and mid strips* for Viaduct Gorge, Zeppelin Docks and Monsoon River (value steps
+   and landmarks as on Modern's classic): about +0.02.
 
 ## Milestones and commits
 
@@ -317,6 +427,15 @@ Parapet's shapes are small at 1x (the loophole plate and the bank stones read on
 | WIP backup | cfca476 | the six skins' opt-ins and targeted fixes, the scenes in the scripts |
 | Milestone 1 | e749a04 | the Foundry, the Gatling Gun, the Mortar Pit and the Trench Parapet installed, for the review |
 | WIP backup | b825030 | the roll-out's team fixes in the scripts |
+| WIP backup | bae2bce | the top rim's white and the finish highlight on small all-team shapes, the skins' second pass, the roll-out scenarios |
+| Milestone 2 | 164ecf4 | the rest of Industrial installed (four turrets, five forts) |
+| WIP backup | 7ce4a1a | the last Modern and skin fixes in the scripts |
+| Milestone 3 | 0c32f10 | Modern installed (the Bunker, six turrets, six forts) |
+| Milestone 4 | 1d15c82 | the six skins installed (their kits waiting for the approval of `WC_KIT_KINDS`) |
+| Milestone 5 | 5df8af9 | the five scenes installed |
+| Merge | (fast-forward) | `world-c` to `main-ipy06f` a089979, which holds 5df8af9 (f36393c) |
+| Milestone 4 completed | 212f569 | `WC_KIT_KINDS` (approved) and the five kits; the skin thumbnail atlas rebuilt |
+| Forts' second pass | a5526cb | weeds and stones at the foot, breaks in the stages, bold shapes; all twelve installed |
 
 ## Notes
 
