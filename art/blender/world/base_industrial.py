@@ -58,6 +58,13 @@ CREAM_BRICK = "#C9B79C"      # the window arches (polychrome brick, a Victorian 
 BRICK_PANEL = "#937269"      # the tower's recessed panels: about 9 levels under its pilasters (calm, not plain)
 BRICK_SPOT = "#9A7A71"       # a few bricks proud of the dado, a step lighter than it
 CHIM_DK = "#4E4442"          # the chimney's sooty crown
+# job 2 (game scale, after wave B's review: the Keep's light split): the hall face in tone groups by bay, the upper wall
+# of the left bay lit over the right bay's wall (the shipped brick), the dado darker under the right bay, so the face
+# runs from a lit upper left to a dark lower right, 14-26 levels a step; an iron downpipe at the seam (a dark vertical
+# accent, 2.6 lu, between the third and fourth windows, from a hopper head under the corbelled band to a shoe at the
+# plinth); the chimney's right half in shadow brick (a cel-shaded round stack)
+HALL_LIT = "#A4847C"          # about 26 levels over the hall's brick
+CHIM_SH = "#715753"          # the chimney's shadow half, about 17 levels under its brick
 
 DEPTHS = [-40, -24, -40, -24]
 HALL = (-92.0, 12.0, 78.0, 42.0)     # x, y, half length, half depth (height from the mounts)
@@ -114,6 +121,21 @@ def hall_face(rig, M, hx, hy, hl, hd, hall_h):
     for xc, w in ((-163.5, 7.0), (-64.5, 7.0)):
         box(g, (xc, fy - 0.6, 49.0), (w / 2, 1.4, 39.0), p=6, cuts=2)
     rig.part("body", g, BRICK_LT, outline=0.4)
+    # (job 2) the light split: the left bay's upper wall lit, the right bay's dado a step darker, a downpipe at the seam
+    xs = -90.0                  # (between the third and fourth windows, clear of crack2 at x -114..-108)
+    g = Geo()
+    box(g, ((x0 + 3.0 + xs) / 2, fy - 0.12, 66.0), ((xs - x0 - 3.0) / 2, 0.14, 22.5), p=8, cuts=2)
+    rig.part("body", g, HALL_LIT, outline=0, highlight=False)
+    g = Geo()
+    box(g, ((xs + x1) / 2, fy - 0.5, 25.0), ((x1 - xs) / 2, 0.3, 14.9), p=8, cuts=2)
+    rig.part("body", g, BRICK_DKR, outline=0, highlight=False)
+    g = Geo()
+    cyl(g, (xs, fy - 2.4, 9.0), (xs, fy - 2.4, 85.0), 1.3, bevel=0.3, segs=12)
+    box(g, (xs, fy - 2.6, 87.0), (2.6, 1.9, 2.4), p=5, cuts=2, taper=(0.7, 1.0))        # the hopper head
+    box(g, (xs + 1.0, fy - 3.2, 10.0), (2.4, 1.6, 1.2), p=5, cuts=2)                   # the shoe
+    g.capsule((xs, fy - 0.4, 60.0), (xs, fy - 2.6, 60.0), 0.5)
+    g.capsule((xs, fy - 0.4, 30.0), (xs, fy - 2.6, 30.0), 0.5)
+    rig.part("body", g, IRON_DK, finish="metal", outline=0.4)
 
 
 def brick_rubble(rig, joint, pts, seed=0, size=1.0):
@@ -218,6 +240,16 @@ def build(rig, M):
     g = Geo()
     cyl(g, (cx, cy, CHIM_TOP - 40), (cx, cy, CHIM_TOP - 6), 11.5, 10.2, bevel=0.6, segs=24)
     rig.part("chimupper", g, BRICK)
+    # (job 2) the chimney's light split: its right half in shadow brick, a hair proud, no line (a cel-shaded round
+    # stack; the toon light has no side, so the shaft read as one even tone); the chimney stands clear of the turret
+    # boxes
+    for joint, z0, z1, r0, r1 in (("body", hall_h - 10, CHIM_TOP - 70, 15.0, 12.6),
+                                  ("chimupper", CHIM_TOP - 70, CHIM_TOP - 40, 12.6, 11.5),
+                                  ("chimupper", CHIM_TOP - 40, CHIM_TOP - 6, 11.5, 10.2)):
+        g = Geo()
+        cyl(g, (cx, cy, z0 + 0.2), (cx, cy, z1 - 0.2), r0 + 0.14, r1 + 0.14, bevel=0.5, segs=24)
+        g.clip((cx + 1.5, 0, 0), (-1, 0, 0))
+        rig.part(joint, g, CHIM_SH, outline=0, highlight=False)
     g = Geo()
     cyl(g, (cx, cy, CHIM_TOP - 8), (cx, cy, CHIM_TOP), 12.8, 12.2, bevel=1.0, segs=24)
     rig.part("chimtop", g, BRICK_LT)

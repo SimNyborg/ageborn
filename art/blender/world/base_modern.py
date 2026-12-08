@@ -47,6 +47,16 @@ LIFT_B = "#ABA89F"       # its top lift (lit)
 CASE_LO = "#807D75"      # the casemate's lower lift, a step under its upper one (CONCRETE_DK)
 STAIN = "#8A877F"        # rain stains under the slits (weathering, 15-20 levels under the face)
 STEEL_LT = "#A9B0B7"     # bright worked steel: the blast door's frame and wheel
+# job 2 (game scale, after wave B's review: the Keep's light split): the glacis' and the casemate's lifts each in two
+# bays, split at x -122 between the slits: the left bay lit (a lighter overlay on the lift, a hair proud, no line), the
+# right bay a step darker than shipped, so the face runs from a lit upper left to a dark lower right (17-27 levels a
+# step); the radar mast's front legs and braces lit over its dark back legs; the tower and the command block stand in
+# the turret boxes and stay calm
+SPLIT_X = -122.0
+GLACIS_BAYS = (("#9A978F", "#7F7C75"), ("#ABA89F", "#908D86"), ("#BCB9B0", "#A19E96"))   # (left, right) foot, mid, top
+CASE_BAYS = (("#94918A", "#77746D"), ("#ABA89F", "#908D86"))                            # (left, right) lower, upper
+MAST_LT = "#A2A9B1"      # the radar mast's front legs and braces (lit), over its back legs (dark)
+MAST_DK = "#636A71"
 REBAR = "#6E5A4A"
 
 DEPTHS = [-40, -24, -40, -24]
@@ -131,10 +141,14 @@ def glacis_lifts(rig):
     lifts, each its own box with the same taper line, so the lifts' rounded edges meet in soft grooves: the foot lift
     dark, the middle one the shipped concrete, the top one lit (the face's light split, 9-13 levels a step)."""
     k = lambda z: 1.0 - 0.28 * z / 52.0      # noqa: E731
-    for z0, z1, col in ((0.0, 18.0, LIFT_A), (18.0, 36.0, CONCRETE), (36.0, 52.0, LIFT_B)):
+    for i, (z0, z1) in enumerate(((0.0, 18.0), (18.0, 36.0), (36.0, 52.0))):
         g = Geo()
         box(g, (-84, 18, (z0 + z1) / 2), (84, 58, (z1 - z0) / 2 + 0.4), p=6, taper=(k(z0), k(z1)))
-        rig.part("body", g, col)
+        rig.part("body", g, GLACIS_BAYS[i][1])
+        g = Geo()                   # (job 2) the left bay lit: the same lift a hair proud, cut at the split
+        box(g, (-84, 18, (z0 + z1) / 2), (84.1, 58.1, (z1 - z0) / 2 + 0.45), p=6, taper=(k(z0), k(z1)))
+        g.clip((SPLIT_X, 0, 0), (1, 0, 0))
+        rig.part("body", g, GLACIS_BAYS[i][0], outline=0)
 
 
 def stains(rig):
@@ -187,12 +201,14 @@ def build(rig, M):
     g = Geo()
     box(g, (-86, 18, 50), (62, 42, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
-    g = Geo()
-    box(g, (-104, 24, 66), (60, 38, 14), p=5.2, taper=(1.0, 0.95))
-    rig.part("body", g, CASE_LO)
-    g = Geo()
-    box(g, (-104, 24, 94), (57, 36.1, 14), p=5.2, taper=(1.0, 0.947))
-    rig.part("body", g, CONCRETE_DK)
+    for i, (zc, rr, tp) in enumerate(((66.0, (60, 38, 14), (1.0, 0.95)), (94.0, (57, 36.1, 14), (1.0, 0.947)))):
+        g = Geo()
+        box(g, (-104, 24, zc), rr, p=5.2, taper=tp)
+        rig.part("body", g, CASE_BAYS[i][1])
+        g = Geo()                   # (job 2) the left bay lit, as on the glacis
+        box(g, (-104, 24, zc), (rr[0] + 0.1, rr[1] + 0.1, rr[2] + 0.05), p=5.2, taper=tp)
+        g.clip((SPLIT_X, 0, 0), (1, 0, 0))
+        rig.part("body", g, CASE_BAYS[i][0], outline=0)
     g = Geo()
     box(g, (-104, 24, 106), (57, 36, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
@@ -311,15 +327,16 @@ def build(rig, M):
 
     # the radar mast: a four-legged lattice, a big dish and a beacon
     mx, my = MAST
-    g = Geo()
+    g, gb = Geo(), Geo()            # (job 2) the light split: the front legs and braces lit, the back legs dark
     for dx, dy in ((-12, -10), (12, -10), (-12, 12), (12, 12)):
-        g.capsule((mx + dx, my + dy, 100), (mx + dx * 0.25, my + dy * 0.25, 300), 1.8, 1.2)
+        (g if dy < 0 else gb).capsule((mx + dx, my + dy, 100), (mx + dx * 0.25, my + dy * 0.25, 300), 1.8, 1.2)
     for z in range(120, 300, 30):
         t = (z - 100) / 200
         w = 12 * (1 - t * 0.75)
         g.capsule((mx - w, my - w * 0.8, z), (mx + w, my - w * 0.8, z + 16), 0.9)
         g.capsule((mx + w, my - w * 0.8, z), (mx - w, my - w * 0.8, z + 16), 0.9)
-    rig.part("mast", g, STEEL, finish="metal", outline=0.6)
+    rig.part("mast", g, MAST_LT, finish="metal", outline=0.6)
+    rig.part("mast", gb, MAST_DK, finish="metal", outline=0.6)
     g = Geo()
     cyl(g, (mx, my, 296), (mx, my, 306), 6, bevel=0.6)
     rig.part("mast", g, GUNMETAL, finish="metal")
@@ -470,6 +487,6 @@ MODULE = base_module(
 # stains, the hoods and the ledges), the small steel, gunmetal, net and sandbags take theirs; a lit top and a dark
 # underside on every lift and ledge, the finish highlight 2.0
 MOD_BASE_KINDS = {STEEL: "iron", STEEL_LT: "iron", GUNMETAL: "iron", OLIVE: "cloth", OLIVE_LT: "fur", KHAKI: "cloth",
-                  DRUM: "iron", "#D4A437": "gold", REBAR: "iron"}
+                  DRUM: "iron", "#D4A437": "gold", REBAR: "iron", MAST_LT: "iron", MAST_DK: "iron"}
 LW.opt_in(MODULE, MOD_BASE_KINDS, highlight=2.0,
           shade=dict(KWA.SHADE_WORLD, top=0.20, core=0.40, core_width=0.34, shadow=0.76))

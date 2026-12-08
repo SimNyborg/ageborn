@@ -748,19 +748,23 @@ HAMMER_TOP = 46.0
 # World wave C (the detail standard; opted in below): the works plinth a step below the head (kit_wc); the steam
 # cylinder's team band over a team-dark band (two tones) and a pressure gauge on its face (a cream face on the dark
 # iron); the ram shod with a bright steel strike plate at its foot (light under the dark block: the business end).
+# Job 2 (game scale): the A-frame's front legs and crossbeam in a lit iron over its dark back legs (the four dark legs
+# and their lines read as one black wedge at 1x).
+SH_FRAME = "#6B727B"
 SH_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC.STEEL: "iron", COPPER: "bronze", BRASS_LT: "bronze",
-            KC.BRICK_DK: "stone", "team": "iron"}
+            KC.BRICK_DK: "stone", SH_FRAME: "iron", "team": "iron"}
 
 
 def hammer_build(rig):
     KC.works_plinth_wc(rig, r=17.0, h=6.0, seed=10, sign_k=1.15, sign_s=0.7)
     # the A-frame (static) with a crossbeam and the steam cylinder on top
-    g = Geo()
+    g, gb = Geo(), Geo()            # (job 2) the A-frame's light split: the front legs and crossbeam lit, the back dark
     for x in (-12.0, 12.0):
         g.capsule((x, -4.0, 6.0), (x * 0.4, -4.0, HAMMER_TOP), 1.8)
-        g.capsule((x, 6.0, 6.0), (x * 0.4, 6.0, HAMMER_TOP), 1.8)
+        gb.capsule((x, 6.0, 6.0), (x * 0.4, 6.0, HAMMER_TOP), 1.8)
     g.capsule((-7.0, -4.0, 26.0), (7.0, -4.0, 26.0), 1.4)
-    rig.part("mount", g, IRON_DK, finish="metal", outline=0.6)
+    rig.part("mount", gb, IRON_DK, finish="metal", outline=0.6)
+    rig.part("mount", g, SH_FRAME, finish="metal", outline=0.6)
     g = Geo()
     cyl(g, (0, 1, HAMMER_TOP - 2), (0, 1, HAMMER_TOP + 8), 6.0, bevel=0.8, segs=20)
     rig.part("mount", g, IRON, finish="metal")

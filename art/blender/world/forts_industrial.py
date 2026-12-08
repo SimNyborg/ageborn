@@ -106,9 +106,20 @@ def _wire(f, pts, lo, hi, fam="body", r=0.35):
 # sheet into a pale heap on the bank.
 SAND_LT = "#C6BA98"
 STONE_BANK = "#A8A194"
+# Job 2 (game scale): the light split (kit_wc's note): the planks in three tone groups, lit at the near end, a mid group,
+# a shadowed group at the far end (two close tones each, so the planks still read one by one), their feet stained dark
+# up to 11-13 lu (a core shadow toward the base: a value step with no line), the sheets' feet a step darker (the team
+# sheet's in team-dark, its team area kept); a trench sign (a cream board with a dark stencilled arrow, 10 x 8 lu: light
+# on the dark planks) on the far end's planks.
+TP_LEAN = 4.0
+TP_PLANK = (("#C2A98E", "#B8A085"), ("#9C846D", "#937B64"), ("#7E6956", "#76614F"))
+TP_FOOT = "#4E4036"
+SIGN_LT = "#DDD3B6"
 TP_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth", KHAKI_DK: "cloth", SAND_LT: "cloth", EARTH: "leather",
             EARTH_DK: "leather", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", "#6E6C6A": "iron",
             STONE_BANK: "stone", BRASS_LT: "bronze", KC.GRASS: "fur", KC.TIP: "wood", KC.SAND: "cloth",
+            TP_PLANK[0][0]: "wood", TP_PLANK[0][1]: "wood", TP_PLANK[1][0]: "wood", TP_PLANK[1][1]: "wood",
+            TP_PLANK[2][0]: "wood", TP_PLANK[2][1]: "wood", TP_FOOT: "wood", SIGN_LT: "wood",
             "team": "cloth"}
 
 
@@ -129,17 +140,21 @@ def _trench_parapet(f):
     f.add(g, STONE_BANK, "body", 0, 3, outline=0.3)
     f.add(KC.weeds_geo([(11.2, -38.0, 3.0), (12.0, -24.0, 2.8), (12.4, -11.5, 2.6), (12.0, 19.0, 2.7),
                         (10.4, 31.0, 3.0)], seed=3), KC.GRASS, "body", 0, 3, outline=0.4)    # (second pass) weeds
-    # the timber revetment: upright planks that tip over toward the lane as the wall breaks
+    # the timber revetment: upright planks that tip over toward the lane as the wall breaks; (job 2) in the light
+    # split's tone groups, their feet stained
     for i in range(12):
         y = -33.0 + i * 6.0
         st = 4 if i in (0, 11) else [2, 3, 4, 3, 1, 3, 2, 4, 3, 1, 3, 2][i]
+        tone = TP_PLANK[0 if i <= 3 else (1 if i <= 7 else 2)][i % 2]
 
-        def make_(fallen, y=y, i=i):
+        def make_(fallen, y=y, i=i, tone=tone):
             if not fallen:
-                return Geo().blob((0.4, y, 14.0), (1.3, 2.75, 14.0), p=4.0, rot=(0, -4, 0)), TIMBER if i % 2 else TIMBER_DK
+                return Geo().blob((0.4, y, 14.0), (1.3, 2.75, 14.0), p=4.0, rot=(0, -TP_LEAN, 0)), tone
             return Geo().blob((16.0 + (i % 3) * 3, y + (i % 2) * 2 - 1, 1.3), (13.0, 2.75, 1.2), p=4.0,
                               rot=(0, 0, (i % 3 - 1) * 14)), TIMBER_DK
         f.breakable(make_, st)
+        foot = Geo().blob((0.4, y, 14.0), (1.42, 2.87, 14.1), p=4.0, rot=(0, -TP_LEAN, 0))
+        f.add(foot.clip((0, 0, 11.0 + (i * 7 % 3) * 0.8), (0, 0, 1)), TP_FOOT, "body", 0, min(3, st - 1), outline=0)
         if st <= 3:          # (second pass) the snapped stump it leaves, its top split fresh: a break, not only a fall
             h = 9.0 + (i * 7 % 5) * 0.7
             f.add(Geo().blob((0.4, y, h / 2), (1.3, 2.75, h / 2), p=4.0), TIMBER_DK, "body", st, 3, outline=0.4)
@@ -177,18 +192,27 @@ def _trench_parapet(f):
     # a corrugated iron sheet (grey) and a team-painted one with a cream cog, nailed over the planks: lit ridges over
     # dark valleys (the team sheet's valleys in team-dark: two tones, its team area kept)
     for (y0, y1, team, lo, hi) in ((-30.0, -14.0, False, 0, 2), (-6.0, 14.0, True, 0, 1)):
-        ridge, valley = Geo(), Geo()
+        ridge, valley, foot = Geo(), Geo(), Geo()
         for k in range(5):
             yy = y0 + (k + 0.5) * (y1 - y0) / 5
             (ridge if k % 2 == 0 else valley).blob((2.4 + (0.15 if k % 2 == 0 else 0.0), yy, 13.0),
                                                      (0.9, (y1 - y0) / 10 + 0.3, 11.0), p=2.2)
+            foot.blob((2.47 + (0.15 if k % 2 == 0 else 0.0), yy, 13.0), (0.98, (y1 - y0) / 10 + 0.36, 11.07), p=2.2)
+        foot.clip((0, 0, 10.6), (0, 0, 1))         # (job 2) the sheet's foot a step darker: the core shadow
         if team:
             f.add(ridge, None, "body", lo, hi, team=True, outline=0.35)
             look.team_part(f.rig, f.group("body", lo, hi), valley, outline=0.35)
+            look.team_part(f.rig, f.group("body", lo, hi), foot, outline=0)
         else:
             f.add(ridge, IRON_LT, "body", lo, hi, outline=0.35, finish="metal")
             f.add(valley, IRON, "body", lo, hi, outline=0.35, finish="metal")
+            f.add(foot, IRON_DK, "body", lo, hi, outline=0, finish="metal")
     _cog_x(f, (4.0, 14.0), 1.5, 3.4, lo=0, hi=1)
+    # (job 2) a trench sign on the far end's planks: a cream board with a dark stencilled arrow toward the lane (light
+    # on the dark planks, 10 x 8 lu); it lies on the bank once its plank falls
+    f.add(Geo().blob((2.25, 28.6, 16.4), (0.45, 5.1, 4.0), p=5.0), SIGN_LT, "body", 0, 2, outline=0.4)
+    f.add(KC.arrow_slab(24.8, 32.6, 16.4, 1.7, 3.4, 2.75, depth=0.3, on_x=True), COAL, "body", 0, 2, outline=0)
+    f.add(Geo().blob((9.5, 29.0, 1.4), (5.1, 4.0, 0.45), p=5.0, rot=(0, 0, 18)), SIGN_LT, "body", 3, 3, outline=0.4)
     f.add(Geo().blob((3.0, 2.0, 9.0), (1.0, 8.0, 7.0), p=3.0, rot=(18, 0, 0)), None, "body", 2, 2, team=True, outline=0.35)
     # barbed wire on angle-iron pickets in front (the lane side), each with an iron eye at its head
     g = Geo()
@@ -228,20 +252,27 @@ TRENCH_PARAPET = make("trench_parapet", "Trench Parapet", AGE, "wall", _trench_p
 PZ = 46.0
 
 
-def _lattice(f, legs, z0, z1, lo, hi, r=1.3, fill=IRON_LT):
-    """Four splayed iron legs with X braces between them (z0..z1)."""
-    g = Geo()
-    for (x, y) in legs:
-        g.capsule((x * 1.3, y * 1.3, z0), (x, y, z1), r, r * 0.85)
+def _lattice(f, legs, z0, z1, lo, hi, r=1.3, fill=IRON_LT, fills=None):
+    """Four splayed iron legs with X braces between them (z0..z1). (Job 2) `fills` = (front, side, back): the light
+    split, the front face toward the camera (legs 0 and 1 and their braces) lit, the lane side mid, the back and the far
+    side dark."""
+    fr, sd, bk = fills or (fill, fill, fill)
+    gs = {}
+    for i, (x, y) in enumerate(legs):
+        gs.setdefault(fr if i in (0, 1) else (sd if i == 3 else bk), Geo()).capsule((x * 1.3, y * 1.3, z0), (x, y, z1),
+                                                                                   r, r * 0.85)
     for zz0, zz1 in ((z0 + 2, (z0 + z1) / 2), ((z0 + z1) / 2, z1 - 1)):
         def at(x, y, z):
             t = (z - z0) / max(1.0, z1 - z0)
             k = 1.3 - 0.3 * t
             return (x * k, y * k, z)
-        for (a, b) in ((legs[0], legs[1]), (legs[1], legs[3]), (legs[3], legs[2]), (legs[2], legs[0])):
+        for (a, b), tone in (((legs[0], legs[1]), fr), ((legs[1], legs[3]), sd), ((legs[3], legs[2]), bk),
+                             ((legs[2], legs[0]), bk)):
+            g = gs.setdefault(tone, Geo())
             g.capsule(at(a[0], a[1], zz0), at(b[0], b[1], zz1), r * 0.5)
             g.capsule(at(b[0], b[1], zz0), at(a[0], a[1], zz1), r * 0.5)
-    f.add(g, fill, "body", lo, hi, outline=0.35)
+    for tone, g in gs.items():
+        f.add(g, tone, "body", lo, hi, outline=0.35)
 
 
 CRATE_LT = "#B49A78"        # (second pass) pale crate timber, a step lighter than TIMBER
@@ -253,9 +284,16 @@ CRATE_LT = "#B49A78"        # (second pass) pale crate timber, a step lighter th
 # team and was dropped); the flag's team-dark hem. Second pass: two pale ammunition crates stacked at the foot (light
 # timber with dark iron bands: a new shape that reads at 50 px), each with a team stencil panel that pays for the area
 # the crates and the weeds round the footings add (stones there cost the body frame 0.5 points of team share).
+# Job 2 (game scale): the lattice's light split (the front face's legs and braces lit, the lane side mid, the back
+# dark: the front X braces stand out against the tower's dark core) and a hessian screen lashed across the front lattice
+# under the deck (a sniper's hide: pale on the dark lattice, 21 x 11 lu; the lattice's silhouette is solid, so it costs
+# no team share), torn and hanging on the buckled tower at 33%.
+LAT_LT = "#979EA7"
+HESSIAN = "#BFB18C"
+HESSIAN_DK = "#9E916E"
 SN_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth",
             KHAKI_DK: "cloth", CONCRETE: "stone", BRASS_LT: "bronze", KC.GRASS: "fur",
-            CRATE_LT: "wood", "team": "iron"}
+            CRATE_LT: "wood", LAT_LT: "iron", HESSIAN: "cloth", HESSIAN_DK: "cloth", "team": "iron"}
 
 
 def _sniper_nest(f):
@@ -275,10 +313,24 @@ def _sniper_nest(f):
         f.add(g, IRON_DK, "body", lo, hi, outline=0.2, finish="metal")
         f.add(Geo().blob((cx, cy - 2.85, cz), (1.9, 0.3, 1.5), p=4.0, rot=(0, 0, rz)), None, "body", lo, hi, team=True,
               outline=0.2)
-    _lattice(f, legs, 2.0, PZ, 0, 1)
+    sn_fills = (LAT_LT, IRON, IRON_DK)
+    _lattice(f, legs, 2.0, PZ, 0, 1, fills=sn_fills)
     # 33%: the tower buckles, the deck drops to half height; 12%: a stump of legs
-    _lattice(f, [(-10.0, -9.0), (10.0, -9.0), (-10.0, 9.0), (10.0, 9.0)], 2.0, 30.0, 2, 2)
-    _lattice(f, legs, 2.0, 14.0, 3, 3)
+    _lattice(f, [(-10.0, -9.0), (10.0, -9.0), (-10.0, 9.0), (10.0, 9.0)], 2.0, 30.0, 2, 2, fills=sn_fills)
+    _lattice(f, legs, 2.0, 14.0, 3, 3, fills=sn_fills)
+    # (job 2) the hessian screen across the front lattice under the deck, lashed at its corners; torn at 33%
+    f.add(Geo().blob((0.0, -10.35, 38.8), (10.2, 0.45, 5.5), p=3.2, rot=(-3.5, 0, 0)), HESSIAN, "body", 0, 1,
+          outline=0.4)
+    g = Geo()                                       # two folds where it sags between the lashings, and the sniper's slot
+    for x in (-3.4, 3.8):
+        g.blob((x, -10.75, 37.4), (0.55, 0.3, 3.8), p=2.4, taper=(1.0, 0.4))
+    f.add(g, HESSIAN_DK, "body", 0, 1, outline=0)
+    f.add(Geo().blob((0.4, -10.9, 41.2), (5.0, 0.3, 0.75), p=4.0), COAL, "body", 0, 1, outline=0)
+    g = Geo()
+    for (x, z) in ((-9.6, 43.6), (9.6, 43.6), (-10.1, 34.0), (10.1, 34.0)):
+        g.blob((x, -10.9, z), (0.9, 0.5, 1.4), p=2.2)
+    f.add(g, TIMBER_DK, "body", 0, 1, outline=0.2)
+    f.add(Geo().blob((-2.0, -10.0, 24.2), (7.4, 0.45, 4.2), p=3.0, rot=(-4, 0, 9)), HESSIAN, "body", 2, 2, outline=0.4)
     g = Geo()
     for (x, y) in legs:
         g.capsule((x, y, 30.0), (x + 6.0, y * 0.9, 38.0), 1.1)
@@ -359,10 +411,11 @@ SNIPER_NEST = make("sniper_nest", "Sniper Nest", AGE, "tower", _sniper_nest, can
 W, D, H = 44.0, 26.0, 22.0
 
 
-def _bricks(z0, z1, skip_door=True, skip=None):
-    """Cartoon bricks on the two faces the camera sees (-y and +x), courses z0..z1, in one Geo; `skip` = (x0, x1, za, zb)
-    leaves a window opening on the -y face."""
-    g = Geo()
+def _bricks(z0, z1, skip_door=True, skip=None, group=None):
+    """Cartoon bricks on the two faces the camera sees (-y and +x), courses z0..z1; `skip` = (x0, x1, za, zb) leaves a
+    window opening on the -y face. (Job 2) `group(face, u, z)` (face "front" or "side", u the brick's x or y, z its
+    centre) sorts the bricks into the light split's tone groups: returns {group: Geo} ({0: Geo} without it)."""
+    gs = {}
     ch = 3.4
     ci = int(z0 // ch)
     z = ci * ch
@@ -373,17 +426,31 @@ def _bricks(z0, z1, skip_door=True, skip=None):
             cx = x + 3.3
             if -W / 2 + 1.5 < cx < W / 2 - 1.5 and not (skip_door and -10.0 < cx < 2.0 and z < 15.0) and not (
                     skip and skip[0] < cx < skip[1] and skip[2] < z + ch / 2 < skip[3]):
-                g.blob((cx, -D / 2 - 0.4, z + ch / 2), (3.0, 1.0, ch / 2 - 0.25), p=4.0)
+                k = group("front", cx, z + ch / 2) if group else 0
+                gs.setdefault(k, Geo()).blob((cx, -D / 2 - 0.4, z + ch / 2), (3.0, 1.0, ch / 2 - 0.25), p=4.0)
             x += 6.8
         y = -D / 2 + 1.0 - off
         while y < D / 2 - 1.0:
             cy = y + 3.3
             if -D / 2 + 1.5 < cy < D / 2 - 1.5:
-                g.blob((W / 2 + 0.4, cy, z + ch / 2), (1.0, 3.0, ch / 2 - 0.25), p=4.0)
+                k = group("side", cy, z + ch / 2) if group else 0
+                gs.setdefault(k, Geo()).blob((W / 2 + 0.4, cy, z + ch / 2), (1.0, 3.0, ch / 2 - 0.25), p=4.0)
             y += 6.8
         ci += 1
         z += ch
-    return g
+    return gs
+
+
+def _rd_group(face, u, z):
+    """The depot's light split (job 2): the front face's upper courses lit (the left end more), a mid band, the foot
+    courses in shadow; the lane side (in the toon light's shadow band) a group darker. A brick's seeded jitter keeps the
+    groups' borders ragged, as courses of real brick are."""
+    jit = ((int(u * 7.0 + z * 13.0) * 2654435761) % 1000) / 1000.0 * 0.12 - 0.06
+    if face == "front":
+        t = 0.30 * (u + W / 2) / W + 0.70 * (1.0 - z / H) + jit
+    else:
+        t = 0.30 + 0.70 * (1.0 - z / H) + jit
+    return KC.lit_group(t, (0.36, 0.62))
 
 
 # World wave C (the detail standard; opted in below): a lit window left of the door (warm glass in a dark frame with a
@@ -393,18 +460,27 @@ def _bricks(z0, z1, skip_door=True, skip=None):
 # shape that reads at 50 px against the dark slate; a cream board cost 0.3 points of visible team share), the window
 # broken at 33% (dark, with pale shards: a break, not only a fall), weeds along the walls' foot.
 GLASS = "#C9D1D3"           # (second pass) the broken window's shards
+# Job 2 (game scale): the light split: the bricks in three tone groups (the front face's upper courses lit, the left
+# end more, a mid band, the foot courses in shadow, the lane side a group darker), the mortar a soft joint near the mid
+# brick (the pale grid read as fine texture over the split), the roof's near slope a lit slate over the dark far slope;
+# the two crates by the door in pale timber with dark iron straps (light on the dark brick foot, 7 lu).
+RD_BRICK = ("#AC897E", BRICK, BRICK_DK)
+RD_MORTAR = "#9F8E84"
+RD_SLATE_LT = "#64636E"
 RD_KINDS = {BRICK: "stone", BRICK_DK: "stone", BRICK_LT: "stone", MORTAR: "stone", SLATE: "stone", SLATE_LT: "stone",
             TIMBER: "wood", TIMBER_DK: "wood", IRON_DK: "iron", BRASS_LT: "bronze", "#C2AE86": "cloth", KC.GRASS: "fur",
-            GLASS: "glass", "team": "cloth"}
+            GLASS: "glass", RD_BRICK[0]: "stone", RD_MORTAR: "stone", RD_SLATE_LT: "stone", CRATE_LT: "wood",
+            "team": "cloth"}
 RD_WIN = (-19.4, -13.0, 6.0, 15.0)      # the window opening on the front face: x0, x1, z0, z1
 
 
 def _recruiting_depot(f):
     # the core walls (mortar colour shows between the bricks), in three bands that break from the top
     for (z0, z1, st) in ((0.0, 10.2, 4), (10.2, 17.0, 3), (17.0, H, 2)):
-        f.add(Geo().blob((0, 0, (z0 + z1) / 2), (W / 2, D / 2, (z1 - z0) / 2 + 0.2), p=6.0), MORTAR, "body", 0,
+        f.add(Geo().blob((0, 0, (z0 + z1) / 2), (W / 2, D / 2, (z1 - z0) / 2 + 0.2), p=6.0), RD_MORTAR, "body", 0,
               min(3, st - 1), outline=0.5)
-        f.add(_bricks(z0, z1, skip=RD_WIN), BRICK, "body", 0, min(3, st - 1), outline=0.2)
+        for k, g in sorted(_bricks(z0, z1, skip=RD_WIN, group=_rd_group).items()):     # (job 2) the light split
+            f.add(g, RD_BRICK[k], "body", 0, min(3, st - 1), outline=0.2)
         if st <= 3:
             g = Geo()
             for k in range(7):
@@ -439,14 +515,17 @@ def _recruiting_depot(f):
     g.capsule((1.4, -D / 2 - 1.2, 0), (1.4, -D / 2 - 1.2, 14.6), 1.1)
     g.capsule((-11.2, -D / 2 - 1.2, 14.6), (2.2, -D / 2 - 1.2, 14.6), 1.2)
     f.add(g, TIMBER_DK, "body", 0, 2, outline=0.4)
-    # slate roof (two slopes with a ridge), a chimney (the smoke point)
+    # slate roof (two slopes with a ridge), a chimney (the smoke point). (Job 2: the slopes pitched as a gable, falling
+    # from the ridge to the eaves; shipped, each was tilted the other way, so the roof was a V whose near slope showed
+    # the camera its dark underside and whose course lines floated over it: two dark bars at game scale. The near
+    # slope now faces the light: a lit slate top over the brick.)
     for s, (lo, hi) in ((-1, (0, 0)), (1, (0, 1))):
-        g = Geo().blob((0, s * (D / 4 + 0.4), H + 5.6), (W / 2 + 3.0, D / 4 + 3.2, 1.3), p=4.0, rot=(s * 30, 0, 0))
-        f.add(g, SLATE, "body", lo, hi, outline=0.5)
+        g = Geo().blob((0, s * (D / 4 + 0.4), H + 5.6), (W / 2 + 3.0, D / 4 + 3.2, 1.3), p=4.0, rot=(-s * 30, 0, 0))
+        f.add(g, RD_SLATE_LT if s < 0 else SLATE, "body", lo, hi, outline=0.5)
         g = Geo()
         for k in range(3):
             g.blob((0, s * (D / 4 + 0.4) + s * (k - 1) * 3.4, H + 5.6 + 2.0 * (1 - k) * 0.85 + 1.2),
-                   (W / 2 + 3.1, 0.5, 0.35), p=3.0, rot=(s * 30, 0, 0))
+                   (W / 2 + 3.1, 0.5, 0.35), p=3.0, rot=(-s * 30, 0, 0))
         f.add(g, SLATE_LT, "body", lo, hi, outline=0)
     f.add(Geo().capsule((-W / 2 - 3, 0, H + 11.0), (W / 2 + 3, 0, H + 11.0), 1.3), SLATE_LT, "body", 0, 0, outline=0.4)
     # (second pass) the office's sign board on two iron posts on the ridge, three cream bars of lettering
@@ -460,8 +539,8 @@ def _recruiting_depot(f):
     for (bx, bw) in ((1.0, 2.4), (5.8, 1.8), (10.0, 2.0)):
         g.blob((bx, -1.9, H + 16.0), (bw, 0.2, 1.0), p=3.0)
     f.add(g, CREAM, "body", 0, 0, outline=0)                           # cream lettering
-    g = Geo().blob((W * 0.2, -D / 4 - 0.6, H + 4.4), (W * 0.32, D / 4 + 2.6, 1.3), p=4.0, rot=(-30, 10, 0))
-    f.add(g, SLATE, "body", 1, 2, outline=0.5)                                         # 66%: half the roof left
+    g = Geo().blob((W * 0.2, -D / 4 - 0.6, H + 4.4), (W * 0.32, D / 4 + 2.6, 1.3), p=4.0, rot=(30, 10, 0))
+    f.add(g, RD_SLATE_LT, "body", 1, 2, outline=0.5)                                   # 66%: half the roof left
     f.add(Geo().blob((-14.0, 4.0, H + 9.0), (3.2, 3.2, 9.0), p=5.0), BRICK, "body", 0, 2, outline=0.5)
     f.add(Geo().blob((-14.0, 4.0, H + 18.4), (3.8, 3.8, 1.0), p=5.0), BRICK_DK, "body", 0, 2, outline=0.4)
     f.add(Geo().blob((-14.0, 4.0, H + 19.0), (2.2, 2.2, 0.6), p=3.0), COAL, "body", 0, 2, outline=0)
@@ -516,10 +595,18 @@ def _recruiting_depot(f):
     # (second pass) weeds along the walls' foot
     f.add(KC.weeds_geo([(-21.6, -14.8, 0.2, 0.85), (4.0, -14.6, 0.2, 0.85), (20.4, -14.8, 0.2, 0.9),
                         (23.4, -3.0, 0.2, 0.85), (23.4, 8.0, 0.2, 0.8)], seed=21), KC.GRASS, "body", 0, 3, outline=0.4)
-    # crates by the door
-    f.add(Geo().blob((-18.0, -D / 2 - 6.0, 3.2), (3.6, 3.2, 3.2), p=5.0), TIMBER, "body", 0, 3, outline=0.4)
-    f.add(Geo().blob((-17.0, -D / 2 - 6.0, 8.6), (2.8, 2.6, 2.4), p=5.0, rot=(0, 0, 12)), TIMBER_DK, "body", 0, 1,
+    # crates by the door ((job 2) pale timber with dark iron straps: light on the dark brick foot)
+    f.add(Geo().blob((-18.0, -D / 2 - 6.0, 3.2), (3.6, 3.2, 3.2), p=5.0), CRATE_LT, "body", 0, 3, outline=0.4)
+    f.add(Geo().blob((-17.0, -D / 2 - 6.0, 8.6), (2.8, 2.6, 2.4), p=5.0, rot=(0, 0, 12)), CRATE_LT, "body", 0, 1,
           outline=0.4)
+    g = Geo()
+    for dx in (-2.2, 2.2):
+        g.blob((-18.0 + dx, -D / 2 - 6.2, 3.2), (0.55, 3.35, 3.3), p=4.0)
+    f.add(g, IRON_DK, "body", 0, 3, outline=0.2, finish="metal")
+    g = Geo()
+    for dx in (-1.6, 1.6):
+        g.blob((-17.0 + dx * 0.98, -D / 2 - 6.2 + dx * 0.2, 8.6), (0.5, 2.75, 2.5), p=4.0, rot=(0, 0, 12))
+    f.add(g, IRON_DK, "body", 0, 1, outline=0.2, finish="metal")
     # rubble
     g = Geo()
     for k in range(14):
@@ -539,27 +626,33 @@ RECRUITING_DEPOT = make("recruiting_depot", "Recruiting Depot", AGE, "camp", _re
 
 
 # ============================================================================== Tripwire Charge (trap)
-def _ammo_box(f, lo, hi, z=0.0, team_band=False):
-    f.add(Geo().blob((-2.0, 4.0, z + 3.0), (5.0, 3.6, 3.0), p=5.0), TIMBER, "trap", lo, hi, outline=0.4)
+def _ammo_box(f, lo, hi, z=0.0, team_band=False, burst_z=2.6):
+    # (job 2) the trap's bold sign: a dark ammunition tin with a cream stencilled burst on its front (an explosive
+    # charge at a glance: dark on the pale bags and earth, the burst 5.4 lu across; the Minefield's pale discs and the
+    # Wire Snare's pale coil read apart), pale straps at its ends
+    f.add(Geo().blob((-2.0, 4.0, z + 3.0), (5.0, 3.6, 3.0), p=5.0), BOX_DK, "trap", lo, hi, outline=0.4)
     g = Geo()
-    for xx in (-5.6, 1.6):
+    for xx in ((1.6,) if team_band else (-5.6, 1.6)):
         g.blob((xx, 4.0, z + 3.0), (0.6, 3.8, 3.1), p=4.0)
-    f.add(g, TIMBER_DK, "trap", lo, hi, outline=0.25)
-    if team_band:
-        f.add(Geo().blob((-2.0, 4.0, z + 4.6), (5.2, 3.8, 0.8), p=4.0), None, "trap", lo, hi, team=True, outline=0.3)
-    f.add(Geo().star((-2.0, 0.2, z + 2.6), 1.6, 0.7, 0.4, points=5), CREAM, "trap", lo, hi, outline=0.15)
+    f.add(g, BOX_STRAP, "trap", lo, hi, outline=0.25)
+    if team_band:           # (job 2: the tin's left end painted in team, so the burst has the front to itself)
+        f.add(Geo().blob((-5.9, 4.0, z + 3.0), (1.3, 3.8, 3.1), p=4.0), None, "trap", lo, hi, team=True, outline=0.3)
+    f.add(KC.burst_geo((-1.4 if team_band else -2.0, 0.25, z + burst_z), 2.7, 1.25, 0.4, points=8), CREAM, "trap", lo,
+          hi, outline=0)
 
 
 # World wave C (the detail standard; opted in below): the box, wire, pickets and sandbags in their kinds (the bags
 # with tied ends); a hazard board on the marker stake (cream with dark stripes, 7 lu: a new shape, light on the dark
 # stake), the marker pennant in two tones (a team-dark fly edge). Second pass: weeds round the dug earth.
+BOX_DK = "#4C4E44"          # (job 2) the charge's dark ammunition tin
+BOX_STRAP = "#B9AE90"       # its pale straps
 TC_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", KHAKI: "cloth", KHAKI_DK: "cloth", EARTH: "leather", EARTH_DK: "leather",
-            IRON_DK: "iron", WIRE: "iron", KC.GRASS: "fur", "team": "cloth"}
+            IRON_DK: "iron", WIRE: "iron", KC.GRASS: "fur", BOX_DK: "iron", BOX_STRAP: "cloth", "team": "cloth"}
 
 
 def _tripwire_charge(f):
     f.add(Geo().blob((0, 2, 0.3), (18, 11, 0.7), p=2.4), EARTH, "trap", 0, 3, outline=0)
-    f.add(KC.weeds_geo([(-6.0, -7.6, 0.4, 0.75), (8.0, -7.6, 0.4, 0.75), (16.2, 2.0, 0.4, 0.7)], seed=31), KC.GRASS,
+    f.add(KC.weeds_geo([(-11.0, -7.2, 0.4, 0.75), (8.0, -7.6, 0.4, 0.75), (16.2, 2.0, 0.4, 0.7)], seed=31), KC.GRASS,
           "trap", 0, 3, outline=0.4)                                                   # (second pass) weeds
     # unarmed: the box sits on the ground, the wire still coiled beside it
     _ammo_box(f, 0, 0)
@@ -569,9 +662,10 @@ def _tripwire_charge(f):
         g.capsule((-12 + 3 * math.cos(a0), -8 + 2 * math.sin(a0), 1.0 + 0.1 * k),
                   (-12 + 3 * math.cos(a1), -8 + 2 * math.sin(a1), 1.0 + 0.1 * (k + 1)), 0.3)
     f.add(g, WIRE, "trap", 0, 0, outline=0.15)
-    # armed: dug in with a team band, the wire stretched across the lane between two pickets
+    # armed: dug in with a team band, the wire stretched across the lane between two pickets ((job 2) sunk a little
+    # less, so its burst shows over the dug earth)
     f.add(Geo().blob((-2.0, 4.0, 0.8), (7.4, 5.4, 1.2), p=2.4), EARTH_DK, "trap", 1, 1, outline=0)
-    _ammo_box(f, 1, 1, z=-2.4, team_band=True)
+    _ammo_box(f, 1, 1, z=-0.6, team_band=True, burst_z=3.0)
     g = Geo()
     for y in (-12.0, 12.0):
         g.capsule((14.0, y, 0), (14.0, y, 7.0), 0.55)
@@ -640,31 +734,48 @@ def _hedgehog(g, x, y, s=1.0):
 # pale sawn ends on the lane face; the buffer beam in two tones (a team-dark band along its foot), its two buffers
 # with bright steel faces (light discs on the dark iron: the new shape that reads); the flag's team-dark hem. Second
 # pass: stones and weeds in the bank.
+# Job 2 (game scale): the light split: the sleepers in three tone groups (the upper courses lit, the near end more, the
+# foot courses in shadow) in place of courses alternating light and dark (stripes at game scale); a heap of pale
+# railway ballast at the crib's foot on the lane side (light on the dark foot courses; it replaces a stone and two weeds).
+RB_SLEEPER = ("#C3AB91", TIMBER, "#5F4E40")
+BALLAST = "#B8B4AA"
+BALLAST_LT = "#C8C4BA"
 RB_KINDS = {TIMBER: "wood", TIMBER_DK: "wood", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", KC_STEEL: "iron",
-            EARTH: "leather", EARTH_DK: "leather", BRASS_LT: "bronze", KC.GRASS: "fur", KC.STONE: "stone", "team": "iron"}
+            EARTH: "leather", EARTH_DK: "leather", BRASS_LT: "bronze", KC.GRASS: "fur", KC.STONE: "stone",
+            RB_SLEEPER[0]: "wood", RB_SLEEPER[2]: "wood", BALLAST: "stone", BALLAST_LT: "stone", "team": "iron"}
 
 
 def _rail_barricade(f):
     f.add(Geo().blob((-2, 0, 0), (18, 44, 4.0), p=2.4), EARTH, "body", 0, 3)
     f.add(Geo().blob((-2, 0, 0), (21, 46, 3.4), p=2.4), EARTH, "rubble")
-    f.add(KC.stones_geo([(13.6, -18.0, 1.4, 2.2), (13.0, 31.0, 1.4, 2.0), (9.0, 41.0, 1.8, 1.8)], seed=41), KC.STONE,
+    f.add(KC.stones_geo([(13.0, 31.0, 1.4, 2.0), (9.0, 41.0, 1.8, 1.8)], seed=41), KC.STONE,
           "body", 0, 3, outline=0.3)                                                   # (second pass) stones, weeds
-    f.add(KC.weeds_geo([(11.6, -38.0, 2.2), (13.0, -7.0, 1.6), (13.0, 9.0, 1.6), (11.0, 37.0, 2.2)], seed=42), KC.GRASS,
+    f.add(KC.weeds_geo([(11.6, -38.0, 2.2), (13.6, 13.0, 1.6), (11.0, 37.0, 2.2)], seed=42), KC.GRASS,
           "body", 0, 3, outline=0.4)
-    # a crib of stacked timber sleepers (alternating courses), breaking from the top
+    # (job 2) a heap of pale railway ballast at the crib's foot on the lane side (light on the dark lower courses, 34 x
+    # 6 lu), loose stones on it
+    f.add(Geo().blob((9.6, -9.0, 3.2), (4.6, 18.0, 4.4), p=2.4), BALLAST, "body", 0, 3, outline=0.4)
+    g = Geo()
+    for k, (x, y, r) in enumerate(((11.6, -21.0, 1.6), (10.4, -13.0, 1.8), (12.0, -5.0, 1.5), (9.8, 2.0, 1.7),
+                                   (11.0, -26.0, 1.4), (8.4, -17.0, 1.5), (8.8, 5.6, 1.3), (12.2, -13.6, 1.2))):
+        rock(g, (x, y, 6.4 + (k % 2) * 0.5), (r, r * 1.15, r * 0.8), seed=60 + k, jag=0.2, p=3.0)
+    f.add(g, BALLAST_LT, "body", 0, 3, outline=0.25)
+    # a crib of stacked timber sleepers, breaking from the top; (job 2) in the light split's tone groups (the upper
+    # courses lit, the near end more, the foot courses in shadow) in place of alternating courses (stripes)
     courses = [(0.0, 4), (4.6, 4), (9.2, 3), (13.8, 3), (18.4, 2), (23.0, 1)]
     for ci, (z, st) in enumerate(courses):
-        def make_(fallen, z=z, ci=ci):
+        gs = {}
+        for k in range(4):
+            y = -36.0 + k * 24.0 + (6.0 if ci % 2 else 0.0)
+            t = 0.62 * (1.0 - (z + 2.3) / 27.3) + 0.38 * (y + 36.0) / 78.0 + ((ci * 7 + k * 3) % 5 - 2) * 0.025
+            gs.setdefault(KC.lit_group(t, (0.36, 0.60)), Geo()).blob((0, y, z + 2.3), (6.0, 10.6, 2.2), p=4.0)
+        for grp, g in sorted(gs.items()):
+            f.add(g, RB_SLEEPER[grp], "body", 0, min(3, st - 1))
+        if st <= 3:
             g = Geo()
-            if not fallen:
-                for k in range(4):
-                    y = -36.0 + k * 24.0 + (6.0 if ci % 2 else 0.0)
-                    g.blob((0, y, z + 2.3), (6.0, 10.6, 2.2), p=4.0)
-                return g, TIMBER if ci % 2 else TIMBER_DK
             for k in range(3):
                 g.blob((16 + k * 5, -26 + k * 22 + ci * 3, 1.2 + k * 0.3), (2.2, 10.0, 1.1), p=4.0, rot=(0, 0, 18 * (k - 1)))
-            return g, TIMBER_DK
-        f.breakable(make_, st)
+            f.add(g, TIMBER_DK, "body", st, 3)
     # steel rails laid along the crib between courses (they bend and slip as it breaks)
     for (z, st) in ((9.0, 3), (18.2, 2), (27.4, 1)):
         g = Geo()
@@ -740,23 +851,35 @@ TOP = 58.0
 # kinds; the plinth's team plate in two tones (a team-dark rim along its top); the warning sign larger (8 lu, a hazard
 # diamond that reads); the flag's team-dark hem. (Second pass: stones and weeds round the plinth widened the sprite
 # 3.2 lu past the contract and cost the stage-2 frame 1.6 points of team share; none.)
+# Job 2 (game scale; no silhouette headroom): the lattice's light split (the front face's legs and braces lit, the lane
+# side mid, the far side dark), the plinth's foot a step darker, the warning sign on the lattice's front face, larger,
+# with a lightning bolt; the plinth's team plate a little larger (8.5 x 2.75 lu half sizes, from 8 x 2.6: the visible
+# team share sat exactly at the tolerance).
+TY_LAT = ("#979EA7", IRON, IRON_DK)
+TY_PLINTH_DK = "#8B877E"
 TY_KINDS = {CONCRETE: "stone", IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", BRASS: "bronze", BRASS_LT: "bronze",
-            COPPER: "bronze", CREAM: "ceramic", COAL: "polymer", "team": "iron"}
+            COPPER: "bronze", CREAM: "ceramic", COAL: "polymer", TY_LAT[0]: "iron", TY_PLINTH_DK: "stone",
+            "team": "iron"}
 
 
 def _tesla_pylon(f):
     # a concrete plinth with a team plate and a cream cog
-    f.add(Geo().blob((0, 0, 3.4), (13.0, 13.0, 3.4), p=5.0), CONCRETE, "body", 0, 3, outline=0.5)
-    f.add(Geo().blob((0, -13.4, 3.6), (8.0, 0.7, 2.6), p=4.0), None, "body", 0, 2, team=True, outline=0.3)
-    look.team_part(f.rig, f.group("body", 0, 2), Geo().blob((0, -14.0, 5.7), (7.8, 0.3, 0.6), p=4.0), outline=0)
+    f.add(Geo().blob((0, 0, 3.4), (13.0, 13.0, 3.4), p=5.0).clip((0, 0, 2.5), (0, 0, -1)), CONCRETE, "body", 0, 3,
+          outline=0.5)
+    f.add(Geo().blob((0, 0, 3.4), (13.0, 13.0, 3.4), p=5.0).clip((0, 0, 2.5), (0, 0, 1)), TY_PLINTH_DK, "body", 0, 3,
+          outline=0.5)                     # (job 2) the plinth's foot a step darker (the core shadow), no larger
+    f.add(Geo().blob((0, -13.4, 3.6), (8.5, 0.7, 2.75), p=4.0), None, "body", 0, 2, team=True, outline=0.3)
+    look.team_part(f.rig, f.group("body", 0, 2), Geo().blob((0, -14.0, 5.85), (8.3, 0.3, 0.6), p=4.0), outline=0)
     _cog(f, (0.0, 3.6), 0.8, -14.2, lo=0, hi=2)
     # the tapering iron lattice (four legs and X braces), losing its top as it breaks
     legs = [(-5.0, -5.0), (5.0, -5.0), (-5.0, 5.0), (5.0, 5.0)]
 
     def lattice(z1, lo, hi, lean=0.0):
-        g = Geo()
-        for (x, y) in legs:
-            g.capsule((x * 1.9, y * 1.9, 6.0), (x * (1.0 - 0.0) + lean, y, z1), 1.1, 0.9)
+        # (job 2) the light split: the front face's legs and braces lit, the lane side mid, the far side dark
+        gs = {TY_LAT[0]: Geo(), TY_LAT[1]: Geo(), TY_LAT[2]: Geo()}
+        for i, (x, y) in enumerate(legs):
+            gs[TY_LAT[0 if i in (0, 1) else (1 if i == 3 else 2)]].capsule((x * 1.9, y * 1.9, 6.0),
+                                                                             (x * (1.0 - 0.0) + lean, y, z1), 1.1, 0.9)
         nb = int((z1 - 6.0) // 9.0)
         for b in range(nb):
             za, zb = 6.0 + b * 9.0, 6.0 + (b + 1) * 9.0
@@ -765,10 +888,12 @@ def _tesla_pylon(f):
                 t = (z - 6.0) / max(1.0, z1 - 6.0)
                 k = 1.9 - 0.9 * t
                 return (x * k + lean * t, y * k, z)
-            for (a, c) in ((legs[0], legs[1]), (legs[1], legs[3]), (legs[0], legs[2])):
-                g.capsule(at(a[0], a[1], za), at(c[0], c[1], zb), 0.45)
-                g.capsule(at(c[0], c[1], za), at(a[0], a[1], zb), 0.45)
-        f.add(g, IRON_LT, "body", lo, hi, outline=0.35)
+            for (a, c), tone in (((legs[0], legs[1]), TY_LAT[0]), ((legs[1], legs[3]), TY_LAT[1]),
+                                 ((legs[0], legs[2]), TY_LAT[2])):
+                gs[tone].capsule(at(a[0], a[1], za), at(c[0], c[1], zb), 0.45)
+                gs[tone].capsule(at(c[0], c[1], za), at(a[0], a[1], zb), 0.45)
+        for tone, g in gs.items():
+            f.add(g, tone, "body", lo, hi, outline=0.35)
     lattice(TOP - 6.0, 0, 1)
     lattice(34.0, 2, 2, lean=3.0)
     lattice(18.0, 3, 3)
@@ -796,9 +921,12 @@ def _tesla_pylon(f):
         p1 = (r1 * math.cos(a), r1 * math.sin(a), z1)
         g.capsule(p0, pm, 0.35).capsule(pm, p1, 0.35)
     f.add(g, None, "body", 0, 0, glow=ARC, outline=0.15)
-    # a hazard-striped warning sign on the leg, a cable to a junction box
-    f.add(Geo().blob((7.0, -10.6, 12.0), (3.4, 0.5, 3.4), p=3.0, rot=(0, 45, 0)), STRIPE_LT, "body", 0, 2, outline=0.4)
-    f.add(Geo().star((7.0, -11.2, 12.0), 2.0, 0.75, 0.3, points=4, rot=(0, 20, 0)), STRIPE_DK, "body", 0, 2, outline=0)
+    # a hazard-striped warning sign on the leg, a cable to a junction box; (job 2) the sign moved to the lattice's front
+    # face and made larger (a pale diamond 11 lu across, a dark lightning bolt on it: high voltage at a glance, light on
+    # the tower's dark core; the lattice's silhouette is solid there, so it costs no team share)
+    f.add(Geo().blob((1.5, -9.6, 13.5), (4.0, 0.5, 4.0), p=3.0, rot=(0, 45, 0)), STRIPE_LT, "body", 0, 2, outline=0.4)
+    f.add(Geo().slab([(0.4, 17.4), (3.1, 17.4), (1.9, 14.1), (3.6, 14.1), (0.6, 9.4), (1.3, 12.6), (-0.4, 12.6)],
+                     -10.25, 0.3), STRIPE_DK, "body", 0, 2, outline=0)
     f.add(Geo().blob((-16.0, -6.0, 3.6), (3.2, 2.6, 3.6), p=5.0), IRON_DK, "body", 0, 3, finish="metal", outline=0.4)
     g = Geo().capsule((-13.0, -6.0, 3.0), (-9.0, -6.0, 1.0), 0.6).capsule((-9.0, -6.0, 1.0), (-6.0, -4.0, 6.4), 0.6)
     f.add(g, COAL, "body", 0, 3, outline=0.2)
