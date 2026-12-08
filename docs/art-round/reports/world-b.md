@@ -7,13 +7,19 @@
 ## State (read this first after a restart)
 
 **Job 2** (`docs/art-round/world-b2.md`, the review's asks on wave B; section "Job 2" at the end of this report):
-- **Now:** S1-a, S1-b, S2-1 and S2-2 in the scripts (`forts_medieval.py`, `forts_gunpowder.py`, `base_gunpowder.py`,
-  `turrets_gunpowder.py`); renders without install in `S/world-b/j2/render/<tag>/` (`md1`, `gp1` first pass; `md2`,
-  `gp2`, `tw1` the second); nothing installed yet.
+- **Done:** S1-a, S1-b, S2-1 with S2-2 and the nits are installed and committed (76a6755, c284bc5, 6b402b6, 913dcc7,
+  all merged into `main-ipy06f`); the battle captures on the reviewer's scenarios and seeds, and my scores, are in
+  "Job 2: evidence" and "Job 2: scores" below.
+- **By my count, in the reviewer's scale:** the 12 forts 3.22 -> 3.38 (the target 3.45 is not met: the eight walls
+  3.42, the four traps 3.29), the Star Fort 3.50 -> 3.57, the Swivel Gun 3.45 -> 3.52, the Grapeshot Gun 3.48 -> 3.50;
+  the wave's 32 items 3.41 -> 3.47.
+- **Next:** the reviewer's re-check (`scen-j4.json` `f_*`, `b_*`, `t_gp1_*`, the nit scenes; job 3's `m_base_*`).
 - **Tools (scratch):** `S/world-b/j2/tools/rf.sh <tag> <age> <slugs>` (forts, one Blender job each, no install),
-  `rw.sh <tag> <ids>` (turrets and bases), `fboard.py` (forts at game scale, rows live / wave B / job 2),
-  `chain*.sh`; the earlier agent's `S/world-b/tools/` (`summ.py`, `install_fort.py`, `install_world.py`, `frame.py`).
-- **Locks held:** none (Blender only through `blender_run.sh WORLD-B`).
+  `rw.sh <tag> <ids>` (turrets and bases), `fboard.py` (forts at game scale from the sheets, rows live / wave B / job
+  2), `cap.sh` and `capchain.sh` (the battle captures with REVIEW's probe page and `rcap2.mjs`), `capboard.py` (crops
+  of the same scenario frame, rows live / wave B / job 2), `S/world-b/j2/scores/scores.py`; the earlier agent's
+  `S/world-b/tools/` (`summ.py`, `install_fort.py`, `install_world.py`, `frame.py`).
+- **Locks held:** none (Blender only through `blender_run.sh WORLD-B`, captures through `capture.sh WORLD-B`).
 
 **Job 1** (the wave):
 - **All five milestones are installed, tested and captured** (the commits below). Milestone 1 was reviewed (REVIEW
@@ -656,3 +662,107 @@ Checks: `scenes/sizes.py` OK (Medieval classic 99,291 B, the Star Fort Coast 73,
 112,640; the colour rule at most 0.02% on any strip); only these three entries of `scenes/checks.json` changed; the
 scene test passes. The skin thumbnail atlas draws each age's classic thumb behind its skins; the change there is a
 few pixels of cloud and cone at 128 px, so the shared atlas is not rebuilt.
+
+### Job 2: evidence (the reviewer's scenarios and seeds, in battle)
+
+Captured 20:17-20:25 UTC in two `capture.sh WORLD-B` batches (`S/world-b/j2/tools/capchain.sh`): this worktree at
+913dcc7 on a dev server on 8164 (started with exec, stopped by its PID), REVIEW's job 4 probe page (`#reviewprobe`,
+copied in uncommitted for the run and removed after) and capture script (`rcap2.mjs`), the scenarios and seeds of
+`scen-j4.json` (`f_medieval_*`, `f_gunpowder_*`, `b_star_fort_*`, `t_gp1_*` and the three nit scenes' `s_*`) and job
+3's `m_base_*`, on the phone (844 x 390) and the desktop (1280 x 720) at DPR 2 (`S/world-b/j2/scen-j2.json`; frames
+in `S/world-b/j2/frames/<run>_job2/`). Each board crops the same frame of the same run in three rows: live and wave B
+are REVIEW's own frames (`S/review/j4/frames/<run>_{before,after}`), job 2 mine (`tools/capboard.py`). All in
+`S/world-b/j2/boards/`:
+
+- `ev_md_phone_f30.png`, `ev_md_phone_f40.png`, `ev_md_desktop_f30.png`: the six Medieval forts (x2);
+- `ev_gp_phone_f30.png`, `ev_gp_phone_f40.png`, `ev_gp_desktop_f30.png`: the six Gunpowder forts (x2);
+- `ev_md_phone_crumble.png`: the Shield Barricade's fall (f150), the Longbow Tower's crumble and fall (f230-f300);
+- `ev_sf_phone.png` (f30, and f130 at crumble 2), `ev_sf_desktop.png`: the Star Fort with its mounts (x1);
+- `ev_starters_phone.png`: the Swivel Gun and the Grapeshot Gun on the Star Fort, idle and firing (x2);
+- `ev_keep_phone.png`: the Keep's `m_base` run, wave B above job 2 (x1);
+- `ev_winterfall_phone.png`, `ev_gp_clouds_phone.png` (and `_x3`), `ev_tc_parrots_phone.png`: the three nit scenes.
+
+What they show at game scale:
+- **The walls.** The Gabion Wall changed most: the pale earth tops under their lit rims read as rows of light lenses
+  along the three tiers over a darker lower band, a wall of filled baskets rather than brown on brown. The Crossbow
+  Keep's machicolations read as a lit corbel ring over dark slots under the platform, its drum lit on the left and
+  shadowed on the right (its block joints stay, finer than live's smooth rings). The Longbow Tower is lit above and on
+  its front over a darker foot and a shadowed side; the hoarding's dark band is mostly behind the archer. The Musket
+  Redoubt's three pale-capped baskets read beside the musketeer, the Militia Muster's pale post caps as two knobs at
+  the frame's top corners, the Cavalry Picket's straw bale as a pale block in the lean-to, the Levy Camp's barrel with
+  its team band at the door. Smaller at phone scale: the Shield Barricade's lit rims and pale bank stones, the Levy
+  Camp's lit and shadowed canvas, the Redoubt's course gradient, the Picket's lit beam.
+- **The traps read apart now:** the Wolf Pits' pale stake points (the strongest), the Bear Snares' pale steel rings in
+  the leaves, the Fougasse's pale cairn on its dark mound, the Powder Keg's dark keg with its pale band (the weakest:
+  dark grey on the grey disc on the phone, clear on the desktop).
+- **The Star Fort:** the bastions' tiers are lit toward the salient and up the courses and darker toward the gate and
+  down the batter, and the cavalier is banded light to dark; it shows on both sizes, modest under the mounts.
+- **The starters:** the Swivel Gun reads as bronze again (a warm barrel with two gold hoops; wave B read as steel). The
+  Grapeshot Gun's lit cheek band is a faint lighter green under the strap at phone scale.
+- **The nits:** Winterfall's corner cones are a darker slate under the snow (a small step at the far strip's size);
+  the parrots are a clear dark green with near-black tips on the beige wall. The Star Fort Coast's cloud bellies only
+  show a slightly scalloped lower edge in battle, and the grey belly still reads as a band: a small step, not the
+  broken underside the nit asked for.
+- **The contracts in battle:** every row shows the same moment of the same battle (the units, the hits, the
+  Barricade's fall at f150, the Longbow Tower's crumble stages at f230-f300 on the same frames). The Keep's `m_base`
+  frames match REVIEW's wave B capture (`m_base_*_now`) but for the Shield Barricade's box (about 1,650 px on each of
+  f30-f130): the Keep is unchanged in job 2.
+
+### Job 2: scores
+
+Mine, wave B (the reviewer's job 4 column) -> job 2, in the reviewer's scale: battle on the phone and the desktop with
+x2 crops, the boards above (`S/world-b/j2/scores/scores.py`). OUT and MOT keep his values: the line and the motion did
+not change.
+
+| Group | Item | Wave B (reviewer): SS MAT SHD OUT READ MOT (mean) | Job 2 (mean) | What moved, what holds it |
+|---|---|---|---|---|
+| Fort | Shield Barricade | 3.5 3.4 3.4 3.3 3.6 3.2 (3.40) | 3.6 3.5 3.5 3.3 3.6 3.2 (3.45) | starter wall; the lit rims part the pavises, the pale bank stones; small at phone scale |
+| Fort | Longbow Tower | 3.4 3.4 3.4 3.4 3.6 3.2 (3.40) | 3.6 3.5 3.6 3.4 3.6 3.2 (3.48) | a lit top and front over a darker foot; the hoarding mostly behind the crew |
+| Fort | Crossbow Keep | 3.5 3.4 3.4 3.4 3.5 3.2 (3.40) | 3.7 3.5 3.6 3.4 3.6 3.2 (3.50) | the machicolation crown, the lit and shadowed drum; still block joints |
+| Fort | Levy Camp | 3.3 3.2 3.3 3.3 3.5 3.2 (3.30) | 3.5 3.4 3.5 3.3 3.6 3.2 (3.42) | the barrel at the door; the canvas split is soft |
+| Fort | Gabion Wall | 3.4 3.3 3.3 3.3 3.4 3.0 (3.28) | 3.7 3.6 3.6 3.3 3.7 3.0 (3.48) | starter wall; pale earth tops under lit rims: the clearest step |
+| Fort | Musket Redoubt | 3.3 3.2 3.2 3.4 3.4 3.2 (3.28) | 3.5 3.4 3.4 3.4 3.6 3.2 (3.42) | the pale-capped baskets; the mound much as wave B |
+| Fort | Militia Muster | 3.1 3.0 3.0 3.2 3.3 3.2 (3.13) | 3.4 3.3 3.3 3.2 3.5 3.2 (3.32) | the pale post caps and the hoops; the canvas and frame as wave B |
+| Fort | Cavalry Picket | 3.1 3.0 3.1 3.2 3.3 3.2 (3.15) | 3.4 3.3 3.3 3.2 3.5 3.2 (3.32) | the pale bale; the lit beam is thin |
+| Fort | Wolf Pits | 3.1 3.1 3.1 3.2 3.1 3.0 (3.10) | 3.5 3.3 3.4 3.2 3.6 3.0 (3.33) | the pale stake points: the boldest of the four signs |
+| Fort | Bear Snares | 3.1 3.1 3.1 3.2 3.1 3.0 (3.10) | 3.4 3.4 3.3 3.2 3.5 3.0 (3.30) | the steel rings, pale in the leaves |
+| Fort | Powder Keg | 3.0 3.0 3.0 3.2 3.1 3.0 (3.05) | 3.4 3.3 3.2 3.2 3.5 3.0 (3.27) | the dark keg and its pale band; dark grey on grey on the phone |
+| Fort | Fougasse | 3.0 3.0 3.0 3.2 3.1 3.0 (3.05) | 3.4 3.2 3.3 3.2 3.5 3.0 (3.27) | the pale cairn; it no longer reads like the keg |
+| Base | Star Fort | 3.7 3.5 3.5 3.5 3.6 3.2 (3.50) | 3.7 3.6 3.7 3.5 3.7 3.2 (3.57) | the lit and shadowed bastions and cavalier, modest under the mounts; MOT |
+| Turret | Swivel Gun | 3.5 3.3 3.5 3.5 3.5 3.4 (3.45) | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) | starter; bronze with gold hoops again |
+| Turret | Grapeshot Gun | 3.5 3.4 3.5 3.5 3.6 3.4 (3.48) | 3.5 3.4 3.6 3.5 3.6 3.4 (3.50) | starter; the cheek's lit band is faint at 1x |
+| Scene | Star Fort Coast (Gunpowder classic) | 3.5 3.3 3.3 3.3 3.5 3.2 (3.35) | 3.5 3.3 3.4 3.3 3.5 3.2 (3.37) | the bellies scallop a little; still a grey band |
+| Scene | Castle Hills under Winterfall | 3.1 3.0 3.1 3.2 3.2 3.0 (3.10) | 3.2 3.1 3.2 3.2 3.3 3.0 (3.17) | the cones' slate apart from the snow; small |
+| Scene | The birds (five scenes) | 3.5 3.2 3.2 3.3 3.6 3.6 (3.40) | 3.5 3.2 3.2 3.3 3.7 3.6 (3.42) | the parrots a clear dark green on the wall |
+
+**Means.**
+- The 12 forts: **3.22 -> 3.38** (the eight walls 3.29 -> 3.42, the four traps 3.08 -> 3.29); their four art columns
+  (SS, MAT, SHD, READ) 3.23 -> 3.47. Every fort is at least 3.2 (the lowest: the Powder Keg and the Fougasse, 3.27).
+- The wave's 32 items: **3.41 -> 3.47**; with the three scene notes, 35 items 3.39 -> 3.46. The bases and turrets
+  3.54 -> 3.55.
+
+**The target is not met by my count:** the forts at 3.38 against 3.45, and the wave 1.0 item-point short of 3.5. Where
+the rest is:
+- **The traps (3.29) carry most of it.** Each new sign reads, but a trap is a disc 40-60 device px wide whose MOT (3.0:
+  the flag and the four trap frames) and OUT (3.2) are held by contract, so 3.45 needs its four art columns at about
+  3.63; the clearest sign here (the Wolf Pits) gives 3.45 in them.
+- **The Gunpowder camps (the Muster and the Picket, 3.32)** gained their new shapes, not a new mass: the canvas, the
+  frame and the lean-to read as in wave B. A further pass would give them the Gabion Wall's kind of change, one large
+  regular light shape over the whole fort (a pale canvas roof with a lit side; a pale thatch on the lean-to).
+- **The other walls (3.42-3.50)** are near what the art columns give under the current OUT and MOT, as for wave A's
+  decorations (the review's job 3).
+
+The reviewer's re-check decides; my count was 0.10 above his on the forts in wave B, and I scored this pass against his
+wave B column to keep that out.
+
+### Job 2: milestones and commits
+
+| Milestone | Commit | What |
+|---|---|---|
+| WIP backup | ff70a00 | the forts' light split and new shapes, the traps' signs, the Star Fort's split and the starters (scripts) |
+| WIP backup | 965f6eb | the second pass: flat faces and blocks, the Star Fort's flat panels and banded cavalier, the nits (scripts) |
+| S1-a | 76a6755 | the eight walls, towers and camps installed (HD and 1x sheets, portraits) |
+| S1-b | c284bc5 | the four traps installed |
+| S2-1 and S2-2 | 6b402b6 | the Star Fort, the Swivel Gun and the Grapeshot Gun installed |
+| The nits | 913dcc7 | Winterfall's cones, the Star Fort Coast's clouds, the Treasure Cove parrots (three scenes installed) |
+| The evidence and scores | (this commit) | the battle captures on the reviewer's scenarios and seeds, the scores, this report |
