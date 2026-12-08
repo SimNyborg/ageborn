@@ -1422,16 +1422,23 @@ on the desktop.
 | Retreat before the start lands at tick 1 | **yes**: the outcome (`retreat`) is set on tick 1, then the result screen |
 | A live (Ranked) match never pauses: before the start, Pause asks for the menu | **yes**: P during the countdown opens the live menu, the session stays `ready`, the countdown runs on and the clock starts on time (2.4 s later) |
 
-One live check is not yet valid: the live menu's Retreat "before the start" landed on tick 10, because my three clicks
-(menu, Retreat, confirm) took 2.2 s and the countdown ended first. A re-run with a longer pre-start wait is queued
-(batch P2).
+The live checks, re-run during the art wait itself (batch P2, 19:13-19:15 UTC, `capture.sh`; Home's Battle, Ranked, the
+decks' sheets held back 15 s; in batch P my three clicks took 2.2 s and the countdown had ended first, so that Retreat
+landed on tick 10 of a running match):
+
+- **P during the art wait opens the live menu, and the match is not held:** the menu is up 9 ms after the key, the
+  session stays `ready` through the 14 s wait, then the countdown runs 3, 2, 1 (0.7 s each) and the clock starts, with
+  the menu still open over the running match. It never enters `paused`.
+- **The live menu's Retreat before the start lands at tick 1:** menu, Retreat and its confirm during the wait; the
+  confirm starts the match (`running`, tick 0, the art wait dropped) and the outcome (`retreat`) is set on tick 1,
+  0.3 s later; the result screen follows.
 
 #### The damage kit's bake: Restart, and the frames through the opening (batch Q1, 18:59-19:04 UTC, inside `quiet.sh`)
 
-`frames5.mjs` restart mode: a cold page (CPU 4x from the boot, no network throttle, a veteran-free save past
-onboarding), a Quick Battle (`standard.medieval`), then three Restarts the Restart button's way
-(`controller.quickBattle`), each after 5 s of battle; every animation frame on the page's clock, with the route, the
-session's status, the countdown, the controller's art wait and the kit's state. After (5cc82ca) against the build
+`frames5.mjs` restart mode: a cold page (CPU 4x from the boot, no network throttle, a save past onboarding), a Quick
+Battle (`standard.medieval`), then three Restarts the Restart button's way (`controller.quickBattle`), each after 5 s
+of battle; every animation frame on the page's clock, with the route, the session's status, the countdown, the
+controller's art wait and the kit's state. After (5cc82ca) against the build
 before the kit fix (fdc94dd), alternating; phone x2 and desktop x1 each. Table `S/review/j5/bin/ftable5.py`; data
 `S/review/j5/runs/frames/restart_*`.
 
