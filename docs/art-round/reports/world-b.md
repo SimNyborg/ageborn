@@ -11,18 +11,18 @@
   section "The review's asks" below); their after side is captured again with milestones 2-3.
 - **The roll-out** (milestones 2-5) takes both S2 lessons from the start: the Medieval turrets on the corrected plinth,
   the Gunpowder turrets on the checked granite, the Star Fort's round tower in calm blocks, the bold paw drawn flat on
-  its cloth. **Milestone 2** (the rest of Medieval) is installed and tested (this commit).
-  Rendered and passing, not yet installed: `S/world-b/render/` (`m3w_r` and `m3w_g` the Gunpowder turrets, `m3w_f`
-  the Star Fort, `m3f_e` the Gunpowder forts, `m4s_*` the skins, `m5_b` the scenes); the queue is
-  `S/world-b/tools/chain_r.sh` and `chain_s.sh` (logs `render/*.log`), the installs, tests and captures per milestone
-  `tools/m{3,4,5}_install.sh` and `cap_all.sh` (logs `S/world-b/logs/`).
+  its cloth. **Milestone 2** (the rest of Medieval, 83b37dc) and **milestone 3** (Gunpowder, this commit) are
+  installed and tested. Rendered and passing, not yet installed: `S/world-b/render/` (`m4s_f`, `m4s_g`, `m4s_e` the
+  skins, `m5_b` the scenes); the queue is `S/world-b/tools/chain_r.sh` and `chain_s.sh` (logs `render/*.log`), the
+  installs and tests `tools/m{4,5}_install.sh`, the captures of milestones 1-3 `tools/cap_all.sh` (logs
+  `S/world-b/logs/`).
 - **The skin kits** (`base_collapse.py`, the orchestrator's approved diff, committed in 98907b3 with its proof): three
   pass (Snowy Keep, Wyrm-Coil Keep, Coral Fort); Rose Keep and Galleon Bastion fail the colour rule on the encoded
   sheet and Windmill Redoubt a team share (`render/kits_a.log`); a finish test is in `tools/kit_test.sh`.
-- **Next:** milestones 3 (Gunpowder), 4 (the skins, their kits and the thumbnail atlas,
-  rebuilt with `base_thumbs.py` after merging `main-ipy06f`) and 5 (the scenes): install, tests, captures (scenarios
-  `md_rest_*`, `gp_*`, `md_scene_*`, `gp_scene_*` in `wb-world.json`; skin screens in `wb-world-screens.json`), scores,
-  a commit and a message each.
+- **Next:** the captures of milestones 1-3 (`md_world_*`, `md_rest_*`, `gp_*`, Customize's Bases pages), milestones 4
+  (the skins, their kits and the thumbnail atlas, rebuilt with `base_thumbs.py` after the scenes and a merge of
+  `main-ipy06f`) and 5 (the scenes): install, tests, captures (`md_scene_*`, `gp_scene_*`; the skin screens in
+  `wb-world-screens.json`), scores, a commit and a message each.
 - **Tools (scratch, not committed):** `S/world-b/tools/one.sh` (one item rendered without install), `summ.py` (the
   look checks of a render folder in one line per sheet), `rows.py` (this report's check rows from the look stats),
   `vi.py` (an item at game scale, before above after), `row.py` (sheets at game scale side by side), `scene.py` (a
@@ -152,8 +152,8 @@ v4's inner cover took a pixel off every team edge.
   pavises drop it. A second cause the review could not see: the emblems were decals in the camera's plane
   (`face.Face`), so on a flat banner under the world items' yaw (-12 for bases and turrets, -28 for forts) and the 16
   degree elevation their receding side and top sank behind the cloth: the Keep's paw kept one toe of four and its
-  chevron one arm (live's too), the Longbow Tower's paw one toe. `kit_wb.flat_face` lays them flat on the cloth (also the Star
-  Fort's anchor and the Rose Keep's rose and chevron).
+  chevron one arm (live's too), the Longbow Tower's paw one toe. `kit_wb.flat_face` lays them flat on the cloth
+  (also the Star Fort's anchor and the Rose Keep's rose and chevron).
 - **Nit 2, the rubble**: the crumble stages' rubble in angular broken ashlar (`kit_wb.ashlar_rubble`: per point a big
   tilted block and a smaller one inside the old stones' footprint, so the frames keep their size). The Medieval age
   collapse kit is WORLD-A's and is not re-rendered in this wave, so it keeps its stones.
@@ -217,6 +217,64 @@ world shading (`KW.SHADE_WORLD`) unless noted.
 | Wolf Pits (HD) | 1.000 (1x 1.000) | 0.39 (1x 0.00) | 6.7 / 6.7 | no frame worse | 0.134 / 5.21 / 0.602 / 0.082 (0.306 / 3.69 / 0.462 / 0.018) | none |
 | Bear Snares (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.00) | 12.6 / 11.8 | no frame worse | 0.144 / 5.11 / 0.680 / 0.153 (0.311 / 3.05 / 0.492 / 0.046) | none |
 
+## Milestone 3: Gunpowder
+
+- **The Star Fort** (`base_gunpowder.py`; the sandstone takes no kind, the timber, iron, brass and cloth theirs; a
+  gentle top light and a dark underside): the bastions laid in ashlar on their batter (uneven courses of 8-10 lu,
+  blocks of 10-18 lu, staggered joints), quoins at the salient corners, a round cordon under each parapet (a lit roll
+  over its shadow), splayed embrasures with a lintel, a sentry box on the lower bastion's salient, the gate's
+  voussoirs in two tones with a big keystone, iron studs and strap hinges on the green leaves; the dome's team-dark
+  ribs and the banner's team-dark head and band, the anchor flat on the cloth. Calm, not plain, where the mounts are
+  (S2-2's rule): the joints inside the turret boxes are soft value steps (#A69A80 on the sandstone, #B8AA8E on the
+  cavalier), and the round bastion tower that carries the third mount stands in large curved blocks at low contrast
+  (`kit_wb.tower_blocks`, #C3B495 / #BAAB8D / the lit side #CDBE9F round its #CABB9C skin) where it was a plain
+  cylinder.
+- **The turrets** stand on the granite plinth (`fort_plinth_wb`, S2-1's check: long blocks within about 10 levels,
+  soft joints, one chip, a pine deck in three planks, the team banner in two tones with its cream anchor):
+  - Swivel Gun: the gun's team cloth and the tiller's tassel in two tones (a team-dark hem and cord), a brass ferrule
+    on the tiller; the barrel in a greyer bronze with the iron finish and iron hoops, the post's collar in iron (the
+    "bronze" kind is an accent, exempt from the saturation clamp, so the barrel's dark underside and line encoded as
+    saturated dark yellow: 12.6%, then 10.6% of a head frame against the colour rule's 10%; now 3.8%); a wider banner
+    to the plinth's foot with a shallow notch (the notched one lost 0.7 points of the small gun's team share).
+  - Grapeshot Gun: the carriage's cheeks strapped in iron along their top edge, the team panel in two tones; the
+    wheels with spokes, a felloe and an iron tyre (they were plain discs).
+  - Congreve Rack: iron shoes on the tripod's feet; the trough with a plank seam and an iron end plate, the team
+    panel in two tones; each rocket's case with a dark iron head (they read as one grey tube).
+  - Chainshot Cannon: the cheeks strapped in iron, the team panel in two tones.
+  - Carronade: the slide's end capped in iron, the team stripe in two tones.
+  - Sea Mortar: the oak bed bound in iron at its ends, the team panel in two tones.
+- **The forts:**
+  - Gabion Wall (the Gunpowder starter wall): every gabion woven, its upright withies a dark step on the near side
+    between the bands; stones bedded in the earth on top; the team boards in two tones with a bigger cream anchor;
+    the flag's hems (finish highlight 1.8: no team frame lost share at it).
+  - Musket Redoubt: the withy ties on the fascine bundles, the team board in two tones, earth in the parapet's
+    baskets, the baskets' team bands taller (v3's line round them had been team), the flag's hems.
+  - Militia Muster: the valance in team-dark (the stripes stay team), the drum's cords, the flag's hems (highlight
+    1.4, the rim's white 0.08: team-heavy).
+  - Powder Keg: the keg's stave joints, the rag in two tones; the straw and the earth take the lifts.
+  - Cavalry Picket: team-dark stripes down the lean-to's canvas, the saddle-cloth's hem, the back wall's plank
+    joints, an iron hoop on the bucket, the flag's hems.
+  - Fougasse: the keg's stave joints, the rag in two tones; the cairn's stones and the earth take the lifts (the
+    marker stake 1 lu inward, as the Bear Snares').
+
+**Checks** (all green; as for milestone 1):
+
+| Item | Sheet px | Worst team drop | Visible team % | Colour | Game-scale rest: flat / micro / edge / highlight (shipped) | Floors missed |
+|---|---|---|---|---|---|---|
+| Star Fort (base, 1x) | 0.863 | 0.26 | 6.9 / 7.0 | orange 0.10 / 0.59 (shipped 0.11 / 0.73) | 0.234 / 3.62 / 0.431 / 0.013 (0.474 / 2.48 / 0.297 / 0.004) | flat, micro, edge, highlight |
+| Swivel Gun | 0.894 | 0.31 | 13.8 / 11.9 | rule 3.8% | 0.067 / 5.65 / 0.629 / 0.043 (0.233 / 4.13 / 0.462 / 0.015) | none |
+| Grapeshot Gun | 0.870 | 0.22 | 5.9 / 5.1 | rule 5.0% | 0.181 / 4.06 / 0.502 / 0.047 (0.350 / 3.03 / 0.387 / 0.015) | none |
+| Congreve Rack | 0.934 | 0.32 | 10.7 / 9.1 | rule 8.2% | 0.077 / 5.26 / 0.620 / 0.058 (0.202 / 4.33 / 0.495 / 0.024) | none |
+| Chainshot Cannon | 0.856 | 0.16 | 8.7 / 8.3 | rule 4.2% | 0.160 / 4.48 / 0.543 / 0.038 (0.288 / 3.55 / 0.430 / 0.013) | none |
+| Carronade | 0.995 | 0.44 | 20.0 / 20.1 | rule 4.2% | 0.117 / 4.80 / 0.559 / 0.053 (0.218 / 4.10 / 0.457 / 0.018) | none |
+| Sea Mortar | 0.936 | 0.00 | 21.2 / 20.2 | rule 4.2% | 0.098 / 5.10 / 0.570 / 0.045 (0.254 / 3.88 / 0.441 / 0.013) | none |
+| Gabion Wall (HD) | 0.805 (1x 0.857) | 0.04 (1x 0.06) | 14.8 / 14.5 | no frame worse | 0.140 / 4.89 / 0.598 / 0.064 (0.319 / 3.44 / 0.443 / 0.021) | none |
+| Musket Redoubt (HD) | 0.919 (1x 0.942) | 0.00 (1x 0.00) | 19.0 / 17.7 | no frame worse | 0.123 / 5.04 / 0.638 / 0.092 (0.290 / 3.46 / 0.512 / 0.056) | none |
+| Militia Muster (HD) | 0.879 (1x 0.918) | 0.00 (1x 0.00) | 29.9 / 29.1 | no frame worse | 0.201 / 4.61 / 0.515 / 0.047 (0.343 / 3.12 / 0.397 / 0.027) | highlight |
+| Powder Keg (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.00) | 14.5 / 14.3 | no frame worse | 0.165 / 5.13 / 0.566 / 0.106 (0.373 / 2.72 / 0.399 / 0.028) | none |
+| Cavalry Picket (HD) | 0.840 (1x 0.856) | 0.07 (1x 0.43) | 22.7 / 22.4 | no frame worse | 0.153 / 5.07 / 0.525 / 0.049 (0.365 / 3.25 / 0.386 / 0.022) | highlight |
+| Fougasse (HD) | 1.000 (1x 1.000) | 0.00 (1x 0.46) | 13.7 / 13.1 | no frame worse | 0.152 / 4.92 / 0.625 / 0.118 (0.308 / 3.40 / 0.465 / 0.046) | none |
+
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
 Before = 9183c2c, after = this branch; judged at game scale in battle on the phone (844 x 390) and the desktop (1280 x
@@ -239,9 +297,23 @@ fixed version.
 | Fort | Levy Camp | 2.8 2.4 2.6 3.2 3.4 3.0 (2.90) | 3.5 3.3 3.4 3.4 3.6 3.0 (3.37) | |
 | Fort | Wolf Pits | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.3 3.3 3.4 3.4 3.3 3.0 (3.28) | a small trap: the stakes and the rag carry it |
 | Fort | Bear Snares | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.3 3.3 3.4 3.4 3.3 3.0 (3.28) | |
+| Base | Star Fort | 3.0 2.4 2.6 3.2 3.2 3.2 (2.93) | 3.7 3.5 3.6 3.6 3.7 3.2 (3.55) | calm, not plain, at its mounts |
+| Turret | Swivel Gun | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) | starter |
+| Turret | Grapeshot Gun | 2.8 2.6 2.8 3.2 3.2 3.4 (3.00) | 3.6 3.5 3.6 3.5 3.6 3.4 (3.53) | starter |
+| Turret | Congreve Rack | 3.0 2.8 3.0 3.4 3.2 3.4 (3.13) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) | |
+| Turret | Chainshot Cannon | 2.8 2.6 2.8 3.2 3.2 3.4 (3.00) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | |
+| Turret | Carronade | 3.0 2.8 3.0 3.4 3.4 3.4 (3.17) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) | |
+| Turret | Sea Mortar | 3.0 2.8 3.0 3.4 3.4 3.4 (3.17) | 3.6 3.5 3.6 3.6 3.6 3.4 (3.55) | |
+| Fort | Gabion Wall | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | starter wall |
+| Fort | Musket Redoubt | 3.0 2.8 3.0 3.4 3.2 3.0 (3.07) | 3.4 3.3 3.4 3.4 3.4 3.0 (3.32) | |
+| Fort | Militia Muster | 2.8 2.6 2.6 3.2 3.2 3.0 (2.90) | 3.3 3.2 3.3 3.3 3.4 3.0 (3.25) | |
+| Fort | Powder Keg | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.2 3.2 3.3 3.3 3.2 3.0 (3.20) | a small trap |
+| Fort | Cavalry Picket | 2.8 2.6 2.8 3.2 3.2 3.0 (2.93) | 3.3 3.2 3.3 3.3 3.4 3.0 (3.25) | |
+| Fort | Fougasse | 2.8 2.6 2.8 3.2 3.0 3.0 (2.90) | 3.2 3.2 3.3 3.3 3.2 3.0 (3.20) | a small trap |
 
 Milestone 1: mean 3.06 before, 3.62 after the fixes (reviewed 3.53); no item under 3 in SS, MAT, SHD, OUT or READ.
 Milestone 2: mean 3.02 before, 3.46 after over 9 items; no item under 3 after.
+Milestone 3: mean 3.01 before, 3.41 after over 13 items; no item under 3 after.
 
 **Evidence** (`S/world-b/m1/`): `boards/md_world_desktop_{full,x2}_0.png`, `boards/md_world_phone_{full,x2}_{0,30}.png`,
 `boards/md_right_phone_*`, `boards/md_crumble_*` (crumble 1-2), `boards/md_crumble3_*` (crumble 3),
@@ -264,7 +336,8 @@ every clip at game scale). The after side of the battle and Customize captures i
 | Milestone 1 | 71b6250 | the Keep's string course; milestone 1's checks, captures and scores, for the review |
 | WIP backup | 9ea182d, 98907b3 | the review's fixes in the scripts; the skin kits' opt-in (`base_collapse.py`, approved) |
 | Milestone 1, reviewed | eeb77ba, 970743d | S2-1, S2-2 and the three nits: the four items re-rendered and installed; merge of main-ipy06f |
-| Milestone 2 | (this commit) | the rest of Medieval: four turrets and five forts installed |
+| Milestone 2 | 83b37dc | the rest of Medieval: four turrets and five forts installed |
+| Milestone 3 | (this commit) | Gunpowder: the Star Fort, six turrets and six forts installed |
 
 ## Notes
 
@@ -308,3 +381,7 @@ every clip at game scale). The after side of the battle and Customize captures i
   whether the plinth was still the brightest shape at a mount, and the face's block tones on the HD frame whether the
   three tone groups were really apart (they were, 181 / 152 / 134; at phone scale the joints and the blocks' own edge
   light still hid the split until its lit and shadow groups covered more of the face).
+- **Accent kinds skip the saturation clamp.** `look`'s clamp holds non-accent colours in the team hue bands at 0.38
+  saturation; the "bronze" and "gold" kinds are accents, so a bronze barrel's shadowed underside and its line stay
+  saturated dark yellow and break a turret's colour rule once encoded (the Swivel Gun: 10.6%). A bronze that only has
+  to read as metal takes the "iron" finish (3.8%).
