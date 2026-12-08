@@ -1813,3 +1813,25 @@ GALLEON_BASTION = base_module(
 )
 
 SKINS = [CORAL_FORT, WINDMILL_REDOUBT, GALLEON_BASTION]
+
+
+# world wave B (the detail standard; look_world.opt_in, with wave A's lessons): the Gunpowder skins. Their large
+# surfaces take no kind (the sea stone, the lighthouse's plaster, the brick, the galleon's hull, the sand and the team
+# cloth: at 1.025 px/lu drawn 1.79x a fine breakup turns to grain); the small parts take theirs (timber, iron, brass and
+# gold, rope, canvas; the corals and barnacles as porous bone, the weed and leaves as clumps, the flowers and sacks as
+# cloth). The Star Fort's gentle top light on light stone, with the finish highlight at 1.6 (team-safe).
+from world import kit_wa as KWA  # noqa: E402
+from world import look_world as LW  # noqa: E402
+
+_SHADE = dict(KWA.SHADE_WORLD, top=0.14, core=0.40, core_width=0.34, shadow=0.76)
+LW.opt_in(CORAL_FORT, {CORAL: "bone", CORAL_LT: "bone", CORAL_DK: "bone", FAN: "bone", FAN_DK: "bone", TUBE: "bone",
+                       TUBE_LT: "bone", BRAIN: "bone", BRAIN_DK: "bone", BARNACLE: "bone", BARNACLE_DK: "bone",
+                       SHELL: "ceramic", SHELL_PINK: "ceramic", STAR: "hide", WEED: "fur", WEED_DK: "fur", WOOD: "wood",
+                       WOOD_LT: "wood", WOOD_DK: "wood", DOOR: "wood", BRASS: "gold", GOLD: "gold", IRON: "iron",
+                       ROPE: "leather", CREAM: "cloth", PEARL: "ceramic"}, highlight=1.6, shade=_SHADE)
+LW.opt_in(WINDMILL_REDOUBT, {WR_WOOD: "wood", WR_WOOD_DK: "wood", WR_WOOD_LT: "wood", WR_SHINGLE: "wood",
+                             WR_SHINGLE_DK: "wood", WR_LEAF: "fur", WR_LEAF_DK: "fur", WR_PINK: "cloth", WR_LAV: "cloth",
+                             WR_IRON: "iron", WR_SACK: "cloth", WR_CHEESE: "ceramic", WR_WATER: "glass",
+                             WR_WATER_LT: "glass"}, highlight=1.6, shade=_SHADE)
+LW.opt_in(GALLEON_BASTION, {GB_DECK: "wood", GB_BRASS: "gold", GB_GOLD: "gold", GB_CANVAS: "cloth", GB_ROPE: "leather",
+                            GB_IRON: "iron", GB_SEAWEED: "fur"}, highlight=1.6, shade=_SHADE)

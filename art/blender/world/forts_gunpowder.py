@@ -167,6 +167,12 @@ def _musket_redoubt(f):
                 g.capsule((-w + 1, -w, z), (w - 1, -w, z), 1.3)
                 g.capsule((w, -w + 1, z), (w, w - 1, z), 1.3)
         f.add(g, WICKER, "body", 0, min(3, st - 1), outline=0.3)            # fascine bundles
+        g = Geo()                       # (world wave B) the withy ties binding each bundle on the near face
+        for z in (z0 + 3.0, z0 + 7.5):
+            if z < z1:
+                for x in (-w * 0.55, w * 0.1, w * 0.7):
+                    g.lathe([(1.2, -0.45), (1.55, 0.0), (1.2, 0.45)], (x, -w, z), (x + 0.05, -w, z), segs=10)
+        f.add(g, WICKER_DK, "body", 0, min(3, st - 1), outline=0)
     # the timber platform at z 37 the crew stands on; it sinks with the broken top
     f.add(Geo().blob((1, 0, 37.0), (16, 16, 1.8), p=4.0), WOOD, "body", 0, 1)
     f.add(Geo().blob((2, 0, 26.0), (15, 14, 1.8), p=4.0, rot=(0, 6, 0)), WOOD, "body", 2, 2)
@@ -174,6 +180,9 @@ def _musket_redoubt(f):
     # a team board hung on the near face with a cream anchor, an embrasure
     g = Geo().slab([(-7, 33), (7, 33), (7, 18), (0, 15), (-7, 18)], -15.6, 1.0)
     f.add(g, None, "body", 0, 1, team=True, outline=0.5)
+    g = Geo().slab([(-7, 33), (7, 33), (7, 29.8), (-7, 29.8)], -16.25, 0.3)       # (world wave B: two tones, a
+    g.slab([(-7, 20.8), (0, 17.8), (7, 20.8), (7, 18), (0, 15), (-7, 18)], -16.25, 0.3)   # team-dark head and point)
+    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)
     _anchor(f, (0.0, 25.0), 1.4, -16.4)
     f.add(Geo().blob((9.0, -15.2, 9.0), (2.4, 0.8, 2.2), p=2.4), "#3A3632", "body", 0, 2, outline=0)
     # a lantern on a post (the light)
@@ -188,6 +197,10 @@ def _musket_redoubt(f):
         for y in (-10.0, 0.0, 10.0):
             g.lathe([(4.6, 0), (4.9, h * 0.5), (4.6, h)], (14.0, y, 37.4), (14.0, y, 37.4 + h), segs=14)
         f.add(g, WICKER, "front", st, st)
+        g = Geo()                       # (world wave B) the earth filling showing on each basket's top
+        for y in (-10.0, 0.0, 10.0):
+            g.blob((14.0, y, 37.4 + h - 0.2), (4.0, 4.0, 0.9), p=2.4)
+        f.add(g, EARTH_DK, "front", st, st, outline=0)
         g = Geo()
         for y in (-10.0, 0.0, 10.0):
             g.lathe([(4.95, -0.6), (5.3, 0), (4.95, 0.6)], (14.0, y, 37.4 + h * 0.5), (14.0, y, 37.45 + h * 0.5), segs=14)
@@ -205,6 +218,13 @@ MUSKET_REDOUBT = make("musket_redoubt", "Musket Redoubt", AGE, "tower", _musket_
                       flag_len=16.0, foot=18.0, yaw=-14.0,
                       crew=dict(visualId="unit.fusilier", at=(1.0, 0.0, 38.4), scale=0.6),
                       lights=[((12.0, 10.0, 42.4), 7, 2)])
+# World wave B (the detail standard): the withy ties on the fascine bundles, the team board in two tones, the earth in
+# the parapet's baskets, the flag's hems
+MR_KINDS = {EARTH: "leather", EARTH_DK: "leather", WICKER: "wood", WICKER_DK: "wood", WOOD: "wood", WOOD_DK: "wood",
+            WALNUT: "wood", CREAM: "cloth", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather",
+            "team": "wood"}
+KW.banner_hems(MUSKET_REDOUBT, (-11.0, 9.0, 37.6), 34.0, 16.0, 10.0)
+LW.opt_in(MUSKET_REDOUBT, MR_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
 # ============================================================================== Militia Muster (camp)
@@ -223,9 +243,9 @@ def _ridge_tent(f, lo, hi, sag=0.0, x0=-24.0, x1=14.0, y=-2.0, w=15.0, h=34.0):
     g.clip((0, 0, 0.2), (0, 0, -1))
     f.add(g, None, "body", lo, hi, team=True, outline=0.3)
     g = Geo()
-    for k in range(9):   # a scalloped team valance along the near eave
+    for k in range(9):   # a scalloped team valance along the near eave (world wave B: team-dark, a two-tone zone)
         g.blob((x0 + 2 + k * (x1 - x0 - 4) / 8, y - w * 0.5 - 0.6, 8.0), (2.2, 0.8, 2.2), p=2.0)
-    f.add(g, None, "body", lo, hi, team=True, outline=0.3)
+    look.team_part(f.rig, f.group("body", lo, hi), g, outline=0.3)
 
 
 def _militia_muster(f):
@@ -264,6 +284,13 @@ def _militia_muster(f):
     f.add(g, CREAM, "body", 0, 2, outline=0.3)
     f.add(Geo().lathe([(0, 0), (4.9, 0), (4.9, 0.4), (0, 0.4)], (24, -18, 7.0), (24, -18, 7.4), segs=20), "#EFE9DA",
           "body", 0, 2)
+    g = Geo()                           # (world wave B) the drum's tension cords zigzag between its hoops
+    for k in range(6):
+        a0, a1 = math.radians(196 + 30 * k), math.radians(196 + 30 * (k + 1))
+        z0, z1 = (1.2, 5.8) if k % 2 == 0 else (5.8, 1.2)
+        g.capsule((24 + 5.25 * math.cos(a0), -18 + 5.25 * math.sin(a0), z0),
+                  (24 + 5.25 * math.cos(a1), -18 + 5.25 * math.sin(a1), z1), 0.32)
+    f.add(g, CREAM, "body", 0, 2, outline=0)
     for k, (x, y) in enumerate(((-34, -14), (-28, -18))):
         g = Geo().lathe([(3.2, 0), (3.8, 4.5), (3.2, 9.0)], (x, y, 0), (x, y, 9.0), segs=16)
         f.add(g, WALNUT, "body", 0, 2)
@@ -285,6 +312,11 @@ def _militia_muster(f):
 MILITIA_MUSTER = make("militia_muster", "Militia Muster", AGE, "camp", _militia_muster, canvas=(300, 250),
                       feet=(150, 214), height=76, hit=(0, 20), material="wood", flag=(-30.0, -18.0, 0.0, 66.0),
                       flag_len=22.0, foot=30.0, yaw=-24.0, extra_meta={"flag": {"crumbleMax": 2, "z": "front"}})
+# World wave B (the detail standard): the valance in team-dark (the stripes stay team), the drum's cords, the flag's hems
+MM_KINDS = {CANVAS: "cloth", CREAM: "cloth", "#EFE9DA": "cloth", WALNUT: "wood", WOOD: "wood", IRON: "iron",
+            IRON_LT: "iron", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth"}
+KW.banner_hems(MILITIA_MUSTER, (-30.0, -18.0, 0.0), 66.0, 22.0, 10.0)
+LW.opt_in(MILITIA_MUSTER, MM_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)     # (team-heavy: highlight at most 1.6)
 
 
 # ================================================================================= Powder Keg (trap)
@@ -296,6 +328,15 @@ def _keg(f, lo, hi, x=0.0, y=0.0, z=0.0, s=1.0, fill=WALNUT):
         g.lathe([(4.5 * s, -0.5), (4.9 * s, 0), (4.5 * s, 0.5)], (x, y, z + 10 * s * t), (x, y, z + 10 * s * t + 0.05),
                 segs=18)
     f.add(g, IRON, "trap", lo, hi, finish="metal", outline=0.3)
+    g = Geo()                           # (world wave B) the staves' joints on the near half, following the bulge
+    for deg in (205, 232, 308, 335):    # (clear of the cream label at the front)
+        a = math.radians(deg)
+        c, sn = math.cos(a), math.sin(a)
+        p0 = (x + 4.32 * s * c, y + 4.32 * s * sn, z + 1.8 * s)
+        p1 = (x + 5.1 * s * c, y + 5.1 * s * sn, z + 5.0 * s)
+        p2 = (x + 4.32 * s * c, y + 4.32 * s * sn, z + 8.2 * s)
+        g.capsule(p0, p1, 0.28).capsule(p1, p2, 0.28)
+    f.add(g, "#3E3129", "trap", lo, hi, outline=0, highlight=False)
     f.add(Geo().blob((x, y - 4.6 * s, z + 5.0 * s), (2.0 * s, 0.6, 2.0 * s), p=2.4), CREAM, "trap", lo, hi, outline=0.2)
 
 
@@ -326,11 +367,18 @@ def _powder_keg(f):
     f.add(Geo().capsule((-17.0, 8.0, 0), (-18.0, 8.0, 16.0), 0.9), WALNUT, "trap", 0, 3)
     g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 11.0), (-18.0, 11.5)], 8.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
+    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 11.0), (-21.6, 11.2)], 7.4, 0.3)   # (world wave B: the
+    look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                                 # tail in team-dark)
     f.add(Geo().blob((-15.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
 
 POWDER_KEG = make("powder_keg", "Powder Keg", AGE, "trap", _powder_keg, canvas=(200, 120), feet=(100, 92), height=24,
                   hit=(0, 6), material="wood", foot=28.0, yaw=-12.0)
+# World wave B (the detail standard): the keg's stave joints, the rag in two tones; the straw and the earth take the
+# lifts
+PK_KINDS = {EARTH: "leather", WALNUT: "wood", "#3E3129": "wood", IRON: "iron", CREAM: "cloth", STRAW: "fur",
+            "team": "cloth"}
+LW.opt_in(POWDER_KEG, PK_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
 # ============================================================================= Cavalry Picket (camp)
@@ -344,12 +392,20 @@ def _cavalry_picket(f):
         f.add(g, WOOD_DK, "body", lo, hi, outline=0.4)
         g = Geo().blob((-18.0, -4.0, 24.0 - sag * 0.8), (15.0, 10.0, 1.2), p=4.0, rot=(-35, 0, 0))
         f.add(g, None, "body", lo, hi, team=True)
+        g = Geo()                       # (world wave B) two team-dark stripes down the canvas: a two-tone zone
+        for x in (-23.0, -13.0):
+            g.blob((x, -4.0, 24.0 - sag * 0.8), (2.0, 9.6, 1.28), p=4.0, rot=(-35, 0, 0))
+        look.team_part(f.rig, f.group("body", lo, hi), g, outline=0)
         g = Geo()
         for k in range(7):
             g.blob((-31.0 + k * 4.3, -11.8, 16.6 - sag * 0.5), (2.0, 0.8, 2.0), p=2.0)
         f.add(g, CREAM, "body", lo, hi, outline=0.3)                  # scalloped edge
         g = Geo().blob((-18.0, 4.6, 14.0), (13.0, 0.8, 14.0 - sag * 0.5), p=4.0)
         f.add(g, WOOD, "body", lo, hi)                                # back wall planks
+        g = Geo()                       # (world wave B) the planks' joints
+        for x in (-26.0, -21.0, -15.0, -10.0):
+            g.capsule((x, 3.75, 1.5), (x, 3.75, 25.0 - sag * 0.6), 0.32)
+        f.add(g, WOOD_DK, "body", lo, hi, outline=0, highlight=False)
     leanto(0, 1)
     leanto(2, 2, sag=7.0)
     f.add(Geo().blob((-18, -2, 4), (16, 10, 4), p=2.2), WOOD_DK, "body", 3, 3)
@@ -362,6 +418,8 @@ def _cavalry_picket(f):
     f.add(g, WALNUT, "body", 0, 2, outline=0.4)
     g = Geo().blob((14.0, 0.0, 15.0), (6.0, 2.0, 6.0), p=3.0)
     f.add(g, None, "body", 0, 1, team=True, outline=0.4)
+    g = Geo().blob((14.0, -0.45, 10.0), (5.7, 1.9, 0.95), p=3.0)     # (world wave B) the cloth's team-dark hem
+    look.team_part(f.rig, f.group("body", 0, 1), g, outline=0)
     g = Geo().blob((14.0, 0.0, 21.2), (5.4, 3.4, 2.4), p=2.6)
     f.add(g, "#6E5646", "body", 0, 1)
     _anchor(f, (14.0, 14.6), 0.9, -2.2)
@@ -372,6 +430,8 @@ def _cavalry_picket(f):
         g.blob((34.0, -12.0, z), (6.1, 4.7, 0.5), p=4.0)
     f.add(g, "#9A8658", "body", 0, 3, outline=0.2)
     f.add(Geo().lathe([(3.0, 0), (3.4, 5.0), (3.0, 5.4)], (36.0, 8.0, 0), (36.0, 8.0, 5.4), segs=14), WOOD, "body", 0, 2)
+    g = Geo().lathe([(3.15, -0.45), (3.5, 0.0), (3.15, 0.45)], (36.0, 8.0, 3.6), (36.0, 8.0, 3.65), segs=14)
+    f.add(g, IRON, "body", 0, 2, finish="metal", outline=0.3)        # (world wave B) the bucket's iron hoop
     # a horseshoe sign on a post
     f.add(Geo().capsule((-36.0, -14.0, 0), (-36.0, -14.0, 26.0), 0.9), WALNUT, "body", 0, 2, outline=0.4)
     g = Geo()
@@ -407,6 +467,13 @@ def _cavalry_picket(f):
 CAVALRY_PICKET = make("cavalry_picket", "Cavalry Picket", AGE, "camp", _cavalry_picket, canvas=(300, 250),
                       feet=(150, 214), height=70, hit=(0, 20), material="wood", flag=(-40.0, 0.0, 0.0, 62.0),
                       flag_len=20.0, foot=30.0, yaw=-24.0, extra_meta={"flag": {"crumbleMax": 2, "z": "front"}})
+# World wave B (the detail standard): team-dark stripes down the lean-to's canvas, the saddle-cloth's hem, the back
+# wall's plank joints, an iron hoop on the bucket, the flag's hems
+CP_KINDS = {WOOD: "wood", WOOD_DK: "wood", WALNUT: "wood", "#6E5646": "leather", CREAM: "cloth", HAY: "fur",
+            "#9A8658": "fur", IRON: "iron", IRON_LT: "iron", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather",
+            "team": "cloth"}
+KW.banner_hems(CAVALRY_PICKET, (-40.0, 0.0, 0.0), 62.0, 20.0, 10.0)
+LW.opt_in(CAVALRY_PICKET, CP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # ==================================================================================== Fougasse (trap)
@@ -446,11 +513,18 @@ def _fougasse(f):
     f.add(Geo().capsule((-19.0, 8.0, 0), (-20.0, 8.0, 16.0), 1.0), WALNUT, "trap", 0, 3)
     g = Geo().slab([(-20.0, 15.5), (-28.0, 14.0), (-26.0, 11.0), (-20.0, 11.5)], 8.0, 1.0)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
+    g = Geo().slab([(-24.4, 14.75), (-28.0, 14.0), (-26.0, 11.0), (-23.6, 11.2)], 7.4, 0.3)   # (world wave B: the
+    look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                                 # tail in team-dark)
     f.add(Geo().blob((-17.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
 
 FOUGASSE = make("fougasse", "Fougasse", AGE, "trap", _fougasse, canvas=(200, 120), feet=(100, 92), height=22,
                 hit=(0, 6), material="stone", foot=28.0, yaw=-12.0)
+# World wave B (the detail standard): the keg's stave joints, the rag in two tones; the cairn's stones and the earth
+# take the lifts
+FG_KINDS = {EARTH: "leather", EARTH_DK: "leather", STONE: "stone", STONE_DK: "stone", WALNUT: "wood", "#3E3129": "wood",
+            IRON: "iron", CREAM: "cloth", "team": "cloth"}
+LW.opt_in(FOUGASSE, FG_KINDS, highlight=1.8, shade=KW.SHADE_WORLD)
 
 
 FORTS = [GABION_WALL, MUSKET_REDOUBT, MILITIA_MUSTER, POWDER_KEG, CAVALRY_PICKET, FOUGASSE]

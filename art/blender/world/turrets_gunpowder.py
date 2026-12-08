@@ -333,18 +333,38 @@ GRAPE_OVERLAYS = {"fire": {1: [_burst("gun", (24, 0, 24), r0=6.0, r1=14.0, n=9, 
 
 
 # -- Congreve Rack: a rack of rockets on a tripod ----------------------------------------------------
+# World wave B: the granite platform; iron shoes on the tripod's feet; the rack's trough with a plank seam and an iron
+# end plate, the team panel in two tones (a team-dark band); each rocket's case with a dark iron head (they read as one
+# grey tube).
+CR_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
+            IRON: "iron", ROCKET: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
+
+
 def congreve_build(rig):
-    fort_plinth(rig, r=15, h=8)
+    fort_plinth_wb(rig, r=15, h=8, seed=25)
     g = Geo()
     for dx, dy in ((-9, -6), (9, -6), (0, 8)):
         g.capsule((dx, dy, 8), (0, 0, 22), 1.5)
     rig.part("mount", g, WOOD_DK, outline=0.5)
     g = Geo()
+    for dx, dy in ((-9, -6), (9, -6)):
+        g.capsule((dx * 0.97, dy * 0.97, 8.4), (dx * 0.86, dy * 0.86, 10.4), 1.75)
+    rig.part("mount", g, IRON, finish="metal", outline=0.3)
+    g = Geo()
     box(g, (2, 0, 24), (14, 6, 2.4), p=5)
     rig.part("head", g, WOOD)
     g = Geo()
+    box(g, (8.0, -6.1, 24.3), (7.4, 0.25, 0.3), p=4, cuts=1)              # the trough's plank seam
+    rig.part("head", g, WOOD_DK, outline=0, highlight=False)
+    g = Geo()
+    box(g, (15.3, 0, 24), (0.9, 6.25, 2.6), p=4, cuts=2)                 # the iron plate on the trough's end
+    rig.part("head", g, IRON, finish="metal", outline=0.3)
+    g = Geo()
     box(g, (-6, -6.4, 24), (5, 0.8, 2.6), p=4, cuts=2)
     rig.part("head", g, team=True, outline=0.4)
+    g = Geo()
+    box(g, (-6, -7.25, 22.2), (5.05, 0.3, 0.75), p=4, cuts=2)
+    look.team_part(rig, "head", g, outline=0)
     g = Geo()
     for x in (-8.0, 12.0):
         g.capsule((x, -6.6, 24.5), (x, -6.6, 33.0), 0.9)
@@ -353,8 +373,9 @@ def congreve_build(rig):
         rig.joint(f"r{i}", "head", (0, y, z))
         g = Geo()
         cyl(g, (-10, y, z), (12, y, z), 2.4, bevel=0.3, segs=12)
-        g.lathe([(2.4, 0), (0.1, 5.4)], (12, y, z), (17.4, y, z), segs=12)
         rig.part(f"r{i}", g, ROCKET, finish="metal", outline=0.5)
+        g = Geo().lathe([(2.4, -0.6), (2.4, 0.0), (0.1, 5.4)], (12, y, z), (17.4, y, z), segs=12)
+        rig.part(f"r{i}", g, IRON, finish="metal", outline=0.5)
         g = Geo()
         cyl(g, (4, y, z), (6.4, y, z), 2.6, bevel=0.2, segs=12)
         cyl(g, (-9, y, z), (-7, y, z), 2.6, bevel=0.2, segs=12)
@@ -401,16 +422,29 @@ CONGREVE_OVERLAYS = {"fire": {
 
 
 # -- Chainshot Cannon: twin barrels joined by a chain ------------------------------------------------
+# World wave B: the granite platform; the carriage's cheeks strapped in iron along their top edge, the team panel in two
+# tones (a team-dark band).
+CC_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
+            GREEN: "wood", BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth",
+            "team": "cloth"}
+
+
 def chainshot_build(rig):
-    fort_plinth(rig, r=17, h=8)
+    fort_plinth_wb(rig, r=17, h=8, seed=27)
     rig.joint("carr", "head", (0, 0, 8))
     g = Geo()
     for y in (-7, 7):
         g.slab([(-14, 8), (10, 8), (8, 20), (-4, 22), (-14, 13)], y, 3.0)
     rig.part("carr", g, GREEN)
+    g = Geo()                                           # iron straps along the near cheek's top edge
+    g.capsule((-13.4, -8.65, 13.4), (-4.2, -8.65, 21.2), 0.55).capsule((-3.6, -8.65, 21.3), (7.6, -8.65, 19.4), 0.55)
+    rig.part("carr", g, IRON, finish="metal", outline=0.3)
     g = Geo()
     box(g, (-4, -8.8, 15), (6, 0.8, 3.2), p=4, cuts=2)
     rig.part("carr", g, team=True, outline=0.4)
+    g = Geo()
+    box(g, (-4, -9.45, 12.55), (6.05, 0.3, 0.75), p=4, cuts=2)
+    look.team_part(rig, "carr", g, outline=0)
     g = Geo()
     for x, z in ((5.0, 11.0), (-9.0, 11.0), (-2.0, 17.0)):
         g.sphere((x, -8.8, z), 0.9, cuts=2)
@@ -460,15 +494,26 @@ CHAIN_OVERLAYS = {"fire": {
 
 
 # -- Carronade (W4 Gunpowder wave): a short fat iron gun on a slide carriage -----------------------
+# World wave B: the granite platform; the slide's end capped in iron, the team stripe in two tones (a team-dark band).
+CA_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
+            IRON: "iron", "#2A2C30": "iron", BRASS: "gold", CREAM: "cloth", ROPE: "cloth", "team": "cloth"}
+
+
 def carronade_build(rig):
-    fort_plinth(rig, r=16, h=8)
+    fort_plinth_wb(rig, r=16, h=8, seed=29)
     rig.joint("carr", "head", (0, 0, 8))
     g = Geo()
     box(g, (-2, 0, 11.5), (15.0, 7.0, 2.4), p=4, cuts=2)              # the slide
     rig.part("carr", g, WOOD)
     g = Geo()
+    box(g, (12.2, 0, 11.5), (0.85, 7.2, 2.55), p=4, cuts=2)           # its iron end cap
+    rig.part("carr", g, IRON, finish="metal", outline=0.3)
+    g = Geo()
     box(g, (-2, -7.4, 11.5), (12.0, 0.8, 1.8), p=4, cuts=2)
     rig.part("carr", g, team=True, outline=0.4)
+    g = Geo()
+    box(g, (-2, -8.05, 10.25), (12.05, 0.3, 0.55), p=4, cuts=2)
+    look.team_part(rig, "carr", g, outline=0)
     g = Geo()
     for x in (-12.0, 8.0):
         g.capsule((x, -7.6, 9.0), (x, 7.6, 9.0), 1.6)
@@ -514,15 +559,28 @@ CARRONADE_OVERLAYS = {"fire": {1: [_burst("gun", (19, 0, 20), r0=6.0, r1=12.0, n
 MORTAR_TILT = 50.0
 
 
+# World wave B: the granite platform; the oak bed bound in iron at its ends, the team panel in two tones (a team-dark
+# band).
+SM_KINDS = {GRAN: "stone", GRAN_LT: "stone", GRAN_DK: "stone", PINE: "wood", WOOD: "wood", WOOD_DK: "wood",
+            BRONZE: "bronze", BRONZE_DK: "bronze", IRON: "iron", BRASS: "gold", CREAM: "cloth", "team": "cloth"}
+
+
 def sea_mortar_build(rig):
-    fort_plinth(rig, r=17, h=8)
+    fort_plinth_wb(rig, r=17, h=8, seed=31)
     rig.joint("carr", "head", (0, 0, 8))
     g = Geo()
     box(g, (0, 0, 12.0), (12.0, 9.0, 4.0), p=4, cuts=2)               # the oak bed
     rig.part("carr", g, WOOD_DK)
     g = Geo()
+    for x in (-10.9, 10.9):                                            # iron bands round its ends (no lower than
+        box(g, (x, 0, 12.0), (0.75, 9.15, 3.8), p=4, cuts=2)           # the bed: the frames keep their size)
+    rig.part("carr", g, IRON, finish="metal", outline=0.3)
+    g = Geo()
     box(g, (0, -9.4, 12.0), (9.0, 0.8, 2.8), p=4, cuts=2)
     rig.part("carr", g, team=True, outline=0.4)
+    g = Geo()
+    box(g, (0, -10.05, 9.95), (9.05, 0.3, 0.75), p=4, cuts=2)
+    look.team_part(rig, "carr", g, outline=0)
     g = Geo()
     for x in (-8.0, 8.0):
         g.capsule((x, -9.8, 12.0), (x, 9.8, 12.0), 1.0)
@@ -594,3 +652,7 @@ TURRETS = [
 # world wave B: the items brought to the detail standard (look_world.opt_in; the others render as before)
 LW.opt_in(TURRETS[0], SG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], GG_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[2], CR_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[3], CC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[4], CA_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], SM_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)

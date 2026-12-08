@@ -55,5 +55,234 @@
    "before",
    "after"
   ]
+ },
+ "bases_gunpowder_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "gunpowder",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_gunpowder_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "gunpowder",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_wyrm_coil_keep_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.wyrm_coil_keep"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "medieval": "baseSkin.wyrm_coil_keep"
+  }
+ },
+ "skin_rose_keep_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.rose_keep"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "medieval": "baseSkin.rose_keep"
+  }
+ },
+ "skin_snowy_keep_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.snowy_keep"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "medieval": "baseSkin.snowy_keep"
+  }
+ },
+ "skin_wyrm_coil_keep_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.wyrm_coil_keep"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "medieval": "baseSkin.wyrm_coil_keep"
+  }
+ },
+ "skin_coral_fort_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "gunpowder",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.coral_fort"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "gunpowder": "baseSkin.coral_fort"
+  }
+ },
+ "skin_windmill_redoubt_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "gunpowder",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.windmill_redoubt"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "gunpowder": "baseSkin.windmill_redoubt"
+  }
+ },
+ "skin_galleon_bastion_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "gunpowder",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.galleon_bastion"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "gunpowder": "baseSkin.galleon_bastion"
+  }
+ },
+ "skin_coral_fort_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "gunpowder",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.coral_fort"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "gunpowder": "baseSkin.coral_fort"
+  }
+ },
+ "skin_wyrm_coil_keep_motion_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "medieval",
+  "reduceMotion": false,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.wyrm_coil_keep"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "baseSkins": {
+   "medieval": "baseSkin.wyrm_coil_keep"
+  },
+  "snaps": 6,
+  "everyMs": 170,
+  "tags": [
+   "before",
+   "after"
+  ]
  }
 }

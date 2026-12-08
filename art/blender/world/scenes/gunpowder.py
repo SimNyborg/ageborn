@@ -1,7 +1,8 @@
 """Gunpowder scenes.
 
 Classic "Star Fort Coast" (format 2, round 3): a green coast on a bright day. Back: the far coast across
-the water, low hazy downs on the horizon. Far: a grey-teal sea; the cream star fort with its bastions,
+the water, low hazy downs on the horizon, a distant headland with a pale cliff, cloud banks in two layers over
+the upper sky (world wave B). Far: a grey-teal sea; the cream star fort with its bastions,
 ravelin, cannon, church spire and flag on a green headland above cliffs, surf and a quay with boats;
 green clifftops over a sandy bay on the left; the lighthouse on its rock among the right cliffs; a
 frigate at anchor and two fishing boats. Mid: dunes and coastal fields (crop rows, stooks, sheep, a
@@ -57,7 +58,8 @@ SF_SKY = {"top": "#8FB8D2", "bottom": "#EAE8DE", "horizon": "#F2F0E6", "cloudTin
 SF_FAR_E = math.radians(8.0)
 SF_MID_E = math.radians(12.0)
 SF_SEA_Z = -10.0
-SF_FORT = (500.0, 440.0, 62.0, 26.0, 100.0)  # the fort: x, y, base z, wall height, bastion radius (far)
+SF_FORT = (500.0, 440.0, 62.0, 30.0, 122.0)  # the fort: x, y, base z, wall height, bastion radius (far; world wave B:
+                                             # larger, from 26 and 100: the audit found it small and pale)
 SF_LIGHT = (1190.0, 470.0, 40.0)             # the lighthouse: x, y, base z (far)
 SF_SHIP_A = 760.0                            # the ships' depths (far)
 SF_SHIP_B = 1100.0
@@ -65,14 +67,50 @@ SF_SLOOP = (150.0, 700.0)                    # the sloop at anchor in the bay (f
 SF_GULLS = (980.0, -170.0)                   # the gulls' ring (mid, screen lu)
 
 
+SF_CLOUD = 0xF6F4EE         # the cloud banks' lit tops (world wave B); their bellies take the toon shade
+SF_CLOUD_DK = 0xD6DDE2      # the flat belly under each bank, a cool step darker
+
+
+def _cloud_bank(st, x, y, z, w, h, seed):
+    """A cumulus bank far beyond the coast (world wave B, the audit's F9: half the classic's sky was empty): a row of
+    overlapping puffs, tallest near the middle, cut flat at the base over a cool belly. Its own parts (the flat cut
+    applies to one bank)."""
+    rnd = random.Random(seed)
+    g = Geo()
+    n = max(4, int(w / 44))
+    for k in range(n):
+        u = (k + 0.5) / n
+        px = x - w / 2 + u * w + rnd.uniform(-9, 9)
+        hk = h * (0.5 + 0.5 * math.sin(math.pi * u) ** 0.8) * rnd.uniform(0.82, 1.1)
+        r = w / n * rnd.uniform(0.78, 1.02)
+        g.blob((px, y + rnd.uniform(-24, 24), z + hk * 0.42), (r, r * 0.8, hk * 0.62), p=2.1, cuts=3)
+    g.clip((0, 0, z + h * 0.06), (0, 0, -1))
+    st.part(g, SF_CLOUD, outline=0.0)
+    g = Geo()
+    g.blob((x, y + 40, z + h * 0.1), (w * 0.5, 44, h * 0.13), p=2.8, cuts=2)
+    st.part(g, SF_CLOUD_DK, outline=0.0, highlight=False)
+
+
 def sf_back(st, P):
-    """The far coast across the water: low, hazy downs on the horizon (lowest under the moons' place)."""
+    """The far coast across the water: low, hazy downs on the horizon (lowest under the moons' place); a distant
+    headland with a sheer cliff to the sea right of the fort, and cloud banks in two layers over the upper sky (world
+    wave B)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     g, g2 = pt.g(hz(SF["grass_dk"], 0.42), outline=0.0), pt.g(hz(SF["rock"], 0.4), outline=0.0)
     for x, rx, h, seed in ((-180, 220, 70, 1), (120, 180, 52, 2), (420, 200, 40, 3), (1180, 230, 74, 4), (1440, 160, 60, 5), (700, 120, 26, 6)):
         kit.hill(g if seed % 2 else g2, x, 1500, SF_SEA_Z - 4, rx, 60, h, seed=seed, jag=0.04, p=2.4)
+    # the headland: a long green back rising to a crest, ending in a pale cliff that drops to the sea
+    kit.hill(pt.g(hz(SF["grass_dk"], 0.34), outline=0.0), 1000, 1460, SF_SEA_Z - 4, 190, 70, 118, seed=8, jag=0.05, p=2.2)
+    gc = pt.g(hz(SF["rock"], 0.3), outline=0.0)
+    for k, (dx, dz, rz) in enumerate(((-176, 34, 44), (-160, 64, 40), (-190, 10, 24))):
+        rock(gc, (1000 + dx, 1440, SF_SEA_Z + dz), (26, 40, rz), seed=90 + k, jag=0.14, p=2.4)
     pt.flush(st)
+    # cloud banks: a higher row of three (bases at screen y about -440 to -460, tops to -545), a lower row of two between
+    # them (bases about -340, tops about -395); clear of the sun's disc (x 240, y -540)
+    for x, y, z, w, h, seed in ((-40, 2100, 258, 300, 70, 11), (560, 2200, 269, 360, 84, 12), (1240, 2100, 262, 320, 74, 13),
+                                (250, 1900, 175, 240, 54, 14), (900, 1900, 182, 260, 58, 15)):
+        _cloud_bank(st, x, y, z, w, h, seed)
 
 
 def _lighthouse(pt, st, x, y, z):
@@ -148,8 +186,9 @@ def sf_far(st, P):
     kit.plate(pt.g(SF["sea_dk"], finish="gloss", outline=0.0), ditch, fz - 9, fz + 1.8)
     box(pt.g(SF["stone_dk"], outline=0.3), (fx - 236, 330, SF_SEA_Z + 4), (30, 8, 5), p=6, cuts=1, rot=(0, 0, 8))
     # 4. the star fort (the signature)
-    out = kit.star_fort(pt, fx, fy, fz, fh, frb, yaw=-8.0, stone=SF["stone"], stone_dk=SF["stone_dk"], cord=SF["cord"], grass=SF["grass_lt"],
-                        roof=SF["slate"], roof2=SF["tile"], dark=SF["dark"])
+    # (world wave B: more contrast, a darker plinth and slate under a firmer outline round the pale walls)
+    out = kit.star_fort(pt, fx, fy, fz, fh, frb, yaw=-8.0, stone=SF["stone"], stone_dk=0xAEA286, cord=SF["cord"], grass=SF["grass_lt"],
+                        roof=0x5C5860, roof2=SF["tile"], dark=SF["dark"], outline=0.55)
     for w in out["windows"]:
         st.light(w, 3)
     # cannon on the front bastions
@@ -291,7 +330,7 @@ def sf_props():
     a_y = _scr((0, SF_SHIP_A, SF_SEA_Z), SF_FAR_E)[1]
     b_y = _scr((0, SF_SHIP_B, SF_SEA_Z), SF_FAR_E)[1]
     sl = _scr((SF_SLOOP[0], SF_SLOOP[1], SF_SEA_Z), SF_FAR_E)
-    gull = fauna.bird(body="#E8E6E0", wing="#C8C8C4", beak="#C89A50", span=13, size=0.9)
+    gull = fauna.bird_v(body="#EEEAE2", wing="#D2D2CC", tip="#55504C", span=27, size=0.9)   # world wave B: the gull-wing M
     gx, gy = SF_GULLS
     ring = [[i * 2, round(gx + 110 * math.cos(math.pi * i / 3)), round(gy + 20 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
@@ -300,7 +339,7 @@ def sf_props():
         Prop("shipA", "far", fauna.frigate(size=0.9), [{}], (100, 70, 3), a_y),
         Prop("shipB", "far", fauna.frigate(size=0.6, hull="#55463A"), [{}], (70, 48, 3), b_y),
         Prop("sloop", "far", fauna.sloop(size=0.7), [{}], (50, 36, 3), sl[1]),
-        Prop("gull", "mid", gull, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("gull", "mid", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "far", "frames": [f"flag_{i}" for i in range(4)], "fps": 5, "at": fl},
@@ -550,13 +589,13 @@ def _foam(rig):
 
 
 def tc_props():
-    parrot = fauna.bird(body="#5E9A5A", wing="#4A7C50", belly="#C8B060", beak="#E0C070", span=11, size=1.0)
+    parrot = fauna.bird_v(body="#5E9A5A", wing="#4A7C50", tip="#355A3C", span=24, size=1.0)   # world wave B: the gull-wing M
     sx, sy = TC_SLOOP
     sloop_at = _scr((sx, sy, TC_SEA_Z - 2), TC_FAR_E)
     fx = 520.0
     ring = [[i * 2, round(fx + 110 * math.cos(math.pi * i / 4)), round(-230 + 18 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
     plist = [Prop("sloop", "far", fauna.sloop(size=1.3), [{}], (100, 70, 8), sloop_at[1]),
-             Prop("parrot", "far", parrot, [fauna.bird_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
+             Prop("parrot", "far", parrot, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
     sprites = [
         {"kind": "bob", "layer": "far", "frames": ["sloop_0"], "fps": 1, "at": sloop_at, "amp": [0.6, 1.0], "periodS": 5.2, "tilt": 2.0},
         {"kind": "path", "layer": "far", "fps": 7, "periodS": 16, "keys": ring,
@@ -831,8 +870,9 @@ SCENES = {
     "classic": Scene("gunpowder", "classic", SF_PAL, sf_far, sf_mid, back=sf_back, sky=SF_SKY, props=sf_props,
                      # a pale coast: light skies grade it gently (Winterfall washed the fort out at 0.5)
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.4}, ground="earth",
-                     # the fort stands low in the far strip, where the haze is thickest: a little less of it
-                     look={"far": (0.18, 0.08, 0.16)}),
+                     # the fort stands low in the far strip, where the haze is thickest: a little less of it (world
+                     # wave B: less again, for the fort's contrast)
+                     look={"far": (0.15, 0.05, 0.12)}),
     "treasure_cove": Scene("gunpowder", "treasure_cove", TC_PAL, tc_far, tc_mid, back=tc_back, sky=TC_SKY, props=tc_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.55}, ground="earth"),
     "windmill_polder": Scene("gunpowder", "windmill_polder", WP_PAL, wp_far, wp_mid, back=wp_back, sky=WP_SKY, props=wp_props,

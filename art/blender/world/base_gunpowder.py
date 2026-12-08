@@ -458,6 +458,6 @@ MODULE = base_module(
 # fine breakup turns to grain; its material is the ashlar, the quoins, the chips and the cordons), the timber, iron,
 # brass and cloth keep theirs; a gentle top light (the sandstone is light, as the Ziggurat's) and a dark underside
 GUNPOWDER_BASE_KINDS = {WOOD: "wood", WOOD_LT: "wood", GREEN: "wood", IRON: "iron", BRASS: "gold", CREAM: "cloth",
-                        "#6B5440": "wood", "team": "cloth"}
+                        "#6B5440": "wood"}
 LW.opt_in(MODULE, GUNPOWDER_BASE_KINDS, highlight=2.0,
           shade=dict(KW.SHADE_WORLD, top=0.14, core=0.40, core_width=0.34, shadow=0.76))

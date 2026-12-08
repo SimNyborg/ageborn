@@ -97,7 +97,9 @@ def castle_plinth(rig, r=15.0, h=10.0):
 # world wave B (the detail standard, with wave A's lessons from the start): the plinth in a warm limestone, a clear
 # step lighter and warmer than the Keep's grey ashlar behind it (wave A's S3), on a dark oak sill; dressed blocks in
 # two courses (5-6 lu tall at render, joints that read as dark lines, chips off a few corners); a lit coping; the
-# crenellated rim at the back; the team banner in two tones (a team-dark head and hem) with a paw that reads as a paw
+# crenellated rim at the back; the team banner in two tones (a team-dark head and hem) with a paw that reads as a paw.
+# The limestone takes no material kind: on the light stone the breakup's cracks read as dirt specks at game scale (its
+# material is the blocks, the joints and the chips)
 LIME = "#C8BCA2"
 LIME_LT = "#D8CEB8"
 LIME_DK = "#ABA087"
@@ -157,7 +159,7 @@ def castle_plinth_wb(rig, r=15.0, h=10.0, seed=1, banner=True):
 # channel, the butt painted in two tones (a team-dark stripe and heel), a rope drum on the windlass; the bolt box with
 # iron corners. (A foot stirrup at the nose grew every head frame by 3 lu, and a team band on the stock doubled every
 # team frame's box: both cost the sheet budget.)
-CN_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+CN_KINDS = {SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
 
 
@@ -283,7 +285,7 @@ CROSSBOW_OVERLAYS = {"fire": {
 # coping; the stone fire ring in blocks, charred logs in the fire; the frame's feet in iron shoes; the cauldron with
 # lug ears on S-hooks, black pitch with a wet gleam running down its near side, the team band in two tones (a team-dark
 # lower band), and a ladle hung on the frame.
-PC_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+PC_KINDS = {SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", STONE_DK: "stone", MOSS_M: "fur", "#87725A": "wood", "#3E3430": "wood",
             "team": "cloth"}
 LOG = "#87725A"
@@ -417,7 +419,7 @@ def cauldron_fire(f):
 # World wave B: the limestone plinth on its sill; the A-frames shod in iron at their feet and bound with rope where
 # their legs cross under the axle; the arm's sling end wrapped; the counterweight box in planks with its front painted
 # in two tones (a team panel under a team-dark saltire: the team was 3.5% of the turret, a strip on the box).
-TB_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+TB_KINDS = {SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", ROPE: "cloth", STONE: "stone", STONE_LT: "stone", STONE_DK: "stone",
             MOSS_M: "fur", "#6B5647": "leather", "team": "cloth"}
 
@@ -521,7 +523,7 @@ TREBUCHET_OVERLAYS = {"fire": {
 # World wave B: the limestone plinth on its sill, iron collars on the post; the stock's groove and iron bands, the
 # butt painted in two tones; the arms capped in iron and bound at the centre; the goose's feathers in clumps, a
 # team-dark girth strap over the team harness, a dark brim on its kettle hat.
-HB_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+HB_KINDS = {SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", GOLD: "gold", ROPE: "cloth", MOSS_M: "fur", GOOSE: "fur", GOOSE_DK: "fur",
             "team": "cloth"}
 
@@ -653,7 +655,7 @@ HONK_OVERLAYS = {"fire": {
 # -- Springald (W3 Medieval wave, CONTENT_PLAN 5.3): a torsion bolt-thrower that skewers a line -------
 # World wave B: the limestone plinth on its sill, iron collars on the post; the frame painted in two tones (team-dark
 # corner irons), the torsion bundles twisted in ridges, the trough's groove, a rope drum on the winch.
-SP_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+SP_KINDS = {SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
 
 
@@ -747,7 +749,7 @@ SPRINGALD_OVERLAYS = {"fire": {
 # World wave B: the limestone plinth on its sill; the mast and boom banded in iron; the housing's iron corners and the
 # rope coiled on the drum; the counterweight sack tied with a team-dark cord and patched; the hook's iron with a lit
 # edge; the pennant in two tones.
-GC_KINDS = {LIME: "stone", LIME_LT: "stone", LIME_DK: "stone", SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
+GC_KINDS = {SILL: "wood", WOOD: "wood", WOOD_DK: "wood",
             IRON: "iron", STEEL: "iron", ROPE: "cloth", MOSS_M: "fur", "team": "cloth"}
 
 

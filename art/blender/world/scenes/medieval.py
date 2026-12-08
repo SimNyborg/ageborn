@@ -57,6 +57,10 @@ CH_SKY = {"top": "#8FB4D8", "bottom": "#EAE6D6", "horizon": "#F2EEDE", "cloudTin
 CH_FAR_E = math.radians(8.0)
 CH_MID_E = math.radians(12.0)
 CH_CASTLE = (460.0, 400.0, 90.0)      # the castle's centre and base height (far)
+# (world wave B) the cones of the keep's corner turrets and the outer wall's towers: 22 lu from 13. Under Winterfall's
+# snow rim (11 lu deep on the far strip) a 13 lu cone turned all white and read as a pale cone (review 3a's nit 1); a
+# taller one keeps a slate core under a snowy tip and snowy eaves
+CH_CONE = 22.0
 CH_HILL = (460.0, 404.0, -10.0, 230.0, 92.0, 102.0)   # its hill: x, y, z, rx, ry, h
 CH_WHEEL = (482.0, 74.0, 40.0, 17.0)  # the mill wheel: x, y, foot z, radius (mid)
 CH_CART_Y = -50.0                     # the cart's lane along the bank (mid, screen lu)
@@ -180,7 +184,7 @@ def ch_far(st, P):
         kit.merlons(go_w, ax, ay, bx, by, (az + bz) / 2 + 10, step=5.0, w=2.2, d=2.0, h=2.4)
     for (tx, ty, tz) in (ow[0], ow[-1]):
         kit.round_tower(go_w, pt.g(CH["slate_dk"], outline=0.3), pt.g(CH["dark"], outline=0.0, highlight=False), tx, ty, tz - 3, tz + 16, 6.0,
-                        roof_h=13, slits=1)
+                        roof_h=CH_CONE, slits=1)
     # the road up to the castle gate: a pale track winding up the hill's face through the outer wall
     gro = pt.g(CH["road"], outline=0.0, highlight=False)
     road = [(214, 6), (260, 22), (318, 36), (372, 46), (356, 58), (396, 70), (436, 80), (458, 88)]
@@ -200,6 +204,15 @@ def ch_far(st, P):
         rock(gcr, (cx + dx, cy + dy, cz - 5), (rx, 7, rz), seed=97 + k, jag=0.24, p=2.2)
     out = kit.castle(pt, cx, cy, cz, yaw=-12.0, stone=CH["stone"], stone_dk=CH["stone_dk"], roof=CH["slate"], roof_dk=CH["slate_dk"],
                      dark=CH["dark"], banner=CH["wine"], trim=CH["gold"])
+    # (world wave B) the keep's corner turrets under taller cones (CH_CONE), each round the kit's 13 lu cone, in the
+    # castle's own roof group (the same slate and outline), profile as kit.round_tower draws it
+    gcone = pt.g(CH["slate"], outline=0.4)
+    kx_, ky_ = kit._at(cx, cy, 16, 4, -12.0)
+    for lx, ly in ((-24, -17), (24, -17), (-24, 17), (24, 17)):
+        tx, ty = kit._at(kx_, ky_, lx, ly, -12.0)
+        r, rh, z1 = 5.4, CH_CONE, cz + 74
+        gcone.lathe([(0.01, 0), (r + 2.6, 0), (r + 1.4, rh * 0.14), (r * 0.5, rh * 0.62), (0.3, rh), (0.01, rh + 0.6)],
+                    (tx, ty, z1 + 2.2), (tx, ty, z1 + 2.2 + rh), segs=20)
     for w in out["windows"][:6]:
         st.light(w, 3)
     st.amb("emit", "bd.puff", (cx - 4, cy + 14, cz + 40), rate=0.3, speed=6, scale=0.7, tint=0xE6E2DA, alpha=0.3, life=3200, drift=5)
@@ -418,16 +431,16 @@ def ch_props():
     great = kit._at(cx, cy, -42, 16, -12.0)
     keep = kit._at(*kit._at(cx, cy, 16, 4, -12.0), 24, -17, -12.0)
     pa = _scr((great[0], great[1], cz + 76 + 2.2 + 26), CH_FAR_E)
-    pb = _scr((keep[0], keep[1], cz + 74 + 2.2 + 13), CH_FAR_E)
+    pb = _scr((keep[0], keep[1], cz + 74 + 2.2 + CH_CONE), CH_FAR_E)   # (world wave B: on the taller cone's tip)
     wx, wy, wz, wr = CH_WHEEL
     wheel = _scr((wx, wy - 6, wz), CH_MID_E)
-    crow = fauna.bird(body="#3E3A40", wing="#2E2A32", beak="#4A4448", span=12, size=0.9)
+    crow = fauna.bird_v(body="#3E3A40", wing="#2E2A32", tip="#242026", span=26, size=0.9)   # world wave B: the gull-wing M
     ring = [[i * 2, round(cx - 30 + 90 * math.cos(math.pi * i / 3)), round(pa[1] - 30 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     swan_at = _scr((CH_POND[0] - 30, CH_POND[1] - 10, CH_POND[2] + 1.0), CH_MID_E)
     plist = [
         Prop("pen", "far", _pennant, [{f"p{f}": {"show": True}} for f in range(4)], (24, 22, 2), pa[1]),
         Prop("wheel", "mid", _wheel, [{"w": {"r": -15 * f}} for f in range(4)], (2 * wr + 10, 2 * wr + 6, 3), wheel[1]),
-        Prop("crow", "far", crow, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("crow", "far", crow, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
         Prop("swan", "mid", fauna.swans(), [{}], (40, 18, 3), swan_at[1]),
         Prop("cart", "mid", fauna.horse_cart(size=1.0), [dict(fauna.walk4_pose(f, swing=16, bob=0.6, head=2.0), wh={"r": -15 * f}) for f in range(4)],
              (90, 46, 3), CH_CART_Y),
@@ -674,12 +687,12 @@ def _fog(i):
 
 def mm_props():
     bell = _scr(MM_BELL, MM_FAR_E)
-    crow = fauna.bird(body="#3E3A40", wing="#2E2A32", beak="#4A4448", span=12, size=1.0)
+    crow = fauna.bird_v(body="#3E3A40", wing="#2E2A32", tip="#242026", span=26, size=1.0)   # world wave B: the gull-wing M
     bx = MM_BELL[0]
     ring = [[i * 2, round(bx + 80 * math.cos(math.pi * i / 3)), round(bell[1] - 46 + 16 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("bell", "far", _bell, [{"b": {"r": a}} for a in (0, 14, 0, -14)], (24, 4, 16), bell[1]),
-        Prop("crow", "far", crow, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("crow", "far", crow, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
         PaintedProp("fog", "far", lambda i: _fog(0), 1, ax=0.5, ay=0.9),
         PaintedProp("mist", "mid", lambda i: _fog(1), 1, ax=0.5, ay=0.9, ppl=1.0),
     ]
@@ -871,14 +884,14 @@ def ht_props():
     mx, my, mz, mh, mr = HT_MILL
     hub = _scr_m(kit.windmill_hub(mx, my, mz, mh, mr), HT_MID_E)
     cogs = [_scr_m((x, y, HT_SEA_Z - 2), HT_FAR_E) for (x, y) in HT_COGS]
-    gull = fauna.bird(body="#E8E4DA", wing="#D6D2C8", belly="#F2EFE8", beak="#C8A060", span=12, size=1.0)
+    gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=1.0)   # world wave B: the gull-wing M
     ring = [[i * 2, round(560 + 90 * math.cos(math.pi * i / 3)), round(-228 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
     plist = [
         Prop("sails", "mid", fauna.windmill_sails(sail="#E6DECC", frame="#5E4C3E", length=46, width=9), [{"s": {"r": -22.5 * f}} for f in range(4)],
              (110, 56, 56), hub[1]),
         Prop("cog", "far", fauna.cog(size=1.0), [{}], (60, 60, 3), cogs[0][1]),
         Prop("cogb", "far", fauna.cog(size=0.8, hull="#6A5646", stripe="#5E6A72"), [{}], (50, 50, 3), cogs[1][1]),
-        Prop("gull", "far", gull, [fauna.bird_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
+        Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "mid", "frames": [f"sails_{i}" for i in range(4)], "fps": 3, "at": hub},

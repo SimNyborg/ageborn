@@ -7,18 +7,28 @@
 ## State (read this first after a restart)
 
 - **Done:** the wave A study; the "before" column below (`look_world.py` on the shipped sheets against 9183c2c, raw
-  JSON in `S/world-b/before/look_world_before.json`); milestone 1's models in the scripts (not yet installed):
-  `kit_wb.py` (new, WORLD-B only), the Crossbow Nest and Pitch Cauldron (`turrets_medieval.py`), the Shield Barricade
-  (`forts_medieval.py`), the Keep (`base_medieval.py`), all four opted in; the capture scenarios
-  `tools/art/scenarios/wb-world.json` (milestone 1's Medieval scenes).
-- **In flight:** look-dev and the checks for milestone 1. The first full render of the Crossbow Nest failed the sheet
-  budget (+10.9% pixels: a foot stirrup and the yoke grew every head frame by 3 lu; a moss tuft widened the mount
-  frame): fixed in the script (everything new stays inside the shipped frame bounds), re-rendering.
-- **Next:** install milestone 1 when every check passes, measure, capture before/after, commit, message the
-  orchestrator for the review; then the rest of Medieval.
+  JSON in `S/world-b/before/look_world_before.json`); `kit_wb.py` (new, WORLD-B only); milestone 1's four items
+  modelled and opted in. The Keep (`S/world-b/render/m1b_c`), the Crossbow Nest and the Pitch Cauldron
+  (`render/m1t_c`) pass every `look_world` check and are installed in the worktree (not yet committed); the Shield
+  Barricade's last render (`render/m1f_c`) failed one check (the rubble frame's team share 0.7 points below the
+  shipped frame: the new highlight and the rim's white overlay pushed team pixels over the 0.5 overlay limit), fixed in
+  the script (highlight 1.4, rim `team_white` 0.08, one arrow each on shields 2 and 3), re-rendering as `render/m1f_d`.
+  The rest of Medieval is modelled and opted in (not yet rendered). Scripted, not yet rendered: the whole of
+  Gunpowder (the Star Fort, the six turrets on a granite plinth, the six forts), the six skins' opt-ins and the
+  Wyrm-Coil Keep's arched neck (the silhouette breaker), the gull-wing birds in my five scenes with birds.
+- **Queued** (`S/world-b/tools/chain_m2t.sh`, then `chain_rest.sh`, one item per Blender job, logs in
+  `S/world-b/render/`): the barricade (`m1f_d`), the milestone 2 turrets (`m2t_a`) and forts (`m2f_a`), milestone 3
+  (`m3w_a`, `m3f_a`). The quiet lock was held back to back by REVIEW and RUNTIME from 09:07.
+- **Next:** the barricade's checks, then install it (`S/world-b/tools/install_fort.py`, the same copy and card stills
+  as `render_forts.py --install`), the tests, the captures (`S/world-b/tools/m1_cap.sh` inside `quiet.sh`: before tree
+  `S/world-b/before_tree` on 8165, the worktree on 8164), the scores, the milestone commit and the message for the
+  review; then the rest of Medieval.
 - **Tools (scratch, not committed):** `S/world-b/tools/wpreview.py` (a few frames of a world item at game scale, the
-  pipeline's own look), `view_item.py` (an installed sheet's composed item at game scale, before beside after),
-  `install_world.py` (installs a checked `render_world --no-install` output), `m1_batch.sh`.
+  pipeline's own look), `view_item.py` (a sheet's composed item at game scale, before beside after), `bounds.py`
+  (frame bounds per clip, to keep the +2% budget), `install_world.py` (installs a checked `render_world --no-install`
+  output), `install_fort.py` (installs a checked `render_forts.py` output with its card stills), `scene.py` (WORLD-A's
+  game-scale base view with turrets on the mounts, `--tur-root` for the before tree), `m1_*.sh`, `m2_*.sh`, `m3_*.sh`,
+  `chain_*.sh`.
 - **Locks held:** none (Blender runs go through `blender_run.sh WORLD-B`).
 
 ## Scope and order
@@ -88,4 +98,10 @@ DPR 2 and x3).
   frames grew 3 lu (10%) and the sheet went from 384 x 440 to 768 x 244 (+10.9%). Every new part stays inside the
   shipped frame's bounds on screen (a turret's head clips below the butt or beyond the nose, a fort's stones beyond
   the bank's outline, a base's props lower than the gate tower's foot all grow frames).
-- **`.gitignore`** line 11 (`reports/`) also matches `docs/art-round/reports/`: the report is added with `git add -f`.
+- **`.gitignore`**: fixed upstream in 6c3b0ff (the report is added with a plain `git add` since).
+- **A team part on a frame grows that frame's team bounds.** The Crossbow Nest's first fix put a team band on the
+  stock: the head frames' team layers spanned the stock as well as the pennant, and the sheet grew 5.5%. Team parts
+  stay where the shipped item already had team.
+- **The team overlay limit.** A pixel stops counting as team when the base layer drawn over it (highlight, rim and
+  edge, plus L3's white `team_white`) reaches 0.5 alpha. On the barricade's broken rubble, many small lit faces did
+  that: keep `highlight` at 1.4-1.6 and lower `team_white` where team covers whole shields.
