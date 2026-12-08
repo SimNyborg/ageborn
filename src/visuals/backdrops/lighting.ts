@@ -100,9 +100,11 @@ export function extraAmbient(age: AgeId): AmbientSpec[] {
   const frames = Array.from({ length: 6 }, (_, i) => `bd.${kind}.f${i}`);
   const light = age === 'bronze' || age === 'gunpowder';
   const birdTint = kind !== 'bird' ? mix(pal.far, 0xffffff, 0.35) : light ? mix(pal.skyBottom, 0xffffff, 0.75) : mix(pal.far, 0x2a2630, 0.45);
+  // (art round, world wave A part 2 review nit 3: the band flies 100 lu lower than it did, 312-418 lu up, so a desktop
+  // shows the flocks under the HUD's top panel and a phone's sky catches them)
   const flocks: [number, number, number][] = [
-    [120, -430, 16],
-    [860, -500, -12],
+    [120, -330, 16],
+    [860, -400, -12],
   ];
   flocks.forEach(([x, y, speed], f) => {
     const n = kind === 'bird' ? 5 : 3;

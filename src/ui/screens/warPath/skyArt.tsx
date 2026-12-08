@@ -172,25 +172,64 @@ function BirdFrame(p: { k: BirdKind; wing: string; far: string | null }) {
 }
 
 /**
+ * The real birds (crows, gulls, pigeons) seen head-on, as the battle's flocks draw them (art round, world wave A part 2
+ * review nit 4; src/visuals/backdrops/silhouettes.ts `bd.bird.f0`-`f5`): the side view read as a fish beside them.
+ * Per pose the two arms, the two hands (the tips, a step darker), the leading edges' pale rim, the body with its round
+ * head and a small beak, in the same 24-unit frame and order as the side view's strip (wings up in a V, mid stroke,
+ * down, down-follow, rising), then the glide. Drones and star-mantas keep their own look (as the battle's do).
+ */
+interface GullPose {
+  arms: string;
+  hands: string;
+  lead: string;
+  body: string;
+  beak: string;
+}
+const GULL_FRAMES: readonly GullPose[] = [
+  { arms: 'M11.61 6.58Q10.49 4.92 8.76 3.47L7.36 4.38Q8.79 6.21 9.97 7.96ZM12.39 6.58Q13.51 4.92 15.24 3.47L16.64 4.38Q15.21 6.21 14.03 7.96Z', hands: 'M8.86 3.68Q7.54 1.38 5.8 -0.71Q6.5 2 7.46 4.59ZM15.14 3.68Q16.46 1.38 18.2 -0.71Q17.5 2 16.54 4.59Z', lead: 'M11.61 6.58Q10.49 4.92 8.86 3.68Q7.54 1.38 5.8 -0.71M12.39 6.58Q13.51 4.92 15.14 3.68Q16.46 1.38 18.2 -0.71', body: 'M12 6.34C12.82 6.34 13.49 7.17 13.49 8.2C13.49 9.23 12.82 10.06 12 10.06C11.18 10.06 10.51 9.23 10.51 8.2C10.51 7.17 11.18 6.34 12 6.34ZM12 5.22C12.54 5.22 12.98 5.66 12.98 6.2C12.98 6.74 12.54 7.18 12 7.18C11.46 7.18 11.02 6.74 11.02 6.2C11.02 5.66 11.46 5.22 12 5.22Z', beak: 'M11.61 6.67L12.39 6.67L12 7.55Z' },
+  { arms: 'M11.26 6.87Q9.32 5.74 6.89 5.31L6.92 6.98Q8.77 7.75 10.32 8.79ZM12.74 6.87Q14.68 5.74 17.11 5.31L17.08 6.98Q15.23 7.75 13.68 8.79Z', hands: 'M7.1 5.2Q4.62 6.68 2.35 8.57Q4.8 7.84 7.13 6.87ZM16.9 5.2Q19.38 6.68 21.65 8.57Q19.2 7.84 16.87 6.87Z', lead: 'M11.26 6.87Q9.32 5.74 7.1 5.2Q4.62 6.68 2.35 8.57M12.74 6.87Q14.68 5.74 16.9 5.2Q19.38 6.68 21.65 8.57', body: 'M12 6.9C12.82 6.9 13.49 7.73 13.49 8.76C13.49 9.79 12.82 10.62 12 10.62C11.18 10.62 10.51 9.79 10.51 8.76C10.51 7.73 11.18 6.9 12 6.9ZM12 5.78C12.54 5.78 12.98 6.22 12.98 6.76C12.98 7.3 12.54 7.73 12 7.73C11.46 7.73 11.02 7.3 11.02 6.76C11.02 6.22 11.46 5.78 12 5.78Z', beak: 'M11.61 7.22L12.39 7.22L12 8.11Z' },
+  { arms: 'M10.36 7.5Q8.35 8.17 6.43 9.58L7.32 11Q9.32 10.07 11.23 9.46ZM13.64 7.5Q15.65 8.17 17.57 9.58L16.68 11Q14.68 10.07 12.77 9.46Z', hands: 'M6.61 9.43Q4.62 11.34 2.92 13.61Q5.3 12.34 7.5 10.85ZM17.39 9.43Q19.38 11.34 21.08 13.61Q18.7 12.34 16.5 10.85Z', lead: 'M10.36 7.5Q8.35 8.17 6.61 9.43Q4.62 11.34 2.92 13.61M13.64 7.5Q15.65 8.17 17.39 9.43Q19.38 11.34 21.08 13.61', body: 'M12 7.55C12.82 7.55 13.49 8.38 13.49 9.41C13.49 10.44 12.82 11.27 12 11.27C11.18 11.27 10.51 10.44 10.51 9.41C10.51 8.38 11.18 7.55 12 7.55ZM12 6.43C12.54 6.43 12.98 6.87 12.98 7.41C12.98 7.95 12.54 8.39 12 8.39C11.46 8.39 11.02 7.95 11.02 7.41C11.02 6.87 11.46 6.43 12 6.43Z', beak: 'M11.61 7.87L12.39 7.87L12 8.76Z' },
+  { arms: 'M10.94 6.95Q8.78 6.47 6.35 6.77L6.75 8.39Q8.8 8.57 10.64 9.07ZM13.06 6.95Q15.22 6.47 17.65 6.77L17.25 8.39Q15.2 8.57 13.36 9.07Z', hands: 'M6.54 6.63Q4.32 8.44 2.37 10.62Q4.74 9.55 6.94 8.26ZM17.46 6.63Q19.68 8.44 21.63 10.62Q19.26 9.55 17.06 8.26Z', lead: 'M10.94 6.95Q8.78 6.47 6.54 6.63Q4.32 8.44 2.37 10.62M13.06 6.95Q15.22 6.47 17.46 6.63Q19.68 8.44 21.63 10.62', body: 'M12 7.08C12.82 7.08 13.49 7.92 13.49 8.94C13.49 9.97 12.82 10.8 12 10.8C11.18 10.8 10.51 9.97 10.51 8.94C10.51 7.92 11.18 7.08 12 7.08ZM12 5.97C12.54 5.97 12.98 6.41 12.98 6.94C12.98 7.48 12.54 7.92 12 7.92C11.46 7.92 11.02 7.48 11.02 6.94C11.02 6.41 11.46 5.97 12 5.97Z', beak: 'M11.61 7.41L12.39 7.41L12 8.29Z' },
+  { arms: 'M11.33 6.72Q9.59 5.48 7.3 4.77L6.73 6.34Q8.66 7.39 10.26 8.57ZM12.67 6.72Q14.41 5.48 16.7 4.77L17.27 6.34Q15.34 7.39 13.74 8.57Z', hands: 'M7.53 4.81Q4.77 4.51 1.94 4.66Q4.42 5.66 6.96 6.38ZM16.47 4.81Q19.23 4.51 22.06 4.66Q19.58 5.66 17.04 6.38Z', lead: 'M11.33 6.72Q9.59 5.48 7.53 4.81Q4.77 4.51 1.94 4.66M12.67 6.72Q14.41 5.48 16.47 4.81Q19.23 4.51 22.06 4.66', body: 'M12 6.71C12.82 6.71 13.49 7.54 13.49 8.57C13.49 9.6 12.82 10.43 12 10.43C11.18 10.43 10.51 9.6 10.51 8.57C10.51 7.54 11.18 6.71 12 6.71ZM12 5.6C12.54 5.6 12.98 6.03 12.98 6.57C12.98 7.11 12.54 7.55 12 7.55C11.46 7.55 11.02 7.11 11.02 6.57C11.02 6.03 11.46 5.6 12 5.6Z', beak: 'M11.61 7.04L12.39 7.04L12 7.92Z' },
+];
+const GULL_GLIDE: GullPose = { arms: 'M11.01 6.78Q8.97 6.14 6.56 6.19L6.56 7.86Q8.7 8.25 10.57 8.87ZM12.99 6.78Q15.03 6.14 17.44 6.19L17.44 7.86Q15.3 8.25 13.43 8.87Z', hands: 'M6.79 6.14Q4.1 6.89 1.51 8.1Q4.18 8.09 6.79 7.81ZM17.21 6.14Q19.9 6.89 22.49 8.1Q19.82 8.09 17.21 7.81Z', lead: 'M11.01 6.78Q8.97 6.14 6.79 6.14Q4.1 6.89 1.51 8.1M12.99 6.78Q15.03 6.14 17.21 6.14Q19.9 6.89 22.49 8.1', body: 'M12 6.9C12.82 6.9 13.49 7.73 13.49 8.76C13.49 9.79 12.82 10.62 12 10.62C11.18 10.62 10.51 9.79 10.51 8.76C10.51 7.73 11.18 6.9 12 6.9ZM12 5.78C12.54 5.78 12.98 6.22 12.98 6.76C12.98 7.3 12.54 7.73 12 7.73C11.46 7.73 11.02 7.3 11.02 6.76C11.02 6.22 11.46 5.78 12 5.78Z', beak: 'M11.61 7.22L12.39 7.22L12 8.11Z' };
+const GULL_KINDS: ReadonlySet<BirdKind> = new Set<BirdKind>(['crow', 'gull', 'pigeon']);
+
+function GullFrame(p: { k: BirdKind; pose: GullPose }) {
+  const c = BIRD_LOOK[p.k];
+  return (
+    <>
+      <path d={p.pose.arms} fill={c.wing} stroke={ink(c.wing)} stroke-width=".6" stroke-linejoin="round" />
+      <path d={p.pose.hands} fill={c.far} stroke={ink(c.far)} stroke-width=".6" stroke-linejoin="round" />
+      {/* a pale rim along the wings' leading edges, so dark birds read on dark skies */}
+      <path d={p.pose.lead} stroke={c.rim ?? light(c.wing, 'gloss')} stroke-width=".45" fill="none" stroke-linecap="round" opacity=".85" />
+      <path d={p.pose.body} fill={c.body} stroke={ink(c.body)} stroke-width=".6" stroke-linejoin="round" />
+      <path d={p.pose.beak} fill={c.beak} />
+    </>
+  );
+}
+
+/**
  * One bird, flying right: a 5-frame flap strip stepped by CSS (`steps(5)`, 90 ms a frame) that hands
  * over to the glide pose for a second or two every few seconds (motion.css `.ui-bird`). `phase` staggers
  * the flap so a flock never flaps in sync. Reduce motion shows the glide pose only.
  */
 export function Bird(p: { kind: BirdKind; size: number; phase?: number; cycle?: number; flip?: boolean }) {
   const delay = `${-(p.phase ?? 0).toFixed(2)}s`;
+  const gull = GULL_KINDS.has(p.kind);
   return (
     <svg class={`ui-bird${p.flip ? ' ui-bird--flip' : ''}`} viewBox="0 -4 24 22" width={p.size} height={(p.size * 22) / 24} aria-hidden="true" style={{ '--bird-cycle': `${p.cycle ?? 6}s`, '--bird-delay': delay }}>
       <g class="ui-bird__flap">
         <g class="ui-bird__strip">
-          {WING_FRAMES.map((w, i) => (
+          {(gull ? GULL_FRAMES : WING_FRAMES).map((w, i) => (
             <g key={i} transform={`translate(${i * 24} 0)`}>
-              <BirdFrame k={p.kind} wing={w} far={FAR_FRAMES[i] ?? null} />
+              {gull ? <GullFrame k={p.kind} pose={GULL_FRAMES[i]!} /> : <BirdFrame k={p.kind} wing={WING_FRAMES[i]!} far={FAR_FRAMES[i] ?? null} />}
             </g>
           ))}
         </g>
       </g>
       <g class="ui-bird__glide">
-        <BirdFrame k={p.kind} wing={WING_GLIDE} far={null} />
+        {gull ? <GullFrame k={p.kind} pose={GULL_GLIDE} /> : <BirdFrame k={p.kind} wing={WING_GLIDE} far={null} />}
       </g>
     </svg>
   );
