@@ -702,7 +702,7 @@ replaced 0.3-1.5 s later, after a bare lane end. Two changes, both needed:
   slow link, not for a busy main thread. A sheet that has not arrived keeps today's behaviour.
 - Acceptance on my runs (`S/review/j3/bin/run-a.sh` and `run-a3.sh`: the slow-link Medieval runs, 7 phone and 2
   desktop): no stand-in in any run whose base PNG is in within 2.5 s of the ask; the forced runs (PNG held 4 and 6 s,
-  blocked) as now; the empty slot never longer than about 1.5 s on screen.
+  blocked) as now; the empty slot on screen at most about 1.5 s for a sheet still loading (2.5 s for one being built).
 
 **Nits (optional):**
 1. The backdrop's painted layers land about 2.5-3 s later than live on the slow link (hardly visible: they cross-fade
