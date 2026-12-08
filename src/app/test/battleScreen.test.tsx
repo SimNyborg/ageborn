@@ -73,6 +73,7 @@ async function mount() {
   return { c, b, art, q, tap };
 }
 
+// (building the services and rendering the whole HUD: well under the 5 s default alone, past it on a loaded machine)
 describe('the battle screen while its art loads (G7)', () => {
   it("the HUD's Pause opens the pause card at once; Resume closes it and the battle waits for its art", async () => {
     const { c, b, art, q, tap } = await mount();
@@ -101,7 +102,7 @@ describe('the battle screen while its art loads (G7)', () => {
     expect(b.session.status.value).toBe('running');
     expect(q('pause')).toBeNull();
     c.dispose();
-  });
+  }, 30_000);
 
   it('Retreat from the card ends the battle at once as a Retreat', async () => {
     const { c, b, tap } = await mount();
@@ -112,7 +113,7 @@ describe('the battle screen while its art loads (G7)', () => {
     expect(b.session.status.value).toBe('ended');
     expect(b.session.result?.input.outcome).toMatchObject({ winner: 1, reason: 'retreat' });
     c.dispose();
-  });
+  }, 30_000);
 
   it('Restart starts a new Quick Battle', async () => {
     const { c, b, tap } = await mount();
@@ -126,7 +127,7 @@ describe('the battle screen while its art loads (G7)', () => {
       expect(r.battle.session.status.value).toBe('ready');
     }
     c.dispose();
-  });
+  }, 30_000);
 
   it('Quit leaves for the title', async () => {
     const { c, b, tap } = await mount();
@@ -135,5 +136,5 @@ describe('the battle screen while its art loads (G7)', () => {
     expect(b.session.status.value).toBe('disposed');
     expect(c.route.value.id).toBe('title');
     c.dispose();
-  });
+  }, 30_000);
 });
