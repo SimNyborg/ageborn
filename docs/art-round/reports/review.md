@@ -1142,9 +1142,10 @@ Milestone 1's live column is job 3's. Script: `S/review/j4/scores/scores.py`.
 
 - No item under 3 in SS, MAT, SHD, OUT or READ: **met**.
 - The wave's mean at least 3.5: **not met: 3.41** (2.9 item-points short over 32 items).
-- The bases and starter turrets held to 3.8 in spirit: **not met.** The Keep 3.62 (reviewed 3.52) and the Medieval
-  starters 3.65 and 3.70 are close; the Star Fort 3.50 and the Gunpowder starters 3.45 (Swivel Gun) and 3.48
-  (Grapeshot Gun) are not.
+- The bases and starter turrets held to 3.8 in spirit: **not met.** A static base cannot raise its MOT (3.2: flags,
+  torch, smoke), so "in spirit" is its art columns near 3.8, as the Stone base's 3.80 were. The Keep (3.62, reviewed
+  3.52; art columns 3.70) and the Medieval starters (3.65 and 3.70) are close; the Star Fort (3.50; art columns 3.56)
+  and the Gunpowder starters (Swivel Gun 3.45, Grapeshot Gun 3.48) are not.
 
 **Verdict: world wave B does not pass the gate.** The turrets and both bases would pass on their own (14 items, 3.54),
 and the skins are a finish step at 3.45. The forts hold the wave: 12 items at 3.22.
