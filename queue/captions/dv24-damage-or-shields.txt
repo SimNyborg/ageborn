@@ -1,4 +1,0 @@
-Devlog #24: damage or shields? 🛡️
-Eight soldiers against my Chrono Titan, run on the game's own simulation. Option A: eight shooters, all damage. It is close, but the Titan walks away on 13% health. Option B: four shields in front, four shooters behind. They win with two left. Damage first, or shields first? A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign

@@ -831,6 +831,21 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma",
    "arm": "devlog"
+  },
+  {
+   "id": "18394546315226906",
+   "permalink": "https://www.instagram.com/reel/DgvO_7TB276/",
+   "timestamp": "2026-12-09T18:34:58+0000",
+   "name": "dv24-damage-or-shields",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "Damage or shields",
+   "trial": false,
+   "length_s": 27.3,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma",
+   "arm": "devlog"
   }
  ]
 }
