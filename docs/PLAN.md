@@ -300,3 +300,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   Dilemmas keep working with Annika (T1). Followers 161.
 - 2026-12-09: DV24 (damage or shields: 8 Pulse Troopers lose to the Chrono Titan on 13 %, 4 shields + 4 shooters
   win with 2 left; Annika) posted 18:35 UTC. Third Annika dilemma; compare DV20/DV23/DV24 with DV16-DV18 from 12-11.
+- 2026-12-09 evening: DV23 199 reach at 26 h, 50 % skip (best since DV19); DV24 107 in 2 h. Followers 160.
