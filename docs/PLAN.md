@@ -301,4 +301,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-10: DV24 was posted on 12-09 with DV23's narration (a copied edit kept the old path; the frame check only
   looked at pictures). Fixed the edit, re-rendered, added a render guard (lib/edit.mjs) and an audio check to the
   frame check. Next decisions rewritten (Annika vs Steve compare 12-11, T3 mixed after DV22, T11 share test).
-  DV25 (300 gold: 2 Steam Golems kill nothing vs 6 Riveters win with 2 left; Industrial; share ask) made.
+  DV25 (300 gold: 2 Steam Golems kill nothing vs 6 Riveters win with 2 left; Industrial; share ask) posted 11:38 UTC.
