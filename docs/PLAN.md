@@ -302,3 +302,6 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   looked at pictures). Fixed the edit, re-rendered, added a render guard (lib/edit.mjs) and an audio check to the
   frame check. Next decisions rewritten (Annika vs Steve compare 12-11, T3 mixed after DV22, T11 share test).
   DV25 (300 gold: 2 Steam Golems kill nothing vs 6 Riveters win with 2 left; Industrial; share ask) posted 11:38 UTC.
+- 2026-12-10 evening: DV25 108 reach at 9 h, 59 % skip, no shares yet (share-ask test, T11); DV24 120 at 26 h.
+  No comments on DV23-DV25. Story story-dv25-giants posted 15:23 UTC. Old DV24 still live, owner asked to delete
+  it so the corrected one can go out. Followers 160.

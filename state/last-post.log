@@ -115,3 +115,18 @@ done
 === 2026-12-09T18:33:44Z reel dv24-damage-or-shields
 {"id": "18394546315226906", "permalink": "https://www.instagram.com/reel/DgvO_7TB276/", "timestamp": "2026-12-09T18:34:58+0000"}
 done
+=== 2026-12-10T11:37:30Z reel dv25-giants-or-soldiers
+{"id": "18121252925124012", "permalink": "https://www.instagram.com/reel/DgxEErdNdD4/", "timestamp": "2026-12-10T11:38:06+0000"}
+done
+=== 2026-12-10T15:23:31Z story story-dv25-giants
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18102324449540489", "permalink": "https://www.instagram.com/stories/ageborn_game/4049149151572748045", "timestamp": "2026-12-10T15:23:38+0000", "media_type": "IMAGE"}
+done
