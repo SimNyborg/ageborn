@@ -133,6 +133,9 @@ Open cold on the most dramatic moment (impact, explosion, reveal) with the title
 no intro shots; 8-12 s; a question on screen in the first second; short end card (1.5 s).
 `shots/duel.mjs` + `reels/duel.mjs` make "1 Legendary vs N" duels in this format: scout with
 `tools/scout.ts`, add a `shots/rN.mjs` + `reels/rN.mjs` pair, record, make, frame-check.
+Frame-checking includes the sound (added 2026-12-10, after DV24 went out with DV23's voice): listen to or compare
+the rendered Reel's first 8 s with `work/<id>/narration.wav` (envelope correlation above 0.95). `lib/edit.mjs` now
+also refuses to render an edit whose narration is not in its own `work/<id>/` folder.
 
 Incident 2026-11-09: Instagram fetches every video from raw.githubusercontent.com. DV15 was re-narrated but the new
 file was not pushed, so Instagram published the old Kokoro version (the owner heard the old voice). And a URL that was
