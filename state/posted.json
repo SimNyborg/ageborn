@@ -861,6 +861,16 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma-share-ask",
    "arm": "devlog"
+  },
+  {
+   "id": "18102324449540489",
+   "permalink": "https://www.instagram.com/stories/ageborn_game/4049149151572748045",
+   "timestamp": "2026-12-10T15:23:38+0000",
+   "name": "story-dv25-giants",
+   "kind": "story",
+   "pillar": "devlog",
+   "hook": "DV25 reply A or B",
+   "trial": false
   }
  ]
 }
