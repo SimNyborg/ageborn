@@ -846,6 +846,21 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma",
    "arm": "devlog"
+  },
+  {
+   "id": "18121252925124012",
+   "permalink": "https://www.instagram.com/reel/DgxEErdNdD4/",
+   "timestamp": "2026-12-10T11:38:06+0000",
+   "name": "dv25-giants-or-soldiers",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "300 gold: giants or soldiers? (share ask)",
+   "trial": false,
+   "length_s": 31.8,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-share-ask",
+   "arm": "devlog"
   }
  ]
 }

@@ -1,4 +1,0 @@
-Devlog #25: same gold, giants or soldiers? ⚙️
-300 gold each way against a Steam Golem and two Harpoon Gunners, run on the game's own simulation. Option A: two Steam Golems. They fall and kill nothing, because harpoons are built to pierce armour. Option B: six Riveters. They win with two left. Would you have picked the giants? Send this to the friend who always does 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign
