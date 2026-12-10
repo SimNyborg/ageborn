@@ -36,7 +36,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 
 ## Current mix (from 2026-11-18; owner notes 11-01, 11-10 and 11-12 set the direction)
 
-- **Exploit (about 60 %): the developer dilemma.** Steve v4 in one take, no subtitles, 20-33 s. The question is on
+- **Exploit (about 60 %): the developer dilemma.** Annika v4 (owner note 12-02) in one take, no subtitles, 20-33 s. The question is on
   screen and in the voice from the first second; option A and option B shown honestly on the sim; end on "A or B?".
   Topics come from development across the ages (feel, art, animation, design choices), rotating the age each time.
 - **Explore (about 40 %):**
@@ -51,19 +51,16 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 
 ## Next decisions
 
-- Narration credits (blocker): ElevenLabs has 31 credits left; one Reel needs about 300-400. Owner to choose: wait
-  for the monthly renewal, or use the Kokoro fallback until then (asked 2026-11-17 and 11-18).
-- Next Reels when narration is back, in order: DV21 capsule dilemma (owner request 11-18, see below), DV22 age showcase (heavies across eight ages, T3), DV20 dilemma "screen shake or not" (script saved 11-18), then its
-  result follow-up (series test, T9), then an age showcase (heavies or bases across eight ages, T3).
-- DV21 capsule test (owner request 2026-11-18): a capsule reveal narrated by Steve, framed as a design dilemma
-  ("watch the rarity climb, or a surprise at the end?"), on fresh R9 footage (first Aeon capsule). The five earlier
-  capsule Reels were music-only, so T7 does not cover a narrated one; this tests that. Compare with DV18/DV19.
+- 2026-12-11: compare the three Annika dilemmas (DV20 141 reach / 61 % skip, DV23 199 / 50 %, DV24 113 / 59 % at 13 h)
+  with Steve's (DV16-DV18, about 210 / 45-53 %). Early read: Annika reaches a little less; decide on n=3 > 24 h.
+- T3 is now mixed: DV19 (soldiers, 630) vs DV22 (heavies, 113, 64 % skip). One more age showcase with a stronger
+  subject (bases or deaths) before T3 is confirmed or dropped.
+- T11 share test running: DV25 (giants or soldiers, Industrial) ends on "send this to the friend who always picks
+  the giants" instead of "A or B?". Compare shares with DV20-DV24 (all 0).
 - T9 check after 3 series posts: do followers per posting day rise above +2? If not, try a different reason to
   follow (a weekly "you decided" round-up).
-- T11 shares: still nothing works. Keep the 10-19 indie-ask learning (IA1 got 1 share): an honest personal line
-  works better than a call to action. Test one dilemma that ends "send this to the friend who always picks B".
-- No multi-variable regression before about 150 posts; the plan's beliefs decide the mix until then.
-- If reach per post falls more than 25 % for a week: tell the owner and change course.
+- Every narrated edit now fails to render if it points at another Reel's narration (DV24 went out with DV23's
+  voice on 12-09; found 12-10).
 
 ## Owner notes (direction that overrides the numbers)
 
@@ -301,3 +298,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-09: DV24 (damage or shields: 8 Pulse Troopers lose to the Chrono Titan on 13 %, 4 shields + 4 shooters
   win with 2 left; Annika) posted 18:35 UTC. Third Annika dilemma; compare DV20/DV23/DV24 with DV16-DV18 from 12-11.
 - 2026-12-09 evening: DV23 199 reach at 26 h, 50 % skip (best since DV19); DV24 107 in 2 h. Followers 160.
+- 2026-12-10: DV24 was posted on 12-09 with DV23's narration (a copied edit kept the old path; the frame check only
+  looked at pictures). Fixed the edit, re-rendered, added a render guard (lib/edit.mjs) and an audio check to the
+  frame check. Next decisions rewritten (Annika vs Steve compare 12-11, T3 mixed after DV22, T11 share test).
+  DV25 (300 gold: 2 Steam Golems kill nothing vs 6 Riveters win with 2 left; Industrial; share ask) made.

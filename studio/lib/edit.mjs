@@ -106,6 +106,11 @@ export class Timeline {
   write({ duration, endFade = 0.6, narration = null } = {}) {
     const durationInFrames = duration ?? this.t;
     const dir = path.join(WORK, this.id);
+    // guard (2026-12-10): DV24 went out with DV23's voice because a copied edit kept the old path. A Reel may only
+    // use its own narration unless the edit says so explicitly with narration.shared = true.
+    if (narration && !narration.shared && path.resolve(path.dirname(narration.file)) !== path.resolve(dir)) {
+      throw new Error(`narration ${narration.file} is not in work/${this.id}/ (set shared: true if that is intended)`);
+    }
     mkdirSync(dir, { recursive: true });
     const edl = { id: this.id, fps: this.fps, width: 1080, height: 1920, durationInFrames, bg: this.bg, grade: this.grade, audio: { src: `audio/${this.id}.wav` }, video: this.video, overlays: this.overlays };
     const mix = { ...this.mix, duration: durationInFrames / this.fps, fadeOut: endFade, ...(narration ? { narration } : {}) };

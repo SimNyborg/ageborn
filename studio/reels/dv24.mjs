@@ -18,13 +18,13 @@ export async function edit() {
   const sa = loadClip('dv24', 'mixed/a');
   const sc = loadClip('dv24', 'mixed/c');
 
-  // the setup: the packed six run at the Hydra
+  // the setup: eight Pulse Troopers run at the Titan
   const s0 = fit(pa, 0, pa.m('contact'), at('lA'), { zoom: [1.0, 1.06], origin: [540, 1250] });
-  // A: they hit together, then the Hydra falls
+  // A: all damage, they all fall
   const a1 = fit(pa, pa.m('contact'), pa.frames, at('win') - T.t, { cutIn: 'flash', shakes: [{ at: 0, dur: 12, amp: 12 }] });
   const a2 = fit(pc, pc.m('end-hit') - 40, pc.frames, at('lB') - T.t, { cutIn: 'punch' });
   const aWin = a2.map(pc.m('end-hit'));
-  // B: the same six, spread out, arrive one by one
+  // B: shields in front, they win
   const b1 = fit(sa, 0, sa.frames, at('ohno') - T.t, { cutIn: 'flash' });
   const b2 = fit(sc, sc.m('end-hit') - 60, sc.frames, at('lq') - T.t, { cutIn: 'punch' });
   const bLoss = b2.map(sc.m('end-hit'));
@@ -63,6 +63,6 @@ export async function edit() {
   T.music('music.future', 0, total, { from: 20, gainDb: -4, fadeIn: 1.0, fadeOut: 1.2 });
   T.mix.config = { musicDb: -17, sfxDb: -9, accentDb: -8, sidechainDb: 6, exclude: ['emote_pop', 'xp_tick', 'coin_gain', 'alert_base', 'evolve_ready'] };
   T.accent('region_open', endAt, { gainDb: -8 });
-  const out = T.write({ endFade: 0.5, narration: { file: new URL('../work/dv23/narration.wav', import.meta.url).pathname, at: 0, gainDb: 0 } });
+  const out = T.write({ endFade: 0.5, narration: { file: new URL('../work/dv24/narration.wav', import.meta.url).pathname, at: 0, gainDb: 0 } });
   return { ...out, file: 'dv24-damage-or-shields', cover: 0.35 };
 }
