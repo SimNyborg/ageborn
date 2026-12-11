@@ -130,3 +130,27 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 {"id": "18102324449540489", "permalink": "https://www.instagram.com/stories/ageborn_game/4049149151572748045", "timestamp": "2026-12-10T15:23:38+0000", "media_type": "IMAGE"}
 done
+=== 2026-12-11T15:37:36Z story story-dv26-healer
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18125342204070455", "permalink": "https://www.instagram.com/stories/ageborn_game/4049881000670750128", "timestamp": "2026-12-11T15:37:47+0000", "media_type": "IMAGE"}
+done
+=== 2026-12-11T19:12:41Z reel dv26-healer-or-fighters
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18201954127391218", "permalink": "https://www.instagram.com/reel/Dg0dD-bJnjs/", "timestamp": "2026-12-11T19:14:09+0000"}
+done
