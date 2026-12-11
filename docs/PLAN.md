@@ -308,3 +308,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-11: Annika vs Steve compared (T2 rewritten: Annika 141 reach / 25 % watch vs Steve 209 / 52 %, n=3 each;
   owner told). DV26 (Stone: 6 Bonkers fall, 4 Bonkers + a Herbalist win with 2 left; Annika) made for the evening.
 - 2026-12-11: DV26 (healer or fighters, Stone; Annika) posted 19:14 UTC. Story story-dv26-healer 15:37 UTC.
+- 2026-12-11 evening: DV26 105 reach in 2 h with 48 % skip (the best start of the Annika posts); DV25 116 at 33 h,
+  still 0 shares (T11 share ask did not work so far). No comments. Followers 162 (+2).
