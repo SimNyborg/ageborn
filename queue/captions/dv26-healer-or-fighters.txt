@@ -1,0 +1,4 @@
+Devlog #26: a healer, or two more fighters? 🌿
+Cavemen against a Tuskback and two Pebblers, run on the game's own simulation. Option A: six Bonkers. They all fall and take only the Tuskback with them. Option B: four Bonkers and one Herbalist, who costs about as much as two Bonkers. They win with two left. Healer or more fighters? A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

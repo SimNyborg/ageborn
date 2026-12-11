@@ -5,5 +5,12 @@
     "hook_type": "problem",
     "experiment": "indie-angle",
     "arm": "devlog"
+  },
+  "dv26-healer-or-fighters": {
+    "length_s": 25.7,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma",
+    "arm": "devlog"
   }
 }

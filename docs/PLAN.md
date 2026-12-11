@@ -22,7 +22,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 | # | Belief | Evidence | Status |
 |---|---|---|---|
 | T1 | A question in the first second wins: a dilemma, a test or "A or B?" | question/dilemma hooks reach 176, skip 58 %, watch 54 % (n=6) vs all devlogs 144 / 65 % / 30 % (n=21); DV18 dilemma 44 % skip, the best of all posts | confirmed: the default format |
-| T2 | Steve v4 (one expressive take) holds viewers better than the old voice | DV16-DV19 reach 180, skip 52 %, watch 48 % (n=4) vs earlier devlogs 144 / 65 % / 28 % (n=17); no-subtitles started at the same time, so the two are not separated | confirmed (voice + no subtitles together) |
+| T2 | Voice: Steve held viewers better than Annika so far | 2026-12-11, dilemmas older than 24 h: Steve DV16-DV18 reach 209, skip 53 %, watch 52 %, 2 comments each (n=3); Annika DV20/DV23/DV24 reach 141, skip 60 %, watch 25 %, 0 comments (n=3). Confounds: December vs November, DV24 had the wrong narration | signal against Annika; the owner chose her (note 12-02), so she stays; owner told, options offered |
 | T3 | Development across the ages (art, animation) works | DV19 one soldier, eight ages: 619 reach at 26 h (twice the old record, DV3 303), 40.5 % skip (the lowest ever), 48 % watch, 16 likes, 4 comments, 1 save | strong signal (n=1): make the next two age showcases soon |
 | T4 | A story with a twist can break out | DV3 plot twist 303 reach, still the best post | signal (n=1 at that level; other story devlogs 150) |
 | T5 | Explanations and "here is a problem" hooks underperform | problem hooks reach 122, skip 68 % (n=3); DV4 and DV10 held only 15 % | confirmed: always turn a problem into a question or a dilemma |
@@ -51,8 +51,8 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 
 ## Next decisions
 
-- 2026-12-11: compare the three Annika dilemmas (DV20 141 reach / 61 % skip, DV23 199 / 50 %, DV24 113 / 59 % at 13 h)
-  with Steve's (DV16-DV18, about 210 / 45-53 %). Early read: Annika reaches a little less; decide on n=3 > 24 h.
+- Voice (T2): Annika trails Steve on every measure (n=3 each). Owner decides: keep Annika, a calmer Annika
+  script (less flirt, faster start), or back to Steve. Until then Annika as the owner asked.
 - T3 is now mixed: DV19 (soldiers, 630) vs DV22 (heavies, 113, 64 % skip). One more age showcase with a stronger
   subject (bases or deaths) before T3 is confirmed or dropped.
 - T11 share test running: DV25 (giants or soldiers, Industrial) ends on "send this to the friend who always picks
@@ -305,3 +305,5 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-10 evening: DV25 108 reach at 9 h, 59 % skip, no shares yet (share-ask test, T11); DV24 120 at 26 h.
   No comments on DV23-DV25. Story story-dv25-giants posted 15:23 UTC. Old DV24 still live, owner asked to delete
   it so the corrected one can go out. Followers 160.
+- 2026-12-11: Annika vs Steve compared (T2 rewritten: Annika 141 reach / 25 % watch vs Steve 209 / 52 %, n=3 each;
+  owner told). DV26 (Stone: 6 Bonkers fall, 4 Bonkers + a Herbalist win with 2 left; Annika) made for the evening.
