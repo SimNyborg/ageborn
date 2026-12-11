@@ -881,6 +881,21 @@
    "pillar": "devlog",
    "hook": "DV26 reply A or B",
    "trial": false
+  },
+  {
+   "id": "18201954127391218",
+   "permalink": "https://www.instagram.com/reel/Dg0dD-bJnjs/",
+   "timestamp": "2026-12-11T19:14:09+0000",
+   "name": "dv26-healer-or-fighters",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "A healer or 2 more fighters? (Stone)",
+   "trial": false,
+   "length_s": 25.7,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma",
+   "arm": "devlog"
   }
  ]
 }
