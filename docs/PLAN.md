@@ -310,3 +310,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-11: DV26 (healer or fighters, Stone; Annika) posted 19:14 UTC. Story story-dv26-healer 15:37 UTC.
 - 2026-12-11 evening: DV26 105 reach in 2 h with 48 % skip (the best start of the Annika posts); DV25 116 at 33 h,
   still 0 shares (T11 share ask did not work so far). No comments. Followers 162 (+2).
+- 2026-12-12: DV27 (Modern: the Gyrocopter is shot down without a kill, 4 Trench Raiders win with 3 left; Annika) posted 10:47 UTC. Story story-dv27-heli queued for 16:31. Followers 161.
