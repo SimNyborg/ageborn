@@ -157,3 +157,15 @@ done
 === 2026-12-12T10:46:27Z reel dv27-helicopter-or-soldiers
 {"id": "18148991344587886", "permalink": "https://www.instagram.com/reel/Dg2H0SHs3xj/", "timestamp": "2026-12-12T10:46:55+0000"}
 done
+=== 2026-12-12T17:43:32Z story story-dv27-heli
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18118079939153988", "permalink": "https://www.instagram.com/stories/ageborn_game/4050669160832992112", "timestamp": "2026-12-12T17:43:38+0000", "media_type": "IMAGE"}
+done

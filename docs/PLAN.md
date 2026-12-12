@@ -22,7 +22,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 | # | Belief | Evidence | Status |
 |---|---|---|---|
 | T1 | A question in the first second wins: a dilemma, a test or "A or B?" | question/dilemma hooks reach 176, skip 58 %, watch 54 % (n=6) vs all devlogs 144 / 65 % / 30 % (n=21); DV18 dilemma 44 % skip, the best of all posts | confirmed: the default format |
-| T2 | Voice: Steve held viewers better than Annika so far | 2026-12-11, dilemmas older than 24 h: Steve DV16-DV18 reach 209, skip 53 %, watch 52 %, 2 comments each (n=3); Annika DV20/DV23/DV24 reach 141, skip 60 %, watch 25 %, 0 comments (n=3). Confounds: December vs November, DV24 had the wrong narration | signal against Annika; the owner chose her (note 12-02), so she stays; owner told, options offered |
+| T2 | Voice: Steve held viewers better than Annika so far | 2026-12-11, dilemmas older than 24 h: Steve DV16-DV18 reach 209, skip 53 %, watch 52 %, 2 comments each (n=3); Annika DV20/DV23/DV24 reach 141, skip 60 %, watch 25 %, 0 comments (n=3). Confounds: December vs November, DV24 had the wrong narration | mixed: DV26 (174, 40 % skip, 1 share) and DV27 (293 at 10 h, 46 % skip) are the best Annika posts; both ask the question in the first 2-3 s and run 23-24 s, where DV20-DV25 took 4-8 s to get there. The start may matter more than the voice |
 | T3 | Development across the ages (art, animation) works | DV19 one soldier, eight ages: 619 reach at 26 h (twice the old record, DV3 303), 40.5 % skip (the lowest ever), 48 % watch, 16 likes, 4 comments, 1 save | strong signal (n=1): make the next two age showcases soon |
 | T4 | A story with a twist can break out | DV3 plot twist 303 reach, still the best post | signal (n=1 at that level; other story devlogs 150) |
 | T5 | Explanations and "here is a problem" hooks underperform | problem hooks reach 122, skip 68 % (n=3); DV4 and DV10 held only 15 % | confirmed: always turn a problem into a question or a dilemma |
@@ -311,3 +311,6 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-11 evening: DV26 105 reach in 2 h with 48 % skip (the best start of the Annika posts); DV25 116 at 33 h,
   still 0 shares (T11 share ask did not work so far). No comments. Followers 162 (+2).
 - 2026-12-12: DV27 (Modern: the Gyrocopter is shot down without a kill, 4 Trench Raiders win with 3 left; Annika) posted 10:47 UTC. Story story-dv27-heli queued for 16:31. Followers 161.
+- 2026-12-12 evening: DV27 293 reach at 10 h, 46 % skip (best since DV19); DV26 174 at 26 h, 40 % skip, 1 share (the
+  first share in weeks). T2 now mixed: both open on the question within 2-3 s and are 23-24 s long, so keep that
+  shape for every dilemma. Followers 162.
