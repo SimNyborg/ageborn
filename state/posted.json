@@ -896,6 +896,21 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma",
    "arm": "devlog"
+  },
+  {
+   "id": "18148991344587886",
+   "permalink": "https://www.instagram.com/reel/Dg2H0SHs3xj/",
+   "timestamp": "2026-12-12T10:46:55+0000",
+   "name": "dv27-helicopter-or-soldiers",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "200 gold: helicopter or 4 soldiers? (Modern)",
+   "trial": false,
+   "length_s": 26.8,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma",
+   "arm": "devlog"
   }
  ]
 }

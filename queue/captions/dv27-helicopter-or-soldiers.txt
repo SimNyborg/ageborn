@@ -1,4 +1,0 @@
-Devlog #27: a helicopter, or four soldiers? 🚁
-200 gold each way against two Riflemen and a Bazooka Trooper, run on the game's own simulation. Option A: the Gyrocopter. It is shot down before it gets a single kill, because rifles can aim up. Option B: four Trench Raiders. They win with three left. Air or ground? A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign
