@@ -911,6 +911,16 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma",
    "arm": "devlog"
+  },
+  {
+   "id": "18118079939153988",
+   "permalink": "https://www.instagram.com/stories/ageborn_game/4050669160832992112",
+   "timestamp": "2026-12-12T17:43:38+0000",
+   "name": "story-dv27-heli",
+   "kind": "story",
+   "pillar": "devlog",
+   "hook": "DV27 reply A or B",
+   "trial": false
   }
  ]
 }
