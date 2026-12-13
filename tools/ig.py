@@ -35,23 +35,38 @@ def scrub(text):
     return text.replace(TOKEN, "***") if TOKEN else text
 
 
-def call(method, path, params=None):
+# Auth (2026-12-13): the env token expired on 12-12. A token saved as a network secret for graph.instagram.com is
+# injected by the session proxy as an "Authorization: Bearer" header. So: send the env token as before; if Instagram
+# says it is invalid or expired (OAuth code 190), use the header alone from then on.
+_USE_HEADER = not TOKEN
+
+
+def _request(method, path, params, with_param):
     params = dict(params or {})
-    params["access_token"] = TOKEN
+    if with_param:
+        params["access_token"] = TOKEN
     data = urllib.parse.urlencode(params)
     url = f"{API}/{path}"
     if method == "GET":
-        req = urllib.request.Request(f"{url}?{data}")
-    else:
-        req = urllib.request.Request(url, data=data.encode(), method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        body = scrub(e.read().decode(errors="replace"))
-        raise SystemExit(f"HTTP {e.code} on {method} {path}: {body}")
-    except urllib.error.URLError as e:
-        raise SystemExit(scrub(f"Network error on {method} {path}: {e}"))
+        return urllib.request.Request(f"{url}?{data}" if data else url)
+    return urllib.request.Request(url, data=data.encode(), method="POST")
+
+
+def call(method, path, params=None):
+    global _USE_HEADER
+    for attempt in (0, 1):
+        req = _request(method, path, params, with_param=not _USE_HEADER)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            body = scrub(e.read().decode(errors="replace"))
+            if attempt == 0 and not _USE_HEADER and '"code":190' in body.replace(" ", ""):
+                _USE_HEADER = True
+                continue
+            raise SystemExit(f"HTTP {e.code} on {method} {path}: {body}")
+        except urllib.error.URLError as e:
+            raise SystemExit(scrub(f"Network error on {method} {path}: {e}"))
 
 
 def wait_finished(container, timeout=600):
@@ -105,8 +120,7 @@ def story(path):
 
 
 def main(argv):
-    if not TOKEN:
-        raise SystemExit("IG_ACCESS_TOKEN is not set")
+    # no env token is fine when the proxy injects one (see call())
     cmd = argv[1] if len(argv) > 1 else "me"
     if cmd == "me":
         print(json.dumps(call("GET", "me", {"fields": "user_id,username,followers_count,media_count"})))
