@@ -315,3 +315,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   first share in weeks). T2 now mixed: both open on the question within 2-3 s and are 23-24 s long, so keep that
   shape for every dilemma. Followers 162.
 - 2026-12-13: Instagram token expired 12-12 23:42 CET (60-day token from 10-13). Posting and stats blocked. ig.py now falls back to a proxy-injected Bearer header (network secret for graph.instagram.com) when the env token is rejected. Owner asked for a new token; the form was closed without saving. No content made until posting works again (DV24 fix is ready).
+- 2026-12-14: weekly review written (docs/weekly-2026-12-14.md). Still blocked on the Instagram token.
