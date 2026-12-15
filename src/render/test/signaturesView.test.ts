@@ -171,12 +171,13 @@ describe('signatures in the battle view: drop-1 content', () => {
     s.view.destroy();
   });
 
-  it('troops charging in a Wedge carry its glyph alone: their charging pips go once it shows, and come back after', () => {
+  it('troops charging in a Wedge carry its glyph alone: no charging pip blinks before it, and theirs come back after', () => {
     const tusk2 = spawn(7, 0, 'tuskback', 340_000);
     const s = setup({
       events: [
         ...SPAWNS,
         tusk2,
+        // the sim forms a Wedge in the tick after its troops begin to charge
         { tick: 2, e: 'charged', id: 4, on: true },
         { tick: 2, e: 'charged', id: 7, on: true },
         { tick: 3, e: 'formed', side: 0, kind: 'wedge', ids: [4, 7] },
@@ -188,19 +189,48 @@ describe('signatures in the battle view: drop-1 content', () => {
     });
     const shownPips = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.state_icon' && !c.destroyed && c.visible).length;
     const glyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed).length;
-    // charging, the Wedge not yet shown: each charger and the raider carry a pip
-    runTo(s, 4);
+    const chargePipsMade = (): number => s.art.effects('fx.state_icon').filter((o) => o['kind'] === STATE_ICON_CODE.charging).length;
+    // charging, the Wedge formed but not yet shown: only the raider's pip
+    runTo(s, 5);
     expect(glyphs()).toBe(0);
-    expect(shownPips()).toBe(3);
-    // the Wedge shows: its glyph, and only the raider's pip (the chargers' pips play their exit)
+    expect(shownPips()).toBe(1);
+    // the Wedge shows: its glyph, and still only the raider's pip; no charging pip was ever made
     runTo(s, 12);
     frames(s, 30);
     expect(glyphs()).toBe(1);
     expect(shownPips()).toBe(1);
-    // the Wedge broke but they still charge: their pips come back
+    expect(chargePipsMade()).toBe(0);
+    // the Wedge broke but they still charge: no pip while its glyph lingers (300 ms), then theirs come
+    runTo(s, 33);
+    expect(shownPips()).toBe(1);
     runTo(s, 40);
     frames(s, 30);
     expect(shownPips()).toBe(3);
+    s.view.destroy();
+  });
+
+  it("a lone charger's pip stays through a Wedge that never shows (a blink of the sim's Wedge)", () => {
+    const tusk2 = spawn(7, 0, 'tuskback', 340_000);
+    const s = setup({
+      events: [
+        ...SPAWNS,
+        tusk2,
+        { tick: 2, e: 'charged', id: 4, on: true },
+        { tick: 10, e: 'charged', id: 7, on: true },
+        { tick: 11, e: 'formed', side: 0, kind: 'wedge', ids: [4, 7] },
+        { tick: 13, e: 'unformed', side: 0, kind: 'wedge', ids: [4, 7] },
+        { tick: 40, e: 'charged', id: 4, on: false },
+        { tick: 40, e: 'charged', id: 7, on: false },
+        { tick: 90, e: 'queueChanged', side: 0 },
+      ] as SimEvent[],
+    });
+    const chargePipsMade = (): number => s.art.effects('fx.state_icon').filter((o) => o['kind'] === STATE_ICON_CODE.charging).length;
+    runTo(s, 8);
+    expect(chargePipsMade()).toBe(1);
+    // the blink: the first charger keeps its pip (made once), the second gets its own once the blink is over
+    runTo(s, 30);
+    expect(chargePipsMade()).toBe(2);
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(0);
     s.view.destroy();
   });
 

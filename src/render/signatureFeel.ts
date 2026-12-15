@@ -436,6 +436,8 @@ const RETICLE_PX = 13;
  * each with its Phalangite behind, are two Phalanxes to the sim): only the frontmost shows its glyph.
  */
 const LINE_GAP_LU = 30;
+/** Ticks a charge's pip waits: the sim forms a Wedge in the tick after its troops begin to charge (then no pip shows). */
+const CHARGE_PIP_SETTLE_TICKS = 2;
 
 export class SignatureOverlay {
   private readonly aimG = new Graphics();
@@ -488,8 +490,9 @@ export class SignatureOverlay {
     if (!reduce) this.marchPx = (this.marchPx + (AIM_MARCH_PX_S * gameDt) / 1000) % (AIM_DASH_PX + AIM_GAP_PX);
     this.updateTrails();
     this.updatePoses(gameDt);
-    this.updatePips(gameDt);
+    // formations first: a charger's pip gives way to the Wedge glyph shown this frame
     this.updateFormations(gameDt);
+    this.updatePips(gameDt);
     this.updateReticles(gameDt);
     this.drawAims();
     for (let i = this.leaving.length - 1; i >= 0; i--) {
@@ -721,16 +724,30 @@ export class SignatureOverlay {
 
   private pipKindOf(u: SigUnit): SigStateIcon | null {
     if (this.state.aims.has(u.id)) return 'aiming';
-    // a troop charging in a Wedge whose glyph shows carries no pip of its own: the Wedge's arrowhead says they all
-    // charge, and three arrows over two troops read as clutter (real battles, view-1.md task 5)
-    if (this.state.charging.has(u.id)) return this.inShownWedge(u.id) ? null : 'charging';
+    const since = this.state.charging.get(u.id);
+    if (since !== undefined) {
+      // a troop charging in a Wedge carries no pip of its own: the Wedge's arrowhead says they all charge, and three
+      // arrows over two troops read as clutter (real battles, view-1.md task 5). Nothing blinks on the way: the pip
+      // waits out the tick in which the sim forms the Wedge, and while the Wedge waits to show; a pip that already
+      // shows stays through a Wedge that never shows; none comes back while the Wedge's glyph lingers.
+      if (this.inShownWedge(u.id)) return null;
+      if (this.pips.get(u.id)?.kind === 'charging') return 'charging';
+      if (this.host.tick() - since < CHARGE_PIP_SETTLE_TICKS || this.inFormedWedge(u.id)) return null;
+      return 'charging';
+    }
     if (abilityOf(u.def, 'raider')) return 'raid';
     return null;
   }
 
-  /** Is this troop in a Wedge whose band and glyph show now (not lingering after it ended)? */
+  /** Is this troop in a Wedge whose band and glyph show now, or linger after it ended? */
   private inShownWedge(id: number): boolean {
-    for (const s of this.shown.values()) if (s.kind === 'wedge' && s.endedAt === null && s.ids.includes(id)) return true;
+    for (const s of this.shown.values()) if (s.kind === 'wedge' && s.ids.includes(id)) return true;
+    return false;
+  }
+
+  /** Is this troop in a Wedge the sim has formed (shown or still waiting to show)? */
+  private inFormedWedge(id: number): boolean {
+    for (const f of this.state.formations.values()) if (f.kind === 'wedge' && f.ids.includes(id)) return true;
     return false;
   }
 
