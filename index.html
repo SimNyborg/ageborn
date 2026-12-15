@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#1b1a2e" />
+    <meta name="theme-color" content="#0f1218" />
     <meta name="description" content="Ageborn: a one-lane battler across eight ages. No purchases, no ads." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- The game's two faces (theme.css @font-face; src/core/fonts.ts): the first screen needs both. -->
@@ -11,42 +11,103 @@
     <link rel="preload" href="/fonts/ageborn-text.woff2" as="font" type="font/woff2" crossorigin />
     <title>Ageborn</title>
     <style>
-      html, body { margin: 0; height: 100%; background: #1b1a2e; color: #f4ecd8; overflow: hidden; -webkit-touch-callout: none; }
-      body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; touch-action: none; }
+      html, body { margin: 0; height: 100%; background: #0f1218; color: #f4efe4; overflow: hidden; -webkit-touch-callout: none; }
+      body { font-family: 'Ageborn Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; touch-action: none; }
       #app { position: fixed; inset: 0; }
-      /* The splash paints with the HTML (perf audit 2026-10-01: nothing painted until boot returned).
-         main.tsx fades it out once the first screen is drawn. Static art only; no text to translate. */
-      #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none;
-        background: radial-gradient(120% 90% at 50% 38%, #2f2b52 0%, #1b1a2e 55%, #121122 100%); transition: opacity 0.32s ease-out; }
+      /* The splash (owner item 3; item 55, T-U4) paints with the HTML, before any script: the logo lockup (the emblem and
+         the lettering as paths, the same as Wordmark.tsx), the hourglass running and turning as the loading sign, and a
+         column of the game's own troops (Stone, Medieval, Future) marching on a road, their walk cycles timed to the road
+         so no foot slides (tools/splash/build_troops.py). main.tsx lifts it away once the first screen is drawn. Static
+         art only; no text to translate. Reduce motion shows it still. */
+      #splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; overflow: hidden;
+        --e: 96px; --w: 54px; --s: 0.62;
+        background: radial-gradient(90% 70% at 50% 58%, #252c39 0%, #161b23 52%, #0b0e13 100%); transition: opacity 0.32s ease-out; }
+      #splash::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 45% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35)); }
+      @media (min-height: 560px) { #splash { --e: 148px; --w: 82px; --s: 0.92; } }
+      @media (min-height: 900px) { #splash { --e: 184px; --w: 102px; --s: 1.12; } }
       #splash.is-out { opacity: 0; }
-      #splash .sp { display: grid; justify-items: center; gap: 18px; animation: sp-in 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-      #splash svg { width: min(30vmin, 132px); height: auto; filter: drop-shadow(0 6px 18px rgba(242, 193, 78, 0.28)); animation: sp-bob 2.4s ease-in-out 0.6s infinite; }
-      #splash .bar { width: min(46vmin, 220px); height: 6px; border-radius: 3px; background: rgba(244, 236, 216, 0.12); overflow: hidden; }
-      #splash .bar i { display: block; height: 100%; width: 38%; border-radius: 3px;
-        background: linear-gradient(90deg, rgba(242, 193, 78, 0), #f2c14e 45%, #ffe7a3 55%, rgba(242, 193, 78, 0)); animation: sp-run 1.25s ease-in-out infinite; }
-      @keyframes sp-in { from { opacity: 0; transform: translateY(10px) scale(0.92); } to { opacity: 1; transform: none; } }
-      @keyframes sp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-      @keyframes sp-run { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
-      @media (prefers-reduced-motion: reduce) { #splash .sp, #splash svg, #splash .bar i { animation: none; } #splash .bar i { width: 100%; opacity: 0.5; } }
+      #splash .sp { position: relative; z-index: 1; display: grid; justify-items: center; animation: sp-in 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+        transition: transform 0.32s cubic-bezier(0.4, 0, 1, 1); }
+      #splash.is-out .sp { transform: translateY(-8px) scale(1.06); }
+      #splash svg { display: block; overflow: visible; }
+      .sp-emblem { width: var(--e); height: var(--e); filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45)); }
+      .sp-word { height: var(--w); width: calc(var(--w) * 202 / 50); margin-top: calc(var(--w) * -0.12); filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5)); }
+      .sp-hg { transform-origin: 25px 22.5px; animation: sp-turn 2.8s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+      .sp-top { transform-origin: 25px 22.3px; animation: sp-drain 2.8s linear infinite; }
+      .sp-bot { transform-origin: 25px 30.8px; animation: sp-fill 2.8s linear infinite; }
+      .sp-fall { animation: sp-fall 2.8s linear infinite; }
+      /* the march: one WebP atlas, a row per troop, 8 walk frames, on the Stone arena's road; sizes in atlas px times --s.
+         The road moves 106.6 atlas px a second, each walk cycle covers its stride in that time, so no foot slides. */
+      .sp-march { position: relative; width: calc(520px * var(--s)); height: calc(132px * var(--s)); margin-top: calc(10px * var(--s)); }
+      .sp-march::before { content: ''; position: absolute; left: -45%; right: -45%; top: -55%; bottom: -10%;
+        background: radial-gradient(50% 62% at 50% 78%, rgba(255, 190, 110, 0.36), rgba(242, 150, 64, 0.13) 52%, transparent 76%); }
+      .sp-road { position: absolute; left: -22%; right: -22%; bottom: 0; height: calc(64px * var(--s)); overflow: hidden;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); }
+      .sp-road i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% + 1376px * var(--s)); animation: sp-road 12.9s linear infinite;
+        background: url(/splash/road.webp) 0 0 / calc(1376px * var(--s)) 100% repeat-x; }
+      .sp-sh { position: absolute; bottom: calc(18px * var(--s)); width: calc(56px * var(--s)); height: calc(11px * var(--s)); margin-left: calc(-28px * var(--s));
+        border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 12, 4, 0.55), rgba(20, 12, 4, 0)); }
+      .sp-u { position: absolute; bottom: calc(13px * var(--s)); height: calc(116px * var(--s)); overflow: hidden; }
+      .sp-u img { display: block; width: calc(792px * var(--s)); height: calc(348px * var(--s)); max-width: none;
+        transform: translate(0, var(--y)); animation: sp-walk var(--cyc) steps(8) infinite; }
+      .sp-u1 { left: calc((150px - 49px) * var(--s)); width: calc(87px * var(--s)); --y: 0px; --x8: calc(-696px * var(--s)); --cyc: 616ms; }
+      .sp-u2 { left: calc((262px - 42px) * var(--s)); width: calc(80px * var(--s)); --y: calc(-116px * var(--s)); --x8: calc(-640px * var(--s)); --cyc: 616ms; }
+      .sp-u3 { left: calc((378px - 26px) * var(--s)); width: calc(99px * var(--s)); --y: calc(-232px * var(--s)); --x8: calc(-792px * var(--s)); --cyc: 577ms; }
+      .sp-s1 { left: calc(150px * var(--s)); }
+      .sp-s2 { left: calc(262px * var(--s)); }
+      .sp-s3 { left: calc(378px * var(--s)); }
+      .sp-u1 img { animation-delay: -0.21s; }
+      .sp-u3 img { animation-delay: -0.4s; }
+      @keyframes sp-in { from { transform: translateY(12px) scale(0.92); } }
+      @keyframes sp-walk { from { transform: translate(0, var(--y)); } to { transform: translate(var(--x8), var(--y)); } }
+      @keyframes sp-road { to { transform: translateX(calc(-1376px * var(--s))); } }
+      @keyframes sp-turn { 0%, 72% { transform: rotate(0deg); } 77% { transform: rotate(-14deg); } 90% { transform: rotate(194deg); } 95% { transform: rotate(176deg); } 100% { transform: rotate(180deg); } }
+      @keyframes sp-drain { 0% { transform: scale(1); } 70%, 100% { transform: scale(0); } }
+      @keyframes sp-fill { 0% { transform: scale(0); } 70%, 100% { transform: scale(1); } }
+      @keyframes sp-fall { 0%, 66% { opacity: 1; } 70%, 100% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .sp, .sp-hg, .sp-top, .sp-bot, .sp-fall, .sp-road i, .sp-u img { animation: none; }
+        .sp-top { transform: scale(0.72); }
+        .sp-bot { transform: scale(0.55); }
+        #splash.is-out .sp { transform: none; }
+      }
     </style>
   </head>
   <body>
     <div id="app"></div>
     <div id="splash" aria-hidden="true">
       <div class="sp">
-        <svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a3" /><stop offset="1" stop-color="#e0a23a" /></linearGradient>
-          </defs>
-          <ellipse cx="60" cy="86" rx="52" ry="7" fill="#000" opacity="0.28" />
-          <rect x="6" y="70" width="108" height="12" rx="4" fill="#7a5c3a" />
-          <rect x="6" y="70" width="108" height="4" rx="2" fill="#a07a4c" />
-          <rect x="10" y="40" width="20" height="30" rx="4" fill="#4f8fd6" stroke="#20304a" stroke-width="3" />
-          <rect x="90" y="40" width="20" height="30" rx="4" fill="#d65a4f" stroke="#4a2020" stroke-width="3" />
-          <path d="M60 8 L80 52 H40 Z" fill="url(#spg)" stroke="#6b4a14" stroke-width="3" stroke-linejoin="round" />
-          <path d="M60 18 L66 34 H54 Z" fill="#fff6d6" opacity="0.7" />
+        <svg class="sp-emblem" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg">
+          <path d="M25 3 L45 10 V26 Q45 40 25 48 Q5 40 5 26 V10Z" fill="#5d3a1c"/><path d="M25 5.6 L42.6 11.8 V26 Q42.6 38.2 25 45.2 Q7.4 38.2 7.4 26 V11.8Z" fill="#b8742e"/><path d="M25 5.6 L42.6 11.8 V26 Q42.6 38.2 25 45.2Z" fill="#9a5e24"/><path d="M9.6 13.4 L25 8 V11 L12 15.6Z" fill="#f2c27a" opacity=".85"/><g transform="translate(5.5 7) scale(1.62)"><g transform="translate(24 0) scale(-1 1) translate(12 11) rotate(42) scale(.95) translate(-12 -9.5)"><g><clipPath id="spc1"><path d="M12 0.6 13.7 3.3V15.2H10.3V3.3Z"/></clipPath><path d="M12 0.6 13.7 3.3V15.2H10.3V3.3Z" fill="#d5dde7"/><path d="M12 -2H18V18H12Z" fill="#8a8f96" clip-path="url(#spc1)"/><path d="M10.95 3.5 11.85 2V14.7H10.95Z" fill="#eef1f5" clip-path="url(#spc1)"/><path d="M12 0.6 13.7 3.3V15.2H10.3V3.3Z" fill="none" stroke="#54585c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M12 4.6V13.4" stroke="#8a8f96" stroke-width="0.75" stroke-linecap="round"/><g><clipPath id="spc2"><path d="M11 16.7H13V20.4H11Z"/></clipPath><path d="M11 16.7H13V20.4H11Z" fill="#7a4a2c"/><path d="M12 15H15V22H12Z" fill="#5a2c1c" clip-path="url(#spc2)"/><path d="M11 16.7H13V20.4H11Z" fill="none" stroke="#311c0e" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M11.1 17.7 12.9 17.2M11.1 18.9 12.9 18.4M11.1 20.1 12.9 19.6" stroke="#5a2c1c" stroke-width=".6" stroke-linecap="round"/><g><clipPath id="spc3"><path d="M7.3 15.4Q12 14.2 16.7 15.4V16.8Q12 17.9 7.3 16.8Z"/></clipPath><path d="M7.3 15.4Q12 14.2 16.7 15.4V16.8Q12 17.9 7.3 16.8Z" fill="#e8b23a"/><path d="M-40 16.3Q12 17.7 80 16.3V120H-40Z" fill="#97611d" clip-path="url(#spc3)"/><path d="M8.2 15.3Q12 14.5 15.8 15.3V15.8Q12 15 8.2 15.8Z" fill="#f6d998" clip-path="url(#spc3)"/><path d="M7.3 15.4Q12 14.2 16.7 15.4V16.8Q12 17.9 7.3 16.8Z" fill="none" stroke="#5d4510" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></g><g><clipPath id="spc4"><path d="M10.55 21.75a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0 -2.9 0Z"/></clipPath><path d="M10.55 21.75a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0 -2.9 0Z" fill="#e8b23a"/><path d="M-40 22Q12 23.4 80 22V120H-40Z" fill="#97611d" clip-path="url(#spc4)"/><path d="M11.05 21.3a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z" fill="#f6d998" clip-path="url(#spc4)"/><path d="M10.55 21.75a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0 -2.9 0Z" fill="none" stroke="#5d4510" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></g></g><g transform="translate(12 11) rotate(42) scale(.95) translate(-12 -9.5)"><g><clipPath id="spc5"><path d="M12 0.6 13.7 3.3V15.2H10.3V3.3Z"/></clipPath><path d="M12 0.6 13.7 3.3V15.2H10.3V3.3Z" fill="#d5dde7"/><path d="M12 -2H18V18H12Z" fill="#8a8f96" clip-path="url(#spc5)"/><path d="M10.95 3.5 11.85 2V14.7H10.95Z" fill="#eef1f5" clip-path="url(#spc5)"/><path d="M12 0.6 13.7 3.3V15.2H10.3V3.3Z" fill="none" stroke="#54585c" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M12 4.6V13.4" stroke="#8a8f96" stroke-width="0.75" stroke-linecap="round"/><g><clipPath id="spc6"><path d="M11 16.7H13V20.4H11Z"/></clipPath><path d="M11 16.7H13V20.4H11Z" fill="#7a4a2c"/><path d="M12 15H15V22H12Z" fill="#5a2c1c" clip-path="url(#spc6)"/><path d="M11 16.7H13V20.4H11Z" fill="none" stroke="#311c0e" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M11.1 17.7 12.9 17.2M11.1 18.9 12.9 18.4M11.1 20.1 12.9 19.6" stroke="#5a2c1c" stroke-width=".6" stroke-linecap="round"/><g><clipPath id="spc7"><path d="M7.3 15.4Q12 14.2 16.7 15.4V16.8Q12 17.9 7.3 16.8Z"/></clipPath><path d="M7.3 15.4Q12 14.2 16.7 15.4V16.8Q12 17.9 7.3 16.8Z" fill="#e8b23a"/><path d="M-40 16.3Q12 17.7 80 16.3V120H-40Z" fill="#97611d" clip-path="url(#spc7)"/><path d="M8.2 15.3Q12 14.5 15.8 15.3V15.8Q12 15 8.2 15.8Z" fill="#f6d998" clip-path="url(#spc7)"/><path d="M7.3 15.4Q12 14.2 16.7 15.4V16.8Q12 17.9 7.3 16.8Z" fill="none" stroke="#5d4510" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></g><g><clipPath id="spc8"><path d="M10.55 21.75a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0 -2.9 0Z"/></clipPath><path d="M10.55 21.75a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0 -2.9 0Z" fill="#e8b23a"/><path d="M-40 22Q12 23.4 80 22V120H-40Z" fill="#97611d" clip-path="url(#spc8)"/><path d="M11.05 21.3a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0 -1 0Z" fill="#f6d998" clip-path="url(#spc8)"/><path d="M10.55 21.75a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0 -2.9 0Z" fill="none" stroke="#5d4510" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></g></g></g>
+          <g class="sp-hg">
+            <path d="M18.6 12H31.4M18.6 33H31.4" stroke="#3a2614" stroke-width="3.4" stroke-linecap="round" />
+            <path d="M18.6 12H31.4M18.6 33H31.4" stroke="#e8b23a" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M19.6 13Q19.6 19.6 25 22.5Q19.6 25.4 19.6 32H30.4Q30.4 25.4 25 22.5Q30.4 19.6 30.4 13Z" fill="#d8eef7" stroke="#2f4a5a" stroke-width="1.3" stroke-linejoin="round" />
+            <path class="sp-top" d="M20.9 14.1Q20.9 19.3 25 22Q29.1 19.3 29.1 14.1Z" fill="#f5c34a" />
+            <path class="sp-bot" d="M20.9 30.9Q20.9 25.7 25 23Q29.1 25.7 29.1 30.9Z" fill="#f5c34a" />
+            <path class="sp-fall" d="M25 22.4V30.4" stroke="#f5c34a" stroke-width="0.8" stroke-linecap="round" />
+          </g>
+          <path d="M21.2 14.4Q21.4 18.4 23.6 20.6" stroke="#fff" stroke-width="0.9" stroke-linecap="round" opacity=".7" fill="none" />
         </svg>
-        <div class="bar"><i></i></div>
+        <svg class="sp-word" viewBox="-4 0 202 50" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="sp-l" d="M22.2 41.1Q18.4 41.1 18.1 39.8L16.6 33.9L9.6 34L8.4 39.6Q8.1 41 4.1 41Q2 41 1 40.8Q0 40.5 0 40.4L7.8 10Q7.8 9.7 13.8 9.3Q19.9 8.9 19.9 9.2L27.5 40.4Q27.5 40.7 25.5 40.9Q23.4 41.1 22.2 41.1ZM10.7 28.3 15.4 28.1 13.4 18.8 13.1 18.8ZM48 31 48.1 24.5Q48.1 23.8 49.4 23.5Q50.6 23.3 51.5 23.3L53.2 23.4Q54.9 23.7 54.9 24.4L54.7 39.5Q53.8 40.2 51.1 40.8Q48.5 41.5 45 41.5Q38.7 41.5 34.7 37.1Q30.8 32.7 30.8 24.1Q30.8 16.9 34.7 12.1Q38.5 7.4 45.3 7.1Q48.3 7 50.8 7.5Q53.3 8.1 54.2 9.2Q54.3 9.6 54.3 10.6Q54.3 11.7 53.6 13.7Q53 15.6 52.1 16.6Q51.3 17.6 50.9 17.6Q50.6 17.6 50.1 17.3Q49.7 16.9 48.5 16.5Q47.2 16.2 46.1 16.2Q43.4 16.3 41.7 18.2Q40 20.2 40 24.2Q40 28.2 41.7 30.2Q43.5 32.3 45.7 32.2Q48 32.2 48 31ZM74.7 20.3Q75.5 20.3 75.5 23.7Q75.5 24.8 75.3 26.2Q75.1 27.6 74.6 27.6L69 27.6V32.5L77.1 32.5Q77.9 32.5 78.1 34.6Q78.2 35.5 78.2 36.6Q78.2 37.7 78 39.3Q77.7 41 77.1 41H62Q60.4 41 60.4 39.5V8.3Q60.4 7 61.4 7L77.1 6.6Q78.1 6.6 78.1 11Q78.1 15.3 77.1 15.3L69 15.4V20.4ZM105 15.4Q105 20.5 101.1 23.2Q103.2 24.1 104.7 26.3Q106.1 28.4 106.1 32.4Q106.1 36.4 103.5 38.7Q100.9 41 96 41H85.6Q84.9 41 84.4 40.4Q83.9 39.9 83.9 38.9V7.4Q83.9 6.9 84 6.7Q84.2 6.5 84.7 6.5L94.7 6.5Q105 6.5 105 15.4ZM92.3 14.5V20.9L92.6 20.9Q96.8 20.9 96.8 17.8Q96.8 16 96 15.3Q95.2 14.5 93.3 14.5ZM92.3 26.8V33.2L93.1 33.2Q95 33.2 95.9 32.4Q96.8 31.6 96.8 29.9Q96.8 28.1 96 27.4Q95.2 26.7 93.3 26.7ZM124 41.5Q117.8 41.5 113.9 37Q110 32.4 110 23.7Q110 15.1 113.9 10.6Q117.9 6.2 124.1 6.3Q130.3 6.5 134.2 10.9Q138 15.4 138 24.1Q138 32.9 134.1 37.2Q130.2 41.5 124 41.5ZM124 15.7Q121.9 15.7 120.5 17.8Q119 20 119 23.9Q119 27.8 120.4 29.8Q121.8 31.9 124 32Q126.2 32 127.6 29.9Q129 27.8 129 23.9Q129 20 127.5 17.9Q126.1 15.7 124 15.7ZM151.3 40.3Q151.3 41.1 147.1 41.1Q142.8 41.1 142.8 40.4V9Q142.8 7.3 144.5 7.4L152.9 7.7Q164.5 8.3 164.5 17.8Q164.5 20.7 163.4 23.1Q162.4 25.4 160.4 26.8L166 36.7Q165.6 37.8 163.7 39.3Q161 41.3 159.3 41.3Q157.6 41.3 156.8 40L152.6 29.5L151.3 29.5ZM151.3 16.1V23.2L151.5 23.2Q155.7 23.3 155.7 19.6Q155.7 17.9 154.8 17Q154 16.2 152.2 16.1ZM194.3 40Q194.3 41 190.1 41Q186 41 185.6 40.3L178.3 26V40.2Q178.3 41 174.2 41Q170.1 41 170.1 40.2V9.2Q170.1 8.5 173.6 8.7Q175 8.8 176.8 9.2Q178.6 9.5 179 10.2L186.1 24.5V10.4Q186.1 9.6 190.2 9.9Q194.3 10.2 194.3 11Z" />
+            <linearGradient id="sp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0" /><stop offset=".42" stop-color="#f5c34a" /><stop offset=".58" stop-color="#d98e2a" /><stop offset="1" stop-color="#9a5a1c" /></linearGradient>
+            <linearGradient id="sp-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8" stop-opacity=".9" /><stop offset="1" stop-color="#fffbe8" stop-opacity="0" /></linearGradient>
+            <clipPath id="sp-c"><use href="#sp-l" /></clipPath>
+          </defs>
+          <use href="#sp-l" fill="#3a1e0a" stroke="#3a1e0a" stroke-width="7" stroke-linejoin="round" transform="translate(0 2.6)" />
+          <use href="#sp-l" fill="none" stroke="#3a1e0a" stroke-width="7" stroke-linejoin="round" />
+          <use href="#sp-l" fill="url(#sp-g)" />
+          <rect x="-4" y="4" width="202" height="16" fill="url(#sp-h)" clip-path="url(#sp-c)" />
+        </svg>
+        <div class="sp-march">
+          <div class="sp-road"><i></i></div>
+          <b class="sp-sh sp-s1"></b><b class="sp-sh sp-s2"></b><b class="sp-sh sp-s3"></b>
+          <i class="sp-u sp-u1"><img src="/splash/troops.webp" alt="" fetchpriority="low" decoding="async" /></i>
+          <i class="sp-u sp-u2"><img src="/splash/troops.webp" alt="" fetchpriority="low" decoding="async" /></i>
+          <i class="sp-u sp-u3"><img src="/splash/troops.webp" alt="" fetchpriority="low" decoding="async" /></i>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/app/main.tsx"></script>

@@ -6,7 +6,8 @@
  * - `index.html` preloads the faces the table marks for the first screen;
  * - each shipped face has its OFL licence text next to it;
  * - canvas text in production code names the game's faces (no system stack of its own);
- * - the logo's letters are paths.
+ * - the logo's letters are paths, the same in the Wordmark and in the splash;
+ * - the splash paints before any script, holds no text and stands still under Reduce motion.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -120,9 +121,32 @@ describe('the game fonts ship (item 55, T-U1)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('the logo letters are paths', () => {
+  it('the logo letters are paths, the same in the Wordmark and in the splash', () => {
     expect(WORDMARK.text).toBe('Ageborn');
     expect(WORDMARK.d.length).toBeGreaterThan(500);
     expect(WORDMARK.d).toMatch(/^M[\d.\s]+/);
+    expect(INDEX.includes(`d="${WORDMARK.d}"`), 'index.html draws the splash lettering from another path').toBe(true);
+  });
+
+  it('the splash paints before any script: no script ahead of it, no text to translate, still under Reduce motion', () => {
+    const splash = INDEX.slice(INDEX.indexOf('<div id="splash"'), INDEX.indexOf('<script'));
+    expect(splash.length).toBeGreaterThan(1000);
+    expect(INDEX.slice(0, INDEX.indexOf('<div id="splash"'))).not.toMatch(/<script\b/);
+    // only images and vector art: no words in the markup
+    expect(splash.replace(/<[^>]*>/g, '').trim()).toBe('');
+    // its images are small and wait behind the app's own requests
+    for (const m of splash.matchAll(/<img\b[^>]*>/g)) {
+      expect(m[0]).toMatch(/fetchpriority="low"/);
+      const src = /src="\/([^"]+)"/.exec(m[0])?.[1] ?? '';
+      expect(fs.existsSync(path.join(ROOT, 'public', src)), src).toBe(true);
+      expect(fs.statSync(path.join(ROOT, 'public', src)).size, src).toBeLessThan(64 * 1024);
+    }
+    // and so are the images its inline CSS paints (the road)
+    for (const m of INDEX.matchAll(/url\(\/([^)]+)\)/g)) {
+      const src = m[1] ?? '';
+      expect(fs.existsSync(path.join(ROOT, 'public', src)), src).toBe(true);
+      expect(fs.statSync(path.join(ROOT, 'public', src)).size, src).toBeLessThan(64 * 1024);
+    }
+    expect(INDEX).toMatch(/@media \(prefers-reduced-motion: reduce\)[^@]*animation: none/);
   });
 });
