@@ -16,6 +16,7 @@ import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
+import { emptyRunUp, glanceKind } from '../signatures';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
@@ -179,8 +180,15 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
 
 /** Damage, on-hit statuses and queued displacements for one target of an impact. */
 function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit = true): void {
-  const { dmg, modBp } = unitDamage(ctx, imp, t, primary);
+  // Shatter (A18.17.3): the hit breaks the target's temporary shield and its Barrier pool before the damage.
+  if (imp.atk !== null && imp.atk.shatter && !t.fort) {
+    t.shield = 0;
+    t.innateShield = 0;
+  }
+  const { dmg, modBp, glance } = unitDamage(ctx, imp, t, primary);
   dealDamage(ctx, imp, t, dmg, modBp);
+  // A shield stopped part of the shot (A18.17.4): the glance for the view.
+  if (glance) emit(ctx, { e: 'glanced', id: t.id, by: glance.id, sourceId: imp.sourceId, kind: glanceKind(glance), x: t.x });
   // A power's statuses land after its damage (fields, A2.9.7), on survivors only; a trap's likewise (A16.14.3).
   if (imp.powerStatuses && t.hp > 0) for (const st of imp.powerStatuses) applyPowerStatus(ctx, t, st);
   if (imp.trapStatuses && t.hp > 0) for (const st of imp.trapStatuses) applyStatus(ctx, t, st, imp.sourceId);
@@ -192,6 +200,8 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   // Forts ignore knockback, pulls and drags (A16.14.2).
   if (t.fort) return;
   if (primary && imp.bonusKb !== 0 && !tr.brace) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
+  // Shove (A18.17.3): the primary slides back; size, Brace and air resist it in `applyKnock` (A2.7).
+  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
 }
@@ -240,7 +250,11 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   for (const a of u.attacks) {
     a.impactTick = 0;
     a.firstHit = false;
+    if (a.chargeSwing) a.chargeSwing = false;
+    if (a.shoveSwing) a.shoveSwing = false;
   }
+  // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
+  if (u.runUp !== undefined) emptyRunUp(ctx, u);
   emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });
 }
 

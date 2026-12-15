@@ -40,6 +40,7 @@ import { BP } from '@/core';
 import { capSum, isLeaping, isStunned, statusBp } from '../damage';
 import { clampToLane, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { RANK_FRONT, RANK_RANKED, type UnitRules } from '../rules';
+import { chargePace, runUpStep } from '../signatures';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
 import { targetInRange } from './targeting';
@@ -100,6 +101,8 @@ export function movementSystem(ctx: Ctx): void {
     const moved = p - m.p;
     m.u.moved = moved;
     if (moved !== 0) m.u.x = xOf(p, m.u.side);
+    // Momentum (A18.17.3): forward movement builds the run-up; a stop, a slow or a stun empties it.
+    if (m.u.runUp !== undefined) runUpStep(ctx, m.u, m.r, moved, isStunned(m.u));
     m.u.mode = m.engaged ? 'attack' : moved < 0 ? 'retreat' : moved > 0 ? 'walk' : m.firing ? 'attack' : 'hold';
   }
 }
@@ -177,7 +180,8 @@ function speedOf(ctx: Ctx, m: Mover): number {
 export function unitSpeed(ctx: Ctx, u: UnitRt, r: UnitRules): number {
   let v = r.speed;
   const fx = u.fx;
-  let fixed = fx ? fx.speedBp : 0;
+  // The Pack's pace (A18.17.5) sits inside the move-speed cap like research.
+  let fixed = (fx ? fx.speedBp : 0) + u.formSpeedBp;
   if (fx?.horns && !u.air && (r.levy || ctx.s.sides[u.side].stance === 'charge')) fixed += fx.horns.chargeSpeedBp;
   // A timed speed buff and an ally speed aura (Aulos Piper) never stack: the stronger applies.
   const timedSpeed = statusBp(u, 'speedBuff');
@@ -190,6 +194,8 @@ export function unitSpeed(ctx: Ctx, u: UnitRt, r: UnitRules): number {
   const snareBp = statusBp(u, 'snare');
   const slow = slowBp > snareBp ? slowBp : snareBp;
   if (slow > 0) v = Math.trunc((v * (BP - (slow > BP ? BP : slow))) / BP);
+  // Momentum (A18.17.3): a charging troop moves faster, after the caps and slows, like the forced march.
+  if (u.runUp !== undefined) v = chargePace(ctx, u, r, v);
   if (ctx.s.phase === 'siege') {
     const march = ctx.econ.siege.moveSpeedBp;
     if (march !== BP) v = Math.trunc((v * march) / BP);
