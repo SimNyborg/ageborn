@@ -5,8 +5,91 @@
  *
  * Money is in milli-gold and distances in milli-lu, the units of `Observation` (DESIGN B3).
  */
-import type { AgeId, CardId, CompiledContent, FortKind, Observation, PowerDef, RoleGroup, TurretDef, UnitDef } from '@/contracts';
+import type {
+  AgeId,
+  AttackDef,
+  CardId,
+  CompiledContent,
+  DmgType,
+  FormationLinkRules,
+  FormationRole,
+  FortKind,
+  Observation,
+  PowerDef,
+  RoleGroup,
+  TurretDef,
+  UnitDef,
+} from '@/contracts';
 import { BP, MILLI, fieldPulses, fortEconomyOf, fortPadRules, msToTicks, powerEconomyOf, powerReachRules, type FortPadRules, type PowerReachRules } from '@/core';
+
+/** The sim's area kinds of an attack (A2.6), in its order of precedence: splash, pierce, cleave, chain, line, gate zone, follow. */
+export type ShotArea = 'single' | 'splash' | 'pierce' | 'cleave' | 'chain' | 'line' | 'gateZone' | 'followBehind';
+
+/**
+ * A first attack as the coverage rule reads it (DESIGN A18.17.4): its reach, damage type, shape and the flags
+ * that pass every shield. Public card-detail facts; distances in milli-lu.
+ */
+export interface ShotFacts {
+  range: number;
+  dmgType: DmgType;
+  area: ShotArea;
+  /** Splash radius, milli-lu (0 without splash). */
+  splash: number;
+  /** A drawn arc (`projectile.arc`): Cover lets it pass, the testudo's roof stops it. */
+  arc: boolean;
+  /** A siege weapon's shot that passes every shield (A18.17.4). */
+  coverPass: boolean;
+  /** Shatter (A18.17.3): never covered. */
+  shatter: boolean;
+}
+
+/** A shield as the coverage rule reads it: the damage types it stops; a roof (the testudo) also stops arcs and small splash. */
+export interface ShieldFacts {
+  stops: readonly DmgType[];
+  roof: boolean;
+  /** The roof's splash limit, milli-lu (0 without a roof). */
+  maxSplash: number;
+}
+
+/**
+ * A card's signature facts (DESIGN A18.17.11 "Book", docs/signatures/ai-1.md task 1), read from the drop fields of
+ * its content: the `cover`, `hardened`, `raider` and `testudo` abilities, `firstHitBonus.runUpLu`, the first
+ * attack's `shove`, `shatter`, `aim` and `coverPass`, its siege range and `UnitDef.formation`. Live content carries
+ * none of them, so every card of it has none (`UnitCard.sig` null) and no signature rule can act on it (A18.17.13).
+ */
+export interface SigCard {
+  /** Raider (A18.17.3): enemy ranked troops and supports never block it; only melee, forts and the base stop it. */
+  raider: boolean;
+  /** Plunder per base hit, milli-gold (0 = none). */
+  plunder: number;
+  /** Cover (A18.17.3): its reach behind it (milli-lu), the share it stops (bp) and its shield; null = none. */
+  cover: { behind: number; bp: number; shield: ShieldFacts } | null;
+  /** Hardened (A18.17.3): the flat cut per hit taken, whole HP at level 1 (0 = none). */
+  hardened: number;
+  /** Its first attack is a Shatter attack (never covered; strips shields). */
+  shatter: boolean;
+  /** Momentum (A18.17.3): the run-up it needs (milli-lu) and its charge hit (bp); null = none. */
+  momentum: { runUp: number; multBp: number } | null;
+  /** Its first attack shoves every few swings (A18.17.3). */
+  shove: boolean;
+  /** Aimed Shot (A18.17.3): its first attack carries the aim. */
+  aimed: boolean;
+  /** Siege range (A18.17.3): a first attack reaching {@link SIEGE_RANGE_MIN_LU} lu with a minimum range of {@link SIEGE_MIN_RANGE_LU}. */
+  siegeRange: boolean;
+  /** Its first attack passes every shield (`coverPass`). */
+  coverPass: boolean;
+  /** The testudo (A18.17.6, the Legion): what its closed shell stops and by how much (bp); null = none. */
+  testudo: { bp: number; shield: ShieldFacts } | null;
+  /** Its formation role (A18.17.5), or null. */
+  role: FormationRole | null;
+}
+
+/** Siege range (A18.17.3): range 560-600 with a minimum range of 150; live content has no first attack this long. */
+export const SIEGE_RANGE_MIN_LU = 500;
+export const SIEGE_MIN_RANGE_LU = 150;
+
+/** The coverage rule's ranged line (A18.17.4): a shot from an attack reaching this far can be covered. */
+export const COVER_MIN_RANGE = 100 * MILLI;
 
 export interface UnitCard {
   id: CardId;
@@ -56,6 +139,26 @@ export interface UnitCard {
   vsStructureBp: number;
   /** The same row against a tower, which shoots air: air counts by its range like any other unit. */
   vsTowerBp: number;
+  /** Its first attack as the coverage rule reads it (A18.17.4), or null for a unit without attacks. */
+  shot: ShotFacts | null;
+  /**
+   * A ground troop that stops a raider (A18.17.3): its first attack reaches under 100 lu (or it has none) and it
+   * is not a support follower, an air unit or a fort.
+   */
+  melee: boolean;
+  /** Brace (A2.7): immune to knockback and to first-hit and charge bonuses. */
+  braced: boolean;
+  /** A diver (Leap, the `pounce` ability): it lands behind a line. */
+  diver: boolean;
+  /**
+   * Breaks formations (A18.17.5, A18.17.11 "Answering"): its first attack splashes, arcs, shatters or shoves, or it
+   * dives. Used only against an observed formation, which the sim reports only on drop-1 content.
+   */
+  formationBreaker: boolean;
+  /** A periodic boon to allies (`periodicShieldAura`: a War Cry in drop 1): its period in ticks, or 0. */
+  warCryTicks: number;
+  /** The card's signature facts, or null for a card without any drop field (every card of live content). */
+  sig: SigCard | null;
 }
 
 /** A Fort card as a bot knows it (A16.14.4; card detail numbers). */
@@ -84,6 +187,8 @@ export interface TurretCard {
   minRange: number;
   /** Rough strength for choosing between the two loadout turrets: damage per second, area weighted. */
   strength: number;
+  /** Its attack as the coverage rule reads it (A18.17.4): which shields stop its shots. */
+  shot: ShotFacts;
 }
 
 /**
@@ -134,6 +239,13 @@ export interface CardBook {
   unitsByAge: readonly (readonly UnitCard[])[];
   /** Counter matrix M[a][b] in bp (B4); missing rows read 5,000. */
   counterBp: Readonly<Record<CardId, Readonly<Record<CardId, number>>>>;
+  /**
+   * Signature drop fields are in play (A18.17.13): the content has `economy.formation.links` or a card with
+   * signature facts. False on live content: every rule a drop brings checks this or a card's `sig`.
+   */
+  sigActive: boolean;
+  /** The formation table (`economy.formation.links`, A18.17.5), or null (live content). */
+  links: FormationLinkRules | null;
   econ: {
     queueMax: number;
     popCap: number;
@@ -226,6 +338,92 @@ function structureRow(u: UnitDef, rangedMinLu: number, tower: boolean): number {
   return (u.attacks[0]?.range ?? 0) >= rangedMinLu ? STRUCTURE_RANGED_BP : STRUCTURE_EVEN_BP;
 }
 
+/** The sim's area kind of an attack (A2.6; `sim/rules.ts` `attackRules` precedence). */
+function areaOf(a: AttackDef): ShotArea {
+  if (a.splashRadius !== undefined) return 'splash';
+  if (a.pierce) return 'pierce';
+  if (a.cleave) return 'cleave';
+  if (a.chain) return 'chain';
+  if (a.line) return 'line';
+  if (a.gateZone) return 'gateZone';
+  if (a.followBehind !== undefined) return 'followBehind';
+  return 'single';
+}
+
+/** An attack as the coverage rule reads it. */
+export function shotFacts(a: AttackDef): ShotFacts {
+  const proj = a.projectile;
+  return {
+    range: a.range * MILLI,
+    dmgType: a.dmgType,
+    area: areaOf(a),
+    splash: (a.splashRadius ?? 0) * MILLI,
+    arc: proj !== undefined && 'speed' in proj && proj.arc === true,
+    coverPass: a.coverPass === true,
+    shatter: a.shatter === true,
+  };
+}
+
+/**
+ * Does this shield stop the shot (DESIGN A18.17.4, the coverage rule; `sim/signatures.ts` `coverable` plus the
+ * shield's damage types)? A ranged shot (≥ 100 lu) of a stopped type, not `coverPass` and not Shatter; a single,
+ * pierce or chain hit and not an arc, or for a roof (the testudo) also an arc and a splash up to its limit.
+ * Powers, call-ins and death blasts are never shots. The direction check (from ahead) is the sim's; a bot judges
+ * the shot it would fire at a shield facing it.
+ */
+export function stopsShot(shield: ShieldFacts, shot: ShotFacts | null): boolean {
+  if (!shot || shot.coverPass || shot.shatter || shot.range < COVER_MIN_RANGE) return false;
+  if (!shield.stops.includes(shot.dmgType)) return false;
+  if (shot.area === 'splash') {
+    if (!shield.roof || shot.splash > shield.maxSplash) return false;
+  } else if (shot.area !== 'single' && shot.area !== 'pierce' && shot.area !== 'chain') return false;
+  return shield.roof || !shot.arc;
+}
+
+/** The card's signature facts from its drop fields (A18.17.11 "Book"), or null when it has none. */
+export function sigCard(u: UnitDef): SigCard | null {
+  let raider = false;
+  let plunder = 0;
+  let cover: SigCard['cover'] = null;
+  let hardened = 0;
+  let momentum: SigCard['momentum'] = null;
+  let testudo: SigCard['testudo'] = null;
+  for (const ab of u.abilities) {
+    switch (ab.kind) {
+      case 'raider':
+        raider = true;
+        plunder = Math.max(0, Math.trunc(ab.plunderGold ?? 0)) * MILLI;
+        break;
+      case 'cover':
+        cover = { behind: ab.behindLu * MILLI, bp: ab.bp, shield: { stops: [...ab.stops], roof: false, maxSplash: 0 } };
+        break;
+      case 'hardened':
+        hardened = Math.max(0, Math.trunc(ab.perHit));
+        break;
+      case 'firstHitBonus':
+        if (ab.runUpLu !== undefined && ab.runUpLu > 0) momentum = { runUp: ab.runUpLu * MILLI, multBp: ab.multBp };
+        break;
+      case 'testudo':
+        testudo = { bp: ab.bp, shield: { stops: [...ab.stops], roof: true, maxSplash: ab.maxSplashLu * MILLI } };
+        break;
+      default:
+        break;
+    }
+  }
+  const a = u.attacks[0];
+  const shatter = a?.shatter === true;
+  const shove = a?.shove !== undefined && a.shove.every > 0;
+  const aimed = a?.aim === true;
+  const coverPass = a?.coverPass === true;
+  const siegeRange = a !== undefined && a.range >= SIEGE_RANGE_MIN_LU && (a.minRange ?? 0) >= SIEGE_MIN_RANGE_LU;
+  const role = u.formation ?? null;
+  const any = raider || cover !== null || hardened > 0 || momentum !== null || testudo !== null || shatter || shove || aimed || coverPass || siegeRange || role !== null;
+  return any ? { raider, plunder, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role } : null;
+}
+
+/** The structure row's melee line and the raider's blocking line (A2.7 ranks, A18.17.3): range under 100 lu. */
+const MELEE_BELOW_LU = 100;
+
 function turretStrength(t: TurretDef): number {
   const a = t.attack;
   const per = Math.trunc((a.damage * 1000 * (a.volley ?? 1)) / Math.max(1, a.intervalMs));
@@ -312,12 +510,22 @@ export function cardBook(content: CompiledContent): CardBook {
 
   const fortEcon = fortEconomyOf(e);
   const rangedMinLu = fortEcon?.rangedMinLu ?? 100;
+  // A2.7 ranks: a ground troop whose first attack reaches this far is ranked (and never blocks a raider, A18.17.3).
+  const meleeBelowLu = e.formation?.meleeRangeLu ?? MELEE_BELOW_LU;
   const units: Record<CardId, UnitCard> = {};
+  let sigActive = false;
   for (const id of Object.keys(content.units).sort()) {
     const u = content.units[id];
     if (!u) continue;
     const riders = u.abilities.find((a) => a.kind === 'riders');
     const summon = u.abilities.find((a) => a.kind === 'summon');
+    const a0 = u.attacks[0];
+    const shot = a0 ? shotFacts(a0) : null;
+    const sig = sigCard(u);
+    if (sig) sigActive = true;
+    const diver = u.abilities.some((a) => a.kind === 'pounce');
+    const follower = u.abilities.some((a) => a.kind === 'followSupport');
+    const cry = u.abilities.find((a) => a.kind === 'periodicShieldAura');
     // A levy or a summon (X0 M3) costs 0 but counts at its AI value in threat estimates.
     const free = u.levy === true || u.summon === true;
     const squad = u.squad?.count ?? 1;
@@ -348,6 +556,13 @@ export function cardBook(content: CompiledContent): CardBook {
       breaker: !u.fort && isBreaker(u),
       vsStructureBp: structureRow(u, rangedMinLu, false),
       vsTowerBp: structureRow(u, rangedMinLu, true),
+      shot,
+      melee: !u.fort && !follower && !u.tags.includes('air') && (a0 === undefined || a0.range < meleeBelowLu),
+      braced: u.abilities.some((a) => a.kind === 'brace'),
+      diver,
+      formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true,
+      warCryTicks: cry?.kind === 'periodicShieldAura' ? msToTicks(cry.everyMs) : 0,
+      sig,
     };
   }
   const forts: Record<CardId, FortCard> = {};
@@ -368,6 +583,7 @@ export function cardBook(content: CompiledContent): CardBook {
       hitsAir: t.attack.hitsAir,
       minRange: (t.attack.minRange ?? 0) * MILLI,
       strength: turretStrength(t),
+      shot: shotFacts(t.attack),
     };
   }
   // Age predictions only expect cards a player can meet (the release gate, `UnitDef.released`).
@@ -394,6 +610,7 @@ export function cardBook(content: CompiledContent): CardBook {
     infos[id] = info;
   }
 
+  const links: FormationLinkRules | null = e.formation?.links ?? null;
   const book: CardBook = {
     content,
     units,
@@ -404,6 +621,8 @@ export function cardBook(content: CompiledContent): CardBook {
     ageOrder,
     unitsByAge,
     counterBp,
+    sigActive: sigActive || links !== null,
+    links,
     econ: {
       queueMax: e.queueMax,
       popCap: e.popCap,

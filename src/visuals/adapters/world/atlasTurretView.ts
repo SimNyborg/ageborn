@@ -18,11 +18,12 @@
  * Coordinates: the root sits on a mount point in the parent's space (lu); `aimAt(x)` aims at
  * ground level (y = 0) of that space, as in the procedural view; `aimAtPoint(x, y)` at any point.
  *
- * The world HD tier (`../../worldHd.ts`, `hd`): on a dense screen the turret holds its HD sheet from the moment it is
- * made. It draws its 1x sheet until the HD sheet is loaded and on the GPU, then switches: at once while nothing of it
- * can be seen changing (in the air of its build drop, out of sight, before its Modernise light opens), otherwise with a
- * short cross-fade, the 1x frames fading out over the HD ones in step (`HD_FADE_MS`). Lite (`setMotion`) goes back to
- * the 1x sheet and lets go of the HD one; so does the turret when it goes.
+ * The world HD tier (`../../worldHd.ts`, `hd`): on a dense screen the turret takes a hold on its HD sheet with its
+ * first frame outside Lite (a battle that starts at Lite never asks for one). It draws its 1x sheet until the HD sheet
+ * is loaded and on the GPU, then switches: at once while nothing of it can be seen changing (its first frame, in the air
+ * of its build drop, out of sight, before its Modernise light opens), otherwise with a short cross-fade, the 1x frames
+ * fading out over the HD ones in step (`HD_FADE_MS`). Lite (`setMotion`, Graphics Auto's drop) goes back to the 1x
+ * sheet at once and lets go of the HD one; so does the turret when it goes.
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { TurretView, VisualDef } from '@/contracts/art';
@@ -43,8 +44,11 @@ export interface AtlasTurretOptions {
   seed: number;
   /** Runs once when the view is destroyed (the world atlas counts the views on a sheet, 2026-10-18). */
   onDestroy?: () => void;
-  /** The world HD tier: the hold on this turret's HD sheet (`WorldAtlas.hdLink`); absent or null: the 1x sheet only. */
-  hd?: WorldHdLink | null;
+  /**
+   * The world HD tier: takes a hold on this turret's HD sheet (`WorldAtlas.hdFor`), asked with the first frame outside
+   * Lite; absent or null: the 1x sheet only.
+   */
+  hd?: (() => WorldHdLink | null) | null;
 }
 
 /** The world HD tier: how long the 1x frames take to fade out over the HD ones when a visible turret switches (ms). */
@@ -121,6 +125,9 @@ export class AtlasTurretView implements TurretView {
   private sheet: WorldSheet;
   /** The world HD tier's cross-fade: ms into it, and the 1x sheet whose frames fade out over the HD ones. */
   private hdFade: { t: number; from: WorldSheet } | null = null;
+  /** The world HD tier: the hold on the HD sheet (taken outside Lite), and whether the next frame is the first. */
+  private hd: WorldHdLink | null = null;
+  private firstFrame = true;
   private readonly pivot: { x: number; y: number };
   private readonly aimLimits: [number, number];
   private mode: Mode = 'idle';
@@ -148,8 +155,8 @@ export class AtlasTurretView implements TurretView {
     const m = o.sheet.meta;
     this.facing = o.side === 0 ? 1 : -1;
     this.rng = mulberry32(o.seed);
-    // the HD sheet when it is in already (a turret made again on a mount whose HD sheet another view holds)
-    this.sheet = o.hd?.sheet() ?? o.sheet;
+    // the 1x sheet until the world HD tier's hold, taken with the first frame outside Lite, hands over the HD sheet
+    this.sheet = o.sheet;
     this.k = this.sheet.luPerUnit;
     this.root.label = o.def.source;
     const p = m.pivotLu ?? [0, m.heightLu * 0.5];
@@ -203,16 +210,22 @@ export class AtlasTurretView implements TurretView {
   }
 
   /**
-   * The world HD tier: switches to the HD sheet once it can be drawn (Lite keeps the 1x sheet). Invisible moments take
-   * it at once: in the air of the build drop, before a Modernise's light opens, or with the turret out of sight;
-   * otherwise the 1x frames fade out over the HD ones (`HD_FADE_MS`).
+   * The world HD tier, every frame: outside Lite, the hold on the HD sheet starts (once), and the view switches to the
+   * HD sheet once it can be drawn. Invisible moments take it at once: the view's first frame (a turret made again on a
+   * mount whose HD sheet another view holds), in the air of the build drop, before a Modernise's light opens, or with
+   * the turret out of sight; otherwise the 1x frames fade out over the HD ones (`HD_FADE_MS`).
    */
   private checkHd(): void {
-    const link = this.o.hd;
-    if (!link || this.sheet !== this.o.sheet || this.motion.lite || this.destroyed) return;
+    const first = this.firstFrame;
+    this.firstFrame = false;
+    if (!this.o.hd || this.motion.lite || this.destroyed) return;
+    this.hd ??= this.o.hd();
+    const link = this.hd;
+    if (!link || this.sheet !== this.o.sheet) return;
     const hd = link.sheet();
     if (!hd) return;
     const unseen =
+      first ||
       !this.root.visible ||
       this.body.alpha < 0.05 ||
       (this.mode === 'build' && !this.emerge && this.t < DROP_MS * 0.8) ||
@@ -304,12 +317,15 @@ export class AtlasTurretView implements TurretView {
 
   /**
    * Motion options from the render layer (duck-typed on top of the TurretView contract). Lite (the Graphics preset, or
-   * Auto dropping to it) draws the 1x sheet and lets go of the HD one: the battle's resolution drops at that moment.
+   * Auto dropping to it) draws the 1x sheet at once and lets go of the HD one (its texture goes when no other view
+   * holds it): the battle's resolution drops at that moment. No new hold starts while Lite lasts.
    */
   setMotion(m: ViewMotion): void {
     this.motion = m;
-    if (m.lite && this.sheet !== this.o.sheet && !this.destroyed) this.useSheet(this.o.sheet, null);
-    this.o.hd?.want(!m.lite);
+    if (!m.lite || this.destroyed) return;
+    if (this.sheet !== this.o.sheet) this.useSheet(this.o.sheet, null);
+    this.hd?.release();
+    this.hd = null;
   }
 
   /** The new turret of a Modernise: it grows out of the old one's light (duck-typed). */
@@ -639,7 +655,8 @@ export class AtlasTurretView implements TurretView {
     this.root.destroy({ children: true });
     this.o.onDestroy?.();
     // its HD sheet goes once no other turret draws it (after its sprites, which drew it)
-    this.o.hd?.release();
+    this.hd?.release();
+    this.hd = null;
   }
 
   /** Test and gallery hooks. */

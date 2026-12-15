@@ -2669,6 +2669,107 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 - **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
   with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
 
+## Queue item 55: the rules that keep AI tells out (orchestrator; 2026-12-15)
+
+- **Where the rules live.** The audit's section 4 text went in nearly as written: a hard rule in `CLAUDE.md` ("No AI
+  tells"), rule 23 in `docs/ui-principles-short.md` under a new "Taste" heading (numbered after 22 so the existing
+  numbers others cite stay), an AI-tells paragraph at the end of the art README's "Detail standard" with a pointer in
+  `docs/art-style.md` section 8, and a new `docs/copy-guide.md`. The strict reviewer's rubric gains the "AI tells"
+  pass from REVIEW job 6 on.
+- **The copy guide's glossary starts small.** Only three terms the strings already use consistently (War Plan, Time
+  Capsules, War Path); the Q1 copy pass completes it from the live strings instead of the orchestrator guessing.
+- **The order of the fixes** follows the audit: Q2 and Q3 (fonts, palette, splash) first with Track POLISH, because
+  every player sees them in the first minute and they need no Blender slot; Q1 (copy) after the signatures' strings
+  settle, because both edit `content.en.json` and `ui.en.json`; the big batches with the art and audio tracks.
+
+## Signatures drop 1 (SIG-ART): the W1 pose clips, the W2 clips verified and registered, the Legion's model (2026-12-08 to 2026-12-15)
+
+- **The W1 re-renders (A18.17.10).** `shield_lock` on the Hide Shield, Shield Bearer and Hoplite, `spear_set` on the
+  Spear Hunter and Phalangite, `charge` on the Tuskback and War Chariot, and the optional `aim` on the Belly Bowman
+  (attack A's hold and its wobble frame reused, no new pixels), each a pose on the unit's existing rig in its extras
+  sheet; the Tuskback's, War Chariot's and Hoplite's skins re-rendered with them (a skin sheet must list its unit's
+  extras clips). Presentation only: the core sheets re-render byte for byte, every shipped extras frame is kept pixel
+  for pixel, `check_timing.mjs` green.
+- **Adding frames to a palette sheet keeps the shipped palette.** A sheet is one 256-colour palette PNG quantised over
+  the whole atlas, so new frames in an extras sheet re-quantise the frames already there (W2's pose pass moved every
+  shipped Footman extras frame by up to 35/255). SIG-ART's installs rewrite the extras PNG on the shipped palette
+  (`keep_palette.py`, in the report): the shipped frames keep their indices, only the new frames are mapped to it.
+- **The Woolly Tuskback's recorded exception.** A skin's HD pixels are checked against its unit's reference sheet; the
+  shipped Woolly Tuskback was already 5.7% over the Tuskback, so its re-render (4.5% over with the charge, under its
+  own shipped sheet) cannot pass the +2% and was installed with `render_all.install` after the render.
+- **A lock before the hold (`loopFrom`).** The brief asks the shield and spear poses for a lock (an anticipation dip,
+  the slam with a 0.9 / 1.1 squash) before the held loop. They are one clip each: steps 0-2 the 260 ms lock, played
+  once, steps 3-6 the held loop; the clip meta says `loopFrom: 3` and `loop: true`. The W2-W4 held poses have no
+  `loopFrom` (they loop from step 0). The atlas view must wrap a `loopFrom` clip to that step
+  (`docs/requests/wp4-pose-playback.md`); a player that ignores it replays the slam every cycle.
+- **Pose clips are registered in the manifest.** Before, `gen_unit_manifest.mjs` kept only the attack variants and
+  aimed variants from an extras sheet, so no pose clip (W2-W4's included) appeared in `unitSheets.gen.ts` or a
+  manifest entry. Now an extras sheet's pose clips (`POSE_CLIPS`, the pipeline's list, kept equal by
+  `tests/integrity/poseClips.test.ts`) are summarised with their timing and `pose: true`, and `manifest.units.ts`
+  lists each in the unit's `def.clips`. Live behaviour is unchanged: nothing plays a pose before drop 1.
+- **The Legion's art spike passed (item 45 5.6 point 9): Option A stays.** Four legionary sprites staged as the view
+  stages a closed squad read as one shell on a phone capture (team share 24%, colour rule 3.4%), on the condition
+  that the near row draws its side member over its front member.
+- **The Legion's formation clips are per role, the glance included.** `lock_`, `walk_`, `hold_`, `break_` and
+  `glance_<role>` for front, side and roof (15 clips, extras sheet, in `POSE_CLIPS`): a pre-rendered shield shudder
+  has to show the role's pose, so the single `glance` of PLAN section 6 became one per role.
+- **The Legion's crest folds away in the shell.** Closed, the crests are hidden (the near row's brushes would cover the
+  roof); the lock's dip flattens them and the break raises them half, then nearly full, so nothing pops.
+- **A held-back unit's sheet is checked against its drop's content.** The Legion's sheets ship before its card
+  (drop 1 is off until the switch-on), so `tests/integrity/aimData.test.ts` looks a sheet's unit up in
+  `contentFor({ signatures: n })` when the live content has none, never skipping the sheet. The live game never loads
+  the Legion's sheets or still (the provider's `unitSheets: 'match'` loads only the decks' units); only its manifest
+  row (0.36 KB gzip) and its Bronze damage-bundle entry (4.0 KB gzip) reach live players.
+- **The orchestrator's decisions (2026-12-15).** The Woolly Tuskback's pixel-check exception above is approved by the
+  orchestrator 2026-12-15. The Legion's 4 KB entry in the Bronze damage bundle stays: players see nothing new, and
+  REVIEW checks the live bytes in its job 6. Whether the view plays the `glance_<role>` shudders under its glance
+  effect is SIG-VIEW's call, from its boards.
+
+## The world HD tier: bases, base skins, turrets and decorations at twice the density in battle (Track HD; the art pipeline, WP4 visuals; 2026-12-08 to 2026-12-15)
+
+- **Behind a release switch until REVIEW passes it** (orchestrator, 2026-12-15): `WORLD_HD_LIVE` in
+  `src/visuals/worldHd.ts` is false, so main stays releasable: no world HD sheet loads, the decorations keep their 1x
+  sheets and the governor plans with its whole budget, as before. `?dev=1&worldhd=1` turns the tier on for a page
+  (review, measurements). Releasing it is one commit that flips the constant (and its test).
+- **What.** The owner approved the tier on 2026-12-08 (`docs/art-round/hd-1.md`). At DPR 2 the world was drawn
+  upscaled (bases 1.79x, turrets and decorations 1.49x). All 104 world items now ship an HD sheet next to their 1x
+  sheet (`<slug>.hd.{png,json}`): the same render at twice the density (bases and skins 2.05 px/lu, turrets and
+  decorations 2.46), with the same frames, clips, anchors and meta. Every turret has one, not only the starters: the
+  memory allows it.
+- **The 1x sheets stay byte for byte.** `render_hd.py` installs an HD sheet only from a render whose 1x sheet is the
+  installed one (the PNG's bytes; one item, the Gilded Ziggurat, rendered with its install commit's scripts, to one
+  pixel per frame), and `meta.hdOf` holds the 1x PNG's md5, which a unit test checks. `render_world.py` installs both
+  sheets of every new render from now on.
+- **The checks compare like with like** (`look_world.check_hd`): each HD frame halved by the pipeline's own 2:1 filter
+  must be its 1x frame up to the two palettes' quantization, and must not do worse on the colour, team and orange
+  checks. At their own densities the 1x box filter moves the threshold shares by 2-6 points either way, which says
+  nothing about the HD sheet; those numbers are reported.
+- **Where it applies:** the battle on a dense screen (the unit sheets' rule) outside Lite, on a device that does not
+  report under 4 GB (`navigator.deviceMemory`). Lite (chosen, or Auto's drop) and such devices draw the 1x sheets. Menu
+  stages (the card showcase, the Customize diorama, the capsule show) keep the 1x sheets: the first two draw on WebGL
+  contexts of their own, which can only upload a sheet from its decoded copy (`WorldAtlas.openStage`).
+- **Graphics Auto's verdict (RUNTIME job 4) holds:** a view takes its HD hold only with a frame or motion change
+  outside Lite, so a battle that starts at Lite never loads an HD sheet; a drop to Lite mid-battle switches the bases
+  and turrets back to their 1x sheets at once and lets go of their holds (an HD sheet's texture goes when its last hold
+  does; one still loading is thrown away when it lands; a base keeps its hold only while an evolve, a skin's bloom or
+  the collapse draws from it), and no new hold starts while Lite lasts.
+- **How it loads:** an HD sheet loads once the battle's unit sheets are in (`unitLoadsSettled`, at most 8 s), so the
+  bases-first opening and a hand-over never wait for it; it goes to the GPU through the unit sheets' releaser (its
+  decoded copy closed then), and only then does a view switch: at once where nothing can be seen changing (a turret in
+  the air of its build drop), otherwise the 1x frames fade out over the HD ones (360 ms turrets, 420 ms bases).
+  Decorations draw their HD sheets from the start (a few hundred KB).
+- **The drop-back:** a base asks for its next age's HD sheet at the evolve's build-up and lets go of the passed age's
+  once the shards are gone; the last view to let go of an HD sheet releases its texture. The turrets on the mounts keep
+  HD whatever their age: at most four per side.
+- **Memory:** the governor counts the HD sheets held from the moment a view asks for one. They have 48 MB of room
+  (`WORLD_HD_ROOM_BYTES`: both sides' biggest bases and six turrets); what they hold above it comes out of the unit
+  sheets' 320 MB (`unitSheetBudget`). On WebKit (Safari, every iOS browser, CI's WebKit) they get no room: CI's
+  software WebKit lost the page once in the test profile's war at 422-434 MB on 2026-12-08, so there the HD sheets
+  take their bytes from the unit sheets' budget and the war's decoded total stays where it was; the lane's and the
+  queue's units keep HD, the deck's or the next age's copies step down to 1x first. Measured at DPR 2 with High forced: peaks 456, 459 and 452 MB against 431, 438
+  and 452 MB before (the memory spec's wars; 600 MB budget). Frame time in the game at High: unchanged (130.3 against
+  130.1 ms at CPU 4x).
+
 ## Signatures drop 1 (SIM-B): the testudo and squads of four (M3; 2026-12-15)
 
 Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; the full list is in
