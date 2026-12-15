@@ -205,6 +205,37 @@ describe('formations staged in the battle view', () => {
     s.view.destroy();
   });
 
+  it('with the sim naming a shell only while it is shut (SIM M3), the shell locks and shows at once and still breaks', () => {
+    const ids = [11, 12, 13, 14];
+    const xs = [500_000, 482_000, 464_000, 446_000];
+    const events: SimEvent[] = [
+      ...ids.map((id, i) => spawn(id, 0, 'hoplite', xs[i] as number)),
+      // the shell is formed as it starts closing, and unformed as it opens
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      { tick: 3, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      ...ids.map((id): SimEvent => ({ tick: 40, e: 'testudo', id, phase: 'opening' })),
+      { tick: 40, e: 'unformed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 46, e: 'testudo', id, phase: 'open' })),
+    ];
+    const s = setup(events);
+    const glyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed).length;
+    runTo(s, 4);
+    frames(s, 2);
+    // the glyph shows with the lock (no wait: the shell's phases are its own debounce)
+    expect(glyphs()).toBe(1);
+    const v = ids.map((_, i) => s.art.views.get(i + 1)!);
+    expect(v.map((x) => x.plays.some((c) => c.startsWith('lock_')))).toEqual([true, true, true, true]);
+    runTo(s, 42);
+    frames(s, 30);
+    // the break plays each legionary's last role, and the glyph has gone with it
+    expect(v[0]!.plays).toContain('break_front');
+    expect(v[2]!.plays).toContain('break_side');
+    expect(v[1]!.plays).toContain('break_roof');
+    expect(glyphs()).toBe(0);
+    s.view.destroy();
+  });
+
   it('a legionary that falls in the shell stays where it fell', () => {
     const ids = [11, 12];
     const events: SimEvent[] = [

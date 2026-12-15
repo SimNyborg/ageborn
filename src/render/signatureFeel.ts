@@ -442,6 +442,11 @@ export class SignatureOverlay {
   private readonly gathers = new Map<number, { k: number; lu: number }>();
   /** Each legionary's role in its shell, this frame. */
   private readonly roles = new Map<number, ShellRole>();
+  /**
+   * Each legionary's last role in a shell: the sim names a shell only while it closes or stands closed (SIM M3), so
+   * by the break its formation is gone; the break plays the role it held.
+   */
+  private readonly lastRoles = new Map<number, ShellRole>();
   /** The shell phase each legionary's view last showed (its lock and break play on a change). */
   private readonly shellShown = new Map<number, TestudoPhase>();
   /** The game ms each legionary's scutum last shuddered under a glance. */
@@ -546,6 +551,7 @@ export class SignatureOverlay {
       for (const p of places) {
         if (!pinned(p.id)) rows.set(p.id, p.row);
         this.roles.set(p.id, p.role);
+        this.lastRoles.set(p.id, p.role);
         const g = this.gathers.get(p.id);
         if (g) g.lu = p.gather;
         else this.gathers.set(p.id, { k: 0, lu: p.gather });
@@ -661,6 +667,7 @@ export class SignatureOverlay {
     for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
     for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
     for (const id of this.shellShown.keys()) if (!this.host.unit(id)) this.shellShown.delete(id);
+    for (const id of this.lastRoles.keys()) if (!this.host.unit(id)) this.lastRoles.delete(id);
     for (const id of this.shudderAt.keys()) if (!this.host.unit(id)) this.shudderAt.delete(id);
     this.state.shellGlanced.clear();
   }
@@ -691,9 +698,12 @@ export class SignatureOverlay {
     if (last === phase) return;
     if (phase === 'open') this.shellShown.delete(u.id);
     else this.shellShown.set(u.id, phase);
-    if (!role || this.host.motion().reduce) return;
+    // the role it holds, or held until its shell ended a moment ago (the break)
+    const r = role ?? this.lastRoles.get(u.id);
+    if (phase === 'open') this.lastRoles.delete(u.id);
+    if (!r || this.host.motion().reduce) return;
     const opened = phase === 'opening' || (phase === 'open' && (last === 'closed' || last === 'closing'));
-    const clip = phase === 'closing' ? `lock_${role}` : opened ? `break_${role}` : null;
+    const clip = phase === 'closing' ? `lock_${r}` : opened ? `break_${r}` : null;
     if (clip && v.hasPose?.(clip) === true) u.view.play(clip);
   }
 
@@ -764,7 +774,8 @@ export class SignatureOverlay {
       }
       // a new formation shows once it has stood a moment (a testudo group formed long before its shell closes), and
       // only when it is in or near the view
-      if (!s && ((tick - f.tick) * 50 < show.afterMs || !members.some((m) => this.host.near(m.drawX)))) continue;
+      // (a shell is named only while it closes or stands closed, SIM M3: it shows at its lock, with no delay)
+      if (!s && ((f.kind !== 'testudo' && (tick - f.tick) * 50 < show.afterMs) || !members.some((m) => this.host.near(m.drawX)))) continue;
       if (!s) s = this.showFormation(f);
       s.ids = f.ids;
       s.endedAt = null;
@@ -775,7 +786,8 @@ export class SignatureOverlay {
       // ended: it lingers a moment over whatever is left of its troops, then exits
       s.endedAt ??= this.clockMs;
       const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
-      if (this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
+      // (a shell's glyph goes with its break: no linger)
+      if (s.kind !== 'testudo' && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
         this.placeFormation(s, members, s.kind, gameDt);
         continue;
       }
