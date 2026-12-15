@@ -5,6 +5,12 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~19:50 UTC: **raids measured against SIM M2** (8d80583, WIP backup; the session sat idle from about 12:00
+  to 19:44). In scratch previews of M2 (the lead's `sig` sim) and M2+M3 (a no-ref `git merge-tree` of `sig` and
+  `sig-simb`), against a scripted raider rush: the design's raid guard made the bot worse and is left out; raiders as
+  base threats now feed the turrets, not urgency; Plunder's gold is kept back (no more `noGold` rejections). The live
+  regression holds on both previews. Next: re-run the checks on the final rules, then GATES' smoke rows once M2, M3,
+  the regenerated matrix and the proxies are in `main-ipy06f`.
 - 2026-12-15 ~10:25 UTC: **tasks 3-6 built** (65502a5, merged with `main-ipy06f` as 02ec128). Drop-1 fuzz 30: 0
   rejected, 0 over the action cap; the observation-only clone test; tier ordering on drop-1 Short War with the rules
   on and off (A/B on the same seeds, n = 100): VII beats III 89% on, 90% off; X beats I 24-0 (quick test). Next: the
@@ -68,6 +74,34 @@ Every rule keys on content fields that live content does not carry (`cover`, `ra
   most 8 s) before a Charge from Hold; the Legion turret bonus in `bestTurretCard` and the arrow-turret mistake.
 - **`scoring.ts`**: `PowerContext.shellBp` (×1.2 at V+) on a closing or closed legionary's power value.
 - **`mistakes.ts`**: `arrowTurretVsLegion`, last in the pick order. **`personalities.ts`**: `Personality.sigStyle`.
+
+## Raids against SIM M2 (scratch previews, 2026-12-15)
+
+A scripted raider rush (`S/sig-ai/snap-m23/scratch/raid_ab.ts`: the tray's raider whenever affordable, Charge, no
+turrets) against the Balanced brain at tier VII on its baseline plan, drop-1 Short War, mirrored seeds 9100+.
+"Off" clears the book's signature facts and strips the observation's signature fields (the pre-signature AI).
+
+| Configuration | Sim | n | Raid side wins | Bot base lost (avg) | Bot commands rejected |
+|---|---|---|---|---|---|
+| Signature AI off | M2 | 40 | 15% | 38.7% | 1 |
+| As first built: guard (cheapest melee, kept at all times) + raider urgency | M2 | 40 | 27.5% | 57.5% | 1 |
+| Guard only | M2 | 40 | 30% | 52.9% | 1 |
+| Raider urgency only | M2 | 40 | 20% | 46.7% | 2 |
+| Neither | M2 | 40 | 12.5% | 36% | 1 |
+| Guard on a breach (best melee by the matrix) + raiders for turrets + Plunder reserve | M2+M3 | 80 | 17.5% | 45.6% | 0 |
+| The same without the guard (the shipped rules) | M2+M3 | 80 | 15% | 35.3% | 0 |
+| Signature AI off | M2+M3 | 80 | 10% | 34.9% | 7 (Plunder `noGold`) |
+
+Every other drop-1 rule toggled alone (form-up hold, pairs and Cover first, raiders for turrets, the Plunder reserve)
+moved nothing beyond noise (16.3-18.8%, n = 80 each). A guard trained into a raid replaces the counter pick the matrix
+makes (a Tuskback or a Spear Hunter) with a lone blocker; raiders near the front are already in the counter sample.
+Raids into armies that cannot stop them (+3,000, III+), tier VII against tier VII with a raider in one tray and an
+all-ranged plan on the other: the raider side wins 78.8% with the bonus, 71.3% without (n = 80).
+
+**The Legion, first look (M2+M3 preview, n = 40, w1.bronze, a scripted mono-Legion proxy vs tier VII):** the Legion
+side wins 67.5% with the signature AI, 62.5% without; a shell closed in every match. The `mono_legion` gate is
+≤ 35%: the AI's counter scoring still reads the pre-M3 drop-1 matrix (the Legion as plain infantry), so this waits for
+CONTENT's regeneration after M3 and the lead's Legion levers (item 45 5.7) before any AI tuning.
 
 ## Choices inside the brief (to fold into DESIGN at the lead's next pass)
 
