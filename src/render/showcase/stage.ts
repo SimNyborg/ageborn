@@ -15,6 +15,11 @@
  *   stage is off screen.
  * - **Reduce motion.** The stage idles; a move plays only when asked (one tap, one move); arrivals
  *   fade in instead of popping; hit-stop and shake follow the battle's reduce-motion tuning.
+ * - **Signatures** (DESIGN A18.17.9, drop-1 content only): a troop with a signature plays its `signature` beat
+ *   (`signature.ts`). For such content the stage hosts the battle's `SignatureOverlay` over the mapper's signature
+ *   state, so the charge trail, the sight line, the poses, the pips, the formation bands and glyphs, the raider's weave
+ *   and the testudo's shell draw as in a battle; while the beat plays the framing eases out to the span it needs. Live
+ *   content has no signature: the stage builds none of it and plays exactly as before.
  */
 import { Application, Container, Graphics } from 'pixi.js';
 import type {
@@ -45,8 +50,13 @@ import { Shake } from '../feel/shake';
 import { FortUnitView } from '../fortViews';
 import { walkDurationForSpeed } from '../gait';
 import { ZoneOverlay } from '../powerTargeting';
+import { barWidthLu } from '../healthbars';
+import { easeToward } from '../depth';
+import { signatureTuning } from '../feelConfig';
+import { SignatureOverlay, type SignatureHost, type SigUnit } from '../signatureFeel';
 import { teamColor } from '../teamColors';
 import type { Anchor, ViewAction } from '../types';
+import { PARTNER, SIG_ALLY, SIG_FOE } from './signature';
 import {
   ALLY,
   arrivalMove,
@@ -68,6 +78,7 @@ import {
   type HeroArt,
   type MoveScript,
   type ShowcasePlan,
+  type SigEvent,
 } from './script';
 
 // ---------------------------------------------------------------------------------------------
@@ -141,6 +152,12 @@ const FADE_IN_MS = 240;
 const MAX_DT = 100;
 /** Particle caps: High and Lite. */
 const PARTICLE_CAP = { high: 220, lite: 90 } as const;
+/** The framing eases out to a signature beat's span (and back) over this long, ms. */
+const SIG_FRAME_MS = 450;
+/** A legionary eases into its shell's depth row at this pace, lu/s. */
+const SHELL_ROW_LU_S = 48;
+/** The actors a signature beat brings on stage besides the heroes and the dummy. */
+const SIG_EXTRAS = [SIG_FOE, PARTNER, PARTNER + 1, PARTNER + 2, SIG_ALLY, SIG_ALLY + 1] as const;
 
 function levelTrim(level: number): UnitPose['levelTrim'] {
   if (level >= 10) return 'gold';
@@ -270,6 +287,13 @@ export class ShowcaseStage implements ShowcaseHandle {
   private structureHits = 0;
   private clockMs = 0;
   private freezeMs = 0;
+  /** Signatures (drop-1 content only): the overlay, its layers, the caption's part and the framing's blend. */
+  private sigOverlay: SignatureOverlay | null = null;
+  private readonly sigGround = new Container();
+  private readonly sigBars = new Container();
+  private readonly sigVfx = new Container();
+  private sigPart = 1;
+  private frameBlend = 0;
   private width = 0;
   private height = 0;
   private scale = 1;
@@ -296,7 +320,9 @@ export class ShowcaseStage implements ShowcaseHandle {
   // ---- public API ---------------------------------------------------------------------------
 
   state(): ShowcaseState {
-    const v = this.plan ? variantIndex(this.plan, this.move) : { index: 0, of: 0 };
+    const sig = this.plan?.kind === 'troop' ? this.plan.sig : null;
+    // the signature move names its part (the family, then the formation; the UI labels them from the content)
+    const v = this.move === 'signature' && sig ? { index: this.sigPart, of: sig.parts.length } : this.plan ? variantIndex(this.plan, this.move) : { index: 0, of: 0 };
     const ab = this.plan?.kind === 'troop' ? this.plan.ability : null;
     // a Time Stop that does not freeze is a roar (a daze with dizzy stars, X0 M5)
     const ability = ab ? (ab.kind === 'timeStop' && ab.frozen === false ? 'roar' : ab.kind) : null;
@@ -387,6 +413,8 @@ export class ShowcaseStage implements ShowcaseHandle {
     this.actors.clear();
     for (const f of this.flying) f.view.destroy();
     this.flying = [];
+    this.sigOverlay?.destroy();
+    this.sigOverlay = null;
     this.particles?.destroy();
     this.particles = null;
     this.listeners.clear();
@@ -420,6 +448,7 @@ export class ShowcaseStage implements ShowcaseHandle {
     }
     this.updateScaffold(gameDt);
     this.updateActors(gameDt);
+    if (this.sigOverlay) this.updateSignature(dt, gameDt);
     this.particles?.update(gameDt);
     this.updateFollowers();
     for (const f of this.flying) f.view.update(gameDt);
@@ -489,6 +518,13 @@ export class ShowcaseStage implements ShowcaseHandle {
     app.stage.addChild(this.world);
     this.particles = new ParticlePool(this.art, this.fx, this.req.lite ? PARTICLE_CAP.lite : PARTICLE_CAP.high, this.rng);
     this.mapper = new EventMapper({ content: content as CompiledContent, feel: this.feel, mySide: 0, rng: mulberry32(0x5ca1) });
+    if (hasSignatures(content)) {
+      // drop-1 content: the battle's signature overlay draws the persistent tells (live content builds none of it)
+      this.world.addChildAt(this.sigGround, this.world.getChildIndex(this.units));
+      this.world.addChildAt(this.sigBars, this.world.getChildIndex(this.units) + 1);
+      this.world.addChildAt(this.sigVfx, this.world.getChildIndex(this.fx) + 1);
+      this.sigOverlay = new SignatureOverlay(this.signatureHost(), this.mapper.sig, signatureTuning(this.feel));
+    }
     this.zones.setReduceMotion(this.req.reduceMotion);
     this.shake.multiplier = this.req.reduceMotion ? 0 : 0.6;
     this.buildScene(plan0);
@@ -575,7 +611,10 @@ export class ShowcaseStage implements ShowcaseHandle {
     this.plan = p;
     if (p.kind === 'troop') {
       this.spawnDummy(p.layout.dummyX, false);
-      this.ghost(SHOOTER, p.foe.by === 'shot' ? p.foe.card : DUMMY_CARD, 1, p.layout.dummyX + 170);
+      // the unseen marksman: the foe's, else the one whose shots a signature beat glances off (its arrow or javelin)
+      const b = p.sig?.beat;
+      const sigShot = b?.k === 'cover' || b?.k === 'testudo' ? b.shot?.card : undefined;
+      this.ghost(SHOOTER, p.foe.by === 'shot' ? p.foe.card : (sigShot ?? DUMMY_CARD), 1, p.layout.dummyX + 170);
       memberIds(p).forEach((id, i) => {
         const at = memberSpot(p, i);
         this.spawnUnit(id, p.card, 0, at.x, at.y, { pop: false, fade: false });
@@ -956,8 +995,12 @@ export class ShowcaseStage implements ShowcaseHandle {
     const view = a.view;
     if (!view) return;
     const p = a.pose;
-    p.x = a.x;
-    p.y = a.y + this.liftOf(a);
+    // signatures: a legionary's gather into its shell, a raider's duck-and-weave past a shooter (view only)
+    const sig = this.sigOverlay;
+    const weave = sig && !a.fort ? sig.weaveOf(this.sigUnit(a)!, Math.floor(this.clockMs / 50), (this.clockMs % 50) / 50) : null;
+    p.x = a.x + (sig ? sig.gatherOf(a.id) : 0);
+    p.y = a.y + this.liftOf(a) + (weave ? weave.dy : 0);
+    if (weave || (sig && view.root.scale.y !== 1)) view.root.scale.set(weave ? 1 + 0.05 * weave.duck : 1, weave ? 1 - 0.09 * weave.duck : 1);
     p.shieldBp = a.shieldBp;
     p.stunned = a.stunMs > 0;
     p.frozen = a.frozen;
@@ -982,7 +1025,8 @@ export class ShowcaseStage implements ShowcaseHandle {
     if (!p) return;
     this.prepare(move);
     this.move = move;
-    this.script = moveScript(p, move, { first, dummyHits: this.dummyHits, structureHits: this.structureHits });
+    this.sigPart = 1;
+    this.script = moveScript(p, move, { first, dummyHits: this.dummyHits, structureHits: this.structureHits, ...(move === 'signature' ? { reduce: this.req.reduceMotion } : {}) });
     this.beatIndex = 0;
     this.moveT = 0;
     this.walkSettled = false;
@@ -1011,6 +1055,13 @@ export class ShowcaseStage implements ShowcaseHandle {
         });
       }
       const d = this.actors.get(DUMMY);
+      if (p.sig) {
+        // a signature beat cut short by a tap leaves nothing behind: its state, its extra actors, a moved dummy
+        this.clearSignature();
+        if (!d || d.dying || d.vanishMs >= 0) this.spawnDummy(p.layout.dummyX, false);
+        else if (Math.abs(d.x - p.layout.dummyX) > 1 && !d.walk && !d.dash) d.walk = { toX: p.layout.dummyX, speed: 70 };
+        return;
+      }
       if (!d || d.dying) this.spawnDummy(p.layout.dummyX, false);
       return;
     }
@@ -1161,7 +1212,7 @@ export class ShowcaseStage implements ShowcaseHandle {
         const a = this.actors.get(b.id);
         if (!a || a.dying || (!a.view && !a.fort)) return;
         if (b.variant) a.variant = b.variant;
-        this.event({ e: 'attackStarted', id: b.id, targetId: b.target, windupTicks: Math.round(b.windupMs / 50), attackIndex: b.index });
+        this.event({ e: 'attackStarted', id: b.id, targetId: b.target, windupTicks: Math.round(b.windupMs / 50), attackIndex: b.index, ...(b.charge ? { charge: true } : {}), ...(b.shove ? { shove: true } : {}) });
         return;
       }
       case 'shot': {
@@ -1175,6 +1226,15 @@ export class ShowcaseStage implements ShowcaseHandle {
         if (!target || target.dying) return;
         if (b.target === DUMMY) this.dummyHits += 1;
         if (b.target === STRUCTURE) this.structureHits += 1;
+        if (b.glance) {
+          // a shield stopped part of it (A18.17.4): the glance goes with the hit in one batch (no body spark then)
+          const x = Math.round(target.x * 1000);
+          const g = b.glance;
+          const glances: SigEvent[] = [{ e: 'glanced', id: b.target, by: g.by, sourceId: b.source, kind: g.kind, x }];
+          if (g.covered !== undefined && this.actors.get(g.covered)) glances.push({ e: 'glanced', id: g.covered, by: g.by, sourceId: b.source, kind: g.kind, x: Math.round((this.actors.get(g.covered)?.x ?? 0) * 1000) });
+          this.events([...glances, { e: 'hit', targetId: b.target, sourceId: b.source, sourceCard: b.card, castId: null, sourceKind: b.by, damage: 300, shieldAbsorbed: 0, heavy: false, modBp: 10000, x, dmgType: b.dmgType }]);
+          return;
+        }
         this.event({
           e: 'hit',
           targetId: b.target,
@@ -1289,6 +1349,26 @@ export class ShowcaseStage implements ShowcaseHandle {
         }
         return;
       }
+      case 'events': {
+        // signature events in one batch; an event about an actor takes its x when the script left it out
+        const evs = b.evs.map((e) => {
+          const id = typeof e['id'] === 'number' ? (e['id'] as number) : null;
+          const a = id !== null ? this.actors.get(id) : undefined;
+          return e['x'] === undefined && a && (e.e === 'raidPast' || e.e === 'glanced' || e.e === 'abilityUsed') ? { ...e, x: Math.round(a.x * 1000) } : e;
+        });
+        this.events(evs);
+        return;
+      }
+      case 'part':
+        this.sigPart = b.index;
+        this.emit();
+        return;
+      case 'aim': {
+        // Reduce motion's aim: the sight line and the reticle from the state, no clip and no shot
+        const tick = Math.floor(this.clockMs / 50);
+        this.mapper?.sig.aim(b.id, { targetId: b.target, tick, impactTick: tick + Math.max(1, Math.round(b.ms / 50)) });
+        return;
+      }
     }
   }
 
@@ -1312,7 +1392,7 @@ export class ShowcaseStage implements ShowcaseHandle {
 
   private lookup = (id: number): UnitInfo | undefined => {
     const a = this.actors.get(id);
-    if (a) return { side: a.side, card: a.card, x: a.x };
+    if (a) return { side: a.side, card: a.card, x: a.x, ...(this.sigOverlay && a.shieldBp > 0 ? { shieldBp: a.shieldBp } : {}) };
     return undefined;
   };
 
@@ -1322,6 +1402,16 @@ export class ShowcaseStage implements ShowcaseHandle {
     const ev = { ...body, tick: Math.floor(this.clockMs / 50) } as unknown as SimEvent;
     m.tick = ev.tick;
     for (const a of m.map([ev], this.lookup)) this.exec(a, extra);
+  }
+
+  /** Several events in one batch (the mapper reads a batch ahead: a glance with its hit, a War Cry with its boons). */
+  private events(bodies: readonly SigEvent[]): void {
+    const m = this.mapper;
+    if (!m || bodies.length === 0) return;
+    const tick = Math.floor(this.clockMs / 50);
+    m.tick = tick;
+    const evs = bodies.map((b) => ({ ...b, tick }) as unknown as SimEvent);
+    for (const a of m.map(evs, this.lookup)) this.exec(a, {});
   }
 
   private exec(a: ViewAction, extra: { attackIndex?: number; travelMs?: number }): void {
@@ -1368,6 +1458,14 @@ export class ShowcaseStage implements ShowcaseHandle {
       case 'unitFlash':
         this.actors.get(a.id)?.view?.flash(a.ms, a.color);
         return;
+      case 'unitKnock': {
+        // a knockback (a charge, a shove; signature beats only) slides the unit along the push
+        const e = this.actors.get(a.id);
+        if (!e || e.dying) return;
+        e.walk = null;
+        e.dash = { fromX: e.x, toX: e.x + a.dx, ms: Math.max(80, a.ms), t: 0, lift: 0 };
+        return;
+      }
       case 'unitFreeze': {
         const e = this.actors.get(a.id);
         const ms = this.hitstop(a.ms);
@@ -1595,7 +1693,14 @@ export class ShowcaseStage implements ShowcaseHandle {
       const h = heightOf(HERO, 70);
       const half = this.extents.heroBack ?? (p.sizeLu * 1.4) / 2;
       const back = Math.min(0, ...p.layout.members.map((m) => m.dx));
-      return { minX: p.layout.heroX + back - half - 4, maxX: p.layout.dummyX + (this.extents.dummyBack ?? DUMMY_BACK) + 8, top: -(p.layout.altitude + h + 10), heroH: h + p.layout.altitude };
+      const base = { minX: p.layout.heroX + back - half - 4, maxX: p.layout.dummyX + (this.extents.dummyBack ?? DUMMY_BACK) + 8, top: -(p.layout.altitude + h + 10), heroH: h + p.layout.altitude };
+      const sig = p.sig;
+      if (!sig || this.frameBlend <= 0) return base;
+      // a signature beat's span (a run-up from the left, a knockback, a raider's dummy further on), eased in and out
+      const k = this.frameBlend * this.frameBlend * (3 - 2 * this.frameBlend);
+      const minX = Math.min(base.minX, sig.extent.minX);
+      const maxX = Math.max(base.maxX, sig.extent.maxX + (this.extents.dummyBack ?? DUMMY_BACK));
+      return { ...base, minX: base.minX + (minX - base.minX) * k, maxX: base.maxX + (maxX - base.maxX) * k };
     }
     if (p.kind === 'turret') {
       // the sheet's measured size where the art can say it (a sprite's bounds include its empty frame)
@@ -1666,11 +1771,96 @@ export class ShowcaseStage implements ShowcaseHandle {
     for (const fn of this.listeners) fn(s);
   }
 
+  // ---- signatures (drop-1 content only) ---------------------------------------------------------
+
+  /** One frame of the signature tells: the framing's blend, the shell's rows and gather, then the overlay. */
+  private updateSignature(dt: number, gameDt: number): void {
+    const o = this.sigOverlay;
+    if (!o) return;
+    const want = this.move === 'signature' ? 1 : 0;
+    // Reduce motion re-frames at once (no zoom); otherwise the framing eases over SIG_FRAME_MS
+    this.frameBlend = this.req.reduceMotion ? want : want > this.frameBlend ? Math.min(1, this.frameBlend + dt / SIG_FRAME_MS) : Math.max(0, this.frameBlend - dt / SIG_FRAME_MS);
+    // the formations' staging: a testudo group's two rows and roles (the stage keeps its own rows for the rest)
+    const rows = new Map<number, number>();
+    for (const a of this.actors.values()) if (a.view && !a.fort && !a.dying && !a.air) rows.set(a.id, a.y);
+    o.stage(rows, [], gameDt);
+    for (const [id, row] of rows) {
+      if (o.roleOf(id) === undefined) continue;
+      const a = this.actors.get(id);
+      if (a && row !== a.y) a.y = easeToward(a.y, row, (SHELL_ROW_LU_S * gameDt) / 1000);
+    }
+    o.update(gameDt);
+  }
+
+  /** Ends whatever a signature beat left running (a tap may cut it short): its state and its extra actors. */
+  private clearSignature(): void {
+    const sig = this.mapper?.sig;
+    if (sig && (sig.charging.size > 0 || sig.formations.size > 0 || sig.testudo.size > 0 || sig.aims.size > 0 || sig.weaves.size > 0)) {
+      sig.charging.clear();
+      sig.aims.clear();
+      sig.formations.clear();
+      sig.testudo.clear();
+      sig.weaves.clear();
+      sig.version += 1;
+    }
+    for (const id of SIG_EXTRAS) {
+      const a = this.actors.get(id);
+      if (a && !a.dying && a.vanishMs < 0) a.vanishMs = 0;
+    }
+  }
+
+  /** An actor as the signature overlay sees it (units only). */
+  private sigUnit(a: Actor): SigUnit | undefined {
+    if (!a.view || a.fort || a.turret || a.trap) return undefined;
+    return { id: a.id, side: a.side, def: this.content.units[a.card], x: a.x, drawX: a.x + (this.sigOverlay?.gatherOf(a.id) ?? 0), y: a.y, sizeLu: a.sizeLu, air: a.air, dying: a.dying, view: a.view };
+  }
+
+  /** The stage's side of the signature overlay (the battle view's `signatureHost`). */
+  private signatureHost(): SignatureHost {
+    return {
+      unit: (id) => {
+        const a = this.actors.get(id);
+        return a ? this.sigUnit(a) : undefined;
+      },
+      units: () => {
+        const out: SigUnit[] = [];
+        for (const a of this.actors.values()) {
+          const u = this.sigUnit(a);
+          if (u) out.push(u);
+        }
+        return out;
+      },
+      art: this.art,
+      layers: { ground: this.sigGround, bars: this.sigBars, vfx: this.sigVfx },
+      scale: () => this.scale,
+      near: () => true,
+      motion: () => ({ lite: this.req.lite, reduce: this.req.reduceMotion }),
+      teamColor: (side) => teamColor(this.req.teamPreset, side),
+      tick: () => Math.floor(this.clockMs / 50),
+      alpha: () => (this.clockMs % 50) / 50,
+      barTop: (u) => u.y + u.view.anchors.head.y - 12,
+      barWidth: (u) => barWidthLu(u.sizeLu),
+      emitOn: (effectId, unitId, part, opts, priority) => {
+        const a = this.actors.get(unitId);
+        if (!a || a.dying) return;
+        const handles: ParticleHandle[] = [];
+        this.emitFx(effectId, this.anchor({ k: 'unit', id: unitId, part }), 1, priority, { opts, out: handles });
+        this.followers.push({ handles, id: unitId, part });
+      },
+    };
+  }
+
   /** Exposed for tests: the actor ids on stage and the current move clock. */
   debug(): { actors: number[]; move: ShowcaseMove; t: number; plan: ShowcasePlan | null; live: boolean; hd: boolean } {
     return { actors: [...this.actors.keys()].sort((a, b) => a - b), move: this.move, t: this.moveT, plan: this.plan, live: this.live, hd: this.hd };
   }
 
+}
+
+/** True when the content's cards carry signatures or formation roles (drop-1 content; never live content). */
+function hasSignatures(content: CompiledContent): boolean {
+  for (const u of Object.values(content.units)) if (u.signature !== undefined || u.formation !== undefined) return true;
+  return false;
 }
 
 /** The default drawing surface: a transparent WebGL Pixi app filling the host. Null without WebGL. */
