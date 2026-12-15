@@ -22,6 +22,8 @@ from mathutils import Matrix, Vector
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KWA
+from world import look_world as LW
 from world.base_skins_kit import crystal_prism, flames
 from world.common import (BASE_YAW, ambient_lu, base_module, box, chipped_cracks, cyl, flag, platform, prop_loop, rock, rubble,
                           topple_lu)
@@ -312,15 +314,16 @@ def build(rig, M):
     zc = Z0 + 107
     cyl(g, (SP[0], SP[1], zc - 9), (SP[0], SP[1], zc + 9), radius_at(zc) + 0.8, bevel=0.6, segs=40, squash=(1.0, 0.8))
     rig.part("body", g, SEAM, finish="gloss", outline=0.5)
+    # (wave D: four large ports in place of ten small ones, which read as a row of beads at game scale)
     bez, pane = Geo(), Geo()
-    for a_deg in range(-160, -15, 16):
-        bez.blob(on_hull(a_deg, zc, 1.8), (5.6, 5.6, 5.6), p=2.4, rot=(0, 0, a_deg + 90))
-        pane.blob(on_hull(a_deg, zc, 3.2), (4.2, 4.2, 4.2), p=2.4, rot=(0, 0, a_deg + 90))
+    for a_deg in (-148, -116, -84, -52):
+        bez.blob(on_hull(a_deg, zc, 1.8), (8.2, 8.2, 8.2), p=2.4, rot=(0, 0, a_deg + 90))
+        pane.blob(on_hull(a_deg, zc, 3.4), (6.4, 6.4, 6.4), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", bez, ARMOR_LT, finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", pane, glow=CORE, outline=0)
     g = Geo()
-    for a_deg in range(-160, -15, 16):
-        g.blob(on_hull(a_deg, zc, 4.4), (2.0, 2.0, 2.0), p=2.4, rot=(0, 0, a_deg + 90))
+    for a_deg in (-148, -116, -84, -52):
+        g.blob(on_hull(a_deg - 2, zc + 2.0, 4.8), (2.4, 2.4, 2.4), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", g, glow="#FFFFFF", outline=0)
     # panel seams and small portholes on the dark hull
     seams = Geo()
@@ -446,8 +449,8 @@ def build(rig, M):
     g.slab(_jagged(xx, zz + 8.0, 9.0, 7.0, seed=4, amp=0.3), yy, 0.8)
     rig.part("scorch", g, "#2C2440", outline=0, highlight=False)
     g = Geo()
-    for a_deg in range(-160, -15, 16):
-        g.blob(on_hull(a_deg, Z0 + 107, 5.0), (4.4, 4.4, 4.4), p=2.4, rot=(0, 0, a_deg + 90))
+    for a_deg in (-148, -116, -84, -52):
+        g.blob(on_hull(a_deg, Z0 + 107, 5.2), (6.7, 6.7, 6.7), p=2.4, rot=(0, 0, a_deg + 90))
     for a_deg in range(-140, -30, 14):
         g.blob(on_hull(a_deg, Z0 + 177, 1.6), (3.2, 3.2, 2.8), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)
@@ -762,12 +765,15 @@ def build_asteroid(rig, M):
     box(g, (cx - 6.0, fy - 1.2, 199.0), (56.0, 1.6, 2.0), p=5, cuts=2)
     rig.part("body", g, AS_WHITE_DK, finish="metal", outline=0.4)
     # battlements along the plateau's front edge
-    g = Geo()
-    for k in range(9):
-        x = cx - 72.0 + k * 18.0
-        box(g, (x, cy - 36.0, AS_TOP + 5.0), (6.0, 3.0, 5.0), p=6)
+    # (wave D: five broad merlons with lit caps in place of nine small ones, which read as a row of beads)
+    g, gc = Geo(), Geo()
+    for k in range(5):
+        x = cx - 64.0 + k * 32.0
+        box(g, (x, cy - 36.0, AS_TOP + 5.0), (10.0, 3.2, 5.4), p=7)
+        box(gc, (x, cy - 36.4, AS_TOP + 10.6), (10.6, 3.6, 1.2), p=6, cuts=2)
     box(g, (cx, cy - 34.0, AS_TOP + 1.0), (78.0, 4.0, 1.6), p=6)
-    rig.part("body", g, AS_WHITE)
+    rig.part("body", g, AS_WHITE_DK)
+    rig.part("body", gc, AS_WHITE_LT, outline=0.3)
     # crystal lamps on posts along the battlements (one knocked off at 75%)
     for i, x in enumerate((cx - 70.0, cx + 54.0)):
         j = "lamp2" if i == 1 else "body"
@@ -1243,17 +1249,18 @@ def build_solar(rig, M):
     for a_deg in (-126, -62):
         strips.capsule(ss_on_hull(a_deg, Z0 + 8, 2.2), ss_on_hull(a_deg, Z0 + 24, 2.2), 1.2, segs=6, rings=2)
     rig.part("body", seams, SS_WHITE_DK, outline=0, highlight=False)
-    rig.part("body", strips, glow=K.MINT, outline=0)
+    rig.part("body", strips, SS_VOID_LT, outline=0)                    # (wave D: dark vents; they were mint glow strips)
     bez, pane = Geo(), Geo()
-    for zc, arc in ((ZA + 22, range(-150, -25, 17)), (ZB + 20, range(-146, -30, 19))):
+    # (wave D: four large ports a band in place of rows of small ones, which read as beads at game scale)
+    for zc, arc in ((ZA + 22, (-144, -116, -88, -60)), (ZB + 20, (-140, -112, -84, -56))):
         for a_deg in arc:
-            bez.blob(ss_on_hull(a_deg, zc, 1.8), (3.6, 3.6, 3.6), p=2.4, rot=(0, 0, a_deg + 90))
-            pane.blob(ss_on_hull(a_deg, zc, 3.0), (2.5, 2.5, 2.5), p=2.4, rot=(0, 0, a_deg + 90))
+            bez.blob(ss_on_hull(a_deg, zc, 1.8), (6.0, 6.0, 6.0), p=2.4, rot=(0, 0, a_deg + 90))
+            pane.blob(ss_on_hull(a_deg, zc, 3.2), (4.4, 4.4, 4.4), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", bez, SS_WHITE_LT, finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", pane, glow=SS_LIGHT, outline=0)
     g = Geo()
-    for a_deg in range(-140, -30, 14):
-        g.blob(ss_on_hull(a_deg, ZV + 9, 2.2), (3.0, 3.0, 2.6), p=3.0, rot=(0, 0, a_deg + 90))
+    for a_deg in (-136, -104, -72, -40):
+        g.blob(ss_on_hull(a_deg, ZV + 9, 2.2), (4.6, 4.6, 3.4), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("body", g, glow=SS_LIGHT, outline=0.6, outline_hex=SS_VOID)
 
     # -- the nose (knocked askew at 25%): white cone, gold collar, antenna spikes, the sun beacon --------------------
@@ -1365,11 +1372,11 @@ def build_solar(rig, M):
     g.slab(_jagged(xx, zz + 8.0, 9.0, 7.0, seed=4, amp=0.3), yy, 0.8)
     rig.part("scorch", g, "#3A3448", outline=0, highlight=False)
     g = Geo()
-    for zc, arc in ((ZA + 22, range(-150, -25, 17)), (ZB + 20, range(-146, -30, 19))):
+    for zc, arc in ((ZA + 22, (-144, -116, -88, -60)), (ZB + 20, (-140, -112, -84, -56))):
         for a_deg in arc:
-            g.blob(ss_on_hull(a_deg, zc, 3.4), (2.7, 2.7, 2.7), p=2.4, rot=(0, 0, a_deg + 90))
-    for a_deg in range(-140, -30, 14):
-        g.blob(ss_on_hull(a_deg, ZV + 9, 2.8), (3.2, 3.2, 2.8), p=3.0, rot=(0, 0, a_deg + 90))
+            g.blob(ss_on_hull(a_deg, zc, 3.6), (4.7, 4.7, 4.7), p=2.4, rot=(0, 0, a_deg + 90))
+    for a_deg in (-136, -104, -72, -40):
+        g.blob(ss_on_hull(a_deg, ZV + 9, 2.8), (4.8, 4.8, 3.6), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)
     bx, by, bz = ss_front(Z0 + 44, 18.0, push=1.0)
     g = Geo().slab(_jagged(bx, bz, 16.0, 18.0, seed=5, amp=0.3), by, 2.4)
@@ -1470,3 +1477,13 @@ SOLAR_SAIL_ARK = base_module(
 )
 
 SKINS = [NEBULA_ARK, ASTEROID_CITADEL, SOLAR_SAIL_ARK]
+
+# world wave D (the detail standard; look_world.opt_in): each skin with the age bases' light structure (a lit top, a
+# dark core shadow) and one targeted fix (above): the rows of small viewports and merlons that read as beads at game
+# scale are fewer and larger (the Nebula Ark's core ports, the Solar Sail Ark's two bands, the Asteroid Citadel's
+# battlements), and the Solar Sail Ark's mint strips are dark vents; the large surfaces take no material kind, the
+# small metal parts take theirs
+SKIN_SHADE = dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76)
+LW.opt_in(NEBULA_ARK, {K.STAR_TRIM: "iron"}, highlight=1.6, shade=SKIN_SHADE)
+LW.opt_in(ASTEROID_CITADEL, {AS_WHITE_DK: "iron"}, highlight=1.6, shade=SKIN_SHADE)
+LW.opt_in(SOLAR_SAIL_ARK, {SS_RIB: "bronze", SS_RIB_DK: "bronze", K.STAR_TRIM: "iron"}, highlight=1.6, shade=SKIN_SHADE)

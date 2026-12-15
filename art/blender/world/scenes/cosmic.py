@@ -1,13 +1,17 @@
 """Cosmic scenes (DESIGN A17.12: ringed planets, nebula clouds, drifting asteroids; the Future space-tech
 kit, PLAN 2b "the Future and Cosmic merge").
 
-Classic "Crystal Moon Base" (format 2, the first Blender layers for Cosmic): a moon base among crystal
-spires under a dark violet sky with stars and nebula glows (painted by the game). Back: a pale ringed
-planet and distant crystal ranges. Far: cratered moon ridges, crystal spire clusters, glass domes with
-landing rings and a comms tower with a turning dish. Mid: white habitat modules with violet bands and lit
-round windows, a greenhouse dome, crystal outcrops, beacon masts and a landing pad where a shuttle lands
-every 40 s; a rover drives along the ridge. Ambient: beacons blink, crystals glint, the shuttle lands and
-lifts off, the rover crawls, the dish turns.
+Classic "Basalt Moon" (format 2; world wave D replaced the first layers' crystal field, T-R3): a moon base
+on a basalt plain under a dark violet sky with stars and nebula glows (painted by the game). The lava
+cooled into six-sided columns: they stand in stepped stands like organ pipes, pave the dust in places
+and lie toppled where a stand broke. Back: the ringed planet low on the left, half behind a distant
+tableland, and flat-topped tablelands on the horizon. Far: the moon's ridge, a plain cut by a rift, the
+landmark (a great column tower with a scree skirt, off-centre), a smaller outcrop carrying the comms
+dish, two cryo-geyser vents whose vapour plumes rise (ambient emitters: vapour, not light), one glass
+dome with a landing ring. Mid: a dust bank with column paving, a broken column stand in the
+foreground, white habitat modules of different builds, a greenhouse dome, a lattice mast and a landing
+pad where a shuttle lands every 40 s; a rover drives along the bank. Light appears only where the
+fiction needs it: windows, beacons and the pad's landing lights.
 
 Palette (A17.12): void #1E1830, nebula violet #8E44C8, star white #F2F0FF, mint #3FE0B0 accents. Saturated
 colours stay outside the team-hue bands (violets at hue 258-300, mint at 162; A11 colour rule).
@@ -45,35 +49,12 @@ FAR_E = math.radians(8.0)
 # the planet sit where both see them.
 PAD = (580.0, 66.0, 52.0)      # the landing pad's deck centre (mid layer)
 DISH = (190.0, 250.0, 170.0)   # the comms dish pivot (far layer)
-PLANET = (820.0, 1500.0, 185.0)  # the ringed planet (back layer), rising behind the ridges
+PLANET = (300.0, 1500.0, 200.0)  # the ringed planet (back layer), low on the left behind a tableland
 
 
 def scr(p, e):
     x, y, z = p
     return [round(x, 1), -round(z * math.cos(e) + y * math.sin(e), 1)]
-
-
-def crystal(g, x, y, z, h, r, lean=(0.0, 0.0), seed=0):
-    """A faceted crystal: a six-sided prism with a pointed tip, leaning a little."""
-    rnd = random.Random(seed)
-    top = (x + lean[0] * h, y + lean[1] * h, z + h)
-    g.lathe([(0.01, 0), (r, 0), (r * 1.02, h * 0.06), (r * 0.9, h * 0.76), (0.01, h)], (x, y, z), top, segs=6,
-            rot=(0, 0, rnd.uniform(0, 60)))
-
-
-def cluster(gs, x, y, z, n, h, r, seed=0, glow=None):
-    """A spray of crystals round one big spire (and a small glowing shard at its foot when `glow` is a Geo)."""
-    rnd = random.Random(seed)
-    crystal(gs[0], x, y, z - 4, h, r, (rnd.uniform(-0.05, 0.05), 0), seed)
-    if glow is not None:
-        crystal(glow, x + r * 0.8, y - r * 1.2, z - 3, h * 0.22, r * 0.4, (0.12, 0), seed + 99)
-        crystal(glow, x - r * 1.1, y - r, z - 3, h * 0.16, r * 0.32, (-0.15, 0), seed + 98)
-    for k in range(n):
-        a = (k + 0.5) / n
-        side = -1 if k % 2 else 1
-        hh = h * rnd.uniform(0.3, 0.7)
-        crystal(gs[k % len(gs)], x + side * r * rnd.uniform(0.9, 2.2), y + rnd.uniform(-6, 8), z - 4, hh, r * rnd.uniform(0.45, 0.75),
-                (side * rnd.uniform(0.08, 0.3) * a + side * 0.06, rnd.uniform(-0.05, 0.05)), seed + k + 1)
 
 
 def crater(P, x, y, z, rx, seed=0):
@@ -131,107 +112,209 @@ def habitat(P, st, x, y, z, length, r, windows=4, lights=True):
         box(gk, (x + side * length * 0.42, y, z + 1.6), (3, r * 0.6, 3.2), p=5, cuts=1)
 
 
+# -- Basalt Moon (world wave D) ---------------------------------------------------------------------------
+# basalt in two body tones (organ pipes read as alternating columns), a lit cap tone, the dust, frost and the
+# vents' dark mouths; all desaturated violet-greys (hue 256-262) outside the team bands' saturation
+B = dict(basalt=0x4E465E, basalt_md=0x5A5270, basalt_lt=0x8E86A2, basalt_dk=0x3B3548, dust=0x67617C, dust_lt=0x7C7690,
+         dust_dk=0x55506A, frost=0xDCD8EA, frost_dk=0xB4AEC8, vent=0x2A2636, scree=0x5E5873)
+
+
+def hexcol(g, gcap, x, y, z, h, r, seed=0, cap=1.6):
+    """One basalt column: a six-sided prism with crisp corners and a lit cap a touch proud of its top (the
+    cooling joints read as the dark gaps between neighbours)."""
+    rnd = random.Random(seed)
+    yaw = math.radians(rnd.uniform(0, 60))
+    plan = [(math.cos(yaw + math.pi / 3 * i) * r * rnd.uniform(0.93, 1.03), math.sin(yaw + math.pi / 3 * i) * r * rnd.uniform(0.93, 1.03))
+            for i in range(6)]
+    kit._prism(g, x, y, z, plan, [(z, 1.0), (z + max(0.5, h - cap), 1.0)])
+    if gcap is not None:
+        kit._prism(gcap, x, y, z, plan, [(z + max(0.3, h - cap - 0.2), 1.012), (z + h, 0.95)])
+
+
+def column_stand(gs, gcap, x, y, z, w, d, hmax, r=6.5, seed=0, peak=0.0, core=0.3, fall=0.7, front=0.45, skip=0.1, gap=0.92):
+    """A stand of basalt columns on a hex grid over a w x d footprint: a flat-topped core round `peak` (-1..1
+    across x, `core` wide), falling off by `fall` toward the ends and by `front` toward the camera, so the
+    tops step down like organ pipes and show their lit caps; a few columns broken short (`skip`). `gs`: the
+    body tones' Geos, one picked per column."""
+    rnd = random.Random(seed)
+    dx, dy = r * 1.74, r * 1.5
+    rows = max(1, int(d / dy) + 1)
+    for row in range(rows):
+        yy = y + d / 2 - row * dy
+        v = 1.0 - 2.0 * row / (rows - 1) if rows > 1 else 1.0
+        xx = x - w / 2 + (row % 2) * dx / 2
+        while xx <= x + w / 2 + 0.1:
+            u = (xx - x) / (w / 2)
+            off = max(0.0, abs(u - peak) - core) / max(0.05, 1.0 - core)
+            prof = max(0.06, 1.0 - fall * off ** 1.3)
+            h = hmax * prof * (1.0 - front * (1.0 - v) / 2.0) * rnd.uniform(0.84, 1.06)
+            if rnd.random() < skip:
+                h *= rnd.uniform(0.3, 0.55)
+            if h > 2.5:
+                hexcol(gs[rnd.randrange(len(gs))], gcap, xx + rnd.uniform(-0.5, 0.5), yy + rnd.uniform(-0.5, 0.5), z, h, r * gap,
+                       seed=rnd.randrange(1 << 20))
+            xx += dx
+
+
+def fallen(g, gcap, p0, p1, r, seed=0):
+    """A column toppled onto the dust: a six-sided prism lying from p0 to p1, its broken end a lit facet."""
+    L = math.dist(p0, p1)
+    g.lathe([(0.01, 0), (r, 0), (r, L - 1.2), (0.01, L - 1.2)], p0, p1, segs=6, rot=(0, 0, 30 + seed % 30))
+    t = (L - 1.2) / L
+    q = tuple(a + (b - a) * t for a, b in zip(p0, p1))
+    gcap.lathe([(0.01, 0), (r * 1.01, 0), (r * 0.96, 1.2), (0.01, 1.2)], q, p1, segs=6, rot=(0, 0, 30 + seed % 30))
+
+
+def vent(pt, st, x, y, z, r, seed=0, rate=1.2, speed=30.0, scale=1.1):
+    """A cryo-geyser: a low cone of frost round a dark mouth and a fan of frost on the dust beside it; its
+    vapour plume is an ambient emitter (vapour, not light)."""
+    gf, gfd, gv = pt.g(B["frost"], outline=0.4), pt.g(B["frost_dk"], outline=0.0), pt.g(B["vent"], outline=0.0)
+    gf.lathe([(0.01, 0), (r, 0), (r * 0.64, r * 0.2), (r * 0.32, r * 0.34), (r * 0.25, r * 0.31), (0.01, r * 0.27)], (x, y, z - 1),
+             (x, y, z + r * 0.33), segs=18, squash=(1.0, 0.55))
+    gv.blob((x, y - 0.6, z + r * 0.3), (r * 0.2, r * 0.1, r * 0.05), p=2.2, cuts=2)
+    rock(gfd, (x + r * 1.3, y + 3, z - 1.4), (r * 1.7, r * 0.6, 2.0), seed=seed, jag=0.12, p=2.4, cuts=3)
+    st.amb("emit", "bd.puff", (x, y, z + r * 0.4), rate=rate, speed=speed, scale=scale, tint=0xE8E4F4, alpha=0.5, life=1900, drift=2)
+
+
+def obs_dome(pt, st, x, y, z, r, base_h=9.0):
+    """A glass dome on a white drum with a dark plinth and a landing ring on struts; two small landing lights
+    on the ring's near edge (the only light: the fiction's)."""
+    gh = pt.g(K["hull"], outline=0.5)
+    cyl(pt.g(B["basalt_dk"], outline=0.4), (x, y, z - 2), (x, y, z + 2.5), r * 1.18, bevel=0.6, segs=28)
+    cyl(gh, (x, y, z + 2), (x, y, z + base_h), r * 1.06, bevel=1.0, segs=32)
+    pt.g(K["band"], outline=0.3).lathe([(r * 1.07, 0), (r * 1.075, 0), (r * 1.075, 1.8), (r * 1.07, 1.8)], (x, y, z + base_h * 0.5),
+                                       (x, y, z + base_h * 0.5 + 1.8), segs=32)
+    pt.g(K["glass"], finish="gloss", outline=0.5).lathe(
+        [(r * math.cos(math.pi / 2 * k / 10), r * 0.84 * math.sin(math.pi / 2 * k / 10)) for k in range(11)], (x, y, z + base_h),
+        (x, y, z + base_h + r * 0.84), segs=32)
+    gmetal = pt.g(K["metal"], finish="metal", outline=0.4)
+    R = r * 1.7
+    gmetal.lathe([(R - 3.0, -1.3), (R + 3.0, -1.3), (R + 3.0, 1.3), (R - 3.0, 1.3)], (x, y, z + base_h * 0.6), (x, y, z + base_h * 0.6 + 1),
+                 segs=40, squash=(1.0, 0.55))
+    for k in range(7):
+        a = math.pi * 2 * k / 7 + 0.35
+        px, py = x + math.cos(a) * R, y + math.sin(a) * R * 0.55
+        if py > y + R * 0.3:
+            continue
+        gmetal.capsule((px, py, z - 6), (px, py, z + base_h * 0.6), 1.1)
+    gl = pt.g(K["mint"], glow=True)
+    for a in (-0.35, 0.35):
+        gl.sphere((x + math.sin(a) * R, y - math.cos(a) * R * 0.55 - 1.2, z + base_h * 0.6 + 1.8), 1.3, cuts=2)
+    st.light((x, y - r, z + base_h + r * 0.3), 6)
+
+
 def back(st, P):
-    """A pale ringed planet low in the sky and distant crystal ranges."""
+    """The ringed planet low on the left, half behind a tall distant tableland; flat-topped tablelands with
+    stepped tiers along the horizon (no two alike)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     px, py, pz = PLANET
-    R = 54.0
-    pt.g(hz(K["planet"], 0.42), outline=0.0).sphere((px, py, pz), R, cuts=6)
-    gbnd = pt.g(hz(K["planet_band"], 0.42), outline=0.0)
-    for dz, w in ((10, 4.4), (-8, 3.6), (22, 2.6)):
+    R = 60.0
+    pt.g(hz(K["planet"], 0.36), outline=0.0).sphere((px, py, pz), R, cuts=6)
+    gbnd = pt.g(hz(K["planet_band"], 0.36), outline=0.0)
+    for dz, w in ((12, 5.0), (-10, 4.0), (26, 2.8), (-28, 2.2)):
         rr = math.sqrt(max(1.0, R * R - dz * dz)) + 0.3
         gbnd.lathe([(rr - 0.3, -w / 2), (rr, -w / 2), (rr, w / 2), (rr - 0.3, w / 2)], (px, py, pz + dz), (px, py, pz + dz + 1), segs=40)
-    pt.g(hz(K["ring"], 0.42), outline=0.0).lathe([(60, -0.4), (88, -0.4), (88, 0.4), (60, 0.4)], (px, py, pz), (px - 0.22, py - 1, pz + 0.1),
+    pt.g(hz(K["ring"], 0.36), outline=0.0).lathe([(70, -0.4), (100, -0.4), (100, 0.4), (70, 0.4)], (px, py, pz), (px - 0.3, py - 1, pz + 0.16),
                                                  segs=64, squash=(1.0, 0.2))
-    ridge(st, hz(0x6A6084, 0.4), -300, 1500, -60, 200, 1400, 71, lumps=9, jag=0.1, peaks=False)
-    gc = pt.g(hz(K["crystal"], 0.42), outline=0.0)
-    rnd = random.Random(5)
-    for i in range(11):
-        x = -240 + i * 160 + rnd.uniform(-40, 40)
-        crystal(gc, x, 1350, 60, rnd.uniform(70, 170), rnd.uniform(12, 20), (rnd.uniform(-0.12, 0.12), 0), seed=i)
+    ridge(st, hz(0x5E5676, 0.42), -300, 1500, -60, 120, 1440, 71, lumps=8, jag=0.08, peaks=False)
+    body = [pt.g(hz(B["basalt_md"], 0.4), outline=0.0), pt.g(hz(B["basalt_md"], 0.4), outline=0.0)]
+    cap = pt.g(hz(B["basalt_lt"], 0.4), outline=0.0)
+    tal = pt.g(hz(B["scree"], 0.42), outline=0.0)
+    for (x, y, rx, ry, h, tier, seed) in ((400, 1360, 74, 40, 150, 0.0, 3), (-150, 1400, 130, 50, 66, 0.0, 5), (660, 1400, 150, 46, 54, 0.34, 7),
+                                          (1010, 1390, 110, 44, 92, 0.0, 9), (1340, 1410, 160, 50, 60, 0.22, 11)):
+        kit.butte(body[0], body, tal, x, y, 40, rx, ry, h, seed=seed, bands=((0.3, 0.38),), g_cap=cap, tier=tier)
     pt.flush(st)
 
 
 def far(st, P):
+    """The moon's ridge, the plain with a rift, the landmark column tower off-centre, the dish's outcrop, two
+    geyser vents, one dome."""
     pt = Parts()
     rnd = random.Random(51)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
-    ridge(st, hz(0x6E6688, 0.3), -300, 1500, -20, 160, 560, 7, lumps=9, jag=0.1, peaks=False)
-    g = pt.g(K["regolith"], outline=0.0)
-    for x, rx, h, seed in ((-150, 260, 120, 1), (330, 240, 95, 2), (760, 280, 110, 3), (1220, 300, 125, 4)):
-        kit.hill(g, x, 320, -10, rx, 90, h, seed=seed, jag=0.06, p=2.3)
-    for i in range(14):
-        crater(pt, rnd.uniform(-240, 1440), rnd.uniform(240, 262), rnd.uniform(30, 80), rnd.uniform(10, 24), seed=i)
-    # crystal spire clusters (the big one at x 520 is the signature)
-    gs = [pt.g(K["crystal"], finish="gloss", outline=0.5), pt.g(K["crystal_dk"], finish="gloss", outline=0.5)]
-    gs.append(pt.g(K["crystal_deep"], finish="gloss", outline=0.5))
-    gglow = pt.g(K["lilac"], glow=True)
-    cluster(gs, 520, 250, 60, 7, 270, 21, seed=11, glow=gglow)
-    cluster(gs, 120, 262, 60, 5, 180, 15, seed=12, glow=gglow)
-    cluster(gs, 1290, 252, 76, 6, 220, 17, seed=13, glow=gglow)
-    cluster(gs, 880, 270, 64, 4, 130, 12, seed=14)
-    for x, h in ((520, 250), (120, 160), (1290, 200)):
-        st.amb("blink", "fx.p.star", (x, 240, 60 + h * 0.96), period=2600, tint=0xF2F0FF, scale=0.65)
-    # domes with landing rings
-    dome(pt, 330, 240, 52, 42)
-    dome(pt, 960, 236, 56, 34)
-    for x in (330, 960):
-        st.light((x, 200, 64), 6)
-    # the comms tower (its dish turns as a prop) with a beacon
-    gi = pt.g(K["metal_dk"], outline=0.4)
+    ridge(st, hz(0x655D80, 0.3), -300, 1500, -20, 150, 560, 7, lumps=8, jag=0.1, peaks=False)
+    # the plain: broad low swells (no hill at the rift, x 860-1010, where the ridge shows through)
+    g = pt.g(B["dust"], outline=0.0)
+    for x, rx, h, seed in ((-170, 250, 92, 1), (250, 230, 78, 2), (620, 240, 84, 3), (1240, 290, 96, 4)):
+        kit.hill(g, x, 330, -10, rx, 90, h, seed=seed, jag=0.05, p=2.3)
+    kit.hill(pt.g(B["dust_dk"], outline=0.0), 930, 420, -30, 120, 70, 70, seed=6, jag=0.05, p=2.3)
+    for i, (x, rx) in enumerate(((-60, 16), (300, 11), (560, 22), (1140, 14), (1390, 19))):
+        crater(pt, x, rnd.uniform(246, 260), rnd.uniform(44, 70), rx, seed=i)
+    body = [pt.g(B["basalt"], outline=0.4), pt.g(B["basalt_md"], outline=0.4)]
+    cap = pt.g(B["basalt_lt"], outline=0.3)
+    scree = pt.g(B["scree"], outline=0.3)
+    # 1. the landmark: a great column tower (flat top, steep flanks) with a scree skirt and toppled columns
+    column_stand(body, cap, 690, 300, 54, 120, 44, 196, r=7.4, seed=41, peak=-0.15, core=0.45, fall=0.95, front=0.28, skip=0.06)
+    column_stand(body, cap, 770, 286, 54, 70, 26, 92, r=6.8, seed=42, peak=-0.8, core=0.1, fall=0.8, front=0.4, skip=0.15)
+    n0 = len(scree.bm.verts)
+    scree.lathe([(0.01, 0), (104, 0), (84, 16), (66, 34), (0.01, 36)], (700, 292, 46), (700, 292, 82), segs=26, squash=(1.0, 0.42))
+    from world.common import _jitter
+    _jitter(scree, n0, (700, 292, 46), 0.08, 47, 0.05)
+    for k, (p0, p1, r) in enumerate((((604, 262, 60), (636, 258, 58), 5.6), ((758, 254, 58), (796, 262, 61), 6.0), ((646, 250, 57), (662, 246, 56), 5.0))):
+        fallen(body[k % 2], cap, p0, p1, r, seed=k)
+    # 2. the dish's outcrop (left): a lower stepped stand, a short mast to the dish, a beacon above
+    column_stand(body, cap, 190, 262, 56, 50, 24, 98, r=6.0, seed=31, peak=0.15, core=0.2, fall=0.75, front=0.3)
     dx, dy, dz = DISH
-    for sx in (-8, 8):
-        gi.capsule((dx + sx, dy, 60), (dx + sx * 0.3, dy, dz - 8), 1.6)
-    for k in range(5):
-        z0 = 60 + k * (dz - 70) / 5
-        gi.capsule((dx - 8 + k * 1.1, dy, z0), (dx + 8 - (k + 1) * 1.1, dy, z0 + (dz - 70) / 5), 0.8)
-    st.amb("blink", "bd.light", (dx, dy, dz + 26), period=1500, tint=0xF6C6E4)
-    # small habitat blocks round the domes
-    for x, z in ((250, 54), (410, 50), (1030, 58)):
-        box(pt.g(K["hull"], outline=0.4), (x, 228, z + 6), (14, 9, 6), p=6, cuts=2)
-        box(pt.g(K["band"], outline=0.0), (x, 218.6, z + 7), (10, 0.6, 1.2), p=4, cuts=1)
+    gi = pt.g(K["metal_dk"], outline=0.4)
+    for sx in (-4, 4):
+        gi.capsule((dx + sx, dy, 148), (dx + sx * 0.25, dy, dz - 6), 1.3)
+    gi.capsule((dx, dy, dz - 6), (dx, dy, dz + 20), 0.6)
+    st.amb("blink", "bd.light", (dx, dy, dz + 22), period=1500, tint=0xF6C6E4)
+    # 3. a low broken outcrop on the right, its own shape (a slanting stand)
+    column_stand(body, cap, 1330, 270, 62, 84, 22, 70, r=6.2, seed=61, peak=0.6, core=0.05, fall=0.9, front=0.35, skip=0.2)
+    # 4. the geysers (vapour plumes) and one dome with its landing ring
+    vent(pt, st, 452, 258, 60, 13, seed=71, rate=1.3, speed=32, scale=1.15)
+    vent(pt, st, 1084, 262, 64, 10, seed=72, rate=0.9, speed=26, scale=0.95)
+    obs_dome(pt, st, 972, 238, 58, 30)
+    for x, z, w in ((1034, 60, 12), (918, 58, 9)):
+        box(pt.g(K["hull"], outline=0.4), (x, 228, z + 5), (w, 8, 5), p=6, cuts=2)
+        box(pt.g(K["hull_dk"], outline=0.0), (x, 219.4, z + 5.6), (w * 0.6, 0.6, 1.0), p=4, cuts=1)
+    st.light((1034, 220, 66), 4)
     pt.flush(st)
 
 
 def mid(st, P):
+    """The near bank: dust with column paving, a broken column stand in the foreground (off-centre left), the
+    landing pad, the greenhouse dome, the outpost's modules of different builds and a lattice mast."""
     pt = Parts()
     rnd = random.Random(61)
-    g = pt.g(K["regolith_dk"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        rock(g, (x, 80, 8), (96, 60, 38 + rnd.uniform(0, 10)), seed=i, jag=0.06, p=2.4)
-    for i in range(8):
-        crater(pt, rnd.uniform(-240, 1440), rnd.uniform(40, 60), 40, rnd.uniform(9, 16), seed=100 + i)
-    gr = pt.g(K["crater"], outline=0.5)
-    for i in range(16):
-        rock(gr, (rnd.uniform(-250, 1450), rnd.uniform(30, 50), 40), (rnd.uniform(5, 10), 6, rnd.uniform(4, 8)), seed=200 + i, jag=0.25)
-    # habitat modules (left) linked by a tube, an antenna on top
-    habitat(pt, st, -170, 70, 38, 128, 21)
-    habitat(pt, st, -20, 84, 44, 104, 18, windows=3)
-    habitat(pt, st, 120, 70, 38, 116, 20)
-    pt.g(K["hull_dk"], outline=0.4).capsule((-112, 76, 66), (-76, 80, 66), 7)
-    pt.g(K["hull_dk"], outline=0.4).capsule((36, 78, 64), (64, 74, 64), 7)
+    # 1. the bank: irregular lumps of dust (widths and heights vary; a dip at x 410-480 shows the far plain)
+    g = pt.g(B["dust_dk"], outline=0.0)
+    x = -320.0
+    while x < 1480:
+        w = rnd.uniform(60, 140)
+        h = 30 if 400 < x + w / 2 < 490 else rnd.uniform(36, 50)
+        rock(g, (x + w / 2, 82, 6), (w * 0.62, 58, h), seed=int(x) + 400, jag=0.05, p=2.6)
+        x += w * rnd.uniform(0.62, 0.8)
+    gr = pt.g(B["scree"], outline=0.5)
+    for i in range(9):
+        s = rnd.uniform(3.5, 9)
+        rock(gr, (rnd.uniform(-250, 1450), rnd.uniform(34, 48), 40), (s, s * 0.8, s * 0.7), seed=200 + i, jag=0.25)
+    body = [pt.g(B["basalt"], outline=0.5), pt.g(B["basalt_md"], outline=0.5)]
+    cap = pt.g(B["basalt_lt"], outline=0.4)
+    # 2. column paving where the bank breaks through (low tops, stepping)
+    column_stand(body, cap, 210, 74, 34, 110, 20, 18, r=7.0, seed=81, peak=0.2, core=0.4, fall=0.6, front=0.5, skip=0.2)
+    column_stand(body, cap, 760, 78, 36, 70, 16, 14, r=6.6, seed=82, peak=-0.3, core=0.3, fall=0.7, front=0.5, skip=0.2)
+    # 3. the foreground piece: a broken column stand (tall at the back, short and snapped at the front) with
+    #    two columns toppled across the bank
+    column_stand(body, cap, 360, 70, 36, 62, 28, 118, r=7.6, seed=83, peak=-0.35, core=0.15, fall=0.9, front=0.6, skip=0.25)
+    fallen(body[0], cap, (392, 46, 44), (436, 40, 41), 6.4, seed=3)
+    fallen(body[1], cap, (318, 44, 42), (296, 38, 40), 5.6, seed=8)
+    # 4. the outpost (left, mostly behind the base): a long habitat, a two-level block and a link tube
+    habitat(pt, st, -170, 72, 38, 132, 21)
+    box(pt.g(K["hull"], outline=0.5), (-20, 84, 62), (34, 18, 22), p=6, cuts=2)
+    box(pt.g(K["band"], outline=0.4), (-20, 65.6, 70), (26, 0.8, 2.4), p=5, cuts=1)
+    gw = pt.g(K["window"], glow=True)
+    for k in range(3):
+        box(gw, (-38 + k * 18, 65.4, 56), (3.6, 0.5, 3.0), p=4, cuts=1)
+    st.light((-20, 64, 56), 5)
+    pt.g(K["hull_dk"], outline=0.4).capsule((-104, 76, 64), (-54, 80, 64), 6.5)
     gi = pt.g(K["metal_dk"], outline=0.4)
-    gi.capsule((-20, 84, 78), (-20, 84, 160), 1.8)
-    pt.g(K["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (8, 1.6), (9, 3.6), (0.01, 1.8)], (-19, 83, 144), (-13, 78, 149), segs=16)
-    st.amb("blink", "bd.light", (-20, 84, 164), period=1200, tint=0xD8FFF0)
-    # the greenhouse dome (right) and a second block
-    gh = pt.g(K["hull"], outline=0.5)
-    cyl(gh, (1090, 80, 40), (1090, 80, 50), 44, bevel=1.2, segs=32)
-    pt.g(K["plant"], outline=0.4).blob((1090, 84, 56), (34, 20, 10), p=2.2)
-    pt.g(K["glass"], finish="gloss", outline=0.5).lathe([(40 * math.cos(math.pi / 2 * k / 10), 34 * math.sin(math.pi / 2 * k / 10)) for k in range(11)],
-                                                       (1090, 80, 50), (1090, 80, 84), segs=32)
-    habitat(pt, st, 1220, 72, 38, 120, 20)
-    habitat(pt, st, 1370, 82, 42, 96, 17, windows=3)
-    # crystal outcrops
-    gs = [pt.g(K["crystal"], finish="gloss", outline=0.5), pt.g(K["crystal_dk"], finish="gloss", outline=0.5),
-          pt.g(K["crystal_deep"], finish="gloss", outline=0.5)]
-    gglow = pt.g(K["lilac"], glow=True)
-    for x, h, r, n in ((270, 140, 12, 6), (420, 90, 9, 4), (820, 150, 13, 6), (960, 84, 8, 4), (1450, 120, 11, 5)):
-        cluster(gs, x, 66, 40, n, h, r, seed=int(x), glow=gglow if h > 100 else None)
-        st.amb("blink", "fx.p.star", (x, 56, 40 + h * 0.95), period=2600, tint=0xF2F0FF, scale=0.65)
-    # the landing pad: an octagonal deck on legs with mint edge lights
+    gi.capsule((-20, 84, 84), (-20, 84, 150), 1.6)
+    pt.g(K["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (8, 1.6), (9, 3.6), (0.01, 1.8)], (-19, 83, 136), (-13, 78, 141), segs=16)
+    st.amb("blink", "bd.light", (-20, 84, 154), period=1200, tint=0xD8FFF0)
+    # 5. the landing pad: an octagonal deck on legs, a painted ring, landing lights on its near edge only
     px, py, pz = PAD
     gm = pt.g(K["metal"], finish="metal", outline=0.5)
     gm.lathe([(0.01, 0), (54, 0), (57, 2.2), (54, 4.4), (0.01, 4.4)], (px, py, pz - 4.4), (px, py, pz), segs=8, rot=(0, 0, 22.5), squash=(1.0, 0.5))
@@ -239,21 +322,31 @@ def mid(st, P):
         r = math.radians(a + 45)
         gm.capsule((px + math.cos(r) * 40, py + math.sin(r) * 18, 34), (px + math.cos(r) * 34, py + math.sin(r) * 15, pz - 3), 2.2)
     gl = pt.g(K["mint"], glow=True)
-    for a in range(0, 360, 45):
-        r = math.radians(a + 22.5)
-        if math.sin(r) > 0.3:
-            continue
-        gl.sphere((px + math.cos(r) * 54, py + math.sin(r) * 27 - 1, pz + 0.8), 2.0, cuts=2)
+    for a in (-112.5, -67.5):
+        r = math.radians(a)
+        gl.sphere((px + math.cos(r) * 54, py + math.sin(r) * 27 - 1, pz + 0.8), 1.8, cuts=2)
     pt.g(K["band"], outline=0.0).lathe([(19, 0), (22, 0), (22, 0.6), (19, 0.6)], (px, py, pz + 0.2), (px, py, pz + 0.8), segs=24,
                                        squash=(1.0, 0.5))
     st.light((px, py - 22, pz + 2), 7)
-    # beacon masts
-    for x in (220, 700, 1010):
-        gi.capsule((x, 60, 40), (x, 60, 130), 2.0)
-        pt.g(K["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (6.5, 1.4), (7.4, 3.2), (0.01, 1.6)], (x + 1, 59, 112),
-                                                           (x + 6, 55, 116), segs=16)
-        box(pt.g(K["hull_dk"], outline=0.3), (x, 60, 42), (7, 5, 3.4), p=5, cuts=1)
-        st.amb("blink", "bd.light", (x, 60, 134), period=1200, tint=0xD8FFF0)
+    # 6. the greenhouse dome (its plants under glass)
+    gh = pt.g(K["hull"], outline=0.5)
+    cyl(gh, (900, 80, 40), (900, 80, 50), 40, bevel=1.2, segs=32)
+    pt.g(K["plant"], outline=0.4).blob((900, 84, 56), (30, 18, 9), p=2.2)
+    pt.g(K["glass"], finish="gloss", outline=0.5).lathe([(36 * math.cos(math.pi / 2 * k / 10), 30 * math.sin(math.pi / 2 * k / 10)) for k in range(11)],
+                                                       (900, 80, 50), (900, 80, 80), segs=32)
+    st.light((900, 46, 60), 5)
+    # 7. the right-hand modules: a hangar (half drum), a short habitat, a lattice mast with a beacon
+    ghg = pt.g(K["hull"], outline=0.5)
+    hg = Geo()
+    hg.capsule((1090, 80, 40), (1190, 80, 40), 26, 26, segs=24)
+    hg.clip((1140, 80, 40), (0, 0, -1))
+    kit._merge(ghg, hg)
+    box(pt.g(K["hull_dk"], outline=0.4), (1140, 53.6, 52), (16, 1.0, 12), p=5, cuts=1)
+    for k in range(4):
+        box(pt.g(K["band"], outline=0.3), (1098 + k * 28, 55, 63), (0.8, 1.2, 3.4), p=4, cuts=1)
+    habitat(pt, st, 1290, 76, 40, 84, 16, windows=3)
+    tip = kit.lattice_mast(gi, 1390, 70, 40, 118, base=6.5, segs=9)
+    st.amb("blink", "bd.light", (tip[0], tip[1], tip[2] + 2), period=1300, tint=0xF6C6E4)
     pt.flush(st)
 
 

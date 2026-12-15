@@ -61,7 +61,7 @@ def hover_pad(rig, r=15.0):
     cyl(g, (0, 0, 4.0), (0, 0, 7.4), r, r - 0.6, bevel=0.8, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, WHITE, finish="gloss", outline_hex=TRIM)
     g = Geo()
-    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - 1.8, bevel=0.3, segs=6, squash=(1.0, 0.8))
+    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - team_in, bevel=0.3, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, team=True, outline=0.4)
     g = Geo()
     for k in range(6):
@@ -95,7 +95,7 @@ def steam(rig, joint, at, size=1.0, name="steam"):
 # a shadow ceramic under a lit coping (its one bright edge), the team hex top with a team-dark inner hex (two tones,
 # team area kept), no running lights (decorative glow, T-R5), and the two-tone pennant on a gunmetal pole with a
 # steel finial (kit_wa).
-def hover_pad_wd(rig, r=15.0):
+def hover_pad_wd(rig, r=15.0, team_in=1.8):
     g = Geo()
     cyl(g, (0, 0, 0), (0, 0, 3.0), r - 2.5, r - 3.5, bevel=0.8, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, KD.CHAR)
@@ -109,7 +109,7 @@ def hover_pad_wd(rig, r=15.0):
     cyl(g, (0, 0, 6.2), (0, 0, 7.4), r - 0.3, r - 0.6, bevel=0.5, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, KD.CER_LIT[0], outline=0.3)
     g = Geo()
-    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - 1.8, bevel=0.3, segs=6, squash=(1.0, 0.8))
+    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - team_in, bevel=0.3, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, team=True, outline=0.4)
     g = Geo()
     cyl(g, (0, 0, 7.7), (0, 0, 8.3), r - 5.0, r - 5.4, bevel=0.2, segs=6, squash=(1.0, 0.8))
@@ -326,7 +326,7 @@ PM_KINDS = {PM_WHITE: "ceramic", KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.CHA
 
 
 def mortar_build(rig):
-    hover_pad_wd(rig, 16)
+    hover_pad_wd(rig, 16, team_in=0.9)
     g = Geo().blob((0, 0, 10.0), (9, 7, 3.4), p=5)
     rig.part("mount", g, KD.GUNMETAL, finish="metal")
     g = Geo()
@@ -370,8 +370,8 @@ def mortar_build(rig):
 
 def mortar_idle(f):
     c = math.cos(2 * math.pi * f / 6)
-    return {"gun": {"sz": 1 + 0.02 * math.sin(2 * math.pi * f / 6)}, "glob": {"s": 0.94 + 0.08 * c, "z": 0.3 * c},
-            "hot": {"show": f in (0, 1)}}
+    # (the band glows only on the shot: at rest the plasma round in the mouth is the mortar's one light)
+    return {"gun": {"sz": 1 + 0.02 * math.sin(2 * math.pi * f / 6)}, "glob": {"s": 0.94 + 0.08 * c, "z": 0.3 * c}}
 
 
 def mortar_fire(f):
@@ -594,7 +594,7 @@ TB_KINDS = {TB_WHITE: "ceramic", KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.CHA
 
 
 def tractor_build(rig):
-    hover_pad_wd(rig, 16)
+    hover_pad_wd(rig, 16, team_in=0.9)
     g = Geo()
     for y in (-6.0, 6.0):
         g.capsule((-2.0, y, 7.0), (0.0, y, 26.0), 1.8)

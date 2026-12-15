@@ -76,3 +76,28 @@ is one flat mint glow slab. The Cosmic base is a stacked rocket with rows of whi
 mint light strips; the Cosmic scenes and props lean on the stock purple crystal look. These are the AI tells the brief
 names (T-R5 decorative glow, the stock sci-fi look), and the forts' white parts carry thick grey halos (the v3 line
 on a light fill).
+
+## Milestone 1: the Spire, the Pulse Laser, the Arc Coil, the Hardlight Barrier
+
+The approach for both ages (each item's design note sits above its build in the script; the shared helpers are in
+`kit_wd.py`):
+
+- **Glow only where the fiction needs it (T-R5, ART-8).** Constant glows become materials: neon rings and seams become
+  charcoal collars and panel joints, running lights become dark studs or go, glowing coils become anodized metal,
+  glowing orbs become steel, ceramic or glass. What stays lit is small and in the age's one light colour (mint): a
+  lamp, a lit window, a robot eye, a weapon's lens. The code's base lights (meta `lightsLu`, which the runtime tints
+  mint) now come from lamps modelled at those points. Event glow (a shot's charge, a flash, the heat of a coil after
+  the shot, damage fire, a trap springing) stays in the clips that show the event.
+- **Turned forms with a lit side and a shadow side.** The game's toon light has no side component, so a round form is
+  lit the same on both limbs. The Spire's cladding (`kit_wd.lathe_panels`) paints the turn: each panel takes a tone
+  group from its place across the form on the screen (`screen_u`, `turned_group`): lit at the upper left, a mid
+  front, a shadow side, about 20 levels apart in fill, each group in two close tones in a seeded order. The panels are
+  plain cel parts (with the lifts, each panel caught its own lit top and dark foot and the spire read as tiles: look-dev
+  run `m1a`), cut 0.5 lu apart over a core a step darker, so the joints are soft value steps, not lines.
+- **Plinths a value step below the head (wave B's S2-1).** The Future hover plinth (`hover_pad_wd`) keeps its footprint
+  and top: a charcoal hex foot, the hover gap a dark recess (it glowed), the deck in a shadow ceramic under a lit coping,
+  the team hex top with a team-dark inner hex, no running lights, the two-tone pennant (`kit_wa.pennant`). The Cosmic
+  star plinth (`turrets_cosmic.pad_wd`) does the same on a dark lavender deck under the violet heads.
+- **Calm, not plain, in the turret boxes.** On the Spire the boxes (45 lu to either side of a mount, 75 lu up) keep
+  the panels' tone groups in their first tone only; the windows, emblems and lamps sit outside them, on the spire's
+  left; the mount decks are one shadow ceramic with a team rim.

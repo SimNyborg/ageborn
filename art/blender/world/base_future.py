@@ -80,7 +80,7 @@ def spire_tone(p, u, v, row, col, rnd):
 
 # the team panels: one tall panel on each of the two middle drums, on the spire's left front (outside the turret
 # boxes): (z0, z1, a0, a1) in char degrees
-TEAM_PANELS = [(61.0, 123.0, -114.0, -74.0), (133.0, 191.0, -136.0, -100.0)]
+TEAM_PANELS = [(61.0, 123.0, -114.0, -74.0), (133.0, 191.0, -122.0, -86.0)]
 
 
 def build(rig, M):

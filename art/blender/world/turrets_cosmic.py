@@ -299,52 +299,65 @@ SB_OVERLAYS = {"fire": {
 SHARD = (4.0, 0.0, 27.0)
 
 
+# World wave D (the detail standard; opted in below): the star plinth a value step below the head; the dish star
+# white with its team rim and a team-dark inner rim (two tones), its mint rim lights dark studs (they still show the
+# turn); the cradle's mint glow a dark cradle; the shard (the round it fires) cel-shaded violet glass with a pale facet
+# (it glows only on the charge, `hot`); the struts star trim.
+SF_SHARD = "#8A62C2"
+SF_FACET = "#D9C8F4"
+SF_KINDS = {K.STAR: "ceramic", K.STAR_TRIM: "iron", K.VIOLET_DK: "polymer", K.VOID_LT: "iron", SF_SHARD: "glass",
+            DECK: "polymer", "team": "polymer"}
+
+
 def starfall_build(rig):
-    pad(rig, 17)
+    pad_wd(rig, 17)
     g = Geo()
     cyl(g, (0, 0, 6), (0, 0, 12), 7.0, 5.0, bevel=0.8)
     rig.part("mount", g, K.VIOLET_DK, finish="gloss")
-    # the dish (tilted up and forward) turns on its own joint
     rig.joint("gun", "head", (0, 0, 14))
     rig.joint("dish", "gun", (0, 0, 14))
     g = Geo().lathe([(0, 0), (6.0, 0.4), (13.0, 3.0), (16.0, 6.4), (15.0, 7.2), (12.0, 4.6), (5.0, 2.0), (0, 1.6)],
                     (0, 0, 12.5), (1.6, 0, 16.5), segs=28)
     rig.part("dish", g, K.STAR, finish="gloss", outline_hex=K.STAR_TRIM)
-    d = (0.371, 0.0, 0.928)                      # the dish axis
+    d = (0.371, 0.0, 0.928)
     u = (0.928, 0.0, -0.371)
     c0 = (d[0] * 7.0, 0.0, 12.5 + d[2] * 7.0)
     g = Geo()
+    gd = Geo()
     n = 28
     for i in range(n):
         a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
         p0 = (c0[0] + 15.6 * math.cos(a0) * u[0], 15.6 * math.sin(a0), c0[2] + 15.6 * math.cos(a0) * u[2])
         p1 = (c0[0] + 15.6 * math.cos(a1) * u[0], 15.6 * math.sin(a1), c0[2] + 15.6 * math.cos(a1) * u[2])
         g.capsule(p0, p1, 1.3, segs=8, rings=2)
+        q0 = (c0[0] + 13.9 * math.cos(a0) * u[0], 13.9 * math.sin(a0), c0[2] + 13.9 * math.cos(a0) * u[2] + 0.5)
+        q1 = (c0[0] + 13.9 * math.cos(a1) * u[0], 13.9 * math.sin(a1), c0[2] + 13.9 * math.cos(a1) * u[2] + 0.5)
+        gd.capsule(q0, q1, 0.6, segs=6, rings=2)
     rig.part("dish", g, team=True, outline=0.4)
+    look.team_part(rig, "dish", gd, outline=0)
     g = Geo()
-    for k in range(6):                            # rim lights (they turn with the dish)
+    for k in range(6):
         a = 2 * math.pi * k / 6
         g.sphere((c0[0] + 15.8 * math.cos(a) * u[0], 15.8 * math.sin(a) - 0.8, c0[2] + 15.8 * math.cos(a) * u[2] + 1.0),
                  1.1, cuts=2)
-    rig.part("dish", g, glow=K.MINT_CORE, outline=0.4, outline_hex=K.MINT)
+    rig.part("dish", g, K.VOID, outline=0.3)
     g = Geo().lathe([(0, 1.2), (8.0, 2.4), (9.0, 3.4), (0, 2.6)], (0, 0, 12.5), (1.6, 0, 16.5), segs=24)
-    rig.part("gun", g, glow=K.MINT, outline=0)
-    # the shard: a violet crystal floating over the cradle
+    rig.part("gun", g, K.VOID_LT, finish="gloss", outline=0.3)
     rig.joint("shard", "gun", SHARD)
     sx, sy, sz = SHARD
     g = Geo().lathe([(0, -7.0), (3.6, -2.0), (3.2, 5.0), (0, 10.0)], (sx, sy, sz - 1), (sx + 2.2, sy, sz + 5), segs=6)
-    rig.part("shard", g, glow=K.VIOLET_GLOW, outline=1.0, outline_hex=K.VIOLET)
+    rig.part("shard", g, SF_SHARD, finish="gloss", outline=0.8, outline_hex=K.VIOLET_DK)
     g = Geo().lathe([(0, -4.0), (1.4, -1.0), (1.2, 4.0), (0, 6.0)], (sx - 0.6, sy - 2.4, sz), (sx + 1.6, sy - 2.4, sz + 6),
                     segs=6)
-    rig.part("shard", g, glow=K.VIOLET_CORE, outline=0)
+    rig.part("shard", g, SF_FACET, highlight=False, outline=0)
     rig.joint("hot", "shard", SHARD, hidden=True)
     g = Geo().lathe([(0, -8.4), (4.8, -2.0), (4.4, 6.0), (0, 11.6)], (sx, sy - 0.4, sz - 1), (sx + 2.2, sy - 0.4, sz + 5),
                     segs=6)
     rig.part("hot", g, glow=K.VIOLET_CORE, outline=1.2, outline_hex=K.VIOLET_GLOW)
     g = Geo()
     for a in (-40, 40, 180):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        g.capsule((sx + 7 * c, sy + 7 * s * 0.8, 17.0), (sx + 3.4 * c, sy + 3.4 * s * 0.8, sz - 3.0), 1.1, 0.8)
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        g.capsule((sx + 7 * c, sy + 7 * s_ * 0.8, 17.0), (sx + 3.4 * c, sy + 3.4 * s_ * 0.8, sz - 3.0), 1.1, 0.8)
     rig.part("gun", g, K.STAR_TRIM, finish="metal", outline=0.5)
     glow_flash(rig, "gun", (sx + 2, sy, sz + 8), K.VIOLET_GLOW, K.VIOLET_CORE, 1.3)
     smoke_puff(rig, "gun", (sx, sy, sz + 2), 0.6)
@@ -372,16 +385,25 @@ TL_MUZ = (41.0, 0.0, 21.0)
 TL_LIGHTS = (14.0, 24.0, 33.0)
 
 
+# World wave D (the detail standard; opted in below): the star plinth a value step below the head; the violet gimbal
+# with its team band; the prism barrel star white, its constant inner glow a violet glass (cel-shaded), the collars in
+# void, the rail fins violet with their mint glow strips now pale star-white edges (a light line on the dark fins that
+# reads at game scale); the chasing lights stay the idle's life and the charge's event; the tip a small lens; the back
+# pack in team with team-dark facets (two tones).
+TL_INNER = "#6A4C9C"
+TL_KINDS = {K.VIOLET: "polymer", K.VIOLET_DK: "polymer", K.STAR: "ceramic", K.STAR_TRIM: "iron", K.VOID_LT: "iron",
+            TL_INNER: "glass", DECK: "polymer", "team": "polymer"}
+
+
 def tachyon_build(rig):
-    pad(rig, 15)
+    pad_wd(rig, 15)
     g = Geo()
-    for s in (-1, 1):
-        g.capsule((s * 7.5, 0, 6), (s * 5.0, 0, 20), 2.0, 1.4)
+    for s_ in (-1, 1):
+        g.capsule((s_ * 7.5, 0, 6), (s_ * 5.0, 0, 20), 2.0, 1.4)
     rig.part("mount", g, K.STAR_TRIM, finish="metal", outline=0.5)
     g = Geo()
     cyl(g, (0, -6, 20), (0, 6, 20), 3.4, bevel=0.5, segs=16)
     rig.part("mount", g, K.VOID_LT, finish="gloss")
-    # gimbal with a visor eye, and the prism barrel
     g = Geo().blob((0, 0, 21), (8.5, 6.5, 5.4), p=3.0)
     rig.part("head", g, K.VIOLET, finish="gloss", outline_hex=K.VIOLET_DK)
     g = Geo().blob((-1, 0, 21), (8.8, 6.8, 1.8), p=3.0)
@@ -390,31 +412,30 @@ def tachyon_build(rig):
     g = Geo().lathe([(0, 0), (4.4, 0.6), (4.0, 24.0), (2.4, 34.0), (0, 36.0)], (4, 0, 21), (40, 0, 21), segs=6)
     rig.part("gun", g, K.STAR, finish="gloss", outline_hex=K.STAR_TRIM)
     g = Geo().lathe([(0, 0), (2.2, 0.6), (2.0, 24.0), (0, 30.0)], (6, -2.6, 22.0), (38, -2.6, 22.0), segs=6)
-    rig.part("gun", g, glow="#8E6BC8", outline=0)
+    rig.part("gun", g, TL_INNER, finish="gloss", outline=0)
     g = Geo()
     for x in (12.0, 22.0):
         cyl(g, (x, 0, 21), (x + 1.4, 0, 21), 4.8, bevel=0.3, segs=6)
     rig.part("gun", g, K.VOID_LT, finish="gloss")
-    # the rail fins above and below the prism (they spread on the charge)
     for name, sgn in (("rail_t", 1), ("rail_b", -1)):
         rig.joint(name, "gun", (10.0, 0, 21.0 + 3.6 * sgn))
         pts = [(8.0, 21.0 + 3.6 * sgn), (34.0, 21.0 + 3.0 * sgn), (37.0, 21.0 + 5.2 * sgn), (30.0, 21.0 + 6.4 * sgn),
                (10.0, 21.0 + 6.4 * sgn)]
         g = Geo().slab(pts, 0.0, 2.4)
         rig.part(name, g, K.VIOLET, finish="gloss", outline_hex=K.VIOLET_DK)
-        g = Geo().capsule((12.0, -1.5, 21.0 + 5.4 * sgn), (32.0, -1.5, 21.0 + 5.2 * sgn), 0.7)
-        rig.part(name, g, glow=K.MINT, outline=0)
+        g = Geo().capsule((12.0, -1.5, 21.0 + 5.6 * sgn), (31.0, -1.5, 21.0 + 5.4 * sgn), 0.75)
+        rig.part(name, g, K.STAR, finish="gloss", outline=0)
     for i, x in enumerate(TL_LIGHTS):
         rig.joint(f"light{i}", "gun", (x, -3.2, 22.0), hidden=True)
         g = Geo().sphere((x, -3.4, 22.2), 2.0, cuts=3)
         rig.part(f"light{i}", g, glow=K.VIOLET_CORE, outline=0.6, outline_hex=K.VIOLET_GLOW)
-    g = Geo().sphere((40.5, 0, 21), 2.0, cuts=3)
-    rig.part("gun", g, glow=K.VIOLET_CORE, outline=0.6, outline_hex=K.VIOLET)
+    g = Geo().sphere((40.5, 0, 21), 1.6, cuts=3)
+    rig.part("gun", g, glow=K.VIOLET_CORE, outline=0.5, outline_hex=K.VIOLET)
     g = Geo().blob((-8, 0, 23), (5.0, 5.4, 4.6), p=3.0)
     rig.part("gun", g, team=True)
     g = Geo().lathe([(0, -3.4), (5.0, -3.2), (5.0, 3.2), (0, 3.4)], (17.0, 0, 21), (18.0, 0, 21), segs=6)
     g.lathe([(0, -1.8), (4.4, -1.6), (4.4, 1.6), (0, 1.8)], (29.0, 0, 21), (30.0, 0, 21), segs=6)
-    rig.part("gun", g, team=True, outline=0.4)
+    look.team_part(rig, "gun", g, outline=0.4)
     pod_eye(rig, "gun", (-8, 0, 23), (5.0, 5.4, 4.6), x0=-5.2, z_top=26.0, z_bot=21.4, eye_at=(-3.6, 23.9),
             rx=1.3, rz=1.7, color=K.MINT, core=K.MINT_CORE)
     glow_flash(rig, "gun", TL_MUZ, K.VIOLET_GLOW, K.VIOLET_CORE, 1.2, points=4)
@@ -459,42 +480,47 @@ def _hexrod(g, a, b, r0, r1, tip=2.0):
     g.lathe([(0, 0), (r0, 0.2), (r1, L - tip), (0, L)], a, b, segs=6)
 
 
+# World wave D (the detail standard; opted in below): the star plinth a value step below the head; the geode's lilac
+# crystal cel-shaded (gloss) with its team band and its back plate in team-dark (two tones); the crown of spikes and
+# the three barrels cel-shaded lilac glass in place of glow (the stock glowing crystal), each spike's shimmer a pale
+# facet flash (cel) on its turn; the barrels' charge the shot's event glow.
+SSP_KINDS = {CW.LILAC: "glass", CW.LILAC_DK: "glass", CW.ROCK: "stone", CW.ROCK_LT: "stone", K.STAR_TRIM: "iron",
+             DECK: "polymer", "team": "polymer"}
+
+
 def shard_build(rig):
-    pad(rig, 16)
+    pad_wd(rig, 16)
     g = Geo().blob((0, 0, 9.5), (7.0, 6.4, 3.4), p=1.8)
     rig.part("mount", g, CW.ROCK, finish="gloss", outline_hex=CW.ROCK_DK)
     g = Geo().blob((-2.0, -2.0, 11.0), (2.6, 2.4, 1.8), p=1.8)
     rig.part("mount", g, CW.ROCK_LT, outline=0.4)
-    # the geode: a lilac crystal body with a team band and a team back plate
     g = Geo().blob((0, 0, 20.0), (10.0, 9.0, 7.6), p=2.2, taper=(1.0, 0.85))
     rig.part("head", g, CW.LILAC, finish="gloss", outline_hex=CW.LILAC_DK)
     g = Geo().blob((-1.0, 0, 16.4), (10.4, 9.4, 2.6), p=2.8)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo().blob((-8.6, 0, 21.0), (3.6, 7.8, 5.6), p=3.0)
-    rig.part("head", g, team=True)
-    g = Geo().star((-3.0, -9.2, 18.0), 2.0, 0.8, 0.8, points=5)
+    look.team_part(rig, "head", g)
+    g = Geo().star((-3.0, -9.2, 18.0), 2.4, 1.0, 0.8, points=5)
     rig.part("head", g, KC.STAR_PALE, outline=0.4, outline_hex=K.STAR_TRIM)
     pod_eye(rig, "head", (0, 0, 20.0), (10.0, 9.0, 7.6), x0=3.4, z_top=26.6, z_bot=21.6, eye_at=(6.6, 24.2))
-    # the crown of crystal spikes (each shimmers in turn on its own joint)
     for i, (x, y, h, lean) in enumerate(((-4.0, 1.0, 11.0, -14.0), (0.5, 2.0, 8.5, 6.0), (-7.0, -1.5, 7.0, -30.0))):
         j = f"spike{i}"
         rig.joint(j, "head", (x, y, 25.0))
         a = math.radians(90 + lean)
         b = (x + h * math.cos(a), y, 25.0 + h * math.sin(a))
         g = Geo().lathe([(0, 0), (2.4, 0.4), (2.0, h - 2.6), (0, h)], (x, y, 24.0), b, segs=6)
-        rig.part(j, g, glow=CW.LILAC, outline=0.8, outline_hex=CW.LILAC_DK)
+        rig.part(j, g, CW.LILAC, finish="gloss", outline=0.8, outline_hex=CW.LILAC_DK)
         rig.joint(f"spark{i}", j, b, hidden=True)
-        g = Geo().lathe([(0, 0), (2.8, 0.4), (2.4, h - 2.2), (0, h + 0.6)], (x, y - 0.3, 23.8), (b[0], b[1] - 0.3, b[2] + 0.4),
-                        segs=6)
-        rig.part(f"spark{i}", g, glow=CW.LILAC_CORE, outline=0.8, outline_hex=CW.GLOW)
-    # the three crystal barrels in a triangle
+        g = Geo().lathe([(0, 0), (1.4, 0.4), (1.1, h - 2.4), (0, h - 0.6)], (x - 0.4, y - 1.6, 24.4),
+                        (b[0] - 0.4, b[1] - 1.6, b[2] - 0.4), segs=6)
+        rig.part(f"spark{i}", g, CW.LILAC_CORE, highlight=False, outline=0)
     rig.joint("gun", "head", (6, 0, 21))
     g = Geo().blob((8.0, -0.6, 21.0), (3.8, 5.6, 5.6), p=2.4)
     rig.part("gun", g, CW.ROCK, finish="gloss", outline_hex=CW.ROCK_DK)
     g = Geo()
     for y, z in SS_BARRELS:
         _hexrod(g, (9.0, -1.0 + y, 21.0 + z), (22.0, -1.0 + y, 21.0 + z), 1.9, 1.5, tip=1.8)
-    rig.part("gun", g, glow=CW.LILAC, outline=0.7, outline_hex=CW.LILAC_DK)
+    rig.part("gun", g, CW.LILAC, finish="gloss", outline=0.7, outline_hex=CW.LILAC_DK)
     g = Geo()
     cyl(g, (11.0, -1.0, 21.0), (12.6, -1.0, 21.0), 5.0, bevel=0.3, segs=16)
     rig.part("gun", g, team=True, outline=0.4)
@@ -545,11 +571,20 @@ def _ring(g, c, R, r, tilt=0.26, n=32):
         g.capsule(p0, p1, r, segs=8, rings=2)
 
 
+# World wave D (the detail standard; opted in below): the star plinth a value step below the head; the struts' mint
+# glow balls steel caps; the orb a void sphere inside a cel-shaded violet rim (the shipped glow shell) and the sleepy
+# eye; the accretion ring in team with a team-dark inner ring in place of the mint glow ring (two tones); the dust lumps
+# as shipped; the pulse the shot's event.
+EH_RIM = "#7A4FB0"
+EH_KINDS = {K.STAR_TRIM: "iron", K.STAR: "ceramic", K.VOID_DK: "glass", EH_RIM: "glass", CW.ROCK_LT: "stone",
+            DECK: "polymer", "team": "polymer"}
+
+
 def horizon_build(rig):
-    pad(rig, 17)
+    pad_wd(rig, 17)
     cx, cy, cz = EH_C
     g = Geo()
-    for k in range(3):                              # three struts curling up to cradle the orb
+    for k in range(3):
         a = math.radians(90 + 120 * k)
         x0, y0 = 11.0 * math.cos(a), 11.0 * math.sin(a) * 0.8
         g.capsule((x0, y0, 7.0), (x0 * 0.9, y0 * 0.9, 18.0), 1.8, 1.4)
@@ -559,24 +594,22 @@ def horizon_build(rig):
     for k in range(3):
         a = math.radians(90 + 120 * k)
         g.sphere((6.2 * math.cos(a), 6.2 * math.sin(a) * 0.8 - 0.6, 24.4), 1.3, cuts=2)
-    rig.part("mount", g, glow=K.MINT_CORE, outline=0.4, outline_hex=K.MINT)
-    # the orb: a void sphere with a violet rim glow and a sleepy eye
+    rig.part("mount", g, K.STAR, finish="metal", outline=0.3)
     rig.joint("gun", "head", (cx, cy, cz))
     rig.joint("orb", "gun", (cx, cy, cz))
     g = Geo().sphere((cx, cy + 2.6, cz), 9.4, cuts=4)
-    rig.part("orb", g, glow=K.VIOLET_GLOW, outline=0.8, outline_hex=K.VIOLET)
+    rig.part("orb", g, EH_RIM, finish="gloss", outline=0.8, outline_hex=K.VIOLET_DK)
     g = Geo().sphere((cx + 0.4, cy - 0.4, cz), 8.2, cuts=4)
     rig.part("orb", g, K.VOID_DK, finish="gloss", outline=0)
     pod_eye(rig, "orb", (cx + 0.4, cy - 0.4, cz), (8.2, 8.2, 8.2), x0=1.0, z_top=cz + 6.4, z_bot=cz + 0.4,
             eye_at=(cx + 3.6, cz + 3.4))
-    # the accretion ring: a team band, a mint inner ring and dust lumps (they turn with the ring)
     rig.joint("ring", "gun", (cx, cy, cz))
     g = Geo()
     _ring(g, (cx, cy, cz - 3.0), 15.0, 1.8, tilt=0.42)
     rig.part("ring", g, team=True, outline=0.5)
     g = Geo()
     _ring(g, (cx, cy, cz - 3.0), 11.6, 0.9, tilt=0.42)
-    rig.part("ring", g, glow=K.MINT, outline=0.4, outline_hex=K.VOID)
+    look.team_part(rig, "ring", g, outline=0.3)
     g = Geo()
     for k in range(5):
         a = 2 * math.pi * k / 5 + 0.3
@@ -635,3 +668,7 @@ TURRETS = [
 # are team-heavy (28-33% of the silhouette): the finish highlight at most 1.6 (COMMON lesson 1)
 LW.opt_in(TURRETS[0], ION_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], SB_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[2], SF_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[3], TL_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[4], SSP_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], EH_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)

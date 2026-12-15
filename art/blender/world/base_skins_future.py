@@ -23,6 +23,8 @@ from mathutils import Matrix, Vector
 
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KWA
+from world import look_world as LW
 from world.base_skins_kit import crystal_cluster, crystal_prism, flames
 from world.common import (BASE_YAW, ambient_lu, base_module, box, chipped_cracks, cyl, flag, platform, prop_loop, rubble,
                           topple_lu)
@@ -165,7 +167,7 @@ def build_neon(rig, M):
     rig.part("body", g, CHARCOAL)
     g = Geo()
     box(g, (SP[0], SP[1] - 0.6, 15.0), (65, 47, 1.2), p=6, cuts=2)
-    rig.part("body", g, glow=MAGENTA, outline=0)
+    rig.part("body", g, CHAR_LT, finish="metal", outline=0.3)        # (wave D: a metal coping, its glow was decoration)
 
     # the tower in three setbacks: charcoal cores, window grids on the fronts, neon on the corners
     for k, (hw, hd, z0, z1) in enumerate(SETS):
@@ -184,16 +186,22 @@ def build_neon(rig, M):
             return k < 2 and c in ((2, 3) if k == 0 else (2,)) and r >= 1
         window_grid(rig, "body", SP[0] - hw + 4, SP[0] + hw - 4, z0 + 6, z1 - 6, yf - 0.4, cols, rows, seed=11 + k, skip=skip,
                     dark_joint="darkwin")
-        # neon on the two front corners (magenta left, mint right) and along the setback ledge
-        for sx, col, core in ((-1, MAGENTA, MAGENTA_CORE), (1, MINT, MINT_CORE)):
-            neon(rig, "tube" if (k == 1 and sx > 0) else "body", [(SP[0] + sx * (hw - 1.0), yf - 1.2, z0 + 3), (SP[0] + sx * (hw - 1.0), yf - 1.2, z1 - 4)],
-                 col, core, r=1.2)
-        neon(rig, "body", [(SP[0] - hw, yf - 3.2, z1 - 1.4), (SP[0] + hw, yf - 3.2, z1 - 1.4)], MINT if k % 2 == 0 else MAGENTA,
-             MINT_CORE if k % 2 == 0 else MAGENTA_CORE, r=0.9)
-    # the dead tube (50%): the middle setback's right tube, dark
+        # (wave D) the front corners carry metal mullions and the setback ledge a lit metal lip, in place of neon tubes
+        # along every corner and ledge (decorative glow, T-R5): the neon is kept for the signs and the crown
+        g = Geo()
+        for sx in (-1, 1):
+            g.capsule((SP[0] + sx * (hw - 1.0), yf - 1.2, z0 + 3), (SP[0] + sx * (hw - 1.0), yf - 1.2, z1 - 4), 1.2, segs=8, rings=2)
+        rig.part("body", g, TRIM, finish="metal", outline=0.3)
+        g = Geo()
+        g.capsule((SP[0] - hw, yf - 3.2, z1 - 1.4), (SP[0] + hw, yf - 3.2, z1 - 1.4), 0.9, segs=8, rings=2)
+        rig.part("body", g, "#7E8796", finish="metal", outline=0)
+    # the dead sign light (50%): the lower sign panel's neon frame goes dark (wave D: the corner tubes are mullions now)
     g = Geo()
-    hw, hd, z0, z1 = SETS[1]
-    g.capsule((SP[0] + hw - 1.0, SP[1] - hd - 1.4, z0 + 3), (SP[0] + hw - 1.0, SP[1] - hd - 1.4, z1 - 4), 1.25, segs=8, rings=2)
+    x0, x1, z0, z1 = SP[0] - 13, SP[0] + 13, 34, 108
+    yf = front_y(0) - 1.8
+    for a, b in (((x0 - 1.4, z0 - 1.4), (x1 + 1.4, z0 - 1.4)), ((x1 + 1.4, z0 - 1.4), (x1 + 1.4, z1 + 1.4)),
+                 ((x1 + 1.4, z1 + 1.4), (x0 - 1.4, z1 + 1.4)), ((x0 - 1.4, z1 + 1.4), (x0 - 1.4, z0 - 1.4))):
+        g.capsule((a[0], yf - 1.6, a[1]), (b[0], yf - 1.6, b[1]), 1.15, segs=8, rings=2)
     rig.part("tubedark", g, CHAR_LT, finish="gloss", outline=0)
 
     # team sign panels on the facade, framed in neon
@@ -247,7 +255,8 @@ def build_neon(rig, M):
     # side fins at the foot (the left one is lost at 75%)
     g = Geo().slab([(SP[0] - 46, 16), (SP[0] - 70, 16), (SP[0] - 54, 80), (SP[0] - 46, 104)], SP[1], 5)
     rig.part("fin", g, CHAR_LT, finish="metal")
-    neon(rig, "fin", [(SP[0] - 68, SP[1] - 3, 18), (SP[0] - 53, SP[1] - 3, 78)], MAGENTA, MAGENTA_CORE, r=0.8)
+    g = Geo().capsule((SP[0] - 68, SP[1] - 3, 18), (SP[0] - 53, SP[1] - 3, 78), 0.8, segs=8, rings=2)
+    rig.part("fin", g, TRIM, finish="metal", outline=0)
     g = Geo().slab([(SP[0] + 46, 16), (SP[0] + 62, 16), (SP[0] + 50, 70), (SP[0] + 46, 96)], SP[1] + 6, 5)
     rig.part("body", g, CHAR_LT, finish="metal")
 
@@ -468,7 +477,7 @@ def facet_prism(rig, joint, base, tip, r, colors, facets=6, twist=0.0, tip_len=0
         p0 = tuple(base[i] + d[i] * L * 0.1 for i in range(3))
         p1 = tuple(base[i] + d[i] * L * 0.66 for i in range(3))
         g3 = Geo().capsule((p0[0] - r * 0.3, p0[1] - r * 0.86, p0[2]), (p1[0] - r * 0.28, p1[1] - r * 0.8, p1[2]), r * 0.12, r * 0.08, segs=6, rings=1)
-        rig.part(joint, g3, glow=glow, outline=0)
+        rig.part(joint, g3, glow, highlight=False, outline=0)        # (wave D: a lit facet, cel-shaded; it glowed)
 
 
 def crystal_slab(rig, joint, m, r=(24.0, 18.0), t=6.0, seed=0):
@@ -613,23 +622,23 @@ def build_crystal(rig, M):
     g, gl = Geo(), Geo()
     crystal_cluster(g, gl, (CS[0] - 44, CS[1] - 12, 40), [(112, 14, 74, 11.0), (138, 22, 46, 8.0), (94, 28, 40, 7.0)], seed=11)
     rig.part("sideL", g, CRYSTAL_MID, finish="gloss", outline_hex=VIOLET)
-    rig.part("sideL", gl, glow=GLOW_V, outline=0)
+    rig.part("sideL", gl, GLOW_V, highlight=False, outline=0)
     g, gl = Geo(), Geo()
     crystal_cluster(g, gl, (CS[0] + 38, CS[1] - 12, 26), [(68, 16, 62, 10.0), (46, 24, 38, 7.0), (88, 30, 34, 6.4)], seed=12)
     rig.part("sideR", g, CRYSTAL_MID, finish="gloss", outline_hex=VIOLET)
-    rig.part("sideR", gl, glow=GLOW_V, outline=0)
+    rig.part("sideR", gl, GLOW_V, highlight=False, outline=0)
     g, gl = Geo(), Geo()
     crystal_cluster(g, gl, (CS[0] - 22, CS[1] - 40, 6), [(96, 30, 30, 6.0), (70, 36, 20, 4.6), (124, 34, 18, 4.2)], seed=13)
     crystal_cluster(g, gl, (CS[0] - 62, CS[1] - 22, 14), [(118, 26, 26, 5.4), (92, 34, 16, 4.0)], seed=14)
     rig.part("body", g, CRYSTAL_DK, finish="gloss", outline_hex=VIOLET)
-    rig.part("body", gl, glow=GLOW_V, outline=0)
+    rig.part("body", gl, GLOW_V, highlight=False, outline=0)
     # violet veins in the rock
     g = Geo()
     for pts in (((CS[0] - 30, CS[1] - 46, 6), (CS[0] - 16, CS[1] - 46, 22), (CS[0] - 6, CS[1] - 46, 30)),
                 ((CS[0] + 30, CS[1] - 34, 4), (CS[0] + 24, CS[1] - 36, 18))):
         for a, b in zip(pts, pts[1:]):
             g.capsule(a, b, 1.2, 0.8, segs=6, rings=1)
-    rig.part("body", g, glow="#B9A2EE", outline=0)
+    rig.part("body", g, VIOLET_DK, highlight=False, outline=0)        # (wave D: dark veins in the rock; they glowed)
 
     # the crystal shards orbiting the tip: a `prop` loop (round 3), one joint per shard under root
     for k in range(SHARD_N):
@@ -1190,3 +1199,13 @@ BIO_DOME_ARCOLOGY = base_module(
 )
 
 SKINS = [MIDNIGHT_NEON, CRYSTAL_SPIRE, BIO_DOME_ARCOLOGY]
+
+# world wave D (the detail standard; look_world.opt_in): each skin with the age bases' light structure (a lit top, a
+# dark core shadow) and one targeted fix (above): Midnight Neon keeps its neon on the signs and the crown only (the
+# corner and ledge tubes are metal), Crystal Spire's lit facet strips and veins are cel-shaded facets (they glowed);
+# the large surfaces take no material kind (at 1.025 px/lu drawn 1.79x a breakup turns to grain), the small metal parts
+# take theirs
+SKIN_SHADE = dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76)
+LW.opt_in(MIDNIGHT_NEON, {TRIM: "iron", "#7E8796": "iron", GLASS: "glass"}, highlight=1.6, shade=SKIN_SHADE)
+LW.opt_in(CRYSTAL_SPIRE, {"#8E97A4": "iron"}, highlight=1.6, shade=SKIN_SHADE)
+LW.opt_in(BIO_DOME_ARCOLOGY, {}, highlight=1.6, shade=SKIN_SHADE)
