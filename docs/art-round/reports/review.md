@@ -108,6 +108,16 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     once boarded, the `*_after` side (a2231fa) kept as a non-HD baseline on these seeds for Track HD's review; boards
     `S/review/j5/boards-i3/`; Customize `S/review/j5/screens/`; look_world `S/review/j5/metrics/lw_wc.json`; scores `S/review/j5/scores/scoresc.py`.
     `j5/bin/run-cap2.sh SCEN NAMES after[:tag],before[:tag] [OUT]` captures under any tag.
+- **Job 6** (brief `docs/art-round/review-6.md`: RUNTIME's job 4, then the live game under the merged signature work,
+  then the world HD tier) started 2026-12-15 09:15 UTC by a new REVIEW agent. Branch `review` = `main-ipy06f` d41d203
+  (fast-forward; SIG-ART's aimData fix 722912f is in it). Before = live `main` 19bc466: `S/wt-review-before` was moved
+  from 9183c2c to 19bc466 (detached) and given the after tree's probe page, so both trees capture with the same page.
+  - Scratch `S/review/j6/`: `bin/` (`build.sh TREE NAME`, `serve.sh start NAME:PORT`/`stop NAME` for the production
+    builds, `frames6.mjs` = RUNTIME's runner frozen, `accept7.py` my own countdown and Auto table, `auto7.mjs` the
+    Auto verdict scenarios, `hudcards.mjs` = RUNTIME's, `gen_scen_j6.py` -> `scen-j6.json`, `run-cap6.sh`,
+    `pairdiff.py` the frame pairs, `sheetcmp.py` the sheets' live clips, `chunks.py` the initial load, `legion7.mjs`
+    the Legion's requests; `chain*.sh` the batches), `runs/`, `frames/`, `boards/`, `metrics/`, `shots/`, `logs/`.
+  - Builds: `S/review/j6/dist-after` (d41d203) and `dist-live` (19bc466), art and audio linked to each tree.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -1877,3 +1887,21 @@ pass inside the contracts would not reach 3.5. The levers that would are outside
 - the far and mid strips of Viaduct Gorge, Zeppelin Docks and Monsoon River: about +0.02.
 
 Counts: 37 items scored, 0 under 3; the wave 3.07 -> 3.44; asks: 2 S2, 3 nits.
+
+## Job 6: RUNTIME's job 4, the live game under the merged signature work, the world HD tier
+
+Brief: `docs/art-round/review-6.md`. Under review: `main-ipy06f` d41d203 (= c05a3fd plus SIG-ART's aimData test fix
+722912f; no `src` or `public` difference between them), against live `main` 19bc466 (released 2026-12-15). Scratch
+`S/review/j6/`. This section grows with each item.
+
+### 1. RUNTIME's job 4 (2d60067)
+
+(in progress)
+
+### 2. The live game under the merged signature work
+
+(in progress)
+
+### 3. The world HD tier
+
+(waits for Track HD)
