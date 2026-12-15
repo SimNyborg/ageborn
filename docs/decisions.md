@@ -2720,3 +2720,7 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   `contentFor({ signatures: n })` when the live content has none, never skipping the sheet. The live game never loads
   the Legion's sheets or still (the provider's `unitSheets: 'match'` loads only the decks' units); only its manifest
   row (0.36 KB gzip) and its Bronze damage-bundle entry (4.0 KB gzip) reach live players.
+- **The orchestrator's decisions (2026-12-15).** The Woolly Tuskback's pixel-check exception above is approved by the
+  orchestrator 2026-12-15. The Legion's 4 KB entry in the Bronze damage bundle stays: players see nothing new, and
+  REVIEW checks the live bytes in its job 6. Whether the view plays the `glance_<role>` shudders under its glance
+  effect is SIG-VIEW's call, from its boards.
