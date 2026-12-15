@@ -28,7 +28,7 @@ export function GateArch(p: { banner: string | null; open: boolean }) {
         <path d="M40 40H74M146 40H180M40 50H70M150 50H180M56 30V40M164 30V40" stroke={shadow} stroke-width="1.6" />
         <path d="M34 32H186" stroke="#babec2" stroke-width="2" stroke-linecap="round" />
         {/* the arch's opening and the portcullis */}
-        <path d="M84 74V58C84 47 95 40 110 40C125 40 136 47 136 58V74Z" fill="#241d36" />
+        <path d="M84 74V58C84 47 95 40 110 40C125 40 136 47 136 58V74Z" fill="#1f2530" />
         <g class="road-arch__gate">
           <path d="M88 44V74M96 41V74M104 40V74M112 40V74M120 41V74M128 44V74M84 52H136M84 62H136" stroke="#5d4717" stroke-width="2.6" />
           <path d="M88 44V74M96 41V74M104 40V74M112 40V74M120 41V74M128 44V74" stroke="#c9a227" stroke-width="1.2" />
