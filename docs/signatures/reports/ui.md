@@ -53,8 +53,9 @@ preview keys `ageborn.sig1/ageborn.save.A` and `ageborn.sig1/ageborn.eventlog` w
   drops' overlay modules and they never reach the boot bundle. A card without a `signature` or a formation role (every
   live card) has no chips.
 - `src/ui/components/KeywordChip.tsx`, `keywordChip.css`: the family's glyph (`src/core/keywordGlyphs.ts`, SIG-VIEW's)
-  on an indigo disc with the class badge's ink rim and highlight, the family's name and a small gold "i"; the "Forms:
-  Shield Wall · Phalanx" chip with a two-shield mark. Each is a button (28 px, a 44 px target) that opens its one-line
+  on a charcoal disc with the class badge's ink rim and highlight and a bone ring, the family's name and a small "i",
+  on the frame's neutral slate (a keyword has no colour meaning; rule 23 rules out the indigo of the first cut); the
+  "Forms: Shield Wall · Phalanx" chip with a two-shield mark. Each is a button (28 px, a 48 px target) that opens its one-line
   rule in a popover with an arrow (ui-plan 3.6), closed by a tap anywhere, Escape or a scroll; pressed on pointerdown;
   Reduce motion fades the popover instead of popping it. In tips that take no input they are plain labels.
 - **Card detail:** the chips lead the details column (see task 3).

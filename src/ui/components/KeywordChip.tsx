@@ -2,7 +2,7 @@
  * The keyword chips of a card's signature (DESIGN A18.17.9, queue items 51 and 52):
  *
  * - **The keyword chip:** the family's glyph (`core/keywordGlyphs.ts`, drawn in the class-icon style: a cream glyph with
- *   an ink outline and gold accents) on an indigo disc, and the family's name. It sits next to the class chip.
+ *   an ink outline and gold accents) on a charcoal disc, and the family's name. It sits next to the class chip.
  * - **The formation chip:** "Forms: Shield Wall" on a card whose role joins a formation (A18.17.5).
  * - **Tap for the rule.** Both are buttons: a tap opens the one-line rule (`kw.<family>.rule`, `formation.<kind>.rule`)
  *   in a small popover anchored to the chip, with an arrow (ui-plan 3.6 "Popovers"); a tap anywhere, Escape or a
@@ -60,7 +60,7 @@ export function FormationMark(p: { size?: number }) {
   );
 }
 
-/** The keyword badge: an indigo disc with an ink rim, a top highlight and the glyph (the class badge's twin). */
+/** The keyword badge: a charcoal disc with an ink rim, a bone ring, a top highlight and the glyph (the class badge's twin). */
 export function KeywordBadge(p: { family?: SignatureFamily; formation?: boolean; size?: number; class?: string }) {
   const s = p.size ?? 22;
   const inner = Math.round(s * 0.78);

@@ -2785,8 +2785,10 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   "Forms: ..." chip open the right column, directly under the header's class chip, followed by the one-line card text
   and the "Strong:" and "Weak:" lines above the matrix's Strong vs / Weak vs rows. The card text shows there once (the
   lower description is left out for a card with a signature).
-- **Indigo is the signatures' colour.** The badge disc and chip are indigo with the class badge's ink rim and highlight
-  (VIEW's glyph board uses the same muted violet): no class, rarity, team or action colour means "keyword".
+- **The chips are neutral slate; the glyph carries the keyword.** A keyword has no colour meaning, so the chip is the
+  frame's slate (U5: slate = neutral) with the frame's edge, and the badge is a charcoal disc with the class badge's ink
+  rim, highlight and a bone ring, holding the family's cream glyph. A first cut in indigo broke rule 23 (no indigo or
+  violet buttons or backgrounds; the Aeon tier and Epic own those) and was changed before any merge.
 - **A chip is a button with an "i".** A tap opens the one-line rule in a popover anchored to the chip (ui-plan 3.6: an
   arrow, 280 px at most, never over the chip); a tap anywhere, Escape or a scroll closes it. In tips that take no input
   (the card tip, the tray's tip) the chips are plain labels.

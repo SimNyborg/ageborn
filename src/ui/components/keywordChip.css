@@ -1,16 +1,21 @@
-/* The keyword chips (DESIGN A18.17.9, queue items 51 and 52): the family's glyph on an indigo disc and its name, next to
-   the class chip; "Forms: Shield Wall" for a formation role. Both open their one-line rule on a tap. Indigo is the
-   signatures' own colour: it is no class, rarity, team or action colour (ui-plan 3.2). */
+/* The keyword chips (DESIGN A18.17.9, queue items 51 and 52): the family's glyph on a charcoal disc and its name, next
+   to the class chip; "Forms: Shield Wall" for a formation role. Both open their one-line rule on a tap. A keyword has
+   no colour meaning, so the chip is the frame's neutral slate (U5: slate = neutral) and the glyph carries it: no class,
+   rarity, team, tier or action colour, and no indigo or violet (rule 23; the Aeon tier and Epic own those). */
 
 :root {
-  --kw-main: #4b4478;
-  --kw-light: #6a62a3;
-  --kw-dark: #221d42;
-  --kw-edge: #7b70c0;
-  --kw-gold: #f2c14e;
+  --kw-disc-light: #5a554d;
+  --kw-disc: #37332e;
+  --kw-disc-dark: #1f1c19;
+  --kw-ring: rgba(255, 248, 232, 0.3);
+  --kw-face-top: var(--ui-surface-3);
+  --kw-face-bottom: var(--ui-surface-2);
+  --kw-edge: var(--ui-edge);
+  --kw-lit: var(--ui-text-2);
 }
 
-/* The badge: the class badge's twin (a cel-shaded disc, an ink rim and a top highlight), in indigo. */
+/* The badge: the class badge's twin (a cel-shaded disc, an ink rim and a top highlight), in charcoal with a bone ring,
+   so a keyword's disc never reads as a class colour. */
 .ui-kw-badge {
   position: relative;
   display: inline-grid;
@@ -20,10 +25,11 @@
   border: 2px solid #1b1330;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse 40% 22% at 50% 14%, rgba(255, 255, 255, 0.42), transparent 100%),
-    linear-gradient(170deg, var(--kw-light) 0%, var(--kw-main) 48%, var(--kw-dark) 100%);
+    radial-gradient(ellipse 40% 22% at 50% 14%, rgba(255, 255, 255, 0.34), transparent 100%),
+    linear-gradient(170deg, var(--kw-disc-light) 0%, var(--kw-disc) 48%, var(--kw-disc-dark) 100%);
   box-shadow:
     0 2px 0 #1b1330,
+    inset 0 0 0 1px var(--kw-ring),
     inset 0 -2px 0 rgba(0, 0, 0, 0.25);
   line-height: 0;
   vertical-align: middle;
@@ -43,9 +49,9 @@
   height: 28px;
   margin: 0;
   padding: 0 7px 0 3px;
-  border: 1px solid color-mix(in srgb, var(--kw-edge) 75%, #6b7890);
+  border: 1px solid var(--kw-edge);
   border-radius: 999px;
-  background: linear-gradient(180deg, #363163, #241f45);
+  background: linear-gradient(180deg, var(--kw-face-top), var(--kw-face-bottom));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 2px 0 rgba(10, 8, 24, 0.55);
@@ -62,10 +68,10 @@
     box-shadow var(--ui-dur-micro) var(--ui-ease-out),
     border-color var(--ui-dur-micro) var(--ui-ease-out);
 }
-/* a 44 px target around the 28 px pill (U5: targets of 44 px at least), invisible */
+/* a 48 px target around the 28 px pill (rule 5: targets of 48 px), invisible; 2 px apart from a neighbour's */
 .ui-kw-chip::before {
   position: absolute;
-  inset: -8px -3px;
+  inset: -10px -3px;
   content: '';
 }
 .ui-kw-chip--sm {
@@ -89,16 +95,11 @@
 }
 .ui-kw-chip__info {
   flex: none;
-  color: var(--kw-gold);
-  opacity: 0.9;
-}
-.ui-kw-chip--formation {
-  border-color: color-mix(in srgb, #64b5a6 70%, #6b7890);
-  background: linear-gradient(180deg, #2b3d52, #1d2a3a);
+  color: var(--kw-lit);
 }
 @media (hover: hover) {
   .ui-kw-chip:not(.is-still):hover {
-    border-color: var(--kw-gold);
+    border-color: var(--kw-lit);
     transform: translateY(-1px);
   }
 }
@@ -110,10 +111,10 @@
   transition-timing-function: var(--ui-ease-out);
 }
 .ui-kw-chip.is-open {
-  border-color: var(--kw-gold);
+  border-color: var(--ui-text);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 2px color-mix(in srgb, var(--kw-gold) 35%, transparent);
+    0 0 0 2px color-mix(in srgb, var(--ui-text) 30%, transparent);
 }
 .ui-kw-chip:focus-visible {
   outline: 3px solid #fff;
@@ -137,7 +138,7 @@
   padding: 9px 12px 11px;
   border: 2px solid #1b1330;
   border-radius: 12px;
-  background: linear-gradient(180deg, #38326a, #221d42);
+  background: linear-gradient(180deg, var(--ui-surface-3), var(--ui-surface-2));
   box-shadow:
     0 4px 0 #1b1330,
     var(--ui-e3);
@@ -158,7 +159,7 @@
   width: 12px;
   height: 12px;
   border: 2px solid #1b1330;
-  background: #38326a;
+  background: var(--ui-surface-3);
   content: '';
   transform: rotate(45deg);
 }
@@ -171,7 +172,7 @@
   bottom: -8px;
   border-top: 0;
   border-left: 0;
-  background: #221d42;
+  background: var(--ui-surface-2);
 }
 .ui-kw-pop__title {
   display: flex;
@@ -184,7 +185,7 @@
 }
 .ui-kw-pop__text {
   margin: 0;
-  color: #ded8f5;
+  color: var(--ui-text-2);
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
