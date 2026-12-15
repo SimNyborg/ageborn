@@ -2789,6 +2789,11 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - A shell is exempt. SIM M3 names it only while it closes or stands closed, so it shows at its lock and goes with
     its break.
   - Each legionary keeps its last role for the break, because the formation is gone by then.
+- **A formation needs two troops, in the view as in the sim's formation pass.** SIM M3 names a shell by the
+  legionaries still shut, so as a squad opens one by one, the last one is named alone. A `formed` list of one ends
+  the formation it overlaps and starts none, so the shell's glyph and band go with its first break and do not hop
+  onto the last man. A legionary still shut after that keeps his place, row and role until he opens, and then plays
+  his own break.
 - **One glyph for a line of one kind.** Two formations of one kind and side whose bands come within 30 lu show one
   glyph, over the frontmost, and both bands. A Bronze line of a Shield Bearer and a Hoplite, each with its Phalangite,
   is two Phalanxes to the sim and one line to the eye.

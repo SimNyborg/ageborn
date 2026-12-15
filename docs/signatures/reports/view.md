@@ -20,18 +20,17 @@ Brief: the SIG-VIEW section of `docs/signatures/jobs-2.md`. Scratch and evidence
   - The smaller, muted number (90e9341).
   - The dev page, kept out of the production bundle (see "The dev page in the production build").
 - **Task 5, real battles, on SIM M1:** done. The dev page runs the real sim on `contentFor({ signatures: 1 })`, with
-  troops placed by the sim's debug spawn (`r.*` scenes). Eight findings are fixed, and one (the Cover troops' stance
+  troops placed by the sim's debug spawn (`r.*` scenes). Ten findings are fixed, and one (the Cover troops' stance
   rate) was judged and left as it is; see "Real battles" below.
-  - The Legion under SIM M3's events is fixed ahead of M3 (read on `sig-simb`).
-  - M2's raider, War Cry statuses and aim checks emit no new events, so the scripted scenes and the mapper already
-    cover them.
+  - M2 and M3 ran ahead of their merge, on a preview tree (`sig` and `sig-simb` merged onto sig-view, no ref
+    changed): the Legion's shell under M3's real events, and the raider, the Brigand's plunder and the War Cry under
+    M2's. Two findings came from it (11 and 12).
 - **The Legion's `glance_<role>` (SIG-ART's input 2):** kept on; see "The Legion's glance shudder".
 - **G9:** within budget, +0.20 ms (1280 × 720) and +0.15 ms (844 × 390) on a clean round; see "G9 (job 2)".
 - **G10:** the real-battle boards and frame strips below (both viewports; High, Lite and Reduce motion on the key
   scenes), on top of job 1's boards of the scripted scenes.
-- **Waiting on:** SIM M2 (`sig`) and M3 (`sig-simb`) in main-ipy06f, for the raider, the War Cry's statuses, the
-  aim checks and the testudo in real battles; AUDIO's sound ids (A13 stand-ins until then); POLISH's font change in
-  `numbers.ts` (merge when it lands).
+- **Waiting on:** SIM M2 (`sig`) and M3 (`sig-simb`) in main-ipy06f, for a last look at real battles on the merged
+  sim; AUDIO's sound ids (A13 stand-ins until then); POLISH's font change in `numbers.ts` (merge when it lands).
 
 ### The dev page in the production build
 
@@ -65,7 +64,7 @@ drop-1 events and `anims()` each unit's base clip changes. The same scenes also 
 | `r.charge`, `r.chariot`, `r.knight` | Tuskbacks, War Chariots and Destrier Knights run up and charge (the Wedge; Footmen and pikes in Medieval) |
 | `r.hard`, `r.shatter` | a Woolly Rhino under slings and boulders; Flailmen against Footmen's shields |
 | `r.shove`, `r.pack`, `r.aim`, `r.warcry` | Bonkers shoving; a Pack; Belly Bowmen aiming; the Elk Chieftain's War Cry |
-| `r.raid`, `r.legion` | the raider and the Legion, for SIM M2 and M3 |
+| `r.raid`, `r.brigand`, `r.legion` | the Torch Runner and the Brigand (raid and plunder, SIM M2), and the Legion (SIM M3) |
 | `r.stone`, `r.bronze` | a crowded lane with every family of the age at once |
 
 **What the real battles showed, and the fixes** (the first two from reading M1's formation pass, the rest from the
@@ -108,6 +107,26 @@ headless runs and the boards):
     of the drop), the aim (the sight line and the reticle for the whole wind-up), the War Cry's ring, the shatter's
     shards, the formation glyphs at 17 px over the front member. The clink is deliberately dull (it replaces the
     contact spark) and the smaller grey number carries it.
+
+**M2 and M3 ahead of their merge.** Neither had reached main-ipy06f, so a preview tree was put together: `sig` (M2,
+89e0301) and `sig-simb` (M3, 645f555) were merged onto sig-view with `git merge-tree`, which changes no ref, and
+exported to `S/sig-view/job2/m23tree` with this worktree's overlay. Its real scenes ran headless (`m23.mts`,
+`m23b.mts`) and on the dev page. Neither milestone touches `src/render`.
+
+11. M3 opens a squad one by one and names the legionaries still shut. In `r.legion`, three open at contact (tick
+    124): `formed { testudo, ids: [4] }` names the last one alone, and `unformed` lets the three go. The last one
+    opens 13 ticks (650 ms) later. The view kept a one-troop "shell": its glyph and band hopped onto the last
+    legionary. Had the formation ended instead, the last one would have dropped his pose and gather while still
+    shut. Now:
+    - a formation needs two troops: a list of one ends the formation it overlaps, as `unformed` would, and starts
+      none;
+    - a legionary still shut keeps his place, row and role (`hold_<role>`) until he opens, with his own
+      `break_<role>` (beda9d9).
+12. In `r.raid`, the Bonker walked in front of the slingers and stopped the Torch Runner before it passed any
+    shooter, because a melee troop stops a raider. The scene now has no melee foe. On M2 the runner passes three
+    shooters (`raidPast` at ticks 53, 55 and 64) and hits the base. Plunder belongs to the Brigand (3 gold a base
+    hit), so a Medieval scene, `r.brigand`, was added. On M2 the Brigand passes two Longbowmen (ticks 60 and 63) and
+    plunders 19 times from tick 240 (beda9d9).
 
 **The Legion's glance shudder (`glance_<role>`, SIG-ART's input 2): kept on.** The A/B frame strips
 (`S/sig-view/job2/seq/ab-shudder-desktop.png`; top on, bottom off; 33 ms a frame) show the scutum jolting for three
@@ -155,6 +174,9 @@ All under `S/sig-view/job2/` (S = `/tmp/claude-0/s/448263306536/scratchpad`).
   `seq/ab-shudder-desktop.png`.
 - **An app battle with the HUD** (`?dev=1&sig=1&quick=short&autopilot=1`, phone): `app/`, board `board-app-phone.png`.
 - **G9:** `g9-job2-run1.log` and `g9-job2-run1.json`.
+- **The M2+M3 preview** (the scratch tree `m23tree`): boards `boards-m23/board-<scene>-<phone|desktop>[-zoom].png`
+  (`r.legion`, `r.raid`, `r.brigand`, `r.warcry`; High and Reduce motion; shots and logs in `m23/`), frame strips
+  `seq-m23/` (the squad opening one by one, the Brigand's pass and plunder), headless `m23.mts` and `m23b.mts`.
 - **Tools:** `probe2.mjs` (pass 1 logs, pass 2 shots), `seqreal.mjs`, `appshot.mjs`, `boards2.py`, `headless.mts` (the
   real scenes without a browser), `charges.mts` (the charge scenes' charge and Wedge ticks, headless),
   `build-check.mjs` (the bundle proof, `build-sigfx.log`, `build-sigfx2.log`), batches `batch1.sh` to `batch3.sh`
@@ -174,7 +196,9 @@ All under `S/sig-view/job2/` (S = `/tmp/claude-0/s/448263306536/scratchpad`).
 - `5e756d1`: a Wedge's chargers carry no pips of their own; one glyph for a line of one kind.
 - `584077e`: no charging pip blinks before a Wedge's glyph, or while it lingers.
 - `7fc654c`: a charge that ran in a shown Wedge gets no pip for the rest of it.
-- This report and `docs/decisions.md`: the commit after these.
+- `9cac4ce`: this report and `docs/decisions.md`.
+- `beda9d9`: a squad that opens one by one under SIM M3; the raid scenes pass their shooters (the M2 preview).
+- The report's update: the commit after these.
 
 ## Job 1 (2026-12-08)
 
