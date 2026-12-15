@@ -5,13 +5,14 @@ Brief: `docs/signatures/ui-1.md` (and `jobs-2.md`, "SIG-AI, SIG-GATES and SIG-UI
 
 ## State (keep current)
 
-- **Task 1, the dev switch `?dev=1&sig=1`:** done (8b29dfd), then made dev-build only (see below, the commit after
-  8b29dfd on `sig-ui`).
-- **Task 2, the keyword chip:** in progress (chip, rule popover, card tip, Collection line and filter written; tests
-  written; the tray's tip waits for the orchestrator's approval of the `src/ui/hud/Tray.tsx` diff).
-- **Task 3, the card detail lines:** in progress (the signature block; screenshots next).
-- **Task 4, the Info preview:** designed (below), not built.
-- **Task 5, the captions:** not started.
+- **Task 1, the dev switch `?dev=1&sig=1`:** done (8b29dfd), dev-build only since 4e0485c (merged by the orchestrator
+  after its own build check).
+- **Task 2, the keyword chip:** built and unit-tested: the card detail, the Card Album (each troop's keyword and a
+  Keyword filter), the card tip, and the tray's long-press tip (`Tray.tsx`, the orchestrator's approval of 2026-12-15).
+- **Task 3, the card detail lines:** built and unit-tested (the signature block).
+- **Task 4, the Info preview:** built and unit-tested (the `signature` move, every family's beat, Reduce motion).
+- **Task 5, the captions:** built and unit-tested (five first-seen captions, wired in the battle).
+- **Screenshots:** see Evidence (each batch through `S/bin/capture.sh SIGU`).
 
 ## Task 1: the dev switch
 
@@ -44,21 +45,95 @@ Smoke in Chromium on the dev server (8b29dfd): `?dev=1&game=1` live hash 7261ed9
 `?dev=1&sig=1` hash bf98ade1, 62 units with a signature, the Legion present, meta bound to the drop's content, the
 preview keys `ageborn.sig1/ageborn.save.A` and `ageborn.sig1/ageborn.eventlog` written next to the live ones.
 
-## Task 2 and 3: the chips and the card detail (in progress)
+## Task 2: the keyword chips
 
-- `src/ui/components/keyword.ts` (pure): a card's family and the formations its role joins in this content; the string
-  keys and the role table mirror `src/content/raw/signatures/keys.ts` (a test proves it), so the UI imports nothing from
-  the drops' overlay modules and they never reach the boot bundle.
-- `src/ui/components/KeywordChip.tsx` and `keywordChip.css`: the glyph (from `src/core/keywordGlyphs.ts`) on an indigo
-  disc, the family name and a small "i"; a tap opens the one-line rule in a popover with an arrow (ui-plan 3.6), closed
-  by a tap anywhere, Escape or a scroll; the "Forms: Shield Wall" chip; still labels for tips. Indigo is the
-  signatures' own colour (no class, rarity, team or action colour).
-- Card detail: the header's subtitle has no room at 844 px for two more chips (it would clip), so the chips lead the
-  details column, right under the header's class chip, followed by the one-line card text (`descKey`) and the
-  "Strong:" and "Weak:" lines, above the matrix's Strong vs / Weak vs rows.
-- Card Album: each troop's keyword under its tile; a Keyword section in the Filters sheet; the card tip shows the chips.
+- `src/ui/components/keyword.ts` (pure): a card's family and the formations its role joins in this content (only
+  those the content switches on: drop 1 has the Shield Wall, the Phalanx, the Wedge and the Pack); the string keys and
+  the role table mirror `src/content/raw/signatures/keys.ts` (a test proves it), so the UI imports nothing from the
+  drops' overlay modules and they never reach the boot bundle. A card without a `signature` or a formation role (every
+  live card) has no chips.
+- `src/ui/components/KeywordChip.tsx`, `keywordChip.css`: the family's glyph (`src/core/keywordGlyphs.ts`, SIG-VIEW's)
+  on an indigo disc with the class badge's ink rim and highlight, the family's name and a small gold "i"; the "Forms:
+  Shield Wall · Phalanx" chip with a two-shield mark. Each is a button (28 px, a 44 px target) that opens its one-line
+  rule in a popover with an arrow (ui-plan 3.6), closed by a tap anywhere, Escape or a scroll; pressed on pointerdown;
+  Reduce motion fades the popover instead of popping it. In tips that take no input they are plain labels.
+- **Card detail:** the chips lead the details column (see task 3).
+- **Card Album:** each troop's keyword (badge and name) under its class word; a Keyword section in the Filters sheet
+  (the families of the content in card order, with "All keywords"); the filter count includes it; the card tip (hover,
+  long-press) shows the chips beside the class chip. Live content: no keyword line and no Keyword section.
+- **The tray's long-press tip** (`src/ui/hud/Tray.tsx`, approved diff, `docs/requests/sig-ui-tray-keyword-chip.md`):
+  the chips as still labels under the class line, wrapping inside the 232 px tip.
+- Tests: `src/ui/components/test/keywordChip.test.tsx`, `src/ui/screens/cardDetail/test/signatures.test.tsx` (the album
+  part), `src/ui/hud/test/trayKeywords.test.tsx` (the live tip has no `hud-info-kw`; the drop-1 tip shows the chips).
+
+## Task 3: the card detail
+
+At 844 px the header's subtitle (class, age and rarity beside the title and the wallet) has no room for two more chips
+without clipping, so the signature block leads the details column, directly under the header's class chip:
+
+1. the keyword chip and the "Forms: ..." chip;
+2. the one-line card text (`descKey`, which drop-1 content points at `card.<id>.sig.desc`), in the body text colour;
+3. "Strong:" (green, ▲ bar) and "Weak:" (red, ▼ bar) with the card's `strong` and `weak` lines;
+
+then the matrix's Strong vs / Weak vs rows as before. The lower description is left out for such a card (the text shows
+once). Live cards keep today's column exactly.
+
+## Task 4: the Info preview's signature beat
+
+`ShowcaseMove` gains `signature` (the pre-approved contract line, in the same commit as its uses). A troop with a beat
+plays it right after the idle (walk, idle, **signature**, attacks, specials, hit, KO); a tap on the caption reaches it
+too. `src/render/showcase/signature.ts` scripts the beats from the card's own fields (no card ids):
+
+| Family | The beat (A18.17.9) |
+|---|---|
+| Momentum | the hero comes again from the left, builds its run-up at its march pace, charges (`charged`: the burst, the trail, the pip, the charge pose or lean; half again as fast), the charge swing (`attackStarted.charge`), double blow and a knockback that slides the dummy back; a second charger beside it forms the **Wedge** while they charge |
+| Cover | the dummy steps off; a friendly dummy stands behind the shield; three straight shots of the age's marksman glance off the shield (`glanced` with the hit in one batch: no body spark), the cover arc over the dummy behind it; then the **Shield Wall** with a second shield |
+| Hardened | three small hits clink off (the clink and its tink, no flinch), then it answers with a blow |
+| Shatter | the age's shield troop marches in with its shield up; one blow shatters it (shards in its material) |
+| Shove | three swings at its real rhythm; the third (`attackStarted.shove`) shoves: dust, and the dummy slides back |
+| Aimed Shot | the long aim (the sight line, the reticle, the aim tone), then the shot |
+| Raider | a shooter stands where the dummy stood and the dummy waits further on; the raider runs past the shooter (`raidPast`: the duck-and-weave and the trail) and the melee dummy stops it |
+| War Cry | two allies take their places; the cry (`abilityUsed`) with its boons in one batch: the ring, the horn, tune or fanfare, and the allies flash |
+| Testudo | shots come in; the Legion locks (the ripple from the front), closed (`formed` testudo: the shell's glyph and band); the shots glance off the shell (some stick); the dummy walks up and the shell opens at contact; the legionaries strike |
+| A formation role alone | the Phalanx (a shield before a Spear Hunter, or a spear behind a Bonker), the Pack (three beasts): `formed`, the set poses, the band and the glyph, held, then `unformed` |
+
+- **Everything is VIEW's and ART's own.** The beats emit the battle's event shapes and run through the battle's event
+  mapper; for content with signatures the stage hosts the battle's `SignatureOverlay` over the mapper's signature state
+  (the trail, the sight line, the reticle, the poses, the pips, the bands and glyphs, the raider's weave, the shell's
+  roles and gather), with the clips' fallbacks. A knockback (`unitKnock`) slides the unit on the stage.
+- **The caption** names each part: the keyword ("Momentum") with its badge, then the formation ("Forms: Wedge"); the
+  stage counts the parts in `ShowcaseState.index`/`of`, the UI labels them from the content with the same rule, and a
+  test checks both agree for every drop-1 card.
+- **The framing** eases out over 450 ms to the span a beat needs (a run-up, a knockback, the raider's dummy further on)
+  and back after it; Reduce motion re-frames without a zoom.
+- **Reduce motion shows the pose and the chip only:** the charge pip and lean, the shield stance, the aim's line and
+  reticle without the shot, the formation's band and glyph with its partners faded in place, the closed shell; no run,
+  shot, knockback or zoom.
+- Live content: no plan gets a signature, the stage builds no overlay or layer, and every move plays as before.
+- Tests: `src/render/showcase/test/signature.test.ts` (no live card has the move; each family's events; Reduce motion;
+  the parts agree with the UI's; the stage plays each beat to its end and leaves nothing behind).
+
+## Task 5: the captions
+
+`SignatureCaptions` (`src/tutorial/hints.ts`) fires one line the first time a player meets a family on the lane, either
+side: `hint.sig.momentum` ("Charge! Its next hit deals double. Spears stop it."), `hint.sig.cover` ("Shields stop
+straight shots. Arcs and melee get through."), `hint.sig.raider` ("Raiders run past shooters. Block them with melee."),
+`hint.sig.aimedShot` ("Aimed shot! Shove or stun the shooter to spoil it.") and `hint.sig.testudo` ("Tortoise! Arrows
+glance off; melee breaks it."). Triggers: `charged` on; `glanced` (cover, Shield Wall) or `formed` Shield Wall;
+`raidPast`; an `attackStarted` of a card with an aimed attack; `testudo` closing or closed (or a testudo glance).
+
+- The A8 limits: one at a time, 5 s on screen, after any scripted beat or adaptive hint (a caption gives way); one met
+  while another prompt shows waits up to 15 s. Each shows once per profile: its count persists in
+  `SaveDoc.tutorial.hintsShown` under `sig.<family>`, merged with the director's at the end of the battle.
+- Wiring (`src/app/battle.ts`, `controller.ts`, `ui/BattleScreen.tsx`): the battle's prompt bubble shows it in every
+  match (the adaptive hints run only in matches 2-5); a tap on the bubble dismisses it; the event log records it.
+- Only drop-1 content can fire one: live content emits none of these events and has no aimed attack.
+- Tests: `src/tutorial/test/sigCaptions.test.ts`.
+
+## Evidence
+
+Screenshots (844 × 390 and 1280 × 720, DPR 1) in `S/sig-ui/shots/` (see the final summary for the boards).
 
 ## Decisions inside the rules
 
-- The tray's long-press tip lives in `src/ui/hud/Tray.tsx`, outside this track's paths: the chip goes in once the
-  orchestrator approves the exact diff (a request is sent with the hash of the chip commit).
+See `docs/decisions.md`, "Signatures drop 1 (SIG-UI)".

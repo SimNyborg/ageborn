@@ -2720,3 +2720,38 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   `contentFor({ signatures: n })` when the live content has none, never skipping the sheet. The live game never loads
   the Legion's sheets or still (the provider's `unitSheets: 'match'` loads only the decks' units); only its manifest
   row (0.36 KB gzip) and its Bronze damage-bundle entry (4.0 KB gzip) reach live players.
+
+## Signatures drop 1 (SIG-UI): the dev switch, the chips, the card detail, the Info preview and the captions (2026-12-15)
+
+- **`?dev=1&sig=1` is a dev-build switch with a save of its own.** It runs every screen and battle on
+  `contentFor({ signatures: 1 })` with the meta rules bound to that content, in dev builds only (the Vite dev server
+  and `serveTree.mjs`); a production build ignores it and bundles no drop content (`src/app/sigPreview.ts` is reached
+  only through a dynamic import behind `import.meta.env.DEV`; the namespace object of `await import('@/content')`
+  would keep every content export alive). A preview's save, replays, event log, capsule-show record and open-match
+  record live under `ageborn.sig<drop>/` keys, its save seeded once from the player's, so nothing it does (a Legion from
+  a capsule, trophies, a reload mid-Ladder) reaches the live save.
+- **The keyword chips lead the card detail's details column.** At 844 px the header's subtitle (class, age and rarity
+  chips beside the title and the wallet) has no room for two more chips without clipping, so the keyword chip and the
+  "Forms: ..." chip open the right column, directly under the header's class chip, followed by the one-line card text
+  and the "Strong:" and "Weak:" lines above the matrix's Strong vs / Weak vs rows. The card text shows there once (the
+  lower description is left out for a card with a signature).
+- **Indigo is the signatures' colour.** The badge disc and chip are indigo with the class badge's ink rim and highlight
+  (VIEW's glyph board uses the same muted violet): no class, rarity, team or action colour means "keyword".
+- **A chip is a button with an "i".** A tap opens the one-line rule in a popover anchored to the chip (ui-plan 3.6: an
+  arrow, 280 px at most, never over the chip); a tap anywhere, Escape or a scroll closes it. In tips that take no input
+  (the card tip, the tray's tip) the chips are plain labels.
+- **The Info preview's signature move.** `ShowcaseMove` gains `signature` (the pre-approved contract line): one move
+  per troop with a beat, right after the idle, that plays the family's beat and then its formation; the caption names
+  each part (the stage counts parts in `ShowcaseState.index`/`of`; the UI labels them from the content with the same
+  rule, which a test cross-checks) and wears the keyword's badge. For content with signatures the stage hosts the
+  battle's `SignatureOverlay` over the mapper's signature state, and the beats emit the battle's event shapes, so the
+  trail, the sight line, the poses, the pips, the bands and glyphs, the weave and the shell are VIEW's and ART's own.
+  While the beat plays the framing eases out to the span it needs (a run-up, a knockback) and back. Live content
+  builds none of it.
+- **Reduce motion shows the pose and the chip only.** No run, shot, knockback or zoom: the charge pip and lean, the
+  shield stance, the aim's line and reticle without the shot, the formation's band and glyph with its partners faded
+  in place, the closed shell.
+- **The captions persist as hint counts.** A first-seen caption shows once per profile: its count lives in
+  `SaveDoc.tutorial.hintsShown` under `sig.<family>` (no save change), merged with the director's counts at the end of
+  a battle. Captions show in the battle's prompt bubble in every match (the adaptive hints run only in matches 2-5),
+  one at a time for 5 s, after any scripted beat or adaptive hint; one met while another prompt shows waits up to 15 s.
