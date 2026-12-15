@@ -57,6 +57,7 @@ import {
   sampleOfUnits,
   type CounterContext,
 } from './counters';
+import { gateThreat } from './estimate';
 import { fortDefence, fortGoal, planFort, type FortPlanInput } from './forts';
 import { isTroops, type BotMemory } from './memory';
 import { pickMistake, type MistakeKind, type MistakeOptions } from './mistakes';
@@ -490,8 +491,9 @@ export class Brain {
     const siege = v.phase === 'siege';
     const hot = v.phase === 'overdrive' || siege;
 
-    // Situation (A7.2).
-    const pressureValue = foeValueIn(v, 0, PRESSURE_RADIUS);
+    // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double and an
+    // unblocked raider in the bot's half is a base threat wherever it stands; on live content it is the value sum.
+    const pressureValue = gateThreat(v, PRESSURE_RADIUS, e.midLane);
     const pressure = fPressure(pressureValue);
     const urgent = pressure >= URGENT_PRESSURE_BP;
     const foeTurrets = obs.foe.turrets.filter((x) => x !== null).length;
@@ -1070,7 +1072,7 @@ export class Brain {
     // Value over the rest of the match: a Troops line pays in proportion to how much of its own army
     // the class makes up (units on the lane and in the queue).
     const own = this.ownClassShares(v);
-    const pressure = fPressure(foeValueIn(v, 0, PRESSURE_RADIUS));
+    const pressure = fPressure(gateThreat(v, PRESSURE_RADIUS, book.econ.midLane));
     const busy = v.mine.length + v.foes.length >= 12;
     // The pick's `aiHint` against the situation (A18.5.8). Push and power picks: counter scoring (V+)
     // takes them while its army is the bigger one (they break standoffs: with defensive picks only, the
@@ -1260,7 +1262,7 @@ export class Brain {
   private counterContext(v: View, mem: BotMemory): CounterContext {
     const { book, tier: t } = this.cfg;
     const targets = counterTargets(v.foes, v.myFront, t.counterDepth);
-    let now = sampleOfUnits(targets);
+    let now = sampleOfUnits(targets, v.mine);
     if (now.length === 0 && t.remembersComposition) now = sampleOfMemory(mem.remembered(), book);
     // A16.14.7 answering forts: enemy forts within 500 lu of the bot's front join at 2 × their price with
     // the structure row; Rook answers every fort on the lane and a scouted Fort card before it is built.
@@ -1279,7 +1281,8 @@ export class Brain {
       const pool = book.unitsByAge[foe.ageIndex + 1];
       if (pool) next = sampleOfAge(pool);
     }
-    return { book, now, next };
+    // A18.17.11 "Answering" (V+): formation breakers score ×1.25 against enemies seen in a formation.
+    return { book, now, next, breakFormations: t.sigFormations };
   }
 
   /**

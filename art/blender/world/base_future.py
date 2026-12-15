@@ -1,38 +1,57 @@
 """Future Age base: the Spire (DESIGN A11 Bases).
 
-A tall pale spire on a charcoal plinth, cut into panels by charcoal seams with mint light strips,
-ringed by glowing bands, with team light panels, a magenta energy core at the gate and hovering
-disc platforms on struts for the turret mounts (common.BASE_MOUNTS). The spire's white is held at
-about 0.75 albedo so the three-step shading shows. Team colour: the panels, the core's collar and
-the holo flags. Crumble: cracked panels and a lost fin (75%), a broken strut and rubble (50%), the
-tip knocked askew and the top flag gone (25%). Cartoon kit v2 (2026-09-30): lit window slits,
-and crumble stages that read at a glance (see `_damage`: a bitten chunk with sparking wires, then a
-plasma fire with dark windows and a dead light ring, then a breach with a hanging cable and the tip
-snapped to a burning stump). Treasury: energy cells (1), a crystal cluster (2), a
-data vault cube (3).
+A tall spire of engineered ceramic on a charcoal plinth, ringed by structural collars, with team panels, a reactor
+beacon at the gate and cantilevered service decks on struts for the turret mounts (common.BASE_MOUNTS). Team colour:
+the panels, the beacon's collar, the decks' rims and the flags. Crumble: cracked panels and a lost fin (75%), a broken
+strut and rubble (50%), the tip knocked askew and the top flag gone (25%); crumble stages that read at a glance (see
+`_damage`: a bitten chunk with sparking wires, then a plasma fire with dark windows and a dead collar lamp, then a
+breach with a hanging cable and the tip snapped to a burning stump). Treasury: energy cells (1), a crystal cluster (2),
+a data vault cube (3).
+
+World wave D (the detail standard; look_world.opt_in at the end), with waves A-C's lessons from the start and the
+AI-tells rules (T-R5: no decorative glow):
+- the spire is clad in ceramic panels (kit_wd.lathe_panels) whose joints are soft value steps (the core shows in the
+  gaps), in place of charcoal seam lines and mint light strips; the panels carry a painted turned form lit from the
+  upper left (tone groups about 20 levels apart: a lit side, a mid front, a shadow side), so the cone reads round at
+  game scale and the face has a lit side and a shadow side;
+- the three mint glow rings are charcoal collars with a lit upper bevel; the code's base lights (meta lightsLu, one
+  per collar and one at the gate) now come from small mint lamps on the collars and a reactor beacon at the gate: a
+  light only where the fiction needs one, in one colour family (the runtime tints them mint);
+- the team panels follow the cone (team panels in two tones, a team-dark header, the pale hex 9 lu across);
+- the turret boxes (45 lu to either side of a mount, 75 lu up) are calm, not plain: the panels' own tones at low
+  contrast, no windows, emblems or lamps there; the windows, the emblems and the lit side sit outside them, on the
+  spire's left;
+- the plinth in two charcoal steps under a lit ceramic coping (a dark mass with a lit top edge), pale hazard chevrons
+  at the gate apron; the hover discs' glow rings are dark thruster skirts under ceramic decks.
 """
 import math
 
+from ageborn_art import face as F
 from ageborn_art.geometry import Geo
 
-from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, platform, rubble
+from world import kit_wa as KWA
+from world import kit_wd as KD
+from world import look_world as LW
+from world.common import BASE_YAW, base_module, box, chipped_cracks, cyl, flag, place, rubble
 
-CHARCOAL = "#23262E"
-CHAR_LT = "#3A3F4A"
-SEAM = "#2C3038"
-WHITE = "#BFC4CB"        # ~0.75 albedo (was near-white; art review)
+CHARCOAL = KD.CHAR
+CHAR_LT = KD.CHAR_LT
+WHITE = "#BFC4CB"        # the rubble and the fallen pieces (the panels' mid ceramic)
 WHITE_LT = "#CED3D9"
 TRIM = "#8E97A4"
 MINT = "#3AF0B4"
 MINT_CORE = "#D6FFF1"
 MAGENTA = "#F03AA8"
 MAGENTA_CORE = "#FFD6EE"
-CYAN = "#29E3F5"
 CRACK = "#2A2E36"
 
 DEPTHS = [-40, -24, -40, -24]
 SP = (-92.0, 26.0)
 PROFILE = [(0, 0), (42, 0), (40, 40), (32, 110), (24, 170), (17, 226), (0, 226)]   # (radius, height above 16)
+COLLARS = (56, 128, 196)
+PANEL_HL = True          # the panels take the lifts (core shadow, top light, a soft edge light)
+# the turret boxes on the screen (lu from the feet, y up): 45 lu to either side of a mount and 75 lu up
+BOXES = [(mx - 45, mx + 45, my - 4, my + 75) for mx, my in ((-6, 46), (-50, 112), (-8, 178), (-56, 246))]
 
 
 def radius_at(z):
@@ -43,91 +62,142 @@ def radius_at(z):
     return 17
 
 
+def in_box(p):
+    """A character-space point whose screen position lies in a turret box."""
+    from world.common import project
+    sx, sy = project(p, BASE_YAW)
+    return any(x0 <= sx <= x1 and y0 <= sy <= y1 for x0, x1, y0, y1 in BOXES)
+
+
+def spire_tone(p, u, v, row, col, rnd):
+    """The panels' painted turned form: lit at the upper left, a mid front, a shadow side, each group in two close
+    tones in a seeded order; in a turret box the group's first tone only (calm, not plain)."""
+    tones = (KD.CER_LIT, KD.CER_MID, KD.CER_SH)[KD.turned_group(u, v)]
+    if in_box(p):
+        return tones[0]
+    return tones[rnd.random() < 0.4]
+
+
+# the team panels: one tall panel on each of the two middle drums, on the spire's left front (outside the turret
+# boxes): (z0, z1, a0, a1) in char degrees
+TEAM_PANELS = [(61.0, 123.0, -112.0, -72.0), (133.0, 191.0, -150.0, -112.0)]
+
+
 def build(rig, M):
     for j, pos in (("tip", (SP[0], SP[1], 242)), ("fin", (SP[0] - 36, SP[1], 60)), ("strut", (0, 0, 0))):
         rig.joint(j, "body", pos)
     for j in ("crack1", "crack2", "crack3", "rubble1", "rubble2", "rubble3"):
         rig.joint(j, "body", (0, 0, 0), hidden=True)
 
-    # plinth
+    # the plinth: two charcoal steps (a dark foot) under a lit ceramic coping (the plinth's one bright edge)
     g = Geo()
-    cyl(g, (SP[0], SP[1], 0), (SP[0], SP[1], 16), 72, 66, bevel=2.0, segs=36, squash=(1.0, 0.72))
-    rig.part("body", g, CHARCOAL)
+    cyl(g, (SP[0], SP[1], 0), (SP[0], SP[1], 9), 72, 71, bevel=1.6, segs=40, squash=(1.0, 0.72))
+    rig.part("body", g, KD.CHAR)
     g = Geo()
-    cyl(g, (SP[0], SP[1], 15), (SP[0], SP[1], 18), 68, bevel=0.6, segs=36, squash=(1.0, 0.72))
-    rig.part("body", g, glow=MINT, outline=0)
-    # the spire body, the tip that can fall
-    g = Geo().lathe(PROFILE, (SP[0], SP[1], 16), (SP[0], SP[1], 16 + 226), segs=36)
-    rig.part("body", g, WHITE, finish="gloss")
-    g = Geo().lathe([(0, 0), (17, 0), (11, 40), (4, 76), (0, 84)], (SP[0], SP[1], 240), (SP[0], SP[1], 324), segs=24)
-    rig.part("tip", g, WHITE_LT, finish="gloss")
-    g = Geo().sphere((SP[0], SP[1], 314), 4.4, cuts=3)
-    rig.part("tip", g, glow=MAGENTA_CORE, outline=0.8, outline_hex=MAGENTA)
-    # panel seams: vertical charcoal grooves and horizontal joints, with mint light strips
-    seams, strips = Geo(), Geo()
-    for a_deg in (-150, -118, -86, -54, -22):
-        a = math.radians(a_deg)
-        pts = []
-        for z in range(22, 238, 12):
-            r = radius_at(z) + 0.4
-            pts.append((SP[0] + r * math.cos(a), SP[1] + r * math.sin(a), z))
-        for p, q in zip(pts, pts[1:]):
-            seams.capsule(p, q, 0.9, segs=6, rings=2)
-    for z in (92, 162, 218):
-        r = radius_at(z) + 0.5
-        cyl(seams, (SP[0], SP[1], z - 0.8), (SP[0], SP[1], z + 0.8), r, bevel=0.2, segs=36)
-    for a_deg, z0, z1 in ((-134, 30, 84), (-70, 30, 84), (-102, 100, 150), (-38, 100, 150), (-134, 170, 210),
-                          (-70, 170, 210)):
-        a = math.radians(a_deg)
-        p = (SP[0] + (radius_at(z0) + 0.8) * math.cos(a), SP[1] + (radius_at(z0) + 0.8) * math.sin(a), z0)
-        q = (SP[0] + (radius_at(z1) + 0.8) * math.cos(a), SP[1] + (radius_at(z1) + 0.8) * math.sin(a), z1)
-        strips.capsule(p, q, 1.1, segs=6, rings=2)
-    rig.part("body", seams, SEAM, outline=0, highlight=False)
-    rig.part("body", strips, glow=MINT, outline=0)
-    # charcoal bands and mint glow rings
-    for z in (56, 128, 196):
+    cyl(g, (SP[0], SP[1], 8.6), (SP[0], SP[1], 14.6), 69, 67.5, bevel=1.2, segs=40, squash=(1.0, 0.72))
+    rig.part("body", g, KD.CHAR_LT)
+    g = Geo()
+    cyl(g, (SP[0], SP[1], 14.2), (SP[0], SP[1], 17.4), 67.2, 65.2, bevel=0.8, segs=40, squash=(1.0, 0.72))
+    rig.part("body", g, KD.CER_MID[0], outline=0.4)
+    # the spire: a darker ceramic core (it shows in the panel joints) clad in panels; the tip that can fall
+    g = Geo().lathe(PROFILE, (SP[0], SP[1], 16), (SP[0], SP[1], 16 + 226), segs=40)
+    rig.part("body", g, KD.CER_CORE)
+    rows = [(17.0, 51.0, list(range(-210, 61, 30))),
+            (61.0, 92.0, list(range(-205, 66, 30))), (92.0, 123.0, list(range(-220, 51, 30))),
+            (133.0, 162.0, list(range(-206, 64, 34))), (162.0, 191.0, list(range(-223, 47, 34))),
+            (201.0, 238.0, list(range(-214, 56, 40)))]
+
+    def skip(p, ri, ci):
+        # the team panels take their place (they are built below as panels of their own)
+        for z0, z1, a0, a1 in TEAM_PANELS:
+            a = math.degrees(math.atan2(p[1] - SP[1], p[0] - SP[0]))
+            if z0 <= p[2] <= z1 and a0 - 8 <= a <= a1 + 8:
+                return True
+        return False
+    panels = KD.lathe_panels(rig, "body", SP, radius_at, rows, spire_tone, skip=skip, seed=5)
+    tp = {}
+    for z0, z1, a0, a1 in TEAM_PANELS:
+        KD.sector_panel(tp.setdefault("team", Geo()), SP, radius_at, math.radians(a0), math.radians(a1), z0 + 0.3,
+                        z1 - 9.0, relief=0.7)
+        KD.sector_panel(tp.setdefault("team_dk", Geo()), SP, radius_at, math.radians(a0), math.radians(a1), z1 - 8.6,
+                        z1 - 0.3, relief=0.75)
+    # the pale hex on each team panel (9 lu across: it reads at game scale), laid on the panel's surface
+    face = F.Face(rig, "body", [tp["team"]], yaw_deg=BASE_YAW)
+    hexes = Geo()
+    for z0, z1, a0, a1 in TEAM_PANELS:
+        am = math.radians((a0 + a1) / 2)
+        zc = (z0 + z1 - 9.0) / 2
+        r = radius_at(zc)
+        KD.hex_ring(face, hexes, KD.face_xz((SP[0] + r * math.cos(am), SP[1] + r * math.sin(am), zc)), s=1.4, w=1.3)
+    KD.give(rig, "body", panels, highlight=PANEL_HL)
+    KD.give(rig, "body", tp, outline=0.4)
+    rig.part("body", hexes, KD.HEX_PALE, highlight=False, outline=0)
+
+    g = Geo().lathe([(0, 0), (17, 0), (11, 40), (4, 76), (0, 84)], (SP[0], SP[1], 240), (SP[0], SP[1], 324), segs=28)
+    rig.part("tip", g, KD.CER_LIT[0], finish="gloss")
+    # the tip's shadow half (a lathe sector a hair proud: the cone reads turned at the top too)
+    tipr = lambda z: max(0.5, (17.0 if z <= 240 else 17.0 - 6.0 * (z - 240) / 40 if z <= 280 else 11.0 - 7.0 * (z - 280) / 36))  # noqa: E731
+    g = KD.sector_panel(Geo(), SP, tipr, math.radians(-40), math.radians(60), 241.0, 312.0, relief=0.25, depth=1.0,
+                        nz=6)
+    rig.part("tip", g, KD.CER_SH[0], outline=0, highlight=False)
+    KD.lamp(rig, "tip", (SP[0], SP[1] - 2.6, 314), r=1.7, normal=(0, -1, 0.4))
+    # structural collars (in place of the glow rings), each with a small mint lamp where the code's light glows
+    for z in COLLARS:
         r = radius_at(z)
-        g = Geo()
-        cyl(g, (SP[0], SP[1], z - 5), (SP[0], SP[1], z + 5), r + 2.5, bevel=1.0, segs=36)
-        rig.part("body", g, CHAR_LT)
-        g = Geo()
-        cyl(g, (SP[0], SP[1], z - 1.2), (SP[0], SP[1], z + 1.2), r + 3.3, bevel=0.3, segs=36)
-        rig.part("body", g, glow=MINT, outline=0)
-    # team light panels on the spire's face
-    for z0, z1 in ((66, 118), (138, 186)):
-        r0, r1 = radius_at(z0), radius_at(z1)
-        g = Geo().slab([(SP[0] - r0 * 0.34, z0), (SP[0] + r0 * 0.34, z0), (SP[0] + r1 * 0.34, z1), (SP[0] - r1 * 0.34, z1)],
-                       SP[1] - (r0 + r1) / 2 - 1.5, 1.6)
-        rig.part("body", g, team=True)
-    # side fins
+        KD.collar(rig, "body", SP, z, r + 2.5, h=10.0)
+    for z, r in ((56, 2.4), (128, 2.2), (196, 2.0)):
+        KD.lamp(rig, "body", (SP[0], SP[1] - radius_at(z) - 3.6, z), r=r)
+    # side fins: ceramic with a charcoal leading edge
     g = Geo().slab([(SP[0] - 36, 16), (SP[0] - 68, 16), (SP[0] - 46, 84), (SP[0] - 32, 116)], SP[1], 5)
-    rig.part("fin", g, CHAR_LT)
+    rig.part("fin", g, KD.CER_MID[0])
+    g = Geo().slab([(SP[0] - 68, 16), (SP[0] - 62, 16), (SP[0] - 42, 92), (SP[0] - 46, 84)], SP[1] - 0.6, 5.6)
+    rig.part("fin", g, KD.CHAR_LT, outline=0.4)
     g = Geo().slab([(SP[0] + 36, 16), (SP[0] + 60, 16), (SP[0] + 42, 74), (SP[0] + 32, 104)], SP[1] + 6, 5)
-    rig.part("body", g, CHAR_LT)
-    # energy core at the gate
+    rig.part("body", g, KD.CER_SH[0])
+    g = Geo().slab([(SP[0] + 60, 16), (SP[0] + 54, 16), (SP[0] + 38, 80), (SP[0] + 42, 74)], SP[1] + 5.4, 5.6)
+    rig.part("body", g, KD.CHAR_LT, outline=0.4)
+
+    # the reactor beacon at the gate (the gate's code light glows from its lens): a charcoal pedestal, the team
+    # collar, a ceramic dome held by two gunmetal arms, a mint lens on its face
     g = Geo()
-    cyl(g, (-30, -34, 0), (-30, -34, 14), 16, 13, bevel=1.2, segs=24)
-    rig.part("body", g, CHARCOAL)
+    cyl(g, (-30, -34, 0), (-30, -34, 14), 16, 13, bevel=1.2, segs=28)
+    rig.part("body", g, KD.CHAR)
     g = Geo()
-    cyl(g, (-30, -34, 13), (-30, -34, 17), 13.5, bevel=0.6, segs=24)
+    cyl(g, (-30, -34, 13), (-30, -34, 17), 13.5, bevel=0.6, segs=28)
     rig.part("body", g, team=True)
-    g = Geo().sphere((-30, -34, 27), 10, cuts=4)
-    rig.part("body", g, glow=MAGENTA, outline=1.0, outline_hex="#8A1E60")
-    g = Geo().sphere((-32, -42, 29), 5, cuts=3)
-    rig.part("body", g, glow=MAGENTA_CORE, outline=0)
+    g = Geo()
+    cyl(g, (-30, -34, 16.6), (-30, -34, 18.6), 13.0, 12.0, bevel=0.5, segs=28)
+    from ageborn_art import look
+    look.team_part(rig, "body", g, outline=0)
+    g = Geo().blob((-30, -34, 22.0), (10.4, 10.4, 12.0), p=2.0, cuts=5)
+    g.clip((-30, -34, 18.0), (0, 0, -1))
+    rig.part("body", g, KD.CER_LIT[0], finish="gloss")
+    g = KD.sector_panel(Geo(), (-30.0, -34.0), lambda z: max(0.5, math.sqrt(max(0.0, 1 - ((z - 22.0) / 12.0) ** 2)) * 10.4),
+                        math.radians(-50), math.radians(70), 18.4, 32.6, relief=0.2, depth=0.8, nz=6)
+    rig.part("body", g, KD.CER_SH[0], outline=0, highlight=False)
+    g = Geo()
+    cyl(g, (-30, -34, 24.6), (-30, -34, 27.6), 10.6, 10.2, bevel=0.4, segs=28)
+    rig.part("body", g, KD.CHAR_LT, outline=0.3)
+    KD.lamp(rig, "body", (-30, -44.2, 27.0), r=2.6)
     g = Geo()
     for a in (-50, 50):
-        g.capsule((-30 + 14 * math.sin(math.radians(a)), -34, 12), (-30 + 12 * math.sin(math.radians(a)), -34, 42), 2.0, 1.2)
-    rig.part("body", g, TRIM, finish="metal", outline=0.5)
+        g.capsule((-30 + 14 * math.sin(math.radians(a)), -34, 12), (-30 + 12 * math.sin(math.radians(a)), -34, 36), 2.0, 1.2)
+    rig.part("body", g, KD.GUNMETAL, finish="metal", outline=0.5)
+    # pale hazard chevrons on the plinth's face, left of the beacon (the gate apron): a marking that reads by shape
+    apron = Geo()
+    cyl(apron, (SP[0], SP[1], 0), (SP[0], SP[1], 9), 72, 71, bevel=1.6, segs=40, squash=(1.0, 0.72))
+    af = F.Face(rig, "body", [apron], yaw_deg=BASE_YAW)
+    g = KD.chevrons(af, Geo(), KD.face_xz((-62.0, -21.0, 5.0)), n=4, w=3.6, h=5.4, step=6.0, t=1.5)
+    rig.part("body", g, KD.HAZARD_LT, highlight=False, outline=0)
 
-    # hovering disc platforms at the mounts, with struts back into the spire
+    # cantilevered service decks at the mounts (a ceramic deck, a team rim, a dark thruster skirt), on struts back
+    # into the spire; calm: they sit under the turrets
     for i, (x, y, z) in enumerate(M):
         r = radius_at(z - 16)
         anchor = (SP[0] + r * 0.6, SP[1] - r * 0.6, z - 22)
         if i == 0:
             anchor = (x - 4, y + 12, 2)   # a pylon down to the plinth
-        platform(rig, "strut" if i == 2 else "body", (x, y, z), CHAR_LT, TRIM, style="disc", r=(24, 18), t=5,
-                 depth_to=anchor, accent=MINT)
+        _deck(rig, "strut" if i == 2 else "body", (x, y, z), anchor)
 
     chipped_cracks(rig, "crack1", [[(SP[0] - 16, SP[1] - 38, 96), (SP[0] - 10, SP[1] - 38, 86), (SP[0] - 16, SP[1] - 38, 74)],
                                    [(SP[0] + 8, SP[1] - 28, 160), (SP[0] + 13, SP[1] - 28, 150)]], CRACK, WHITE_LT, w=1.8)
@@ -144,7 +214,7 @@ def build(rig, M):
     flag(rig, "root", "flagA", (SP[0] - 24, SP[1] + 6, 290), length=30, height=16, pole=210, pole_color=TRIM, finial=MINT)
     flag(rig, "root", "flagB", (-150, 34, 140), length=24, height=14, pole=14, pole_color=TRIM, finial=MINT)
 
-    # Treasury
+    # Treasury: energy cells with mint lenses (1), a crystal cluster (2), a data vault cube with a mint seam (3)
     g = Geo()
     for k, x in enumerate((-160, -150, -140)):
         cyl(g, (x, -58, 0), (x, -58, 18 - k * 2), 4.2, bevel=0.8)
@@ -163,7 +233,27 @@ def build(rig, M):
     rig.part("treasury3", g, CHARCOAL, finish="metal")
     g = Geo()
     box(g, (-106, -64, 10), (10.6, 10.6, 1.4), p=5, rot=(0, 0, 20))
-    rig.part("treasury3", g, glow=CYAN, outline=0)
+    rig.part("treasury3", g, glow=MINT, outline=0)
+
+
+def _deck(rig, joint, m, anchor):
+    """A service deck whose top is exactly at the mount point m: a ceramic deck (calm: one mid tone) on a dark
+    thruster skirt, a team rim along its near edge, and a gunmetal strut back to `anchor`."""
+    x, y, z = m
+    rx, t = 24.0, 5.0
+    g = Geo()
+    cyl(g, (x - 1, y + 4, z - t), (x - 1, y + 4, z), rx, rx + 1.5, bevel=1.2, segs=32, squash=(1.0, 0.72))
+    rig.part(joint, g, KD.CER_MID[1])
+    g = Geo()
+    cyl(g, (x - 1, y + 4, z - t - 1.2), (x - 1, y + 4, z - t + 1.6), rx + 0.4, rx + 1.0, bevel=0.5, segs=32,
+        squash=(1.0, 0.72))
+    rig.part(joint, g, team=True, outline=0.3)
+    g = Geo()
+    cyl(g, (x - 1, y + 4, z - t - 4.2), (x - 1, y + 4, z - t - 1.0), rx * 0.74, rx * 0.8, bevel=0.5, segs=32,
+        squash=(1.0, 0.72))
+    rig.part(joint, g, KD.CHAR)
+    g = Geo().capsule((x - rx * 0.4, y + 8, z - t - 2), anchor, 2.6, 1.8)
+    rig.part(joint, g, KD.GUNMETAL, finish="metal", outline=0.6)
 
 
 PLASMA_OUT = "#C93A92"
@@ -205,20 +295,29 @@ def plasma(rig, joint, spots):
     rig.part(joint, c, glow=PLASMA_CORE, outline=0)
 
 
+# the windows: tall slits in charcoal frames on the spire's left front (outside the turret boxes); three lit (life
+# inside), the rest dark glass with the sky's reflection on their upper half; all go dark from stage 2
+WINDOWS = [(78, -24.0, True), (78, -6.0, False), (100, -22.0, False), (150, -20.0, True), (172, -17.0, False),
+           (210, -9.0, True)]
+
+
 def _windows(rig):
-    """Lit window slits between the bands (ambient life); they go dark from stage 2."""
-    g, d, fr = Geo(), Geo(), Geo()
-    for z, dxs in ((78, (-26.0, 22.0)), (100, (-24.0, 20.0)), (150, (-18.0, 16.0)), (172, (-16.0, 14.0)),
-                   (210, (-9.0,))):
-        for dx in dxs:
-            x, y, zz = front(z, dx, push=0.6)
+    g, d, fr, gl, sky = Geo(), Geo(), Geo(), Geo(), Geo()
+    for z, dx, lit in WINDOWS:
+        x, y, zz = front(z, dx, push=0.6)
+        fr.slab([(x - 3.4, zz - 7.0), (x + 3.4, zz - 7.0), (x + 3.4, zz + 7.0), (x - 3.4, zz + 7.0)], y + 0.5, 1.0)
+        if lit:
             g.slab([(x - 2.0, zz - 5.5), (x + 2.0, zz - 5.5), (x + 2.0, zz + 5.5), (x - 2.0, zz + 5.5)], y, 1.0)
-            fr.slab([(x - 3.4, zz - 7.0), (x + 3.4, zz - 7.0), (x + 3.4, zz + 7.0), (x - 3.4, zz + 7.0)], y + 0.5, 1.0)
-    rig.part("body", fr, CHAR_LT, outline=0, highlight=False)
+        else:
+            gl.slab([(x - 2.0, zz - 5.5), (x + 2.0, zz - 5.5), (x + 2.0, zz + 0.6), (x - 2.0, zz + 0.6)], y, 1.0)
+            sky.slab([(x - 2.0, zz + 0.6), (x + 2.0, zz + 0.6), (x + 2.0, zz + 5.5), (x - 2.0, zz + 5.5)], y, 1.0)
+    rig.part("body", fr, KD.CHAR_LT, outline=0, highlight=False)
     rig.part("body", g, glow=WIN, outline=0)
+    rig.part("body", gl, KD.GLASS_DK, outline=0, highlight=False)
+    rig.part("body", sky, KD.GLASS_SKY, outline=0, highlight=False)
     rig.joint("darkwin", "body", (0, 0, 0), hidden=True)
-    for z, dxs in ((78, (-26.0, 22.0)), (150, (-18.0, 16.0)), (210, (-9.0,))):
-        for dx in dxs:
+    for z, dx, lit in WINDOWS:
+        if lit:
             x, y, zz = front(z, dx, push=1.2)
             d.slab([(x - 2.3, zz - 5.8), (x + 2.3, zz - 5.8), (x + 2.3, zz + 5.8), (x - 2.3, zz + 5.8)], y, 1.0)
     rig.part("darkwin", d, "#2A2E36", outline=0, highlight=False)
@@ -227,11 +326,12 @@ def _windows(rig):
 def _damage(rig):
     """Crumble parts per stage (art plan: each stage reads at a glance).
     1: a chunk bitten out of the spire's side with sparking wires, the left fin lost;
-    2: a plasma fire in the gap and scorch marks, the windows and the middle light ring gone dark,
-       the tip knocked askew;
-    3: a breach at the foot with a hanging cable and a second fire, the tip snapped off (a jagged
-       stump with fire; the tip lies in the rubble)."""
-    for j in ("notch", "sparks1", "fire1", "scorch", "ringdark", "breach", "fire2", "stump", "cable", "tipfallen"):
+    2: a plasma fire in the gap and scorch marks, the windows and the top collar's lamp gone dark, the tip knocked
+       askew;
+    3: a breach at the foot with a hanging cable and a second fire, the middle collar's lamp dead, the tip snapped
+       off (a jagged stump with fire; the tip lies in the rubble)."""
+    for j in ("notch", "sparks1", "fire1", "scorch", "ringdark", "lampdark", "breach", "fire2", "stump", "cable",
+              "tipfallen"):
         rig.joint(j, "body", (0, 0, 0), hidden=True)
     # 1: the bitten chunk (left side, between the lower and the middle band) and sparking wires
     x, y, z = front(146, -14.0, push=1.0)
@@ -245,17 +345,19 @@ def _damage(rig):
     rig.part("notch", g, TRIM, finish="metal", outline=0.4)
     g = Geo().star((x + 5.4, y - 4.0, z - 9.0), 7.0, 2.4, 1.0, points=5, rot=(90, 0, 0))
     rig.part("sparks1", g, glow=MINT_CORE, outline=0.6, outline_hex=MINT)
-    # 2: plasma fire out of the gap, soot, the middle glow ring dark, windows dark
+    # 2: plasma fire out of the gap, soot, windows dark
     plasma(rig, "fire1", [(x, y - 3.0, z - 8.0, 1.5)])
     g = Geo()
     g.slab(_jagged(x + 2.0, z + 18.0, 8.0, 9.0, seed=3, amp=0.35), y + 0.4, 0.8)
     xx, yy, zz = front(58, 12.0, push=0.8)
     g.slab(_jagged(xx, zz + 8.0, 9.0, 7.0, seed=4, amp=0.3), yy, 0.8)
     rig.part("scorch", g, "#3E3F48", outline=0, highlight=False)
-    r = radius_at(128)
-    g = Geo()
-    cyl(g, (SP[0], SP[1], 128 - 1.5), (SP[0], SP[1], 128 + 1.5), r + 3.6, bevel=0.3, segs=36)
-    rig.part("ringdark", g, CHAR_LT, outline=0)
+    # 3: the middle collar's lamp dead (a dark lens over it: the code's light there goes at stage 3 too)
+    g = Geo().blob((SP[0], SP[1] - radius_at(128) - 5.6, 128), (2.8, 1.2, 2.8), p=2.0, cuts=3)
+    rig.part("ringdark", g, "#2A2E36", outline=0, highlight=False)
+    # 2: the top collar's lamp dead (its code light goes at stage 2)
+    g = Geo().blob((SP[0], SP[1] - radius_at(196) - 5.4, 196), (2.6, 1.2, 2.6), p=2.0, cuts=3)
+    rig.part("lampdark", g, "#2A2E36", outline=0, highlight=False)
     # 3: a breach at the foot with a cable hanging out and fire, the tip snapped to a jagged stump
     bx, by, bz = front(40, 16.0, push=1.0)
     g = Geo().slab(_jagged(bx, bz, 20.0, 22.0, seed=5, amp=0.3), by, 2.4)
@@ -279,7 +381,7 @@ def _damage(rig):
     rig.part("stump", g, WHITE, outline=0.6)
     plasma(rig, "stump", [(SP[0] + 2.0, SP[1] - rt - 1.0, zt - 4.0, 1.4)])
     g = Geo().lathe([(0, 0), (12, 0), (8, 30), (3, 56), (0, 62)], (18.0, -52.0, 10.0), (-40.0, -60.0, 16.0), segs=16)
-    rig.part("tipfallen", g, WHITE_LT, finish="gloss")
+    rig.part("tipfallen", g, KD.CER_LIT[0], finish="gloss")
 
 
 def crumble(stage):
@@ -289,12 +391,12 @@ def crumble(stage):
                      "notch": {"show": True}, "sparks1": {"show": True}})
     if stage >= 2:
         pose.update({"crack2": {"show": True}, "rubble2": {"show": True}, "fire1": {"show": True},
-                     "scorch": {"show": True}, "ringdark": {"show": True}, "darkwin": {"show": True},
+                     "scorch": {"show": True}, "darkwin": {"show": True}, "lampdark": {"show": True},
                      "sparks1": {"hide": True}, "tip": {"r": 12.0, "x": -4.0, "z": -6.0}})
     if stage >= 3:
         pose.update({"crack3": {"show": True}, "rubble3": {"show": True}, "tip": {"hide": True},
                      "breach": {"show": True}, "cable": {"show": True}, "fire2": {"show": True},
-                     "stump": {"show": True}, "tipfallen": {"show": True}})
+                     "stump": {"show": True}, "tipfallen": {"show": True}, "ringdark": {"show": True}})
     return pose
 
 
@@ -307,3 +409,11 @@ MODULE = base_module(
     smoke=[((SP[0], SP[1], 244), 2), ((SP[0] - 20, -10, 90), 3), ((-40, -20, 30), 3)],
     horn=(-110, 350), yaw=BASE_YAW,
 )
+
+# world wave D (the detail standard; look_world.opt_in): the ceramic panels, the plinth and the collars take no
+# material kind (large surfaces: at 1.025 px/lu drawn 1.79x a fine breakup turns to grain; their material is the
+# panels' tone groups and joints), the gunmetal arms and struts and the glass take theirs; a lit top and a dark
+# underside on every form, the finish highlight 2.0
+FUT_BASE_KINDS = {KD.GUNMETAL: "iron", TRIM: "iron", KD.GLASS_DK: "glass", KD.GLASS_SKY: "glass"}
+LW.opt_in(MODULE, FUT_BASE_KINDS, highlight=2.0,
+          shade=dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76))
