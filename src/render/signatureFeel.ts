@@ -254,9 +254,9 @@ export class SignatureState {
    * A formation forms (`formed`). One that forms again with a changed membership (a troop joined it, or two groups
    * merged) keeps the key of the one it overlaps, so its band and glyph stay on screen; `fresh` is false then, and also
    * when the same troops formed it until a moment ago ({@link RELOCK_TICKS}): only a fresh formation locks (the
-   * mapper's dust and clack). A formation needs two troops: a list of one ends the formation it overlaps, as
-   * `unformed` would (SIM M3 names a shell by the legionaries still shut, so as a squad opens one by one the last
-   * one is named alone), and starts none.
+   * mapper's dust and clack). A list of one that overlaps a formation ends it, as `unformed` would: SIM M3 names a
+   * shell by the legionaries still shut, so as a squad opens one by one the last one is named alone, and his squad's
+   * glyph and band must not hop onto him. (A legionary who shuts alone, the last of his squad, still forms his shell.)
    */
   formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): { f: SigFormation; fresh: boolean } {
     let keep: SigFormation | null = null;
@@ -266,12 +266,10 @@ export class SignatureState {
       else keep = f;
     }
     this.version++;
-    if (ids.length < 2) {
-      if (keep) {
-        this.formations.delete(keep.key);
-        if (this.ended.length < 64) this.ended.push({ side, kind, ids: keep.ids, tick });
-      }
-      return { f: keep ?? { key: -1, side, kind, ids: [...ids], tick }, fresh: false };
+    if (keep && ids.length < 2) {
+      this.formations.delete(keep.key);
+      if (this.ended.length < 64) this.ended.push({ side, kind, ids: keep.ids, tick });
+      return { f: keep, fresh: false };
     }
     if (keep) {
       keep.ids = [...ids];

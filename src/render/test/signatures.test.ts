@@ -361,7 +361,7 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect(m.sig.formations.size).toBe(0);
   });
 
-  it('a formation needs two troops: a shell named by its last shut legionary alone ends, and none starts with one', () => {
+  it('a shell named by its last shut legionary alone ends (its squad opens one by one); one who shuts alone has his', () => {
     const m = mapper();
     run(m, [ev('formed', { side: 1, kind: 'testudo', ids: [3, 16, 17] })]);
     // SIM M3, a squad opening one by one: the one still shut is named alone, the others leave
@@ -370,10 +370,9 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect(sounds(t)).toEqual([]);
     run(m, [ev('unformed', { side: 1, kind: 'testudo', ids: [17] })]);
     expect(m.sig.formations.size).toBe(0);
-    // a lone troop named a formation starts none (and no lock)
-    const lone = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3] })]);
-    expect(m.sig.formations.size).toBe(0);
-    expect(pick(lone, 'fx')).toEqual([]);
+    // the last of a squad shutting alone, later, has his shell of one
+    run(m, [ev('formed', { side: 1, kind: 'testudo', ids: [16] }, T + 40)], T + 40);
+    expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[16]]);
   });
 
   it('the shell locks in a ripple from the front, and breaks with its own beat', () => {
