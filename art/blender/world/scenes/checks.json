@@ -88,18 +88,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0002,
-   "mid.webp": 0.0009,
+   "mid.webp": 0.0011,
    "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 12022,
-   "far.webp": 17174,
-   "layers.json": 2119,
-   "mid.webp": 33730,
+   "far.webp": 17220,
+   "layers.json": 2110,
+   "mid.webp": 30636,
    "props.webp": 3572,
-   "thumb.webp": 5578
+   "thumb.webp": 5646
   },
-  "total": 74195
+  "total": 71206
  },
  "future.classic": {
   "rule": {
@@ -127,13 +127,13 @@
   },
   "sizes": {
    "back.webp": 6682,
-   "far.webp": 34650,
-   "layers.json": 1981,
+   "far.webp": 38280,
+   "layers.json": 1990,
    "mid.webp": 31700,
    "props.webp": 2856,
-   "thumb.webp": 5136
+   "thumb.webp": 5108
   },
-  "total": 83005
+  "total": 86616
  },
  "future.terraformed_gardens": {
   "rule": {

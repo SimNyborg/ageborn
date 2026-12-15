@@ -26,7 +26,7 @@ uneven, podiums of different sizes with gaps, fewer lamps of two heights; the gu
 the ring crowns' glowing bands are dark.
 
 Palette (PLAN 2b): white #E8EAF0, charcoal #23262E, mint accents (hue 160, outside the team bands);
-glass stays a pale grey-teal; magenta and mint sign panels are small accents.
+glass stays a pale grey-teal; three mint sign panels are small accents.
 
 "Terraformed Gardens" (format 2, round 3; Epic, Time Capsule; a set with Bio-Dome Arcology): bio-domes
 and vertical farms by a lake in a soft green-gold light. Back: soft terraced hills. Far: the lake, green
@@ -443,23 +443,26 @@ def sm_far(st, P):
         x = -280 + i * 116 + rnd.uniform(-20, 20)
         h = rnd.uniform(140, 260) if not (760 <= x <= 1000) else rnd.uniform(70, 100)
         box(gd, (x, 700, h / 2 - 10), (rnd.uniform(22, 36), 22, h / 2), p=5, cuts=2, taper=(1.0, 0.86))
-    # 2. the main towers, with signs and skyways between neighbours
-    specs = [(-170, 64, 250, "antenna", ((90, SM["mint"]),), False, 0), (-40, 56, 190, "garden", (), True, 0),
-             (110, 72, 300, "ring", ((150, SM["magenta"]), (220, SM["mint"])), False, 2), (250, 52, 210, "garden", (), False, 1),
-             (390, 68, 270, "antenna", ((120, SM["mint"]),), True, 0), (540, 58, 230, "garden", ((170, SM["magenta"]),), False, 2),
-             (680, 74, 286, "ring", (), False, 1), (830, 50, 150, "garden", (), True, 0), (980, 66, 260, "antenna", ((110, SM["magenta"]),), False, 2),
-             (1120, 58, 210, "garden", (), True, 0), (1260, 70, 300, "ring", ((160, SM["mint"]),), False, 1), (1400, 54, 200, "garden", (), True, 0)]
+    # 2. the main towers, with signs and skyways between neighbours. World wave D (T-R3, T-R5): the towers stood in an
+    # even row 140-150 lu apart, every one with a sign in mint or magenta; now they gather in clusters of two and three
+    # with open sky between them, a lone tower and a tall landmark off-centre, at uneven depths, and three signs in the
+    # age's one light colour (a lit sign where the city needs one, not a sign on every tower)
+    specs = [(-200, 60, 250, "antenna", ((96, SM["mint"]),), False, 0), (-120, 52, 176, "garden", (), True, 1),
+             (60, 76, 330, "ring", ((176, SM["mint"]),), False, 2), (150, 54, 214, "garden", (), True, 0),
+             (226, 48, 150, "garden", (), False, 1), (430, 64, 262, "antenna", (), True, 0),
+             (650, 70, 280, "ring", (), False, 1), (734, 50, 188, "garden", (), True, 0),
+             (968, 60, 236, "antenna", (), False, 2), (1056, 72, 300, "ring", ((150, SM["mint"]),), True, 0),
+             (1140, 54, 204, "garden", (), False, 1), (1392, 58, 228, "garden", (), True, 0)]
+    depth = (0, 30, 12, 42, 22, 6, 36, 14, 2, 26, 44, 10)
     tops = {}
     for k, (x, w, h, top, signs, dark, greens) in enumerate(specs):
-        y = 400 + (k % 3) * 26
+        y = 400 + depth[k]
         tower(pt, st, x, y, w, h, seed=k + 1, signs=signs, top=top, dark=dark, greens=greens)
         tops[k] = (x, y, w, h)
     gsk, gskg = pt.g(SM["white2"], outline=0.4), pt.g(SM["glass"], finish="gloss", outline=0.3)
-    for k in range(len(specs) - 1):
-        if k % 2:
-            continue
-        x0, y0, w0, h0 = tops[k]
-        x1, y1, w1, h1 = tops[k + 1]
+    for (k0, k1) in ((0, 1), (2, 3), (6, 7), (9, 10)):           # skyways inside the clusters only
+        x0, y0, w0, h0 = tops[k0]
+        x1, y1, w1, h1 = tops[k1]
         zz = min(h0, h1) * rnd.uniform(0.5, 0.7)
         ya = (y0 + y1) / 2
         gsk.capsule((x0 + w0 / 2 - 4, ya, zz), (x1 - w1 / 2 + 4, ya, zz), 6.0)

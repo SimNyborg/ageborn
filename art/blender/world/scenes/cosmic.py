@@ -582,15 +582,28 @@ def rg_far(st, P):
     dome(pt, 450, 290, 64, 30)
     dome(pt, 980, 300, 70, 36)
     st.light((450, 256, 74), 5)
-    # solar arrays on masts
+    # (world wave D, T-R3: three identical winged solar masts stood in the strip; now one winged mast, a low ground
+    # array of tilted panels on short legs, and a relay dish on a lattice mast: no prop twice in the view)
     gp, gpl = pt.g(RG["panel"], finish="gloss", outline=0.4), pt.g(RG["panel_lt"], outline=0.0)
-    for x in (100, 820, 1160):
-        gmd.capsule((x, 300, 80), (x, 300, 150), 2.0)
-        for side in (-1, 1):
-            box(gp, (x + side * 30, 300, 150), (24, 1.0, 12), p=10, cuts=1, rot=(-20, 0, 0))
-            for k in range(3):
-                box(gpl, (x + side * 30 - 16 + k * 16, 298.6, 150), (0.5, 1.0, 12), p=4, cuts=1, rot=(-20, 0, 0))
-        st.amb("blink", "bd.light", (x, 300, 156), period=1700, tint=0xF6C6E4)
+    x = 100.0
+    gmd.capsule((x, 300, 80), (x, 300, 150), 2.0)
+    for side in (-1, 1):
+        box(gp, (x + side * 30, 300, 150), (24, 1.0, 12), p=10, cuts=1, rot=(-20, 0, 0))
+        for k in range(3):
+            box(gpl, (x + side * 30 - 16 + k * 16, 298.6, 150), (0.5, 1.0, 12), p=4, cuts=1, rot=(-20, 0, 0))
+    st.amb("blink", "bd.light", (x, 300, 156), period=1700, tint=0xF6C6E4)
+    for k, (gx, gw) in enumerate(((790, 20), (836, 26), (888, 18))):          # the ground array, panels of three widths
+        for side in (-0.7, 0.7):
+            gmd.capsule((gx + side * gw, 304, 78), (gx + side * gw, 304, 92 + k * 3), 1.2)
+        box(gp, (gx, 304, 96 + k * 3), (gw, 1.0, 9), p=10, cuts=1, rot=(-34, 0, 0))
+        box(gpl, (gx, 302.8, 96 + k * 3), (0.5, 1.0, 9), p=4, cuts=1, rot=(-34, 0, 0))
+    dx = 1170.0                                                                # the relay dish on a lattice mast
+    for a, b in (((dx - 8, 302, 80), (dx - 2, 302, 150)), ((dx + 8, 302, 80), (dx + 2, 302, 150)),
+                 ((dx - 7, 302, 96), (dx + 6, 302, 118)), ((dx + 7, 302, 118), (dx - 5, 302, 140))):
+        gmd.capsule(a, b, 1.2)
+    pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (16, 3.0), (18, 6.4), (0.01, 3.4)], (dx, 300, 150),
+                                                       (dx - 10, 292, 166), segs=20)
+    st.amb("blink", "bd.light", (dx, 300, 172), period=1700, tint=0xF6C6E4)
     pt.flush(st)
 
 
@@ -609,21 +622,23 @@ def rg_mid(st, P):
         i += 1
     for i in range(6):
         crater(pt, rnd.uniform(-240, 1440), rnd.uniform(40, 60), 40, rnd.uniform(9, 15), seed=100 + i)
-    # truss struts along the deck
+    # truss struts along the deck (world wave D, T-R3: two runs of different lengths and heights, in place of two equal
+    # 400 lu runs)
     gt = pt.g(RG["metal_dk"], outline=0.4)
-    for x0 in (-240, 860):
-        for k in range(10):
+    for x0, n, top in ((-240, 8, 96), (880, 11, 84)):
+        for k in range(n):
             x = x0 + k * 40
-            gt.capsule((x, 70, 40), (x, 70, 96), 1.6)
-            gt.capsule((x, 70, 96), (x + 40, 70, 96), 1.4)
-            gt.capsule((x, 70, 40), (x + 40, 70, 96), 1.0)
-        gt.capsule((x0, 70, 68), (x0 + 400, 70, 68), 1.2)
-    # solar panel arrays on the trusses
+            gt.capsule((x, 70, 40), (x, 70, top), 1.6)
+            gt.capsule((x, 70, top), (x + 40, 70, top), 1.4)
+            gt.capsule((x, 70, 40), (x + 40, 70, top), 1.0)
+        gt.capsule((x0, 70, 68), (x0 + n * 40, 70, 68), 1.2)
+    # solar panel arrays on the trusses: five of different widths and tilts with a gap (six equal ones stood in a row)
     gp, gpl = pt.g(RG["panel"], finish="gloss", outline=0.5), pt.g(RG["panel_lt"], outline=0.0)
-    for x in (-160, 0, 140, 940, 1100, 1260):
-        box(gp, (x, 74, 110), (34, 1.0, 15), p=10, cuts=1, rot=(-24, 0, 0))
-        for k in range(4):
-            box(gpl, (x - 26 + k * 17, 72.2, 110), (0.6, 1.0, 15), p=4, cuts=1, rot=(-24, 0, 0))
+    for x, w, z, tilt in ((-170, 30, 110, -24), (-20, 40, 112, -30), (960, 26, 98, -18), (1090, 36, 100, -26),
+                          (1250, 22, 97, -14)):
+        box(gp, (x, 74, z), (w, 1.0, 15), p=10, cuts=1, rot=(tilt, 0, 0))
+        for k in range(int(w // 10)):
+            box(gpl, (x - w + 14 + k * 17, 72.2, z), (0.6, 1.0, 15), p=4, cuts=1, rot=(tilt, 0, 0))
     # the docking bay (x 600-780): a hangar ring with a clamp arm; the shuttle is a prop
     gh, gb = pt.g(RG["hull"], outline=0.5), pt.g(RG["band"], outline=0.4)
     dx, dy, dz = RG_DOCK
