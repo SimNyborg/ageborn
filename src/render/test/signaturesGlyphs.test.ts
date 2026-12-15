@@ -1,11 +1,11 @@
 /**
  * The keyword glyphs of the signature families (DESIGN A18.17.9; `icon.kw.<family>`, drawn by SIG-VIEW for the UI's
- * keyword chip): one glyph per family (the type makes the table complete), well-formed SVG path data on the 24 x 24
- * view box in the class-icon style (a cream glyph, ink outline, gold accents), and no two families alike.
- * (A render test may cross layers: it checks the art the chips name.)
+ * keyword chip, data in `core/keywordGlyphs.ts`): one glyph per family (the type makes the table complete), well-formed
+ * SVG path data on the 24 x 24 view box in the class-icon style (a cream glyph, ink outline, gold accents), and no two
+ * families alike.
  */
 import { describe, expect, it } from 'vitest';
-import { KEYWORD_GLYPHS, KEYWORD_GLYPH_COLORS } from '@/visuals/effects/keywordGlyphs';
+import { KEYWORD_GLYPHS, KEYWORD_GLYPH_COLORS } from '@/core/keywordGlyphs';
 
 /** The numbers of a path, as drawn (relative commands summed up is overkill: absolute ones and the extent of relative ones). */
 function numbers(d: string): number[] {
