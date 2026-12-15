@@ -11,7 +11,7 @@
  * otherwise. Powers, Last Stand and death explosions (`blast`) are exempt.
  */
 import { BP } from '@/core';
-import { applyStatus, damageBase, dealDamage, isLeaping, unitDamage } from '../damage';
+import { applyStatus, cancelWindups, damageBase, dealDamage, isLeaping, unitDamage } from '../damage';
 import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
@@ -205,8 +205,9 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   if (t.fort) return;
   // A Square braces (A18.17.5): no first-hit or charge knockback, like Brace.
   if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
-  // Shove (A18.17.3): the primary slides back; size, Brace and air resist it in `applyKnock` (A2.7).
-  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false });
+  // Shove (A18.17.3): the primary slides back; size, Brace and air resist the push in `applyKnock` (A2.7), never
+  // the spoil of its windup.
+  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false, spoil: true });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
   if (primary && imp.wedgeBp > 0) wedgeHit(ctx, imp, t);
@@ -270,14 +271,20 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7); a Square braces (A18.17.5).
   const resist = u.form === FORM_SQUARE ? squareKbResist(ctx, r.kbResistBp) : r.kbResistBp;
   let dp = Math.trunc((k.dp * (BP - resist)) / BP);
-  if (dp === 0) return;
+  if (dp === 0) {
+    stagger(ctx, u, k);
+    return;
+  }
   const p0 = pOf(u.x, u.side);
   if (k.drag) dp = limitDrag(ctx, u, r, p0, dp);
   let p = p0 + dp;
   if (p < 0) p = 0;
   const pMax = LANE - r.half;
   if (p > pMax) p = pMax;
-  if (p === p0) return;
+  if (p === p0) {
+    stagger(ctx, u, k);
+    return;
+  }
   const fromX = u.x;
   u.x = xOf(p, u.side);
   for (const a of u.attacks) {
@@ -290,6 +297,16 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
   if (u.runUp !== undefined) emptyRunUp(ctx, u);
   emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });
+}
+
+/**
+ * A shove that moves nobody (Brace or flight resist the whole push, or the target stands at its gate) still spoils
+ * the target's pending windup (A18.17.3); a zero-length `knockback` tells the view. Other knocks do nothing then.
+ */
+function stagger(ctx: Ctx, u: UnitRt, k: Knock): void {
+  if (!k.spoil) return;
+  cancelWindups(u);
+  emit(ctx, { e: 'knockback', id: u.id, fromX: u.x, toX: u.x });
 }
 
 /**

@@ -299,6 +299,11 @@ export interface Knock {
   dp: number;
   /** Toad drag: stops at the target's frontmost ally and short of the dragging side's nearest ground unit. */
   drag: boolean;
+  /**
+   * Shove (A18.17.3): the shove spoils the target's pending windup even where Brace or flight resists the whole push
+   * (a zero-length `knockback` then tells the view). Set only by shove swings.
+   */
+  spoil?: boolean;
 }
 
 /** Per-match context shared by all systems. Created once by `createSim`. */

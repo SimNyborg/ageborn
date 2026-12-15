@@ -2827,3 +2827,19 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   (Pillar 4's copy test bans "free" in string files). Rules prose may keep "free run".
 - **The switch-on (question 4).** CONTENT's note on the tests that compile `raw` directly joins the switch-on checklist
   (`docs/signatures/PLAN.md` section 7).
+
+## Signatures drop 1 (SIG-LEAD): a shove spoils a braced target's windup (2026-12-15)
+
+- **What GATES found:** the Belly Bowman is an Anti-heavy, so it has Brace (A2.6). A Hoplite's shove therefore never
+  moved it and never spoiled its aim. Yet its card text says "A shove or a stun spoils it", its "Weak:" line names
+  "the Hoplite's shield bash (spoils its aim)", and the Hoplite's "Strong:" line is spoiling aimed shots.
+- **Decision:** Brace (and flight) still resist the whole push, but no longer the spoil. A shove that lands cancels its
+  primary's pending windup whatever resists the push; a shove that moves nobody emits a zero-length `knockback`, which
+  the view already reads as a spoiled aim (no slide). A18.17.8 still holds: braced and large troops beat a Shove's
+  push.
+- **Why not the other way** (dropping "shove" from three strings): the owner-approved counters say "a shove or a stun
+  spoils an aim" (A18.17.1), and the Bronze Age's one aimed shot is braced. Without the spoil, the Hoplite's named
+  strength would have no target in its own age.
+- **Effect:** drop-1 content only (no live card shoves). Shove cards now also spoil the braced Anti-heavy spears'
+  swings (the Bonker against the Spear Hunter, the Hoplite against the Phalangite: already their named counters). The
+  counter matrix sees it at its next regeneration (after M3).
