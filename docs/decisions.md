@@ -2781,8 +2781,8 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   the bot's RNG; the new mistake kind sits last in the pick order.
 - **Siege range is read as data**: a first attack of at least 500 lu with a minimum range of at least 150 lu (A18.17.3's
   560-600 and 150). No live card has one.
-- **A melee troop stops a raider** when its first attack reaches under 100 lu and it is no follower, air unit or fort
-  (the sim's `raidPassable`; a unit without an attack lets raiders through). Own forts that are built stop them too.
+- **A melee troop stops a raider** when its first attack reaches under the ranks' line (100 lu) or it has none, and it
+  is no follower, air unit or fort (the sim's `raidPassable` as of M2). Own forts that are built stop them too.
 - **Threats** (A18.17.11): a charging troop counts ×2 in the threat estimates that answer it (the pressure sum and the
   counter sample), since the AI values units by card value, not by hit; the army totals (f_push, Hold, the push gate)
   keep card values. A closing or closed testudo counts ×1.5 while every own ground troop within 300 lu of it fires

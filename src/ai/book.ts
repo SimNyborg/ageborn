@@ -142,8 +142,9 @@ export interface UnitCard {
   /** Its first attack as the coverage rule reads it (A18.17.4), or null for a unit without attacks. */
   shot: ShotFacts | null;
   /**
-   * A ground troop that stops a raider (A18.17.3; the sim's `raidPassable`): it has a first attack reaching under
-   * 100 lu and is not a support follower, an air unit or a fort (forts stop raiders as structures).
+   * A ground troop that stops a raider (A18.17.3; the sim's `raidPassable`): its first attack reaches under the ranks'
+   * line (100 lu), or it has none, and it is not a support follower, an air unit or a fort (forts stop raiders too,
+   * as structures; `estimate.ts` counts them apart).
    */
   melee: boolean;
   /** Brace (A2.7): immune to knockback and to first-hit and charge bonuses. */
@@ -559,7 +560,7 @@ export function cardBook(content: CompiledContent): CardBook {
       vsStructureBp: structureRow(u, rangedMinLu, false),
       vsTowerBp: structureRow(u, rangedMinLu, true),
       shot,
-      melee: !u.fort && !follower && !u.tags.includes('air') && a0 !== undefined && a0.range < meleeBelowLu,
+      melee: !u.fort && !follower && !u.tags.includes('air') && (a0 === undefined || a0.range < meleeBelowLu),
       braced: u.abilities.some((a) => a.kind === 'brace'),
       siegeOnly: u.abilities.some((a) => a.kind === 'siegeOnly'),
       diver,
