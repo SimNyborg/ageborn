@@ -71,18 +71,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0001,
-   "mid.webp": 0.0007,
-   "thumb.webp": 0.0005
+   "mid.webp": 0.0008,
+   "thumb.webp": 0.0003
   },
   "sizes": {
    "back.webp": 7016,
    "far.webp": 38808,
    "layers.json": 2135,
-   "mid.webp": 29194,
+   "mid.webp": 28980,
    "props.webp": 4744,
-   "thumb.webp": 5812
+   "thumb.webp": 5792
   },
-  "total": 87709
+  "total": 87475
  },
  "cosmic.ringed_giant": {
   "rule": {

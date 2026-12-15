@@ -934,8 +934,9 @@ def ns_mid(st, P):
     gd, gd2 = pt.g(NS["deck"], outline=0.4), pt.g(NS["deck_dk"], outline=0.3)
     box(gd, (600, 84, 32), (1100, 50, 8), p=8, cuts=2)
     box(gd2, (600, 35, 30), (1100, 2.4, 10), p=6, cuts=1)
-    for i in range(15):
-        box(gd2, (-300 + i * 130, 84, 40.2), (1.0, 48, 0.4), p=6, cuts=1)
+    # (world wave D, T-R3: the deck plates of different lengths, in place of seams every 130 lu)
+    for x in (-300, -186, -40, 66, 214, 330, 492, 588, 744, 900, 1006, 1160, 1262, 1410):
+        box(gd2, (x, 84, 40.2), (1.0, 48, 0.4), p=6, cuts=1)
     pt.g(NS["deck_dk"], outline=0.0).blob((600, 32.4, 38.4), (1100, 0.6, 0.5), p=6, cuts=1)   # (wave D: a dark edge; it glowed)
     # a hull ring on its cradle (x 290), being welded: a section of the next ark, turned like the bare hoops
     rx_, ry_, rr_ = 290.0, 104.0, 36.0
@@ -947,12 +948,13 @@ def ns_mid(st, P):
         box(gcr, (rx_ + sx * 14, ry_, 48), (6, 12, 6), p=6, cuts=1, rot=(0, sx * 18, 0))
     # floodlight masts with lamp heads (lit at night)
     gfm, glamp = pt.g(NS["frame_dk"], outline=0.4), pt.g(NS["lamp"], glow=True)
-    for x in (150.0, 860.0):
-        gfm.capsule((x, 120, 40), (x, 120, 150), 1.4, 1.0)
-        box(gfm, (x, 120, 152), (9, 3, 2.4), p=6, cuts=1)
-        for sx in (-5, 0, 5):
-            glamp.blob((x + sx, 116.6, 152), (1.8, 0.6, 1.4), p=3, cuts=1)
-        st.light((x, 112, 148), 6)
+    # (world wave D, T-R3: a tall mast with three lamps and a short one with two, in place of two of one build)
+    for x, top, lamps in ((150.0, 150.0, (-5, 0, 5)), (860.0, 118.0, (-3, 3))):
+        gfm.capsule((x, 120, 40), (x, 120, top), 1.4, 1.0)
+        box(gfm, (x, 120, top + 2), (3 + 3 * len(lamps), 3, 2.4), p=6, cuts=1)
+        for sx in lamps:
+            glamp.blob((x + sx, 116.6, top + 2), (1.8, 0.6, 1.4), p=3, cuts=1)
+        st.light((x, 112, top - 2), 6)
     # 1. gantries: walkways on legs with railings and lamps (lit at night)
     gf, gf2 = pt.g(NS["frame"], outline=0.5), pt.g(NS["frame_dk"], outline=0.4)
     for (x0, x1, h) in ((-240, 60, 90), (880, 1200, 96)):
