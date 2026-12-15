@@ -7,9 +7,11 @@
 import type { CompiledContent, SimEvent } from '@/contracts';
 import { content } from '@/content';
 import { mulberry32 } from '@/core';
+import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { EventMapper, type UnitInfo } from '../eventMapper';
 import { defaultFeelConfig, signatureTuning } from '../feelConfig';
+import { FloatingNumbers, NUMBER_STYLES, SMALL_NUMBER_COLOR, SMALL_NUMBER_SHARE, type LabelFactory } from '../feel/numbers';
 import { FORMATION_GLYPH_CODE, SIG_MAT_CODE, WAR_CRY_CODE } from '../signatureFeel';
 import type { ViewAction } from '../types';
 import { A13_SOUND_IDS } from './designIds';
@@ -161,6 +163,8 @@ describe('signatures: Cover and the Shield Wall (A18.17.3-5)', () => {
     // the shield caught it: no body flash and no flinch
     expect(pick(out, 'unitClip').some((c) => c.id === 3 && c.clip === 'hit')).toBe(false);
     expect(pick(out, 'unitFlash').some((f) => f.id === 3)).toBe(false);
+    // its number is the smaller, muted one
+    expect(pick(out, 'number')[0]?.small).toBe(true);
   });
 });
 
@@ -177,6 +181,31 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     const big = run(mapper(), [hit({ targetId: 5, sourceId: 2, sourceCard: 'pebbler', damage: 30_000 })]);
     expect(fx(big)).not.toContain('fx.hardened_clink');
     expect(pick(big, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(true);
+    // the clinked hit's number is the smaller label; a hit that lands is not
+    expect(pick(small, 'number')[0]?.small).toBe(true);
+    expect(pick(big, 'number')[0]?.small).toBeUndefined();
+  });
+
+  it('a smaller label is three quarters of its kind\'s size, in a muted grey', () => {
+    const sizes: number[] = [];
+    const colors: number[] = [];
+    const factory: LabelFactory = () => {
+      const root = new Container();
+      return {
+        root,
+        setText: () => {},
+        setStyle: (c, px) => {
+          colors.push(c);
+          sizes.push(px);
+        },
+      };
+    };
+    const n = new FloatingNumbers(new Container(), defaultFeelConfig.tuning, mulberry32(5), factory);
+    n.mode = 'all';
+    n.show('damage', 12, { x: 0, y: 0 });
+    n.show('damage', 12, { x: 200, y: 0 }, { small: true });
+    expect(sizes).toEqual([NUMBER_STYLES.damage.sizePx, Math.round(NUMBER_STYLES.damage.sizePx * SMALL_NUMBER_SHARE)]);
+    expect(colors).toEqual([NUMBER_STYLES.damage.color, SMALL_NUMBER_COLOR]);
   });
 
   it('a Shatter hit breaks a shield or a hide into shards, pops a shield bubble, and plays nothing on a bare troop', () => {

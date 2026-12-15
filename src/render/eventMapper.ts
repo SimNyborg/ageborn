@@ -739,7 +739,7 @@ export class EventMapper {
         const ownTurretKill = turret !== null && turret.side === this.mySide && diedNow.has(ev.targetId);
         const kind = power ? 'power' : ownTurretKill ? 'kill' : 'damage';
         const key = power ? `c${ev.castId ?? ev.sourceId}:${ev.targetId}` : `${ev.sourceId}:${ev.targetId}`;
-        out.push({ a: 'number', kind, value: ev.damage / 100, at, important: power || ownTurretKill, key, ...(field ? { mergeMs: FIELD_NUMBER_MERGE_MS } : {}) });
+        out.push({ a: 'number', kind, value: ev.damage / 100, at, important: power || ownTurretKill, key, ...(field ? { mergeMs: FIELD_NUMBER_MERGE_MS } : {}), ...(clink || ownShield ? { small: true } : {}) });
         out.push({ a: 'intensity', amount: ev.heavy ? tun.intensity.heavy : tun.intensity.hit });
         return;
       }

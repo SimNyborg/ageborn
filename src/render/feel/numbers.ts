@@ -145,6 +145,12 @@ export function formatNumber(v: number): string {
 }
 
 const MAX_LIVE = 60;
+/**
+ * A smaller label (items 51/52, A18.17.3 and item 45 4.1): a hit clinked off a Hardened hide or caught by the troop's own
+ * shield reads as glancing: three quarters of its kind's size, in a muted grey.
+ */
+export const SMALL_NUMBER_SHARE = 0.76;
+export const SMALL_NUMBER_COLOR = 0xc9c1b4;
 /** Gold popups closer than this (ms since the first, lu apart) merge into one sum. */
 export const GOLD_MERGE_MS = 300;
 export const GOLD_MERGE_LU = 60;
@@ -178,7 +184,7 @@ export class FloatingNumbers {
    * Shows `value` at world point `at` (lu) if the mode allows it. `key` merges repeated hits
    * (same source and target) into one label. `scale` is the camera's px per lu.
    */
-  show(kind: NumberKind, value: number, at: Pt, o: { important?: boolean; key?: string; scale?: number; mergeMs?: number } = {}): boolean {
+  show(kind: NumberKind, value: number, at: Pt, o: { important?: boolean; key?: string; scale?: number; mergeMs?: number; small?: boolean } = {}): boolean {
     if (!(value > 0) || !numberVisible(this.mode, kind, o.important ?? false)) return false;
     const key = o.key ?? null;
     if (kind === 'gold' && key === null) {
@@ -203,7 +209,7 @@ export class FloatingNumbers {
     const offsetPx = this.spreadOffset(at, scale);
     const node = this.free.pop() ?? this.factory();
     const style = NUMBER_STYLES[kind];
-    node.setStyle(style.color, style.sizePx);
+    node.setStyle(o.small ? SMALL_NUMBER_COLOR : style.color, o.small ? Math.round(style.sizePx * SMALL_NUMBER_SHARE) : style.sizePx);
     node.setText(this.text(kind, value));
     node.root.alpha = 1;
     this.layer.addChild(node.root);
