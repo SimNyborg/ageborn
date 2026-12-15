@@ -410,6 +410,11 @@ interface Shown {
   ids: readonly number[];
   /** The game ms its formation ended (it lingers), or null while it stands. */
   endedAt: number | null;
+  /** Where it was drawn this frame: its members' extent and its front member's x (lu), and whether it is in view. */
+  lo: number;
+  hi: number;
+  front: number;
+  on: boolean;
 }
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
@@ -426,6 +431,11 @@ const AIM_MARCH_PX_S = 60;
 const GLYPH_LIFT_PX = 15;
 /** The aim reticle's locked radius on screen (CSS px; its recipe locks at 7 lu): it reads on a phone as on a desktop. */
 const RETICLE_PX = 13;
+/**
+ * Two formations of one kind and side whose bands come this close (lu) read as one line (a Shield Bearer and a Hoplite,
+ * each with its Phalangite behind, are two Phalanxes to the sim): only the frontmost shows its glyph.
+ */
+const LINE_GAP_LU = 30;
 
 export class SignatureOverlay {
   private readonly aimG = new Graphics();
@@ -711,9 +721,17 @@ export class SignatureOverlay {
 
   private pipKindOf(u: SigUnit): SigStateIcon | null {
     if (this.state.aims.has(u.id)) return 'aiming';
-    if (this.state.charging.has(u.id)) return 'charging';
+    // a troop charging in a Wedge whose glyph shows carries no pip of its own: the Wedge's arrowhead says they all
+    // charge, and three arrows over two troops read as clutter (real battles, view-1.md task 5)
+    if (this.state.charging.has(u.id)) return this.inShownWedge(u.id) ? null : 'charging';
     if (abilityOf(u.def, 'raider')) return 'raid';
     return null;
+  }
+
+  /** Is this troop in a Wedge whose band and glyph show now (not lingering after it ended)? */
+  private inShownWedge(id: number): boolean {
+    for (const s of this.shown.values()) if (s.kind === 'wedge' && s.endedAt === null && s.ids.includes(id)) return true;
+    return false;
   }
 
   private updatePips(gameDt: number): void {
@@ -795,6 +813,18 @@ export class SignatureOverlay {
       this.retire(s.band);
       this.retire(s.glyph);
     }
+    // one glyph for a line of one kind: a formation with another of its side and kind just ahead of it keeps its band
+    // and hides its glyph
+    for (const s of this.shown.values()) {
+      if (!s.on || s.kind === 'testudo') continue;
+      const dir = facingOf(s.side);
+      for (const o of this.shown.values()) {
+        if (o === s || !o.on || o.side !== s.side || o.kind !== s.kind || (o.front - s.front) * dir <= 0) continue;
+        if (o.lo - LINE_GAP_LU > s.hi || s.lo - LINE_GAP_LU > o.hi) continue;
+        s.glyph.root.visible = false;
+        break;
+      }
+    }
   }
 
   /** A lingering band and glyph of the same side and kind over any of these troops, moved to this formation's key. */
@@ -817,7 +847,7 @@ export class SignatureOverlay {
     this.host.layers.bars.addChild(glyph.root);
     band.playAt({ x: 0, y: 0 }, o);
     glyph.playAt({ x: 0, y: 0 }, o);
-    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null };
+    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false };
     this.shown.set(f.key, s);
     return s;
   }
@@ -837,6 +867,10 @@ export class SignatureOverlay {
     const on = this.host.near(mid);
     s.band.root.visible = on;
     s.glyph.root.visible = on;
+    s.on = on;
+    s.lo = lo;
+    s.hi = hi;
+    s.front = (members[0] as SigUnit).drawX;
     if (!on) return;
     // the band lies on the ground under the members' rows (its sprite is 100 lu long)
     s.band.root.position.set(mid, ySum / members.length + 1.5);
