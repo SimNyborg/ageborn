@@ -41,6 +41,11 @@ export interface SheetClipSummary {
   release?: { frame: number; atLu: readonly [number, number] };
   /** An emitting clip (a spell, an aura): no aim and no lean. */
   omni?: true;
+  /**
+   * An items 51/52 signature or formation pose (`charge`, `shield_lock`, `spear_set`, `pike_set`, `aim`, ...; the
+   * pipeline's POSE_CLIPS) in the extras sheet. Nothing plays one until a signature drop ships (DESIGN A18.17.10).
+   */
+  pose?: true;
 }
 
 /** One installed unit sheet, summarised (see the generator). Points are lu from the feet, x right, y up. */
@@ -87,6 +92,12 @@ export function unitSheetDef(s: UnitSheetSummary): VisualDef {
   // only once it has loaded; until then the base clip plays)
   for (const [name, c] of Object.entries(s.clips)) {
     if (c.aimOf !== undefined && def.clips[name] === undefined) def.clips[name] = { kind: 'atlas', ref: name, durationMs: c.durationMs, loop: false };
+  }
+  // the items 51/52 pose clips live in the extras sheet too: listed with their own timing, so the view can see which
+  // poses a unit has (the atlas view draws one only once the extras sheet has merged; until then `play` keeps the
+  // current clip and the view's code fallback applies)
+  for (const [name, c] of Object.entries(s.clips)) {
+    if (c.pose === true && def.clips[name] === undefined) def.clips[name] = { kind: 'atlas', ref: name, durationMs: c.durationMs, loop: c.loop };
   }
   // keep what the puppet adds on top of the art: its projectile (skins may override) and filters
   const p = puppetById(s.visualId);

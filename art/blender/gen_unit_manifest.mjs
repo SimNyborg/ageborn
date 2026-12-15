@@ -21,6 +21,7 @@
  * second attacker's `attack_alt` may live in the core sheet or in an extras sheet next to it
  * (`<slug>.x.json`, `<slug>.x.hd.json`, loaded lazily by the game). Their clips are listed with the
  * core clips (the core sheet wins on a name clash), and `meta.ageborn.gait` is copied when present.
+ * The items 51/52 pose clips (`POSE_CLIPS`) in an extras sheet are listed the same way (timing only).
  *
  * Aim data (queue item 44's art part, contract C2): a shot clip's `aimDeg`, `release` (`{ frame, atLu }`)
  * and `omni` are copied into its summary, and the aimed variants (`<clip>_up45`, `<clip>_up70`,
@@ -50,6 +51,17 @@ const pt = (v) => [r1(v[0]), r1(v[1])];
 const GAITS = ['biped', 'heavy', 'quad', 'rider', 'wheeled', 'tracked', 'walker', 'hover', 'fly'];
 /** Clips an extras sheet may add (the game loads `<slug>.x.json` only for these and their aimed variants). */
 const EXTRA_CLIPS = ['attack_b', 'attack_c', 'attack_alt'];
+/**
+ * Items 51/52's signature and formation poses (`art/blender/ageborn_art/pipeline.py` POSE_CLIPS), rendered into the
+ * extras sheet: listed in the summary (timing only), so the manifest entry names them (`manifest.units.ts`). Nothing
+ * plays them until a signature drop ships (DESIGN A18.17.10).
+ */
+export const POSE_CLIPS = [
+  'kneel_fire', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
+  // item 45: the testudo of the Legion, per role
+  'lock_front', 'lock_side', 'lock_roof', 'walk_front', 'walk_side', 'walk_roof', 'hold_front', 'hold_side', 'hold_roof',
+  'break_front', 'break_side', 'break_roof', 'glance_front', 'glance_side', 'glance_roof',
+];
 /** The shot clips that may have aimed variants (C2). */
 const AIMED_BASES = ['attack', 'attack_b', 'attack_c', 'attack_alt'];
 /** The aimed variants' suffixes (C2): about 45 and 70 degrees up, and down. */
@@ -117,20 +129,22 @@ export function aimProblems(clips, where) {
 function allClips(json, extras) {
   const all = { ...(json.meta?.ageborn?.clips ?? {}) };
   if (extras) {
-    // only the variant clips and their aimed versions count from an extras sheet (anything else there is ignored)
-    for (const [name, c] of Object.entries(extras.meta?.ageborn?.clips ?? {})) if ((EXTRA_CLIPS.includes(name) || aimedBaseOf(name) !== null) && !all[name]) all[name] = c;
+    // only the variant clips, their aimed versions and the pose clips count from an extras sheet (anything else there
+    // is ignored)
+    for (const [name, c] of Object.entries(extras.meta?.ageborn?.clips ?? {})) if ((EXTRA_CLIPS.includes(name) || POSE_CLIPS.includes(name) || aimedBaseOf(name) !== null) && !all[name]) all[name] = c;
   }
   return all;
 }
 
-/** One clip's summary: timing, plus the aim data (C2) where the sheet writes it. */
-function clipRow(c) {
+/** One clip's summary: timing, plus the aim data (C2) where the sheet writes it, and `pose` for a pose clip. */
+function clipRow(c, name) {
   const out = { durationMs: c.durationMs ?? (c.durationsMs ?? []).reduce((a, b) => a + b, 0), loop: Boolean(c.loop) };
   if (c.impactAt !== undefined) out.impactAt = Math.round(c.impactAt * 10000) / 10000;
   if (c.aimOf !== undefined) out.aimOf = c.aimOf;
   if (c.aimDeg !== undefined) out.aimDeg = r1(c.aimDeg);
   if (c.release !== undefined) out.release = { frame: c.release.frame, atLu: pt(c.release.atLu) };
   if (c.omni === true) out.omni = true;
+  if (POSE_CLIPS.includes(name)) out.pose = true;
   return out;
 }
 
@@ -142,7 +156,7 @@ export function summarize(json, age, slug, extras = null) {
   const bad = aimProblems(all, `${age}/${slug}`);
   if (bad.length > 0) throw new Error(`malformed aim data:\n  ${bad.join('\n  ')}`);
   const clips = {};
-  for (const [name, c] of Object.entries(all)) clips[name] = clipRow(c);
+  for (const [name, c] of Object.entries(all)) clips[name] = clipRow(c, name);
   const atk = m.clips.attack ?? {};
   const imp = atk.impactFrame ?? 0;
   const per = atk.anchorsLu ?? {};

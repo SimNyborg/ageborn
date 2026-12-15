@@ -57,6 +57,11 @@ export const A14_EFFECT_IDS = new Set([
   // Queue item 40 (visible battle damage, 2026-11-01): a step's burst, the emitters' particles, the fire catching, a mend
   'fx.dmg_burst', 'fx.dmg_smoke', 'fx.dmg_smoke_dark', 'fx.dmg_steam', 'fx.dmg_fire', 'fx.dmg_spark', 'fx.dmg_breath', 'fx.dmg_motes',
   'fx.dmg_ignite', 'fx.dmg_mend',
+  // Queue items 51 and 52, signatures drop 1 (DESIGN A18.17.10, docs/signatures/PLAN.md section 6; track SIG-VIEW): the
+  // tells of the families and formations, and the players of the formation glyphs and the state pips
+  'fx.momentum_trail', 'fx.charge_hit', 'fx.cover_glance', 'fx.cover_arc', 'fx.hardened_clink', 'fx.shatter', 'fx.aim_line',
+  'fx.shove_dust', 'fx.war_cry_ring', 'fx.raider_trail', 'fx.plunder_coins', 'fx.formation_band', 'fx.shield_glance',
+  'fx.tortoise_lock', 'fx.formation_glyph', 'fx.state_icon',
 ]);
 
 const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];

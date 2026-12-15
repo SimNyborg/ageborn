@@ -1,0 +1,329 @@
+/**
+ * Signature drop 1 (DESIGN A18.17.5-A18.17.9, CONTENT C3 and C4): Stone, Bronze and Medieval with the Legion. The
+ * rows follow the roster, every key the drop names exists, card texts that spell numbers match the data, and
+ * nothing outside the drop moves.
+ */
+import { describe, expect, it } from 'vitest';
+import type { AbilityDef, UnitDef } from '@/contracts/content';
+import { flattenStrings } from '@/i18n';
+import strings from '@/i18n/content.en.json';
+import { ALBUM, albumFor, albumNoFor } from '../album';
+import { compileContent } from '../compile';
+import {
+  ageFlavourKey,
+  ageFlavourKeyFor,
+  applySignatures,
+  content,
+  contentFor,
+  counterFile,
+  formationsIn,
+  formationsOfRole,
+  kwNameKey,
+  kwRuleKey,
+  metaTables,
+  signatureStringKeys,
+  type SignatureOverlay,
+} from '../index';
+import { raw } from '../raw';
+import { drop1 } from '../raw/signatures/drop1';
+import { validateContent } from '../schema';
+import { skinList } from '../skins';
+import { stripPresentation } from '../util';
+
+const c = contentFor({ signatures: 1 });
+const table = flattenStrings(strings);
+const DROP1_AGES = ['stone', 'bronze', 'medieval'] as const;
+
+function unit(id: string): UnitDef {
+  const u = c.units[id];
+  if (!u) throw new Error(id);
+  return u;
+}
+
+function ability<K extends AbilityDef['kind']>(id: string, kind: K): Extract<AbilityDef, { kind: K }> {
+  const a = unit(id).abilities.find((x) => x.kind === kind);
+  if (!a) throw new Error(`${id} has no ${kind}`);
+  return a as Extract<AbilityDef, { kind: K }>;
+}
+
+const kinds = (id: string): string[] => unit(id).abilities.map((a) => a.kind);
+const a0 = (id: string) => unit(id).attacks[0];
+const live = (id: string) => content.units[id];
+
+describe('drop 1 holds the roster (A18.17.7)', () => {
+  it('gives every collectable card of Stone, Bronze and Medieval a signature, the Legion included', () => {
+    const cards = Object.values(c.units).filter((u) => (DROP1_AGES as readonly string[]).includes(u.age) && !u.hidden && !u.fort && !u.levy);
+    expect(cards.length).toBe(61);
+    expect(cards.filter((u) => !u.signature).map((u) => u.id)).toEqual([]);
+    for (const age of DROP1_AGES) {
+      const fams = cards.filter((u) => u.age === age).map((u) => u.signature?.family);
+      expect(new Set(fams).size, age).toBe(fams.length);
+    }
+    expect(cards.filter((u) => u.age === 'bronze')).toHaveLength(21);
+  });
+
+  it('leaves every card outside the three ages, and every turret, power and fort, as live', () => {
+    for (const u of Object.values(content.units)) {
+      if ((DROP1_AGES as readonly string[]).includes(u.age) && !u.fort && !u.levy) continue;
+      expect(stripPresentation(c.units[u.id]), u.id).toEqual(stripPresentation(u));
+    }
+    expect(stripPresentation(c.turrets)).toEqual(stripPresentation(content.turrets));
+    expect(stripPresentation(c.powers)).toEqual(stripPresentation(content.powers));
+    expect(stripPresentation(c.forts)).toEqual(stripPresentation(content.forts));
+    expect(c.units.training_dummy).toEqual(content.units.training_dummy);
+  });
+
+  it('keeps every number the drop does not change (patches name only what changes)', () => {
+    const allowed = new Set(['attacks', 'abilities', 'formation', 'signature', 'descKey', 'strongVs', 'weakVs']);
+    for (const [id, patch] of Object.entries(drop1.units)) {
+      const before = live(id) as unknown as Record<string, unknown>;
+      const after = unit(id) as unknown as Record<string, unknown>;
+      for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (!allowed.has(k)) expect(after[k], `${id}.${k}`).toEqual(before[k]);
+      }
+      if (!patch.attackPatches && !patch.attacks) expect(after.attacks, id).toEqual(before.attacks);
+      if (!patch.abilities) expect(after.abilities, id).toEqual(before.abilities);
+    }
+  });
+
+  it('gives the formation roles of A18.17.5', () => {
+    const roles = Object.fromEntries(Object.values(c.units).filter((u) => u.formation).map((u) => [u.id, u.formation]));
+    expect(roles).toEqual({
+      hide_shield: 'cover', shield_bearer: 'cover', footman: 'cover',
+      bonker: 'shove', hoplite: 'shove',
+      spear_hunter: 'reach', phalangite: 'reach', pikeman: 'reach',
+      tuskback: 'charger', war_chariot: 'charger', destrier_knight: 'charger',
+      hunting_wolves: 'beast', cave_pup: 'beast', sabertooth: 'beast', war_hound: 'beast',
+    });
+    expect(c.economy.formation?.links).toEqual({
+      linkLu: 48,
+      shieldWall: { min: 2, behindLu: 100, bp: 3500 },
+      phalanx: { damageBp: 2500 },
+      wedge: { min: 2, behindBp: 5000, extraKnockbackLu: 20 },
+      pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
+    });
+    expect(c.economy.formation?.meleeRangeLu).toBe(content.economy.formation?.meleeRangeLu);
+    expect(formationsIn(c)).toEqual(['testudo', 'shieldWall', 'phalanx', 'wedge', 'pack']);
+    expect(formationsOfRole(c, 'cover')).toEqual(['shieldWall', 'phalanx']);
+    expect(formationsOfRole(c, 'line')).toEqual([]);
+    expect(formationsIn(content)).toEqual([]);
+  });
+
+  it('builds the new mechanics as the roster says', () => {
+    for (const id of ['tuskback', 'war_chariot', 'destrier_knight']) {
+      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 }]);
+    }
+    for (const id of ['hide_shield', 'shield_bearer', 'footman']) {
+      expect(unit(id).abilities, id).toEqual([{ kind: 'cover', behindLu: 60, bp: 2500, stops: ['blunt', 'pierce', 'slash'] }]);
+    }
+    expect(ability('woolly_rhino', 'hardened').perHit).toBe(5);
+    expect(ability('war_elephant', 'hardened').perHit).toBe(6);
+    for (const id of ['woolly_rhino', 'war_elephant', 'flailman']) expect(a0(id)?.cleave, id).toBeUndefined();
+    for (const id of ['boulder_hurler', 'flailman']) expect(a0(id)?.shatter, id).toBe(true);
+    for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove, id).toEqual({ every: 3, knockback: 20 });
+    expect(kinds('hoplite')).toEqual([]);
+    for (const id of ['belly_bowman', 'crossbowman']) expect([a0(id)?.windupPct, a0(id)?.aim], id).toEqual([70, true]);
+    expect(a0('crossbowman')?.mods).toEqual(live('crossbowman')?.attacks[0]?.mods);
+    expect(ability('torch_runner', 'raider')).toEqual({ kind: 'raider' });
+    expect(ability('thracian_raider', 'raider')).toEqual({ kind: 'raider' });
+    expect(ability('brigand', 'raider')).toEqual({ kind: 'raider', plunderGold: 3 });
+    expect(kinds('elk_chieftain')).toEqual(['periodicShieldAura']);
+    expect(a0('elk_chieftain')?.cleave).toEqual(live('elk_chieftain')?.attacks[0]?.cleave);
+    expect(kinds('aulos_piper')).toEqual(['periodicShieldAura', 'followSupport']);
+    expect(unit('herald').abilities).toEqual(live('herald')?.abilities);
+    expect(a0('scorpion')).toMatchObject({ range: 560, minRange: 150, coverPass: true, pierce: live('scorpion')?.attacks[0]?.pierce, damage: live('scorpion')?.attacks[0]?.damage });
+    expect(a0('mangonel_cart')).toMatchObject({ range: 580, minRange: 150, splashRadius: 50, damage: live('mangonel_cart')?.attacks[0]?.damage });
+    for (const id of ['scorpion', 'mangonel_cart']) {
+      const a = a0(id);
+      expect(a?.intervalMs, id).toBeGreaterThanOrEqual(5000);
+      expect(a?.intervalMs, id).toBeLessThanOrEqual(6000);
+      expect(a?.vsBaseDamage, id).toBe(Math.trunc((a?.damage ?? 0) / 4));
+      expect(a?.hitsAir, id).toBe(false);
+    }
+    expect(a0('bolas_thrower')?.onHit).toEqual([{ kind: 'slow', magnitudeBp: 3500, durationMs: 2000 }]);
+    expect(a0('longbowman')?.onHit).toEqual([{ kind: 'slow', magnitudeBp: 2000, durationMs: 1500 }]);
+    expect(unit('ursa_paladin').abilities).toEqual([{ kind: 'timeStop', everyMs: 15000, radius: 110, freezeMs: 1000, legendaryFreezeMs: 500, frozen: false }]);
+    expect(a0('ursa_paladin')?.cleave?.count).toBe(2);
+    expect(kinds('minotaur')).toEqual(['frenzy']);
+    expect(ability('war_hound', 'pounce')).toEqual({ kind: 'pounce', searchRange: 150, cooldownMs: 10000, leapMs: 500, firstBiteBp: 15000 });
+    // The Mammoth, Hydra and Lindworm keep today's mechanics in drop 1 (A18.17.16)
+    for (const id of ['mammoth_matriarch', 'hydra', 'lindworm']) expect(stripPresentation(unit(id)), id).toEqual(stripPresentation(live(id)));
+  });
+
+  it('holds a raider back with one change: today\'s row and text under its Raider chip (A18.17.12)', () => {
+    for (const id of ['torch_runner', 'thracian_raider', 'brigand']) {
+      const held: SignatureOverlay = { ...drop1, units: { ...drop1.units, [id]: { signature: drop1.units[id]?.signature } } };
+      const t = applySignatures(raw, metaTables, 1, [held]);
+      const hc = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFile });
+      expect(validateContent(hc), id).toEqual([]);
+      expect(stripPresentation(hc.units[id]), id).toEqual(stripPresentation(live(id)));
+      expect(hc.units[id]?.descKey, id).toBe(live(id)?.descKey);
+      expect(hc.units[id]?.signature?.family, id).toBe('raider');
+    }
+  });
+
+  it('keeps a levy plain: a Bonker or Hoplite levy does not shove (A16.14.3)', () => {
+    for (const id of ['cave_youth', 'citizen_levy', 'peasant_levy']) {
+      const u = unit(id);
+      expect(u.levy, id).toBe(true);
+      expect([u.signature, u.formation, u.attacks.some((a) => a.shove !== undefined)], id).toEqual([undefined, undefined, false]);
+      expect(u, id).toEqual(content.units[id]);
+    }
+  });
+});
+
+describe('the Legion (A18.17.6)', () => {
+  const legion = unit('legion');
+
+  it('is a Bronze Epic squad of four with the starting numbers', () => {
+    expect(legion).toMatchObject({
+      age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic', cost: 200, pop: 8, trainMs: 4000, hp: 195, speed: 65, size: 'small',
+      squad: { count: 4 }, visualId: 'unit.legion', nameKey: 'card.legion.name', descKey: 'card.legion.desc', released: false,
+    });
+    expect([...legion.tags].sort()).toEqual(['bio', 'ground', 'light', 'melee']);
+    expect(legion.attacks).toEqual([
+      { damage: 21, intervalMs: 1000, windupPct: 40, range: 16, hitsGround: true, hitsAir: false, dmgType: 'pierce', sfx: 'gladius_thrust', mods: [{ vs: 'armored', bp: 7000 }] },
+    ]);
+    expect(legion.abilities).toEqual([
+      {
+        kind: 'testudo', bp: 7000, stops: ['blunt', 'pierce', 'slash'], maxSplashLu: 35, paceBp: 5000, linkLu: 40, openLu: 50,
+        closeMs: 400, openMs: 300, quietMs: 1500, relockMs: 2000,
+      },
+    ]);
+    expect(legion.signature?.family).toBe('testudo');
+    expect(legion.formation).toBeUndefined();
+  });
+
+  it('is held back by the release gate until its art ships, and counts in the roster shape', () => {
+    expect(c.order.units).not.toContain('legion');
+    expect(c.order.unreleased).toContain('legion');
+    expect(c.rosterShape.bronze.units).toEqual({ common: 8, rare: 6, epic: 5, legendary: 2 });
+    expect({ ...c.rosterShape.bronze, units: null }).toEqual({ ...content.rosterShape.bronze, units: null });
+    expect(c.rosterShape.stone).toEqual(content.rosterShape.stone);
+    expect(c.cardArena.legion).toBe(4);
+  });
+
+  it('joins Kettle and Rook (A18.17.11); the gate refills their slot while it is held back', () => {
+    const tables = applySignatures(raw, metaTables, 1);
+    const kettle = tables.meta.generals.list.kettle.warPlan?.bronze?.units ?? [];
+    const rook = tables.meta.generals.list.rook.warPlan?.bronze?.units ?? [];
+    expect(kettle).toEqual((metaTables.generals.list.kettle.warPlan?.bronze?.units ?? []).map((x) => (x === 'amazon_rider' ? 'legion' : x)));
+    expect(rook).toEqual((metaTables.generals.list.rook.warPlan?.bronze?.units ?? []).map((x) => (x === 'discus_thrower' ? 'legion' : x)));
+    for (const g of ['kettle', 'rook'] as const) {
+      const plan = c.generals.list[g].warPlan?.bronze?.units ?? [];
+      expect(plan, g).not.toContain('legion');
+      expect(plan.filter((x) => x !== null), g).toHaveLength(7);
+    }
+  });
+
+  it('is album No. 321, and Bronze gains its lore line', () => {
+    const album = albumFor(1);
+    expect(album).toEqual([...ALBUM, 'legion']);
+    expect(albumNoFor(1).legion).toBe(321);
+    expect(albumNoFor(1).bonker).toBe(1);
+    expect(ageFlavourKeyFor('bronze', 1)).toBe('age.bronze.sig.flavour');
+    expect(ageFlavourKeyFor('gunpowder', 1)).toBe(ageFlavourKey('gunpowder'));
+    expect(table['age.bronze.sig.flavour']).toBe(`${(table['age.bronze.flavour'] ?? '').replace(/\.$/, '')}, and, from the west, the first legions.`);
+  });
+});
+
+describe('the drop-1 strings (A18.17.9)', () => {
+  const keys = signatureStringKeys(c, 1);
+  const s = (k: string): string => table[k] ?? `(missing ${k})`;
+  const name = (id: string): string => s(`card.${id}.name`);
+
+  it('has every key drop 1 names, non-empty, and every family its keyword', () => {
+    expect(keys.length).toBeGreaterThan(200);
+    expect(keys.filter((k) => table[k] === undefined)).toEqual([]);
+    for (const u of Object.values(c.units)) {
+      if (!u.signature) continue;
+      for (const k of [kwNameKey(u.signature.family), kwRuleKey(u.signature.family)]) expect(keys, u.id).toContain(k);
+    }
+    for (const k of ['formation.shieldWall.name', 'formation.phalanx.rule', 'formation.wedge.name', 'formation.pack.rule', 'formation.testudo.name']) expect(keys).toContain(k);
+    expect(keys).toContain('age.bronze.sig.flavour');
+  });
+
+  it('keeps keyword and formation names short enough for a chip', () => {
+    for (const k of keys.filter((x) => /^(kw|formation)\.\w+\.name$/.test(x))) expect(s(k).length, k).toBeLessThanOrEqual(12);
+  });
+
+  it('keeps the live text of every card and points only changed cards at a new one', () => {
+    for (const u of Object.values(c.units)) {
+      const was = live(u.id);
+      if (!was) continue;
+      expect(u.nameKey, u.id).toBe(was.nameKey);
+      if (u.descKey !== was.descKey) expect(u.descKey, u.id).toBe(`card.${u.id}.sig.desc`);
+    }
+  });
+
+  it('names each counter of a "Weak:" line by its display name', () => {
+    for (const u of Object.values(c.units)) {
+      if (!u.signature) continue;
+      const weak = s(u.signature.weakKey);
+      for (const x of u.signature.counters) expect(weak, `${u.id} names ${x}`).toContain(name(x).replace(/^the /i, ''));
+    }
+  });
+
+  it('spells out the numbers the data holds', () => {
+    const d = (id: string): string => s(`card.${id}.sig.desc`);
+    const pct = (bp: number): string => `${bp / 100}%`;
+    const secs = (ms: number): string => `${ms / 1000} s`;
+    const WORDS: Record<number, string> = { 1: 'one', 2: 'two', 3: 'three', 4: 'four' };
+    const slow = (id: string) => a0(id)?.onHit?.find((x) => x.kind === 'slow');
+    expect(d('bolas_thrower')).toContain(`${pct(slow('bolas_thrower')?.magnitudeBp ?? 0)} for ${secs(slow('bolas_thrower')?.durationMs ?? 0)}`);
+    expect(d('longbowman')).toContain(`${pct(slow('longbowman')?.magnitudeBp ?? 0)} for ${secs(slow('longbowman')?.durationMs ?? 0)}`);
+    expect(d('woolly_rhino')).toContain(`is ${ability('woolly_rhino', 'hardened').perHit} weaker`);
+    expect(d('war_elephant')).toContain(`is ${ability('war_elephant', 'hardened').perHit} weaker`);
+    const elk = ability('elk_chieftain', 'periodicShieldAura');
+    expect(d('elk_chieftain')).toContain(`Every ${secs(elk.everyMs)}`);
+    expect(d('elk_chieftain')).toContain(`for ${secs(elk.statuses?.[0]?.durationMs ?? 0)}`);
+    expect(d('elk_chieftain')).toContain(`sweep ${WORDS[a0('elk_chieftain')?.cleave?.count ?? 0]}`);
+    const piper = ability('aulos_piper', 'periodicShieldAura');
+    expect(d('aulos_piper')).toContain(`Every ${secs(piper.everyMs)}`);
+    expect(d('aulos_piper')).toContain(`${pct(piper.statuses?.[0]?.magnitudeBp ?? 0)} faster for ${secs(piper.statuses?.[0]?.durationMs ?? 0)}`);
+    const roar = ability('ursa_paladin', 'timeStop');
+    expect(d('ursa_paladin')).toContain(`Every ${secs(roar.everyMs)}`);
+    expect(d('ursa_paladin')).toContain(`for ${secs(roar.freezeMs)}`);
+    expect(roar.legendaryFreezeMs * 2).toBe(roar.freezeMs);
+    expect(d('ursa_paladin')).toContain(`cleaves ${WORDS[a0('ursa_paladin')?.cleave?.count ?? 0]}`);
+    expect(d('scorpion')).toContain(`up to ${a0('scorpion')?.pierce?.count}`);
+    for (const id of ['scorpion', 'mangonel_cart']) expect(d(id), id).toContain(`closer than ${a0(id)?.minRange}`);
+    expect(d('brigand')).toContain(`steals ${ability('brigand', 'raider').plunderGold} gold`);
+    expect(d('crossbowman')).toContain(`${pct((a0('crossbowman')?.mods?.find((m) => m.vs === 'armored')?.bp ?? 0) - 10000)} harder`);
+    expect(d('minotaur')).toContain(`${pct(ability('minotaur', 'frenzy').damageBp)} more damage`);
+    const kennel = ability('kennel_master', 'summon');
+    expect(d('kennel_master')).toContain(`every ${secs(kennel.everyMs)}, ${WORDS[kennel.maxAlive]} at a time`);
+    const pups = ability('beast_caller', 'summon');
+    expect(d('beast_caller')).toContain(`every ${secs(pups.everyMs)} at no gold cost, ${WORDS[pups.maxAlive]} at a time`);
+    for (const id of ['tuskback', 'war_chariot', 'destrier_knight']) {
+      expect(ability(id, 'firstHitBonus').multBp, id).toBe(20000);
+      expect(d(id), id).toContain('deals double');
+    }
+    // "about N s" of aim: the 70% windup of the interval, within a tenth of a second
+    const aim = (id: string): number => ((a0(id)?.intervalMs ?? 0) * (a0(id)?.windupPct ?? 0)) / 100 / 1000;
+    expect(Math.abs(aim('belly_bowman') - 2)).toBeLessThan(0.1);
+    expect(d('belly_bowman')).toContain('about 2 s');
+    expect(Math.abs(aim('crossbowman') - 1.7)).toBeLessThan(0.1);
+    expect(d('crossbowman')).toContain('about 1.7 s');
+    const shell = ability('legion', 'testudo');
+    const legionDesc = s('card.legion.desc');
+    expect(legionDesc).toContain(`Squad ×${unit('legion').squad?.count}`);
+    expect(legionDesc).toContain(`${pct(shell.bp)} less damage`);
+    expect(shell.paceBp).toBe(5000);
+    expect(legionDesc).toContain('half pace');
+    // Shove and the keyword and formation rules that count
+    expect(a0('bonker')?.shove?.every).toBe(3);
+    expect(s('kw.shove.rule')).toContain('Every third blow');
+    const links = c.economy.formation?.links;
+    expect(s('formation.shieldWall.rule')).toContain(`${WORDS[links?.shieldWall?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
+    expect(s('formation.wedge.rule')).toContain(`${WORDS[links?.wedge?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
+    expect(s('formation.pack.rule')).toContain(`${WORDS[links?.pack?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
+  });
+
+  it('never names the Legion on another card while it is held back', () => {
+    for (const u of Object.values(c.units)) {
+      if (!u.signature || u.id === 'legion') continue;
+      for (const k of [u.signature.strongKey, u.signature.weakKey, u.descKey]) expect(s(k), k).not.toMatch(/legion/i);
+    }
+  });
+});

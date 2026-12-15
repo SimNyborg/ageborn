@@ -13,6 +13,8 @@ import { escalationStep, ropeTargets } from './escalation';
 import { pOf, xOf } from './geometry';
 import { ranksOpen, researchProgressBp } from './research';
 import { baseHpBp, loadoutOf, other, slotFort, slotPower, xpBp, type Ctx, type SideRt } from './state';
+import { isCharging } from './signatures';
+import { FORM_KINDS } from './sigRules';
 import { fortCounts, fortPadReason, fortPadSafe, padContext, safeInputs } from './systems/forts';
 import { powerCost, powerRateBp } from './systems/powers';
 
@@ -173,6 +175,9 @@ export function observe(ctx: Ctx, side: Side): Observation {
       air: u.air,
       summoned: u.summoned,
       ...(u.fort ? { fort: u.fort.kind, scaffold: !u.fort.done } : {}),
+      // Signatures (A18.17), public like HP; absent on units that use none, so older observations are unchanged.
+      ...(u.runUp !== undefined && isCharging(ctx, u) ? { charging: true } : {}),
+      ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(

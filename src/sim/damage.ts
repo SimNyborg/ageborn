@@ -14,6 +14,7 @@ import { emit } from './events';
 import { escalationNow } from './escalation';
 import { HEAVY_HIT_BP, type StatusRules, type UnitRules } from './rules';
 import { pOf } from './geometry';
+import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
 
@@ -87,13 +88,14 @@ export function frenzyBp(ctx: Ctx, u: UnitRt, stat: 0 | 1): number {
 
 /** Damage dealt bonus of a unit's attack now, bp: research and side modifiers plus buffs, capped (A18.2). */
 export function unitDamageBonusBp(ctx: Ctx, u: UnitRt): number {
-  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0);
+  // A formation's damage bonus (Phalanx, Firing Line; A18.17.5) sits inside the cap like research.
+  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0) + u.formDamageBp;
   return capSum(fixed, damageBuffBp(u), ctx.econ.caps.damageBp);
 }
 
 /** Attack speed bonus of a unit now, bp (may be negative: Long Draw), capped (A18.2). */
 export function unitAttackSpeedBp(ctx: Ctx, u: UnitRt): number {
-  return capSum((u.fx ? u.fx.attackSpeedBp : 0) + frenzyBp(ctx, u, 1), attackSpeedBuffBp(u), ctx.econ.caps.attackSpeedBp);
+  return capSum((u.fx ? u.fx.attackSpeedBp : 0) + frenzyBp(ctx, u, 1) + u.formAttackSpeedBp, attackSpeedBuffBp(u), ctx.econ.caps.attackSpeedBp);
 }
 
 /** Extra range of a unit's ranged attacks, mlu (Long Draw), capped (A18.2). Melee attacks never gain range. */
@@ -112,6 +114,9 @@ export function cancelWindups(u: UnitRt): void {
   for (const a of u.attacks) {
     a.impactTick = 0;
     a.firstHit = false;
+    // Signatures (A18.17.3): a spoiled charge or shove swing is lost (the fields exist only where used).
+    if (a.chargeSwing) a.chargeSwing = false;
+    if (a.shoveSwing) a.shoveSwing = false;
   }
 }
 
@@ -152,13 +157,21 @@ export function healUnit(ctx: Ctx, u: UnitRt, amount: number): number {
   return a;
 }
 
+/** What one unit hit came to: the damage in centi, the type mod used, and the shield that stopped part of it (A18.17.4). */
+export interface UnitHit {
+  dmg: number;
+  modBp: number;
+  /** The troop whose shield (Cover, Shield Wall, kneel) reduced this hit, for `glanced`; null when none. */
+  glance: UnitRt | null;
+}
+
 /**
  * Runs the pipeline for one unit target of an impact. `primary` is false for area secondaries.
- * Returns the damage in centi and the type mod used.
+ * Returns the damage in centi, the type mod used and the covering shield, if any.
  */
-export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boolean): { dmg: number; modBp: number } {
+export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boolean): UnitHit {
   const tr = ctx.rules.unitList[target.ci] as UnitRules;
-  if (target.fort) return fortDamage(ctx, imp, primary);
+  if (target.fort) return { ...fortDamage(ctx, imp, primary), glance: null };
   let v = imp.dmg;
   // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7).
   if (primary && imp.bonusBp !== BP && !tr.brace) v = Math.trunc((v * imp.bonusBp) / BP);
@@ -171,17 +184,30 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // research; attacks with range ≥ 100, never powers), Plating / Skirmish against Infantry, and the
   // Bulwark / Rally aura.
   const caps = ctx.econ.caps;
-  let red = 0;
-  if (tr.resist && !imp.power && imp.srcRange >= tr.resist.minRange) red += tr.resist.bp;
+  const resistCard = tr.resist && !imp.power && imp.srcRange >= tr.resist.minRange ? tr.resist.bp : 0;
+  let resistResearch = 0;
+  let takenFrom = 0;
   const fx = target.fx;
   if (fx) {
-    if (fx.resistBp > 0 && !imp.power && imp.srcRange >= fx.resistMin) red += fx.resistBp;
-    if (fx.takenFrom >= 0 && imp.srcCls === fx.takenFrom) red += fx.takenBp;
+    if (fx.resistBp > 0 && !imp.power && imp.srcRange >= fx.resistMin) resistResearch = fx.resistBp;
+    if (fx.takenFrom >= 0 && imp.srcCls === fx.takenFrom) takenFrom = fx.takenBp;
   }
   // Guard auras never stack: the strongest applies. The Sandbag Bunker's cover counts only against
   // attacks with range ≥ 100 (A16.14.3), never powers.
-  const cover = target.auraCoverBp > 0 && !imp.power && ctx.econ.fort !== null && imp.srcRange >= ctx.econ.fort.rangedMin ? target.auraCoverBp : 0;
-  red += target.auraGuardBp > cover ? target.auraGuardBp : cover;
+  const bunker = target.auraCoverBp > 0 && !imp.power && ctx.econ.fort !== null && imp.srcRange >= ctx.econ.fort.rangedMin ? target.auraCoverBp : 0;
+  const guard = target.auraGuardBp > bunker ? target.auraGuardBp : bunker;
+  // Signatures (A18.17.4): a shield held up over the target (Cover, the Shield Wall, a kneeling front) that
+  // stops this shot. Then the largest of the shield, each resist and the guard auras applies, never their
+  // sum; with no shield in play the sources add as before.
+  const shield = ctx.coverers[target.side].length > 0 ? shieldOver(ctx, imp, target) : null;
+  let red: number;
+  if (shield && shield.bp > 0) {
+    let best = shield.bp;
+    if (resistCard > best) best = resistCard;
+    if (resistResearch > best) best = resistResearch;
+    if (guard > best) best = guard;
+    red = best + takenFrom;
+  } else red = resistCard + resistResearch + takenFrom + guard;
   if (red > caps.takenBp) red = caps.takenBp;
   if (red > 0) v = Math.trunc((v * (BP - red)) / BP);
   // 5. attacker damage buff (already capped at fire time), plus research against the target's tags (Hunters)
@@ -196,13 +222,14 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // 8. Legendary target of a power or Last Stand; an Epic hit by a strike (A2.9.6; not stacked)
   if (imp.power && tr.legendary) v = Math.trunc((v * ctx.econ.legendaryPowerDamageBp) / BP);
   else if (imp.strike && tr.def.rarity === 'epic') v = Math.trunc((v * ctx.econ.power.strikeEpicBp) / BP);
-  // Mail (A18.5.2): a flat cut per hit, never below 1 HP and never past the −35% damage-taken floor.
-  if (target.mail > 0) {
+  // Mail (A18.5.2) and Hardened (A18.17.3): a flat cut per hit, never below 1 HP and never past the −35%
+  // damage-taken floor. A Shatter hit ignores both.
+  if (target.mail > 0 && !(imp.atk !== null && imp.atk.shatter)) {
     const floor = Math.trunc((v * (BP - caps.takenBp)) / (red < BP ? BP - red : 1));
     v = v - target.mail > floor ? v - target.mail : floor;
   }
   if (v < 100) v = 100;
-  return { dmg: v, modBp };
+  return { dmg: v, modBp, glance: shield && shield.bp > 0 ? shield.by : null };
 }
 
 /**
@@ -367,5 +394,6 @@ export function makeImpact(side: Side, sourceId: number, sourceCard: string): Im
     srcCls: -1,
     forts: false,
     trapStatuses: null,
+    shoveKb: 0,
   };
 }

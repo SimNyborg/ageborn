@@ -2559,6 +2559,7 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 - **One contract beyond the design's list: `UnitDef.signature`** (`family`, `strongKey`, `weakKey`, `counters`). The keyword chips, the "Strong:" and "Weak:" lines and gate G2 need the named counters as data, and keying the screens on it keeps them unchanged until the switch. It is presentation and gates only (stripped from the content hash by CONTENT).
 - **Events for the view.** `charged` carries `on` (both edges of a charge), and `attackStarted` gains `charge` and `shove`, so the view plays the right variant at the start of the swing instead of inferring it. The render event mapper maps the new events to nothing until the FX and VIEW track lands (its exhaustive switch would not compile otherwise).
 - **The Momentum stall is 5 ticks (0.25 s)**, a sim rule like the de-phase wait; the coverage rule also needs the shot to come from ahead of the shield (a leaper that lands behind a wall is not covered against).
+- **SIM M1 built (2026-12-08):** the formation pass, Momentum, Cover with the coverage rule, Hardened, Shatter and Shove (c14c9f0 to 3c34b18), inert on live content. Choices inside the rules: a stunned Cover troop holds no shield up; a troop is covered only when its centre is level with or behind the shield's (never ahead of it); Hardened is stored in Mail's flat cut at spawn, so the larger of the two applies; first-hit research (Trample) rides a Momentum troop's charge swing, and Momentum troops no longer get the engagement first hit; a Phalanx's `formed.ids` list its front shield first although only the spear is a member; a shove swing that is spoiled or whiffs is lost (the count restarts at the swing).
 
 ## World waves B and C ship with recorded exceptions; the faster openings ship (the art pipeline, WP4 visuals, WP5 render, WP9 UI, WP11 app; 2026-12-08)
 
@@ -2607,3 +2608,63 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
     slice, as Safari's fallback always had. It adds no hitch in the countdown.
   - **Pause** works during the art wait; a live match still never pauses.
+
+## Signatures drop 1 (CONTENT): the switch, the schema, the drop-1 rows and strings (queue items 51 and 52; 2026-12-08)
+
+- **The switch is `contentFor({ signatures })`.** `src/content/raw/signatures/` holds one overlay per drop (`drop1.ts`); `applySignatures(raw, meta, drop)` returns patched copies and never touches the live tables (drop 0 returns them as they are), so the live `content`, its hash (7261ed9b), the counter matrix and goldens 01-17 stay put until the lead's switch-on. `contentFor` compiles a drop once, on its first call, and freezes it; `albumFor`, `albumNoFor` and `ageFlavourKeyFor` give the drop's album and lore line.
+- **A patch names only what changes.** A unit patch is a shallow merge over today's row plus `attackPatches` by attack index, and a field set to `undefined` is removed (the Woolly Rhino's cleave). Every number the roster does not change stays today's, and a test proves it for all 62 patched rows.
+- **Choices where the design gives a range or leaves a gap:**
+  - Siege range fires every 5 s (the design's 5-6 s; 5 s keeps the most of today's 3.0-3.5 s) at today's damage; the Mangonel keeps splash 50 (50-60); base damage is a quarter, rounded down (Scorpion 16, Mangonel 20).
+  - The Belly Bowman's card text promises "about 2 s" of aim and the family's aims run 1.4-2.8 s, so its interval goes 1.2 → 2.8 s (a 1.96 s aim) with damage 40 → 93, today's damage per second. The Crossbowman's 2.5 s interval already gives its "about 1.7 s".
+  - The Ursa Paladin's roar takes the Cave Bear's 110 lu radius; War Cries without a shield carry a 4 s `durationMs` like their boons.
+  - The "Weak vs" War Hounds name the card a player plays, the Kennel Master, in `signature.counters` (a hidden summon has no matrix row for gate G2).
+  - The hidden War Hound gets its own signature (Leap, countered by the Greatsword Knight); the Cave Pup only its Pack role.
+- **A levy stays plain militia.** A camp's levy copies the age's Infantry Common, so in drop 1 the Bonker's and Hoplite's levies would have inherited the shove. `compileContent` drops a levy's `signature`, `formation` and signature attack fields; live levies have none, so nothing live moves.
+- **"Clear run", not "free run".** The roster's Momentum text says "after a free run", but Pillar 4's copy test bans the word "free" in strings, so the strings say "after a clear run".
+- **The "Strong:" and "Weak:" strings carry no label.** The screens add the labels, so they can style and translate them.
+- **The drops' keys count as used.** The content strings test now also collects the keys every defined drop references (`signatureStringKeys`), so drop-1 strings can live in `content.en.json` before the switch.
+- **The raider hold-back is one line.** `HELD_BACK` in `drop1.ts` lists the raiders whose raid is held back (A18.17.12: Torch Runner, then Thracian Raider, then Brigand); a listed raider keeps today's row and text under its Raider chip, which the schema accepts for a runner with extra base damage.
+- **The drop's counter matrix is its own file.** `tools/counters.ts --signatures 1` writes `generated/counters.sig1.json` from `contentFor({ signatures: 1 })`, its hash prefixed `sig1-`; drop 1 compiles with it. Unlike the live matrix, a stale drop matrix fails no test: it lags on purpose while the sim's drop-1 kinds land under an unchanged `SIM_VERSION`, and is regenerated after each SIM milestone and tuning pass.
+
+## Signatures drop 1 (SIG-VIEW): the tells, effects and view hooks (2026-12-08)
+
+- **Persistent tells are state, not actions.** The event mapper keeps a small per-match tracker, `SignatureState`
+  (`mapper.sig`). It records who charges, who aims at whom until when, which formations stand, each legionary's shell
+  phase and the raiders' passes.
+  - `SignatureOverlay` (`render/signatureFeel.ts`) draws from it every frame: bands, glyphs, pips, the sight line,
+    trails, poses and the weave.
+  - So no new `ViewAction` kinds were needed. One-shot tells are ordinary `sig.*` feel rules.
+- **State pips are effects at the HP bar's left end.** The charging, aiming and raid icons are a `fx.state_icon` effect
+  that the overlay places at a constant screen size. They are not drawn in `healthbars.ts`.
+  - There is one pip per unit, with priority aiming > charging > raid. It shows also before the bar appears, so a
+    raider always carries its glyph.
+- **The charge fallback is a 7° lean** (a shear about the feet), when the view has no `charge` clip. It stays with
+  Reduce motion, because it is a pose: with Reduce motion the trail goes, and the lean and the pip carry the tell.
+- **Shots on troops behind a shield.** The sim's coverage rule lowers the damage; it does not stop the shot. So the
+  projectile still lands on the covered troop (with its spark, number and stuck arrow).
+  - The glance flashes at the covering shield, and the faint arc lights over the covered troops at most once per
+    650 ms per shield.
+  - When the hit troop's own shield covered the shot (Cover itself, the testudo), the glance replaces the body spark,
+    the hit sound and the stuck arrow.
+  - Deterministically by match data, one arrow in three sticks in a legionary's shield (item 45 4.1).
+- **Formation staging.** A formation's front member keeps its depth row. Each member behind it stands 10 lu further
+  from the viewer, so the one ahead is drawn over it and the shields overlap. A member in a duel keeps the duel's row.
+- **The shell.** A testudo group fills a near row and a far row, 12 lu apart. Roles go front, side, roof.
+  - Closed legionaries gather up to 12 lu toward the group's middle, on the drawn x only.
+  - The shell's glyph and band show only while it closes or stands closed.
+- **Lite keeps tells as sprites without particles** (A18.17.1). The charge hit keeps its star, burst lines and ring;
+  the shove keeps its furrows.
+- **Sounds are A13 stand-ins** until AUDIO lands the PLAN ids. Each stand-in is listed in
+  `docs/signatures/reports/view.md`.
+- **Keyword glyphs** (`icon.kw.<family>`, 46 families) are 24 × 24 SVG path data in the class-icon style. The data is
+  in `src/visuals/effects/keywordGlyphs.ts` until the orchestrator decides where the UI should read it from (UI may not
+  import visuals).
+- **A blocked blow reads as blocked.** It is either a light or medium hit clinked off a Hardened hide, or a shot the
+  troop's own shield caught.
+  - The body does not flash white and does not flinch; a killing blow still falls.
+  - Judged on frame sequences: the body flash drowned the clink and contradicted it.
+- **The aim reticle belongs to the overlay**, like the sight line.
+  - There is one reticle per aim. It follows its target at a constant 13 px on screen.
+  - A stun or knockback that spoils the aim breaks the reticle at once.
+- **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
+  with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
