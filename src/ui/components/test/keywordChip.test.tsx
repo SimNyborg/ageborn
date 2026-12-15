@@ -3,7 +3,8 @@
  * (the release switch, A18.17.13), that the UI's keys and role table mirror the content's, and that a chip opens its
  * one-line rule on a tap.
  */
-import { content, contentFor, FORMATIONS_OF_ROLE, formationNameKey, formationRuleKey, formationsOfRole, kwNameKey, kwRuleKey } from '@/content';
+import { content, FORMATIONS_OF_ROLE, formationNameKey, formationRuleKey, formationsOfRole, kwNameKey, kwRuleKey } from '@/content';
+import { contentFor } from '@/content/drops';
 import type { FormationRole, SignatureFamily } from '@/contracts';
 import { i18n } from '@/i18n';
 import { render } from 'preact';

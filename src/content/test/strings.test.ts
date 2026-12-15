@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contracts/ids';
 import { flattenStrings, i18n } from '@/i18n';
 import strings from '@/i18n/content.en.json';
+import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
 import {
-  SIGNATURE_DROP_IDS,
   THEMED_AGES,
   ageFlavourKey,
   ageMechanicKey,
@@ -18,7 +18,6 @@ import {
   capsuleTierNameKey,
   capsuleTierShortKey,
   content,
-  contentFor,
   emoteNameKey,
   foilNameKey,
   formatDescKey,
@@ -28,7 +27,6 @@ import {
   groupNameKey,
   rarityNameKey,
   roleNameKey,
-  signatureStringKeys,
   skinLookKey,
   tagNameKey,
   titleNameKey,

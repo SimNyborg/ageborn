@@ -18,7 +18,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { AgeId, CompiledContent } from '../../src/contracts';
-import { applySignatures, counterFileFor, metaTables } from '../../src/content';
+import { metaTables } from '../../src/content';
+import { applySignatures, counterFileFor } from '../../src/content/drops';
 import { counterInputHash } from '../../src/content/counters/matrix';
 import { raw } from '../../src/content/raw';
 import { SIM_VERSION } from '../../src/sim';

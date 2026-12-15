@@ -6,7 +6,8 @@
  */
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { content, contentFor } from '@/content';
+import { content } from '@/content';
+import { contentFor } from '@/content/drops';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import type { ShowcaseRequest, UnitDef } from '@/contracts';
 import { signatureParts } from '@/ui/components/keyword';

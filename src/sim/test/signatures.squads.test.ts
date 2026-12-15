@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts';
-import { contentFor } from '@/content';
+import { contentFor } from '@/content/drops';
 import { BP } from '@/core';
 import { createSim } from '../createSim';
 import { devSetGold, devSpawn, simCtx, stepN, unitById } from '../debug';

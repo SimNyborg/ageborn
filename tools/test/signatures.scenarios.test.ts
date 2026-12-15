@@ -4,7 +4,7 @@
  * pass line. Balance outcomes are not asserted here (they move with tuning); the gate tool reports them.
  */
 import { describe, expect, it } from 'vitest';
-import { contentFor } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
 import { RAID_KEPT_MAX, runLane, runScenario, scenarioKind, SCENARIO_PASS_BP, type LaneSetup } from '../signatures/scenarios';
 import { contentVariant, isVariantId } from '../signatures/variants';
 

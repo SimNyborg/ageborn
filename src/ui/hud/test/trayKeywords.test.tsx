@@ -4,7 +4,8 @@
  * chip and, for a formation role, its "Forms: ..." chip, as still labels.
  */
 import type { Loadout, MatchConfig } from '@/contracts';
-import { content, contentFor, type Content } from '@/content';
+import { content, type Content } from '@/content';
+import { contentFor } from '@/content/drops';
 import { fakeMatchConfig } from '@/contracts/fakes/sim';
 import { i18n } from '@/i18n';
 import { render } from 'preact';

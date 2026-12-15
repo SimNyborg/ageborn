@@ -3,7 +3,7 @@
  * troop shows its keyword chips, its one-line card text and its "Strong:" and "Weak:" lines above the class rows, and
  * the album shows each troop's keyword and a keyword filter. On live content nothing of it shows (A18.17.13).
  */
-import { contentFor } from '@/content';
+import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
 import { text } from '../../test/dom';

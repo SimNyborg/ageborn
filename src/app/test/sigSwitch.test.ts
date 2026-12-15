@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { content, contentFor } from '@/content';
+import { content } from '@/content';
+import { contentFor } from '@/content/drops';
 import { FixedClock } from '@/contracts/fakes/clock';
 import { MemoryStorage } from '@/save/storage';
 import { MemoryKeyValueStore } from '../eventLog';

@@ -1,26 +1,29 @@
 /**
  * The release switch of the signature drops (DESIGN A18.17.13, docs/signatures/PLAN.md, CONTENT C1): the live
  * content, its hash and its tables never move before the switch-on; `contentFor` compiles a drop's overlay on
- * top of the same tables, once, without touching them.
+ * top of the same tables, once, without touching them; and the drops are an entry of their own
+ * (`@/content/drops`), so the content index the game loads at boot never reaches a drop's data.
  */
 import { describe, expect, it } from 'vitest';
 import type { UnitDef } from '@/contracts/content';
-import { ALBUM, ALBUM_NO, albumFor, albumNoFor } from '../album';
+import { ALBUM, ALBUM_NO } from '../album';
 import { compileContent } from '../compile';
 import {
   LATEST_SIGNATURE_DROP,
-  LIVE_SIGNATURE_DROP,
+  SIGNATURE_DROPS,
   SIGNATURE_DROP_IDS,
   ageFlavourKeyFor,
-  ageFlavourKey,
-  content,
+  albumFor,
+  albumNoFor,
+  applySignatures,
   contentFor,
-  counterFile,
   counterFileFor,
-  metaTables,
-} from '../index';
+  dropOverlays,
+} from '../drops';
+import * as contentIndex from '../index';
+import { LIVE_SIGNATURE_DROP, ageFlavourKey, baseMetaTables, content, counterFile, metaTables } from '../index';
 import { raw } from '../raw';
-import { applySignatures, overlaysUpTo, patchUnit, type SignatureOverlay } from '../raw/signatures';
+import { LIVE_OVERLAYS, applyOverlays, overlaysUpTo, patchUnit, type SignatureOverlay } from '../raw/signatures';
 import { skinList } from '../skins';
 import { cloneData, deepFreeze } from '../util';
 
@@ -39,10 +42,18 @@ describe('the release switch (A18.17.13)', () => {
   });
 
   it('compiles the live content from the live tables themselves', () => {
-    const live = applySignatures(raw, metaTables, LIVE_SIGNATURE_DROP);
+    const live = applyOverlays(raw, baseMetaTables, LIVE_SIGNATURE_DROP, LIVE_OVERLAYS);
     expect(live.raw).toBe(raw);
-    expect(live.meta).toBe(metaTables);
+    expect(live.meta).toBe(baseMetaTables);
+    expect(metaTables).toBe(baseMetaTables);
+    expect(applySignatures(raw, metaTables, LIVE_SIGNATURE_DROP).raw).toBe(raw);
     expect(compileContent({ raw, meta: metaTables, skins: skinList, counters: counterFile }).hash).toBe(LIVE_HASH);
+  });
+
+  it('plays exactly the drops up to the live one: LIVE_OVERLAYS are the first LIVE_SIGNATURE_DROP drops', () => {
+    // The switch-on sets both: LIVE_SIGNATURE_DROP 1 and LIVE_OVERLAYS [drop1] (raw/signatures/index.ts).
+    expect(LIVE_OVERLAYS).toHaveLength(LIVE_SIGNATURE_DROP);
+    LIVE_OVERLAYS.forEach((o, i) => expect(o, `live overlay ${i + 1}`).toBe(SIGNATURE_DROPS[i]));
   });
 
   it('contentFor the live drop is `content` itself', () => {
@@ -98,11 +109,11 @@ const TEST_OVERLAY: SignatureOverlay = {
   ageFlavourKeys: { bronze: 'age.bronze.flavour' },
 };
 
-describe('applySignatures (A18.17.13)', () => {
+describe('applyOverlays (A18.17.13)', () => {
   const frozenRaw = deepFreeze(cloneData(raw));
   const frozenMeta = deepFreeze(cloneData(metaTables));
   const before = JSON.stringify([frozenRaw, frozenMeta]);
-  const out = applySignatures(frozenRaw, frozenMeta, 1, [TEST_OVERLAY]);
+  const out = applyOverlays(frozenRaw, frozenMeta, 1, [TEST_OVERLAY]);
 
   it('never mutates its inputs (they are frozen here, so a write would throw)', () => {
     expect(JSON.stringify([frozenRaw, frozenMeta])).toBe(before);
@@ -155,7 +166,7 @@ describe('applySignatures (A18.17.13)', () => {
   });
 
   it('refuses patches of unknown units, swaps out of a plan that lacks the card, and misnumbered overlays', () => {
-    const bad = (o: Partial<SignatureOverlay>) => () => applySignatures(raw, metaTables, 1, [{ ...TEST_OVERLAY, ...o }]);
+    const bad = (o: Partial<SignatureOverlay>) => () => applyOverlays(raw, metaTables, 1, [{ ...TEST_OVERLAY, ...o }]);
     expect(bad({ units: { no_such_unit: { hp: 1 } } })).toThrow(/unknown unit/);
     expect(bad({ newUnits: [{ ...(raw.ages[0]?.units[0] as UnitDef) }] })).toThrow(/exists already/);
     expect(bad({ meta: { planSwaps: [{ general: 'kettle', age: 'bronze', out: 'hydra', in: 'test_cohort' }] } })).toThrow(/not in kettle/);
@@ -164,7 +175,75 @@ describe('applySignatures (A18.17.13)', () => {
   });
 
   it('applies drops in order, each on top of the ones before', () => {
-    expect(overlaysUpTo(0)).toEqual([]);
-    expect(overlaysUpTo(LATEST_SIGNATURE_DROP).map((o) => o.drop)).toEqual(SIGNATURE_DROP_IDS.slice(1));
+    expect(dropOverlays(0)).toEqual([]);
+    expect(dropOverlays(LATEST_SIGNATURE_DROP).map((o) => o.drop)).toEqual(SIGNATURE_DROP_IDS.slice(1));
+    expect(overlaysUpTo(1, [TEST_OVERLAY])).toEqual([TEST_OVERLAY]);
+    expect(() => overlaysUpTo(1, [])).toThrow(/Unknown signature drop 1/);
+  });
+});
+
+/** The content modules' source text (Vite's raw import), to walk the static import graph of the content index. */
+const SOURCES = import.meta.glob<string>(['../**/*.ts', '!../**/test/**'], { query: '?raw', import: 'default', eager: true });
+
+/** `path` relative to the test folder, with `.` and `..` resolved (`../raw/./x/../y.ts` is `../raw/y.ts`). */
+function normalize(path: string): string {
+  const out: string[] = [];
+  for (const part of path.split('/')) {
+    if (part === '.' || part === '') continue;
+    if (part === '..' && out.length > 0 && out[out.length - 1] !== '..') out.pop();
+    else out.push(part);
+  }
+  return out.join('/');
+}
+
+/**
+ * The files a content module imports statically for its values (type-only imports and `import()` left out), as keys
+ * of {@link SOURCES} (a JSON file or a missing module as its resolved path).
+ */
+function valueImports(file: string): string[] {
+  const text = SOURCES[file] ?? '';
+  const dir = file.slice(0, file.lastIndexOf('/'));
+  const out: string[] = [];
+  for (const m of text.matchAll(/^\s*(?:import|export)\s+(type\s+)?[^;'"`]*?\bfrom\s+['"]((?:\.|@\/content)[^'"]*)['"]/gm)) {
+    if (m[1]) continue;
+    const spec = m[2] as string;
+    const base = spec.startsWith('@/content') ? normalize(`..${spec.slice('@/content'.length)}`) : normalize(`${dir}/${spec}`);
+    const hit = [base, `${base}.ts`, `${base}/index.ts`].find((p) => p in SOURCES);
+    out.push(hit ?? base);
+  }
+  return out;
+}
+
+describe('the drops are a separate entry (content-2 task 3)', () => {
+  // Rollup puts every module the content index reaches statically into the content chunk the game loads at boot,
+  // so the drops' data (their overlays and counter matrices) must stay out of that graph: only `@/content/drops`
+  // reaches it, and the app loads that module lazily (the signatures preview).
+  const reached = new Set<string>(['../index.ts']);
+  const queue = ['../index.ts'];
+  while (queue.length > 0) {
+    for (const f of valueImports(queue.shift() as string)) {
+      if (reached.has(f)) continue;
+      reached.add(f);
+      if (f.endsWith('.ts')) queue.push(f);
+    }
+  }
+
+  it('the walk sees the content index graph', () => {
+    expect(Object.keys(SOURCES)).toContain('../drops.ts');
+    expect(reached).toContain('../raw/signatures/index.ts');
+    expect(reached).toContain('../generated/counters.json');
+    expect(reached).toContain('../compile.ts');
+  });
+
+  it('the content index reaches no drop data beyond the live drops', () => {
+    const live = Array.from({ length: LIVE_SIGNATURE_DROP }, (_, i) => `../raw/signatures/drop${i + 1}.ts`);
+    const dropData = [...reached].filter((f) => /(^|\/)drops\.ts$|\/raw\/signatures\/drop\d+\.ts$|\/counters\.sig\d+\.json$/.test(f));
+    expect(dropData.sort()).toEqual(live);
+  });
+
+  it('the content index neither exports contentFor nor any other drop entry point', () => {
+    for (const name of ['contentFor', 'counterFileFor', 'applySignatures', 'SIGNATURE_DROPS', 'SIGNATURE_DROP_IDS', 'LATEST_SIGNATURE_DROP', 'albumFor', 'ageFlavourKeyFor', 'signatureStringKeys']) {
+      expect(name in contentIndex, name).toBe(false);
+    }
   });
 });
