@@ -105,7 +105,11 @@ function anyEnemyWithin(ctx: Ctx, u: UnitRt, r: UnitRules, radius: number): bool
   return false;
 }
 
-/** Ursa Roar (A5.3): every 15 s while it has a target, the nearest 8 allies within 200 lu get a shield. */
+/**
+ * Ursa Roar (A5.3): every 15 s while it has a target, the nearest 8 allies within 200 lu get a shield.
+ * War Cry (A18.17.3, signatures): the same timing and allies also get the card's timed boons (speed, damage), each
+ * applied like any status (the larger of old and new, inside the A18.2 caps); a War Cry without a shield gives none.
+ */
 function roar(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules['roar']>): void {
   if (!ready(ctx, u, ab.slot) || !targetInRange(ctx, u, r, 0)) return;
   const allies: { u: UnitRt; d: number }[] = [];
@@ -121,7 +125,11 @@ function roar(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules['roar
   // Field Care (A18.5.2): heals and shields of a Support spawned after it +20%.
   if (u.fx && u.fx.healBp !== 0) amount = Math.trunc((amount * (BP + u.fx.healBp)) / BP);
   const st: StatusRules = { kind: 'shield', magnitudeBp: 0, ticks: ab.ticks, amount, frozen: false };
-  for (let i = 0; i < allies.length && i < ab.maxTargets; i += 1) applyStatus(ctx, (allies[i] as { u: UnitRt }).u, st, u.id, amount);
+  for (let i = 0; i < allies.length && i < ab.maxTargets; i += 1) {
+    const t = (allies[i] as { u: UnitRt }).u;
+    if (ab.shield > 0) applyStatus(ctx, t, st, u.id, amount);
+    for (const boon of ab.statuses) applyStatus(ctx, t, boon, u.id);
+  }
 }
 
 function lvl(ctx: Ctx, u: UnitRt): number {

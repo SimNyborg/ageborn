@@ -79,7 +79,8 @@ export interface LinkRules {
   wedge: { min: number; behindBp: number; extraKb: number } | null;
   pack: { min: number; speedBp: number; attackSpeedBp: number } | null;
   firingLine: { min: number; damageBp: number; kneelBp: number } | null;
-  square: { min: number; trigger: number; holdTicks: number; vsChargeBp: number; fireRateBp: number; speedBp: number } | null;
+  /** The Square; `braceKb` is the content's Brace knockback resist (A2.7), which its members take. */
+  square: { min: number; trigger: number; holdTicks: number; vsChargeBp: number; fireRateBp: number; speedBp: number; braceKb: number } | null;
 }
 
 const mlu = (lu: number): number => Math.round(lu * MILLI);
@@ -121,8 +122,11 @@ export function sigUnitRules(def: UnitDef): SigUnitRules | null {
   return { momentum, cover, hardened, raider, role };
 }
 
-/** The formation table of the content (`economy.formation.links`), or null when absent (A18.17.5). */
-export function linkRules(content: CompiledContent): LinkRules | null {
+/**
+ * The formation table of the content (`economy.formation.links`), or null when absent (A18.17.5). `braceKb` is the
+ * content's Brace knockback resist (bp), which a Square's members take.
+ */
+export function linkRules(content: CompiledContent, braceKb: number): LinkRules | null {
   const l = (content.economy.formation as { links?: FormationLinkRules } | undefined)?.links;
   if (!l || !(l.linkLu > 0)) return null;
   return {
@@ -140,6 +144,7 @@ export function linkRules(content: CompiledContent): LinkRules | null {
           vsChargeBp: l.square.vsChargeBp,
           fireRateBp: l.square.fireRateBp,
           speedBp: l.square.speedBp,
+          braceKb,
         }
       : null,
   };

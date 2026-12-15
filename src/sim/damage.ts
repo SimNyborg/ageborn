@@ -14,6 +14,7 @@ import { emit } from './events';
 import { escalationNow } from './escalation';
 import { HEAVY_HIT_BP, type StatusRules, type UnitRules } from './rules';
 import { pOf } from './geometry';
+import { FORM_SQUARE } from './sigRules';
 import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
@@ -116,6 +117,7 @@ export function cancelWindups(u: UnitRt): void {
     a.firstHit = false;
     // Signatures (A18.17.3): a spoiled charge or shove swing is lost (the fields exist only where used).
     if (a.chargeSwing) a.chargeSwing = false;
+    if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }
 }
@@ -173,8 +175,8 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   const tr = ctx.rules.unitList[target.ci] as UnitRules;
   if (target.fort) return { ...fortDamage(ctx, imp, primary), glance: null };
   let v = imp.dmg;
-  // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7).
-  if (primary && imp.bonusBp !== BP && !tr.brace) v = Math.trunc((v * imp.bonusBp) / BP);
+  // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7), and so does a Square (A18.17.5).
+  if (primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE) v = Math.trunc((v * imp.bonusBp) / BP);
   // 2. type mod
   const modBp = imp.atk ? typeModBp(imp.atk.mods, tr) : BP;
   if (modBp !== BP) v = Math.trunc((v * modBp) / BP);
@@ -395,5 +397,6 @@ export function makeImpact(side: Side, sourceId: number, sourceCard: string): Im
     forts: false,
     trapStatuses: null,
     shoveKb: 0,
+    wedgeBp: 0,
   };
 }
