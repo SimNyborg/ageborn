@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
-import { jobContent, type MatchJob } from '../lib/jobs';
+import { BALANCED_GENERAL, jobContent, type MatchJob } from '../lib/jobs';
 import { runJobs } from '../lib/runner';
 import { STRATEGIES } from '../proxies';
 import { setSignatureDrop, SIGNATURES_ENV } from '../lib/signatures';
@@ -13,7 +13,7 @@ import { content as live, contentFor } from '../../src/content';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
 import { activeFormations, breakerScenario, formationJobs, formationsDefaults, formationValue, memberOf, memberTests, offVariant } from '../signatures/formations';
-import { contentVariant } from '../signatures/variants';
+import { contentVariant, LINK_FORMATIONS } from '../signatures/variants';
 
 const drop1 = contentFor({ signatures: 1 });
 
@@ -27,7 +27,7 @@ describe('the formations of a drop', () => {
 
   it('switch off one at a time; the testudo off makes the Legion plain infantry', () => {
     const noWedge = contentVariant(drop1, 'links.off.wedge');
-    expect(noWedge.economy.formation?.links?.wedge).toBeNull();
+    expect(Object.hasOwn(noWedge.economy.formation?.links ?? {}, 'wedge')).toBe(false);
     expect(noWedge.economy.formation?.links?.shieldWall).toEqual(drop1.economy.formation?.links?.shieldWall);
     const noShell = contentVariant(drop1, 'testudo.off');
     expect(noShell.units['legion']?.abilities.some((a) => a.kind === 'testudo')).toBe(false);
@@ -47,7 +47,7 @@ describe('a job\'s content variant', () => {
     expect(jobContent(drop1, {})).toBe(drop1);
     const off = jobContent(drop1, { variant: 'links.off.shieldWall' });
     expect(off).toBe(contentVariant(drop1, 'links.off.shieldWall'));
-    expect(off.economy.formation?.links?.shieldWall).toBeNull();
+    expect(off.economy.formation?.links?.shieldWall).toBeUndefined();
     const saved = process.env[SIGNATURES_ENV];
     setSignatureDrop(1);
     try {
@@ -69,6 +69,27 @@ describe('a job\'s content variant', () => {
       const pooled = await runJobs(jobs, { workers: 2 });
       expect(pooled.results.map((r) => r.summary)).toEqual(inline.results.map((r) => r.summary));
       expect(inline.results.every((r) => r.error === undefined)).toBe(true);
+    } finally {
+      if (saved === undefined) delete process.env[SIGNATURES_ENV];
+      else process.env[SIGNATURES_ENV] = saved;
+    }
+  }, 120_000);
+});
+
+describe('the off variants', () => {
+  it('leave an off formation absent, never null, and play with the AI seated', async () => {
+    const variants = ['links.off', ...LINK_FORMATIONS.map((k) => `links.off.${k}`), 'testudo.off'];
+    for (const v of variants) expect(Object.values(contentVariant(drop1, v).economy.formation?.links ?? {})).not.toContain(null);
+    // the AI reads `links.shieldWall.min` once `shieldWall !== undefined` (a null entry crashed G6's off rows, 2026-12-15)
+    const wall = memberTests(drop1, 'shieldWall', ['stone'])[0];
+    if (!wall) throw new Error('no Shield Wall member in Stone');
+    const seat: MatchJob['seats'][number] = { kind: 'bot', generalId: BALANCED_GENERAL, tier: 5 };
+    const jobs: MatchJob[] = variants.map((variant, id) => ({ id, tag: variant, seed: 3, format: 'w1.stone', level: 7, plans: wall.plans, seats: [seat, seat], subject: 0, maxTicks: 20 * 120, variant }));
+    const saved = process.env[SIGNATURES_ENV];
+    setSignatureDrop(1);
+    try {
+      const run = await runJobs(jobs, { workers: 0 });
+      expect(run.results.map((r) => [r.tag, r.error ?? null])).toEqual(jobs.map((j) => [j.tag, null]));
     } finally {
       if (saved === undefined) delete process.env[SIGNATURES_ENV];
       else process.env[SIGNATURES_ENV] = saved;
@@ -151,6 +172,8 @@ describe('the breaker scenarios', () => {
       ['Shatter', 'boulder_hurler'],
       ['call-in', 'rockfall_shaman'],
     ]);
+    // the wall plays G2's cover set-up: both sides on Charge, each behind a screen of 3 Infantry Commons
+    expect([wall?.hold, wall?.escort.map((g) => [g.card, g.count]), wall?.oppEscort.map((g) => g.card)]).toEqual([[null, null], [['bonker', 3]], ['bonker']]);
     const wedge = breakerScenario(drop1, 'wedge', 'medieval');
     expect(wedge?.formation[0]?.card).toBe('destrier_knight');
     expect(wedge?.breakers.map((b) => b.what)).toEqual(['braced', 'a slow']);
