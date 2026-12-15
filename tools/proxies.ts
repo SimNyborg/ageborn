@@ -64,6 +64,25 @@
  * 28. `longrange_turtle` (H6, A5.1; built 2026-10-07): the 4-turret Hold turtle with the age's Long range
  *     Rare in its Ranged slot, so it shells the lane from behind its turrets (the turtle band).
  *
+ * Signature drop 1 proxies (A18.17.14 G5, A18.17.12, item 45 5.6; played with `--signatures 1`, `SIGNATURE_PROXIES`).
+ * Every card role is read from the content's fields (`tools/signatures/roles.ts`), never from card ids; on content
+ * without signatures each falls back to its baseline-shaped plan:
+ *
+ * 29. `raider_rush`: the mono pattern with raiders (only raiders while the tray has one, else random), Charge.
+ * 30. `cover_ball`: Cover troops in the Infantry slot and mass shooters in the empty slots, holding at the flag
+ *     (800) like `flag_ball`, with its research.
+ * 31. `formation_ball`: every formation member of the age (Cover, Shove, Reach, chargers, beasts and the beast
+ *     summoners) trained in pairs, holding at 640 until near the pop cap, then Charge ("Hold to form up, then
+ *     Charge", A18.17.5). It saves for a picked card (`savePick`), as do the siege turtle and the Legion proxies.
+ * 32. `mono_momentum`, `mono_hardened`: the mono pattern with Momentum troops and with Hardened troops, Charge.
+ * 33. `siege_turtle`: Hold at home with two turrets, the siege range Epic in the Support slot and a Cover troop.
+ * 34. `mono_legion`: every train in an age with the testudo card is that card (the Legion); every other age trains
+ *     its Infantry Commons; no turrets; powers when full (item 45 5.6).
+ * 35. `legion_screen`: the `flag_ball` family with Legions in front and the Long range Rare and the Ranged Common
+ *     behind, the Support aura (item 45 5.6).
+ * 36. `legion_push`: Legions and a siege engine behind them on Charge, the Field buff (Aegis in Bronze) cast on
+ *     every reload while 3+ own troops are on the lane (item 45 5.6).
+ *
  * Fort driver hooks (A16.14.9, used by `tools/forts.ts`): `FortTurtleDriver` wraps any controller and
  * re-places its Fort card on every recharge (paid from its gold) on the most forward safe Home pad, else
  * the most rearward legal Home pad (the `wall_turtle` / `camp_turtle` / `tower_turtle` rows);
@@ -82,6 +101,7 @@ import { eligibleIds, frontP, powerReachRules, reachAreaMax, reachBand, suppress
 import { nextIncomePick, researchCommand, researchCost, startablePicks } from '../src/core/research';
 import { pickWeighted, seedSfc32, type Sfc32State } from '../src/core/rng';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
+import { hasCover, isHardened, isMomentum, isRaider, isSiegeEngine, isSiegeRange, isTestudo, summonOf, unitsWith } from './signatures/roles';
 
 export type ProxyId =
   | 'balanced'
@@ -120,7 +140,17 @@ export type ProxyId =
   | 'runner_reach'
   | 'gate_sniper'
   | 'idle'
-  | 'rope_runner';
+  | 'rope_runner'
+  // Signature drop 1 (A18.17.14 G5)
+  | 'raider_rush'
+  | 'cover_ball'
+  | 'formation_ball'
+  | 'mono_momentum'
+  | 'mono_hardened'
+  | 'siege_turtle'
+  | 'mono_legion'
+  | 'legion_screen'
+  | 'legion_push';
 
 /**
  * A2.9.12 power habits (they override `power`): `hoard` casts only the Home slot, auto-aimed, when the
@@ -128,12 +158,16 @@ export type ProxyId =
  * reload; `never` never casts; `homeWave` casts both slots whenever an enemy ground unit stands on its
  * half (the Field slot when it can reach); `drop`, `runner` and `sniper` cast a Field power of that family
  * on every reload (a drop; a Front power behind a lone runner; a strike at the enemy's rearmost unit) and
- * use the Home slot as `power` says.
+ * use the Home slot as `power` says; `buff` casts a Field buff (a ward or a rally, the Legion push's Aegis) on
+ * every reload while 3+ own ground troops are on the lane, and the Home slot as `power` says.
  */
-export type PowerHabit = 'hoard' | 'spam' | 'never' | 'homeWave' | 'drop' | 'runner' | 'sniper';
+export type PowerHabit = 'hoard' | 'spam' | 'never' | 'homeWave' | 'drop' | 'runner' | 'sniper' | 'buff';
 
-/** Mono family groups (A16.5): Heavy, anti-air and Ranged; Anti-heavy for the per-age lane gate (A2.6). */
-export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange';
+/**
+ * Mono family groups (A16.5): Heavy, anti-air and Ranged; Anti-heavy for the per-age lane gate (A2.6); the
+ * signature groups of drop 1 (A18.17.14 G5: raiders, Momentum, Hardened, the testudo), read from content fields.
+ */
+export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo';
 
 export interface Strategy {
   id: ProxyId;
@@ -142,6 +176,20 @@ export interface Strategy {
   train: 'weighted' | 'cheapest' | 'heavyRanged' | 'random' | 'mono' | 'melee' | 'counter';
   /** `mono`: the role group trained. */
   mono?: MonoGroup;
+  /**
+   * `mono` with no group card in the tray: `random` (A16.5, the default) trains any tray unit; `infantry` trains the
+   * tray's Infantry Commons (`mono_legion`: "other ages their Infantry Common", item 45 5.6).
+   */
+  monoFallback?: 'random' | 'infantry';
+  /** Trains a card with a formation role twice in a row, so the pair can link (A18.17.5; `formation_ball`). */
+  pairs?: boolean;
+  /**
+   * Saves for a picked unit it cannot afford yet: the pick stays its next one until trained (the Balanced script
+   * re-rolls every decision, so a 150-200 gold card is rarely picked with the gold in hand). A threat at the gate
+   * or a new age drops the saved pick. The drop-1 proxies built around a dear card use it (the Legion, the
+   * chargers, the siege range Epic).
+   */
+  savePick?: boolean;
   /** Power: `value` casts on a clump, `full` casts on auto-aim as soon as the ring is full. */
   /** Tray-slot weights for `weighted` training (slots 5 and 6, A18.9's sixth and seventh, default to 0). */
   weights: [number, number, number, number, number] | [number, number, number, number, number, number, number];
@@ -281,6 +329,106 @@ const dropPlan = (content: CompiledContent): Plan => fieldFamilyPlan(content, ['
 const frontPlan = (content: CompiledContent): Plan => fieldFamilyPlan(content, ['frontBarrage', 'charge']);
 const strikePlan = (content: CompiledContent): Plan => fieldFamilyPlan(content, ['strike']);
 
+/** Puts `card` into troop slot `slot` unless the loadout fields it already (a null card changes nothing). */
+function setSlot(l: Loadout, slot: number, card: CardId | null | undefined): void {
+  if (card && !l.units.includes(card)) l.units[slot] = card;
+}
+
+/** The baseline plan with the age's cards of a role in the two empty troop slots (A18.9), Legendaries last. */
+const rolePlan =
+  (has: (u: UnitDef) => boolean) =>
+  (content: CompiledContent): Plan => {
+    const plan = clonePlan(baselinePlan(content));
+    for (const age of agesOf(content)) {
+      placeUnits(
+        plan[age] as Loadout,
+        unitsWith(content, age, has).map((u) => u.id),
+        [5, 6],
+        () => false,
+      );
+    }
+    return plan;
+  };
+const raiderPlan = rolePlan(isRaider);
+const momentumPlan = rolePlan(isMomentum);
+const hardenedPlan = rolePlan(isHardened);
+const legionPlan = rolePlan(isTestudo);
+
+/** `cover_ball`: the age's Cover troop in the Infantry slot and its other Ranged cards in the empty slots. */
+function coverBallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    setSlot(l, 0, unitsWith(content, age, hasCover)[0]?.id);
+    placeUnits(
+      l,
+      unitsWith(content, age, (u) => u.group === 'ranged' && u.rarity !== 'legendary').map((u) => u.id),
+      [5, 6],
+      () => false,
+    );
+  }
+  return plan;
+}
+
+/** Formation roles in the order `formation_ball` fields them (A18.17.5: walls, phalanxes, wedges, packs). */
+const FORMATION_ORDER = ['cover', 'shove', 'reach', 'charger', 'beast'] as const;
+
+/** Commons first: more, cheaper bodies to link (A18.17.5 formations do not grow with size). */
+const RARITY_ORDER: Readonly<Record<UnitDef['rarity'], number>> = { common: 0, rare: 1, epic: 2, legendary: 3 };
+
+/**
+ * `formation_ball`: the baseline (its Infantry, Heavy and Anti-heavy are formation members in drop 1) plus the
+ * age's other members in the empty slots, in the order of {@link FORMATION_ORDER}, Commons first; a summoner whose
+ * summons have a role counts as that role (the Kennel Master's hounds and the Beast Caller's pups are beasts).
+ */
+function formationPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  const roleOf = (u: UnitDef): string | undefined => u.formation ?? content.units[summonOf(u) ?? '']?.formation;
+  for (const age of agesOf(content)) {
+    const members = FORMATION_ORDER.flatMap((r) =>
+      unitsWith(content, age, (u) => u.rarity !== 'legendary' && roleOf(u) === r)
+        .map((u, i) => ({ u, i }))
+        .sort((a, b) => RARITY_ORDER[a.u.rarity] - RARITY_ORDER[b.u.rarity] || a.i - b.i)
+        .map(({ u }) => u.id),
+    );
+    placeUnits(plan[age] as Loadout, members, [5, 6], () => false);
+  }
+  return plan;
+}
+
+/** `siege_turtle`: the siege range Epic in the Support slot (A2.14: an Epic takes it) and a Cover troop. */
+function siegeTurtlePlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    setSlot(l, 4, unitsWith(content, age, isSiegeRange)[0]?.id);
+    setSlot(l, 5, unitsWith(content, age, hasCover)[0]?.id);
+  }
+  return plan;
+}
+
+/** `legion_screen`: the testudo card and the Long range Rare in the empty slots (the baseline keeps the Ranged Common and the aura Support). */
+function legionScreenPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    setSlot(l, 5, unitsWith(content, age, isTestudo)[0]?.id);
+    setSlot(l, 6, unitsOfAge(content, age).find(isLongRange)?.id);
+  }
+  return plan;
+}
+
+/** `legion_push`: the testudo card, a siege engine behind it, and a Field buff (a ward, else a rally) in the Field slot. */
+function legionPushPlan(content: CompiledContent): Plan {
+  const plan = fieldFamilyPlan(content, ['ward', 'rally']);
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    setSlot(l, 5, unitsWith(content, age, isTestudo)[0]?.id);
+    setSlot(l, 6, unitsWith(content, age, isSiegeEngine)[0]?.id);
+  }
+  return plan;
+}
+
 /**
  * The researching Balanced script (A18.12 reference): Granary first, then a Troops line for the classes
  * of the baseline plan, the Defences range pick and the rank II abilities as they open.
@@ -297,6 +445,18 @@ const BALANCED_RESEARCH: readonly string[] = [
   'troops.support.war_drums',
   'defences.arsenal',
   'troops.ranged.weapons',
+];
+
+/** The flag ball's research (A18.12): Ranged and Support lines, Bulwark, Mail, Shield Wall and War Horns. */
+const FLAG_BALL_RESEARCH: readonly string[] = [
+  'troops.ranged.weapons',
+  'troops.support.field_care',
+  'troops.support.rally',
+  'troops.heavy.plating',
+  'troops.heavy.bulwark',
+  'troops.infantry.mail',
+  'troops.infantry.shield_wall',
+  'command.war_horns',
 ];
 
 const BALANCED: Strategy = {
@@ -316,6 +476,9 @@ const BALANCED: Strategy = {
   reserve: 0,
   plan: base,
 };
+
+/** The A16.5 mono family set-up (mono groups at m = 100%): no turrets, no research, powers when full. */
+const MONO: Omit<Strategy, 'id' | 'title'> = { ...BALANCED, train: 'mono', income: 0, research: [], turrets: 0, modernise: false, power: 'full' };
 
 export const STRATEGIES: Record<ProxyId, Strategy> = {
   balanced: BALANCED,
@@ -398,16 +561,7 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     weights: [2, 4, 3, 1, 3],
     stance: 'flagBall',
     holdP: 800,
-    research: [
-      'troops.ranged.weapons',
-      'troops.support.field_care',
-      'troops.support.rally',
-      'troops.heavy.plating',
-      'troops.heavy.bulwark',
-      'troops.infantry.mail',
-      'troops.infantry.shield_wall',
-      'command.war_horns',
-    ],
+    research: FLAG_BALL_RESEARCH,
   },
   fallback_turtle: {
     ...BALANCED,
@@ -494,6 +648,72 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     stance: 'charge',
     maxAlive: 1,
   },
+  // Signature drop 1 (A18.17.14 G5, A18.17.12, item 45 5.6); `--signatures 1`. Roles from content fields.
+  raider_rush: { ...MONO, id: 'raider_rush', title: 'Raider rush (only raiders, Charge)', mono: 'raider', plan: raiderPlan },
+  cover_ball: {
+    ...BALANCED,
+    id: 'cover_ball',
+    title: 'Cover ball (Cover, mass shooters, Hold at the flag)',
+    weights: [3, 3, 0, 1, 1, 3, 3],
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: coverBallPlan,
+  },
+  formation_ball: {
+    ...BALANCED,
+    id: 'formation_ball',
+    title: 'Formation ball (hold to form walls and phalanxes, then Charge)',
+    weights: [3, 1, 3, 3, 1, 3, 3],
+    pairs: true,
+    savePick: true,
+    stance: 'massThenCharge',
+    holdP: 640,
+    plan: formationPlan,
+  },
+  mono_momentum: { ...MONO, id: 'mono_momentum', title: 'Mono Momentum (chargers only)', mono: 'momentum', plan: momentumPlan },
+  mono_hardened: { ...MONO, id: 'mono_hardened', title: 'Mono Hardened', mono: 'hardened', plan: hardenedPlan },
+  // Two turrets, not four: a 4-turret turtle spends its gold on mounts and never fields the 200 gold Epic (smoke
+  // probe 2026-12-15), and the design's set-up is "siege range, Cover, Hold"
+  siege_turtle: {
+    ...BALANCED,
+    id: 'siege_turtle',
+    title: 'Siege turtle (siege range, Cover, Hold at home)',
+    weights: [2, 3, 1, 2, 3, 3, 0],
+    savePick: true,
+    turrets: 2,
+    stance: 'hold',
+    reserve: 50,
+    plan: siegeTurtlePlan,
+  },
+  mono_legion: {
+    ...MONO,
+    id: 'mono_legion',
+    title: 'Mono Legion (every Bronze train a Legion; other ages their Infantry Commons)',
+    mono: 'testudo',
+    monoFallback: 'infantry',
+    plan: legionPlan,
+  },
+  legion_screen: {
+    ...BALANCED,
+    id: 'legion_screen',
+    title: 'Legion screen (Hold at 800: Legions in front, Long range and Ranged behind, the aura)',
+    weights: [1, 3, 1, 1, 2, 4, 3],
+    savePick: true,
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: legionScreenPlan,
+  },
+  legion_push: {
+    ...BALANCED,
+    id: 'legion_push',
+    title: 'Legion push (Legions and a siege engine on Charge, the Field buff on every reload)',
+    weights: [1, 1, 1, 1, 1, 4, 2],
+    savePick: true,
+    powerHabit: 'buff',
+    plan: legionPushPlan,
+  },
 };
 
 /** Whether a unit belongs to a mono family group (anti-air: any unit that hits air). */
@@ -502,6 +722,10 @@ export function inMonoGroup(u: UnitDef, g: MonoGroup): boolean {
   if (g === 'heavy') return u.group === 'heavy';
   if (g === 'antiArmor') return u.group === 'antiArmor';
   if (g === 'longRange') return isLongRange(u);
+  if (g === 'raider') return isRaider(u);
+  if (g === 'momentum') return isMomentum(u);
+  if (g === 'hardened') return isHardened(u);
+  if (g === 'testudo') return isTestudo(u);
   return u.group === 'ranged';
 }
 
@@ -538,6 +762,21 @@ export const EXPLOIT_PROXIES: readonly ProxyId[] = [
 
 /** Every other proxy the tools know (run with `--proxies`). */
 export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair', 'mono_antiheavy', 'few_then_evolve', 'rush', 'save_counter', 'no_research', 'no_power', 'plain_wave', 'bait_wave', 'gate_sniper', 'idle', 'rope_runner'];
+
+/**
+ * The exploit proxies of each signature drop (A18.17.14 G5), by drop. `exploits --signatures n` plays those of
+ * drops 1..n after the B12 set; a live run plays none until the drop ships.
+ */
+export const SIGNATURE_PROXIES: Readonly<Record<number, readonly ProxyId[]>> = {
+  1: ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'],
+};
+
+/** The signature proxies of drops 1..`drop`, in drop order. */
+export function signatureProxies(drop: number): ProxyId[] {
+  const out: ProxyId[] = [];
+  for (let d = 1; d <= drop; d += 1) out.push(...(SIGNATURE_PROXIES[d] ?? []));
+  return out;
+}
 
 /** Enemy ground units this close to the own gate make an evolve unsafe (A7.2). */
 const EVOLVE_SAFE_P = 300_000;
@@ -600,6 +839,11 @@ export class ScriptedPlayer implements BotController {
   private readonly reach: PowerReachRules;
   /** `bait`: baits started, and those released by the enemy's Home cast (for the tools and tests). */
   readonly baits = { started: 0, drewCast: 0 };
+  /** `pairs`: the tray slot whose second unit of a pair is still to train (null when none). */
+  private pairSlot: number | null = null;
+  /** `savePick`: the tray slot saved for, and the age it was picked in (null when none). */
+  private savedSlot: number | null = null;
+  private savedAge = -1;
 
   constructor(
     readonly strategy: Strategy,
@@ -787,15 +1031,28 @@ export class ScriptedPlayer implements BotController {
         queued += 1;
       }
     }
+    // `savePick`: a threat or a new age drops the saved pick.
+    if (threat || this.savedAge !== me.ageIndex) this.savedSlot = null;
     for (let i = 0; i < 4 && queued < econ.queueMax && i < room; i += 1) {
-      const slot = this.pickTrain(me.tray, gold, foes, threat);
+      // `pairs`: the second of a pair first (A18.17.5: two linked members form a formation); then a saved pick.
+      const pair = st.pairs === true && this.pairSlot !== null && me.tray[this.pairSlot] ? this.pairSlot : null;
+      const saved = this.savedSlot !== null && me.tray[this.savedSlot] ? this.savedSlot : null;
+      const slot = pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
       if (slot === null) break;
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
-      if (gold < cost + (threat ? 0 : st.reserve + keep) + saving) break;
+      if (gold < cost + (threat ? 0 : st.reserve + keep) + saving) {
+        if (st.savePick === true && !threat) {
+          this.savedSlot = slot;
+          this.savedAge = me.ageIndex;
+        }
+        break;
+      }
       out.push({ t: 'train', side, slot: slot as 0 | 1 | 2 | 3 | 4 | 5 });
       gold -= cost;
       queued += 1;
+      if (slot === this.savedSlot) this.savedSlot = null;
+      if (st.pairs === true) this.pairSlot = pair === null && this.content.units[card]?.formation !== undefined ? slot : null;
       const group = this.content.units[card]?.group;
       if (group === 'heavy' || group === 'legendary') this.heavyTrained += 1;
       if (group === 'ranged') this.rangedTrained += 1;
@@ -946,6 +1203,12 @@ export class ScriptedPlayer implements BotController {
         if (slot === 'field' && def.family === 'strike') {
           const p = this.rearmostTarget(obs, def);
           return p === null ? null : { t: 'power', side, slot, p };
+        }
+        break;
+      case 'buff':
+        if (slot === 'field' && (def.family === 'ward' || def.family === 'rally')) {
+          const troops = obs.units.filter((u) => u.side === side && u.hp > 0 && !u.air).length;
+          return troops >= 3 ? auto : null;
         }
         break;
       default:
@@ -1149,7 +1412,9 @@ export class ScriptedPlayer implements BotController {
       case 'mono': {
         const g = this.strategy.mono ?? 'heavy';
         const hit = slots.filter((i) => inMonoGroup(unit(i), g));
-        const pool = hit.length > 0 ? hit : slots;
+        // `infantry` fallback (mono_legion): the tray's Infantry Commons where the age has no group card.
+        const infantry = hit.length === 0 && this.strategy.monoFallback === 'infantry' ? slots.filter((i) => unit(i).group === 'infantry' && unit(i).rarity === 'common') : [];
+        const pool = hit.length > 0 ? hit : infantry.length > 0 ? infantry : slots;
         return pool[pickWeighted(this.rng, pool.map(() => 1))] as number;
       }
       case 'cheapest': {

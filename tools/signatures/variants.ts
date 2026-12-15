@@ -1,0 +1,75 @@
+/**
+ * Content variants for the signature gates (DESIGN A18.17.14 G2 and G6): a named, deterministic transform of the
+ * content the tools play, so one run can play a formation on and off on paired seeds (G6), or a scenario can switch
+ * a drop-2 rule on (the Square). A match job names its variant (`MatchJob.variant`); every worker builds the same
+ * variant from the same base content, so results do not depend on the worker count.
+ *
+ * Variants:
+ * - `links.off`: every formation off (`economy.formation.links` removed).
+ * - `links.off.<kind>`: one formation off (`shieldWall`, `phalanx`, `wedge`, `pack`, `firingLine`, `square`).
+ * - `testudo.off`: the testudo off: every card with the `testudo` ability fights as plain infantry (the ability is
+ *   removed; item 45 5.6's `formation.off` row).
+ * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
+ *   the A18.17.5 starting values (drop 2's rule, built in drop 1; the G2 Square scenario).
+ *
+ * The variant's hash names it (`<hash>~<variant>`), so a variant run never passes for the content itself.
+ */
+import type { CardId, CompiledContent, FormationKind, FormationLinkRules } from '../../src/contracts';
+import { mergePatch } from '../lib/patch';
+
+/** The link formations a variant can switch off. */
+export const LINK_FORMATIONS: readonly Exclude<FormationKind, 'testudo'>[] = ['shieldWall', 'phalanx', 'wedge', 'pack', 'firingLine', 'square'];
+
+/** The Firing Line and the Square with the A18.17.5 starting values (both off in drop 1's content). */
+export const LINE_LINKS: Pick<Required<FormationLinkRules>, 'firingLine' | 'square'> = {
+  firingLine: { min: 2, damageBp: 2000, kneelBp: 2000 },
+  square: { min: 2, triggerLu: 160, holdMs: 2000, vsChargeBp: 5000, fireRateBp: 5000, speedBp: 5000 },
+};
+
+const cache = new WeakMap<CompiledContent, Map<string, CompiledContent>>();
+
+/** Whether `id` names a variant this module builds. */
+export function isVariantId(id: string): boolean {
+  if (id === 'links.off' || id === 'testudo.off') return true;
+  const m = /^links\.off\.(\w+)$/.exec(id);
+  if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
+  return /^line\.[a-z0-9_]+$/.test(id);
+}
+
+function build(base: CompiledContent, id: string): CompiledContent {
+  const links = base.economy.formation?.links;
+  if (id === 'links.off') return mergePatch(base, { economy: { formation: { links: null } } });
+  const off = /^links\.off\.(\w+)$/.exec(id);
+  if (off) return links ? mergePatch(base, { economy: { formation: { links: { [off[1] as string]: null } } } }) : base;
+  if (id === 'testudo.off') {
+    const units: Record<CardId, unknown> = {};
+    for (const u of Object.values(base.units)) {
+      if (u.abilities.some((a) => a.kind === 'testudo')) units[u.id] = { abilities: u.abilities.filter((a) => a.kind !== 'testudo') };
+    }
+    return mergePatch(base, { units });
+  }
+  const line = /^line\.([a-z0-9_]+)$/.exec(id);
+  if (line) {
+    const card = line[1] as CardId;
+    if (!base.units[card]) throw new Error(`variant ${id}: unknown unit "${card}"`);
+    const linkLu = links?.linkLu ?? 48;
+    return mergePatch(base, { units: { [card]: { formation: 'line' } }, economy: { formation: { links: { linkLu, ...LINE_LINKS } } } });
+  }
+  throw new Error(`unknown content variant "${id}"`);
+}
+
+/** The content `base` with variant `id` applied (cached per base object and id; `''` is `base` itself). */
+export function contentVariant(base: CompiledContent, id: string): CompiledContent {
+  if (id === '') return base;
+  if (!isVariantId(id)) throw new Error(`unknown content variant "${id}"`);
+  let byId = cache.get(base);
+  if (!byId) {
+    byId = new Map();
+    cache.set(base, byId);
+  }
+  const hit = byId.get(id);
+  if (hit) return hit;
+  const c = Object.freeze({ ...build(base, id), hash: `${base.hash}~${id}` });
+  byId.set(id, c);
+  return c;
+}

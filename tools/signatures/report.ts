@@ -1,0 +1,325 @@
+/**
+ * The signature gate report (DESIGN A18.17.14 G1-G10; docs/signatures/gates-1.md task 6): one table of every gate of
+ * a drop with pass or fail, each row with its latest number, its content hash, its date and its source.
+ *
+ * - The static gates are computed now from the drop's content and counter matrix: G2 (with the scenarios), G3, G4,
+ *   one signature per card (A18.17.1-A18.17.2), and G8's "Heavy beats Infantry ≥ 65". The matrix's freshness is
+ *   shown: `counters.sig<n>.json` lags the sim on purpose until CONTENT regenerates it after each SIM milestone.
+ * - The match gates come from the drop's tool reports under `reports/sig<n>/` (any depth; the batches write one
+ *   folder each): `balance` (G1 per-card rows of the changed cards in their one-age window, two-age windows
+ *   reported; the mirror rows into G7), `exploits` (the drops' proxies into G5, mono Heavy into G8, every other row
+ *   into G7), `formations` (G6), `bench` (G9), `raids` (the new-player raid report, A18.17.12) and `strength` (the
+ *   AI rows, reported). The newest report wins per check.
+ * - G10 (readability) is SIG-VIEW's captures and the owner's video check: listed as pending here.
+ *
+ * `sim-cli gates --signatures <n>` writes `reports/sig<n>/gates.{json,md}`.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import type { AgeId, CompiledContent } from '../../src/contracts';
+import { applySignatures, counterFileFor, metaTables } from '../../src/content';
+import { counterInputHash } from '../../src/content/counters/matrix';
+import { raw } from '../../src/content/raw';
+import { SIM_VERSION } from '../../src/sim';
+import { unitsOfAge } from '../lib/plans';
+import { signatureProxies } from '../proxies';
+import { markdownTable, startReport, type Check, type Report } from '../report';
+import { changedCards, type ChangedCard } from './cards';
+import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
+
+export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'RAID' | 'AI';
+
+export type RowVerdict = Check['verdict'] | 'pending';
+
+export interface GateRow {
+  gate: GateId;
+  row: string;
+  target: string;
+  value: string;
+  verdict: RowVerdict;
+  /** The content hash the number was measured on. */
+  contentHash: string;
+  /** When it was measured (ISO). */
+  date: string;
+  /** The report file or `static`. */
+  source: string;
+  note?: string;
+}
+
+/** A tool report as `tools/report.ts` writes it. */
+export interface ToolReport {
+  file: string;
+  tool: string;
+  title: string;
+  createdAt: string;
+  params: Record<string, unknown>;
+  checks: Check[];
+}
+
+/** The gates' order and names, for the summary table. */
+export const GATES: readonly { id: GateId; name: string; target: string }[] = [
+  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta within ±6 at smoke (±3 at release), one-age window, tier V Balanced, L7' },
+  { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes' },
+  { id: 'G3', name: 'Two answers', target: 'two same-age answers ≥ 55, one costing no more' },
+  { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
+  { id: 'SIG', name: 'Signatures per age', target: 'one per card, distinct, ≥ 20 families per age' },
+  { id: 'G5', name: 'Exploit proxies', target: 'A18.17.14 G5 ceilings vs tier VII, Short and Standard' },
+  { id: 'G6', name: 'Formations', target: '+2 to +8 points per formation; breakers cut ≥ 5' },
+  { id: 'G7', name: 'Unchanged rows', target: 'A18.12 and A2.14 rows on drop content' },
+  { id: 'G8', name: 'Item 13', target: 'mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported' },
+  { id: 'G9', name: 'Performance', target: 'Full War bench within +15% (budget 850 ms); stress battle (SIG-VIEW)' },
+  { id: 'G10', name: 'Readability', target: 'captures of every tell (SIG-VIEW) and the owner\'s video check' },
+  { id: 'RAID', name: 'New-player raid report', target: 'share of matches where raids dealt > 30% of the loser\'s base damage (reported)' },
+  { id: 'AI', name: 'AI rows (strength)', target: 'the AI track\'s rows on drop content (reported)' },
+];
+
+/** Every tool report under `dir` (any depth), newest first. */
+export function readReports(dir: string): ToolReport[] {
+  if (!existsSync(dir)) return [];
+  const out: ToolReport[] = [];
+  const walk = (d: string): void => {
+    for (const name of readdirSync(d)) {
+      const f = path.join(d, name);
+      if (statSync(f).isDirectory()) walk(f);
+      else if (name.endsWith('.json') && name !== 'gates.json') {
+        try {
+          const j = JSON.parse(readFileSync(f, 'utf8')) as Partial<ToolReport>;
+          if (typeof j.tool === 'string' && Array.isArray(j.checks) && typeof j.createdAt === 'string') {
+            out.push({ file: f, tool: j.tool, title: j.title ?? j.tool, createdAt: j.createdAt, params: j.params ?? {}, checks: j.checks });
+          }
+        } catch {
+          // not a tool report
+        }
+      }
+    }
+  };
+  walk(dir);
+  return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** The gate a check of a drop report belongs to (null: not part of the gate table). */
+export function gateOf(tool: string, checkId: string, changed: ReadonlySet<string>, drop: number, format: string | null): { gate: GateId; info: boolean } | null {
+  const sig = new Set<string>(signatureProxies(drop));
+  switch (tool) {
+    case 'balance': {
+      const m = /^card\.(.+)$/.exec(checkId);
+      if (m) {
+        if (!changed.has(m[1] as string)) return { gate: 'G7', info: true };
+        // G1 is gated in the one-age window; the two-age windows are reported (A18.17.14)
+        return { gate: 'G1', info: format !== null && !format.startsWith('w1.') };
+      }
+      return { gate: 'G7', info: false };
+    }
+    case 'exploits': {
+      const p = /^exploit\.([a-z_]+)\./.exec(checkId)?.[1] ?? '';
+      if (sig.has(p)) return { gate: 'G5', info: false };
+      if (p === 'mono_heavy' || checkId.startsWith('exploit.lane.mono_heavy.')) return { gate: 'G8', info: false };
+      return { gate: 'G7', info: false };
+    }
+    case 'formations':
+      return { gate: 'G6', info: false };
+    case 'bench':
+      return { gate: 'G9', info: false };
+    case 'raids':
+      return { gate: 'RAID', info: true };
+    case 'strength':
+      return { gate: 'AI', info: true };
+    default:
+      return null;
+  }
+}
+
+/** The matrix file's input hash against the drop's current inputs (a stale matrix lags the sim). */
+export function matrixFreshness(drop: number): { file: string; expected: string; stale: boolean } {
+  const tables = applySignatures(raw, metaTables, drop);
+  const all = tables.raw.ages.flatMap((t) => t.units);
+  const expected = `sig${drop}-${counterInputHash(all, tables.raw.economy, tables.raw.battle, SIM_VERSION)}`;
+  const file = counterFileFor(drop).inputHash;
+  return { file, expected, stale: file !== expected };
+}
+
+export interface GatesOptions {
+  drop: number;
+  /** The drop's content and the live content (G1's changed cards). */
+  content: CompiledContent;
+  live: CompiledContent;
+  /** The drop's reports folder (`reports/sig<n>`). */
+  reportsDir: string;
+  /** Play the G2 scenarios where the matrix does not show a counter. */
+  scenarios: boolean;
+  seeds?: number;
+}
+
+export interface GatesData {
+  drop: number;
+  contentHash: string;
+  matrix: { file: string; expected: string; stale: boolean };
+  rows: GateRow[];
+  g2: G2Row[];
+  g3: G3Row[];
+  g4: G4Pair[];
+  families: FamilyCheck[];
+  changed: ChangedCard[];
+  /** G8 static: per age the weakest Heavy Common's score against the starter Infantry Common (bp). */
+  heavyVsInfantry: { age: AgeId; heavy: string; infantry: string; scoreBp: number }[];
+  reports: { file: string; tool: string; createdAt: string; contentHash: string }[];
+}
+
+const pct = (bp: number | null): string => (bp === null ? '-' : `${(bp / 100).toFixed(1)}%`);
+
+/** The gate table of a drop: the static gates now, the match gates from its reports. */
+export function runGates(o: GatesOptions): Report<GatesData> {
+  const rep = startReport<GatesData>('gates', `Signature gates, drop ${o.drop} (DESIGN A18.17.14)`, { signatures: o.drop, contentHash: o.content.hash, scenarios: o.scenarios, reportsDir: o.reportsDir });
+  const now = new Date().toISOString();
+  const hash = o.content.hash;
+  const rows: GateRow[] = [];
+  const add = (r: Omit<GateRow, 'contentHash' | 'date' | 'source'> & Partial<Pick<GateRow, 'contentHash' | 'date' | 'source'>>): void => {
+    rows.push({ contentHash: hash, date: now, source: 'static', ...r });
+  };
+  const ages = signatureAges(o.content);
+  const matrix = matrixFreshness(o.drop);
+  const stale = matrix.stale ? ` (matrix ${matrix.file} is stale: the drop's inputs are ${matrix.expected})` : '';
+
+  // G2, G3, G4 and the signatures per age (static).
+  const g2 = g2Rows(o.content, { scenarios: o.scenarios, ...(o.seeds !== undefined ? { seeds: o.seeds } : {}) });
+  const judged2 = g2.filter((r) => r.verdict !== 'skipped');
+  const fail2 = g2.filter((r) => r.verdict === 'fail');
+  add({ gate: 'G2', row: 'Named counters (all pairs)', target: `≥ ${pct(G2_MIN_BP)} in the matrix, or the scenario passes`, value: `${judged2.length - fail2.length} of ${judged2.length} pass, ${g2.length - judged2.length} not judged${stale}`, verdict: fail2.length === 0 ? 'pass' : 'fail' });
+  for (const r of g2.filter((x) => x.verdict !== 'pass')) {
+    add({ gate: 'G2', row: `${r.counter} vs ${r.card} (${r.family})`, target: `≥ ${pct(G2_MIN_BP)}`, value: `matrix ${pct(r.matrixBp)}${r.scenario ? `; scenario ${r.scenario.kind}: ${r.scenario.shown}` : ''}`, verdict: r.verdict, note: r.note });
+  }
+  const g3 = g3Rows(o.content, ages);
+  const fail3 = g3.filter((r) => r.verdict === 'fail');
+  add({ gate: 'G3', row: 'Two answers (all cards)', target: `2 same-age answers ≥ ${pct(G3_MIN_BP)}, one costing no more`, value: `${g3.length - fail3.length} of ${g3.length} pass${stale}`, verdict: fail3.length === 0 ? 'pass' : 'fail' });
+  for (const r of fail3) {
+    add({ gate: 'G3', row: `${r.card} (${r.age}, ${r.cost} g)`, target: '2 answers, one ≤ its cost', value: r.answers.length === 0 ? 'no answer ≥ 55' : r.answers.map((a) => `${a.card} ${pct(a.scoreBp)} (${a.cost} g)`).join(', '), verdict: 'fail' });
+  }
+  const g4 = g4Failures(o.content, ages);
+  add({ gate: 'G4', row: 'Counter twins among fighting cards', target: `no pair r ≥ ${G4_MAX_R}`, value: `${g4.length} pairs${stale}`, verdict: g4.length === 0 ? 'pass' : 'fail' });
+  for (const p of g4) add({ gate: 'G4', row: `${p.a} and ${p.b} (${p.age})`, target: `r < ${G4_MAX_R}`, value: `r = ${p.r.toFixed(3)}`, verdict: 'fail' });
+  const families = familyChecks(o.content, ages);
+  for (const f of families) {
+    add({
+      gate: 'SIG',
+      row: `${f.age}: signatures`,
+      target: 'one per card, distinct, ≥ 20 families',
+      value: `${f.families} families${f.missing.length > 0 ? `; missing ${f.missing.join(', ')}` : ''}${f.shared.length > 0 ? `; shared ${f.shared.map((s) => `${s.family} (${s.cards.join(', ')})`).join('; ')}` : ''}`,
+      verdict: f.verdict,
+    });
+  }
+
+  // G8 static: Heavy beats Infantry ≥ 65 (the weakest Heavy Common against the starter Infantry Common).
+  const heavyVsInfantry: GatesData['heavyVsInfantry'] = [];
+  for (const age of ages) {
+    const cards = unitsOfAge(o.content, age);
+    const infantry = cards.find((u) => u.group === 'infantry' && u.rarity === 'common');
+    const heavies = cards.filter((u) => u.group === 'heavy' && u.rarity === 'common');
+    if (!infantry || heavies.length === 0) continue;
+    const scored = heavies.map((h) => ({ heavy: h.id, scoreBp: matrixBp(o.content, h.id, infantry.id) ?? 0 })).sort((a, b) => a.scoreBp - b.scoreBp);
+    const worst = scored[0] as { heavy: string; scoreBp: number };
+    heavyVsInfantry.push({ age, heavy: worst.heavy, infantry: infantry.id, scoreBp: worst.scoreBp });
+    add({ gate: 'G8', row: `${age}: Heavy Commons vs ${infantry.id}`, target: '≥ 65.0% each', value: scored.map((s) => `${s.heavy} ${pct(s.scoreBp)}`).join(', ') + stale, verdict: worst.scoreBp >= 6500 ? 'pass' : 'fail' });
+  }
+
+  // The match gates from the drop's reports (newest first; the newest wins per tool and check).
+  const changed = changedCards(o.live, o.content, ages);
+  const changedSet = new Set(changed.map((c) => c.card));
+  const reports = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
+  const seen = new Set<string>();
+  const g1Seen = new Set<string>();
+  for (const r of reports) {
+    const format = typeof r.params['cardFormat'] === 'string' ? (r.params['cardFormat'] as string) : null;
+    for (const c of r.checks) {
+      const key = `${r.tool}|${format ?? ''}|${c.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const g = gateOf(r.tool, c.id, changedSet, o.drop, format);
+      if (!g) continue;
+      if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
+      rows.push({
+        gate: g.gate,
+        row: `${c.metric}${format ? ` [${format}]` : ''}`,
+        target: c.target,
+        value: c.value,
+        verdict: g.info && c.verdict !== 'skipped' ? 'info' : c.verdict,
+        contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
+        date: r.createdAt,
+        source: path.relative(o.reportsDir, r.file),
+        ...(c.note ? { note: c.note } : {}),
+      });
+    }
+  }
+  // G1: every changed card has a row; those still to measure (or in the baseline, the control) are listed.
+  for (const c of changed) {
+    if (g1Seen.has(c.card)) continue;
+    add({ gate: 'G1', row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`, target: 'within ±6 (smoke), w1 window', value: '-', verdict: 'pending', note: 'not measured yet (or a baseline card: the control, measured by the mirror)' });
+  }
+  for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID'] as const) {
+    if (!rows.some((r) => r.gate === g)) add({ gate: g, row: GATES.find((x) => x.id === g)?.name ?? g, target: GATES.find((x) => x.id === g)?.target ?? '', value: '-', verdict: 'pending', note: 'no drop report yet' });
+  }
+  add({ gate: 'G10', row: 'Readability', target: GATES.find((x) => x.id === 'G10')?.target ?? '', value: '-', verdict: 'pending', note: 'SIG-VIEW captures and the owner\'s video check' });
+
+  const order = new Map(GATES.map((g, i) => [g.id, i]));
+  rows.sort((a, b) => (order.get(a.gate) ?? 99) - (order.get(b.gate) ?? 99));
+  const checks: Check[] = GATES.map((g) => {
+    const rs = rows.filter((r) => r.gate === g.id);
+    const fails = rs.filter((r) => r.verdict === 'fail').length;
+    const pending = rs.filter((r) => r.verdict === 'pending').length;
+    const passes = rs.filter((r) => r.verdict === 'pass').length;
+    const verdict: Check['verdict'] = fails > 0 ? 'fail' : pending > 0 && passes === 0 ? 'skipped' : rs.every((r) => r.verdict === 'info') ? 'info' : 'pass';
+    return { id: `gate.${g.id}`, metric: `${g.id} ${g.name}`, target: g.target, value: `${passes} pass, ${fails} fail, ${pending} pending, ${rs.length - passes - fails - pending} reported`, verdict };
+  });
+  return rep.finish(
+    checks,
+    {
+      drop: o.drop,
+      contentHash: hash,
+      matrix,
+      rows,
+      g2,
+      g3,
+      g4,
+      families,
+      changed,
+      heavyVsInfantry,
+      reports: reports.map((r) => ({ file: path.relative(o.reportsDir, r.file), tool: r.tool, createdAt: r.createdAt, contentHash: String(r.params['contentHash'] ?? '-') })),
+    },
+    matrix.stale ? [`The drop's counter matrix (${matrix.file}) predates the current sim or content (${matrix.expected}): G2, G3, G4 and G8's matrix row are read from it as it is. CONTENT regenerates it after each SIM milestone.`] : [],
+  );
+}
+
+/** The markdown sections of the gate report: the gate table, then the details. */
+export function gatesSections(r: Report<GatesData>): string[] {
+  const d = r.data;
+  return [
+    '## The gate table',
+    '',
+    markdownTable(
+      ['Gate', 'Row', 'Target', 'Value', 'Verdict', 'Content', 'Date', 'Source'],
+      d.rows.map((x) => [x.gate, x.row, x.target, x.value, x.verdict.toUpperCase(), x.contentHash, x.date.slice(0, 16).replace('T', ' '), x.source]),
+    ),
+    '',
+    '## Cards the drop changed (G1)',
+    '',
+    markdownTable(
+      ['Card', 'Age', 'Why'],
+      d.changed.map((c) => [c.card, c.age, c.why]),
+    ),
+    '',
+    '## G2 named counters',
+    '',
+    markdownTable(
+      ['Card', 'Family', 'Counter', 'Matrix', 'Scenario', 'Verdict', 'Note'],
+      d.g2.map((x) => [x.card, x.family, x.counter, pct(x.matrixBp), x.scenario ? `${x.scenario.kind}: ${x.scenario.shown}` : '-', x.verdict.toUpperCase(), x.note]),
+    ),
+    '',
+    '## G3 answers',
+    '',
+    markdownTable(
+      ['Card', 'Age', 'Cost', 'Answers ≥ 55', 'Verdict'],
+      d.g3.map((x) => [x.card, x.age, x.cost, x.answers.map((a) => `${a.card} ${pct(a.scoreBp)}`).join(', ') || '-', x.verdict.toUpperCase()]),
+    ),
+    '',
+    `Matrix: ${d.matrix.file}${d.matrix.stale ? ` (stale; current inputs ${d.matrix.expected})` : ' (fresh)'}. Reports read: ${d.reports.length}.`,
+  ];
+}

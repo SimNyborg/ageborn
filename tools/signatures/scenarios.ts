@@ -1,0 +1,392 @@
+/**
+ * Scripted lane scenarios for gate G2 (DESIGN A18.17.14: "each card's `signature.counters` score ≥ 60 against it in
+ * the drop's matrix, or pass a scripted scenario where duels cannot show it"). A duel puts two equal-gold groups
+ * 300 lu apart at mid-lane, so it cannot show a counter that works through position: a raider runs past shooters
+ * to the base, a shield covers the shooters behind it, artillery stands behind its front, an aim is spoiled by the
+ * troop on it, a shell closes only under arrows. Each scenario below is a small, deterministic lane set-up on the
+ * real sim (the `devSpawn` helpers, as `lib/scenarios.ts` does for the base time to kill) with a pass line.
+ *
+ * Every scenario plays at L1 with equal gold (the counter matrix's terms, `duelCounts`), no clock, no Last Stand,
+ * no training and no turrets, over {@link SCENARIO_SEEDS} seeds, and scores like the duels:
+ * `M = 0.5 + (hpLeft(counter side) − hpLeft(threat side)) / 2` over the counted units, in bp.
+ *
+ * - `raider` (a raider against a blocker): the threat raids from p 700 on Charge; the counter holds its gate at the
+ *   flag (380). Pass: the raid's base damage with the counter defending is at most 25% of the same raid on an empty
+ *   lane (the counter stops at least three quarters of it).
+ * - `cover` (cover against arcs): the threat stands as a wall with shooters behind it (2 of the card, 2 of the age's
+ *   straight Ranged Common, Hold at 480); the counter attacks with the wall's gold. Pass: the counter scores ≥ 60.
+ *   A lone support counter gets an uncounted escort of two Infantry Commons (the wall gets the same).
+ * - `artillery` (artillery against a leap): the threat (siege range or Long range) stands behind a screen of two
+ *   Infantry Commons (Hold at 520); the counter attacks behind the same screen. Counted: the threat and the counter.
+ *   Pass: the counter scores ≥ 60.
+ * - `aim` (Aimed Shot against a shove): the counter starts on the aimer (30 lu in front), so its swings land on it.
+ *   Pass: the counter scores ≥ 60; the spoiled aims are reported.
+ * - `testudo` (the testudo against siege bolts and melee): both sides get the same uncounted escort (two Infantry
+ *   Commons as a screen, two Ranged Commons whose shots the shell stops, so it closes); the Legion attacks, the
+ *   counter holds at 460. Counted: the Legion and the counter. Pass: the counter scores ≥ 60.
+ * - `square` (the Square against a charge; drop 2's rule, built now): the counter gets the `line` role with the
+ *   Firing Line and the Square on (`variants.ts`), three of it hold at 450, the charger runs in from p 250. Pass:
+ *   the counter scores ≥ 60 with a Square formed; not judged (skipped) while the sim forms no Square.
+ */
+import type { AgeId, CardId, CompiledContent, FormationKind, Side, UnitDef } from '../../src/contracts';
+import { duelCounts } from '../../src/content/counters/duel';
+import { BP, LANE_MLU, MILLI } from '../../src/core';
+import { createSim } from '../../src/sim';
+import { devSpawn, simCtx } from '../../src/sim/debug';
+import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
+import { isLongRange } from '../proxies';
+import { hasCover, isAimed, isMomentum, isRaider, isSiegeRange, isSupport, isTestudo } from './roles';
+import { contentVariant } from './variants';
+
+/** Seeds per scenario (the sim's jitter and target choice vary by seed; the result is their mean). */
+export const SCENARIO_SEEDS = 5;
+/** The G2 bar for a scenario score, as for the matrix (bp). */
+export const SCENARIO_PASS_BP = 6000;
+/** `raider`: the defended raid may keep at most this share of the open raid's base damage (percent). */
+export const RAID_KEPT_MAX = 25;
+
+const TICKS_PER_SEC = 20;
+const LANE_LU = LANE_MLU / MILLI;
+
+/** A group of one card: `count` cards (a squad card spawns its members each), at own-side p (whole lu). */
+export interface LaneGroup {
+  card: CardId;
+  count: number;
+  p: number;
+}
+
+export interface LaneSetup {
+  groups: [readonly LaneGroup[], readonly LaneGroup[]];
+  /** The Hold flag per side (whole lu), or null for Charge. */
+  hold: [number | null, number | null];
+  /** The group indexes whose HP counts per side (default: all of the side's groups). */
+  counted?: [readonly number[] | null, readonly number[] | null];
+  seconds: number;
+  seed: number;
+  /** Card level (default 1, the counter matrix's). */
+  level?: number;
+  /** Stop when either side's counted units are all dead (`wiped`, the duel rule) or only side 0's (`side0`). */
+  until?: 'wiped' | 'side0';
+}
+
+export interface LaneRun {
+  /** Counted units' HP left per side, bp of their start HP. */
+  hpLeftBp: [number, number];
+  /** Side 0's score against side 1, the duel formula (bp). */
+  scoreBp: number;
+  /** Damage dealt to each side's base by units (centi-HP). */
+  baseDamage: [number, number];
+  ticks: number;
+  glanced: number;
+  raidPast: number;
+  /** Aims (windups of an `aim` attack) spoiled by a knockback or a stun before they fired. */
+  spoiledAims: number;
+  charges: number;
+  /** `formed` events per side and kind. */
+  formed: [Partial<Record<FormationKind, number>>, Partial<Record<FormationKind, number>>];
+  /** Testudo phase changes into `closed`. */
+  closed: number;
+}
+
+/** Plays one lane set-up on the real sim (see the module doc). */
+export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
+  const level = s.level ?? 1;
+  const plan = baselinePlan(content);
+  const sim = createSim({
+    seed: s.seed,
+    format: 'full',
+    content,
+    sides: [sideConfig(content, plan, { level, label: 'Scenario A', isBot: false }), sideConfig(content, plan, { level, label: 'Scenario B', isBot: false })],
+    training: { noClock: true },
+  });
+  const ctx = simCtx(sim);
+  const counted: [Set<number>, Set<number>] = [new Set(), new Set()];
+  const start: [number, number] = [0, 0];
+  for (const side of [0, 1] as const) {
+    const st = ctx.s.sides[side];
+    st.lastStand = 'used';
+    const flag = s.hold[side];
+    if (flag !== null) {
+      st.stance = 'hold';
+      st.holdP = flag * MILLI;
+    }
+    const want = s.counted?.[side] ?? null;
+    s.groups[side].forEach((g, gi) => {
+      const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
+      for (let i = 0; i < members; i += 1) {
+        const u = devSpawn(sim, side, g.card, { p: g.p, level });
+        if (want === null || want.includes(gi)) {
+          counted[side].add(u.id);
+          start[side] += u.maxHp;
+        }
+      }
+    });
+  }
+  const aimer = new Set<CardId>(Object.values(content.units).filter(isAimed).map((u) => u.id));
+  const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
+  const aiming = new Map<number, number>();
+  const run: LaneRun = { hpLeftBp: [BP, BP], scoreBp: BP / 2, baseDamage: [0, 0], ticks: 0, glanced: 0, raidPast: 0, spoiledAims: 0, charges: 0, formed: [{}, {}], closed: 0 };
+  const left: [number, number] = [start[0], start[1]];
+  const max = s.seconds * TICKS_PER_SEC;
+  while (sim.state.tick < max && !sim.state.outcome) {
+    for (const e of sim.step([])) {
+      switch (e.e) {
+        case 'unitSpawned':
+          cardOf.set(e.id, e.card);
+          break;
+        case 'attackStarted':
+          if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
+          break;
+        case 'projectileFired':
+          aiming.delete(e.from);
+          break;
+        case 'hit':
+          aiming.delete(e.sourceId);
+          break;
+        case 'knockback':
+        case 'statusApplied': {
+          if (e.e === 'statusApplied' && e.kind !== 'stun') break;
+          const due = aiming.get(e.id);
+          if (due !== undefined && e.tick <= due) {
+            run.spoiledAims += 1;
+            aiming.delete(e.id);
+          }
+          break;
+        }
+        case 'baseDamaged':
+          if (e.sourceId !== null) run.baseDamage[e.side] += e.damage;
+          break;
+        case 'glanced':
+          run.glanced += 1;
+          break;
+        case 'raidPast':
+          run.raidPast += 1;
+          break;
+        case 'charged':
+          if (e.on) run.charges += 1;
+          break;
+        case 'formed':
+          run.formed[e.side][e.kind] = (run.formed[e.side][e.kind] ?? 0) + 1;
+          break;
+        case 'testudo':
+          if (e.phase === 'closed') run.closed += 1;
+          break;
+        default:
+          break;
+      }
+    }
+    left[0] = 0;
+    left[1] = 0;
+    for (const u of ctx.s.units) {
+      if (u.hp > 0 && counted[u.side].has(u.id)) left[u.side] += u.hp;
+    }
+    if ((s.until ?? 'wiped') === 'wiped' ? left[0] === 0 || left[1] === 0 : left[0] === 0) break;
+  }
+  const bp = (side: Side): number => (start[side] > 0 ? Math.trunc((left[side] * BP) / start[side]) : 0);
+  run.hpLeftBp = [bp(0), bp(1)];
+  run.scoreBp = Math.max(0, Math.min(BP, BP / 2 + Math.trunc((run.hpLeftBp[0] - run.hpLeftBp[1]) / 2)));
+  run.ticks = sim.state.tick;
+  return run;
+}
+
+export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square';
+
+export interface ScenarioResult {
+  kind: ScenarioKind;
+  /** The card under test (the threat) and its named counter. */
+  threat: CardId;
+  counter: CardId;
+  /** True or false when judged; null when the scenario cannot judge yet (see `note`). */
+  pass: boolean | null;
+  /** The gated number: the counter's score in bp, or (`raider`) the share of the raid kept, percent. */
+  value: number;
+  shown: string;
+  target: string;
+  note: string;
+  seeds: number;
+}
+
+/** The scenario that can show `counter` beating `threat` where a duel cannot, from the threat's fields (null: none). */
+export function scenarioKind(threat: UnitDef, counter: UnitDef): ScenarioKind | null {
+  if (isTestudo(threat)) return 'testudo';
+  if (isRaider(threat)) return 'raider';
+  if (hasCover(threat)) return 'cover';
+  if (isSiegeRange(threat) || isLongRange(threat)) return 'artillery';
+  if (isAimed(threat)) return 'aim';
+  if (isMomentum(threat) && counter.formation === 'line') return 'square';
+  return null;
+}
+
+/** The age's first Common of a group (in table order) that has no Cover (the straight shooter, the screen). */
+function ageCommon(content: CompiledContent, age: AgeId, group: UnitDef['group']): UnitDef {
+  const u = unitsOfAge(content, age).find((x) => x.group === group && x.rarity === 'common' && !hasCover(x) && !isRaider(x));
+  if (!u) throw new Error(`scenarios: ${age} has no ${group} Common`);
+  return u;
+}
+
+/** The number of `card` closest to `gold` (at least 1). */
+function countFor(card: UnitDef, gold: number): number {
+  return Math.max(1, Math.round(gold / Math.max(1, card.cost)));
+}
+
+const mean = (xs: readonly number[]): number => (xs.length > 0 ? xs.reduce((a, b) => a + b, 0) / xs.length : Number.NaN);
+const pctOf = (bp: number): string => `${(bp / 100).toFixed(1)}%`;
+
+/** Plays `setup(seed)` on every seed. */
+function seeded(content: CompiledContent, seeds: number, setup: (seed: number) => LaneSetup): LaneRun[] {
+  return Array.from({ length: seeds }, (_, k) => runLane(content, setup(1 + k)));
+}
+
+/** The counter's mean score over the runs (`counterSide` is the side the counter plays). */
+function counterScore(runs: readonly LaneRun[], counterSide: Side): number {
+  return mean(runs.map((r) => (counterSide === 0 ? r.scoreBp : BP - r.scoreBp)));
+}
+
+function judged(kind: ScenarioKind, threat: UnitDef, counter: UnitDef, scoreBp: number, seeds: number, note: string): ScenarioResult {
+  return {
+    kind,
+    threat: threat.id,
+    counter: counter.id,
+    pass: Number.isFinite(scoreBp) && scoreBp >= SCENARIO_PASS_BP,
+    value: scoreBp,
+    shown: pctOf(scoreBp),
+    target: `counter scores ≥ ${pctOf(SCENARIO_PASS_BP)}`,
+    note,
+    seeds,
+  };
+}
+
+function raider(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const raid = (defended: boolean) => (seed: number): LaneSetup => ({
+    groups: [[{ card: x.id, count: nx, p: 700 }], defended ? [{ card: c.id, count: nc, p: 380 }] : []],
+    hold: [null, 380],
+    seconds: 40,
+    seed,
+    until: 'side0',
+  });
+  const held = seeded(content, seeds, raid(true));
+  const open = seeded(content, seeds, raid(false));
+  const kept = held.reduce((a, r) => a + r.baseDamage[1], 0);
+  const full = open.reduce((a, r) => a + r.baseDamage[1], 0);
+  const keptPct = full > 0 ? (kept * 100) / full : Number.NaN;
+  const note = `${nx} × ${x.id} vs ${nc} × ${c.id} holding its gate; raid ${Math.round(kept / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run; counter scores ${pctOf(counterScore(held, 1))}; ${held.reduce((a, r) => a + r.raidPast, 0)} run-pasts`;
+  return {
+    kind: 'raider',
+    threat: x.id,
+    counter: c.id,
+    pass: full > 0 ? keptPct <= RAID_KEPT_MAX : null,
+    value: keptPct,
+    shown: Number.isFinite(keptPct) ? `raid kept ${keptPct.toFixed(0)}%` : 'the open raid dealt nothing',
+    target: `≤ ${RAID_KEPT_MAX}% of the open raid`,
+    note,
+    seeds,
+  };
+}
+
+function cover(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const shooter = ageCommon(content, x.age, 'ranged');
+  const gold = 2 * x.cost + 2 * shooter.cost;
+  const nc = countFor(c, gold);
+  const escort = isSupport(c) ? ageCommon(content, c.age, 'infantry') : null;
+  const setup = (attacker: UnitDef, n: number) => (seed: number): LaneSetup => ({
+    groups: [
+      [{ card: attacker.id, count: n, p: 520 }, ...(escort ? [{ card: escort.id, count: 2, p: 560 }] : [])],
+      [{ card: x.id, count: 2, p: 480 }, { card: shooter.id, count: 2, p: 440 }, ...(escort ? [{ card: escort.id, count: 2, p: 500 }] : [])],
+    ],
+    hold: [null, 480],
+    counted: [[0], [0, 1]],
+    seconds: 60,
+    seed,
+  });
+  const score = counterScore(seeded(content, seeds, setup(c, nc)), 0);
+  const control = counterScore(seeded(content, seeds, setup(shooter, countFor(shooter, gold))), 0);
+  return judged('cover', x, c, score, seeds, `${nc} × ${c.id} vs a wall of 2 × ${x.id} with 2 × ${shooter.id} behind (${gold} gold)${escort ? `, escorts of 2 × ${escort.id}` : ''}; a straight shooter (${shooter.id}) of the same gold scores ${pctOf(control)}`);
+}
+
+function artillery(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const screen = ageCommon(content, x.age, 'infantry');
+  const runs = seeded(content, seeds, (seed) => ({
+    groups: [
+      [{ card: c.id, count: nc, p: 400 }, { card: screen.id, count: 2, p: 480 }],
+      [{ card: x.id, count: nx, p: 300 }, { card: screen.id, count: 2, p: 520 }],
+    ],
+    hold: [null, 520],
+    counted: [[0], [0]],
+    seconds: 60,
+    seed,
+  }));
+  return judged('artillery', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs ${nx} × ${x.id} behind a screen of 2 × ${screen.id} (both sides screened)`);
+}
+
+function aim(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const runs = seeded(content, seeds, (seed) => ({
+    groups: [[{ card: c.id, count: nc, p: LANE_LU - 400 - 30 }], [{ card: x.id, count: nx, p: 400 }]],
+    hold: [null, 400],
+    seconds: 40,
+    seed,
+  }));
+  const spoiled = runs.reduce((a, r) => a + r.spoiledAims, 0);
+  return judged('aim', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} starting on ${nx} × ${x.id}; ${spoiled} aims spoiled over ${seeds} runs`);
+}
+
+function testudo(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const screen = ageCommon(content, x.age, 'infantry');
+  const arrows = ageCommon(content, x.age, 'ranged');
+  const setup = (defender: UnitDef, n: number) => (seed: number): LaneSetup => ({
+    groups: [
+      [{ card: x.id, count: nx, p: 480 }, { card: screen.id, count: 2, p: 500 }, { card: arrows.id, count: 2, p: 440 }],
+      [{ card: defender.id, count: n, p: 460 }, { card: screen.id, count: 2, p: 480 }, { card: arrows.id, count: 2, p: 420 }],
+    ],
+    hold: [null, 460],
+    counted: [[0], [0]],
+    seconds: 60,
+    seed,
+  });
+  const runs = seeded(content, seeds, setup(c, nc));
+  const closed = runs.reduce((a, r) => a + r.closed, 0);
+  return judged('testudo', x, c, counterScore(runs, 1), seeds, `${nc} × ${c.id} holding vs ${nx} × ${x.id}, both sides escorted by 2 × ${screen.id} and 2 × ${arrows.id}; the shell closed ${closed} times over ${seeds} runs`);
+}
+
+function square(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const on = contentVariant(content, `line.${c.id}`);
+  const off = contentVariant(on, 'links.off.square');
+  const nx = countFor(x, 3 * c.cost);
+  const setup = (seed: number): LaneSetup => ({
+    groups: [[{ card: x.id, count: nx, p: 250 }], [{ card: c.id, count: 3, p: 450 }]],
+    hold: [null, 450],
+    seconds: 45,
+    seed,
+  });
+  const withSquare = seeded(on, seeds, setup);
+  const without = seeded(off, seeds, setup);
+  const squares = withSquare.reduce((a, r) => a + (r.formed[1].square ?? 0), 0);
+  const score = counterScore(withSquare, 1);
+  const note = `3 × ${c.id} (line) holding vs ${nx} × ${x.id} charging from p 250; ${squares} Squares formed; without the Square the line scores ${pctOf(counterScore(without, 1))}`;
+  if (squares === 0) return { ...judged('square', x, c, score, seeds, note), pass: null, note: `${note}; not judged: the sim formed no Square (the rule lands with SIM M2)` };
+  return judged('square', x, c, score, seeds, note);
+}
+
+/** Runs the scenario of `kind` for `counter` against `threat` (see the module doc). */
+export function runScenario(content: CompiledContent, kind: ScenarioKind, threat: CardId, counter: CardId, seeds: number = SCENARIO_SEEDS): ScenarioResult {
+  const x = content.units[threat];
+  const c = content.units[counter];
+  if (!x || !c) throw new Error(`scenario ${kind}: unknown card ${x ? counter : threat}`);
+  switch (kind) {
+    case 'raider':
+      return raider(content, x, c, seeds);
+    case 'cover':
+      return cover(content, x, c, seeds);
+    case 'artillery':
+      return artillery(content, x, c, seeds);
+    case 'aim':
+      return aim(content, x, c, seeds);
+    case 'testudo':
+      return testudo(content, x, c, seeds);
+    case 'square':
+      return square(content, x, c, seeds);
+  }
+}

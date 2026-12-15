@@ -17,6 +17,7 @@
  *                                      [--tier 7] [--level 7] [--seed 9001] [--workers N] [--no-gate]
  *   npx tsx tools/sim-cli.ts match     [--format full] [--seed 1] [--p0 bot:echo:5] [--p1 proxy:turret_turtle]
  *                                      [--level 7] [--replay out.json]
+ *   npx tsx tools/sim-cli.ts gates     --signatures n [--no-scenarios] [--seeds 5]
  *
  * Every command writes `reports/<tool>.json` and `.md` (`--out <dir>` to change) and exits non-zero when
  * a DESIGN target fails, unless `--no-gate`. `smoke` is the CI size; `full` is the A2.14 size.
@@ -47,6 +48,8 @@ import { defaultWorkers, progressPrinter } from './lib/runner';
 import { createProxy, isProxyId, STRATEGIES, type ProxyId } from './proxies';
 import { exitCode, fmtClock, printChecks, REPORTS_DIR, writeReport, type Report } from './report';
 import { replaySections, runReplayVerify } from './replayVerify';
+import { gatesSections, runGates } from './signatures/report';
+import { SCENARIO_SEEDS } from './signatures/scenarios';
 
 export const HELP = `Ageborn headless tools (DESIGN B12)
 
@@ -56,7 +59,9 @@ Commands:
                   --formats short,standard (mirror formats; Full War only at gates, A18.3.4)
                   --cards a,b --card-format w1.stone (the window card tests play in) --tier 5 --level 7 --seed 1 --bound 6 (CI half-width) --no-scenarios
                   --deck 5|6|7 (troop slots the baseline fills; 5 = A2.14, 7 = every slot, A18.9)
-  exploits        scripted exploit proxies vs the tier VII Balanced bot (A2.14)
+  exploits        scripted exploit proxies vs the tier VII Balanced bot (A2.14); with --signatures n also the
+                  drops' proxies (A18.17.14 G5: raider_rush, cover_ball, formation_ball, mono_momentum,
+                  mono_hardened, siege_turtle, mono_legion, legion_screen, legion_push)
                   --mode smoke|full --matches N (per proxy and format) --proxies a,b --formats short,standard
                   --tier 7 --level 7 --seed 1 --no-a18 (skip the A18.12 duel and difficulty rows)
                   --no-power-rows (skip the A2.9.12 no_power, bait and gate sniper rows)
@@ -86,6 +91,10 @@ Commands:
                   --mode smoke|full --mirror N --matches N (per proxy) --proxies a,b --format last --tier 7 --level 7 --seed 9001
   match           play one headless match and print its summary (debugging)
                   --format full --seed 1 --level 7 --p0 bot:echo:5 --p1 proxy:turret_turtle --replay out.json
+  gates           the signature gate table of a drop (A18.17.14 G1-G10): G2, G3, G4 and the signatures per age
+                  from the drop's content and counter matrix now (G2's scenarios where the matrix does not show
+                  a counter), the match gates from the drop's reports under reports/sig<n>/ (any depth)
+                  --signatures n (required) --no-scenarios --seeds N (per scenario, default 5)
 
 Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a target fails),
 --workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
@@ -108,6 +117,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   csv: ['dir', 'raw', 'dry-run'],
   lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
+  gates: ['signatures', 'scenarios', 'seeds'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -236,11 +246,14 @@ export async function main(argv: readonly string[]): Promise<number> {
         workers,
         onProgress: progressPrinter('balance'),
       }, patchedGameContent());
+      // A drop run's report names the window its card rows played in (G1 gates the one-age window).
+      if (isDropRun() && str(a, 'card-format', '') !== '') report.params['cardFormat'] = str(a, 'card-format', '');
       writeCardsCsv(report, outDir(a));
       return finish(report, balanceSections(report), a);
     }
     case 'exploits': {
-      const d = exploitDefaults(mode(a));
+      // A signature drop run adds its drops' exploit proxies (A18.17.14 G5) to the default list.
+      const d = exploitDefaults(mode(a), signatureDrop());
       const proxies = list(a, 'proxies');
       for (const p of proxies) if (!isProxyId(p)) throw new Error(`unknown proxy "${p}" (${Object.keys(STRATEGIES).join(', ')})`);
       const report = await runExploits({
@@ -354,6 +367,19 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
     case 'match':
       return matchCommand(a);
+    case 'gates': {
+      if (!isDropRun()) throw new Error('gates needs --signatures n (a signature drop above the live one)');
+      const drop = signatureDrop();
+      const report = runGates({
+        drop,
+        content: patchedGameContent(),
+        live: content,
+        reportsDir: dropReportDir(REPORTS_DIR, drop),
+        scenarios: bool(a, 'scenarios', true),
+        seeds: int(a, 'seeds', SCENARIO_SEEDS),
+      });
+      return finish(report, gatesSections(report), a);
+    }
     case undefined:
     case 'help':
     case '--help':
