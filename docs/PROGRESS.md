@@ -2,7 +2,33 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
-## 2026-12-08 (evening): the world of Medieval, Gunpowder, Industrial and Modern; faster battle starts; Pause while a battle loads (`main` 19bc466 once CI is green; cloud session, branch `main-ipy06f`, draft PR #16)
+## 2026-12-15: release 19bc466 live; six days lost to a container restart; signatures drop 1, the HD tier and item 55 under way (cloud session, branch `main-ipy06f` d41d203 and later)
+
+**What happened.** The session lay idle from 2026-12-08 21:05 to 2026-12-15 09:03 UTC after a container restart. No
+work was lost: every agent had committed or left its work in its worktree. On waking, the release candidate 19bc466
+(CI green since 2026-12-08 22:30) went live, and every finished branch was merged into `main-ipy06f` (1323434, then
+the Legion sheet's test fix d41d203).
+
+**Merged, not yet live** (the next release, after REVIEW job 6):
+- RUNTIME job 4: an even countdown on the frames' own times; Graphics Auto remembers an early drop to Lite for the
+  page's later battles; the HUD class badge as a corner gem at 667 x 375.
+- Signatures drop 1 (items 51/52), all inert until the switch-on: SIM M1 (formations, Momentum, Cover, Hardened,
+  Shatter, Shove), CONTENT C1-C5 (the switch, schema, drop-1 rows and strings, the drop-1 counter matrix), VIEW tasks
+  1-4 (the tells and effects), ART W1 (pose clips for seven cards and three skins, the Legion's sheets and portrait).
+- The world HD tier's sheets (104 of 104); the tier stays off until its provider wiring passes review.
+- Item 55: the research (`docs/research/ai-tells.md`) and the audit (`docs/design-history/item55-ai-tells-audit.md`,
+  27 findings). Its prevention rules are now in `CLAUDE.md`, `docs/ui-principles-short.md` (rule 23),
+  `art/blender/README.md`, `docs/art-style.md` and the new `docs/copy-guide.md`.
+
+**Running** (briefs in `docs/art-round/` and `docs/signatures/jobs-2.md`): REVIEW job 6; HD (provider wiring); AUDIO
+(items 53/54 test batch, 6,084 of the test's ~13,500 credits spent); SIG-ART (the Legion); the signatures' second
+round (SIG-LEAD with M2 and M4, SIG-SIMB with M3, SIG-VIEW, SIG-AI, SIG-GATES, SIG-UI); POLISH (item 55's fonts,
+palette and splash).
+
+**The owner:** approve the AUDIO agent's ElevenLabs permission prompt; answer item 55's three proposals (fewer
+capsule kinds, a visible step at some upgrade levels, its own music per age).
+
+## 2026-12-08 (evening): the world of Medieval, Gunpowder, Industrial and Modern; faster battle starts; Pause while a battle loads; **live since 2026-12-15 09:05 UTC** (`main` 19bc466; cloud session, branch `main-ipy06f`, draft PR #16)
 
 **What a player sees.**
 

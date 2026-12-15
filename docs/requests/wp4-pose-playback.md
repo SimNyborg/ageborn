@@ -32,10 +32,17 @@ the unit's manifest entry (`def.clips[name]`, with its `durationMs` and `loop`).
 3. Optional: a gait pose (`charge`) frame-locked like the walk (`gaitSpeedLuPerS`), so the hooves stay planted at the
    charge pace (×1.5 the walk).
 
-**Status (22:55 UTC).** SIG-VIEW's pending `atlas.ts` change (`setPoses`: a held stance in place of the idle, a
-moving pose in place of the walk, looped, the charge retimed at its own `gaitSpeedLuPerS`) covers points 1 and 3.
-Point 2 is still open: `setPoses` loops the whole clip, so a W1 `shield_lock` or `spear_set` would replay its 260 ms
-lock every cycle. The four lines above (in `track()` and `frameAt`) close it.
+**Status (2026-12-15, main-ipy06f 1323434).** `src/render/signatureFeel.ts` asks the unit view for its poses
+(`setPoses`, `hasPose`, duck-typed), but `atlas.ts` has neither method yet: SIG-VIEW's `atlas.ts` change (a held
+stance in place of the idle, a moving pose in place of the walk, looped, the charge retimed at its own
+`gaitSpeedLuPerS`) is not merged, so the atlas view plays no pose today. That change covers points 1 and 3. Point 2
+stays open in it: it loops the whole clip, so a W1 `shield_lock` or `spear_set` would replay its 260 ms lock every
+cycle. The four lines above (in `track()` and `frameAt`) close it. Every pose clip is now registered in its manifest
+entry (`def.clips`, `pose: true` in the summary), the Legion's included.
 
 **Checks the art keeps:** `src/visuals/test/poseClipsManifest.test.ts` (every installed pose clip is in its manifest
 entry with the sheet's timing; a `loopFrom` sits inside a looping clip).
+
+**The Legion's glance (2026-12-15).** The sheet also holds `glance_<role>` (front, side, roof: a 2 lu shudder of the
+scutum alone, 60 + 70 ms, no body flinch). The orchestrator passed it to SIG-VIEW, which decides from its boards
+whether the view plays it under the glance effect; nothing else depends on it.

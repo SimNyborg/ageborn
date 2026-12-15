@@ -17,7 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AttackDef } from '../../src/contracts/content';
-import { content } from '../../src/content';
+import { content, contentFor, LATEST_SIGNATURE_DROP } from '../../src/content';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const UNITS = path.join(ROOT, 'public/art/units');
@@ -60,10 +60,25 @@ function baseOf(name: string): string {
   return name;
 }
 
+/**
+ * The content unit a sheet draws: the live content's, or, for a unit held back until its signature drop switches on
+ * (the Legion, drop 1), the latest drop's, so its sheet is checked like every other (it is never skipped).
+ */
+function unitOf(slug: string) {
+  const visualId = `unit.${slug}`;
+  const live = Object.values(content.units).find((u) => u.visualId === visualId);
+  if (live) return live;
+  for (let drop = 1; drop <= LATEST_SIGNATURE_DROP; drop++) {
+    const held = Object.values(contentFor({ signatures: drop }).units).find((u) => u.visualId === visualId);
+    if (held) return held;
+  }
+  return undefined;
+}
+
 /** Does this attack clip launch something (a projectile or an instant effect)? */
 function launches(slug: string, clip: string): boolean {
-  const unit = Object.values(content.units).find((u) => u.visualId === `unit.${slug}`);
-  if (!unit) throw new Error(`no content unit for the sheet ${slug}`);
+  const unit = unitOf(slug);
+  if (!unit) throw new Error(`no content unit for the sheet ${slug} (live or in a signature drop)`);
   let atk: AttackDef | undefined;
   if (baseOf(clip) === 'attack_alt') {
     atk = unit.attacks[1];
