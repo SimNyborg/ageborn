@@ -114,6 +114,15 @@ your wave's base commit.
   neither waits for nor blocks the Blender slots. Added 2026-12-08, because quiet-held capture batches starved the
   Blender tracks for up to an hour.
 - While `quiet` or `e2e` exists and is not yours, start no Blender run, capture batch or page load.
+- Run every other heavy job through `S/bin/heavy.sh <TRACK> <command...>`: `tsc` and `npm run typecheck`, `vitest`
+  and `npm test`, `eslint` and `npm run lint`, production builds, Playwright runs that are not themselves a
+  measurement. It waits while someone else holds `quiet` or `e2e`, then runs the command. `quiet.sh` in turn waits
+  up to 10 minutes for the load to fall under 3.5 before it starts its command. Added 2026-12-15, because typechecks
+  run during another track's quiet batch made its timings unusable.
+- The three scripts queue first-in, first-out (`S/bin/lockq.sh`, tickets in `S/locks/queue`): a quiet batch waits
+  for older quiet, capture and heavy waiters, a capture batch for older quiet and capture waiters, a heavy job for
+  older quiet waiters. `quiet.sh` also waits for a running capture batch. Never take a lock by hand around them.
+  Added 2026-12-15, because locks were re-taken within seconds and some waiters got no turn for hours.
 - WORLD-A and WORLD-B use one Blender slot each: never hold both. Release the slot between items, and do look-dev with
   preview strips, keeping full renders for finished models.
 

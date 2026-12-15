@@ -1,0 +1,92 @@
+/**
+ * Card roles read from the content's signature fields (DESIGN A18.17.3-A18.17.6, docs/signatures/PLAN.md rule 4:
+ * never hard-coded card ids). The drop-1 exploit proxies (`tools/proxies.ts`), the G2 scenarios and the static
+ * gates use them, so a drop's tuning, a held-back raider or a later drop's cards need no tool change. On the live
+ * content (no signature fields yet) every predicate is false and the proxies fall back to the baseline plan.
+ */
+import type { AgeId, CardId, CompiledContent, FormationRole, SignatureFamily, UnitDef } from '../../src/contracts';
+import { unitsOfAge } from '../lib/plans';
+
+/** Raider (A18.17.3): runs past enemy ranked troops and supports; only melee, forts and the base stop it. */
+export const isRaider = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'raider');
+
+/** Cover (A18.17.3): its shield covers itself and the troops just behind it from straight shots. */
+export const hasCover = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'cover');
+
+/** Momentum (A18.17.3): a first-hit bonus with a run-up (today's first-hit bonus has none). */
+export const isMomentum = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'firstHitBonus' && (a.runUpLu ?? 0) > 0);
+
+/** Hardened (A18.17.3): every hit it takes is `perHit` weaker. */
+export const isHardened = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'hardened' && a.perHit > 0);
+
+/** The testudo (A18.17.6): the Legion's shell. */
+export const isTestudo = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'testudo');
+
+/** Shove (A18.17.3): every n-th swing knocks the target back. */
+export const isShover = (u: UnitDef): boolean => u.attacks.some((a) => a.shove !== undefined);
+
+/** Shatter (A18.17.3): hits strip shields and ignore Cover, Hardened, Mail and the testudo. */
+export const isShatter = (u: UnitDef): boolean => u.attacks.some((a) => a.shatter === true);
+
+/** Aimed Shot (A18.17.3): the view flag `aim` on a long windup. */
+export const isAimed = (u: UnitDef): boolean => u.attacks.some((a) => a.aim === true);
+
+/** An arcing first attack (the coverage rule's arcs pass shields, A18.17.4). */
+export const isArc = (u: UnitDef): boolean => {
+  const p = u.attacks[0]?.projectile;
+  return p !== undefined && 'arc' in p && p.arc === true;
+};
+
+/**
+ * Siege range (A18.17.3, data): the age's artillery Epic firing from far back, a ground-only first attack with a
+ * range of at least 500 lu and a minimum range of at least 100 lu.
+ */
+export const isSiegeRange = (u: UnitDef): boolean => {
+  const a = u.attacks[0];
+  return a !== undefined && a.range >= 500 && (a.minRange ?? 0) >= 100 && a.hitsGround && !a.hitsAir;
+};
+
+/** A siege engine that fights only buildings (the Wooden Horse, the Battering Ram). */
+export const isSiegeEngine = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'siegeOnly');
+
+/** A leaper (Leap, `pounce`): it jumps the front onto troops at the back. */
+export const isLeaper = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'pounce');
+
+/** A summoner and the card it summons (the Kennel Master's War Hound, the Beast Caller's pup). */
+export function summonOf(u: UnitDef): CardId | null {
+  const s = u.abilities.find((a) => a.kind === 'summon');
+  return s?.kind === 'summon' ? s.card : null;
+}
+
+/** A melee troop: its first attack reaches less than 100 lu (the A2.7 ranks' line; raiders stop at these). */
+export const isMelee = (u: UnitDef): boolean => (u.attacks[0]?.range ?? 0) < 100;
+
+/** An air unit. */
+export const isAir = (u: UnitDef): boolean => u.tags.includes('air');
+
+/** A War Cry (A18.17.3): the periodic shield aura, with or without timed boons. */
+export const hasWarCry = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'periodicShieldAura');
+
+/** A support troop (the follow rule's class; G4 leaves supports out). */
+export const isSupport = (u: UnitDef): boolean => u.group === 'support' || u.role === 'support';
+
+/** The card's formation role (A18.17.5), or null. */
+export const formationRole = (u: UnitDef): FormationRole | null => u.formation ?? null;
+
+/** The card's signature family (A18.17.1), or null on content without signatures. */
+export const familyOf = (u: UnitDef): SignatureFamily | null => u.signature?.family ?? null;
+
+/**
+ * The age's units with a role, Legendaries last, then table order: the collectable units (`unitsOfAge`), which
+ * include a drop's held-back new cards (the Legion is `released: false` until its art ships, but the gates measure
+ * it, CONTENT's note).
+ */
+export function unitsWith(content: CompiledContent, age: AgeId, has: (u: UnitDef) => boolean): UnitDef[] {
+  const us = unitsOfAge(content, age).filter(has);
+  return [...us.filter((u) => u.rarity !== 'legendary'), ...us.filter((u) => u.rarity === 'legendary')];
+}
+
+/** Whether the content carries any signature fields (a drop's content; the live content has none yet). */
+export function hasSignatures(content: CompiledContent): boolean {
+  return Object.values(content.units).some((u) => u.signature !== undefined);
+}

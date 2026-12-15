@@ -1,0 +1,220 @@
+/**
+ * The static signature gates (DESIGN A18.17.14), read from a drop's content and its counter matrix
+ * (`content.counters`, `generated/counters.sig<n>.json`) plus the G2 scenarios (`scenarios.ts`):
+ *
+ * - **G2 named counter:** every named counter (`signature.counters`) of every card of the drop's ages scores ≥ 60
+ *   against the card in the matrix, or passes the scripted scenario of the card's family where a duel cannot show
+ *   it. Hidden cards have no matrix row (the War Hound): reported, not judged (CONTENT's note).
+ * - **G3 two answers:** every card has at least two same-age answers scoring ≥ 55 against it, at least one costing
+ *   no more than it (turrets and powers answer through scenarios and are not in the matrix: not counted here).
+ * - **G4 distinctness:** no pair of same-age fighting cards (supports, summoners and air left out) whose duel
+ *   profiles correlate at ≥ 0.92. A card's profile is its row (its scores against every other same-age card) and
+ *   its column (their scores against it), the pair itself left out; Pearson's r (`item51-signatures.md` appendix:
+ *   this reproduces the 46 pairs at ≥ 0.95 of the live matrix, supports included).
+ * - **Distinct signatures:** every collectable card of a drop's age has a signature, no two share a family (Flying
+ *   excepted, A18.17.1), and the age uses at least 20 families (A18.17.2; also `tests/integrity`).
+ *
+ * The drop's ages are the ages whose cards carry signatures.
+ */
+import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
+import { agesOf, unitsOfAge } from '../lib/plans';
+import { familyOf, isAir, isSupport, summonOf } from './roles';
+import { runScenario, scenarioKind, type ScenarioResult } from './scenarios';
+
+/** G2: a named counter scores at least this against its card (bp). */
+export const G2_MIN_BP = 6000;
+/** G3: an answer scores at least this (bp); two answers, one costing no more. */
+export const G3_MIN_BP = 5500;
+export const G3_ANSWERS = 2;
+/** G4: no fighting pair correlates at this or more. */
+export const G4_MAX_R = 0.92;
+/** A18.17.2: every age uses at least this many distinct families. */
+export const MIN_FAMILIES_PER_AGE = 20;
+/** A18.17.1: the one family that may appear more than once in an age (its variants are separate signatures). */
+export const REPEATABLE_FAMILIES: readonly string[] = ['flying'];
+
+export type Verdict = 'pass' | 'fail' | 'skipped';
+
+/** The ages a drop's content gives signatures, in age order. */
+export function signatureAges(content: CompiledContent): AgeId[] {
+  return agesOf(content).filter((age) => unitsOfAge(content, age).some((u) => u.signature !== undefined));
+}
+
+/** M[a][b] in bp (a's score against b) from the compiled matrix, or null when the pair is not in it. */
+export function matrixBp(content: CompiledContent, a: CardId, b: CardId): number | null {
+  const m = content.counters[a]?.[b];
+  return m === undefined ? null : Math.round(m * 10_000);
+}
+
+export interface G2Row {
+  card: CardId;
+  age: AgeId;
+  family: string;
+  counter: CardId;
+  /** The counter's score against the card in the matrix (bp), or null when the pair is not in the matrix. */
+  matrixBp: number | null;
+  /** The scenario played when the matrix does not show it (null: none played or none exists). */
+  scenario: ScenarioResult | null;
+  verdict: Verdict;
+  note: string;
+}
+
+/**
+ * G2 rows for every named counter of every card of the drop's ages. `scenarios` plays the scenario of each pair the
+ * matrix does not show (off: those pairs fail on the matrix alone, noted).
+ */
+export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?: number; ages?: readonly AgeId[] } = { scenarios: true }): G2Row[] {
+  const rows: G2Row[] = [];
+  for (const age of o.ages ?? signatureAges(content)) {
+    const cards = Object.values(content.units).filter((u) => u.age === age && u.signature !== undefined);
+    for (const u of cards) {
+      const family = familyOf(u) ?? '-';
+      for (const counter of u.signature?.counters ?? []) {
+        const c = content.units[counter];
+        const m = matrixBp(content, counter, u.id);
+        const row: G2Row = { card: u.id, age, family, counter, matrixBp: m, scenario: null, verdict: 'fail', note: '' };
+        if (u.hidden === true) {
+          row.verdict = 'skipped';
+          row.note = 'hidden card: no matrix row (its summoner is judged)';
+        } else if (!c) {
+          row.note = `unknown counter "${counter}"`;
+        } else if (m !== null && m >= G2_MIN_BP) {
+          row.verdict = 'pass';
+        } else {
+          const kind = scenarioKind(u, c);
+          if (kind === null) {
+            row.note = m === null ? 'pair not in the matrix; no scenario fits' : 'below 60 in the matrix; no scenario fits this family';
+          } else if (!o.scenarios) {
+            row.note = `below 60 in the matrix; scenario "${kind}" not played (--no-scenarios)`;
+          } else {
+            const sc = runScenario(content, kind, u.id, counter, o.seeds);
+            row.scenario = sc;
+            row.verdict = sc.pass === null ? 'skipped' : sc.pass ? 'pass' : 'fail';
+            row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}`;
+          }
+        }
+        rows.push(row);
+      }
+    }
+  }
+  return rows;
+}
+
+export interface G3Row {
+  card: CardId;
+  age: AgeId;
+  cost: number;
+  /** Same-age answers scoring ≥ 55 against the card, best first. */
+  answers: { card: CardId; scoreBp: number; cost: number }[];
+  verdict: Verdict;
+}
+
+/** G3 for every collectable card of the drop's ages. */
+export function g3Rows(content: CompiledContent, ages: readonly AgeId[] = signatureAges(content)): G3Row[] {
+  const rows: G3Row[] = [];
+  for (const age of ages) {
+    const cards = unitsOfAge(content, age);
+    for (const u of cards) {
+      const answers = cards
+        .filter((y) => y.id !== u.id)
+        .map((y) => ({ card: y.id, scoreBp: matrixBp(content, y.id, u.id) ?? 0, cost: y.cost }))
+        .filter((a) => a.scoreBp >= G3_MIN_BP)
+        .sort((a, b) => b.scoreBp - a.scoreBp || a.cost - b.cost);
+      const ok = answers.length >= G3_ANSWERS && answers.some((a) => a.cost <= u.cost);
+      rows.push({ card: u.id, age, cost: u.cost, answers, verdict: ok ? 'pass' : 'fail' });
+    }
+  }
+  return rows;
+}
+
+/** A fighting card for G4: not a support, not a summoner, not air. */
+export function isFighter(u: UnitDef): boolean {
+  return !isSupport(u) && summonOf(u) === null && !isAir(u);
+}
+
+/** Pearson's correlation of two equal-length series (NaN when either is constant). */
+export function pearson(x: readonly number[], y: readonly number[]): number {
+  const n = x.length;
+  if (n === 0 || n !== y.length) return Number.NaN;
+  const mx = x.reduce((a, b) => a + b, 0) / n;
+  const my = y.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0;
+  let sxx = 0;
+  let syy = 0;
+  for (let i = 0; i < n; i += 1) {
+    const dx = (x[i] as number) - mx;
+    const dy = (y[i] as number) - my;
+    sxy += dx * dy;
+    sxx += dx * dx;
+    syy += dy * dy;
+  }
+  return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : Number.NaN;
+}
+
+export interface G4Pair {
+  age: AgeId;
+  a: CardId;
+  b: CardId;
+  r: number;
+}
+
+/**
+ * Every same-age pair's duel-profile correlation (method in the module doc). `fighters` restricts the pairs to
+ * fighting cards (G4); the profiles always run over every same-age card in the matrix.
+ */
+export function profilePairs(content: CompiledContent, ages: readonly AgeId[], o: { fighters: boolean }): G4Pair[] {
+  const out: G4Pair[] = [];
+  for (const age of ages) {
+    const all = unitsOfAge(content, age).filter((u) => content.counters[u.id] !== undefined);
+    const pool = o.fighters ? all.filter(isFighter) : all;
+    for (let i = 0; i < pool.length; i += 1) {
+      for (let j = i + 1; j < pool.length; j += 1) {
+        const a = (pool[i] as UnitDef).id;
+        const b = (pool[j] as UnitDef).id;
+        const others = all.map((u) => u.id).filter((c) => c !== a && c !== b);
+        const m = (p: CardId, q: CardId): number => matrixBp(content, p, q) ?? 5000;
+        const pa = [...others.map((c) => m(a, c)), ...others.map((c) => m(c, a))];
+        const pb = [...others.map((c) => m(b, c)), ...others.map((c) => m(c, b))];
+        out.push({ age, a, b, r: pearson(pa, pb) });
+      }
+    }
+  }
+  return out;
+}
+
+/** G4: the fighting pairs of the drop's ages at or above the threshold (none passes the gate). */
+export function g4Failures(content: CompiledContent, ages: readonly AgeId[] = signatureAges(content)): G4Pair[] {
+  return profilePairs(content, ages, { fighters: true })
+    .filter((p) => p.r >= G4_MAX_R)
+    .sort((x, y) => y.r - x.r);
+}
+
+export interface FamilyCheck {
+  age: AgeId;
+  families: number;
+  /** Collectable cards without a signature. */
+  missing: CardId[];
+  /** Families two or more cards share (Flying excepted). */
+  shared: { family: string; cards: CardId[] }[];
+  verdict: Verdict;
+}
+
+/** A18.17.1-A18.17.2: one signature per collectable card, distinct within the age, at least 20 per age. */
+export function familyChecks(content: CompiledContent, ages: readonly AgeId[] = signatureAges(content)): FamilyCheck[] {
+  return ages.map((age) => {
+    const cards = unitsOfAge(content, age);
+    const by = new Map<string, CardId[]>();
+    const missing: CardId[] = [];
+    for (const u of cards) {
+      const f = familyOf(u);
+      if (f === null) {
+        missing.push(u.id);
+        continue;
+      }
+      by.set(f, [...(by.get(f) ?? []), u.id]);
+    }
+    const shared = [...by.entries()].filter(([f, cs]) => cs.length > 1 && !REPEATABLE_FAMILIES.includes(f)).map(([family, cs]) => ({ family, cards: cs }));
+    const ok = missing.length === 0 && shared.length === 0 && by.size >= MIN_FAMILIES_PER_AGE;
+    return { age, families: by.size, missing, shared, verdict: ok ? 'pass' : 'fail' };
+  });
+}

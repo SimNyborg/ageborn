@@ -398,7 +398,7 @@ export const QUESTION = art(20, 30, [
 /** A trail puff behind a flying General (16 x 16). */
 export const TRAIL = art(16, 16, [S(ell(8, 8, 6.4), '#f2efe8', { sh: 1.6, ln: 1.6 })]);
 
-const CONFETTI_COLORS = ['#ffcf3a', '#3cc46b', '#ef5a4a', '#a855f7', '#22b8cf', '#ff8fc8'];
+const CONFETTI_COLORS = ['#ffcf3a', '#3cc46b', '#ef5a4a', '#b066d9', '#22b8cf', '#ff8fc8'];
 
 /** A confetti strip (8 x 12) in one of six colours. */
 export function confetti(k: number): Art {

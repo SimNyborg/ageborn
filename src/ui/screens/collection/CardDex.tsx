@@ -19,6 +19,8 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
+import { cardKeywords, familiesIn, kwName } from '../../components/keyword';
+import { KeywordBadge } from '../../components/KeywordChip';
 import { Segmented } from '../../components/Controls';
 import { AGE_COLOR, AgeGlyph, CheckIcon, FilterIcon, RarityGem, StarIcon } from '../../components/icons';
 import { onGridKeyDown } from '../../components/keys';
@@ -29,6 +31,7 @@ import { capsuleArenaFor } from '../model/armyAge';
 import { cardTile } from '../model/cards';
 import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from '../model/dex';
 import { powerSourceText } from '../model/powerText';
+import { filterByKeyword, type KeywordPick } from './keywordFilter';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
@@ -53,15 +56,18 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
   const { save, content, t, router, sound } = useUi();
   const s = save.value;
   const [f, setF] = useState<DexFilter>(() => ({ ...DEX_FILTER, own: p.own ?? 'all' }));
+  // A18.17.9: the keyword filter, only for content whose cards carry signatures (drop-1 content until the switch-on)
+  const [kw, setKw] = useState<KeywordPick>('all');
+  const families = familiesIn(content);
   const [sheet, setSheet] = useState(false);
   const [inView, setInView] = useState<AgeId>(p.age ?? content.order.ages[0] ?? 'stone');
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const chips = useRef<HTMLDivElement>(null);
-  const dex = dexOf(s, content, f);
+  const dex = filterByKeyword(dexOf(s, content, f), content, kw);
   const pct = dex.total > 0 ? Math.round((dex.owned / dex.total) * 100) : 0;
   const source = useSourceLine();
-  const count = activeDexFilters({ ...f, own: 'all' });
+  const count = activeDexFilters({ ...f, own: 'all' }) + (kw !== 'all' ? 1 : 0);
 
   // The sticky age headers sit under the sticky bar: where it ends is a CSS variable (it wraps on phones).
   useLayoutEffect(() => {
@@ -203,7 +209,15 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
       {shownAges.length === 0 ? (
         <div class="dex-empty" data-testid="dex-empty">
           <p>{t('ui.dex.none')}</p>
-          <Button kind="secondary" size="s" testid="dex-clear" onClick={() => setF(DEX_FILTER)}>
+          <Button
+            kind="secondary"
+            size="s"
+            testid="dex-clear"
+            onClick={() => {
+              setF(DEX_FILTER);
+              setKw('all');
+            }}
+          >
             {t('ui.dex.clear')}
           </Button>
         </div>
@@ -239,7 +253,8 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
             </header>
             <div class="dex-grid" onKeyDown={onGridKeyDown}>
               {a.entries.map((e, i) => {
-                const tile = cardTile(s, content, e.id, t)!;
+                const keywords = cardKeywords(content, e.id);
+                const tile = { ...cardTile(s, content, e.id, t)!, keywords };
                 return (
                   <div key={e.id} class={`dex-tile${e.owned ? '' : ' is-missing'}${tile.legendary ? ' has-crown' : ''}`} style={{ '--i': Math.min(i, 10) }} data-testid={`dex-${e.id}`}>
                     <span class="dex-tile__no" data-tag="">
@@ -257,6 +272,12 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                         router.go({ id: 'cardDetail', card: e.id });
                       }}
                     />
+                    {keywords?.family ? (
+                      <span class="dex-tile__kw" data-tag="" data-testid={`dex-tilekw-${e.id}`}>
+                        <KeywordBadge family={keywords.family} size={16} />
+                        {t(kwName(keywords.family))}
+                      </span>
+                    ) : null}
                     {e.owned ? null : (
                       <>
                         <span class="dex-tile__q" aria-hidden="true">
@@ -305,8 +326,51 @@ export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined }
                 </button>
               ))}
             </div>
+            {families.length > 0 ? (
+              <>
+                <h4 class="dex-filter__label">{t('ui.dex.keyword')}</h4>
+                <div class="dex-filter__classes dex-filter__kws" role="group" aria-label={t('ui.dex.keyword')}>
+                  <button
+                    type="button"
+                    class={`dex-fchip${kw === 'all' ? ' is-on' : ''}`}
+                    aria-pressed={kw === 'all'}
+                    onClick={() => {
+                      sound?.('ui_toggle');
+                      setKw('all');
+                    }}
+                    data-testid="dex-kw-all"
+                  >
+                    <span>{t('ui.dex.anyKeyword')}</span>
+                  </button>
+                  {families.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      class={`dex-fchip${kw === k ? ' is-on' : ''}`}
+                      aria-pressed={kw === k}
+                      onClick={() => {
+                        sound?.('ui_toggle');
+                        setKw(kw === k ? 'all' : k);
+                      }}
+                      data-testid={`dex-kw-${k}`}
+                    >
+                      <KeywordBadge family={k} size={20} />
+                      <span>{t(kwName(k))}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
             <div class="dex-filter__foot">
-              <Button kind="tertiary" size="s" testid="dex-filter-clear" onClick={() => setF({ ...DEX_FILTER, own: f.own })}>
+              <Button
+                kind="tertiary"
+                size="s"
+                testid="dex-filter-clear"
+                onClick={() => {
+                  setF({ ...DEX_FILTER, own: f.own });
+                  setKw('all');
+                }}
+              >
                 {t('ui.dex.clear')}
               </Button>
             </div>

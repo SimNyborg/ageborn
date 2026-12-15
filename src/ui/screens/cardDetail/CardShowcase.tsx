@@ -17,6 +17,8 @@ import type { CardId, CompiledContent, ShowcaseHandle, ShowcaseMove, ShowcaseReq
 import { MOTION_DUR } from '@/core/motion';
 import type { RefObject } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { formationName, kwName, type SignaturePart } from '../../components/keyword';
+import { KeywordBadge } from '../../components/KeywordChip';
 import { useKit, type Translate } from '../../components/kit';
 import { useShowcase } from '../../components/showcase';
 
@@ -179,8 +181,23 @@ export function useCardShowcase(stage: RefObject<HTMLElement>, host: RefObject<H
   };
 }
 
-/** The i18n key of a move's caption (attack variants read "Attack 2/3", an ability its own name). */
-export function moveLabel(t: Translate, s: ShowcaseState): string {
+/** The part of a signature move playing now (A18.17.9; the stage counts it in `index`), or null. */
+export function signaturePart(s: ShowcaseState, parts: readonly SignaturePart[]): SignaturePart | null {
+  return s.move === 'signature' ? (parts[Math.max(0, s.index - 1)] ?? null) : null;
+}
+
+/** A signature part's caption: the keyword's name, or "Forms: Shield Wall". */
+export function signatureLabel(t: Translate, part: SignaturePart): string {
+  return 'family' in part ? t(kwName(part.family)) : t('ui.kw.forms', { names: t(formationName(part.formation)) });
+}
+
+/**
+ * The i18n key of a move's caption (attack variants read "Attack 2/3", an ability its own name, a signature beat its
+ * keyword or its formation).
+ */
+export function moveLabel(t: Translate, s: ShowcaseState, parts: readonly SignaturePart[] = []): string {
+  const part = signaturePart(s, parts);
+  if (part) return signatureLabel(t, part);
   if ((s.move === 'attack' || s.move === 'attack_b' || s.move === 'attack_c') && s.of > 1) return t('ui.card.showcase.attackOf', { n: s.index, of: s.of });
   const ability = s.move === 'ability' && s.ability ? ABILITY_KEYS[s.ability] : undefined;
   if (ability) return t(ability);
@@ -213,17 +230,23 @@ const MOVE_KEYS: Record<ShowcaseMove, string> = {
   spawn: 'ui.card.showcase.move.spawn',
   trigger: 'ui.card.showcase.move.trigger',
   cast: 'ui.card.showcase.move.cast',
+  signature: 'ui.card.showcase.move.signature',
 };
 
-/** The move caption (a button: the next move) and the play/pause toggle, over the live stage. */
-export function ShowcaseControls(p: { state: ShowcaseState; inset?: number; onNext: () => void; onToggle: () => void }) {
+/**
+ * The move caption (a button: the next move) and the play/pause toggle, over the live stage. A signature beat's
+ * caption carries its keyword's badge (or the formation mark), the chip of A18.17.9.
+ */
+export function ShowcaseControls(p: { state: ShowcaseState; inset?: number; onNext: () => void; onToggle: () => void; sigParts?: readonly SignaturePart[] }) {
   const { t } = useKit();
-  const label = moveLabel(t, p.state);
+  const part = signaturePart(p.state, p.sigParts ?? []);
+  const label = moveLabel(t, p.state, p.sigParts);
   const auto = p.state.auto;
   return (
     <div class="cd-show" style={p.inset ? { left: `${p.inset}px` } : undefined} onClick={(e) => e.stopPropagation()}>
       <button type="button" class="cd-show__move" data-testid="showcase-next" data-move={p.state.move} aria-label={t('ui.card.showcase.next', { move: label })} onClick={p.onNext}>
-        <span class="cd-show__label" key={`${p.state.move}${p.state.index}`}>
+        <span class={`cd-show__label${part ? ' is-sig' : ''}`} key={`${p.state.move}${p.state.index}`}>
+          {part ? <KeywordBadge {...('family' in part ? { family: part.family } : { formation: true })} size={20} class="cd-show__kw" /> : null}
           {label}
         </span>
         <svg class="cd-show__chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">

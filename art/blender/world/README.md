@@ -324,12 +324,16 @@ frames). The forts had theirs already.
   floors reported. Compared at their own
   densities the 1x sheet's box filter spreads thin team zones and blends small saturated accents (gold, flames), so
   those shares move 2-6 points either way without saying anything about the HD sheet.
-- **In the game** (`src/visuals/worldHd.ts`): in battle, on dense screens outside Lite (not on devices that report
-  under 4 GB), a base or turret draws its 1x sheet first and cross-fades to the HD sheet once that has loaded (after
+- **In the game** (`src/visuals/worldHd.ts`), behind the release switch `WORLD_HD_LIVE` (off until REVIEW passes the
+  tier; `?dev=1&worldhd=1` turns it on for a page, on the dev server, serveTree pages and builds alike): in battle, on
+  dense screens outside Lite (not on devices that report under 4 GB), a base or turret draws its 1x sheet first and cross-fades to the HD sheet once that has loaded (after
   the unit sheets on their way) and is on the GPU; a passed age, a sold or modernised turret, or Lite lets go of it.
-  Decorations draw their HD sheets from the start (a few hundred KB). The memory governor counts the HD sheets held:
-  48 MB of room (`WORLD_HD_ROOM_BYTES`), anything above it comes out of the unit sheets' budget. Menu stages (the card
-  showcase, the Customize diorama, the capsule show) draw on WebGL contexts of their own and keep the 1x sheets.
+  A decoration's prop asks for its HD sheet with the dressing's first frame outside Lite (a few hundred KB) and swaps
+  to it once in (at once before its first draw, else with a fade). The memory governor counts the HD sheets held:
+  48 MB of room (`WORLD_HD_ROOM_BYTES`; none on WebKit, where they take their bytes from the unit sheets'), anything
+  above it comes out of the unit sheets' budget. A battle that starts at Lite (Graphics Auto's verdict) never asks for
+  an HD sheet, and a drop to Lite lets go of the ones held. Menu stages (the card showcase, the Customize diorama, the
+  capsule show) draw on WebGL contexts of their own and keep the 1x sheets.
 
 ## Backdrops and grounds
 

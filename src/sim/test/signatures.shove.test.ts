@@ -1,7 +1,7 @@
 /**
  * Shove (DESIGN A18.17.3): every third swing of a shove attack is a shove swing (`attackStarted.shove`); when it
- * lands its primary slides back (20 lu; large targets half, braced and air not at all), which cancels the
- * target's pending windup and empties a charger's run-up.
+ * lands its primary slides back (20 lu; large targets half, braced and air not at all) and its pending windup is
+ * spoiled, a braced or flying target's too (the lead's decision of 2026-12-15); a push empties a charger's run-up.
  */
 import { describe, expect, it } from 'vitest';
 import type { SimEvent, UnitDef } from '@/contracts';
@@ -48,14 +48,48 @@ describe('Shove (A18.17.3)', () => {
     for (const k of kbs) expect(Math.abs(k.toX - k.fromX)).toBe(20000);
   });
 
-  it('a large target slides half as far; a braced one not at all', () => {
+  it('a large target slides half as far; a braced one not at all, though each shove still staggers it', () => {
     const large = bout('tuskback');
     const kl = ofKind(large.ev, 'knockback').filter((k) => k.id === large.t);
     expect(kl.length).toBeGreaterThan(0);
     for (const k of kl) expect(Math.abs(k.toX - k.fromX)).toBe(10000);
     const braced = bout('spear_hunter');
-    expect(ofKind(braced.ev, 'attackStarted').filter((a) => a.id === braced.b && a.shove)).not.toHaveLength(0);
-    expect(ofKind(braced.ev, 'knockback').filter((k) => k.id === braced.t)).toHaveLength(0);
+    const shoves = ofKind(braced.ev, 'attackStarted').filter((a) => a.id === braced.b && a.shove);
+    expect(shoves).not.toHaveLength(0);
+    // A zero-length knockback per landed shove: no push, but the spoil (the view breaks an aim on it).
+    const kb = ofKind(braced.ev, 'knockback').filter((k) => k.id === braced.t);
+    expect(kb.length).toBeGreaterThan(0);
+    expect(kb.length).toBeLessThanOrEqual(shoves.length);
+    for (const k of kb) expect(k.toX).toBe(k.fromX);
+  });
+
+  it("spoils a braced aimer's shot (the Hoplite against the Belly Bowman, A18.17.7)", () => {
+    // The Belly Bowman's drop-1 numbers on a braced Spear Hunter: an aimed swing of 70% of 2.8 s.
+    const bowman = (u: UnitDef): UnitDef => ({
+      ...u,
+      speed: 0,
+      hp: 5000,
+      abilities: [{ kind: 'brace' }],
+      attacks: u.attacks.map((a) => ({ ...a, intervalMs: 2800, windupPct: 70, aim: true })),
+    });
+    const content = sigFixture({ units: { bonker: (u) => ({ ...shover(u), hp: 5000 }), spear_hunter: bowman } });
+    const sim = arena({ content });
+    devSpawn(sim, 0, 'bonker', { p: 1000 });
+    const t = devSpawn(sim, 1, 'spear_hunter', { p: 2000 - 1030 }).id;
+    const x0 = rt(sim, t).x;
+    let spoiled = 0;
+    for (let i = 0; i < 300; i += 1) {
+      const pending = rt(sim, t).attacks[0]?.impactTick ?? 0;
+      const ev = sim.step([]);
+      const staggered = ev.some((e) => e.e === 'knockback' && e.id === t);
+      if (staggered && pending > sim.state.tick) {
+        expect(rt(sim, t).attacks[0]?.impactTick).toBe(0);
+        spoiled += 1;
+      }
+    }
+    expect(spoiled).toBeGreaterThan(0);
+    // never pushed
+    expect(rt(sim, t).x).toBe(x0);
   });
 
   it("cancels the target's pending windup", () => {

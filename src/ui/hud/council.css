@@ -12,9 +12,9 @@
 .hud {
   --cn-green: #3fd07a;
   --cn-green-deep: #1f8a4c;
-  --cn-panel: #2a2150;
-  --cn-panel-hi: #3b2f6e;
-  --cn-slate: #8e86a8;
+  --cn-panel: #1f2530;
+  --cn-panel-hi: #2f3846;
+  --cn-slate: #8f98aa;
   --cn-red: #ff6a5a;
 }
 
@@ -253,7 +253,7 @@
   border-radius: 18px 18px 0 0;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40px),
-    linear-gradient(180deg, #342a63, #1c1538);
+    linear-gradient(180deg, #2c3442, #161b23);
   box-shadow:
     0 -2px 0 rgba(255, 255, 255, 0.12) inset,
     0 -10px 30px rgba(0, 0, 0, 0.45);
@@ -320,7 +320,7 @@
   overflow: hidden;
   border: 2px solid var(--hud-ink);
   border-radius: 99px;
-  background: #1a1433;
+  background: #12161d;
   font-size: 13px;
   white-space: nowrap;
 }
@@ -349,7 +349,7 @@
   padding: 0 12px;
   border: 2px solid var(--hud-ink);
   border-radius: 99px;
-  background: linear-gradient(180deg, #5b4f7e, #3a3160);
+  background: linear-gradient(180deg, #56617a, #39424f);
   font-size: 12px;
   font-weight: 900;
   white-space: nowrap;
@@ -383,7 +383,7 @@
   margin-left: auto;
   border: 3px solid var(--hud-ink);
   border-radius: 50%;
-  background: linear-gradient(180deg, #5c4a8a, #2e2450);
+  background: linear-gradient(180deg, #56637b, #2f3746);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
 }
 
@@ -569,7 +569,7 @@ button.hud-track:active {
   rotate: -40deg;
   border-radius: 2px;
   background: var(--hud-ink);
-  box-shadow: 0 0 0 1.5px #d8cfe8;
+  box-shadow: 0 0 0 1.5px #d6d0c4;
 }
 
 .hud-class-busy {
@@ -605,7 +605,7 @@ button.hud-track:active {
   padding: 2px 8px 2px 4px;
   border: 2px solid var(--hud-ink);
   border-radius: 99px;
-  background: #1a1433;
+  background: #12161d;
   color: var(--hud-gold);
   font-size: 14px;
   font-weight: 900;
@@ -640,7 +640,7 @@ button.hud-track:active {
   width: 48px;
   border: 3px solid var(--hud-ink);
   border-radius: 14px;
-  background: linear-gradient(180deg, #5c4a8a, #2e2450);
+  background: linear-gradient(180deg, #56637b, #2f3746);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
 }
 
@@ -729,7 +729,7 @@ button.hud-track:active {
   box-sizing: border-box;
   border: 3px solid var(--hud-ink);
   border-radius: 14px;
-  background: linear-gradient(180deg, #45397e, #2b2152);
+  background: linear-gradient(180deg, #3a4458, #252c39);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.16),
     0 4px 0 rgba(0, 0, 0, 0.45);
@@ -768,7 +768,7 @@ button.hud-track:active {
 }
 
 .hud-pick-desc {
-  color: #ddd4ef;
+  color: #dcd6ca;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.22;
@@ -797,8 +797,8 @@ button.hud-track:active {
   padding: 1px 8px;
   border: 2px solid var(--hud-ink);
   border-radius: 99px;
-  background: #3a3160;
-  color: #e6def6;
+  background: #39424f;
+  color: #ebe5d9;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -833,7 +833,7 @@ button.hud-track:active {
     0 0 18px rgba(255, 212, 71, 0.7),
     inset 0 -4px 0 var(--cn-green),
     0 9px 0 rgba(0, 0, 0, 0.4);
-  background: linear-gradient(180deg, #5a4a9c, #34285f);
+  background: linear-gradient(180deg, #4b5870, #2f3847);
 }
 
 .hud-pick.is-poor .hud-price b {
@@ -941,7 +941,7 @@ button.hud-track:active {
 }
 
 .hud-cbadge .hud-cg {
-  filter: drop-shadow(0 1px 0 rgba(27, 19, 48, 0.55));
+  filter: drop-shadow(0 1px 0 rgba(10, 13, 18, 0.55));
 }
 
 .hud-cbadge-cls {
@@ -980,7 +980,7 @@ button.hud-track:active {
   translate: -50% 0;
   border: 3px solid var(--hud-ink);
   border-radius: 18px;
-  background: linear-gradient(180deg, #4a3d8a, #2a2152);
+  background: linear-gradient(180deg, #3d4860, #252c39);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.2),
     0 0 0 2px rgba(255, 212, 71, 0.6),
@@ -1084,7 +1084,7 @@ button.hud-track:active {
 }
 
 .hud-cdone-desc {
-  color: #e6def6;
+  color: #ebe5d9;
   font-size: 13px;
 }
 
@@ -1165,7 +1165,7 @@ button.hud-track:active {
   margin-bottom: -12px;
   border: 2.5px solid var(--hud-ink);
   border-radius: 99px;
-  background: linear-gradient(180deg, #fff, #d9d2ea);
+  background: linear-gradient(180deg, #fff, #d9dde6);
   color: var(--hud-ink);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
   animation: hud-pop 260ms var(--ui-ease-back, ease-out);
@@ -1211,7 +1211,7 @@ button.hud-track:active {
   height: 48px;
   border: 3px solid var(--hud-ink);
   border-radius: 50%;
-  background: linear-gradient(180deg, #5c4a8a, #2e2450);
+  background: linear-gradient(180deg, #56637b, #2f3746);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
   pointer-events: auto;
   animation: hud-pop 220ms var(--ui-ease-back, ease-out);

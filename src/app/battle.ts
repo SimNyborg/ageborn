@@ -9,6 +9,7 @@ import { BALANCED_BRAIN_ID, botProfile } from '@/ai';
 import type { BotController, BotProfile, CompiledContent, SaveDoc, Side, Sim } from '@/contracts';
 import { fnv1a32 } from '@/core';
 import { createGroggBrain, createTutorialAutopilot, MATCH1_TURRET_GRANT_TICK, TutorialDirector, type TutorialPrompt } from '@/tutorial';
+import { SignatureCaptions } from '@/tutorial/hints';
 import { createFallbackBot } from './fallbackBot';
 import type { MatchSetup } from './matchSetup';
 import type { Services } from './services';
@@ -44,6 +45,13 @@ export interface BattleHandle {
   readonly heavyGap: HeavyGapDetector;
   /** An online match's live layer (queue item 34: tempo proposals, the opponent's talk), or null offline. */
   readonly live: LiveMatch | null;
+  /**
+   * The first-seen signature captions (DESIGN A18.17.9): shown in the prompt bubble, one at a time, 5 s; only drop-1
+   * content fires one. Their counts join the director's in `SaveDoc.tutorial.hintsShown`.
+   */
+  readonly captions: SignatureCaptions;
+  /** The player tapped the bubble: a caption on screen goes. */
+  dismissCaption(): void;
   dispose(): void;
 }
 
@@ -120,6 +128,12 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   const unsubscribePrompt = director.subscribe((p) => {
     prompt.value = p;
   });
+  const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {} });
+  // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
+  const showCaption = (tick: number): void => {
+    const c = captions.caption;
+    prompt.value = c ? { id: `hint.${c.id}`, textKey: c.textKey, target: null, hand: null, kind: 'hint', sinceTick: tick } : director.prompt;
+  };
   const foils: Record<string, 'none' | 'bronze' | 'silver' | 'holo'> = {};
   for (const [card, entry] of Object.entries(o.save?.collection ?? {})) foils[card] = entry.foil;
   const session = new BattleSessionImpl({
@@ -142,6 +156,10 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   const heavyGap = new HeavyGapDetector(setup.config, 0);
   session.onTick((events, s) => {
     director.update({ state: s.state, config: s.config, events, side: 0 });
+    // A18.17.9: first-seen signature captions (drop-1 content only: live content emits none of their events)
+    const cap = captions.update({ state: s.state, config: s.config, events, side: 0 }, director.prompt !== null);
+    if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
+    if (cap.show || (cap.ended !== null && prompt.peek()?.id === `hint.${cap.ended}`)) showCaption(s.state.tick);
     heavyGap.update(s.state);
     if (trickle.update(events, s.state)) {
       log.record('trickle', `match${setup.matchNumber}`, { tick: s.state.tick });
@@ -166,6 +184,11 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
     trickle,
     heavyGap,
     live: liveMatch,
+    captions,
+    dismissCaption() {
+      const id = captions.dismiss();
+      if (id !== null && prompt.peek()?.id === `hint.${id}`) prompt.value = director.prompt;
+    },
     dispose() {
       liveMatch?.dispose();
       unsubscribePrompt();

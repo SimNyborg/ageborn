@@ -14,7 +14,30 @@
  *
  * The pre-UI-0 names (--ui-panel, --ui-gold, --ui-muted, ...) stay as aliases for one phase so the
  * screens that have not moved to the new names keep working; new code uses the new names only.
+ *
+ * - Type (3.3; queue item 55, T-U1): the game's own two faces ship with it. "Ageborn Display" (Lilita One,
+ *   OFL) for titles, buttons, numbers and banners; "Ageborn Text" (Signika, OFL, 400-700) for body text,
+ *   labels and captions. Subset WOFF2 in public/fonts, fetched at boot by src/render/canvasFonts.ts (not
+ *   preloaded: a font preload holds Chrome's first paint, and the splash needs no font);
+ *   src/core/fonts.ts holds the same table for the canvas, and tests/integrity/fonts.test.ts proves every
+ *   --ui-font-* token names a face the build ships.
  */
+
+/* The faces: a static display face answers every weight (no faked bold); the text face is variable. */
+@font-face {
+  font-family: 'Ageborn Display';
+  src: url('/fonts/ageborn-display.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ageborn Text';
+  src: url('/fonts/ageborn-text.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* ---- Surfaces and text (3.2) ---------------------------------------------------------- */
@@ -53,8 +76,11 @@
   /* ---- Reserved colours (A10, A11): meaning only, never a button ------------------------- */
   --ui-common: #b8c0cc;
   --ui-rare: #22b8cf;
-  --ui-epic: #a855f7;
-  --ui-epic-text: #b77bf9;
+  /* Epic: our own amethyst (item 55, T-U2), not a framework purple. 4.52:1 on surface-1, 3.13 on surface-3
+     (graphics); the text variant 6.69 / 5.68 / 4.63 on surfaces 1-3; ΔE2000 18 from Aeon (12.5 from its drum
+     highlight), 24 from team blue. */
+  --ui-epic: #b066d9;
+  --ui-epic-text: #d08ce0;
   --ui-legendary: #f5b82e;
   --ui-team-me: #2f7df6;
   --ui-team-me-text: #5b9bff;
@@ -74,8 +100,8 @@
   --ui-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   /* ---- Typography (3.3). Regular values; compact and large below. ------------------------- */
-  --ui-font-text: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ui-font-display: 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-font-text: 'Ageborn Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ui-font-display: 'Ageborn Display', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ui-font-era-ancient: var(--ui-font-display);
   --ui-font-era-early: var(--ui-font-display);
   --ui-font-era-modern: var(--ui-font-display);
@@ -219,7 +245,7 @@
   --ui-blue-lo: #1f5fd6;
   --ui-violet: var(--ui-epic);
   --ui-violet-hi: var(--ui-epic-text);
-  --ui-violet-lo: #6232d6;
+  --ui-violet-lo: #743894;
   --ui-radius: var(--ui-r-lg);
   --ui-radius-sm: var(--ui-r-md);
   --ui-gap: clamp(8px, 1.3vw, 16px);
@@ -665,8 +691,8 @@
   font-size: var(--ui-fs-title);
   line-height: var(--ui-lh-title);
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  /* sentence case, as the strings are written (3.3: caps only for tags and short button words) */
+  letter-spacing: 0.01em;
   color: var(--ui-text);
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
@@ -783,6 +809,7 @@
 }
 .ui-panel__title {
   flex: 1;
+  font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title-s);
   line-height: var(--ui-lh-title-s);
   font-weight: 800;
@@ -829,7 +856,7 @@
   vertical-align: middle;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  font-family: var(--ui-font-text);
+  font-family: var(--ui-font-display);
 }
 .ui-btn:not(.ui-btn--icon-only):not(.ui-btn--free) {
   min-width: var(--minw);
@@ -885,6 +912,7 @@
 }
 .ui-btn__sub {
   display: block;
+  font-family: var(--ui-font-text);
   font-size: 12px;
   line-height: 14px;
   font-weight: 700;
@@ -1293,7 +1321,7 @@ button.ui-chip {
   color: var(--ui-team-me-text);
 }
 .ui-pill--violet {
-  border-color: rgba(183, 123, 249, 0.6);
+  border-color: rgba(208, 140, 224, 0.6);
   color: var(--ui-epic-text);
 }
 .ui-pill__icon {
@@ -1928,6 +1956,7 @@ button.ui-chip {
 }
 .ui-modal__title {
   flex: 1;
+  font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title-s);
   line-height: var(--ui-lh-title-s);
   font-weight: 800;
@@ -2088,6 +2117,7 @@ button.ui-chip {
 .ui-sheet__title {
   flex: 1;
   min-width: 0;
+  font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title-s);
   line-height: var(--ui-lh-title-s);
   font-weight: 800;
@@ -2616,14 +2646,14 @@ button.ui-chip {
   inset: 0;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 3px 0 rgba(27, 19, 48, 0.55));
+  filter: drop-shadow(0 3px 0 rgba(10, 13, 18, 0.55));
 }
 .ui-art.is-silhouette .ui-art__img,
 .ui-art.is-silhouette .ui-art__fallback {
   filter: brightness(0) opacity(0.6);
 }
 .ui-art.is-silhouette {
-  background: radial-gradient(circle at 50% 38%, #9d99c4, #6a6590 60%, #4a4570 100%);
+  background: radial-gradient(circle at 50% 38%, #9aa3b5, #687387 60%, #444e60 100%);
 }
 
 .ui-foil {
@@ -2670,7 +2700,7 @@ button.ui-chip {
   border: 3px solid var(--ui-ink);
   border-radius: 18px;
   box-shadow: 0 0 0 3px var(--frame, #f2c14e), 0 4px 0 3px var(--ui-ink);
-  background: #2b2754;
+  background: var(--ui-surface-2);
 }
 .ui-avatar svg,
 .ui-general svg {
@@ -2849,7 +2879,7 @@ button.ui-chip {
   gap: 24px;
   padding: 24px;
   text-align: center;
-  background: radial-gradient(circle at 50% 40%, #2b2754, #120f26);
+  background: radial-gradient(circle at 50% 40%, var(--ui-surface-2), #0b0e13);
 }
 @media (orientation: portrait) and (max-width: 900px) {
   .ui-rotate {

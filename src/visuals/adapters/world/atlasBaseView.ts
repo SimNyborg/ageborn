@@ -50,12 +50,15 @@
  * held at its rest step under Reduce motion; in the collapse it rides its piece down and fades.
  *
  * The world HD tier (`../../worldHd.ts`, `hdLink`): on a dense screen the base holds the HD sheet of the sheet it
- * draws (its age's base, or its skin model). It draws the 1x sheet until the HD one is loaded and on the GPU, then the
- * 1x frames fade out over the HD frames in step (`BASE_HD_FADE_MS`; the opening shows the 1x base first, so the
+ * draws (its age's base, or its skin model), taken with its first frame or motion change outside Lite (a battle that
+ * starts at Lite never asks for one). It draws the 1x sheet until the HD one is loaded and on the GPU, then the 1x
+ * frames fade out over the HD frames in step (`BASE_HD_FADE_MS`; the opening shows the 1x base first, so the
  * bases-first opening never waits for HD). The build-up of an evolve asks for the next age's HD sheet, so the new body
  * usually assembles in HD; the old age's HD sheet is let go of once its shards are gone (the drop-back: a passed age
  * keeps only its 1x copy). The collapse cuts its pieces from the sheet drawn, along the 1x sheet's outline (which
- * keeps its decoded copy: an HD sheet's is released once it is on the GPU). Lite draws the 1x sheet.
+ * keeps its decoded copy: an HD sheet's is released once it is on the GPU). Lite (Graphics Auto's drop) draws the 1x
+ * sheet at once and lets go of the HD holds (after an evolve, a skin's bloom or the collapse that draws from them),
+ * and no new hold starts while it lasts.
  *
  * Reduce motion (`setMotion`): no shake, no flying shards and no squash bounces (fades instead).
  * Lite: fewer shards, bands and particles. All of it is cosmetic; the sim owns every timing.
@@ -430,9 +433,8 @@ export class AtlasBaseView implements BaseView {
     if (!s) throw new Error(`World sheet "${o.def.source}" is not loaded`);
     this.x1 = s;
     this.source = o.def.source;
-    // the HD sheet from the start when it is in already (a base made again, VS), else the 1x sheet until it lands
-    this.hd = o.hdLink?.(o.def.source) ?? null;
-    this.sheet = this.hd?.sheet() ?? s;
+    // the 1x sheet until the world HD tier's hold, taken outside Lite (`checkHd`), hands over the HD sheet
+    this.sheet = s;
     // compile the collapse code now, while the scene loads, not on the frame the base falls
     warmCollapse();
     this.age = o.age;
@@ -603,22 +605,28 @@ export class AtlasBaseView implements BaseView {
   }
 
   /**
-   * The world HD tier, every update: under Lite the view goes back to its 1x sheet and lets go of the HD sheets; else
-   * it switches to its source's HD sheet once that can be drawn: at once while the base is out of sight, otherwise the
-   * 1x frames fade out over the HD ones (`BASE_HD_FADE_MS`). Never in the middle of an evolve, a skin's bloom or the
-   * collapse, which draw from the sheets' textures themselves.
+   * The world HD tier, every update and motion change: under Lite the view goes back to its 1x sheet and lets go of its
+   * HD holds; else the hold on its source's HD sheet starts (once), and the view switches to that sheet once it can be
+   * drawn: at once while the base is out of sight (its first frame, a base made again whose HD sheet another view
+   * holds), otherwise the 1x frames fade out over the HD ones (`BASE_HD_FADE_MS`). Never in the middle of an evolve, a
+   * skin's bloom or the collapse, which draw from the sheets' textures themselves.
    */
   private checkHd(): void {
     this.releaseRetiredHd();
     if (this.hdBusy()) return;
-    const lite = this.motion.lite;
-    if (lite && this.sheet !== this.x1) {
-      this.endHdFade();
-      this.sheet = this.x1;
-      this.show();
+    if (this.motion.lite) {
+      if (this.sheet !== this.x1) {
+        this.endHdFade();
+        this.sheet = this.x1;
+        this.show();
+      }
+      for (const l of [this.hd, this.nextHd]) l?.release();
+      this.hd = null;
+      this.nextHd = null;
+      return;
     }
-    for (const l of [this.hd, this.nextHd]) l?.want(!lite);
-    if (lite || this.sheet !== this.x1 || !this.hd) return;
+    this.hd ??= this.o.hdLink?.(this.source) ?? null;
+    if (this.sheet !== this.x1 || !this.hd) return;
     const hd = this.hd.sheet();
     if (!hd) return;
     const unseen = !this.live || !this.root.visible || this.root.alpha < 0.05 || this.art.alpha < 0.05;
@@ -630,8 +638,9 @@ export class AtlasBaseView implements BaseView {
 
   /**
    * The view draws `source` (its 1x sheet `x1`) from now on: an evolve's new age, a skin model that landed. The HD hold
-   * of the old source is kept until nothing draws its textures any more (`releaseRetiredHd`), the new source's is taken
-   * (the next age's one asked for at the build-up when it is that), and its HD sheet is drawn at once when it is in.
+   * of the old source is kept until nothing draws its textures any more (`releaseRetiredHd`); the next age's one asked
+   * for at the build-up becomes the source's hold when it is that one, and its HD sheet is drawn at once when it is in;
+   * otherwise the next `checkHd` takes the source's hold (outside Lite).
    */
   private adopt(source: string, x1: WorldSheet): void {
     this.endHdFade();
@@ -640,7 +649,7 @@ export class AtlasBaseView implements BaseView {
     if (this.nextHd && this.nextHd.source === source.replace(/\.json$/, '.hd.json')) link = this.nextHd;
     else this.nextHd?.release();
     this.nextHd = null;
-    this.hd = link ?? this.o.hdLink?.(source) ?? null;
+    this.hd = link;
     this.source = source;
     this.root.label = source;
     this.x1 = x1;

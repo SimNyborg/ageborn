@@ -23,7 +23,7 @@ export const OUTLINE = '#1b1330';
 export const RARITY_COLOR: Record<Rarity, string> = {
   common: '#B8C0CC',
   rare: '#22B8CF',
-  epic: '#A855F7',
+  epic: '#B066D9',
   legendary: '#F5B82E',
 };
 
@@ -569,7 +569,7 @@ export function CardsIcon(p: IconProps) {
   return (
     <Svg {...p}>
       <rect x="3" y="5" width="11" height="15" rx="2" {...F('#22b8cf')} transform="rotate(-10 8.5 12.5)" />
-      <rect x="9" y="3.5" width="11" height="15" rx="2" {...F('#a855f7')} transform="rotate(8 14.5 11)" />
+      <rect x="9" y="3.5" width="11" height="15" rx="2" {...F('#b066d9')} transform="rotate(8 14.5 11)" />
       <path
         d="M14.8 7.5 16.2 10l2.7.3-2 1.8.6 2.7-2.4-1.4-2.4 1.4.6-2.7-2-1.8 2.7-.3z"
         fill="#ffcf3a"
@@ -864,7 +864,7 @@ export function BrushIcon(p: IconProps) {
       <circle cx="7.6" cy="10.4" r="1.6" fill="#e05a3c" stroke={OUTLINE} stroke-width="1" />
       <circle cx="11" cy="7.2" r="1.6" fill="#ffcf3a" stroke={OUTLINE} stroke-width="1" />
       <circle cx="15.2" cy="7.8" r="1.6" fill="#22b8cf" stroke={OUTLINE} stroke-width="1" />
-      <circle cx="8.4" cy="14.6" r="1.6" fill="#a855f7" stroke={OUTLINE} stroke-width="1" />
+      <circle cx="8.4" cy="14.6" r="1.6" fill="#b066d9" stroke={OUTLINE} stroke-width="1" />
       <path d="m21.5 12.5-6.8 6.8" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round" />
       <path d="M14.9 19.1c-.9.9-2.6 1.4-3.4 1.4.1-.9.5-2.4 1.4-3.3.6-.6 1.5-.6 2 0 .5.5.5 1.3 0 1.9z" {...F('#3a8ee0')} />
     </Svg>

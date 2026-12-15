@@ -86,20 +86,29 @@ export const LEAVING_LANE_BYTES = 24_000_000;
 /**
  * Room for the world HD tier's sheets next to the unit sheets' budget (bytes; `worldHd.ts`, Track HD 2026-12-08): the
  * battle's bases and the turrets on the mounts drawn at twice the 1x density. Both sides' bases (6-13.5 MB each in HD,
- * skins included) and six turrets (2-6 MB each, 3.5 typical) fit, so a typical war's world HD costs the units nothing; what the
- * world HD sheets held take above it (all eight mounts filled with the biggest turrets, both bases' next age loading at
- * an evolve) comes out of the unit sheets' budget (`unitSheetBudget`). With it a war's decoded images stay under about
- * 320 + 24 + 48 + 150 = 542 MB, under the 600 MB budget at DPR 2.
+ * skins included) and six turrets (2-6 MB each, 3.5 typical) fit, so a typical war's world HD costs the units nothing;
+ * what the world HD sheets held take above it (all eight mounts filled with the biggest turrets, both bases' next age
+ * loading at an evolve) comes out of the unit sheets' budget (`unitSheetBudget`). With it a war's decoded images stay
+ * under about 320 + 24 + 48 + 150 = 542 MB, under the 600 MB budget at DPR 2.
+ *
+ * WebKit (Safari, every iOS browser, CI's WebKit) gets no room ({@link WEBKIT_WORLD_HD_ROOM_BYTES}): CI's software
+ * WebKit lost the page in about one long DPR-2 war in eighteen at 422-434 MB (the test profile's war, 2026-12-08), so
+ * there the world HD sheets take their bytes from the unit sheets' budget and a war's decoded total stays where it was
+ * before the tier; the governor keeps the lane's and the queue's units in HD and steps the deck's or the next age's
+ * copies down to 1x first.
  */
 export const WORLD_HD_ROOM_BYTES = 48_000_000;
 
+/** The world HD tier's room on WebKit (bytes): none (see {@link WORLD_HD_ROOM_BYTES}). */
+export const WEBKIT_WORLD_HD_ROOM_BYTES = 0;
+
 /**
  * The unit sheets' budget while the world HD tier holds `worldHdBytes` (decoded; `WorldAtlas.hdStats`): `budget` less
- * what those take above {@link WORLD_HD_ROOM_BYTES}, so the governor plans the unit sheets and the world HD sheets
- * within one total.
+ * what those take above `room` ({@link WORLD_HD_ROOM_BYTES}, or none on WebKit), so the governor plans the unit sheets
+ * and the world HD sheets within one total.
  */
-export function unitSheetBudget(budget: number, worldHdBytes: number): number {
-  return Math.max(0, budget - Math.max(0, worldHdBytes - WORLD_HD_ROOM_BYTES));
+export function unitSheetBudget(budget: number, worldHdBytes: number, room: number = WORLD_HD_ROOM_BYTES): number {
+  return Math.max(0, budget - Math.max(0, worldHdBytes - Math.max(0, room)));
 }
 
 /** One sheet a battle holds. */

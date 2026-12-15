@@ -11,15 +11,17 @@
  * otherwise. Powers, Last Stand and death explosions (`blast`) are exempt.
  */
 import { BP } from '@/core';
-import { applyStatus, damageBase, dealDamage, isLeaping, unitDamage } from '../damage';
+import { applyStatus, cancelWindups, damageBase, dealDamage, isLeaping, unitDamage } from '../damage';
 import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
-import { emptyRunUp, glanceKind } from '../signatures';
+import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
+import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
+import { dropShell } from './testudo';
 
 export function impactSystem(ctx: Ctx): void {
   const list = ctx.impacts;
@@ -51,7 +53,10 @@ function byDist(a: Cand, b: Cand): number {
 /** Resolves one impact immediately (also used for death explosions in step 14). */
 export function resolveImpact(ctx: Ctx, imp: Impact): void {
   if (imp.targetId === BASE_TARGET) {
+    const standing = ctx.s.sides[other(imp.side)].baseHp > 0;
     damageBase(ctx, other(imp.side), imp, imp.vsBase);
+    // Plunder (A18.17.3): a raider's own hit on the base also takes gold (only raider cards carry it).
+    if (standing && imp.atk !== null && imp.sourceKind === 'unit') plunder(ctx, imp);
     return;
   }
   const a = imp.atk;
@@ -199,11 +204,40 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   const tr = unitRules(ctx, t);
   // Forts ignore knockback, pulls and drags (A16.14.2).
   if (t.fort) return;
-  if (primary && imp.bonusKb !== 0 && !tr.brace) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
-  // Shove (A18.17.3): the primary slides back; size, Brace and air resist it in `applyKnock` (A2.7).
-  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false });
+  // A Square braces (A18.17.5): no first-hit or charge knockback, like Brace.
+  if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
+  // Shove (A18.17.3): the primary slides back; size, Brace and air resist the push in `applyKnock` (A2.7), never
+  // the spoil of its windup.
+  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false, spoil: true });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
+  if (primary && imp.wedgeBp > 0) wedgeHit(ctx, imp, t);
+}
+
+/**
+ * Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its target (the nearest enemy ground
+ * troop level with it or beyond it, away from the attacker, within the link distance, centre to centre) for
+ * `behindBp` of the hit: the charge's multiplier still applies (Brace ignores it), no knockback.
+ */
+function wedgeHit(ctx: Ctx, imp: Impact, t: UnitRt): void {
+  const links = ctx.econ.links;
+  if (!links) return;
+  const away = t.x > imp.srcX ? 1 : t.x < imp.srcX ? -1 : imp.side === 0 ? 1 : -1;
+  let best: UnitRt | null = null;
+  let bd = 0;
+  for (const e of ctx.s.units) {
+    if (e === t || e.fort || e.air || !hittable(ctx, imp, e)) continue;
+    if (away > 0 ? e.x < t.x : e.x > t.x) continue;
+    const d = centreDist(t.x, e.x);
+    if (d > links.link) continue;
+    if (!best || d < bd || (d === bd && e.id < best.id)) {
+      best = e;
+      bd = d;
+    }
+  }
+  if (!best) return;
+  const second: Impact = { ...imp, dmg: Math.trunc((imp.dmg * imp.wedgeBp) / BP), targetId: best.id, x: best.x, bonusKb: 0, shoveKb: 0, wedgeBp: 0 };
+  hitUnit(ctx, second, best, true);
 }
 
 /**
@@ -235,27 +269,47 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   const u = findUnit(ctx, k.id);
   if (!u || !alive(u) || isLeaping(u) || u.fort) return;
   const r = unitRules(ctx, u);
-  // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7).
-  let dp = Math.trunc((k.dp * (BP - r.kbResistBp)) / BP);
-  if (dp === 0) return;
+  // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7); a Square braces (A18.17.5).
+  const resist = u.form === FORM_SQUARE ? squareKbResist(ctx, r.kbResistBp) : r.kbResistBp;
+  let dp = Math.trunc((k.dp * (BP - resist)) / BP);
+  if (dp === 0) {
+    stagger(ctx, u, k);
+    return;
+  }
   const p0 = pOf(u.x, u.side);
   if (k.drag) dp = limitDrag(ctx, u, r, p0, dp);
   let p = p0 + dp;
   if (p < 0) p = 0;
   const pMax = LANE - r.half;
   if (p > pMax) p = pMax;
-  if (p === p0) return;
+  if (p === p0) {
+    stagger(ctx, u, k);
+    return;
+  }
   const fromX = u.x;
   u.x = xOf(p, u.side);
   for (const a of u.attacks) {
     a.impactTick = 0;
     a.firstHit = false;
     if (a.chargeSwing) a.chargeSwing = false;
+    if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }
   // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
   if (u.runUp !== undefined) emptyRunUp(ctx, u);
   emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });
+  // The Legion's testudo (A18.17.6): a knockback, pull or drag drops the shell open.
+  if (u.testudo !== undefined) dropShell(ctx, u);
+}
+
+/**
+ * A shove that moves nobody (Brace or flight resist the whole push, or the target stands at its gate) still spoils
+ * the target's pending windup (A18.17.3); a zero-length `knockback` tells the view. Other knocks do nothing then.
+ */
+function stagger(ctx: Ctx, u: UnitRt, k: Knock): void {
+  if (!k.spoil) return;
+  cancelWindups(u);
+  emit(ctx, { e: 'knockback', id: u.id, fromX: u.x, toX: u.x });
 }
 
 /**
