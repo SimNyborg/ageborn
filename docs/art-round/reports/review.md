@@ -117,7 +117,15 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     Auto verdict scenarios, `hudcards.mjs` = RUNTIME's, `gen_scen_j6.py` -> `scen-j6.json`, `run-cap6.sh`,
     `pairdiff.py` the frame pairs, `sheetcmp.py` the sheets' live clips, `chunks.py` the initial load, `legion7.mjs`
     the Legion's requests; `chain*.sh` the batches), `runs/`, `frames/`, `boards/`, `metrics/`, `shots/`, `logs/`.
-  - Builds: `S/review/j6/dist-after` (d41d203) and `dist-live` (19bc466), art and audio linked to each tree.
+  - Builds: `S/review/j6/dist-after` (d41d203), `dist-head` (05ed62d = `main-ipy06f` b6f4d52 merged at 10:36) and
+    `dist-live` (19bc466), art and audio linked to each tree.
+  - **Item 1 done (10:04 UTC): RUNTIME's job 4 passes and can ship** (fc8d611). **Item 2 done (12:50 UTC): `main-ipy06f`
+    can ship with the signature work inside, at b6f4d52** (0 S1, 0 S2, 4 nits). Item 3 waits for Track HD; its tools
+    are ready: `bin/gen_scen_hd.py` -> `scen-hd.json`, `bin/rcap6.mjs` (`--extra worldhd=1`, `hdWait`),
+    `bin/probe_hd.py` (adds `hdStats()` to the probe page), `bin/hdrules7.mjs`, `bin/ft7.mjs`.
+  - Lessons: run each capture as its own `capture.sh` call behind a 1 s poll for free locks (`chain8.sh`), since
+    others' quiet batches come back to back; and repeat a frame pair's live run before calling a difference real (the
+    probe page's ambient phases follow the load order).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -2151,6 +2159,88 @@ report): the entry script, its modulepreloads and the CSS, raw and gzip -9.
   512 MB against the 600 MB budget at DPR 2. The third (Customize browsed through every age, then a war) peaked at
   452 MB on b74a86e in HD's before-run: the same test varies with the planner and the timing, but 512 MB is the
   highest of this round's runs; worth watching in the next memory run, not a fail.
+
+#### Live battles, frame by frame (batch P, 10:00-12:43 UTC, capture)
+
+`S/review/j6/scen-j6.json` (`bin/gen_scen_j6.py`) on the probe page, the same seeds on both trees: `before` = live
+19bc466, `after` = d41d203, `head` = b6f4d52 (dev servers of `S/wt-review-before` and `S/wt-review`, each port checked
+by the Tuskback's extras sheet's bytes), JPEG frames every second frame plus a lossless PNG, health bars on and every
+damage number shown, so a new band, glyph, number style, pose or lean would show. Compared by `bin/pairdiff.py`
+(byte-identical frames, else the pixels over 8 levels and the largest difference); boards in `S/review/j6/boards/pairs/`
+(live left, head right). The batch waited about two hours for a capture window; the frames ran 10:00-10:15 and
+11:56-12:43.
+
+| Scenario | What it holds | Live against the head | Lossless frame | Other pairs |
+|---|---|---|---|---|
+| `u_stone_phone` (Stone, phone) | Hide Shield, Spear Hunter, Tuskback (Woolly on one side) fighting: walk, attacks A/B/C, hits, deaths | 50 of 120 byte-identical, the rest at most 9 levels on at most 1 px over 8 | 12 px at 1 level | d41d203 = head (120 of 120) |
+| `u_bronze_phone` (Bronze scene, phone) | Shield Bearer, Hoplite (Marble), Phalangite, Belly Bowman, War Chariot (Sun) on both sides | 57 of 130 identical, the rest at most 10 levels on at most 6 px | 45 px at 1 level | d41d203 = head; head = head2 (130 of 130) |
+| `u_medieval_desktop` (Medieval scene, desktop) | Footman (Tin Can), Pikeman, Crossbowman (aimed shots), Destrier Knight (Chess Knight): the W2 poses' cards | 113 of 120 identical, 7 at most 2 levels | identical | see the note |
+| `b_rose_keep_phone` (job 4's) | the Rose Keep with eight turrets, forts, crumble 0-3 and the collapse | **24 of 24 identical** | identical | live = d41d203 = head |
+| `u_stonectl_phone` (the control) | Bonker, Pebbler, Sabertooth, Drum Shaman: sheets ART W1 did not touch | **120 of 120 identical** | identical | |
+
+- **The live game draws the same.** No frame shows a new effect, icon, number style, band, pose or lean, and the
+  world (base, turrets, forts, crumble, collapse) is byte-identical. The only differences are 1-level steps on a few
+  dozen pixels where the W1 units stand (the lossless frames: 12 and 45 px of 1.3 million, never more than 1 level):
+  the same frames drawn from repacked extras atlases (each grew and moved its frames, so the texture coordinates
+  round differently). The control's untouched cards are identical, and so are the W2 Medieval cards, whose sheets
+  ART W1 did not change.
+- **A note on the method:** the probe page's ambient birds and clouds take their phases from the backdrop's RNG in the
+  order their files load, so two runs of the same tree can differ in the sky and in faint cloud-shadow arcs on the
+  ground: live against live gave 0 of 120 identical frames on the Medieval scene and on the control (the flocks'
+  flap phase; `boards/pairs/med_0047_zoom.jpg`). Repeat runs settle it (above: the second live run against the head).
+  For the reviewer's tools only, no player sees it: a fixed per-flock seed would make frame pairs exact (nit 2).
+
+#### The Legion never loads in a live session (batch L, 12:35-12:45 UTC, capture)
+
+`bin/legion7.mjs` on the production builds, request logs read by `bin/legiontable.py` (`S/review/j6/runs/legion/`): a
+cold page with a returning player's save, every Home tab (Army with the Collection and War Plan, Capsules, Progress,
+Customize with Bases and Backdrops, Battle), each scroll box to its end, then a Bronze Quick Battle and a Ranked match
+through VS (the opponent's deck).
+
+| Run | Requests | The Legion's sheets or portrait | World HD sheets | Page errors |
+|---|---|---|---|---|
+| head, phone (twice: without and with the Army tab) | 318, 365 | **0** | **0** | 0 |
+| head, desktop | 314 | **0** | **0** | 0 |
+| live 19bc466, phone (twice, the control) | 311, 364 | 0 | 0 | 0 |
+
+The head makes the same requests as live, screen by screen (the Army tab 64 and 64, Customize 28 and 28, the Bronze
+battle 65 and 65; only the Ranked opponent's generated base skin, decorations and flag differ, from run to run in
+both builds); the extras sheets of the W1 cards a Bronze battle and a Ranked match load are the same files, now larger
+(Hoplite, Phalangite, Shield Bearer, War Chariot, Spear Hunter, Tuskback, HD).
+
+#### AI tells
+
+Nothing in item 2 changes what a player sees or hears in the live game, so no item is scored and the twelve rules
+have nothing new to judge (the drop-1 art is judged when it switches on).
+
+#### Verdict, item 2
+
+**`main-ipy06f` can ship with the signature work inside, at b6f4d52 (d41d203 as well).** Every check of the brief holds:
+
+| Check | Result |
+|---|---|
+| Goldens 01-17, the live content hash `7261ed9b`, the live counter matrix `53203c9e` | green, unchanged |
+| Live battles as on 19bc466 (two to three scenarios, a Bronze and a Medieval scene included) | five scenarios: the world byte-identical; units identical, or 1-level steps on the W1 cards' pixels (repacked atlases), invisible |
+| No new effect, icon, number style, band, pose or lean on live content | none in any frame; the bots play live content exactly as live (SIG-AI's regression) |
+| The seven cards and three skins of ART W1: their live clips | pixel-identical on the sheets (952 frames, 84 clips) and in battle |
+| Their byte and memory budgets | inside them: +10-17 % bytes a unit, at most +12.7 MB decoded per side (4 % of the unit budget), the memory spec 4 of 4 at DPR 2 |
+| The Legion's sheets and portrait in a live session | never requested (5 crawls, 0) |
+| The boot chunk; the drop-1 matrix and `src/dev/sigfx/` in a production path | +36 KB (+13 KB gz) for the boot chunk, +2.3 % gz initial load; the matrix tree-shaken; no sigfx |
+| `tests/integrity/aimData.test.ts` | 4 of 4 |
+
+Asks: 0 S1, 0 S2. Nits (none holds the release):
+1. **The pose frames ride in every live battle** with these cards until the switch-on: their extras sheets are
+   38-89 % larger (+0.96 to +7.2 MB decoded in HD a unit) for clips live content never plays. Within budget. If the
+   switch-on is weeks away, a pose sheet loaded only with drop-1 content would save it; otherwise accept the cost.
+2. **The capture pages' ambient phases** (birds, clouds) depend on the load order, so frame pairs need a repeat run.
+   A per-flock seed (VIEW or the capture tool's owner) would make them exact.
+3. **Keep `contentFor` lazy** when SIG-UI's `?dev=1&sig=1` switch lands in `src/app`, or the 509 KB drop-1 matrix
+   joins the boot load.
+4. **Watch the memory spec's third war** (Customize through every age, then a war): 512 MB on 19a56fd with the tier
+   off, against 452 MB on b74a86e; under the 600 MB budget, but the highest this round.
+
+What I could not check for item 2: real devices; a full war's frame time with the larger extras sheets (the W1 cards
+were not in my frame time runs); the sim's speed (SIG-SIMB's perf test owns it).
 
 ### 3. The world HD tier
 
