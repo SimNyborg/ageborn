@@ -48,10 +48,20 @@ def body(rig, skin, foot, *, stocky=1.0, hip_y=5.6, shoulder_y=11.4, torso_r=(10
 
 
 def head(rig, skin, *, z=47.5, r=(10.4, 10.0, 10.4), jaw=(7.2, 8.2, 5.2), nose=2.7, eye_r=4.0, eye_gap=(-4.6, 3.8),
-         brow_col="#3B2D25", extra_geos=(), grin="grit"):
+         brow_col="#3B2D25", extra_geos=(), grin="grit", spec=None):
     """A round cartoon head on the `head` joint, centred (2, 0, z), with the full face kit. Returns
     (face, geos) so the unit can add hair, hoods and decals; `extra_geos` are geometry the unit adds
-    that the face rays must see (hair, hoods), passed in before the face is built."""
+    that the face rays must see (hair, hoods), passed in before the face is built.
+
+    `spec` (Track FACES, `heads.card("stone", ...)`): the head type's sculpt, nose, eyes and lids, brows and resting
+    mouth in this head's frame; the unit keeps drawing its own hair, beard and hood (give the spec `hair=None` and
+    `beard=None` unless the type's should be added). Without a spec the head is the shipped one, byte for byte."""
+    if spec is not None:
+        from . import heads as H
+        return H.head(rig, spec, skin=skin, hair=brow_col, c=(2, 0, z), r=r, cx=11.8, cz=z + 1.1,
+                      nose=(12.8, -0.5, z - 0.9), eye_dy=eye_gap, eye_r=(eye_r, eye_r * 0.97, eye_r * 1.22),
+                      pupil_r=(1.5, 2.4, 2.6), mouth_x=11.6, mouth_dz=-6.0, mouth_w=5.6, capped=True,
+                      extra_geos=extra_geos, part_hair=False, brow_hex=brow_col)
     hd = Geo().blob((2, 0, z), r, p=2.25)
     hd.blob((5.5, 0, z - 5.1), jaw, p=2.2)
     hd.blob((12.8, -0.5, z - 0.9), (nose, nose * 0.92, nose * 0.92), p=2.0)

@@ -45,7 +45,7 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval lean sculpt (a long face and chin, a long nose, eyes narrowed in
 # a squint under thin brows) with his small goatee: the age's starter archer, a lean build
-HEAD_TYPE = H.card("medieval", "lean", beard="goatee", tone="warm", lid=0.4, low_lid=0.16)
+HEAD_TYPE = H.card("medieval", "lean", beard="goatee", lid=0.42, low_lid=0.2, pupil_k=0.8, look=(0.5, 0.15), tone="warm")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5A3F2C")
 LEATHER = "#7A6352"
@@ -278,6 +278,7 @@ def build(rig):
     # the arrow spawns where its head rests at full draw
     rig.track("muzzle", "hand_r", (ax0 + ARROW + 3, hy - AY, hz + AZ))
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.1, 52.07))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

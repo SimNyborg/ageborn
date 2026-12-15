@@ -49,8 +49,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a gruff huntsman (jowls under his own bushy
 # auburn beard, a rosy bulb nose, bushy brows, a shout): the big-bellied kennel master, a heavy build
-HEAD_TYPE = H.card("medieval", "round", beard=None, brow="bushy", brow_w=1.3, mouth="open", lid=0.16, marks=(),
-                   hair="crop", hair_col="auburn", tone="warm")
+HEAD_TYPE = H.card("medieval", "round", beard=None, brow="bushy", brow_w=1.3, mouth="open", lid=0.0,
+                   smile_lid=0.0, eye_k=1.0, pupil_k=0.8, marks=(), hair="crop", hair_col="auburn", tone="warm")
 BUILD = "heavy"
 SKIN, BEARD = H.head_colors(HEAD_TYPE, "#E6BE9A", "#7A6152")
 HOSE = "#6A6E5E"
@@ -188,6 +188,7 @@ def build(rig):
     g.capsule((6.0, -11.0, 30.0), (24.0, -11.0, 26.0), 0.9, 0.5)
     rig.part("whip_loose", g, LEATHER)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.87, 45.18))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

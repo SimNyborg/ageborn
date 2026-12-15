@@ -48,8 +48,9 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval bruiser as an old champion (a lantern jaw that juts out of the
 # armet, a grey waxed handlebar moustache, crow's feet, a confident smirk): the big knight, a stocky build
-HEAD_TYPE = H.card("medieval", "bruiser", jaw="jut", moustache="handlebar", beard=None, marks=("crow",), mouth="smirk",
-              lid=0.26, lid_tilt=0.6, hair="crop", tone="rosy")
+HEAD_TYPE = H.card("medieval", "bruiser", jaw="jut", moustache="handlebar", beard=None, marks=("crow",),
+                   mouth="smirk", eyes="round", eye_k=0.9, pupil_k=1.0, lid=0.3, lid_tilt=0.4, look=(0.3, 0.1),
+                   hair="crop", tone="brown")
 BUILD = "stocky"
 SKIN, MOUSTACHE = H.head_colors(HEAD_TYPE, "#EBC4A0", "#A9A39A")
 STEEL = "#A7B0BB"
@@ -198,6 +199,7 @@ def build(rig):
     _sword(rig, "sword")
     rig.track("swordTip", "sword", TIP)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.79, 48.09))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 

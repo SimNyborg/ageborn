@@ -50,7 +50,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval bruiser (a square jaw, a broken nose, small deep-set eyes under a
 # stern brow) with his bushy moustache and stubble: the age's starter man-at-arms, a stocky build
-HEAD_TYPE = H.card("medieval", "bruiser", moustache="bushy", beard="stubble", hair="crop", chin_k=0.9, tone="fair")
+HEAD_TYPE = H.card("medieval", "bruiser", moustache="bushy", beard="stubble", hair="crop", chin_k=0.9, look=(0.2, 0.0),
+                   tone="fair")
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#4A3B31")
 MAIL = "#6B7682"
@@ -298,6 +299,7 @@ def build(rig):
     g = Geo().blob((sx, sy - 1.8, sz + 9.2), (2.2, 1.5, 2.2), p=2.2)
     rig.part("hand_r", g, GOLD, finish="metal", outline=0.8)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.71, 49.08))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig, K.scr(sface, (sx - 4.0, sy - 1.6, sz + 10.0)))
 

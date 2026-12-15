@@ -47,7 +47,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval youth (a small soft chin, a button nose, big bright eyes,
 # freckles) with jug ears that stick out under the too-big pot helmet: the green recruit, a lean build
-HEAD_TYPE = H.card("medieval", "youth", hair="mop", ears="big", mouth="smile", tone="porcelain")
+HEAD_TYPE = H.card("medieval", "youth", hair="mop", ears="big", mouth="smile", pupil_k=1.3, look=(0.3, 0.2),
+                   brow="worried", brow_dz=0.6, tone="porcelain")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#7B6150")
 STEEL = "#A7B0BB"
@@ -177,6 +178,7 @@ def build(rig):
     g = Geo().blob((bx, by - 1.8, bz), (2.6, 1.6, 2.6), p=2.2)
     rig.part("hand_l", g, IRON, finish="metal", outline=0.7)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.01, 48.23))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

@@ -159,6 +159,7 @@ def build(rig):
 
     for i, (x, y) in enumerate(ARCHERS):
         _archer(rig, f"archer{i}", x, y, front=i == 1)
+    H.pin_head(rig, (-7.06, 103.71), joint="archer0", torso=("hull",))   # the head tracker stays where the shipped one was
 
     # the drawbridge on its hinge (modelled upright against the front of the top storey)
     rig.joint("bridge", "hull", HINGE)

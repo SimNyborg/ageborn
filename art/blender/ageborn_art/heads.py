@@ -66,8 +66,11 @@ HAIRS = {
 # ridge     0..1: a heavy brow ridge over the eyes (brutes)
 # cheekbones  True: high cheekbones (gaunt, old)
 # nose      ball | button | long | hook | bulb | boxer | snub | pointed     nose_k scales it; nose_col tints it
-# eyes      round | small | wide;  lid 0..0.6 covers the top of the eye (0.35 sleepy or sly, 0.5 a squint),
-#           lid_tilt (lu) drops the lid toward the nose (angry, +) or toward the ear (sad, -); low_lid the bottom
+# eyes      round | small | wide (size); eye_shape oval | almond (narrow and wide) | tall; pupil_k the pupil's size;
+#           look (u, v) where the pupil looks (forward or back, up or down, -1..1); lid 0..1 covers the top of the eye
+#           (0.35 sleepy or sly, 0.5 narrowed, 1 shut: a happy closed arc), lid_tilt (lu) drops the lid toward the nose
+#           (angry, +) or toward the ear (sad, -); low_lid the bottom; smile_lid 0..1 a lower lid arched up (smiling
+#           eyes); lash a lash line and flick (women)
 # brow      angry | stern | bushy | thin | worried | arched | none     brow_w thickness, brow_dz height
 # mouth     grim | smile | frown | smirk | grin | open | pursed | none
 # moustache bushy | walrus | handlebar | droopy | None
@@ -75,9 +78,10 @@ HAIRS = {
 # hair      (bare heads) bald | crop | mop | fringe | topknot | ponytail | tonsure | receding | wild | curly | bun |
 #           long | None (the unit draws its own); hair_back (capped heads) tuft | long | crop | none
 # ears      ear | big | None
-# marks     cheeks, freckles, crow, fold, bags, scar, lines (forehead), mole
+# marks     cheeks, freckles, crow, fold, bags, scar (chin), scarbrow, soot, lines (forehead), mole
 DEFAULT = dict(cranium="std", jaw="soft", ridge=0.0, cheekbones=False, nose="ball", nose_k=1.0, nose_dx=0.0,
-               nose_dz=0.0, nose_col=None, eyes="round", eye_k=1.0, lid=0.0, lid_tilt=0.0, low_lid=0.0,
+               nose_dz=0.0, nose_col=None, eyes="round", eye_k=1.0, eye_shape="oval", pupil_k=1.0, look=(0.0, 0.0),
+               lid=0.0, lid_tilt=0.0, low_lid=0.0, smile_lid=0.0, lash=False,
                brow="angry", brow_w=1.0, brow_dz=0.0, mouth="grim", mouth_k=1.0, moustache=None, beard=None,
                hair=None, hair_back="tuft", ears=None, marks=(), tone=None, hair_col=None, beard_col=None,
                brow_col=None, chin_k=1.0, jaw_k=1.0, age="adult")
@@ -87,20 +91,25 @@ DEFAULT = dict(cranium="std", jaw="soft", ridge=0.0, cheekbones=False, nose="bal
 # hair, the beard, the complexions and how the age wears them. A card picks a type and its own features.
 BASE = {
     # big square jaw and jutting chin, a heavy brow ridge, small deep-set eyes, a broad broken nose
-    "bruiser": dict(jaw="square", ridge=1.0, nose="boxer", eyes="small", lid=0.18, lid_tilt=0.8, brow="stern",
+    "bruiser": dict(jaw="square", ridge=1.0, nose="boxer", eyes="small", pupil_k=1.3, lid=0.2, lid_tilt=1.0,
+                    brow="stern",
                     brow_w=1.35, mouth="grim", cranium="flat"),
     # a long narrow face, a long or hooked nose, narrowed eyes, thin brows, a pointed chin
-    "lean": dict(jaw="long", nose="long", eyes="round", eye_k=0.9, lid=0.34, brow="thin", brow_w=0.8,
+    "lean": dict(jaw="long", nose="long", eyes="round", eye_k=0.95, eye_shape="almond", pupil_k=0.85, lid=0.3,
+                 low_lid=0.14, brow="thin", brow_w=0.8,
                  mouth="grim", cranium="std"),
     # a round, full face: jowls and a double chin, a big bulb nose, smiling eyes, rosy cheeks
-    "round": dict(jaw="jowl", nose="bulb", eyes="round", eye_k=0.92, lid=0.22, brow="worried", brow_w=0.9,
+    "round": dict(jaw="jowl", nose="bulb", eyes="round", eye_k=0.88, lid=0.12, smile_lid=0.55, pupil_k=0.9,
+                  brow="worried", brow_w=0.9,
                   mouth="smile", marks=("cheeks",), cranium="std"),
     # a small soft chin and a button nose under a big cranium, big bright eyes, freckles
-    "youth": dict(jaw="small", nose="button", eyes="wide", eye_k=1.0, brow="thin", brow_w=0.75, mouth="open",
+    "youth": dict(jaw="small", nose="button", eyes="wide", eye_k=1.0, eye_shape="tall", pupil_k=1.2, brow="thin",
+                  brow_w=0.75, mouth="open",
                   marks=("freckles",), cranium="std", age="young"),
     # gaunt: high cheekbones, a big hooked nose, heavy lids, bushy pale brows, creases
-    "elder": dict(jaw="pointed", cheekbones=True, nose="hook", nose_k=1.1, eyes="round", eye_k=0.88, lid=0.36,
-                  lid_tilt=-0.6, brow="bushy", brow_w=1.2, mouth="frown", marks=("crow", "fold"), cranium="dome",
+    "elder": dict(jaw="pointed", cheekbones=True, nose="hook", nose_k=1.1, eyes="round", eye_k=0.85, pupil_k=0.75,
+                  lid=0.42, lid_tilt=-1.1, brow="bushy", brow_w=1.2, mouth="frown", marks=("crow", "fold", "bags"),
+                  cranium="dome",
                   age="old"),
 }
 
@@ -437,8 +446,11 @@ def _hair(s, f, capped):
             g = Geo().blob((x0 - 0.2 * rx, y0, z0 + 1.08 * rz), (4.2 * k, 4.0 * k, 3.6 * k), p=2.1)
             g.capsule((x0 - 0.2 * rx, y0, z0 + 0.92 * rz), (x0 - 0.2 * rx, y0, z0 + 1.02 * rz), 2.6 * k, 2.4 * k)
             out.append(g)
-        if h == "bun":
-            out.append(Geo().blob((x0 - 0.92 * rx, y0, z0 + 0.42 * rz), (4.4 * k, 4.6 * k, 4.2 * k), p=2.1))
+        if h == "bun":      # a big bun at the back, low enough to show below a hat's brim
+            g = Geo().blob((x0 - 1.0 * rx, y0, z0 + 0.12 * rz), (5.0 * k, 5.4 * k, 4.8 * k), p=2.1)
+            g.lathe([(3.2 * k, 0.0), (3.6 * k, 0.9 * k), (3.2 * k, 1.8 * k)], (x0 - 1.08 * rx, y0, z0 + 0.12 * rz),
+                    (x0 - 1.4 * rx, y0, z0 + 0.12 * rz), segs=14)            # a wrap round its root
+            out.append(g)
         if h == "ponytail":
             out.append(Geo().capsule((x0 - 0.96 * rx, y0, z0 + 0.10 * rz), (x0 - 1.30 * rx, y0, z0 - 0.62 * rz),
                                      2.8 * k, 1.8 * k))
@@ -564,6 +576,11 @@ def _lids(s, f, cxw, eye):
             d = Geo().blob((cxw, y, f.cz), (rxw * 1.18, ry * 1.10, rz * 1.08), p=2.0)
             d.clip((cxw, y, f.cz - rz * 1.08 * (1.0 - 2.0 * low)), (0.0, 0.0, 1.0))
             _merge(g, d)
+        sm = s["smile_lid"]
+        if sm > 0:
+            # a cheek pushing up from below: its arched top leaves the white as a smiling crescent
+            d = Geo().blob((cxw - 0.2 * k, y, f.cz - rz * (1.45 - 0.75 * sm)), (rxw * 1.38, ry * 1.14, rz * 1.0), p=2.0)
+            _merge(g, d)
     return g
 
 
@@ -625,6 +642,20 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
             face.stroke(g, c, [(t * 1.6 * k - 0.9 * k, t * -1.8 * k - 0.9 * k),
                                (t * 1.6 * k + 0.9 * k, t * -1.8 * k + 0.9 * k)], 0.8 * k, 0.3)
         rig.part(joint, g, _under(mix(skin, "#F6E6DA", 0.6)), highlight=False, outline=0)
+    if "scarbrow" in marks:          # a pale scar across the brow and down the lid
+        g = Geo()
+        c = face.hit(f.cx - 0.6 * k, f.cz + 3.6 * k)
+        face.stroke(g, c, [(-1.4 * k, 3.4 * k), (1.0 * k, -3.0 * k)], 1.2 * k, 0.3)
+        for t_ in (-0.5, 0.4):
+            face.stroke(g, c, [(t_ * 2.4 * k - 0.9 * k, -t_ * 3.2 * k - 0.4 * k),
+                               (t_ * 2.4 * k + 0.9 * k, -t_ * 3.2 * k + 0.4 * k)], 0.8 * k, 0.3)
+        rig.part(joint, g, _under(mix(skin, "#F6E6DA", 0.6)), highlight=False, outline=0)
+    if "soot" in marks:              # soot smudged on the cheek and the nose bridge
+        g = Geo()
+        for u, v, rx_, rz_ in ((-1.6, -4.4, 2.4, 1.5), (1.4, -1.4, 1.3, 0.9)):
+            c = face.hit(f.cx + u * k, f.cz + v * k)
+            face.decal(g, c, F.ellipse(0, 0, rx_ * k, rz_ * k, 12), 0.3)
+        rig.part(joint, g, _under(mix(skin, "#4A4440", 0.45)), highlight=False, outline=0)
     if "lines" in marks:
         g = Geo()
         for dz in (8.4, 10.2):
@@ -641,13 +672,15 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
 def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=48.6, nose=None,
          eye_dy=(-4.6, 4.4), eye_r=(3.6, 3.4, 4.5), pupil_r=(1.5, 2.3, 2.6), mouth_x=None, mouth_dz=-7.4,
          mouth_w=5.6, capped=True, joint="head", extra_geos=(), hide_mouth_under=None, beard_hex=None,
-         brow_hex=None, ears_ok=None, part_hair=True):
+         brow_hex=None, ears_ok=None, part_hair=True, own=()):
     """Builds the head of spec `s` (see `card`) in the unit's head frame and returns the Face (for more decals).
 
     `skin` and `hair` are the unit's palette colours unless the spec names a tone (`s["tone"]`, a complexion name
     or hex) or a hair colour (`s["hair_col"]`); the unit must then use `head_colors(s, skin, hair)` for its hands
     and other bare skin, so the body matches the face. `capped`: a hat or helmet covers the cranium (its shape stays
-    the unit's, so the hat fits). `extra_geos`: unit geometry the face's decals must see (a hood, a mask)."""
+    the unit's, so the hat fits). `extra_geos`: unit geometry the face's decals must see (a hood, a mask). `own`:
+    parts a hand-built head keeps drawing itself: "brow" (its own `brow` joint), "mouth" (its own `mouth` joint and
+    the face kit's mouths), "hair"; the type then gives it the sculpt, the nose, the eyes and lids, and the marks."""
     skin, hair = head_colors(s, skin, hair)
     beard_col = hair_hex(s["beard_col"]) if s["beard_col"] else (beard_hex or hair)
     brow_col = hair_hex(s["brow_col"]) if s["brow_col"] else (brow_hex or beard_col)
@@ -663,20 +696,25 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     elif s["eyes"] == "wide":
         ek *= 1.08
     erx, ery, erz = eye_r[0] * ek, eye_r[1] * ek, eye_r[2] * ek
+    if s["eye_shape"] == "almond":
+        erx, erz = erx * 1.14, erz * 0.74
+    elif s["eye_shape"] == "tall":
+        erx, erz = erx * 0.92, erz * 1.1
     # keep the white's front edge where the face kit put it (it must stand out of the skull)
     cxw = cx - 1.2 + eye_r[0] - erx
     eyes = Geo()
     for y in eye_dy:
         eyes.blob((cxw, y, cz), (erx, ery, erz))
-    pk = 1.0 if s["eyes"] != "small" else 0.86
-    if s["eyes"] == "wide":
-        pk = 0.78
-    prx, pry, prz = pupil_r[0] * pk * ek ** 0.5, pupil_r[1] * pk * ek ** 0.5, pupil_r[2] * pk * ek ** 0.5
-    px = cxw + erx * 0.80 - (0.5 * k if s["lid"] > 0.2 else 0.0)
+    pk = {"small": 0.86, "wide": 0.78}.get(s["eyes"], 1.0) * s["pupil_k"]
+    pe = (erx * erz / max(1e-6, eye_r[0] * eye_r[2])) ** 0.5
+    prx, pry, prz = pupil_r[0] * pk * pe, pupil_r[1] * pk * pe, pupil_r[2] * pk * pe
+    lu, lv = s["look"]
+    px = cxw + erx * 0.80 - (0.5 * k if s["lid"] > 0.2 else 0.0) + lu * erx * 0.18 - abs(lv) * erx * 0.10
+    pz = cz - 0.3 * k + lv * erz * 0.42
     pup = Geo()
     for y in eye_dy:
-        pup.blob((px, y - 0.4, cz - 0.3 * k), (prx, pry, prz))
-    lids = _lids(s, f, cxw, (erx, ery, erz)) if (s["lid"] > 0 or s["low_lid"] > 0) else None
+        pup.blob((px, y - 0.4, pz), (prx, pry, prz))
+    lids = _lids(s, f, cxw, (erx, ery, erz)) if (s["lid"] > 0 or s["low_lid"] > 0 or s["smile_lid"] > 0) else None
     trees = [sk, ns, eyes, pup] + list(extra_geos)
     if beard is not None:
         trees.append(beard)
@@ -686,13 +724,29 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
         trees.append(lids)
     face = F.Face(rig, joint, trees)
     rig.part(joint, eyes, EYE, highlight=False)
-    rig.joint("pupils", joint, (px, 0, cz - 0.3 * k))
-    rig.part("pupils", pup, PUPIL, outline=0)
-    _brow(rig, s, f, joint, brow_col)
-    _mouth(rig, s, f, face, joint)
+    rig.joint("pupils", joint, (px, 0, pz))
+    if s["lid"] < 0.95:                       # shut eyes keep the joint (the clips move it) but show no pupil
+        rig.part("pupils", pup, PUPIL, outline=0)
+    if s["lash"]:
+        g = Geo()
+        for n_, y in enumerate(eye_dy):
+            sc = 1.0 if n_ == 0 else 0.8
+            c = face.hit(cxw - erx * 0.15 + (0.0 if n_ == 0 else -1.0 * k), cz + erz * 0.62)
+            arc = [(erx * 0.95 * math.cos(math.radians(a_)), erz * 0.42 * math.sin(math.radians(a_)) - erz * 0.08)
+                   for a_ in range(30, 171, 28)]
+            face.stroke(g, c, [(u * sc, v * sc) for u, v in arc], 1.3 * k * sc, 0.3)
+            for dv in (0.06, 0.42):          # two flicks out of the outer corner
+                face.stroke(g, c, [(-erx * 0.9 * sc, erz * dv), (-erx * 1.55 * sc, erz * (dv + 0.5) * sc)],
+                            1.2 * k * sc, 0.3)
+        rig.part(joint, g, F.LASH, highlight=False, outline=0)
+    if "brow" not in own:
+        _brow(rig, s, f, joint, brow_col)
+    if "mouth" not in own:
+        _mouth(rig, s, f, face, joint)
     ex_vis = cxw + erx * 0.72
     face.eye_marks([(ex_vis, cz)], erz * 0.95, skin)
-    face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
+    if "mouth" not in own:
+        face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
     _marks(rig, s, f, face, skin, joint, cxw, erx, erz)
     # the skin, the nose, the hair
     rig.part(joint, sk, skin)
@@ -701,7 +755,18 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
         rig.part(joint, ns, tone(ncol), outline=0.8)
     else:
         rig.part(joint, ns, skin, outline=0.6)
-    if lids is not None:
+    if lids is not None and s["lid"] >= 0.95:
+        # shut, happy eyes: the lid melts into the face and a dark arc draws the closed eye
+        rig.part(joint, lids, skin, outline=0)
+        g = Geo()
+        for n_, y in enumerate(eye_dy):
+            sc = 1.0 if n_ == 0 else 0.8
+            c = face.hit(cxw + erx * 0.25 + (0.0 if n_ == 0 else -1.0 * k), cz - erz * 0.1)
+            arc = [(erx * 0.95 * math.cos(math.radians(a_)), erz * 0.45 * math.sin(math.radians(a_)))
+                   for a_ in range(10, 171, 20)]
+            face.stroke(g, c, [(u * sc, v * sc) for u, v in arc], 1.5 * k * sc, 0.3)
+        rig.part(joint, g, F.LASH, highlight=False, outline=0)
+    elif lids is not None:
         rig.part(joint, lids, skin, outline=0.9)
     if stub is not None:
         rig.part(joint, stub, _under(scale(mix(skin, hair, 0.36), 0.93)), outline=0.5, highlight=False)
@@ -717,7 +782,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
         else:
             g.blob((x0 - 0.14 * rx, y0 - ry * 0.96, cz - 1.6 * k), (2.4 * k, 1.6 * k, 3.4 * k), p=2.1)
         rig.part(joint, g, skin)
-    if part_hair:
+    if part_hair and "hair" not in own:
         for g in _hair(s, f, capped):
             rig.part(joint, g, hair, finish="hair")
     return face
@@ -789,3 +854,11 @@ def apply_build(rig, kind, core=CORE, limbs=LIMBS, core_x=0.0, core_z=None, skip
             me.update()
         n += 1
     return n
+
+
+def pin_head(rig, at, joint="head", torso=("torso",)):
+    """Keeps the head tracker (item 38 B0: the damage bundle's per-frame head point, which the runtime's combat staging
+    uses to keep heads apart and to bound a large body's reach) where the shipped head's box centre was: `at` is the
+    point (x, z) on `joint` that projected there at rest (`S/faces/tools/head_pins.py` measured it in the shipped
+    tree). A new head may be bigger or longer than the old one; its staging must not move."""
+    rig.body_trackers(list(torso), (joint, (float(at[0]), float(at[1]))))

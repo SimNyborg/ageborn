@@ -46,7 +46,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval elder sculpt as a veteran (a square jaw under a short grey
 # beard, a big hooked nose, heavy lids under bushy grey brows, crow's feet): the steady old pike, a stocky build
-HEAD_TYPE = H.card("medieval", "elder", jaw="square", beard="short", tone="tan", mouth="frown")
+HEAD_TYPE = H.card("medieval", "elder", jaw="square", beard="short", mouth="frown", lid=0.46, lid_tilt=-1.3,
+                   look=(0.0, -0.3), tone="tan")
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#3E2F26")
 STEEL = "#A7B0BB"
@@ -225,6 +226,7 @@ def build(rig):
     rig.part("pennon", g, PARCH, highlight=False, outline=0)
     rig.track("pikeTip", "hand_r", (hx + TIP, PY, hz))
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.76, 48.19))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 
