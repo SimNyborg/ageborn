@@ -205,7 +205,8 @@ All under `S/sig-view/job2/` (S = `/tmp/claude-0/s/448263306536/scratchpad`).
 - `beda9d9`: a squad that opens one by one under SIM M3; the raid scenes pass their shooters (the M2 preview).
 - `f21cb29`: this report and `docs/decisions.md`: the M2+M3 preview.
 - `0b3707d`: a legionary who shuts alone, the last of his squad, still forms his shell.
-- The report's last update: the commit after these.
+- `f368925`, `8034e79`: this report and `docs/decisions.md` on 0b3707d and batch 3; this list's own update is the
+  commit after them.
 
 ## Job 1 (2026-12-08)
 
