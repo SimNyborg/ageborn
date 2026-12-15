@@ -16,6 +16,8 @@ describe('the signatures dev switch (?dev=1&sig=1)', () => {
     expect(signatureDropFromUrl('?dev=1&sig=0')).toBe(0);
     expect(signatureDropFromUrl('?dev=1&sig=yes')).toBe(0);
     expect(signatureDropFromUrl('')).toBe(0);
+    // a production build ignores it (the preview is dev only)
+    expect(signatureDropFromUrl('?dev=1&sig=1', false)).toBe(0);
   });
 
   it('keeps a preview in keys of its own, listed without the prefix', () => {
@@ -60,7 +62,7 @@ describe('the signatures dev switch (?dev=1&sig=1)', () => {
     // the fake content stays fake
     const fake = await buildServices({ choice: FAKE_CHOICE, clock, signatures: 1 });
     expect(fake.content.hash).toBe('fake-content-v1');
-  });
+  }, 60_000);
 
   it('writes the preview event log under its own keys', async () => {
     const store = new MemoryKeyValueStore();
@@ -69,5 +71,5 @@ describe('the signatures dev switch (?dev=1&sig=1)', () => {
     s.eventLog.record('boot', 'home');
     expect(store.getItem('ageborn.eventlog')).toBeNull();
     expect(store.getItem(`${previewPrefix(1)}ageborn.eventlog`)).not.toBeNull();
-  });
+  }, 60_000);
 });

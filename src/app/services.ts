@@ -22,7 +22,7 @@ import type { GpuHooks } from '@/visuals/gpuUpload';
 import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
-import { previewStorage, seedPreviewSave } from './sigSwitch';
+import { previewStorage } from './sigSwitch';
 
 export interface ServiceChoice {
   content: 'real' | 'fake';
@@ -161,36 +161,6 @@ export const LOADERS: Loaders = {
   },
 };
 
-/**
- * The loaders of a signatures preview (`?dev=1&sig=<drop>`, `sigSwitch.ts`): the drop's content, the meta rules
- * bound to it, and a save of the preview's own, started as a copy of the player's. A drop this build does not
- * define falls back to the live content with a warning.
- */
-export function previewLoaders(drop: number, warn: (msg: string) => void, base: Loaders = LOADERS): Loaders {
-  if (drop <= 0) return base;
-  const dropContent = async (): Promise<CompiledContent> => {
-    const m = await import('@/content');
-    if (m.SIGNATURE_DROP_IDS.includes(drop)) return m.contentFor({ signatures: drop });
-    warn(`[services] signatures drop ${drop} is not in this build, using the live content`);
-    return m.content;
-  };
-  return {
-    ...base,
-    content: { ...base.content, real: dropContent },
-    meta: { ...base.meta, real: async () => (await import('@/meta')).createMeta(await dropContent()) },
-    save: {
-      ...base.save,
-      real: async () => {
-        const m = await import('@/save');
-        const { storage, available } = m.browserStorage();
-        if (!available) return m.createBrowserSaveStore({ storage, storageUnavailable: true });
-        seedPreviewSave(storage, drop, [m.SAVE_KEYS.slotA, m.SAVE_KEYS.slotB]);
-        return m.createBrowserSaveStore({ storage: previewStorage(storage, drop) });
-      },
-    },
-  };
-}
-
 /** The stand-in used when a chosen implementation is not in this build. */
 const FALLBACK: ServiceChoice = { content: 'fake', sim: 'fake', bots: 'fallback', art: 'fake', audio: 'fake', save: 'memory', meta: 'none' };
 
@@ -266,8 +236,10 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   const want = normalizeChoice(o.choice ?? DEFAULT_CHOICE);
   const built: ServiceChoice = { ...want };
   const warn = o.warn ?? (() => undefined);
-  const drop = want.content === 'real' ? (o.signatures ?? 0) : 0;
-  const loaders = previewLoaders(drop, warn);
+  // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
+  // the drops' data (their overlay and counter matrix) stay out of the bundle.
+  const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
+  const loaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
     load('content', loaders.content, want.content, built, warn),
     load('sim', loaders.sim, want.sim, built, warn),

@@ -1,7 +1,8 @@
 /**
  * The signatures dev switch (DESIGN A18.17.13, docs/signatures/PLAN.md section 6): `?dev=1&sig=<drop>` runs the
  * whole app, every screen and battle, on `contentFor({ signatures: <drop> })`, so the tracks and the owner can watch a
- * drop before it ships. Dev only: without `dev=1` the flag is ignored, so no production URL ever plays a drop early.
+ * drop before it ships. Dev only: a dev build (the Vite dev server, `tools/art/serveTree.mjs`) honours it with
+ * `dev=1`; a production build ignores it and never bundles a drop's content.
  *
  * A preview never touches the player's own progress. Its save, replays, event log and open-match record live under
  * keys of their own (`ageborn.sig<drop>/` before the usual key), and its save starts as a copy of the player's, so
@@ -12,8 +13,12 @@
 /** The URL flag (with `dev=1`). */
 export const SIG_PARAM = 'sig';
 
-/** The signature drop a URL asks for: `?dev=1&sig=1` is drop 1; anything else (no `dev=1`, no number) is 0. */
-export function signatureDropFromUrl(search: string): number {
+/**
+ * The signature drop a URL asks for: `?dev=1&sig=1` is drop 1; anything else (no `dev=1`, no number) is 0, and so is
+ * every URL in a production build (the preview is dev only, so its content never enters the production bundle).
+ */
+export function signatureDropFromUrl(search: string, dev: boolean = import.meta.env.DEV): number {
+  if (!dev) return 0;
   const q = new URLSearchParams(search);
   if (q.get('dev') !== '1') return 0;
   const v = q.get(SIG_PARAM);
