@@ -12,7 +12,8 @@
   roll-out (bd56e0a), the forts' game-scale pass (2db0c40), the four other scenes' second pass (9546867, c410b12,
   2bbff6a), the Basalt Moon's mesas (a866e59), the report (8ce56ac); after the orchestrator's OK of the two shared-tool
   diffs and the strings: the two strings in their own commit (9d4119d), the merge of `main-ipy06f` 98481c4 (61070f1),
-  then the six skins' collapse kits, the `glass_shard` fix and the one thumbnail atlas rebuild (the last commit). The evidence (before 19bc466 vs after c410b12 / a866e59) and the
+  then the six skins' collapse kits, the `glass_shard` fix and the one thumbnail atlas rebuild (2df850e); the final
+  checks in the last commit. The evidence (before 19bc466 vs after c410b12 / a866e59) and the
   scores are below.
 - **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `base_cosmic.py`,
   `turrets_future.py` (`hover_pad_wd`), `turrets_cosmic.py` (`pad_wd`), `forts_future.py`, `forts_cosmic.py`,
@@ -355,7 +356,8 @@ batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, thr
 | Report | 8ce56ac | the evidence and the scores |
 | Strings | 9d4119d | "Basalt Moon" and the Void Rampart's first sentence (`docs/requests/world-d-strings.md`) |
 | Merge | 61070f1 | `main-ipy06f` 98481c4 (with 8ce56ac, HD's final wiring) into `world-d`, before the kits and the atlas |
-| Kits and thumbnails | this commit | `WD_KIT_KINDS`, the `glass_shard` fix, the six collapse kits, the atlas rebuilt once on the merged tree |
+| Kits and thumbnails | 2df850e | `WD_KIT_KINDS`, the `glass_shard` fix, the six collapse kits, the atlas rebuilt once on the merged tree |
+| Report | this commit | the final checks on the merged tree: `tests/integrity`, `src/visuals/test`, the Customize screen and i18n tests (67 files, 4058 tests), typecheck and lint, all green; `worldHdSheets.gen.ts` unchanged |
 
 Every commit ran `tests/integrity` and `src/visuals/test` (62 files), `npm run typecheck` and `npm run lint`, all
 green, through `S/bin/heavy.sh WORLD-D`.
