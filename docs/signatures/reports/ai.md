@@ -5,6 +5,11 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~21:00 UTC: **preview with SIG-CONTENT's regenerated matrix** (`sig-content` 2e10a86 on this tree: a
+  no-ref merge-tree in `S/sig-ai/snap-cx`). Every drop-1 check passes with no AI change: fuzz 30: 0 rejected, 0 over
+  the cap; the clone test green; tier ordering X beats I 99-1, VII beats III 88-12 (n = 100); `value.legion` 52%, 14
+  draws (n = 100); GATES' smoke rows all pass, `raider_rush` now 0.0% (table below). Next: the full re-run once
+  `main-ipy06f` has the matrix.
 - 2026-12-15 ~20:45 UTC: **re-verified on the real tree** (`main-ipy06f` 98481c4: SIM M2 and M3, GATES' tools, this
   track's 00cd9dc; drop-1 matrix still the pre-M3 d8ba62e). The live regression keeps every hash; live fuzz 60: 0
   rejected; drop-1 fuzz 200: 24,396 commands, 0 rejected, 0 over the cap; the clone test green; drop-1 tier ordering
@@ -121,13 +126,16 @@ vs the tier VII Balanced bot at L7, the pre-regeneration drop-1 matrix): `raider
 `--formats short,standard`, n = 40 per row, vs the tier VII Balanced bot at L7, the pre-regeneration drop-1 matrix
 d8ba62e; report `reports/sigai/g5-smoke/exploits.md` in the worktree, not committed):
 
-| Proxy | Gate (proxy wins) | Short War | Standard War |
-|---|---|---|---|
-| `raider_rush` (only raiders, Charge) | ≤ 25% | 10.0% [4.0, 23.1] | 2.5% [0.4, 12.9] |
-| `mono_momentum` (chargers only) | ≤ 35% | 0.0% [0.0, 8.8] | 2.5% [0.4, 12.9] |
-| `mono_legion` (every Bronze train a Legion) | ≤ 35% | 0.0% [0.0, 8.8] | 7.5% [2.6, 19.9] |
+| Proxy | Gate (proxy wins) | Short War | Standard War | Short, new matrix | Standard, new matrix |
+|---|---|---|---|---|---|
+| `raider_rush` (only raiders, Charge) | ≤ 25% | 10.0% [4.0, 23.1] | 2.5% [0.4, 12.9] | 0.0% [0.0, 8.8] | 0.0% [0.0, 8.8] |
+| `mono_momentum` (chargers only) | ≤ 35% | 0.0% [0.0, 8.8] | 2.5% [0.4, 12.9] | 0.0% [0.0, 8.8] | 0.0% [0.0, 8.8] |
+| `mono_legion` (every Bronze train a Legion) | ≤ 35% | 0.0% [0.0, 8.8] | 7.5% [2.6, 19.9] | 5.0% [1.4, 16.5] | 12.5% [5.5, 26.1] |
 
-Matches that crashed: 0 of 240.
+Matches that crashed: 0 of 240 in each run. "New matrix": the preview of 2026-12-15 20:58 with `sig-content` 2e10a86's
+`counters.sig1.json` (the duels on M1-M3: raiders now score low against the shooters they run past, so the bot's
+counter picks against a raid are shooters). In the same preview, the scripted mono-Legion in the Bronze one-age window
+wins 62.5% with the signature AI and 57.5% without (n = 40 each; it was 67.5% and 62.5% on the old matrix).
 
 ## Choices inside the brief (to fold into DESIGN at the lead's next pass)
 
