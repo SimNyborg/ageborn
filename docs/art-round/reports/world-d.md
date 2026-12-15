@@ -10,18 +10,19 @@
 
 - **Status:** every item of the brief installed and committed: milestone 1 (3d41b03, sent to the reviewer), the
   roll-out (bd56e0a), the forts' game-scale pass (2db0c40), the four other scenes' second pass (9546867, c410b12,
-  2bbff6a) and the Basalt Moon's mesas (a866e59). The evidence (before 19bc466 vs after c410b12 / a866e59) and the
-  scores are below. Open: the two shared-tool diffs (next point); with them, the skins' collapse kits (five: Midnight
-  Neon's kit cannot re-render, see the skins) and the one thumbnail atlas rebuild.
+  2bbff6a), the Basalt Moon's mesas (a866e59), the report (8ce56ac); after the orchestrator's OK of the two shared-tool
+  diffs and the strings: the two strings in their own commit (9d4119d), the merge of `main-ipy06f` 98481c4 (61070f1),
+  then the six skins' collapse kits, the `glass_shard` fix and the one thumbnail atlas rebuild (the last commit). The evidence (before 19bc466 vs after c410b12 / a866e59) and the
+  scores are below.
 - **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `base_cosmic.py`,
   `turrets_future.py` (`hover_pad_wd`), `turrets_cosmic.py` (`pad_wd`), `forts_future.py`, `forts_cosmic.py`,
   `base_skins_future.py`, `base_skins_cosmic.py`, `scenes/future.py` (Spire City re-composed), `scenes/cosmic.py`
   (the Basalt Moon in place of the crystal field); each opted-in item's design note sits above its build.
-- **Waiting for the orchestrator:** two shared-tool diffs with their proofs: `WD_KIT_KINDS` in `base_collapse.py`
-  (`S/world-d/diffs/wd_kit_kinds.diff`, `.proof.txt`; without it the six skins keep their shipped collapse kits) and
-  `base_thumbs.py` skipping the skins' HD sheets (`S/world-d/diffs/base_thumbs_hd.diff`, `.proof.txt`; without it the
-  thumbnail atlas cannot be rebuilt: it would list 48 models in 132 KB). `docs/requests/world-d-strings.md`: two
-  strings that no longer match the art.
+- **Shared tools (the orchestrator's OK, 2026-12-15):** `base_collapse.py`: `WD_KIT_KINDS` (the Future and Cosmic
+  skins' kits' material kinds, as WB/WC) and the Bio-Dome kit's shard renamed `dome_glass_shard` (it shadowed Midnight
+  Neon's `glass_shard`); `base_thumbs.py`: the skins' HD sheets are not models. Diffs and proofs in
+  `S/world-d/diffs/` (`wd_kit_kinds.diff` + `.proof.txt`, `wd_kit_kinds_final.diff`, `glass_shard_rename.proof.txt`,
+  `base_thumbs_hd.diff` + `.proof.txt`). `docs/requests/world-d-strings.md`: made, see its resolution.
 - **Tools (scratch, not committed):** `S/world-d/tools/`:
   - `wdrun.sh <name> ITEM...` snapshots `art/blender` (with `OVL="world/x.py=/abs/y.py"` overlays), renders with
     `wdb.py` (WORLD-C's `wcb.py`: look checks against the 19bc466 export, a failure per item in `batch.json`, never
@@ -280,6 +281,21 @@ skins' 100 KB):
 | Asteroid Citadel | five broad merlons with lit caps in place of nine small ones (beads); the facade's and the gatehouse's team a little larger (the skins' contract: see the Star Ark) | 0.357 / 2.69 / 0.350 / 0.015 (0.430 / 2.46 / 0.310 / 0.006) | 65.8 / 162.2 |
 | Solar Sail Ark | four large ports on the lower band and three smaller on the team band in place of rows of small ones; the mint strips dark vents; the engine ring and the ramp rails metal (they glowed mint) | 0.335 / 2.74 / 0.408 / 0.029 (0.384 / 2.63 / 0.361 / 0.012) | 93.5 / 240.4 |
 
+**The collapse kits** (run `kits2`, all six passed their look checks): each kit takes its skin's light structure
+(`look_world.opt_in`, highlight 1.6, as waves B and C's kits) with its material kinds from `WD_KIT_KINDS` (glass for
+the crystals and dome panes, ceramic for the white plating, metal for the trim and ribs, cloth for the sails, fur for
+the leaves; the rock, charcoal, dark hulls and the neon, nebula and lamp glows take none). Midnight Neon's kit could
+not render at all: `base_collapse.py` defined `glass_shard` twice and the Bio-Dome kit's later one (which needs
+`white_lt`) shadowed the one `kit_midnight_neon` calls. The Bio-Dome's is now `dome_glass_shard`; the five other kits
+re-render byte for byte with the rename (sheets and HD sheets; `S/world-d/diffs/glass_shard_rename.proof.txt`), and
+Midnight Neon's kit renders and is installed with its kinds, so all six skins' kits match their models.
+
+**The thumbnail atlas** (`public/art/bases/skins/thumbs.webp`, rebuilt once after the kits with `base_thumbs.py` and
+its one-line fix: the skins' HD sheets were listed as 24 more models, 48 cells in 132 KB): 24 cells in 66.8 KB (budget
+70). The six wave D cells show the new models on the new classic scenes (`S/world-d/boards/g2/thumbs_wd.png`). The
+WebP re-encode moves every other cell by 1.3-2.4 levels of mean absolute difference (mean 1.9), as any rebuild does;
+the orchestrator accepted that drift.
+
 The skins' contract (`cosmetics.bases.test.ts`) ties the skin models to their age's standard base: footprint and
 height band within 5%, and the body team share at crumble 0 and 3 at least the base's minus 3 points. Both bases moved
 (the Spire's team panels and the Star Ark's bands), so every skin was checked against the new bases
@@ -336,7 +352,10 @@ batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, thr
 | Forts at game scale | 2db0c40 | the Void Rampart's crowns, the Mech Bay's vault and crane, the Skyguard's dish |
 | Scenes, second pass | 9546867, c410b12, 2bbff6a | Skyway Metropolis, Ringed Giant, Terraformed Gardens, Nebula Shipyard (T-R3) |
 | The Basalt Moon's mesas | a866e59 | they read as ribbed tanks in the evidence; now tapered buttes |
-| Report | this commit | the evidence and the scores |
+| Report | 8ce56ac | the evidence and the scores |
+| Strings | 9d4119d | "Basalt Moon" and the Void Rampart's first sentence (`docs/requests/world-d-strings.md`) |
+| Merge | 61070f1 | `main-ipy06f` 98481c4 (with 8ce56ac, HD's final wiring) into `world-d`, before the kits and the atlas |
+| Kits and thumbnails | this commit | `WD_KIT_KINDS`, the `glass_shard` fix, the six collapse kits, the atlas rebuilt once on the merged tree |
 
 Every commit ran `tests/integrity` and `src/visuals/test` (62 files), `npm run typecheck` and `npm run lint`, all
 green, through `S/bin/heavy.sh WORLD-D`.
