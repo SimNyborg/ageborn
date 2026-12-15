@@ -5,14 +5,16 @@ Brief: `docs/signatures/ui-1.md` (and `jobs-2.md`, "SIG-AI, SIG-GATES and SIG-UI
 
 ## State (keep current)
 
-- **Task 1, the dev switch `?dev=1&sig=1`:** done (8b29dfd), dev-build only since 4e0485c (merged by the orchestrator
-  after its own build check).
-- **Task 2, the keyword chip:** built and unit-tested: the card detail, the Card Album (each troop's keyword and a
-  Keyword filter), the card tip, and the tray's long-press tip (`Tray.tsx`, the orchestrator's approval of 2026-12-15).
-- **Task 3, the card detail lines:** built and unit-tested (the signature block).
-- **Task 4, the Info preview:** built and unit-tested (the `signature` move, every family's beat, Reduce motion).
-- **Task 5, the captions:** built and unit-tested (five first-seen captions, wired in the battle).
-- **Screenshots:** see Evidence (each batch through `S/bin/capture.sh SIGU`).
+- **Task 1, the dev switch `?dev=1&sig=1`:** done (8b29dfd), dev-build only since 4e0485c (with the orchestrator for
+  its build check).
+- **Task 2, the keyword chip:** done (b11e964; neutral slate since 444f43f, the tray tip's wrap 19b4160): the card
+  detail, the Card Album (each troop's keyword and a Keyword filter), the card tip, and the tray's long-press tip
+  (`Tray.tsx`, the orchestrator's approval of 2026-12-15).
+- **Task 3, the card detail lines:** done (b11e964, the signature block).
+- **Task 4, the Info preview:** done (0fbb076: the `signature` move, every family's beat, Reduce motion).
+- **Task 5, the captions:** done (064c11c: five first-seen captions, wired in the battle).
+- **Merged:** main-ipy06f b6f4d52 (429eb71; `docs/decisions.md` joined by keeping both appended sections).
+- **Screenshots:** see Evidence (one batch through `S/bin/capture.sh SIGU`).
 
 ## Task 1: the dev switch
 
@@ -130,6 +132,19 @@ glance off; melee breaks it."). Triggers: `charged` on; `glanced` (cover, Shield
   match (the adaptive hints run only in matches 2-5); a tap on the bubble dismisses it; the event log records it.
 - Only drop-1 content can fire one: live content emits none of these events and has no aimed attack.
 - Tests: `src/tutorial/test/sigCaptions.test.ts`.
+
+## Checks (each through `S/bin/heavy.sh SIGU`)
+
+- **Before the merge** (064c11c): vitest on 22 files, 235 passed and 1 skipped (the new tests, the app's boot,
+  controller and battle screen, the showcase, the hints and the director, the integrity tests for strings, layers,
+  hard-coded strings and motion); tsc clean on both configs.
+- **After the merge** (429eb71 and the chip fixes): eslint clean on the 30 source files this track changed; vitest on
+  41 files, 575 passed and 1 skipped (the 22 again, the album, army, interactions and release screens, real meta, the
+  i18n and copy-review tests, the tutorial scripts, the modes and replays, the narration, the services, the HUD model,
+  the diorama and VIEW's signature staging); tsc clean on both configs.
+- **Live content unchanged** (tests): no chip, Forms chip, keyword line, Keyword filter or tray-tip row; the card
+  detail renders the live column exactly as before; no showcase plan gets a signature move and the stage builds no
+  overlay; no caption fires.
 
 ## Evidence
 
