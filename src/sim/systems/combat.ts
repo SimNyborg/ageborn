@@ -22,6 +22,7 @@ import { alive, findUnit, unitRules } from '../units';
 import { pickContacts, towerFire } from './forts';
 import { fireProjectile } from './projectiles';
 import { repickForImpact, targetInRange, targetValidForImpact, updateTarget } from './targeting';
+import { shellShut } from './testudo';
 
 export function combatSystem(ctx: Ctx): void {
   // A16.14.2: the fort contact set is re-picked every tick before any attack starts.
@@ -45,7 +46,8 @@ export function combatSystem(ctx: Ctx): void {
       if (stunned) continue;
       if (st.impactTick === 0) updateTarget(ctx, u, r, ai);
       const inRange = targetInRange(ctx, u, r, ai);
-      if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange) {
+      // The Legion's testudo (A18.17.6): a legionary starts no attack while its shell closes, stands closed or opens.
+      if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange && !shellShut(u)) {
         startAttack(ctx, u, r, ai, a, st);
       }
       if (ai === 0 && (inRange || st.impactTick !== 0)) engaged = true;

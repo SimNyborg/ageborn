@@ -2668,3 +2668,34 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - A stun or knockback that spoils the aim breaks the reticle at once.
 - **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
   with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
+
+## Signatures drop 1 (SIM-B): the testudo and squads of four (M3; 2026-12-15)
+
+Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; the full list is in
+`docs/signatures/reports/simb.md`. Choices inside DESIGN A18.17.6 (to fold into it at the lead's next DESIGN pass):
+
+- **The shell is each legionary's; the aim is the group's.** Linked legionaries (same card and side, centres within
+  `linkLu`, both alive and not stunned) chain along the file into a group. A shot aimed at any member marks the whole
+  group, so it closes together and shares its quiet timer; the other closing conditions and every open trigger are each
+  legionary's own. A front member in melee stays open while the members behind it close under the arrows.
+- **A 6-tick hold.** The rules move a shell on only after it has held its phase 6 ticks (item 45 5.6's static check:
+  a unit changes phase at most once per 6 ticks). Closing (8 ticks), opening (6) and the relock wait (40) are longer
+  already, so it only delays an open trigger in the first 6 ticks of closing or closed. A drop stays at once.
+- **Open triggers apply while closing too** (after the hold): the shell turns to opening, so the break plays, rather
+  than completing.
+- **"An enemy ground unit within 50 lu" counts troops**, not forts. A fort is "something in reach": attack 0 has a
+  target in range (a unit, a fort under the contact rule, the base) or a windup under way.
+- **Drops:** any stun, knockback, pull or drag, and a scaffold completing on top of a legionary (its push-out is a
+  knockback). Each restarts the relock wait, on an open legionary too: `relockMs` after the stun ends, or after the
+  displacement. After opening, the wait runs from the end of the opening phase.
+- **"Aimed at"** counts a unit's started windup and a unit's, turret's or field tower's projectile in flight whose
+  target is the legionary and whose shot the roof stops; a splash shot of 35 lu or less fired at it counts, and so does
+  a shot that Smoke Screen will make miss (it is visible).
+- **Damage:** the ×0.30 replaces all of step 4 (resists, Cover, the Shield Wall, guard auras, Plating, Skirmish) and
+  Mail and Hardened; the attacker's damage buff, the mark and the phase (steps 5-7) apply after it; at least 1 HP.
+- **Events and observation:** `testudo` on every phase change (a drop emits `open`); `formed` / `unformed` with kind
+  `testudo` for each shell, a run of linked legionaries closing or closed, front first (any change of members re-emits
+  `formed` with the whole shell); `glanced` with kind `testudo` and `by` the legionary itself; the observation's
+  `testudo` while not open and `formation: 'testudo'` while closing or closed.
+- **Order:** the phases run at the start of B3 step 15, before movement, so a new phase's pace applies on its tick.
+- **Squads of four** need no new sim code: training, pop, bounty, XP and the duel harness read the count (X0 M1).

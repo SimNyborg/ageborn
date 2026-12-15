@@ -44,6 +44,7 @@ import { chargePace, runUpStep } from '../signatures';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
 import { targetInRange } from './targeting';
+import { shellPace } from './testudo';
 
 interface Mover {
   u: UnitRt;
@@ -194,6 +195,8 @@ export function unitSpeed(ctx: Ctx, u: UnitRt, r: UnitRules): number {
   const snareBp = statusBp(u, 'snare');
   const slow = slowBp > snareBp ? slowBp : snareBp;
   if (slow > 0) v = Math.trunc((v * (BP - (slow > BP ? BP : slow))) / BP);
+  // The Legion's testudo (A18.17.6): half pace while the shell closes or stands closed, standing while it opens.
+  if (u.testudo !== undefined) v = shellPace(u, r, v);
   // Momentum (A18.17.3): a charging troop moves faster, after the caps and slows, like the forced march.
   if (u.runUp !== undefined) v = chargePace(ctx, u, r, v);
   if (ctx.s.phase === 'siege') {
