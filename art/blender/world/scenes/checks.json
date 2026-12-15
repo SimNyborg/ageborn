@@ -145,12 +145,12 @@
   "sizes": {
    "back.webp": 3842,
    "far.webp": 29900,
-   "layers.json": 1953,
-   "mid.webp": 45294,
+   "layers.json": 1952,
+   "mid.webp": 44402,
    "props.webp": 3552,
-   "thumb.webp": 4190
+   "thumb.webp": 4194
   },
-  "total": 88731
+  "total": 87842
  },
  "gunpowder.classic": {
   "rule": {

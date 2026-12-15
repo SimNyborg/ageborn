@@ -243,13 +243,15 @@ plate, the traps' signs):
   guideway's glow strip, the kiosks' and the ring crowns' glowing bands dark; Terraformed Gardens' and Ringed Giant's
   near banks broad swells at uneven spacing with a dip in place of fifteen equal lumps in a row; Nebula Shipyard's
   deck edge dark (it glowed).
-- **A second pass on two of them** (runs `sc5`, `sc6`; boards `S/world-d/boards/sc/sc5_skyway.png`,
+- **A second pass on three of them** (runs `sc5`, `sc6`, `sc7`; boards `S/world-d/boards/sc/sc5_skyway.png`,
   `sc6_ringed.png`): Skyway Metropolis's twelve main towers stood in an even row 140-150 lu apart, seven of them with
   a mint or magenta sign; they now stand in clusters of two and three with open sky between them, a lone tower and a
   tall landmark off-centre, at uneven depths, with skyways inside the clusters only and three signs in the age's mint
   (far strip 37.4 KB of 38). Ringed Giant's far strip had three identical winged solar masts: one stays, beside a low
   ground array of tilted panels and a relay dish on a lattice mast; its deck's two equal truss runs are of different
-  lengths and heights, and its six equal solar panels five of different widths and tilts with a gap.
+  lengths and heights, and its six equal solar panels five of different widths and tilts with a gap. Terraformed
+  Gardens (run `sc7`, `sc7_gardens.png`): of its three vertical farm towers of one build, the middle one is a stepped
+  terrace garden, and two of its seven broadleaf trees are cypresses.
 
 ## The six skins
 

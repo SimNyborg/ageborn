@@ -727,6 +727,28 @@ def _vertical_farm(pt, st, x, y, z, h, r, seed=0):
     return (x, y, z + h)
 
 
+def _terrace_garden(pt, st, x, y, z, h, steps, seed=0):
+    """A stepped terrace garden (world wave D, in place of a third vertical farm): white terraces that narrow as they
+    rise, each with a glazed band and its front edge brimming with greenery; lit windows at night."""
+    gw, gw2, gg = pt.g(TG["white"], outline=0.5), pt.g(TG["white_dk"], outline=0.4), pt.g(TG["glass_dk"], finish="gloss", outline=0.3)
+    gf, gf2 = pt.g(TG["leaf"], outline=0.4), pt.g(TG["leaf_lt"], outline=0.4)
+    rnd = random.Random(seed)
+    sh = h / steps
+    for k in range(steps):
+        w, d = 62 - k * 12, 26 - k * 3
+        z0 = z + k * sh
+        box(gw, (x, y, z0 + sh / 2), (w, d, sh / 2), p=6, cuts=2)
+        box(gg, (x, y - d - 0.2, z0 + sh * 0.45), (w * 0.84, 0.6, sh * 0.2), p=4, cuts=1)
+        box(gw2, (x, y, z0 + sh + 0.8), (w + 1.2, d + 1.2, 1.2), p=5, cuts=1)
+        n = max(3, int(w / 9))
+        for j in range(n):
+            kit.round_bush(gf if (j + k) % 2 else gf2, x - w + 4 + j * (2 * w - 8) / max(1, n - 1), y - d + 1.6,
+                           rnd.uniform(4.2, 5.8), seed=seed * 60 + k * 9 + j, z=z0 + sh + 1.4, flat=0.7)
+        if k % 2 == 0:
+            st.light((x + rnd.uniform(-w * 0.5, w * 0.5), y - d - 1, z0 + sh * 0.45), 3)
+    return (x, y, z + h)
+
+
 def tg_mid(st, P):
     pt = Parts()
     rnd = random.Random(167)
@@ -748,9 +770,10 @@ def tg_mid(st, P):
     for k in range(24):
         gwh.blob((rnd.uniform(-260, 1460), ly + rnd.uniform(-18, 10), 39.9), (rnd.uniform(8, 18), 1.0, 0.25), p=2.4, cuts=1)
     pt.g(TG["sand"], outline=0.0).blob((600, ly - 30, 38.2), (1100, 6, 1.0), p=6, cuts=1)
-    # 1. vertical farm towers (x -150, 300, 1180) and a low glass pavilion
+    # 1. two vertical farm towers (x -150, 1190), a stepped terrace garden between them (world wave D, T-R3: three
+    # farm towers of one build stood across the view) and a low glass pavilion
     _vertical_farm(pt, st, -150, 140, 40, 150, 26, seed=1)
-    _vertical_farm(pt, st, 330, 150, 40, 128, 22, seed=2)
+    _terrace_garden(pt, st, 330, 150, 40, 96, 4, seed=2)
     _vertical_farm(pt, st, 1190, 146, 40, 160, 26, seed=3)
     box(pt.g(TG["white"], outline=0.5), (760, 96, 46), (60, 16, 6), p=8, cuts=2)
     pt.g(TG["glass"], finish="gloss", outline=0.4).blob((760, 96, 52), (56, 14, 14), p=2.6, taper=(1.0, 0.7))
@@ -758,8 +781,10 @@ def tg_mid(st, P):
     # 2. trees, flower beds in soft rows, white lamps along the shore path, benches
     gt = pt.g(TG["trunk"], outline=0.4)
     gl, gl2 = pt.g(TG["leaf"], outline=0.5), pt.g(TG["leaf_dk"], outline=0.5)
-    for k, (x, h) in enumerate(((-260, 120), (60, 140), (180, 110), (520, 130), (900, 150), (1030, 116), (1340, 136))):
+    for k, (x, h) in enumerate(((-260, 120), (60, 140), (520, 130), (900, 150), (1340, 136))):
         kit.broadleaf(gl if k % 2 else gl2, gt, x, 104, h, h * 0.34, seed=80 + k, z=40)
+    for k, (x, h) in enumerate(((186, 96), (1036, 84))):            # two cypresses among the broadleaves (T-R3)
+        kit.cypress(gl2, gt, x, 102, h, 10, seed=90 + k, z=40)
     for k, (x0, x1, c) in enumerate(((-230, -60, TG["rose"]), (420, 600, TG["gold"]), (980, 1120, TG["rose"]), (1250, 1440, TG["gold"]))):
         gfl, gfl2 = pt.g(c, outline=0.0), pt.g(mixc(c, TG["leaf_dk"], 0.45), outline=0.0)
         for j in range(3):
