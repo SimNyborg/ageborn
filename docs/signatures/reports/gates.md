@@ -5,6 +5,10 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~20:25 UTC: merged `main-ipy06f` 98481c4 (SIM M2 and M3 inside); typecheck clean, the tools suite and
+  the integrity test green (28 files, 274 tests). The M1-era reports moved to `reports/sig1-m1/`. The batches that
+  need no matrix (duels, bench, the raid report, G6 per age) are queued in the quiet lock; the matrix batches (G1,
+  G5, G7) wait for CONTENT's regenerated matrix (SIG-CONTENT job 2, task 1).
 - 2026-12-15 ~20:10 UTC: the cheap part of the gate table is real (above): the static gates on the stale matrix,
   fresh duels and the G9 bench, now with time per unit-tick next to the gated ratio (the lead's proposal; +13.8% per
   unit-tick against +28.2% raw). G9's CPU profiles went to the lead (`S/sig-gates/prof/`). The match batches (G1,
