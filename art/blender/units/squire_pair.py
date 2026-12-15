@@ -28,6 +28,7 @@ Animation (ANIM_SPEC G1, appendix B for a sword: lunge thrust, overhead chop, ri
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -44,9 +45,11 @@ FEET = (104, 206)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 30)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-FRECKLE = "#C99A7C"
-HAIR = "#7B6150"
+# the head (Track FACES, item 55 T-R2): the Medieval youth (a small soft chin, a button nose, big bright eyes,
+# freckles) with jug ears that stick out under the too-big pot helmet: the green recruit, a lean build
+HEAD_TYPE = H.card("medieval", "youth", hair="mop", ears="big", mouth="smile", tone="porcelain")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#7B6150")
 STEEL = "#A7B0BB"
 STEEL_DK = "#5E6670"
 HOSE = "#6E6A5E"
@@ -64,7 +67,7 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 LOOK_RIM = MW.RIM_SOLDIER
-MATERIAL_KINDS = MW.kinds({SKIN: "skin", FRECKLE: "skin", HAIR: "fur", STEEL: "iron", STEEL_DK: "iron",
+MATERIAL_KINDS = MW.kinds({SKIN: "skin", HAIR: "fur", STEEL: "iron", STEEL_DK: "iron",
                            STEEL_HI: "iron", HOSE: "cloth", BOOT: "leather", LEATHER: "leather", WOOD: "wood",
                            WOOD_DK: "wood", PARCH: "cloth", IRON: "iron", "team": "cloth"})
 
@@ -139,21 +142,10 @@ def build(rig):
     g = Geo().blob((0.4, 0, 36.6), (9.6, 10.4, 3.4), p=2.4)
     rig.part("torso", g, team=True)
 
-    # head: round young face, freckles, a mop of hair under the helmet; no moustache
-    head = Geo().blob((2, 0, 47.6), (11.2, 10.6, 11.0), p=2.3)
-    head.blob((13.0, -0.6, 45.4), (2.8, 2.6, 2.6), p=2.0)  # small nose
-    hair = Geo().blob((-6.0, 0, 46.0), (5.4, 9.4, 6.4), p=2.2)
-    hair.blob((1.0, 0, 54.0), (11.4, 11.0, 5.4), p=2.2)
-    fc = K.face2(rig, [head, hair], SKIN, cx=11.6, cz=48.4, eye_dy=(-4.4, 4.2), eye_r=(4.1, 3.8, 4.8),
-                 pupil_r=(1.6, 2.5, 2.8), brow=HAIR, brow_angry=False, brow_w=0.8, mouth_dz=-6.6,
-                 mouth_x=12.2, eye_at=(13.4, 48.6), mark_r=4.3, mouth_shape="smile", mouth_w=5.0)
-    rig.part("head", head, SKIN)
-    rig.part("head", hair, HAIR, finish="hair")
-    g = Geo()   # freckles on the near cheek
-    for dx, dz in ((0.0, 0.0), (1.8, 0.8), (0.6, -1.6), (2.4, -1.0)):
-        c = fc.hit(11.0 + dx, 43.4 + dz)
-        fc.decal(g, c, F.ellipse(0, 0, 0.55, 0.55, 8), 0.3)
-    rig.part("head", g, FRECKLE, highlight=False, outline=0)
+    # head (heads.py): the youth under the pot helmet, his jug ears below its rim
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 47.6), r=(11.2, 10.6, 11.0), cx=11.6, cz=48.4,
+           nose=(13.0, -0.6, 45.4), eye_dy=(-4.4, 4.2), eye_r=(4.1, 3.8, 4.8), pupil_r=(1.6, 2.5, 2.8),
+           mouth_x=12.2, mouth_dz=-6.6, mouth_w=5.0, capped=True, ears_ok=True)
     g = Geo()   # fringe tufts under the helmet brim
     for x, y in ((8.0, -6.0), (4.0, -9.0), (-1.0, -10.4)):
         g.lathe([(2.0, 0), (0, 3.4)], (x, y, 53.0), (x + 1.2, y - 0.6, 49.6), segs=8)
@@ -184,6 +176,7 @@ def build(rig):
                                                       cz + 5.9 * math.sin(math.radians(a0 + 15 * k))) for k in range(7)])
     g = Geo().blob((bx, by - 1.8, bz), (2.6, 1.6, 2.6), p=2.2)
     rig.part("hand_l", g, IRON, finish="metal", outline=0.7)
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

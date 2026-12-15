@@ -26,6 +26,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -43,8 +44,11 @@ FEET = (130, 222)
 ANCHORS = {"head": (2, 68), "hitCenter": (0, 33)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-HAIR = "#3E2F26"
+# the head (Track FACES, item 55 T-R2): the Medieval elder sculpt as a veteran (a square jaw under a short grey
+# beard, a big hooked nose, heavy lids under bushy grey brows, crow's feet): the steady old pike, a stocky build
+HEAD_TYPE = H.card("medieval", "elder", jaw="square", beard="short", tone="tan", mouth="frown")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#3E2F26")
 STEEL = "#A7B0BB"
 SLATE = "#6B7682"
 WINE = "#8E2A4A"
@@ -159,16 +163,9 @@ def build(rig):
         rig.part(f"thigh_{s}", g, team=True)
         _slashes(rig, f"thigh_{s}", face, (0.8, y * 1.1 - 5.0, 17.4), 3.2, 4.0)
 
-    # head: big eyes, a short beard, the steel morion on its own joint (it rolls off in the death)
-    head = Geo().blob((2, 0, 48.6), (11.4, 10.8, 11.2), p=2.3)
-    head.blob((14.0, -0.6, 45.6), (3.2, 3.0, 3.1), p=2.0)
-    hair = Geo().blob((7.0, 0, 40.4), (7.8, 9.2, 4.6), p=2.2)
-    hair.blob((-5.5, 0, 46.0), (5.8, 9.8, 6.4), p=2.2)
-    hair.blob((1.0, 0, 55.0), (11.6, 11.2, 5.5), p=2.2)
-    K.face2(rig, [head, hair], SKIN, cx=12.0, cz=48.6, eye_r=(3.8, 3.5, 4.4), brow=HAIR,
-            mouth_dz=-7.0, mouth_x=13.0, eye_at=(13.8, 48.8), mark_r=4.1)
-    rig.part("head", head, SKIN)
-    rig.part("head", hair, HAIR, finish="hair")
+    # head (heads.py): the elder as a veteran; the steel morion on its own joint (it rolls off in the death)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.6), r=(11.4, 10.8, 11.2), cx=12.0, cz=48.6,
+           nose=(14.0, -0.6, 45.6), eye_r=(3.8, 3.5, 4.4), mouth_x=13.0, mouth_dz=-7.0, capped=True)
     rig.joint("helm", "head", MORION_C)
     _morion(rig, "helm")
     rig.secondary("plume", "helm", (-6.0, 0, 64.2), (-17.0, 0, 61.2), max_deg=14, gain=1.2)
@@ -227,6 +224,7 @@ def build(rig):
     g = MW.paw(pface, Geo(), K.scr(pface, (px0 - 6.0, PY - 0.7, hz - 6.2)), s=0.95)
     rig.part("pennon", g, PARCH, highlight=False, outline=0)
     rig.track("pikeTip", "hand_r", (hx + TIP, PY, hz))
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 
