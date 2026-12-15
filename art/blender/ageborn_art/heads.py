@@ -415,7 +415,7 @@ def _hair(s, f, capped):
         return out
     if h in ("crop", "mop", "fringe", "topknot", "ponytail", "wild", "curly", "bun", "long"):
         cap = Geo()
-        cap.blob((x0 - 0.5 * k, y0, z0 + 0.08 * rz), (rx + 0.45 * k, ry + 0.45 * k, rz + 0.4 * k), p=2.25)
+        cap.blob((x0 - 0.5 * k, y0, z0 + 0.08 * rz), (rx + 0.45 * k, ry + 0.45 * k, rz + 0.4 * k), p=2.25, cuts=12)
         # the hairline: high over the brow, steeply down the temple to a sideburn in front of the ear; the nape
         cap.clip((f.cx - 2.2 * k, 0, f.cz + 8.4 * k), (1.0, 0, -0.75))
         cap.clip((x0, 0, z0 - 0.62 * rz), (0, 0, -1.0))

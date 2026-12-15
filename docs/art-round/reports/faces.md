@@ -5,10 +5,19 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
 
 ## State (for a restart)
 
-- Task 1 (the head kit, the plan, the board): in progress. Kit `art/blender/ageborn_art/heads.py`; board tool
-  `S/faces/tools/head_board.py`; boards in `S/faces/boards/`.
-- Task 2 (the Medieval pilot): not started; waits for the orchestrator's OK on the board.
-- Tasks 3 and 4: not started.
+- Task 1 (the head kit, the plan, the board): done. Kit `art/blender/ageborn_art/heads.py`; board tool
+  `S/faces/tools/head_board.py`. Boards: `S/faces/boards/types_all_v7.png` (six ages x five sculpts: close-up, card
+  scale 3.2 px/lu, game scale 1.83 px/lu), `S/faces/boards/lineup_med_v3.png` (the 17 Medieval human cards before and
+  after, from preview renders, nothing installed), `S/faces/boards/before_portraits_all.png` (the problem). Sent to the
+  orchestrator; the pilot waits for its OK.
+- Task 2 (the Medieval pilot): all 17 Medieval human cards are converted in code (`units/<card>.py`: a `HEAD_TYPE`,
+  a `BUILD`, one `H.head` call, `H.apply_build` before the damage spots) and preview clean; not rendered or installed.
+- Tasks 3 and 4: not started. Stone's hand-built heads (the Bonker) will use the kit's sculpt and keep their own hair
+  and brows.
+- Tools in `S/faces/tools/`: `head_board.py`, `previews.sh` (preview strips of converted units), `lineup.py` (an age's
+  heads before over after at card and game scale), `compare_prev.py`, `sheet_heads.py`, `portrait_board.py`,
+  `faces_parity.py` (the clip contract of re-rendered sheets against a git ref, plus the damage bundle's drift),
+  `S/faces/faces-medieval.json` (the pilot's capture scenarios, stills of the W2 Medieval battles).
 
 ## 1. The problem (before)
 
