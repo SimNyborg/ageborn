@@ -2668,3 +2668,43 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - A stun or knockback that spoils the aim breaks the reticle at once.
 - **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
   with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
+
+## Signatures drop 1 (SIG-AI): the bots play and answer the signatures and formations (queue items 51 and 52; 2026-12-15)
+
+- **The release switch in the AI.** Every rule keys on drop-1 content fields (a card's signature facts in the book,
+  read from `cover`, `raider`, `hardened`, `testudo`, `firstHitBonus.runUpLu`, `shove`, `shatter`, `aim`, `coverPass`,
+  the siege range and `formation`), on the sim's drop-1 observation fields (`charging`, `formation`, `testudo`) or, for
+  content-wide styles, on `CardBook.sigActive` (`economy.formation.links` or a card with signature facts). No card id
+  appears in a rule. Proof: `src/ai/test/signatures.live.test.ts` replays 12 fixed matches and 6 fuzz cases on the
+  live content with the final state hash and command stream recorded before any rule (c05a3fd). No rule draws from
+  the bot's RNG; the new mistake kind sits last in the pick order.
+- **Siege range is read as data**: a first attack of at least 500 lu with a minimum range of at least 150 lu (A18.17.3's
+  560-600 and 150). No live card has one.
+- **A melee troop stops a raider** when its first attack reaches under 100 lu and it is no follower, air unit or fort
+  (the sim's `raidPassable`; a unit without an attack lets raiders through). Own forts that are built stop them too.
+- **Threats** (A18.17.11): a charging troop counts ×2 in the threat estimates that answer it (the pressure sum and the
+  counter sample), since the AI values units by card value, not by hit; the army totals (f_push, Hold, the push gate)
+  keep card values. A closing or closed testudo counts ×1.5 while every own ground troop within 300 lu of it fires
+  shots its shields stop. An unblocked raider in the bot's half counts in the pressure sum wherever it stands.
+- **Answering.** Formation breakers (first attack with splash, an arc or Shatter, a shove, or a dive) score ×1.25 in
+  their counter cell against an enemy seen in a link formation (tiers V+; the testudo has its own answers). The raid
+  guard (III+): while raiders are scouted (Scouted list or lane) and no own melee troop stands 150 lu or more behind the
+  bot's front (300 lu or more out) or waits in the queue, the cheapest melee card (no raider, siege or Legendary) scores
+  +6,000. Raiders score +3,000 against an all-ranged army (two or more enemy ground troops, none melee, no fort) or a held
+  line with no melee troop (III+); an empty lane does not count, so bots do not open with raids. Against a scouted
+  Legion (V+: on the lane; VII+: also remembered or on the Scouted list) a turret its shields do not stop scores ×1.5 in
+  the turret choice; a closing or closed legionary counts ×1.2 in a power's value; in the push gate an enemy turret the
+  shields of the bot's leading legionary stop counts 150. The mistake "builds an arrow turret against a scouted Legion"
+  offers the stopped turret when the bot picked the one that answers.
+- **Building.** Cover first (III+): in a banked wave (the push gate failed and the bank lifts the army over it), while
+  no own Cover troop is out in the bot's half or queued, the Cover card's score is raised just above the best shooter's.
+  Pairs (V+): a formation card trained in a banked wave gives its partner roles +5,000 for 8 s (Cover: Cover or Reach;
+  Shove: Reach; charger: charger; beast: beast). Form up (V+): a passed push gate keeps the Hold for at most 8 s while
+  the troops at the flag could form a Shield Wall, a Phalanx or a Pack and stand in none, or while held chargers lack a
+  lane clear for their run-up plus their reach (+30 lu); VII+ also wait for an own War Cry at the flag that will be ready
+  within 4 s. The cry is no observation field: the bot estimates it from the lane (a crier cries when an enemy is within
+  its reach + 40 lu and its period has passed).
+- **Generals** (drop-1 content only): Kettle raiders +1,500 and chargers +2,000 (with his Infantry bias the raider gets
+  +4,000 in all, kept modest for new players, A18.17.12); Moss Cover +2,500 and shooters +1,000; Ledger Hardened +2,500;
+  Boomsworth siege range +2,500; Rook Shatter +3,000 against scouted Cover, testudo or Hardened, braced troops +3,000
+  against scouted chargers; Tempest War Cries +2,500 and supports +1,000.

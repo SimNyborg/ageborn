@@ -31,10 +31,10 @@ Every rule keys on content fields that live content does not carry (`cover`, `ra
 | 0 | Live regression recorded first | done | d470990 |
 | 1 | Book (`book.ts`): signature facts per card, shot facts and the coverage rule, melee/braced/diver/breaker flags | done | a1ce1fb |
 | 2 | Threats (`estimate.ts`): raiders as base threats, charging ×2, closed testudo ×1.5 vs ranged-only answers | done | a1ce1fb |
-| 3 | Answering: breakers ×1.25 vs formations (done); raid guard; turret vs Legion +50%; closed legionary ×1.2 in powers | in progress | |
-| 4 | Building: Cover first, pairs, hold to form up, release chargers, push gate with a leading legionary | in progress | |
-| 5 | Tiers: columns (done); the arrow-turret mistake; VII+ War Cry timing | in progress | |
-| 6 | Generals: signature styles | in progress | |
+| 3 | Answering: breakers ×1.25 vs formations; raid guard and raids into all-ranged armies; turret vs Legion +50%; closed legionary ×1.2 in powers | built (raider match tests after SIM M2, Legion after M3) | see below |
+| 4 | Building: Cover first, pairs, hold to form up, release chargers, push gate with a leading legionary | built | see below |
+| 5 | Tiers: the columns; the arrow-turret mistake; VII+ War Cry timing | built | see below |
+| 6 | Generals: signature styles | built | see below |
 
 ## What was built (for the other tracks)
 
@@ -54,6 +54,15 @@ Every rule keys on content fields that live content does not carry (`cover`, `ra
   against formed samples (capped at 1).
 - **`view.ts`**: `SeenUnit.charging`, `.formation`, `.testudo`.
 - **`tiers.ts`**: `sigCoverFirst` (III+), `sigFormations` and `sigLegion` (V+), `sigWarCry` (VII+).
+- **`signatures.ts`** (the brain's rules, tasks 3-6): `raidersScouted`, `isGuardCard`, `raidGuardMissing`, `raidOpen`;
+  `legionShields`, `turretAnswersShell`, `turretDefence` (the push gate's 300 per turret, 150 for a turret the shields
+  of the bot's leading legionary stop); `partnerRoles`, `atFlag`, `unformedAtFlag`, `heldChargers`; `isShooter`,
+  `coverOut`; `WarCryWatch` (fed by `BotMemory` on drop-1 content); `SigStyle`, `scoutedFamilies`, `sigStyleBonus`.
+- **`brain.ts`**: the train scores take the style (like a group bias), the bonuses (raid guard +6,000, raids +3,000,
+  pair partners +5,000) and the Cover-first order; the push gate's turret defence; the form-up and War Cry wait (at
+  most 8 s) before a Charge from Hold; the Legion turret bonus in `bestTurretCard` and the arrow-turret mistake.
+- **`scoring.ts`**: `PowerContext.shellBp` (×1.2 at V+) on a closing or closed legionary's power value.
+- **`mistakes.ts`**: `arrowTurretVsLegion`, last in the pick order. **`personalities.ts`**: `Personality.sigStyle`.
 
 ## Choices inside the brief (to fold into DESIGN at the lead's next pass)
 

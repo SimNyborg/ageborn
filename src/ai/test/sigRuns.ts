@@ -10,7 +10,7 @@
  * Test files may import the sim and content (they are exempt from the layer rules).
  */
 import type { AgeId, BotProfile, CardId, CompiledContent, FormatId, Loadout, MatchConfig, Side, SideConfig, TimedCommand } from '@/contracts';
-import { fnv1a32 } from '@/core';
+import { fnv1a32, pick, randInt, seedSfc32, type Sfc32State } from '@/core';
 import { createSim } from '@/sim';
 import { BALANCED_BRAIN_ID, botProfile, createBot, runHeadless, type HeadlessResult } from '@/ai';
 import { baselineLoadout } from './helpers';
@@ -107,3 +107,105 @@ export const LIVE_CASES: readonly FixedCase[] = [
   { name: 'standard rook IX vs warden X', format: 'standard', seed: 111, generals: ['rook', 'warden'], tiers: [9, 10], level: 7, plans: 'general' },
   { name: 'standard echo VII vs echo V', format: 'standard', seed: 112, generals: ['echo', 'echo'], tiers: [7, 5], level: 1, plans: 'baseline' },
 ];
+
+// ---------------------------------------------------------------------------------------------
+// Drop-1 runs (docs/signatures/ai-1.md "Checks")
+
+const FUZZ_GENERALS = ['pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'twins', 'rook', 'tempest', 'warden', 'echo'];
+/** The drop-1 ages (Short War) and their one- and two-age windows, plus a Standard War past them. */
+const FUZZ_FORMATS: FormatId[] = ['short', 'short', 'w1.stone', 'w1.bronze', 'w1.medieval', 'w2.stone', 'w2.bronze', 'standard'];
+const FUZZ_MODIFIERS = ['gold_rush', 'glass_armies', 'power_hour', 'fast_forward', 'heavy_metal', 'sudden_siege'];
+
+function ageIds(c: CompiledContent): AgeId[] {
+  return (Object.keys(c.ages) as AgeId[]).sort((a, b) => c.ages[a].index - c.ages[b].index);
+}
+
+/**
+ * A random plan on a content object: five troops per age (at most one Legendary; held-back cards such as the
+ * Legion included, so every drop-1 card is exercised), one or two turrets, powers per slot; sometimes a gap.
+ */
+function randomPlanOn(c: CompiledContent, rng: Sfc32State): Record<AgeId, Loadout> {
+  const out = {} as Record<AgeId, Loadout>;
+  for (const age of ageIds(c)) {
+    const pool = Object.values(c.units).filter((u) => u.age === age && !u.hidden && !u.fort && !u.levy && !u.summon);
+    const units: (string | null)[] = [];
+    let legendary = false;
+    while (units.length < 5 && pool.length > 0) {
+      const u = pool.splice(randInt(rng, pool.length), 1)[0];
+      if (!u || (u.rarity === 'legendary' && legendary)) continue;
+      legendary ||= u.rarity === 'legendary';
+      units.push(u.id);
+    }
+    while (units.length < 5) units.push(null);
+    if (randInt(rng, 4) === 0) units[randInt(rng, 5)] = null;
+    const turrets = Object.values(c.turrets).filter((t) => t.age === age);
+    const t1 = turrets.splice(randInt(rng, turrets.length), 1)[0];
+    const t2 = randInt(rng, 5) === 0 ? null : turrets[randInt(rng, turrets.length)];
+    const powers = Object.values(c.powers).filter((p) => p.age === age);
+    const slot = (s: 'home' | 'field'): string | null => (randInt(rng, 6) === 0 ? null : pick(rng, powers.filter((p) => p.slot === s)).id);
+    out[age] = { units, turrets: [t1?.id ?? null, t2?.id ?? null], powers: { home: slot('home'), field: slot('field') } };
+  }
+  return out;
+}
+
+export interface SigFuzzCase {
+  cfg: MatchConfig;
+  generals: [string, string];
+  tiers: [number, number];
+  bonus: [number, number];
+}
+
+/** A random but reproducible match on a content object (drop 1 by default): Generals, tiers 0-X, plans, levels, formats, modifiers. */
+export function sigFuzzCase(c: CompiledContent, i: number): SigFuzzCase {
+  const rng = seedSfc32(`ai-sig-fuzz:${i}`);
+  const generals = [pick(rng, FUZZ_GENERALS), pick(rng, FUZZ_GENERALS)] as [string, string];
+  const sides = generals.map((g) => {
+    const own = generalPlan(c, g);
+    const plan = own && randInt(rng, 2) === 0 ? own : randomPlanOn(c, rng);
+    const base = botSide(c, 1, plan);
+    for (const id of Object.keys(base.levels)) base.levels[id] = 1 + randInt(rng, 10);
+    return base;
+  }) as [SideConfig, SideConfig];
+  const cfg: MatchConfig = {
+    seed: 50000 + i,
+    format: pick(rng, FUZZ_FORMATS),
+    content: c,
+    sides,
+    ...(randInt(rng, 3) === 0 ? { modifiers: [pick(rng, FUZZ_MODIFIERS)] } : {}),
+  };
+  return { cfg, generals, tiers: [randInt(rng, 11), randInt(rng, 11)], bonus: [randInt(rng, 3) === 0 ? 2000 : 0, 0] };
+}
+
+/**
+ * The tier's action cap (A7.3 "Max actions / 10 s") over a side's stamped commands: no 10 s window (200 ticks)
+ * holds more. Returns the worst window's count.
+ */
+export function worstWindow(commands: readonly TimedCommand[], side: Side): number {
+  const ticks = commands.filter((c) => c.side === side).map((c) => c.tick).sort((a, b) => a - b);
+  let worst = 0;
+  let lo = 0;
+  for (let hi = 0; hi < ticks.length; hi += 1) {
+    while ((ticks[hi] as number) - (ticks[lo] as number) >= 200) lo += 1;
+    worst = Math.max(worst, hi - lo + 1);
+  }
+  return worst;
+}
+
+/** Tier A vs tier B, the Balanced brain on the baseline plan, mirrored seeds, on a content object and format. */
+export function tierMatchesOn(c: CompiledContent, tierA: number, tierB: number, n: number, format: FormatId): { winsA: number; winsB: number; draws: number; rateBp: number; rejected: number } {
+  let winsA = 0;
+  let winsB = 0;
+  let draws = 0;
+  let rejected = 0;
+  for (let i = 0; i < n; i += 1) {
+    const aSide = (i % 2) as Side;
+    const k: FixedCase = { name: '', format, seed: 7000 + Math.floor(i / 2), generals: [BALANCED_BRAIN_ID, BALANCED_BRAIN_ID], tiers: aSide === 0 ? [tierA, tierB] : [tierB, tierA], level: 1, plans: 'baseline' };
+    const r = playBots(fixedConfig(c, k), fixedProfiles(c, k));
+    rejected += r.rejected.length;
+    const w = r.outcome?.winner;
+    if (w === aSide) winsA += 1;
+    else if (w === null || w === undefined) draws += 1;
+    else winsB += 1;
+  }
+  return { winsA, winsB, draws, rateBp: Math.floor((winsA * 10000) / n), rejected };
+}
