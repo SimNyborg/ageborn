@@ -1,8 +1,14 @@
 # Track SIG-CONTENT report: drop 1's content behind its release switch (queue items 51 and 52)
 
-Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). Brief: `docs/signatures/content-1.md`.
+Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). Briefs: `docs/signatures/content-1.md`
+(job 1), `docs/signatures/content-2.md` (job 2, from `main-ipy06f` 98481c4 with SIM M2 and M3).
 
 ## Status (kept current; newest first)
+
+- 2026-12-15 ~21:00 UTC: **job 2, task 2 under way**: the named counters checked on the new matrix (below); the G2
+  scenarios of the 22 pairs duels cannot show wait for the quiet lock. **Task 3** (the lazy drops entry) is built and
+  waits for its checks (tsc, eslint, vitest, the production builds) in the heavy queue.
+- 2026-12-15 20:33 UTC: **job 2, task 1 done** (2e10a86): the drop-1 matrix regenerated on SIM M1, M2 and M3.
 
 - 2026-12-08 ~21:45 UTC: **C5 done**: `generated/counters.sig1.json` (12,880 pairs in 136 s through
   `S/bin/quiet.sh`), registered for `contentFor({ signatures: 1 })`; input hash `sig1-2a90d572`. The raider hold-back is
@@ -16,6 +22,93 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 - 2026-12-08 ~21:15 UTC: **C1 done** (4697ad7): the switch (`contentFor`), the empty drop-1 overlay, the live-hash
   tests.
 
+## Job 2 (2026-12-15): the matrix after M2 and M3, the rows checked, a lazy drops entry
+
+| # | Task | State | Commit |
+|---|---|---|---|
+| 1 | Regenerate `counters.sig1.json` on the merged tree (SIM M1, M2, M3 and the lead's "a shove spoils a braced windup") | done | 2e10a86 |
+| 2 | Check every row's `signature.counters` against the new matrix and the G2 scenarios | under way | - |
+| 3 | `src/content/drops.ts`, a lazy entry for the drops; the boot content chunk without drop data | built, checks queued | - |
+
+### Task 1: the drop-1 matrix after M1, M2 and M3
+
+- Run 2026-12-15 20:25-20:28 UTC through `S/bin/quiet.sh SIGC 15 "counters sig1 ..."`: 12,880 pairs in 183 s (the
+  machine was loaded). Log: `S/sig-content/job2/counters-sig1.log`; the old file: `S/sig-content/job2/counters.sig1.old.json`;
+  the moves: `S/sig-content/job2/moves.txt` (script `matrixmoves.mts` beside it).
+- **The input hash stays `sig1-2a90d572`.** The hash covers the drop's rows, economy, battle rules and `SIM_VERSION`; no
+  drop-1 row changed and `SIM_VERSION` is still 10.0.0, so the hash cannot tell this file from the pre-M1 one (GATES'
+  `matrixFreshness` reads both as fresh). Tell the files apart by commit: 2e10a86 is the first matrix on M1-M3.
+- 1,879 of the 12,880 pairs moved (159 of 161 cards have a moved pair). The live content (`7261ed9b`) and the live
+  matrix (`53203c9e`) are unchanged.
+- **The biggest moves** (the old file predates M1, so every drop-1 kind enters at once; M is the first card's score):
+  - **Raiders lose to everything they run past:** Scorpion vs Thracian Raider 8 → 62, Mangonel vs Brigand 11 → 61,
+    Cretan Archer vs Thracian Raider 32 → 80, Aulos Piper vs Thracian Raider 7 → 54; averages against their own age
+    Thracian Raider 64.7 → 44.5, Torch Runner 66.1 → 47.0, Brigand 62.3 → 46.6. A raider never targets ranked troops or
+    supports, and a duel has no base for it to raid, so they shoot it down unopposed. The G2 `raider` scenario, not the
+    matrix, judges a raider's counters; the AI's counter scores now read raiders as weak against shooters (SIG-AI).
+  - **Shove costs its user uptime:** Herbalist vs Bonker 12 → 100 and vs Hoplite 8 → 95, Friar vs Bonker 29 → 100,
+    Atlatl Thrower vs Bonker 31 → 67, Cretan Archer vs Hoplite 31 → 69, Yeoman Archer vs Bonker 42 → 82; Bonker 60.3 →
+    47.8 and Hoplite 59.9 → 55.2 against their ages. Every third swing pushes the target 20 lu out of reach: a shoved
+    shooter keeps shooting while the shover walks back in, and shoved healers spread out and out-heal it (trace:
+    `S/sig-content/job2/trace.mts`). A rule question for the lead (task 2).
+  - **Hardened pays off against small hits:** War Elephant 57.6 → 66.4 (vs Wooden Horse 39 → 75, vs Hoplite 66 → 83),
+    Woolly Rhino 58.6 → 65.2 (vs Torch Runner 44 → 67).
+  - **Momentum reaches the shooters:** Tuskback vs Atlatl Thrower 55 → 80, War Chariot vs Cretan Archer 64 → 87.
+  - **Beasts form a Pack among themselves** (three Sabertooths, a duel's eight Hunting Wolves, the Beast Caller's
+    pups): Hunting Wolves 53.4 → 59.0; Elk Chieftain vs Beast Caller 78 → 58; Sabertooth vs Bonker 37 → 56.
+  - **The Wooden Horse's riders are drop-1 Hoplites** (no first hit, the shove): Wooden Horse 60.9 → 57.2, Hydra vs it
+    46 → 67.
+  - **The Legion hardly moves** (58.7 against Bronze before and after; Javelineer vs Legion 28 → 27): its shell closes in
+    duels (38 glanced shots against Javelineers in one trace), but it already beat shooters at equal gold.
+
+### Task 2: the named counters on the new matrix
+
+G2 asks M[counter][card] ≥ 60 for every name in a card's `signature.counters`, or a passing scripted scenario where
+duels cannot show the counter (GATES' `tools/signatures/scenarios.ts`). On the matrix alone (script
+`S/sig-content/job2/matrixmoves.mts`, the G2 part):
+
+- **117 of the 171 named pairs score ≥ 60** (115 on the old file); 22 below 60 belong to a scenario (below); 32 below
+  60 have none; the War Hound's one pair is not judged (hidden).
+- **Broke with M1-M3 (≥ 60 before, below now):** Bonker vs Sabertooth 63 → 44 (three Sabertooths form a Pack, +15%
+  speed and attack speed, and the shove pushes them out of the Bonkers' reach) and Hoplite vs Amazon Rider 63 → 56
+  (the shove's lost uptime). Both are leap cards whose "Weak:" line names a shove card.
+- **Pass now:** Longbowman vs Brigand 22 → 64 (a raider cannot fight a shooter), Sabertooth vs Pebbler 58 → 71 (the
+  Pack), War Elephant vs Amazon Rider 49 → 63 and Woolly Rhino vs Hunting Wolves 56 → 66 (Hardened).
+- **Below 60 before and after, with no scenario** (30; the predecessor's preview listed them): duels start two
+  groups 300 lu apart at equal gold, so they cannot show
+  - a slow or chaff against a charger (the `square` scenario covers only a `line` counter): Bolas Thrower vs Tuskback
+    12, Tragic Chorus vs War Chariot 9, Rhodian Slingers vs War Chariot 21, Longbowman vs Destrier Knight 23, Hunting
+    Wolves vs Tuskback 32, Squires vs Destrier Knight 18;
+  - a shooter that wins from behind a front: Atlatl Thrower vs Pelt Rager 28 and vs Woolly Rhino 19, Pebbler vs Bonker
+    33, vs Cave Bear 25 and vs Hunting Wolves 27, Javelineer vs Hoplite 36, Longbowman vs Flailman 30, Crossbowman vs
+    Greatsword Knight 26 and vs Lindworm 40, Rhodian Slingers vs Phalangite 33; siege range against a troop that walks
+    inside 150 lu: Scorpion vs War Elephant 6, Mangonel vs Squires 33;
+  - a summoner that stays back: Greatsword Knight vs Kennel Master 8, Mangonel vs Kennel Master 27;
+  - a cheaper card against a Legendary or an Epic at equal gold: Spear Hunter vs Mammoth 29, Tuskback vs Mammoth 15,
+    Boulder Hurler vs Mammoth 47, Phalangite vs Bronze Colossus 46, Hoplite vs Wooden Horse 49, Hydra vs Rhodian
+    Slingers 44, Elk Chieftain vs Hunting Wolves 33;
+  - near misses: Pikeman vs Lindworm 58, Squires vs Warhammer Sergeant 58, Squires vs Pikeman 56.
+
+### Task 3: a lazy drops entry
+
+- **`src/content/drops.ts`** holds `contentFor`, `counterFileFor`, `applySignatures(raw, meta, drop)`,
+  `SIGNATURE_DROPS`, `LATEST_SIGNATURE_DROP`, `SIGNATURE_DROP_IDS`, `dropOverlays`, `ageFlavourKeyFor`, `albumFor`,
+  `albumNoFor`, `dropFlavourKeys` and `signatureStringKeys`, and imports the overlays (`drop1.ts`) and the matrices
+  (`counters.sig1.json`). `src/content/index.ts` neither imports nor re-exports it (its old exports of these names are
+  gone); `album.ts` and `raw/signatures/keys.ts` lost their drop helpers to it.
+- **`raw/signatures/index.ts`** keeps the switch and the mechanics with an explicit overlay list:
+  `applyOverlays(raw, meta, drop, overlays)` and `overlaysUpTo(drop, overlays)`, and the new `LIVE_OVERLAYS` (the
+  overlays the live game plays: none). The live content compiles from `LIVE_OVERLAYS`, so the content index reaches no
+  drop module at all. **At the switch-on** the lead sets `LIVE_SIGNATURE_DROP` 1 and `LIVE_OVERLAYS` `[drop1]` together
+  (a test fails while they disagree) and drops the `counters.sig1.json` import from `drops.ts` when that file becomes
+  `counters.json`.
+- **Every importer moved** to `@/content/drops` (an import line each): the app's preview loader (`src/app/sigPreview.ts`),
+  the signature dev page (`src/dev/sigfx/scenes.ts`, comment updated), `tools/counters.ts`, GATES' `tools/lib/signatures.ts`
+  and `tools/signatures/report.ts`, and the tests of AI, UI, VIEW, SIM, TEACH and GATES that compile drop 1.
+- **A test guards it** (`signatures.test.ts`): it walks the content index's static imports (Vite's raw import of the
+  sources) and fails if they reach `drops.ts`, a drop overlay beyond the live ones or a `counters.sig<n>.json`, and it
+  checks that `@/content` exports none of the drop entry points.
+
 ## Milestones
 
 | # | Item | State | Commit |
@@ -28,19 +121,23 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 
 ## How to use the switch (for GATES, AI, UI and VIEW)
 
-- `import { contentFor } from '@/content'`. `contentFor({ signatures: 0 })` is the live `content` (the same
-  object). `contentFor({ signatures: 1 })` is drop 1, compiled once on its first call and frozen. A drop that is not
-  defined throws.
-- `LIVE_SIGNATURE_DROP` (0 until the switch-on), `LATEST_SIGNATURE_DROP` (1) and `SIGNATURE_DROP_IDS` from `@/content`.
-- `applySignatures(raw, meta, drop)`: the patched raw and meta tables (copies; drop 0 returns the inputs), for tools
-  that compile their own content. `counterFileFor(drop)`: the drop's counter file (`generated/counters.sig<drop>.json`
-  once C5 writes it, else the live one).
-- `albumFor(drop)` / `albumNoFor(drop)` (`src/content/album.ts`): the Legion is No. 321. `ALBUM` / `ALBUM_NO` stay live.
-- `ageFlavourKeyFor(age, drop)`: the drop's lore line (drop 1: `age.bronze.sig.flavour`).
+Since job 2 (task 3) the drops are an entry of their own, `@/content/drops`; `@/content` holds only the live game.
+
+- `import { contentFor } from '@/content/drops'` (tools: `../src/content/drops`). `contentFor({ signatures: 0 })` is
+  the live `content` (the same object). `contentFor({ signatures: 1 })` is drop 1, compiled once on its first call and
+  frozen. A drop that is not defined throws.
+- `LIVE_SIGNATURE_DROP` (0 until the switch-on) from `@/content`; `LATEST_SIGNATURE_DROP` (1), `SIGNATURE_DROP_IDS`
+  and `SIGNATURE_DROPS` from `@/content/drops`.
+- From `@/content/drops`: `applySignatures(raw, meta, drop)`, the patched raw and meta tables (copies; drop 0 returns
+  the inputs), for tools that compile their own content; `counterFileFor(drop)`, the drop's counter file
+  (`generated/counters.sig<drop>.json`, else the live one); `albumFor(drop)` / `albumNoFor(drop)` (the Legion is No.
+  321; `ALBUM` / `ALBUM_NO` in `album.ts` stay live); `ageFlavourKeyFor(age, drop)` (drop 1:
+  `age.bronze.sig.flavour`); `signatureStringKeys(content, drop)`.
+- The overlay mechanics with an explicit list (`raw/signatures/index.ts`): `applyOverlays(raw, meta, drop, overlays)`,
+  `overlaysUpTo(drop, overlays)`, `patchUnit`, `LIVE_OVERLAYS`.
 - Keys (`@/content`): `kwNameKey(family)`, `kwRuleKey(family)`, `formationNameKey(kind)`, `formationRuleKey(kind)`,
   `FORMATIONS_OF_ROLE`, `formationsIn(content)` (the formations a content switches on: drop 1 has `testudo`,
-  `shieldWall`, `phalanx`, `wedge`, `pack`), `formationsOfRole(content, role)` (for the "Forms: ..." chip), and
-  `signatureStringKeys(content, drop)`.
+  `shieldWall`, `phalanx`, `wedge`, `pack`) and `formationsOfRole(content, role)` (for the "Forms: ..." chip).
 - **Strings (UI):** `card.<id>.strong` and `card.<id>.weak` are plain sentences **without** a "Strong:" / "Weak:" label;
   the screens add the label (from `ui.en.json`), so it can be styled and translated. `card.<id>.sig.desc` is the new card
   text of the 28 cards whose text changes (the card's `descKey` points at it in drop 1). Keyword names are at most
@@ -49,13 +146,16 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
   in `order.units`; Kettle's and Rook's War Plans name it, and the release gate refills their slot as for every held
   card (Javelineer, War Chariot). Tools that need it in a plan (GATES' `mono_legion`, `legion_screen`, `value.legion`)
   build their plans themselves; `released` is presentation and outside the hash.
-- Bundle note for UI: gate the `?dev=1&sig=1` path on `import.meta.env.DEV` so production tree-shakes `contentFor`, the
-  drop overlays and the drop's counter file.
+- Bundle note for UI: a module that imports `@/content/drops` puts the drops' data (the overlays and the 509 KB
+  matrix) into its own chunk, never into the boot content chunk; loaded through `import()` (as `buildServices` loads
+  `sigPreview.ts`), that chunk is lazy. So the `?dev=1&sig=1` preview can be opened on the live site at no boot cost
+  once the dev-build gate in `services.ts` goes (task 3's proof build).
 
 ## The overlay (`src/content/raw/signatures/`)
 
-- `index.ts`: `LIVE_SIGNATURE_DROP`, the types (`SignatureOverlay`, `UnitPatch`, `AttackPatch`, `DeepPatch`,
-  `MetaPatch`, `PlanSwap`), `SIGNATURE_DROPS`, `applySignatures`, `patchUnit`, `overlaysUpTo`.
+- `index.ts`: `LIVE_SIGNATURE_DROP`, `LIVE_OVERLAYS` (job 2), the types (`SignatureOverlay`, `UnitPatch`,
+  `AttackPatch`, `DeepPatch`, `MetaPatch`, `PlanSwap`), `applyOverlays`, `patchUnit`, `overlaysUpTo`. The list of every
+  drop (`SIGNATURE_DROPS`) and `applySignatures` live in `src/content/drops.ts` since job 2.
 - A unit patch is a shallow merge over the live row (an array field replaces the whole array; a field set to
   `undefined` is removed), then `attackPatches` merge into single attacks by index: a patch names only what the drop
   changes; every other number stays today's (a test proves it for every patched row).
@@ -201,7 +301,8 @@ its counters by display name, and chip names fit 12 characters.
   drop's matrix lags on purpose while the sim's drop-1 kinds land with `SIM_VERSION` unchanged.
 - Production builds tree-shake it (checked with `vite build`: no chunk holds `sig1-`), as long as only tests, tools
   and `import.meta.env.DEV`-gated code call `contentFor`; a production path or a dev page that calls it would put the
-  500 KB matrix into the boot-loaded content chunk.
+  500 KB matrix into the boot-loaded content chunk. (Job 2 task 3 ends that: the matrix now lives behind
+  `@/content/drops`, a lazy entry.)
 - **What it shows before SIM's kinds land (M1-M3):** the sim ignores the new fields today, so only the stat changes
   show. Average M against the card's own age, live → drop 1: Woolly Rhino 67.1 → 58.6 and War Elephant 65.9 → 57.2
   (cleave gone, Hardened not yet live), Flailman 59.5 → 52.6 (cleave gone, Shatter not yet), Scorpion 38.2 → 30.4 and
