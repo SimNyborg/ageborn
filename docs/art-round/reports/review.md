@@ -123,6 +123,9 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     can ship with the signature work inside, at b6f4d52** (0 S1, 0 S2, 4 nits). Item 3 waits for Track HD; its tools
     are ready: `bin/gen_scen_hd.py` -> `scen-hd.json`, `bin/rcap6.mjs` (`--extra worldhd=1`, `hdWait`),
     `bin/probe_hd.py` (adds `hdStats()` to the probe page), `bin/hdrules7.mjs`, `bin/ft7.mjs`.
+  - Cleaned at 12:47 (REVIEW was at its 1.5 GB): item 2's JPEG frames (the pair numbers are in `metrics/pair*.txt`,
+    the boards in `boards/pairs/`, the lossless PNG frames kept), `dist-after`, and job 5's raw frames
+    (`S/review/j5/frames`, boarded in `j5/boards-i3`; Track HD made its own 1x captures). Scratch now 769 MB.
   - Lessons: run each capture as its own `capture.sh` call behind a 1 s poll for free locks (`chain8.sh`), since
     others' quiet batches come back to back; and repeat a frame pair's live run before calling a difference real (the
     probe page's ambient phases follow the load order).
@@ -2244,4 +2247,25 @@ were not in my frame time runs); the sim's speed (SIG-SIMB's perf test owns it).
 
 ### 3. The world HD tier
 
-(waits for Track HD)
+(In progress.) Under review: Track HD's job (brief `docs/art-round/hd-1.md`, report `docs/art-round/reports/hd.md`
+at fa94bbf on `hd`): HD sheets for all 104 world items and the provider wiring, merged into main-ipy06f at b6f4d52
+behind `WORLD_HD_LIVE = false` (`?dev=1&worldhd=1` turns it on for a page); 121ae43 (decoration props ask for HD only
+outside Lite) and the final report are on `hd`, not yet in main-ipy06f.
+
+#### The sheets, my own check (no browser)
+
+`bin/hdsheets.py` (`metrics/hdsheets.txt`, `.json`) on every frame of all 104 items (8 bases, 24 base skins,
+48 turrets, 24 decorations): each HD frame untrimmed, halved by a premultiplied 2 x 2 box, against its 1x frame.
+
+| Measure | Result |
+|---|---|
+| Colour (mean \|RGB\| over pixels both draw at least half opaque; worst frame per item) | 2.0-5.0 levels on 102 items; Rail Depot's signal lamp 11.9 and Solar Sail Ark's blink 10.8 (both tiny accents, below) |
+| Silhouette (pixels whose opacity moves by more than half) | 0 on every frame of every item |
+| Halo (HD pixels at least a quarter opaque outside the 1x silhouette grown by one 1x pixel) | 0 on 103 items; 1 pixel on Event Horizon |
+| Outer ring tone (alpha-weighted luminance of the outermost ring; eight items: four bases, four turrets) | halved HD within -0.5 to +3.5 levels of the 1x ring. At full density the HD ring is 10-30 levels lighter than its own second ring: the render's own anti-aliasing, resolved at HD and averaged at 1x, not a matte (`bin/hdring.py`) |
+
+- The two outliers, at x8 over grey and dark (`boards/hd/sheet_rail_depot_signal.png`, `sheet_solar_sail_blink.png`):
+  **Rail Depot's signal lamp** is orange at 1x and coral red at HD (one palette entry of each sheet; about 8 x 8 px at
+  1x, its "on" frames only). Solar Sail Ark's blink is a few star dots, mint and white in both: no visible difference.
+- The anchors and feet are exactly twice the 1x numbers (`feetPx`, `anchor`, `sourceSize`), and the mounts are the
+  same lu values, so a turret sits where it sat.
