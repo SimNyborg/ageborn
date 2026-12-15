@@ -2914,6 +2914,16 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
 - **Reduce motion shows the pose and the chip only.** No run, shot, knockback or zoom: the charge pip and lean, the
   shield stance, the aim's line and reticle without the shot, the formation's band and glyph with its partners faded
   in place, the closed shell.
+- **The tray tip carries the keywords on its class line (the orchestrator's OK, 2026-12-15).** As chip rows they cost a
+  two-row card 54 px, and Hide Shield's tip rose 20 px above the screen at 844 × 340. Inline labels (a 16 px badge and
+  the name each, in the body colour, after "INFANTRY") cost one line at most. The card detail keeps the chips that
+  open the rule; the tray tip takes no input anyway.
+- **A tray tip never leaves the screen (the HUD guard, the orchestrator's OK).** `hud.css` caps the tip's height at the
+  room above its card (the HUD's height less half the tray, half the tallest card, the safe area, the 12 px gap, a
+  6 px margin and the tip's own padding); a taller tip, such as the longest live descriptions at 844 × 340, scrolls
+  inside itself, and a pinned tip takes the touch. Live tips that fit are unchanged.
+- **The prompt bubble balances its lines (the orchestrator's OK).** `text-wrap: balance` on `.ab-bubble`: the brief's
+  caption lines no longer end on a lone word; the hints and beats in the same bubble gain the same.
 - **The captions persist as hint counts.** A first-seen caption shows once per profile: its count lives in
   `SaveDoc.tutorial.hintsShown` under `sig.<family>` (no save change), merged with the director's counts at the end of
   a battle. Captions show in the battle's prompt bubble in every match (the adaptive hints run only in matches 2-5),

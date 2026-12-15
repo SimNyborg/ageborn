@@ -531,6 +531,8 @@
   font-size: clamp(16px, 2.2vw, 22px);
   line-height: 1.15;
   text-align: center;
+  /* two lines of about equal length, never a lone last word ("melee breaks / it."; SIG-UI request, approved) */
+  text-wrap: balance;
   box-shadow: 0 5px 0 var(--ui-ink, #1b1330), 0 10px 24px #0008;
   pointer-events: none;
   animation: ab-pop 260ms var(--ui-ease-back, ease-out), ab-bob 1.6s ease-in-out 260ms infinite;
