@@ -38,6 +38,7 @@ import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
+import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { loadBots } from './lib/modules';
@@ -88,23 +89,25 @@ Commands:
 
 Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a target fails),
 --workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
-over the compiled content, for data-only experiments). Unknown flags are refused.`;
+over the compiled content, for data-only experiments), --signatures n (balance, exploits, strength, forts, lbs,
+match: play signature drop n's content, DESIGN A18.17.13; workers inherit it through AGEBORN_SIGNATURES; the
+reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
 const COMMON_FLAGS = ['out', 'gate', 'workers'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck'],
-  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch'],
-  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch'],
-  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'tier', 'level', 'seed', 'raw', 'patch'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures'],
+  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures'],
+  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
+  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
   'replay-verify': [],
   csv: ['dir', 'raw', 'dry-run'],
-  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch'],
-  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay'],
+  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
+  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -127,12 +130,21 @@ function mode(a: Args): BalanceMode {
   return m;
 }
 
+/** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
+function outDir(a: Args): string {
+  return str(a, 'out', dropReportDir(REPORTS_DIR, signatureDrop()));
+}
+
+/**
+ * Writes the report and returns the exit code. A signature drop run's report names its drop and content hash
+ * (DESIGN A18.17.14: every report names its drop); a live run's report is written as it always was.
+ */
 function finish(report: Report, sections: string[], a: Args): number {
-  const out = str(a, 'out', REPORTS_DIR);
-  const files = writeReport(report, sections, out);
-  printChecks(report);
+  const named: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  const files = writeReport(named, sections, outDir(a));
+  printChecks(named);
   console.log(`report: ${files.md}`);
-  return exitCode(report.checks, bool(a, 'gate', true));
+  return exitCode(named.checks, bool(a, 'gate', true));
 }
 
 function parseSeat(spec: string): SeatSpec {
@@ -143,34 +155,36 @@ function parseSeat(spec: string): SeatSpec {
 }
 
 async function matchCommand(a: Args): Promise<number> {
+  // The signature drop's content (`--signatures`), else the live content; `--patch` on top.
+  const game = patchedGameContent();
   const format = str(a, 'format', 'full') as FormatId;
   const seed = int(a, 'seed', 1);
   const level = int(a, 'level', 7);
   const seats: [SeatSpec, SeatSpec] = [parseSeat(str(a, 'p0', `bot:${BALANCED_GENERAL}:5`)), parseSeat(str(a, 'p1', `bot:${BALANCED_GENERAL}:5`))];
   const bots = await loadBots();
-  const planOf = (s: SeatSpec) => (s.kind === 'proxy' ? STRATEGIES[s.proxy].plan(content) : baselinePlan(content));
+  const planOf = (s: SeatSpec) => (s.kind === 'proxy' ? STRATEGIES[s.proxy].plan(game) : baselinePlan(game));
   const sim = createSim({
     seed,
     format,
-    content,
+    content: game,
     sides: [
-      sideConfig(content, planOf(seats[0]), { level, label: seatLabel(seats[0]), isBot: seats[0].kind === 'bot' }),
-      sideConfig(content, planOf(seats[1]), { level, label: seatLabel(seats[1]), isBot: seats[1].kind === 'bot' }),
+      sideConfig(game, planOf(seats[0]), { level, label: seatLabel(seats[0]), isBot: seats[0].kind === 'bot' }),
+      sideConfig(game, planOf(seats[1]), { level, label: seatLabel(seats[1]), isBot: seats[1].kind === 'bot' }),
     ],
   });
   const ctl = (side: Side) => {
     const s = seats[side];
-    return s.kind === 'proxy' ? createProxy(s.proxy as ProxyId, content, side, seed, format) : bots.create(content, { generalId: s.generalId, tier: s.tier, side, seed, format });
+    return s.kind === 'proxy' ? createProxy(s.proxy as ProxyId, game, side, seed, format) : bots.create(game, { generalId: s.generalId, tier: s.tier, side, seed, format });
   };
   const match = new HeadlessMatch(sim, [
     { side: 0, controller: ctl(0) },
     { side: 1, controller: ctl(1) },
   ]);
-  const tally = new MatchTally(content);
+  const tally = new MatchTally(game);
   const started = performance.now();
-  const outcome = match.run({ maxTicks: matchTickCap(content, format), onEvents: (ev) => tally.push(ev) });
+  const outcome = match.run({ maxTicks: matchTickCap(game, format), onEvents: (ev) => tally.push(ev) });
   const m = tally.summary({ seed, format, outcome, ticks: sim.state.tick, hash: sim.hash() });
-  console.log(`${seatLabel(seats[0])} vs ${seatLabel(seats[1])}, ${format}, seed ${seed}, bots from ${bots.source}${bots.reason ? ` (${bots.reason})` : ''}`);
+  console.log(`${seatLabel(seats[0])} vs ${seatLabel(seats[1])}, ${format}, seed ${seed}, bots from ${bots.source}${bots.reason ? ` (${bots.reason})` : ''}${isDropRun() ? `; signatures drop ${signatureDrop()}, content ${game.hash}` : ''}`);
   console.log(`result: ${m.winner === null ? 'draw' : `side ${m.winner} wins`} by ${m.reason} at ${fmtClock(m.ticks / 20)}; base HP ${m.baseHpBp.map((b) => `${b / 100}%`).join(' / ')}; hash ${m.hash}`);
   m.sides.forEach((s, i) => {
     const kills = Object.entries(s.kills)
@@ -198,6 +212,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   // `--patch <file>`: a JSON content override for data-only experiments (B12, A16.4); workers inherit it.
   const patch = str(a, 'patch', '');
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
+  // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
+  if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
   switch (command) {
     case 'balance': {
       const d = balanceDefaults(mode(a));
@@ -220,7 +236,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         workers,
         onProgress: progressPrinter('balance'),
       }, patchedGameContent());
-      writeCardsCsv(report, str(a, 'out', REPORTS_DIR));
+      writeCardsCsv(report, outDir(a));
       return finish(report, balanceSections(report), a);
     }
     case 'exploits': {

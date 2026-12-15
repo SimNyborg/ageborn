@@ -34,4 +34,7 @@ Full detail, numbers and the motion catalogue: `docs/ui-plan.md` (Part 1 rules U
 21. Haptics on Android by tier (tick 8, thump 18, heavy), at most one per 100 ms, behind the Vibration setting.
 22. Reduce motion replaces, never deletes: fades and glows instead of movement, counters and pre-signals kept, at most 3 flashes per second in any mode.
 
+**Taste (owner item 55)**
+23. No web defaults (`docs/research/ai-tells.md` UI-1 to UI-11): the game's own fonts ship and load everywhere the game draws text (menus, logo, battle, capsule show); no indigo or violet buttons or backgrounds outside a reserved colour (Epic, the Cosmic age); no glass panels; no emoji as icons; no gradient text; no uppercase pill kickers; no default form controls. The most important thing on a screen looks the most important; colour by meaning; every animation has a job. Copy follows `docs/copy-guide.md`.
+
 **Done means checked**: Playwright screenshots at the phone and desktop viewports, 50 ms bursts from input to settle, reduce-motion and colour-vision captures, the budget spec green. Fix anything flat, stiff or placeholder-like before reporting done.
