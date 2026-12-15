@@ -297,7 +297,7 @@ describe('Customize: backdrops per age (owner item 20, PLAN 2b): a scene per age
     m = cust('backdrops');
     m.click('[data-testid="cust-bd-age"] [data-testid="age-tab-cosmic"]');
     expect(m.q('[data-testid="backdrop-look"]')!.getAttribute('data-age')).toBe('cosmic');
-    expect(text(m.q('[data-testid="scene-classic"]')!)).toContain('Crystal Moon Base');
+    expect(text(m.q('[data-testid="scene-classic"]')!)).toContain('Basalt Moon');
   });
 
   it('lists only released scenes of the age; an owned one equips for that age only, with Undo', () => {
