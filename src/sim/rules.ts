@@ -1253,7 +1253,7 @@ function econRules(content: CompiledContent, battle: BattleRulesLike): EconRules
     formation: e.formation ? { jitterBp: nonNegOr(e.formation.jitterBp, 0) } : null,
     dephaseTicks: nonNegOr(battle.dephaseTicks, 0),
     retargetWhiffs: nonNegOr(battle.retargetWhiffs, 0) > 0,
-    links: linkRules(content),
+    links: linkRules(content, battle.braceKnockbackResistBp),
     momentumStall: posOr(battle.momentumStallTicks, DEFAULT_BATTLE.momentumStallTicks),
   };
 }

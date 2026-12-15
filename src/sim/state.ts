@@ -129,9 +129,15 @@ export interface UnitRt extends UnitState {
   formDamageBp: number;
   formSpeedBp: number;
   formAttackSpeedBp: number;
+  /** The shield's reach behind the troop, mlu; −1 = only itself (the kneeling Firing Line front). */
   coverBehind: number;
   coverBp: number;
   coverStops: number;
+  /**
+   * The Square (A18.17.5): the last tick its Square holds, set on a `line` troop's run when an enemy charger or
+   * leaper comes near (the end timer, the formations' one hashed state; present only on troops that saw a threat).
+   */
+  squareUntil?: number;
 }
 
 export interface QueueItemRt extends QueueItem {

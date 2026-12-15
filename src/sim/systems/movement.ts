@@ -31,6 +31,8 @@
  * - Raiders (A18.17.3, signatures): enemy ranked troops and support followers never block a raider (it runs
  *   past them, `raidPast` once per pass); enemy melee troops, forts and the base stop it. A raider is never
  *   its side's melee front for the ranks (it runs ahead of the line it would otherwise pull forward).
+ * - Formations (A18.17.5): a Pack walks faster (inside the move-speed cap); a Square walks at its `speedBp` (half
+ *   pace) after the slows and the charge pace, before the Siege march.
  * Air: ignore blocking; gunships stop for targets and obey stance; the bomber never stops, ignores Hold
  * and stops only at the enemy gate.
  * Forts (A16.14.2): walls, towers and camps never move. A completed fort blocks enemy ground units like a
@@ -45,6 +47,7 @@ import { emit } from '../events';
 import { clampToLane, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { RANK_FRONT, RANK_RANKED, type UnitRules } from '../rules';
 import { chargePace, raidPassable, runUpStep } from '../signatures';
+import { FORM_SQUARE } from '../sigRules';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
 import { targetInRange } from './targeting';
@@ -232,6 +235,11 @@ export function unitSpeed(ctx: Ctx, u: UnitRt, r: UnitRules): number {
   if (slow > 0) v = Math.trunc((v * (BP - (slow > BP ? BP : slow))) / BP);
   // Momentum (A18.17.3): a charging troop moves faster, after the caps and slows, like the forced march.
   if (u.runUp !== undefined) v = chargePace(ctx, u, r, v);
+  // A Square (A18.17.5) walks at `speedBp` of its pace, after the slows and before the Siege march.
+  if (u.form === FORM_SQUARE) {
+    const sq = ctx.econ.links?.square;
+    if (sq) v = Math.trunc((v * sq.speedBp) / BP);
+  }
   if (ctx.s.phase === 'siege') {
     const march = ctx.econ.siege.moveSpeedBp;
     if (march !== BP) v = Math.trunc((v * march) / BP);

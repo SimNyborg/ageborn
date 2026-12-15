@@ -16,7 +16,8 @@ import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
-import { emptyRunUp, glanceKind, plunder } from '../signatures';
+import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
+import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
@@ -202,7 +203,8 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   const tr = unitRules(ctx, t);
   // Forts ignore knockback, pulls and drags (A16.14.2).
   if (t.fort) return;
-  if (primary && imp.bonusKb !== 0 && !tr.brace) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
+  // A Square braces (A18.17.5): no first-hit or charge knockback, like Brace.
+  if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
   // Shove (A18.17.3): the primary slides back; size, Brace and air resist it in `applyKnock` (A2.7).
   if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
@@ -265,8 +267,9 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   const u = findUnit(ctx, k.id);
   if (!u || !alive(u) || isLeaping(u) || u.fort) return;
   const r = unitRules(ctx, u);
-  // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7).
-  let dp = Math.trunc((k.dp * (BP - r.kbResistBp)) / BP);
+  // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7); a Square braces (A18.17.5).
+  const resist = u.form === FORM_SQUARE ? squareKbResist(ctx, r.kbResistBp) : r.kbResistBp;
+  let dp = Math.trunc((k.dp * (BP - resist)) / BP);
   if (dp === 0) return;
   const p0 = pOf(u.x, u.side);
   if (k.drag) dp = limitDrag(ctx, u, r, p0, dp);

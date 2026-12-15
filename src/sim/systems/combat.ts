@@ -17,8 +17,8 @@ import { emit } from '../events';
 import { xOf } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, other, type AttackRt, type Ctx, type UnitRt } from '../state';
-import { chargeBonus, emptyRunUp, isCharging } from '../signatures';
-import { FORM_WEDGE } from '../sigRules';
+import { chargeBonus, emptyRunUp, isCharging, squareVsBp } from '../signatures';
+import { FORM_SQUARE, FORM_WEDGE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { pickContacts, towerFire } from './forts';
 import { fireProjectile } from './projectiles';
@@ -125,6 +125,11 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   // A snare (A2.9.6) slows attacks too: attack speed × (1 − s), after the A18.2 caps.
   const snare = statusBp(u, 'snare');
   if (snare > 0) interval = Math.max(1, roundDiv(interval * BP, BP - (snare >= BP ? BP - 1 : snare)));
+  // A Square (A18.17.5) fires at `fireRateBp` of its rate: 5,000 doubles every interval.
+  if (u.form === FORM_SQUARE) {
+    const rate = ctx.econ.links?.square?.fireRateBp ?? BP;
+    if (rate > 0 && rate !== BP) interval = Math.max(1, roundDiv(interval * BP, rate));
+  }
   let windup = roundDiv(interval * a.windupPct, 100);
   // A9a: the first swing of a fresh engagement (attack 0 had no target in range and no windup last tick) waits
   // 0 or `dephaseTicks` more (`firstSwingWait`), on the windup and the interval alike: the clip's held extreme
@@ -189,6 +194,9 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const fh = charge ? chargeBonus(u, r) : firstHit ? firstHitBonus(ctx, u, r) : null;
   // A wedge's charge (A18.17.5) knocks back further; a melee one also hits the enemy behind its target (`impacts.ts`).
   if (fh && wedge) fh.kb += wedge.extraKb;
+  // A Square's shot at a charging or leaping foe deals more (A18.17.5), on the first-hit path (Brace ignores it).
+  const vsCharge = u.form === FORM_SQUARE ? squareVsBp(ctx, st.targetId) : 0;
+  const bonusBp = vsCharge > 0 ? Math.trunc(((fh ? fh.bp : BP) * (BP + vsCharge)) / BP) : fh ? fh.bp : BP;
   if (a.melee) {
     const imp = makeImpact(u.side, u.id, u.card);
     imp.dmgType = a.dmgType;
@@ -215,10 +223,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       const t = findUnit(ctx, st.targetId);
       imp.x = t ? t.x : u.x;
     }
-    if (fh) {
-      imp.bonusBp = fh.bp;
-      imp.bonusKb = fh.kb;
-    }
+    if (fh) imp.bonusKb = fh.kb;
+    imp.bonusBp = bonusBp;
     if (bite && r.pounce) imp.bonusBp = Math.trunc((imp.bonusBp * r.pounce.biteBp) / BP);
     imp.shoveKb = shove;
     if (wedge) imp.wedgeBp = wedge.behindBp;
@@ -248,8 +254,9 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       mount: -1,
       srcCls: u.cls,
       ...(u.fx ? { vsTags: u.fx.vsTags, vsBp: u.fx.vsBp } : {}),
-      // A ranged first hit (A17.15: Harpoon Gunner's Reel In) rides on the first projectile of the volley.
-      ...(fh && v === 0 ? { bonusBp: fh.bp, bonusKb: fh.kb } : {}),
+      // A ranged first hit (A17.15: Harpoon Gunner's Reel In) rides on the first projectile of the volley, and so
+      // does a Square's bonus against a charger or leaper (A18.17.5).
+      ...(fh && v === 0 ? { bonusBp, bonusKb: fh.kb } : vsCharge > 0 && v === 0 ? { bonusBp } : {}),
       // A shove shot (A18.17.3) rides on the first projectile of the volley, like a ranged first hit.
       ...(shove > 0 && v === 0 ? { shoveKb: shove } : {}),
     });
