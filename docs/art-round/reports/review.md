@@ -1896,11 +1896,238 @@ Brief: `docs/art-round/review-6.md`. Under review: `main-ipy06f` d41d203 (= c05a
 
 ### 1. RUNTIME's job 4 (2d60067)
 
-(in progress)
+Under review: RUNTIME's 2ec7134, 1ce00c3, c08892c and 11b6cfe (the countdown), 84ed537 and fc37233 (Auto's verdict and
+the severe drop), 7cf7d8b (the class gem), as they are in d41d203. RUNTIME's claims: `docs/art-round/reports/runtime.md`,
+"Job 4". Method: my production builds (`dist-after`, `dist-live`) served by `vite preview`, a fresh browser context per
+run, SwiftShader, phone 844 x 390 and desktop 1280 x 720 at DPR 2 unless named.
+
+#### Code read (no finding)
+
+- The countdown: `startBattle` waits for the art, then `whenShown`; `BattleView.shown` resolves as the view's third frame
+  begins, and the start runs in that frame's microtask, so "3" is set inside the frame it first paints in.
+  `runCountdown` takes each step on the first frame where `frame time - t0 + interval / 2` reaches its due time (700,
+  1400, 2100 ms), one step a frame, with a timer backstop (`COUNTDOWN_LATE_MS`) when frames stop. `frameTiming` reads the
+  frame's own time (`pixiHost.frameTime`: Pixi's `lastTime + elapsedMS` while its listeners run, which is the rAF
+  timestamp). The session's frame clock (`frameMs`, the ticks a frame runs) still counts from the callbacks' time: no
+  tick moves.
+- Auto: `AutoPresetMonitor` drops on the 3 s window's average over 20 ms or, after 1 s of window, over 40 ms; frames are
+  capped at 250 ms, the first frame (0 ms) and the 1.5 s warm-up are not counted. `AutoVerdict.note` keeps Lite only for
+  a drop at most 20 s into the view's fed frame time; `main.tsx` reads `autoVerdict.start` when each view is made, so a
+  reload starts over. An explicit setting builds its monitor with `initialPreset` and never feeds it; `setSettings`
+  makes a new monitor and does not call `onPresetChange`, so a Settings change never writes the verdict.
+- The gem: a container query on the cards area (at most 350 px) moves the class disc to the card's top-right corner,
+  hides it while the counter tab (which carries the same glyph) shows, and clips the card's own layers instead of its
+  contents. The cards area is 227-272 px at 667 x 375 and 360-718 px at the four budget sizes, so only 667 x 375 takes it.
+
+#### Sim, replays and ticks (no change)
+
+`vitest` on d41d203 (`S/review/j6/logs/tests-item1.log`, `tests-i2.log`): goldens 01-17 each re-simulate to their
+recorded final hash; `replay.test.ts`, `modesReplay.test.ts`, `replayPlayer.test.ts`; RUNTIME's
+`controller.test.ts`, `session.test.ts`, `pixiHost.test.ts`, `autoPreset.test.ts`, `battleView.test.ts`: all pass (14
+files, 186 tests; then 81 files, 4,710 tests with `tests/integrity`, `src/visuals/test` and `src/content/test`).
+
+#### The even countdown (batch C2, 09:48-10:00 UTC, quiet, load 1.5-3)
+
+RUNTIME's `frames6.mjs` (my job 5 `frames5.mjs` plus the countdown number's text and opacity on every frame), frozen in
+`S/review/j6/bin/`, read by my own `accept7.py` and `cdsteps.py` (they reproduce RUNTIME's batch B4 table from its data).
+CPU 4x; after (d41d203) and live (19bc466) alternating; each run started only below a 1-minute load of 4. "Steps" =
+from the frame a number's text is first in the page to the frame it changes ("3" from the later of that and the set-up
+frame's end), the reviewer's way and RUNTIME's acceptance; "visible" = from the first frame it shows at an opacity over
+0.1. Data `S/review/j6/runs/cd2/`, tables `S/review/j6/metrics/cd2_table.md`, `cd2_steps.txt`. (Batch C, 09:25-09:36,
+ran beside other tracks' typechecks and tests at load 9-15, with set-up frames of 4-16 s; it is discarded but for the
+step check below, and the orchestrator added `heavy.sh` the same hour.)
+
+| Opening | Build | Battles | Set-up frame (ms) | "3" shows (s after the set-up frame) | Steps "3" / "2" / "1" (ms) | "3" / mean | Within 10 % | Clock (s after the set-up frame) |
+|---|---|---|---|---|---|---|---|---|
+| after VS, phone | after | 3 | 1567-1917 | 0.27-0.32 | 667-750 / 617-733 / 734-767 | 0.91-1.08 | **3 of 3** | 2.40-2.45 |
+| after VS, phone | live | 2 | 2067-2117 | under it | 250-267 / 900 / 800-833 | 0.29-0.31 | 0 of 2 | 1.95-2.00 |
+| after VS, desktop | after | 2 | 1667-1983 | 0.35-0.45 | 650-800 / 650-800 / 583-766 | 0.94-1.13 | 1 of 2 | 2.38-2.67 |
+| after VS, desktop | live | 2 | 1767-1967 | under it | 350-367 / 967-983 / 983-1134 | 0.35-0.36 | 0 of 2 | 2.30-2.48 |
+| Restart, phone | after | 6 | 83-133 | 0.10-0.13 | 700-717 / 683-717 / 683-734 | 0.99-1.04 | **6 of 6** | 2.13-2.17 |
+| Restart, phone | live | 3 | 200-233 | 0.10 | 650-667 / 750-800 / 700-867 | 0.78-0.92 | 1 of 3 | 2.12-2.32 |
+| Restart, desktop | after | 3 | 117-150 | 0.18-0.22 | 666-717 / 683-734 / 683-733 | 0.91-1.05 | **3 of 3** | 2.15-2.20 |
+| Restart, desktop | live | 3 | 433-483 | 0.22-0.25 | 433-684 / 983-1067 / 816-1066 | 0.42-0.69 | 0 of 3 | 2.42-2.80 |
+| cold Quick Battle, phone | after | 2 | 1133-1467 | 2.17-2.72 (art wait) | 684-733 / 683-733 / 684-733 | 0.93-1.07 | **2 of 2** | 4.07-4.60 |
+| cold Quick Battle, phone | live | 1 | 1283 | 2.48 | 833 / 850 / 767 | 1.03 | 1 of 1 | 4.72 |
+| cold Quick Battle, desktop | after | 1 | 1633 | 3.83 | 700 / 684 / 750 | 0.98 | **1 of 1** | 5.75 |
+| cold Quick Battle, desktop | live | 1 | 1433 | 4.40 | 1083 / 767 / 716 | 1.46 | 0 of 1 | 6.42 |
+
+- **"3" shows as long as "2" and "1": 16 of 17 countdowns within 10 % (live: 2 of 12).** After VS the player now sees
+  "3" for 667-800 ms (live 250-367 ms, spent under the set-up frame): it appears 0.27-0.45 s after the set-up frame,
+  on the view's third frame, as designed. The clock after VS starts about 0.45 s later than live's on the phone (the
+  countdown no longer runs under the set-up frame).
+- **The one miss** is the desktop after VS (1.13): its countdown runs on 183-267 ms frames (this machine draws the
+  2560 x 1440 canvas in software), so "2" can only change on the frame nearest its time, 100 ms late here. RUNTIME's
+  explanation holds; at 60 fps a step lands within 8 ms.
+- **Each step lands on the frame nearest its time** (`cdsteps.py`; due 700, 1400 and 2100 ms after "3"): after, 49 of
+  51 steps, all within 50 ms on the phone and the Restarts, within 116 ms on the desktop's 183-267 ms frames; the two
+  others were 17 and 50 ms off where the next frame came longer than the last (the rule can only guess the next
+  frame from the last). Live: 0 of 36 (timers, 0.13-2.35 s late after the set-up frame). Under batch C's load (frames
+  up to 550 ms) the rule still put 46 of 51 steps on the nearest frame.
+- **Visible time** (the number's 700 ms `ab-count` animation fades in over its first 35 %): on the Restarts and after VS
+  it tracks the steps (after VS 667-800 ms; Restarts 516-650 ms each, every number alike). On a cold Quick Battle at
+  High (117-133 ms frames at the countdown's start) "3" is visible 417-533 ms against 550-650 ms for "2" and "1": the
+  first two frames of each number draw it at opacity 0 (the animation starts on the next frame), and two frames are
+  longer at High than at Lite. Live has the same (its cold "3" visible 617 of its 833 ms). On a 60 fps phone the two
+  frames are 33 ms. No ask.
+
+#### Graphics Auto's page verdict (batch V, 09:36-09:42 UTC, quiet, load 1.5-2.6)
+
+`auto7.mjs` (`S/review/j6/runs/auto/`, table `bin/autotable.py`): the view's preset and setting on every frame, and Auto's
+fed frame time (`autoPreset.elapsedMs`) at the drop. Phone at CPU 4x unless named.
+
+| Run | Battles, in page order | Result |
+|---|---|---|
+| Auto, after (phone) | cold Quick Battle; Restart; Quit, Home's Battle (Ranked, through VS); reload; Quick Battle | High, drops at 5.17 s from its first frame (fed 2,665 ms); **Lite from the first frame**; **Lite from the first frame**; after the reload **High again**, drops at 5.15 s (fed 2,799 ms) |
+| Auto, after (desktop) | the same | drops at 5.38 s (fed 2,758 ms); Lite; Lite; after the reload High, drops at 4.88 s (fed 2,588 ms) |
+| Auto, live 19bc466 (control) | the same | every battle starts High and drops at 5.3-7.2 s (fed 4.6-4.8 s): the old way |
+| Graphics High, after | Quick Battle for 16 s; Restart | **High throughout** (100 ms frames, never Lite) |
+| Graphics Lite, after | Quick Battle | Lite from the first frame |
+| Auto, then High, then Auto, after | Quick Battle (drops: the verdict is Lite); Graphics High, Quick Battle; Graphics Auto, Quick Battle | drops at 5.40 s (fed 2,672 ms); **High throughout** although the verdict is Lite; **Lite from the first frame** |
+
+- **The verdict:** after the first battle drops (here 2.6-2.8 s of fed frame time, well inside the 20 s), a Restart and
+  a later match through VS open at Lite: met. The verdict does not outlive the page: met (the reload starts High).
+- **An explicit setting is never overridden:** met both ways (High stays High over a Lite verdict; Lite is Lite).
+- **A device far over the limit drops after 1 s:** met. The drop comes at 2.6-2.8 s of fed frame time (the 1.5 s
+  warm-up plus 1.1-1.3 s of window) against live's 4.6-4.8 s (warm-up plus the full 3 s); on the wall clock 4.9-5.4 s
+  from the view's first frame against live's 5.3-7.2 s (the set-up frame counts as 250 ms).
+- **A device that keeps High keeps it on the next battle; a late drop is not kept** (batch C2, the end, 09:57-10:00,
+  CPU 1x at DPR 1, `S/review/j6/runs/auto2/`). At 844 x 390 this machine cannot hold High even at CPU 1x (median 16.7 ms,
+  but about 20 ms on average over the window: Auto drops at about 6 s, and the Restart opens at Lite, as it should for
+  an early drop), so the check ran on smaller screens:
+
+  | Screen (DPR 1, CPU 1x) | The first battle | The Restart |
+  |---|---|---|
+  | 667 x 375 | High for 25 s, then a late drop in the fight (fed 24.6 s) | **High**, and High throughout its 8.6 s |
+  | 568 x 320 | High for 26.6 s, then a late drop (fed 25.7 s) | **High** throughout |
+  | 568 x 320, CPU 8x from 21 s | the forced drop at fed 21.1 s (late) | **High** throughout |
+  | 667 x 375, CPU 8x from 21 s | it dropped on its own first, at fed 15.8 s (early) | **Lite** from its first frame |
+
+  So a battle that held High for its first 20 s of frames leaves the next one at High, and the 20 s line sits where
+  RUNTIME says, counted in fed frame time.
+
+#### The HUD class badge as a corner gem (batch H, 09:42-09:46 UTC, capture)
+
+RUNTIME's `hudcards.mjs` on both builds (a returning player's Quick Battle; the four Stone starters and the tightest tray
+of seven troops with the Fort button and a power; phones at DPR 2 with touch, the desktop at DPR 1), boxes compared by
+`bin/hudcmp.py`; boards `S/review/j6/boards/hud/` (`hud_starters_667_x3.png`, `hud_full_667_x3.png`, and every size in
+`hud_starters.png`, `hud_full.png`), live above after.
+
+| Size | Cards area | Cards (w x h) | Disc over a name, the cost or the next card: live / after | Cards and discs against live |
+|---|---|---|---|---|
+| 667 x 375, starters | 272 px | 35 x 47 | **4 of 4 / 0** (disc to cost 2.1-5.9 px) | discs moved to the corner, cards as live |
+| 667 x 375, tightest tray | 227 px | 29 x 39 | **7 of 7 / 0** (disc to cost 1.0-2.9 px) | discs moved to the corner, cards as live |
+| 844 x 390, both trays | 378-424 px | 51-56 x 68-76 | 0 / 0 | as live (0.5 px) |
+| 844 x 340, both trays | 378-424 px | 51-56 x 68-76 | 0 / 0 | as live |
+| 800 x 360, both trays | 360-405 px | 48-54 x 65-73 | 0 / 0 | as live |
+| 1280 x 720, both trays | 612-718 px | 81-88 x 106-116 | 0 / 0 | as live |
+
+- **Passes.** At 667 x 375 the 16 px gem rests on each card's top-right corner (14 px of it above the card's top edge,
+  RUNTIME's report says 12), and every name and cost reads clear of it; the unaffordable card's gem dims with the card. The four other sizes are unchanged, to the
+  half pixel, in both trays.
+- **Noted, not this job's (a tray layout question for the owner and WP9):** at 667 x 375 the cards are 35 x 47 px and
+  29 x 39 px in the tightest tray, under the 44 px target (the tightest tray's 39 px height too). In the tightest tray
+  a two-word name's first line sits under the cost pill ("Spear", "Hunting", "Drum" hidden) and six of seven names are
+  clipped at the 62 % condense floor ("Tuskbac", "Saberto"), before and after; at the starters' 35 px "Tuskback" loses
+  its last letter. 667 x 375 is not one of the budget sizes (`docs/ui-principles-short.md` 5).
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+Item 1 changes no art; its two visible pieces are the corner gem and the countdown's timing.
+- **The corner gem:** 1 specific (Ageborn's own class glyph): yes. 2 seen in its set at game scale (the tray at five
+  sizes, next to its neighbours): yes. 3 no residue: yes. 4 one measured look (the same 16 px class disc the larger
+  cards carry): yes. 5 detail with a purpose (the class where the card has no room): yes. 6 things work (covers no name
+  or cost, stays on screen, steps aside for the counter tab): yes. 7 no web defaults: yes (a gem on a card's corner is
+  the genre's own idiom, not a notification dot: it is the card's class, always there). 8 hierarchy (smaller and darker
+  than the cost and the name): yes. 9-12 (copy, names, design, audio): not touched.
+- **The countdown:** the same "3, 2, 1, Fight!" art and sound, now evenly timed; rule 8's "every animation has a job":
+  yes. Nothing else applies.
+- No "no", so no tell to cite.
+
+#### Verdict, item 1
+
+| Change | Verdict | Can it ship? |
+|---|---|---|
+| The even countdown (2ec7134, 1ce00c3, c08892c, 11b6cfe) | **Pass**: 16 of 17 countdowns within 10 % (live 2 of 12); after VS "3" shows 667-800 ms (live 250-367); every step on the frame nearest its time; sim, replays, goldens unchanged | **Yes** |
+| Graphics Auto remembers an early drop (84ed537, fc37233) | **Pass**: Restart and the next match through VS open at Lite after an early drop; the reload starts over; explicit High and Lite are never overridden; a far-over device drops after 1.1-1.3 s of window (2.6-2.8 s fed, live 4.6-4.8 s); a battle that held High, or dropped only after 20 s, leaves the next one at High | **Yes** |
+| The HUD class badge as a corner gem (7cf7d8b) | **Pass**: at 667 x 375 no name or cost covered (live: every card's name); the four budget sizes unchanged to 0.5 px in both trays | **Yes** |
+
+**Item 1 can ship.** Asks: 0 S1, 0 S2. Noted for the owner (not this job's, as the brief says): at 667 x 375 the deck
+cards are 35 x 47 px (29 x 39 px in the tightest tray), under the 44 px target, and in the tightest tray the names lose
+their first line under the cost pill or their last letters, before and after.
+
+What I could not check: real phones (SwiftShader; RUNTIME's two-minute owner check stands: after VS, does the battle
+appear at once and does "3, 2, 1, Fight!" tick evenly; do the first seconds stutter); Pause, Retreat and Restart during
+the new wait for the view's frames (RUNTIME's unit tests only); Reduce motion's countdown.
 
 ### 2. The live game under the merged signature work
 
-(in progress)
+Under review: d41d203 against 19bc466, with SIM M1 (68ad25e), CONTENT C1-C5 (2091820), VIEW tasks 1-4 (6cb45fd), ART W1
+and the Legion's sheets (83aee06, 7648e1c, 76f574b in 1323434), SIG-ART's test fix (722912f), and Track HD's HD sheets
+and adapters with the tier off (6f1e809). The rule (`docs/signatures/PLAN.md` 2.1): the live game, its content hash,
+stored replays, the counter matrix and goldens 01-17 behave exactly as today.
+
+#### The sim, the content and the tests
+
+- **Goldens 01-17:** each re-simulates to its recorded final hash (`golden.test.ts`, all 17 files present; the golden
+  folder is byte-identical to 19bc466).
+- **The live content hash `7261ed9b`:** unchanged (`compile.test.ts`, `signatures.test.ts` "keeps the live content
+  hash", "the release switch is off", "contentFor the live drop is `content` itself").
+- **The live counter matrix `53203c9e`:** unchanged (`counters.json` byte-identical to 19bc466, its `inputHash`
+  53203c9e; `counters.test.ts` "is up to date" and its fresh duel sample pass).
+- **`tests/integrity/aimData.test.ts`:** 4 of 4 pass on d41d203 (the Legion's sheet is checked through its drop's
+  content).
+- The whole of `tests/integrity`, `src/visuals/test` and `src/content/test` with the goldens: 81 files, 4,710 tests
+  pass, 1 skipped (the Danish strings, v1.1) (`S/review/j6/logs/tests-i2.log`).
+- **Strings:** `content.en.json` keeps all 1,082 live keys with the same text and adds 225 drop-1 keys
+  (`card.<id>.sig.desc`, `.strong`, `.weak`, `kw.*`, `formation.*`, the Legion's); no live UI reads them (only content
+  that carries `signature` or a `sig.desc` key does, and live content carries neither).
+
+#### ART W1's sheets: the live clips, bytes and memory
+
+`bin/sheetcmp.py` (`S/review/j6/metrics/sheetcmp.txt`) on the 22 sheets ART W1 changed (the extras sheets `.x` and `.x.hd`
+of Hide Shield, Spear Hunter, Tuskback, Shield Bearer, Hoplite, Phalangite, War Chariot and Belly Bowman, and of the
+Woolly Tuskback, Marble Hoplite and Sun Chariot skins): for every clip the live sheet has, the frame list, each frame's
+trimmed box, source size, anchor and RGBA pixels (cropped from each atlas, the core sheet's where an extras clip shares
+its frames), and the clip's meta (sequence, durations, impact, anchors, gait).
+
+- **Every live clip is identical: 952 frames in 84 clips, 0 differences** (pixels, boxes, anchors, meta). The new
+  clips are only the poses: `shield_lock` (Hide Shield, Shield Bearer, Hoplite and Marble Hoplite), `spear_set`
+  (Spear Hunter, Phalangite), `charge` (Tuskback and Woolly Tuskback, War Chariot and Sun Chariot), and the Belly
+  Bowman's `aim` (attack A's frames, no new pixels: its sheets are byte-identical PNGs, only the JSON grew).
+- **Bytes** (PNG; the extras sheets load in a live battle, since each also holds `attack_b`/`attack_c`): the extras
+  sheets grew 38-89 % (1x: Shield Bearer 52 -> 76 KB, Hoplite 58 -> 83 KB, Phalangite 59 -> 85 KB, Hide Shield 40 -> 64
+  KB, Spear Hunter 41 -> 62 KB, Tuskback 76 -> 144 KB, War Chariot 131 -> 206 KB, Sun Chariot 135 -> 216 KB; HD
+  107-369 -> 165-624 KB). Each unit's whole download (core and extras, 1x and HD, with the JSON) grew 10-17 %: the War
+  Chariot 1.93 -> 2.23 MB and the Sun Chariot 2.00 -> 2.35 MB, still well under the heaviest units (the Hydra 3.1 MB,
+  the Land Dreadnought 3.7 MB).
+- **Memory** (decoded, the atlases' width x height x 4): the HD extras grew +0.96 MB (Shield Bearer) to +7.2 MB (War
+  Chariot; the Sun Chariot's 10.8 -> 17.8 MB), the War Chariot's whole HD copy 41.6 -> 48.8 MB (the Hydra's is 92 MB).
+  A Bronze deck with all four W1 Bronze cards holds 12.5-12.7 MB more in HD per side (+3.2 MB at 1x), a Stone deck with
+  the three W1 Stone cards 7.3-7.6 MB: at most 4 % of the 320 MB unit sheet budget (`sheetBudget.ts`). The budget is enforced at run time
+  (`planSheetDensities` steps the next age, then the deck, down to 1x when a war does not fit), and its tests pass.
+  The atlas sizes stay within 4096 px (the Tuskback's HD extras is now 4096 x 616, the widest of these).
+- The pose pixels are budgeted apart from the +2 % HD pixel rule (`look.py` `poseHdPx`), as the aimed variants are;
+  there is no per-sheet byte cap in the repository to hold them to. Nothing here is over a budget; the cost is real
+  bytes in every live battle that has these cards, for clips live content never plays.
+
+#### The production build
+
+`bin/chunks.py` on `dist-live` and `dist-after` (the entry script, its modulepreloads and the CSS, raw and gzip -9):
+
+| | 19bc466 | d41d203 | Change |
+|---|---|---|---|
+| The boot chunk (`index-*.js`) | 2,040,277 B (608,819 gz) | 2,073,096 B (620,372 gz) | +32.8 KB (+11.6 KB gz, +1.9 %) |
+| The initial load (64 files) | 5,195,346 B (1,448,557 gz) | 5,300,817 B (1,480,877 gz) | +105 KB (+32 KB gz, +2.2 %) |
+
+- What grew: the boot chunk (the signature view, glyphs and the sim's formations), `script` +25 KB (the signature
+  feel and recipes' tables), `i18n` +17 KB (the 225 drop-1 strings), `provider` +15 KB (the HD adapters, the Legion's
+  manifest entry), `content` +12 KB (the drop-1 overlay), `render` +2 KB.
+- **No drop-1 counter matrix in the build:** `counters.sig1.json` (509 KB, its hash `sig1-2a90d572`) appears in no
+  chunk; `contentFor`, its only reader, is used by tests and tools alone, so the bundler drops it. (When the UI's
+  `?dev=1&sig=1` switch lands in `src/app`, it will pull `contentFor` and the matrix in: keep that import lazy.)
+- **No `src/dev/sigfx/`** in d41d203 (the folder does not exist; every dev page is a lazy `import.meta.glob` chunk that
+  only `?dev=1` reaches).
 
 ### 3. The world HD tier
 
