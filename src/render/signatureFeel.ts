@@ -254,7 +254,9 @@ export class SignatureState {
    * A formation forms (`formed`). One that forms again with a changed membership (a troop joined it, or two groups
    * merged) keeps the key of the one it overlaps, so its band and glyph stay on screen; `fresh` is false then, and also
    * when the same troops formed it until a moment ago ({@link RELOCK_TICKS}): only a fresh formation locks (the
-   * mapper's dust and clack).
+   * mapper's dust and clack). A formation needs two troops: a list of one ends the formation it overlaps, as
+   * `unformed` would (SIM M3 names a shell by the legionaries still shut, so as a squad opens one by one the last
+   * one is named alone), and starts none.
    */
   formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): { f: SigFormation; fresh: boolean } {
     let keep: SigFormation | null = null;
@@ -264,6 +266,13 @@ export class SignatureState {
       else keep = f;
     }
     this.version++;
+    if (ids.length < 2) {
+      if (keep) {
+        this.formations.delete(keep.key);
+        if (this.ended.length < 64) this.ended.push({ side, kind, ids: keep.ids, tick });
+      }
+      return { f: keep ?? { key: -1, side, kind, ids: [...ids], tick }, fresh: false };
+    }
     if (keep) {
       keep.ids = [...ids];
       return { f: keep, fresh: false };
@@ -456,7 +465,7 @@ export class SignatureOverlay {
   /** The charge lean each view without a `charge` clip shows now (degrees, eased). */
   private readonly lean = new Map<number, number>();
   /** Each legionary's gather into its shell: the eased weight (0..1) and the full offset (lu). */
-  private readonly gathers = new Map<number, { k: number; lu: number }>();
+  private readonly gathers = new Map<number, { k: number; lu: number; row: number }>();
   /** Each legionary's role in its shell, this frame. */
   private readonly roles = new Map<number, ShellRole>();
   /**
@@ -571,8 +580,10 @@ export class SignatureOverlay {
         this.roles.set(p.id, p.role);
         this.lastRoles.set(p.id, p.role);
         const g = this.gathers.get(p.id);
-        if (g) g.lu = p.gather;
-        else this.gathers.set(p.id, { k: 0, lu: p.gather });
+        if (g) {
+          g.lu = p.gather;
+          g.row = p.row;
+        } else this.gathers.set(p.id, { k: 0, lu: p.gather, row: p.row });
       }
     }
     for (const [id, g] of this.gathers) {
@@ -580,7 +591,12 @@ export class SignatureOverlay {
       // a falling legionary stays where it fell (its body does not slide back out of the shell)
       if (u?.dying) continue;
       const phase = this.state.testudo.get(id)?.phase;
-      const shell = this.roles.has(id) && (phase === 'closing' || phase === 'closed');
+      const shut = phase === 'closing' || phase === 'closed';
+      // a squad opens one by one, and the shell ends with the first (SIM M3 names the last one alone, no formation):
+      // a legionary still shut keeps its place in the shell, its row and its role until it opens itself
+      const held = shut && !this.roles.has(id) && this.lastRoles.has(id);
+      if (held && !pinned(id) && rows.has(id)) rows.set(id, g.row);
+      const shell = shut && (this.roles.has(id) || held);
       const t = abilityOf(u?.def, 'testudo');
       g.k = shell ? Math.min(1, g.k + gameDt / Math.max(1, t?.closeMs ?? 400)) : Math.max(0, g.k - gameDt / Math.max(1, t?.openMs ?? 300));
       if ((g.k === 0 && !shell) || !u) this.gathers.delete(id);
@@ -654,9 +670,10 @@ export class SignatureOverlay {
       if (f && f.kind === 'square') stand = 'square';
       const charging = this.state.charging.has(u.id);
       if (charging) move = 'charge';
-      // the Legion's shell (item 45 4.1): each closed legionary holds its role's shield and shuffles under it
-      const shellRole = this.roles.get(u.id);
+      // the Legion's shell (item 45 4.1): each closed legionary holds its role's shield and shuffles under it (one
+      // still shut after its shell ended holds the role it had, until it opens)
       const phase = this.state.testudo.get(u.id)?.phase ?? 'open';
+      const shellRole = this.roles.get(u.id) ?? (phase === 'closing' || phase === 'closed' ? this.lastRoles.get(u.id) : undefined);
       if (shellRole && (phase === 'closing' || phase === 'closed') && v.hasPose?.(`hold_${shellRole}`) === true) {
         stand = `hold_${shellRole}`;
         move = v.hasPose(`walk_${shellRole}`) ? `walk_${shellRole}` : null;

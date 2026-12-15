@@ -101,9 +101,16 @@ export const REAL_SCENES: Record<string, RealScene> = {
     ticks: 500,
   },
   'r.raid': {
-    title: 'Real: a Torch Runner and a Brigand run past shooters to the base (Raider, Plunder; SIM M2)',
+    title: 'Real: a Torch Runner runs past slingers and an atlatl to the base (Raider, Plunder; SIM M2)',
     format: 'w1.stone',
-    placements: [[0, 0, 'torch_runner', 700], ...file(0, 1, 'pebbler', 2, 900), [0, 1, 'atlatl_thrower', 860], [0, 1, 'bonker', 600]],
+    // no melee foe on its way (a melee troop stops a raider): it passes the three shooters and plunders the base
+    placements: [[0, 0, 'torch_runner', 700], ...file(0, 1, 'pebbler', 2, 900), [0, 1, 'atlatl_thrower', 860]],
+    ticks: 600,
+  },
+  'r.brigand': {
+    title: 'Real: a Brigand runs past Longbowmen to the base and plunders it (Raider, Plunder; SIM M2)',
+    format: 'w1.medieval',
+    placements: [[0, 0, 'brigand', 700], ...file(0, 1, 'longbowman', 2, 900)],
     ticks: 600,
   },
   'r.legion': {

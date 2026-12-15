@@ -236,6 +236,53 @@ describe('formations staged in the battle view', () => {
     s.view.destroy();
   });
 
+  it('a squad that opens one by one (SIM M3 names the last one alone): the glyph goes with the first; the last holds until it opens', () => {
+    const ids = [11, 12, 13, 14];
+    const xs = [500_000, 482_000, 464_000, 446_000];
+    const events: SimEvent[] = [
+      ...ids.map((id, i) => spawn(id, 0, 'hoplite', xs[i] as number)),
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      { tick: 3, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      // the front three open at contact; the sim names the one still shut, alone, and lets the three go (r.legion)
+      ...ids.slice(0, 3).map((id): SimEvent => ({ tick: 40, e: 'testudo', id, phase: 'opening' })),
+      { tick: 40, e: 'formed', side: 0, kind: 'testudo', ids: [14] },
+      { tick: 40, e: 'unformed', side: 0, kind: 'testudo', ids: [11, 12, 13] },
+      ...ids.slice(0, 3).map((id): SimEvent => ({ tick: 46, e: 'testudo', id, phase: 'open' })),
+      { tick: 53, e: 'testudo', id: 14, phase: 'opening' },
+      { tick: 53, e: 'unformed', side: 0, kind: 'testudo', ids: [14] },
+      { tick: 59, e: 'testudo', id: 14, phase: 'open' },
+    ];
+    const s = setup(events);
+    const glyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed).length;
+    runTo(s, 30);
+    frames(s, 30);
+    const v = ids.map((_, i) => s.art.views.get(i + 1)!);
+    const last = v[3]!;
+    expect(last.poses.at(-1)?.stand).toBe('hold_roof');
+    const held = last.lastPose!;
+    expect(held.x).toBeCloseTo(446 + SHELL_GATHER_LU, 1);
+    // the first three break; the shell's glyph goes with them, and no glyph hops over to the last one
+    runTo(s, 50);
+    frames(s, 30);
+    expect(v[0]!.plays).toContain('break_front');
+    expect(glyphs()).toBe(0);
+    expect(s.art.calls.filter((c) => c.method === 'createEffect' && c.args[0] === 'fx.formation_glyph')).toHaveLength(1);
+    // the last one still holds its roof where it stood in the shell, and has not broken or locked again
+    expect(last.poses.at(-1)?.stand).toBe('hold_roof');
+    expect(last.lastPose!.x).toBeCloseTo(held.x, 1);
+    expect(last.lastPose!.y).toBeCloseTo(held.y, 1);
+    expect(last.plays.filter((c) => c.startsWith('lock_'))).toEqual(['lock_roof']);
+    expect(last.plays.some((c) => c.startsWith('break_'))).toBe(false);
+    // then it opens: its own break, from the role it held, and it steps back to its own x
+    runTo(s, 62);
+    frames(s, 40);
+    expect(last.plays).toContain('break_roof');
+    expect(last.poses.at(-1)?.stand).toBeNull();
+    expect(last.lastPose!.x).toBeCloseTo(446, 1);
+    s.view.destroy();
+  });
+
   it('a legionary that falls in the shell stays where it fell', () => {
     const ids = [11, 12];
     const events: SimEvent[] = [
