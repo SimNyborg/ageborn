@@ -55,17 +55,17 @@
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0003,
-   "thumb.webp": 0.0008
+   "thumb.webp": 0.0004
   },
   "sizes": {
    "back.webp": 7906,
-   "far.webp": 14866,
+   "far.webp": 14100,
    "layers.json": 2297,
-   "mid.webp": 20594,
+   "mid.webp": 20468,
    "props.webp": 6790,
-   "thumb.webp": 3528
+   "thumb.webp": 3446
   },
-  "total": 55981
+  "total": 55007
  },
  "cosmic.nebula_shipyard": {
   "rule": {

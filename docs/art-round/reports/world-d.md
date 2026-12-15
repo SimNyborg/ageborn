@@ -8,8 +8,11 @@
 
 ## State (read this first after a restart)
 
-- **Status:** milestone 1 committed (3d41b03) and sent to the reviewer; the roll-out installed (the rest of Future and
-  Cosmic, the six skins, the six scenes); the evidence capture for the whole wave follows the roll-out commit.
+- **Status:** every item of the brief installed and committed: milestone 1 (3d41b03, sent to the reviewer), the
+  roll-out (bd56e0a), the forts' game-scale pass (2db0c40) and the four other scenes' second pass (9546867, c410b12,
+  2bbff6a). The evidence (before 19bc466 vs after c410b12 / 2bbff6a) and the scores are below. Open: the two
+  shared-tool diffs (next point); with them, the six skins' collapse kits (five: Midnight Neon's kit cannot
+  re-render, see the skins) and the one thumbnail atlas rebuild.
 - **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `base_cosmic.py`,
   `turrets_future.py` (`hover_pad_wd`), `turrets_cosmic.py` (`pad_wd`), `forts_future.py`, `forts_cosmic.py`,
   `base_skins_future.py`, `base_skins_cosmic.py`, `scenes/future.py` (Spire City re-composed), `scenes/cosmic.py`
@@ -234,7 +237,10 @@ plate, the traps' signs):
   The mid strip: a dust bank of broad swells (a dip shows the plain), column paving where the bank breaks through, a
   columnar outcrop with a broken top in the foreground (off-centre left) with two toppled columns, the outpost's
   modules of different builds (a long habitat, a two-level block, a hangar, a short habitat), the greenhouse dome, a
-  lattice mast and the landing pad with its two landing lights.
+  lattice mast and the landing pad with its two landing lights. After the evidence capture (run `sc9`,
+  `S/world-d/boards/sc/sc9_basalt.png`): with straight walls above a third of their height and a lit rim round a flat
+  top, the columnar mesas read as ribbed tanks behind the battle; their walls now taper like a butte, the top is the
+  rock's own lit face with no rim, broken into larger column stubs, over a wider scree apron.
 
 - **The four other scenes** (a T-R3 pass, installed from run `sc2`; every layer the pass did not touch re-rendered byte
   for byte): Skyway Metropolis's towers a step under white and its plaza and podiums a mid grey (white stays in the
@@ -275,6 +281,23 @@ height band within 5%, and the body team share at crumble 0 and 3 at least the b
 (the Spire's team panels and the Star Ark's bands), so every skin was checked against the new bases
 (`S/world-d/tools/bodyteam.py`).
 
+## The AI-tells pass (T-R3, T-R5)
+
+- **Decorative glow (T-R5, ART-8):** every Future and Cosmic sheet lost its constant neon: the light strips, glowing
+  rings and seams, cores, bead rows and the engine and landing glows. A light stays only where the code's light points
+  sit (a lamp in a dark cup, a lit pane, a visor strip, a beacon) or where it is the fiction's own light (the
+  Hardlight Barrier's panes, the Clone Bay's vats behind glass, the Warp Barracks' portal, windows at night), small and
+  in one colour family (the Future's mint, the Cosmic mint-white); the shots' charges and the traps' armed and sprung
+  glows stay on their event frames. The skins keep the light that is their theme (Midnight Neon's signs and crown).
+- **The stock sci-fi look (T-R3):** the Cosmic crystal field is the Basalt Moon; the Void Rampart's lilac crystal
+  monoliths are armour plates; the Ion Spire's lilac crystal is a void-glass emitter; the Shard Spitter's and Starfall
+  Battery's crystals are cel-shaded with dark studs. The Crystal Spire skin keeps its crystals (its identity), cel and
+  unlit: a partial pass. The Future city is a value step under its white robots (Spire City in slate glass).
+- **Repetition (ART-9):** the six scenes vary their compositions (a foreground piece, an off-centre landmark, breaks in
+  the strip); after the second pass no scene repeats a prop of one build in one view (Skyway Metropolis's towers,
+  Ringed Giant's arrays, Terraformed Gardens' farms, Nebula Shipyard's masts). The Star Ark's and the skins' rows of
+  small ports (beads) are fewer, larger ports and window strips.
+
 ## Evidence
 
 Before = 19bc466 (the live game, `S/world-d/before`), after = this branch (a `git archive` of the commit named in each
@@ -287,10 +310,27 @@ batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, thr
   (`sc_<age>_<scene>_<vp>`, the camera across the lane);
 - `tools/art/scenarios/wd-world-screens.json`: 16 screens: Customize's Bases page for each age and each of the six
   skins equipped, phone and desktop.
-- Captures (before 19bc466 vs after bd56e0a): `S/world-d/cap_fin/` (the battle scenarios), `S/world-d/scr_fin/` (the
-  screens), `S/world-d/cap_sc/` (the scenes); pair boards (before beside after, every frame) in `S/world-d/boards/fin/`.
+- Captures, before 19bc466 vs after: `S/world-d/cap_fin/` (the 24 battle scenarios) and `S/world-d/scr_fin/` (the 16
+  screens), after = c410b12 (every item of the wave as committed; the battles' backdrops are the age's scene the game
+  picks for the seed); `S/world-d/cap_sc/` (the 12 scene runs), after = 2bbff6a (the four other scenes' second pass).
+  Pair boards (before beside after, every frame) in `S/world-d/boards/fin/`.
 - Game-scale boards (no game, the sheets as the GPU draws them): `S/world-d/boards/` (`m1*`, `r2_*` to `r8_*`,
   `now_*`), the scenes composed from their strips: `S/world-d/boards/sc/`.
+
+## Milestones and commits
+
+| Milestone | Commit | What |
+|---|---|---|
+| WIP backups | f6961b7, 3c08304, e2f60d1, 9bf55b0 | look-dev in the scripts; the evidence scenarios |
+| Merge | 6659ed5 | `main-ipy06f` b6f4d52 (the HD tier) into `world-d` |
+| Milestone 1 | 3d41b03 | the Spire, the Pulse Laser, the Arc Coil, the Hardlight Barrier, and the first roll-out items installed |
+| Roll-out | bd56e0a | the Star Ark, the traps, the six skins, the six scenes, the HD sheet table |
+| Forts at game scale | 2db0c40 | the Void Rampart's crowns, the Mech Bay's vault and crane, the Skyguard's dish |
+| Scenes, second pass | 9546867, c410b12, 2bbff6a | Skyway Metropolis, Ringed Giant, Terraformed Gardens, Nebula Shipyard (T-R3) |
+| Report | this commit | the evidence and the scores |
+
+Every commit ran `tests/integrity` and `src/visuals/test` (62 files), `npm run typecheck` and `npm run lint`, all
+green, through `S/bin/heavy.sh WORLD-D`.
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 

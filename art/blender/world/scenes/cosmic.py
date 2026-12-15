@@ -179,25 +179,24 @@ def fluted_mesa(g, gcap, gtal, x, y, z, rx, ry, h, seed=0, flutes=None, tier=0.0
         k = 1.0 + 0.14 * math.sin(2 * a + p1) + 0.08 * math.sin(3 * a + p2) + rnd.uniform(-0.05, 0.04)
         k *= 1.0 if i % 2 == 0 else rnd.uniform(0.88, 0.93)
         plan.append((math.cos(a) * rx * k, math.sin(a) * ry * k))
-    kit._prism(g, x, y, z, plan, [(z, 1.24), (z + h * 0.12, 1.09), (z + h * 0.35, 1.0), (z + h * 0.9, 0.95), (z + h - 2.2, 0.94)])
-    kit._prism(gcap, x, y, z, plan, [(z + h - 2.6, 0.952), (z + h, 0.935)])
-    # the broken top: column stubs standing proud and a notch cut down (the skyline steps, it is not a lid)
-    for k in range(rnd.randint(3, 5)):
+    # (the evidence capture, c410b12: with straight walls above a third of the height and a lit rim round a flat top,
+    # the mesas read as ribbed tanks behind the battle; the walls now taper like a butte, the top is the rock's own
+    # lit face with no rim, and the broken top steps in larger column stubs)
+    kit._prism(g, x, y, z, plan, [(z, 1.3), (z + h * 0.14, 1.1), (z + h * 0.4, 0.98), (z + h * 0.75, 0.9), (z + h, 0.84)])
+    for k in range(rnd.randint(4, 6)):
         a = rnd.uniform(0, 2 * math.pi)
-        rr = rnd.uniform(0.2, 0.7)
+        rr = rnd.uniform(0.15, 0.6)
         cx, cy = x + math.cos(a) * rx * rr, y + math.sin(a) * ry * rr * 0.6
-        cr = rnd.uniform(0.12, 0.2) * rx
-        ch = h * rnd.uniform(0.04, 0.1)
+        cr = rnd.uniform(0.16, 0.3) * rx
+        ch = h * rnd.uniform(0.06, 0.18)
         sub = [(math.cos(math.pi / 3 * m + 0.4) * cr, math.sin(math.pi / 3 * m + 0.4) * cr) for m in range(6)]
-        kit._prism(g, cx, cy, z + h, sub, [(z + h - 1.0, 1.0), (z + h + ch - 1.6, 1.0)])
-        kit._prism(gcap, cx, cy, z + h, sub, [(z + h + ch - 2.0, 1.02), (z + h + ch, 0.96)])
+        kit._prism(g, cx, cy, z + h, sub, [(z + h - 1.0, 1.0), (z + h + ch * 0.7, 0.97), (z + h + ch, 0.9)])
     if tier > 0:
         th = h * tier
         sub = [(px * 0.5 + rx * tier_dx, py * 0.58) for px, py in plan]
-        kit._prism(g, x, y, z + h, sub, [(z + h - 1.0, 1.0), (z + h + th - 2.2, 0.95)])
-        kit._prism(gcap, x, y, z + h, sub, [(z + h + th - 2.6, 0.962), (z + h + th, 0.945)])
+        kit._prism(g, x, y, z + h, sub, [(z + h - 1.0, 0.84), (z + h + th, 0.72)])
     n0 = len(gtal.bm.verts)
-    gtal.lathe([(0.01, 0.0), (rx * 1.6, 0.0), (rx * 1.34, h * 0.12), (rx * 1.15, h * 0.26), (rx * 1.06, h * 0.36), (0.01, h * 0.37)],
+    gtal.lathe([(0.01, 0.0), (rx * 1.75, 0.0), (rx * 1.42, h * 0.14), (rx * 1.2, h * 0.3), (rx * 1.04, h * 0.44), (0.01, h * 0.45)],
                (x, y, z), (x, y, z + h), segs=26, squash=(1.0, ry / rx * 1.04))
     from world.common import _jitter
     _jitter(gtal, n0, (x, y, z), 0.1, seed + 7, 2.2 / max(1.0, min(rx, ry)))
