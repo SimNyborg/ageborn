@@ -2339,3 +2339,40 @@ does what it is for, it takes away the softness that capped them at DPR 2. The C
 the Medieval starters 3.70-3.77; the rest 3.52-3.68. What keeps them under 3.8 is now in the models, as the earlier
 reviews said (the Keep's plain gate tower, the Star Fort's faint bands, the Bunker's grey mass, the Mortar Pit's soft
 crew), not in the sheets' density. I count that as 3.8 in spirit for this tier: nothing in it holds an item back.
+
+#### The runtime: tree, tests, rules
+
+**The tree.** HD's last runtime commit (121ae43, decoration props only outside Lite) and its final report (fa94bbf) were
+not in main-ipy06f while I worked (still b6f4d52), so I checked out fa94bbf (= b6f4d52 + 121ae43 + the report; no
+branch touched) in my second worktree `S/wt-review-before` and built it: `dist-hdfinal`. Every runtime number below is
+from that build. **Tests on fa94bbf** (`heavy.sh`, the whole suite): 372 files, 8,924 passed, 2 skipped, 0 failed
+(`logs/tests-hdfinal.log`); `worldHd.test.ts`, goldens 01-17, replays, the content hash and counter matrices included.
+
+**The rules** (`bin/hdrules7.mjs`, the production build, phone 844 x 390 at DPR 2 unless said; every world HD request
+the page or its workers make, by phase, and the provider's `sheetPlan().worldHd` in battle; `runs/hdrules/`):
+
+| Case | World HD sheets requested | Provider (held / MB / ready) | Holds |
+|---|---|---|---|
+| Graphics Lite, `worldhd=1` | none | 0 / 0 / 0 | no HD in Lite |
+| `navigator.deviceMemory` 2, High, `worldhd=1` | none | 0 / 0 / 0 | no HD under 4 GB |
+| Desktop 1280 x 720 at DPR 1, High, `worldhd=1` | none | 0 / 0 / 0 | no HD on a screen that is not dense |
+| The switch as shipped (no `worldhd`), High | none | 0 / 0 / 0 | off means off |
+| Graphics Auto, CPU 4x, `worldhd=1`: the first battle opens at High, drops to Lite | the Keep's HD sheet once, at High before the drop | 1 / 9.0 / 0 at the drop; 0 five seconds later; 0 in the Restart (opens at Lite) | a drop lets go of the held sheet before it is even drawn; after an AutoVerdict drop nothing loads |
+| Customize (its Bases page), then a battle, High, `worldhd=1` | Customize: two decoration props (Fire Bowl, Fern); battle: two more props | 0 / 0 / 0 in battle | the diorama's base and turrets stay 1x; its decoration props load HD (nit 2) |
+
+**How a battle is entered matters** (`bin/hdflow.mjs`, the same build, `runs/hdflow/`). The bases and turrets take
+their HD sheets only if no menu stage lives when the battle's views are made (`WorldAtlas.hdLink`: `stages === 0`),
+and Home's troop showcase (`render/showcase/home.ts`, a `showcaseLease`) opens within 3 s of Home showing:
+
+| Flow (High, `worldhd=1`) | Bases' HD sheets | Held in battle |
+|---|---|---|
+| A battle built straight from Home as soon as its Play button shows | Keep, Snowy Keep | 2 sheets, 19.9 MB |
+| The same after 3 s or 10 s on Home | none (only the four decoration props) | 0 |
+| Home's Play (the player's way: the Ranked search, VS, the battle) | Cave Hold, Mossy Den | 2 sheets, 14.1 MB |
+| A battle straight from Home after 3 s, then the Restart button's way (`quickBattle`, no Home between) | none, then Keep and Snowy Keep in the Restart | 0, then 2 sheets, 19.9 MB |
+
+So the tier applies in the flows players use after onboarding (every meta match goes through VS, and Restart), but a
+battle built while a menu stage still lives keeps 1x for the whole battle. HD's report names this ("no flow does that
+today"); the only flows that do it now are dev ones (`controller.quickBattle` from Home, `?quick=`), but they are what
+measurement tools use, and my first rules and timing scripts measured nothing for bases and turrets until I moved them
+to the VS and Restart flows (nit 3).
