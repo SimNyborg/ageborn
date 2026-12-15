@@ -2559,6 +2559,7 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 - **One contract beyond the design's list: `UnitDef.signature`** (`family`, `strongKey`, `weakKey`, `counters`). The keyword chips, the "Strong:" and "Weak:" lines and gate G2 need the named counters as data, and keying the screens on it keeps them unchanged until the switch. It is presentation and gates only (stripped from the content hash by CONTENT).
 - **Events for the view.** `charged` carries `on` (both edges of a charge), and `attackStarted` gains `charge` and `shove`, so the view plays the right variant at the start of the swing instead of inferring it. The render event mapper maps the new events to nothing until the FX and VIEW track lands (its exhaustive switch would not compile otherwise).
 - **The Momentum stall is 5 ticks (0.25 s)**, a sim rule like the de-phase wait; the coverage rule also needs the shot to come from ahead of the shield (a leaper that lands behind a wall is not covered against).
+- **SIM M1 built (2026-12-08):** the formation pass, Momentum, Cover with the coverage rule, Hardened, Shatter and Shove (c14c9f0 to 3c34b18), inert on live content. Choices inside the rules: a stunned Cover troop holds no shield up; a troop is covered only when its centre is level with or behind the shield's (never ahead of it); Hardened is stored in Mail's flat cut at spawn, so the larger of the two applies; first-hit research (Trample) rides a Momentum troop's charge swing, and Momentum troops no longer get the engagement first hit; a Phalanx's `formed.ids` list its front shield first although only the spear is a member; a shove swing that is spoiled or whiffs is lost (the count restarts at the swing).
 
 ## World waves B and C ship with recorded exceptions; the faster openings ship (the art pipeline, WP4 visuals, WP5 render, WP9 UI, WP11 app; 2026-12-08)
 
@@ -2607,7 +2608,6 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
     slice, as Safari's fallback always had. It adds no hitch in the countdown.
   - **Pause** works during the art wait; a live match still never pauses.
-- **SIM M1 built (2026-12-08):** the formation pass, Momentum, Cover with the coverage rule, Hardened, Shatter and Shove (c14c9f0 to 3c34b18), inert on live content. Choices inside the rules: a stunned Cover troop holds no shield up; a troop is covered only when its centre is level with or behind the shield's (never ahead of it); Hardened is stored in Mail's flat cut at spawn, so the larger of the two applies; first-hit research (Trample) rides a Momentum troop's charge swing, and Momentum troops no longer get the engagement first hit; a Phalanx's `formed.ids` list its front shield first although only the spear is a member; a shove swing that is spoiled or whiffs is lost (the count restarts at the swing).
 
 ## Signatures drop 1 (CONTENT): the switch, the schema, the drop-1 rows and strings (queue items 51 and 52; 2026-12-08)
 
