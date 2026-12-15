@@ -196,7 +196,7 @@ def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier; never on the face or skin): the jerkin's back, the apron, the
     cap, a strip torn from the skirt."""
     rig.damage_spot_at("jerkin", "torso", -7.0, 28.0, 7.5, "cloth", team=True)
-    rig.damage_spot_at("apron", "torso", 10.6, 20.4, 5.0, "hide", fill=LEATHER)   # below the pocket (the heavy build)
+    rig.damage_spot_at("apron", "torso", 10.8, 16.8, 5.0, "hide", fill=LEATHER)   # below the belt (the heavy build)
     rig.damage_spot_at("cap", "cap", -3.0, 60.0, 5.0, "cloth", team=True)
     rig.damage_spot_at("hem", "hem", -5.0, 14.0, 8.0, "cloth", kind="strip", team=True)
 

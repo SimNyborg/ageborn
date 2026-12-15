@@ -215,6 +215,39 @@ class Frame:
         self.k = r[2] / 11.4          # feature scale against the Medieval head (radius 11.4 lu)
 
 
+def _jaw_blobs(s, f):
+    """The jaw and chin of spec `s` as [(centre, radii, p, taper)]: the skull uses them, and a beard is the same
+    shapes inflated, so a beard always covers the jaw it grows on."""
+    (x0, y0, z0), (rx, ry, rz) = f.c, f.r
+    k = f.k
+    j = s["jaw"]
+    jk, ck = s["jaw_k"], s["chin_k"]
+    J = (x0 + 0.34 * rx, y0, z0 - 0.48 * rz)
+    one = (1.0, 1.0)
+    if j == "soft":
+        return [(J, (0.72 * rx * jk, 0.84 * ry * jk, 0.52 * rz), 2.2, one)]
+    if j == "square":
+        return [((J[0] + 0.8 * k, y0, J[2] - 1.0 * k), (0.84 * rx * jk, 0.98 * ry * jk, 0.60 * rz), 3.1, one),
+                ((x0 + 0.94 * rx, y0, z0 - 0.84 * rz), (0.40 * rx * ck, 0.60 * ry * ck, 0.34 * rz * ck), 2.9, one)]
+    if j == "jut":
+        return [((J[0] + 0.4 * k, y0, J[2] - 0.8 * k), (0.78 * rx * jk, 0.90 * ry * jk, 0.56 * rz), 2.8, one),
+                ((x0 + 1.04 * rx, y0, z0 - 0.92 * rz), (0.42 * rx * ck, 0.58 * ry * ck, 0.36 * rz * ck), 2.6, one)]
+    if j == "long":
+        return [((J[0] + 0.2 * k, y0, J[2] - 2.0 * k), (0.66 * rx * jk, 0.76 * ry * jk, 0.66 * rz), 2.25, (0.82, 1.0)),
+                ((x0 + 0.82 * rx, y0, z0 - 1.08 * rz), (0.26 * rx * ck, 0.34 * ry * ck, 0.27 * rz * ck), 2.3, one)]
+    if j == "jowl":
+        return [((J[0] - 0.3 * k, y0, J[2] - 0.6 * k), (0.84 * rx * jk, 1.04 * ry * jk, 0.62 * rz), 2.2, one),
+                ((x0 + 0.60 * rx, y0, z0 - 0.92 * rz), (0.52 * rx * ck, 0.68 * ry * ck, 0.30 * rz * ck), 2.2, one)]
+    if j == "pointed":
+        return [((J[0] + 0.4 * k, y0, J[2] - 0.9 * k), (0.66 * rx * jk, 0.72 * ry * jk, 0.60 * rz), 2.2, (0.5, 1.0)),
+                ((x0 + 0.84 * rx, y0, z0 - 0.98 * rz), (0.21 * rx * ck, 0.25 * ry * ck, 0.25 * rz * ck), 2.2, one)]
+    if j == "weak":
+        return [((J[0] - 1.6 * k, y0, J[2] + 0.5 * k), (0.64 * rx * jk, 0.80 * ry * jk, 0.48 * rz), 2.2, one)]
+    if j == "small":
+        return [((J[0] - 0.2 * k, y0, J[2] + 0.8 * k), (0.62 * rx * jk, 0.78 * ry * jk, 0.46 * rz), 2.2, one)]
+    raise ValueError(f"unknown jaw {j!r}")
+
+
 def _skull(s, f, capped):
     """Cranium, jaw, chin, brow ridge and cheekbones as one skin geo."""
     (x0, y0, z0), (rx, ry, rz) = f.c, f.r
@@ -228,32 +261,8 @@ def _skull(s, f, capped):
         g.blob((x0 + 0.2 * k, y0, z0 - 0.07 * rz), (rx * 1.04, ry * 1.04, rz * 0.9), p=2.75)
     else:
         g.blob(f.c, f.r, p=2.3)
-    j = s["jaw"]
-    jk, ck = s["jaw_k"], s["chin_k"]
-    J = (x0 + 0.34 * rx, y0, z0 - 0.48 * rz)
-    if j == "soft":
-        g.blob(J, (0.72 * rx * jk, 0.84 * ry * jk, 0.52 * rz), p=2.2)
-    elif j == "square":
-        g.blob((J[0] + 0.8 * k, y0, J[2] - 1.0 * k), (0.84 * rx * jk, 0.98 * ry * jk, 0.60 * rz), p=3.1)
-        g.blob((x0 + 0.94 * rx, y0, z0 - 0.84 * rz), (0.40 * rx * ck, 0.60 * ry * ck, 0.34 * rz * ck), p=2.9)
-    elif j == "jut":
-        g.blob((J[0] + 0.4 * k, y0, J[2] - 0.8 * k), (0.78 * rx * jk, 0.90 * ry * jk, 0.56 * rz), p=2.8)
-        g.blob((x0 + 1.04 * rx, y0, z0 - 0.92 * rz), (0.42 * rx * ck, 0.58 * ry * ck, 0.36 * rz * ck), p=2.6)
-    elif j == "long":
-        g.blob((J[0] + 0.2 * k, y0, J[2] - 2.0 * k), (0.66 * rx * jk, 0.76 * ry * jk, 0.66 * rz), p=2.25,
-               taper=(0.82, 1.0))
-        g.blob((x0 + 0.82 * rx, y0, z0 - 1.08 * rz), (0.26 * rx * ck, 0.34 * ry * ck, 0.27 * rz * ck), p=2.3)
-    elif j == "jowl":
-        g.blob((J[0] - 0.3 * k, y0, J[2] - 0.6 * k), (0.84 * rx * jk, 1.04 * ry * jk, 0.62 * rz), p=2.2)
-        g.blob((x0 + 0.60 * rx, y0, z0 - 0.92 * rz), (0.52 * rx * ck, 0.68 * ry * ck, 0.30 * rz * ck), p=2.2)
-    elif j == "pointed":
-        g.blob((J[0] + 0.4 * k, y0, J[2] - 0.9 * k), (0.66 * rx * jk, 0.72 * ry * jk, 0.60 * rz), p=2.2,
-               taper=(0.5, 1.0))
-        g.blob((x0 + 0.84 * rx, y0, z0 - 0.98 * rz), (0.21 * rx * ck, 0.25 * ry * ck, 0.25 * rz * ck), p=2.2)
-    elif j == "weak":
-        g.blob((J[0] - 1.6 * k, y0, J[2] + 0.5 * k), (0.64 * rx * jk, 0.80 * ry * jk, 0.48 * rz), p=2.2)
-    elif j == "small":
-        g.blob((J[0] - 0.2 * k, y0, J[2] + 0.8 * k), (0.62 * rx * jk, 0.78 * ry * jk, 0.46 * rz), p=2.2)
+    for c, rr, p, tp in _jaw_blobs(s, f):
+        g.blob(c, rr, p=p, taper=tp)
     if s["ridge"] > 0:
         rr = 2.3 * k * s["ridge"]
         zr = f.cz + 3.4 * k
@@ -305,14 +314,19 @@ def _facial_hair(s, f, skin, hair):
     mx, mz = f.mx, f.mz
     beard = stubble = mous = None
     b = s["beard"]
-    J = (x0 + 0.34 * rx, y0, z0 - 0.48 * rz)
+
+    def grown(d, drop=0.0):
+        """The jaw's blobs inflated by d lu (the chin also dropped `drop`): a beard over the jaw it grows on."""
+        g = Geo()
+        for n, (c, rr, p, tp) in enumerate(_jaw_blobs(s, f)):
+            cz_ = c[2] - (drop if n else drop * 0.5)
+            g.blob((c[0] + 0.3 * d, c[1], cz_), (rr[0] + d, rr[1] + d, rr[2] + d + (drop * 0.6 if n else 0.0)), p=min(p, 2.6),
+                   taper=tp)
+        return g
     if b in ("full", "long", "braids", "short"):
-        big = {"full": 1.0, "long": 1.0, "braids": 1.0, "short": 0.82}[b]
-        beard = Geo()
-        beard.blob((J[0] + 1.2 * k, y0, J[2] - 1.6 * k * big), (0.86 * rx * (0.9 + 0.1 * big), 0.94 * ry,
-                                                               0.62 * rz * big), p=2.25)
-        beard.blob((x0 + 0.80 * rx, y0, z0 - (0.86 + 0.14 * big) * rz), (0.36 * rx * big + 1.0 * k,
-                                                                         0.56 * ry, 0.34 * rz * big), p=2.2)
+        d, drop = {"full": (1.5 * k, 1.6 * k), "long": (1.5 * k, 1.6 * k), "braids": (1.5 * k, 1.6 * k),
+                   "short": (0.9 * k, 0.6 * k)}[b]
+        beard = grown(d, drop)
         # cut above the mouth line, rising toward the ear (sideburns up to the eye)
         beard.clip((mx + 0.6 * k, 0, mz + 1.2 * k), (0.62, 0, 1.0))
         if b == "long":
@@ -322,19 +336,32 @@ def _facial_hair(s, f, skin, hair):
             for y in (y0 - 3.0 * k, y0 + 3.0 * k):
                 beard.capsule((mx - 1.0 * k, y, mz - 3.0 * k), (mx + 0.2 * k, y, mz - 12.0 * k), 2.0 * k, 1.4 * k)
     elif b == "goatee":
+        cx_, _, cz_ = _jaw_blobs(s, f)[-1][0]
         beard = Geo()
-        beard.blob((x0 + 0.84 * rx, y0, z0 - 0.92 * rz), (2.6 * k, 3.6 * k, 3.4 * k), p=2.1)
-        beard.lathe([(2.2 * k, 0.0), (1.2 * k, 2.6 * k), (0.0, 4.6 * k)], (x0 + 0.86 * rx, y0, z0 - 1.0 * rz),
-                    (x0 + 0.92 * rx + 0.8 * k, y0, z0 - 1.0 * rz - 4.4 * k), segs=10)
+        beard.blob((max(cx_, x0 + 0.80 * rx) + 0.6 * k, y0, cz_ - 0.4 * k), (2.8 * k, 3.6 * k, 3.4 * k), p=2.1)
+        beard.lathe([(2.2 * k, 0.0), (1.2 * k, 2.6 * k), (0.0, 4.6 * k)], (max(cx_, x0 + 0.80 * rx) + 0.6 * k, y0,
+                    cz_ - 2.2 * k), (max(cx_, x0 + 0.80 * rx) + 1.4 * k, y0, cz_ - 6.6 * k), segs=10)
     elif b == "chops":
+        # side-whiskers: rounded tufts laid on the cheek from the temple to the jaw corner (no flat cuts)
         beard = Geo()
-        for sgn in (-1, 1):
-            beard.capsule((x0 + 0.12 * rx, y0 + sgn * 0.84 * ry, f.cz - 1.0 * k), (J[0] + 2.0 * k, y0 + sgn * 0.77 * ry, mz - 0.6 * k),
-                          2.6 * k, 3.4 * k)
+        jaws = _jaw_blobs(s, f)
+
+        def surf(x, z):
+            """|y| of the head's outer surface at (x, z): the skull or the jaw, whichever stands out further."""
+            best = 0.0
+            for (cx_, _, cz_), (ax, ay, az) in [((x0, y0, z0), (rx, ry, rz))] + [(c, rr) for c, rr, _, _ in jaws]:
+                v = 1.0 - ((x - cx_) / ax) ** 2 - ((z - cz_) / az) ** 2
+                if v > 0:
+                    best = max(best, ay * math.sqrt(v))
+            return best
+        for u, w_, sz in ((0.04, -0.10, 1.0), (0.22, -0.36, 1.1), (0.42, -0.58, 1.0), (0.58, -0.72, 0.85)):
+            x, z = x0 + u * rx, z0 + w_ * rz
+            yy = surf(x, z)
+            for sgn in (-1, 1):
+                beard.blob((x, y0 + sgn * (yy + 0.2 * k), z), (2.6 * k * sz, 1.7 * k, 3.4 * k * sz), p=2.1,
+                           rot=(0, -28, 0))
     elif b == "stubble":
-        stubble = Geo()
-        stubble.blob((J[0] + 0.5 * k, y0, J[2] - 0.6 * k), (0.80 * rx, 0.92 * ry, 0.58 * rz), p=2.4)
-        stubble.blob((x0 + 0.84 * rx, y0, z0 - 0.86 * rz), (0.34 * rx, 0.52 * ry, 0.31 * rz), p=2.4)
+        stubble = grown(0.35 * k)
         stubble.clip((mx + 0.6 * k, 0, mz + 0.9 * k), (0.62, 0, 1.0))
     m = s["moustache"]
     if m:
@@ -392,21 +419,19 @@ def _hair(s, f, capped):
         # the hairline: high over the brow, steeply down the temple to a sideburn in front of the ear; the nape
         cap.clip((f.cx - 2.2 * k, 0, f.cz + 8.4 * k), (1.0, 0, -0.75))
         cap.clip((x0, 0, z0 - 0.62 * rz), (0, 0, -1.0))
-        # a tufted edge along the temple line and a sideburn, so short hair reads as hair, not a cap
-        for t_ in (0.0, 0.3, 0.6):
-            zz = f.cz + (8.4 - 6.0 * t_) * k
-            xx = f.cx - 2.6 * k - 0.75 * (8.4 * k - (zz - f.cz))      # just behind the temple line
-            for yy in (y0 - 0.78 * ry, y0 + 0.78 * ry):
-                cap.lathe([(1.7 * k, 0.0), (0.0, 2.6 * k)], (xx - 1.2 * k, yy, zz + 0.6 * k), (xx + 0.6 * k, yy, zz - 1.4 * k),
-                          segs=8)
+        # one curl at the temple and a sideburn, so short hair reads as hair, not as a cap
+        zz = f.cz + 6.0 * k
+        xx = f.cx - 3.4 * k - 0.75 * (8.4 * k - (zz - f.cz))          # just behind the temple line
+        for yy in (y0 - 0.82 * ry, y0 + 0.82 * ry):
+            cap.blob((xx, yy, zz), (2.4 * k, 1.3 * k, 2.0 * k), p=2.0, rot=(0, 30, 0))
         if h == "crop":
             for yy in (y0 - 0.9 * ry, y0 + 0.9 * ry):
                 cap.blob((x0 + 0.06 * rx, yy, f.cz - 0.6 * k), (1.9 * k, 1.3 * k, 3.4 * k), p=2.1)
-        if h in ("mop", "fringe"):
-            cap.blob((f.cx - 3.4 * k, y0, f.cz + 8.6 * k), (4.4 * k, ry * 0.9, 2.8 * k), p=2.3, rot=(0, 16, 0))
+        if h in ("mop", "fringe"):      # a fringe lying on the forehead, its edge above the brow
+            cap.blob((f.cx - 4.6 * k, y0, f.cz + 7.6 * k), (3.2 * k, ry * 0.86, 2.3 * k), p=2.3, rot=(0, 20, 0))
         if h == "mop":
-            for y in (y0 - 0.86 * ry, y0 + 0.86 * ry):
-                cap.blob((x0 + 0.3 * rx, y, f.cz + 3.0 * k), (3.0 * k, 2.0 * k, 4.2 * k), p=2.1)
+            for y in (y0 - 0.86 * ry, y0 + 0.86 * ry):     # shaggy over the ears
+                cap.blob((x0 - 0.05 * rx, y, f.cz + 1.2 * k), (3.4 * k, 2.0 * k, 4.4 * k), p=2.1)
         out.append(cap)
         if h == "topknot":
             g = Geo().blob((x0 - 0.2 * rx, y0, z0 + 1.08 * rz), (4.2 * k, 4.0 * k, 3.6 * k), p=2.1)
@@ -421,11 +446,12 @@ def _hair(s, f, capped):
             out.append(Geo().blob((x0 - 0.66 * rx, y0, z0 - 0.42 * rz), (0.56 * rx, 0.98 * ry, 0.86 * rz), p=2.2))
         if h == "wild":
             g = Geo()
-            for a in (60, 95, 130, 160, 195):
+            for a, yy in ((62, 0.0), (90, -0.45), (118, 0.0), (146, -0.45), (174, 0.0), (200, -0.4)):
                 t = math.radians(a)
-                p0 = (x0 + rx * 0.8 * math.cos(t), y0, z0 + rz * 0.8 * math.sin(t))
-                p1 = (x0 + rx * 1.32 * math.cos(t), y0, z0 + rz * 1.30 * math.sin(t))
-                g.lathe([(3.2 * k, 0.0), (0.0, 1.0)], p0, p1, segs=8)
+                p0 = (x0 + rx * 0.82 * math.cos(t), y0 + yy * ry, z0 + rz * 0.82 * math.sin(t))
+                p1 = (x0 + rx * 1.36 * math.cos(t + 0.18), y0 + yy * ry, z0 + rz * 1.34 * math.sin(t + 0.18))
+                L = math.dist(p0, p1)
+                g.lathe([(3.4 * k, 0.0), (1.6 * k, L * 0.6), (0.0, L)], p0, p1, segs=8)
             out.append(g)
         if h == "curly":
             g = Geo()
@@ -569,10 +595,10 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
         rig.part(joint, g, _under(mix(skin, ROSE, 0.55)), highlight=False, outline=0)
     if "freckles" in marks:
         g = Geo()
-        for u, v in ((-2.4, -3.8), (-0.6, -4.6), (1.0, -3.6), (-1.6, -5.8), (0.4, -6.0)):
+        for u, v in ((-2.2, -4.0), (-0.4, -4.8), (1.2, -3.8), (-1.2, -5.9)):
             c = face.hit(f.cx + u * k, f.cz + v * k)
-            face.decal(g, c, F.ellipse(0, 0, 0.62 * k, 0.62 * k, 8), 0.3)
-        rig.part(joint, g, _under(scale(mix(skin, ROSE, 0.4), 0.82)), highlight=False, outline=0)
+            face.decal(g, c, F.ellipse(0, 0, 0.55 * k, 0.55 * k, 8), 0.3)
+        rig.part(joint, g, _under(scale(skin, 0.72)), highlight=False, outline=0)
     if "crow" in marks:
         g = Geo()
         x0 = cxw - rxw - 0.4 * k
@@ -678,7 +704,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if lids is not None:
         rig.part(joint, lids, skin, outline=0.9)
     if stub is not None:
-        rig.part(joint, stub, _under(scale(mix(skin, hair, 0.30), 0.95)), outline=0.5, highlight=False)
+        rig.part(joint, stub, _under(scale(mix(skin, hair, 0.36), 0.93)), outline=0.5, highlight=False)
     if beard is not None:
         rig.part(joint, beard, beard_col, finish="hair")
     if mous is not None:
