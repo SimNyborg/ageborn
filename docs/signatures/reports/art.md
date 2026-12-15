@@ -43,7 +43,11 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
 - 09:25 UTC: WIP backup 76f574b merged into main-ipy06f (1323434); it broke `tests/integrity/aimData.test.ts` (the
   Legion's sheet has no live content unit). Fixed in 722912f: the test finds a held-back unit in its signature drop's
   content. Then the Legion's attack C reworked (the stab now goes over the rim) and re-rendered; the full gate green;
-  **the Legion milestone** (this commit): model, clips, card still, evidence and scores below. The brief is done.
+  **the Legion milestone** (dd98df5): model, clips, card still, evidence and scores below. The brief is done.
+- 09:50 UTC: the orchestrator merged dd98df5 (main-ipy06f 0ccc52b) and decided: the Woolly Tuskback's pixel-check
+  exception is approved; the Legion's 4 KB entry in the Bronze damage bundle stays (REVIEW checks the live bytes in its
+  job 6); `glance_<role>` goes to SIG-VIEW, which decides from its boards whether the view plays it. Recorded in
+  `docs/decisions.md`. Nothing is left open for this track.
 
 ## Survey (2026-12-08)
 
@@ -188,8 +192,8 @@ players, both measured: the Legion's row in the generated manifest (`unitSheets.
 the JS bundle) and its entry in the Bronze damage bundle (15.6 KB raw, 4.0 KB gzip, fetched in the background on a
 Bronze match's first use; `bronze.json` is 51.6 KB gzip now against 46.8 KB at abbe8b5, the W1 pose rows the rest).
 No byte-budget test covers either file; DESIGN's "about 35 KB gzip per age" for a damage bundle was already passed by
-Bronze before this job. If the 4 KB should wait for drop 1 too, the Legion's entry can move to a drop-1 bundle the
-view loads only when drop 1 is on (a WP4/VIEW change, not made here).
+Bronze before this job. The orchestrator decided (2026-12-15) that the entry stays: players see nothing new, and
+REVIEW checks the live bytes in its job 6.
 
 **Scores** (rubric 1-5; a new card, so no before): SS 3.8 (scutum rim, boss and emblem, galea with cheek guards and
 crest, banded lorica, studded apron, gladius), MAT 3.6 (steel, bronze, wine cloth, leather, the team face), SHD 3.7
@@ -241,8 +245,8 @@ its unit's reference sheet (`SKIN_OF`), not against the skin's own. The shipped 
 already 5.7% over the shipped Tuskback, so any re-render of it fails the +2% check, pose clip or not. With the charge
 (budgeted apart like every pose) it comes to 4.5% over the Tuskback and 1.2% under its own shipped sheet; its frame
 parity with the unit is clean and every other check passes (colour rule 0.04%, team fill 20.2%). The skin was installed
-with the pipeline's own `render_all.install` after the render, every shipped frame kept; the orchestrator decides
-whether the exception stands.
+with the pipeline's own `render_all.install` after the render, every shipped frame kept. **Approved by the
+orchestrator 2026-12-15.**
 
 ### Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
