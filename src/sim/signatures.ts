@@ -170,19 +170,16 @@ export function squareKbResist(ctx: Ctx, own: number): number {
 // ---------------------------------------------------------------------------------------------
 // Raider (A18.17.3)
 
-/** The raider's line (A18.17.3: a first attack reaching ≥ 100 lu, the A2.7 ranks' line), mlu. */
-export const RAID_LINE = 100 * MILLI;
-
 /**
- * Does this enemy let a raider through (A18.17.3)? Ranked troops (a first attack reaching ≥ 100 lu) and support
- * followers never block a raider, and it never targets them; melee troops, forts (structures, never passed) and
- * the base stop it. A troop without an attack is no melee troop either. O(1).
+ * Does this enemy let a raider through (A18.17.3)? Ranked troops (a first attack reaching the A2.7 ranks' line,
+ * `econ.raidLine`: 100 lu) and support followers never block a raider, and it never targets them; every other troop
+ * (a troop with no attack too), forts (structures, never passed) and the base stop it. O(1).
  */
-export function raidPassable(r: UnitRules): boolean {
+export function raidPassable(ctx: Ctx, r: UnitRules): boolean {
   if (r.def.fort !== undefined) return false;
   if (r.follow !== null) return true;
   const a = r.attacks[0];
-  return a === undefined || a.range >= RAID_LINE;
+  return a !== undefined && a.range >= ctx.econ.raidLine;
 }
 
 /**

@@ -72,15 +72,17 @@ describe('Raider: who stops it (A18.17.3)', () => {
     expect(ofKind(ev, 'attackStarted').find((a) => a.id === r)?.targetId).toBe(wall);
   });
 
-  it('shooters and supports are passable; melee troops (a 60 lu spear too) and forts are not', () => {
-    const units = simCtx(arena({ content: RAID })).rules.units;
+  it('shooters and supports are passable; melee troops (a 60 lu spear too), troops with no attack and forts are not', () => {
+    const content = sigFixture({ units: { bonker: runner(true), training_dummy: (u) => ({ ...u, attacks: [] }) } });
+    const ctx = simCtx(arena({ content }));
+    expect(ctx.econ.raidLine).toBe(100000);
     const passable = (id: string): boolean => {
-      const r = units[id];
+      const r = ctx.rules.units[id];
       if (!r) throw new Error(`no card ${id}`);
-      return raidPassable(r);
+      return raidPassable(ctx, r);
     };
     expect(['pebbler', 'drum_shaman', 'longbowman'].map(passable)).toEqual([true, true, true]);
-    expect(['spear_hunter', 'tuskback', 'bonker', 'palisade'].map(passable)).toEqual([false, false, false, false]);
+    expect(['spear_hunter', 'tuskback', 'bonker', 'training_dummy', 'palisade'].map(passable)).toEqual([false, false, false, false, false]);
   });
 });
 

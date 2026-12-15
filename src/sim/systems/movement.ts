@@ -128,7 +128,7 @@ function raidPasses(ctx: Ctx, raiders: readonly Mover[], ground: readonly [Mover
     const side = m.u.side;
     const from = xOf(m.p, side);
     for (const f of ground[side === 0 ? 1 : 0]) {
-      if (!raidPassable(f.r)) continue;
+      if (!raidPassable(ctx, f.r)) continue;
       const fromF = xOf(f.p, f.u.side);
       if (ahead(side, from, fromF) && !ahead(side, m.u.x, f.u.x)) emit(ctx, { e: 'raidPast', id: m.u.id, pastId: f.u.id, x: m.u.x });
     }
@@ -334,7 +334,7 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
     // Retreat: never back into an enemy that is behind.
     let gap = m.p;
     for (const f of foes) {
-      if (isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(f.r))) continue;
+      if (isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r))) continue;
       const d = edgeDist(u.x, r.half, f.u.x, f.r.half);
       if (d < gap) gap = d;
     }
@@ -344,7 +344,7 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
   // Enemy block: the nearest enemy ground unit ahead (or overlapping level), pre-move.
   let limit = m.want;
   for (const f of foes) {
-    if (!isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(f.r))) continue;
+    if (!isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r))) continue;
     const gap = edgeDist(u.x, r.half, f.u.x, f.r.half);
     const allowed = f.want > 0 ? gap >> 1 : gap;
     if (allowed < limit) limit = allowed;

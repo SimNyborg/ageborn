@@ -94,7 +94,7 @@ function bestUnitCandidate(
     if (!canHit(a, e) || (isFort && !fortAllowed(ctx, u, a, e))) continue;
     const er = unitRules(ctx, e);
     // A raider runs past shooters and supports: never a candidate (A18.17.3).
-    if (raid && raidPassable(er)) continue;
+    if (raid && raidPassable(ctx, er)) continue;
     const d = edgeDist(u.x, r.half, e.x, er.half);
     if (d > maxDist || d < a.minRange) continue;
     if (onlyBlocking && (e.air || !isAheadOrLevel(u.side, u.x, e.x) || (isFort && !e.fort?.done))) continue;
@@ -164,7 +164,7 @@ function currentTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, target
   if (!e || !alive(e) || e.side === u.side || !canHit(a, e)) return null;
   if (e.fort && !bombs(r, ai) && !fortAllowed(ctx, u, a, e)) return null;
   const er = unitRules(ctx, e);
-  if ((r.sig?.raider ?? null) !== null && raidPassable(er)) return null;
+  if ((r.sig?.raider ?? null) !== null && raidPassable(ctx, er)) return null;
   const d = edgeDist(u.x, r.half, e.x, er.half);
   const contact = e.fort !== undefined && contactFort(ctx, u, ai) === e.id;
   if (!contact && (d > rangeOf(ctx, u, a) + leash || d < a.minRange)) return null;
