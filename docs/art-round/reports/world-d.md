@@ -179,12 +179,36 @@ The same approach item by item (each design note sits above its build). What dif
   Spitter's crystals, the Event Horizon's rim), and each keeps one small light where the fiction needs one.
 - **The Void Rampart** (the Cosmic starter wall): the five lilac crystal monoliths were the stock purple crystal look,
   and hewn obelisks with pyramid caps still read as crystals (run r2); it is now an engineered rampart of five
-  void-metal armour plates under flat star-white caps, dark joints between them, the team facings with team-dark
-  bands, a lit coping on the plinth's lane edge.
+  void-metal armour plates, dark joints between them, the team facings with team-dark bands, a lit coping on the
+  plinth's lane edge. Its plates' crowns are cut on a slope that falls away from the middle plate's gable, each under a
+  thin star-white coping (the forts' game-scale pass below: flat cap blocks on the plates read as white mushroom caps).
 - **The Cosmic forts:** the Ion Spire's lilac crystal emitter is a faceted void-glass emitter under a star collar; the
   Warp Barracks' lamps are small and on the pylons; the Star Bulwark's plates take the light split and lose the mint
   seams; the Void Mine and the Stardust Snare keep their event glow for the sprung frame only and carry a team ring
   on the plate (inside it, so the sheets do not grow).
+
+### The forts' game-scale pass (after the roll-out)
+
+At x3 game scale (`S/world-d/boards/g2/`, the reviewer's scale for forts) three forts still read as their shipped
+silhouettes, so their shapes changed (the others' new shapes read: the Clone Bay's tank, the Sentry Pylon's armour
+plate, the traps' signs):
+- **The Void Rampart:** the sloped crowns and copings above (run `f1`).
+- **The Mech Bay:** the shipped dome roof with a pale crane boom over it read as a flat-iron and its handle (before and
+  after the roll-out). The roof is a barrel vault (the hangar's own shape) with a team-dark gutter on its front eave;
+  the crane a dark jib crane on the plinth at the hangar's left end, its jib reaching past the hangar's end (inside
+  the forts' width rule: a jib clear of the plinth made the fort 6.5 lu wider, run `f3`) with the counterweight over
+  the roof, the cable and a hook block with a lit steel hook; the team roof band 0.8 lu deeper (the crane's mast on
+  the sky cost the visible team share 0.4 points). Run `f4`.
+- **The Skyguard Pylon:** its radar dish, seen edge-on, read as a grey lump behind the mast; it is larger (19 lu) and
+  turned to the sky, a pale lens with a dark rim and the feed horn on a dark stalk (a concave bowl turned to the camera
+  rendered dark in the toon light, run `f2`), and a second team band on the mast under the head keeps the team share.
+  Run `f3`.
+
+| Fort | Sheet px vs shipped (1x / HD) | Visible team, 1x (shipped) |
+|---|---|---|
+| Void Rampart | 0.898 / 0.904 | 31.1% (26.3%) |
+| Mech Bay | 0.849 / 0.894 | 17.1% (14.8%) |
+| Skyguard Pylon | 0.839 / 0.884 | 22.1% (17.4%) |
 
 ## The scenes (T-R3)
 
@@ -252,5 +276,71 @@ batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, thr
   (`sc_<age>_<scene>_<vp>`, the camera across the lane);
 - `tools/art/scenarios/wd-world-screens.json`: 16 screens: Customize's Bases page for each age and each of the six
   skins equipped, phone and desktop.
-- Game-scale boards (no game, the sheets as the GPU draws them): `S/world-d/boards/` (`m1*`, `r2_*` to `r6_*`,
+- Captures (before 19bc466 vs after bd56e0a): `S/world-d/cap_fin/` (the battle scenarios), `S/world-d/scr_fin/` (the
+  screens), `S/world-d/cap_sc/` (the scenes); pair boards (before beside after, every frame) in `S/world-d/boards/fin/`.
+- Game-scale boards (no game, the sheets as the GPU draws them): `S/world-d/boards/` (`m1*`, `r2_*` to `r8_*`,
   `now_*`), the scenes composed from their strips: `S/world-d/boards/sc/`.
+
+## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
+
+Before = 19bc466, after = this branch, by my count. Each item scored at game scale on its board (the item on its
+mount, base or ground at the game's px per lu, x2 crops, every crumble stage) and checked in battle and on Customize,
+phone and desktop (the captures above). MOT is unchanged where the item's motion did not change (the turrets' clips,
+the bases' and skins' crumble); a fort's MOT rises where its stages now break more clearly. The AI-tells column is the
+item's pass on T-R5 (decorative glow) and the stock sci-fi look after the wave.
+
+| Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | AI tells (after) | Note |
+|---|---|---|---|---|---|
+| Base | Spire (Future) | 3.0 2.6 2.6 3.2 3.0 3.2 (2.93) | 3.6 3.5 3.6 3.5 3.6 3.2 (3.50) | pass: one light per code light (mint lamps), no neon rings or strips; the gate light from the beacon's lens | milestone 1; held to 3.8 in spirit: the turn, the gate and the calm boxes read, the ceramic stays clean |
+| Base | Star Ark (Cosmic) | 3.0 2.6 2.6 3.2 2.9 3.2 (2.92) | 3.5 3.4 3.5 3.5 3.6 3.2 (3.45) | pass: the bead rows, light strips, engine and ring glows gone; lamps, two lit panes, the visor strip | window strips in place of the bead rows; the beacon on a mast |
+| Turret | Pulse Laser | 3.1 2.8 2.8 3.3 3.1 3.4 (3.08) | 3.6 3.5 3.6 3.5 3.6 3.4 (3.53) | pass: one status lamp; the coils anodized; the shot's flash in the fire clip only | starter; milestone 1 |
+| Turret | Arc Coil | 3.0 2.6 2.7 3.2 3.0 3.4 (2.98) | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) | pass: the 9 lu orb a steel terminal with a 3 lu window; heat glow and arcs on the shot only | starter; milestone 1 |
+| Turret | Plasma Mortar | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.5 3.5 3.5 3.5 3.4 (3.48) | pass: the band glows on the shot only; the round in the mouth is the one light |  |
+| Turret | Gravity Well | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.6 3.5 3.5 3.5 3.5 3.4 (3.50) | pass: no glow at rest (the orb dark gloss with a cel rim) |  |
+| Turret | Cryo Pod | 3.1 2.8 2.9 3.3 3.1 3.4 (3.10) | 3.5 3.5 3.5 3.5 3.5 3.4 (3.48) | pass: the lens is the one light |  |
+| Turret | Tractor Beam | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the emitter lens; the idle pulse ring is the beam's rhythm (two frames) |  |
+| Fort | Hardlight Barrier | 2.8 2.5 2.6 3.1 3.0 3.0 (2.83) | 3.5 3.4 3.5 3.4 3.5 3.1 (3.40) | pass: the hardlight is the wall's material, built in panes; the projector lenses small | starter wall; milestone 1 |
+| Fort | Sentry Pylon | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the mint strips gone; one lamp |  |
+| Fort | Clone Bay | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.5 3.0 (3.35) | pass: the clone vats are the camp's one light, behind glass |  |
+| Fort | Grav Mire | 2.7 2.5 2.6 3.0 2.8 3.0 (2.77) | 3.3 3.3 3.3 3.3 3.3 3.0 (3.25) | pass: the well's glow at the armed frame only | trap |
+| Fort | Skyguard Pylon | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the mint strips gone; one lamp |  |
+| Fort | Mech Bay | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: one lamp |  |
+| Turret | Ion Turret | 3.1 2.8 2.8 3.3 3.1 3.4 (3.08) | 3.5 3.5 3.5 3.5 3.5 3.4 (3.48) | pass: the running lights gone; the coils cel; one tip lamp | starter |
+| Turret | Starburst Gun | 3.1 2.8 2.8 3.3 3.1 3.4 (3.08) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the cores glow on the shot only | starter |
+| Turret | Starfall Battery | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the shard cel, its studs dark |  |
+| Turret | Tachyon Lance | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the mint rails star-white edges |  |
+| Turret | Shard Spitter | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the crystals cel (the charge glows on the shot) |  |
+| Turret | Event Horizon | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the rim cel; the pulse on the shot only |  |
+| Fort | Void Rampart | 2.8 2.5 2.6 3.1 2.9 3.0 (2.82) | 3.4 3.4 3.4 3.4 3.5 3.1 (3.37) | pass: armour plates in place of the stock purple crystal monoliths; no seams or cores glow | starter wall |
+| Fort | Ion Spire | 2.9 2.6 2.7 3.1 3.0 3.0 (2.88) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the lilac crystal a void-glass emitter, its eye the one light |  |
+| Fort | Warp Barracks | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the portal is the fiction's light; the pylon lamps small |  |
+| Fort | Void Mine | 2.7 2.5 2.6 3.0 2.8 3.0 (2.77) | 3.3 3.3 3.3 3.3 3.3 3.0 (3.25) | pass: the core glows armed and sprung only | trap |
+| Fort | Star Bulwark | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the mint seams and the shimmer gone |  |
+| Fort | Stardust Snare | 2.7 2.5 2.6 3.0 2.8 3.0 (2.77) | 3.3 3.3 3.3 3.3 3.3 3.0 (3.25) | pass: the dust glows armed and sprung only | trap |
+| Base skin | Midnight Neon | 3.2 2.9 3.0 3.4 3.2 3.4 (3.18) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass for its theme: the neon on the signs and the crown only |  |
+| Base skin | Crystal Spire | 3.1 2.8 2.8 3.4 3.1 3.5 (3.12) | 3.4 3.4 3.5 3.5 3.4 3.5 (3.45) | partial: the crystals are the skin's identity (cel, no glow now) |  |
+| Base skin | Bio-Dome Arcology | 3.4 3.1 3.1 3.5 3.4 3.4 (3.32) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass | the light structure only |
+| Base skin | Nebula Ark | 3.1 2.8 2.9 3.4 3.1 3.5 (3.13) | 3.4 3.4 3.5 3.5 3.4 3.5 (3.45) | partial: the nebula puffs are its theme; the bead row is four ports |  |
+| Base skin | Asteroid Citadel | 3.1 2.8 2.8 3.4 3.1 3.4 (3.10) | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) | partial: the floating beam is its fiction; the beaded merlons are five |  |
+| Base skin | Solar Sail Ark | 3.2 2.9 2.9 3.4 3.1 3.5 (3.17) | 3.5 3.4 3.5 3.5 3.4 3.5 (3.47) | pass: the mint strips are vents; the port rows fewer and larger |  |
+| Scene | Future classic (Spire City) | 2.9 2.9 2.8 3.2 2.8 3.2 (2.97) | 3.4 3.3 3.4 3.4 3.5 3.2 (3.37) | pass: no glowing seams; depth bands; off-centre arch; the city a value step under the robots |  |
+| Scene | Cosmic classic (Basalt Moon) | 2.8 2.8 2.8 3.2 2.9 3.4 (2.98) | 3.4 3.3 3.4 3.4 3.4 3.5 (3.40) | pass: its own landscape in place of the crystal field; vapour plumes, not light |  |
+| Scene | Skyway Metropolis | 3.1 3.0 3.0 3.3 3.0 3.4 (3.13) | 3.3 3.2 3.2 3.3 3.2 3.4 (3.27) | pass: the glow strips and rings dark; varied planters | T-R3 pass |
+| Scene | Terraformed Gardens | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) | pass | the lump row broken |
+| Scene | Ringed Giant | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) | pass | the lump row broken |
+| Scene | Nebula Shipyard | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.3 3.2 3.3 3.3 3.3 3.4 (3.30) | pass | the deck's glow strip dark |
+
+**The wave by my count: 3.02 -> 3.40 over 38 items; Base 2.92 -> 3.47, Turret 3.04 -> 3.48, Fort 2.86 -> 3.32, Base skin 3.17 -> 3.46, Scene 3.16 -> 3.33.** Column means after: SS 3.44, MAT 3.38, SHD 3.44, OUT 3.43, READ 3.44, MOT 3.27.
+
+**Against the gate** (no item under 3 in SS to READ; the wave mean 3.5; bases and starters 3.8 in spirit): by my
+count no item is under 3, but the wave sits at 3.40, the bases at 3.47 and the starters at 3.43-3.53. What holds it:
+
+- *The forts* (3.32): 60-110 px at game scale, simple turned forms, and the fort sheets' own line (`fort_toon`: a
+  thick grey line round the white parts) which no item script controls. Lever: a second pass of secondary shapes
+  that read at 50 px (pale chevrons, vents, hatches on the footings), as wave C's forts took weeds and stones.
+- *The scenes* (3.33): the two classics are new compositions; the four others took a light pass only. Lever: their
+  far strips (Skyway Metropolis' even tower grid, Ringed Giant's solar arrays).
+- *MOT* (3.27 across the wave): the turrets' clips and the bases' crumble are held by the contracts.
+- *The bases* (3.47 against 3.8): the Spire and the Star Ark read clean and turned, but large areas stay one material
+  at game scale (the rest flat share 0.33 against the 0.22 floor). Lever: tertiary detail (hatches, vents, panel
+  breakup) inside the calm turret boxes' rules.

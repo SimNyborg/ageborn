@@ -17,7 +17,7 @@ on panels and plates, each with the pale Future hex.
                             a violet-white implosion (sprung), a scorched spent plate
   skyguard_pylon     tower  (crewless, sky) a tall white mast with a team collar and a radar dish, a twin
                             anti-air laser angled up at the top (the muzzle)
-  mech_bay           camp   a white hangar with a team roof band and the hex, a crane arm with a hook, a team
+  mech_bay           camp   a white hangar under a barrel vault with a team roof band and the hex, a jib crane, a team
                             rolling shutter door (the door family), a mint hazard light
 
 Run: `<venv>/bin/python art/blender/world/render_forts.py --age future --out <scratch> [--only a,b] [--install]`.
@@ -429,12 +429,13 @@ GRAV_MIRE = make("grav_mire", "Grav Mire", AGE, "trap", _grav, canvas=(200, 120)
 # ====================================================================== Skyguard Pylon (sky tower)
 SG_TOP = 58.0
 SG_MUZ = (14.0, 0.0, SG_TOP + 14.0)
+SG_DISH = ((-12.0, 1.0, 51.0), (-0.40, -0.25, 0.88))    # the radar dish's centre and the way it faces (to the sky)
 
 
 # World wave D (the detail standard; opted in at the end): the hex foot with a lit coping and a dark recess; the
 # mast in ceramic with its light split (the lower pieces a step darker), its mint light strip gone; the base fins in a
-# shadow ceramic; the team collar with a team-dark lip; the radar dish pale with a dark centre and a dark rim (a shape
-# that reads at game scale); the head in ceramic under its team cap with a team-dark lip, the visor dark glass with
+# shadow ceramic; the team collar with a team-dark lip; the radar dish pale with a dark rim and feed horn, turned up and
+# toward the camera so its bowl reads at game scale (the game-scale pass), a second team band under the head; the head in ceramic under its team cap with a team-dark lip, the visor dark glass with
 # the mint eye (the tower's one light), the twin barrels gunmetal with bright steel lips.
 SG_KINDS = {KD.CER_LIT[0]: "ceramic", KD.CER_LIT[1]: "ceramic", KD.CER_MID[0]: "ceramic", KD.CER_SH[0]: "ceramic",
             KD.CHAR: "polymer", KD.CHAR_LT: "iron", KD.GUNMETAL: "iron", KD.STEEL_LT: "iron", KD.GLASS_DK: "glass",
@@ -460,13 +461,25 @@ def _skyguard(f):
     look.team_part(f.rig, f.group("body", 0, 2), Geo().lathe([(0, 29.0), (5.2, 29.0), (5.2, 30.4), (0, 30.4)], (0, 0, 0),
                                                             (0, 0, 1), segs=16), outline=0)
     _hex(f, (0.0, 32.5), 0.7, -5.6, lo=0, hi=2)
-    # the radar dish on its arm: pale face, dark centre and rim
-    f.add(Geo().capsule((-2.0, 4.0, 46.0), (-10.0, 6.0, 52.0), 1.0), KD.GUNMETAL, "body", 0, 1, finish="metal")
-    f.add(Geo().lathe([(0, -1.6), (6.0, -0.4), (8.0, 2.4), (6.6, 2.6), (0, 0.4)], (-12.0, 6.0, 54.0), (-13.0, 6.6, 55.6),
-                      segs=20), KD.CER_LIT[0], "body", 0, 1, finish="gloss", outline=0.4)
-    f.add(Geo().lathe([(6.8, 2.0), (8.2, 2.2), (8.2, 3.0), (6.6, 2.8)], (-12.0, 6.0, 54.0), (-13.0, 6.6, 55.6), segs=20),
-          KD.CHAR, "body", 0, 1, outline=0.3)
-    f.add(Geo().sphere((-12.6, 6.2, 55.4), 1.8, cuts=2), KD.CHAR, "body", 0, 1, outline=0.3)
+    # the radar dish on its arm, larger and turned to the sky (the game-scale pass: seen edge-on it read as a grey lump
+    # behind the mast): a pale bowl with a dark rim, the feed horn on a dark stalk
+    c, n = SG_DISH
+    tip = (c[0] + n[0], c[1] + n[1], c[2] + n[2])
+    f.add(Geo().capsule((-2.0, 1.0, 47.0), (c[0] + 2.0, c[1] + 1.0, c[2] - 2.0), 1.0), KD.GUNMETAL, "body", 0, 1,
+          finish="metal")
+    # (the bowl a shallow lens: its concave face, turned to the camera, rendered dark in the toon light)
+    f.add(Geo().lathe([(0, -1.2), (8.2, -0.5), (9.2, 0.5), (8.2, 1.3), (0, 1.9)], c, tip, segs=24), KD.CER_LIT[0], "body",
+          0, 1, finish="gloss", outline=0.4)
+    f.add(Geo().lathe([(8.4, -0.4), (9.8, 0.1), (9.8, 1.0), (8.4, 1.4)], c, tip, segs=24), KD.CHAR, "body", 0, 1, outline=0.3)
+    f.add(Geo().capsule((c[0] + n[0] * 1.6, c[1] + n[1] * 1.6, c[2] + n[2] * 1.6),
+                        (c[0] + n[0] * 6.2, c[1] + n[1] * 6.2, c[2] + n[2] * 6.2), 0.55), KD.CHAR, "body", 0, 1, outline=0)
+    f.add(Geo().sphere((c[0] + n[0] * 6.6, c[1] + n[1] * 6.6, c[2] + n[2] * 6.6), 1.3, cuts=2), KD.CHAR_LT, "body", 0, 1,
+          outline=0.3)
+    # a second team band on the mast under the head (the dish's bowl is new silhouette; this keeps the team share)
+    f.add(Geo().lathe([(0, 45.0), (4.7, 45.0), (4.7, 48.6), (0, 48.6)], (0, 0, 0), (0, 0, 1), segs=16), None, "body", 0, 1,
+          team=True, outline=0.4)
+    look.team_part(f.rig, f.group("body", 0, 1), Geo().lathe([(0, 44.2), (4.9, 44.2), (4.9, 45.2), (0, 45.2)], (0, 0, 0),
+                                                            (0, 0, 1), segs=16), outline=0)
     # the head: ceramic, a team cap with a team-dark lip, a dark glass visor with the mint eye, twin barrels
     f.add(Geo().blob((0, 0, SG_TOP + 4.0), (7.4, 7.0, 5.4), p=2.4), KD.CER_LIT[1], "body", 0, 1, finish="gloss")
     f.add(Geo().blob((-1.0, 0, SG_TOP + 7.6), (6.0, 7.2, 2.0), p=2.6), None, "body", 0, 1, team=True, outline=0.4)
@@ -501,15 +514,18 @@ SKYGUARD_PYLON = make("skyguard_pylon", "Skyguard Pylon", AGE, "tower", _skyguar
 
 # ==================================================================================== Mech Bay (camp)
 MW, MD, MH = 46.0, 26.0, 24.0
+MB_VAULT_R, MB_VAULT_DROP = 15.8, 6.8      # the barrel vault: its radius and how far its axis sits under the eaves
+MB_CRANE = (-MW / 2 - 1.0, 6.0)            # the jib crane's mast, on the plinth at the hangar's left end
 
 
 # World wave D (the detail standard; opted in at the end): the hangar's three wall bands in a light split (the top
 # band lit, the foot in shadow, about 20 levels apart: it was one white), the roof charcoal; the team roof band with a
 # team-dark lower lip and the hex; the rolling shutter (the door family) in team with team-dark slats (two tones, it
-# had pale stripes); the crane in gunmetal and ceramic; the mint hazard light a small lamp where the code's light
-# glows; bold pale chevrons (6 lu) beside the door.
+# had pale stripes); the mint hazard light a small lamp where the code's light glows; bold pale chevrons (6 lu)
+# beside the door. The game-scale pass: the roof a barrel vault (the dome and the pale crane boom read as a flat-iron
+# and its handle), the crane a dark jib with a counterweight and a hook.
 MB_KINDS = {KD.CER_LIT[0]: "ceramic", KD.CER_MID[0]: "ceramic", KD.CER_SH[0]: "ceramic", KD.CHAR: "polymer",
-            KD.CHAR_LT: "iron", KD.GUNMETAL: "iron", KD.GLASS_DK: "glass", "team": "polymer"}
+            KD.CHAR_LT: "iron", KD.GUNMETAL: "iron", KD.STEEL_LT: "iron", KD.GLASS_DK: "glass", "team": "polymer"}
 
 
 def _mech_bay(f):
@@ -522,16 +538,21 @@ def _mech_bay(f):
             for k in range(6):
                 g.blob((MW / 2 + 6 + (k % 3) * 5, -MD / 2 + k * 4.0, 2.4), (3.4, 2.4, 2.0), p=3.0, rot=(0, 0, k * 30))
             f.add(g, KD.CER_SH[0], "body", st, 3, finish="gloss")
-    g = Geo().blob((0, 0, MH), (MW / 2 + 1.4, MD / 2 + 1.4, 8.0), p=2.4)
-    g.clip((0, 0, MH), (0, 0, -1))
-    f.add(g, KD.CHAR_LT, "body", 0, 0, finish="gloss", outline=0.5)
-    g = Geo().blob((MW * 0.2, 0, MH), (MW * 0.3, MD / 2 + 1.4, 6.0), p=2.4)
-    g.clip((0, 0, MH), (0, 0, -1))
-    f.add(g, KD.CHAR_LT, "body", 1, 1, finish="gloss", outline=0.5)
-    f.add(Geo().blob((0, -MD / 2 - 0.2, MH - 2.6), (MW / 2 - 1.0, 0.9, 2.4), p=4.0), None, "body", 0, 1, team=True, outline=0.4)
-    look.team_part(f.rig, f.group("body", 0, 1), Geo().blob((0, -MD / 2 - 0.3, MH - 5.4), (MW / 2 - 0.8, 0.9, 0.7), p=4.0),
+    # the roof a barrel vault along the hangar (a segment of a cylinder, 9 lu high: the hangar's own shape, where the
+    # shipped dome read as a flat-iron at game scale); the left half falls at 66%
+    for (x0, x1, st) in ((-MW / 2 - 1.4, MW / 2 + 1.4, 0), (-MW * 0.1, MW / 2 + 1.4, 1)):
+        g = Geo().lathe([(0, 0), (MB_VAULT_R, 0), (MB_VAULT_R, x1 - x0), (0, x1 - x0)], (x0, 0, MH - MB_VAULT_DROP),
+                        (x1, 0, MH - MB_VAULT_DROP), segs=28)
+        g.clip((0, 0, MH), (0, 0, -1))
+        f.add(g, KD.CHAR_LT, "body", st, st, outline=0.5)
+    # a team-dark gutter along the vault's front eave (the vault's corners cost the team share some points)
+    look.team_part(f.rig, f.group("body", 0, 1), Geo().blob((0, -MD / 2 - 1.5, MH + 0.5), (MW / 2 + 0.6, 0.8, 0.8), p=4.0),
                    outline=0)
-    _hex(f, (MW / 2 - 7.0, MH - 2.6), 0.6, -MD / 2 - 1.2, lo=0, hi=1)
+    # (the band a little deeper: the crane's mast on the sky cost the team share some points)
+    f.add(Geo().blob((0, -MD / 2 - 0.2, MH - 2.9), (MW / 2 - 1.0, 0.9, 2.8), p=4.0), None, "body", 0, 1, team=True, outline=0.4)
+    look.team_part(f.rig, f.group("body", 0, 1), Geo().blob((0, -MD / 2 - 0.3, MH - 6.1), (MW / 2 - 0.8, 0.9, 0.7), p=4.0),
+                   outline=0)
+    _hex(f, (MW / 2 - 7.0, MH - 2.9), 0.6, -MD / 2 - 1.2, lo=0, hi=1)
     # the doorway and the team rolling shutter in two tones (door family: closed, half, open)
     f.add(Geo().blob((-6.0, -MD / 2 + 0.2, 8.6), (8.0, 0.6, 8.0), p=4.0), KD.GLASS_DK, "body", 0, 3, outline=0)
     for i, frac in enumerate((1.0, 0.5, 0.08)):
@@ -543,12 +564,19 @@ def _mech_bay(f):
         for k in range(nz):
             g.blob((-6.0, -MD / 2 - 1.8, 16.6 - 2 * h + 1.5 + k * 3.0), (7.6, 0.3, 0.45), p=3.0)
         look.team_part(f.rig, f.group("door", i, i), g, outline=0)
-    # the crane: a gunmetal post, a ceramic boom, a hook
-    f.add(Geo().capsule((14.0, 6.0, MH + 4.0), (14.0, 6.0, MH + 20.0), 1.4), KD.GUNMETAL, "body", 0, 1, finish="metal")
-    f.add(Geo().capsule((14.0, 6.0, MH + 19.0), (-8.0, 2.0, MH + 22.0), 1.2), KD.CER_LIT[0], "body", 0, 1, finish="gloss")
-    f.add(Geo().capsule((-8.0, 2.0, MH + 22.0), (-8.0, 2.0, MH + 12.0), 0.3), KD.GUNMETAL, "body", 0, 1)
-    f.add(Geo().lathe([(0, 0), (1.6, 0.4), (1.2, 2.4), (0, 2.6)], (-8.0, 2.0, MH + 9.6), (-8.0, 2.0, MH + 12.0), segs=12),
-          KD.GUNMETAL, "body", 0, 1, finish="metal")
+    # the jib crane on the plinth at the hangar's left end, dark on the sky (the shipped pale boom over the dome read as a
+    # flat-iron's handle): a tall gunmetal mast, a slim jib reaching out past the hangar's end with its counterweight
+    # over the roof, the cable and a hook block with a lit steel hook (inside the fort's width: forts keep it to 3 lu)
+    cx, cy = MB_CRANE
+    f.add(Geo().capsule((cx, cy, 6.0), (cx, cy, MH + 30.0), 1.4), KD.GUNMETAL, "body", 0, 1, finish="metal")
+    f.add(Geo().capsule((cx + 5.0, cy + 0.4, MH + 28.8), (cx - 6.2, cy - 1.0, MH + 30.0), 0.9), KD.GUNMETAL, "body", 0, 1,
+          finish="metal")
+    f.add(Geo().blob((cx + 5.6, cy + 0.4, MH + 27.2), (2.4, 2.0, 2.2), p=4.0), KD.CHAR, "body", 0, 1, outline=0.3)
+    hx, hy = cx - 4.8, cy - 0.8
+    f.add(Geo().capsule((hx, hy, MH + 30.0), (hx, hy, MH + 19.0), 0.3), KD.CHAR, "body", 0, 1)
+    f.add(Geo().blob((hx, hy, MH + 18.2), (1.5, 1.2, 1.3), p=4.0), KD.CHAR_LT, "body", 0, 1, outline=0.3)
+    f.add(Geo().lathe([(0, 0), (1.5, 0.4), (1.1, 2.2), (0, 2.4)], (hx, hy, MH + 14.4), (hx, hy, MH + 16.8), segs=12),
+          KD.STEEL_LT, "body", 0, 1, finish="metal")
     # the hazard lamp (the code's light) and bold chevrons beside the door
     f.add(Geo().blob((MW / 2 - 2.0, -MD / 2 - 0.6, MH + 1.0), (2.0, 1.4, 1.2), p=3.0), KD.CHAR, "body", 0, 2, outline=0.3)
     f.add(Geo().sphere((MW / 2 - 2.0, -MD / 2 - 1.4, MH + 1.8), 1.3, cuts=3), None, "body", 0, 2, glow=KD.MINT_LAMP, outline=0)

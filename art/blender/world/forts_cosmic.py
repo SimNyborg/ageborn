@@ -7,7 +7,8 @@ follow the realistic forts they replace (`styles/realistic/forts/cosmic.py`), so
 unchanged. Palette: the Cosmic units' void, star white, nebula violet, lilac crystal and mint energy (outside the
 team hue bands, A11); team colour on facings, bands and plates, each with the pale five-point star.
 
-  void_rampart    wall   a void plinth with five void-metal armour plates under star-white caps, team facings;
+  void_rampart    wall   a void plinth with five void-metal armour plates, their crowns sloped under star-white
+                         copings, team facings;
                          the edge and top crystals snap off first
   ion_spire       tower  (crewless) a star-white spire on a void star foot with a team band, three struts holding a
                          floating ring and a floating violet crystal with a robot eye (the muzzle at its tip)
@@ -139,13 +140,6 @@ def _plate(g, base, h, w, d, cap=0.0, lean=0.0):
     return g
 
 
-def _cap_block(g, base, h, w, d, cap=6.0, lean=0.0):
-    """The plate's star-white cap: a wider, flat block with a chamfered crown (light on the dark plate)."""
-    x, y, z = base
-    g.blob((x + lean * 0.9, y, z + h - cap / 2), (d / 2 + 0.9, w / 2 * 0.94, cap / 2), p=4.0, cuts=2, taper=(1.0, 0.82))
-    return g
-
-
 def _crystal(g, base, h, r, lean=0.0, tilt=0.0):
     """A hexagonal crystal standing at `base` (x, y, z) with height h, leaning by `lean` (x) and `tilt` (y)."""
     x, y, z = base
@@ -157,13 +151,15 @@ def _crystal(g, base, h, r, lean=0.0, tilt=0.0):
 # World wave D (the detail standard; opted in at the end), the Cosmic starter wall: the five glowing lilac crystal
 # monoliths with mint seams and glow cores between them were the stock purple crystal look (T-R3, T-R5), and hewn
 # obelisks with pyramid caps still read as crystals (look-dev run r2). Now an engineered rampart:
-# - five void-metal armour plates (flat-faced slabs narrowing a little to a chamfered top, the tallest in the
-#   middle, cel-shaded, no glow) in the wall's light split: the near ones lit, the far ones in shadow (about 15
-#   levels apart), each under a flat star-white cap block (a row of pale caps along the top: light on dark, a shape
-#   that reads at game scale), dark joints between them;
-# - their team facings as shipped, with a team-dark band across each at its foot (two tones);
+# - five void-metal armour plates (flat-faced slabs narrowing a little to the top, the tallest in the middle,
+#   cel-shaded, no glow) in the wall's light split: the near ones lit, the far ones in shadow (about 15 levels apart);
+#   their tops cut on a slope that falls away from the middle plate's gable (a stepped crown: the game-scale pass,
+#   where the rounded cap blocks read as white mushroom caps), each slope under a thin star-white coping (a pale
+#   line along the crown: light on dark), dark joints between them;
+# - their team facings as shipped but squarer (plates, not pills), with a team-dark band across each at its foot;
 # - the plinth's mint glow rim a lit star-white coping on its lane edge; the team strip with team-dark ends;
 # - the stages: the caps and the top plates snap first (stumps with a broken top), plate shards at the foot.
+VR_SLOPE = 0.42          # the plates' crown: lu of fall per lu across (the game-scale pass)
 VR_KINDS = {VGLASS[0]: "iron", VGLASS[1]: "iron", VGLASS[2]: "iron", STAR_T[0]: "ceramic", STAR_T[1]: "ceramic",
             STAR_T[2]: "ceramic", VOID: "stone", VOID_LT: "stone", "team": "polymer"}
 
@@ -176,39 +172,59 @@ def _rampart(f):
     for y in (-32.0, 32.0):
         g.blob((7.6, y, 3.05), (2.1, 2.6, 1.65), p=3.4)
     look.team_part(f.rig, f.group("body", 0, 3), g, outline=0)
-    # five obelisks (the tallest in the middle), each with its capstone and a team facing; near lit, far in shadow
+    # five plates (the tallest in the middle), each with its sloped crown, its coping and a team facing; near lit,
+    # far in shadow
     specs = ((-28.0, 46.0, 4.6, 2, 0), (-14.0, 58.0, 5.4, 3, 0), (0.0, 68.0, 6.0, 3, 1), (14.0, 56.0, 5.4, 3, 1),
              (28.0, 44.0, 4.6, 1, 2))
+    k = VR_SLOPE
     for i, (y, h, r, st, grp) in enumerate(specs):
         lean = -1.0 if i % 2 else -1.6
-        cap = 6.0
         w, d = 12.6, r * 1.9
 
-        def mono(fallen, y=y, h=h, d=d, lean=lean, i=i, grp=grp, cap=cap, w=w):
+        def crown(g, y=y, h=h, w=w, drop=0.0):
+            """Cut g along the plate's crown (`drop` lu under it): the slope falls away from the middle."""
+            top = 4.0 + h - drop
+            if abs(y) < 1.0:
+                g.clip((0, 0, top), (0, -k, 1)).clip((0, 0, top), (0, k, 1))
+            else:
+                sd = 1.0 if y < 0 else -1.0
+                g.clip((0, y + sd * w / 2, top), (0, -sd * k, 1))
+            return g
+
+        def mono(fallen, y=y, h=h, d=d, lean=lean, i=i, w=w, grp=grp):
             g = Geo()
             if not fallen:
-                _plate(g, (0, y, 4.0), h, w, d, cap=cap, lean=lean)
-                return g, VGLASS[grp]
+                _plate(g, (0, y, 4.0), h + 4.0, w, d, lean=lean)
+                return crown(g), VGLASS[grp]
             g.blob((7.0 + i + h * 0.22, y + 4.0, 4.6), (h * 0.24, w * 0.46, d * 0.4), p=7.0, cuts=2, rot=(0, 0, 18 + i * 6))
             return g, VGLASS[2]
         f.breakable(mono, st, finish="metal", outline=0.7)
         hi = min(3, st - 1)
-        g = Geo()
-        _cap_block(g, (0, y, 4.0), h, w, d, cap=cap, lean=lean)
-        f.add(g, STAR_T[grp], "body", 0, hi, finish="gloss", outline=0.6)
-        f.add(Geo().blob((d * 0.5 + 0.2, y, 4.0 + h * 0.37), (1.2, w * 0.34, h * 0.27), p=3.0, rot=(0, -3, 0)), None, "body",
+        # the coping: the crown's top 2.4 lu, a little proud of the plate; the middle plate's in two halves, one under
+        # each slope of its gable (sd: +1 where the slope falls toward -y)
+        for sd in ((1.0, -1.0) if abs(y) < 1.0 else ((1.0 if y < 0 else -1.0),)):
+            g = Geo()
+            _plate(g, (0, y, 4.0), h + 4.0, w + 0.4, d + 0.9, lean=lean)
+            ey = 0.0 if abs(y) < 1.0 else y + sd * w / 2          # the crown's high edge
+            if abs(y) < 1.0:
+                g.clip((0, 0, 0), (0, sd, 0))                     # keep the half the slope falls toward
+            g.clip((0, ey, 4.0 + h), (0, -sd * k, 1))
+            g.clip((0, ey, 4.0 + h - 2.4), (0, sd * k, -1))
+            f.add(g, STAR_T[grp], "body", 0, hi, finish="gloss", outline=0.6)
+        f.add(Geo().blob((d * 0.5 + 0.2, y, 4.0 + h * 0.37), (1.2, w * 0.34, h * 0.27), p=4.6, rot=(0, -3, 0)), None, "body",
               0, hi, team=True, outline=0.4)
         look.team_part(f.rig, f.group("body", 0, hi),
-                       Geo().blob((d * 0.5 + 0.3, y, 4.0 + h * 0.12), (1.25, w * 0.32, 1.6), p=3.0, rot=(0, -3, 0)), outline=0)
+                       Geo().blob((d * 0.5 + 0.3, y, 4.0 + h * 0.12), (1.25, w * 0.32, 1.6), p=4.6, rot=(0, -3, 0)), outline=0)
         if st <= 3:      # the stump left on the plinth when the plate snaps: a broken top
             g = Geo()
             _plate(g, (0, y, 4.0), h * 0.32, w, d)
             g.clip((0, y, 4.0 + h * 0.28), (0.4, 0.3, 1))
             f.add(g, VGLASS[2], "body", st, 3, finish="metal", outline=0.6)
-    # the joints between the plates: dark recesses (they read as the plates' edges at game scale)
+    # the joints between the plates: dark recesses (they read as the plates' edges at game scale), each under the lower
+    # neighbour's crown
     g = Geo()
-    for y in (-21.0, -7.0, 7.0, 21.0):
-        g.blob((d * 0.0 + 0.4, y, 30.0), (4.0, 0.9, 24.0), p=4.0, cuts=1)
+    for y, z1 in ((-21.0, 47.0), (-7.0, 58.0), (7.0, 58.0), (21.0, 45.0)):
+        g.blob((0.4, y, (6.0 + z1) / 2), (4.0, 0.9, (z1 - 6.0) / 2), p=4.0, cuts=1)
     f.add(g, RECESS, "body", 0, 1, outline=0.0)
     _star_x(f, (0.0, 3.0), 1.0, 9.8, lo=0, hi=2)
     # rubble: obelisk pieces, capstones, the plinth, team facing shards
