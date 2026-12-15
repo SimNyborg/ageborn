@@ -2376,3 +2376,43 @@ battle built while a menu stage still lives keeps 1x for the whole battle. HD's 
 today"); the only flows that do it now are dev ones (`controller.quickBattle` from Home, `?quick=`), but they are what
 measurement tools use, and my first rules and timing scripts measured nothing for bases and turrets until I moved them
 to the VS and Restart flows (nit 3).
+
+#### The numbers
+
+**The opening** (`bin/frames6hd.mjs`: RUNTIME's `frames6.mjs` plus an extra query and every art request of the page and
+its workers on the frame clock; `quiet.sh` 13:47-13:52, load 0.6-2.0; phone, CPU 4x, Graphics High; one build,
+`worldhd=1` against the switch as shipped; Home's Play through the Ranked search and VS, on/off/off/on, and the Restart
+path, a battle from Home then three Restarts; `bin/openhd.py`, `bin/accept7.py`, `bin/cdsteps.py`; `runs/hdopen/`):
+
+| | Tier on | Tier off |
+|---|---|---|
+| Art wait (the controller's) after VS / at a Restart / a battle from Home | 0 / 0 / 4.2 s | 0 / 0 / 4.4 s |
+| Battle route to "3", after VS | 2.32, 2.43 s | 2.30, 2.38 s |
+| Unit sheets in flight when a world HD sheet starts loading | 0 of 0 (every start) | - |
+| First world HD start after VS, against the last unit sheet done | 10.8 / 12.3 s after the Play tap, against 9.0 s | - |
+| Where the HD sheets land | in the countdown's first 0.3 s, every battle (bases at +6-38 ms after "3", skins and props at +127-281 ms) | - |
+| Countdown steps on the frame nearest their time | VS 6 of 6, Restarts 8 of 9, the battle from Home 2 of 3 | 6 of 6, 9 of 9, 3 of 3 |
+| "3" against the mean of "2" and "1" (steps) | VS 0.90-0.92, Restarts 0.88-1.07 | 0.88-1.01, 0.88-1.01 |
+| Longest frame in a Restart's countdown | 167-200 ms (long frames 1-2, at most 84 ms) | 133-150 ms (0-1, at most 60 ms) |
+
+- HD loads after the unit sheets, as designed: never with a unit sheet in flight; after VS the decks' sheets are warm,
+  so the world's HD sheets start with the battle and land in the countdown's first 0.3 s.
+- The art wait is unchanged (it never waits for an HD sheet), and so is the time from the battle's route to "3".
+- **A Restart reloads its bases' HD sheets** (the last hold went with the old battle, so the sheet was disposed; the
+  new battle asks again within 60-90 ms): their decode and upload land in its countdown. That costs 30-50 ms on the
+  countdown's longest frame in SwiftShader at CPU 4x, and "Fight!" came one frame late in 2 of the run's 4 battles
+  (+67 and +100 ms; the battle from Home had only its props' HD sheets landing), against 0 of 4 with the tier off
+  (nit 4).
+
+**Memory at DPR 2** (Track HD's spec variant `memory.hd.spec.ts` with the tier on and Graphics High forced, run by me on
+`dist-hdfinal` under the `e2e` lock 13:57-14:09, Chromium; `logs/memhd-hdfinal-h1-on-1357.log`): **4 of 4 passed**.
+
+| War | Peak (mine, fa94bbf) | Track HD's (19a56fd, the same spec) | World HD at the peak |
+|---|---|---|---|
+| G7 mirror war (your side skinned) | 450 MB | 455 MB | 3 sheets, 22 MB |
+| Test profile, Standard War | 459 MB | 461 MB | 3 sheets, 22 MB (4 sheets, 27 MB at the end) |
+| Customize, then a Standard War | 461 MB | 460 MB | 1 sheet, 3 MB (the peak is in Customize) |
+| Onboarding's two battles, then the upgrade's stage on its own WebGL app | passed (draws from a live copy) | passed | |
+
+The highest peak is 139 MB under the 600 MB budget; my numbers sit within 5 MB of HD's, so I take HD's other memory
+rows (off 438 MB, Safari's agent 447 MB, Auto 452-478 MB) as they stand.
