@@ -1,0 +1,128 @@
+/**
+ * The game's fonts ship (queue item 55, T-U1; docs/ui-plan.md 3.3; ai-tells UI-7):
+ * - every `--ui-font-*` token in `src/ui/theme.css` names, first, a face that theme.css declares with `@font-face`;
+ * - every `@font-face` there loads a WOFF2 file that is in `public/`, with `font-display: swap`, and matches the table in
+ *   `src/core/fonts.ts` (family, file, weights), which the canvas texts read;
+ * - `index.html` preloads the faces the table marks for the first screen;
+ * - each shipped face has its OFL licence text next to it;
+ * - canvas text in production code names the game's faces (no system stack of its own);
+ * - the logo's letters are paths.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { FONT_DISPLAY, FONT_FILES, FONT_TEXT } from '@/core/fonts';
+import { WORDMARK } from '@/ui/components/wordmarkPaths';
+import { productionFiles, rel, ROOT } from './helpers/source';
+
+const THEME = fs.readFileSync(path.join(ROOT, 'src/ui/theme.css'), 'utf8');
+const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+const unquote = (s: string): string => s.trim().replace(/^['"]|['"]$/g, '');
+
+/** The `@font-face` blocks of theme.css: family, src url, weight and display. */
+function faces(css: string): { family: string; url: string; weight: string; display: string }[] {
+  return [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
+    const body = m[1] ?? '';
+    const get = (prop: string): string => new RegExp(`${prop}\\s*:\\s*([^;]+);`).exec(body)?.[1]?.trim() ?? '';
+    return {
+      family: unquote(get('font-family')),
+      url: /url\(\s*['"]?([^'")]+)['"]?\s*\)/.exec(get('src'))?.[1] ?? '',
+      weight: get('font-weight'),
+      display: get('font-display'),
+    };
+  });
+}
+
+/** The `--ui-font-*` tokens of the first `:root` block. */
+function fontTokens(css: string): Map<string, string> {
+  const start = css.indexOf(':root {');
+  const block = css.slice(start, css.indexOf('\n}', start));
+  const out = new Map<string, string>();
+  for (const m of block.matchAll(/(--ui-font(?:-[\w-]+)?)\s*:\s*([^;]+);/g)) out.set(m[1]!, m[2]!.trim());
+  return out;
+}
+
+/** The first family a token names, following `var(--ui-font-...)` references. */
+function firstFamily(tokens: Map<string, string>, name: string, depth = 0): string {
+  const value = tokens.get(name) ?? '';
+  const ref = /^var\(\s*(--ui-font[\w-]*)\s*(?:,[^)]*)?\)$/.exec(value);
+  if (ref && depth < 5) return firstFamily(tokens, ref[1]!, depth + 1);
+  return unquote(value.split(',')[0] ?? '');
+}
+
+describe('the game fonts ship (item 55, T-U1)', () => {
+  const declared = faces(THEME);
+  const tokens = fontTokens(THEME);
+
+  it('every --ui-font-* token names a face the build ships', () => {
+    expect(tokens.size).toBeGreaterThanOrEqual(2);
+    const families = new Set(declared.map((f) => f.family));
+    for (const name of tokens.keys()) {
+      const family = firstFamily(tokens, name);
+      expect(families.has(family), `${name} names "${family}", which no @font-face in theme.css declares`).toBe(true);
+    }
+    expect(firstFamily(tokens, '--ui-font-display')).toBe(FONT_FILES[0]?.family);
+    expect(firstFamily(tokens, '--ui-font-text')).toBe(FONT_FILES[1]?.family);
+  });
+
+  it('every @font-face loads a WOFF2 file in public/ and matches the canvas table (src/core/fonts.ts)', () => {
+    expect(declared.map((f) => f.family).sort()).toEqual(FONT_FILES.map((f) => f.family).sort());
+    for (const f of declared) {
+      const row = FONT_FILES.find((r) => r.family === f.family)!;
+      expect(f.url, f.family).toBe(`/${row.file}`);
+      expect(f.weight, f.family).toBe(row.weight);
+      expect(f.display, f.family).toBe('swap');
+      const file = path.join(ROOT, 'public', row.file);
+      expect(fs.existsSync(file), `${row.file} is missing from public/`).toBe(true);
+      const bytes = fs.readFileSync(file);
+      expect(bytes.subarray(0, 4).toString('latin1'), `${row.file} is not WOFF2`).toBe('wOF2');
+      // a subset (Latin-1 with æ ø å), not a whole family: the boot path stays small
+      expect(bytes.length, row.file).toBeLessThan(60 * 1024);
+    }
+    expect(FONT_DISPLAY.startsWith(`'${FONT_FILES[0]!.family}'`)).toBe(true);
+    expect(FONT_TEXT.startsWith(`'${FONT_FILES[1]!.family}'`)).toBe(true);
+  });
+
+  it('index.html preloads the faces the first screen needs', () => {
+    for (const row of FONT_FILES) {
+      const tag = [...INDEX.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map((m) => m[0]).find((t) => t.includes(`href="/${row.file}"`));
+      if (!row.preload) {
+        expect(tag, row.file).toBeUndefined();
+        continue;
+      }
+      expect(tag, `index.html does not preload /${row.file}`).toBeDefined();
+      expect(tag).toMatch(/as="font"/);
+      expect(tag).toMatch(/type="font\/woff2"/);
+      expect(tag).toMatch(/\bcrossorigin\b/);
+    }
+  });
+
+  it('each shipped face has its OFL licence next to it', () => {
+    const dir = path.join(ROOT, 'public/fonts');
+    const licences = fs.readdirSync(dir).filter((f) => /^OFL-.*\.txt$/.test(f));
+    expect(licences.length).toBeGreaterThanOrEqual(FONT_FILES.length);
+    for (const l of licences) expect(fs.readFileSync(path.join(dir, l), 'utf8')).toMatch(/SIL OPEN FONT LICENSE Version 1\.1/i);
+    const sources = fs.readFileSync(path.join(dir, 'SOURCES.txt'), 'utf8');
+    for (const row of FONT_FILES) expect(sources).toContain(path.basename(row.file));
+  });
+
+  it('canvas text in production code names the game faces', () => {
+    const bad: string[] = [];
+    for (const f of productionFiles()) {
+      if (rel(f).startsWith('src/dev/')) continue;
+      const src = fs.readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/fontFamily:\s*(['"`])([^'"`]*)\1/g)) {
+        // a literal stack in canvas code is the device's font in battle (ai-tells UI-7); monospace debug labels pass
+        if (!/monospace/.test(m[2]!)) bad.push(`${rel(f)}: ${m[2]}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('the logo letters are paths', () => {
+    expect(WORDMARK.text).toBe('Ageborn');
+    expect(WORDMARK.d.length).toBeGreaterThan(500);
+    expect(WORDMARK.d).toMatch(/^M[\d.\s]+/);
+  });
+});

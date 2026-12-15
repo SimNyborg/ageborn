@@ -1,27 +1,34 @@
 /**
- * The "AGEBORN" logo lockup (UI art audit #19): an emblem (an hourglass over crossed swords on a
- * bronze shield) and the name in condensed, beveled letters with a bronze-to-gold ramp, a dark warm
- * outline, a lit top bevel and a one-time 600 ms shine sweep (motion.css; none under reduce motion).
- * SVG, so it stays crisp at every size. `label` is the accessible name.
+ * The "AGEBORN" logo lockup (UI art audit #19; queue item 55, T-U1): an emblem (an hourglass over crossed swords on a
+ * bronze shield) and the name, with a bronze-to-gold ramp, a dark warm outline, a cast shadow below, a lit top band
+ * and a one-time 600 ms shine sweep (motion.css; none under reduce motion). The letters are paths
+ * (`wordmarkPaths.ts`), so the logo looks the same on every device and before any font has loaded; another name (a
+ * test, a rename) falls back to the display face. SVG, so it stays crisp at every size. `label` is the accessible name.
  */
 import { useId } from 'preact/hooks';
 import { SwordShape } from './icons';
+import { WORDMARK } from './wordmarkPaths';
 
 export function Wordmark(p: { text: string; label?: string; height?: number; class?: string; emblem?: boolean }) {
   const uid = useId().replace(/[^\w-]/g, '');
   const h = p.height ?? 40;
   const emblem = p.emblem ?? true;
+  const baked = p.text.toUpperCase() === WORDMARK.text.toUpperCase();
   const textX = emblem ? 58 : 4;
-  const w = textX + p.text.length * 27 + 8;
+  const letterW = baked ? WORDMARK.width : p.text.length * 27 - 4;
+  const w = Math.round(textX + letterW + 8);
   const g = `wm-g-${uid}`;
   const hi = `wm-h-${uid}`;
   const clip = `wm-c-${uid}`;
   const shine = `wm-s-${uid}`;
-  const txt = (extra: Record<string, unknown>) => (
-    <text x={textX} y="38" font-family="var(--ui-font-display, sans-serif)" font-size="38" font-weight="900" letter-spacing="1.5" textLength={p.text.length * 27 - 4} lengthAdjust="spacingAndGlyphs" {...extra}>
-      {p.text.toUpperCase()}
-    </text>
-  );
+  const letters = (extra: Record<string, string | number>, dy = 0) =>
+    baked ? (
+      <path d={WORDMARK.d} transform={`translate(${textX} ${dy})`} {...extra} />
+    ) : (
+      <text x={textX} y={41 + dy} font-family="var(--ui-font-display, sans-serif)" font-size="44" letter-spacing="1" textLength={letterW} lengthAdjust="spacing" {...extra}>
+        {p.text.toUpperCase()}
+      </text>
+    );
   return (
     <svg class={`ui-wordmark${p.class ? ` ${p.class}` : ''}`} viewBox={`0 0 ${w} 50`} height={h} width={(h * w) / 50} role="img" aria-label={p.label ?? p.text}>
       <defs>
@@ -40,7 +47,7 @@ export function Wordmark(p: { text: string; label?: string; height?: number; cla
           <stop offset=".5" stop-color="#fff" stop-opacity=".85" />
           <stop offset="1" stop-color="#fff" stop-opacity="0" />
         </linearGradient>
-        <clipPath id={clip}>{txt({})}</clipPath>
+        <clipPath id={clip}>{letters({})}</clipPath>
       </defs>
       {emblem ? (
         <g class="ui-wordmark__emblem">
@@ -62,11 +69,11 @@ export function Wordmark(p: { text: string; label?: string; height?: number; cla
           <path d="M21.4 16 Q25 17.4 28.6 16 Q27.6 19.8 25 21.6 Q22.4 19.8 21.4 16Z M21 31.2 Q21.6 27.4 25 26.4 Q28.4 27.4 29 31.2Z" fill="#f5c34a" />
         </g>
       ) : null}
-      {txt({ fill: 'none', stroke: '#3a1e0a', 'stroke-width': 7, 'stroke-linejoin': 'round', transform: 'translate(0 2.6)' })}
-      {txt({ fill: 'none', stroke: '#3a1e0a', 'stroke-width': 7, 'stroke-linejoin': 'round' })}
-      {txt({ fill: `url(#${g})` })}
+      {letters({ fill: '#3a1e0a', stroke: '#3a1e0a', 'stroke-width': 7, 'stroke-linejoin': 'round' }, 2.6)}
+      {letters({ fill: 'none', stroke: '#3a1e0a', 'stroke-width': 7, 'stroke-linejoin': 'round' })}
+      {letters({ fill: `url(#${g})` })}
       <g clip-path={`url(#${clip})`}>
-        <rect x={textX - 4} y="8" width={w} height="13" fill={`url(#${hi})`} />
+        <rect x={textX - 4} y="4" width={w} height="16" fill={`url(#${hi})`} />
         <rect class="ui-wordmark__shine" x={textX - 60} y="0" width="40" height="50" fill={`url(#${shine})`} transform="skewX(-20)" />
       </g>
     </svg>

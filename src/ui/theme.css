@@ -14,7 +14,29 @@
  *
  * The pre-UI-0 names (--ui-panel, --ui-gold, --ui-muted, ...) stay as aliases for one phase so the
  * screens that have not moved to the new names keep working; new code uses the new names only.
+ *
+ * - Type (3.3; queue item 55, T-U1): the game's own two faces ship with it. "Ageborn Display" (Lilita One,
+ *   OFL) for titles, buttons, numbers and banners; "Ageborn Text" (Signika, OFL, 400-700) for body text,
+ *   labels and captions. Subset WOFF2 in public/fonts (index.html preloads both for the first screen);
+ *   src/core/fonts.ts holds the same table for the canvas, and tests/integrity/fonts.test.ts proves every
+ *   --ui-font-* token names a face the build ships.
  */
+
+/* The faces: a static display face answers every weight (no faked bold); the text face is variable. */
+@font-face {
+  font-family: 'Ageborn Display';
+  src: url('/fonts/ageborn-display.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ageborn Text';
+  src: url('/fonts/ageborn-text.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   /* ---- Surfaces and text (3.2) ---------------------------------------------------------- */
@@ -74,8 +96,8 @@
   --ui-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
   /* ---- Typography (3.3). Regular values; compact and large below. ------------------------- */
-  --ui-font-text: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ui-font-display: 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ui-font-text: 'Ageborn Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ui-font-display: 'Ageborn Display', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ui-font-era-ancient: var(--ui-font-display);
   --ui-font-era-early: var(--ui-font-display);
   --ui-font-era-modern: var(--ui-font-display);
@@ -665,8 +687,8 @@
   font-size: var(--ui-fs-title);
   line-height: var(--ui-lh-title);
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  /* sentence case, as the strings are written (3.3: caps only for tags and short button words) */
+  letter-spacing: 0.01em;
   color: var(--ui-text);
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   white-space: nowrap;
@@ -783,6 +805,7 @@
 }
 .ui-panel__title {
   flex: 1;
+  font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title-s);
   line-height: var(--ui-lh-title-s);
   font-weight: 800;
@@ -829,7 +852,7 @@
   vertical-align: middle;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  font-family: var(--ui-font-text);
+  font-family: var(--ui-font-display);
 }
 .ui-btn:not(.ui-btn--icon-only):not(.ui-btn--free) {
   min-width: var(--minw);
@@ -885,6 +908,7 @@
 }
 .ui-btn__sub {
   display: block;
+  font-family: var(--ui-font-text);
   font-size: 12px;
   line-height: 14px;
   font-weight: 700;
@@ -1928,6 +1952,7 @@ button.ui-chip {
 }
 .ui-modal__title {
   flex: 1;
+  font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title-s);
   line-height: var(--ui-lh-title-s);
   font-weight: 800;
@@ -2088,6 +2113,7 @@ button.ui-chip {
 .ui-sheet__title {
   flex: 1;
   min-width: 0;
+  font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title-s);
   line-height: var(--ui-lh-title-s);
   font-weight: 800;

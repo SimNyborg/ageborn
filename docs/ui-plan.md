@@ -503,22 +503,22 @@ The old `--ui-dim` (#817AA8 on the old panel) was 3.47:1 and fails for text; it 
 
 **Faces.** A display face for titles and banners that works from the Stone Age to the Cosmic age, and a clear sans for everything else. Both are OFL, self-hosted as subset `woff2` (Latin with Danish æ ø å) so the game stays offline and free:
 
-- Display: **Barlow Condensed** 700 (titles, banners, big result words, numbers in headlines), through the token `--ui-font-display`. A condensed poster face reads as neither Roman nor sci-fi, so it suits every era. About 20 KB subset.
+- Display: **Ageborn Display**, Lilita One by Juan Montoreano (OFL), through the token `--ui-font-display`: titles, buttons, banners (the evolve banner, Victory), big result words and numbers in headlines, the battle's floating numbers and the capsule show's words. Chunky and rounded like the art, compact enough that card names and button labels fit 844 × 390 without squeezing. 10 KB subset (item 55, T-U1; it replaced Barlow Condensed, which never shipped).
 - Era banners (region names on the map, "Bronze Age reached", walkout names) use `--ui-font-era`, one token per era group (ancient: Stone to Medieval; early modern: Gunpowder, Industrial; modern and future: Modern to Cosmic). In v1 every group points to the display face; an era face (for example Cinzel for the ancient group) may be added in UI-7 only if the font budget (≤ 80 KB added, 6.9) still holds.
-- Text: **Inter** (variable, 500-800) for labels, body and numbers, with `font-variant-numeric: tabular-nums` on every changing number so counters do not jiggle. About 45 KB subset.
-- Fallback stack until the files ship (UI-7): `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`. The rounded Nunito stack is retired (it reads cartoon, and it was never loaded anyway).
+- Text: **Ageborn Text**, Signika by Anna Giedryś (OFL, variable 400-700), through `--ui-font-text`: labels, body, captions, long card text and changing counters (its figures are tabular). A wayfinding face with open shapes for 11-16 px on dark slate. 41 KB subset (item 55, T-U1; it replaced Inter, which never shipped and is the most common AI default).
+- Both ship as subset WOFF2 in `public/fonts/` (Latin-1 with æ ø å, the OFL texts beside them, renamed inside because a modified OFL font may not keep a Reserved Font Name), declared in `theme.css` with `font-display: swap` and preloaded by `index.html`; `src/core/fonts.ts` holds the same table for canvas text, and `tests/integrity/fonts.test.ts` fails if a `--ui-font-*` token names a face the build does not ship. The logo's letters are paths (`wordmarkPaths.ts`). The fallback while a face loads is `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`.
 
 **Scale** (px; line-height in brackets). Eight steps replace the 25 sizes in use (UA-04).
 
 | Token | Compact | Regular | Weight / face | Use |
 |---|---|---|---|---|
-| `--ui-fs-tag` | 11 (14) | 12 (16) | 800 Inter, caps, +0.04 em | NEW, AI, key badges, rarity word on tiles; always with an outline or on a solid plate |
-| `--ui-fs-caption` | 12 (16) | 13 (18) | 600 Inter | captions, hints, stat labels, nav labels |
-| `--ui-fs-body` | 14 (20) | 16 (22) | 500 Inter | body text, list rows, descriptions |
-| `--ui-fs-label` | 14 (18) | 16 (20) | 800 Inter | button labels, tabs, chips, card names |
-| `--ui-fs-title-s` | 16 (20) | 20 (24) | 800 Inter | panel titles |
+| `--ui-fs-tag` | 11 (14) | 12 (16) | 800 text, caps, +0.04 em | NEW, AI, key badges, rarity word on tiles; always with an outline or on a solid plate |
+| `--ui-fs-caption` | 12 (16) | 13 (18) | 600 text | captions, hints, stat labels, nav labels |
+| `--ui-fs-body` | 14 (20) | 16 (22) | 500 text | body text, list rows, descriptions |
+| `--ui-fs-label` | 14 (18) | 16 (20) | display (buttons), 700 text (tabs, chips, card names) | button labels, tabs, chips, card names |
+| `--ui-fs-title-s` | 16 (20) | 20 (24) | display | panel titles |
 | `--ui-fs-title` | 20 (24) | 24 (28) | 700 display | screen titles, level names |
-| `--ui-fs-headline` | 28 (32) | 36 (40) | 800 Inter (numbers) / 700 display or era face (words) | big numbers (trophies, price), region names |
+| `--ui-fs-headline` | 28 (32) | 36 (40) | display (numbers) / 700 display or era face (words) | big numbers (trophies, price), region names |
 | `--ui-fs-display` | 40 (44) | 56 (60) | 700 display or era face | Victory / Defeat, "Level complete", walkout names (up to 80 on desktop for the Legendary banner) |
 
 Rules:
