@@ -18,6 +18,7 @@
 import type { CardId } from '@/contracts';
 import { BP, MILLI } from '@/core';
 import { counterBp, type CardBook, type UnitCard } from './book';
+import { threatValue } from './estimate';
 import type { RememberedCard } from './memory';
 import type { SeenUnit } from './view';
 
@@ -27,11 +28,20 @@ export const COUNTER_RADIUS = 500 * MILLI;
 export const PREDICT_FROM_XP_BP = 8500;
 /** Weight of the predicted next age in the blended counter term, bp. */
 export const PREDICT_BLEND_BP = 3000;
+/**
+ * Breaking formations (A18.17.11 "Answering", tiers V+): against an enemy observed in a formation, a card whose
+ * attack splashes, arcs, shatters or shoves, or that dives, scores ×1.25 in its counter cell (capped at 1).
+ */
+export const FORMATION_BREAK_BP = 12500;
 
-/** A value-weighted enemy sample: card and weight (V × copies). A fort card reads the structure row. */
+/**
+ * A value-weighted enemy sample: card and weight (V × copies, a seen unit at its threat value). A fort card reads
+ * the structure row. `formed`: the unit was seen in a link formation (A18.17.5; never on live content).
+ */
 export interface CounterSample {
   card: CardId;
   weight: number;
+  formed?: boolean;
 }
 
 /** A fort counts as an enemy worth 2 × its price in the counter term (A16.14.7). */
@@ -63,20 +73,35 @@ export function counterTargets(foes: readonly SeenUnit[], myFront: number | null
   return depth > 0 ? near.slice(0, depth) : near;
 }
 
-/** f_counter over a weighted sample, bp; 5,000 for an empty sample. */
-export function counterScore(book: CardBook, card: CardId, sample: readonly CounterSample[]): number {
+/**
+ * f_counter over a weighted sample, bp; 5,000 for an empty sample. With `breakFormations` (tiers V+), a formation
+ * breaker's cell against a sampled unit seen in a formation is ×1.25 ({@link FORMATION_BREAK_BP}, capped at 1).
+ */
+export function counterScore(book: CardBook, card: CardId, sample: readonly CounterSample[], breakFormations = false): number {
+  const breaker = breakFormations && book.units[card]?.formationBreaker === true;
   let num = 0;
   let den = 0;
   for (const s of sample) {
     if (s.weight <= 0) continue;
-    num += counterCell(book, card, s.card) * s.weight;
+    let cell = counterCell(book, card, s.card);
+    if (breaker && s.formed === true) cell = Math.min(BP, Math.trunc((cell * FORMATION_BREAK_BP) / BP));
+    num += cell * s.weight;
     den += s.weight;
   }
   return den > 0 ? Math.trunc(num / den) : BP / 2;
 }
 
-export function sampleOfUnits(units: readonly SeenUnit[]): CounterSample[] {
-  return units.map((u) => ({ card: u.card, weight: Math.max(1, u.value) }));
+/**
+ * Seen enemies as a counter sample: each at its threat value (A18.17.11 "Threats": a charging troop ×2, a closed
+ * testudo facing ranged-only answers ×1.5; `estimate.ts`), flagged when it stands in a link formation (the
+ * testudo is the Legion's own shell, answered by its own rules). Live content: card values, no flags.
+ */
+export function sampleOfUnits(units: readonly SeenUnit[], mine: readonly SeenUnit[] = []): CounterSample[] {
+  return units.map((u) => {
+    const s: CounterSample = { card: u.card, weight: Math.max(1, threatValue(u, mine)) };
+    if (u.formation !== null && u.formation !== 'testudo') s.formed = true;
+    return s;
+  });
 }
 
 /** Enemy forts as counter samples: 2 × price each (A16.14.7). */
@@ -99,11 +124,13 @@ export interface CounterContext {
   now: CounterSample[];
   /** The predicted next-age sample, or null. */
   next: CounterSample[] | null;
+  /** Formation breakers score ×1.25 against formed enemies (A18.17.11, tiers V+). */
+  breakFormations?: boolean;
 }
 
 /** f_counter(c) in bp for the context. */
 export function fCounter(ctx: CounterContext, card: CardId): number {
-  const cur = counterScore(ctx.book, card, ctx.now);
+  const cur = counterScore(ctx.book, card, ctx.now, ctx.breakFormations === true);
   if (!ctx.next || ctx.next.length === 0) return cur;
   const nxt = counterScore(ctx.book, card, ctx.next);
   return Math.trunc((cur * (BP - PREDICT_BLEND_BP) + nxt * PREDICT_BLEND_BP) / BP);
