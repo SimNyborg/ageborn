@@ -1238,14 +1238,15 @@ export class AtlasAdapter implements VisualAdapter {
     const sheet = this.world.get(r.def.source);
     if (!sheet) throw new Error(`Atlas turret sheet "${r.def.source}" is not loaded (${r.key})`);
     // the sheet stays while this view draws it (a battle lets go of a passed age's turrets, `WorldAtlas.release`), and
-    // its HD sheet loads for it (the world HD tier)
+    // its HD sheet loads for it once it draws outside Lite (the world HD tier)
     const onDestroy = this.world.retain(r.def.source);
-    return new AtlasTurretView({ def: r.def, sheet, decor: this.o.decor, side: r.side, teamColor: teamColor(r.side, r.teamPreset), seed: r.seed, onDestroy, hd: this.world.hdLink(r.def.source) });
+    return new AtlasTurretView({ def: r.def, sheet, decor: this.o.decor, side: r.side, teamColor: teamColor(r.side, r.teamPreset), seed: r.seed, onDestroy, hd: this.world.hdFor(r.def.source) });
   }
 
   createBase(r: BaseRequest): BaseView {
-    // the world HD tier, for the battle's bases (a menu stage's base draws on its own context: the 1x sheets)
-    const hd = this.world.stageLive ? undefined : (source: string) => this.world.hdLink(source);
+    // the world HD tier, for the battle's bases (a menu stage's base draws on its own context: the 1x sheets); the view
+    // takes its holds only outside Lite
+    const hd = this.world.stageLive || !this.world.hd ? undefined : (source: string) => this.world.hdLink(source);
     return new AtlasBaseView({
       age: r.age,
       side: r.side,

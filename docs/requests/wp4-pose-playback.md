@@ -42,3 +42,7 @@ entry (`def.clips`, `pose: true` in the summary), the Legion's included.
 
 **Checks the art keeps:** `src/visuals/test/poseClipsManifest.test.ts` (every installed pose clip is in its manifest
 entry with the sheet's timing; a `loopFrom` sits inside a looping clip).
+
+**The Legion's glance (2026-12-15).** The sheet also holds `glance_<role>` (front, side, roof: a 2 lu shudder of the
+scutum alone, 60 + 70 ms, no body flinch). The orchestrator passed it to SIG-VIEW, which decides from its boards
+whether the view plays it under the glance effect; nothing else depends on it.
