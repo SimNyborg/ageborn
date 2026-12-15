@@ -128,7 +128,14 @@ paint (the faces load once the boot code runs, the troops' image behind the app'
    The preloads are the cost (either one: +72 ms here); the splash's art costs about 40 ms over a bare slate (16 of
    it the drop shadows) and still paints before the old splash. Without a preload the faces arrive at 1.5 s, 1.2 s
    before the first screen draws. So the preloads went and the drop shadows stayed.
-3. *Final A/B, no preload* (8 rounds): below.
+3. *Final A/B, no preload* (commit 5a9d69d's build, 8 rounds, a quiet machine): first paint 168 → 200 ms, first
+   contentful paint 2,448 → 452 ms, first screen 2,549 → 2,800 ms, DCL 1,463 → 1,544 ms. The runs scatter by about
+   ±50 ms in first paint and ±400 ms in the first screen (the same code size gave DCL outliers of 2.1 s in this run), so
+   pooled over the two no-preload runs (14 rounds each): **first paint 168 → 184 ms** (on a par: −24 ms in one run,
+   +32 in the other), **first contentful paint 2,448 → 380 ms** (the lockup is on screen about 2.1 s sooner, where the
+   old splash showed no content until the title), first screen 2,659 → 2,706 ms, the faces in at 1,496 ms and the
+   troops' image at 378 ms. If the orchestrator wants first paint strictly under the old one, the next lever is the
+   two drop shadows (−16 ms in the diagnosis, inside the noise).
 
 ## 5. Before and after
 
@@ -173,6 +180,16 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
   job.
 - Home: the "New: 3 decks" tip now lets "3 ages" show beside it (the narrower face exposes an overlap that was already
   there); the HUD's "Evolving..." tag covers "Army 33/60" in both builds.
+
+## Checks
+
+- `npm run typecheck`: passes (the tree of 5a9d69d).
+- `npm run lint`: passes (10:56 UTC, the whole tree); the files changed after it (`tests/integrity/fonts.test.ts`,
+  `src/core/fonts.ts`, `src/render/canvasFonts.ts`) pass eslint on their own.
+- Unit tests of what this job touched plus `tests/integrity`: `tests/integrity`, `src/render/test`, `src/capsule/test`,
+  `src/ui/components/test`, `src/ui/screens/test`, `src/ui/hud/test`: 105 files, 1,818 passed, 1 skipped (earlier
+  also `src/visuals/test`: 5,120 passed with them).
+- e2e `boot`, `ux`, `onboarding` (Chromium, against the final production build, inside the e2e lock): below.
 
 ## Commits
 
