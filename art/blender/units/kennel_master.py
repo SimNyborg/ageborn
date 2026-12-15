@@ -28,6 +28,7 @@ the skirt.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -46,8 +47,12 @@ FEET = (150, 246)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
 
-SKIN = "#E6BE9A"
-BEARD = "#7A6152"
+# the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a gruff huntsman (jowls under his own bushy
+# auburn beard, a rosy bulb nose, bushy brows, a shout): the big-bellied kennel master, a heavy build
+HEAD_TYPE = H.card("medieval", "round", beard=None, brow="bushy", brow_w=1.3, mouth="open", lid=0.16, marks=(),
+                   hair="crop", hair_col="auburn", tone="warm")
+BUILD = "heavy"
+SKIN, BEARD = H.head_colors(HEAD_TYPE, "#E6BE9A", "#7A6152")
 HOSE = "#6A6E5E"
 BOOT = "#55483D"
 LEATHER = "#6B5647"
@@ -145,13 +150,11 @@ def build(rig):
     rig.part("leash", g, team=True, outline=0.5)
 
     # head: broad face, a bushy beard, a flat team cap with leather ear flaps
-    head = Geo().blob((2, 0, 47.6), (11.6, 11.0, 11.0), p=2.3)
-    head.blob((14.0, -0.6, 46.0), (3.6, 3.2, 3.4), p=2.0)
     beard = Geo().blob((8.0, 0, 41.0), (8.8, 11.0, 7.8), p=2.2)
     beard.blob((10.6, 0, 37.0), (5.4, 7.0, 5.2), p=2.2)
-    K.face2(rig, [head], SKIN, cx=12.0, cz=49.0, eye_r=(3.5, 3.2, 4.0), brow=BEARD, brow_w=1.2,
-            mouth_dz=-7.4, mouth_x=12.6, eye_at=(13.8, 49.2), mark_r=3.8, extra_geos=[beard])
-    rig.part("head", head, SKIN)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2, 0, 47.6), r=(11.6, 11.0, 11.0), cx=12.0, cz=49.0,
+           nose=(14.0, -0.6, 46.0), eye_r=(3.5, 3.2, 4.0), mouth_x=12.6, mouth_dz=-7.4, capped=True,
+           extra_geos=[beard])
     rig.part("head", beard, BEARD, finish="hair")
     W1.locks(rig, "head", [((6.0, 45.4), (8.4, 37.6), 1.35), ((10.6, 43.8), (11.6, 36.0), 1.3)], BEARD_LT, -10.2)   # W2
     rig.joint("cap", "head", CAP_C)
@@ -184,6 +187,7 @@ def build(rig):
     g = Geo().capsule((-6.0, -11.0, 30.0), (6.0, -11.0, 30.0), 1.5)
     g.capsule((6.0, -11.0, 30.0), (24.0, -11.0, 26.0), 0.9, 0.5)
     rig.part("whip_loose", g, LEATHER)
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 
@@ -192,7 +196,7 @@ def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier; never on the face or skin): the jerkin's back, the apron, the
     cap, a strip torn from the skirt."""
     rig.damage_spot_at("jerkin", "torso", -7.0, 28.0, 7.5, "cloth", team=True)
-    rig.damage_spot_at("apron", "torso", 10.0, 23.0, 5.0, "hide", fill=LEATHER)
+    rig.damage_spot_at("apron", "torso", 10.6, 20.4, 5.0, "hide", fill=LEATHER)   # below the pocket (the heavy build)
     rig.damage_spot_at("cap", "cap", -3.0, 60.0, 5.0, "cloth", team=True)
     rig.damage_spot_at("hem", "hem", -5.0, 14.0, 8.0, "cloth", kind="strip", team=True)
 

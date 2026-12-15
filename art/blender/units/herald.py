@@ -30,6 +30,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -47,9 +48,13 @@ FEET = (112, 224)
 ANCHORS = {"head": (2, 64), "hitCenter": (0, 31), "muzzle": (40, 42)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
+# the head (Track FACES, item 55 T-R2): the Medieval youth as a young courtier (a pointed chin, a snub nose, proud
+# heavy lids under arched brows, a smirk) with his own neat fringe and rosy cheeks: the herald, a lean build
+HEAD_TYPE = H.card("medieval", "youth", jaw="pointed", nose="snub", eyes="round", lid=0.32, brow="arched",
+                   mouth="smirk", marks=(), hair=None, tone="porcelain")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#8A6E58")
 CHEEK = "#E2AE9E"
-HAIR = "#8A6E58"
 HOSE = "#626A74"
 SHOE = "#4E4035"
 BRASS = "#C9B78E"
@@ -127,13 +132,9 @@ def build(rig):
     rig.part("torso", gd, PARCH_DK)
 
     # head: rosy cheeks, a pointed chin, a neat fringe, a plumed team beret
-    head = Geo().blob((2, 0, 48.0), (11.0, 10.4, 11.0), p=2.3)
-    head.blob((13.4, -0.6, 45.8), (2.8, 2.6, 2.8), p=2.0)
-    head.blob((9.0, 0, 39.4), (4.0, 4.6, 3.6), p=2.2)   # pointed chin
     hair = Geo().blob((-3.0, 0, 51.0), (9.6, 10.6, 5.4), p=2.2)
-    K.face2(rig, [head, hair], SKIN, cx=11.8, cz=48.8, eye_r=(3.6, 3.3, 4.2), brow=HAIR, brow_angry=False,
-            brow_w=0.85, mouth_dz=-7.2, mouth_x=12.4, eye_at=(13.6, 49.0), mark_r=3.9, mouth_shape="smile")
-    rig.part("head", head, SKIN)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.0), r=(11.0, 10.4, 11.0), cx=11.8, cz=48.8,
+           nose=(13.4, -0.6, 45.8), eye_r=(3.6, 3.3, 4.2), mouth_x=12.4, mouth_dz=-7.2, capped=True, extra_geos=[hair])
     rig.part("head", hair, HAIR, finish="hair")
     for y in (-6.6, 6.2):
         g = Geo().blob((10.6, y, 44.2), (2.6, 2.6, 2.1), p=2.0)
@@ -185,6 +186,7 @@ def build(rig):
     MW.panel(rig, "banner", bface, [K.scr(bface, (mx + dx, my - 1.6, mz + dz)) for dx, dz in
                                     ((8.6, -11.4), (20.4, -11.4), (20.4, -12.8), (14.5, -15.4), (8.6, -12.8))], depth=0.25)
     rig.track("muzzle", "trumpet", BELL)
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

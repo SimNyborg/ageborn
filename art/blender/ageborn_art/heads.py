@@ -1,0 +1,765 @@
+"""Head kit (Track FACES, owner item 55, audit finding T-R2): faces vary inside an age.
+
+Every human unit used to get the same round head, the same ball nose and the same big eye, so at card size a
+Stone hunter, a Medieval friar and a Modern medic were one person in different hats. This kit builds a head from
+a *type* (a skull and jaw sculpt with its own nose, eyes, brows and age) plus per-card features (beard, moustache,
+hair, marks, complexion, the resting expression), in the unit's own head frame, so hats, helmets and hoods still
+sit where they sat and every joint the clips drive is unchanged:
+
+    fc = H.head(rig, H.card("medieval", "veteran", moustache="walrus"), skin=SKIN, hair=HAIR,
+                c=(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=48.6, nose=(14.2, -0.6, 45.6),
+                mouth_x=12.6, mouth_dz=-7.2, capped=True)
+
+Joints (as `kit_medieval.face2` makes them): the eye whites and the skin on `joint` (default `head`); `pupils`,
+`brow` and `mouth` (the default mouth decal) as children; the face kit's hidden `lids`, `squeeze`, `ko_x`,
+`ko_spiral`, `grit`, `yell2`, `mouth_o` and `tongue` (`face.expr` shows them). New parts never get new joints, so
+no clip, timing, anchor or tracker moves.
+
+What reads at game scale (a head is 20-30 px on a phone, seen close to profile): the nose and chin in profile, the
+jaw's mass, the brows and beard as dark shapes, hair and complexion as value, and the eye's size and lid. Marks
+(creases, freckles, a scar) are 1.0-1.3 lu strokes: texture, never the carrier of a type.
+
+The types per age, the card table and the rule are in `art/blender/README.md` ("Detail standard", "Faces vary
+inside an age") and `docs/art-round/reports/faces.md`.
+"""
+import math
+
+from . import face as F
+from .colors import hex_to_rgb, mix, rgb_to_hex, scale
+from .geometry import Geo
+
+EYE = "#FAF6EE"
+PUPIL = "#221C19"
+MOUTH = "#4A2424"
+TOOTH = "#F4EEDC"
+ROSE = "#D88A7A"      # mixed into the skin for rosy cheeks and a drinker's nose (stays under 38% saturation)
+
+# complexions: every one at or under 38% HSV saturation (the A11 skin rule), spread in value so they read apart
+TONES = {
+    "porcelain": "#F0CFB4",
+    "fair": "#EBC4A0",
+    "rosy": "#E9BCA2",
+    "warm": "#E0B490",
+    "tan": "#D2A886",
+    "olive": "#C2A07F",
+    "brown": "#A47F67",
+    "deep": "#7E6151",
+}
+
+# hair: every one at or under 40% saturation, so hair never counts toward the colour rule
+HAIRS = {
+    "black": "#2E2724",
+    "dark": "#3B2D25",
+    "brown": "#5A4638",
+    "auburn": "#7E5E4C",
+    "ginger": "#94705C",
+    "blond": "#C2A77A",
+    "flax": "#D8C49C",
+    "grey": "#8E8A84",
+    "silver": "#BDB9B2",
+    "white": "#E6E2DA",
+}
+
+# -- the parameters of a head ------------------------------------------------------------------------------
+# cranium   std | dome | flat | small          (only when the head is bare: a capped head keeps the unit's skull)
+# jaw       soft | square | jut | long | jowl | pointed | weak | small
+# ridge     0..1: a heavy brow ridge over the eyes (brutes)
+# cheekbones  True: high cheekbones (gaunt, old)
+# nose      ball | button | long | hook | bulb | boxer | snub | pointed     nose_k scales it; nose_col tints it
+# eyes      round | small | wide;  lid 0..0.6 covers the top of the eye (0.35 sleepy or sly, 0.5 a squint),
+#           lid_tilt (lu) drops the lid toward the nose (angry, +) or toward the ear (sad, -); low_lid the bottom
+# brow      angry | stern | bushy | thin | worried | arched | none     brow_w thickness, brow_dz height
+# mouth     grim | smile | frown | smirk | grin | open | pursed | none
+# moustache bushy | walrus | handlebar | droopy | None
+# beard     full | short | long | goatee | chops | stubble | braids | None
+# hair      (bare heads) bald | crop | mop | fringe | topknot | ponytail | tonsure | receding | wild | curly | bun |
+#           long | None (the unit draws its own); hair_back (capped heads) tuft | long | crop | none
+# ears      ear | big | None
+# marks     cheeks, freckles, crow, fold, bags, scar, lines (forehead), mole
+DEFAULT = dict(cranium="std", jaw="soft", ridge=0.0, cheekbones=False, nose="ball", nose_k=1.0, nose_dx=0.0,
+               nose_dz=0.0, nose_col=None, eyes="round", eye_k=1.0, lid=0.0, lid_tilt=0.0, low_lid=0.0,
+               brow="angry", brow_w=1.0, brow_dz=0.0, mouth="grim", mouth_k=1.0, moustache=None, beard=None,
+               hair=None, hair_back="tuft", ears=None, marks=(), tone=None, hair_col=None, beard_col=None,
+               brow_col=None, chin_k=1.0, jaw_k=1.0, age="adult")
+
+# -- the head types, five per age family (the plan table in docs/art-round/reports/faces.md assigns them) ----
+# Each age shares the five sculpts (bruiser, lean, round, youth, elder); what makes them belong to an age is the
+# hair, the beard, the complexions and how the age wears them. A card picks a type and its own features.
+BASE = {
+    # big square jaw and jutting chin, a heavy brow ridge, small deep-set eyes, a broad broken nose
+    "bruiser": dict(jaw="square", ridge=1.0, nose="boxer", eyes="small", lid=0.18, lid_tilt=0.8, brow="stern",
+                    brow_w=1.35, mouth="grim", cranium="flat"),
+    # a long narrow face, a long or hooked nose, narrowed eyes, thin brows, a pointed chin
+    "lean": dict(jaw="long", nose="long", eyes="round", eye_k=0.9, lid=0.34, brow="thin", brow_w=0.8,
+                 mouth="grim", cranium="std"),
+    # a round, full face: jowls and a double chin, a big bulb nose, smiling eyes, rosy cheeks
+    "round": dict(jaw="jowl", nose="bulb", eyes="round", eye_k=0.92, lid=0.22, brow="worried", brow_w=0.9,
+                  mouth="smile", marks=("cheeks",), cranium="std"),
+    # a small soft chin and a button nose under a big cranium, big bright eyes, freckles
+    "youth": dict(jaw="small", nose="button", eyes="wide", eye_k=1.0, brow="thin", brow_w=0.75, mouth="open",
+                  marks=("freckles",), cranium="std", age="young"),
+    # gaunt: high cheekbones, a big hooked nose, heavy lids, bushy pale brows, creases
+    "elder": dict(jaw="pointed", cheekbones=True, nose="hook", nose_k=1.1, eyes="round", eye_k=0.88, lid=0.36,
+                  lid_tilt=-0.6, brow="bushy", brow_w=1.2, mouth="frown", marks=("crow", "fold"), cranium="dome",
+                  age="old"),
+}
+
+# what each age family wears on these sculpts (defaults a card can override)
+AGE = {
+    "stone": {
+        "bruiser": dict(hair="wild", beard="short", tone="tan"),
+        "lean": dict(nose="hook", hair="topknot", beard=None, tone="brown"),
+        "round": dict(hair="mop", beard="full", tone="warm"),
+        "youth": dict(hair="mop", tone="fair"),
+        "elder": dict(hair="long", beard="long", hair_col="white", tone="olive"),
+    },
+    "bronze": {
+        "bruiser": dict(hair="curly", beard="full", tone="olive"),
+        "lean": dict(nose="long", hair="crop", beard="goatee", tone="tan"),
+        "round": dict(hair="curly", beard="short", tone="warm"),
+        "youth": dict(hair="curly", tone="olive"),
+        "elder": dict(hair="receding", beard="long", hair_col="white", tone="tan"),
+    },
+    "medieval": {
+        "bruiser": dict(hair="crop", moustache="bushy", beard="stubble", tone="rosy"),
+        "lean": dict(hair="crop", beard="short", tone="fair"),
+        "round": dict(hair="tonsure", beard=None, tone="rosy"),
+        "youth": dict(hair="mop", tone="porcelain"),
+        "elder": dict(hair="receding", beard="long", hair_col="grey", tone="fair"),
+    },
+    "gunpowder": {
+        "bruiser": dict(hair="crop", beard="chops", tone="rosy"),
+        "lean": dict(nose="pointed", hair="ponytail", moustache="handlebar", tone="fair"),
+        "round": dict(hair="crop", beard=None, tone="rosy"),
+        "youth": dict(hair="mop", tone="fair"),
+        "elder": dict(hair="receding", moustache="droopy", hair_col="white", tone="warm"),
+    },
+    "industrial": {
+        "bruiser": dict(hair="crop", moustache="walrus", tone="rosy"),
+        "lean": dict(nose="long", hair="crop", beard="stubble", tone="fair"),
+        "round": dict(hair="receding", beard="chops", tone="rosy"),
+        "youth": dict(hair="mop", tone="fair"),
+        "elder": dict(hair="receding", beard="full", hair_col="silver", tone="fair"),
+    },
+    "modern": {
+        "bruiser": dict(hair="crop", beard="stubble", tone="tan"),
+        "lean": dict(nose="long", hair="crop", tone="fair"),
+        "round": dict(hair="crop", moustache="bushy", tone="rosy"),
+        "youth": dict(hair="mop", tone="fair"),
+        "elder": dict(hair="receding", moustache="walrus", hair_col="grey", tone="warm"),
+    },
+    "future": {
+        "bruiser": dict(hair="crop", beard="stubble", tone="brown"),
+        "lean": dict(nose="pointed", hair="crop", tone="porcelain"),
+        "round": dict(hair="bun", tone="warm"),
+        "youth": dict(hair="mop", tone="tan"),
+        "elder": dict(hair="bald", beard="goatee", hair_col="silver", tone="deep"),
+    },
+    "cosmic": {
+        "bruiser": dict(hair="crop", beard="short", tone="deep"),
+        "lean": dict(nose="long", hair="long", tone="olive"),
+        "round": dict(hair="bun", tone="tan"),
+        "youth": dict(hair="mop", tone="warm"),
+        "elder": dict(hair="bald", beard="long", hair_col="white", tone="brown"),
+    },
+}
+
+
+def card(age, kind, **over):
+    """A head spec: the base sculpt, the age's features for it, then the card's own overrides."""
+    s = dict(DEFAULT)
+    s.update(BASE[kind])
+    s.update(AGE[age][kind])
+    s.update(over)
+    s["kind"] = kind
+    return s
+
+
+def tone(name_or_hex):
+    return TONES.get(name_or_hex, name_or_hex)
+
+
+def hair_hex(name_or_hex):
+    return HAIRS.get(name_or_hex, name_or_hex)
+
+
+def _sat(h):
+    r, g, b = hex_to_rgb(h)
+    mx, mn = max(r, g, b), min(r, g, b)
+    return 0.0 if mx <= 0 else (mx - mn) / mx
+
+
+def _under(h, cap=0.38):
+    """`h` with its HSV saturation brought down to `cap` (value kept): rosy mixes stay inside the skin rule."""
+    r, g, b = hex_to_rgb(h)
+    mx = max(r, g, b)
+    s = _sat(h)
+    if s <= cap or mx <= 0:
+        return h
+    k = cap / s
+    return rgb_to_hex(tuple(mx - (mx - c) * k for c in (r, g, b)))
+
+
+# -- geometry ---------------------------------------------------------------------------------------------
+class Frame:
+    """The unit's head frame: where its skull, eyes, nose and mouth sat before (so hats keep fitting)."""
+
+    def __init__(self, c, r, cx, cz, nose, mouth_x, mouth_dz, eye_dy, eye_r, pupil_r, mouth_w):
+        self.c, self.r = c, r
+        self.cx, self.cz = cx, cz
+        self.nose = nose if nose is not None else (cx + 2.2, -0.6, cz - 3.0)
+        self.mx = mouth_x if mouth_x is not None else cx + 1.2
+        self.mz = cz + mouth_dz
+        self.eye_dy, self.eye_r, self.pupil_r = eye_dy, eye_r, pupil_r
+        self.mouth_w = mouth_w
+        self.k = r[2] / 11.4          # feature scale against the Medieval head (radius 11.4 lu)
+
+
+def _skull(s, f, capped):
+    """Cranium, jaw, chin, brow ridge and cheekbones as one skin geo."""
+    (x0, y0, z0), (rx, ry, rz) = f.c, f.r
+    k = f.k
+    g = Geo()
+    cr = "std" if capped else s["cranium"]
+    if cr == "dome":
+        g.blob((x0 - 0.5 * k, y0, z0 + 0.06 * rz), (rx * 0.98, ry * 0.95, rz * 1.06), p=2.25)   # top +1.4 lu
+        g.blob((x0, y0, z0 - 0.05 * rz), (rx, ry, rz * 0.9), p=2.3)
+    elif cr == "flat":
+        g.blob((x0 + 0.2 * k, y0, z0 - 0.07 * rz), (rx * 1.04, ry * 1.04, rz * 0.9), p=2.75)
+    else:
+        g.blob(f.c, f.r, p=2.3)
+    j = s["jaw"]
+    jk, ck = s["jaw_k"], s["chin_k"]
+    J = (x0 + 0.34 * rx, y0, z0 - 0.48 * rz)
+    if j == "soft":
+        g.blob(J, (0.72 * rx * jk, 0.84 * ry * jk, 0.52 * rz), p=2.2)
+    elif j == "square":
+        g.blob((J[0] + 0.8 * k, y0, J[2] - 1.0 * k), (0.84 * rx * jk, 0.98 * ry * jk, 0.60 * rz), p=3.1)
+        g.blob((x0 + 0.94 * rx, y0, z0 - 0.84 * rz), (0.40 * rx * ck, 0.60 * ry * ck, 0.34 * rz * ck), p=2.9)
+    elif j == "jut":
+        g.blob((J[0] + 0.4 * k, y0, J[2] - 0.8 * k), (0.78 * rx * jk, 0.90 * ry * jk, 0.56 * rz), p=2.8)
+        g.blob((x0 + 1.04 * rx, y0, z0 - 0.92 * rz), (0.42 * rx * ck, 0.58 * ry * ck, 0.36 * rz * ck), p=2.6)
+    elif j == "long":
+        g.blob((J[0] + 0.2 * k, y0, J[2] - 2.0 * k), (0.66 * rx * jk, 0.76 * ry * jk, 0.66 * rz), p=2.25,
+               taper=(0.82, 1.0))
+        g.blob((x0 + 0.82 * rx, y0, z0 - 1.08 * rz), (0.26 * rx * ck, 0.34 * ry * ck, 0.27 * rz * ck), p=2.3)
+    elif j == "jowl":
+        g.blob((J[0] - 0.3 * k, y0, J[2] - 0.6 * k), (0.84 * rx * jk, 1.04 * ry * jk, 0.62 * rz), p=2.2)
+        g.blob((x0 + 0.60 * rx, y0, z0 - 0.92 * rz), (0.52 * rx * ck, 0.68 * ry * ck, 0.30 * rz * ck), p=2.2)
+    elif j == "pointed":
+        g.blob((J[0] + 0.4 * k, y0, J[2] - 0.9 * k), (0.66 * rx * jk, 0.72 * ry * jk, 0.60 * rz), p=2.2,
+               taper=(0.5, 1.0))
+        g.blob((x0 + 0.84 * rx, y0, z0 - 0.98 * rz), (0.21 * rx * ck, 0.25 * ry * ck, 0.25 * rz * ck), p=2.2)
+    elif j == "weak":
+        g.blob((J[0] - 1.6 * k, y0, J[2] + 0.5 * k), (0.64 * rx * jk, 0.80 * ry * jk, 0.48 * rz), p=2.2)
+    elif j == "small":
+        g.blob((J[0] - 0.2 * k, y0, J[2] + 0.8 * k), (0.62 * rx * jk, 0.78 * ry * jk, 0.46 * rz), p=2.2)
+    if s["ridge"] > 0:
+        rr = 2.3 * k * s["ridge"]
+        zr = f.cz + 3.4 * k
+        g.capsule((f.cx - 1.2 * k, f.eye_dy[0] - 2.4 * k, zr), (f.cx - 0.6 * k, f.eye_dy[1] + 2.0 * k, zr), rr, rr)
+    if s["cheekbones"]:
+        for y in f.eye_dy:
+            g.blob((f.cx - 1.4 * k, y0 + (y - y0) * 1.15, f.cz - 3.8 * k), (2.6 * k, 2.2 * k, 1.9 * k), p=2.0)
+    return g
+
+
+def _nose(s, f):
+    """The nose as its own geo (it is parted with the skin, or tinted for a drinker's nose)."""
+    k = f.k * s["nose_k"]
+    nx, ny, nz = f.nose
+    nx += s["nose_dx"] * f.k
+    nz += s["nose_dz"] * f.k
+    g = Geo()
+    n = s["nose"]
+    if n == "ball":
+        g.blob((nx, ny, nz), (3.4 * k, 3.2 * k, 3.2 * k), p=2.0)
+    elif n == "button":
+        g.blob((nx - 1.0 * k, ny, nz + 0.6 * k), (2.3 * k, 2.2 * k, 2.0 * k), p=2.0)
+    elif n == "long":
+        g.capsule((nx - 2.6 * k, ny, nz + 3.6 * k), (nx + 4.4 * k, ny, nz - 1.2 * k), 1.8 * k, 2.2 * k)
+        g.blob((nx + 4.0 * k, ny, nz - 1.2 * k), (2.6 * k, 2.4 * k, 2.4 * k), p=2.0)
+        g.blob((nx + 0.2 * k, ny - 1.4 * k, nz - 1.6 * k), (1.7 * k, 1.5 * k, 1.5 * k), p=2.0)   # nostril wing
+    elif n == "hook":
+        g.capsule((nx - 2.6 * k, ny, nz + 4.2 * k), (nx + 2.2 * k, ny, nz + 1.4 * k), 1.9 * k, 2.6 * k)   # hump
+        g.capsule((nx + 2.2 * k, ny, nz + 1.4 * k), (nx + 3.0 * k, ny, nz - 2.6 * k), 2.6 * k, 1.5 * k)   # beak
+        g.blob((nx + 0.2 * k, ny - 1.4 * k, nz - 1.4 * k), (1.8 * k, 1.6 * k, 1.6 * k), p=2.0)
+    elif n == "bulb":
+        g.blob((nx + 0.7 * k, ny, nz - 0.9 * k), (4.4 * k, 4.0 * k, 4.2 * k), p=2.0)
+        g.blob((nx - 0.8 * k, ny - 2.6 * k, nz - 2.0 * k), (2.0 * k, 1.8 * k, 1.8 * k), p=2.0)
+    elif n == "boxer":
+        g.blob((nx - 0.3 * k, ny, nz - 0.7 * k), (2.8 * k, 4.3 * k, 2.9 * k), p=2.4)
+        g.blob((nx - 1.6 * k, ny, nz + 2.4 * k), (1.8 * k, 1.9 * k, 1.8 * k), p=2.0)              # the break
+    elif n == "snub":
+        g.blob((nx - 0.4 * k, ny, nz + 0.1 * k), (2.9 * k, 3.0 * k, 2.4 * k), p=2.0, rot=(0, -22, 0))
+    elif n == "pointed":
+        g.lathe([(2.5 * k, 0.0), (2.2 * k, 1.8 * k), (1.3 * k, 4.4 * k), (0.0, 6.6 * k)],
+                (nx - 1.6 * k, ny, nz + 1.0 * k), (nx + 4.8 * k, ny, nz - 1.4 * k), segs=14)
+    return g
+
+
+def _facial_hair(s, f, skin, hair):
+    """(beard geo or None, moustache geo or None, stubble geo or None)."""
+    (x0, y0, z0), (rx, ry, rz) = f.c, f.r
+    k = f.k
+    mx, mz = f.mx, f.mz
+    beard = stubble = mous = None
+    b = s["beard"]
+    J = (x0 + 0.34 * rx, y0, z0 - 0.48 * rz)
+    if b in ("full", "long", "braids", "short"):
+        big = {"full": 1.0, "long": 1.0, "braids": 1.0, "short": 0.82}[b]
+        beard = Geo()
+        beard.blob((J[0] + 1.2 * k, y0, J[2] - 1.6 * k * big), (0.86 * rx * (0.9 + 0.1 * big), 0.94 * ry,
+                                                               0.62 * rz * big), p=2.25)
+        beard.blob((x0 + 0.80 * rx, y0, z0 - (0.86 + 0.14 * big) * rz), (0.36 * rx * big + 1.0 * k,
+                                                                         0.56 * ry, 0.34 * rz * big), p=2.2)
+        # cut above the mouth line, rising toward the ear (sideburns up to the eye)
+        beard.clip((mx + 0.6 * k, 0, mz + 1.2 * k), (0.62, 0, 1.0))
+        if b == "long":
+            beard.lathe([(4.6 * k, 0.0), (3.6 * k, 5.0 * k), (1.8 * k, 10.0 * k), (0.0, 13.0 * k)],
+                        (mx - 0.6 * k, y0, mz - 2.0 * k), (mx + 0.8 * k, y0, mz - 14.5 * k), segs=14)
+        if b == "braids":
+            for y in (y0 - 3.0 * k, y0 + 3.0 * k):
+                beard.capsule((mx - 1.0 * k, y, mz - 3.0 * k), (mx + 0.2 * k, y, mz - 12.0 * k), 2.0 * k, 1.4 * k)
+    elif b == "goatee":
+        beard = Geo()
+        beard.blob((x0 + 0.84 * rx, y0, z0 - 0.92 * rz), (2.6 * k, 3.6 * k, 3.4 * k), p=2.1)
+        beard.lathe([(2.2 * k, 0.0), (1.2 * k, 2.6 * k), (0.0, 4.6 * k)], (x0 + 0.86 * rx, y0, z0 - 1.0 * rz),
+                    (x0 + 0.92 * rx + 0.8 * k, y0, z0 - 1.0 * rz - 4.4 * k), segs=10)
+    elif b == "chops":
+        beard = Geo()
+        for sgn in (-1, 1):
+            beard.capsule((x0 + 0.12 * rx, y0 + sgn * 0.84 * ry, f.cz - 1.0 * k), (J[0] + 2.0 * k, y0 + sgn * 0.77 * ry, mz - 0.6 * k),
+                          2.6 * k, 3.4 * k)
+    elif b == "stubble":
+        stubble = Geo()
+        stubble.blob((J[0] + 0.5 * k, y0, J[2] - 0.6 * k), (0.80 * rx, 0.92 * ry, 0.58 * rz), p=2.4)
+        stubble.blob((x0 + 0.84 * rx, y0, z0 - 0.86 * rz), (0.34 * rx, 0.52 * ry, 0.31 * rz), p=2.4)
+        stubble.clip((mx + 0.6 * k, 0, mz + 0.9 * k), (0.62, 0, 1.0))
+    m = s["moustache"]
+    if m:
+        mous = Geo()
+        if m == "bushy":
+            for sgn in (-1, 1):
+                mous.blob((mx + 0.8 * k, y0 + sgn * 3.4 * k - 0.5 * k, mz + 1.6 * k), (3.4 * k, 4.4 * k, 2.3 * k), p=2.2,
+                          rot=(-18 * sgn, 0, -8))
+            mous.blob((mx - 0.8 * k, y0 - 7.2 * k, mz + 2.6 * k), (1.8 * k, 1.8 * k, 1.8 * k), p=2.0)
+        elif m == "walrus":
+            for sgn in (-1, 1):
+                mous.blob((mx + 1.0 * k, y0 + sgn * 4.0 * k - 0.4 * k, mz + 0.6 * k), (3.6 * k, 5.8 * k, 3.0 * k), p=2.2,
+                          rot=(-16 * sgn, 0, -18))
+                mous.blob((mx - 0.6 * k, y0 + sgn * 8.4 * k, mz - 2.2 * k), (2.2 * k, 2.4 * k, 3.4 * k), p=2.0)
+        elif m == "handlebar":
+            for sgn in (-1, 1):
+                mous.capsule((mx + 1.6 * k, y0 - 0.6 * k, mz + 1.7 * k), (mx - 0.2 * k, y0 + sgn * 6.0 * k, mz + 1.0 * k),
+                             1.5 * k, 1.1 * k)
+                mous.capsule((mx - 0.2 * k, y0 + sgn * 6.0 * k, mz + 1.0 * k), (mx - 1.2 * k, y0 + sgn * 8.0 * k, mz + 3.6 * k),
+                             1.1 * k, 0.9 * k)
+                mous.sphere((mx - 1.2 * k, y0 + sgn * 8.0 * k, mz + 3.8 * k), 1.2 * k, cuts=2)
+        elif m == "droopy":
+            for sgn in (-1, 1):
+                mous.blob((mx + 0.8 * k, y0 + sgn * 3.2 * k - 0.4 * k, mz + 1.4 * k), (3.0 * k, 4.0 * k, 2.0 * k), p=2.2,
+                          rot=(-14 * sgn, 0, -10))
+                mous.capsule((mx - 0.2 * k, y0 + sgn * 5.6 * k, mz + 0.6 * k), (mx - 0.6 * k, y0 + sgn * 6.4 * k, mz - 6.4 * k),
+                             1.7 * k, 1.2 * k)
+    return beard, mous, stubble
+
+
+def _hair(s, f, capped):
+    """Hair on the head. A capped head gets a hat-safe version of its style (nothing that pokes through a brim: the
+    hair shows when the hat pops off in a death) plus `hair_back` below the hat. Returns a list of geos."""
+    (x0, y0, z0), (rx, ry, rz) = f.c, f.r
+    k = f.k
+    out = []
+    h = s["hair"]
+    if capped:
+        h = {"mop": "crop", "wild": "crop", "curly": "crop", "topknot": "crop", "fringe": "crop"}.get(h, h)
+        hb = s["hair_back"]
+        if hb not in (None, "none") and h not in (None, "bald"):
+            g = Geo()
+            if hb == "tuft":
+                g.blob((x0 - 0.70 * rx, y0, z0 - 0.22 * rz), (0.50 * rx, 0.89 * ry, 0.60 * rz), p=2.2)
+            elif hb == "long":
+                g.blob((x0 - 0.72 * rx, y0, z0 - 0.34 * rz), (0.54 * rx, 0.92 * ry, 0.78 * rz), p=2.2)
+            elif hb == "crop":
+                g.blob((x0 - 0.62 * rx, y0, z0 - 0.10 * rz), (0.46 * rx, 0.92 * ry, 0.46 * rz), p=2.4)
+            out.append(g)
+    if h in (None, "bald"):
+        return out
+    if h in ("crop", "mop", "fringe", "topknot", "ponytail", "wild", "curly", "bun", "long"):
+        cap = Geo()
+        cap.blob((x0 - 0.5 * k, y0, z0 + 0.08 * rz), (rx + 0.45 * k, ry + 0.45 * k, rz + 0.4 * k), p=2.25)
+        # the hairline: high over the brow, steeply down the temple to a sideburn in front of the ear; the nape
+        cap.clip((f.cx - 2.2 * k, 0, f.cz + 8.4 * k), (1.0, 0, -0.75))
+        cap.clip((x0, 0, z0 - 0.62 * rz), (0, 0, -1.0))
+        # a tufted edge along the temple line and a sideburn, so short hair reads as hair, not a cap
+        for t_ in (0.0, 0.3, 0.6):
+            zz = f.cz + (8.4 - 6.0 * t_) * k
+            xx = f.cx - 2.6 * k - 0.75 * (8.4 * k - (zz - f.cz))      # just behind the temple line
+            for yy in (y0 - 0.78 * ry, y0 + 0.78 * ry):
+                cap.lathe([(1.7 * k, 0.0), (0.0, 2.6 * k)], (xx - 1.2 * k, yy, zz + 0.6 * k), (xx + 0.6 * k, yy, zz - 1.4 * k),
+                          segs=8)
+        if h == "crop":
+            for yy in (y0 - 0.9 * ry, y0 + 0.9 * ry):
+                cap.blob((x0 + 0.06 * rx, yy, f.cz - 0.6 * k), (1.9 * k, 1.3 * k, 3.4 * k), p=2.1)
+        if h in ("mop", "fringe"):
+            cap.blob((f.cx - 3.4 * k, y0, f.cz + 8.6 * k), (4.4 * k, ry * 0.9, 2.8 * k), p=2.3, rot=(0, 16, 0))
+        if h == "mop":
+            for y in (y0 - 0.86 * ry, y0 + 0.86 * ry):
+                cap.blob((x0 + 0.3 * rx, y, f.cz + 3.0 * k), (3.0 * k, 2.0 * k, 4.2 * k), p=2.1)
+        out.append(cap)
+        if h == "topknot":
+            g = Geo().blob((x0 - 0.2 * rx, y0, z0 + 1.08 * rz), (4.2 * k, 4.0 * k, 3.6 * k), p=2.1)
+            g.capsule((x0 - 0.2 * rx, y0, z0 + 0.92 * rz), (x0 - 0.2 * rx, y0, z0 + 1.02 * rz), 2.6 * k, 2.4 * k)
+            out.append(g)
+        if h == "bun":
+            out.append(Geo().blob((x0 - 0.92 * rx, y0, z0 + 0.42 * rz), (4.4 * k, 4.6 * k, 4.2 * k), p=2.1))
+        if h == "ponytail":
+            out.append(Geo().capsule((x0 - 0.96 * rx, y0, z0 + 0.10 * rz), (x0 - 1.30 * rx, y0, z0 - 0.62 * rz),
+                                     2.8 * k, 1.8 * k))
+        if h == "long":
+            out.append(Geo().blob((x0 - 0.66 * rx, y0, z0 - 0.42 * rz), (0.56 * rx, 0.98 * ry, 0.86 * rz), p=2.2))
+        if h == "wild":
+            g = Geo()
+            for a in (60, 95, 130, 160, 195):
+                t = math.radians(a)
+                p0 = (x0 + rx * 0.8 * math.cos(t), y0, z0 + rz * 0.8 * math.sin(t))
+                p1 = (x0 + rx * 1.32 * math.cos(t), y0, z0 + rz * 1.30 * math.sin(t))
+                g.lathe([(3.2 * k, 0.0), (0.0, 1.0)], p0, p1, segs=8)
+            out.append(g)
+        if h == "curly":
+            g = Geo()
+            for a in range(30, 220, 26):
+                t = math.radians(a)
+                for yy in (y0 - 0.62 * ry, y0, y0 + 0.62 * ry):
+                    g.sphere((x0 + rx * 0.98 * math.cos(t), yy, z0 + rz * 0.98 * math.sin(t)), 3.0 * k, cuts=3)
+            out.append(g)
+    elif h == "tonsure":
+        g = Geo()
+        for i in range(9):
+            t = math.radians(100 + 160 * i / 8)
+            g.blob((x0 + rx * 0.96 * math.cos(t), y0 + ry * 0.98 * math.sin(t), z0 + 0.3 * rz + 0.8 * k * math.sin(3 * t)),
+                   (4.2 * k, 4.2 * k, 3.6 * k), p=2.1)
+        out.append(g)
+    elif h == "receding":
+        g = Geo()
+        for i in range(7):
+            t = math.radians(110 + 140 * i / 6)
+            g.blob((x0 + rx * 0.96 * math.cos(t), y0 + ry * 0.96 * math.sin(t), z0 - 0.02 * rz), (3.6 * k, 3.6 * k, 4.2 * k),
+                   p=2.1)
+        out.append(g)
+    return out
+
+
+def _brow(rig, s, f, joint, col):
+    """The brow on its `brow` joint (the clips move it)."""
+    k = f.k
+    cx, cz = f.cx, f.cz + s["brow_dz"] * k
+    rig.joint("brow", joint, (cx, 0, cz + 5.0 * k))
+    b = s["brow"]
+    if b == "none":
+        return
+    w = s["brow_w"]
+    y0, y1 = f.eye_dy[0] - 3.4 * k, f.eye_dy[1] + 3.2 * k
+    ym0 = (f.eye_dy[0] + f.eye_dy[1]) / 2 - 0.3 * k     # the brow's middle, over the nose
+    g = Geo()
+    tilt = {"angry": 2.2, "stern": 0.7, "bushy": 1.2, "thin": -0.5, "worried": -2.6, "arched": 0.0}[b]
+    if b == "arched":
+        for y, ym in ((y0, ym0 - 2.4 * k), (y1, ym0 + 2.4 * k)):
+            g.capsule((cx - 2.6 * k, y, cz + 4.6 * k), (cx - 0.8 * k, ym, cz + 6.3 * k), 1.5 * w * k, 1.5 * w * k)
+            g.capsule((cx - 0.8 * k, ym, cz + 6.3 * k), (cx + 1.2 * k, ym0, cz + 5.2 * k), 1.5 * w * k,
+                      1.3 * w * k)
+    else:
+        a = tilt
+        g.capsule((cx - 2.0 * k, y0, cz + (5.6 + a * 0.45) * k), (cx + 1.0 * k, ym0, cz + (4.2 - a * 0.5) * k),
+                  2.0 * w * k, 1.8 * w * k)
+        g.capsule((cx + 1.0 * k, ym0, cz + (4.2 - a * 0.5) * k), (cx - 2.0 * k, y1, cz + (5.6 + a * 0.45) * k),
+                  1.8 * w * k, 2.0 * w * k)
+        if b == "bushy":
+            for t in (0.15, 0.5, 0.85):
+                for yy, zz in ((y0, cz + (5.6 + a * 0.45) * k), ):
+                    x = cx - 2.0 * k + 3.0 * k * t
+                    y = yy + (ym0 - yy) * t
+                    z = zz + ((cz + (4.2 - a * 0.5) * k) - zz) * t
+                    g.blob((x - 0.4 * k, y, z + 1.4 * w * k), (1.7 * w * k, 1.6 * w * k, 1.5 * w * k), p=2.0)
+    rig.part("brow", g, col, finish="hair", outline=0.7)
+
+
+def _mouth(rig, s, f, face, joint):
+    """The default (resting) mouth decal on the `mouth` joint; the face kit's expressions hide it."""
+    k = f.k
+    mx, mz = f.mx, f.mz
+    rig.joint("mouth", joint, (mx, 0, mz))
+    m = s["mouth"]
+    if m == "none":
+        return
+    c = face.hit(mx + 0.6 * k, mz)
+    w = f.mouth_w * s["mouth_k"]
+    g = Geo()
+    if m == "grim":
+        face.stroke(g, c, [(-w * 0.5, -w * 0.02), (w * 0.45, w * 0.06)], 1.5 * k, 0.4)
+    elif m == "smile":
+        face.stroke(g, c, [(-w * 0.5, w * 0.12), (-w * 0.1, -w * 0.16), (w * 0.3, -w * 0.12), (w * 0.55, w * 0.14)],
+                    1.5 * k, 0.4)
+    elif m == "frown":
+        face.stroke(g, c, [(-w * 0.5, -w * 0.16), (0.0, w * 0.06), (w * 0.5, -w * 0.12)], 1.5 * k, 0.4)
+    elif m == "smirk":
+        face.stroke(g, c, [(-w * 0.5, -w * 0.04), (w * 0.15, -w * 0.08), (w * 0.52, w * 0.18)], 1.5 * k, 0.4)
+    elif m == "grin":
+        face.decal(g, c, [(-w * 0.55, w * 0.18), (w * 0.55, w * 0.24), (w * 0.4, -w * 0.18), (-w * 0.4, -w * 0.12)],
+                   0.4)
+        rig.part("mouth", g, MOUTH, outline=0, highlight=False)
+        g = Geo()
+        face.decal(g, c - face.view * 0.25, [(-w * 0.46, w * 0.12), (w * 0.46, w * 0.17), (w * 0.4, w * 0.0),
+                                             (-w * 0.4, -w * 0.02)], 0.4)
+        rig.part("mouth", g, TOOTH, outline=0, highlight=False)
+        return
+    elif m == "open":
+        face.decal(g, c, F.ellipse(0.0, -w * 0.06, w * 0.24, w * 0.2, 12), 0.4)
+    elif m == "pursed":
+        face.decal(g, c, F.ellipse(0.0, 0.0, w * 0.15, w * 0.14, 10), 0.4)
+    rig.part("mouth", g, MOUTH, outline=0, highlight=False)
+
+
+def _lids(s, f, cxw, eye):
+    """Skin-coloured upper (and lower) lids over the eye whites: sleepy, sly, squinting, angry or sad eyes."""
+    k = f.k
+    g = Geo()
+    lid, tilt, low = s["lid"], s["lid_tilt"] * k, s["low_lid"]
+    rxw, ry, rz = eye
+    for y in f.eye_dy:
+        if lid > 0:
+            u = Geo().blob((cxw, y, f.cz), (rxw * 1.24, ry * 1.12, rz * 1.10), p=2.0)
+            h = f.cz + rz * 1.10 * (1.0 - 2.0 * lid)
+            n = (tilt / (rxw * 2.0), 0.0, -1.0)
+            u.clip((cxw, y, h), n)
+            _merge(g, u)
+        if low > 0:
+            d = Geo().blob((cxw, y, f.cz), (rxw * 1.18, ry * 1.10, rz * 1.08), p=2.0)
+            d.clip((cxw, y, f.cz - rz * 1.08 * (1.0 - 2.0 * low)), (0.0, 0.0, 1.0))
+            _merge(g, d)
+    return g
+
+
+def _merge(dst, src):
+    """Appends src's bmesh into dst (both Geo)."""
+    me_verts = [tuple(v.co) for v in src.bm.verts]
+    index = {v: i for i, v in enumerate(src.bm.verts)}
+    faces = [[index[v] for v in fc.verts] for fc in src.bm.faces]
+    smooth = [fc.smooth for fc in src.bm.faces]
+    base = [dst.bm.verts.new(v) for v in me_verts]
+    for fc, sm in zip(faces, smooth):
+        try:
+            nf = dst.bm.faces.new([base[i] for i in fc])
+            nf.smooth = sm
+        except ValueError:
+            continue
+    src.bm.free()
+
+
+def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
+    """Age and character marks laid on the near side of the face (decals; texture, never a type's carrier)."""
+    k = f.k
+    marks = s["marks"]
+    crease = scale(skin, 0.74)
+    if "cheeks" in marks:
+        g = Geo()
+        c = face.hit(f.cx - 1.0 * k, f.cz - 5.2 * k)
+        face.decal(g, c, F.ellipse(0, 0, 2.6 * k, 1.9 * k, 14), 0.3)
+        rig.part(joint, g, _under(mix(skin, ROSE, 0.55)), highlight=False, outline=0)
+    if "freckles" in marks:
+        g = Geo()
+        for u, v in ((-2.4, -3.8), (-0.6, -4.6), (1.0, -3.6), (-1.6, -5.8), (0.4, -6.0)):
+            c = face.hit(f.cx + u * k, f.cz + v * k)
+            face.decal(g, c, F.ellipse(0, 0, 0.62 * k, 0.62 * k, 8), 0.3)
+        rig.part(joint, g, _under(scale(mix(skin, ROSE, 0.4), 0.82)), highlight=False, outline=0)
+    if "crow" in marks:
+        g = Geo()
+        x0 = cxw - rxw - 0.4 * k
+        for dz, dx in ((1.6, -2.4), (0.0, -2.8), (-1.6, -2.4)):
+            c = face.hit(x0 - 0.2 * k, f.cz + dz * 0.4 * k)
+            face.stroke(g, c, [(0.0, 0.0), (dx * k, dz * k)], 1.0 * k, 0.3)
+        rig.part(joint, g, crease, highlight=False, outline=0)
+    if "fold" in marks:
+        g = Geo()
+        nx, _, nz = f.nose
+        c = face.hit(nx - 2.6 * k, nz - 1.0 * k)
+        face.stroke(g, c, [(0.0, 0.0), (-0.8 * k, -2.4 * k), (-0.4 * k, -4.6 * k)], 1.1 * k, 0.3)
+        rig.part(joint, g, crease, highlight=False, outline=0)
+    if "bags" in marks:
+        g = Geo()
+        c = face.hit(cxw + 0.4 * k, f.cz - ez_eye - 0.8 * k)
+        face.stroke(g, c, [(-2.6 * k, 0.6 * k), (-0.6 * k, -0.4 * k), (1.6 * k, 0.2 * k)], 1.0 * k, 0.3)
+        rig.part(joint, g, crease, highlight=False, outline=0)
+    if "scar" in marks:
+        g = Geo()
+        c = face.hit(f.mx - 1.2 * k, f.mz - 3.0 * k)
+        face.stroke(g, c, [(-1.8 * k, 1.8 * k), (1.6 * k, -2.0 * k)], 1.2 * k, 0.3)
+        for t in (-0.6, 0.6):
+            face.stroke(g, c, [(t * 1.6 * k - 0.9 * k, t * -1.8 * k - 0.9 * k),
+                               (t * 1.6 * k + 0.9 * k, t * -1.8 * k + 0.9 * k)], 0.8 * k, 0.3)
+        rig.part(joint, g, _under(mix(skin, "#F6E6DA", 0.6)), highlight=False, outline=0)
+    if "lines" in marks:
+        g = Geo()
+        for dz in (8.4, 10.2):
+            c = face.hit(f.cx - 1.6 * k, f.cz + dz * k)
+            face.stroke(g, c, [(-2.4 * k, 0.2 * k), (0.0, 0.5 * k), (2.0 * k, 0.1 * k)], 1.0 * k, 0.3)
+        rig.part(joint, g, crease, highlight=False, outline=0)
+    if "mole" in marks:
+        g = Geo()
+        c = face.hit(f.cx + 1.4 * k, f.cz - 5.6 * k)
+        face.decal(g, c, F.ellipse(0, 0, 0.9 * k, 0.9 * k, 10), 0.3)
+        rig.part(joint, g, scale(skin, 0.5), highlight=False, outline=0)
+
+
+def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=48.6, nose=None,
+         eye_dy=(-4.6, 4.4), eye_r=(3.6, 3.4, 4.5), pupil_r=(1.5, 2.3, 2.6), mouth_x=None, mouth_dz=-7.4,
+         mouth_w=5.6, capped=True, joint="head", extra_geos=(), hide_mouth_under=None, beard_hex=None,
+         brow_hex=None, ears_ok=None, part_hair=True):
+    """Builds the head of spec `s` (see `card`) in the unit's head frame and returns the Face (for more decals).
+
+    `skin` and `hair` are the unit's palette colours unless the spec names a tone (`s["tone"]`, a complexion name
+    or hex) or a hair colour (`s["hair_col"]`); the unit must then use `head_colors(s, skin, hair)` for its hands
+    and other bare skin, so the body matches the face. `capped`: a hat or helmet covers the cranium (its shape stays
+    the unit's, so the hat fits). `extra_geos`: unit geometry the face's decals must see (a hood, a mask)."""
+    skin, hair = head_colors(s, skin, hair)
+    beard_col = hair_hex(s["beard_col"]) if s["beard_col"] else (beard_hex or hair)
+    brow_col = hair_hex(s["brow_col"]) if s["brow_col"] else (brow_hex or beard_col)
+    k = r[2] / 11.4
+    f = Frame(c, r, cx, cz, nose, mouth_x, mouth_dz, eye_dy, eye_r, pupil_r, mouth_w)
+    sk = _skull(s, f, capped)
+    ns = _nose(s, f)
+    beard, mous, stub = _facial_hair(s, f, skin, hair)
+    # eyes: whites on the head, pupils on their own joint (the clips move it)
+    ek = s["eye_k"]
+    if s["eyes"] == "small":
+        ek *= 0.68
+    elif s["eyes"] == "wide":
+        ek *= 1.08
+    erx, ery, erz = eye_r[0] * ek, eye_r[1] * ek, eye_r[2] * ek
+    # keep the white's front edge where the face kit put it (it must stand out of the skull)
+    cxw = cx - 1.2 + eye_r[0] - erx
+    eyes = Geo()
+    for y in eye_dy:
+        eyes.blob((cxw, y, cz), (erx, ery, erz))
+    pk = 1.0 if s["eyes"] != "small" else 0.86
+    if s["eyes"] == "wide":
+        pk = 0.78
+    prx, pry, prz = pupil_r[0] * pk * ek ** 0.5, pupil_r[1] * pk * ek ** 0.5, pupil_r[2] * pk * ek ** 0.5
+    px = cxw + erx * 0.80 - (0.5 * k if s["lid"] > 0.2 else 0.0)
+    pup = Geo()
+    for y in eye_dy:
+        pup.blob((px, y - 0.4, cz - 0.3 * k), (prx, pry, prz))
+    lids = _lids(s, f, cxw, (erx, ery, erz)) if (s["lid"] > 0 or s["low_lid"] > 0) else None
+    trees = [sk, ns, eyes, pup] + list(extra_geos)
+    if beard is not None:
+        trees.append(beard)
+    if stub is not None:
+        trees.append(stub)
+    if lids is not None:
+        trees.append(lids)
+    face = F.Face(rig, joint, trees)
+    rig.part(joint, eyes, EYE, highlight=False)
+    rig.joint("pupils", joint, (px, 0, cz - 0.3 * k))
+    rig.part("pupils", pup, PUPIL, outline=0)
+    _brow(rig, s, f, joint, brow_col)
+    _mouth(rig, s, f, face, joint)
+    ex_vis = cxw + erx * 0.72
+    face.eye_marks([(ex_vis, cz)], erz * 0.95, skin)
+    face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
+    _marks(rig, s, f, face, skin, joint, cxw, erx, erz)
+    # the skin, the nose, the hair
+    rig.part(joint, sk, skin)
+    if s["nose"] == "bulb" or s["nose_col"]:
+        ncol = s["nose_col"] or _under(mix(skin, ROSE, 0.32))
+        rig.part(joint, ns, tone(ncol), outline=0.8)
+    else:
+        rig.part(joint, ns, skin, outline=0.6)
+    if lids is not None:
+        rig.part(joint, lids, skin, outline=0.9)
+    if stub is not None:
+        rig.part(joint, stub, _under(scale(mix(skin, hair, 0.30), 0.95)), outline=0.5, highlight=False)
+    if beard is not None:
+        rig.part(joint, beard, beard_col, finish="hair")
+    if mous is not None:
+        rig.part(joint, mous, beard_col, finish="hair")
+    if s["ears"] and (ears_ok if ears_ok is not None else not capped):
+        (x0, y0, z0), (rx, ry, rz) = c, r
+        g = Geo()
+        if s["ears"] == "big":
+            g.blob((x0 - 0.10 * rx, y0 - ry * 0.98, cz - 1.6 * k), (3.0 * k, 2.2 * k, 4.4 * k), p=2.1, rot=(-24, 0, 14))
+        else:
+            g.blob((x0 - 0.14 * rx, y0 - ry * 0.96, cz - 1.6 * k), (2.4 * k, 1.6 * k, 3.4 * k), p=2.1)
+        rig.part(joint, g, skin)
+    if part_hair:
+        for g in _hair(s, f, capped):
+            rig.part(joint, g, hair, finish="hair")
+    return face
+
+
+def head_colors(s, skin, hair):
+    """(skin, hair) for this spec: the spec's tone and hair colour win over the unit's palette."""
+    sk = tone(s["tone"]) if s.get("tone") else skin
+    hr = hair_hex(s["hair_col"]) if s.get("hair_col") else hair
+    return sk, hr
+
+
+# -- builds ------------------------------------------------------------------------------------------------
+# A build changes the body's girth only: the parts of the core (torso, hips) scale about the torso's centre and the
+# limbs thicken or thin about their own axes. Joints, trackers, weapons and hands never move, so reach, the clips'
+# anchors and the lunge proxy stay; decals on a joint move with their surface (one affine map per joint). Call it at
+# the end of `build()`, before the damage spots (they are cast at the parts as built).
+BUILDS = {
+    "standard": None,
+    "stocky": dict(core=(1.07, 1.06), limb=1.12, core_z=27.0),
+    "lean": dict(core=(0.94, 0.95), limb=0.88, core_z=27.0),
+    "heavy": dict(core=(1.13, 1.08), limb=1.06, core_z=24.0),
+}
+CORE = ("torso", "hips")
+LIMBS = ("arm_r", "arm_l", "fore_r", "fore_l", "thigh_r", "thigh_l", "shin_r", "shin_l")
+
+
+def apply_build(rig, kind, core=CORE, limbs=LIMBS, core_x=0.0, core_z=None, skip=(), waist=(15.0, 21.0)):
+    """Scales the mesh data of the parts on `core` joints (x: depth in profile, y: width) about (core_x, 0, core_z)
+    and the parts on `limbs` about their joint's vertical axis. The core's change ramps in from `waist[0]` to
+    `waist[1]` (character z), so the waist stays where a hem, a skirt or a robe on its own joint meets it. `skip`:
+    joint names left alone (a prop on the torso joint that must not move). Returns the number of parts changed."""
+    spec = BUILDS.get(kind)
+    if not spec:
+        return 0
+    import numpy as np
+    cz = spec["core_z"] if core_z is None else core_z
+    sx, sy = spec["core"]
+    lk = spec["limb"]
+    n = 0
+    for part in rig.parts:
+        j = part["joint"]
+        if j in skip or (j not in core and j not in limbs):
+            continue
+        R = rig.rest[j]
+        if j in core:
+            P = (core_x - R.x, 0.0 - R.y, cz - R.z)
+            S = (sx, sy, 1.0)
+        else:
+            P = (0.0, 0.0, 0.0)
+            S = (lk, lk, 1.0)
+        for o in (part["obj"], part["hull"]):
+            if o is None:
+                continue
+            me = o.data
+            m = len(me.vertices)
+            if m == 0:
+                continue
+            co = np.empty(m * 3, np.float64)
+            me.vertices.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            if j in core:
+                w = np.clip((co[:, 2] + R.z - waist[0]) / max(1e-6, waist[1] - waist[0]), 0.0, 1.0)
+            else:
+                w = 1.0
+            for i in range(3):
+                co[:, i] = P[i] + (1.0 + (S[i] - 1.0) * w) * (co[:, i] - P[i])
+            me.vertices.foreach_set("co", co.ravel())
+            me.update()
+        n += 1
+    return n

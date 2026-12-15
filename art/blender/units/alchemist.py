@@ -32,6 +32,7 @@ from ageborn_art import aimed as AIMED
 from ageborn_art import colors as C
 from ageborn_art import face as F
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -49,8 +50,12 @@ FEET = (116, 224)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 30), "muzzle": (20, 44)}
 NO_RETIME = True
 
-SKIN = "#E6BE9A"
-BEARD = "#C9C6C0"
+# the head (Track FACES, item 55 T-R2): the Medieval elder as a mad old scholar (a bald dome, a big hooked nose, wild
+# bushy brows over wide manic eyes, a grin) with his own long grey beard and hair ring: the alchemist, a lean build
+HEAD_TYPE = H.card("medieval", "elder", beard=None, hair=None, eyes="wide", lid=0.0, brow="bushy", brow_w=1.5,
+                   mouth="grin", nose_k=1.15, tone="fair")
+BUILD = "lean"
+SKIN, BEARD = H.head_colors(HEAD_TYPE, "#E6BE9A", "#C9C6C0")
 LEATHER = "#6B5647"
 LEATHER_DK = "#4E3F33"
 SHOE = "#5A4A3D"
@@ -144,13 +149,11 @@ def build(rig):
     rig.part("torso", g, LEATHER_DK, outline=0.4)
 
     # head: bald dome, bushy brows, a long grey beard, goggles pushed up on the forehead
-    head = Geo().blob((2, 0, 48.0), (11.2, 10.6, 11.6), p=2.2)
-    head.blob((14.2, -0.6, 45.2), (4.0, 3.4, 3.6), p=2.0)   # big nose
     beard = Geo().blob((8.0, 0, 40.0), (8.0, 10.0, 7.6), p=2.2)
     beard.lathe([(6.0, 0), (4.0, 6.0), (0, 13.0)], (10.0, 0, 38.0), (12.0, 0, 26.0), segs=14)
-    K.face2(rig, [head], SKIN, cx=12.2, cz=48.6, eye_r=(3.6, 3.3, 4.2), brow=BEARD, brow_w=1.05,
-            mouth_dz=-7.4, mouth_x=12.6, eye_at=(13.8, 48.8), mark_r=3.9, extra_geos=[beard])
-    rig.part("head", head, SKIN)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2, 0, 48.0), r=(11.2, 10.6, 11.6), cx=12.2, cz=48.6,
+           nose=(14.2, -0.6, 45.2), eye_r=(3.6, 3.3, 4.2), mouth_x=12.6, mouth_dz=-7.4, capped=False,
+           extra_geos=[beard])
     rig.part("head", beard, BEARD, finish="hair")
     # W2: darker locks under the lighter beard (two greys, the mass reads as rounded hair)
     W1.locks(rig, "head", [((5.6, 42.6), (8.0, 35.4), 1.4), ((9.6, 38.6), (11.4, 30.0), 1.3)], BEARD_DK, -9.6)
@@ -197,6 +200,7 @@ def build(rig):
         g.sphere((vx + dx, vy - 0.6, vz + dz), r, cuts=2)
     rig.part("fizz", g, glow=GREEN, outline=0)
     rig.track("muzzle", "vial", VIAL)
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 
