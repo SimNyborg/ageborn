@@ -76,7 +76,7 @@ export function compileContent(input: CompileInput): Content {
   const fortSpecs = raw.ages.flatMap((t) => (t.forts ?? []).map((f) => cloneData(f)));
   const built = fortRules && fortSpecs.length > 0 ? compileForts(fortSpecs, tableUnits, fortRules) : { forts: [], twins: [], levies: [] };
   const fortList: FortDef[] = built.forts;
-  const allUnits: UnitDef[] = [...tableUnits, ...built.levies, ...built.twins];
+  const allUnits: UnitDef[] = [...tableUnits, ...built.levies.map(plainLevy), ...built.twins];
   const collectable = allUnits.filter((u) => !u.hidden);
   const turretList: TurretDef[] = raw.ages.flatMap((t) => t.turrets.map((x) => cloneData(x)));
   const powerList: PowerDef[] = sortPowers(raw.powers.map((p) => cloneData(p)));
@@ -188,6 +188,18 @@ export const EMPTY_RESEARCH: ResearchRules = {
     support: 'support',
   },
 };
+
+/**
+ * A camp's levy is plain militia (A16.14.3: a weak copy of the age's Infantry Common with no abilities): in a
+ * signature drop it never inherits its template's signature, formation role or signature attack fields (a
+ * Bonker's levy does not shove, A18.17). Levies of content without signatures are returned as they are.
+ */
+function plainLevy(u: UnitDef): UnitDef {
+  const marked = (a: AttackDef): boolean => a.shove !== undefined || a.shatter !== undefined || a.aim !== undefined || a.coverPass !== undefined;
+  if (u.signature === undefined && u.formation === undefined && !u.attacks.some(marked)) return u;
+  const { signature: _signature, formation: _formation, ...rest } = u;
+  return { ...rest, attacks: u.attacks.map(({ shove: _shove, shatter: _shatter, aim: _aim, coverPass: _coverPass, ...a }) => a) };
+}
 
 /** Pop and train time follow the role group (A2.7); the raw values are checked against these by schema tests. */
 function deriveUnit(u: UnitDef, economy: EconomyRules, battle: RawBattleRules): UnitDef {

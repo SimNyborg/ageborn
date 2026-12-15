@@ -28,7 +28,8 @@ export function cloneData<T>(value: T): T {
  * counter hints and the release gate (`released`, which only decides whether players and bots may meet
  * a card). `stripPresentation` drops them before hashing (B3 replays, B4 counter staleness), so swapping
  * art, sounds or strings, or releasing a card once its art ships, never invalidates replays or the
- * counter matrix.
+ * counter matrix. Signatures (A18.17, B15.3): a card's `signature` (its chip, lines and named counters)
+ * and an attack's `aim` (the Aimed Shot's sight line) are presentation too; the sim never reads them.
  */
 const PRESENTATION_KEYS = new Set([
   'visualId',
@@ -44,6 +45,8 @@ const PRESENTATION_KEYS = new Set([
   'backdropVisualId',
   'musicCue',
   'released',
+  'signature',
+  'aim',
 ]);
 
 /** A deep copy of `value` without presentation fields (see {@link PRESENTATION_KEYS}). */

@@ -10,20 +10,50 @@
  *
  * The file is stale when the hash of the duel inputs (units, economy, battle rules, duel engine
  * and `SIM_VERSION`) differs from the one stored in it; `src/content/test/counters.test.ts` fails in CI then.
+ *
+ * Signature drops (DESIGN A18.17.13, docs/signatures/PLAN.md): `--signatures <n>` (or the env
+ * `AGEBORN_SIGNATURES`) works on drop n's content (`contentFor({ signatures: n })`) and its own file,
+ * `generated/counters.sig<n>.json`, whose input hash names the drop (`sig<n>-<hash>`). The live drop
+ * (`LIVE_SIGNATURE_DROP`, 0 until drop 1 ships) is the plain run above, unchanged. Regenerate a drop's
+ * matrix after each SIM milestone that changes one of its kinds and after each tuning pass, through
+ * `S/bin/quiet.sh` while the machine is shared.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { content } from '../src/content';
+import { LIVE_SIGNATURE_DROP, applySignatures, contentFor, metaTables } from '../src/content';
 import { buildCounterFile, counterInputHash, parseCounterFile, type DuelFn } from '../src/content/counters/matrix';
 import { raw } from '../src/content/raw';
 import { runDuel } from '../src/sim/duel';
 import { SIM_VERSION } from '../src/sim/replay';
 
-const FILE = path.resolve(import.meta.dirname, '..', 'src', 'content', 'generated', 'counters.json');
+/** The env the tools share for the signature drop (GATES' `sim-cli --signatures`, PLAN section 6). */
+const SIGNATURES_ENV = 'AGEBORN_SIGNATURES';
 
-const allUnits = raw.ages.flatMap((t) => t.units);
+const argv = process.argv.slice(2);
+
+/** The drop to work on: `--signatures <n>` or `--signatures=<n>`, else the env, else the live drop. */
+function dropArg(): number {
+  const i = argv.indexOf('--signatures');
+  const eq = argv.find((a) => a.startsWith('--signatures='));
+  const text = i >= 0 ? argv[i + 1] : eq !== undefined ? eq.slice('--signatures='.length) : process.env[SIGNATURES_ENV];
+  if (text === undefined || text === '') return LIVE_SIGNATURE_DROP;
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < 0) throw new Error(`--signatures wants a drop number, got "${text}"`);
+  return n;
+}
+
+const drop = dropArg();
+const live = drop === LIVE_SIGNATURE_DROP;
+const tables = applySignatures(raw, metaTables, drop);
+const content = contentFor({ signatures: drop });
+const FILE = path.resolve(import.meta.dirname, '..', 'src', 'content', 'generated', live ? 'counters.json' : `counters.sig${drop}.json`);
+const label = path.basename(FILE);
+
+const allUnits = tables.raw.ages.flatMap((t) => t.units);
 const units = allUnits.filter((u) => !u.hidden);
-const expectedHash = counterInputHash(allUnits, raw.economy, raw.battle, SIM_VERSION);
+const inputHash = counterInputHash(allUnits, tables.raw.economy, tables.raw.battle, SIM_VERSION);
+/** A drop's file names its drop in the hash, so it never passes for the live matrix (or another drop's). */
+const expectedHash = live ? inputHash : `sig${drop}-${inputHash}`;
 /** The sim's duel harness on the compiled content (the sim never reads the counter file itself). */
 const simDuel: DuelFn = (a, b, na, nb) => runDuel(content, a, b, na, nb);
 
@@ -65,32 +95,34 @@ function report(file: ReturnType<typeof parseCounterFile>): void {
   }
 }
 
-const args = new Set(process.argv.slice(2));
+const args = new Set(argv);
 const current = readCurrent();
+const regenerate = live ? 'npx tsx tools/counters.ts' : `npx tsx tools/counters.ts --signatures ${drop}`;
 
 if (args.has('--check')) {
   if (!current || current.inputHash !== expectedHash) {
-    console.error(`counters.json is stale (file ${current?.inputHash ?? 'missing'}, inputs ${expectedHash}). Run: npx tsx tools/counters.ts`);
+    console.error(`${label} is stale (file ${current?.inputHash ?? 'missing'}, inputs ${expectedHash}). Run: ${regenerate}`);
     process.exit(1);
   }
-  console.log(`counters.json is up to date (${expectedHash}).`);
+  console.log(`${label} is up to date (${expectedHash}).`);
 } else if (args.has('--report')) {
   if (!current) {
-    console.error('counters.json is missing or malformed.');
+    console.error(`${label} is missing or malformed.`);
     process.exit(1);
   }
   report(current);
 } else {
   const started = Date.now();
   let lastPct = -1;
-  const file = buildCounterFile({ units, allUnits, economy: raw.economy, battle: raw.battle }, (done, total) => {
+  const built = buildCounterFile({ units, allUnits, economy: tables.raw.economy, battle: tables.raw.battle }, (done, total) => {
     const pct = Math.floor((done * 100) / total);
     if (pct % 10 === 0 && pct !== lastPct) {
       lastPct = pct;
       process.stdout.write(`\rcounters: ${pct}%`);
     }
   }, { duel: simDuel, version: SIM_VERSION });
+  const file = { ...built, inputHash: expectedHash };
   writeFileSync(FILE, serialize(file));
   const pairs = (file.units.length * (file.units.length - 1)) / 2;
-  console.log(`\ncounters: wrote ${path.relative(process.cwd(), FILE)} (${pairs} pairs in ${Date.now() - started} ms)`);
+  console.log(`\ncounters: wrote ${path.relative(process.cwd(), FILE)} (drop ${drop}, ${pairs} pairs in ${Date.now() - started} ms)`);
 }

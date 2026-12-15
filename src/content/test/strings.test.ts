@@ -8,6 +8,7 @@ import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contract
 import { flattenStrings, i18n } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import {
+  SIGNATURE_DROP_IDS,
   THEMED_AGES,
   ageFlavourKey,
   ageMechanicKey,
@@ -17,6 +18,7 @@ import {
   capsuleTierNameKey,
   capsuleTierShortKey,
   content,
+  contentFor,
   emoteNameKey,
   foilNameKey,
   formatDescKey,
@@ -26,6 +28,7 @@ import {
   groupNameKey,
   rarityNameKey,
   roleNameKey,
+  signatureStringKeys,
   skinLookKey,
   tagNameKey,
   titleNameKey,
@@ -78,6 +81,8 @@ function referencedKeys(): string[] {
   }
   // A18.5 War Council picks
   for (const p of c.research.picks) keys.push(p.nameKey, p.descKey);
+  // A18.17.9: the signature drops behind the release switch (their cards, keywords, formations and lore lines)
+  for (const drop of SIGNATURE_DROP_IDS) keys.push(...signatureStringKeys(contentFor({ signatures: drop }), drop));
   return [...new Set(keys)].sort();
 }
 
