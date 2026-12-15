@@ -11,10 +11,14 @@ Brief: `docs/signatures/ui-1.md` (and `jobs-2.md`, "SIG-AI, SIG-GATES and SIG-UI
   detail, the Card Album (each troop's keyword and a Keyword filter), the card tip, and the tray's long-press tip
   (`Tray.tsx`, the orchestrator's approval of 2026-12-15).
 - **Task 3, the card detail lines:** done (b11e964, the signature block).
-- **Task 4, the Info preview:** done (0fbb076: the `signature` move, every family's beat, Reduce motion).
+- **Task 4, the Info preview:** done (0fbb076: the `signature` move, every family's beat, Reduce motion; the framing
+  and the Legion's dummy fixed from the screenshots in ded0c2c).
 - **Task 5, the captions:** done (064c11c: five first-seen captions, wired in the battle).
 - **Merged:** main-ipy06f b6f4d52 (429eb71; `docs/decisions.md` joined by keeping both appended sections).
-- **Screenshots:** see Evidence (one batch through `S/bin/capture.sh SIGU`).
+- **Screenshots:** done and judged (two batches, see Evidence).
+- **Open:** the tray tip of a card with two chip rows leaves the screen by 20 px at 844 × 340 (Hide Shield); the fix
+  (a Tray.tsx follow-up or a HUD guard) waits for the orchestrator's OK. The prompt bubble's lone last words:
+  `docs/requests/sig-ui-bubble-balance.md`.
 
 ## Task 1: the dev switch
 
@@ -148,7 +152,32 @@ glance off; melee breaks it."). Triggers: `charged` on; `glanced` (cover, Shield
 
 ## Evidence
 
-Screenshots (844 × 390 and 1280 × 720, DPR 1) in `S/sig-ui/shots/` (see the final summary for the boards).
+Two batches through `S/bin/capture.sh SIGU` on the dev server with `?dev=1&sig=1` (Chromium, DPR 1; a batch pauses its
+next page load while another track holds quiet or e2e). Batch 1 (11:59-12:24) covered the tray tips, the captions, the
+album, the card details and the first beats; batch 2 (12:24-12:30) took the tray tips at every supported size with
+their boxes, the card tip and every beat again after the framing fix. No page error or console error in either.
+Shots in `S/sig-ui/shots/`, frame boards in `S/sig-ui/boards/`.
+
+| What | Files (`S/sig-ui/`) | Judged against `docs/ui-principles-short.md` |
+|---|---|---|
+| Card detail, 6 cards | `shots/detail_<card>_{phone,desktop}.png` (tuskback, hide_shield, belly_bowman, torch_runner, spear_hunter, war_elephant); `boards/details_phone.png` | The chips, the card text and "Strong:"/"Weak:" fit the details column at 844 × 390 above the class rows; the text is 12-13 px with the column's contrast; a card's facts sit on the card (rule 6). |
+| The rule popover | `shots/detail_{tuskback,hide_shield}_{rule,formsrule}_{phone,desktop}.png`; `boards/detail_rules_phone.png` | Anchored under its chip with an arrow, the open chip lit, one tap away (rules 8 and 12). |
+| Card Album and the Keyword filter | `shots/album_{phone,desktop}.png`, `album_filters_*`, `album_filters_raider_*`, `album_raider_*`; `boards/album_phone.png`, `boards/album_filters_desktop.png` | Each troop's keyword is an 11 px bold tag under its class; the filter is one more section of the Filters sheet with "All keywords" and counts in "Filters · 1". Raider shows Torch Runner, Thracian Raider and Brigand. |
+| Card tip (hover) | `shots/album_tip_desktop.png`; `boards/album_tip2_desktop.png` | "Infantry" and "Cover" share a line, "Forms: Shield Wall · Phalanx" below (after ded0c2c). |
+| Tray long-press tip | `shots/tray_tip_{hide_shield,tuskback,torch_runner}_{phone,short,small,desktop}.png` (phone 844 × 390, short 844 × 340, small 800 × 360) | Fits at 844 × 390 (the 232 px wrap: "Forms: Shield Wall · Phalanx" on one line). Box tops: Hide Shield 30 / 2 / **-20** / 323 px (844 × 390, 800 × 360, 844 × 340, 1280 × 720); Tuskback and Torch Runner 60 / 32 / 10 / 353. **Open:** at 844 × 340 a two-row card's tip leaves the screen by 20 px (rule 5); the fix needs the orchestrator's OK (Tray.tsx, or a HUD guard). |
+| Captions | `shots/caption_cover_{phone,desktop}.png` (fired by the sim in a real battle), `shots/caption_{momentum,raider,aimedShot,testudo}_staged_{phone,desktop}.png`, `shots/caption_raider_reduce_{phone,desktop}.png`; `boards/captions_phone.png` | The battle's prompt bubble, one at a time; under Reduce motion it appears without the pop or the bob (the bubble's own rule). The Aimed Shot (Bronze on) and the testudo (the Legion is unreleased) cannot meet a Stone battle, and Momentum did not come up in the 110 s run, so they are staged in the same bubble; their triggers are the unit tests'. At 844 × 390 the brief's lines end on a lone word ("melee breaks / it."): `docs/requests/sig-ui-bubble-balance.md`. |
+| Info preview beats | `shots/beat_<card>_{phone,desktop}/NN.png`; `boards/beat2_<card>_{phone,desktop}.png`, `boards/beat2_formations_phone.png`, `boards/desktop_beats_pick.png` | Every family: Momentum with the Wedge (tuskback), Cover and the Shield Wall (hide_shield), Hardened (woolly_rhino), Shatter (boulder_hurler), Shove and the Phalanx (bonker), Aimed Shot (belly_bowman), Raider (torch_runner), War Cry (elk_chieftain), the testudo (legion, opened through the router: unreleased), the Phalanx and the Pack alone (spear_hunter, hunting_wolves). |
+| Reduce motion | `shots/beat_<card>_{phone,desktop}_reduce/`; `boards/reduce_phone_all.png`, `boards/beat2_*_reduce.png` | The pose and the chip only: the charge pips and pose in place, the partner fading in, the raid pip, the shell closing in place; no run, shot, knockback or zoom (rule 22). |
+
+**Found and fixed from the screenshots (ded0c2c):**
+
+- The Momentum and Raider beats framed their whole run (up to 3.2 × the usual span), so the troops shrank to a third
+  of their size on a phone. Each beat now widens the stage by at most about 1.3 ×: the run-up starts behind the card
+  (the charger bursts out of it), the raider's scene is compact, and a knockback adds only its own reach.
+- The Legion's beat had no dummy: at the capture's low frame rate the vanished dummy's fade outlasted the beat that
+  brings the next one. A dummy fading out no longer blocks its replacement.
+- In the card tip the chips now share the class chip's row.
+- Earlier (444f43f, from rule 23): the chips were indigo; now neutral slate with a charcoal glyph disc.
 
 ## Decisions inside the rules
 
