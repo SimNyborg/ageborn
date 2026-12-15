@@ -22,7 +22,7 @@ npx tsx tools/sim-cli.ts help
 | `gates --signatures n [--no-scenarios] [--seeds N]` | The signature gate table of a drop (DESIGN A18.17.14 G1-G10) in `reports/sig<n>/gates.md`: G2 (named counters ≥ 60 in the drop's matrix, else the family's lane scenario: raider vs blocker, cover vs arcs, artillery vs leap, aim vs shove, testudo vs bolts and melee, the Square vs a charge), G3 (two answers), G4 (no counter twins, r ≥ 0.92), one signature per card per age and G8's Heavy vs Infantry from the matrix now; every other gate from the drop's reports under `reports/sig<n>/` (any depth, the newest wins) | A18.17.14 |
 | `formations --signatures n [--mode smoke\|full] [--formations a,b] [--ages a,b]` | G6: each formation's member cards in their one-age window with the formation on and off on paired seeds (`MatchJob.variant`), and each named breaker's lane scenario | A18.17.14 G6 |
 | `sigrows --signatures n` | The new-player raid report (A18.17.12: Short Wars vs tiers II-IV, War Path Stone and Bronze levels) and G8's Heavy share of winning armies | A18.17.12, G8 |
-| `bench --signatures n [--runs N]` | G9's headless part: a worst-case Full War on live and drop content, timed replays (through `S/bin/quiet.sh`) | A18.17.14 G9 |
+| `bench --signatures n [--runs N] [--in-process]` | G9's headless part: a worst-case Full War on live and drop content, timed replays, each battle in its own worker thread so no content's JIT state times another's (through `S/bin/quiet.sh`) | A18.17.14 G9 |
 
 - **Reports.** Every command writes `reports/<tool>.md` (read this) and `reports/<tool>.json`
   (`--out <dir>` to change). `balance` also writes `reports/balance-cards.csv`. `reports/` is git-ignored.
