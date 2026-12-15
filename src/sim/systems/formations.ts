@@ -7,7 +7,8 @@
  * - Shield Wall: `min`+ consecutive linked `cover` troops; their shield reaches the wall's distance and share.
  * - Phalanx: a `reach` troop linked directly behind a `cover` or `shove` troop (which may sit in a wall):
  *   +damage on the spear.
- * - Wedge: `min`+ consecutive linked `charger` troops, all charging.
+ * - Wedge: `min`+ consecutive linked `charger` troops, all charging (a charge swing still pending counts: the
+ *   charge has not landed). A charge swing started in a wedge is a wedge swing (`combat.ts`).
  * - Pack: `min`+ consecutive linked `beast` troops: +move and attack speed.
  * The bonus never grows with the formation's size. Everything here is derived from positions and hashed state
  * every tick, so it adds no hashed state; `formed` / `unformed` tell the view and the AI what changed.
@@ -20,7 +21,7 @@ import type { Side } from '@/contracts';
 import { isLeaping, isStunned } from '../damage';
 import { emit } from '../events';
 import { centreDist, pOf } from '../geometry';
-import { isCharging } from '../signatures';
+import { chargeLive } from '../signatures';
 import {
   FORM_KINDS,
   FORM_NONE,
@@ -44,7 +45,7 @@ interface Entry {
   role: number;
   /** A formation member (alive, not stunned; leaping units are not in the file). */
   member: boolean;
-  /** Momentum: charging now (Wedge). */
+  /** Momentum: a charge in progress (Wedge; `signatures.chargeLive`). */
   charging: boolean;
 }
 
@@ -82,7 +83,7 @@ export function formationSystem(ctx: Ctx): void {
       u.coverStops = sig.cover.stops;
       cov[u.side].push(u);
     }
-    files[u.side].push({ u, p: pOf(u.x, u.side), role: sig ? sig.role : 0, member, charging: isCharging(ctx, u) });
+    files[u.side].push({ u, p: pOf(u.x, u.side), role: sig ? sig.role : 0, member, charging: chargeLive(ctx, u) });
   }
   if (!links) return;
   const groups: Group[] = [];

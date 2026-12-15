@@ -136,6 +136,16 @@ export function chargeBonus(u: UnitRt, r: UnitRules): { bp: number; kb: number }
   return { bp, kb };
 }
 
+/**
+ * A charge still in progress (formations, A18.17.5): the run-up is full, or its charge swing is pending (the charge
+ * hit has not landed yet). The Wedge keeps its members and the Square sees its threat until the hit lands;
+ * `charged` and the observation's `charging` keep the run-up's own meaning (the troop runs at charge pace).
+ */
+export function chargeLive(ctx: Ctx, u: UnitRt): boolean {
+  if (u.runUp === undefined) return false;
+  return isCharging(ctx, u) || u.attacks[0]?.chargeSwing === true;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Raider (A18.17.3)
 

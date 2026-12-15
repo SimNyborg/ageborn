@@ -54,6 +54,7 @@ export function hashState(s: SimStateRt): number {
       h.bool(a.firstHit).bool(a.bite);
       // Signatures (A18.17.13): hashed only where used, so older states hash as before.
       if (a.chargeSwing !== undefined) h.int(-12).bool(a.chargeSwing);
+      if (a.wedgeSwing !== undefined) h.int(-21).bool(a.wedgeSwing);
       if (a.swings !== undefined) h.int(-11).int(a.swings).bool(a.shoveSwing === true);
     }
     if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);

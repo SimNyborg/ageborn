@@ -207,6 +207,33 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
+  if (primary && imp.wedgeBp > 0) wedgeHit(ctx, imp, t);
+}
+
+/**
+ * Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its target (the nearest enemy ground
+ * troop level with it or beyond it, away from the attacker, within the link distance, centre to centre) for
+ * `behindBp` of the hit: the charge's multiplier still applies (Brace ignores it), no knockback.
+ */
+function wedgeHit(ctx: Ctx, imp: Impact, t: UnitRt): void {
+  const links = ctx.econ.links;
+  if (!links) return;
+  const away = t.x > imp.srcX ? 1 : t.x < imp.srcX ? -1 : imp.side === 0 ? 1 : -1;
+  let best: UnitRt | null = null;
+  let bd = 0;
+  for (const e of ctx.s.units) {
+    if (e === t || e.fort || e.air || !hittable(ctx, imp, e)) continue;
+    if (away > 0 ? e.x < t.x : e.x > t.x) continue;
+    const d = centreDist(t.x, e.x);
+    if (d > links.link) continue;
+    if (!best || d < bd || (d === bd && e.id < best.id)) {
+      best = e;
+      bd = d;
+    }
+  }
+  if (!best) return;
+  const second: Impact = { ...imp, dmg: Math.trunc((imp.dmg * imp.wedgeBp) / BP), targetId: best.id, x: best.x, bonusKb: 0, shoveKb: 0, wedgeBp: 0 };
+  hitUnit(ctx, second, best, true);
 }
 
 /**
@@ -254,6 +281,7 @@ function applyKnock(ctx: Ctx, k: Knock): void {
     a.impactTick = 0;
     a.firstHit = false;
     if (a.chargeSwing) a.chargeSwing = false;
+    if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }
   // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.

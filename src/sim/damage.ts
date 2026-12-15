@@ -116,6 +116,7 @@ export function cancelWindups(u: UnitRt): void {
     a.firstHit = false;
     // Signatures (A18.17.3): a spoiled charge or shove swing is lost (the fields exist only where used).
     if (a.chargeSwing) a.chargeSwing = false;
+    if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }
 }
@@ -395,5 +396,6 @@ export function makeImpact(side: Side, sourceId: number, sourceCard: string): Im
     forts: false,
     trapStatuses: null,
     shoveKb: 0,
+    wedgeBp: 0,
   };
 }

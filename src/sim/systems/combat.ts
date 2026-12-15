@@ -18,6 +18,7 @@ import { xOf } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, other, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { chargeBonus, emptyRunUp, isCharging } from '../signatures';
+import { FORM_WEDGE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { pickContacts, towerFire } from './forts';
 import { fireProjectile } from './projectiles';
@@ -139,6 +140,8 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   // Momentum (A18.17.3): a swing started while charging is the charge swing; any swing empties the run-up.
   if (st.chargeSwing !== undefined) {
     st.chargeSwing = isCharging(ctx, u);
+    // Wedge (A18.17.5): a charge swing started in a wedge is a wedge swing (the field appears with the first one).
+    if (st.chargeSwing && u.form === FORM_WEDGE) st.wedgeSwing = true;
     emptyRunUp(ctx, u);
   }
   // Shove (A18.17.3): every `every`-th swing started is a shove swing; the count restarts after it.
@@ -170,10 +173,12 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const firstHit = st.firstHit;
   const bite = st.bite;
   const charge = st.chargeSwing === true;
+  const wedge = charge && st.wedgeSwing === true ? (ctx.econ.links?.wedge ?? null) : null;
   const shove = st.shoveSwing === true && a.shove !== null ? a.shove.kb : 0;
   st.impactTick = 0;
   st.firstHit = false;
   if (charge) st.chargeSwing = false;
+  if (st.wedgeSwing) st.wedgeSwing = false;
   if (shove > 0) st.shoveSwing = false;
   if (ai === 0) st.bite = false;
   if (!valid) return;
@@ -182,6 +187,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const buff = unitDamageBonusBp(ctx, u);
   // A charge hit (Momentum, A18.17.3) uses the first-hit path: ×multBp and its knockback, ignored by Brace.
   const fh = charge ? chargeBonus(u, r) : firstHit ? firstHitBonus(ctx, u, r) : null;
+  // A wedge's charge (A18.17.5) knocks back further; a melee one also hits the enemy behind its target (`impacts.ts`).
+  if (fh && wedge) fh.kb += wedge.extraKb;
   if (a.melee) {
     const imp = makeImpact(u.side, u.id, u.card);
     imp.dmgType = a.dmgType;
@@ -214,6 +221,7 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
     }
     if (bite && r.pounce) imp.bonusBp = Math.trunc((imp.bonusBp * r.pounce.biteBp) / BP);
     imp.shoveKb = shove;
+    if (wedge) imp.wedgeBp = wedge.behindBp;
     ctx.impacts.push(imp);
     return;
   }

@@ -58,6 +58,8 @@ export interface AttackRt extends AttackState {
   bite: boolean;
   /** Momentum (A18.17.3): the pending swing is a charge (attack 0 of Momentum units only; hashed when present). */
   chargeSwing?: boolean;
+  /** Wedge (A18.17.5): the pending charge swing started in a wedge (set from a Momentum unit's first swing; hashed when present). */
+  wedgeSwing?: boolean;
   /** Shove (A18.17.3): swings started since the last shove swing, and whether the pending one shoves (shove attacks only). */
   swings?: number;
   shoveSwing?: boolean;
@@ -280,6 +282,8 @@ export interface Impact {
   trapStatuses: readonly StatusRules[] | null;
   /** Shove (A18.17.3): knockback for the primary target, mlu (0 = none); resist as A2.7. */
   shoveKb: number;
+  /** Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its primary for this share of the hit, bp (0 = none). */
+  wedgeBp: number;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
