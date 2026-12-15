@@ -53,19 +53,19 @@
  "cosmic.classic": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0002,
-   "mid.webp": 0.0,
-   "thumb.webp": 0.0002
+   "far.webp": 0.0,
+   "mid.webp": 0.0003,
+   "thumb.webp": 0.0008
   },
   "sizes": {
-   "back.webp": 8694,
-   "far.webp": 19576,
-   "layers.json": 2404,
-   "mid.webp": 31482,
+   "back.webp": 7906,
+   "far.webp": 14866,
+   "layers.json": 2297,
+   "mid.webp": 20594,
    "props.webp": 6790,
-   "thumb.webp": 4360
+   "thumb.webp": 3528
   },
-  "total": 73306
+  "total": 55981
  },
  "cosmic.nebula_shipyard": {
   "rule": {
@@ -78,28 +78,28 @@
    "back.webp": 7016,
    "far.webp": 38808,
    "layers.json": 2135,
-   "mid.webp": 29856,
+   "mid.webp": 29194,
    "props.webp": 4744,
-   "thumb.webp": 5724
+   "thumb.webp": 5812
   },
-  "total": 88283
+  "total": 87709
  },
  "cosmic.ringed_giant": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0002,
-   "mid.webp": 0.001,
+   "mid.webp": 0.0009,
    "thumb.webp": 0.0
   },
   "sizes": {
    "back.webp": 12022,
    "far.webp": 17174,
    "layers.json": 2119,
-   "mid.webp": 37096,
+   "mid.webp": 33730,
    "props.webp": 3572,
-   "thumb.webp": 5650
+   "thumb.webp": 5578
   },
-  "total": 77633
+  "total": 74195
  },
  "future.classic": {
   "rule": {
@@ -109,14 +109,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 5508,
-   "far.webp": 37072,
-   "layers.json": 2161,
-   "mid.webp": 30314,
+   "back.webp": 9180,
+   "far.webp": 34250,
+   "layers.json": 1741,
+   "mid.webp": 28476,
    "props.webp": 1550,
-   "thumb.webp": 4502
+   "thumb.webp": 4406
   },
-  "total": 81107
+  "total": 79603
  },
  "future.skyway_metropolis": {
   "rule": {
@@ -127,13 +127,13 @@
   },
   "sizes": {
    "back.webp": 6682,
-   "far.webp": 35560,
-   "layers.json": 2043,
-   "mid.webp": 32810,
+   "far.webp": 34650,
+   "layers.json": 1981,
+   "mid.webp": 31700,
    "props.webp": 2856,
-   "thumb.webp": 5454
+   "thumb.webp": 5136
   },
-  "total": 85405
+  "total": 83005
  },
  "future.terraformed_gardens": {
   "rule": {
@@ -146,11 +146,11 @@
    "back.webp": 3842,
    "far.webp": 29900,
    "layers.json": 1953,
-   "mid.webp": 46296,
+   "mid.webp": 45294,
    "props.webp": 3552,
-   "thumb.webp": 4224
+   "thumb.webp": 4190
   },
-  "total": 89767
+  "total": 88731
  },
  "gunpowder.classic": {
   "rule": {

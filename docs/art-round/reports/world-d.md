@@ -8,13 +8,17 @@
 
 ## State (read this first after a restart)
 
-- **Status:** milestone 1 installed (the Future base, the Pulse Laser, the Arc Coil, the Hardlight Barrier) and sent
-  to the reviewer; the roll-out (the rest of Future, Cosmic, the skins, the scenes) is scripted and in look-dev.
+- **Status:** milestone 1 committed (3d41b03) and sent to the reviewer; the roll-out installed (the rest of Future and
+  Cosmic, the six skins, the six scenes); the evidence capture for the whole wave follows the roll-out commit.
 - **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `base_cosmic.py`,
   `turrets_future.py` (`hover_pad_wd`), `turrets_cosmic.py` (`pad_wd`), `forts_future.py`, `forts_cosmic.py`,
   `base_skins_future.py`, `base_skins_cosmic.py`, `scenes/future.py` (Spire City re-composed), `scenes/cosmic.py`
   (the Basalt Moon in place of the crystal field); each opted-in item's design note sits above its build.
-- **Waiting for the orchestrator:** the `WD_KIT_KINDS` diff to `base_collapse.py` (`S/world-d/diffs/wd_kit_kinds.diff`).
+- **Waiting for the orchestrator:** two shared-tool diffs with their proofs: `WD_KIT_KINDS` in `base_collapse.py`
+  (`S/world-d/diffs/wd_kit_kinds.diff`, `.proof.txt`; without it the six skins keep their shipped collapse kits) and
+  `base_thumbs.py` skipping the skins' HD sheets (`S/world-d/diffs/base_thumbs_hd.diff`, `.proof.txt`; without it the
+  thumbnail atlas cannot be rebuilt: it would list 48 models in 132 KB). `docs/requests/world-d-strings.md`: two
+  strings that no longer match the art.
 - **Tools (scratch, not committed):** `S/world-d/tools/`:
   - `wdrun.sh <name> ITEM...` snapshots `art/blender` (with `OVL="world/x.py=/abs/y.py"` overlays), renders with
     `wdb.py` (WORLD-C's `wcb.py`: look checks against the 19bc466 export, a failure per item in `batch.json`, never
@@ -235,3 +239,18 @@ The skins' contract (`cosmetics.bases.test.ts`) ties the skin models to their ag
 height band within 5%, and the body team share at crumble 0 and 3 at least the base's minus 3 points. Both bases moved
 (the Spire's team panels and the Star Ark's bands), so every skin was checked against the new bases
 (`S/world-d/tools/bodyteam.py`).
+
+## Evidence
+
+Before = 19bc466 (the live game, `S/world-d/before`), after = this branch (a `git archive` of the commit named in each
+batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, through `S/bin/capture.sh` and
+`S/world-d/tools/cap.sh`:
+
+- `tools/art/scenarios/wd-world.json`: 36 battle scenarios: per age the base in battle with both starters on its
+  mounts and the starter wall (`fu_world_phone`, `co_world_phone` and their desktop stills), the base on the right
+  side, empty, at each crumble stage, the other turrets and forts at rest (`*_rest*`), and the six scenes
+  (`sc_<age>_<scene>_<vp>`, the camera across the lane);
+- `tools/art/scenarios/wd-world-screens.json`: 16 screens: Customize's Bases page for each age and each of the six
+  skins equipped, phone and desktop.
+- Game-scale boards (no game, the sheets as the GPU draws them): `S/world-d/boards/` (`m1*`, `r2_*` to `r6_*`,
+  `now_*`), the scenes composed from their strips: `S/world-d/boards/sc/`.

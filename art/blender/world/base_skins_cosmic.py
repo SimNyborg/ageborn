@@ -1206,10 +1206,10 @@ def build_solar(rig, M):
                       Matrix.Identity(4))
         rig.part(f"sheen{f}", g, glow=SS_SHEEN, outline=0)
 
-    # -- the landing ring on four legs over a mint engine glow ----------------------------------------------------
+    # -- the landing ring on four legs over the engine (wave D: a dark nozzle ring, as on the Star Ark; it glowed) --------
     g = Geo()
     cyl(g, (SP[0], SP[1], 2), (SP[0], SP[1], 6), 34, 38, bevel=0.6, segs=36, squash=(1.0, 0.72))
-    rig.part("body", g, glow=K.MINT, outline=0)
+    rig.part("body", g, K.VOID_DK)
     g = Geo()
     cyl(g, (SP[0], SP[1], 5), (SP[0], SP[1], Z0 + 2), 36, 40, bevel=1.0, segs=36, squash=(1.0, 0.72))
     rig.part("body", g, SS_VOID, finish="gloss")
@@ -1338,7 +1338,7 @@ def build_solar(rig, M):
     g = Geo()
     for yy in (-42.5, -17.5):
         g.capsule((-64, yy, 14.8), (-4, yy, 2.4), 0.9, segs=6, rings=2)
-    rig.part("body", g, glow=K.MINT, outline=0)
+    rig.part("body", g, K.STAR_TRIM, finish="metal", outline=0)          # (wave D: the ramp's rails; their edge lights glowed)
     door = ss_on_hull(-62, Z0 + 18, 0.0)
     g = Geo().blob((door[0] + 2, door[1] - 2, Z0 + 16), (14, 5, 16), p=4.0, rot=(0, 0, -28))
     rig.part("body", g, SS_WHITE_LT, finish="gloss", outline_hex=K.STAR_TRIM)
@@ -1484,8 +1484,8 @@ SKINS = [NEBULA_ARK, ASTEROID_CITADEL, SOLAR_SAIL_ARK]
 # world wave D (the detail standard; look_world.opt_in): each skin with the age bases' light structure (a lit top, a
 # dark core shadow) and one targeted fix (above): the rows of small viewports and merlons that read as beads at game
 # scale are fewer and larger (the Nebula Ark's core ports, the Solar Sail Ark's two bands, the Asteroid Citadel's
-# battlements), and the Solar Sail Ark's mint strips are dark vents; the large surfaces take no material kind, the
-# small metal parts take theirs
+# battlements), and the Solar Sail Ark's mint strips are dark vents, its engine glow a dark nozzle ring and its ramp
+# lights metal rails (as on the Star Ark); the large surfaces take no material kind, the small metal parts take theirs
 SKIN_SHADE = dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76)
 LW.opt_in(NEBULA_ARK, {K.STAR_TRIM: "iron"}, highlight=1.6, shade=SKIN_SHADE)
 LW.opt_in(ASTEROID_CITADEL, {AS_WHITE_DK: "iron"}, highlight=1.6, shade=SKIN_SHADE)
