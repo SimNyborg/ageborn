@@ -316,13 +316,37 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect(FORMATION_GLYPH_CODE.shieldWall).toBe(0);
   });
 
-  it('a formation formed again with other members replaces the one it overlaps; a dead member leaves it', () => {
+  it('a formation formed again with other members keeps its key and does not lock again; a dead member leaves it', () => {
     const m = mapper();
     run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] })]);
-    run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })]);
+    const key = [...m.sig.formations.keys()];
+    const again = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })], T + 40);
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 16, 17]]);
+    // the same formation (its band and glyph stay), no second clack or dust
+    expect([...m.sig.formations.keys()]).toEqual(key);
+    expect(sounds(again)).not.toContain('stance_hold');
+    expect(fx(again)).not.toContain('fx.land_dust');
     run(m, [ev('died', { id: 16, side: 1, card: 'shield_bearer', killerId: 1, killerCard: 'tuskback', killerKind: 'unit', killerSide: 0, bountyGold: 0, bountyXp: 0, x: 610_000 })]);
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 17]]);
+  });
+
+  it('a troop that leaves a formation leaves it alone; the formation ends when fewer than two are left', () => {
+    const m = mapper();
+    run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })]);
+    // the sim lists only the troop that left (17 stepped out of link range): the wall of two stands on
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [17] })]);
+    expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 16]]);
+    expect(m.sig.formationOf(17)).toBeNull();
+    expect(m.sig.formationOf(3)?.kind).toBe('shieldWall');
+    // another kind's leaver changes nothing
+    run(m, [ev('unformed', { side: 1, kind: 'phalanx', ids: [16] })]);
+    expect(m.sig.formations.size).toBe(1);
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [16] })]);
+    expect(m.sig.formations.size).toBe(0);
+    // a Phalanx lists its front shield (not a member): its spear leaving ends it
+    run(m, [ev('formed', { side: 1, kind: 'phalanx', ids: [3, 18] })]);
+    run(m, [ev('unformed', { side: 1, kind: 'phalanx', ids: [18] })]);
+    expect(m.sig.formations.size).toBe(0);
   });
 
   it('the shell locks in a ripple from the front, and breaks with its own beat', () => {

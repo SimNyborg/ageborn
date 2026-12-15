@@ -67,6 +67,11 @@ export interface SignatureTuning {
   chargeLeanDeg: number;
   /** The Legion's lock ripples along the shell: each member this much later than the one in front (ms, at most 120). */
   lockRippleMs: number;
+  /**
+   * A closed legionary's scutum shudders under a glance (`glance_<role>`, 130 ms, the shield alone; item 45 4.1), at
+   * most once per `gapMs` per legionary (a volley would make it tremble). Off: the glance effect alone.
+   */
+  glanceShudder: { on: boolean; gapMs: number };
   /** A War Cry's allies flash once in this colour and length. */
   warCryFlash: { color: number; ms: number };
   /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
@@ -88,6 +93,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   glanceGapMs: 70,
   chargeLeanDeg: 7,
   lockRippleMs: 40,
+  glanceShudder: { on: true, gapMs: 260 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
 };
@@ -185,6 +191,8 @@ export class SignatureState {
   readonly shoved = new Set<number>();
   /** Shooters whose aim a stun or a knockback spoiled since the view last looked (it breaks their reticles). */
   readonly spoiled = new Set<number>();
+  /** Legionaries whose own shield took a glance since the view last looked (their scutum shudders), with the tick. */
+  readonly shellGlanced = new Map<number, number>();
   private readonly swings = new Map<number, SigSwing>();
   private readonly memberOf = new Map<number, SigFormation>();
   private indexed = -1;
@@ -231,18 +239,48 @@ export class SignatureState {
     return had;
   }
 
-  formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): SigFormation {
-    // a formation that forms again with a changed membership replaces the one it overlaps
-    this.dropOverlapping(side, kind, ids);
+  /**
+   * A formation forms (`formed`). One that forms again with a changed membership (a troop joined it, or two groups
+   * merged) keeps the key of the one it overlaps, so its band and glyph stay on screen; `fresh` is false then, and only
+   * a fresh formation locks (the mapper's dust and clack).
+   */
+  formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): { f: SigFormation; fresh: boolean } {
+    let keep: SigFormation | null = null;
+    for (const f of this.formations.values()) {
+      if (f.side !== side || f.kind !== kind || !f.ids.some((x) => ids.includes(x))) continue;
+      if (keep) this.formations.delete(f.key);
+      else keep = f;
+    }
+    this.version++;
+    if (keep) {
+      keep.ids = [...ids];
+      return { f: keep, fresh: false };
+    }
     const f: SigFormation = { key: this.nextKey++, side, kind, ids: [...ids], tick };
     this.formations.set(f.key, f);
-    this.version++;
-    return f;
+    return { f, fresh: true };
   }
 
+  /**
+   * Troops left a formation (`unformed` lists only those that left, A18.17.5): they leave its list, and a formation
+   * left with fewer than two troops ends (a formation the sim dissolves lists all its members; a Phalanx's front
+   * shield, listed in `formed` though it is not a member, is then the one left over).
+   */
   unformed(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
-    const gone = this.dropOverlapping(side, kind, ids);
-    if (gone.length > 0) this.version++;
+    const gone: SigFormation[] = [];
+    let changed = false;
+    for (const f of this.formations.values()) {
+      if (f.side !== side || f.kind !== kind) continue;
+      const left = f.ids.filter((x) => !ids.includes(x));
+      if (left.length === f.ids.length) continue;
+      changed = true;
+      f.ids = left;
+      if (left.length < 2) {
+        this.formations.delete(f.key);
+        gone.push(f);
+      }
+    }
+    if (changed) this.version++;
     return gone;
   }
 
@@ -266,6 +304,11 @@ export class SignatureState {
     this.weaves.set(id, { tick, pastId });
   }
 
+  /** A shot glanced off a legionary's shield in its shell (`glanced` with kind `testudo`, `by` the shield's holder). */
+  shellGlance(by: number, tick: number): void {
+    this.shellGlanced.set(by, tick);
+  }
+
   /** A unit is gone: it leaves every state (a formation that falls under two members stays until the sim breaks it). */
   died(id: number): void {
     this.charging.delete(id);
@@ -273,6 +316,7 @@ export class SignatureState {
     this.swings.delete(id);
     this.testudo.delete(id);
     this.weaves.delete(id);
+    this.shellGlanced.delete(id);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
       if (i < 0) continue;
@@ -282,15 +326,6 @@ export class SignatureState {
     this.version++;
   }
 
-  private dropOverlapping(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
-    const gone: SigFormation[] = [];
-    for (const f of this.formations.values()) {
-      if (f.side !== side || f.kind !== kind || !f.ids.some((x) => ids.includes(x))) continue;
-      this.formations.delete(f.key);
-      gone.push(f);
-    }
-    return gone;
-  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -387,6 +422,8 @@ export class SignatureOverlay {
   private readonly roles = new Map<number, ShellRole>();
   /** The shell phase each legionary's view last showed (its lock and break play on a change). */
   private readonly shellShown = new Map<number, TestudoPhase>();
+  /** The game ms each legionary's scutum last shuddered under a glance. */
+  private readonly shudderAt = new Map<number, number>();
   private readonly duelIds = new Set<number>();
   /** The reticle closing on each aiming shooter's target (it follows the target; a spoiled aim breaks it). */
   private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
@@ -482,6 +519,7 @@ export class SignatureOverlay {
         members.map((m) => m.id),
         members.map((m) => m.x),
         rows.get(front.id) ?? 0,
+        facingOf(f.side),
       );
       for (const p of places) {
         if (!pinned(p.id)) rows.set(p.id, p.row);
@@ -583,6 +621,7 @@ export class SignatureOverlay {
         this.poseSent.set(u.id, { stand, move });
       }
       this.shellBeat(u, v, shellRole, phase);
+      this.shellShudder(u, v, shellRole, phase);
       // the fallback (A18.17.10): the walk with a lean while charging, when the view has no `charge` clip (a pose like
       // the clip it stands in for, so it stays with Reduce motion, where it and the pip carry the tell without the trail)
       const cur = this.lean.get(u.id) ?? 0;
@@ -600,6 +639,25 @@ export class SignatureOverlay {
     for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
     for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
     for (const id of this.shellShown.keys()) if (!this.host.unit(id)) this.shellShown.delete(id);
+    for (const id of this.shudderAt.keys()) if (!this.host.unit(id)) this.shudderAt.delete(id);
+    this.state.shellGlanced.clear();
+  }
+
+  /**
+   * A closed legionary's scutum shudders under a glance (`glance_<role>`: the shield alone, knocked back with a small
+   * rebound, no body flinch; item 45 4.1), when its view has the clip. Only while closed: the lock's one-shot has played
+   * by then, and a closed legionary starts no attack (A18.17.6), so the shudder never cuts a swing. Not with Reduce
+   * motion (a shake); one per legionary per `gapMs`.
+   */
+  private shellShudder(u: SigUnit, v: UnitView & PoseView, role: ShellRole | undefined, phase: TestudoPhase): void {
+    const sh = this.tuning.glanceShudder;
+    if (!sh.on || !role || phase !== 'closed' || !this.state.shellGlanced.has(u.id) || this.host.motion().reduce) return;
+    const last = this.shudderAt.get(u.id);
+    if (last !== undefined && this.clockMs - last < sh.gapMs) return;
+    const clip = `glance_${role}`;
+    if (v.hasPose?.(clip) !== true || !this.host.near(u.drawX)) return;
+    this.shudderAt.set(u.id, this.clockMs);
+    u.view.play(clip);
   }
 
   /**
