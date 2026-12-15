@@ -2349,16 +2349,26 @@ from that build. **Tests on fa94bbf** (`heavy.sh`, the whole suite): 372 files, 
 (`logs/tests-hdfinal.log`); `worldHd.test.ts`, goldens 01-17, replays, the content hash and counter matrices included.
 
 **The rules** (`bin/hdrules7.mjs`, the production build, phone 844 x 390 at DPR 2 unless said; every world HD request
-the page or its workers make, by phase, and the provider's `sheetPlan().worldHd` in battle; `runs/hdrules/`):
+the page or its workers make, by phase, and the provider's `sheetPlan().worldHd` in battle; `runs/hdrules/`). Each case
+ran twice: a Quick Battle straight from Home (`*_hdfinal.json`), and the player's way, Home's Play through the Ranked
+search and VS (`*_ranked_hdfinal.json`; the first way keeps bases and turrets at 1x on its own, see below, so only the
+second proves their rule):
 
-| Case | World HD sheets requested | Provider (held / MB / ready) | Holds |
+| Case | World HD sheets requested (Ranked flow; Home flow) | Provider in battle, held / MB / ready (Ranked; Home) | Holds |
 |---|---|---|---|
-| Graphics Lite, `worldhd=1` | none | 0 / 0 / 0 | no HD in Lite |
-| `navigator.deviceMemory` 2, High, `worldhd=1` | none | 0 / 0 / 0 | no HD under 4 GB |
-| Desktop 1280 x 720 at DPR 1, High, `worldhd=1` | none | 0 / 0 / 0 | no HD on a screen that is not dense |
-| The switch as shipped (no `worldhd`), High | none | 0 / 0 / 0 | off means off |
-| Graphics Auto, CPU 4x, `worldhd=1`: the first battle opens at High, drops to Lite | the Keep's HD sheet once, at High before the drop | 1 / 9.0 / 0 at the drop; 0 five seconds later; 0 in the Restart (opens at Lite) | a drop lets go of the held sheet before it is even drawn; after an AutoVerdict drop nothing loads |
-| Customize (its Bases page), then a battle, High, `worldhd=1` | Customize: two decoration props (Fire Bowl, Fern); battle: two more props | 0 / 0 / 0 in battle | the diorama's base and turrets stay 1x; its decoration props load HD (nit 2) |
+| Graphics High, `worldhd=1` (the control) | Cave Hold and four props; four props only | 1 / 5.9 / 1 from the first second; 0 / 0 / 0 | the tier is on where it should be |
+| Graphics Lite, `worldhd=1` | none; none | 0 / 0 / 0; 0 / 0 / 0 | no HD in Lite |
+| `navigator.deviceMemory` 2, High, `worldhd=1` | none; none | 0 / 0 / 0; 0 / 0 / 0 | no HD under 4 GB |
+| Desktop 1280 x 720 at DPR 1, High, `worldhd=1` | none; none | 0 / 0 / 0; 0 / 0 / 0 | no HD on a screen that is not dense |
+| The switch as shipped (no `worldhd`), High | -; none | -; 0 / 0 / 0 | off means off |
+| Graphics Auto, CPU 4x, `worldhd=1`: the first battle opens at High and drops to Lite (Home flow, then a Restart) | the Keep's HD sheet once, at High before the drop | 1 / 9.0 / 0 at the drop; 0 five seconds later; 0 in the Restart, which opens at Lite | a drop lets go of the held sheet before it is drawn; after an AutoVerdict drop nothing loads |
+| Customize (its Bases page), then a battle, High, `worldhd=1` | Customize: two decoration props (Fire Bowl, Fern); battle: the bases and props | 2 / 14.4 / 2; 0 / 0 / 0 | the diorama's base and turrets stay 1x and the battle after it takes HD; the diorama's decoration props load HD (nit 2) |
+
+- **No visual pop** (`runs/hdrules/burst_ranked_hdfinal/`, `boards/hd/switch_burst_pair.png`): after VS the HD sheets
+  land under the countdown's dimmed screen and cross-fade in; a shot 0.2 s into the battle (1x) and one at "2" (HD)
+  have the base in the same place (the only tiles that moved are the countdown's numeral), sharper, nothing else.
+- Customize's diorama with the tier off and on (`bin/hdcustom.mjs`, `boards/hd/customize_diorama_props_x3.png`): the
+  same picture at the diorama's size; two prop sheets more in HD, no errors.
 
 **How a battle is entered matters** (`bin/hdflow.mjs`, the same build, `runs/hdflow/`). The bases and turrets take
 their HD sheets only if no menu stage lives when the battle's views are made (`WorldAtlas.hdLink`: `stages === 0`),
@@ -2416,3 +2426,25 @@ path, a battle from Home then three Restarts; `bin/openhd.py`, `bin/accept7.py`,
 
 The highest peak is 139 MB under the 600 MB budget; my numbers sit within 5 MB of HD's, so I take HD's other memory
 rows (off 438 MB, Safari's agent 447 MB, Auto 452-478 MB) as they stand.
+
+**Frame time in battle:** (filled in below)
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+Scored items: the eight bases and sixteen starters in HD (Future's and Cosmic's checked, not scored), and the tier's
+104 sheets as release items.
+- 1 Specific, not average: yes. The same Ageborn art; the tier adds no look of its own.
+- 2 Seen in its set at game scale: yes. In battle beside the neighbours in every age, both viewports, with the skins,
+  the crumble and the collapse; HD's sheet boards per age (`S/hd/boards/`).
+- 3 No residue: yes. No placeholder; each HD sheet carries `meta.hdOf` (its 1x sheet's md5) and `worldHd.test.ts`
+  fails on a mismatched pair or a 1x sheet whose HD twin is missing.
+- 4 One measured look: yes. Outline, light direction, palette and detail density are the 1x sheet's (halved HD = 1x
+  within 2-5 levels; the same silhouettes; the skins' mean colours within 0.2 levels). The one hue that differs
+  between the tiers, Rail Depot's 8 px signal lamp, stays in the same warm family and is not an asset from another
+  game (ART-6), so I answer yes and list it as nit 1.
+- 5 Detail with a purpose: yes. HD shows the detail the 1x sheets already hold (faces, weapons, rivets, courses) where
+  the eye goes; no uniform micro-detail surfaces (the busiest shape, the Medieval plinth, stays a step down).
+- 6 Things work: yes. Mounts in place, the crumble overlays and the collapse's shards without a seam, no new glow or
+  gradient.
+- 7-8 (UI) and 9-12 (copy, names, design, audio): not touched.
+- No "no", so no tell to cite.
