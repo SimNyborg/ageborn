@@ -49,7 +49,7 @@ DEPTHS = [-40, -24, -40, -24]
 SP = (-92.0, 26.0)
 PROFILE = [(0, 0), (42, 0), (40, 40), (32, 110), (24, 170), (17, 226), (0, 226)]   # (radius, height above 16)
 COLLARS = (56, 128, 196)
-PANEL_HL = True          # the panels take the lifts (core shadow, top light, a soft edge light)
+PANEL_HL = False         # plain cel panels: with the lifts each panel caught a lit top and a dark foot (tiles)
 # the turret boxes on the screen (lu from the feet, y up): 45 lu to either side of a mount and 75 lu up
 BOXES = [(mx - 45, mx + 45, my - 4, my + 75) for mx, my in ((-6, 46), (-50, 112), (-8, 178), (-56, 246))]
 
@@ -80,7 +80,7 @@ def spire_tone(p, u, v, row, col, rnd):
 
 # the team panels: one tall panel on each of the two middle drums, on the spire's left front (outside the turret
 # boxes): (z0, z1, a0, a1) in char degrees
-TEAM_PANELS = [(61.0, 123.0, -112.0, -72.0), (133.0, 191.0, -150.0, -112.0)]
+TEAM_PANELS = [(61.0, 123.0, -114.0, -74.0), (133.0, 191.0, -136.0, -100.0)]
 
 
 def build(rig, M):
@@ -102,10 +102,8 @@ def build(rig, M):
     # the spire: a darker ceramic core (it shows in the panel joints) clad in panels; the tip that can fall
     g = Geo().lathe(PROFILE, (SP[0], SP[1], 16), (SP[0], SP[1], 16 + 226), segs=40)
     rig.part("body", g, KD.CER_CORE)
-    rows = [(17.0, 51.0, list(range(-210, 61, 30))),
-            (61.0, 92.0, list(range(-205, 66, 30))), (92.0, 123.0, list(range(-220, 51, 30))),
-            (133.0, 162.0, list(range(-206, 64, 34))), (162.0, 191.0, list(range(-223, 47, 34))),
-            (201.0, 238.0, list(range(-214, 56, 40)))]
+    rows = [(17.0, 51.0, list(range(-219, 52, 45))), (61.0, 123.0, list(range(-194, 47, 40))),
+            (133.0, 191.0, list(range(-226, 50, 46))), (201.0, 238.0, list(range(-210, 31, 60)))]
 
     def skip(p, ri, ci):
         # the team panels take their place (they are built below as panels of their own)
@@ -114,7 +112,7 @@ def build(rig, M):
             if z0 <= p[2] <= z1 and a0 - 8 <= a <= a1 + 8:
                 return True
         return False
-    panels = KD.lathe_panels(rig, "body", SP, radius_at, rows, spire_tone, skip=skip, seed=5)
+    panels = KD.lathe_panels(rig, "body", SP, radius_at, rows, spire_tone, skip=skip, seed=5, gap=0.5)
     tp = {}
     for z0, z1, a0, a1 in TEAM_PANELS:
         KD.sector_panel(tp.setdefault("team", Geo()), SP, radius_at, math.radians(a0), math.radians(a1), z0 + 0.3,
@@ -122,7 +120,7 @@ def build(rig, M):
         KD.sector_panel(tp.setdefault("team_dk", Geo()), SP, radius_at, math.radians(a0), math.radians(a1), z1 - 8.6,
                         z1 - 0.3, relief=0.75)
     # the pale hex on each team panel (9 lu across: it reads at game scale), laid on the panel's surface
-    face = F.Face(rig, "body", [tp["team"]], yaw_deg=BASE_YAW)
+    face = F.Face(rig, "body", [tp["team"]], yaw_deg=BASE_YAW, lift=1.1)
     hexes = Geo()
     for z0, z1, a0, a1 in TEAM_PANELS:
         am = math.radians((a0 + a1) / 2)
@@ -243,9 +241,9 @@ def _deck(rig, joint, m, anchor):
     rx, t = 24.0, 5.0
     g = Geo()
     cyl(g, (x - 1, y + 4, z - t), (x - 1, y + 4, z), rx, rx + 1.5, bevel=1.2, segs=32, squash=(1.0, 0.72))
-    rig.part(joint, g, KD.CER_MID[1])
+    rig.part(joint, g, KD.CER_SH[0])
     g = Geo()
-    cyl(g, (x - 1, y + 4, z - t - 1.2), (x - 1, y + 4, z - t + 1.6), rx + 0.4, rx + 1.0, bevel=0.5, segs=32,
+    cyl(g, (x - 1, y + 4, z - t - 0.8), (x - 1, y + 4, z - t + 1.2), rx + 0.4, rx + 1.0, bevel=0.5, segs=32,
         squash=(1.0, 0.72))
     rig.part(joint, g, team=True, outline=0.3)
     g = Geo()

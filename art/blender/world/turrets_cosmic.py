@@ -37,6 +37,11 @@ from ageborn_art import kit_medieval as KM
 from ageborn_art import rigs_cosmic as K
 from ageborn_art.geometry import Geo
 
+from ageborn_art import look
+
+from world import kit_wa as KW
+from world import kit_wd as KD
+from world import look_world as LW
 from world.common import TURRET_YAW, cyl, pennant, smoke_puff, turret_module
 
 CANVAS = (280, 230)
@@ -67,6 +72,39 @@ def pad(rig, r=15.0):
     pennant(rig, "mount", -r + 2, 5, 7, h=30, pole=K.STAR_TRIM, finial=K.MINT)
 
 
+# -- world wave D: the star plinth at the detail standard ------------------------------------------
+# `pad`'s footprint and top (the team ring's top at z 8.2, no wider: the mount frame keeps its size) a value step below
+# the violet heads (wave B's S2-1): the void star foot, the hover gap a dark recess (it was a mint glow), the deck in a
+# dark lavender grey under a star-white lit coping (its one bright edge), the team ring with a team-dark inner ring (two
+# tones), the pale star on the deck's front a little bolder, no running lights on the star points (decorative glow,
+# T-R5), and the two-tone pennant on a star-trim pole (kit_wa).
+DECK = "#575078"
+DECK_DK = "#120C1C"
+
+
+def pad_wd(rig, r=15.0):
+    g = Geo().star((0, 0, 1.6), r + 2.5, r - 4.0, 3.2, points=5, rot=(90, 0, 0))
+    rig.part("mount", g, K.VOID_LT, finish="gloss")
+    g = Geo()
+    cyl(g, (0, 0, 3.0), (0, 0, 4.4), r - 3.6, bevel=0.2, segs=24, squash=(1.0, 0.8))
+    rig.part("mount", g, DECK_DK, outline=0, highlight=False)
+    g = Geo()
+    cyl(g, (0, 0, 4.2), (0, 0, 6.8), r - 1.0, r - 1.4, bevel=0.8, segs=24, squash=(1.0, 0.8))
+    rig.part("mount", g, DECK, finish="gloss")
+    g = Geo()
+    cyl(g, (0, 0, 6.4), (0, 0, 7.6), r - 1.4, r - 1.8, bevel=0.5, segs=24, squash=(1.0, 0.8))
+    rig.part("mount", g, K.STAR, outline=0.3)
+    g = Geo()
+    cyl(g, (0, 0, 7.2), (0, 0, 8.2), r - 2.4, bevel=0.3, segs=24, squash=(1.0, 0.8))
+    rig.part("mount", g, team=True, outline=0.4)
+    g = Geo()
+    cyl(g, (0, 0, 7.9), (0, 0, 8.5), r - 6.2, r - 6.6, bevel=0.2, segs=24, squash=(1.0, 0.8))
+    look.team_part(rig, "mount", g, outline=0)
+    g = Geo().star((0, -(r - 1.2) * 0.8, 5.4), 2.7, 1.1, 0.8, points=5)
+    rig.part("mount", g, KC.STAR_PALE, outline=0.3, outline_hex=K.STAR_TRIM)
+    KW.pennant(rig, "mount", -r + 2, 5, 7, h=30, pole=K.STAR_TRIM, finial=K.STAR, tie="pole")
+
+
 def glow_flash(rig, joint, at, color=K.MINT, core=K.MINT_CORE, size=1.0, name="flash", points=6):
     x, y, z = at
     rig.joint(name, joint, at, hidden=True)
@@ -88,8 +126,18 @@ ION_MUZ = (23.0, 0.0, 21.0)
 ION_COILS = (10.5, 14.5)
 
 
+# World wave D (the detail standard; opted in below): the star plinth a value step below the head (pad_wd); the
+# violet pod with its team band, the power pack at the back in team-dark (two tones, team area kept); the status
+# light a small mint lamp in a dark cup; the barrel star white, its constantly glowing coils a dark mint metal
+# (cel-shaded: they light only on the shot and in turn in the idle, `coil0`/`coil1`), a pale star-white lip round the
+# muzzle (the business end reads at game scale), the emitter tip a small mint lens (the turret's one light at rest).
+ION_COIL = "#3A6E62"
+ION_KINDS = {K.VIOLET: "polymer", K.VIOLET_DK: "polymer", K.STAR: "ceramic", K.STAR_TRIM: "iron", K.VOID_LT: "iron",
+             ION_COIL: "iron", DECK: "polymer", "team": "polymer"}
+
+
 def ion_build(rig):
-    pad(rig)
+    pad_wd(rig)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 14), 5.5, 4.2, bevel=0.6)
     rig.part("mount", g, K.VIOLET_DK, finish="gloss")
@@ -97,14 +145,17 @@ def ion_build(rig):
     rig.part("head", g, K.VIOLET, finish="gloss", outline_hex=K.VIOLET_DK)
     g = Geo().blob((-1.0, 0, 19.4), (10.9, 9.4, 3.0), p=2.8)
     rig.part("head", g, team=True, outline=0.4)
-    g = Geo().blob((-9.0, 0, 21.0), (3.6, 7.6, 5.0), p=3.0)                  # team power pack at the back
-    rig.part("head", g, team=True)
+    g = Geo().blob((-9.0, 0, 21.0), (3.6, 7.6, 5.0), p=3.0)                  # the power pack in team-dark
+    look.team_part(rig, "head", g)
     pod_eye(rig, "head", (0, 0, 20), (10.5, 9.0, 7.0), x0=3.0, z_top=26.2, z_bot=21.4, eye_at=(6.4, 24.0))
     g = Geo().capsule((-6.0, 3.0, 25.0), (-8.0, 3.0, 31.0), 0.7)
     rig.part("head", g, K.STAR_TRIM, outline=0.4)
     rig.joint("status", "head", (-8.1, 3.0, 31.6))
-    g = Geo().sphere((-8.1, 3.0, 31.6), 1.3, cuts=2)
-    rig.part("status", g, glow=K.MINT, outline=0.4, outline_hex=K.MINT)
+    g = Geo()
+    cyl(g, (-8.1, 3.0, 30.4), (-8.1, 3.0, 31.8), 1.6, 1.4, bevel=0.3, segs=12)
+    rig.part("status", g, K.VOID, outline=0.3)
+    g = Geo().sphere((-8.1, 3.0, 32.2), 1.1, cuts=2)
+    rig.part("status", g, glow=KD.MINT_LAMP, outline=0)
     rig.joint("gun", "head", (0, 0, 21))
     g = Geo()
     cyl(g, (6, 0, 21), (20, 0, 21), 3.0, 2.4, bevel=0.4, segs=16)
@@ -112,7 +163,7 @@ def ion_build(rig):
     g = Geo()
     for x in ION_COILS:
         cyl(g, (x, 0, 21), (x + 1.2, 0, 21), 3.5, bevel=0.2, segs=16)
-    rig.part("gun", g, glow="#2FA884", outline=0.6, outline_hex=K.VOID)
+    rig.part("gun", g, ION_COIL, finish="metal", outline=0.4, outline_hex=K.VOID)
     for i, x in enumerate(ION_COILS):
         rig.joint(f"coil{i}", "gun", (x, 0, 21), hidden=True)
         g = Geo()
@@ -120,9 +171,11 @@ def ion_build(rig):
         rig.part(f"coil{i}", g, glow=K.MINT_CORE, outline=0.5, outline_hex=K.MINT)
     g = Geo().lathe([(0, 0), (3.4, 0.2), (4.2, 2.2), (3.0, 3.4), (0, 3.4)], (19, 0, 21), (22.4, 0, 21), segs=16)
     rig.part("gun", g, K.VOID_LT, finish="gloss")
+    g = Geo().lathe([(3.2, 1.6), (4.5, 1.9), (4.5, 2.7), (3.2, 2.9)], (19, 0, 21), (22.4, 0, 21), segs=16)
+    rig.part("gun", g, K.STAR, finish="gloss", outline=0.3)
     rig.joint("tip", "gun", (22.6, 0, 21))
-    g = Geo().sphere((22.6, 0, 21), 2.2, cuts=3)
-    rig.part("tip", g, glow=K.MINT_CORE, outline=0.6, outline_hex=K.MINT)
+    g = Geo().sphere((22.6, 0, 21), 1.7, cuts=3)
+    rig.part("tip", g, glow=K.MINT_CORE, outline=0.5, outline_hex=K.MINT)
     rig.joint("charge", "gun", ION_MUZ, hidden=True)
     g = Geo().sphere((24.0, -0.6, 21), 3.6, cuts=3)
     rig.part("charge", g, glow=K.MINT_CORE, outline=1.0, outline_hex=K.MINT)
@@ -160,8 +213,16 @@ FAN = (14.0, 0.0, -14.0)
 SB_MUZ = (26.0, -1.0, 20.0)
 
 
+# World wave D (the detail standard; opted in below): the star plinth a value step below the head; the star-white
+# head with its team band, the back pack in team-dark (two tones) and a bolder pale star; the three violet petals with
+# their constantly glowing tips now a dark violet metal with a pale star-white lip at each mouth (the business end:
+# three pale rings that read at game scale; the lit cores are the shot's event), the hub's mint glow a dark lens.
+SB_KINDS = {K.VIOLET: "polymer", K.VIOLET_DK: "polymer", K.STAR: "ceramic", K.STAR_TRIM: "iron", K.VOID_LT: "iron",
+            DECK: "polymer", "team": "polymer"}
+
+
 def starburst_build(rig):
-    pad(rig, 16)
+    pad_wd(rig, 16)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 13), 6.5, 5.0, bevel=0.6)
     rig.part("mount", g, K.VOID_LT, finish="gloss")
@@ -170,35 +231,38 @@ def starburst_build(rig):
     g = Geo().blob((-2, 0, 21), (11.3, 10.3, 2.4), p=3.0)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo().blob((-9, 0, 24), (4.4, 8.6, 4.6), p=3.2)
-    rig.part("head", g, team=True)
-    g = Geo().star((-4.0, -9.6, 20.8), 2.2, 0.9, 0.8, points=5)
+    look.team_part(rig, "head", g)
+    g = Geo().star((-4.0, -9.6, 20.8), 2.8, 1.1, 0.8, points=5)
     rig.part("head", g, KC.STAR_PALE, outline=0.4, outline_hex=K.STAR_TRIM)
     rig.joint("gun", "head", (4, 0, 20))
     for i, a in enumerate(FAN):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
         j = f"petal{i}"
         rig.joint(j, "gun", (6.0, -1.0, 20.0))
         p0 = (6.0, -1.0 + (i - 1) * 0.2, 20.0)
-        p1 = (6.0 + 17.0 * c, -1.0, 20.0 + 17.0 * s)
+        p1 = (6.0 + 17.0 * c, -1.0, 20.0 + 17.0 * s_)
         g = Geo()
         cyl(g, p0, p1, 2.3, 2.0, bevel=0.3, segs=12)
         rig.part(j, g, K.VIOLET, finish="gloss", outline_hex=K.VIOLET_DK)
         g = Geo()
-        cyl(g, (p1[0] - 2.5 * c, -1.0, p1[2] - 2.5 * s), (p1[0] + 0.6 * c, -1.0, p1[2] + 0.6 * s), 2.9, bevel=0.3,
+        cyl(g, (p1[0] - 2.5 * c, -1.0, p1[2] - 2.5 * s_), (p1[0] - 0.4 * c, -1.0, p1[2] - 0.4 * s_), 2.9, bevel=0.3,
             segs=12)
-        rig.part(j, g, glow=K.VIOLET_GLOW, outline=0.6, outline_hex=K.VIOLET)
+        rig.part(j, g, K.VIOLET_DK, finish="metal", outline=0.5)
+        g = Geo()
+        cyl(g, (p1[0] - 0.5 * c, -1.0, p1[2] - 0.5 * s_), (p1[0] + 0.6 * c, -1.0, p1[2] + 0.6 * s_), 3.0, 2.8, bevel=0.3,
+            segs=12)
+        rig.part(j, g, K.STAR, finish="gloss", outline=0.4)
         rig.joint(f"core{i}", j, p1, hidden=True)
-        g = Geo().sphere((p1[0] + 1.2 * c, -2.2, p1[2] + 1.2 * s), 2.4, cuts=3)
+        g = Geo().sphere((p1[0] + 1.2 * c, -2.2, p1[2] + 1.2 * s_), 2.4, cuts=3)
         rig.part(f"core{i}", g, glow=K.VIOLET_CORE, outline=0.6, outline_hex=K.VIOLET_GLOW)
     g = Geo().blob((7, -1, 20), (4.4, 4.4, 5.6), p=2.6)
     rig.part("gun", g, K.VOID_LT, finish="gloss")
     g = Geo().sphere((8.5, -4.6, 20), 1.6, cuts=3)
-    rig.part("gun", g, glow=K.MINT, outline=0)
-    # the flash: three stars at the fan's mouths (spread a little wider: the petals are open)
+    rig.part("gun", g, K.VISOR, finish="gloss", outline=0)
     rig.joint("flash", "gun", (24, 0, 20), hidden=True)
     for a in (22.0, 0.0, -22.0):
-        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        x, z = 6.0 + 21.0 * c, 20.0 + 21.0 * s
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        x, z = 6.0 + 21.0 * c, 20.0 + 21.0 * s_
         g = Geo().star((x + 2, -4, z), 6.0, 2.2, 1.2, points=5)
         rig.part("flash", g, glow=K.VIOLET_GLOW, outline=0)
         g = Geo().sphere((x + 1, -5, z), 2.2, cuts=3)
@@ -566,3 +630,8 @@ TURRETS = [
                   horizon_build, horizon_idle, horizon_fire, aim=(0, 0), muzzle_joint="gun", fire_kind="beam",
                   idle_frames=6, overlays=EH_OVERLAYS),
 ]
+
+# world wave D: the items brought to the detail standard (look_world.opt_in; the others render as before). The heads
+# are team-heavy (28-33% of the silhouette): the finish highlight at most 1.6 (COMMON lesson 1)
+LW.opt_in(TURRETS[0], ION_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[1], SB_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
