@@ -2959,3 +2959,59 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   show the jolt; it plays only while closed, not with Reduce motion, and at most once per 260 ms.
 - **The signature dev page stays out of the production bundle.** It exports a notice in a production build
   (`import.meta.env.DEV`), and only the dev server reaches `contentFor`. The boot content chunk keeps its size.
+
+## Signatures drop 1 (SIG-AI): the bots play and answer the signatures and formations (queue items 51 and 52; 2026-12-15)
+
+- **The release switch in the AI.** Every rule keys on drop-1 content fields (a card's signature facts in the book,
+  read from `cover`, `raider`, `hardened`, `testudo`, `firstHitBonus.runUpLu`, `shove`, `shatter`, `aim`, `coverPass`,
+  the siege range and `formation`), on the sim's drop-1 observation fields (`charging`, `formation`, `testudo`) or, for
+  content-wide styles, on `CardBook.sigActive` (`economy.formation.links` or a card with signature facts). No card id
+  appears in a rule. Proof: `src/ai/test/signatures.live.test.ts` replays 12 fixed matches and 6 fuzz cases on the
+  live content with the final state hash and command stream recorded before any rule (c05a3fd). No rule draws from
+  the bot's RNG; the new mistake kind sits last in the pick order.
+- **Siege range is read as data**: a first attack of at least 500 lu with a minimum range of at least 150 lu (A18.17.3's
+  560-600 and 150). No live card has one.
+- **A melee troop stops a raider** when its first attack reaches under the ranks' line (100 lu) or it has none, and it
+  is no follower, air unit or fort (the sim's `raidPassable` as of M2). Own forts that are built stop them too.
+- **Threats** (A18.17.11): a charging troop counts ×2 in the threat estimates that answer it (the pressure sum and the
+  counter sample), since the AI values units by card value, not by hit; the army totals (f_push, Hold, the push gate)
+  keep card values. A closing or closed testudo counts ×1.5 while every own ground troop within 300 lu of it fires
+  shots its shields stop. An unblocked raider in the bot's half is a base threat wherever it stands, read by the
+  base's own defence (turret and mount scores, the wanted turret), not as urgency: with SIM M2 in, raider urgency made
+  the bot spend every coin at once and trickle lone blockers into a raider rush (raid wins 20% against 12.5% without
+  it, n = 40, tier VII; `docs/signatures/reports/ai.md`).
+- **Answering.** Formation breakers (first attack with splash, an arc or Shatter, a shove, or a dive) score ×1.25 in
+  their counter cell against an enemy seen in a link formation (tiers V+; the testudo has its own answers). **No raid
+  guard**: the design's "one melee troop kept between the gate and the fight while enemy raiders are scouted" was built
+  and measured with SIM M2 against a scripted raider rush (tier VII Balanced, drop-1 Short War). Kept at all times (the
+  cheapest melee card, trained whenever none stood 150 lu behind the front) it fed lone blockers into the raid: raid
+  wins 27.5% against 15% with the signature AI off, the bot's base 57% lost against 39% (n = 40). Trained only on a
+  breach (an unblocked raider in the bot's half), with the melee card the matrix rates best against it, it still cost
+  10 points of base (46% against 35%, n = 80, M2 and M3 in). Raiders near the front are in the counter sample, and a
+  breach is a base threat for the turrets; with that, the raid rush wins 15% (10% with the AI off, n = 80; both inside
+  the `raider_rush` gate of 25%). The lead may fold this into A18.17.11.
+- **Raids into armies that cannot stop them** (III+): a raider scores +3,000 against an all-ranged army (two or more
+  enemy ground troops, none melee, no fort) or a held line with no melee troop; an empty lane does not count, so bots
+  do not open with raids. Measured (tier VII vs tier VII, a raider in one tray against an all-ranged plan, Short War,
+  n = 80): the raider side wins 78.8% with it, 71.3% without.
+- **The Legion's answers.** Against a scouted
+  Legion (V+: on the lane; VII+: also remembered or on the Scouted list) a turret its shields do not stop scores ×1.5 in
+  the turret choice; a closing or closed legionary counts ×1.2 in a power's value; in the push gate an enemy turret the
+  shields of the bot's leading legionary stop counts 150. The mistake "builds an arrow turret against a scouted Legion"
+  offers the stopped turret when the bot picked the one that answers.
+- **Plunder never makes a bot command illegal.** A Brigand's base hit takes 3 gold between the delayed observation and
+  the command, so a train on the last coins was rejected (`noGold`, seen with SIM M2). The view keeps back the plunder
+  of every enemy plunderer within its reach plus its walk over the span of the gate: one hit per attack interval in the
+  span and one more. 0 on live content.
+- **Building.** Cover first (III+): in a banked wave (the push gate failed and the bank lifts the army over it), while
+  no own Cover troop is out in the bot's half or queued, the Cover card's score is raised just above the best shooter's.
+  Pairs (V+): a formation card trained in a banked wave gives its partner roles +5,000 for 8 s (Cover: Cover or Reach;
+  Shove: Reach; charger: charger; beast: beast). Form up (V+): a passed push gate keeps the Hold for at most 8 s while
+  the troops at the flag could form a Shield Wall, a Phalanx or a Pack and stand in none, or while held chargers lack a
+  lane clear for their run-up plus their reach (+30 lu); VII+ also wait for an own War Cry at the flag that will be ready
+  within 4 s. The cry is no observation field: the bot estimates it from the lane (a crier cries when an enemy is within
+  its reach + 40 lu and its period has passed).
+- **Generals** (drop-1 content only): Kettle raiders +1,500 and chargers +2,000 (with his Infantry bias the raider gets
+  +4,000 in all, kept modest for new players, A18.17.12); Moss Cover +2,500 and shooters +1,000; Ledger Hardened +2,500;
+  Boomsworth siege range +2,500; Rook Shatter +3,000 against scouted Cover, testudo or Hardened, braced troops +3,000
+  against scouted chargers; Tempest War Cries +2,500 and supports +1,000.
