@@ -171,7 +171,7 @@ describe('signatures in the battle view: drop-1 content', () => {
     s.view.destroy();
   });
 
-  it('troops charging in a Wedge carry its glyph alone: no charging pip blinks before it, and theirs come back after', () => {
+  it('troops charging in a Wedge carry its glyph alone: no charging pip blinks before it, or after it, in that charge', () => {
     const tusk2 = spawn(7, 0, 'tuskback', 340_000);
     const s = setup({
       events: [
@@ -181,9 +181,13 @@ describe('signatures in the battle view: drop-1 content', () => {
         { tick: 2, e: 'charged', id: 4, on: true },
         { tick: 2, e: 'charged', id: 7, on: true },
         { tick: 3, e: 'formed', side: 0, kind: 'wedge', ids: [4, 7] },
-        { tick: 30, e: 'unformed', side: 0, kind: 'wedge', ids: [4, 7] },
-        { tick: 60, e: 'charged', id: 4, on: false },
-        { tick: 60, e: 'charged', id: 7, on: false },
+        // the front rider hits: the Wedge breaks, the rider behind charges on a few ticks
+        { tick: 30, e: 'charged', id: 4, on: false },
+        { tick: 31, e: 'unformed', side: 0, kind: 'wedge', ids: [4, 7] },
+        { tick: 45, e: 'charged', id: 7, on: false },
+        // a new charge, alone
+        { tick: 60, e: 'charged', id: 7, on: true },
+        { tick: 80, e: 'charged', id: 7, on: false },
         { tick: 90, e: 'queueChanged', side: 0 },
       ] as SimEvent[],
     });
@@ -200,12 +204,16 @@ describe('signatures in the battle view: drop-1 content', () => {
     expect(glyphs()).toBe(1);
     expect(shownPips()).toBe(1);
     expect(chargePipsMade()).toBe(0);
-    // the Wedge broke but they still charge: no pip while its glyph lingers (300 ms), then theirs come
-    runTo(s, 33);
-    expect(shownPips()).toBe(1);
-    runTo(s, 40);
+    // the Wedge broke at the first hit; the rider behind charges on, still with no pip of its own (the Wedge marked
+    // this charge: a pip now would blink)
+    runTo(s, 44);
     frames(s, 30);
-    expect(shownPips()).toBe(3);
+    expect(shownPips()).toBe(1);
+    expect(chargePipsMade()).toBe(0);
+    // its next charge, alone, carries its pip
+    runTo(s, 64);
+    expect(chargePipsMade()).toBe(1);
+    expect(shownPips()).toBe(2);
     s.view.destroy();
   });
 

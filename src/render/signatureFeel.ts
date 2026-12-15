@@ -442,6 +442,11 @@ const CHARGE_PIP_SETTLE_TICKS = 2;
 export class SignatureOverlay {
   private readonly aimG = new Graphics();
   private readonly pips = new Map<number, Pip>();
+  /**
+   * Troops whose charge ran in a shown Wedge: the Wedge marked that charge, so no pip of their own comes for the rest
+   * of it (the Wedge breaks at its first hit, while the rider behind still charges a few ticks: a pip then would blink).
+   */
+  private readonly wedgeCharges = new Set<number>();
   private readonly shown = new Map<number, Shown>();
   private readonly leaving: EffectView[] = [];
   /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
@@ -605,6 +610,7 @@ export class SignatureOverlay {
     for (const r of this.reticles.values()) r.fx.destroy();
     this.reticles.clear();
     this.pips.clear();
+    this.wedgeCharges.clear();
     this.shown.clear();
     this.leaving.length = 0;
   }
@@ -729,8 +735,12 @@ export class SignatureOverlay {
       // a troop charging in a Wedge carries no pip of its own: the Wedge's arrowhead says they all charge, and three
       // arrows over two troops read as clutter (real battles, view-1.md task 5). Nothing blinks on the way: the pip
       // waits out the tick in which the sim forms the Wedge, and while the Wedge waits to show; a pip that already
-      // shows stays through a Wedge that never shows; none comes back while the Wedge's glyph lingers.
-      if (this.inShownWedge(u.id)) return null;
+      // shows stays through a Wedge that never shows; a charge the Wedge marked gets no pip after it.
+      if (this.inShownWedge(u.id)) {
+        this.wedgeCharges.add(u.id);
+        return null;
+      }
+      if (this.wedgeCharges.has(u.id)) return null;
       if (this.pips.get(u.id)?.kind === 'charging') return 'charging';
       if (this.host.tick() - since < CHARGE_PIP_SETTLE_TICKS || this.inFormedWedge(u.id)) return null;
       return 'charging';
@@ -755,6 +765,8 @@ export class SignatureOverlay {
     const scale = Math.max(0.0001, this.host.scale());
     const k = this.tuning.iconPx / 17.2 / scale;
     const reduce = this.host.motion().reduce;
+    // a charge that ended (or a troop that died) frees its mark
+    for (const id of this.wedgeCharges) if (!this.state.charging.has(id)) this.wedgeCharges.delete(id);
     const seen = new Set<number>();
     for (const u of this.host.units()) {
       if (u.dying || u.air) continue;
