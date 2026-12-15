@@ -20,6 +20,7 @@ Animation (ANIM_SPEC G1 swagger, appendix B clubs; distinct from the Bonker's si
 """
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge
@@ -36,6 +37,8 @@ FEET = (120, 210)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 31)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone round face as a berserker: jowls under his bristling beard, a rosy bulb nose, wide wild eyes with tiny pupils, a grin
+HEAD_TYPE = H.card("stone", "round", hair=None, beard=None, eyes="wide", lid=0.0, smile_lid=0.0, pupil_k=0.6, brow="angry", brow_w=1.4, mouth="grin", marks=(), tone=None)
 SKIN = "#D2A889"
 BEARD = "#3E312A"
 PELT = "#6A5546"
@@ -116,7 +119,7 @@ def build(rig):
     beard = Geo().blob((6.6, 0, 41.0), (8.4, 10.0, 5.6), p=2.3)
     hood = Geo().blob((-1.0, 0, 54.6), (11.0, 11.2, 7.0), p=2.2)
     hood.blob((-6.6, 0, 48.0), (6.0, 11.0, 9.0), p=2.2)
-    face = K.head(rig, SKIN, z=47.5, r=(10.8, 10.4, 10.6), jaw=(8.0, 8.8, 5.6), extra_geos=(beard, hood),
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=47.5, r=(10.8, 10.4, 10.6), jaw=(8.0, 8.8, 5.6), extra_geos=(beard, hood),
                   brow_col=BEARD)
     rig.part("head", beard, BEARD, finish="hair")
     rig.part("head", hood, PELT, finish="hair")

@@ -21,6 +21,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge
@@ -37,6 +38,8 @@ FEET = (112, 198)
 ANCHORS = {"head": (2, 60), "hitCenter": (0, 28)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone round face as a kindly old herb-woman: jowls, a button nose, smiling crescent eyes, crow's feet, a lash line
+HEAD_TYPE = H.card("stone", "round", nose="button", hair=None, beard=None, marks=("crow", "cheeks"), mouth="smile", lash=True, tone=None)
 SKIN = "#D9B49A"
 HAIR = "#C9C3B8"
 LEAF = "#A9B48A"
@@ -113,7 +116,7 @@ def build(rig):
     hair = Geo().blob((-2.6, 0, 53.0), (9.8, 10.4, 5.2), p=2.2)
     hair.blob((-7.6, 0, 46.6), (4.4, 9.2, 7.4), p=2.2)
     hair.blob((-6.0, 0, 58.4), (4.4, 4.4, 4.0), p=2.2)
-    face = K.head(rig, SKIN, z=45.5, r=(10.6, 10.2, 10.0), jaw=(7.8, 8.6, 5.2), eye_r=3.6, extra_geos=(hair,),
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=45.5, r=(10.6, 10.2, 10.0), jaw=(7.8, 8.6, 5.2), eye_r=3.6, extra_geos=(hair,),
                   brow_col=HAIR, grin="smile")
     rig.part("head", hair, HAIR, finish="hair")
     g, g2 = Geo(), Geo()

@@ -22,6 +22,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -38,6 +39,8 @@ FEET = (112, 204)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 30)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone round face: jowls, a snub nose, smiling crescent eyes
+HEAD_TYPE = H.card("stone", "round", nose="snub", hair=None, beard=None, marks=(), mouth="smile", tone=None)
 SKIN = "#C9A385"
 HAIR = "#2F2723"
 FUR = "#857664"
@@ -119,7 +122,7 @@ def build(rig):
     hair = Geo().blob((-2.6, 0, 54.4), (9.8, 10.6, 5.6), p=2.2)
     hair.blob((-8.0, 0, 48.0), (4.6, 9.4, 7.6), p=2.2)
     band = Geo().lathe([(10.0, 0), (10.9, 0.4), (10.9, 3.0), (9.6, 3.4)], (1.6, 0, 52.2), (0.2, 0, 55.2), segs=22)
-    face = K.head(rig, SKIN, z=47.5, r=(10.8, 10.4, 10.4), jaw=(7.6, 8.6, 5.4), extra_geos=(hair, band),
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=47.5, r=(10.8, 10.4, 10.4), jaw=(7.6, 8.6, 5.4), extra_geos=(hair, band),
                   brow_col=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     rig.part("head", band, team=True, outline=0.8)

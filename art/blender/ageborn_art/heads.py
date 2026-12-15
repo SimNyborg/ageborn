@@ -489,11 +489,13 @@ def _hair(s, f, capped):
     return out
 
 
-def _brow(rig, s, f, joint, col):
-    """The brow on its `brow` joint (the clips move it)."""
+def _brow(rig, s, f, joint, col, lite=False):
+    """The brow on its `brow` joint (the clips move it); `lite`: a part of the head joint itself."""
     k = f.k
     cx, cz = f.cx, f.cz + s["brow_dz"] * k
-    rig.joint("brow", joint, (cx, 0, cz + 5.0 * k))
+    bj = joint if lite else "brow"
+    if not lite:
+        rig.joint("brow", joint, (cx, 0, cz + 5.0 * k))
     b = s["brow"]
     if b == "none":
         return
@@ -520,14 +522,17 @@ def _brow(rig, s, f, joint, col):
                     y = yy + (ym0 - yy) * t
                     z = zz + ((cz + (4.2 - a * 0.5) * k) - zz) * t
                     g.blob((x - 0.4 * k, y, z + 1.4 * w * k), (1.7 * w * k, 1.6 * w * k, 1.5 * w * k), p=2.0)
-    rig.part("brow", g, col, finish="hair", outline=0.7)
+    rig.part(bj, g, col, finish="hair", outline=0.7)
 
 
-def _mouth(rig, s, f, face, joint):
-    """The default (resting) mouth decal on the `mouth` joint; the face kit's expressions hide it."""
+def _mouth(rig, s, f, face, joint, lite=False):
+    """The default (resting) mouth decal on the `mouth` joint; the face kit's expressions hide it. `lite`: a part of
+    the head joint itself."""
     k = f.k
     mx, mz = f.mx, f.mz
-    rig.joint("mouth", joint, (mx, 0, mz))
+    mj = joint if lite else "mouth"
+    if not lite:
+        rig.joint("mouth", joint, (mx, 0, mz))
     m = s["mouth"]
     if m == "none":
         return
@@ -546,17 +551,17 @@ def _mouth(rig, s, f, face, joint):
     elif m == "grin":
         face.decal(g, c, [(-w * 0.55, w * 0.18), (w * 0.55, w * 0.24), (w * 0.4, -w * 0.18), (-w * 0.4, -w * 0.12)],
                    0.4)
-        rig.part("mouth", g, MOUTH, outline=0, highlight=False)
+        rig.part(mj, g, MOUTH, outline=0, highlight=False)
         g = Geo()
         face.decal(g, c - face.view * 0.25, [(-w * 0.46, w * 0.12), (w * 0.46, w * 0.17), (w * 0.4, w * 0.0),
                                              (-w * 0.4, -w * 0.02)], 0.4)
-        rig.part("mouth", g, TOOTH, outline=0, highlight=False)
+        rig.part(mj, g, TOOTH, outline=0, highlight=False)
         return
     elif m == "open":
         face.decal(g, c, F.ellipse(0.0, -w * 0.06, w * 0.24, w * 0.2, 12), 0.4)
     elif m == "pursed":
         face.decal(g, c, F.ellipse(0.0, 0.0, w * 0.15, w * 0.14, 10), 0.4)
-    rig.part("mouth", g, MOUTH, outline=0, highlight=False)
+    rig.part(mj, g, MOUTH, outline=0, highlight=False)
 
 
 def _lids(s, f, cxw, eye):
@@ -672,7 +677,7 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
 def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=48.6, nose=None,
          eye_dy=(-4.6, 4.4), eye_r=(3.6, 3.4, 4.5), pupil_r=(1.5, 2.3, 2.6), mouth_x=None, mouth_dz=-7.4,
          mouth_w=5.6, capped=True, joint="head", extra_geos=(), hide_mouth_under=None, beard_hex=None,
-         brow_hex=None, ears_ok=None, part_hair=True, own=()):
+         brow_hex=None, ears_ok=None, part_hair=True, own=(), lite=False):
     """Builds the head of spec `s` (see `card`) in the unit's head frame and returns the Face (for more decals).
 
     `skin` and `hair` are the unit's palette colours unless the spec names a tone (`s["tone"]`, a complexion name
@@ -680,7 +685,9 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     and other bare skin, so the body matches the face. `capped`: a hat or helmet covers the cranium (its shape stays
     the unit's, so the hat fits). `extra_geos`: unit geometry the face's decals must see (a hood, a mask). `own`:
     parts a hand-built head keeps drawing itself: "brow" (its own `brow` joint), "mouth" (its own `mouth` joint and
-    the face kit's mouths), "hair"; the type then gives it the sculpt, the nose, the eyes and lids, and the marks."""
+    the face kit's mouths), "hair"; the type then gives it the sculpt, the nose, the eyes and lids, and the marks.
+    `lite`: a small rider's or crewman's head without the face kit (no joints at all: the pupils, brow and mouth are
+    parts of `joint`), for rigs whose mount or vehicle already owns the face kit's joint names."""
     skin, hair = head_colors(s, skin, hair)
     beard_col = hair_hex(s["beard_col"]) if s["beard_col"] else (beard_hex or hair)
     brow_col = hair_hex(s["brow_col"]) if s["brow_col"] else (brow_hex or beard_col)
@@ -724,9 +731,10 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
         trees.append(lids)
     face = F.Face(rig, joint, trees)
     rig.part(joint, eyes, EYE, highlight=False)
-    rig.joint("pupils", joint, (px, 0, pz))
+    if not lite:
+        rig.joint("pupils", joint, (px, 0, pz))
     if s["lid"] < 0.95:                       # shut eyes keep the joint (the clips move it) but show no pupil
-        rig.part("pupils", pup, PUPIL, outline=0)
+        rig.part(joint if lite else "pupils", pup, PUPIL, outline=0)
     if s["lash"]:
         g = Geo()
         for n_, y in enumerate(eye_dy):
@@ -740,12 +748,13 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
                             1.2 * k * sc, 0.3)
         rig.part(joint, g, F.LASH, highlight=False, outline=0)
     if "brow" not in own:
-        _brow(rig, s, f, joint, brow_col)
+        _brow(rig, s, f, joint, brow_col, lite)
     if "mouth" not in own:
-        _mouth(rig, s, f, face, joint)
+        _mouth(rig, s, f, face, joint, lite)
     ex_vis = cxw + erx * 0.72
-    face.eye_marks([(ex_vis, cz)], erz * 0.95, skin)
-    if "mouth" not in own:
+    if not lite:
+        face.eye_marks([(ex_vis, cz)], erz * 0.95, skin)
+    if "mouth" not in own and not lite:
         face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
     _marks(rig, s, f, face, skin, joint, cxw, erx, erz)
     # the skin, the nose, the hair

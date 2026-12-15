@@ -24,6 +24,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge
@@ -40,6 +41,8 @@ FEET = (128, 222)
 ANCHORS = {"head": (2, 64), "hitCenter": (0, 29)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone elder as a round, wise shaman: jowls under his own white beard, a bulb nose, kind drooping lids, a smile
+HEAD_TYPE = H.card("stone", "elder", jaw="jowl", nose="bulb", hair=None, beard=None, lid=0.36, lid_tilt=-0.6, smile_lid=0.3, mouth="smile", marks=("crow",), tone=None)
 SKIN = "#A88068"
 BEARD = "#E6E0D4"
 STONE = "#8E8A82"
@@ -104,7 +107,7 @@ def build(rig):
     beard = Geo().blob((7.0, 0, 40.0), (7.6, 9.2, 7.2), p=2.3)
     beard.blob((8.6, 0, 33.6), (4.6, 6.0, 5.0), p=2.3)
     cap = Geo().blob((-1.4, 0, 54.6), (10.6, 10.8, 6.4), p=2.2)
-    face = K.head(rig, SKIN, z=47.0, r=(10.4, 10.0, 10.2), jaw=(7.4, 8.4, 5.2), eye_r=3.6, extra_geos=(beard, cap),
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=47.0, r=(10.4, 10.0, 10.2), jaw=(7.4, 8.4, 5.2), eye_r=3.6, extra_geos=(beard, cap),
                   brow_col=BEARD)
     rig.part("head", beard, BEARD, finish="hair")
     rig.part("head", cap, LEATHER, finish="hair")

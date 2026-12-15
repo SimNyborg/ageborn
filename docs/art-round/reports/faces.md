@@ -46,7 +46,7 @@ A spec is a **type** (a sculpt) plus the **age's** features for it plus the **ca
 | jaw and chin | soft, square, jut, long, jowl, pointed, weak, small | the profile's lower half: a brick jaw, a lantern chin, a horse face, jowls and a double chin, a V chin, a receding chin, a child's chin |
 | brow ridge, cheekbones | 0..1, on/off | deep-set brute eyes; a gaunt old face |
 | nose | ball, button, long, hook, bulb, boxer, snub, pointed (size, a rosy tint) | the strongest profile cue: 2-4 lu of difference at the tip |
-| eyes | round, small, wide; upper lid 0..0.6 with a tilt, lower lid | big and bright, small and beady, wide and manic; sleepy, sly, squinting, angry or sad lids |
+| eyes | size (round, small, wide), shape (oval, almond, tall), pupil size and gaze (`look`), upper lid 0..1 with a tilt, lower lid, a smiling lower lid (`smile_lid`), shut (a happy arc), a lash line and flick | the first thing that reads at card size, so every sculpt has its own: beady dark dots, a narrowed almond squint, smiling crescents or shut happy arcs, big bright eyes with big pupils, drooping sad lids; the gaze looks forward, up (proud), down (weary) or back (sly) |
 | brow | angry, stern, bushy, thin, worried, arched, none (thickness, height) | dark bars that set the mood |
 | mouth (resting) | grim, smile, frown, smirk, grin, open, pursed, none | the idle expression; the face kit still shows grit, yell, O and KO |
 | moustache | bushy, walrus, handlebar, droopy | dark shapes over the mouth |
@@ -57,15 +57,20 @@ A spec is a **type** (a sculpt) plus the **age's** features for it plus the **ca
 | complexion | porcelain, fair, rosy, warm, tan, olive, brown, deep | value; every tone at or under 38% saturation (the A11 skin rule) |
 | hair colour | black, dark, brown, auburn, ginger, blond, flax, grey, silver, white | every colour at or under 40% saturation, so hair never counts toward the colour rule |
 
+**The head tracker stays.** The damage bundle's per-frame head point (item 38 B0) feeds the runtime's combat staging
+(a mirror duel keeps the two heads apart by it; a large body's head bounds its reach), so a new, bigger head must not
+move it: `H.pin_head(rig, (x, z))` pins it to the point on the head joint that projected, at rest, onto the shipped
+head's box centre (measured in the shipped tree by `S/faces/tools/head_pins.py`). The parity proof reports the drift.
+
 **The five sculpts** (shared by every age, so the game has one family of faces):
 
 | Type | Sculpt | Default features |
 |---|---|---|
-| bruiser | a square jaw and jutting chin, a heavy brow ridge, a low flat skull | a broad broken nose, small deep-set eyes under a stern flat brow, a grim mouth |
-| lean | a long narrow face, a long chin | a long nose, narrowed eyes (lid 0.34), thin brows |
-| round | a full face with jowls and a double chin | a big bulb nose (rosy), smiling lidded eyes, worried-up brows, rosy cheeks |
-| youth | a small soft chin under a big cranium | a button nose, big wide eyes, thin brows, an open mouth, freckles |
-| elder | a pointed chin, high cheekbones, a dome | a big hooked nose, heavy sad lids, bushy brows, a frown, crow's feet and a nasolabial fold |
+| bruiser | a square jaw and jutting chin, a heavy brow ridge, a low flat skull | a broad broken nose, small beady eyes (big pupils: two dark dots) under an angry lid and a stern flat brow, a grim mouth |
+| lean | a long narrow face, a long chin | a long nose, a narrowed almond squint with small pupils, thin brows |
+| round | a full face with jowls and a double chin | a big bulb nose (rosy), smiling crescent eyes (a lower lid arched up), worried-up brows, rosy cheeks |
+| youth | a small soft chin under a big cranium | a button nose, big tall eyes with big pupils, thin brows, an open mouth, freckles |
+| elder | a pointed chin, high cheekbones, a dome | a big hooked nose, drooping sad lids with small pupils, bushy brows, a frown, crow's feet, a nasolabial fold, eye bags |
 
 What makes them belong to an age is what the age wears on them (`heads.AGE`): Stone wild hair, topknots and braids;
 Bronze curls and full beards; Medieval crops, tonsures and moustaches; Gunpowder queues, side-whiskers and waxed
@@ -79,7 +84,7 @@ the pixel budget are checked per unit.
 ## 3. The plan: every human card, its head type, build and expression
 
 Each card's row names what sets it apart inside its type, so no two cards of one age read alike. Complexions spread
-in value within each age. (Future and Cosmic: section 3.7.)
+in value within each age. (Future and Cosmic: section 3.8.)
 
 ### 3.1 Stone
 
@@ -124,26 +129,29 @@ in value within each age. (Future and Cosmic: section 3.7.)
 
 ### 3.3 Medieval (the pilot)
 
-| Card | Type | Features | Build | Expression |
-|---|---|---|---|---|
-| Footman (starter) | bruiser | bushy brown moustache, square jaw, boxer nose, stern brow, fair | stocky | determined |
-| Longbowman (starter) | lean | long nose, clean-shaven, squint, brown hair, warm | lean | focused |
-| Friar | round | tonsure, clean-shaven, bulb rosy nose, rosy cheeks, worried-up brows, rosy | heavy | jolly smile |
-| Pikeman | elder | short grey beard, hooked nose, bushy grey brows, heavy lids, square jaw (a veteran), tan | stocky | stern frown |
-| Squire Pair | youth | mop of hair, freckles, jug ears, button nose, wide eyes, porcelain | lean | eager open |
-| Flailman | round | black full beard, bulb nose, jowls, angry brow, olive | heavy | toothy grin |
-| Brigand | lean | big hooked nose over the kerchief, sly lids, thin arched brows, tan | lean | sly (mask) |
-| Crossbowman | round | stubble, broad boxer nose, heavy lids, flat brow, fair | stocky | stolid, grim |
-| Greatsword Knight | bruiser | lantern (jut) jaw, grey handlebar moustache, crow's feet, rosy | stocky | confident smirk |
-| Yeoman Archer | lean | short brown beard, straight nose, crow's feet, lids, tan | lean | calm |
-| Warhammer Sergeant | bruiser | grey-brown walrus moustache, scar on the chin, beady eyes, heavy ridge, warm | stocky | scowl |
-| Herald | youth | pointed chin, snub nose, neat fringe, rosy cheeks, proud lids, arched brows, porcelain | lean | proud smirk |
-| Kennel Master | round | bushy red-brown (auburn) full beard, bulb nose, bushy brows, warm | heavy | gruff shout |
-| Alchemist | elder | bald dome, long grey beard (his own), wild bushy brows, wide manic eyes, fair | lean (hunched) | manic grin |
-| Battering Ram crewman | bruiser | stubble, boxer nose | - | grit |
-| Mangonel crewman | round | jowls, bulb nose, moustache | - | open |
-| Siege Belfry archers | youth / lean | one young, one long-nosed | - | grim |
-| Destrier Knight, Ursa Paladin | - | a great helm, a bear: no human face shows (unchanged) | - | - |
+Complexions are spread across the cards independently of role, side or villainy (the outlaw is fair, the champion
+brown). Women: the Herald and the Alchemist (section 3.7).
+
+| Card | Type | Features | Eyes | Complexion | Build | Expression |
+|---|---|---|---|---|---|---|
+| Footman (starter) | bruiser | bushy brown moustache, stubble, square jaw, broken nose | beady dark dots under an angry lid | fair | stocky | determined |
+| Longbowman (starter) | lean | goatee, long nose | a narrow squint, small pupils looking forward and up (aiming) | warm | lean | focused |
+| Friar | round | tonsure, clean-shaven, rosy bulb nose, rosy cheeks | shut happy arcs, brows raised | rosy | heavy | jolly |
+| Pikeman | elder (a veteran) | short grey beard, square jaw, hooked nose, bushy grey brows | drooping sad lids, looking down | tan | stocky | weary frown |
+| Squire Pair | youth | mop under a too-big pot helmet, jug ears, freckles, button nose | big eyes with big pupils, looking up, worried brows | porcelain | lean | eager smile |
+| Flailman | round (a brawler) | black full beard and moustache, rosy bulb nose | a smug crescent squint under an angry brow | olive | heavy | toothy grin |
+| Brigand | lean (a rogue) | big hooked nose over the kerchief | sly heavy lids, glancing back | fair | lean | sly (masked) |
+| Crossbowman | round (stolid) | stubble, broad flat nose, jowls | heavy bored lids under a flat brow | brown | stocky | stolid |
+| Greatsword Knight | bruiser (an old champion) | lantern jaw out of the armet, grey waxed handlebar moustache, crow's feet | confident half-lids, looking forward | brown | stocky | smirk |
+| Yeoman Archer | lean (weathered) | short brown beard, plain broad nose, crow's feet | calm lids | tan | lean | calm |
+| Warhammer Sergeant | bruiser (at his heaviest) | grey-brown walrus moustache, chin scar, big chin, heavy ridge | beady, a hard angry lid, looking down | warm | stocky | scowl |
+| Herald (a woman) | youth | pointed chin, snub nose, neat fringe and a bun under the beret, rosy cheeks | proud lids, nose in the air (looking up), a lash line | olive | lean | proud smirk |
+| Kennel Master | round | his own bushy auburn beard, rosy bulb nose, bushy brows | wide open in a shout | warm | heavy | gruff shout |
+| Alchemist (a woman) | elder | grey hair in a bun, goggles, big hooked nose, wild brows, no beard | wide manic eyes, tiny pupils, a lash line | porcelain | lean | manic grin |
+| Battering Ram crewman | bruiser | stubble, boxer nose | beady | fair | - | grim |
+| Mangonel crewman | round | bushy moustache | smiling crescents | fair | - | open |
+| Siege Belfry archers | youth / lean | one young, one long-nosed | big / squint | fair | - | grim |
+| Destrier Knight, Ursa Paladin | - | a great helm, a bear: no human face shows (unchanged) | - | - | - | - |
 
 ### 3.4 Gunpowder
 
@@ -209,7 +217,20 @@ in value within each age. (Future and Cosmic: section 3.7.)
 | Ghillie Sniper | lean | squint, stubble, olive | lean | squint |
 | Gyrocopter, Dive Bomber, Sky Fortress pilots; Tankette, Behemoth, Assault Gun, Bulldozer crews | youth / elder / round / bruiser | one each, never the same as the age's other crew | - | - |
 
-### 3.7 Future and Cosmic: where variation belongs
+### 3.7 Women (owner item 55 follow-up, the orchestrator's OK of 2026-12-15)
+
+At most two per age, on cards whose name and strings use no pronoun and no gendered word ("its" only), in roles that
+fit, with the same chunky cartoon proportions as the men and no glamour: hair (a bun, a braid), no facial hair, a lash
+line and flick. The owner can veto any of them (the orchestrator tells the owner).
+
+| Age | Card | Why it fits | Strings checked |
+|---|---|---|---|
+| Medieval | Herald | a proud young herald with a trumpet: a pointed chin, a snub nose in the air, a bun under the beret | name, desc, strong, weak: "its" |
+| Medieval | Alchemist | a manic old alchemist: grey hair in a bun, goggles, wild brows, a big hooked nose (the beard is gone) | name, desc, strong, weak: "its" |
+
+Already women before this track: the Amazon Rider (Bronze), the Herbalist and the Beast Caller (Stone).
+
+### 3.8 Future and Cosmic: where variation belongs
 
 Their humans wear closed helmets with a dark visor and two glyph eyes, and nearly every trooper wears the same helmet
 (the Pulse Trooper dome in Future, the legion dome in Cosmic). There the "face" is the faceplate, so the variation
