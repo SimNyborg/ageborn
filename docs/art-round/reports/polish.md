@@ -13,9 +13,12 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   (`S/polish/tools/static2.mjs`) on 8208.
 - Tools in scratch: `S/polish/venv` (fonttools, brotli, uharfbuzz, pillow; a scratch venv, nothing installed in the
   project), `S/polish/cap.mjs` (before/after captures), `S/polish/tools/boot.mjs` (first paint A/B),
-  `build.mjs` and `static.mjs` (production builds served without copying `public/`).
+  `boot-multi.mjs` (the variant diagnosis), `build.mjs` and `static.mjs` (production builds served without copying `public/`).
 - The orchestrator chose pair A (Lilita One + Signika) at 09:41 UTC: Lilita only for titles, buttons, numbers and
   banners; body, labels and long card text in Signika.
+- **Done 12:45 UTC.** All three tasks and the review are in; checks and e2e pass; every server stopped (by PID). Open
+  for others: `docs/requests/polish-violet-pockets.md`, `docs/requests/polish-narration-caption-face.md`; the
+  orchestrator may still want the drop shadows off (section 4) or a display-face preload despite its cost.
 
 ## 1. Fonts (T-U1)
 
@@ -189,7 +192,9 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
 - Unit tests of what this job touched plus `tests/integrity`: `tests/integrity`, `src/render/test`, `src/capsule/test`,
   `src/ui/components/test`, `src/ui/screens/test`, `src/ui/hud/test`: 105 files, 1,818 passed, 1 skipped (earlier
   also `src/visuals/test`: 5,120 passed with them).
-- e2e `boot`, `ux`, `onboarding` (Chromium, against the final production build, inside the e2e lock): below.
+- e2e `boot`, `ux`, `onboarding` (Chromium, against 5a9d69d's production build served under `/ageborn/`, inside the
+  e2e lock, 12:40 UTC): 9 passed in 49.8 s. (A first attempt at 12:24 failed all 9 on a 404 from my scratch static
+  server, which compared a relative build path; fixed in `S/polish/tools/static.mjs`, not a game fault.)
 
 ## Commits
 
@@ -201,4 +206,6 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
 - 48233f1 merge of `main-ipy06f` (b6f4d52).
 - e2aca9e Customize's "found" count on a neutral pill.
 - 934afc4 the splash, its checks, the decisions entry, this report's first draft and the two requests.
-- the commit carrying this version of the report: no font preload (the first-paint fix), the final numbers.
+- 5a9d69d no font preload (the first-paint fix): `index.html`, `src/core/fonts.ts`, the loader's and theme's notes, the
+  integrity test, ui-plan 3.3, the decisions entry.
+- 6f8d069 this report with the final numbers; the commit after it adds the e2e result.
