@@ -289,7 +289,8 @@ export interface UnitRules {
   heal: { poolPerPulse: number; radius: number; targets: number } | null;
   pounce: { slot: number; search: number; cooldown: number; leapTicks: number; biteBp: number } | null;
   deathExplode: { damage: number; radius: number } | null;
-  roar: { slot: number; every: number; radius: number; maxTargets: number; shield: number; ticks: number } | null;
+  /** A periodic shield (Roar, A5.3); War Cry (A18.17.3) adds timed `statuses` (empty on every older card). */
+  roar: { slot: number; every: number; radius: number; maxTargets: number; shield: number; ticks: number; statuses: readonly StatusRules[] } | null;
   strike: {
     slot: number;
     every: number;
@@ -866,6 +867,7 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
           maxTargets: ab.maxTargets,
           shield: ab.shield,
           ticks: msToTicks(ab.durationMs),
+          statuses: (ab.statuses ?? []).map(statusRules),
         };
         break;
       case 'callStrike':
