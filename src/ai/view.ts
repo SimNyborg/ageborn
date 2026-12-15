@@ -18,7 +18,7 @@ import type {
   StanceMode,
   TestudoPhase,
 } from '@/contracts';
-import { BP, MILLI, PPM, frontP } from '@/core';
+import { BP, MILLI, PPM, TICKS_PER_SECOND, frontP } from '@/core';
 import type { CardBook, FortCard, PowerInfo, UnitCard } from './book';
 import type { Ledger } from './ledger';
 import { evolveVisible } from './memory';
@@ -260,11 +260,36 @@ export function levelMultBp(book: CardBook, level: number): number {
   return BP + book.econ.levelStepBp * (l - 1);
 }
 
+/** A plunderer this close to the bot's gate, beyond its reach and its walk over the span, may hit the base (lu). */
+const PLUNDER_SLACK = 30 * MILLI;
+
+/**
+ * Plunder (A18.17.3): every base hit of an enemy plunderer (the Brigand) takes its plunder from the bot's gold, so
+ * gold the delayed observation shows may be gone when a command issued now runs. The bot keeps back the plunder of
+ * the hits that can land before then: each enemy plunderer within its reach, plus its walk over the span, of the
+ * gate, one hit per attack interval in the span and one more. Milli-gold; 0 on live content (no Plunder).
+ */
+export function plunderReserve(obs: Observation, now: number, book: CardBook): number {
+  const span = Math.max(0, now + 1 - obs.tick);
+  let sum = 0;
+  for (const u of obs.units) {
+    if (u.side === obs.side || u.hp <= 0) continue;
+    const c = book.units[u.card];
+    const s = c?.sig;
+    if (!c || !s || s.plunder <= 0 || s.plunderTicks <= 0) continue;
+    const walk = Math.trunc((c.speed * MILLI * span) / TICKS_PER_SECOND);
+    if (u.p > c.range + walk + PLUNDER_SLACK) continue;
+    sum += s.plunder * (1 + Math.trunc(span / s.plunderTicks));
+  }
+  return sum;
+}
+
 /** Builds the decision-time view from a delayed observation and the ledger. */
 export function buildView(obs: Observation, now: number, book: CardBook, ledger: Ledger): View {
   const me = obs.me;
   const pending = ledger.pending();
-  let gold = me.gold - ledger.pendingGold();
+  // A18.17.3 Plunder: the gold an enemy plunderer at the gate may take before a command runs is kept back.
+  let gold = me.gold - ledger.pendingGold() - plunderReserve(obs, now, book);
   if (gold < 0) gold = 0;
   const queue = [...me.queue, ...ledger.pendingTrains()];
   let treasury = me.treasury;

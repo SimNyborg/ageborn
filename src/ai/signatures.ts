@@ -21,44 +21,18 @@ import type { SeenUnit, View } from './view';
 
 // ---------------------------------------------------------------------------------------------
 // Raids (A18.17.3 Raider, A18.17.11 "Answering", item51 4.2 "Raider: AI")
+//
+// Answering raids needs no rule of its own here: raiders near the bot's front are in the counter sample, raiders that
+// break through are base threats for its turrets (`estimate.ts` `raidThreat`), and Plunder's gold is kept back
+// (`view.ts`). The design's "one melee troop kept between the gate and the fight" was built and measured with SIM M2
+// against a raider rush (tier VII, Short War): kept at all times it fed lone blockers into the raid (raid wins 27.5%
+// against 15% without the rules, n = 40), and even as an answer to a breach it lost the bot 10 points more base (46%
+// against 35%, n = 80), so it is left out (docs/signatures/reports/ai.md, docs/decisions.md).
 
-/** The fight must be this far from the gate before a raider can slip past it (a raid on a fight at the gate is the gate's). */
-export const GUARD_MIN_FRONT = 300 * MILLI;
-/** A guard stands at least this far behind the bot's front: not in the fight itself. */
-export const GUARD_GAP = 150 * MILLI;
-/** The guard card's train bonus while the guard is missing, bp of score. */
-export const RAID_GUARD_BONUS = 6000;
 /** A raider's train bonus while nothing on the enemy side would stop it (an all-ranged army or a held turtle), bp of score. */
 export const RAID_OPEN_BONUS = 3000;
 /** An all-ranged army needs at least this many enemy ground troops on the lane to be read as one. */
 const RAID_OPEN_MIN_FOES = 2;
-
-/** The enemy fields raiders: a raider card on its Scouted list (public, A7.1) or a raider on the lane. */
-export function raidersScouted(v: View, book: CardBook): boolean {
-  for (const id of v.obs.foe.scouted ?? []) if (book.units[id]?.sig?.raider === true) return true;
-  return v.foes.some((u) => u.def?.sig?.raider === true);
-}
-
-/** A card that can guard the gate against raiders: a melee troop that stays to fight (no raider, siege or Legendary). */
-export function isGuardCard(c: UnitCard): boolean {
-  return c.melee && c.sig?.raider !== true && !c.siegeOnly && !c.legendary && !c.levy && !c.hidden;
-}
-
-/**
- * One melee troop is kept between the gate and the fight while enemy raiders are scouted (A18.17.11): the fight is
- * the bot's front, and a guard is an own melee troop (not a raider) standing at least {@link GUARD_GAP} behind it, or
- * one in the queue (it spawns at the gate). Only missing while the front is {@link GUARD_MIN_FRONT} or more out.
- */
-export function raidGuardMissing(v: View, book: CardBook): boolean {
-  const front = v.myFront;
-  if (front === null || front < GUARD_MIN_FRONT) return false;
-  for (const u of v.mine) if (!u.air && u.def !== undefined && isGuardCard(u.def) && u.p <= front - GUARD_GAP) return false;
-  for (const c of v.queue) {
-    const d = book.units[c];
-    if (d && isGuardCard(d)) return false;
-  }
-  return true;
-}
 
 /**
  * Raids pay against turtles and all-ranged armies (item51 4.2): nothing on the enemy side would stop a raider (no

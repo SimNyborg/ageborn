@@ -12,7 +12,7 @@ import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp } from '../personalities';
 import { targetValue, type PowerContext } from '../scoring';
-import { RAID_GUARD_BONUS, RAID_OPEN_BONUS, raidGuardMissing, raidOpen, raidersScouted, SHELL_POWER_BP } from '../signatures';
+import { RAID_OPEN_BONUS, raidOpen, SHELL_POWER_BP } from '../signatures';
 import { tierParams } from '../tiers';
 import { buildView } from '../view';
 import { liveBook, observation, sig1, sigBook, sigBrain, sigDecide, sigUnit, viewOf } from './sigHelpers';
@@ -26,48 +26,7 @@ function trainScore(t: ReturnType<typeof sigDecide>, card: string): number {
   return t.candidates.find((c) => c.action.kind === 'train' && c.action.card === card)?.score ?? Number.NaN;
 }
 
-describe('raids (A18.17.11): a melee guard while raiders are scouted', () => {
-  const obs = (o: { scouted?: string[]; units?: Observation['units']; queue?: string[] } = {}) =>
-    observation({
-      side: ME,
-      tick: 1200,
-      gold: 300 * MILLI,
-      treasury: 3,
-      tray: STONE,
-      queue: o.queue ?? [],
-      foe: { scouted: o.scouted ?? [] },
-      units: o.units ?? [sigUnit(ME, 'pebbler', 700)],
-    });
-
-  it('reads raiders from the Scouted list or the lane', () => {
-    expect(raidersScouted(viewOf(obs({ scouted: ['torch_runner'] })), sigBook)).toBe(true);
-    expect(raidersScouted(viewOf(obs({ scouted: ['bonker'] })), sigBook)).toBe(false);
-    expect(raidersScouted(viewOf(obs({ units: [sigUnit(FOE, 'torch_runner', 1500), sigUnit(ME, 'pebbler', 700)] })), sigBook)).toBe(true);
-  });
-
-  it('a guard is an own melee troop behind the front, or one in the queue; a raider never guards', () => {
-    expect(raidGuardMissing(viewOf(obs()), sigBook)).toBe(true);
-    expect(raidGuardMissing(viewOf(obs({ units: [sigUnit(ME, 'pebbler', 700), sigUnit(ME, 'bonker', 400)] })), sigBook)).toBe(false);
-    expect(raidGuardMissing(viewOf(obs({ units: [sigUnit(ME, 'pebbler', 700), sigUnit(ME, 'bonker', 620)] })), sigBook)).toBe(true);
-    expect(raidGuardMissing(viewOf(obs({ queue: ['bonker'] })), sigBook)).toBe(false);
-    expect(raidGuardMissing(viewOf(obs({ units: [sigUnit(ME, 'pebbler', 700), sigUnit(ME, 'torch_runner', 300)] })), sigBook)).toBe(true);
-    // A fight at the gate needs no guard behind it.
-    expect(raidGuardMissing(viewOf(obs({ units: [sigUnit(ME, 'pebbler', 250)] })), sigBook)).toBe(false);
-  });
-
-  it('the cheapest melee card scores the guard bonus while raiders are scouted (III+), never on live content', () => {
-    const guarded = sigDecide(sigBrain({ tier: 5 }).brain, obs({ scouted: ['torch_runner'] }));
-    const calm = sigDecide(sigBrain({ tier: 5 }).brain, obs());
-    expect(trainScore(guarded, 'bonker') - trainScore(calm, 'bonker')).toBe(RAID_GUARD_BONUS);
-    // The raider itself and the shooters get nothing.
-    expect(trainScore(guarded, 'torch_runner')).toBe(trainScore(calm, 'torch_runner'));
-    expect(trainScore(guarded, 'pebbler')).toBe(trainScore(calm, 'pebbler'));
-    // Tiers 0-II (counter depth 0) do not answer.
-    const low = sigDecide(sigBrain({ tier: 2 }).brain, obs({ scouted: ['torch_runner'] }));
-    const lowCalm = sigDecide(sigBrain({ tier: 2 }).brain, obs());
-    expect(trainScore(low, 'bonker')).toBe(trainScore(lowCalm, 'bonker'));
-  });
-
+describe('raids (A18.17.11): raiders into armies that cannot stop them', () => {
   it('raiders score more against an all-ranged army or a held line with no melee troop on the lane', () => {
     const army = (stance: 'charge' | 'hold', foes: [string, number][]) =>
       viewOf(observation({ side: ME, tick: 1200, tray: STONE, foe: { stance }, units: foes.map(([c, p]) => sigUnit(FOE, c, p)) }));

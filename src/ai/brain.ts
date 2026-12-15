@@ -57,7 +57,7 @@ import {
   sampleOfUnits,
   type CounterContext,
 } from './counters';
-import { gateThreat } from './estimate';
+import { gateThreat, raidThreat } from './estimate';
 import { fortDefence, fortGoal, planFort, type FortPlanInput } from './forts';
 import { isTroops, type BotMemory } from './memory';
 import { pickMistake, type MistakeKind, type MistakeOptions } from './mistakes';
@@ -68,18 +68,14 @@ import {
   coverOut,
   FORM_UP_TICKS,
   heldChargers,
-  isGuardCard,
   isShooter,
   LEGION_TURRET_BONUS_BP,
   legionShields,
   PAIR_BONUS,
   PAIR_TICKS,
   partnerRoles,
-  RAID_GUARD_BONUS,
   RAID_OPEN_BONUS,
-  raidGuardMissing,
   raidOpen,
-  raidersScouted,
   scoutedFamilies,
   SHELL_POWER_BP,
   sigStyleBonus,
@@ -147,6 +143,8 @@ export interface DecisionTrace {
   goal: SavingGoal | null;
   spending: boolean;
   pressureBp: number;
+  /** The pressure the base's own defence reads (turrets, mounts): with unblocked raiders as base threats (A18.17.11). */
+  turretPressureBp: number;
   /** Estimated foe gold, whole gold. */
   foeGold: number;
   /** Attack-clock multiplier on train scores, bp. */
@@ -527,11 +525,13 @@ export class Brain {
     // Signatures (A18.17.11, V+): the Legion cards scouted (their shields steer the turret choice).
     this.shields = legionShields(v, mem, book, t);
 
-    // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double and an
-    // unblocked raider in the bot's half is a base threat wherever it stands; on live content it is the value sum.
-    const pressureValue = gateThreat(v, PRESSURE_RADIUS, e.midLane);
+    // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double. An
+    // unblocked raider in the bot's half is a base threat wherever it stands, for the base's own defence (turrets and
+    // mounts). On live content both are the plain value sum.
+    const pressureValue = gateThreat(v, PRESSURE_RADIUS);
     const pressure = fPressure(pressureValue);
     const urgent = pressure >= URGENT_PRESSURE_BP;
+    const turretPressure = fPressure(pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane));
     const foeTurrets = obs.foe.turrets.filter((x) => x !== null).length;
     const foeGold = Math.trunc(mem.estimator.gold / MILLI);
     // A17.13: enemy units in their gate zone count only after the opening (30 s). Freshly spawned units
@@ -721,7 +721,7 @@ export class Brain {
     // `baseTurrets` (owner feedback 2026-09-28): from Bronze on the upper tiers keep 1-2 turrets up on
     // spare gold, without waiting for pressure (the turrets pay for themselves in bounties).
     const baseTurrets = v.ageIndex >= 1 && !allIn && this.goal?.kind !== 'treasury' ? t.baseTurrets : 0;
-    const wantTurret = v.turretsBuilt < wantedTurrets && !allIn && pressure >= DEFENCE_PRESSURE_BP ? WANT_BONUS : 0;
+    const wantTurret = v.turretsBuilt < wantedTurrets && !allIn && turretPressure >= DEFENCE_PRESSURE_BP ? WANT_BONUS : 0;
     const baseWant = v.turretsBuilt < baseTurrets ? BASE_TURRET_BONUS : 0;
     const wantModernise = !urgent && !allIn ? WANT_BONUS : 0;
 
@@ -781,12 +781,12 @@ export class Brain {
       if (arrow) opts.arrowTurretVsLegion = arrow;
     }
     if (turret && v.turretsBuilt < t.maxTurrets) {
-      add(turret, mulBp(W.turret, mulBp(pressure, fSpare(v.gold, turret.cost))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, turret.cost))) + goalBonus('turret'));
+      add(turret, mulBp(W.turret, mulBp(turretPressure, fSpare(v.gold, turret.cost))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, turret.cost))) + goalBonus('turret'));
     }
     const filled = v.turrets.every((x, m) => m >= v.mountsOwned || x !== null);
     if (filled && v.mountsOwned < mountCap) {
       const cost = e.mountCosts[v.mountsOwned] ?? 0;
-      if (v.gold >= cost) add({ kind: 'mount', cost }, mulBp(SCORE.mount, mulBp(W.turret, mulBp(pressure, fSpare(v.gold, cost)))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, cost))));
+      if (v.gold >= cost) add({ kind: 'mount', cost }, mulBp(SCORE.mount, mulBp(W.turret, mulBp(turretPressure, fSpare(v.gold, cost)))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, cost))));
     }
     if (t.turretRebuild && !v.ageUncertain) {
       const mod = this.chooseModernise(v, v.gold);
@@ -907,6 +907,7 @@ export class Brain {
       goal: this.goal,
       spending: this.spending,
       pressureBp: pressure,
+      turretPressureBp: turretPressure,
       foeGold,
       clockBp,
     };
@@ -1123,7 +1124,7 @@ export class Brain {
     // Value over the rest of the match: a Troops line pays in proportion to how much of its own army
     // the class makes up (units on the lane and in the queue).
     const own = this.ownClassShares(v);
-    const pressure = fPressure(gateThreat(v, PRESSURE_RADIUS, book.econ.midLane));
+    const pressure = fPressure(gateThreat(v, PRESSURE_RADIUS));
     const busy = v.mine.length + v.foes.length >= 12;
     // The pick's `aiHint` against the situation (A18.5.8). Push and power picks: counter scoring (V+)
     // takes them while its army is the bigger one (they break standoffs: with defensive picks only, the
@@ -1316,8 +1317,7 @@ export class Brain {
   /**
    * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
    * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
-   * - `bonus`: the raid guard (III+: the cheapest melee troop while enemy raiders are scouted and none stands
-   *   between the gate and the fight), raids into an all-ranged army or a held turtle (III+), and the partner of a
+   * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), and the partner of a
    *   formation card trained in a banked wave (V+);
    * - `order`: Cover first (III+): in a banked wave, while no own Cover troop is out or queued, the Cover card goes
    *   ahead of every shooter.
@@ -1327,26 +1327,12 @@ export class Brain {
     const none = { style: () => 0, bonus: () => 0, order: () => undefined };
     if (!book.sigActive) return none;
     const scouted = P.sigStyle.answers ? scoutedFamilies(v, book) : { armour: false, chargers: false };
-    const answering = t.counterDepth > 0;
-    let guard: CardId | null = null;
-    if (answering && raidersScouted(v, book) && raidGuardMissing(v, book)) {
-      let best: UnitCard | null = null;
-      for (const sl of v.tray) {
-        const c = sl.card;
-        if (!isGuardCard(c) || v.gold < c.cost || v.popCommitted + c.pop > book.econ.popCap) continue;
-        if (!best || c.cost < best.cost) best = c;
-      }
-      guard = best?.id ?? null;
-    }
-    const raiding = answering && raidOpen(v);
+    const raiding = t.counterDepth > 0 && raidOpen(v);
     const pair = t.sigFormations && this.pairOpen !== null && v.now < this.pairOpen.until ? this.pairOpen.roles : null;
     const coverFirst = t.sigCoverFirst && wave && !coverOut(v, book, book.econ.midLane);
     return {
       style: (c) => sigStyleBonus(book, P, c, scouted),
-      bonus: (c) =>
-        (guard === c.id ? RAID_GUARD_BONUS : 0) +
-        (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
-        (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0),
+      bonus: (c) => (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) + (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0),
       order: (scored) => {
         if (!coverFirst) return;
         let shooter = -1;

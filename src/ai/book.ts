@@ -62,6 +62,8 @@ export interface SigCard {
   raider: boolean;
   /** Plunder per base hit, milli-gold (0 = none). */
   plunder: number;
+  /** A plunderer's base hits come this often (its first attack's interval, ticks; 0 without Plunder). */
+  plunderTicks: number;
   /** Cover (A18.17.3): its reach behind it (milli-lu), the share it stops (bp) and its shield; null = none. */
   cover: { behind: number; bp: number; shield: ShieldFacts } | null;
   /** Hardened (A18.17.3): the flat cut per hit taken, whole HP at level 1 (0 = none). */
@@ -414,6 +416,7 @@ export function sigCard(u: UnitDef): SigCard | null {
     }
   }
   const a = u.attacks[0];
+  const plunderTicks = plunder > 0 && a ? Math.max(1, msToTicks(a.intervalMs)) : 0;
   const shatter = a?.shatter === true;
   const shove = a?.shove !== undefined && a.shove.every > 0;
   const aimed = a?.aim === true;
@@ -421,7 +424,7 @@ export function sigCard(u: UnitDef): SigCard | null {
   const siegeRange = a !== undefined && a.range >= SIEGE_RANGE_MIN_LU && (a.minRange ?? 0) >= SIEGE_MIN_RANGE_LU;
   const role = u.formation ?? null;
   const any = raider || cover !== null || hardened > 0 || momentum !== null || testudo !== null || shatter || shove || aimed || coverPass || siegeRange || role !== null;
-  return any ? { raider, plunder, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role } : null;
+  return any ? { raider, plunder, plunderTicks, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role } : null;
 }
 
 /** The structure row's melee line and the raider's blocking line (A2.7 ranks, A18.17.3): range under 100 lu. */
