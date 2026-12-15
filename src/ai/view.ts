@@ -3,7 +3,21 @@
  * commands (ledger.ts), with the derived quantities the A7.2 scoring terms use. Positions are own-side
  * progress p in milli-lu (the observation's frame); money is milli-gold; card values are whole gold.
  */
-import type { AgeId, BotProfile, CardId, FortKind, ObservedFortPad, Observation, PowerDef, PowerSlot, ResearchView, Side, StanceMode } from '@/contracts';
+import type {
+  AgeId,
+  BotProfile,
+  CardId,
+  FormationKind,
+  FortKind,
+  ObservedFortPad,
+  Observation,
+  PowerDef,
+  PowerSlot,
+  ResearchView,
+  Side,
+  StanceMode,
+  TestudoPhase,
+} from '@/contracts';
 import { BP, MILLI, PPM, frontP } from '@/core';
 import type { CardBook, FortCard, PowerInfo, UnitCard } from './book';
 import type { Ledger } from './ledger';
@@ -29,6 +43,13 @@ export interface SeenUnit {
   levy: boolean;
   /** Power cap order group (A2.9.5, core `capCompare`): 1 for levies (always last), else 0. */
   capRank: number;
+  /**
+   * Signatures (A18.17), public like HP and reported by the sim only for drop-1 cards: a Momentum troop charging
+   * now (its next hit is the charge), the formation it belongs to and a legionary's shell phase (null = open).
+   */
+  charging: boolean;
+  formation: FormationKind | null;
+  testudo: Exclude<TestudoPhase, 'open'> | null;
 }
 
 /**
@@ -184,6 +205,9 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
     level: u.level,
     levy,
     capRank: levy ? 1 : 0,
+    charging: u.charging === true,
+    formation: u.formation ?? null,
+    testudo: u.testudo ?? null,
   };
 }
 

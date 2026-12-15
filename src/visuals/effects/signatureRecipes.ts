@@ -36,7 +36,7 @@
  *
  * Icons (manifest ids, `SIGNATURE_ICON_PUPPETS`): `icon.formation.<glyph>`, `icon.state.charging`,
  * `icon.state.aiming`, `icon.raid` (white on a team disc, as `icon.role.*`) and the keyword glyphs `icon.kw.<family>`
- * for the UI's chips (cream with gold accents, in the class-icon style; `keywordGlyphs.ts`).
+ * for the UI's chips (cream with gold accents, in the class-icon style; SVG data in `core/keywordGlyphs.ts`).
  *
  * Every effect reads `lite: 1` (Graphics Lite: the tell as sprites, about half the pieces, no loose particles where the
  * sprites already tell it) and `reduce: 1` (Reduce motion: no trails, no spin, less travel; poses, glyphs and icons
