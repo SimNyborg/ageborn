@@ -24,11 +24,16 @@
  * stunned, with their own or their wall's reach and share, and kneeling Firing Line fronts), which
  * `signatures.shieldOver` scans per impact. The whole pass is skipped for content without signatures
  * (`rules.sigActive`).
+ *
+ * Speed (gate G9, A18.17.14): the pass runs every tick, so it allocates nothing in the usual case. It reads each
+ * file in order from the spatial index (built just before it in step 6) instead of sorting, reuses its entries and
+ * lists, skips a side with fewer than two troops that have a role (every formation needs two), and leaves
+ * `ctx.forms` as it is when no membership changed.
  */
 import type { Side } from '@/contracts';
 import { isLeaping, isStunned } from '../damage';
 import { emit } from '../events';
-import { centreDist, edgeDist, pOf } from '../geometry';
+import { centreDist, edgeDist } from '../geometry';
 import { chargeLive } from '../signatures';
 import {
   ALL_DMG,
@@ -53,7 +58,6 @@ import { alive, unitRules } from '../units';
 
 interface Entry {
   u: UnitRt;
-  p: number;
   role: number;
   /** A formation member (alive, not stunned; leaping units are not in the file). */
   member: boolean;
@@ -72,12 +76,23 @@ interface Group {
   members: number[];
 }
 
+/**
+ * Scratch reused by every pass: each side's file, the entries, the Square's threats and the link flags. A pass
+ * rewrites what it reads before reading it and keeps nothing for the next pass, so sims that step in turn never see
+ * each other's data.
+ */
+const FILES: [Entry[], Entry[]] = [[], []];
+const POOL: Entry[] = [];
+const THREATS: [UnitRt[], UnitRt[]] = [[], []];
+const LINKED: boolean[] = [];
+
 export function formationSystem(ctx: Ctx): void {
   if (!ctx.rules.sigActive) return;
   const links = ctx.econ.links;
-  const files: [Entry[], Entry[]] = [[], []];
   // The Square's threats per side: its charging or leaping troops (only when the Square is on).
-  const threats: [UnitRt[], UnitRt[]] = [[], []];
+  const threats = THREATS;
+  threats[0].length = 0;
+  threats[1].length = 0;
   const square = links?.square ?? null;
   const cov = ctx.coverers;
   cov[0].length = 0;
@@ -92,41 +107,66 @@ export function formationSystem(ctx: Ctx): void {
     u.coverStops = 0;
     if (!alive(u) || u.fort) continue;
     const leaping = isLeaping(u);
-    const charging = chargeLive(ctx, u);
-    if (square && (leaping || charging)) threats[u.side].push(u);
+    if (square && (leaping || chargeLive(ctx, u))) threats[u.side].push(u);
     if (u.air || leaping) continue;
-    const sig = unitRules(ctx, u).sig;
-    const member = !isStunned(u);
     // Cover (A18.17.3): a troop that is not stunned holds its shield up for its side.
-    if (sig?.cover && member) {
-      u.coverBehind = sig.cover.behind;
-      u.coverBp = sig.cover.bp;
-      u.coverStops = sig.cover.stops;
+    const cover = unitRules(ctx, u).sig?.cover;
+    if (cover && !isStunned(u)) {
+      u.coverBehind = cover.behind;
+      u.coverBp = cover.bp;
+      u.coverStops = cover.stops;
       cov[u.side].push(u);
     }
-    files[u.side].push({
-      u,
-      p: pOf(u.x, u.side),
-      role: sig ? sig.role : 0,
-      member,
-      charging,
-      shooting: u.lastEngagedTick >= ctx.tick - 1,
-    });
   }
   if (!links) return;
   const groups: Group[] = [];
+  let used = 0;
   for (const side of [0, 1] as const) {
-    const file = files[side];
-    if (file.length < 2) continue;
-    file.sort((a, b) => b.p - a.p || a.u.id - b.u.id);
-    passSide(ctx, links, side, file, groups, threats[side === 0 ? 1 : 0]);
+    // The ground file, front first (p descending, then id), read from the spatial index (x ascending, then id):
+    // side 1 walks it forward; side 0 walks it back, keeping id order within a block of units level with each other.
+    const file = FILES[side];
+    file.length = 0;
+    let roles = 0;
+    const list = ctx.spatial.bySide[side];
+    let i = side === 0 ? list.length - 1 : 0;
+    while (side === 0 ? i >= 0 : i < list.length) {
+      let lo = i;
+      const hi = i;
+      if (side === 0) {
+        const x = (list[i] as UnitRt).x;
+        while (lo > 0 && (list[lo - 1] as UnitRt).x === x) lo -= 1;
+        i = lo - 1;
+      } else {
+        i += 1;
+      }
+      for (let k = lo; k <= hi; k += 1) {
+        const u = list[k] as UnitRt;
+        if (u.fort || u.air || isLeaping(u)) continue;
+        const sig = unitRules(ctx, u).sig;
+        let e = POOL[used];
+        if (e === undefined) {
+          e = { u, role: 0, member: false, charging: false, shooting: false };
+          POOL.push(e);
+        }
+        used += 1;
+        e.u = u;
+        e.role = sig ? sig.role : 0;
+        e.member = !isStunned(u);
+        e.charging = chargeLive(ctx, u);
+        e.shooting = u.lastEngagedTick >= ctx.tick - 1;
+        if (e.role !== 0) roles += 1;
+        file.push(e);
+      }
+    }
+    if (roles >= 2) passSide(ctx, links, side, file, groups, threats[side === 0 ? 1 : 0]);
   }
   events(ctx, groups);
 }
 
 /** `linked[i]`: entries i and i + 1 are linked (both members, centres within the link distance). */
 function linkFlags(file: readonly Entry[], link: number): boolean[] {
-  const out: boolean[] = [];
+  const out = LINKED;
+  out.length = 0;
   for (let i = 0; i + 1 < file.length; i += 1) {
     const a = file[i] as Entry;
     const b = file[i + 1] as Entry;
@@ -148,15 +188,13 @@ function runs(file: readonly Entry[], linked: readonly boolean[], min: number, o
       i += 1;
       continue;
     }
-    const run: Entry[] = [e];
     let j = i;
     while (j + 1 < file.length && linked[j] === true) {
       const n = file[j + 1] as Entry;
       if (n.u.form !== FORM_NONE || !ok(n) || (oneCard && n.u.card !== e.u.card)) break;
-      run.push(n);
       j += 1;
     }
-    if (run.length >= min) take(run);
+    if (j + 1 - i >= min) take(file.slice(i, j + 1));
     i = j + 1;
   }
 }
@@ -267,6 +305,16 @@ function group(side: Side, kind: number, shown: readonly Entry[], members: reado
  */
 function events(ctx: Ctx, groups: readonly Group[]): void {
   const prev = ctx.forms;
+  // Most passes change nothing: every member keeps its formation and nobody left one (a troop is in one group at most).
+  let kept = 0;
+  let changed = false;
+  for (const g of groups) {
+    for (const id of g.members) {
+      if (prev.get(id) === g.side * 16 + g.kind) kept += 1;
+      else changed = true;
+    }
+  }
+  if (!changed && kept === prev.size) return;
   const now = new Map<number, number>();
   for (const g of groups) {
     let fresh = false;
