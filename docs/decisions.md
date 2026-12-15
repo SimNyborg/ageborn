@@ -3083,3 +3083,30 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   54 KB, fetched at low priority) and the strip (`public/splash/road.webp`, 4.4 KB, cut from the tar pits ground), both
   built by `tools/splash/build_troops.py`; every cycle is retimed from the sheets' stride data to one ground speed and
   the strip scrolls at that speed, so no foot slides. No script before it paints; Reduce motion shows it still.
+
+## Queue item 55, job 2: the last violet surfaces, the narrator's subtitles, clean stroked text (Track POLISH; 2026-12-15)
+
+- **The last violet-indigo surfaces move to the slate** with job 1's mapping (`docs/requests/polish-violet-pockets.md`,
+  approved by the orchestrator): Trophy Road (the screen's sky, the reward cards, the node discs, the gate's opening),
+  the VS screen and its strip, Profile (stat tiles, match rows, the chip button; Draw's result is neutral grey beside
+  Win's green and Loss's red), Conquest (the screen, the General cards, the stars' wells), Home, Progress and War Path
+  (`home.css`: the profile plate, the columns' panels, the "Next reward" row, wells, drums' shadows, the locked nav
+  button), the capsule drums' shadows, the replay bar, its close button and its end card, the pause overlay's inner
+  shade, and the app's own surfaces in `app.css` (the title's vignette and cards, the soft chip, the scrim, the pause
+  hint, the result and countdown shades, the rotate screen, the tester dialog, whose "workshop" edge, emblem and badge
+  are steel now). A second scan, which also reads 8-digit hex (#RRGGBBAA), found those app surfaces and three more in
+  the same spirit, moved too: the skin picker's cards (`shared.css`), the hub's tier pill (`hub.css`) and the Flag
+  Atlas reward strip and reveal card (`flagAtlas.css`; the strip was Tailwind's purple-500). `.ab-bubble` and
+  `hud.css` were left alone (SIG-UI's this week); so were near-black violet inks and shadows (`#1b1330`,
+  `rgba(27, 19, 48, a)` and kin in a dozen component files), which read as black.
+- **Violet that means something stays:** Epic (`#B066D9`), the Cosmic age, Aether/Dust, the Aeon capsule tier's glow and
+  the Friend mode.
+- **The narrator's subtitles** are set in the text face (`narration.css`): full sentences read better in Signika than in
+  the heavy display face.
+- **Clean stroked text: the text face ships as three static instances** (400, 600, 700; overlaps merged), not the
+  variable font. Chrome's `-webkit-text-stroke` strokes every outline, and the variable font keeps overlapping outlines,
+  so outlined labels in the text face (the app's "Paused", Win/Loss/Draw, nav and bar labels) showed lines inside their
+  letters. Each file answers a weight range (`100 500`, `600 650`, `700 900`), so no weight is faked; 500 now draws as
+  400 and 650 as 600. The boot loader fetches the display face and the 400 and 700 files (+5.2 KB on the boot path:
+  55.3 KB against 50.0); the 600 file loads when a semibold text first shows. `tests/integrity/fonts.test.ts` reads every
+  shipped file's table directory and fails on a variation table.
