@@ -355,6 +355,8 @@ export interface Ctx {
    */
   coverers: [UnitRt[], UnitRt[]];
   forms: Map<number, number>;
+  /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
+  shells?: Map<number, { side: Side; key: string }>;
 }
 
 /** Creates the context and the tick-0 state for a match. */

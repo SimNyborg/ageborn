@@ -21,6 +21,7 @@ import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
+import { dropShell } from './testudo';
 
 export function impactSystem(ctx: Ctx): void {
   const list = ctx.impacts;
@@ -297,6 +298,8 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
   if (u.runUp !== undefined) emptyRunUp(ctx, u);
   emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });
+  // The Legion's testudo (A18.17.6): a knockback, pull or drag drops the shell open.
+  if (u.testudo !== undefined) dropShell(ctx, u);
 }
 
 /**
