@@ -27,6 +27,8 @@ Animation (cartoon kit v2; a viewer expects a war chariot to charge and slash as
   hit     vehicle: the car bounces on its axle, the driver ducks, the pennant whips
   die     D7 wreck: the horse stumbles onto its knees, the car tips onto its side and the
           driver is thrown (X eyes)
+  charge  (items 51/52, extras sheet) THE SCYTHE CHARGE AT THE GALLOP: the horse flat out with its head stretched,
+          the car bouncing with dirt off the wheels, the driver leaning in with the khopesh raised (Momentum)
 """
 import math
 
@@ -845,6 +847,66 @@ def _die_extra():
             "hideUnitAtMs": total}
 
 
+# -- items 51/52 pose: charge (Momentum's run-up, the Scythe Charge; the extras sheet, pipeline.POSE_CLIPS) --------
+# The horse flat out at a transverse gallop with one gathered suspension, its hooves planted like the walk's: the
+# hinds land one after the other under the high forehand and drive, the forelegs take the weight as the body rocks
+# down over them, the leading foreleg vaults it up. The head is stretched out low, the ears pinned; the car bounces a
+# frame late on the pole with dirt flying off the wheels, the scythed hubs spinning; the driver leans into the charge
+# with the khopesh raised high and the reins taut, the crest, the plume and the pennant streaming. 8 x 48 ms at 121.9
+# lu/s (the walk's 81.25 x 1.5, the charge pace of A18.17.3): the 4-spoke wheels turn 22.5 degrees a frame like the
+# walk's (2 spoke spacings a cycle), which matches the ground at that speed. The game plays it frame-locked at the
+# charge's real speed from the clip's gait meta, as for the walk.
+CHARGE_SPEED = 121.9
+CHARGE_N, CHARGE_CYCLE = 8, 386
+GALLOP = {"bl": 0.0, "br": 0.1, "fl": 0.375, "fr": 0.475}   # touchdown phases: hind, hind, fore, leading fore
+C_LOW = 0.4        # the body is lowest where the weight passes from the hinds to the forelegs
+C_UP = 0.05        # the forehand is highest as the hinds land
+CHARGE_GAIT = None
+NO_ARMS = {k: v for k, v in STANCE.items() if k not in ("arm_r", "fore_r", "hand_r", "arm_l", "fore_l", "hand_l")}
+
+
+def _charge_gait():
+    global CHARGE_GAIT
+    if CHARGE_GAIT is None:
+        CHARGE_GAIT = GT.Gait(CHARGE_N, CHARGE_CYCLE, CHARGE_SPEED,
+                              GT.quad_feet(LEGS, GALLOP, x_off={"fr": 3.0, "fl": 3.0, "br": 1.0, "bl": 1.0}),
+                              0.3, lift=12.0, kick=7.0, reach=7.0, toe_off=0.0, heel_strike=0.0, early_lift=8.0)
+    return CHARGE_GAIT
+
+
+def _charge(f, report=None):
+    g = _charge_gait()
+    t = f / g.frames
+    rock_late = math.cos(2 * math.pi * (t - C_UP - 1.0 / g.frames))
+    pump = math.cos(2 * math.pi * (t - 0.55))                   # +1 where the neck reaches down over the forelegs
+    lag_z = -1.8 * math.cos(2 * math.pi * (t - C_LOW - 1.0 / g.frames))   # the car rides a frame late
+
+    def extra(ctx):
+        dt = -14 - 2 * rock_late
+        return merge(NO_ARMS, car(dz=lag_z, tilt=1.6 * rock_late, spin=SPIN_PER_FRAME * f), {
+            "neck": {"r": -12 - 5 * pump}, "hhead": {"r": 10 + 3 * pump},    # stretched out, the nose forward
+            "tail": {"r": -14 + 6 * math.sin(2 * math.pi * t - 1.3)},
+            "hips": {"z": 0.6 * lag_z}, "torso": {"r": dt}, "head": {"r": 6 - 0.5 * rock_late},
+        }, khopesh(110 - dt, 150 - dt, 160 - dt + 4 * rock_late), reins(-14 - dt, -2 - dt))
+    out = GT.quad_walk(RIG, f, g, {}, trunk="horse", base_z=-4.0, bob=3.0, beats=1, low_at=C_LOW, pitch=6.0,
+                       pitch_phase=2 * math.pi * (C_LOW - C_UP) + math.pi / 2, roll=1.0, extra=extra, report=report)
+    return merge(out, F.expr("yell"), {"brow": {"z": -1.2}})
+
+
+def _charge_clip():
+    # dirt thrown back off the wheels (every other frame, so the loop reads as a steady spray) and from the hinds' drive
+    wheel = {"kind": "dust", "size_lu": 6.0, "puffs": 3, "dir": -1.0, "spread": 1.0}
+    ov = {0: [dict(wheel, ground=(AX - 10.0, 0.0), seed=81)],
+          2: [dict(wheel, ground=(AX - 14.0, 0.0), seed=82, size_lu=7.0),
+              {"kind": "dust", "ground": (HX - 22.0, 0.0), "size_lu": 5.0, "puffs": 3, "seed": 83, "dir": -1.0,
+               "spread": 0.8}],
+          4: [dict(wheel, ground=(AX - 10.0, 0.0), seed=84)],
+          6: [dict(wheel, ground=(AX - 14.0, 0.0), seed=85, size_lu=7.0)]}
+    c = M.walk_clip("charge", RIG, _charge, _charge_gait(), "rider")
+    c.overlays2 = ov
+    return c
+
+
 def clips():
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [150] * 6, loop=True),
@@ -854,7 +916,8 @@ def clips():
         _attack_c(),
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         Clip("die", 8, _die, sequence=DIE_SEQ, durations=DIE_MS, extra=_die_extra()),
+        _charge_clip(),
     ]
     M.check_contract([c for c in cl if c.name != "die"], heavy=True)
-    assert cl[-1].total_ms() == 970
+    assert next(c for c in cl if c.name == "die").total_ms() == 970
     return M.check_variants(cl)

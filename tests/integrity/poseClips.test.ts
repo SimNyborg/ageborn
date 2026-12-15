@@ -1,8 +1,9 @@
 /**
  * Items 51/52's signature and formation poses (`art/blender/ageborn_art/pipeline.py` POSE_CLIPS) are rendered with
  * their unit into its extras sheet, and nothing plays them until those items ship. The visuals test that checks what an
- * extras sheet may hold (`src/visuals/test/unitSheets.test.ts`) lists the same names; this keeps the two lists equal,
- * so a pose added to the pipeline cannot slip past that check or be refused by it.
+ * extras sheet may hold (`src/visuals/test/unitSheets.test.ts`) and the manifest generator
+ * (`art/blender/gen_unit_manifest.mjs`, which registers them in the unit's manifest entry) list the same names; this
+ * keeps the three lists equal, so a pose added to the pipeline cannot slip past those checks or go unregistered.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -20,5 +21,12 @@ describe('pose clips (items 51/52)', () => {
     const ts = names(read('src/visuals/test/unitSheets.test.ts'), /const POSE_CLIPS = \[([^\]]*)\]/);
     expect(py.length).toBeGreaterThan(0);
     expect(ts).toEqual(py);
+  });
+
+  it("the manifest generator's POSE_CLIPS list is the pipeline's", () => {
+    // gen_unit_manifest.mjs lists the pose clips of an extras sheet in the unit's summary (and so its manifest entry)
+    const py = names(read('art/blender/ageborn_art/pipeline.py'), /^POSE_CLIPS\s*=\s*\(([^)]*)\)/m);
+    const gen = names(read('art/blender/gen_unit_manifest.mjs'), /export const POSE_CLIPS = \[([^\]]*)\]/);
+    expect(gen).toEqual(py);
   });
 });
