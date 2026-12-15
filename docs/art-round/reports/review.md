@@ -2067,6 +2067,12 @@ and the Legion's sheets (83aee06, 7648e1c, 76f574b in 1323434), SIG-ART's test f
 and adapters with the tier off (6f1e809). The rule (`docs/signatures/PLAN.md` 2.1): the live game, its content hash,
 stored replays, the counter matrix and goldens 01-17 behave exactly as today.
 
+`main-ipy06f` moved during the item, to b6f4d52: SIG-VIEW's glyph data move (9493f21), the Legion finished (0ccc52b,
+d3922a4), SIG-GATES task 1 (a16d896, tools only), SIG-AI tasks 1-2 (b95ae70: the book's signature facts and the threat
+estimates in `src/ai`), WORLD-D's WIP (e120449, scripts and docs), and Track HD's provider wiring behind
+`WORLD_HD_LIVE = false` (b6f4d52). I merged it at 10:36 (review 05ed62d) and checked the head too, since the release
+would take it: the build, the tests, the frame pairs and the Legion's requests below cover both.
+
 #### The sim, the content and the tests
 
 - **Goldens 01-17:** each re-simulates to its recorded final hash (`golden.test.ts`, all 17 files present; the golden
@@ -2113,21 +2119,24 @@ its frames), and the clip's meta (sequence, durations, impact, anchors, gait).
 
 #### The production build
 
-`bin/chunks.py` on `dist-live` and `dist-after` (the entry script, its modulepreloads and the CSS, raw and gzip -9):
+`bin/chunks.py` on `dist-live`, `dist-after` (d41d203) and `dist-head` (05ed62d = `main-ipy06f` b6f4d52 with this
+report): the entry script, its modulepreloads and the CSS, raw and gzip -9.
 
-| | 19bc466 | d41d203 | Change |
-|---|---|---|---|
-| The boot chunk (`index-*.js`) | 2,040,277 B (608,819 gz) | 2,073,096 B (620,372 gz) | +32.8 KB (+11.6 KB gz, +1.9 %) |
-| The initial load (64 files) | 5,195,346 B (1,448,557 gz) | 5,300,817 B (1,480,877 gz) | +105 KB (+32 KB gz, +2.2 %) |
+| | 19bc466 (live) | d41d203 | b6f4d52 (head) | Head against live |
+|---|---|---|---|---|
+| The boot chunk (`index-*.js`) | 2,040,277 B (608,819 gz) | 2,073,096 B (620,372 gz) | 2,076,401 B (621,788 gz) | +36.1 KB (+13.0 KB gz, +2.1 %) |
+| The initial load (64 files) | 5,195,346 B (1,448,557 gz) | 5,300,817 B (1,480,877 gz) | 5,305,506 B (1,482,338 gz) | +110 KB (+33.8 KB gz, +2.3 %) |
 
-- What grew: the boot chunk (the signature view, glyphs and the sim's formations), `script` +25 KB (the signature
-  feel and recipes' tables), `i18n` +17 KB (the 225 drop-1 strings), `provider` +15 KB (the HD adapters, the Legion's
-  manifest entry), `content` +12 KB (the drop-1 overlay), `render` +2 KB.
+- What grew: the boot chunk (the signature view, glyphs and the sim's formations; the head adds 3.3 KB of SIG-AI's book
+  and threats), `script` +25 KB (the signature feel and recipes' tables), `i18n` +17 KB (the 225 drop-1 strings),
+  `provider` +17 KB (the HD adapters and wiring, the Legion's manifest entry), `content` +12 KB (the drop-1 overlay),
+  `render` +2 KB.
 - **No drop-1 counter matrix in the build:** `counters.sig1.json` (509 KB, its hash `sig1-2a90d572`) appears in no
-  chunk; `contentFor`, its only reader, is used by tests and tools alone, so the bundler drops it. (When the UI's
-  `?dev=1&sig=1` switch lands in `src/app`, it will pull `contentFor` and the matrix in: keep that import lazy.)
-- **No `src/dev/sigfx/`** in d41d203 (the folder does not exist; every dev page is a lazy `import.meta.glob` chunk that
-  only `?dev=1` reaches).
+  chunk of either build; `contentFor`, its only reader, is used by tests and tools alone, so the bundler drops it.
+  (When the UI's `?dev=1&sig=1` switch lands in `src/app`, it will pull `contentFor` and the matrix in: keep that import
+  lazy.)
+- **No `src/dev/sigfx/`** in d41d203 or b6f4d52 (the folder does not exist; every dev page is a lazy
+  `import.meta.glob` chunk that only `?dev=1` reaches).
 
 ### 3. The world HD tier
 
