@@ -317,13 +317,13 @@ def build(rig, M):
     # (wave D: four large ports in place of ten small ones, which read as a row of beads at game scale)
     bez, pane = Geo(), Geo()
     for a_deg in (-148, -116, -84, -52):
-        bez.blob(on_hull(a_deg, zc, 1.8), (8.2, 8.2, 8.2), p=2.4, rot=(0, 0, a_deg + 90))
-        pane.blob(on_hull(a_deg, zc, 3.4), (6.4, 6.4, 6.4), p=2.4, rot=(0, 0, a_deg + 90))
+        bez.blob(on_hull(a_deg, zc, 1.2), (8.2, 2.2, 8.2), p=2.4, rot=(0, 0, a_deg + 90))
+        pane.blob(on_hull(a_deg, zc, 2.4), (6.4, 1.4, 6.4), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", bez, ARMOR_LT, finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", pane, glow=CORE, outline=0)
     g = Geo()
     for a_deg in (-148, -116, -84, -52):
-        g.blob(on_hull(a_deg - 2, zc + 2.0, 4.8), (2.4, 2.4, 2.4), p=2.4, rot=(0, 0, a_deg + 90))
+        g.blob(on_hull(a_deg - 2, zc + 2.0, 3.4), (2.4, 0.6, 2.4), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", g, glow="#FFFFFF", outline=0)
     # panel seams and small portholes on the dark hull
     seams = Geo()
@@ -450,7 +450,7 @@ def build(rig, M):
     rig.part("scorch", g, "#2C2440", outline=0, highlight=False)
     g = Geo()
     for a_deg in (-148, -116, -84, -52):
-        g.blob(on_hull(a_deg, Z0 + 107, 5.2), (6.7, 6.7, 6.7), p=2.4, rot=(0, 0, a_deg + 90))
+        g.blob(on_hull(a_deg, Z0 + 107, 2.8), (6.7, 1.0, 6.7), p=2.4, rot=(0, 0, a_deg + 90))
     for a_deg in range(-140, -30, 14):
         g.blob(on_hull(a_deg, Z0 + 177, 1.6), (3.2, 3.2, 2.8), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)
@@ -742,7 +742,9 @@ def build_asteroid(rig, M):
     box(g, (cx - 6.0, fy + 4.0, 168.0), (54.0, 6.0, 30.0), p=6)
     rig.part("body", g, AS_WHITE)
     g = Geo()
-    box(g, (cx - 6.0, fy - 1.8, 176.0), (50.0, 0.8, 7.0), p=5, cuts=2)
+    # (wave D: the facade's team bands a little taller: the skins' contract holds each model's body team share to the
+    # standard base's minus 3 points, and the Star Ark's rose with its bead rows gone)
+    box(g, (cx - 6.0, fy - 1.8, 176.0), (50.0, 0.8, 8.6), p=5, cuts=2)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()
     for k in range(7):
@@ -750,7 +752,7 @@ def build_asteroid(rig, M):
         box(g, (x, fy - 2.6, 176.0), (1.0, 0.5, 7.4), p=4, cuts=1)
     rig.part("body", g, AS_WHITE_LT, outline=0.3)
     g = Geo()
-    box(g, (cx - 6.0, fy - 0.9, 151.5), (50.0, 0.7, 9.5), p=5, cuts=2)
+    box(g, (cx - 6.0, fy - 0.9, 151.0), (50.0, 0.7, 11.0), p=5, cuts=2)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()
     for x in (cx - 42.0, cx - 6.0, cx + 30.0):
@@ -837,12 +839,12 @@ def build_asteroid(rig, M):
     box(g, (-4.0, -28.0, 28.0), (20.0, 14.0, 20.0), p=6)
     rig.part("body", g, AS_WHITE)
     g = Geo()
-    box(g, (-4.0, -28.2, 42.6), (20.6, 14.4, 4.4), p=6, cuts=2)
+    box(g, (-4.0, -28.2, 42.0), (20.6, 14.4, 5.4), p=6, cuts=2)          # (wave D: a little taller, as the facade's)
     rig.part("body", g, team=True, outline=0.4)
     g = Geo()
     box(g, (-4.0, -28.4, 49.6), (21.0, 14.6, 2.2), p=6)
     rig.part("body", g, AS_WHITE_LT)
-    g = Geo().slab([(-13.0, 8.0), (5.0, 8.0), (5.0, 38.0), (-4.0, 43.0), (-13.0, 38.0)], -42.4, 1.2)
+    g = Geo().slab([(-14.6, 8.0), (6.6, 8.0), (6.6, 38.0), (-4.0, 43.6), (-14.6, 38.0)], -42.4, 1.2)
     rig.part("body", g, team=True, outline=0.45)
     g = Geo()
     for x in (-15.0, 7.0):
@@ -1254,13 +1256,13 @@ def build_solar(rig, M):
     # (wave D: four large ports a band in place of rows of small ones, which read as beads at game scale)
     for zc, arc in ((ZA + 22, (-144, -116, -88, -60)), (ZB + 20, (-140, -112, -84, -56))):
         for a_deg in arc:
-            bez.blob(ss_on_hull(a_deg, zc, 1.8), (6.0, 6.0, 6.0), p=2.4, rot=(0, 0, a_deg + 90))
-            pane.blob(ss_on_hull(a_deg, zc, 3.2), (4.4, 4.4, 4.4), p=2.4, rot=(0, 0, a_deg + 90))
+            bez.blob(ss_on_hull(a_deg, zc, 1.1), (6.0, 1.8, 6.0), p=2.4, rot=(0, 0, a_deg + 90))
+            pane.blob(ss_on_hull(a_deg, zc, 2.2), (4.4, 1.2, 4.4), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", bez, SS_WHITE_LT, finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", pane, glow=SS_LIGHT, outline=0)
     g = Geo()
     for a_deg in (-136, -104, -72, -40):
-        g.blob(ss_on_hull(a_deg, ZV + 9, 2.2), (4.6, 4.6, 3.4), p=3.0, rot=(0, 0, a_deg + 90))
+        g.blob(ss_on_hull(a_deg, ZV + 9, 1.6), (4.6, 1.6, 3.4), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("body", g, glow=SS_LIGHT, outline=0.6, outline_hex=SS_VOID)
 
     # -- the nose (knocked askew at 25%): white cone, gold collar, antenna spikes, the sun beacon --------------------
@@ -1374,9 +1376,9 @@ def build_solar(rig, M):
     g = Geo()
     for zc, arc in ((ZA + 22, (-144, -116, -88, -60)), (ZB + 20, (-140, -112, -84, -56))):
         for a_deg in arc:
-            g.blob(ss_on_hull(a_deg, zc, 3.6), (4.7, 4.7, 4.7), p=2.4, rot=(0, 0, a_deg + 90))
+            g.blob(ss_on_hull(a_deg, zc, 2.6), (4.7, 1.0, 4.7), p=2.4, rot=(0, 0, a_deg + 90))
     for a_deg in (-136, -104, -72, -40):
-        g.blob(ss_on_hull(a_deg, ZV + 9, 2.8), (4.8, 4.8, 3.6), p=3.0, rot=(0, 0, a_deg + 90))
+        g.blob(ss_on_hull(a_deg, ZV + 9, 2.2), (4.8, 1.0, 3.6), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)
     bx, by, bz = ss_front(Z0 + 44, 18.0, push=1.0)
     g = Geo().slab(_jagged(bx, bz, 16.0, 18.0, seed=5, amp=0.3), by, 2.4)

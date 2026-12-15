@@ -8,10 +8,13 @@
 
 ## State (read this first after a restart)
 
-- **Status:** milestone 1 in look-dev (the Future base, the Pulse Laser, the Arc Coil, the Hardlight Barrier).
-- **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `turrets_future.py` (the two
-  starters and `hover_pad_wd`), `forts_future.py` (the Hardlight Barrier); each opted-in item's design note sits above
-  its build.
+- **Status:** milestone 1 installed (the Future base, the Pulse Laser, the Arc Coil, the Hardlight Barrier) and sent
+  to the reviewer; the roll-out (the rest of Future, Cosmic, the skins, the scenes) is scripted and in look-dev.
+- **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `base_cosmic.py`,
+  `turrets_future.py` (`hover_pad_wd`), `turrets_cosmic.py` (`pad_wd`), `forts_future.py`, `forts_cosmic.py`,
+  `base_skins_future.py`, `base_skins_cosmic.py`, `scenes/future.py` (Spire City re-composed), `scenes/cosmic.py`
+  (the Basalt Moon in place of the crystal field); each opted-in item's design note sits above its build.
+- **Waiting for the orchestrator:** the `WD_KIT_KINDS` diff to `base_collapse.py` (`S/world-d/diffs/wd_kit_kinds.diff`).
 - **Tools (scratch, not committed):** `S/world-d/tools/`:
   - `wdrun.sh <name> ITEM...` snapshots `art/blender` (with `OVL="world/x.py=/abs/y.py"` overlays), renders with
     `wdb.py` (WORLD-C's `wcb.py`: look checks against the 19bc466 export, a failure per item in `batch.json`, never
@@ -101,3 +104,103 @@ The approach for both ages (each item's design note sits above its build in the 
 - **Calm, not plain, in the turret boxes.** On the Spire the boxes (45 lu to either side of a mount, 75 lu up) keep
   the panels' tone groups in their first tone only; the windows, emblems and lamps sit outside them, on the spire's
   left; the mount decks are one shadow ceramic with a team rim.
+
+The four items, as installed (look-dev runs `m1a` to `m1c`, the Spire's second pass in `r3` and `r5`; checks against
+the 19bc466 sheets, all passed; the HD pairs installed with them, `worldHdSheets.gen.ts` regenerated):
+
+| Item | Sheet px vs shipped | Visible team % (shipped) | Rest flat / micro / edge / highlight (shipped) | 1x / HD KB |
+|---|---|---|---|---|
+| future (Spire) | 0.969 | 12.9 (11.7) | 0.330 / 2.89 / 0.373 / 0.016 (0.369 / 2.58 / 0.384 / 0.019) | 49.3 / 128.1 |
+| pulse_laser | 1.016 | 26.1 (24.5) | 0.109 / 4.83 / 0.575 / 0.056 (0.256 / 3.43 / 0.453 / 0.029) | 48.6 / 130.9 |
+| arc_coil | 0.963 | 20.2 (10.8) | 0.114 / 4.73 / 0.555 / 0.043 (0.325 / 2.95 / 0.423 / 0.015) | 42.9 / 114.0 |
+| hardlight_barrier | 0.904 | 16.9 (14.6) | 0.261 / 3.36 / 0.464 / 0.041 (0.335 / 3.36 / 0.405 / 0.026) | 18.6 / 40.7 |
+
+- **The Spire** (`base_future.py`): a turned ceramic tower in four drums, each clad in large panels in three tone
+  groups (lit left, mid front, shadow right) over a core a step darker; two charcoal plinth steps under a lit coping
+  (the plinth's one bright edge); three charcoal structural collars where the neon rings were, each with one small
+  mint lamp at the code's light point; the team as two tall panels on the left front (team with a team-dark header,
+  a pale hex emblem on each), both outside the turret boxes; ceramic fins with charcoal leading edges; three lit and
+  three dark window slits; the gate's reactor beacon (a charcoal pedestal, the team collar, a ceramic dome on gunmetal
+  arms, the gate light's lens) in place of the magenta glow orb; pale hazard chevrons on the plinth's face; the mount
+  decks one shadow ceramic with a team rim. Damage as shipped (cracks, energy fire), the lamps go dark at stages 2
+  and 3. Second pass (`r3`): the clean ceramic read as one material at game scale, so the lowest drum carries the
+  gate (a charcoal frame round two ceramic leaves with a dark seam and panel lines, a team-dark lintel under a team
+  strip, two steps) and a service riser climbs the left front (two gunmetal pipes in charcoal brackets). The team
+  panels are 32 and 30 degrees wide: the skins' contract (`cosmetics.bases.test.ts`) holds each skin model's body team
+  share to at least the standard base's minus 3 points, and Bio-Dome Arcology's is 6.4 (the Spire's body share is 8.45
+  at crumble 0, shipped 7.83).
+- **The Pulse Laser** (`turrets_future.py`): the pod in ceramic held under 0.86 so its lit top and core shadow show, a
+  charcoal spine over its crown, the team side panel in two tones with the pale hex, a heat sink of dark fins at the
+  back, the magenta coils anodized (cel, no glow), a steel lip at the muzzle, one mint status lamp; the lens a dark
+  violet glass. On `hover_pad_wd`.
+- **The Arc Coil**: the stacked rings ceramic with dark insulator studs, the middle ring team with a team-dark stripe,
+  the 9 lu mint orb a polished steel capacitor terminal with a charcoal equator and a 3 lu mint window (its one
+  light); the rings' heat glow and the arcs stay the shot's.
+- **The Hardlight Barrier** (`forts_future.py`): the hardlight is the wall's material, so it stays light, but built:
+  six panes in three tones (the near pane with a glint) between thin gunmetal mullions, a pale coping, four flat
+  chevrons; ceramic posts with a charcoal rail, a mint lens each (the projectors), team caps over team-dark collars,
+  the team-dark plate with the pale hex on the near post; cracks at stage 1, jagged panes at stage 2, the shards fall
+  left of the team rubble.
+- **Also installed with milestone 1, from the roll-out** (they passed, same approach; see the next section): the
+  Plasma Mortar, Gravity Well, Cryo Pod and Tractor Beam; the Sentry Pylon, Clone Bay, Skyguard Pylon and Mech Bay;
+  the Ion Turret, Starburst Gun, Starfall Battery, Tachyon Lance, Shard Spitter and Event Horizon; the Void Rampart,
+  Ion Spire, Warp Barracks and Star Bulwark.
+
+## The roll-out: the rest of Future, Cosmic
+
+The same approach item by item (each design note sits above its build). What differs:
+
+- **The Future turrets** stand on `hover_pad_wd` (a charcoal hex foot, the hover gap a dark recess, a shadow-ceramic
+  deck under a lit coping, the team hex top with a team-dark inner hex, the two-tone pennant). The Tractor Beam's
+  constant magenta coil is anodized and its emitter a small mint lens; the idle pulse ring stays (the beam's own
+  rhythm). The Plasma Mortar's and the Tractor Beam's pads carry a wider team top (their armed frames lost team share
+  to the darker decks).
+- **The Future forts:** the Sentry and Skyguard Pylons and the Mech Bay lose their mint light strips for light-split
+  ceramic, charcoal rails and one lamp where the code's light glows; the Clone Bay keeps its clone vats lit (the camp's
+  one light) behind a dark-glass window, a taller team band (the clone tank in front of it cost a point of team share);
+  the Grav Mire's well is a dark recess with a mint ring at the armed frame only, pale fins, and a team ring on the
+  foot's top (inside the foot: a bigger pennant grew the sheet 12%).
+- **The Star Ark** (`base_cosmic.py`): the twenty small glowing viewports that read as rows of beads are five large
+  ports of dark glass in flat star-white bezels (two lit, in the age's mint white); the violet hull and the star-white
+  armour bands in large plain cel panels in three tone groups (lifted, they read as rows of tiles: run r2); the mint
+  light strips, the engine glow, the landing ring's glow and the ramp lights are gone; the nose's oval cockpit pane
+  (it read as an eye) is a dark visor band with one lit strip where the code's light glows; the two team bands 2 lu
+  shorter than shipped (with the beads gone they showed 2.4 points more team, and the skins' contract holds each skin
+  model to at least the standard base's body team share minus 3 points).
+- **The Cosmic turrets** stand on `pad_wd` (a dark lavender star deck under a star-white coping, the team ring with a
+  team-dark inner ring, a star emblem); their constant glows are cel materials (the Ion Turret's coils, the Shard
+  Spitter's crystals, the Event Horizon's rim), and each keeps one small light where the fiction needs one.
+- **The Void Rampart** (the Cosmic starter wall): the five lilac crystal monoliths were the stock purple crystal look,
+  and hewn obelisks with pyramid caps still read as crystals (run r2); it is now an engineered rampart of five
+  void-metal armour plates under flat star-white caps, dark joints between them, the team facings with team-dark
+  bands, a lit coping on the plinth's lane edge.
+- **The Cosmic forts:** the Ion Spire's lilac crystal emitter is a faceted void-glass emitter under a star collar; the
+  Warp Barracks' lamps are small and on the pylons; the Star Bulwark's plates take the light split and lose the mint
+  seams; the Void Mine and the Stardust Snare keep their event glow for the sprung frame only and carry a team ring
+  on the plate (inside it, so the sheets do not grow).
+
+## The scenes (T-R3)
+
+- **Future classic, Spire City** (`scenes/future.py`): the white megacity behind the white robots is now a city of
+  slate glass and white frames, a value step darker than the robots. The far strip in three rows with value steps (the
+  back row hazed and tall, the middle row slate glass with white corner fins, the front row dark glass and low), each
+  tower with its own crown (a white halo ring, a white dome, a roof garden behind a white parapet, a roof box, or
+  none), window bands on some; a park and a river mouth break the rows; three white sky bridges; the canal with a dark
+  quay in place of its glowing edge; the sky arch off-centre over the canal without its glowing seam; three needle
+  spires of different builds (a crown band, balcony rings, buttress fins) with aviation beacons; one still hover
+  platform. The back strip: an uneven hazed skyline and one great twisted tower (thin turned slabs) on the right. The
+  mid strip: a slate plaza on a dark quay with a railing and a stair that breaks the edge, a tall tree in a round
+  planter in the foreground (off-centre left), the monorail on charcoal pylons at uneven spacing, one dark-glass dome,
+  the transit vault in dark glass on white ribs, a slim dark tower block, two street lamps of different builds. Every
+  mint and magenta glow seam, ring, edge and holo pillar is gone; light comes from windows, lamps and beacons.
+- **Cosmic classic, the Basalt Moon** (`scenes/cosmic.py`, in place of the crystal field): a moon whose lava cooled
+  into six-sided columns. The far strip: a columnar mesa (a flat-topped mass on a plan of zigzag corners, so its cliffs
+  read as lit and shaded column faces, a lit cap rock, a scree skirt) as the off-centre landmark with a lower stepped
+  mesa beside it, a smaller mesa carrying the comms dish, a broken stepped outcrop on the right, toppled columns, two
+  cryo-geyser vents (frost cones with dark mouths; their vapour plumes are ambient emitters: vapour, not light), one
+  glass dome with a landing ring, craters of different sizes on a plain whose swells break at a rift. The back strip:
+  the ringed planet low on the left, half behind a distant tableland, and flat-topped tablelands with stepped tiers.
+  The mid strip: a dust bank of broad swells (a dip shows the plain), column paving where the bank breaks through, a
+  columnar outcrop with a broken top in the foreground (off-centre left) with two toppled columns, the outpost's
+  modules of different builds (a long habitat, a two-level block, a hangar, a short habitat), the greenhouse dome, a
+  lattice mast and the landing pad with its two landing lights.

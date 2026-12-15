@@ -19,7 +19,11 @@ arcologies in the haze. Far: tall white towers with window bands, roof gardens a
 text), glazed skyways between them. Mid: a plaza terrace with planters and trees, holo kiosks, lamps
 and an elevated maglev guideway on pylons. Ambient: two streams of flying cars cross in opposite
 directions (`path`), a maglev glides along its guideway, a kiosk's holo flickers; windows, sign panels,
-kiosks and lamps light up under night skies.
+kiosks and lamps light up under night skies. World wave D (T-R3, T-R5): the towers a step under white and the plaza
+a mid grey (white is the frames', the parapet's and the skyways': the city is not white on white behind the white
+robots), planters of different sizes at uneven spacing with one big tree in the foreground, the guideway's pylons
+uneven, podiums of different sizes with gaps, fewer lamps of two heights; the guideway's glow strip, the kiosks' and
+the ring crowns' glowing bands are dark.
 
 Palette (PLAN 2b): white #E8EAF0, charcoal #23262E, mint accents (hue 160, outside the team bands);
 glass stays a pale grey-teal; magenta and mint sign panels are small accents.
@@ -101,10 +105,11 @@ def glass_tower(pt, x, y, z, w, d, h, body, fin=None, crown=None, setback=0.0, y
     hazed by the caller."""
     g = pt.g(body, finish="gloss", outline=0.3)
     h1 = h * (1.0 - setback)
-    box(g, (x, y, z + h1 / 2), (w / 2, d / 2, h1 / 2), p=9, cuts=2, rot=(0, 0, yaw))
+    # (crisp corners: the softer boxes read as pills, the old city's look)
+    box(g, (x, y, z + h1 / 2), (w / 2, d / 2, h1 / 2), p=14, cuts=2, rot=(0, 0, yaw))
     top = z + h1
     if setback > 0:
-        box(g, (x + w * 0.08, y, z + h1 + h * setback / 2), (w * 0.34, d * 0.36, h * setback / 2), p=9, cuts=2, rot=(0, 0, yaw))
+        box(g, (x + w * 0.08, y, z + h1 + h * setback / 2), (w * 0.34, d * 0.36, h * setback / 2), p=14, cuts=2, rot=(0, 0, yaw))
         top = z + h
     if fin is not None:
         gf = pt.g(fin, outline=0.2)
@@ -118,8 +123,21 @@ def glass_tower(pt, x, y, z, w, d, h, body, fin=None, crown=None, setback=0.0, y
             fx, fy = kit._at(x, y, 0, -d / 2 - 0.35, yaw)
             box(gb, (fx, fy, z + k * bands[1]), (w / 2 - 1.4, 0.4, 0.7), p=4, cuts=1, rot=(0, 0, yaw))
     if crown is not None:
-        box(pt.g(crown, outline=0.2), (x, y, top + 1.6), (w * 0.4, d * 0.4, 1.6), p=6, cuts=1, rot=(0, 0, yaw))
-        top += 3.2
+        kind, col = crown if isinstance(crown, tuple) else ("box", crown)
+        if kind == "box":
+            box(pt.g(col, outline=0.2), (x, y, top + 1.6), (w * 0.4, d * 0.4, 1.6), p=6, cuts=1, rot=(0, 0, yaw))
+            top += 3.2
+        elif kind == "ring":       # a white halo ring round the crown (the city's white is in its crowns)
+            cyl(pt.g(col, finish="gloss", outline=0.2), (x, y, top - 7.0), (x, y, top - 4.6), max(w, d) * 0.62, bevel=0.4, segs=20,
+                squash=(1.0, d / max(w, d)))
+        elif kind == "dome":
+            pt.g(col, finish="gloss", outline=0.2).lathe([(0.01, 0), (w * 0.38, 0), (w * 0.32, w * 0.16), (w * 0.16, w * 0.28), (0.01, w * 0.31)],
+                                                        (x, y, top), (x, y, top + w * 0.31), segs=16)
+            top += w * 0.31
+        elif kind == "garden":     # a roof garden: a white parapet round a green crown
+            box(pt.g(col, outline=0.2), (x, y, top + 1.0), (w * 0.47, d * 0.47, 1.0), p=6, cuts=1, rot=(0, 0, yaw))
+            rock(pt.g(SC["tree"], outline=0.3), (x, y, top + 2.0), (w * 0.4, d * 0.36, 3.6), seed=int(x * 7) % 997, jag=0.2, p=2.2)
+            top += 5.0
     return (x, y, top)
 
 
@@ -137,9 +155,9 @@ def sc_back(st, P):
         x += w + rnd.uniform(-6, 18)
     # the twisted tower: stacked slabs, each turned a little more
     gt = [pt.g(hz(SD["slate_lt"], 0.4), outline=0.0), pt.g(hz(SD["glass_sky"], 0.4), outline=0.0)]
-    for k in range(14):
-        box(gt[k % 2], (1110, 1420, 12 + k * 17), (30 - k * 0.9, 22 - k * 0.5, 8.6), p=6, cuts=1, rot=(0, 0, k * 6.5))
-    pt.g(hz(SD["frame"], 0.4), outline=0.0).lathe([(0.01, 0), (8, 0), (2, 46), (0.01, 70)], (1110, 1420, 248), (1110, 1420, 318), segs=10)
+    for k in range(24):
+        box(gt[(k // 3) % 2], (1110, 1420, 10 + k * 10), (28 - k * 0.55, 20 - k * 0.3, 6.0), p=6, cuts=1, rot=(0, 0, k * 3.8))
+    pt.g(hz(SD["frame"], 0.4), outline=0.0).lathe([(0.01, 0), (8, 0), (2, 46), (0.01, 70)], (1110, 1420, 246), (1110, 1420, 316), segs=10)
     pt.flush(st)
 
 
@@ -168,12 +186,19 @@ def sc_far(st, P):
                 x += w + rnd.uniform(4, 12)
                 continue
             body = hz(rnd.choice(cols), haze)
-            top = glass_tower(pt, cx, y, 24, w, 30, h, body, fin=hz(fin, haze) if fin else None,
-                              crown=hz(SD["roof"], haze) if rnd.random() < 0.5 else None, setback=rnd.choice((0.0, 0.0, 0.22)),
-                              yaw=rnd.choice((-8, 0, 8)), bands=(hz(SD["glass_sky"], haze), rnd.uniform(9, 14)) if ri else None)
+            ck = rnd.random()
+            crown = (("ring", hz(SD["frame"], haze)) if ck < 0.22 else ("dome", hz(SD["frame2"], haze)) if ck < 0.34 else
+                     ("garden", hz(SD["frame2"], haze)) if ck < 0.46 else ("box", hz(SD["roof"], haze)) if ck < 0.75 else None)
+            top = glass_tower(pt, cx, y, 24, w, 30, h, body, fin=hz(fin, haze) if fin else None, crown=crown,
+                              setback=rnd.choice((0.0, 0.0, 0.22)), yaw=rnd.choice((-8, 0, 8)),
+                              bands=(hz(SD["glass_sky"], haze), rnd.uniform(14, 20)) if ri and rnd.random() < 0.6 else None)
             if ri == 2 and rnd.random() < 0.45:
                 lights.append((cx, y - 16, 24 + h * 0.6))
             x += w + rnd.uniform(3, 14)
+    # three white sky bridges at different heights (the city's white lifted clear of the robots' band)
+    gsb = pt.g(hz(SD["frame"], 0.12), finish="gloss", outline=0.3)
+    for (xa, xb, yy, z) in ((90, 170, 650, 104), (590, 690, 660, 128), (1150, 1250, 650, 96)):
+        gsb.capsule((xa, yy, z), (xb, yy, z), 3.0)
     # the park in the gap: low round trees
     gt, gt2 = pt.g(SC["tree"], outline=0.4), pt.g(SC["tree_dk"], outline=0.4)
     for k, x in enumerate((342, 366, 398, 428)):
@@ -217,15 +242,16 @@ def sc_mid(st, P):
     pt = Parts()
     rnd = random.Random(73)
     # the plaza: slate paving on a dark quay with a railing; a stair down at x 470-520 breaks the edge
+    # (square ends: rounded, the two quay walls met in an X at the stair)
     g = pt.g(SD["plaza"], outline=0.0)
-    box(g, (90, 84, 22), (430, 58, 22), p=7, cuts=2)
-    box(g, (980, 84, 22), (470, 58, 22), p=7, cuts=2)
-    box(pt.g(SD["plaza_dk"], outline=0.0), (495, 92, 16), (40, 50, 16), p=7, cuts=2)
+    box(g, (90, 84, 22), (430, 58, 22), p=14, cuts=2)
+    box(g, (980, 84, 22), (470, 58, 22), p=14, cuts=2)
+    box(pt.g(SD["plaza_dk"], outline=0.0), (495, 92, 16), (42, 50, 16), p=14, cuts=2)
     gq = pt.g(SD["quay"], outline=0.3)
-    box(gq, (90, 27.4, 22), (430, 1.6, 21), p=6, cuts=1)
-    box(gq, (980, 27.4, 22), (470, 1.6, 21), p=6, cuts=1)
+    box(gq, (90, 27.4, 22), (430, 1.6, 21), p=14, cuts=1)
+    box(gq, (980, 27.4, 22), (470, 1.6, 21), p=14, cuts=1)
     for k in range(4):
-        box(pt.g(SD["plaza_dk"], outline=0.2), (495, 40 - k * 3.2, 30 - k * 4.6), (34, 1.6, 0.9), p=5, cuts=1)
+        box(pt.g(SD["plaza_dk"], outline=0.2), (495, 40 - k * 3.2, 30 - k * 4.6), (38, 1.6, 0.9), p=12, cuts=1)
     grl = pt.g(SD["frame2"], finish="metal", outline=0.3)
     for xa, xb in ((-330, 450), (540, 1440)):
         grl.capsule((xa, 30, 51), (xb, 30, 51), 0.6)
@@ -331,6 +357,9 @@ SM = dict(
     white=0xE8EAF0, white2=0xD8DBE4, white3=0xC6CAD4, char=0x23262E, char2=0x3A3E48, glass=0xA8C0C0, glass_dk=0x7E9696, mint=0x3AF0B4,
     mint_lt=0x9CF0D4, mint_dk=0x5E9A8C, dark=0x464C58, magenta=0xD866B0, leaf=0x6E9A6A, leaf_dk=0x5A8458, soil=0x7A6E62, plaza=0xC8CCD4, plaza_dk=0xAEB2BC, metal=0x9A9EA8,
     arco=0xC4C8D0, arco_g=0x9EB4A0,
+    # world wave D (T-R3: not white on white behind the white robots): the towers a step under white, the plaza and
+    # podiums a mid grey; white is the frames', the parapet's and the skyways'
+    tower=0xBEC4CE, tower2=0xAAB1BD, paving=0x8E929E, paving_dk=0x777B88,
 )
 SM_SKY = {"top": "#86AECF", "bottom": "#EEF0F2", "horizon": "#F2F4F4", "cloudTint": "#FAFBFC", "celestial": "sun",
           "sunAt": [340, -560, 34], "clouds": 0.8}
@@ -352,7 +381,7 @@ def tower(P, st, x, y, w, h, d=None, seed=0, z=0.0, signs=(), lights=True, top="
     magenta, no text)."""
     rnd = random.Random(seed)
     d = d or w * 0.8
-    gw = P.g(SM["dark"] if dark else (SM["white"] if seed % 3 else SM["white2"]), finish="gloss" if dark else "matte", outline=0.5)
+    gw = P.g(SM["dark"] if dark else (SM["tower"] if seed % 3 else SM["tower2"]), finish="gloss" if dark else "matte", outline=0.5)
     box(gw, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=5.0, cuts=3, taper=(1.0, 0.9))
     gb = P.g(SM["mint_dk"], outline=0.0, highlight=False) if dark else P.g(SM["glass_dk"], outline=0.0, highlight=False)
     for k in range(greens):
@@ -380,8 +409,8 @@ def tower(P, st, x, y, w, h, d=None, seed=0, z=0.0, signs=(), lights=True, top="
         P.g(SM["char2"], outline=0.3).capsule((x, y, zt), (x, y, zt + h * 0.24), 1.0)
         st.amb("blink", "bd.light", (x, y, zt + h * 0.24 + 3), period=1400, tint=0xF6D8EC)
     elif top == "ring":
-        cyl(P.g(SM["white3"], outline=0.4), (x, y, zt), (x, y, zt + 10), w * 0.36, bevel=1.0, segs=24)
-        cyl(P.g(SM["mint"], glow=True), (x, y, zt + 4), (x, y, zt + 6), w * 0.37, bevel=0.2, segs=24)
+        cyl(P.g(SM["white"], outline=0.4), (x, y, zt), (x, y, zt + 10), w * 0.36, bevel=1.0, segs=24)
+        cyl(P.g(SM["dark"], outline=0.0), (x, y, zt + 4), (x, y, zt + 6), w * 0.37, bevel=0.2, segs=24)
     for (sz, color) in signs:
         g = P.g(color, glow=True)
         box(g, (x + w * 0.18, y - d / 2 - 1.4, z + sz), (w * 0.22, 0.6, 9), p=4, cuts=1)
@@ -433,12 +462,15 @@ def sm_far(st, P):
         gsk.capsule((x0 + w0 / 2 - 4, ya, zz), (x1 - w1 / 2 + 4, ya, zz), 6.0)
         gskg.capsule((x0 + w0 / 2 - 4, ya - 1.6, zz + 1.6), (x1 - w1 / 2 + 4, ya - 1.6, zz + 1.6), 4.0)
     # 3. low podiums and green terraces at the foot
-    gp, gl = pt.g(SM["plaza_dk"], outline=0.3), pt.g(SM["leaf"], outline=0.3)
+    gp, gl = pt.g(SM["paving_dk"], outline=0.3), pt.g(SM["leaf"], outline=0.3)
     for i in range(14):
-        x = -280 + i * 128
-        box(gp, (x, 330, 14), (56, 26, 16), p=5, cuts=2)
-        for k in range(3):
-            kit.round_bush(gl, x - 30 + k * 30, 312, 7, seed=400 + i * 3 + k, z=30, flat=0.8)
+        if i in (3, 8, 11):
+            continue
+        x = -280 + i * 128 + rnd.uniform(-20, 20)
+        hw, hh = rnd.uniform(36, 60), rnd.uniform(10, 20)
+        box(gp, (x, 330, hh - 2), (hw, 26, hh), p=5, cuts=2)
+        for k in range(rnd.choice((1, 2, 3))):
+            kit.round_bush(gl, x - hw * 0.5 + k * hw * 0.5, 312, rnd.uniform(5.5, 8.5), seed=400 + i * 3 + k, z=hh * 2 - 2, flat=0.8)
     pt.flush(st)
 
 
@@ -446,24 +478,26 @@ def sm_mid(st, P):
     pt = Parts()
     rnd = random.Random(73)
     # the plaza terrace with a parapet
-    box(pt.g(SM["plaza"], outline=0.0), (600, 80, 22), (930, 46, 22), p=6, cuts=2)
+    box(pt.g(SM["paving"], outline=0.0), (600, 80, 22), (930, 46, 22), p=6, cuts=2)
     box(pt.g(SM["white"], outline=0.4), (600, 36, 47), (930, 1.6, 3.4), p=4, cuts=1)
-    gl = pt.g(SM["plaza_dk"], outline=0.0)
+    gl = pt.g(SM["paving_dk"], outline=0.0)
     for x in range(-280, 1480, 40):
         box(gl, (x, 80, 44.2), (0.6, 40, 0.3), p=4, cuts=1)
     # planters with trees
     gpl, gs = pt.g(SM["white2"], outline=0.5), pt.g(SM["soil"], outline=0.0)
     gtr, gtr2, gtk = pt.g(SM["leaf"], outline=0.5), pt.g(SM["leaf_dk"], outline=0.5), pt.g(SM["char2"], outline=0.4)
-    for i, x in enumerate((-200, -40, 140, 330, 760, 940, 1100, 1300)):
-        box(gpl, (x, 84, 52), (22, 12, 8), p=5, cuts=2)
-        box(gs, (x, 84, 60.2), (19, 10, 1.0), p=4, cuts=1)
-        kit.broadleaf(gtr if i % 2 else gtr2, gtk, x, 84, rnd.uniform(64, 84), rnd.uniform(18, 24), seed=500 + i, z=60)
+    # (world wave D: planters of different sizes at uneven spacing, the big one in the foreground off-centre left)
+    for i, (x, y, k) in enumerate(((-210, 84, 1.0), (-30, 88, 0.75), (250, 60, 1.55), (430, 90, 0.7), (790, 84, 1.0),
+                                   (1010, 88, 0.8), (1310, 84, 1.15))):
+        box(gpl, (x, y, 44 + 8 * k), (22 * k, 12 * k, 8 * k), p=5, cuts=2)
+        box(gs, (x, y, 44 + 16.2 * k), (19 * k, 10 * k, 1.0), p=4, cuts=1)
+        kit.broadleaf(gtr if i % 2 else gtr2, gtk, x, y, rnd.uniform(64, 84) * k, rnd.uniform(18, 24) * k, seed=500 + i, z=44 + 16 * k)
     # the maglev guideway on T-pylons
     rz, ry = SM_RAIL
     gw, gc = pt.g(SM["white"], outline=0.5), pt.g(SM["char2"], outline=0.4)
     box(gw, (600, ry, rz - 6), (930, 7, 6), p=5, cuts=2)
-    box(pt.g(SM["mint"], glow=True), (600, ry - 7.4, rz - 7), (930, 0.4, 1.0), p=4, cuts=1)
-    for x in range(-240, 1500, 170):
+    box(pt.g(SM["dark"], outline=0.0), (600, ry - 7.4, rz - 7), (930, 0.4, 1.0), p=4, cuts=1)
+    for x in (-240, -64, 120, 340, 540, 720, 930, 1110, 1300, 1480):
         box(gw, (x, ry, (44 + rz - 12) / 2), (6, 6, (rz - 12 - 44) / 2), p=5, cuts=2, taper=(1.2, 1.0))
         box(gc, (x, ry, rz - 13), (14, 8, 2.4), p=4, cuts=1)
     # holo kiosks: round pavilions with a dome and a mint ring
@@ -471,14 +505,15 @@ def sm_mid(st, P):
         cyl(pt.g(SM["white2"], outline=0.5), (x, 60, 44), (x, 60, 62), 16, bevel=1.4, segs=24)
         pt.g(SM["glass"], finish="gloss", outline=0.5).lathe([(17 * math.cos(math.pi / 2 * k / 8), 12 * math.sin(math.pi / 2 * k / 8)) for k in range(9)],
                                                              (x, 60, 62), (x, 60, 74), segs=24)
-        cyl(pt.g(SM["mint"], glow=True), (x, 60, 56), (x, 60, 58), 16.4, bevel=0.2, segs=24)
+        cyl(pt.g(SM["dark"], outline=0.0), (x, 60, 56), (x, 60, 58), 16.4, bevel=0.2, segs=24)
         st.light((x, 42, 54), 7)
     # lamp posts
-    for x in (40, 240, 440, 860, 1040, 1380):
-        gc.capsule((x, 50, 44), (x, 50, 104), 1.2)
-        gc.capsule((x, 50, 104), (x + 8, 50, 106), 0.9)
-        box(pt.g(SM["mint_lt"], glow=True), (x + 9, 49, 104), (3.4, 2.4, 1.4), p=4, cuts=1)
-        st.light((x + 9, 47, 102), 7)
+    for k, x in enumerate((40, 470, 880, 1220)):
+        top = 104 if k % 2 == 0 else 88
+        gc.capsule((x, 50, 44), (x, 50, top), 1.2)
+        gc.capsule((x, 50, top), (x + 8, 50, top + 2), 0.9)
+        box(pt.g(SM["mint_lt"], glow=True), (x + 9, 49, top), (3.0, 2.0, 1.2), p=4, cuts=1)
+        st.light((x + 9, 47, top - 2), 7)
     pt.flush(st)
 
 
@@ -692,8 +727,14 @@ def tg_mid(st, P):
     ly = TG_LAKE_Y
     # the shore: lawn and sand in front, the lake behind it, a far wooded bank
     g, g2 = pt.g(TG["leaf_lt"], outline=0.0), pt.g(TG["moss"], outline=0.0)
-    for i in range(15):
-        rock(g, (-300 + i * 130, 70, 8), (96, 44, 38 + rnd.uniform(0, 6)), seed=i, jag=0.04, p=2.6)
+    # (world wave D, T-R3: broad swells of lawn at uneven spacing with a dip, in place of fifteen equal lumps in a row)
+    x, i = -320.0, 0
+    while x < 1480:
+        w = rnd.uniform(160, 260)
+        h = 30.0 if 660 < x + w / 2 < 760 else rnd.uniform(36, 46)
+        rock(g, (x + w / 2, 72, 8), (w * 0.6, 46, h), seed=i, jag=0.03, p=2.4)
+        x += w * rnd.uniform(0.55, 0.7)
+        i += 1
     for i in range(18):
         g2.blob((rnd.uniform(-260, 1460), rnd.uniform(40, 60), 44), (rnd.uniform(20, 40), 8, 2), p=2.4, cuts=2)
     pt.g(TG["water"], finish="gloss", outline=0.0).blob((600, ly, 38.4), (1100, 28, 1.4), p=6, cuts=2)

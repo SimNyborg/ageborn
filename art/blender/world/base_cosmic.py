@@ -25,7 +25,10 @@ World wave D (the detail standard; look_world.opt_in at the end), with waves A-C
   star-white bezels on the hull's left, two of them lit (life aboard); the bridge's glowing violet band is a dark glass
   canopy; the portholes, the engine glow, the landing ring's glow, the ramp's edge lights and the nose's glow strips
   and halo are gone; the code's lights (meta lightsLu) now come from small mint lamps on the hull, the nose beacon and
-  a lit cockpit pane, and the open doorway's light: a light only where the fiction needs one, in one colour family;
+  a lit strip in the bridge visor (a dark glass band across the nose: an oval cockpit pane read as an eye), and the
+  open doorway's light: a light only where the fiction needs one, in one colour family (the lit ports a mint white);
+- the panels are plain cel parts in fewer, larger plates (lifted, each caught its own lit top and dark foot and the
+  armour read as rows of tiles);
 - the turret boxes (45 lu to either side of a mount, 75 lu up) are calm: the panels' first tones only, no ports or
   lamps; the hover discs' glow rings are dark skirts under star-white decks with a team rim.
 """
@@ -131,8 +134,8 @@ def _damage(rig):
     g.slab(_jagged(xx, zz + 8.0, 9.0, 7.0, seed=4, amp=0.3), yy, 0.8)
     rig.part("scorch", g, "#2C2440", outline=0, highlight=False)
     g = Geo()
-    for a_deg, z in ((-150, Z0 + 63), (-118, Z0 + 144)):
-        g.blob(on_hull(a_deg, z, 4.4), (3.9, 3.9, 3.9), p=2.4, rot=(0, 0, a_deg + 90))
+    for a_deg, z in ((-138, Z0 + 63), (-110, Z0 + 144)):
+        g.blob(on_hull(a_deg, z, 2.5), (3.9, 0.9, 3.9), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)
     # 3: a breach at the foot with a cable hanging out and fire, the nose snapped to a burning stump
     bx, by, bz = front(Z0 + 52, 18.0, push=1.0)
@@ -170,7 +173,7 @@ ARM_T = (("#DAD5EA", "#D3CEE4"), ("#C3BDD6", "#BEB8D1"), ("#A7A1BE", "#A19BB8"))
 ARM_CORE = "#8E88A6"
 GLASS = "#241D36"            # dark glass (cel-shaded): ports, the canopy
 GLASS_SKY = "#4E4670"
-PORT_LIT = "#FFE9C4"         # a lit port (warm: life aboard)
+PORT_LIT = "#DDF7EC"         # a lit port (life aboard, in the age's one light colour: a mint white)
 BOXES = [(mx - 45, mx + 45, my - 4, my + 75) for mx, my in ((-6, 46), (-50, 112), (-8, 178), (-56, 246))]
 
 
@@ -204,12 +207,12 @@ def build(rig, M):
     # the hull: a dark core clad in panels (the joints show the core: soft value steps)
     g = Geo().lathe(PROFILE, (SP[0], SP[1], Z0), (SP[0], SP[1], Z0 + 218), segs=40, squash=(1.0, 0.8))
     rig.part("body", g, HULL_CORE, finish="gloss")
-    hull_rows = [(Z0 + 30, Z0 + 40, list(range(-212, 61, 34))), (Z0 + 86, Z0 + 100, list(range(-200, 61, 30))),
-                 (Z0 + 114, Z0 + 126, list(range(-226, 46, 34))), (Z0 + 162, Z0 + 186, list(range(-206, 64, 30)))]
+    hull_rows = [(Z0 + 30, Z0 + 40, list(range(-212, 61, 46))), (Z0 + 86, Z0 + 100, list(range(-200, 61, 44))),
+                 (Z0 + 114, Z0 + 126, list(range(-226, 46, 46))), (Z0 + 162, Z0 + 186, list(range(-206, 64, 45)))]
     panels = KD.lathe_panels(rig, "body", SP, radius_at, hull_rows, _tone(HULL_T), relief=0.5, squash=0.8, seed=7)
     # the star-white armour bands, in panels
-    arm_rows = [(Z0 + 4, Z0 + 30, list(range(-210, 61, 30))), (Z0 + 100, Z0 + 114, list(range(-224, 47, 34))),
-                (Z0 + 186, Z0 + 204, list(range(-200, 60, 40)))]
+    arm_rows = [(Z0 + 4, Z0 + 30, list(range(-210, 61, 45))), (Z0 + 100, Z0 + 114, list(range(-224, 47, 45))),
+                (Z0 + 186, Z0 + 204, list(range(-200, 60, 52)))]
     arm = KD.lathe_panels(rig, "body", SP, lambda z: radius_at(z) + 1.4, arm_rows, _tone(ARM_T), relief=0.6,
                           squash=0.8, seed=9)
     g = Geo()
@@ -217,10 +220,14 @@ def build(rig, M):
         g.lathe([(radius_at(z0) + 1.0, 0), (radius_at((z0 + z1) / 2) + 1.4, (z1 - z0) / 2), (radius_at(z1) + 1.0, z1 - z0)],
                 (SP[0], SP[1], z0), (SP[0], SP[1], z1), segs=40, squash=(1.0, 0.8))
     rig.part("body", g, ARM_CORE)
-    KD.give(rig, "body", panels, highlight=True, finish="gloss")
-    KD.give(rig, "body", arm, highlight=True, finish="gloss")
+    # (plain cel panels, as on the Spire: lifted, each panel caught its own lit top and dark foot and the armour read
+    # as rows of tiles; look-dev run r2)
+    KD.give(rig, "body", panels, highlight=False, finish="gloss")
+    KD.give(rig, "body", arm, highlight=False, finish="gloss")
     # team hull bands (the big team areas), each with a team-dark stripe at its middle (two tones)
-    for z0, z1 in ((Z0 + 40, Z0 + 86), (Z0 + 126, Z0 + 162)):
+    # (each band 4 lu short of the shipped height: with the bead rows gone the bands showed 2.4 points more team than
+    # shipped, and the skins' contract holds each skin model to at least the standard base's body team share minus 3)
+    for z0, z1 in ((Z0 + 42, Z0 + 84), (Z0 + 128, Z0 + 160)):
         g = Geo().lathe([(radius_at(z0) + 1.0, 0), (radius_at((z0 + z1) / 2) + 1.6, (z1 - z0) / 2),
                          (radius_at(z1) + 1.0, z1 - z0)], (SP[0], SP[1], z0), (SP[0], SP[1], z1), segs=40,
                         squash=(1.0, 0.8))
@@ -250,15 +257,16 @@ def build(rig, M):
     rig.part("body", sky, GLASS_SKY, finish="gloss", outline=0)
     # five large ports on the hull's left (outside the turret boxes): star-white bezels, dark glass, two lit
     bez, port, lit, glint = Geo(), Geo(), Geo(), Geo()
-    for a_deg, z, on in ((-150, Z0 + 63, True), (-122, Z0 + 63, False), (-146, Z0 + 144, False), (-118, Z0 + 144, True),
-                         (-134, Z0 + 94, False)):
-        p = on_hull(a_deg, z, 1.6)
-        bez.blob(p, (5.2, 5.2, 5.2), p=2.4, rot=(0, 0, a_deg + 90))
-        q = on_hull(a_deg, z, 3.4)
-        (lit if on else port).blob(q, (3.6, 3.6, 3.6), p=2.4, rot=(0, 0, a_deg + 90))
+    # (flat discs on the hull, a little toward the front: as spheres near the limb they read as bubbles; look-dev r3)
+    for a_deg, z, on in ((-138, Z0 + 63, True), (-114, Z0 + 63, False), (-134, Z0 + 144, False), (-110, Z0 + 144, True),
+                         (-124, Z0 + 94, False)):
+        p = on_hull(a_deg, z, 0.9)
+        bez.blob(p, (5.4, 1.5, 5.4), p=2.4, rot=(0, 0, a_deg + 90))
+        q = on_hull(a_deg, z, 1.9)
+        (lit if on else port).blob(q, (3.7, 0.9, 3.7), p=2.4, rot=(0, 0, a_deg + 90))
         if not on:
-            r = on_hull(a_deg + 3, z + 1.6, 4.6)
-            glint.blob(r, (1.2, 1.2, 1.0), p=2.0)
+            r = on_hull(a_deg + 3, z + 1.6, 2.6)
+            glint.blob(r, (1.2, 0.5, 1.0), p=2.0, rot=(0, 0, a_deg + 90))
     rig.part("body", bez, ARM_T[0][0], finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", port, GLASS, finish="gloss", outline=0)
     rig.part("body", glint, GLASS_SKY, highlight=False, outline=0)
@@ -282,11 +290,23 @@ def build(rig, M):
     g = Geo()
     cyl(g, (SP[0], SP[1], Z0 + 213), (SP[0], SP[1], Z0 + 216.5), 24.2, bevel=0.3, segs=32, squash=(1.0, 0.8))
     rig.part("tip", g, K.VIOLET_DK, finish="gloss", outline=0.4)
-    g = Geo().blob((SP[0] - 2.0, SP[1] - 14.6 * 0.8 - 1.4, Z0 + 240), (5.0, 1.4, 4.0), p=2.6)
-    rig.part("tip", g, GLASS, finish="gloss", outline=0.5, outline_hex=SEAM)
-    g = Geo().blob((SP[0] - 2.4, SP[1] - 14.6 * 0.8 - 2.6, Z0 + 240.6), (2.6, 0.8, 2.0), p=2.6)
-    rig.part("tip", g, glow=K.MINT_CORE, outline=0)
-    KD.lamp(rig, "tip", (SP[0], SP[1] - 1.2, Z0 + 274), r=2.4, normal=(0, -1, 0.5))
+    # the bridge visor: a dark glass band across the nose's front (the sky on its upper half; an oval pane read as an
+    # eye), one short lit strip in it where the code's light glows
+    vis, vsky, vlit = Geo(), Geo(), Geo()
+    KD.sector_panel(vis, SP, nose_r, math.radians(-150), math.radians(-36), Z0 + 236.0, Z0 + 240.0, relief=0.9,
+                    depth=0.8, squash=0.8)
+    KD.sector_panel(vsky, SP, nose_r, math.radians(-150), math.radians(-36), Z0 + 240.0, Z0 + 243.4, relief=0.9,
+                    depth=0.8, squash=0.8)
+    KD.sector_panel(vlit, SP, nose_r, math.radians(-104), math.radians(-80), Z0 + 237.0, Z0 + 239.4, relief=1.3,
+                    depth=0.5, squash=0.8)
+    rig.part("tip", vis, GLASS, finish="gloss", outline=0.4, outline_hex=SEAM)
+    rig.part("tip", vsky, GLASS_SKY, finish="gloss", outline=0)
+    rig.part("tip", vlit, glow=PORT_LIT, outline=0)
+    # the beacon on a short mast over the nose (the shipped halo set the base's height band, which the skin models'
+    # contract measures against: the mast keeps it without the glow)
+    g = Geo().capsule((SP[0], SP[1], Z0 + 270), (SP[0], SP[1], Z0 + 281), 1.1, 0.8)
+    rig.part("tip", g, K.STAR_TRIM, finish="metal", outline=0.4)
+    KD.lamp(rig, "tip", (SP[0], SP[1] - 1.2, Z0 + 282.4), r=2.4, normal=(0, -1, 0.5))
 
     # fins: a back fin (lost at stage 1) and a front fin, star-white leading edges and team tips
     g = Geo().slab([(SP[0] - 44, 20), (SP[0] - 78, 12), (SP[0] - 62, 70), (SP[0] - 46, 120)], SP[1] + 2, 6)

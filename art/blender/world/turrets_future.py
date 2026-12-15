@@ -611,7 +611,7 @@ def tractor_build(rig):
     g = Geo().lathe([(0, -2.6), (8.0, -0.8), (12.6, 3.2), (13.0, 4.6), (11.6, 4.6), (7.4, 1.8), (0, 0.6)],
                     (dx - 3.0, dy, dz), (dx - 2.0, dy, dz), segs=28)
     rig.part("head", g, TB_WHITE, finish="gloss", outline_hex=TRIM)
-    g = Geo().lathe([(11.4, 3.6), (13.2, 4.0), (13.2, 5.4), (11.2, 5.2)], (dx - 3.0, dy, dz), (dx - 2.0, dy, dz), segs=28)
+    g = Geo().lathe([(10.8, 3.3), (13.4, 3.9), (13.4, 5.6), (10.6, 5.3)], (dx - 3.0, dy, dz), (dx - 2.0, dy, dz), segs=28)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo().lathe([(0, -0.8), (3.6, -0.7), (3.6, 0.7), (0, 0.8)], (dx + 1.0, dy - 0.3, dz), (dx + 2.0, dy - 0.3, dz), segs=18)
     rig.part("head", g, PL_COIL, finish="metal", outline=0.4, outline_hex=CHARCOAL)

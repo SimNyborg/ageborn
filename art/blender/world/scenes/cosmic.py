@@ -165,6 +165,50 @@ def fallen(g, gcap, p0, p1, r, seed=0):
     gcap.lathe([(0.01, 0), (r * 1.01, 0), (r * 0.96, 1.2), (0.01, 1.2)], q, p1, segs=6, rot=(0, 0, 30 + seed % 30))
 
 
+def fluted_mesa(g, gcap, gtal, x, y, z, rx, ry, h, seed=0, flutes=None, tier=0.0, tier_dx=0.2, lean=0.0):
+    """A columnar basalt mesa (Devils Tower, not a silo): one mass on a lobed plan of zigzag corners, so its cliffs carry
+    sharp vertical ridges that the toon light splits into lit and shaded column faces; a flared foot, a top broken
+    into column stubs and notches (not a flat lid), a lit cap rock a touch proud, an optional smaller tier off-centre
+    (`tier`: a share of the height), a tall scree skirt with fallen blocks."""
+    rnd = random.Random(seed)
+    n = flutes or max(14, int((rx + ry) / 3.0))
+    p1, p2 = rnd.uniform(0, 6.28), rnd.uniform(0, 6.28)
+    plan = []
+    for i in range(n * 2):
+        a = 2 * math.pi * (i + rnd.uniform(-0.15, 0.15)) / (n * 2)
+        k = 1.0 + 0.14 * math.sin(2 * a + p1) + 0.08 * math.sin(3 * a + p2) + rnd.uniform(-0.05, 0.04)
+        k *= 1.0 if i % 2 == 0 else rnd.uniform(0.88, 0.93)
+        plan.append((math.cos(a) * rx * k, math.sin(a) * ry * k))
+    kit._prism(g, x, y, z, plan, [(z, 1.24), (z + h * 0.12, 1.09), (z + h * 0.35, 1.0), (z + h * 0.9, 0.95), (z + h - 2.2, 0.94)])
+    kit._prism(gcap, x, y, z, plan, [(z + h - 2.6, 0.952), (z + h, 0.935)])
+    # the broken top: column stubs standing proud and a notch cut down (the skyline steps, it is not a lid)
+    for k in range(rnd.randint(3, 5)):
+        a = rnd.uniform(0, 2 * math.pi)
+        rr = rnd.uniform(0.2, 0.7)
+        cx, cy = x + math.cos(a) * rx * rr, y + math.sin(a) * ry * rr * 0.6
+        cr = rnd.uniform(0.12, 0.2) * rx
+        ch = h * rnd.uniform(0.04, 0.1)
+        sub = [(math.cos(math.pi / 3 * m + 0.4) * cr, math.sin(math.pi / 3 * m + 0.4) * cr) for m in range(6)]
+        kit._prism(g, cx, cy, z + h, sub, [(z + h - 1.0, 1.0), (z + h + ch - 1.6, 1.0)])
+        kit._prism(gcap, cx, cy, z + h, sub, [(z + h + ch - 2.0, 1.02), (z + h + ch, 0.96)])
+    if tier > 0:
+        th = h * tier
+        sub = [(px * 0.5 + rx * tier_dx, py * 0.58) for px, py in plan]
+        kit._prism(g, x, y, z + h, sub, [(z + h - 1.0, 1.0), (z + h + th - 2.2, 0.95)])
+        kit._prism(gcap, x, y, z + h, sub, [(z + h + th - 2.6, 0.962), (z + h + th, 0.945)])
+    n0 = len(gtal.bm.verts)
+    gtal.lathe([(0.01, 0.0), (rx * 1.6, 0.0), (rx * 1.34, h * 0.12), (rx * 1.15, h * 0.26), (rx * 1.06, h * 0.36), (0.01, h * 0.37)],
+               (x, y, z), (x, y, z + h), segs=26, squash=(1.0, ry / rx * 1.04))
+    from world.common import _jitter
+    _jitter(gtal, n0, (x, y, z), 0.1, seed + 7, 2.2 / max(1.0, min(rx, ry)))
+    for k in range(int(rx / 7)):
+        a = rnd.uniform(math.pi * 1.05, math.pi * 1.95)
+        r = rnd.uniform(1.15, 1.6)
+        bx, by = x + math.cos(a) * rx * r, y + math.sin(a) * ry * r
+        bz = z + h * max(0.0, 0.3 - (r - 1.15) * 0.6)
+        rock(g, (bx, by, bz), (rnd.uniform(2.5, 6), rnd.uniform(2.5, 5), rnd.uniform(2, 4.5)), seed=seed + 30 + k, jag=0.25, p=2.2, cuts=2)
+
+
 def vent(pt, st, x, y, z, r, seed=0, rate=1.2, speed=30.0, scale=1.1):
     """A cryo-geyser: a low cone of frost round a dark mouth and a fan of frost on the dust beside it; its
     vapour plume is an ambient emitter (vapour, not light)."""
@@ -221,7 +265,7 @@ def back(st, P):
     body = [pt.g(hz(B["basalt_md"], 0.4), outline=0.0), pt.g(hz(B["basalt_md"], 0.4), outline=0.0)]
     cap = pt.g(hz(B["basalt_lt"], 0.4), outline=0.0)
     tal = pt.g(hz(B["scree"], 0.42), outline=0.0)
-    for (x, y, rx, ry, h, tier, seed) in ((400, 1360, 74, 40, 150, 0.0, 3), (-150, 1400, 130, 50, 66, 0.0, 5), (660, 1400, 150, 46, 54, 0.34, 7),
+    for (x, y, rx, ry, h, tier, seed) in ((410, 1360, 46, 30, 112, 0.0, 3), (-150, 1400, 130, 50, 66, 0.0, 5), (660, 1400, 150, 46, 54, 0.34, 7),
                                           (1010, 1390, 110, 44, 92, 0.0, 9), (1340, 1410, 160, 50, 60, 0.22, 11)):
         kit.butte(body[0], body, tal, x, y, 40, rx, ry, h, seed=seed, bands=((0.3, 0.38),), g_cap=cap, tier=tier)
     pt.flush(st)
@@ -241,28 +285,25 @@ def far(st, P):
     kit.hill(pt.g(B["dust_dk"], outline=0.0), 930, 420, -30, 120, 70, 70, seed=6, jag=0.05, p=2.3)
     for i, (x, rx) in enumerate(((-60, 16), (300, 11), (560, 22), (1140, 14), (1390, 19))):
         crater(pt, x, rnd.uniform(246, 260), rnd.uniform(44, 70), rx, seed=i)
-    body = [pt.g(B["basalt"], outline=0.4), pt.g(B["basalt_md"], outline=0.4)]
+    # (the far mesas a step lighter than the near rock: depth by value, and they stand clear of the dark sky)
+    body = [pt.g(B["basalt_md"], outline=0.4), pt.g(0x665D7D, outline=0.4)]
     cap = pt.g(B["basalt_lt"], outline=0.3)
     scree = pt.g(B["scree"], outline=0.3)
     # 1. the landmark: a great column tower (flat top, steep flanks) with a scree skirt and toppled columns
-    column_stand(body, cap, 690, 300, 54, 120, 44, 196, r=7.4, seed=41, peak=-0.15, core=0.45, fall=0.95, front=0.28, skip=0.06)
-    column_stand(body, cap, 770, 286, 54, 70, 26, 92, r=6.8, seed=42, peak=-0.8, core=0.1, fall=0.8, front=0.4, skip=0.15)
-    n0 = len(scree.bm.verts)
-    scree.lathe([(0.01, 0), (104, 0), (84, 16), (66, 34), (0.01, 36)], (700, 292, 46), (700, 292, 82), segs=26, squash=(1.0, 0.42))
-    from world.common import _jitter
-    _jitter(scree, n0, (700, 292, 46), 0.08, 47, 0.05)
+    fluted_mesa(body[1], cap, scree, 688, 304, 50, 66, 38, 168, seed=41, tier=0.16, tier_dx=-0.18)
+    fluted_mesa(body[0], cap, scree, 786, 292, 50, 40, 24, 74, seed=42)
     for k, (p0, p1, r) in enumerate((((604, 262, 60), (636, 258, 58), 5.6), ((758, 254, 58), (796, 262, 61), 6.0), ((646, 250, 57), (662, 246, 56), 5.0))):
         fallen(body[k % 2], cap, p0, p1, r, seed=k)
     # 2. the dish's outcrop (left): a lower stepped stand, a short mast to the dish, a beacon above
-    column_stand(body, cap, 190, 262, 56, 50, 24, 98, r=6.0, seed=31, peak=0.15, core=0.2, fall=0.75, front=0.3)
+    fluted_mesa(body[0], cap, scree, 190, 266, 54, 36, 22, 86, seed=31)
     dx, dy, dz = DISH
     gi = pt.g(K["metal_dk"], outline=0.4)
     for sx in (-4, 4):
-        gi.capsule((dx + sx, dy, 148), (dx + sx * 0.25, dy, dz - 6), 1.3)
+        gi.capsule((dx + sx, dy, 136), (dx + sx * 0.25, dy, dz - 6), 1.3)
     gi.capsule((dx, dy, dz - 6), (dx, dy, dz + 20), 0.6)
     st.amb("blink", "bd.light", (dx, dy, dz + 22), period=1500, tint=0xF6C6E4)
     # 3. a low broken outcrop on the right, its own shape (a slanting stand)
-    column_stand(body, cap, 1330, 270, 62, 84, 22, 70, r=6.2, seed=61, peak=0.6, core=0.05, fall=0.9, front=0.35, skip=0.2)
+    fluted_mesa(body[1], cap, scree, 1330, 274, 60, 56, 28, 50, seed=61, tier=0.36, tier_dx=0.3)
     # 4. the geysers (vapour plumes) and one dome with its landing ring
     vent(pt, st, 452, 258, 60, 13, seed=71, rate=1.3, speed=32, scale=1.15)
     vent(pt, st, 1084, 262, 64, 10, seed=72, rate=0.9, speed=26, scale=0.95)
@@ -283,10 +324,10 @@ def mid(st, P):
     g = pt.g(B["dust_dk"], outline=0.0)
     x = -320.0
     while x < 1480:
-        w = rnd.uniform(60, 140)
-        h = 30 if 400 < x + w / 2 < 490 else rnd.uniform(36, 50)
-        rock(g, (x + w / 2, 82, 6), (w * 0.62, 58, h), seed=int(x) + 400, jag=0.05, p=2.6)
-        x += w * rnd.uniform(0.62, 0.8)
+        w = rnd.uniform(150, 260)
+        h = 30 if 400 < x + w / 2 < 490 else rnd.uniform(38, 48)
+        rock(g, (x + w / 2, 84, 6), (w * 0.6, 60, h), seed=int(x) + 400, jag=0.03, p=2.4)
+        x += w * rnd.uniform(0.55, 0.7)
     gr = pt.g(B["scree"], outline=0.5)
     for i in range(9):
         s = rnd.uniform(3.5, 9)
@@ -298,7 +339,8 @@ def mid(st, P):
     column_stand(body, cap, 760, 78, 36, 70, 16, 14, r=6.6, seed=82, peak=-0.3, core=0.3, fall=0.7, front=0.5, skip=0.2)
     # 3. the foreground piece: a broken column stand (tall at the back, short and snapped at the front) with
     #    two columns toppled across the bank
-    column_stand(body, cap, 360, 70, 36, 62, 28, 118, r=7.6, seed=83, peak=-0.35, core=0.15, fall=0.9, front=0.6, skip=0.25)
+    gsc = pt.g(B["scree"], outline=0.4)
+    fluted_mesa(body[1], cap, gsc, 352, 74, 34, 40, 22, 56, seed=83, tier=0.4, tier_dx=-0.25)
     fallen(body[0], cap, (392, 46, 44), (436, 40, 41), 6.4, seed=3)
     fallen(body[1], cap, (318, 44, 42), (296, 38, 40), 5.6, seed=8)
     # 4. the outpost (left, mostly behind the base): a long habitat, a two-level block and a link tube
@@ -556,9 +598,14 @@ def rg_mid(st, P):
     rnd = random.Random(83)
     # the deck: a regolith bank with plates
     g = pt.g(RG["regolith_dk"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        rock(g, (x, 80, 8), (96, 60, 38 + rnd.uniform(0, 10)), seed=i, jag=0.06, p=2.4)
+    # (world wave D, T-R3: broad swells at uneven spacing with a dip, in place of fifteen equal lumps in a row)
+    x, i = -320.0, 0
+    while x < 1480:
+        w = rnd.uniform(160, 260)
+        h = 30.0 if 520 < x + w / 2 < 640 else rnd.uniform(38, 50)
+        rock(g, (x + w / 2, 82, 8), (w * 0.6, 60, h), seed=i, jag=0.04, p=2.4)
+        x += w * rnd.uniform(0.55, 0.7)
+        i += 1
     for i in range(6):
         crater(pt, rnd.uniform(-240, 1440), rnd.uniform(40, 60), 40, rnd.uniform(9, 15), seed=100 + i)
     # truss struts along the deck
@@ -873,7 +920,7 @@ def ns_mid(st, P):
     box(gd2, (600, 35, 30), (1100, 2.4, 10), p=6, cuts=1)
     for i in range(15):
         box(gd2, (-300 + i * 130, 84, 40.2), (1.0, 48, 0.4), p=6, cuts=1)
-    pt.g(NS["mint"], glow=True).blob((600, 32.4, 38.4), (1100, 0.6, 0.5), p=6, cuts=1)
+    pt.g(NS["deck_dk"], outline=0.0).blob((600, 32.4, 38.4), (1100, 0.6, 0.5), p=6, cuts=1)   # (wave D: a dark edge; it glowed)
     # a hull ring on its cradle (x 290), being welded: a section of the next ark, turned like the bare hoops
     rx_, ry_, rr_ = 290.0, 104.0, 36.0
     kit.annulus(pt.g(NS["hull_dk"], outline=0.5), (rx_, ry_, 44 + rr_), rr_ - 6.5, rr_, 13.0, rot=(0, 90, 24), segs=56)

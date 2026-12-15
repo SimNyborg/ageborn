@@ -7,7 +7,7 @@ follow the realistic forts they replace (`styles/realistic/forts/cosmic.py`), so
 unchanged. Palette: the Cosmic units' void, star white, nebula violet, lilac crystal and mint energy (outside the
 team hue bands, A11); team colour on facings, bands and plates, each with the pale five-point star.
 
-  void_rampart    wall   a void plinth with five leaning lilac crystal monoliths, team facings with mint seams;
+  void_rampart    wall   a void plinth with five void-metal armour plates under star-white caps, team facings;
                          the edge and top crystals snap off first
   ion_spire       tower  (crewless) a star-white spire on a void star foot with a team band, three struts holding a
                          floating ring and a floating violet crystal with a robot eye (the muzzle at its tip)
@@ -130,6 +130,22 @@ def _capstone(g, base, h, r, lean=0.0, tilt=0.0, cap=8.0):
     return g
 
 
+def _plate(g, base, h, w, d, cap=0.0, lean=0.0):
+    """A void-metal armour plate standing at `base`: a slab d deep and w wide along the wall, narrowing a little to its
+    top, with a chamfered top edge; `cap` > 0 stops it under a cap block of that height."""
+    x, y, z = base
+    hh = h - cap
+    g.blob((x, y, z + hh / 2), (d / 2, w / 2, hh / 2), p=7.0, cuts=2, taper=(1.0, 0.9), shift=(lean / max(1.0, d), 0.0))
+    return g
+
+
+def _cap_block(g, base, h, w, d, cap=6.0, lean=0.0):
+    """The plate's star-white cap: a wider, flat block with a chamfered crown (light on the dark plate)."""
+    x, y, z = base
+    g.blob((x + lean * 0.9, y, z + h - cap / 2), (d / 2 + 0.9, w / 2 * 0.94, cap / 2), p=4.0, cuts=2, taper=(1.0, 0.82))
+    return g
+
+
 def _crystal(g, base, h, r, lean=0.0, tilt=0.0):
     """A hexagonal crystal standing at `base` (x, y, z) with height h, leaning by `lean` (x) and `tilt` (y)."""
     x, y, z = base
@@ -139,14 +155,16 @@ def _crystal(g, base, h, r, lean=0.0, tilt=0.0):
 
 # ============================================================================== Void Rampart (wall)
 # World wave D (the detail standard; opted in at the end), the Cosmic starter wall: the five glowing lilac crystal
-# monoliths with mint seams and glow cores between them were the stock purple crystal look (T-R3, T-R5). Now:
-# - five hewn obelisks of void glass (square, flat-faced, cel-shaded, no glow) in the wall's light split: the near
-#   ones lit, the far ones in shadow (about 15 levels apart), each crowned by a star-white capstone (five pale
-#   pyramids along the top: a new shape that reads at game scale, light on dark);
+# monoliths with mint seams and glow cores between them were the stock purple crystal look (T-R3, T-R5), and hewn
+# obelisks with pyramid caps still read as crystals (look-dev run r2). Now an engineered rampart:
+# - five void-metal armour plates (flat-faced slabs narrowing a little to a chamfered top, the tallest in the
+#   middle, cel-shaded, no glow) in the wall's light split: the near ones lit, the far ones in shadow (about 15
+#   levels apart), each under a flat star-white cap block (a row of pale caps along the top: light on dark, a shape
+#   that reads at game scale), dark joints between them;
 # - their team facings as shipped, with a team-dark band across each at its foot (two tones);
 # - the plinth's mint glow rim a lit star-white coping on its lane edge; the team strip with team-dark ends;
-# - the stages: the capstones and the top obelisks snap first (stumps with a broken top), shards at the foot.
-VR_KINDS = {VGLASS[0]: "glass", VGLASS[1]: "glass", VGLASS[2]: "glass", STAR_T[0]: "ceramic", STAR_T[1]: "ceramic",
+# - the stages: the caps and the top plates snap first (stumps with a broken top), plate shards at the foot.
+VR_KINDS = {VGLASS[0]: "iron", VGLASS[1]: "iron", VGLASS[2]: "iron", STAR_T[0]: "ceramic", STAR_T[1]: "ceramic",
             STAR_T[2]: "ceramic", VOID: "stone", VOID_LT: "stone", "team": "polymer"}
 
 
@@ -162,40 +180,45 @@ def _rampart(f):
     specs = ((-28.0, 46.0, 4.6, 2, 0), (-14.0, 58.0, 5.4, 3, 0), (0.0, 68.0, 6.0, 3, 1), (14.0, 56.0, 5.4, 3, 1),
              (28.0, 44.0, 4.6, 1, 2))
     for i, (y, h, r, st, grp) in enumerate(specs):
-        lean = -2.0 if i % 2 else -4.0
-        cap = 7.0 + r * 0.5
+        lean = -1.0 if i % 2 else -1.6
+        cap = 6.0
+        w, d = 12.6, r * 1.9
 
-        def mono(fallen, y=y, h=h, r=r, lean=lean, i=i, grp=grp, cap=cap):
+        def mono(fallen, y=y, h=h, d=d, lean=lean, i=i, grp=grp, cap=cap, w=w):
             g = Geo()
             if not fallen:
-                _obelisk(g, (0, y, 4.0), h, r, lean=lean, tilt=(i - 2) * 0.8, cap=cap)
+                _plate(g, (0, y, 4.0), h, w, d, cap=cap, lean=lean)
                 return g, VGLASS[grp]
-            g.lathe([(0, 0), (r, 0.2), (r * 0.9, h * 0.5), (0, h * 0.5)], (6.0 + i, y + 3.0, 3.0),
-                    (6.0 + i + h * 0.55, y + 8.0, 4.0), segs=4, rot=(0, 0, 45))
+            g.blob((7.0 + i + h * 0.22, y + 4.0, 4.6), (h * 0.24, w * 0.46, d * 0.4), p=7.0, cuts=2, rot=(0, 0, 18 + i * 6))
             return g, VGLASS[2]
-        f.breakable(mono, st, finish="gloss", outline=0.7)
+        f.breakable(mono, st, finish="metal", outline=0.7)
         hi = min(3, st - 1)
         g = Geo()
-        _capstone(g, (0, y, 4.0), h, r, lean=lean, tilt=(i - 2) * 0.8, cap=cap)
+        _cap_block(g, (0, y, 4.0), h, w, d, cap=cap, lean=lean)
         f.add(g, STAR_T[grp], "body", 0, hi, finish="gloss", outline=0.6)
-        f.add(Geo().blob((r * 0.6, y, 4.0 + h * 0.34), (1.4, r * 0.66, h * 0.26), p=3.0, rot=(0, -3, 0)), None, "body",
+        f.add(Geo().blob((d * 0.5 + 0.2, y, 4.0 + h * 0.37), (1.2, w * 0.34, h * 0.27), p=3.0, rot=(0, -3, 0)), None, "body",
               0, hi, team=True, outline=0.4)
         look.team_part(f.rig, f.group("body", 0, hi),
-                       Geo().blob((r * 0.62, y, 4.0 + h * 0.12), (1.45, r * 0.68, 1.6), p=3.0, rot=(0, -3, 0)), outline=0)
-        if st <= 3:      # the stump left on the plinth when the obelisk snaps: a broken top
+                       Geo().blob((d * 0.5 + 0.3, y, 4.0 + h * 0.12), (1.25, w * 0.32, 1.6), p=3.0, rot=(0, -3, 0)), outline=0)
+        if st <= 3:      # the stump left on the plinth when the plate snaps: a broken top
             g = Geo()
-            _obelisk(g, (0, y, 4.0), h * 0.3, r)
-            g.clip((0, y, 4.0 + h * 0.27), (0.4, 0.3, 1))
-            f.add(g, VGLASS[2], "body", st, 3, finish="gloss", outline=0.6)
+            _plate(g, (0, y, 4.0), h * 0.32, w, d)
+            g.clip((0, y, 4.0 + h * 0.28), (0.4, 0.3, 1))
+            f.add(g, VGLASS[2], "body", st, 3, finish="metal", outline=0.6)
+    # the joints between the plates: dark recesses (they read as the plates' edges at game scale)
+    g = Geo()
+    for y in (-21.0, -7.0, 7.0, 21.0):
+        g.blob((d * 0.0 + 0.4, y, 30.0), (4.0, 0.9, 24.0), p=4.0, cuts=1)
+    f.add(g, RECESS, "body", 0, 1, outline=0.0)
     _star_x(f, (0.0, 3.0), 1.0, 9.8, lo=0, hi=2)
     # rubble: obelisk pieces, capstones, the plinth, team facing shards
     g = Geo()
     for k in range(6):
-        _obelisk(g, (-6 + k * 3.0, -30 + k * 11.0, 1.0), 6.0 + (k % 3) * 2.0, 2.6, lean=4.0 * (1 if k % 2 else -1))
-    f.add(g, VGLASS[2], "rubble", finish="gloss")
+        g.blob((-6 + k * 3.0, -30 + k * 11.0, 3.0), (3.4, 4.6, 2.4 + (k % 3) * 0.6), p=6.0, cuts=2, rot=(0, 0, 20 * (1 if k % 2 else -1)))
+    f.add(g, VGLASS[2], "rubble", finish="metal")
     g = Geo()
     for k in range(2):
-        _capstone(g, (-2 + k * 8.0, -12 + k * 22.0, 1.0), 6.0, 3.0, lean=3.0, cap=6.0)
+        g.blob((-2 + k * 8.0, -12 + k * 22.0, 2.4), (4.0, 5.6, 2.2), p=4.0, cuts=2, rot=(0, 0, 14))
     f.add(g, STAR_T[1], "rubble", finish="gloss")
     f.add(Geo().blob((0, 0, 1.6), (12.0, 38.0, 2.0), p=3.0), VOID, "rubble")
     f.add(Geo().blob((10, 4, 2.2), (5, 8, 0.8), p=3.0, rot=(0, 0, 20)), None, "rubble", team=True)
@@ -433,10 +456,12 @@ def _void_mine(f):
         rock(g, (11.0 * math.cos(a), 9.0 * math.sin(a), 1.2), (2.4, 1.8, 1.0), seed=90 + k, jag=0.2)
     f.add(g, VOID, "trap", 3, 3)
     # a team marker post (every frame), its pennant with a team-dark tip
+    # (the pennant hangs lower, inside the team frames' trimmed box: a team ring on the plate stretched every team
+    # frame's box and grew the sheet; the armed and spent frames lost team share with their glows gone)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), STAR_TRIM, "trap", 0, 3)
-    f.add(Geo().slab([(-17.4, 13.6), (-24.0, 12.2), (-22.4, 9.6), (-17.4, 10.0)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 6.6), (-17.4, 7.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
-    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.6), (-24.0, 12.2), (-22.4, 9.6), (-21.0, 9.7)], 8.4, 0.4),
+    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.8), (-24.0, 12.6), (-22.8, 6.6), (-21.4, 6.8)], 8.4, 0.4),
                    outline=0)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 
@@ -516,9 +541,9 @@ def _snare(f):
         c, s_ = math.cos(a), math.sin(a) * 0.85
         g = Geo().capsule((3.0 * c, 3.0 * s_, 1.6), (6.0 * c, 6.0 * s_, 8.0), 1.6, 0.9)
         f.add(g, STAR_T[0], "trap", 0, 0, finish="gloss", outline=0.4)
-        g = Geo().capsule((3.0 * c, 3.0 * s_, 1.8), (10.4 * c, 10.4 * s_, 2.4), 1.7, 1.1)
+        g = Geo().capsule((3.0 * c, 3.0 * s_, 1.8), (10.4 * c, 10.4 * s_, 2.4), 1.6, 1.0)
         f.add(g, STAR_T[0], "trap", 1, 2, finish="gloss", outline=0.4)
-        look.team_part(f.rig, f.group("trap", 1, 2), Geo().sphere((11.0 * c, 11.0 * s_ - 0.4, 2.6), 1.3, cuts=2), outline=0.2)
+        look.team_part(f.rig, f.group("trap", 1, 1), Geo().sphere((10.8 * c, 10.8 * s_ - 0.4, 2.6), 1.2, cuts=2), outline=0.2)
     f.add(Geo().sphere((0, 0, 2.6), 2.8, cuts=3), None, "trap", 0, 2, team=True, outline=0.4)
     g = Geo()
     for k in range(5):
@@ -544,8 +569,10 @@ def _snare(f):
         a = k * 2 * math.pi / 5 + 0.5
         g.blob((7.0 * math.cos(a), 6.0 * math.sin(a), 1.6), (2.6, 2.2, 1.0), p=2.0)
     f.add(g, LILAC_DK, "trap", 3, 3, outline=0.3)
+    # (the pennant hangs lower, inside the team frames' trimmed box: a team ring on the plate stretched every team
+    # frame's box and grew the sheet; the armed and spent frames lost team share with their glows gone)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), STAR_TRIM, "trap", 0, 3)
-    f.add(Geo().slab([(-17.4, 13.6), (-24.0, 12.2), (-22.4, 9.6), (-17.4, 10.0)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 6.6), (-17.4, 7.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 

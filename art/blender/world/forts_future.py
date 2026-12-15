@@ -309,7 +309,8 @@ def _clone_bay(f):
         if zcut:
             g.clip((0, 0, zcut), (0, 0, 1))
         f.add(g, KD.CER_LIT[1], "body", st, st, finish="gloss")
-    band = Geo().blob((0, 0, 14.0), (CB_R + 0.4, CB_R * 0.75 + 0.4, 3.4), p=3.0)
+    # (the band a little taller: the clone tank in front of it cost the cracked frame a point of team share)
+    band = Geo().blob((0, 0, 14.4), (CB_R + 0.4, CB_R * 0.75 + 0.4, 4.2), p=3.0)
     f.add(band, None, "body", 0, 2, team=True, outline=0.4)
     look.team_part(f.rig, f.group("body", 0, 2), Geo().blob((0, 0, 10.9), (CB_R + 0.5, CB_R * 0.75 + 0.5, 0.9), p=3.0),
                    outline=0)
@@ -411,9 +412,12 @@ def _grav(f):
     f.add(g, KD.CHAR, "trap", 3, 3)
     # a team marker post (every frame)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), KD.CHAR_LT, "trap", 0, 3)
-    f.add(Geo().slab([(-17.4, 13.6), (-24.0, 12.2), (-22.4, 9.6), (-17.4, 10.0)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    # (the pennant hangs lower: the armed frame lost team share with the well's dark recess in place of the glow; a team
+    # ring round the well would stretch every team frame's trimmed box and grow the sheet, so the extra team stays in
+    # the pennant, inside the box the pole and the stone already span)
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 6.6), (-17.4, 7.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
-    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.6), (-24.0, 12.2), (-22.4, 9.6), (-21.0, 9.7)], 8.4, 0.4),
+    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.8), (-24.0, 12.6), (-22.8, 6.6), (-21.4, 6.8)], 8.4, 0.4),
                    outline=0)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 
