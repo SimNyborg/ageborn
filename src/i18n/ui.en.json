@@ -101,7 +101,8 @@
           "fire": "Fire",
           "spawn": "Send a levy",
           "trigger": "Trap springs",
-          "cast": "Cast"
+          "cast": "Cast",
+          "signature": "Signature"
         },
         "ability": {
           "pounce": "Pounce",
@@ -111,6 +112,10 @@
           "periodicShieldAura": "Shield wave",
           "roar": "Roar"
         }
+      },
+      "sig": {
+        "strong": "Strong:",
+        "weak": "Weak:"
       }
     },
     "stat": {
@@ -965,7 +970,9 @@
       "src": {
         "capsule": "Time Capsules",
         "capsuleArena": "Time Capsules from Arena {n}"
-      }
+      },
+      "keyword": "Keyword",
+      "anyKeyword": "All keywords"
     },
     "fort": {
       "owned": "You own this fort",
@@ -1082,6 +1089,11 @@
       "window": "{min}-{max}",
       "found": "Opponent found!",
       "foundLabel": "Opponent found: {name}"
+    },
+    "kw": {
+      "chipAria": "{name}: tap for the rule",
+      "forms": "Forms: {names}",
+      "formsJoin": " · "
     }
   }
 }

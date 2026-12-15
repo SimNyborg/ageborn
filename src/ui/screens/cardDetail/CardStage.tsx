@@ -24,6 +24,7 @@ import { CardTile, type CardTileData } from '../../components/CardTile';
 import { BackdropLook } from '../../components/cosmeticArt';
 import { AGE_COLOR, HammerIcon, LockIcon, RoleGlyph } from '../../components/icons';
 import { useKit, usePortrait } from '../../components/kit';
+import { signatureParts } from '../../components/keyword';
 import { CopiesBar } from '../../components/Meters';
 import type { cardGlyph } from '../model/cards';
 import { ShowcaseControls, useCardShowcase } from './CardShowcase';
@@ -97,6 +98,8 @@ export function CardStage(p: CardStageProps) {
     enabled: true,
   });
   const live = show.state !== null;
+  // A18.17.9: a signature beat's caption names its keyword or formation (drop-1 content; none on live content)
+  const sigParts = p.content ? signatureParts(p.content, tile.id) : [];
   // MR-39 follow-through on the stage: the unit cheers as the level flips
   useEffect(() => {
     if (cer?.phase === 'impact') show.celebrate();
@@ -160,7 +163,7 @@ export function CardStage(p: CardStageProps) {
         its card); the still above cross-fades out once it is live.
       */}
       <div class="cd-stage__live" ref={host} data-testid="card-showcase" aria-hidden="true" />
-      {live && show.state && !cer ? <ShowcaseControls state={show.state} inset={show.inset} onNext={show.next} onToggle={show.toggle} /> : null}
+      {live && show.state && !cer ? <ShowcaseControls state={show.state} inset={show.inset} onNext={show.next} onToggle={show.toggle} sigParts={sigParts} /> : null}
       {cer?.phase === 'impact' ? (
         <>
           <i class="cd-stage__burst" aria-hidden="true" />

@@ -18,6 +18,8 @@ import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { OUTLINE } from './icons';
+import type { CardKeywords } from './keyword';
+import { KeywordRow } from './KeywordChip';
 import { PortalContext, useKit, type Translate } from './kit';
 
 /** Short labels (whole literals so the strings test can see them). */
@@ -384,18 +386,29 @@ export function CardTip(p: { anchor: TipAnchor; children: ComponentChildren; tes
   return portal.current ? createPortal(tip, portal.current) : tip;
 }
 
-/** Tip body for a card: name, class chip, Strong vs / Weak vs. */
+/**
+ * Tip body for a card: name, class chip, Strong vs / Weak vs. A card with a signature (drop-1 content until the
+ * switch-on, A18.17.9) shows its keyword chips beside the class chip.
+ */
 export function CardTipBody(p: {
   name: string;
   cls: CardClass;
   legendary?: boolean;
   strong: readonly UnitClass[];
   weak: readonly UnitClass[];
+  keywords?: CardKeywords | null;
 }) {
   return (
     <>
       <div class="ui-card-tip__name">{p.name}</div>
-      <ClassChip id={p.cls} legendary={p.legendary} />
+      {p.keywords ? (
+        <span class="ui-kw-row">
+          <ClassChip id={p.cls} legendary={p.legendary} size="sm" />
+          <KeywordRow keywords={p.keywords} size="sm" still testid="card-tip-kw" />
+        </span>
+      ) : (
+        <ClassChip id={p.cls} legendary={p.legendary} />
+      )}
       <CounterRows strong={p.strong} weak={p.weak} size={20} />
     </>
   );

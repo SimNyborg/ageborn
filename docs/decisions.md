@@ -2874,3 +2874,45 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   `testudo` while not open and `formation: 'testudo'` while closing or closed.
 - **Order:** the phases run at the start of B3 step 15, before movement, so a new phase's pace applies on its tick.
 - **Squads of four** need no new sim code: training, pop, bounty, XP and the duel harness read the count (X0 M1).
+
+
+## Signatures drop 1 (SIG-UI): the dev switch, the chips, the card detail, the Info preview and the captions (2026-12-15)
+
+- **`?dev=1&sig=1` is a dev-build switch with a save of its own.** It runs every screen and battle on
+  `contentFor({ signatures: 1 })` with the meta rules bound to that content, in dev builds only (the Vite dev server
+  and `serveTree.mjs`); a production build ignores it and bundles no drop content (`src/app/sigPreview.ts` is reached
+  only through a dynamic import behind `import.meta.env.DEV`; the namespace object of `await import('@/content')`
+  would keep every content export alive). A preview's save, replays, event log, capsule-show record and open-match
+  record live under `ageborn.sig<drop>/` keys, its save seeded once from the player's, so nothing it does (a Legion from
+  a capsule, trophies, a reload mid-Ladder) reaches the live save.
+- **The keyword chips lead the card detail's details column.** At 844 px the header's subtitle (class, age and rarity
+  chips beside the title and the wallet) has no room for two more chips without clipping, so the keyword chip and the
+  "Forms: ..." chip open the right column, directly under the header's class chip, followed by the one-line card text
+  and the "Strong:" and "Weak:" lines above the matrix's Strong vs / Weak vs rows. The card text shows there once (the
+  lower description is left out for a card with a signature).
+- **The chips are neutral slate; the glyph carries the keyword.** A keyword has no colour meaning, so the chip is the
+  frame's slate (U5: slate = neutral) with the frame's edge, and the badge is a charcoal disc with the class badge's ink
+  rim, highlight and a bone ring, holding the family's cream glyph. A first cut in indigo broke rule 23 (no indigo or
+  violet buttons or backgrounds; the Aeon tier and Epic own those) and was changed before any merge.
+- **A chip is a button with an "i".** A tap opens the one-line rule in a popover anchored to the chip (ui-plan 3.6: an
+  arrow, 280 px at most, never over the chip); a tap anywhere, Escape or a scroll closes it. In tips that take no input
+  (the card tip, the tray's tip) the chips are plain labels.
+- **The Info preview's signature move.** `ShowcaseMove` gains `signature` (the pre-approved contract line): one move
+  per troop with a beat, right after the idle, that plays the family's beat and then its formation; the caption names
+  each part (the stage counts parts in `ShowcaseState.index`/`of`; the UI labels them from the content with the same
+  rule, which a test cross-checks) and wears the keyword's badge. For content with signatures the stage hosts the
+  battle's `SignatureOverlay` over the mapper's signature state, and the beats emit the battle's event shapes, so the
+  trail, the sight line, the poses, the pips, the bands and glyphs, the weave and the shell are VIEW's and ART's own.
+  While the beat plays the framing eases out to the span it needs and back. Live content builds none of it.
+- **A beat widens the stage by about 1.3 × at most (from the first screenshots).** Framing a charger's whole run-up or
+  a raider's whole run shrank the troop to a third of its size on a phone. So a run-up starts behind the card (the
+  charger bursts out of it, its charge starting in view), the raider's scene is compact (the shooter just right of the
+  raider's spot, the raider stopping just past it, the melee dummy at its usual reach from there), a knockback adds
+  only its own reach, and partners and helpers stand close.
+- **Reduce motion shows the pose and the chip only.** No run, shot, knockback or zoom: the charge pip and lean, the
+  shield stance, the aim's line and reticle without the shot, the formation's band and glyph with its partners faded
+  in place, the closed shell.
+- **The captions persist as hint counts.** A first-seen caption shows once per profile: its count lives in
+  `SaveDoc.tutorial.hintsShown` under `sig.<family>` (no save change), merged with the director's counts at the end of
+  a battle. Captions show in the battle's prompt bubble in every match (the adaptive hints run only in matches 2-5),
+  one at a time for 5 s, after any scripted beat or adaptive hint; one met while another prompt shows waits up to 15 s.

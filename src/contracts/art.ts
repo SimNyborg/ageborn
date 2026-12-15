@@ -213,7 +213,10 @@ export interface ArtProvider {
 // `ShowcaseContext` (the UI may not import render or Pixi, B2) and keeps the still portrait until
 // `ready` resolves true.
 
-/** One move of the showcase. Troops: walk, idle, the attack variants, the specials, a hit and a KO. */
+/**
+ * One move of the showcase. Troops: walk, idle, the attack variants, the specials, a hit and a KO; a troop with a
+ * signature (DESIGN A18.17.9, drop-1 content until the switch-on) also its `signature` beat.
+ */
 export type ShowcaseMove =
   | 'idle'
   | 'walk'
@@ -229,7 +232,8 @@ export type ShowcaseMove =
   | 'fire'
   | 'spawn'
   | 'trigger'
-  | 'cast';
+  | 'cast'
+  | 'signature';
 
 /** What the stage plays and how it may sound. `content` is the compiled content (read-only). */
 export interface ShowcaseRequest {

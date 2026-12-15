@@ -17,6 +17,7 @@ import { bootRoute } from './onboarding';
 import type { PixiHost } from './pixiHost';
 import { buildServices, choiceFromUrl, type Services } from './services';
 import { settleAbandoned } from './abandon';
+import { signatureDropFromUrl } from './sigSwitch';
 
 /** Baked at boot (A17.13): Stone, and Bronze, the second age of every format. */
 export const BOOT_AGES: readonly AgeId[] = ['stone', 'bronze'];
@@ -26,7 +27,7 @@ export const LATER_AGES: readonly AgeId[] = ['medieval', 'gunpowder', 'industria
 export type BootStep = 'save' | 'settings' | 'platform' | 'pixi' | 'art' | 'audio' | 'route';
 
 export interface BootOptions {
-  /** `location.search`: service overrides, `?dev=1&autopilot=1`, `?art=`. */
+  /** `location.search`: service overrides, `?dev=1&autopilot=1`, `?dev=1&sig=1` (`sigSwitch.ts`), `?art=`. */
   search: string;
   /** localStorage in the browser (event log). */
   storage?: KeyValueStore | null;
@@ -100,7 +101,9 @@ export function unlockAudioOnGesture(audio: AudioService, target: EventTarget | 
 
 export async function boot(o: BootOptions): Promise<Booted> {
   const steps: BootStep[] = [];
-  const services = o.services ?? (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, ...(o.warn ? { warn: o.warn } : {}) }));
+  const services =
+    o.services ??
+    (await buildServices({ choice: choiceFromUrl(o.search), storage: o.storage ?? null, signatures: signatureDropFromUrl(o.search), ...(o.warn ? { warn: o.warn } : {}) }));
 
   // 1. Load the save; a first launch gets a new one when meta is available (Phase 2).
   let save = await services.saveStore.load();
