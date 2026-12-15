@@ -46,8 +46,9 @@ describe('Phalanx: the spear hits harder (A18.17.5)', () => {
       if (withFront) expect(rt(sim, spear).form).toBe(FORM_PHALANX);
       return hitsBy(ev, spear)[0]?.damage ?? 0;
     };
-    expect(spearHit(false)).toBe(2600);
-    expect(spearHit(true)).toBe(3250);
+    // 26 × 0.75 against a light foe (the melee Anti-heavy mods) = 19.5; in the Phalanx +25%: 24.37
+    expect(spearHit(false)).toBe(1950);
+    expect(spearHit(true)).toBe(2437);
   });
 });
 
