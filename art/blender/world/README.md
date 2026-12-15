@@ -328,8 +328,10 @@ frames). The forts had theirs already.
   under 4 GB), a base or turret draws its 1x sheet first and cross-fades to the HD sheet once that has loaded (after
   the unit sheets on their way) and is on the GPU; a passed age, a sold or modernised turret, or Lite lets go of it.
   Decorations draw their HD sheets from the start (a few hundred KB). The memory governor counts the HD sheets held:
-  48 MB of room (`WORLD_HD_ROOM_BYTES`), anything above it comes out of the unit sheets' budget. Menu stages (the card
-  showcase, the Customize diorama, the capsule show) draw on WebGL contexts of their own and keep the 1x sheets.
+  48 MB of room (`WORLD_HD_ROOM_BYTES`; none on WebKit, where they take their bytes from the unit sheets'), anything
+  above it comes out of the unit sheets' budget. A battle that starts at Lite (Graphics Auto's verdict) never asks for
+  an HD sheet, and a drop to Lite lets go of the ones held. Menu stages (the card showcase, the Customize diorama, the
+  capsule show) draw on WebGL contexts of their own and keep the 1x sheets.
 
 ## Backdrops and grounds
 
