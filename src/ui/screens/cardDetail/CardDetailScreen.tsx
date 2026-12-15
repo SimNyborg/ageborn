@@ -30,6 +30,8 @@ import { useCollect } from '../../components/collect';
 import { CardTile, type CardTileData } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassChip, ClassIcon, counterNoteKey } from '../../components/ClassIcon';
 import { CurrencyChip, Pill } from '../../components/Chips';
+import { FormationChip, KeywordChip } from '../../components/KeywordChip';
+import { unitKeywords } from '../../components/keyword';
 import { formatDec, formatInt, formatSeconds } from '../../components/format';
 import { AgeGlyph, AmberIcon, CheckIcon, DustIcon, RarityGem, RoadIcon } from '../../components/icons';
 import { ScreenFrame } from '../../components/Layout';
@@ -378,6 +380,10 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   }
 
   const armed = upgrade.armed;
+  // A18.17.9: a card with a signature (drop-1 content only until the switch-on) leads its details with its keyword
+  // chips, its one-line card text and its "Strong:" and "Weak:" lines
+  const sig = def.kind === 'unit' ? def.signature : undefined;
+  const kw = def.kind === 'unit' ? unitKeywords(content, def) : null;
   const myCls = tile.cls;
   const strongNote = myCls && tile.strong?.length ? tile.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
   const weakNote = myCls && tile.weak?.length ? tile.weak.map((c) => counterNoteKey(c, myCls)).find(Boolean) : null;
@@ -441,6 +447,27 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
         </div>
 
         <div class="cd-right" data-scroll="">
+          {kw ? (
+            <section class="cd-sig" data-testid="card-sig">
+              <div class="cd-sig__chips">
+                {kw.family ? <KeywordChip family={kw.family} testid="card-kw" /> : null}
+                <FormationChip kinds={kw.formations} testid="card-forms" />
+              </div>
+              {sig ? (
+                <>
+                  <p class="cd-sig__desc" data-testid="card-sig-desc">
+                    {t(def.descKey)}
+                  </p>
+                  <p class="cd-sig__line cd-sig__line--good" data-testid="card-sig-strong">
+                    <b class="cd-sig__label">{t('ui.card.sig.strong')}</b> {t(sig.strongKey)}
+                  </p>
+                  <p class="cd-sig__line cd-sig__line--bad" data-testid="card-sig-weak">
+                    <b class="cd-sig__label">{t('ui.card.sig.weak')}</b> {t(sig.weakKey)}
+                  </p>
+                </>
+              ) : null}
+            </section>
+          ) : null}
           {def.kind === 'power' ? <PowerFacts def={def} content={content} t={t} locale={locale} /> : null}
           {def.kind === 'fort' ? <FortFacts def={def} content={content} t={t} locale={locale} strong={tile.strong ?? []} weak={tile.weak ?? []} /> : null}
           {def.kind === 'unit' && ((tile.strong?.length ?? 0) > 0 || (tile.weak?.length ?? 0) > 0) ? (
@@ -536,7 +563,7 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
             </div>
           ) : null}
 
-          <p class="cd-desc">{t(def.descKey)}</p>
+          {sig ? null : <p class="cd-desc">{t(def.descKey)}</p>}
 
           {def.kind !== 'power' && def.kind !== 'fort' && content.order.skins.some((k) => content.skins[k]!.target === id) ? (
             <div class="cd-skins">

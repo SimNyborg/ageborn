@@ -62,6 +62,8 @@ export interface SigCard {
   raider: boolean;
   /** Plunder per base hit, milli-gold (0 = none). */
   plunder: number;
+  /** A plunderer's base hits come this often (its first attack's interval, ticks; 0 without Plunder). */
+  plunderTicks: number;
   /** Cover (A18.17.3): its reach behind it (milli-lu), the share it stops (bp) and its shield; null = none. */
   cover: { behind: number; bp: number; shield: ShieldFacts } | null;
   /** Hardened (A18.17.3): the flat cut per hit taken, whole HP at level 1 (0 = none). */
@@ -142,12 +144,15 @@ export interface UnitCard {
   /** Its first attack as the coverage rule reads it (A18.17.4), or null for a unit without attacks. */
   shot: ShotFacts | null;
   /**
-   * A ground troop that stops a raider (A18.17.3): its first attack reaches under 100 lu (or it has none) and it
-   * is not a support follower, an air unit or a fort.
+   * A ground troop that stops a raider (A18.17.3; the sim's `raidPassable`): its first attack reaches under the ranks'
+   * line (100 lu), or it has none, and it is not a support follower, an air unit or a fort (forts stop raiders too,
+   * as structures; `estimate.ts` counts them apart).
    */
   melee: boolean;
   /** Brace (A2.7): immune to knockback and to first-hit and charge bonuses. */
   braced: boolean;
+  /** Siege-only (A2.7 Battering Ram): it goes for the base and fights units only while blocked. */
+  siegeOnly: boolean;
   /** A diver (Leap, the `pounce` ability): it lands behind a line. */
   diver: boolean;
   /**
@@ -411,6 +416,7 @@ export function sigCard(u: UnitDef): SigCard | null {
     }
   }
   const a = u.attacks[0];
+  const plunderTicks = plunder > 0 && a ? Math.max(1, msToTicks(a.intervalMs)) : 0;
   const shatter = a?.shatter === true;
   const shove = a?.shove !== undefined && a.shove.every > 0;
   const aimed = a?.aim === true;
@@ -418,7 +424,7 @@ export function sigCard(u: UnitDef): SigCard | null {
   const siegeRange = a !== undefined && a.range >= SIEGE_RANGE_MIN_LU && (a.minRange ?? 0) >= SIEGE_MIN_RANGE_LU;
   const role = u.formation ?? null;
   const any = raider || cover !== null || hardened > 0 || momentum !== null || testudo !== null || shatter || shove || aimed || coverPass || siegeRange || role !== null;
-  return any ? { raider, plunder, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role } : null;
+  return any ? { raider, plunder, plunderTicks, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role } : null;
 }
 
 /** The structure row's melee line and the raider's blocking line (A2.7 ranks, A18.17.3): range under 100 lu. */
@@ -559,6 +565,7 @@ export function cardBook(content: CompiledContent): CardBook {
       shot,
       melee: !u.fort && !follower && !u.tags.includes('air') && (a0 === undefined || a0.range < meleeBelowLu),
       braced: u.abilities.some((a) => a.kind === 'brace'),
+      siegeOnly: u.abilities.some((a) => a.kind === 'siegeOnly'),
       diver,
       formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true,
       warCryTicks: cry?.kind === 'periodicShieldAura' ? msToTicks(cry.everyMs) : 0,

@@ -30,8 +30,8 @@ function sheet(source: string): SheetFile {
 describe('world art manifest', () => {
   const entries = Object.entries(WORLD_OVERRIDES);
 
-  it('covers all 46 turrets (32 plus the Stone, Bronze, Medieval, Gunpowder, Modern, Future and Cosmic waves) and 8 bases, merged into the main manifest', () => {
-    expect(entries.filter(([id]) => id.startsWith('turret.'))).toHaveLength(46);
+  it('covers all 48 turrets (six in each of the eight ages; the Net Caster and Polybolos of Bronze since 2026-12-15) and 8 bases, merged into the main manifest', () => {
+    expect(entries.filter(([id]) => id.startsWith('turret.'))).toHaveLength(48);
     expect(entries.filter(([id]) => id.startsWith('base.') && !id.includes('@'))).toHaveLength(8);
     for (const [id, def] of entries) expect(MANIFEST[id]?.source, id).toBe(def.source);
   });

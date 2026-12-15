@@ -58,6 +58,8 @@ export interface AttackRt extends AttackState {
   bite: boolean;
   /** Momentum (A18.17.3): the pending swing is a charge (attack 0 of Momentum units only; hashed when present). */
   chargeSwing?: boolean;
+  /** Wedge (A18.17.5): the pending charge swing started in a wedge (set from a Momentum unit's first swing; hashed when present). */
+  wedgeSwing?: boolean;
   /** Shove (A18.17.3): swings started since the last shove swing, and whether the pending one shoves (shove attacks only). */
   swings?: number;
   shoveSwing?: boolean;
@@ -127,9 +129,15 @@ export interface UnitRt extends UnitState {
   formDamageBp: number;
   formSpeedBp: number;
   formAttackSpeedBp: number;
+  /** The shield's reach behind the troop, mlu; −1 = only itself (the kneeling Firing Line front). */
   coverBehind: number;
   coverBp: number;
   coverStops: number;
+  /**
+   * The Square (A18.17.5): the last tick its Square holds, set on a `line` troop's run when an enemy charger or
+   * leaper comes near (the end timer, the formations' one hashed state; present only on troops that saw a threat).
+   */
+  squareUntil?: number;
 }
 
 export interface QueueItemRt extends QueueItem {
@@ -280,6 +288,8 @@ export interface Impact {
   trapStatuses: readonly StatusRules[] | null;
   /** Shove (A18.17.3): knockback for the primary target, mlu (0 = none); resist as A2.7. */
   shoveKb: number;
+  /** Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its primary for this share of the hit, bp (0 = none). */
+  wedgeBp: number;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -289,6 +299,11 @@ export interface Knock {
   dp: number;
   /** Toad drag: stops at the target's frontmost ally and short of the dragging side's nearest ground unit. */
   drag: boolean;
+  /**
+   * Shove (A18.17.3): the shove spoils the target's pending windup even where Brace or flight resists the whole push
+   * (a zero-length `knockback` then tells the view). Set only by shove swings.
+   */
+  spoil?: boolean;
 }
 
 /** Per-match context shared by all systems. Created once by `createSim`. */
@@ -340,6 +355,8 @@ export interface Ctx {
    */
   coverers: [UnitRt[], UnitRt[]];
   forms: Map<number, number>;
+  /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
+  shells?: Map<number, { side: Side; key: string }>;
 }
 
 /** Creates the context and the tick-0 state for a match. */

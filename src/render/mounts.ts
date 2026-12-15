@@ -8,7 +8,9 @@
  * - mounts beyond that are hidden.
  */
 import type { Pt, Side } from '@/contracts';
+import { FONT_DISPLAY } from '@/core/fonts';
 import { Container, Graphics, Text } from 'pixi.js';
+import { redrawWhenFontsReady } from './canvasFonts';
 import type { LabelFactory, LabelNode } from './feel/numbers';
 import { tint } from './teamColors';
 
@@ -68,7 +70,7 @@ export const textLabelFactory: LabelFactory = () => {
     text: '',
     resolution: 2,
     style: {
-      fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif',
+      fontFamily: FONT_DISPLAY,
       fontSize: 15,
       fontWeight: '900',
       fill: 0xffffff,
@@ -78,6 +80,7 @@ export const textLabelFactory: LabelFactory = () => {
   });
   text.anchor.set(0.5, 1);
   root.addChild(text);
+  redrawWhenFontsReady(text);
   return {
     root,
     setText: (s) => {

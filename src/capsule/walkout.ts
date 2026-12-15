@@ -231,7 +231,7 @@ class UnitPair {
 
 /** A lane strip in the unit's age colours, behind the signature move. */
 function laneBackdrop(age: AgeId | null): Container {
-  const c = age ? AGE_COLORS[age] : { sky: 0x3a3350, ground: 0x2a243c, accent: 0x9a8fc0, light: 0xe0d8ff };
+  const c = age ? AGE_COLORS[age] : { sky: 0x3a4252, ground: 0x262c38, accent: 0x8f98aa, light: 0xdde2ea };
   const root = new Container();
   const sky = new Graphics()
     .rect(-100, 150, 1480, 380)

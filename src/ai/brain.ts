@@ -24,7 +24,7 @@
  * dwell) is itself derived from earlier inputs. Rules the DESIGN leaves open are logged in
  * docs/decisions.md under WP3.
  */
-import type { CardId, Observation, ResearchClass, ResearchPickDef, RoleGroup } from '@/contracts';
+import type { CardId, FormationRole, Observation, ResearchClass, ResearchPickDef, RoleGroup } from '@/contracts';
 import {
   BP,
   LANE_MLU,
@@ -45,7 +45,7 @@ import {
   type Sfc32State,
 } from '@/core';
 import type { BotAction } from './actions';
-import { observedClock, type CardBook, type MatchClock } from './book';
+import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
 import {
   COUNTER_RADIUS,
   counterTargets,
@@ -57,12 +57,33 @@ import {
   sampleOfUnits,
   type CounterContext,
 } from './counters';
-import { gateThreat } from './estimate';
+import { gateThreat, raidThreat } from './estimate';
 import { fortDefence, fortGoal, planFort, type FortPlanInput } from './forts';
 import { isTroops, type BotMemory } from './memory';
 import { pickMistake, type MistakeKind, type MistakeOptions } from './mistakes';
 import { parseOpenings, resolveStep, type OpeningPlan } from './openings';
 import type { Personality } from './personalities';
+import {
+  atFlag,
+  coverOut,
+  FORM_UP_TICKS,
+  heldChargers,
+  isShooter,
+  LEGION_TURRET_BONUS_BP,
+  legionShields,
+  PAIR_BONUS,
+  PAIR_TICKS,
+  partnerRoles,
+  RAID_OPEN_BONUS,
+  raidOpen,
+  scoutedFamilies,
+  SHELL_POWER_BP,
+  sigStyleBonus,
+  turretAnswersShell,
+  turretDefence,
+  unformedAtFlag,
+  WAR_CRY_WAIT_TICKS,
+} from './signatures';
 import {
   BANKING_RANGE,
   fPressure,
@@ -122,6 +143,8 @@ export interface DecisionTrace {
   goal: SavingGoal | null;
   spending: boolean;
   pressureBp: number;
+  /** The pressure the base's own defence reads (turrets, mounts): with unblocked raiders as base threats (A18.17.11). */
+  turretPressureBp: number;
   /** Estimated foe gold, whole gold. */
   foeGold: number;
   /** Attack-clock multiplier on train scores, bp. */
@@ -468,6 +491,14 @@ export class Brain {
   private foeHoldSince: number | null = null;
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
+  /**
+   * Signatures (A18.17.11): the shields of the Legion cards scouted this decision (V+), the partner roles a
+   * formation card trained in a banked wave wants next and until when (V+), and when the bot began holding a
+   * passed push gate to form up or wait for its War Cry (V+, VII+). Drop-1 facts only: empty on live content.
+   */
+  private shields: ShieldFacts[] = [];
+  private pairOpen: { roles: readonly FormationRole[]; until: number } | null = null;
+  private formUpSince: number | null = null;
   private readonly opening: OpeningPlan;
   private openingIndex = 0;
 
@@ -491,11 +522,16 @@ export class Brain {
     const siege = v.phase === 'siege';
     const hot = v.phase === 'overdrive' || siege;
 
-    // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double and an
-    // unblocked raider in the bot's half is a base threat wherever it stands; on live content it is the value sum.
-    const pressureValue = gateThreat(v, PRESSURE_RADIUS, e.midLane);
+    // Signatures (A18.17.11, V+): the Legion cards scouted (their shields steer the turret choice).
+    this.shields = legionShields(v, mem, book, t);
+
+    // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double. An
+    // unblocked raider in the bot's half is a base threat wherever it stands, for the base's own defence (turrets and
+    // mounts). On live content both are the plain value sum.
+    const pressureValue = gateThreat(v, PRESSURE_RADIUS);
     const pressure = fPressure(pressureValue);
     const urgent = pressure >= URGENT_PRESSURE_BP;
+    const turretPressure = fPressure(pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane));
     const foeTurrets = obs.foe.turrets.filter((x) => x !== null).length;
     const foeGold = Math.trunc(mem.estimator.gold / MILLI);
     // A17.13: enemy units in their gate zone count only after the opening (30 s). Freshly spawned units
@@ -513,7 +549,8 @@ export class Brain {
     const heldRaw = t.readsHeldLine && obs.foe.stance === 'hold' ? heldLineValue(v, e.midLane, LANE_MLU - GATE_ZONE) : 0;
     const setBall = this.foeHoldSince !== null && v.now - this.foeHoldSince >= BALL_SET_TICKS;
     const heldLine = setBall ? mulBp(heldRaw, BALL_SET_BP) : heldRaw;
-    const fixedDefence = gateUnits + TURRET_DEFENCE * foeTurrets + fortDefence(v.foeForts, v.foeTraps);
+    // A18.17.11 (V+): an enemy turret the shields of the bot's leading legionary stop counts half.
+    const fixedDefence = gateUnits + turretDefence(v, book, t.sigLegion, TURRET_DEFENCE) + fortDefence(v.foeForts, v.foeTraps);
     const defence = fixedDefence + heldLine;
     // Attack clock (A7.2): after 60 s without a ground unit past mid-lane, train scores rise 10% per 5 s,
     // and the push gate relaxes by 0.1 per 5 s down to parity, so two banking bots cannot stall a match.
@@ -684,7 +721,7 @@ export class Brain {
     // `baseTurrets` (owner feedback 2026-09-28): from Bronze on the upper tiers keep 1-2 turrets up on
     // spare gold, without waiting for pressure (the turrets pay for themselves in bounties).
     const baseTurrets = v.ageIndex >= 1 && !allIn && this.goal?.kind !== 'treasury' ? t.baseTurrets : 0;
-    const wantTurret = v.turretsBuilt < wantedTurrets && !allIn && pressure >= DEFENCE_PRESSURE_BP ? WANT_BONUS : 0;
+    const wantTurret = v.turretsBuilt < wantedTurrets && !allIn && turretPressure >= DEFENCE_PRESSURE_BP ? WANT_BONUS : 0;
     const baseWant = v.turretsBuilt < baseTurrets ? BASE_TURRET_BONUS : 0;
     const wantModernise = !urgent && !allIn ? WANT_BONUS : 0;
 
@@ -711,7 +748,7 @@ export class Brain {
     const opts: MistakeOptions = {};
 
     // Train.
-    let trains = this.trainCandidates(v, mem, { banking: gateFailed, allIn, clockBp, mono });
+    let trains = this.trainCandidates(v, mem, { banking: gateFailed, allIn, clockBp, mono, wave });
     // A16.3 rule 1: the best counter is out of reach but clearly better than anything affordable: save
     // for it (the goal replaces a Treasury or Legendary goal, and the trains are scored again under it).
     // A defensive fort goal (A16.14.7) is not replaced by a counter goal: the wall is for the wave now coming.
@@ -721,7 +758,7 @@ export class Brain {
       this.counterGoal = { card: c.card, amount: c.cost, until: v.now + COUNTER_GOAL_TICKS };
       this.goal = { kind: 'counter', amount: c.cost, card: c.card };
       this.spending = false;
-      trains = this.trainCandidates(v, mem, { banking: gateFailed, allIn, clockBp, mono });
+      trains = this.trainCandidates(v, mem, { banking: gateFailed, allIn, clockBp, mono, wave });
     }
     if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
     if (this.bait && !v.ageUncertain) {
@@ -738,13 +775,18 @@ export class Brain {
 
     // Turrets.
     const turret = this.chooseTurret(v);
+    // A18.17.11 mistake (V+): against a scouted Legion, the turret its shields stop instead of the one that answers it.
+    if (turret && v.turretsBuilt < t.maxTurrets && turretAnswersShell(this.shields, turret.card, book)) {
+      const arrow = this.arrowTurret(v, turret.mount);
+      if (arrow) opts.arrowTurretVsLegion = arrow;
+    }
     if (turret && v.turretsBuilt < t.maxTurrets) {
-      add(turret, mulBp(W.turret, mulBp(pressure, fSpare(v.gold, turret.cost))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, turret.cost))) + goalBonus('turret'));
+      add(turret, mulBp(W.turret, mulBp(turretPressure, fSpare(v.gold, turret.cost))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, turret.cost))) + goalBonus('turret'));
     }
     const filled = v.turrets.every((x, m) => m >= v.mountsOwned || x !== null);
     if (filled && v.mountsOwned < mountCap) {
       const cost = e.mountCosts[v.mountsOwned] ?? 0;
-      if (v.gold >= cost) add({ kind: 'mount', cost }, mulBp(SCORE.mount, mulBp(W.turret, mulBp(pressure, fSpare(v.gold, cost)))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, cost))));
+      if (v.gold >= cost) add({ kind: 'mount', cost }, mulBp(SCORE.mount, mulBp(W.turret, mulBp(turretPressure, fSpare(v.gold, cost)))) + Math.max(wantTurret, mulBp(baseWant, fSpare(v.gold, cost))));
     }
     if (t.turretRebuild && !v.ageUncertain) {
       const mod = this.chooseModernise(v, v.gold);
@@ -802,7 +844,15 @@ export class Brain {
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
       const wantHold = !siege && !allIn && (weak || ballCharging || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
       const want = baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge';
-      if (want !== v.stance) {
+      // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
+      // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
+      // lane clear for their run-up. Drop-1 facts only, so live play never waits here.
+      let formUp = false;
+      if (want === 'charge' && v.stance === 'hold' && !siege && !allIn && !baiting && !urgent && (t.sigFormations || t.sigWarCry) && this.holdToFormUp(v, mem)) {
+        if (this.formUpSince === null) this.formUpSince = v.now;
+        formUp = v.now - this.formUpSince < FORM_UP_TICKS;
+      } else this.formUpSince = null;
+      if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
         add(spot !== null && spot * MILLI !== v.holdP ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS) {
@@ -857,6 +907,7 @@ export class Brain {
       goal: this.goal,
       spending: this.spending,
       pressureBp: pressure,
+      turretPressureBp: turretPressure,
       foeGold,
       clockBp,
     };
@@ -913,6 +964,7 @@ export class Brain {
     }
     if (action.kind === 'stance') this.stanceTick = v.now;
     if (this.bait && action.kind === 'train') this.bait.spent += action.cost;
+    if (action.kind === 'train') this.notePair(action.card, v.now, wave);
     if (action.kind === 'research') {
       this.researchTick = v.now;
       this.researchPlan = null;
@@ -1072,7 +1124,7 @@ export class Brain {
     // Value over the rest of the match: a Troops line pays in proportion to how much of its own army
     // the class makes up (units on the lane and in the queue).
     const own = this.ownClassShares(v);
-    const pressure = fPressure(gateThreat(v, PRESSURE_RADIUS, book.econ.midLane));
+    const pressure = fPressure(gateThreat(v, PRESSURE_RADIUS));
     const busy = v.mine.length + v.foes.length >= 12;
     // The pick's `aiHint` against the situation (A18.5.8). Push and power picks: counter scoring (V+)
     // takes them while its army is the bigger one (they break standoffs: with defensive picks only, the
@@ -1188,11 +1240,12 @@ export class Brain {
   private trainCandidates(
     v: View,
     mem: BotMemory,
-    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number },
+    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean },
   ): { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } {
     const { book, tier: t, persona: P, weights: W } = this.cfg;
     const e = book.econ;
     if (v.ageUncertain) return { scored: [] };
+    const sig = this.sigTrainRules(v, s.wave === true);
     const ctx = this.counterContext(v, mem);
     const push = fPush(v.myArmy, v.foeArmy);
     // f_role counts cards, not bodies: a squad member (X0 M1) is its share of one card, so a Pair does
@@ -1241,22 +1294,109 @@ export class Brain {
         (P.groupBiasBp[c.group] ?? 0) +
         (P.signatureCards.includes(c.id) ? P.signatureBiasBp : 0) +
         (this.opening.favorite === c.id ? FAVORITE_BONUS : 0) +
-        (s.allIn ? ALL_IN_BONUS : 0);
+        (s.allIn ? ALL_IN_BONUS : 0) +
+        sig.style(c);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;
       const action: BotAction = { kind: 'train', slot: slot.slot, card: c.id, cost: c.cost };
-      const score = base + bankingBonus - savePenalty;
+      const score = base + bankingBonus - savePenalty + sig.bonus(c);
       scored.push({ action, score });
       if (!eager || base > eager.score) eager = { action, score: base };
       if (foeAir && !c.hitsAir && (!bestNoAir || score > bestNoAir.score)) bestNoAir = { action, score };
     }
+    sig.order(scored);
     const out: { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } = { scored };
     const ba = bestAll as { card: CardId; cost: number; fc: number } | null;
     if (ba && ba.cost > v.gold && ba.fc - bestAffordable >= COUNTER_GOAL_EDGE_BP) out.counterGoal = { card: ba.card, cost: ba.cost };
     if (eager) out.eager = eager.action;
     if (bestNoAir) out.noAntiAir = bestNoAir.action;
     return out;
+  }
+
+  /**
+   * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
+   * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
+   * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), and the partner of a
+   *   formation card trained in a banked wave (V+);
+   * - `order`: Cover first (III+): in a banked wave, while no own Cover troop is out or queued, the Cover card goes
+   *   ahead of every shooter.
+   */
+  private sigTrainRules(v: View, wave: boolean): { style: (c: UnitCard) => number; bonus: (c: UnitCard) => number; order: (scored: Scored[]) => void } {
+    const { book, tier: t, persona: P } = this.cfg;
+    const none = { style: () => 0, bonus: () => 0, order: () => undefined };
+    if (!book.sigActive) return none;
+    const scouted = P.sigStyle.answers ? scoutedFamilies(v, book) : { armour: false, chargers: false };
+    const raiding = t.counterDepth > 0 && raidOpen(v);
+    const pair = t.sigFormations && this.pairOpen !== null && v.now < this.pairOpen.until ? this.pairOpen.roles : null;
+    const coverFirst = t.sigCoverFirst && wave && !coverOut(v, book, book.econ.midLane);
+    return {
+      style: (c) => sigStyleBonus(book, P, c, scouted),
+      bonus: (c) => (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) + (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0),
+      order: (scored) => {
+        if (!coverFirst) return;
+        let shooter = -1;
+        let cover: Scored | null = null;
+        for (const x of scored) {
+          if (x.action.kind !== 'train') continue;
+          const c = book.units[x.action.card];
+          if (!c) continue;
+          if (isShooter(c)) shooter = Math.max(shooter, x.score);
+          else if (c.sig?.cover && (!cover || x.score > cover.score)) cover = x;
+        }
+        if (cover && shooter >= cover.score) cover.score = shooter + 1;
+      },
+    };
+  }
+
+  /**
+   * Pairs (A18.17.11 "Building", V+): a formation card trained in a banked wave opens a pair, and its partner
+   * roles score {@link PAIR_BONUS} for {@link PAIR_TICKS}; a partner trained closes it.
+   */
+  private notePair(card: CardId, now: number, wave: boolean): void {
+    const role = this.cfg.book.units[card]?.sig?.role;
+    if (!this.cfg.tier.sigFormations || !role) return;
+    const open = this.pairOpen;
+    if (open && now < open.until && open.roles.includes(role)) {
+      this.pairOpen = null;
+      return;
+    }
+    const roles = partnerRoles(role);
+    if (wave && roles.length > 0) this.pairOpen = { roles, until: now + PAIR_TICKS };
+  }
+
+  /**
+   * Hold a passed push gate a moment longer (A18.17.11): V+ while the troops gathered at the flag could form a
+   * Shield Wall, a Phalanx or a Pack but stand in none yet, or while held chargers have no lane clear for their
+   * run-up (so they are released onto a clear one); VII+ while an own War Cry gathered at the flag will be ready
+   * within {@link WAR_CRY_WAIT_TICKS}. The caller bounds the wait by {@link FORM_UP_TICKS}.
+   */
+  private holdToFormUp(v: View, mem: BotMemory): boolean {
+    const { book, tier: t } = this.cfg;
+    if (!book.sigActive) return false;
+    const gathered = atFlag(v);
+    if (gathered.length === 0) return false;
+    if (t.sigFormations) {
+      const ch = heldChargers(gathered, v.foes);
+      if (unformedAtFlag(gathered, book) || (ch.any && !ch.laneClear)) return true;
+    }
+    if (t.sigWarCry) {
+      const left = mem.warCries.readyIn(gathered, v.now);
+      if (left !== null && left > 0 && left <= WAR_CRY_WAIT_TICKS) return true;
+    }
+    return false;
+  }
+
+  /** The affordable loadout turret a scouted Legion's shields stop, on `mount` (the arrow-turret mistake), or null. */
+  private arrowTurret(v: View, mount: number): Extract<BotAction, { kind: 'build' }> | null {
+    const book = this.cfg.book;
+    let pick: Extract<BotAction, { kind: 'build' }> | null = null;
+    v.turretCards.forEach((id, slot) => {
+      const def = id ? book.turrets[id] : undefined;
+      if (!id || !def || pick || v.gold < def.cost) return;
+      if (this.shields.some((sh) => stopsShot(sh, def.shot))) pick = { kind: 'build', mount, slot, card: id, cost: def.cost };
+    });
+    return pick;
   }
 
   private counterContext(v: View, mem: BotMemory): CounterContext {
@@ -1320,6 +1460,8 @@ export class Brain {
       // Out of reach of the campers: last resort only (any turret beats none).
       if ((def.minRange ?? 0) > reach) value = Math.trunc(value / 1000);
       if (foeAir && def.hitsAir) value = mulBp(value, BP + AIR_TURRET_BONUS_BP);
+      // A18.17.11 (V+; VII+ remember it): a turret a scouted Legion's shields do not stop, the anti-air style +50%.
+      if (turretAnswersShell(this.shields, id, book)) value = mulBp(value, BP + LEGION_TURRET_BONUS_BP);
       if (P.signatureCards.includes(id)) value = mulBp(value, BP + P.signatureBiasBp * 4);
       if (!best || value > best.value) best = { slot, card: id, cost, value };
     });
@@ -1378,6 +1520,8 @@ export class Brain {
       strikeEpicBp: e.strikeEpicBp,
       strikeK: t.strikeK,
       rng,
+      // A18.17.11 (V+): a closing or closed legionary counts ×1.2 in a power's value.
+      shellBp: t.sigLegion ? SHELL_POWER_BP : BP,
     };
   }
 

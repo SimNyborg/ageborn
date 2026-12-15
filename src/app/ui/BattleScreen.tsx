@@ -101,7 +101,10 @@ export function BattleScreen(p: {
         view={view}
         mountsOwned={hud.mounts.filter((m) => m.owned).length}
         t={ui.t}
-        onDismiss={() => b.director.dismissHint()}
+        onDismiss={() => {
+          b.director.dismissHint();
+          b.dismissCaption();
+        }}
       />
       {status === 'paused' && !p.externalPause ? (
         <div class="ab-pause" data-testid="pause">

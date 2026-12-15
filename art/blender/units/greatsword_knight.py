@@ -27,6 +27,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as G
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -45,8 +46,12 @@ FEET = (190, 300)
 ANCHORS = {"head": (3, 80), "hitCenter": (0, 38)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-MOUSTACHE = "#A9A39A"
+# the head (Track FACES, item 55 T-R2): the Medieval bruiser as an old champion (a lantern jaw that juts out of the
+# armet, a grey waxed handlebar moustache, crow's feet, a confident smirk): the big knight, a stocky build
+HEAD_TYPE = H.card("medieval", "bruiser", jaw="jut", moustache="handlebar", beard=None, marks=("crow",), mouth="smirk",
+              lid=0.26, lid_tilt=0.6, hair="crop", tone="rosy")
+BUILD = "stocky"
+SKIN, MOUSTACHE = H.head_colors(HEAD_TYPE, "#EBC4A0", "#A9A39A")
 STEEL = "#A7B0BB"
 STEEL_DK = "#5E6670"
 STEEL_LT = "#C9D0D8"
@@ -174,15 +179,9 @@ def build(rig):
         MW.shell_bands(rig, f"arm_{s}", (0.2, y, 37.4), (7.6, 6.4, 6.0), (36.0, 38.6), STEEL_DK, w=0.8, proud=0.25,
                        p=2.3, cuts=(((0, 0, 32.0), (0, 0, -1)),))
 
-    # head: big eyes, a grey moustache, inside the armet
-    head = Geo().blob((2, 0, 48.0), (11.0, 10.6, 11.0), p=2.3)
-    head.blob((13.6, -0.6, 45.8), (3.2, 2.8, 2.8), p=2.0)
-    K.face2(rig, [head], SKIN, cx=11.8, cz=49.0, eye_r=(3.6, 3.3, 4.2), brow=MOUSTACHE, brow_w=1.1,
-            mouth_dz=-7.0, mouth_x=12.4, eye_at=(13.6, 49.2), mark_r=3.9)
-    rig.part("head", head, SKIN)
-    g = Geo().blob((13.0, -3.6, 43.2), (3.0, 4.2, 2.0), p=2.2, rot=(18, 0, -10))
-    g.blob((13.0, 2.8, 43.2), (3.0, 4.2, 2.0), p=2.2, rot=(-18, 0, -10))
-    rig.part("head", g, MOUSTACHE, finish="hair")
+    # head (heads.py): the old champion in the armet's face opening
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=MOUSTACHE, c=(2, 0, 48.0), r=(11.0, 10.6, 11.0), cx=11.8, cz=49.0,
+           nose=(13.6, -0.6, 45.8), eye_r=(3.6, 3.3, 4.2), mouth_x=12.4, mouth_dz=-7.0, capped=True)
     _helm(rig, "helm")
     rig.secondary("plume", "helm", (-3.0, 0, 67.0), (-18, 0, 66), max_deg=14, gain=1.2)
     _plume(rig, "plume")
@@ -198,6 +197,7 @@ def build(rig):
     rig.joint("sword", "torso", G0)
     _sword(rig, "sword")
     rig.track("swordTip", "sword", TIP)
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 

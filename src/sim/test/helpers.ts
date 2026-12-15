@@ -25,6 +25,7 @@ import { LANE_MLU, MILLI, nextIncomePick, randInt, researchCommand, researchCost
 import { raw as fixtureRaw } from '../../../tests/fixtures/content';
 import { rawLast } from '../../../tests/fixtures/lastBase';
 import { rawBronzeWave } from '../../../tests/fixtures/bronzeWave';
+import { rawSignatures1 } from '../../../tests/fixtures/signatures1';
 import { rawX0 } from '../../../tests/fixtures/x0';
 import { createSim } from '../createSim';
 import { applyStatus } from '../damage';
@@ -58,6 +59,9 @@ export const fixtureX0: CompiledContent = compileForSim(rawX0);
 
 /** The Bronze wave kinds on the X0 fixture (SIM_VERSION 7.1.0; `tests/fixtures/bronzeWave.ts`, golden 17). */
 export const fixtureBronze: CompiledContent = compileForSim(rawBronzeWave);
+
+/** Signatures drop 1 on the frozen fixture (A18.17; `tests/fixtures/signatures1.ts`, golden 18). */
+export const fixtureSig1: CompiledContent = compileForSim(rawSignatures1);
 
 /** Lane length in whole lu (A17.2: 2,000). Tests place side-1 units at `L - p`. */
 export const L = LANE_MLU / MILLI;

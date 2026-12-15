@@ -96,7 +96,7 @@ export function CustomizeScreen(p: { route: RouteOf<'customize'> }) {
       title={t('ui.nav.customize')}
       onBack={() => router.back()}
       subtitle={
-        <Pill tone="violet" icon={<BrushIcon size={16} />} testid="cust-total">
+        <Pill tone="neutral" icon={<BrushIcon size={16} />} testid="cust-total">
           {t('cosmetic.ui.found', { n: owned, max: total })}
         </Pill>
       }

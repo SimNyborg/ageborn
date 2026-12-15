@@ -30,6 +30,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as G
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -47,8 +48,11 @@ FEET = (104, 206)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-HAIR = "#4A3B31"
+# the head (Track FACES, item 55 T-R2): the Medieval bruiser (a square jaw, a broken nose, small deep-set eyes under a
+# stern brow) with his bushy moustache and stubble: the age's starter man-at-arms, a stocky build
+HEAD_TYPE = H.card("medieval", "bruiser", moustache="bushy", beard="stubble", hair="crop", chin_k=0.9, tone="fair")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#4A3B31")
 MAIL = "#6B7682"
 STEEL = "#A7B0BB"
 STEEL_DK = "#5E6670"
@@ -248,25 +252,13 @@ def build(rig):
         MW.mail_rows(rig, f"arm_{s}", (0, y, 28.2), (0, y, 32.2), 4.1, MAIL_DK, step=2.0)
         MW.mail_rows(rig, f"fore_{s}", (0, y, 25.8), (0, y, 28.2), 3.95, MAIL_DK, step=2.0)
 
-    # head: big, moustache, hair; the kettle hat sits on its own joint
-    head = Geo().blob((2, 0, 48.5), (11.6, 11.0, 11.4), p=2.3)
-    head.blob((14.2, -0.6, 45.6), (3.4, 3.2, 3.2), p=2.0)  # nose
-    hair = Geo().blob((-6.0, 0, 46.0), (5.8, 9.8, 6.8), p=2.2)
-    hair.blob((1.0, 0, 55.0), (11.8, 11.4, 5.5), p=2.2)     # hair cap (shows when the hat pops off)
-    fc = K.face2(rig, [head, hair], SKIN, cx=12.0, cz=48.6, eye_dy=(-4.6, 4.4),
-                 eye_r=(3.8, 3.5, 4.4), brow=HAIR, mouth_dz=-7.2, mouth_x=12.6,
-                 eye_at=(13.8, 48.8), mark_r=4.1)
-    rig.part("head", head, SKIN)
-    rig.part("head", hair, HAIR, finish="hair")
+    # head (heads.py): the bruiser in his own head frame, so the kettle hat (its own joint) still fits
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=48.6,
+           nose=(14.2, -0.6, 45.6), eye_r=(3.8, 3.5, 4.4), mouth_x=12.6, mouth_dz=-7.2, capped=True)
     g = Geo()
     for x, z in ((-3.0, 51.0), (-6.5, 49.5), (-1.5, 47.0)):
         g.lathe([(1.8, 0), (0, 3.2)], (x, -10.4, z), (x - 1.6, -11.6, z - 2.0), segs=8)
     rig.part("head", g, HAIR, finish="hair", outline=0.6)
-    # bushy moustache (two lobes that curl up at the ends)
-    g = Geo().blob((13.2, -3.8, 43.0), (3.4, 4.4, 2.3), p=2.2, rot=(18, 0, -8))
-    g.blob((13.2, 2.8, 43.0), (3.4, 4.4, 2.3), p=2.2, rot=(-18, 0, -8))
-    g.blob((11.6, -7.4, 44.2), (1.8, 1.8, 1.8), p=2.0)
-    rig.part("head", g, HAIR, finish="hair")
     _helm(rig, "helm")
     rig.secondary("plume", "helm", (0.5, 0, 66.5), (-14, 0, 68), max_deg=14, gain=1.2)
     _plume(rig, "plume")
@@ -305,6 +297,7 @@ def build(rig):
              depth=0.2)
     g = Geo().blob((sx, sy - 1.8, sz + 9.2), (2.2, 1.5, 2.2), p=2.2)
     rig.part("hand_r", g, GOLD, finish="metal", outline=0.8)
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig, K.scr(sface, (sx - 4.0, sy - 1.6, sz + 10.0)))
 

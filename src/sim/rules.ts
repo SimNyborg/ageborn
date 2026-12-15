@@ -147,6 +147,8 @@ export const DEFAULT_HOLD_MAX_LU = 800;
 export const DEFAULT_HOLD_SNAP_LU = 20;
 export const DEFAULT_FLAG_MOVE_MS = 1000;
 export const DEFAULT_FALLBACK_P_LU = 200;
+/** The raider's line (A18.17.3) for content without the ranks: the A2.7 "range ≥ 100" line, lu. */
+export const DEFAULT_RAID_LINE_LU = 100;
 export const DEFAULT_CAPS: Readonly<EconomyRules['statCaps']> = { damageBp: 3500, takenBp: 3500, hpBp: 3000, attackSpeedBp: 2500, speedBp: 2000, rangeLu: 60 };
 
 /** The walking speed multiplier (A17.2, `economy.marchSpeedBp`). */
@@ -289,7 +291,8 @@ export interface UnitRules {
   heal: { poolPerPulse: number; radius: number; targets: number } | null;
   pounce: { slot: number; search: number; cooldown: number; leapTicks: number; biteBp: number } | null;
   deathExplode: { damage: number; radius: number } | null;
-  roar: { slot: number; every: number; radius: number; maxTargets: number; shield: number; ticks: number } | null;
+  /** A periodic shield (Roar, A5.3); War Cry (A18.17.3) adds timed `statuses` (empty on every older card). */
+  roar: { slot: number; every: number; radius: number; maxTargets: number; shield: number; ticks: number; statuses: readonly StatusRules[] } | null;
   strike: {
     slot: number;
     every: number;
@@ -599,6 +602,11 @@ export interface EconRules {
   links: LinkRules | null;
   /** Momentum (A18.17.3): ticks without forward movement after which a run-up empties. */
   momentumStall: number;
+  /**
+   * Raider (A18.17.3): the ranks' line (`economy.formation.meleeRangeLu`, A2.7; 100 lu without it), mlu. An enemy
+   * whose first attack reaches this far, or a support follower, never blocks a raider.
+   */
+  raidLine: number;
 }
 
 export interface SimRules {
@@ -866,6 +874,7 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
           maxTargets: ab.maxTargets,
           shield: ab.shield,
           ticks: msToTicks(ab.durationMs),
+          statuses: (ab.statuses ?? []).map(statusRules),
         };
         break;
       case 'callStrike':
@@ -1251,8 +1260,9 @@ function econRules(content: CompiledContent, battle: BattleRulesLike): EconRules
     formation: e.formation ? { jitterBp: nonNegOr(e.formation.jitterBp, 0) } : null,
     dephaseTicks: nonNegOr(battle.dephaseTicks, 0),
     retargetWhiffs: nonNegOr(battle.retargetWhiffs, 0) > 0,
-    links: linkRules(content),
+    links: linkRules(content, battle.braceKnockbackResistBp),
     momentumStall: posOr(battle.momentumStallTicks, DEFAULT_BATTLE.momentumStallTicks),
+    raidLine: mlu(posOr(e.formation?.meleeRangeLu, DEFAULT_RAID_LINE_LU)),
   };
 }
 

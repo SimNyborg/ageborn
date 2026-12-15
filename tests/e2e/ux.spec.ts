@@ -48,7 +48,10 @@ test.describe('usability: input reaches the battlefield', () => {
     await page.getByTestId('play').click();
     await expect(page.getByTestId('battle')).toBeVisible({ timeout: 20_000 });
     const bubble = page.getByTestId('tutorial-bubble');
-    await expect(bubble).toHaveAttribute('data-prompt', 'm1.sendBonker');
+    // The first prompt fires on the sim's first tick (`trigger: start`), so it follows the art wait and the whole
+    // "3-2-1 Fight!" countdown, which since RUNTIME job 4 starts after the battle view's first two drawn frames and
+    // shows its "3" in full; on a loaded CI runner that is often more than the default 5 s after `battle` shows.
+    await expect(bubble).toHaveAttribute('data-prompt', 'm1.sendBonker', { timeout: 20_000 });
     await expect(page.getByTestId('tutorial-hand')).toBeVisible();
     // The bubble never covers the card it points at.
     const [b, card] = await Promise.all([bubble.boundingBox(), page.getByTestId('hud-card-0').boundingBox()]);

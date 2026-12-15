@@ -192,6 +192,14 @@ export interface AtlasClipMeta {
   anchorsLu?: Readonly<Record<string, readonly (readonly [number, number] | null)[]>>;
   /** Walk only: ground speed at the authored timing (feet do not slide at this speed). */
   naturalSpeedLuPerS?: number;
+  /** A moving pose (items 51/52: `charge`): its ground speed at the authored timing, like the walk's natural speed. */
+  gaitSpeedLuPerS?: number;
+  /**
+   * A looping pose that locks before it holds (items 51/52, track SIG-ART: the W1 `shield_lock` and `spear_set`): the
+   * first step of the held loop. The steps before it (the lock, the slam) play once when the pose starts; the loop then
+   * wraps to this step, not to step 0.
+   */
+  loopFrom?: number;
   /** Walk only (P2): the steps where a foot plants, and where (x lu from the feet anchor, or [x, y]). */
   contacts?: readonly { step: number; foot?: string; atLu?: number | readonly [number, number] }[];
   /** Die only: shared effects to spawn (the death hand-off) and when the body disappears. */
@@ -226,6 +234,16 @@ export interface AtlasJson {
 }
 
 const UNIT_CLIPS: readonly ClipName[] = ['spawn', 'idle', 'walk', 'attack', 'hit', 'stun', 'die', 'victory', 'ability'];
+/**
+ * Items 51/52: the pose loops a battle view may ask for in place of the guard or the walk (`setPoses`): the stances
+ * and the charge of the signatures, the Firing Line's kneel and the Square, and the Legion's `hold_<role>` and
+ * `walk_<role>`.
+ */
+const POSE_ANIMS: ReadonlySet<string> = new Set(['charge', 'shield_lock', 'spear_set', 'pike_set', 'aim', 'kneel_fire', 'square']);
+function isPoseAnim(anim: string): boolean {
+  return POSE_ANIMS.has(anim) || anim.startsWith('hold_') || anim.startsWith('walk_');
+}
+
 /** Clips that loop; every other clip plays once (and never inherits the loop of the clip it falls back to). */
 const LOOP_CLIPS: ReadonlySet<string> = new Set(['idle', 'walk', 'victory', 'stun']);
 
@@ -1295,6 +1313,8 @@ interface Track {
   timeline: TimelineSeg[] | null;
   /** The impact step of an attack clip, or null. */
   impactStep: number | null;
+  /** A looping pose's first held step (meta `loopFrom`): the steps before it play once; 0 loops the whole clip. */
+  loopFrom: number;
   /**
    * When a moving unit may drop this one-shot for its walk (ms into the track): an attack once its
    * impact hold has shown, a hit at once (review M1/M2). Infinity never drops it.
@@ -1337,6 +1357,8 @@ function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?:
     else if (o.impactAtMs !== undefined) releaseMs = o.impactAtMs + IMPACT_HOLD_FALLBACK_MS;
     else releaseMs = durationMs * 0.6;
   }
+  const loop = o.loop ?? def.clips[name]?.loop ?? meta.loop ?? false;
+  const lf = meta.loopFrom;
   return {
     name,
     anim,
@@ -1344,7 +1366,7 @@ function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?:
     team: sheet.animations[`${anim}_team`] ?? null,
     steps: authored,
     durationMs: Math.max(1, durationMs),
-    loop: o.loop ?? def.clips[name]?.loop ?? meta.loop ?? false,
+    loop,
     impactAt,
     impactAtMs: o.impactAtMs ?? null,
     t: 0,
@@ -1352,16 +1374,39 @@ function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?:
     timeline,
     impactStep,
     releaseMs,
+    loopFrom: loop && own && lf !== undefined && Number.isInteger(lf) && lf > 0 && lf < authored.length ? lf : 0,
   };
+}
+
+/**
+ * Where a looping track stands in its clip (ms, in [0, durationMs)): `t` wrapped to the clip, and for a pose that
+ * locks before it holds (`loopFrom`) the lock plays once and the wrap goes back to the held part only.
+ */
+export function loopTime(tr: Pick<Track, 't' | 'durationMs' | 'steps'> & { loopFrom?: number }): number {
+  const d = tr.durationMs;
+  if (!(d > 0)) return 0;
+  const lf = tr.loopFrom ?? 0;
+  if (lf > 0 && lf < tr.steps.length && tr.t >= 0) {
+    const total = tr.steps.reduce((a, b) => a + b, 0);
+    const intro = total > 0 ? (tr.steps.slice(0, lf).reduce((a, b) => a + b, 0) / total) * d : 0;
+    if (tr.t < intro) return tr.t;
+    const held = d - intro;
+    return held > 0 ? intro + ((tr.t - intro) % held) : intro;
+  }
+  return ((tr.t % d) + d) % d;
 }
 
 /** The impact hold assumed for a clip without an impact step (A12: 110-150 ms for small units). */
 const IMPACT_HOLD_FALLBACK_MS = 120;
 
-/** Frame index for a track at its current time (impact-warped like the keyframe tier). */
-export function frameAt(tr: Pick<Track, 't' | 'durationMs' | 'impactAtMs' | 'loop' | 'impactAt' | 'steps'>): number {
+/**
+ * Frame index for a track at its current time (impact-warped like the keyframe tier). A looping pose with `loopFrom`
+ * plays its lock once and then loops its held part (items 51/52).
+ */
+export function frameAt(tr: Pick<Track, 't' | 'durationMs' | 'impactAtMs' | 'loop' | 'impactAt' | 'steps'> & { loopFrom?: number }): number {
   const clip = { id: '', durationMs: tr.durationMs, loop: tr.loop, tracks: {}, ...(tr.impactAt !== null ? { impactAt: tr.impactAt } : {}) } as ClipDef;
-  const u = clipU({ t: tr.t, durationMs: tr.durationMs, impactAtMs: tr.impactAtMs, loop: tr.loop, clip });
+  const t = tr.loop && (tr.loopFrom ?? 0) > 0 ? loopTime(tr) : tr.t;
+  const u = clipU({ t, durationMs: tr.durationMs, impactAtMs: tr.impactAtMs, loop: tr.loop, clip });
   const total = tr.steps.reduce((a, b) => a + b, 0);
   let acc = 0;
   const at = u * total;
@@ -1507,6 +1552,9 @@ class AtlasUnitView implements UnitView {
   private stunned = false;
   private frozenPose = false;
   private requested = 'idle';
+  /** Items 51/52: the pose loops asked for in place of the idle and the walk (`setPoses`). */
+  private poseStand: string | null = null;
+  private poseMove: string | null = null;
   private hop = 0;
   private clockMs = 0;
   /** Spawn arrival or pop time, -1 when done. */
@@ -1694,6 +1742,33 @@ class AtlasUnitView implements UnitView {
   setGait(o: { speedLuPerS: number }): void {
     this.gaitV = Number.isFinite(o.speedLuPerS) ? o.speedLuPerS : 0;
     this.retimeWalk();
+  }
+
+  /**
+   * Items 51/52 (duck-typed, track SIG-VIEW): the pose loops the battle view asks for in place of the idle (`stand`, a
+   * held stance: `shield_lock`, `spear_set`, `pike_set`, `aim`) and of the walk (`move`, a moving pose: `charge`), or
+   * null for the base clips. A pose the sheet has not loaded plays the base clip; a moving pose keeps the walk's R1
+   * retiming and R2 frame lock at its own natural speed (`gaitSpeedLuPerS`). Live content asks for none.
+   */
+  setPoses(o: { stand: string | null; move: string | null }): void {
+    if (o.stand === this.poseStand && o.move === this.poseMove) return;
+    this.poseStand = o.stand;
+    this.poseMove = o.move;
+    // the base loop swaps at once (a held stance from the guard, a charge from the walk, and back); the same clip keeps
+    // its phase
+    const b = this.base;
+    if (b && (b.name === 'idle' || b.name === 'walk') && !this.stunned && !this.dead) this.play(b.name, { loop: true });
+  }
+
+  /** Items 51/52 (duck-typed): has the sheet (its extras included) loaded this pose clip? */
+  hasPose(name: string): boolean {
+    return (this.sheet.animations[name]?.length ?? 0) > 0;
+  }
+
+  /** The pose standing in for the base clip `name` (idle or walk), when one is asked for and loaded. */
+  private poseFor(name: string): string | undefined {
+    const p = name === 'idle' ? this.poseStand : name === 'walk' ? this.poseMove : null;
+    return p !== null && this.hasPose(p) ? p : undefined;
   }
 
   /**
@@ -2368,19 +2443,20 @@ class AtlasUnitView implements UnitView {
     if (clip === 'hit' && this.action && isAttackAnim(this.action.anim) && (this.action.t < this.action.releaseMs || this.leaningAgainst(this.action))) return;
     const loops = LOOP_CLIPS.has(clip);
     let opts = o;
+    const pose = this.poseFor(clip);
     if (clip === 'walk') {
-      // play the walk at the sim's speed so the feet stay planted (sheet `naturalSpeedLuPerS`)
-      const t0 = track(this.sheet, this.def, 'walk');
-      if (t0 && t0.name === 'walk' && t0.anim === 'walk') {
+      // play the walk at the sim's speed so the feet stay planted (sheet `naturalSpeedLuPerS`; a charge its own)
+      const t0 = track(this.sheet, this.def, 'walk', {}, pose);
+      if (t0 && t0.name === 'walk' && (t0.anim === 'walk' || t0.anim === pose)) {
         const authored = t0.steps.reduce((a, b) => a + b, 0);
-        const natural = this.naturalSpeed();
+        const natural = this.naturalSpeed(t0.anim);
         // R1: the measured velocity wins over the requested length once the battle view reports it
         opts = { ...o, durationMs: this.gaitV !== null ? gaitWalkDurationMs(authored, natural, this.gaitV) : atlasWalkDurationMs(authored, natural, o?.durationMs) };
         if (this.gaitV !== null) this.walkDir = this.dirNow();
       }
     }
     // R4: the attack variant comes from a fixed per-unit cycle over the variants that have loaded; C2: its aimed clip
-    const anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : undefined;
+    const anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : pose;
     // a one-shot never loops, whatever the clip it falls back to (review B1)
     const t = track(this.sheet, this.def, clip, loops ? { loop: true, ...opts } : { ...opts, loop: false }, anim);
     if (!t) return;
@@ -2403,8 +2479,8 @@ class AtlasUnitView implements UnitView {
     if (clip === 'victory') this.hop = 0;
     if (clip === 'die') this.die();
     if (loops && opts?.loop !== false) {
-      // keep the phase when a loop restarts at a new speed (no foot pop)
-      if (this.base && this.base.anim === t.anim && this.base.durationMs > 0) t.t = (this.base.t % this.base.durationMs) * (t.durationMs / this.base.durationMs);
+      // keep the phase when a loop restarts at a new speed (no foot pop; a pose that has locked stays in its held part)
+      if (this.base && this.base.anim === t.anim && this.base.durationMs > 0) t.t = (this.base.loopFrom > 0 ? loopTime(this.base) : this.base.t % this.base.durationMs) * (t.durationMs / this.base.durationMs);
       this.base = t;
     } else {
       this.action = t;
@@ -2502,8 +2578,9 @@ class AtlasUnitView implements UnitView {
   }
 
   /** The walk's natural speed in screen lu/s (a smaller entry, a levy, strides shorter). */
-  private naturalSpeed(): number | undefined {
-    const n = this.sheet.clips['walk']?.naturalSpeedLuPerS;
+  private naturalSpeed(anim = 'walk'): number | undefined {
+    const walk = this.sheet.clips['walk']?.naturalSpeedLuPerS;
+    const n = anim === 'walk' ? walk : (this.sheet.clips[anim]?.gaitSpeedLuPerS ?? walk);
     return n !== undefined ? n * this.hk : undefined;
   }
 
@@ -2515,9 +2592,9 @@ class AtlasUnitView implements UnitView {
   /** R1: resize the walk to the measured velocity, keeping the phase; a negative velocity plays it backward. */
   private retimeWalk(): void {
     const b = this.base;
-    if (!b || b.name !== 'walk' || b.anim !== 'walk' || this.gaitV === null) return;
+    if (!b || b.name !== 'walk' || (b.anim !== 'walk' && b.anim !== this.poseMove) || this.gaitV === null) return;
     const authored = b.steps.reduce((a, s) => a + s, 0);
-    const d = gaitWalkDurationMs(authored, this.naturalSpeed(), this.gaitV);
+    const d = gaitWalkDurationMs(authored, this.naturalSpeed(b.anim), this.gaitV);
     this.walkDir = this.dirNow();
     if (Math.abs(d - b.durationMs) > 0.25 && b.durationMs > 0) {
       b.t = (b.t / b.durationMs) * d;
@@ -3076,7 +3153,9 @@ class AtlasUnitView implements UnitView {
     // (only a track change can start or cut a dissolve: the attack test runs then, not every frame)
     const changed = prev !== tr;
     const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability');
-    if (prev && changed && prev.anim !== tr.anim && (prev.anim === 'walk' || tr.anim === 'walk') && !cutIn && !this.dead && this.baseSprite.texture !== Texture.EMPTY) {
+    // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way
+    const poseSwap = prev !== null && prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim));
+    if (prev && changed && prev.anim !== tr.anim && (prev.anim === 'walk' || tr.anim === 'walk' || poseSwap) && !cutIn && !this.dead && this.baseSprite.texture !== Texture.EMPTY) {
       setFrame(this.ghostBase, this.baseSprite.texture);
       setFrame(this.ghostTeam, this.teamSprite.texture);
       this.ghostT = 0;
@@ -3107,7 +3186,7 @@ class AtlasUnitView implements UnitView {
       this.dmg.layout(this.sheet.luPerUnit);
     }
     this.updateLungeComp(tr, i, dtMs);
-    const walking = tr === this.base && tr.name === 'walk' && tr.anim === 'walk' && !this.dead;
+    const walking = tr === this.base && tr.name === 'walk' && (tr.anim === 'walk' || tr.anim === this.poseMove) && !this.dead;
     // R2: legged units hold their body where it stood when the frame began, so the planted foot stays put.
     // `lockShift` = the frame lock (0 at a frame start, then -v x dt) + `lockLag`, the offset carried in
     // from a clip that held the body still (review M1/M3: no jump at a walk start or end). A lift arc

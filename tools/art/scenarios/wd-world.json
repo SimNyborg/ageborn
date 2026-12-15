@@ -1,0 +1,2010 @@
+{
+ "fu_world_phone": {
+  "query": "left=future&right=future&seed=201",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   179
+  ],
+  "every": 2,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "pulse_laser"
+   ],
+   [
+    0,
+    3,
+    "arc_coil"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "photon_knight",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "fu_world_desktop_stills": {
+  "query": "left=future&right=future&seed=201",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "pulse_laser"
+   ],
+   [
+    0,
+    3,
+    "arc_coil"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "photon_knight",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "fu_world_right_phone_stills": {
+  "query": "left=future&right=future&seed=202",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   121
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "arc_coil"
+   ],
+   [
+    1,
+    1,
+    "pulse_laser"
+   ],
+   [
+    1,
+    2,
+    "arc_coil"
+   ],
+   [
+    1,
+    3,
+    "pulse_laser"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    0,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    0,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "fu_empty_phone_stills": {
+  "query": "left=future&right=future&seed=203",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "photon_knight",
+    300,
+    0
+   ],
+   [
+    0,
+    "pulse_trooper",
+    280,
+    0
+   ]
+  ]
+ },
+ "fu_empty_desktop_stills": {
+  "query": "left=future&right=future&seed=203",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "photon_knight",
+    300,
+    0
+   ],
+   [
+    0,
+    "pulse_trooper",
+    280,
+    0
+   ]
+  ]
+ },
+ "fu_crumble1_desktop_stills": {
+  "query": "left=future&right=future&seed=204",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    6000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "pulse_laser"
+   ],
+   [
+    0,
+    3,
+    "arc_coil"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "fu_crumble_desktop_stills": {
+  "query": "left=future&right=future&seed=205",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "pulse_laser"
+   ],
+   [
+    0,
+    3,
+    "arc_coil"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "fu_crumble3_desktop_stills": {
+  "query": "left=future&right=future&seed=206",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "pulse_laser"
+   ],
+   [
+    0,
+    3,
+    "arc_coil"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "fu_rest_phone": {
+  "query": "left=future&right=future&seed=207",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   119
+  ],
+  "every": 6,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    1,
+    "gravity_well"
+   ],
+   [
+    0,
+    2,
+    "cryo_pod"
+   ],
+   [
+    0,
+    3,
+    "tractor_beam"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sentry_pylon",
+    0,
+    0
+   ],
+   [
+    0,
+    "clone_bay",
+    0,
+    1
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ],
+   [
+    0,
+    "grav_mire",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "photon_knight",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "fu_rest_desktop_stills": {
+  "query": "left=future&right=future&seed=207",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    1,
+    "gravity_well"
+   ],
+   [
+    0,
+    2,
+    "cryo_pod"
+   ],
+   [
+    0,
+    3,
+    "tractor_beam"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sentry_pylon",
+    0,
+    0
+   ],
+   [
+    0,
+    "clone_bay",
+    0,
+    1
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ],
+   [
+    0,
+    "grav_mire",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "photon_knight",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "fu_rest2_desktop_stills": {
+  "query": "left=future&right=future&seed=208",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    1,
+    "gravity_well"
+   ],
+   [
+    0,
+    2,
+    "cryo_pod"
+   ],
+   [
+    0,
+    3,
+    "tractor_beam"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "skyguard_pylon",
+    0,
+    0
+   ],
+   [
+    0,
+    "mech_bay",
+    0,
+    1
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "photon_knight",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "fu_rest_crumble_desktop_stills": {
+  "query": "left=future&right=future&seed=209",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    1,
+    "gravity_well"
+   ],
+   [
+    0,
+    2,
+    "cryo_pod"
+   ],
+   [
+    0,
+    3,
+    "tractor_beam"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ],
+   [
+    0,
+    "skyguard_pylon",
+    0,
+    0
+   ]
+  ],
+  "spawns": []
+ },
+ "sc_future_classic_phone": {
+  "query": "left=future&right=future&seed=221&scenes=game",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_future_classic_desktop": {
+  "query": "left=future&right=future&seed=221&scenes=game",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_future_skyway_metropolis_phone": {
+  "query": "left=future&right=future&seed=222&scene=skyway_metropolis&foeScene=skyway_metropolis",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_future_skyway_metropolis_desktop": {
+  "query": "left=future&right=future&seed=222&scene=skyway_metropolis&foeScene=skyway_metropolis",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_future_terraformed_gardens_phone": {
+  "query": "left=future&right=future&seed=223&scene=terraformed_gardens&foeScene=terraformed_gardens",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_future_terraformed_gardens_desktop": {
+  "query": "left=future&right=future&seed=223&scene=terraformed_gardens&foeScene=terraformed_gardens",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "co_world_phone": {
+  "query": "left=cosmic&right=cosmic&seed=231",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   179
+  ],
+  "every": 2,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "ion_turret"
+   ],
+   [
+    0,
+    3,
+    "starburst_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "star_legionnaire",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "co_world_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=231",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "ion_turret"
+   ],
+   [
+    0,
+    3,
+    "starburst_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "star_legionnaire",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "co_world_right_phone_stills": {
+  "query": "left=cosmic&right=cosmic&seed=232",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   121
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 1,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    1,
+    0,
+    "starburst_gun"
+   ],
+   [
+    1,
+    1,
+    "ion_turret"
+   ],
+   [
+    1,
+    2,
+    "starburst_gun"
+   ],
+   [
+    1,
+    3,
+    "ion_turret"
+   ]
+  ],
+  "forts": [
+   [
+    1,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    0,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "co_empty_phone_stills": {
+  "query": "left=cosmic&right=cosmic&seed=233",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    300,
+    0
+   ],
+   [
+    0,
+    "ion_ranger",
+    280,
+    0
+   ]
+  ]
+ },
+ "co_empty_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=233",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   10,
+   40
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    300,
+    0
+   ],
+   [
+    0,
+    "ion_ranger",
+    280,
+    0
+   ]
+  ]
+ },
+ "co_crumble1_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=234",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    6000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "ion_turret"
+   ],
+   [
+    0,
+    3,
+    "starburst_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "co_crumble_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=235",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "ion_turret"
+   ],
+   [
+    0,
+    3,
+    "starburst_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "co_crumble3_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=236",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    900
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "ion_turret"
+   ],
+   [
+    0,
+    3,
+    "starburst_gun"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ]
+  ]
+ },
+ "co_rest_phone": {
+  "query": "left=cosmic&right=cosmic&seed=237",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   119
+  ],
+  "every": 6,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "shard_spitter"
+   ],
+   [
+    0,
+    1,
+    "starfall_battery"
+   ],
+   [
+    0,
+    2,
+    "tachyon_lance"
+   ],
+   [
+    0,
+    3,
+    "event_horizon"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "ion_spire",
+    0,
+    0
+   ],
+   [
+    0,
+    "warp_barracks",
+    0,
+    1
+   ],
+   [
+    0,
+    "star_bulwark",
+    0,
+    2
+   ],
+   [
+    0,
+    "void_mine",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "star_legionnaire",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "co_rest_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=237",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "shard_spitter"
+   ],
+   [
+    0,
+    1,
+    "starfall_battery"
+   ],
+   [
+    0,
+    2,
+    "tachyon_lance"
+   ],
+   [
+    0,
+    3,
+    "event_horizon"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "ion_spire",
+    0,
+    0
+   ],
+   [
+    0,
+    "warp_barracks",
+    0,
+    1
+   ],
+   [
+    0,
+    "star_bulwark",
+    0,
+    2
+   ],
+   [
+    0,
+    "void_mine",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "star_legionnaire",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "co_rest2_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=238",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   1,
+   151
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "shard_spitter"
+   ],
+   [
+    0,
+    1,
+    "starfall_battery"
+   ],
+   [
+    0,
+    2,
+    "tachyon_lance"
+   ],
+   [
+    0,
+    3,
+    "event_horizon"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "star_bulwark",
+    0,
+    2
+   ],
+   [
+    0,
+    "stardust_snare",
+    0,
+    3
+   ],
+   [
+    0,
+    "warp_barracks",
+    0,
+    1
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ],
+   [
+    1,
+    "star_legionnaire",
+    1440,
+    60,
+    10
+   ]
+  ]
+ },
+ "co_rest_crumble_desktop_stills": {
+  "query": "left=cosmic&right=cosmic&seed=239",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   40,
+   100
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "baseBp": [
+   [
+    0,
+    3000
+   ]
+  ],
+  "turrets": [
+   [
+    0,
+    0,
+    "shard_spitter"
+   ],
+   [
+    0,
+    1,
+    "starfall_battery"
+   ],
+   [
+    0,
+    2,
+    "tachyon_lance"
+   ],
+   [
+    0,
+    3,
+    "event_horizon"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "star_bulwark",
+    0,
+    2
+   ],
+   [
+    0,
+    "ion_spire",
+    0,
+    0
+   ]
+  ],
+  "spawns": []
+ },
+ "sc_cosmic_classic_phone": {
+  "query": "left=cosmic&right=cosmic&seed=251&scenes=game",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_cosmic_classic_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=251&scenes=game",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_cosmic_ringed_giant_phone": {
+  "query": "left=cosmic&right=cosmic&seed=252&scene=ringed_giant&foeScene=ringed_giant",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_cosmic_ringed_giant_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=252&scene=ringed_giant&foeScene=ringed_giant",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "sc_cosmic_nebula_shipyard_phone": {
+  "query": "left=cosmic&right=cosmic&seed=253&scene=nebula_shipyard&foeScene=nebula_shipyard",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "sc_cosmic_nebula_shipyard_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=253&scene=nebula_shipyard&foeScene=nebula_shipyard",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   150
+  ],
+  "every": 15,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ }
+}

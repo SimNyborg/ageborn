@@ -155,7 +155,7 @@ const SLOT_GLYPH: Record<string, ComponentChildren> = {
   ),
   portrait: (
     <>
-      <rect x="3.4" y="2.6" width="17.2" height="18.8" rx="3" fill="#3a356f" stroke="#15122e" stroke-width="1.6" />
+      <rect x="3.4" y="2.6" width="17.2" height="18.8" rx="3" fill="#3a4458" stroke="#10141b" stroke-width="1.6" />
       <circle cx="12" cy="10" r="3.8" fill="#efc39a" stroke="#6a3e22" stroke-width="1.3" />
       <path d="M5.6 20.4C6 16 8.6 14.4 12 14.4s6 1.6 6.4 6z" fill="#2f8f8a" stroke="#0f3a38" stroke-width="1.3" />
     </>

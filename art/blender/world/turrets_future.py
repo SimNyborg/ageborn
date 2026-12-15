@@ -61,7 +61,7 @@ def hover_pad(rig, r=15.0):
     cyl(g, (0, 0, 4.0), (0, 0, 7.4), r, r - 0.6, bevel=0.8, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, WHITE, finish="gloss", outline_hex=TRIM)
     g = Geo()
-    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - 1.8, bevel=0.3, segs=6, squash=(1.0, 0.8))
+    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - team_in, bevel=0.3, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, team=True, outline=0.4)
     g = Geo()
     for k in range(6):
@@ -95,7 +95,7 @@ def steam(rig, joint, at, size=1.0, name="steam"):
 # a shadow ceramic under a lit coping (its one bright edge), the team hex top with a team-dark inner hex (two tones,
 # team area kept), no running lights (decorative glow, T-R5), and the two-tone pennant on a gunmetal pole with a
 # steel finial (kit_wa).
-def hover_pad_wd(rig, r=15.0):
+def hover_pad_wd(rig, r=15.0, team_in=1.8):
     g = Geo()
     cyl(g, (0, 0, 0), (0, 0, 3.0), r - 2.5, r - 3.5, bevel=0.8, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, KD.CHAR)
@@ -109,7 +109,7 @@ def hover_pad_wd(rig, r=15.0):
     cyl(g, (0, 0, 6.2), (0, 0, 7.4), r - 0.3, r - 0.6, bevel=0.5, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, KD.CER_LIT[0], outline=0.3)
     g = Geo()
-    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - 1.8, bevel=0.3, segs=6, squash=(1.0, 0.8))
+    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - team_in, bevel=0.3, segs=6, squash=(1.0, 0.8))
     rig.part("mount", g, team=True, outline=0.4)
     g = Geo()
     cyl(g, (0, 0, 7.7), (0, 0, 8.3), r - 5.0, r - 5.4, bevel=0.2, segs=6, squash=(1.0, 0.8))
@@ -163,7 +163,7 @@ def pulse_build(rig):
     rig.part("head", g, KD.CHAR_LT, outline=0.4)
     g = Geo()                                                            # the heat sink on the pod's back
     for k in range(3):
-        g.blob((-11.0, 0, 17.0 + k * 2.6), (1.4, 5.0, 0.8), p=3.0)
+        g.blob((-10.4, 0, 17.0 + k * 2.6), (1.3, 5.0, 0.8), p=3.0)
     rig.part("head", g, KD.CHAR, outline=0.3)
     g = Geo().capsule((-6.0, 3.0, 26.0), (-8.0, 3.0, 32.0), 0.7)
     rig.part("head", g, KD.CHAR_LT, outline=0.4)
@@ -315,36 +315,54 @@ ARC_OVERLAYS = {"fire": {
 PM_MUZ = (7.0, 0.0, 34.0)
 
 
+# World wave D (the detail standard; opted in below): the hover plinth a value step below the head; a gunmetal
+# turntable with two trunnion brackets that hold the tube (secondary shapes); the tube in ceramic, its constant mint
+# glow band a charcoal reinforcing ring with a lit top edge (the band glows only on the shot, `hot`), the team band
+# with a team-dark ring under it (two tones); the vents darker and longer; a bright steel lip at the muzzle; the
+# plasma round in the mouth smaller (it is the shot's load: the mortar's one light).
+PM_WHITE = "#D6D9DD"
+PM_KINDS = {PM_WHITE: "ceramic", KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.CHAR: "polymer", KD.STEEL_LT: "iron",
+            "team": "polymer"}
+
+
 def mortar_build(rig):
-    hover_pad(rig, 16)
+    hover_pad_wd(rig, 16, team_in=0.9)
     g = Geo().blob((0, 0, 10.0), (9, 7, 3.4), p=5)
-    rig.part("mount", g, CHAR_LT)
+    rig.part("mount", g, KD.GUNMETAL, finish="metal")
+    g = Geo()
+    for y in (-7.4, 7.4):
+        g.blob((-1.0, y, 14.0), (3.4, 1.2, 5.0), p=4.0)
+    rig.part("mount", g, KD.CHAR_LT, finish="metal", outline=0.4)
     rig.joint("gun", "head", (0, 0, 14))
     g = Geo()
     cyl(g, (-2, 0, 12), (6, 0, 32), 7.6, 6.6, bevel=1.0, segs=20)
-    rig.part("gun", g, WHITE, finish="gloss", outline_hex=TRIM)
+    rig.part("gun", g, PM_WHITE, finish="gloss", outline_hex=TRIM)
     g = Geo()
     cyl(g, (3.6, 0, 25), (4.4, 0, 27), 7.2, bevel=0.2, segs=20)
     rig.part("gun", g, team=True, outline=0.4)
     g = Geo()
-    cyl(g, (0.4, 0, 18), (1.4, 0, 20.4), 7.8, bevel=0.2, segs=20)
-    rig.part("gun", g, glow=MINT, outline=0)
+    cyl(g, (3.2, 0, 24.0), (3.6, 0, 25.0), 7.25, bevel=0.2, segs=20)
+    look.team_part(rig, "gun", g, outline=0)
+    g = Geo()
+    cyl(g, (0.4, 0, 18), (1.4, 0, 20.4), 7.9, bevel=0.3, segs=20)
+    rig.part("gun", g, KD.CHAR, outline=0.3)
+    g = Geo()
+    cyl(g, (1.2, 0, 19.9), (1.5, 0, 20.6), 7.6, bevel=0.2, segs=20)
+    rig.part("gun", g, KD.CHAR_LIT, outline=0)
     rig.joint("hot", "gun", (1.0, 0, 19.2), hidden=True)
     g = Geo()
     cyl(g, (0.2, 0, 17.4), (1.6, 0, 21.0), 8.8, bevel=0.2, segs=20)
     rig.part("hot", g, glow=MINT_CORE, outline=0.6, outline_hex=MINT)
-    # side vents (charcoal slats with a mint gap)
     g = Geo()
     for k in range(3):
-        g.blob((-2.4 + 1.2 * k, -6.8, 15.0 + 2.6 * k), (2.4, 0.8, 0.7), p=3.0, rot=(0, -22, 0))
-    rig.part("gun", g, CHARCOAL, outline=0.3)
-    # the muzzle rim and a plasma glob in the mouth
+        g.blob((-2.4 + 1.2 * k, -6.9, 15.0 + 2.6 * k), (3.0, 0.9, 0.8), p=3.0, rot=(0, -22, 0))
+    rig.part("gun", g, KD.CHAR, outline=0.3)
     g = Geo().blob((6.2, 0, 32.4), (6.6, 6.6, 1.4), p=2.2, rot=(0, -22, 0))
-    rig.part("gun", g, CHAR_LT, finish="metal", outline=0.5)
+    rig.part("gun", g, KD.STEEL_LT, finish="metal", outline=0.5)
     rig.joint("glob", "gun", (6.4, 0, 33.4))
-    g = Geo().sphere((6.4, 0, 33.8), 4.4, cuts=3)
-    rig.part("glob", g, glow=MINT, outline=0.8, outline_hex="#1E8A66")
-    g = Geo().sphere((6.0, -2.6, 35.0), 2.4, cuts=2)
+    g = Geo().sphere((6.4, 0, 33.4), 3.6, cuts=3)
+    rig.part("glob", g, glow=MINT, outline=0.7, outline_hex="#1E8A66")
+    g = Geo().sphere((6.0, -2.2, 34.4), 1.9, cuts=2)
     rig.part("glob", g, glow=MINT_CORE, outline=0)
     glow_flash(rig, "gun", PM_MUZ, MINT, MINT_CORE, 1.2)
     steam(rig, "gun", (-4.0, -4.0, 18.0), 1.0, name="smoke")
@@ -352,8 +370,8 @@ def mortar_build(rig):
 
 def mortar_idle(f):
     c = math.cos(2 * math.pi * f / 6)
-    return {"gun": {"sz": 1 + 0.02 * math.sin(2 * math.pi * f / 6)}, "glob": {"s": 0.94 + 0.08 * c, "z": 0.3 * c},
-            "hot": {"show": f in (0, 1)}}
+    # (the band glows only on the shot: at rest the plasma round in the mouth is the mortar's one light)
+    return {"gun": {"sz": 1 + 0.02 * math.sin(2 * math.pi * f / 6)}, "glob": {"s": 0.94 + 0.08 * c, "z": 0.3 * c}}
 
 
 def mortar_fire(f):
@@ -372,24 +390,38 @@ PM_OVERLAYS = {"fire": {
 
 
 # -- Gravity Well ------------------------------------------------------------------------------------
+# World wave D (the detail standard; opted in below): the hover plinth a value step below the head; the field posts
+# gunmetal with steel caps and a dark band (their magenta glow balls were decoration); the floating ring charcoal
+# with its team arc in two tones (a team-dark inner stripe), its magenta lights dark studs; the void orb a dark gloss
+# sphere with a cel-shaded violet rim and a pale gloss glint (no glow at rest: the pull and the release are the
+# shot's events and the overlays'); the debris in two metals.
+GW_RIM = "#7C4F96"           # the orb's violet rim (cel-shaded)
+GW_GLINT = "#C9B8E0"
+GW_KINDS = {KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.CHAR: "polymer", KD.STEEL_LT: "iron", TRIM: "iron",
+            VOID: "glass", GW_RIM: "glass", "team": "polymer"}
+
+
 def gravity_build(rig):
-    hover_pad(rig, 15)
+    hover_pad_wd(rig, 15)
     g = Geo()
-    for s in (-1, 1):
-        g.capsule((s * 8, 0, 7), (s * 10.5, 0, 24), 1.9, 1.3)
-    rig.part("mount", g, TRIM, finish="metal", outline=0.5)
+    for s_ in (-1, 1):
+        g.capsule((s_ * 8, 0, 7), (s_ * 10.5, 0, 24), 1.9, 1.3)
+    rig.part("mount", g, KD.GUNMETAL, finish="metal", outline=0.5)
     g = Geo()
-    for s in (-1, 1):
-        g.sphere((s * 10.5, 0, 24.5), 2.0, cuts=2)
-    rig.part("mount", g, glow=MAGENTA, outline=0.4, outline_hex=MAGENTA)
-    # head: a floating ring (charcoal, a team arc, magenta lights) round the void orb
+    for s_ in (-1, 1):
+        g.sphere((s_ * 10.5, 0, 24.5), 2.0, cuts=2)
+    rig.part("mount", g, KD.STEEL_LT, finish="metal", outline=0.4)
+    g = Geo()
+    for s_ in (-1, 1):
+        cyl(g, (s_ * 10.0, 0, 20.0), (s_ * 10.3, 0, 21.6), 2.0, bevel=0.3, segs=12)
+    rig.part("mount", g, KD.CHAR, outline=0.3)
     rig.joint("ring", "head", (0, 0, 32))
     g = Geo()
     for i in range(24):
         a0, a1 = 2 * math.pi * i / 24, 2 * math.pi * (i + 1) / 24
         g.capsule((11 * math.cos(a0) * 0.35, 11 * math.sin(a0) * 0.2, 32 + 11 * math.sin(a0)),
                   (11 * math.cos(a1) * 0.35, 11 * math.sin(a1) * 0.2, 32 + 11 * math.sin(a1)), 2.3)
-    rig.part("ring", g, CHAR_LT, finish="metal")
+    rig.part("ring", g, KD.CHAR_LT, finish="metal")
     g = Geo()
     for i in range(7):
         a0, a1 = 2 * math.pi * (i + 2) / 24, 2 * math.pi * (i + 3) / 24
@@ -397,24 +429,29 @@ def gravity_build(rig):
                   (11 * math.cos(a1) * 0.35, 11 * math.sin(a1) * 0.2 - 1.2, 32 + 11 * math.sin(a1)), 1.2)
     rig.part("ring", g, team=True, outline=0.3)
     g = Geo()
+    for i in range(7):
+        a0, a1 = 2 * math.pi * (i + 2) / 24, 2 * math.pi * (i + 3) / 24
+        g.capsule((10.3 * math.cos(a0) * 0.35, 10.3 * math.sin(a0) * 0.2 - 1.9, 32 + 10.3 * math.sin(a0)),
+                  (10.3 * math.cos(a1) * 0.35, 10.3 * math.sin(a1) * 0.2 - 1.9, 32 + 10.3 * math.sin(a1)), 0.55)
+    look.team_part(rig, "ring", g, outline=0)
+    g = Geo()
     for k in range(4):
         a = math.pi / 4 + k * math.pi / 2
         g.blob((3.8 * math.cos(a), -1.4, 32 + 11.4 * math.sin(a)), (1.3, 1.3, 1.5), p=2.0)
-    rig.part("ring", g, glow=MAGENTA, outline=0)
+    rig.part("ring", g, KD.CHAR, outline=0.3)
     rig.joint("orb", "head", (0, 0, 32))
     g = Geo().sphere((0, 0, 32), 6.4, cuts=4)
-    rig.part("orb", g, VOID, finish="gloss", outline=0.8, outline_hex=MAGENTA)
-    g = Geo().blob((-2.2, -5.2, 34.4), (2.2, 0.8, 1.5), p=2.0)
-    rig.part("orb", g, glow=MAGENTA_CORE, outline=0)
+    rig.part("orb", g, VOID, finish="gloss", outline=0.8, outline_hex=GW_RIM)
+    g = Geo().blob((-2.2, -5.2, 34.4), (2.0, 0.8, 1.3), p=2.0)
+    rig.part("orb", g, GW_GLINT, highlight=False, outline=0)
     g = Geo().lathe([(6.6, -0.3), (7.4, 0), (6.6, 0.3), (6.2, 0)], (0, -0.5, 32), (0, -1.5, 32), segs=24)
-    rig.part("orb", g, glow=MAGENTA, outline=0)
-    # debris orbiting the orb (each on its own joint at the orb centre; `r` swings it round)
+    rig.part("orb", g, GW_RIM, finish="gloss", outline=0.3)
     for i, (rad, sz) in enumerate(((15.0, 2.2), (17.0, 1.7), (14.0, 1.5))):
         rig.joint(f"deb{i}", "head", (0, 0, 32))
         a = math.radians(40 + 120 * i)
         g = Geo().blob((rad * math.cos(a), -3.0, 32 + rad * math.sin(a)), (sz, sz * 0.9, sz * 0.85), p=2.2,
                        rot=(0, 30 * i, 0))
-        rig.part(f"deb{i}", g, TRIM if i != 1 else CHAR_LT, finish="metal", outline=0.5)
+        rig.part(f"deb{i}", g, KD.STEEL_LT if i != 1 else KD.CHAR_LT, finish="metal", outline=0.5)
     glow_flash(rig, "head", (0, 0, 32), MAGENTA, MAGENTA_CORE, 1.1)
 
 
@@ -461,32 +498,55 @@ CRYO_MUZ = (20.0, 0.0, 20.0)
 FROSTC = "#E6FFF7"
 
 
+# World wave D (the detail standard; opted in below): the hover plinth a value step below the head; the tank in
+# ceramic with its team band in two tones (a team-dark ring at its top edge), the frost-white coolant ribs a steel
+# grey (pale on the white tank they did not read: now a value step), the visor dark glass with the sky, the intake's
+# constant mint lens ring a dark glass lens in a steel rim (the frost is the shot's event); a coolant canister on the
+# tank's back in team-dark with steel hoops (a new shape that reads at game scale).
+CRYO_WHITE = "#D8DCE0"
+CRYO_RIB = "#9EA8B2"
+CRYO_KINDS = {CRYO_WHITE: "ceramic", CRYO_RIB: "iron", KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.STEEL_LT: "iron",
+              KD.GLASS_DK: "glass", KD.GLASS_SKY: "glass", "team": "polymer"}
+
+
 def cryo_build(rig):
-    hover_pad(rig)
+    hover_pad_wd(rig)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 12), 4.2, 3.4, bevel=0.5)
-    rig.part("mount", g, TRIM, finish="metal", outline=0.5)
-    # the pod: a round white tank with a team band, frost-white coolant ribs and a mint intake mouth
+    rig.part("mount", g, KD.GUNMETAL, finish="metal", outline=0.5)
     rig.joint("pod", "head", (0, 0, 20))
     pod = Geo().blob((0, 0, 20), (10.5, 9.0, 9.0), p=2.2)
     band = Geo().blob((-1.0, 0, 20), (10.8, 9.3, 4.2), p=3.0)
     band.blob((-1.5, 0, 28.4), (6.4, 5.6, 1.8), p=2.4)
     bf = FC.Face(rig, "pod", [band], yaw_deg=TURRET_YAW)
-    g = KF.hexmark(bf, Geo(), K.scr(bf, (-3.0, -8.6, 20.0)), s=0.5, w=1.0, dot=False)
-    rig.part("pod", pod, WHITE, finish="gloss", outline_hex=TRIM)
+    g = KF.hexmark(bf, Geo(), K.scr(bf, (-3.0, -8.6, 20.0)), s=0.56, w=1.1, dot=True)
+    rig.part("pod", pod, CRYO_WHITE, finish="gloss", outline_hex=TRIM)
     rig.part("pod", band, team=True, outline=0.4)
-    rig.part("pod", g, KF.HEX_PALE, highlight=False, outline=0)
+    rig.part("pod", g, KD.HEX_PALE, highlight=False, outline=0)
+    g = Geo().blob((-1.0, 0, 23.9), (10.9, 9.4, 0.7), p=3.0)
+    look.team_part(rig, "pod", g, outline=0)
     g = Geo()
     for z in (26.0, 13.6):
-        g.blob((-1.0, 0, z), (8.2, 7.2, 0.8), p=3.0)
-    rig.part("pod", g, FROSTC, finish="gloss", outline=0.3)
+        g.blob((-1.0, 0, z), (8.4, 7.4, 0.9), p=3.0)
+    rig.part("pod", g, CRYO_RIB, finish="metal", outline=0.3)
+    g = Geo()
+    cyl(g, (-10.6, 2.0, 15.0), (-10.6, 2.0, 25.0), 3.0, bevel=0.6, segs=14)
+    look.team_part(rig, "pod", g, outline=0.4)
+    g = Geo()
+    for z in (17.0, 23.0):
+        cyl(g, (-10.6, 2.0, z - 0.6), (-10.6, 2.0, z + 0.6), 3.25, bevel=0.2, segs=14)
+    rig.part("pod", g, KD.STEEL_LT, finish="metal", outline=0.3)
     visor = Geo().blob((7.6, -3.4, 24.0), (3.4, 4.4, 2.4), p=3.0)
-    KF.visor_face(rig, "pod", [visor], (8.0, 24.2), eye_dx=(0.0,), eye_rx=1.4, eye_rz=1.8, yaw_deg=TURRET_YAW)
-    rig.part("pod", visor, VISOR, finish="gloss", outline=0.4, outline_hex=CHARCOAL)
+    sky = Geo().blob((7.8, -3.6, 25.2), (3.1, 4.2, 1.2), p=3.0)
+    KF.visor_face(rig, "pod", [visor, sky], (8.0, 24.2), eye_dx=(0.0,), eye_rx=1.4, eye_rz=1.8, yaw_deg=TURRET_YAW)
+    rig.part("pod", visor, KD.GLASS_DK, finish="gloss", outline=0.4, outline_hex=KD.CHAR)
+    rig.part("pod", sky, KD.GLASS_SKY, finish="gloss", outline=0)
     g = Geo().lathe([(0, 0), (4.6, 0.2), (5.2, 2.6), (3.6, 3.6), (0, 3.4)], (9.0, 0, 18.0), (12.6, 0, 18.4), segs=18)
-    rig.part("pod", g, CHAR_LT, finish="metal", outline=0.5)
-    g = Geo().lathe([(0, -0.6), (3.4, -0.5), (3.4, 0.5), (0, 0.6)], (12.4, -0.3, 18.4), (13.0, -0.3, 18.4), segs=18)
-    rig.part("pod", g, glow=MINT, outline=0.4, outline_hex=CHARCOAL)
+    rig.part("pod", g, KD.GUNMETAL, finish="metal", outline=0.5)
+    g = Geo().lathe([(2.6, -0.6), (3.6, -0.5), (3.6, 0.5), (2.6, 0.6)], (12.4, -0.3, 18.4), (13.0, -0.3, 18.4), segs=18)
+    rig.part("pod", g, KD.STEEL_LT, finish="metal", outline=0.3)
+    g = Geo().lathe([(0, -0.5), (2.8, -0.4), (2.8, 0.4), (0, 0.5)], (12.5, -0.3, 18.4), (13.0, -0.3, 18.4), segs=18)
+    rig.part("pod", g, KD.GLASS_DK, finish="gloss", outline=0)
     rig.joint("frost", "pod", (14.0, 0, 18.6), hidden=True)
     g = Geo().sphere((15.5, -0.6, 18.6), 3.0, cuts=3)
     rig.part("frost", g, glow=FROSTC, outline=0.6, outline_hex=MINT)
@@ -524,30 +584,44 @@ TB_DISH = (6.0, 0.0, 30.0)
 TB_MUZ = (17.0, -0.6, 30.0)
 
 
+# World wave D (the detail standard; opted in below): the hover plinth a value step below the head; the gimbal fork
+# gunmetal on a charcoal turntable; the dish's bowl ceramic, its back and rim in team with a team-dark band round the
+# back (two tones), its constant magenta coil anodized (cel-shaded), the prong gunmetal with a steel collar, the
+# emitter a small mint lens (the beam's one light; its rings are the shot's and the idle's pulse).
+TB_WHITE = "#D6DADE"
+TB_KINDS = {TB_WHITE: "ceramic", KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.CHAR: "polymer", KD.STEEL_LT: "iron",
+            PL_COIL: "iron", "team": "polymer"}
+
+
 def tractor_build(rig):
-    hover_pad(rig, 16)
+    hover_pad_wd(rig, 16, team_in=0.9)
     g = Geo()
     for y in (-6.0, 6.0):
         g.capsule((-2.0, y, 7.0), (0.0, y, 26.0), 1.8)
-    rig.part("mount", g, CHAR_LT, finish="metal", outline=0.5)            # the gimbal fork
+    rig.part("mount", g, KD.GUNMETAL, finish="metal", outline=0.5)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 10), 7.0, 6.0, bevel=0.6, segs=16)
-    rig.part("mount", g, TRIM, finish="metal", outline=0.5)
-    # the dish (head): a white bowl with a team rim and back, a magenta coil and a mint emitter prong
+    rig.part("mount", g, KD.CHAR_LT, finish="metal", outline=0.5)
     dx, dy, dz = TB_DISH
     g = Geo().blob((dx - 6.0, dy, dz), (5.0, 7.4, 7.4), p=2.6)
     rig.part("head", g, team=True)
+    g = Geo()
+    cyl(g, (dx - 8.6, dy, dz), (dx - 7.0, dy, dz), 6.0, 6.6, bevel=0.4, segs=20)
+    look.team_part(rig, "head", g, outline=0)
     g = Geo().lathe([(0, -2.6), (8.0, -0.8), (12.6, 3.2), (13.0, 4.6), (11.6, 4.6), (7.4, 1.8), (0, 0.6)],
                     (dx - 3.0, dy, dz), (dx - 2.0, dy, dz), segs=28)
-    rig.part("head", g, WHITE, finish="gloss", outline_hex=TRIM)
-    g = Geo().lathe([(11.4, 3.6), (13.2, 4.0), (13.2, 5.4), (11.2, 5.2)], (dx - 3.0, dy, dz), (dx - 2.0, dy, dz), segs=28)
+    rig.part("head", g, TB_WHITE, finish="gloss", outline_hex=TRIM)
+    g = Geo().lathe([(10.8, 3.3), (13.4, 3.9), (13.4, 5.6), (10.6, 5.3)], (dx - 3.0, dy, dz), (dx - 2.0, dy, dz), segs=28)
     rig.part("head", g, team=True, outline=0.4)
     g = Geo().lathe([(0, -0.8), (3.6, -0.7), (3.6, 0.7), (0, 0.8)], (dx + 1.0, dy - 0.3, dz), (dx + 2.0, dy - 0.3, dz), segs=18)
-    rig.part("head", g, glow=MAGENTA, outline=0.4, outline_hex=CHARCOAL)
+    rig.part("head", g, PL_COIL, finish="metal", outline=0.4, outline_hex=CHARCOAL)
     g = Geo().capsule((dx, dy - 0.5, dz), (TB_MUZ[0] - 1.0, TB_MUZ[1], TB_MUZ[2]), 1.3, 0.7)
-    rig.part("head", g, CHAR_LT, finish="metal", outline=0.5)
+    rig.part("head", g, KD.GUNMETAL, finish="metal", outline=0.5)
+    g = Geo()
+    cyl(g, (TB_MUZ[0] - 3.4, TB_MUZ[1], TB_MUZ[2]), (TB_MUZ[0] - 2.2, TB_MUZ[1], TB_MUZ[2]), 1.6, bevel=0.3, segs=12)
+    rig.part("head", g, KD.STEEL_LT, finish="metal", outline=0.3)
     rig.joint("emit", "head", TB_MUZ)
-    g = Geo().sphere((TB_MUZ[0], TB_MUZ[1] - 0.4, TB_MUZ[2]), 2.0, cuts=3)
+    g = Geo().sphere((TB_MUZ[0], TB_MUZ[1] - 0.4, TB_MUZ[2]), 1.6, cuts=3)
     rig.part("emit", g, glow=MINT_CORE, outline=0.5, outline_hex=MINT)
     for i, r in enumerate((10.0, 6.6)):
         rig.joint(f"tring{i}", "head", (dx, dy, dz), hidden=True)
@@ -587,3 +661,7 @@ TURRETS += [
 # finish highlight at most 1.6 on the team-heavy heads (COMMON lesson 1)
 LW.opt_in(TURRETS[0], PL_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
 LW.opt_in(TURRETS[1], AC_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[2], PM_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[3], GW_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[4], CRYO_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[5], TB_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)

@@ -1246,19 +1246,23 @@ export class VisualsArtProvider implements ArtProvider {
     if (this.force !== null && this.force !== 'atlas') return null;
     this.decoProps ??= {
       has: (id) => WORLD_DECORATIONS.includes(id),
-      get: (id) => this.atlas.world.get(this.decorationSource(id)),
-      ensure: (id) => this.atlas.world.ensure(this.decorationSource(id)),
+      get: (id) => this.atlas.world.get(decorationSheetSource(id)),
+      ensure: (id) => this.atlas.world.ensure(decorationSheetSource(id)),
+      // the world HD tier: the props' HD sheets, which a dressing asks for only outside Lite (`dressing.ts`)
+      hd: this.atlas.world.hd
+        ? {
+            get: (id) => {
+              const hd = worldHdSource(decorationSheetSource(id));
+              return hd ? this.atlas.world.get(hd) : undefined;
+            },
+            ensure: (id) => {
+              const hd = worldHdSource(decorationSheetSource(id));
+              return hd ? this.atlas.world.ensure(hd) : Promise.resolve(null);
+            },
+          }
+        : null,
     };
     return this.decoProps;
-  }
-
-  /**
-   * A decoration's prop sheet: its HD sheet where the world HD tier is on (`worldHd.ts`; a few KB more, drawn from the
-   * start, no 1x step), else the 1x sheet.
-   */
-  private decorationSource(id: string): string {
-    const s = decorationSheetSource(id);
-    return (this.atlas.world.hd && worldHdSource(s)) || s;
   }
 
   private decoProps: DecorationProps | null = null;
