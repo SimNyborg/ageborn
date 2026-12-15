@@ -332,6 +332,21 @@ describe('BattleSession loop (DESIGN B6)', () => {
     expect(s.status.value).toBe('disposed');
   });
 
+  it("times its frames by the frames' own times, not by when their callbacks ran (review job 5 S2 a)", () => {
+    const scheduler = new ManualScheduler();
+    const { s } = fakeSession({ scheduler });
+    s.start();
+    expect(s.frameTiming).toBeNull();
+    scheduler.frame(100);
+    expect(s.frameTiming).toEqual({ at: 100, ms: 0 });
+    // a frame whose callbacks ran 60 ms after it began (a long task before them), then one on time
+    scheduler.frame(100, 60);
+    expect(s.frameTiming).toEqual({ at: 200, ms: 100 });
+    scheduler.frame(100);
+    expect(s.frameTiming).toEqual({ at: 300, ms: 100 });
+    s.dispose();
+  });
+
   it('tells the platform when gameplay starts and stops', () => {
     const calls: string[] = [];
     const platform = {

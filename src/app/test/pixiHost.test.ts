@@ -36,6 +36,36 @@ describe('tickerScheduler', () => {
     frame();
     expect(runs).toBe(0);
   });
+
+  it("gives each callback the frame's own time besides the time it runs (review job 5 S2 a)", () => {
+    // Pixi's ticker: `update(time)` sets `elapsedMS`, calls its listeners, and only then sets `lastTime`
+    const listeners: (() => void)[] = [];
+    const ticker = { lastTime: 0, elapsedMS: 0, add: (fn: () => void) => listeners.push(fn) };
+    const app = { ticker } as unknown as Application;
+    const update = (time: number): void => {
+      ticker.elapsedMS = time - ticker.lastTime;
+      listeners.forEach((l) => l());
+      ticker.lastTime = time;
+    };
+    const s = tickerScheduler(app);
+    const got: [number, number | undefined][] = [];
+    s.request((now, at) => got.push([now, at]));
+    // the frame began at the page's clock minus 40 ms: its callbacks run 40 ms late
+    const frameAt = performance.now() - 40;
+    update(frameAt);
+    expect(got).toHaveLength(1);
+    expect(got[0]![1]).toBeCloseTo(frameAt, 6);
+    expect(got[0]![0]).toBeGreaterThanOrEqual(frameAt + 40);
+  });
+
+  it('gives the time it runs as the frame time when the ticker does not say', () => {
+    const { app, frame } = fakeApp();
+    const s = tickerScheduler(app);
+    const got: [number, number | undefined][] = [];
+    s.request((now, at) => got.push([now, at]));
+    frame();
+    expect(got[0]![1]).toBe(got[0]![0]);
+  });
 });
 
 describe('releaseGpuOnPageHide (review 2, review M S5)', () => {
