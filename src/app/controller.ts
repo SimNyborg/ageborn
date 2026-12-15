@@ -600,7 +600,8 @@ export class AppController {
     const setup = battle.setup;
     // A War Path match tells meta which level and difficulty it was (A18.7).
     const input: MatchResultInput = setup.warPath ? { ...ended, warPath: setup.warPath } : ended;
-    const hints = battle.director.hintsShown();
+    // the adaptive hints' counts and the signature captions' (A18.17.9), both in `SaveDoc.tutorial.hintsShown`
+    const hints = { ...battle.director.hintsShown(), ...battle.captions.shown() };
     let out: Awaited<ReturnType<typeof finishMatch>> = { save: null, rewards: [], onboarding: null };
     try {
       const age = await this.pickAgeFor(input);

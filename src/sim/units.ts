@@ -119,6 +119,8 @@ export function spawnUnit(
     u.runUp = 0;
     u.stall = 0;
   }
+  // The Legion's testudo (A18.17.6): open at spawn; the state exists (and is hashed) on legionaries only.
+  if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
   // A squad member uses its share of the card's pop (X0 M1: pop ÷ count).

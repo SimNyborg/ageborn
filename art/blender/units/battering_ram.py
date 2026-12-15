@@ -33,6 +33,7 @@ on the ridge so the smoke reads above the shed.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -60,6 +61,8 @@ PARCH = "#E8DFC8"
 ROPE = "#CDBB92"
 EYE = "#FAF6EE"
 PUPIL = "#221C19"
+# the crewman who peeks out of the roof (Track FACES, item 55 T-R2): a small Medieval bruiser with stubble
+CREW_TYPE = H.card("medieval", "bruiser", moustache=None, beard="stubble", mouth="grim")
 SKIN = "#EBC4A0"
 HOSE = "#8E2A4A"
 BOOT = "#5E4E42"
@@ -263,12 +266,9 @@ def build(rig):
     rig.part("hull", g, DARK_WOOD, outline=0.8)
     rig.joint("peek", "hull", (-14.0, 0.0, 72.0))
     hx0, hy0, hz0 = -13.0, 0.0, 78.0
-    head = Geo().blob((hx0, hy0, hz0), (7.6, 7.2, 7.4), p=2.3)
-    head.blob((hx0 + 7.8, hy0 - 0.4, hz0 - 1.4), (2.5, 2.3, 2.4), p=2.0)   # nose
-    K.face2(rig, [head], SKIN, cx=hx0 + 6.4, cz=hz0 + 0.6, eye_dy=(hy0 - 3.0, hy0 + 3.0),
-            eye_r=(2.7, 2.5, 3.1), pupil_r=(1.15, 1.75, 1.95), brow=HAIR, brow_w=0.7, mouth_dz=-5.0,
-            mouth_x=hx0 + 6.8, head="peek", mouth_w=3.8, eye_at=(hx0 + 7.4, hz0 + 0.8), mark_r=2.9)
-    rig.part("peek", head, SKIN)
+    H.head(rig, CREW_TYPE, skin=SKIN, hair=HAIR, c=(hx0, hy0, hz0), r=(7.6, 7.2, 7.4), cx=hx0 + 6.4, cz=hz0 + 0.6,
+           nose=(hx0 + 7.8, hy0 - 0.4, hz0 - 1.4), eye_dy=(hy0 - 3.0, hy0 + 3.0), eye_r=(2.7, 2.5, 3.1),
+           pupil_r=(1.15, 1.75, 1.95), mouth_x=hx0 + 6.8, mouth_dz=-5.0, mouth_w=3.8, capped=True, joint="peek")
     g = Geo().blob((hx0 - 0.5, hy0, hz0 + 4.2), (8.0, 7.6, 5.6), p=2.4)
     g.clip((0, 0, hz0 + 3.6), (0, 0, -1))
     g.lathe([(0, -0.6), (10.6, -0.6), (11.2, 0.0), (10.6, 0.6), (0, 0.6)], (hx0 - 0.5, hy0, hz0 + 3.8), segs=22)

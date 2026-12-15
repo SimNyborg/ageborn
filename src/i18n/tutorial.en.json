@@ -138,5 +138,14 @@
     "none": "No replays yet",
     "badge": "Replay",
     "watchAgain": "Watch again"
+  },
+  "hint": {
+    "sig": {
+      "momentum": "Charge! Its next hit deals double. Spears stop it.",
+      "cover": "Shields stop straight shots. Arcs and melee get through.",
+      "raider": "Raiders run past shooters. Block them with melee.",
+      "aimedShot": "Aimed shot! Shove or stun the shooter to spoil it.",
+      "testudo": "Tortoise! Arrows glance off; melee breaks it."
+    }
   }
 }

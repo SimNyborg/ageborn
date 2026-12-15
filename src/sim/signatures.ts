@@ -69,6 +69,8 @@ export function shieldOver(ctx: Ctx, imp: Impact, t: UnitRt): { bp: number; by: 
 
 /** The glance kind of a covering troop this tick (`glanced.kind`). */
 export function glanceKind(c: UnitRt): GlanceKind {
+  // A closed legionary's own shell (A18.17.6, `systems/testudo.ts`): a legionary never covers another troop.
+  if (c.testudo !== undefined && c.testudo.phase === 'closed') return 'testudo';
   return c.form === FORM_WALL ? 'shieldWall' : c.form === FORM_LINE ? 'kneel' : 'cover';
 }
 

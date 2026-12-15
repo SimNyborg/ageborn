@@ -25,6 +25,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -41,9 +42,12 @@ FEET = (112, 218)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32), "muzzle": (38, 34)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-STUBBLE = "#B99C86"
-HAIR = "#4A3B31"
+# the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a stolid heavy face (jowls, stubble, a broad
+# flat nose, heavy lids under a flat brow): the patient crossbowman, a stocky build
+HEAD_TYPE = H.card("medieval", "round", nose="boxer", nose_k=1.1, beard="stubble", lid=0.42, brow="stern", brow_w=1.2,
+              mouth="grim", marks=(), hair="crop", tone="fair")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#4A3B31")
 MAIL = "#6B7682"
 STEEL = "#A7B0BB"
 STEEL_DK = "#5E6670"
@@ -65,7 +69,7 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 LOOK_RIM = MW.RIM_SOLDIER
-MATERIAL_KINDS = MW.kinds({SKIN: "skin", STUBBLE: "skin", HAIR: "fur", MAIL: "iron", MAIL_DK: "iron", STEEL: "iron",
+MATERIAL_KINDS = MW.kinds({SKIN: "skin", HAIR: "fur", MAIL: "iron", MAIL_DK: "iron", STEEL: "iron",
                            STEEL_DK: "iron", STEEL_HI: "iron", HOSE: "cloth", BOOT: "leather", LEATHER: "leather",
                            LEATHER_DK: "leather", WOOD: "wood", WOOD_LT: "wood", STRING: "cloth", PARCH: "cloth",
                            "team": "cloth"})
@@ -138,19 +142,16 @@ def build(rig):
     MW.shell_bands(rig, "torso", (0.3, 0, 37.4), (10.8, 11.4, 4.4), (35.2, 37.6, 40.0), MAIL_DK, p=2.4)   # W2: mail rows
 
     # head: a mail coif framing the face, a steel skullcap, broad nose, stubbly jaw
-    head = Geo().blob((2, 0, 47.6), (11.2, 10.6, 11.0), p=2.3)
-    head.blob((13.8, -0.6, 45.6), (3.4, 3.0, 3.0), p=2.0)
     coif = Geo().blob((0.5, 0, 50.0), (12.4, 11.8, 12.6), p=2.3, taper=(1.02, 0.88), shift=(-0.12, 0))
     coif.clip((7.6, 0, 50.0), (1, 0, 0.18))
-    K.face2(rig, [head, coif], SKIN, cx=11.8, cz=48.6, eye_r=(3.5, 3.2, 4.1), brow=HAIR, brow_w=1.1,
-            mouth_dz=-7.0, mouth_x=12.4, eye_at=(13.6, 48.8), mark_r=3.8)
-    rig.part("head", head, SKIN)
+    # (heads.py) the stolid face in the coif's opening
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 47.6), r=(11.2, 10.6, 11.0), cx=11.8, cz=48.6,
+           nose=(13.8, -0.6, 45.6), eye_r=(3.5, 3.2, 4.1), mouth_x=12.4, mouth_dz=-7.0, capped=True,
+           extra_geos=[coif])
     rig.part("head", coif, MAIL, finish="metal")
     # W2: the coif in mail rows (2.4 lu apart: mail at a readable scale), cut at its face opening
     MW.shell_bands(rig, "head", (0.5, 0, 50.0), (12.4, 11.8, 12.6), (40.0, 42.4, 44.8, 47.2, 49.6, 52.0), MAIL_DK,
                    p=2.3, taper=(1.02, 0.88), shift=(-0.12, 0), cuts=(((7.6, 0, 50.0), (1, 0, 0.18)),))
-    g = Geo().blob((10.6, -0.4, 40.2), (4.4, 6.8, 3.0), p=2.4)   # stubble on the jaw
-    rig.part("head", g, STUBBLE, highlight=False, outline=0)
     rig.joint("cap", "head", CAP_C)
     _cap(rig, "cap")
     rig.joint("cap_loose", "root", CAP_C, hidden=True)
@@ -204,6 +205,7 @@ def build(rig):
     g = Geo().blob((gx + FORE, gy + 2.6, gz - 0.6), (3.6, 3.0, 3.4), p=2.4)
     rig.part("gunhand", g, LEATHER)
     rig.track("muzzle", "bow", BOLT_TIP)
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 

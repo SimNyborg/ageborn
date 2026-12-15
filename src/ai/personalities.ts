@@ -9,6 +9,7 @@
  */
 import type { BotProfile, CardId, CompiledContent, FortKind, RoleGroup } from '@/contracts';
 import { BP } from '@/core';
+import type { SigStyle } from './signatures';
 
 export type PersonalityId =
   | 'tutorial'
@@ -74,6 +75,11 @@ export interface Personality {
   fortEager: boolean;
   /** Rook: answers every scouted enemy fort with Heavies, siege and artillery (the structure row, lane-wide). */
   fortAnswer: boolean;
+  /**
+   * The General's signature style (DESIGN A18.17.11 "Generals"), bp of score on a card's train score by its
+   * signature facts; it applies only on content with a signature drop in play (`signatures.ts` `sigStyleBonus`).
+   */
+  sigStyle: SigStyle;
 }
 
 /** A7.2: "The bot Charges past mid-lane only when myArmy ≥ 1.3 × D". */
@@ -102,6 +108,7 @@ const BASE: Personality = {
   fortNever: [],
   fortEager: false,
   fortAnswer: false,
+  sigStyle: {},
 };
 
 /** Personality rules by id. Content supplies the weights, counter weight and signature cards. */
@@ -122,6 +129,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     opening: ['train:infantry', 'train:infantry', 'train:infantry|train:ranged', 'train:infantry'],
     // A16.14.7: camps.
     fortPrefer: ['camp'],
+    // A18.17.11: raids and charges.
+    sigStyle: { raider: 1500, momentum: 2000 },
   },
   // Mama Moss: "Early turrets, Hold, pushes in Overdrive".
   // A16.14.7: walls and traps first, 2 alive whenever legal.
@@ -134,6 +143,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     opening: ['turret', 'train:ranged', 'train:infantry', 'mount|train:ranged'],
     fortPrefer: ['wall', 'trap'],
     fortEager: true,
+    // A18.17.11: walls and shooters.
+    sigStyle: { cover: 2500, shooter: 1000 },
   },
   // Baroness Ledger: "Treasury 3 by 2:30, evolves first, weak before 1:00".
   greedy: {
@@ -148,6 +159,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     opening: ['train:infantry', 'treasury', 'train:ranged', 'treasury|train:infantry'],
     // A16.14.7: never towers (price).
     fortNever: ['tower'],
+    // A18.17.11: Hardened heavies.
+    sigStyle: { hardened: 2500 },
   },
   // Sgt. Boomsworth: "Trebuchet, Bronze Cannon, Howitzer, Grenadier".
   // A16.14.7: towers.
@@ -158,13 +171,23 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     researchBiasBp: { command: 6000, 'troops.ranged': 6000 },
     opening: ['train:infantry', 'train:ranged', 'turret', 'train:ranged|train:infantry'],
     fortPrefer: ['tower'],
+    // A18.17.11: artillery (siege range).
+    sigStyle: { siegeRange: 2500 },
   },
   // Ada & Ivo: balanced counters.
   counters: { ...BASE, id: 'counters', opening: ['train:infantry', 'train:ranged', 'train:antiArmor|train:heavy'] },
   // Rook: "Counter weight ×1.5, switches within seconds" (the weight comes from content).
   // A18.5.8: "counters your scouted classes".
   // A16.14.7: answers scouted forts with Heavies, siege and artillery.
-  counterPicker: { ...BASE, id: 'counterPicker', researchScouted: true, opening: ['train:ranged', 'train:infantry', 'train:infantry|train:antiArmor'], fortAnswer: true },
+  // A18.17.11: Shatter and braced answers to the scouted families.
+  counterPicker: {
+    ...BASE,
+    id: 'counterPicker',
+    researchScouted: true,
+    opening: ['train:ranged', 'train:infantry', 'train:infantry|train:antiArmor'],
+    fortAnswer: true,
+    sigStyle: { answers: 3000 },
+  },
   // Madame Tempest: "Banks powers for evolve moments and clumps".
   powerTiming: {
     ...BASE,
@@ -175,6 +198,8 @@ const RULES: Record<PersonalityId, Omit<Personality, 'counterWeightBp' | 'signat
     // A18.5.8: Signal Fires, Reserve Charge (Command III, v1.1: joins the bias with its pick)
     researchBiasBp: { 'command.signal_fires': 12000 },
     opening: ['train:infantry', 'train:ranged', 'train:ranged|train:infantry', 'turret'],
+    // A18.17.11: War Cries and supports.
+    sigStyle: { warCry: 2500, support: 1000 },
   },
   // The Warden: all-round boss with Legendaries.
   // A16.14.7: the Warden uses any kind.

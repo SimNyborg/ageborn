@@ -22,6 +22,7 @@ import { formatInt } from './format';
 import './cardTile.css';
 import { AGE_COLOR, ArrowUpIcon, CheckIcon, CoinIcon, LockIcon, RARITY_COLOR, RarityGem, RoleGlyph, type GlyphKind } from './icons';
 import { useKit, usePortrait } from './kit';
+import type { CardKeywords } from './keyword';
 import { CopiesBar } from './Meters';
 import { ReachGlyphIcon, ReloadGlyph } from './PowerGlyphs';
 import type { ReachGlyph } from './powerInfo';
@@ -62,6 +63,8 @@ export interface CardTileData {
    * name under the card, the pop it takes at the bottom, and the art is the kind's illustration.
    */
   fort?: { kind: FortKind; pop: number; pads: 'home' | 'any' };
+  /** A troop's keyword chips for its tip (A18.17.9; set where a screen shows them, only for drop-1 content). */
+  keywords?: CardKeywords | null;
 }
 
 export type CardTileSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -269,7 +272,7 @@ export function CardTile(p: {
   const tipView =
     hasTip && tip.anchor && c.cls ? (
       <CardTip anchor={tip.anchor}>
-        <CardTipBody name={c.name} cls={c.cls} legendary={c.legendary} strong={c.strong ?? []} weak={c.weak ?? []} />
+        <CardTipBody name={c.name} cls={c.cls} legendary={c.legendary} strong={c.strong ?? []} weak={c.weak ?? []} keywords={c.keywords ?? null} />
       </CardTip>
     ) : null;
   if (!p.onClick) {

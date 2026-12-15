@@ -296,15 +296,23 @@ export function raiderUnblocked(u: SeenUnit, v: Pick<View, 'mine' | 'myForts'>):
 }
 
 /**
- * The enemy value that threatens the bot's gate (A7.2 f_pressure's "enemy value within 480 lu of own gate"),
- * weighted by threat: every enemy within `radius` at its threat value, plus every unblocked raider in the bot's half
- * (`mid`, milli-lu) wherever it stands, since its run ends at the base. Live content: the plain value sum.
+ * The enemy value that threatens the bot's gate now (A7.2 f_pressure's "enemy value within 480 lu of own gate"),
+ * weighted by threat: every enemy within `radius` at its threat value. Live content: the plain value sum.
  */
-export function gateThreat(v: Pick<View, 'foes' | 'mine' | 'myForts'>, radius: number, mid: number): number {
+export function gateThreat(v: Pick<View, 'foes' | 'mine'>, radius: number): number {
   let sum = 0;
-  for (const u of v.foes) {
-    if (u.p >= 0 && u.p <= radius) sum += threatValue(u, v.mine);
-    else if (u.p > radius && u.p <= mid && raiderUnblocked(u, v)) sum += u.value;
-  }
+  for (const u of v.foes) if (u.p >= 0 && u.p <= radius) sum += threatValue(u, v.mine);
+  return sum;
+}
+
+/**
+ * Raiders are base threats (A18.17.11): every unblocked raider in the bot's half beyond `radius` (up to `mid`,
+ * milli-lu) counts at its card value wherever it stands, since its run ends at the base. The brain reads it for the
+ * base's own defence (turrets and mounts), not as urgency: measured on drop 1, raider urgency made the bot spend
+ * every coin at once and trickle lone blockers into the raid (see docs/signatures/reports/ai.md). 0 on live content.
+ */
+export function raidThreat(v: Pick<View, 'foes' | 'mine' | 'myForts'>, radius: number, mid: number): number {
+  let sum = 0;
+  for (const u of v.foes) if (u.p > radius && u.p <= mid && raiderUnblocked(u, v)) sum += u.value;
   return sum;
 }

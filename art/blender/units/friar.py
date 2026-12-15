@@ -34,6 +34,7 @@ import math
 from ageborn_art import aimed as AIMED
 from ageborn_art import colors as C
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
@@ -52,9 +53,12 @@ FEET = (112, 212)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 30), "muzzle": (39, 27)}  # muzzle: release frame
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
+# the head (Track FACES, item 55 T-R2): the Medieval round sculpt (jowls and a double chin, a big rosy bulb nose,
+# smiling lidded eyes under worried-up brows) with his tonsure: the jolly one of the age, a heavy build
+HEAD_TYPE = H.card("medieval", "round", hair="tonsure", marks=(), tone="rosy")
+BUILD = "heavy"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5E4C3E")
 CHEEK = "#E2AE9E"
-HAIR = "#5E4C3E"
 ROPE = "#CDBB92"
 PARCH = "#E8DFC8"
 LEATHER = "#6B5647"
@@ -153,20 +157,9 @@ def build(rig):
     g.capsule((12.8, -3.8, 29.8), (12.8, -0.2, 29.8), 0.9)
     rig.part("torso", g, BEAD, outline=0.5)
 
-    # head: bald tonsure, hair ring, rosy cheeks, big nose, happy eyes
-    head = Geo().blob((2, 0, 48.0), (11.8, 11.2, 11.6), p=2.2)
-    head.blob((14.2, -0.6, 45.6), (3.8, 3.4, 3.6), p=2.0)  # nose
-    K.face2(rig, [head], SKIN, cx=12.2, cz=48.8, eye_r=(3.6, 3.3, 4.0), brow=HAIR, brow_angry=False,
-            brow_w=0.85, mouth_dz=-7.4, mouth_x=12.6, eye_at=(13.8, 49.0), mark_r=3.8,
-            mouth_shape="smile", mouth_w=5.4)
-    rig.part("head", head, SKIN)
-    # the tonsure: a fluffy ring of hair around the back and sides, above the ears
-    g = Geo()
-    for k in range(9):
-        t = math.radians(100 + 160 * k / 8)
-        g.blob((2.0 + 11.2 * math.cos(t), 10.8 * math.sin(t), 52.0 + 0.8 * math.sin(3 * t)),
-               (4.2, 4.2, 3.6), p=2.1)
-    rig.part("head", g, HAIR, finish="hair")
+    # head (heads.py): the round sculpt, bare, with the tonsure ring; his own rosy cheeks
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.0), r=(11.8, 11.2, 11.6), cx=12.2, cz=48.8,
+           nose=(14.2, -0.6, 45.6), eye_r=(3.6, 3.3, 4.0), mouth_x=12.6, mouth_dz=-7.4, mouth_w=5.4, capped=False)
     for y in (-6.8, 6.4):
         g = Geo().blob((10.8, y, 43.8), (2.6, 2.6, 2.1), p=2.0)
         rig.part("head", g, CHEEK, highlight=False, outline=0)
@@ -204,6 +197,7 @@ def build(rig):
     g = Geo().blob((x, y - 2.6, z - SLING + 1.4), (2.3, 2.0, 2.0), p=2.3)
     rig.part("rock", g, ROCK)
     rig.track("muzzle", "sling", (x, y - 1.0, z - SLING))
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

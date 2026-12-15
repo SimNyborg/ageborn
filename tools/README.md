@@ -18,7 +18,11 @@ npx tsx tools/sim-cli.ts help
 | `replay-verify <file\|dir>...` | Re-simulates replays and compares hashes (the golden replays live in `src/sim/test/golden`) | B3 |
 | `csv export\|import [--dry-run]` | Unit, turret and power numbers as CSV in `reports/csv/`; import writes changed numbers back into `src/content/raw` | B4 |
 | `match [--p0 bot:echo:5] [--p1 proxy:turret_turtle] [--replay out.json]` | One match with a printed summary, for debugging | - |
-| `tools/counters.ts` (WP1) | Regenerates the counter matrix | B4 |
+| `tools/counters.ts` (WP1) | Regenerates the counter matrix (`--signatures n`: a drop's own matrix, `generated/counters.sig<n>.json`) | B4 |
+| `gates --signatures n [--no-scenarios] [--seeds N]` | The signature gate table of a drop (DESIGN A18.17.14 G1-G10) in `reports/sig<n>/gates.md`: G2 (named counters ≥ 60 in the drop's matrix, else the family's lane scenario: raider vs blocker, cover vs arcs, artillery vs leap, aim vs shove, testudo vs bolts and melee, the Square vs a charge), G3 (two answers), G4 (no counter twins, r ≥ 0.92), one signature per card per age and G8's Heavy vs Infantry from the matrix now; every other gate from the drop's reports under `reports/sig<n>/` (any depth, the newest wins) | A18.17.14 |
+| `formations --signatures n [--mode smoke\|full] [--formations a,b] [--ages a,b]` | G6: each formation's member cards in their one-age window with the formation on and off on paired seeds (`MatchJob.variant`), and each named breaker's lane scenario | A18.17.14 G6 |
+| `sigrows --signatures n` | The new-player raid report (A18.17.12: Short Wars vs tiers II-IV, War Path Stone and Bronze levels) and G8's Heavy share of winning armies | A18.17.12, G8 |
+| `bench --signatures n [--runs N]` | G9's headless part: a worst-case Full War on live and drop content, timed replays (through `S/bin/quiet.sh`) | A18.17.14 G9 |
 
 - **Reports.** Every command writes `reports/<tool>.md` (read this) and `reports/<tool>.json`
   (`--out <dir>` to change). `balance` also writes `reports/balance-cards.csv`. `reports/` is git-ignored.
@@ -33,6 +37,11 @@ npx tsx tools/sim-cli.ts help
   for data-only experiments (A16.4 step 1), for example `{"economy":{"siege":{"ropeDecayBpPerSec":100}}}`.
   Workers inherit it through `AGEBORN_PATCH`; the report's `contentHash` ends in `+<file name>` so a patched
   run never passes for the game.
+- **Signature drops.** `--signatures <n>` (balance, exploits, strength, forts, lbs, match and the drop commands
+  above) plays drop n's content, `contentFor({ signatures: n })`; workers inherit it through `AGEBORN_SIGNATURES`.
+  A drop run's report names its drop and content hash and goes to `reports/sig<n>/` unless `--out`; `exploits`
+  adds the drops' proxies (A18.17.14 G5) to its default list. Without the flag every tool plays the live content
+  exactly as before. The drop's exploit proxies read card roles from content fields (`tools/signatures/roles.ts`).
 - **Workers.** Matches run on `worker_threads` (`--workers N`, default cores - 1). Results do not depend on
   the worker count.
 - **Packages.** The tools use the contracts only. Without `src/ai` a scripted stand-in bot plays (the

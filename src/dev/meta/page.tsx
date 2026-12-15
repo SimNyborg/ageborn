@@ -33,7 +33,7 @@ const page = {
 const box = { border: '1px solid #3a3960', borderRadius: '6px', padding: '8px 10px', margin: '0 0 10px' } as const;
 const btn = { margin: '2px 4px 2px 0', padding: '3px 8px', background: '#2c2b44', color: '#f4ecd8', border: '1px solid #4a4970', cursor: 'pointer', fontFamily: 'inherit' } as const;
 const td = { padding: '1px 8px', borderBottom: '1px solid #2c2b44', whiteSpace: 'nowrap' } as const;
-const RARITY_COLOR: Record<string, string> = { common: '#B8C0CC', rare: '#22B8CF', epic: '#A855F7', legendary: '#F5B82E' };
+const RARITY_COLOR: Record<string, string> = { common: '#B8C0CC', rare: '#22B8CF', epic: '#B066D9', legendary: '#F5B82E' };
 
 const name = (id: string): string => (i18n.has(`card.${id}.name`) ? i18n.t(`card.${id}.name`) : i18n.has(`skin.${id}.name`) ? i18n.t(`skin.${id}.name`) : id);
 const t = (key: string): string => (i18n.has(key) ? i18n.t(key) : key);

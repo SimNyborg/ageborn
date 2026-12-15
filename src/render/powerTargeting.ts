@@ -18,7 +18,9 @@
  *   lock ring on the unit it would lock. A committed cast contracts the ghost (MR-70b).
  */
 import type { PowerDef } from '@/contracts';
+import { FONT_DISPLAY } from '@/core/fonts';
 import { Container, Graphics, Text } from 'pixi.js';
+import { redrawWhenFontsReady } from './canvasFonts';
 import { shade, tint } from './teamColors';
 
 /** Pointer travel (CSS px) that turns a press on the power button into a drag. */
@@ -442,7 +444,7 @@ export class ZoneOverlay {
       text: '',
       resolution: 2,
       style: {
-        fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif',
+        fontFamily: FONT_DISPLAY,
         fontSize: size,
         fontWeight: '900',
         fill: 0xffffff,
@@ -451,6 +453,7 @@ export class ZoneOverlay {
     });
     t.anchor.set(0.5, 0.5);
     this.texts.addChild(t);
+    redrawWhenFontsReady(t);
     return t;
   }
 
