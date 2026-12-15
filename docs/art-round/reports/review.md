@@ -2269,3 +2269,73 @@ outside Lite) and the final report are on `hd`, not yet in main-ipy06f.
   1x, its "on" frames only). Solar Sail Ark's blink is a few star dots, mint and white in both: no visible difference.
 - The anchors and feet are exactly twice the 1x numbers (`feetPx`, `anchor`, `sourceSize`), and the mounts are the
   same lu values, so a turret sits where it sat.
+- Every HD world sheet fits one 4,096 px texture (the widest: Howitzer and Anti-Tank Gun at exactly 4,096 x 360 and
+  x 312); the 104 HD PNGs weigh 12.5 MB in all, and a battle fetches only its own bases, skins, turrets and props.
+
+#### The look in battle, 1x against HD at DPR 2
+
+**Method.** The probe page on the review tree (b6f4d52 with the probe; the look code is the same in fa94bbf), one
+deterministic scene run twice: the switch as shipped (1x) and `?dev=1&worldhd=1` (HD), with a real-time wait at frame 2
+until every HD sheet the scene holds is drawable (`rcap6.mjs` `hdWait`; 7-12 sheets, 19-40 MB held, ready after
+0.2-1.4 s), so both runs draw the same frames. 26 scenarios (`scen-hd.json`, `bin/gen_scen_hd.py`): every age's plain
+base with its two starters and two more turrets on side 0's mounts and four on side 1's, phone 844 x 390 and desktop
+1280 x 720 at DPR 2, PNG stills of side 0 at frame 60, side 1 at 70, both crumbled (30 %) at 100 and 110; one base skin
+per age (Mossy Den, Gilded Ziggurat, Rose Keep, Coral Fort, Copper Foundry, Desert Bunker, Midnight Neon, Asteroid
+Citadel); and the collapse of the Keep and the Foundry (nine stills each through the fall). 116 still pairs, through
+`capture.sh` (13:22-13:37), frames in `S/review/j6/hdframes/<scenario>_{x1,hd}/`.
+
+**Measured:**
+- **Mounts and pieces in place** (`bin/hdalign.py`: both stills blurred so sharpness does not count, 48 px tiles over
+  the base half, the best shift within 3 px per tile): 0 tiles moved on every phone still, every skin and both
+  collapses (all nine stills each: the shards fall the same way in HD); on the desktop stills 2-24 tiles of 280-410
+  moved, all in the sky or the far haze (bird flocks, chimney smoke, a cloud: the backdrop's ambient phases, which
+  follow the load order; item 2's nit 2), none on a base, a turret or a flag (`boards/hd/*_moved_tiles.png`). A 2 px
+  shift planted in a copy is found on 109 of 225 tiles.
+- **Palette:** the skins' crops keep their mean colour to 0.2 levels; 1.9-4.8 % of their pixels move by more than 24
+  levels, all on edges (`boards/hd/skins_1x_hd.png`).
+
+**Seen** (native-resolution pairs `boards/hd/pair_<age>_phone_60.png`, starters at x2 `zoom_<age>_phone_60_starters.png`,
+the desktop `pair_medieval_desktop_60.png`, crumble `zoom_gunpowder_phone_100_crumble.png`, collapse
+`collapse_medieval_phone.png` and `zoom_collapse_medieval_84.png`): in all eight ages, both viewports, the eight skins,
+the crumble stages and the collapse, the HD world is the 1x world with the softness gone. Outlines are one crisp line
+where the 1x line was a two-pixel blur; brick courses, ladder rungs, rivets, rope bindings, hoops, sandbag seams, window
+mullions and the faces on the Beehive, the archers and the crews read at device scale; the palette, the light and the
+silhouettes do not move. On the dark Cosmic and Future skies no light rim shows around any silhouette; the glows (the
+Spire's mint bands, the pink orb, window light) show no banding; the crumble overlays and the collapse's shards sit on
+the HD body without a seam. Nothing new is added: no glint, no edge light, no texture the 1x sheet does not already
+hold in its own pixels.
+
+**Scores** (mine, SS MAT SHD OUT READ, then MOT where an earlier review scored it, which the tier cannot change; the 1x
+column is the latest review's after column, re-checked on these stills; phone and desktop at DPR 2 with x2 crops):
+
+| Age | Item | 1x | HD | What changes, what still holds it back |
+|---|---|---|---|---|
+| Stone | Cave Hold (base) | 3.8 3.6 3.9 3.8 3.9, 3.5 (3.75) | 3.8 3.8 3.9 3.9 3.9, 3.5 (3.80) | the strata's chipped lips and the rock grain read; at 3.8 |
+| Stone | Rock Tosser | 3.6 3.4 3.5 3.5 3.5 (3.50, not scored before) | 3.6 3.6 3.5 3.7 3.7 (3.62) | the rope bindings and the blue cloth's folds; a small, low-contrast frame |
+| Stone | Angry Beehive | 3.7 3.4 3.6 3.5 3.6 (3.56, not scored before) | 3.7 3.6 3.6 3.7 3.8 (3.68) | the angry face and the straw courses read |
+| Bronze | Ziggurat (base) | 3.6 3.4 3.5 3.5 3.6 (3.52, not scored before) | 3.6 3.6 3.5 3.7 3.7 (3.62) | the ladder, the window rows and the cornices are crisp; the tiers stay one warm sand value |
+| Bronze | Archer Tower | 3.6 3.4 3.5 3.5 3.6 (3.52, not scored before) | 3.6 3.6 3.5 3.7 3.8 (3.64) | the bowstring and the arrow are clean lines |
+| Bronze | Sun Mirror | 3.6 3.4 3.5 3.5 3.5 (3.50, not scored before) | 3.6 3.6 3.5 3.7 3.7 (3.62) | the mirror's rim and the rivets |
+| Medieval | Keep (base) | 3.8 3.6 3.7 3.6 3.8, 3.2 (3.62) | 3.8 3.8 3.7 3.8 3.9, 3.2 (3.70) | the ashlar courses and dressed windows read; the gate tower stays a plain skin (job 4) |
+| Medieval | Crossbow Nest | 3.8 3.7 3.7 3.6 3.7, 3.4 (3.65) | 3.8 3.8 3.7 3.8 3.8, 3.4 (3.72) | the wheel's spokes and the bolt; the plinth's joints are crisper too, but sit a step down as before |
+| Medieval | Pitch Cauldron | 3.8 3.7 3.7 3.6 3.8, 3.6 (3.70) | 3.8 3.8 3.7 3.8 3.9, 3.6 (3.77) | the pot's rivets and rim gleam |
+| Gunpowder | Star Fort (base) | 3.7 3.5 3.6 3.5 3.6, 3.2 (3.52) | 3.7 3.7 3.6 3.7 3.7, 3.2 (3.60) | the ashlar, the anchors and the studded gate; the cavalier's broad bands stay faint (job 5) |
+| Gunpowder | Swivel Gun | 3.5 3.5 3.5 3.5 3.6, 3.4 (3.50) | 3.5 3.7 3.5 3.7 3.7, 3.4 (3.58) | the brass hoops' highlights |
+| Gunpowder | Grapeshot Gun | 3.5 3.4 3.6 3.5 3.6, 3.4 (3.50) | 3.5 3.6 3.6 3.7 3.7, 3.4 (3.58) | the spoked wheels and the rivets; the cheeks stay one flat green |
+| Industrial | Foundry (base) | 3.6 3.5 3.6 3.6 3.7, 3.2 (3.53) | 3.6 3.7 3.6 3.8 3.8, 3.2 (3.62) | the clock, the window mullions, the cog band |
+| Industrial | Gatling Gun | 3.7 3.5 3.6 3.6 3.7, 3.4 (3.58) | 3.7 3.7 3.6 3.8 3.8, 3.4 (3.67) | the barrel cluster, the copper bands, the hazard stripes |
+| Industrial | Mortar Pit | 3.5 3.4 3.5 3.5 3.6, 3.2 (3.45) | 3.5 3.5 3.5 3.7 3.7, 3.2 (3.52) | the crew's cap and face read a little; still the shipped soft shape |
+| Modern | Bunker (base) | 3.4 3.4 3.6 3.5 3.5, 3.2 (3.43) | 3.4 3.6 3.6 3.7 3.6, 3.2 (3.52) | the sandbags and hazard stripes; still a large grey mass |
+| Modern | MG Nest | 3.6 3.5 3.5 3.5 3.6, 3.3 (3.50) | 3.6 3.7 3.5 3.7 3.7, 3.3 (3.58) | the helmet's highlight, the sandbag seams, the belt |
+| Modern | Flak Gun | 3.6 3.5 3.6 3.5 3.6, 3.4 (3.53) | 3.6 3.7 3.6 3.7 3.7, 3.4 (3.62) | the shield plate and the barrels |
+
+Future (Spire, Pulse Laser, Arc Coil) and Cosmic (Star Ark, Ion Turret, Starburst Gun) are being remade by WORLD-D
+now, so I checked them for defects (none: aligned, no rim on the dark skies, no banding in the glows) and did not
+score them; their new sheets need HD sheets at install (`render_world.py install` writes both; `worldHd.test.ts`
+fails on a 1x sheet without its HD twin).
+
+**3.8 in spirit:** every base and starter gains 0.05-0.12, always in MAT, OUT and READ, never in SS or SHD: the tier
+does what it is for, it takes away the softness that capped them at DPR 2. The Cave Hold reaches 3.80; the Keep and
+the Medieval starters 3.70-3.77; the rest 3.52-3.68. What keeps them under 3.8 is now in the models, as the earlier
+reviews said (the Keep's plain gate tower, the Star Fort's faint bands, the Bunker's grey mass, the Mortar Pit's soft
+crew), not in the sheets' density. I count that as 3.8 in spirit for this tier: nothing in it holds an item back.
