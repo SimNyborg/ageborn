@@ -6,12 +6,15 @@
  * `AGEBORN_PATCH` environment variable, so worker threads (which inherit the environment) play the
  * same patched content as the main thread. The patched content gets its own hash (`<hash>+<patch>`),
  * so a report never passes for the unpatched game.
+ *
+ * The base is the signature drop the tools play (`--signatures <n>`, `AGEBORN_SIGNATURES`, `signatures.ts`):
+ * drop n's content, or the live content when no drop is set (then everything here is as before the drops).
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
-import { content as gameContent } from '../../src/content';
 import { fnv1a32 } from '../../src/core';
+import { dropContent, signatureDrop } from './signatures';
 
 export const PATCH_ENV = 'AGEBORN_PATCH';
 
@@ -34,15 +37,21 @@ export function applyPatch(content: CompiledContent, patch: Json, label: string)
   return Object.freeze({ ...merged, hash: `${content.hash}+${label || tag}` });
 }
 
-let cached: { file: string; content: CompiledContent } | null = null;
+let cached: { key: string; content: CompiledContent } | null = null;
 
-/** The game content with the `AGEBORN_PATCH` file applied (the plain game content when unset). */
+/**
+ * The content the tools play: the signature drop's content (the live game content when no drop is set) with the
+ * `AGEBORN_PATCH` file applied (none when unset).
+ */
 export function patchedGameContent(): CompiledContent {
+  const drop = signatureDrop();
+  const base = dropContent(drop);
   const file = process.env[PATCH_ENV];
-  if (!file) return gameContent;
-  if (cached?.file === file) return cached.content;
+  if (!file) return base;
+  const key = `${drop}|${file}`;
+  if (cached?.key === key) return cached.content;
   const patch = JSON.parse(readFileSync(file, 'utf8')) as Json;
-  const content = applyPatch(gameContent, patch, path.basename(file, path.extname(file)));
-  cached = { file, content };
+  const content = applyPatch(base, patch, path.basename(file, path.extname(file)));
+  cached = { key, content };
   return content;
 }

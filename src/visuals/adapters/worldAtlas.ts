@@ -353,17 +353,15 @@ export const WORLD_RETRY_MS = 5000;
 /**
  * A view's hold on the HD sheet of the world sheet it draws (the world HD tier, `../worldHd.ts`; `WorldAtlas.hdLink`).
  * The hold starts with the link: the HD sheet loads (after the screen's unit sheets) and is uploaded; `sheet()` hands it
- * over once it can be drawn. A view that no longer wants it (Lite, `want(false)`) or leaves its sheet (`release`) lets
- * go of it; the last hold to go releases its texture, so the view's 1x sheet is what stays (the drop-back).
+ * over once it can be drawn. A view that leaves its sheet, goes Lite or goes lets go of it (`release`); the last hold to
+ * go releases its texture, so the view's 1x sheet is what stays (the drop-back). Views take a hold only outside Lite.
  */
 export interface WorldHdLink {
   /** The HD source this link holds. */
   readonly source: string;
   /** The HD sheet once it can be drawn (loaded, and on the GPU where the app uploads it), else undefined. */
   sheet(): WorldSheet | undefined;
-  /** The view wants the HD sheet (true, as made) or lets go of it for now (false: Lite). Idempotent. */
-  want(on: boolean): void;
-  /** Lets go of it for good (the view is gone, or draws another sheet now). Idempotent. */
+  /** Lets go of it (the view is gone, goes Lite, or draws another sheet now). Idempotent. */
   release(): void;
 }
 
@@ -645,28 +643,28 @@ export class WorldAtlas {
   hdLink(source: string): WorldHdLink | null {
     const hd = this.hd && this.stages === 0 ? worldHdSource(source) : null;
     if (!hd) return null;
-    let held = false;
-    let gone = false;
-    const hold = (): void => {
-      if (held || gone) return;
-      held = true;
-      this.holdHd(hd);
-    };
-    const drop = (): void => {
-      if (!held) return;
-      held = false;
-      this.dropHd(hd);
-    };
-    hold();
+    let held = true;
+    this.holdHd(hd);
     return {
       source: hd,
       sheet: () => (held ? this.readyHd(hd) : undefined),
-      want: (on) => (on ? hold() : drop()),
       release: () => {
-        drop();
-        gone = true;
+        if (!held) return;
+        held = false;
+        this.dropHd(hd);
       },
     };
+  }
+
+  /**
+   * A view's way to its HD hold (the world HD tier): a function that takes the hold on `source`'s HD sheet when called
+   * (`hdLink`; null while a menu stage is live), or null when the tier is off, the sheet has no HD sheet, or a menu stage
+   * is live now (the view is the stage's). The view calls it only outside Lite, so a battle that starts at Lite, or a
+   * view made after Graphics Auto's drop, never loads an HD sheet.
+   */
+  hdFor(source: string): (() => WorldHdLink | null) | null {
+    if (!this.hd || this.stages > 0 || !worldHdSource(source)) return null;
+    return () => this.hdLink(source);
   }
 
   private holdHd(hd: string): void {
