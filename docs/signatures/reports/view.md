@@ -90,7 +90,6 @@ headless runs and the boards):
    the scenes now start them 44 lu apart. `signaturesReal.test.ts` runs the real scenes through the event mapper:
    every M1 family's tell fires on the sim's own events (the glance and the arc, the charge hit and the Wedge, the
    clink, the shatter, the shove's dust, the Pack, the Phalanx), and none storms.
-
 8. On the boards, two chargers in a Wedge carried three near-identical arrow discs (two charging pips and the
    Wedge's arrowhead), and the sim's timing made the pips blink: it forms a Wedge in the tick after its troops begin
    to charge (`r.charge` 35/36, `r.knight` 32/33, `r.chariot` 30/31), the glyph shows 250 ms later, and the Wedge
@@ -98,7 +97,8 @@ headless runs and the boards):
    Wedge's glyph now marks a Wedge's charge alone: a charge's pip waits 2 ticks and holds while its troop's Wedge
    waits to show, and a charge that ran in a shown Wedge gets no pip for the rest of it. A pip that already shows
    stays through a Wedge that never shows (the blinks of finding 3). A lone charge carries its pip from its third
-   tick (5e756d1, 584077e, 7fc654c).
+   tick (5e756d1, 584077e, 7fc654c). The frame strips of batch 3 (`seq3/`) show no pip from the charge's first tick
+   to the end of the rider behind's charge, and the Wedge's glyph popping in at the charge's sixth tick.
 9. A Bronze line of a Shield Bearer and a Hoplite, each with a Phalangite behind, is two Phalanxes to the sim, so two
    identical spear glyphs floated side by side. Two formations of one kind and side whose bands come within 30 lu now
    show one glyph, over the frontmost, and both bands.
@@ -122,11 +122,16 @@ exported to `S/sig-view/job2/m23tree` with this worktree's overlay. Its real sce
       the last of his squad, still forms his shell of one and holds the front, as before);
     - a legionary still shut keeps his place, row and role (`hold_<role>`) until he opens, with his own
       `break_<role>` (beda9d9, 0b3707d).
+
+    On the preview's dev page (`seq-m23/r.legion-122-first-open-desktop-high.png`), the shell's glyph shrinks away
+    where it stood as the front three break, and the last legionary holds his roof until he opens at tick 137.
 12. In `r.raid`, the Bonker walked in front of the slingers and stopped the Torch Runner before it passed any
     shooter, because a melee troop stops a raider. The scene now has no melee foe. On M2 the runner passes three
     shooters (`raidPast` at ticks 53, 55 and 64) and hits the base. Plunder belongs to the Brigand (3 gold a base
     hit), so a Medieval scene, `r.brigand`, was added. On M2 the Brigand passes two Longbowmen (ticks 60 and 63) and
-    plunders 19 times from tick 240 (beda9d9).
+    plunders 19 times from tick 240 (beda9d9). On the preview's boards (`boards-m23/`) the runner weaves past the
+    shooters with its raid pip and trail, and each plunder shows a gold "+3" over the enemy tower with coins flying
+    home.
 
 **The Legion's glance shudder (`glance_<role>`, SIG-ART's input 2): kept on.** The A/B frame strips
 (`S/sig-view/job2/seq/ab-shudder-desktop.png`; top on, bottom off; 33 ms a frame) show the scutum jolting for three
