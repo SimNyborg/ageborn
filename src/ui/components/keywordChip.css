@@ -143,6 +143,27 @@
   display: contents;
 }
 
+/* Keywords inline in a line of text (the tray tip's class line): a 16 px badge and the name, sentence case in the
+   body colour whatever the line's own case and colour; an item wraps as a whole, and inside itself only if it must. */
+.ui-kw-inline {
+  margin-left: 4px;
+  color: var(--ui-text);
+  font-weight: 800;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ui-kw-inline__item {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  margin: 1px 8px 1px 0;
+  vertical-align: middle;
+}
+.ui-kw-inline__name {
+  min-width: 0;
+}
+
 /* The rule: a popover anchored to its chip, with a 10 px arrow (ui-plan 3.6), 280 wide at most. */
 .ui-kw-pop {
   position: fixed;

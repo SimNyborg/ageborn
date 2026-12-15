@@ -16,9 +16,11 @@ Brief: `docs/signatures/ui-1.md` (and `jobs-2.md`, "SIG-AI, SIG-GATES and SIG-UI
 - **Task 5, the captions:** done (064c11c: five first-seen captions, wired in the battle).
 - **Merged:** main-ipy06f b6f4d52 (429eb71; `docs/decisions.md` joined by keeping both appended sections).
 - **Screenshots:** done and judged (two batches, see Evidence).
-- **Open:** the tray tip of a card with two chip rows leaves the screen by 20 px at 844 × 340 (Hide Shield); the fix
-  (a Tray.tsx follow-up or a HUD guard) waits for the orchestrator's OK. The prompt bubble's lone last words:
-  `docs/requests/sig-ui-bubble-balance.md`.
+- **Open:** the tray tip of a card with two chip rows leaves the screen by 20 px at 844 × 340 (Hide Shield). The fix is
+  ready and waits for the orchestrator's OK, since it touches `Tray.tsx` again: one line moves the keywords into the
+  tip's class line as inline labels (`KeywordInline`, built and tested in `src/ui/components/`), about 38 px shorter
+  for Hide Shield (top about +18 at 844 × 340). A HUD guard that keeps any tip on screen would also cover long live
+  descriptions. The prompt bubble's lone last words: `docs/requests/sig-ui-bubble-balance.md`.
 
 ## Task 1: the dev switch
 

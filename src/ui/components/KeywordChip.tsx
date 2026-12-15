@@ -252,6 +252,33 @@ export function FormationChip(p: { kinds: readonly FormationKind[]; size?: ChipS
   );
 }
 
+/**
+ * A card's keywords inline, inside a line of text: each a small badge and its name, no pill (the tray's tip puts them on
+ * its class line, where a pill row would cost the tip a line or two at 844 × 340). Labels only, like a still chip.
+ */
+export function KeywordInline(p: { keywords: CardKeywords | null; testid?: string }) {
+  const { t } = useKit();
+  const k = p.keywords;
+  if (!k) return null;
+  const forms = k.formations.length > 0 ? t('ui.kw.forms', { names: k.formations.map((f) => t(formationName(f))).join(t('ui.kw.formsJoin')) }) : null;
+  return (
+    <span class="ui-kw-inline" data-testid={p.testid ?? 'kw-inline'}>
+      {k.family ? (
+        <span class="ui-kw-inline__item" data-kw={k.family}>
+          <KeywordBadge family={k.family} size={16} />
+          <span class="ui-kw-inline__name">{t(kwName(k.family))}</span>
+        </span>
+      ) : null}
+      {forms ? (
+        <span class="ui-kw-inline__item" data-kw={k.formations.join(' ')}>
+          <KeywordBadge formation size={16} />
+          <span class="ui-kw-inline__name">{forms}</span>
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
 /** A card's keyword chips side by side (the card tip, the tray's tip): its family, then its formations. */
 export function KeywordRow(p: { keywords: CardKeywords | null; size?: ChipSize; still?: boolean; testid?: string }) {
   const k = p.keywords;

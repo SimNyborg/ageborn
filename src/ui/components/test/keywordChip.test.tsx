@@ -11,7 +11,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { installDom, text, type FakeElement } from '../../screens/test/dom';
 import { cardKeywords, familiesIn, formationName, formationRule, kwName, kwRule, ROLE_FORMATIONS, unitKeywords } from '../keyword';
-import { FormationChip, KeywordChip, KeywordRow } from '../KeywordChip';
+import { FormationChip, KeywordChip, KeywordInline, KeywordRow } from '../KeywordChip';
 import { defaultKit, PortalContext, UiKitContext } from '../kit';
 
 const sig1 = contentFor({ signatures: 1 });
@@ -110,5 +110,24 @@ describe('keyword chips: render', () => {
     expect(root.querySelectorAll('button').length).toBe(0);
     expect(root.querySelectorAll('.ui-kw-chip').length).toBe(2);
     expect(root.querySelectorAll('[data-testid="kw-row"]').length).toBe(1);
+  });
+
+  it('draws inline labels for a line of text: a badge and the name each, no pills, no buttons', () => {
+    const root = show(
+      <>
+        <KeywordInline keywords={{ family: 'cover', formations: ['shieldWall', 'phalanx'] }} />
+        <KeywordInline keywords={{ family: 'raider', formations: [] }} testid="raider" />
+        <KeywordInline keywords={null} testid="none" />
+      </>,
+    );
+    const cover = root.querySelector('[data-testid="kw-inline"]')!;
+    expect(cover.querySelectorAll('.ui-kw-inline__item').length).toBe(2);
+    expect(cover.querySelectorAll('.ui-kw-badge').length).toBe(2);
+    expect(text(cover)).toContain(i18n.t('kw.cover.name'));
+    expect(text(cover)).toContain(i18n.t('formation.phalanx.name'));
+    expect(text(root.querySelector('[data-testid="raider"]')!)).toBe(i18n.t('kw.raider.name'));
+    expect(root.querySelector('[data-testid="none"]')).toBeNull();
+    expect(root.querySelectorAll('button').length).toBe(0);
+    expect(root.querySelectorAll('.ui-kw-chip').length).toBe(0);
   });
 });

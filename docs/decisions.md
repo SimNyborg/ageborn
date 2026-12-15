@@ -2798,8 +2798,12 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   rule, which a test cross-checks) and wears the keyword's badge. For content with signatures the stage hosts the
   battle's `SignatureOverlay` over the mapper's signature state, and the beats emit the battle's event shapes, so the
   trail, the sight line, the poses, the pips, the bands and glyphs, the weave and the shell are VIEW's and ART's own.
-  While the beat plays the framing eases out to the span it needs (a run-up, a knockback) and back. Live content
-  builds none of it.
+  While the beat plays the framing eases out to the span it needs and back. Live content builds none of it.
+- **A beat widens the stage by about 1.3 × at most (from the first screenshots).** Framing a charger's whole run-up or
+  a raider's whole run shrank the troop to a third of its size on a phone. So a run-up starts behind the card (the
+  charger bursts out of it, its charge starting in view), the raider's scene is compact (the shooter just right of the
+  raider's spot, the raider stopping just past it, the melee dummy at its usual reach from there), a knockback adds
+  only its own reach, and partners and helpers stand close.
 - **Reduce motion shows the pose and the chip only.** No run, shot, knockback or zoom: the charge pip and lean, the
   shield stance, the aim's line and reticle without the shot, the formation's band and glyph with its partners faded
   in place, the closed shell.
