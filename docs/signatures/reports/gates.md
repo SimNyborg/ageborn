@@ -5,6 +5,11 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~20:10 UTC: the cheap part of the gate table is real (above): the static gates on the stale matrix,
+  fresh duels and the G9 bench, now with time per unit-tick next to the gated ratio (the lead's proposal; +13.8% per
+  unit-tick against +28.2% raw). G9's CPU profiles went to the lead (`S/sig-gates/prof/`). The match batches (G1,
+  G5, G6, G7's mirror and exploit rows, the raid report) wait for the orchestrator's go after M2 and M3 merge and the
+  matrix is regenerated (`S/sig-gates/smoke.sh`).
 - 2026-12-15 ~10:38 UTC: **tasks 2-6 built and green** (commit below): the G5 proxies, the G2 scenarios, the static
   gates, the match-gate tools (`formations`, `sigrows`, `bench`, `duels`) and the gate table (`gates`). Checks:
   typecheck, lint on `tools/`, the whole tools suite and the integrity test (28 files, 273 tests; the 202 older
@@ -141,8 +146,25 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
 
 ## Gate table
 
-Not measured yet: the drop-1 matrix in `main-ipy06f` predates SIM M1 (CONTENT's note) and is regenerated after M2.
-The table goes here after the first smoke run.
+The latest numbers, drop 1, content `bf98ade1`, measured 2026-12-15 on the **M1 sim with the pre-M1 counter matrix**
+(`counters.sig1.json` `sig1-2a90d572`, stale: CONTENT regenerates it after M2 and M3 merge). The full table with every
+row, its content hash, date and source: `reports/sig1/gates.md` in the worktree (`sim-cli gates --signatures 1`).
+
+| Gate | Target | Latest | Verdict | Measured |
+|---|---|---|---|---|
+| G1 per-card rows | ±6 at smoke in the one-age window | 23 changed cards to measure (10 more are baseline cards: the control) | pending (smoke after the regeneration) | - |
+| G2 named counter | ≥ 60 in the matrix, else the scenario | 126 of 171 pairs pass (stale matrix; the War Hound not judged) | FAIL (stale) | 2026-12-15 20:07, static |
+| G3 two answers | 2 answers ≥ 55, one costing no more | 53 of 61 cards pass (stale matrix) | FAIL (stale) | 2026-12-15 20:07, static |
+| G4 distinctness | no fighting pair r ≥ 0.92 | 38 of 393 pairs (stale matrix) | FAIL (stale) | 2026-12-15 20:07, static |
+| Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS | 2026-12-15 20:07, static |
+| G5 exploit proxies | A18.17.14 ceilings | - | pending (smoke after the regeneration) | - |
+| Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9 pass (fresh duels; the testudo is M3, not merged) | PASS (pre-M3) | 2026-12-15 19:47, `duels` |
+| G6 formations | +2 to +8; breakers cut ≥ 5 | - | pending (needs M2's bonuses and M3) | - |
+| G7 unchanged rows | A18.12 and A2.14 rows | fresh triangle duels: 7 of 9 pass; Spear Hunter vs Woolly Rhino and Phalangite vs War Elephant 86.7% (above A2.14's 85) | FAIL (2 rows) | 2026-12-15 19:47, `duels` |
+| G8 item 13 | Heavy beats Infantry ≥ 65; mono Heavy ≤ 35% | Heavy vs Infantry: 9 of 9 rows pass (fresh duels and the matrix); mono Heavy pending | PASS so far | 2026-12-15 19:47 |
+| G9 performance | Full War within +15%, ≤ 850 ms | +28.2% (584 against 455 ms, 5 runs; +35.4% in an earlier run); per unit-tick +13.8% (0.84 against 0.73 µs); budget holds (584, Legion 579 ms) | FAIL (the lead is fixing the sim) | 2026-12-15 20:07, `bench` |
+| G10 readability | captures and the owner's check | SIG-VIEW's | pending | - |
+| Raid report (A18.17.12) | reported | dry run only (tiny): 5-10% of matches | pending | - |
 
 ## Evidence
 
