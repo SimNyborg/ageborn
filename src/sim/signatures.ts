@@ -4,11 +4,12 @@
  * - The coverage rule (A18.17.4): which shots a shield stops. Cover, the Shield Wall and a kneeling Firing Line
  *   front use it through {@link shieldOver}; the testudo uses {@link coverable} with its roof.
  * - Momentum (A18.17.3): the run-up, its resets and the charge.
+ * - Raider (A18.17.3): who lets a raider through ({@link raidPassable}) and Plunder ({@link plunder}).
  *
  * Every rule here acts only on units whose card carries the field (A18.17.13), so content that predates
  * signatures never reaches it.
  */
-import type { GlanceKind } from '@/contracts';
+import type { GlanceKind, Side } from '@/contracts';
 import { BP, MILLI } from '@/core';
 import { emit } from './events';
 import { isAheadOrLevel, pOf } from './geometry';
@@ -133,4 +134,40 @@ export function chargeBonus(u: UnitRt, r: UnitRules): { bp: number; kb: number }
     kb += u.fx.firstHitKb;
   }
   return { bp, kb };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Raider (A18.17.3)
+
+/** The raider's line (A18.17.3: a first attack reaching ≥ 100 lu, the A2.7 ranks' line), mlu. */
+export const RAID_LINE = 100 * MILLI;
+
+/**
+ * Does this enemy let a raider through (A18.17.3)? Ranked troops (a first attack reaching ≥ 100 lu) and support
+ * followers never block a raider, and it never targets them; melee troops, forts (structures, never passed) and
+ * the base stop it. A troop without an attack is no melee troop either. O(1).
+ */
+export function raidPassable(r: UnitRules): boolean {
+  if (r.def.fort !== undefined) return false;
+  if (r.follow !== null) return true;
+  const a = r.attacks[0];
+  return a === undefined || a.range >= RAID_LINE;
+}
+
+/**
+ * Plunder (A18.17.3, the Brigand): a raider's hit on the enemy base also moves its `plunderGold` whole gold from the
+ * enemy to its side, never below zero (`plundered`; a fraction of a gold the enemy holds stays). Called with the
+ * base hit (B3 step 13) for impacts of a unit's own attack.
+ */
+export function plunder(ctx: Ctx, imp: Impact): void {
+  const amt = ctx.rules.units[imp.sourceCard]?.sig?.raider?.plunder ?? 0;
+  if (amt <= 0) return;
+  const from: Side = imp.side === 0 ? 1 : 0;
+  const foe = ctx.s.sides[from];
+  const whole = foe.gold > 0 ? Math.trunc(foe.gold / MILLI) * MILLI : 0;
+  const moved = amt < whole ? amt : whole;
+  if (moved <= 0) return;
+  foe.gold -= moved;
+  ctx.s.sides[imp.side].gold += moved;
+  emit(ctx, { e: 'plundered', id: imp.sourceId, from, gold: moved / MILLI });
 }

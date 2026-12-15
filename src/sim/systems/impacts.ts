@@ -16,7 +16,7 @@ import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
-import { emptyRunUp, glanceKind } from '../signatures';
+import { emptyRunUp, glanceKind, plunder } from '../signatures';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit } from './targeting';
@@ -51,7 +51,10 @@ function byDist(a: Cand, b: Cand): number {
 /** Resolves one impact immediately (also used for death explosions in step 14). */
 export function resolveImpact(ctx: Ctx, imp: Impact): void {
   if (imp.targetId === BASE_TARGET) {
+    const standing = ctx.s.sides[other(imp.side)].baseHp > 0;
     damageBase(ctx, other(imp.side), imp, imp.vsBase);
+    // Plunder (A18.17.3): a raider's own hit on the base also takes gold (only raider cards carry it).
+    if (standing && imp.atk !== null && imp.sourceKind === 'unit') plunder(ctx, imp);
     return;
   }
   const a = imp.atk;
