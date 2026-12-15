@@ -2138,6 +2138,20 @@ report): the entry script, its modulepreloads and the CSS, raw and gzip -9.
 - **No `src/dev/sigfx/`** in d41d203 or b6f4d52 (the folder does not exist; every dev page is a lazy
   `import.meta.glob` chunk that only `?dev=1` reaches).
 
+#### The head's new code on live content
+
+- **SIG-AI (b95ae70, `src/ai`):** `signatures.live.test.ts` plays 12 fixed bot matches and 6 fuzz cases on live content
+  and gets the same command streams and final state hashes as recorded at c05a3fd, whose `src/ai` is 19bc466's: the
+  bots play live content exactly as live. Passes on the head with the rest of `src/ai/test`.
+- **Track HD's wiring (b6f4d52):** `WORLD_HD_LIVE = false`; the provider turns the tier on only with `?dev=1&worldhd=1`
+  (`worldHdEnabled`), so a live page loads no world HD sheet and the governor plans the unit sheets with no HD room
+  (`unitSheetBudget(budget, 0)` is the budget). Checked in the request logs and the frame pairs below.
+- **Memory** (Track HD's run of the unchanged `tests/e2e/memory.spec.ts` on 19a56fd, which is b6f4d52's `src` and
+  `public` with the tier off, 11:31 UTC, `S/hd/logs/mem-after-1131.log`): 4 of 4 pass, the wars' peaks 451, 455 and
+  512 MB against the 600 MB budget at DPR 2. The third (Customize browsed through every age, then a war) peaked at
+  452 MB on b74a86e in HD's before-run: the same test varies with the planner and the timing, but 512 MB is the
+  highest of this round's runs; worth watching in the next memory run, not a fail.
+
 ### 3. The world HD tier
 
 (waits for Track HD)
