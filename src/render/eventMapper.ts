@@ -11,8 +11,9 @@ import type { AbilityDef, AttackDef, CardId, CompiledContent, DmgType, EffectId,
 import { msToTicks, ticksToMs, type CosmeticRng } from '@/core';
 import { ClashDetector, clashWidth, countNear, type ClashUnit } from './clash';
 import { bitsMat, blowTier, bodySizeOf, heavyBody, hitTier, hitstopFor, LEAP_DEFAULTS, matchSeed, materialOf, shareBp, SIZE_CODE, sparkKind, stuckKindOf, TIER_CODE } from './combatFeel';
-import { clashRules, combatTuning, feelRule, type FeelRuleExt, type RenderFeelConfig } from './feelConfig';
+import { clashRules, combatTuning, feelRule, signatureTuning, type FeelRuleExt, type RenderFeelConfig } from './feelConfig';
 import { BASE_DEPTH_LU, LANE_LU, MILLI_LU, gateX } from './layout';
+import { abilityOf, isWarCry, shieldMatOf, shotCodeOf, SignatureState, SIG_MAT_CODE, SIG_SHOT_CODE, warCryVariant } from './signatureFeel';
 import { BACKDROP_WIPE_MS } from './seam';
 import type { Anchor, ViewAction } from './types';
 import { FORT_SOUNDS, fortBuildSound, fortHitSound, fortMaterial, WARP_CAMPS } from './fortFeel';
@@ -25,6 +26,8 @@ export interface UnitInfo {
   x: number;
   /** Max HP (centi-HP, as the sim's `UnitState.maxHp`) for the hit tiers; absent: the card's base HP. */
   maxHp?: number;
+  /** Its shields (temporary and innate) as a share of max HP before this tick's events (a Shatter's pop, A18.17.3). */
+  shieldBp?: number;
 }
 
 /** The attack behind a hit of `dmg` from this card (riders' attacks count), else its first attack. */
@@ -45,6 +48,12 @@ export function meleeHit(def: UnitDef | undefined, dmg: DmgType): boolean {
 /** A Heavy, Epic or Legendary: its fall is a moment worth a screen kick whoever made it (review A, S5). */
 function bigGroup(def: UnitDef | undefined): boolean {
   return def?.group === 'heavy' || def?.group === 'epic' || def?.group === 'legendary';
+}
+
+/** The projectile visual of a card's first attack (what a shield it hits stops), or null. */
+function projectileOfAttack(def: UnitDef | undefined): string | null {
+  const p = def?.attacks[0]?.projectile;
+  return p && 'visualId' in p ? p.visualId : null;
 }
 
 function projectileOfHit(def: UnitDef | undefined, dmg: DmgType): string | null {
@@ -221,6 +230,8 @@ interface RuleTarget {
    * player's own kill; a big fight's dozens of kills otherwise jitter the screen).
    */
   kick?: boolean;
+  /** True: the victim does not flash (items 51/52: a blow clinked off armour or caught by the troop's own shield). */
+  noFlash?: boolean;
 }
 
 /** A field's damage numbers merge across its 0.5 s pulses into one running total per unit. */
@@ -315,6 +326,21 @@ export class EventMapper {
   private readonly lastBlow = new Map<number, Extract<SimEvent, { e: 'hit' }>>();
   /** Two lines meeting (queue item 38 A6): follows the melee blows on the sim's clock. */
   private readonly clash = new ClashDetector();
+  /**
+   * Signatures (A18.17, items 51/52): what the drop-1 events say is going on (charges, aims, formations, shells, raids),
+   * for the battle view's persistent tells. Empty on live content (the release switch, A18.17.13).
+   */
+  readonly sig = new SignatureState();
+  /** This batch's glances by `source>target` (a shot the struck troop's own shield stopped shows at the shield). */
+  private readonly glancesNow = new Map<string, Extract<SimEvent, { e: 'glanced' }>>();
+  /** Sides whose War Cry sounded this batch (their boons flash the allies once), and the units flashed. */
+  private readonly warCriesNow = new Set<Side>();
+  private readonly flashedNow = new Set<number>();
+  /** Legionaries closing this batch, front first per side (the lock ripples from the front, A18.17.6). */
+  private readonly lockRank = new Map<number, number>();
+  /** Per covering troop, the game ms of its last glance effect and its last cover arc (rate limits). */
+  private readonly glanceAt = new Map<number, number>();
+  private readonly arcAt = new Map<number, number>();
 
   constructor(o: MapperOptions) {
     this.content = o.content;
@@ -347,6 +373,7 @@ export class EventMapper {
     }
     this.areaShown = new Set();
     this.liveUnits = units ?? null;
+    this.scanSignatures(events, unit);
     for (const ev of events) {
       const from = out.length;
       this.one(ev, unit, diedNow, out);
@@ -388,7 +415,9 @@ export class EventMapper {
     if (r.kickPx && r.kickPx > 0 && t.dir && t.kick !== false) out.push({ a: 'kick', px: r.kickPx, dir: t.dir, at: t.at });
     if (r.flashMs && r.flashMs > 0) {
       const target = r.flashTarget ?? (t.victim !== undefined ? 'victim' : 'screen');
-      if (target === 'victim' && t.victim !== undefined) out.push({ a: 'unitFlash', id: t.victim, ms: r.flashMs, ...(r.flashColor !== undefined ? { color: r.flashColor } : {}) });
+      if (target === 'victim' && t.victim !== undefined) {
+        if (!t.noFlash) out.push({ a: 'unitFlash', id: t.victim, ms: r.flashMs, ...(r.flashColor !== undefined ? { color: r.flashColor } : {}) });
+      }
       else if (target === 'screen') out.push({ a: 'screenFlash', ms: r.flashMs, color: r.flashColor ?? 0xffffff, alpha: r.flashAlpha ?? 0.8 });
       else if (target === 'base' && t.base !== undefined) out.push({ a: 'baseFlash', side: t.base, ms: r.flashMs });
     }
@@ -414,6 +443,8 @@ export class EventMapper {
         ...(t.contact && !p.at ? { contact: t.contact } : {}),
       });
     }
+    // a rule's own sound gap (items 51/52) is keyed by the rule and its target; else the sound's global gap
+    const ruleGap = r.soundGapMs !== undefined && r.soundGapMs > 0 ? { key: `${key}:${t.gapKey ?? ''}`, gapMs: r.soundGapMs } : null;
     for (const s of r.sound ? [r.sound, ...(r.sounds ?? [])] : (r.sounds ?? [])) {
       const id = resolve(s, t.subs);
       const gapMs = id ? this.feel.tuning.soundGapMs[id] : undefined;
@@ -422,7 +453,7 @@ export class EventMapper {
         out.push({
           a: 'sound',
           id,
-          ...(gapMs ? { gap: { key: id, gapMs } } : {}),
+          ...(ruleGap ? { gap: ruleGap } : gapMs ? { gap: { key: id, gapMs } } : {}),
           ...(t.x !== undefined ? { x: t.x, ...(t.noFade ? { noFade: true } : {}) } : {}),
           ...(pitch !== undefined ? { pitchBp: pitch } : {}),
           ...(r.soundVolumeDb ? { volumeDb: r.soundVolumeDb } : {}),
@@ -535,9 +566,12 @@ export class EventMapper {
           const id = r.sound ? resolve(r.sound, { attackSound: atk.sfx }) : null;
           if (id) out.push({ a: 'sound', id, delayMs: Math.max(0, windupMs - 80), ...(u ? { x: u.x } : {}) });
         }
+        if (u) this.sigAttack(ev, u, atk, unit, out);
         return;
       }
       case 'projectileFired': {
+        // an aimed shot leaves: its sight line ends (A18.17.3)
+        if (ev.from > 0) this.sig.endAim(ev.from);
         const turret = decodeTurretSource(ev.from);
         const src = ev.from > 0 ? unit(ev.from) : undefined;
         const side = turret ? turret.side : (src?.side ?? null);
@@ -603,6 +637,24 @@ export class EventMapper {
         const countered = ev.modBp >= EFFECTIVE_BP || ev.modBp <= RESISTED_BP;
         const spark = !countered && ct.contactSpark && !vDef?.fort ? ct.contactSpark.effectId : sparkFor(ev.dmgType, ev.modBp);
         const subs: Subs = { spark, hitSound, killSound: share >= ct.tiers.heavyBp && !vDef?.fort ? 'hit_heavy' : hitSound };
+        // Signatures (A18.17.3): a small hit on a Hardened troop clinks off (the dull tink in place of the spark); a shot
+        // the struck troop's own shield stopped shows as the glance at the shield (`glanced`), not a body spark
+        const sigT = signatureTuning(this.feel);
+        const srcAtk = ev.sourceKind === 'unit' ? attackForHit(aDef, ev.dmgType) : undefined;
+        const blowByTroop = ev.sourceKind === 'unit' || ev.sourceKind === 'turret';
+        const clink = victim !== undefined && blowByTroop && srcAtk?.shatter !== true && (tier === 'light' || tier === 'medium') && abilityOf(vDef, 'hardened') !== undefined;
+        const glance = this.glancesNow.get(`${ev.sourceId}>${ev.targetId}`);
+        const ownShield = glance !== undefined && glance.by === ev.targetId;
+        const hardMat = SIG_MAT_CODE[(vDef && sigT.hardMats[vDef.id]) || 'hide'];
+        if (clink) {
+          subs.spark = 'fx.hardened_clink';
+          subs.hitSound = 'mat_armour';
+        }
+        if (ownShield) {
+          delete subs.spark;
+          delete subs.hitSound;
+          if (tier !== 'kill') delete subs.killSound;
+        }
         // A trap's victim alone freezes for 60 ms (A16.14.8: the snap)
         if (this.traps.has(ev.sourceId) && victim) out.push({ a: 'unitFreeze', id: ev.targetId, ms: 60 });
         // A field's pulses (A2.9.7, every 0.5 s) hit the same units again and again: the first pulse
@@ -632,7 +684,9 @@ export class EventMapper {
           ...(melee ? { attacker: ev.sourceId } : {}),
           ...(dir ? { dir } : {}),
           ...(kick ? {} : { kick: false }),
-          opts: { dir: dirX, tier: TIER_CODE[tier], kind: sparkKind(ev.dmgType, material), size: SIZE_CODE[bodySizeOf(vDef)] },
+          // a blow that did not get through (clinked off armour, caught by the troop's own shield) does not flash the body
+          ...(clink || ownShield ? { noFlash: true } : {}),
+          opts: { dir: dirX, tier: TIER_CODE[tier], kind: sparkKind(ev.dmgType, material), size: SIZE_CODE[bodySizeOf(vDef)], ...(clink ? { mat: hardMat } : {}) },
           subs,
           spreadLu: 6,
           x,
@@ -647,18 +701,21 @@ export class EventMapper {
           if (hs.victim > 0) out.push({ a: 'unitFreeze', id: ev.targetId, ms: hs.victim, ...(jitter ? { jitterPx: jitter } : {}) });
           if (melee && hs.attacker > 0) out.push({ a: 'unitFreeze', id: ev.sourceId, ms: hs.attacker });
           // the victim's material rings under the hit (armour clanks, wood thocks), never for lasers and blasts
-          if (material && ev.dmgType !== 'laser' && ev.dmgType !== 'blast') this.rule(`hit.material.${material}`, { at, x, opts: { dir: dirX, tier: TIER_CODE[tier] }, ...(contact ? { contact } : {}) }, out);
-          // queue item 40: the blow's damage type keys the damage mark of a step it crosses (an effective hit draws bigger)
-          out.push({ a: 'unitClip', id: ev.targetId, clip: 'hit', tier, dir: dirX, kind: ev.dmgType, ...(ev.modBp >= EFFECTIVE_BP ? { effective: true } : {}) });
+          if (material && ev.dmgType !== 'laser' && ev.dmgType !== 'blast' && !clink && !ownShield) this.rule(`hit.material.${material}`, { at, x, opts: { dir: dirX, tier: TIER_CODE[tier] }, ...(contact ? { contact } : {}) }, out);
+          // queue item 40: the blow's damage type keys the damage mark of a step it crosses (an effective hit draws bigger);
+          // items 51/52: a pebble clinking off a Hardened hide or a shot the troop's own shield caught does not make it
+          // flinch (a killing blow still falls)
+          if (!(clink || ownShield) || tier === 'kill') out.push({ a: 'unitClip', id: ev.targetId, clip: 'hit', tier, dir: dirX, kind: ev.dmgType, ...(ev.modBp >= EFFECTIVE_BP ? { effective: true } : {}) });
           // A5: an arrow, a bolt, a javelin, a quill or a needle (a unit's or a turret's) sticks where it hit for a
           // moment and moves with the body (not in a falling one)
           const visual = killed || vDef?.fort ? null : src ? projectileOfHit(aDef, ev.dmgType) : turret ? this.turretShot(turret.side, turret.mount) : null;
-          const kind = stuckKindOf(visual, ct.stuck);
+          const kind = ownShield ? null : stuckKindOf(visual, ct.stuck);
           if (kind !== null) this.rule('hit.stuck', { at, follow: true, opts: { kind, dir: dirX }, ...(contact ? { contact } : {}) }, out);
           // A6: the first melee blows after the fronts were apart, with both lines near, are the clash (after the
           // blow's own hit-stop, which the clash's longer hold extends)
           if (melee && src && !vDef?.fort && !aDef?.fort) this.clashBlow((src.x + victim.x) / 2, out);
         }
+        if (victim) this.sigBlow(ev, { victim, vDef, aDef, srcAtk, at, dir, dirX, x, contact, hardMat, sigShieldMat: shieldMatOf(vDef, sigT) }, out);
         // A power may land its own piece on each unit it touches (`power.fx.<id>.hit`: Pebble Hail's
         // pebbles drop on the 8 units it screens anywhere on the lane, X0 `lane` reach).
         if (cast !== undefined && this.has(`power.fx.${cast.power}.hit`)) {
@@ -693,6 +750,17 @@ export class EventMapper {
         return;
       }
       case 'statusApplied': {
+        // A War Cry's boons (A18.17.3): the allies it reached flash once
+        if (this.warCriesNow.size > 0 && (ev.kind === 'damageBuff' || ev.kind === 'speedBuff' || ev.kind === 'attackSpeedBuff' || ev.kind === 'shield') && !this.flashedNow.has(ev.id)) {
+          const w = unit(ev.id);
+          if (w && this.warCriesNow.has(w.side)) {
+            this.flashedNow.add(ev.id);
+            const f = signatureTuning(this.feel).warCryFlash;
+            out.push({ a: 'unitFlash', id: ev.id, ms: f.ms, color: f.color });
+          }
+        }
+        // a stun spoils an aim (A18.17.3: the shot is lost)
+        if (ev.kind === 'stun') this.sigSpoil(ev.id, unit, out);
         // Status effects follow their unit and last as long as the status (loops read `durationMs`).
         const at: Anchor = { k: 'unit', id: ev.id, part: 'head' };
         if (ev.kind === 'stun') {
@@ -734,6 +802,8 @@ export class EventMapper {
         // A2: the view draws the sim's one-tick jump as a hop over `knockMs` (it lands where the sim put it)
         const dx = (ev.toX - ev.fromX) / MILLI_LU;
         if (Math.abs(dx) >= 0.5 && unit(ev.id)) out.push({ a: 'unitKnock', id: ev.id, dx, ms: combatTuning(this.feel).knockMs });
+        // a knockback spoils an aim (A18.17.3: a shove spoils it)
+        this.sigSpoil(ev.id, unit, out);
         return;
       }
       case 'abilityUsed': {
@@ -748,6 +818,11 @@ export class EventMapper {
           out.push({ a: 'unitClip', id: ev.id, clip: 'ability', impactAtMs: ms });
           out.push({ a: 'unitLeap', id: ev.id, dx: ev.x / MILLI_LU - u.x, ms, kind: leap.leapCards.includes(u.card) ? 'leap' : 'pounce' });
         } else out.push({ a: 'unitClip', id: ev.id, clip: 'ability' });
+        // A War Cry (A18.17.3, drop-1 criers only): a horn, a tune or a fanfare with its ring, in place of the aura's look
+        if (ev.ability === 'periodicShieldAura' && u && isWarCry(C.units[u.card])) {
+          this.sigWarCry(ev.id, u, out);
+          return;
+        }
         // A card's own look wins over the ability kind's (A17.12: the Starwarden's beacon ring, the
         // Bronze Colossus's Molten Heart stomp, the Warp Stalker's blink).
         const own = u ? `ability.${ev.ability}.${u.card}` : '';
@@ -762,6 +837,7 @@ export class EventMapper {
         const def = C.units[ev.card];
         const at: Anchor = { k: 'unit', id: ev.id, part: 'hit' };
         this.healGestureAt.delete(ev.id);
+        this.sig.died(ev.id);
         // A4: the body falls along the killing blow (its direction and its share tier) and lands by its weight
         const ct = combatTuning(this.feel);
         const v = unit(ev.id);
@@ -1149,20 +1225,212 @@ export class EventMapper {
         out.push({ a: 'view', ev: { t: 'matchEnded', outcome: r } });
         return;
       }
-      // Signatures and formations (DESIGN A18.17, drop 1 contracts): the FX and VIEW track maps these tells.
-      // No live content emits them while the drop's release switch is off, so they map to nothing yet.
-      case 'charged':
-      case 'formed':
+      // Signatures and formations (DESIGN A18.17, drop 1): only drop-1 content emits these (the release switch, A18.17.13)
+      case 'charged': {
+        // a Momentum troop's run-up filled: it charges (the trail, the pip and the pose are the view's, from the state)
+        this.sig.charged(ev.id, ev.on, ev.tick);
+        const u = unit(ev.id);
+        if (ev.on && u) this.rule('sig.charge.start', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: SIZE_CODE[bodySizeOf(C.units[u.card])] }, x: u.x, gapKey: String(ev.id) }, out);
+        return;
+      }
+      case 'formed': {
+        this.sig.formed(ev.side, ev.kind, ev.ids, ev.tick);
+        // the lock (A18.17.5): a clack and a little dust at the front member; the shell's lock plays from `testudo`
+        const front = ev.ids[0];
+        const u = front !== undefined ? unit(front) : undefined;
+        const key = `sig.formed.${ev.kind}`;
+        if (u && front !== undefined && this.has(key)) this.rule(key, { at: { k: 'unit', id: front, part: 'feet' }, opts: { dir: dirOf(ev.side), size: 0, side: ev.side, radius: 50 }, x: u.x, gapKey: String(ev.side) }, out);
+        return;
+      }
       case 'unformed':
+        this.sig.unformed(ev.side, ev.kind, ev.ids);
+        return;
       case 'glanced':
-      case 'raidPast':
+        this.sigGlance(ev, unit, out);
+        return;
+      case 'raidPast': {
+        // the duck-and-weave past the shooter is the view's (200 ms, from the state); the trail and the dash cue here
+        const u = unit(ev.id);
+        if (!u) return;
+        this.sig.raidPast(ev.id, ev.pastId, ev.tick);
+        this.rule('sig.raid.past', { at: { k: 'unit', id: ev.id, part: 'feet' }, follow: true, opts: { dir: dirOf(u.side), durationMs: signatureTuning(this.feel).weave.ms + 120 }, x: u.x }, out);
+        return;
+      }
       case 'plundered':
+        this.sigPlunder(ev, unit, out);
+        return;
       case 'testudo':
+        this.sigShell(ev, unit, out);
         return;
       default: {
         const never: never = ev;
         void never;
       }
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Signatures and formations (DESIGN A18.17, items 51/52, drop 1). Every tell below acts only on a drop-1 event or a
+  // drop-1 content field (the release switch, A18.17.13): live content maps exactly as before.
+  // ------------------------------------------------------------------------------------------
+
+  /** Reads the batch ahead: its glances, the sides whose War Cry sounds, the legionaries closing (front first). */
+  private scanSignatures(events: readonly SimEvent[], unit: (id: number) => UnitInfo | undefined): void {
+    this.glancesNow.clear();
+    this.warCriesNow.clear();
+    this.flashedNow.clear();
+    this.lockRank.clear();
+    this.sig.shoved.clear();
+    let closing: { id: number; side: Side; x: number }[] | null = null;
+    for (const ev of events) {
+      if (ev.e === 'glanced') this.glancesNow.set(`${ev.sourceId}>${ev.id}`, ev);
+      else if (ev.e === 'abilityUsed' && ev.ability === 'periodicShieldAura') {
+        const u = unit(ev.id);
+        if (u && isWarCry(this.content.units[u.card])) this.warCriesNow.add(u.side);
+      } else if (ev.e === 'testudo' && ev.phase === 'closing') {
+        const u = unit(ev.id);
+        if (u) (closing ??= []).push({ id: ev.id, side: u.side, x: u.x });
+      }
+    }
+    if (!closing) return;
+    for (const side of [0, 1] as const) {
+      const list = closing.filter((c) => c.side === side).sort((a, b) => (side === 0 ? b.x - a.x : a.x - b.x));
+      list.forEach((c, i) => this.lockRank.set(c.id, i));
+    }
+  }
+
+  /** An attack starts (A18.17.3): a charge swing or a shove swing waits for its hit; an aimed shot shows its aim. */
+  private sigAttack(ev: Extract<SimEvent, { e: 'attackStarted' }>, u: UnitInfo, atk: AttackDef | undefined, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    if (ev.charge || ev.shove) {
+      this.sig.swing(ev.id, { targetId: ev.targetId, impactTick: ev.tick + ev.windupTicks, charge: ev.charge === true, shove: ev.shove === true, knockback: atk?.shove?.knockback ?? 20 });
+    }
+    if (ev.attackIndex !== 0) return;
+    if (!atk?.aim || ev.windupTicks <= 0) {
+      this.sig.endAim(ev.id);
+      return;
+    }
+    this.sig.aim(ev.id, { targetId: ev.targetId, tick: ev.tick, impactTick: ev.tick + ev.windupTicks });
+    // the aim tone (the reticle and the sight line are the view's, from the state: a spoiled aim breaks them at once)
+    this.rule('sig.aim', { at: { k: 'unit', id: ev.id, part: 'hit' }, x: u.x, gapKey: String(ev.id) }, out);
+  }
+
+  /** A blow lands (A18.17.3): the charge hit, the shove's dust and slide, a Shatter's shards. */
+  private sigBlow(
+    ev: Extract<SimEvent, { e: 'hit' }>,
+    h: { victim: UnitInfo; vDef: UnitDef | undefined; aDef: UnitDef | undefined; srcAtk: AttackDef | undefined; at: Anchor; dir: { x: number; y: number } | undefined; dirX: 1 | -1; x: number; contact: { from?: number; dir?: 1 | -1 } | undefined; hardMat: number; sigShieldMat: number },
+    out: ViewAction[],
+  ): void {
+    const swing = ev.sourceKind === 'unit' ? this.sig.takeSwing(ev.sourceId, ev.targetId, ev.tick) : null;
+    if (swing?.charge) {
+      // the charge hit: a heavy impact with a short hit-stop on both, thrown dust and pebbles, a kick along the blow
+      this.rule('sig.charge.hit', { at: h.at, victim: ev.targetId, attacker: ev.sourceId, ...(h.dir ? { dir: h.dir } : {}), opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, ...(h.contact ? { contact: h.contact } : {}) }, out);
+    }
+    if (swing?.shove) {
+      // the shove: dust at the target's feet along the push, its knockback drawn as a slide (the view)
+      this.sig.shoved.add(ev.targetId);
+      this.rule('sig.shove.hit', { at: { k: 'unit', id: ev.targetId, part: 'feet' }, opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.vDef)], distance: swing.knockback }, x: h.x, gapKey: String(ev.targetId) }, out);
+    }
+    if (h.srcAtk?.shatter) {
+      // Shatter: shards when there is a shield or a hide to break, and a pop when the target had a shield up
+      const pop = (h.victim.shieldBp ?? 0) > 0;
+      const shield = abilityOf(h.vDef, 'cover') !== undefined || abilityOf(h.vDef, 'testudo') !== undefined;
+      const hide = abilityOf(h.vDef, 'hardened') !== undefined;
+      if (pop || shield || hide) {
+        const mat = shield ? h.sigShieldMat : hide ? h.hardMat : SIG_MAT_CODE.metal;
+        this.rule('sig.shatter', { at: h.at, opts: { dir: h.dirX, mat, pop: pop ? 1 : 0, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, gapKey: String(ev.targetId), ...(h.contact ? { contact: h.contact } : {}) }, out);
+      }
+    }
+  }
+
+  /** A stun or a knockback spoils an aim (A18.17.3): the sight line goes with a puff. */
+  private sigSpoil(id: number, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    if (!this.sig.endAim(id, true)) return;
+    const u = unit(id);
+    if (u) this.rule('sig.aim.spoil', { at: { k: 'unit', id, part: 'hit' }, x: u.x }, out);
+  }
+
+  /** A War Cry (A18.17.3): the ring by its boons, the shout, and the crier's horn, tune or fanfare by its age. */
+  private sigWarCry(id: number, u: UnitInfo, out: ViewAction[]): void {
+    const def = this.content.units[u.card];
+    const aura = abilityOf(def, 'periodicShieldAura');
+    const size = bodySizeOf(def);
+    // the shout sits at the head (the art's height is the view's; a body class is near enough for a ring of arcs)
+    const heightLu = size === 'l' ? 170 : size === 'm' ? 100 : 64;
+    this.rule('sig.warcry', { at: { k: 'unit', id, part: 'feet' }, opts: { side: u.side, variant: warCryVariant(aura?.statuses), radius: aura?.radius ?? 180, heightLu }, x: u.x, gapKey: String(u.side) }, out);
+    const t = signatureTuning(this.feel);
+    const sound = def ? t.warCrySounds[def.age] : undefined;
+    if (sound) out.push({ a: 'sound', id: sound, x: u.x, gap: { key: `sig.warcry:${u.side}`, gapMs: 600 } });
+  }
+
+  /** A shield stopped part of a shot (A18.17.3-6): the glance at the shield and, for the troops it covers, the arc. */
+  private sigGlance(ev: Extract<SimEvent, { e: 'glanced' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const by = unit(ev.by);
+    if (!by) return;
+    const C = this.content;
+    const byDef = C.units[by.card];
+    const t = signatureTuning(this.feel);
+    const ct = combatTuning(this.feel);
+    const src = ev.sourceId > 0 ? unit(ev.sourceId) : undefined;
+    const turret = decodeTurretSource(ev.sourceId);
+    const fromX = src ? src.x : turret ? gateX(turret.side) : undefined;
+    // the shot's world direction, toward the shield
+    const shotDir: 1 | -1 = fromX !== undefined ? (by.x >= fromX ? 1 : -1) : dirOf(by.side) === 1 ? -1 : 1;
+    const legion = ev.kind === 'testudo';
+    const nowMs = ev.tick * 50;
+    const last = this.glanceAt.get(ev.by);
+    if (last === undefined || nowMs - last >= t.glanceGapMs) {
+      if (this.glanceAt.size > 256) this.glanceAt.clear();
+      this.glanceAt.set(ev.by, nowMs);
+      const visual = src ? projectileOfAttack(C.units[src.card]) : turret ? this.turretShot(turret.side, turret.mount) : null;
+      const shot = shotCodeOf(visual, ct.stuck?.arrow ?? [], ct.stuck?.javelin ?? [], t);
+      const mat = shieldMatOf(byDef, t);
+      // one shot in three sticks in a legionary's shield (item 45 4.1), deterministically by match data
+      const stick = legion && shot !== SIG_SHOT_CODE.stone && (ev.tick + ev.sourceId + ev.id) % 3 === 0;
+      const key = legion ? 'sig.glance.legion' : mat <= SIG_MAT_CODE.wood ? 'sig.glance.soft' : 'sig.glance.hard';
+      const at: Anchor = { k: 'unit', id: ev.by, part: 'hit' };
+      this.rule(key, { at, contact: { dir: shotDir }, opts: { dir: shotDir, mat, shot, ...(stick ? { stick: 1 } : {}) }, x: by.x, gapKey: legion ? `${by.side}:${by.card}` : String(ev.by) }, out);
+      const kind = stick ? stuckKindOf(visual, ct.stuck) : null;
+      if (kind !== null) this.rule('hit.stuck', { at, follow: true, opts: { kind, dir: shotDir }, contact: { dir: shotDir } }, out);
+    }
+    // the faint arc over the troops a lone shield or a Shield Wall covers, only when it stopped a shot for one of them
+    if (!legion && ev.kind !== 'kneel' && ev.id !== ev.by) {
+      const lastArc = this.arcAt.get(ev.by);
+      if (lastArc === undefined || nowMs - lastArc >= t.arcGapMs) {
+        if (this.arcAt.size > 256) this.arcAt.clear();
+        this.arcAt.set(ev.by, nowMs);
+        const wall = C.economy.formation?.links?.shieldWall;
+        const length = ev.kind === 'shieldWall' ? (wall?.behindLu ?? 100) : (abilityOf(byDef, 'cover')?.behindLu ?? 60);
+        this.rule('sig.cover.arc', { at: { k: 'unit', id: ev.by, part: 'hit' }, opts: { dir: dirOf(by.side), length, side: by.side } }, out);
+      }
+    }
+  }
+
+  /** Plunder (A18.17.3): coins leap out of the plundered base; the plunderer's own coins fly to the gold counter. */
+  private sigPlunder(ev: Extract<SimEvent, { e: 'plundered' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const raider: Side = unit(ev.id)?.side ?? other(ev.from);
+    const at: Anchor = { k: 'base', side: ev.from, part: 'front' };
+    // toward the raider's own side
+    this.rule('sig.plunder', { at, opts: { dir: raider === 0 ? -1 : 1 }, gapKey: String(ev.from) }, out);
+    if (raider !== this.mySide || ev.gold <= 0) return;
+    const coins = feelRule(this.feel, 'death.coins').particles?.[0];
+    if (coins) out.push({ a: 'fxFly', effectId: coins.effectId, from: at, to: 'gold', count: Math.max(1, Math.min(4, ev.gold)), priority: coins.priority });
+    out.push({ a: 'number', kind: 'gold', value: ev.gold, at: { k: 'base', side: ev.from, part: 'top' }, important: true });
+  }
+
+  /** A legionary's shell (A18.17.6): the lock rippling from the front, the break, a drop when stunned or knocked back. */
+  private sigShell(ev: Extract<SimEvent, { e: 'testudo' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const prev = this.sig.testudo.get(ev.id)?.phase ?? 'open';
+    this.sig.shell(ev.id, ev.phase, ev.tick);
+    const u = unit(ev.id);
+    if (!u) return;
+    const t = signatureTuning(this.feel);
+    const group = `${u.side}:${u.card}`;
+    if (ev.phase === 'closing') {
+      const rank = this.lockRank.get(ev.id) ?? 0;
+      this.rule('sig.testudo.lock', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), delayMs: Math.min(120, rank * t.lockRippleMs) }, x: u.x, gapKey: group }, out);
+    } else if (ev.phase === 'opening' || (ev.phase === 'open' && (prev === 'closed' || prev === 'closing'))) {
+      // the shields swing out (or are knocked open)
+      this.rule('sig.testudo.break', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: 0, break: 1 }, x: u.x, gapKey: group }, out);
     }
   }
 
