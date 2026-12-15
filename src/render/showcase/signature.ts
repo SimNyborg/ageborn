@@ -221,17 +221,18 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'warCry' && beat.ally) cards.add(beat.ally);
   cards.delete(def.id);
   const L = p.layout;
+  // the span a beat needs beyond the usual framing, kept small so the troop stays big on a phone's stage: a run-up
+  // starts behind the card (the charger bursts out of it), and a knockback or a raider's dummy adds only its own reach
   let minX = L.heroX;
   let maxX = L.dummyX;
-  if (beat?.k === 'momentum') minX = runStart(p) - p.sizeLu * 0.7;
-  if (beat?.k === 'raider') minX = L.spawnX - p.sizeLu * 0.7;
-  if (beat?.k === 'momentum') maxX = L.dummyX + beat.knockback + 24;
-  if (beat?.k === 'shove') maxX = L.dummyX + beat.knockback + 24;
-  if (beat?.k === 'raider') maxX = L.dummyX + RAID_MEET_LU + 30;
-  if (beat?.k === 'testudo') maxX = L.dummyX + SHELL_CLEAR_LU + 24;
-  if (beat?.k === 'cover') minX = L.heroX - COVER_BEHIND_LU - 30;
-  if (beat?.k === 'warCry') minX = L.heroX - p.sizeLu - 34;
-  if (formation) minX = Math.min(minX, L.heroX - PARTNER_GAP_LU * Math.max(1, formation.partners) - p.sizeLu * 0.9);
+  if (beat?.k === 'momentum') minX = L.heroX - CHARGE_SHOW_LU - p.sizeLu * 0.5;
+  if (beat?.k === 'momentum') maxX = L.dummyX + beat.knockback;
+  if (beat?.k === 'shove') maxX = L.dummyX + beat.knockback;
+  if (beat?.k === 'raider') maxX = raidSpots(p).meet;
+  if (beat?.k === 'testudo') maxX = L.dummyX + SHELL_CLEAR_LU;
+  if (beat?.k === 'cover') minX = L.heroX - COVER_BEHIND_LU - 16;
+  if (beat?.k === 'warCry') minX = L.heroX - p.sizeLu * 0.6 - 28;
+  if (formation) minX = Math.min(minX, L.heroX - PARTNER_GAP_LU * Math.max(1, formation.partners) - p.sizeLu * 0.6);
   return { family: beat ? family : null, beat, formation, parts, cards: [...cards], extent: { minX: Math.round(minX), maxX: Math.round(maxX) } };
 }
 
@@ -239,12 +240,16 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
 // The beats
 
 /** How far behind its shield the friendly dummy stands (inside the 60 lu a lone shield covers). */
-const COVER_BEHIND_LU = 34;
-/** Where the dummy waits for a raider, right of its spot (lu); and where it waits while a shell closes. */
-const RAID_MEET_LU = 52;
-const SHELL_CLEAR_LU = 58;
-/** A formation partner stands this far from the hero (inside the 48 lu link). */
-const PARTNER_GAP_LU = 28;
+const COVER_BEHIND_LU = 22;
+/** Where the dummy waits while a shell closes, right of its spot (lu). */
+const SHELL_CLEAR_LU = 34;
+/** A formation partner stands this far from the hero (inside the 48 lu link; close, so the stage stays tight). */
+const PARTNER_GAP_LU = 20;
+/** A charger's charge starts this far before its spot, in view (the run-up before it is behind the card). */
+const CHARGE_SHOW_LU = 30;
+/** The raider's scene: the shooter stands just right of the raider's spot, the raider stops just past it. */
+const RAID_SHOOTER_DX = 10;
+const RAID_PAST_LU = 18;
 /** Reduce motion holds each pose this long, ms. */
 const HOLD_MS = 1700;
 /** A vanished actor is gone this long after its fade starts (the stage's 260 ms, and a frame). */
@@ -252,10 +257,21 @@ const VANISH_GAP_MS = 300;
 
 const ev = (e: string, body: Record<string, unknown>): SigEvent => ({ e, ...body });
 
-/** Where a charger starts its run-up on the stage: far enough back to build it, near enough to stay big (lu). */
+/** Where a charger starts its run-up on the stage: behind the card, far enough back to build it (lu). */
 const RUN_LU = 76;
 function runStart(p: Pick<TroopPlan, 'layout'>): number {
   return p.layout.heroX - Math.min(RUN_LU, p.layout.heroX - p.layout.spawnX);
+}
+
+/**
+ * The raider's scene, compact: the shooter stands just right of the raider's spot, the raider stops just past it, and
+ * the melee dummy waits at the raider's reach from there (its usual distance), so the stage widens by a few lu only.
+ */
+function raidSpots(p: Pick<TroopPlan, 'layout'>): { shooterX: number; stop: number; meet: number } {
+  const L = p.layout;
+  const shooterX = L.heroX + RAID_SHOOTER_DX;
+  const stop = shooterX + RAID_PAST_LU;
+  return { shooterX, stop, meet: stop + Math.abs(L.dummyX - L.heroX) };
 }
 
 /** The signature move of a plan: its family beat, then its formation (the caption follows with a `part` beat). */
@@ -332,7 +348,7 @@ function momentum(p: TroopPlan, b: Extract<SigBeat, { k: 'momentum' }>, beats: B
   }
   const a = p.attack;
   const start = runStart(p);
-  const runTo = start + Math.round((L.heroX - start) * 0.45);
+  const runTo = Math.max(start + 8, L.heroX - CHARGE_SHOW_LU);
   const pace = p.groundSpeed;
   const charge = Math.round((pace * (10000 + b.chargeSpeedBp)) / 10000);
   beats.push({ at: t0, k: 'vanish', id: HERO_ID });
@@ -482,8 +498,7 @@ function aimed(p: TroopPlan, beats: Beat[], t0: number, reduce: boolean): number
 function raider(p: TroopPlan, b: Extract<SigBeat, { k: 'raider' }>, beats: Beat[], t0: number): number {
   const L = p.layout;
   const a = p.attack;
-  const meet = L.dummyX + RAID_MEET_LU;
-  const shooterX = L.dummyX - 4;
+  const { shooterX, stop, meet } = raidSpots(p);
   beats.push({ at: t0, k: 'vanish', id: DUMMY_ID });
   beats.push({ at: t0, k: 'vanish', id: HERO_ID });
   if (b.shooter) {
@@ -493,7 +508,6 @@ function raider(p: TroopPlan, b: Extract<SigBeat, { k: 'raider' }>, beats: Beat[
   // (the new dummy comes once the old one's fade has ended: a dummy still on stage is never replaced)
   const ready = Math.max(dummyBack(p, beats, t0 + VANISH_GAP_MS, meet, 75), t0 + 140 + flightMs(ENTER_LU, 75));
   const start = L.spawnX;
-  const stop = meet - dist(p);
   const pace = Math.max(60, p.groundSpeed);
   let t = ready - 520;
   beats.push({ at: t, k: 'spawn', id: HERO_ID, card: p.card, side: 0, x: start, pop: true });
@@ -510,7 +524,7 @@ function raider(p: TroopPlan, b: Extract<SigBeat, { k: 'raider' }>, beats: Beat[
   beats.push({ at: t + 150, k: 'vanish', id: SIG_FOE });
   beats.push({ at: t + 150, k: 'walk', id: DUMMY_ID, toX: L.dummyX, speed: 70 });
   beats.push({ at: t + 150, k: 'walk', id: HERO_ID, toX: L.heroX, speed: pace });
-  return t + 150 + Math.max(flightMs(RAID_MEET_LU, 70), flightMs(stop - L.heroX, pace)) + 250;
+  return t + 150 + Math.max(flightMs(meet - L.dummyX, 70), flightMs(stop - L.heroX, pace)) + 250;
 }
 
 /** War Cry: two allies take their places; the horn (tune, fanfare) sounds with its ring, and they flash with the boons. */
@@ -582,7 +596,7 @@ function testudo(p: TroopPlan, b: Extract<SigBeat, { k: 'testudo' }>, beats: Bea
   // the dummy walks up; within reach the shell opens, and the legionaries strike
   const walk = last + 600;
   beats.push({ at: walk, k: 'walk', id: DUMMY_ID, toX: L.dummyX, speed: 62 });
-  const open = walk + flightMs(Math.max(0, SHELL_CLEAR_LU - 46), 62);
+  const open = walk + flightMs(Math.round(SHELL_CLEAR_LU * 0.6), 62);
   beats.push({ at: open, k: 'events', evs: phase('opening') });
   beats.push({ at: open + b.openMs, k: 'events', evs: [...phase('open'), ev('unformed', { side: 0, kind: 'testudo', ids })] });
   let end = open + b.openMs + flightMs(46, 62);

@@ -138,6 +138,10 @@
   align-items: center;
   gap: 6px;
 }
+/* in the card tip the keyword chips join the class chip's row, so "Infantry" and "Cover" share a line */
+.ui-kw-row .ui-kw-row {
+  display: contents;
+}
 
 /* The rule: a popover anchored to its chip, with a 10 px arrow (ui-plan 3.6), 280 wide at most. */
 .ui-kw-pop {

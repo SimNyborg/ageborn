@@ -1168,9 +1168,10 @@ export class ShowcaseStage implements ShowcaseHandle {
           return;
         }
         if (b.side === 1 && b.card === DUMMY_CARD) {
-          // a dummy still standing stays; a new one marches in from beyond the edge
+          // a dummy still standing stays; a new one marches in from beyond the edge (one fading out is gone already:
+          // at a low frame rate its fade can outlast the beat that brings the next one)
           const cur = this.actors.get(b.id);
-          if (cur && !cur.dying) return;
+          if (cur && !cur.dying && cur.vanishMs < 0) return;
           if (b.id === DUMMY) this.spawnDummy(b.x, true);
           else this.spawnUnit(b.id, DUMMY_CARD, 1, b.x, 0, { pop: false, fade: false });
           return;
