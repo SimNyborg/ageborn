@@ -67,9 +67,9 @@ const DROP1_EVENTS: SimEvent[] = [
   { tick: 80, e: 'queueChanged', side: 0 },
 ];
 
-function setup(o: { live?: boolean; hooks?: boolean; charge?: boolean; settings?: Partial<ViewSettings> } = {}) {
+function setup(o: { live?: boolean; hooks?: boolean; charge?: boolean; settings?: Partial<ViewSettings>; events?: SimEvent[] } = {}) {
   const config: MatchConfig = { ...fakeMatchConfig(), content: o.live ? content : withDrop1(content) };
-  const events = o.live ? [...SPAWNS, { tick: 3, e: 'attackStarted', id: 3, targetId: 1, windupTicks: 30, attackIndex: 0 } as SimEvent, { tick: 80, e: 'queueChanged', side: 0 } as SimEvent] : [...SPAWNS, ...DROP1_EVENTS];
+  const events = o.events ?? (o.live ? [...SPAWNS, { tick: 3, e: 'attackStarted', id: 3, targetId: 1, windupTicks: 30, attackIndex: 0 } as SimEvent, { tick: 80, e: 'queueChanged', side: 0 } as SimEvent] : [...SPAWNS, ...DROP1_EVENTS]);
   const sim = new FakeSim({ events, config });
   const art = new PoseArt(o.hooks ?? false, o.charge ?? false);
   const view = new BattleView({ sim, art, audio: new FakeAudio(), labelFactory: labels, settings: { graphics: 'high', ...o.settings } });
@@ -120,7 +120,10 @@ describe('signatures in the battle view: live content (A18.17.13)', () => {
 describe('signatures in the battle view: drop-1 content', () => {
   it('the Shield Wall shows its band and glyph while formed, and both go when it breaks', () => {
     const s = setup();
-    runTo(s, 3);
+    // formed at tick 2: shown once it has stood 250 ms
+    runTo(s, 6);
+    expect(s.art.effects('fx.formation_band')).toHaveLength(0);
+    runTo(s, 8);
     const band = s.art.effects('fx.formation_band');
     expect(band).toHaveLength(1);
     expect(band[0]).toMatchObject({ side: 0, kind: 0 });
@@ -128,9 +131,29 @@ describe('signatures in the battle view: drop-1 content', () => {
     const ground = s.view.layers.ground.children[0];
     expect(ground?.label).toBe('fx.formation_band');
     expect(ground?.visible).toBe(true);
-    runTo(s, 45);
-    frames(s, 30);
+    // broken at tick 41: it lingers a moment (300 ms), then exits
+    runTo(s, 44);
+    expect(s.view.layers.ground.children.some((c) => c.label === 'fx.formation_band' && !c.destroyed)).toBe(true);
+    runTo(s, 50);
+    frames(s, 40);
     expect(s.view.layers.ground.children.some((c) => c.label === 'fx.formation_band' && !c.destroyed)).toBe(false);
+    s.view.destroy();
+  });
+
+  it('a formation that stands a few ticks shows nothing; the same troops forming again keep its band and glyph', () => {
+    const wall = (tick: number, e: 'formed' | 'unformed'): SimEvent => ({ tick, e, side: 0, kind: 'shieldWall', ids: [1, 2] }) as SimEvent;
+    // a blink of 150 ms (a charge's Wedge between two charges does this), then a wall that breaks and forms again
+    // within 200 ms, then a break for good
+    const s = setup({ events: [...SPAWNS, wall(2, 'formed'), wall(5, 'unformed'), wall(20, 'formed'), wall(40, 'unformed'), wall(44, 'formed'), wall(60, 'unformed'), { tick: 120, e: 'queueChanged', side: 0 } as SimEvent] });
+    runTo(s, 19);
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(0);
+    runTo(s, 58);
+    // one band and one glyph for the wall from tick 20 to 60, its short break included
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(1);
+    expect(s.art.effects('fx.formation_band')).toHaveLength(1);
+    runTo(s, 70);
+    frames(s, 40);
+    expect(s.view.layers.bars.children.some((c) => c.label === 'fx.formation_glyph' && !c.destroyed)).toBe(false);
     s.view.destroy();
   });
 

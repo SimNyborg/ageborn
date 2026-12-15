@@ -213,6 +213,8 @@ export function validateFeelConfig(c: RenderFeelConfig): string[] {
     nonNeg(sig.chargeLeanDeg, 'tuning.signatures.chargeLeanDeg');
     nonNeg(sig.lockRippleMs, 'tuning.signatures.lockRippleMs');
     nonNeg(sig.glanceShudder?.gapMs, 'tuning.signatures.glanceShudder.gapMs');
+    nonNeg(sig.formationShow?.afterMs, 'tuning.signatures.formationShow.afterMs');
+    nonNeg(sig.formationShow?.lingerMs, 'tuning.signatures.formationShow.lingerMs');
     if (sig.weave && !(sig.weave.ms > 0 && sig.weave.ms <= 400)) out.push('tuning.signatures.weave.ms must be in (0, 400] (A18.17.1: a tell of at most about 400 ms)');
     if (sig.trailEveryMs !== undefined && !(sig.trailEveryMs >= 60)) out.push('tuning.signatures.trailEveryMs must be at least 60');
   }

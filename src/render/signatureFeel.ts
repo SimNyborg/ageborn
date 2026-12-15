@@ -72,6 +72,12 @@ export interface SignatureTuning {
    * most once per `gapMs` per legionary (a volley would make it tremble). Off: the glance effect alone.
    */
   glanceShudder: { on: boolean; gapMs: number };
+  /**
+   * A formation's band and glyph show once it has stood `afterMs` (a charge's Wedge can form for a few ticks between
+   * two charges: its glyph would blink), and stay `lingerMs` after it ends, for the same troops forming it again (game
+   * ms).
+   */
+  formationShow: { afterMs: number; lingerMs: number };
   /** A War Cry's allies flash once in this colour and length. */
   warCryFlash: { color: number; ms: number };
   /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
@@ -94,6 +100,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   chargeLeanDeg: 7,
   lockRippleMs: 40,
   glanceShudder: { on: true, gapMs: 260 },
+  formationShow: { afterMs: 250, lingerMs: 300 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
 };
@@ -175,6 +182,8 @@ export interface SigSwing {
 
 /** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
 const SWING_SLACK_TICKS = 1;
+/** The same troops forming a formation again within this many ticks of its end do not lock again (300 ms). */
+export const RELOCK_TICKS = 6;
 
 export class SignatureState {
   /** Momentum troops charging now (A18.17.3), with the tick the charge began. */
@@ -195,6 +204,8 @@ export class SignatureState {
   readonly shellGlanced = new Map<number, number>();
   private readonly swings = new Map<number, SigSwing>();
   private readonly memberOf = new Map<number, SigFormation>();
+  /** Formations that ended lately (the same troops forming again within a moment do not lock again). */
+  private ended: { side: Side; kind: FormationKind; ids: readonly number[]; tick: number }[] = [];
   private indexed = -1;
   private nextKey = 1;
   /** Bumped on every change of formations or charging (the overlay refreshes poses then). */
@@ -241,8 +252,9 @@ export class SignatureState {
 
   /**
    * A formation forms (`formed`). One that forms again with a changed membership (a troop joined it, or two groups
-   * merged) keeps the key of the one it overlaps, so its band and glyph stay on screen; `fresh` is false then, and only
-   * a fresh formation locks (the mapper's dust and clack).
+   * merged) keeps the key of the one it overlaps, so its band and glyph stay on screen; `fresh` is false then, and also
+   * when the same troops formed it until a moment ago ({@link RELOCK_TICKS}): only a fresh formation locks (the
+   * mapper's dust and clack).
    */
   formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): { f: SigFormation; fresh: boolean } {
     let keep: SigFormation | null = null;
@@ -256,9 +268,11 @@ export class SignatureState {
       keep.ids = [...ids];
       return { f: keep, fresh: false };
     }
+    this.ended = this.ended.filter((e) => tick - e.tick <= RELOCK_TICKS);
+    const again = this.ended.some((e) => e.side === side && e.kind === kind && e.ids.some((x) => ids.includes(x)));
     const f: SigFormation = { key: this.nextKey++, side, kind, ids: [...ids], tick };
     this.formations.set(f.key, f);
-    return { f, fresh: true };
+    return { f, fresh: !again };
   }
 
   /**
@@ -266,7 +280,7 @@ export class SignatureState {
    * left with fewer than two troops ends (a formation the sim dissolves lists all its members; a Phalanx's front
    * shield, listed in `formed` though it is not a member, is then the one left over).
    */
-  unformed(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
+  unformed(side: Side, kind: FormationKind, ids: readonly number[], tick = 0): SigFormation[] {
     const gone: SigFormation[] = [];
     let changed = false;
     for (const f of this.formations.values()) {
@@ -274,10 +288,12 @@ export class SignatureState {
       const left = f.ids.filter((x) => !ids.includes(x));
       if (left.length === f.ids.length) continue;
       changed = true;
+      const had = f.ids;
       f.ids = left;
       if (left.length < 2) {
         this.formations.delete(f.key);
         gone.push(f);
+        if (this.ended.length < 64) this.ended.push({ side, kind, ids: had, tick });
       }
     }
     if (changed) this.version++;
@@ -388,6 +404,12 @@ interface Shown {
   band: EffectView;
   glyph: EffectView;
   leaving: boolean;
+  /** The formation it shows: its side, kind and troops (a lingering one is taken over by the same troops forming again). */
+  side: Side;
+  kind: FormationKind;
+  ids: readonly number[];
+  /** The game ms its formation ended (it lingers), or null while it stands. */
+  endedAt: number | null;
 }
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
@@ -724,11 +746,12 @@ export class SignatureOverlay {
   // -- formations: one band under the members and one glyph over the front member (A18.17.5)
 
   private updateFormations(gameDt: number): void {
-    const scale = Math.max(0.0001, this.host.scale());
-    const reduce = this.host.motion().reduce;
+    const show = this.tuning.formationShow;
+    const tick = this.host.tick();
     for (const f of this.state.formations.values()) {
       const members = f.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
-      let s = this.shown.get(f.key);
+      // a band and glyph still lingering over these troops takes the formation over (no pop out and in)
+      let s = this.shown.get(f.key) ?? this.adopt(f);
       // a testudo group shows its shell's glyph and band only while it closes or stands closed (item 45 4.1)
       const shut = f.kind !== 'testudo' || members.some((m) => this.closedShell(m.id));
       if (members.length === 0 || !shut) {
@@ -739,52 +762,78 @@ export class SignatureOverlay {
         }
         continue;
       }
-      let lo = Infinity;
-      let hi = -Infinity;
-      let ySum = 0;
-      for (const m of members) {
-        lo = Math.min(lo, m.drawX - m.sizeLu * 0.6);
-        hi = Math.max(hi, m.drawX + m.sizeLu * 0.6);
-        ySum += m.y;
-      }
-      const mid = (lo + hi) / 2;
-      if (!this.host.near(mid)) {
-        if (s) {
-          s.band.root.visible = false;
-          s.glyph.root.visible = false;
-        }
-        continue;
-      }
-      if (!s) {
-        const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
-        const band = this.host.art.createEffect('fx.formation_band', o);
-        const glyph = this.host.art.createEffect('fx.formation_glyph', o);
-        this.host.layers.ground.addChildAt(band.root, 0);
-        this.host.layers.bars.addChild(glyph.root);
-        band.playAt({ x: 0, y: 0 }, o);
-        glyph.playAt({ x: 0, y: 0 }, o);
-        s = { band, glyph, leaving: false };
-        this.shown.set(f.key, s);
-      }
-      s.band.root.visible = true;
-      s.glyph.root.visible = true;
-      // the band lies on the ground under the members' rows (its sprite is 100 lu long)
-      s.band.root.position.set(mid, ySum / members.length + 1.5);
-      s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
-      s.band.update(gameDt);
-      // the glyph floats over the front member (a shell's over the middle of the squad), above its bar, at a constant
-      // size on screen
-      const front = members[0] as SigUnit;
-      s.glyph.root.position.set(f.kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
-      s.glyph.root.scale.set(this.tuning.glyphPx / 17.2 / scale);
-      s.glyph.update(gameDt);
+      // a new formation shows once it has stood a moment (a testudo group formed long before its shell closes), and
+      // only when it is in or near the view
+      if (!s && ((tick - f.tick) * 50 < show.afterMs || !members.some((m) => this.host.near(m.drawX)))) continue;
+      if (!s) s = this.showFormation(f);
+      s.ids = f.ids;
+      s.endedAt = null;
+      this.placeFormation(s, members, f.kind, gameDt);
     }
     for (const [key, s] of this.shown) {
       if (this.state.formations.has(key)) continue;
+      // ended: it lingers a moment over whatever is left of its troops, then exits
+      s.endedAt ??= this.clockMs;
+      const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
+      if (this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
+        this.placeFormation(s, members, s.kind, gameDt);
+        continue;
+      }
       this.shown.delete(key);
       this.retire(s.band);
       this.retire(s.glyph);
     }
+  }
+
+  /** A lingering band and glyph of the same side and kind over any of these troops, moved to this formation's key. */
+  private adopt(f: SigFormation): Shown | undefined {
+    for (const [key, s] of this.shown) {
+      if (s.endedAt === null || s.side !== f.side || s.kind !== f.kind || !s.ids.some((id) => f.ids.includes(id))) continue;
+      this.shown.delete(key);
+      this.shown.set(f.key, s);
+      return s;
+    }
+    return undefined;
+  }
+
+  private showFormation(f: SigFormation): Shown {
+    const reduce = this.host.motion().reduce;
+    const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
+    const band = this.host.art.createEffect('fx.formation_band', o);
+    const glyph = this.host.art.createEffect('fx.formation_glyph', o);
+    this.host.layers.ground.addChildAt(band.root, 0);
+    this.host.layers.bars.addChild(glyph.root);
+    band.playAt({ x: 0, y: 0 }, o);
+    glyph.playAt({ x: 0, y: 0 }, o);
+    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null };
+    this.shown.set(f.key, s);
+    return s;
+  }
+
+  /** One band under the members and one glyph over the front member (a shell's over its middle), at a constant size. */
+  private placeFormation(s: Shown, members: readonly SigUnit[], kind: FormationKind, gameDt: number): void {
+    const scale = Math.max(0.0001, this.host.scale());
+    let lo = Infinity;
+    let hi = -Infinity;
+    let ySum = 0;
+    for (const m of members) {
+      lo = Math.min(lo, m.drawX - m.sizeLu * 0.6);
+      hi = Math.max(hi, m.drawX + m.sizeLu * 0.6);
+      ySum += m.y;
+    }
+    const mid = (lo + hi) / 2;
+    const on = this.host.near(mid);
+    s.band.root.visible = on;
+    s.glyph.root.visible = on;
+    if (!on) return;
+    // the band lies on the ground under the members' rows (its sprite is 100 lu long)
+    s.band.root.position.set(mid, ySum / members.length + 1.5);
+    s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+    s.band.update(gameDt);
+    const front = members[0] as SigUnit;
+    s.glyph.root.position.set(kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
+    s.glyph.root.scale.set(this.tuning.glyphPx / 17.2 / scale);
+    s.glyph.update(gameDt);
   }
 
   private closedShell(id: number): boolean {

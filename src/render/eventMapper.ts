@@ -1244,7 +1244,7 @@ export class EventMapper {
         return;
       }
       case 'unformed':
-        this.sig.unformed(ev.side, ev.kind, ev.ids);
+        this.sig.unformed(ev.side, ev.kind, ev.ids, ev.tick);
         return;
       case 'glanced':
         this.sigGlance(ev, unit, out);

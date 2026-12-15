@@ -330,6 +330,18 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 17]]);
   });
 
+  it('the same troops forming again a moment after the formation broke do not lock again; later they do', () => {
+    const m = mapper();
+    run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T)], T);
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 10)], T + 10);
+    const soon = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 14)], T + 14);
+    expect(sounds(soon)).not.toContain('stance_hold');
+    expect(m.sig.formations.size).toBe(1);
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 20)], T + 20);
+    const later = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 60)], T + 60);
+    expect(sounds(later)).toContain('stance_hold');
+  });
+
   it('a troop that leaves a formation leaves it alone; the formation ends when fewer than two are left', () => {
     const m = mapper();
     run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })]);
