@@ -459,7 +459,7 @@ The palette moves from the cartoon purple-navy to a neutral dark slate with warm
 
 | Group | Tokens | Always paired with |
 |---|---|---|
-| Rarity | Common `#B8C0CC`, Rare `#22B8CF`, Epic `#A855F7` (text variant `#B77BF9`), Legendary `#F5B82E` | a gem shape (3.5) and a label in detail views |
+| Rarity | Common `#B8C0CC`, Rare `#22B8CF`, Epic `#B066D9` (text variant `#D08CE0`; our own amethyst since item 55, replacing a framework purple), Legendary `#F5B82E` | a gem shape (3.5) and a label in detail views |
 | Team | me `#2F7DF6` (text variant `#5B9BFF`), foe `#F28A1E`; colourblind presets unchanged | side position, "YOU"/"AI" labels, the A11 redundant cues |
 | Capsule tier | Clay `#9C6B4A` (text `#C08A62`), Bronze `#C27C3A`, Silver `#C9D1DC`, Jade `#2FBF71`, Gold `#EFE0B0`, Platinum `#C4F2EA`, Aeon `#5D3DFF`, each with a 1.5 px parchment outline | the lit ring count (1-5), the summit gems (0-2), the Legendary crests (0-3) and the tier name |
 | Class | the Okabe-Ito based disc colours of `ClassIcon` | the glyph shape and the class word |
@@ -489,7 +489,7 @@ So Jade never sits next to a green button (capsule tiles carry gold Open, never 
 | white on destructive face | 5.11 | 4.5 | pass |
 | gold / green / destructive face vs surface-1 | 8.98 / 7.31 / 3.23 | 3.0 | pass |
 | secondary face vs surface-1 | 2.13 | 3.0 | fails alone, so secondary buttons always carry the `--ui-edge` border (3.71) |
-| Rarity on surface-1: Common / Rare / Epic / Epic text / Legendary | 9.00 / 6.94 / 4.17 / 5.67 / 9.26 | 3.0 (graphics), 4.5 (text) | pass; Epic text uses `#B77BF9` |
+| Rarity on surface-1: Common / Rare / Epic / Epic text / Legendary | 9.00 / 6.94 / 4.52 / 6.69 / 9.26 | 3.0 (graphics), 4.5 (text) | pass; Epic text uses `#D08CE0` (4.63 even on surface-3) |
 | Team me / me text / foe on surface-1 | 4.23 / 5.96 / 6.63 | 3.0 / 4.5 | pass; "me" text uses `#5B9BFF` |
 | Clay tier / Clay text on surface-1 | 3.63 / 5.55 | 3.0 / 4.5 | pass with the text variant |
 | good / warn / bad text on surface-1 | 8.55 / 8.09 / 6.48 | 4.5 | pass |

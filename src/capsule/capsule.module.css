@@ -26,7 +26,7 @@
 }
 
 .panel {
-  background: linear-gradient(180deg, rgba(38, 30, 58, 0.92), rgba(20, 16, 32, 0.92));
+  background: linear-gradient(180deg, rgba(37, 44, 57, 0.94), rgba(20, 24, 31, 0.94));
   border: 2px solid #7a5f18;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   border-radius: 14px;
@@ -325,7 +325,7 @@
   margin: 0;
   padding: 7px 14px;
   border-radius: 10px;
-  background: rgba(16, 12, 26, 0.72);
+  background: rgba(10, 13, 18, 0.72);
   border: 1px solid rgba(242, 193, 78, 0.35);
   font-size: clamp(11px, 1.35vw, 14px);
   font-weight: 600;
@@ -630,7 +630,7 @@
 
 .badgeCount {
   composes: badge;
-  background: #1b1a2e;
+  background: #151a22;
   border-color: var(--rarity);
   transform: none;
   animation: none;
@@ -1039,7 +1039,7 @@
   transform: translate(-50%, 0);
   padding: 10px 34px 12px;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(20, 16, 34, 0.92), rgba(12, 9, 22, 0.92));
+  background: linear-gradient(180deg, rgba(20, 24, 31, 0.94), rgba(12, 15, 20, 0.94));
   border: 2px solid rgba(244, 236, 216, 0.75);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 34px color-mix(in srgb, var(--tier) 70%, transparent), inset 0 -3px 0 var(--tier);
   pointer-events: none;

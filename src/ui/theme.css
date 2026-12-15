@@ -75,8 +75,11 @@
   /* ---- Reserved colours (A10, A11): meaning only, never a button ------------------------- */
   --ui-common: #b8c0cc;
   --ui-rare: #22b8cf;
-  --ui-epic: #a855f7;
-  --ui-epic-text: #b77bf9;
+  /* Epic: our own amethyst (item 55, T-U2), not a framework purple. 4.52:1 on surface-1, 3.13 on surface-3
+     (graphics); the text variant 6.69 / 5.68 / 4.63 on surfaces 1-3; ΔE2000 18 from Aeon (12.5 from its drum
+     highlight), 24 from team blue. */
+  --ui-epic: #b066d9;
+  --ui-epic-text: #d08ce0;
   --ui-legendary: #f5b82e;
   --ui-team-me: #2f7df6;
   --ui-team-me-text: #5b9bff;
@@ -241,7 +244,7 @@
   --ui-blue-lo: #1f5fd6;
   --ui-violet: var(--ui-epic);
   --ui-violet-hi: var(--ui-epic-text);
-  --ui-violet-lo: #6232d6;
+  --ui-violet-lo: #743894;
   --ui-radius: var(--ui-r-lg);
   --ui-radius-sm: var(--ui-r-md);
   --ui-gap: clamp(8px, 1.3vw, 16px);
@@ -1317,7 +1320,7 @@ button.ui-chip {
   color: var(--ui-team-me-text);
 }
 .ui-pill--violet {
-  border-color: rgba(183, 123, 249, 0.6);
+  border-color: rgba(208, 140, 224, 0.6);
   color: var(--ui-epic-text);
 }
 .ui-pill__icon {
@@ -2642,14 +2645,14 @@ button.ui-chip {
   inset: 0;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 3px 0 rgba(27, 19, 48, 0.55));
+  filter: drop-shadow(0 3px 0 rgba(10, 13, 18, 0.55));
 }
 .ui-art.is-silhouette .ui-art__img,
 .ui-art.is-silhouette .ui-art__fallback {
   filter: brightness(0) opacity(0.6);
 }
 .ui-art.is-silhouette {
-  background: radial-gradient(circle at 50% 38%, #9d99c4, #6a6590 60%, #4a4570 100%);
+  background: radial-gradient(circle at 50% 38%, #9aa3b5, #687387 60%, #444e60 100%);
 }
 
 .ui-foil {
@@ -2696,7 +2699,7 @@ button.ui-chip {
   border: 3px solid var(--ui-ink);
   border-radius: 18px;
   box-shadow: 0 0 0 3px var(--frame, #f2c14e), 0 4px 0 3px var(--ui-ink);
-  background: #2b2754;
+  background: var(--ui-surface-2);
 }
 .ui-avatar svg,
 .ui-general svg {
@@ -2875,7 +2878,7 @@ button.ui-chip {
   gap: 24px;
   padding: 24px;
   text-align: center;
-  background: radial-gradient(circle at 50% 40%, #2b2754, #120f26);
+  background: radial-gradient(circle at 50% 40%, var(--ui-surface-2), #0b0e13);
 }
 @media (orientation: portrait) and (max-width: 900px) {
   .ui-rotate {
