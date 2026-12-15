@@ -9,10 +9,10 @@
 ## State (read this first after a restart)
 
 - **Status:** every item of the brief installed and committed: milestone 1 (3d41b03, sent to the reviewer), the
-  roll-out (bd56e0a), the forts' game-scale pass (2db0c40) and the four other scenes' second pass (9546867, c410b12,
-  2bbff6a). The evidence (before 19bc466 vs after c410b12 / 2bbff6a) and the scores are below. Open: the two
-  shared-tool diffs (next point); with them, the six skins' collapse kits (five: Midnight Neon's kit cannot
-  re-render, see the skins) and the one thumbnail atlas rebuild.
+  roll-out (bd56e0a), the forts' game-scale pass (2db0c40), the four other scenes' second pass (9546867, c410b12,
+  2bbff6a) and the Basalt Moon's mesas (a866e59). The evidence (before 19bc466 vs after c410b12 / a866e59) and the
+  scores are below. Open: the two shared-tool diffs (next point); with them, the skins' collapse kits (five: Midnight
+  Neon's kit cannot re-render, see the skins) and the one thumbnail atlas rebuild.
 - **Scripts:** `art/blender/world/kit_wd.py` (wave D's helpers), `base_future.py`, `base_cosmic.py`,
   `turrets_future.py` (`hover_pad_wd`), `turrets_cosmic.py` (`pad_wd`), `forts_future.py`, `forts_cosmic.py`,
   `base_skins_future.py`, `base_skins_cosmic.py`, `scenes/future.py` (Spire City re-composed), `scenes/cosmic.py`
@@ -165,8 +165,10 @@ The same approach item by item (each design note sits above its build). What dif
 - **The Future forts:** the Sentry and Skyguard Pylons and the Mech Bay lose their mint light strips for light-split
   ceramic, charcoal rails and one lamp where the code's light glows; the Clone Bay keeps its clone vats lit (the camp's
   one light) behind a dark-glass window, a taller team band (the clone tank in front of it cost a point of team share);
-  the Grav Mire's well is a dark recess with a mint ring at the armed frame only, pale fins, and a team ring on the
-  foot's top (inside the foot: a bigger pennant grew the sheet 12%).
+  the Grav Mire's well is a dark recess with a mint ring at the armed frame only, pale fins that stand when it is
+  armed (a ring of pale teeth: the sign by shape), and its team in a lower, longer pennant with a team-dark tip (the
+  armed frame lost team share to the dark recess; a team ring round the well stretched every team frame's trimmed box
+  and grew the sheet 17-40%, a bigger pennant 12%).
 - **The Star Ark** (`base_cosmic.py`): the twenty small glowing viewports that read as rows of beads are two window
   strips on the team bands' left (dark glass in star-white frames with mullions, one pane of each lit in the age's
   mint white) and one round port on the armour band between them (round ports in pairs read as eyes: run r5); the
@@ -187,8 +189,9 @@ The same approach item by item (each design note sits above its build). What dif
   thin star-white coping (the forts' game-scale pass below: flat cap blocks on the plates read as white mushroom caps).
 - **The Cosmic forts:** the Ion Spire's lilac crystal emitter is a faceted void-glass emitter under a star collar; the
   Warp Barracks' lamps are small and on the pylons; the Star Bulwark's plates take the light split and lose the mint
-  seams; the Void Mine and the Stardust Snare keep their event glow for the sprung frame only and carry a team ring
-  on the plate (inside it, so the sheets do not grow).
+  seams; the Void Mine (a dark sea mine with five pale studs: its horns read by shape) and the Stardust Snare (pale
+  petals that open when armed) keep their event glow for the armed and sprung frames only, and carry their team, like
+  the Grav Mire, in a lower pennant inside the box their team parts already span (the traps' sheets have no room).
 
 ### The forts' game-scale pass (after the roll-out)
 
@@ -249,8 +252,8 @@ plate, the traps' signs):
   guideway's glow strip, the kiosks' and the ring crowns' glowing bands dark; Terraformed Gardens' and Ringed Giant's
   near banks broad swells at uneven spacing with a dip in place of fifteen equal lumps in a row; Nebula Shipyard's
   deck edge dark (it glowed).
-- **A second pass on all four** (runs `sc5` to `sc8`; boards `S/world-d/boards/sc/sc5_skyway.png`,
-  `sc6_ringed.png`): Skyway Metropolis's twelve main towers stood in an even row 140-150 lu apart, seven of them with
+- **A second pass on all four** (runs `sc5` to `sc8`; boards `S/world-d/boards/sc/sc5_skyway.png`, `sc6_ringed.png`,
+  `sc7_gardens.png`, `sc8_shipyard.png`): Skyway Metropolis's twelve main towers stood in an even row 140-150 lu apart, seven of them with
   a mint or magenta sign; they now stand in clusters of two and three with open sky between them, a lone tower and a
   tall landmark off-centre, at uneven depths, with skyways inside the clusters only and three signs in the age's mint
   (far strip 37.4 KB of 38). Ringed Giant's far strip had three identical winged solar masts: one stays, beside a low
@@ -265,7 +268,8 @@ plate, the traps' signs):
 
 Each skin takes the age bases' light structure (`look_world.opt_in`, highlight 1.6, the bases' stronger lit top and
 core shadow; the large surfaces take no material kind: at 1.025 px per lu drawn 1.79x a breakup turns to grain) and
-one targeted fix (look-dev run `r4`):
+one targeted fix (look-dev run `r4`; the Solar Sail Ark from `r9`; KB of the installed 1x / HD sheets, all six under the
+skins' 100 KB):
 
 | Skin | Fix | Rest flat / micro / edge / highlight (shipped) | 1x / HD KB |
 |---|---|---|---|
@@ -274,7 +278,7 @@ one targeted fix (look-dev run `r4`):
 | Bio-Dome Arcology | the light structure only (it was already the most detailed skin) | 0.170 / 4.13 / 0.585 / 0.038 (0.184 / 4.21 / 0.497 / 0.015) | 72.3 / 197.4 |
 | Nebula Ark | four large ports (flat discs in star-white bezels) in place of ten small ones that read as a row of beads | 0.342 / 2.80 / 0.403 / 0.025 (0.378 / 2.71 / 0.362 / 0.017) | 76.6 / 191.7 |
 | Asteroid Citadel | five broad merlons with lit caps in place of nine small ones (beads); the facade's and the gatehouse's team a little larger (the skins' contract: see the Star Ark) | 0.357 / 2.69 / 0.350 / 0.015 (0.430 / 2.46 / 0.310 / 0.006) | 65.8 / 162.2 |
-| Solar Sail Ark | four large ports on the lower band and three smaller on the team band in place of rows of small ones; the mint strips dark vents | in look-dev (`r7`) | |
+| Solar Sail Ark | four large ports on the lower band and three smaller on the team band in place of rows of small ones; the mint strips dark vents; the engine ring and the ramp rails metal (they glowed mint) | 0.335 / 2.74 / 0.408 / 0.029 (0.384 / 2.63 / 0.361 / 0.012) | 93.5 / 240.4 |
 
 The skins' contract (`cosmetics.bases.test.ts`) ties the skin models to their age's standard base: footprint and
 height band within 5%, and the body team share at crumble 0 and 3 at least the base's minus 3 points. Both bases moved
@@ -311,11 +315,15 @@ batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, thr
 - `tools/art/scenarios/wd-world-screens.json`: 16 screens: Customize's Bases page for each age and each of the six
   skins equipped, phone and desktop.
 - Captures, before 19bc466 vs after: `S/world-d/cap_fin/` (the 24 battle scenarios) and `S/world-d/scr_fin/` (the 16
-  screens), after = c410b12 (every item of the wave as committed; the battles' backdrops are the age's scene the game
-  picks for the seed); `S/world-d/cap_sc/` (the 12 scene runs), after = 2bbff6a (the four other scenes' second pass).
-  Pair boards (before beside after, every frame) in `S/world-d/boards/fin/`.
+  screens), after = c410b12 (every turret, fort, base and skin as committed; the battles' backdrops are the scene the
+  game picks for the seed, so the Cosmic battles show the Basalt Moon before its mesa fix); `S/world-d/cap_sc/` (the
+  12 scene runs), after = a866e59 (the four other scenes' second pass and the Basalt Moon's mesas). Pair boards
+  (before beside after, every frame) in `S/world-d/boards/fin/`; review crops (one frame per scenario, before over
+  after) in `S/world-d/boards/g2/rv_*.png`.
 - Game-scale boards (no game, the sheets as the GPU draws them): `S/world-d/boards/` (`m1*`, `r2_*` to `r8_*`,
-  `now_*`), the scenes composed from their strips: `S/world-d/boards/sc/`.
+  `now_*`); the forts at x3 before and after the game-scale pass, the traps by stage and both bases with their
+  starters: `S/world-d/boards/g2/` (`fut_forts_x3_*`, `cos_forts_x3_*`, `f1_*` to `f4_*`, `traps_x3_grid.png`,
+  `base_fu.png`, `base_co.png`); the scenes composed from their strips: `S/world-d/boards/sc/`.
 
 ## Milestones and commits
 
@@ -327,6 +335,7 @@ batch), the same seeds, phone (844 x 390) and desktop (1280 x 720) at DPR 2, thr
 | Roll-out | bd56e0a | the Star Ark, the traps, the six skins, the six scenes, the HD sheet table |
 | Forts at game scale | 2db0c40 | the Void Rampart's crowns, the Mech Bay's vault and crane, the Skyguard's dish |
 | Scenes, second pass | 9546867, c410b12, 2bbff6a | Skyway Metropolis, Ringed Giant, Terraformed Gardens, Nebula Shipyard (T-R3) |
+| The Basalt Moon's mesas | a866e59 | they read as ribbed tanks in the evidence; now tapered buttes |
 | Report | this commit | the evidence and the scores |
 
 Every commit ran `tests/integrity` and `src/visuals/test` (62 files), `npm run typecheck` and `npm run lint`, all
@@ -334,11 +343,12 @@ green, through `S/bin/heavy.sh WORLD-D`.
 
 ## Scores (rubric 1-5: SS, MAT, SHD, OUT, READ, MOT)
 
-Before = 19bc466, after = this branch, by my count. Each item scored at game scale on its board (the item on its
-mount, base or ground at the game's px per lu, x2 crops, every crumble stage) and checked in battle and on Customize,
-phone and desktop (the captures above). MOT is unchanged where the item's motion did not change (the turrets' clips,
-the bases' and skins' crumble); a fort's MOT rises where its stages now break more clearly. The AI-tells column is the
-item's pass on T-R5 (decorative glow) and the stock sci-fi look after the wave.
+Before = 19bc466, after = this branch, by my count (`S/world-d/tools/scores.py` prints the table and the means).
+Each item scored at game scale on its board (the item on its mount, base or ground at the game's px per lu, x2 and x3
+crops, every crumble stage: `S/world-d/boards/`) and checked in battle and on Customize, phone and desktop (the
+captures in "Evidence": `S/world-d/boards/fin/`, crops in `S/world-d/boards/g2/rv_*.png`). MOT is unchanged where the
+item's motion did not change (the turrets' clips, the bases' and skins' crumble, the forts' stages). The AI-tells
+column is the item's pass on T-R5 (decorative glow) and the stock sci-fi look after the wave.
 
 | Group | Item | Before: SS MAT SHD OUT READ MOT (mean) | After (mean) | AI tells (after) | Note |
 |---|---|---|---|---|---|
@@ -354,15 +364,15 @@ item's pass on T-R5 (decorative glow) and the stock sci-fi look after the wave.
 | Fort | Sentry Pylon | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the mint strips gone; one lamp |  |
 | Fort | Clone Bay | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.5 3.0 (3.35) | pass: the clone vats are the camp's one light, behind glass |  |
 | Fort | Grav Mire | 2.7 2.5 2.6 3.0 2.8 3.0 (2.77) | 3.3 3.3 3.3 3.3 3.3 3.0 (3.25) | pass: the well's glow at the armed frame only | trap |
-| Fort | Skyguard Pylon | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the mint strips gone; one lamp |  |
-| Fort | Mech Bay | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: one lamp |  |
+| Fort | Skyguard Pylon | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.5 3.4 3.4 3.4 3.5 3.0 (3.37) | pass: the mint strips gone; one lamp | the radar dish turned to the sky (it read as a lump) |
+| Fort | Mech Bay | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.5 3.4 3.4 3.4 3.5 3.0 (3.37) | pass: one lamp | a barrel vault and a jib crane (it read as a flat-iron) |
 | Turret | Ion Turret | 3.1 2.8 2.8 3.3 3.1 3.4 (3.08) | 3.5 3.5 3.5 3.5 3.5 3.4 (3.48) | pass: the running lights gone; the coils cel; one tip lamp | starter |
 | Turret | Starburst Gun | 3.1 2.8 2.8 3.3 3.1 3.4 (3.08) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the cores glow on the shot only | starter |
 | Turret | Starfall Battery | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the shard cel, its studs dark |  |
 | Turret | Tachyon Lance | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the mint rails star-white edges |  |
 | Turret | Shard Spitter | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the crystals cel (the charge glows on the shot) |  |
 | Turret | Event Horizon | 3.0 2.7 2.8 3.2 3.0 3.4 (3.02) | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) | pass: the rim cel; the pulse on the shot only |  |
-| Fort | Void Rampart | 2.8 2.5 2.6 3.1 2.9 3.0 (2.82) | 3.4 3.4 3.4 3.4 3.5 3.1 (3.37) | pass: armour plates in place of the stock purple crystal monoliths; no seams or cores glow | starter wall |
+| Fort | Void Rampart | 2.8 2.5 2.6 3.1 2.9 3.0 (2.82) | 3.5 3.4 3.4 3.4 3.5 3.1 (3.38) | pass: armour plates under sloped copings in place of the stock purple crystal monoliths; no seams or cores glow | starter wall |
 | Fort | Ion Spire | 2.9 2.6 2.7 3.1 3.0 3.0 (2.88) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the lilac crystal a void-glass emitter, its eye the one light |  |
 | Fort | Warp Barracks | 2.9 2.7 2.8 3.1 3.0 3.0 (2.92) | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) | pass: the portal is the fiction's light; the pylon lamps small |  |
 | Fort | Void Mine | 2.7 2.5 2.6 3.0 2.8 3.0 (2.77) | 3.3 3.3 3.3 3.3 3.3 3.0 (3.25) | pass: the core glows armed and sprung only | trap |
@@ -375,23 +385,35 @@ item's pass on T-R5 (decorative glow) and the stock sci-fi look after the wave.
 | Base skin | Asteroid Citadel | 3.1 2.8 2.8 3.4 3.1 3.4 (3.10) | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) | partial: the floating beam is its fiction; the beaded merlons are five |  |
 | Base skin | Solar Sail Ark | 3.2 2.9 2.9 3.4 3.1 3.5 (3.17) | 3.5 3.4 3.5 3.5 3.4 3.5 (3.47) | pass: the mint strips are vents; the port rows fewer and larger |  |
 | Scene | Future classic (Spire City) | 2.9 2.9 2.8 3.2 2.8 3.2 (2.97) | 3.4 3.3 3.4 3.4 3.5 3.2 (3.37) | pass: no glowing seams; depth bands; off-centre arch; the city a value step under the robots |  |
-| Scene | Cosmic classic (Basalt Moon) | 2.8 2.8 2.8 3.2 2.9 3.4 (2.98) | 3.4 3.3 3.4 3.4 3.4 3.5 (3.40) | pass: its own landscape in place of the crystal field; vapour plumes, not light |  |
-| Scene | Skyway Metropolis | 3.1 3.0 3.0 3.3 3.0 3.4 (3.13) | 3.3 3.2 3.2 3.3 3.2 3.4 (3.27) | pass: the glow strips and rings dark; varied planters | T-R3 pass |
-| Scene | Terraformed Gardens | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) | pass | the lump row broken |
-| Scene | Ringed Giant | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) | pass | the lump row broken |
+| Scene | Cosmic classic (Basalt Moon) | 2.8 2.8 2.8 3.2 2.9 3.4 (2.98) | 3.5 3.3 3.4 3.4 3.5 3.5 (3.43) | pass: its own landscape in place of the crystal field; vapour plumes, not light | the mesas taper like buttes (a866e59: they read as tanks) |
+| Scene | Skyway Metropolis | 3.1 3.0 3.0 3.3 3.0 3.4 (3.13) | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) | pass: the glow strips and rings dark; three mint signs in place of seven in two colours | T-R3 pass; the towers in clusters |
+| Scene | Terraformed Gardens | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.4 3.2 3.3 3.3 3.4 3.4 (3.33) | pass | the lump row broken; a terrace garden and cypresses among the repeats |
+| Scene | Ringed Giant | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.5 3.2 3.3 3.3 3.4 3.4 (3.35) | pass | the lump row broken; no array twice |
 | Scene | Nebula Shipyard | 3.3 3.2 3.2 3.3 3.3 3.4 (3.28) | 3.3 3.2 3.3 3.3 3.3 3.4 (3.30) | pass | the deck's glow strip dark |
 
-**The wave by my count: 3.02 -> 3.40 over 38 items; Base 2.92 -> 3.47, Turret 3.04 -> 3.48, Fort 2.86 -> 3.32, Base skin 3.17 -> 3.46, Scene 3.16 -> 3.33.** Column means after: SS 3.44, MAT 3.38, SHD 3.44, OUT 3.43, READ 3.44, MOT 3.27.
+**The wave by my count: 3.02 -> 3.41 over 38 items; Base 2.92 -> 3.47, Turret 3.04 -> 3.48, Fort 2.86 -> 3.33, Base skin 3.17 -> 3.46, Scene 3.16 -> 3.35.** Column means after: SS 3.46, MAT 3.38, SHD 3.44, OUT 3.43, READ 3.46, MOT 3.27.
 
-**Against the gate** (no item under 3 in SS to READ; the wave mean 3.5; bases and starters 3.8 in spirit): by my
-count no item is under 3, but the wave sits at 3.40, the bases at 3.47 and the starters at 3.43-3.53. What holds it:
+**Against the gate (audit 7.4), by my count:**
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest is 3.2: MAT on the four other scenes).
+- The wave's mean at least 3.5: **not met: 3.41**, 3.5 item-mean points short over 38 items.
+- The bases and the starters held to 3.8 in spirit: the Spire 3.50 (art columns 3.56), the Star Ark 3.45 (3.50); the
+  Pulse Laser 3.53, the Arc Coil 3.52, the Ion Turret 3.48, the Starburst Gun 3.47; the Hardlight Barrier 3.40, the
+  Void Rampart 3.38. Every item is better than live and none keeps a stock look or decorative glow, but none reaches
+  3.8.
 
-- *The forts* (3.32): 60-110 px at game scale, simple turned forms, and the fort sheets' own line (`fort_toon`: a
-  thick grey line round the white parts) which no item script controls. Lever: a second pass of secondary shapes
-  that read at 50 px (pale chevrons, vents, hatches on the footings), as wave C's forts took weeds and stones.
-- *The scenes* (3.33): the two classics are new compositions; the four others took a light pass only. Lever: their
-  far strips (Skyway Metropolis' even tower grid, Ringed Giant's solar arrays).
-- *MOT* (3.27 across the wave): the turrets' clips and the bases' crumble are held by the contracts.
-- *The bases* (3.47 against 3.8): the Spire and the Star Ark read clean and turned, but large areas stay one material
-  at game scale (the rest flat share 0.33 against the 0.22 floor). Lever: tertiary detail (hatches, vents, panel
-  breakup) inside the calm turret boxes' rules.
+**What holds the wave under 3.5.**
+- *The forts* (12 of 38 items, 3.33; art columns 3.39): at game scale they are 50-110 px, their MOT is the shipped
+  stage set (3.0-3.1), and the traps' sheets have no room (Grav Mire and Void Mine at 1.000 of their pixels; every
+  shape a trap gains must stay inside the box its team parts span). The game-scale pass gave the three forts that still
+  read as shipped a new silhouette; the others read their new shapes at x3 but stay simple turned forms.
+- *MOT across the wave* (3.27): the turrets' clips, the bases' crumble and the forts' stages are the shipped motion
+  (this wave is presentation only and keeps every clip's timing).
+- *The bases* (3.47): the Spire and the Star Ark read clean, turned and lit from one side, but their large ceramic and
+  armour areas stay one material at game scale (the rest flat share 0.33 against the 0.22 floor), and the skins'
+  contract ties their team area and height band.
+- *The scenes* (3.35): the two classics are new compositions; the four others took a T-R3 pass of their repeats.
+
+**What would close it** (outside this brief's contracts; the orchestrator's call): the HD sheets in battle on 2x
+screens (the forts' and turrets' HD sheets are crisper in exactly the small shapes that hold their READ; WORLD-A's and
+WORLD-C's lever 1), a fort hit reaction at runtime (MOT on twelve forts), and a third pass on the bases' tertiary
+detail (hatches, vents, panel breakup inside the calm turret boxes' rule).
