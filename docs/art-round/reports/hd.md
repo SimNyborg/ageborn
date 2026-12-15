@@ -6,18 +6,20 @@
 
 ## State (read this first after a restart)
 
-- **Done:** the pipeline (`render_hd.py`, `look_world.check_hd`, `render_world.install` installs the HD pair with every
-  new render); the HD sheets of all 104 world items (8 bases, 24 base skins, 48 turrets, 24 decorations), proven and
-  installed; the runtime (world atlas holds and landing, turret and base views with the cross-fade and the
-  drop-back, the collapse's mask sheet, the atlas wiring, the memory kind `worldHd`, the governor's room
-  `WORLD_HD_ROOM_BYTES` and `unitSheetBudget`); the tests (`src/visuals/test/worldHd.test.ts`); the before measurements.
-- **Off until the provider opts in:** `AtlasOptions.worldHd` defaults to off. The provider.ts change (pass `worldHd`,
-  plan the unit sheets with `unitSheetBudget`, `sheetPlan().worldHd`, decorations' HD sheets, `openStage` in
-  `showcaseLease`) waits for the orchestrator's yes (asked 21:08, 21:45 and 21:59 UTC); the script is
-  `S/hd/tools/apply_provider.py`, its tests `S/hd/tools/provider-tests.ts.txt`.
-- **Next:** the provider change once approved; the "after" build (`S/hd/bin/build.sh`), memory runs
-  (`S/hd/bin/after-mem.sh` under `e2e_lock.sh`), frame time (`S/hd/bin/ft-run.sh` under `quiet.sh`), captures
-  (`S/hd/bin/captures.sh` under `capture.sh`).
+- **Done and committed on `hd`:** the pipeline (`render_hd.py`, `look_world.check_hd`, `render_world.install` installs
+  the HD pair with every new render); the HD sheets of all 104 world items (8 bases, 24 base skins, 48 turrets,
+  24 decorations), proven and installed; the runtime (world atlas holds and landing, turret and base views with the
+  cross-fade and the drop-back, the collapse's mask sheet, the atlas wiring, the memory kind `worldHd`, the governor's
+  room `WORLD_HD_ROOM_BYTES` and `unitSheetBudget`); the tests (`src/visuals/test/worldHd.test.ts`); the before and
+  after measurements, frame time and captures (section 5).
+- **Waiting for the orchestrator's OK: the provider.ts change**, which turns the tier on (asked 12-08 21:08, 21:45,
+  21:59, 22:51, 23:17 and 12-15 09:10 UTC). `AtlasOptions.worldHd` defaults to off, so until then the game is
+  unchanged. The change (`S/hd/tools/apply_provider.py`, about 40 lines): the atlas tier gets `worldHd` from
+  `wantsWorldHd`; the governor plans the unit sheets with `unitSheetBudget` and re-plans when the world HD sheets held
+  change (`onHdChange`); `sheetPlan()` reports `worldHd`; the decorations' prop sheets are their HD sheets where the
+  tier is on; `showcaseLease` opens a world stage (`openStage`) for its life. Its tests:
+  `S/hd/tools/provider-tests.ts.txt` (to append to `worldHd.test.ts`). The after measurements below ran with it
+  applied in a scratch copy of this tree (`S/hd/check-tree`, built into `S/hd/dist-after`).
 
 ## 1. Measured first (b74a86e, before the tier)
 
@@ -121,6 +123,65 @@ than 140 MB of room under 600 MB.
 - **Menus keep 1x:** the card showcase and the Customize diorama draw on WebGL contexts of their own, which can only
   upload a sheet from its decoded copy; their views (and the capsule show's, whose lease is the same) take no HD hold
   while a `showcaseLease` lives (`WorldAtlas.openStage`).
+
+## 5. The proof
+
+All after runs: `hd` 2918cb9 with the provider change applied in a scratch copy (`S/hd/check-tree`; the build
+`S/hd/dist-after`, `BUILT_FROM` 2918cb9+provider-patch), against the before build of b74a86e (`S/hd/dist-before`).
+
+**Memory, DPR 2, Chromium, under the `e2e` lock** (logs `S/hd/logs/memhd-after-h1-2332.log`,
+`S/hd/logs/mem-after-2341.log`; every run green):
+
+| War | Before, High | After, High (tier on) | World HD at the after peak | Before, Auto (spec) | After, Auto (spec) |
+|---|---|---|---|---|---|
+| G7 mirror war (your side skinned) | 431 MB | 456 MB | 5 sheets held, 37 MB (28 MB drawn) | 439 MB | 433 MB |
+| Test profile, Standard War | 438 MB | 459 MB | 3 held, 19 MB (20 MB drawn) | 456 MB | 467 MB |
+| Customize, then a Standard War | 452 MB | 452 MB | none at the peak (the peak is in Customize) | 452 MB | 464 MB |
+| Onboarding's two battles, then the upgrade stage | passed | passed (no upload from a closed image) | | passed | passed |
+
+- The tier adds 21-25 MB at a war's peak at High, inside the governor's 48 MB room (the unit sheets kept their whole
+  budget), and the highest peak is 467 MB, 133 MB under the 600 MB budget.
+- At Auto, headless Chromium drops to Lite at once, which lets the bases' and turrets' HD sheets go; only the
+  decorations' HD sheets stay (1 MB). The Auto peaks move by -6 to +12 MB between the two builds, the noise of what is
+  loaded at the moment of the peak (the before Auto runs of the same build differ by as much: 439 and 442 MB).
+- The stage test (the forced upgrade's card stage on its own WebGL app after two battles) passed with the tier on: the
+  menu stage drew the 1x sheets.
+
+**Frame time, under `quiet.sh`** (logs `S/hd/logs/ft2.json`, `S/hd/logs/ft.json`):
+
+- In the game at Graphics High (`S/hd/e2e/ft2.mjs`: a Standard War played by the autopilot from a fresh profile,
+  phone 844 x 390 at DPR 2, 30 s warm-up so the HD sheets are in, then CPU 4x and 20 s of frames; the builds
+  alternate, three pairs): before 135.2, 126.0 and 129.2 ms (mean 130.1, median 133.3); after 132.0, 125.5 and
+  133.4 ms (mean 130.3, median 133.3). Every after run drew the Stone base's HD sheet (and four decorations' HD
+  sheets). No change beyond the noise.
+- WORLD-A's sandbox method (`S/hd/e2e/ft.mjs`, Stone and Industrial, three pairs each) runs at Graphics Auto, which
+  drops to Lite in SwiftShader, so it never drew an HD sheet; its numbers did not move either (means Stone 62.1
+  against 57.7 ms, Industrial 63.1 against 60.5 ms; the medians 50-67 ms in both builds).
+
+**Captures, 844 x 390 and 1280 x 720 at DPR 2, every age** (`tools/art/scenarios/hd-world.json`, 16 scenarios, the
+same seed and turrets on both builds, through `capture.sh`): before `S/hd/captures/<scenario>_before/`, after
+`S/hd/captures/<scenario>_after/`, and side by side (the base region of frame 1) in `S/hd/captures/cmp/<age>_<vp>.png`.
+The bases and the four turrets on their mounts are visibly sharper in every age: brick courses, rivets, the ladder
+rungs, the outlines. At game scale, every base, skin and turret, 1x against HD: `S/hd/boards/<age>_bases.png` and
+`S/hd/boards/<age>_turrets.png`.
+
+**Unit tests** (`src/visuals/test/worldHd.test.ts`, 23, plus 3 provider tests with the change): the selection (dense
+screens outside Lite, not under 4 GB; the size table; HD sources only for sheets that have one), the holds (one load
+per sheet after the gate, drawable once uploaded, released by the last hold, a late landing disposed of, retries, the
+battle's release never takes a held sheet), the views (cross-fade, unseen switch, Lite back to 1x, an evolve's next
+age asked for at the build-up and the passed age let go of after the shards (the drop-back), a skin model's own HD
+sheet, the collapse on the 1x outline), and the governor (`unitSheetBudget`, one total for the unit and world HD
+sheets, the room's sizing). They import modules that do not exist at b74a86e, so they fail there.
+
+## Findings
+
+- **Net Caster and Polybolos are never drawn from their sheets.** `WORLD_TURRET_SHEETS.bronze` in
+  `src/visuals/manifest.world.ts` lists four slugs; the two installed sheets `art/turrets/bronze/net_caster` and
+  `polybolos` (both reworked in wave A) are missing, so the game draws their puppets. Both now have HD sheets too.
+- **Menus stay 1x.** The Customize diorama shows a base bigger than the battle does, but it draws on its own WebGL
+  context; giving it HD would mean keeping the HD sheets' decoded copies (twice the memory) or an upload per context.
+- **A battle base made while a menu stage's lease still lives** stays on its 1x sheet for that battle (the stage
+  check happens when the view is made). No flow does that today.
 
 ## Tools (scratch)
 
