@@ -81,13 +81,23 @@
   font-size: 12px;
 }
 .ui-kw-chip.is-still {
+  max-width: 100%;
+  height: auto;
+  min-height: 28px;
   padding-right: 10px;
   cursor: default;
+}
+/* in a narrow tip (the tray's 232 px) a long "Forms: ..." wraps inside its pill instead of overflowing (rule 5: no
+   clipping or truncation; +30% for Danish); a label that fits stays on one line at the pill's height */
+.ui-kw-chip.is-still .ui-kw-chip__label {
+  padding: 2px 0;
+  white-space: normal;
 }
 .ui-kw-chip.is-still::before {
   content: none;
 }
 .ui-kw-chip--sm.is-still {
+  min-height: 24px;
   padding-right: 8px;
 }
 .ui-kw-chip__label {
