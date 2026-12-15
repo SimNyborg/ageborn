@@ -14,6 +14,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'bronze/hoplite@marble_hoplite': [2617344, 1236992, 688128, 331776],
   'bronze/hydra': [16580608, 6426624, 4194304, 1654784],
   'bronze/javelineer': [2007040, 1531904, 536576, 393216],
+  'bronze/legion': [1683456, 1900544, 460800, 523264],
   'bronze/minotaur': [3297280, 1388544, 868352, 368640],
   'bronze/phalangite': [5341184, 2247680, 1409024, 583680],
   'bronze/rhodian_slingers': [1634304, 1075200, 436224, 285696],

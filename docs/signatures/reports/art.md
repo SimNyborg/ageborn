@@ -34,6 +34,12 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
   timing unchanged, tests green; scores below). The sheets carry their pose clips, but the manifest registration and
   the Legion's install wait for the orchestrator's approval of the shared diff, so the committed summaries do not name
   the poses yet. The Belly Bowman's optional `aim` and the Legion's render wait for HD's `e2e` lock (until about 00:16).
+- 2026-12-09 00:15 UTC: the Belly Bowman's `aim` committed (7648e1c). The Legion rendered and installed in the worktree
+  (no check failures; the crest now folds through the lock and the break); its evidence built. Then the container went
+  down for about six days.
+- 2026-12-15 09:10 UTC: resumed. On the orchestrator's instruction the shared changes (pose registration, the Legion's
+  pipeline rows, the portrait hook) go into a WIP backup with the Legion's sheets; they were consistent (generator
+  check, the pose, sheet and pixel tests, timing all green).
 
 ## Survey (2026-12-08)
 
@@ -112,8 +118,10 @@ beside the live Bronze infantry, with the same four open for comparison.
 **Conditions for the view (SIG-VIEW):**
 
 1. In the near row, draw the side member(s) over the front member (a fraction of a lu nearer, or by role): drawn the
-   other way the front member's bare flank (shoulder hoop, sword arm) covers the side member's scutum and the wall
-   breaks up (`legion_spike3_variants.png`, V2).
+   other way the front member's bare flank (shoulder hoop, sword arm) covers part of the side member's scutum and the
+   wall breaks up (`legion_spike3_variants.png`, V2). The model softens it (the front role's scutum now turns 45
+   degrees, not 70, and covers more of his own flank: `legion_spike4_variants.png`), and SIG-VIEW's present tie-break
+   (the higher id on top) probably already gives this order, since a squad's frontmost member is its first spawned.
 2. Keep the far row 12-16 lu up the screen (the composite holds at 12, 14 and 16); the roof slabs then sit on the
    near row's helmets.
 3. Members at the same sim x (the army's three-wide front stands side by side) would draw on top of each other:
@@ -152,6 +160,11 @@ the hem.
 
 The portrait: the four in a tortoise, composed by the script (`legion.portrait`, called by `gen_portraits.py` for the
 Legion) from its outlined formation frames, staged as the view stages them, the front member peeking.
+
+The crest folds flat as a legionary ducks into the shell (the lock's dip), is hidden while closed (so the near row's
+brushes never cover the roof) and springs back half up, then nearly full, as the shell breaks: no pop at either end.
+The view's other clip names match SIG-VIEW's (`hold_`, `walk_`, `lock_`, `break_<role>`); the `glance_<role>` shudders
+are there for a view that wants the shield to move under its glance effect (SIG-VIEW plays an effect today).
 
 ## Work log
 

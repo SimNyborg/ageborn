@@ -58,7 +58,7 @@ WINE_DK = "#5E3444"
 CREAM = "#EDE3C8"         # the wing emblem
 
 DETAIL_STANDARD = True
-LOOK_HIGHLIGHT = 0.9      # steel and bronze over most of him: the highlight share back inside the audit's 0.06-0.10
+LOOK_HIGHLIGHT = 0.8      # steel and bronze over most of him: the highlight share back inside the audit's 0.06-0.10
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
@@ -683,10 +683,18 @@ def _shuffle(role, f, report=None):
     return merge(pose, F.expr("grit"), {"brow": {"z": -0.9}})
 
 
+# the crest folds down as he ducks into the shell and springs back as he breaks out (hidden while closed, so the near
+# row's brushes never cover the roof): flattened onto its holder in the lock's dip, half up in the break's release
+CREST_DUCK = {"sz": 0.45, "sx": 0.9}
+CREST_RISE = {"sz": 0.55, "sx": 0.92}
+CREST_UP = {"sz": 0.85}
+
+
 def _dip():
     """The lock's anticipation, the same for every role: the knees give, the shield is drawn in to the chest, the
-    gladius drawn back."""
-    pose = merge(shield(-46, -10, 92), sword(-110, -60, 0), {"torso": {"r": 2}, "head": {"r": -2}},
+    gladius drawn back, the crest folding down."""
+    pose = merge(shield(-46, -10, 92), sword(-110, -60, 0), {"torso": {"r": 2}, "head": {"r": -2},
+                                                             "crest": dict(CREST_DUCK)},
                  M.body_about((0, 0, 22), x=-1.0, z=-3.0, q=-0.04))
     pose = _feet(pose, 4.0, -5.0, al=-8.0)
     return merge(pose, F.expr("grit"), {"brow": {"z": -1.0}})
@@ -694,7 +702,8 @@ def _dip():
 
 def _break_out():
     """The break's swing out, the same for every role: the shield swung down and out, the gladius up, a yell."""
-    pose = merge(shield(-80, -50, 80), sword(40, 90, 70), {"torso": {"r": -4}, "head": {"r": 4}},
+    pose = merge(shield(-80, -50, 80), sword(40, 90, 70), {"torso": {"r": -4}, "head": {"r": 4},
+                                                           "crest": dict(CREST_UP)},
                  M.body_about((0, 0, 22), x=1.0, z=-1.2, q=0.04))
     pose = _feet(pose, 4.0, -4.0)
     return merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
@@ -704,6 +713,7 @@ def _release(role):
     """The break's first frame: out of the role, the shield starting to swing down, the sword coming up."""
     pose = {k: v for k, v in _role_pose(role, dip=0.5, face=None).items() if k not in ("arm_l", "fore_l", "hand_l")}
     pose = merge(pose, sword(-20, 30, 50))
+    pose["crest"] = dict(CREST_RISE)          # back from hidden: half up
     return merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
 
 

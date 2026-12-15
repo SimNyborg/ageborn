@@ -74,13 +74,23 @@ def portrait(frames_dir, slug):
     print("portrait", slug, flush=True)
 
 
+# units whose card still is not their first idle frame: the unit script composes it from its own rendered frames
+# (`portrait(out_dir)`); the Legion's is the four in a tortoise (item 45 4.1)
+OWN_STILL = ("legion",)
+
+
 def main():
     out = sys.argv[1]
     frames = os.path.join(out, "_frames")
     slugs = sys.argv[2].split(",") if len(sys.argv) > 2 else sorted(
         d for d in os.listdir(frames) if not d.startswith("fx_") and os.path.isdir(os.path.join(frames, d, "final")))
     for s in slugs:
-        portrait(frames, s)
+        if s in OWN_STILL:
+            import importlib
+            sys.path.insert(0, HERE)
+            importlib.import_module(f"units.{s}").portrait(out)
+        else:
+            portrait(frames, s)
 
 
 if __name__ == "__main__":

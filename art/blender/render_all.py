@@ -32,7 +32,9 @@ AGE_OF = {
                # W2 Bronze wave (CONTENT_PLAN 5.2)
                "shield_bearer", "thracian_raider", "rhodian_slingers", "discus_thrower", "war_elephant",
                "cretan_archer", "belly_bowman", "aulos_piper", "tragic_chorus", "wooden_horse", "amazon_rider",
-               "minotaur", "hydra"],
+               "minotaur", "hydra",
+               # signatures drop 1 (item 45): the Legion
+               "legion"],
     "medieval": ["battering_ram", "destrier_knight", "footman", "friar", "longbowman", "pikeman",
                  "ursa_paladin",
                  # W3 Medieval wave (CONTENT_PLAN 5.3)

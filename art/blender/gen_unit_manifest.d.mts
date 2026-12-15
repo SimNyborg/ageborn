@@ -20,6 +20,8 @@ export interface SkinSheets {
 }
 
 export const AIM_SUFFIXES: readonly string[];
+/** Items 51/52's pose clips that an extras sheet may add to the summary (the pipeline's POSE_CLIPS). */
+export const POSE_CLIPS: readonly string[];
 export function isCoreSheet(file: string): boolean;
 export function sheetName(file: string): { slug: string; skin: string | null };
 export function aimedBaseOf(name: string): string | null;
