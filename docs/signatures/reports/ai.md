@@ -5,6 +5,11 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~10:25 UTC: **tasks 3-6 built** (65502a5, merged with `main-ipy06f` as 02ec128). Drop-1 fuzz 30: 0
+  rejected, 0 over the action cap; the observation-only clone test; tier ordering on drop-1 Short War with the rules
+  on and off (A/B on the same seeds, n = 100): VII beats III 89% on, 90% off; X beats I 24-0 (quick test). Next: the
+  raider matches after SIM M2 (`S/sig-ai/raid_smoke.ts` is ready), the Legion after M3, GATES' smoke rows once their
+  proxies and the regenerated drop-1 matrix are in `main-ipy06f`.
 - 2026-12-15 ~09:45 UTC: **tasks 1-2 done** (a1ce1fb): the signature book and the threats, plus the first answering
   rule (formation breakers ×1.25, tiers V+) and the tier columns. The live regression keeps every hash. Next: tasks
   3-6 (raid guard, the Legion's answers, Cover first, pairs, form-up hold, chargers, War Cry timing, mistake, styles).
@@ -79,6 +84,15 @@ Every rule keys on content fields that live content does not carry (`cover`, `ra
 
 ## Checks run
 
+- 2026-12-15 10:08-10:24 UTC (quiet, snapshot of 65502a5's tree `S/sig-ai/snap-t36`): `signatures.live.test.ts` (18
+  matches) and `fuzz.test.ts` (60 live matches) green; `signatures.matches.test.ts`: drop-1 fuzz 30 matches, 3,360 bot
+  commands, 0 rejected, 0 over the action cap; the clone test (2 matches) green; drop-1 tier X vs I 24-0-0, VII vs III
+  18-6-0 (quick bars 77.8% and 57.3%). A/B (`S/sig-ai/ab_tiers.ts`, drop-1 Short War, Balanced brain, baseline plan,
+  mirrored seeds 7000-7049): VII vs III 89-11 with the signature AI, 90-10 without it (the book's facts cleared and the
+  observation's signature fields stripped), so the rules cost the upper tier nothing there.
+- Unit tests (heavy): the five `signatures.*` unit files (157 with brain, scoring, tiers, a18, release) and
+  controller, forts, parts, powers, lastBase (80; one emote test timed out at load 18 and passes alone); `tsc` on
+  `tsconfig.json` and `tsconfig.node.json` and `eslint src/ai` clean.
 - 2026-12-15 09:42 UTC, through `S/bin/quiet.sh SIGAI` on a snapshot of the tasks 1-2 tree (`S/sig-ai/snap-t12`):
   `signatures.live.test.ts` (18 matches) and `fuzz.test.ts` (60 live matches, 0 rejected) green.
 - `signatures.book.test.ts` (13) and `signatures.threats.test.ts` (11) green; `tsc -p tsconfig.json` and `eslint src/ai`
