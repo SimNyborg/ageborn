@@ -5,12 +5,13 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 
 ## Status (kept current; newest first)
 
-- 2026-12-15 ~21:00 UTC: **job 2, tasks 2 and 3 done.** Task 2: G2 with the scenarios is 128 of 171 named pairs; no
-  drop-1 row of mine needs a change, and the failures that are rule questions go to the lead (below). Task 3:
-  `@/content/drops` is a lazy entry; the boot content chunk lost the drop-1 overlay (774,436 → 764,628 B) and holds no
-  drop data; the proof build puts the drops in their own 518 KB lazy chunk.
-- 2026-12-15 20:33 UTC: **job 2, task 1 done** (2e10a86): the drop-1 matrix regenerated on SIM M1, M2 and M3.
-
+- 2026-12-15 ~21:02 UTC: the slower test files that only changed their `contentFor` import (AI signatures, VIEW's
+  real battles, GATES' duels, formations, proxies, report and scenarios tests) are green too: 13 files, 115 tests.
+- 2026-12-15 ~20:55 UTC: **job 2, tasks 2 and 3 done** (1c7be73). Task 2: G2 with the scenarios is 128 of 171 named
+  pairs; no drop-1 row of mine needs a change, and the failures that are rule questions go to the lead (below).
+  Task 3: `@/content/drops` is a lazy entry; the boot content chunk lost the drop-1 overlay (774,436 → 764,628 B) and
+  holds no drop data; the proof build puts the drops in their own 518 KB lazy chunk.
+- 2026-12-15 20:30 UTC: **job 2, task 1 done** (2e10a86): the drop-1 matrix regenerated on SIM M1, M2 and M3.
 - 2026-12-08 ~21:45 UTC: **C5 done**: `generated/counters.sig1.json` (12,880 pairs in 136 s through
   `S/bin/quiet.sh`), registered for `contentFor({ signatures: 1 })`; input hash `sig1-2a90d572`. The raider hold-back is
   now a true one-line change (`HELD_BACK` in `drop1.ts`). All CONTENT tasks of job 1 are done; next: regenerate the
@@ -28,8 +29,8 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 | # | Task | State | Commit |
 |---|---|---|---|
 | 1 | Regenerate `counters.sig1.json` on the merged tree (SIM M1, M2, M3 and the lead's "a shove spoils a braced windup") | done | 2e10a86 |
-| 2 | Check every row's `signature.counters` against the new matrix and the G2 scenarios | done: no row of mine to fix; the rule questions below go to the lead | 3a874fb, this commit |
-| 3 | `src/content/drops.ts`, a lazy entry for the drops; the boot content chunk without drop data | done | see git log |
+| 2 | Check every row's `signature.counters` against the new matrix and the G2 scenarios | done: no row of mine to fix; the rule questions (5-10 below) went to the lead through the orchestrator | 3a874fb, 1c7be73 |
+| 3 | `src/content/drops.ts`, a lazy entry for the drops; the boot content chunk without drop data | done | 1c7be73 |
 
 ### Task 1: the drop-1 matrix after M1, M2 and M3
 
