@@ -5,6 +5,8 @@
  *   `UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`), and each one is its 1x sheet's render at twice
  *   the density: the same frames, clips, anchors and meta, and `meta.hdOf` names the installed 1x PNG (a 1x sheet
  *   installed again without its HD sheet fails here).
+ * - The release switch: off by default (`WORLD_HD_LIVE`), no world HD sheet loads and the governor plans as before;
+ *   `?dev=1&worldhd=1` turns it on for a page.
  * - Where it applies: dense screens outside Lite, not on a device that reports little memory; the provider turns it on
  *   accordingly, menu stages keep the 1x sheets, and the opening's load order stays as it was (the HD sheets load
  *   after the bases and the decks' unit sheets).
@@ -27,7 +29,20 @@ import { WORLD_BASE_MOUNTS_LU } from '../manifest.world';
 import { planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES, type SheetWant } from '../sheetBudget';
 import { createArtProvider } from '../provider';
 import { memoryKind } from '../textureMemory';
-import { deviceMemoryGb, isWebKitAgent, webKitBrowser, WORLD_HD_MIN_DEVICE_GB, wantsWorldHd, worldHdBytes, worldHdRoomBytes, worldHdSource } from '../worldHd';
+import {
+  deviceMemoryGb,
+  isWebKitAgent,
+  pageSearch,
+  webKitBrowser,
+  WORLD_HD_LIVE,
+  WORLD_HD_MIN_DEVICE_GB,
+  wantsWorldHd,
+  worldHdBytes,
+  worldHdEnabled,
+  worldHdOverride,
+  worldHdRoomBytes,
+  worldHdSource,
+} from '../worldHd';
 import { WORLD_HD_PIXELS } from '../worldHdSheets.gen';
 
 /** The test runs in Node; `src` has no Node types, so its Node calls are reached untyped. */
@@ -169,8 +184,46 @@ describe('where the world HD tier applies (wantsWorldHd)', () => {
   });
 });
 
-describe('the provider and the world HD tier', () => {
+describe('the release switch (WORLD_HD_LIVE) and the dev override', () => {
   const dense = { warn: () => {}, unitSheets: 'match' as const, dpr: 2, hdDpr: 2, worldPxPerLu: 1 };
+
+  it('is off by default: no world HD hold, no HD decoration, and the governor plans with its whole budget, as before', () => {
+    expect(WORLD_HD_LIVE).toBe(false);
+    expect(worldHdEnabled('')).toBe(false);
+    expect(pageSearch()).toBe('');
+    const art = createArtProvider(dense);
+    expect(art.atlas.world.hd).toBe(false);
+    for (const source of Object.keys(WORLD_HD_PIXELS)) expect(art.atlas.world.hdFor(source)).toBeNull();
+    expect(art.atlas.world.hdLink('art/bases/stone.json')).toBeNull();
+    // the decorations' props load their 1x sheets
+    const decoration = (art as unknown as { decorationSource(id: string): string }).decorationSource('fire_bowl');
+    expect(decoration).toBe('art/cosmetics/decorations/fire_bowl.json');
+    expect(art.sheetPlan()).toMatchObject({ budgetBytes: UNIT_SHEET_BUDGET_BYTES, worldHd: { held: 0, bytes: 0, ready: 0 } });
+    // the unit sheets' budget is the whole budget: nothing held comes off it
+    expect((art as unknown as { unitBudget(): number }).unitBudget()).toBe(UNIT_SHEET_BUDGET_BYTES);
+  });
+
+  it('?dev=1&worldhd=1 turns it on for the page (both keys needed); released, it is on without them', () => {
+    expect(worldHdOverride('?dev=1&worldhd=1')).toBe(true);
+    expect(worldHdOverride('?worldhd=1&dev=1&left=stone')).toBe(true);
+    expect(worldHdOverride('?worldhd=1')).toBe(false);
+    expect(worldHdOverride('?dev=1')).toBe(false);
+    expect(worldHdOverride('?dev=1&worldhd=0')).toBe(false);
+    expect(worldHdEnabled('?dev=1&worldhd=1')).toBe(true);
+    expect(worldHdEnabled('', true)).toBe(true);
+    // the provider reads the page's query (the dev server, serveTree pages and builds alike)
+    vi.stubGlobal('location', { search: '?dev=1&worldhd=1' });
+    expect(pageSearch()).toBe('?dev=1&worldhd=1');
+    expect(createArtProvider(dense).atlas.world.hd).toBe(true);
+    // the override switches the tier on, and its rules still apply (Lite: off)
+    expect(createArtProvider({ ...dense, quality: 'lite' }).atlas.world.hd).toBe(false);
+    vi.stubGlobal('location', { search: '?dev=1' });
+    expect(createArtProvider(dense).atlas.world.hd).toBe(false);
+  });
+});
+
+describe('the provider and the world HD tier (switched on)', () => {
+  const dense = { warn: () => {}, unitSheets: 'match' as const, dpr: 2, hdDpr: 2, worldPxPerLu: 1, worldHd: true };
 
   it('turns the tier on for a dense screen outside Lite with memory to spare, and off for each rule it breaks', () => {
     expect(createArtProvider(dense).atlas.world.hd).toBe(true);
@@ -192,6 +245,11 @@ describe('the provider and the world HD tier', () => {
     lease.release();
     expect(art.atlas.world.stageLive).toBe(false);
     expect(art.atlas.world.hdFor('art/turrets/stone/rock_tosser.json')).not.toBeNull();
+  });
+
+  it("draws the decorations' props from their HD sheets", () => {
+    const art = createArtProvider(dense);
+    expect((art as unknown as { decorationSource(id: string): string }).decorationSource('fire_bowl')).toBe('art/cosmetics/decorations/fire_bowl.hd.json');
   });
 
   it('gives the world HD sheets their room, none on WebKit', () => {
@@ -235,7 +293,7 @@ describe("the world HD tier leaves the opening's load order as it was (the provi
   };
 
   it('the bases first, then the decks, turrets, forts and the next age; the HD sheets only once the unit sheets are in', async () => {
-    const art = createArtProvider({ warn: () => {}, unitSheets: 'match', dpr: 2, hdDpr: 2, worldPxPerLu: 1 });
+    const art = createArtProvider({ warn: () => {}, unitSheets: 'match', dpr: 2, hdDpr: 2, worldPxPerLu: 1, worldHd: true });
     expect(art.atlas.world.hd).toBe(true);
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const order: string[] = [];

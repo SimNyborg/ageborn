@@ -2727,6 +2727,10 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 
 ## The world HD tier: bases, base skins, turrets and decorations at twice the density in battle (Track HD; the art pipeline, WP4 visuals; 2026-12-08 to 2026-12-15)
 
+- **Behind a release switch until REVIEW passes it** (orchestrator, 2026-12-15): `WORLD_HD_LIVE` in
+  `src/visuals/worldHd.ts` is false, so main stays releasable: no world HD sheet loads, the decorations keep their 1x
+  sheets and the governor plans with its whole budget, as before. `?dev=1&worldhd=1` turns the tier on for a page
+  (review, measurements). Releasing it is one commit that flips the constant (and its test).
 - **What.** The owner approved the tier on 2026-12-08 (`docs/art-round/hd-1.md`). At DPR 2 the world was drawn
   upscaled (bases 1.79x, turrets and decorations 1.49x). All 104 world items now ship an HD sheet next to their 1x
   sheet (`<slug>.hd.{png,json}`): the same render at twice the density (bases and skins 2.05 px/lu, turrets and

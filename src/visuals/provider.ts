@@ -38,7 +38,7 @@ import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
 import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
 import { SKIN_PUPPETS } from './skins';
 import { STYLE } from './style';
-import { deviceMemoryGb, wantsWorldHd, webKitBrowser, worldHdRoomBytes, worldHdSource } from './worldHd';
+import { deviceMemoryGb, pageSearch, wantsWorldHd, webKitBrowser, worldHdEnabled, worldHdRoomBytes, worldHdSource } from './worldHd';
 
 export interface ArtProviderOptions {
   manifest?: VisualManifest;
@@ -68,6 +68,11 @@ export interface ArtProviderOptions {
   unitSheets?: 'all' | 'match';
   /** The app's renderer (G7): loaded unit sheets go to the GPU and their decoded CPU copies are released. */
   gpu?: GpuHooks;
+  /**
+   * The world HD tier's switch for this provider (tests): default `worldHdEnabled(location.search)`, i.e. released
+   * (`WORLD_HD_LIVE`) or the page's `?dev=1&worldhd=1`. On, the tier still runs only where `wantsWorldHd` says.
+   */
+  worldHd?: boolean;
 }
 
 /** A visual an art hold keeps loaded: a unit (with its skin) or a fort (G7, `holdArt`). */
@@ -214,8 +219,9 @@ export class VisualsArtProvider implements ArtProvider {
       decor: this.procedural.baker,
       quality: this.quality,
       hd: this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr),
-      // the world HD tier (Track HD): the battle's bases and turrets in HD on the same dense screens, outside Lite
-      worldHd: wantsWorldHd({ hdScreen: wantsHdSheets(world, o.hdDpr ?? rawDpr), quality: this.quality, deviceMemoryGb: deviceMemoryGb() }),
+      // the world HD tier (Track HD): the battle's bases and turrets in HD on the same dense screens, outside Lite, once
+      // released (`WORLD_HD_LIVE`) or turned on for the page (`?dev=1&worldhd=1`; `o.worldHd` for tests)
+      worldHd: (o.worldHd ?? worldHdEnabled(pageSearch())) && wantsWorldHd({ hdScreen: wantsHdSheets(world, o.hdDpr ?? rawDpr), quality: this.quality, deviceMemoryGb: deviceMemoryGb() }),
       lazyUnits: o.unitSheets === 'match',
       ...(o.gpu ? { gpu: o.gpu } : {}),
       gate: this.loadGate,

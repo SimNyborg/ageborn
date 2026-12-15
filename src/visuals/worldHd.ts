@@ -6,6 +6,10 @@
  * the same render at twice the density (bases and skins 2.05 px/lu, turrets and decorations 2.46), with the same
  * frames, clips, anchors and meta (`art/blender/world/render_hd.py`, `look_world.check_hd`).
  *
+ * The release switch: {@link WORLD_HD_LIVE} is off until REVIEW passes the tier, so no world HD sheet loads and the
+ * governor plans as before; `?dev=1&worldhd=1` turns it on for one page (review, measurements; the dev server, serveTree
+ * pages and production builds alike).
+ *
  * Where it applies: dense screens (the sheet tiers' rule, `wantsHdSheets`) outside Lite, and not on a device that says
  * it has little memory (`navigator.deviceMemory` under 4 GB). Lite and such devices keep the 1x sheets.
  *
@@ -21,6 +25,30 @@
  */
 import { WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES } from './sheetBudget';
 import { WORLD_HD_PIXELS } from './worldHdSheets.gen';
+
+/**
+ * The world HD tier's release switch: false until REVIEW passes the tier. Off, the provider never turns the tier on (no
+ * world HD sheet loads, and the governor plans the unit sheets as before), unless a page asks for it with the dev
+ * override (`worldHdOverride`). Flipping it to true releases the tier.
+ */
+export const WORLD_HD_LIVE = false;
+
+/** The dev override in a page's query: `?dev=1&worldhd=1` turns the world HD tier on for that page (review, measurements). */
+export function worldHdOverride(search: string): boolean {
+  const q = new URLSearchParams(search);
+  return q.get('dev') === '1' && q.get('worldhd') === '1';
+}
+
+/** Whether the world HD tier may run on this page: released (`live`, {@link WORLD_HD_LIVE}), or the dev override. */
+export function worldHdEnabled(search: string, live: boolean = WORLD_HD_LIVE): boolean {
+  return live || worldHdOverride(search);
+}
+
+/** The page's query (`location.search`), or '' where there is no page (tests, tools). */
+export function pageSearch(): string {
+  const s = (globalThis as { location?: { search?: unknown } }).location?.search;
+  return typeof s === 'string' ? s : '';
+}
 
 /** The HD sheet of a world sheet (`<slug>.json` -> `<slug>.hd.json`), or null when it has none. */
 export function worldHdSource(source: string): string | null {
