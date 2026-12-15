@@ -6,7 +6,8 @@ coverage rule), A18.17.13 (the B3 order and versions), `docs/design-history/item
 
 ## Status (kept current; newest first)
 
-- 2026-12-15 ~10:20 UTC: **M3 done**: the testudo and squads of four with 31 tests (see "Checks"); merged
+- 2026-12-15 ~10:30 UTC: the perf bound passes alone under `quiet.sh`: the whole sim suite is green.
+- 2026-12-15 ~10:20 UTC: **M3 done** (90c1b7b): the testudo and squads of four with 31 tests (see "Checks"); merged
   `main-ipy06f` (b6f4d52; the lead's M2 is not in it yet). Goldens 01-17 unchanged, `SIM_VERSION` 10.0.0. Next: merge
   `main-ipy06f` when the orchestrator reports the lead's M2 merged (expected conflicts: none in code by the lead's
   current diff; `docs/decisions.md` keeps both entries).
@@ -91,7 +92,7 @@ All heavy runs through `S/bin/heavy.sh SIGB` (the perf bound through `S/bin/quie
 | Squads of four | `signatures.squads.test.ts`: four members on one tick at p 20, pop 8 (2 each), value 50, the card waits for its whole pop, a member's bounty and XP on 50 gold, the duel harness (one Legion = four legionaries, identical result), the drop-1 row |
 | Which shots the shields stop | the coverage rule on the attack (`roofStops`) agrees with the rule on its impact (`coverable` with the roof) on every attack of the drop-1 content; arrows, javelins, slings, bolts, nets and the Cretan arc stop; the Scorpion's bolt, the Onager, the Sun Mirror, the Gorgon Bust and melee pass |
 | Typecheck and lint | `npx tsc -p tsconfig.json --noEmit` and `-p tsconfig.node.json` clean; `npx eslint` on the 16 touched or new files clean |
-| The whole sim suite | `npx vitest run src/sim --testTimeout=120000`: 418 of 419; the one failure is `perf.test.ts`'s timing bound with the load average at 21 on 4 cores (the fixture has no signature rule, so the testudo pass returns at once there); rerun alone under `quiet.sh` (see below) |
+| The whole sim suite | `npx vitest run src/sim --testTimeout=120000`: 418 of 419 with the load average at 21 on 4 cores; the one failure, `perf.test.ts`'s timing bound (fixture content: the testudo pass returns at once there), passes alone under `quiet.sh` (10:28 UTC, load 1.5): 419 of 419 |
 
 Battle probe (not committed; `S/sig-simb/probe2.log`): in the 150 s mid-lane battle the Legion with the testudo lost
 64 legionaries for 14 kills, and without it (the ability removed) 67 for 13; near the gate 75 for 23 against 74 for
