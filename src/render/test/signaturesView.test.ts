@@ -67,9 +67,9 @@ const DROP1_EVENTS: SimEvent[] = [
   { tick: 80, e: 'queueChanged', side: 0 },
 ];
 
-function setup(o: { live?: boolean; hooks?: boolean; charge?: boolean; settings?: Partial<ViewSettings> } = {}) {
+function setup(o: { live?: boolean; hooks?: boolean; charge?: boolean; settings?: Partial<ViewSettings>; events?: SimEvent[] } = {}) {
   const config: MatchConfig = { ...fakeMatchConfig(), content: o.live ? content : withDrop1(content) };
-  const events = o.live ? [...SPAWNS, { tick: 3, e: 'attackStarted', id: 3, targetId: 1, windupTicks: 30, attackIndex: 0 } as SimEvent, { tick: 80, e: 'queueChanged', side: 0 } as SimEvent] : [...SPAWNS, ...DROP1_EVENTS];
+  const events = o.events ?? (o.live ? [...SPAWNS, { tick: 3, e: 'attackStarted', id: 3, targetId: 1, windupTicks: 30, attackIndex: 0 } as SimEvent, { tick: 80, e: 'queueChanged', side: 0 } as SimEvent] : [...SPAWNS, ...DROP1_EVENTS]);
   const sim = new FakeSim({ events, config });
   const art = new PoseArt(o.hooks ?? false, o.charge ?? false);
   const view = new BattleView({ sim, art, audio: new FakeAudio(), labelFactory: labels, settings: { graphics: 'high', ...o.settings } });
@@ -120,7 +120,10 @@ describe('signatures in the battle view: live content (A18.17.13)', () => {
 describe('signatures in the battle view: drop-1 content', () => {
   it('the Shield Wall shows its band and glyph while formed, and both go when it breaks', () => {
     const s = setup();
-    runTo(s, 3);
+    // formed at tick 2: shown once it has stood 250 ms
+    runTo(s, 6);
+    expect(s.art.effects('fx.formation_band')).toHaveLength(0);
+    runTo(s, 8);
     const band = s.art.effects('fx.formation_band');
     expect(band).toHaveLength(1);
     expect(band[0]).toMatchObject({ side: 0, kind: 0 });
@@ -128,9 +131,29 @@ describe('signatures in the battle view: drop-1 content', () => {
     const ground = s.view.layers.ground.children[0];
     expect(ground?.label).toBe('fx.formation_band');
     expect(ground?.visible).toBe(true);
-    runTo(s, 45);
-    frames(s, 30);
+    // broken at tick 41: it lingers a moment (300 ms), then exits
+    runTo(s, 44);
+    expect(s.view.layers.ground.children.some((c) => c.label === 'fx.formation_band' && !c.destroyed)).toBe(true);
+    runTo(s, 50);
+    frames(s, 40);
     expect(s.view.layers.ground.children.some((c) => c.label === 'fx.formation_band' && !c.destroyed)).toBe(false);
+    s.view.destroy();
+  });
+
+  it('a formation that stands a few ticks shows nothing; the same troops forming again keep its band and glyph', () => {
+    const wall = (tick: number, e: 'formed' | 'unformed'): SimEvent => ({ tick, e, side: 0, kind: 'shieldWall', ids: [1, 2] }) as SimEvent;
+    // a blink of 150 ms (a charge's Wedge between two charges does this), then a wall that breaks and forms again
+    // within 200 ms, then a break for good
+    const s = setup({ events: [...SPAWNS, wall(2, 'formed'), wall(5, 'unformed'), wall(20, 'formed'), wall(40, 'unformed'), wall(44, 'formed'), wall(60, 'unformed'), { tick: 120, e: 'queueChanged', side: 0 } as SimEvent] });
+    runTo(s, 19);
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(0);
+    runTo(s, 58);
+    // one band and one glyph for the wall from tick 20 to 60, its short break included
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(1);
+    expect(s.art.effects('fx.formation_band')).toHaveLength(1);
+    runTo(s, 70);
+    frames(s, 40);
+    expect(s.view.layers.bars.children.some((c) => c.label === 'fx.formation_glyph' && !c.destroyed)).toBe(false);
     s.view.destroy();
   });
 
@@ -145,6 +168,96 @@ describe('signatures in the battle view: drop-1 content', () => {
     frames(s, 30);
     // the raider keeps its glyph; the shot left and the charge ended
     expect(pips()).toBe(1);
+    s.view.destroy();
+  });
+
+  it('troops charging in a Wedge carry its glyph alone: no charging pip blinks before it, or after it, in that charge', () => {
+    const tusk2 = spawn(7, 0, 'tuskback', 340_000);
+    const s = setup({
+      events: [
+        ...SPAWNS,
+        tusk2,
+        // the sim forms a Wedge in the tick after its troops begin to charge
+        { tick: 2, e: 'charged', id: 4, on: true },
+        { tick: 2, e: 'charged', id: 7, on: true },
+        { tick: 3, e: 'formed', side: 0, kind: 'wedge', ids: [4, 7] },
+        // the front rider hits: the Wedge breaks, the rider behind charges on a few ticks
+        { tick: 30, e: 'charged', id: 4, on: false },
+        { tick: 31, e: 'unformed', side: 0, kind: 'wedge', ids: [4, 7] },
+        { tick: 45, e: 'charged', id: 7, on: false },
+        // a new charge, alone
+        { tick: 60, e: 'charged', id: 7, on: true },
+        { tick: 80, e: 'charged', id: 7, on: false },
+        { tick: 90, e: 'queueChanged', side: 0 },
+      ] as SimEvent[],
+    });
+    const shownPips = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.state_icon' && !c.destroyed && c.visible).length;
+    const glyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed).length;
+    const chargePipsMade = (): number => s.art.effects('fx.state_icon').filter((o) => o['kind'] === STATE_ICON_CODE.charging).length;
+    // charging, the Wedge formed but not yet shown: only the raider's pip
+    runTo(s, 5);
+    expect(glyphs()).toBe(0);
+    expect(shownPips()).toBe(1);
+    // the Wedge shows: its glyph, and still only the raider's pip; no charging pip was ever made
+    runTo(s, 12);
+    frames(s, 30);
+    expect(glyphs()).toBe(1);
+    expect(shownPips()).toBe(1);
+    expect(chargePipsMade()).toBe(0);
+    // the Wedge broke at the first hit; the rider behind charges on, still with no pip of its own (the Wedge marked
+    // this charge: a pip now would blink)
+    runTo(s, 44);
+    frames(s, 30);
+    expect(shownPips()).toBe(1);
+    expect(chargePipsMade()).toBe(0);
+    // its next charge, alone, carries its pip
+    runTo(s, 64);
+    expect(chargePipsMade()).toBe(1);
+    expect(shownPips()).toBe(2);
+    s.view.destroy();
+  });
+
+  it("a lone charger's pip stays through a Wedge that never shows (a blink of the sim's Wedge)", () => {
+    const tusk2 = spawn(7, 0, 'tuskback', 340_000);
+    const s = setup({
+      events: [
+        ...SPAWNS,
+        tusk2,
+        { tick: 2, e: 'charged', id: 4, on: true },
+        { tick: 10, e: 'charged', id: 7, on: true },
+        { tick: 11, e: 'formed', side: 0, kind: 'wedge', ids: [4, 7] },
+        { tick: 13, e: 'unformed', side: 0, kind: 'wedge', ids: [4, 7] },
+        { tick: 40, e: 'charged', id: 4, on: false },
+        { tick: 40, e: 'charged', id: 7, on: false },
+        { tick: 90, e: 'queueChanged', side: 0 },
+      ] as SimEvent[],
+    });
+    const chargePipsMade = (): number => s.art.effects('fx.state_icon').filter((o) => o['kind'] === STATE_ICON_CODE.charging).length;
+    runTo(s, 8);
+    expect(chargePipsMade()).toBe(1);
+    // the blink: the first charger keeps its pip (made once), the second gets its own once the blink is over
+    runTo(s, 30);
+    expect(chargePipsMade()).toBe(2);
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(0);
+    s.view.destroy();
+  });
+
+  it('two formations of one kind standing end to end show one glyph, over the frontmost, and both bands', () => {
+    const phalanx = (tick: number, e: 'formed' | 'unformed', ids: number[]): SimEvent => ({ tick, e, side: 0, kind: 'phalanx', ids }) as SimEvent;
+    const s = setup({
+      events: [...SPAWNS, spawn(8, 0, 'bonker', 466_000), spawn(9, 0, 'bonker', 442_000), phalanx(2, 'formed', [1, 2]), phalanx(2, 'formed', [8, 9]), phalanx(40, 'unformed', [1, 2]), { tick: 90, e: 'queueChanged', side: 0 } as SimEvent],
+    });
+    const visibleGlyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed && c.visible).length;
+    runTo(s, 12);
+    frames(s, 2);
+    expect(s.art.effects('fx.formation_glyph')).toHaveLength(2);
+    expect(s.art.effects('fx.formation_band')).toHaveLength(2);
+    expect(visibleGlyphs()).toBe(1);
+    // the front one broke: the one behind shows its own glyph
+    runTo(s, 52);
+    frames(s, 40);
+    expect(visibleGlyphs()).toBe(1);
+    expect(s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed)).toHaveLength(1);
     s.view.destroy();
   });
 

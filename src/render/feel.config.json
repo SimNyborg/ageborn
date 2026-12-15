@@ -102,6 +102,8 @@
       "glanceGapMs": 70,
       "chargeLeanDeg": 7,
       "lockRippleMs": 40,
+      "glanceShudder": { "on": true, "gapMs": 260 },
+      "formationShow": { "afterMs": 250, "lingerMs": 300 },
       "warCryFlash": { "color": 16773584, "ms": 130 },
       "warCrySounds": { "stone": "escalate_horn", "bronze": "aulos_note", "medieval": "trumpet_toot" }
     },

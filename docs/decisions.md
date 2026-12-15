@@ -2916,3 +2916,46 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   `SaveDoc.tutorial.hintsShown` under `sig.<family>` (no save change), merged with the director's counts at the end of
   a battle. Captions show in the battle's prompt bubble in every match (the adaptive hints run only in matches 2-5),
   one at a time for 5 s, after any scripted beat or adaptive hint; one met while another prompt shows waits up to 15 s.
+
+## Signatures drop 1 (SIG-VIEW): job 2, the answers applied and real battles (2026-12-15)
+
+- **The keyword glyphs live in `src/core/keywordGlyphs.ts`**, pure SVG data. Core is the one layer both the UI and
+  the visuals may import. The helpers take whole tenths, because core bans float literals; every path string is byte
+  for byte what the visuals file drew.
+- **A W1 stance locks once, then holds** (`loopFrom`, SIG-ART). The steps before `loopFrom` play when the stance
+  starts. The loop then wraps to the held part, also when the battle view asks for the guard again. A stance taken
+  again later locks again. A Cover troop stops about once every five seconds in a jam, and each stop's slam reads as
+  planting the shield, so it is not throttled.
+- **A formation in the view follows the sim's leaves and joins.**
+  - `unformed` lists only the troops that left. They leave the formation's list, and it ends when fewer than two are
+    left.
+  - A formation that forms again with a changed membership keeps its key. So does one that the same troops form again
+    within 300 ms. Neither locks again.
+- **A formation's band and glyph show once it has stood 250 ms, and linger 300 ms after it ends.** A charge's Wedge can
+  form for 3-4 ticks between two charges; its glyph blinked.
+  - A shell is exempt. SIM M3 names it only while it closes or stands closed, so it shows at its lock and goes with
+    its break.
+  - Each legionary keeps its last role for the break, because the formation is gone by then.
+- **A shell goes with its squad's first break.** SIM M3 names a shell by the legionaries still shut, so as a squad
+  opens one by one, the last one is named alone. A `formed` list of one that overlaps a formation ends it, so the
+  shell's glyph and band go with its first break and do not hop onto the last man. A legionary still shut after that
+  keeps his place, row and role until he opens, and then plays his own break. A legionary who shuts alone, the last
+  of his squad, still forms his shell of one and holds the front.
+- **One glyph for a line of one kind.** Two formations of one kind and side whose bands come within 30 lu show one
+  glyph, over the frontmost, and both bands. A Bronze line of a Shield Bearer and a Hoplite, each with its Phalangite,
+  is two Phalanxes to the sim and one line to the eye.
+- **The Wedge's glyph alone marks a Wedge's charge.** Two pips and the arrowhead were three near-identical arrows
+  over two troops, and the sim's timing made the pips blink: it forms a Wedge in the tick after its troops begin to
+  charge, the glyph shows 250 ms later, and the Wedge breaks at the first hit while the rider behind charges on for
+  about as long as the glyph lingers.
+  - A charge's pip waits 2 ticks, and holds while its troop's Wedge waits to show.
+  - A charge that ran in a shown Wedge gets no pip for the rest of it.
+  - A pip that already shows stays through a Wedge that never shows (the 3-4-tick blinks).
+  - A lone charge carries its pip from its third tick.
+- **A clumped shell tiles.** A squad trains its four on one spot and marches as a clump. A closed shell keeps each
+  row's members at least 9.6 lu apart, front first, centred where they stood (SIG-ART's spike, condition 3). A file at
+  the sim's spacing keeps the spike's staging exactly.
+- **The Legion's scutum shudders under a glance** (`glance_<role>`). This was SIG-ART's input. The A/B frame strips
+  show the jolt; it plays only while closed, not with Reduce motion, and at most once per 260 ms.
+- **The signature dev page stays out of the production bundle.** It exports a notice in a production build
+  (`import.meta.env.DEV`), and only the dev server reaches `contentFor`. The boot content chunk keeps its size.

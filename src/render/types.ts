@@ -253,7 +253,7 @@ export type ViewAction =
   | { a: 'musicTranspose'; semitones: number }
   | { a: 'musicLayer'; layer: MusicLayer; v: number }
   | { a: 'intensity'; amount: number }
-  | { a: 'number'; kind: 'damage' | 'power' | 'base' | 'kill' | 'heal' | 'gold' | 'income'; value: number; at: Anchor; important: boolean; key?: string; /** Merge window for `key` (default the tuning's). */ mergeMs?: number }
+  | { a: 'number'; kind: 'damage' | 'power' | 'base' | 'kill' | 'heal' | 'gold' | 'income'; value: number; at: Anchor; important: boolean; key?: string; /** Merge window for `key` (default the tuning's). */ mergeMs?: number; /** Items 51/52: a smaller, muted label (a hit clinked off a Hardened hide or caught by the troop's own shield). */ small?: boolean }
   | { a: 'turret'; side: Side; mount: number; op: 'buildStart' | 'built' | 'sell' | 'replace' | 'fire'; card: CardId; targetId?: number }
   | { a: 'base'; side: Side; op: 'hit' | 'collapse' }
   | { a: 'baseTreasury'; side: Side; level: number }
