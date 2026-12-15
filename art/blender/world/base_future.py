@@ -22,7 +22,10 @@ AI-tells rules (T-R5: no decorative glow):
   contrast, no windows, emblems or lamps there; the windows, the emblems and the lit side sit outside them, on the
   spire's left;
 - the plinth in two charcoal steps under a lit ceramic coping (a dark mass with a lit top edge), pale hazard chevrons
-  at the gate apron; the hover discs' glow rings are dark thruster skirts under ceramic decks.
+  at the gate apron; the hover discs' glow rings are dark thruster skirts under ceramic decks;
+- the gate on the lowest drum's front (a charcoal frame round two ceramic leaves, a team-dark lintel under a team
+  strip, two steps) and a service riser up the left front (two gunmetal pipes in charcoal brackets): secondary shapes
+  that read at game scale where the clean ceramic read as one material (look-dev r3).
 """
 import math
 
@@ -49,7 +52,7 @@ DEPTHS = [-40, -24, -40, -24]
 SP = (-92.0, 26.0)
 PROFILE = [(0, 0), (42, 0), (40, 40), (32, 110), (24, 170), (17, 226), (0, 226)]   # (radius, height above 16)
 COLLARS = (56, 128, 196)
-PANEL_HL = True          # the panels take the lifts (core shadow, top light, a soft edge light)
+PANEL_HL = False         # plain cel panels: with the lifts each panel caught a lit top and a dark foot (tiles)
 # the turret boxes on the screen (lu from the feet, y up): 45 lu to either side of a mount and 75 lu up
 BOXES = [(mx - 45, mx + 45, my - 4, my + 75) for mx, my in ((-6, 46), (-50, 112), (-8, 178), (-56, 246))]
 
@@ -79,8 +82,9 @@ def spire_tone(p, u, v, row, col, rnd):
 
 
 # the team panels: one tall panel on each of the two middle drums, on the spire's left front (outside the turret
-# boxes): (z0, z1, a0, a1) in char degrees
-TEAM_PANELS = [(61.0, 123.0, -112.0, -72.0), (133.0, 191.0, -150.0, -112.0)]
+# boxes): (z0, z1, a0, a1) in char degrees (32 and 30 degrees wide: the skins' contract holds each model's body team
+# share to at least the standard base's minus 3 points, and Bio-Dome Arcology's is 6.4)
+TEAM_PANELS = [(61.0, 123.0, -112.0, -80.0), (133.0, 191.0, -120.0, -90.0)]
 
 
 def build(rig, M):
@@ -102,10 +106,8 @@ def build(rig, M):
     # the spire: a darker ceramic core (it shows in the panel joints) clad in panels; the tip that can fall
     g = Geo().lathe(PROFILE, (SP[0], SP[1], 16), (SP[0], SP[1], 16 + 226), segs=40)
     rig.part("body", g, KD.CER_CORE)
-    rows = [(17.0, 51.0, list(range(-210, 61, 30))),
-            (61.0, 92.0, list(range(-205, 66, 30))), (92.0, 123.0, list(range(-220, 51, 30))),
-            (133.0, 162.0, list(range(-206, 64, 34))), (162.0, 191.0, list(range(-223, 47, 34))),
-            (201.0, 238.0, list(range(-214, 56, 40)))]
+    rows = [(17.0, 51.0, list(range(-219, 52, 45))), (61.0, 123.0, list(range(-194, 47, 40))),
+            (133.0, 191.0, list(range(-226, 50, 46))), (201.0, 238.0, list(range(-210, 31, 60)))]
 
     def skip(p, ri, ci):
         # the team panels take their place (they are built below as panels of their own)
@@ -114,7 +116,7 @@ def build(rig, M):
             if z0 <= p[2] <= z1 and a0 - 8 <= a <= a1 + 8:
                 return True
         return False
-    panels = KD.lathe_panels(rig, "body", SP, radius_at, rows, spire_tone, skip=skip, seed=5)
+    panels = KD.lathe_panels(rig, "body", SP, radius_at, rows, spire_tone, skip=skip, seed=5, gap=0.5)
     tp = {}
     for z0, z1, a0, a1 in TEAM_PANELS:
         KD.sector_panel(tp.setdefault("team", Geo()), SP, radius_at, math.radians(a0), math.radians(a1), z0 + 0.3,
@@ -122,7 +124,7 @@ def build(rig, M):
         KD.sector_panel(tp.setdefault("team_dk", Geo()), SP, radius_at, math.radians(a0), math.radians(a1), z1 - 8.6,
                         z1 - 0.3, relief=0.75)
     # the pale hex on each team panel (9 lu across: it reads at game scale), laid on the panel's surface
-    face = F.Face(rig, "body", [tp["team"]], yaw_deg=BASE_YAW)
+    face = F.Face(rig, "body", [tp["team"]], yaw_deg=BASE_YAW, lift=1.1)
     hexes = Geo()
     for z0, z1, a0, a1 in TEAM_PANELS:
         am = math.radians((a0 + a1) / 2)
@@ -206,6 +208,8 @@ def build(rig, M):
     chipped_cracks(rig, "crack3", [[(SP[0] - 6, SP[1] - 22, 214), (SP[0] - 1, SP[1] - 22, 204), (SP[0] - 6, SP[1] - 22, 192)],
                                    [(SP[0] + 22, SP[1] - 38, 44), (SP[0] + 27, SP[1] - 38, 34)]], CRACK, WHITE_LT, w=1.8)
     _windows(rig)
+    _gate(rig)
+    _riser(rig)
     _damage(rig)
     rubble(rig, "rubble1", [(-158, -40), (-136, -48)], CHAR_LT, seed=3)
     rubble(rig, "rubble2", [(-96, -54), (-64, -58)], WHITE, seed=13)
@@ -243,9 +247,9 @@ def _deck(rig, joint, m, anchor):
     rx, t = 24.0, 5.0
     g = Geo()
     cyl(g, (x - 1, y + 4, z - t), (x - 1, y + 4, z), rx, rx + 1.5, bevel=1.2, segs=32, squash=(1.0, 0.72))
-    rig.part(joint, g, KD.CER_MID[1])
+    rig.part(joint, g, KD.CER_SH[0])
     g = Geo()
-    cyl(g, (x - 1, y + 4, z - t - 1.2), (x - 1, y + 4, z - t + 1.6), rx + 0.4, rx + 1.0, bevel=0.5, segs=32,
+    cyl(g, (x - 1, y + 4, z - t - 0.8), (x - 1, y + 4, z - t + 1.2), rx + 0.4, rx + 1.0, bevel=0.5, segs=32,
         squash=(1.0, 0.72))
     rig.part(joint, g, team=True, outline=0.3)
     g = Geo()
@@ -321,6 +325,55 @@ def _windows(rig):
             x, y, zz = front(z, dx, push=1.2)
             d.slab([(x - 2.3, zz - 5.8), (x + 2.3, zz - 5.8), (x + 2.3, zz + 5.8), (x - 2.3, zz + 5.8)], y, 1.0)
     rig.part("darkwin", d, "#2A2E36", outline=0, highlight=False)
+
+
+def _gate(rig):
+    """The spire's gate on the lowest drum's front (outside the turret boxes): a charcoal frame round two ceramic
+    door leaves (a dark seam between them, a shadow tone on the right leaf), a team-dark lintel with a team strip
+    over it, two charcoal steps on the plinth."""
+    from ageborn_art import look
+    z0, z1, half = 18.0, 43.0, 9.0
+    xl, yl, _ = front(30.0, -12.0 - half, push=0.0)
+    xr, yr, _ = front(30.0, -12.0 + half, push=0.0)
+    y = min(yl, yr) - 0.8
+    xc = (xl + xr) / 2
+    fr, lv, lv2, seam, top, tdk = Geo(), Geo(), Geo(), Geo(), Geo(), Geo()
+    fr.slab([(xc - half - 2.2, z0 - 1.0), (xc + half + 2.2, z0 - 1.0), (xc + half + 2.2, z1 + 2.0), (xc - half - 2.2, z1 + 2.0)], y + 0.6, 1.4)
+    lv.slab([(xc - half, z0), (xc - 0.5, z0), (xc - 0.5, z1), (xc - half, z1)], y - 0.3, 1.0)
+    lv2.slab([(xc + 0.5, z0), (xc + half, z0), (xc + half, z1), (xc + 0.5, z1)], y - 0.3, 1.0)
+    seam.slab([(xc - 0.6, z0), (xc + 0.6, z0), (xc + 0.6, z1), (xc - 0.6, z1)], y - 0.1, 0.8)
+    for k in range(3):
+        zz = z0 + 5.0 + k * 7.0
+        seam.slab([(xc - half + 1.6, zz), (xc - 1.8, zz), (xc - 1.8, zz + 0.7), (xc - half + 1.6, zz + 0.7)], y - 0.5, 0.6)
+        seam.slab([(xc + 1.8, zz), (xc + half - 1.6, zz), (xc + half - 1.6, zz + 0.7), (xc + 1.8, zz + 0.7)], y - 0.5, 0.6)
+    tdk.slab([(xc - half - 2.6, z1 + 2.0), (xc + half + 2.6, z1 + 2.0), (xc + half + 2.6, z1 + 5.0), (xc - half - 2.6, z1 + 5.0)], y + 0.2, 1.6)
+    top.slab([(xc - half - 2.6, z1 + 5.0), (xc + half + 2.6, z1 + 5.0), (xc + half + 2.6, z1 + 6.6), (xc - half - 2.6, z1 + 6.6)], y + 0.2, 1.6)
+    rig.part("body", fr, KD.CHAR_LT, outline=0.4)
+    rig.part("body", lv, KD.CER_MID[0], outline=0, highlight=False)
+    rig.part("body", lv2, KD.CER_SH[0], outline=0, highlight=False)
+    rig.part("body", seam, KD.CHAR, outline=0, highlight=False)
+    look.team_part(rig, "body", tdk, outline=0)
+    rig.part("body", top, team=True, outline=0)
+    g = Geo()
+    box(g, (xc, y - 4.0, 15.6), (half + 3.0, 3.2, 1.4), p=6, cuts=1, rot=(0, 0, 0))
+    box(g, (xc, y - 7.4, 12.4), (half + 4.0, 3.0, 1.4), p=6, cuts=1, rot=(0, 0, 0))
+    rig.part("body", g, KD.CHAR_LT)
+
+
+def _riser(rig):
+    """A service riser up the spire's left front, left of the team panels: two gunmetal pipes with charcoal brackets
+    at each drum (a vertical secondary line on the turned form; outside the turret boxes)."""
+    g, b = Geo(), Geo()
+    for z0, z1 in ((60.0, 122.0), (134.0, 190.0)):
+        for k, dx in enumerate((-26.0, -22.6)):
+            xa, ya, _ = front(z0, dx * (radius_at(z0) / 37.0), push=1.6 + 0.4 * k)
+            xb, yb, _ = front(z1, dx * (radius_at(z1) / 37.0), push=1.6 + 0.4 * k)
+            g.capsule((xa, ya, z0), (xb, yb, z1), 1.1, 1.0)
+        for zz in (z0 + 6.0, (z0 + z1) / 2, z1 - 6.0):
+            xa, ya, _ = front(zz, -24.3 * (radius_at(zz) / 37.0), push=1.2)
+            box(b, (xa, ya, zz), (3.4, 1.4, 1.1), p=6, cuts=1)
+    rig.part("body", g, KD.GUNMETAL, finish="metal", outline=0.4)
+    rig.part("body", b, KD.CHAR, outline=0.3)
 
 
 def _damage(rig):

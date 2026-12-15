@@ -36,6 +36,7 @@ import { fireProjectile } from './projectiles';
 import { markPlayed } from './training';
 import { unitSpeed } from './movement';
 import { turretRange } from './targeting';
+import { dropShell } from './testudo';
 
 // ---------------------------------------------------------------------------------------------
 // Counting and the pad context
@@ -261,6 +262,8 @@ function complete(ctx: Ctx, u: UnitRt, r: UnitRules): void {
     const fromX = e.x;
     e.x = xOf(fp + r.half + er.half, u.side);
     if (e.x !== fromX) emit(ctx, { e: 'knockback', id: e.id, fromX, toX: e.x });
+    // The Legion's testudo (A18.17.6): pushed out like a knockback, the shell drops open.
+    if (e.x !== fromX && e.testudo !== undefined) dropShell(ctx, e);
   }
   emit(ctx, { e: 'fortBuilt', id: u.id });
 }

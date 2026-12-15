@@ -11,6 +11,7 @@ import type { CardId, Observation, PowerSlot } from '@/contracts';
 import { BP, PPM, TICKS_PER_SECOND } from '@/core';
 import type { CardBook } from './book';
 import { FoeGoldEstimator } from './estimate';
+import { WarCryWatch } from './signatures';
 
 /** Own base HP history kept for burst estimates (5 s). */
 const BASE_TRAIL_TICKS = 5 * TICKS_PER_SECOND;
@@ -70,6 +71,8 @@ export class BotMemory {
   readonly composition = new Map<CardId, RememberedCard>();
   /** Own base HP (bp) of the last 5 s of observations, oldest first. */
   private readonly baseTrail: number[] = [];
+  /** When each own War Cry is ready again (A18.17.11 "Tiers": VII+ time pushes to it); fed on drop-1 content only. */
+  readonly warCries = new WarCryWatch();
 
   constructor(private readonly book: CardBook) {
     this.estimator = new FoeGoldEstimator(book);
@@ -137,6 +140,7 @@ export class BotMemory {
     }
 
     this.estimator.observe(obs);
+    if (this.book.sigActive) this.warCries.observe(obs, this.book);
   }
 
   /**

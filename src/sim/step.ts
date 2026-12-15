@@ -21,6 +21,7 @@ import { movementSystem } from './systems/movement';
 import { powerSystem } from './systems/powers';
 import { projectileSystem } from './systems/projectiles';
 import { statusSystem } from './systems/status';
+import { testudoSystem } from './systems/testudo';
 import { trainingSystem } from './systems/training';
 import { turretFireSystem, turretTimerSystem } from './systems/turrets';
 import { winSystem } from './systems/win';
@@ -60,7 +61,8 @@ export function stepTick(ctx: Ctx, cmds: readonly TimedCommand[]): SimEvent[] {
   impactSystem(ctx); //                      13. impact resolution, then knockback and pulls; then fort
   fortDecaySystem(ctx); //                       decay (A16.14.2)
   deathSystem(ctx); //                       14. deaths, bounties, on-death effects, compaction
-  movementSystem(ctx); //                    15. movement
+  testudoSystem(ctx); //                     15. the testudo's phases (A18.17.6), then movement
+  movementSystem(ctx);
   winSystem(ctx); //                         16. win check
   if (s.tick % HASH_EVERY === 0) s.hashes.push(hashState(s)); // 17. state hash
   return ctx.ev;

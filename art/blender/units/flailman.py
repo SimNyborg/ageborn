@@ -26,6 +26,7 @@ underhand swing):
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -42,8 +43,12 @@ FEET = (176, 326)
 ANCHORS = {"head": (2, 64), "hitCenter": (0, 32)}
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-BEARD = "#5C4636"
+# the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a brawler (jowls under a black full beard and
+# moustache, a rosy bulb nose, an angry brow, a toothy grin): the burly one, a heavy build
+HEAD_TYPE = H.card("medieval", "round", beard="full", moustache="bushy", brow="angry", brow_w=1.3, mouth="grin", lid=0.12,
+              marks=(), hair="crop", hair_col="black", tone="olive")
+BUILD = "heavy"
+SKIN, BEARD = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5C4636")
 LEATHER = "#6B5647"
 LEATHER_DK = "#4E3F33"
 HOSE = "#6E7782"
@@ -127,18 +132,9 @@ def build(rig):
     g = Geo().blob((0.4, 0, 36.4), (10.6, 11.2, 3.6), p=2.4)   # padded collar
     rig.part("torso", g, team=True)
 
-    # head: broad face, a big bushy beard and brows, a smug look
-    head = Geo().blob((2, 0, 47.6), (11.6, 11.0, 11.0), p=2.3)
-    head.blob((14.0, -0.6, 45.6), (3.6, 3.2, 3.2), p=2.0)  # nose
-    beard = Geo().blob((8.0, 0, 41.0), (8.6, 10.6, 7.6), p=2.2)
-    beard.blob((11.0, 0, 37.6), (5.4, 6.8, 5.0), p=2.2)
-    K.face2(rig, [head], SKIN, cx=12.0, cz=48.8, eye_r=(3.6, 3.3, 4.2), brow=BEARD, brow_w=1.25,
-            mouth_dz=-7.0, mouth_x=12.6, eye_at=(13.8, 49.0), mark_r=3.9, extra_geos=[beard])
-    rig.part("head", head, SKIN)
-    rig.part("head", beard, BEARD, finish="hair")
-    g = Geo().blob((13.2, -3.6, 43.6), (3.2, 4.0, 2.0), p=2.2, rot=(18, 0, -10))   # moustache lobes
-    g.blob((13.2, 2.8, 43.6), (3.2, 4.0, 2.0), p=2.2, rot=(-18, 0, -10))
-    rig.part("head", g, BEARD, finish="hair")
+    # head (heads.py): the round brawler under the riveted cap
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2, 0, 47.6), r=(11.6, 11.0, 11.0), cx=12.0, cz=48.8,
+           nose=(14.0, -0.6, 45.6), eye_r=(3.6, 3.3, 4.2), mouth_x=12.6, mouth_dz=-7.0, capped=True)
     _cap(rig, "cap")
 
     # arms: team sleeves with leather bracers, bare fists
@@ -178,6 +174,7 @@ def build(rig):
     rig.part("flail_loose", g, WOOD)
     g = Geo().sphere((22.0, -10.0, 30.0), BALL_R, cuts=3)
     rig.part("flail_loose", g, IRON, finish="metal")
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 

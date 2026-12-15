@@ -5,6 +5,7 @@
  */
 import { Container, Sprite, Text, type Graphics, type TextStyleOptions, type Texture } from 'pixi.js';
 import { mulberry32, type CosmeticRng } from '@/core';
+import { FONT_DISPLAY, FONT_FILES } from '@/core/fonts';
 import { clamp01 } from './ease';
 
 export interface ParticleSpec {
@@ -190,7 +191,40 @@ export function drawBolt(g: Graphics, rng: CosmeticRng, x0: number, y0: number, 
   path(Math.max(1, width * 0.35), 0xffffff, 1);
 }
 
-export const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+/** The stage's words ("Epic!", the walkout names) in the game's display face (queue item 55, T-U1). */
+export const FONT = FONT_DISPLAY;
+
+/**
+ * The faces for the stage's canvas words. A Pixi text keeps the face it is first drawn in, so labels made before the
+ * faces are in are drawn again once they are (the same files the menus use; `src/core/fonts.ts`). The capsule package
+ * may not import the battle's `render/canvasFonts.ts`, so it loads them itself; the browser shares the requests.
+ */
+let facesIn = false;
+let facesLoading: Promise<void> | null = null;
+const redraw = new Set<Text>();
+
+export function loadStageFonts(): Promise<void> {
+  if (facesLoading) return facesLoading;
+  const set = typeof document === 'undefined' ? undefined : document.fonts;
+  if (!set || typeof FontFace === 'undefined') {
+    facesIn = true;
+    facesLoading = Promise.resolve();
+    return facesLoading;
+  }
+  const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+  facesLoading = Promise.allSettled(
+    FONT_FILES.map((f) => {
+      const face = new FontFace(f.family, `url(${base}${f.file}) format('woff2')`, { weight: f.weight, style: 'normal', display: 'swap' });
+      set.add(face);
+      return face.load();
+    }),
+  ).then(() => {
+    facesIn = true;
+    for (const t of redraw) if (!t.destroyed) t.style.update();
+    redraw.clear();
+  });
+  return facesLoading;
+}
 
 /** A bold outlined label, crisp at the stage's design scale. */
 export function label(text: string, size: number, color: number, o: Partial<TextStyleOptions> & { outline?: number; outlineColor?: number } = {}): Text {
@@ -210,6 +244,10 @@ export function label(text: string, size: number, color: number, o: Partial<Text
     },
   });
   t.anchor.set(0.5);
+  if (!facesIn) {
+    redraw.add(t);
+    void loadStageFonts();
+  }
   return t;
 }
 

@@ -23,7 +23,7 @@ export const WORLD_TURRET_SHEETS: Readonly<Record<AgeId, readonly string[]>> = {
   modern: ['mg_nest', 'flak_gun', 'howitzer', 'searchlight_sniper', 'anti_tank_gun', 'rocket_battery'],
   future: ['pulse_laser', 'arc_coil', 'plasma_mortar', 'gravity_well', 'cryo_pod', 'tractor_beam'],
   // A17 ages (art/blender/world/turrets_<age>.py)
-  bronze: ['archer_tower', 'sun_mirror', 'onager', 'gorgon_bust'],
+  bronze: ['archer_tower', 'sun_mirror', 'onager', 'gorgon_bust', 'net_caster', 'polybolos'],
   industrial: ['gatling_gun', 'mortar_pit', 'boiler_mortar', 'tesla_tower', 'rivet_spitter', 'steam_hammer'],
   cosmic: ['ion_turret', 'starburst_gun', 'starfall_battery', 'tachyon_lance', 'shard_spitter', 'event_horizon'],
 };

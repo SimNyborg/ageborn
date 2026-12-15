@@ -739,7 +739,7 @@ export class EventMapper {
         const ownTurretKill = turret !== null && turret.side === this.mySide && diedNow.has(ev.targetId);
         const kind = power ? 'power' : ownTurretKill ? 'kill' : 'damage';
         const key = power ? `c${ev.castId ?? ev.sourceId}:${ev.targetId}` : `${ev.sourceId}:${ev.targetId}`;
-        out.push({ a: 'number', kind, value: ev.damage / 100, at, important: power || ownTurretKill, key, ...(field ? { mergeMs: FIELD_NUMBER_MERGE_MS } : {}) });
+        out.push({ a: 'number', kind, value: ev.damage / 100, at, important: power || ownTurretKill, key, ...(field ? { mergeMs: FIELD_NUMBER_MERGE_MS } : {}), ...(clink || ownShield ? { small: true } : {}) });
         out.push({ a: 'intensity', amount: ev.heavy ? tun.intensity.heavy : tun.intensity.hit });
         return;
       }
@@ -1234,7 +1234,8 @@ export class EventMapper {
         return;
       }
       case 'formed': {
-        this.sig.formed(ev.side, ev.kind, ev.ids, ev.tick);
+        // a formation that only changed its membership keeps its band and glyph and does not lock again
+        if (!this.sig.formed(ev.side, ev.kind, ev.ids, ev.tick).fresh) return;
         // the lock (A18.17.5): a clack and a little dust at the front member; the shell's lock plays from `testudo`
         const front = ev.ids[0];
         const u = front !== undefined ? unit(front) : undefined;
@@ -1243,7 +1244,7 @@ export class EventMapper {
         return;
       }
       case 'unformed':
-        this.sig.unformed(ev.side, ev.kind, ev.ids);
+        this.sig.unformed(ev.side, ev.kind, ev.ids, ev.tick);
         return;
       case 'glanced':
         this.sigGlance(ev, unit, out);
@@ -1376,6 +1377,8 @@ export class EventMapper {
     // the shot's world direction, toward the shield
     const shotDir: 1 | -1 = fromX !== undefined ? (by.x >= fromX ? 1 : -1) : dirOf(by.side) === 1 ? -1 : 1;
     const legion = ev.kind === 'testudo';
+    // the shell's scutum shudders under it (the view's, from the state: it knows each legionary's role)
+    if (legion) this.sig.shellGlance(ev.by, ev.tick);
     const nowMs = ev.tick * 50;
     const last = this.glanceAt.get(ev.by);
     if (last === undefined || nowMs - last >= t.glanceGapMs) {

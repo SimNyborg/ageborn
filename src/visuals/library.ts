@@ -17,6 +17,7 @@ import { AGE_PUPPETS } from './puppets';
 import type { BasePuppet } from './rigs/base';
 import type { TurretPuppet } from './rigs/turret';
 import { SKIN_PUPPETS } from './skins';
+import { SIGNATURE_ICON_PUPPETS } from './effects/signatureRecipes';
 import type { PuppetDef } from './types';
 
 export const UNIT_PUPPETS: readonly PuppetDef[] = AGES.flatMap((a) => AGE_PUPPETS[a].units);
@@ -153,6 +154,8 @@ const ALL: PuppetDef[] = [
   ...SKIN_PUPPETS,
   ...PROJECTILE_SPRITES,
   ...ICON_SPRITES,
+  // items 51/52: the formation glyphs and the state pips (track SIG-VIEW)
+  ...SIGNATURE_ICON_PUPPETS,
 ];
 
 const BY_ID = new Map<string, PuppetDef>();

@@ -12,6 +12,7 @@ import { ARENAS } from './backdrops/ground';
 import { BACKDROP_THEMES } from './backdrops/themes';
 import { turretClipSet, unitClipSet } from './clips';
 import { FX_RECIPES } from './effects/recipes';
+import { SIGNATURE_ICON_PUPPETS } from './effects/signatureRecipes';
 import { getPart } from './parts/registry';
 import { BASE_PUPPETS, ICON_SPRITES, PROJECTILE_SPRITES, TURRET_PUPPETS, UNIT_PUPPETS } from './library';
 import { isTeamZone } from './palette';
@@ -112,6 +113,9 @@ export function buildProceduralManifest(): Record<string, VisualDef> {
   for (const p of PROJECTILE_SPRITES) m[p.id] = spriteDef(p.id, p.heightLu, { kind: 'zones', zones: ['team'] });
   for (const r of FX_RECIPES) m[r.id] = spriteDef(r.id, 20, { kind: 'zones', zones: r.sprites?.some((s) => s.tint === 'team') ? ['team'] : [] }, { play: code(r.id, r.durationMs, r.loops ?? false) });
   for (const p of ICON_SPRITES) m[p.id] = spriteDef(p.id, p.heightLu, teamSpec(p));
+  // items 51/52 (track SIG-VIEW): icon.formation.<glyph>, icon.state.charging and .aiming, icon.raid (the keyword glyphs
+  // icon.kw.<family> are SVG data for the UI's chips, in core/keywordGlyphs.ts)
+  for (const p of SIGNATURE_ICON_PUPPETS) m[p.id] = spriteDef(p.id, p.heightLu, teamSpec(p));
   return m;
 }
 

@@ -21,6 +21,7 @@ import type {
   EffectId,
   FortDef,
   FortKind,
+  GlanceKind,
   PowerDef,
   ShowcaseMove,
   Side,
@@ -28,6 +29,7 @@ import type {
   UnitDef,
   VisualId,
 } from '@/contracts';
+import { signatureMove, signatureShow, type SigShow } from './signature';
 
 // ---------------------------------------------------------------------------------------------
 // Actors (their ids double as the unit ids the event mapper sees)
@@ -54,7 +56,7 @@ export const DUMMY_CARD = 'training_dummy';
 
 const TICK_MS = 50;
 /** How far a dummy walks in from beyond the right edge, lu (it comes into view at once). */
-const ENTER_LU = 80;
+export const ENTER_LU = 80;
 
 // ---------------------------------------------------------------------------------------------
 // Plans
@@ -115,6 +117,11 @@ export interface TroopPlan {
   foe: { by: 'dummy'; attack: AttackShow } | { by: 'shot'; card: CardId; attack: AttackShow };
   layout: { heroX: number; spawnX: number; dummyX: number; altitude: number; helperX: number; members: { dx: number; dy: number }[] };
   moves: readonly ShowcaseMove[];
+  /**
+   * The signature beat (DESIGN A18.17.9, `signature.ts`): only for a card whose content carries a `signature` or a
+   * formation role, which live content gets only at the switch-on (A18.17.13); null for every live card.
+   */
+  sig: SigShow | null;
 }
 
 export interface TurretPlan {
@@ -180,7 +187,7 @@ function heavyBody(u: UnitDef): boolean {
 const SHOWN_ABILITIES: readonly AbilityDef['kind'][] = ['pounce', 'callStrike', 'timeStop', 'emp', 'periodicShieldAura'];
 
 /** A card's first ranged Common of an age (the unseen marksman's look and sound). */
-function marksmanOf(content: CompiledContent, age: string): UnitDef | undefined {
+export function marksmanOf(content: CompiledContent, age: string): UnitDef | undefined {
   const all = Object.values(content.units).filter((u) => u.age === age && !u.hidden && !u.summon && !u.levy && u.released !== false);
   const shoots = (u: UnitDef): boolean => {
     const p = u.attacks[0]?.projectile;
@@ -243,6 +250,8 @@ export function troopPlan(content: CompiledContent, def: UnitDef, art?: HeroArt)
     { dx: 0, dy: 0 },
     { dx: -Math.round(sizeLu * 0.55), dy: 12 },
     { dx: -Math.round(sizeLu * 0.95), dy: -12 },
+    // a squad of 4 (the Legion, A18.17.6; drop-1 content only)
+    { dx: -Math.round(sizeLu * 1.45), dy: 4 },
   ];
   // the dummy swings back at melee ground units; ranged, air and long-reach units take an enemy shot
   const dummyAtk = dummy?.attacks[0];
@@ -280,14 +289,20 @@ export function troopPlan(content: CompiledContent, def: UnitDef, art?: HeroArt)
       members: rows.slice(0, members),
     },
     moves: [],
+    sig: null,
   };
+  plan.sig = signatureShow(content, def, plan);
   plan.moves = troopMoves(plan);
   return plan;
 }
 
-/** A troop's moves in cycle order: walk in, idle, each attack variant, the specials, a hit, a KO. */
+/**
+ * A troop's moves in cycle order: walk in, idle, its signature beat (drop-1 content), each attack variant, the
+ * specials, a hit, a KO.
+ */
 export function troopMoves(p: TroopPlan): ShowcaseMove[] {
   const out: ShowcaseMove[] = ['walk', 'idle'];
+  if (p.sig) out.push('signature');
   for (const v of p.variants) out.push(v as ShowcaseMove);
   if (p.alt) out.push('attack_alt');
   if (p.ability) out.push('ability');
@@ -369,7 +384,7 @@ export function showcasePlan(content: CompiledContent, card: CardId, art?: HeroA
 export function planVisuals(content: CompiledContent, plan: ShowcasePlan): VisualId[] {
   const v = (card: CardId | undefined): VisualId | undefined => (card ? (content.units[card]?.visualId ?? undefined) : undefined);
   const out: (VisualId | undefined)[] = [v(DUMMY_CARD)];
-  if (plan.kind === 'troop') out.push(plan.visualId, v(plan.summon?.card));
+  if (plan.kind === 'troop') out.push(plan.visualId, v(plan.summon?.card), ...(plan.sig?.cards ?? []).map(v));
   else if (plan.kind === 'turret') out.push(plan.visualId);
   else if (plan.kind === 'fort') out.push(plan.visualId, v(plan.levy?.card));
   else out.push(v(plan.allies?.card), v(plan.paradrop?.card), plan.foeTurret?.visualId);
@@ -388,9 +403,11 @@ export type Beat =
   | { at: number; k: 'vanish'; id: number }
   | { at: number; k: 'walk'; id: number; toX: number; speed: number }
   | { at: number; k: 'dash'; id: number; toX: number; ms: number; lift: number }
-  | { at: number; k: 'attack'; id: number; target: number; windupMs: number; index: number; variant?: string }
+  /** `charge` and `shove` mark a Momentum charge swing and a shove swing (A18.17.3, drop-1 content). */
+  | { at: number; k: 'attack'; id: number; target: number; windupMs: number; index: number; variant?: string; charge?: true; shove?: true }
   | { at: number; k: 'shot'; from: number; target: number; index: number; visualId: string; travelMs: number; arc: boolean }
-  | { at: number; k: 'hit'; target: number; source: number; card: CardId; dmgType: DmgType; heavy: boolean; by: KillerKindLike; castId?: number }
+  /** `glance`: a shield stopped part of it (A18.17.4): the `glanced` event goes in the same batch as the hit. */
+  | { at: number; k: 'hit'; target: number; source: number; card: CardId; dmgType: DmgType; heavy: boolean; by: KillerKindLike; castId?: number; glance?: { by: number; kind: GlanceKind; covered?: number } }
   | { at: number; k: 'die'; id: number; killer: number | null }
   | { at: number; k: 'ability'; id: number; ability: AbilityDef['kind']; x?: number }
   | { at: number; k: 'heal'; id: number }
@@ -403,7 +420,19 @@ export type Beat =
   | { at: number; k: 'power'; op: 'telegraph'; x: number; zone: number; ms: number; target?: number }
   | { at: number; k: 'power'; op: 'impact'; x: number; index: number }
   /** Suppress's enemy turret: dropped onto its spot, or jammed for `ms`. */
-  | { at: number; k: 'foeTurret'; op: 'place' | 'silence'; ms?: number };
+  | { at: number; k: 'foeTurret'; op: 'place' | 'silence'; ms?: number }
+  /**
+   * Signature events in one batch (A18.17, drop-1 content): `charged`, `knockback`, `formed`, `unformed`, `raidPast`,
+   * `testudo`, `abilityUsed`, `statusApplied`. The stage fills an event's `x` from its actor (`id`) when absent.
+   */
+  | { at: number; k: 'events'; evs: SigEvent[] }
+  /** The signature move's caption moves to its next part (the formation after the family beat). */
+  | { at: number; k: 'part'; index: number }
+  /** Reduce motion's aim (A18.17.9 "the pose and the chip"): the sight line and the reticle, no clip and no shot. */
+  | { at: number; k: 'aim'; id: number; target: number; ms: number };
+
+/** A signature event body as the sim emits it (its `tick` comes from the stage clock). */
+export type SigEvent = { e: string } & Record<string, unknown>;
 
 export interface MoveScript {
   move: ShowcaseMove;
@@ -420,6 +449,8 @@ export interface MoveContext {
   dummyHits?: number;
   /** Blows the standing wall has taken (each knocks a crumble stage off). */
   structureHits?: number;
+  /** Reduce motion: the signature move shows the pose and the chip only (A18.17.9). */
+  reduce?: boolean;
 }
 
 /** Projectile flight time, ms (the sim's travel at the projectile's speed over the stage distance). */
@@ -433,9 +464,17 @@ function recoverMs(a: AttackShow): number {
 }
 
 /** The beats of one attack from `from` at `target` (distance `dist` lu), starting at `t0` (Home's island plays them too). */
-export function attackBeats(a: AttackShow, from: number, target: number, card: CardId, dist: number, t0: number, o: { variant?: string; by?: KillerKindLike; skipStart?: boolean } = {}): { beats: Beat[]; impact: number; end: number } {
+export function attackBeats(
+  a: AttackShow,
+  from: number,
+  target: number,
+  card: CardId,
+  dist: number,
+  t0: number,
+  o: { variant?: string; by?: KillerKindLike; skipStart?: boolean; charge?: boolean; shove?: boolean } = {},
+): { beats: Beat[]; impact: number; end: number } {
   const beats: Beat[] = [];
-  if (!o.skipStart) beats.push({ at: t0, k: 'attack', id: from, target, windupMs: a.windupMs, index: a.index, ...(o.variant ? { variant: o.variant } : {}) });
+  if (!o.skipStart) beats.push({ at: t0, k: 'attack', id: from, target, windupMs: a.windupMs, index: a.index, ...(o.variant ? { variant: o.variant } : {}), ...(o.charge ? { charge: true as const } : {}), ...(o.shove ? { shove: true as const } : {}) });
   const fire = t0 + a.windupMs;
   let impact = fire;
   if (a.shot) {
@@ -509,6 +548,8 @@ function troopMove(p: TroopPlan, move: ShowcaseMove, ctx: MoveContext): MoveScri
     }
     case 'ability':
       return abilityMove(p, ctx, dist);
+    case 'signature':
+      return signatureMove(p, ctx);
     case 'summon': {
       const s = p.summon;
       if (!s) return { move, beats, ms: 400 };
@@ -558,7 +599,7 @@ function troopMove(p: TroopPlan, move: ShowcaseMove, ctx: MoveContext): MoveScri
 }
 
 /** The hero's hit (or KO): the dummy's club for melee units, an unseen marksman's shot otherwise. */
-function foeBeats(p: TroopPlan, target: number, heavy: boolean, t0: number): { beats: Beat[]; impact: number; source: number; card: CardId; dmg: DmgType } {
+export function foeBeats(p: TroopPlan, target: number, heavy: boolean, t0: number): { beats: Beat[]; impact: number; source: number; card: CardId; dmg: DmgType } {
   if (p.foe.by === 'dummy') {
     const a = { ...p.foe.attack, heavy };
     const r = attackBeats(a, DUMMY, target, DUMMY_CARD, 0, t0);

@@ -126,6 +126,13 @@ export function formationRows(rows: Map<number, number>, ids: readonly number[],
 export const SHELL_ROW_HALF_LU = 6;
 /** The gather: a closed legionary's drawn x moves up to this far toward its group's centre (lu). */
 export const SHELL_GATHER_LU = 12;
+/**
+ * The shell's tiling (SIG-ART's art spike, condition 3): two legionaries of one row stand at least this far apart in
+ * drawn x, so the shields tile instead of covering each other (a squad trains its four on one spot and marches as a
+ * clump until something stops it); and how far such a spread may move a legionary from its sim x (lu).
+ */
+export const SHELL_MIN_GAP_LU = 9.6;
+export const SHELL_SPREAD_MAX_LU = 18;
 
 /** A legionary's place in the shell: the front shield, a side shield or the roof (item 45 4.1). */
 export type ShellRole = 'front' | 'side' | 'roof';
@@ -140,12 +147,14 @@ export interface ShellPlace {
 }
 
 /**
- * A testudo group's shell (item 45 4.1, view only): `ids` front first, `xs` their x (lu), `row` the group's row. The
- * members fill two depth rows in turn, the near row first: the frontmost of the near row holds the front shield, the
- * rest of the near row the side shields, the far row the roof. Each closed member's drawn x gathers up to 12 lu toward
- * the group's centre, so the shields tile into one shell (the sim's x is untouched: minimap, camera and powers keep it).
+ * A testudo group's shell (item 45 4.1, view only): `ids` front first, `xs` their x (lu), `row` the group's row,
+ * `facing` the side's (+1 toward +x). The members fill two depth rows in turn, the near row first: the frontmost of the
+ * near row holds the front shield, the rest of the near row the side shields, the far row the roof. Each closed
+ * member's drawn x gathers up to 12 lu toward the group's centre, so the shields tile into one shell; members standing
+ * (nearly) on one spot spread to {@link SHELL_MIN_GAP_LU} apart in each row, front first, around where they stood. The
+ * sim's x is untouched: minimap, camera and powers keep it.
  */
-export function shellLayout(ids: readonly number[], xs: readonly number[], row: number): ShellPlace[] {
+export function shellLayout(ids: readonly number[], xs: readonly number[], row: number, facing: 1 | -1 = 1): ShellPlace[] {
   const n = ids.length;
   if (n === 0) return [];
   let lo = Infinity;
@@ -156,7 +165,7 @@ export function shellLayout(ids: readonly number[], xs: readonly number[], row: 
   }
   const centre = (lo + hi) / 2;
   const mid = Math.max(GROUND_ROW_MIN_LU + SHELL_ROW_HALF_LU, Math.min(GROUND_ROW_MAX_LU - SHELL_ROW_HALF_LU, row));
-  return ids.map((id, k) => {
+  const places: ShellPlace[] = ids.map((id, k) => {
     const near = k % 2 === 0 || n === 1;
     const x = xs[k] ?? centre;
     return {
@@ -166,6 +175,30 @@ export function shellLayout(ids: readonly number[], xs: readonly number[], row: 
       gather: Math.max(-SHELL_GATHER_LU, Math.min(SHELL_GATHER_LU, centre - x)),
     };
   });
+  // the tiling: in each row, every member at least SHELL_MIN_GAP_LU behind the one before it (front first, in the
+  // facing's direction), the row then centred where its members were drawn
+  for (const near of [true, false]) {
+    const idx = places.map((_, k) => k).filter((k) => (k % 2 === 0 || n === 1) === near);
+    if (idx.length < 2) continue;
+    const drawn = idx.map((k) => ((xs[k] ?? centre) + (places[k] as ShellPlace).gather) * facing);
+    const spread = [...drawn];
+    let moved = false;
+    for (let j = 1; j < spread.length; j++) {
+      const most = (spread[j - 1] as number) - SHELL_MIN_GAP_LU;
+      if ((spread[j] as number) > most + 1e-9) {
+        spread[j] = most;
+        moved = true;
+      }
+    }
+    if (!moved) continue;
+    const shift = (drawn.reduce((a, b) => a + b, 0) - spread.reduce((a, b) => a + b, 0)) / spread.length;
+    idx.forEach((k, j) => {
+      const p = places[k] as ShellPlace;
+      const want = ((spread[j] as number) + shift) * facing - (xs[k] ?? centre);
+      p.gather = Math.max(-SHELL_SPREAD_MAX_LU, Math.min(SHELL_SPREAD_MAX_LU, want));
+    });
+  }
+  return places;
 }
 
 /** Moves `current` toward `target` by at most `maxStep` (row changes ease instead of jumping). */

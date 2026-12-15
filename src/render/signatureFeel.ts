@@ -67,6 +67,17 @@ export interface SignatureTuning {
   chargeLeanDeg: number;
   /** The Legion's lock ripples along the shell: each member this much later than the one in front (ms, at most 120). */
   lockRippleMs: number;
+  /**
+   * A closed legionary's scutum shudders under a glance (`glance_<role>`, 130 ms, the shield alone; item 45 4.1), at
+   * most once per `gapMs` per legionary (a volley would make it tremble). Off: the glance effect alone.
+   */
+  glanceShudder: { on: boolean; gapMs: number };
+  /**
+   * A formation's band and glyph show once it has stood `afterMs` (a charge's Wedge can form for a few ticks between
+   * two charges: its glyph would blink), and stay `lingerMs` after it ends, for the same troops forming it again (game
+   * ms).
+   */
+  formationShow: { afterMs: number; lingerMs: number };
   /** A War Cry's allies flash once in this colour and length. */
   warCryFlash: { color: number; ms: number };
   /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
@@ -88,6 +99,8 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   glanceGapMs: 70,
   chargeLeanDeg: 7,
   lockRippleMs: 40,
+  glanceShudder: { on: true, gapMs: 260 },
+  formationShow: { afterMs: 250, lingerMs: 300 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
 };
@@ -169,6 +182,8 @@ export interface SigSwing {
 
 /** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
 const SWING_SLACK_TICKS = 1;
+/** The same troops forming a formation again within this many ticks of its end do not lock again (300 ms). */
+export const RELOCK_TICKS = 6;
 
 export class SignatureState {
   /** Momentum troops charging now (A18.17.3), with the tick the charge began. */
@@ -185,8 +200,12 @@ export class SignatureState {
   readonly shoved = new Set<number>();
   /** Shooters whose aim a stun or a knockback spoiled since the view last looked (it breaks their reticles). */
   readonly spoiled = new Set<number>();
+  /** Legionaries whose own shield took a glance since the view last looked (their scutum shudders), with the tick. */
+  readonly shellGlanced = new Map<number, number>();
   private readonly swings = new Map<number, SigSwing>();
   private readonly memberOf = new Map<number, SigFormation>();
+  /** Formations that ended lately (the same troops forming again within a moment do not lock again). */
+  private ended: { side: Side; kind: FormationKind; ids: readonly number[]; tick: number }[] = [];
   private indexed = -1;
   private nextKey = 1;
   /** Bumped on every change of formations or charging (the overlay refreshes poses then). */
@@ -231,18 +250,60 @@ export class SignatureState {
     return had;
   }
 
-  formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): SigFormation {
-    // a formation that forms again with a changed membership replaces the one it overlaps
-    this.dropOverlapping(side, kind, ids);
+  /**
+   * A formation forms (`formed`). One that forms again with a changed membership (a troop joined it, or two groups
+   * merged) keeps the key of the one it overlaps, so its band and glyph stay on screen; `fresh` is false then, and also
+   * when the same troops formed it until a moment ago ({@link RELOCK_TICKS}): only a fresh formation locks (the
+   * mapper's dust and clack). A list of one that overlaps a formation ends it, as `unformed` would: SIM M3 names a
+   * shell by the legionaries still shut, so as a squad opens one by one the last one is named alone, and his squad's
+   * glyph and band must not hop onto him. (A legionary who shuts alone, the last of his squad, still forms his shell.)
+   */
+  formed(side: Side, kind: FormationKind, ids: readonly number[], tick: number): { f: SigFormation; fresh: boolean } {
+    let keep: SigFormation | null = null;
+    for (const f of this.formations.values()) {
+      if (f.side !== side || f.kind !== kind || !f.ids.some((x) => ids.includes(x))) continue;
+      if (keep) this.formations.delete(f.key);
+      else keep = f;
+    }
+    this.version++;
+    if (keep && ids.length < 2) {
+      this.formations.delete(keep.key);
+      if (this.ended.length < 64) this.ended.push({ side, kind, ids: keep.ids, tick });
+      return { f: keep, fresh: false };
+    }
+    if (keep) {
+      keep.ids = [...ids];
+      return { f: keep, fresh: false };
+    }
+    this.ended = this.ended.filter((e) => tick - e.tick <= RELOCK_TICKS);
+    const again = this.ended.some((e) => e.side === side && e.kind === kind && e.ids.some((x) => ids.includes(x)));
     const f: SigFormation = { key: this.nextKey++, side, kind, ids: [...ids], tick };
     this.formations.set(f.key, f);
-    this.version++;
-    return f;
+    return { f, fresh: !again };
   }
 
-  unformed(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
-    const gone = this.dropOverlapping(side, kind, ids);
-    if (gone.length > 0) this.version++;
+  /**
+   * Troops left a formation (`unformed` lists only those that left, A18.17.5): they leave its list, and a formation
+   * left with fewer than two troops ends (a formation the sim dissolves lists all its members; a Phalanx's front
+   * shield, listed in `formed` though it is not a member, is then the one left over).
+   */
+  unformed(side: Side, kind: FormationKind, ids: readonly number[], tick = 0): SigFormation[] {
+    const gone: SigFormation[] = [];
+    let changed = false;
+    for (const f of this.formations.values()) {
+      if (f.side !== side || f.kind !== kind) continue;
+      const left = f.ids.filter((x) => !ids.includes(x));
+      if (left.length === f.ids.length) continue;
+      changed = true;
+      const had = f.ids;
+      f.ids = left;
+      if (left.length < 2) {
+        this.formations.delete(f.key);
+        gone.push(f);
+        if (this.ended.length < 64) this.ended.push({ side, kind, ids: had, tick });
+      }
+    }
+    if (changed) this.version++;
     return gone;
   }
 
@@ -266,6 +327,11 @@ export class SignatureState {
     this.weaves.set(id, { tick, pastId });
   }
 
+  /** A shot glanced off a legionary's shield in its shell (`glanced` with kind `testudo`, `by` the shield's holder). */
+  shellGlance(by: number, tick: number): void {
+    this.shellGlanced.set(by, tick);
+  }
+
   /** A unit is gone: it leaves every state (a formation that falls under two members stays until the sim breaks it). */
   died(id: number): void {
     this.charging.delete(id);
@@ -273,6 +339,7 @@ export class SignatureState {
     this.swings.delete(id);
     this.testudo.delete(id);
     this.weaves.delete(id);
+    this.shellGlanced.delete(id);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
       if (i < 0) continue;
@@ -282,15 +349,6 @@ export class SignatureState {
     this.version++;
   }
 
-  private dropOverlapping(side: Side, kind: FormationKind, ids: readonly number[]): SigFormation[] {
-    const gone: SigFormation[] = [];
-    for (const f of this.formations.values()) {
-      if (f.side !== side || f.kind !== kind || !f.ids.some((x) => ids.includes(x))) continue;
-      this.formations.delete(f.key);
-      gone.push(f);
-    }
-    return gone;
-  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -353,6 +411,17 @@ interface Shown {
   band: EffectView;
   glyph: EffectView;
   leaving: boolean;
+  /** The formation it shows: its side, kind and troops (a lingering one is taken over by the same troops forming again). */
+  side: Side;
+  kind: FormationKind;
+  ids: readonly number[];
+  /** The game ms its formation ended (it lingers), or null while it stands. */
+  endedAt: number | null;
+  /** Where it was drawn this frame: its members' extent and its front member's x (lu), and whether it is in view. */
+  lo: number;
+  hi: number;
+  front: number;
+  on: boolean;
 }
 
 /** Where a shot at a base aims (lu above the ground; the battle view's `BASE_AIM_Y_LU`). */
@@ -369,10 +438,22 @@ const AIM_MARCH_PX_S = 60;
 const GLYPH_LIFT_PX = 15;
 /** The aim reticle's locked radius on screen (CSS px; its recipe locks at 7 lu): it reads on a phone as on a desktop. */
 const RETICLE_PX = 13;
+/**
+ * Two formations of one kind and side whose bands come this close (lu) read as one line (a Shield Bearer and a Hoplite,
+ * each with its Phalangite behind, are two Phalanxes to the sim): only the frontmost shows its glyph.
+ */
+const LINE_GAP_LU = 30;
+/** Ticks a charge's pip waits: the sim forms a Wedge in the tick after its troops begin to charge (then no pip shows). */
+const CHARGE_PIP_SETTLE_TICKS = 2;
 
 export class SignatureOverlay {
   private readonly aimG = new Graphics();
   private readonly pips = new Map<number, Pip>();
+  /**
+   * Troops whose charge ran in a shown Wedge: the Wedge marked that charge, so no pip of their own comes for the rest
+   * of it (the Wedge breaks at its first hit, while the rider behind still charges a few ticks: a pip then would blink).
+   */
+  private readonly wedgeCharges = new Set<number>();
   private readonly shown = new Map<number, Shown>();
   private readonly leaving: EffectView[] = [];
   /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
@@ -382,11 +463,18 @@ export class SignatureOverlay {
   /** The charge lean each view without a `charge` clip shows now (degrees, eased). */
   private readonly lean = new Map<number, number>();
   /** Each legionary's gather into its shell: the eased weight (0..1) and the full offset (lu). */
-  private readonly gathers = new Map<number, { k: number; lu: number }>();
+  private readonly gathers = new Map<number, { k: number; lu: number; row: number }>();
   /** Each legionary's role in its shell, this frame. */
   private readonly roles = new Map<number, ShellRole>();
+  /**
+   * Each legionary's last role in a shell: the sim names a shell only while it closes or stands closed (SIM M3), so
+   * by the break its formation is gone; the break plays the role it held.
+   */
+  private readonly lastRoles = new Map<number, ShellRole>();
   /** The shell phase each legionary's view last showed (its lock and break play on a change). */
   private readonly shellShown = new Map<number, TestudoPhase>();
+  /** The game ms each legionary's scutum last shuddered under a glance. */
+  private readonly shudderAt = new Map<number, number>();
   private readonly duelIds = new Set<number>();
   /** The reticle closing on each aiming shooter's target (it follows the target; a spoiled aim breaks it). */
   private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
@@ -414,8 +502,9 @@ export class SignatureOverlay {
     if (!reduce) this.marchPx = (this.marchPx + (AIM_MARCH_PX_S * gameDt) / 1000) % (AIM_DASH_PX + AIM_GAP_PX);
     this.updateTrails();
     this.updatePoses(gameDt);
-    this.updatePips(gameDt);
+    // formations first: a charger's pip gives way to the Wedge glyph shown this frame
     this.updateFormations(gameDt);
+    this.updatePips(gameDt);
     this.updateReticles(gameDt);
     this.drawAims();
     for (let i = this.leaving.length - 1; i >= 0; i--) {
@@ -482,13 +571,17 @@ export class SignatureOverlay {
         members.map((m) => m.id),
         members.map((m) => m.x),
         rows.get(front.id) ?? 0,
+        facingOf(f.side),
       );
       for (const p of places) {
         if (!pinned(p.id)) rows.set(p.id, p.row);
         this.roles.set(p.id, p.role);
+        this.lastRoles.set(p.id, p.role);
         const g = this.gathers.get(p.id);
-        if (g) g.lu = p.gather;
-        else this.gathers.set(p.id, { k: 0, lu: p.gather });
+        if (g) {
+          g.lu = p.gather;
+          g.row = p.row;
+        } else this.gathers.set(p.id, { k: 0, lu: p.gather, row: p.row });
       }
     }
     for (const [id, g] of this.gathers) {
@@ -496,7 +589,12 @@ export class SignatureOverlay {
       // a falling legionary stays where it fell (its body does not slide back out of the shell)
       if (u?.dying) continue;
       const phase = this.state.testudo.get(id)?.phase;
-      const shell = this.roles.has(id) && (phase === 'closing' || phase === 'closed');
+      const shut = phase === 'closing' || phase === 'closed';
+      // a squad opens one by one, and the shell ends with the first (SIM M3 names the last one alone, no formation):
+      // a legionary still shut keeps its place in the shell, its row and its role until it opens itself
+      const held = shut && !this.roles.has(id) && this.lastRoles.has(id);
+      if (held && !pinned(id) && rows.has(id)) rows.set(id, g.row);
+      const shell = shut && (this.roles.has(id) || held);
       const t = abilityOf(u?.def, 'testudo');
       g.k = shell ? Math.min(1, g.k + gameDt / Math.max(1, t?.closeMs ?? 400)) : Math.max(0, g.k - gameDt / Math.max(1, t?.openMs ?? 300));
       if ((g.k === 0 && !shell) || !u) this.gathers.delete(id);
@@ -526,6 +624,7 @@ export class SignatureOverlay {
     for (const r of this.reticles.values()) r.fx.destroy();
     this.reticles.clear();
     this.pips.clear();
+    this.wedgeCharges.clear();
     this.shown.clear();
     this.leaving.length = 0;
   }
@@ -569,9 +668,10 @@ export class SignatureOverlay {
       if (f && f.kind === 'square') stand = 'square';
       const charging = this.state.charging.has(u.id);
       if (charging) move = 'charge';
-      // the Legion's shell (item 45 4.1): each closed legionary holds its role's shield and shuffles under it
-      const shellRole = this.roles.get(u.id);
+      // the Legion's shell (item 45 4.1): each closed legionary holds its role's shield and shuffles under it (one
+      // still shut after its shell ended holds the role it had, until it opens)
       const phase = this.state.testudo.get(u.id)?.phase ?? 'open';
+      const shellRole = this.roles.get(u.id) ?? (phase === 'closing' || phase === 'closed' ? this.lastRoles.get(u.id) : undefined);
       if (shellRole && (phase === 'closing' || phase === 'closed') && v.hasPose?.(`hold_${shellRole}`) === true) {
         stand = `hold_${shellRole}`;
         move = v.hasPose(`walk_${shellRole}`) ? `walk_${shellRole}` : null;
@@ -583,6 +683,7 @@ export class SignatureOverlay {
         this.poseSent.set(u.id, { stand, move });
       }
       this.shellBeat(u, v, shellRole, phase);
+      this.shellShudder(u, v, shellRole, phase);
       // the fallback (A18.17.10): the walk with a lean while charging, when the view has no `charge` clip (a pose like
       // the clip it stands in for, so it stays with Reduce motion, where it and the pip carry the tell without the trail)
       const cur = this.lean.get(u.id) ?? 0;
@@ -600,6 +701,26 @@ export class SignatureOverlay {
     for (const id of this.poseSent.keys()) if (!this.host.unit(id)) this.poseSent.delete(id);
     for (const id of this.lean.keys()) if (!this.host.unit(id)) this.lean.delete(id);
     for (const id of this.shellShown.keys()) if (!this.host.unit(id)) this.shellShown.delete(id);
+    for (const id of this.lastRoles.keys()) if (!this.host.unit(id)) this.lastRoles.delete(id);
+    for (const id of this.shudderAt.keys()) if (!this.host.unit(id)) this.shudderAt.delete(id);
+    this.state.shellGlanced.clear();
+  }
+
+  /**
+   * A closed legionary's scutum shudders under a glance (`glance_<role>`: the shield alone, knocked back with a small
+   * rebound, no body flinch; item 45 4.1), when its view has the clip. Only while closed: the lock's one-shot has played
+   * by then, and a closed legionary starts no attack (A18.17.6), so the shudder never cuts a swing. Not with Reduce
+   * motion (a shake); one per legionary per `gapMs`.
+   */
+  private shellShudder(u: SigUnit, v: UnitView & PoseView, role: ShellRole | undefined, phase: TestudoPhase): void {
+    const sh = this.tuning.glanceShudder;
+    if (!sh.on || !role || phase !== 'closed' || !this.state.shellGlanced.has(u.id) || this.host.motion().reduce) return;
+    const last = this.shudderAt.get(u.id);
+    if (last !== undefined && this.clockMs - last < sh.gapMs) return;
+    const clip = `glance_${role}`;
+    if (v.hasPose?.(clip) !== true || !this.host.near(u.drawX)) return;
+    this.shudderAt.set(u.id, this.clockMs);
+    u.view.play(clip);
   }
 
   /**
@@ -611,9 +732,12 @@ export class SignatureOverlay {
     if (last === phase) return;
     if (phase === 'open') this.shellShown.delete(u.id);
     else this.shellShown.set(u.id, phase);
-    if (!role || this.host.motion().reduce) return;
+    // the role it holds, or held until its shell ended a moment ago (the break)
+    const r = role ?? this.lastRoles.get(u.id);
+    if (phase === 'open') this.lastRoles.delete(u.id);
+    if (!r || this.host.motion().reduce) return;
     const opened = phase === 'opening' || (phase === 'open' && (last === 'closed' || last === 'closing'));
-    const clip = phase === 'closing' ? `lock_${role}` : opened ? `break_${role}` : null;
+    const clip = phase === 'closing' ? `lock_${r}` : opened ? `break_${r}` : null;
     if (clip && v.hasPose?.(clip) === true) u.view.play(clip);
   }
 
@@ -621,15 +745,43 @@ export class SignatureOverlay {
 
   private pipKindOf(u: SigUnit): SigStateIcon | null {
     if (this.state.aims.has(u.id)) return 'aiming';
-    if (this.state.charging.has(u.id)) return 'charging';
+    const since = this.state.charging.get(u.id);
+    if (since !== undefined) {
+      // a troop charging in a Wedge carries no pip of its own: the Wedge's arrowhead says they all charge, and three
+      // arrows over two troops read as clutter (real battles, view-1.md task 5). Nothing blinks on the way: the pip
+      // waits out the tick in which the sim forms the Wedge, and while the Wedge waits to show; a pip that already
+      // shows stays through a Wedge that never shows; a charge the Wedge marked gets no pip after it.
+      if (this.inShownWedge(u.id)) {
+        this.wedgeCharges.add(u.id);
+        return null;
+      }
+      if (this.wedgeCharges.has(u.id)) return null;
+      if (this.pips.get(u.id)?.kind === 'charging') return 'charging';
+      if (this.host.tick() - since < CHARGE_PIP_SETTLE_TICKS || this.inFormedWedge(u.id)) return null;
+      return 'charging';
+    }
     if (abilityOf(u.def, 'raider')) return 'raid';
     return null;
+  }
+
+  /** Is this troop in a Wedge whose band and glyph show now, or linger after it ended? */
+  private inShownWedge(id: number): boolean {
+    for (const s of this.shown.values()) if (s.kind === 'wedge' && s.ids.includes(id)) return true;
+    return false;
+  }
+
+  /** Is this troop in a Wedge the sim has formed (shown or still waiting to show)? */
+  private inFormedWedge(id: number): boolean {
+    for (const f of this.state.formations.values()) if (f.kind === 'wedge' && f.ids.includes(id)) return true;
+    return false;
   }
 
   private updatePips(gameDt: number): void {
     const scale = Math.max(0.0001, this.host.scale());
     const k = this.tuning.iconPx / 17.2 / scale;
     const reduce = this.host.motion().reduce;
+    // a charge that ended (or a troop that died) frees its mark
+    for (const id of this.wedgeCharges) if (!this.state.charging.has(id)) this.wedgeCharges.delete(id);
     const seen = new Set<number>();
     for (const u of this.host.units()) {
       if (u.dying || u.air) continue;
@@ -666,11 +818,12 @@ export class SignatureOverlay {
   // -- formations: one band under the members and one glyph over the front member (A18.17.5)
 
   private updateFormations(gameDt: number): void {
-    const scale = Math.max(0.0001, this.host.scale());
-    const reduce = this.host.motion().reduce;
+    const show = this.tuning.formationShow;
+    const tick = this.host.tick();
     for (const f of this.state.formations.values()) {
       const members = f.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
-      let s = this.shown.get(f.key);
+      // a band and glyph still lingering over these troops takes the formation over (no pop out and in)
+      let s = this.shown.get(f.key) ?? this.adopt(f);
       // a testudo group shows its shell's glyph and band only while it closes or stands closed (item 45 4.1)
       const shut = f.kind !== 'testudo' || members.some((m) => this.closedShell(m.id));
       if (members.length === 0 || !shut) {
@@ -681,52 +834,96 @@ export class SignatureOverlay {
         }
         continue;
       }
-      let lo = Infinity;
-      let hi = -Infinity;
-      let ySum = 0;
-      for (const m of members) {
-        lo = Math.min(lo, m.drawX - m.sizeLu * 0.6);
-        hi = Math.max(hi, m.drawX + m.sizeLu * 0.6);
-        ySum += m.y;
-      }
-      const mid = (lo + hi) / 2;
-      if (!this.host.near(mid)) {
-        if (s) {
-          s.band.root.visible = false;
-          s.glyph.root.visible = false;
-        }
-        continue;
-      }
-      if (!s) {
-        const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
-        const band = this.host.art.createEffect('fx.formation_band', o);
-        const glyph = this.host.art.createEffect('fx.formation_glyph', o);
-        this.host.layers.ground.addChildAt(band.root, 0);
-        this.host.layers.bars.addChild(glyph.root);
-        band.playAt({ x: 0, y: 0 }, o);
-        glyph.playAt({ x: 0, y: 0 }, o);
-        s = { band, glyph, leaving: false };
-        this.shown.set(f.key, s);
-      }
-      s.band.root.visible = true;
-      s.glyph.root.visible = true;
-      // the band lies on the ground under the members' rows (its sprite is 100 lu long)
-      s.band.root.position.set(mid, ySum / members.length + 1.5);
-      s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
-      s.band.update(gameDt);
-      // the glyph floats over the front member (a shell's over the middle of the squad), above its bar, at a constant
-      // size on screen
-      const front = members[0] as SigUnit;
-      s.glyph.root.position.set(f.kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
-      s.glyph.root.scale.set(this.tuning.glyphPx / 17.2 / scale);
-      s.glyph.update(gameDt);
+      // a new formation shows once it has stood a moment (a testudo group formed long before its shell closes), and
+      // only when it is in or near the view
+      // (a shell is named only while it closes or stands closed, SIM M3: it shows at its lock, with no delay)
+      if (!s && ((f.kind !== 'testudo' && (tick - f.tick) * 50 < show.afterMs) || !members.some((m) => this.host.near(m.drawX)))) continue;
+      if (!s) s = this.showFormation(f);
+      s.ids = f.ids;
+      s.endedAt = null;
+      this.placeFormation(s, members, f.kind, gameDt);
     }
     for (const [key, s] of this.shown) {
       if (this.state.formations.has(key)) continue;
+      // ended: it lingers a moment over whatever is left of its troops, then exits
+      s.endedAt ??= this.clockMs;
+      const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying);
+      // (a shell's glyph goes with its break: no linger)
+      if (s.kind !== 'testudo' && this.clockMs - s.endedAt < show.lingerMs && members.length > 0) {
+        this.placeFormation(s, members, s.kind, gameDt);
+        continue;
+      }
       this.shown.delete(key);
       this.retire(s.band);
       this.retire(s.glyph);
     }
+    // one glyph for a line of one kind: a formation with another of its side and kind just ahead of it keeps its band
+    // and hides its glyph
+    for (const s of this.shown.values()) {
+      if (!s.on || s.kind === 'testudo') continue;
+      const dir = facingOf(s.side);
+      for (const o of this.shown.values()) {
+        if (o === s || !o.on || o.side !== s.side || o.kind !== s.kind || (o.front - s.front) * dir <= 0) continue;
+        if (o.lo - LINE_GAP_LU > s.hi || s.lo - LINE_GAP_LU > o.hi) continue;
+        s.glyph.root.visible = false;
+        break;
+      }
+    }
+  }
+
+  /** A lingering band and glyph of the same side and kind over any of these troops, moved to this formation's key. */
+  private adopt(f: SigFormation): Shown | undefined {
+    for (const [key, s] of this.shown) {
+      if (s.endedAt === null || s.side !== f.side || s.kind !== f.kind || !s.ids.some((id) => f.ids.includes(id))) continue;
+      this.shown.delete(key);
+      this.shown.set(f.key, s);
+      return s;
+    }
+    return undefined;
+  }
+
+  private showFormation(f: SigFormation): Shown {
+    const reduce = this.host.motion().reduce;
+    const o = { side: f.side, kind: FORMATION_GLYPH_CODE[f.kind], dir: facingOf(f.side), ...(reduce ? { reduce: 1 } : {}) };
+    const band = this.host.art.createEffect('fx.formation_band', o);
+    const glyph = this.host.art.createEffect('fx.formation_glyph', o);
+    this.host.layers.ground.addChildAt(band.root, 0);
+    this.host.layers.bars.addChild(glyph.root);
+    band.playAt({ x: 0, y: 0 }, o);
+    glyph.playAt({ x: 0, y: 0 }, o);
+    const s: Shown = { band, glyph, leaving: false, side: f.side, kind: f.kind, ids: f.ids, endedAt: null, lo: 0, hi: 0, front: 0, on: false };
+    this.shown.set(f.key, s);
+    return s;
+  }
+
+  /** One band under the members and one glyph over the front member (a shell's over its middle), at a constant size. */
+  private placeFormation(s: Shown, members: readonly SigUnit[], kind: FormationKind, gameDt: number): void {
+    const scale = Math.max(0.0001, this.host.scale());
+    let lo = Infinity;
+    let hi = -Infinity;
+    let ySum = 0;
+    for (const m of members) {
+      lo = Math.min(lo, m.drawX - m.sizeLu * 0.6);
+      hi = Math.max(hi, m.drawX + m.sizeLu * 0.6);
+      ySum += m.y;
+    }
+    const mid = (lo + hi) / 2;
+    const on = this.host.near(mid);
+    s.band.root.visible = on;
+    s.glyph.root.visible = on;
+    s.on = on;
+    s.lo = lo;
+    s.hi = hi;
+    s.front = (members[0] as SigUnit).drawX;
+    if (!on) return;
+    // the band lies on the ground under the members' rows (its sprite is 100 lu long)
+    s.band.root.position.set(mid, ySum / members.length + 1.5);
+    s.band.root.scale.set(Math.max(0.5, (hi - lo) / 100), 1);
+    s.band.update(gameDt);
+    const front = members[0] as SigUnit;
+    s.glyph.root.position.set(kind === 'testudo' ? mid : front.drawX, this.host.barTop(front) - GLYPH_LIFT_PX / scale);
+    s.glyph.root.scale.set(this.tuning.glyphPx / 17.2 / scale);
+    s.glyph.update(gameDt);
   }
 
   private closedShell(id: number): boolean {

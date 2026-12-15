@@ -24,6 +24,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -42,8 +43,11 @@ FEET = (104, 218)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32), "muzzle": (33, 34)}  # muzzle: release frame
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-HAIR = "#5A3F2C"
+# the head (Track FACES, item 55 T-R2): the Medieval lean sculpt (a long face and chin, a long nose, eyes narrowed in
+# a squint under thin brows) with his small goatee: the age's starter archer, a lean build
+HEAD_TYPE = H.card("medieval", "lean", beard="goatee", tone="warm", lid=0.4, low_lid=0.16)
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5A3F2C")
 LEATHER = "#7A6352"
 DARK_LEATHER = "#584839"
 HOSE = "#6B7682"
@@ -154,19 +158,16 @@ def build(rig):
     g = Geo().capsule((9.4, -3.0, 22.5), (4.0, -9.0, 35.5), 1.3)
     rig.part("torso", g, DARK_LEATHER, outline=0.8)
 
-    # head, big eyes, a small goatee, team hood with a cape and a long liripipe tail
-    head = Geo().blob((2, 0, 48.2), (11.0, 10.4, 11.2), p=2.3)
-    head.blob((13.6, -0.6, 45.8), (3.0, 2.8, 3.0), p=2.0)  # nose
+    # head (heads.py): the lean sculpt with a goatee in the hood's face opening; team hood with a cape and a long
+    # liripipe tail
     hood = Geo().blob((0.5, 0, 51.5), (12.6, 12.0, 13.0), p=2.3, taper=(1.02, 0.86), shift=(-0.12, 0))
     hood.clip((6.8, 0, 50.0), (1, 0, 0.22))
     hood.blob((-1.0, 0, 64.5), (6.0, 5.0, 3.6), p=2.2, rot=(0, -20, 0))  # hood point
-    K.face2(rig, [head, hood], SKIN, cx=11.8, cz=48.4, eye_r=(3.7, 3.4, 4.3), brow=HAIR,
-            mouth_dz=-6.8, mouth_x=12.6, eye_at=(13.6, 48.6), mark_r=4.0, mouth_w=5.0)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.2), r=(11.0, 10.4, 11.2), cx=11.8, cz=48.4,
+           nose=(13.6, -0.6, 45.8), eye_r=(3.7, 3.4, 4.3), mouth_x=12.6, mouth_dz=-6.8, mouth_w=5.0, capped=True,
+           extra_geos=[hood])
     hood_face = F.Face(rig, "head", [hood])
     rim = MW.cut_loop(hood, (6.8, 0, 50.0), (1, 0, 0.22))
-    rig.part("head", head, SKIN)
-    g = Geo().blob((11.6, -0.4, 39.2), (3.2, 3.4, 3.2), p=2.2)
-    rig.part("head", g, HAIR, finish="hair")
     rig.part("head", hood, team=True)
     # W2: the hood's face opening rolled in a team-dark facing (the hood in two tones) and two creases down its side
     # below the feather (the cloth gathering toward the collar)
@@ -276,6 +277,7 @@ def build(rig):
     rig.part("arrow_hand", g, PARCH, outline=0.6)
     # the arrow spawns where its head rests at full draw
     rig.track("muzzle", "hand_r", (ax0 + ARROW + 3, hy - AY, hz + AZ))
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

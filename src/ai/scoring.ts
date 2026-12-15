@@ -123,6 +123,17 @@ export interface PowerContext {
   /** Strike aim: choose among the best k targets (A2.9.9). */
   strikeK: number;
   rng: Sfc32State | null;
+  /**
+   * A closing or closed legionary's weight in a power's value, bp (A18.17.11: ×1.2 at tiers V+, it cannot step out
+   * of a zone at half pace); 10,000 or absent = off. The sim reports the shell only for drop-1 cards.
+   */
+  shellBp?: number;
+}
+
+/** A target's weight in a power's value (A18.17.11): a shell ×`shellBp` (tiers V+), every other unit ×1. */
+function shellWeight(v: number, u: SeenUnit, c: PowerContext): number {
+  const bp = c.shellBp ?? BP;
+  return bp !== BP && (u.testudo === 'closing' || u.testudo === 'closed') ? mulBp(v, bp) : v;
 }
 
 /** A strike target within its range plus this of an own unit is fighting and stands still. */
@@ -172,7 +183,7 @@ function expectedDamage(u: SeenUnit, info: PowerInfo, levelBp: number, c: PowerC
 export function targetValue(u: SeenUnit, info: PowerInfo, levelBp: number, c: PowerContext): number {
   // A levy costs 0: it has no power value (A16.14.3; its AI value is for threat estimates only).
   if (u.levy) return 0;
-  const v = damageValue(u.value, expectedDamage(u, info, levelBp, c), u.hpTotal);
+  const v = shellWeight(damageValue(u.value, expectedDamage(u, info, levelBp, c), u.hpTotal), u, c);
   return u.p <= c.turretCover ? mulBp(v, NEAR_GATE_BP) : v;
 }
 
@@ -226,7 +237,9 @@ export function powerOption(v: View, slot: PowerSlot, info: PowerInfo, c: PowerC
       const elig = eligibleIds(inArea, info.cap > 0 ? info.cap : inArea.length, []);
       const cands = inArea.filter((u) => elig.has(u.id));
       // Per-target value: kill-weighted damage, or for controls the A2.9.9 weight on engaged targets.
-      const worth = cands.map((u) => (info.control ? (engaged(u, v, c.turretCover) && !u.levy ? Math.trunc((u.value * MILLI * info.aiValueBp) / BP) : 0) : targetValue(u, info, lvl, c)));
+      const worth = cands.map((u) =>
+        info.control ? (engaged(u, v, c.turretCover) && !u.levy ? shellWeight(Math.trunc((u.value * MILLI * info.aiValueBp) / BP), u, c) : 0) : targetValue(u, info, lvl, c),
+      );
       let best = none;
       for (let p = band[0]; p <= band[1]; p += r.scanStep) {
         let value = 0;

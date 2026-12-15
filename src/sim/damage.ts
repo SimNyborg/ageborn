@@ -14,9 +14,11 @@ import { emit } from './events';
 import { escalationNow } from './escalation';
 import { HEAVY_HIT_BP, type StatusRules, type UnitRules } from './rules';
 import { pOf } from './geometry';
+import { FORM_SQUARE } from './sigRules';
 import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
+import { dropShell, shellBp } from './systems/testudo';
 
 /** The first mod whose tag the target has, else ×1.0 (A2.6). */
 export function typeModBp(mods: readonly DamageMod[], r: UnitRules): number {
@@ -116,6 +118,7 @@ export function cancelWindups(u: UnitRt): void {
     a.firstHit = false;
     // Signatures (A18.17.3): a spoiled charge or shove swing is lost (the fields exist only where used).
     if (a.chargeSwing) a.chargeSwing = false;
+    if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }
 }
@@ -142,6 +145,8 @@ export function applyStatus(ctx: Ctx, u: UnitRt, st: StatusRules, sourceId: numb
   if (st.kind === 'shield' && amount > u.shield) u.shield = amount;
   if (st.kind === 'stun') cancelWindups(u);
   emit(ctx, { e: 'statusApplied', id: u.id, kind: st.kind, ms: st.ticks * 50, frozen: st.frozen });
+  // The Legion's testudo (A18.17.6): a stun drops the shell open; the relock wait starts when the stun ends.
+  if (st.kind === 'stun' && u.testudo !== undefined) dropShell(ctx, u);
 }
 
 /** Heals a unit (Legendaries receive 50%, never above max HP). Returns the HP restored. */
@@ -173,8 +178,8 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   const tr = ctx.rules.unitList[target.ci] as UnitRules;
   if (target.fort) return { ...fortDamage(ctx, imp, primary), glance: null };
   let v = imp.dmg;
-  // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7).
-  if (primary && imp.bonusBp !== BP && !tr.brace) v = Math.trunc((v * imp.bonusBp) / BP);
+  // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7), and so does a Square (A18.17.5).
+  if (primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE) v = Math.trunc((v * imp.bonusBp) / BP);
   // 2. type mod
   const modBp = imp.atk ? typeModBp(imp.atk.mods, tr) : BP;
   if (modBp !== BP) v = Math.trunc((v * modBp) / BP);
@@ -184,6 +189,9 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // research; attacks with range ≥ 100, never powers), Plating / Skirmish against Infantry, and the
   // Bulwark / Rally aura.
   const caps = ctx.econ.caps;
+  // The Legion's testudo (A18.17.6): a closed shell takes ×(1 − bp) from a shot its shields stop, in place of all of
+  // this step and of Mail below (the one exception to the −35% floor: nothing else stacks on it).
+  const shell = target.testudo !== undefined ? shellBp(ctx, imp, target) : 0;
   const resistCard = tr.resist && !imp.power && imp.srcRange >= tr.resist.minRange ? tr.resist.bp : 0;
   let resistResearch = 0;
   let takenFrom = 0;
@@ -199,7 +207,7 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // Signatures (A18.17.4): a shield held up over the target (Cover, the Shield Wall, a kneeling front) that
   // stops this shot. Then the largest of the shield, each resist and the guard auras applies, never their
   // sum; with no shield in play the sources add as before.
-  const shield = ctx.coverers[target.side].length > 0 ? shieldOver(ctx, imp, target) : null;
+  const shield = shell === 0 && ctx.coverers[target.side].length > 0 ? shieldOver(ctx, imp, target) : null;
   let red: number;
   if (shield && shield.bp > 0) {
     let best = shield.bp;
@@ -209,7 +217,8 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
     red = best + takenFrom;
   } else red = resistCard + resistResearch + takenFrom + guard;
   if (red > caps.takenBp) red = caps.takenBp;
-  if (red > 0) v = Math.trunc((v * (BP - red)) / BP);
+  if (shell > 0) v = Math.trunc((v * (BP - shell)) / BP);
+  else if (red > 0) v = Math.trunc((v * (BP - red)) / BP);
   // 5. attacker damage buff (already capped at fire time), plus research against the target's tags (Hunters)
   let buff = imp.dmgBuffBp;
   if (imp.vsBp > 0 && (tr.tags & imp.vsTags) !== 0) buff = capSum(imp.vsBp, buff, caps.damageBp);
@@ -224,12 +233,12 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   else if (imp.strike && tr.def.rarity === 'epic') v = Math.trunc((v * ctx.econ.power.strikeEpicBp) / BP);
   // Mail (A18.5.2) and Hardened (A18.17.3): a flat cut per hit, never below 1 HP and never past the −35%
   // damage-taken floor. A Shatter hit ignores both.
-  if (target.mail > 0 && !(imp.atk !== null && imp.atk.shatter)) {
+  if (target.mail > 0 && shell === 0 && !(imp.atk !== null && imp.atk.shatter)) {
     const floor = Math.trunc((v * (BP - caps.takenBp)) / (red < BP ? BP - red : 1));
     v = v - target.mail > floor ? v - target.mail : floor;
   }
   if (v < 100) v = 100;
-  return { dmg: v, modBp, glance: shield && shield.bp > 0 ? shield.by : null };
+  return { dmg: v, modBp, glance: shell > 0 ? target : shield && shield.bp > 0 ? shield.by : null };
 }
 
 /**
@@ -395,5 +404,6 @@ export function makeImpact(side: Side, sourceId: number, sourceCard: string): Im
     forts: false,
     trapStatuses: null,
     shoveKb: 0,
+    wedgeBp: 0,
   };
 }

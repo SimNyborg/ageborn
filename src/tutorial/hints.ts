@@ -18,7 +18,7 @@
  */
 import type { CardId, RoleGroup, SimEvent } from '@/contracts';
 import { heavyThreat } from '@/core/cardClass';
-import { ADAPTIVE, ADAPTIVE_HINTS, type AdaptiveHintDef, type AdaptiveHintId, type PromptTarget } from './scripts';
+import { ADAPTIVE, ADAPTIVE_HINTS, sec, type AdaptiveHintDef, type AdaptiveHintId, type PromptTarget } from './scripts';
 import { LANE_MILLI, PPM_FULL, evolveReady, goldOf, loadoutUnits, other, pOf, trayCard, type TickInput } from './view';
 
 interface Death {
@@ -230,4 +230,138 @@ function antiHeavySlot(i: TickInput): number | null {
     return slot;
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// First-seen signature captions (DESIGN A18.17.9, queue items 51 and 52)
+// ---------------------------------------------------------------------------------------------
+
+/** The families with a first-seen caption (A18.17.9; the Square follows in drop 2). */
+export const SIG_CAPTION_FAMILIES = ['momentum', 'cover', 'raider', 'aimedShot', 'testudo'] as const;
+export type SigCaptionFamily = (typeof SIG_CAPTION_FAMILIES)[number];
+
+/** The A8 limits of a first-seen caption: one at a time, 5 s on screen; one seen while busy waits up to 15 s. */
+export const SIG_CAPTION = { showTicks: sec(5), waitTicks: sec(15) } as const;
+
+/** A caption on screen: its id (also its count's key in `SaveDoc.tutorial.hintsShown`) and its text. */
+export interface SignatureCaption {
+  id: string;
+  family: SigCaptionFamily;
+  textKey: string;
+}
+
+/** The count key (and prompt id) of a family's caption. */
+export function sigCaptionId(family: SigCaptionFamily): string {
+  return `sig.${family}`;
+}
+
+/** The text of a family's caption (`hint.sig.<family>`, tutorial.en.json). */
+export function sigCaptionKey(family: SigCaptionFamily): string {
+  return `hint.sig.${family}`;
+}
+
+/**
+ * The first-seen captions of the signature families (A18.17.9): the first time a player meets a Momentum charge, a
+ * shield stopping shots (Cover, the Shield Wall), a raider running past a shooter, an aimed shot or a closing testudo,
+ * on either side, one line explains it ("Raiders run past shooters. Block them with melee."). Each shows once per
+ * profile (its count persists in `SaveDoc.tutorial.hintsShown` under `sig.<family>`), one at a time, for 5 s; one met
+ * while another prompt is on screen waits up to 15 s for its turn.
+ *
+ * Fired by the sim's events only, so only drop-1 content can fire one (live content emits none of these events and
+ * carries no aimed attack, A18.17.13). Pure and deterministic over the tick input.
+ */
+export class SignatureCaptions {
+  private readonly counts: Record<string, number>;
+  private readonly pending: { family: SigCaptionFamily; tick: number }[] = [];
+  private current: { caption: SignatureCaption; until: number } | null = null;
+  /** The cards with an aimed attack (A18.17.3) of the match's content, found once. */
+  private aimCards: ReadonlySet<string> | null = null;
+
+  constructor(o: { shown?: Record<string, number> } = {}) {
+    this.counts = {};
+    for (const f of SIG_CAPTION_FAMILIES) {
+      const n = o.shown?.[sigCaptionId(f)];
+      if (n !== undefined) this.counts[sigCaptionId(f)] = n;
+    }
+  }
+
+  /** The caption on screen, or null. */
+  get caption(): SignatureCaption | null {
+    return this.current?.caption ?? null;
+  }
+
+  /** Shows per caption id (only the captions' own keys, so merging never undoes the director's counts). */
+  shown(): Record<string, number> {
+    return { ...this.counts };
+  }
+
+  /** The player dismissed the caption (a tap on the bubble). Returns its id, or null. */
+  dismiss(): string | null {
+    const id = this.current?.caption.id ?? null;
+    this.current = null;
+    return id;
+  }
+
+  /**
+   * Feeds one tick. `busy`: another prompt is on screen (a scripted beat or an adaptive hint wins; a caption on screen
+   * gives way). Returns the caption to show now and the id of the one that ended this tick.
+   */
+  update(i: TickInput, busy: boolean): { show: SignatureCaption | null; ended: string | null } {
+    const tick = i.state.tick;
+    if (this.pending.length < SIG_CAPTION_FAMILIES.length) {
+      for (const e of i.events) {
+        const f = this.familyOf(e, i);
+        if (f === null || (this.counts[sigCaptionId(f)] ?? 0) > 0 || this.current?.caption.family === f || this.pending.some((p) => p.family === f)) continue;
+        this.pending.push({ family: f, tick });
+      }
+    }
+    for (let k = this.pending.length - 1; k >= 0; k -= 1) if (tick - (this.pending[k]?.tick ?? tick) > SIG_CAPTION.waitTicks) this.pending.splice(k, 1);
+    let ended: string | null = null;
+    if (this.current && (tick >= this.current.until || busy)) {
+      ended = this.current.caption.id;
+      this.current = null;
+    }
+    if (this.current || busy) return { show: null, ended };
+    const next = this.pending.shift();
+    if (!next) return { show: null, ended };
+    const id = sigCaptionId(next.family);
+    this.counts[id] = (this.counts[id] ?? 0) + 1;
+    const caption: SignatureCaption = { id, family: next.family, textKey: sigCaptionKey(next.family) };
+    this.current = { caption, until: tick + SIG_CAPTION.showTicks };
+    return { show: caption, ended };
+  }
+
+  /** The family whose caption an event can fire, or null. */
+  private familyOf(e: SimEvent, i: TickInput): SigCaptionFamily | null {
+    switch (e.e) {
+      case 'charged':
+        return e.on ? 'momentum' : null;
+      case 'glanced':
+        return e.kind === 'testudo' ? 'testudo' : e.kind === 'cover' || e.kind === 'shieldWall' ? 'cover' : null;
+      case 'formed':
+        return e.kind === 'shieldWall' ? 'cover' : e.kind === 'testudo' ? 'testudo' : null;
+      case 'raidPast':
+        return 'raider';
+      case 'testudo':
+        return e.phase === 'closing' || e.phase === 'closed' ? 'testudo' : null;
+      case 'attackStarted': {
+        if (e.attackIndex !== 0 || e.windupTicks <= 0 || (this.counts[sigCaptionId('aimedShot')] ?? 0) > 0) return null;
+        const aim = this.aimCardsOf(i);
+        if (aim.size === 0) return null;
+        const u = i.state.units.find((x) => x.id === e.id);
+        return u && aim.has(u.card) ? 'aimedShot' : null;
+      }
+      default:
+        return null;
+    }
+  }
+
+  private aimCardsOf(i: TickInput): ReadonlySet<string> {
+    if (!this.aimCards) {
+      const s = new Set<string>();
+      for (const u of Object.values(i.config.content.units)) if (u.attacks[0]?.aim === true) s.add(u.id);
+      this.aimCards = s;
+    }
+    return this.aimCards;
+  }
 }

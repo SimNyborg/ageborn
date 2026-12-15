@@ -25,6 +25,7 @@ Animation (ANIM_SPEC G1, appendix B for a bow: high-arc full draw, kneeling shot
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art import rigs_medieval as B
@@ -41,8 +42,12 @@ FEET = (112, 234)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32), "muzzle": (33, 34)}  # muzzle: release frame
 NO_RETIME = True
 
-SKIN = "#EBC4A0"
-HAIR = "#5A3F2C"
+# the head (Track FACES, item 55 T-R2): the Medieval lean sculpt as a weathered countryman (a long face under a short
+# brown beard, a plain broad nose, crow's feet, calm heavy lids): the yeoman, a lean build
+HEAD_TYPE = H.card("medieval", "lean", beard="short", nose="ball", nose_k=1.12, lid=0.3, marks=("crow",), mouth="grim",
+              tone="tan")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5A3F2C")
 LEATHER = "#7A6352"
 DARK_LEATHER = "#584839"
 HOSE = "#6B7682"
@@ -146,16 +151,9 @@ def build(rig):
     g = Geo().capsule((9.4, -3.0, 22.5), (4.0, -9.0, 35.5), 1.3)
     rig.part("torso", g, DARK_LEATHER, outline=0.8)
 
-    # head: big eyes, a short beard, a broad-brimmed felt hat with a long feather
-    head = Geo().blob((2, 0, 48.2), (11.0, 10.4, 11.2), p=2.3)
-    head.blob((13.6, -0.6, 45.8), (3.0, 2.8, 3.0), p=2.0)  # nose
-    beard = Geo().blob((8.0, 0, 41.6), (7.6, 10.0, 6.4), p=2.2)
-    hair = Geo().blob((-5.0, 0, 47.0), (6.0, 9.8, 7.4), p=2.2)
-    K.face2(rig, [head, hair], SKIN, cx=11.8, cz=48.4, eye_r=(3.7, 3.4, 4.3), brow=BEARD,
-            mouth_dz=-6.8, mouth_x=12.6, eye_at=(13.6, 48.6), mark_r=4.0, mouth_w=5.0, extra_geos=[beard])
-    rig.part("head", head, SKIN)
-    rig.part("head", hair, BEARD, finish="hair")
-    rig.part("head", beard, BEARD, finish="hair")
+    # head (heads.py): the weathered countryman under a broad-brimmed felt hat with a long feather
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2, 0, 48.2), r=(11.0, 10.4, 11.2), cx=11.8, cz=48.4,
+           nose=(13.6, -0.6, 45.8), eye_r=(3.7, 3.4, 4.3), mouth_x=12.6, mouth_dz=-6.8, mouth_w=5.0, capped=True)
     rig.joint("hat", "head", (1.0, 0, 56.0))
     _hat(rig, "hat")
     rig.secondary("feather", "hat", (-4.0, 6.0, 60.0), (-20.0, 6.0, 64.0), max_deg=16, gain=1.2)
@@ -250,6 +248,7 @@ def build(rig):
     rig.part("arrow_hand", g, PARCH, outline=0.6)
     # the arrow spawns where its head rests at full draw
     rig.track("muzzle", "hand_r", (ax0 + ARROW + 3, hy - AY, hz + AZ))
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 

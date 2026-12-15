@@ -4,33 +4,46 @@
  * Per side, the ground file (alive ground units outside forts and leaps, by p descending, then id) links
  * neighbours whose centres are at most `links.linkLu` apart when both are members (not stunned). A troop
  * belongs to one formation at most, the first it qualifies for in the priority order (`sigRules` `FORM_*`):
+ * - Square: `min`+ consecutive linked `line` troops of one card with an enemy charging or leaping troop within
+ *   `trigger` (edge to edge) of a member, and for `holdTicks` after the last such tick (each member's
+ *   `squareUntil`, the one hashed formation state): Brace, more damage against chargers and leapers, slower
+ *   attacks and pace (`combat.ts`, `damage.ts`, `impacts.ts`, `movement.ts`).
  * - Shield Wall: `min`+ consecutive linked `cover` troops; their shield reaches the wall's distance and share.
  * - Phalanx: a `reach` troop linked directly behind a `cover` or `shove` troop (which may sit in a wall):
  *   +damage on the spear.
- * - Wedge: `min`+ consecutive linked `charger` troops, all charging.
+ * - Firing Line: `min`+ consecutive linked `line` troops of one card, all shooting (attack 0 had a target in range
+ *   or a windup last tick): +damage; the front member kneels (a shield over itself only, every damage type).
+ * - Wedge: `min`+ consecutive linked `charger` troops, all charging (a charge swing still pending counts: the
+ *   charge has not landed). A charge swing started in a wedge is a wedge swing (`combat.ts`).
  * - Pack: `min`+ consecutive linked `beast` troops: +move and attack speed.
  * The bonus never grows with the formation's size. Everything here is derived from positions and hashed state
- * every tick, so it adds no hashed state; `formed` / `unformed` tell the view and the AI what changed.
+ * every tick (the Square's end timer aside), so it adds no other hashed state; `formed` / `unformed` tell the view
+ * and the AI what changed.
  *
  * It also lists each side's troops holding a shield up this tick (`ctx.coverers`: Cover troops that are not
- * stunned, with their own or their wall's reach and share), which `signatures.shieldOver` scans per impact.
- * The whole pass is skipped for content without signatures (`rules.sigActive`).
+ * stunned, with their own or their wall's reach and share, and kneeling Firing Line fronts), which
+ * `signatures.shieldOver` scans per impact. The whole pass is skipped for content without signatures
+ * (`rules.sigActive`).
  */
 import type { Side } from '@/contracts';
 import { isLeaping, isStunned } from '../damage';
 import { emit } from '../events';
-import { centreDist, pOf } from '../geometry';
-import { isCharging } from '../signatures';
+import { centreDist, edgeDist, pOf } from '../geometry';
+import { chargeLive } from '../signatures';
 import {
+  ALL_DMG,
   FORM_KINDS,
+  FORM_LINE,
   FORM_NONE,
   FORM_PACK,
   FORM_PHALANX,
+  FORM_SQUARE,
   FORM_WALL,
   FORM_WEDGE,
   ROLE_BEAST,
   ROLE_CHARGER,
   ROLE_COVER,
+  ROLE_LINE,
   ROLE_REACH,
   ROLE_SHOVE,
   type LinkRules,
@@ -44,8 +57,10 @@ interface Entry {
   role: number;
   /** A formation member (alive, not stunned; leaping units are not in the file). */
   member: boolean;
-  /** Momentum: charging now (Wedge). */
+  /** Momentum: a charge in progress (Wedge; `signatures.chargeLive`). */
   charging: boolean;
+  /** Attack 0 had a target in range or a windup last tick (Firing Line). */
+  shooting: boolean;
 }
 
 /** One group that formed this tick: its kind and ids, front first (a Phalanx lists its front shield first). */
@@ -61,6 +76,9 @@ export function formationSystem(ctx: Ctx): void {
   if (!ctx.rules.sigActive) return;
   const links = ctx.econ.links;
   const files: [Entry[], Entry[]] = [[], []];
+  // The Square's threats per side: its charging or leaping troops (only when the Square is on).
+  const threats: [UnitRt[], UnitRt[]] = [[], []];
+  const square = links?.square ?? null;
   const cov = ctx.coverers;
   cov[0].length = 0;
   cov[1].length = 0;
@@ -72,7 +90,11 @@ export function formationSystem(ctx: Ctx): void {
     u.coverBehind = 0;
     u.coverBp = 0;
     u.coverStops = 0;
-    if (!alive(u) || u.fort || u.air || isLeaping(u)) continue;
+    if (!alive(u) || u.fort) continue;
+    const leaping = isLeaping(u);
+    const charging = chargeLive(ctx, u);
+    if (square && (leaping || charging)) threats[u.side].push(u);
+    if (u.air || leaping) continue;
     const sig = unitRules(ctx, u).sig;
     const member = !isStunned(u);
     // Cover (A18.17.3): a troop that is not stunned holds its shield up for its side.
@@ -82,7 +104,14 @@ export function formationSystem(ctx: Ctx): void {
       u.coverStops = sig.cover.stops;
       cov[u.side].push(u);
     }
-    files[u.side].push({ u, p: pOf(u.x, u.side), role: sig ? sig.role : 0, member, charging: isCharging(ctx, u) });
+    files[u.side].push({
+      u,
+      p: pOf(u.x, u.side),
+      role: sig ? sig.role : 0,
+      member,
+      charging,
+      shooting: u.lastEngagedTick >= ctx.tick - 1,
+    });
   }
   if (!links) return;
   const groups: Group[] = [];
@@ -90,7 +119,7 @@ export function formationSystem(ctx: Ctx): void {
     const file = files[side];
     if (file.length < 2) continue;
     file.sort((a, b) => b.p - a.p || a.u.id - b.u.id);
-    passSide(ctx, links, side, file, groups);
+    passSide(ctx, links, side, file, groups, threats[side === 0 ? 1 : 0]);
   }
   events(ctx, groups);
 }
@@ -108,9 +137,10 @@ function linkFlags(file: readonly Entry[], link: number): boolean[] {
 
 /**
  * Runs of consecutive linked members that pass `ok` (and are not in a formation yet), at least `min` long;
- * calls `take` with each run's entries, front first.
+ * calls `take` with each run's entries, front first. With `oneCard`, a run also breaks where the card changes
+ * (the Firing Line and the Square are troops of one card).
  */
-function runs(file: readonly Entry[], linked: readonly boolean[], min: number, ok: (e: Entry) => boolean, take: (run: Entry[]) => void): void {
+function runs(file: readonly Entry[], linked: readonly boolean[], min: number, ok: (e: Entry) => boolean, take: (run: Entry[]) => void, oneCard = false): void {
   let i = 0;
   while (i < file.length) {
     const e = file[i] as Entry;
@@ -122,7 +152,7 @@ function runs(file: readonly Entry[], linked: readonly boolean[], min: number, o
     let j = i;
     while (j + 1 < file.length && linked[j] === true) {
       const n = file[j + 1] as Entry;
-      if (n.u.form !== FORM_NONE || !ok(n)) break;
+      if (n.u.form !== FORM_NONE || !ok(n) || (oneCard && n.u.card !== e.u.card)) break;
       run.push(n);
       j += 1;
     }
@@ -131,8 +161,34 @@ function runs(file: readonly Entry[], linked: readonly boolean[], min: number, o
   }
 }
 
-function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups: Group[]): void {
+/** Does an enemy charger or leaper stand within `trigger` (edge to edge) of a member of this run? O(run × threats). */
+function threatened(ctx: Ctx, run: readonly Entry[], threats: readonly UnitRt[], trigger: number): boolean {
+  for (const t of threats) {
+    const th = unitRules(ctx, t).half;
+    for (const e of run) if (edgeDist(e.u.x, unitRules(ctx, e.u).half, t.x, th) <= trigger) return true;
+  }
+  return false;
+}
+
+function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups: Group[], threats: readonly UnitRt[]): void {
   const linked = linkFlags(file, links.link);
+  const sq = links.square;
+  if (sq) {
+    runs(
+      file,
+      linked,
+      sq.min,
+      (e) => e.role === ROLE_LINE,
+      (run) => {
+        // A threat (re)starts each member's end timer; the run is a Square while any member's timer runs.
+        if (threats.length > 0 && threatened(ctx, run, threats, sq.trigger)) for (const e of run) e.u.squareUntil = ctx.tick + sq.holdTicks;
+        if (!run.some((e) => (e.u.squareUntil ?? -1) >= ctx.tick)) return;
+        for (const e of run) e.u.form = FORM_SQUARE;
+        groups.push(group(side, FORM_SQUARE, run, run));
+      },
+      true,
+    );
+  }
   const wall = links.shieldWall;
   if (wall) {
     runs(file, linked, wall.min, (e) => e.role === ROLE_COVER, (run) => {
@@ -156,6 +212,29 @@ function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups:
       e.u.formDamageBp = ph.damageBp;
       groups.push(group(side, FORM_PHALANX, [front, e], [e]));
     }
+  }
+  const fl = links.firingLine;
+  if (fl) {
+    runs(
+      file,
+      linked,
+      fl.min,
+      (e) => e.role === ROLE_LINE && e.shooting,
+      (run) => {
+        for (const e of run) {
+          e.u.form = FORM_LINE;
+          e.u.formDamageBp = fl.damageBp;
+        }
+        // The front member kneels: a shield over itself only, against straight shots of every type (A18.17.5).
+        const front = (run[0] as Entry).u;
+        front.coverBehind = -1;
+        front.coverBp = fl.kneelBp;
+        front.coverStops = ALL_DMG;
+        ctx.coverers[side].push(front);
+        groups.push(group(side, FORM_LINE, run, run));
+      },
+      true,
+    );
   }
   const wedge = links.wedge;
   if (wedge) {

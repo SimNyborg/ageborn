@@ -76,7 +76,8 @@ export const SUMMIT_GEM_UNLIT = 0xdfe3ea;
 export const RARITY_COLORS: Readonly<Record<Rarity, number>> = {
   common: 0xb8c0cc,
   rare: 0x22b8cf,
-  epic: 0xa855f7,
+  // our own amethyst (queue item 55, T-U2), the same as `--ui-epic`
+  epic: 0xb066d9,
   legendary: 0xf5b82e,
 };
 
@@ -103,17 +104,20 @@ export const AGE_COLORS: Readonly<Record<AgeId, { sky: number; ground: number; a
   cosmic: { sky: 0x1e1830, ground: 0x8e44c8, accent: 0x3fe0b0, light: 0xf2f0ff },
 };
 
-/** The capsule room: a dusky, warm stage (theme background #1b1a2e). */
+/**
+ * The capsule room: the game's dark slate (`--ui-bg`), lit warm from above by the spotlight, so the tier and rarity
+ * colours carry the colour (queue item 55, T-U3: no violet stage).
+ */
 export const ROOM = {
-  bgInner: 0x3b2d4f,
-  bgOuter: 0x0d0b16,
+  bgInner: 0x343c4a,
+  bgOuter: 0x0a0c10,
   stone: 0x7d6e60,
   stoneDark: 0x4f453c,
   stoneLight: 0xa8998a,
   brass: 0xc9a227,
   brassDark: 0x7a5f18,
   brassLight: 0xf4dc8a,
-  ink: 0x1b1a2e,
+  ink: 0x151a22,
   parchment: 0xf4ecd8,
   amber: 0xf5a524,
   dust: 0xb8a58c,

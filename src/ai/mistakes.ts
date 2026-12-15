@@ -8,9 +8,30 @@
 import { pick, type Sfc32State } from '@/core';
 import type { BotAction } from './actions';
 
-export type MistakeKind = 'overCommit' | 'evolveBeforePush' | 'powerOnFew' | 'leaveMountEmpty' | 'floatGold' | 'forgetAntiAir' | 'fortInFrontOfHeavies';
+export type MistakeKind =
+  | 'overCommit'
+  | 'evolveBeforePush'
+  | 'powerOnFew'
+  | 'leaveMountEmpty'
+  | 'floatGold'
+  | 'forgetAntiAir'
+  | 'fortInFrontOfHeavies'
+  | 'arrowTurretVsLegion';
 
-export const MISTAKE_KINDS: readonly MistakeKind[] = ['overCommit', 'evolveBeforePush', 'powerOnFew', 'leaveMountEmpty', 'floatGold', 'forgetAntiAir', 'fortInFrontOfHeavies'];
+/**
+ * The mistakes in pick order. A new kind goes last: a situation that does not allow it keeps the same options in
+ * the same order, so the seeded pick is unchanged (the live regression, A18.17.13).
+ */
+export const MISTAKE_KINDS: readonly MistakeKind[] = [
+  'overCommit',
+  'evolveBeforePush',
+  'powerOnFew',
+  'leaveMountEmpty',
+  'floatGold',
+  'forgetAntiAir',
+  'fortInFrontOfHeavies',
+  'arrowTurretVsLegion',
+];
 
 /** The alternative action each mistake would take in this decision, or undefined when it cannot happen. */
 export interface MistakeOptions {
@@ -26,6 +47,11 @@ export interface MistakeOptions {
   forgetAntiAir?: BotAction;
   /** Place a wall (or tower, or trap) in front of a wave of Heavies, which break it ×2 (A16.14.7). */
   fortInFrontOfHeavies?: BotAction;
+  /**
+   * Build a turret the scouted Legion's shields stop (an arrow turret) instead of the one that answers it
+   * (A18.17.11 "Tiers", item45 4.1 "Mistakes"): scaled by the tier's mistake rate like every other.
+   */
+  arrowTurretVsLegion?: BotAction;
 }
 
 export interface Mistake {
