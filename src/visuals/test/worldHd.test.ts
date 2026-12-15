@@ -24,6 +24,7 @@ import { PartBaker } from '../bake';
 import type { AtlasData, AtlasOptions } from '../adapters/atlas';
 import { AtlasBaseView, BASE_HD_FADE_MS } from '../adapters/world/atlasBaseView';
 import { AtlasTurretView, HD_FADE_MS } from '../adapters/world/atlasTurretView';
+import { BaseDressing, PROP_FADE_MS, type DecorationProps } from '../cosmetics/dressing';
 import { WORLD_RETRY_MS, WorldAtlas, sheetSource, type WorldHdLink, type WorldLoader, type WorldSheet, type WorldUploader } from '../adapters/worldAtlas';
 import { WORLD_BASE_MOUNTS_LU } from '../manifest.world';
 import { planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES, type SheetWant } from '../sheetBudget';
@@ -195,9 +196,9 @@ describe('the release switch (WORLD_HD_LIVE) and the dev override', () => {
     expect(art.atlas.world.hd).toBe(false);
     for (const source of Object.keys(WORLD_HD_PIXELS)) expect(art.atlas.world.hdFor(source)).toBeNull();
     expect(art.atlas.world.hdLink('art/bases/stone.json')).toBeNull();
-    // the decorations' props load their 1x sheets
-    const decoration = (art as unknown as { decorationSource(id: string): string }).decorationSource('fire_bowl');
-    expect(decoration).toBe('art/cosmetics/decorations/fire_bowl.json');
+    // the decorations' props have no HD sheets to ask for
+    const props = (art as unknown as { decorationProps(): { hd?: unknown } }).decorationProps();
+    expect(props.hd ?? null).toBeNull();
     expect(art.sheetPlan()).toMatchObject({ budgetBytes: UNIT_SHEET_BUDGET_BYTES, worldHd: { held: 0, bytes: 0, ready: 0 } });
     // the unit sheets' budget is the whole budget: nothing held comes off it
     expect((art as unknown as { unitBudget(): number }).unitBudget()).toBe(UNIT_SHEET_BUDGET_BYTES);
@@ -247,9 +248,14 @@ describe('the provider and the world HD tier (switched on)', () => {
     expect(art.atlas.world.hdFor('art/turrets/stone/rock_tosser.json')).not.toBeNull();
   });
 
-  it("draws the decorations' props from their HD sheets", () => {
+  it("offers the decorations' HD sheets beside their 1x sheets (a dressing asks for them only outside Lite)", async () => {
     const art = createArtProvider(dense);
-    expect((art as unknown as { decorationSource(id: string): string }).decorationSource('fire_bowl')).toBe('art/cosmetics/decorations/fire_bowl.hd.json');
+    const asked: string[] = [];
+    (art.atlas.world as unknown as { load: WorldLoader }).load = async (url) => (asked.push(url.slice(url.indexOf('art/'))), sheetOf({ body: 1 }, { label: url }));
+    const props = (art as unknown as { decorationProps(): { ensure(id: string): Promise<unknown>; hd: { ensure(id: string): Promise<unknown> } } }).decorationProps();
+    await props.ensure('fire_bowl');
+    await props.hd.ensure('fire_bowl');
+    expect(asked).toEqual(['art/cosmetics/decorations/fire_bowl.json', 'art/cosmetics/decorations/fire_bowl.hd.json']);
   });
 
   it('gives the world HD sheets their room, none on WebKit', () => {
@@ -901,5 +907,69 @@ describe('AtlasBaseView on the world HD tier', () => {
   it('sheetSource finds the texture source behind a sheet', () => {
     const s = sheetOf({ body: 1 }, { label: 'x' });
     expect(sheetSource(s)?.label).toBe('x');
+  });
+});
+
+describe('decoration props on the world HD tier (the dressing)', () => {
+  const prop = (label: string): WorldSheet =>
+    sheetOf({ body: 1, body_team: 1, loop: 4, loop_team: 4 }, { label, meta: { heightLu: 52, pxPerLu: 1.23, clips: { loop: { durationsMs: [120, 120, 120, 120], loop: true } } } });
+  const look = { decorations: ['decoration.fire_bowl', null, null] };
+
+  /** The 1x prop is in; its HD sheet lands when the test says (`land`), or is in already (`hdIn`). */
+  function setup(o: { hdIn?: boolean } = {}) {
+    const x1 = prop('x1');
+    const hd = prop('hd');
+    const asked: string[] = [];
+    let hdHave = o.hdIn === true;
+    const props: DecorationProps = {
+      has: (id) => id === 'fire_bowl',
+      get: () => x1,
+      ensure: async () => x1,
+      hd: {
+        get: () => (hdHave ? hd : undefined),
+        ensure: async (id) => {
+          asked.push(id);
+          return hd;
+        },
+      },
+    };
+    const d = new BaseDressing({ age: 'stone', side: 0, look, team: 0x2f7df6, props, canvas: () => null });
+    const model = (): { sheet: WorldSheet; hdFade: unknown } => (d as unknown as { props: { model: { sheet: WorldSheet; hdFade: unknown } }[] }).props[0]!.model;
+    return { d, x1, hd, asked, model, land: () => (hdHave = true) };
+  }
+
+  it('outside Lite: asks for the HD sheet with its first frame, then fades the 1x frames out over it', () => {
+    const { d, x1, hd, asked, model, land } = setup();
+    expect(asked).toEqual([]);
+    expect(model().sheet).toBe(x1);
+    d.update(16);
+    expect(asked).toEqual(['fire_bowl']);
+    expect(model().sheet).toBe(x1);
+    land();
+    d.update(16);
+    expect(model().sheet).toBe(hd);
+    expect(model().hdFade).not.toBeNull();
+    for (let t = 0; t < PROP_FADE_MS + 50; t += 16) d.update(16);
+    expect(model().hdFade).toBeNull();
+    // asked once
+    expect(asked).toEqual(['fire_bowl']);
+    d.destroy();
+  });
+
+  it('takes an HD sheet that is in already at once, before its first frame is drawn', () => {
+    const { d, hd, model } = setup({ hdIn: true });
+    d.update(16);
+    expect(model().sheet).toBe(hd);
+    expect(model().hdFade).toBeNull();
+    d.destroy();
+  });
+
+  it('at Lite (a battle that starts at Lite) never asks for one', () => {
+    const { d, x1, asked, model } = setup({ hdIn: true });
+    d.setMotion({ reduce: false, lite: true });
+    for (let t = 0; t < 2000; t += 50) d.update(50);
+    expect(asked).toEqual([]);
+    expect(model().sheet).toBe(x1);
+    d.destroy();
   });
 });

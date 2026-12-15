@@ -7,9 +7,11 @@
 import type { CompiledContent, SimEvent } from '@/contracts';
 import { content } from '@/content';
 import { mulberry32 } from '@/core';
+import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { EventMapper, type UnitInfo } from '../eventMapper';
 import { defaultFeelConfig, signatureTuning } from '../feelConfig';
+import { FloatingNumbers, NUMBER_STYLES, SMALL_NUMBER_COLOR, SMALL_NUMBER_SHARE, type LabelFactory } from '../feel/numbers';
 import { FORMATION_GLYPH_CODE, SIG_MAT_CODE, WAR_CRY_CODE } from '../signatureFeel';
 import type { ViewAction } from '../types';
 import { A13_SOUND_IDS } from './designIds';
@@ -161,6 +163,8 @@ describe('signatures: Cover and the Shield Wall (A18.17.3-5)', () => {
     // the shield caught it: no body flash and no flinch
     expect(pick(out, 'unitClip').some((c) => c.id === 3 && c.clip === 'hit')).toBe(false);
     expect(pick(out, 'unitFlash').some((f) => f.id === 3)).toBe(false);
+    // its number is the smaller, muted one
+    expect(pick(out, 'number')[0]?.small).toBe(true);
   });
 });
 
@@ -177,6 +181,31 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     const big = run(mapper(), [hit({ targetId: 5, sourceId: 2, sourceCard: 'pebbler', damage: 30_000 })]);
     expect(fx(big)).not.toContain('fx.hardened_clink');
     expect(pick(big, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(true);
+    // the clinked hit's number is the smaller label; a hit that lands is not
+    expect(pick(small, 'number')[0]?.small).toBe(true);
+    expect(pick(big, 'number')[0]?.small).toBeUndefined();
+  });
+
+  it('a smaller label is three quarters of its kind\'s size, in a muted grey', () => {
+    const sizes: number[] = [];
+    const colors: number[] = [];
+    const factory: LabelFactory = () => {
+      const root = new Container();
+      return {
+        root,
+        setText: () => {},
+        setStyle: (c, px) => {
+          colors.push(c);
+          sizes.push(px);
+        },
+      };
+    };
+    const n = new FloatingNumbers(new Container(), defaultFeelConfig.tuning, mulberry32(5), factory);
+    n.mode = 'all';
+    n.show('damage', 12, { x: 0, y: 0 });
+    n.show('damage', 12, { x: 200, y: 0 }, { small: true });
+    expect(sizes).toEqual([NUMBER_STYLES.damage.sizePx, Math.round(NUMBER_STYLES.damage.sizePx * SMALL_NUMBER_SHARE)]);
+    expect(colors).toEqual([NUMBER_STYLES.damage.color, SMALL_NUMBER_COLOR]);
   });
 
   it('a Shatter hit breaks a shield or a hide into shards, pops a shield bubble, and plays nothing on a bare troop', () => {
@@ -287,13 +316,63 @@ describe('signatures: formations and the testudo (A18.17.5, A18.17.6)', () => {
     expect(FORMATION_GLYPH_CODE.shieldWall).toBe(0);
   });
 
-  it('a formation formed again with other members replaces the one it overlaps; a dead member leaves it', () => {
+  it('a formation formed again with other members keeps its key and does not lock again; a dead member leaves it', () => {
     const m = mapper();
     run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] })]);
-    run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })]);
+    const key = [...m.sig.formations.keys()];
+    const again = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })], T + 40);
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 16, 17]]);
+    // the same formation (its band and glyph stay), no second clack or dust
+    expect([...m.sig.formations.keys()]).toEqual(key);
+    expect(sounds(again)).not.toContain('stance_hold');
+    expect(fx(again)).not.toContain('fx.land_dust');
     run(m, [ev('died', { id: 16, side: 1, card: 'shield_bearer', killerId: 1, killerCard: 'tuskback', killerKind: 'unit', killerSide: 0, bountyGold: 0, bountyXp: 0, x: 610_000 })]);
     expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 17]]);
+  });
+
+  it('the same troops forming again a moment after the formation broke do not lock again; later they do', () => {
+    const m = mapper();
+    run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T)], T);
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 10)], T + 10);
+    const soon = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 14)], T + 14);
+    expect(sounds(soon)).not.toContain('stance_hold');
+    expect(m.sig.formations.size).toBe(1);
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 20)], T + 20);
+    const later = run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16] }, T + 60)], T + 60);
+    expect(sounds(later)).toContain('stance_hold');
+  });
+
+  it('a troop that leaves a formation leaves it alone; the formation ends when fewer than two are left', () => {
+    const m = mapper();
+    run(m, [ev('formed', { side: 1, kind: 'shieldWall', ids: [3, 16, 17] })]);
+    // the sim lists only the troop that left (17 stepped out of link range): the wall of two stands on
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [17] })]);
+    expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[3, 16]]);
+    expect(m.sig.formationOf(17)).toBeNull();
+    expect(m.sig.formationOf(3)?.kind).toBe('shieldWall');
+    // another kind's leaver changes nothing
+    run(m, [ev('unformed', { side: 1, kind: 'phalanx', ids: [16] })]);
+    expect(m.sig.formations.size).toBe(1);
+    run(m, [ev('unformed', { side: 1, kind: 'shieldWall', ids: [16] })]);
+    expect(m.sig.formations.size).toBe(0);
+    // a Phalanx lists its front shield (not a member): its spear leaving ends it
+    run(m, [ev('formed', { side: 1, kind: 'phalanx', ids: [3, 18] })]);
+    run(m, [ev('unformed', { side: 1, kind: 'phalanx', ids: [18] })]);
+    expect(m.sig.formations.size).toBe(0);
+  });
+
+  it('a shell named by its last shut legionary alone ends (its squad opens one by one); one who shuts alone has his', () => {
+    const m = mapper();
+    run(m, [ev('formed', { side: 1, kind: 'testudo', ids: [3, 16, 17] })]);
+    // SIM M3, a squad opening one by one: the one still shut is named alone, the others leave
+    const t = run(m, [ev('formed', { side: 1, kind: 'testudo', ids: [17] }), ev('unformed', { side: 1, kind: 'testudo', ids: [3, 16] })]);
+    expect(m.sig.formations.size).toBe(0);
+    expect(sounds(t)).toEqual([]);
+    run(m, [ev('unformed', { side: 1, kind: 'testudo', ids: [17] })]);
+    expect(m.sig.formations.size).toBe(0);
+    // the last of a squad shutting alone, later, has his shell of one
+    run(m, [ev('formed', { side: 1, kind: 'testudo', ids: [16] }, T + 40)], T + 40);
+    expect([...m.sig.formations.values()].map((f) => f.ids)).toEqual([[16]]);
   });
 
   it('the shell locks in a ripple from the front, and breaks with its own beat', () => {

@@ -51,6 +51,8 @@ export interface SideStats {
   damage: Record<CardId, number>;
   /** Damage dealt to the enemy base (centi-HP). */
   baseDamage: number;
+  /** Damage dealt to the enemy base per card (centi-HP; the signature raid report, A18.17.12). */
+  baseDamageBy?: Record<CardId, number>;
   /** Per cast power: casts and distinct enemy units hit. */
   powers: Record<CardId, { casts: number; unitsHit: number }>;
   /** `commandRejected` events by reason. */
@@ -122,6 +124,7 @@ function emptySide(): SideStats {
     lastStandFired: false,
     maxUnitsAlive: 0,
     power: { gold: 0, killValue: 0, powerKillValue: 0, casts: [], stays: [] },
+    baseDamageBy: {},
   };
 }
 
@@ -254,7 +257,10 @@ export class MatchTally {
         const by = this.sides[other(e.side)];
         by.baseDamage += e.damage;
         const card = this.unitCard.get(e.sourceId);
-        if (card) add(by.damage, card, e.damage);
+        if (card) {
+          add(by.damage, card, e.damage);
+          if (by.baseDamageBy) add(by.baseDamageBy, card, e.damage);
+        }
         break;
       }
       case 'ascendStart':

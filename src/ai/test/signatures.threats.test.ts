@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'vitest';
 import { BP, MILLI } from '@/core';
 import { counterScore, FORMATION_BREAK_BP, sampleOfUnits } from '../counters';
-import { CHARGE_THREAT_BP, gateThreat, raiderUnblocked, SHELL_THREAT_BP, threatBp, threatValue } from '../estimate';
+import { CHARGE_THREAT_BP, gateThreat, raidThreat, raiderUnblocked, SHELL_THREAT_BP, threatBp, threatValue } from '../estimate';
 import { PRESSURE_RADIUS } from '../scoring';
-import { foeValueIn } from '../view';
+import { foeValueIn, plunderReserve } from '../view';
 import { liveBook, observation, sigBook, sigBrain, sigDecide, sigUnit, viewOf } from './sigHelpers';
 
 /** The bot plays side 1; its own units are side 1, the foe's side 0 (p in the bot's frame). */
@@ -75,30 +75,33 @@ describe('raiders are base threats (A18.17.11)', () => {
     expect(raiderUnblocked(v.foes[0]!, v)).toBe(false);
   });
 
-  it('counts an unblocked raider in the bot half at the gate; a blocked one, or one beyond mid-lane, only near it', () => {
+  it('counts an unblocked raider in the bot half as a base threat; a blocked one, or one beyond mid-lane, does not', () => {
     const open = raider([[ME, 'pebbler', 800]]);
-    expect(gateThreat(open.v, PRESSURE_RADIUS, MID)).toBe(50);
+    expect(raidThreat(open.v, PRESSURE_RADIUS, MID)).toBe(50);
+    expect(gateThreat(open.v, PRESSURE_RADIUS)).toBe(0);
     const shut = raider([[ME, 'bonker', 700]]);
-    expect(gateThreat(shut.v, PRESSURE_RADIUS, MID)).toBe(0);
+    expect(raidThreat(shut.v, PRESSURE_RADIUS, MID)).toBe(0);
     const far = raider([[ME, 'pebbler', 1300]], 1200);
-    expect(gateThreat(far.v, PRESSURE_RADIUS, MID)).toBe(0);
-    const near = raider([[ME, 'bonker', 100]], 400);
-    expect(gateThreat(near.v, PRESSURE_RADIUS, MID)).toBe(50);
+    expect(raidThreat(far.v, PRESSURE_RADIUS, MID)).toBe(0);
+    // Near the gate it is an ordinary threat, counted once.
+    const near = raider([[ME, 'pebbler', 600]], 400);
+    expect(gateThreat(near.v, PRESSURE_RADIUS)).toBe(50);
+    expect(raidThreat(near.v, PRESSURE_RADIUS, MID)).toBe(0);
   });
 
   it('the charge doubles a troop near the gate in the pressure sum', () => {
     const v = viewWith([sigUnit(FOE, 'tuskback', 300, { charging: true }), sigUnit(FOE, 'bonker', 200)]);
-    expect(gateThreat(v, PRESSURE_RADIUS, MID)).toBe(300 + 50);
+    expect(gateThreat(v, PRESSURE_RADIUS)).toBe(300 + 50);
   });
 
-  it('on live content the pressure sum is the plain value sum (A7.2), raiders or not', () => {
+  it('on live content the pressure sum is the plain value sum (A7.2) and no raider is a base threat', () => {
     const v = viewWith([unitLive('torch_runner', 900), unitLive('tuskback', 300), unitLive('bonker', 450), sigUnit(ME, 'pebbler', 800)], liveBook);
-    expect(gateThreat(v, PRESSURE_RADIUS, liveBook.econ.midLane)).toBe(foeValueIn(v, 0, PRESSURE_RADIUS));
-    expect(gateThreat(v, PRESSURE_RADIUS, liveBook.econ.midLane)).toBe(200);
+    expect(gateThreat(v, PRESSURE_RADIUS)).toBe(foeValueIn(v, 0, PRESSURE_RADIUS));
+    expect(gateThreat(v, PRESSURE_RADIUS)).toBe(200);
+    expect(raidThreat(v, PRESSURE_RADIUS, liveBook.econ.midLane)).toBe(0);
   });
 
-  it('the brain feels an unblocked raid as pressure at once', () => {
-    const { brain } = sigBrain({ tier: 7 });
+  it('the brain reads an unblocked raid for its turrets at once, not as urgency', () => {
     const raidObs = (blocker: boolean) =>
       observation({
         side: ME,
@@ -106,8 +109,10 @@ describe('raiders are base threats (A18.17.11)', () => {
         gold: 0,
         units: [sigUnit(FOE, 'torch_runner', 900), sigUnit(FOE, 'torch_runner', 950), sigUnit(FOE, 'torch_runner', 980), sigUnit(FOE, 'torch_runner', 990), sigUnit(ME, 'pebbler', 1100), ...(blocker ? [sigUnit(ME, 'bonker', 600)] : [])],
       });
-    expect(sigDecide(brain, raidObs(false)).pressureBp).toBe(5000);
-    expect(sigDecide(sigBrain({ tier: 7 }).brain, raidObs(true)).pressureBp).toBe(0);
+    const open = sigDecide(sigBrain({ tier: 7 }).brain, raidObs(false));
+    expect(open.turretPressureBp).toBe(5000);
+    expect(open.pressureBp).toBe(0);
+    expect(sigDecide(sigBrain({ tier: 7 }).brain, raidObs(true)).turretPressureBp).toBe(0);
   });
 });
 
@@ -148,5 +153,21 @@ describe('the counter sample reads threats and formations (A18.17.11)', () => {
     expect(score(true, 'bonker')).toBeGreaterThan(score(false, 'bonker'));
     expect(score(true, 'pebbler')).toBe(score(false, 'pebbler'));
     expect(score(true, 'tuskback')).toBe(score(false, 'tuskback'));
+  });
+});
+
+describe('Plunder: the gold a plunderer at the gate may take is kept back (A18.17.3)', () => {
+  it('reserves each plunderer in reach of the gate, one hit per interval of the span and one more', () => {
+    const brigand = sigBook.units.brigand?.sig;
+    expect(brigand?.plunder).toBe(3 * MILLI);
+    const ticks = brigand?.plunderTicks ?? 0;
+    expect(ticks).toBeGreaterThan(0);
+    const obs = observation({ side: ME, tick: 1000, gold: 100 * MILLI, units: [sigUnit(FOE, 'brigand', 20), sigUnit(FOE, 'brigand', 900)] });
+    // viewOf decides 6 ticks after the observation: the command runs 7 ticks after it.
+    expect(plunderReserve(obs, 1006, sigBook)).toBe(3 * MILLI * (1 + Math.trunc(7 / ticks)));
+    expect(viewOf(obs).gold).toBe(100 * MILLI - plunderReserve(obs, 1006, sigBook));
+    // A Torch Runner raids without Plunder; live content has none.
+    expect(plunderReserve(observation({ side: ME, tick: 1000, units: [sigUnit(FOE, 'torch_runner', 20)] }), 1006, sigBook)).toBe(0);
+    expect(plunderReserve(observation({ side: ME, tick: 1000, units: [unitLive('brigand', 20)] }), 1006, liveBook)).toBe(0);
   });
 });

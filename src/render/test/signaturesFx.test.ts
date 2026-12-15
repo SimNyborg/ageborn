@@ -96,6 +96,11 @@ describe('signature effects: manifest and colour rule (A11, A18.17.10)', () => {
     for (const g of SIG_FORMATION_GLYPHS) expect(getPart(`icon.formation.${g}`), g).toBeDefined();
     for (const id of ['icon.state.charging', 'icon.state.aiming', 'icon.raid']) expect(getPart(id), id).toBeDefined();
     for (const p of SIGNATURE_ICON_PUPPETS) expect(getPart(p.id), p.id).toBeDefined();
+    // the manifest lists them (the gallery and the UI reach them by id), with the team colour on their disc
+    for (const p of SIGNATURE_ICON_PUPPETS) {
+      expect(MANIFEST[p.id]?.source, p.id).toBe(p.id);
+      expect(MANIFEST[p.id]?.team, p.id).toEqual({ kind: 'zones', zones: ['team'] });
+    }
   });
 });
 

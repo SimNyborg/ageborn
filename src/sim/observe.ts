@@ -17,6 +17,7 @@ import { isCharging } from './signatures';
 import { FORM_KINDS } from './sigRules';
 import { fortCounts, fortPadReason, fortPadSafe, padContext, safeInputs } from './systems/forts';
 import { powerCost, powerRateBp } from './systems/powers';
+import { shellView } from './systems/testudo';
 
 /** My power slot (A2.9.3): the effective cost and reload the sim applies. */
 function myPower(ctx: Ctx, side: Side, slot: PowerSlot): Observation['me']['powers']['home'] {
@@ -178,6 +179,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       // Signatures (A18.17), public like HP; absent on units that use none, so older observations are unchanged.
       ...(u.runUp !== undefined && isCharging(ctx, u) ? { charging: true } : {}),
       ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),
+      // The Legion's shell (A18.17.6): its phase while not open, and the Testudo formation while it closes or stands closed.
+      ...(u.testudo !== undefined ? shellView(u) : {}),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(

@@ -12,6 +12,9 @@
  *
  * A9b (queue item 38, SIM_VERSION 10.0.0), retarget whiffs (`battle.retargetWhiffs`): a melee swing whose target
  * died before the impact picks afresh among the targets in range (`repickForImpact`) instead of hitting the air.
+ *
+ * Raider (A18.17.3, signatures): a raider never targets enemy shooters or supports (it runs past them); it fights
+ * only what stops it: melee troops, forts and the base.
  */
 import type { Side, TargetPriority } from '@/contracts';
 // Forts (A16.14.2 targeting): an attack with compiled range < 100 treats forts like units (candidates
@@ -22,6 +25,7 @@ import type { Side, TargetPriority } from '@/contracts';
 import { isLeaping, rangeBonus } from '../damage';
 import { centreDist, distFromGate, distToEnemyGate, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { DENSE_SCAN_STEP, TAG, type AttackRules, type UnitRules } from '../rules';
+import { raidPassable } from '../signatures';
 import { MAX_HALF, unitsBetween } from '../spatial';
 import { BASE_TARGET, LANE, NO_TARGET, other, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
@@ -82,12 +86,15 @@ function bestUnitCandidate(
   let best: Pick | null = null;
   const reach = maxDist + r.half + MAX_HALF;
   const foes = unitsBetween(ctx, other(u.side), u.x - reach, u.x + reach, ctx.scratch);
+  const raid = (r.sig?.raider ?? null) !== null;
   for (let i = 0; i < foes.length; i += 1) {
     const e = foes[i] as UnitRt;
     const isFort = e.fort !== undefined;
     if (isFort ? forts === NO_FORTS : forts === ONLY_FORTS) continue;
     if (!canHit(a, e) || (isFort && !fortAllowed(ctx, u, a, e))) continue;
     const er = unitRules(ctx, e);
+    // A raider runs past shooters and supports: never a candidate (A18.17.3).
+    if (raid && raidPassable(ctx, er)) continue;
     const d = edgeDist(u.x, r.half, e.x, er.half);
     if (d > maxDist || d < a.minRange) continue;
     if (onlyBlocking && (e.air || !isAheadOrLevel(u.side, u.x, e.x) || (isFort && !e.fort?.done))) continue;
@@ -157,6 +164,7 @@ function currentTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, target
   if (!e || !alive(e) || e.side === u.side || !canHit(a, e)) return null;
   if (e.fort && !bombs(r, ai) && !fortAllowed(ctx, u, a, e)) return null;
   const er = unitRules(ctx, e);
+  if ((r.sig?.raider ?? null) !== null && raidPassable(ctx, er)) return null;
   const d = edgeDist(u.x, r.half, e.x, er.half);
   const contact = e.fort !== undefined && contactFort(ctx, u, ai) === e.id;
   if (!contact && (d > rangeOf(ctx, u, a) + leash || d < a.minRange)) return null;

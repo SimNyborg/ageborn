@@ -141,7 +141,7 @@
 /* The frame ring: a lit bevel on the top edge and a shadow lip, in the frame's colour. */
 .ui-avatar.av,
 .ui-general.av {
-  background: #2b2754;
+  background: #252c39;
 }
 .ui-avatar.av::after,
 .ui-general.av::after {

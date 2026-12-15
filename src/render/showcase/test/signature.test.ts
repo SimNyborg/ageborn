@@ -1,0 +1,209 @@
+/**
+ * The Info preview's signature beat (DESIGN A18.17.9, queue items 51 and 52): no live card gets one (the release switch,
+ * A18.17.13); on drop-1 content each family's beat emits the battle's signature events (a charge, glances, a shove's
+ * knockback, a raid, a War Cry with its boons, the testudo's phases, a formation), Reduce motion keeps only the pose and
+ * the chip, the caption's parts match the UI's, and the stage plays the move on the fake art provider.
+ */
+import { Container } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import { content, contentFor } from '@/content';
+import { FakeArtProvider } from '@/contracts/fakes/art';
+import type { ShowcaseRequest, UnitDef } from '@/contracts';
+import { signatureParts } from '@/ui/components/keyword';
+import { ALLY, DUMMY, HELPER, HERO, moveScript, SHOOTER, showcasePlan, troopPlan, type Beat, type TroopPlan } from '../script';
+import { BEAT_FAMILIES, PARTNER, SIG_ALLY, SIG_FOE } from '../signature';
+import { ShowcaseStage, type StageApp } from '../stage';
+
+const sig1 = contentFor({ signatures: 1 });
+
+function plan(id: string, c = sig1): TroopPlan {
+  const p = showcasePlan(c, id);
+  if (p?.kind !== 'troop') throw new Error(`${id} is no troop`);
+  return p;
+}
+
+/** The signature move's beats (Reduce motion with `reduce`). */
+function beats(id: string, reduce = false): Beat[] {
+  return moveScript(plan(id), 'signature', { reduce }).beats;
+}
+
+/** Every event body the beats emit, in order (the `events` beats and the glances of hits). */
+function events(b: readonly Beat[]): { e: string; [k: string]: unknown }[] {
+  const out: { e: string; [k: string]: unknown }[] = [];
+  for (const x of b) {
+    if (x.k === 'events') out.push(...x.evs);
+    if (x.k === 'hit' && x.glance) out.push({ e: 'glanced', by: x.glance.by, kind: x.glance.kind, id: x.target });
+  }
+  return out;
+}
+
+describe('the signature beat: data', () => {
+  it('uses the stage actors of script.ts', () => {
+    expect(PARTNER).toBe(HELPER);
+    expect(SIG_ALLY).toBe(ALLY);
+    expect(SIG_FOE).toBe(DUMMY + 1);
+    expect([HERO, DUMMY, SHOOTER]).toEqual([1, 11, 15]);
+  });
+
+  it('never plays on live content', () => {
+    for (const def of Object.values(content.units)) {
+      if (def.fort) continue;
+      const p = troopPlan(content, def as UnitDef);
+      expect(p.sig, def.id).toBeNull();
+      expect(p.moves.includes('signature'), def.id).toBe(false);
+    }
+  });
+
+  it('gives every drop-1 troop with a beat family its beat, and names the same parts as the UI', () => {
+    let n = 0;
+    for (const def of Object.values(sig1.units)) {
+      if (def.fort || def.hidden) continue;
+      const p = troopPlan(sig1, def);
+      const fam = def.signature?.family;
+      if (fam && BEAT_FAMILIES.includes(fam) && !def.tags.includes('air')) {
+        expect(p.sig?.beat?.k, def.id).toBe(fam);
+        n += 1;
+      }
+      expect(p.sig?.parts ?? [], def.id).toEqual(signatureParts(sig1, def.id));
+      if (p.sig) expect(p.moves.indexOf('signature'), def.id).toBe(p.moves.indexOf('idle') + 1);
+    }
+    expect(n).toBeGreaterThan(20);
+  });
+});
+
+describe('the signature beat: each family', () => {
+  it('Momentum: the charge, the charge swing, a knockback, and a Wedge with a second charger', () => {
+    const b = beats('tuskback');
+    const ev = events(b);
+    expect(ev.find((e) => e.e === 'charged' && e['on'] === true)).toBeDefined();
+    expect(b.find((x) => x.k === 'attack' && x.charge === true)).toBeDefined();
+    expect(ev.find((e) => e.e === 'knockback' && e['id'] === DUMMY)).toBeDefined();
+    expect(ev.find((e) => e.e === 'formed' && e['kind'] === 'wedge')).toBeDefined();
+    expect(b.find((x) => x.k === 'part' && x.index === 2)).toBeDefined();
+    expect(plan('tuskback').sig?.parts).toEqual([{ family: 'momentum' }, { formation: 'wedge' }]);
+  });
+
+  it('Cover: shots glance off the shield, a dummy behind it, then the Shield Wall', () => {
+    const b = beats('hide_shield');
+    const glances = b.filter((x) => x.k === 'hit' && x.glance?.kind === 'cover');
+    expect(glances.length).toBe(3);
+    expect(glances.some((x) => x.k === 'hit' && x.glance?.covered === SIG_ALLY)).toBe(true);
+    expect(b.find((x) => x.k === 'spawn' && x.id === SIG_ALLY && x.side === 0)).toBeDefined();
+    expect(events(b).find((e) => e.e === 'formed' && e['kind'] === 'shieldWall')).toBeDefined();
+  });
+
+  it('Shove: the last swing of its count is the shove, and the dummy slides back', () => {
+    const b = beats('bonker');
+    const swings = b.filter((x) => x.k === 'attack' && x.id === HERO);
+    expect(swings.length).toBe(3);
+    expect(swings.map((x) => x.k === 'attack' && x.shove === true)).toEqual([false, false, true]);
+    expect(events(b).find((e) => e.e === 'knockback')).toBeDefined();
+  });
+
+  it('Raider: it runs past a shooter and the dummy stops it', () => {
+    const b = beats('torch_runner');
+    expect(events(b).find((e) => e.e === 'raidPast' && e['pastId'] === SIG_FOE)).toBeDefined();
+    expect(b.find((x) => x.k === 'spawn' && x.id === SIG_FOE && x.side === 1)).toBeDefined();
+    expect(b.find((x) => x.k === 'attack' && x.id === HERO && x.target === DUMMY)).toBeDefined();
+  });
+
+  it('War Cry: the cry with its boons on the crier and two allies', () => {
+    const ev = events(beats('elk_chieftain'));
+    expect(ev.find((e) => e.e === 'abilityUsed' && e['ability'] === 'periodicShieldAura')).toBeDefined();
+    const boosted = new Set(ev.filter((e) => e.e === 'statusApplied').map((e) => e['id']));
+    expect([...boosted].sort()).toEqual([HERO, SIG_ALLY, SIG_ALLY + 1].sort());
+  });
+
+  it('Hardened, Shatter and Aimed Shot: small hits, a shield troop to shatter, the aim', () => {
+    expect(beats('woolly_rhino').filter((x) => x.k === 'hit' && x.target === HERO).length).toBe(3);
+    const s = beats('boulder_hurler');
+    expect(s.find((x) => x.k === 'spawn' && x.id === SIG_FOE && x.card === 'hide_shield')).toBeDefined();
+    expect(s.find((x) => x.k === 'hit' && x.target === SIG_FOE && x.source === HERO)).toBeDefined();
+    expect(beats('belly_bowman').find((x) => x.k === 'attack' && x.id === HERO)).toBeDefined();
+  });
+
+  it('the testudo: it closes under shots that glance off, and opens when the dummy comes close', () => {
+    const b = beats('legion');
+    const ev = events(b);
+    const phases = ev.filter((e) => e.e === 'testudo').map((e) => e['phase']);
+    expect(phases.slice(0, 4)).toEqual(['closing', 'closing', 'closing', 'closing']);
+    expect(phases).toContain('closed');
+    expect(phases).toContain('opening');
+    expect(phases.at(-1)).toBe('open');
+    expect(b.filter((x) => x.k === 'hit' && x.glance?.kind === 'testudo').length).toBe(4);
+    // the shots land on the closed shell
+    const closed = b.find((x) => x.k === 'events' && x.evs.some((e) => e.e === 'testudo' && e['phase'] === 'closed'))!.at;
+    for (const x of b) if (x.k === 'hit' && x.glance?.kind === 'testudo') expect(x.at).toBeGreaterThan(closed);
+  });
+
+  it('a formation role alone: the Phalanx with a shield in front of the spear', () => {
+    const p = plan('spear_hunter');
+    expect(p.sig?.beat).toBeNull();
+    expect(p.sig?.formation).toMatchObject({ kind: 'phalanx', place: 'front' });
+    const f = events(beats('spear_hunter')).find((e) => e.e === 'formed');
+    expect(f?.['ids']).toEqual([PARTNER, HERO]);
+  });
+
+  it('Reduce motion keeps the pose and the chip only: no runs, shots or knockbacks', () => {
+    for (const id of ['tuskback', 'hide_shield', 'bonker', 'torch_runner', 'elk_chieftain', 'belly_bowman', 'legion', 'spear_hunter']) {
+      const b = beats(id, true);
+      expect(b.filter((x) => x.k === 'walk' || x.k === 'dash' || x.k === 'shot' || x.k === 'attack').length, id).toBe(0);
+      expect(events(b).filter((e) => e.e === 'knockback' || e.e === 'raidPast').length, id).toBe(0);
+      expect(b.filter((x) => x.k === 'spawn' && x.pop).length, id).toBe(0);
+    }
+  });
+});
+
+describe('the signature beat: the stage', () => {
+  function fakeApp(): StageApp {
+    return { stage: new Container(), render: () => {}, resize: () => {}, destroy: () => {} };
+  }
+  const host = { getBoundingClientRect: () => ({ width: 300, height: 264 }), clientWidth: 300, clientHeight: 264 } as unknown as HTMLElement;
+  const req = (card: string, o: Partial<ShowcaseRequest> = {}): ShowcaseRequest => ({ card, skin: null, level: 5, silhouette: false, teamPreset: 'default', reduceMotion: false, lite: false, content: sig1, frame: { groundY: 0.72, coverRight: 0.35, coverTop: 0.4 }, ...o });
+
+  async function live(card: string, o: Partial<ShowcaseRequest> = {}): Promise<ShowcaseStage> {
+    const s = new ShowcaseStage(host, req(card, o), { art: new FakeArtProvider(), createApp: async () => fakeApp(), frames: { request: () => 1, cancel: () => {} }, loadTimeoutMs: 60 });
+    expect(await s.ready).toBe(true);
+    return s;
+  }
+
+  it('plays each family beat to its end, names its parts, and leaves nothing behind', async () => {
+    for (const card of ['tuskback', 'hide_shield', 'woolly_rhino', 'boulder_hurler', 'bonker', 'belly_bowman', 'torch_runner', 'elk_chieftain', 'legion', 'spear_hunter']) {
+      const s = await live(card);
+      s.play('signature');
+      expect(s.state().move, card).toBe('signature');
+      expect(s.state().index, card).toBe(1);
+      const parts = plan(card).sig!.parts.length;
+      expect(s.state().of, card).toBe(parts);
+      let maxIndex = 1;
+      for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) {
+        s.step(16);
+        maxIndex = Math.max(maxIndex, s.state().index);
+      }
+      expect(s.state().move, card).toBe('idle');
+      expect(maxIndex, card).toBe(parts);
+      // the next move clears the beat's extra actors and puts the dummy back
+      s.play('attack');
+      for (let t = 0; t < 600; t += 16) s.step(16);
+      const actors = (s as unknown as { debug(): { actors: number[] } }).debug().actors;
+      for (const id of [SIG_FOE, PARTNER, PARTNER + 1, SIG_ALLY, SIG_ALLY + 1]) expect(actors.includes(id), `${card} ${id}`).toBe(false);
+      expect(actors.includes(DUMMY), card).toBe(true);
+      s.destroy();
+    }
+  });
+
+  it('plays the Reduce motion beat in place', async () => {
+    const s = await live('hide_shield', { reduceMotion: true });
+    s.play('signature');
+    for (let t = 0; t < 6000 && s.state().move === 'signature'; t += 16) s.step(16);
+    expect(s.state().move).toBe('idle');
+    s.destroy();
+  });
+
+  it('a live card has no signature move', async () => {
+    const s = new ShowcaseStage(host, req('tuskback', { content }), { art: new FakeArtProvider(), createApp: async () => fakeApp(), frames: { request: () => 1, cancel: () => {} }, loadTimeoutMs: 60 });
+    expect(await s.ready).toBe(true);
+    expect(s.state().moves.includes('signature')).toBe(false);
+    s.destroy();
+  });
+});

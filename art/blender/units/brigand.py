@@ -24,6 +24,7 @@ Animation (ANIM_SPEC G1 sneak, appendix B for a dagger: backhand slash, shoulder
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -41,8 +42,12 @@ FEET = (116, 212)
 ANCHORS = {"head": (4, 62), "hitCenter": (0, 30)}
 NO_RETIME = True
 
-SKIN = "#E6BE9A"
-HAIR = "#3E332C"
+# the head (Track FACES, item 55 T-R2): the Medieval lean sculpt as a rogue (a big hooked nose over the kerchief, sly
+# heavy lids, thin arched brows): the shifty one, a lean build; the kerchief keeps his jaw soft
+HEAD_TYPE = H.card("medieval", "lean", jaw="soft", nose="hook", nose_k=1.15, lid=0.42, lid_tilt=0.5, brow="arched",
+              beard=None, mouth="none", tone="tan")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, "#E6BE9A", "#3E332C")
 VEST = "#6E5A48"
 VEST_DK = "#4E4035"
 HOSE = "#6A6E5E"
@@ -129,18 +134,17 @@ def build(rig):
     rig.part("torso", g, VEST_DK)
 
     # head: team hood with a short cape, a kerchief mask over nose and mouth, sly eyes
-    head = Geo().blob((2, 0, 48.2), (11.0, 10.4, 11.0), p=2.3)
-    head.blob((14.0, -0.6, 46.6), (3.6, 3.0, 3.6), p=2.0)  # big crooked nose
     hood = Geo().blob((0.5, 0, 51.0), (12.6, 12.0, 12.6), p=2.3, taper=(1.02, 0.86), shift=(-0.12, 0))
     hood.clip((6.6, 0, 50.0), (1, 0, 0.22))
     hood.blob((-6.0, 0, 60.0), (6.0, 5.0, 4.0), p=2.2, rot=(0, -40, 0))   # floppy hood tip
     mask = Geo().blob((7.6, 0, 42.4), (8.0, 11.0, 5.0), p=2.4)
     mask.clip((0, 0, 46.0), (0, 0, 1))
-    K.face2(rig, [head, hood, mask], SKIN, cx=11.6, cz=49.4, eye_r=(3.4, 3.1, 3.6), brow=HAIR, brow_w=1.1,
-            mouth_dz=-7.4, mouth_x=12.6, eye_at=(13.4, 49.6), mark_r=3.6, mouth_w=4.0)
+    # (heads.py) the rogue's head in the hood's face opening, the kerchief's surface given to the face kit
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.2), r=(11.0, 10.4, 11.0), cx=11.6, cz=49.4,
+           nose=(14.0, -0.6, 46.6), eye_r=(3.4, 3.1, 3.6), mouth_x=12.6, mouth_dz=-7.4, mouth_w=4.0, capped=True,
+           extra_geos=[hood, mask])
     rim = MW.cut_loop(hood, (6.6, 0, 50.0), (1, 0, 0.22))
     hood_face = F.Face(rig, "head", [hood])
-    rig.part("head", head, SKIN)
     rig.part("head", hood, team=True)
     rig.part("head", mask, PARCH)
     # W2: the hood's face opening in a team-dark facing and two creases down its side (the cloth gathering)
@@ -174,6 +178,7 @@ def build(rig):
     rig.joint("sack_loose", "root", (0, 0, 30), hidden=True)
     g = Geo().blob((0.0, 4.0, 30.0), (8.6, 8.0, 9.8), p=2.2)
     rig.part("sack_loose", g, SACK)
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 

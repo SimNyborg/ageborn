@@ -2757,6 +2757,7 @@ export class BattleView {
           important: a.important,
           ...(a.key !== undefined ? { key: a.key } : {}),
           ...(a.mergeMs !== undefined ? { mergeMs: a.mergeMs } : {}),
+          ...(a.small ? { small: true } : {}),
           scale: this.camera.scale,
         });
         return;

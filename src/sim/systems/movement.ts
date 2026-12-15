@@ -28,6 +28,11 @@
  *   distance of its own gate, the attackers close up at the gate as in the siege crowd, in every phase.
  * - Siege forced march (A17.3): unit movement ×`siege.moveSpeedBp` (×1.2) while the phase is Siege; it applies
  *   to ground and air units (not to knockback, pulls, leaps, projectiles or power runners).
+ * - Raiders (A18.17.3, signatures): enemy ranked troops and support followers never block a raider (it runs
+ *   past them, `raidPast` once per pass); enemy melee troops, forts and the base stop it. A raider is never
+ *   its side's melee front for the ranks (it runs ahead of the line it would otherwise pull forward).
+ * - Formations (A18.17.5): a Pack walks faster (inside the move-speed cap); a Square walks at its `speedBp` (half
+ *   pace) after the slows and the charge pace, before the Siege march.
  * Air: ignore blocking; gunships stop for targets and obey stance; the bomber never stops, ignores Hold
  * and stops only at the enemy gate.
  * Forts (A16.14.2): walls, towers and camps never move. A completed fort blocks enemy ground units like a
@@ -38,12 +43,15 @@
 import type { Side } from '@/contracts';
 import { BP } from '@/core';
 import { capSum, isLeaping, isStunned, statusBp } from '../damage';
+import { emit } from '../events';
 import { clampToLane, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { RANK_FRONT, RANK_RANKED, type UnitRules } from '../rules';
-import { chargePace, runUpStep } from '../signatures';
+import { chargePace, raidPassable, runUpStep } from '../signatures';
+import { FORM_SQUARE } from '../sigRules';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
 import { targetInRange } from './targeting';
+import { shellPace } from './testudo';
 
 interface Mover {
   u: UnitRt;
@@ -64,6 +72,7 @@ export function movementSystem(ctx: Ctx): void {
   const forts: [Mover[], Mover[]] = [[], []];
   const air: Mover[] = [];
   const all: Mover[] = [];
+  const raiders: Mover[] = [];
   for (let i = 0; i < units.length; i += 1) {
     const u = units[i] as UnitRt;
     if (!alive(u)) continue;
@@ -80,7 +89,10 @@ export function movementSystem(ctx: Ctx): void {
     const m: Mover = { u, r, p: pOf(u.x, u.side), want: 0, newP: 0, engaged: false, gap: -1, firing: false };
     all.push(m);
     if (u.air) air.push(m);
-    else ground[u.side].push(m);
+    else {
+      ground[u.side].push(m);
+      if (isRaider(r)) raiders.push(m);
+    }
   }
   ground[0].sort(frontFirst);
   ground[1].sort(frontFirst);
@@ -105,6 +117,33 @@ export function movementSystem(ctx: Ctx): void {
     if (m.u.runUp !== undefined) runUpStep(ctx, m.u, m.r, moved, isStunned(m.u));
     m.u.mode = m.engaged ? 'attack' : moved < 0 ? 'retreat' : moved > 0 ? 'walk' : m.firing ? 'attack' : 'hold';
   }
+  if (raiders.length > 0) raidPasses(ctx, raiders, ground);
+}
+
+/**
+ * Raider (A18.17.3): `raidPast` once for each enemy shooter or support a raider got past this tick (that enemy's
+ * centre was ahead of the raider's before the moves and is level with it or behind it after). O(raiders × n).
+ */
+function raidPasses(ctx: Ctx, raiders: readonly Mover[], ground: readonly [Mover[], Mover[]]): void {
+  for (const m of raiders) {
+    const side = m.u.side;
+    const from = xOf(m.p, side);
+    for (const f of ground[side === 0 ? 1 : 0]) {
+      if (!raidPassable(ctx, f.r)) continue;
+      const fromF = xOf(f.p, f.u.side);
+      if (ahead(side, from, fromF) && !ahead(side, m.u.x, f.u.x)) emit(ctx, { e: 'raidPast', id: m.u.id, pastId: f.u.id, x: m.u.x });
+    }
+  }
+}
+
+/** Strictly ahead of `from` in the side's direction of travel. */
+function ahead(side: Side, from: number, x: number): boolean {
+  return side === 0 ? x > from : x < from;
+}
+
+/** A raider (A18.17.3); signature rules are null on content that predates signatures. */
+function isRaider(r: UnitRules): boolean {
+  return (r.sig?.raider ?? null) !== null;
 }
 
 /**
@@ -114,7 +153,8 @@ export function movementSystem(ctx: Ctx): void {
  */
 function meleeFront(ctx: Ctx, ground: readonly Mover[], side: Side): number {
   if (!ctx.econ.formation || ctx.s.sides[side].stance === 'fallback') return -1;
-  for (const m of ground) if (m.r.rank === RANK_FRONT) return m.p;
+  // A raider (A18.17.3) runs ahead of the line: it never anchors its side's ranks.
+  for (const m of ground) if (m.r.rank === RANK_FRONT && !isRaider(m.r)) return m.p;
   return -1;
 }
 
@@ -194,8 +234,15 @@ export function unitSpeed(ctx: Ctx, u: UnitRt, r: UnitRules): number {
   const snareBp = statusBp(u, 'snare');
   const slow = slowBp > snareBp ? slowBp : snareBp;
   if (slow > 0) v = Math.trunc((v * (BP - (slow > BP ? BP : slow))) / BP);
+  // The Legion's testudo (A18.17.6): half pace while the shell closes or stands closed, standing while it opens.
+  if (u.testudo !== undefined) v = shellPace(u, r, v);
   // Momentum (A18.17.3): a charging troop moves faster, after the caps and slows, like the forced march.
   if (u.runUp !== undefined) v = chargePace(ctx, u, r, v);
+  // A Square (A18.17.5) walks at `speedBp` of its pace, after the slows and before the Siege march.
+  if (u.form === FORM_SQUARE) {
+    const sq = ctx.econ.links?.square;
+    if (sq) v = Math.trunc((v * sq.speedBp) / BP);
+  }
   if (ctx.s.phase === 'siege') {
     const march = ctx.econ.siege.moveSpeedBp;
     if (march !== BP) v = Math.trunc((v * march) / BP);
@@ -272,7 +319,7 @@ function resolveGround(ctx: Ctx, mine: Mover[], foes: readonly Mover[], foeGateO
   for (let i = 0; i < mine.length; i += 1) {
     const m = mine[i] as Mover;
     planGround(ctx, mine, i, foes, siegeCrowd, spacingBp, ranks, front >= 0 ? front : meleeP);
-    if (front < 0 && m.r.rank === RANK_FRONT) front = m.newP;
+    if (front < 0 && m.r.rank === RANK_FRONT && !isRaider(m.r)) front = m.newP;
   }
 }
 
@@ -284,11 +331,13 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
     m.newP = m.p;
     return;
   }
+  // A raider (A18.17.3) is never blocked by enemy shooters and supports, either way (never by a fort).
+  const raid = isRaider(r);
   if (m.want < 0) {
     // Retreat: never back into an enemy that is behind.
     let gap = m.p;
     for (const f of foes) {
-      if (isAheadOrLevel(u.side, u.x, f.u.x)) continue;
+      if (isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r))) continue;
       const d = edgeDist(u.x, r.half, f.u.x, f.r.half);
       if (d < gap) gap = d;
     }
@@ -298,7 +347,7 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
   // Enemy block: the nearest enemy ground unit ahead (or overlapping level), pre-move.
   let limit = m.want;
   for (const f of foes) {
-    if (!isAheadOrLevel(u.side, u.x, f.u.x)) continue;
+    if (!isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r))) continue;
     const gap = edgeDist(u.x, r.half, f.u.x, f.r.half);
     const allowed = f.want > 0 ? gap >> 1 : gap;
     if (allowed < limit) limit = allowed;

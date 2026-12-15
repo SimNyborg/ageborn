@@ -12,8 +12,9 @@ import { FakeSim, fakeMatchConfig } from '@/contracts/fakes/sim';
 import { Container } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import { BattleView } from '../battleView';
-import { FORMATION_ROW_STEP_LU, formationRows, GROUND_ROW_MAX_LU, GROUND_ROW_MIN_LU, SHELL_GATHER_LU, SHELL_ROW_HALF_LU, shellLayout } from '../depth';
+import { FORMATION_ROW_STEP_LU, formationRows, GROUND_ROW_MAX_LU, GROUND_ROW_MIN_LU, SHELL_GATHER_LU, SHELL_MIN_GAP_LU, SHELL_ROW_HALF_LU, shellLayout } from '../depth';
 import type { LabelFactory } from '../feel/numbers';
+import { cloneFeelConfig, defaultFeelConfig, type RenderFeelConfig } from '../feelConfig';
 import { withDrop1 } from './drop1Content';
 
 describe('formation rows (A18.17.5)', () => {
@@ -69,6 +70,23 @@ describe('the shell (item 45 4.1)', () => {
     expect(shell.map((p) => p.gather)).toEqual([-SHELL_GATHER_LU, -9, 9, SHELL_GATHER_LU]);
   });
 
+  it('spreads a squad standing on one spot so each row\'s shields tile, front first, for either side', () => {
+    // a squad trains its four on one spot and marches as a clump (SIG-ART's spike, condition 3)
+    const ours = shellLayout([1, 2, 3, 4], [100, 100, 100, 100], 0, 1);
+    const drawn = ours.map((p) => 100 + p.gather);
+    // the near row (front, side) and the far row (the roofs) each keep a gap, the front shield ahead
+    expect((drawn[0] as number) - (drawn[2] as number)).toBeCloseTo(SHELL_MIN_GAP_LU, 6);
+    expect((drawn[1] as number) - (drawn[3] as number)).toBeCloseTo(SHELL_MIN_GAP_LU, 6);
+    // centred where they stood
+    expect(drawn.reduce((a, b) => a + b, 0) / 4).toBeCloseTo(100, 6);
+    // the other side faces -x: its front shield is the leftmost
+    const theirs = shellLayout([1, 2, 3, 4], [900, 900, 900, 900], 0, -1).map((p) => 900 + p.gather);
+    expect((theirs[2] as number) - (theirs[0] as number)).toBeCloseTo(SHELL_MIN_GAP_LU, 6);
+    // a file at the sim's spacing (14.4 lu) already tiles: the gather alone, as the art spike staged it
+    const file = shellLayout([1, 2, 3, 4], [100, 85.6, 71.2, 56.8], 0, 1).map((p, k) => [100, 85.6, 71.2, 56.8][k]! + p.gather);
+    expect(file.map((x) => Math.round(x * 10) / 10)).toEqual([88, 78.4, 78.4, 68.8]);
+  });
+
   it('keeps both rows inside the ground rows; a lone legionary holds the front', () => {
     const edge = shellLayout([1, 2], [100, 80], GROUND_ROW_MAX_LU);
     expect(Math.max(...edge.map((p) => p.row))).toBeLessThanOrEqual(GROUND_ROW_MAX_LU);
@@ -101,7 +119,7 @@ class ShellArt extends FakeArtProvider {
       play(clip);
     };
     v['setPoses'] = (p: { stand: string | null; move: string | null }) => v.poses.push(p);
-    v['hasPose'] = (name: string) => o.visualId === 'unit.hoplite' && /^(hold|walk|lock|break)_(front|side|roof)$/.test(name);
+    v['hasPose'] = (name: string) => o.visualId === 'unit.hoplite' && /^(hold|walk|lock|break|glance)_(front|side|roof)$/.test(name);
     this.views.set(++this.n, v);
     return v;
   }
@@ -109,11 +127,11 @@ class ShellArt extends FakeArtProvider {
 
 const spawn = (id: number, side: 0 | 1, card: string, x: number): SimEvent => ({ tick: 1, e: 'unitSpawned', id, side, card, x, summoned: false, level: 1 });
 
-function setup(events: SimEvent[], settings: { reduceMotion?: boolean } = {}) {
+function setup(events: SimEvent[], settings: { reduceMotion?: boolean } = {}, feel?: RenderFeelConfig) {
   const config: MatchConfig = { ...fakeMatchConfig(), content: withDrop1(content) };
   const sim = new FakeSim({ events: [...events, { tick: 200, e: 'queueChanged', side: 0 }], config });
   const art = new ShellArt();
-  const view = new BattleView({ sim, art, audio: new FakeAudio(), labelFactory: labels, settings: { graphics: 'high', ...settings } });
+  const view = new BattleView({ sim, art, audio: new FakeAudio(), labelFactory: labels, settings: { graphics: 'high', ...settings }, ...(feel ? { feel } : {}) });
   view.resize(1280, 720);
   return { sim, art, view };
 }
@@ -187,6 +205,84 @@ describe('formations staged in the battle view', () => {
     s.view.destroy();
   });
 
+  it('with the sim naming a shell only while it is shut (SIM M3), the shell locks and shows at once and still breaks', () => {
+    const ids = [11, 12, 13, 14];
+    const xs = [500_000, 482_000, 464_000, 446_000];
+    const events: SimEvent[] = [
+      ...ids.map((id, i) => spawn(id, 0, 'hoplite', xs[i] as number)),
+      // the shell is formed as it starts closing, and unformed as it opens
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      { tick: 3, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      ...ids.map((id): SimEvent => ({ tick: 40, e: 'testudo', id, phase: 'opening' })),
+      { tick: 40, e: 'unformed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 46, e: 'testudo', id, phase: 'open' })),
+    ];
+    const s = setup(events);
+    const glyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed).length;
+    runTo(s, 4);
+    frames(s, 2);
+    // the glyph shows with the lock (no wait: the shell's phases are its own debounce)
+    expect(glyphs()).toBe(1);
+    const v = ids.map((_, i) => s.art.views.get(i + 1)!);
+    expect(v.map((x) => x.plays.some((c) => c.startsWith('lock_')))).toEqual([true, true, true, true]);
+    runTo(s, 42);
+    frames(s, 30);
+    // the break plays each legionary's last role, and the glyph has gone with it
+    expect(v[0]!.plays).toContain('break_front');
+    expect(v[2]!.plays).toContain('break_side');
+    expect(v[1]!.plays).toContain('break_roof');
+    expect(glyphs()).toBe(0);
+    s.view.destroy();
+  });
+
+  it('a squad that opens one by one (SIM M3 names the last one alone): the glyph goes with the first; the last holds until it opens', () => {
+    const ids = [11, 12, 13, 14];
+    const xs = [500_000, 482_000, 464_000, 446_000];
+    const events: SimEvent[] = [
+      ...ids.map((id, i) => spawn(id, 0, 'hoplite', xs[i] as number)),
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      { tick: 3, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      // the front three open at contact; the sim names the one still shut, alone, and lets the three go (r.legion)
+      ...ids.slice(0, 3).map((id): SimEvent => ({ tick: 40, e: 'testudo', id, phase: 'opening' })),
+      { tick: 40, e: 'formed', side: 0, kind: 'testudo', ids: [14] },
+      { tick: 40, e: 'unformed', side: 0, kind: 'testudo', ids: [11, 12, 13] },
+      ...ids.slice(0, 3).map((id): SimEvent => ({ tick: 46, e: 'testudo', id, phase: 'open' })),
+      { tick: 53, e: 'testudo', id: 14, phase: 'opening' },
+      { tick: 53, e: 'unformed', side: 0, kind: 'testudo', ids: [14] },
+      { tick: 59, e: 'testudo', id: 14, phase: 'open' },
+    ];
+    const s = setup(events);
+    const glyphs = (): number => s.view.layers.bars.children.filter((c) => c.label === 'fx.formation_glyph' && !c.destroyed).length;
+    runTo(s, 30);
+    frames(s, 30);
+    const v = ids.map((_, i) => s.art.views.get(i + 1)!);
+    const last = v[3]!;
+    expect(last.poses.at(-1)?.stand).toBe('hold_roof');
+    const held = last.lastPose!;
+    expect(held.x).toBeCloseTo(446 + SHELL_GATHER_LU, 1);
+    // the first three break; the shell's glyph goes with them, and no glyph hops over to the last one
+    runTo(s, 50);
+    frames(s, 30);
+    expect(v[0]!.plays).toContain('break_front');
+    expect(glyphs()).toBe(0);
+    expect(s.art.calls.filter((c) => c.method === 'createEffect' && c.args[0] === 'fx.formation_glyph')).toHaveLength(1);
+    // the last one still holds its roof where it stood in the shell, and has not broken or locked again
+    expect(last.poses.at(-1)?.stand).toBe('hold_roof');
+    expect(last.lastPose!.x).toBeCloseTo(held.x, 1);
+    expect(last.lastPose!.y).toBeCloseTo(held.y, 1);
+    expect(last.plays.filter((c) => c.startsWith('lock_'))).toEqual(['lock_roof']);
+    expect(last.plays.some((c) => c.startsWith('break_'))).toBe(false);
+    // then it opens: its own break, from the role it held, and it steps back to its own x
+    runTo(s, 62);
+    frames(s, 40);
+    expect(last.plays).toContain('break_roof');
+    expect(last.poses.at(-1)?.stand).toBeNull();
+    expect(last.lastPose!.x).toBeCloseTo(446, 1);
+    s.view.destroy();
+  });
+
   it('a legionary that falls in the shell stays where it fell', () => {
     const ids = [11, 12];
     const events: SimEvent[] = [
@@ -206,6 +302,48 @@ describe('formations staged in the battle view', () => {
     frames(s, 12);
     expect(front.lastPose!.x).toBeCloseTo(490, 1);
     s.view.destroy();
+  });
+
+  it('a closed legionary\'s scutum shudders under a glance, once per gap, never while it locks, nor with Reduce motion', () => {
+    const ids = [11, 12];
+    const glance = (tick: number, by: number): SimEvent => ({ tick, e: 'glanced', id: by, by, sourceId: 0, kind: 'testudo', x: 500_000 });
+    const events: SimEvent[] = [
+      spawn(11, 0, 'hoplite', 500_000),
+      spawn(12, 0, 'hoplite', 480_000),
+      { tick: 2, e: 'formed', side: 0, kind: 'testudo', ids },
+      ...ids.map((id): SimEvent => ({ tick: 3, e: 'testudo', id, phase: 'closing' })),
+      // a glance while it locks: the lock plays out, no shudder
+      glance(5, 11),
+      ...ids.map((id): SimEvent => ({ tick: 11, e: 'testudo', id, phase: 'closed' })),
+      // closed: the first glance shudders the shield; one 100 ms later does not (the gap); one 400 ms later does
+      glance(14, 11),
+      glance(16, 11),
+      glance(22, 11),
+    ];
+    const shudders = (v: ShellSpy): string[] => v.plays.filter((c) => c.startsWith('glance_'));
+    const s = setup(events);
+    runTo(s, 12);
+    frames(s, 4);
+    const front = s.art.views.get(1)!;
+    expect(shudders(front)).toEqual([]);
+    runTo(s, 30);
+    frames(s, 4);
+    expect(shudders(front)).toEqual(['glance_front', 'glance_front']);
+    // the legionary whose shield took nothing holds still
+    expect(shudders(s.art.views.get(2)!)).toEqual([]);
+    s.view.destroy();
+    const r = setup(events, { reduceMotion: true });
+    runTo(r, 30);
+    frames(r, 4);
+    expect(shudders(r.art.views.get(1)!)).toEqual([]);
+    r.view.destroy();
+    const off = cloneFeelConfig(defaultFeelConfig);
+    off.tuning.signatures = { ...(off.tuning.signatures ?? {}), glanceShudder: { on: false, gapMs: 260 } };
+    const o = setup(events, {}, off);
+    runTo(o, 30);
+    frames(o, 4);
+    expect(shudders(o.art.views.get(1)!)).toEqual([]);
+    o.view.destroy();
   });
 
   it('with Reduce motion the shell still gathers and holds its poses, without the lock and break one-shots', () => {

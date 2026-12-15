@@ -58,6 +58,24 @@ export interface CoverRules {
   stops: number;
 }
 
+/**
+ * The Legion's testudo (A18.17.6, queue item 45): the share a closed shell takes off a covered shot (bp), the
+ * shields' damage types (bits), the roof's largest splash (mlu), the pace while closing or closed (bp), the link
+ * and open distances (mlu) and the phase times (ticks).
+ */
+export interface TestudoRules {
+  bp: number;
+  stops: number;
+  maxSplash: number;
+  paceBp: number;
+  link: number;
+  open: number;
+  closeTicks: number;
+  openTicks: number;
+  quietTicks: number;
+  relockTicks: number;
+}
+
 /** A unit's signature rules (null on every unit of content that predates signatures). */
 export interface SigUnitRules {
   momentum: MomentumRules | null;
@@ -68,6 +86,8 @@ export interface SigUnitRules {
   raider: { plunder: number } | null;
   /** The formation role (A18.17.5), `ROLE_*`. */
   role: number;
+  /** The Legion's testudo (A18.17.6); null on every other unit. */
+  testudo: TestudoRules | null;
 }
 
 /** The formation table (A18.17.5) in runtime units; an absent formation is null (switched off). */
@@ -79,7 +99,8 @@ export interface LinkRules {
   wedge: { min: number; behindBp: number; extraKb: number } | null;
   pack: { min: number; speedBp: number; attackSpeedBp: number } | null;
   firingLine: { min: number; damageBp: number; kneelBp: number } | null;
-  square: { min: number; trigger: number; holdTicks: number; vsChargeBp: number; fireRateBp: number; speedBp: number } | null;
+  /** The Square; `braceKb` is the content's Brace knockback resist (A2.7), which its members take. */
+  square: { min: number; trigger: number; holdTicks: number; vsChargeBp: number; fireRateBp: number; speedBp: number; braceKb: number } | null;
 }
 
 const mlu = (lu: number): number => Math.round(lu * MILLI);
@@ -96,6 +117,7 @@ export function sigUnitRules(def: UnitDef): SigUnitRules | null {
   let cover: CoverRules | null = null;
   let hardened = 0;
   let raider: { plunder: number } | null = null;
+  let testudo: TestudoRules | null = null;
   for (const ab of def.abilities as readonly AbilityDef[]) {
     switch (ab.kind) {
       case 'firstHitBonus':
@@ -112,17 +134,34 @@ export function sigUnitRules(def: UnitDef): SigUnitRules | null {
       case 'raider':
         raider = { plunder: Math.max(0, Math.trunc(ab.plunderGold ?? 0)) * MILLI };
         break;
+      case 'testudo':
+        testudo = {
+          bp: ab.bp,
+          stops: stopsMask(ab.stops),
+          maxSplash: mlu(ab.maxSplashLu),
+          paceBp: ab.paceBp,
+          link: mlu(ab.linkLu),
+          open: mlu(ab.openLu),
+          closeTicks: msToTicks(ab.closeMs),
+          openTicks: msToTicks(ab.openMs),
+          quietTicks: msToTicks(ab.quietMs),
+          relockTicks: msToTicks(ab.relockMs),
+        };
+        break;
       default:
         break;
     }
   }
   const role = def.formation ? ROLE_OF[def.formation] : ROLE_NONE;
-  if (!momentum && !cover && hardened === 0 && !raider && role === ROLE_NONE) return null;
-  return { momentum, cover, hardened, raider, role };
+  if (!momentum && !cover && hardened === 0 && !raider && role === ROLE_NONE && !testudo) return null;
+  return { momentum, cover, hardened, raider, role, testudo };
 }
 
-/** The formation table of the content (`economy.formation.links`), or null when absent (A18.17.5). */
-export function linkRules(content: CompiledContent): LinkRules | null {
+/**
+ * The formation table of the content (`economy.formation.links`), or null when absent (A18.17.5). `braceKb` is the
+ * content's Brace knockback resist (bp), which a Square's members take.
+ */
+export function linkRules(content: CompiledContent, braceKb: number): LinkRules | null {
   const l = (content.economy.formation as { links?: FormationLinkRules } | undefined)?.links;
   if (!l || !(l.linkLu > 0)) return null;
   return {
@@ -140,6 +179,7 @@ export function linkRules(content: CompiledContent): LinkRules | null {
           vsChargeBp: l.square.vsChargeBp,
           fireRateBp: l.square.fireRateBp,
           speedBp: l.square.speedBp,
+          braceKb,
         }
       : null,
   };

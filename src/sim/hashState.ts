@@ -54,11 +54,16 @@ export function hashState(s: SimStateRt): number {
       h.bool(a.firstHit).bool(a.bite);
       // Signatures (A18.17.13): hashed only where used, so older states hash as before.
       if (a.chargeSwing !== undefined) h.int(-12).bool(a.chargeSwing);
+      if (a.wedgeSwing !== undefined) h.int(-21).bool(a.wedgeSwing);
       if (a.swings !== undefined) h.int(-11).int(a.swings).bool(a.shoveSwing === true);
     }
     if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);
+    if (u.squareUntil !== undefined) h.int(-22).int(u.squareUntil);
     for (const st of u.statuses) h.str(st.kind).int(st.magnitudeBp).int(st.untilTick).int(st.amount);
     for (const t of u.timers) h.int(t);
+    // The Legion's testudo (A18.17.6): hashed on legionaries only.
+    const sh = u.testudo;
+    if (sh !== undefined) h.int(-45).str(sh.phase).int(sh.since).int(sh.aimedTick).int(sh.relockTick);
     // X0 M3: a summoner's live summons (hashed only when it has sent any, so older states hash as before).
     if (u.summons.length > 0) {
       h.int(-7).int(u.summons.length);

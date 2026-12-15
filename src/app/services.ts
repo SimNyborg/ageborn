@@ -22,6 +22,7 @@ import type { GpuHooks } from '@/visuals/gpuUpload';
 import { createPlatform } from '@/platform';
 import { EventLog, type KeyValueStore } from './eventLog';
 import { createFallbackBot } from './fallbackBot';
+import { previewStorage } from './sigSwitch';
 
 export interface ServiceChoice {
   content: 'real' | 'fake';
@@ -94,7 +95,7 @@ export interface Services {
 
 type Loader<T> = () => Promise<T>;
 
-interface Loaders {
+export interface Loaders {
   content: Partial<Record<ServiceChoice['content'], Loader<CompiledContent>>>;
   sim: Partial<Record<ServiceChoice['sim'], Loader<SimService>>>;
   bots: Partial<Record<ServiceChoice['bots'], Loader<CreateBot>>>;
@@ -214,6 +215,11 @@ export interface BuildServicesOptions {
   /** Storage for the event log (localStorage in the browser). */
   storage?: KeyValueStore | null;
   warn?: (msg: string) => void;
+  /**
+   * The signature drop to preview (`?dev=1&sig=<drop>`, `sigSwitch.ts`); 0 or omitted is the live game. Applies to
+   * the real content, meta and save; a fake content (`?sim=fake`) stays fake.
+   */
+  signatures?: number;
 }
 
 /**
@@ -230,14 +236,18 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
   const want = normalizeChoice(o.choice ?? DEFAULT_CHOICE);
   const built: ServiceChoice = { ...want };
   const warn = o.warn ?? (() => undefined);
+  // The preview is dev only (PLAN section 6): a production build never loads `sigPreview.ts`, so `contentFor` and
+  // the drops' data (their overlay and counter matrix) stay out of the bundle.
+  const drop = import.meta.env.DEV && want.content === 'real' ? (o.signatures ?? 0) : 0;
+  const loaders = import.meta.env.DEV && drop > 0 ? (await import('./sigPreview')).previewLoaders(drop, warn, LOADERS) : LOADERS;
   const [content, sim, createBot, createArt, audio, saveStore, meta] = await Promise.all([
-    load('content', LOADERS.content, want.content, built, warn),
-    load('sim', LOADERS.sim, want.sim, built, warn),
-    load('bots', LOADERS.bots, want.bots, built, warn),
-    load('art', LOADERS.art, want.art, built, warn),
-    load('audio', LOADERS.audio, want.audio, built, warn),
-    load('save', LOADERS.save, want.save, built, warn),
-    load('meta', LOADERS.meta, want.meta, built, warn),
+    load('content', loaders.content, want.content, built, warn),
+    load('sim', loaders.sim, want.sim, built, warn),
+    load('bots', loaders.bots, want.bots, built, warn),
+    load('art', loaders.art, want.art, built, warn),
+    load('audio', loaders.audio, want.audio, built, warn),
+    load('save', loaders.save, want.save, built, warn),
+    load('meta', loaders.meta, want.meta, built, warn),
   ]);
   const clock = o.clock ?? systemClock;
   return {
@@ -252,6 +262,6 @@ export async function buildServices(o: BuildServicesOptions = {}): Promise<Servi
     clock,
     platform: createPlatform(o.platformName ?? 'none'),
     i18n: o.i18n ?? appI18n,
-    eventLog: new EventLog({ clock, store: o.storage ?? null }),
+    eventLog: new EventLog({ clock, store: o.storage ? previewStorage(o.storage, drop) : null }),
   };
 }

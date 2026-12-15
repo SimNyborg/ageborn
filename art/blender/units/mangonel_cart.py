@@ -33,6 +33,7 @@ reads above the cart.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge, squash
@@ -52,6 +53,8 @@ NO_RETIME = True
 
 WOOD, DARK_WOOD, IRON, STEEL, GOLD = R.WOOD, R.DARK_WOOD, R.IRON, R.STEEL, R.GOLD
 PARCH, ROPE, SKIN, HOSE, BOOT, HAIR = R.PARCH, R.ROPE, R.SKIN, "#626A74", R.BOOT, R.HAIR
+# the crewman (Track FACES, item 55 T-R2): a small Medieval round face with a bushy moustache
+CREW_TYPE = H.card("medieval", "round", moustache="bushy", marks=(), mouth="open")
 LEATHER = "#6B5647"
 STONE = "#8C8A86"
 STONE_LT = "#ABA9A4"      # the stone's lit top
@@ -165,12 +168,9 @@ def build(rig):
     rig.part("crew_arm", g, SKIN)
     rig.joint("crew_head", "crew", (CREW_X + 8.0, -4.0, 40.0))
     hx0, hy0, hz0 = CREW_X + 8.5, -4.0, 43.0
-    head = Geo().blob((hx0, hy0, hz0), (6.4, 6.0, 6.2), p=2.3)
-    head.blob((hx0 + 6.4, hy0 - 0.4, hz0 - 1.2), (2.2, 2.0, 2.1), p=2.0)
-    K.face2(rig, [head], SKIN, cx=hx0 + 5.2, cz=hz0 + 0.6, eye_dy=(hy0 - 2.6, hy0 + 2.6),
-            eye_r=(2.4, 2.2, 2.8), pupil_r=(1.0, 1.55, 1.75), brow=HAIR, brow_w=0.6, mouth_dz=-4.2,
-            mouth_x=hx0 + 5.6, head="crew_head", mouth_w=3.4, eye_at=(hx0 + 6.0, hz0 + 0.8), mark_r=2.6)
-    rig.part("crew_head", head, SKIN)
+    H.head(rig, CREW_TYPE, skin=SKIN, hair=HAIR, c=(hx0, hy0, hz0), r=(6.4, 6.0, 6.2), cx=hx0 + 5.2, cz=hz0 + 0.6,
+           nose=(hx0 + 6.4, hy0 - 0.4, hz0 - 1.2), eye_dy=(hy0 - 2.6, hy0 + 2.6), eye_r=(2.4, 2.2, 2.8),
+           pupil_r=(1.0, 1.55, 1.75), mouth_x=hx0 + 5.6, mouth_dz=-4.2, mouth_w=3.4, capped=True, joint="crew_head")
     g = Geo().blob((hx0 - 0.5, hy0, hz0 + 3.6), (6.8, 6.4, 4.8), p=2.4)
     g.clip((0, 0, hz0 + 3.0), (0, 0, -1))
     g.lathe([(0, -0.6), (9.0, -0.6), (9.6, 0.0), (9.0, 0.6), (0, 0.6)], (hx0 - 0.5, hy0, hz0 + 3.2), segs=22)
