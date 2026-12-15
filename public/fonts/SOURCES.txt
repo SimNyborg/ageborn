@@ -1,0 +1,23 @@
+Ageborn's fonts (queue item 55, T-U1)
+
+Both fonts are under the SIL Open Font License 1.1. The licence texts are next to this file. Each font is a
+modified version (a subset) of the original, so it carries its own name inside and in the CSS: a modified version
+may not use a Reserved Font Name.
+
+ageborn-display.woff2 ("Ageborn Display")
+  Original: Lilita One, Version 1.002, by Juan Montoreano.
+  Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One".
+  Source: https://github.com/google/fonts/tree/main/ofl/lilitaone (LilitaOne-Regular.ttf),
+  upstream https://github.com/googlefonts/lilitaone
+  Licence: OFL-LilitaOne.txt
+
+ageborn-text.woff2 ("Ageborn Text")
+  Original: Signika, Version 2.003, by Anna Giedrys.
+  Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika).
+  Source: https://github.com/google/fonts/tree/main/ofl/signika (Signika[GRAD,wght].ttf),
+  upstream https://github.com/googlefonts/Signika
+  Licence: OFL-Signika.txt
+
+Changes made to both: subset to Basic Latin, Latin-1 and the punctuation the game uses; hinting removed; WOFF2;
+the name records renamed. Signika keeps its weight axis from 400 to 700, with its grade axis fixed at 0.
+Rebuild with tools/fonts/make_fonts.py.

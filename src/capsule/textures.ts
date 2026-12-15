@@ -138,12 +138,12 @@ export function starTexture(): Texture {
   });
 }
 
-/** The capsule room backdrop: warm dusk centre, deep edges. */
+/** The capsule room backdrop: a lit slate centre under the spotlight, deep edges. */
 export function roomTexture(): Texture {
   return canvasTexture('room', 512, 512, (ctx) => {
     const g = ctx.createRadialGradient(256, 230, 20, 256, 280, 360);
     g.addColorStop(0, cssHex(ROOM.bgInner));
-    g.addColorStop(0.55, '#231a33');
+    g.addColorStop(0.55, '#1d222c');
     g.addColorStop(1, cssHex(ROOM.bgOuter));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);

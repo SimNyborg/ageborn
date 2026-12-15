@@ -13,7 +13,9 @@
  */
 import type { Pt } from '@/contracts';
 import type { CosmeticRng } from '@/core';
+import { FONT_DISPLAY } from '@/core/fonts';
 import { BitmapFontManager, BitmapText, Container } from 'pixi.js';
+import { canvasFontsReady } from '../canvasFonts';
 import { easeOutCubic } from '../interpolate';
 
 export type NumberKind = 'damage' | 'power' | 'base' | 'kill' | 'heal' | 'gold' | 'income';
@@ -59,13 +61,16 @@ let groupsDrawn = 0;
  * glyph groups this call draws, so the work can be spread over a few frames. Returns true once every glyph is drawn.
  */
 export function warmNumberFont(groups = Infinity): boolean {
+  // The glyphs are drawn once, so the warm-up waits for the game's face (queue item 55); only a label needed before
+  // it (the uncapped call) installs without it.
+  if (!numberFont && groups !== Infinity && !canvasFontsReady()) return false;
   let left = groups;
   if (!numberFont) {
     // (BitmapFontManager.install returns the dynamic font, whose `ensureCharacters` draws more glyphs later)
     numberFont = BitmapFontManager.install({
       name: NUMBER_FONT,
       style: {
-        fontFamily: 'system-ui, "Segoe UI", Roboto, Arial, sans-serif',
+        fontFamily: FONT_DISPLAY,
         fontSize: 48,
         fontWeight: '900',
         fill: 0xffffff,

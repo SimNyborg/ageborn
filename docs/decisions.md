@@ -3046,3 +3046,40 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
 - **The new-player raid report** stands a new player in with the Balanced script (baseline plan plus the age's raider)
   against tiers II-IV playing the Generals' War Plans in turn, and on the War Path's Stone and Bronze levels (Normal,
   without the level modifiers and boss bases).
+
+## Queue item 55, Q2 and Q3: the game's own fonts, one palette, the splash (Track POLISH; WP9 UI; 2026-12-15)
+
+- **The faces** (pair A of three on a board, chosen by the orchestrator): "Ageborn Display" = Lilita One 1.002
+  (Juan Montoreano, OFL) for titles, buttons, numbers and banners only; "Ageborn Text" = Signika 2.003 (Anna Giedryś,
+  OFL, weights 400-700) for body text, labels, captions, long card text and counters. Lilita is chunky and rounded like
+  the toon renders and compact enough that card names and button labels fit 844 x 390 without squeezing; Signika is a
+  wayfinding face with tabular figures. Rejected: Rowdies + Asap and Alfa Slab One + Asap (about 20% wider: names wrap,
+  buttons grow), and the old plan's Barlow Condensed + Inter (never shipped; Inter is the first AI default).
+- **Shipping:** subset WOFF2 in `public/fonts/` (Latin-1 with æ ø å, hinting dropped; 10.0 + 40.0 KB),
+  `font-display: swap`, fetched at boot by the canvas font loader (in the boot chunk, about 1.2 s before the first
+  screen draws at CPU 4x). **Not preloaded**, against the brief's "preload the display face": Chrome holds the first
+  paint while a preloaded font is in flight, so either preload moved the splash's first paint from 180 to 252 ms
+  (7-variant diagnosis, CPU 4x; the splash's art costs about 40 ms over a bare slate, 16 of it the drop shadows, and
+  still paints before the old splash's 204 ms), and the splash needs no font. Lilita One has a Reserved Font Name, so
+  both subsets are renamed
+  inside; copyright, licence records, the OFL texts and `SOURCES.txt` ship with them. Lilita's digits are made tabular
+  (610 units, each centred) so counters in the display face never jiggle. `tools/fonts/make_fonts.py` rebuilds them byte
+  for byte; `src/core/fonts.ts` is the one table for CSS and canvas; `tests/integrity/fonts.test.ts` guards it.
+- **Canvas text** names the display face and is drawn only once the face is in: `src/render/canvasFonts.ts` (battle)
+  and `src/capsule/fx.ts` (the capsule show, which may not import `render`) load the faces through the CSS Font Loading
+  API and redraw texts made before; the numbers' bitmap font waits for the face in its warm-up.
+- **The logo's letters are paths** (`tools/fonts/wordmark.py`: Lilita One's outlines with kerning, tracking and a gentle
+  arch over the middle letters), drawn by the Wordmark and the splash alike.
+- **Screen titles** are set in sentence case, as their strings are written (ui-plan 3.3); the XL button keeps caps.
+- **Epic** is our own amethyst `#B066D9` (text `#D08CE0`) instead of Tailwind's purple-500: 4.52:1 on surface-1 and
+  3.13 on surface-3 for graphics, the text variant at least 4.63 on every surface, ΔE2000 18.3 from Aeon and 12.5 from
+  the Aeon drum's highlight (the capsule palette test's floor is 12).
+- **One palette:** Collection, Customize, the War Council, the class-icon and avatar discs, the locked silhouettes and
+  the capsule stage (room, panels, card backs) are on the slate tokens. Violet stays for Epic, Dust, the Aeon tier and
+  the Cosmic age.
+- **The splash** (owner item 3): static HTML and CSS on the slate: the lockup as paths, the emblem's hourglass running
+  and turning over as the loading sign, and three of the game's own troops (Stone, Medieval, Future) in the player's
+  blue marching on a strip of the game's own ground. One WebP atlas of their walk frames (`public/splash/troops.webp`,
+  54 KB, fetched at low priority) and the strip (`public/splash/road.webp`, 4.4 KB, cut from the tar pits ground), both
+  built by `tools/splash/build_troops.py`; every cycle is retimed from the sheets' stride data to one ground speed and
+  the strip scrolls at that speed, so no foot slides. No script before it paints; Reduce motion shows it still.

@@ -43,7 +43,7 @@ describe('the ladder the UI draws mirrors the content', () => {
   });
 
   it('keeps every new tier colour off the rarity colours (tier colours are fills, never rarity)', () => {
-    const rarity = ['#B8C0CC', '#22B8CF', '#A855F7', '#F5B82E'];
+    const rarity = ['#B8C0CC', '#22B8CF', '#B066D9', '#F5B82E'];
     for (const tier of caps.tierOrder) expect(rarity).not.toContain(TIER_COLOR[tier].toUpperCase());
     expect(TIER_COLOR.gold).toBe('#EFE0B0');
     expect(TIER_COLOR.platinum).toBe('#C4F2EA');
