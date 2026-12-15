@@ -204,7 +204,7 @@ def build(rig):
         g.sphere((-4.0 + dx, -8.0, 56.0 + dz), r, cuts=4)
     rig.part("wsmoke", g, SOOT, finish="dust", outline=0.6)
     rig.track("_foot", "odo", (0, 0, 0))
-    H.pin_head(rig, (-12.53, 58.48), joint="cmdr", torso=("hull",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (-12.53, 58.48), joint="cmdr", torso=("hull",))   # the shipped head tracker
     # damage spots (queue item 40; art/blender/README.md, spot_preview.py): never on the face or skin
     # the team side panel and turret, the roof, the bonnet and the front wing; engine smoke from the bonnet
     # and the exhaust at the back

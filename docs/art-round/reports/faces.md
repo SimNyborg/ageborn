@@ -7,17 +7,19 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
 
 - Task 1 (the head kit, the plan, the board): done. Kit `art/blender/ageborn_art/heads.py`; board tool
   `S/faces/tools/head_board.py`. Boards: `S/faces/boards/types_all_v7.png` (six ages x five sculpts: close-up, card
-  scale 3.2 px/lu, game scale 1.83 px/lu), `S/faces/boards/lineup_med_v3.png` (the 17 Medieval human cards before and
-  after, from preview renders, nothing installed), `S/faces/boards/before_portraits_all.png` (the problem). Sent to the
-  orchestrator; the pilot waits for its OK.
-- Task 2 (the Medieval pilot): all 17 Medieval human cards are converted in code (`units/<card>.py`: a `HEAD_TYPE`,
-  a `BUILD`, one `H.head` call, `H.apply_build` before the damage spots) and preview clean; not rendered or installed.
-- Tasks 3 and 4: not started. Stone's hand-built heads (the Bonker) will use the kit's sculpt and keep their own hair
-  and brows.
-- Tools in `S/faces/tools/`: `head_board.py`, `previews.sh` (preview strips of converted units), `lineup.py` (an age's
-  heads before over after at card and game scale), `compare_prev.py`, `sheet_heads.py`, `portrait_board.py`,
-  `faces_parity.py` (the clip contract of re-rendered sheets against a git ref, plus the damage bundle's drift),
-  `S/faces/faces-medieval.json` (the pilot's capture scenarios, stills of the W2 Medieval battles).
+  scale 3.2 px/lu, game scale 1.83 px/lu), `S/faces/boards/before_portraits_all.png` (the problem).
+- Task 2 (the Medieval pilot): all 17 Medieval human cards converted and rendering through
+  `S/faces/tools/render_units.sh` (per-unit logs `S/faces/logs/render_<unit>.log`). Evidence: section 4.
+- Task 3 (the roll-out): every human card of Stone, Bronze, Gunpowder, Industrial and Modern is converted in code
+  (WIP c11f302, scripts only; the tables in section 3 are generated from that code by
+  `S/faces/tools/plan_table.py`); not rendered. Future and Cosmic: section 3.8.
+- Task 4 (README): "Faces vary inside an age" in `art/blender/README.md`, "Detail standard".
+- Tools in `S/faces/tools/`: `head_board.py`, `previews.sh`, `lineup.py` (an age's heads before over after at card and
+  game scale), `portrait_board.py`, `faces_parity.py` (the clip contract of re-rendered sheets against a git ref,
+  plus the damage bundle's drift), `head_pins.py` (the shipped head trackers, measured in a shipped tree),
+  `fill_pins.py`, `convert_face2.py` / `convert_spec.py` (the mechanical part of a conversion), `build_check.py`
+  (every converted rig builds, damage spots included, before a render), `plan_table.py`, `cards_capture.mjs` (the
+  Army screen of an age at DPR 2), `render_units.sh`; scenarios `S/faces/faces-medieval.json`.
 
 ## 1. The problem (before)
 
@@ -59,8 +61,10 @@ A spec is a **type** (a sculpt) plus the **age's** features for it plus the **ca
 
 **The head tracker stays.** The damage bundle's per-frame head point (item 38 B0) feeds the runtime's combat staging
 (a mirror duel keeps the two heads apart by it; a large body's head bounds its reach), so a new, bigger head must not
-move it: `H.pin_head(rig, (x, z))` pins it to the point on the head joint that projected, at rest, onto the shipped
-head's box centre (measured in the shipped tree by `S/faces/tools/head_pins.py`). The parity proof reports the drift.
+move it: `H.pin_head(rig, (x, z), joint=..., torso=(...))` pins it to the point on the head joint that projected, at
+rest, onto the shipped head's box centre, with the probe's own torso spec (both measured in the shipped tree by
+`S/faces/tools/head_pins.py`; a rider whose tracked head is the horse's needs none). The parity proof reports the
+drift.
 
 **The five sculpts** (shared by every age, so the game has one family of faces):
 
@@ -77,145 +81,189 @@ Bronze curls and full beards; Medieval crops, tonsures and moustaches; Gunpowder
 moustaches; Industrial walrus moustaches and chops; Modern crops and stubble; and each age's complexions.
 
 **Builds** (two or three per age): `standard`, `stocky` (thicker limbs, a deeper chest) and `lean` (thinner limbs, a
-narrower chest), plus `heavy` (a belly) where the card is written that way. A build changes the body's girth only,
-symmetrically about the torso's centre, so reach, the lunge proxy and the weapon anchors stay; the team share and
-the pixel budget are checked per unit.
+narrower chest). A build changes the body's girth only, symmetrically about the torso's centre, so reach, the lunge
+proxy and the weapon anchors stay; the team share and the pixel budget are checked per unit. `heavy` (a belly) is in
+the kit but out of use: the Friar measured 1.060 x the shipped HD pixels with it (limit 1.02).
+
+**Complexion on the whole body.** A card's tone must reach its hands, arms and any bare skin. Two routes:
+- the unit's own colour variables: `SKIN, HAIR = H.head_colors(HEAD_TYPE, old_skin, old_hair)` and every skin part
+  asks for `SKIN` (Medieval, Bronze, where the unit scripts draw the body);
+- a palette: `SKIN_PALETTE = H.tone_palette(HEAD_TYPE, AGE_SKIN, derived=(_FAR,))` (Gunpowder, Industrial, Modern,
+  whose hands and arms come from shared builders in the age's skin; `look.remap` maps every part). A cosmetic skin's
+  palette replaces the unit's, so each skin merges it first: `"palette": dict(SKIN_PALETTE, **OWN)`.
+In both, a cosmetic skin that recolours the skin (the Ghost Corsair, the Toy Soldier, the Marble Hoplite)
+recolours the kit face too: the face's skin parts ask for the unit's colour and its shades (marks, a rosy nose,
+stubble) derive from the colour that shows.
+
+**Shared head builders take a spec**, byte for byte the shipped head without one: `kit_stone.head(spec=)`,
+`rigs_bronze.face_kit(spec=)`, `kit_industrial.head_face(spec=)` (Industrial and the Modern infantry),
+`kit_modern_wave.trooper(head_spec=)`, `kit_modern.crew_head(spec=)`. Units that drew their own skull and called
+`kit_medieval.face2` (Medieval, Gunpowder, a few crews) call `H.head` in its place (`convert_face2.py` does the
+mechanical part: the skull's centre and radii, the nose root, the eye and mouth anchors, the other geos face2 saw).
 
 ## 3. The plan: every human card, its head type, build and expression
 
-Each card's row names what sets it apart inside its type, so no two cards of one age read alike. Complexions spread
-in value within each age. (Future and Cosmic: section 3.8.)
+Generated from the unit scripts by `S/faces/tools/plan_table.py` (each card's `HEAD_TYPE` resolved through the
+type's sculpt and the age's features), so the tables are what renders. "(its own)": the unit keeps its own hair,
+beard or moustache (passed to the kit as `extra_geos`, so the face's decals land on them) or its own complexion.
+Complexions spread in value inside each age, independently of role, side or villainy (no dark-means-bad coding:
+the darkest tones go to the Grand Marshal, a Rhodian slinger, the Iron Mantlet's gunner, a sandbag carrier, the
+Field Surgeon, the Greatsword champion and a Standard Bearer). Builds are
+standard, stocky or lean (section 2); "-" is a rider or a crewman (the mount or vehicle keeps its body).
 
 ### 3.1 Stone
 
-| Card | Type | Features | Build | Expression |
-|---|---|---|---|---|
-| Bonker (starter) | bruiser | wild dark hair, short beard, angry unibrow, boxer nose, tan | stocky | angry frown |
-| Pebbler (starter) | youth | auburn topknot, freckles, gap-tooth grin, button nose, fair | lean | cheeky grin |
-| Spear Hunter | lean | long straight nose, black swept mane, squint, deep complexion | lean | cool, grim |
-| Drum Shaman | elder | long grey beard (his own), hooked nose, bushy white brows, heavy lids, brown | lean (hunched) | grim frown |
-| Hide Shield | bruiser | clean heavy lantern jaw, long dark mane, a scar over the brow, small eyes, olive | stocky | stern |
-| Torch Runner | youth | pointed chin, snub nose, wild hair, soot smudges, wide eyes, warm | lean | big grin |
-| Bolas Thrower | round | round jowly face, long braid, small smiling eyes, tan | stocky (squat) | content smile |
-| Atlatl Thrower | lean | hooked nose, grey-streaked topknot, crow's feet, squint, brown | lean | calm |
-| Boulder Hurler | bruiser | bald crown, bristly stubble beard, tiny head, broad boxer nose, olive | heavy (huge shoulders) | strain, grit |
-| Herbalist | round | plump old woman, grey bun, gap-tooth smile, rosy cheeks, crow's feet, warm | heavy | kind smile |
-| Pelt Rager | round | bristling full beard, wide wild eyes, big bulb nose, tan | heavy | manic grin |
-| Beast Caller | lean | pointed chin, hooked nose, sly lidded eyes, thin arched brows, olive | lean (hunched) | sly smirk |
-| Rockfall Shaman | elder | long white beard, bulb nose, kind lidded eyes, round face (jowl jaw), brown | heavy | kind smile |
-| Elk Chieftain (rider) | bruiser | braided grey-streaked beard, jut jaw, proud lidded eyes, tan | stocky | proud smirk |
-| Mammoth Matriarch (two riders) | youth | two cave kids: one mop and freckles, one topknot | - | open, shouting |
+The Stone bodies were already individual (the W1 wave gave every card its own physique and skin), so Stone gets
+the sculpts, noses, eyes and lids, brows and mouths, keeps its own hair, beards and complexions, and takes no
+build. The Herbalist and the Beast Caller were already women (a lash line now). The Elk Chieftain and the
+Matriarch's two cave kids are small riders on a beast that owns the face kit's joints: `lite` heads.
+
+| Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Build |
+|---|---|---|---|---|---|---|---|---|
+| Bonker | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) |  | (its own) | - |
+| Pebbler | youth | button, small jaw | wide tall (pupils x1.2, looks ahead and up) | thin brow, open | (its own) |  | (its own) | - |
+| Spear Hunter | lean | long, long jaw | round almond (lid 0.36, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | (its own) | - |
+| Drum Shaman | elder | hook x1.1, pointed jaw | round (lid 0.42 tilt -1.1, pupils x0.75, looks down) | bushy brow, frown | white | crow, fold, bags | (its own) | - |
+| Hide Shield | bruiser | boxer, jut jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) | scarbrow | (its own) | - |
+| Torch Runner | youth | snub, pointed jaw | wide tall (pupils x1.2, looks ahead) | thin brow, grin | (its own) | soot | (its own) | - |
+| Bolas Thrower | round | snub, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) |  | (its own) | - |
+| Atlatl Thrower | lean | hook, long jaw | round almond (lid 0.42, pupils x0.85, looks ahead) | thin brow, grim | (its own) | crow | (its own) | - |
+| Boulder Hurler | bruiser | boxer x1.1, square jaw | small (lid 0.10 tilt +1.0, pupils x1.3) | stern brow, grin | (its own) |  | (its own) | - |
+| Herbalist | round | button, jowl jaw | round (lid 0.12, smiling, pupils x0.9, lash) | worried brow, smile | (its own) | crow, cheeks | (its own) | - |
+| Pelt Rager | round | bulb, jowl jaw | wide (pupils x0.6) | angry brow, grin | (its own) |  | (its own) | - |
+| Beast Caller | lean | hook, pointed jaw | round almond (lid 0.44 tilt +0.5, pupils x0.85, looks back, lash) | arched brow, smirk | (its own) |  | (its own) | - |
+| Rockfall Shaman | elder | bulb x1.1, jowl jaw | round (lid 0.36 tilt -0.6, smiling, pupils x0.75) | bushy brow, smile | white | crow | (its own) | - |
+| Elk Chieftain | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.3, looks up) | stern brow, smirk | braids beard |  | (its own) | - |
+| Mammoth Matriarch (kid_b) | youth | snub, small jaw | wide (smiling, pupils x1.2) | thin brow, smile | (its own) |  | (its own) | - |
+| Mammoth Matriarch (kid_f) | youth | button, small jaw | wide tall (pupils x1.2, looks ahead) | thin brow, open | (its own) | freckles | (its own) | - |
 
 ### 3.2 Bronze
 
-| Card | Type | Features | Build | Expression |
-|---|---|---|---|---|
-| Hoplite (starter) | bruiser | curly black full beard, boxer nose, olive | stocky | angry |
-| Javelineer (starter) | youth | curly mop, button nose, wide eager eyes, tan | lean | eager open |
-| Phalangite | lean | long straight Greek nose, black goatee, squint, olive | standard | stern |
-| Standard Bearer | elder | grey bushy moustache, hooked nose, crow's feet, warm | standard | proud |
-| Shield Bearer | round | short beard, jowls, bulb nose, tan | stocky | worried-stern |
-| Thracian Raider | lean | hooked nose, droopy moustache, sly lids, porcelain-fair (a northerner) | lean | sly smirk |
-| Rhodian Slingers | youth | snub nose, freckles, curly crop, brown | lean | open, shouting |
-| Discus Thrower | bruiser | clean square jaw (an athlete), short curls, confident lids, warm | stocky | smirk |
-| Cretan Archer | lean | pointed chin, goatee, long nose, squint, tan | lean | focused grim |
-| Belly Bowman | round | full beard, bulb nose, jowls, olive | heavy | content |
-| Aulos Piper | round | puffed cheeks under the phorbeia, rosy, dreamy lids, curly hair, warm | standard | (the band) |
-| Amazon Rider | lean | straight nose, pointed chin, fierce lids, long braid (hers), tan | lean | fierce |
-| Legion (squad, drop 1) | bruiser | stubble, square jaw, olive (the four legionaries share one head: they are one squad) | stocky | grim |
-| War Chariot driver | lean | short beard, long nose, olive | - | grim |
-| Scorpion crewman | round | stubble, bulb nose, warm | - | squint |
-| Tragic Chorus | - | the mask is the face (unchanged) | - | - |
+The Legion re-renders last in Bronze (its art landed in main-ipy06f 98481c4). The Amazon Rider was already a woman.
+
+| Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Build |
+|---|---|---|---|---|---|---|---|---|
+| Hoplite | bruiser | boxer, square jaw | small (lid 0.28 tilt +1.2, pupils x1.3, looks ahead) | angry brow, grim | (its own) |  | olive | stocky |
+| Javelineer | youth | button, small jaw | wide tall (pupils x1.2, looks ahead) | thin brow, open | (its own) |  | warm | lean |
+| Phalangite | lean | long x1.15, long jaw | round almond (lid 0.34, pupils x0.85, looks ahead) | stern brow, grim | goatee beard |  | tan | standard |
+| Standard Bearer | elder | hook x1.1, pointed jaw | round (lid 0.36, pupils x0.75, looks ahead and up) | bushy brow, smirk | grey | crow, fold, bags | brown | standard |
+| Shield Bearer | round | bulb, jowl jaw | round (lid 0.25 tilt -0.6, pupils x0.9) | worried brow, grim | (its own) |  | fair | stocky |
+| Thracian Raider | lean | hook x1.1, long jaw | round almond (lid 0.46 tilt +0.5, pupils x0.85, looks back) | arched brow, smirk | droopy moustache |  | porcelain | lean |
+| Rhodian Slingers | youth | snub, small jaw | wide tall (pupils x1.2, looks ahead and up) | thin brow, open | (its own) | freckles | deep | lean |
+| Discus Thrower | bruiser | long x0.95, square jaw | round (lid 0.32 tilt +0.2) | stern brow, smirk | (its own) |  | tan | stocky |
+| Cretan Archer | lean | long x1.05, pointed jaw | round almond (lid 0.42, pupils x0.85, looks ahead) | thin brow, grim | goatee beard |  | brown | lean |
+| Belly Bowman | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | standard |
+| Aulos Piper | round | bulb, jowl jaw | round (lid 0.50 tilt -0.4, pupils x0.9) | worried brow, pursed | (its own) | cheeks | rosy | standard |
+| Amazon Rider | lean | long x0.9, pointed jaw | round almond (lid 0.30 tilt +1.0, pupils x0.85, looks ahead, lash) | angry brow, grim | (its own) |  | warm | - |
+| Legion | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | olive | stocky |
+| War Chariot | lean | long x1.1, long jaw | round almond (lid 0.36, pupils x0.85) | thin brow, grim | (its own) |  | fair | standard |
+| Scorpion | round | bulb, jowl jaw | round (lid 0.45, smiling, pupils x0.9) | worried brow, grim | (its own) | cheeks | rosy | standard |
 
 ### 3.3 Medieval (the pilot)
 
-Complexions are spread across the cards independently of role, side or villainy (the outlaw is fair, the champion
-brown). Women: the Herald and the Alchemist (section 3.7).
+Women: the Herald and the Alchemist (section 3.7). Destrier Knight and Ursa Paladin: a great helm and a bear, no
+human face shows (unchanged).
 
-| Card | Type | Features | Eyes | Complexion | Build | Expression |
-|---|---|---|---|---|---|---|
-| Footman (starter) | bruiser | bushy brown moustache, stubble, square jaw, broken nose | beady dark dots under an angry lid | fair | stocky | determined |
-| Longbowman (starter) | lean | goatee, long nose | a narrow squint, small pupils looking forward and up (aiming) | warm | lean | focused |
-| Friar | round | tonsure, clean-shaven, rosy bulb nose, rosy cheeks | shut happy arcs, brows raised | rosy | heavy | jolly |
-| Pikeman | elder (a veteran) | short grey beard, square jaw, hooked nose, bushy grey brows | drooping sad lids, looking down | tan | stocky | weary frown |
-| Squire Pair | youth | mop under a too-big pot helmet, jug ears, freckles, button nose | big eyes with big pupils, looking up, worried brows | porcelain | lean | eager smile |
-| Flailman | round (a brawler) | black full beard and moustache, rosy bulb nose | a smug crescent squint under an angry brow | olive | heavy | toothy grin |
-| Brigand | lean (a rogue) | big hooked nose over the kerchief | sly heavy lids, glancing back | fair | lean | sly (masked) |
-| Crossbowman | round (stolid) | stubble, broad flat nose, jowls | heavy bored lids under a flat brow | brown | stocky | stolid |
-| Greatsword Knight | bruiser (an old champion) | lantern jaw out of the armet, grey waxed handlebar moustache, crow's feet | confident half-lids, looking forward | brown | stocky | smirk |
-| Yeoman Archer | lean (weathered) | short brown beard, plain broad nose, crow's feet | calm lids | tan | lean | calm |
-| Warhammer Sergeant | bruiser (at his heaviest) | grey-brown walrus moustache, chin scar, big chin, heavy ridge | beady, a hard angry lid, looking down | warm | stocky | scowl |
-| Herald (a woman) | youth | pointed chin, snub nose, neat fringe and a bun under the beret, rosy cheeks | proud lids, nose in the air (looking up), a lash line | olive | lean | proud smirk |
-| Kennel Master | round | his own bushy auburn beard, rosy bulb nose, bushy brows | wide open in a shout | warm | heavy | gruff shout |
-| Alchemist (a woman) | elder | grey hair in a bun, goggles, big hooked nose, wild brows, no beard | wide manic eyes, tiny pupils, a lash line | porcelain | lean | manic grin |
-| Battering Ram crewman | bruiser | stubble, boxer nose | beady | fair | - | grim |
-| Mangonel crewman | round | bushy moustache | smiling crescents | fair | - | open |
-| Siege Belfry archers | youth / lean | one young, one long-nosed | big / squint | fair | - | grim |
-| Destrier Knight, Ursa Paladin | - | a great helm, a bear: no human face shows (unchanged) | - | - | - | - |
+| Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Build |
+|---|---|---|---|---|---|---|---|---|
+| Footman | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | bushy moustache, stubble beard, crop hair |  | fair | stocky |
+| Longbowman | lean | long, long jaw | round almond (lid 0.42, pupils x0.8, looks ahead) | thin brow, grim | goatee beard, crop hair |  | warm | lean |
+| Friar | round | bulb, jowl jaw | shut happy arcs | worried brow, smile | tonsure hair |  | rosy | standard |
+| Pikeman | elder | hook x1.1, square jaw | round (lid 0.46 tilt -1.3, pupils x0.75, looks down) | bushy brow, frown | short beard, receding hair, grey | crow, fold, bags | tan | stocky |
+| Squire Pair | youth | button, small jaw | wide tall (pupils x1.3, looks ahead) | worried brow, smile | mop hair | freckles | porcelain | lean |
+| Flailman | round | bulb, jowl jaw | round (lid 0.36 tilt +0.8, smiling, pupils x0.9) | angry brow, grin | bushy moustache, full beard, crop hair, black |  | olive | stocky |
+| Brigand | lean | hook x1.15, soft jaw | round almond (lid 0.46 tilt +0.5, pupils x0.85, looks back) | arched brow, none | crop hair |  | fair | lean |
+| Crossbowman | round | boxer x1.1, jowl jaw | round (lid 0.50, pupils x0.9) | stern brow, grim | stubble beard, crop hair |  | brown | stocky |
+| Greatsword Knight | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.4, looks ahead) | stern brow, smirk | handlebar moustache, crop hair | crow | brown | stocky |
+| Yeoman Archer | lean | ball x1.12, long jaw | round (lid 0.36, pupils x0.9) | thin brow, grim | short beard, crop hair | crow | tan | lean |
+| Warhammer Sergeant | bruiser | boxer x1.15, square jaw | small (lid 0.30 tilt +1.4, pupils x1.3, looks ahead and down) | stern brow, frown | walrus moustache, crop hair | scar | warm | stocky |
+| Herald | youth | snub, pointed jaw | round tall (lid 0.36, pupils x1.2, looks up, lash) | arched brow, smirk | bun hair |  | olive | lean |
+| Kennel Master | round | bulb, jowl jaw | round (pupils x0.8) | bushy brow, open | crop hair, auburn |  | warm | stocky |
+| Alchemist | elder | hook x1.1, pointed jaw | wide (pupils x0.6, lash) | bushy brow, grin | bun hair, grey | crow, fold | porcelain | lean |
+| Battering Ram | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard, crop hair |  | rosy | - |
+| Mangonel Cart | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, open | bushy moustache, tonsure hair |  | rosy | - |
+| Siege Belfry (archer0) | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grim | mop hair |  | porcelain | - |
+| Siege Belfry (archer1) | lean | long, long jaw | round almond (lid 0.30, pupils x0.85) | thin brow, grim | crop hair |  | fair | - |
 
 ### 3.4 Gunpowder
 
-| Card | Type | Features | Build | Expression |
-|---|---|---|---|---|
-| Corsair (starter) | bruiser | black full beard and moustache, eyepatch (his own), hooked nose, tan | stocky | grin |
-| Fusilier (starter) | lean | long nose, clean-shaven, a queue, squint, fair | standard | focused |
-| Field Surgeon | round | grey mutton chops, bulb nose, spectacles (his own), rosy | heavy | kind smile |
-| Grenadier | bruiser | waxed handlebar moustache, square jaw, angry, rosy | stocky | angry |
-| Highlander | round | ginger full beard, bushy ginger brows, jut chin, fair | stocky | battle shout |
-| Powder Monkey | youth | freckles, gap-tooth grin, jug ears, button nose, warm | lean | cheeky grin |
-| Voltigeurs | lean | pointed nose, sharp chin, sly lids, olive | lean | smirk |
-| Blunderbuss | round | walrus moustache, red bulb nose, jowls, rosy | heavy | grumpy frown |
-| Coehorn Crew | bruiser / youth | gunner: stubble, boxer nose; mate: a boy | - | grit / open |
-| Wall Gunner | elder | grey droopy moustache, square jaw, heavy lids, warm | stocky | grim |
-| Drummer Boy | youth | round cheeks, button nose, wide earnest eyes, porcelain | lean | earnest open |
-| Bagpiper | round | bushy moustache, puffed rosy cheeks, ginger, fair | stocky | puffing |
-| Mesmerist | lean | curled handlebar moustache, pointed goatee, hypnotic heavy lids, pointed nose, porcelain | lean | smirk |
-| Cuirassier (rider) | bruiser | stubble, broad nose, olive | stocky | grim |
-| Dragoon (rider) | lean | short beard, long nose, tan | standard | stern |
-| Hussar (rider) | lean | dashing handlebar moustache, arched brows, fair | lean | proud smirk |
-| Grand Marshal (rider) | elder | grand white side-whiskers, hooked nose, proud heavy lids, rosy | heavy | proud |
-| Balloon Admiral | round | white chops, bulb nose | - | jolly |
-| Bronze Cannon, Rocket Cart gunners | bruiser / youth | stubble; a boy | - | grim / open |
+Riders (Cuirassier, Dragoon, Hussar, Grand Marshal): the tracked head is the horse's, so their heads need no pin.
+
+| Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Build |
+|---|---|---|---|---|---|---|---|---|
+| Corsair | bruiser | hook x1.05, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grin | (its own) |  | tan | stocky |
+| Fusilier | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | fair | standard |
+| Field Surgeon | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | brown | stocky |
+| Grenadier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | angry brow, grim | (its own) |  | rosy | stocky |
+| Highlander | round | bulb, jut jaw | wide (pupils x0.9) | bushy brow, open | (its own) |  | porcelain | stocky |
+| Powder Monkey | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grin | (its own) |  | warm | lean |
+| Voltigeurs | lean | pointed, pointed jaw | round almond (lid 0.46 tilt +0.5, pupils x0.85, looks back) | arched brow, smirk | (its own) |  | olive | lean |
+| Blunderbuss | round | bulb, jowl jaw | round (lid 0.30 tilt -0.4, pupils x0.9) | angry brow, frown | (its own) | cheeks | rosy | stocky |
+| Coehorn Crew | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | brown | standard |
+| Wall Gunner | elder | hook x1.1, square jaw | round (lid 0.45 tilt -0.6, pupils x0.75) | bushy brow, grim | white | crow, fold, bags | tan | stocky |
+| Drummer Boy | youth | button, small jaw | wide tall (pupils x1.2, looks ahead and up) | thin brow, open | (its own) | cheeks | porcelain | lean |
+| Bagpiper | round | bulb, jowl jaw | round (lid 0.40, pupils x0.9) | worried brow, pursed | (its own) | cheeks | fair | stocky |
+| Mesmerist | lean | pointed, long jaw | round almond (lid 0.50, pupils x0.7) | arched brow, smirk | (its own) |  | olive | lean |
+| Cuirassier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | tan | - |
+| Dragoon | lean | long x1.1, long jaw | round almond (lid 0.30, pupils x0.85) | stern brow, grim | short beard |  | olive | - |
+| Hussar | lean | pointed, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead and up) | arched brow, smirk | (its own) |  | fair | - |
+| Grand Marshal | elder | hook x1.1, pointed jaw | round (lid 0.42, pupils x0.75, looks up) | bushy brow, smirk | white | crow, fold, bags | deep | - |
+| Balloon Admiral | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | warm | - |
+| Bronze Cannon | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | brown | - |
+| Rocket Cart | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | warm | - |
 
 ### 3.5 Industrial
 
-| Card | Type | Features | Build | Expression |
-|---|---|---|---|---|
-| Riveter (starter) | bruiser | ginger walrus moustache and chops, square jaw, rosy | stocky | grin |
-| Carbineer (starter) | lean | stubble, long face, squint, tan | lean | grim |
-| Harpoon Gunner | round | full sailor's beard, bulb nose, goggles (his own), olive | stocky | content |
-| Flare Spotter | lean | tidy moustache, long nose, lids, fair | lean | alert |
-| Sapper | youth | wide eyes, soot, snub nose, warm | lean | nervous open |
-| Coal Miners | youth | soot smudges, button nose, big eyes, stocky | stocky | grin |
-| Iron Mantlet | bruiser | stubble, boxer nose, small eyes, brown | stocky | grim |
-| Dispatch Rider | lean | pointed nose, grin, goggles (his own), porcelain | lean | grin |
-| Bomb Bowler | lean | long chin, smirk, cap, tan | lean | smirk |
-| Trench Mortar | bruiser / youth | gunner and mate | - | - |
-| Steam Driller | bruiser | short dark beard, square jaw, olive | stocky | grit |
-| Bandmaster | round | waxed black handlebar moustache, jowls, proud lids, rosy | heavy | proud |
-| Clockwork Tinker | elder | white walrus moustache, wild white hair, spectacles (his own), round face, fair | heavy | kind |
-| Alpine Climber | lean | red-brown (auburn) full beard, long nose, crow's feet, warm | lean | calm |
-| Spark Scientist | elder | wild white hair, wide manic eyes, clean-shaven, pointed nose, porcelain | lean | manic grin |
-| Steam Tractor, Armoured Car, Armoured Train, Land Dreadnought crews | round / bruiser / youth | one each | - | - |
+The Clockwork Soldier is a tin automaton (its face is a toy's): unchanged.
+
+| Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Build |
+|---|---|---|---|---|---|---|---|---|
+| Riveter | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grin | chops beard, ginger beard |  | rosy | stocky |
+| Carbineer | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | stubble beard |  | tan | lean |
+| Harpoon Gunner | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | stocky |
+| Flare Spotter | lean | long, long jaw | wide almond (pupils x0.85, looks ahead and up) | arched brow, grim | (its own) |  | fair | lean |
+| Sapper | youth | snub, small jaw | wide tall (pupils x1.2) | worried brow, open | (its own) |  | warm | lean |
+| Coal Miners | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grin | (its own) |  | brown | stocky |
+| Iron Mantlet | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | deep | stocky |
+| Dispatch Rider | lean | pointed, long jaw | round almond (lid 0.30, smiling, pupils x0.85) | thin brow, grin | (its own) |  | porcelain | lean |
+| Bomb Bowler | lean | long, long jaw | round almond (lid 0.36, pupils x0.85) | thin brow, smirk | (its own) |  | brown | lean |
+| Trench Mortar | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | warm | - |
+| Steam Driller | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) |  | olive | stocky |
+| Bandmaster | round | bulb, jowl jaw | round (lid 0.36, pupils x0.9, looks up) | arched brow, smirk | (its own) | cheeks | rosy | stocky |
+| Clockwork Tinker | elder | hook x1.1, jowl jaw | round (lid 0.20 tilt -0.5, pupils x0.75) | bushy brow, smile | silver | crow, fold, bags | fair | stocky |
+| Alpine Climber | lean | long, long jaw | round almond (lid 0.30, pupils x0.85) | thin brow, grim | (its own) | crow | warm | lean |
+| Spark Scientist | elder | pointed x1.1, pointed jaw | wide (pupils x0.6) | bushy brow, grin | silver | crow, fold, bags | porcelain | lean |
+| Steam Tractor | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | fair | - |
+| Armoured Car | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | walrus moustache |  | tan | - |
 
 ### 3.6 Modern
 
-| Card | Type | Features | Build | Expression |
-|---|---|---|---|---|
-| Trench Raider (starter) | bruiser | stubble, square jaw, scar, tan | stocky | grim |
-| Rifleman (starter) | lean | long nose, clean-shaven, fair | standard | focused |
-| Bazooka Trooper | round | jowls, bushy moustache, brown | stocky | determined |
-| Radio Operator | youth | freckles, talking mouth, jug ears, warm | lean | chatty open |
-| Commando | lean | camo streaks (his own), grin, sharp chin, deep | lean | grin |
-| Sandbag Carrier | bruiser | flat boxer nose, stubble, small eyes, olive | stocky | grit |
-| SMG Squad | youth | wide eyes, button nose, porcelain | lean | wide-eyed |
-| Rifle Grenadier | elder | calm grey moustache, crow's feet, heavy lids, fair | standard | calm |
-| Mortar Team | round / youth | gunner and mate | - | - |
-| Sticky Bomber | lean | wide manic eyes, pointed nose, tan | lean | nervous grin |
-| Combat Medic | round | round kind face, smile, brown | standard | kind smile |
-| Bulldog Sergeant | bruiser | jowly underbite (jut), bristling moustache, beady eyes, rosy | heavy | scowl |
-| Ghillie Sniper | lean | squint, stubble, olive | lean | squint |
-| Gyrocopter, Dive Bomber, Sky Fortress pilots; Tankette, Behemoth, Assault Gun, Bulldozer crews | youth / elder / round / bruiser | one each, never the same as the age's other crew | - | - |
+The Sky Fortress's three crewmen take three types and their own tones (no palette: their hands do not show).
+
+| Card | Type | Nose, jaw | Eyes | Brow, mouth | Facial hair, hair | Marks | Complexion | Build |
+|---|---|---|---|---|---|---|---|---|
+| Trench Raider | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) | scar | tan | stocky |
+| Rifleman | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | fair | standard |
+| Bazooka Trooper | round | bulb, jowl jaw | round (lid 0.25 tilt +0.8, pupils x0.9) | angry brow, grim | bushy moustache | cheeks | warm | stocky |
+| Radio Operator | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | rosy | lean |
+| Commando | lean | long, pointed jaw | round almond (lid 0.30, smiling, pupils x0.85) | thin brow, grin | (its own) |  | brown | lean |
+| Sandbag Carrier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | (its own) |  | deep | stocky |
+| Smg Squad | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) |  | porcelain | lean |
+| Rifle Grenadier | elder | hook x1.1, pointed jaw | round (lid 0.40 tilt -0.4, pupils x0.75) | bushy brow, grim | droopy moustache, grey | crow, fold, bags | olive | standard |
+| Mortar Team | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | tan | standard |
+| Sticky Bomber | lean | pointed, long jaw | wide almond (pupils x0.65) | worried brow, grin | (its own) |  | fair | lean |
+| Combat Medic | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | standard |
+| Bulldog Sergeant | bruiser | boxer, jut jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | angry brow, frown | bushy moustache |  | rosy | stocky |
+| Ghillie Sniper | lean | long, long jaw | round almond (lid 0.55, pupils x0.85, looks ahead) | thin brow, grim | stubble beard |  | warm | lean |
+| Tankette | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | - |
+| Gyrocopter | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | fair | - |
+| Behemoth Tank | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | walrus moustache |  | brown | - |
+| Assault Gun | elder | hook x1.1, pointed jaw | round (lid 0.42 tilt -1.1, pupils x0.75) | bushy brow, frown | grey | crow, fold, bags | tan | - |
+| Dive Bomber | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | porcelain | - |
+| Bulldozer | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard |  | warm | - |
+| Sky Fortress (p_head) | elder | hook x1.1, pointed jaw | round (lid 0.42 tilt -1.1, pupils x0.75) | bushy brow, frown | walrus moustache, grey | crow, fold, bags | rosy | - |
+| Sky Fortress (d_head) | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) | freckles | brown | - |
+| Sky Fortress (w_head) | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | fair | - |
 
 ### 3.7 Women (owner item 55 follow-up, the orchestrator's OK of 2026-12-15)
 
@@ -234,8 +282,27 @@ Already women before this track: the Amazon Rider (Bronze), the Herbalist and th
 
 Their humans wear closed helmets with a dark visor and two glyph eyes, and nearly every trooper wears the same helmet
 (the Pulse Trooper dome in Future, the legion dome in Cosmic). There the "face" is the faceplate, so the variation
-lives in the visor's cut and the glyphs (a wide band, a T, a slit, twin lenses, a mono-eye; round, bar, slanted and
-square eyes), in the helmet's silhouette (crest, flat top, horns, antennae, ear fins) and, for a few units, in a
-clear visor that shows a human face built with the kit (a pilot, an engineer). The open-faced casters (the Gravity
-Sage, the Moonlings) already have their own faces. Their plate board follows before their roll-out (they are last in
-the order).
+lives in the visor's resting glyph and the helmet's silhouette, not in a sculpt. `kit_future.visor_face` (both ages
+use it) takes a per-card resting glyph, `rig.visor_rest` (the shipped tall rounded eyes without it, byte for byte;
+the expressions and the clips that show them stay):
+
+| Resting glyph | Reads as |
+|---|---|
+| round | the shipped face: friendly |
+| bar | a wide low bar: a cool, level gaze |
+| slant | a lid cut down to the front: determined |
+| droop | a lid cut down to the back: weary, calm |
+| square | rounded squares: a machine's stare |
+| dot | small dots: beady, wary |
+| tall | narrow tall ovals: alert |
+| arc | upturned arcs: cheerful |
+
+The plan: no two helmeted cards of one age share a resting glyph inside the same helmet kind (the five Future domes:
+Pulse Trooper round, Barrier Trooper square, Arc Lobber arc, Plasma Lancer slant, Jetpack Trooper tall; the
+hardhats dot and droop; the androids bar and slant; the Cosmic domes round, bar, slant and dot), checked on a plate
+board at card and game scale before their render. The open-faced casters (the Gravity Sage, the Bio Weaver, the
+Moonlings) already have their own faces. Future and Cosmic come last in the roll-out.
+
+## 4. The Medieval pilot: evidence and checks
+
+(Filled at the pilot milestone.)

@@ -145,7 +145,7 @@ def build(rig):
     rig.joint("disc_loose", "root", (0, 0, 0), hidden=True)
     _disc(rig, "disc_loose", (0.0, -12.0, 6.0))
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (1.64, 50.09))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

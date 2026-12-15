@@ -221,7 +221,7 @@ def build(rig):
         g.sphere((-6.0 + dx, -6.0, FUS_Z + 8.0 + dz), r, cuts=4)
     rig.part("smoke", g, R.SMOKE_DK, finish="dust", outline=0.8)
     rig.track("_foot", "odo", (0, 0, 0))
-    H.pin_head(rig, (3.56, 32.54), joint="p_head", torso=("plane",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (3.56, 32.54), joint="p_head", torso=("plane",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

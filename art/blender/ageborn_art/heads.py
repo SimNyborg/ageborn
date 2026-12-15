@@ -616,9 +616,11 @@ def _marks(rig, s, f, face, skin, joint, cxw, rxw, ez_eye):
         face.decal(g, c, F.ellipse(0, 0, 2.6 * k, 1.9 * k, 14), 0.3)
         rig.part(joint, g, _under(mix(skin, ROSE, 0.55)), highlight=False, outline=0)
     if "freckles" in marks:
+        # on the cheek under the eye's lower edge (a big eye reaches 5-6 lu below its centre: freckles on the white
+        # read as dirt on the eye)
         g = Geo()
-        for u, v in ((-2.2, -4.0), (-0.4, -4.8), (1.2, -3.8), (-1.2, -5.9)):
-            c = face.hit(f.cx + u * k, f.cz + v * k)
+        for u, v in ((-2.2, 0.8), (-0.4, 1.6), (1.2, 0.6), (-1.2, 2.7)):
+            c = face.hit(f.cx + u * k, f.cz - ez_eye - v * k)
             face.decal(g, c, F.ellipse(0, 0, 0.55 * k, 0.55 * k, 8), 0.3)
         rig.part(joint, g, _under(scale(skin, 0.72)), highlight=False, outline=0)
     if "crow" in marks:
@@ -683,8 +685,9 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     `skin` and `hair` are the unit's palette colours unless the spec names a tone (`s["tone"]`, a complexion name
     or hex) or a hair colour (`s["hair_col"]`); the unit must then use `head_colors(s, skin, hair)` for its hands
     and other bare skin, so the body matches the face, or give the tone to every skin part at once with
-    `SKIN_PALETTE = tone_palette(s, skin)` (the skin parts then ask for `skin` and the palette maps them). `capped`: a hat or helmet covers the cranium (its shape stays
-    the unit's, so the hat fits). `extra_geos`: unit geometry the face's decals must see (a hood, a mask). `own`:
+    `SKIN_PALETTE = tone_palette(s, skin)` (the skin parts then ask for `skin` and the palette maps them).
+    `capped`: a hat or helmet covers the cranium (its shape stays the unit's, so the hat fits). `extra_geos`: unit
+    geometry the face's decals must see (a hood, a mask). `own`:
     parts a hand-built head keeps drawing itself: "brow" (its own `brow` joint), "mouth" (its own `mouth` joint and
     the face kit's mouths), "hair"; the type then gives it the sculpt, the nose, the eyes and lids, and the marks.
     `lite`: a small rider's or crewman's head without the face kit (no joints at all: the pupils, brow and mouth are
@@ -703,10 +706,6 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     beard_col = hair_hex(s["beard_col"]) if s["beard_col"] else (beard_hex or hair)
     brow_col = hair_hex(s["brow_col"]) if s["brow_col"] else (brow_hex or beard_col)
     k = r[2] / 11.4
-    f = Frame(c, r, cx, cz, nose, mouth_x, mouth_dz, eye_dy, eye_r, pupil_r, mouth_w)
-    sk = _skull(s, f, capped)
-    ns = _nose(s, f)
-    beard, mous, stub = _facial_hair(s, f, skin, hair)
     # eyes: whites on the head, pupils on their own joint (the clips move it)
     ek = s["eye_k"]
     if s["eyes"] == "small":
@@ -718,6 +717,15 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
         erx, erz = erx * 1.14, erz * 0.74
     elif s["eye_shape"] == "tall":
         erx, erz = erx * 0.92, erz * 1.1
+    if capped and erz > eye_r[2]:
+        # a bigger eye grows down from under the brim, never up into it (the Squire's pupil hid under his helmet);
+        # the brows and marks follow the eye, the mouth stays where the unit put it
+        drop = erz - eye_r[2]
+        cz, mouth_dz = cz - drop, mouth_dz + drop
+    f = Frame(c, r, cx, cz, nose, mouth_x, mouth_dz, eye_dy, eye_r, pupil_r, mouth_w)
+    sk = _skull(s, f, capped)
+    ns = _nose(s, f)
+    beard, mous, stub = _facial_hair(s, f, skin, hair)
     # keep the white's front edge where the face kit put it (it must stand out of the skull)
     cxw = cx - 1.2 + eye_r[0] - erx
     eyes = Geo()

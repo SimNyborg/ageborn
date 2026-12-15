@@ -126,7 +126,8 @@ def build(rig):
     g = Geo().capsule((-5.0, 9.6, 19.0), (6.0, -9.0, 36.0), 1.0)
     rig.part("torso", g, I.LEATHER_DK, outline=0.4)
 
-    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR_RED, brow_angry=False, mouth_dz=-9.0, mouth_w=5.8, mouth_shape="smile")
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR_RED, brow_angry=False, mouth_dz=-9.0, mouth_w=5.8,
+                        mouth_shape="smile")
     del face
     I.back_hair(rig, I.HAIR_RED)
     I.sideburns(rig, I.HAIR_RED)

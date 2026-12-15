@@ -222,7 +222,7 @@ def build(rig):
     B.aspis(rig, "hand_r", SHIELD_C, r=SHIELD_R, depth=SHIELD_D, rim=B.BRONZE, rim_w=SHIELD_RIM, rivets=12)
     _aspis_band(rig, "hand_r", SHIELD_C, SHIELD_R, SHIELD_D, SHIELD_RIM, 8.4, 11.1)
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (3.51, 48.48))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

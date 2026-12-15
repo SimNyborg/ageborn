@@ -324,7 +324,7 @@ def build(rig):
     rig.joint("sc_loose", "root", (0, 0, 0), hidden=True)
     _scutum(rig, "sc_loose", c=(0.0, -14.0, 0.0))
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (3.51, 49.08))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

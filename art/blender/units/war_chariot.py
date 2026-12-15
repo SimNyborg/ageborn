@@ -474,7 +474,6 @@ def build(rig):
     _car(rig)
     _driver(rig)
     H.apply_build(rig, BUILD)
-    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

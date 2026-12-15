@@ -82,7 +82,8 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    face = W.trooper(rig, head_spec=HEAD_TYPE, hat="round", team_cover=False, brow_angry=False, mouth_shape="smile", mouth_w=5.0,
+    face = W.trooper(rig, head_spec=HEAD_TYPE,
+                     hat="round", team_cover=False, brow_angry=False, mouth_shape="smile", mouth_w=5.0,
                      boot=MW.BOOT)
     del face
     MW.tunic_w3(rig, brace=None, pocket=KM.BRASS)   # W3: the tunic's team-dark hem and pocket flap, a side seam

@@ -161,7 +161,7 @@ def build(rig):
     _pipe(rig, "pipes", 2.6, PIPE_W + 8.0)
     rig.track("muzzle", "pipes", b1)
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (1.37, 49.95))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

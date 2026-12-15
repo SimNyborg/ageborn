@@ -47,11 +47,11 @@ ANCHORS = {"head": (3, 80), "hitCenter": (0, 38)}
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval bruiser as an old champion (a lantern jaw that juts out of the
-# armet, a grey waxed handlebar moustache, crow's feet, a confident smirk): the big knight, a stocky build
+# armet, a grey waxed handlebar moustache, crow's feet, a confident smirk): the big knight, a standard build
 HEAD_TYPE = H.card("medieval", "bruiser", jaw="jut", moustache="handlebar", beard=None, marks=("crow",),
                    mouth="smirk", eyes="round", eye_k=0.9, pupil_k=1.0, lid=0.3, lid_tilt=0.4, look=(0.3, 0.1),
-                   hair="crop", tone="brown")
-BUILD = "stocky"
+                   hair=None, hair_back="none", tone="brown")
+BUILD = "standard"   # stocky: team fill 17.5% on die_06 (limit 18) and 1.0199 x the HD pixels
 SKIN, MOUSTACHE = H.head_colors(HEAD_TYPE, "#EBC4A0", "#A9A39A")
 STEEL = "#A7B0BB"
 STEEL_DK = "#5E6670"

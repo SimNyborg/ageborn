@@ -56,9 +56,9 @@ PEAK = "#2A2A2E"
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.0     # (the soldiers' 0.7 left his matte cap and cloth near the 0.06 highlight floor in look-dev)
 LOOK_SHADE = MW.SHADE_SOLDIER
-# the head (Track FACES, item 55 T-R2): the Modern bruiser with a jowly jutting underbite, a bristling moustache and
-# beady eyes under an angry brow, scowling: the sergeant, a stocky build
-HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, jaw="jut", chin_k=1.2, moustache="bushy", brow="angry",
+# the head (Track FACES, item 55 T-R2): the Modern bruiser with a jowly jutting underbite under his own bristling
+# moustache, beady eyes under an angry brow, scowling: the sergeant, a stocky build
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, jaw="jut", chin_k=1.2, moustache=None, brow="angry",
                    brow_w=1.4, mouth="frown", tone="rosy")
 BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
@@ -74,7 +74,8 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    W.trooper(rig, head_spec=HEAD_TYPE, hat=None, stubble=True, rolled=True, chevrons=3, fist=6.4, mouth_w=6.6, mouth_shape="grim",
+    W.trooper(rig, head_spec=HEAD_TYPE,
+              hat=None, stubble=True, rolled=True, chevrons=3, fist=6.4, mouth_w=6.6, mouth_shape="grim",
               boot=MW.BOOT)
     MW.hat(rig, "peaked")                 # W3: the cap's crown piping, side seam and lit top
     g = Geo().blob(*CHEST, p=2.3)          # barrel chest over the tunic

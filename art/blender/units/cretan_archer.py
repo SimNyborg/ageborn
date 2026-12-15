@@ -238,7 +238,7 @@ def build(rig):
     # the arrow spawns where its head rests at full draw
     rig.track("muzzle", "hand_r", (ax0 + ARROW + 3, hy - AY, hz + AZ))
     H.apply_build(rig, BUILD)
-    # PIN cretan_archer
+    H.pin_head(rig, (1.82, 51.64))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

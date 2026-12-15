@@ -209,7 +209,7 @@ def build(rig):
     rig.part("winch", g, WOOD, outline=0.6)
     R._wheel(rig, "wheel_bn", AXLES[0], -14.0)
     R._wheel(rig, "wheel_fn", AXLES[1], -14.0)
-    H.pin_head(rig, (-42.46, 42.93), joint="crew_head", torso=("hull",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (-42.46, 42.93), joint="crew_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

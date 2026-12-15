@@ -266,7 +266,7 @@ def build(rig):
     rig.track("_foot", "shin_r", (3.1, -6.0, 0.5))
     rig.track("_foot_l", "shin_l", (3.1, 6.0, 0.5))
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (2.7, 50.57), torso=("cart",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

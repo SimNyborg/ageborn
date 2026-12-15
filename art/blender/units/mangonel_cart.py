@@ -171,7 +171,7 @@ def build(rig):
     H.head(rig, CREW_TYPE, skin=SKIN, hair=HAIR, c=(hx0, hy0, hz0), r=(6.4, 6.0, 6.2), cx=hx0 + 5.2, cz=hz0 + 0.6,
            nose=(hx0 + 6.4, hy0 - 0.4, hz0 - 1.2), eye_dy=(hy0 - 2.6, hy0 + 2.6), eye_r=(2.4, 2.2, 2.8),
            pupil_r=(1.0, 1.55, 1.75), mouth_x=hx0 + 5.6, mouth_dz=-4.2, mouth_w=3.4, capped=True, joint="crew_head")
-    H.pin_head(rig, (-56.71, 43.01), joint="crew_head", torso=('hull',))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (-56.71, 43.01), joint="crew_head", torso=('hull',))   # the shipped head tracker
     g = Geo().blob((hx0 - 0.5, hy0, hz0 + 3.6), (6.8, 6.4, 4.8), p=2.4)
     g.clip((0, 0, hz0 + 3.0), (0, 0, -1))
     g.lathe([(0, -0.6), (9.0, -0.6), (9.6, 0.0), (9.0, 0.6), (0, 0.6)], (hx0 - 0.5, hy0, hz0 + 3.2), segs=22)

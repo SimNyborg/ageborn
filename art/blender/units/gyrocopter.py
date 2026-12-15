@@ -91,7 +91,8 @@ MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", MW.CHIP: "iron",
 MOUTH = "#4A3234"         # the painted mouth (desaturated, A11 colour rule)
 TEETH = "#EEEAE0"
 EYE_DK = "#222225"
-SKINS = {"shark_mouth": {"palette": dict(SKIN_PALETTE, **{}), "kinds": MW.kinds({MOUTH: "polymer", TEETH: "polymer", EYE_DK: "polymer"})}}
+SKINS = {"shark_mouth": {"palette": dict(SKIN_PALETTE),
+                         "kinds": MW.kinds({MOUTH: "polymer", TEETH: "polymer", EYE_DK: "polymer"})}}
 
 
 def _blade(g, ang, mx, mz, w=3.2, t=0.9, r0=0.0, r1=ROTOR_R):
@@ -324,7 +325,7 @@ def build(rig):
         g.sphere((px - 8.0 + dx, -6.0, pz + 8.0 + dz), r, cuts=4)
     rig.part("smoke", g, R.SMOKE_DK, finish="dust", outline=0.8)
     rig.track("_foot", "odo", (0, 0, 0))
-    H.pin_head(rig, (3.91, 49.34), joint="p_head", torso=("pod",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (3.91, 49.34), joint="p_head", torso=("pod",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

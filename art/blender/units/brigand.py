@@ -44,8 +44,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval lean sculpt as a rogue (a big hooked nose over the kerchief, sly
 # heavy lids, thin arched brows): the shifty one, a lean build; the kerchief keeps his jaw soft
-HEAD_TYPE = H.card("medieval", "lean", jaw="soft", nose="hook", nose_k=1.15, lid=0.46, lid_tilt=0.5, brow="arched",
-                   look=(-0.7, 0.0), beard=None, mouth="none", tone="fair")
+HEAD_TYPE = H.card("medieval", "lean", jaw="soft", nose="hook", nose_k=1.15, lid=0.38, lid_tilt=0.5, brow="arched",
+                   look=(-0.7, 0.0), beard=None, mouth="none", hair=None, hair_back="none", tone="fair")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#E6BE9A", "#3E332C")
 VEST = "#6E5A48"

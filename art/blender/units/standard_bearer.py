@@ -259,7 +259,7 @@ def build(rig):
     rig.part("dart", g, B.BRONZE, finish=B.POLISH, outline=0.5)
     rig.track("muzzle", "hand_r", (hx + DART_F * 0.6, hy - 1.0, hz))
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (2.01, 54.75))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

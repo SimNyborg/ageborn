@@ -306,7 +306,6 @@ def build(rig):
     g = Geo().blob((SX, SY - 0.8, hz), (2.2, 2.0, 3.0), p=2.6)
     rig.part("sabre", g, BZ.BRONZE_HI, finish=BZ.POLISH, outline=0.4)
     rig.track("sabreTip", "sabre", (SX + 9.4, SY, SZ + SABRE - 3.0))
-    # PIN amazon_rider
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

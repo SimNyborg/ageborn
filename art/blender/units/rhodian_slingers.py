@@ -129,7 +129,7 @@ def build(rig):
     pouch = K.sling(rig, "sling", HR, cord=13.0)
     rig.track("muzzle", "sling", pouch)
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (1.42, 49.7))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

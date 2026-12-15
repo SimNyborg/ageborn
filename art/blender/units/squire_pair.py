@@ -46,9 +46,9 @@ ANCHORS = {"head": (2, 62), "hitCenter": (0, 30)}
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval youth (a small soft chin, a button nose, big bright eyes,
-# freckles) with jug ears that stick out under the too-big pot helmet: the green recruit, a lean build
-HEAD_TYPE = H.card("medieval", "youth", hair="mop", ears="big", mouth="smile", pupil_k=1.3, look=(0.3, 0.2),
-                   brow="worried", brow_dz=0.6, tone="porcelain")
+# freckles) under the too-big pot helmet, eyes on the enemy: the green recruit, a lean build
+HEAD_TYPE = H.card("medieval", "youth", hair="mop", mouth="smile", eyes="round", eye_shape="oval", pupil_k=1.3,
+                   look=(0.3, -0.1), brow="worried", brow_dz=0.6, tone="porcelain")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#7B6150")
 STEEL = "#A7B0BB"
@@ -143,10 +143,10 @@ def build(rig):
     g = Geo().blob((0.4, 0, 36.6), (9.6, 10.4, 3.4), p=2.4)
     rig.part("torso", g, team=True)
 
-    # head (heads.py): the youth under the pot helmet, his jug ears below its rim
+    # head (heads.py): the youth under the pot helmet, his eyes below its rim
     H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 47.6), r=(11.2, 10.6, 11.0), cx=11.6, cz=48.4,
            nose=(13.0, -0.6, 45.4), eye_dy=(-4.4, 4.2), eye_r=(4.1, 3.8, 4.8), pupil_r=(1.6, 2.5, 2.8),
-           mouth_x=12.2, mouth_dz=-6.6, mouth_w=5.0, capped=True, ears_ok=True)
+           mouth_x=12.2, mouth_dz=-6.6, mouth_w=5.0, capped=True)
     g = Geo()   # fringe tufts under the helmet brim
     for x, y in ((8.0, -6.0), (4.0, -9.0), (-1.0, -10.4)):
         g.lathe([(2.0, 0), (0, 3.4)], (x, y, 53.0), (x + 1.2, y - 0.6, 49.6), segs=8)

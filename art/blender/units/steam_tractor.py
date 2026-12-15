@@ -218,7 +218,7 @@ def build(rig):
         g.sphere((10.0 + dx, -16.0, 44.0 + dz), r, cuts=4)
     rig.part("burst", g, I.STEAM, finish="dust", outline=0.6)
     rig.track("_foot", "odo", (0, 0, 0))
-    H.pin_head(rig, (-19.07, 47.0), joint="driver", torso=("hull",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (-19.07, 47.0), joint="driver", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

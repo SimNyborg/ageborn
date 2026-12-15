@@ -356,7 +356,7 @@ def build(rig):
     R.smoke_puff(rig, "hull", (-10.0, -6.0, 100.0), size=2.2, name="wreck", color="#6E6A66")
     KM.crew_runner(rig, "bail", "root", (0.0, -40.0, 0.0), k=1.3)
     rig.track("_foot", "odo", (0, 0, 0))
-    H.pin_head(rig, (-24.19, 118.72), joint="c_head", torso=("hull",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (-24.19, 118.72), joint="c_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

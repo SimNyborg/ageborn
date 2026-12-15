@@ -325,7 +325,7 @@ def build(rig):
         g.capsule((TX0 - 6.0 - 4.0 * k, TY - 0.5, 1.6 + 0.4 * k), (TX0 - 10.0 - 4.0 * k, TY - 0.5, 1.6 + 0.4 * k), 1.8)
     rig.part("snap", g, R.RUBBER, finish="gloss", outline=0.5)
     rig.track("_foot", "odo", (0, 0, 0))
-    H.pin_head(rig, (-4.19, 68.29), joint="c_head", torso=("hull",))   # the head tracker stays where the shipped head put it
+    H.pin_head(rig, (-4.19, 68.29), joint="c_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

@@ -163,7 +163,7 @@ def build(rig):
     K.oval_shield(rig, "sh_loose", (0.0, -14.0, 0.0), rx=SH_RX, rz=SH_RZ, depth=SH_D, rim=B.AGED)
     _thureos_detail(rig, "sh_loose", (0.0, -14.0, 0.0))
     H.apply_build(rig, BUILD)
-    # PIN MISSING
+    H.pin_head(rig, (3.51, 48.94))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 
