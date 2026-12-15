@@ -476,6 +476,13 @@ subtle tones: on the detailed Bonker the game-scale flat share is 0.146 on the R
 A k-means palette (numpy) cut the colour error from 3.4 to 2.4 levels but moved flat only to 0.170 for 16% more
 bytes, so the octree stays. Judge the lifts on the shipped encoding (`look_check.py` reads it).
 
+**The AI-tells check (owner item 55, `docs/research/ai-tells.md` Part 8).** One measured look per set, checked on a
+contact sheet with its neighbours (ART-6). Detail concentrates at the focal points, and every material reads in
+greyscale at game scale (ART-1, ART-5). Faces vary inside an age: head shape, age, beard, nose, expression, build
+(T-R2). Hands are countable, grips closed, straps attached at both ends, buildings buildable (ART-2, ART-3). No baked
+text or invented glyphs (ART-7). Glow only as an event signal (ART-8). Backdrops vary their composition and never
+repeat a prop in one view (ART-9). A shipped sheet shows no banding at the largest size the game draws it (T-R1).
+
 ## Evidence for a wave (before/after captures, strips, metrics, the owner's video)
 
 Every wave shows its models at game scale against the live game, on the same seeds (audit 7.3), and the owner
