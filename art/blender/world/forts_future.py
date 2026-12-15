@@ -24,8 +24,14 @@ Run: `<venv>/bin/python art/blender/world/render_forts.py --age future --out <sc
 """
 import math
 
+from mathutils import Matrix
+
+from ageborn_art import look
 from ageborn_art.geometry import Geo
 
+from world import kit_wa as KW
+from world import kit_wd as KD
+from world import look_world as LW
 from world.common import rock
 from world.fort_toon import make, scaffold
 
@@ -82,49 +88,124 @@ def _hexfoot(f, r, h, lo=0, hi=3, fam="body", x=0.0, y=0.0):
 
 
 # ========================================================================== Hardlight Barrier (wall)
+# World wave D (the detail standard; opted in at the end), the Future starter wall: the shipped wall was one flat
+# mint glow slab (the stock force field of generated sci-fi, T-R5). Now:
+# - three hardlight panes between the emitter posts, cel-shaded mint glass (no glow) with the light split painted in:
+#   the near pane lit, the far one in shadow, each a step darker on its lower third, a pale lit coping along each top
+#   and one diagonal glint across the near pane (it reads as glass at game scale); charcoal mullions between them;
+# - the emitter posts in ceramic (the near one lit, the far one a step darker), each with a charcoal emitter rail on
+#   its inner face and a thin mint lens along it: the wall's one light, where the fiction needs it;
+# - the team caps in two tones (a team-dark collar under each), a team-dark plate with the pale hex (9 lu) on the near
+#   post's face (a new shape that reads at game scale), the base plate's team strip with team-dark ends;
+# - the base plate a charcoal plinth with a lit ceramic coping on its lane edge and bold pale chevrons (6 lu) on it;
+# - the stages break: a pane cracks (66%), the far pane is gone and the others stand lower with a jagged top (33%),
+#   the panes are gone and the lenses dark (12%); pane shards lie at the foot.
+HL_LIT = ("#A7E4D0", "#9BDCC6")      # mint glass: lit, its lower third a step darker
+HL_MID = ("#8DCDB8", "#80C2AC")
+HL_SH = ("#76B29F", "#6AA693")
+HL_COPE = "#D2F4E8"                  # the panes' lit coping and the glint
+HL_KINDS = {KD.CER_LIT[0]: "ceramic", KD.CER_MID[0]: "ceramic", KD.CER_SH[0]: "ceramic", KD.CHAR: "polymer",
+            KD.CHAR_LT: "iron", KD.GUNMETAL: "iron", HL_LIT[0]: "glass", HL_LIT[1]: "glass", HL_MID[0]: "glass",
+            HL_MID[1]: "glass", HL_SH[0]: "glass", HL_SH[1]: "glass", HL_COPE: "glass", "team": "polymer"}
+HL_PANES = [(-31.5, -11.5, HL_LIT), (-10.5, 10.5, HL_MID), (11.5, 31.5, HL_SH)]     # (y0, y1, tones): near to far
+
+
+def _pane(f, y0, y1, z_top, tones, st, jag=False, glint=False):
+    """One hardlight pane (y0..y1, from the plate to z_top) in stage st: two tones (the lower third a step darker),
+    a lit coping along its top (jagged when broken)."""
+    zl = 3.0 + (z_top - 3.0) * 0.34
+    g = Geo().blob((0, (y0 + y1) / 2, (zl + z_top) / 2 + 0.6), (1.3, (y1 - y0) / 2, (z_top - zl) / 2), p=5.0)
+    if jag:
+        for k, y in enumerate((y0 + 4.0, (y0 + y1) / 2, y1 - 4.0)):
+            g.clip((0, y, z_top - (2.0 + 3.0 * (k % 2))), (0, 0.5 if k % 2 else -0.5, 1))
+    f.add(g, tones[0], "body", st, st, finish="gloss", outline=0.6)
+    g = Geo().blob((0, (y0 + y1) / 2, (3.0 + zl) / 2 + 0.4), (1.32, (y1 - y0) / 2, (zl - 3.0) / 2 + 0.4), p=5.0)
+    f.add(g, tones[1], "body", st, st, finish="gloss", outline=0.6)
+    if not jag:
+        g = Geo().blob((0.6, (y0 + y1) / 2, z_top - 0.6), (0.9, (y1 - y0) / 2 - 0.6, 0.9), p=4.0)
+        f.add(g, HL_COPE, "body", st, st, outline=0)
+    if glint:
+        yc = (y0 + y1) / 2
+        g = Geo().blob((1.0, yc + 1.0, (zl + z_top) / 2 + 2.0), (0.5, 1.6, (z_top - zl) * 0.42), p=3.0, rot=(32, 0, 0))
+        g.blob((1.0, yc + 5.0, (zl + z_top) / 2 + 1.0), (0.5, 0.8, (z_top - zl) * 0.3), p=3.0, rot=(32, 0, 0))
+        f.add(g, HL_COPE, "body", st, st, outline=0)
+
+
 def _hardlight(f):
-    f.add(Geo().blob((0, 0, 1.0), (14, 44, 2.0), p=3.0), CHARCOAL, "body", 0, 3, outline=0.5)        # base plate
+    # the base plate: a charcoal plinth, a lit ceramic coping on its lane edge, the team strip with team-dark ends
+    f.add(Geo().blob((0, 0, 1.0), (14, 44, 2.0), p=3.0), KD.CHAR, "body", 0, 3, outline=0.5)
+    f.add(Geo().blob((11.6, 0, 2.6), (1.6, 42.0, 0.9), p=3.4), KD.CER_LIT[0], "body", 0, 3, outline=0.3)
     f.add(Geo().blob((6.0, 0, 1.6), (2.6, 40, 1.4), p=3.4), None, "body", 0, 2, team=True, outline=0.3)
     g = Geo()
-    for k in range(6):
-        y = -34.0 + k * 13.6
-        g.blob((12.6, y, 1.8), (0.6, 2.6, 0.8), p=3.0, rot=(0, 0, 30))
-    f.add(g, STRIPE, "body", 0, 2, outline=0)                                                      # chevrons
-    # the two emitter posts (white, team caps, mint emitter strips), the near one breaks at 33%
-    for (y, st) in ((-36.0, 3), (36.0, 4)):
-        def post(fallen, y=y):
+    for y in (-37.0, 37.0):
+        g.blob((6.0, y, 1.7), (2.7, 3.4, 1.45), p=3.4)
+    look.team_part(f.rig, f.group("body", 0, 2), g, outline=0)
+    # bold pale chevrons laid flat on the plate's lane side, pointing along the wall (6 lu: they read by shape)
+    gc = Geo()
+    for k in range(5):
+        y = -30.0 + k * 15.0
+        pts = [(y - 3.0, -2.4), (y + 0.2, -2.4), (y + 3.0, 0.0), (y + 0.2, 2.4), (y - 3.0, 2.4), (y - 0.2, 0.0)]
+        verts = [(9.0 + v, u, 3.05) for u, v in pts] + [(9.0 + v, u, 3.45) for u, v in pts]
+        n = len(pts)
+        faces = [list(range(n - 1, -1, -1)), list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+        gc._add(verts, faces, Matrix.Identity(4), smooth=False)
+    f.add(gc, KD.HAZARD_LT, "body", 0, 2, outline=0)
+    # the two emitter posts (ceramic, team caps in two tones, a charcoal emitter rail with a mint lens on the inner
+    # face); the near one breaks at 33%
+    for (y, st, tone, side) in ((-36.0, 3, KD.CER_LIT[0], 1.0), (36.0, 4, KD.CER_MID[0], -1.0)):
+        def post(fallen, y=y, tone=tone):
             if not fallen:
-                g = Geo().blob((0, y, 30.0), (5.0, 5.0, 30.0), p=3.4, taper=(0.85, 1.0))
-                return g, WHITE
-            return Geo().blob((14.0, y + 6.0, 4.0), (16.0, 4.2, 4.0), p=3.4, rot=(0, 0, 30)), WHITE_DK
+                return Geo().blob((0, y, 30.0), (5.0, 5.0, 30.0), p=3.4, taper=(0.85, 1.0)), tone
+            return Geo().blob((14.0, y + 6.0, 4.0), (16.0, 4.2, 4.0), p=3.4, rot=(0, 0, 30)), KD.CER_SH[0]
         f.breakable(post, st, finish="gloss")
-        f.add(Geo().blob((0, y, 61.0), (6.0, 6.0, 3.6), p=3.0), None, "body", 0, min(3, st - 1), team=True, outline=0.4)
-        f.add(Geo().capsule((5.0, y - 1.0, 8.0), (5.0, y - 1.0, 56.0), 1.0), None, "body", 0, min(3, st - 1), glow=MINT,
-              outline=0.3)
-    # the hardlight wall between them: intact, cracked (66%), patchy (33%), gone (12%)
-    for (st, z_top, bands) in ((0, 56.0, 3), (1, 50.0, 3), (2, 30.0, 2)):
-        g = Geo().blob((0, 0, z_top / 2 + 2.0), (1.4, 33.0, z_top / 2 - 1.0), p=5.0)
-        f.add(g, None, "body", st, st, glow=HOLO, outline=0.8)
-        g = Geo()
-        for b in range(bands):
-            z = 10.0 + b * (z_top - 12.0) / max(1, bands - 1)
-            g.blob((0.6, 0, z), (1.0, 33.0, 0.7), p=4.0)
-        f.add(g, None, "body", st, st, glow=MINT_CORE, outline=0)
-        if st >= 1:
-            g = Geo()
-            for k in range(4):
-                a = 0.6 + k * 0.9
-                g.capsule((1.4, -4.0 + k * 3.0, z_top * 0.55), (1.4, -4.0 + k * 3.0 + 9 * math.cos(a), z_top * 0.55 + 9 * math.sin(a)), 0.4)
-            f.add(g, CHAR_LT, "body", st, st, outline=0)                                         # cracks
+        hi = min(3, st - 1)
+        f.add(Geo().blob((0, y, 61.0), (6.0, 6.0, 3.6), p=3.0), None, "body", 0, hi, team=True, outline=0.4)
+        look.team_part(f.rig, f.group("body", 0, hi), Geo().blob((0, y, 57.6), (5.6, 5.6, 1.4), p=3.0), outline=0)
+        f.add(Geo().blob((0.4, y + side * 2.9, 31.0), (2.2, 1.6, 25.0), p=4.0), KD.CHAR_LT, "body", 0, hi,
+              finish="metal", outline=0.3)
+        f.add(Geo().capsule((0.9, y + side * 4.5, 9.0), (0.9, y + side * 4.5, 54.0), 0.7), None, "body", 0,
+              min(2, hi), glow=KD.MINT_LAMP, outline=0)
+    # the near post's team-dark plate with the pale hex (on the face the camera sees: -y)
+    plate = Geo().blob((0, -41.2, 40.0), (4.4, 0.9, 5.0), p=4.0)
+    look.team_part(f.rig, f.group("body", 0, 2), plate, outline=0.3)
+    _hex(f, (0.0, 40.0), 1.25, -42.4, lo=0, hi=2)
+    # the hardlight panes: intact (0), the near pane cracked (1), the far pane gone and the rest lower with a jagged
+    # top (2), gone (3)
+    for st, z_top in ((0, 56.0), (1, 52.0)):
+        for i, (y0, y1, tones) in enumerate(HL_PANES):
+            _pane(f, y0, y1, z_top, tones, st, glint=(i == 0))
+    g = Geo()
+    g.capsule((1.6, -24.0, 44.0), (1.6, -19.0, 36.0), 0.55)
+    g.capsule((1.6, -19.0, 36.0), (1.6, -21.5, 27.0), 0.5)
+    g.capsule((1.6, -19.0, 36.0), (1.6, -14.0, 31.0), 0.45)
+    f.add(g, KD.CHAR_LT, "body", 1, 1, outline=0)                                          # the crack
+    for i, (y0, y1, tones) in enumerate(HL_PANES[:2]):
+        _pane(f, y0, y1, 30.0 + 4.0 * (1 - i), tones, 2, jag=True)
+    # charcoal mullions between the panes (they stand while the panes do)
+    g = Geo()
+    for y in (-11.0, 11.0):
+        g.blob((0.2, y, 28.0), (1.6, 0.9, 27.0), p=4.0)
+    f.add(g, KD.CHAR, "body", 0, 1, outline=0.4)
+    g = Geo().blob((0.2, -11.0, 18.0), (1.6, 0.9, 17.0), p=4.0)
+    f.add(g, KD.CHAR, "body", 2, 2, outline=0.4)
+    # pane shards at the foot from 33%
+    g = Geo()
+    for k, (x, y, rot) in enumerate(((10.0, 20.0, 20), (14.0, 26.0, -30), (8.0, 31.0, 50), (12.0, 12.0, -10))):
+        g.blob((x, y, 3.6), (3.2, 2.0, 0.8), p=3.0, rot=(0, 10 * (k % 2), rot))
+    f.add(g, HL_SH[0], "body", 2, 3, finish="gloss", outline=0.4)
     _hex_x(f, (0.0, 1.6), 1.2, 13.0, lo=0, hi=2)
-    # rubble: post pieces, the plate, team panel shards
+    # rubble: post pieces, the plate, team panel shards, pane shards
     g = Geo()
     for k in range(6):
         g.blob((-8 + k * 5.0, -30 + k * 11.0, 2.0), (3.6, 2.6, 2.0), p=3.0, rot=(0, 0, k * 40))
-    f.add(g, WHITE_DK, "rubble", finish="gloss")
-    f.add(Geo().blob((0, 0, 1.0), (14, 44, 2.0), p=3.0), CHARCOAL, "rubble")
+    f.add(g, KD.CER_MID[0], "rubble", finish="gloss")
+    f.add(Geo().blob((0, 0, 1.0), (14, 44, 2.0), p=3.0), KD.CHAR, "rubble")
+    g = Geo()
+    for k in range(4):
+        g.blob((6 + k * 3.0, -14 + k * 10.0, 3.0), (3.0, 2.0, 0.8), p=3.0, rot=(0, 0, k * 35))
+    f.add(g, HL_SH[0], "rubble", finish="gloss")
     f.add(Geo().blob((12, 4, 2.2), (6, 9, 0.8), p=3.0, rot=(0, 0, 20)), None, "rubble", team=True)
-    scaffold(f, -8, 8, -42, 42, 58, wood=TRIM, rope=CHAR_LT)
+    scaffold(f, -8, 8, -42, 42, 58, wood=KD.GUNMETAL, rope=KD.CHAR_LT)
 
 
 HARDLIGHT_BARRIER = make("hardlight_barrier", "Hardlight Barrier", AGE, "wall", _hardlight, canvas=(300, 250),
@@ -384,3 +465,7 @@ MECH_BAY = make("mech_bay", "Mech Bay", AGE, "camp", _mech_bay, canvas=(300, 250
 
 
 FORTS = [HARDLIGHT_BARRIER, SENTRY_PYLON, CLONE_BAY, GRAV_MIRE, SKYGUARD_PYLON, MECH_BAY]
+
+# world wave D: the items brought to the detail standard (look_world.opt_in; the others render as before)
+KW.banner_hems(HARDLIGHT_BARRIER, (-10.0, 0.0, 0.0), 84.0, 20.0, 10.0)
+LW.opt_in(HARDLIGHT_BARRIER, HL_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)

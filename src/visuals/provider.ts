@@ -35,9 +35,10 @@ import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes'
 import { groundImageUrl } from './adapters/procedural/backdropView';
 import { puppetById } from './library';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
-import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
+import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
 import { SKIN_PUPPETS } from './skins';
 import { STYLE } from './style';
+import { deviceMemoryGb, pageSearch, wantsWorldHd, webKitBrowser, worldHdEnabled, worldHdRoomBytes, worldHdSource } from './worldHd';
 
 export interface ArtProviderOptions {
   manifest?: VisualManifest;
@@ -67,6 +68,11 @@ export interface ArtProviderOptions {
   unitSheets?: 'all' | 'match';
   /** The app's renderer (G7): loaded unit sheets go to the GPU and their decoded CPU copies are released. */
   gpu?: GpuHooks;
+  /**
+   * The world HD tier's switch for this provider (tests): default `worldHdEnabled(location.search)`, i.e. released
+   * (`WORLD_HD_LIVE`) or the page's `?dev=1&worldhd=1`. On, the tier still runs only where `wantsWorldHd` says.
+   */
+  worldHd?: boolean;
 }
 
 /** A visual an art hold keeps loaded: a unit (with its skin) or a fort (G7, `holdArt`). */
@@ -213,12 +219,17 @@ export class VisualsArtProvider implements ArtProvider {
       decor: this.procedural.baker,
       quality: this.quality,
       hd: this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr),
+      // the world HD tier (Track HD): the battle's bases and turrets in HD on the same dense screens, outside Lite, once
+      // released (`WORLD_HD_LIVE`) or turned on for the page (`?dev=1&worldhd=1`; `o.worldHd` for tests)
+      worldHd: (o.worldHd ?? worldHdEnabled(pageSearch())) && wantsWorldHd({ hdScreen: wantsHdSheets(world, o.hdDpr ?? rawDpr), quality: this.quality, deviceMemoryGb: deviceMemoryGb() }),
       lazyUnits: o.unitSheets === 'match',
       ...(o.gpu ? { gpu: o.gpu } : {}),
       gate: this.loadGate,
     });
     // a raised sheet's views switch to HD once its HD copy is on the GPU (`settle`)
     this.atlas.onHdUploaded = (source) => this.settle(source);
+    // the world HD tier (`worldHd.ts`): the HD sheets the bases, turrets and decorations hold count in the plan
+    this.atlas.world.onHdChange = () => this.scheduleRecheck(this.clock());
     this.adapters = { placeholder: this.placeholder, procedural: this.procedural, atlas: this.atlas, spine: new SpineAdapter() };
     this.fortHd = this.quality !== 'lite' && wantsHdSheets(world, o.hdDpr ?? rawDpr);
     const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
@@ -545,7 +556,19 @@ export class VisualsArtProvider implements ArtProvider {
    * The governor's plan now (the dev memory hook, tests): sheets planned HD and 1x, planned bytes, the budget,
    * how many times a sheet changed copy since the provider was made (`moves`) and how many copies it loaded.
    */
-  sheetPlan(): { hd: number; sd: number; none: number; plannedBytes: number; budgetBytes: number; hdScreen: boolean; moves: number; loads: { hd: number; sd: number }; sdSources: string[] } {
+  sheetPlan(): {
+    hd: number;
+    sd: number;
+    none: number;
+    plannedBytes: number;
+    budgetBytes: number;
+    hdScreen: boolean;
+    moves: number;
+    loads: { hd: number; sd: number };
+    sdSources: string[];
+    worldHd: { held: number; bytes: number; ready: number };
+  } {
+    const w = this.atlas.world.hdStats();
     return {
       hd: this.planStats.hd,
       sd: this.planStats.sd,
@@ -556,8 +579,20 @@ export class VisualsArtProvider implements ArtProvider {
       budgetBytes: this.sheetBudget,
       hdScreen: this.atlas.hdScreen,
       sdSources: [...this.plan].filter(([, d]) => d === 'sd').map(([s]) => s).sort(),
+      worldHd: { held: w.held, bytes: w.bytes, ready: w.ready },
     };
   }
+
+  /**
+   * The unit sheets' budget now (bytes): `sheetBudget` less what the world HD sheets the bases and turrets hold take
+   * above their room (`worldHd.ts`, `unitSheetBudget`, `worldHdRoom`; their bytes count from the moment a view asks).
+   */
+  private unitBudget(): number {
+    return unitSheetBudget(this.sheetBudget, this.atlas.world.hdStats().bytes, this.worldHdRoom);
+  }
+
+  /** The world HD sheets' room next to the unit sheets' budget: none on WebKit (`worldHdRoomBytes`; tests set it). */
+  worldHdRoom = worldHdRoomBytes(webKitBrowser());
 
   /**
    * Plans every held unit sheet's copy over all live holds (`sheetBudget.ts`) and leases accordingly. A sheet
@@ -618,7 +653,8 @@ export class VisualsArtProvider implements ArtProvider {
     let recheckAt = Infinity;
     if (!this.atlas.hdScreen) plan = new Map(list.map((w) => [w.source, 'hd' as const]));
     else {
-      plan = planSheetDensities(list, this.sheetBudget, { leavingAllowance: this.leavingAllowance });
+      const budget = this.unitBudget();
+      plan = planSheetDensities(list, budget, { leavingAllowance: this.leavingAllowance });
       // a sheet back at HD in this plan forgets an earlier step down
       for (const w of list) if (!this.hdLeases.has(w.source) || plan.get(w.source) === 'hd') this.demoteSince.delete(w.source);
       // a step down from HD waits for a plan DEMOTE_CONFIRM_MS later that still wants it; keeping a sheet in HD
@@ -635,7 +671,7 @@ export class VisualsArtProvider implements ArtProvider {
           recheckAt = Math.min(recheckAt, since + DEMOTE_CONFIRM_MS);
         }
         if (!kept) break;
-        plan = planSheetDensities(list, this.sheetBudget, { leavingAllowance: this.leavingAllowance });
+        plan = planSheetDensities(list, budget, { leavingAllowance: this.leavingAllowance });
       }
       // a sheet left at 1x (or none) while a recent HD copy holds the room is planned again when that ends
       if ([...plan.values()].some((d) => d !== 'hd')) {
@@ -646,7 +682,7 @@ export class VisualsArtProvider implements ArtProvider {
       const settling = [...this.demoteSince.keys()].some((s) => this.hdLeases.has(s));
       const isNew = (s: string, d: 'hd' | 'sd'): boolean => !(d === 'hd' ? this.hdLeases : this.sdLeases).has(s);
       // (against the budget plus the room the leaving units' HD copies take above it)
-      const room = this.sheetBudget + leavingRoom(list, plan, this.leavingAllowance);
+      const room = budget + leavingRoom(list, plan, this.leavingAllowance);
       if (holdBackNewHd(list, plan, room, isNew, settling).length > 0) recheckAt = Math.min(recheckAt, now + HOLD_BACK_RECHECK_MS);
       // a leaving lane sheet raised by this plan keeps the room until its units leave the lane
       for (const w of list) {
@@ -791,6 +827,9 @@ export class VisualsArtProvider implements ArtProvider {
    */
   showcaseLease(o: { visuals: readonly { visualId: VisualId; skin?: SkinId | null }[]; hd?: boolean; cpu?: boolean }): { ready: Promise<void>; hd: boolean; release(): void } {
     const leases: SheetLease[] = [];
+    // a menu stage draws on a WebGL context of its own: its world views draw the 1x sheets, which keep their decoded
+    // copies (the world HD tier's close theirs once on the app's GPU; `WorldAtlas.openStage`)
+    const closeStage = this.atlas.world.openStage();
     // a skin the stage draws with the procedural tier bakes first (the game bakes skins when held)
     const waits: Promise<unknown>[] = [this.prebakeSkins(o.visuals)];
     let hd = false;
@@ -821,6 +860,7 @@ export class VisualsArtProvider implements ArtProvider {
         if (done) return;
         done = true;
         for (const l of leases) l.release();
+        closeStage();
       },
     };
   }
@@ -1206,10 +1246,19 @@ export class VisualsArtProvider implements ArtProvider {
     if (this.force !== null && this.force !== 'atlas') return null;
     this.decoProps ??= {
       has: (id) => WORLD_DECORATIONS.includes(id),
-      get: (id) => this.atlas.world.get(decorationSheetSource(id)),
-      ensure: (id) => this.atlas.world.ensure(decorationSheetSource(id)),
+      get: (id) => this.atlas.world.get(this.decorationSource(id)),
+      ensure: (id) => this.atlas.world.ensure(this.decorationSource(id)),
     };
     return this.decoProps;
+  }
+
+  /**
+   * A decoration's prop sheet: its HD sheet where the world HD tier is on (`worldHd.ts`; a few KB more, drawn from the
+   * start, no 1x step), else the 1x sheet.
+   */
+  private decorationSource(id: string): string {
+    const s = decorationSheetSource(id);
+    return (this.atlas.world.hd && worldHdSource(s)) || s;
   }
 
   private decoProps: DecorationProps | null = null;
