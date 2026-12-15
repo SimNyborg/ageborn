@@ -25,6 +25,11 @@ from ageborn_art import kit_future as KF
 from ageborn_art import kit_medieval as K
 from ageborn_art.geometry import Geo
 
+from ageborn_art import look
+
+from world import kit_wa as KW
+from world import kit_wd as KD
+from world import look_world as LW
 from world.common import TURRET_YAW, cyl, pennant, turret_module
 
 CHARCOAL = "#23262E"
@@ -84,57 +89,113 @@ def steam(rig, joint, at, size=1.0, name="steam"):
     rig.part(name, g, STEAM, finish="dust", outline=0.6)
 
 
+# -- world wave D: the hover plinth at the detail standard ---------------------------------------
+# `hover_pad`'s footprint and top (the team hex top at z 7-8, no wider: the mount frame keeps its size) a value step
+# below the head (wave B's S2-1): the charcoal hex foot, the hover gap a dark recess (it was a mint glow), the deck in
+# a shadow ceramic under a lit coping (its one bright edge), the team hex top with a team-dark inner hex (two tones,
+# team area kept), no running lights (decorative glow, T-R5), and the two-tone pennant on a gunmetal pole with a
+# steel finial (kit_wa).
+def hover_pad_wd(rig, r=15.0):
+    g = Geo()
+    cyl(g, (0, 0, 0), (0, 0, 3.0), r - 2.5, r - 3.5, bevel=0.8, segs=6, squash=(1.0, 0.8))
+    rig.part("mount", g, KD.CHAR)
+    g = Geo()
+    cyl(g, (0, 0, 2.6), (0, 0, 4.0), r - 3.2, bevel=0.2, segs=6, squash=(1.0, 0.8))
+    rig.part("mount", g, "#15181D", outline=0, highlight=False)
+    g = Geo()
+    cyl(g, (0, 0, 4.0), (0, 0, 6.6), r, r - 0.3, bevel=0.8, segs=6, squash=(1.0, 0.8))
+    rig.part("mount", g, KD.CER_SH[0])
+    g = Geo()
+    cyl(g, (0, 0, 6.2), (0, 0, 7.4), r - 0.3, r - 0.6, bevel=0.5, segs=6, squash=(1.0, 0.8))
+    rig.part("mount", g, KD.CER_LIT[0], outline=0.3)
+    g = Geo()
+    cyl(g, (0, 0, 7.0), (0, 0, 8.0), r - 1.8, bevel=0.3, segs=6, squash=(1.0, 0.8))
+    rig.part("mount", g, team=True, outline=0.4)
+    g = Geo()
+    cyl(g, (0, 0, 7.7), (0, 0, 8.3), r - 5.0, r - 5.4, bevel=0.2, segs=6, squash=(1.0, 0.8))
+    look.team_part(rig, "mount", g, outline=0)
+    KW.pennant(rig, "mount", -r + 2.5, 5, 7, h=28, length=14.0, width=8.0, pole=KD.GUNMETAL, finial=KD.STEEL_LT,
+               tie="pole")
+
+
 # -- Pulse Laser ----------------------------------------------------------------------------------
 PL_MUZ = (25.0, 0.0, 21.0)
 
 
+# World wave D (the detail standard; opted in below with look_world): the hover plinth a value step below the head
+# (hover_pad_wd); the pod in a ceramic white held under 0.86 so its lit top and core shadow show, with a charcoal
+# spine over its crown (dark on light: a new shape that reads at game scale) and the team side panel in two tones
+# (a team-dark frame round it, the pale hex); the visor dark glass with the sky on its upper half, the mint eye the
+# head's one light; the neck's glow ring a charcoal collar; the status light a small mint lamp; the barrel gunmetal
+# with ceramic fins, the coils anodized magenta (cel-shaded: they glow only on the shot, `heat`), a bright steel lip
+# round a violet glass lens at the mouth (the business end reads at game scale); a dark heat sink on the pod's back.
+PL_WHITE = "#DADDE1"
+PL_COIL = "#8E3C74"          # anodized magenta (hue 322: outside the team bands)
+PL_LENS = "#5E3A66"          # the lens: a violet glass (cel-shaded; the shot's charge is the overlay's)
+PL_KINDS = {PL_WHITE: "ceramic", KD.GUNMETAL: "iron", KD.CHAR_LT: "iron", KD.STEEL_LT: "iron", PL_COIL: "iron",
+            KD.GLASS_DK: "glass", KD.GLASS_SKY: "glass", PL_LENS: "glass", "team": "polymer"}
+
+
 def pulse_build(rig):
-    hover_pad(rig)
+    hover_pad_wd(rig)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 14), 4.6, 3.6, bevel=0.5)
-    rig.part("mount", g, TRIM, finish="metal", outline=0.5)
+    rig.part("mount", g, KD.GUNMETAL, finish="metal", outline=0.5)
     g = Geo()
-    cyl(g, (0, 0, 12.6), (0, 0, 13.8), 5.2, bevel=0.2, segs=16)
-    rig.part("mount", g, glow=MINT, outline=0.4, outline_hex=CHARCOAL)
-    # the pod: white dome, a team side panel with the hex, a dark visor patch with one mint eye
+    cyl(g, (0, 0, 12.4), (0, 0, 14.0), 5.4, 5.0, bevel=0.3, segs=16)
+    rig.part("mount", g, KD.CHAR, outline=0.4)
+    # the pod: ceramic, a team side panel framed in team-dark with the pale hex, a dark glass visor with one mint eye
     pod = Geo().blob((0, 0, 20), (11, 9, 7.4), p=2.4, taper=(1.0, 0.8))
-    panel = Geo().blob((-2.4, -7.2, 21), (6.2, 1.8, 3.8), p=2.4)
+    frame = Geo().blob((-2.4, -6.9, 21), (7.2, 1.7, 4.7), p=2.6)
+    panel = Geo().blob((-2.4, -7.3, 21), (5.9, 1.8, 3.5), p=2.4)
     pf = FC.Face(rig, "head", [panel], yaw_deg=TURRET_YAW)
-    g = KF.hexmark(pf, Geo(), K.scr(pf, (-2.4, -8.9, 21.0)), s=0.62, w=1.1, dot=False)
-    rig.part("head", g, KF.HEX_PALE, highlight=False, outline=0)
-    rig.part("head", panel, team=True, outline=0.4)
+    g = KF.hexmark(pf, Geo(), K.scr(pf, (-2.4, -8.9, 21.0)), s=0.66, w=1.2, dot=True)
+    rig.part("head", g, KD.HEX_PALE, highlight=False, outline=0)
+    rig.part("head", panel, team=True, outline=0)
+    look.team_part(rig, "head", frame, outline=0.4)
     visor = Geo().blob((6.4, -3.2, 23.4), (4.2, 5.6, 3.0), p=3.0)
-    KF.visor_face(rig, "head", [visor], (7.0, 23.6), eye_dx=(0.0,), eye_rx=1.6, eye_rz=2.1, yaw_deg=TURRET_YAW)
-    rig.part("head", visor, VISOR, finish="gloss", outline=0.4, outline_hex=CHARCOAL)
-    rig.part("head", pod, WHITE, finish="gloss", outline_hex=TRIM)
+    sky = Geo().blob((6.6, -3.4, 24.8), (3.9, 5.4, 1.5), p=3.0)
+    KF.visor_face(rig, "head", [visor, sky], (7.0, 23.6), eye_dx=(0.0,), eye_rx=1.6, eye_rz=2.1, yaw_deg=TURRET_YAW)
+    rig.part("head", visor, KD.GLASS_DK, finish="gloss", outline=0.4, outline_hex=KD.CHAR)
+    rig.part("head", sky, KD.GLASS_SKY, finish="gloss", outline=0)
+    rig.part("head", pod, PL_WHITE, finish="gloss")
+    g = Geo().blob((-1.6, 0, 26.6), (8.6, 2.2, 1.5), p=3.0)            # the charcoal spine over the crown
+    rig.part("head", g, KD.CHAR_LT, outline=0.4)
+    g = Geo()                                                            # the heat sink on the pod's back
+    for k in range(3):
+        g.blob((-11.0, 0, 17.0 + k * 2.6), (1.4, 5.0, 0.8), p=3.0)
+    rig.part("head", g, KD.CHAR, outline=0.3)
     g = Geo().capsule((-6.0, 3.0, 26.0), (-8.0, 3.0, 32.0), 0.7)
-    rig.part("head", g, CHAR_LT, outline=0.4)
+    rig.part("head", g, KD.CHAR_LT, outline=0.4)
     rig.joint("status", "head", (-8.1, 3.0, 32.6))
-    g = Geo().sphere((-8.1, 3.0, 32.6), 1.3, cuts=2)
-    rig.part("status", g, glow=MAGENTA, outline=0.4, outline_hex=MAGENTA)
-    # the barrel: charcoal with white cooling fins, two magenta coil rings, an iris lens at the mouth
+    g = Geo()
+    cyl(g, (-8.1, 3.0, 31.4), (-8.1, 3.0, 32.8), 1.6, 1.4, bevel=0.3, segs=12)
+    rig.part("status", g, KD.CHAR, outline=0.3)
+    g = Geo().sphere((-8.1, 3.0, 33.2), 1.1, cuts=2)
+    rig.part("status", g, glow=KD.MINT_LAMP, outline=0)
+    # the barrel: gunmetal with ceramic fins, two anodized coils, a steel lip round a violet glass lens
     rig.joint("gun", "head", (0, 0, 21))
     g = Geo()
     cyl(g, (4, 0, 21), (22, 0, 21), 3.0, 2.4, bevel=0.4, segs=16)
-    rig.part("gun", g, CHAR_LT, finish="metal", outline=0.5)
+    rig.part("gun", g, KD.GUNMETAL, finish="metal", outline=0.5)
     g = Geo()
     for x in (7.0, 9.4):
         cyl(g, (x, 0, 21), (x + 1.0, 0, 21), 4.4, bevel=0.2, segs=16)
-    rig.part("gun", g, WHITE, finish="gloss", outline=0.4, outline_hex=TRIM)
+    rig.part("gun", g, PL_WHITE, finish="gloss", outline=0.4, outline_hex=TRIM)
     g = Geo()
     for x in (13, 17):
         cyl(g, (x, 0, 21), (x + 1.2, 0, 21), 3.5, bevel=0.2, segs=16)
-    rig.part("gun", g, glow=MAGENTA, outline=0)
+    rig.part("gun", g, PL_COIL, finish="metal", outline=0.3)
     rig.joint("heat", "gun", (15, 0, 21), hidden=True)
     g = Geo()
     for x in (13, 17):
         cyl(g, (x - 0.3, 0, 21), (x + 1.5, 0, 21), 4.3, bevel=0.2, segs=16)
     rig.part("heat", g, glow=MAGENTA_CORE, outline=0.5, outline_hex=MAGENTA)
     g = Geo().lathe([(2.2, 0), (4.4, 0.2), (4.6, 2.4), (2.6, 2.6)], (21.4, 0, 21), (24.4, 0, 21), segs=18)
-    rig.part("gun", g, WHITE, finish="gloss", outline=0.4, outline_hex=TRIM)
+    rig.part("gun", g, KD.STEEL_LT, finish="metal", outline=0.4)
     rig.joint("iris", "gun", (24.0, 0, 21))
     g = Geo().sphere((24.0, -0.4, 21), 2.4, cuts=3)
-    rig.part("iris", g, glow=MAGENTA_CORE, outline=0.5, outline_hex=MAGENTA)
+    rig.part("iris", g, PL_LENS, finish="gloss", outline=0.5)
     glow_flash(rig, "gun", PL_MUZ, MAGENTA, MAGENTA_CORE, 1.1)
     steam(rig, "gun", (12.0, 0, 26.0), 0.8, name="vent")
 
@@ -166,21 +227,37 @@ PL_OVERLAYS = {"fire": {
 
 
 # -- Arc Coil ----------------------------------------------------------------------------------------
+# World wave D (the detail standard; opted in below): the hover plinth a value step below the head; the three
+# rings as ceramic insulators, the middle one in team with a team-dark rim (the coil carried 11% team: now more),
+# their mint running lights dark insulator studs (they still show the spin); the big mint orb is a capacitor
+# terminal of polished steel with a charcoal equator and a small mint core window (the coil's one light: the glow
+# that was a 9 lu ball is 3 lu); the rings' heat glow (`hot`) and the arcs stay the shot's events.
+AC_CER = "#D3D6DA"
+AC_KINDS = {AC_CER: "ceramic", KD.CHAR_LT: "iron", KD.CHAR: "polymer", KD.STEEL_LT: "iron", KD.GUNMETAL: "iron",
+            "team": "polymer"}
+
+
 def arc_build(rig):
-    hover_pad(rig, 14)
+    hover_pad_wd(rig, 14)
     g = Geo()
     cyl(g, (0, 0, 7), (0, 0, 34), 4.2, 3.0, bevel=0.5, segs=16)
-    rig.part("mount", g, CHAR_LT, finish="metal")
+    rig.part("mount", g, KD.GUNMETAL, finish="metal")
     for i, (z, r) in enumerate(((12, 9.4), (19, 8.4), (26, 7.4))):
         rig.joint(f"ring{i}", "head", (0, 0, z))
         g = Geo()
         cyl(g, (0, 0, z - 1.5), (0, 0, z + 1.5), r, bevel=0.6, segs=20)
-        rig.part(f"ring{i}", g, WHITE if i != 1 else TRIM, finish="gloss", outline=0.5, outline_hex=TRIM)
+        if i == 1:
+            rig.part(f"ring{i}", g, team=True, outline=0.4)
+            g = Geo()
+            cyl(g, (0, 0, z - 1.7), (0, 0, z - 0.7), r + 0.25, bevel=0.3, segs=20)
+            look.team_part(rig, f"ring{i}", g, outline=0)
+        else:
+            rig.part(f"ring{i}", g, AC_CER, finish="gloss", outline=0.5, outline_hex=TRIM)
         g = Geo()
         for k in range(3):
             a = math.radians(120 * k)
-            g.blob(((r + 0.2) * math.cos(a), (r + 0.2) * math.sin(a), z), (1.4, 1.4, 1.0), p=2.4)
-        rig.part(f"ring{i}", g, glow=MINT_CORE, outline=0.4, outline_hex=MINT)
+            g.blob(((r + 0.2) * math.cos(a), (r + 0.2) * math.sin(a), z), (1.4, 1.4, 1.2), p=2.4)
+        rig.part(f"ring{i}", g, KD.CHAR, outline=0.3)
         rig.joint(f"hot{i}", f"ring{i}", (0, 0, z), hidden=True)
         g = Geo()
         cyl(g, (0, 0, z - 0.8), (0, 0, z + 0.8), r + 1.2, bevel=0.2, segs=20)
@@ -188,13 +265,17 @@ def arc_build(rig):
     g = Geo()
     cyl(g, (0, 0, 15.4), (0, 0, 16.6), 8.9, bevel=0.2, segs=20)
     rig.part("mount", g, team=True, outline=0.3)
-    # the orb on top (no aim): a mint shell, a pale core, a glossy highlight and arcs
+    # the capacitor terminal (no aim): polished steel, a charcoal equator band, a small mint core window
     g = Geo().sphere((0, 0, 41), 8.8, cuts=4)
-    rig.part("head", g, glow=MINT, outline=0.8, outline_hex="#1E8A66")
-    g = Geo().sphere((0.6, -3.0, 40.4), 5.4, cuts=3)
-    rig.part("head", g, glow=MINT_CORE, outline=0)
-    g = Geo().blob((-2.6, -7.0, 44.0), (2.2, 0.8, 1.6), p=2.2)
-    rig.part("head", g, glow="#FFFFFF", outline=0)
+    rig.part("head", g, KD.STEEL_LT, finish="metal", outline=0.6)
+    g = Geo()
+    cyl(g, (0, 0, 39.4), (0, 0, 42.2), 9.05, bevel=0.5, segs=24)
+    rig.part("head", g, KD.CHAR, outline=0.4)
+    g = Geo()
+    cyl(g, (0, 0, 32.4), (0, 0, 34.6), 4.4, 5.6, bevel=0.4, segs=16)
+    rig.part("head", g, KD.CHAR_LT, outline=0.3)
+    g = Geo().blob((0.4, -8.6, 40.8), (2.4, 1.0, 1.6), p=2.4)
+    rig.part("head", g, glow=MINT_CORE, outline=0.4, outline_hex="#1E8A66")
     for i in range(3):
         rig.joint(f"spark{i}", "head", (0, 0, 40), hidden=True)
         a = math.radians(30 + i * 120)
@@ -501,3 +582,8 @@ TURRETS += [
     turret_module("tractor_beam", "Tractor Beam", "future", 44, CANVAS, FEET, (0, 30), TB_MUZ, tractor_build,
                   tractor_idle, tractor_fire, aim=(-35, 25), fire_kind="beam", idle_frames=6, overlays=TB_OVERLAYS),
 ]
+
+# world wave D: the items brought to the detail standard (look_world.opt_in; the others render as before). The
+# finish highlight at most 1.6 on the team-heavy heads (COMMON lesson 1)
+LW.opt_in(TURRETS[0], PL_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
+LW.opt_in(TURRETS[1], AC_KINDS, highlight=1.5, shade=KW.SHADE_WORLD)
