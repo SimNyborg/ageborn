@@ -40,6 +40,10 @@ Brief: `docs/signatures/art-1.md`. Worktree `S/wt-sig-art` (branch `sig-art`, fr
 - 2026-12-15 09:10 UTC: resumed. On the orchestrator's instruction the shared changes (pose registration, the Legion's
   pipeline rows, the portrait hook) go into a WIP backup with the Legion's sheets; they were consistent (generator
   check, the pose, sheet and pixel tests, timing all green).
+- 09:25 UTC: WIP backup 76f574b merged into main-ipy06f (1323434); it broke `tests/integrity/aimData.test.ts` (the
+  Legion's sheet has no live content unit). Fixed in 722912f: the test finds a held-back unit in its signature drop's
+  content. Then the Legion's attack C reworked (the stab now goes over the rim) and re-rendered; the full gate green;
+  **the Legion milestone** (this commit): model, clips, card still, evidence and scores below. The brief is done.
 
 ## Survey (2026-12-08)
 
@@ -127,8 +131,9 @@ beside the live Bronze infantry, with the same four open for comparison.
 3. Members at the same sim x (the army's three-wide front stands side by side) would draw on top of each other:
    the gather alone cannot spread them. A closed squad needs about 10 lu between its members' drawn x.
 
-**Evidence** (`S/sig-art/evidence/`): `legion_spike3.png` (game scale x2 blue/orange, silhouette, the open squad, 32
-px strip, the Bronze infantry at 32 px, the numbers), `legion_spike3_variants.png` (the staging variants),
+**Evidence** (`S/sig-art/evidence/`): `legion_spike4.png` and `legion_spike4_variants.png` re-check the shell from
+the installed sheet (team share 26.1%, colour rule 4.07%); `legion_spike3.png` (game scale x2 blue/orange, silhouette,
+the open squad, 32 px strip, the Bronze infantry at 32 px, the numbers), `legion_spike3_variants.png` (the staging variants),
 `legion_spike3_phone.png` and `legion_spike3_phone_css.png` (the phone capture at device and CSS size),
 `legion_spike3_phone_css_x3.png` (a 3x crop); earlier rounds `legion_spike1.png` (failed: the roof hid behind the
 helmets) and `legion_spike2.png`.
@@ -148,8 +153,8 @@ the hem.
 | idle | peeks over the rim, taps the gladius on the boss | 6 | 153 154 153 153 154 153 |
 | walk | a march at 81.25 lu/s (the jog gait), the scutum on the near forearm swinging a frame late, the gladius low | 8 | the gait's |
 | attack A | boss punch (burst at the boss, dust), the gladius cocked back over the shoulder, a level thrust past the rim | 11 | SMALL_MELEE |
-| attack B | low stab: crouched behind the scutum, stabs under the rim | (extras) | A's timing |
-| attack C | step and stab: steps in, the scutum high, stabs over the rim | (extras) | A's timing |
+| attack B | low stab: crouched deep behind the scutum, the gladius drawn back at the hip, a lunge with the blade driven under the rim | (extras) | A's timing |
+| attack C | step and stab: up on his toes behind the raised scutum with the gladius cocked over the helmet, then a step in, the scutum dropped to the chest and the blade driven down over its rim at the foe's chest | (extras) | A's timing |
 | hit | armoured: ducks behind the scutum, the galea clanks | 5 | HIT_MS |
 | die | kneels, falls forward onto the scutum, the galea rolls away | 8 | DIE_MS |
 | `hold_<role>` | the closed idle: grip shifts, a breath, the front member's helmet peeks over the rim | 3 a role | 220 200 220 200 180 180 |
@@ -165,6 +170,43 @@ The crest folds flat as a legionary ducks into the shell (the lock's dip), is hi
 brushes never cover the roof) and springs back half up, then nearly full, as the shell breaks: no pop at either end.
 The view's other clip names match SIG-VIEW's (`hold_`, `walk_`, `lock_`, `break_<role>`); the `glance_<role>` shudders
 are there for a view that wants the shield to move under its glance effect (SIG-VIEW plays an effect today).
+
+**The install** (`bronze/legion`, core and extras sheets, HD and 1x; `public/art/portraits/legion.png` and
+`legion_team.png`; its damage entry in `public/art/damage/bronze.json`; registered as `unit.legion` with its 15 pose
+clips in the generated summary): every check passes. Colour rule worst 2.57% (`walk_side_05`), team fill min 19.7%
+(`walk_front_02`, mean 27.6%), no clipped frame, planted drift 0.05 lu; game-scale idle metrics flat 0.115, micro 4.71,
+edge 0.595, highlight 0.103 (a hair over the audit's 0.06-0.10 guide: the polished steel galea; `LOOK_HIGHLIGHT` 0.8);
+sheets 127 KB + 350 KB HD core, 151 KB + 446 KB HD extras. `check_timing.mjs` green, tests/integrity and
+src/visuals/test green.
+
+**Kept out of the live game until the switch-on** (checked as the orchestrator asked). The game's art provider runs
+with `unitSheets: 'match'` (`src/app/services.ts`, the only production provider): unit sheets load only for the units
+of a battle's decks (`holdArt`), card stills only for cards on screen, and the memory governor (`sheetBudget.ts`, the
+600 MB e2e budget) plans only the sheets a battle holds. The Legion is in no live deck, so none of its sheets or stills
+is ever requested; only dev pages and the gallery (`unitSheets: 'all'`) load it. Two small things do reach live
+players, both measured: the Legion's row in the generated manifest (`unitSheets.gen.ts`, 1.4 KB raw, 0.36 KB gzip of
+the JS bundle) and its entry in the Bronze damage bundle (15.6 KB raw, 4.0 KB gzip, fetched in the background on a
+Bronze match's first use; `bronze.json` is 51.6 KB gzip now against 46.8 KB at abbe8b5, the W1 pose rows the rest).
+No byte-budget test covers either file; DESIGN's "about 35 KB gzip per age" for a damage bundle was already passed by
+Bronze before this job. If the 4 KB should wait for drop 1 too, the Legion's entry can move to a drop-1 bundle the
+view loads only when drop 1 is on (a WP4/VIEW change, not made here).
+
+**Scores** (rubric 1-5; a new card, so no before): SS 3.8 (scutum rim, boss and emblem, galea with cheek guards and
+crest, banded lorica, studded apron, gladius), MAT 3.6 (steel, bronze, wine cloth, leather, the team face), SHD 3.7
+(cel shading, the steel's highlight a touch strong), OUT 3.8, READ 4.0 (the rectangle of the scutum at 32 px; the shell
+at phone size), MOT 3.8 (the march, three distinct attacks, the lock's dip, slam and settle, the crest's fold, the
+glance and the break): mean 3.78. Evidence: strips `evidence/strips/legion_core.png`, `legion_variants.png`,
+`legion_lock_hold.png`, `legion_walk.png`, `legion_break_glance.png`; the formation board `evidence/legion_board.png`
+(spec `legion.json`: the open march, lock, hold, covered shuffle, glance, break, the attacks against a Hoplite, hit
+and die, at game scale x2); the card still `public/art/portraits/legion.png`.
+
+**The AI-tells check** (item 55, merged today; `art/blender/README.md`): seen at game scale beside its Bronze
+neighbours (the 32 px strip with the Hoplite, Shield Bearer and Phalangite; the phone capture with the live Bronze
+infantry). The materials read in greyscale at game scale (`evidence/legion_greyscale.png`: steel light, scutum face
+dark under a light emblem, tunic darker, skin between). The face differs from its age's: clean-shaven under big cheek
+guards where the Greeks are bearded. The gladius grip is closed in the hand; the scutum's grip sits behind it. The
+emblem is the Roman wings and thunderbolts, no lettering or invented glyphs; no glow. The steel dome shows the style's
+cel steps and one highlight, no quantisation banding at HD (`evidence/legion_helmet_hd_x3.png`).
 
 ## Work log
 
