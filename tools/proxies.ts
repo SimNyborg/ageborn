@@ -184,10 +184,10 @@ export interface Strategy {
   /** Trains a card with a formation role twice in a row, so the pair can link (A18.17.5; `formation_ball`). */
   pairs?: boolean;
   /**
-   * Saves for a picked unit it cannot afford yet: the pick stays its next one until trained (the Balanced script
-   * re-rolls every decision, so a 150-200 gold card is rarely picked with the gold in hand). A threat at the gate
-   * or a new age drops the saved pick. The drop-1 proxies built around a dear card use it (the Legion, the
-   * chargers, the siege range Epic).
+   * Saves for a picked unit it cannot afford yet: the pick stays its next one until trained, and no research is
+   * bought meanwhile (the Balanced script re-rolls every decision and researches first, so a 150-200 gold card is
+   * rarely picked with the gold in hand). A threat at the gate or a new age drops the saved pick. The drop-1
+   * proxies built around a dear card use it (the Legion, the chargers, the siege range Epic).
    */
   savePick?: boolean;
   /** Power: `value` casts on a clump, `full` casts on auto-aim as soon as the ring is full. */
@@ -841,9 +841,10 @@ export class ScriptedPlayer implements BotController {
   readonly baits = { started: 0, drewCast: 0 };
   /** `pairs`: the tray slot whose second unit of a pair is still to train (null when none). */
   private pairSlot: number | null = null;
-  /** `savePick`: the tray slot saved for, and the age it was picked in (null when none). */
+  /** `savePick`: the tray slot saved for (null when none). */
   private savedSlot: number | null = null;
-  private savedAge = -1;
+  /** The age whose tray `pairSlot` and `savedSlot` point into. */
+  private trayAge = -1;
 
   constructor(
     readonly strategy: Strategy,
@@ -938,10 +939,19 @@ export class ScriptedPlayer implements BotController {
     // strategy's list. An income-first player buys nothing else until it has them, and trains only when
     // the base is threatened.
     let greedy = false;
+    // A new age drops a pair in progress and a saved pick (the tray changed); a threat drops the saved pick.
+    if (me.ageIndex !== this.trayAge) {
+      this.pairSlot = null;
+      this.savedSlot = null;
+      this.trayAge = me.ageIndex;
+    }
+    if (threat) this.savedSlot = null;
     const wantIncome = me.treasury < st.income;
     const income = wantIncome ? nextIncomePick(this.content, me.research) : null;
     const listed = !wantIncome || !st.incomeFirst ? this.nextListed(me.research, obs.tick) : null;
-    const pick = income ?? listed;
+    // `savePick`: no research while saving for a picked unit (the gold is committed to it).
+    const committed = st.savePick === true && this.savedSlot !== null;
+    const pick = committed ? null : (income ?? listed);
     if (pick) {
       const cost = researchCost(this.content, pick);
       if (gold >= cost + (income ? 0 : st.reserve) + keep) {
@@ -1031,8 +1041,6 @@ export class ScriptedPlayer implements BotController {
         queued += 1;
       }
     }
-    // `savePick`: a threat or a new age drops the saved pick.
-    if (threat || this.savedAge !== me.ageIndex) this.savedSlot = null;
     for (let i = 0; i < 4 && queued < econ.queueMax && i < room; i += 1) {
       // `pairs`: the second of a pair first (A18.17.5: two linked members form a formation); then a saved pick.
       const pair = st.pairs === true && this.pairSlot !== null && me.tray[this.pairSlot] ? this.pairSlot : null;
@@ -1042,10 +1050,7 @@ export class ScriptedPlayer implements BotController {
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
       if (gold < cost + (threat ? 0 : st.reserve + keep) + saving) {
-        if (st.savePick === true && !threat) {
-          this.savedSlot = slot;
-          this.savedAge = me.ageIndex;
-        }
+        if (st.savePick === true && !threat) this.savedSlot = slot;
         break;
       }
       out.push({ t: 'train', side, slot: slot as 0 | 1 | 2 | 3 | 4 | 5 });

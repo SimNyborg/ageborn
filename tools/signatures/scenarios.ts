@@ -13,9 +13,11 @@
  * - `raider` (a raider against a blocker): the threat raids from p 700 on Charge; the counter holds its gate at the
  *   flag (380). Pass: the raid's base damage with the counter defending is at most 25% of the same raid on an empty
  *   lane (the counter stops at least three quarters of it).
- * - `cover` (cover against arcs): the threat stands as a wall with shooters behind it (2 of the card, 2 of the age's
- *   straight Ranged Common, Hold at 480); the counter attacks with the wall's gold. Pass: the counter scores ≥ 60.
- *   A lone support counter gets an uncounted escort of two Infantry Commons (the wall gets the same).
+ * - `cover` (cover against arcs): the threat is a wall with shooters behind it (3 of the card, 3 of the age's
+ *   straight Ranged Common) behind a screen of 3 Infantry Commons; the counter attacks with the wall's gold behind
+ *   the same screen; both sides on Charge (a held wall's shooters stand out of range behind the flag, so any shooter
+ *   beats it: probe 2026-12-15). Counted: the wall and the counter. Pass: the counter scores ≥ 60. A straight shooter
+ *   of the same gold is played as the control (it should lose: the wall holds against straight shots).
  * - `artillery` (artillery against a leap): the threat (siege range or Long range) stands behind a screen of two
  *   Infantry Commons (Hold at 520); the counter attacks behind the same screen. Counted: the threat and the counter.
  *   Pass: the counter scores ≥ 60.
@@ -35,7 +37,7 @@ import { createSim } from '../../src/sim';
 import { devSpawn, simCtx } from '../../src/sim/debug';
 import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
 import { isLongRange } from '../proxies';
-import { hasCover, isAimed, isMomentum, isRaider, isSiegeRange, isSupport, isTestudo } from './roles';
+import { hasCover, isAimed, isMomentum, isRaider, isSiegeRange, isTestudo } from './roles';
 import { contentVariant } from './variants';
 
 /** Seeds per scenario (the sim's jitter and target choice vary by seed; the result is their mean). */
@@ -286,22 +288,23 @@ function raider(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number)
 
 function cover(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
   const shooter = ageCommon(content, x.age, 'ranged');
-  const gold = 2 * x.cost + 2 * shooter.cost;
-  const nc = countFor(c, gold);
-  const escort = isSupport(c) ? ageCommon(content, c.age, 'infantry') : null;
+  const screen = ageCommon(content, x.age, 'infantry');
+  const gold = 3 * x.cost + 3 * shooter.cost;
   const setup = (attacker: UnitDef, n: number) => (seed: number): LaneSetup => ({
     groups: [
-      [{ card: attacker.id, count: n, p: 520 }, ...(escort ? [{ card: escort.id, count: 2, p: 560 }] : [])],
-      [{ card: x.id, count: 2, p: 480 }, { card: shooter.id, count: 2, p: 440 }, ...(escort ? [{ card: escort.id, count: 2, p: 500 }] : [])],
+      [{ card: attacker.id, count: n, p: 500 }, { card: screen.id, count: 3, p: 560 }],
+      [{ card: x.id, count: 3, p: 500 }, { card: shooter.id, count: 3, p: 460 }, { card: screen.id, count: 3, p: 540 }],
     ],
-    hold: [null, 480],
+    hold: [null, null],
     counted: [[0], [0, 1]],
-    seconds: 60,
+    seconds: 90,
     seed,
   });
-  const score = counterScore(seeded(content, seeds, setup(c, nc)), 0);
+  const nc = countFor(c, gold);
+  const runs = seeded(content, seeds, setup(c, nc));
   const control = counterScore(seeded(content, seeds, setup(shooter, countFor(shooter, gold))), 0);
-  return judged('cover', x, c, score, seeds, `${nc} × ${c.id} vs a wall of 2 × ${x.id} with 2 × ${shooter.id} behind (${gold} gold)${escort ? `, escorts of 2 × ${escort.id}` : ''}; a straight shooter (${shooter.id}) of the same gold scores ${pctOf(control)}`);
+  const glanced = runs.reduce((a, r) => a + r.glanced, 0);
+  return judged('cover', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs a wall of 3 × ${x.id} with 3 × ${shooter.id} behind (${gold} gold), both behind 3 × ${screen.id}; ${glanced} glances; a straight shooter (${shooter.id}) of the same gold scores ${pctOf(control)}`);
 }
 
 function artillery(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {

@@ -2668,3 +2668,32 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - A stun or knockback that spoils the aim breaks the reticle at once.
 - **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
   with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
+
+## Signatures drop 1 (SIG-GATES): the tools, proxies, scenarios and gate table (2026-12-15)
+
+- **The switch in the tools.** `sim-cli --signatures <n>` sets `AGEBORN_SIGNATURES` before any content loads, so the
+  main thread and every worker play `contentFor({ signatures: n })`; `--patch` applies on top. A drop run's report
+  names its drop and content hash and writes to `reports/sig<n>/` unless `--out`. Without the flag the tools play the
+  live content itself (the tools suite proves the output unchanged).
+- **Roles from fields.** The G5 proxies, the scenarios and the gates find raiders, Cover, Momentum, Hardened, the
+  testudo, siege range, leapers and the breakers from the content's fields (`tools/signatures/roles.ts`), never ids.
+- **`savePick`** (an opt-in proxy habit): a picked unit the proxy cannot afford stays its next pick, with no research
+  meanwhile, until trained (a threat or a new age drops it). The Balanced script re-rolls every 0.5 s and researches
+  first, so the Legion, the chargers and the siege Epic were almost never trained (smoke probe, 18 Short Wars).
+  Used by `formation_ball`, `siege_turtle`, `legion_screen` and `legion_push`; the older proxies are unchanged.
+- **`siege_turtle` keeps 2 turrets**, not 4: with 4 the mounts eat the gold and the Epic never comes; the design's
+  set-up is "siege range, Cover, Hold". **`mono_momentum` plays Charge** like every mono row; "Hold, then Charge" is
+  `formation_ball` (held at 640 to the pop cap, members trained in pairs).
+- **G4's method** (row and column, the pair left out, Pearson) reproduces the 46 live pairs at ≥ 0.95 of
+  `item51-signatures.md`, so the drop's G4 reads the same way.
+- **The G2 cover scenario fights screened, on Charge.** A held wall's shooters stand out of range behind the flag, so
+  any shooter beat it (81-86%); with both sides behind a screen of Infantry Commons, arcs beat the wall (Atlatl 76%,
+  Cretan 82%) and straight shots lose to it (Pebbler 21%, Javelineer 16%).
+- **G6** measures each formation per member card with the formation on and off on paired seeds in one run (a job may
+  name a content variant: `links.off.<kind>`, `testudo.off`). A member in the baseline plays a swap-out row (the
+  baseline against the baseline with the card swapped for the first same-group card without the role), since it has
+  no A2.14 card row. The Legion's `formation.off` removes the testudo ability (plain infantry): "cover 0, no pace
+  change" would still close and stop attacking for nothing.
+- **The new-player raid report** stands a new player in with the Balanced script (baseline plan plus the age's raider)
+  against tiers II-IV playing the Generals' War Plans in turn, and on the War Path's Stone and Bronze levels (Normal,
+  without the level modifiers and boss bases).

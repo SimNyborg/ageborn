@@ -1,0 +1,157 @@
+/**
+ * The gate table (DESIGN A18.17.14; docs/signatures/gates-1.md tasks 5-6): the cards a drop changed, the reported rows'
+ * plans and shares, which gate each check belongs to, and the table built from the static gates and the drop's
+ * reports.
+ */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import type { Loadout } from '../../src/contracts';
+import { content as live, contentFor } from '../../src/content';
+import { buildReplay, createSim } from '../../src/sim';
+import { HeadlessMatch } from '../lib/driver';
+import type { MatchSummary, SideStats } from '../lib/metrics';
+import { baselinePlan, sideConfig } from '../lib/plans';
+import { createProxy } from '../proxies';
+import { timeReplay } from '../signatures/bench';
+import { changedCards } from '../signatures/cards';
+import { gateOf, readReports, runGates } from '../signatures/report';
+import { generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, warPathLevels } from '../signatures/rows';
+
+const drop1 = contentFor({ signatures: 1 });
+const tmp = mkdtempSync(path.join(tmpdir(), 'ageborn-gates-'));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+describe('the cards a drop changed (G1)', () => {
+  it('lists rule changes, new cards and summoners of changed summons, never presentation alone', () => {
+    const changed = changedCards(live, drop1, ['stone', 'bronze', 'medieval']);
+    const why = new Map(changed.map((c) => [c.card, c.why]));
+    expect(why.get('woolly_rhino')).toBe('rules');
+    expect(why.get('spear_hunter')).toBe('rules');
+    expect(why.get('legion')).toBe('new');
+    expect(why.get('kennel_master')).toBe('summon');
+    // the Pebbler only gains its signature (presentation): unchanged
+    expect(why.has('pebbler')).toBe(false);
+    expect(why.has('war_hound')).toBe(false);
+    expect(changedCards(live, live)).toEqual([]);
+  });
+});
+
+function side(o: Partial<SideStats> = {}): SideStats {
+  return {
+    evolveTicks: [],
+    ageUpTicks: {},
+    kills: { unit: 0, turret: 0, power: 0, lastStand: 0, ability: 0, decay: 0, other: 0 },
+    lost: 0,
+    trained: {},
+    spent: {},
+    damage: {},
+    baseDamage: 0,
+    powers: {},
+    rejected: {},
+    treasury: 0,
+    research: [],
+    researchGold: 0,
+    researchDone: 0,
+    goldEarned: 0,
+    stanceChanges: 0,
+    lastStandFired: false,
+    maxUnitsAlive: 0,
+    ...o,
+  };
+}
+
+const summary = (winner: 0 | 1 | null, sides: [SideStats, SideStats]): MatchSummary => ({ seed: 1, format: 'short', winner, reason: 'baseDestroyed', ticks: 1, finalBell: false, baseHpBp: [0, 0], hash: 0, sides, firstClashTick: null, contact: { samples: 0, middle: 0 } });
+
+describe('the reported rows (the raid report, G8\'s Heavy share)', () => {
+  it('build the new player\'s plan with the age\'s raider, and the Generals\' War Plans', () => {
+    const me = newPlayerPlan(drop1);
+    expect((me.stone as Loadout).units).toContain('torch_runner');
+    expect((me.bronze as Loadout).units).toContain('thracian_raider');
+    const kettle = generalPlan(drop1, 'kettle');
+    expect((kettle?.stone as Loadout).units).toContain('torch_runner');
+    expect(generalPlan(drop1, 'echo')).toBeNull();
+    const gs = plannedGenerals(drop1, 'short');
+    expect(gs).toContain('kettle');
+    expect(gs).not.toContain('grogg');
+    const levels = warPathLevels(drop1, ['stone', 'bronze']);
+    expect(levels.length).toBeGreaterThan(10);
+    expect(new Set(levels.map((l) => l.region))).toEqual(new Set(['stone', 'bronze']));
+    expect(levels.every((l) => l.tier >= 0 && l.tier <= 10)).toBe(true);
+  });
+
+  it('measure the raiders\' share of the loser\'s base damage and the winner\'s Heavy gold', () => {
+    const raid = summary(0, [side({ baseDamage: 1000, baseDamageBy: { torch_runner: 400, bonker: 600 } }), side()]);
+    expect(raidShare(drop1, raid)).toBeCloseTo(40, 9);
+    expect(raidShare(live, raid)).toBe(0);
+    expect(raidShare(drop1, summary(null, [side(), side()]))).toBeNull();
+    const heavy = summary(1, [side(), side({ spent: { tuskback: 300, bonker: 100, rock_tosser: 150 } })]);
+    expect(heavyShare(drop1, heavy)).toBeCloseTo(75, 9);
+  });
+});
+
+describe('the gate of a check', () => {
+  const changed = new Set(['woolly_rhino']);
+  it('files card rows, proxies and the reported rows under their gates', () => {
+    expect(gateOf('balance', 'card.woolly_rhino', changed, 1, 'w1.stone')).toEqual({ gate: 'G1', info: false });
+    expect(gateOf('balance', 'card.woolly_rhino', changed, 1, 'w2.stone')).toEqual({ gate: 'G1', info: true });
+    expect(gateOf('balance', 'card.pebbler', changed, 1, 'w1.stone')).toEqual({ gate: 'G7', info: true });
+    expect(gateOf('balance', 'mirror.short.medianLength', changed, 1, null)).toEqual({ gate: 'G7', info: false });
+    expect(gateOf('exploits', 'exploit.raider_rush.short.winRate', changed, 1, null)).toEqual({ gate: 'G5', info: false });
+    expect(gateOf('exploits', 'exploit.cover_ball.short.bell', changed, 1, null)).toEqual({ gate: 'G5', info: false });
+    expect(gateOf('exploits', 'exploit.mono_heavy.short.winRate', changed, 1, null)).toEqual({ gate: 'G8', info: false });
+    expect(gateOf('exploits', 'exploit.lane.mono_heavy.w1.stone', changed, 1, null)).toEqual({ gate: 'G8', info: false });
+    expect(gateOf('exploits', 'exploit.xp_bank.short.winRate', changed, 1, null)).toEqual({ gate: 'G7', info: false });
+    expect(gateOf('formations', 'formation.wedge.tuskback', changed, 1, null)?.gate).toBe('G6');
+    expect(gateOf('bench', 'bench.fullwar.slowdown', changed, 1, null)?.gate).toBe('G9');
+    expect(gateOf('sigrows', 'raid.short.t2', changed, 1, null)).toEqual({ gate: 'RAID', info: true });
+    expect(gateOf('sigrows', 'item13.heavyShare.short', changed, 1, null)).toEqual({ gate: 'G8', info: true });
+    expect(gateOf('economy', 'x', changed, 1, null)).toBeNull();
+  });
+});
+
+describe('the gate table', () => {
+  it('reads the drop\'s reports at any depth (the newest wins) and adds the static gates', () => {
+    const dir = path.join(tmp, 'sig1');
+    mkdirSync(path.join(dir, 'exploits.short'), { recursive: true });
+    const check = (id: string, verdict: string) => ({ id, metric: id, target: 't', value: 'v', verdict });
+    const write = (file: string, createdAt: string, checks: unknown[]) =>
+      writeFileSync(path.join(dir, file), JSON.stringify({ tool: 'exploits', title: 'x', createdAt, durationMs: 1, params: { signatures: 1, contentHash: drop1.hash }, checks, notes: [], data: {} }));
+    write('exploits.short/exploits.json', '2026-12-15T10:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'fail'), check('exploit.xp_bank.short.winRate', 'pass')]);
+    write('exploits.json', '2026-12-15T11:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'pass')]);
+    expect(readReports(dir).map((r) => r.createdAt)).toEqual(['2026-12-15T11:00:00.000Z', '2026-12-15T10:00:00.000Z']);
+    const r = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false });
+    const g5 = r.data.rows.filter((x) => x.gate === 'G5');
+    expect(g5).toHaveLength(1);
+    expect(g5[0]?.verdict).toBe('pass');
+    expect(r.data.rows.find((x) => x.gate === 'G7')?.verdict).toBe('pass');
+    expect(r.data.rows.some((x) => x.gate === 'G2')).toBe(true);
+    expect(r.data.rows.some((x) => x.gate === 'G4')).toBe(true);
+    expect(r.data.rows.filter((x) => x.gate === 'SIG').map((x) => x.verdict)).toEqual(['pass', 'pass', 'pass']);
+    expect(r.data.rows.find((x) => x.gate === 'G10')?.verdict).toBe('pending');
+    // no card rows yet: the changed cards are pending, the baseline ones are the control
+    const g1 = r.data.rows.filter((x) => x.gate === 'G1');
+    expect(g1.find((x) => x.row.includes('woolly_rhino'))?.verdict).toBe('pending');
+    expect(g1.find((x) => x.row.includes('tuskback'))?.verdict).toBe('info');
+    expect(r.checks.map((c) => c.id)).toContain('gate.G5');
+    expect(r.params['signatures']).toBe(1);
+  });
+});
+
+describe('the bench (G9)', () => {
+  it('times replays of a recorded match on the content it was recorded on', () => {
+    const plan = baselinePlan(drop1);
+    const sim = createSim({ seed: 2, format: 'w1.stone', content: drop1, sides: [sideConfig(drop1, plan, { level: 7, label: 'a', isBot: false }), sideConfig(drop1, plan, { level: 7, label: 'b', isBot: false })] });
+    const m = new HeadlessMatch(sim, [
+      { side: 0, controller: createProxy('rush', drop1, 0, 2, 'w1.stone') },
+      { side: 1, controller: createProxy('cheap_spam', drop1, 1, 2, 'w1.stone') },
+    ]);
+    // a one-age window ends within minutes (its Final Bell at the latest); a replay needs an ended match
+    m.run();
+    expect(sim.state.outcome).not.toBeNull();
+    const t = timeReplay(buildReplay(sim), drop1, 2);
+    expect(t.ms).toHaveLength(2);
+    expect(t.ticks).toBe(sim.state.tick);
+  }, 60_000);
+});

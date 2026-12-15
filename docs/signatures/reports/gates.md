@@ -5,6 +5,11 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~10:38 UTC: **tasks 2-6 built and green** (commit below): the G5 proxies, the G2 scenarios, the static
+  gates, the match-gate tools (`formations`, `sigrows`, `bench`, `duels`) and the gate table (`gates`). Checks:
+  typecheck, lint on `tools/`, the whole tools suite and the integrity test (28 files, 273 tests; the 202 older
+  tests unchanged). SIM M2 (`sig` ec2a87c) and M3 (`sig-simb` 90c1b7b) are done on their branches; the smoke gates
+  run once they are merged and CONTENT has regenerated the drop-1 matrix (`S/sig-gates/smoke.sh`).
 - 2026-12-15 ~10:00 UTC: tasks 2-4 and the gate report's first cut written (WIP backup commit): the nine G5 proxies,
   the G2 scenarios, the static gates G2/G3/G4 and the signatures-per-age check, `sim-cli gates`. Typecheck and lint
   green on my paths; the static, integrity and scenario tests green; the proxy play-tests wait for the quiet lock
@@ -16,13 +21,18 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 | # | Task | State | Commit |
 |---|---|---|---|
 | 1 | `--signatures <n>` on `sim-cli` (balance, exploits, strength, forts, lbs, match); workers inherit `AGEBORN_SIGNATURES`; reports name the drop and content hash | done | c1b493b |
-| 2 | The G5 proxies in `tools/proxies.ts` (roles from content fields) and their gates in `tools/exploits.ts` | written, tests pending | WIP |
-| 3 | The G2 scenarios (`tools/signatures/scenarios.ts`) | written, tests green | WIP |
-| 4 | The static gates G2, G3, G4 (`tools/signatures/static.ts`) and the signatures-per-age check (`tests/integrity/signatures.test.ts`) | written, tests green | WIP |
-| 5 | The match gates: G1 batches, G6 (formations on/off, breakers, the Legion's `formation.off`), G7, G8, G9 bench, the new-player raid report | next | |
-| 6 | The gate report (`tools/signatures/report.ts`, `sim-cli gates`) | first cut | WIP |
+| 2 | The G5 proxies in `tools/proxies.ts` (roles from content fields) and their gates in `tools/exploits.ts` | done | see git log |
+| 3 | The G2 scenarios (`tools/signatures/scenarios.ts`) | done | see git log |
+| 4 | The static gates G2, G3, G4 (`tools/signatures/static.ts`) and the signatures-per-age check (`tests/integrity/signatures.test.ts`) | done | see git log |
+| 5 | The match gates: G1 batches (`balance --signatures 1 --card-format w1.<age>`), G6 (`formations`), G7 (the drop's balance mirror and exploits rows), G8 (`exploits` mono Heavy rows, `duels`, `sigrows`), G9 (`bench`), the new-player raid report (`sigrows`), the Legion's item 45 duels (`duels`) | tools done; smoke after the regeneration | see git log |
+| 6 | The gate report (`tools/signatures/report.ts`, `sim-cli gates`) | done | see git log |
 
 ## How to run the gates (smoke size, one age window per batch, through `S/bin/quiet.sh SIGG`)
+
+`S/sig-gates/smoke.sh [batch ...]` runs every batch below in order (resumable: a batch with a report is skipped
+unless `FORCE=1`), logs to `S/sig-gates/logs/smoke-<batch>.log` and rebuilds the gate table. Batches: `duels`,
+`g1.<age>`, `g5.short`, `g5.standard`, `g6.<age>`, `g7.mirror.<format>`, `g7.exploits.<format>`, `g7.lane`,
+`sigrows`, `bench`, and the reported `g1w2.<age>`. By hand:
 
 All commands from the worktree root; reports go to `reports/sig1/<batch>/` (`--out`), the gate table to
 `reports/sig1/gates.md`.
@@ -33,6 +43,11 @@ S/bin/quiet.sh SIGG 40 "G1 stone" npx tsx tools/sim-cli.ts balance --signatures 
   --cards <the changed Stone cards, from reports/sig1/gates.md> --no-mirror --no-scenarios --out reports/sig1/g1.w1.stone --no-gate
 # G5 and G7/G8's exploit rows: one format per batch
 S/bin/quiet.sh SIGG 40 "G5 short" npx tsx tools/sim-cli.ts exploits --signatures 1 --formats short --no-lane --out reports/sig1/exploits.short --no-gate
+# G6: the formations, one age per batch (per-card rows on and off, then the breaker scenarios)
+S/bin/quiet.sh SIGG 40 "G6 stone" npx tsx tools/sim-cli.ts formations --signatures 1 --ages stone --out reports/sig1/g6.stone --no-gate
+# The new-player raid report and G8's Heavy share; G9's bench (a measurement)
+S/bin/quiet.sh SIGG 40 "sigrows" npx tsx tools/sim-cli.ts sigrows --signatures 1 --out reports/sig1/sigrows --no-gate
+S/bin/quiet.sh SIGG 20 "G9 bench" npx tsx tools/sim-cli.ts bench --signatures 1 --out reports/sig1/bench --no-gate
 # G7: the mirror rows and the A2.14 scenarios (one format per batch; a baseline card as --cards plays no card rows)
 S/bin/quiet.sh SIGG 40 "G7 mirror short" npx tsx tools/sim-cli.ts balance --signatures 1 --cards bonker --formats short --out reports/sig1/mirror.short --no-gate
 # The gate table (static gates now, match gates from the reports)
@@ -76,6 +91,29 @@ straight shooters behind, same gold: ≥ 60), `artillery` (the counter against t
 screened: ≥ 60), `aim` (the counter starting on the aimer: ≥ 60; spoiled aims reported), `testudo` (both sides escorted
 by a screen and two shooters whose shots the shell stops: ≥ 60), `square` (drop 2: a `line` card with the Firing Line
 and the Square on, against a charger; judged only once the sim forms a Square).
+
+## First scenario readings (drop 1 content, SIM M1 only; 5 seeds each, 2026-12-15 ~10:00)
+
+Not gate numbers yet (M2's Raider, War Cry and siege checks and M3's testudo are not in the sim, and the matrix is
+stale), but they show the set-ups work and already name a few things for the lead:
+
+| Scenario | Counter vs card | Reading | Note |
+|---|---|---|---|
+| raider | Bonker vs Torch Runner | raid kept 0% | blocked; no run-past yet (Raider lands with M2) |
+| raider | Bolas Thrower vs Torch Runner | raid kept 43% | a slow alone does not stop a raid |
+| raider | Tragic Chorus vs Thracian Raider | raid kept 52% | as above |
+| cover (screened) | Atlatl vs a Hide Shield wall | 76% | a straight shooter (Pebbler) scores 21%: the wall holds against straight shots |
+| cover (screened) | Cretan Archer vs a Shield Bearer wall | 82% | the Javelineer scores 16% |
+| cover (screened) | Boulder Hurler vs a Hide Shield wall | 22% | **Shatter does not beat the wall**: the Anti-heavy's light-troop malus outweighs it |
+| artillery | Amazon Rider vs Scorpion | 79% | |
+| artillery | Sabertooth vs Atlatl | 56% | just short of 60 |
+| aim | Hoplite vs Belly Bowman (in contact) | 95% | **0 aims spoiled**: the Belly Bowman is braced (the Anti-heavy kit), so Shove cannot knock it back (A18.17.3: Brace resists 100%) |
+| testudo | War Elephant vs Legion | 72% | the shell never closes yet (M3) |
+| testudo | Scorpion vs Legion | 14% | as above |
+| square | Longbowman (line) vs Destrier Knight | not judged | no Square forms yet (M2) |
+
+For the lead: the Belly Bowman's named counter Hoplite works by beating it in melee, not by spoiling its aim, as
+long as the Bowman keeps Brace; and the Boulder Hurler as a named counter of the Hide Shield is weak in a fight.
 
 ## The static gates, as built
 

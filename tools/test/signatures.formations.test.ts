@@ -1,0 +1,127 @@
+/**
+ * Gate G6's tool (DESIGN A18.17.14; docs/signatures/gates-1.md task 5): the formations a drop switches on, their member
+ * rows (card rows and swap-out rows), the on/off jobs on paired seeds, the paired value, and the breaker scenarios
+ * chosen by fields.
+ */
+import { describe, expect, it } from 'vitest';
+import type { Loadout } from '../../src/contracts';
+import { content as live, contentFor } from '../../src/content';
+import type { JobResult } from '../lib/jobs';
+import type { MatchSummary, SideStats } from '../lib/metrics';
+import { activeFormations, breakerScenario, formationJobs, formationsDefaults, formationValue, memberOf, memberTests, offVariant } from '../signatures/formations';
+import { contentVariant } from '../signatures/variants';
+
+const drop1 = contentFor({ signatures: 1 });
+
+describe('the formations of a drop', () => {
+  it('are the drop\'s link formations and the testudo; the live content has none', () => {
+    expect(activeFormations(drop1)).toEqual(['shieldWall', 'phalanx', 'wedge', 'pack', 'testudo']);
+    expect(activeFormations(live)).toEqual([]);
+    expect(offVariant('wedge')).toBe('links.off.wedge');
+    expect(offVariant('testudo')).toBe('testudo.off');
+  });
+
+  it('switch off one at a time; the testudo off makes the Legion plain infantry', () => {
+    const noWedge = contentVariant(drop1, 'links.off.wedge');
+    expect(noWedge.economy.formation?.links?.wedge).toBeNull();
+    expect(noWedge.economy.formation?.links?.shieldWall).toEqual(drop1.economy.formation?.links?.shieldWall);
+    const noShell = contentVariant(drop1, 'testudo.off');
+    expect(noShell.units['legion']?.abilities.some((a) => a.kind === 'testudo')).toBe(false);
+    expect(noShell.units['legion']?.squad?.count).toBe(4);
+    expect(drop1.units['legion']?.abilities.some((a) => a.kind === 'testudo')).toBe(true);
+  });
+
+  it('count a summoner of beasts as a Pack member', () => {
+    expect(memberOf(drop1, drop1.units['kennel_master']!, 'pack')).toBe(true);
+    expect(memberOf(drop1, drop1.units['beast_caller']!, 'pack')).toBe(true);
+    expect(memberOf(drop1, drop1.units['friar']!, 'pack')).toBe(false);
+  });
+});
+
+describe('the member rows', () => {
+  it('play a card row outside the baseline and a swap-out row inside it', () => {
+    const wall = memberTests(drop1, 'shieldWall', ['stone', 'bronze', 'medieval']);
+    expect(wall.map((t) => [t.card, t.row, t.standIn])).toEqual([
+      ['hide_shield', 'card', null],
+      ['shield_bearer', 'card', null],
+      ['footman', 'swap', 'squire_pair'],
+    ]);
+    const wedge = memberTests(drop1, 'wedge', ['stone']);
+    expect(wedge.map((t) => [t.card, t.row, t.standIn])).toEqual([['tuskback', 'swap', 'woolly_rhino']]);
+    const swapped = wedge[0]?.plans[1].stone as Loadout;
+    expect(swapped.units).toContain('woolly_rhino');
+    expect(swapped.units).not.toContain('tuskback');
+    expect(memberTests(drop1, 'testudo', ['bronze']).map((t) => [t.card, t.row])).toEqual([['legion', 'card']]);
+  });
+
+  it('pair every seed on and off, on both sides, in the card\'s one-age window', () => {
+    const tests = memberTests(drop1, 'wedge', ['stone']);
+    const jobs = formationJobs(drop1, { ...formationsDefaults('smoke'), pairsPerCard: 3, workers: 0 }, tests);
+    expect(jobs).toHaveLength(3 * 4);
+    expect(new Set(jobs.map((j) => j.format))).toEqual(new Set(['w1.stone']));
+    expect(jobs.filter((j) => j.variant === 'links.off.wedge')).toHaveLength(6);
+    expect(jobs.filter((j) => j.variant === undefined)).toHaveLength(6);
+    expect(jobs.every((j) => j.seats.every((s) => s.kind === 'bot' && s.tier === 5))).toBe(true);
+  });
+});
+
+function side(): SideStats {
+  return {
+    evolveTicks: [],
+    ageUpTicks: {},
+    kills: { unit: 0, turret: 0, power: 0, lastStand: 0, ability: 0, decay: 0, other: 0 },
+    lost: 0,
+    trained: {},
+    spent: {},
+    damage: {},
+    baseDamage: 0,
+    powers: {},
+    rejected: {},
+    treasury: 0,
+    research: [],
+    researchGold: 0,
+    researchDone: 0,
+    goldEarned: 0,
+    stanceChanges: 0,
+    lastStandFired: false,
+    maxUnitsAlive: 0,
+  };
+}
+
+function res(seed: number, subject: 0 | 1, win: boolean): JobResult {
+  const summary: MatchSummary = { seed, format: 'w1.stone', winner: win ? subject : subject === 0 ? 1 : 0, reason: 'baseDestroyed', ticks: 1, finalBell: false, baseHpBp: [0, 0], hash: 0, sides: [side(), side()], firstClashTick: null, contact: { samples: 0, middle: 0 } };
+  return { id: 0, tag: 't', subject, summary, ms: 1 };
+}
+
+describe('the paired value', () => {
+  it('is the mean per-seed difference of the row on and off, in points', () => {
+    // seed 1: on wins both, off wins one; seed 2: on wins one, off wins one
+    const on = [res(1, 0, true), res(1, 1, true), res(2, 0, true), res(2, 1, false)];
+    const off = [res(1, 0, true), res(1, 1, false), res(2, 0, false), res(2, 1, true)];
+    const v = formationValue(on, off);
+    expect(v.n).toBe(2);
+    expect(v.value).toBeCloseTo(25, 9);
+  });
+});
+
+describe('the breaker scenarios', () => {
+  it('pick each formation\'s breakers from the age\'s cards by their fields', () => {
+    const wall = breakerScenario(drop1, 'shieldWall', 'stone');
+    expect(wall?.neutral.id).toBe('pebbler');
+    expect(wall?.breakers.map((b) => [b.what, b.card.id])).toEqual([
+      ['arcs', 'atlatl_thrower'],
+      ['Shatter', 'boulder_hurler'],
+      ['call-in', 'rockfall_shaman'],
+    ]);
+    const wedge = breakerScenario(drop1, 'wedge', 'medieval');
+    expect(wedge?.formation[0]?.card).toBe('destrier_knight');
+    expect(wedge?.breakers.map((b) => b.what)).toEqual(['braced', 'a slow']);
+    expect(breakerScenario(drop1, 'pack', 'stone')?.formation[0]?.card).toBe('hunting_wolves');
+    expect(breakerScenario(drop1, 'pack', 'bronze')).toBeNull();
+    expect(breakerScenario(drop1, 'testudo', 'bronze')?.breakers.map((b) => [b.what, b.card.id])).toEqual([
+      ['siege bolts', 'scorpion'],
+      ['melee', 'war_chariot'],
+      ['a slow', 'tragic_chorus'],
+    ]);
+  });
+});

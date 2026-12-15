@@ -18,6 +18,10 @@
  *   npx tsx tools/sim-cli.ts match     [--format full] [--seed 1] [--p0 bot:echo:5] [--p1 proxy:turret_turtle]
  *                                      [--level 7] [--replay out.json]
  *   npx tsx tools/sim-cli.ts gates     --signatures n [--no-scenarios] [--seeds 5]
+ *   npx tsx tools/sim-cli.ts formations --signatures n [--mode smoke|full] [--pairs N] [--formations a,b] [--ages a,b] [--no-breakers]
+ *   npx tsx tools/sim-cli.ts sigrows   --signatures n [--mode smoke|full] [--tiers 2,3,4] [--regions stone,bronze]
+ *   npx tsx tools/sim-cli.ts bench     --signatures n [--runs 5]
+ *   npx tsx tools/sim-cli.ts duels     --signatures n [--pairs a:b,c:d]
  *
  * Every command writes `reports/<tool>.json` and `.md` (`--out <dir>` to change) and exits non-zero when
  * a DESIGN target fails, unless `--no-gate`. `smoke` is the CI size; `full` is the A2.14 size.
@@ -48,7 +52,11 @@ import { defaultWorkers, progressPrinter } from './lib/runner';
 import { createProxy, isProxyId, STRATEGIES, type ProxyId } from './proxies';
 import { exitCode, fmtClock, printChecks, REPORTS_DIR, writeReport, type Report } from './report';
 import { replaySections, runReplayVerify } from './replayVerify';
+import { benchSections, runBench } from './signatures/bench';
+import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
+import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
 import { gatesSections, runGates } from './signatures/report';
+import { rowsDefaults, rowsSections, runRows } from './signatures/rows';
 import { SCENARIO_SEEDS } from './signatures/scenarios';
 
 export const HELP = `Ageborn headless tools (DESIGN B12)
@@ -95,6 +103,22 @@ Commands:
                   from the drop's content and counter matrix now (G2's scenarios where the matrix does not show
                   a counter), the match gates from the drop's reports under reports/sig<n>/ (any depth)
                   --signatures n (required) --no-scenarios --seeds N (per scenario, default 5)
+                  --from <dir> (the reports to read; default reports/sig<n>)
+  formations      G6 (A18.17.14): each formation's member cards in their one-age window with the formation on
+                  and off on paired seeds (a baseline member plays its swap-out row), and each named breaker's
+                  lane scenario (cuts the formation's value by >= 5 points)
+                  --signatures n (required) --mode smoke|full --pairs N (seeds per card) --formations a,b --ages a,b
+                  --tier 5 --level 7 --seed 1 --no-breakers --breaker-seeds N
+  sigrows         the new-player raid report (A18.17.12: Short Wars vs tiers II-IV, War Path Stone and Bronze
+                  levels) and G8's Heavy share of winning armies (tier VII mirror)
+                  --signatures n (required) --mode smoke|full --tiers 2,3,4 --regions stone,bronze --short-seeds N
+                  --level-seeds N --mirror N --formats short,standard --level 7 --seed 1
+  bench           G9's headless worst-case Full War, live against drop content, and with the Legion (a
+                  measurement: run it through S/bin/quiet.sh)
+                  --signatures n (required) --runs N --seed 1
+  duels           fresh equal-gold duels on the drop's sim (the matrix harness, both ways): by default the Legion's
+                  item 45 rows and each drop age's triangle (G8: Heavy beats Infantry >= 65)
+                  --signatures n (required) --pairs a:b,c:d (a's score against b; any band reported 0-100)
 
 Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a target fails),
 --workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
@@ -117,7 +141,11 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   csv: ['dir', 'raw', 'dry-run'],
   lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
-  gates: ['signatures', 'scenarios', 'seeds'],
+  gates: ['signatures', 'scenarios', 'seeds', 'from'],
+  formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'patch'],
+  sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
+  bench: ['signatures', 'runs', 'seed'],
+  duels: ['signatures', 'pairs', 'patch'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -367,6 +395,71 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
     case 'match':
       return matchCommand(a);
+    case 'formations': {
+      if (!isDropRun()) throw new Error('formations needs --signatures n (a signature drop above the live one)');
+      const d = formationsDefaults(mode(a));
+      const kinds = list(a, 'formations');
+      const ages = list(a, 'ages');
+      const game = patchedGameContent();
+      for (const age of ages) if (!Object.hasOwn(game.ages, age)) throw new Error(`unknown age "${age}"`);
+      const report = await runFormations(
+        {
+          ...d,
+          pairsPerCard: int(a, 'pairs', d.pairsPerCard),
+          kinds: kinds.length > 0 ? (kinds as typeof d.kinds & string[]) : null,
+          ages: ages.length > 0 ? (ages as typeof d.ages & string[]) : null,
+          tier: int(a, 'tier', d.tier),
+          level: int(a, 'level', d.level),
+          seed: int(a, 'seed', d.seed),
+          breakers: bool(a, 'breakers', true),
+          breakerSeeds: int(a, 'breaker-seeds', d.breakerSeeds),
+          workers,
+          onProgress: progressPrinter('formations'),
+        },
+        game,
+      );
+      return finish(report, formationsSections(report), a);
+    }
+    case 'sigrows': {
+      if (!isDropRun()) throw new Error('sigrows needs --signatures n (a signature drop above the live one)');
+      const d = rowsDefaults(mode(a));
+      const tiers = list(a, 'tiers').map(Number);
+      for (const t of tiers) if (!Number.isInteger(t) || t < 0 || t > 10) throw new Error(`--tiers: "${t}" is not a tier 0-10`);
+      const regions = list(a, 'regions');
+      const report = await runRows(
+        {
+          ...d,
+          tiers: tiers.length > 0 ? tiers : d.tiers,
+          regions: regions.length > 0 ? (regions as typeof d.regions) : d.regions,
+          shortSeeds: int(a, 'short-seeds', d.shortSeeds),
+          levelSeeds: int(a, 'level-seeds', d.levelSeeds),
+          mirrorMatches: int(a, 'mirror', d.mirrorMatches),
+          mirrorFormats: formatList(list(a, 'formats'), d.mirrorFormats),
+          level: int(a, 'level', d.level),
+          seed: int(a, 'seed', d.seed),
+          workers,
+          onProgress: progressPrinter('sigrows'),
+        },
+        patchedGameContent(),
+      );
+      return finish(report, rowsSections(report), a);
+    }
+    case 'bench': {
+      if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
+      const report = runBench({ runs: int(a, 'runs', 5), seed: int(a, 'seed', 1) }, content, patchedGameContent());
+      return finish(report, benchSections(report), a);
+    }
+    case 'duels': {
+      if (!isDropRun()) throw new Error('duels needs --signatures n (a signature drop above the live one)');
+      const game = patchedGameContent();
+      const pairs = list(a, 'pairs').map((p) => {
+        const [x, y] = p.split(':');
+        if (!x || !y || !game.units[x] || !game.units[y]) throw new Error(`--pairs: "${p}" is not a:b of two unit cards`);
+        return { id: `duel.pair.${x}.${y}`, label: `${x} vs ${y}`, a: x, b: y, lo: 0, hi: 10000 };
+      });
+      const report = runDuels(game, pairs.length > 0 ? pairs : defaultDuels(game));
+      return finish(report, duelsSections(report), a);
+    }
     case 'gates': {
       if (!isDropRun()) throw new Error('gates needs --signatures n (a signature drop above the live one)');
       const drop = signatureDrop();
@@ -374,7 +467,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         drop,
         content: patchedGameContent(),
         live: content,
-        reportsDir: dropReportDir(REPORTS_DIR, drop),
+        reportsDir: path.resolve(str(a, 'from', dropReportDir(REPORTS_DIR, drop))),
         scenarios: bool(a, 'scenarios', true),
         seeds: int(a, 'seeds', SCENARIO_SEEDS),
       });

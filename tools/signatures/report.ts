@@ -8,8 +8,9 @@
  * - The match gates come from the drop's tool reports under `reports/sig<n>/` (any depth; the batches write one
  *   folder each): `balance` (G1 per-card rows of the changed cards in their one-age window, two-age windows
  *   reported; the mirror rows into G7), `exploits` (the drops' proxies into G5, mono Heavy into G8, every other row
- *   into G7), `formations` (G6), `bench` (G9), `raids` (the new-player raid report, A18.17.12) and `strength` (the
- *   AI rows, reported). The newest report wins per check.
+ *   into G7), `formations` (G6), `bench` (G9), `sigrows` (the new-player raid report, A18.17.12, and G8's Heavy
+ *   share), `duels` (fresh equal-gold duels: the Legion's item 45 rows, G8's Heavy vs Infantry, the A2.14 triangle
+ *   into G7) and `strength` (the AI rows, reported). The newest report wins per check.
  * - G10 (readability) is SIG-VIEW's captures and the owner's video check: listed as pending here.
  *
  * `sim-cli gates --signatures <n>` writes `reports/sig<n>/gates.{json,md}`.
@@ -21,13 +22,13 @@ import { applySignatures, counterFileFor, metaTables } from '../../src/content';
 import { counterInputHash } from '../../src/content/counters/matrix';
 import { raw } from '../../src/content/raw';
 import { SIM_VERSION } from '../../src/sim';
-import { unitsOfAge } from '../lib/plans';
+import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import { markdownTable, startReport, type Check, type Report } from '../report';
 import { changedCards, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
-export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'RAID' | 'AI';
+export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
 
 export type RowVerdict = Check['verdict'] | 'pending';
 
@@ -64,6 +65,7 @@ export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
   { id: 'SIG', name: 'Signatures per age', target: 'one per card, distinct, ≥ 20 families per age' },
   { id: 'G5', name: 'Exploit proxies', target: 'A18.17.14 G5 ceilings vs tier VII, Short and Standard' },
+  { id: 'LEG', name: 'The Legion\'s duels', target: 'item 45 5.6: vs Ranged ≥ 65, Heavy vs it ≥ 65, Hoplite vs it 40-60' },
   { id: 'G6', name: 'Formations', target: '+2 to +8 points per formation; breakers cut ≥ 5' },
   { id: 'G7', name: 'Unchanged rows', target: 'A18.12 and A2.14 rows on drop content' },
   { id: 'G8', name: 'Item 13', target: 'mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported' },
@@ -120,8 +122,12 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
       return { gate: 'G6', info: false };
     case 'bench':
       return { gate: 'G9', info: false };
-    case 'raids':
-      return { gate: 'RAID', info: true };
+    case 'sigrows':
+      return checkId.startsWith('item13.') ? { gate: 'G8', info: true } : { gate: 'RAID', info: true };
+    case 'duels':
+      if (checkId.startsWith('duel.legion.')) return { gate: 'LEG', info: false };
+      if (checkId.startsWith('duel.heavyInfantry.')) return { gate: 'G8', info: false };
+      return { gate: 'G7', info: false };
     case 'strength':
       return { gate: 'AI', info: true };
     default:
@@ -230,7 +236,8 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   for (const r of reports) {
     const format = typeof r.params['cardFormat'] === 'string' ? (r.params['cardFormat'] as string) : null;
     for (const c of r.checks) {
-      const key = `${r.tool}|${format ?? ''}|${c.id}`;
+      // every batch's crash check counts; any other check: the newest report's
+      const key = c.id === 'run.crashes' ? r.file : `${r.tool}|${format ?? ''}|${c.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
       const g = gateOf(r.tool, c.id, changedSet, o.drop, format);
@@ -238,7 +245,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
       rows.push({
         gate: g.gate,
-        row: `${c.metric}${format ? ` [${format}]` : ''}`,
+        row: `${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
         target: c.target,
         value: c.value,
         verdict: g.info && c.verdict !== 'skipped' ? 'info' : c.verdict,
@@ -249,10 +256,20 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       });
     }
   }
-  // G1: every changed card has a row; those still to measure (or in the baseline, the control) are listed.
+  // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
+  // others are pending until their one-age window's batch has run.
+  const base = baselinePlan(o.content);
   for (const c of changed) {
     if (g1Seen.has(c.card)) continue;
-    add({ gate: 'G1', row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`, target: 'within ±6 (smoke), w1 window', value: '-', verdict: 'pending', note: 'not measured yet (or a baseline card: the control, measured by the mirror)' });
+    const control = base[c.age]?.units.includes(c.card) === true;
+    add({
+      gate: 'G1',
+      row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`,
+      target: 'within ±6 (smoke), w1 window',
+      value: control ? 'control (in the baseline plan)' : '-',
+      verdict: control ? 'info' : 'pending',
+      note: control ? 'a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it' : 'not measured yet',
+    });
   }
   for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID'] as const) {
     if (!rows.some((r) => r.gate === g)) add({ gate: g, row: GATES.find((x) => x.id === g)?.name ?? g, target: GATES.find((x) => x.id === g)?.target ?? '', value: '-', verdict: 'pending', note: 'no drop report yet' });

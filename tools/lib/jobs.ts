@@ -13,6 +13,7 @@ import { MatchTally, type MatchSummary } from './metrics';
 import { loadBots, type BotFactory } from './modules';
 import { patchedGameContent } from './patch';
 import { sideConfig, type Plan } from './plans';
+import { contentVariant } from '../signatures/variants';
 
 export type SeatSpec = { kind: 'bot'; generalId: string; tier: number } | { kind: 'proxy'; proxy: ProxyId };
 
@@ -31,6 +32,12 @@ export interface MatchJob {
   subject: Side | null;
   maxTicks?: number;
   training?: MatchConfig['training'];
+  /**
+   * A named content variant (`tools/signatures/variants.ts`, for example `links.off.shieldWall`) the match plays
+   * instead of the run's content, so one run can pair a rule on and off on the same seeds (DESIGN A18.17.14 G6).
+   * Absent: the run's content.
+   */
+  variant?: string;
 }
 
 export interface JobResult {
@@ -123,9 +130,9 @@ export function playJobSafely(job: MatchJob, bots: BotFactory, content: Compiled
 /** An executor bound to the loaded bots (one per process or worker). */
 export async function createExecutor(): Promise<{ bots: BotFactory; run(job: MatchJob): JobResult }> {
   const bots = await loadBots();
-  // `--patch` (sim-cli) reaches workers through the environment (tools/lib/patch.ts).
+  // `--patch` and `--signatures` (sim-cli) reach workers through the environment (tools/lib/patch.ts).
   const content = patchedGameContent();
-  return { bots, run: (job) => playJobSafely(job, bots, content) };
+  return { bots, run: (job) => playJobSafely(job, bots, job.variant ? contentVariant(content, job.variant) : content) };
 }
 
 /** Results that played to the end or the tick limit (crashed matches left out). */
