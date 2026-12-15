@@ -3,7 +3,8 @@
  * - every `--ui-font-*` token in `src/ui/theme.css` names, first, a face that theme.css declares with `@font-face`;
  * - every `@font-face` there loads a WOFF2 file that is in `public/`, with `font-display: swap`, and matches the table in
  *   `src/core/fonts.ts` (family, file, weights), which the canvas texts read;
- * - `index.html` preloads the faces the table marks for the first screen;
+ * - `index.html` preloads only the faces the table marks (none: a font preload holds Chrome's first paint), and the
+ *   boot code's loader fetches the faces;
  * - each shipped face has its OFL licence text next to it;
  * - canvas text in production code names the game's faces (no system stack of its own);
  * - the logo's letters are paths, the same in the Wordmark and in the splash;
@@ -85,7 +86,9 @@ describe('the game fonts ship (item 55, T-U1)', () => {
     expect(FONT_TEXT.startsWith(`'${FONT_FILES[1]!.family}'`)).toBe(true);
   });
 
-  it('index.html preloads the faces the first screen needs', () => {
+  it('index.html preloads only the faces the table marks, and the boot code fetches the faces', () => {
+    // a font preload holds Chrome's first paint, so the table marks none; the boot chunk's loader fetches them instead
+    expect(fs.readFileSync(path.join(ROOT, 'src/render/canvasFonts.ts'), 'utf8')).toMatch(/^if \(typeof document !== 'undefined'\) void loadCanvasFonts\(\);$/m);
     for (const row of FONT_FILES) {
       const tag = [...INDEX.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map((m) => m[0]).find((t) => t.includes(`href="/${row.file}"`));
       if (!row.preload) {

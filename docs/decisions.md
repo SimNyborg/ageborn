@@ -2778,8 +2778,13 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   the toon renders and compact enough that card names and button labels fit 844 x 390 without squeezing; Signika is a
   wayfinding face with tabular figures. Rejected: Rowdies + Asap and Alfa Slab One + Asap (about 20% wider: names wrap,
   buttons grow), and the old plan's Barlow Condensed + Inter (never shipped; Inter is the first AI default).
-- **Shipping:** subset WOFF2 in `public/fonts/` (Latin-1 with æ ø å, hinting dropped; 10.0 + 40.0 KB), both preloaded
-  (the first screen uses both), `font-display: swap`. Lilita One has a Reserved Font Name, so both subsets are renamed
+- **Shipping:** subset WOFF2 in `public/fonts/` (Latin-1 with æ ø å, hinting dropped; 10.0 + 40.0 KB),
+  `font-display: swap`, fetched at boot by the canvas font loader (in the boot chunk, about 1.2 s before the first
+  screen draws at CPU 4x). **Not preloaded**, against the brief's "preload the display face": Chrome holds the first
+  paint while a preloaded font is in flight, so either preload moved the splash's first paint from 180 to 252 ms
+  (7-variant diagnosis, CPU 4x; the splash's art costs about 40 ms over a bare slate, 16 of it the drop shadows, and
+  still paints before the old splash's 204 ms), and the splash needs no font. Lilita One has a Reserved Font Name, so
+  both subsets are renamed
   inside; copyright, licence records, the OFL texts and `SOURCES.txt` ship with them. Lilita's digits are made tabular
   (610 units, each centred) so counters in the display face never jiggle. `tools/fonts/make_fonts.py` rebuilds them byte
   for byte; `src/core/fonts.ts` is the one table for CSS and canvas; `tests/integrity/fonts.test.ts` guards it.

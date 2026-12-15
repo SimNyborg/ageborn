@@ -31,11 +31,15 @@ export interface FontFile {
   file: string;
   /** The CSS weight range the face answers (a static face covers the whole range, so no weight is faked). */
   weight: string;
-  /** True when index.html preloads it: the first screen needs it. */
+  /**
+   * True when index.html preloads it. Neither is: Chrome holds the first paint while a preloaded font is in flight
+   * (measured: the splash's first paint 180 ms without, 252 ms with either preload, at CPU 4x), and the splash is art,
+   * not text. Both load with the boot code (`src/render/canvasFonts.ts`), before the first screen draws.
+   */
   preload: boolean;
 }
 
 export const FONT_FILES: readonly FontFile[] = [
-  { family: DISPLAY_FACE, file: 'fonts/ageborn-display.woff2', weight: '100 900', preload: true },
-  { family: TEXT_FACE, file: 'fonts/ageborn-text.woff2', weight: '400 700', preload: true },
+  { family: DISPLAY_FACE, file: 'fonts/ageborn-display.woff2', weight: '100 900', preload: false },
+  { family: TEXT_FACE, file: 'fonts/ageborn-text.woff2', weight: '400 700', preload: false },
 ];

@@ -17,7 +17,8 @@
  *
  * - Type (3.3; queue item 55, T-U1): the game's own two faces ship with it. "Ageborn Display" (Lilita One,
  *   OFL) for titles, buttons, numbers and banners; "Ageborn Text" (Signika, OFL, 400-700) for body text,
- *   labels and captions. Subset WOFF2 in public/fonts (index.html preloads both for the first screen);
+ *   labels and captions. Subset WOFF2 in public/fonts, fetched at boot by src/render/canvasFonts.ts (not
+ *   preloaded: a font preload holds Chrome's first paint, and the splash needs no font);
  *   src/core/fonts.ts holds the same table for the canvas, and tests/integrity/fonts.test.ts proves every
  *   --ui-font-* token names a face the build ships.
  */

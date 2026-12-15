@@ -4,10 +4,11 @@
  *
  * Pixi draws a text into a texture once, so a text drawn before its face is in would keep the device's font until it
  * changes (and the numbers' bitmap font would keep it for the whole page). This module loads the faces through the CSS
- * Font Loading API (the same files `theme.css` declares and `index.html` preloads, so the request is served from the
- * preload), starts at once when the battle code loads, and redraws any text made before the faces were in. The
- * numbers' bitmap font waits for `canvasFontsReady()` before it draws its glyphs. A face that fails to load leaves the
- * stand-in, as `font-display: swap` does in the menus.
+ * Font Loading API (the same files `theme.css` declares, so the menus share the download), starts at once when the
+ * boot code loads, and redraws any text made before the faces were in. It is in the boot chunk, so it is also what
+ * fetches the faces for the first screen: `index.html` does not preload them, because a font preload holds Chrome's
+ * first paint and the splash needs no font. The numbers' bitmap font waits for `canvasFontsReady()` before it draws
+ * its glyphs. A face that fails to load leaves the stand-in, as `font-display: swap` does in the menus.
  */
 import { FONT_FILES } from '@/core/fonts';
 

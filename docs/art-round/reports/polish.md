@@ -8,7 +8,9 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
 - Started 2026-12-15 09:22 UTC on `polish` = `main-ipy06f` c05a3fd, worktree `S/wt-polish`, ports 8206-8208, scratch
   `S/polish/` (not committed). `S` = `/tmp/claude-0/s/448263306536/scratchpad`.
 - Servers (stop by PID only): the worktree on 8206 (`tools/art/serveTree.mjs`), the before tree
-  (`S/polish/before-tree`, a `git archive` of c05a3fd with `public` and `node_modules` linked) on 8207.
+  (`S/polish/before-tree`, a `git archive` of c05a3fd with `public` and `node_modules` linked) on 8207, later the final
+  build (`S/polish/tools/static.mjs`) on 8207 for the e2e specs, and the side-by-side builds for the first-paint runs
+  (`S/polish/tools/static2.mjs`) on 8208.
 - Tools in scratch: `S/polish/venv` (fonttools, brotli, uharfbuzz, pillow; a scratch venv, nothing installed in the
   project), `S/polish/cap.mjs` (before/after captures), `S/polish/tools/boot.mjs` (first paint A/B),
   `build.mjs` and `static.mjs` (production builds served without copying `public/`).
@@ -36,14 +38,19 @@ display face never jiggle. Lilita One carries a Reserved Font Name, so both subs
 
 **Wiring.** `src/ui/theme.css`: two `@font-face` rules (`font-display: swap`; the static display face declares
 `font-weight: 100 900` so no weight is ever faked), `--ui-font-display` and `--ui-font-text` point at them, buttons and
-panel, modal and sheet titles use the display face. `index.html` preloads both (the first screen uses both).
-`src/core/fonts.ts` holds the same table for canvas text.
+panel, modal and sheet titles use the display face. `src/core/fonts.ts` holds the same table for canvas text.
+
+**No preload (a deliberate break from the brief).** The brief asked for a preload of the display face. Measured, any
+font preload costs the splash its first paint: Chrome holds the first paint while a preloaded font is in flight, and
+the display face alone costs as much as both (section 4). The splash is art and paths, so the first screen needs no
+font; the faces are fetched at boot by the canvas font loader (it sits in the boot chunk), about 1.2 s before the first
+screen draws at CPU 4x, so the title still opens in our faces.
 
 **Canvas.** The battle numbers (a bitmap font, glyphs drawn once), the mount label, the power targeting words and the
 capsule show's labels name the display face. `src/render/canvasFonts.ts` loads the faces through the CSS Font Loading
-API as soon as the battle code loads (the same files, served from the preload) and redraws any text made before they
-were in; the numbers' warm-up waits for the face, so the battle never bakes a system font into the number glyphs. The
-capsule package (which may not import `render`) does the same in `src/capsule/fx.ts`.
+API as soon as the boot code loads (the same files `theme.css` declares, so the menus share the download) and redraws
+any text made before they were in; the numbers' warm-up waits for the face, so the battle never bakes a system font
+into the number glyphs. The capsule package (which may not import `render`) does the same in `src/capsule/fx.ts`.
 
 **Logo.** `tools/fonts/wordmark.py` shapes "AGEBORN" in Lilita One with its kerning, a little tracking and a gentle arch
 over the middle letters, and writes one path (`src/ui/components/wordmarkPaths.ts`). `Wordmark.tsx` draws it (outline,
@@ -51,8 +58,8 @@ cast shadow, ramp, top band, shine), so the logo is the same on every device and
 
 **Test.** `tests/integrity/fonts.test.ts`: every `--ui-font-*` token names a face declared in `theme.css`; every
 `@font-face` loads a WOFF2 that exists in `public/` with `font-display: swap` and matches `src/core/fonts.ts`; `index.html`
-preloads the faces; the OFL texts are there; canvas code names no font stack of its own; the logo is paths (and, with the
-splash, the same path in `index.html`).
+preloads only what the table marks (nothing) and the boot loader fetches the faces; the OFL texts are there; canvas
+code names no font stack of its own; the logo is paths (and, with the splash, the same path in `index.html`).
 
 ## 2. One palette (T-U3, T-U2)
 
@@ -94,14 +101,34 @@ exist, the logo path identical to the Wordmark's, and `animation: none` under Re
 | index.html (gzip) | 2.4 KB | 5.3 KB | +2.9 KB (the splash's inline art and CSS) |
 | initial JS (gzip) | 1,333.1 KB | 1,334.9 KB | +1.8 KB |
 | CSS (gzip) | 112.4 KB | 112.5 KB | +0.1 KB |
-| fonts (preloaded) | 0 | 50.0 KB | +50.0 KB (10.0 + 40.0) |
+| fonts (fetched at boot, not preloaded) | 0 | 50.0 KB | +50.0 KB (10.0 + 40.0) |
 | splash images (troops at low priority, road) | 0 | 58.6 KB | +58.6 KB (54.1 + 4.4) |
 | total | 1,447.9 KB | 1,561.4 KB | +113.5 KB (+7.8%) |
 
-The JS and CSS barely move (+1.9 KB); the cost is the two faces (preloaded because the first screen sets both) and the
-splash art (behind the app's requests).
+The JS and CSS barely move (+1.9 KB); the cost is the two faces and the splash art, neither of which holds the first
+paint (the faces load once the boot code runs, the troops' image behind the app's requests).
 
-**First paint** (A/B, alternating rounds, 844 x 390, DPR 2, CPU 4x): below when measured.
+**First paint** (production builds served side by side, a fresh page per load with warm caches, alternating order,
+844 x 390, DPR 2, CPU 4x; medians; `S/polish/tools/boot.mjs`, `boot-multi.mjs`, raw numbers in `S/polish/out/`):
+
+1. *First A/B, with both font preloads* (8 rounds, a busy machine): first paint 156 → 288 ms (+132, worse), first
+   contentful paint 2,816 → 292 ms, splash out (the first screen drawn) 2,905 → 2,888 ms. Outside the brief's limit.
+2. *Diagnosis* (7 variants of the polish build, 6 rounds each, a quiet machine):
+
+   | variant | first paint | first contentful paint | faces in | first screen |
+   |---|---|---|---|---|
+   | base (the old splash) | 204 | 2,580 | - | 2,813 |
+   | polish, both faces preloaded | 252 | 332 | 41 | 2,596 |
+   | display face preloaded only | 252 | 344 | 358 | 2,665 |
+   | no preload | **180** | 376 | 1,498 | 2,701 |
+   | both preloaded, no drop shadows or mask | 264 | 416 | 57 | 2,693 |
+   | no preload, no drop shadows or mask | 164 | 336 | 1,488 | 2,705 |
+   | no preload, no splash art (bare slate) | 140 | 2,536 | 1,489 | 2,604 |
+
+   The preloads are the cost (either one: +72 ms here); the splash's art costs about 40 ms over a bare slate (16 of
+   it the drop shadows) and still paints before the old splash. Without a preload the faces arrive at 1.5 s, 1.2 s
+   before the first screen draws. So the preloads went and the drop shadows stayed.
+3. *Final A/B, no preload* (8 rounds): below.
 
 ## 5. Before and after
 
@@ -113,7 +140,7 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
   title screen).
 - `boards/screens-phone-1..4.png`, `boards/screens-desktop-1..4.png`: 21 screens (Home, first Home, War Path, Army,
   the Card Album and its skins, Customize's four tabs, Capsules, Progress, Choose a battle, VS, Pause, Victory, a card,
-  Trophy Road, Profile, Settings).
+  Trophy Road, Profile, Settings); `boards/customize-phone-1.png` the four Customize tabs on one page.
 - `boards/hud-phone-1.png`, `boards/hud-desktop-1.png`: the War Council (bar, sheet, picks).
 - `boards/evolve-phone-1.png`, `boards/evolve-desktop-1.png`: a battle and the evolve banner.
 - `boards/capsule-phone-1..2.png`, `boards/capsule-desktop-1..2.png`: the capsule show, nine moments.
@@ -155,3 +182,6 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
 - 46b97c6 one palette (slate surfaces, Epic's amethyst).
 - 758b576 the album and Customize panels on slate (SIG-UI's `collection.css`: surfaces only).
 - 48233f1 merge of `main-ipy06f` (b6f4d52).
+- e2aca9e Customize's "found" count on a neutral pill.
+- 934afc4 the splash, its checks, the decisions entry, this report's first draft and the two requests.
+- the commit carrying this version of the report: no font preload (the first-paint fix), the final numbers.
