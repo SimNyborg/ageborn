@@ -2757,7 +2757,9 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   bases-first opening and a hand-over never wait for it; it goes to the GPU through the unit sheets' releaser (its
   decoded copy closed then), and only then does a view switch: at once where nothing can be seen changing (a turret in
   the air of its build drop), otherwise the 1x frames fade out over the HD ones (360 ms turrets, 420 ms bases).
-  Decorations draw their HD sheets from the start (a few hundred KB).
+  A decoration's prop asks for its HD sheet with its dressing's first frame outside Lite and swaps to it once in (at
+  once before its first draw, else its 1x frames fade out over the HD ones); a prop already in HD at a drop to Lite
+  keeps it (its sheet is in the world atlas's prop cache, a few hundred KB).
 - **The drop-back:** a base asks for its next age's HD sheet at the evolve's build-up and lets go of the passed age's
   once the shards are gone; the last view to let go of an HD sheet releases its texture. The turrets on the mounts keep
   HD whatever their age: at most four per side.
