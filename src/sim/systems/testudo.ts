@@ -66,7 +66,7 @@ interface Shell {
 }
 
 /** The last pass's shell of a legionary (`Ctx.shells`): its side and the shell's ids as a key. Never hashed. */
-export interface ShellMark {
+interface ShellMark {
   side: Side;
   key: string;
 }

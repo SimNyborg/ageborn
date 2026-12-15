@@ -114,7 +114,11 @@ describe('the testudo is inert without its ability (A18.17.13)', () => {
 describe('closing (A18.17.6)', () => {
   it('a shot its shields stop, aimed at a linked legionary, closes the group: 0.4 s closing, then closed', () => {
     const { sim, a, b, bow } = underFire();
-    const ev = stepTo(sim, 30);
+    const ev = stepTo(sim, 20);
+    // The arrow in flight (fired at tick 15) keeps the group aimed at once the windup is over
+    expect(ofKind(ev, 'projectileFired')[0]?.tick).toBe(15);
+    expect(rt(sim, b).testudo?.aimedTick).toBe(20);
+    ev.push(...stepTo(sim, 30));
     // The bow's windup on the front legionary (tick 1) closes both: linked within 40 lu
     expect(ofKind(ev, 'attackStarted').find((e) => e.id === bow)).toEqual(expect.objectContaining({ tick: 1, targetId: a }));
     expect(shellOf(ev, a)).toEqual([
@@ -506,11 +510,11 @@ describe('the hash (A18.17.13)', () => {
 const D1 = contentFor({ signatures: 1 });
 
 /**
- * A Bronze lane on drop-1 content near side 1's gate: a Legion squad every 8 s marches from p 1,450 into an Archer
- * Tower, a Gorgon Bust (its gaze stuns), a Pyrgos Tower (a field tower), Javelineers and Cretan Archers (a 35 lu arc),
- * and melee (Hoplites shove, War Chariots charge).
+ * A Bronze lane on drop-1 content: a Legion squad every 8 s marches from own p `legP` into Javelineers and Cretan
+ * Archers (a 35 lu arc), melee (Hoplites shove, War Chariots charge) and, near side 1's gate, an Archer Tower, a Gorgon
+ * Bust (its gaze stuns) and a Pyrgos Tower (a field tower).
  */
-function legionBattle(ticks: number): { ev: SimEvent[]; legs: Set<number>; hashes: number[] } {
+function legionBattle(legP: number, ticks: number): { ev: SimEvent[]; legs: Set<number>; hashes: number[] } {
   const sim = arena({ content: D1 });
   devPlaceTurret(sim, 1, 0, 'archer_tower');
   devPlaceTurret(sim, 1, 1, 'gorgon_bust');
@@ -518,7 +522,7 @@ function legionBattle(ticks: number): { ev: SimEvent[]; legs: Set<number>; hashe
   const legs = new Set<number>();
   const ev: SimEvent[] = [];
   for (let t = 0; t < ticks; t += 1) {
-    if (t % 160 === 0) for (let i = 0; i < 4; i += 1) legs.add(devSpawn(sim, 0, 'legion', { p: 1450 }).id);
+    if (t % 160 === 0) for (let i = 0; i < 4; i += 1) legs.add(devSpawn(sim, 0, 'legion', { p: legP }).id);
     if (t % 120 === 0) devSpawn(sim, 1, 'javelineer');
     if (t % 240 === 60) devSpawn(sim, 1, 'cretan_archer');
     if (t % 300 === 150) devSpawn(sim, 1, 'hoplite');
@@ -528,50 +532,60 @@ function legionBattle(ticks: number): { ev: SimEvent[]; legs: Set<number>; hashe
   return { ev, legs, hashes: [...sim.state.hashes] };
 }
 
+/** What one battle's event stream shows of the shells; fails on any breach of item 45's static checks. */
+function staticChecks(ev: readonly SimEvent[], legs: ReadonlySet<number>): Record<'closing' | 'closed' | 'opening' | 'open' | 'drops' | 'covered' | 'swings', number> {
+  const dropAt = new Set<string>();
+  for (const e of ev) {
+    if ((e.e === 'statusApplied' && e.kind === 'stun') || e.e === 'knockback') dropAt.add(`${e.id}@${e.tick}`);
+  }
+  const last = new Map<number, number>();
+  const now = new Map<number, TestudoPhase>();
+  const seen = { closing: 0, closed: 0, opening: 0, open: 0, drops: 0, covered: 0, swings: 0 };
+  let prev: SimEvent | null = null;
+  for (const e of ev) {
+    if (e.e === 'testudo') {
+      expect(legs.has(e.id)).toBe(true);
+      // A drop (a stun or a displacement on that tick) is at once; every other change waits 6 ticks
+      const drop = e.phase === 'open' && dropAt.has(`${e.id}@${e.tick}`);
+      const t0 = last.get(e.id);
+      if (t0 !== undefined && !drop) expect(e.tick - t0).toBeGreaterThanOrEqual(SHELL_DWELL_TICKS);
+      if (drop) seen.drops += 1;
+      else seen[e.phase] += 1;
+      last.set(e.id, e.tick);
+      now.set(e.id, e.phase);
+    } else if (e.e === 'attackStarted' && legs.has(e.id)) {
+      // A legionary in its shell never starts an attack
+      expect(now.get(e.id) ?? 'open').toBe('open');
+      seen.swings += 1;
+    } else if (e.e === 'glanced' && e.kind === 'testudo') {
+      expect(e.by).toBe(e.id);
+      expect(now.get(e.id)).toBe('closed');
+      // Every covered hit deals at least 1 HP (the hit it glanced is the event before it: the damage, then the glance)
+      if (prev?.e === 'hit' && prev.targetId === e.id && prev.sourceId === e.sourceId) {
+        expect(prev.damage).toBeGreaterThanOrEqual(100);
+        seen.covered += 1;
+      }
+    }
+    prev = e;
+  }
+  return seen;
+}
+
 describe("item 45's static checks in battle (5.6)", () => {
   it('a unit changes phase at most once per 6 ticks (a drop is at once), a legionary in its shell never starts an attack, every covered hit deals at least 1 HP', () => {
-    const { ev, legs, hashes } = legionBattle(3000);
-    const dropAt = new Set<string>();
-    for (const e of ev) {
-      if ((e.e === 'statusApplied' && e.kind === 'stun') || e.e === 'knockback') dropAt.add(`${e.id}@${e.tick}`);
-    }
-    const last = new Map<number, number>();
-    const now = new Map<number, TestudoPhase>();
-    const seen = { closing: 0, closed: 0, opening: 0, open: 0, drops: 0, covered: 0, swings: 0 };
-    let prev: SimEvent | null = null;
-    for (const e of ev) {
-      if (e.e === 'testudo') {
-        expect(legs.has(e.id)).toBe(true);
-        const drop = e.phase === 'open' && dropAt.has(`${e.id}@${e.tick}`);
-        const t0 = last.get(e.id);
-        if (t0 !== undefined && !drop) expect(e.tick - t0).toBeGreaterThanOrEqual(SHELL_DWELL_TICKS);
-        if (drop) seen.drops += 1;
-        else seen[e.phase] += 1;
-        last.set(e.id, e.tick);
-        now.set(e.id, e.phase);
-      } else if (e.e === 'attackStarted' && legs.has(e.id)) {
-        expect(now.get(e.id) ?? 'open').toBe('open');
-        seen.swings += 1;
-      } else if (e.e === 'glanced' && e.kind === 'testudo') {
-        expect(e.by).toBe(e.id);
-        expect(now.get(e.id)).toBe('closed');
-        // the hit it glanced is the event before it (dealDamage, then the glance)
-        if (prev?.e === 'hit' && prev.targetId === e.id && prev.sourceId === e.sourceId) {
-          expect(prev.damage).toBeGreaterThanOrEqual(100);
-          seen.covered += 1;
-        }
-      }
-      prev = e;
-    }
-    // The battle plays every phase, drops and covered hits
-    expect(seen.closing).toBeGreaterThan(8);
-    expect(seen.closed).toBeGreaterThan(4);
-    expect(seen.opening).toBeGreaterThan(4);
-    expect(seen.open).toBeGreaterThan(2);
-    expect(seen.drops).toBeGreaterThan(0);
-    expect(seen.covered).toBeGreaterThan(10);
-    expect(seen.swings).toBeGreaterThan(20);
+    const mid = legionBattle(20, 3000);
+    const gate = legionBattle(1450, 3000);
+    const a = staticChecks(mid.ev, mid.legs);
+    const b = staticChecks(gate.ev, gate.legs);
+    // Together the two battles play every phase, drops by stuns and knockbacks, and covered hits
+    expect(a.closing + b.closing).toBeGreaterThan(40);
+    expect(a.closed + b.closed).toBeGreaterThan(30);
+    expect(a.opening + b.opening).toBeGreaterThan(30);
+    expect(a.open + b.open).toBeGreaterThan(30);
+    expect(a.drops + b.drops).toBeGreaterThan(0);
+    expect(a.covered + b.covered).toBeGreaterThan(10);
+    expect(a.swings + b.swings).toBeGreaterThan(300);
     // Deterministic: the same battle hashes the same
-    expect(legionBattle(3000).hashes).toEqual(hashes);
-  });
+    expect(legionBattle(1450, 3000).hashes).toEqual(gate.hashes);
+  }, 60000);
 });
