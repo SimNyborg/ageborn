@@ -6460,7 +6460,7 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 |---|---|---|---|---|---|---|
 | Bonker (C Inf 50, starter) | **Shove** "Bonk": every 3rd swing, knockback 20 | holding the front; spoiling windups | Tuskback, Woolly Rhino, Pebbler | "Every third bonk knocks the target back and spoils its swing." | shove | |
 | Pebbler (C Rng 75, starter) | Ricochet (kept) | squads and pups | Hide Shield, Atlatl Thrower, Sabertooth | kept | | |
-| Tuskback (C Hvy 150, starter) | **Momentum** "Gore": run-up 120, +50% pace, ×2, knockback 30 | the first enemy after a free run; shooters in open lane | Spear Hunter, Bolas Thrower, Hunting Wolves | "After a free run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
+| Tuskback (C Hvy 150, starter) | **Momentum** "Gore": run-up 120, +50% pace, ×2, knockback 30 | the first enemy after a free run; shooters in open lane | Spear Hunter, Bolas Thrower, Hunting Wolves | "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
 | Spear Hunter (R AH 100, starter) | Reach (kept) | Heavies; the Mammoth | Bonker, Hunting Wolves, Pebbler | kept | reach | `spear_set` (W1) |
 | Drum Shaman (R Sup 110) | Aura +20% attack speed (kept) | even fights at the front | Sabertooth, Atlatl Thrower, Rockfall Shaman | kept | | |
 | Sabertooth (E 200) | Leap (kept) | Atlatl Thrower, Drum Shaman, Herbalist | Cave Bear, Woolly Rhino, Bonker | kept | beast | |
@@ -6486,7 +6486,7 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 |---|---|---|---|---|---|---|
 | Hoplite (C Inf 50, starter) | **Shove** "Shield Bash": every 3rd swing, knockback 20 (replaces its first-hit bonus) | holding the front; spoiling aimed shots | War Chariot, War Elephant, Javelineer | "Every third blow is a shield bash that knocks the target back and spoils its swing." | shove | `shield_lock` (W1) |
 | Javelineer (C Rng 75, starter) | Pierce (kept) | infantry in file, squads | Shield Bearer, Cretan Archer, Amazon Rider | kept | | |
-| War Chariot (C Hvy 150, starter) | **Momentum** "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30 | shooters and supports in open lane | Phalangite, Tragic Chorus, Rhodian Slingers | "After a free run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
+| War Chariot (C Hvy 150, starter) | **Momentum** "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30 | shooters and supports in open lane | Phalangite, Tragic Chorus, Rhodian Slingers | "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
 | Phalangite (R AH 100, starter) | Reach (kept) | Heavies, chariots, the Wooden Horse | Hoplite, Shield Bearer, Rhodian Slingers | kept | reach | `spear_set` (W1) |
 | Standard Bearer (R Sup 110) | Aura +15% damage (kept) | even fights | Amazon Rider, Cretan Archer, Scorpion | kept | | |
 | Scorpion (E Art 200) | **Siege range**: range 560, min 150, 5-6 s, bolt pierces 3, `coverPass`, a quarter to bases, ground only | held lines, shield walls, the Legion's shell, turtles | Amazon Rider, Cretan Archer | "Siege range: from very far back it fires a bolt that skewers up to 3 in a row. Cannot hit troops closer than 150, or air. Quarter damage to bases." | | |
@@ -6512,7 +6512,7 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 |---|---|---|---|---|---|---|
 | Footman (C Inf 50, starter) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its Shield Wall resist) | Longbowman, Crossbowman | Yeoman Archer, Flailman, Mangonel, Alchemist | "Its shield covers it and the troops just behind from straight shots. Arcs pass over." | cover | `shield_lock` (W2) |
 | Longbowman (C Rng 75, starter) | **Snag** (new): 20% slower for 1.5 s | Destrier Knight (no charge while slowed), Brigand | Footman, Yeoman Archer, War Hound | "Its arrows pin the target: it slows by 20% for 1.5 s and cannot charge. Hits air." | | |
-| Destrier Knight (C Hvy 150, starter) | **Momentum** "Lance": run-up 120, +50% pace, ×2, knockback 30 | shooters in open lane | Pikeman, Longbowman, Squires | "After a free run it charges: faster, and its lance deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W2) |
+| Destrier Knight (C Hvy 150, starter) | **Momentum** "Lance": run-up 120, +50% pace, ×2, knockback 30 | shooters in open lane | Pikeman, Longbowman, Squires | "After a clear run it charges: faster, and its lance deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W2) |
 | Pikeman (R AH 100, starter) | Reach (kept) | Destrier, Greatsword, the Ram, the Belfry | Footman, Squires, Flailman | kept | reach | `pike_set` (W2) |
 | Friar (R Sup 110) | Heal (kept) | long fights | Yeoman Archer, Mangonel, War Hound | kept | | |
 | Battering Ram (E Siege 200) | Siege (kept) | bases, forts | Pikeman, Warhammer Sergeant, Footman | kept | | |

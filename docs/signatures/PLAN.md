@@ -22,7 +22,7 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch 
 | The keyword glyph data, readable by UI | `src/core/keywordGlyphs.ts` | 9493f21 (merge) |
 | GATES task 1: `--signatures <n>` in the tools | `tools/**` | a16d896 (merge) |
 | AI tasks 1-2: the signature book and the threat estimates | `src/ai/**` | b95ae70 (merge) |
-| SIM M2: Raider and Plunder, War Cry statuses, the siege range and Aimed Shot checks, the Wedge (and the Phalanx and Pack hit tests), the Firing Line and the Square (built, off in drop 1) | `src/sim/**` (see `reports/lead.md`) | 8d8aca3 to 521c32d |
+| SIM M2: Raider and Plunder, War Cry statuses, the siege range and Aimed Shot checks, the Wedge (and the Phalanx and Pack hit tests), the Firing Line and the Square (built, off in drop 1) | `src/sim/**` (see `reports/lead.md`) | 8d8aca3 to a3adc1b, docs ec2a87c |
 
 ## 2. Rules for every track
 
@@ -167,7 +167,7 @@ regeneration (G1).
 | C1 | The switch (`contentFor`), an empty overlay, the live hash test | CONTENT | done (2091820) |
 | M1 | SIM core: the formation pass, Momentum, Cover (with the coverage rule), Hardened, Shatter, Shove | lead | done (c14c9f0 to 3c34b18) |
 | C3 | The drop-1 rows and strings | CONTENT | done (2091820) |
-| M2 | Raider and Plunder, War Cry, siege range and Aimed Shot checks, the formation bonuses (Phalanx, Wedge, Pack), the Firing Line and Square built | lead (SIM-A) | done (8d8aca3 to 521c32d, 2026-12-15); CONTENT regenerates `counters.sig1.json` |
+| M2 | Raider and Plunder, War Cry, siege range and Aimed Shot checks, the formation bonuses (Phalanx, Wedge, Pack), the Firing Line and Square built | lead (SIM-A) | done (8d8aca3 to a3adc1b, 2026-12-15); CONTENT regenerates `counters.sig1.json` |
 | M3 | The testudo and squads of 4 | SIM-B | building (2026-12-15) |
 | M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | the golden plays every drop-1 kind and formation |
 | G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
@@ -177,7 +177,10 @@ regeneration (G1).
 **The switch-on checklist (the lead's commit, after the owner's check):** `LIVE_SIGNATURE_DROP` 1; `SIM_VERSION`
 11.0.0 and goldens 01-17 re-recorded for the string (their hashes unchanged) plus golden 18; `counters.sig1.json`
 becomes `counters.json`; the clips and sounds installed; captions on; DESIGN A18.17's status line says "built";
-`docs/PROGRESS.md` and `docs/decisions.md` updated.
+`docs/PROGRESS.md` and `docs/decisions.md` updated. CONTENT's note (its report, question 4): the tests that compile
+`raw` directly and compare with `content.hash` (`compile.test.ts`, `signatures.schema.test.ts`) then need the patched
+tables (`applySignatures(raw, metaTables, 1)`), and `signatures.test.ts`, which pins `LIVE_SIGNATURE_DROP` 0 on
+purpose, changes with the switch.
 
 ## 8. Effort (agent-days, from A18.17.15)
 

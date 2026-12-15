@@ -5,13 +5,22 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job 1: `docs/sig
 
 ## Status (kept current; newest first)
 
-- 2026-12-15 ~10:15 UTC: **SIM M2 done** (job 2): Raider and Plunder (8d8aca3), War Cry statuses (a63c58b), the siege
+- 2026-12-15 ~11:00 UTC: **M4 in progress, waiting for M3's merge.** WIP backup f031bca: `tests/fixtures/signatures1.ts`
+  (every drop-1 kind on a Stone card, every formation on), `fixtureSig1` in `helpers.ts`, golden 18's player
+  `src/sim/test/sigPlayer.ts` (a build order over seven slots; Hold to gather 6, then Charge, regroup at 2). The
+  scenario (Stone only, `short`; side 0: Bonker, Pebbler, Spear Hunter, Boulder Hurler, Belly Bowman, Drum Shaman,
+  Hunting Wolves; side 1: Hide Shield, Tuskback, Woolly Rhino, Torch Runner, Scorpion, Pebbler, the Legion) already
+  covers every formation but the testudo (Phalanx 3, Shield Wall 3, Firing Line 20, Square 1, Pack 1, Wedge 1), every
+  glance kind but the testudo's, charges, shoves, raids and Plunder, War Cries, Shatter, Hardened, siege range and
+  aims, in an untracked probe (`src/sim/test/zz_sig1probe.test.ts`, log `S/sig/logs/probe3.log`). The lead's answers to
+  CONTENT's questions 2-4 recorded (decisions.md). Next: merge `main-ipy06f` when the orchestrator reports M3 merged,
+  re-run the probe with the testudo, record golden 18 with its coverage test, fold SIM-B's choices into A18.17.6.
+- 2026-12-15 ~10:20 UTC: **SIM M2 done** (job 2): Raider and Plunder (8d8aca3), War Cry statuses (a63c58b), the siege
   range and Aimed Shot checks (2c06ac2), the Wedge with the Phalanx and Pack hit tests (4eda7ad, test fix 8e99f64),
-  the Firing Line and the Square (521c32d); merged `main-ipy06f` (51cb52b); the docs (DESIGN fold-in of M1 and M2,
-  the decisions entry, PLAN 1 and 7, this report) in the milestone commit. 40 new unit tests; goldens 01-17
-  unchanged; `SIM_VERSION` 10.0.0. The lead's decisions: the Belly Bowman keeps CONTENT's 2.8 s at 93 (see below).
-  Next: CONTENT regenerates `counters.sig1.json`; M4 (golden 18) once SIM-B's M3 is merged (its fixture is drafted
-  in `S/sig/m4/`).
+  the Firing Line and the Square (521c32d), a troop with no attack blocks a raider (a3adc1b, as the AI's book reads
+  it); merged `main-ipy06f` (51cb52b); the docs (DESIGN fold-in of M1 and M2, the decisions entry, PLAN 1 and 7, this
+  report) in ec2a87c. 40 new unit tests; goldens 01-17 unchanged; `SIM_VERSION` 10.0.0. The lead's decisions: the
+  Belly Bowman keeps CONTENT's 2.8 s at 93 (see the decisions entry).
 - 2026-12-15 ~09:45 UTC: **job 2 (SIM-A) started** at `main-ipy06f` c05a3fd. Since 09:31 every tsc, vitest and
   eslint run goes through `S/bin/heavy.sh SIG` (COMMON.md 3); committed states are checked in isolation with
   `S/sig/verify.sh <commit> <paths>` (it exports the commit's `src`, `tests` and configs into a scratch folder, so
@@ -81,9 +90,9 @@ drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
 | 3 | M2: the siege range and Aimed Shot checks | done | 2c06ac2 |
 | 4 | M2: the formation bonuses (Wedge; Phalanx and Pack tested) | done | 4eda7ad, 8e99f64 |
 | 5 | M2: the Firing Line and the Square (built, off in drop 1) | done | 521c32d |
-| 6 | The lead's open decisions: the Belly Bowman's aim (2.8 s at 93, "about 2 s" kept) | done | the M2 docs commit |
+| 6 | The lead's open decisions: the Belly Bowman's aim (2.8 s at 93, "about 2 s" kept); CONTENT's questions 2-4 | done | ec2a87c, the next docs commit |
 | 7 | Contract requests from SIM-B, AI, GATES, UI | none so far | |
-| 8 | M4: `tests/fixtures/signatures1.ts` and golden 18 | waits for M3 (draft in `S/sig/m4/`) | |
+| 8 | M4: `tests/fixtures/signatures1.ts` and golden 18 | fixture and player in (WIP f031bca); the golden waits for M3 | f031bca |
 
 ## Notes for the tracks
 

@@ -2816,3 +2816,14 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
     `bonusBp` names it: a +50% bonus could not fit inside the +35% damage cap. Brace ignores it.
   - Its Brace takes the content's Brace knockback resist. Intervals are divided by `fireRateBp` after a snare; the
     pace ×`speedBp` comes after the slows and the charge pace, before the Siege march.
+
+## Signatures drop 1 (SIG-LEAD): CONTENT's other open questions (2026-12-15)
+
+- **Hidden cards and the gates (CONTENT's question 2).** The War Hound and the Cave Pup are hidden summons with no row
+  in the counter matrix. Gates G2, G3 and G4 and the "20 distinct signatures per age" check skip hidden cards; the
+  card a player plays stands for them (the Kennel Master, the Beast Caller). Bronze has 21 collectable signatures with
+  the Legion, which A18.17.6 adds as a 21st card.
+- **"Clear run" (question 3).** DESIGN A18.17.7's Momentum card texts now say "After a clear run", as the strings do
+  (Pillar 4's copy test bans "free" in string files). Rules prose may keep "free run".
+- **The switch-on (question 4).** CONTENT's note on the tests that compile `raw` directly joins the switch-on checklist
+  (`docs/signatures/PLAN.md` section 7).
