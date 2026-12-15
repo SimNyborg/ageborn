@@ -115,6 +115,23 @@ stale), but they show the set-ups work and already name a few things for the lea
 For the lead: the Belly Bowman's named counter Hoplite works by beating it in melee, not by spoiling its aim, as
 long as the Bowman keeps Brace; and the Boulder Hurler as a named counter of the Hide Shield is weak in a fight.
 
+## Dry run of the whole pipeline (2026-12-15 10:33, tiny sizes, M1 sim, stale matrix: not gate numbers)
+
+Every command ran end to end in about 30 s through `quiet.sh` (`S/sig-gates/dryrun.sh`, reports in `S/sig-gates/dry/`,
+the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once M2 and M3 are in:
+
+- **G9 (headless): the worst-case Full War is +37% slower on drop content** (615 against 449 ms, one run each, load
+  about 2.5; the drop's battle even spawned fewer units: 748 against 810). The live content skips the formation pass
+  (`sigActive` false); on drop content it runs every tick, with the coverage scan per impact. Re-measured with 5 runs
+  after the merge; if it holds, the lead (SIM) gets it as a G9 failure (gate +15%; the budget of 850 ms still holds).
+- **A2.14's Anti-heavy band (65-85) is exceeded** in two fresh duels: Spear Hunter vs Woolly Rhino 86.7% and Phalangite
+  vs War Elephant 86.7% (6 v 4): Hardened's flat cut does not dent the ×3 bolt, and both Heavies lost their cleave.
+- **G3 and G4 on the stale (pre-M1) matrix:** 8 cards short of two answers (the 50-gold raiders and Footman lack a
+  50-gold answer; the Mammoth has none ≥ 55), and 38 counter-twin pairs (r ≥ 0.92), e.g. Hoplite and Legion 0.987,
+  Bonker and Pelt Rager 0.997. Expected to move once the matrix sees the signatures.
+- **G6** reads 0.0 for the Wedge and the testudo: M2's Wedge bonus and M3's testudo are not merged yet (the variant
+  itself works: a cover ball plays differently with its Shield Wall off, `signatures.formations.test.ts`).
+
 ## The static gates, as built
 
 - **G4 method check:** on the live matrix, supports included, my profile correlation (row and column, the pair left

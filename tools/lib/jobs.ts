@@ -127,12 +127,17 @@ export function playJobSafely(job: MatchJob, bots: BotFactory, content: Compiled
   }
 }
 
+/** The content a job plays: the run's content, or its named variant of it (`MatchJob.variant`). */
+export function jobContent(base: CompiledContent, job: Pick<MatchJob, 'variant'>): CompiledContent {
+  return job.variant ? contentVariant(base, job.variant) : base;
+}
+
 /** An executor bound to the loaded bots (one per process or worker). */
 export async function createExecutor(): Promise<{ bots: BotFactory; run(job: MatchJob): JobResult }> {
   const bots = await loadBots();
   // `--patch` and `--signatures` (sim-cli) reach workers through the environment (tools/lib/patch.ts).
   const content = patchedGameContent();
-  return { bots, run: (job) => playJobSafely(job, bots, job.variant ? contentVariant(content, job.variant) : content) };
+  return { bots, run: (job) => playJobSafely(job, bots, jobContent(content, job)) };
 }
 
 /** Results that played to the end or the tick limit (crashed matches left out). */

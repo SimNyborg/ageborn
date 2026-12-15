@@ -113,7 +113,8 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
       return { gate: 'G7', info: false };
     }
     case 'exploits': {
-      const p = /^exploit\.([a-z_]+)\./.exec(checkId)?.[1] ?? '';
+      // a proxy's reported rows (`info.exploit.<proxy>...`) go with its gate
+      const p = /^(?:info\.)?exploit\.([a-z_]+)\./.exec(checkId)?.[1] ?? '';
       if (sig.has(p)) return { gate: 'G5', info: false };
       if (p === 'mono_heavy' || checkId.startsWith('exploit.lane.mono_heavy.')) return { gate: 'G8', info: false };
       return { gate: 'G7', info: false };

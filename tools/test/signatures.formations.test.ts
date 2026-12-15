@@ -5,6 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
+import { jobContent, type MatchJob } from '../lib/jobs';
+import { runJobs } from '../lib/runner';
+import { STRATEGIES } from '../proxies';
+import { setSignatureDrop, SIGNATURES_ENV } from '../lib/signatures';
 import { content as live, contentFor } from '../../src/content';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
@@ -36,6 +40,40 @@ describe('the formations of a drop', () => {
     expect(memberOf(drop1, drop1.units['beast_caller']!, 'pack')).toBe(true);
     expect(memberOf(drop1, drop1.units['friar']!, 'pack')).toBe(false);
   });
+});
+
+describe('a job\'s content variant', () => {
+  it('is the content the job plays (the executor\'s choice), and workers play it like the main thread', async () => {
+    expect(jobContent(drop1, {})).toBe(drop1);
+    const off = jobContent(drop1, { variant: 'links.off.shieldWall' });
+    expect(off).toBe(contentVariant(drop1, 'links.off.shieldWall'));
+    expect(off.economy.formation?.links?.shieldWall).toBeNull();
+    const saved = process.env[SIGNATURES_ENV];
+    setSignatureDrop(1);
+    try {
+      const plan = STRATEGIES.cover_ball.plan(drop1);
+      const job = (id: number, variant?: string): MatchJob => ({
+        id,
+        tag: `v${id}`,
+        seed: 4,
+        format: 'w1.stone',
+        level: 7,
+        plans: [plan, STRATEGIES.balanced.plan(drop1)],
+        seats: [{ kind: 'proxy', proxy: 'cover_ball' }, { kind: 'proxy', proxy: 'balanced' }],
+        subject: 0,
+        maxTicks: 20 * 120,
+        ...(variant ? { variant } : {}),
+      });
+      const jobs = [job(0), job(1, 'links.off.shieldWall'), job(2, 'testudo.off')];
+      const inline = await runJobs(jobs, { workers: 0 });
+      const pooled = await runJobs(jobs, { workers: 2 });
+      expect(pooled.results.map((r) => r.summary)).toEqual(inline.results.map((r) => r.summary));
+      expect(inline.results.every((r) => r.error === undefined)).toBe(true);
+    } finally {
+      if (saved === undefined) delete process.env[SIGNATURES_ENV];
+      else process.env[SIGNATURES_ENV] = saved;
+    }
+  }, 120_000);
 });
 
 describe('the member rows', () => {

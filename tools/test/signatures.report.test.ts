@@ -103,6 +103,7 @@ describe('the gate of a check', () => {
     expect(gateOf('exploits', 'exploit.mono_heavy.short.winRate', changed, 1, null)).toEqual({ gate: 'G8', info: false });
     expect(gateOf('exploits', 'exploit.lane.mono_heavy.w1.stone', changed, 1, null)).toEqual({ gate: 'G8', info: false });
     expect(gateOf('exploits', 'exploit.xp_bank.short.winRate', changed, 1, null)).toEqual({ gate: 'G7', info: false });
+    expect(gateOf('exploits', 'info.exploit.raider_rush.short.finalAge', changed, 1, null)).toEqual({ gate: 'G5', info: false });
     expect(gateOf('formations', 'formation.wedge.tuskback', changed, 1, null)?.gate).toBe('G6');
     expect(gateOf('bench', 'bench.fullwar.slowdown', changed, 1, null)?.gate).toBe('G9');
     expect(gateOf('sigrows', 'raid.short.t2', changed, 1, null)).toEqual({ gate: 'RAID', info: true });
