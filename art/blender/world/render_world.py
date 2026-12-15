@@ -244,6 +244,15 @@ def install(mod, out_dir):
         data = json.load(fh)
     with open(p, "w") as fh:
         json.dump(data, fh, separators=(",", ":"))
+    # the world HD tier (render_hd.py): the HD sheet of the same render goes with its 1x sheet, checked against it
+    # first, so an installed HD sheet always shows the installed 1x sheet's picture (`meta.hdOf`)
+    if kind in ("base", "turret", "decoration") and os.path.exists(os.path.join(out_dir, f"{mod.FILE_SLUG}.hd.json")):
+        from world import look_world, render_hd
+        _, hard = look_world.check_hd(os.path.join(out_dir, f"{mod.FILE_SLUG}.hd.json"),
+                                      os.path.join(out_dir, f"{mod.FILE_SLUG}.json"))
+        if hard:
+            raise RuntimeError(f"{mod.FILE_SLUG}: the HD sheet fails its checks: {'; '.join(hard)}")
+        render_hd.install_hd(out_dir, mod.FILE_SLUG, os.path.relpath(p, REPO))
     return dest
 
 

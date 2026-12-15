@@ -11,8 +11,9 @@ import { WORLD_BASE_MOUNTS_LU, WORLD_OVERRIDES } from '../manifest.world';
 import { frameIndex, WorldAtlas, worldSourceAge, type WorldMeta, type WorldSheet } from '../adapters/worldAtlas';
 
 // base skin models (PLAN 2c) live in art/bases/skins/ (cosmetics.bases.test.ts checks their contract)
-const JSONS = import.meta.glob<SheetFile>(['/public/art/turrets/*/*.json', '/public/art/bases/*.json', '/public/art/bases/skins/*.json'], { eager: true, import: 'default' });
-const PNGS = new Set(Object.keys(import.meta.glob(['/public/art/turrets/*/*.png', '/public/art/bases/*.png', '/public/art/bases/skins/*.png'], { query: '?url', import: 'default' })));
+// (the world HD tier's `.hd.` copies are worldHd.test.ts's)
+const JSONS = import.meta.glob<SheetFile>(['/public/art/turrets/*/*.json', '/public/art/bases/*.json', '/public/art/bases/skins/*.json', '!**/*.hd.json'], { eager: true, import: 'default' });
+const PNGS = new Set(Object.keys(import.meta.glob(['/public/art/turrets/*/*.png', '/public/art/bases/*.png', '/public/art/bases/skins/*.png', '!**/*.hd.png'], { query: '?url', import: 'default' })));
 
 interface SheetFile {
   animations: Record<string, string[]>;

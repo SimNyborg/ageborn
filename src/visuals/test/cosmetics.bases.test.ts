@@ -220,8 +220,9 @@ interface SheetFile {
 
 // the installed sheets, read through Vite (the source tree's tsconfig has no Node types): JSON as data,
 // PNGs as base64 data URLs
-const SHEETS = import.meta.glob<SheetFile>(['/public/art/bases/*.json', '/public/art/bases/skins/*.json'], { eager: true, import: 'default' });
-const PNG_DATA = import.meta.glob<string>(['/public/art/bases/*.png', '/public/art/bases/skins/*.png'], { eager: true, query: '?inline', import: 'default' });
+// (the world HD tier's `.hd.` copies are worldHd.test.ts's)
+const SHEETS = import.meta.glob<SheetFile>(['/public/art/bases/*.json', '/public/art/bases/skins/*.json', '!**/*.hd.json'], { eager: true, import: 'default' });
+const PNG_DATA = import.meta.glob<string>(['/public/art/bases/*.png', '/public/art/bases/skins/*.png', '!**/*.hd.png'], { eager: true, query: '?inline', import: 'default' });
 const readSheet = (source: string): SheetFile => {
   const s = SHEETS[`/public/${source}`];
   if (!s) throw new Error(`no sheet ${source}`);

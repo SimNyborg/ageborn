@@ -421,7 +421,19 @@ export interface AtlasOptions {
    * here (and every world sheet but those bases, `WorldAtlas`) waits for them, at most the gate's bound.
    */
   gate?: LoadGate;
+  /**
+   * The world HD tier (`../worldHd.ts`): the battle's bases and turrets draw their HD sheets. The provider turns it on
+   * where it applies (`wantsWorldHd`: an HD screen outside Lite, unless the device reports little memory); default off.
+   */
+  worldHd?: boolean;
 }
+
+/**
+ * The longest a world HD sheet waits for the unit sheets on their way (ms; `AtlasAdapter.unitLoadsSettled`): the HD
+ * sheets never take the line from the opening's or a hand-over's unit sheets, but a war that keeps loading does not
+ * hold them back for ever.
+ */
+export const WORLD_HD_WAIT_MS = 8000;
 
 /**
  * A showcase-only sheet stays this long after its last lease ends (ms), so going back and forth
@@ -536,6 +548,12 @@ export class AtlasAdapter implements VisualAdapter {
     if (this.releaser) this.releaser.onDequeued = (ts) => this.uploaded(ts);
     this.world = new WorldAtlas((s) => this.url(s));
     this.world.gate = o.gate ?? null;
+    // the world HD tier: HD sheets load once the unit sheets on their way are in, and go to the GPU through the
+    // releaser, which then closes their decoded copies (as the unit sheets')
+    this.world.hd = o.worldHd === true;
+    this.world.hdGate = () => this.unitLoadsSettled(WORLD_HD_WAIT_MS);
+    const r = this.releaser;
+    if (r) this.world.uploader = { add: (ts) => r.add(ts), isQueued: (ts) => r.isQueued(ts), forget: (ts) => r.forget(ts) };
     this.main = sheetSet(o.hd === true);
     this.hdOnly = sheetSet(true);
     this.sd = sheetSet(false);
@@ -578,6 +596,20 @@ export class AtlasAdapter implements VisualAdapter {
       return false;
     }
     return what === 'unit' || what === 'effect' || what === 'projectile';
+  }
+
+  /**
+   * Settles once no unit sheet (core or extras, the battle's copy or the governor's 1x copy) is on its way, or after
+   * `maxMs`: the world HD sheets wait for it (`WorldAtlas.hdGate`), so they never slow the opening or a hand-over.
+   */
+  async unitLoadsSettled(maxMs: number): Promise<void> {
+    const until = Date.now() + maxMs;
+    const bound = new Promise<void>((resolve) => setTimeout(resolve, maxMs));
+    for (let i = 0; i < 50 && Date.now() < until; i++) {
+      const loads = [this.main, this.sd].flatMap((set) => [...set.pending.values(), ...set.extrasPending.values()]);
+      if (loads.length === 0) return;
+      await Promise.race([Promise.allSettled(loads), bound]);
+    }
   }
 
   /** True when the battle's views of this unit sheet are HD (an HD screen; the governor's 1x set is not). */
@@ -1187,12 +1219,15 @@ export class AtlasAdapter implements VisualAdapter {
   createTurret(r: ViewRequest): TurretView {
     const sheet = this.world.get(r.def.source);
     if (!sheet) throw new Error(`Atlas turret sheet "${r.def.source}" is not loaded (${r.key})`);
-    // the sheet stays while this view draws it (a battle lets go of a passed age's turrets, `WorldAtlas.release`)
+    // the sheet stays while this view draws it (a battle lets go of a passed age's turrets, `WorldAtlas.release`), and
+    // its HD sheet loads for it (the world HD tier)
     const onDestroy = this.world.retain(r.def.source);
-    return new AtlasTurretView({ def: r.def, sheet, decor: this.o.decor, side: r.side, teamColor: teamColor(r.side, r.teamPreset), seed: r.seed, onDestroy });
+    return new AtlasTurretView({ def: r.def, sheet, decor: this.o.decor, side: r.side, teamColor: teamColor(r.side, r.teamPreset), seed: r.seed, onDestroy, hd: this.world.hdLink(r.def.source) });
   }
 
   createBase(r: BaseRequest): BaseView {
+    // the world HD tier, for the battle's bases (a menu stage's base draws on its own context: the 1x sheets)
+    const hd = this.world.stageLive ? undefined : (source: string) => this.world.hdLink(source);
     return new AtlasBaseView({
       age: r.age,
       side: r.side,
@@ -1214,6 +1249,8 @@ export class AtlasAdapter implements VisualAdapter {
         if (own) return own;
         return this.o.entries().find((d) => d.kind === 'atlas' && d.source === `art/bases/${age}.json`)?.clips['collapse']?.ref;
       },
+      // the world HD tier: the HD sheet of whatever sheet the base draws
+      ...(hd ? { hdLink: hd } : {}),
     });
   }
 

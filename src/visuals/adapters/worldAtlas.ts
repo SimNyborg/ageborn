@@ -15,10 +15,11 @@
  *   `treasury` (frame n = Treasury level n + 1), plus `mountsLu`, `lightsLu`, `smokeLu`, `hornLu`.
  * Every clip has a `<clip>_team` twin: grey team surfaces drawn tinted UNDER the base frame.
  */
-import { ImageSource, Spritesheet, Texture, type SpritesheetData } from 'pixi.js';
+import { ImageSource, Spritesheet, Texture, type SpritesheetData, type TextureSource } from 'pixi.js';
 import type { VisualDef } from '@/contracts/art';
 import type { AgeId } from '@/contracts/ids';
 import { trackSource } from '../textureMemory';
+import { worldHdBytes, worldHdSource } from '../worldHd';
 import { loadWorldSheet } from './worldPortrait';
 
 export interface WorldClipMeta {
@@ -349,6 +350,40 @@ export function isWorldSource(source: string): boolean {
  */
 export const WORLD_RETRY_MS = 5000;
 
+/**
+ * A view's hold on the HD sheet of the world sheet it draws (the world HD tier, `../worldHd.ts`; `WorldAtlas.hdLink`).
+ * The hold starts with the link: the HD sheet loads (after the screen's unit sheets) and is uploaded; `sheet()` hands it
+ * over once it can be drawn. A view that no longer wants it (Lite, `want(false)`) or leaves its sheet (`release`) lets
+ * go of it; the last hold to go releases its texture, so the view's 1x sheet is what stays (the drop-back).
+ */
+export interface WorldHdLink {
+  /** The HD source this link holds. */
+  readonly source: string;
+  /** The HD sheet once it can be drawn (loaded, and on the GPU where the app uploads it), else undefined. */
+  sheet(): WorldSheet | undefined;
+  /** The view wants the HD sheet (true, as made) or lets go of it for now (false: Lite). Idempotent. */
+  want(on: boolean): void;
+  /** Lets go of it for good (the view is gone, or draws another sheet now). Idempotent. */
+  release(): void;
+}
+
+/**
+ * The app's GPU uploader as the world HD sheets use it (the unit sheets' `SheetReleaser`, through the atlas tier): an HD
+ * sheet is uploaded on a coming frame (big ones spaced out, none in an evolve's quiet window) and its decoded CPU copy is
+ * closed then, as the unit sheets' are (G7). Until it is on the GPU its views keep the 1x sheet.
+ */
+export interface WorldUploader {
+  add(source: TextureSource): void;
+  isQueued(source: TextureSource): boolean;
+  forget(source: TextureSource): void;
+}
+
+/** The texture source behind a loaded world sheet (one per sheet), or null. */
+export function sheetSource(sheet: WorldSheet): TextureSource | null {
+  for (const frames of Object.values(sheet.animations)) for (const t of frames) if (t.source) return t.source;
+  return null;
+}
+
 export class WorldAtlas {
   private readonly sheets = new Map<string, WorldSheet>();
   private readonly pending = new Map<string, Promise<WorldSheet | null>>();
@@ -369,6 +404,51 @@ export class WorldAtlas {
    * `first`). Null: every sheet starts at once.
    */
   gate: LoadGate | null = null;
+
+  /**
+   * The world HD tier is on for this screen (`../worldHd.ts` `wantsWorldHd`; the provider sets it): `hdLink` hands
+   * views a hold on their sheet's HD sheet. Off: `hdLink` is null and everything draws the 1x sheets.
+   */
+  hd = false;
+  /**
+   * When an HD sheet's load may start (the provider's: once the screen's unit sheets are in, so HD never slows the
+   * opening or an evolve's hand-over); null: at once (behind the opening gate like every world sheet).
+   */
+  hdGate: (() => Promise<void>) | null = null;
+  /** The app's uploader for the HD sheets (atlas tier); null: Pixi uploads an HD sheet on its first draw. */
+  uploader: WorldUploader | null = null;
+  /** Told when the HD sheets held change (the memory governor plans again). */
+  onHdChange: (() => void) | null = null;
+  /**
+   * Holds per HD source (`hdLink`), the HD sources waiting for `hdGate` or loading, and the HD sources that have
+   * landed (loaded and handed to the uploader: drawable once it has uploaded them).
+   */
+  private readonly hdHolds = new Map<string, number>();
+  private readonly hdStarting = new Set<string>();
+  private readonly hdLanded = new Set<string>();
+  /**
+   * Menu stages live now (the card showcase, the Customize diorama, the capsule show: the provider's `showcaseLease`,
+   * `openStage`). They draw on WebGL contexts of their own (decisions "Safari and iPhone": world sheets keep their
+   * decoded copies so a second context can upload them), and an HD sheet's decoded copy is closed once it is on the
+   * app's GPU: views made while one is live take no HD link, so the menus draw the 1x sheets as before.
+   */
+  private stages = 0;
+
+  /** True while a menu stage is live (`openStage`): views made now are the stage's, and draw the 1x sheets. */
+  get stageLive(): boolean {
+    return this.stages > 0;
+  }
+
+  /** A menu stage opens (see `stages`); the returned function closes it (idempotent). */
+  openStage(): () => void {
+    this.stages++;
+    let open = true;
+    return () => {
+      if (!open) return;
+      open = false;
+      this.stages = Math.max(0, this.stages - 1);
+    };
+  }
 
   /**
    * `load` loads a sheet (tests pass a fake; default `loadWorldSheetFile`, whose sheets dispose of themselves),
@@ -521,7 +601,7 @@ export class WorldAtlas {
   release(drop: (source: string) => boolean): number {
     let n = 0;
     for (const [source, sheet] of [...this.sheets]) {
-      if (isBaseSkinSource(source) || (this.views.get(source) ?? 0) > 0 || !drop(source)) continue;
+      if (isBaseSkinSource(source) || (this.views.get(source) ?? 0) > 0 || (this.hdHolds.get(source) ?? 0) > 0 || !drop(source)) continue;
       this.sheets.delete(source);
       this.failed.delete(source);
       n++;
@@ -554,6 +634,129 @@ export class WorldAtlas {
       for (const frames of Object.values(sheet.animations)) for (const t of frames) seen.add(t.source);
       for (const s of seen) if (typeof ImageBitmap !== 'undefined' && s.resource instanceof ImageBitmap) s.resource.close();
     }
+  }
+
+  /**
+   * A view's hold on the HD sheet of `source` (the world HD tier, {@link WorldHdLink}): null when the tier is off, the
+   * sheet has no HD sheet, or a menu stage is live (`openStage`: the view is the stage's, on its own WebGL context). The
+   * hold starts now: the HD sheet loads once `hdGate` lets it and is uploaded; the view draws its 1x sheet until
+   * `sheet()` hands the HD one over.
+   */
+  hdLink(source: string): WorldHdLink | null {
+    const hd = this.hd && this.stages === 0 ? worldHdSource(source) : null;
+    if (!hd) return null;
+    let held = false;
+    let gone = false;
+    const hold = (): void => {
+      if (held || gone) return;
+      held = true;
+      this.holdHd(hd);
+    };
+    const drop = (): void => {
+      if (!held) return;
+      held = false;
+      this.dropHd(hd);
+    };
+    hold();
+    return {
+      source: hd,
+      sheet: () => (held ? this.readyHd(hd) : undefined),
+      want: (on) => (on ? hold() : drop()),
+      release: () => {
+        drop();
+        gone = true;
+      },
+    };
+  }
+
+  private holdHd(hd: string): void {
+    const n = (this.hdHolds.get(hd) ?? 0) + 1;
+    this.hdHolds.set(hd, n);
+    if (n > 1) return;
+    this.onHdChange?.();
+    this.startHd(hd);
+  }
+
+  /**
+   * Loads a held HD sheet once `hdGate` lets it (unless it is in or on its way): uploaded when it lands, or let go of
+   * at once when no view holds it any more. A failed load is tried again by a later ask after {@link WORLD_RETRY_MS}.
+   */
+  private startHd(hd: string): void {
+    if (this.hdLanded.has(hd) || this.hdStarting.has(hd) || this.isFailed(hd)) return;
+    this.hdStarting.add(hd);
+    const start = this.hdGate ? this.hdGate().catch(() => undefined) : Promise.resolve();
+    void start
+      .then(() => ((this.hdHolds.get(hd) ?? 0) > 0 ? this.ensure(hd) : null))
+      .then((s) => {
+        this.hdStarting.delete(hd);
+        if (!s) return;
+        // let go of while it loaded: it goes at once
+        if ((this.hdHolds.get(hd) ?? 0) === 0) {
+          this.disposeHd(hd);
+          return;
+        }
+        // to the GPU on a coming frame; drawable once there (`drawableHd`)
+        this.hdLanded.add(hd);
+        const src = sheetSource(s);
+        if (src) this.uploader?.add(src);
+      });
+  }
+
+  private dropHd(hd: string): void {
+    const n = (this.hdHolds.get(hd) ?? 1) - 1;
+    if (n > 0) {
+      this.hdHolds.set(hd, n);
+      return;
+    }
+    this.hdHolds.delete(hd);
+    // a load in flight disposes of it when it lands (`holdHd`)
+    this.disposeHd(hd);
+    this.onHdChange?.();
+  }
+
+  /** The HD sheet once it can be drawn: loaded, and uploaded where an uploader takes it (its CPU copy is gone then). */
+  private readyHd(hd: string): WorldSheet | undefined {
+    // a load that failed (a dropped fetch) is asked for again once its retry window has passed
+    if (!this.hdLanded.has(hd) && (this.hdHolds.get(hd) ?? 0) > 0) this.startHd(hd);
+    return this.drawableHd(hd);
+  }
+
+  private drawableHd(hd: string): WorldSheet | undefined {
+    const s = this.hdLanded.has(hd) ? this.sheets.get(hd) : undefined;
+    if (!s) return undefined;
+    const src = this.uploader ? sheetSource(s) : null;
+    return src && this.uploader?.isQueued(src) ? undefined : s;
+  }
+
+  /** Lets go of a loaded HD sheet: off the uploader's queue, its texture and decoded copy released. */
+  private disposeHd(hd: string): void {
+    this.hdLanded.delete(hd);
+    const s = this.sheets.get(hd);
+    if (!s) return;
+    this.sheets.delete(hd);
+    const src = sheetSource(s);
+    if (src) this.uploader?.forget(src);
+    if (s.dispose) s.dispose();
+    else if (this.unload) void Promise.resolve(this.unload(this.url(hd))).catch(() => undefined);
+  }
+
+  /**
+   * The world HD sheets held now (the memory governor counts them, `sheetBudget.ts`): how many, their decoded bytes
+   * (from the generated table, so a load in flight counts already) and how many can be drawn.
+   */
+  hdStats(): { held: number; bytes: number; ready: number; sources: string[] } {
+    let bytes = 0;
+    let ready = 0;
+    for (const hd of this.hdHolds.keys()) {
+      bytes += worldHdBytes(hd.replace(/\.hd\.json$/, '.json'));
+      if (this.drawableHd(hd)) ready++;
+    }
+    return { held: this.hdHolds.size, bytes, ready, sources: [...this.hdHolds.keys()].sort() };
+  }
+
+  /** Views holding an HD source (tests). */
+  hdHoldCount(hd: string): number {
+    return this.hdHolds.get(hd) ?? 0;
   }
 
   /** Loads the world sheets of the given ages among `defs` (only those `want` accepts, when given). */

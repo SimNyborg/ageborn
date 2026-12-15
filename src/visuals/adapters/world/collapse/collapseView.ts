@@ -41,6 +41,12 @@ export interface CollapseProp {
 
 export interface CollapseViewOptions {
   sheet: WorldSheet;
+  /**
+   * The sheet the fracture is laid out on (the body's outline and its opaque art; default `sheet`): the 1x sheet when
+   * `sheet` is its HD sheet (the world HD tier), so a base breaks into the same pieces on every screen, and its decoded
+   * copy can be read (an HD sheet's is released once it is on the GPU). The pieces draw from `sheet`.
+   */
+  maskSheet?: WorldSheet;
   /** Body frame index (the crumble stage). */
   stage: number;
   teamColor: number;
@@ -316,19 +322,25 @@ export class CollapseView {
     const stage = Math.max(0, Math.min((A['body']?.length ?? 1) - 1, o.stage));
     const main = A['body']?.[stage];
     const team = A['body_team']?.[stage];
-    const rm = texRect(main);
-    const rt = texRect(team);
-    const rect: Rect = rm ? { x: rm.x * k, y: rm.y * k, w: rm.w * k, h: rm.h * k } : { x: -180, y: -300, w: 200, h: 300 };
+    // the fracture's outline and mask (the 1x sheet's, when the pieces draw from its HD sheet)
+    const G = o.maskSheet ?? o.sheet;
+    const gk = G.luPerUnit;
+    const gStage = Math.max(0, Math.min((G.animations['body']?.length ?? 1) - 1, o.stage));
+    const gMain = G.animations['body']?.[gStage];
+    const gTeam = G.animations['body_team']?.[gStage];
+    const rm = texRect(gMain);
+    const rt = texRect(gTeam);
+    const rect: Rect = rm ? { x: rm.x * gk, y: rm.y * gk, w: rm.w * gk, h: rm.h * gk } : { x: -180, y: -300, w: 200, h: 300 };
     if (rt) {
-      const x0 = Math.min(rect.x, rt.x * k);
-      const y0 = Math.min(rect.y, rt.y * k);
-      rect.w = Math.max(rect.x + rect.w, (rt.x + rt.w) * k) - x0;
-      rect.h = Math.max(rect.y + rect.h, (rt.y + rt.h) * k) - y0;
+      const x0 = Math.min(rect.x, rt.x * gk);
+      const y0 = Math.min(rect.y, rt.y * gk);
+      rect.w = Math.max(rect.x + rect.w, (rt.x + rt.w) * gk) - x0;
+      rect.h = Math.max(rect.y + rect.h, (rt.y + rt.h) * gk) - y0;
       rect.x = x0;
       rect.y = y0;
     }
-    const mm = alphaMask(main, k);
-    const mt = alphaMask(team, k);
+    const mm = alphaMask(gMain, gk);
+    const mt = alphaMask(gTeam, gk);
     const mask: Mask | null = mm || mt ? (x, y) => Math.max(mm ? mm(x, y) : 0, mt ? mt(x, y) : 0) : null;
     const p = o.profile;
     const lite = o.motion.lite;

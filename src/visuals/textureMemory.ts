@@ -70,14 +70,18 @@ export function trackSource(s: TextureSource): void {
   s.once('destroy', () => tracked.delete(s));
 }
 
-/** What a decoded image is, by its label (the memory hook's `kinds`; review M, 2026-10-18). */
-export type MemoryKind = 'unitHd' | 'unitSd' | 'bake' | 'world' | 'backdrop' | 'other';
+/**
+ * What a decoded image is, by its label (the memory hook's `kinds`; review M, 2026-10-18). `worldHd`: the world HD
+ * tier's sheets (bases, base skins, turrets, decorations; `worldHd.ts`); the forts' HD sheets stay `world`.
+ */
+export type MemoryKind = 'unitHd' | 'unitSd' | 'bake' | 'world' | 'worldHd' | 'backdrop' | 'other';
 
 /** The kind of a texture source or cached image by its label (an image URL, or a name such as `bake page`). */
 export function memoryKind(label: string): MemoryKind {
   if (/art\/units\/[^?#]*\.hd\.(png|webp)/.test(label)) return 'unitHd';
   if (/art\/units\//.test(label)) return 'unitSd';
   if (label.startsWith('bake page')) return 'bake';
+  if (/art\/(turrets|bases|cosmetics\/decorations)\/[^?#]*\.hd\.png/.test(label)) return 'worldHd';
   if (/art\/(turrets|bases|forts)\//.test(label)) return 'world';
   if (/art\/(backdrops|ground)\/|^backdrop/.test(label)) return 'backdrop';
   return 'other';
@@ -144,7 +148,7 @@ export function textureMemory(renderer?: unknown, o: { detail?: number; kinds?: 
   }
   let kinds: Record<MemoryKind, number> | undefined;
   if (o.kinds) {
-    kinds = { unitHd: 0, unitSd: 0, bake: 0, world: 0, backdrop: 0, other: 0 };
+    kinds = { unitHd: 0, unitSd: 0, bake: 0, world: 0, worldHd: 0, backdrop: 0, other: 0 };
     for (const it of items) kinds[memoryKind(it.label.replace(/^[A-Za-z]+: /, ''))] += it.bytes;
   }
   const top = o.detail ? items.sort((a, b) => b.bytes - a.bytes).slice(0, o.detail) : undefined;

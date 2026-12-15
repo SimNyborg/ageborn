@@ -17,6 +17,12 @@
  *
  * Coordinates: the root sits on a mount point in the parent's space (lu); `aimAt(x)` aims at
  * ground level (y = 0) of that space, as in the procedural view; `aimAtPoint(x, y)` at any point.
+ *
+ * The world HD tier (`../../worldHd.ts`, `hd`): on a dense screen the turret holds its HD sheet from the moment it is
+ * made. It draws its 1x sheet until the HD sheet is loaded and on the GPU, then switches: at once while nothing of it
+ * can be seen changing (in the air of its build drop, out of sight, before its Modernise light opens), otherwise with a
+ * short cross-fade, the 1x frames fading out over the HD ones in step (`HD_FADE_MS`). Lite (`setMotion`) goes back to
+ * the 1x sheet and lets go of the HD one; so does the turret when it goes.
  */
 import { Container, Sprite, Texture } from 'pixi.js';
 import type { TurretView, VisualDef } from '@/contracts/art';
@@ -25,7 +31,7 @@ import { mulberry32, type CosmeticRng } from '@/core/rng';
 import type { PartBaker } from '../../bake';
 import { FX_ZONES } from '../../effects/sprites';
 import { partSprite, PuffList } from '../procedural/shared';
-import { clipDurations, frameIndex, setFrame, type WorldSheet } from '../worldAtlas';
+import { clipDurations, frameIndex, setFrame, type WorldHdLink, type WorldSheet } from '../worldAtlas';
 import { Bits, bump, clamp01, DEFAULT_MOTION, easeInQuad, easeOutCubic, springSettle, type ViewMotion } from './upgradeFx';
 
 export interface AtlasTurretOptions {
@@ -37,7 +43,12 @@ export interface AtlasTurretOptions {
   seed: number;
   /** Runs once when the view is destroyed (the world atlas counts the views on a sheet, 2026-10-18). */
   onDestroy?: () => void;
+  /** The world HD tier: the hold on this turret's HD sheet (`WorldAtlas.hdLink`); absent or null: the 1x sheet only. */
+  hd?: WorldHdLink | null;
 }
+
+/** The world HD tier: how long the 1x frames take to fade out over the HD ones when a visible turret switches (ms). */
+export const HD_FADE_MS = 360;
 
 type Mode = 'idle' | 'fire' | 'build' | 'sell' | 'modernise';
 
@@ -72,6 +83,8 @@ interface Pair {
   /** Additive white copy of the frame for the impact and modernise glow. */
   flash: Sprite;
   c: Container;
+  /** The world HD tier's cross-fade: the 1x frame (and its team twin) fading out over the HD one, in step with it. */
+  ghost: { team: Sprite; base: Sprite } | null;
 }
 
 function pair(): Pair {
@@ -83,13 +96,7 @@ function pair(): Pair {
   flash.tint = 0xfff6e8;
   flash.alpha = 0;
   c.addChild(team, base, flash);
-  return { team, base, flash, c };
-}
-
-function frame(p: Pair, base: Texture | undefined, team: Texture | undefined): void {
-  setFrame(p.base, base);
-  setFrame(p.team, team);
-  setFrame(p.flash, base);
+  return { team, base, flash, c, ghost: null };
 }
 
 export class AtlasTurretView implements TurretView {
@@ -108,7 +115,12 @@ export class AtlasTurretView implements TurretView {
   private readonly shadow: Container;
   private readonly rng: CosmeticRng;
   private readonly facing: 1 | -1;
-  private readonly k: number;
+  /** Lu per texture unit of the sheet drawn (the same for its 1x and HD sheets). */
+  private k: number;
+  /** The sheet drawn now: the 1x sheet, or its HD sheet once that is in (the world HD tier). */
+  private sheet: WorldSheet;
+  /** The world HD tier's cross-fade: ms into it, and the 1x sheet whose frames fade out over the HD ones. */
+  private hdFade: { t: number; from: WorldSheet } | null = null;
   private readonly pivot: { x: number; y: number };
   private readonly aimLimits: [number, number];
   private mode: Mode = 'idle';
@@ -136,7 +148,9 @@ export class AtlasTurretView implements TurretView {
     const m = o.sheet.meta;
     this.facing = o.side === 0 ? 1 : -1;
     this.rng = mulberry32(o.seed);
-    this.k = o.sheet.luPerUnit;
+    // the HD sheet when it is in already (a turret made again on a mount whose HD sheet another view holds)
+    this.sheet = o.hd?.sheet() ?? o.sheet;
+    this.k = this.sheet.luPerUnit;
     this.root.label = o.def.source;
     const p = m.pivotLu ?? [0, m.heightLu * 0.5];
     this.pivot = { x: p[0], y: -p[1] };
@@ -164,8 +178,96 @@ export class AtlasTurretView implements TurretView {
     this.shadow = partSprite(o.decor, 'shared.shadow', FX_ZONES);
     this.shadow.visible = false;
     this.root.addChild(this.shadow, this.body, this.overlay);
-    frame(this.mount, o.sheet.animations['mount']?.[0], o.sheet.animations['mount_team']?.[0]);
+    this.frame(this.mount, 'mount', 0);
     this.show();
+  }
+
+  /** Shows step `i` of `clip` on a pair from the sheet drawn (and, in the HD cross-fade, the 1x step over it). */
+  private frame(p: Pair, clip: string, i: number): void {
+    const A = this.sheet.animations;
+    const base = A[clip]?.[i];
+    setFrame(p.base, base);
+    setFrame(p.team, A[`${clip}_team`]?.[i]);
+    setFrame(p.flash, base);
+    const g = p.ghost;
+    const from = this.hdFade?.from;
+    if (g && from) {
+      setFrame(g.base, from.animations[clip]?.[i]);
+      setFrame(g.team, from.animations[`${clip}_team`]?.[i]);
+    }
+  }
+
+  /** The sheet drawn now (tests, dev pages): its 1x sheet, or its HD sheet. */
+  get drawnSheet(): WorldSheet {
+    return this.sheet;
+  }
+
+  /**
+   * The world HD tier: switches to the HD sheet once it can be drawn (Lite keeps the 1x sheet). Invisible moments take
+   * it at once: in the air of the build drop, before a Modernise's light opens, or with the turret out of sight;
+   * otherwise the 1x frames fade out over the HD ones (`HD_FADE_MS`).
+   */
+  private checkHd(): void {
+    const link = this.o.hd;
+    if (!link || this.sheet !== this.o.sheet || this.motion.lite || this.destroyed) return;
+    const hd = link.sheet();
+    if (!hd) return;
+    const unseen =
+      !this.root.visible ||
+      this.body.alpha < 0.05 ||
+      (this.mode === 'build' && !this.emerge && this.t < DROP_MS * 0.8) ||
+      (this.mode === 'build' && this.emerge && this.t < EMERGE_DELAY_MS);
+    this.useSheet(hd, unseen ? null : this.o.sheet);
+  }
+
+  /** Draws `sheet` from now on; `fadeFrom`: the sheet whose frames fade out over it (the HD cross-fade), or none. */
+  private useSheet(sheet: WorldSheet, fadeFrom: WorldSheet | null): void {
+    this.endHdFade();
+    this.sheet = sheet;
+    this.k = sheet.luPerUnit;
+    this.art.scale.set(this.k);
+    this.headPivot.position.set(this.pivot.x / this.k, this.pivot.y / this.k);
+    this.head.c.position.set(-this.pivot.x / this.k, -this.pivot.y / this.k);
+    if (fadeFrom) {
+      this.hdFade = { t: 0, from: fadeFrom };
+      for (const p of [this.mount, this.head, this.whole]) {
+        const team = new Sprite(Texture.EMPTY);
+        team.tint = this.o.teamColor;
+        const base = new Sprite(Texture.EMPTY);
+        // over the HD frame, under the flash
+        p.c.addChildAt(team, p.c.getChildIndex(p.flash));
+        p.c.addChildAt(base, p.c.getChildIndex(p.flash));
+        p.ghost = { team, base };
+      }
+    }
+    this.frame(this.mount, 'mount', 0);
+    this.show();
+    this.moveHead(0);
+  }
+
+  private stepHdFade(dtMs: number): void {
+    const f = this.hdFade;
+    if (!f) return;
+    f.t += dtMs;
+    const u = clamp01(f.t / HD_FADE_MS);
+    // ease in and out: the sharper frames come through without a visible step
+    const a = 1 - u * u * (3 - 2 * u);
+    for (const p of [this.mount, this.head, this.whole]) {
+      if (!p.ghost) continue;
+      p.ghost.team.alpha = a;
+      p.ghost.base.alpha = a;
+    }
+    if (u >= 1) this.endHdFade();
+  }
+
+  private endHdFade(): void {
+    if (!this.hdFade) return;
+    this.hdFade = null;
+    for (const p of [this.mount, this.head, this.whole]) {
+      p.ghost?.team.destroy();
+      p.ghost?.base.destroy();
+      p.ghost = null;
+    }
   }
 
   aimAt(x: number): void {
@@ -200,9 +302,14 @@ export class AtlasTurretView implements TurretView {
     this.moveHead(0);
   }
 
-  /** Motion options from the render layer (duck-typed on top of the TurretView contract). */
+  /**
+   * Motion options from the render layer (duck-typed on top of the TurretView contract). Lite (the Graphics preset, or
+   * Auto dropping to it) draws the 1x sheet and lets go of the HD one: the battle's resolution drops at that moment.
+   */
   setMotion(m: ViewMotion): void {
     this.motion = m;
+    if (m.lite && this.sheet !== this.o.sheet && !this.destroyed) this.useSheet(this.o.sheet, null);
+    this.o.hd?.want(!m.lite);
   }
 
   /** The new turret of a Modernise: it grows out of the old one's light (duck-typed). */
@@ -242,6 +349,8 @@ export class AtlasTurretView implements TurretView {
 
   update(dtMs: number): void {
     if (this.destroyed) return;
+    this.checkHd();
+    this.stepHdFade(dtMs);
     this.clockMs += dtMs;
     this.t += dtMs;
     this.idleT += dtMs;
@@ -309,7 +418,7 @@ export class AtlasTurretView implements TurretView {
         this.t = 0;
       }
     } else if (this.mode === 'fire') {
-      const total = clipDurations(this.o.sheet, 'fire').reduce((a, b) => a + b, 0);
+      const total = clipDurations(this.sheet, 'fire').reduce((a, b) => a + b, 0);
       if (this.t >= total) this.mode = 'idle';
     } else if (this.mode === 'modernise') {
       ({ sx, sy } = this.stepVanish());
@@ -344,7 +453,7 @@ export class AtlasTurretView implements TurretView {
     if (this.outdated) {
       const k = 0.5 + 0.5 * Math.sin(this.clockMs / 220);
       this.arrow.alpha = 0.55 + 0.45 * k;
-      this.arrow.y = -this.o.sheet.meta.heightLu - 12 - 3 * k;
+      this.arrow.y = -this.sheet.meta.heightLu - 12 - 3 * k;
     }
     this.puffs.update(dtMs);
     this.bits.update(dtMs);
@@ -361,7 +470,7 @@ export class AtlasTurretView implements TurretView {
     }
     if (!this.vanished) {
       this.vanished = true;
-      this.sparks(0, -this.o.sheet.meta.heightLu * 0.5, this.motion.lite ? 4 : 8, 160, 0xfff6e2);
+      this.sparks(0, -this.sheet.meta.heightLu * 0.5, this.motion.lite ? 4 : 8, 160, 0xfff6e2);
     }
     const u = clamp01((t - GLOW_MS) / VANISH_MS);
     this.flashA = 1;
@@ -379,7 +488,7 @@ export class AtlasTurretView implements TurretView {
     }
     if (!this.emerged) {
       this.emerged = true;
-      const h = this.o.sheet.meta.heightLu;
+      const h = this.sheet.meta.heightLu;
       const ring = partSprite(this.o.decor, 'fx.p.ringThick', FX_ZONES);
       ring.tint = 0xfff4e2;
       ring.position.set(0, -h * 0.45);
@@ -449,15 +558,15 @@ export class AtlasTurretView implements TurretView {
    * sheet's measured size (duck-typed; the card showcase frames its stage with it).
    */
   extentLu(): { front: number; back: number; top: number } {
-    const m = this.o.sheet.meta;
+    const m = this.sheet.meta;
     const half = (m.widthLu ?? m.heightLu * 0.8) / 2;
     return { front: half, back: half, top: m.heightLu };
   }
 
   /** Muzzle point in body space (lu, y down, facing right) for the current fire frame and aim. */
   private muzzle(): { x: number; y: number } {
-    const list = this.o.sheet.meta.clips['fire']?.anchorsLu?.['muzzle'];
-    const d = clipDurations(this.o.sheet, 'fire');
+    const list = this.sheet.meta.clips['fire']?.anchorsLu?.['muzzle'];
+    const d = clipDurations(this.sheet, 'fire');
     const i = frameIndex(d, this.t, false);
     const raw = list?.[Math.min(i, (list?.length ?? 1) - 1)] ?? [this.pivot.x + 20, -this.pivot.y];
     const vx = raw[0] - this.pivot.x;
@@ -467,15 +576,15 @@ export class AtlasTurretView implements TurretView {
   }
 
   private show(): void {
-    const A = this.o.sheet.animations;
+    const A = this.sheet.animations;
     // a Modernise shows the turret itself glowing away; a sale shows it breaking down
     const wholeClip = this.mode === 'build' ? 'build' : this.mode === 'sell' ? 'destroyed' : null;
     if (wholeClip && A[wholeClip]) {
-      const d = clipDurations(this.o.sheet, wholeClip);
+      const d = clipDurations(this.sheet, wholeClip);
       // build: frame 0 while dropping, then the landing squash frames
       const t = wholeClip === 'build' ? Math.max(0, this.t - (this.emerge ? EMERGE_DELAY_MS : DROP_MS) + (d[0] ?? 0)) : this.t;
       const i = frameIndex(d, t, false);
-      frame(this.whole, A[wholeClip]?.[i], A[`${wholeClip}_team`]?.[i]);
+      this.frame(this.whole, wholeClip, i);
       this.whole.c.visible = true;
       this.mount.c.visible = false;
       this.headPivot.visible = false;
@@ -485,9 +594,9 @@ export class AtlasTurretView implements TurretView {
     this.mount.c.visible = true;
     this.headPivot.visible = true;
     const clip = this.mode === 'fire' && A['fire'] ? 'fire' : 'idle';
-    const d = clipDurations(this.o.sheet, clip);
+    const d = clipDurations(this.sheet, clip);
     const i = frameIndex(d, clip === 'fire' ? this.t : this.idleT, clip === 'idle');
-    frame(this.head, A[clip]?.[i], A[`${clip}_team`]?.[i]);
+    this.frame(this.head, clip, i);
   }
 
   private sparks(x: number, y: number, n: number, speed: number, tint: number): void {
@@ -524,10 +633,13 @@ export class AtlasTurretView implements TurretView {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.hdFade = null;
     this.puffs.clear();
     this.bits.clear();
     this.root.destroy({ children: true });
     this.o.onDestroy?.();
+    // its HD sheet goes once no other turret draws it (after its sprites, which drew it)
+    this.o.hd?.release();
   }
 
   /** Test and gallery hooks. */
