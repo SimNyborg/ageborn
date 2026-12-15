@@ -33,6 +33,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -61,8 +62,13 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 0.8      # steel and bronze over most of him: the highlight share back inside the audit's 0.06-0.10
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze bruiser (a square jaw, a broken nose, small deep-set eyes),
+# clean-shaven with stubble: the four legionaries share one head (they are one squad), a stocky build
+HEAD_TYPE = H.card("bronze", "bruiser", hair=None, beard="stubble", tone="olive")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", STEEL: "iron", STEEL_DK: "iron",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", STEEL: "iron", STEEL_DK: "iron",
                   STEEL_HI: "iron", WINE: "cloth", WINE_DK: "cloth", CREAM: "ceramic", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.BRONZE: "bronze", B.BRONZE_HI: "bronze", B.AGED: "bronze", B.AGED_DK: "bronze",
@@ -244,7 +250,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False)       # caligae: sandals strapped up the calf
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False)       # caligae: sandals strapped up the calf
 
     # the tunic: a wine-plum skirt under the lorica (its hem on a follow-through joint, >= 9 lu above the soles)
     g = Geo().blob((0, 0, 20.0), (10.6, 9.8, 6.0), p=2.4)
@@ -293,14 +299,15 @@ def build(rig):
             rig.part(f"arm_{s}", g, STEEL_DK, finish="metal", outline=0)
 
     # the head: the face kit (clean-shaven), the galea on its own joint (it clanks down, it rolls away in the death)
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), mouth_z=44.6, mouth_w=5.0)
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), mouth_z=44.6,
+               mouth_w=5.0)
     rig.joint("helm", "head", HELM_C)
     _galea(rig, "helm")
     rig.joint("helm_loose", "root", HELM_C, hidden=True)
     _galea(rig, "helm_loose", crest_joint="helm_loose")
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.1, r1=3.7)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.1, r1=3.7)
     for s in ("r", "l"):                                          # leather bracers
         g = Geo().blob((0, B.ARM_Y[s], B.HAND_Z + 3.4), (4.4, 4.4, 1.9), p=2.6)
         rig.part(f"fore_{s}", g, B.LEATHER, outline=0.7)
@@ -316,6 +323,8 @@ def build(rig):
     # the loose scutum the death leaves him lying on
     rig.joint("sc_loose", "root", (0, 0, 0), hidden=True)
     _scutum(rig, "sc_loose", c=(0.0, -14.0, 0.0))
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

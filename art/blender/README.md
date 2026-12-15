@@ -483,6 +483,50 @@ greyscale at game scale (ART-1, ART-5). Faces vary inside an age: head shape, ag
 text or invented glyphs (ART-7). Glow only as an event signal (ART-8). Backdrops vary their composition and never
 repeat a prop in one view (ART-9). A shipped sheet shows no banding at the largest size the game draws it (T-R1).
 
+**Faces vary inside an age** (Track FACES, item 55, finding T-R2; `ageborn_art/heads.py`). No two human cards of
+one age share a face. Every human head is built by `heads.head(rig, spec, ...)` in the unit's own head frame (the
+skull centre and radii, the eye anchor, the nose root and the mouth point the shipped head had, so hats, helmets and
+hoods still fit), with exactly the joints `kit_medieval.face2` made (`pupils`, `brow`, `mouth` and the face kit's
+hidden expression joints), so no clip, timing or anchor moves. A spec is `heads.card(age, type, **features)`:
+
+| Type | Sculpt | Its eyes and mouth |
+|---|---|---|
+| bruiser | a square jaw and jutting chin, a heavy brow ridge, a low flat skull, a broad broken nose | small beady eyes under an angry lid and a stern brow, grim |
+| lean | a long narrow face and chin, a long nose | a narrowed almond squint, small pupils, thin brows |
+| round | jowls and a double chin, a bulb nose (rosy), rosy cheeks | smiling crescents (a lower lid arched up), worried-up brows, a smile |
+| youth | a small soft chin under a big cranium, a button nose, freckles | big tall eyes with big pupils, thin brows, an open mouth |
+| elder | a pointed chin, high cheekbones, a dome, a big hooked nose, creases | drooping sad lids, small pupils, bushy brows, a frown |
+
+The card's features make each one its own person: the nose (ball, button, long, hook, bulb, boxer, snub, pointed),
+the jaw, the eyes (size, shape, lid line and tilt, lower lid, gaze, a lash line), the brow, the resting mouth, the
+moustache, beard and hair (or the unit's own, passed as `extra_geos` so decals land on them), the marks (crow's
+feet, freckles, a scar) and the complexion: eight tones at or under the 38% skin saturation
+(`heads.TONES`), spread inside each age independently of role, side or villainy. A unit gives its whole body the
+tone in one of two ways: its own `SKIN, HAIR = heads.head_colors(spec, skin, hair)` for every skin part, or
+`SKIN_PALETTE = heads.tone_palette(spec, AGE_SKIN, derived=(...))` when shared builders draw its hands and arms in
+the age's skin (a cosmetic skin's palette replaces the unit's, so it merges the tone first:
+`"palette": dict(SKIN_PALETTE, **OWN)`; a skin that recolours the skin recolours the face too). What reads at game
+scale, in order: the profile of the nose, chin and jaw; the brows and beard as dark masses; hair and complexion as
+value; the eye's size and lid. Marks are 1.0-1.3 lu texture and never carry a type.
+
+- *Builds* (`heads.apply_build(rig, kind)`, called before the damage spots): `standard`, `stocky` and `lean` change
+  the girth of the torso, hips and limbs about their own axes only, so reach, the lunge proxy and every anchor stay.
+  `heavy` exists but costs about 6% of HD pixels on a robed body (the Friar measured 1.060): over the +2% budget.
+- *The head tracker stays* (item 38 B0: the damage bundle's per-frame head point keeps mirror duels apart and
+  bounds a large body's reach): `heads.pin_head(rig, (x, z), joint=..., torso=(...))` pins it to the shipped head's
+  point, with the probe's own torso spec (`S/faces/tools/head_pins.py` measured both in the shipped tree).
+- *Shared head builders take a spec*: `rigs_bronze.face_kit(spec=)`, `kit_stone.head(spec=)`,
+  `kit_industrial.head_face(spec=)`, `kit_modern_wave.trooper(head_spec=)`, `kit_modern.crew_head(spec=)`; without
+  one they build the shipped head byte for byte. Riders and crewmen whose mount or vehicle owns the face kit's joint
+  names use `heads.head(..., lite=True)` (no joints).
+- *Women*: at most two per age, on cards whose name and strings use no pronoun, in roles that fit, with the same
+  chunky proportions and no glamour (hair, no facial hair, a lash line). The list is in
+  `docs/art-round/reports/faces.md`.
+- *Helmeted ages* (Future, Cosmic): the faceplate is the face, so the variation lives in the visor's cut, the glyph
+  eyes and the helmet's silhouette; a clear visor shows a kit face.
+- The plan (every human card's type, features, build and expression) is `docs/art-round/reports/faces.md`,
+  section 3; a new card picks a type and the features no other card of its age has.
+
 ## Evidence for a wave (before/after captures, strips, metrics, the owner's video)
 
 Every wave shows its models at game scale against the live game, on the same seeds (audit 7.3), and the owner

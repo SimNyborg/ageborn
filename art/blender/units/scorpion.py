@@ -30,6 +30,7 @@ import math
 from ageborn_art import face as F
 from ageborn_art import gait as GT
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -72,10 +73,15 @@ TIPS = {}
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze round type (jowls, a bulb nose) squinting along the bolt, with his
+# own short beard: the scorpion's crewman (a standard build)
+HEAD_TYPE = H.card("bronze", "round", hair=None, beard=None, lid=0.45, smile_lid=0.3, mouth="grim", tone="rosy")
+BUILD = "standard"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 MATERIAL_KINDS = {B.PLUM: "wood", B.WOOD: "wood", B.WOOD_DK: "wood", B.SAND_DK: "fur", B.SAND_LT: "cloth",
                   B.LINEN: "cloth", B.LEATHER: "leather", B.LEATHER_DK: "leather", B.AGED: "bronze",
                   B.AGED_DK: "bronze", B.BRONZE: "bronze", B.BRONZE_HI: "bronze", B.VERD: "bronze",
-                  B.SKIN: "skin", B.HAIR: "fur", "team": "cloth"}
+                  SKIN: "skin", HAIR: "fur", "team": "cloth"}
 DRAPE = [(-4.0, 29.0), (-30.0, 11.0), (-30.0, 3.0), (-24.0, 6.0), (-19.0, 2.5), (-14.0, 7.0), (-9.0, 4.0), (-4.0, 17.0)]
 
 
@@ -226,7 +232,7 @@ def build(rig):
     # the crewman behind the windlass
     rig.joint("crew", "unit", (0, 0, 0))
     G.skeleton(rig, parent="crew")
-    B.sandal_legs(rig, greaves=False)
+    B.sandal_legs(rig, skin=SKIN, greaves=False)
     g = Geo().blob((0.2, 0, 27.5), (10.2, 9.4, 11.4), p=2.4, taper=(1.1, 0.92))
     rig.part("torso", g, team=True)
     g = KD.stripe_x((0.2, 0, 27.5), (10.2, 9.4, 11.4), 1.6, 5.0, z0=19.0, z1=39.0, taper=(1.1, 0.92))
@@ -238,16 +244,17 @@ def build(rig):
     g = Geo().blob((0.4, 0, 20.4), (11.0, 10.1, 1.8), p=3.2)
     rig.part("torso", g, B.LEATHER)
     beard = Geo().blob((11.0, 0, 41.2), (6.2, 8.6, 3.6), p=2.2)       # short beard
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard], mouth_z=44.6, mouth_w=4.8)
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard],
+               mouth_z=44.6, mouth_w=4.8)
     beard.blob((-5.6, 0, 46.4), (5.4, 9.2, 6.0), p=2.2)
-    rig.part("head", beard, B.HAIR, finish="hair")
+    rig.part("head", beard, HAIR, finish="hair")
     g = Geo().blob((1.2, 0, 55.4), (12.0, 11.6, 8.4), p=2.4)          # leather cap
     g.clip((0, 0, 54.0), (0, 0, -1))
     rig.part("head", g, B.LEATHER)
     g = Geo().blob((1.2, 0, 55.0), (12.7, 12.3, 2.2), p=2.8)       # team cap band
     rig.part("head", g, team=True, outline=0.6)
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.0, r1=3.6)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.0, r1=3.6)
     # a spare bolt in the crewman's near hand for the reload (hidden until he grabs it)
     rig.joint("spare", "hand_r", (0.0, G.ARM_Y["r"], G.HAND_Z))
     g = Geo().capsule((-14.0, G.ARM_Y["r"] - 1.5, G.HAND_Z), (14.0, G.ARM_Y["r"] - 1.5, G.HAND_Z), 0.9)
@@ -258,6 +265,8 @@ def build(rig):
     # crew feet: the walk's natural speed comes from his planted soles (pipeline.walk_metrics)
     rig.track("_foot", "shin_r", (3.1, -6.0, 0.5))
     rig.track("_foot_l", "shin_l", (3.1, 6.0, 0.5))
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

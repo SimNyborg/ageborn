@@ -26,6 +26,7 @@ about 64).
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -60,6 +61,12 @@ TROUSERS = "#767B5A"     # kit_modern.legs_v3's olive trousers
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern elder (high cheekbones, a hooked nose, crow's feet, heavy lids)
+# with a calm grey moustache: a standard build
+HEAD_TYPE = H.card("modern", "elder", hair=None, moustache="droopy", hair_col="grey", lid=0.4, lid_tilt=-0.4,
+                   mouth="grim", tone="olive")
+BUILD = "standard"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.NET: "cloth",
                            KM.FELT: "cloth", KM.CREAM: "cloth", TROUSERS: "cloth", R.OLIVE: "iron", MW.CHIP: "iron",
                            OLIVE_DK: "iron", MW.BOOT: "leather", "#2B2A2E": "leather", R.LEATHER: "leather",
@@ -100,7 +107,7 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    face = W.trooper(rig, hat=None, brow_angry=False, mouth_w=5.6, boot=MW.BOOT)
+    face = W.trooper(rig, head_spec=HEAD_TYPE, hat=None, brow_angry=False, mouth_w=5.6, boot=MW.BOOT)
     MW.hat(rig, "brodie")                # W3: worn chips on the Brodie
     MW.tunic_w3(rig, pocket=KM.BRASS)    # W3: the tunic's team-dark hem and pocket flap, a side seam, the brace
     MW.cuffs(rig)
@@ -125,6 +132,8 @@ def build(rig):
                     (MUZ[0] + 5.0, G0[1], MUZ[2]), segs=18)
     g.sphere((MUZ[0] + 9.0, G0[1] - 1, MUZ[2] + 2.0), 2.6, cuts=3)
     rig.part("ring", g, R.SMOKE, finish="dust", outline=0.6)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

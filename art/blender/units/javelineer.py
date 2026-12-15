@@ -27,6 +27,7 @@ import math
 from ageborn_art import aimed as AIMED
 from ageborn_art import colors as CL
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -48,8 +49,13 @@ DETAIL_STANDARD = True
 # (look.SHADE); the top light kept moderate, so the highlight share stays in the 0.06-0.10 band
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze youth (a small chin, a button nose, big bright eyes looking up)
+# under his own curly mop: the age's eager starter skirmisher, a lean build
+HEAD_TYPE = H.card("bronze", "youth", hair=None, marks=(), look=(0.35, 0.2), mouth="open", tone="warm")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.WOOD: "wood", B.LEATHER: "leather",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.WOOD: "wood", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.BRONZE: "bronze", B.BRONZE_HI: "bronze", B.AGED: "bronze", B.VERD: "bronze", B.SAND: "cloth", B.SAND_LT: "cloth",
                   B.LINEN: "cloth", B.VERD_DK: "cloth", B.VERD_LT: "bronze", "team": "cloth"}
@@ -79,7 +85,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False, wraps="team")
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False, wraps="team")
 
     # javelin case on the back (behind the body), shafts over the far shoulder
     rig.joint("case", "torso", (-9.0, 4.0, 30.0))
@@ -159,13 +165,14 @@ def build(rig):
     rig.part("cloak", g, B.VERD_DK, outline=0.5)
 
     # head: face kit, curly hair, team headband with a laurel sprig and ties
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=1.0, mouth_z=43.6)
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=1.0,
+               mouth_z=43.6)
     g = Geo()
     for x, y, z, r in ((0.0, 0.0, 58.0, 6.4), (-5.0, -4.0, 56.0, 5.2), (-5.0, 5.0, 56.0, 5.2), (4.6, -3.6, 58.4, 4.6),
                        (5.0, 4.0, 58.0, 4.4), (-8.4, 0.0, 51.0, 5.4), (-6.0, -7.4, 50.0, 3.8), (-6.0, 7.4, 50.0, 3.8),
                        (8.4, 0.0, 58.2, 3.6), (-9.0, -4.0, 46.0, 3.4)):
         g.blob((x, y, z), (r, r, r * 0.92), p=2.1)
-    rig.part("head", g, B.HAIR, finish="hair")
+    rig.part("head", g, HAIR, finish="hair")
     g = Geo().blob((1.6, 0, 55.2), (12.6, 12.0, 2.1), p=2.6, rot=(0, -6, 0))
     rig.part("head", g, team=True, outline=0.7)
     g = Geo()                                                                        # laurel sprig
@@ -180,7 +187,7 @@ def build(rig):
     rig.part("ties", g, team=True, outline=0.6)
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.0, r1=3.6)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.0, r1=3.6)
     g = Geo().blob((0, B.ARM_Y["r"], B.HAND_Z + 4.0), (4.5, 4.5, 2.9), p=2.6)
     rig.part("fore_r", g, B.LEATHER, outline=0.7)
     g = Geo()
@@ -209,6 +216,8 @@ def build(rig):
     rig.joint("jav_loose", "root", (0, 0, 0), hidden=True)
     _javelin(rig, "jav_loose", (-JAV_F * 0.35, 0.0, 0.0))
     rig.track("muzzle", "hand_r", (hx + JAV_F * 0.6, hy - 1.0, hz))
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 
@@ -374,7 +383,7 @@ JAV_MID = (HR[0] + JAV_F - 16.0, HR[1] - 1.0, HR[2])
 ARC = {"kind": "arc", "joint": "jav", "inner": JAV_MID, "outer": JAV_TIP, "color": B.SAND_LT,
        "white": 0.35, "taper": 0.2, "lines": 3}
 HAND = {"kind": "arc", "joint": "hand_r", "inner": (HR[0], HR[1], HR[2] + 2.0),
-        "outer": (HR[0] + 4.0, HR[1], HR[2]), "color": B.SKIN, "white": 0.4, "taper": 0.1, "lines": 2}
+        "outer": (HR[0] + 4.0, HR[1], HR[2]), "color": SKIN, "white": 0.4, "taper": 0.1, "lines": 2}
 
 
 def _attack_clip():

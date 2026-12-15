@@ -152,6 +152,7 @@ def build(rig):
     rig.track("muzzle", "bolas", TIP)
     ARM_R = body.arm("r", "bolas", (fr[0], fr[1], fr[2] - CORD_L))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (1.24, 48.62))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

@@ -50,8 +50,8 @@ LOOK_SHADE = {"shadow": 0.82, "core": 0.22, "core_width": 0.32, "gradient": 2.2,
               "top": 0.14, "top_t": 0.60, "team_core": 0.4}
 LOOK_RIM = {"lift": 0.52, "full_lu": 0.6}
 
-# the head (Track FACES, item 55 T-R2): the Stone bruiser (a square jaw under his beard, a broken nose, beady eyes with
-# big pupils under an angry lid and his own angry V unibrow): the age's starter caveman
+# the head (Track FACES, item 55 T-R2): the Stone bruiser (a square jaw under his beard, a broken nose, beady eyes
+# with big pupils under an angry lid and his own angry V unibrow): the age's starter caveman
 HEAD_TYPE = H.card("stone", "bruiser", hair=None, beard=None, moustache=None, marks=(), tone=None)
 SKIN = "#EBC4A0"
 HAIR = "#3B2D25"
@@ -284,6 +284,7 @@ def build(rig):
     else:
         _head(rig)
     _arms_and_club(rig)
+    H.pin_head(rig, (0.68, 50.21))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

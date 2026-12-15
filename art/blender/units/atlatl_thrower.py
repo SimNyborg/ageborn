@@ -41,7 +41,8 @@ FEET = (128, 216)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 31)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone lean face as a veteran hunter: a hooked nose, a narrow squint aimed far, crow's feet
+# the head (Track FACES, item 55 T-R2): the Stone lean face as a veteran hunter: a hooked nose, a narrow squint aimed
+# far, crow's feet
 HEAD_TYPE = H.card("stone", "lean", nose="hook", hair=None, beard=None, lid=0.42, low_lid=0.18, marks=("crow",), look=(0.5, 0.1), tone=None)
 SKIN = "#B98F72"
 HAIR = "#4A3E36"
@@ -181,6 +182,7 @@ def build(rig):
     _dart(rig, "reload", (fl[0], fl[1] + 1.0, fl[2] + 14.0))
     ARM_R = body.arm("r", "atlatl", (fx, fy, fz + BOARD))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (0.36, 49.43))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

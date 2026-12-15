@@ -39,7 +39,8 @@ FEET = (124, 210)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 29)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone lean face as a beast-master: a pointed chin, a hooked nose, sly heavy lids glancing back, a lash line
+# the head (Track FACES, item 55 T-R2): the Stone lean face as a beast-master: a pointed chin, a hooked nose, sly
+# heavy lids glancing back, a lash line
 HEAD_TYPE = H.card("stone", "lean", jaw="pointed", nose="hook", nose_k=1.0, hair=None, beard=None, lid=0.44, lid_tilt=0.5, brow="arched", mouth="smirk", lash=True, look=(-0.5, 0.0), tone=None)
 SKIN = "#C49C80"
 HAIR = "#2F2622"
@@ -171,6 +172,7 @@ def build(rig):
     rig.track("staffTip", "staff", TIP)
     ARM_R = body.arm("r", "staff", (fr[0], fr[1], fr[2] + STAFF_UP))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (1.23, 52.0))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

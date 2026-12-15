@@ -39,7 +39,8 @@ FEET = (116, 196)
 ANCHORS = {"head": (4, 60), "hitCenter": (0, 29)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone youth as a wiry runner: a pointed chin, a snub nose, big eyes looking ahead, soot smudges, a grin
+# the head (Track FACES, item 55 T-R2): the Stone youth as a wiry runner: a pointed chin, a snub nose, big eyes
+# looking ahead, soot smudges, a grin
 HEAD_TYPE = H.card("stone", "youth", jaw="pointed", nose="snub", hair=None, marks=("soot",), mouth="grin", look=(0.4, 0.1), tone=None)
 SKIN = "#E3BE9C"
 HAIR = "#4E4038"
@@ -171,6 +172,7 @@ def build(rig):
     rig.track("torchTip", "torch", TIP)
     ARM_R = body.arm("r", "torch", (fr[0], fr[1], fr[2] + TORCH_LEN))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (1.18, 47.78))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

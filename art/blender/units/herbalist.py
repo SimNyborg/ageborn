@@ -38,7 +38,8 @@ FEET = (112, 198)
 ANCHORS = {"head": (2, 60), "hitCenter": (0, 28)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone round face as a kindly old herb-woman: jowls, a button nose, smiling crescent eyes, crow's feet, a lash line
+# the head (Track FACES, item 55 T-R2): the Stone round face as a kindly old herb-woman: jowls, a button nose, smiling
+# crescent eyes, crow's feet, a lash line
 HEAD_TYPE = H.card("stone", "round", nose="button", hair=None, beard=None, marks=("crow", "cheeks"), mouth="smile", lash=True, tone=None)
 SKIN = "#D9B49A"
 HAIR = "#C9C3B8"
@@ -160,6 +161,7 @@ def build(rig):
     rig.track("muzzle", "fore_r", (fr[0] + 2.0, fr[1] - 2.0, fr[2] + 1.0))
     ARM_R = body.arm("r")
     ARM_L = body.arm("l", "bundle", (fl[0], fl[1], fl[2] + 10.0))
+    H.pin_head(rig, (1.42, 50.02))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

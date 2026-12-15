@@ -33,6 +33,7 @@ import math
 from ageborn_art import aimed as AIMED
 from ageborn_art import colors as CL
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -84,6 +85,11 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 # a stronger core shadow and gradient than the hulls': the long smooth airframe needs the light-to-shadow turn to
 # read as edges at 62 px (the flyers' edge floor 0.48)
 LOOK_SHADE = dict(MW.SHADE_MACHINE, core=0.30, core_width=0.26, gradient=3.0, cavity=0.85)
+# the heads (Track FACES, item 55 T-R2): three crewmen, three types and complexions (no palette: each head takes its
+# own tone; their hands do not show): the veteran pilot, a young dorsal gunner, a round waist gunner
+CREW_TYPES = {"p_head": H.card("modern", "elder", hair=None, moustache="walrus", hair_col="grey", tone="rosy"),
+              "d_head": H.card("modern", "youth", hair=None, mouth="open", tone="brown"),
+              "w_head": H.card("modern", "round", hair=None, moustache=None, tone="fair")}
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", SEAM: "iron", SOOT: "iron", CHIP: "iron",
                            R.GUNMETAL: "iron", STEEL_DK: "iron", BOMB: "iron", R.GLASS: "glass", WINDOW: "glass",
                            R.SIGNAL: "polymer", KM.CREAM: "polymer", R.LEATHER: "leather", R.SKIN: "skin",
@@ -343,7 +349,7 @@ def build(rig):
     rig.part("plane", g, R.GUNMETAL, finish="metal", outline=0)
     rig.joint("pilot", "plane", (NOSE_X - 22.0, 0, FUS_Z + 9.5))
     hc = (NOSE_X - 21.0, 0.0, FUS_Z + 12.5)
-    KM.crew_head(rig, "p_head", "pilot", hc, k=0.7, brow=R.HAIR, brow_angry=False)
+    KM.crew_head(rig, "p_head", "pilot", hc, k=0.7, brow=R.HAIR, brow_angry=False, spec=CREW_TYPES["p_head"])
     g = Geo().blob((hc[0] - 0.4, 0, hc[2] + 2.4), (5.9, 5.6, 4.0), p=2.3)
     g.clip((hc[0], 0, hc[2] + 0.3), (0, 0, -1))
     rig.part("p_head", g, R.LEATHER)
@@ -380,7 +386,8 @@ def build(rig):
                     (DORSAL[0], 0, DORSAL[2] + 0.8), segs=20)       # W3: the bubble's frame ring
     rig.part("plane", g, R.GUNMETAL, finish="metal", outline=0)
     rig.joint("dors", "plane", DORSAL)
-    KM.crew_head(rig, "d_head", "dors", (DORSAL[0] - 1.0, 0.0, DORSAL[2] + 1.6), k=0.6, brow=R.HAIR)
+    KM.crew_head(rig, "d_head", "dors", (DORSAL[0] - 1.0, 0.0, DORSAL[2] + 1.6), k=0.6, brow=R.HAIR,
+                 spec=CREW_TYPES["d_head"])
     g = Geo()
     for y in (-1.6, 1.6):
         g.capsule((DORSAL[0] + 3.0, y, DORSAL[2] + 1.0), (DORSAL[0] + 15.0, y, DORSAL[2] + 2.4), 0.8)
@@ -389,7 +396,8 @@ def build(rig):
     g = Geo().blob((WAIST[0], WAIST[1] - 0.6, WAIST[2]), (6.0, 1.0, 4.4), p=3.0)
     rig.part("plane", g, "#2B2A2E", outline=0.5)
     rig.joint("waist", "plane", WAIST)
-    KM.crew_head(rig, "w_head", "waist", (WAIST[0] - 1.0, WAIST[1] - 2.0, WAIST[2] + 1.6), k=0.6, brow=R.HAIR)
+    KM.crew_head(rig, "w_head", "waist", (WAIST[0] - 1.0, WAIST[1] - 2.0, WAIST[2] + 1.6), k=0.6, brow=R.HAIR,
+                 spec=CREW_TYPES["w_head"])
     g = Geo()
     for z in (-0.8, 1.2):
         g.capsule((WAIST[0] + 2.0, WAIST[1] - 3.0, WAIST[2] + z), (WAIST[0] + 14.0, WAIST[1] - 3.0, WAIST[2] + 1.0 + z), 0.8)
@@ -496,6 +504,7 @@ def build(rig):
         g.sphere((12.0 + dx, -30.0, FUS_Z + 2.0 + dz), r, cuts=4)
     rig.part("smoke", g, R.SMOKE_DK, finish="dust", outline=0.8)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (49.56, 41.03), joint="p_head", torso=("plane",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

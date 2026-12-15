@@ -38,6 +38,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -79,6 +80,10 @@ COAT_LT = "#94796A"    # W2: the bay's lit planes (neck crest, chest)
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Gunpowder bruiser (a square jaw, a broad broken nose, small deep-set eyes)
+# with stubble and his own moustache: the heavy horseman
+HEAD_TYPE = H.card("gunpowder", "bruiser", hair=None, beard="stubble", moustache=None, tone="tan")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {COAT: "hide", COAT_DK: "hide", COAT_LT: "hide", POINTS: "hide", MANE: "fur", HOOF: "bone",
                   STEEL: "iron", BLADE: "iron", NOSE: "hide", B.CREAM: "cloth", BRAID: "cloth", B.BRASS: "bronze",
                   B.WOOD: "leather", B.BLACK: "leather", B.GUNWOOD: "wood", B.SKIN: "skin", B.LEATHER: "leather",
@@ -93,7 +98,7 @@ PARADE = {COAT: "#E8E2D6", COAT_DK: "#C9C2B4", COAT_LT: "#F4F0E8", POINTS: "#B5A
 PARADE_KINDS = {"#E8E2D6": "hide", "#C9C2B4": "hide", "#F4F0E8": "hide", "#B5ADA2": "hide", "#E2DCD0": "fur",
                 "#4A4642": "bone", "#B8A8A0": "hide", "#E6E8EA": "iron", "#E2C36E": "gold", "#8A6A4E": "leather",
                 "#E4E8EE": "iron"}
-SKINS = {"parade_cuirassier": {"palette": PARADE, "kinds": PARADE_KINDS}}
+SKINS = {"parade_cuirassier": {"palette": dict(SKIN_PALETTE, **PARADE), "kinds": PARADE_KINDS}}
 
 # sabre: joint in the near hand (rider space, rest pose); blade modelled pointing up (+Z)
 SX, SY, SZ = 9.5, -14.0, 65.5
@@ -252,12 +257,9 @@ def build(rig):
     g = Geo().blob((-12.0, 0, 58.5), (6.0, 9.6, 3.2), p=2.6, rot=(0, -35, 0))
     rig.part("ktails", g, team=True)
     # head: face kit, moustache, helmet with a brass comb and a streaming team crest
-    kh = Geo().blob((1.5, 0, 87), (8.8, 8.4, 8.6), p=2.3)
-    kh.blob((10.4, -0.5, 85.8), (2.8, 2.5, 2.8), p=2.0)
-    K.face2(rig, [kh], B.SKIN, cx=8.8, cz=87.0, eye_dy=(-3.6, 3.2), eye_r=(3.0, 2.8, 3.3),
-            pupil_r=(1.2, 1.7, 2.0), brow=MANE, brow_w=0.8, mouth_w=4.2, mouth_dz=-5.2,
-            head="khead", eye_at=(10.4, 87.2), mouth_x=9.6, mark_r=3.0)
-    rig.part("khead", kh, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=MANE, c=(1.5, 0, 87), r=(8.8, 8.4, 8.6), cx=8.8, cz=87.0,
+           nose=(10.4, -0.5, 85.8), eye_dy=(-3.6, 3.2), eye_r=(3.0, 2.8, 3.3), pupil_r=(1.2, 1.7, 2.0), mouth_x=9.6,
+           mouth_dz=-5.2, mouth_w=4.2, capped=True, joint="khead", brow_hex=MANE)
     g = Geo().blob((9.4, -3.2, 82.6), (2.4, 3.8, 1.7), p=2.2, rot=(20, 0, 0))
     g.blob((9.4, 2.4, 82.6), (2.4, 3.8, 1.7), p=2.2, rot=(-20, 0, 0))
     rig.part("khead", g, MANE, finish="hair")

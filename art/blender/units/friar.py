@@ -54,9 +54,10 @@ ANCHORS = {"head": (2, 62), "hitCenter": (0, 30), "muzzle": (39, 27)}  # muzzle:
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval round sculpt (jowls and a double chin, a big rosy bulb nose,
-# smiling lidded eyes under worried-up brows) with his tonsure: the jolly one of the age, a heavy build
+# smiling lidded eyes under worried-up brows) with his tonsure: the jolly one of the age (his robe already reads
+# round)
 HEAD_TYPE = H.card("medieval", "round", hair="tonsure", marks=(), lid=1.0, brow_dz=0.8, tone="rosy")
-BUILD = "heavy"
+BUILD = "standard"   # heavy measured 1.060 x the shipped HD pixels (limit 1.02): the robe already reads round
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5E4C3E")
 CHEEK = "#E2AE9E"
 ROPE = "#CDBB92"

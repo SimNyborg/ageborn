@@ -48,10 +48,10 @@ ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a gruff huntsman (jowls under his own bushy
-# auburn beard, a rosy bulb nose, bushy brows, a shout): the big-bellied kennel master, a heavy build
+# auburn beard, a rosy bulb nose, bushy brows, a shout): the big-bellied kennel master, a stocky build
 HEAD_TYPE = H.card("medieval", "round", beard=None, brow="bushy", brow_w=1.3, mouth="open", lid=0.0,
                    smile_lid=0.0, eye_k=1.0, pupil_k=0.8, marks=(), hair="crop", hair_col="auburn", tone="warm")
-BUILD = "heavy"
+BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
 SKIN, BEARD = H.head_colors(HEAD_TYPE, "#E6BE9A", "#7A6152")
 HOSE = "#6A6E5E"
 BOOT = "#55483D"
@@ -197,7 +197,7 @@ def _damage_spots(rig):
     """Damage spots (queue item 40 section 3.3, soldier; never on the face or skin): the jerkin's back, the apron, the
     cap, a strip torn from the skirt."""
     rig.damage_spot_at("jerkin", "torso", -7.0, 28.0, 7.5, "cloth", team=True)
-    rig.damage_spot_at("apron", "torso", 10.8, 16.8, 5.0, "hide", fill=LEATHER)   # below the belt (the heavy build)
+    rig.damage_spot_at("apron", "torso", 10.8, 16.8, 5.0, "hide", fill=LEATHER)   # below the belt (the stocky build)
     rig.damage_spot_at("cap", "cap", -3.0, 60.0, 5.0, "cloth", team=True)
     rig.damage_spot_at("hem", "hem", -5.0, 14.0, 8.0, "cloth", kind="strip", team=True)
 

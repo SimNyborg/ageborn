@@ -290,6 +290,7 @@ def build(rig):
     TIP, FR = tip, fr
     ARM_R = body.arm("r", "sling", tip)
     ARM_L = body.arm("l")
+    H.pin_head(rig, (0.53, 48.7))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (W0 COMMON C1)
         _damage_spots(rig)
 

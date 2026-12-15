@@ -39,7 +39,8 @@ FEET = (120, 220)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone bruiser as a strongman: a square jaw under his bristly beard, a broken nose, beady eyes, gritted teeth
+# the head (Track FACES, item 55 T-R2): the Stone bruiser as a strongman: a square jaw under his bristly beard, a
+# broken nose, beady eyes, gritted teeth
 HEAD_TYPE = H.card("stone", "bruiser", hair=None, beard=None, ridge=1.2, nose_k=1.1, mouth="grin", lid=0.1, tone=None)
 SKIN = "#C7A083"
 BEARD = "#4A3A30"
@@ -133,6 +134,7 @@ def build(rig):
     _rock(rig, "spare", (12.0, -2.0, ROCK_R * 0.9))
     ARM_R = body.arm("r")
     ARM_L = body.arm("l")
+    H.pin_head(rig, (3.21, 45.74))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

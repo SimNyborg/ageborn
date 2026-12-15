@@ -27,6 +27,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -62,6 +63,11 @@ STUBBLE = "#C9A88E"
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern bruiser (a square jaw, a flat boxer nose, small deep-set eyes) with
+# his own stubble: the sandbag carrier, a stocky build
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, tone="deep")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", STUBBLE: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth",
                            KM.NET: "cloth", KM.FELT: "cloth", KM.CREAM: "cloth", TROUSERS: "cloth", SACK: "cloth",
                            SACK_DK: "cloth", PATCH: "cloth", SAND: "stone", R.OLIVE: "iron", MW.CHIP: "iron",
@@ -105,7 +111,7 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    W.trooper(rig, hat=None, stubble=True, mud=True, mouth_w=6.2, boot=MW.BOOT)
+    W.trooper(rig, head_spec=HEAD_TYPE, hat=None, stubble=True, mud=True, mouth_w=6.2, boot=MW.BOOT)
     MW.hat(rig, "brodie")                # W3: worn chips on the Brodie
     MW.tunic_w3(rig, pocket=KM.BRASS)    # W3: the tunic's team-dark hem and pocket flap, a side seam, the brace
     MW.cuffs(rig)
@@ -120,6 +126,8 @@ def build(rig):
     rig.part("sand", g, SAND, finish="dust", outline=0.4)
     KI.loose(rig, "bag_loose", (0.0, -7.0, 0.0), lambda j: _bag(rig, j))
     rig.track("clubHead", "bag", (BAG_R[0], 0, 0))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.22), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

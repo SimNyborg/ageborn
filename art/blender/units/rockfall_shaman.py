@@ -41,7 +41,8 @@ FEET = (128, 222)
 ANCHORS = {"head": (2, 64), "hitCenter": (0, 29)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone elder as a round, wise shaman: jowls under his own white beard, a bulb nose, kind drooping lids, a smile
+# the head (Track FACES, item 55 T-R2): the Stone elder as a round, wise shaman: jowls under his own white beard, a
+# bulb nose, kind drooping lids, a smile
 HEAD_TYPE = H.card("stone", "elder", jaw="jowl", nose="bulb", hair=None, beard=None, lid=0.36, lid_tilt=-0.6, smile_lid=0.3, mouth="smile", marks=("crow",), tone=None)
 SKIN = "#A88068"
 BEARD = "#E6E0D4"
@@ -148,6 +149,7 @@ def build(rig):
     rig.track("muzzle", "staff", CUP)
     ARM_R = body.arm("r", "staff", (fx, fy, fz + STAFF_UP))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (1.64, 48.0))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

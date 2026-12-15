@@ -31,6 +31,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -57,9 +58,14 @@ HAT_BRIM = 16.5            # kit_bronze.petasos's brim radius
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze youth (a snub nose, freckles, big eyes looking up) under his own
+# curly crop, shouting: the islander trio, a lean build
+HEAD_TYPE = H.card("bronze", "youth", hair=None, nose="snub", look=(0.4, 0.25), mouth="open", tone="deep")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
 LEAD = "#C9C3B4"           # the lead glans (kit_bronze.sling)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.LEATHER: "leather", _FAR(B.LEATHER): "leather",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.LEATHER: "leather", _FAR(B.LEATHER): "leather",
                   B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather", B.LINEN: "cloth", B.SAND: "wood",
                   B.VERD_DK: "cloth", B.VERD: "bronze", B.SAND_LT: "cloth", LEAD: "iron", B.AGED: "bronze",
                   "team": "cloth"}
@@ -77,7 +83,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False, wraps=B.LEATHER)
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False, wraps=B.LEATHER)
     K.tunic(rig, team=True)
     rig.rest_offset["hem"] = (0, 0, B.V3_LIFT + 1.0)        # hem >= 9 lu above the soles
     # two tones on the team tunic (shells that follow it): a team-dark clavus (3.4 lu) down the near side of the
@@ -102,7 +108,8 @@ def build(rig):
     g = Geo().blob((10.8, -2.4, 20.4), (1.8, 2.6, 2.3), p=2.4)          # an aged bronze belt buckle
     rig.part("torso", g, B.AGED, finish="metal", outline=0.4)
 
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.9, 3.5, 4.6), brow_tilt=0.6, mouth_z=43.8)
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.9, 3.5, 4.6), brow_tilt=0.6,
+               mouth_z=43.8)
     K.curly_hair(rig, z=-2.0)
     rig.joint("hat", "head", HAT_C)
     K.petasos(rig, "hat", c=HAT_C, team_brim=True, band=B.VERD_DK)
@@ -112,7 +119,7 @@ def build(rig):
     _brim_edge(rig, "hat_loose")
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=3.9, r1=3.5)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=3.9, r1=3.5)
     g = Geo().blob((0.3, B.ARM_Y["l"], 33.0), (4.5, 4.3, 1.4), p=2.8)
     rig.part("arm_l", g, B.VERD, finish="metal", outline=0.5)
     g = Geo().blob((0, B.ARM_Y["r"], B.HAND_Z + 3.8), (4.2, 4.2, 2.7), p=2.6)    # a leather bracer (sling arm)
@@ -121,6 +128,8 @@ def build(rig):
     rig.joint("sling", "hand_r", HR)
     pouch = K.sling(rig, "sling", HR, cord=13.0)
     rig.track("muzzle", "sling", pouch)
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

@@ -27,6 +27,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -55,8 +56,14 @@ CHEEK = "#E6B496"                   # the puffed cheeks
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze round type with dreamy drooping lids and rosy cheeks under his own
+# curls, puffing into the aulos: a standard build
+HEAD_TYPE = H.card("bronze", "round", hair=None, beard=None, lid=0.5, lid_tilt=-0.4, smile_lid=0.0, brow="worried",
+                   mouth="pursed", tone="rosy")
+BUILD = "standard"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", CHEEK: "skin", B.HAIR: "fur", B.LEATHER: "leather",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", CHEEK: "skin", HAIR: "fur", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.SAND_LT: "cloth", B.VERD_DK: "cloth", B.VERD: "bronze", B.BRONZE: "bronze", B.AGED: "bronze",
                   REED: "wood", "team": "cloth"}
@@ -103,7 +110,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False, wraps="team")
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False, wraps="team")
     # team chiton, shortened to the knee for walk v3 (the hem 11 lu above the soles, ANIM_SPEC G2), with a
     # sandstone key border and a verdigris belt; the skirt kicks with the knees (follow-through)
     g = Geo().blob(*CHITON, **CHITON_KW)
@@ -129,7 +136,8 @@ def build(rig):
     rig.part("torso", g, B.AGED, finish="metal", outline=0.4)
     _sybene(rig)
 
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=-1.0, mouth_z=43.6)
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=-1.0,
+               mouth_z=43.6)
     K.curly_hair(rig, z=-1.5)
     g = Geo()                                                        # laurel wreath
     for k in range(9):
@@ -146,12 +154,14 @@ def build(rig):
     rig.part("cheeks", g, "#E6B496", outline=0.6)
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=3.9, r1=3.5)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=3.9, r1=3.5)
     # the double aulos: two pipes spreading from the lips (on the head, so they stay at the mouth)
     rig.joint("pipes", "head", MOUTH)
     b1 = _pipe(rig, "pipes", -3.2, PIPE_W - 6.0)
     _pipe(rig, "pipes", 2.6, PIPE_W + 8.0)
     rig.track("muzzle", "pipes", b1)
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

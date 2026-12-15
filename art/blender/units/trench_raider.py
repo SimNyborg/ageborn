@@ -37,6 +37,7 @@ import math
 
 from ageborn_art import colors as CL
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -78,6 +79,11 @@ CHIP = "#7E8264"         # W3: worn paint on the helmet (a step lighter than the
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern bruiser (a square jaw, a broken nose, small deep-set eyes) with his
+# own stubble and a chin scar: the age's grim starter, a stocky build
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, marks=("scar",), tone="tan")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", STUBBLE: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth",
                            KM.NET: "cloth", KM.FELT: "cloth", KM.CREAM: "cloth", TROUSERS: "cloth", R.OLIVE: "iron",
                            CHIP: "iron", "#4E5238": "iron", BOOT: "leather", SOLE: "leather", R.LEATHER: "leather",
@@ -106,7 +112,7 @@ DESERT = _far({R.OLIVE: SAND, CHIP: "#CDB993", TROUSERS: "#A8946E", R.KHAKI: "#D
 DESERT_KINDS = MW.kinds({SAND: "iron", "#CDB993": "iron", "#A8946E": "cloth", "#D2C2A0": "cloth", "#DFD3B6": "cloth",
                          "#8C7958": "cloth", "#8A6E52": "leather", "#9C8462": "stone", LENS: "glass",
                          GOGGLE_RIM: "leather", NECK_CLOTH: "cloth"})
-SKINS = {"desert_raider": {"palette": DESERT, "kinds": DESERT_KINDS}}
+SKINS = {"desert_raider": {"palette": dict(SKIN_PALETTE, **DESERT), "kinds": DESERT_KINDS}}
 
 
 def _spade(rig, joint):
@@ -200,7 +206,7 @@ def build(rig):
     # head: stubble, angry brow, the face kit; the helmet on its own joint (it pops off)
     stub = Geo().blob((7.0, 0, 41.2), (8.2, 9.6, 4.4), p=2.2)
     stub.clip((3.0, 0, 0), (-1, 0, 0))
-    KI.head_face(rig, brow=R.HAIR, brow_angry=True, mouth_dz=-9.2, mouth_w=6.2, extra_geos=[stub])
+    KI.head_face(rig, spec=HEAD_TYPE, brow=R.HAIR, brow_angry=True, mouth_dz=-9.2, mouth_w=6.2, extra_geos=[stub])
     rig.part("head", stub, STUBBLE, outline=0.5)
     g = Geo().blob((-6.4, 0, 47.5), (6.0, 10.0, 7.0), p=2.2)
     rig.part("head", g, R.HAIR, finish="hair")
@@ -229,6 +235,8 @@ def build(rig):
     _spade(rig, "spade")
     KI.loose(rig, "spade_loose", FIST, lambda j: _spade(rig, j))
     rig.track("spadeTip", "spade", TIP)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.3, 48.2), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

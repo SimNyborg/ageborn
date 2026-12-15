@@ -31,6 +31,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -57,9 +58,14 @@ HELM_C = (1.5, 0, 56.0)
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze round type (jowls, a bulb nose, smiling crescent eyes) with his own
+# full beard: the content engineer (his body already carries the belly: a standard build)
+HEAD_TYPE = H.card("bronze", "round", hair=None, beard=None, tone="olive")
+BUILD = "standard"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
 HORN = "#E2D6BC"              # the prod's horn (kit_bronze.gastraphetes)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.LINEN: "cloth", B.SAND: "cloth",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.LINEN: "cloth", B.SAND: "cloth",
                   B.SAND_DK: "cloth", B.LEATHER: "leather", _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather",
                   _FAR(B.LEATHER_DK): "leather", B.BRONZE: "bronze", _FAR(B.BRONZE): "bronze", B.AGED: "bronze",
                   B.AGED_DK: "bronze", B.VERD: "bronze", B.VERD_DK: "cloth", _FAR(B.VERD_DK): "cloth",
@@ -111,7 +117,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig)
+    B.sandal_legs_v3(rig, skin=SKIN)
 
     # a round belly: team tunic over a pot belly, a quilted belly pad
     g = Geo().blob(*TUNIC, **TUNIC_KW)
@@ -147,19 +153,20 @@ def build(rig):
     for x, y, z, r in ((11.0, -3.6, 41.4, 3.2), (12.4, 0.0, 40.0, 3.4), (11.0, 3.6, 41.4, 3.0),
                        (12.0, -1.6, 37.6, 2.6), (9.6, -6.0, 43.2, 2.6)):
         beard.blob((x, y, z), (r, r, r * 0.95), p=2.1)
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard], mouth_z=44.6, mouth_w=5.0)
-    rig.part("head", beard, B.HAIR, finish="hair")
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard],
+               mouth_z=44.6, mouth_w=5.0)
+    rig.part("head", beard, HAIR, finish="hair")
     rig.joint("cheeks", "head", (12.0, 0, 46.0), hidden=True)          # puffed cheeks (spanning)
     g = Geo()
     for y in (-6.4, 6.0):
         g.blob((10.6, y, 46.4), (3.6, 2.6, 3.0), p=2.2)
-    rig.part("cheeks", g, B.SKIN, outline=0.6)
+    rig.part("cheeks", g, SKIN, outline=0.6)
     rig.joint("helm", "head", HELM_C)
     K.pilos(rig, "helm", c=HELM_C)
     _pilos_detail(rig, "helm")
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.4, r1=3.9)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.4, r1=3.9)
         g = Geo().blob((0, B.ARM_Y[s], B.HAND_Z + 3.4), (4.6, 4.6, 1.9), p=2.6)
         rig.part(f"fore_{s}", g, B.LEATHER, outline=0.7)
 
@@ -170,6 +177,8 @@ def build(rig):
     rig.joint("bow_loose", "root", (0, 0, 0), hidden=True)
     K.gastraphetes(rig, "bow_loose", (-8.0, -4.0, 0.0), strings=("rest",), length=34.0, prod=15.5)
     _bow_fittings(rig, "bow_loose", (-8.0, -4.0, 0.0))
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

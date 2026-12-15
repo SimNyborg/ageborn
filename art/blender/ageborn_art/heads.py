@@ -682,13 +682,24 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
 
     `skin` and `hair` are the unit's palette colours unless the spec names a tone (`s["tone"]`, a complexion name
     or hex) or a hair colour (`s["hair_col"]`); the unit must then use `head_colors(s, skin, hair)` for its hands
-    and other bare skin, so the body matches the face. `capped`: a hat or helmet covers the cranium (its shape stays
+    and other bare skin, so the body matches the face, or give the tone to every skin part at once with
+    `SKIN_PALETTE = tone_palette(s, skin)` (the skin parts then ask for `skin` and the palette maps them). `capped`: a hat or helmet covers the cranium (its shape stays
     the unit's, so the hat fits). `extra_geos`: unit geometry the face's decals must see (a hood, a mask). `own`:
     parts a hand-built head keeps drawing itself: "brow" (its own `brow` joint), "mouth" (its own `mouth` joint and
     the face kit's mouths), "hair"; the type then gives it the sculpt, the nose, the eyes and lids, and the marks.
     `lite`: a small rider's or crewman's head without the face kit (no joints at all: the pupils, brow and mouth are
     parts of `joint`), for rigs whose mount or vehicle already owns the face kit's joint names."""
-    skin, hair = head_colors(s, skin, hair)
+    from . import look as LK
+    shown = LK.remap(skin) if LK.active() else skin
+    if shown.upper() != skin.upper():
+        # a palette recolours the unit's skin (the card's `tone_palette`, a cosmetic skin's): the skin parts ask for
+        # the unit's colour (look.remap maps it, so a skin that recolours the body recolours the face too), and the
+        # shades (marks, a rosy nose, stubble) derive from the colour that shows
+        part_skin, skin = skin, shown
+        hair = head_colors(s, part_skin, hair)[1]
+    else:
+        skin, hair = head_colors(s, skin, hair)
+        part_skin = skin
     beard_col = hair_hex(s["beard_col"]) if s["beard_col"] else (beard_hex or hair)
     brow_col = hair_hex(s["brow_col"]) if s["brow_col"] else (brow_hex or beard_col)
     k = r[2] / 11.4
@@ -753,20 +764,20 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
         _mouth(rig, s, f, face, joint, lite)
     ex_vis = cxw + erx * 0.72
     if not lite:
-        face.eye_marks([(ex_vis, cz)], erz * 0.95, skin)
+        face.eye_marks([(ex_vis, cz)], erz * 0.95, part_skin)
     if "mouth" not in own and not lite:
         face.mouths((f.mx + 0.6 * k, f.mz - 0.4 * k), f.mouth_w * 1.05)
     _marks(rig, s, f, face, skin, joint, cxw, erx, erz)
     # the skin, the nose, the hair
-    rig.part(joint, sk, skin)
+    rig.part(joint, sk, part_skin)
     if s["nose"] == "bulb" or s["nose_col"]:
         ncol = s["nose_col"] or _under(mix(skin, ROSE, 0.32))
         rig.part(joint, ns, tone(ncol), outline=0.8)
     else:
-        rig.part(joint, ns, skin, outline=0.6)
+        rig.part(joint, ns, part_skin, outline=0.6)
     if lids is not None and s["lid"] >= 0.95:
         # shut, happy eyes: the lid melts into the face and a dark arc draws the closed eye
-        rig.part(joint, lids, skin, outline=0)
+        rig.part(joint, lids, part_skin, outline=0)
         g = Geo()
         for n_, y in enumerate(eye_dy):
             sc = 1.0 if n_ == 0 else 0.8
@@ -776,7 +787,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
             face.stroke(g, c, [(u * sc, v * sc) for u, v in arc], 1.5 * k * sc, 0.3)
         rig.part(joint, g, F.LASH, highlight=False, outline=0)
     elif lids is not None:
-        rig.part(joint, lids, skin, outline=0.9)
+        rig.part(joint, lids, part_skin, outline=0.9)
     if stub is not None:
         rig.part(joint, stub, _under(scale(mix(skin, hair, 0.36), 0.93)), outline=0.5, highlight=False)
     if beard is not None:
@@ -790,7 +801,7 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
             g.blob((x0 - 0.10 * rx, y0 - ry * 0.98, cz - 1.6 * k), (3.0 * k, 2.2 * k, 4.4 * k), p=2.1, rot=(-24, 0, 14))
         else:
             g.blob((x0 - 0.14 * rx, y0 - ry * 0.96, cz - 1.6 * k), (2.4 * k, 1.6 * k, 3.4 * k), p=2.1)
-        rig.part(joint, g, skin)
+        rig.part(joint, g, part_skin)
     if part_hair and "hair" not in own:
         for g in _hair(s, f, capped):
             rig.part(joint, g, hair, finish="hair")
@@ -802,6 +813,21 @@ def head_colors(s, skin, hair):
     sk = tone(s["tone"]) if s.get("tone") else skin
     hr = hair_hex(s["hair_col"]) if s.get("hair_col") else hair
     return sk, hr
+
+
+def tone_palette(s, unit_skin, derived=()):
+    """The spec's complexion as a palette (`SKIN_PALETTE`, applied by look.remap) for a unit whose body parts use the
+    age's shared skin colour through shared builders (hands, forearms, ears, a bare chest): {unit_skin: tone} plus,
+    for each function in `derived` (a far limb's darker copy, for example), {fn(unit_skin): fn(tone)}. Empty when
+    the spec keeps the unit's skin. A unit with cosmetic skins merges it into each skin's palette (a skin's own
+    mapping wins), because a skin's palette replaces the unit's."""
+    if not s.get("tone"):
+        return {}
+    t = tone(s["tone"])
+    pal = {unit_skin.upper(): t.upper()}
+    for fn in derived:
+        pal[fn(unit_skin).upper()] = fn(t).upper()
+    return pal
 
 
 # -- builds ------------------------------------------------------------------------------------------------

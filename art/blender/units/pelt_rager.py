@@ -37,7 +37,8 @@ FEET = (120, 210)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 31)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Stone round face as a berserker: jowls under his bristling beard, a rosy bulb nose, wide wild eyes with tiny pupils, a grin
+# the head (Track FACES, item 55 T-R2): the Stone round face as a berserker: jowls under his bristling beard, a rosy
+# bulb nose, wide wild eyes with tiny pupils, a grin
 HEAD_TYPE = H.card("stone", "round", hair=None, beard=None, eyes="wide", lid=0.0, smile_lid=0.0, pupil_k=0.6, brow="angry", brow_w=1.4, mouth="grin", marks=(), tone=None)
 SKIN = "#D2A889"
 BEARD = "#3E312A"
@@ -153,6 +154,7 @@ def build(rig):
     rig.track("clubHead", "club_r", TIP_R)
     ARM_R = body.arm("r", "club_r", TIP_R)
     ARM_L = body.arm("l", "club_l", TIP_L)
+    H.pin_head(rig, (0.84, 49.6))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

@@ -32,6 +32,7 @@ stack's crown.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -73,6 +74,10 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.0           # (1.2 put the highlight share at 0.101-0.102: the brass rivet rows and the polished blade shine)
 LOOK_SHADE = IW.SHADE_BIG
 LOOK_RIM = dict(IW.RIM_SOLDIER, lift=0.6)
+# the head (Track FACES, item 55 T-R2): the Industrial round type (jowls, a bulb nose, smiling crescent eyes): the
+# tractor's driver
+HEAD_TYPE = H.card("industrial", "round", hair=None, beard=None, tone="fair")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.IRON: "iron", I.IRON_DK: "iron", I.IRON_LT: "iron", IRON_HI: "iron", SOOT: "iron",
                            SOOT_IRON: "iron", COAL_LUMP: "stone", I.BRASS: "bronze", I.BRASS_LT: "bronze",
                            I.CREAM: "ceramic", I.SKIN: "skin", I.HAIR: "fur", I.DENIM: "cloth", I.STEAM: "cloth",
@@ -146,13 +151,11 @@ def build(rig):
     # the driver
     hx, hy, hz = -20.0, -4.0, 50.0
     rig.joint("driver", "hull", (hx, hy, hz))
-    head = Geo().blob((hx, hy, hz), (5.4, 5.2, 5.2), p=2.3)
-    head.blob((hx + 5.2, hy - 0.4, hz - 1.0), (1.8, 1.6, 1.7), p=2.0)
     from ageborn_art import kit_medieval as K
-    K.face2(rig, [head], I.SKIN, cx=hx + 4.4, cz=hz + 0.6, eye_dy=(hy - 2.2, hy + 2.2), eye_r=(2.0, 1.9, 2.4),
-            pupil_r=(0.9, 1.3, 1.5), brow=I.HAIR, brow_w=0.5, mouth_dz=-3.6, mouth_x=hx + 4.8, head="driver",
-            mouth_w=3.0, eye_at=(hx + 5.0, hz + 0.8), mark_r=2.2)
-    rig.part("driver", head, I.SKIN)
+    H.head(rig, HEAD_TYPE, skin=I.SKIN, hair=I.HAIR, c=(hx, hy, hz), r=(5.4, 5.2, 5.2), cx=hx + 4.4, cz=hz + 0.6,
+           nose=(hx + 5.2, hy - 0.4, hz - 1.0), eye_dy=(hy - 2.2, hy + 2.2), eye_r=(2.0, 1.9, 2.4),
+           pupil_r=(0.9, 1.3, 1.5), mouth_x=hx + 4.8, mouth_dz=-3.6, mouth_w=3.0, capped=True, joint="driver",
+           brow_hex=I.HAIR)
     I.flat_cap(rig, c=(hx, hy, hz + 4.0), joint="driver", k=0.48, team=False)
     g = Geo().blob((hx, hy, hz - 7.0), (5.0, 5.4, 4.0), p=2.4)
     rig.part("driver", g, I.DENIM)
@@ -215,6 +218,7 @@ def build(rig):
         g.sphere((10.0 + dx, -16.0, 44.0 + dz), r, cuts=4)
     rig.part("burst", g, I.STEAM, finish="dust", outline=0.6)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (-19.07, 47.0), joint="driver", torso=("hull",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

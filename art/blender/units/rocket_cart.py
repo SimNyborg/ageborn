@@ -25,6 +25,7 @@ Animation (ANIM_SPEC G6 wheeled, appendix B for artillery: aimed shot, quick sho
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -61,6 +62,10 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 0.93
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Gunpowder youth (a button nose, big bright eyes, freckles): the rocket
+# cart's boy gunner
+HEAD_TYPE = H.card("gunpowder", "youth", hair=None, mouth="open", tone="warm")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {WOOD: "wood", DARK_WOOD: "wood", IRON: "iron", STEEL: "iron", GOLD: "gold", PARCH: "cloth",
                   ROPE: "cloth", SKIN: "skin", HOSE: "cloth", HOSE_FAR: "cloth", BOOT: "leather", HAIR: "fur",
                   LEATHER: "leather", STONE: "stone", "#E4DCC8": "cloth", "#3E3B3A": "iron", "team": "cloth"}
@@ -165,12 +170,10 @@ def build(rig):
     rig.part("crew_arm", g, SKIN)
     rig.joint("crew_head", "crew", (CREW_X + 8.0, -4.0, 40.0))
     hx0, hy0, hz0 = CREW_X + 8.5, -4.0, 43.0
-    head = Geo().blob((hx0, hy0, hz0), (6.4, 6.0, 6.2), p=2.3)
-    head.blob((hx0 + 6.4, hy0 - 0.4, hz0 - 1.2), (2.2, 2.0, 2.1), p=2.0)
-    K.face2(rig, [head], SKIN, cx=hx0 + 5.2, cz=hz0 + 0.6, eye_dy=(hy0 - 2.6, hy0 + 2.6),
-            eye_r=(2.4, 2.2, 2.8), pupil_r=(1.0, 1.55, 1.75), brow=HAIR, brow_w=0.6, mouth_dz=-4.2,
-            mouth_x=hx0 + 5.6, head="crew_head", mouth_w=3.4, eye_at=(hx0 + 6.0, hz0 + 0.8), mark_r=2.6)
-    rig.part("crew_head", head, SKIN)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(hx0, hy0, hz0), r=(6.4, 6.0, 6.2), cx=hx0 + 5.2, cz=hz0 + 0.6,
+           nose=(hx0 + 6.4, hy0 - 0.4, hz0 - 1.2), eye_dy=(hy0 - 2.6, hy0 + 2.6), eye_r=(2.4, 2.2, 2.8),
+           pupil_r=(1.0, 1.55, 1.75), mouth_x=hx0 + 5.6, mouth_dz=-4.2, mouth_w=3.4, capped=True, joint="crew_head",
+           brow_hex=HAIR)
     g = Geo().blob((hx0 - 1.0, hy0, hz0 + 3.0), (6.8, 6.6, 5.2), p=2.4)
     g.clip((0, 0, hz0 + 1.6), (0, 0, -1))
     g.blob((hx0 - 6.0, hy0, hz0 + 4.4), (3.0, 3.0, 2.4), p=2.2)
@@ -206,6 +209,7 @@ def build(rig):
     rig.part("winch", g, WOOD, outline=0.6)
     R._wheel(rig, "wheel_bn", AXLES[0], -14.0)
     R._wheel(rig, "wheel_fn", AXLES[1], -14.0)
+    H.pin_head(rig, (-42.46, 42.93), joint="crew_head", torso=("hull",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

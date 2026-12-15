@@ -38,6 +38,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -75,6 +76,10 @@ EGG = ((POD[0], 0, POD[2]), (20.0, 13.0, 13.5))       # the team pod (p 2.2, tap
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 LOOK_SHADE = MW.SHADE_MACHINE
+# the head (Track FACES, item 55 T-R2): the Modern lean type (a long face, a long nose, a narrowed squint): the
+# gyrocopter's pilot
+HEAD_TYPE = H.card("modern", "lean", hair=None, look=(0.3, 0.2), tone="fair")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", MW.CHIP: "iron", R.GUNMETAL: "iron",
                            R.STEEL: "iron", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", R.LEATHER: "leather",
                            R.GLASS: "glass", R.SIGNAL: "polymer", SCARF: "cloth", KM.CREAM: "polymer",
@@ -86,7 +91,7 @@ MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", MW.CHIP: "iron",
 MOUTH = "#4A3234"         # the painted mouth (desaturated, A11 colour rule)
 TEETH = "#EEEAE0"
 EYE_DK = "#222225"
-SKINS = {"shark_mouth": {"palette": {}, "kinds": MW.kinds({MOUTH: "polymer", TEETH: "polymer", EYE_DK: "polymer"})}}
+SKINS = {"shark_mouth": {"palette": dict(SKIN_PALETTE, **{}), "kinds": MW.kinds({MOUTH: "polymer", TEETH: "polymer", EYE_DK: "polymer"})}}
 
 
 def _blade(g, ang, mx, mz, w=3.2, t=0.9, r0=0.0, r1=ROTOR_R):
@@ -263,7 +268,7 @@ def build(rig):
     g = Geo().blob((cx, 0, cz + 1.5), (6.0, 6.6, 4.0), p=2.4)   # shoulders
     rig.part("pilot", g, R.LEATHER)
     hc = (cx + 1.0, 0.0, cz + 10.5)
-    KM.crew_head(rig, "p_head", "pilot", hc, k=1.0, brow=R.HAIR, brow_angry=False)
+    KM.crew_head(rig, "p_head", "pilot", hc, k=1.0, brow=R.HAIR, brow_angry=False, spec=HEAD_TYPE)
     g = Geo().blob((hc[0] - 0.4, 0, hc[2] + 3.5), (8.4, 8.0, 5.8), p=2.3)
     g.clip((hc[0], 0, hc[2] + 0.3), (0, 0, -1))
     g.blob((hc[0] - 2.0, -7.4, hc[2] - 0.5), (3.0, 1.4, 4.2), p=2.3)
@@ -319,6 +324,7 @@ def build(rig):
         g.sphere((px - 8.0 + dx, -6.0, pz + 8.0 + dz), r, cuts=4)
     rig.part("smoke", g, R.SMOKE_DK, finish="dust", outline=0.8)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (3.91, 49.34), joint="p_head", torso=("pod",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

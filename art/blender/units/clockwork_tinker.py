@@ -30,6 +30,7 @@ apron, a strip from the waistcoat's hem; sparks from the gears.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -65,6 +66,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial elder (a big hooked nose, crow's feet) with a round jowly face,
+# kind lids and his own white walrus moustache: the tinker, a stocky build
+HEAD_TYPE = H.card("industrial", "elder", hair=None, beard=None, moustache=None, jaw="jowl", lid=0.2, lid_tilt=-0.5,
+                   mouth="smile", tone="fair")
+BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", WHITE: "fur", I.CREAM: "cloth", I.CREAM_DK: "cloth", KI.CREAM: "cloth",
                            CREAM_FOLD: "cloth", THREAD: "cloth", I.DENIM: "cloth", APRON: "leather",
                            I.LEATHER: "leather", I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather",
@@ -157,7 +164,7 @@ def build(rig):
         g.lathe([(1.6, 0), (1.8, 0.6), (1.6, 1.2)], (-11.5, 0, 37.5 + k * 1.6), (-11.5, 0, 38.7 + k * 1.6), segs=12)
     rig.part("spring", g, I.IRON_LT, finish="metal", outline=0.3)
 
-    face = KI.head_face(rig, brow=WHITE, brow_angry=False, mouth_dz=-9.2, mouth_w=5.6)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=WHITE, brow_angry=False, mouth_dz=-9.2, mouth_w=5.6)
     del face
     I.moustache(rig, WHITE, curl=True, big=1.2)
     g = Geo().blob((-6.0, 0, 50.0), (6.0, 11.4, 6.4), p=2.0)            # wild white hair (a fringe at the back)
@@ -186,6 +193,8 @@ def build(rig):
         lo = Geo().capsule((0, y, I.ELBOW_Z), (0, y, I.HAND_Z + 2.0), 4.1, 3.9)
         IW.folds(rig, f"fore_{s_}", F.Face(rig, f"fore_{s_}", [lo]), [[(-2.8, 26.4), (0.2, 25.6), (2.8, 26.6)]],
                  w=0.9, team=True)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.52, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

@@ -30,6 +30,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -55,10 +56,17 @@ DISC_C = (HR[0] + 1.5, HR[1] - 3.2, HR[2] - 1.0)
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze bruiser as an athlete (a clean square jaw, a straight nose,
+# confident half-lids, a smirk) under his own short curls: a stocky build
+HEAD_TYPE = H.card("bronze", "bruiser", hair=None, beard=None, nose="long", nose_k=0.95, eyes="round", eye_k=0.9,
+                   pupil_k=1.0, lid=0.32, lid_tilt=0.2, brow="stern", brow_w=1.1, ridge=0.6, mouth="smirk",
+                   tone="tan")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
 FLASK = "#B49478"          # the aryballos's clay (saturation 0.33, under the colour rule)
 FLASK_DK = "#4A3A33"       # its black-figure band and neck
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.LEATHER: "leather", _FAR(B.LEATHER): "leather",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.LEATHER: "leather", _FAR(B.LEATHER): "leather",
                   B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather", B.SAND_LT: "cloth", B.SAND_DK: "stone",
                   B.BRONZE: "bronze", B.BRONZE_HI: "bronze", B.AGED: "bronze", B.VERD: "bronze",
                   FLASK: "ceramic", FLASK_DK: "ceramic", "team": "cloth"}
@@ -80,7 +88,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False)
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False)
     K.tunic(rig, team=True, hem_color=B.SAND_LT, bulk=1.06)
     rig.rest_offset["hem"] = (0, 0, B.V3_LIFT + 1.0)        # hem >= 9 lu above the soles
     # a team stripe down the back so the spin frames keep their team share
@@ -113,9 +121,10 @@ def build(rig):
     rig.part("kit", g, B.AGED, finish="metal", outline=0.5)
     # bare far shoulder (exomis): a skin cap over the tunic on the far side
     g = Geo().blob((0.4, 9.6, 35.4), (7.0, 4.6, 5.2), p=2.4)
-    rig.part("torso", g, B.SKIN)
+    rig.part("torso", g, SKIN)
 
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=1.4, mouth_z=43.6)
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=1.4,
+               mouth_z=43.6)
     K.curly_hair(rig, z=-1.0, scale=0.96)
     K.headband(rig)
     rig.secondary("ties", "head", (-10.0, 0, 55.0), (-20.0, 0, 48.0), max_deg=18, gain=1.4)
@@ -124,7 +133,7 @@ def build(rig):
     rig.part("ties", g, team=True, outline=0.6)
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.4, r1=3.9)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.4, r1=3.9)
     g = Geo().blob((0.3, B.ARM_Y["l"], 33.0), (4.8, 4.6, 1.4), p=2.8)
     rig.part("arm_l", g, B.VERD, finish="metal", outline=0.5)
     g = Geo().blob((0, B.ARM_Y["r"], B.HAND_Z + 3.6), (4.5, 4.5, 2.6), p=2.6)    # a leather wrist wrap
@@ -135,6 +144,8 @@ def build(rig):
     rig.track("muzzle", "disc", DISC_C)
     rig.joint("disc_loose", "root", (0, 0, 0), hidden=True)
     _disc(rig, "disc_loose", (0.0, -12.0, 6.0))
+    H.apply_build(rig, BUILD)
+    # PIN MISSING
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

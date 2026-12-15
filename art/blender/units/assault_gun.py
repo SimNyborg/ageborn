@@ -29,6 +29,7 @@ Art round W3 (the detail standard): damage spots and the fire and smoke places (
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -77,6 +78,10 @@ CHEEK = ((TURRET[0] - 2.0, -13.6, TURRET[2] + 4.6), (21.0, 1.8, 5.2))     # the 
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 LOOK_SHADE = MW.SHADE_MACHINE
+# the head (Track FACES, item 55 T-R2): the Modern elder (high cheekbones, a hooked nose, heavy lids, crow's feet):
+# the gun's old commander
+HEAD_TYPE = H.card("modern", "elder", hair=None, moustache=None, beard=None, hair_col="grey", tone="tan")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", SEAM: "iron", MW.CHIP: "iron", R.GUNMETAL: "iron",
                            R.STEEL: "iron", R.RUBBER: "polymer", R.SIGNAL: "polymer", KM.STRIPE_DK: "polymer",
                            KM.CREAM: "cloth", R.KHAKI: "cloth", R.WOOD: "wood", R.LEATHER: "leather",
@@ -226,7 +231,7 @@ def build(rig):
     g = Geo().lathe([(4.2, 0), (4.6, 1.4), (4.0, 2.4)], (cx + 0.6, 0, cz + 7.6), (cx + 0.6, 0, cz + 9.6), segs=14)
     rig.part("cmdr", g, R.KHAKI, outline=0.4)                   # collar
     hc = (cx + 1.0, 0.0, cz + 13.0)
-    KM.crew_head(rig, "c_head", "cmdr", hc, k=1.0, brow=R.HAIR)
+    KM.crew_head(rig, "c_head", "cmdr", hc, k=1.0, brow=R.HAIR, spec=HEAD_TYPE)
     g = Geo().blob((hc[0] - 0.6, 0, hc[2] + 3.4), (8.4, 8.0, 5.8), p=2.3)   # leather cap
     g.clip((hc[0], 0, hc[2] + 0.6), (0, 0, -1))
     g.blob((hc[0] - 1.8, -7.4, hc[2] - 0.6), (3.0, 1.4, 4.2), p=2.3)
@@ -268,6 +273,7 @@ def build(rig):
         g.capsule((TX0 - 6.0 - 4.0 * k, TY - 0.5, 1.6 + 0.4 * k), (TX0 - 10.0 - 4.0 * k, TY - 0.5, 1.6 + 0.4 * k), 1.8)
     rig.part("snap", g, R.RUBBER, finish="gloss", outline=0.5)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (-10.19, 61.29), joint="c_head", torso=("hull",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

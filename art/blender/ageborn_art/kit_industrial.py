@@ -27,8 +27,17 @@ SOOT = "#3A3533"
 def head_face(rig, skin=I.SKIN, brow=I.HAIR, brow_angry=True, center=(2.0, 0.0, 48.5),
               r=(11.8, 11.2, 11.6), nose=(13.8, -0.6, 47.2), nose_r=(3.6, 3.2, 3.4), cx=12.2, cz=50.4,
               eye_dy=(-4.8, 4.4), eye_r=(3.9, 3.6, 4.6), mouth_w=5.8, mouth_dz=-8.6, extra_geos=(),
-              mouth_shape="grim", brow_w=1.1):
-    """Head, jaw and nose (skin) plus face2 on `head`. Returns the Face (for more decals)."""
+              mouth_shape="grim", brow_w=1.1, spec=None):
+    """Head, jaw and nose (skin) plus face2 on `head`. Returns the Face (for more decals).
+
+    `spec` (Track FACES, `heads.card(age, ...)`): the head type's sculpt, nose, eyes and lids, brows, resting mouth,
+    facial hair and marks in this head's frame (the unit keeps drawing its own hair, hat and anything it passes in
+    `extra_geos`; give the spec `hair=None` for that). Without a spec the head is the shipped one, byte for byte."""
+    if spec is not None:
+        from . import heads as H
+        return H.head(rig, spec, skin=skin, hair=brow, c=center, r=r, cx=cx, cz=cz, nose=nose, eye_dy=eye_dy,
+                      eye_r=eye_r, pupil_r=(1.6, 2.4, 2.7), mouth_x=cx + 1.4, mouth_dz=mouth_dz, mouth_w=mouth_w,
+                      capped=True, extra_geos=extra_geos, part_hair=False, brow_hex=brow)
     head = Geo().blob(center, r, p=2.3)
     head.blob((center[0] + 4, 0, center[2] - 5.5), (8.6, 9.4, 6.2), p=2.2)
     head.blob(nose, nose_r, p=2.0)
