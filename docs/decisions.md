@@ -2668,3 +2668,55 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - A stun or knockback that spoils the aim breaks the reticle at once.
 - **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
   with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
+
+## Queue item 55: the rules that keep AI tells out (orchestrator; 2026-12-15)
+
+- **Where the rules live.** The audit's section 4 text went in nearly as written: a hard rule in `CLAUDE.md` ("No AI
+  tells"), rule 23 in `docs/ui-principles-short.md` under a new "Taste" heading (numbered after 22 so the existing
+  numbers others cite stay), an AI-tells paragraph at the end of the art README's "Detail standard" with a pointer in
+  `docs/art-style.md` section 8, and a new `docs/copy-guide.md`. The strict reviewer's rubric gains the "AI tells"
+  pass from REVIEW job 6 on.
+- **The copy guide's glossary starts small.** Only three terms the strings already use consistently (War Plan, Time
+  Capsules, War Path); the Q1 copy pass completes it from the live strings instead of the orchestrator guessing.
+- **The order of the fixes** follows the audit: Q2 and Q3 (fonts, palette, splash) first with Track POLISH, because
+  every player sees them in the first minute and they need no Blender slot; Q1 (copy) after the signatures' strings
+  settle, because both edit `content.en.json` and `ui.en.json`; the big batches with the art and audio tracks.
+
+## Signatures drop 1 (SIG-ART): the W1 pose clips, the W2 clips verified and registered, the Legion's model (2026-12-08 to 2026-12-15)
+
+- **The W1 re-renders (A18.17.10).** `shield_lock` on the Hide Shield, Shield Bearer and Hoplite, `spear_set` on the
+  Spear Hunter and Phalangite, `charge` on the Tuskback and War Chariot, and the optional `aim` on the Belly Bowman
+  (attack A's hold and its wobble frame reused, no new pixels), each a pose on the unit's existing rig in its extras
+  sheet; the Tuskback's, War Chariot's and Hoplite's skins re-rendered with them (a skin sheet must list its unit's
+  extras clips). Presentation only: the core sheets re-render byte for byte, every shipped extras frame is kept pixel
+  for pixel, `check_timing.mjs` green.
+- **Adding frames to a palette sheet keeps the shipped palette.** A sheet is one 256-colour palette PNG quantised over
+  the whole atlas, so new frames in an extras sheet re-quantise the frames already there (W2's pose pass moved every
+  shipped Footman extras frame by up to 35/255). SIG-ART's installs rewrite the extras PNG on the shipped palette
+  (`keep_palette.py`, in the report): the shipped frames keep their indices, only the new frames are mapped to it.
+- **The Woolly Tuskback's recorded exception.** A skin's HD pixels are checked against its unit's reference sheet; the
+  shipped Woolly Tuskback was already 5.7% over the Tuskback, so its re-render (4.5% over with the charge, under its
+  own shipped sheet) cannot pass the +2% and was installed with `render_all.install` after the render.
+- **A lock before the hold (`loopFrom`).** The brief asks the shield and spear poses for a lock (an anticipation dip,
+  the slam with a 0.9 / 1.1 squash) before the held loop. They are one clip each: steps 0-2 the 260 ms lock, played
+  once, steps 3-6 the held loop; the clip meta says `loopFrom: 3` and `loop: true`. The W2-W4 held poses have no
+  `loopFrom` (they loop from step 0). The atlas view must wrap a `loopFrom` clip to that step
+  (`docs/requests/wp4-pose-playback.md`); a player that ignores it replays the slam every cycle.
+- **Pose clips are registered in the manifest.** Before, `gen_unit_manifest.mjs` kept only the attack variants and
+  aimed variants from an extras sheet, so no pose clip (W2-W4's included) appeared in `unitSheets.gen.ts` or a
+  manifest entry. Now an extras sheet's pose clips (`POSE_CLIPS`, the pipeline's list, kept equal by
+  `tests/integrity/poseClips.test.ts`) are summarised with their timing and `pose: true`, and `manifest.units.ts`
+  lists each in the unit's `def.clips`. Live behaviour is unchanged: nothing plays a pose before drop 1.
+- **The Legion's art spike passed (item 45 5.6 point 9): Option A stays.** Four legionary sprites staged as the view
+  stages a closed squad read as one shell on a phone capture (team share 24%, colour rule 3.4%), on the condition
+  that the near row draws its side member over its front member.
+- **The Legion's formation clips are per role, the glance included.** `lock_`, `walk_`, `hold_`, `break_` and
+  `glance_<role>` for front, side and roof (15 clips, extras sheet, in `POSE_CLIPS`): a pre-rendered shield shudder
+  has to show the role's pose, so the single `glance` of PLAN section 6 became one per role.
+- **The Legion's crest folds away in the shell.** Closed, the crests are hidden (the near row's brushes would cover the
+  roof); the lock's dip flattens them and the break raises them half, then nearly full, so nothing pops.
+- **A held-back unit's sheet is checked against its drop's content.** The Legion's sheets ship before its card
+  (drop 1 is off until the switch-on), so `tests/integrity/aimData.test.ts` looks a sheet's unit up in
+  `contentFor({ signatures: n })` when the live content has none, never skipping the sheet. The live game never loads
+  the Legion's sheets or still (the provider's `unitSheets: 'match'` loads only the decks' units); only its manifest
+  row (0.36 KB gzip) and its Bronze damage-bundle entry (4.0 KB gzip) reach live players.

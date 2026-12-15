@@ -489,17 +489,17 @@ def _attack_b():
 
 # -- attack C: the step and stab over the rim, the shield raised high --------------------------------------------------
 # 0-1 = A's, 2 the gladius lifted over the shoulder, 3 HOLD (up on his toes, the scutum raised high in front, the
-# gladius cocked overhand, the point down), 4 smear, 5 lead, 6 IMPACT (a step in, the blade driven down over the
-# rim), 7 over, 8-10 = A's
-C_SA = [50, 100, 70, 40, 14, 8]
-C_SF = [80, 140, 70, 20, -10, -14]
-C_SW = [-30, -50, -48, -50, -56, -58]
-C_HA = [-20, 10, -10, -20, -26, -28]
-C_HF = [30, 60, 40, 30, 22, 20]
+# gladius cocked high over the helmet, clear in the silhouette), 4 smear, 5 lead, 6 IMPACT (a step in, the scutum
+# dropped to the chest and the blade driven down over its rim, the point at the foe's chest), 7 over, 8-10 = A's
+C_SA = [60, 125, 80, 60, 44, 38]
+C_SF = [100, 155, 90, 50, 22, 16]
+C_SW = [60, 125, -36, -30, -24, -26]
+C_HA = [-20, 10, -14, -28, -40, -42]
+C_HF = [30, 60, 30, 14, 2, 0]
 C_T = [4, 10, -2, -10, -18, -20]
 C_H = [-6, -10, -2, 6, 10, 10]
 C_X = [-1.0, -2.5, 2.0, 5.0, 8.0, 8.5]
-C_Z = [2.0, 6.0, 3.0, 0.0, -3.0, -2.6]
+C_Z = [2.0, 6.0, 3.0, 0.0, -2.0, -1.8]
 C_Q = [0.05, 0.10, 0.06, 0.0, -0.15, -0.10]
 C_FR = [3.0, 4.0, 7.0, 10.0, 13.0, 13.0]
 C_FL = [-3.0, -5.0, -4.0, -3.0, -3.0, -3.0]

@@ -1,8 +1,12 @@
 /**
- * The keyword glyphs of the signature families (DESIGN A18.17.9, queue items 51 and 52; ids `icon.kw.<family>`): one
- * shape per family, in the class-icon style (`core/cardClass.ts` `CLASS_GLYPH`): a 24 × 24 view box, a cream glyph
- * with a dark ink outline and gold accents, each distinct in silhouette from the others and from the class glyphs it
- * sits next to on the keyword chip. Data only (SVG path strings); the UI chip and the canvas puppets draw it.
+ * The keyword glyphs of the signature families (DESIGN A18.17.9, queue items 51 and 52; `icon.kw.<family>`): one shape
+ * per family for the keyword chip, in the class-icon style (`cardClass.ts` `CLASS_GLYPH`): a 24 × 24 view box, a cream
+ * glyph with a dark ink outline and gold accents, each distinct in silhouette from the others and from the class glyphs
+ * it sits next to on the chip.
+ *
+ * Pure data (SVG path strings, no DOM), in `core` because it is the one layer both the UI (the chip) and the visuals
+ * may import. Coordinates given to the helpers below are whole tenths of a view-box unit (core bans float literals,
+ * DESIGN B3); the paths they write carry at most two decimals.
  */
 import type { SignatureFamily } from '@/contracts';
 
@@ -30,19 +34,20 @@ function line(d: string, inkTenths: number, lightTenths: number, fill: 'glyph' |
   ];
 }
 
-/** A number for a path string (two decimals at most). */
-const n = (v: number): number => Math.round(v * 100) / 100;
+/** A path number from whole tenths, and from whole hundredths. */
+const t = (tenths: number): string => `${tenths / 10}`;
+const h = (hundredths: number): string => `${hundredths / 100}`;
 
-/** A small four-point spark centred on (x, y), radius r. */
+/** A small four-point spark centred on (x, y) with radius r, all in tenths. */
 function spark(x: number, y: number, r: number): string {
-  const k = n(r * 0.32);
-  const m = n(r - k);
-  return `M${n(x)} ${n(y - r)}l${k} ${m} ${m} ${k}-${m} ${k}-${k} ${m}-${k}-${m}-${m}-${k} ${m}-${k}z`;
+  const k = Math.round((r * 32) / 10);
+  const m = r * 10 - k;
+  return `M${t(x)} ${t(y - r)}l${h(k)} ${h(m)} ${h(m)} ${h(k)}-${h(m)} ${h(k)}-${h(k)} ${h(m)}-${h(k)}-${h(m)}-${h(m)}-${h(k)} ${h(m)}-${h(k)}z`;
 }
 
-/** A circle path. */
+/** A circle path centred on (x, y) with radius r, all in tenths. */
 function circle(x: number, y: number, r: number): string {
-  return `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 0 -${n(2 * r)} 0z`;
+  return `M${t(x - r)} ${t(y)}a${t(r)} ${t(r)} 0 1 0 ${t(2 * r)} 0a${t(r)} ${t(r)} 0 1 0 -${t(2 * r)} 0z`;
 }
 
 export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGlyphPart[]>> = {
@@ -52,8 +57,8 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   cover: [
     { d: 'M7.2 3.4h8a2.2 2.2 0 0 1 2.2 2.2v12a2.2 2.2 0 0 1-1.2 2l-4.4 2.4a1.6 1.6 0 0 1-1.4 0L6 19.6a2.2 2.2 0 0 1-1.2-2v-12a2.2 2.2 0 0 1 2.4-2.2z', fill: 'glyph', stroke: 14 },
     { d: 'M11.2 5.4v14', fill: 'none', stroke: 11 },
-    { d: circle(11.2, 11.6, 2.4), fill: 'accent', stroke: 11 },
-    { d: spark(19.6, 4.8, 3.4), fill: 'accent', stroke: 10 },
+    { d: circle(112, 116, 24), fill: 'accent', stroke: 11 },
+    { d: spark(196, 48, 34), fill: 'accent', stroke: 10 },
   ],
   // Three overlapping armour plates, the middle one gold.
   hardened: [
@@ -75,15 +80,15 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   ],
   // A sight ring with ticks and a gold centre.
   aimedShot: [
-    ...line(circle(12, 12, 7.2), 42, 20),
+    ...line(circle(120, 120, 72), 42, 20),
     ...line('M12 1.8v4.6M12 17.6v4.6M1.8 12h4.6M17.6 12h4.6', 38, 16),
-    { d: circle(12, 12, 2.2), fill: 'accent', stroke: 10 },
+    { d: circle(120, 120, 22), fill: 'accent', stroke: 10 },
   ],
   // A swerving arrow running past, and a gold coin (Plunder).
   raider: [
     ...line('M2.6 19.4c4.4-.2 5.4-3.6 7-7.6s3.2-6.4 8.4-6.6', 42, 20),
     { d: 'M15.6 1.8l5.6 3.2-5 3.8z', fill: 'glyph', stroke: 13 },
-    { d: circle(18.4, 17.2, 3.6), fill: 'accent', stroke: 13 },
+    { d: circle(184, 172, 36), fill: 'accent', stroke: 13 },
     { d: 'M18.4 15.4v3.6', fill: 'none', stroke: 10 },
   ],
   // A curved horn with its call.
@@ -97,14 +102,14 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   siegeRange: [
     { d: 'M13.2 21.4v-7.6h2v1.8h1.8v-1.8h2v1.8h1.8v-1.8h1.6v7.6z', fill: 'glyph', stroke: 13 },
     ...line('M2.4 20.6C3.6 9 12.4 3.4 18.8 8.6', 36, 16, 'accent'),
-    { d: circle(18.8, 8.6, 2.2), fill: 'glyph', stroke: 12 },
+    { d: circle(188, 86, 22), fill: 'glyph', stroke: 12 },
   ],
   // Three levelled muskets with gold flashes.
   firingLine: [
     ...line('M2.4 20.6l8.4-8.4M6.8 20.6l8.4-8.4M11.2 20.6l8.4-8.4', 34, 16),
-    { d: spark(12.4, 10.4, 2.4), fill: 'accent', stroke: 9 },
-    { d: spark(16.8, 10.4, 2.4), fill: 'accent', stroke: 9 },
-    { d: spark(21.2, 10.4, 2.4), fill: 'accent', stroke: 9 },
+    { d: spark(124, 104, 24), fill: 'accent', stroke: 9 },
+    { d: spark(168, 104, 24), fill: 'accent', stroke: 9 },
+    { d: spark(212, 104, 24), fill: 'accent', stroke: 9 },
   ],
   // A shell of locked shields.
   testudo: [
@@ -119,9 +124,9 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   ],
   // A target with an arrow in its gold heart.
   focus: [
-    { d: circle(10.6, 13.4, 8), fill: 'glyph', stroke: 14 },
-    { d: circle(10.6, 13.4, 4.4), fill: 'accent', stroke: 11 },
-    { d: circle(10.6, 13.4, 1.4), fill: 'ink' },
+    { d: circle(106, 134, 80), fill: 'glyph', stroke: 14 },
+    { d: circle(106, 134, 44), fill: 'accent', stroke: 11 },
+    { d: circle(106, 134, 14), fill: 'ink' },
     ...line('M10.6 13.4 20.4 3.6', 30, 12),
     { d: 'M18.4 2.4l4-.8-.8 4z', fill: 'glyph', stroke: 11 },
   ],
@@ -145,21 +150,21 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     { d: 'M7.6 9.6C4.4 9.2 2.2 6.8 1.8 3c1.8 2 3.8 2.8 6.6 2.8zM16.4 9.6c3.2-.4 5.4-2.8 5.8-6.6-1.8 2-3.8 2.8-6.6 2.8z', fill: 'accent', stroke: 12 },
     { d: 'M6.6 6.8h10.8c.8 0 1.4.8 1.2 1.6l-1.8 7.6c-.6 2.8-2.4 4.6-4.8 4.6s-4.2-1.8-4.8-4.6L5.4 8.4c-.2-.8.4-1.6 1.2-1.6z', fill: 'glyph', stroke: 14 },
     { d: 'M8.2 10.2l2.6 1.4M15.8 10.2l-2.6 1.4', fill: 'none', stroke: 15 },
-    { d: circle(12, 18.4, 1.8), fill: 'none', stroke: 28 },
-    { d: circle(12, 18.4, 1.8), fill: 'none', stroke: 12, strokeFill: 'accent' },
+    { d: circle(120, 184, 18), fill: 'none', stroke: 28 },
+    { d: circle(120, 184, 18), fill: 'none', stroke: 12, strokeFill: 'accent' },
   ],
   // An open eye.
   spotting: [
     { d: 'M1.8 12c2.6-4.6 6.2-7 10.2-7s7.6 2.4 10.2 7c-2.6 4.6-6.2 7-10.2 7S4.4 16.6 1.8 12z', fill: 'glyph', stroke: 14 },
-    { d: circle(12, 12, 3.8), fill: 'accent', stroke: 12 },
-    { d: circle(12, 12, 1.6), fill: 'ink' },
+    { d: circle(120, 120, 38), fill: 'accent', stroke: 12 },
+    { d: circle(120, 120, 16), fill: 'ink' },
   ],
   // A charge stick with a sputtering fuse (never the Siege class's round bomb).
   fuse: [
     { d: 'M7.6 9.4h5.6a1.6 1.6 0 0 1 1.6 1.6v9a1.6 1.6 0 0 1-1.6 1.6H7.6A1.6 1.6 0 0 1 6 20v-9a1.6 1.6 0 0 1 1.6-1.6z', fill: 'glyph', stroke: 14, transform: 'rotate(-16 10.4 15.6)' },
     { d: 'M6 13.8h8.8v2.6H6z', fill: 'accent', stroke: 11, transform: 'rotate(-16 10.4 15.6)' },
     { d: 'M9.4 9.6c-.4-2.4.6-4.4 2.8-5.2 1.4-.6 2.6-.2 3.6.6', fill: 'none', stroke: 16 },
-    { d: spark(18.2, 5, 3.6), fill: 'accent', stroke: 10 },
+    { d: spark(182, 50, 36), fill: 'accent', stroke: 10 },
   ],
   // A winged arrow diving down.
   dive: [
@@ -177,13 +182,13 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   // A shot bouncing off one target to the next.
   ricochet: [
     ...line('M2.4 6.4 10 17.4 14.6 8.8l6 11', 36, 16),
-    { d: spark(10, 17.4, 3), fill: 'accent', stroke: 9 },
-    { d: spark(14.6, 8.8, 3), fill: 'accent', stroke: 9 },
+    { d: spark(100, 174, 30), fill: 'accent', stroke: 9 },
+    { d: spark(146, 88, 30), fill: 'accent', stroke: 9 },
   ],
   // One shot skewering two in a row.
   pierce: [
-    { d: circle(7.4, 12, 3.6), fill: 'glyph', stroke: 13 },
-    { d: circle(14.4, 12, 3.6), fill: 'glyph', stroke: 13 },
+    { d: circle(74, 120, 36), fill: 'glyph', stroke: 13 },
+    { d: circle(144, 120, 36), fill: 'glyph', stroke: 13 },
     ...line('M1.4 12h17.6', 30, 12, 'accent'),
     { d: 'M17.8 8.4 22.6 12l-4.8 3.6z', fill: 'accent', stroke: 12 },
   ],
@@ -201,9 +206,9 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   // A high lob landing in a burst.
   lob: [
     ...line('M2.6 20.2C4 6.6 14 2.6 18.4 15.4', 36, 16),
-    { d: circle(18.4, 16.2, 3), fill: 'glyph', stroke: 13 },
-    { d: spark(18.4, 16.2, 6.4), fill: 'accent', stroke: 10, transform: 'translate(0 .2)' },
-    { d: circle(18.4, 16.2, 2.6), fill: 'glyph', stroke: 12 },
+    { d: circle(184, 162, 30), fill: 'glyph', stroke: 13 },
+    { d: spark(184, 162, 64), fill: 'accent', stroke: 10, transform: 'translate(0 .2)' },
+    { d: circle(184, 162, 26), fill: 'glyph', stroke: 12 },
   ],
   // A long arrow over a measured distance.
   longRange: [
@@ -223,8 +228,8 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   // A bolas: two weights on a cord.
   snag: [
     ...line('M6.4 16.6C9 10 14 7.6 17.4 7.4', 30, 12),
-    { d: circle(6.2, 17.4, 3.8), fill: 'glyph', stroke: 13 },
-    { d: circle(17.6, 7.2, 3.8), fill: 'glyph', stroke: 13 },
+    { d: circle(62, 174, 38), fill: 'glyph', stroke: 13 },
+    { d: circle(176, 72, 38), fill: 'glyph', stroke: 13 },
     ...line('M14.6 15.2c2.4 2 3.4 4 3.6 6.4', 30, 12, 'accent'),
   ],
   // A helmet split by a crack (armour sundered).
@@ -249,20 +254,20 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   frenzy: [
     ...line('M4 20 18.2 5.8M20 20 5.8 5.8', 38, 18),
     { d: 'M17 3.4l3.6-1 -1 3.6zM7 3.4l-3.6-1 1 3.6z', fill: 'glyph', stroke: 11 },
-    { d: spark(12, 12.2, 4.4), fill: 'accent', stroke: 11 },
+    { d: spark(120, 122, 44), fill: 'accent', stroke: 11 },
   ],
   // A banner that lifts the allies around it.
   aura: [
-    { d: circle(12, 12, 8.6), fill: 'none', stroke: 32 },
-    { d: circle(12, 12, 8.6), fill: 'none', stroke: 14, strokeFill: 'accent' },
+    { d: circle(120, 120, 86), fill: 'none', stroke: 32 },
+    { d: circle(120, 120, 86), fill: 'none', stroke: 14, strokeFill: 'accent' },
     { d: 'M9.6 6.4h6.6l-1.8 2.6 1.8 2.6H9.6z', fill: 'glyph', stroke: 12 },
     ...line('M9.6 6v12.4', 30, 14),
   ],
   // A skull.
   dread: [
     { d: 'M12 2.6c-4.8 0-8 3.2-8 7.6 0 2.4 1 4.2 2.6 5.4v3.2c0 1 .8 1.8 1.8 1.8h7.2c1 0 1.8-.8 1.8-1.8v-3.2c1.6-1.2 2.6-3 2.6-5.4 0-4.4-3.2-7.6-8-7.6z', fill: 'glyph', stroke: 14 },
-    { d: circle(8.8, 10.6, 2), fill: 'ink' },
-    { d: circle(15.2, 10.6, 2), fill: 'ink' },
+    { d: circle(88, 106, 20), fill: 'ink' },
+    { d: circle(152, 106, 20), fill: 'ink' },
     { d: 'M12 13.2l-1.2 2.2h2.4z', fill: 'ink' },
     { d: 'M9.8 20v-2.2M12 20v-2.2M14.2 20v-2.2', fill: 'none', stroke: 10 },
   ],
@@ -274,7 +279,7 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   // A ring of light with a figure rising from it.
   summon: [
     { d: 'M2.4 18.4c0-1.8 4.2-3.2 9.6-3.2s9.6 1.4 9.6 3.2-4.2 3.2-9.6 3.2-9.6-1.4-9.6-3.2z', fill: 'accent', stroke: 13 },
-    { d: circle(12, 6.4, 3), fill: 'glyph', stroke: 13 },
+    { d: circle(120, 64, 30), fill: 'glyph', stroke: 13 },
     { d: 'M7.4 17.6c0-4.2 2-7 4.6-7s4.6 2.8 4.6 7c-1.4.6-3 .8-4.6.8s-3.2-.2-4.6-.8z', fill: 'glyph', stroke: 13 },
   ],
   // A signal flag calling a strike down.
@@ -287,8 +292,8 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   // A dizzy spiral with a star.
   daze: [
     ...line('M12 12.4c0-1 .8-1.6 1.6-1.6 1.4 0 2.2 1.2 2.2 2.6 0 2-1.6 3.4-3.6 3.4-2.6 0-4.4-2-4.4-4.6 0-3.2 2.6-5.6 5.8-5.6 3.8 0 6.6 3 6.6 6.8', 34, 16),
-    { d: spark(5.4, 5.4, 3.6), fill: 'accent', stroke: 10 },
-    { d: spark(19.6, 19.4, 2.6), fill: 'accent', stroke: 9 },
+    { d: spark(54, 54, 36), fill: 'accent', stroke: 10 },
+    { d: spark(196, 194, 26), fill: 'accent', stroke: 9 },
   ],
   // A bolt breaking a ring.
   emp: [
@@ -306,15 +311,15 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
   deathBlast: [
     { d: 'M12 1.4l2 4.4 4.6-1.8-1.4 4.8 4.8 1.4-4 3 2.8 4.2-4.8-.4-.4 5-3.6-3.4L8.4 22l-.4-5-4.8.4 2.8-4.2-4-3 4.8-1.4L5.4 4l4.6 1.8z', fill: 'accent', stroke: 13 },
     { d: 'M12 7.4c-2.6 0-4.2 1.6-4.2 3.8 0 1.2.6 2.2 1.4 2.8v1.6h5.6V14c.8-.6 1.4-1.6 1.4-2.8 0-2.2-1.6-3.8-4.2-3.8z', fill: 'glyph', stroke: 12 },
-    { d: circle(10.4, 11, 1), fill: 'ink' },
-    { d: circle(13.6, 11, 1), fill: 'ink' },
+    { d: circle(104, 110, 10), fill: 'ink' },
+    { d: circle(136, 110, 10), fill: 'ink' },
   ],
   // Three figures side by side, the middle one in front.
   squad: [
-    { d: circle(5.6, 9, 2.6), fill: 'glyph', stroke: 12 },
-    { d: circle(18.4, 9, 2.6), fill: 'glyph', stroke: 12 },
+    { d: circle(56, 90, 26), fill: 'glyph', stroke: 12 },
+    { d: circle(184, 90, 26), fill: 'glyph', stroke: 12 },
     { d: 'M1.6 18.6c0-3.4 1.8-5.6 4-5.6s4 2.2 4 5.6zM14.4 18.6c0-3.4 1.8-5.6 4-5.6s4 2.2 4 5.6z', fill: 'glyph', stroke: 12 },
-    { d: circle(12, 8.2, 3.2), fill: 'accent', stroke: 13 },
+    { d: circle(120, 82, 32), fill: 'accent', stroke: 13 },
     { d: 'M7 21c0-4.2 2.2-7 5-7s5 2.8 5 7z', fill: 'accent', stroke: 13 },
   ],
   // A battering ram's head driving into a gate.
