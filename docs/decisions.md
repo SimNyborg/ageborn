@@ -2769,3 +2769,50 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   queue's units keep HD, the deck's or the next age's copies step down to 1x first. Measured at DPR 2 with High forced: peaks 456, 459 and 452 MB against 431, 438
   and 452 MB before (the memory spec's wars; 600 MB budget). Frame time in the game at High: unchanged (130.3 against
   130.1 ms at CPU 4x).
+
+## Signatures drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions (2026-12-15)
+
+- **The Belly Bowman's aim (CONTENT's open question 1): a 2.8 s interval at 93 damage; the card keeps "about 2 s".**
+  - Aimed Shot is a long aim that its counters play against (A18.17.3: 1.4-2.8 s by card, a sight line for the
+    whole windup). At today's 1.2 s the aim would be 0.84 s: below the family's range, hard to read on a phone, and a
+    spoiled shot would cost little.
+  - The counter web needs the big, slow bolt: Rhodian Slingers bait it, a Shove or a stun spoils 93 damage and 2.8 s,
+    and against Hardened a big hit is the answer (6 off 279 is 2%).
+  - Today's damage per second stays (93 / 2.8 s = 33.2, 40 / 1.2 s = 33.3). G1 tunes it after the last regeneration.
+- **Raider: choices inside A18.17.3.**
+  - It runs past enemy troops whose first attack reaches the ranks' line (`economy.formation.meleeRangeLu`, 100 lu)
+    and support followers. Every other troop stops it, a troop with no attack too (it is neither ranked nor a
+    follower; the AI's book reads it the same way), and forts always do. The filter also holds when it walks back
+    (Hold, Fall back), so it never sticks behind the shooters it passed.
+  - A raider is never its side's melee front for the ranks. Otherwise its own shooters would follow it up the lane,
+    ahead of the line that protects them.
+  - `raidPast` compares centres: the enemy was ahead before the tick's moves and is level or behind after them. A
+    knockback that throws the raider back lets it pass again, with a new event.
+  - Plunder moves whole gold only (a fraction the enemy holds stays), only on the raider's own attack and only while
+    the base stands. It reports through `plundered`, not `goldEarned`.
+- **War Cry:** the built Roar trigger (the crier's attack 0 has a target in range: a support's 150 lu shot, a
+  Legendary's melee). The crier never boosts itself (allies only, as the Roar), and a cry without a shield gives no
+  shield status. "Banners widens War Cry" (A18.17.1) has nothing to act on yet: the War Council has no Banners pick.
+- **Siege range:** the minimum range is a targeting rule (A2.7 candidates). A shot already aimed when its target steps
+  inside 150 lu still flies, as the Bronze Cannon's 80 lu does today.
+- **Wedge.**
+  - A charge in progress includes a pending charge swing. So the wedge holds until its hits land, and the second
+    charger, a few ticks behind, swings in it too.
+  - The extra 20 lu rides the charge's knockback (melee and ranged).
+  - The second target is the nearest enemy ground troop level with or beyond the primary, away from the attacker,
+    within the link distance (48 lu, centre to centre). It takes `behindBp` of the hit with the charge's ×2 (Brace
+    ignores the multiplier) and no knockback. Drop 1's chargers are melee; a ranged charger's second target (drop 3's
+    Tankette) will need a projectile field.
+- **Firing Line (built, off in drop 1).** "Shooting" means attack 0 had a target in range or a windup on the tick
+  before. The kneel covers the front member only (not a troop level with it in the front rank) against every damage
+  type, and lets arcs, splash, melee, `coverPass` and powers through like any shield. Troops of two line cards form no
+  line.
+- **Square (built, off in drop 1).**
+  - The threat is an enemy troop charging (run-up full or charge swing pending) or leaping within 160 lu, edge to
+    edge, of any member.
+  - Each threat tick sets every member's end timer to 2 s later (`squareUntil`, the formations' only hashed state,
+    present only on line troops that saw a threat); the run is a Square while any member's timer runs.
+  - Its +50% against chargers and leapers rides the first-hit path (step 1, like the charge's ×2), as the design's
+    `bonusBp` names it: a +50% bonus could not fit inside the +35% damage cap. Brace ignores it.
+  - Its Brace takes the content's Brace knockback resist. Intervals are divided by `fireRateBp` after a snare; the
+    pace ×`speedBp` comes after the slows and the charge pace, before the Siege march.

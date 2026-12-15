@@ -7,7 +7,7 @@ tracks that can run in parallel without touching each other's files. The lead (T
 
 S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch as in `docs/art-round/COMMON.md`.
 
-## 1. What is already in place (2026-12-08)
+## 1. What is already in place (2026-12-15)
 
 | What | Where | Commit |
 |---|---|---|
@@ -16,6 +16,13 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch 
 | A no-op mapping of the new events (so the exhaustive switch compiles) | `src/render/eventMapper.ts` | 8ee0b2c |
 | This plan and one brief per track | `docs/signatures/` | 2a2a8ac |
 | SIM M1: the formation pass, Momentum, Cover (the coverage rule), Hardened, Shatter, Shove, with their events | `src/sim/**` (see `reports/lead.md`) | c14c9f0 to 3c34b18 |
+| CONTENT C1-C5: the switch `contentFor({ signatures })`, the schema, the drop-1 rows and strings, `counters.sig1.json` | `src/content/**` | 2091820 (merge) |
+| VIEW tasks 1-4: the tells, effects, glyphs, overlay and staging (live content draws nothing new) | `src/render/**`, `src/visuals/**` | 6cb45fd (merge) |
+| ART W1 and the Legion's model and sheets | `art/blender/units/**`, `public/art/units/**` | 1323434, 0ccc52b (merges) |
+| The keyword glyph data, readable by UI | `src/core/keywordGlyphs.ts` | 9493f21 (merge) |
+| GATES task 1: `--signatures <n>` in the tools | `tools/**` | a16d896 (merge) |
+| AI tasks 1-2: the signature book and the threat estimates | `src/ai/**` | b95ae70 (merge) |
+| SIM M2: Raider and Plunder, War Cry statuses, the siege range and Aimed Shot checks, the Wedge (and the Phalanx and Pack hit tests), the Firing Line and the Square (built, off in drop 1) | `src/sim/**` (see `reports/lead.md`) | 8d8aca3 to 521c32d |
 
 ## 2. Rules for every track
 
@@ -157,11 +164,11 @@ regeneration (G1).
 | # | Milestone | Owner | Ends with |
 |---|---|---|---|
 | M0 | Design, contracts, plan | lead | done |
-| C1 | The switch (`contentFor`), an empty overlay, the live hash test | CONTENT | message to all through the orchestrator |
-| M1 | SIM core: the formation pass, Momentum, Cover (with the coverage rule), Hardened, Shatter, Shove | lead | one commit per family, unit tests, goldens unchanged |
-| C3 | The drop-1 rows and strings | CONTENT | schema-valid drop-1 content, every card with a signature |
-| M2 | Raider and Plunder, War Cry, siege range and Aimed Shot checks, the formation bonuses (Phalanx, Wedge, Pack), the Firing Line and Square built | lead | unit tests per rule |
-| M3 | The testudo and squads of 4 | lead (or SIM-B) | unit tests per state; item 45's static checks |
+| C1 | The switch (`contentFor`), an empty overlay, the live hash test | CONTENT | done (2091820) |
+| M1 | SIM core: the formation pass, Momentum, Cover (with the coverage rule), Hardened, Shatter, Shove | lead | done (c14c9f0 to 3c34b18) |
+| C3 | The drop-1 rows and strings | CONTENT | done (2091820) |
+| M2 | Raider and Plunder, War Cry, siege range and Aimed Shot checks, the formation bonuses (Phalanx, Wedge, Pack), the Firing Line and Square built | lead (SIM-A) | done (8d8aca3 to 521c32d, 2026-12-15); CONTENT regenerates `counters.sig1.json` |
+| M3 | The testudo and squads of 4 | SIM-B | building (2026-12-15) |
 | M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | the golden plays every drop-1 kind and formation |
 | G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
 | T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner |

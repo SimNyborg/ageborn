@@ -1,8 +1,21 @@
 # Track SIG-LEAD report: queue items 51 and 52, drop 1
 
-Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job: `docs/signatures/lead-1.md`.
+Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job 1: `docs/signatures/lead-1.md`; job 2 (SIM-A, from
+2026-12-15): `docs/signatures/jobs-2.md` "SIM-A" (M2, the lead's open decisions, then M4 after SIM-B's M3).
 
 ## Status (kept current; newest first)
+
+- 2026-12-15 ~10:15 UTC: **SIM M2 done** (job 2): Raider and Plunder (8d8aca3), War Cry statuses (a63c58b), the siege
+  range and Aimed Shot checks (2c06ac2), the Wedge with the Phalanx and Pack hit tests (4eda7ad, test fix 8e99f64),
+  the Firing Line and the Square (521c32d); merged `main-ipy06f` (51cb52b); the docs (DESIGN fold-in of M1 and M2,
+  the decisions entry, PLAN 1 and 7, this report) in the milestone commit. 40 new unit tests; goldens 01-17
+  unchanged; `SIM_VERSION` 10.0.0. The lead's decisions: the Belly Bowman keeps CONTENT's 2.8 s at 93 (see below).
+  Next: CONTENT regenerates `counters.sig1.json`; M4 (golden 18) once SIM-B's M3 is merged (its fixture is drafted
+  in `S/sig/m4/`).
+- 2026-12-15 ~09:45 UTC: **job 2 (SIM-A) started** at `main-ipy06f` c05a3fd. Since 09:31 every tsc, vitest and
+  eslint run goes through `S/bin/heavy.sh SIG` (COMMON.md 3); committed states are checked in isolation with
+  `S/sig/verify.sh <commit> <paths>` (it exports the commit's `src`, `tests` and configs into a scratch folder, so
+  the working tree can move on meanwhile).
 
 - 2026-12-08 ~21:25 UTC: **SIM M1 done** (the job 1 core): the formation pass and Momentum (c14c9f0), Cover and the
   coverage rule (2a9a4eb), Hardened (e135843), Shatter (b6f71f8), Shove (3c34b18); merged `main-ipy06f` (4a0af1d).
@@ -37,10 +50,40 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job: `docs/signa
 | Observation | `src/sim/observe.ts` | `charging`, `formation` (testudo in M3) |
 | Tests | `src/sim/test/signatures.*.test.ts`, helper `sigHelpers.ts` (`sigFixture`, `LINKS`) | |
 
-Decisions inside M1 (beyond DESIGN A18.17, to fold in at the next DESIGN pass): a stunned Cover troop holds no shield
+Decisions inside M1 (folded into DESIGN A18.17.3 and A18.17.5 on 2026-12-15): a stunned Cover troop holds no shield
 up; the covered troop's centre must be level with or behind the shield's (a troop ahead of the shield is not covered);
 a Phalanx's `formed.ids` list its front shield first, though only the spear is a member; first-hit research (Trample)
 rides the charge swing of a Momentum troop.
+
+## SIM M2: what was built (for the other tracks)
+
+| Piece | Where | Notes |
+|---|---|---|
+| Raider | `signatures.raidPassable` (who lets it through), `systems/movement.ts` (the blocking filter, `raidPast`), `systems/targeting.ts` (the candidate filter) | passable: a first attack reaching the ranks' line (`econ.raidLine`, 100 lu) and support followers; a troop with no attack and forts stop it (as the AI's book reads it); a raider is never the ranks' melee front |
+| Plunder | `signatures.plunder`, called with the base hit in `systems/impacts.ts` | whole gold, `plundered { id, from, gold }`, no `goldEarned` |
+| War Cry | `rules.ts` (`roar.statuses`), `systems/abilities.ts` | the built trigger; allies only; no shield status when `shield` is 0 |
+| Siege range, Aimed Shot | data on the built rules | tests: `signatures.siegeRange.test.ts`, `signatures.aimedShot.test.ts` |
+| Wedge | `signatures.chargeLive`, `systems/formations.ts`, `systems/combat.ts` (`AttackRt.wedgeSwing`), `systems/impacts.ts` (`wedgeHit`, `Impact.wedgeBp`) | the second target and the extra knockback; melee second target only |
+| Firing Line | `systems/formations.ts`; the kneel through `signatures.shieldOver` (`coverBehind` −1 = itself only) | `glanced.kind` `kneel`; off in drop 1's content |
+| Square | `systems/formations.ts` (threats, `UnitRt.squareUntil`), `combat.ts` (interval, `squareVsBp`), `damage.ts` and `impacts.ts` (Brace), `movement.ts` (pace) | `formed { kind: 'square' }`; off in drop 1's content |
+| Hash | `src/sim/hashState.ts` | `wedgeSwing` (tag −21) and `squareUntil` (tag −22) only when present |
+| Tests | `src/sim/test/signatures.{raider,warcry,aimedShot,siegeRange,formationBonuses,lineSquare}.test.ts` | 40 tests |
+
+The full rules and every choice inside them: DESIGN A18.17.3 and A18.17.5 (folded in), `docs/decisions.md` "Signatures
+drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
+
+## Job 2 (SIM-A) checklist
+
+| # | Item | State | Commit |
+|---|---|---|---|
+| 1 | M2: Raider and Plunder | done | 8d8aca3 |
+| 2 | M2: War Cry statuses | done | a63c58b |
+| 3 | M2: the siege range and Aimed Shot checks | done | 2c06ac2 |
+| 4 | M2: the formation bonuses (Wedge; Phalanx and Pack tested) | done | 4eda7ad, 8e99f64 |
+| 5 | M2: the Firing Line and the Square (built, off in drop 1) | done | 521c32d |
+| 6 | The lead's open decisions: the Belly Bowman's aim (2.8 s at 93, "about 2 s" kept) | done | the M2 docs commit |
+| 7 | Contract requests from SIM-B, AI, GATES, UI | none so far | |
+| 8 | M4: `tests/fixtures/signatures1.ts` and golden 18 | waits for M3 (draft in `S/sig/m4/`) | |
 
 ## Notes for the tracks
 
@@ -62,6 +105,11 @@ rides the charge swing of a Momentum troop.
 
 ## Checks run
 
-- `tsc` (both projects) green; `eslint src/contracts src/render/eventMapper.ts` green.
-- `vitest run src/contracts src/sim/test/golden.test.ts src/save/test/schema.test.ts src/render/test/eventMapper.test.ts`:
-  4 files, 125 tests passed; the 17 goldens keep their hashes (`SIM_VERSION` stays 10.0.0).
+- Job 1: `tsc` (both projects) green; `eslint src/contracts src/render/eventMapper.ts` green. `vitest run src/contracts
+  src/sim/test/golden.test.ts src/save/test/schema.test.ts src/render/test/eventMapper.test.ts`: 4 files, 125 tests
+  passed; the 17 goldens keep their hashes (`SIM_VERSION` stays 10.0.0).
+- Job 2, M2 (all through `S/bin/heavy.sh SIG`; logs in `S/sig/logs/`): the sim suite at a63c58b (`m2-a63c58b.log`)
+  and at 4eda7ad and the working tree (`check-m2b.log`): every file green but `perf.test.ts`, which failed on the
+  loaded machine (best 1.66-2.95 s against its 1.5 s bound, load 14-18 on 4 cores) and is re-run under `quiet.sh`;
+  the goldens green in every run; `tsc` (both projects) and `eslint src/sim` green. The milestone run on the merged
+  tree: `check-m2end.log`.
