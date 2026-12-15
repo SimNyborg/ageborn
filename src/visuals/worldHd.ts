@@ -6,9 +6,9 @@
  * the same render at twice the density (bases and skins 2.05 px/lu, turrets and decorations 2.46), with the same
  * frames, clips, anchors and meta (`art/blender/world/render_hd.py`, `look_world.check_hd`).
  *
- * The release switch: {@link WORLD_HD_LIVE} is off until REVIEW passes the tier, so no world HD sheet loads and the
- * governor plans as before; `?dev=1&worldhd=1` turns it on for one page (review, measurements; the dev server, serveTree
- * pages and production builds alike).
+ * The release switch: {@link WORLD_HD_LIVE} is on since REVIEW passed the tier (job 6 item 3, 2026-12-15); turned
+ * off, no world HD sheet loads and the governor plans as before, and `?dev=1&worldhd=1` still turns the tier on for one
+ * page (the dev server, serveTree pages and production builds alike).
  *
  * Where it applies: dense screens (the sheet tiers' rule, `wantsHdSheets`) outside Lite, and not on a device that says
  * it has little memory (`navigator.deviceMemory` under 4 GB). Lite and such devices keep the 1x sheets.
@@ -27,11 +27,11 @@ import { WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES } from './sheetBudget';
 import { WORLD_HD_PIXELS } from './worldHdSheets.gen';
 
 /**
- * The world HD tier's release switch: false until REVIEW passes the tier. Off, the provider never turns the tier on (no
- * world HD sheet loads, and the governor plans the unit sheets as before), unless a page asks for it with the dev
- * override (`worldHdOverride`). Flipping it to true releases the tier.
+ * The world HD tier's release switch: true since REVIEW passed the tier (job 6 item 3, 2026-12-15), so the provider
+ * turns it on wherever `wantsWorldHd` says. Set to false, the provider never turns it on (no world HD sheet loads, and
+ * the governor plans the unit sheets as before) unless a page asks for it with the dev override (`worldHdOverride`).
  */
-export const WORLD_HD_LIVE = false;
+export const WORLD_HD_LIVE = true;
 
 /** The dev override in a page's query: `?dev=1&worldhd=1` turns the world HD tier on for that page (review, measurements). */
 export function worldHdOverride(search: string): boolean {
