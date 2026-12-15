@@ -118,10 +118,10 @@ exported to `S/sig-view/job2/m23tree` with this worktree's overlay. Its real sce
     opens 13 ticks (650 ms) later. The view kept a one-troop "shell": its glyph and band hopped onto the last
     legionary. Had the formation ended instead, the last one would have dropped his pose and gather while still
     shut. Now:
-    - a formation needs two troops: a list of one ends the formation it overlaps, as `unformed` would, and starts
-      none;
+    - a `formed` list of one that overlaps a formation ends it, as `unformed` would (a legionary who shuts alone,
+      the last of his squad, still forms his shell of one and holds the front, as before);
     - a legionary still shut keeps his place, row and role (`hold_<role>`) until he opens, with his own
-      `break_<role>` (beda9d9).
+      `break_<role>` (beda9d9, 0b3707d).
 12. In `r.raid`, the Bonker walked in front of the slingers and stopped the Torch Runner before it passed any
     shooter, because a melee troop stops a raider. The scene now has no melee foe. On M2 the runner passes three
     shooters (`raidPast` at ticks 53, 55 and 64) and hits the base. Plunder belongs to the Brigand (3 gold a base
@@ -198,7 +198,9 @@ All under `S/sig-view/job2/` (S = `/tmp/claude-0/s/448263306536/scratchpad`).
 - `7fc654c`: a charge that ran in a shown Wedge gets no pip for the rest of it.
 - `9cac4ce`: this report and `docs/decisions.md`.
 - `beda9d9`: a squad that opens one by one under SIM M3; the raid scenes pass their shooters (the M2 preview).
-- The report's update: the commit after these.
+- `f21cb29`: this report and `docs/decisions.md`: the M2+M3 preview.
+- `0b3707d`: a legionary who shuts alone, the last of his squad, still forms his shell.
+- The report's last update: the commit after these.
 
 ## Job 1 (2026-12-08)
 
