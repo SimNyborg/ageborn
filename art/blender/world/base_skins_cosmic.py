@@ -1254,10 +1254,11 @@ def build_solar(rig, M):
     rig.part("body", strips, SS_VOID_LT, outline=0)                    # (wave D: dark vents; they were mint glow strips)
     bez, pane = Geo(), Geo()
     # (wave D: four large ports a band in place of rows of small ones, which read as beads at game scale)
-    for zc, arc in ((ZA + 22, (-144, -116, -88, -60)), (ZB + 20, (-140, -112, -84, -56))):
+    # (the upper row sits on the broad team band: three smaller ports there keep the band's team share)
+    for zc, arc, k in ((ZA + 22, (-144, -116, -88, -60), 1.0), (ZB + 20, (-130, -100, -70), 0.8)):
         for a_deg in arc:
-            bez.blob(ss_on_hull(a_deg, zc, 1.1), (6.0, 1.8, 6.0), p=2.4, rot=(0, 0, a_deg + 90))
-            pane.blob(ss_on_hull(a_deg, zc, 2.2), (4.4, 1.2, 4.4), p=2.4, rot=(0, 0, a_deg + 90))
+            bez.blob(ss_on_hull(a_deg, zc, 1.1), (6.0 * k, 1.8, 6.0 * k), p=2.4, rot=(0, 0, a_deg + 90))
+            pane.blob(ss_on_hull(a_deg, zc, 2.2), (4.4 * k, 1.2, 4.4 * k), p=2.4, rot=(0, 0, a_deg + 90))
     rig.part("body", bez, SS_WHITE_LT, finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", pane, glow=SS_LIGHT, outline=0)
     g = Geo()
@@ -1374,9 +1375,9 @@ def build_solar(rig, M):
     g.slab(_jagged(xx, zz + 8.0, 9.0, 7.0, seed=4, amp=0.3), yy, 0.8)
     rig.part("scorch", g, "#3A3448", outline=0, highlight=False)
     g = Geo()
-    for zc, arc in ((ZA + 22, (-144, -116, -88, -60)), (ZB + 20, (-140, -112, -84, -56))):
+    for zc, arc, k in ((ZA + 22, (-144, -116, -88, -60), 1.0), (ZB + 20, (-130, -100, -70), 0.8)):
         for a_deg in arc:
-            g.blob(ss_on_hull(a_deg, zc, 2.6), (4.7, 1.0, 4.7), p=2.4, rot=(0, 0, a_deg + 90))
+            g.blob(ss_on_hull(a_deg, zc, 2.6), (4.7 * k, 1.0, 4.7 * k), p=2.4, rot=(0, 0, a_deg + 90))
     for a_deg in (-136, -104, -72, -40):
         g.blob(ss_on_hull(a_deg, ZV + 9, 2.2), (4.8, 1.0, 3.6), p=3.0, rot=(0, 0, a_deg + 90))
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)

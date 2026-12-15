@@ -543,7 +543,6 @@ def _snare(f):
         f.add(g, STAR_T[0], "trap", 0, 0, finish="gloss", outline=0.4)
         g = Geo().capsule((3.0 * c, 3.0 * s_, 1.8), (10.4 * c, 10.4 * s_, 2.4), 1.6, 1.0)
         f.add(g, STAR_T[0], "trap", 1, 2, finish="gloss", outline=0.4)
-        look.team_part(f.rig, f.group("trap", 1, 1), Geo().sphere((10.8 * c, 10.8 * s_ - 0.4, 2.6), 1.2, cuts=2), outline=0.2)
     f.add(Geo().sphere((0, 0, 2.6), 2.8, cuts=3), None, "trap", 0, 2, team=True, outline=0.4)
     g = Geo()
     for k in range(5):
@@ -572,7 +571,7 @@ def _snare(f):
     # (the pennant hangs lower, inside the team frames' trimmed box: a team ring on the plate stretched every team
     # frame's box and grew the sheet; the armed and spent frames lost team share with their glows gone)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), STAR_TRIM, "trap", 0, 3)
-    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 6.6), (-17.4, 7.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 7.8), (-17.4, 8.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 

@@ -160,13 +160,16 @@ The same approach item by item (each design note sits above its build). What dif
   one light) behind a dark-glass window, a taller team band (the clone tank in front of it cost a point of team share);
   the Grav Mire's well is a dark recess with a mint ring at the armed frame only, pale fins, and a team ring on the
   foot's top (inside the foot: a bigger pennant grew the sheet 12%).
-- **The Star Ark** (`base_cosmic.py`): the twenty small glowing viewports that read as rows of beads are five large
-  ports of dark glass in flat star-white bezels (two lit, in the age's mint white); the violet hull and the star-white
-  armour bands in large plain cel panels in three tone groups (lifted, they read as rows of tiles: run r2); the mint
-  light strips, the engine glow, the landing ring's glow and the ramp lights are gone; the nose's oval cockpit pane
-  (it read as an eye) is a dark visor band with one lit strip where the code's light glows; the two team bands 2 lu
-  shorter than shipped (with the beads gone they showed 2.4 points more team, and the skins' contract holds each skin
-  model to at least the standard base's body team share minus 3 points).
+- **The Star Ark** (`base_cosmic.py`): the twenty small glowing viewports that read as rows of beads are two window
+  strips on the team bands' left (dark glass in star-white frames with mullions, one pane of each lit in the age's
+  mint white) and one round port on the armour band between them (round ports in pairs read as eyes: run r5); the
+  violet hull and the star-white armour bands in large plain cel panels in three tone groups (lifted, they read as rows
+  of tiles: run r2); the mint light strips, the engine glow, the landing ring's glow and the ramp lights are gone; the
+  nose's oval cockpit pane (it read as an eye) is a dark visor band with one lit strip where the code's light glows;
+  the beacon on a short mast over the nose (the shipped halo set the base's height band, which the skin models'
+  contract measures: without it two skins stood 6-7% taller than the base); the two team bands 4 lu shorter than
+  shipped (with the beads gone they showed 2.4 points more team, and the contract holds each skin model to at least the
+  base's body team share minus 3 points).
 - **The Cosmic turrets** stand on `pad_wd` (a dark lavender star deck under a star-white coping, the team ring with a
   team-dark inner ring, a star emblem); their constant glows are cel materials (the Ion Turret's coils, the Shard
   Spitter's crystals, the Event Horizon's rim), and each keeps one small light where the fiction needs one.
@@ -204,3 +207,31 @@ The same approach item by item (each design note sits above its build). What dif
   columnar outcrop with a broken top in the foreground (off-centre left) with two toppled columns, the outpost's
   modules of different builds (a long habitat, a two-level block, a hangar, a short habitat), the greenhouse dome, a
   lattice mast and the landing pad with its two landing lights.
+
+- **The four other scenes** (a T-R3 pass, installed from run `sc2`; every layer the pass did not touch re-rendered byte
+  for byte): Skyway Metropolis's towers a step under white and its plaza and podiums a mid grey (white stays in the
+  frames, the parapet and the skyways), planters of different sizes at uneven spacing with one big tree in the
+  foreground, podiums of different sizes with gaps, uneven guideway pylons, fewer lamps of two heights, and the
+  guideway's glow strip, the kiosks' and the ring crowns' glowing bands dark; Terraformed Gardens' and Ringed Giant's
+  near banks broad swells at uneven spacing with a dip in place of fifteen equal lumps in a row; Nebula Shipyard's
+  deck edge dark (it glowed).
+
+## The six skins
+
+Each skin takes the age bases' light structure (`look_world.opt_in`, highlight 1.6, the bases' stronger lit top and
+core shadow; the large surfaces take no material kind: at 1.025 px per lu drawn 1.79x a breakup turns to grain) and
+one targeted fix (look-dev run `r4`):
+
+| Skin | Fix | Rest flat / micro / edge / highlight (shipped) | 1x / HD KB |
+|---|---|---|---|
+| Midnight Neon | the neon stays on the signs and the crown; the plinth's magenta glow is a metal coping, the corner and ledge tubes metal mullions and a lit metal lip | 0.260 / 3.36 / 0.470 / 0.040 (0.305 / 3.13 / 0.400 / 0.037) | 50.1 / 138.2 |
+| Crystal Spire | the glowing facet strips and veins are cel-shaded facets and dark veins (the crystals are the skin's identity, but they no longer glow) | 0.393 / 2.55 / 0.351 / 0.016 (0.455 / 2.21 / 0.307 / 0.010) | 72.7 / 168.9 |
+| Bio-Dome Arcology | the light structure only (it was already the most detailed skin) | 0.170 / 4.13 / 0.585 / 0.038 (0.184 / 4.21 / 0.497 / 0.015) | 72.3 / 197.4 |
+| Nebula Ark | four large ports (flat discs in star-white bezels) in place of ten small ones that read as a row of beads | 0.342 / 2.80 / 0.403 / 0.025 (0.378 / 2.71 / 0.362 / 0.017) | 76.6 / 191.7 |
+| Asteroid Citadel | five broad merlons with lit caps in place of nine small ones (beads); the facade's and the gatehouse's team a little larger (the skins' contract: see the Star Ark) | 0.357 / 2.69 / 0.350 / 0.015 (0.430 / 2.46 / 0.310 / 0.006) | 65.8 / 162.2 |
+| Solar Sail Ark | four large ports on the lower band and three smaller on the team band in place of rows of small ones; the mint strips dark vents | in look-dev (`r7`) | |
+
+The skins' contract (`cosmetics.bases.test.ts`) ties the skin models to their age's standard base: footprint and
+height band within 5%, and the body team share at crumble 0 and 3 at least the base's minus 3 points. Both bases moved
+(the Spire's team panels and the Star Ark's bands), so every skin was checked against the new bases
+(`S/world-d/tools/bodyteam.py`).

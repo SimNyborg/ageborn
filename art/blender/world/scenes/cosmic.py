@@ -265,8 +265,9 @@ def back(st, P):
     body = [pt.g(hz(B["basalt_md"], 0.4), outline=0.0), pt.g(hz(B["basalt_md"], 0.4), outline=0.0)]
     cap = pt.g(hz(B["basalt_lt"], 0.4), outline=0.0)
     tal = pt.g(hz(B["scree"], 0.42), outline=0.0)
-    for (x, y, rx, ry, h, tier, seed) in ((410, 1360, 46, 30, 112, 0.0, 3), (-150, 1400, 130, 50, 66, 0.0, 5), (660, 1400, 150, 46, 54, 0.34, 7),
-                                          (1010, 1390, 110, 44, 92, 0.0, 9), (1340, 1410, 160, 50, 60, 0.22, 11)):
+    # (the back strip's foot is cut and faded near z 60 at this depth: the tablelands rise well above it, or they float)
+    for (x, y, rx, ry, h, tier, seed) in ((410, 1360, 46, 30, 142, 0.0, 3), (-150, 1400, 130, 50, 112, 0.0, 5), (660, 1400, 150, 46, 98, 0.3, 7),
+                                          (1010, 1390, 110, 44, 132, 0.0, 9), (1340, 1410, 160, 50, 106, 0.2, 11)):
         kit.butte(body[0], body, tal, x, y, 40, rx, ry, h, seed=seed, bands=((0.3, 0.38),), g_cap=cap, tier=tier)
     pt.flush(st)
 

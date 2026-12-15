@@ -179,7 +179,10 @@ def sc_far(st, P):
         while x < 1470:
             w = rnd.uniform(28, 58)
             cx = x + w / 2
-            h = rnd.uniform(h0, h1)
+            # (downtown clusters rise round three centres and the rows dip between them: a skyline with a rhythm, not
+            # an even wall)
+            clus = max(math.exp(-((cx - c) / 130.0) ** 2) for c in (210.0, 660.0, 1190.0))
+            h = rnd.uniform(h0, h1) * (0.62 + 0.62 * clus)
             if 330 < cx < 450:
                 h *= 0.3 if ri == 2 else 0.55
             if 950 < cx < 1040:
@@ -244,12 +247,12 @@ def sc_mid(st, P):
     # the plaza: slate paving on a dark quay with a railing; a stair down at x 470-520 breaks the edge
     # (square ends: rounded, the two quay walls met in an X at the stair)
     g = pt.g(SD["plaza"], outline=0.0)
-    box(g, (90, 84, 22), (430, 58, 22), p=14, cuts=2)
-    box(g, (980, 84, 22), (470, 58, 22), p=14, cuts=2)
-    box(pt.g(SD["plaza_dk"], outline=0.0), (495, 92, 16), (42, 50, 16), p=14, cuts=2)
+    box(g, (55, 84, 22), (395, 58, 22), p=14, cuts=2)
+    box(g, (995, 84, 22), (455, 58, 22), p=14, cuts=2)
+    box(pt.g(SD["plaza_dk"], outline=0.0), (495, 92, 16), (45, 50, 16), p=14, cuts=2)
     gq = pt.g(SD["quay"], outline=0.3)
-    box(gq, (90, 27.4, 22), (430, 1.6, 21), p=14, cuts=1)
-    box(gq, (980, 27.4, 22), (470, 1.6, 21), p=14, cuts=1)
+    box(gq, (55, 27.4, 22), (395, 1.6, 21), p=14, cuts=1)
+    box(gq, (995, 27.4, 22), (455, 1.6, 21), p=14, cuts=1)
     for k in range(4):
         box(pt.g(SD["plaza_dk"], outline=0.2), (495, 40 - k * 3.2, 30 - k * 4.6), (38, 1.6, 0.9), p=12, cuts=1)
     grl = pt.g(SD["frame2"], finish="metal", outline=0.3)

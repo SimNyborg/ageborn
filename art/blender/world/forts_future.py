@@ -415,9 +415,9 @@ def _grav(f):
     # (the pennant hangs lower: the armed frame lost team share with the well's dark recess in place of the glow; a team
     # ring round the well would stretch every team frame's trimmed box and grow the sheet, so the extra team stays in
     # the pennant, inside the box the pole and the stone already span)
-    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 6.6), (-17.4, 7.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 7.4), (-17.4, 8.0)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
-    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.8), (-24.0, 12.6), (-22.8, 6.6), (-21.4, 6.8)], 8.4, 0.4),
+    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.8), (-24.0, 12.6), (-22.8, 7.4), (-21.4, 7.6)], 8.4, 0.4),
                    outline=0)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 

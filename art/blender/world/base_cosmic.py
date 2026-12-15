@@ -21,8 +21,9 @@ World wave D (the detail standard; look_world.opt_in at the end), with waves A-C
   levels apart: a lit side, a mid front, a shadow side), whose joints are soft value steps, in place of seam lines and
   mint light strips; the star-white armour bands take the same turned form;
 - the two team hull bands carry a team-dark stripe each (two tones, a shape that reads at game scale);
-- the twenty small glowing viewports in bezels (they read as rows of beads) are five large ports of dark glass in
-  star-white bezels on the hull's left, two of them lit (life aboard); the bridge's glowing violet band is a dark glass
+- the twenty small glowing viewports in bezels (they read as rows of beads) are two window strips of dark glass in
+  star-white frames with mullions on the team bands' left, one pane of each lit (life aboard), and one round port on
+  the armour band between them (round ports in pairs read as eyes); the bridge's glowing violet band is a dark glass
   canopy; the portholes, the engine glow, the landing ring's glow, the ramp's edge lights and the nose's glow strips
   and halo are gone; the code's lights (meta lightsLu) now come from small mint lamps on the hull, the nose beacon and
   a lit strip in the bridge visor (a dark glass band across the nose: an oval cockpit pane read as an eye), and the
@@ -134,8 +135,9 @@ def _damage(rig):
     g.slab(_jagged(xx, zz + 8.0, 9.0, 7.0, seed=4, amp=0.3), yy, 0.8)
     rig.part("scorch", g, "#2C2440", outline=0, highlight=False)
     g = Geo()
-    for a_deg, z in ((-138, Z0 + 63), (-110, Z0 + 144)):
-        g.blob(on_hull(a_deg, z, 2.5), (3.9, 0.9, 3.9), p=2.4, rot=(0, 0, a_deg + 90))
+    for z, a0, a1, la in WINDOW_STRIPS:
+        KD.sector_panel(g, SP, radius_at, math.radians(la - 5.0), math.radians(la + 5.0), z - 3.7, z + 3.7, relief=3.2,
+                        depth=0.5, squash=0.8)
     rig.part("darkwin", g, "#2A2140", outline=0, highlight=False)
     # 3: a breach at the foot with a cable hanging out and fire, the nose snapped to a burning stump
     bx, by, bz = front(Z0 + 52, 18.0, push=1.0)
@@ -187,6 +189,10 @@ def _tone(groups):
         t = groups[KD.turned_group(u, v)]
         return t[0] if in_box(p) else t[rnd.random() < 0.4]
     return tone
+
+
+# the window strips: (z, a0, a1, the lit pane's angle) in char degrees, on the two team bands' left
+WINDOW_STRIPS = ((Z0 + 63, -154.0, -112.0, -143.0), (Z0 + 144, -150.0, -110.0, -121.0))
 
 
 def build(rig, M):
@@ -255,22 +261,35 @@ def build(rig, M):
     rig.part("body", fr, ARM_T[1][0], finish="gloss", outline=0.4)
     rig.part("body", gl, GLASS, finish="gloss", outline=0)
     rig.part("body", sky, GLASS_SKY, finish="gloss", outline=0)
-    # five large ports on the hull's left (outside the turret boxes): star-white bezels, dark glass, two lit
-    bez, port, lit, glint = Geo(), Geo(), Geo(), Geo()
-    # (flat discs on the hull, a little toward the front: as spheres near the limb they read as bubbles; look-dev r3)
-    for a_deg, z, on in ((-138, Z0 + 63, True), (-114, Z0 + 63, False), (-134, Z0 + 144, False), (-110, Z0 + 144, True),
-                         (-124, Z0 + 94, False)):
-        p = on_hull(a_deg, z, 0.9)
-        bez.blob(p, (5.4, 1.5, 5.4), p=2.4, rot=(0, 0, a_deg + 90))
-        q = on_hull(a_deg, z, 1.9)
-        (lit if on else port).blob(q, (3.7, 0.9, 3.7), p=2.4, rot=(0, 0, a_deg + 90))
-        if not on:
-            r = on_hull(a_deg + 3, z + 1.6, 2.6)
-            glint.blob(r, (1.2, 0.5, 1.0), p=2.0, rot=(0, 0, a_deg + 90))
+    # window strips on the two team bands' left (outside the turret boxes): a star-white frame round dark glass with
+    # the sky on its upper half, mullions, one lit pane each (life aboard); one round port on the armour band between
+    # them (round ports in pairs read as eyes; look-dev r5)
+    fr, gl, sky, lt, mul = Geo(), Geo(), Geo(), Geo(), Geo()
+    for z, a0, a1, la in WINDOW_STRIPS:
+        KD.sector_panel(fr, SP, radius_at, math.radians(a0), math.radians(a1), z - 5.0, z + 5.0, relief=2.0, depth=1.0,
+                        squash=0.8)
+        KD.sector_panel(gl, SP, radius_at, math.radians(a0 + 2.5), math.radians(a1 - 2.5), z - 3.4, z + 0.4, relief=2.6,
+                        depth=0.6, squash=0.8)
+        KD.sector_panel(sky, SP, radius_at, math.radians(a0 + 2.5), math.radians(a1 - 2.5), z + 0.4, z + 3.4, relief=2.6,
+                        depth=0.6, squash=0.8)
+        KD.sector_panel(lt, SP, radius_at, math.radians(la - 4.5), math.radians(la + 4.5), z - 3.4, z + 3.4, relief=2.8,
+                        depth=0.5, squash=0.8)
+        for a in range(int(a0) + 11, int(a1) - 4, 11):
+            KD.sector_panel(mul, SP, radius_at, math.radians(a - 0.9), math.radians(a + 0.9), z - 3.6, z + 3.6, relief=3.0,
+                            depth=0.4, squash=0.8)
+    rig.part("body", fr, ARM_T[0][0], finish="gloss", outline=0.4, outline_hex=K.STAR_TRIM)
+    rig.part("body", gl, GLASS, finish="gloss", outline=0)
+    rig.part("body", sky, GLASS_SKY, finish="gloss", outline=0)
+    rig.part("body", lt, glow=PORT_LIT, outline=0)
+    rig.part("body", mul, ARM_T[1][0], outline=0, highlight=False)
+    bez, port, glint = Geo(), Geo(), Geo()
+    p = on_hull(-124, Z0 + 94, 0.9)
+    bez.blob(p, (5.4, 1.5, 5.4), p=2.4, rot=(0, 0, -124 + 90))
+    port.blob(on_hull(-124, Z0 + 94, 1.9), (3.7, 0.9, 3.7), p=2.4, rot=(0, 0, -124 + 90))
+    glint.blob(on_hull(-121, Z0 + 95.6, 2.6), (1.2, 0.5, 1.0), p=2.0, rot=(0, 0, -124 + 90))
     rig.part("body", bez, ARM_T[0][0], finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", port, GLASS, finish="gloss", outline=0)
     rig.part("body", glint, GLASS_SKY, highlight=False, outline=0)
-    rig.part("body", lit, glow=PORT_LIT, outline=0)
     # small mint lamps where the code's hull lights glow (60, 140, 204)
     for z, r in ((60, 2.4), (140, 2.2), (204, 2.0)):
         KD.lamp(rig, "body", (SP[0], SP[1] - radius_at(z) * 0.8 - 3.4, z), r=r)
