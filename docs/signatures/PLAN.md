@@ -22,7 +22,14 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch 
 | The keyword glyph data, readable by UI | `src/core/keywordGlyphs.ts` | 9493f21 (merge) |
 | GATES task 1: `--signatures <n>` in the tools | `tools/**` | a16d896 (merge) |
 | AI tasks 1-2: the signature book and the threat estimates | `src/ai/**` | b95ae70 (merge) |
-| SIM M2: Raider and Plunder, War Cry statuses, the siege range and Aimed Shot checks, the Wedge (and the Phalanx and Pack hit tests), the Firing Line and the Square (built, off in drop 1) | `src/sim/**` (see `reports/lead.md`) | 8d8aca3 to a3adc1b, docs ec2a87c |
+| SIM M2: Raider and Plunder, War Cry statuses, the siege range and Aimed Shot checks, the Wedge (and the Phalanx and Pack hit tests), the Firing Line and the Square (built, off in drop 1) | `src/sim/**` (see `reports/lead.md`) | 8d8aca3 to a3adc1b, docs ec2a87c; merged a806138 |
+| SIM M3: the Legion's testudo and squads of four (SIM-B) | `src/sim/**` (see `reports/simb.md`) | 90c1b7b; merged eda76a2 |
+| UI tasks 1-5: the dev switch, the chips, the Strong/Weak lines, the card detail, the captions | `src/ui/**`, `src/i18n/ui.en.json` | merged 272a452 |
+| VIEW job 2: pose loops, icon puppets, the dev page, real battles | `src/render/**`, `src/visuals/**` | merged b2dea3f |
+| AI tasks 3-6: the Legion's answers, Cover first, pairs and holds, War Cry timing, Plunder's gold kept back (no raid guard) | `src/ai/**` | merged f90e55b |
+| GATES tasks 2-6: the G5 proxies, the G2 scenarios, the static gates, the gate table; G9's time per unit-tick | `tools/**`, `reports/gates.md` | merged fab2ad0, 782f152 |
+| G9: a cheaper formation pass and one object shape for units and attack states (identical results) | `src/sim/**` | 310a7fa |
+| SIM M4: golden 18 on the drop-1 fixture (every kind and formation, with a test that counts them) | `src/sim/test/`, `tests/fixtures/signatures1.ts` | 625892b |
 
 ## 2. Rules for every track
 
@@ -168,8 +175,8 @@ regeneration (G1).
 | M1 | SIM core: the formation pass, Momentum, Cover (with the coverage rule), Hardened, Shatter, Shove | lead | done (c14c9f0 to 3c34b18) |
 | C3 | The drop-1 rows and strings | CONTENT | done (2091820) |
 | M2 | Raider and Plunder, War Cry, siege range and Aimed Shot checks, the formation bonuses (Phalanx, Wedge, Pack), the Firing Line and Square built | lead (SIM-A) | done (8d8aca3 to a3adc1b, 2026-12-15); CONTENT regenerates `counters.sig1.json` |
-| M3 | The testudo and squads of 4 | SIM-B | building (2026-12-15) |
-| M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | the golden plays every drop-1 kind and formation |
+| M3 | The testudo and squads of 4 | SIM-B | done (90c1b7b, merged eda76a2, 2026-12-15); CONTENT regenerates `counters.sig1.json` (job 2) |
+| M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | done (625892b, 2026-12-15): it plays every drop-1 kind and formation, and a test counts them |
 | G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
 | T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner |
 | R | The owner's video check, then the switch-on | lead | `SIM_VERSION` 11.0.0, live |
