@@ -2668,3 +2668,16 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - A stun or knockback that spoils the aim breaks the reticle at once.
 - **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
   with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
+
+## Queue item 55: the rules that keep AI tells out (orchestrator; 2026-12-15)
+
+- **Where the rules live.** The audit's section 4 text went in nearly as written: a hard rule in `CLAUDE.md` ("No AI
+  tells"), rule 23 in `docs/ui-principles-short.md` under a new "Taste" heading (numbered after 22 so the existing
+  numbers others cite stay), an AI-tells paragraph at the end of the art README's "Detail standard" with a pointer in
+  `docs/art-style.md` section 8, and a new `docs/copy-guide.md`. The strict reviewer's rubric gains the "AI tells"
+  pass from REVIEW job 6 on.
+- **The copy guide's glossary starts small.** Only three terms the strings already use consistently (War Plan, Time
+  Capsules, War Path); the Q1 copy pass completes it from the live strings instead of the orchestrator guessing.
+- **The order of the fixes** follows the audit: Q2 and Q3 (fonts, palette, splash) first with Track POLISH, because
+  every player sees them in the first minute and they need no Blender slot; Q1 (copy) after the signatures' strings
+  settle, because both edit `content.en.json` and `ui.en.json`; the big batches with the art and audio tracks.
