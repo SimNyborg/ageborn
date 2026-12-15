@@ -1,0 +1,114 @@
+/**
+ * The keyword chips (DESIGN A18.17.9, queue items 51 and 52): what a card's chips show, that live content shows none
+ * (the release switch, A18.17.13), that the UI's keys and role table mirror the content's, and that a chip opens its
+ * one-line rule on a tap.
+ */
+import { content, contentFor, FORMATIONS_OF_ROLE, formationNameKey, formationRuleKey, formationsOfRole, kwNameKey, kwRuleKey } from '@/content';
+import type { FormationRole, SignatureFamily } from '@/contracts';
+import { i18n } from '@/i18n';
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
+import { installDom, text, type FakeElement } from '../../screens/test/dom';
+import { cardKeywords, familiesIn, formationName, formationRule, kwName, kwRule, ROLE_FORMATIONS, unitKeywords } from '../keyword';
+import { FormationChip, KeywordChip, KeywordRow } from '../KeywordChip';
+import { defaultKit, PortalContext, UiKitContext } from '../kit';
+
+const sig1 = contentFor({ signatures: 1 });
+
+let container: FakeElement | null = null;
+function show(node: preact.ComponentChildren): FakeElement {
+  const dom = installDom();
+  container = dom.container;
+  act(() => render(<UiKitContext.Provider value={defaultKit}>{node}</UiKitContext.Provider>, container as unknown as HTMLElement));
+  return dom.container;
+}
+afterEach(() => {
+  if (container) act(() => render(null, container as unknown as HTMLElement));
+  container = null;
+});
+
+describe('keyword chips: data (A18.17.9)', () => {
+  it('mirror the content keys and the role table', () => {
+    const families: SignatureFamily[] = ['momentum', 'cover', 'testudo', 'aimedShot'];
+    for (const f of families) {
+      expect(kwName(f)).toBe(kwNameKey(f));
+      expect(kwRule(f)).toBe(kwRuleKey(f));
+    }
+    for (const k of ['shieldWall', 'phalanx', 'wedge', 'pack', 'firingLine', 'square', 'testudo'] as const) {
+      expect(formationName(k)).toBe(formationNameKey(k));
+      expect(formationRule(k)).toBe(formationRuleKey(k));
+    }
+    expect(ROLE_FORMATIONS).toEqual(FORMATIONS_OF_ROLE);
+  });
+
+  it('show nothing on live content', () => {
+    for (const id of Object.keys(content.units)) expect(cardKeywords(content, id), id).toBeNull();
+    expect(familiesIn(content)).toEqual([]);
+  });
+
+  it('give every drop-1 troop with a signature its family, and each role the formations drop 1 switches on', () => {
+    let n = 0;
+    for (const [id, u] of Object.entries(sig1.units)) {
+      if (!u.signature) continue;
+      n += 1;
+      expect(cardKeywords(sig1, id)?.family, id).toBe(u.signature.family);
+    }
+    expect(n).toBeGreaterThan(50);
+    for (const role of Object.keys(ROLE_FORMATIONS) as FormationRole[]) {
+      expect(unitKeywords(sig1, { formation: role })?.formations ?? [], role).toEqual(formationsOfRole(sig1, role));
+    }
+    // a Cover troop walls up and fronts a Phalanx; the Firing Line and the Square wait for drop 2
+    expect(cardKeywords(sig1, 'hide_shield')).toEqual({ family: 'cover', formations: ['shieldWall', 'phalanx'] });
+    expect(unitKeywords(sig1, { formation: 'line' })).toBeNull();
+    expect(familiesIn(sig1)).toContain('momentum');
+    // every chip name and rule has its string
+    for (const f of familiesIn(sig1)) {
+      expect(i18n.t(kwName(f)), f).not.toBe(kwName(f));
+      expect(i18n.t(kwRule(f)), f).not.toBe(kwRule(f));
+    }
+  });
+});
+
+describe('keyword chips: render', () => {
+  it('draws the glyph and the name, and opens the rule on a tap', () => {
+    const root = show(<KeywordChip family="momentum" />);
+    const chip = root.querySelector('[data-testid="kw-chip"]')!;
+    expect(chip.tagName.toLowerCase()).toBe('button');
+    expect(text(chip)).toBe(i18n.t('kw.momentum.name'));
+    expect(chip.querySelectorAll('svg path').length).toBeGreaterThan(1);
+    expect(chip.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('[data-testid="kw-chip-rule"]')).toBeNull();
+    act(() => chip.click());
+    const pop = root.querySelector('[data-testid="kw-chip-rule"]');
+    expect(pop).not.toBeNull();
+    expect(text(pop!)).toContain(i18n.t('kw.momentum.rule'));
+    expect(chip.getAttribute('aria-expanded')).toBe('true');
+    // a second tap closes it
+    act(() => chip.click());
+    expect(root.querySelector('[data-testid="kw-chip-rule"]')).toBeNull();
+  });
+
+  it('shows "Forms: ..." with every formation, and its rules', () => {
+    const root = show(<FormationChip kinds={['shieldWall', 'phalanx']} />);
+    const chip = root.querySelector('[data-testid="kw-forms"]')!;
+    expect(text(chip)).toBe(i18n.t('ui.kw.forms', { names: `${i18n.t('formation.shieldWall.name')}${i18n.t('ui.kw.formsJoin')}${i18n.t('formation.phalanx.name')}` }));
+    act(() => chip.click());
+    const rule = text(root.querySelector('[data-testid="kw-forms-rule"]')!);
+    expect(rule).toContain(i18n.t('formation.shieldWall.rule'));
+    expect(rule).toContain(i18n.t('formation.phalanx.rule'));
+  });
+
+  it('draws still labels in a tip, and nothing for a card without keywords', () => {
+    const root = show(
+      <PortalContext.Provider value={{ current: null }}>
+        <KeywordRow keywords={{ family: 'cover', formations: ['shieldWall'] }} size="sm" still />
+        <KeywordRow keywords={null} />
+        <FormationChip kinds={[]} />
+      </PortalContext.Provider>,
+    );
+    expect(root.querySelectorAll('button').length).toBe(0);
+    expect(root.querySelectorAll('.ui-kw-chip').length).toBe(2);
+    expect(root.querySelectorAll('[data-testid="kw-row"]').length).toBe(1);
+  });
+});

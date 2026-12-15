@@ -1,0 +1,229 @@
+/* The keyword chips (DESIGN A18.17.9, queue items 51 and 52): the family's glyph on an indigo disc and its name, next to
+   the class chip; "Forms: Shield Wall" for a formation role. Both open their one-line rule on a tap. Indigo is the
+   signatures' own colour: it is no class, rarity, team or action colour (ui-plan 3.2). */
+
+:root {
+  --kw-main: #4b4478;
+  --kw-light: #6a62a3;
+  --kw-dark: #221d42;
+  --kw-edge: #7b70c0;
+  --kw-gold: #f2c14e;
+}
+
+/* The badge: the class badge's twin (a cel-shaded disc, an ink rim and a top highlight), in indigo. */
+.ui-kw-badge {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid #1b1330;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 40% 22% at 50% 14%, rgba(255, 255, 255, 0.42), transparent 100%),
+    linear-gradient(170deg, var(--kw-light) 0%, var(--kw-main) 48%, var(--kw-dark) 100%);
+  box-shadow:
+    0 2px 0 #1b1330,
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+  line-height: 0;
+  vertical-align: middle;
+}
+.ui-kw-badge .ui-kw-glyph {
+  filter: drop-shadow(0 1px 0 rgba(27, 19, 48, 0.55));
+}
+
+/* The chip: a pill the size of the class chip, with a small "i" that says it opens a rule. */
+.ui-kw-chip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  padding: 0 7px 0 3px;
+  border: 1px solid color-mix(in srgb, var(--kw-edge) 75%, #6b7890);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #363163, #241f45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 0 rgba(10, 8, 24, 0.55);
+  color: #f4efe4;
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--ui-dur-release) var(--ui-ease-back),
+    box-shadow var(--ui-dur-micro) var(--ui-ease-out),
+    border-color var(--ui-dur-micro) var(--ui-ease-out);
+}
+/* a 44 px target around the 28 px pill (U5: targets of 44 px at least), invisible */
+.ui-kw-chip::before {
+  position: absolute;
+  inset: -8px -3px;
+  content: '';
+}
+.ui-kw-chip--sm {
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px 0 2px;
+  font-size: 12px;
+}
+.ui-kw-chip.is-still {
+  padding-right: 10px;
+  cursor: default;
+}
+.ui-kw-chip.is-still::before {
+  content: none;
+}
+.ui-kw-chip--sm.is-still {
+  padding-right: 8px;
+}
+.ui-kw-chip__label {
+  min-width: 0;
+}
+.ui-kw-chip__info {
+  flex: none;
+  color: var(--kw-gold);
+  opacity: 0.9;
+}
+.ui-kw-chip--formation {
+  border-color: color-mix(in srgb, #64b5a6 70%, #6b7890);
+  background: linear-gradient(180deg, #2b3d52, #1d2a3a);
+}
+@media (hover: hover) {
+  .ui-kw-chip:not(.is-still):hover {
+    border-color: var(--kw-gold);
+    transform: translateY(-1px);
+  }
+}
+/* pressed on pointerdown (U3): the pill dips, its lip flattens */
+.ui-kw-chip:not(.is-still):active {
+  transform: scale(var(--ui-press-scale));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition-duration: var(--ui-dur-press);
+  transition-timing-function: var(--ui-ease-out);
+}
+.ui-kw-chip.is-open {
+  border-color: var(--kw-gold);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 2px color-mix(in srgb, var(--kw-gold) 35%, transparent);
+}
+.ui-kw-chip:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* A card's chips side by side (the card tip, the tray's tip). */
+.ui-kw-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The rule: a popover anchored to its chip, with a 10 px arrow (ui-plan 3.6), 280 wide at most. */
+.ui-kw-pop {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 16px));
+  padding: 9px 12px 11px;
+  border: 2px solid #1b1330;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #38326a, #221d42);
+  box-shadow:
+    0 4px 0 #1b1330,
+    var(--ui-e3);
+  color: #f4efe4;
+  text-align: left;
+  pointer-events: none;
+  animation: ui-kw-pop-in var(--ui-dur-small) var(--ui-ease-back) both;
+}
+.ui-kw-pop.is-below {
+  transform-origin: var(--kw-arrow-x) 0;
+}
+.ui-kw-pop.is-above {
+  transform-origin: var(--kw-arrow-x) 100%;
+}
+.ui-kw-pop::before {
+  position: absolute;
+  left: calc(var(--kw-arrow-x) - 7px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #1b1330;
+  background: #38326a;
+  content: '';
+  transform: rotate(45deg);
+}
+.ui-kw-pop.is-below::before {
+  top: -8px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.ui-kw-pop.is-above::before {
+  bottom: -8px;
+  border-top: 0;
+  border-left: 0;
+  background: #221d42;
+}
+.ui-kw-pop__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 18px;
+}
+.ui-kw-pop__text {
+  margin: 0;
+  color: #ded8f5;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+@keyframes ui-kw-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--kw-pop-dy, 6px)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ui-kw-pop.is-below {
+  --kw-pop-dy: -6px;
+}
+
+/* Reduce motion (U14): the popover fades in place; the chip dims instead of dipping */
+@media (prefers-reduced-motion: reduce) {
+  .ui-kw-pop {
+    animation: ui-kw-fade var(--ui-dur-reduced) linear both;
+  }
+  .ui-kw-chip:not(.is-still):active {
+    transform: none;
+    filter: brightness(0.88);
+  }
+}
+.ui-root[data-reduce-motion='true'] .ui-kw-pop {
+  animation: ui-kw-fade var(--ui-dur-reduced) linear both;
+}
+.ui-root[data-reduce-motion='true'] .ui-kw-chip:not(.is-still):active {
+  filter: brightness(0.88);
+}
+@keyframes ui-kw-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
