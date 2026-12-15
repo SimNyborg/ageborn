@@ -26,7 +26,7 @@ import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import { markdownTable, startReport, type Check, type Report } from '../report';
 import { changedCards, type ChangedCard } from './cards';
-import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
+import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
 export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
 
@@ -45,6 +45,8 @@ export interface GateRow {
   /** The report file or `static`. */
   source: string;
   note?: string;
+  /** A static gate's summary row (the gate lists only its failing rows after it). */
+  summary?: boolean;
 }
 
 /** A tool report as `tools/report.ts` writes it. */
@@ -191,18 +193,19 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const g2 = g2Rows(o.content, { scenarios: o.scenarios, ...(o.seeds !== undefined ? { seeds: o.seeds } : {}) });
   const judged2 = g2.filter((r) => r.verdict !== 'skipped');
   const fail2 = g2.filter((r) => r.verdict === 'fail');
-  add({ gate: 'G2', row: 'Named counters (all pairs)', target: `≥ ${pct(G2_MIN_BP)} in the matrix, or the scenario passes`, value: `${judged2.length - fail2.length} of ${judged2.length} pass, ${g2.length - judged2.length} not judged${stale}`, verdict: fail2.length === 0 ? 'pass' : 'fail' });
+  add({ gate: 'G2', row: 'Named counters (all pairs)', target: `≥ ${pct(G2_MIN_BP)} in the matrix, or the scenario passes`, value: `${judged2.length - fail2.length} of ${judged2.length} pass, ${g2.length - judged2.length} not judged${stale}`, verdict: fail2.length === 0 ? 'pass' : 'fail', summary: true });
   for (const r of g2.filter((x) => x.verdict !== 'pass')) {
     add({ gate: 'G2', row: `${r.counter} vs ${r.card} (${r.family})`, target: `≥ ${pct(G2_MIN_BP)}`, value: `matrix ${pct(r.matrixBp)}${r.scenario ? `; scenario ${r.scenario.kind}: ${r.scenario.shown}` : ''}`, verdict: r.verdict, note: r.note });
   }
   const g3 = g3Rows(o.content, ages);
   const fail3 = g3.filter((r) => r.verdict === 'fail');
-  add({ gate: 'G3', row: 'Two answers (all cards)', target: `2 same-age answers ≥ ${pct(G3_MIN_BP)}, one costing no more`, value: `${g3.length - fail3.length} of ${g3.length} pass${stale}`, verdict: fail3.length === 0 ? 'pass' : 'fail' });
+  add({ gate: 'G3', row: 'Two answers (all cards)', target: `2 same-age answers ≥ ${pct(G3_MIN_BP)}, one costing no more`, value: `${g3.length - fail3.length} of ${g3.length} pass${stale}`, verdict: fail3.length === 0 ? 'pass' : 'fail', summary: true });
   for (const r of fail3) {
     add({ gate: 'G3', row: `${r.card} (${r.age}, ${r.cost} g)`, target: '2 answers, one ≤ its cost', value: r.answers.length === 0 ? 'no answer ≥ 55' : r.answers.map((a) => `${a.card} ${pct(a.scoreBp)} (${a.cost} g)`).join(', '), verdict: 'fail' });
   }
   const g4 = g4Failures(o.content, ages);
-  add({ gate: 'G4', row: 'Counter twins among fighting cards', target: `no pair r ≥ ${G4_MAX_R}`, value: `${g4.length} pairs${stale}`, verdict: g4.length === 0 ? 'pass' : 'fail' });
+  const fighters = profilePairs(o.content, ages, { fighters: true }).length;
+  add({ gate: 'G4', row: 'Counter twins among fighting cards', target: `no pair r ≥ ${G4_MAX_R}`, value: `${g4.length} of ${fighters} pairs at r ≥ ${G4_MAX_R}${stale}`, verdict: g4.length === 0 ? 'pass' : 'fail', summary: true });
   for (const p of g4) add({ gate: 'G4', row: `${p.a} and ${p.b} (${p.age})`, target: `r < ${G4_MAX_R}`, value: `r = ${p.r.toFixed(3)}`, verdict: 'fail' });
   const families = familyChecks(o.content, ages);
   for (const f of families) {
@@ -285,7 +288,10 @@ export function runGates(o: GatesOptions): Report<GatesData> {
     const pending = rs.filter((r) => r.verdict === 'pending').length;
     const passes = rs.filter((r) => r.verdict === 'pass').length;
     const verdict: Check['verdict'] = fails > 0 ? 'fail' : pending > 0 && passes === 0 ? 'skipped' : rs.every((r) => r.verdict === 'info') ? 'info' : 'pass';
-    return { id: `gate.${g.id}`, metric: `${g.id} ${g.name}`, target: g.target, value: `${passes} pass, ${fails} fail, ${pending} pending, ${rs.length - passes - fails - pending} reported`, verdict };
+    // a static gate reads its summary row (it lists only its failing rows); the others count their rows
+    const sum = rs.find((r) => r.summary === true);
+    const value = sum ? sum.value : `${passes} pass, ${fails} fail, ${pending} pending, ${rs.length - passes - fails - pending} reported`;
+    return { id: `gate.${g.id}`, metric: `${g.id} ${g.name}`, target: g.target, value, verdict };
   });
   return rep.finish(
     checks,

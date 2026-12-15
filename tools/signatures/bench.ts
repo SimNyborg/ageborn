@@ -11,6 +11,10 @@
  * the drop's median to the 850 ms budget. A third battle with the Legion (the drop's Legion push plan) is timed on
  * the drop's content and held to the budget. The numbers are this machine's under tsx (the B3 bench bundles the sim
  * with esbuild and reads about 10-20% lower); the ratio is what the gate reads.
+ *
+ * Reported next to the ratio: the time per unit-tick (each tick's living units, summed over the battle), so a drop
+ * battle that is slower because its troops live longer (Cover, walls and Hardened keep them alive) reads apart from
+ * a sim that is slower per unit (the lead's proposal, 2026-12-15).
  */
 import type { CompiledContent, MatchConfig, ReplayDoc, Side } from '../../src/contracts';
 import { buildReplay, createSim, replayMatch } from '../../src/sim';
@@ -35,12 +39,16 @@ export interface BenchRow {
   ticks: number;
   /** Units spawned over the battle (a size signal). */
   spawned: number;
+  /** Living units summed over every tick of the battle. */
+  unitTicks: number;
+  /** Median replay time per unit-tick, microseconds. */
+  usPerUnitTick: number;
   ms: number[];
   medianMs: number;
 }
 
 /** A worst-case Full War with gold showers, recorded on `content`: side 0 plays `plans[0]`, side 1 `plans[1]`. */
-export function recordWorstCase(content: CompiledContent, plans: [Plan, Plan], seed: number): { doc: ReplayDoc; spawned: number } {
+export function recordWorstCase(content: CompiledContent, plans: [Plan, Plan], seed: number): { doc: ReplayDoc; spawned: number; unitTicks: number } {
   const cfg: MatchConfig = {
     seed,
     format: 'full',
@@ -54,12 +62,14 @@ export function recordWorstCase(content: CompiledContent, plans: [Plan, Plan], s
     { side: 1, controller: createProxy('balanced', content, 1, seed, 'full') },
   ]);
   let spawned = 0;
+  let unitTicks = 0;
   m.run({
     onEvents: (es) => {
       for (const e of es) if (e.e === 'unitSpawned') spawned += 1;
+      for (const u of sim.state.units) if (u.hp > 0) unitTicks += 1;
     },
   });
-  return { doc: buildReplay(sim), spawned };
+  return { doc: buildReplay(sim), spawned, unitTicks };
 }
 
 /** Times `runs` replays of `doc` on `content` (one warm-up first). */
@@ -77,6 +87,8 @@ export function timeReplay(doc: ReplayDoc, content: CompiledContent, runs: numbe
 export interface BenchData {
   rows: BenchRow[];
   slowdownPct: number;
+  /** The drop's time per unit-tick over the live content's (percent; reported). */
+  perUnitTickSlowdownPct: number;
 }
 
 export function runBench(o: BenchOptions, live: CompiledContent, drop: CompiledContent): Report<BenchData> {
@@ -85,9 +97,10 @@ export function runBench(o: BenchOptions, live: CompiledContent, drop: CompiledC
   const plans: [Plan, Plan] = [STRATEGIES.formation_ball.plan(drop), STRATEGIES.cover_ball.plan(drop)];
   const rows: BenchRow[] = [];
   const bench = (name: string, content: CompiledContent, ps: [Plan, Plan]): BenchRow => {
-    const { doc, spawned } = recordWorstCase(content, ps, o.seed);
+    const { doc, spawned, unitTicks } = recordWorstCase(content, ps, o.seed);
     const t = timeReplay(doc, content, o.runs);
-    const row = { name, contentHash: content.hash, ticks: t.ticks, spawned, ms: t.ms, medianMs: median(t.ms) };
+    const medianMs = median(t.ms);
+    const row = { name, contentHash: content.hash, ticks: t.ticks, spawned, unitTicks, usPerUnitTick: unitTicks > 0 ? (medianMs * 1000) / unitTicks : Number.NaN, ms: t.ms, medianMs };
     rows.push(row);
     return row;
   };
@@ -95,6 +108,7 @@ export function runBench(o: BenchOptions, live: CompiledContent, drop: CompiledC
   const b = bench('drop content', drop, plans);
   const c = bench('drop content with the Legion', drop, [STRATEGIES.legion_push.plan(drop), STRATEGIES.legion_screen.plan(drop)]);
   const slowdownPct = ((b.medianMs - a.medianMs) * 100) / a.medianMs;
+  const perUnitTickSlowdownPct = ((b.usPerUnitTick - a.usPerUnitTick) * 100) / a.usPerUnitTick;
   const checks: Check[] = [
     maxCheck('bench.fullwar.slowdown', 'Worst-case Full War: the drop over the live content', slowdownPct, BENCH_MAX_SLOWDOWN_PCT, {
       target: `≤ +${BENCH_MAX_SLOWDOWN_PCT}%`,
@@ -102,9 +116,15 @@ export function runBench(o: BenchOptions, live: CompiledContent, drop: CompiledC
     }),
     maxCheck('bench.fullwar.drop', 'Worst-case Full War on the drop\'s content', b.medianMs, BENCH_BUDGET_MS, { target: `≤ ${BENCH_BUDGET_MS} ms (B3)`, show: (v) => `${v.toFixed(0)} ms` }),
     maxCheck('bench.fullwar.legion', 'Worst-case Full War with the Legion', c.medianMs, BENCH_BUDGET_MS, { target: `≤ ${BENCH_BUDGET_MS} ms (B3)`, show: (v) => `${v.toFixed(0)} ms` }),
-    infoCheck('info.bench.size', 'Battle sizes (ticks, units spawned)', rows.map((r) => `${r.name}: ${r.ticks} ticks, ${r.spawned} units`).join('; ')),
+    infoCheck(
+      'info.bench.perUnitTick',
+      'Worst-case Full War per unit-tick: the drop over the live content',
+      `${perUnitTickSlowdownPct >= 0 ? '+' : ''}${perUnitTickSlowdownPct.toFixed(1)}% (${b.usPerUnitTick.toFixed(2)} against ${a.usPerUnitTick.toFixed(2)} µs; unit-ticks ${b.unitTicks} against ${a.unitTicks})`,
+      'reported next to the gated ratio: a longer-lived army costs more without a slower sim',
+    ),
+    infoCheck('info.bench.size', 'Battle sizes (ticks, units spawned, unit-ticks)', rows.map((r) => `${r.name}: ${r.ticks} ticks, ${r.spawned} units, ${r.unitTicks} unit-ticks`).join('; ')),
   ];
-  return rep.finish(checks, { rows, slowdownPct });
+  return rep.finish(checks, { rows, slowdownPct, perUnitTickSlowdownPct });
 }
 
 export function benchSections(r: Report<BenchData>): string[] {
@@ -112,8 +132,8 @@ export function benchSections(r: Report<BenchData>): string[] {
     '## Replays',
     '',
     markdownTable(
-      ['Battle', 'Content', 'Ticks', 'Units spawned', 'Median', 'Runs (ms)'],
-      r.data.rows.map((x) => [x.name, x.contentHash, x.ticks, x.spawned, `${x.medianMs.toFixed(0)} ms`, x.ms.map((m) => m.toFixed(0)).join(', ')]),
+      ['Battle', 'Content', 'Ticks', 'Units spawned', 'Unit-ticks', 'Median', 'Per unit-tick', 'Runs (ms)'],
+      r.data.rows.map((x) => [x.name, x.contentHash, x.ticks, x.spawned, x.unitTicks, `${x.medianMs.toFixed(0)} ms`, `${x.usPerUnitTick.toFixed(2)} µs`, x.ms.map((m) => m.toFixed(0)).join(', ')]),
     ),
   ];
 }
