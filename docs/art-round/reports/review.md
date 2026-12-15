@@ -120,9 +120,13 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Builds: `S/review/j6/dist-after` (d41d203), `dist-head` (05ed62d = `main-ipy06f` b6f4d52 merged at 10:36) and
     `dist-live` (19bc466), art and audio linked to each tree.
   - **Item 1 done (10:04 UTC): RUNTIME's job 4 passes and can ship** (fc8d611). **Item 2 done (12:50 UTC): `main-ipy06f`
-    can ship with the signature work inside, at b6f4d52** (0 S1, 0 S2, 4 nits). Item 3 waits for Track HD; its tools
-    are ready: `bin/gen_scen_hd.py` -> `scen-hd.json`, `bin/rcap6.mjs` (`--extra worldhd=1`, `hdWait`),
-    `bin/probe_hd.py` (adds `hdStats()` to the probe page), `bin/hdrules7.mjs`, `bin/ft7.mjs`.
+    can ship with the signature work inside, at b6f4d52** (0 S1, 0 S2, 4 nits). **Item 3 done (14:30 UTC): the world
+    HD tier can ship** once HD's 121ae43 is merged (0 S1, 0 S2, 4 nits), judged on fa94bbf: `S/wt-review-before` was
+    moved to fa94bbf (detached) and built as `dist-hdfinal`. Item 3's tools: `bin/hdsheets.py`, `hdring.py`,
+    `hdframepair.py` (the sheets), `gen_scen_hd.py` -> `scen-hd.json`, `rcap6.mjs`, `run-hdcap.sh`, `hdalign.py`,
+    `hdpair.py`, `hdskins.py` (the look; frames `hdframes/`, boards `boards/hd/`), `hdrules7.mjs` (`--ranked`,
+    `--shots`), `hdflow.mjs`, `hdonboard.mjs`, `hdcustom.mjs` (the rules and flows), `frames6hd.mjs`, `openhd.py`,
+    `ft7.mjs`, `ft7_table.py` (the opening, frame time), `e2e/` and `run-memhd.sh` (HD's memory spec).
   - Cleaned at 12:47 (REVIEW was at its 1.5 GB): item 2's JPEG frames (the pair numbers are in `metrics/pair*.txt`,
     the boards in `boards/pairs/`, the lossless PNG frames kept), `dist-after`, and job 5's raw frames
     (`S/review/j5/frames`, boarded in `j5/boards-i3`; Track HD made its own 1x captures). Scratch now 769 MB.
@@ -2247,10 +2251,11 @@ were not in my frame time runs); the sim's speed (SIG-SIMB's perf test owns it).
 
 ### 3. The world HD tier
 
-(In progress.) Under review: Track HD's job (brief `docs/art-round/hd-1.md`, report `docs/art-round/reports/hd.md`
-at fa94bbf on `hd`): HD sheets for all 104 world items and the provider wiring, merged into main-ipy06f at b6f4d52
-behind `WORLD_HD_LIVE = false` (`?dev=1&worldhd=1` turns it on for a page); 121ae43 (decoration props ask for HD only
-outside Lite) and the final report are on `hd`, not yet in main-ipy06f.
+**Verdict: the world HD tier can ship** (0 S1, 0 S2, 4 nits; details under "Verdict, item 3" below). Under review:
+Track HD's job (brief `docs/art-round/hd-1.md`, report `docs/art-round/reports/hd.md` at fa94bbf on `hd`): HD sheets
+for all 104 world items and the provider wiring, merged into main-ipy06f at b6f4d52 behind `WORLD_HD_LIVE = false`
+(`?dev=1&worldhd=1` turns it on for a page); 121ae43 (decoration props ask for HD only outside Lite) and the final
+report are on `hd`, not yet in main-ipy06f, so the runtime checks ran on fa94bbf's tree.
 
 #### The sheets, my own check (no browser)
 
@@ -2380,8 +2385,9 @@ and Home's troop showcase (`render/showcase/home.ts`, a `showcaseLease`) opens w
 | The same after 3 s or 10 s on Home | none (only the four decoration props) | 0 |
 | Home's Play (the player's way: the Ranked search, VS, the battle) | Cave Hold, Mossy Den | 2 sheets, 14.1 MB |
 | A battle straight from Home after 3 s, then the Restart button's way (`quickBattle`, no Home between) | none, then Keep and Snowy Keep in the Restart | 0, then 2 sheets, 19.9 MB |
+| The onboarding (a fresh profile, `bin/hdonboard.mjs`): match 1, the capsule show, Make General, match 2 | match 1: the Cave Hold at once, then Auto dropped it to Lite and let go; match 2: Cave Hold, Rock Tosser, and at its evolve the Keep and Sun Mirror | 0 at Lite; 2 sheets, 7.9 MB in match 2 |
 
-So the tier applies in the flows players use after onboarding (every meta match goes through VS, and Restart), but a
+So the tier applies in the flows players use (the onboarding's matches, every meta match through VS, and Restart), but a
 battle built while a menu stage still lives keeps 1x for the whole battle. HD's report names this ("no flow does that
 today"); the only flows that do it now are dev ones (`controller.quickBattle` from Home, `?quick=`), but they are what
 measurement tools use, and my first rules and timing scripts measured nothing for bases and turrets until I moved them
@@ -2390,29 +2396,29 @@ to the VS and Restart flows (nit 3).
 #### The numbers
 
 **The opening** (`bin/frames6hd.mjs`: RUNTIME's `frames6.mjs` plus an extra query and every art request of the page and
-its workers on the frame clock; `quiet.sh` 13:47-13:52, load 0.6-2.0; phone, CPU 4x, Graphics High; one build,
-`worldhd=1` against the switch as shipped; Home's Play through the Ranked search and VS, on/off/off/on, and the Restart
-path, a battle from Home then three Restarts; `bin/openhd.py`, `bin/accept7.py`, `bin/cdsteps.py`; `runs/hdopen/`):
+its workers on the frame clock; `quiet.sh` 13:47-13:52 and 14:12-14:16, load 0.6-2.3; phone, CPU 4x, Graphics High;
+one build, `worldhd=1` against the switch as shipped; Home's Play through the Ranked search and VS, on/off/off/on, and
+the Restart path, a battle from Home then three Restarts, three runs each way; `bin/openhd.py`, `bin/accept7.py`, `bin/cdsteps.py`; `runs/hdopen/`):
 
 | | Tier on | Tier off |
 |---|---|---|
-| Art wait (the controller's) after VS / at a Restart / a battle from Home | 0 / 0 / 4.2 s | 0 / 0 / 4.4 s |
+| Art wait (the controller's) after VS / at a Restart / a battle from Home | 0 / 0 / 4.2-5.2 s | 0 / 0 / 4.4-5.4 s |
 | Battle route to "3", after VS | 2.32, 2.43 s | 2.30, 2.38 s |
 | Unit sheets in flight when a world HD sheet starts loading | 0 of 0 (every start) | - |
 | First world HD start after VS, against the last unit sheet done | 10.8 / 12.3 s after the Play tap, against 9.0 s | - |
 | Where the HD sheets land | in the countdown's first 0.3 s, every battle (bases at +6-38 ms after "3", skins and props at +127-281 ms) | - |
-| Countdown steps on the frame nearest their time | VS 6 of 6, Restarts 8 of 9, the battle from Home 2 of 3 | 6 of 6, 9 of 9, 3 of 3 |
-| "3" against the mean of "2" and "1" (steps) | VS 0.90-0.92, Restarts 0.88-1.07 | 0.88-1.01, 0.88-1.01 |
-| Longest frame in a Restart's countdown | 167-200 ms (long frames 1-2, at most 84 ms) | 133-150 ms (0-1, at most 60 ms) |
+| Countdown steps on the frame nearest their time | VS 6 of 6, Restarts 25 of 27, the battles from Home 8 of 9 | 6 of 6, 27 of 27, 8 of 9 |
+| "3" against the mean of "2" and "1" (steps), within 10 % | VS 0.90-0.92 (1 of 2), Restarts 0.88-1.14 (7 of 9) | 0.88-1.01 (1 of 2), 0.86-1.09 (6 of 9) |
+| Longest frame in a Restart's countdown | 167-250 ms (long frames 1-4, at most 137 ms) | 133-233 ms (0-4, at most 122 ms) |
 
 - HD loads after the unit sheets, as designed: never with a unit sheet in flight; after VS the decks' sheets are warm,
   so the world's HD sheets start with the battle and land in the countdown's first 0.3 s.
 - The art wait is unchanged (it never waits for an HD sheet), and so is the time from the battle's route to "3".
 - **A Restart reloads its bases' HD sheets** (the last hold went with the old battle, so the sheet was disposed; the
-  new battle asks again within 60-90 ms): their decode and upload land in its countdown. That costs 30-50 ms on the
-  countdown's longest frame in SwiftShader at CPU 4x, and "Fight!" came one frame late in 2 of the run's 4 battles
-  (+67 and +100 ms; the battle from Home had only its props' HD sheets landing), against 0 of 4 with the tier off
-  (nit 4).
+  new battle asks again within 60-90 ms): their decode and upload land in its countdown. In SwiftShader at CPU 4x
+  that lengthens the countdown's longest frame by up to 20-35 ms, and 2 of 27 Restart steps came one frame late (+67
+  and +117 ms) against 0 of 27 with the tier off; the steps' lengths are alike either way (nit 4). After VS nothing
+  changes: the decks' sheets are warm and the countdown keeps every step on its frame.
 
 **Memory at DPR 2** (Track HD's spec variant `memory.hd.spec.ts` with the tier on and Graphics High forced, run by me on
 `dist-hdfinal` under the `e2e` lock 13:57-14:09, Chromium; `logs/memhd-hdfinal-h1-on-1357.log`): **4 of 4 passed**.
@@ -2427,7 +2433,18 @@ path, a battle from Home then three Restarts; `bin/openhd.py`, `bin/accept7.py`,
 The highest peak is 139 MB under the 600 MB budget; my numbers sit within 5 MB of HD's, so I take HD's other memory
 rows (off 438 MB, Safari's agent 447 MB, Auto 452-478 MB) as they stand.
 
-**Frame time in battle:** (filled in below)
+**Frame time in battle** (`bin/ft7.mjs`; `quiet.sh` 13:52-13:57 and 14:16-14:21, load 1.7-2.3; one build, the tier on
+and off alternating, six pairs; Home's Play (Ranked) with the autopilot on our side, phone 844 x 390 at DPR 2, Graphics
+High, CPU 4x from the start, 20 s after the clock runs, then 15 s of frames; `metrics/ft7-hdfinal.json`):
+
+| | Mean frame (ms), six runs | Mean | Medians | p95 |
+|---|---|---|---|---|
+| Off (the switch as shipped) | 152.6, 165.4, 170.7, 206.6, 187.9, 207.8 | 181.8 | 150-200 | 200-283 |
+| On (the bases drawn from 1-2 HD sheets, 5.9-14.1 MB) | 176.7, 165.0, 174.5, 203.1, 198.5, 204.9 | 187.1 | 167-200 | 217-300 |
+
+On minus off, pair by pair: +24.1, -0.4, +3.8, -3.5, +10.6, -2.9 ms (mean +5.3, t 1.2 over six pairs): no cost beyond
+the noise, as in Track HD's five pairs (164.3 off, 159.6 on). The second batch ran slower on both sides; the alternation
+keeps each pair comparable. Not covered: a battle with built turrets in HD (none was up within 35 s of these battles).
 
 #### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
 
@@ -2448,3 +2465,42 @@ Scored items: the eight bases and sixteen starters in HD (Future's and Cosmic's 
   gradient.
 - 7-8 (UI) and 9-12 (copy, names, design, audio): not touched.
 - No "no", so no tell to cite.
+
+#### Verdict, item 3
+
+| Check | Result |
+|---|---|
+| The HD world at DPR 2 looks like the 1x world, only sharper (phone and desktop) | **Pass**: 116 still pairs over eight ages, eight skins, the crumble stages and two collapses; the same palette, outlines, shading and silhouettes; no halo, seam, banding or moved mount; every sheet's halved HD frame is its 1x frame within 2-5 levels |
+| Bases and starter turrets at 3.8 in spirit | **Pass for the tier**: each gains 0.05-0.12 (MAT, OUT, READ); the Cave Hold reaches 3.80, the Keep and its starters 3.70-3.77; what keeps the rest under 3.8 is in their models, not in the sheets |
+| Memory at DPR 2 | **Pass**: HD's spec with the tier on and High forced, 4 of 4, peaks 450 / 459 / 461 MB (Track HD 455 / 461 / 460) |
+| Frame time in battle | **Pass**: six pairs, +5.3 ms on a 182 ms mean, within the noise (Track HD's five pairs: -4.7 ms) |
+| The opening | **Pass**: HD loads only with no unit sheet in flight; the art wait and the time to "3" unchanged; after VS every countdown step on its frame; a Restart reloads the bases' HD sheets in its countdown (2 of 27 steps one frame late, nit 4) |
+| The rules | **Pass**: no HD in Lite, under 4 GB, at DPR 1, with the switch off, or after an Auto drop (a loading sheet is let go); menu stages draw their bases and turrets at 1x, but the Customize diorama's decoration props load HD (nit 2) |
+
+**The world HD tier can ship** (one commit flips `WORLD_HD_LIVE` and its test), with HD's 121ae43 merged into
+main-ipy06f first: I judged Track HD's final tree, fa94bbf, which main-ipy06f does not hold yet. Asks: **0 S1, 0 S2**,
+four nits:
+1. **Rail Depot's signal lamp** is orange in the 1x sheet and coral red in the HD sheet (one palette entry each, about
+   8 x 8 px at 1x, its "on" frames). Pin the lamp's colour when the HD sheet is quantized, or accept it.
+2. **Decoration props on menu stages load and draw HD.** `createBaseDressing` hands every dressing the provider's HD
+   prop loader, so the Customize diorama (and any stage dressing outside Lite) asks for its props' HD sheets. It is
+   harmless (props keep their decoded copies, two to four sheets of 0.06-0.29 MB, no visible change at the diorama's
+   size, no errors), but it breaks the letter of "menu stages keep 1x". Fix: no HD loader for a dressing made while
+   `world.stageLive`.
+3. **A battle built while a menu stage lives keeps 1x for its whole battle**, because the views ask `hdLink` only when
+   they are made. No player flow does that today (the onboarding, VS and Restart all take HD), but the dev Quick Battle
+   from Home does once Home's showcase has opened, so a frame-time or memory tool that starts battles that way measures
+   no HD bases or turrets. Let the views ask again when the last stage closes, or note it where the tools are.
+4. **A Restart reloads its bases' HD sheets** (the old battle's last hold disposed them), and their decode and upload
+   land in the new countdown: in SwiftShader 2 of 27 Restart steps came one frame late. A short grace before the last
+   hold's disposal, or HD loads held until "Fight!", would keep the countdown as clean as with the tier off.
+
+Also for WORLD-D: Future's and Cosmic's new bases, skins and turrets need their HD sheets at install
+(`render_world.py install` writes both; `worldHd.test.ts` fails on a 1x sheet without its HD twin), and
+`worldHdSheets.gen.ts` regenerated.
+
+What I could not check: real phones (the GPU upload of an 8-9 MB sheet, Safari, where the tier gets no room and the
+unit sheets give way, Android's `deviceMemory`); WebKit itself (Track HD ran Safari's agent in Chromium); turrets in HD
+under frame-time measurement; an evolve's HD assembly frame by frame (the onboarding run shows the next age's base and
+turret asked for at the evolve; the unit tests cover the rest); long wars' drop-back beyond the memory spec's wars (HD
+held 3-4 sheets, 22-27 MB, at their ends).
