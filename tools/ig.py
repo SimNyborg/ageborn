@@ -25,7 +25,10 @@ import urllib.request
 API = "https://graph.instagram.com/v24.0"
 IG_ID = "17841467187927379"
 RAW = "https://raw.githubusercontent.com/SimNyborg/ageborn/social-media/"
-TOKEN = os.environ.get("IG_ACCESS_TOKEN", "")
+# A token file outside the repo (chmod 600) wins over the env var; the env var is the durable home once the owner
+# updates it in the environment settings.
+_TOKEN_FILE = os.path.expanduser("~/.config/ageborn/ig_token")
+TOKEN = (open(_TOKEN_FILE).read().strip() if os.path.exists(_TOKEN_FILE) else "") or os.environ.get("IG_ACCESS_TOKEN", "")
 INSIGHT_METRICS = ("views,reach,reels_skip_rate,likes,comments,saved,shares,total_interactions,"
                    "ig_reels_avg_watch_time,"
                    "ig_reels_video_view_total_time")
