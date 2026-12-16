@@ -1,0 +1,4 @@
+Devlog #30: one knight, or two archers? 🏹
+Same 150 gold against three Footmen, run on the game's own simulation. Option A: one Destrier Knight. He wins on his own. Option B: two Longbowmen. They get overrun. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

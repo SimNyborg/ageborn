@@ -1,0 +1,572 @@
+[
+ {
+  "id": "dv28",
+  "num": 28,
+  "age": "gunpowder",
+  "A": [
+   [
+    "fusilier",
+    2
+   ]
+  ],
+  "B": [
+   [
+    "cuirassier",
+    1
+   ]
+  ],
+  "E": [
+   [
+    "corsair",
+    3
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv28-shooters-or-rider",
+  "hook": [
+   "150 gold",
+   "2 shooters or",
+   "1 rider?"
+  ],
+  "eA": {
+   "badge": "2 FUSILIERS",
+   "short": "2 FUSILIERS",
+   "result": [
+    "Both",
+    "fall"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "1 CUIRASSIER",
+   "short": "CUIRASSIER",
+   "result": [
+    "Wins on",
+    "8% health"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "script": "[playful] A hundred and fifty gold. Two shooters... or one armoured rider? [teasing] Option A: two Fusiliers. They shoot from range... [laughs softly] and they still go down. [leaning in] Option B: one Cuirassier. It's close... [excited] he wins on eight percent health. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #28: two shooters, or one rider? \ud83d\udc0e\nSame 150 gold against three Corsairs, run on the game's own simulation. Option A: two Fusiliers. They shoot from range and still both fall. Option B: one Cuirassier. He wins with 8% health left. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv29",
+  "num": 29,
+  "age": "cosmic",
+  "A": [
+   [
+    "hover_tank",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "star_legionnaire",
+    3
+   ]
+  ],
+  "E": [
+   [
+    "antimatter_rifler",
+    1
+   ],
+   [
+    "ion_ranger",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv29-tank-or-legion",
+  "hook": [
+   "150 gold",
+   "a hover tank or",
+   "3 soldiers?"
+  ],
+  "eA": {
+   "badge": "HOVER TANK",
+   "short": "HOVER TANK",
+   "result": [
+    "Melted by",
+    "antimatter"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "3 LEGIONNAIRES",
+   "short": "3 LEGIONNAIRES",
+   "result": [
+    "They win",
+    "3 left"
+   ],
+   "left": 3,
+   "won": true
+  },
+  "script": "[playful] One fifty gold, in space. A hover tank... or three Star Legionnaires? [teasing] Option A: the tank. Big, shiny, expensive looking... [laughs softly] and the antimatter rifle eats it alive. [leaning in] Option B: three Legionnaires. [excited] They win, and all three survive. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #29: a hover tank, or three soldiers? \ud83d\udef8\nSame 150 gold against an Antimatter Rifler and an Ion Ranger, run on the game's own simulation. Option A: the Hover Tank, melted by antimatter. Option B: three Star Legionnaires. They win, and all three survive. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv30",
+  "num": 30,
+  "age": "medieval",
+  "A": [
+   [
+    "destrier_knight",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "longbowman",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "footman",
+    3
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv30-knight-or-archers",
+  "hook": [
+   "150 gold",
+   "1 knight or",
+   "2 archers?"
+  ],
+  "eA": {
+   "badge": "1 KNIGHT",
+   "short": "KNIGHT",
+   "result": [
+    "He wins",
+    "alone"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "2 LONGBOWMEN",
+   "short": "2 LONGBOWMEN",
+   "result": [
+    "Both",
+    "overrun"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] One knight... or two archers? Same gold. [teasing] Option A: a Destrier Knight against three footmen. [excited] He rides through all of them, and wins. [leaning in] Option B: two Longbowmen. Range, safety, smart... [laughs softly] and they get run over. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #30: one knight, or two archers? \ud83c\udff9\nSame 150 gold against three Footmen, run on the game's own simulation. Option A: one Destrier Knight. He wins on his own. Option B: two Longbowmen. They get overrun. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv31",
+  "num": 31,
+  "age": "stone",
+  "A": [
+   [
+    "cave_bear",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "bonker",
+    4
+   ]
+  ],
+  "E": [
+   [
+    "spear_hunter",
+    2
+   ],
+   [
+    "bonker",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv31-bear-or-cavemen",
+  "hook": [
+   "200 gold",
+   "a cave bear or",
+   "4 cavemen?"
+  ],
+  "eA": {
+   "badge": "CAVE BEAR",
+   "short": "CAVE BEAR",
+   "result": [
+    "Speared",
+    "0 left"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "4 BONKERS",
+   "short": "4 BONKERS",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] A cave bear... or four cavemen? Two hundred gold. [teasing] Option A: the bear. Huge, scary... [laughs softly] and the spear hunters were made for exactly this. [leaning in] Option B: four Bonkers with clubs. [excited] They win, with two left. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #31: a cave bear, or four cavemen? \ud83d\udc3b\nSame 200 gold against two Spear Hunters and a Bonker, run on the game's own simulation. Option A: the Cave Bear. The spears were made for it. Option B: four Bonkers. They win with two left. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv32",
+  "num": 32,
+  "age": "future",
+  "A": [
+   [
+    "walker_mech",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "pulse_trooper",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "photon_knight",
+    3
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv32-mech-or-troopers",
+  "hook": [
+   "150 gold",
+   "1 mech or",
+   "2 gunners?"
+  ],
+  "eA": {
+   "badge": "WALKER MECH",
+   "short": "WALKER MECH",
+   "result": [
+    "It wins",
+    "alone"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "2 PULSE TROOPERS",
+   "short": "2 TROOPERS",
+   "result": [
+    "Both",
+    "cut down"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] One walking mech... or two laser gunners? [teasing] Option A: the Walker Mech against three Photon Knights. [excited] It stomps through all three, and wins. [leaning in] Option B: two Pulse Troopers. Twice the guns... [laughs softly] and both get cut down. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #32: one mech, or two gunners? \ud83e\udd16\nSame 150 gold against three Photon Knights, run on the game's own simulation. Option A: one Walker Mech. It wins on its own. Option B: two Pulse Troopers. Both get cut down. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv33",
+  "num": 33,
+  "age": "bronze",
+  "A": [
+   [
+    "war_chariot",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "hoplite",
+    3
+   ]
+  ],
+  "E": [
+   [
+    "cretan_archer",
+    2
+   ],
+   [
+    "hoplite",
+    1
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": true
+  },
+  "file": "dv33-chariot-or-hoplites",
+  "hook": [
+   "150 gold",
+   "a chariot or",
+   "3 hoplites?"
+  ],
+  "eA": {
+   "badge": "WAR CHARIOT",
+   "short": "CHARIOT",
+   "result": [
+    "It wins",
+    "just"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "3 HOPLITES",
+   "short": "3 HOPLITES",
+   "result": [
+    "They win",
+    "3 left"
+   ],
+   "left": 3,
+   "won": true
+  },
+  "script": "[playful] A war chariot... or three hoplites? Both cost the same. [teasing] Option A: the chariot. [excited] It wins... [laughs softly] but only just. [leaning in] Option B: three hoplites with shields up. They win too... and nobody dies. [curious] So which one would you pick? A or B? Tell me in the comments.",
+  "cap": "Devlog #33: a chariot, or three hoplites? \ud83d\udee1\ufe0f\nSame 150 gold against two Cretan Archers and a Hoplite, run on the game's own simulation. Both win this time. Option A: the War Chariot, only just. Option B: three Hoplites, and all three survive. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv34",
+  "num": 34,
+  "age": "modern",
+  "A": [
+   [
+    "tankette",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "trench_raider",
+    3
+   ]
+  ],
+  "E": [
+   [
+    "bazooka_trooper",
+    1
+   ],
+   [
+    "rifleman",
+    2
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv34-tankette-or-raiders",
+  "hook": [
+   "150 gold",
+   "a tank or",
+   "3 soldiers?"
+  ],
+  "eA": {
+   "badge": "TANKETTE",
+   "short": "TANKETTE",
+   "result": [
+    "One bazooka",
+    "0 left"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "3 TRENCH RAIDERS",
+   "short": "3 RAIDERS",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] A small tank... or three soldiers? Same gold. [teasing] Option A: the Tankette. Armour, a big gun... [laughs softly] and one bazooka is all it takes. [leaning in] Option B: three Trench Raiders. [excited] They win, with two left. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #34: a tank, or three soldiers? \ud83d\udca3\nSame 150 gold against a Bazooka Trooper and two Riflemen, run on the game's own simulation. Option A: the Tankette. One bazooka is enough. Option B: three Trench Raiders. They win with two left. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv35",
+  "num": 35,
+  "age": "industrial",
+  "A": [
+   [
+    "carbineer",
+    2
+   ]
+  ],
+  "B": [
+   [
+    "steam_golem",
+    1
+   ]
+  ],
+  "E": [
+   [
+    "riveter",
+    3
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv35-gunners-or-golem",
+  "hook": [
+   "150 gold",
+   "2 gunners or",
+   "1 golem?"
+  ],
+  "eA": {
+   "badge": "2 CARBINEERS",
+   "short": "2 CARBINEERS",
+   "result": [
+    "Both",
+    "fall"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "STEAM GOLEM",
+   "short": "STEAM GOLEM",
+   "result": [
+    "It wins",
+    "alone"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "script": "[playful] Two gunners... or one steam golem? [teasing] Option A: two Carbineers against three Riveters. [laughs softly] Two guns, lots of shots... and they still fall. [leaning in] Option B: one Steam Golem. [excited] It walks through all three, and wins. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #35: two gunners, or one golem? \u2699\ufe0f\nSame 150 gold against three Riveters, run on the game's own simulation. Option A: two Carbineers. Both fall. Option B: one Steam Golem. It wins on its own. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv36",
+  "num": 36,
+  "age": "stone",
+  "A": [
+   [
+    "tuskback",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "pebbler",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "bonker",
+    3
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv36-tuskback-or-slingers",
+  "hook": [
+   "150 gold",
+   "1 beast or",
+   "2 slingers?"
+  ],
+  "eA": {
+   "badge": "TUSKBACK",
+   "short": "TUSKBACK",
+   "result": [
+    "It wins",
+    "alone"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "2 PEBBLERS",
+   "short": "2 PEBBLERS",
+   "result": [
+    "Both",
+    "clubbed"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] One big beast... or two rock throwers? [teasing] Option A: a Tuskback against three cavemen. [excited] It tramples all three, and wins. [leaning in] Option B: two Pebblers. They throw rocks from far away... [laughs softly] until the clubs arrive. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #36: one beast, or two slingers? \ud83e\udda3\nSame 150 gold against three Bonkers, run on the game's own simulation. Option A: one Tuskback. It wins on its own. Option B: two Pebblers. Both get clubbed. A or B? \ud83d\udc47"
+ },
+ {
+  "id": "dv37",
+  "num": 37,
+  "age": "future",
+  "A": [
+   [
+    "jetpack_trooper",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "photon_knight",
+    4
+   ]
+  ],
+  "E": [
+   [
+    "pulse_trooper",
+    2
+   ],
+   [
+    "barrier_trooper",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv37-jetpack-or-knights",
+  "hook": [
+   "200 gold",
+   "a jetpack or",
+   "4 knights?"
+  ],
+  "eA": {
+   "badge": "JETPACK TROOPER",
+   "short": "JETPACK",
+   "result": [
+    "Shot down",
+    "0 left"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "4 PHOTON KNIGHTS",
+   "short": "4 KNIGHTS",
+   "result": [
+    "They win",
+    "3 left"
+   ],
+   "left": 3,
+   "won": true
+  },
+  "script": "[playful] A flying jetpack trooper... or four laser knights? [teasing] Option A: the jetpack. Fast, in the air, very cool... [laughs softly] and the pulse rifles shoot it down. [leaning in] Option B: four Photon Knights. [excited] They win, with three left. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #37: a jetpack, or four knights? \ud83d\ude80\nSame 200 gold against two Pulse Troopers and a Barrier Trooper, run on the game's own simulation. Option A: the Jetpack Trooper, shot down. Option B: four Photon Knights. They win with three left. A or B? \ud83d\udc47"
+ }
+]

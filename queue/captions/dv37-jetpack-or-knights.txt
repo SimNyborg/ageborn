@@ -1,0 +1,4 @@
+Devlog #37: a jetpack, or four knights? 🚀
+Same 200 gold against two Pulse Troopers and a Barrier Trooper, run on the game's own simulation. Option A: the Jetpack Trooper, shot down. Option B: four Photon Knights. They win with three left. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

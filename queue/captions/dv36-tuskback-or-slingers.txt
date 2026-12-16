@@ -1,0 +1,4 @@
+Devlog #36: one beast, or two slingers? 🦣
+Same 150 gold against three Bonkers, run on the game's own simulation. Option A: one Tuskback. It wins on its own. Option B: two Pebblers. Both get clubbed. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

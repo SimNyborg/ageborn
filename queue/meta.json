@@ -5,5 +5,75 @@
     "hook_type": "problem",
     "experiment": "indie-angle",
     "arm": "devlog"
+  },
+  "dv28-shooters-or-rider": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv29-tank-or-legion": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv30-knight-or-archers": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv31-bear-or-cavemen": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv32-mech-or-troopers": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv33-chariot-or-hoplites": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv34-tankette-or-raiders": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv35-gunners-or-golem": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv36-tuskback-or-slingers": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
+  },
+  "dv37-jetpack-or-knights": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "annika-dilemma-fast-hook",
+    "arm": "devlog"
   }
 }

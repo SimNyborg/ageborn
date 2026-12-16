@@ -1,0 +1,4 @@
+Devlog #32: one mech, or two gunners? 🤖
+Same 150 gold against three Photon Knights, run on the game's own simulation. Option A: one Walker Mech. It wins on its own. Option B: two Pulse Troopers. Both get cut down. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

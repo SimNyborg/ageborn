@@ -1,0 +1,4 @@
+Devlog #31: a cave bear, or four cavemen? 🐻
+Same 200 gold against two Spear Hunters and a Bonker, run on the game's own simulation. Option A: the Cave Bear. The spears were made for it. Option B: four Bonkers. They win with two left. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign
