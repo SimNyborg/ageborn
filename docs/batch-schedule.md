@@ -8,7 +8,7 @@ wait for "done" in state/last-post.log, add one change-log line to docs/PLAN.md,
 
 | Slot | Kind | Key |
 |---|---|---|
-| 12-16 20:14 | reel | dv28-shooters-or-rider |
+| 12-16 18:29 (posted early, owner asked) | reel | dv28-shooters-or-rider |
 | 12-17 12:21 | reel | dv29-tank-or-legion |
 | 12-17 16:37 | story | story-dv29 |
 | 12-17 20:08 | reel | dv30-knight-or-archers |
