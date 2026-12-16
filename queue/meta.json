@@ -6,13 +6,6 @@
     "experiment": "indie-angle",
     "arm": "devlog"
   },
-  "dv28-shooters-or-rider": {
-    "length_s": 22.9,
-    "format": "devlog",
-    "hook_type": "dilemma",
-    "experiment": "annika-dilemma-fast-hook",
-    "arm": "devlog"
-  },
   "dv29-tank-or-legion": {
     "length_s": 26.1,
     "format": "devlog",

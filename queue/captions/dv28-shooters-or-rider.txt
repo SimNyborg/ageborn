@@ -1,4 +1,0 @@
-Devlog #28: two shooters, or one rider? 🐎
-Same 150 gold against three Corsairs, run on the game's own simulation. Option A: two Fusiliers. They shoot from range and still both fall. Option B: one Cuirassier. He wins with 8% health left. A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign

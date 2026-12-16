@@ -921,6 +921,21 @@
    "pillar": "devlog",
    "hook": "DV27 reply A or B",
    "trial": false
+  },
+  {
+   "id": "18035186180884932",
+   "permalink": "https://www.instagram.com/reel/DhBJGA7MxRs/",
+   "timestamp": "2026-12-16T17:29:49+0000",
+   "name": "dv28-shooters-or-rider",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 22.9,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
