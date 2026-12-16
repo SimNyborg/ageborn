@@ -56,7 +56,7 @@
     "arm": "devlog"
   },
   "dv35-gunners-or-golem": {
-    "length_s": 0,
+    "length_s": 23.9,
     "format": "devlog",
     "hook_type": "dilemma",
     "experiment": "annika-dilemma-fast-hook",
