@@ -63,7 +63,7 @@
     "arm": "devlog"
   },
   "dv36-tuskback-or-slingers": {
-    "length_s": 0,
+    "length_s": 23.7,
     "format": "devlog",
     "hook_type": "dilemma",
     "experiment": "annika-dilemma-fast-hook",
