@@ -35,7 +35,7 @@
     "arm": "devlog"
   },
   "dv32-mech-or-troopers": {
-    "length_s": 0,
+    "length_s": 23.6,
     "format": "devlog",
     "hook_type": "dilemma",
     "experiment": "annika-dilemma-fast-hook",
