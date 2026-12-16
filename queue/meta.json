@@ -42,7 +42,7 @@
     "arm": "devlog"
   },
   "dv33-chariot-or-hoplites": {
-    "length_s": 0,
+    "length_s": 22.4,
     "format": "devlog",
     "hook_type": "dilemma",
     "experiment": "annika-dilemma-fast-hook",
