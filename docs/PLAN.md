@@ -323,3 +323,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   day until 12-21 midday. The daily runs must NOT make new Reels before 12-21; they only snapshot, update the plan and
   check that each scheduled post went out.
 - 2026-12-16: DV28 posted 17:29 UTC at the owner's request (the 20:14 slot was cancelled).
+- 2026-12-16 evening: DV28 91 reach in 3 h (57 % skip). DV27 grew to 417 reach, 44 % skip: the best since DV19 (630). Followers 162. No comments.
