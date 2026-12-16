@@ -21,7 +21,7 @@
     "arm": "devlog"
   },
   "dv30-knight-or-archers": {
-    "length_s": 0,
+    "length_s": 24.1,
     "format": "devlog",
     "hook_type": "dilemma",
     "experiment": "annika-dilemma-fast-hook",
