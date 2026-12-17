@@ -326,3 +326,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-16 evening: DV28 91 reach in 3 h (57 % skip). DV27 grew to 417 reach, 44 % skip: the best since DV19 (630). Followers 162. No comments.
 - 2026-12-17: daily run; batch posts scheduled (docs/batch-schedule.md), no new content. Token and worktree OK.
 - 2026-12-17: DV29 (tank or legion) posted 11:23 UTC.
+- 2026-12-17: DV30 (knight or archers) posted 19:09 UTC; story-dv29 15:38 UTC.
