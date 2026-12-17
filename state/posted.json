@@ -961,6 +961,21 @@
    "pillar": "devlog",
    "hook": "batch story",
    "trial": false
+  },
+  {
+   "id": "18121810871037884",
+   "permalink": "https://www.instagram.com/reel/DhD5PbYhWVp/",
+   "timestamp": "2026-12-17T19:09:00+0000",
+   "name": "dv30-knight-or-archers",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 24.1,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
