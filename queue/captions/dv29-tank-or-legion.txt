@@ -1,4 +1,0 @@
-Devlog #29: a hover tank, or three soldiers? 🛸
-Same 150 gold against an Antimatter Rifler and an Ion Ranger, run on the game's own simulation. Option A: the Hover Tank, melted by antimatter. Option B: three Star Legionnaires. They win, and all three survive. A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign

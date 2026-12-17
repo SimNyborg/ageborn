@@ -936,6 +936,21 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma-fast-hook",
    "arm": "devlog"
+  },
+  {
+   "id": "18066087383797988",
+   "permalink": "https://www.instagram.com/reel/DhDD6DFSY05/",
+   "timestamp": "2026-12-17T11:22:56+0000",
+   "name": "dv29-tank-or-legion",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 26.1,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
