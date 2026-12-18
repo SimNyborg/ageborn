@@ -331,3 +331,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-18: daily run; batch posts scheduled, no new content. Token OK.
 - 2026-12-18: DV31 posted.
 - 2026-12-18: story-dv31 and DV32 posted.
+- 2026-12-18 evening: every batch Reel stalls at 105-111 reach (DV28 109 at 51 h, DV29 109 at 34 h, DV30 110 at 26 h,
+  DV31 106 at 9 h, DV32 111 at 2 h), even DV31 with 37 % skip (the lowest ever). DV26/DV27 grew past 170/400. Signal:
+  Instagram stops pushing near-identical Reels posted twice a day (same template, same title layout). Next batch: vary
+  the shape (age showcase, story twist, a different opening frame) and test one Reel a day. Followers 161 (-1).
