@@ -329,3 +329,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-17: DV30 (knight or archers) posted 19:09 UTC; story-dv29 15:38 UTC.
 - 2026-12-17 evening: DV28 109 at 27 h (58 % skip), DV29 106 at 10 h (52 %), DV30 102 at 2 h but 73 % skip (weak start). The batch runs below DV26/DV27 so far; judge at 48 h. Followers 162.
 - 2026-12-18: daily run; batch posts scheduled, no new content. Token OK.
+- 2026-12-18: DV31 posted.
