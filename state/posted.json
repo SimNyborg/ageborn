@@ -976,6 +976,21 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma-fast-hook",
    "arm": "devlog"
+  },
+  {
+   "id": "18503238136109307",
+   "permalink": "https://www.instagram.com/reel/DhFp97nhKaR/",
+   "timestamp": "2026-12-18T11:34:01+0000",
+   "name": "dv31-bear-or-cavemen",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 23.9,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
