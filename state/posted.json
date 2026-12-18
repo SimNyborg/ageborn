@@ -1001,6 +1001,21 @@
    "pillar": "devlog",
    "hook": "batch story",
    "trial": false
+  },
+  {
+   "id": "18117260243179832",
+   "permalink": "https://www.instagram.com/reel/DhGcSV3B-qs/",
+   "timestamp": "2026-12-18T18:53:44+0000",
+   "name": "dv32-mech-or-troopers",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 23.6,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
