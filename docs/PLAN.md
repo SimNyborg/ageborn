@@ -336,3 +336,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   Instagram stops pushing near-identical Reels posted twice a day (same template, same title layout). Next batch: vary
   the shape (age showcase, story twist, a different opening frame) and test one Reel a day. Followers 161 (-1).
 - 2026-12-19: daily run; batch posts scheduled, no new content. Token OK.
+- 2026-12-19: DV33 posted.
