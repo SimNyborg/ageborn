@@ -335,3 +335,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   DV31 106 at 9 h, DV32 111 at 2 h), even DV31 with 37 % skip (the lowest ever). DV26/DV27 grew past 170/400. Signal:
   Instagram stops pushing near-identical Reels posted twice a day (same template, same title layout). Next batch: vary
   the shape (age showcase, story twist, a different opening frame) and test one Reel a day. Followers 161 (-1).
+- 2026-12-19: daily run; batch posts scheduled, no new content. Token OK.
