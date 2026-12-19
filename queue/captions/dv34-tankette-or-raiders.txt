@@ -1,4 +1,0 @@
-Devlog #34: a tank, or three soldiers? 💣
-Same 150 gold against a Bazooka Trooper and two Riflemen, run on the game's own simulation. Option A: the Tankette. One bazooka is enough. Option B: three Trench Raiders. They win with two left. A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign
