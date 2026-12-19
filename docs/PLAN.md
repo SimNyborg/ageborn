@@ -337,3 +337,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   the shape (age showcase, story twist, a different opening frame) and test one Reel a day. Followers 161 (-1).
 - 2026-12-19: daily run; batch posts scheduled, no new content. Token OK.
 - 2026-12-19: DV33 posted.
+- 2026-12-19: story-dv33 and DV34 posted.
