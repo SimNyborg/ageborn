@@ -1,4 +1,0 @@
-Devlog #33: a chariot, or three hoplites? 🛡️
-Same 150 gold against two Cretan Archers and a Hoplite, run on the game's own simulation. Both win this time. Option A: the War Chariot, only just. Option B: three Hoplites, and all three survive. A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign
