@@ -338,3 +338,8 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-19: daily run; batch posts scheduled, no new content. Token OK.
 - 2026-12-19: DV33 posted.
 - 2026-12-19: story-dv33 and DV34 posted.
+- 2026-12-19 evening: DV33 (chariot or hoplites, "both win" twist) broke through the ~110 wall: 294 reach at 10 h,
+  40 % skip, 39 % watch, 4 likes. So ~110 is Instagram's first test pool, not a hard cap; some Reels pass it. DV33 was
+  the only batch Reel where both options win (a twist, no obvious answer) and the shortest (19.7 s narration). DV31
+  had 37 % skip and still stalled, so skip alone does not decide it. Open question for the next batch: twist
+  dilemmas (no clear loser) vs clear win/lose. Followers 162.
