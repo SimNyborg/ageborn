@@ -1,4 +1,0 @@
-Devlog #35: two gunners, or one golem? ⚙️
-Same 150 gold against three Riveters, run on the game's own simulation. Option A: two Carbineers. Both fall. Option B: one Steam Golem. It wins on its own. A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign

@@ -6,13 +6,6 @@
     "experiment": "indie-angle",
     "arm": "devlog"
   },
-  "dv35-gunners-or-golem": {
-    "length_s": 23.9,
-    "format": "devlog",
-    "hook_type": "dilemma",
-    "experiment": "annika-dilemma-fast-hook",
-    "arm": "devlog"
-  },
   "dv36-tuskback-or-slingers": {
     "length_s": 23.7,
     "format": "devlog",
