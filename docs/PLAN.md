@@ -349,3 +349,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   DV49 option B is a commando win with 2 left (config said draw; new narration), DV53 recap shows 2 left (said 1).
   DV35 posted 13:49 instead of 12:26 (wake arrived while busy). Rule added to docs/batch-schedule.md: daily runs
   make and schedule nothing extra while a batch runs.
+- 2026-12-20 16:31: story-dv35 posted on time.
