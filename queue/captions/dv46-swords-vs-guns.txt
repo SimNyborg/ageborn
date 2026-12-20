@@ -1,0 +1,4 @@
+Devlog #46: swords against guns ⚔️
+Medieval against Modern, run on the game's own simulation. One Footman loses to a Rifleman. Two Footmen win, and both survive. Is that fair? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

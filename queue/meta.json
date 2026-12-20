@@ -26,5 +26,145 @@
     "hook_type": "dilemma",
     "experiment": "annika-dilemma-fast-hook",
     "arm": "devlog"
+  },
+  "dv38-santas-budget": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "batch2-variety-xmas",
+    "arm": "devlog"
+  },
+  "dv39-cavemen-vs-future": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety-xmas",
+    "arm": "devlog"
+  },
+  "dv40-christmas-eve-twist": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "twist",
+    "experiment": "batch2-variety-xmas",
+    "arm": "devlog"
+  },
+  "dv41-eight-giants-for-christmas": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "showcase",
+    "experiment": "batch2-variety-xmas",
+    "arm": "devlog"
+  },
+  "dv42-hoplites-vs-golem": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv43-crab-or-androids": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv44-one-archer-eight-ages": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "showcase",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv45-rhino-or-shields": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "twist",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv46-swords-vs-guns": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv47-golem-or-throwers": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv48-eleven-riveters": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv49-gun-or-commandos": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv50-tank-hunters-eight-ages": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "showcase",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv51-cavemen-vs-knight": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv52-minotaur-or-shields": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "twist",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv53-future-vs-mammoth": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv54-pirates-vs-walker": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv55-sword-or-archers": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "dilemma",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv56-swords-vs-tank": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
+  },
+  "dv57-nine-vs-titan": {
+    "length_s": 0,
+    "format": "devlog",
+    "hook_type": "how-many",
+    "experiment": "batch2-variety",
+    "arm": "devlog"
   }
 }

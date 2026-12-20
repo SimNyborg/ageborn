@@ -1,0 +1,4 @@
+Devlog #47: a rock giant, or two fire throwers? ☄️
+Same 150 gold against three Crystal Guards, run on the game's own simulation. Option A: the Asteroid Golem wins alone. Option B: two Nova Throwers both fall. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

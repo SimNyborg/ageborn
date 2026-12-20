@@ -1,0 +1,4 @@
+Devlog #56: how many swords beat a tank? 🛡️
+Medieval against Modern, run on the game's own simulation. Six Footmen: the Tankette survives on 16%. Seven: they win. How many would you send? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

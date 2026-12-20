@@ -1,0 +1,4 @@
+Devlog #55: one big sword, or two archers? 🗡️
+Same 150 gold against three Flailmen, run on the game's own simulation. Option A: the Greatsword Knight wins. Option B: two Yeoman Archers both fall. A or B? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign

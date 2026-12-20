@@ -1,0 +1,4 @@
+Devlog #44: one archer, eight ages 🏹
+Every age in my game has a ranged soldier, each with the weapon of its time: Pebbler, Javelineer, Longbowman, Fusilier, Carbineer, Rifleman, Pulse Trooper and Ion Ranger. Which one would you pick? 👇
+
+#gamedev #indiedev #indiegame #devlog #gamedesign
