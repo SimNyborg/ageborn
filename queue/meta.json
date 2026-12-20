@@ -140,7 +140,7 @@
     "arm": "devlog"
   },
   "dv54-pirates-vs-walker": {
-    "length_s": 0,
+    "length_s": 21.8,
     "format": "devlog",
     "hook_type": "how-many",
     "experiment": "batch2-variety",
