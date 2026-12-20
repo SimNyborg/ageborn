@@ -1081,6 +1081,21 @@
    "pillar": "devlog",
    "hook": "dilemma batch 12-16",
    "trial": false
+  },
+  {
+   "id": "18174143320479054",
+   "permalink": "https://www.instagram.com/reel/DhLnFuogHZo/",
+   "timestamp": "2026-12-20T19:04:17+0000",
+   "name": "dv36-tuskback-or-slingers",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 23.7,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
