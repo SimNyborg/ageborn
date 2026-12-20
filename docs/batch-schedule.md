@@ -23,3 +23,33 @@ wait for "done" in state/last-post.log, add one change-log line to docs/PLAN.md,
 | 12-20 20:03 | reel | dv36-tuskback-or-slingers |
 | 12-21 12:12 | reel | dv37-jetpack-or-knights (last; then tell the owner the batch is done and ask about the next) |
 | 12-21 16:36 | story | story-dv37 |
+
+
+# Batch 2 schedule (made 2026-12-20, see docs/content-plan-2026-12.md)
+
+Same posting rules as above. One Reel a day; where a Story is listed, post it right after the Reel in the same slot
+(`post_item.sh story <key> devlog "batch2 story"`). After the last slot, tell the owner the batch is done and ask
+about the next one.
+
+| Slot (Copenhagen) | Reel | Story |
+|---|---|---|
+| 2026-12-22 12:34 | dv38-santas-budget | story-dv38 |
+| 2026-12-23 19:52 | dv39-cavemen-vs-future | story-dv39 |
+| 2026-12-24 12:34 | dv40-christmas-eve-twist |  |
+| 2026-12-25 19:52 | dv41-eight-giants-for-christmas |  |
+| 2026-12-26 12:34 | dv42-hoplites-vs-golem | story-dv42 |
+| 2026-12-27 19:52 | dv43-crab-or-androids |  |
+| 2026-12-28 12:34 | dv44-one-archer-eight-ages |  |
+| 2026-12-29 19:52 | dv45-rhino-or-shields |  |
+| 2026-12-30 12:34 | dv46-swords-vs-guns | story-dv46 |
+| 2026-12-31 19:52 | dv47-golem-or-throwers |  |
+| 2027-01-01 12:34 | dv48-eleven-riveters | story-dv48 |
+| 2027-01-02 19:52 | dv49-gun-or-commandos |  |
+| 2027-01-03 12:34 | dv50-tank-hunters-eight-ages |  |
+| 2027-01-04 19:52 | dv51-cavemen-vs-knight | story-dv51 |
+| 2027-01-05 12:34 | dv52-minotaur-or-shields |  |
+| 2027-01-06 19:52 | dv53-future-vs-mammoth | story-dv53 |
+| 2027-01-07 12:34 | dv54-pirates-vs-walker | story-dv54 |
+| 2027-01-08 19:52 | dv55-sword-or-archers |  |
+| 2027-01-09 12:34 | dv56-swords-vs-tank | story-dv56 |
+| 2027-01-10 19:52 | dv57-nine-vs-titan | story-dv57 |
