@@ -18,7 +18,7 @@ wait for "done" in state/last-post.log, add one change-log line to docs/PLAN.md,
 | 12-19 12:17 | reel | dv33-chariot-or-hoplites |
 | 12-19 16:44 | story | story-dv33 |
 | 12-19 20:19 | reel | dv34-tankette-or-raiders |
-| 12-20 12:26 | reel | dv35-gunners-or-golem |
+| 12-20 13:49 (slot 12:26 missed while busy; posted late) | reel | dv35-gunners-or-golem |
 | 12-20 16:31 | story | story-dv35 |
 | 12-20 20:03 | reel | dv36-tuskback-or-slingers |
 | 12-21 12:12 | reel | dv37-jetpack-or-knights (last; then tell the owner the batch is done and ask about the next) |
@@ -30,6 +30,11 @@ wait for "done" in state/last-post.log, add one change-log line to docs/PLAN.md,
 Same posting rules as above. One Reel a day; where a Story is listed, post it right after the Reel in the same slot
 (`post_item.sh story <key> devlog "batch2 story"`). After the last slot, tell the owner the batch is done and ask
 about the next one.
+
+**Daily runs while a batch is scheduled (through 2027-01-10):** do not make, render or schedule any extra Reels or
+Stories. Only snapshot analytics, update docs/PLAN.md, and check with list_triggers that every remaining slot below
+still has its wake; if one is missing, re-create it with send_later. If a slot wake arrives late, post at once unless
+state/posted.json shows the item already went out.
 
 | Slot (Copenhagen) | Reel | Story |
 |---|---|---|

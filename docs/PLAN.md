@@ -344,3 +344,8 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   had 37 % skip and still stalled, so skip alone does not decide it. Open question for the next batch: twist
   dilemmas (no clear loser) vs clear win/lose. Followers 162.
 - 2026-12-20: daily run; batch posts scheduled, no new content. Token OK.
+- 2026-12-20 midday: batch 2 (DV38-DV57, one Reel a day 12-22 to 01-10, 10 Stories) recorded, rendered, frame- and
+  audio-checked, survivors checked against the sim, queued and scheduled. Two fixes found by the survivor check:
+  DV49 option B is a commando win with 2 left (config said draw; new narration), DV53 recap shows 2 left (said 1).
+  DV35 posted 13:49 instead of 12:26 (wake arrived while busy). Rule added to docs/batch-schedule.md: daily runs
+  make and schedule nothing extra while a batch runs.
