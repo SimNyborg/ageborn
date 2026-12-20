@@ -42,7 +42,7 @@
     "arm": "devlog"
   },
   "dv40-christmas-eve-twist": {
-    "length_s": 0,
+    "length_s": 24.3,
     "format": "devlog",
     "hook_type": "twist",
     "experiment": "batch2-variety-xmas",
