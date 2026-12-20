@@ -133,7 +133,7 @@
     "arm": "devlog"
   },
   "dv53-future-vs-mammoth": {
-    "length_s": 0,
+    "length_s": 17.7,
     "format": "devlog",
     "hook_type": "how-many",
     "experiment": "batch2-variety",
