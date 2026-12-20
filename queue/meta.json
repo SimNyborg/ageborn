@@ -70,7 +70,7 @@
     "arm": "devlog"
   },
   "dv44-one-archer-eight-ages": {
-    "length_s": 0,
+    "length_s": 24.0,
     "format": "devlog",
     "hook_type": "showcase",
     "experiment": "batch2-variety",
