@@ -350,3 +350,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   DV35 posted 13:49 instead of 12:26 (wake arrived while busy). Rule added to docs/batch-schedule.md: daily runs
   make and schedule nothing extra while a batch runs.
 - 2026-12-20 16:31: story-dv35 posted on time.
+- 2026-12-20 20:04: DV36 posted on time.
