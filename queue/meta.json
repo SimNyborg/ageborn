@@ -161,7 +161,7 @@
     "arm": "devlog"
   },
   "dv57-nine-vs-titan": {
-    "length_s": 0,
+    "length_s": 18.9,
     "format": "devlog",
     "hook_type": "how-many",
     "experiment": "batch2-variety",
