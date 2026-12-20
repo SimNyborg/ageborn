@@ -84,7 +84,7 @@
     "arm": "devlog"
   },
   "dv46-swords-vs-guns": {
-    "length_s": 0,
+    "length_s": 19.7,
     "format": "devlog",
     "hook_type": "how-many",
     "experiment": "batch2-variety",
