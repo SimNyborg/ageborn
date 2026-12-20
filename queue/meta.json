@@ -56,7 +56,7 @@
     "arm": "devlog"
   },
   "dv42-hoplites-vs-golem": {
-    "length_s": 0,
+    "length_s": 19.6,
     "format": "devlog",
     "hook_type": "how-many",
     "experiment": "batch2-variety",
