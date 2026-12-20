@@ -289,3 +289,39 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 {"id": "17980877520155940", "permalink": "https://www.instagram.com/reel/DhJEGOXypcv/", "timestamp": "2026-12-19T19:20:05+0000"}
 done
+=== 2026-12-20T12:48:51Z reel dv35-gunners-or-golem
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18108291065456621", "permalink": "https://www.instagram.com/reel/DhK8LhoAvyn/", "timestamp": "2026-12-20T12:49:22+0000"}
+done
+=== 2026-12-20T15:31:52Z story story-dv35
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "17955394773359633", "permalink": "https://www.instagram.com/stories/ageborn_game/4056401102123419455", "timestamp": "2026-12-20T15:31:59+0000", "media_type": "IMAGE"}
+done
+=== 2026-12-20T19:03:36Z reel dv36-tuskback-or-slingers
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18174143320479054", "permalink": "https://www.instagram.com/reel/DhLnFuogHZo/", "timestamp": "2026-12-20T19:04:17+0000"}
+done

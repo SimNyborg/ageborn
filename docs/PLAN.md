@@ -351,3 +351,9 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   make and schedule nothing extra while a batch runs.
 - 2026-12-20 16:31: story-dv35 posted on time.
 - 2026-12-20 20:04: DV36 posted on time.
+- 2026-12-20 evening: DV34 (plain dilemma "a tank or 3 soldiers?") 1008 reach at 26 h, 38 % skip, 72 % watch, our
+  best ever; DV33 734 at 34 h. Both went out Saturday 12-19; the other batch-1 reels sit at ~110. So the twist alone
+  does not explain DV33 (DV34 is not a twist). Open candidates: weekend timing, a vehicle-vs-infantry matchup
+  (DV27 helicopter 417, DV34 tank 1008; but DV29 hover tank 109). No belief moved yet (n too small). Watch whether
+  batch 2's weekend and vehicle reels (DV42 Sat, DV43 Sun, DV48, DV50, DV56) repeat it. DV35 158 at 8 h, DV36 110
+  at 2 h. Followers 163. No new comments to answer.
