@@ -56,7 +56,7 @@ Most are vendor blogs: treat numbers as starting points, not facts.
 | 30 Dec | DV46 | How many? | Swords vs guns: 1 footman loses, 2 win |
 | 31 Dec | DV47 | Dilemma | Asteroid golem or 2 nova throwers |
 | 1 Jan | DV48 | How many?, New Year | Riveters vs a hover tank: 10 lose, 11 win |
-| 2 Jan | DV49 | Twist | Assault gun or 3 commandos: a draw |
+| 2 Jan | DV49 | Twist | Assault gun or 3 commandos: both win (fixed 12-20; first config wrongly said draw) |
 | 3 Jan | DV50 | Showcase | Tank hunters, eight ages |
 | 4 Jan | DV51 | How many? | Cavemen vs a knight: 5 lose, 6 win |
 | 5 Jan | DV52 | Twist | Minotaur or 4 shield bearers: both win |
