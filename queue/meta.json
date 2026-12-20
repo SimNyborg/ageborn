@@ -126,7 +126,7 @@
     "arm": "devlog"
   },
   "dv52-minotaur-or-shields": {
-    "length_s": 0,
+    "length_s": 18.7,
     "format": "devlog",
     "hook_type": "twist",
     "experiment": "batch2-variety",
