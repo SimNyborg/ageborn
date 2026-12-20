@@ -119,7 +119,7 @@
     "arm": "devlog"
   },
   "dv51-cavemen-vs-knight": {
-    "length_s": 0,
+    "length_s": 21.2,
     "format": "devlog",
     "hook_type": "how-many",
     "experiment": "batch2-variety",
