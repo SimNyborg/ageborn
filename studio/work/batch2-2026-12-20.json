@@ -1,0 +1,1541 @@
+[
+ {
+  "kind": "dilemma",
+  "id": "dv38",
+  "num": 38,
+  "date": "12-22",
+  "age": "medieval",
+  "ageR": null,
+  "sky": "winterfall",
+  "A": [
+   [
+    "crossbowman",
+    2
+   ]
+  ],
+  "B": [
+   [
+    "greatsword_knight",
+    1
+   ]
+  ],
+  "E": [
+   [
+    "footman",
+    3
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv38-santas-budget",
+  "hook": [
+   "150 gold",
+   "1 knight or",
+   "2 crossbows?"
+  ],
+  "eA": {
+   "badge": "2 CROSSBOWMEN",
+   "short": "2 CROSSBOWS",
+   "result": [
+    "Both",
+    "overrun"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "GREATSWORD KNIGHT",
+   "short": "KNIGHT",
+   "result": [
+    "Wins on",
+    "6% health"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "script": "[playful] Santa's budget: one fifty gold. One knight... or two crossbowmen? [teasing] Option A: two Crossbowmen against three footmen. [laughs softly] They shoot, and shoot... and get overrun. [leaning in] Option B: one Greatsword Knight. [excited] He wins, on six percent health. [curious] So... what goes under your tree? A or B?",
+  "cap": "Devlog #38: Santa's budget \ud83c\udf84\n150 gold, in the snow, against three Footmen, run on the game's own simulation. Option A: two Crossbowmen. They get overrun. Option B: one Greatsword Knight. He wins on 6% health. What goes under your tree, A or B? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #38  CHRISTMAS",
+  "question": null,
+  "music": "music.medieval",
+  "story": [
+   "2 CROSSBOWMEN",
+   "GREATSWORD KNIGHT"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv39",
+  "num": 39,
+  "date": "12-23",
+  "age": "stone",
+  "ageR": "future",
+  "sky": "winterfall",
+  "A": [
+   [
+    "bonker",
+    4
+   ]
+  ],
+  "B": [
+   [
+    "bonker",
+    5
+   ]
+  ],
+  "E": [
+   [
+    "photon_knight",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv39-cavemen-vs-future",
+  "hook": [
+   "How many",
+   "cavemen beat",
+   "1 laser knight?"
+  ],
+  "eA": {
+   "badge": "4 CAVEMEN",
+   "short": "4 CAVEMEN",
+   "result": [
+    "Knight lives",
+    "on 13%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "5 CAVEMEN",
+   "short": "5 CAVEMEN",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] How many cavemen does it take... to beat one laser knight from the future? [teasing] Option A: four cavemen, in the snow. [laughs softly] The knight survives, on thirteen percent. [leaning in] Option B: just one more caveman. [excited] Five... and they win. [curious] So... would you have guessed five?",
+  "cap": "Devlog #39: how many cavemen beat a laser knight? \u2744\ufe0f\nStone Age against the Future, in the snow, run on the game's own simulation. Four Bonkers: the Photon Knight survives on 13%. Five Bonkers: they win with two left. Would you have guessed five? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #39  STONE VS FUTURE",
+  "question": [
+   "Guessed 5?",
+   "Comment below"
+  ],
+  "music": "music.stone",
+  "story": [
+   "4 CAVEMEN",
+   "5 CAVEMEN"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv40",
+  "num": 40,
+  "date": "12-24",
+  "age": "gunpowder",
+  "ageR": null,
+  "sky": "winterfall",
+  "A": [
+   [
+    "dragoon",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "blunderbuss",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "corsair",
+    3
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": false
+  },
+  "file": "dv40-christmas-eve-twist",
+  "hook": [
+   "150 gold",
+   "a dragoon or",
+   "2 big guns?"
+  ],
+  "eA": {
+   "badge": "1 DRAGOON",
+   "short": "DRAGOON",
+   "result": [
+    "Dragoon",
+    "falls"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "2 BLUNDERBUSSES",
+   "short": "2 BLUNDERBUSSES",
+   "result": [
+    "They lose",
+    "too"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] Christmas Eve, one fifty gold. A dragoon... or two blunderbusses? [teasing] Option A: the Dragoon charges three corsairs. [laughs softly] And loses. [leaning in] Option B: two Blunderbusses. Big guns, big noise... [laughs softly] and they lose too. [curious] So... how would you beat three corsairs?",
+  "cap": "Devlog #40: a Christmas Eve twist \ud83c\udf81\n150 gold, in the snow, against three Corsairs, run on the game's own simulation. Option A: one Dragoon. It falls. Option B: two Blunderbusses. They lose too. So how would you beat three Corsairs with 150 gold? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #40  CHRISTMAS EVE",
+  "question": [
+   "Your fix?",
+   "Comment below"
+  ],
+  "music": "music.gunpowder",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "showcase",
+  "id": "dv41",
+  "num": 41,
+  "date": "12-25",
+  "file": "dv41-eight-giants-for-christmas",
+  "sky": "winterfall",
+  "music": "music.medieval",
+  "ages": [
+   {
+    "age": "stone",
+    "unit": "mammoth_matriarch",
+    "foe": "bonker",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "bronze",
+    "unit": "hydra",
+    "foe": "hoplite",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "medieval",
+    "unit": "lindworm",
+    "foe": "footman",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "gunpowder",
+    "unit": "grand_marshal",
+    "foe": "corsair",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "industrial",
+    "unit": "land_dreadnought",
+    "foe": "riveter",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "modern",
+    "unit": "behemoth_tank",
+    "foe": "trench_raider",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "future",
+    "unit": "chrono_titan",
+    "foe": "photon_knight",
+    "foeN": 3,
+    "w": 440
+   },
+   {
+    "age": "cosmic",
+    "unit": "star_leviathan",
+    "foe": "star_legionnaire",
+    "foeN": 3,
+    "w": 440
+   }
+  ],
+  "hook": [
+   "Eight giants",
+   "for Christmas"
+  ],
+  "flickBadge": "MERRY CHRISTMAS",
+  "badge": "DEVLOG #41  MERRY CHRISTMAS",
+  "names": [
+   [
+    "STONE AGE",
+    "Mammoth Matriarch"
+   ],
+   [
+    "BRONZE AGE",
+    "Hydra"
+   ],
+   [
+    "MEDIEVAL",
+    "Lindworm"
+   ],
+   [
+    "GUNPOWDER",
+    "Grand Marshal"
+   ],
+   [
+    "INDUSTRIAL",
+    "Land Dreadnought"
+   ],
+   [
+    "MODERN",
+    "Behemoth Tank"
+   ],
+   [
+    "FUTURE",
+    "Chrono Titan"
+   ],
+   [
+    "COSMIC",
+    "Star Leviathan"
+   ]
+  ],
+  "outro": [
+   "8 giants",
+   "1 tree"
+  ],
+  "question": [
+   "Which one",
+   "is yours?"
+  ],
+  "tagline": "Merry Christmas from Ageborn.",
+  "marks": {
+   "hit": "And",
+   "l1": "Eight",
+   "names": [
+    "Mammoth",
+    "Hydra.",
+    "Lindworm.",
+    "Grand",
+    "Land",
+    "Behemoth",
+    "Chrono",
+    "Star"
+   ],
+   "l2": "Merry",
+   "l3": "So..."
+  },
+  "script": "[warm] Every age in my game has one giant. [excited] And when they hit... they really hit. [curious] Eight ages, eight giant gifts. [playful] Mammoth Matriarch. Hydra. Lindworm. Grand Marshal. Land Dreadnought. Behemoth Tank. Chrono Titan. Star Leviathan. [warm] Merry Christmas from Ageborn. [curious] So... which giant goes under your tree?",
+  "cap": "Devlog #41: eight giants for Christmas \ud83c\udf84\nEvery age in my game has one Legendary giant, here in the snow. Mammoth Matriarch, Hydra, Lindworm, Grand Marshal, Land Dreadnought, Behemoth Tank, Chrono Titan and Star Leviathan. Merry Christmas! Which giant goes under your tree? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign"
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv42",
+  "num": 42,
+  "date": "12-26",
+  "age": "bronze",
+  "ageR": "industrial",
+  "sky": null,
+  "A": [
+   [
+    "hoplite",
+    6
+   ]
+  ],
+  "B": [
+   [
+    "hoplite",
+    7
+   ]
+  ],
+  "E": [
+   [
+    "steam_golem",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv42-hoplites-vs-golem",
+  "hook": [
+   "How many",
+   "hoplites beat",
+   "1 steam golem?"
+  ],
+  "eA": {
+   "badge": "6 HOPLITES",
+   "short": "6 HOPLITES",
+   "result": [
+    "Golem lives",
+    "on 9%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "7 HOPLITES",
+   "short": "7 HOPLITES",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] How many hoplites does it take... to beat a steam golem? [teasing] Option A: six. [laughs softly] The golem survives, on nine percent. [leaning in] Option B: seven. [excited] They win, with two left. [curious] So... how many would you have sent?",
+  "cap": "Devlog #42: how many hoplites beat a steam golem? \u2699\ufe0f\nBronze Age against the Industrial Age, run on the game's own simulation. Six Hoplites: the Steam Golem survives on 9%. Seven: they win with two left. How many would you have sent? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #42  BRONZE VS STEAM",
+  "question": [
+   "Your guess?",
+   "Comment below"
+  ],
+  "music": "music.bronze",
+  "story": [
+   "6 HOPLITES",
+   "7 HOPLITES"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv43",
+  "num": 43,
+  "date": "12-27",
+  "age": "future",
+  "ageR": null,
+  "sky": null,
+  "A": [
+   [
+    "crab_mech",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "android_pair",
+    3
+   ]
+  ],
+  "E": [
+   [
+    "needle_gunner",
+    2
+   ],
+   [
+    "photon_knight",
+    1
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv43-crab-or-androids",
+  "hook": [
+   "150 gold",
+   "1 crab mech or",
+   "6 androids?"
+  ],
+  "eA": {
+   "badge": "CRAB MECH",
+   "short": "CRAB MECH",
+   "result": [
+    "It wins",
+    "alone"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "3 ANDROID PAIRS",
+   "short": "6 ANDROIDS",
+   "result": [
+    "All",
+    "down"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] One crab mech... or six androids? Same gold. [teasing] Option A: the Crab Mech. [excited] It wins, alone. [leaning in] Option B: three android pairs. Six robots... [laughs softly] and they all go down. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #43: one crab mech, or six androids? \ud83e\udd80\nSame 150 gold against two Needle Gunners and a Photon Knight, run on the game's own simulation. Option A: the Crab Mech wins alone. Option B: three Android Pairs, all down. A or B? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": null,
+  "question": null,
+  "music": "music.future",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "showcase",
+  "id": "dv44",
+  "num": 44,
+  "date": "12-28",
+  "file": "dv44-one-archer-eight-ages",
+  "sky": null,
+  "music": "music.gunpowder",
+  "ages": [
+   {
+    "age": "stone",
+    "unit": "pebbler",
+    "foe": "bonker"
+   },
+   {
+    "age": "bronze",
+    "unit": "javelineer",
+    "foe": "hoplite"
+   },
+   {
+    "age": "medieval",
+    "unit": "longbowman",
+    "foe": "footman"
+   },
+   {
+    "age": "gunpowder",
+    "unit": "fusilier",
+    "foe": "corsair"
+   },
+   {
+    "age": "industrial",
+    "unit": "carbineer",
+    "foe": "riveter"
+   },
+   {
+    "age": "modern",
+    "unit": "rifleman",
+    "foe": "trench_raider"
+   },
+   {
+    "age": "future",
+    "unit": "pulse_trooper",
+    "foe": "photon_knight"
+   },
+   {
+    "age": "cosmic",
+    "unit": "ion_ranger",
+    "foe": "star_legionnaire"
+   }
+  ],
+  "hook": [
+   "One archer.",
+   "Eight ages."
+  ],
+  "flickBadge": "SAME JOB  NEW WEAPON",
+  "names": [
+   [
+    "STONE AGE",
+    "Pebbler"
+   ],
+   [
+    "BRONZE AGE",
+    "Javelineer"
+   ],
+   [
+    "MEDIEVAL",
+    "Longbowman"
+   ],
+   [
+    "GUNPOWDER",
+    "Fusilier"
+   ],
+   [
+    "INDUSTRIAL",
+    "Carbineer"
+   ],
+   [
+    "MODERN",
+    "Rifleman"
+   ],
+   [
+    "FUTURE",
+    "Pulse Trooper"
+   ],
+   [
+    "COSMIC",
+    "Ion Ranger"
+   ]
+  ],
+  "outro": [
+   "8 shooters",
+   "1 job"
+  ],
+  "question": [
+   "Which one",
+   "is yours?"
+  ],
+  "marks": {
+   "hit": "Someone",
+   "l1": "But",
+   "names": [
+    "Pebbler.",
+    "Javelineer.",
+    "Longbowman.",
+    "Fusilier.",
+    "Carbineer.",
+    "Rifleman.",
+    "Pulse",
+    "Ion"
+   ],
+   "l2": "Eight",
+   "l3": "So..."
+  },
+  "script": "[playful] Every age in my game has one archer. [excited] Someone who hits... from far away. [curious] But each one fights with the weapon of its time. [playful] Pebbler. Javelineer. Longbowman. Fusilier. Carbineer. Rifleman. Pulse Trooper. Ion Ranger. [warm] Eight shooters. One job. [curious] So... which one would you pick?",
+  "cap": "Devlog #44: one archer, eight ages \ud83c\udff9\nEvery age in my game has a ranged soldier, each with the weapon of its time: Pebbler, Javelineer, Longbowman, Fusilier, Carbineer, Rifleman, Pulse Trooper and Ion Ranger. Which one would you pick? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign"
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv45",
+  "num": 45,
+  "date": "12-29",
+  "age": "stone",
+  "ageR": null,
+  "sky": null,
+  "A": [
+   [
+    "woolly_rhino",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "hide_shield",
+    3
+   ]
+  ],
+  "E": [
+   [
+    "atlatl_thrower",
+    2
+   ],
+   [
+    "bonker",
+    1
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": true
+  },
+  "file": "dv45-rhino-or-shields",
+  "hook": [
+   "150 gold",
+   "a rhino or",
+   "3 shields?"
+  ],
+  "eA": {
+   "badge": "WOOLLY RHINO",
+   "short": "RHINO",
+   "result": [
+    "It wins",
+    "35% left"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "3 HIDE SHIELDS",
+   "short": "3 SHIELDS",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] A woolly rhino... or three shield cavemen? Same gold. [teasing] Option A: the rhino. [excited] It wins. [leaning in] Option B: three Hide Shields. [excited] They win too... with two left. [curious] So which win do you like more? A or B?",
+  "cap": "Devlog #45: a rhino, or three shields? \ud83e\udd8f\nSame 150 gold against two Atlatl Throwers and a Bonker, run on the game's own simulation. Both win this time. Option A: the Woolly Rhino, on 35%. Option B: three Hide Shields, two left. Which win do you like more? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": null,
+  "question": null,
+  "music": "music.stone",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv46",
+  "num": 46,
+  "date": "12-30",
+  "age": "medieval",
+  "ageR": "modern",
+  "sky": null,
+  "A": [
+   [
+    "footman",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "footman",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "rifleman",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv46-swords-vs-guns",
+  "hook": [
+   "Swords",
+   "vs guns",
+   "how many?"
+  ],
+  "eA": {
+   "badge": "1 FOOTMAN",
+   "short": "1 FOOTMAN",
+   "result": [
+    "He",
+    "loses"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "2 FOOTMEN",
+   "short": "2 FOOTMEN",
+   "result": [
+    "They win",
+    "both live"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] Can a medieval footman beat a modern rifleman? [teasing] Option A: one footman. [laughs softly] He loses. Bullets beat swords. [leaning in] Option B: two footmen. [excited] They win... and both survive. [curious] So... is that fair? Tell me in the comments.",
+  "cap": "Devlog #46: swords against guns \u2694\ufe0f\nMedieval against Modern, run on the game's own simulation. One Footman loses to a Rifleman. Two Footmen win, and both survive. Is that fair? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #46  MEDIEVAL VS MODERN",
+  "question": [
+   "Fair?",
+   "Comment below"
+  ],
+  "music": "music.medieval",
+  "story": [
+   "1 FOOTMAN",
+   "2 FOOTMEN"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv47",
+  "num": 47,
+  "date": "12-31",
+  "age": "cosmic",
+  "ageR": null,
+  "sky": null,
+  "A": [
+   [
+    "asteroid_golem",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "nova_thrower",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "crystal_guard",
+    3
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv47-golem-or-throwers",
+  "hook": [
+   "150 gold",
+   "a rock giant or",
+   "2 fire throwers?"
+  ],
+  "eA": {
+   "badge": "ASTEROID GOLEM",
+   "short": "GOLEM",
+   "result": [
+    "It wins",
+    "alone"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "2 NOVA THROWERS",
+   "short": "2 THROWERS",
+   "result": [
+    "Both",
+    "fall"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] One rock giant... or two fire throwers, in space? [teasing] Option A: the Asteroid Golem. [excited] It smashes all three guards, and wins. [leaning in] Option B: two Nova Throwers. [laughs softly] They burn bright... and fall. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #47: a rock giant, or two fire throwers? \u2604\ufe0f\nSame 150 gold against three Crystal Guards, run on the game's own simulation. Option A: the Asteroid Golem wins alone. Option B: two Nova Throwers both fall. A or B? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": null,
+  "question": null,
+  "music": "music.cosmic",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv48",
+  "num": 48,
+  "date": "01-01",
+  "age": "industrial",
+  "ageR": "cosmic",
+  "sky": null,
+  "A": [
+   [
+    "riveter",
+    10
+   ]
+  ],
+  "B": [
+   [
+    "riveter",
+    11
+   ]
+  ],
+  "E": [
+   [
+    "hover_tank",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv48-eleven-riveters",
+  "hook": [
+   "How many",
+   "riveters beat",
+   "1 hover tank?"
+  ],
+  "eA": {
+   "badge": "10 RIVETERS",
+   "short": "10 RIVETERS",
+   "result": [
+    "Tank lives",
+    "on 5%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "11 RIVETERS",
+   "short": "11 RIVETERS",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] New year, big question. How many riveters... to beat one hover tank? [teasing] Option A: ten. [laughs softly] Ten riveters, and the tank still lives on five percent. [leaning in] Option B: eleven. [excited] Eleven does it. [curious] So... was your guess anywhere close?",
+  "cap": "Devlog #48: how many riveters beat a hover tank? \ud83c\udf86\nIndustrial against Cosmic, run on the game's own simulation. Ten Riveters: the Hover Tank survives on 5%. Eleven: they win with two left. Happy new year! Was your guess close? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #48  HAPPY NEW YEAR",
+  "question": [
+   "Your guess?",
+   "Comment below"
+  ],
+  "music": "music.industrial",
+  "story": [
+   "10 RIVETERS",
+   "11 RIVETERS"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv49",
+  "num": 49,
+  "date": "01-02",
+  "age": "modern",
+  "ageR": null,
+  "sky": null,
+  "A": [
+   [
+    "assault_gun",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "commando",
+    3
+   ]
+  ],
+  "E": [
+   [
+    "rifleman",
+    2
+   ],
+   [
+    "trench_raider",
+    1
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv49-gun-or-commandos",
+  "hook": [
+   "150 gold",
+   "an assault gun or",
+   "3 commandos?"
+  ],
+  "eA": {
+   "badge": "ASSAULT GUN",
+   "short": "ASSAULT GUN",
+   "result": [
+    "Wins on",
+    "11%"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "3 COMMANDOS",
+   "short": "3 COMMANDOS",
+   "result": [
+    "Everyone",
+    "falls"
+   ],
+   "left": 0,
+   "won": false,
+   "leftText": "Draw"
+  },
+  "script": "[playful] An assault gun... or three commandos? [teasing] Option A: the Assault Gun. [excited] It wins, on eleven percent. [leaning in] Option B: three commandos. [laughs softly] Nobody wins. Everyone falls. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #49: an assault gun, or three commandos? \ud83d\udca5\nSame 150 gold against two Riflemen and a Trench Raider, run on the game's own simulation. Option A: the Assault Gun wins on 11%. Option B: three Commandos, and everyone falls: a draw. A or B? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": null,
+  "question": null,
+  "music": "music.modern",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "showcase",
+  "id": "dv50",
+  "num": 50,
+  "date": "01-03",
+  "file": "dv50-tank-hunters-eight-ages",
+  "sky": null,
+  "music": "music.modern",
+  "ages": [
+   {
+    "age": "stone",
+    "unit": "spear_hunter",
+    "foe": "tuskback",
+    "foeN": 1
+   },
+   {
+    "age": "bronze",
+    "unit": "phalangite",
+    "foe": "war_chariot",
+    "foeN": 1
+   },
+   {
+    "age": "medieval",
+    "unit": "pikeman",
+    "foe": "destrier_knight",
+    "foeN": 1
+   },
+   {
+    "age": "gunpowder",
+    "unit": "grenadier",
+    "foe": "cuirassier",
+    "foeN": 1
+   },
+   {
+    "age": "industrial",
+    "unit": "harpoon_gunner",
+    "foe": "steam_golem",
+    "foeN": 1
+   },
+   {
+    "age": "modern",
+    "unit": "bazooka_trooper",
+    "foe": "tankette",
+    "foeN": 1
+   },
+   {
+    "age": "future",
+    "unit": "rail_gunner",
+    "foe": "walker_mech",
+    "foeN": 1
+   },
+   {
+    "age": "cosmic",
+    "unit": "graviton_halberdier",
+    "foe": "hover_tank",
+    "foeN": 1
+   }
+  ],
+  "hook": [
+   "Tank hunters.",
+   "Eight ages."
+  ],
+  "flickBadge": "BIG TARGETS",
+  "names": [
+   [
+    "STONE AGE",
+    "Spear Hunter"
+   ],
+   [
+    "BRONZE AGE",
+    "Phalangite"
+   ],
+   [
+    "MEDIEVAL",
+    "Pikeman"
+   ],
+   [
+    "GUNPOWDER",
+    "Grenadier"
+   ],
+   [
+    "INDUSTRIAL",
+    "Harpoon Gunner"
+   ],
+   [
+    "MODERN",
+    "Bazooka Trooper"
+   ],
+   [
+    "FUTURE",
+    "Rail Gunner"
+   ],
+   [
+    "COSMIC",
+    "Graviton Halberdier"
+   ]
+  ],
+  "outro": [
+   "8 hunters",
+   "1 job"
+  ],
+  "question": [
+   "Which one",
+   "is yours?"
+  ],
+  "marks": {
+   "hit": "And",
+   "l1": "Eight",
+   "names": [
+    "Spear",
+    "Phalangite.",
+    "Pikeman.",
+    "Grenadier.",
+    "Harpoon",
+    "Bazooka",
+    "Rail",
+    "Graviton"
+   ],
+   "l2": "Eight",
+   "l3": "So..."
+  },
+  "script": "[playful] Every age in my game has something big. [excited] And every age has someone to bring it down. [curious] Eight ages of tank hunters. [playful] Spear Hunter. Phalangite. Pikeman. Grenadier. Harpoon Gunner. Bazooka Trooper. Rail Gunner. Graviton Halberdier. [warm] Eight hunters. One job. [curious] So... which one would you trust?",
+  "cap": "Devlog #50: tank hunters, eight ages \ud83c\udfaf\nEvery age in my game has something big, and someone to bring it down: Spear Hunter, Phalangite, Pikeman, Grenadier, Harpoon Gunner, Bazooka Trooper, Rail Gunner and Graviton Halberdier. Which one would you trust? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign"
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv51",
+  "num": 51,
+  "date": "01-04",
+  "age": "stone",
+  "ageR": "medieval",
+  "sky": null,
+  "A": [
+   [
+    "bonker",
+    5
+   ]
+  ],
+  "B": [
+   [
+    "bonker",
+    6
+   ]
+  ],
+  "E": [
+   [
+    "destrier_knight",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv51-cavemen-vs-knight",
+  "hook": [
+   "How many",
+   "cavemen beat",
+   "1 knight?"
+  ],
+  "eA": {
+   "badge": "5 CAVEMEN",
+   "short": "5 CAVEMEN",
+   "result": [
+    "Knight lives",
+    "on 17%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "6 CAVEMEN",
+   "short": "6 CAVEMEN",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] How many cavemen does it take... to beat one knight on a horse? [teasing] Option A: five. [laughs softly] The knight survives, on seventeen percent. [leaning in] Option B: six. [excited] Six cavemen win, with two left. [curious] So... how many would you send?",
+  "cap": "Devlog #51: how many cavemen beat a knight? \ud83d\udc34\nStone Age against Medieval, run on the game's own simulation. Five Bonkers: the Destrier Knight survives on 17%. Six: they win with two left. How many would you send? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #51  STONE VS MEDIEVAL",
+  "question": [
+   "Your guess?",
+   "Comment below"
+  ],
+  "music": "music.stone",
+  "story": [
+   "5 CAVEMEN",
+   "6 CAVEMEN"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv52",
+  "num": 52,
+  "date": "01-05",
+  "age": "bronze",
+  "ageR": null,
+  "sky": null,
+  "A": [
+   [
+    "minotaur",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "shield_bearer",
+    4
+   ]
+  ],
+  "E": [
+   [
+    "javelineer",
+    2
+   ],
+   [
+    "hoplite",
+    1
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": true
+  },
+  "file": "dv52-minotaur-or-shields",
+  "hook": [
+   "200 gold",
+   "a minotaur or",
+   "4 shields?"
+  ],
+  "eA": {
+   "badge": "MINOTAUR",
+   "short": "MINOTAUR",
+   "result": [
+    "It wins",
+    "38% left"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "4 SHIELD BEARERS",
+   "short": "4 SHIELDS",
+   "result": [
+    "They win",
+    "3 left"
+   ],
+   "left": 3,
+   "won": true
+  },
+  "script": "[playful] A minotaur... or four shield bearers? Same gold. [teasing] Option A: the Minotaur. [excited] It wins. [leaning in] Option B: four Shield Bearers. [excited] They win too, with three left. [curious] So which win would you take? A or B?",
+  "cap": "Devlog #52: a minotaur, or four shields? \ud83d\udc02\nSame 200 gold against two Javelineers and a Hoplite, run on the game's own simulation. Both win. Option A: the Minotaur, on 38%. Option B: four Shield Bearers, three left. Which win would you take? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": null,
+  "question": null,
+  "music": "music.bronze",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv53",
+  "num": 53,
+  "date": "01-06",
+  "age": "cosmic",
+  "ageR": "stone",
+  "sky": null,
+  "A": [
+   [
+    "star_legionnaire",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "star_legionnaire",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "mammoth_matriarch",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv53-future-vs-mammoth",
+  "hook": [
+   "Space soldier",
+   "vs mammoth",
+   "how many?"
+  ],
+  "eA": {
+   "badge": "1 LEGIONNAIRE",
+   "short": "1 LEGIONNAIRE",
+   "result": [
+    "Mammoth",
+    "wins"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "2 LEGIONNAIRES",
+   "short": "2 LEGIONNAIRES",
+   "result": [
+    "Two is",
+    "enough"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "script": "[playful] Can a soldier from space beat a mammoth from the stone age? [teasing] Option A: one Star Legionnaire. [laughs softly] The mammoth wins. [leaning in] Option B: two. [excited] Two is enough. [curious] So... did you think one would do it?",
+  "cap": "Devlog #53: a space soldier against a mammoth \ud83e\udda3\nCosmic against the Stone Age, run on the game's own simulation. One Star Legionnaire loses to the Mammoth Matriarch. Two are enough. Did you think one would do it? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #53  COSMIC VS STONE",
+  "question": [
+   "Thought 1?",
+   "Comment below"
+  ],
+  "music": "music.cosmic",
+  "story": [
+   "1 LEGIONNAIRE",
+   "2 LEGIONNAIRES"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv54",
+  "num": 54,
+  "date": "01-07",
+  "age": "gunpowder",
+  "ageR": "future",
+  "sky": null,
+  "A": [
+   [
+    "corsair",
+    5
+   ]
+  ],
+  "B": [
+   [
+    "corsair",
+    6
+   ]
+  ],
+  "E": [
+   [
+    "walker_mech",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv54-pirates-vs-walker",
+  "hook": [
+   "How many",
+   "pirates beat",
+   "1 war machine?"
+  ],
+  "eA": {
+   "badge": "5 CORSAIRS",
+   "short": "5 CORSAIRS",
+   "result": [
+    "Walker lives",
+    "on 12%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "6 CORSAIRS",
+   "short": "6 CORSAIRS",
+   "result": [
+    "They win",
+    "3 left"
+   ],
+   "left": 3,
+   "won": true
+  },
+  "script": "[playful] How many pirates does it take... to beat a walking war machine? [teasing] Option A: five Corsairs. [laughs softly] The walker survives, on twelve percent. [leaning in] Option B: six. [excited] Six corsairs win, with three left. [curious] So... how many would you send?",
+  "cap": "Devlog #54: how many pirates beat a war machine? \ud83c\udff4\u200d\u2620\ufe0f\nGunpowder against the Future, run on the game's own simulation. Five Corsairs: the Walker Mech survives on 12%. Six: they win with three left. How many would you send? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #54  PIRATES VS FUTURE",
+  "question": [
+   "Your guess?",
+   "Comment below"
+  ],
+  "music": "music.gunpowder",
+  "story": [
+   "5 CORSAIRS",
+   "6 CORSAIRS"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv55",
+  "num": 55,
+  "date": "01-08",
+  "age": "medieval",
+  "ageR": null,
+  "sky": null,
+  "A": [
+   [
+    "greatsword_knight",
+    1
+   ]
+  ],
+  "B": [
+   [
+    "yeoman_archer",
+    2
+   ]
+  ],
+  "E": [
+   [
+    "flailman",
+    3
+   ]
+  ],
+  "wins": {
+   "A": true,
+   "B": false
+  },
+  "file": "dv55-sword-or-archers",
+  "hook": [
+   "150 gold",
+   "1 big sword or",
+   "2 archers?"
+  ],
+  "eA": {
+   "badge": "GREATSWORD KNIGHT",
+   "short": "KNIGHT",
+   "result": [
+    "He",
+    "wins"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "eB": {
+   "badge": "2 YEOMAN ARCHERS",
+   "short": "2 ARCHERS",
+   "result": [
+    "Both",
+    "flailed"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "script": "[playful] One big sword... or two archers? [teasing] Option A: the Greatsword Knight against three flailmen. [excited] He wins. [leaning in] Option B: two Yeoman Archers. [laughs softly] They shoot... and get flailed. [curious] So... A or B? Tell me in the comments.",
+  "cap": "Devlog #55: one big sword, or two archers? \ud83d\udde1\ufe0f\nSame 150 gold against three Flailmen, run on the game's own simulation. Option A: the Greatsword Knight wins. Option B: two Yeoman Archers both fall. A or B? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": null,
+  "question": null,
+  "music": "music.medieval",
+  "story": null,
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv56",
+  "num": 56,
+  "date": "01-09",
+  "age": "medieval",
+  "ageR": "modern",
+  "sky": null,
+  "A": [
+   [
+    "footman",
+    6
+   ]
+  ],
+  "B": [
+   [
+    "footman",
+    7
+   ]
+  ],
+  "E": [
+   [
+    "tankette",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv56-swords-vs-tank",
+  "hook": [
+   "How many",
+   "swords beat",
+   "1 tank?"
+  ],
+  "eA": {
+   "badge": "6 FOOTMEN",
+   "short": "6 FOOTMEN",
+   "result": [
+    "Tank lives",
+    "on 16%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "7 FOOTMEN",
+   "short": "7 FOOTMEN",
+   "result": [
+    "They",
+    "win"
+   ],
+   "left": 1,
+   "won": true
+  },
+  "script": "[playful] How many footmen does it take... to beat a tank? [teasing] Option A: six. [laughs softly] The tank lives, on sixteen percent. [leaning in] Option B: seven. [excited] Seven swords beat one tank. [curious] So... how many would you send?",
+  "cap": "Devlog #56: how many swords beat a tank? \ud83d\udee1\ufe0f\nMedieval against Modern, run on the game's own simulation. Six Footmen: the Tankette survives on 16%. Seven: they win. How many would you send? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #56  SWORDS VS TANK",
+  "question": [
+   "Your guess?",
+   "Comment below"
+  ],
+  "music": "music.medieval",
+  "story": [
+   "6 FOOTMEN",
+   "7 FOOTMEN"
+  ],
+  "tagline": null
+ },
+ {
+  "kind": "dilemma",
+  "id": "dv57",
+  "num": 57,
+  "date": "01-10",
+  "age": "cosmic",
+  "ageR": "future",
+  "sky": null,
+  "A": [
+   [
+    "star_legionnaire",
+    8
+   ]
+  ],
+  "B": [
+   [
+    "star_legionnaire",
+    9
+   ]
+  ],
+  "E": [
+   [
+    "chrono_titan",
+    1
+   ]
+  ],
+  "wins": {
+   "A": false,
+   "B": true
+  },
+  "file": "dv57-nine-vs-titan",
+  "hook": [
+   "How many",
+   "soldiers beat",
+   "1 titan?"
+  ],
+  "eA": {
+   "badge": "8 LEGIONNAIRES",
+   "short": "8 LEGIONNAIRES",
+   "result": [
+    "Titan lives",
+    "on 5%"
+   ],
+   "left": 0,
+   "won": false
+  },
+  "eB": {
+   "badge": "9 LEGIONNAIRES",
+   "short": "9 LEGIONNAIRES",
+   "result": [
+    "They win",
+    "2 left"
+   ],
+   "left": 2,
+   "won": true
+  },
+  "script": "[playful] How many space soldiers does it take... to beat a Chrono Titan? [teasing] Option A: eight. [laughs softly] The titan survives, on five percent. [leaning in] Option B: nine. [excited] Nine does it. [curious] So... how many would you send?",
+  "cap": "Devlog #57: how many soldiers beat a titan? \ud83c\udf0c\nCosmic against the Future, run on the game's own simulation. Eight Star Legionnaires: the Chrono Titan survives on 5%. Nine: they win with two left. How many would you send? \ud83d\udc47\n\n#gamedev #indiedev #indiegame #devlog #gamedesign",
+  "badge": "DEVLOG #57  COSMIC VS FUTURE",
+  "question": [
+   "Your guess?",
+   "Comment below"
+  ],
+  "music": "music.cosmic",
+  "story": [
+   "8 LEGIONNAIRES",
+   "9 LEGIONNAIRES"
+  ],
+  "tagline": null
+ }
+]

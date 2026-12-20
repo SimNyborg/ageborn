@@ -19,7 +19,8 @@ async function place(s, side, groups, p0) {
 
 /** cfg: { id, age, A: [[card, n]], B: [[card, n]], E: [[card, n]], wins: { A: bool, B: bool } } */
 export function dilemmaShot(cfg) {
-  const Q = `left=${cfg.age}&right=${cfg.age}&scenes=game&seed=3&bg=1f2126&numbers=important&bars=0`;
+  // ageR: the enemy's age when it differs (cross-age "how many?" Reels); sky: a backdrop sky such as winterfall (snow)
+  const Q = `left=${cfg.age}&right=${cfg.ageR ?? cfg.age}&scenes=game&seed=3&bg=1f2126&numbers=important&bars=0${cfg.sky ? `&sky=${cfg.sky}` : ''}`;
   async function take({ open, out }, mode) {
     const dir = `${out}/${mode}`;
     mkdirSync(dir, { recursive: true });
@@ -38,7 +39,7 @@ export function dilemmaShot(cfg) {
     await s.frames(75);
     await s.endClip();
     const wins = cfg.wins[mode];
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 400; i++) {
       const us = await s.units({});
       const alive = (ids) => us.filter((u) => ids.includes(u.id) && u.hpBp > 0);
       const f = alive(foes), h = alive(heroes);
@@ -107,8 +108,9 @@ export function dilemmaEdit(cfg) {
     T.t = endAt + endDur;
     const total = T.t;
     const col = (o) => (o.won ? 'gold' : 'orange');
+    const q = cfg.question ?? ['A or B?', 'Comment below'];
     const [h1, h2, h3] = cfg.hook;
-    T.overlay('badge', 4, a1.at - 4, { text: `DEVLOG #${cfg.num}  DILEMMA`, y: 200, color: '#ffd466', size: 52 });
+    T.overlay('badge', 4, a1.at - 4, { text: cfg.badge ?? `DEVLOG #${cfg.num}  DILEMMA`, y: 200, color: '#ffd466', size: 52 });
     T.overlay('title', 0, a1.at, { y: 470, stagger: 4, lines: [{ text: h1, size: 120, fill: 'white' }, { text: h2, size: 104, fill: 'gold', gap: 6 }, { text: h3, size: 104, fill: 'gold', gap: 2 }] });
     T.overlay('badge', a1.at + 2, b1.at - a1.at - 2, { text: `OPTION A  ${cfg.A.badge}`, y: 300, color: '#ff9a4a', size: 60 });
     T.overlay('flash', aEnd, 8, { peak: 0.6 });
@@ -117,12 +119,12 @@ export function dilemmaEdit(cfg) {
     T.overlay('flash', bEnd, 8, { peak: 0.6 });
     T.overlay('title', bEnd + 2, c1.at - bEnd - 2, { y: 470, burst: true, stagger: 4, lines: [{ text: cfg.B.result[0], size: 120, fill: 'white' }, { text: cfg.B.result[1], size: 150, fill: col(cfg.B), gap: 4 }] });
     T.overlay('badge', c1.at + 2, half - 2, { text: `A  ${cfg.A.short}`, y: 300, color: '#ff9a4a', size: 60 });
-    T.overlay('title', c1.at + 2, half - 2, { y: 470, burst: true, lines: [{ text: `${cfg.A.left} left`, size: 160, fill: col(cfg.A) }] });
+    T.overlay('title', c1.at + 2, half - 2, { y: 470, burst: true, lines: [{ text: cfg.A.leftText ?? `${cfg.A.left} left`, size: 160, fill: col(cfg.A) }] });
     T.overlay('badge', c2.at + 2, half - 2, { text: `B  ${cfg.B.short}`, y: 300, color: '#9fe7ff', size: 60 });
-    T.overlay('title', c2.at + 2, half - 2, { y: 470, burst: true, lines: [{ text: `${cfg.B.left} left`, size: 160, fill: col(cfg.B) }] });
-    T.overlay('title', qAt + 2, endAt - qAt - 2, { y: 470, burst: true, stagger: 4, lines: [{ text: 'A or B?', size: 170, fill: 'gold' }] });
-    T.overlay('title', qAt + F(0.4), endAt - qAt - F(0.4), { y: 760, burst: true, lines: [{ text: 'Comment below', size: 80, fill: 'blue' }] });
-    T.overlay('endcard', endAt, endDur, { tagline: 'Building Ageborn, one dilemma at a time.', cta: 'FOLLOW THE DEVLOG' });
+    T.overlay('title', c2.at + 2, half - 2, { y: 470, burst: true, lines: [{ text: cfg.B.leftText ?? `${cfg.B.left} left`, size: 160, fill: col(cfg.B) }] });
+    T.overlay('title', qAt + 2, endAt - qAt - 2, { y: 470, burst: true, stagger: 4, lines: [{ text: q[0], size: q[0].length > 8 ? 130 : 170, fill: 'gold' }] });
+    T.overlay('title', qAt + F(0.4), endAt - qAt - F(0.4), { y: 760, burst: true, lines: [{ text: q[1], size: 80, fill: 'blue' }] });
+    T.overlay('endcard', endAt, endDur, { tagline: cfg.tagline ?? 'Building Ageborn, one dilemma at a time.', cta: 'FOLLOW THE DEVLOG' });
     T.music(cfg.music, 0, total, { from: 10, gainDb: -4, fadeIn: 1.0, fadeOut: 1.2 });
     T.mix.config = { musicDb: -17, sfxDb: -9, accentDb: -8, sidechainDb: 6, exclude: ['emote_pop', 'xp_tick', 'coin_gain', 'alert_base', 'evolve_ready'] };
     T.accent('region_open', endAt, { gainDb: -8 });

@@ -1,0 +1,4 @@
+// DV41 age showcase (batch 2026-12-20): see lib/showcase.mjs.
+import { showcaseShot } from '../lib/showcase.mjs';
+
+export const record = showcaseShot({"id": "dv41", "ages": [{"age": "stone", "unit": "mammoth_matriarch", "foe": "bonker", "foeN": 3, "w": 440}, {"age": "bronze", "unit": "hydra", "foe": "hoplite", "foeN": 3, "w": 440}, {"age": "medieval", "unit": "lindworm", "foe": "footman", "foeN": 3, "w": 440}, {"age": "gunpowder", "unit": "grand_marshal", "foe": "corsair", "foeN": 3, "w": 440}, {"age": "industrial", "unit": "land_dreadnought", "foe": "riveter", "foeN": 3, "w": 440}, {"age": "modern", "unit": "behemoth_tank", "foe": "trench_raider", "foeN": 3, "w": 440}, {"age": "future", "unit": "chrono_titan", "foe": "photon_knight", "foeN": 3, "w": 440}, {"age": "cosmic", "unit": "star_leviathan", "foe": "star_legionnaire", "foeN": 3, "w": 440}], "sky": "winterfall"});
