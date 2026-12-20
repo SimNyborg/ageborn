@@ -30,10 +30,10 @@ Most are vendor blogs: treat numbers as starting points, not facts.
 ## Decisions
 
 1. **One Reel a day** at a steady time (alternating about 12:30 and 19:50 Copenhagen), not two.
-2. **Four pillars, rotated so no format repeats on consecutive days:**
-   - *Dilemma* (same gold, A or B, one clear winner): 5 Reels.
+2. **Four pillars, rotated (only the last week has two How many? days in a row):**
+   - *Dilemma* (same gold, A or B, one clear winner): 4 Reels.
    - *Twist* (both win, both lose, or a draw): 4 Reels. Tests the DV33 signal.
-   - *How many?* (cross-age: how many X beat one Y; N-1 lose, N win): 8 Reels. New, and made to be guessed and
+   - *How many?* (cross-age: how many X beat one Y; N-1 lose, N win): 9 Reels. New, and made to be guessed and
      shared.
    - *Age showcase* (one role across eight ages, the DV19 shape): 3 Reels.
 3. **Christmas run (22-25 Dec):** four Reels in the game's snowy Winterfall sky, Santa and gift framing, ending with
