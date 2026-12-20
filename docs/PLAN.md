@@ -343,3 +343,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   the only batch Reel where both options win (a twist, no obvious answer) and the shortest (19.7 s narration). DV31
   had 37 % skip and still stalled, so skip alone does not decide it. Open question for the next batch: twist
   dilemmas (no clear loser) vs clear win/lose. Followers 162.
+- 2026-12-20: daily run; batch posts scheduled, no new content. Token OK.
