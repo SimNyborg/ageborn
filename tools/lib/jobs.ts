@@ -3,7 +3,8 @@
  * that plays it with the real sim and returns a compact `MatchSummary`. Jobs cross worker-thread
  * boundaries, so they hold only plain data.
  */
-import type { BotController, CompiledContent, FormatId, MatchConfig, Side } from '../../src/contracts';
+import type { BotController, CompiledContent, FormatId, MatchConfig, Observation, Side } from '../../src/contracts';
+import { cardBook } from '../../src/ai/book';
 import { content as gameContent } from '../../src/content';
 import { LANE_MLU } from '../../src/core';
 import { createSim } from '../../src/sim';
@@ -15,8 +16,11 @@ import { patchedGameContent } from './patch';
 import { sideConfig, type Plan } from './plans';
 import { contentVariant } from '../signatures/variants';
 
-/** A seat: the AI at a tier, or a scripted proxy (`group`: G6's forced rows train that card `n` at a time). */
-export type SeatSpec = { kind: 'bot'; generalId: string; tier: number } | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
+/**
+ * A seat: the AI at a tier (`sigOff`: with its signature drop rules off, G5's ablation), or a scripted proxy (`group`:
+ * G6's forced rows train that card `n` at a time).
+ */
+export type SeatSpec = { kind: 'bot'; generalId: string; tier: number; sigOff?: boolean } | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
 
 export interface MatchJob {
   /** Position in the batch; results come back in this order. */
@@ -56,13 +60,42 @@ export const BALANCED_GENERAL = 'echo';
 
 /** Seat labels: bots are always labeled AI, even in headless tools (A7.1). */
 export function seatLabel(s: SeatSpec): string {
-  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
+  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}${s.sigOff ? ' (signature rules off)' : ''}` : `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
 }
 
 function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const s = job.seats[side];
   if (s.kind === 'proxy') return createProxy(s.proxy, content, side, job.seed, job.format, s.group ?? null);
+  if (s.sigOff === true) {
+    // SIG-AI's "off" (its A/B runs): the book's signature facts cleared, the observation's signature fields stripped
+    const inner = bots.create(sigOffContent(content), { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format });
+    return { snapshotDelayTicks: inner.snapshotDelayTicks, onTick: (o) => inner.onTick(stripSignatures(o)) };
+  }
   return bots.create(content, { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format });
+}
+
+const offContents = new WeakMap<CompiledContent, CompiledContent>();
+
+/**
+ * The content an AI with its signature rules off reads: a copy of `content` (the AI caches its card book per content
+ * object) whose book has no signature facts, no formation table and `sigActive` false, so every drop-1 rule of the
+ * AI sleeps as on the live content (SIG-AI's "off"). The sim plays `content` itself.
+ */
+export function sigOffContent(content: CompiledContent): CompiledContent {
+  const hit = offContents.get(content);
+  if (hit) return hit;
+  const c = Object.freeze({ ...content });
+  const book = cardBook(c) as unknown as { sigActive: boolean; links: unknown; units: Record<string, { sig: unknown }> };
+  book.sigActive = false;
+  book.links = null;
+  for (const u of Object.values(book.units)) u.sig = null;
+  offContents.set(content, c);
+  return c;
+}
+
+/** An observation without its signature fields (a unit's charge, formation and shell). */
+export function stripSignatures(o: Observation): Observation {
+  return { ...o, units: o.units.map(({ charging: _c, formation: _f, testudo: _t, ...u }) => u) };
 }
 
 /**
