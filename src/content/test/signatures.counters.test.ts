@@ -1,7 +1,8 @@
 /**
  * The counter matrix of signature drop 1 (DESIGN B4, A18.17.13; CONTENT C5): `generated/counters.sig1.json`, written
  * by `npx tsx tools/counters.ts --signatures 1` from `contentFor({ signatures: 1 })`, names its drop in its input
- * hash and covers every collectable card of the drop, the held-back Legion included.
+ * hash and covers every collectable card of the drop, the held-back Legion included. Its duels count a summoner's
+ * summons with their side from their spawn (`tools/counterDuel.ts`, the lead's decision of 2026-12-21).
  *
  * Staleness is not a test failure here, unlike the live matrix (`counters.test.ts`): the drop's matrix serves the
  * tools and the gates, and it lags on purpose while the sim's drop-1 kinds land with `SIM_VERSION` unchanged. It is
@@ -37,6 +38,22 @@ describe('generated/counters.sig1.json (A18.17.13)', () => {
     for (const a of file.units) {
       expect(M(a, a), a).toBe(BP / 2);
       for (const b of file.units) expect(M(a, b) + M(b, a), `${a}/${b}`).toBe(BP);
+    }
+  });
+
+  it('rates the counters renamed for G2 as answers (≥ 60; the lead\'s readings of 2026-12-21, CONTENT job 3)', () => {
+    // Siege range inside 150 lu and cheaper cards that lose to a Legendary or an Epic gave way to cards that win
+    const renamed: [string, string][] = [
+      ['war_chariot', 'war_elephant'],
+      ['ursa_paladin', 'squire_pair'],
+      ['war_elephant', 'wooden_horse'],
+      ['javelineer', 'rhodian_slingers'],
+      ['cave_bear', 'hunting_wolves'],
+      ['belly_bowman', 'bronze_colossus'],
+    ];
+    for (const [x, card] of renamed) {
+      expect(drop1.units[card]?.signature?.counters, card).toContain(x);
+      expect(file.matrixBp[x]?.[card], `${x} vs ${card}`).toBeGreaterThanOrEqual(6000);
     }
   });
 
