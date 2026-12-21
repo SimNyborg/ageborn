@@ -162,6 +162,9 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Later tools: `bin/cards8.mjs` (a card detail reached from the Card Album), `flow7.mjs` jobs `win`, `bubble` and
     `ladderwin`, `batchG.sh` (the Ladder Victory and a second live run as the control), `scores/scoresd.py` (wave D's
     scores, `scenes.json` the scenes').
+  - Cleaned at 14:30 (the scratch was at 3.1 GB): the killed ui-budget run, the boarded JPEG frames of every capture (the
+    lossless PNG frames kept) and the raw gallery screenshots (their facts, the 844 x 390 pairs and the crops kept).
+    `S/review` now 1.8 GB.
   - Lessons: one chain at a time (a second chain with the same lock tag ran inside my own quiet batch); `serve.sh` keys
     its PID files by build name, so two scripts serving the same build stop each other's servers; the gallery's
     Result screens never draw the battle-behind variant, and its fixture saves never show the Medieval card names, so
@@ -2600,8 +2603,10 @@ finite animation running; the result moments and VS cards loop, so 10-17 are sho
 root and the facts of every visible text element: its face, box, text box, lines, own overflow (sideways or below),
 ellipsis, the part of its text a clipping parent cuts, the HUD's condense. `bin/fitdiff.py` matches the elements of a
 screen by path and text and lists what the after build has that live has not; `bin/widths.py` compares the matched
-strings' widths. Pairs: `S/review/j7/boards/scr/pairs/<vp>/<screen>.png`, contact boards `boards/scr/<vp>_mid_<n>.png`;
-diffs `metrics/fit-<vp>.txt`; flagged regions `boards/crops/`. 0 page errors, 0 failed screens.
+strings' widths. Pairs at 844 x 390: `S/review/j7/boards/scr/pairs/844x390/<screen>.png`, contact boards
+`boards/scr/844x390_mid_<n>.png`; the facts of all three sizes `runs/scr/<build>/<vp>/mid/facts.json`, diffs
+`metrics/fit-<vp>.txt`, flagged regions `boards/crops/` (the raw screenshots were deleted at 14:30 UTC to keep the
+scratch under 2 GB, after every flagged case had been read on them). 0 page errors, 0 failed screens.
 
 | | 844 x 390 | 844 x 340 | 1280 x 720 |
 |---|---|---|---|
