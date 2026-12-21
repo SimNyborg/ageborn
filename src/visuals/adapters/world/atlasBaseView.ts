@@ -58,7 +58,8 @@
  * keeps only its 1x copy). The collapse cuts its pieces from the sheet drawn, along the 1x sheet's outline (which
  * keeps its decoded copy: an HD sheet's is released once it is on the GPU). Lite (Graphics Auto's drop) draws the 1x
  * sheet at once and lets go of the HD holds (after an evolve, a skin's bloom or the collapse that draws from them),
- * and no new hold starts while it lasts.
+ * and no new hold starts while it lasts. A base that goes before its side left the opening age lets its HD sheet
+ * linger (`WORLD_HD_LINGER_MS`), so a Restart's new base takes it back without loading it in the countdown.
  *
  * Reduce motion (`setMotion`): no shake, no flying shards and no squash bounces (fades instead).
  * Lite: fewer shards, bands and particles. All of it is cosmetic; the sim owns every timing.
@@ -1979,8 +1980,10 @@ export class AtlasBaseView implements BaseView {
     this.chunks = [];
     this.slots = [];
     this.root.destroy({ children: true });
-    // the HD sheets it held go once nothing draws them (after its sprites, which drew them)
-    for (const l of [this.hd, this.nextHd, ...this.retiredHd]) l?.release();
+    // the HD sheets it held go once nothing draws them (after its sprites, which drew them); when the battle ends before
+    // this side left its opening age, that age's lingers a moment for a Restart's new base (`WORLD_HD_LINGER_MS`)
+    this.hd?.release(this.age === this.o.age);
+    for (const l of [this.nextHd, ...this.retiredHd]) l?.release();
     this.hd = null;
     this.nextHd = null;
     this.retiredHd = [];
