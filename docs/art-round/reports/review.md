@@ -3071,3 +3071,87 @@ unchanged layouts.
 Nits:
 1. The gallery has no `card-<id>` variant for turrets, so a card detail's check has to go through the album
    (`cards8.mjs`); a `card('net_caster')` line in `src/dev/screens/page.tsx` would let the screen gallery cover it.
+
+### 5. FACES' Medieval pilot (fd7db00 on `faces`)
+
+Under review: branch `faces` fd7db00 (main-ipy06f d91bc16 merged in) against ec1f521, whose Medieval art is live's.
+Evidence: FACES' boards and captures in `S/faces/` (`boards/pilot_board.png`, `pilot_zoom.png`, the portraits; the
+battle pairs `evidence/faces_med_*` on three seeds, phone and desktop; the Army screen `evidence/cards_medieval_*`),
+`S/faces/pilot_checks.md`, `pilot_parity.txt`, FACES' report sections 3-4; my own checks in `S/review/j7/faces/`.
+
+#### What I checked myself
+
+- **Clips and timing** (every human Medieval card's 1x, HD and extras JSON, 56 sheets, ec1f521 against fd7db00):
+  `animations` identical on all 56 (the same clips, frame names and sequences); `meta` identical but on the two stocky
+  sheets: the Flailman's `widthLu` 48.0 -> 49.2 and its death effects' scales 0.600 -> 0.615 and 0.775 -> 0.784, the
+  Kennel Master's 40.7 -> 41.5 and 0.509 -> 0.519, 0.713 -> 0.720. That is FACES' report to the digit.
+- **Bytes**: the 17 cards' and two skins' sheets 16.30 -> 16.12 MB (-1.1 %); the largest growth the Warhammer
+  Sergeant's HD sheet (+7.5 %), the largest fall the Siege Belfry's HD (-14 %). FACES' pixel counts (0.986-1.014 of the
+  shipped), team fill (at least 18.1 %) and colour rule hold by their table.
+- **The two skins**: Tin Can and Greenwood Archer carry their base cards' new heads (the Footman's moustache and small
+  eye, the Longbowman's goatee and lid), with clarity parity IoU 0.964 and 0.991 (`faces/skins_idle.png`).
+- **The card portraits** of the Herald, the Alchemist, the Pikeman, the Crossbowman and the Longbowman before and after
+  (`faces/portraits_women.png`).
+
+#### The look, at x4, card scale and game scale
+
+- **Every card reads apart, and the faces stay in A11's style.** At x4 (`pilot_zoom.png`) the kit gives each role its
+  own person, as the look notes always described them: the Friar's shut happy arcs, the Pikeman's grey beard and
+  downward look, the Flailman's black beard and grin, the Sergeant's walrus moustache and scar, the Squire's freckles,
+  the Greatsword Knight's handlebar. The same chunky shapes, outline and cel light as the bodies; nothing uncanny. At
+  card scale on the Army screen (cards about 50 px wide) the faces read apart through the beards, the hair's value and
+  the eye shapes; the beardless and hooded ones (the Squire Pair, the Herald, the Brigand, the Crossbowman in his coif)
+  less so. At game scale they come down to beard and hair masses and the eye's white, which the kit now keeps.
+- **T-R2 at card size: answered for the deck as a set**, not for every pair. "Every human has the same face" is no
+  longer true on any card; telling the three young or hooded faces apart still takes the card detail.
+- **The narrowed squints** (the Longbowman 0.42, the Pikeman 0.46, the Yeoman 0.36): with the white kept, they read as
+  aiming and weathered at card scale, not sleepy or angry. Keep them, but see S2-1.
+- **The stocky build**: the torso box follows the girth by up to 1.3 lu, about 2 px at game scale, so a stocky body
+  stands a hair further off in melee; the death puffs 1-2 % bigger. Neither shows in play. Accept.
+- **The two women**: the Herald (snub nose, pointed jaw, a lash, the bun under the beret) and the Alchemist (grey hair
+  in a bun, goggles, a hooked nose, no beard) are drawn with the men's proportions and no glamour, as section 3.7
+  asks. But neither reads as a woman at card or game scale: the Herald's bun hides behind the beret and the lash is a
+  pixel or two; the Alchemist reads as an old alchemist with grey hair. If the owner wants women to be seen, each needs
+  one cue that survives at 20-30 px (the bun or a braid out from under the beret; the Alchemist's knot as its own
+  shape), still without glamour (nit 1).
+
+#### A pattern to break before the roll-out: lids follow complexion
+
+FACES' plan table (section 3.3) pairs the heavy lids with the darker complexions. Every eye with a lid of 0.36 or more
+sits on a warm, tan, olive or brown face (the Crossbowman 0.50 brown, the Pikeman 0.46 tan, the Longbowman 0.42 warm,
+the Yeoman 0.36 tan, the Flailman 0.36 olive, the Herald 0.36 olive), while no fair, rosy or porcelain face has a lid
+over 0.30, and all three porcelain faces (the Squire, the Alchemist, the Belfry's young archer) have wide open eyes.
+Each choice is reasonable alone (an archer squints, an elder's lids are heavy); together, across a deck, they say
+"darker skin, narrower eyes", a stereotype a player can notice even if no one meant it. The faces are small in battle,
+but the card detail and the Army screen show them big enough.
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+- 1 Specific, not average: yes. The pilot removes the one-face-for-everyone convergence (X-1, the audit's T-R2); the
+  faces come from each card's look notes.
+- 2 Seen in its set at game scale: yes. The 17 cards side by side at card and game scale, three battles on both
+  viewports, the Army screen.
+- 3 No residue: yes.
+- 4 One measured look: yes. The head kit keeps the face kit's joints, outline and cel light; the hats fit.
+- 5 Detail with a purpose: yes. The detail is in the face, where the eye goes, and reduces to masses at game scale.
+- 6 Things work: yes. Eyes keep their white at 20-30 px, pupils no longer hide under brims, the expressions (grit,
+  KO, the smile) still play.
+- 7-9: not touched. 10 Names and flavour: the plan's names and strings are unchanged ("its" for the two women).
+- 11-12: not touched.
+
+#### Verdict, item 5
+
+**The roll-out to the other ages can go ahead**, with one change first and two for the kit:
+- **S2-1 (FACES, before the pilot merges and before the next age renders): decouple lids from complexion.** Re-deal the
+  Medieval complexions (or lids) so heavy lids and squints fall on light and dark faces alike, and give at least one
+  dark face the wide or round eyes; add a column to each age's plan table that lists lid by complexion, and check it
+  before render. Complexion is per-card data, so the fix is a re-render, not a kit change.
+- **S2-2 (FACES, the roll-out's rule):** for every age, before render, a card-scale board of the deck's faces side by
+  side (the Army screen's size), not only x4 heads: T-R2 has to be answered where players see cards.
+
+Nits:
+1. The two women: one silhouette cue each that survives at card and game scale (above), if the owner wants them seen.
+2. The beardless young faces (the Squire Pair, the Belfry's archer) and the hooded ones are the hardest to tell apart
+   at card size; when an age has several, vary their hair value or headgear colour, not only the eyes.
+
+Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2 S2, 2 nits.
