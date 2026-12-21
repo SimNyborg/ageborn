@@ -63,20 +63,27 @@ export interface ToolReport {
 /** The gates' order and names, for the summary table. */
 export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'G1', name: 'Per-card rows', target: 'win-rate delta within ±6 at smoke (±3 at release), one-age window, tier V Balanced, L7' },
-  { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes' },
+  { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6\'s cut)' },
   { id: 'G3', name: 'Two answers', target: 'two same-age answers ≥ 55, one costing no more' },
   { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
   { id: 'SIG', name: 'Signatures per age', target: 'one per card, distinct, ≥ 20 families per age' },
   { id: 'G5', name: 'Exploit proxies', target: 'A18.17.14 G5 ceilings vs tier VII, Short and Standard' },
   { id: 'LEG', name: 'The Legion\'s duels', target: 'item 45 5.6: vs Ranged ≥ 65, Heavy vs it ≥ 65, Hoplite vs it 40-60' },
-  { id: 'G6', name: 'Formations', target: '+2 to +8 points per formation; breakers cut ≥ 5' },
+  { id: 'G6', name: 'Formations', target: '+2 to +8 points per card (a forced row in threes where the bots never link); a breaker takes the value to ≤ 0 or cuts ≥ 5' },
   { id: 'G7', name: 'Unchanged rows', target: 'A18.12 and A2.14 rows on drop content' },
   { id: 'G8', name: 'Item 13', target: 'mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported' },
-  { id: 'G9', name: 'Performance', target: 'Full War bench within +15% (budget 850 ms); stress battle (SIG-VIEW)' },
+  { id: 'G9', name: 'Performance', target: 'Full War bench per unit-tick within +15% (raw ratio reported; budget 850 ms); stress battle (SIG-VIEW)' },
   { id: 'G10', name: 'Readability', target: 'captures of every tell (SIG-VIEW) and the owner\'s video check' },
   { id: 'RAID', name: 'New-player raid report', target: 'share of matches where raids dealt > 30% of the loser\'s base damage (reported)' },
   { id: 'AI', name: 'AI rows (strength)', target: 'the AI track\'s rows on drop content (reported)' },
 ];
+
+/** A G2 row's value: the matrix, then the scenario or, for a breaker of Cover or the testudo, G6's cut (the equal-gold share reported). */
+function g2Value(r: G2Row): string {
+  const m = `matrix ${pct(r.matrixBp)}`;
+  if (r.breaker) return `${m}; G6's cut: value ${r.breaker.breaker.value.toFixed(1)} against ${r.breaker.neutral.value.toFixed(1)}${r.scenario ? `; equal gold ${r.scenario.shown}` : ''}`;
+  return r.scenario ? `${m}; scenario ${r.scenario.kind}: ${r.scenario.shown}` : m;
+}
 
 /** Every tool report under `dir` (any depth), newest first. */
 export function readReports(dir: string): ToolReport[] {
@@ -196,7 +203,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const fail2 = g2.filter((r) => r.verdict === 'fail');
   add({ gate: 'G2', row: 'Named counters (all pairs)', target: `≥ ${pct(G2_MIN_BP)} in the matrix, or the scenario passes`, value: `${judged2.length - fail2.length} of ${judged2.length} pass, ${g2.length - judged2.length} not judged${stale}`, verdict: fail2.length === 0 ? 'pass' : 'fail', summary: true });
   for (const r of g2.filter((x) => x.verdict !== 'pass')) {
-    add({ gate: 'G2', row: `${r.counter} vs ${r.card} (${r.family})`, target: `≥ ${pct(G2_MIN_BP)}`, value: `matrix ${pct(r.matrixBp)}${r.scenario ? `; scenario ${r.scenario.kind}: ${r.scenario.shown}` : ''}`, verdict: r.verdict, note: r.note });
+    add({ gate: 'G2', row: `${r.counter} vs ${r.card} (${r.family})`, target: `≥ ${pct(G2_MIN_BP)}`, value: g2Value(r), verdict: r.verdict, note: r.note });
   }
   const g3 = g3Rows(o.content, ages);
   const fail3 = g3.filter((r) => r.verdict === 'fail');
@@ -335,7 +342,7 @@ export function gatesSections(r: Report<GatesData>): string[] {
     '',
     markdownTable(
       ['Card', 'Family', 'Counter', 'Matrix', 'Scenario', 'Verdict', 'Note'],
-      d.g2.map((x) => [x.card, x.family, x.counter, pct(x.matrixBp), x.scenario ? `${x.scenario.kind}: ${x.scenario.shown}` : '-', x.verdict.toUpperCase(), x.note]),
+      d.g2.map((x) => [x.card, x.family, x.counter, pct(x.matrixBp), x.breaker ? `G6's cut: value ${x.breaker.breaker.value.toFixed(1)}${x.scenario ? `; equal gold ${x.scenario.shown}` : ''}` : x.scenario ? `${x.scenario.kind}: ${x.scenario.shown}` : '-', x.verdict.toUpperCase(), x.note]),
     ),
     '',
     '## G3 answers',

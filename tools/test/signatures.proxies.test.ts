@@ -131,6 +131,41 @@ describe('the G5 proxies play what they say (drop 1)', () => {
     expect(pairs).toBeGreaterThan(0);
   }, 60_000);
 
+  it('a seat with a train group (G6\'s forced rows) trains that card three at a time', () => {
+    const plan = STRATEGIES.balanced.plan(drop1);
+    const card = 'tuskback';
+    const sim = createSim({
+      seed: 3,
+      format: 'w1.stone',
+      content: drop1,
+      sides: [sideConfig(drop1, plan, { level: 7, label: 'forced', isBot: false }), sideConfig(drop1, plan, { level: 7, label: 'balanced', isBot: false })],
+    });
+    const m = new HeadlessMatch(sim, [
+      { side: 0, controller: createProxy('balanced', drop1, 0, 3, 'w1.stone', { card, n: 3 }) },
+      { side: 1, controller: createProxy('balanced', drop1, 1, 3, 'w1.stone') },
+    ]);
+    m.run({ maxTicks: 300 * 20 });
+    const slot = (plan.stone as Loadout).units.indexOf(card);
+    const trained = m.commands.filter((c) => c.side === 0 && c.t === 'train').map((c) => (c.t === 'train' ? c.slot : -1));
+    // every run of the card's slot is a whole group of three (the last one may still be filling)
+    let i = 0;
+    const lengths: number[] = [];
+    while (i < trained.length) {
+      if (trained[i] !== slot) {
+        i += 1;
+        continue;
+      }
+      let n = 0;
+      while (i < trained.length && trained[i] === slot) {
+        n += 1;
+        i += 1;
+      }
+      lengths.push(n);
+    }
+    expect(trained.filter((s) => s === slot).length).toBeGreaterThanOrEqual(3);
+    expect(lengths.slice(0, -1).every((n) => n % 3 === 0)).toBe(true);
+  }, 60_000);
+
   it('the cover ball and the Legion screen hold at the 800 flag', () => {
     expect(play(drop1, 'cover_ball', 'w1.stone', 60).cmds.find((c) => c.t === 'stance')).toMatchObject({ mode: 'hold', holdP: 800 });
     expect(play(drop1, 'legion_screen', 'w1.bronze', 60).cmds.find((c) => c.t === 'stance')).toMatchObject({ mode: 'hold', holdP: 800 });

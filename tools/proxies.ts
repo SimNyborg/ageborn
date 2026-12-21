@@ -804,6 +804,20 @@ export function isProxyId(s: string): s is ProxyId {
 }
 
 /** A scripted player following one strategy. Deterministic for (strategy, side, seed). */
+/**
+ * G6's forced rows (A18.17.14, 2026-12-21): the seat trains `card` `n` at a time, so its members link where the bots
+ * never field them together. A group is due after {@link GROUP_EVERY} other trains and is saved for like a picked
+ * card (no research while it is due or under way), so a dear card still comes in threes. A job's proxy seat carries
+ * it (`SeatSpec.group`); no strategy sets it.
+ */
+export interface TrainGroup {
+  card: CardId;
+  n: number;
+}
+
+/** Other trains between two groups of a forced row's card. */
+export const GROUP_EVERY = 4;
+
 export class ScriptedPlayer implements BotController {
   readonly snapshotDelayTicks = PROXY_DELAY_TICKS;
   private readonly rng: Sfc32State;
@@ -845,6 +859,10 @@ export class ScriptedPlayer implements BotController {
   private savedSlot: number | null = null;
   /** The age whose tray `pairSlot` and `savedSlot` point into. */
   private trayAge = -1;
+  /** `group`: the tray slot of the group in progress, how many of it are still to train, and the other trains since. */
+  private groupSlot: number | null = null;
+  private groupLeft = 0;
+  private sinceGroup = 0;
 
   constructor(
     readonly strategy: Strategy,
@@ -852,6 +870,7 @@ export class ScriptedPlayer implements BotController {
     private readonly side: Side,
     seed: number,
     format: FormatId,
+    private readonly group: TrainGroup | null = null,
   ) {
     this.rng = seedSfc32(`proxy:${strategy.id}:${seed}:${side}`);
     // Wait out the Ascension (or a turret build) plus the observation delay before acting on it again.
@@ -943,14 +962,18 @@ export class ScriptedPlayer implements BotController {
     if (me.ageIndex !== this.trayAge) {
       this.pairSlot = null;
       this.savedSlot = null;
+      this.groupSlot = null;
+      this.groupLeft = 0;
       this.trayAge = me.ageIndex;
     }
     if (threat) this.savedSlot = null;
     const wantIncome = me.treasury < st.income;
     const income = wantIncome ? nextIncomePick(this.content, me.research) : null;
     const listed = !wantIncome || !st.incomeFirst ? this.nextListed(me.research, obs.tick) : null;
-    // `savePick`: no research while saving for a picked unit (the gold is committed to it).
-    const committed = st.savePick === true && this.savedSlot !== null;
+    // `savePick`: no research while saving for a picked unit (the gold is committed to it); nor while a forced
+    // row's group is due or under way.
+    const groupPending = this.group !== null && (this.groupLeft > 0 || this.sinceGroup >= GROUP_EVERY) && me.tray.includes(this.group.card);
+    const committed = (st.savePick === true && this.savedSlot !== null) || groupPending;
     const pick = committed ? null : (income ?? listed);
     if (pick) {
       const cost = researchCost(this.content, pick);
@@ -1045,7 +1068,11 @@ export class ScriptedPlayer implements BotController {
       // `pairs`: the second of a pair first (A18.17.5: two linked members form a formation); then a saved pick.
       const pair = st.pairs === true && this.pairSlot !== null && me.tray[this.pairSlot] ? this.pairSlot : null;
       const saved = this.savedSlot !== null && me.tray[this.savedSlot] ? this.savedSlot : null;
-      const slot = pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
+      // `group` (G6's forced rows): the rest of a group first, then a due group, each waiting for its gold.
+      const grouped = this.groupLeft > 0 && this.groupSlot !== null && me.tray[this.groupSlot] === this.group?.card ? this.groupSlot : null;
+      const dueAt = this.group !== null && grouped === null && this.sinceGroup >= GROUP_EVERY ? me.tray.indexOf(this.group.card) : -1;
+      const due = dueAt >= 0 ? dueAt : null;
+      const slot = grouped ?? due ?? pair ?? saved ?? this.pickTrain(me.tray, gold, foes, threat);
       if (slot === null) break;
       const card = me.tray[slot] as CardId;
       const cost = this.content.units[card]?.cost ?? Number.POSITIVE_INFINITY;
@@ -1057,6 +1084,13 @@ export class ScriptedPlayer implements BotController {
       gold -= cost;
       queued += 1;
       if (slot === this.savedSlot) this.savedSlot = null;
+      if (this.group !== null && card === this.group.card) {
+        if (grouped === null) {
+          this.groupSlot = slot;
+          this.groupLeft = this.group.n - 1;
+        } else this.groupLeft -= 1;
+        this.sinceGroup = 0;
+      } else this.sinceGroup += 1;
       if (st.pairs === true) this.pairSlot = pair === null && this.content.units[card]?.formation !== undefined ? slot : null;
       const group = this.content.units[card]?.group;
       if (group === 'heavy' || group === 'legendary') this.heavyTrained += 1;
@@ -1443,8 +1477,8 @@ export class ScriptedPlayer implements BotController {
 }
 
 /** A proxy controller for a side. */
-export function createProxy(id: ProxyId, content: CompiledContent, side: Side, seed: number, format: FormatId): ScriptedPlayer {
-  return new ScriptedPlayer(STRATEGIES[id], content, side, seed, format);
+export function createProxy(id: ProxyId, content: CompiledContent, side: Side, seed: number, format: FormatId, group: TrainGroup | null = null): ScriptedPlayer {
+  return new ScriptedPlayer(STRATEGIES[id], content, side, seed, format, group);
 }
 
 /**

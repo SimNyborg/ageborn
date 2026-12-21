@@ -108,7 +108,7 @@ Commands:
                   and off on paired seeds (a baseline member plays its swap-out row), and each named breaker's
                   lane scenario (cuts the formation's value by >= 5 points)
                   --signatures n (required) --mode smoke|full --pairs N (seeds per card) --formations a,b --ages a,b
-                  --tier 5 --level 7 --seed 1 --no-breakers --breaker-seeds N
+                  --tier 5 --level 7 --seed 1 --no-breakers --breaker-seeds N --no-forced (no forced rows in threes)
   sigrows         the new-player raid report (A18.17.12: Short Wars vs tiers II-IV, War Path Stone and Bronze
                   levels) and G8's Heavy share of winning armies (tier VII mirror)
                   --signatures n (required) --mode smoke|full --tiers 2,3,4 --regions stone,bronze --short-seeds N
@@ -142,7 +142,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
   gates: ['signatures', 'scenarios', 'seeds', 'from'],
-  formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'patch'],
+  formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
@@ -413,6 +413,7 @@ export async function main(argv: readonly string[]): Promise<number> {
           seed: int(a, 'seed', d.seed),
           breakers: bool(a, 'breakers', true),
           breakerSeeds: int(a, 'breaker-seeds', d.breakerSeeds),
+          forced: bool(a, 'forced', d.forced),
           workers,
           onProgress: progressPrinter('formations'),
         },

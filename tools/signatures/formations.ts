@@ -11,12 +11,16 @@
  *   its A2.14 test plan against the baseline; a member in the baseline (the starter Heavies, the Reach Rares, the
  *   Footman) plays the baseline against the baseline with the card swapped for the first same-group card of its age
  *   that lacks the role (its swap-out row).
+ * - **Forced rows.** A row whose on and off matches all end identically (the bots never link the card's members) is
+ *   played again with the subject the scripted Balanced proxy training the card in threes (`forcedJobs`); the
+ *   forced row judges and the bots' row is reported (A18.17.14, 2026-12-21).
  * - **Named breakers (scenarios).** Each formation fights a neutral opponent and each of its named breakers present in
  *   the age (A18.17.5's counter column, chosen by fields: arcs, Shatter and call-ins against a Shield Wall; leapers,
  *   shovers and arcs against a Phalanx; braced troops and slows against a Wedge; ricochet and splash, cleave and dazes
  *   against a Pack; siege bolts, melee and slows against the testudo) in a lane scenario (equal gold, L1), with the
  *   formation on and off. The formation's value against an opponent is its score on minus off (points); a breaker
- *   passes when it cuts that value by at least 5 points from the neutral opponent's.
+ *   passes when it takes that value to ≤ 0, or cuts it by at least 5 points from the neutral opponent's (A18.17.14,
+ *   2026-12-21: a breaker cannot cut more than the formation is worth).
  */
 import type { AgeId, CardId, CompiledContent, FormationKind, FormationRole, Loadout, UnitDef } from '../../src/contracts';
 import { BALANCED_GENERAL, playedResults, type JobResult, type MatchJob } from '../lib/jobs';
@@ -25,9 +29,8 @@ import { runJobs } from '../lib/runner';
 import { meanDiff, type Estimate } from '../lib/stats';
 import { isLongRange } from '../proxies';
 import { crashCheck, fmtEstimate, fmtNum, infoCheck, markdownTable, rangeCheck, requireSamples, startReport, type Check, type Report } from '../report';
-import { hasCover, isLeaper, isShatter, isShover, isSiegeRange, isTestudo, summonOf } from './roles';
+import { hasCover, isCallIn, isLeaper, isShatter, isShover, isSiegeRange, isSlow, isTestudo, signatureAges, summonOf } from './roles';
 import { runLane, SCENARIO_SEEDS, type LaneGroup, type LaneSetup } from './scenarios';
-import { signatureAges } from './static';
 import { contentVariant } from './variants';
 
 export type FormationsMode = 'smoke' | 'full';
@@ -54,12 +57,17 @@ export interface FormationsOptions {
   workers: number;
   breakers: boolean;
   breakerSeeds: number;
+  /** Play a forced row (the card trained in threes) for every row the bots never exercise (A18.17.14, 2026-12-21). */
+  forced: boolean;
   onProgress?: (done: number, total: number) => void;
 }
 
 export function formationsDefaults(mode: FormationsMode): Omit<FormationsOptions, 'workers' | 'onProgress'> {
-  return { mode, pairsPerCard: mode === 'full' ? 1000 : 100, kinds: null, ages: null, tier: 5, level: 7, seed: 1, breakers: true, breakerSeeds: SCENARIO_SEEDS };
+  return { mode, pairsPerCard: mode === 'full' ? 1000 : 100, kinds: null, ages: null, tier: 5, level: 7, seed: 1, breakers: true, breakerSeeds: SCENARIO_SEEDS, forced: true };
 }
+
+/** A forced row's group: the card trained this many at a time. */
+export const FORCED_GROUP = 3;
 
 /** The formations a content switches on (its `links` entries), and the testudo when a card has it. */
 export function activeFormations(content: CompiledContent): FormationKind[] {
@@ -133,6 +141,44 @@ export function formationJobs(content: CompiledContent, o: FormationsOptions, te
   return jobs;
 }
 
+const forcedTagOf = (t: MemberTest, on: boolean): string => `g6.${t.kind}.${t.card}.forced.${on ? 'on' : 'off'}`;
+
+/**
+ * G6's forced rows (A18.17.14, 2026-12-21): where the bots never link a card's members, the row's subject is the
+ * scripted Balanced proxy training the card in threes ({@link FORCED_GROUP}, `SeatSpec.group`) against tier V on
+ * the same plans and seeds, formation on and off.
+ */
+export function forcedJobs(o: FormationsOptions, tests: readonly MemberTest[]): MatchJob[] {
+  const jobs: MatchJob[] = [];
+  const bot: MatchJob['seats'][number] = { kind: 'bot', generalId: BALANCED_GENERAL, tier: o.tier };
+  for (const t of tests) {
+    const forced: MatchJob['seats'][number] = { kind: 'proxy', proxy: 'balanced', group: { card: t.card, n: FORCED_GROUP } };
+    const format = `w1.${t.age}`;
+    for (let k = 0; k < o.pairsPerCard; k += 1) {
+      const seed = o.seed + k;
+      for (const on of [true, false]) {
+        const variant = on ? {} : { variant: offVariant(t.kind) };
+        jobs.push({ id: jobs.length, tag: forcedTagOf(t, on), seed, format, level: o.level, plans: [t.plans[0], t.plans[1]], seats: [forced, bot], subject: 0, ...variant });
+        jobs.push({ id: jobs.length, tag: forcedTagOf(t, on), seed, format, level: o.level, plans: [t.plans[1], t.plans[0]], seats: [bot, forced], subject: 1, ...variant });
+      }
+    }
+  }
+  return jobs;
+}
+
+/**
+ * Whether the formation changed any match of a row: a job on and its paired job off (same seed and subject) ended
+ * in different states. False when the bots never linked the card's members (on and off identical in every seed).
+ */
+export function exercised(on: readonly JobResult[], off: readonly JobResult[]): boolean {
+  const key = (r: JobResult): string => `${r.summary.seed}:${r.subject ?? '-'}`;
+  const offHash = new Map(off.map((r) => [key(r), r.summary.hash]));
+  return on.some((r) => {
+    const h = offHash.get(key(r));
+    return h !== undefined && h !== r.summary.hash;
+  });
+}
+
 /** Per seed, the mean score of the row's subject over its matches of that seed. */
 function seedScores(rs: readonly JobResult[]): Map<number, number> {
   const by = new Map<number, number[]>();
@@ -177,15 +223,15 @@ export interface BreakerScenario {
   gold: number;
   neutral: UnitDef;
   breakers: { what: string; card: UnitDef }[];
+  /** The variant that switches the protection off (default: the formation's {@link offVariant}). */
+  off?: string;
 }
 
 const first = (us: readonly UnitDef[], f: (u: UnitDef) => boolean): UnitDef | undefined => us.filter((u) => u.rarity !== 'legendary').find(f);
-const slows = (u: UnitDef): boolean => u.attacks.some((a) => (a.onHit ?? []).some((s) => s.kind === 'slow')) || u.abilities.some((a) => a.kind === 'aura' && a.foe === true && a.status.kind === 'slow');
 const bounces = (u: UnitDef): boolean => u.attacks.some((a) => a.chain !== undefined || (a.splashRadius ?? 0) > 0);
 const cleaves = (u: UnitDef): boolean => u.attacks.some((a) => a.cleave !== undefined);
 const dazes = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'timeStop');
 const braced = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'brace');
-const callsIn = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'callStrike');
 const commonOf = (us: readonly UnitDef[], group: UnitDef['group']): UnitDef | undefined => us.find((u) => u.group === group && u.rarity === 'common' && !hasCover(u) && !u.abilities.some((a) => a.kind === 'raider'));
 
 /**
@@ -196,36 +242,57 @@ function held(side: 0 | 1, flag: number): Pick<BreakerScenario, 'escort' | 'oppE
   return { escort: [], oppEscort: [], oppP: side === 1 ? 520 : flag, hold: [null, flag], seconds: 60 };
 }
 
+const groupCost = (content: CompiledContent, gs: readonly LaneGroup[]): number => gs.reduce((a, g) => a + g.count * (content.units[g.card]?.cost ?? 0), 0);
+
+/**
+ * G2's cover set-up around a Cover card: three of it with three of the age's straight Ranged Common 40 lu behind,
+ * both sides on Charge behind a screen of three Infantry Commons; the neutral opponent is that straight shooter.
+ * Held at a flag, the wall's shooters stand out of range and the wall's bonus never shows (SIM M2: on and off read
+ * the same 14.2% against straight shooters, 2026-12-15).
+ */
+function wallScenario(content: CompiledContent, kind: FormationKind, age: AgeId, cover: UnitDef, off?: string): BreakerScenario | null {
+  const us = unitsOfAge(content, age);
+  const shooter = commonOf(us, 'ranged');
+  const infantry = commonOf(us, 'infantry');
+  if (!shooter || !infantry) return null;
+  const formation = [{ card: cover.id, count: 3, p: 500 }, { card: shooter.id, count: 3, p: 460 }];
+  return {
+    kind,
+    age,
+    formation,
+    side: 1,
+    escort: [{ card: infantry.id, count: 3, p: 540 }],
+    oppEscort: [{ card: infantry.id, count: 3, p: 560 }],
+    oppP: 500,
+    hold: [null, null],
+    seconds: 90,
+    gold: groupCost(content, formation),
+    neutral: shooter,
+    breakers: [],
+    ...(off ? { off } : {}),
+  };
+}
+
+/** The testudo's set-up: one Legion card attacks; the opponent holds at 460; the neutral one is the Ranged Common. */
+function shellScenario(content: CompiledContent, age: AgeId, legion: UnitDef): BreakerScenario | null {
+  const shooter = commonOf(unitsOfAge(content, age), 'ranged');
+  if (!shooter) return null;
+  const formation = [{ card: legion.id, count: 1, p: 400 }];
+  return { kind: 'testudo', age, formation, side: 0, ...held(0, 460), gold: groupCost(content, formation), neutral: shooter, breakers: [] };
+}
+
 /** The breaker scenario of a formation in an age (null when the age lacks its members). */
 export function breakerScenario(content: CompiledContent, kind: FormationKind, age: AgeId): BreakerScenario | null {
   const us = unitsOfAge(content, age);
-  const cost = (gs: readonly LaneGroup[]): number => gs.reduce((a, g) => a + g.count * (content.units[g.card]?.cost ?? 0), 0);
+  const cost = (gs: readonly LaneGroup[]): number => groupCost(content, gs);
   const list = (pairs: [string, UnitDef | undefined][]): { what: string; card: UnitDef }[] => pairs.filter((p): p is [string, UnitDef] => p[1] !== undefined).map(([what, card]) => ({ what, card }));
-  const shooter = commonOf(us, 'ranged');
   const infantry = commonOf(us, 'infantry');
   const heavy = commonOf(us, 'heavy');
   switch (kind) {
     case 'shieldWall': {
-      // G2's cover set-up: both sides on Charge behind a screen of 3 Infantry Commons, the wall's shooters 40 lu
-      // behind it. Held at a flag, the wall's shooters stand out of range and the wall's bonus never shows (SIM M2:
-      // on and off read the same 14.2% against straight shooters, 2026-12-15).
       const cover = first(us, (u) => memberOf(content, u, 'shieldWall'));
-      if (!cover || !shooter || !infantry) return null;
-      const formation = [{ card: cover.id, count: 3, p: 500 }, { card: shooter.id, count: 3, p: 460 }];
-      return {
-        kind,
-        age,
-        formation,
-        side: 1,
-        escort: [{ card: infantry.id, count: 3, p: 540 }],
-        oppEscort: [{ card: infantry.id, count: 3, p: 560 }],
-        oppP: 500,
-        hold: [null, null],
-        seconds: 90,
-        gold: cost(formation),
-        neutral: shooter,
-        breakers: list([['arcs', first(us, isLongRange)], ['Shatter', first(us, isShatter)], ['call-in', first(us, callsIn)]]),
-      };
+      const sc = cover ? wallScenario(content, kind, age, cover) : null;
+      return sc && { ...sc, breakers: list([['arcs', first(us, isLongRange)], ['Shatter', first(us, isShatter)], ['call-in', first(us, isCallIn)]]) };
     }
     case 'phalanx': {
       const front = first(us, isShover) ?? first(us, hasCover);
@@ -238,7 +305,7 @@ export function breakerScenario(content: CompiledContent, kind: FormationKind, a
       const charger = first(us, (u) => memberOf(content, u, 'wedge'));
       if (!charger || !infantry) return null;
       const formation = [{ card: charger.id, count: 3, p: 250 }];
-      return { kind, age, formation, side: 0, ...held(0, 480), gold: cost(formation), neutral: infantry, breakers: list([['braced', first(us, braced)], ['a slow', first(us, slows)]]) };
+      return { kind, age, formation, side: 0, ...held(0, 480), gold: cost(formation), neutral: infantry, breakers: list([['braced', first(us, braced)], ['a slow', first(us, isSlow)]]) };
     }
     case 'pack': {
       const beast = us.filter((u) => u.rarity !== 'legendary' && u.formation === 'beast').sort((a, b) => a.cost - b.cost)[0];
@@ -249,18 +316,8 @@ export function breakerScenario(content: CompiledContent, kind: FormationKind, a
     }
     case 'testudo': {
       const legion = first(us, isTestudo) ?? us.find(isTestudo);
-      if (!legion || !shooter || !heavy) return null;
-      const formation = [{ card: legion.id, count: 1, p: 400 }];
-      return {
-        kind,
-        age,
-        formation,
-        side: 0,
-        ...held(0, 460),
-        gold: cost(formation),
-        neutral: shooter,
-        breakers: list([['siege bolts', us.find((u) => isSiegeRange(u) && u.attacks[0]?.coverPass === true)], ['melee', heavy], ['a slow', first(us, slows)]]),
-      };
+      const sc = legion && heavy ? shellScenario(content, age, legion) : null;
+      return sc && { ...sc, breakers: list([['siege bolts', us.find((u) => isSiegeRange(u) && u.attacks[0]?.coverPass === true)], ['melee', heavy], ['a slow', first(us, isSlow)]]) };
     }
     default:
       return null;
@@ -280,9 +337,14 @@ export interface BreakerResult {
   cut: number | null;
 }
 
+/** A breaker passes when it takes the formation's value to ≤ 0, or cuts it by ≥ 5 points (A18.17.14, 2026-12-21). */
+export function breakerPasses(b: BreakerResult): boolean {
+  return b.value <= 0 || (b.cut !== null && b.cut >= BREAKER_CUT);
+}
+
 /** Plays a formation scenario against the neutral opponent and each breaker, formation on and off. */
 export function runBreakers(content: CompiledContent, sc: BreakerScenario, seeds: number): BreakerResult[] {
-  const off = contentVariant(content, offVariant(sc.kind));
+  const off = contentVariant(content, sc.off ?? offVariant(sc.kind));
   const play = (c: CompiledContent, opp: UnitDef): number => {
     const n = Math.max(1, Math.round(sc.gold / Math.max(1, opp.cost)));
     const mine = [...sc.formation, ...sc.escort];
@@ -317,6 +379,28 @@ export function runBreakers(content: CompiledContent, sc: BreakerScenario, seeds
   ];
 }
 
+/** G2's reading of a named breaker of Cover, the Shield Wall or the testudo: G6's cut on the threat's own scenario. */
+export interface BreakerCut {
+  /** The variant that took the protection away: `cover.off.<card>` or `testudo.off`. */
+  off: string;
+  neutral: BreakerResult;
+  breaker: BreakerResult;
+  pass: boolean;
+}
+
+/**
+ * A breaker of Cover, the Shield Wall or the testudo (arcs, lobs, Shatter, call-ins, siege bolts) passes G2 by G6's
+ * cut (A18.17.14's readings, 2026-12-21): in the threat's scenario (a wall of the Cover card with shooters behind it,
+ * or the Legion's shell) the protection's value against the breaker falls to ≤ 0, or ≥ 5 points below its value
+ * against the age's straight shooter. Null when the threat has neither Cover nor the testudo.
+ */
+export function breakerCut(content: CompiledContent, threat: UnitDef, counter: UnitDef, seeds: number = SCENARIO_SEEDS): BreakerCut | null {
+  const sc = isTestudo(threat) ? shellScenario(content, threat.age, threat) : hasCover(threat) ? wallScenario(content, 'shieldWall', threat.age, threat, `cover.off.${threat.id}`) : null;
+  if (!sc) return null;
+  const [neutral, breaker] = runBreakers(content, { ...sc, breakers: [{ what: 'named counter', card: counter }] }, seeds) as [BreakerResult, BreakerResult];
+  return { off: sc.off ?? offVariant(sc.kind), neutral, breaker, pass: breakerPasses(breaker) };
+}
+
 // ---------------------------------------------------------------------------------------------
 // The run.
 
@@ -328,6 +412,10 @@ export interface MemberResult {
   standIn: CardId | null;
   matches: number;
   value: Estimate;
+  /** False when on and off ended identically in every match (the bots never linked the card's members). */
+  exercised: boolean;
+  /** The forced row (the card in threes), played when the bots' row was not exercised; it judges then. */
+  forced: { matches: number; value: Estimate; exercised: boolean } | null;
 }
 
 export interface FormationsData {
@@ -351,28 +439,63 @@ export async function runFormations(o: FormationsOptions, content: CompiledConte
     seed: o.seed,
     workers: o.workers,
     breakerSeeds: o.breakers ? o.breakerSeeds : 0,
+    forcedGroup: o.forced ? FORCED_GROUP : 0,
     contentHash: content.hash,
   });
   const tests = kinds.flatMap((k) => memberTests(content, k, ages));
   const jobs = formationJobs(content, o, tests);
-  const run = await runJobs(jobs, { workers: o.workers, ...(o.onProgress ? { onProgress: o.onProgress } : {}) });
-  const played = playedResults(run.results);
+  const progress = o.onProgress ? { onProgress: o.onProgress } : {};
+  const run = await runJobs(jobs, { workers: o.workers, ...progress });
   const byTag = new Map<string, JobResult[]>();
-  for (const r of played) byTag.set(r.tag, [...(byTag.get(r.tag) ?? []), r]);
+  const file = (rs: readonly JobResult[]): void => {
+    for (const r of playedResults(rs)) byTag.set(r.tag, [...(byTag.get(r.tag) ?? []), r]);
+  };
+  file(run.results);
   const checks: Check[] = jobs.length > 0 ? [crashCheck('run.crashes', run.results)] : [];
+  // Rows the bots never exercise get a forced row (the card in threes), which judges them.
+  const idle = tests.filter((t) => !exercised(byTag.get(tagOf(t, true)) ?? [], byTag.get(tagOf(t, false)) ?? []));
+  const fjobs = o.forced ? forcedJobs(o, idle) : [];
+  if (fjobs.length > 0) {
+    const frun = await runJobs(fjobs, { workers: o.workers, ...progress });
+    file(frun.results);
+    checks.push(crashCheck('run.crashes.forced', frun.results));
+  }
   const members: MemberResult[] = [];
   for (const t of tests) {
     const on = byTag.get(tagOf(t, true)) ?? [];
     const off = byTag.get(tagOf(t, false)) ?? [];
     const value = formationValue(on, off);
-    members.push({ kind: t.kind, card: t.card, age: t.age, row: t.row, standIn: t.standIn, matches: on.length + off.length, value });
+    const used = exercised(on, off);
+    const fon = byTag.get(forcedTagOf(t, true)) ?? [];
+    const foff = byTag.get(forcedTagOf(t, false)) ?? [];
+    const forced = !used && fon.length + foff.length > 0 ? { matches: fon.length + foff.length, value: formationValue(fon, foff), exercised: exercised(fon, foff) } : null;
+    members.push({ kind: t.kind, card: t.card, age: t.age, row: t.row, standIn: t.standIn, matches: on.length + off.length, value, exercised: used, forced });
     const label = `${t.kind}: its value to ${t.card} (${t.age}, ${t.row === 'card' ? 'card row' : `swap-out row vs ${t.standIn}`})`;
-    checks.push(
-      requireSamples(
-        rangeCheck(`formation.${t.kind}.${t.card}`, label, value.value, G6_BAND.lo, G6_BAND.hi, { target: `+${G6_BAND.lo} to +${G6_BAND.hi} points`, show: () => fmtEstimate(value, 1, ' pts') }),
-        value.n,
-      ),
-    );
+    const band = { target: `+${G6_BAND.lo} to +${G6_BAND.hi} points` };
+    if (forced) {
+      checks.push(
+        requireSamples(
+          rangeCheck(`formation.${t.kind}.${t.card}`, `${label}, forced row (the card in threes)`, forced.value.value, G6_BAND.lo, G6_BAND.hi, {
+            ...band,
+            show: () => fmtEstimate(forced.value, 1, ' pts'),
+            ...(forced.exercised ? {} : { note: 'not exercised in threes either: on and off identical in every match' }),
+          }),
+          forced.value.n,
+        ),
+      );
+      checks.push(infoCheck(`info.formation.${t.kind}.${t.card}.bots`, `${label}, the bots' row`, fmtEstimate(value, 1, ' pts'), 'not exercised: on and off identical in every match (the bots never link its members)'));
+    } else {
+      checks.push(
+        requireSamples(
+          rangeCheck(`formation.${t.kind}.${t.card}`, label, value.value, G6_BAND.lo, G6_BAND.hi, {
+            ...band,
+            show: () => fmtEstimate(value, 1, ' pts'),
+            ...(used ? {} : { note: 'not exercised: on and off identical in every match' }),
+          }),
+          value.n,
+        ),
+      );
+    }
   }
   for (const k of kinds) {
     const ms = members.filter((m) => m.kind === k && Number.isFinite(m.value.value));
@@ -389,12 +512,13 @@ export async function runFormations(o: FormationsOptions, content: CompiledConte
         const neutral = rs[0] as BreakerResult;
         checks.push(infoCheck(`info.formation.${k}.${age}.neutral`, `${k} (${age}): its value against ${neutral.opponent} (neutral)`, `${fmtNum(neutral.value, 1)} points (on ${fmtNum(neutral.onBp / 100, 1)}%, off ${fmtNum(neutral.offBp / 100, 1)}%)`));
         for (const b of rs.slice(1)) {
-          checks.push(
-            rangeCheck(`formation.${k}.${age}.breaker.${b.opponent}`, `${k} (${age}): ${b.opponent} (${b.what}) cuts its value`, b.cut ?? Number.NaN, BREAKER_CUT, Number.POSITIVE_INFINITY, {
-              target: `≥ ${BREAKER_CUT} points below the neutral ${fmtNum(neutral.value, 1)}`,
-              show: (v) => `${fmtNum(v, 1)} points (value ${fmtNum(b.value, 1)})`,
-            }),
-          );
+          checks.push({
+            id: `formation.${k}.${age}.breaker.${b.opponent}`,
+            metric: `${k} (${age}): ${b.opponent} (${b.what}) breaks it`,
+            target: `its value ≤ 0, or ≥ ${BREAKER_CUT} points below the neutral ${fmtNum(neutral.value, 1)}`,
+            value: `value ${fmtNum(b.value, 1)}, cut ${fmtNum(b.cut ?? Number.NaN, 1)}`,
+            verdict: breakerPasses(b) ? 'pass' : 'fail',
+          });
         }
       }
     }
@@ -409,15 +533,24 @@ export function formationsSections(r: Report<FormationsData>): string[] {
     '## Per-card rows, formation on minus off',
     '',
     markdownTable(
-      ['Formation', 'Card', 'Age', 'Row', 'Matches', 'Value [95% CI]', 'Target'],
-      r.data.members.map((m) => [m.kind, m.card, m.age, m.row === 'card' ? 'card row' : `swap-out (${m.standIn})`, m.matches, fmtEstimate(m.value, 1, ' pts'), `+${G6_BAND.lo} to +${G6_BAND.hi}`]),
+      ['Formation', 'Card', 'Age', 'Row', 'Matches', 'Value [95% CI]', `Forced row (×${FORCED_GROUP})`, 'Target'],
+      r.data.members.map((m) => [
+        m.kind,
+        m.card,
+        m.age,
+        m.row === 'card' ? 'card row' : `swap-out (${m.standIn})`,
+        m.matches,
+        `${fmtEstimate(m.value, 1, ' pts')}${m.exercised ? '' : ' (not exercised)'}`,
+        m.forced ? `${fmtEstimate(m.forced.value, 1, ' pts')}${m.forced.exercised ? '' : ' (not exercised)'}` : '-',
+        `+${G6_BAND.lo} to +${G6_BAND.hi}`,
+      ]),
     ),
     '',
     '## Breakers (lane scenarios, formation on and off)',
     '',
     markdownTable(
       ['Formation', 'Age', 'Opponent', 'As', 'On', 'Off', 'Value', 'Cut', 'Target'],
-      r.data.breakers.map((b) => [b.kind, b.age, b.opponent, b.what, `${fmtNum(b.onBp / 100, 1)}%`, `${fmtNum(b.offBp / 100, 1)}%`, fmtNum(b.value, 1), b.cut === null ? '-' : fmtNum(b.cut, 1), b.cut === null ? 'neutral' : `≥ ${BREAKER_CUT}`]),
+      r.data.breakers.map((b) => [b.kind, b.age, b.opponent, b.what, `${fmtNum(b.onBp / 100, 1)}%`, `${fmtNum(b.offBp / 100, 1)}%`, fmtNum(b.value, 1), b.cut === null ? '-' : fmtNum(b.cut, 1), b.cut === null ? 'neutral' : `value ≤ 0 or cut ≥ ${BREAKER_CUT}`]),
     ),
     '',
     `Bots: ${r.data.bots.source}${r.data.bots.reason ? ` (${r.data.bots.reason})` : ''}. ${r.data.matches} matches.`,

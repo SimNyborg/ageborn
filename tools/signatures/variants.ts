@@ -10,6 +10,8 @@
  *   `square`).
  * - `testudo.off`: the testudo off: every card with the `testudo` ability fights as plain infantry (the ability is
  *   removed; item 45 5.6's `formation.off` row).
+ * - `cover.off.<card>`: `<card>` without its Cover (the ability removed, and its `cover` role, so it forms no Shield
+ *   Wall either): the value of a card's cover, which G2 judges a breaker of Cover by (A18.17.14's readings).
  * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
  *   the A18.17.5 starting values (drop 2's rule, built in drop 1; the G2 Square scenario).
  *
@@ -34,7 +36,7 @@ export function isVariantId(id: string): boolean {
   if (id === 'links.off' || id === 'testudo.off') return true;
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
-  return /^line\.[a-z0-9_]+$/.test(id);
+  return /^(?:line|cover\.off)\.[a-z0-9_]+$/.test(id);
 }
 
 /**
@@ -67,6 +69,14 @@ function build(base: CompiledContent, id: string): CompiledContent {
       if (u.abilities.some((a) => a.kind === 'testudo')) units[u.id] = { abilities: u.abilities.filter((a) => a.kind !== 'testudo') };
     }
     return mergePatch(base, { units });
+  }
+  const coverOff = /^cover\.off\.([a-z0-9_]+)$/.exec(id);
+  if (coverOff) {
+    const u = base.units[coverOff[1] as CardId];
+    if (!u) throw new Error(`variant ${id}: unknown unit "${coverOff[1]}"`);
+    const bare = { ...u, abilities: u.abilities.filter((a) => a.kind !== 'cover') };
+    if (bare.formation === 'cover') delete bare.formation;
+    return { ...base, units: { ...base.units, [u.id]: bare } };
   }
   const line = /^line\.([a-z0-9_]+)$/.exec(id);
   if (line) {
