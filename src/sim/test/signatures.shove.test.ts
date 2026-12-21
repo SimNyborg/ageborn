@@ -131,6 +131,31 @@ describe('Shove (A18.17.3)', () => {
     expect(spoiled).toBeGreaterThan(0);
   });
 
+  it('a shove with knockback 0 only staggers: each landed shove spoils, nobody moves (drop 1)', () => {
+    const aimed = (u: UnitDef): UnitDef => ({ ...u, speed: 0, hp: 5000, attacks: u.attacks.map((a) => ({ ...a, intervalMs: 2500, windupPct: 70 })) });
+    const stagger = (u: UnitDef): UnitDef => ({ ...u, hp: 5000, attacks: u.attacks.map((a) => ({ ...a, shove: { every: 3, knockback: 0 } })) });
+    const sim = arena({ content: sigFixture({ units: { bonker: stagger, tuskback: aimed } }) });
+    const b = devSpawn(sim, 0, 'bonker', { p: 1000 }).id;
+    const t = devSpawn(sim, 1, 'tuskback', { p: 2000 - 1030 }).id;
+    const ev: SimEvent[] = [];
+    let spoiled = 0;
+    for (let i = 0; i < 300; i += 1) {
+      const pending = rt(sim, t).attacks[0]?.impactTick ?? 0;
+      const step = sim.step([]);
+      ev.push(...step);
+      if (step.some((e) => e.e === 'knockback' && e.id === t) && pending > sim.state.tick) {
+        expect(rt(sim, t).attacks[0]?.impactTick).toBe(0);
+        spoiled += 1;
+      }
+    }
+    const shoves = ofKind(ev, 'attackStarted').filter((a) => a.id === b && a.shove);
+    const kbs = ofKind(ev, 'knockback').filter((k) => k.id === t);
+    expect(shoves.length).toBeGreaterThanOrEqual(3);
+    expect(kbs.length).toBe(shoves.length);
+    for (const k of kbs) expect(k.toX).toBe(k.fromX);
+    expect(spoiled).toBeGreaterThan(0);
+  });
+
   it('is off without the field: no shove swings, no knockbacks', () => {
     const plain = sigFixture({ units: { training_dummy: post() } });
     const sim = arena({ content: plain });
