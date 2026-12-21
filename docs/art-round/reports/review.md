@@ -2696,7 +2696,7 @@ Scored: the faces, the wordmark, the palette on the 129 screens, the splash, the
 |---|---|
 | No new clipped, squeezed or wrapped label (844 x 390, 844 x 340, 1280 x 720) | **Pass**: 0 new wraps, 0 new squeezes, 0 visible new clips; 39 / 31 / 99 labels on fewer lines; 50 / 42 / 73 live clips gone |
 | Contrast and hierarchy | **Pass**: Epic's amethyst 3.13-4.52:1 (text 4.63-6.69); one gold primary per screen; the Aeon drum's indigo under 3:1 on slate (nit 4) |
-| The evolve banner and battle numbers | **Pass**: the banner and the HUD's figures in the display face, unchanged in place and size (the lane's floating numbers: item 4's frame pairs) |
+| The evolve banner and battle numbers | **Pass**: the banner and the HUD's figures in the display face, unchanged in place and size; the lane's damage numbers and gold pops too, same values, places, sizes and outlines (item 4's frame pairs, `boards/pairs/goldpop_x4.png`) |
 | First launch | **Pass**: the splash paints at once (first paint 152-250 ms, at live's), content 2.0-2.1 s sooner, the first screen as before on a fast link (+0.54 s on 1.6 Mbit/s), Reduce motion still, Ageborn's own |
 | The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Victory (S2) |
 | CI | **Fails until POLISH's 9dd7992 is merged**: the Home profile name's clip (23 ui-budget failures on 98481c4 and ec1f521) |
@@ -2961,3 +2961,49 @@ Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 n
   recorded on (`raw`, `rawLast`, `rawX0`, `rawBronzeWave`), not golden 18's signatures fixture, so it fails in Node
   before any browser runs: on ec1f521 no golden is checked across engines. The 2 flaky: Chromium's HUD held press,
   WebKit's flows reload.
+
+#### The Net Caster and the Polybolos (f4ac56b)
+
+- **In a Bronze battle** (`n_bronze_phone` and `_desktop` in `scen-j7.json`: both on each base's mounts beside the
+  Archer Tower, Sun Mirror, Onager and Gorgon Bust, four Bronze troops attacking; capture 13:54-14:05 UTC, live then
+  ec1f521 at 1x; `boards/pairs/n_bronze_turrets.png`, `n_bronze_phone_before_vs_after1x.jpg`): live drew both as
+  puppets (a stick crossbow; a small figure and a box); ec1f521 draws their sheets, a chain-fed bolt-thrower with its
+  blue magazine and a net thrower on a blue drum, seated on their mounts on both sides, in the age's outline and light.
+  Both fire along their shots (the bolts and the net leave from the weapon toward the target), with their flashes.
+- **Outside battle:** Customize's stage draws only an age's two starters (`dioramaTurrets`: the Archer Tower and the Sun
+  Mirror for Bronze), so neither turret shows there. Their card details in the Card Album (`bin/cards8.mjs`, from the
+  album's tiles, since the gallery has no `card-<id>` variant for turrets; `boards/cards8_844x390.png`): the showcase
+  stage draws the sheets where live drew the puppets, through Fire and Build.
+
+#### SIG-UI's HUD guard and balanced bubbles (c235c08)
+
+- **Tray tips** (`bin/tips7.mjs`: a returning player's full Stone tray, each card held until its tip opens, at 844 x
+  340, 844 x 390 and 1280 x 720 on both builds; `runs/tips/`, `boards/tips_844x340.png`): the same text in all 21
+  tips; **no tip scrolls** (its scroll height equals its height in every case) and every tip is on screen in both
+  builds, so the guard leaves every live tip as it was. Four tips are 16-40 px shorter on ec1f521 (Bonker, Drum Shaman,
+  Sabertooth, Hunting Wolves): the text face sets their descriptions on fewer lines; their bottoms stay where they were.
+- **Prompt bubbles** (`flow7.mjs`'s `bubble` job: the onboarding's first battle stepped on the autopilot, every bubble
+  text with its lines, both builds; `runs/flow/*/bubble/`): `text-wrap: balance` is set on every bubble on ec1f521. On
+  live at 1280 x 720 "Charge attacks. Hold guards your / base." ended on a lone word; on ec1f521 it fits one line (the
+  text face is narrower). No bubble of the live onboarding needs two lines now, so the balance has nothing to do in
+  live content; it acts on the drop's longer captions.
+
+#### Live battles, frame by frame (capture 13:54-14:05 UTC)
+
+Job 6's scenarios on the probe page, the same seeds on both trees (`before` = live b6f4d52 on `S/wt-review-before`,
+`after1x` = ec1f521 with `worldhd=0`), JPEG frames every second frame plus lossless PNGs; `*_nonum` with the damage
+numbers off, so a change in a unit shows apart from the numbers' face. Compared by job 6's `pairdiff.py`
+(`metrics/pair_*.txt`, boards `boards/pairs/`).
+
+| Scenario | What it holds | Identical frames | What differs |
+|---|---|---|---|
+| `u_stone_phone_nonum` | Hide Shield, Spear Hunter, Tuskback fighting | 0 of 120 | the sky only (the birds' and clouds' phases, which follow the page's load order: job 6's nit 2); the units identical |
+| `u_stonectl_phone_nonum` (control) | Bonker, Pebbler, Sabertooth, Drum Shaman | 14 of 120 | the kills' gold pops ("+55", "+38") in the display face; nothing else |
+| `u_bronze_phone_nonum` | Shield Bearer, Hoplite, Phalangite, Belly Bowman, War Chariot | 5 of 130 | the gold pops |
+| `u_medieval_desktop_nonum` | Footman, Pikeman, Crossbowman (aimed), Destrier Knight | 5 of 120 | the gold pops ("+25") |
+| `u_bronze_phone`, `u_medieval_desktop` (numbers on) | the same | 5 of 130, 5 of 120 | the damage numbers and gold pops in the display face: the same values, places, sizes and outlines (`boards/pairs/goldpop_x4.png`) |
+| `b_rose_keep_phone` | the Rose Keep, eight turrets, forts, crumble 0-3, the collapse | 0 of 24 | the sky; and at frame 30 a fort's crossbowman 1-2 px off (an idle phase: identical again from frame 130) |
+| `n_bronze_phone`, `_desktop` | the Net Caster and the Polybolos (above) | 0 of 110, 0 of 5 | the two turrets' sheets, the gold pops, the sky |
+
+- **The live game draws the same**, but for item 1's numbers in the display face and f4ac56b's two turrets: no new
+  band, glyph, pip, number style, pose or lean on live content, no signature tell, and the world as on live.
