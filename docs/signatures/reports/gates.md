@@ -5,6 +5,11 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~11:20 UTC: merged `main-ipy06f` ec1f521 (CONTENT's regenerated matrix 2e10a86, the lazy
+  `@/content/drops`, SIM M4 and the G9 fixes 310a7fa and 390f225) and built the lead's readings of 2026-12-21
+  (782a291, section below). Smoke batches on the 2e10a86 matrix through `quiet.sh`: G1 Stone and Bronze done; G1
+  Medieval, the G9 bench, G6 per age, G5, G7 and the raid report queued (the machine's quiet lock is busy). CONTENT is
+  regenerating the matrix once more (summons counted, the shove kept in reach): the matrix rows are re-run on it.
 - 2026-12-21 ~10:20 UTC (after the machine's pause): the non-matrix batches on SIM M1-M3 are done and in the gate
   table: duels, the raid report and Heavy share, G9 (isolated bench), G6 per age (re-run after the crash fix). G1,
   G5 and G7's mirror and exploit rows wait for `main-ipy06f` with CONTENT's regenerated matrix and the lazy
@@ -205,29 +210,38 @@ Questions for the lead:
 2. **G6's member rows** read the tier V bots' own play; where they rarely link members (point 4), should the row
    force the formation (the card in threes), or report "not exercised" and leave the gate to the scenario?
 
-## CONTENT's questions 5-10: what GATES can build (for the lead's decision)
+## The lead's readings of 2026-12-21, built (782a291)
 
-CONTENT's job 2 (its report, "Task 2" and questions 5-10) leaves 43 of 171 named pairs failing G2 on the new matrix.
-Where the answer is a scenario, GATES can build it; none is built yet, as each changes what G2 accepts:
+DESIGN A18.17.14 and `docs/decisions.md` (SIG-LEAD, 2026-12-21) decided CONTENT's questions 5-10 and mine:
 
-- **Q5, the shove holding a front:** a `front` set-up, the shove card in front of two of the age's Ranged Commons, the
-  threat attacking with the same shooters behind it (equal gold), so the push shows what it buys the troops behind.
-- **Q6, a slow against a raider:** stage the slow card beside the age's blocker and compare with the blocker alone:
-  pass if together they keep ≤ 25% of the raid and the slow lowers the share. Since M2 a slow alone never stops a
-  raider (97% kept), so naming a melee card is the other way.
-- **Q7 and Q8, costly breakers of Cover and the testudo:** at equal gold two Epics or four Anti-heavies lose to a
-  wall of Commons with shooters (8-55%), yet G6's breaker scenarios show them taking the wall's and the testudo's
-  bonus to 0. G2 could judge a breaker-type counter by that cut (G6's scenario) instead of an equal-gold win.
-- **Q9, summoners:** the scenarios count a summoner, not its summons, and a run ends when the summoners fall, so a
-  Kennel Master's hounds kill every archer after the run has scored it 4%. GATES can count each summon with its
-  summoner from its spawn (HP left over HP fielded) and end a run only when both are down. The matrix's duels have
-  the same gap (CONTENT's harness).
-- **Q10, 30 pairs no duel shows:** two new kinds cover 19 of them. `front` (13 pairs: a shooter that wins from behind a
-  front) uses the `artillery` set-up the other way round (both sides behind two Infantry Commons, counted: the
-  counter and the threat). `charge` (6 pairs: a slow or chaff against a charger) starts the charger at full run-up
-  against the counter holding at its flag. Siege range inside 150 lu (2) and cheaper cards against Legendaries and
-  Epics at equal gold (7) describe a weakness or a price, not a counter that a scenario can stage: those need other
-  names (A18.17.7).
+1. **Summons count with their summoner** in the scenarios (`runLane`): a summon of a counted unit joins the counted
+   units at its spawn (its HP joins the HP fielded), and a side is down only when its summoners and summons all
+   are. Kennel Master vs Yeoman Archer (artillery set-up) now reads 13.7% (4% before): 23 hounds fought, and the
+   masters and hounds fell at 38 s with the archers on 72.7% HP.
+2. **`front`** (a shooter that wins from behind a front): both sides behind two of the age's Infantry Commons at
+   equal gold, both on Charge; counted: the counter and the threat; ≥ 60. Routed for a shooter named against a
+   ground melee troop. On 2e10a86: 1 of the 13 pairs the matrix fails passes (Atlatl Thrower vs Pelt Rager 68.8%);
+   the rest read close to their duels (Pebbler vs Bonker 31%, Javelineer vs Hoplite 32%, Crossbowman vs Greatsword
+   Knight 23%). With the counter holding at its flag instead, Pebbler vs Bonker reads 76% and Javelineer vs Hoplite
+   79%: the threat walks the whole approach under fire, which is the stance, not the front (left as decided).
+3. **`charge`** (a slow or chaff against a charger): the charger starts at full run-up at p 250 and charges in, the
+   counter holds at its flag (450); ≥ 60. The chaff passes (Hunting Wolves vs Tuskback 92.6%, Squires vs Destrier
+   Knight 87.0%), the slows do not at equal gold (Bolas Thrower vs Tuskback 11.1%, Longbowman vs Destrier Knight
+   21.0%, Tragic Chorus vs War Chariot 9.1% with no charge landing at all).
+4. **G2 routing:** a raider's counters are judged by the raider scenario only (a duel has no base to raid); a breaker
+   of Cover, the Shield Wall or the testudo (arcs and lobs, Shatter, call-ins, siege bolts) that the matrix does not
+   pass passes by G6's cut on the threat's own scenario (a wall of the Cover card with shooters behind it, the card's
+   Cover switched off with the new variant `cover.off.<card>`; the Legion's shell with `testudo.off`), its equal-gold
+   share reported. On 2e10a86 the Cover is worth +13.1 (Hide Shield), +16.3 (Shield Bearer) and +13.4 (Footman)
+   against straight shooters, and every named breaker takes it to 0.0-1.8: all ten pass (equal gold 8-100%); the
+   Scorpion takes the testudo's +3.4 to 0.0 and passes. **G2: 137 of 171 pass**, 1 not judged (before CONTENT's
+   renames of the raider counters).
+5. **G6:** a breaker passes when it takes the formation's value to ≤ 0 or cuts it by ≥ 5. A row whose on and off
+   matches all end identically (the same final state hash) gets a forced row: the scripted Balanced proxy trains
+   the card in threes (a group every 4 other trains, saved for, no research while one is pending), on and off on
+   the same seeds against tier V; the forced row judges and the bots' row is reported.
+6. **G9** gates the replay time per unit-tick against +15%; the raw ratio and the battle sizes are reported; the
+   850 ms budget stays gated for the drop's and the Legion's battles.
 
 ## Evidence
 

@@ -12,9 +12,10 @@
  * the drop's content and held to the budget. The numbers are this machine's under tsx (the B3 bench bundles the sim
  * with esbuild and reads about 10-20% lower); the ratio is what the gate reads.
  *
- * Reported next to the ratio: the time per unit-tick (each tick's living units, summed over the battle), so a drop
- * battle that is slower because its troops live longer (Cover, walls and Hardened keep them alive) reads apart from
- * a sim that is slower per unit (the lead's proposal, 2026-12-15).
+ * Gated: the time per unit-tick (each tick's living units, summed over the battle), drop over live, at most +15%, so
+ * a drop battle that is slower because its troops live longer (Cover, walls and Hardened keep them alive) reads
+ * apart from a sim that is slower per unit (the lead's reading of A18.17.14, 2026-12-21); the raw ratio and the
+ * battle sizes are reported; the drop's and the Legion's battles stay within the 850 ms budget.
  *
  * Each battle is recorded and timed in its own worker thread (`benchWorker.ts`): a fresh V8 isolate whose JIT no
  * other content has shaped, as in a browser that plays one content. Timed one after another in one process, the
@@ -31,7 +32,7 @@ import { median } from '../lib/stats';
 import { createProxy, STRATEGIES } from '../proxies';
 import { infoCheck, markdownTable, maxCheck, startReport, type Check, type Report } from '../report';
 
-/** G9: the drop's worst-case Full War at most this much slower than the live one (percent), and the B3 budget. */
+/** G9: the drop's worst-case Full War at most this much slower per unit-tick than the live one (percent), and the B3 budget. */
 export const BENCH_MAX_SLOWDOWN_PCT = 15;
 export const BENCH_BUDGET_MS = 850;
 
@@ -158,18 +159,21 @@ export async function runBench(o: BenchOptions, live: CompiledContent, drop: Com
   const [a, b, c] = rows as [BenchRow, BenchRow, BenchRow];
   const slowdownPct = ((b.medianMs - a.medianMs) * 100) / a.medianMs;
   const perUnitTickSlowdownPct = ((b.usPerUnitTick - a.usPerUnitTick) * 100) / a.usPerUnitTick;
+  // G9 (A18.17.14, the lead's reading of 2026-12-21): the +15% bound applies to the replay time per unit-tick (the
+  // drop's battle keeps more troops alive, so the raw ratio counts the bigger armies as code); the raw ratio and the
+  // battle sizes are reported; the 850 ms budget holds for the drop's battle and the Legion's.
   const checks: Check[] = [
-    maxCheck('bench.fullwar.slowdown', 'Worst-case Full War: the drop over the live content', slowdownPct, BENCH_MAX_SLOWDOWN_PCT, {
+    maxCheck('bench.fullwar.perUnitTick', 'Worst-case Full War per unit-tick: the drop over the live content', perUnitTickSlowdownPct, BENCH_MAX_SLOWDOWN_PCT, {
       target: `≤ +${BENCH_MAX_SLOWDOWN_PCT}%`,
-      show: (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}% (${b.medianMs.toFixed(0)} against ${a.medianMs.toFixed(0)} ms)`,
+      show: (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}% (${b.usPerUnitTick.toFixed(2)} against ${a.usPerUnitTick.toFixed(2)} µs; unit-ticks ${b.unitTicks} against ${a.unitTicks})`,
     }),
     maxCheck('bench.fullwar.drop', 'Worst-case Full War on the drop\'s content', b.medianMs, BENCH_BUDGET_MS, { target: `≤ ${BENCH_BUDGET_MS} ms (B3)`, show: (v) => `${v.toFixed(0)} ms` }),
     maxCheck('bench.fullwar.legion', 'Worst-case Full War with the Legion', c.medianMs, BENCH_BUDGET_MS, { target: `≤ ${BENCH_BUDGET_MS} ms (B3)`, show: (v) => `${v.toFixed(0)} ms` }),
     infoCheck(
-      'info.bench.perUnitTick',
-      'Worst-case Full War per unit-tick: the drop over the live content',
-      `${perUnitTickSlowdownPct >= 0 ? '+' : ''}${perUnitTickSlowdownPct.toFixed(1)}% (${b.usPerUnitTick.toFixed(2)} against ${a.usPerUnitTick.toFixed(2)} µs; unit-ticks ${b.unitTicks} against ${a.unitTicks})`,
-      'reported next to the gated ratio: a longer-lived army costs more without a slower sim',
+      'info.bench.raw',
+      'Worst-case Full War, raw: the drop over the live content',
+      `${slowdownPct >= 0 ? '+' : ''}${slowdownPct.toFixed(1)}% (${b.medianMs.toFixed(0)} against ${a.medianMs.toFixed(0)} ms)`,
+      'reported: the drop\'s battle keeps more troops alive, so the raw ratio counts the bigger armies as code',
     ),
     infoCheck('info.bench.size', 'Battle sizes (ticks, units spawned, unit-ticks)', rows.map((r) => `${r.name}: ${r.ticks} ticks, ${r.spawned} units, ${r.unitTicks} unit-ticks`).join('; ')),
   ];

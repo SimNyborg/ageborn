@@ -8,7 +8,10 @@
  *
  * Every scenario plays at L1 with equal gold (the counter matrix's terms, `duelCounts`), no clock, no Last Stand,
  * no training and no turrets, over {@link SCENARIO_SEEDS} seeds, and scores like the duels:
- * `M = 0.5 + (hpLeft(counter side) − hpLeft(threat side)) / 2` over the counted units, in bp.
+ * `M = 0.5 + (hpLeft(counter side) − hpLeft(threat side)) / 2` over the counted units, in bp. A summon counts with
+ * its counted summoner from its spawn (its HP joins the HP fielded), and a side is down only when its counted
+ * summoners and summons all are (A18.17.14's G2 readings, 2026-12-21: a Kennel Master's hounds kill the archers
+ * after the archers have shot the masters).
  *
  * - `raider` (a raider against a blocker): the threat raids from p 700 on Charge; the counter holds its gate at the
  *   flag (380). Pass: the raid's base damage with the counter defending is at most 25% of the same raid on an empty
@@ -29,6 +32,10 @@
  * - `square` (the Square against a charge; drop 2's rule, built now): the counter gets the `line` role with the
  *   Firing Line and the Square on (`variants.ts`), three of it hold at 450, the charger runs in from p 250. Pass:
  *   the counter scores ≥ 60 with a Square formed; not judged (skipped) while the sim forms no Square.
+ * - `charge` (a slow or chaff against a charger): the charger starts at full run-up at p 250 and charges in; the
+ *   counter holds at its flag (450). Pass: the counter scores ≥ 60; the charge swings are reported.
+ * - `front` (a shooter that wins from behind a front): both sides behind a front of two of the age's Infantry
+ *   Commons, both on Charge; counted: the counter and the threat. Pass: the counter scores ≥ 60.
  */
 import type { AgeId, CardId, CompiledContent, FormationKind, Side, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
@@ -37,7 +44,7 @@ import { createSim } from '../../src/sim';
 import { devSpawn, simCtx } from '../../src/sim/debug';
 import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
 import { isLongRange } from '../proxies';
-import { hasCover, isAimed, isMomentum, isRaider, isSiegeRange, isTestudo } from './roles';
+import { hasCover, isAimed, isAir, isChaff, isMelee, isMomentum, isRaider, isShooter, isSiegeRange, isSlow, isTestudo } from './roles';
 import { contentVariant } from './variants';
 
 /** Seeds per scenario (the sim's jitter and target choice vary by seed; the result is their mean). */
@@ -55,6 +62,8 @@ export interface LaneGroup {
   card: CardId;
   count: number;
   p: number;
+  /** A Momentum card starts with its run-up full (the `charge` scenario). */
+  charged?: boolean;
 }
 
 export interface LaneSetup {
@@ -84,10 +93,21 @@ export interface LaneRun {
   /** Aims (windups of an `aim` attack) spoiled by a knockback or a stun before they fired. */
   spoiledAims: number;
   charges: number;
+  /** Charge swings started (`attackStarted.charge`). */
+  chargeHits: number;
+  /** Summons counted with their summoner (A18.17.14's G2 readings: from their spawn), per side. */
+  summons: [number, number];
   /** `formed` events per side and kind. */
   formed: [Partial<Record<FormationKind, number>>, Partial<Record<FormationKind, number>>];
   /** Testudo phase changes into `closed`. */
   closed: number;
+}
+
+/** Fills a Momentum unit's run-up, so it starts charging (the `charge` scenario); other units are left alone. */
+function fillRunUp(ctx: ReturnType<typeof simCtx>, id: number): void {
+  const u = ctx.s.units.find((x) => x.id === id);
+  const m = u ? ctx.rules.unitList[u.ci]?.sig?.momentum : undefined;
+  if (u && m && u.runUp !== undefined) u.runUp = m.runUp;
 }
 
 /** Plays one lane set-up on the real sim (see the module doc). */
@@ -117,6 +137,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
       for (let i = 0; i < members; i += 1) {
         const u = devSpawn(sim, side, g.card, { p: g.p, level });
+        if (g.charged === true) fillRunUp(ctx, u.id);
         if (want === null || want.includes(gi)) {
           counted[side].add(u.id);
           start[side] += u.maxHp;
@@ -127,17 +148,28 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const aimer = new Set<CardId>(Object.values(content.units).filter(isAimed).map((u) => u.id));
   const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
   const aiming = new Map<number, number>();
-  const run: LaneRun = { hpLeftBp: [BP, BP], scoreBp: BP / 2, baseDamage: [0, 0], ticks: 0, glanced: 0, raidPast: 0, spoiledAims: 0, charges: 0, formed: [{}, {}], closed: 0 };
+  const run: LaneRun = { hpLeftBp: [BP, BP], scoreBp: BP / 2, baseDamage: [0, 0], ticks: 0, glanced: 0, raidPast: 0, spoiledAims: 0, charges: 0, chargeHits: 0, summons: [0, 0], formed: [{}, {}], closed: 0 };
   const left: [number, number] = [start[0], start[1]];
   const max = s.seconds * TICKS_PER_SEC;
   while (sim.state.tick < max && !sim.state.outcome) {
     for (const e of sim.step([])) {
       switch (e.e) {
-        case 'unitSpawned':
+        case 'unitSpawned': {
           cardOf.set(e.id, e.card);
+          // A summon counts with its counted summoner from its spawn: its HP joins the HP fielded (A18.17.14).
+          if (e.summoner !== undefined && counted[e.side].has(e.summoner)) {
+            const su = ctx.s.units.find((x) => x.id === e.id);
+            if (su) {
+              counted[e.side].add(su.id);
+              start[e.side] += su.maxHp;
+              run.summons[e.side] += 1;
+            }
+          }
           break;
+        }
         case 'attackStarted':
           if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
+          if (e.charge === true) run.chargeHits += 1;
           break;
         case 'projectileFired':
           aiming.delete(e.from);
@@ -191,7 +223,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   return run;
 }
 
-export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square';
+export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square' | 'front' | 'charge';
 
 export interface ScenarioResult {
   kind: ScenarioKind;
@@ -216,6 +248,8 @@ export function scenarioKind(threat: UnitDef, counter: UnitDef): ScenarioKind | 
   if (isSiegeRange(threat) || isLongRange(threat)) return 'artillery';
   if (isAimed(threat)) return 'aim';
   if (isMomentum(threat) && counter.formation === 'line') return 'square';
+  if (isMomentum(threat) && (isSlow(counter) || isChaff(counter))) return 'charge';
+  if (isShooter(counter) && isMelee(threat) && !isAir(threat)) return 'front';
   return null;
 }
 
@@ -373,6 +407,34 @@ function square(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number)
   return judged('square', x, c, score, seeds, note);
 }
 
+function front(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const screen = ageCommon(content, x.age, 'infantry');
+  const runs = seeded(content, seeds, (seed) => ({
+    groups: [
+      [{ card: c.id, count: nc, p: 440 }, { card: screen.id, count: 2, p: 500 }],
+      [{ card: x.id, count: nx, p: 440 }, { card: screen.id, count: 2, p: 500 }],
+    ],
+    hold: [null, null],
+    counted: [[0], [0]],
+    seconds: 90,
+    seed,
+  }));
+  return judged('front', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs ${nx} × ${x.id}, both behind a front of 2 × ${screen.id}, both on Charge`);
+}
+
+function charge(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const runs = seeded(content, seeds, (seed) => ({
+    groups: [[{ card: x.id, count: nx, p: 250, charged: true }], [{ card: c.id, count: nc, p: 450 }]],
+    hold: [null, 450],
+    seconds: 60,
+    seed,
+  }));
+  const hits = runs.reduce((a, r) => a + r.chargeHits, 0);
+  return judged('charge', x, c, counterScore(runs, 1), seeds, `${nc} × ${c.id} holding at 450 vs ${nx} × ${x.id} charging in from p 250 at full run-up; ${hits} charge swings over ${seeds} runs`);
+}
+
 /** Runs the scenario of `kind` for `counter` against `threat` (see the module doc). */
 export function runScenario(content: CompiledContent, kind: ScenarioKind, threat: CardId, counter: CardId, seeds: number = SCENARIO_SEEDS): ScenarioResult {
   const x = content.units[threat];
@@ -391,5 +453,9 @@ export function runScenario(content: CompiledContent, kind: ScenarioKind, threat
       return testudo(content, x, c, seeds);
     case 'square':
       return square(content, x, c, seeds);
+    case 'front':
+      return front(content, x, c, seeds);
+    case 'charge':
+      return charge(content, x, c, seeds);
   }
 }

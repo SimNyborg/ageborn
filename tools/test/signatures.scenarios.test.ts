@@ -42,6 +42,22 @@ describe('the lane harness', () => {
     expect(r.scoreBp).toBe(5000);
   });
 
+  it('counts a summon with its counted summoner from its spawn (A18.17.14\'s G2 readings)', () => {
+    const r = runLane(drop1, {
+      groups: [[{ card: 'kennel_master', count: 3, p: 400 }], [{ card: 'yeoman_archer', count: 4, p: 300 }]],
+      hold: [null, 300],
+      seconds: 60,
+      seed: 1,
+    });
+    expect(r.summons[0]).toBeGreaterThan(0);
+    expect(r.summons[1]).toBe(0);
+  });
+
+  it('starts a `charged` Momentum group with its run-up full', () => {
+    const r = runLane(drop1, { groups: [[{ card: 'tuskback', count: 2, p: 250, charged: true }], [{ card: 'bonker', count: 2, p: 450 }]], hold: [null, 450], seconds: 40, seed: 1 });
+    expect(r.chargeHits).toBeGreaterThan(0);
+  });
+
   it('sees Cover work: straight shots at a held shield wall glance (SIM M1)', () => {
     const r = runLane(drop1, {
       groups: [[{ card: 'pebbler', count: 3, p: 500 }], [{ card: 'hide_shield', count: 2, p: 480 }, { card: 'pebbler', count: 2, p: 440 }]],
@@ -63,6 +79,16 @@ describe('the scenario of a pair follows the threat\'s fields', () => {
     expect(scenarioKind(u('legion'), u('scorpion'))).toBe('testudo');
     expect(scenarioKind(u('tuskback'), u('spear_hunter'))).toBeNull();
     expect(scenarioKind(u('greatsword_knight'), u('pikeman'))).toBeNull();
+  });
+
+  it('picks `charge` for a slow or chaff against a charger, and `front` for a shooter against a melee troop', () => {
+    expect(scenarioKind(u('tuskback'), u('bolas_thrower'))).toBe('charge');
+    expect(scenarioKind(u('tuskback'), u('hunting_wolves'))).toBe('charge');
+    expect(scenarioKind(u('destrier_knight'), u('longbowman'))).toBe('charge');
+    expect(scenarioKind(u('bonker'), u('pebbler'))).toBe('front');
+    expect(scenarioKind(u('greatsword_knight'), u('crossbowman'))).toBe('front');
+    // a support is no shooter, and air is no front-line troop
+    expect(scenarioKind(u('bonker'), u('herbalist'))).toBeNull();
   });
 
   it('picks the Square scenario for a charger against a `line` card (drop 2)', () => {
@@ -92,6 +118,14 @@ describe('each scenario judges with its pass line', () => {
       const r = runScenario(drop1, kind, threat, counter, 2);
       expect(Number.isFinite(r.value), kind).toBe(true);
       expect(r.pass, kind).toBe(r.value >= SCENARIO_PASS_BP);
+    }
+  });
+
+  it('front and charge: the counter\'s score against the 60 bar', () => {
+    for (const [kind, threat, counter] of [['front', 'pelt_rager', 'atlatl_thrower'], ['charge', 'tuskback', 'hunting_wolves']] as const) {
+      const r = runScenario(drop1, kind, threat, counter, 2);
+      expect(r.kind).toBe(kind);
+      expect(r.pass).toBe(r.value >= SCENARIO_PASS_BP);
     }
   });
 
