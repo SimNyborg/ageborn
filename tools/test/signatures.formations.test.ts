@@ -177,10 +177,9 @@ describe('the forced rows', () => {
     expect(jobs.filter((j) => j.variant === 'links.off.pack')).toHaveLength(4);
   });
 
-  it('are needed where on and off end identically in every paired match', () => {
-    const r = (seed: number, subject: 0 | 1, hash: number): JobResult => ({ ...res(seed, subject, true), summary: { ...res(seed, subject, true).summary, hash } });
-    expect(exercised([r(1, 0, 7), r(1, 1, 8)], [r(1, 0, 7), r(1, 1, 8)])).toBe(false);
-    expect(exercised([r(1, 0, 7), r(1, 1, 8)], [r(1, 0, 7), r(1, 1, 9)])).toBe(true);
+  it('are needed where on and off score identically in every seed', () => {
+    expect(exercised([res(1, 0, true), res(1, 1, false), res(2, 0, true)], [res(1, 0, true), res(1, 1, false), res(2, 0, true)])).toBe(false);
+    expect(exercised([res(1, 0, true), res(1, 1, false)], [res(1, 0, true), res(1, 1, true)])).toBe(true);
   });
 });
 

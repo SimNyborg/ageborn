@@ -20,7 +20,7 @@
  *   npx tsx tools/sim-cli.ts gates     --signatures n [--no-scenarios] [--seeds 5]
  *   npx tsx tools/sim-cli.ts formations --signatures n [--mode smoke|full] [--pairs N] [--formations a,b] [--ages a,b] [--no-breakers]
  *   npx tsx tools/sim-cli.ts sigrows   --signatures n [--mode smoke|full] [--tiers 2,3,4] [--regions stone,bronze]
- *   npx tsx tools/sim-cli.ts bench     --signatures n [--runs 5] [--in-process]
+ *   npx tsx tools/sim-cli.ts bench     --signatures n [--runs 3] [--rounds 3] [--in-process]
  *   npx tsx tools/sim-cli.ts duels     --signatures n [--pairs a:b,c:d]
  *
  * Every command writes `reports/<tool>.json` and `.md` (`--out <dir>` to change) and exits non-zero when
@@ -115,7 +115,8 @@ Commands:
                   --level-seeds N --mirror N --formats short,standard --level 7 --seed 1
   bench           G9's headless worst-case Full War, live against drop content, and with the Legion (a
                   measurement: run it through S/bin/quiet.sh); each battle in its own worker thread
-                  --signatures n (required) --runs N --seed 1 --in-process (all battles in this thread)
+                  --signatures n (required) --runs N (per round, 3) --rounds N (3, the order rotated) --seed 1
+                  --in-process (all battles in this thread)
   duels           fresh equal-gold duels on the drop's sim (the matrix harness, both ways): by default the Legion's
                   item 45 rows and each drop age's triangle (G8: Heavy beats Infantry >= 65)
                   --signatures n (required) --pairs a:b,c:d (a's score against b; any band reported 0-100)
@@ -144,7 +145,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   gates: ['signatures', 'scenarios', 'seeds', 'from'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
-  bench: ['signatures', 'runs', 'seed', 'in-process'],
+  bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
 };
 
@@ -447,7 +448,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
     case 'bench': {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
-      const report = await runBench({ runs: int(a, 'runs', 5), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, content, patchedGameContent());
+      const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, content, patchedGameContent());
       return finish(report, benchSections(report), a);
     }
     case 'duels': {

@@ -53,6 +53,13 @@ describe('the lane harness', () => {
     expect(r.summons[1]).toBe(0);
   });
 
+  it('counts a carrier\'s riders with it from their spawn (the lead, 2026-12-21)', () => {
+    const r = runLane(drop1, { groups: [[{ card: 'wooden_horse', count: 1, p: 400 }], [{ card: 'phalangite', count: 4, p: 500 }]], hold: [null, 500], seconds: 60, seed: 1 });
+    const ab = u('wooden_horse').abilities.find((a) => a.kind === 'riders');
+    expect(ab?.kind === 'riders' ? r.summons[0] : -1).toBe(ab?.kind === 'riders' ? ab.count : 0);
+    expect(r.summons[1]).toBe(0);
+  });
+
   it('starts a `charged` Momentum group with its run-up full', () => {
     const r = runLane(drop1, { groups: [[{ card: 'tuskback', count: 2, p: 250, charged: true }], [{ card: 'bonker', count: 2, p: 450 }]], hold: [null, 450], seconds: 40, seed: 1 });
     expect(r.chargeHits).toBeGreaterThan(0);

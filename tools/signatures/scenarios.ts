@@ -9,9 +9,10 @@
  * Every scenario plays at L1 with equal gold (the counter matrix's terms, `duelCounts`), no clock, no Last Stand,
  * no training and no turrets, over {@link SCENARIO_SEEDS} seeds, and scores like the duels:
  * `M = 0.5 + (hpLeft(counter side) − hpLeft(threat side)) / 2` over the counted units, in bp. A summon counts with
- * its counted summoner from its spawn (its HP joins the HP fielded), and a side is down only when its counted
- * summoners and summons all are (A18.17.14's G2 readings, 2026-12-21: a Kennel Master's hounds kill the archers
- * after the archers have shot the masters).
+ * its counted summoner from its spawn (its HP joins the HP fielded), and a rider with its counted carrier (the
+ * fighters that jump off a fallen Wooden Horse or Siege Belfry); a side is down only when its counted units, their
+ * summons and riders all are (A18.17.14's G2 readings, 2026-12-21: a Kennel Master's hounds kill the archers after
+ * the archers have shot the masters).
  *
  * - `raider` (a raider against a blocker): the threat raids from p 700 on Charge; the counter holds its gate at the
  *   flag (380). Pass: the raid's base damage with the counter defending is at most 25% of the same raid on an empty
@@ -95,7 +96,7 @@ export interface LaneRun {
   charges: number;
   /** Charge swings started (`attackStarted.charge`). */
   chargeHits: number;
-  /** Summons counted with their summoner (A18.17.14's G2 readings: from their spawn), per side. */
+  /** Summons and riders counted with their summoner or carrier (A18.17.14's G2 readings: from their spawn), per side. */
   summons: [number, number];
   /** `formed` events per side and kind. */
   formed: [Partial<Record<FormationKind, number>>, Partial<Record<FormationKind, number>>];
@@ -150,20 +151,33 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const aiming = new Map<number, number>();
   const run: LaneRun = { hpLeftBp: [BP, BP], scoreBp: BP / 2, baseDamage: [0, 0], ticks: 0, glanced: 0, raidPast: 0, spoiledAims: 0, charges: 0, chargeHits: 0, summons: [0, 0], formed: [{}, {}], closed: 0 };
   const left: [number, number] = [start[0], start[1]];
+  /** The riders of a counted carrier that just fell, still to spawn. */
+  let riders: { side: Side; card: CardId; left: number } | null = null;
   const max = s.seconds * TICKS_PER_SEC;
   while (sim.state.tick < max && !sim.state.outcome) {
     for (const e of sim.step([])) {
       switch (e.e) {
+        case 'died': {
+          // A counted carrier's riders spawn right after its death (the sim's death pass), before any other death.
+          riders = null;
+          const ab = counted[e.side].has(e.id) ? content.units[e.card]?.abilities.find((a) => a.kind === 'riders') : undefined;
+          if (ab?.kind === 'riders') riders = { side: e.side, card: ab.onDeathSpawn, left: ab.count };
+          break;
+        }
         case 'unitSpawned': {
           cardOf.set(e.id, e.card);
-          // A summon counts with its counted summoner from its spawn: its HP joins the HP fielded (A18.17.14).
-          if (e.summoner !== undefined && counted[e.side].has(e.summoner)) {
+          // A summon counts with its counted summoner, and a rider with its counted carrier, from its spawn: its HP
+          // joins the HP fielded (A18.17.14's G2 readings, 2026-12-21).
+          const summon = e.summoner !== undefined && counted[e.side].has(e.summoner);
+          const rider = e.summoner === undefined && e.from === undefined && riders !== null && riders.side === e.side && riders.card === e.card && riders.left > 0;
+          if (summon || rider) {
             const su = ctx.s.units.find((x) => x.id === e.id);
             if (su) {
               counted[e.side].add(su.id);
               start[e.side] += su.maxHp;
               run.summons[e.side] += 1;
             }
+            if (rider && riders) riders.left -= 1;
           }
           break;
         }
