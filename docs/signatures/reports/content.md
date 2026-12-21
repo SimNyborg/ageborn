@@ -6,9 +6,11 @@ orchestrator's message of 2026-12-21 (from `main-ipy06f` ec1f521, then 499a680 w
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 11:33 UTC: **job 3 closed.** The tests that read the new drop-1 matrix are green: the content's
+  counters and drop-1 tests, AI's signature tests, VIEW's real battles and GATES' static, duels, formations,
+  proxies, report and scenarios tests (16 files, 149 tests; `S/sig-content/job3/checks2.log`).
 - 2026-12-21 11:07 UTC: **job 3, task 4 done** (9686669): `counters.sig1.json` on 499a680 (the shove in reach) with
-  summons counted; hash sent to the orchestrator at once. The tests that read the drop-1 matrix (content, AI, VIEW's
-  real battles, GATES) wait in the heavy queue.
+  summons counted; hash sent to the orchestrator at once.
 - 2026-12-21 ~11:00 UTC: **job 3, tasks 1-3 committed** (b2e9e0a, ccd72c4): summons count in the drop matrices'
   duel, the raider and Q10 renames with their strings, the shove texts. Checks green (both `tsc` projects, `eslint`,
   34 vitest files with 971 tests; `S/sig-content/job3/checks.log`).
@@ -43,7 +45,7 @@ The lead's decisions on questions 5-10 (DESIGN A18.17.3, A18.17.7, A18.17.14; `d
 | 2 | The renames: the raiders (Q6) and the nine pairs no duel shows (Q10), with every Strong and Weak line they touch | done | b2e9e0a |
 | 3 | The shove texts: "shoves the target and spoils its swing" | done | b2e9e0a |
 | 4 | `counters.sig1.json` on the shove in reach (499a680) and the summon duel | done | 9686669 |
-| 5 | The live content (7261ed9b) and the live matrix (53203c9e) unchanged | on every commit | - |
+| 5 | The live content (7261ed9b) and the live matrix (53203c9e) unchanged | on every commit (tests; `counters.ts --check`) | - |
 
 ### Task 1: summons count with their summoner (Q9)
 
