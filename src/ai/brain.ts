@@ -45,7 +45,7 @@ import {
   type Sfc32State,
 } from '@/core';
 import type { BotAction } from './actions';
-import { ENGAGE_BP, LONG_RANGE_BALL_MIN, LR_BALL_WAVE_BP, longRangeValue, SHELL_FLAG_PAST, shellingFront } from './balls';
+import { ballMixBonus, ENGAGE_BP, LONG_RANGE_BALL_MIN, LR_BALL_WAVE_BP, longRangeValue, SHELL_FLAG_PAST, shellingFront } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
 import {
   COUNTER_RADIUS,
@@ -714,7 +714,8 @@ export class Brain {
       const quietGate = !v.foes.some((u) => u.p <= e.midLane);
       // In a quiet moment a level is only worth it while it still pays back by 6:00.
       const paysBack = nextTreasury !== null && v.now + Math.trunc((nextTreasury * TICKS_PER_SECOND) / incomePerSec) <= incomeWindow.paybackBy;
-      const research = this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng) : null;
+      // SIG-AI job 2 (V+): no War Council item while a set long-range ball masses; the gold goes into the army.
+      const research = !lrSet && this.researchDue(v, clock) ? this.plannedResearch(v, mem, rng) : null;
       if (nextTreasury !== null && v.treasury < treasuryMax && (rushing || (((gateFailed && !keepPace) || (quietGate && paysBack)) && v.now < incomeWindow.before) || (quietGate && this.passiveTreasury(v, mem, nextTreasury, incomePerSec)))) {
         this.goal = { kind: 'treasury', amount: nextTreasury };
       } else if (fortSave?.why === 'camp') {
@@ -1280,6 +1281,8 @@ export class Brain {
     const e = book.econ;
     if (v.ageUncertain) return { scored: [] };
     const sig = this.sigTrainRules(v, s.wave === true);
+    // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`).
+    const ballMix = t.answersBall && v.obs.foe.stance === 'hold' && longRangeValue(v) >= LONG_RANGE_BALL_MIN;
     const ctx = this.counterContext(v, mem);
     const push = fPush(v.myArmy, v.foeArmy);
     // f_role counts cards, not bodies: a squad member (X0 M1) is its share of one card, so a Pair does
@@ -1329,7 +1332,8 @@ export class Brain {
         (P.signatureCards.includes(c.id) ? P.signatureBiasBp : 0) +
         (this.opening.favorite === c.id ? FAVORITE_BONUS : 0) +
         (s.allIn ? ALL_IN_BONUS : 0) +
-        sig.style(c);
+        sig.style(c) +
+        (ballMix ? ballMixBonus(c) : 0);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;

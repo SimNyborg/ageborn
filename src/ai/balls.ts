@@ -17,7 +17,7 @@
  * Money in whole gold, distances in milli-lu (the bot's frame), ratios in bp.
  */
 import { BP } from '@/core';
-import type { CardBook } from './book';
+import type { CardBook, UnitCard } from './book';
 import type { View } from './view';
 
 /** Shooters worth this much (whole gold) shelling the bot's line from beyond its reach make it "outranged". */
@@ -75,6 +75,17 @@ export function longRangeValue(v: View): number {
     sum += u.value;
   }
   return sum;
+}
+
+/**
+ * The train-score bonus (bp) a card gets against a held long-range ball: a Support card (its heal or aura keeps the
+ * army standing under chip damage from arcs; the bot fielded 1% Support there against the ball's 20%) and a card whose
+ * first attack splashes (a held ball is a clump).
+ */
+export const BALL_SUPPORT_BONUS = 6000;
+export const BALL_SPLASH_BONUS = 3000;
+export function ballMixBonus(c: UnitCard): number {
+  return (c.group === 'support' ? BALL_SUPPORT_BONUS : 0) + ((c.shot?.splash ?? 0) > 0 ? BALL_SPLASH_BONUS : 0);
 }
 
 /** The enemy's trained ground army in the bot's half (whole gold). */
