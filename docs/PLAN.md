@@ -364,3 +364,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   Weekly review: docs/weekly-2026-12-21.md. Followers 163. All batch-2 wakes present.
 - 2026-12-21 12:12: DV37 posted (last of batch 1).
 - 2026-12-21 16:36: story-dv37 posted; batch 1 complete.
+- 2026-12-21 evening: the Sunday reels also cleared the ~110 wall: DV35 293 at 32 h, DV36 233 at 26 h. All four
+  weekend reels of batch 1 (DV33-DV36) beat every weekday one (109-119). T13 leans to weekend timing, but the
+  Saturday pair is far above the Sunday pair, so content still matters. DV37 (Mon) 165 at 10 h. Followers 163, no new
+  comments. No plan change: batch 2 already has weekend reels to test it.
