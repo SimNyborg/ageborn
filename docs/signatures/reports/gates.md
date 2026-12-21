@@ -178,7 +178,7 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | G3 two answers | 2 answers ≥ 55, one costing no more | 54 of 61 | FAIL |
 | G4 distinctness | no fighting pair r ≥ 0.92 | 31 of 393 pairs | FAIL |
 | Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS |
-| G5 exploit proxies | A18.17.14 ceilings | **`cover_ball` 82.0% (Short) and 77.0% (Standard), `legion_screen` 77.0% and 78.0%** against ≤ 45% (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0% | FAIL |
+| G5 exploit proxies | A18.17.14 ceilings | **`cover_ball` 82.0% (Short) and 77.0% (Standard), `legion_screen` 77.0% and 78.0%** against ≤ 45% (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
 | Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9; Hoplite vs Legion 41.5% | PASS |
 | G6 formations, member rows | +2 to +8 per card; a forced row in threes where on and off score the same in every seed | 6 of 14: Hide Shield +6.5, Spear Hunter +2.0, Hunting Wolves +7.2, Shield Bearer +6.3, Phalangite +5.3, Pikeman +4.5. Fail: Footman -1.5, War Chariot +0.3, the Legion's testudo +1.0, Kennel Master -2.0, Destrier Knight -0.5; forced rows: Tuskback -0.8, Beast Caller -0.5, **Sabertooth 0.0 even in threes** (it leaps, so it never stands linked: its Pack never forms). Smoke CIs ±2-9 points | FAIL |
 | G6 formations, breakers | the value to ≤ 0, or a cut ≥ 5 | 16 of 25 pass. Fail: the Rockfall Shaman leaves the Stone wall +1.0; the leaper and the shove do not cut the Phalanx (+5.2, +3.2 against a +2.2 neutral), braced troops do not cut the Wedge (+2.9 Stone, +2.8 Bronze, +2.7 Medieval), the Cave Bear's daze leaves the Pack +1.5, the Bronze Phalanx is worth 0 against a chariot, the testudo's breakers cut 3.4-3.5 of a +3.4 value (the slow, -0.1, and the siege bolts and melee, 0.0, pass) | FAIL |
@@ -187,6 +187,24 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | G9 performance | per unit-tick within +15%, ≤ 850 ms | the lead's run on 499a680 with this bench: +7.1% per unit-tick (raw +20.8%), budget holds; my re-run on the next tree, through `quiet.sh` | pending (my re-run) |
 | G10 readability | captures and the owner's check | SIG-VIEW's | pending |
 | Raid report (A18.17.12) | reported | Short Wars with raids > 30% of the loser's base damage: 8.3% (tier II), 9.7% (III), 9.7% (IV); War Path Normal: Stone 5.0%, Bronze 15.0% | reported |
+
+## G5's held balls, diagnosed (2026-12-21, ec1f521, Short, against tier VII)
+
+| Run | Cover ball | Legion screen | Flag ball |
+|---|---|---|---|
+| drop content (G5) | 82.0% | 77.0% | 34.0% |
+| drop content, Cover off for every card (`--variant cover.off`) | 82.0% | - | - |
+| drop content, the testudo off (`--variant testudo.off`) | - | 77.0% | 34.0% |
+| drop content, the bot on a 7-troop baseline (50 matches each) | 76% | 78% | 28% |
+| live content (no drop card exists) | 41.0% | 78.0% | 43.0% |
+
+The Legion screen's win comes from its composition (Long range and Ranged held at 800 with the aura), which wins
+as much on the live content, where it has no Legion: a held long-range ball the B12 set does not cover, so a
+finding about the live game. The cover ball doubles from the live content to the drop's (41% to 82%), but not
+through Cover: the drop's other changes carry it (its shooters, the Snag slows, or the AI's drop-1 behaviour). My
+proxies field 7 troops where the A2.14 bot fields 5; with the bot on 7 the numbers barely move, so that is not it
+either. Reports: `reports/sig1/g5.coveroff.short`, `reports/sig1/g5.testudooff.short`,
+`S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
 
 ## Findings on SIM M2 and M3 (2026-12-15)
 
