@@ -3203,3 +3203,18 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   the Bronze Colossus (72; the Phalangite 46), so the Colossus names it alone and needs a second answer; the Kennel
   Master's named counters stay below 60 with the summon fix (Greatsword Knight 8 → 30, Mangonel 27 → 21), so they are
   renamed or the card goes to tuning like the others.
+
+## Signatures drop 1 (SIG-LEAD): G5's held balls, a live exploit and the cover ball's gain (2026-12-21)
+
+- **The long-range held ball is a live exploit, fixed apart from the drop.** GATES' diagnoses: on live content the
+  Legion screen's held ball (Long range and Ranged held at 800 lu with the aura) wins 78% against tier VII, and on drop
+  content with the testudo off it still wins 77%. So the drop's `legion_screen` row (77%) measures the live exploit,
+  not the Legion. Fixing it here (an AI answer or live numbers) would change the live game before the switch (PLAN
+  rule 1), so the orchestrator queues a separate live fix (the AI's answer to a held ball, with the held-ball proxy
+  added to the B12 exploit set). Until it lands, G5 reads `legion_screen` against the same proxy on live content: it
+  passes when the drop's row is at most 2 points above the live row. The ≤ 45% ceiling applies again after the fix.
+- **The cover ball's gain is split by card before any lever moves.** The cover ball rises from 41% on live content to
+  82% on drop content, and still wins 82% with every Cover off, so Cover does not drive it. GATES reverts one drop
+  change at a time on drop content: each drop-changed card in the plan, plus the AI's drop-1 rules as one more entry
+  (SIG-AI's "off" variant). It reports each entry's share of the gain, with paired seeds against tier VII in Short.
+  Tuning (T) acts on that split; the Cover levers in A18.17.14 wait for it.

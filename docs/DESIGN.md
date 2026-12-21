@@ -6617,6 +6617,8 @@ Same commands and public observation (A7.1); persona and AI labels unchanged.
 - Two scenario kinds: `front`, a shooter that wins from behind a front (both sides behind two of the age's Infantry Commons at equal gold, the counter against the threat, ≥ 60), and `charge`, a slow or chaff against a charger (the charger starts at full run-up against the counter holding at its flag, ≥ 60).
 - Siege range is no counter of a troop that walks inside its 150 lu, and a cheaper card that loses at equal gold is no counter of a Legendary or an Epic: those names change, to cards that score ≥ 60 (CONTENT); a Legendary or Epic that no same-age card beats goes to tuning as a G3 finding. Pairs within 5 points of the line stay with tuning (T).
 
+**G5's reading** (the lead's decision of 2026-12-21): the long-range held ball (Long range and Ranged held at 800 lu with the aura) already wins 78% against tier VII on live content, an exploit the B12 set never covered, so it gets a separate live fix (the AI's answer to a held ball). Until that lands, a proxy built on it (`legion_screen`) reads against the same proxy on live content and passes when the drop's row is at most 2 points above the live row; the ceiling applies again after the live fix. The cover ball's drop gain (41% live → 82%, the same with every Cover off) is split by card, one drop change reverted at a time and the AI's drop-1 rules as one more entry, before any lever moves.
+
 Levers, in order: Cover 25 → 20%, link 48 → 40 lu, Shield Wall 35 → 30% (held balls); run-up 120 → 160 lu (Momentum); the testudo's item 45 levers (5.7); the hold-back order (raiders).
 
 #### A18.17.15 Effort, risks and the cut list
