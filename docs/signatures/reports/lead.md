@@ -147,6 +147,15 @@ Findings: raider HP is the strong lever (base damage barely moves the raiders; s
 and the Torch Runner's rows are their live rows, and the stagger-only shove strengthens the Stone and Bronze baselines
 (the wolves +19.4 → +9.4, the Thracian Raider +14.2 → +9.4 before their own numbers).
 
+**T3, every changed card** (n = 400; live rows where measured): Stone: Sabertooth 0.0, Hunting Wolves +2.1, Hide Shield
+-4.2 (live +5.9), Torch Runner +14.4 (live +15.7), Bolas Thrower +9.9 (live +6.4; its Snag at 30% for 1.5 s or 25%
+for 2 s reads +8.9 and +10.5, so the Snag is not why), Woolly Rhino +3.7 (live +1.2), Boulder Hurler 0.0, Beast Caller
++1.1, Elk Chieftain -1.1. Bronze: Scorpion -0.3, Shield Bearer -5.4 (live -3.6), Thracian Raider -0.3, War Elephant
+-3.1, Belly Bowman +1.1, Aulos Piper +0.2, Minotaur +0.9, Legion +0.5. Medieval: Ursa Paladin +25.1 (live +28.4),
+Flailman +0.1, Brigand +2.0, Crossbowman -5.6 (live +0.1), Kennel Master -1.0, Mangonel Cart -0.9. Every central value
+is within 6 of 0 or of its live row; the Crossbowman is the one to watch at release size (±3). Ready to write into
+drop1.ts (`S/sig/tune/apply_t.py`) once CONTENT's job 4 is merged.
+
 ## Notes for the tracks
 
 - The W2-W4 art waves already rendered their ages' pose clips (`pipeline.POSE_CLIPS`): the Medieval four exist, the
