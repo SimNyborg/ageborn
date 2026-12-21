@@ -4,21 +4,22 @@
  * A drop's rows live here as an overlay, one module per drop (`drop1.ts`): patches of existing unit rows, new
  * unit rows (the Legion), economy patches (`formation.links`) and meta-table patches (General plans, the roster
  * shape, the arena gating), plus the Card Album entries and lore lines the drop adds. The overlay applies only
- * when asked: the live game compiles with {@link LIVE_SIGNATURE_DROP} drops applied (0 until drop 1 ships), so
- * the live content, its hash, stored replays, the counter matrix and goldens 01-17 cannot move before the
- * switch. Tools, tests and dev pages compile `contentFor({ signatures: 1 })` (`src/content/index.ts`).
+ * when asked: the live game compiles with {@link LIVE_OVERLAYS} applied (none until drop 1 ships), so the live
+ * content, its hash, stored replays, the counter matrix and goldens 01-17 cannot move before the switch. Every
+ * drop the live game does not play is reached through `src/content/drops.ts` (`contentFor({ signatures: 1 })`), a
+ * separate entry, so the live game's content chunk holds no drop data.
  *
- * At the switch-on (the lead's commit) the constant becomes 1, with `SIM_VERSION` 11.0.0 and the regenerated
- * counter matrix (PLAN section 7).
+ * At the switch-on (the lead's commit) {@link LIVE_SIGNATURE_DROP} becomes 1 and {@link LIVE_OVERLAYS} `[drop1]`
+ * (`signatures.test.ts` checks that the two agree), with `SIM_VERSION` 11.0.0 and the regenerated counter matrix
+ * (PLAN section 7).
  *
- * Data and pure functions only: {@link applySignatures} returns patched copies and never mutates its inputs.
+ * Types and pure functions only: {@link applyOverlays} returns patched copies and never mutates its inputs.
  */
 import type { AttackDef, EconomyRules, UnitDef } from '@/contracts/content';
 import type { AgeId, CardId } from '@/contracts/ids';
 import type { AgeRosterShape, GeneralId, MetaTables } from '../../types';
 import { cloneData } from '../../util';
 import type { RawAgeTables, RawContent } from '../types';
-import { drop1 } from './drop1';
 
 /** The highest signature drop the live game plays (0: none; 1 once drop 1 ships, A18.17.13). */
 export const LIVE_SIGNATURE_DROP = 0;
@@ -80,14 +81,18 @@ export interface SignatureOverlay {
   readonly ageFlavourKeys?: Readonly<Partial<Record<AgeId, string>>>;
 }
 
-/** Every signature drop defined so far, in drop order. */
-export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1];
+/**
+ * The overlays the live game plays, drops 1..{@link LIVE_SIGNATURE_DROP} in order: none until drop 1 ships. They are
+ * the only drop data the live content chunk holds; the switch-on imports `drop1` here and lists it. Every defined
+ * drop is listed in `src/content/drops.ts` (`SIGNATURE_DROPS`).
+ */
+export const LIVE_OVERLAYS: readonly SignatureOverlay[] = [];
 
-/** The highest drop defined so far (`contentFor` accepts 0 to this). */
-export const LATEST_SIGNATURE_DROP: number = SIGNATURE_DROPS.length;
-
-/** The overlays that make up drop `drop` (drops 1..drop, in order). Throws on a drop that is not defined. */
-export function overlaysUpTo(drop: number, overlays: readonly SignatureOverlay[] = SIGNATURE_DROPS): SignatureOverlay[] {
+/**
+ * The overlays that make up drop `drop` out of `overlays`, the list of drops 1..n in order (drops 1..drop). Throws on
+ * a drop the list does not define.
+ */
+export function overlaysUpTo(drop: number, overlays: readonly SignatureOverlay[]): SignatureOverlay[] {
   if (!Number.isInteger(drop) || drop < 0 || drop > overlays.length) {
     throw new Error(`Unknown signature drop ${drop} (defined: 0-${overlays.length})`);
   }
@@ -178,14 +183,15 @@ function applyOne(raw: RawContent, meta: MetaTables, o: SignatureOverlay): { raw
 }
 
 /**
- * The raw tables and meta tables with signature drops 1..`drop` applied, as patched copies (the inputs are never
- * mutated; unpatched rows are shared). Drop 0 returns the inputs themselves.
+ * The raw tables and meta tables with signature drops 1..`drop` of `overlays` applied, as patched copies (the inputs
+ * are never mutated; unpatched rows are shared). Drop 0 returns the inputs themselves. `src/content/drops.ts` binds
+ * it to every defined drop (`applySignatures`).
  */
-export function applySignatures(
+export function applyOverlays(
   raw: RawContent,
   meta: MetaTables,
   drop: number,
-  overlays: readonly SignatureOverlay[] = SIGNATURE_DROPS,
+  overlays: readonly SignatureOverlay[],
 ): { raw: RawContent; meta: MetaTables } {
   let out = { raw, meta };
   for (const o of overlaysUpTo(drop, overlays)) out = applyOne(out.raw, out.meta, o);

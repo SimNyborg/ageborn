@@ -5,7 +5,8 @@
  */
 import type { CardId, Observation, Side } from '@/contracts';
 import { seedSfc32 } from '@/core';
-import { contentFor, type Content } from '@/content';
+import type { Content } from '@/content';
+import { contentFor } from '@/content/drops';
 import { cardBook, type CardBook } from '../book';
 import { Brain, type DecisionTrace } from '../brain';
 import { Ledger } from '../ledger';

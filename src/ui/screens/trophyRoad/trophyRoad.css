@@ -7,7 +7,7 @@
 .ui-screen--trophyRoad .ui-screen__body {
   background:
     radial-gradient(ellipse at 50% 100%, rgba(255, 197, 61, 0.12), transparent 60%),
-    linear-gradient(180deg, #1c2a4a, #2b2440 60%, #3a2a30);
+    linear-gradient(180deg, #1c2a4a, #1f2530 60%, #3a2a30);
 }
 .road {
   position: relative;
@@ -63,7 +63,7 @@
   transform: translate(-50%, -50%);
   border: 3px solid var(--ui-ink);
   border-radius: 50%;
-  background: #5a567a;
+  background: #56607a;
   color: #fff;
   box-shadow: 0 3px 0 var(--ui-ink);
 }
@@ -82,7 +82,7 @@
   padding: 8px 12px;
   border: 3px solid var(--ui-ink);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(58, 53, 111, 0.95), rgba(31, 27, 62, 0.97));
+  background: linear-gradient(180deg, rgba(49, 58, 75, 0.95), rgba(26, 31, 41, 0.97));
   box-shadow: var(--ui-shadow-drop);
   min-height: 60px;
 }
@@ -229,7 +229,7 @@
   height: 44px;
   padding: 0;
   overflow: hidden;
-  background: #3a3150;
+  background: #39424f;
 }
 .road-rw__text {
   display: grid;

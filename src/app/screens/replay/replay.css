@@ -27,7 +27,7 @@
   padding: 5px 14px 5px 6px;
   border: 3px solid var(--ui-ink, #1b1330);
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--ui-panel-hi, #3a356f) 0%, var(--ui-panel, #2b2754) 100%);
+  background: linear-gradient(180deg, var(--ui-panel-hi, #313a4b) 0%, var(--ui-panel, #2b2754) 100%);
   box-shadow: 0 4px 0 var(--ui-ink, #1b1330), 0 10px 24px rgba(0, 0, 0, 0.35);
   white-space: nowrap;
 }
@@ -133,7 +133,7 @@
   padding: 6px;
   border: 3px solid var(--ui-ink, #1b1330);
   border-radius: 999px;
-  background: rgba(31, 27, 62, 0.88);
+  background: rgba(26, 31, 41, 0.88);
   box-shadow: 0 4px 0 var(--ui-ink, #1b1330), 0 12px 28px rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(4px);
   white-space: nowrap;
@@ -162,7 +162,7 @@
   padding: 0 10px;
   border-radius: 999px;
   border: 2px solid var(--ui-ink, #1b1330);
-  background: linear-gradient(180deg, var(--ui-panel-hi, #3a356f), var(--ui-panel, #2b2754));
+  background: linear-gradient(180deg, var(--ui-panel-hi, #313a4b), var(--ui-panel, #2b2754));
   color: var(--ui-text, #f7f0dc);
   font-weight: 900;
   cursor: pointer;
@@ -192,7 +192,7 @@
 }
 
 .ab-rbtn--close {
-  background: linear-gradient(180deg, #4a3f7c, #362f63);
+  background: linear-gradient(180deg, #4b5870, #343e50);
   color: var(--ui-muted, #bdb6da);
 }
 
@@ -240,7 +240,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at 50% 45%, rgba(23, 21, 43, 0.35), rgba(23, 21, 43, 0.75));
+  background: radial-gradient(ellipse at 50% 45%, rgba(15, 18, 24, 0.35), rgba(15, 18, 24, 0.75));
   z-index: 60;
   animation: ab-replay-fade 260ms ease-out both;
 }

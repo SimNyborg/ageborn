@@ -35,7 +35,7 @@ export function loadCanvasFonts(): Promise<void> {
     loading = Promise.resolve();
     return loading;
   }
-  const faces = FONT_FILES.map((f) => new FontFace(f.family, `url(${baseUrl()}${f.file}) format('woff2')`, { weight: f.weight, style: 'normal', display: 'swap' }));
+  const faces = FONT_FILES.filter((f) => f.boot).map((f) => new FontFace(f.family, `url(${baseUrl()}${f.file}) format('woff2')`, { weight: f.weight, style: 'normal', display: 'swap' }));
   loading = Promise.allSettled(
     faces.map((face) => {
       set.add(face);

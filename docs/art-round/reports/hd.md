@@ -113,8 +113,9 @@ than 140 MB of room under 600 MB.
   failed load is asked for again after `WORLD_RETRY_MS`.
 - **Graphics Auto's verdict (RUNTIME job 4):** a battle that starts at Lite never takes a hold, so it loads no HD
   sheet (bases, turrets and decorations alike). **A drop to Lite mid-battle:** the bases and turrets switch back to
-  their 1x sheets on that frame and let go of their holds; an HD sheet's texture is destroyed when its last hold
-  goes (the memory comes back at once), one still loading is thrown away when it lands, and a base keeps its hold only
+  their 1x sheets on that frame and let go of their holds; an HD sheet's texture is destroyed 6 s after its last hold
+  goes (`WORLD_HD_LINGER_MS`, so a Restart takes it back; the memory comes back then), one still loading is thrown
+  away when it lands, and a base keeps its hold only
   while an evolve, a skin's bloom or the collapse still draws from it (then lets go); no new hold starts while Lite
   lasts. A decoration prop already in HD keeps it (its sheet stays in the world atlas's prop cache: at most six props,
   under 1.7 MB); a dressing made at Lite asks for none.

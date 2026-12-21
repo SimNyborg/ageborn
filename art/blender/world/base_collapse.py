@@ -1318,8 +1318,9 @@ SKIN_P["bio_dome_arcology"] = dict(white="#D8DCE1", white_lt="#E6E9EC", white_dk
                                    leaf="#5C8E4C", leaf_lt="#74A45E", trunk="#6A5644", soil="#6E5B47", mint="#3AF0B4")
 
 
-def glass_shard(rig, j, c, w=10.0, h=8.0, seed=0):
-    """A shard of a dome pane: a thin grey-teal triangle in a broken white frame."""
+def dome_glass_shard(rig, j, c, w=10.0, h=8.0, seed=0):
+    """A shard of a dome pane: a thin grey-teal triangle in a broken white frame. (World wave D: it was a second
+    `glass_shard`, which shadowed Midnight Neon's and broke that kit with KeyError 'white_lt'.)"""
     rnd = random.Random(seed)
     pts = [(-w / 2, -h / 2), (w / 2, -h / 2 + rnd.uniform(-1, 2)), (rnd.uniform(-1, 2), h / 2)]
     g = Geo().slab(pts, 0, 0.8, rot=(0, rnd.uniform(-20, 20), 0))
@@ -1343,13 +1344,13 @@ def potted_tree(rig, j, c):
 
 def kit_bio_dome_arcology(rig, c):
     yield lambda j: block(rig, j, (11, 7, 5), c["white"], chip=True, seed=1)
-    yield lambda j: glass_shard(rig, j, c, seed=2)
+    yield lambda j: dome_glass_shard(rig, j, c, seed=2)
     yield lambda j: potted_tree(rig, j, c)
     yield lambda j: block(rig, j, (9, 6, 6), c["white_dk"], rot=(10, 20, 0), chip=True, seed=4)
-    yield lambda j: glass_shard(rig, j, c, 12.0, 9.0, seed=5)
+    yield lambda j: dome_glass_shard(rig, j, c, 12.0, 9.0, seed=5)
     yield lambda j: crystal(rig, j, 10, 2.4, c["mint"], c["white_lt"], tilt=30)
     yield lambda j: block(rig, j, (13, 5, 5), c["white_lt"], rot=(0, -10, 0), chip=True, seed=7)
-    yield lambda j: glass_shard(rig, j, c, 8.0, 7.0, seed=8)
+    yield lambda j: dome_glass_shard(rig, j, c, 8.0, 7.0, seed=8)
 
 
 def bio_dome_arcology_extras(c):
@@ -1773,10 +1774,10 @@ def skin_kit_module(skin):
     mod = _kit_namespace(age, f"{skin}_kit", f"{skin}.collapse", build, f"base.{age}@{skin}.collapse", f"{skin} collapse kit")
     mod.EXTRA_META["skin"] = skin
     mod.SKIN = skin
-    if skin in WA_KIT_KINDS or skin in WB_KIT_KINDS or skin in WC_KIT_KINDS:
+    if skin in WA_KIT_KINDS or skin in WB_KIT_KINDS or skin in WC_KIT_KINDS or skin in WD_KIT_KINDS:
         # world wave A part 2: the Stone and Bronze skins' kits take the detail standard with their models (world wave
         # B: the Medieval and Gunpowder skins' kits too, WB_KIT_KINDS; world wave C: the Industrial and Modern skins'
-        # kits, WC_KIT_KINDS)
+        # kits, WC_KIT_KINDS; world wave D: the Future and Cosmic skins' kits, WD_KIT_KINDS)
         from world import kit_wa as KW
         from world import look_world as LW
         # (the world items' shading: the bases' stronger core shadow turns the moss's shadow tone into the colour
@@ -1784,8 +1785,8 @@ def skin_kit_module(skin):
         # (the Ziggurat's gold bits take no core shadow: darkened in linear light, the gold's sRGB saturation rose past
         # the colour rule's 40% on the small gold piece)
         shade = dict(KW.SHADE_WORLD, core=0.0) if skin == "gilded_ziggurat" else KW.SHADE_WORLD
-        LW.opt_in(mod, (WA_KIT_KINDS.get(skin) or WB_KIT_KINDS.get(skin) or WC_KIT_KINDS[skin])(c), highlight=1.6,
-                  shade=shade)
+        LW.opt_in(mod, (WA_KIT_KINDS.get(skin) or WB_KIT_KINDS.get(skin) or WC_KIT_KINDS.get(skin) or WD_KIT_KINDS[skin])(c),
+                  highlight=1.6, shade=shade)
         # the kits keep their own lighter line (render_collapse: 1.9 px, fill x 0.5, value <= 0.45) with v4's inner
         # cover, as the decorations keep theirs: v4's wider, darker line added the moss's dark green to the colour
         # rule's yellow band on the small pieces and grew the sheet
@@ -1846,6 +1847,22 @@ WC_KIT_KINDS = {
                                        c["steel"]: "iron"},
     # (the Copper Foundry's kit keeps its shipped look: lifted, its polished copper piece rose 5.7 points over the
     # colour rule's share; the kit shows only while the base falls)
+}
+
+# world wave D: the material kinds of the Future and Cosmic skins' kits (their rock, crystal outcrop stone, charcoal
+# and dark hulls take none, as on the skins; the neon, nebula and lamp glows stay light), from each kit's palette
+# (Midnight Neon's kit renders again since the Bio-Dome kit's shard is `dome_glass_shard`: a second `glass_shard` of
+# the same name shadowed the first, which kit_midnight_neon calls)
+WD_KIT_KINDS = {
+    "midnight_neon": lambda c: {c["trim"]: "iron", c["glass"]: "glass", c["glass_lt"]: "glass"},
+    "crystal_spire": lambda c: {c["crystal"]: "glass", c["crystal_mid"]: "glass", c["crystal_dk"]: "glass"},
+    "nebula_ark": lambda c: {c["armor"]: "ceramic", c["armor_lt"]: "ceramic", c["trim"]: "iron"},
+    "bio_dome_arcology": lambda c: {c["white"]: "ceramic", c["white_lt"]: "ceramic", c["white_dk"]: "ceramic",
+                                    c["glass"]: "glass", c["glass_lt"]: "glass", c["leaf"]: "fur", c["leaf_lt"]: "fur",
+                                    c["trunk"]: "wood"},
+    "asteroid_citadel": lambda c: {c["white"]: "ceramic", c["white_lt"]: "ceramic"},
+    "solar_sail_ark": lambda c: {c["white"]: "ceramic", c["white_lt"]: "ceramic", c["white_dk"]: "ceramic",
+                                 c["sail"]: "cloth", c["sail_dk"]: "cloth", c["rib"]: "bronze", c["rib_dk"]: "bronze"},
 }
 
 

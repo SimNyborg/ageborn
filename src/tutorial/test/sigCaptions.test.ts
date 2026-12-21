@@ -4,7 +4,7 @@
  * aimed attack; live content's events and cards never fire one.
  */
 import { describe, expect, it } from 'vitest';
-import { contentFor } from '@/content';
+import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
 import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SignatureCaptions, sigCaptionKey } from '../hints';
 import { Harness, config } from './helpers';

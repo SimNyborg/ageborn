@@ -1244,25 +1244,36 @@ export class VisualsArtProvider implements ArtProvider {
    */
   private decorationProps(): DecorationProps | null {
     if (this.force !== null && this.force !== 'atlas') return null;
-    this.decoProps ??= {
-      has: (id) => WORLD_DECORATIONS.includes(id),
-      get: (id) => this.atlas.world.get(decorationSheetSource(id)),
-      ensure: (id) => this.atlas.world.ensure(decorationSheetSource(id)),
-      // the world HD tier: the props' HD sheets, which a dressing asks for only outside Lite (`dressing.ts`)
-      hd: this.atlas.world.hd
-        ? {
-            get: (id) => {
-              const hd = worldHdSource(decorationSheetSource(id));
-              return hd ? this.atlas.world.get(hd) : undefined;
-            },
-            ensure: (id) => {
-              const hd = worldHdSource(decorationSheetSource(id));
-              return hd ? this.atlas.world.ensure(hd) : Promise.resolve(null);
-            },
-          }
-        : null,
-    };
+    if (!this.decoProps) {
+      const world = this.atlas.world;
+      const hd = world.hd ? this.decorationHdProps() : null;
+      this.decoProps = {
+        has: (id) => WORLD_DECORATIONS.includes(id),
+        get: (id) => world.get(decorationSheetSource(id)),
+        ensure: (id) => world.ensure(decorationSheetSource(id)),
+        // the world HD tier: the props' HD sheets, which a dressing asks for only outside Lite (`dressing.ts`); none
+        // while a menu stage lives (the Customize diorama draws its props from their 1x sheets, as its base and turrets)
+        get hd() {
+          return hd && !world.stageLive ? hd : null;
+        },
+      };
+    }
     return this.decoProps;
+  }
+
+  /** The decoration props' HD sheets through the world atlas (the world HD tier). */
+  private decorationHdProps(): NonNullable<DecorationProps['hd']> {
+    const source = (id: string): string | null => worldHdSource(decorationSheetSource(id));
+    return {
+      get: (id) => {
+        const hd = source(id);
+        return hd ? this.atlas.world.get(hd) : undefined;
+      },
+      ensure: (id) => {
+        const hd = source(id);
+        return hd ? this.atlas.world.ensure(hd) : Promise.resolve(null);
+      },
+    };
   }
 
   private decoProps: DecorationProps | null = null;

@@ -1,0 +1,165 @@
+{
+  "comment": "The ElevenLabs test batch (owner queue items 53 and 54): which takes each sound id keeps and how they are mastered. Takes are named by generation id; `layers` builds a variant from several takes (gain dB, rate = playback speed, a pitch change). Targets, ceilings and high passes are the in-house ones (tools/audio/sfx/sounds.py), so a new sound replaces an old one at the same loudness. Lengths are capped near the in-house ones (hits 0.12-0.2 s there), so dense fights do not smear (AUD-4).",
+  "sfx": {
+    "hit_blunt": {
+      "target": -22,
+      "ceiling": -6,
+      "hp": 60,
+      "max_s": 0.3,
+      "note": "All eight takes of the club prompts came out as sub-bass thumps (energy under 80 Hz); the best one (BMak) is the body, and an octave-down wooden knock from the ui_click takes gives the mid-band punch a phone speaker needs.",
+      "variants": [
+        {
+          "layers": [
+            {
+              "take": "BMaklHEtJlasv787ashH",
+              "hp": 70,
+              "rate": 1.0
+            },
+            {
+              "take": "7Rjz4ExOYQHuI1V93PSL",
+              "rate": 0.5,
+              "gain": -4
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "BMaklHEtJlasv787ashH",
+              "hp": 70,
+              "rate": 0.94
+            },
+            {
+              "take": "7aXgmqp3IaSzISoyzJ2x",
+              "rate": 0.55,
+              "gain": -4
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "BMaklHEtJlasv787ashH",
+              "hp": 70,
+              "rate": 1.06
+            },
+            {
+              "take": "o4zkHziUNcU87WRkHPTI",
+              "rate": 0.6,
+              "gain": -4
+            }
+          ]
+        }
+      ]
+    },
+    "hit_slash": {
+      "target": -22.5,
+      "ceiling": -6,
+      "hp": 60,
+      "max_s": 0.3,
+      "takes": [
+        "LTD7IZVMYHgPCr2ofArn",
+        "clms6BCr82d2ZbBRbEiN",
+        "vkIT9p8pj0GaEbUcXoYj"
+      ]
+    },
+    "hit_pierce": {
+      "target": -22.5,
+      "ceiling": -6,
+      "hp": 60,
+      "max_s": 0.26,
+      "takes": [
+        "3XgGvvXjpW3s9JFl7Vgg",
+        "5Ud8wtbQvEMb9G57AyPb",
+        "e8LFRBttOFMHU3iu8iIm"
+      ]
+    },
+    "hit_heavy": {
+      "target": -19.5,
+      "ceiling": -6,
+      "hp": 45,
+      "max_s": 0.5,
+      "takes": [
+        "9xbG7whqW5jFbkmWxjLA",
+        "CIm4SSW8Qf4Wq0WXxbRm",
+        "FEIDoA8sv62fKGeGQRZC",
+        "kpteIiUXEuL5tyTjxIVp"
+      ]
+    },
+    "swing_whoosh": {
+      "target": -32,
+      "ceiling": -1.5,
+      "hp": 160,
+      "max_s": 0.3,
+      "eq": "highshelf=f=2500:g=5",
+      "note": "Both prompts gave low 'whomps'; a high pass at 160 Hz and a 5 dB air shelf turn the best three into swishes.",
+      "takes": [
+        "l8jBkc0TX2OJrP7SzGQt",
+        "n00HhlLlsQsvdvvwHwUB",
+        "RokQh4NK4KKSuBtBzUU5"
+      ]
+    },
+    "spawn_pop": {
+      "target": -26,
+      "ceiling": -1.5,
+      "hp": 60,
+      "max_s": 0.32,
+      "takes": [
+        "ZRa2NkgZnToKbI5msWvv",
+        "qBLJDJcS4SoELJzqYdi4",
+        "qY5bp1WMhXAxEyFnwSzR",
+        "xiyWrlMZnmI8upoaDE7u"
+      ]
+    },
+    "die_bio": {
+      "target": -24,
+      "ceiling": -1.5,
+      "hp": 150,
+      "max_s": 0.45,
+      "takes": [
+        "drN4dFJKtKtCJEEhimtT",
+        "IGhRuB2laLEe1MS6JMMd",
+        "M3ghwJHjJRrCu0vVavYL",
+        "qaComxxqrfURmySd5XUh"
+      ],
+      "eq": "equalizer=f=1400:t=q:w=1.2:g=4",
+      "note": "Male grunts lose 6-9 LU on a phone speaker; a 150 Hz high pass and a 4 dB lift at 1.4 kHz (the vowel's formants) keep them readable."
+    },
+    "coin_gain": {
+      "target": -26,
+      "ceiling": -1.5,
+      "hp": 300,
+      "max_s": 0.35,
+      "takes": [
+        "5gWFoLi1cwCMl6wLVgYf",
+        "Qat1ttfouA12i5g18zGL",
+        "SjTqc5ssngpSZeX3dCdh",
+        "XZpUqnamikquXlkQ4ijC"
+      ]
+    },
+    "base_hit": {
+      "target": -24,
+      "ceiling": -1.5,
+      "hp": 45,
+      "max_s": 0.6,
+      "phone_gap": -6,
+      "takes": [
+        "3J6TcC1OhGiPPeGjD430",
+        "HfSQKwlNGkpO40nokb73",
+        "oeqarBo7N0p9Tz6pAC3m",
+        "twze1HEZVZFBqoH43rqh"
+      ]
+    },
+    "ui_click": {
+      "target": -27,
+      "ceiling": -1.5,
+      "hp": 180,
+      "max_s": 0.14,
+      "takes": [
+        "7Rjz4ExOYQHuI1V93PSL",
+        "7aXgmqp3IaSzISoyzJ2x",
+        "o4zkHziUNcU87WRkHPTI"
+      ]
+    }
+  }
+}

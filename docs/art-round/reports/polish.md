@@ -16,9 +16,12 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   `boot-multi.mjs` (the variant diagnosis), `build.mjs` and `static.mjs` (production builds served without copying `public/`).
 - The orchestrator chose pair A (Lilita One + Signika) at 09:41 UTC: Lilita only for titles, buttons, numbers and
   banners; body, labels and long card text in Signika.
-- **Done 12:45 UTC.** All three tasks and the review are in; checks and e2e pass; every server stopped (by PID). Open
-  for others: `docs/requests/polish-violet-pockets.md`, `docs/requests/polish-narration-caption-face.md`; the
-  orchestrator may still want the drop shadows off (section 4) or a display-face preload despite its cost.
+- **Job 1 done 12:45 UTC.** The orchestrator accepted "no font preload" and kept the logo's drop shadows.
+- **Job 2** (from 19:50 UTC, on `main-ipy06f` 98481c4, fast-forwarded): the orchestrator approved both requests (the
+  last violet surfaces, the narrator's subtitles in the text face); a stroked-text bug from job 1 was found and fixed
+  on the way (section 6). Before/after: the before tree (`S/polish/before2-tree`, a `git archive` of 98481c4 with its
+  own `public/fonts`) on 8206, the worktree on 8207; captures `S/polish/cap2.mjs`, shots in `S/polish/shots2/`.
+  **Job 2 done 21:10 UTC**; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -184,6 +187,43 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
 - Home: the "New: 3 decks" tip now lets "3 ages" show beside it (the narrower face exposes an overlap that was already
   there); the HUD's "Evolving..." tag covers "Army 33/60" in both builds.
 
+## 6. Job 2: the last violet surfaces, the narrator's subtitles, clean stroked text
+
+**Violet surfaces to slate** (`docs/requests/polish-violet-pockets.md`, approved): the mapping of job 1
+(`S/polish/tools/reslate2.py`, `reslate2b.py`), on Trophy Road (the screen's sky, reward cards, node discs, the gate's
+opening in `GateArch.tsx`), the VS screen and its strip, Profile (stat tiles, match rows, chip button; Draw's result is
+neutral grey beside Win's green and Loss's red), Conquest (screen, General cards, star wells), `home.css` (Home,
+Progress's "Next reward" row, War Path: plates, panels, wells, drum shadows, the locked nav button), the capsule drums'
+shadows, the replay bar, close button and end card, the pause overlay's inner shade, and `app.css`'s own surfaces
+(title vignette and cards, the soft chip, scrim, pause hint, result and countdown shades, the rotate screen, the tester
+dialog: edge, emblem and badge in steel). Never `.ab-bubble` or `hud.css` (SIG-UI's this week). A second scan, which
+also reads 8-digit hex (`#RRGGBBAA`), found those app surfaces and three more, moved as well: the skin picker's cards
+(`shared.css`), the hub's tier pill (`hub.css`) and the Flag Atlas reward strip and reveal card (`flagAtlas.css`; the
+strip was Tailwind's purple-500). Left: near-black violet inks and shadows (`#1b1330`, `rgba(27, 19, 48, a)` and kin
+in a dozen component files), which read as black. Violet that means something stays: Epic, the Cosmic age,
+Aether/Dust, the Aeon tier (its own electric indigo, `--ui-tier-aeon: #5d3dff`) and the Friend mode.
+
+**The narrator's subtitles** (`docs/requests/polish-narration-caption-face.md`, approved): `.nar-caption` in the text
+face; size and weight unchanged.
+
+**Clean stroked text (a job 1 bug, fixed).** Outlined text in the text face showed lines inside its letters (the app's
+"Paused" title in onboarding battles was the plainest): Signika shipped as a variable font, which keeps overlapping
+outlines, and Chrome's `-webkit-text-stroke` strokes every outline. The text face now ships as three static instances
+with their overlaps merged (`tools/fonts/make_fonts.py`, skia-pathops): 400 for weights 100-500, 600 for 600-650, 700 for
+700-900, so no weight is faked (500 draws as 400, 650 as 600; most UI text is 700-900). Bytes: 23.4 + 23.5 + 23.0 KB
+against 41.0 KB for the variable file; the boot loader fetches the display face, 400 and 700 (55.3 KB against 50.0,
++5.2 KB), and the 600 file loads when a semibold text first shows. Lilita One has no overlapping outlines.
+`tests/integrity/fonts.test.ts` now reads every shipped file's WOFF2 table directory and fails on a variation table.
+
+**Boards** (before = `main-ipy06f` 98481c4, after = this branch; 844 x 390 and 1280 x 720), in `S/polish/boards2/`:
+`screens-phone-1..3.png`, `screens-desktop-1..3.png` (Capsules, Conquest, Home, its quick and searching plates, a
+card's skins, Profile, Progress, a Conquest Victory, Trophy Road, both VS screens, War Path), `app-phone-1..2.png`,
+`app-desktop-1..2.png` (the Flag Atlas and a flag's reward strip, the narrator's subtitle, the app's pause card, the
+replay bar and end card, the title, the test profile dialog), `rotate-1.png` (the rotate screen, portrait) and
+`strokes.png` (stroked text before and after the static faces, zoomed). The subtitle is drawn as the director builds
+it (`domCaption`, with the first evolve's line), because this headless browser plays no voice, and the moment shows
+its line only while the voice plays.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -195,6 +235,12 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
 - e2e `boot`, `ux`, `onboarding` (Chromium, against 5a9d69d's production build served under `/ageborn/`, inside the
   e2e lock, 12:40 UTC): 9 passed in 49.8 s. (A first attempt at 12:24 failed all 9 on a 404 from my scratch static
   server, which compared a relative build path; fixed in `S/polish/tools/static.mjs`, not a game fault.)
+- **Job 2** (through `heavy.sh`): `npm run typecheck` passes; eslint passes on every changed script
+  (`src/core/fonts.ts`, `src/render/canvasFonts.ts`, `src/capsule/fx.ts`, `GateArch.tsx`, `tests/integrity/fonts.test.ts`;
+  the rest of the job is CSS, which the lint does not read); `tests/integrity`, `src/render/test`, `src/capsule/test`,
+  `src/ui/screens/test` and `src/app/test`: 122 files, 1,954 passed, 1 skipped, 1 failed: the licence check counted one
+  licence per file instead of per family, fixed in 516c595 (rerun: `tests/integrity/fonts.test.ts` 8/8, eslint
+  clean). No e2e run this time (the brief did not ask for one).
 
 ## Commits
 
@@ -209,3 +255,7 @@ Boards (before left, after right; 844 x 390 and 1280 x 720), all in `S/polish/`:
 - 5a9d69d no font preload (the first-paint fix): `index.html`, `src/core/fonts.ts`, the loader's and theme's notes, the
   integrity test, ui-plan 3.3, the decisions entry.
 - 6f8d069 this report with the final numbers; the commit after it adds the e2e result.
+- 9781831 the report: e2e result, job 1 done.
+- (job 2, on `main-ipy06f` 98481c4, fast-forwarded) 1da3711 the last violet surfaces onto the slate; cc369b4 the
+  narrator's subtitles in the text face; 516c595 the text face as three static weights with merged outlines (clean
+  stroked text); the commit carrying this version of the report: the decisions entry and the report.

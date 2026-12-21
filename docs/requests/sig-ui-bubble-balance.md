@@ -1,6 +1,7 @@
 # Request (SIG-UI → the owner of `src/app/ui/app.css`): balance the prompt bubble's lines
 
 **From:** SIG-UI (signatures drop 1, queue items 51 and 52), 2026-12-15.
+**Status:** approved by the orchestrator and applied by SIG-UI (2026-12-15); before and after in `S/sig-ui/shots3/caption_*`.
 **File:** `src/app/ui/app.css` (`.ab-bubble`), outside SIG-UI's paths (in `src/app/` SIG-UI owns only the caption
 wiring and the dev switch).
 

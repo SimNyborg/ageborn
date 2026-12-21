@@ -5,14 +5,16 @@ The faces (docs/decisions.md, Track POLISH):
 - "Ageborn Text": Signika 2.003 by Anna Giedrys (google/fonts ofl/signika/Signika[GRAD,wght].ttf).
 
 Each is subset to Basic Latin, Latin-1 (Danish ae, o-slash, a-ring and the other Western European letters) and the
-punctuation the game's strings use, hinting dropped, written as WOFF2. Signika keeps its weight axis (400-700) with the
-grade axis pinned at 0; the display face's digits get one width (tabular), so its counters never jiggle. Both are
+punctuation the game's strings use, hinting dropped, written as WOFF2. Signika ships as three static instances (400,
+600 and 700, grade 0) with their overlapping outlines merged: the variable font keeps overlaps, and Chrome's
+-webkit-text-stroke strokes every outline, so stroked labels showed lines inside the letters. The display face's
+digits get one width (tabular), so its counters never jiggle. Both are
 renamed inside: a modified version of an OFL font may not use a Reserved Font Name
 ("Lilita One"), and one naming scheme for both keeps it simple. The copyright and licence name records are kept, and
 the licence texts ship next to the files (public/fonts/OFL-*.txt, SOURCES.txt).
 
 usage: python tools/fonts/make_fonts.py <LilitaOne-Regular.ttf> <Signika[GRAD,wght].ttf> [out dir, default public/fonts]
-needs: pip install -r tools/fonts/requirements.txt (fonttools, brotli). Dev tool: not part of the build.
+needs: pip install -r tools/fonts/requirements.txt (fonttools, brotli, skia-pathops). Dev tool: not part of the build.
 """
 import io
 import os
@@ -51,13 +53,21 @@ def tabular_digits(font: TTFont, advance: int) -> None:
         hmtx[name] = (advance, g.xMin)
 
 
-def build(src: str, out: str, family: str, pins: dict, limits: dict, digits: int = 0) -> None:
+STYLES = {400: 'Regular', 600: 'SemiBold', 700: 'Bold'}
+
+
+def build(src: str, out: str, family: str, pins: dict, limits: dict, digits: int = 0, style: str = 'Regular') -> None:
     font = TTFont(src, recalcTimestamp=False)
     original = font['name'].getDebugName(4)
+    if 'fvar' in font and 'wght' in pins:
+        original = f"{font['name'].getDebugName(16) or font['name'].getDebugName(1)} {style}"
     if digits:
         tabular_digits(font, digits)
     if 'fvar' in font and (pins or limits):
-        font = instancer.instantiateVariableFont(font, {**pins, **limits}, updateFontNames=False)
+        # a full pin makes a static instance: merge its overlapping outlines (clean -webkit-text-stroke)
+        static = not limits and set(pins) == {a.axisTag for a in font['fvar'].axes}
+        overlap = instancer.OverlapMode.REMOVE if static else instancer.OverlapMode.KEEP_AND_SET_FLAGS
+        font = instancer.instantiateVariableFont(font, {**pins, **limits}, updateFontNames=False, overlap=overlap)
         buf = io.BytesIO()
         font.save(buf)
         buf.seek(0)
@@ -73,12 +83,14 @@ def build(src: str, out: str, family: str, pins: dict, limits: dict, digits: int
     sub = subset.Subsetter(opts)
     sub.populate(unicodes=UNICODES)
     sub.subset(font)
-    ps = family.replace(' ', '') + '-Regular'
+    ps = family.replace(' ', '') + '-' + style
     for rec in font['name'].names:
-        if rec.nameID in (1, 16, 4):
+        if rec.nameID in (1, 16):
             rec.string = family
+        elif rec.nameID == 4:
+            rec.string = family if style == 'Regular' else f'{family} {style}'
         elif rec.nameID in (2, 17):
-            rec.string = 'Regular'
+            rec.string = style
         elif rec.nameID == 6:
             rec.string = ps
         elif rec.nameID == 3:
@@ -96,7 +108,8 @@ def main() -> None:
     os.makedirs(out, exist_ok=True)
     # Lilita's digits are proportional (406-639 units): tabular at 610, the zero's bearings trimmed a little
     build(lilita, os.path.join(out, 'ageborn-display.woff2'), 'Ageborn Display', {}, {}, digits=610)
-    build(signika, os.path.join(out, 'ageborn-text.woff2'), 'Ageborn Text', {'GRAD': 0}, {'wght': (400, 700)})
+    for weight, style in STYLES.items():
+        build(signika, os.path.join(out, f'ageborn-text-{weight}.woff2'), 'Ageborn Text', {'GRAD': 0, 'wght': weight}, {}, style=style)
 
 
 if __name__ == '__main__':

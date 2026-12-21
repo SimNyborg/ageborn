@@ -2727,10 +2727,16 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
 
 ## The world HD tier: bases, base skins, turrets and decorations at twice the density in battle (Track HD; the art pipeline, WP4 visuals; 2026-12-08 to 2026-12-15)
 
-- **Behind a release switch until REVIEW passes it** (orchestrator, 2026-12-15): `WORLD_HD_LIVE` in
-  `src/visuals/worldHd.ts` is false, so main stays releasable: no world HD sheet loads, the decorations keep their 1x
-  sheets and the governor plans with its whole budget, as before. `?dev=1&worldhd=1` turns the tier on for a page
-  (review, measurements). Releasing it is one commit that flips the constant (and its test).
+- **Released** (REVIEW job 6 item 3, 2026-12-15: 0 S1, 0 S2): `WORLD_HD_LIVE` in `src/visuals/worldHd.ts` is true.
+  It went in behind that switch, off, so main stayed releasable while REVIEW looked (orchestrator, 2026-12-15); set to
+  false it still turns the tier off (no world HD sheet loads, the decorations keep their 1x sheets, the governor plans
+  with its whole budget) and `?dev=1&worldhd=1` turns it on for a page.
+- **REVIEW's nits, as released:** the Customize diorama's decoration props draw their 1x sheets (no HD loader while a
+  menu stage lives); an HD sheet stays `WORLD_HD_LINGER_MS` (6 s) after its last hold, so a Restart or Play again takes
+  its bases' HD sheets back instead of loading and uploading them again inside its countdown; Rail Depot's HD signal
+  lamp takes the 1x sheet's orange (one palette entry of the HD PNG, used by that lamp alone; the 1x sheet is byte for
+  byte as it was). Left as it is: a battle built while Home's showcase stage still lives (only the dev Quick Battle
+  from Home) keeps its bases and turrets at 1x.
 - **What.** The owner approved the tier on 2026-12-08 (`docs/art-round/hd-1.md`). At DPR 2 the world was drawn
   upscaled (bases 1.79x, turrets and decorations 1.49x). All 104 world items now ship an HD sheet next to their 1x
   sheet (`<slug>.hd.{png,json}`): the same render at twice the density (bases and skins 2.05 px/lu, turrets and
@@ -2750,8 +2756,8 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   contexts of their own, which can only upload a sheet from its decoded copy (`WorldAtlas.openStage`).
 - **Graphics Auto's verdict (RUNTIME job 4) holds:** a view takes its HD hold only with a frame or motion change
   outside Lite, so a battle that starts at Lite never loads an HD sheet; a drop to Lite mid-battle switches the bases
-  and turrets back to their 1x sheets at once and lets go of their holds (an HD sheet's texture goes when its last hold
-  does; one still loading is thrown away when it lands; a base keeps its hold only while an evolve, a skin's bloom or
+  and turrets back to their 1x sheets at once and lets go of their holds (an HD sheet's texture goes 6 s after its last
+  hold, `WORLD_HD_LINGER_MS`; one still loading is thrown away when it lands; a base keeps its hold only while an evolve, a skin's bloom or
   the collapse draws from it), and no new hold starts while Lite lasts.
 - **How it loads:** an HD sheet loads once the battle's unit sheets are in (`unitLoadsSettled`, at most 8 s), so the
   bases-first opening and a hand-over never wait for it; it goes to the GPU through the unit sheets' releaser (its
@@ -2914,6 +2920,16 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
 - **Reduce motion shows the pose and the chip only.** No run, shot, knockback or zoom: the charge pip and lean, the
   shield stance, the aim's line and reticle without the shot, the formation's band and glyph with its partners faded
   in place, the closed shell.
+- **The tray tip carries the keywords on its class line (the orchestrator's OK, 2026-12-15).** As chip rows they cost a
+  two-row card 54 px, and Hide Shield's tip rose 20 px above the screen at 844 × 340. Inline labels (a 16 px badge and
+  the name each, in the body colour, after "INFANTRY") cost one line at most. The card detail keeps the chips that
+  open the rule; the tray tip takes no input anyway.
+- **A tray tip never leaves the screen (the HUD guard, the orchestrator's OK).** `hud.css` caps the tip's height at the
+  room above its card (the HUD's height less half the tray, half the tallest card, the safe area, the 12 px gap, a
+  6 px margin and the tip's own padding); a taller tip, such as the longest live descriptions at 844 × 340, scrolls
+  inside itself, and a pinned tip takes the touch. Live tips that fit are unchanged.
+- **The prompt bubble balances its lines (the orchestrator's OK).** `text-wrap: balance` on `.ab-bubble`: the brief's
+  caption lines no longer end on a lone word; the hints and beats in the same bubble gain the same.
 - **The captions persist as hint counts.** A first-seen caption shows once per profile: its count lives in
   `SaveDoc.tutorial.hintsShown` under `sig.<family>` (no save change), merged with the director's counts at the end of
   a battle. Captions show in the battle's prompt bubble in every match (the adaptive hints run only in matches 2-5),
@@ -3083,6 +3099,51 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   54 KB, fetched at low priority) and the strip (`public/splash/road.webp`, 4.4 KB, cut from the tar pits ground), both
   built by `tools/splash/build_troops.py`; every cycle is retimed from the sheets' stride data to one ground speed and
   the strip scrolls at that speed, so no foot slides. No script before it paints; Reduce motion shows it still.
+
+## Signatures drop 1 (CONTENT): job 2, the drop-1 matrix on SIM M1-M3 and a lazy drops entry (2026-12-15)
+
+- **The drops are an entry of their own, `@/content/drops`.** `contentFor`, `counterFileFor`,
+  `applySignatures(raw, meta, drop)`, `SIGNATURE_DROPS`, `LATEST_SIGNATURE_DROP`, `SIGNATURE_DROP_IDS`, `dropOverlays`,
+  `ageFlavourKeyFor`, `albumFor`, `albumNoFor`, `dropFlavourKeys` and `signatureStringKeys` moved from `@/content`,
+  `album.ts` and `raw/signatures/keys.ts` to `src/content/drops.ts`, which imports the overlays and the drop matrices.
+  `src/content/index.ts` neither imports nor re-exports it, so the content chunk the game loads at boot holds no drop
+  data, and a production `import()` of the module (the signatures preview, a dev page) loads it as a lazy chunk. A
+  content test walks the index's static imports and fails if they reach a drop's overlay, its matrix or `drops.ts`.
+- **The live content plays `LIVE_OVERLAYS`.** `raw/signatures/index.ts` keeps the switch and the overlay mechanics,
+  now with an explicit list (`applyOverlays(raw, meta, drop, overlays)`, `overlaysUpTo(drop, overlays)`), and lists the
+  overlays the live game plays: none until the switch-on. Then the lead sets `LIVE_SIGNATURE_DROP` 1 and
+  `LIVE_OVERLAYS` `[drop1]` together (a test fails while they disagree) and drops the `counters.sig1.json` import from
+  `drops.ts` once that file becomes `counters.json`.
+- **The drop-1 matrix on M1-M3 keeps its input hash** (`sig1-2a90d572`): the hash covers the drop's rows, economy,
+  battle rules and `SIM_VERSION`, and none of them changed, so a drop matrix's freshness is read from its commit
+  until the switch-on bumps the version (2e10a86 is the first on M1-M3).
+
+## Queue item 55, job 2: the last violet surfaces, the narrator's subtitles, clean stroked text (Track POLISH; 2026-12-15)
+
+- **The last violet-indigo surfaces move to the slate** with job 1's mapping (`docs/requests/polish-violet-pockets.md`,
+  approved by the orchestrator): Trophy Road (the screen's sky, the reward cards, the node discs, the gate's opening),
+  the VS screen and its strip, Profile (stat tiles, match rows, the chip button; Draw's result is neutral grey beside
+  Win's green and Loss's red), Conquest (the screen, the General cards, the stars' wells), Home, Progress and War Path
+  (`home.css`: the profile plate, the columns' panels, the "Next reward" row, wells, drums' shadows, the locked nav
+  button), the capsule drums' shadows, the replay bar, its close button and its end card, the pause overlay's inner
+  shade, and the app's own surfaces in `app.css` (the title's vignette and cards, the soft chip, the scrim, the pause
+  hint, the result and countdown shades, the rotate screen, the tester dialog, whose "workshop" edge, emblem and badge
+  are steel now). A second scan, which also reads 8-digit hex (#RRGGBBAA), found those app surfaces and three more in
+  the same spirit, moved too: the skin picker's cards (`shared.css`), the hub's tier pill (`hub.css`) and the Flag
+  Atlas reward strip and reveal card (`flagAtlas.css`; the strip was Tailwind's purple-500). `.ab-bubble` and
+  `hud.css` were left alone (SIG-UI's this week); so were near-black violet inks and shadows (`#1b1330`,
+  `rgba(27, 19, 48, a)` and kin in a dozen component files), which read as black.
+- **Violet that means something stays:** Epic (`#B066D9`), the Cosmic age, Aether/Dust, the Aeon capsule tier's glow and
+  the Friend mode.
+- **The narrator's subtitles** are set in the text face (`narration.css`): full sentences read better in Signika than in
+  the heavy display face.
+- **Clean stroked text: the text face ships as three static instances** (400, 600, 700; overlaps merged), not the
+  variable font. Chrome's `-webkit-text-stroke` strokes every outline, and the variable font keeps overlapping outlines,
+  so outlined labels in the text face (the app's "Paused", Win/Loss/Draw, nav and bar labels) showed lines inside their
+  letters. Each file answers a weight range (`100 500`, `600 650`, `700 900`), so no weight is faked; 500 now draws as
+  400 and 650 as 600. The boot loader fetches the display face and the 400 and 700 files (+5.2 KB on the boot path:
+  55.3 KB against 50.0); the 600 file loads when a semibold text first shows. `tests/integrity/fonts.test.ts` reads every
+  shipped file's table directory and fails on a variation table.
 
 ## Signatures drop 1 (SIG-LEAD): what G2 accepts, the shove's push, G6's and G9's readings (2026-12-21)
 

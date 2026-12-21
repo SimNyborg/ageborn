@@ -3,10 +3,12 @@
  * rules bound to it, and a save of the preview's own, started as a copy of the player's.
  *
  * Dev builds only: `buildServices` loads this module behind `import.meta.env.DEV`, so a production build never
- * reaches it, and `contentFor` with the drops' data (their overlay and counter matrix) stays out of the bundle.
+ * reaches it. The drops' data (their overlays and counter matrices) comes from `@/content/drops`, an entry of its own
+ * that the content chunk never imports, so a build that loads this module lazily keeps that data in a lazy chunk.
  */
 import type { CompiledContent } from '@/contracts';
-import { content, contentFor, SIGNATURE_DROP_IDS } from '@/content';
+import { content } from '@/content';
+import { contentFor, SIGNATURE_DROP_IDS } from '@/content/drops';
 import { createMeta } from '@/meta';
 import { browserStorage, createBrowserSaveStore, SAVE_KEYS } from '@/save';
 import type { Loaders } from './services';

@@ -213,7 +213,7 @@ export function loadStageFonts(): Promise<void> {
   }
   const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
   facesLoading = Promise.allSettled(
-    FONT_FILES.map((f) => {
+    FONT_FILES.filter((f) => f.boot).map((f) => {
       const face = new FontFace(f.family, `url(${base}${f.file}) format('woff2')`, { weight: f.weight, style: 'normal', display: 'swap' });
       set.add(face);
       return face.load();

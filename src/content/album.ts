@@ -7,7 +7,6 @@
  * test checks that every card has exactly one number.
  */
 import type { CardId } from '@/contracts';
-import { overlaysUpTo } from './raw/signatures';
 
 export const ALBUM: readonly CardId[] = [
   // stone
@@ -359,18 +358,3 @@ export const ALBUM: readonly CardId[] = [
 
 /** Album number of every card (1-based), from {@link ALBUM}. */
 export const ALBUM_NO: Readonly<Record<CardId, number>> = Object.freeze(Object.fromEntries(ALBUM.map((id, i) => [id, i + 1])));
-
-/**
- * The album of a signature drop (DESIGN A18.17.13): {@link ALBUM} with the cards each drop up to `drop` appends
- * (drop 1: the Legion, No. 321). Drop 0 is {@link ALBUM} itself. Throws on a drop that is not defined.
- */
-export function albumFor(drop: number): readonly CardId[] {
-  const extra = overlaysUpTo(drop).flatMap((o) => o.album ?? []);
-  return extra.length === 0 ? ALBUM : [...ALBUM, ...extra];
-}
-
-/** Album numbers of a signature drop's album ({@link albumFor}); drop 0 is {@link ALBUM_NO} itself. */
-export function albumNoFor(drop: number): Readonly<Record<CardId, number>> {
-  const list = albumFor(drop);
-  return list === ALBUM ? ALBUM_NO : Object.freeze(Object.fromEntries(list.map((id, i) => [id, i + 1])));
-}

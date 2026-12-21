@@ -45,7 +45,7 @@ import type { HudCtx } from './context';
 import { counterClasses, isLegendaryUnit, takesCounterFloor, unitClass } from '@/core/cardClass';
 import { ClassIcon, CLASS_NAME_KEY } from '../components/ClassIcon';
 import { unitKeywords } from '../components/keyword';
-import { KeywordRow } from '../components/KeywordChip';
+import { KeywordInline } from '../components/KeywordChip';
 import { animate, ease, reducedMotion, scaleOf } from '../components/motion';
 import { haptic } from '../components/haptics';
 import { CouncilButton } from './Council';
@@ -174,8 +174,8 @@ function CardInfo(p: { c: HudCtx; def: UnitDef; queued: number; pinned: boolean;
       <div class="hud-card-info-role" data-testid="hud-info-class">
         {c.t(CLASS_NAME_KEY[klass])}
         {isLegendaryUnit(def) ? <span class="hud-card-info-legendary">{c.t(CLASS_NAME_KEY.legendary)}</span> : null}
+        <KeywordInline keywords={unitKeywords(c.config.content, def)} testid="hud-info-kw" />
       </div>
-      <KeywordRow keywords={unitKeywords(c.config.content, def)} size="sm" still testid="hud-info-kw" />
       <div class="hud-card-info-desc">{c.t(def.descKey)}</div>
       <div class="hud-card-info-stats">
         <span>{c.t('hud.info.hp', { n: def.hp })}</span>

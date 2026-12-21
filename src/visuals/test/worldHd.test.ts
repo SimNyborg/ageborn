@@ -25,7 +25,7 @@ import type { AtlasData, AtlasOptions } from '../adapters/atlas';
 import { AtlasBaseView, BASE_HD_FADE_MS } from '../adapters/world/atlasBaseView';
 import { AtlasTurretView, HD_FADE_MS } from '../adapters/world/atlasTurretView';
 import { BaseDressing, PROP_FADE_MS, type DecorationProps } from '../cosmetics/dressing';
-import { WORLD_RETRY_MS, WorldAtlas, sheetSource, type WorldHdLink, type WorldLoader, type WorldSheet, type WorldUploader } from '../adapters/worldAtlas';
+import { WORLD_HD_LINGER_MS, WORLD_RETRY_MS, WorldAtlas, sheetSource, type WorldHdLink, type WorldLoader, type WorldSheet, type WorldUploader } from '../adapters/worldAtlas';
 import { WORLD_BASE_MOUNTS_LU } from '../manifest.world';
 import { planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES, type SheetWant } from '../sheetBudget';
 import { createArtProvider } from '../provider';
@@ -188,11 +188,16 @@ describe('where the world HD tier applies (wantsWorldHd)', () => {
 describe('the release switch (WORLD_HD_LIVE) and the dev override', () => {
   const dense = { warn: () => {}, unitSheets: 'match' as const, dpr: 2, hdDpr: 2, worldPxPerLu: 1 };
 
-  it('is off by default: no world HD hold, no HD decoration, and the governor plans with its whole budget, as before', () => {
-    expect(WORLD_HD_LIVE).toBe(false);
-    expect(worldHdEnabled('')).toBe(false);
-    expect(pageSearch()).toBe('');
-    const art = createArtProvider(dense);
+  it('is released: on by default wherever its rules allow (REVIEW job 6 item 3)', () => {
+    expect(WORLD_HD_LIVE).toBe(true);
+    expect(worldHdEnabled('')).toBe(true);
+    expect(createArtProvider(dense).atlas.world.hd).toBe(true);
+    // its rules still apply (Lite: off)
+    expect(createArtProvider({ ...dense, quality: 'lite' }).atlas.world.hd).toBe(false);
+  });
+
+  it('switched off (worldHd: false): no world HD hold, no HD decoration loader, and the governor plans with its whole budget', () => {
+    const art = createArtProvider({ ...dense, worldHd: false });
     expect(art.atlas.world.hd).toBe(false);
     for (const source of Object.keys(WORLD_HD_PIXELS)) expect(art.atlas.world.hdFor(source)).toBeNull();
     expect(art.atlas.world.hdLink('art/bases/stone.json')).toBeNull();
@@ -204,22 +209,17 @@ describe('the release switch (WORLD_HD_LIVE) and the dev override', () => {
     expect((art as unknown as { unitBudget(): number }).unitBudget()).toBe(UNIT_SHEET_BUDGET_BYTES);
   });
 
-  it('?dev=1&worldhd=1 turns it on for the page (both keys needed); released, it is on without them', () => {
+  it('unreleased, ?dev=1&worldhd=1 turns it on for a page (both keys needed), read from the page\'s query', () => {
+    expect(worldHdEnabled('', false)).toBe(false);
+    expect(worldHdEnabled('?dev=1&worldhd=1', false)).toBe(true);
+    expect(worldHdEnabled('?worldhd=1&dev=1&left=stone', false)).toBe(true);
+    expect(worldHdEnabled('?worldhd=1', false)).toBe(false);
+    expect(worldHdEnabled('?dev=1', false)).toBe(false);
+    expect(worldHdEnabled('?dev=1&worldhd=0', false)).toBe(false);
     expect(worldHdOverride('?dev=1&worldhd=1')).toBe(true);
-    expect(worldHdOverride('?worldhd=1&dev=1&left=stone')).toBe(true);
-    expect(worldHdOverride('?worldhd=1')).toBe(false);
-    expect(worldHdOverride('?dev=1')).toBe(false);
-    expect(worldHdOverride('?dev=1&worldhd=0')).toBe(false);
-    expect(worldHdEnabled('?dev=1&worldhd=1')).toBe(true);
-    expect(worldHdEnabled('', true)).toBe(true);
-    // the provider reads the page's query (the dev server, serveTree pages and builds alike)
+    expect(pageSearch()).toBe('');
     vi.stubGlobal('location', { search: '?dev=1&worldhd=1' });
     expect(pageSearch()).toBe('?dev=1&worldhd=1');
-    expect(createArtProvider(dense).atlas.world.hd).toBe(true);
-    // the override switches the tier on, and its rules still apply (Lite: off)
-    expect(createArtProvider({ ...dense, quality: 'lite' }).atlas.world.hd).toBe(false);
-    vi.stubGlobal('location', { search: '?dev=1' });
-    expect(createArtProvider(dense).atlas.world.hd).toBe(false);
   });
 });
 
@@ -262,6 +262,16 @@ describe('the provider and the world HD tier (switched on)', () => {
     expect(createArtProvider(dense).worldHdRoom).toBe(WORLD_HD_ROOM_BYTES);
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' });
     expect(createArtProvider(dense).worldHdRoom).toBe(0);
+  });
+
+  it("has no HD loader for the decorations' props while a menu stage lives (the Customize diorama: 1x props)", () => {
+    const art = createArtProvider(dense);
+    const props = (art as unknown as { decorationProps(): { hd?: unknown } }).decorationProps();
+    expect(props.hd).not.toBeNull();
+    const lease = art.showcaseLease({ visuals: [{ visualId: 'base.stone' }] });
+    expect(props.hd).toBeNull();
+    lease.release();
+    expect(props.hd).not.toBeNull();
   });
 
   it('reports the world HD sheets held in its plan, counted from the moment a view asks', () => {
@@ -488,6 +498,8 @@ describe('WorldAtlas HD holds', () => {
       () => now.t,
     );
     w.hd = true;
+    // (the linger has its own test: here a sheet goes with its last hold)
+    w.hdLingerMs = 0;
     if (o.gate) w.hdGate = o.gate;
     const up = fakeUploader();
     w.uploader = up;
@@ -556,6 +568,40 @@ describe('WorldAtlas HD holds', () => {
     expect(b.sheet()).toBeDefined();
     expect(loads).toEqual([BASE_HD, BASE_HD]);
     b.release();
+  });
+
+  it('keeps a released HD sheet for WORLD_HD_LINGER_MS: a battle built again at once takes it back without a second load', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const { w, loads, disposed, up } = atlas();
+      w.hdLingerMs = WORLD_HD_LINGER_MS;
+      const a = w.hdLink(BASE)!;
+      await vi.advanceTimersByTimeAsync(0);
+      up.flushAll();
+      expect(a.sheet()).toBeDefined();
+      // a Restart: the old base view goes, the new one holds the same sheet a moment later
+      a.release();
+      expect(disposed).toEqual([]);
+      expect(w.hdStats()).toMatchObject({ held: 0, bytes: worldHdBytes(BASE) });
+      // the battle's release of passed ages leaves a lingering sheet alone
+      expect(w.release((s) => s === BASE_HD)).toBe(0);
+      await vi.advanceTimersByTimeAsync(500);
+      const b = w.hdLink(BASE)!;
+      await vi.advanceTimersByTimeAsync(0);
+      expect(b.sheet()).toBeDefined();
+      expect(loads).toEqual([BASE_HD]);
+      await vi.advanceTimersByTimeAsync(WORLD_HD_LINGER_MS * 2);
+      expect(disposed).toEqual([]);
+      // its last hold goes for good: the texture goes once the linger has passed
+      b.release();
+      await vi.advanceTimersByTimeAsync(WORLD_HD_LINGER_MS - 1);
+      expect(disposed).toEqual([]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(disposed).toEqual([BASE_HD]);
+      expect(w.hdStats()).toMatchObject({ held: 0, bytes: 0 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('hdFor: a way to the hold only where the tier is on, the sheet has an HD sheet and no menu stage is live', async () => {

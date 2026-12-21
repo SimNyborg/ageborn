@@ -8,13 +8,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { Loadout } from '../../src/contracts';
-import { content as live, contentFor } from '../../src/content';
+import { content as live } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
 import { buildReplay, createSim } from '../../src/sim';
 import { HeadlessMatch } from '../lib/driver';
+import { SIGNATURES_ENV, setSignatureDrop } from '../lib/signatures';
 import type { MatchSummary, SideStats } from '../lib/metrics';
 import { baselinePlan, sideConfig } from '../lib/plans';
 import { createProxy } from '../proxies';
-import { timeReplay } from '../signatures/bench';
+import { benchBattle, benchBattleIsolated, timeReplay } from '../signatures/bench';
 import { changedCards } from '../signatures/cards';
 import { gateOf, readReports, runGates } from '../signatures/report';
 import { generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, warPathLevels } from '../signatures/rows';
@@ -155,4 +157,21 @@ describe('the bench (G9)', () => {
     expect(t.ms).toHaveLength(2);
     expect(t.ticks).toBe(sim.state.tick);
   }, 60_000);
+
+  it('plays the same battle in its own worker thread as in this one (the drop from the inherited switch)', async () => {
+    const task = { id: 'drop' as const, seed: 2, runs: 1, format: 'w1.stone' as const };
+    const here = benchBattle(task, live, drop1);
+    const before = process.env[SIGNATURES_ENV];
+    setSignatureDrop(1);
+    try {
+      const there = await benchBattleIsolated(task, drop1.hash);
+      expect([there.name, there.contentHash, there.ticks, there.spawned, there.unitTicks]).toEqual([here.name, drop1.hash, here.ticks, here.spawned, here.unitTicks]);
+      expect(there.ms).toHaveLength(1);
+      // the worker refuses a row from content other than the one asked for
+      await expect(benchBattleIsolated(task, live.hash)).rejects.toThrow(/played content/);
+    } finally {
+      if (before === undefined) delete process.env[SIGNATURES_ENV];
+      else process.env[SIGNATURES_ENV] = before;
+    }
+  }, 120_000);
 });

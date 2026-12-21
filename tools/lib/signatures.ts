@@ -12,7 +12,8 @@
  */
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
-import { LIVE_SIGNATURE_DROP, SIGNATURE_DROP_IDS, content as liveContent, contentFor } from '../../src/content';
+import { LIVE_SIGNATURE_DROP, content as liveContent } from '../../src/content';
+import { SIGNATURE_DROP_IDS, contentFor } from '../../src/content/drops';
 
 /** The env the tools share for the signature drop (also read by `tools/counters.ts`). */
 export const SIGNATURES_ENV = 'AGEBORN_SIGNATURES';

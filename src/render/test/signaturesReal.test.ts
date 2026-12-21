@@ -6,7 +6,7 @@
  * (A render test may cross layers: it runs the sim the view watches.)
  */
 import type { SimEvent } from '@/contracts';
-import { contentFor } from '@/content';
+import { contentFor } from '@/content/drops';
 import { mulberry32 } from '@/core';
 import { REAL_SCENES, RealRun } from '@/dev/sigfx/real';
 import { describe, expect, it } from 'vitest';

@@ -1919,6 +1919,14 @@
 
 .hud-card-info {
   width: 232px;
+  /* The guard (2026-12-15, approved): a tip never leaves the screen. Its bottom sits 12 px over its card, whose top
+     is half the tray and half a card above the HUD's bottom (the tallest card, so the room is never overstated);
+     the room left is the HUD's height less that, the 12 px gap, a 2 px margin and the tip's own 22 px of padding and
+     border. The tips measured at 844 x 340 fit under it (the longest live descriptions included); a taller one
+     scrolls inside itself, and a pinned tip takes the touch. */
+  max-height: calc(100cqh - (var(--hud-tray-h) + var(--hud-card-h)) / 2 - env(safe-area-inset-bottom) - 36px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 10px 12px;
   border: 1px solid var(--hud-edge);
   border-radius: var(--ui-r-md, 12px);

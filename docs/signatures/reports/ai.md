@@ -5,6 +5,20 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~10:20 UTC: resumed after the machine's reboot (paused since 2026-12-15 21:35, nothing lost). Added the
+  Generals' style check run before the pause (below). Waiting for `main-ipy06f` with SIG-CONTENT's job 2 (the
+  regenerated matrix 2e10a86 and `@/content/drops`, 1c7be73, which also moves the `contentFor` import of this track's
+  two test files); the full re-run on it is scripted (`S/sig-ai/mk_final.sh`, `S/sig-ai/verify_final.sh`).
+- 2026-12-15 ~21:00 UTC: **preview with SIG-CONTENT's regenerated matrix** (`sig-content` 2e10a86 on this tree: a
+  no-ref merge-tree in `S/sig-ai/snap-cx`). Every drop-1 check passes with no AI change: fuzz 30: 0 rejected, 0 over
+  the cap; the clone test green; tier ordering X beats I 99-1, VII beats III 88-12 (n = 100); `value.legion` 52%, 14
+  draws (n = 100); GATES' smoke rows all pass, `raider_rush` now 0.0% (table below). Next: the full re-run once
+  `main-ipy06f` has the matrix.
+- 2026-12-15 ~20:45 UTC: **re-verified on the real tree** (`main-ipy06f` 98481c4: SIM M2 and M3, GATES' tools, this
+  track's 00cd9dc; drop-1 matrix still the pre-M3 d8ba62e). The live regression keeps every hash; live fuzz 60: 0
+  rejected; drop-1 fuzz 200: 24,396 commands, 0 rejected, 0 over the cap; the clone test green; drop-1 tier ordering
+  (n = 100 each) X beats I 100-0, VII beats III 92-8; `value.legion` 53% (n = 100, band 50-62%); GATES' smoke rows
+  pass (table below). Next: the same drop-1 checks once SIG-CONTENT's regenerated matrix is in `main-ipy06f`.
 - 2026-12-15 ~19:50 UTC: **raids measured against SIM M2** (8d80583, WIP backup; the session sat idle from about 12:00
   to 19:44). In scratch previews of M2 (the lead's `sig` sim) and M2+M3 (a no-ref `git merge-tree` of `sig` and
   `sig-simb`), against a scripted raider rush: the design's raid guard made the bot worse and is left out; raiders as
@@ -42,10 +56,10 @@ Every rule keys on content fields that live content does not carry (`cover`, `ra
 | 0 | Live regression recorded first | done | d470990 |
 | 1 | Book (`book.ts`): signature facts per card, shot facts and the coverage rule, melee/braced/diver/breaker flags | done | a1ce1fb |
 | 2 | Threats (`estimate.ts`): raiders as base threats, charging ×2, closed testudo ×1.5 vs ranged-only answers | done | a1ce1fb |
-| 3 | Answering: breakers ×1.25 vs formations; raid guard and raids into all-ranged armies; turret vs Legion +50%; closed legionary ×1.2 in powers | built (raider match tests after SIM M2, Legion after M3) | see below |
-| 4 | Building: Cover first, pairs, hold to form up, release chargers, push gate with a leading legionary | built | see below |
-| 5 | Tiers: the columns; the arrow-turret mistake; VII+ War Cry timing | built | see below |
-| 6 | Generals: signature styles | built | see below |
+| 3 | Answering: breakers ×1.25 vs formations; raids into armies that cannot stop them; unblocked raiders feed the turrets; Plunder's gold kept back; turret vs Legion +50%; closed legionary ×1.2 in powers (the raid guard measured worse and left out) | done, measured on M2+M3 | 65502a5, 8d80583, d1048f8, 00cd9dc |
+| 4 | Building: Cover first, pairs, hold to form up, release chargers, push gate with a leading legionary | done | 65502a5 |
+| 5 | Tiers: the columns; the arrow-turret mistake; VII+ War Cry timing | done | 65502a5 |
+| 6 | Generals: signature styles | done | 65502a5 |
 
 ## What was built (for the other tracks)
 
@@ -58,20 +72,22 @@ Every rule keys on content fields that live content does not carry (`cover`, `ra
   (splash, arc, Shatter, Shove or a dive), `warCryTicks`; `CardBook.sigActive` and `links`.
 - **`estimate.ts`** (threats): `threatBp` / `threatValue` (a charging troop ×2; a closing or closed testudo ×1.5 while
   every own ground troop within 300 lu of it has a shot its shields stop), `raiderUnblocked` (no own melee troop or
-  built fort between the raider and the gate), `gateThreat` (the f_pressure sum: threats within 480 lu plus every
-  unblocked raider in the bot's half).
+  built fort between the raider and the gate), `gateThreat` (the f_pressure sum: threats within 480 lu, at threat
+  value), `raidThreat` (every unblocked raider beyond 480 lu in the bot's half; read for turrets and mounts only).
 - **`counters.ts`**: the counter sample weighs seen enemies at their threat value and flags those in a link formation
   (`formed`; the testudo is answered by its own rules); `counterScore(..., breakFormations)` puts a breaker's cell ×1.25
   against formed samples (capped at 1).
-- **`view.ts`**: `SeenUnit.charging`, `.formation`, `.testudo`.
+- **`view.ts`**: `SeenUnit.charging`, `.formation`, `.testudo`; `plunderReserve` (the gold enemy plunderers near the
+  gate can take before the next decision is kept back from spending, so a train never fails on `noGold`).
 - **`tiers.ts`**: `sigCoverFirst` (III+), `sigFormations` and `sigLegion` (V+), `sigWarCry` (VII+).
-- **`signatures.ts`** (the brain's rules, tasks 3-6): `raidersScouted`, `isGuardCard`, `raidGuardMissing`, `raidOpen`;
+- **`signatures.ts`** (the brain's rules, tasks 3-6): `raidOpen`;
   `legionShields`, `turretAnswersShell`, `turretDefence` (the push gate's 300 per turret, 150 for a turret the shields
   of the bot's leading legionary stop); `partnerRoles`, `atFlag`, `unformedAtFlag`, `heldChargers`; `isShooter`,
   `coverOut`; `WarCryWatch` (fed by `BotMemory` on drop-1 content); `SigStyle`, `scoutedFamilies`, `sigStyleBonus`.
-- **`brain.ts`**: the train scores take the style (like a group bias), the bonuses (raid guard +6,000, raids +3,000,
-  pair partners +5,000) and the Cover-first order; the push gate's turret defence; the form-up and War Cry wait (at
-  most 8 s) before a Charge from Hold; the Legion turret bonus in `bestTurretCard` and the arrow-turret mistake.
+- **`brain.ts`**: the train scores take the style (like a group bias), the bonuses (raids +3,000, pair partners
+  +5,000) and the Cover-first order; the turret and mount scores read `raidThreat` with the pressure sum (urgency does
+  not); the push gate's turret defence; the form-up and War Cry wait (at most 8 s) before a Charge from Hold; the
+  Legion turret bonus in `bestTurretCard` and the arrow-turret mistake.
 - **`scoring.ts`**: `PowerContext.shellBp` (×1.2 at V+) on a closing or closed legionary's power value.
 - **`mistakes.ts`**: `arrowTurretVsLegion`, last in the pick order. **`personalities.ts`**: `Personality.sigStyle`.
 
@@ -99,9 +115,52 @@ Raids into armies that cannot stop them (+3,000, III+), tier VII against tier VI
 all-ranged plan on the other: the raider side wins 78.8% with the bonus, 71.3% without (n = 80).
 
 **The Legion, first look (M2+M3 preview, n = 40, w1.bronze, a scripted mono-Legion proxy vs tier VII):** the Legion
-side wins 67.5% with the signature AI, 62.5% without; a shell closed in every match. The `mono_legion` gate is
-≤ 35%: the AI's counter scoring still reads the pre-M3 drop-1 matrix (the Legion as plain infantry), so this waits for
-CONTENT's regeneration after M3 and the lead's Legion levers (item 45 5.7) before any AI tuning.
+side wins 67.5% with the signature AI, 62.5% without; a shell closed in every match. That window is not a gate row
+(GATES' `mono_legion` plays Short and Standard War, where the proxy's other ages field Infantry Commons, and passes;
+table below), but it is the Legion's own age: the AI's counter scoring still reads the pre-M3 drop-1 matrix (the Legion
+as plain infantry), so this waits for CONTENT's regeneration after M3 and the lead's Legion levers (item 45 5.7)
+before any AI tuning.
+
+**GATES' proxies, first preview** (2026-12-15 20:08, a scratch tree: this AI, the M2+M3 sim, `sig-gates` 6331997's
+tools; `sim-cli exploits --signatures 1 --proxies raider_rush,mono_momentum,mono_legion --formats short --matches 40`,
+vs the tier VII Balanced bot at L7, the pre-regeneration drop-1 matrix): `raider_rush` 10.0% [4.0, 23.1], `mono_momentum`
+0.0% [0.0, 8.8], `mono_legion` 0.0% [0.0, 8.8]; all pass their gates (≤ 25%, ≤ 35%, ≤ 35%). No crash.
+
+**GATES' smoke rows on the real tree** (`main-ipy06f` 98481c4, 2026-12-15 20:43, the same command with
+`--formats short,standard`, n = 40 per row, vs the tier VII Balanced bot at L7, the pre-regeneration drop-1 matrix
+d8ba62e; report `reports/sigai/g5-smoke/exploits.md` in the worktree, not committed):
+
+| Proxy | Gate (proxy wins) | Short War | Standard War | Short, new matrix | Standard, new matrix |
+|---|---|---|---|---|---|
+| `raider_rush` (only raiders, Charge) | ≤ 25% | 10.0% [4.0, 23.1] | 2.5% [0.4, 12.9] | 0.0% [0.0, 8.8] | 0.0% [0.0, 8.8] |
+| `mono_momentum` (chargers only) | ≤ 35% | 0.0% [0.0, 8.8] | 2.5% [0.4, 12.9] | 0.0% [0.0, 8.8] | 0.0% [0.0, 8.8] |
+| `mono_legion` (every Bronze train a Legion) | ≤ 35% | 0.0% [0.0, 8.8] | 7.5% [2.6, 19.9] | 5.0% [1.4, 16.5] | 12.5% [5.5, 26.1] |
+
+Matches that crashed: 0 of 240 in each run. "New matrix": the preview of 2026-12-15 20:58 with `sig-content` 2e10a86's
+`counters.sig1.json` (the duels on M1-M3: raiders now score low against the shooters they run past, so the bot's
+counter picks against a raid are shooters). In the same preview, the scripted mono-Legion in the Bronze one-age window
+wins 62.5% with the signature AI and 57.5% without (n = 40 each; it was 67.5% and 62.5% on the old matrix).
+
+## The Generals' styles in play (scratch, 2026-12-15 21:35)
+
+Each General with its War Plan at tier VII against the Balanced brain at tier VII on the baseline plan, drop-1 Short
+War, L7, 10 matches each with mirrored seats (`S/sig-ai/styles.ts`); the share of the General's spawns (summons not
+counted) in each signature family, on the old drop-1 matrix (d8ba62e) and the regenerated one (2e10a86):
+
+| General | Style (A18.17.11) | Old matrix | New matrix |
+|---|---|---|---|
+| Kettle | raids and charges | raiders 51.6%, chargers 10.1% (won 10 of 10) | raiders 35.5%, chargers 8.3% (won 7) |
+| Moss | walls and shooters | Cover 68.0% (won 5) | Cover 64.8% (won 8) |
+| Ledger | Hardened heavies | Hardened 2.1% (won 5) | Hardened 4.1% (won 1) |
+| Boomsworth | artillery | siege range 1.1% (won 6) | siege range 1.5% (won 4) |
+| Rook | Shatter and braced answers | Shatter 42.1%, braced 17.0% (won 5) | Shatter 43.9%, braced 17.3% (won 6) |
+| Tempest | War Cries and supports | War Cry 2.1% (won 4) | War Cry 2.3% (won 4) |
+
+Kettle, Moss and Rook show their styles plainly, and Kettle still raids on the new matrix, which reads raiders as
+weak against the shooters they run past (a third of his spawns are raiders). Ledger's, Boomsworth's and Tempest's
+families are one card per age in their plans, in two of the three drop-1 ages (Woolly Rhino and War Elephant; Scorpion
+and Mangonel Cart; Aulos Piper and Herald), so their spawn shares stay small whatever the style adds to those cards'
+scores. No command was rejected. Small samples (10 matches each), for the lead's eye, not a gate.
 
 ## Choices inside the brief (to fold into DESIGN at the lead's next pass)
 
@@ -118,6 +177,20 @@ CONTENT's regeneration after M3 and the lead's Legion levers (item 45 5.7) befor
 
 ## Checks run
 
+- 2026-12-15 20:41-20:47 UTC, on the real tree (`main-ipy06f` 98481c4, SIM M2 and M3 in, drop-1 matrix d8ba62e),
+  through `S/bin/quiet.sh SIGAI` (`S/sig-ai/verify_real.sh`, `verify_real2.sh`) and `S/bin/heavy.sh SIGAI`:
+  - live: `signatures.live.test.ts` keeps every recorded hash (12 fixed matches, fuzz cases 0-5); `fuzz.test.ts` 60
+    matches, 11,739 bot commands, 0 rejected;
+  - drop-1: fuzz 200 matches, 24,396 bot commands, 0 rejected, 0 over the action cap (`AI_MATCHES=200`); the
+    observation-only clone test green; tier ordering on Short War, Balanced brain, mirrored seeds: X vs I 24-0 and
+    VII vs III 21-3 (n = 24), X vs I 100-0-0 and VII vs III 92-8-0 (n = 100; bars 84% and 66.3%);
+  - `value.legion` (item 45: tier VII with the Legion in its Bronze plan, in place of the baseline plan's Support,
+    against tier VII without; Bronze one-age window, L7, mirrored seeds 9700+, `S/sig-ai/value_legion.ts`): the Legion
+    side wins 53 of 100, 7 draws (56.5% with draws as half), 128 Legion trains, 0 rejected; band 50-62% (smoke ≥ 47%);
+  - GATES' smoke rows: the table above, 0 crashes of 240;
+  - unit tests 235 of 235 (the five `signatures.*` unit files with brain, scoring, tiers, a18, release, controller,
+    forts, parts, powers and lastBase; the live `tierOrder.*` match files were not re-run, since the live regression
+    shows live matches unchanged), `tsc` on `tsconfig.json` and `tsconfig.node.json` and `eslint src/ai` clean.
 - 2026-12-15 10:08-10:24 UTC (quiet, snapshot of 65502a5's tree `S/sig-ai/snap-t36`): `signatures.live.test.ts` (18
   matches) and `fuzz.test.ts` (60 live matches) green; `signatures.matches.test.ts`: drop-1 fuzz 30 matches, 3,360 bot
   commands, 0 rejected, 0 over the action cap; the clone test (2 matches) green; drop-1 tier X vs I 24-0-0, VII vs III

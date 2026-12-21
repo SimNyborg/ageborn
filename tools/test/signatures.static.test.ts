@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent } from '../../src/contracts';
-import { content as live, contentFor } from '../../src/content';
+import { content as live } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
 import { mergePatch } from '../lib/patch';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, isFighter, matrixBp, pearson, profilePairs, signatureAges } from '../signatures/static';
 
