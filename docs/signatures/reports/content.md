@@ -6,6 +6,11 @@ orchestrator's message of 2026-12-21 (from `main-ipy06f` ec1f521, then 499a680 w
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 11:52 UTC: **job 4, tasks 1-2 committed** (21c0fe2): riders count with their carrier in the drop
+  matrices' duel; the Wooden Horse, Siege Belfry and Kennel Master name the one card that beats each. The matrix run
+  (task 3) and the checks wait in the heavy queue (matrix runs go through `heavy.sh` since 12:00 UTC, the
+  orchestrator's rule: a deterministic batch).
+
 - 2026-12-21 11:33 UTC: **job 3 closed.** The tests that read the new drop-1 matrix are green: the content's
   counters and drop-1 tests, AI's signature tests, VIEW's real battles and GATES' static, duels, formations,
   proxies, report and scenarios tests (16 files, 149 tests; `S/sig-content/job3/checks2.log`).
@@ -33,6 +38,63 @@ orchestrator's message of 2026-12-21 (from `main-ipy06f` ec1f521, then 499a680 w
 - 2026-12-08 ~21:20 UTC: **C2 done** (da46a4c): the schema and the semantic checks.
 - 2026-12-08 ~21:15 UTC: **C1 done** (4697ad7): the switch (`contentFor`), the empty drop-1 overlay, the live-hash
   tests.
+
+## Job 4 (2026-12-21): riders count with their carrier
+
+The lead's decision (e403743; DESIGN A18.17.14, G2's readings; `docs/decisions.md`, SIG-LEAD "riders count with
+their carrier"), sent by the orchestrator: riders count with their carrier exactly as summons with their summoner.
+
+| # | Task | State | Commit |
+|---|---|---|---|
+| 1 | Riders on in `tools/counterDuel.ts`, with tests | done | 21c0fe2 |
+| 2 | Rename the named counters that lose to a carrier with its riders (and, per e403743, the Kennel Master's); G3 findings where one card or none wins | done | 21c0fe2 |
+| 3 | `counters.sig1.json` regenerated with riders counted | queued | - |
+| 4 | The live content and the live matrix unchanged | on every commit | - |
+
+### Task 1: riders on
+
+`runSummonDuel` now counts every unit a side spawns during the duel: a summoner's summons and the riders that jump off
+a fallen carrier (the Mammoth Matriarch's two Pebblers, the Wooden Horse's two Hoplites, the Siege Belfry's two
+Footmen, and three later Legendaries' riders), each from its spawn, HP left over HP fielded, and a duel ends only when
+a side's cards and everything they spawned are down. `riders: false` leaves the riders out (job 3's duel), for
+comparison. `counterDuelFor` uses the default from drop 1 on; drop 0 keeps the plain duel. Tests
+(`signatures.summons.test.ts`): a pair that spawns nothing still duels exactly as the plain harness, and so does a
+carrier with riders left out; the Wooden Horse against the Phalangite and the Siege Belfry against the Pikeman count
+both riders of every carrier from their spawn (HP fielded = the carriers plus their riders), and the duel runs on after
+the carriers fall; `counterDuelFor` gives drop 1 the duel with summons and riders (a Kennel Master pair and a Wooden
+Horse pair differ from the plain duel).
+
+### Task 2: the renames
+
+Every same-age card against the carrier with its riders (M of the counter, summons and riders counted, on 499a680;
+script `S/sig-content/job3/candidates.mts`, output `candidates-riders.txt`):
+
+| Card | Was (job 3) | Now | Score | The others |
+|---|---|---|---|---|
+| Wooden Horse (E siege, riders 2 Hoplites) | Phalangite, Belly Bowman, War Elephant | Bronze Colossus | 85.2 | War Elephant 50.0, Hydra 41.7, Phalangite 40.4, War Chariot 40.1, Belly Bowman 38.8; every other card below 41 |
+| Siege Belfry (E riders, 2 Footmen) | Pikeman, Warhammer Sergeant | Kennel Master | 60.8 | Ursa Paladin 45.5, Lindworm 44.5, Destrier Knight 42.7, Warhammer Sergeant 41.9, Greatsword Knight 41.6, Pikeman 41.5 |
+| Kennel Master (R summoner; e403743) | Greatsword Knight, Mangonel, Yeoman Archer | Yeoman Archer | 98.3 | Siege Belfry 39.2, Lindworm and Footman 30.7, Greatsword Knight 29.9, Mangonel 21.3 |
+| Mammoth Matriarch (L, riders 2 Pebblers) | Spear Hunter, Boulder Hurler | unchanged (tuning) | none ≥ 60 | Boulder Hurler 44.9, Spear Hunter 27.7 |
+
+**All three renamed cards have one answer each: G3 findings for the lead's tuning** (G3 wants two answers ≥ 55, one
+costing no more; the Colossus costs more than the horse). The braced Anti-heavies still break both carriers, but the
+riders that jump out are light infantry, the Anti-heavy's weakness, and they win the duel. The Kennel Master vs the
+Siege Belfry sits within a point of the line (60.8).
+
+Strings: "Weak:" Wooden Horse "The Bronze Colossus: its stomps crush the horse and the Hoplites that jump out.",
+Siege Belfry "The Kennel Master's hounds: they keep coming at the tower and the Footmen that jump out.", Kennel Master
+"The Yeoman Archer: its arrows reach it at the back, then pick off the hounds."; "Strong:" Phalangite "Heavies and
+chariots: braced, it strikes for triple." and Pikeman "Knights and the Battering Ram: braced, it strikes for triple."
+(they no longer claim the carriers). The renamed-counters test pins the three new names at ≥ 60.
+
+### For the lead (job 4)
+
+1. **G3 findings:** the Wooden Horse (one answer, the Bronze Colossus, which costs more), the Siege Belfry (one answer,
+   the Kennel Master at 60.8) and the Kennel Master (one answer, the Yeoman Archer), besides job 3's Mammoth Matriarch
+   (none) and Bronze Colossus (one).
+2. **DESIGN A18.17.7** can take: Wooden Horse "Weak vs" Bronze Colossus; Siege Belfry "Weak vs" Kennel Master; Kennel
+   Master "Weak vs" Yeoman Archer; the Phalangite's "Strong vs" without the Wooden Horse and the Pikeman's without
+   the Belfry.
 
 ## Job 3 (2026-12-21): summons in the duel, the G2 renames, the shove texts, the matrix on the shove in reach
 
