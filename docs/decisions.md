@@ -3187,3 +3187,31 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   sizes are reported, and the 850 ms budget still holds. With the sim fixes (310a7fa, 390f225: a cheaper formation
   pass, one object shape for units and attack states, no testudo work without legionaries) the drop replay fell
   about 10% and reads about +14% per unit-tick on my preview's best times (GATES' isolated bench decides).
+
+## Signatures drop 1 (CONTENT): job 3, summons in the drop matrices' duel and the G2 renames (2026-12-21)
+
+- **The drop matrices count summons** (the lead's Q9). `tools/counterDuel.ts` is the sim's duel step for step, except
+  that a summoner's summons (the units the sim spawns with a `summoner`) count with their side from their spawn: HP
+  left over HP fielded, and a side is down only when its cards and their summons are all dead. `tools/counters.ts`
+  uses it from drop 1 (`counterDuelFor`); the live matrix of drop 0 keeps the plain duel it was made with, so
+  `counters.json` (53203c9e) stays as it is until the switch-on regenerates it on drop 1. A summoner now carries the
+  hounds and pups it loses: the Kennel Master's wins fall (Footman 100 → 69, Greatsword Knight 92 → 70), and the
+  Beast Caller's pups count where they outlive it (Sabertooth 9 → 16). The input hash is unchanged (the harness, like
+  the sim, sits outside it until `SIM_VERSION` moves), so the drop matrix's freshness is still read from its commit.
+- **Riders are not summons here.** The fighters that jump off a fallen carrier are spawned units but no summoner's,
+  and the lead's rule names summons. Counted (`riders: true`), they would win the duels their carrier loses: Wooden
+  Horse vs Phalangite 16 → 60, vs Belly Bowman 16 → 61, Siege Belfry vs Pikeman 20 → 59, vs Warhammer Sergeant
+  25 → 58, which breaks the named counters of both. Left to the lead.
+- **Named counters must win** (the lead's Q6 and Q10). The raiders name the melee troops that stop them, as the lead
+  decided. Siege range inside 150 lu and cheaper cards that lose to a Legendary or an Epic at equal gold are renamed
+  to same-age cards that score ≥ 60, picked by the family's counter (A18.17.8) and then by cost: War Elephant: the
+  War Chariot's charge for the Scorpion; Squires: the Ursa Paladin's roar for the Mangonel; Wooden Horse: the War
+  Elephant for the Hoplite; Rhodian Slingers: the Javelineer's piercing javelins for the Hydra; Hunting Wolves: the
+  Cave Bear's roar for the Elk Chieftain (a daze breaks a Pack). No card is named against a card it contradicts
+  (the Destrier Knight beats the Squires, but its own "Weak:" line says Squires eat its charge).
+- **Two Legendaries go to tuning (G3).** No Stone card beats the Mammoth Matriarch at equal gold (best: Boulder Hurler
+  47, Spear Hunter 29): she keeps the two braced Anti-heavies, her class answer, as the tuning target, and drops the
+  Tuskback, a blocker that loses (15). Only the Belly Bowman beats the Bronze Colossus (72; Phalangite 46, nothing
+  else above 26): it names the Belly Bowman alone.
+- **The shove says "shoves the target"** in the Bonker's and Hoplite's texts and the Shove keyword's rule, as the lead
+  wrote them; the slows' "Strong:" lines say they slow raiders for a blocker to catch.

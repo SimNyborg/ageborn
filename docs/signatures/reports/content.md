@@ -1,9 +1,14 @@
 # Track SIG-CONTENT report: drop 1's content behind its release switch (queue items 51 and 52)
 
 Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). Briefs: `docs/signatures/content-1.md`
-(job 1), `docs/signatures/content-2.md` (job 2, from `main-ipy06f` 98481c4 with SIM M2 and M3).
+(job 1), `docs/signatures/content-2.md` (job 2, from `main-ipy06f` 98481c4 with SIM M2 and M3); job 3 came as the
+orchestrator's message of 2026-12-21 (from `main-ipy06f` ec1f521, then 499a680 with the shove in reach).
 
 ## Status (kept current; newest first)
+
+- 2026-12-21 ~11:00 UTC: **job 3, tasks 1-3 committed** (b2e9e0a, ccd72c4): summons count in the drop matrices'
+  duel, the raider and Q10 renames with their strings, the shove texts. Task 4 (the matrix on 499a680) waits in the
+  quiet queue behind FACES' capture batch and the lead's quiet batch; its checks wait in the heavy queue.
 
 - 2026-12-15 ~21:02 UTC: the slower test files that only changed their `contentFor` import (AI signatures, VIEW's
   real battles, GATES' duels, formations, proxies, report and scenarios tests) are green too: 13 files, 115 tests.
@@ -23,6 +28,121 @@ Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). 
 - 2026-12-08 ~21:20 UTC: **C2 done** (da46a4c): the schema and the semantic checks.
 - 2026-12-08 ~21:15 UTC: **C1 done** (4697ad7): the switch (`contentFor`), the empty drop-1 overlay, the live-hash
   tests.
+
+## Job 3 (2026-12-21): summons in the duel, the G2 renames, the shove texts, the matrix on the shove in reach
+
+The lead's decisions on questions 5-10 (DESIGN A18.17.3, A18.17.7, A18.17.14; `docs/decisions.md`, SIG-LEAD
+2026-12-21) and GATES' report ("CONTENT's questions 5-10").
+
+| # | Task | State | Commit |
+|---|---|---|---|
+| 1 | Summons count with their summoner in the drop matrices' duel (Q9), with tests | done | b2e9e0a, ccd72c4 |
+| 2 | The renames: the raiders (Q6) and the nine pairs no duel shows (Q10), with every Strong and Weak line they touch | done | b2e9e0a |
+| 3 | The shove texts: "shoves the target and spoils its swing" | done | b2e9e0a |
+| 4 | `counters.sig1.json` on the shove in reach (499a680) and the summon duel | queued | - |
+| 5 | The live content (7261ed9b) and the live matrix (53203c9e) unchanged | on every commit | - |
+
+### Task 1: summons count with their summoner (Q9)
+
+- **`tools/counterDuel.ts`** (new; a split of `tools/counters.ts`, pure, so the content tests import it):
+  `runSummonDuel` is the sim's duel (`src/sim/duel.ts`) step for step (the same lane, start, spawn, ticks and limit,
+  built on `createSim`, `devSpawn` and `sim.step`), except that a summoner's summons count with their side from their
+  spawn. A summon's full HP joins its side's HP fielded when its `unitSpawned` event arrives (a unit gone within its
+  spawn tick gets the HP the sim spawns it with, `hpAtSpawn`); its HP counts in the side's HP left while it lives;
+  a side is down only when its cards' units and their summons are all dead. The score stays HP left over HP fielded
+  (bp). A run also ends when a base falls, as before (a summon that finds nothing to hit marches on). The result
+  also reports the HP fielded, the summons per side and the tick each side's own cards fell.
+- **Which matrix uses it:** `counterDuelFor(content, drop)` gives `tools/counters.ts` the summon duel from drop 1 on
+  (`SUMMONS_COUNT_FROM_DROP`) and the plain sim duel before it, so the live matrix of drop 0 stays the plain duel's
+  output until the switch-on regenerates it on drop 1. The input hash scheme is unchanged (GATES' `matrixFreshness`
+  computes the same one): the harness, like the sim, sits outside the hash until `SIM_VERSION` moves.
+- **Riders are not counted** (`riders: true` counts them). The fighters that jump off a fallen carrier (Mammoth
+  Matriarch, Wooden Horse, Siege Belfry and three later Legendaries) are spawned units, but no summoner's: the sim
+  spawns them without a `summoner`, and the lead's rule names summons. Counted, they would move the carriers' duels
+  a lot (below), so I left the choice to the lead.
+- **What it moves** (drop-1 ages, fresh duels on 499a680, M of the spawner, both side orders averaged; script
+  `S/sig-content/job3/spawnerpairs.mts`, output `spawnerpairs-postshove.txt`):
+
+  | Pair | plain duel | summons counted | riders too |
+  |---|---|---|---|
+  | Kennel Master vs Footman | 100.0 | 69.3 | 69.3 |
+  | Kennel Master vs Greatsword Knight | 91.6 | 70.1 | 70.1 |
+  | Kennel Master vs Mangonel | 72.6 | 78.7 | 78.7 |
+  | Kennel Master vs Yeoman Archer | 0.0 | 1.7 | 1.7 |
+  | Beast Caller vs Sabertooth | 9.2 | 16.0 | 16.0 |
+  | Beast Caller vs Torch Runner | 53.7 | 47.1 | 47.1 |
+  | Wooden Horse vs Phalangite | 15.9 | 15.9 | 59.6 |
+  | Wooden Horse vs Belly Bowman | 16.3 | 16.3 | 61.2 |
+  | Wooden Horse vs War Elephant | 32.7 | 32.7 | 50.0 |
+  | Siege Belfry vs Pikeman | 19.9 | 19.9 | 58.5 |
+  | Siege Belfry vs Warhammer Sergeant | 24.8 | 24.8 | 58.1 |
+
+  A summoner now carries the hounds and pups it loses, so the Kennel Master's wins shrink (it fields 41 hounds against
+  six Greatsword Knights), and a Beast Caller's pups score where they outlive it. In GATES' artillery scenario the
+  Kennel Master scored 4% while its hounds killed every archer; the matrix duel is a different set-up (300 lu apart,
+  no screen: the archers kill the nine Kennel Masters in 2.5 s, half a second after their first hounds, and then
+  the nine hounds), so that pair stays with GATES' scenario.
+- **Tests** (`src/content/test/signatures.summons.test.ts`): a pair that summons nothing duels exactly as the plain
+  harness (drop 1 and live, riders included, both side orders); each summon's full HP joins its side's HP fielded
+  (Kennel Master vs Greatsword Knight); a duel ends only when cards and summons are all down (Beast Caller vs
+  Sabertooth: the plain duel ends when the callers fall, the summon duel runs on with pups standing at the end);
+  riders count only when asked (Wooden Horse vs Phalangite); the HP rule for a unit gone within its spawn tick
+  matches the sim's spawn for every summon and rider card at L1 and L7; `counterDuelFor` picks the summon duel for
+  drop 1 and the plain one for drop 0; and two live summoner pairs still read as the plain harness wrote them.
+
+### Task 2: the renames (Q6, Q10)
+
+A named counter must beat its card (G2: ≥ 60 in the drop's matrix, or its scenario where duels cannot show it). The
+raiders take the melee troops the lead named. For the nine Q10 pairs I picked, among the same-age cards that score
+≥ 60, the one that is the family's counter (A18.17.8: big hits break Hardened, splash, cleave, pierce and dazes
+break squads and Packs), then the cheaper one, and never a card whose own lines say the opposite (the Destrier Knight
+beats the Squires 83, but its "Weak:" line says Squires eat its charge; the Tuskback likewise names the Hunting
+Wolves). Scores are M[new name][card] on 499a680 with summons counted (the regenerated matrix confirms them, task 4).
+
+| Card | Was | Now | Score | Why |
+|---|---|---|---|---|
+| Torch Runner (raider) | Bonker, Hide Shield, Bolas Thrower | Bonker, Hide Shield, Hunting Wolves | raider scenario | the lead's decision (Q6) |
+| Thracian Raider (raider) | Hoplite, Shield Bearer, Tragic Chorus | Hoplite, Shield Bearer, War Elephant | raider scenario | the lead's decision (Q6) |
+| Brigand (raider) | Footman, Longbowman | Footman, Squires | raider scenario | the lead's decision (Q6) |
+| War Elephant (Hardened) | ... Scorpion (6) | ... War Chariot | 67.0 | a charge is a big hit; same cost |
+| Squires (squad) | ... Mangonel (33) | ... Ursa Paladin | 86.0 | its roar and cleave hit the pair; its "Strong:" line already names Squires |
+| Wooden Horse (siege) | ... Hoplite (43) | ... War Elephant | 67.3 | a heavy blocker that wins; cheaper than the horse |
+| Rhodian Slingers (squad) | ... Hydra (44) | ... Javelineer | 75.5 | pierce hits squads in file; same cost |
+| Hunting Wolves (squad) | ... Elk Chieftain (33) | ... Cave Bear | 73.8 | a daze breaks a Pack (A18.17.5) |
+| Mammoth Matriarch (L) | Spear Hunter (29), Boulder Hurler (47), Tuskback (15) | Spear Hunter, Boulder Hurler | none ≥ 60 | **G3 finding**: no Stone card beats her; the braced Anti-heavies stay as the tuning target, the Tuskback (a blocker that loses) goes |
+| Bronze Colossus (L) | Belly Bowman (72), Phalangite (46) | Belly Bowman | 72.3 | **G3 finding**: only the Belly Bowman beats it (next: Javelineer 25) |
+
+Strings: the "Weak:" lines of the ten cards name the new counters ("Any melee troop in its way, such as the Bonker,
+Hide Shield or Hunting Wolves."; "Big hits: ... and the War Chariot's charge."; "The Belly Bowman: triple damage from
+range, clear of its death blast."); the slows keep raiders in their "Strong:" lines ("The Tuskback (no charge while
+slowed), and raiders it slows for a blocker to catch.", likewise the Tragic Chorus and the Longbowman); the Mangonel's
+"Strong:" line drops squads ("Walls and held lines: big splash from very far back."), as siege range cannot hit a
+squad that walks in. Tests: the raiders' counters are the melee troops that stop them (the sim's `raidPassable`
+rule), the slows' lines, and every "Weak:" line names its counters (the existing test).
+
+### Task 3: the shove texts
+
+`card.bonker.sig.desc` "Every third bonk shoves the target and spoils its swing.", `card.hoplite.sig.desc` "Every
+third blow is a shield bash that shoves the target and spoils its swing." (the lead's texts; they already meet the
+copy guide), and the keyword rule to match: `kw.shove.rule` "Every third blow shoves the target and spoils its swing
+or aim." A test checks all three.
+
+### For the lead (job 3)
+
+1. **Riders** (task 1): counted or not? I left them out (the rule names summons). Counted, the Wooden Horse would beat
+   all three of its named counters (Phalangite 40, Belly Bowman 39, War Elephant 50) and the Siege Belfry both of
+   its own (Pikeman 42, Warhammer Sergeant 42). GATES' scenarios should count the same units as the matrix.
+2. **G3 findings:** the Mammoth Matriarch (no Stone card scores 60 against her; best Boulder Hurler 47, Spear Hunter
+   29) and the Bronze Colossus (one answer: Belly Bowman 72).
+3. **The summoner pairs, judged again with summons counted, still fail:** Greatsword Knight vs Kennel Master 8 → 30
+   and Mangonel vs Kennel Master 27 → 21. Only the Yeoman Archer beats the Kennel Master (98), so it has one answer
+   (a G3 finding too), and the Kennel Master and the Mangonel name each other while the matrix says the hounds win
+   (A18.17.7's siege-range reading would drop the Mangonel from the Kennel Master's line). Not renamed: the brief's
+   nine pairs did not include them.
+4. **DESIGN A18.17.7** can take the new "Weak vs" names above, the Mangonel's "Strong vs" without Squires, the Mammoth
+   without the Tuskback and the Bronze Colossus with the Belly Bowman alone.
+5. **Outside my file list:** `tools/counterDuel.ts` is new (the drop matrices' duel, split out of `tools/counters.ts`
+   so the content tests can import it); `docs/decisions.md` has my job 3 entry.
 
 ## Job 2 (2026-12-15): the matrix after M2 and M3, the rows checked, a lazy drops entry
 
