@@ -20,6 +20,7 @@ import { combatFxRecipes, combatVariantRecipes } from './combat';
 import { fortFxRecipes } from './fortRecipes';
 import { mvpFxRecipes } from './mvpRecipes';
 import { powerFxRecipes } from './powerRecipes';
+import { signatureFxRecipes, signatureVariantRecipes } from './signatureRecipes';
 
 export type Range = readonly [number, number];
 export type SizeKey = 'radius' | 'zone' | 'width' | 'height' | 'length' | 'scale';
@@ -936,6 +937,8 @@ export const FX_RECIPES: readonly FxRecipe[] = [
   ...combatFxRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch }),
   // Queue item 40: a damage step's burst, damaged units' smoke, fire, sparks, steam, breath and motes, ignite and mend
   ...damageFxRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch }),
+  // Queue items 51 and 52 (signatures, drop 1): the tells of the families and formations, the glyphs and state pips
+  ...signatureFxRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch }),
 ];
 
 export const FX_RECIPE_BY_ID: ReadonlyMap<string, FxRecipe> = new Map(FX_RECIPES.map((r) => [r.id, r]));
@@ -943,6 +946,11 @@ export const FX_RECIPE_BY_ID: ReadonlyMap<string, FxRecipe> = new Map(FX_RECIPES
 /** Every concrete variant the combat effects play (`combat.ts`; the colour-rule test runs over them). */
 export function combatFxVariants(): FxRecipe[] {
   return combatVariantRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch });
+}
+
+/** Every concrete variant the signature effects play (`signatureRecipes.ts`; the colour-rule test runs over them). */
+export function signatureFxVariants(): FxRecipe[] {
+  return signatureVariantRecipes({ flash, ring, smoke, sparks, dust, chunks, bloom, scorch });
 }
 
 /** Every concrete recipe the damage effects play (`damage/fx.ts`; the colour-rule test runs over them). */

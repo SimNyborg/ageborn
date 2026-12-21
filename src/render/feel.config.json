@@ -87,6 +87,26 @@
       "soundBodyLu": 48,
       "ffGuardMs": 100
     },
+    "signatures": {
+      "shieldMats": { "hide_shield": "hide", "shield_bearer": "bronze", "hoplite": "bronze", "footman": "wood", "legion": "bronze", "iron_mantlet": "metal" },
+      "hardMats": { "woolly_rhino": "hide", "war_elephant": "hide", "dragoon": "metal", "armoured_car": "metal" },
+      "stoneShots": ["proj.rock", "proj.boulder", "proj.snowball", "proj.discus"],
+      "shoveVariant": {},
+      "setPose": { "spear_hunter": "spear_set", "phalangite": "spear_set", "pikeman": "pike_set" },
+      "coverPose": "shield_lock",
+      "trailEveryMs": 240,
+      "weave": { "ms": 200, "lu": 14 },
+      "iconPx": 13,
+      "glyphPx": 17,
+      "arcGapMs": 650,
+      "glanceGapMs": 70,
+      "chargeLeanDeg": 7,
+      "lockRippleMs": 40,
+      "glanceShudder": { "on": true, "gapMs": 260 },
+      "formationShow": { "afterMs": 250, "lingerMs": 300 },
+      "warCryFlash": { "color": 16773584, "ms": 130 },
+      "warCrySounds": { "stone": "escalate_horn", "bronze": "aulos_note", "medieval": "trumpet_toot" }
+    },
     "baseCollapse": {
       "breakMs": 520,
       "landMs": 1150,
@@ -458,6 +478,36 @@
     "stance.charge": { "sound": "stance_charge", "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.stance_charge", "count": 1, "priority": 1 }] },
     "stance.hold": { "sound": "stance_hold", "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.stance_hold", "count": 1, "priority": 1 }] },
     "stance.fallback": { "sound": "stance_fallback", "fxTarget": "sideUnits", "particles": [{ "effectId": "fx.stance_fallback", "count": 1, "priority": 1 }] },
-    "deny": { "sound": "ui_deny" }
+    "deny": { "sound": "ui_deny" },
+    "sig.charge.start": { "particles": [{ "effectId": "fx.land_dust", "count": 1, "priority": 1 }], "sound": "swing_whoosh", "soundVolumeDb": -6, "soundGapMs": 150 },
+    "sig.charge.hit": {
+      "hitstopLocalMs": { "victim": 110, "attacker": 70 },
+      "jitterPx": 2,
+      "trauma": 0.2,
+      "kickPx": 4,
+      "particles": [
+        { "effectId": "fx.charge_hit", "count": 1, "priority": 3 },
+        { "effectId": "fx.land_dust", "count": 1, "priority": 2, "at": "feet" }
+      ],
+      "sound": "clash_crash",
+      "soundVolumeDb": -5,
+      "soundGapMs": 120
+    },
+    "sig.shove.hit": { "particles": [{ "effectId": "fx.shove_dust", "count": 1, "priority": 2 }], "sound": "leap_land", "soundVolumeDb": -6, "soundGapMs": 120 },
+    "sig.glance.soft": { "particles": [{ "effectId": "fx.cover_glance", "count": 1, "priority": 2 }], "sound": "mat_wood", "soundVolumeDb": -4, "soundGapMs": 90 },
+    "sig.glance.hard": { "particles": [{ "effectId": "fx.cover_glance", "count": 1, "priority": 2 }], "sound": "mat_armour", "soundVolumeDb": -5, "soundGapMs": 90 },
+    "sig.glance.legion": { "particles": [{ "effectId": "fx.shield_glance", "count": 1, "priority": 2 }], "sound": "mat_armour", "soundVolumeDb": -7, "soundGapMs": 120 },
+    "sig.cover.arc": { "particles": [{ "effectId": "fx.cover_arc", "count": 1, "priority": 1 }] },
+    "sig.shatter": { "particles": [{ "effectId": "fx.shatter", "count": 1, "priority": 3 }], "sound": "hit_armor_crack", "soundGapMs": 90 },
+    "sig.aim": { "sound": "power_lock", "soundVolumeDb": -12, "soundGapMs": 300 },
+    "sig.aim.spoil": { "particles": [{ "effectId": "fx.puff_resisted", "count": 1, "priority": 2 }] },
+    "sig.raid.past": { "particles": [{ "effectId": "fx.raider_trail", "count": 1, "priority": 2 }], "sound": "swing_whoosh", "soundVolumeDb": -6, "soundGapMs": 400 },
+    "sig.plunder": { "particles": [{ "effectId": "fx.plunder_coins", "count": 1, "priority": 3 }], "sound": "coin_gain", "soundGapMs": 150 },
+    "sig.formed.shieldWall": { "particles": [{ "effectId": "fx.land_dust", "count": 1, "priority": 1 }], "sound": "stance_hold", "soundVolumeDb": -8, "soundGapMs": 600 },
+    "sig.formed.phalanx": { "particles": [{ "effectId": "fx.land_dust", "count": 1, "priority": 1 }], "sound": "brace_clank", "soundVolumeDb": -6, "soundGapMs": 600 },
+    "sig.formed.pack": { "particles": [{ "effectId": "fx.roar_ring", "count": 1, "priority": 2 }], "soundGapMs": 600 },
+    "sig.testudo.lock": { "particles": [{ "effectId": "fx.tortoise_lock", "count": 1, "priority": 2 }], "sound": "stance_hold", "soundVolumeDb": -4, "soundGapMs": 300 },
+    "sig.testudo.break": { "particles": [{ "effectId": "fx.tortoise_lock", "count": 1, "priority": 1 }], "sound": "swing_whoosh", "soundVolumeDb": -4, "soundGapMs": 300 },
+    "sig.warcry": { "trauma": 0.06, "particles": [{ "effectId": "fx.war_cry_ring", "count": 1, "priority": 3 }] }
   }
 }

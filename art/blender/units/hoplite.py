@@ -24,6 +24,8 @@ shove with the shield and stab over it):
   hit     armoured: dips behind the shield, the helmet clanks down over his eyes
   die     D2 topple: a wobble, then he goes over backwards stiff as a plank; the helmet pops
           off, spins up and rolls away; X eyes and tongue
+  shield_lock  (items 51/52, extras sheet) THE PHALANX FRONT: a dip, the aspis slammed down with a squash and
+          dust as the spear swings level over the rim, then a held crouch behind the aspis
 """
 import math
 
@@ -491,6 +493,50 @@ def _die(k):
     return pose
 
 
+# -- items 51/52 pose: shield_lock (the Phalanx front; the extras sheet, pipeline.POSE_CLIPS) ---------------------
+# The aspis raised and planted, the spear levelled overhand over its rim: the front rank of a phalanx. From the guard
+# he dips (the anticipation: the knees give, the aspis drawn in, the spear raised to the ear, the far foot stepping
+# back and the near one lifting), slams the aspis forward onto the planted near foot with a 0.9 / 1.1 squash (dust at
+# its foot, three impact lines) as the spear swings down level over the rim, rebounds a touch, then holds: crouched
+# behind the bowl of the aspis, the near leg forward, the far leg back on the ball of its foot, the crest and his eyes
+# over the rim, the spear point a little down toward the foe. Steps 0-2 are the 260 ms lock, played once; steps 3-6
+# the 800 ms held loop (`loopFrom` 3: he leans in, the spear point dips and the aspis nudges forward, he settles back;
+# the crest a frame late). The feet are planted by IK on fixed marks from the slam on.
+LOCK_MS = [80, 90, 90]
+HOLD_MS = [220, 180, 220, 180]
+#            x     z     q     torso head  aspis (a, f)  spear (a, f, w world)  near foot (x, lift, ang)  far foot
+LOCK = [(-0.5, -3.0, -0.04, 2, -2, (-46, -10), (120, 168, 30), (4.0, 2.5, 10.0), (-6.0, 0.0, -10.0)),  # dip
+        (2.5, -5.4, -0.10, -12, 8, (-63, -44), (34, 18, -11), (9.0, 0.0, 0.0), (-8.0, 0.0, -20.0)),   # SLAM
+        (2.0, -4.0, 0.03, -12, 8, (-59, -37), (38, 21, -5), (9.0, 0.0, 0.0), (-8.0, 0.0, -20.0))]     # rebound
+HOLD = (2.0, -4.4, 0.0, -12, 8, (-60, -38), (37, 20, -6), (9.0, 0.0, 0.0), (-8.0, 0.0, -20.0))
+
+
+def _lock_pose(f):
+    if f < 3:
+        x, z, q, t, h, (ha, hf), (sa, sf, sw), nr, fl = LOCK[f]
+        br = 0.0
+    else:
+        br = [0.0, 0.5, 1.0][f - 3]
+        x, z, q, t, h, (ha, hf), (sa, sf, sw), nr, fl = HOLD
+        x, z, t, h = x + 0.6 * br, z - 0.4 * br, t - 2.0 * br, h + 1.5 * br
+        ha, hf, sa, sw = ha + 2.0 * br, hf + 2.0 * br, sa - 2.0 * br, sw - 2.5 * br
+    pose = merge(spear(sa, sf, sw - t), shield(ha, hf, 92), {
+        "torso": {"r": t}, "head": {"r": h}, "pupils": {"x": 0.5},
+    }, M.body_about((0, 0, 22), x=x, z=z, q=q))
+    pose = _feet(pose, nr[0], fl[0], lr=nr[1], ll=fl[1], ar=nr[2], al=fl[2])
+    if f == 1:
+        return merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
+    return merge(pose, F.expr("grit"), {"brow": {"z": -1.0 if f == 0 else -0.9}})
+
+
+def _shield_lock():
+    ov = {1: [{"kind": "dust", "ground": (15.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 63, "spread": 0.9},
+              {"kind": "burst", "joint": "hand_r", "point": (SHIELD_FACE[0] + 12.0, SHIELD_FACE[1], SHIELD_FACE[2]),
+               "r0_lu": 4.0, "r1_lu": 8.5, "n": 3, "a0": -30.0, "arc": 60.0}]}
+    return M.clip("shield_lock", [_lock_pose(f) for f in range(6)], LOCK_MS + HOLD_MS, loop=True,
+                  sequence=[0, 1, 2, 3, 4, 5, 4], overlays=ov, extra={"loopFrom": 3})
+
+
 def clips():
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
@@ -501,5 +547,6 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        _shield_lock(),
     ]
     return M.check_variants(M.check_contract(cl))

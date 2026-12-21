@@ -202,6 +202,55 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
     });
   }
 
+  // RUNTIME job 4 (review job 5): at 667 x 375 (iPhone 6-8 and SE in landscape) the seven slots get 272 px, a card is
+  // 35 x 47 (29 x 39 in the tightest tray), and each card's class icon covered its name. On every card, at every size,
+  // the icon's disc stays off the cost pill and off every word of the name, inside the screen and clear of the next card.
+  // (Names clipped at the four budget sizes are the budget test's; at 667 x 375 a long word such as "Tuskback" cannot
+  // reach the card's width even condensed to the 62 % floor, as before.)
+  for (const [w, h] of [[667, 375], ...VIEWPORTS] as const) {
+    for (const full of [false, true]) {
+      test(`the cards' names and class icons both read at ${w} x ${h}${full ? ' (the tightest tray)' : ''}`, async ({ page }) => {
+        test.setTimeout(120_000);
+        const problems = watchPage(page);
+        await page.setViewportSize({ width: w, height: h });
+        await battle(page, full);
+        await page.waitForTimeout(600);
+        const cards = await page.evaluate(() => {
+          type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number };
+          const cut = (a: Box, b: Box): boolean => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+          const els = [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card:not(.is-empty):not(.is-locked)')];
+          const all = [...document.querySelectorAll<HTMLElement>('.hud-cards .hud-card')].map((el) => el.getBoundingClientRect());
+          return els.map((el) => {
+            const card = el.getBoundingClientRect();
+            const icon = el.querySelector('.hud-card-class .ui-class-icon')!.getBoundingClientRect();
+            const cost = el.querySelector('.hud-card-cost')!.getBoundingClientRect();
+            const nameEl = el.querySelector<HTMLElement>('.hud-card-name')!;
+            const words = [...nameEl.querySelectorAll(':scope > span')].map((s) => s.getBoundingClientRect());
+            // the icon is a disc and the cost a pill (a stadium: its radius is half its height)
+            const r = Math.min(icon.width, icon.height) / 2;
+            const cx = icon.left + icon.width / 2;
+            const cy = icon.top + icon.height / 2;
+            const rad = cost.height / 2;
+            const dx = Math.max(cost.left + rad - cx, 0, cx - (cost.right - rad));
+            const dy = Math.max(cost.top + rad - cy, 0, cy - (cost.bottom - rad));
+            const others = all.filter((b) => b.left !== card.left);
+            return {
+              name: nameEl.textContent,
+              size: `${Math.round(card.width)} x ${Math.round(card.height)}`,
+              overCost: Math.hypot(dx, dy) - rad < r - 0.5,
+              overName: words.some((b) => cut(icon, b)),
+              overCard: others.some((b) => cut(icon, b)),
+              offScreen: icon.left < 0 || icon.top < 0 || icon.right > innerWidth || icon.bottom > innerHeight,
+            };
+          });
+        });
+        expect(cards.length).toBeGreaterThanOrEqual(4);
+        for (const c of cards) expect(c).toEqual({ ...c, overCost: false, overName: false, overCard: false, offScreen: false });
+        expect(problems.errors).toEqual([]);
+      });
+    }
+  }
+
   test('a tap trains on release; a held press opens the tip and never trains (U10)', async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: 844, height: 390 });

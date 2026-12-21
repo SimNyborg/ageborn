@@ -1,0 +1,268 @@
+/**
+ * Signature tells on the lane (`?dev=1#sigfx/<scene>`; DESIGN A18.17, queue items 51 and 52, drop 1, track SIG-VIEW).
+ *
+ * The real art and battle view on the drop-1 content, in two kinds of scene:
+ * - scripted (`wall`, `charge`, ..., the G9 pair `stress` and `stressLive`): a hand-written stream of the drop-1 events,
+ *   so every tell can be judged frame by frame, also those the sim does not emit yet;
+ * - real (`r.wall`, `r.charge`, ...; `real.ts`): the real sim with troops placed by its debug spawn, so a tell is seen
+ *   as the sim really plays it.
+ *
+ * `&lite=1` runs Graphics Lite, `&reduce=1` Reduce motion, `&art=fake` the fake art, `&shudder=0` the Legion's glance
+ * without its scutum's shudder (for a side-by-side). `window.__sigfx` drives frame-exact
+ * captures: `load(scene)`, `step(ms)`, `tick()`, `ready`, and `log()` (a real scene's drop-1 events, to find its beats).
+ *
+ * Dev pages are internal tools: exempt from i18n; they may build content and events by hand.
+ */
+import type { ArtProvider, CardId, MatchConfig, Sim, SimEvent } from '@/contracts';
+import { content as liveContent } from '@/content';
+import { FakeArtProvider } from '@/contracts/fakes/art';
+import { FakeAudio } from '@/contracts/fakes/audio';
+import { fakeMatchConfig } from '@/contracts/fakes/sim';
+import { BattleView, cloneFeelConfig, DEFAULT_VIEW_SETTINGS, defaultFeelConfig, FixedStepClock } from '@/render';
+import { Application } from 'pixi.js';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { REAL_SCENES, RealRun, sigLogEntry } from './real';
+import { ev, SCENES, ScriptSim, sigContent, type Scene } from './scenes';
+
+export const title = 'Signature tells (drop 1)';
+
+interface SigFxApi {
+  ready: boolean;
+  scene: string;
+  load(scene: string): void;
+  step(ms: number): void;
+  tick(): number;
+  scenes: string[];
+  beats(): Record<string, number>;
+  /** A real scene's drop-1 events so far (compacted), to find the ticks worth a capture. */
+  log(): Record<string, unknown>[];
+  /** Where a unit stands on screen now (CSS px, its feet), or null: frame sequences crop around it. */
+  screenOf(id: number): { x: number; y: number } | null;
+  /** Each unit's base clip changes so far (its guard, walk or pose: a stance's lock replays show here). */
+  anims(): { tick: number; id: number; card: string; from: string; to: string }[];
+  /** G9: runs `frames` 60 fps frames and reports the view's CPU time a frame and the draw calls. */
+  measure(frames: number): { frames: number; viewMsAvg: number; viewMsP95: number; viewMsMax: number; drawsAvg: number; drawsMax: number; particlesMax: number; particleCap: number; dropped: number; units: number };
+}
+
+declare global {
+  interface Window {
+    __sigfx?: SigFxApi;
+  }
+}
+
+type VisualsModule = { createArtProvider?: (o?: Record<string, unknown>) => ArtProvider };
+const visualsModules = import.meta.glob<VisualsModule>('../../visuals/index.ts');
+
+/** The production build's page: the signature tells need the drop-1 content, which only the dev server loads. */
+function DevServerOnly() {
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: '#1b1a2e', color: '#f4ecd8', font: '14px ui-monospace, monospace', padding: 24 }}>
+      The signature dev page runs on the dev server only (npm run dev): it plays the drop-1 content, which the production build leaves out.
+    </div>
+  );
+}
+
+/**
+ * The page on the dev server; the notice in a production build, where `SigFxPage` and everything it reaches (the drop-1
+ * content, the real sim's debug spawns) are left out of the bundle (`import.meta.env.DEV` is a build-time constant).
+ */
+export default import.meta.env.DEV ? SigFxPage : DevServerOnly;
+
+function SigFxPage() {
+  const host = useRef<HTMLDivElement>(null);
+  const [label, setLabel] = useState('loading…');
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return undefined;
+    const q = new URLSearchParams(window.location.search);
+    const lite = q.get('lite') === '1';
+    const reduce = q.get('reduce') === '1';
+    const fakeArt = q.get('art') === 'fake';
+    const feel = cloneFeelConfig(defaultFeelConfig);
+    if (q.get('shudder') === '0') feel.tuning.signatures = { ...(feel.tuning.signatures ?? {}), glanceShudder: { on: false, gapMs: 260 } };
+    const app = new Application();
+    let disposed = false;
+    let view: BattleView | null = null;
+    let sim: Sim | null = null;
+    let stepSim: () => readonly SimEvent[] = () => [];
+    const sigLog: Record<string, unknown>[] = [];
+    const cards = new Map<number, CardId>();
+    const animLog: { tick: number; id: number; card: string; from: string; to: string }[] = [];
+    const baseAnim = new Map<number, string>();
+    let scene = decodeURIComponent(window.location.hash.replace(/^#/, '')).split('/')[1] || 'wall';
+    let clock = new FixedStepClock();
+    let manual = false;
+    let manualAt = 0;
+    const content = sigContent();
+
+    void (async () => {
+      await app.init({ resizeTo: el, background: 0x1b1a2e, antialias: true, preference: 'webgl', resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
+      if (disposed) return;
+      el.appendChild(app.canvas);
+      let art: ArtProvider = new FakeArtProvider();
+      if (!fakeArt) {
+        const load = Object.values(visualsModules)[0];
+        const mod = load ? await load() : undefined;
+        if (mod?.createArtProvider) {
+          art = mod.createArtProvider({ quality: lite ? 'lite' : 'high', dpr: Math.min(2, window.devicePixelRatio || 1) });
+          await art.preload(['stone', 'bronze', 'medieval']);
+        }
+      }
+      const build = (name: string): void => {
+        if (view) {
+          app.stage.removeChild(view.root);
+          view.destroy();
+        }
+        sigLog.length = 0;
+        cards.clear();
+        animLog.length = 0;
+        baseAnim.clear();
+        const real = REAL_SCENES[name];
+        let title: string;
+        if (real) {
+          scene = name;
+          const run = new RealRun(real, content);
+          sim = run.sim;
+          title = real.title;
+          stepSim = () => (run.done ? [] : run.step());
+        } else {
+          const s = SCENES[name] ?? (SCENES['wall'] as Scene);
+          scene = SCENES[name] ? name : 'wall';
+          const config: MatchConfig = { ...fakeMatchConfig(), content: s.live ? liveContent : content };
+          const script = new ScriptSim({ events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config }, s.moves ?? {});
+          sim = script;
+          title = s.title;
+          stepSim = () => script.step([]);
+        }
+        view = new BattleView({ sim, art, audio: new FakeAudio(), feel, settings: { ...DEFAULT_VIEW_SETTINGS, graphics: lite ? 'lite' : 'high', reduceMotion: reduce } });
+        view.resize(app.screen.width, app.screen.height);
+        app.stage.addChild(view.root);
+        clock = new FixedStepClock();
+        setLabel(`${scene}: ${title}${lite ? ' · Lite' : ''}${reduce ? ' · Reduce motion' : ''}`);
+      };
+      const manualOn = (): void => {
+        if (manual) return;
+        manual = true;
+        app.ticker.stop();
+        manualAt = performance.now();
+      };
+      build(scene);
+      app.renderer.on('resize', () => view?.resize(app.screen.width, app.screen.height));
+      // G9: the view's own CPU time a frame (event mapping and `render`, not Pixi's draw) and the WebGL draw calls
+      const gl = (app.renderer as unknown as { gl?: WebGL2RenderingContext }).gl;
+      let draws = 0;
+      if (gl) {
+        const g = gl as unknown as Record<string, (...a: unknown[]) => unknown>;
+        for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
+          const orig = g[name];
+          if (typeof orig !== 'function') continue;
+          g[name] = function (this: unknown, ...a: unknown[]) {
+            draws++;
+            return orig.apply(this, a);
+          };
+        }
+      }
+      let sample: { viewMs: number[]; draws: number[]; particles: number[] } | null = null;
+      let lastDraws = 0;
+      app.ticker.add((tk) => {
+        if (!view || !sim) return;
+        lastDraws = draws;
+        draws = 0;
+        const t0 = performance.now();
+        clock.add(tk.deltaMS, 1, view.simFrozen);
+        while (!view.simFrozen && clock.consume()) {
+          const evs = stepSim();
+          for (const u of sim.state.units) if (!cards.has(u.id)) cards.set(u.id, u.card);
+          for (const e of evs) {
+            const entry = sigLogEntry(e, content, (id) => cards.get(id));
+            if (entry && sigLog.length < 4000) sigLog.push(entry);
+          }
+          view.onEvents(evs);
+        }
+        view.render(clock.alpha, tk.deltaMS);
+        // dev only: each unit view's base clip (the atlas view's own track), to count a stance's lock replays
+        const entries = (view as unknown as { units?: Map<number, { view: unknown; card: string }> }).units;
+        if (entries && animLog.length < 4000) {
+          for (const [id, e] of entries) {
+            const anim = (e.view as { base?: { anim?: string } | null }).base?.anim ?? '';
+            const prev = baseAnim.get(id);
+            if (anim === prev) continue;
+            baseAnim.set(id, anim);
+            if (prev !== undefined) animLog.push({ tick: sim.state.tick, id, card: e.card, from: prev, to: anim });
+          }
+        }
+        if (sample) {
+          sample.viewMs.push(performance.now() - t0);
+          sample.draws.push(lastDraws);
+          sample.particles.push(view.stats().particles);
+        }
+      });
+      window.__sigfx = {
+        ready: true,
+        get scene() {
+          return scene;
+        },
+        scenes: [...Object.keys(SCENES), ...Object.keys(REAL_SCENES)],
+        // frame-exact from the first call on: the ticker stops and each `step` runs one frame of `ms`
+        load: (name) => {
+          manualOn();
+          build(name);
+        },
+        step: (ms) => {
+          manualOn();
+          manualAt += ms;
+          app.ticker.update(manualAt);
+        },
+        tick: () => sim?.state.tick ?? 0,
+        beats: () => SCENES[scene]?.beats ?? {},
+        log: () => sigLog.slice(),
+        anims: () => animLog.slice(),
+        screenOf: (id) => {
+          // dev only: the view's own unit map (its drawn position) through the camera
+          const v = view as unknown as { units?: Map<number, { view: { root: { x: number; y: number } } }> } | null;
+          const e = v?.units?.get(id);
+          return e && view ? view.camera.worldToScreen(e.view.root.x, e.view.root.y) : null;
+        },
+        measure: (frames) => {
+          manualOn();
+          sample = { viewMs: [], draws: [], particles: [] };
+          const dropped0 = view?.stats().dropped ?? 0;
+          for (let i = 0; i < frames; i++) {
+            manualAt += 1000 / 60;
+            app.ticker.update(manualAt);
+          }
+          const s = sample;
+          sample = null;
+          const sorted = [...s.viewMs].sort((a, b) => a - b);
+          const avg = (a: number[]): number => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+          const st = view?.stats();
+          return {
+            frames: s.viewMs.length,
+            viewMsAvg: avg(s.viewMs),
+            viewMsP95: sorted[Math.floor(sorted.length * 0.95)] ?? 0,
+            viewMsMax: sorted[sorted.length - 1] ?? 0,
+            drawsAvg: avg(s.draws.slice(1)),
+            drawsMax: Math.max(0, ...s.draws.slice(1)),
+            particlesMax: Math.max(0, ...s.particles),
+            particleCap: st?.particleCap ?? 0,
+            dropped: (st?.dropped ?? 0) - dropped0,
+            units: st?.units ?? 0,
+          };
+        },
+      };
+    })();
+    return () => {
+      disposed = true;
+      view?.destroy();
+      app.destroy(true, { children: true });
+    };
+  }, []);
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: '#1b1a2e' }}>
+      <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+      <div data-testid="sigfx-label" style={{ position: 'absolute', left: 8, top: 6, color: '#f4ecd8', font: '12px ui-monospace, monospace', textShadow: '0 1px 2px #000', pointerEvents: 'none' }}>
+        {label}
+      </div>
+    </div>
+  );
+}

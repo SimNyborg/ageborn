@@ -213,6 +213,10 @@ draw it (not built yet, or its sheet failed to load) draws as a placeholder and 
 - The atlas is baked at the largest world scale the screen can show (lane width / 1,560 lu, ×1.6 pinch
   zoom on narrow screens, at most 1.25 px/lu) times the DPR (capped at 2, 1 in Lite), so sprites draw
   about 1:1. Parts are vector data, so a sharper screen simply bakes sharper.
+- The AI-tells check (owner item 55): every set passes the check in `art/blender/README.md` ("Detail
+  standard", the AI-tells paragraph) and the twelve rules of `docs/research/ai-tells.md` Part 8 before it
+  ships: one look per set on a contact sheet with its neighbours, varied faces inside an age, countable
+  hands and closed grips, no baked text, glow only as a signal, no repeated prop in one backdrop view.
 
 ## 9. File map
 

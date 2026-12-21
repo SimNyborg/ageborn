@@ -7,13 +7,15 @@
  * - `?dev=1&autopilot=1`: boots the game with the dev autopilot playing the player's side and
  *   presses Play (B13 e2e step 2). `window.__agebornDev` exposes a fast-forward for e2e tests.
  * - `?dev=1&game=1`: boots the game without the autopilot, with `window.__agebornDev`.
+ * - `?dev=1&sig=1`: boots the game on signatures drop 1, with a save of its own (`sigSwitch.ts`); with a dev page
+ *   hash (`?dev=1&sig=1#sandbox`) the dev page opens instead.
  * - `?quick=short|standard|full`: the Quick Battle dev route (C3 Checkpoint A).
  * - `?svc=fake`, `?sim=fake`, `?art=placeholder` ...: service overrides (services.ts, B5).
  */
 import { render } from 'preact';
 import type { FormatId, Sim } from '@/contracts';
 import { DevRouter, isDevMode } from '@/dev/router';
-import { BattleView, DEFAULT_VIEW_SETTINGS, detectMobile, type ViewSettings } from '@/render';
+import { AutoVerdict, BattleView, DEFAULT_VIEW_SETTINGS, detectMobile, type ViewSettings } from '@/render';
 import { textureMemory } from '@/visuals/textureMemory';
 import { boot, bootFlags, validateContentInDev } from './boot';
 import { AppController, ART_WAIT_MS } from './controller';
@@ -22,6 +24,7 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
+import { previewStorage, signatureDropFromUrl } from './sigSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
 
@@ -38,6 +41,10 @@ function safeStorage(): KeyValueStore | null {
   } catch {
     return null;
   }
+}
+
+function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
+  return s ? previewStorage(s, drop) : null;
 }
 
 function idle(task: () => void): void {
@@ -98,6 +105,8 @@ async function start(root: HTMLElement): Promise<void> {
         }
       : DEFAULT_VIEW_SETTINGS;
   };
+  // Graphics Auto's verdict on this page: once a battle has dropped to Lite, the next ones start there (RUNTIME job 4)
+  const autoVerdict = new AutoVerdict();
   const arenas = (services.content as { arenas?: { list?: { id: string }[] } | null }).arenas;
   const arena = arenas?.list?.[booted.save?.arenaIndex ?? 0]?.id ?? 'tar_pits';
 
@@ -116,7 +125,11 @@ async function start(root: HTMLElement): Promise<void> {
       isMobile,
       arena,
       mountLabel: (cost) => services.i18n.t('app.newSlot', { cost }),
-      onPresetChange: () => pixi.setResolution(view.resolution(dpr)),
+      autoStart: autoVerdict.start,
+      onPresetChange: (preset, afterMs) => {
+        autoVerdict.note(preset, afterMs);
+        pixi.setResolution(view.resolution(dpr));
+      },
     });
     pixi.setResolution(view.resolution(dpr));
     const detach = pixi.mount(view.root, (w, h) => view.resize(w, h));
@@ -165,7 +178,8 @@ async function start(root: HTMLElement): Promise<void> {
     createView,
     scheduler: pixi.scheduler,
     pixi: pixi.app,
-    storage: safeStorage(),
+    // a signatures preview (`?dev=1&sig=1`) keeps its capsule show records apart (`sigSwitch.ts`)
+    storage: previewKv(safeStorage(), signatureDropFromUrl(search)),
     portrait: (card, foil, size, plate, skin) => {
       // The provider takes the optional `plate` flag (docs/requests/wp4-portrait-plate-contract.md) and, for the HUD's
       // training card, `skinStill`: a skin's rendered still where it has one, else the card's own portrait (queue item 46).
@@ -282,8 +296,14 @@ function hideSplash(): void {
 const root = document.getElementById('app');
 if (!root) throw new Error('#app element missing');
 
-/** `?dev=1` shows the dev page list, unless the game is asked for (`&autopilot=1` or `&game=1`). */
-const devGame = bootFlags(window.location.search).autopilot || new URLSearchParams(window.location.search).get('game') === '1';
+/**
+ * `?dev=1` shows the dev page list, unless the game is asked for (`&autopilot=1`, `&game=1`, or `&sig=1` without a
+ * dev page hash).
+ */
+const devGame =
+  bootFlags(window.location.search).autopilot ||
+  new URLSearchParams(window.location.search).get('game') === '1' ||
+  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

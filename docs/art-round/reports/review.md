@@ -91,20 +91,48 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     re-check's boards can show live, this round and the pass (as job 3 did for the decorations). Scratch: 986 MB.
 - **Job 5** (brief `docs/art-round/review-5.md`: RUNTIME's job 3, then WORLD-B's fort pass, then wave C's gate, each as
   its track delivers) started 2026-12-08 18:50 UTC by the same REVIEW agent. Scratch `S/review/j5/`. Branch `review`
-  at `main-ipy06f` 4b39f87 (merged 19:42).
+  at `main-ipy06f` a2231fa (merged 20:33; later `main-ipy06f` commits are RUNTIME's job 4, other tracks' briefs and
+  evidence, and no wave C art).
   - **Item 1 (RUNTIME's job 3) done at 19:50: it passes and can ship**, with one S2 for RUNTIME's next job (verdict at
-    the end of Job 5's item 1). Builds: `S/review/j5/dist-after` (5cc82ca), `S/review/j5/dist-final` (4b39f87), before
-    the kit fix `S/review/j4/rt/dist-after` (fdc94dd), live `S/review/dist-before`; `j5/bin/serve.sh start NAME:PORT`
+    the end of Job 5's item 1). Builds: `S/review/j5/dist-final` (4b39f87) and live `S/review/dist-before` kept; the
+    5cc82ca and fdc94dd builds deleted once item 1 was done; `j5/bin/serve.sh start NAME:PORT`
     (vite preview by exec, the entry script checked) and `stop NAME`; runners `pause5.mjs`, `frames5.mjs` (tables
     `ftable5.py`, `pieces5.py`), `pausecard5.mjs`; batches `run-*.sh`, chained by `chain5*.sh`.
-  - Item 2 (WORLD-B's fort pass): waiting for WORLD-B's done report. Kept for it: job 4's frames in
-    `S/review/j4/frames/` (every `*_before`, `f_*_after`, `b_star_fort_*_after`, `t_gp1_phone_after`, the scenes'
-    `s_*_after`), `S/review/j4/scen-j4.json`, the boards' tools in `S/review/j4/bin/`, the scores in
-    `S/review/j4/scores/scores.py`.
-  - Item 3 (wave C's gate): waiting for WORLD-C's job 2. Scenarios `S/review/j5/scen-c.json` (34: the Foundry, the
-    Bunker and six skins, the turrets, the forts, five scenes; `j5/bin/gen_scen_c.py`); the live side (`*_before`)
-    captured into `S/review/j5/frames/` (batches C0 and C0b); `j5/bin/run-cap.sh SCEN NAMES TAGS` (after on 8170 =
-    this worktree, before on 8171 = live).
+  - **Item 2 (WORLD-B's fort pass) done at 20:45: wave B 3.41 -> 3.45, not passed by the number; recommended to ship
+    with a recorded exception** (accepted, `main-ipy06f` b74a86e). Boards `S/review/j5/boards-i2/`, scores
+    `S/review/j5/scores/scores5.py`; job 4's raw frames deleted once boarded (the boards stay in `S/review/j4/boards/`).
+  - **Item 3 (wave C's gate) done at 21:00: 37 items 3.07 -> 3.44, not passed by the number; recommended to ship with a
+    recorded exception** (the orchestrator's decision: waves B and C ship with recorded exceptions in the release
+    candidate `main-ipy06f` 19bc466; the S2s and nits go to the finish wave). The Modern classic's frame time ran at
+    21:18-21:21 UTC: no regression. Scenarios `S/review/j5/scen-c.json` (`j5/bin/gen_scen_c.py`); frames `S/review/j5/frames/`: the live side deleted
+    once boarded, the `*_after` side (a2231fa) kept as a non-HD baseline on these seeds for Track HD's review; boards
+    `S/review/j5/boards-i3/`; Customize `S/review/j5/screens/`; look_world `S/review/j5/metrics/lw_wc.json`; scores `S/review/j5/scores/scoresc.py`.
+    `j5/bin/run-cap2.sh SCEN NAMES after[:tag],before[:tag] [OUT]` captures under any tag.
+- **Job 6** (brief `docs/art-round/review-6.md`: RUNTIME's job 4, then the live game under the merged signature work,
+  then the world HD tier) started 2026-12-15 09:15 UTC by a new REVIEW agent. Branch `review` = `main-ipy06f` d41d203
+  (fast-forward; SIG-ART's aimData fix 722912f is in it). Before = live `main` 19bc466: `S/wt-review-before` was moved
+  from 9183c2c to 19bc466 (detached) and given the after tree's probe page, so both trees capture with the same page.
+  - Scratch `S/review/j6/`: `bin/` (`build.sh TREE NAME`, `serve.sh start NAME:PORT`/`stop NAME` for the production
+    builds, `frames6.mjs` = RUNTIME's runner frozen, `accept7.py` my own countdown and Auto table, `auto7.mjs` the
+    Auto verdict scenarios, `hudcards.mjs` = RUNTIME's, `gen_scen_j6.py` -> `scen-j6.json`, `run-cap6.sh`,
+    `pairdiff.py` the frame pairs, `sheetcmp.py` the sheets' live clips, `chunks.py` the initial load, `legion7.mjs`
+    the Legion's requests; `chain*.sh` the batches), `runs/`, `frames/`, `boards/`, `metrics/`, `shots/`, `logs/`.
+  - Builds: `S/review/j6/dist-after` (d41d203), `dist-head` (05ed62d = `main-ipy06f` b6f4d52 merged at 10:36) and
+    `dist-live` (19bc466), art and audio linked to each tree.
+  - **Item 1 done (10:04 UTC): RUNTIME's job 4 passes and can ship** (fc8d611). **Item 2 done (12:50 UTC): `main-ipy06f`
+    can ship with the signature work inside, at b6f4d52** (0 S1, 0 S2, 4 nits). **Item 3 done (14:30 UTC): the world
+    HD tier can ship** once HD's 121ae43 is merged (0 S1, 0 S2, 4 nits), judged on fa94bbf: `S/wt-review-before` was
+    moved to fa94bbf (detached) and built as `dist-hdfinal`. Item 3's tools: `bin/hdsheets.py`, `hdring.py`,
+    `hdframepair.py` (the sheets), `gen_scen_hd.py` -> `scen-hd.json`, `rcap6.mjs`, `run-hdcap.sh`, `hdalign.py`,
+    `hdpair.py`, `hdskins.py` (the look; frames `hdframes/`, boards `boards/hd/`), `hdrules7.mjs` (`--ranked`,
+    `--shots`), `hdflow.mjs`, `hdonboard.mjs`, `hdcustom.mjs` (the rules and flows), `frames6hd.mjs`, `openhd.py`,
+    `ft7.mjs`, `ft7_table.py` (the opening, frame time), `e2e/` and `run-memhd.sh` (HD's memory spec).
+  - Cleaned at 12:47 (REVIEW was at its 1.5 GB): item 2's JPEG frames (the pair numbers are in `metrics/pair*.txt`,
+    the boards in `boards/pairs/`, the lossless PNG frames kept), `dist-after`, and job 5's raw frames
+    (`S/review/j5/frames`, boarded in `j5/boards-i3`; Track HD made its own 1x captures). Scratch now 769 MB.
+  - Lessons: run each capture as its own `capture.sh` call behind a 1 s poll for free locks (`chain8.sh`), since
+    others' quiet batches come back to back; and repeat a frame pair's live run before calling a difference real (the
+    probe page's ambient phases follow the load order).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -1671,23 +1699,25 @@ Scores sheet `S/review/j5/scores/scores5.py` (job 4's for every other item).
   3.70) and the Star Fort at 3.52 (art columns 3.60). The Swivel Gun and the Grapeshot Gun are at 3.50 (art columns
   3.53 each).
 
-#### Where the gap is: in the art columns first, then the held ones
+#### Where the gap is: about half in the forts' art, half in the held columns
 
-The 20 items besides the forts average 3.52. The 12 forts average 3.32: their art columns (SS, MAT, SHD, READ) are at
-3.39 (job 4 3.23), and their two contract-held columns are at OUT 3.28 (the v4 line on the HD sheet, as for the
-units) and MOT 3.12 (the shipped stage set: a fort or trap has no idle and no hit reaction).
+Two views, which agree on the answer:
 
-- **With OUT and MOT as they are,** the wave reaches 3.5 when the forts' art columns reach 3.60. They are at 3.39.
-- **If the forts' art columns were at the standard** (the 3.52 of job 3's decorations; the turrets' are at 3.56), the
-  wave would be at 3.48. About 1.07 of the 1.75 missing points (60%) are the art columns' shortfall. The other 0.68
-  (40%) are the held columns. Lifting OUT and MOT to the turrets' level (3.53 and 3.45) is worth 1.18 points alone,
-  which is not enough by itself either.
-- **Which forts are short in art:** four are at the standard: the two starter walls (the Shield Barricade 3.55, the
-  Gabion Wall 3.63) and the two stone towers (3.58 each). Eight are short: the Levy Camp 3.40, the Musket Redoubt 3.43,
-  the Militia Muster and the Cavalry Picket 3.28, and the four traps 3.13-3.30.
-- So, unlike the decorations, wave B's gap is still mostly in the art columns. But the second pass added 0.16 to them,
-  against 0.26 for the first, at 40-130 device px. A third pass on the eight would gain less. Even taking those eight
-  to the standard leaves the wave at about 3.48, short of 3.5 while OUT and MOT stay where the contract holds them.
+- **By column, over the whole wave:** the four art columns average 3.49 (SS 3.54, MAT 3.41, SHD 3.45, READ 3.55), at the
+  standard. The two contract-held columns are OUT 3.43 (the v4 line on the HD sheets, as for the units) and MOT 3.30
+  (the shipped motion: turret clips keep their timing, the bases' crumble is the shipped one, and a fort or trap has no
+  idle and no hit reaction). Of the shortfall to 3.5, 84% is in OUT and MOT (MOT alone 62%) and 16% in MAT and SHD.
+- **By item:** the 20 items besides the forts average 3.52. The 12 forts average 3.32: art columns 3.39 (job 4 3.23),
+  OUT 3.28, MOT 3.12. Four forts are at the art standard (3.52, job 3's decorations; the turrets are at 3.56): the two
+  starter walls (the Shield Barricade 3.55, the Gabion Wall 3.63) and the two stone towers (3.58 each). Eight are
+  short: the Levy Camp 3.40, the Musket Redoubt 3.43, the Militia Muster and the Cavalry Picket 3.28, and the four
+  traps 3.13-3.30.
+- **What each lever is worth:** the eight forts' art at the standard takes the wave to about 3.48. The forts' and traps'
+  OUT and MOT at the turrets' level (3.53 and 3.45) also takes it to about 3.48. Neither closes the gap alone; both
+  together do.
+- So wave B's gap is about half the forts' art and half the held columns. The forts' art is the only part an art pass
+  inside the contracts can reach. But the second pass added 0.16 to it, against 0.26 for the first, at 40-130 device px,
+  and a third pass on the eight forts would gain less.
 
 #### Verdict, item 2
 
@@ -1715,3 +1745,762 @@ Asks, none of them a condition of the release:
 - Open from job 4: nit 3, the crumble's round debris ovals (`atlasBaseView.ts`, not WORLD-B's files).
 
 Counts: 15 items re-scored (18 with the scene notes), 0 under 3; the wave 3.41 -> 3.45; asks: 1 S2, 1 nit, 1 carried.
+
+### 3. World wave C's gate (Industrial and Modern)
+
+Under review: `main-ipy06f` a2231fa with WORLD-C's jobs 1 and 2 (job 2: 16c9892 the forts and both bases, 7d46120 the
+Rail Barricade and the report, 3df4f99 the evidence and the scores; 4abdcbc, later, adds evidence only). Before =
+9183c2c (live). WORLD-C's own count: 3.07 -> 3.46 (job 1) -> 3.49 (job 2) over 37 items, the forts 3.45, the bases
+3.54. Scores sheet `S/review/j5/scores/scoresc.py`; boards `S/review/j5/boards-i3/`.
+
+#### What I checked
+
+- `look_world.py --ref 9183c2c` on all 52 sheets of the wave (the two bases and their collapse kits, the 12 turrets,
+  the 12 forts' 1x and HD sheets, the six skins and their kits): **no failure** (`S/review/j5/metrics/lw_wc.json`).
+  Sheet pixels 0.82-1.006 of the shipped (the Boiler Mortar +0.6%, inside +2%). The visible team share is at or above
+  live on every turret and fort, and within the 0.3 tolerance on the rest (the Bunker 6.34 against 6.39, the Rail
+  Barricade 8.68 against 8.75, the Rifle Depot 18.85 against 19.06). Only small special frames top the colour rule (a
+  signal lamp, a beacon, a fort's rubble), and the tool passes them as shipped. The numbers match WORLD-C's report.
+- **Budgets:** the skin sheets 43.3-71.7 KB (at most 100); the thumbnail atlas 64.4 KB (at most 70, unchanged since job
+  1); the five scenes 73.6-99.6 KB (at most 110; `sizes.py` OK, every colour rule under its bound). The base sheets
+  are in budget too, but the Foundry's grew 50.0 -> 77.0 KB and the Bunker's 41.8 -> 47.4 KB. That weight is in the
+  opening's first load (job 1's S2-b).
+- **Captures** (`S/review/j5/scen-c.json`, 34 scenarios on job 4's layout, phone 844 x 390 and desktop 1280 x 720 at DPR
+  2; `run-cap.sh` inside `capture.sh`): the live side 19:15-19:52 UTC (batches C0 and C0b) and the after side
+  20:38-20:53 (34 runs, none failed). They cover the Foundry, the Bunker and the six skins with turrets on all eight
+  mounts and a fort per side (stills at crumble 0-3 on both sides, the blue side's collapse); the four turret sets at
+  every frame for 5 s; every fort and trap of each age on both sides, with heavy enemies on the front forts; and the
+  five scenes over the birds' loop. Customize: WORLD-C's `wc-world-screens.json` (16 screens, both trees, 20:53-21:00).
+- **Boards** (live above after): `bases/<base>_{phone,desktop}_*` (stills, crumble, collapse, x3) and
+  `bases/skins_blue_c0_live_after.png`, `collapse_all_half.png`; `tur/<set>_stack.png`, `_x3.png`;
+  `forts/in_forts_x3.png`, `mo_forts_x3.png`, `in_damage.png`, `mo_damage.png`; `scenes/scenes_desktop_f90.png`;
+  `screens/bases_{phone,desktop}.png`; sheets at game scale in `sheets/`.
+- **The contracts in battle:** every turret sits on its mount on both bases and all six skins, through crumble 0-3 on
+  both sides. The eight collapses play as live (flash, shatter, debris, dust, the turrets falling). The forts break
+  through their stages and fall. The team colours hold on both sides. Customize: the stage shows each base, and the
+  tiles read as their skins, laid out as live. Nothing is broken or missing, and no stand-in shows.
+
+#### Scores (job 4's rubric and scale)
+
+The before column is WORLD-C's, which I checked against my live captures and kept: it sits on my scale. After is mine,
+with WORLD-C's in brackets.
+
+| Group | Item | Before | After: SS MAT SHD OUT READ MOT (mean) [WORLD-C] | At game scale |
+|---|---|---|---|---|
+| Base | Foundry | 3.00 | 3.6 3.5 3.6 3.6 3.7 3.2 (3.53) [3.57] | the hall face lit at its upper left, dark at its lower right; arched window frames, the downpipe, the cog band, the chimney's split. The brick's tone groups are broad |
+| Turret | Gatling Gun (starter) | 3.23 | 3.7 3.5 3.6 3.6 3.7 3.4 (3.58) [3.63] | the lit barrel cluster and copper bands read first among the turrets |
+| Turret | Mortar Pit (starter) | 2.90 | 3.5 3.4 3.5 3.5 3.6 3.2 (3.45) [3.52] | the tube is lit; the crew is still the shipped soft shape |
+| Turret | Boiler Mortar | 3.10 | 3.6 3.5 3.5 3.5 3.6 3.4 (3.52) [3.53] | the steel bands and the gauge |
+| Turret | Tesla Tower | 3.27 | 3.6 3.5 3.5 3.5 3.6 3.5 (3.53) [3.55] | the coil's rings and the globe |
+| Turret | Rivet Spitter | 3.05 | 3.5 3.5 3.5 3.5 3.5 3.3 (3.47) [3.52] | a gauge on the body, lit metal |
+| Turret | Steam Hammer | 3.10 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the A-frame's lit front legs: a small step at 1x |
+| Fort | Trench Parapet (starter wall) | 2.93 | 3.5 3.5 3.5 3.4 3.6 3.2 (3.45) [3.50] | the planks lit at the near end over stained feet; the trench sign reads, small |
+| Fort | Sniper Nest | 2.88 | 3.5 3.4 3.5 3.4 3.6 3.1 (3.42) [3.50] | the pale hessian screen under the deck reads on the lattice |
+| Fort | Recruiting Depot | 3.03 | 3.6 3.5 3.6 3.4 3.7 3.1 (3.48) [3.55] | the lit slate gable roof reads first among the forts; the pale crates |
+| Fort | Tripwire Charge (trap) | 2.87 | 3.2 3.3 3.3 3.2 3.3 3.0 (3.22) [3.38] | the dark tin reads on its pad; its burst only at x2 |
+| Fort | Rail Barricade | 3.03 | 3.4 3.5 3.5 3.4 3.4 3.0 (3.37) [3.45] | the sleepers from a lit top to a dark foot; the ballast heap faint |
+| Fort | Tesla Pylon | 3.15 | 3.4 3.4 3.5 3.4 3.5 3.2 (3.40) [3.47] | the pale warning diamond reads at the foot |
+| Base | Bunker | 2.95 | 3.4 3.4 3.6 3.5 3.5 3.2 (3.43) [3.52] | the lit left bays over darker right bays read as a step, not a turned form; still a large grey mass between the turrets |
+| Turret | MG Nest (starter) | 3.08 | 3.6 3.5 3.5 3.5 3.6 3.3 (3.50) [3.52] | the helmets' lit tops, the barrel's highlight |
+| Turret | Flak Gun (starter) | 3.18 | 3.6 3.5 3.6 3.5 3.6 3.4 (3.53) [3.57] | as the MG Nest; the shield plate |
+| Turret | Howitzer | 3.02 | 3.5 3.5 3.5 3.5 3.6 3.3 (3.48) [3.52] | the finish's highlights |
+| Turret | Searchlight Sniper | 3.08 | 3.6 3.5 3.5 3.5 3.6 3.3 (3.50) [3.52] | the lamp's lit rim |
+| Turret | Anti-Tank Gun | 3.02 | 3.5 3.5 3.5 3.5 3.6 3.3 (3.48) [3.52] | the finish's highlights |
+| Turret | Rocket Battery | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.3 (3.45) [3.45] | the finish's highlights |
+| Fort | Sandbag Bunker (starter wall) | 3.03 | 3.5 3.5 3.5 3.4 3.5 3.2 (3.43) [3.50] | the dark loophole plate reads in the bags; the bags' split |
+| Fort | Pillbox | 3.03 | 3.4 3.4 3.4 3.4 3.5 3.0 (3.35) [3.43] | the dark observation slit on its lit sill |
+| Fort | Forward Base | 2.97 | 3.5 3.4 3.5 3.4 3.5 3.0 (3.38) [3.45] | the drums at the bag row's end; the shell's darker band |
+| Fort | Minefield (trap) | 2.72 | 3.3 3.3 3.3 3.3 3.4 3.0 (3.27) [3.35] | a row of pale mine plates |
+| Fort | Rifle Depot | 2.87 | 3.5 3.4 3.5 3.3 3.5 3.0 (3.37) [3.45] | the tent's lit half; the cream target |
+| Fort | Wire Snare (trap) | 2.78 | 3.3 3.4 3.3 3.3 3.4 3.0 (3.28) [3.35] | the pale coil reads |
+| Skin | Copper Foundry | 3.32 | 3.5 3.5 3.5 3.5 3.6 3.5 (3.52) [3.62] | dressed stone over the pill-like blocks; the turrets' finish |
+| Skin | Rail Depot | 3.32 | 3.5 3.4 3.5 3.5 3.5 3.5 (3.48) [3.57] | the brick's lit band; the locomotive |
+| Skin | Clocktower Works | 3.23 | 3.5 3.4 3.5 3.5 3.5 3.5 (3.48) [3.60] | the tower's pale quoins are gone: calmer, but plainer at game scale |
+| Skin | Desert Bunker | 3.20 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.50] | the adobe's shading |
+| Skin | Jungle Outpost | 3.20 | 3.5 3.4 3.5 3.5 3.5 3.5 (3.48) [3.52] | the concrete's shading; the falls |
+| Skin | Arctic Radar Station | 3.15 | 3.4 3.4 3.5 3.5 3.5 3.4 (3.45) [3.48] | the snow-capped concrete; the dome |
+| Scene | Viaduct Gorge | 3.32 | 3.4 3.3 3.3 3.4 3.6 3.4 (3.40) [3.42] | the gull-wing hawks only |
+| Scene | Zeppelin Docks | 3.32 | 3.4 3.3 3.3 3.4 3.6 3.4 (3.40) [3.42] | the gull-wing gulls only |
+| Scene | Modern classic | 3.00 | 3.4 3.2 3.4 3.3 3.5 3.4 (3.37) [3.45] | the skyline's depth bands and darker landmarks; the birds |
+| Scene | Desert Airbase | 2.97 | 3.4 3.3 3.4 3.3 3.5 3.4 (3.38) [3.42] | the mesas' cliffs; the birds |
+| Scene | Monsoon River | 3.30 | 3.4 3.3 3.3 3.4 3.5 3.4 (3.38) [3.40] | the birds only |
+
+- **The wave, 37 items: 3.07 -> 3.44** (3.437; WORLD-C 3.49). Without the five scenes, 32 items: 3.05 -> 3.45.
+- By group: the bases 2.98 -> 3.48; the turrets 3.09 -> 3.50; the forts 2.94 -> 3.37 (walls, towers and camps 3.41,
+  the three traps 3.26); the skins 3.24 -> 3.48; the scenes 3.18 -> 3.39.
+- We differ most on the forts (0.07 under WORLD-C's count, the traps 0.10), the skins (0.07) and the Bunker (0.09), as
+  WORLD-C itself predicted from wave B ("about 3.46 by the reviewer's scale").
+
+#### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest are 3.2: the Tripwire Charge's SS, the Modern
+  classic's MAT).
+- The wave's mean at least 3.5: **not met: 3.44**, 2.33 item-points short over 37 items.
+- The bases and the starter turrets at 3.8 in spirit: **not met.** The Foundry is at 3.53 (art columns 3.60), the
+  Bunker at 3.43 (3.48), the Gatling Gun 3.58, the Mortar Pit 3.45, the MG Nest 3.50 and the Flak Gun 3.53.
+
+#### Where the gap is: mostly in the held columns, as with the decorations
+
+- **By column, over the whole wave:** SS 3.48, MAT 3.42, SHD 3.47, READ 3.54 (the art columns 3.48), OUT 3.44 and MOT
+  3.27. Of the shortfall to 3.5, 76% is in OUT and MOT (MOT alone 60%: the turrets' clips, the bases' crumble and the
+  forts' stages are the shipped motion, and this wave is presentation only), and 24% is in the art columns, nearly
+  all of it MAT (brick, concrete and canvas read as broad tone groups).
+- **By item:** no group holds the wave as wave B's forts did. The turrets are at 3.50, the bases 3.48, the skins 3.48,
+  the forts 3.37 and the scenes 3.39. The forts' art columns are at 3.45 (the walls 3.49, the traps 3.32), and their
+  OUT and MOT at 3.36 and 3.07.
+- **What each lever is worth:** the forts' art at the standard takes the wave to about 3.46. Their OUT and MOT at the
+  turrets' level also gives about 3.46. MOT at 3.5 over the whole wave gives 3.48, and OUT with it 3.49. Another art
+  pass inside the contracts would gain little. The rest needs the levers outside them.
+
+#### Frame time (the Modern classic with the Bunker, 21:18-21:21 UTC, inside `quiet.sh`)
+
+Job 4's method (`S/review/j4/bin/ft.mjs` by `S/review/j5/bin/run-i3ft.sh`): the sandbox's real-sim battle in the Modern
+age on the classic scene, phone 844 x 390 at DPR 2, CPU 4x, a 15 s window after the warm-up, three pairs alternating;
+dev servers by exec, each port checked by `bases/modern.png` (after 47,358 B, live 41,832 B). Data
+`S/review/j5/metrics/ft_modern_classic.json`. In ms per frame:
+
+| Tree | Mean (3 runs) | Median | p95 | Frames in 15 s |
+|---|---|---|---|---|
+| live 9183c2c | 68.7, 61.7, 80.5 | 66.7, 66.6, 83.3 | 100.1, 100.0, 116.7 | 219, 244, 187 |
+| after a2231fa | 47.8, 51.5, 62.8 | 50.0, 50.0, 66.6 | 66.8, 83.3, 100.0 | 314, 292, 239 |
+
+**No regression:** the after tree is faster in every pair (mean 20-30% lower). The difference is not the art alone,
+since the after tree also carries the runtime work since live (jobs 1-3). It is enough to say that wave C's heavier
+base sheet and scenes cost no frame time that shows at CPU 4x.
+
+#### Findings by severity
+
+- **S1:** none.
+- **S2 (WORLD-C, a later wave):**
+  1. **The Bunker** (3.43, art columns 3.48) is the weakest base of the four waves. Its bays read as a step on a large
+     grey mass. It needs a turned form: a lit and a shadowed face on each block, with tone groups 25-40 levels apart in
+     fill, as WORLD-C's own forts use. It also needs one value anchor between the turrets, such as a dark recessed bay
+     or a painted unit marking, so it can approach the 3.8 the bases are held to in spirit.
+  2. **The three traps** (3.26, art columns 3.32), as in wave B: the Tripwire Charge's burst, the mine plates and the
+     coil read at x2, not at 1x in a phone battle. Each needs a value step at the size of the Recruiting Depot's roof.
+- **Nits:**
+  1. Clocktower Works lost its pale quoins: the tower is calmer but plainer at game scale. Bring back a lit corner.
+  2. The crumble's round debris ovals show on the Industrial and Modern bases at crumble 1-3 too (`atlasBaseView.ts`,
+     as wave B's nit 3).
+  3. The Foundry's sheet grew 54% in bytes (50.0 -> 77.0 KB): within budget, but in the opening's first load.
+
+#### Verdict, item 3
+
+**Wave C does not pass the gate by the number: 3.44 against 3.5 over 37 items, with nothing under 3.** The bases and the
+starters are under 3.8 in spirit. Every item is better than live, all checks are green (look_world on 52 sheets, every
+budget, the contracts in battle, Customize, the Modern classic's frame time), and nothing regressed. The job 2 pass did
+what its brief asked. The walls and towers took the light split and a shape that reads at 1x (the Recruiting Depot's
+roof, the Sniper Nest's screen, the Sandbag Bunker's plate, the Rifle Depot's target). The bases took their split; the
+Foundry's reads, the Bunker's barely.
+
+**Can wave C ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call), the same as wave B.
+Three quarters of the gap is in the held columns, and the art columns are at the standard but for MAT. A third art
+pass inside the contracts would not reach 3.5. The levers that would are outside WORLD-C's brief:
+- the HD sheets in battle on 2x screens: about +0.05 (WORLD-C's estimate). Track HD (the world HD tier) was approved by
+  the owner today;
+- a fort and trap hit reaction (MOT): about +0.02;
+- the far and mid strips of Viaduct Gorge, Zeppelin Docks and Monsoon River: about +0.02.
+
+Counts: 37 items scored, 0 under 3; the wave 3.07 -> 3.44; asks: 2 S2, 3 nits.
+
+## Job 6: RUNTIME's job 4, the live game under the merged signature work, the world HD tier
+
+Brief: `docs/art-round/review-6.md`. Under review: `main-ipy06f` d41d203 (= c05a3fd plus SIG-ART's aimData test fix
+722912f; no `src` or `public` difference between them), against live `main` 19bc466 (released 2026-12-15). Scratch
+`S/review/j6/`. This section grows with each item.
+
+### 1. RUNTIME's job 4 (2d60067)
+
+Under review: RUNTIME's 2ec7134, 1ce00c3, c08892c and 11b6cfe (the countdown), 84ed537 and fc37233 (Auto's verdict and
+the severe drop), 7cf7d8b (the class gem), as they are in d41d203. RUNTIME's claims: `docs/art-round/reports/runtime.md`,
+"Job 4". Method: my production builds (`dist-after`, `dist-live`) served by `vite preview`, a fresh browser context per
+run, SwiftShader, phone 844 x 390 and desktop 1280 x 720 at DPR 2 unless named.
+
+#### Code read (no finding)
+
+- The countdown: `startBattle` waits for the art, then `whenShown`; `BattleView.shown` resolves as the view's third frame
+  begins, and the start runs in that frame's microtask, so "3" is set inside the frame it first paints in.
+  `runCountdown` takes each step on the first frame where `frame time - t0 + interval / 2` reaches its due time (700,
+  1400, 2100 ms), one step a frame, with a timer backstop (`COUNTDOWN_LATE_MS`) when frames stop. `frameTiming` reads the
+  frame's own time (`pixiHost.frameTime`: Pixi's `lastTime + elapsedMS` while its listeners run, which is the rAF
+  timestamp). The session's frame clock (`frameMs`, the ticks a frame runs) still counts from the callbacks' time: no
+  tick moves.
+- Auto: `AutoPresetMonitor` drops on the 3 s window's average over 20 ms or, after 1 s of window, over 40 ms; frames are
+  capped at 250 ms, the first frame (0 ms) and the 1.5 s warm-up are not counted. `AutoVerdict.note` keeps Lite only for
+  a drop at most 20 s into the view's fed frame time; `main.tsx` reads `autoVerdict.start` when each view is made, so a
+  reload starts over. An explicit setting builds its monitor with `initialPreset` and never feeds it; `setSettings`
+  makes a new monitor and does not call `onPresetChange`, so a Settings change never writes the verdict.
+- The gem: a container query on the cards area (at most 350 px) moves the class disc to the card's top-right corner,
+  hides it while the counter tab (which carries the same glyph) shows, and clips the card's own layers instead of its
+  contents. The cards area is 227-272 px at 667 x 375 and 360-718 px at the four budget sizes, so only 667 x 375 takes it.
+
+#### Sim, replays and ticks (no change)
+
+`vitest` on d41d203 (`S/review/j6/logs/tests-item1.log`, `tests-i2.log`): goldens 01-17 each re-simulate to their
+recorded final hash; `replay.test.ts`, `modesReplay.test.ts`, `replayPlayer.test.ts`; RUNTIME's
+`controller.test.ts`, `session.test.ts`, `pixiHost.test.ts`, `autoPreset.test.ts`, `battleView.test.ts`: all pass (14
+files, 186 tests; then 81 files, 4,710 tests with `tests/integrity`, `src/visuals/test` and `src/content/test`).
+
+#### The even countdown (batch C2, 09:48-10:00 UTC, quiet, load 1.5-3)
+
+RUNTIME's `frames6.mjs` (my job 5 `frames5.mjs` plus the countdown number's text and opacity on every frame), frozen in
+`S/review/j6/bin/`, read by my own `accept7.py` and `cdsteps.py` (they reproduce RUNTIME's batch B4 table from its data).
+CPU 4x; after (d41d203) and live (19bc466) alternating; each run started only below a 1-minute load of 4. "Steps" =
+from the frame a number's text is first in the page to the frame it changes ("3" from the later of that and the set-up
+frame's end), the reviewer's way and RUNTIME's acceptance; "visible" = from the first frame it shows at an opacity over
+0.1. Data `S/review/j6/runs/cd2/`, tables `S/review/j6/metrics/cd2_table.md`, `cd2_steps.txt`. (Batch C, 09:25-09:36,
+ran beside other tracks' typechecks and tests at load 9-15, with set-up frames of 4-16 s; it is discarded but for the
+step check below, and the orchestrator added `heavy.sh` the same hour.)
+
+| Opening | Build | Battles | Set-up frame (ms) | "3" shows (s after the set-up frame) | Steps "3" / "2" / "1" (ms) | "3" / mean | Within 10 % | Clock (s after the set-up frame) |
+|---|---|---|---|---|---|---|---|---|
+| after VS, phone | after | 3 | 1567-1917 | 0.27-0.32 | 667-750 / 617-733 / 734-767 | 0.91-1.08 | **3 of 3** | 2.40-2.45 |
+| after VS, phone | live | 2 | 2067-2117 | under it | 250-267 / 900 / 800-833 | 0.29-0.31 | 0 of 2 | 1.95-2.00 |
+| after VS, desktop | after | 2 | 1667-1983 | 0.35-0.45 | 650-800 / 650-800 / 583-766 | 0.94-1.13 | 1 of 2 | 2.38-2.67 |
+| after VS, desktop | live | 2 | 1767-1967 | under it | 350-367 / 967-983 / 983-1134 | 0.35-0.36 | 0 of 2 | 2.30-2.48 |
+| Restart, phone | after | 6 | 83-133 | 0.10-0.13 | 700-717 / 683-717 / 683-734 | 0.99-1.04 | **6 of 6** | 2.13-2.17 |
+| Restart, phone | live | 3 | 200-233 | 0.10 | 650-667 / 750-800 / 700-867 | 0.78-0.92 | 1 of 3 | 2.12-2.32 |
+| Restart, desktop | after | 3 | 117-150 | 0.18-0.22 | 666-717 / 683-734 / 683-733 | 0.91-1.05 | **3 of 3** | 2.15-2.20 |
+| Restart, desktop | live | 3 | 433-483 | 0.22-0.25 | 433-684 / 983-1067 / 816-1066 | 0.42-0.69 | 0 of 3 | 2.42-2.80 |
+| cold Quick Battle, phone | after | 2 | 1133-1467 | 2.17-2.72 (art wait) | 684-733 / 683-733 / 684-733 | 0.93-1.07 | **2 of 2** | 4.07-4.60 |
+| cold Quick Battle, phone | live | 1 | 1283 | 2.48 | 833 / 850 / 767 | 1.03 | 1 of 1 | 4.72 |
+| cold Quick Battle, desktop | after | 1 | 1633 | 3.83 | 700 / 684 / 750 | 0.98 | **1 of 1** | 5.75 |
+| cold Quick Battle, desktop | live | 1 | 1433 | 4.40 | 1083 / 767 / 716 | 1.46 | 0 of 1 | 6.42 |
+
+- **"3" shows as long as "2" and "1": 16 of 17 countdowns within 10 % (live: 2 of 12).** After VS the player now sees
+  "3" for 667-800 ms (live 250-367 ms, spent under the set-up frame): it appears 0.27-0.45 s after the set-up frame,
+  on the view's third frame, as designed. The clock after VS starts about 0.45 s later than live's on the phone (the
+  countdown no longer runs under the set-up frame).
+- **The one miss** is the desktop after VS (1.13): its countdown runs on 183-267 ms frames (this machine draws the
+  2560 x 1440 canvas in software), so "2" can only change on the frame nearest its time, 100 ms late here. RUNTIME's
+  explanation holds; at 60 fps a step lands within 8 ms.
+- **Each step lands on the frame nearest its time** (`cdsteps.py`; due 700, 1400 and 2100 ms after "3"): after, 49 of
+  51 steps, all within 50 ms on the phone and the Restarts, within 116 ms on the desktop's 183-267 ms frames; the two
+  others were 17 and 50 ms off where the next frame came longer than the last (the rule can only guess the next
+  frame from the last). Live: 0 of 36 (timers, 0.13-2.35 s late after the set-up frame). Under batch C's load (frames
+  up to 550 ms) the rule still put 46 of 51 steps on the nearest frame.
+- **Visible time** (the number's 700 ms `ab-count` animation fades in over its first 35 %): on the Restarts and after VS
+  it tracks the steps (after VS 667-800 ms; Restarts 516-650 ms each, every number alike). On a cold Quick Battle at
+  High (117-133 ms frames at the countdown's start) "3" is visible 417-533 ms against 550-650 ms for "2" and "1": the
+  first two frames of each number draw it at opacity 0 (the animation starts on the next frame), and two frames are
+  longer at High than at Lite. Live has the same (its cold "3" visible 617 of its 833 ms). On a 60 fps phone the two
+  frames are 33 ms. No ask.
+
+#### Graphics Auto's page verdict (batch V, 09:36-09:42 UTC, quiet, load 1.5-2.6)
+
+`auto7.mjs` (`S/review/j6/runs/auto/`, table `bin/autotable.py`): the view's preset and setting on every frame, and Auto's
+fed frame time (`autoPreset.elapsedMs`) at the drop. Phone at CPU 4x unless named.
+
+| Run | Battles, in page order | Result |
+|---|---|---|
+| Auto, after (phone) | cold Quick Battle; Restart; Quit, Home's Battle (Ranked, through VS); reload; Quick Battle | High, drops at 5.17 s from its first frame (fed 2,665 ms); **Lite from the first frame**; **Lite from the first frame**; after the reload **High again**, drops at 5.15 s (fed 2,799 ms) |
+| Auto, after (desktop) | the same | drops at 5.38 s (fed 2,758 ms); Lite; Lite; after the reload High, drops at 4.88 s (fed 2,588 ms) |
+| Auto, live 19bc466 (control) | the same | every battle starts High and drops at 5.3-7.2 s (fed 4.6-4.8 s): the old way |
+| Graphics High, after | Quick Battle for 16 s; Restart | **High throughout** (100 ms frames, never Lite) |
+| Graphics Lite, after | Quick Battle | Lite from the first frame |
+| Auto, then High, then Auto, after | Quick Battle (drops: the verdict is Lite); Graphics High, Quick Battle; Graphics Auto, Quick Battle | drops at 5.40 s (fed 2,672 ms); **High throughout** although the verdict is Lite; **Lite from the first frame** |
+
+- **The verdict:** after the first battle drops (here 2.6-2.8 s of fed frame time, well inside the 20 s), a Restart and
+  a later match through VS open at Lite: met. The verdict does not outlive the page: met (the reload starts High).
+- **An explicit setting is never overridden:** met both ways (High stays High over a Lite verdict; Lite is Lite).
+- **A device far over the limit drops after 1 s:** met. The drop comes at 2.6-2.8 s of fed frame time (the 1.5 s
+  warm-up plus 1.1-1.3 s of window) against live's 4.6-4.8 s (warm-up plus the full 3 s); on the wall clock 4.9-5.4 s
+  from the view's first frame against live's 5.3-7.2 s (the set-up frame counts as 250 ms).
+- **A device that keeps High keeps it on the next battle; a late drop is not kept** (batch C2, the end, 09:57-10:00,
+  CPU 1x at DPR 1, `S/review/j6/runs/auto2/`). At 844 x 390 this machine cannot hold High even at CPU 1x (median 16.7 ms,
+  but about 20 ms on average over the window: Auto drops at about 6 s, and the Restart opens at Lite, as it should for
+  an early drop), so the check ran on smaller screens:
+
+  | Screen (DPR 1, CPU 1x) | The first battle | The Restart |
+  |---|---|---|
+  | 667 x 375 | High for 25 s, then a late drop in the fight (fed 24.6 s) | **High**, and High throughout its 8.6 s |
+  | 568 x 320 | High for 26.6 s, then a late drop (fed 25.7 s) | **High** throughout |
+  | 568 x 320, CPU 8x from 21 s | the forced drop at fed 21.1 s (late) | **High** throughout |
+  | 667 x 375, CPU 8x from 21 s | it dropped on its own first, at fed 15.8 s (early) | **Lite** from its first frame |
+
+  So a battle that held High for its first 20 s of frames leaves the next one at High, and the 20 s line sits where
+  RUNTIME says, counted in fed frame time.
+
+#### The HUD class badge as a corner gem (batch H, 09:42-09:46 UTC, capture)
+
+RUNTIME's `hudcards.mjs` on both builds (a returning player's Quick Battle; the four Stone starters and the tightest tray
+of seven troops with the Fort button and a power; phones at DPR 2 with touch, the desktop at DPR 1), boxes compared by
+`bin/hudcmp.py`; boards `S/review/j6/boards/hud/` (`hud_starters_667_x3.png`, `hud_full_667_x3.png`, and every size in
+`hud_starters.png`, `hud_full.png`), live above after.
+
+| Size | Cards area | Cards (w x h) | Disc over a name, the cost or the next card: live / after | Cards and discs against live |
+|---|---|---|---|---|
+| 667 x 375, starters | 272 px | 35 x 47 | **4 of 4 / 0** (disc to cost 2.1-5.9 px) | discs moved to the corner, cards as live |
+| 667 x 375, tightest tray | 227 px | 29 x 39 | **7 of 7 / 0** (disc to cost 1.0-2.9 px) | discs moved to the corner, cards as live |
+| 844 x 390, both trays | 378-424 px | 51-56 x 68-76 | 0 / 0 | as live (0.5 px) |
+| 844 x 340, both trays | 378-424 px | 51-56 x 68-76 | 0 / 0 | as live |
+| 800 x 360, both trays | 360-405 px | 48-54 x 65-73 | 0 / 0 | as live |
+| 1280 x 720, both trays | 612-718 px | 81-88 x 106-116 | 0 / 0 | as live |
+
+- **Passes.** At 667 x 375 the 16 px gem rests on each card's top-right corner (14 px of it above the card's top edge,
+  RUNTIME's report says 12), and every name and cost reads clear of it; the unaffordable card's gem dims with the card. The four other sizes are unchanged, to the
+  half pixel, in both trays.
+- **Noted, not this job's (a tray layout question for the owner and WP9):** at 667 x 375 the cards are 35 x 47 px and
+  29 x 39 px in the tightest tray, under the 44 px target (the tightest tray's 39 px height too). In the tightest tray
+  a two-word name's first line sits under the cost pill ("Spear", "Hunting", "Drum" hidden) and six of seven names are
+  clipped at the 62 % condense floor ("Tuskbac", "Saberto"), before and after; at the starters' 35 px "Tuskback" loses
+  its last letter. 667 x 375 is not one of the budget sizes (`docs/ui-principles-short.md` 5).
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+Item 1 changes no art; its two visible pieces are the corner gem and the countdown's timing.
+- **The corner gem:** 1 specific (Ageborn's own class glyph): yes. 2 seen in its set at game scale (the tray at five
+  sizes, next to its neighbours): yes. 3 no residue: yes. 4 one measured look (the same 16 px class disc the larger
+  cards carry): yes. 5 detail with a purpose (the class where the card has no room): yes. 6 things work (covers no name
+  or cost, stays on screen, steps aside for the counter tab): yes. 7 no web defaults: yes (a gem on a card's corner is
+  the genre's own idiom, not a notification dot: it is the card's class, always there). 8 hierarchy (smaller and darker
+  than the cost and the name): yes. 9-12 (copy, names, design, audio): not touched.
+- **The countdown:** the same "3, 2, 1, Fight!" art and sound, now evenly timed; rule 8's "every animation has a job":
+  yes. Nothing else applies.
+- No "no", so no tell to cite.
+
+#### Verdict, item 1
+
+| Change | Verdict | Can it ship? |
+|---|---|---|
+| The even countdown (2ec7134, 1ce00c3, c08892c, 11b6cfe) | **Pass**: 16 of 17 countdowns within 10 % (live 2 of 12); after VS "3" shows 667-800 ms (live 250-367); every step on the frame nearest its time; sim, replays, goldens unchanged | **Yes** |
+| Graphics Auto remembers an early drop (84ed537, fc37233) | **Pass**: Restart and the next match through VS open at Lite after an early drop; the reload starts over; explicit High and Lite are never overridden; a far-over device drops after 1.1-1.3 s of window (2.6-2.8 s fed, live 4.6-4.8 s); a battle that held High, or dropped only after 20 s, leaves the next one at High | **Yes** |
+| The HUD class badge as a corner gem (7cf7d8b) | **Pass**: at 667 x 375 no name or cost covered (live: every card's name); the four budget sizes unchanged to 0.5 px in both trays | **Yes** |
+
+**Item 1 can ship.** Asks: 0 S1, 0 S2. Noted for the owner (not this job's, as the brief says): at 667 x 375 the deck
+cards are 35 x 47 px (29 x 39 px in the tightest tray), under the 44 px target, and in the tightest tray the names lose
+their first line under the cost pill or their last letters, before and after.
+
+What I could not check: real phones (SwiftShader; RUNTIME's two-minute owner check stands: after VS, does the battle
+appear at once and does "3, 2, 1, Fight!" tick evenly; do the first seconds stutter); Pause, Retreat and Restart during
+the new wait for the view's frames (RUNTIME's unit tests only); Reduce motion's countdown.
+
+### 2. The live game under the merged signature work
+
+Under review: d41d203 against 19bc466, with SIM M1 (68ad25e), CONTENT C1-C5 (2091820), VIEW tasks 1-4 (6cb45fd), ART W1
+and the Legion's sheets (83aee06, 7648e1c, 76f574b in 1323434), SIG-ART's test fix (722912f), and Track HD's HD sheets
+and adapters with the tier off (6f1e809). The rule (`docs/signatures/PLAN.md` 2.1): the live game, its content hash,
+stored replays, the counter matrix and goldens 01-17 behave exactly as today.
+
+`main-ipy06f` moved during the item, to b6f4d52: SIG-VIEW's glyph data move (9493f21), the Legion finished (0ccc52b,
+d3922a4), SIG-GATES task 1 (a16d896, tools only), SIG-AI tasks 1-2 (b95ae70: the book's signature facts and the threat
+estimates in `src/ai`), WORLD-D's WIP (e120449, scripts and docs), and Track HD's provider wiring behind
+`WORLD_HD_LIVE = false` (b6f4d52). I merged it at 10:36 (review 05ed62d) and checked the head too, since the release
+would take it: the build, the tests, the frame pairs and the Legion's requests below cover both.
+
+#### The sim, the content and the tests
+
+- **Goldens 01-17:** each re-simulates to its recorded final hash (`golden.test.ts`, all 17 files present; the golden
+  folder is byte-identical to 19bc466).
+- **The live content hash `7261ed9b`:** unchanged (`compile.test.ts`, `signatures.test.ts` "keeps the live content
+  hash", "the release switch is off", "contentFor the live drop is `content` itself").
+- **The live counter matrix `53203c9e`:** unchanged (`counters.json` byte-identical to 19bc466, its `inputHash`
+  53203c9e; `counters.test.ts` "is up to date" and its fresh duel sample pass).
+- **`tests/integrity/aimData.test.ts`:** 4 of 4 pass on d41d203 (the Legion's sheet is checked through its drop's
+  content).
+- The whole of `tests/integrity`, `src/visuals/test` and `src/content/test` with the goldens: 81 files, 4,710 tests
+  pass, 1 skipped (the Danish strings, v1.1) (`S/review/j6/logs/tests-i2.log`).
+- **Strings:** `content.en.json` keeps all 1,082 live keys with the same text and adds 225 drop-1 keys
+  (`card.<id>.sig.desc`, `.strong`, `.weak`, `kw.*`, `formation.*`, the Legion's); no live UI reads them (only content
+  that carries `signature` or a `sig.desc` key does, and live content carries neither).
+
+#### ART W1's sheets: the live clips, bytes and memory
+
+`bin/sheetcmp.py` (`S/review/j6/metrics/sheetcmp.txt`) on the 22 sheets ART W1 changed (the extras sheets `.x` and `.x.hd`
+of Hide Shield, Spear Hunter, Tuskback, Shield Bearer, Hoplite, Phalangite, War Chariot and Belly Bowman, and of the
+Woolly Tuskback, Marble Hoplite and Sun Chariot skins): for every clip the live sheet has, the frame list, each frame's
+trimmed box, source size, anchor and RGBA pixels (cropped from each atlas, the core sheet's where an extras clip shares
+its frames), and the clip's meta (sequence, durations, impact, anchors, gait).
+
+- **Every live clip is identical: 952 frames in 84 clips, 0 differences** (pixels, boxes, anchors, meta). The new
+  clips are only the poses: `shield_lock` (Hide Shield, Shield Bearer, Hoplite and Marble Hoplite), `spear_set`
+  (Spear Hunter, Phalangite), `charge` (Tuskback and Woolly Tuskback, War Chariot and Sun Chariot), and the Belly
+  Bowman's `aim` (attack A's frames, no new pixels: its sheets are byte-identical PNGs, only the JSON grew).
+- **Bytes** (PNG; the extras sheets load in a live battle, since each also holds `attack_b`/`attack_c`): the extras
+  sheets grew 38-89 % (1x: Shield Bearer 52 -> 76 KB, Hoplite 58 -> 83 KB, Phalangite 59 -> 85 KB, Hide Shield 40 -> 64
+  KB, Spear Hunter 41 -> 62 KB, Tuskback 76 -> 144 KB, War Chariot 131 -> 206 KB, Sun Chariot 135 -> 216 KB; HD
+  107-369 -> 165-624 KB). Each unit's whole download (core and extras, 1x and HD, with the JSON) grew 10-17 %: the War
+  Chariot 1.93 -> 2.23 MB and the Sun Chariot 2.00 -> 2.35 MB, still well under the heaviest units (the Hydra 3.1 MB,
+  the Land Dreadnought 3.7 MB).
+- **Memory** (decoded, the atlases' width x height x 4): the HD extras grew +0.96 MB (Shield Bearer) to +7.2 MB (War
+  Chariot; the Sun Chariot's 10.8 -> 17.8 MB), the War Chariot's whole HD copy 41.6 -> 48.8 MB (the Hydra's is 92 MB).
+  A Bronze deck with all four W1 Bronze cards holds 12.5-12.7 MB more in HD per side (+3.2 MB at 1x), a Stone deck with
+  the three W1 Stone cards 7.3-7.6 MB: at most 4 % of the 320 MB unit sheet budget (`sheetBudget.ts`). The budget is enforced at run time
+  (`planSheetDensities` steps the next age, then the deck, down to 1x when a war does not fit), and its tests pass.
+  The atlas sizes stay within 4096 px (the Tuskback's HD extras is now 4096 x 616, the widest of these).
+- The pose pixels are budgeted apart from the +2 % HD pixel rule (`look.py` `poseHdPx`), as the aimed variants are;
+  there is no per-sheet byte cap in the repository to hold them to. Nothing here is over a budget; the cost is real
+  bytes in every live battle that has these cards, for clips live content never plays.
+
+#### The production build
+
+`bin/chunks.py` on `dist-live`, `dist-after` (d41d203) and `dist-head` (05ed62d = `main-ipy06f` b6f4d52 with this
+report): the entry script, its modulepreloads and the CSS, raw and gzip -9.
+
+| | 19bc466 (live) | d41d203 | b6f4d52 (head) | Head against live |
+|---|---|---|---|---|
+| The boot chunk (`index-*.js`) | 2,040,277 B (608,819 gz) | 2,073,096 B (620,372 gz) | 2,076,401 B (621,788 gz) | +36.1 KB (+13.0 KB gz, +2.1 %) |
+| The initial load (64 files) | 5,195,346 B (1,448,557 gz) | 5,300,817 B (1,480,877 gz) | 5,305,506 B (1,482,338 gz) | +110 KB (+33.8 KB gz, +2.3 %) |
+
+- What grew: the boot chunk (the signature view, glyphs and the sim's formations; the head adds 3.3 KB of SIG-AI's book
+  and threats), `script` +25 KB (the signature feel and recipes' tables), `i18n` +17 KB (the 225 drop-1 strings),
+  `provider` +17 KB (the HD adapters and wiring, the Legion's manifest entry), `content` +12 KB (the drop-1 overlay),
+  `render` +2 KB.
+- **No drop-1 counter matrix in the build:** `counters.sig1.json` (509 KB, its hash `sig1-2a90d572`) appears in no
+  chunk of either build; `contentFor`, its only reader, is used by tests and tools alone, so the bundler drops it.
+  (When the UI's `?dev=1&sig=1` switch lands in `src/app`, it will pull `contentFor` and the matrix in: keep that import
+  lazy.)
+- **No `src/dev/sigfx/`** in d41d203 or b6f4d52 (the folder does not exist; every dev page is a lazy
+  `import.meta.glob` chunk that only `?dev=1` reaches).
+
+#### The head's new code on live content
+
+- **SIG-AI (b95ae70, `src/ai`):** `signatures.live.test.ts` plays 12 fixed bot matches and 6 fuzz cases on live content
+  and gets the same command streams and final state hashes as recorded at c05a3fd, whose `src/ai` is 19bc466's: the
+  bots play live content exactly as live. Passes on the head with the rest of `src/ai/test`.
+- **Track HD's wiring (b6f4d52):** `WORLD_HD_LIVE = false`; the provider turns the tier on only with `?dev=1&worldhd=1`
+  (`worldHdEnabled`), so a live page loads no world HD sheet and the governor plans the unit sheets with no HD room
+  (`unitSheetBudget(budget, 0)` is the budget). Checked in the request logs and the frame pairs below.
+- **Memory** (Track HD's run of the unchanged `tests/e2e/memory.spec.ts` on 19a56fd, which is b6f4d52's `src` and
+  `public` with the tier off, 11:31 UTC, `S/hd/logs/mem-after-1131.log`): 4 of 4 pass, the wars' peaks 451, 455 and
+  512 MB against the 600 MB budget at DPR 2. The third (Customize browsed through every age, then a war) peaked at
+  452 MB on b74a86e in HD's before-run: the same test varies with the planner and the timing, but 512 MB is the
+  highest of this round's runs; worth watching in the next memory run, not a fail.
+
+#### Live battles, frame by frame (batch P, 10:00-12:43 UTC, capture)
+
+`S/review/j6/scen-j6.json` (`bin/gen_scen_j6.py`) on the probe page, the same seeds on both trees: `before` = live
+19bc466, `after` = d41d203, `head` = b6f4d52 (dev servers of `S/wt-review-before` and `S/wt-review`, each port checked
+by the Tuskback's extras sheet's bytes), JPEG frames every second frame plus a lossless PNG, health bars on and every
+damage number shown, so a new band, glyph, number style, pose or lean would show. Compared by `bin/pairdiff.py`
+(byte-identical frames, else the pixels over 8 levels and the largest difference); boards in `S/review/j6/boards/pairs/`
+(live left, head right). The batch waited about two hours for a capture window; the frames ran 10:00-10:15 and
+11:56-12:43.
+
+| Scenario | What it holds | Live against the head | Lossless frame | Other pairs |
+|---|---|---|---|---|
+| `u_stone_phone` (Stone, phone) | Hide Shield, Spear Hunter, Tuskback (Woolly on one side) fighting: walk, attacks A/B/C, hits, deaths | 50 of 120 byte-identical, the rest at most 9 levels on at most 1 px over 8 | 12 px at 1 level | d41d203 = head (120 of 120) |
+| `u_bronze_phone` (Bronze scene, phone) | Shield Bearer, Hoplite (Marble), Phalangite, Belly Bowman, War Chariot (Sun) on both sides | 57 of 130 identical, the rest at most 10 levels on at most 6 px | 45 px at 1 level | d41d203 = head; head = head2 (130 of 130) |
+| `u_medieval_desktop` (Medieval scene, desktop) | Footman (Tin Can), Pikeman, Crossbowman (aimed shots), Destrier Knight (Chess Knight): the W2 poses' cards | 113 of 120 identical, 7 at most 2 levels | identical | see the note |
+| `b_rose_keep_phone` (job 4's) | the Rose Keep with eight turrets, forts, crumble 0-3 and the collapse | **24 of 24 identical** | identical | live = d41d203 = head |
+| `u_stonectl_phone` (the control) | Bonker, Pebbler, Sabertooth, Drum Shaman: sheets ART W1 did not touch | **120 of 120 identical** | identical | |
+
+- **The live game draws the same.** No frame shows a new effect, icon, number style, band, pose or lean, and the
+  world (base, turrets, forts, crumble, collapse) is byte-identical. The only differences are 1-level steps on a few
+  dozen pixels where the W1 units stand (the lossless frames: 12 and 45 px of 1.3 million, never more than 1 level):
+  the same frames drawn from repacked extras atlases (each grew and moved its frames, so the texture coordinates
+  round differently). The control's untouched cards are identical, and so are the W2 Medieval cards, whose sheets
+  ART W1 did not change.
+- **A note on the method:** the probe page's ambient birds and clouds take their phases from the backdrop's RNG in the
+  order their files load, so two runs of the same tree can differ in the sky and in faint cloud-shadow arcs on the
+  ground: live against live gave 0 of 120 identical frames on the Medieval scene and on the control (the flocks'
+  flap phase; `boards/pairs/med_0047_zoom.jpg`). Repeat runs settle it (above: the second live run against the head).
+  For the reviewer's tools only, no player sees it: a fixed per-flock seed would make frame pairs exact (nit 2).
+
+#### The Legion never loads in a live session (batch L, 12:35-12:45 UTC, capture)
+
+`bin/legion7.mjs` on the production builds, request logs read by `bin/legiontable.py` (`S/review/j6/runs/legion/`): a
+cold page with a returning player's save, every Home tab (Army with the Collection and War Plan, Capsules, Progress,
+Customize with Bases and Backdrops, Battle), each scroll box to its end, then a Bronze Quick Battle and a Ranked match
+through VS (the opponent's deck).
+
+| Run | Requests | The Legion's sheets or portrait | World HD sheets | Page errors |
+|---|---|---|---|---|
+| head, phone (twice: without and with the Army tab) | 318, 365 | **0** | **0** | 0 |
+| head, desktop | 314 | **0** | **0** | 0 |
+| live 19bc466, phone (twice, the control) | 311, 364 | 0 | 0 | 0 |
+
+The head makes the same requests as live, screen by screen (the Army tab 64 and 64, Customize 28 and 28, the Bronze
+battle 65 and 65; only the Ranked opponent's generated base skin, decorations and flag differ, from run to run in
+both builds); the extras sheets of the W1 cards a Bronze battle and a Ranked match load are the same files, now larger
+(Hoplite, Phalangite, Shield Bearer, War Chariot, Spear Hunter, Tuskback, HD).
+
+#### AI tells
+
+Nothing in item 2 changes what a player sees or hears in the live game, so no item is scored and the twelve rules
+have nothing new to judge (the drop-1 art is judged when it switches on).
+
+#### Verdict, item 2
+
+**`main-ipy06f` can ship with the signature work inside, at b6f4d52 (d41d203 as well).** Every check of the brief holds:
+
+| Check | Result |
+|---|---|
+| Goldens 01-17, the live content hash `7261ed9b`, the live counter matrix `53203c9e` | green, unchanged |
+| Live battles as on 19bc466 (two to three scenarios, a Bronze and a Medieval scene included) | five scenarios: the world byte-identical; units identical, or 1-level steps on the W1 cards' pixels (repacked atlases), invisible |
+| No new effect, icon, number style, band, pose or lean on live content | none in any frame; the bots play live content exactly as live (SIG-AI's regression) |
+| The seven cards and three skins of ART W1: their live clips | pixel-identical on the sheets (952 frames, 84 clips) and in battle |
+| Their byte and memory budgets | inside them: +10-17 % bytes a unit, at most +12.7 MB decoded per side (4 % of the unit budget), the memory spec 4 of 4 at DPR 2 |
+| The Legion's sheets and portrait in a live session | never requested (5 crawls, 0) |
+| The boot chunk; the drop-1 matrix and `src/dev/sigfx/` in a production path | +36 KB (+13 KB gz) for the boot chunk, +2.3 % gz initial load; the matrix tree-shaken; no sigfx |
+| `tests/integrity/aimData.test.ts` | 4 of 4 |
+
+Asks: 0 S1, 0 S2. Nits (none holds the release):
+1. **The pose frames ride in every live battle** with these cards until the switch-on: their extras sheets are
+   38-89 % larger (+0.96 to +7.2 MB decoded in HD a unit) for clips live content never plays. Within budget. If the
+   switch-on is weeks away, a pose sheet loaded only with drop-1 content would save it; otherwise accept the cost.
+2. **The capture pages' ambient phases** (birds, clouds) depend on the load order, so frame pairs need a repeat run.
+   A per-flock seed (VIEW or the capture tool's owner) would make them exact.
+3. **Keep `contentFor` lazy** when SIG-UI's `?dev=1&sig=1` switch lands in `src/app`, or the 509 KB drop-1 matrix
+   joins the boot load.
+4. **Watch the memory spec's third war** (Customize through every age, then a war): 512 MB on 19a56fd with the tier
+   off, against 452 MB on b74a86e; under the 600 MB budget, but the highest this round.
+
+What I could not check for item 2: real devices; a full war's frame time with the larger extras sheets (the W1 cards
+were not in my frame time runs); the sim's speed (SIG-SIMB's perf test owns it).
+
+### 3. The world HD tier
+
+**Verdict: the world HD tier can ship** (0 S1, 0 S2, 4 nits; details under "Verdict, item 3" below). Under review:
+Track HD's job (brief `docs/art-round/hd-1.md`, report `docs/art-round/reports/hd.md` at fa94bbf on `hd`): HD sheets
+for all 104 world items and the provider wiring, merged into main-ipy06f at b6f4d52 behind `WORLD_HD_LIVE = false`
+(`?dev=1&worldhd=1` turns it on for a page); 121ae43 (decoration props ask for HD only outside Lite) and the final
+report are on `hd`, not yet in main-ipy06f, so the runtime checks ran on fa94bbf's tree.
+
+#### The sheets, my own check (no browser)
+
+`bin/hdsheets.py` (`metrics/hdsheets.txt`, `.json`) on every frame of all 104 items (8 bases, 24 base skins,
+48 turrets, 24 decorations): each HD frame untrimmed, halved by a premultiplied 2 x 2 box, against its 1x frame.
+
+| Measure | Result |
+|---|---|
+| Colour (mean \|RGB\| over pixels both draw at least half opaque; worst frame per item) | 2.0-5.0 levels on 102 items; Rail Depot's signal lamp 11.9 and Solar Sail Ark's blink 10.8 (both tiny accents, below) |
+| Silhouette (pixels whose opacity moves by more than half) | 0 on every frame of every item |
+| Halo (HD pixels at least a quarter opaque outside the 1x silhouette grown by one 1x pixel) | 0 on 103 items; 1 pixel on Event Horizon |
+| Outer ring tone (alpha-weighted luminance of the outermost ring; eight items: four bases, four turrets) | halved HD within -0.5 to +3.5 levels of the 1x ring. At full density the HD ring is 10-30 levels lighter than its own second ring: the render's own anti-aliasing, resolved at HD and averaged at 1x, not a matte (`bin/hdring.py`) |
+
+- The two outliers, at x8 over grey and dark (`boards/hd/sheet_rail_depot_signal.png`, `sheet_solar_sail_blink.png`):
+  **Rail Depot's signal lamp** is orange at 1x and coral red at HD (one palette entry of each sheet; about 8 x 8 px at
+  1x, its "on" frames only). Solar Sail Ark's blink is a few star dots, mint and white in both: no visible difference.
+- The anchors and feet are exactly twice the 1x numbers (`feetPx`, `anchor`, `sourceSize`), and the mounts are the
+  same lu values, so a turret sits where it sat.
+- Every HD world sheet fits one 4,096 px texture (the widest: Howitzer and Anti-Tank Gun at exactly 4,096 x 360 and
+  x 312); the 104 HD PNGs weigh 12.5 MB in all, and a battle fetches only its own bases, skins, turrets and props.
+
+#### The look in battle, 1x against HD at DPR 2
+
+**Method.** The probe page on the review tree (b6f4d52 with the probe; the look code is the same in fa94bbf), one
+deterministic scene run twice: the switch as shipped (1x) and `?dev=1&worldhd=1` (HD), with a real-time wait at frame 2
+until every HD sheet the scene holds is drawable (`rcap6.mjs` `hdWait`; 7-12 sheets, 19-40 MB held, ready after
+0.2-1.4 s), so both runs draw the same frames. 26 scenarios (`scen-hd.json`, `bin/gen_scen_hd.py`): every age's plain
+base with its two starters and two more turrets on side 0's mounts and four on side 1's, phone 844 x 390 and desktop
+1280 x 720 at DPR 2, PNG stills of side 0 at frame 60, side 1 at 70, both crumbled (30 %) at 100 and 110; one base skin
+per age (Mossy Den, Gilded Ziggurat, Rose Keep, Coral Fort, Copper Foundry, Desert Bunker, Midnight Neon, Asteroid
+Citadel); and the collapse of the Keep and the Foundry (nine stills each through the fall). 116 still pairs, through
+`capture.sh` (13:22-13:37), frames in `S/review/j6/hdframes/<scenario>_{x1,hd}/`.
+
+**Measured:**
+- **Mounts and pieces in place** (`bin/hdalign.py`: both stills blurred so sharpness does not count, 48 px tiles over
+  the base half, the best shift within 3 px per tile): 0 tiles moved on every phone still, every skin and both
+  collapses (all nine stills each: the shards fall the same way in HD); on the desktop stills 2-24 tiles of 280-410
+  moved, all in the sky or the far haze (bird flocks, chimney smoke, a cloud: the backdrop's ambient phases, which
+  follow the load order; item 2's nit 2), none on a base, a turret or a flag (`boards/hd/*_moved_tiles.png`). A 2 px
+  shift planted in a copy is found on 109 of 225 tiles.
+- **Palette:** the skins' crops keep their mean colour to 0.2 levels; 1.9-4.8 % of their pixels move by more than 24
+  levels, all on edges (`boards/hd/skins_1x_hd.png`).
+
+**Seen** (native-resolution pairs `boards/hd/pair_<age>_phone_60.png`, starters at x2 `zoom_<age>_phone_60_starters.png`,
+the desktop `pair_medieval_desktop_60.png`, crumble `zoom_gunpowder_phone_100_crumble.png`, collapse
+`collapse_medieval_phone.png` and `zoom_collapse_medieval_84.png`): in all eight ages, both viewports, the eight skins,
+the crumble stages and the collapse, the HD world is the 1x world with the softness gone. Outlines are one crisp line
+where the 1x line was a two-pixel blur; brick courses, ladder rungs, rivets, rope bindings, hoops, sandbag seams, window
+mullions and the faces on the Beehive, the archers and the crews read at device scale; the palette, the light and the
+silhouettes do not move. On the dark Cosmic and Future skies no light rim shows around any silhouette; the glows (the
+Spire's mint bands, the pink orb, window light) show no banding; the crumble overlays and the collapse's shards sit on
+the HD body without a seam. Nothing new is added: no glint, no edge light, no texture the 1x sheet does not already
+hold in its own pixels.
+
+**Scores** (mine, SS MAT SHD OUT READ, then MOT where an earlier review scored it, which the tier cannot change; the 1x
+column is the latest review's after column, re-checked on these stills; phone and desktop at DPR 2 with x2 crops):
+
+| Age | Item | 1x | HD | What changes, what still holds it back |
+|---|---|---|---|---|
+| Stone | Cave Hold (base) | 3.8 3.6 3.9 3.8 3.9, 3.5 (3.75) | 3.8 3.8 3.9 3.9 3.9, 3.5 (3.80) | the strata's chipped lips and the rock grain read; at 3.8 |
+| Stone | Rock Tosser | 3.6 3.4 3.5 3.5 3.5 (3.50, not scored before) | 3.6 3.6 3.5 3.7 3.7 (3.62) | the rope bindings and the blue cloth's folds; a small, low-contrast frame |
+| Stone | Angry Beehive | 3.7 3.4 3.6 3.5 3.6 (3.56, not scored before) | 3.7 3.6 3.6 3.7 3.8 (3.68) | the angry face and the straw courses read |
+| Bronze | Ziggurat (base) | 3.6 3.4 3.5 3.5 3.6 (3.52, not scored before) | 3.6 3.6 3.5 3.7 3.7 (3.62) | the ladder, the window rows and the cornices are crisp; the tiers stay one warm sand value |
+| Bronze | Archer Tower | 3.6 3.4 3.5 3.5 3.6 (3.52, not scored before) | 3.6 3.6 3.5 3.7 3.8 (3.64) | the bowstring and the arrow are clean lines |
+| Bronze | Sun Mirror | 3.6 3.4 3.5 3.5 3.5 (3.50, not scored before) | 3.6 3.6 3.5 3.7 3.7 (3.62) | the mirror's rim and the rivets |
+| Medieval | Keep (base) | 3.8 3.6 3.7 3.6 3.8, 3.2 (3.62) | 3.8 3.8 3.7 3.8 3.9, 3.2 (3.70) | the ashlar courses and dressed windows read; the gate tower stays a plain skin (job 4) |
+| Medieval | Crossbow Nest | 3.8 3.7 3.7 3.6 3.7, 3.4 (3.65) | 3.8 3.8 3.7 3.8 3.8, 3.4 (3.72) | the wheel's spokes and the bolt; the plinth's joints are crisper too, but sit a step down as before |
+| Medieval | Pitch Cauldron | 3.8 3.7 3.7 3.6 3.8, 3.6 (3.70) | 3.8 3.8 3.7 3.8 3.9, 3.6 (3.77) | the pot's rivets and rim gleam |
+| Gunpowder | Star Fort (base) | 3.7 3.5 3.6 3.5 3.6, 3.2 (3.52) | 3.7 3.7 3.6 3.7 3.7, 3.2 (3.60) | the ashlar, the anchors and the studded gate; the cavalier's broad bands stay faint (job 5) |
+| Gunpowder | Swivel Gun | 3.5 3.5 3.5 3.5 3.6, 3.4 (3.50) | 3.5 3.7 3.5 3.7 3.7, 3.4 (3.58) | the brass hoops' highlights |
+| Gunpowder | Grapeshot Gun | 3.5 3.4 3.6 3.5 3.6, 3.4 (3.50) | 3.5 3.6 3.6 3.7 3.7, 3.4 (3.58) | the spoked wheels and the rivets; the cheeks stay one flat green |
+| Industrial | Foundry (base) | 3.6 3.5 3.6 3.6 3.7, 3.2 (3.53) | 3.6 3.7 3.6 3.8 3.8, 3.2 (3.62) | the clock, the window mullions, the cog band |
+| Industrial | Gatling Gun | 3.7 3.5 3.6 3.6 3.7, 3.4 (3.58) | 3.7 3.7 3.6 3.8 3.8, 3.4 (3.67) | the barrel cluster, the copper bands, the hazard stripes |
+| Industrial | Mortar Pit | 3.5 3.4 3.5 3.5 3.6, 3.2 (3.45) | 3.5 3.5 3.5 3.7 3.7, 3.2 (3.52) | the crew's cap and face read a little; still the shipped soft shape |
+| Modern | Bunker (base) | 3.4 3.4 3.6 3.5 3.5, 3.2 (3.43) | 3.4 3.6 3.6 3.7 3.6, 3.2 (3.52) | the sandbags and hazard stripes; still a large grey mass |
+| Modern | MG Nest | 3.6 3.5 3.5 3.5 3.6, 3.3 (3.50) | 3.6 3.7 3.5 3.7 3.7, 3.3 (3.58) | the helmet's highlight, the sandbag seams, the belt |
+| Modern | Flak Gun | 3.6 3.5 3.6 3.5 3.6, 3.4 (3.53) | 3.6 3.7 3.6 3.7 3.7, 3.4 (3.62) | the shield plate and the barrels |
+
+Future (Spire, Pulse Laser, Arc Coil) and Cosmic (Star Ark, Ion Turret, Starburst Gun) are being remade by WORLD-D
+now, so I checked them for defects (none: aligned, no rim on the dark skies, no banding in the glows) and did not
+score them; their new sheets need HD sheets at install (`render_world.py install` writes both; `worldHd.test.ts`
+fails on a 1x sheet without its HD twin).
+
+**3.8 in spirit:** every base and starter gains 0.05-0.12, always in MAT, OUT and READ, never in SS or SHD: the tier
+does what it is for, it takes away the softness that capped them at DPR 2. The Cave Hold reaches 3.80; the Keep and
+the Medieval starters 3.70-3.77; the rest 3.52-3.68. What keeps them under 3.8 is now in the models, as the earlier
+reviews said (the Keep's plain gate tower, the Star Fort's faint bands, the Bunker's grey mass, the Mortar Pit's soft
+crew), not in the sheets' density. I count that as 3.8 in spirit for this tier: nothing in it holds an item back.
+
+#### The runtime: tree, tests, rules
+
+**The tree.** HD's last runtime commit (121ae43, decoration props only outside Lite) and its final report (fa94bbf) were
+not in main-ipy06f while I worked (still b6f4d52), so I checked out fa94bbf (= b6f4d52 + 121ae43 + the report; no
+branch touched) in my second worktree `S/wt-review-before` and built it: `dist-hdfinal`. Every runtime number below is
+from that build. **Tests on fa94bbf** (`heavy.sh`, the whole suite): 372 files, 8,924 passed, 2 skipped, 0 failed
+(`logs/tests-hdfinal.log`); `worldHd.test.ts`, goldens 01-17, replays, the content hash and counter matrices included.
+
+**The rules** (`bin/hdrules7.mjs`, the production build, phone 844 x 390 at DPR 2 unless said; every world HD request
+the page or its workers make, by phase, and the provider's `sheetPlan().worldHd` in battle; `runs/hdrules/`). Each case
+ran twice: a Quick Battle straight from Home (`*_hdfinal.json`), and the player's way, Home's Play through the Ranked
+search and VS (`*_ranked_hdfinal.json`; the first way keeps bases and turrets at 1x on its own, see below, so only the
+second proves their rule):
+
+| Case | World HD sheets requested (Ranked flow; Home flow) | Provider in battle, held / MB / ready (Ranked; Home) | Holds |
+|---|---|---|---|
+| Graphics High, `worldhd=1` (the control) | Cave Hold and four props; four props only | 1 / 5.9 / 1 from the first second; 0 / 0 / 0 | the tier is on where it should be |
+| Graphics Lite, `worldhd=1` | none; none | 0 / 0 / 0; 0 / 0 / 0 | no HD in Lite |
+| `navigator.deviceMemory` 2, High, `worldhd=1` | none; none | 0 / 0 / 0; 0 / 0 / 0 | no HD under 4 GB |
+| Desktop 1280 x 720 at DPR 1, High, `worldhd=1` | none; none | 0 / 0 / 0; 0 / 0 / 0 | no HD on a screen that is not dense |
+| The switch as shipped (no `worldhd`), High | -; none | -; 0 / 0 / 0 | off means off |
+| Graphics Auto, CPU 4x, `worldhd=1`: the first battle opens at High and drops to Lite (Home flow, then a Restart) | the Keep's HD sheet once, at High before the drop | 1 / 9.0 / 0 at the drop; 0 five seconds later; 0 in the Restart, which opens at Lite | a drop lets go of the held sheet before it is drawn; after an AutoVerdict drop nothing loads |
+| Customize (its Bases page), then a battle, High, `worldhd=1` | Customize: two decoration props (Fire Bowl, Fern); battle: the bases and props | 2 / 14.4 / 2; 0 / 0 / 0 | the diorama's base and turrets stay 1x and the battle after it takes HD; the diorama's decoration props load HD (nit 2) |
+
+- **No visual pop** (`runs/hdrules/burst_ranked_hdfinal/`, `boards/hd/switch_burst_pair.png`): after VS the HD sheets
+  land under the countdown's dimmed screen and cross-fade in; a shot 0.2 s into the battle (1x) and one at "2" (HD)
+  have the base in the same place (the only tiles that moved are the countdown's numeral), sharper, nothing else.
+- Customize's diorama with the tier off and on (`bin/hdcustom.mjs`, `boards/hd/customize_diorama_props_x3.png`): the
+  same picture at the diorama's size; two prop sheets more in HD, no errors.
+
+**How a battle is entered matters** (`bin/hdflow.mjs`, the same build, `runs/hdflow/`). The bases and turrets take
+their HD sheets only if no menu stage lives when the battle's views are made (`WorldAtlas.hdLink`: `stages === 0`),
+and Home's troop showcase (`render/showcase/home.ts`, a `showcaseLease`) opens within 3 s of Home showing:
+
+| Flow (High, `worldhd=1`) | Bases' HD sheets | Held in battle |
+|---|---|---|
+| A battle built straight from Home as soon as its Play button shows | Keep, Snowy Keep | 2 sheets, 19.9 MB |
+| The same after 3 s or 10 s on Home | none (only the four decoration props) | 0 |
+| Home's Play (the player's way: the Ranked search, VS, the battle) | Cave Hold, Mossy Den | 2 sheets, 14.1 MB |
+| A battle straight from Home after 3 s, then the Restart button's way (`quickBattle`, no Home between) | none, then Keep and Snowy Keep in the Restart | 0, then 2 sheets, 19.9 MB |
+| The onboarding (a fresh profile, `bin/hdonboard.mjs`): match 1, the capsule show, Make General, match 2 | match 1: the Cave Hold at once, then Auto dropped it to Lite and let go; match 2: Cave Hold, Rock Tosser, and at its evolve the Keep and Sun Mirror | 0 at Lite; 2 sheets, 7.9 MB in match 2 |
+
+So the tier applies in the flows players use (the onboarding's matches, every meta match through VS, and Restart), but a
+battle built while a menu stage still lives keeps 1x for the whole battle. HD's report names this ("no flow does that
+today"); the only flows that do it now are dev ones (`controller.quickBattle` from Home, `?quick=`), but they are what
+measurement tools use, and my first rules and timing scripts measured nothing for bases and turrets until I moved them
+to the VS and Restart flows (nit 3).
+
+#### The numbers
+
+**The opening** (`bin/frames6hd.mjs`: RUNTIME's `frames6.mjs` plus an extra query and every art request of the page and
+its workers on the frame clock; `quiet.sh` 13:47-13:52 and 14:12-14:16, load 0.6-2.3; phone, CPU 4x, Graphics High;
+one build, `worldhd=1` against the switch as shipped; Home's Play through the Ranked search and VS, on/off/off/on, and
+the Restart path, a battle from Home then three Restarts, three runs each way; `bin/openhd.py`, `bin/accept7.py`, `bin/cdsteps.py`; `runs/hdopen/`):
+
+| | Tier on | Tier off |
+|---|---|---|
+| Art wait (the controller's) after VS / at a Restart / a battle from Home | 0 / 0 / 4.2-5.2 s | 0 / 0 / 4.4-5.4 s |
+| Battle route to "3", after VS | 2.32, 2.43 s | 2.30, 2.38 s |
+| Unit sheets in flight when a world HD sheet starts loading | 0 of 0 (every start) | - |
+| First world HD start after VS, against the last unit sheet done | 10.8 / 12.3 s after the Play tap, against 9.0 s | - |
+| Where the HD sheets land | in the countdown's first 0.3 s, every battle (bases at +6-38 ms after "3", skins and props at +127-281 ms) | - |
+| Countdown steps on the frame nearest their time | VS 6 of 6, Restarts 25 of 27, the battles from Home 8 of 9 | 6 of 6, 27 of 27, 8 of 9 |
+| "3" against the mean of "2" and "1" (steps), within 10 % | VS 0.90-0.92 (1 of 2), Restarts 0.88-1.14 (7 of 9) | 0.88-1.01 (1 of 2), 0.86-1.09 (6 of 9) |
+| Longest frame in a Restart's countdown | 167-250 ms (long frames 1-4, at most 137 ms) | 133-233 ms (0-4, at most 122 ms) |
+
+- HD loads after the unit sheets, as designed: never with a unit sheet in flight; after VS the decks' sheets are warm,
+  so the world's HD sheets start with the battle and land in the countdown's first 0.3 s.
+- The art wait is unchanged (it never waits for an HD sheet), and so is the time from the battle's route to "3".
+- **A Restart reloads its bases' HD sheets** (the last hold went with the old battle, so the sheet was disposed; the
+  new battle asks again within 60-90 ms): their decode and upload land in its countdown. In SwiftShader at CPU 4x
+  that lengthens the countdown's longest frame by up to 20-35 ms, and 2 of 27 Restart steps came one frame late (+67
+  and +117 ms) against 0 of 27 with the tier off; the steps' lengths are alike either way (nit 4). After VS nothing
+  changes: the decks' sheets are warm and the countdown keeps every step on its frame.
+
+**Memory at DPR 2** (Track HD's spec variant `memory.hd.spec.ts` with the tier on and Graphics High forced, run by me on
+`dist-hdfinal` under the `e2e` lock 13:57-14:09, Chromium; `logs/memhd-hdfinal-h1-on-1357.log`): **4 of 4 passed**.
+
+| War | Peak (mine, fa94bbf) | Track HD's (19a56fd, the same spec) | World HD at the peak |
+|---|---|---|---|
+| G7 mirror war (your side skinned) | 450 MB | 455 MB | 3 sheets, 22 MB |
+| Test profile, Standard War | 459 MB | 461 MB | 3 sheets, 22 MB (4 sheets, 27 MB at the end) |
+| Customize, then a Standard War | 461 MB | 460 MB | 1 sheet, 3 MB (the peak is in Customize) |
+| Onboarding's two battles, then the upgrade's stage on its own WebGL app | passed (draws from a live copy) | passed | |
+
+The highest peak is 139 MB under the 600 MB budget; my numbers sit within 5 MB of HD's, so I take HD's other memory
+rows (off 438 MB, Safari's agent 447 MB, Auto 452-478 MB) as they stand.
+
+**Frame time in battle** (`bin/ft7.mjs`; `quiet.sh` 13:52-13:57 and 14:16-14:21, load 1.7-2.3; one build, the tier on
+and off alternating, six pairs; Home's Play (Ranked) with the autopilot on our side, phone 844 x 390 at DPR 2, Graphics
+High, CPU 4x from the start, 20 s after the clock runs, then 15 s of frames; `metrics/ft7-hdfinal.json`):
+
+| | Mean frame (ms), six runs | Mean | Medians | p95 |
+|---|---|---|---|---|
+| Off (the switch as shipped) | 152.6, 165.4, 170.7, 206.6, 187.9, 207.8 | 181.8 | 150-200 | 200-283 |
+| On (the bases drawn from 1-2 HD sheets, 5.9-14.1 MB) | 176.7, 165.0, 174.5, 203.1, 198.5, 204.9 | 187.1 | 167-200 | 217-300 |
+
+On minus off, pair by pair: +24.1, -0.4, +3.8, -3.5, +10.6, -2.9 ms (mean +5.3, t 1.2 over six pairs): no cost beyond
+the noise, as in Track HD's five pairs (164.3 off, 159.6 on). The second batch ran slower on both sides; the alternation
+keeps each pair comparable. Not covered: a battle with built turrets in HD (none was up within 35 s of these battles).
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+Scored items: the eight bases and sixteen starters in HD (Future's and Cosmic's checked, not scored), and the tier's
+104 sheets as release items.
+- 1 Specific, not average: yes. The same Ageborn art; the tier adds no look of its own.
+- 2 Seen in its set at game scale: yes. In battle beside the neighbours in every age, both viewports, with the skins,
+  the crumble and the collapse; HD's sheet boards per age (`S/hd/boards/`).
+- 3 No residue: yes. No placeholder; each HD sheet carries `meta.hdOf` (its 1x sheet's md5) and `worldHd.test.ts`
+  fails on a mismatched pair or a 1x sheet whose HD twin is missing.
+- 4 One measured look: yes. Outline, light direction, palette and detail density are the 1x sheet's (halved HD = 1x
+  within 2-5 levels; the same silhouettes; the skins' mean colours within 0.2 levels). The one hue that differs
+  between the tiers, Rail Depot's 8 px signal lamp, stays in the same warm family and is not an asset from another
+  game (ART-6), so I answer yes and list it as nit 1.
+- 5 Detail with a purpose: yes. HD shows the detail the 1x sheets already hold (faces, weapons, rivets, courses) where
+  the eye goes; no uniform micro-detail surfaces (the busiest shape, the Medieval plinth, stays a step down).
+- 6 Things work: yes. Mounts in place, the crumble overlays and the collapse's shards without a seam, no new glow or
+  gradient.
+- 7-8 (UI) and 9-12 (copy, names, design, audio): not touched.
+- No "no", so no tell to cite.
+
+#### Verdict, item 3
+
+| Check | Result |
+|---|---|
+| The HD world at DPR 2 looks like the 1x world, only sharper (phone and desktop) | **Pass**: 116 still pairs over eight ages, eight skins, the crumble stages and two collapses; the same palette, outlines, shading and silhouettes; no halo, seam, banding or moved mount; every sheet's halved HD frame is its 1x frame within 2-5 levels |
+| Bases and starter turrets at 3.8 in spirit | **Pass for the tier**: each gains 0.05-0.12 (MAT, OUT, READ); the Cave Hold reaches 3.80, the Keep and its starters 3.70-3.77; what keeps the rest under 3.8 is in their models, not in the sheets |
+| Memory at DPR 2 | **Pass**: HD's spec with the tier on and High forced, 4 of 4, peaks 450 / 459 / 461 MB (Track HD 455 / 461 / 460) |
+| Frame time in battle | **Pass**: six pairs, +5.3 ms on a 182 ms mean, within the noise (Track HD's five pairs: -4.7 ms) |
+| The opening | **Pass**: HD loads only with no unit sheet in flight; the art wait and the time to "3" unchanged; after VS every countdown step on its frame; a Restart reloads the bases' HD sheets in its countdown (2 of 27 steps one frame late, nit 4) |
+| The rules | **Pass**: no HD in Lite, under 4 GB, at DPR 1, with the switch off, or after an Auto drop (a loading sheet is let go); menu stages draw their bases and turrets at 1x, but the Customize diorama's decoration props load HD (nit 2) |
+
+**The world HD tier can ship** (one commit flips `WORLD_HD_LIVE` and its test), with HD's 121ae43 merged into
+main-ipy06f first: I judged Track HD's final tree, fa94bbf, which main-ipy06f does not hold yet. Asks: **0 S1, 0 S2**,
+four nits:
+1. **Rail Depot's signal lamp** is orange in the 1x sheet and coral red in the HD sheet (one palette entry each, about
+   8 x 8 px at 1x, its "on" frames). Pin the lamp's colour when the HD sheet is quantized, or accept it.
+2. **Decoration props on menu stages load and draw HD.** `createBaseDressing` hands every dressing the provider's HD
+   prop loader, so the Customize diorama (and any stage dressing outside Lite) asks for its props' HD sheets. It is
+   harmless (props keep their decoded copies, two to four sheets of 0.06-0.29 MB, no visible change at the diorama's
+   size, no errors), but it breaks the letter of "menu stages keep 1x". Fix: no HD loader for a dressing made while
+   `world.stageLive`.
+3. **A battle built while a menu stage lives keeps 1x for its whole battle**, because the views ask `hdLink` only when
+   they are made. No player flow does that today (the onboarding, VS and Restart all take HD), but the dev Quick Battle
+   from Home does once Home's showcase has opened, so a frame-time or memory tool that starts battles that way measures
+   no HD bases or turrets. Let the views ask again when the last stage closes, or note it where the tools are.
+4. **A Restart reloads its bases' HD sheets** (the old battle's last hold disposed them), and their decode and upload
+   land in the new countdown: in SwiftShader 2 of 27 Restart steps came one frame late. A short grace before the last
+   hold's disposal, or HD loads held until "Fight!", would keep the countdown as clean as with the tier off.
+
+Also for WORLD-D: Future's and Cosmic's new bases, skins and turrets need their HD sheets at install
+(`render_world.py install` writes both; `worldHd.test.ts` fails on a 1x sheet without its HD twin), and
+`worldHdSheets.gen.ts` regenerated.
+
+What I could not check: real phones (the GPU upload of an 8-9 MB sheet, Safari, where the tier gets no room and the
+unit sheets give way, Android's `deviceMemory`); WebKit itself (Track HD ran Safari's agent in Chromium); turrets in HD
+under frame-time measurement; an evolve's HD assembly frame by frame (the onboarding run shows the next age's base and
+turret asked for at the evolve; the unit tests cover the rest); long wars' drop-back beyond the memory spec's wars (HD
+held 3-4 sheets, 22-27 MB, at their ends).

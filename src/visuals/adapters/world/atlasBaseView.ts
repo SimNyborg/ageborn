@@ -49,6 +49,17 @@
  * front of or behind it, shown within its own crumble range, played by the view's clock from a seeded phase and
  * held at its rest step under Reduce motion; in the collapse it rides its piece down and fades.
  *
+ * The world HD tier (`../../worldHd.ts`, `hdLink`): on a dense screen the base holds the HD sheet of the sheet it
+ * draws (its age's base, or its skin model), taken with its first frame or motion change outside Lite (a battle that
+ * starts at Lite never asks for one). It draws the 1x sheet until the HD one is loaded and on the GPU, then the 1x
+ * frames fade out over the HD frames in step (`BASE_HD_FADE_MS`; the opening shows the 1x base first, so the
+ * bases-first opening never waits for HD). The build-up of an evolve asks for the next age's HD sheet, so the new body
+ * usually assembles in HD; the old age's HD sheet is let go of once its shards are gone (the drop-back: a passed age
+ * keeps only its 1x copy). The collapse cuts its pieces from the sheet drawn, along the 1x sheet's outline (which
+ * keeps its decoded copy: an HD sheet's is released once it is on the GPU). Lite (Graphics Auto's drop) draws the 1x
+ * sheet at once and lets go of the HD holds (after an evolve, a skin's bloom or the collapse that draws from them),
+ * and no new hold starts while it lasts.
+ *
  * Reduce motion (`setMotion`): no shake, no flying shards and no squash bounces (fades instead).
  * Lite: fewer shards, bands and particles. All of it is cosmetic; the sim owns every timing.
  *
@@ -66,7 +77,7 @@ import { FX_ZONES } from '../../effects/sprites';
 import { CLIP_TIMING } from '../../style';
 import { baseSheetSource } from '../../manifest.world';
 import { partSprite, PuffList } from '../procedural/shared';
-import { clipDurations, frameIndex, isBaseSkinSource, setFrame, WORLD_RETRY_MS, type WorldAtlas, type WorldSheet } from '../worldAtlas';
+import { clipDurations, frameIndex, isBaseSkinSource, setFrame, WORLD_RETRY_MS, type WorldAtlas, type WorldHdLink, type WorldSheet } from '../worldAtlas';
 import { CollapseView } from './collapse/collapseView';
 import { collapseProfileFor, type CollapseMaterial } from './collapse/profiles';
 import { warmCollapse } from './collapse/warm';
@@ -103,6 +114,11 @@ export interface AtlasBaseOptions {
    * lazily once the base is badly damaged; undefined when that age has none (code-drawn debris).
    */
   collapseKitFor?: (age: AgeId) => string | undefined;
+  /**
+   * The world HD tier (`../../worldHd.ts`): a hold on the HD sheet of a sheet source (`WorldAtlas.hdLink`), null when
+   * it has none or the tier is off. Absent: the 1x sheets only.
+   */
+  hdLink?: (source: string) => WorldHdLink | null;
 }
 
 /** The beats of the destroyed collapse (ms of game time from its start), for the render layer's feel. */
@@ -125,6 +141,8 @@ interface Pair {
   c: Container;
   team: Sprite;
   base: Sprite;
+  /** The world HD tier's cross-fade: the 1x frame (and its team twin) fading out over the HD one, in step with it. */
+  ghost?: { team: Sprite; base: Sprite } | null;
 }
 
 function pair(tint: number): Pair {
@@ -133,8 +151,11 @@ function pair(tint: number): Pair {
   team.tint = tint;
   const base = new Sprite(Texture.EMPTY);
   c.addChild(team, base);
-  return { c, team, base };
+  return { c, team, base, ghost: null };
 }
+
+/** The world HD tier: how long the 1x frames fade out over the HD ones when a base on screen switches (ms). */
+export const BASE_HD_FADE_MS = 420;
 
 /** Rubble tints per age: the base's own large-area colours (wall, dark stone, accent material). */
 const RUBBLE_COLORS: Record<AgeId, readonly number[]> = {
@@ -389,6 +410,16 @@ export class AtlasBaseView implements BaseView {
   private skinTint: number | null = null;
   /** The sheet source drawn now (a skin model, or the age's standard sheet while the model loads). */
   private source: string;
+  /** The 1x sheet of `source`; `sheet` is it, or its HD sheet (the world HD tier). */
+  private x1: WorldSheet;
+  /** The hold on `source`'s HD sheet (null: none, or the tier is off). */
+  private hd: WorldHdLink | null = null;
+  /** The next age's HD sheet, asked for at the build-up (`ascend`) so the new body assembles in HD. */
+  private nextHd: WorldHdLink | null = null;
+  /** HD holds of sheets the view left during an evolve: they go once the old body's shards are gone (`finishMorph`). */
+  private retiredHd: WorldHdLink[] = [];
+  /** The HD cross-fade: ms into it, and the 1x sheet whose frames fade out over the HD ones (`BASE_HD_FADE_MS`). */
+  private hdFade: { t: number; from: WorldSheet } | null = null;
   /** Sheets this view asked the world atlas for (each once, until a failed ask's retry comes round). */
   private readonly requested = new Set<string>();
   /** Failed asks (a dropped fetch on mobile data) and the render time left until this view asks again. */
@@ -400,8 +431,10 @@ export class AtlasBaseView implements BaseView {
   constructor(private readonly o: AtlasBaseOptions) {
     const s = o.world.get(o.def.source);
     if (!s) throw new Error(`World sheet "${o.def.source}" is not loaded`);
-    this.sheet = s;
+    this.x1 = s;
     this.source = o.def.source;
+    // the 1x sheet until the world HD tier's hold, taken outside Lite (`checkHd`), hands over the HD sheet
+    this.sheet = s;
     // compile the collapse code now, while the scene loads, not on the frame the base falls
     warmCollapse();
     this.age = o.age;
@@ -548,9 +581,148 @@ export class AtlasBaseView implements BaseView {
     return (this.sheet.meta.mountsLu ?? []).map(([x, y]) => ({ x: this.root.x + x * this.facing, y: this.root.y - y }));
   }
 
-  /** Motion options from the render layer (duck-typed on top of the BaseView contract). */
+  /**
+   * Motion options from the render layer (duck-typed on top of the BaseView contract). Lite (the Graphics preset, or
+   * Auto dropping to it) goes back to the 1x sheet and lets go of the HD one (`checkHd`, at once unless an evolve, a
+   * skin's bloom or the collapse still draws from it).
+   */
   setMotion(m: ViewMotion): void {
     this.motion = m;
+    this.checkHd();
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // The world HD tier
+
+  /** The sheet drawn now: the 1x sheet of its source, or its HD sheet (tests, dev pages). */
+  get drawnSheet(): WorldSheet {
+    return this.sheet;
+  }
+
+  /** True while something draws from the sheets' textures besides the view's own sprites (shards, bands, ghosts, pieces). */
+  private hdBusy(): boolean {
+    return this.morph !== null || this.reskin !== null || this.collapsing !== null || this.destroyed;
+  }
+
+  /**
+   * The world HD tier, every update and motion change: under Lite the view goes back to its 1x sheet and lets go of its
+   * HD holds; else the hold on its source's HD sheet starts (once), and the view switches to that sheet once it can be
+   * drawn: at once while the base is out of sight (its first frame, a base made again whose HD sheet another view
+   * holds), otherwise the 1x frames fade out over the HD ones (`BASE_HD_FADE_MS`). Never in the middle of an evolve, a
+   * skin's bloom or the collapse, which draw from the sheets' textures themselves.
+   */
+  private checkHd(): void {
+    this.releaseRetiredHd();
+    if (this.hdBusy()) return;
+    if (this.motion.lite) {
+      if (this.sheet !== this.x1) {
+        this.endHdFade();
+        this.sheet = this.x1;
+        this.show();
+      }
+      for (const l of [this.hd, this.nextHd]) l?.release();
+      this.hd = null;
+      this.nextHd = null;
+      return;
+    }
+    this.hd ??= this.o.hdLink?.(this.source) ?? null;
+    if (this.sheet !== this.x1 || !this.hd) return;
+    const hd = this.hd.sheet();
+    if (!hd) return;
+    const unseen = !this.live || !this.root.visible || this.root.alpha < 0.05 || this.art.alpha < 0.05;
+    const from = this.sheet;
+    this.sheet = hd;
+    if (!unseen) this.startHdFade(from);
+    this.show();
+  }
+
+  /**
+   * The view draws `source` (its 1x sheet `x1`) from now on: an evolve's new age, a skin model that landed. The HD hold
+   * of the old source is kept until nothing draws its textures any more (`releaseRetiredHd`); the next age's one asked
+   * for at the build-up becomes the source's hold when it is that one, and its HD sheet is drawn at once when it is in;
+   * otherwise the next `checkHd` takes the source's hold (outside Lite).
+   */
+  private adopt(source: string, x1: WorldSheet): void {
+    this.endHdFade();
+    if (this.hd) this.retiredHd.push(this.hd);
+    let link: WorldHdLink | null = null;
+    if (this.nextHd && this.nextHd.source === source.replace(/\.json$/, '.hd.json')) link = this.nextHd;
+    else this.nextHd?.release();
+    this.nextHd = null;
+    this.hd = link;
+    this.source = source;
+    this.root.label = source;
+    this.x1 = x1;
+    this.sheet = (!this.motion.lite && this.hd?.sheet()) || x1;
+  }
+
+  /**
+   * Lets go of the HD holds of sheets the view left (the drop-back) once nothing draws their textures: no evolve's
+   * shards or bands, no skin bloom's ghost.
+   */
+  private releaseRetiredHd(): void {
+    if (this.retiredHd.length === 0 || this.morph !== null || this.reskin !== null) return;
+    for (const l of this.retiredHd) l.release();
+    this.retiredHd = [];
+  }
+
+  /** Starts the HD cross-fade: a ghost of each pair, drawn from `from` over the HD frames, fades out. */
+  private startHdFade(from: WorldSheet): void {
+    this.endHdFade();
+    this.hdFade = { t: 0, from };
+    for (const p of this.pairs()) {
+      const team = new Sprite(Texture.EMPTY);
+      team.tint = p.team.tint;
+      const base = new Sprite(Texture.EMPTY);
+      base.tint = p.base.tint;
+      // over the pair's HD frame (the body's flash stays above everything in the art)
+      p.c.addChildAt(team, p.c.getChildIndex(p.base) + 1);
+      p.c.addChildAt(base, p.c.getChildIndex(team) + 1);
+      p.ghost = { team, base };
+    }
+  }
+
+  private stepHdFade(dtMs: number): void {
+    const f = this.hdFade;
+    if (!f) return;
+    f.t += dtMs;
+    const u = clamp01(f.t / BASE_HD_FADE_MS);
+    // ease in and out: the sharper frames come through without a visible step
+    const a = 1 - u * u * (3 - 2 * u);
+    for (const p of this.pairs()) {
+      if (!p.ghost) continue;
+      p.ghost.team.alpha = a;
+      p.ghost.base.alpha = a;
+    }
+    if (u >= 1) this.endHdFade();
+  }
+
+  private endHdFade(): void {
+    if (!this.hdFade) return;
+    this.hdFade = null;
+    for (const p of this.pairs()) {
+      p.ghost?.team.destroy();
+      p.ghost?.base.destroy();
+      p.ghost = null;
+    }
+  }
+
+  /** Every sprite pair the view draws its sheet into. */
+  private pairs(): Pair[] {
+    return [this.bodyPair, this.treasuryPair, ...this.backFlags, ...this.frontFlags, ...this.backProps, ...this.frontProps];
+  }
+
+  /** Shows step `i` of `clip` on a pair from the sheet drawn (and, in the HD cross-fade, the 1x step on its ghost). */
+  private frameOf(p: Pair, clip: string, i: number): void {
+    const A = this.sheet.animations;
+    setFrame(p.base, A[clip]?.[i]);
+    setFrame(p.team, A[`${clip}_team`]?.[i]);
+    const g = p.ghost;
+    const from = this.hdFade?.from;
+    if (g && from) {
+      setFrame(g.base, from.animations[clip]?.[i]);
+      setFrame(g.team, from.animations[`${clip}_team`]?.[i]);
+    }
   }
 
   setCrumble(stage: 0 | 1 | 2 | 3): void {
@@ -594,6 +766,12 @@ export class AtlasBaseView implements BaseView {
     // by the beat; if not, the standard base of that age assembles and the model swaps in after
     const next = AGES[AGES.indexOf(this.age) + 1];
     if (next) this.request(this.o.sourceFor(next));
+    // the world HD tier: the next age's HD sheet loads through the build-up, so the new body assembles in HD
+    const nextSource = next ? this.o.sourceFor(next) : undefined;
+    if (nextSource && !this.motion.lite && this.nextHd?.source !== nextSource.replace(/\.json$/, '.hd.json')) {
+      this.nextHd?.release();
+      this.nextHd = this.o.hdLink?.(nextSource) ?? null;
+    }
     const footprint = partSprite(this.o.decor, 'fx.p.glow', FX_ZONES);
     footprint.tint = ENERGY_COLORS[this.age];
     footprint.blendMode = 'add';
@@ -754,6 +932,7 @@ export class AtlasBaseView implements BaseView {
     this.endAscend(false);
     this.finishMorph();
     this.finishReskin();
+    this.endHdFade();
     this.collapseT = 0;
     this.hornOn = false;
     this.horn.visible = false;
@@ -768,6 +947,9 @@ export class AtlasBaseView implements BaseView {
     const tr = this.treasury > 0 ? this.treasuryRect() : null;
     const cv = new CollapseView({
       sheet: this.sheet,
+      // the fracture follows the 1x sheet's outline: the same pieces on every screen, read from the copy that keeps its
+      // decoded pixels (an HD sheet's are released once it is on the GPU)
+      maskSheet: this.x1,
       stage: this.crumble,
       teamColor: this.o.teamColor,
       skinTint: this.skinTint,
@@ -803,6 +985,8 @@ export class AtlasBaseView implements BaseView {
     if (this.destroyed) return;
     if (this.retry.size > 0) this.stepRetry(dtMs);
     this.checkModel();
+    this.checkHd();
+    this.stepHdFade(dtMs);
     this.live = true;
     this.clockMs += dtMs;
     const reduce = this.motion.reduce;
@@ -1204,15 +1388,16 @@ export class AtlasBaseView implements BaseView {
         }
       }
     }
-    // 2. the new sheet
+    // 2. the new sheet (its HD sheet when the build-up's ask has brought it in; the old one's goes with the shards)
     if (m.next) {
       this.finishReskin();
-      this.sheet = m.next;
       this.age = m.age;
       const src = m.nextSource ?? this.o.sourceFor(m.age);
-      if (src) {
-        this.root.label = src;
-        this.source = src;
+      if (src) this.adopt(src, m.next);
+      else {
+        this.endHdFade();
+        this.x1 = m.next;
+        this.sheet = m.next;
       }
       this.build();
     }
@@ -1324,14 +1509,17 @@ export class AtlasBaseView implements BaseView {
     if (!m.started && m.next) {
       // interrupted before the beat: take the new sheet at once
       this.finishReskin();
-      this.sheet = m.next;
       this.age = m.age;
-      if (m.nextSource) {
-        this.source = m.nextSource;
-        this.root.label = m.nextSource;
+      if (m.nextSource) this.adopt(m.nextSource, m.next);
+      else {
+        this.endHdFade();
+        this.x1 = m.next;
+        this.sheet = m.next;
       }
       this.build();
     }
+    // the old body's shards are gone: its HD sheet goes too (unless the other side's base still draws it)
+    this.releaseRetiredHd();
     this.art.visible = true;
     this.lightLayer.visible = true;
     this.unfurlFlags(1);
@@ -1382,6 +1570,8 @@ export class AtlasBaseView implements BaseView {
       return;
     }
     const animate = this.live;
+    // (an HD cross-fade still running ends first: its ghosts belong to the pairs about to go)
+    this.endHdFade();
     let ghost: Container | null = null;
     if (animate) {
       // the old body, flags and Treasury as they showed (tint and team layer), fading out over the model
@@ -1389,9 +1579,7 @@ export class AtlasBaseView implements BaseView {
       ghost.scale.set(this.art.scale.x, this.art.scale.y);
       for (const c of [...this.art.children]) if (c !== this.flash) ghost.addChild(c);
     }
-    this.sheet = s;
-    this.source = want;
-    this.root.label = want;
+    this.adopt(want, s);
     this.build();
     if (!ghost) return;
     this.finishReskin();
@@ -1689,15 +1877,11 @@ export class AtlasBaseView implements BaseView {
   private show(): void {
     const A = this.sheet.animations;
     const stage = Math.max(0, Math.min((A['body']?.length ?? 1) - 1, this.crumble));
-    setFrame(this.bodyPair.base, A['body']?.[stage]);
-    setFrame(this.bodyPair.team, A['body_team']?.[stage]);
+    this.frameOf(this.bodyPair, 'body', stage);
     setFrame(this.flash, A['body']?.[stage]);
     const tl = Math.min(this.treasury, A['treasury']?.length ?? 0);
     this.treasuryPair.c.visible = tl > 0;
-    if (tl > 0) {
-      setFrame(this.treasuryPair.base, A['treasury']?.[tl - 1]);
-      setFrame(this.treasuryPair.team, A['treasury_team']?.[tl - 1]);
-    }
+    if (tl > 0) this.frameOf(this.treasuryPair, 'treasury', tl - 1);
     const flags = this.sheet.meta.flags ?? [];
     let bi = 0;
     let fi = 0;
@@ -1707,8 +1891,7 @@ export class AtlasBaseView implements BaseView {
       p.c.visible = this.crumble <= f.crumbleMax;
       if (!p.c.visible) continue;
       const i = frameIndex(clipDurations(this.sheet, f.clip), this.clockMs + fi * 170 + bi * 90, true);
-      setFrame(p.base, A[f.clip]?.[i]);
-      setFrame(p.team, A[`${f.clip}_team`]?.[i]);
+      this.frameOf(p, f.clip, i);
     }
     this.showProps();
   }
@@ -1718,7 +1901,6 @@ export class AtlasBaseView implements BaseView {
    * plays by the view's clock from the seeded phase; under Reduce motion it holds its rest step.
    */
   private showProps(): void {
-    const A = this.sheet.animations;
     const props = this.sheet.meta.props ?? [];
     let bi = 0;
     let fi = 0;
@@ -1728,9 +1910,7 @@ export class AtlasBaseView implements BaseView {
       if (!p) continue;
       p.c.visible = this.crumble >= q.crumbleMin && this.crumble <= q.crumbleMax;
       if (!p.c.visible) continue;
-      const i = this.propStep(k);
-      setFrame(p.base, A[q.clip]?.[i]);
-      setFrame(p.team, A[`${q.clip}_team`]?.[i]);
+      this.frameOf(p, q.clip, this.propStep(k));
     }
   }
 
@@ -1799,6 +1979,11 @@ export class AtlasBaseView implements BaseView {
     this.chunks = [];
     this.slots = [];
     this.root.destroy({ children: true });
+    // the HD sheets it held go once nothing draws them (after its sprites, which drew them)
+    for (const l of [this.hd, this.nextHd, ...this.retiredHd]) l?.release();
+    this.hd = null;
+    this.nextHd = null;
+    this.retiredHd = [];
   }
 
   /** Test and gallery hooks. */

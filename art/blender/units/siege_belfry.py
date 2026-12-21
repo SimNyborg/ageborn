@@ -35,6 +35,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -55,6 +56,9 @@ NO_RETIME = True
 
 WOOD, DARK_WOOD, IRON, STEEL, GOLD = R.WOOD, R.DARK_WOOD, R.IRON, R.STEEL, R.GOLD
 PARCH, SKIN, HOSE, BOOT, HAIR = R.PARCH, R.SKIN, "#626A74", R.BOOT, R.HAIR
+# the two archers on the top (Track FACES, item 55 T-R2): one young, one long-nosed and lean
+ARCHER_TYPES = {"archer0": H.card("medieval", "youth", marks=(), mouth="grim"),
+                "archer1": H.card("medieval", "lean", beard=None, mouth="grim")}
 BOW = "#9A8268"
 STRING = "#EDE6D6"
 STEEL_HI = "#D9DFE6"      # the archers' polished hat brims
@@ -85,12 +89,9 @@ def _archer(rig, name, x, y, front):
     g = Geo().capsule((x, y, z + 1.0), (x + 0.6, y, z + 10.0), 4.6, 4.2)
     rig.part(name, g, team=True)
     hx, hz = x + 1.4, z + 15.0
-    head = Geo().blob((hx, y, hz), (5.4, 5.0, 5.2), p=2.3)
-    head.blob((hx + 5.4, y - 0.4, hz - 1.0), (1.8, 1.6, 1.7), p=2.0)
-    K.face2(rig, [head], SKIN, cx=hx + 4.4, cz=hz + 0.6, eye_dy=(y - 2.2, y + 2.2), eye_r=(2.1, 1.9, 2.4),
-            pupil_r=(0.9, 1.3, 1.5), brow=HAIR, brow_w=0.55, mouth_dz=-3.6, mouth_x=hx + 4.8, head=name,
-            mouth_w=2.8, eye_at=(hx + 5.0, hz + 0.8), mark_r=2.2)
-    rig.part(name, head, SKIN)
+    H.head(rig, ARCHER_TYPES[name], skin=SKIN, hair=HAIR, c=(hx, y, hz), r=(5.4, 5.0, 5.2), cx=hx + 4.4,
+           cz=hz + 0.6, nose=(hx + 5.4, y - 0.4, hz - 1.0), eye_dy=(y - 2.2, y + 2.2), eye_r=(2.1, 1.9, 2.4),
+           pupil_r=(0.9, 1.3, 1.5), mouth_x=hx + 4.8, mouth_dz=-3.6, mouth_w=2.8, capped=True, joint=name)
     g = Geo().blob((hx - 0.4, y, hz + 3.2), (5.8, 5.4, 4.0), p=2.4)
     g.clip((0, 0, hz + 2.6), (0, 0, -1))
     g.lathe([(0, -0.5), (7.6, -0.5), (8.0, 0.0), (7.6, 0.5), (0, 0.5)], (hx - 0.4, y, hz + 2.8), segs=20)

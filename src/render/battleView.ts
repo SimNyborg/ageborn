@@ -57,7 +57,7 @@ import { FeelDirector } from './feel/director';
 import { SlowMotion } from './feel/hitstop';
 import { FloatingNumbers, warmNumberFont, type LabelFactory } from './feel/numbers';
 import { ParticlePool, type ParticleHandle } from './feel/particlePool';
-import { clashRules, cloneFeelConfig, combatTuning, defaultFeelConfig, type RenderFeelConfig } from './feelConfig';
+import { clashRules, cloneFeelConfig, combatTuning, defaultFeelConfig, signatureTuning, type RenderFeelConfig } from './feelConfig';
 import { HealthBars, barWidthLu, newBar, stepBar, type BarDraw, type BarState } from './healthbars';
 import { HOLD_FLAG_FOOT_Y, HOLD_FLAG_TOP_Y, HoldFlagMarker } from './holdFlag';
 import { ageOrder, canEvolve, xpThreshold } from './hudModel';
@@ -87,6 +87,7 @@ import {
 } from './types';
 import { FORT_ROW_LU, FORT_Z, fortCrumble, fortPoseOf, FortUnitView, scaffoldMsFor, TrapViews } from './fortViews';
 import { FORT_SOUNDS } from './fortFeel';
+import { SignatureOverlay, type SignatureHost, type SigUnit } from './signatureFeel';
 
 export interface BattleViewOptions {
   /** The running sim (or anything with read-only state and config, such as a replay). */
@@ -105,8 +106,17 @@ export interface BattleViewOptions {
   seed?: number;
   /** Text factory for numbers and labels (tests pass a plain one). */
   labelFactory?: LabelFactory;
-  /** Called when the Auto preset drops to Lite (the host lowers the resolution). */
-  onPresetChange?: (preset: GraphicsPreset) => void;
+  /**
+   * Called when the Auto preset drops to Lite (the host lowers the resolution), with the view's frame time until then
+   * (capped frames, `AutoPresetMonitor.elapsedMs`).
+   */
+  onPresetChange?: (preset: GraphicsPreset, afterMs: number) => void;
+  /**
+   * The preset Graphics Auto starts at (default High): the app passes Lite once Auto has dropped in an earlier battle
+   * on this page (`AutoVerdict`, RUNTIME job 4), so a Restart or the next match does not spend its first seconds at
+   * High again. An explicit Graphics setting ignores it.
+   */
+  autoStart?: GraphicsPreset;
   /** The next-mount tag ("New slot · 150"); render has no i18n, so the app passes the text. */
   mountLabel?: (cost: number) => string;
   /** Replays: auto-follow the midpoint of both fronts with no bias toward `mySide` (A17.4). */
@@ -207,6 +217,8 @@ interface UnitEntry {
   dmgAcc?: number[];
   /** Item 38 B0: the view's `contactRevision` the reach and body were read at (they are read again when it changes). */
   contactRev?: number;
+  /** Items 51/52: a raider's duck-and-weave past a shooter this frame (a depth offset in lu and a crouch 0..1), view only. */
+  weave?: { dy: number; duck: number } | null;
 }
 
 interface TurretEntry {
@@ -536,11 +548,12 @@ export class BattleView {
   /** Queue item 40: damage steps' bursts and sounds, and the emitters of damaged units (`damageFeel.ts`). */
   private readonly damage: DamageFeel;
   private damageTuning: DamageTuning = DAMAGE_TUNING_DEFAULTS;
-  private readonly onPresetChange: ((p: GraphicsPreset) => void) | undefined;
+  private readonly onPresetChange: ((p: GraphicsPreset, afterMs: number) => void) | undefined;
   private feel: RenderFeelConfig;
   private settings: ViewSettings;
   private readonly isMobile: boolean;
   private autoPreset: AutoPresetMonitor;
+  private readonly autoStart: GraphicsPreset | undefined;
   private seam = SEAM_START_LU;
   private speed = 1;
   private paused = false;
@@ -582,6 +595,10 @@ export class BattleView {
   private legendaryBadges: { id: string; x: number; unitId: number; side: Side; card: CardId; ageMs: number }[] = [];
   /** Your power drag: the pointer (client px) and the previewed p, kept current while edge-scrolling. */
   private powerDrag: { clientX: number; clientY: number; p: number | null; valid: boolean; raw: boolean } | null = null;
+  /** Items 51/52: the persistent signature tells (trails, sight lines, pips, formation bands and glyphs, poses). */
+  private readonly sigOverlay: SignatureOverlay;
+  /** The interpolation alpha of the frame being drawn (the sight line's progress reads it). */
+  private frameAlpha = 0;
 
   constructor(o: BattleViewOptions) {
     this.sim = o.sim;
@@ -606,7 +623,8 @@ export class BattleView {
     this.layers.flash.addChild(this.director.flash.root);
     this.mapper = new EventMapper({ content: this.config.content, feel: this.feel, mySide: this.mySide, rng: this.rng });
     this.hold = (o.art as ArtProvider & { holdArt?: () => ArtHoldLike }).holdArt?.() ?? null;
-    this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile);
+    this.autoStart = o.autoStart;
+    this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile, { start: this.autoStart });
     this.particles = new ParticlePool(o.art, this.layers.vfx, 0, this.rng, { layer: this.layers.ground, ids: GROUND_FX });
     this.numbers = new FloatingNumbers(this.layers.text, this.feel.tuning, this.rng, o.labelFactory);
     this.labelFactory = o.labelFactory;
@@ -624,6 +642,7 @@ export class BattleView {
       teamOf: (side) => teamColor(this.settings.teamPreset, side),
     });
     this.markers = new MountMarkers(o.labelFactory ?? textLabelFactory, o.mountLabel);
+    this.sigOverlay = new SignatureOverlay(this.signatureHost(), this.mapper.sig, signatureTuning(this.feel));
 
     const st = this.sim.state;
     // A match starts (review 2, Safari memory): the art the menus left decoded that this match does not
@@ -1149,7 +1168,7 @@ export class BattleView {
   setSettings(s: Partial<ViewSettings>): void {
     const graphicsChanged = s.graphics !== undefined && s.graphics !== this.settings.graphics;
     this.settings = { ...this.settings, ...s };
-    if (graphicsChanged) this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile);
+    if (graphicsChanged) this.autoPreset = new AutoPresetMonitor(this.settings.graphics, this.isMobile, { start: this.autoStart });
     this.applySettings(this.settings);
   }
 
@@ -1165,6 +1184,7 @@ export class BattleView {
     this.numbers.setTuning(feel.tuning);
     this.camera.setTuning(feel.tuning.maxZoom);
     this.damageTuning = { ...DAMAGE_TUNING_DEFAULTS, ...(feel.tuning.damage ?? {}) };
+    this.sigOverlay.setTuning(signatureTuning(feel));
     this.applySettings(this.settings);
   }
 
@@ -1776,12 +1796,13 @@ export class BattleView {
     if (this.openingPhase !== null) this.openingFrame(catchUp);
     if (!catchUp && this.autoPreset.frame(frameMs)) {
       this.applySettings(this.settings);
-      this.onPresetChange?.(this.autoPreset.preset);
+      this.onPresetChange?.(this.autoPreset.preset, this.autoPreset.elapsedMs);
     }
     const frozen = this.director.frozen;
     // the match slow motion (A8) runs the view's game time at the rate the host runs the sim (`simTimeScale`)
     const gameDt = this.paused || frozen ? 0 : realDt * this.speed * this.director.slowMo.timeScale * this.simTimeScale;
     this.frameGameDt = gameDt;
+    this.frameAlpha = Math.min(1, Math.max(0, alpha));
     this.director.update(this.paused ? 0 : realDt, gameDt);
     if (!this.paused && !frozen) this.simSlow.update(realDt);
 
@@ -1849,6 +1870,7 @@ export class BattleView {
     this.numbers.update(this.paused ? 0 : realDt, t.scale);
     this.drawBars(t.scale);
     this.drawShadows();
+    this.sigOverlay.update(gameDt);
 
     const L = this.camera.layout;
     const s = this.director.shake.offset();
@@ -2215,6 +2237,7 @@ export class BattleView {
     for (const list of this.projectilePool.values()) for (const v of list) v.destroy();
     this.projectilePool.clear();
     for (const fx of this.screenFx) fx.destroy();
+    this.sigOverlay.destroy();
     this.followers = [];
     this.particles.destroy();
     this.numbers.destroy();
@@ -2337,7 +2360,7 @@ export class BattleView {
     const e = this.units.get(id);
     // the sim's max HP for the hit tiers (A3); units spawned this tick are not in this frame's map yet
     const u = this.simById.get(id) ?? this.sim.state.units.find((v) => v.id === id);
-    if (e) return { side: e.side, card: e.card, x: e.x, ...(u ? { maxHp: u.maxHp } : {}) };
+    if (e) return { side: e.side, card: e.card, x: e.x, ...(u ? { maxHp: u.maxHp } : {}), ...(e.shieldBp > 0 ? { shieldBp: e.shieldBp } : {}) };
     return u ? { side: u.side, card: u.card, x: u.x / MILLI_LU, maxHp: u.maxHp } : undefined;
   }
 
@@ -2453,7 +2476,7 @@ export class BattleView {
         if (a.clip === 'attack') {
           // item 44: a ranged shooter aims at its target: the variant that can start its shot, then the lean toward it
           // (held from shot to shot while the target stays the same)
-          const variant = this.startAim(e, a.targetId ?? 0);
+          const variant = this.startAim(e, a.targetId ?? 0) ?? this.shoveVariant(e);
           const opts: { impactAtMs?: number; variant?: string; aimAt?: number } = {};
           if (a.impactAtMs !== undefined) opts.impactAtMs = a.impactAtMs;
           if (variant) opts.variant = variant;
@@ -2522,12 +2545,14 @@ export class BattleView {
         // only a jump the lock lets go of anyway (over 16 lu) is smoothed, as the lock already eases a small one
         const cv = e.view as CombatView;
         const k = combatTuning(this.feel).knockLift;
-        const lift = Math.max(k.minLu, Math.min(k.maxLu, Math.abs(a.dx) * k.share));
+        // items 51/52: a shove's push is a slide on the feet (its furrows are the mapper's), not a hop
+        const slide = this.mapper.sig.shoved.has(a.id);
+        const lift = slide ? SHOVE_SLIDE_LIFT_LU : Math.max(k.minLu, Math.min(k.maxLu, Math.abs(a.dx) * k.share));
         if (typeof cv.airborne === 'function') {
           e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
           const size = bodySizeOf(e.def);
           const dir: 1 | -1 = a.dx < 0 ? -1 : 1;
-          cv.airborne({ ms: a.ms, liftLu: lift, kind: 'knockback', tumble: size === 's' && Math.abs(a.dx) >= 20, onLand: () => this.landed(e.id, `knock.land.${size}`, dir) });
+          cv.airborne({ ms: a.ms, liftLu: lift, kind: 'knockback', tumble: !slide && size === 's' && Math.abs(a.dx) >= 20, onLand: () => this.landed(e.id, `knock.land.${size}`, dir) });
         } else if (Math.abs(a.dx) > KNOCK_LOCK_LU) {
           e.kb = { tick: this.sim.state.tick, dx: a.dx, t: 0, ms: a.ms };
         }
@@ -2732,6 +2757,7 @@ export class BattleView {
           important: a.important,
           ...(a.key !== undefined ? { key: a.key } : {}),
           ...(a.mergeMs !== undefined ? { mergeMs: a.mergeMs } : {}),
+          ...(a.small ? { small: true } : {}),
           scale: this.camera.scale,
         });
         return;
@@ -2810,6 +2836,45 @@ export class BattleView {
         this.emit(a.ev);
         return;
     }
+  }
+
+  /** Items 51/52: what the signature overlay reads and calls (units as drawn, layers, camera, motion, the pool). */
+  private signatureHost(): SignatureHost {
+    return {
+      unit: (id) => this.units.get(id),
+      units: () => this.units.values() as Iterable<SigUnit>,
+      art: this.art,
+      layers: { ground: this.layers.ground, bars: this.layers.bars, vfx: this.layers.vfx },
+      scale: () => this.camera.scale,
+      near: (x) => this.nearView(x),
+      motion: () => ({ lite: this.preset === 'lite', reduce: this.settings.reduceMotion }),
+      teamColor: (side) => teamColor(this.settings.teamPreset, side),
+      tick: () => this.sim.state.tick,
+      alpha: () => this.frameAlpha,
+      barTop: (u) => u.y + u.view.anchors.head.y - 12,
+      barWidth: (u) => barWidthLu(u.sizeLu),
+      emitOn: (effectId, unitId, part, opts, priority) => {
+        const e = this.units.get(unitId);
+        if (!e || e.dying) return;
+        const at = this.anchor({ k: 'unit', id: unitId, part });
+        const motion = this.fxMotion();
+        const handles: ParticleHandle[] = [];
+        this.particles.emit(effectId, 1, priority, at, { opts: { ...opts, ...(motion ?? {}) }, out: handles });
+        this.follow(handles, unitId, part, at);
+      },
+    };
+  }
+
+  /**
+   * Items 51/52: a shove swing plays the card's heavier attack variant (the feel table's, else the last one the view
+   * has); null keeps the view's own cycle.
+   */
+  private shoveVariant(e: UnitEntry): string | undefined {
+    if (!this.mapper.sig.swingOf(e.id)?.shove) return undefined;
+    const named = signatureTuning(this.feel).shoveVariant[e.card];
+    if (named) return named;
+    const attacks = (e.view as { motionInfo?: () => { attacks: string[] } }).motionInfo?.().attacks ?? [];
+    return attacks.length > 1 ? attacks[attacks.length - 1] : undefined;
   }
 
   /** The Lite and Reduce motion flags the combat recipes read from their options (track U), or null for neither. */
@@ -3179,6 +3244,8 @@ export class BattleView {
       }
       if (e.jitterLeftMs > 0) e.jitterLeftMs -= gameDt;
       this.placeDrawn(e, gameDt);
+      // items 51/52: a raider ducks and weaves past the shooter it runs by (200 ms, in the depth rows; view only)
+      e.weave = e.dying ? null : this.sigOverlay.weaveOf(e, this.sim.state.tick, this.frameAlpha);
       this.writePose(e);
       // item 44: an aiming shooter leans toward its target as drawn this frame (a walking target, a knockback, its row)
       if (e.aim && !e.dying) {
@@ -3210,6 +3277,8 @@ export class BattleView {
    */
   private stageUnits(gameDt: number): Map<number, number> {
     const r = stage(this.stageInput(true), this.stageRows, this.feel.tuning.contact ?? CONTACT_DEFAULTS);
+    // items 51/52: linked formation members in neighbouring rows, the Legion's shell in its two (drop-1 content only)
+    this.sigOverlay.stage(r.row, r.pairs, gameDt);
     this.stageRows = r.row;
     for (const e of this.units.values()) {
       // a falling body stays where it was drawn (its slide along the blow is A4's)
@@ -3255,7 +3324,8 @@ export class BattleView {
       off += sl.lu * k;
       if (sl.dy !== 0) e.y = sl.y0 + sl.dy * k;
     }
-    e.drawX = e.x + off;
+    // items 51/52: a closed legionary gathers toward its shell's middle (view only)
+    e.drawX = e.x + off + this.sigOverlay.gatherOf(e.id);
   }
 
   /**
@@ -3374,7 +3444,9 @@ export class BattleView {
     } else {
       p.x = e.drawX + jitter;
     }
-    p.y = e.y;
+    const w = e.weave;
+    p.y = e.y + (w ? w.dy : 0);
+    if (w || e.view.root.scale.y !== 1) e.view.root.scale.set(w ? 1 + 0.05 * w.duck : 1, w ? 1 - 0.09 * w.duck : 1);
     p.hpBp = e.bar.hpBp;
     p.shieldBp = e.shieldBp;
     p.stunned = e.stunned;
@@ -3385,7 +3457,7 @@ export class BattleView {
     // draws in front of idle units in (nearly) the same row (A1); a fallen body behind the living near its row, so
     // the winner walking on passes in front of it instead of standing in it (review A, N7)
     const zBias = e.dying ? -LYING_Z_LU : e.engaged ? ENGAGED_Z_LU : 0;
-    e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + zBias, e.air, e.id);
+    e.view.root.zIndex = e.fort ? FORT_Z + (e.id % 1000) : depthZ(e.y + (w ? w.dy : 0) + zBias, e.air, e.id);
   }
 
   /** `setGait`'s argument, reused (`syncUnits`). */
@@ -4195,6 +4267,8 @@ const WARMUP_FX_OPTS: Record<string, number> = { kind: 0, tier: 1, dir: 1, size:
 const WARM_BAR: BarState = { hpBp: 5000, ghostBp: 8000, holdMs: 0, shieldBp: 0, shown: true };
 /** A knockback the R2 frame lock lets go of at once (its `FRAME_LOCK_MAX_LU`, lu): views without `airborne`. */
 const KNOCK_LOCK_LU = 16;
+/** Items 51/52: a shoved body slides on its feet: the knockback's hop is this low (lu). */
+const SHOVE_SLIDE_LIFT_LU = 2.5;
 /** A6: a clash plays its screen part when it is this close to the view (lu); engaged units this near it hold a moment. */
 const CLASH_VIEW_MARGIN_LU = 40;
 const CLASH_FREEZE_LU = 150;

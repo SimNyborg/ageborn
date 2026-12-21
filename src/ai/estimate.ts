@@ -22,7 +22,8 @@
  */
 import type { CardId, Observation, RoleGroup } from '@/contracts';
 import { BP, MILLI, TICKS_PER_SECOND, incomeMilliPerSec, researchCost, researchPick } from '@/core';
-import type { CardBook, UnitCard } from './book';
+import { stopsShot, type CardBook, type UnitCard } from './book';
+import type { SeenUnit, View } from './view';
 
 /** Seconds after an ageUp during which new Infantry of that side is assumed to be the free Vanguard. */
 const VANGUARD_WINDOW_TICKS = 3 * TICKS_PER_SECOND;
@@ -236,4 +237,82 @@ export class FoeGoldEstimator {
     this.spent += milli;
     this.gold = Math.max(0, this.gold - milli);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Threats (DESIGN A18.17.11 "Threats", docs/signatures/ai-1.md task 2)
+//
+// How much a seen enemy threatens, read from the public lane: a charging troop's next hit is the charge, a raider
+// runs past the bot's shooters for its base, and a closed testudo shrugs off shots its shields stop. Only drop-1
+// cards and the observation fields the sim reports for them (`charging`, `testudo`) move a weight off ×1, so on live
+// content every threat is the unit's card value, as before (A18.17.13).
+
+/** A charging troop counts double: its next hit is the charge (×2 and a knockback, A18.17.3). */
+export const CHARGE_THREAT_BP = 20000;
+/** A closing or closed testudo counts this much more while the bot's answers near it are ranged-only (A18.17.6). */
+export const SHELL_THREAT_BP = 15000;
+/** Own troops this close to a shell are its answers. */
+export const SHELL_ANSWER_MLU = 300 * MILLI;
+
+/**
+ * The bot's answers near a shell are ranged-only: it has ground troops within {@link SHELL_ANSWER_MLU} of the
+ * shell and the shell's shields stop every one's shot (no melee to open it, no blast, fire, laser or siege bolt).
+ */
+export function rangedOnlyAnswers(shell: SeenUnit, mine: readonly SeenUnit[]): boolean {
+  const t = shell.def?.sig?.testudo;
+  if (!t) return false;
+  let any = false;
+  for (const m of mine) {
+    if (m.air || (m.p > shell.p ? m.p - shell.p : shell.p - m.p) > SHELL_ANSWER_MLU) continue;
+    if (!stopsShot(t.shield, m.def?.shot ?? null)) return false;
+    any = true;
+  }
+  return any;
+}
+
+/** A seen enemy's threat weight, bp of its card value (10,000 for every unit of live content). */
+export function threatBp(u: SeenUnit, mine: readonly SeenUnit[]): number {
+  if (u.charging) return CHARGE_THREAT_BP;
+  if ((u.testudo === 'closing' || u.testudo === 'closed') && rangedOnlyAnswers(u, mine)) return SHELL_THREAT_BP;
+  return BP;
+}
+
+/** A seen enemy's card value weighted by its threat (whole gold). */
+export function threatValue(u: SeenUnit, mine: readonly SeenUnit[]): number {
+  const bp = threatBp(u, mine);
+  return bp === BP ? u.value : Math.trunc((u.value * bp) / BP);
+}
+
+/**
+ * A raider nothing stops before the bot's gate (A18.17.3, A18.17.11): it is a raider, on the ground, and no own
+ * melee troop (`UnitCard.melee`) and no built own wall, tower or camp stands between it and the gate. Own ranked
+ * troops and supports never block it, so it runs past them for the base.
+ */
+export function raiderUnblocked(u: SeenUnit, v: Pick<View, 'mine' | 'myForts'>): boolean {
+  if (u.air || u.def?.sig?.raider !== true) return false;
+  for (const m of v.mine) if (!m.air && m.def?.melee === true && m.p <= u.p) return false;
+  for (const f of v.myForts) if (!f.scaffold && f.p <= u.p) return false;
+  return true;
+}
+
+/**
+ * The enemy value that threatens the bot's gate now (A7.2 f_pressure's "enemy value within 480 lu of own gate"),
+ * weighted by threat: every enemy within `radius` at its threat value. Live content: the plain value sum.
+ */
+export function gateThreat(v: Pick<View, 'foes' | 'mine'>, radius: number): number {
+  let sum = 0;
+  for (const u of v.foes) if (u.p >= 0 && u.p <= radius) sum += threatValue(u, v.mine);
+  return sum;
+}
+
+/**
+ * Raiders are base threats (A18.17.11): every unblocked raider in the bot's half beyond `radius` (up to `mid`,
+ * milli-lu) counts at its card value wherever it stands, since its run ends at the base. The brain reads it for the
+ * base's own defence (turrets and mounts), not as urgency: measured on drop 1, raider urgency made the bot spend
+ * every coin at once and trickle lone blockers into the raid (see docs/signatures/reports/ai.md). 0 on live content.
+ */
+export function raidThreat(v: Pick<View, 'foes' | 'mine' | 'myForts'>, radius: number, mid: number): number {
+  let sum = 0;
+  for (const u of v.foes) if (u.p > radius && u.p <= mid && raiderUnblocked(u, v)) sum += u.value;
+  return sum;
 }

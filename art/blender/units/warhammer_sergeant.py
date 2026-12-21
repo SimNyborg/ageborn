@@ -25,6 +25,7 @@ Animation (ANIM_SPEC G1 stomp, appendix B for a hammer: overhead smash, horizont
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -42,8 +43,12 @@ FEET = (132, 252)
 ANCHORS = {"head": (2, 68), "hitCenter": (0, 33)}
 NO_RETIME = True
 
-SKIN = "#E6BE9A"
-MOUSTACHE = "#8A7766"
+# the head (Track FACES, item 55 T-R2): the Medieval bruiser at his heaviest (a big square chin with a pale scar, a
+# grey-brown walrus moustache over a scowl, beady eyes deep under a heavy brow ridge): the old sergeant, stocky
+HEAD_TYPE = H.card("medieval", "bruiser", moustache="walrus", beard=None, marks=("scar",), mouth="frown", ridge=1.2,
+              chin_k=1.2, nose_k=1.15, brow_w=1.45, lid_tilt=1.0, hair="crop", tone="warm")
+BUILD = "stocky"
+SKIN, MOUSTACHE = H.head_colors(HEAD_TYPE, "#E6BE9A", "#8A7766")
 STEEL = "#A7B0BB"
 STEEL_DK = "#5E6670"
 IRON = "#6F7883"
@@ -162,15 +167,8 @@ def build(rig):
         rig.part(f"arm_{s}", g, team=True)
 
     # head: broad face, a huge walrus moustache, a scar on the chin
-    head = Geo().blob((2, 0, 47.6), (11.6, 11.0, 11.0), p=2.3)
-    head.blob((14.0, -0.6, 45.4), (3.6, 3.2, 3.2), p=2.0)
-    K.face2(rig, [head], SKIN, cx=12.0, cz=48.6, eye_r=(3.4, 3.1, 3.9), brow=MOUSTACHE, brow_w=1.25,
-            mouth_dz=-7.4, mouth_x=12.6, eye_at=(13.8, 48.8), mark_r=3.7)
-    rig.part("head", head, SKIN)
-    g = Geo().blob((13.6, -4.4, 42.4), (3.4, 5.6, 2.4), p=2.2, rot=(16, 0, -18))
-    g.blob((13.6, 3.6, 42.4), (3.4, 5.6, 2.4), p=2.2, rot=(-16, 0, -18))
-    g.blob((12.0, -9.0, 39.6), (2.0, 2.2, 3.0), p=2.0)
-    rig.part("head", g, MOUSTACHE, finish="hair")
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=MOUSTACHE, c=(2, 0, 47.6), r=(11.6, 11.0, 11.0), cx=12.0, cz=48.6,
+           nose=(14.0, -0.6, 45.4), eye_r=(3.4, 3.1, 3.9), mouth_x=12.6, mouth_dz=-7.4, capped=True)
     _helm(rig, "helm")
     rig.secondary("tail", "helm", (-10.0, 0, 55.0), (-20.0, 0, 46.0), max_deg=16, gain=1.2)
     g = Geo().capsule((-10.0, 0, 55.0), (-14.5, 0, 51.0), 2.6, 2.1)
@@ -188,6 +186,7 @@ def build(rig):
     rig.joint("hammer", "torso", G0)
     _hammer(rig, "hammer")
     rig.track("beak", "hammer", BEAK_TIP)
+    H.apply_build(rig, BUILD)
     _damage_spots(rig)
 
 

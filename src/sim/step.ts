@@ -13,6 +13,7 @@ import { clockSystem } from './systems/clock';
 import { combatSystem } from './systems/combat';
 import { deathSystem } from './systems/deaths';
 import { economySystem } from './systems/economy';
+import { formationSystem } from './systems/formations';
 import { fortDecaySystem, fortSpawnSystem, trapSystem } from './systems/forts';
 import { impactSystem } from './systems/impacts';
 import { lastStandSystem } from './systems/laststand';
@@ -20,6 +21,7 @@ import { movementSystem } from './systems/movement';
 import { powerSystem } from './systems/powers';
 import { projectileSystem } from './systems/projectiles';
 import { statusSystem } from './systems/status';
+import { testudoSystem } from './systems/testudo';
 import { trainingSystem } from './systems/training';
 import { turretFireSystem, turretTimerSystem } from './systems/turrets';
 import { winSystem } from './systems/win';
@@ -46,7 +48,8 @@ export function stepTick(ctx: Ctx, cmds: readonly TimedCommand[]): SimEvent[] {
   researchSystem(ctx);
   trainingSystem(ctx); //                     5. training and spawns; fort scaffolds complete, camps send
   fortSpawnSystem(ctx); //                       levies, traps arm and expire (A16.14.2)
-  statusSystem(ctx); //                       6. statuses, regen, innate shields, auras
+  statusSystem(ctx); //                       6. statuses, regen, innate shields, auras; the formation
+  formationSystem(ctx); //                       pass and the shields held up (A18.17.5)
   buildSpatial(ctx); //                          (index for the range queries of steps 7-9)
   abilitySystem(ctx); //                      7. heals, Roar, EMP, Time Stop, pounce, called strikes
   combatSystem(ctx); //                       8. unit attack state machines (collect)
@@ -58,7 +61,8 @@ export function stepTick(ctx: Ctx, cmds: readonly TimedCommand[]): SimEvent[] {
   impactSystem(ctx); //                      13. impact resolution, then knockback and pulls; then fort
   fortDecaySystem(ctx); //                       decay (A16.14.2)
   deathSystem(ctx); //                       14. deaths, bounties, on-death effects, compaction
-  movementSystem(ctx); //                    15. movement
+  testudoSystem(ctx); //                     15. the testudo's phases (A18.17.6), then movement
+  movementSystem(ctx);
   winSystem(ctx); //                         16. win check
   if (s.tick % HASH_EVERY === 0) s.hashes.push(hashState(s)); // 17. state hash
   return ctx.ev;

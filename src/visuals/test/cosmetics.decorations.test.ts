@@ -49,8 +49,9 @@ interface SheetFile {
   meta: { image: string; scale: string; size: { w: number; h: number }; ageborn: WorldMeta & { visualId: string; id: string; clips: Record<string, { durationsMs: number[]; loop: boolean }> } };
 }
 
-const SHEETS = import.meta.glob<SheetFile>('/public/art/cosmetics/decorations/*.json', { eager: true, import: 'default' });
-const PNGS = import.meta.glob<string>('/public/art/cosmetics/decorations/*.png', { eager: true, query: '?inline', import: 'default' });
+// (the world HD tier's `.hd.` copies are worldHd.test.ts's)
+const SHEETS = import.meta.glob<SheetFile>(['/public/art/cosmetics/decorations/*.json', '!**/*.hd.json'], { eager: true, import: 'default' });
+const PNGS = import.meta.glob<string>(['/public/art/cosmetics/decorations/*.png', '!**/*.hd.png'], { eager: true, query: '?inline', import: 'default' });
 const WEBP = import.meta.glob<string>('/public/art/cosmetics/decorations/*.webp', { eager: true, query: '?inline', import: 'default' });
 const bytesOf = (dataUrl: string | undefined): number => (dataUrl ? atob(dataUrl.slice(dataUrl.indexOf(',') + 1)).length : -1);
 const sheetOf = (id: string): SheetFile | undefined => SHEETS[`/public/${decorationSheetSource(id)}`];

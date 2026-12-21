@@ -267,6 +267,14 @@
    "belly_bowman_attack_08_team",
    "belly_bowman_attack_09_team",
    "belly_bowman_attack_10_team"
+  ],
+  "aim": [
+   "belly_bowman_attack_04",
+   "belly_bowman_attack_05"
+  ],
+  "aim_team": [
+   "belly_bowman_attack_04_team",
+   "belly_bowman_attack_05_team"
   ]
  },
  "meta": {
@@ -400,6 +408,31 @@
       "atLu": [
        32.2,
        28.7
+      ]
+     }
+    },
+    "aim": {
+     "frames": 2,
+     "loop": true,
+     "sequence": [
+      0,
+      1
+     ],
+     "durationsMs": [
+      160,
+      160
+     ],
+     "durationMs": 320,
+     "anchorsLu": {
+      "muzzle": [
+       [
+        42.5,
+        38.6
+       ],
+       [
+        43.0,
+        38.9
+       ]
       ]
      }
     }

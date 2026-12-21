@@ -89,8 +89,8 @@ function contrast(a: number, b: number): number {
 const OTHERS: Record<string, number> = {
   common: 0xb8c0cc,
   rare: 0x22b8cf,
-  epic: 0xa855f7,
-  epicText: 0xb77bf9,
+  epic: 0xb066d9,
+  epicText: 0xd08ce0,
   legendary: 0xf5b82e,
   teamMe: 0x2f7df6,
   teamMeText: 0x5b9bff,

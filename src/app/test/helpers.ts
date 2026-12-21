@@ -19,12 +19,15 @@ export function profile(tier: number): BotProfile {
   return { generalId: 'test', tier, mistakeBonusBp: 0, weights: { aggr: 50, turret: 50, economy: 50, greed: 50, patience: 50, legendary: 50, hold: 50 }, openings: [] };
 }
 
-/** A scheduler the test advances by hand: `frame(ms)` runs every pending callback once. */
+/**
+ * A scheduler the test advances by hand: `frame(ms)` runs every pending callback once, with the frame's time; `late`
+ * runs them that much after it (the frame's own time stays `now()`), as a browser does after a long task.
+ */
 export class ManualScheduler implements FrameScheduler {
   private t = 0;
   private next = 1;
-  private readonly cbs = new Map<number, (now: number) => void>();
-  request(cb: (now: number) => void): number {
+  private readonly cbs = new Map<number, (now: number, frameAt?: number) => void>();
+  request(cb: (now: number, frameAt?: number) => void): number {
     const h = this.next++;
     this.cbs.set(h, cb);
     return h;
@@ -38,11 +41,11 @@ export class ManualScheduler implements FrameScheduler {
   get pending(): number {
     return this.cbs.size;
   }
-  frame(ms: number): void {
+  frame(ms: number, late = 0): void {
     this.t += ms;
     const run = [...this.cbs.entries()];
     this.cbs.clear();
-    for (const [, cb] of run) cb(this.t);
+    for (const [, cb] of run) cb(this.t + late, this.t);
   }
 }
 

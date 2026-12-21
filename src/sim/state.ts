@@ -56,6 +56,13 @@ export interface AttackRt extends AttackState {
   firstHit: boolean;
   /** The pending attack is the first bite after a pounce (A5.2 Sabertooth). */
   bite: boolean;
+  /** Momentum (A18.17.3): the pending swing is a charge (attack 0 of Momentum units only; hashed when present). */
+  chargeSwing?: boolean;
+  /** Wedge (A18.17.5): the pending charge swing started in a wedge (set from a Momentum unit's first swing; hashed when present). */
+  wedgeSwing?: boolean;
+  /** Shove (A18.17.3): swings started since the last shove swing, and whether the pending one shoves (shove attacks only). */
+  swings?: number;
+  shoveSwing?: boolean;
 }
 
 export interface UnitRt extends UnitState {
@@ -107,6 +114,30 @@ export interface UnitRt extends UnitState {
   decayed: boolean;
   /** A summoner's summons sent and not yet seen dead (X0 M3), pruned when it next summons. */
   summons: number[];
+  /**
+   * Momentum (A18.17.3): mlu walked forward freely since the run-up last emptied (capped at the card's run-up:
+   * full = charging) and the ticks since it last moved forward. Present on Momentum units only, hashed then.
+   */
+  runUp?: number;
+  stall?: number;
+  /**
+   * Formations (A18.17.5), derived in B3 step 6 from positions every tick and never hashed: the formation this
+   * tick (`sigRules` `FORM_*`, 0 = none), its bonuses (damage, move and attack speed, bp), and the shield this
+   * unit holds up for its side (reach behind it in mlu, share in bp, damage-type bits; 0 = none).
+   */
+  form: number;
+  formDamageBp: number;
+  formSpeedBp: number;
+  formAttackSpeedBp: number;
+  /** The shield's reach behind the troop, mlu; −1 = only itself (the kneeling Firing Line front). */
+  coverBehind: number;
+  coverBp: number;
+  coverStops: number;
+  /**
+   * The Square (A18.17.5): the last tick its Square holds, set on a `line` troop's run when an enemy charger or
+   * leaper comes near (the end timer, the formations' one hashed state; present only on troops that saw a threat).
+   */
+  squareUntil?: number;
 }
 
 export interface QueueItemRt extends QueueItem {
@@ -146,6 +177,8 @@ export interface ProjectileRt extends ProjectileState {
   srcCls: number;
   /** A field tower's shot (A16.14.3): ×0.5 in Siege like a turret, never hits a fort. */
   tower: boolean;
+  /** Shove (A18.17.3): the knockback a shove shot gives its primary, mlu (0 = none; hashed when set). */
+  shoveKb: number;
 }
 
 export interface CastRt extends PowerCastState {
@@ -253,6 +286,10 @@ export interface Impact {
   forts: boolean;
   /** Statuses a trap applies to each unit it damages, after the damage (A16.14.3). */
   trapStatuses: readonly StatusRules[] | null;
+  /** Shove (A18.17.3): knockback for the primary target, mlu (0 = none); resist as A2.7. */
+  shoveKb: number;
+  /** Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its primary for this share of the hit, bp (0 = none). */
+  wedgeBp: number;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
@@ -262,6 +299,11 @@ export interface Knock {
   dp: number;
   /** Toad drag: stops at the target's frontmost ally and short of the dragging side's nearest ground unit. */
   drag: boolean;
+  /**
+   * Shove (A18.17.3): the shove spoils the target's pending windup even where Brace or flight resists the whole push
+   * (a zero-length `knockback` then tells the view). Set only by shove swings.
+   */
+  spoil?: boolean;
 }
 
 /** Per-match context shared by all systems. Created once by `createSim`. */
@@ -306,6 +348,15 @@ export interface Ctx {
    * may hit as if in range. Derived state (never hashed).
    */
   contact: Map<number, number>;
+  /**
+   * Signatures (A18.17), derived every tick in step 6 and never hashed: each side's troops holding a shield up
+   * (Cover, the Shield Wall, a kneeling front), scanned per covered impact, and the formation of every unit at
+   * the last pass (id → `FORM_*`), for the `formed` and `unformed` events.
+   */
+  coverers: [UnitRt[], UnitRt[]];
+  forms: Map<number, number>;
+  /** The Legion's shells at the last testudo pass (A18.17.6; `systems/testudo.ts`), for `formed` / `unformed`; never hashed. */
+  shells?: Map<number, { side: Side; key: string }>;
 }
 
 /** Creates the context and the tick-0 state for a match. */
@@ -437,6 +488,8 @@ export function createCtx(cfg: MatchConfig): Ctx {
     spatial: createSpatial(),
     scratch: [],
     contact: new Map<number, number>(),
+    coverers: [[], []],
+    forms: new Map<number, number>(),
   };
 }
 

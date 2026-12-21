@@ -1430,6 +1430,45 @@
   }
 }
 
+/* Tiny cards (under about 46 px: 667 x 375, the iPhone 6-8 and SE in landscape, where the seven slots get 272 px and
+   a card is 35 x 47): under the cost row the icon covered the name, and beside it there is no room. The icon sits on
+   the card's top-right corner instead, like a gem resting on its top border, clear of the cost and the name; the card
+   then clips its layers itself rather than its contents. The counter tab above the card shows the same glyph, so the
+   gem steps aside while it shows. */
+@container hudcards (max-width: 350px) {
+  .hud-card {
+    overflow: visible;
+  }
+
+  .hud-card-art,
+  .hud-card-train {
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .hud-card-afford {
+    max-height: calc(100% - 8px);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .hud-card .hud-card-hold {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* The 16 px disc rests on the card's top border, 3 px past its right edge (the gap to the next card is 4-5 px): clear
+     of the cost pill below it even on the tightest tray's 29 px cards, where a three-digit cost fills the card's width */
+  .hud-card .hud-card-class {
+    top: -16px;
+    right: -5px;
+    z-index: 6;
+  }
+
+  .hud-card.is-counter .hud-card-class {
+    visibility: hidden;
+  }
+}
+
 /* Class icon, top-right (A18.9.1). */
 .hud-card-class {
   position: absolute;

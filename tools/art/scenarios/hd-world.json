@@ -1,0 +1,674 @@
+{
+ "hd_stone_phone": {
+  "query": "left=stone&right=stone&seed=71",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "rock_tosser"
+   ],
+   [
+    0,
+    1,
+    "angry_beehive"
+   ],
+   [
+    0,
+    2,
+    "log_roller"
+   ],
+   [
+    0,
+    3,
+    "quill_porcupine"
+   ]
+  ]
+ },
+ "hd_stone_desktop": {
+  "query": "left=stone&right=stone&seed=71",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "rock_tosser"
+   ],
+   [
+    0,
+    1,
+    "angry_beehive"
+   ],
+   [
+    0,
+    2,
+    "log_roller"
+   ],
+   [
+    0,
+    3,
+    "quill_porcupine"
+   ]
+  ]
+ },
+ "hd_bronze_phone": {
+  "query": "left=bronze&right=bronze&seed=74",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "archer_tower"
+   ],
+   [
+    0,
+    1,
+    "sun_mirror"
+   ],
+   [
+    0,
+    2,
+    "onager"
+   ],
+   [
+    0,
+    3,
+    "gorgon_bust"
+   ]
+  ]
+ },
+ "hd_bronze_desktop": {
+  "query": "left=bronze&right=bronze&seed=74",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "archer_tower"
+   ],
+   [
+    0,
+    1,
+    "sun_mirror"
+   ],
+   [
+    0,
+    2,
+    "onager"
+   ],
+   [
+    0,
+    3,
+    "gorgon_bust"
+   ]
+  ]
+ },
+ "hd_medieval_phone": {
+  "query": "left=medieval&right=medieval&seed=81",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    1,
+    "pitch_cauldron"
+   ],
+   [
+    0,
+    2,
+    "trebuchet"
+   ],
+   [
+    0,
+    3,
+    "honk_ballista"
+   ]
+  ]
+ },
+ "hd_medieval_desktop": {
+  "query": "left=medieval&right=medieval&seed=81",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "crossbow_nest"
+   ],
+   [
+    0,
+    1,
+    "pitch_cauldron"
+   ],
+   [
+    0,
+    2,
+    "trebuchet"
+   ],
+   [
+    0,
+    3,
+    "honk_ballista"
+   ]
+  ]
+ },
+ "hd_gunpowder_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=86",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "swivel_gun"
+   ],
+   [
+    0,
+    1,
+    "grapeshot_gun"
+   ],
+   [
+    0,
+    2,
+    "congreve_rack"
+   ],
+   [
+    0,
+    3,
+    "carronade"
+   ]
+  ]
+ },
+ "hd_gunpowder_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=86",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "swivel_gun"
+   ],
+   [
+    0,
+    1,
+    "grapeshot_gun"
+   ],
+   [
+    0,
+    2,
+    "congreve_rack"
+   ],
+   [
+    0,
+    3,
+    "carronade"
+   ]
+  ]
+ },
+ "hd_industrial_phone": {
+  "query": "left=industrial&right=industrial&seed=91",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "boiler_mortar"
+   ],
+   [
+    0,
+    3,
+    "tesla_tower"
+   ]
+  ]
+ },
+ "hd_industrial_desktop": {
+  "query": "left=industrial&right=industrial&seed=91",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "gatling_gun"
+   ],
+   [
+    0,
+    1,
+    "mortar_pit"
+   ],
+   [
+    0,
+    2,
+    "boiler_mortar"
+   ],
+   [
+    0,
+    3,
+    "tesla_tower"
+   ]
+  ]
+ },
+ "hd_modern_phone": {
+  "query": "left=modern&right=modern&seed=96",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "howitzer"
+   ],
+   [
+    0,
+    3,
+    "searchlight_sniper"
+   ]
+  ]
+ },
+ "hd_modern_desktop": {
+  "query": "left=modern&right=modern&seed=96",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "mg_nest"
+   ],
+   [
+    0,
+    1,
+    "flak_gun"
+   ],
+   [
+    0,
+    2,
+    "howitzer"
+   ],
+   [
+    0,
+    3,
+    "searchlight_sniper"
+   ]
+  ]
+ },
+ "hd_future_phone": {
+  "query": "left=future&right=future&seed=101",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    3,
+    "gravity_well"
+   ]
+  ]
+ },
+ "hd_future_desktop": {
+  "query": "left=future&right=future&seed=101",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    3,
+    "gravity_well"
+   ]
+  ]
+ },
+ "hd_cosmic_phone": {
+  "query": "left=cosmic&right=cosmic&seed=106",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "starfall_battery"
+   ],
+   [
+    0,
+    3,
+    "tachyon_lance"
+   ]
+  ]
+ },
+ "hd_cosmic_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=106",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   60,
+   120
+  ],
+  "every": 30,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "starfall_battery"
+   ],
+   [
+    0,
+    3,
+    "tachyon_lance"
+   ]
+  ]
+ }
+}

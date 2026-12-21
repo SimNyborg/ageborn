@@ -114,6 +114,22 @@ export interface TierParams {
   fortKinds: readonly FortKind[];
   /** VII-X place no fort while banking for a wave: the gold goes to the wave (A16.14.7). */
   fortNoBank: boolean;
+  /**
+   * Signatures (DESIGN A18.17.11 "Tiers", docs/signatures/ai-1.md task 5). They act only on drop-1 content (the
+   * cards' signature facts and the sim's formation reports), so live play is unchanged at every tier.
+   *
+   * - `sigCoverFirst` (III+): a banked wave trains its Cover troop before its shooters.
+   * - `sigFormations` (V+): builds formations (formation cards in pairs, Hold to form up before a push, chargers
+   *   released onto a clear lane) and breaks them (×1.25 for splash, arcs, Shatter, shoves and divers against an
+   *   observed formation). Tiers 0-II never plan one; their troops still form by chance.
+   * - `sigLegion` (V+): against a scouted Legion, turrets its shields do not stop and powers on closed legionaries;
+   *   pushes behind its own Legion into turrets the shields stop. VII+ also remember a Legion seen before.
+   * - `sigWarCry` (VII+): times a push to its own War Cry.
+   */
+  sigCoverFirst: boolean;
+  sigFormations: boolean;
+  sigLegion: boolean;
+  sigWarCry: boolean;
 }
 
 interface Row {
@@ -162,6 +178,10 @@ const COUNTER_TIMING_FROM = 10;
 const FORT_FROM = 2;
 const FORT_ALL_FROM = 5;
 const FORT_NO_BANK_FROM = 7;
+/** A18.17.11 signature columns: Cover first from III; formations and the Legion answers from V; War Cry timing from VII. */
+const SIG_COVER_FROM = 3;
+const SIG_FORMATIONS_FROM = 5;
+const SIG_WAR_CRY_FROM = 7;
 const FORT_BASIC: readonly FortKind[] = ['wall', 'trap'];
 const FORT_ALL: readonly FortKind[] = ['wall', 'tower', 'camp', 'trap'];
 /** "No bot reacts faster than 300 ms" (A7.3). */
@@ -238,6 +258,10 @@ export function tierParams(tier: number): TierParams {
     punishThin: t >= PUNISH_THIN_FROM * 100,
     fortKinds: t >= FORT_ALL_FROM * 100 ? FORT_ALL : t >= FORT_FROM * 100 ? FORT_BASIC : [],
     fortNoBank: t >= FORT_NO_BANK_FROM * 100,
+    sigCoverFirst: t >= SIG_COVER_FROM * 100,
+    sigFormations: t >= SIG_FORMATIONS_FROM * 100,
+    sigLegion: t >= SIG_FORMATIONS_FROM * 100,
+    sigWarCry: t >= SIG_WAR_CRY_FROM * 100,
   };
 }
 

@@ -32,7 +32,7 @@ export { FixedStepClock, MAX_FRAME_MS, TICK_MS } from './loop';
 export { hitTestMount, mountTapKind } from './mounts';
 export type { MountTap, MountTapKind } from './mounts';
 export { DRAG_THRESHOLD_PX, clampPowerP, powerZoneLu } from './powerTargeting';
-export { AutoPresetMonitor, PRESETS, detectMobile, initialPreset, particleCap, presetDpr } from './presets';
+export { AutoPresetMonitor, AutoVerdict, PRESETS, detectMobile, initialPreset, particleCap, presetDpr } from './presets';
 export type { GraphicsPreset, GraphicsSetting, PresetSpec } from './presets';
 export { SEAM_MAX_LU, SEAM_MIN_LU, SEAM_START_LU, frontMidpoint, stepSeam } from './seam';
 export { showcaseMount } from './showcase';

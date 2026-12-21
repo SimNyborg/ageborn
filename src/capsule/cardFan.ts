@@ -183,7 +183,7 @@ export class CardView {
   }
 
   /**
-   * The card back (AUDIT §2.6): a deep plum field with a fine diamond lattice, a double brass frame with
+   * The card back (AUDIT §2.6): a deep slate field with a fine diamond lattice, a double brass frame with
    * filigree corner scrolls, and an embossed hourglass-and-swords emblem on a sunburst; a bevel light on
    * the top edge and a shadow band on the lower edge, as every card front has.
    */
@@ -191,7 +191,7 @@ export class CardView {
     const g = new Graphics();
     const hw = CARD_W / 2;
     const hh = CARD_H / 2;
-    cardShape(g).fill({ color: 0x241d36 });
+    cardShape(g).fill({ color: 0x1c2230 });
     // Fine diamond lattice.
     const L = -hw + 8;
     const R = hw - 8;
@@ -202,11 +202,11 @@ export class CardView {
       // x = x0 - hh + t, y = -hh + t, clipped to the inner frame
       const a0 = Math.max(0, L - x0 + hh, T + hh);
       const a1 = Math.min(2 * hh, R - x0 + hh, B + hh);
-      if (a1 > a0) g.moveTo(x0 - hh + a0, -hh + a0).lineTo(x0 - hh + a1, -hh + a1).stroke({ width: 1.2, color: 0x3a2f55, alpha: 0.8 });
+      if (a1 > a0) g.moveTo(x0 - hh + a0, -hh + a0).lineTo(x0 - hh + a1, -hh + a1).stroke({ width: 1.2, color: 0x2c3546, alpha: 0.8 });
       // x = x0 + hh - t, y = -hh + t
       const b0 = Math.max(0, x0 + hh - R, T + hh);
       const b1 = Math.min(2 * hh, x0 + hh - L, B + hh);
-      if (b1 > b0) g.moveTo(x0 + hh - b0, -hh + b0).lineTo(x0 + hh - b1, -hh + b1).stroke({ width: 1.2, color: 0x3a2f55, alpha: 0.8 });
+      if (b1 > b0) g.moveTo(x0 + hh - b0, -hh + b0).lineTo(x0 + hh - b1, -hh + b1).stroke({ width: 1.2, color: 0x2c3546, alpha: 0.8 });
     }
     // The cel shadow band on the lower edge and the bevel light on the top edge.
     g.rect(-hw + 4, hh - 34, CARD_W - 8, 30).fill({ color: 0x000000, alpha: 0.22 });
@@ -238,7 +238,7 @@ export class CardView {
       g.moveTo(Math.cos(a) * 28, Math.sin(a) * 28).lineTo(Math.cos(a) * r1, Math.sin(a) * r1).stroke({ width: 3, color: ROOM.brassDark, alpha: 0.75 });
     }
     // Embossed medallion: crossed swords behind an hourglass.
-    g.circle(0, 0, 28).fill(0x302646).stroke({ width: 4, color: ROOM.brass });
+    g.circle(0, 0, 28).fill(0x262e3d).stroke({ width: 4, color: ROOM.brass });
     g.circle(0, 2, 24).stroke({ width: 2, color: ROOM.brassDark, alpha: 0.8 });
     for (const sx of [-1, 1]) {
       g.moveTo(sx * -17, -17).lineTo(sx * 17, 17).stroke({ width: 4, color: 0xc7d0da });
@@ -333,8 +333,8 @@ export class CardView {
     cardShape(frame).fill(shade(color, -0.1)).stroke({ width: 4, color: shade(color, -0.6) });
     cardShape(frame, 5).stroke({ width: 3, color: shade(color, 0.45), alpha: 0.9 });
     const bg = AGE_COLORS[age ?? 'stone'];
-    const win = new Graphics().roundRect(-56, -82, 112, 116, 10).fill(age ? shade(bg.sky, 0.15) : 0x3a3350);
-    win.roundRect(-56, -2, 112, 36, 0).fill({ color: age ? bg.ground : 0x2a243c, alpha: 0.55 });
+    const win = new Graphics().roundRect(-56, -82, 112, 116, 10).fill(age ? shade(bg.sky, 0.15) : 0x3a4252);
+    win.roundRect(-56, -2, 112, 36, 0).fill({ color: age ? bg.ground : 0x262c38, alpha: 0.55 });
     const winMask = new Graphics().roundRect(-56, -82, 112, 116, 10).fill(0xffffff);
     this.portrait.addChild(win, this.colourLayer, winMask);
     this.portrait.mask = winMask;
@@ -382,7 +382,7 @@ export class CardView {
   }
 
   private drawFallbackPortrait(age: AgeId | null): void {
-    const c = age ? AGE_COLORS[age] : { sky: 0x4a4466, accent: 0x9a8fc0, light: 0xe0d8ff, ground: 0x2a243c };
+    const c = age ? AGE_COLORS[age] : { sky: 0x434b5c, accent: 0x8f98aa, light: 0xdde2ea, ground: 0x262c38 };
     const g = new Graphics();
     g.circle(0, -18, 36).fill(shade(c.accent, -0.1)).stroke({ width: 4, color: shade(c.accent, -0.55) });
     g.ellipse(0, 36, 44, 24).fill(shade(c.accent, -0.25));

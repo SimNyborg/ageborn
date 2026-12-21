@@ -46,6 +46,7 @@ import {
   type PowerReachRules,
 } from '@/core';
 import { researchRules, type ResearchSimRules } from './researchRules';
+import { linkRules, sigUnitRules, type LinkRules, type SigUnitRules } from './sigRules';
 
 /** Tag bit flags (DESIGN A2.6). */
 export const TAG: Readonly<Record<Tag, number>> = {
@@ -93,6 +94,11 @@ export interface BattleRulesLike {
    * before the impact lands on a fresh pick in range (1 = on, 0 = off).
    */
   retargetWhiffs: number;
+  /**
+   * Momentum (A18.17.3): a run-up empties after this many ticks without forward movement (5 = 0.25 s). The
+   * sim's own default, like the de-phase wait; it only acts on units with a run-up.
+   */
+  momentumStallTicks: number;
 }
 
 /** DESIGN values, used for content without a `battle` table (the contract fakes) and for missing fields. */
@@ -108,6 +114,7 @@ export const DEFAULT_BATTLE: Readonly<BattleRulesLike> = {
   // 150 ms: a duel lands its blows 150 ms apart instead of on one tick
   dephaseTicks: 3,
   retargetWhiffs: 1,
+  momentumStallTicks: 5,
 };
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -140,6 +147,8 @@ export const DEFAULT_HOLD_MAX_LU = 800;
 export const DEFAULT_HOLD_SNAP_LU = 20;
 export const DEFAULT_FLAG_MOVE_MS = 1000;
 export const DEFAULT_FALLBACK_P_LU = 200;
+/** The raider's line (A18.17.3) for content without the ranks: the A2.7 "range ≥ 100" line, lu. */
+export const DEFAULT_RAID_LINE_LU = 100;
 export const DEFAULT_CAPS: Readonly<EconomyRules['statCaps']> = { damageBp: 3500, takenBp: 3500, hpBp: 3000, attackSpeedBp: 2500, speedBp: 2000, rangeLu: 60 };
 
 /** The walking speed multiplier (A17.2, `economy.marchSpeedBp`). */
@@ -173,6 +182,7 @@ export function battleOf(content: CompiledContent): BattleRulesLike {
     stampedeFallbackP: n('stampedeFallbackP'),
     dephaseTicks: n('dephaseTicks'),
     retargetWhiffs: n('retargetWhiffs'),
+    momentumStallTicks: n('momentumStallTicks'),
   };
 }
 
@@ -237,6 +247,16 @@ export interface AttackRules {
   pullRadius: number;
   pullFracBp: number;
   dmgType: DmgType;
+  /** A drawn arc (`projectile.arc`): the coverage rule lets it pass a shield (A18.17.4). */
+  arc: boolean;
+  /** A siege weapon's shot that passes every shield (A18.17.4). */
+  coverPass: boolean;
+  /** Shatter (A18.17.3): strips shields and skips Cover, Hardened, Mail and the testudo. */
+  shatter: boolean;
+  /** Aimed Shot (A18.17.3): a view flag only. */
+  aim: boolean;
+  /** Shove (A18.17.3): every `every`-th swing knocks the primary back `kb` mlu; null = none. */
+  shove: { every: number; kb: number } | null;
 }
 
 export interface UnitRules {
@@ -271,7 +291,8 @@ export interface UnitRules {
   heal: { poolPerPulse: number; radius: number; targets: number } | null;
   pounce: { slot: number; search: number; cooldown: number; leapTicks: number; biteBp: number } | null;
   deathExplode: { damage: number; radius: number } | null;
-  roar: { slot: number; every: number; radius: number; maxTargets: number; shield: number; ticks: number } | null;
+  /** A periodic shield (Roar, A5.3); War Cry (A18.17.3) adds timed `statuses` (empty on every older card). */
+  roar: { slot: number; every: number; radius: number; maxTargets: number; shield: number; ticks: number; statuses: readonly StatusRules[] } | null;
   strike: {
     slot: number;
     every: number;
@@ -325,6 +346,8 @@ export interface UnitRules {
    * artillery), `rangedCloseUpLu` for the other ranked units.
    */
   rankCloseUp: number;
+  /** Signatures (A18.17): Momentum, Cover, Hardened, Raider and the formation role; null when the card uses none. */
+  sig: SigUnitRules | null;
 }
 
 /** A fort card in runtime units (DESIGN A16.14): distances in mlu, times in ticks, HP and damage whole. */
@@ -575,6 +598,15 @@ export interface EconRules {
   dephaseTicks: number;
   /** A9b (A2.7 Attack cycle): a melee swing whose target died before the impact retargets. */
   retargetWhiffs: boolean;
+  /** Formations by link (A18.17.5); null when the content has no `economy.formation.links` (none forms). */
+  links: LinkRules | null;
+  /** Momentum (A18.17.3): ticks without forward movement after which a run-up empties. */
+  momentumStall: number;
+  /**
+   * Raider (A18.17.3): the ranks' line (`economy.formation.meleeRangeLu`, A2.7; 100 lu without it), mlu. An enemy
+   * whose first attack reaches this far, or a support follower, never blocks a raider.
+   */
+  raidLine: number;
 }
 
 export interface SimRules {
@@ -600,6 +632,11 @@ export interface SimRules {
   research: ResearchSimRules;
   /** Fort cards (A16.14), traps included; empty for content without forts. */
   forts: Readonly<Record<CardId, FortRules>>;
+  /**
+   * Signatures (A18.17.13): true when any unit uses a signature kind or the content has formation links. When
+   * false (every content that predates signatures) the formation pass and the signature checks are skipped.
+   */
+  sigActive: boolean;
 }
 
 /** The six starter emotes (B15 `BaseEmoteId`). */
@@ -724,6 +761,11 @@ function attackRules(
     pullRadius: mlu(a.pull?.radius ?? 0),
     pullFracBp: a.pull?.fractionBp ?? 0,
     dmgType: a.dmgType,
+    arc: proj !== undefined && 'speed' in proj && proj.arc === true,
+    coverPass: a.coverPass === true,
+    shatter: a.shatter === true,
+    aim: a.aim === true,
+    shove: a.shove && a.shove.every > 0 ? { every: Math.trunc(a.shove.every), kb: mlu(a.shove.knockback) } : null,
   };
 }
 
@@ -786,11 +828,15 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
     rank: RANK_NONE,
     rankGap: 0,
     rankCloseUp: 0,
+    sig: sigUnitRules(def),
   };
   def.abilities.forEach((ab: AbilityDef, slot) => {
     switch (ab.kind) {
       case 'firstHitBonus':
-        r.firstHit = { multBp: ab.multBp, knockback: mlu(ab.knockback), idleTicks: msToTicks(ab.idleResetMs) };
+        // Momentum (A18.17.3): a run-up turns the engagement's first hit into a charge (`sig.momentum`).
+        if (ab.runUpLu === undefined || ab.runUpLu <= 0) {
+          r.firstHit = { multBp: ab.multBp, knockback: mlu(ab.knockback), idleTicks: msToTicks(ab.idleResetMs) };
+        }
         break;
       case 'aura':
         r.aura = { radius: mlu(ab.radius), status: statusRules(ab.status), foe: ab.foe === true };
@@ -828,6 +874,7 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
           maxTargets: ab.maxTargets,
           shield: ab.shield,
           ticks: msToTicks(ab.durationMs),
+          statuses: (ab.statuses ?? []).map(statusRules),
         };
         break;
       case 'callStrike':
@@ -1213,6 +1260,9 @@ function econRules(content: CompiledContent, battle: BattleRulesLike): EconRules
     formation: e.formation ? { jitterBp: nonNegOr(e.formation.jitterBp, 0) } : null,
     dephaseTicks: nonNegOr(battle.dephaseTicks, 0),
     retargetWhiffs: nonNegOr(battle.retargetWhiffs, 0) > 0,
+    links: linkRules(content, battle.braceKnockbackResistBp),
+    momentumStall: posOr(battle.momentumStallTicks, DEFAULT_BATTLE.momentumStallTicks),
+    raidLine: mlu(posOr(e.formation?.meleeRangeLu, DEFAULT_RAID_LINE_LU)),
   };
 }
 
@@ -1305,9 +1355,10 @@ function compileRules(content: CompiledContent): SimRules {
   }
   const formats = {} as Record<FormatId, FormatRules>;
   for (const f of sortedKeys(content.formats)) formats[f] = formatRules(content, f);
+  const econ = econRules(content, battle);
   return {
     content,
-    econ: econRules(content, battle),
+    econ,
     units,
     unitList,
     turrets,
@@ -1321,6 +1372,7 @@ function compileRules(content: CompiledContent): SimRules {
     emotes: emoteIds(content),
     research: researchRules(content, unitList, vanguard),
     forts,
+    sigActive: econ.links !== null || unitList.some((u) => u.sig !== null || u.attacks.some((a) => a.shove !== null || a.shatter)),
   };
 }
 

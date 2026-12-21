@@ -23,6 +23,7 @@ import { COMBAT_DEFAULTS, type CombatTuning } from './combatFeel';
 import type { ContactTuning } from './contact';
 import type { DamageTuning } from './damageFeel';
 import raw from './feel.config.json';
+import { SIGNATURE_DEFAULTS, type SignatureTuning } from './signatureFeel';
 
 /** Where a rule's flash goes: the victim unit, the whole screen, the struck base, or nowhere. */
 export type FlashTarget = 'victim' | 'screen' | 'base' | 'none';
@@ -42,6 +43,11 @@ export interface FeelRuleExt extends FeelRule {
   sounds?: string[];
   /** The rule's sounds play this much softer or louder (dB; a knocked-back body's landing, queue item 38 A7). */
   soundVolumeDb?: number;
+  /**
+   * The rule's sounds play at most once per this many ms, keyed by the rule and its target's `gapKey` (items 51/52: a
+   * volley glancing off one shield is one tock, not twenty). Without it the global `tuning.soundGapMs` applies.
+   */
+  soundGapMs?: number;
   /** A directional screen kick (px at shake 1) along the event's direction, at most one per `kickGapMs` (A3). */
   kickPx?: number;
   flashTarget?: FlashTarget;
@@ -133,11 +139,18 @@ export interface FeelTuning {
   clash?: Partial<ClashRules>;
   /** Visible battle damage (queue item 40, `damageFeel.ts`): emitter caps, the burst limit, the step sounds' spacing. */
   damage?: Partial<DamageTuning>;
+  /** Signature tells (items 51/52, `signatureFeel.ts`): materials, poses, the trail and weave, icon sizes, gaps. */
+  signatures?: Partial<SignatureTuning>;
 }
 
 /** The combat tuning with its defaults filled in. */
 export function combatTuning(c: RenderFeelConfig): CombatTuning {
   return { ...COMBAT_DEFAULTS, ...(c.tuning.combat ?? {}) };
+}
+
+/** The signature tuning with its defaults filled in. */
+export function signatureTuning(c: RenderFeelConfig): SignatureTuning {
+  return { ...SIGNATURE_DEFAULTS, ...(c.tuning.signatures ?? {}) };
 }
 
 /** The clash rules with their defaults filled in. */
@@ -190,6 +203,21 @@ export function validateFeelConfig(c: RenderFeelConfig): string[] {
   if (!(bc.landMs > bc.breakMs)) out.push('tuning.baseCollapse.landMs must come after breakMs');
   if (!(bc.pushZoom >= 1 && bc.pushZoom <= 2)) out.push('tuning.baseCollapse.pushZoom must be in 1..2');
   if (!(bc.punchZoom >= 0 && bc.punchZoom <= 0.2)) out.push('tuning.baseCollapse.punchZoom must be in 0..0.2');
+  const sig = c.tuning.signatures;
+  if (sig) {
+    nonNeg(sig.trailEveryMs, 'tuning.signatures.trailEveryMs');
+    nonNeg(sig.iconPx, 'tuning.signatures.iconPx');
+    nonNeg(sig.glyphPx, 'tuning.signatures.glyphPx');
+    nonNeg(sig.arcGapMs, 'tuning.signatures.arcGapMs');
+    nonNeg(sig.glanceGapMs, 'tuning.signatures.glanceGapMs');
+    nonNeg(sig.chargeLeanDeg, 'tuning.signatures.chargeLeanDeg');
+    nonNeg(sig.lockRippleMs, 'tuning.signatures.lockRippleMs');
+    nonNeg(sig.glanceShudder?.gapMs, 'tuning.signatures.glanceShudder.gapMs');
+    nonNeg(sig.formationShow?.afterMs, 'tuning.signatures.formationShow.afterMs');
+    nonNeg(sig.formationShow?.lingerMs, 'tuning.signatures.formationShow.lingerMs');
+    if (sig.weave && !(sig.weave.ms > 0 && sig.weave.ms <= 400)) out.push('tuning.signatures.weave.ms must be in (0, 400] (A18.17.1: a tell of at most about 400 ms)');
+    if (sig.trailEveryMs !== undefined && !(sig.trailEveryMs >= 60)) out.push('tuning.signatures.trailEveryMs must be at least 60');
+  }
   for (const [key, r] of Object.entries(c.events)) {
     nonNeg(r.hitstopGlobalMs, `${key}.hitstopGlobalMs`);
     nonNeg(r.hitstopLocalMs?.victim, `${key}.hitstopLocalMs.victim`);
@@ -211,6 +239,7 @@ export function validateFeelConfig(c: RenderFeelConfig): string[] {
     if (r.simSlowMo && !(r.simSlowMo.ms > 0 && r.simSlowMo.ms <= 1500)) out.push(`${key}.simSlowMo.ms must be in (0, 1500]`);
     if (r.simSlowMo?.easeMs !== undefined && !(r.simSlowMo.easeMs >= 0 && r.simSlowMo.easeMs <= r.simSlowMo.ms)) out.push(`${key}.simSlowMo.easeMs must be in 0..ms`);
     nonNeg(r.kickPx, `${key}.kickPx`);
+    nonNeg(r.soundGapMs, `${key}.soundGapMs`);
     if (r.fxTarget !== undefined && !['anchor', 'sideUnits'].includes(r.fxTarget)) out.push(`${key}.fxTarget is unknown`);
   }
   return out;

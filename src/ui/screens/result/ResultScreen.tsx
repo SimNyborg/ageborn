@@ -391,7 +391,7 @@ function Reward(p: { r: RewardStep; animate: boolean }) {
   }
 }
 
-const CONFETTI_COLORS = ['#ffcf3a', '#3b8cff', '#3cc46b', '#ef5a4a', '#a855f7', '#22b8cf'];
+const CONFETTI_COLORS = ['#ffcf3a', '#3b8cff', '#3cc46b', '#ef5a4a', '#b066d9', '#22b8cf'];
 
 /** A short burst of confetti for a victory (off under reduce motion via the theme). */
 function Confetti() {

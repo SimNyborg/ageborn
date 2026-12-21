@@ -5,18 +5,29 @@
  * clips, feel and sound; `sim/stats.ts` reduces them to `MatchStats` (DESIGN B3 Match stats).
  * Views must never need anything beyond events and read-only state to animate (DESIGN B5: the sim owns timing).
  */
-import type { AbilityDef, PowerSlot, StatusKind } from './content';
+import type { AbilityDef, FormationKind, PowerSlot, StatusKind } from './content';
 import type { Command, StanceMode } from './commands';
 import type { AgeId, CardId, DmgType, EmoteId, Side, VisualId } from './ids';
+import type { TestudoPhase } from './sim';
 
 /** What dealt the killing blow; decides bounty rules (DESIGN A2.3, A2.4). */
 export type KillerKind = 'unit' | 'turret' | 'power' | 'lastStand' | 'ability' | 'decay';
 
+/**
+ * What stopped a shot (DESIGN A18.17.4): a Cover troop's own shield, the Shield Wall, a kneeling Firing
+ * Line front, or the Legion's closed shell.
+ */
+export type GlanceKind = 'cover' | 'shieldWall' | 'kneel' | 'testudo';
+
 type EventBody =
   /** `from`: the camp that sent a levy (A16.14.3). */
   | { e: 'unitSpawned'; id: number; side: Side; card: CardId; x: number; summoned: boolean; level: number; from?: number; summoner?: number }
-  /** The view time-scales the attack clip so `impactAt` lands after `windupTicks` (DESIGN B5). */
-  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number }
+  /**
+   * The view time-scales the attack clip so `impactAt` lands after `windupTicks` (DESIGN B5). Signatures
+   * (A18.17.3): `charge` marks a Momentum charge hit (the heavy impact), `shove` a shove swing (the heavier
+   * attack variant); both are absent otherwise.
+   */
+  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true }
   | { e: 'projectileFired'; pid: number; from: number; targetId: number; toX: number; travelTicks: number; visualId: VisualId }
   | {
       e: 'hit';
@@ -113,6 +124,22 @@ type EventBody =
   | { e: 'escalated'; step: number }
   | { e: 'crumbled'; side: Side; amount: number }
   | { e: 'emote'; side: Side; emote: EmoteId }
+  /**
+   * Signatures and formations (DESIGN A18.17; tells for the view, the AI and stats).
+   * `charged`: a Momentum troop's run-up filled and it charges (`on` true), or its charge ended (`on` false:
+   * the charge hit landed or the run-up emptied).
+   * `formed` / `unformed`: a link formation (or a testudo group) formed or broke up; `ids` its members, front first.
+   * `glanced`: a shield stopped part of a shot (`by` the covering troop's id, `id` the covered target).
+   * `raidPast`: a raider ran past an enemy shooter or support (`pastId`), once per pass.
+   * `plundered`: a raider's hit on the base moved `gold` (whole) from side `from` to the raider's side.
+   * `testudo`: a legionary's shell changed phase (item 45).
+   */
+  | { e: 'charged'; id: number; on: boolean }
+  | { e: 'formed' | 'unformed'; side: Side; kind: FormationKind; ids: number[] }
+  | { e: 'glanced'; id: number; by: number; sourceId: number; kind: GlanceKind; x: number }
+  | { e: 'raidPast'; id: number; pastId: number; x: number }
+  | { e: 'plundered'; id: number; from: Side; gold: number }
+  | { e: 'testudo'; id: number; phase: TestudoPhase }
   /** `slot` is set for rejected `power` commands (A2.9.7 deny reasons). */
   | { e: 'commandRejected'; side: Side; t: Command['t']; reason: string; slot?: PowerSlot }
   | { e: 'matchEnded'; result: MatchOutcome };

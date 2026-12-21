@@ -23,6 +23,8 @@ Animation (cartoon kit v2):
           hacks down over the rim (arc smear); impact on the chop, blade past the rim
   hit     armoured: ducks behind the shield, the pilos clanks down
   die     D2 topple backwards, the shield falls flat on top of him, the pilos pops off
+  shield_lock  (items 51/52, extras sheet) THE WALL PLANTED: a dip, the slam with a squash and dust, then a held
+          crouch behind the thureos, eyes over the rim, the kopis cocked high (Cover and the Shield Wall)
 """
 import math
 
@@ -435,6 +437,49 @@ def _die(k):
     return pose
 
 
+# -- items 51/52 pose: shield_lock (Cover's tell and the Shield Wall's; the extras sheet, pipeline.POSE_CLIPS) ------
+# The thureos raised and planted. From the guard he dips (the anticipation: the knees give, the shield drawn up to
+# the chest, the far foot stepping back and the near one lifting), drives the shield forward and down onto the planted
+# near foot with a 0.9 / 1.1 squash (dust at its foot, three impact lines), rebounds a touch, then holds: crouched
+# behind the wall of the shield with his shoulder in it, the near leg forward, the far leg back on the ball of its
+# foot, the pilos and his eyes over the rim and the kopis cocked high behind, ready to hack over it. Steps 0-2 are the
+# 260 ms lock, played once; steps 3-6 the 800 ms held loop (`loopFrom` 3: he leans in, the shield nudges forward, he
+# settles back; the plume a frame late). The feet are planted by IK on fixed marks from the slam on.
+LOCK_MS = [80, 90, 90]
+HOLD_MS = [220, 180, 220, 180]
+#            x     z     q     torso head  shield (a, f, w)  kopis (a, f, w world)  near foot (x, lift, ang)  far foot
+LOCK = [(-0.5, -3.0, -0.04, 2, -2, (-38, -4, 92), (20, 70, 100), (4.0, 2.5, 10.0), (-6.0, 0.0, -10.0)),   # dip
+        (2.5, -6.5, -0.10, -12, 8, (-62, -52, 96), (70, 112, 138), (9.0, 0.0, 0.0), (-8.0, 0.0, -20.0)),  # SLAM
+        (2.0, -5.0, 0.03, -12, 8, (-58, -48, 97), (78, 118, 142), (9.0, 0.0, 0.0), (-8.0, 0.0, -20.0))]   # rebound
+HOLD = (2.0, -5.6, 0.0, -12, 8, (-58, -48, 96), (80, 120, 144), (9.0, 0.0, 0.0), (-8.0, 0.0, -20.0))
+
+
+def _lock_pose(f):
+    if f < 3:
+        x, z, q, t, h, (ha, hf, hw), (ka, kf, kw), nr, fl = LOCK[f]
+        br = 0.0
+    else:
+        br = [0.0, 0.5, 1.0][f - 3]
+        x, z, q, t, h, (ha, hf, hw), (ka, kf, kw), nr, fl = HOLD
+        x, z, t, h = x + 0.6 * br, z - 0.4 * br, t - 2.0 * br, h + 1.5 * br
+        ha, hf, kw = ha + 1.5 * br, hf + 1.5 * br, kw - 3.0 * br
+    pose = merge(blade(ka - t, kf - t, kw - t), shield(ha, hf, hw), {
+        "torso": {"r": t}, "head": {"r": h}, "pupils": {"x": 0.5},
+    }, M.body_about((0, 0, 22), x=x, z=z, q=q))
+    pose = _feet(pose, nr[0], fl[0], lr=nr[1], ll=fl[1], ar=nr[2], al=fl[2])
+    if f == 1:
+        return merge(pose, F.expr("yell"), {"brow": {"z": -1.2}})
+    return merge(pose, F.expr("grit"), {"brow": {"z": -1.0 if f == 0 else -0.9}})
+
+
+def _shield_lock():
+    ov = {1: [{"kind": "dust", "ground": (15.0, 0.0), "size_lu": 6.0, "puffs": 3, "seed": 62, "spread": 0.9},
+              {"kind": "burst", "joint": "hand_r", "point": (SHIELD_FACE[0] + 12.0, SHIELD_FACE[1], SHIELD_FACE[2]),
+               "r0_lu": 4.0, "r1_lu": 8.5, "n": 3, "a0": -30.0, "arc": 60.0}]}
+    return M.clip("shield_lock", [_lock_pose(f) for f in range(6)], LOCK_MS + HOLD_MS, loop=True,
+                  sequence=[0, 1, 2, 3, 4, 5, 4], overlays=ov, extra={"loopFrom": 3})
+
+
 def clips():
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
@@ -445,5 +490,6 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
+        _shield_lock(),
     ]
     return M.check_variants(M.check_contract(cl))

@@ -16,7 +16,8 @@ Ageborn is a browser-first, one-lane tug-of-war battler (inspired by the classic
 | Current status, what is done, what is next | `docs/PROGRESS.md` (update it at the end of every session) |
 | Design decisions made while building (append only, per WP) | `docs/decisions.md` |
 | Change requests to another work package's files | `docs/requests/<wp>-<topic>.md` |
-| Background research (genre, players, meta, feel, tech, portals) | `docs/research/` |
+| Background research (genre, players, meta, feel, tech, portals, AI tells) | `docs/research/` |
+| Voice, wording and naming rules for every string | `docs/copy-guide.md` |
 | Earlier proposals and critiques behind the design | `docs/design-history/` |
 | Saved orchestration workflows | `.claude/workflows/` |
 
@@ -30,6 +31,7 @@ Ageborn is a browser-first, one-lane tug-of-war battler (inspired by the classic
 - **Art is swappable.** Everything visual goes through the `ArtProvider` interface and the visual manifest (DESIGN B5). The simulation owns all timing, so replacing art can never change balance. Never hard-code visuals in sim or UI logic.
 - **Beautiful and well animated.** The owner cares a great deal that the game looks good and moves well. Visual and animation quality is a top priority for every visual package (visuals, render/feel, HUD, UI screens, capsule show), not a later polish item. Aim for the look of a polished commercial mobile game within the A11 style: consistent shapes and palette, cel shading and highlights, lively idle/walk/attack/hit/death motion with anticipation, squash and stretch and follow-through, smooth easing on every UI transition, layered backdrops with depth and ambient motion, and effects that follow A12. Check your work with Playwright screenshots and improve what looks flat, stiff or placeholder-like before you report done.
 - **Intuitive UI and satisfying motion.** The owner requires an interface that is clear, intuitive and user-friendly, built on established UI principles (visual hierarchy, one obvious primary action per screen, immediate feedback on every tap, recognition over recall, consistency, large touch targets, readable text and contrast, progressive disclosure), and animations that feel satisfying across the whole game (anticipation, impact, follow-through, easing, sound). Follow `docs/ui-principles-short.md` and `docs/ui-plan.md` once they exist, and review every UI change with Playwright screenshots on phone landscape (844x390) and desktop (1280x720) before reporting done.
+- **No AI tells** (owner queue item 55; `docs/research/ai-tells.md`, audit `docs/design-history/item55-ai-tells-audit.md`). Ageborn must look, read, sound and play like a game made by a team with taste. Every asset, name, string, sound and system needs a reason that belongs to Ageborn: if it would fit ten other games unchanged, redo it. Nothing ships before it has been seen at game scale next to its neighbours. Placeholders and generator residue are tagged and blocked from a release. Copy follows `docs/copy-guide.md`. Every review runs the "AI tells" pass (`ai-tells.md` Part 8). Disclosure stays honest: this is about taste, never about hiding how the game is made.
 - **Content is data.** Units, turrets, powers, skins, economy and capsule tables live in `src/content`. Balance changes touch numbers, not rules.
 - **Layering** is enforced by lint and an import-graph test (DESIGN B2). Respect it.
 - **Strings** go through i18n (`src/i18n`); no hard-coded UI text. English now, Danish in v1.1.

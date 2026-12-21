@@ -1,0 +1,322 @@
+{
+ "bases_future_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_midnight_neon_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "future": "baseSkin.midnight_neon"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.midnight_neon"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_crystal_spire_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "future": "baseSkin.crystal_spire"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.crystal_spire"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_bio_dome_arcology_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "future": "baseSkin.bio_dome_arcology"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.bio_dome_arcology"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_future_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_midnight_neon_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "future": "baseSkin.midnight_neon"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.midnight_neon"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_crystal_spire_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "future": "baseSkin.crystal_spire"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.crystal_spire"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_bio_dome_arcology_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "future",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "future": "baseSkin.bio_dome_arcology"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.bio_dome_arcology"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_cosmic_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_nebula_ark_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "cosmic": "baseSkin.nebula_ark"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.nebula_ark"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_asteroid_citadel_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "cosmic": "baseSkin.asteroid_citadel"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.asteroid_citadel"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_solar_sail_ark_phone": {
+  "vp": "phone",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "cosmic": "baseSkin.solar_sail_ark"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.solar_sail_ark"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "bases_cosmic_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_nebula_ark_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "cosmic": "baseSkin.nebula_ark"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.nebula_ark"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_asteroid_citadel_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "cosmic": "baseSkin.asteroid_citadel"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.asteroid_citadel"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ },
+ "skin_solar_sail_ark_desktop": {
+  "vp": "desktop",
+  "screen": "bases",
+  "age": "cosmic",
+  "reduceMotion": true,
+  "settleMs": 3000,
+  "baseSkins": {
+   "cosmic": "baseSkin.solar_sail_ark"
+  },
+  "own": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner",
+   "baseSkin.solar_sail_ark"
+  ],
+  "decorations": [
+   "decoration.fire_bowl",
+   "decoration.stone_idol",
+   "decoration.hide_banner"
+  ]
+ }
+}

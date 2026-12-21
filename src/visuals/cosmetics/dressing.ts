@@ -23,6 +23,11 @@
  * asks for: plants sway, fire and lamps flicker their light (and fire sends up a few embers, half on Lite),
  * the plasma brazier pulses, crystals and the star glint.
  *
+ * The world HD tier (`../worldHd.ts`, `props.hd`): outside Lite a prop asks for its HD sheet with the dressing's first
+ * frame and, once that is in, its body and loop take the HD frames (at once while nothing of it has been drawn, else
+ * the 1x frames fade out over them, `PROP_FADE_MS`). A dressing at Lite (a battle that starts at Lite, a drop to it)
+ * asks for none; a prop already in HD keeps it (its sheet stays in the world atlas's prop cache, a few hundred KB).
+ *
  * Base skin models (PLAN 2c): while the base view shows a skin's model (its duck-typed `skinModel()`;
  * the equipped skin's, or Crystal Spire's, the troop-system skin that wins over it), the old restyle is off (the view takes no tint on a model, and the field of particles over the whole
  * base stops); the model's own ambient particles start from its spots instead (`ambientSpots()`,
@@ -327,6 +332,11 @@ export interface DecorationProps {
   has(id: string): boolean;
   get(id: string): WorldSheet | undefined;
   ensure(id: string): Promise<WorldSheet | null>;
+  /**
+   * The props' HD sheets (the world HD tier, where it is on; else absent): asked for only outside Lite, from the
+   * dressing's first frame, and drawn over the 1x prop once in.
+   */
+  hd?: { get(id: string): WorldSheet | undefined; ensure(id: string): Promise<WorldSheet | null> } | null;
 }
 
 /** How long the SVG bake cross-fades into its arriving prop (ms). */
@@ -336,6 +346,12 @@ export const PROP_FADE_MS = 280;
 interface PropModel {
   root: Container;
   meta: WorldMeta;
+  /** The sheet the prop draws (its 1x sheet, or its HD sheet once in), and its body sprites (team twin, body). */
+  sheet: WorldSheet;
+  body: Sprite | null;
+  bodyTeam: Sprite | null;
+  /** The world HD tier's cross-fade: the 1x frames fading out over the HD ones (ms into it), and their sprites. */
+  hdFade: { t: number; ghosts: Sprite[]; loopGhost: { body: Sprite; team: Sprite | null; frames: readonly Texture[]; teamFrames: readonly Texture[] | null } | null } | null;
   loop: { team: Sprite | null; body: Sprite; frames: readonly Texture[]; teamFrames: readonly Texture[] | null; durations: number[]; total: number } | null;
   /** Glint sparks (the crystal flower, the star): their resting scale and when each flashes next (ms of the dressing's clock). */
   glints: { g: Sprite; k: number; next: number; t: number }[];
@@ -361,6 +377,8 @@ interface Prop {
   glowScale: number;
   phase: number;
   x: number;
+  /** The world HD tier: its HD sheet asked for (once, outside Lite). */
+  hdAsked: boolean;
 }
 
 interface Ember {
@@ -629,7 +647,7 @@ export class BaseDressing implements BaseDressingView {
       const x = ax * this.facing;
       root.position.set(x, 0);
       this.root.addChild(root);
-      const prop: Prop = { root, id: k.id, art, svg: null, model: null, fade: -1, glow: null, glowScale: 1, phase: this.rng.next() * 6.28, x };
+      const prop: Prop = { root, id: k.id, art, svg: null, model: null, fade: -1, glow: null, glowScale: 1, phase: this.rng.next() * 6.28, x, hdAsked: false };
       this.props.push(prop);
       const props = this.o.props;
       const sheet = props?.has(k.id) ? props.get(k.id) : undefined;
@@ -758,9 +776,9 @@ export class BaseDressing implements BaseDressingView {
       art.addChild(s);
       return s;
     };
-    const bodyTeam = sheet.animations['body_team']?.[0];
-    if (bodyTeam && bodyTeam.width > 1) sprite(bodyTeam, true);
-    sprite(sheet.animations['body']?.[0], false);
+    const teamTex = sheet.animations['body_team']?.[0];
+    const bodyTeam = teamTex && teamTex.width > 1 ? sprite(teamTex, true) : null;
+    const body = sprite(sheet.animations['body']?.[0], false);
     let loop: PropModel['loop'] = null;
     const frames = sheet.animations['loop'];
     if (frames && frames.length > 0) {
@@ -806,7 +824,7 @@ export class BaseDressing implements BaseDressingView {
         embers.push({ g, x: 0, y: 0, vx: 0, vy: 0, life: -1, max: 1 });
       }
     }
-    p.model = { root, meta, loop, glints, ember, embers, live: 0, emberAt: this.clock + this.rng.next() * 600 };
+    p.model = { root, meta, sheet, body, bodyTeam, hdFade: null, loop, glints, ember, embers, live: 0, emberAt: this.clock + this.rng.next() * 600 };
     if (fade && p.svg) {
       p.fade = 0;
       root.alpha = 0;
@@ -915,9 +933,97 @@ export class BaseDressing implements BaseDressingView {
       const on = !this.reduce && !this.lite && this.collapseT < 0;
       this.glintCloth.sweep(on ? glintOffset(this.clock + this.o.side * (GLINT_LOOP_MS / 2)) : null, t, amp);
     }
-    for (const p of this.props) this.updateProp(p, dt, t);
+    const first = this.frames === 0;
+    this.frames++;
+    for (const p of this.props) {
+      if (!this.lite) this.askHd(p, first);
+      this.updateProp(p, dt, t);
+    }
     this.updateMotes(dt);
     if (this.collapseT >= 0) this.updateCollapse(dt);
+  }
+
+  /** Frames this dressing has run (`update`): the world HD tier swaps a prop at once before its first one. */
+  private frames = 0;
+
+  /**
+   * The world HD tier, outside Lite: asks once for the prop's HD sheet (`props.hd`), and draws it once it is in (at once
+   * on the dressing's first frame, else with the 1x frames fading out over the HD ones).
+   */
+  private askHd(p: Prop, first: boolean): void {
+    const hd = this.o.props?.hd;
+    const m = p.model;
+    if (!hd || !m || m.hdFade || p.fade >= 0) return;
+    const ready = hd.get(p.id);
+    if (ready) {
+      if (ready !== m.sheet) this.takeHd(p, ready, !first);
+      return;
+    }
+    if (p.hdAsked) return;
+    p.hdAsked = true;
+    hd.ensure(p.id).then(
+      () => undefined,
+      () => undefined,
+    );
+  }
+
+  /** The prop draws `sheet` (its HD sheet) from now on; `fade`: its 1x frames fade out over the new ones. */
+  private takeHd(p: Prop, sheet: WorldSheet, fade: boolean): void {
+    const m = p.model;
+    if (!m) return;
+    const ghosts: Sprite[] = [];
+    const ghostOf = (s: Sprite | null): Sprite | null => {
+      if (!s || !fade || !s.parent) return null;
+      const g = new Sprite(s.texture);
+      g.anchor.copyFrom(s.anchor);
+      g.position.copyFrom(s.position);
+      g.scale.copyFrom(s.scale);
+      g.tint = s.tint;
+      s.parent.addChildAt(g, s.parent.getChildIndex(s) + 1);
+      return g;
+    };
+    for (const s of [m.bodyTeam, m.body]) {
+      const g = ghostOf(s);
+      if (g) ghosts.push(g);
+    }
+    const l = m.loop;
+    let loopGhost: NonNullable<PropModel['hdFade']>['loopGhost'] = null;
+    if (l && fade) {
+      const team = ghostOf(l.team);
+      const body = ghostOf(l.body)!;
+      loopGhost = { body, team, frames: l.frames, teamFrames: l.teamFrames };
+    }
+    setFrame(m.body!, sheet.animations['body']?.[0]);
+    if (m.bodyTeam) setFrame(m.bodyTeam, sheet.animations['body_team']?.[0]);
+    if (l) {
+      l.frames = sheet.animations['loop'] ?? l.frames;
+      if (l.teamFrames) l.teamFrames = sheet.animations['loop_team'] ?? l.teamFrames;
+    }
+    m.sheet = sheet;
+    m.hdFade = fade ? { t: 0, ghosts, loopGhost } : null;
+  }
+
+  /** The world HD tier's cross-fade of one prop (its 1x frames over the HD ones), and its end. */
+  private stepHdFade(m: PropModel, dt: number, loopIndex: number): void {
+    const f = m.hdFade;
+    if (!f) return;
+    f.t += dt;
+    const u = Math.min(1, f.t / PROP_FADE_MS);
+    const a = 1 - u * u * (3 - 2 * u);
+    for (const g of f.ghosts) g.alpha = a;
+    if (f.loopGhost) {
+      setFrame(f.loopGhost.body, f.loopGhost.frames[loopIndex]);
+      f.loopGhost.body.alpha = a;
+      if (f.loopGhost.team && f.loopGhost.teamFrames) {
+        setFrame(f.loopGhost.team, f.loopGhost.teamFrames[loopIndex]);
+        f.loopGhost.team.alpha = a;
+      }
+    }
+    if (u < 1) return;
+    for (const g of f.ghosts) g.destroy();
+    f.loopGhost?.body.destroy();
+    f.loopGhost?.team?.destroy();
+    m.hdFade = null;
   }
 
   /** One decoration: its cross-fade, the loop frame, its light, sway, glints and embers (see the module note). */
@@ -939,11 +1045,14 @@ export class BaseDressing implements BaseDressingView {
     // plants sway from their foot (a banner's prop sways in its cloth loop instead)
     if (motion === 'sway') p.root.skew.x = this.reduce ? 0 : Math.sin(t * 1.7 + p.phase) * 0.045;
     const l = m?.loop;
+    let loopIndex = 0;
     if (l) {
       const i = this.reduce || l.total <= 0 ? 0 : loopStep(l.durations, l.total, this.clock + p.phase * 997);
+      loopIndex = i;
       setFrame(l.body, l.frames[i]);
       if (l.team && l.teamFrames) setFrame(l.team, l.teamFrames[i]);
     }
+    if (m) this.stepHdFade(m, dt, loopIndex);
     if (p.glow) {
       if (motion === 'pulse') {
         // the plasma brazier: a slow swell of light (a still glow under Reduce motion)

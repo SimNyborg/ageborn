@@ -1,0 +1,246 @@
+# Track SIG-CONTENT report: drop 1's content behind its release switch (queue items 51 and 52)
+
+Worktree `S/wt-sig-content`, branch `sig-content` (from `main-ipy06f` abbe8b5). Brief: `docs/signatures/content-1.md`.
+
+## Status (kept current; newest first)
+
+- 2026-12-08 ~21:45 UTC: **C5 done**: `generated/counters.sig1.json` (12,880 pairs in 136 s through
+  `S/bin/quiet.sh`), registered for `contentFor({ signatures: 1 })`; input hash `sig1-2a90d572`. The raider hold-back is
+  now a true one-line change (`HELD_BACK` in `drop1.ts`). All CONTENT tasks of job 1 are done; next: regenerate the
+  drop-1 matrix after each SIM milestone (M1, M2, M3) and tuning pass, and answer the other tracks' key requests.
+- 2026-12-08 ~21:40 UTC: **C3 and C4 done**: the drop-1 rows (60 cards, the Legion, the War Hound), the formation
+  table, the meta patches and the strings. `contentFor({ signatures: 1 })` validates (hash `bf98ade1`); the live
+  hash stays `7261ed9b`. Next: C5, the drop-1 counter matrix (waits for the quiet lock; before SIM's kinds land it
+  shows today's behaviour for the changed mechanics, see C5 below).
+- 2026-12-08 ~21:20 UTC: **C2 done** (da46a4c): the schema and the semantic checks.
+- 2026-12-08 ~21:15 UTC: **C1 done** (4697ad7): the switch (`contentFor`), the empty drop-1 overlay, the live-hash
+  tests.
+
+## Milestones
+
+| # | Item | State | Commit |
+|---|---|---|---|
+| C1 | `contentFor({ signatures })`, `LIVE_SIGNATURE_DROP` 0, the overlay type and `applySignatures`, tests | done | 4697ad7 |
+| C2 | Schema for the new fields and the semantic checks; `stripPresentation` drops `signature` and `aim` | done | da46a4c |
+| C3 | The drop-1 rows (60 cards, the Legion, the War Hound), `formation.links`, the meta patches | done | b4a75eb |
+| C4 | The strings in `src/i18n/content.en.json` | done | b4a75eb |
+| C5 | `tools/counters.ts --signatures 1` and `generated/counters.sig1.json` | done | see git log |
+
+## How to use the switch (for GATES, AI, UI and VIEW)
+
+- `import { contentFor } from '@/content'`. `contentFor({ signatures: 0 })` is the live `content` (the same
+  object). `contentFor({ signatures: 1 })` is drop 1, compiled once on its first call and frozen. A drop that is not
+  defined throws.
+- `LIVE_SIGNATURE_DROP` (0 until the switch-on), `LATEST_SIGNATURE_DROP` (1) and `SIGNATURE_DROP_IDS` from `@/content`.
+- `applySignatures(raw, meta, drop)`: the patched raw and meta tables (copies; drop 0 returns the inputs), for tools
+  that compile their own content. `counterFileFor(drop)`: the drop's counter file (`generated/counters.sig<drop>.json`
+  once C5 writes it, else the live one).
+- `albumFor(drop)` / `albumNoFor(drop)` (`src/content/album.ts`): the Legion is No. 321. `ALBUM` / `ALBUM_NO` stay live.
+- `ageFlavourKeyFor(age, drop)`: the drop's lore line (drop 1: `age.bronze.sig.flavour`).
+- Keys (`@/content`): `kwNameKey(family)`, `kwRuleKey(family)`, `formationNameKey(kind)`, `formationRuleKey(kind)`,
+  `FORMATIONS_OF_ROLE`, `formationsIn(content)` (the formations a content switches on: drop 1 has `testudo`,
+  `shieldWall`, `phalanx`, `wedge`, `pack`), `formationsOfRole(content, role)` (for the "Forms: ..." chip), and
+  `signatureStringKeys(content, drop)`.
+- **Strings (UI):** `card.<id>.strong` and `card.<id>.weak` are plain sentences **without** a "Strong:" / "Weak:" label;
+  the screens add the label (from `ui.en.json`), so it can be styled and translated. `card.<id>.sig.desc` is the new card
+  text of the 28 cards whose text changes (the card's `descKey` points at it in drop 1). Keyword names are at most
+  12 characters (chip width).
+- **The Legion is `released: false`** (until its model, clips and sounds ship): it is in `contentFor(1).units` but not
+  in `order.units`; Kettle's and Rook's War Plans name it, and the release gate refills their slot as for every held
+  card (Javelineer, War Chariot). Tools that need it in a plan (GATES' `mono_legion`, `legion_screen`, `value.legion`)
+  build their plans themselves; `released` is presentation and outside the hash.
+- Bundle note for UI: gate the `?dev=1&sig=1` path on `import.meta.env.DEV` so production tree-shakes `contentFor`, the
+  drop overlays and the drop's counter file.
+
+## The overlay (`src/content/raw/signatures/`)
+
+- `index.ts`: `LIVE_SIGNATURE_DROP`, the types (`SignatureOverlay`, `UnitPatch`, `AttackPatch`, `DeepPatch`,
+  `MetaPatch`, `PlanSwap`), `SIGNATURE_DROPS`, `applySignatures`, `patchUnit`, `overlaysUpTo`.
+- A unit patch is a shallow merge over the live row (an array field replaces the whole array; a field set to
+  `undefined` is removed), then `attackPatches` merge into single attacks by index: a patch names only what the drop
+  changes; every other number stays today's (a test proves it for every patched row).
+- Economy patches deep-merge (`{ formation: { links } }` keeps the ranks' fields). Meta patches: `rosterShape` (ages
+  replaced whole), `cardArena` (added), `planSwaps`.
+- `drop1.ts`: the rows below, `links`, the meta patches, the album entry and the lore line. **The raider hold-back**
+  (A18.17.12) is one line: add the raider's id to `HELD_BACK` (order: Torch Runner, Thracian Raider, Brigand). Its
+  patch then loses the `raider` ability and its new text, so it keeps today's row and text under its Raider chip (the
+  schema accepts a Raider family on a runner with extra base damage); its `card.<id>.sig.desc` string then goes unused
+  and the content strings test names it for deletion. A test proves each of the three holds back cleanly.
+- `keys.ts`: the key helpers above.
+
+## Every card's patch (drop 1)
+
+Family = the keyword chip; Changes = the patch over today's row ("kept" = the row unchanged but for the signature);
+Text = `sig.desc` where the card text changes; Counters = `signature.counters` (gate G2).
+
+**Stone**
+
+| Card (id) | Family | Changes | Role | Text | Counters |
+|---|---|---|---|---|---|
+| bonker | shove | attack 0: shove {"every":3,"knockback":20} | shove | sig.desc | tuskback, woolly_rhino, pebbler |
+| pebbler | ricochet | kept |  | kept | hide_shield, atlatl_thrower, sabertooth |
+| tuskback | momentum | abilities → firstHitBonus {"multBp":20000,"knockback":30,"idleResetMs":2000,"runUpLu":120,"chargeSpeedBp":5000} | charger | sig.desc | spear_hunter, bolas_thrower, hunting_wolves |
+| spear_hunter | reach | kept | reach | kept | bonker, hunting_wolves, pebbler |
+| drum_shaman | aura | kept |  | kept | sabertooth, atlatl_thrower, rockfall_shaman |
+| sabertooth | leap | kept | beast | kept | cave_bear, woolly_rhino, bonker |
+| mammoth_matriarch | riders | kept |  | kept | spear_hunter, boulder_hurler, tuskback |
+| hunting_wolves | squad | kept | beast | sig.desc | pebbler, woolly_rhino, elk_chieftain |
+| hide_shield | cover | abilities → cover {"behindLu":60,"bp":2500,"stops":["blunt","pierce","slash"]} | cover | sig.desc | atlatl_thrower, rockfall_shaman, boulder_hurler, tuskback |
+| torch_runner | raider | abilities → raider {} |  | sig.desc | bonker, hide_shield, bolas_thrower |
+| bolas_thrower | snag | attack 0: onHit [{"kind":"slow","magnitudeBp":3500,"durationMs":2000}] |  | sig.desc | hide_shield, atlatl_thrower, sabertooth |
+| woolly_rhino | hardened | abilities → hardened {"perHit":5}; attack 0: cleave removed |  | sig.desc | boulder_hurler, spear_hunter, atlatl_thrower |
+| atlatl_thrower | longRange | kept |  | kept | sabertooth, mammoth_matriarch |
+| boulder_hurler | shatter | attack 0: shatter true |  | sig.desc | bonker, hunting_wolves, sabertooth |
+| herbalist | heal | kept |  | kept | sabertooth, atlatl_thrower, rockfall_shaman |
+| pelt_rager | frenzy | kept |  | kept | atlatl_thrower, tuskback, cave_bear |
+| beast_caller | summon | kept |  | sig.desc | pebbler, sabertooth, atlatl_thrower |
+| cave_bear | daze | kept |  | kept | spear_hunter, boulder_hurler, pebbler |
+| rockfall_shaman | callIn | kept |  | kept | sabertooth, atlatl_thrower |
+| elk_chieftain | warCry | abilities → periodicShieldAura {"everyMs":12000,"radius":200,"maxTargets":8,"shield":0,"durationMs":4000,"statuses":[{"kind":"speedBuff","magnitudeBp":2000,"durationMs":4000},{"kind":"damageBuff","magnitudeBp":1500,"durationMs":4000}]} |  | sig.desc | spear_hunter, boulder_hurler |
+| cave_pup | - | kept | beast | kept |  |
+
+**Bronze**
+
+| Card (id) | Family | Changes | Role | Text | Counters |
+|---|---|---|---|---|---|
+| hoplite | shove | abilities → [] (none); attack 0: shove {"every":3,"knockback":20} | shove | sig.desc | war_chariot, war_elephant, javelineer |
+| javelineer | pierce | kept |  | kept | shield_bearer, cretan_archer, amazon_rider |
+| war_chariot | momentum | abilities → firstHitBonus {"multBp":20000,"knockback":30,"idleResetMs":2000,"runUpLu":120,"chargeSpeedBp":5000} | charger | sig.desc | phalangite, tragic_chorus, rhodian_slingers |
+| phalangite | reach | kept | reach | kept | hoplite, shield_bearer, rhodian_slingers |
+| standard_bearer | aura | kept |  | kept | amazon_rider, cretan_archer, scorpion |
+| scorpion | siegeRange | attack 0: range 560, minRange 150, intervalMs 5000, vsBaseDamage 16, coverPass true |  | sig.desc | amazon_rider, cretan_archer |
+| bronze_colossus | deathBlast | kept |  | kept | belly_bowman, phalangite |
+| shield_bearer | cover | abilities → cover {"behindLu":60,"bp":2500,"stops":["blunt","pierce","slash"]} | cover | sig.desc | cretan_archer, scorpion, bronze_colossus |
+| thracian_raider | raider | abilities → raider {} |  | sig.desc | hoplite, shield_bearer, tragic_chorus |
+| rhodian_slingers | squad | kept |  | kept | discus_thrower, cretan_archer, hydra |
+| discus_thrower | ricochet | kept |  | kept | shield_bearer, cretan_archer, amazon_rider |
+| war_elephant | hardened | abilities → hardened {"perHit":6}; attack 0: cleave removed |  | sig.desc | belly_bowman, phalangite, scorpion |
+| cretan_archer | longRange | kept |  | kept | amazon_rider, scorpion |
+| belly_bowman | aimedShot | attack 0: windupPct 70, aim true, intervalMs 2800, damage 93 |  | sig.desc | hoplite, shield_bearer, rhodian_slingers |
+| aulos_piper | warCry | abilities → periodicShieldAura {"everyMs":10000,"radius":180,"maxTargets":8,"shield":0,"durationMs":4000,"statuses":[{"kind":"speedBuff","magnitudeBp":3000,"durationMs":4000}]} + followSupport {"behindFront":60,"soloMaxP":200} |  | sig.desc | amazon_rider, cretan_archer |
+| tragic_chorus | dread | kept |  | kept | amazon_rider, cretan_archer, scorpion |
+| wooden_horse | siege | kept |  | kept | phalangite, belly_bowman, hoplite |
+| amazon_rider | leap | kept |  | kept | minotaur, war_elephant, hoplite |
+| minotaur | frenzy | abilities → frenzy {"belowHpBp":5000,"damageBp":3000,"attackSpeedBp":2000} |  | sig.desc | belly_bowman, phalangite |
+| hydra | cleave | kept |  | kept | belly_bowman, phalangite |
+| legion | testudo | new row (A18.17.6): squad 4, HP 195, 21 / 1.0 s pierce, speed 65, testudo (7,000 bp, stops blunt/pierce/slash, splash ≤ 35, pace 5,000, link 40, open 50, 400 / 300 / 1,500 / 2,000 ms), released: false |  | legion.desc | scorpion, war_elephant, tragic_chorus |
+
+**Medieval**
+
+| Card (id) | Family | Changes | Role | Text | Counters |
+|---|---|---|---|---|---|
+| footman | cover | abilities → cover {"behindLu":60,"bp":2500,"stops":["blunt","pierce","slash"]} | cover | sig.desc | yeoman_archer, flailman, mangonel_cart, alchemist |
+| longbowman | snag | attack 0: onHit [{"kind":"slow","magnitudeBp":2000,"durationMs":1500}] |  | sig.desc | footman, yeoman_archer, kennel_master |
+| destrier_knight | momentum | abilities → firstHitBonus {"multBp":20000,"knockback":30,"idleResetMs":2000,"runUpLu":120,"chargeSpeedBp":5000} | charger | sig.desc | pikeman, longbowman, squire_pair |
+| pikeman | reach | kept | reach | kept | footman, squire_pair, flailman |
+| friar | heal | kept |  | kept | yeoman_archer, mangonel_cart, kennel_master |
+| battering_ram | siege | kept |  | kept | pikeman, warhammer_sergeant, footman |
+| ursa_paladin | daze | abilities → timeStop {"everyMs":15000,"radius":110,"freezeMs":1000,"legendaryFreezeMs":500,"frozen":false} |  | sig.desc | pikeman, warhammer_sergeant, kennel_master |
+| squire_pair | squad | kept |  | kept | greatsword_knight, mangonel_cart, lindworm |
+| flailman | shatter | attack 0: cleave removed, shatter true |  | sig.desc | destrier_knight, greatsword_knight, longbowman |
+| brigand | raider | abilities → raider {"plunderGold":3} |  | sig.desc | footman, longbowman |
+| crossbowman | aimedShot | attack 0: windupPct 70, aim true |  | sig.desc | footman, squire_pair, kennel_master |
+| greatsword_knight | cleave | kept |  | kept | pikeman, warhammer_sergeant, crossbowman |
+| yeoman_archer | longRange | kept |  | kept | mangonel_cart, kennel_master |
+| warhammer_sergeant | sunder | kept |  | kept | footman, squire_pair, flailman |
+| herald | warCry | kept |  | kept | yeoman_archer, mangonel_cart, kennel_master |
+| kennel_master | summon | kept |  | sig.desc | greatsword_knight, mangonel_cart, yeoman_archer |
+| mangonel_cart | siegeRange | attack 0: range 580, minRange 150, intervalMs 5000, vsBaseDamage 20 |  | sig.desc | yeoman_archer, kennel_master |
+| siege_belfry | riders | kept |  | kept | pikeman, warhammer_sergeant |
+| alchemist | callIn | kept |  | kept | yeoman_archer, kennel_master |
+| lindworm | cone | kept |  | kept | pikeman, warhammer_sergeant, crossbowman |
+| war_hound | leap | abilities → pounce {"searchRange":150,"cooldownMs":10000,"leapMs":500,"firstBiteBp":15000} | beast | kept | greatsword_knight |
+
+Plus: `economy.formation.links` = `linkLu` 48, Shield Wall { min 2, 100 lu, 3,500 bp }, Phalanx { 2,500 bp }, Wedge
+{ min 2, 5,000 bp, +20 lu }, Pack { min 3, 1,500 / 1,500 bp } (no Firing Line or Square until drop 2); Bronze's roster
+shape 8 / 6 / 5 / 2; `cardArena.legion` 4; Kettle's Amazon Rider and Rook's Discus Thrower swapped for the Legion; album
+No. 321; the Bronze lore line.
+
+## Numbers I chose where the design gives a range or leaves a gap
+
+| Where | Design | Chosen | Why |
+|---|---|---|---|
+| Scorpion, Mangonel interval | 5-6 s | 5,000 ms | keeps the most of today's 3.0 / 3.5 s; G1 tunes |
+| Scorpion, Mangonel damage | not given | today's (64, 82) | "starting stats are today's" (A18.17.1) |
+| Mangonel splash | 50-60 | 50 (today's) | today's value is in the range |
+| Base damage | "a quarter of its damage" | 16 and 20 | 64 / 4 and 82 / 4 rounded down |
+| Siege windup | not given | today's 50% | a 2.5 s windup at 5 s |
+| **Belly Bowman** | windup 70% and "about 2 s" of aim; aims run 1.4-2.8 s | interval 1.2 → 2.8 s, damage 40 → 93 | 70% of 1.2 s is 0.84 s, which breaks its card text and the family's range; 93 keeps today's damage per second. **Open question 1** |
+| Ursa Paladin roar radius | "the Cave Bear's daze as the model" | 110 lu, every 15 s, 1 s, Legendaries 0.5 s, not frozen | the Cave Bear's numbers |
+| War Cry `durationMs` (no shield) | not given | 4,000 (its boons' duration) | the field is required |
+| War Hound leap | search 150, cooldown 10 s, ×1.5 | leap 500 ms | the Sabertooth's leap time |
+| Momentum `idleResetMs` | unused | today's 2,000 | kept so the row stays valid |
+| Legion attack sound | `gladius_thrust` (A18.17.10) | `gladius_thrust` | AUDIO registers it; nothing live checks it until the switch |
+
+## Strings (C4)
+
+225 keys in `src/i18n/content.en.json`: `card.<id>.sig.desc` (28 cards), `card.<id>.strong` and `.weak` (62 cards:
+the 60, the Legion and the War Hound), `card.legion.name` and `.desc`, `kw.<family>.name` and `.rule` (the 30 families
+drop-1 cards use), `formation.<kind>.name` and `.rule` (Shield Wall, Phalanx, Wedge, Pack, Tortoise), and
+`age.bronze.sig.flavour`. Deviations from the roster's card text: "after a **clear** run" for "after a free run"
+(Pillar 4's copy test bans "free" in every string file); the Beast Caller's text merges the added sentence into today's
+("... always march and join a Pack with other beasts") and drops "pay no bounty" and "Stays behind the front line" so
+it fits the phone card detail (139 characters; the longest new text). The "Weak:" lines name the Kennel Master's hounds where the
+roster names War Hounds. No line names the Legion while it is held back.
+
+Tests check every key exists, numbers in the texts match the data (slows, Hardened, War Cry timings and boons, the roar,
+pierce count, minimum ranges, Plunder, the crossbow's ×1.25, Frenzy, summon timings, the aims of "about 2 s" and "about
+1.7 s", the Legion's 70%, half pace and ×4, shove "every third", the formations' minimum counts), each "Weak:" line names
+its counters by display name, and chip names fit 12 characters.
+
+## C5: the drop-1 counter matrix
+
+- `npx tsx tools/counters.ts --signatures 1` (or the env `AGEBORN_SIGNATURES=1`) duels every collectable unit of
+  `contentFor({ signatures: 1 })` (161, the Legion included) and writes `src/content/generated/counters.sig1.json`; its
+  input hash names the drop (`sig1-<hash>`). `--check` and `--report` work per drop too. Without `--signatures` the
+  tool is the live run, unchanged (`counters.json` still up to date, `53203c9e`).
+- Run 2026-12-08 21:37-21:39 UTC through `S/bin/quiet.sh SIG-CONTENT 10 "counters sig1 (CONTENT C5)"`: 12,880 pairs in
+  136 s. Log: `S/sig-content/counters-sig1.log`; the live-vs-drop table: `S/sig-content/matrixdiff.txt`.
+- `contentFor({ signatures: 1 })` compiles with it (`counterFileFor(1)`), so drop 1's `counters`, Strong vs / Weak vs
+  chips and the AI's counter scoring use it. Staleness is reported, not a test failure (unlike the live matrix): the
+  drop's matrix lags on purpose while the sim's drop-1 kinds land with `SIM_VERSION` unchanged.
+- Production builds tree-shake it (checked with `vite build`: no chunk holds `sig1-`), as long as only tests, tools
+  and `import.meta.env.DEV`-gated code call `contentFor`; a production path or a dev page that calls it would put the
+  500 KB matrix into the boot-loaded content chunk.
+- **What it shows before SIM's kinds land (M1-M3):** the sim ignores the new fields today, so only the stat changes
+  show. Average M against the card's own age, live → drop 1: Woolly Rhino 67.1 → 58.6 and War Elephant 65.9 → 57.2
+  (cleave gone, Hardened not yet live), Flailman 59.5 → 52.6 (cleave gone, Shatter not yet), Scorpion 38.2 → 30.4 and
+  Mangonel 40.7 → 34.0 (slower shots, minimum range 150; duels start 300 lu apart), Belly Bowman 70.7 → 65.2 (slower,
+  heavier shot), Elk Chieftain 47.0 → 45.1 (aura and first hit gone, War Cry boons not yet), Hide Shield 55.0 → 53.9
+  (resist gone, Cover not yet); Momentum, Shove, Raider, War Cry, Cover and the testudo do not act yet. The Legion
+  (58.7) fights as plain infantry. Regenerate after M1, M2 and M3.
+- G2 preview (GATES owns the gate): 56 named-counter pairs score below 60 in this matrix, many of them the scenario
+  cases duels cannot show (arcs against Cover, a raider against a blocker, siege range against a leap, the Kennel
+  Master's hounds). The list is in `S/sig-content/matrixdiff.txt`.
+
+## Tests
+
+- `src/content/test/signatures.test.ts` (C1): the switch is off; the live hash pinned (`7261ed9b`); the live content
+  compiles from the live tables themselves; `contentFor({ signatures: 0 }) === content`; every drop compiles once,
+  frozen; undefined drops throw; a synthetic overlay reaches the compiled content; frozen inputs are never mutated.
+- `src/content/test/signatures.schema.test.ts` (C2): the live content and every drop validate; every drop-1 shape is
+  accepted; each check catches its mistake; `signature` and `aim` never move a hash, a formation role does.
+- `src/content/test/signatures.drop1.test.ts` (C3, C4): the roster, the rows, the unchanged numbers, the roles and links,
+  the Legion and its meta patches, the raider hold-back, plain levies, the strings.
+- `src/content/test/signatures.counters.test.ts` (C5): drop 1's own file, its hash names the drop, it covers every
+  collectable drop-1 unit (the Legion included) and is a full antisymmetric matrix.
+- Green: `src/content` (21 files), `src/sim/test/golden.test.ts`, `tests/integrity` (strings, ids, copy review),
+  `src/meta`; both `tsc` projects; `eslint` on `src/content`.
+
+## Changes outside the brief's file list (tell the lead)
+
+- `src/content/test/strings.test.ts`: two lines, so the keys every defined drop references count as used (the test
+  asserted that `content.en.json` holds only live keys, which C4 cannot meet). No other track owns the file.
+- `docs/decisions.md`: my entry "Signatures drop 1 (CONTENT)", appended.
+
+## Open questions for the lead
+
+1. **The Belly Bowman's aim** (above): interval 2.8 s and damage 93 (follows A18.17.3's 1.4-2.8 s and its card text),
+   or keep 1.2 s (a 0.84 s aim) and change the text to "about 1 s"? I chose the first; it is one line in `drop1.ts`.
+2. **The War Hound's signature:** it is hidden, so it has no counter-matrix row. I gave it a Leap signature (Greatsword
+   Knight) because the roster names its strength and counter; GATES should skip hidden cards in G2/G3 and in the
+   "20 distinct signatures per age" check (Bronze has 21 with the Legion, Medieval 21 with the War Hound).
+3. **"Free run"** is now "clear run" in the strings (Pillar 4's copy test); A18.17.7's card texts could follow.
+4. **At the switch-on:** tests that compile `raw` directly and compare with `content.hash` (`compile.test.ts`,
+   `signatures.schema.test.ts`) assume the live drop is 0; with `LIVE_SIGNATURE_DROP` 1 they need the patched tables
+   (`applySignatures(raw, metaTables, 1)`). `signatures.test.ts` pins `LIVE_SIGNATURE_DROP` 0 on purpose.

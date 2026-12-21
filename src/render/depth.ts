@@ -74,6 +74,133 @@ export function depthZ(y: number, air: boolean, id: number): number {
   return (Math.round(y * 16) + 4096) * 1000 + (id % 1000);
 }
 
+// ------------------------------------------------------------------------------------------
+// Formations (DESIGN A18.17.5-6, items 51/52, drop 1): only drop-1 content forms them, so live staging is unchanged.
+
+/** Linked formation members stand this far apart in depth (lu): neighbouring rows, never the same one. */
+export const FORMATION_ROW_STEP_LU = 10;
+/** The range of the ground rows the staging uses (lu, `contact.ts`): a formation's rows stay inside it. */
+export const GROUND_ROW_MIN_LU = -30;
+export const GROUND_ROW_MAX_LU = 28;
+
+/**
+ * A linked formation in neighbouring depth rows (A18.17.5 "the staging keeps linked members in neighbouring depth
+ * rows"): `ids` front first, `rows` the staging's target rows (changed in place). The front member keeps its row; each
+ * member behind it stands one row further from the viewer, so the one ahead is drawn over it and the shields overlap
+ * like scales (one row nearer instead when the back has no room). A `pinned` member (a duel's shared row) keeps its
+ * row, and the members behind it step on from there. Members without a row (in a leap, not staged) are skipped.
+ */
+export function formationRows(rows: Map<number, number>, ids: readonly number[], pinned: (id: number) => boolean): void {
+  const n = ids.length;
+  if (n < 2) return;
+  const first = ids[0] as number;
+  let y = rows.get(first);
+  if (y === undefined) return;
+  const step = Math.min(FORMATION_ROW_STEP_LU, (GROUND_ROW_MAX_LU - GROUND_ROW_MIN_LU) / (n - 1));
+  const span = step * (n - 1);
+  let dir: 1 | -1 = -1;
+  if (y - span >= GROUND_ROW_MIN_LU) dir = -1;
+  else if (y + span <= GROUND_ROW_MAX_LU) dir = 1;
+  else if (!pinned(first)) {
+    // a long formation fits neither way from the front's row: the front moves to the nearer row that lets it fit
+    const up = GROUND_ROW_MIN_LU + span - y;
+    const down = y - (GROUND_ROW_MAX_LU - span);
+    y = up <= down ? GROUND_ROW_MIN_LU + span : GROUND_ROW_MAX_LU - span;
+    dir = up <= down ? -1 : 1;
+    rows.set(first, y);
+  }
+  for (let k = 1; k < n; k++) {
+    const id = ids[k] as number;
+    const own = rows.get(id);
+    if (own === undefined) continue;
+    if (pinned(id)) {
+      y = own;
+      continue;
+    }
+    y = Math.max(GROUND_ROW_MIN_LU, Math.min(GROUND_ROW_MAX_LU, y + dir * step));
+    rows.set(id, y);
+  }
+}
+
+/** The testudo's shell (item 45 4.1): its near and far rows lie this far either side of the group's row (lu). */
+export const SHELL_ROW_HALF_LU = 6;
+/** The gather: a closed legionary's drawn x moves up to this far toward its group's centre (lu). */
+export const SHELL_GATHER_LU = 12;
+/**
+ * The shell's tiling (SIG-ART's art spike, condition 3): two legionaries of one row stand at least this far apart in
+ * drawn x, so the shields tile instead of covering each other (a squad trains its four on one spot and marches as a
+ * clump until something stops it); and how far such a spread may move a legionary from its sim x (lu).
+ */
+export const SHELL_MIN_GAP_LU = 9.6;
+export const SHELL_SPREAD_MAX_LU = 18;
+
+/** A legionary's place in the shell: the front shield, a side shield or the roof (item 45 4.1). */
+export type ShellRole = 'front' | 'side' | 'roof';
+
+export interface ShellPlace {
+  id: number;
+  role: ShellRole;
+  /** Its row (lu). */
+  row: number;
+  /** Its drawn x offset toward the group's centre when fully closed (lu, at most `SHELL_GATHER_LU` either way). */
+  gather: number;
+}
+
+/**
+ * A testudo group's shell (item 45 4.1, view only): `ids` front first, `xs` their x (lu), `row` the group's row,
+ * `facing` the side's (+1 toward +x). The members fill two depth rows in turn, the near row first: the frontmost of the
+ * near row holds the front shield, the rest of the near row the side shields, the far row the roof. Each closed
+ * member's drawn x gathers up to 12 lu toward the group's centre, so the shields tile into one shell; members standing
+ * (nearly) on one spot spread to {@link SHELL_MIN_GAP_LU} apart in each row, front first, around where they stood. The
+ * sim's x is untouched: minimap, camera and powers keep it.
+ */
+export function shellLayout(ids: readonly number[], xs: readonly number[], row: number, facing: 1 | -1 = 1): ShellPlace[] {
+  const n = ids.length;
+  if (n === 0) return [];
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const x of xs) {
+    lo = Math.min(lo, x);
+    hi = Math.max(hi, x);
+  }
+  const centre = (lo + hi) / 2;
+  const mid = Math.max(GROUND_ROW_MIN_LU + SHELL_ROW_HALF_LU, Math.min(GROUND_ROW_MAX_LU - SHELL_ROW_HALF_LU, row));
+  const places: ShellPlace[] = ids.map((id, k) => {
+    const near = k % 2 === 0 || n === 1;
+    const x = xs[k] ?? centre;
+    return {
+      id,
+      role: !near ? 'roof' : k === 0 ? 'front' : 'side',
+      row: near ? mid + SHELL_ROW_HALF_LU : mid - SHELL_ROW_HALF_LU,
+      gather: Math.max(-SHELL_GATHER_LU, Math.min(SHELL_GATHER_LU, centre - x)),
+    };
+  });
+  // the tiling: in each row, every member at least SHELL_MIN_GAP_LU behind the one before it (front first, in the
+  // facing's direction), the row then centred where its members were drawn
+  for (const near of [true, false]) {
+    const idx = places.map((_, k) => k).filter((k) => (k % 2 === 0 || n === 1) === near);
+    if (idx.length < 2) continue;
+    const drawn = idx.map((k) => ((xs[k] ?? centre) + (places[k] as ShellPlace).gather) * facing);
+    const spread = [...drawn];
+    let moved = false;
+    for (let j = 1; j < spread.length; j++) {
+      const most = (spread[j - 1] as number) - SHELL_MIN_GAP_LU;
+      if ((spread[j] as number) > most + 1e-9) {
+        spread[j] = most;
+        moved = true;
+      }
+    }
+    if (!moved) continue;
+    const shift = (drawn.reduce((a, b) => a + b, 0) - spread.reduce((a, b) => a + b, 0)) / spread.length;
+    idx.forEach((k, j) => {
+      const p = places[k] as ShellPlace;
+      const want = ((spread[j] as number) + shift) * facing - (xs[k] ?? centre);
+      p.gather = Math.max(-SHELL_SPREAD_MAX_LU, Math.min(SHELL_SPREAD_MAX_LU, want));
+    });
+  }
+  return places;
+}
+
 /** Moves `current` toward `target` by at most `maxStep` (row changes ease instead of jumping). */
 export function easeToward(current: number, target: number, maxStep: number): number {
   const d = target - current;

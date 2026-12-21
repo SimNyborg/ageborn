@@ -542,6 +542,54 @@
   flex-direction: column;
   gap: var(--ui-s2);
 }
+/* A18.17.9: the signature block leads the details (drop-1 content only until the switch-on): the keyword chips, the
+   one-line card text, then "Strong:" and "Weak:" above the class rows. It enters with the column (MR-12). */
+.cd-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+.cd-sig__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-s2);
+  min-height: 28px;
+}
+.cd-sig__desc {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: var(--ui-fs-body);
+  line-height: var(--ui-lh-caption);
+  font-weight: 650;
+  user-select: text;
+}
+.cd-sig__line {
+  margin: 0;
+  padding-left: 9px;
+  border-left: 3px solid transparent;
+  color: var(--ui-text-2);
+  font-size: var(--ui-fs-caption);
+  line-height: var(--ui-lh-caption);
+  font-weight: 600;
+  user-select: text;
+}
+.cd-sig__label {
+  font-weight: 900;
+}
+.cd-sig__line--good {
+  border-left-color: var(--ui-good);
+}
+.cd-sig__line--good .cd-sig__label {
+  color: var(--ui-good);
+}
+.cd-sig__line--bad {
+  border-left-color: var(--ui-bad);
+}
+.cd-sig__line--bad .cd-sig__label {
+  color: var(--ui-bad);
+}
 .cd-crow {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1093,6 +1141,16 @@
     opacity: 0;
     transform: translateY(4px);
   }
+}
+/* A18.17.9: a signature beat's caption is its keyword chip: the badge, then the name */
+.cd-show__label.is-sig {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -6px;
+}
+.cd-show__kw {
+  flex: none;
 }
 .cd-show__chev {
   flex: none;

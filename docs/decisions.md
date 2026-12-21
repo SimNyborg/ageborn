@@ -2539,3 +2539,547 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   - all of world wave B (Medieval and Gunpowder: 32 items and five scenes);
   - world wave C (Industrial and Modern), in progress;
   - RUNTIME's job 2: no stand-in flash at a slow opening; the scene's layers and the HUD cards' stills ask at high priority; VS warms the HUD cards first.
+
+## Graphics Auto remembers an early drop (WP5 render, Track RUNTIME job 4; 2026-12-08)
+
+- **Before.** Auto started every battle view at High and dropped to Lite only after 4.5 s of frames: a 1.5 s warm-up, then a 3 s window over 20 ms. On a device that cannot hold High, every battle (and every Restart) spent its first seconds at 2-3x the steady frame time. The reviewer measured it right where the faster openings now start the clock.
+- **Now** (`AutoVerdict`, kept by `main.tsx` for the page):
+  - after an early drop (within the first 20 s of a view's frames), the page's later battles start at Lite;
+  - a device far over the limit (an average over 40 ms in the window's first second) drops then, instead of after 3 s.
+- **Unchanged:**
+  - the 20 ms / 3 s rule and the 1.5 s warm-up;
+  - Auto never climbs back within a match;
+  - a late drop (a big fight, a hot phone) does not carry over, because it may be a passing load.
+- DESIGN B16's Auto row says this now; the 2026-09-27 presets entry above describes the original rule.
+
+## Signatures drop 1 (queue items 51 and 52, SIG-LEAD): the design in DESIGN.md, the contracts and the parallel plan (2026-12-08)
+
+- **Approved and started.** The owner approved `docs/design-history/item51-signatures.md` on 2026-12-08: the direction, the raider safeguard with its hold-back order, and drop 1 (Stone, Bronze and Medieval with the Legion). The spec is now DESIGN A18.17 (with follow-ups in A2.6, A2.7, A16.17, A18.2, A18.12, B3 and B15.3); the design doc stays as history. The build plan with one brief per track is `docs/signatures/PLAN.md`.
+- **The release switch is a content overlay.** A drop's rows, its `economy.formation.links` and its meta-table patches live in `src/content/raw/signatures/` and are applied only by `contentFor({ signatures: n })`; the live `content` compiles with `LIVE_SIGNATURE_DROP` 0. A flag on the live rows would have changed the content hash and so every stored replay and the counter matrix before anything shipped. Every new sim, AI, view and UI rule acts only on the new fields, and new sim state is hashed only where it is used, so goldens 01-17 keep their hashes and `SIM_VERSION` stays 10.0.0 until the switch-on (11.0.0).
+- **One contract beyond the design's list: `UnitDef.signature`** (`family`, `strongKey`, `weakKey`, `counters`). The keyword chips, the "Strong:" and "Weak:" lines and gate G2 need the named counters as data, and keying the screens on it keeps them unchanged until the switch. It is presentation and gates only (stripped from the content hash by CONTENT).
+- **Events for the view.** `charged` carries `on` (both edges of a charge), and `attackStarted` gains `charge` and `shove`, so the view plays the right variant at the start of the swing instead of inferring it. The render event mapper maps the new events to nothing until the FX and VIEW track lands (its exhaustive switch would not compile otherwise).
+- **The Momentum stall is 5 ticks (0.25 s)**, a sim rule like the de-phase wait; the coverage rule also needs the shot to come from ahead of the shield (a leaper that lands behind a wall is not covered against).
+- **SIM M1 built (2026-12-08):** the formation pass, Momentum, Cover with the coverage rule, Hardened, Shatter and Shove (c14c9f0 to 3c34b18), inert on live content. Choices inside the rules: a stunned Cover troop holds no shield up; a troop is covered only when its centre is level with or behind the shield's (never ahead of it); Hardened is stored in Mail's flat cut at spawn, so the larger of the two applies; first-hit research (Trample) rides a Momentum troop's charge swing, and Momentum troops no longer get the engagement first hit; a Phalanx's `formed.ids` list its front shield first although only the spear is a member; a shove swing that is spoiled or whiffs is lost (the count restarts at the swing).
+
+## World waves B and C ship with recorded exceptions; the faster openings ship (the art pipeline, WP4 visuals, WP5 render, WP9 UI, WP11 app; 2026-12-08)
+
+- **What ships** (`main-ipy06f` 19bc466):
+  - **World wave B (Medieval and Gunpowder):** 32 items and five scene notes, with the fort pass;
+  - **World wave C (Industrial and Modern):** 37 items, with its forts and bases at game scale;
+  - **Track RUNTIME's jobs 2 and 3:**
+    - no stand-in flash at a slow opening;
+    - the scene's layers and the HUD cards' stills at high priority, and VS warms the HUD cards and the damage bundle;
+    - Pause during the art wait;
+    - the damage kit's bake fixed in Chromium;
+  - **the pause card fix.**
+
+  RUNTIME's job 4 and the signatures work are not in it.
+- **The exceptions (orchestrator, on the strict reviewer's recommendation).** Every item is better than live, and
+  nothing scores under 3 in SS, MAT, SHD, OUT or READ.
+
+  | Wave | Mean (reviewer) | Gate |
+  |---|---|---|
+  | B | 3.45 over 32 items | 3.5 |
+  | C | 3.44 over 37 items | 3.5 |
+
+  - **Wave B:** the forts are at 3.32 after two passes. Most of their gap is art, but a third fine-grain pass gained
+    only 0.16 and would leave the wave near 3.48.
+  - **Wave C:** 76% of the shortfall is in the contract-held columns (MOT 3.27, OUT 3.44); the art columns sit at 3.48.
+  - **The levers that reach 3.5 lie outside the waves' briefs:**
+    - HD sheets in battle (about +0.05), which Track HD is building now;
+    - a fort and trap hit reaction (about +0.02);
+    - the far strips of three scenes (about +0.02).
+  - **For the finish wave:**
+    - wave B's eight weak forts (the Powder Keg first) and the Star Fort's tone groups;
+    - wave C's Bunker, which needs a turned form and a value anchor;
+    - the three traps' signs, which read only at x2;
+    - Clocktower Works' plainer tower;
+    - the Foundry sheet's bytes in the opening load;
+    - the base crumble's debris ovals (`atlasBaseView.ts` `debrisOf`).
+- **The faster openings, measured by RUNTIME and re-checked by the reviewer (CPU 4x):**
+
+  | | Before | After |
+  |---|---|---|
+  | A Restart's art wait | 2.1-2.4 s | 0.1-0.3 s |
+  | VS on screen | 9.0 s | 3.7-4.7 s |
+  | VS shown to the clock running | 12.9-14.3 s | 6.4-7.9 s |
+
+  - **The cause** was the damage kit's bake: in Chromium, idle callbacks always time out on a page that draws every
+    frame, so the kit never finished and every battle waited out its 2 s cap. A timed-out callback now gets an 8 ms
+    slice, as Safari's fallback always had. It adds no hitch in the countdown.
+  - **Pause** works during the art wait; a live match still never pauses.
+
+## Signatures drop 1 (CONTENT): the switch, the schema, the drop-1 rows and strings (queue items 51 and 52; 2026-12-08)
+
+- **The switch is `contentFor({ signatures })`.** `src/content/raw/signatures/` holds one overlay per drop (`drop1.ts`); `applySignatures(raw, meta, drop)` returns patched copies and never touches the live tables (drop 0 returns them as they are), so the live `content`, its hash (7261ed9b), the counter matrix and goldens 01-17 stay put until the lead's switch-on. `contentFor` compiles a drop once, on its first call, and freezes it; `albumFor`, `albumNoFor` and `ageFlavourKeyFor` give the drop's album and lore line.
+- **A patch names only what changes.** A unit patch is a shallow merge over today's row plus `attackPatches` by attack index, and a field set to `undefined` is removed (the Woolly Rhino's cleave). Every number the roster does not change stays today's, and a test proves it for all 62 patched rows.
+- **Choices where the design gives a range or leaves a gap:**
+  - Siege range fires every 5 s (the design's 5-6 s; 5 s keeps the most of today's 3.0-3.5 s) at today's damage; the Mangonel keeps splash 50 (50-60); base damage is a quarter, rounded down (Scorpion 16, Mangonel 20).
+  - The Belly Bowman's card text promises "about 2 s" of aim and the family's aims run 1.4-2.8 s, so its interval goes 1.2 → 2.8 s (a 1.96 s aim) with damage 40 → 93, today's damage per second. The Crossbowman's 2.5 s interval already gives its "about 1.7 s".
+  - The Ursa Paladin's roar takes the Cave Bear's 110 lu radius; War Cries without a shield carry a 4 s `durationMs` like their boons.
+  - The "Weak vs" War Hounds name the card a player plays, the Kennel Master, in `signature.counters` (a hidden summon has no matrix row for gate G2).
+  - The hidden War Hound gets its own signature (Leap, countered by the Greatsword Knight); the Cave Pup only its Pack role.
+- **A levy stays plain militia.** A camp's levy copies the age's Infantry Common, so in drop 1 the Bonker's and Hoplite's levies would have inherited the shove. `compileContent` drops a levy's `signature`, `formation` and signature attack fields; live levies have none, so nothing live moves.
+- **"Clear run", not "free run".** The roster's Momentum text says "after a free run", but Pillar 4's copy test bans the word "free" in strings, so the strings say "after a clear run".
+- **The "Strong:" and "Weak:" strings carry no label.** The screens add the labels, so they can style and translate them.
+- **The drops' keys count as used.** The content strings test now also collects the keys every defined drop references (`signatureStringKeys`), so drop-1 strings can live in `content.en.json` before the switch.
+- **The raider hold-back is one line.** `HELD_BACK` in `drop1.ts` lists the raiders whose raid is held back (A18.17.12: Torch Runner, then Thracian Raider, then Brigand); a listed raider keeps today's row and text under its Raider chip, which the schema accepts for a runner with extra base damage.
+- **The drop's counter matrix is its own file.** `tools/counters.ts --signatures 1` writes `generated/counters.sig1.json` from `contentFor({ signatures: 1 })`, its hash prefixed `sig1-`; drop 1 compiles with it. Unlike the live matrix, a stale drop matrix fails no test: it lags on purpose while the sim's drop-1 kinds land under an unchanged `SIM_VERSION`, and is regenerated after each SIM milestone and tuning pass.
+
+## Signatures drop 1 (SIG-VIEW): the tells, effects and view hooks (2026-12-08)
+
+- **Persistent tells are state, not actions.** The event mapper keeps a small per-match tracker, `SignatureState`
+  (`mapper.sig`). It records who charges, who aims at whom until when, which formations stand, each legionary's shell
+  phase and the raiders' passes.
+  - `SignatureOverlay` (`render/signatureFeel.ts`) draws from it every frame: bands, glyphs, pips, the sight line,
+    trails, poses and the weave.
+  - So no new `ViewAction` kinds were needed. One-shot tells are ordinary `sig.*` feel rules.
+- **State pips are effects at the HP bar's left end.** The charging, aiming and raid icons are a `fx.state_icon` effect
+  that the overlay places at a constant screen size. They are not drawn in `healthbars.ts`.
+  - There is one pip per unit, with priority aiming > charging > raid. It shows also before the bar appears, so a
+    raider always carries its glyph.
+- **The charge fallback is a 7° lean** (a shear about the feet), when the view has no `charge` clip. It stays with
+  Reduce motion, because it is a pose: with Reduce motion the trail goes, and the lean and the pip carry the tell.
+- **Shots on troops behind a shield.** The sim's coverage rule lowers the damage; it does not stop the shot. So the
+  projectile still lands on the covered troop (with its spark, number and stuck arrow).
+  - The glance flashes at the covering shield, and the faint arc lights over the covered troops at most once per
+    650 ms per shield.
+  - When the hit troop's own shield covered the shot (Cover itself, the testudo), the glance replaces the body spark,
+    the hit sound and the stuck arrow.
+  - Deterministically by match data, one arrow in three sticks in a legionary's shield (item 45 4.1).
+- **Formation staging.** A formation's front member keeps its depth row. Each member behind it stands 10 lu further
+  from the viewer, so the one ahead is drawn over it and the shields overlap. A member in a duel keeps the duel's row.
+- **The shell.** A testudo group fills a near row and a far row, 12 lu apart. Roles go front, side, roof.
+  - Closed legionaries gather up to 12 lu toward the group's middle, on the drawn x only.
+  - The shell's glyph and band show only while it closes or stands closed.
+- **Lite keeps tells as sprites without particles** (A18.17.1). The charge hit keeps its star, burst lines and ring;
+  the shove keeps its furrows.
+- **Sounds are A13 stand-ins** until AUDIO lands the PLAN ids. Each stand-in is listed in
+  `docs/signatures/reports/view.md`.
+- **Keyword glyphs** (`icon.kw.<family>`, 46 families) are 24 × 24 SVG path data in the class-icon style. The data is
+  in `src/visuals/effects/keywordGlyphs.ts` until the orchestrator decides where the UI should read it from (UI may not
+  import visuals).
+- **A blocked blow reads as blocked.** It is either a light or medium hit clinked off a Hardened hide, or a shot the
+  troop's own shield caught.
+  - The body does not flash white and does not flinch; a killing blow still falls.
+  - Judged on frame sequences: the body flash drowned the clink and contradicted it.
+- **The aim reticle belongs to the overlay**, like the sight line.
+  - There is one reticle per aim. It follows its target at a constant 13 px on screen.
+  - A stun or knockback that spoils the aim breaks the reticle at once.
+- **The testudo's break is its own beat** (`fx.tortoise_lock` with `break: 1`): dust in High, a ring in Lite, nothing
+  with Reduce motion. The lock has no dust with Reduce motion either (item 45 4.1).
+
+## Queue item 55: the rules that keep AI tells out (orchestrator; 2026-12-15)
+
+- **Where the rules live.** The audit's section 4 text went in nearly as written: a hard rule in `CLAUDE.md` ("No AI
+  tells"), rule 23 in `docs/ui-principles-short.md` under a new "Taste" heading (numbered after 22 so the existing
+  numbers others cite stay), an AI-tells paragraph at the end of the art README's "Detail standard" with a pointer in
+  `docs/art-style.md` section 8, and a new `docs/copy-guide.md`. The strict reviewer's rubric gains the "AI tells"
+  pass from REVIEW job 6 on.
+- **The copy guide's glossary starts small.** Only three terms the strings already use consistently (War Plan, Time
+  Capsules, War Path); the Q1 copy pass completes it from the live strings instead of the orchestrator guessing.
+- **The order of the fixes** follows the audit: Q2 and Q3 (fonts, palette, splash) first with Track POLISH, because
+  every player sees them in the first minute and they need no Blender slot; Q1 (copy) after the signatures' strings
+  settle, because both edit `content.en.json` and `ui.en.json`; the big batches with the art and audio tracks.
+
+## Signatures drop 1 (SIG-ART): the W1 pose clips, the W2 clips verified and registered, the Legion's model (2026-12-08 to 2026-12-15)
+
+- **The W1 re-renders (A18.17.10).** `shield_lock` on the Hide Shield, Shield Bearer and Hoplite, `spear_set` on the
+  Spear Hunter and Phalangite, `charge` on the Tuskback and War Chariot, and the optional `aim` on the Belly Bowman
+  (attack A's hold and its wobble frame reused, no new pixels), each a pose on the unit's existing rig in its extras
+  sheet; the Tuskback's, War Chariot's and Hoplite's skins re-rendered with them (a skin sheet must list its unit's
+  extras clips). Presentation only: the core sheets re-render byte for byte, every shipped extras frame is kept pixel
+  for pixel, `check_timing.mjs` green.
+- **Adding frames to a palette sheet keeps the shipped palette.** A sheet is one 256-colour palette PNG quantised over
+  the whole atlas, so new frames in an extras sheet re-quantise the frames already there (W2's pose pass moved every
+  shipped Footman extras frame by up to 35/255). SIG-ART's installs rewrite the extras PNG on the shipped palette
+  (`keep_palette.py`, in the report): the shipped frames keep their indices, only the new frames are mapped to it.
+- **The Woolly Tuskback's recorded exception.** A skin's HD pixels are checked against its unit's reference sheet; the
+  shipped Woolly Tuskback was already 5.7% over the Tuskback, so its re-render (4.5% over with the charge, under its
+  own shipped sheet) cannot pass the +2% and was installed with `render_all.install` after the render.
+- **A lock before the hold (`loopFrom`).** The brief asks the shield and spear poses for a lock (an anticipation dip,
+  the slam with a 0.9 / 1.1 squash) before the held loop. They are one clip each: steps 0-2 the 260 ms lock, played
+  once, steps 3-6 the held loop; the clip meta says `loopFrom: 3` and `loop: true`. The W2-W4 held poses have no
+  `loopFrom` (they loop from step 0). The atlas view must wrap a `loopFrom` clip to that step
+  (`docs/requests/wp4-pose-playback.md`); a player that ignores it replays the slam every cycle.
+- **Pose clips are registered in the manifest.** Before, `gen_unit_manifest.mjs` kept only the attack variants and
+  aimed variants from an extras sheet, so no pose clip (W2-W4's included) appeared in `unitSheets.gen.ts` or a
+  manifest entry. Now an extras sheet's pose clips (`POSE_CLIPS`, the pipeline's list, kept equal by
+  `tests/integrity/poseClips.test.ts`) are summarised with their timing and `pose: true`, and `manifest.units.ts`
+  lists each in the unit's `def.clips`. Live behaviour is unchanged: nothing plays a pose before drop 1.
+- **The Legion's art spike passed (item 45 5.6 point 9): Option A stays.** Four legionary sprites staged as the view
+  stages a closed squad read as one shell on a phone capture (team share 24%, colour rule 3.4%), on the condition
+  that the near row draws its side member over its front member.
+- **The Legion's formation clips are per role, the glance included.** `lock_`, `walk_`, `hold_`, `break_` and
+  `glance_<role>` for front, side and roof (15 clips, extras sheet, in `POSE_CLIPS`): a pre-rendered shield shudder
+  has to show the role's pose, so the single `glance` of PLAN section 6 became one per role.
+- **The Legion's crest folds away in the shell.** Closed, the crests are hidden (the near row's brushes would cover the
+  roof); the lock's dip flattens them and the break raises them half, then nearly full, so nothing pops.
+- **A held-back unit's sheet is checked against its drop's content.** The Legion's sheets ship before its card
+  (drop 1 is off until the switch-on), so `tests/integrity/aimData.test.ts` looks a sheet's unit up in
+  `contentFor({ signatures: n })` when the live content has none, never skipping the sheet. The live game never loads
+  the Legion's sheets or still (the provider's `unitSheets: 'match'` loads only the decks' units); only its manifest
+  row (0.36 KB gzip) and its Bronze damage-bundle entry (4.0 KB gzip) reach live players.
+- **The orchestrator's decisions (2026-12-15).** The Woolly Tuskback's pixel-check exception above is approved by the
+  orchestrator 2026-12-15. The Legion's 4 KB entry in the Bronze damage bundle stays: players see nothing new, and
+  REVIEW checks the live bytes in its job 6. Whether the view plays the `glance_<role>` shudders under its glance
+  effect is SIG-VIEW's call, from its boards.
+
+## The world HD tier: bases, base skins, turrets and decorations at twice the density in battle (Track HD; the art pipeline, WP4 visuals; 2026-12-08 to 2026-12-15)
+
+- **Behind a release switch until REVIEW passes it** (orchestrator, 2026-12-15): `WORLD_HD_LIVE` in
+  `src/visuals/worldHd.ts` is false, so main stays releasable: no world HD sheet loads, the decorations keep their 1x
+  sheets and the governor plans with its whole budget, as before. `?dev=1&worldhd=1` turns the tier on for a page
+  (review, measurements). Releasing it is one commit that flips the constant (and its test).
+- **What.** The owner approved the tier on 2026-12-08 (`docs/art-round/hd-1.md`). At DPR 2 the world was drawn
+  upscaled (bases 1.79x, turrets and decorations 1.49x). All 104 world items now ship an HD sheet next to their 1x
+  sheet (`<slug>.hd.{png,json}`): the same render at twice the density (bases and skins 2.05 px/lu, turrets and
+  decorations 2.46), with the same frames, clips, anchors and meta. Every turret has one, not only the starters: the
+  memory allows it.
+- **The 1x sheets stay byte for byte.** `render_hd.py` installs an HD sheet only from a render whose 1x sheet is the
+  installed one (the PNG's bytes; one item, the Gilded Ziggurat, rendered with its install commit's scripts, to one
+  pixel per frame), and `meta.hdOf` holds the 1x PNG's md5, which a unit test checks. `render_world.py` installs both
+  sheets of every new render from now on.
+- **The checks compare like with like** (`look_world.check_hd`): each HD frame halved by the pipeline's own 2:1 filter
+  must be its 1x frame up to the two palettes' quantization, and must not do worse on the colour, team and orange
+  checks. At their own densities the 1x box filter moves the threshold shares by 2-6 points either way, which says
+  nothing about the HD sheet; those numbers are reported.
+- **Where it applies:** the battle on a dense screen (the unit sheets' rule) outside Lite, on a device that does not
+  report under 4 GB (`navigator.deviceMemory`). Lite (chosen, or Auto's drop) and such devices draw the 1x sheets. Menu
+  stages (the card showcase, the Customize diorama, the capsule show) keep the 1x sheets: the first two draw on WebGL
+  contexts of their own, which can only upload a sheet from its decoded copy (`WorldAtlas.openStage`).
+- **Graphics Auto's verdict (RUNTIME job 4) holds:** a view takes its HD hold only with a frame or motion change
+  outside Lite, so a battle that starts at Lite never loads an HD sheet; a drop to Lite mid-battle switches the bases
+  and turrets back to their 1x sheets at once and lets go of their holds (an HD sheet's texture goes when its last hold
+  does; one still loading is thrown away when it lands; a base keeps its hold only while an evolve, a skin's bloom or
+  the collapse draws from it), and no new hold starts while Lite lasts.
+- **How it loads:** an HD sheet loads once the battle's unit sheets are in (`unitLoadsSettled`, at most 8 s), so the
+  bases-first opening and a hand-over never wait for it; it goes to the GPU through the unit sheets' releaser (its
+  decoded copy closed then), and only then does a view switch: at once where nothing can be seen changing (a turret in
+  the air of its build drop), otherwise the 1x frames fade out over the HD ones (360 ms turrets, 420 ms bases).
+  A decoration's prop asks for its HD sheet with its dressing's first frame outside Lite and swaps to it once in (at
+  once before its first draw, else its 1x frames fade out over the HD ones); a prop already in HD at a drop to Lite
+  keeps it (its sheet is in the world atlas's prop cache, a few hundred KB).
+- **The drop-back:** a base asks for its next age's HD sheet at the evolve's build-up and lets go of the passed age's
+  once the shards are gone; the last view to let go of an HD sheet releases its texture. The turrets on the mounts keep
+  HD whatever their age: at most four per side.
+- **Memory:** the governor counts the HD sheets held from the moment a view asks for one. They have 48 MB of room
+  (`WORLD_HD_ROOM_BYTES`: both sides' biggest bases and six turrets); what they hold above it comes out of the unit
+  sheets' 320 MB (`unitSheetBudget`). On WebKit (Safari, every iOS browser, CI's WebKit) they get no room: CI's
+  software WebKit lost the page once in the test profile's war at 422-434 MB on 2026-12-08, so there the HD sheets
+  take their bytes from the unit sheets' budget and the war's decoded total stays where it was; the lane's and the
+  queue's units keep HD, the deck's or the next age's copies step down to 1x first. Measured at DPR 2 with High forced: peaks 456, 459 and 452 MB against 431, 438
+  and 452 MB before (the memory spec's wars; 600 MB budget). Frame time in the game at High: unchanged (130.3 against
+  130.1 ms at CPU 4x).
+
+## Signatures drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions (2026-12-15)
+
+- **The Belly Bowman's aim (CONTENT's open question 1): a 2.8 s interval at 93 damage; the card keeps "about 2 s".**
+  - Aimed Shot is a long aim that its counters play against (A18.17.3: 1.4-2.8 s by card, a sight line for the
+    whole windup). At today's 1.2 s the aim would be 0.84 s: below the family's range, hard to read on a phone, and a
+    spoiled shot would cost little.
+  - The counter web needs the big, slow bolt: Rhodian Slingers bait it, a Shove or a stun spoils 93 damage and 2.8 s,
+    and against Hardened a big hit is the answer (6 off 279 is 2%).
+  - Today's damage per second stays (93 / 2.8 s = 33.2, 40 / 1.2 s = 33.3). G1 tunes it after the last regeneration.
+- **Raider: choices inside A18.17.3.**
+  - It runs past enemy troops whose first attack reaches the ranks' line (`economy.formation.meleeRangeLu`, 100 lu)
+    and support followers. Every other troop stops it, a troop with no attack too (it is neither ranked nor a
+    follower; the AI's book reads it the same way), and forts always do. The filter also holds when it walks back
+    (Hold, Fall back), so it never sticks behind the shooters it passed.
+  - A raider is never its side's melee front for the ranks. Otherwise its own shooters would follow it up the lane,
+    ahead of the line that protects them.
+  - `raidPast` compares centres: the enemy was ahead before the tick's moves and is level or behind after them. A
+    knockback that throws the raider back lets it pass again, with a new event.
+  - Plunder moves whole gold only (a fraction the enemy holds stays), only on the raider's own attack and only while
+    the base stands. It reports through `plundered`, not `goldEarned`.
+- **War Cry:** the built Roar trigger (the crier's attack 0 has a target in range: a support's 150 lu shot, a
+  Legendary's melee). The crier never boosts itself (allies only, as the Roar), and a cry without a shield gives no
+  shield status. "Banners widens War Cry" (A18.17.1) has nothing to act on yet: the War Council has no Banners pick.
+- **Siege range:** the minimum range is a targeting rule (A2.7 candidates). A shot already aimed when its target steps
+  inside 150 lu still flies, as the Bronze Cannon's 80 lu does today.
+- **Wedge.**
+  - A charge in progress includes a pending charge swing. So the wedge holds until its hits land, and the second
+    charger, a few ticks behind, swings in it too.
+  - The extra 20 lu rides the charge's knockback (melee and ranged).
+  - The second target is the nearest enemy ground troop level with or beyond the primary, away from the attacker,
+    within the link distance (48 lu, centre to centre). It takes `behindBp` of the hit with the charge's ×2 (Brace
+    ignores the multiplier) and no knockback. Drop 1's chargers are melee; a ranged charger's second target (drop 3's
+    Tankette) will need a projectile field.
+- **Firing Line (built, off in drop 1).** "Shooting" means attack 0 had a target in range or a windup on the tick
+  before. The kneel covers the front member only (not a troop level with it in the front rank) against every damage
+  type, and lets arcs, splash, melee, `coverPass` and powers through like any shield. Troops of two line cards form no
+  line.
+- **Square (built, off in drop 1).**
+  - The threat is an enemy troop charging (run-up full or charge swing pending) or leaping within 160 lu, edge to
+    edge, of any member.
+  - Each threat tick sets every member's end timer to 2 s later (`squareUntil`, the formations' only hashed state,
+    present only on line troops that saw a threat); the run is a Square while any member's timer runs.
+  - Its +50% against chargers and leapers rides the first-hit path (step 1, like the charge's ×2), as the design's
+    `bonusBp` names it: a +50% bonus could not fit inside the +35% damage cap. Brace ignores it.
+  - Its Brace takes the content's Brace knockback resist. Intervals are divided by `fireRateBp` after a snare; the
+    pace ×`speedBp` comes after the slows and the charge pace, before the Siege march.
+
+## Signatures drop 1 (SIG-LEAD): CONTENT's other open questions (2026-12-15)
+
+- **Hidden cards and the gates (CONTENT's question 2).** The War Hound and the Cave Pup are hidden summons with no row
+  in the counter matrix. Gates G2, G3 and G4 and the "20 distinct signatures per age" check skip hidden cards; the
+  card a player plays stands for them (the Kennel Master, the Beast Caller). Bronze has 21 collectable signatures with
+  the Legion, which A18.17.6 adds as a 21st card.
+- **"Clear run" (question 3).** DESIGN A18.17.7's Momentum card texts now say "After a clear run", as the strings do
+  (Pillar 4's copy test bans "free" in string files). Rules prose may keep "free run".
+- **The switch-on (question 4).** CONTENT's note on the tests that compile `raw` directly joins the switch-on checklist
+  (`docs/signatures/PLAN.md` section 7).
+
+## Signatures drop 1 (SIG-LEAD): a shove spoils a braced target's windup (2026-12-15)
+
+- **What GATES found:** the Belly Bowman is an Anti-heavy, so it has Brace (A2.6). A Hoplite's shove therefore never
+  moved it and never spoiled its aim. Yet its card text says "A shove or a stun spoils it", its "Weak:" line names
+  "the Hoplite's shield bash (spoils its aim)", and the Hoplite's "Strong:" line is spoiling aimed shots.
+- **Decision:** Brace (and flight) still resist the whole push, but no longer the spoil. A shove that lands cancels its
+  primary's pending windup whatever resists the push; a shove that moves nobody emits a zero-length `knockback`, which
+  the view already reads as a spoiled aim (no slide). A18.17.8 still holds: braced and large troops beat a Shove's
+  push.
+- **Why not the other way** (dropping "shove" from three strings): the owner-approved counters say "a shove or a stun
+  spoils an aim" (A18.17.1), and the Bronze Age's one aimed shot is braced. Without the spoil, the Hoplite's named
+  strength would have no target in its own age.
+- **Effect:** drop-1 content only (no live card shoves). Shove cards now also spoil the braced Anti-heavy spears'
+  swings (the Bonker against the Spear Hunter, the Hoplite against the Phalangite: already their named counters). The
+  counter matrix sees it at its next regeneration (after M3).
+
+## Signatures drop 1 (SIM-B): the testudo and squads of four (M3; 2026-12-15)
+
+Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; the full list is in
+`docs/signatures/reports/simb.md`. Choices inside DESIGN A18.17.6 (to fold into it at the lead's next DESIGN pass):
+
+- **The shell is each legionary's; the aim is the group's.** Linked legionaries (same card and side, centres within
+  `linkLu`, both alive and not stunned) chain along the file into a group. A shot aimed at any member marks the whole
+  group, so it closes together and shares its quiet timer; the other closing conditions and every open trigger are each
+  legionary's own. A front member in melee stays open while the members behind it close under the arrows.
+- **A 6-tick hold.** The rules move a shell on only after it has held its phase 6 ticks (item 45 5.6's static check:
+  a unit changes phase at most once per 6 ticks). Closing (8 ticks), opening (6) and the relock wait (40) are longer
+  already, so it only delays an open trigger in the first 6 ticks of closing or closed. A drop stays at once.
+- **Open triggers apply while closing too** (after the hold): the shell turns to opening, so the break plays, rather
+  than completing.
+- **"An enemy ground unit within 50 lu" counts troops**, not forts. A fort is "something in reach": attack 0 has a
+  target in range (a unit, a fort under the contact rule, the base) or a windup under way.
+- **Drops:** any stun, knockback, pull or drag, and a scaffold completing on top of a legionary (its push-out is a
+  knockback). Each restarts the relock wait, on an open legionary too: `relockMs` after the stun ends, or after the
+  displacement. After opening, the wait runs from the end of the opening phase.
+- **"Aimed at"** counts a unit's started windup and a unit's, turret's or field tower's projectile in flight whose
+  target is the legionary and whose shot the roof stops; a splash shot of 35 lu or less fired at it counts, and so does
+  a shot that Smoke Screen will make miss (it is visible).
+- **Damage:** the ×0.30 replaces all of step 4 (resists, Cover, the Shield Wall, guard auras, Plating, Skirmish) and
+  Mail and Hardened; the attacker's damage buff, the mark and the phase (steps 5-7) apply after it; at least 1 HP.
+- **Events and observation:** `testudo` on every phase change (a drop emits `open`); `formed` / `unformed` with kind
+  `testudo` for each shell, a run of linked legionaries closing or closed, front first (any change of members re-emits
+  `formed` with the whole shell); `glanced` with kind `testudo` and `by` the legionary itself; the observation's
+  `testudo` while not open and `formation: 'testudo'` while closing or closed.
+- **Order:** the phases run at the start of B3 step 15, before movement, so a new phase's pace applies on its tick.
+- **Squads of four** need no new sim code: training, pop, bounty, XP and the duel harness read the count (X0 M1).
+
+
+## Signatures drop 1 (SIG-UI): the dev switch, the chips, the card detail, the Info preview and the captions (2026-12-15)
+
+- **`?dev=1&sig=1` is a dev-build switch with a save of its own.** It runs every screen and battle on
+  `contentFor({ signatures: 1 })` with the meta rules bound to that content, in dev builds only (the Vite dev server
+  and `serveTree.mjs`); a production build ignores it and bundles no drop content (`src/app/sigPreview.ts` is reached
+  only through a dynamic import behind `import.meta.env.DEV`; the namespace object of `await import('@/content')`
+  would keep every content export alive). A preview's save, replays, event log, capsule-show record and open-match
+  record live under `ageborn.sig<drop>/` keys, its save seeded once from the player's, so nothing it does (a Legion from
+  a capsule, trophies, a reload mid-Ladder) reaches the live save.
+- **The keyword chips lead the card detail's details column.** At 844 px the header's subtitle (class, age and rarity
+  chips beside the title and the wallet) has no room for two more chips without clipping, so the keyword chip and the
+  "Forms: ..." chip open the right column, directly under the header's class chip, followed by the one-line card text
+  and the "Strong:" and "Weak:" lines above the matrix's Strong vs / Weak vs rows. The card text shows there once (the
+  lower description is left out for a card with a signature).
+- **The chips are neutral slate; the glyph carries the keyword.** A keyword has no colour meaning, so the chip is the
+  frame's slate (U5: slate = neutral) with the frame's edge, and the badge is a charcoal disc with the class badge's ink
+  rim, highlight and a bone ring, holding the family's cream glyph. A first cut in indigo broke rule 23 (no indigo or
+  violet buttons or backgrounds; the Aeon tier and Epic own those) and was changed before any merge.
+- **A chip is a button with an "i".** A tap opens the one-line rule in a popover anchored to the chip (ui-plan 3.6: an
+  arrow, 280 px at most, never over the chip); a tap anywhere, Escape or a scroll closes it. In tips that take no input
+  (the card tip, the tray's tip) the chips are plain labels.
+- **The Info preview's signature move.** `ShowcaseMove` gains `signature` (the pre-approved contract line): one move
+  per troop with a beat, right after the idle, that plays the family's beat and then its formation; the caption names
+  each part (the stage counts parts in `ShowcaseState.index`/`of`; the UI labels them from the content with the same
+  rule, which a test cross-checks) and wears the keyword's badge. For content with signatures the stage hosts the
+  battle's `SignatureOverlay` over the mapper's signature state, and the beats emit the battle's event shapes, so the
+  trail, the sight line, the poses, the pips, the bands and glyphs, the weave and the shell are VIEW's and ART's own.
+  While the beat plays the framing eases out to the span it needs and back. Live content builds none of it.
+- **A beat widens the stage by about 1.3 × at most (from the first screenshots).** Framing a charger's whole run-up or
+  a raider's whole run shrank the troop to a third of its size on a phone. So a run-up starts behind the card (the
+  charger bursts out of it, its charge starting in view), the raider's scene is compact (the shooter just right of the
+  raider's spot, the raider stopping just past it, the melee dummy at its usual reach from there), a knockback adds
+  only its own reach, and partners and helpers stand close.
+- **Reduce motion shows the pose and the chip only.** No run, shot, knockback or zoom: the charge pip and lean, the
+  shield stance, the aim's line and reticle without the shot, the formation's band and glyph with its partners faded
+  in place, the closed shell.
+- **The captions persist as hint counts.** A first-seen caption shows once per profile: its count lives in
+  `SaveDoc.tutorial.hintsShown` under `sig.<family>` (no save change), merged with the director's counts at the end of
+  a battle. Captions show in the battle's prompt bubble in every match (the adaptive hints run only in matches 2-5),
+  one at a time for 5 s, after any scripted beat or adaptive hint; one met while another prompt shows waits up to 15 s.
+
+## Signatures drop 1 (SIG-VIEW): job 2, the answers applied and real battles (2026-12-15)
+
+- **The keyword glyphs live in `src/core/keywordGlyphs.ts`**, pure SVG data. Core is the one layer both the UI and
+  the visuals may import. The helpers take whole tenths, because core bans float literals; every path string is byte
+  for byte what the visuals file drew.
+- **A W1 stance locks once, then holds** (`loopFrom`, SIG-ART). The steps before `loopFrom` play when the stance
+  starts. The loop then wraps to the held part, also when the battle view asks for the guard again. A stance taken
+  again later locks again. A Cover troop stops about once every five seconds in a jam, and each stop's slam reads as
+  planting the shield, so it is not throttled.
+- **A formation in the view follows the sim's leaves and joins.**
+  - `unformed` lists only the troops that left. They leave the formation's list, and it ends when fewer than two are
+    left.
+  - A formation that forms again with a changed membership keeps its key. So does one that the same troops form again
+    within 300 ms. Neither locks again.
+- **A formation's band and glyph show once it has stood 250 ms, and linger 300 ms after it ends.** A charge's Wedge can
+  form for 3-4 ticks between two charges; its glyph blinked.
+  - A shell is exempt. SIM M3 names it only while it closes or stands closed, so it shows at its lock and goes with
+    its break.
+  - Each legionary keeps its last role for the break, because the formation is gone by then.
+- **A shell goes with its squad's first break.** SIM M3 names a shell by the legionaries still shut, so as a squad
+  opens one by one, the last one is named alone. A `formed` list of one that overlaps a formation ends it, so the
+  shell's glyph and band go with its first break and do not hop onto the last man. A legionary still shut after that
+  keeps his place, row and role until he opens, and then plays his own break. A legionary who shuts alone, the last
+  of his squad, still forms his shell of one and holds the front.
+- **One glyph for a line of one kind.** Two formations of one kind and side whose bands come within 30 lu show one
+  glyph, over the frontmost, and both bands. A Bronze line of a Shield Bearer and a Hoplite, each with its Phalangite,
+  is two Phalanxes to the sim and one line to the eye.
+- **The Wedge's glyph alone marks a Wedge's charge.** Two pips and the arrowhead were three near-identical arrows
+  over two troops, and the sim's timing made the pips blink: it forms a Wedge in the tick after its troops begin to
+  charge, the glyph shows 250 ms later, and the Wedge breaks at the first hit while the rider behind charges on for
+  about as long as the glyph lingers.
+  - A charge's pip waits 2 ticks, and holds while its troop's Wedge waits to show.
+  - A charge that ran in a shown Wedge gets no pip for the rest of it.
+  - A pip that already shows stays through a Wedge that never shows (the 3-4-tick blinks).
+  - A lone charge carries its pip from its third tick.
+- **A clumped shell tiles.** A squad trains its four on one spot and marches as a clump. A closed shell keeps each
+  row's members at least 9.6 lu apart, front first, centred where they stood (SIG-ART's spike, condition 3). A file at
+  the sim's spacing keeps the spike's staging exactly.
+- **The Legion's scutum shudders under a glance** (`glance_<role>`). This was SIG-ART's input. The A/B frame strips
+  show the jolt; it plays only while closed, not with Reduce motion, and at most once per 260 ms.
+- **The signature dev page stays out of the production bundle.** It exports a notice in a production build
+  (`import.meta.env.DEV`), and only the dev server reaches `contentFor`. The boot content chunk keeps its size.
+
+## Signatures drop 1 (SIG-AI): the bots play and answer the signatures and formations (queue items 51 and 52; 2026-12-15)
+
+- **The release switch in the AI.** Every rule keys on drop-1 content fields (a card's signature facts in the book,
+  read from `cover`, `raider`, `hardened`, `testudo`, `firstHitBonus.runUpLu`, `shove`, `shatter`, `aim`, `coverPass`,
+  the siege range and `formation`), on the sim's drop-1 observation fields (`charging`, `formation`, `testudo`) or, for
+  content-wide styles, on `CardBook.sigActive` (`economy.formation.links` or a card with signature facts). No card id
+  appears in a rule. Proof: `src/ai/test/signatures.live.test.ts` replays 12 fixed matches and 6 fuzz cases on the
+  live content with the final state hash and command stream recorded before any rule (c05a3fd). No rule draws from
+  the bot's RNG; the new mistake kind sits last in the pick order.
+- **Siege range is read as data**: a first attack of at least 500 lu with a minimum range of at least 150 lu (A18.17.3's
+  560-600 and 150). No live card has one.
+- **A melee troop stops a raider** when its first attack reaches under the ranks' line (100 lu) or it has none, and it
+  is no follower, air unit or fort (the sim's `raidPassable` as of M2). Own forts that are built stop them too.
+- **Threats** (A18.17.11): a charging troop counts ×2 in the threat estimates that answer it (the pressure sum and the
+  counter sample), since the AI values units by card value, not by hit; the army totals (f_push, Hold, the push gate)
+  keep card values. A closing or closed testudo counts ×1.5 while every own ground troop within 300 lu of it fires
+  shots its shields stop. An unblocked raider in the bot's half is a base threat wherever it stands, read by the
+  base's own defence (turret and mount scores, the wanted turret), not as urgency: with SIM M2 in, raider urgency made
+  the bot spend every coin at once and trickle lone blockers into a raider rush (raid wins 20% against 12.5% without
+  it, n = 40, tier VII; `docs/signatures/reports/ai.md`).
+- **Answering.** Formation breakers (first attack with splash, an arc or Shatter, a shove, or a dive) score ×1.25 in
+  their counter cell against an enemy seen in a link formation (tiers V+; the testudo has its own answers). **No raid
+  guard**: the design's "one melee troop kept between the gate and the fight while enemy raiders are scouted" was built
+  and measured with SIM M2 against a scripted raider rush (tier VII Balanced, drop-1 Short War). Kept at all times (the
+  cheapest melee card, trained whenever none stood 150 lu behind the front) it fed lone blockers into the raid: raid
+  wins 27.5% against 15% with the signature AI off, the bot's base 57% lost against 39% (n = 40). Trained only on a
+  breach (an unblocked raider in the bot's half), with the melee card the matrix rates best against it, it still cost
+  10 points of base (46% against 35%, n = 80, M2 and M3 in). Raiders near the front are in the counter sample, and a
+  breach is a base threat for the turrets; with that, the raid rush wins 15% (10% with the AI off, n = 80; both inside
+  the `raider_rush` gate of 25%). The lead may fold this into A18.17.11.
+- **Raids into armies that cannot stop them** (III+): a raider scores +3,000 against an all-ranged army (two or more
+  enemy ground troops, none melee, no fort) or a held line with no melee troop; an empty lane does not count, so bots
+  do not open with raids. Measured (tier VII vs tier VII, a raider in one tray against an all-ranged plan, Short War,
+  n = 80): the raider side wins 78.8% with it, 71.3% without.
+- **The Legion's answers.** Against a scouted
+  Legion (V+: on the lane; VII+: also remembered or on the Scouted list) a turret its shields do not stop scores ×1.5 in
+  the turret choice; a closing or closed legionary counts ×1.2 in a power's value; in the push gate an enemy turret the
+  shields of the bot's leading legionary stop counts 150. The mistake "builds an arrow turret against a scouted Legion"
+  offers the stopped turret when the bot picked the one that answers.
+- **Plunder never makes a bot command illegal.** A Brigand's base hit takes 3 gold between the delayed observation and
+  the command, so a train on the last coins was rejected (`noGold`, seen with SIM M2). The view keeps back the plunder
+  of every enemy plunderer within its reach plus its walk over the span of the gate: one hit per attack interval in the
+  span and one more. 0 on live content.
+- **Building.** Cover first (III+): in a banked wave (the push gate failed and the bank lifts the army over it), while
+  no own Cover troop is out in the bot's half or queued, the Cover card's score is raised just above the best shooter's.
+  Pairs (V+): a formation card trained in a banked wave gives its partner roles +5,000 for 8 s (Cover: Cover or Reach;
+  Shove: Reach; charger: charger; beast: beast). Form up (V+): a passed push gate keeps the Hold for at most 8 s while
+  the troops at the flag could form a Shield Wall, a Phalanx or a Pack and stand in none, or while held chargers lack a
+  lane clear for their run-up plus their reach (+30 lu); VII+ also wait for an own War Cry at the flag that will be ready
+  within 4 s. The cry is no observation field: the bot estimates it from the lane (a crier cries when an enemy is within
+  its reach + 40 lu and its period has passed).
+- **Generals** (drop-1 content only): Kettle raiders +1,500 and chargers +2,000 (with his Infantry bias the raider gets
+  +4,000 in all, kept modest for new players, A18.17.12); Moss Cover +2,500 and shooters +1,000; Ledger Hardened +2,500;
+  Boomsworth siege range +2,500; Rook Shatter +3,000 against scouted Cover, testudo or Hardened, braced troops +3,000
+  against scouted chargers; Tempest War Cries +2,500 and supports +1,000.
+
+## Signatures drop 1 (SIG-GATES): the tools, proxies, scenarios and gate table (2026-12-15)
+
+- **The switch in the tools.** `sim-cli --signatures <n>` sets `AGEBORN_SIGNATURES` before any content loads, so the
+  main thread and every worker play `contentFor({ signatures: n })`; `--patch` applies on top. A drop run's report
+  names its drop and content hash and writes to `reports/sig<n>/` unless `--out`. Without the flag the tools play the
+  live content itself (the tools suite proves the output unchanged).
+- **Roles from fields.** The G5 proxies, the scenarios and the gates find raiders, Cover, Momentum, Hardened, the
+  testudo, siege range, leapers and the breakers from the content's fields (`tools/signatures/roles.ts`), never ids.
+- **`savePick`** (an opt-in proxy habit): a picked unit the proxy cannot afford stays its next pick, with no research
+  meanwhile, until trained (a threat or a new age drops it). The Balanced script re-rolls every 0.5 s and researches
+  first, so the Legion, the chargers and the siege Epic were almost never trained (smoke probe, 18 Short Wars).
+  Used by `formation_ball`, `siege_turtle`, `legion_screen` and `legion_push`; the older proxies are unchanged.
+- **`siege_turtle` keeps 2 turrets**, not 4: with 4 the mounts eat the gold and the Epic never comes; the design's
+  set-up is "siege range, Cover, Hold". **`mono_momentum` plays Charge** like every mono row; "Hold, then Charge" is
+  `formation_ball` (held at 640 to the pop cap, members trained in pairs).
+- **G4's method** (row and column, the pair left out, Pearson) reproduces the 46 live pairs at ≥ 0.95 of
+  `item51-signatures.md`, so the drop's G4 reads the same way.
+- **The G2 cover scenario fights screened, on Charge.** A held wall's shooters stand out of range behind the flag, so
+  any shooter beat it (81-86%); with both sides behind a screen of Infantry Commons, arcs beat the wall (Atlatl 76%,
+  Cretan 82%) and straight shots lose to it (Pebbler 21%, Javelineer 16%).
+- **G6** measures each formation per member card with the formation on and off on paired seeds in one run (a job may
+  name a content variant: `links.off.<kind>`, `testudo.off`). A member in the baseline plays a swap-out row (the
+  baseline against the baseline with the card swapped for the first same-group card without the role), since it has
+  no A2.14 card row. The Legion's `formation.off` removes the testudo ability (plain infantry): "cover 0, no pace
+  change" would still close and stop attacking for nothing.
+- **The new-player raid report** stands a new player in with the Balanced script (baseline plan plus the age's raider)
+  against tiers II-IV playing the Generals' War Plans in turn, and on the War Path's Stone and Bronze levels (Normal,
+  without the level modifiers and boss bases).
+
+## Queue item 55, Q2 and Q3: the game's own fonts, one palette, the splash (Track POLISH; WP9 UI; 2026-12-15)
+
+- **The faces** (pair A of three on a board, chosen by the orchestrator): "Ageborn Display" = Lilita One 1.002
+  (Juan Montoreano, OFL) for titles, buttons, numbers and banners only; "Ageborn Text" = Signika 2.003 (Anna Giedryś,
+  OFL, weights 400-700) for body text, labels, captions, long card text and counters. Lilita is chunky and rounded like
+  the toon renders and compact enough that card names and button labels fit 844 x 390 without squeezing; Signika is a
+  wayfinding face with tabular figures. Rejected: Rowdies + Asap and Alfa Slab One + Asap (about 20% wider: names wrap,
+  buttons grow), and the old plan's Barlow Condensed + Inter (never shipped; Inter is the first AI default).
+- **Shipping:** subset WOFF2 in `public/fonts/` (Latin-1 with æ ø å, hinting dropped; 10.0 + 40.0 KB),
+  `font-display: swap`, fetched at boot by the canvas font loader (in the boot chunk, about 1.2 s before the first
+  screen draws at CPU 4x). **Not preloaded**, against the brief's "preload the display face": Chrome holds the first
+  paint while a preloaded font is in flight, so either preload moved the splash's first paint from 180 to 252 ms
+  (7-variant diagnosis, CPU 4x; the splash's art costs about 40 ms over a bare slate, 16 of it the drop shadows, and
+  still paints before the old splash's 204 ms), and the splash needs no font. Lilita One has a Reserved Font Name, so
+  both subsets are renamed
+  inside; copyright, licence records, the OFL texts and `SOURCES.txt` ship with them. Lilita's digits are made tabular
+  (610 units, each centred) so counters in the display face never jiggle. `tools/fonts/make_fonts.py` rebuilds them byte
+  for byte; `src/core/fonts.ts` is the one table for CSS and canvas; `tests/integrity/fonts.test.ts` guards it.
+- **Canvas text** names the display face and is drawn only once the face is in: `src/render/canvasFonts.ts` (battle)
+  and `src/capsule/fx.ts` (the capsule show, which may not import `render`) load the faces through the CSS Font Loading
+  API and redraw texts made before; the numbers' bitmap font waits for the face in its warm-up.
+- **The logo's letters are paths** (`tools/fonts/wordmark.py`: Lilita One's outlines with kerning, tracking and a gentle
+  arch over the middle letters), drawn by the Wordmark and the splash alike.
+- **Screen titles** are set in sentence case, as their strings are written (ui-plan 3.3); the XL button keeps caps.
+- **Epic** is our own amethyst `#B066D9` (text `#D08CE0`) instead of Tailwind's purple-500: 4.52:1 on surface-1 and
+  3.13 on surface-3 for graphics, the text variant at least 4.63 on every surface, ΔE2000 18.3 from Aeon and 12.5 from
+  the Aeon drum's highlight (the capsule palette test's floor is 12).
+- **One palette:** Collection, Customize, the War Council, the class-icon and avatar discs, the locked silhouettes and
+  the capsule stage (room, panels, card backs) are on the slate tokens. Violet stays for Epic, Dust, the Aeon tier and
+  the Cosmic age.
+- **The splash** (owner item 3): static HTML and CSS on the slate: the lockup as paths, the emblem's hourglass running
+  and turning over as the loading sign, and three of the game's own troops (Stone, Medieval, Future) in the player's
+  blue marching on a strip of the game's own ground. One WebP atlas of their walk frames (`public/splash/troops.webp`,
+  54 KB, fetched at low priority) and the strip (`public/splash/road.webp`, 4.4 KB, cut from the tar pits ground), both
+  built by `tools/splash/build_troops.py`; every cycle is retimed from the sheets' stride data to one ground speed and
+  the strip scrolls at that speed, so no foot slides. No script before it paints; Reduce motion shows it still.

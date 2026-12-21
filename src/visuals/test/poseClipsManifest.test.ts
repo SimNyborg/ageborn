@@ -1,0 +1,56 @@
+/**
+ * Items 51/52's signature and formation poses (`charge`, `shield_lock`, `spear_set`, `pike_set`, `aim`, ...; the
+ * pipeline's POSE_CLIPS) are rendered into a unit's extras sheet and registered in its manifest entry, so the view can
+ * see which poses a unit has (DESIGN A18.17.10; `docs/signatures/art-1.md`). Nothing plays them until a drop ships.
+ */
+import { describe, expect, it } from 'vitest';
+import { MANIFEST } from '../manifest';
+import { SKIN_SHEETS } from '../skinSheets.gen';
+import { UNIT_SHEETS } from '../unitSheets.gen';
+import { POSE_CLIPS } from '../../../art/blender/gen_unit_manifest.mjs';
+
+interface ClipMeta {
+  durationMs?: number;
+  durationsMs?: number[];
+  loop?: boolean;
+  sequence?: number[];
+  loopFrom?: number;
+}
+interface SheetJson {
+  animations: Record<string, string[]>;
+  meta: { ageborn: { clips: Record<string, ClipMeta> } };
+}
+/** The installed extras sheets (1x), read at test time. */
+const X_SHEETS = import.meta.glob<SheetJson>('/public/art/units/*/*.x.json', { eager: true, import: 'default' });
+
+describe('pose clips in the manifest (items 51/52)', () => {
+  it('every pose clip of an installed extras sheet is listed in its unit summary and manifest entry with its timing', () => {
+    let n = 0;
+    for (const s of [...UNIT_SHEETS, ...SKIN_SHEETS]) {
+      const x = X_SHEETS[`/public/art/units/${s.age}/${s.slug}.x.json`];
+      const poses = Object.keys(x?.meta.ageborn.clips ?? {}).filter((c) => POSE_CLIPS.includes(c));
+      for (const name of poses) {
+        const meta = x?.meta.ageborn.clips[name];
+        expect(s.clips[name], `${s.slug} ${name}`).toEqual({ durationMs: meta?.durationMs, loop: meta?.loop === true, ...(s.clips[name]?.impactAt !== undefined ? { impactAt: s.clips[name]?.impactAt } : {}), pose: true });
+        const def = MANIFEST[s.visualId];
+        expect(def?.clips[name], `${s.visualId} ${name}`).toEqual({ kind: 'atlas', ref: name, durationMs: meta?.durationMs, loop: meta?.loop === true });
+        n++;
+      }
+      // a summary never flags a clip the sheets do not hold as a pose
+      for (const [name, c] of Object.entries(s.clips)) if (c.pose) expect(poses, `${s.slug} ${name}`).toContain(name);
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+
+  it('a pose with a lock before its loop (`loopFrom`) loops a whole held part that starts on a real step', () => {
+    for (const [path, x] of Object.entries(X_SHEETS)) {
+      for (const [name, c] of Object.entries(x.meta.ageborn.clips)) {
+        if (!POSE_CLIPS.includes(name) || c.loopFrom === undefined) continue;
+        const steps = c.durationsMs ?? [];
+        expect(c.loop, `${path} ${name}`).toBe(true);
+        expect(Number.isInteger(c.loopFrom) && c.loopFrom > 0 && c.loopFrom < steps.length - 1, `${path} ${name} loopFrom ${c.loopFrom}`).toBe(true);
+        expect(x.animations[name]?.length, `${path} ${name}`).toBe(steps.length);
+      }
+    }
+  });
+});

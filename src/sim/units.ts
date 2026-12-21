@@ -39,15 +39,25 @@ export function spawnUnit(
   if (fx && fx.hpBp !== 0) maxHp = Math.trunc((maxHp * (BP + Math.min(caps.hpBp, fx.hpBp))) / BP);
   const healBp = fx && fx.healBp !== 0 ? BP + fx.healBp : BP;
   const innateMax = r.innate ? scaleCenti(r.innate.amount, lvl) : 0;
-  const attacks: AttackRt[] = r.attacks.map(() => ({
-    targetId: NO_TARGET,
-    impactTick: 0,
-    nextAttackTick: 0,
-    lastAttackTick: NEVER,
-    retargetTick: 0,
-    firstHit: false,
-    bite: false,
-  }));
+  const momentum = r.sig?.momentum ?? null;
+  const attacks: AttackRt[] = r.attacks.map((a, i) => {
+    const st: AttackRt = {
+      targetId: NO_TARGET,
+      impactTick: 0,
+      nextAttackTick: 0,
+      lastAttackTick: NEVER,
+      retargetTick: 0,
+      firstHit: false,
+      bite: false,
+    };
+    // Signatures (A18.17.3): the per-attack state exists only where a rule uses it (hashed only then).
+    if (momentum && i === 0) st.chargeSwing = false;
+    if (a.shove) {
+      st.swings = 0;
+      st.shoveSwing = false;
+    }
+    return st;
+  });
   const px = clampToLane(side, x, r.half);
   const u: UnitRt = {
     id: ctx.s.nextId,
@@ -92,13 +102,27 @@ export function spawnUnit(
     cls: ctx.rules.research.classOfRole[r.def.role] ?? -1,
     picks: at.picks,
     fx,
-    mail: at.mail,
+    // Hardened (A18.17.3) shares Mail's flat cut: the larger of the two applies, never their sum.
+    mail: hardenedCut(r, lvl, at.mail),
     lastEngagedTick: NEVER,
     auraGuardBp: 0,
     auraCoverBp: 0,
     decayed: false,
     summons: [],
+    form: 0,
+    formDamageBp: 0,
+    formSpeedBp: 0,
+    formAttackSpeedBp: 0,
+    coverBehind: 0,
+    coverBp: 0,
+    coverStops: 0,
   };
+  if (momentum) {
+    u.runUp = 0;
+    u.stall = 0;
+  }
+  // The Legion's testudo (A18.17.6): open at spawn; the state exists (and is hashed) on legionaries only.
+  if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
   // A squad member uses its share of the card's pop (X0 M1: pop ÷ count).
@@ -171,6 +195,13 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
     auraCoverBp: 0,
     decayed: false,
     summons: [],
+    form: 0,
+    formDamageBp: 0,
+    formSpeedBp: 0,
+    formAttackSpeedBp: 0,
+    coverBehind: 0,
+    coverBp: 0,
+    coverStops: 0,
     fort: {
       pad,
       kind,
@@ -190,6 +221,12 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
   ctx.s.sides[side].pop += r.pop;
   emit(ctx, { e: 'unitSpawned', id: u.id, side, card, x: u.x, summoned: false, level: u.level });
   return u;
+}
+
+/** The flat cut per hit taken, centi: the larger of the research Mail and the card's Hardened at its level (A18.17.3). */
+function hardenedCut(r: UnitRules, lvlBp: number, mail: number): number {
+  const h = r.sig && r.sig.hardened > 0 ? scaleCenti(r.sig.hardened, lvlBp) : 0;
+  return h > mail ? h : mail;
 }
 
 /** A wall, tower or camp (a fort's twin, A16.14.8). */
