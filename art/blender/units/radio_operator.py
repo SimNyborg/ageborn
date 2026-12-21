@@ -77,9 +77,9 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Modern youth (a small chin, a button nose, big bright eyes, freckles),
-# talking: the radio operator, a lean build
+# talking: the radio operator, a standard build
 HEAD_TYPE = H.card("modern", "youth", hair=None, mouth="open", tone="rosy")
-BUILD = "lean"
+BUILD = "standard"   # lean: the torso's damage spot (-6, 24) met the strap instead of the team tunic
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.CREAM: "cloth",
                            R.OLIVE: "cloth", R.OLIVE_LT: "polymer", MW.BOOT: "leather", "#2B2A2E": "leather",

@@ -74,7 +74,7 @@ LOOK_SHADE = MW.SHADE_SOLDIER
 # team, a standard build
 HEAD_TYPE = H.card("modern", "round", hair=None, moustache=None, tone="tan")
 BUILD = "standard"
-SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({B.SKIN: "skin", B.HAIR: "fur", B.KHAKI: "cloth", B.KHAKI_LT: "cloth", KM.NET: "cloth",
                            KM.FELT: "cloth", KM.CREAM: "cloth", TROUSERS: "cloth", B.OLIVE_LT: "cloth",
                            B.OLIVE: "iron", BED: "iron", MW.BOOT: "leather", "#2B2A2E": "leather",

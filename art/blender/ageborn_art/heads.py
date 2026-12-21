@@ -99,7 +99,7 @@ BASE = {
                  low_lid=0.14, brow="thin", brow_w=0.8,
                  mouth="grim", cranium="std"),
     # a round, full face: jowls and a double chin, a big bulb nose, smiling eyes, rosy cheeks
-    "round": dict(jaw="jowl", nose="bulb", eyes="round", eye_k=0.88, lid=0.12, smile_lid=0.55, pupil_k=0.9,
+    "round": dict(jaw="jowl", nose="bulb", eyes="round", eye_k=0.88, lid=0.12, smile_lid=0.45, pupil_k=0.9,
                   brow="worried", brow_w=0.9,
                   mouth="smile", marks=("cheeks",), cranium="std"),
     # a small soft chin and a button nose under a big cranium, big bright eyes, freckles
@@ -108,7 +108,7 @@ BASE = {
                   marks=("freckles",), cranium="std", age="young"),
     # gaunt: high cheekbones, a big hooked nose, heavy lids, bushy pale brows, creases
     "elder": dict(jaw="pointed", cheekbones=True, nose="hook", nose_k=1.1, eyes="round", eye_k=0.85, pupil_k=0.75,
-                  lid=0.42, lid_tilt=-1.1, brow="bushy", brow_w=1.2, mouth="frown", marks=("crow", "fold", "bags"),
+                  lid=0.36, lid_tilt=-1.1, brow="bushy", brow_w=1.2, mouth="frown", marks=("crow", "fold", "bags"),
                   cranium="dome",
                   age="old"),
 }
@@ -409,7 +409,8 @@ def _hair(s, f, capped):
     out = []
     h = s["hair"]
     if capped:
-        h = {"mop": "crop", "wild": "crop", "curly": "crop", "topknot": "crop", "fringe": "crop"}.get(h, h)
+        h = {"mop": "crop", "wild": "crop", "curly": "crop", "topknot": "crop", "fringe": "crop", "receding": "crop",
+             "tonsure": "crop"}.get(h, h)
         hb = s["hair_back"]
         if hb not in (None, "none") and h not in (None, "bald"):
             g = Geo()
@@ -425,17 +426,24 @@ def _hair(s, f, capped):
     if h in ("crop", "mop", "fringe", "topknot", "ponytail", "wild", "curly", "bun", "long"):
         cap = Geo()
         cap.blob((x0 - 0.5 * k, y0, z0 + 0.08 * rz), (rx + 0.45 * k, ry + 0.45 * k, rz + 0.4 * k), p=2.25, cuts=12)
-        # the hairline: high over the brow, steeply down the temple to a sideburn in front of the ear; the nape
-        cap.clip((f.cx - 2.2 * k, 0, f.cz + 8.4 * k), (1.0, 0, -0.75))
-        cap.clip((x0, 0, z0 - 0.62 * rz), (0, 0, -1.0))
-        # one curl at the temple and a sideburn, so short hair reads as hair, not as a cap
-        zz = f.cz + 6.0 * k
-        xx = f.cx - 3.4 * k - 0.75 * (8.4 * k - (zz - f.cz))          # just behind the temple line
-        for yy in (y0 - 0.82 * ry, y0 + 0.82 * ry):
-            cap.blob((xx, yy, zz), (2.4 * k, 1.3 * k, 2.0 * k), p=2.0, rot=(0, 30, 0))
-        if h == "crop":
-            for yy in (y0 - 0.9 * ry, y0 + 0.9 * ry):
-                cap.blob((x0 + 0.06 * rx, yy, f.cz - 0.6 * k), (1.9 * k, 1.3 * k, 3.4 * k), p=2.1)
+        if capped:
+            # under a hat only the back of the head shows hair: a hairline behind the ear that slopes back to the
+            # nape (a hairline at the temple and a sideburn read, between a low brim and the jaw, as a dark mask
+            # round the eye: the Squire and the Sergeant in the pilot)
+            cap.clip((x0 - 0.40 * rx, 0, f.cz), (1.0, 0, -0.35))
+            cap.clip((x0, 0, z0 - 0.62 * rz), (0, 0, -1.0))
+        else:
+            # the hairline: high over the brow, steeply down the temple to a sideburn in front of the ear; the nape
+            cap.clip((f.cx - 2.2 * k, 0, f.cz + 8.4 * k), (1.0, 0, -0.75))
+            cap.clip((x0, 0, z0 - 0.62 * rz), (0, 0, -1.0))
+            # one curl at the temple and a sideburn, so short hair reads as hair, not as a cap
+            zz = f.cz + 6.0 * k
+            xx = f.cx - 3.4 * k - 0.75 * (8.4 * k - (zz - f.cz))          # just behind the temple line
+            for yy in (y0 - 0.82 * ry, y0 + 0.82 * ry):
+                cap.blob((xx, yy, zz), (2.4 * k, 1.3 * k, 2.0 * k), p=2.0, rot=(0, 30, 0))
+            if h == "crop":
+                for yy in (y0 - 0.9 * ry, y0 + 0.9 * ry):
+                    cap.blob((x0 + 0.06 * rx, yy, f.cz - 0.6 * k), (1.9 * k, 1.3 * k, 3.4 * k), p=2.1)
         if h in ("mop", "fringe"):      # a fringe lying on the forehead, its edge above the brow
             cap.blob((f.cx - 4.6 * k, y0, f.cz + 7.6 * k), (3.2 * k, ry * 0.86, 2.3 * k), p=2.3, rot=(0, 20, 0))
         if h == "mop":
@@ -706,15 +714,20 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     beard_col = hair_hex(s["beard_col"]) if s["beard_col"] else (beard_hex or hair)
     brow_col = hair_hex(s["brow_col"]) if s["brow_col"] else (brow_hex or beard_col)
     k = r[2] / 11.4
+    # The eye must keep its white at game scale (1.83 px/lu): the pilot's small, narrowed and heavy-lidded eyes went
+    # dark at 20-30 px. A heavy lid closes at half the rate past 0.36, a small eye is 0.8 of the face kit's, an almond
+    # keeps 0.8 of its height, and the pupil never covers more than 55% of the white's width or 62% of its height.
+    if 0.36 < s["lid"] < 0.95:
+        s = dict(s, lid=0.36 + (s["lid"] - 0.36) * 0.5)
     # eyes: whites on the head, pupils on their own joint (the clips move it)
     ek = s["eye_k"]
     if s["eyes"] == "small":
-        ek *= 0.68
+        ek *= 0.8
     elif s["eyes"] == "wide":
         ek *= 1.08
     erx, ery, erz = eye_r[0] * ek, eye_r[1] * ek, eye_r[2] * ek
     if s["eye_shape"] == "almond":
-        erx, erz = erx * 1.14, erz * 0.74
+        erx, erz = erx * 1.14, erz * 0.8
     elif s["eye_shape"] == "tall":
         erx, erz = erx * 0.92, erz * 1.1
     if capped and erz > eye_r[2]:
@@ -734,6 +747,8 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     pk = {"small": 0.86, "wide": 0.78}.get(s["eyes"], 1.0) * s["pupil_k"]
     pe = (erx * erz / max(1e-6, eye_r[0] * eye_r[2])) ** 0.5
     prx, pry, prz = pupil_r[0] * pk * pe, pupil_r[1] * pk * pe, pupil_r[2] * pk * pe
+    pc = min(1.0, 0.55 * erx / prx, 0.62 * erz / prz)
+    prx, pry, prz = prx * pc, pry * pc, prz * pc
     lu, lv = s["look"]
     px = cxw + erx * 0.80 - (0.5 * k if s["lid"] > 0.2 else 0.0) + lu * erx * 0.18 - abs(lv) * erx * 0.10
     pz = cz - 0.3 * k + lv * erz * 0.42
