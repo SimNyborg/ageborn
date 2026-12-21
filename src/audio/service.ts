@@ -52,6 +52,7 @@ import {
   type SoundDef,
   type SoundGroup,
 } from './sounds';
+import { currentSoundSet, musicFor, sfxFilesFor, type SoundSet } from './soundSet';
 import { createAudioContext, isRunning, keepAlive, unlockContext } from './unlock';
 import {
   balancePan,
@@ -256,6 +257,14 @@ export class WebAudioService implements AudioService {
     return out;
   }
 
+  /**
+   * Sheets that are no sound group's: the dev switch's test batch (`soundSet.ts`), which holds UI and battle sounds,
+   * so it loads with the boot sheets and is never let go of.
+   */
+  private extraSheets(): string[] {
+    return this.files ? this.files.sheets().filter((s) => !(SOUND_GROUPS as readonly string[]).includes(s)) : [];
+  }
+
   /** Loads effect sheets in order, one after the other (after unlock). */
   private loadSheets(sheets: readonly string[]): void {
     const files = this.files;
@@ -358,7 +367,7 @@ export class WebAudioService implements AudioService {
       for (const l of MUSIC_LAYERS) this.engine.setLayer(l, this.pendingLayers[l]);
       this.engine.transpose(this.pendingTranspose);
     }
-    this.loadSheets(BOOT_SHEETS);
+    this.loadSheets([...BOOT_SHEETS, ...this.extraSheets()]);
     const cue = this.engine.cue;
     if (cue) this.loadSheets(SHEETS_FOR_CUE[cue] ?? []);
     const doc = typeof document !== 'undefined' ? document : null;
@@ -386,7 +395,7 @@ export class WebAudioService implements AudioService {
     const files = this.files;
     if (!files || files.failed) return [];
     const cue = this.engine ? this.engine.cue : null;
-    const keep = new Set<string>([...KEPT_SHEETS, ...(cue !== null && SHEETS_FOR_CUE[cue] ? SHEETS_FOR_CUE[cue] : ['stone', 'bronze'])]);
+    const keep = new Set<string>([...KEPT_SHEETS, ...this.extraSheets(), ...(cue !== null && SHEETS_FOR_CUE[cue] ? SHEETS_FOR_CUE[cue] : ['stone', 'bronze'])]);
     const gone = files.releaseIdle(keep, SFX_SHEET_IDLE_MS, now);
     for (const sheet of gone) {
       const src = files.files.sheets[sheet]?.src;
@@ -831,6 +840,11 @@ export interface CreateAudioOptions extends WebAudioServiceOptions {
   /** Render the rest in idle time (default true). */
   lazy?: boolean;
   idle?: (task: () => void) => void;
+  /**
+   * Which recorded files play where `sfxFiles` and `music` are not given (default: the page's dev switch,
+   * `?dev=1&sound=eleven` for the ElevenLabs test batch; `soundSet.ts`).
+   */
+  soundSet?: SoundSet;
 }
 
 /**
@@ -838,7 +852,12 @@ export interface CreateAudioOptions extends WebAudioServiceOptions {
  * time. The context itself starts on `unlock()` at the first gesture.
  */
 export function createWebAudioService(o: CreateAudioOptions = {}): { service: WebAudioService; boot: RenderStats | null } {
-  const service = new WebAudioService(o);
+  const set = o.soundSet ?? currentSoundSet();
+  const service = new WebAudioService({
+    ...o,
+    ...(o.sfxFiles === undefined && set !== 'shipped' ? { sfxFiles: sfxFilesFor(set) } : {}),
+    ...(o.music === undefined && set !== 'shipped' ? { music: musicFor(set) } : {}),
+  });
   // With the recorded sheets the boot render is wasted work (perf audit 2026-10-01: 0.6 s of main
   // thread on a mid-range phone, the longest boot task). A sound played before its sheet decodes
   // renders its ZzFX fallback on first use; if the files fail, `renderLazily` renders the rest.

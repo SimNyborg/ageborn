@@ -193,7 +193,8 @@ document.getElementById('sfx').innerHTML = (PAGE.sfx || []).map((id) => {
 const LINES = [['countdown', 'Three, two, one, Fight!', 'nedtællingen'], ['victory', 'Victory!', 'sejr'], ['defeat', 'Defeat', 'nederlag'], ['legendary', 'Legendary!', 'Legendary-kort']];
 document.getElementById('voices').innerHTML = Object.entries(PAGE.voice_cards || {}).map(([v, card]) => {
   const cls = v === 'A' ? 'a' : 'b';
-  return `<div class="card"><h3>${esc(card.title)}</h3><p>${esc(card.what)}</p><div class="row">${LINES.map(([line, t, sub]) => btn(`vo_${v}_${line}`, t, sub, cls)).join('')}</div></div>`;
+  const ctx = LINES.filter(([line]) => CLIPS[`vo_${v}_${line}_ctx`]);
+  return `<div class="card"><h3>${esc(card.title)}</h3><p>${esc(card.what)}</p><div class="row">${LINES.map(([line, t, sub]) => btn(`vo_${v}_${line}`, t, sub, cls)).join('')}</div><p>I spillet, med musikken under:</p><div class="row">${ctx.map(([line, t, sub]) => btn(`vo_${v}_${line}_ctx`, t, sub, cls)).join('')}</div></div>`;
 }).join('');
 
 const rows = PAGE.ledger || [];
