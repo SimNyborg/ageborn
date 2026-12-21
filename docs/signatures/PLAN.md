@@ -51,10 +51,13 @@ S = `/tmp/claude-0/s/448263306536/scratchpad`. Main tree and integration branch 
    work that cannot change the game). Keep your report `docs/signatures/reports/<track>.md` current and commit it
    (it sits under a `reports/` ignore rule: `git add -f`). Message the orchestrator (`SendMessage` to `main`) with the
    commit hash at every milestone and at least hourly.
-7. **The machine (COMMON.md 3).** Match batches, balance and benches go through `S/bin/quiet.sh <TAG> <min> "<what>"`
-   in short batches; screenshot batches through `S/bin/capture.sh`; Blender through `S/bin/blender_run.sh`. While
-   `quiet` or `e2e` is held by someone else, start no Blender run, capture batch or page load. After a full test run,
-   `S/bin/clean_vitest_tmp.sh`. Never delete `/tmp/code-sign`, `/tmp/claude-0` or `/tmp/tsx-0`.
+7. **The machine (COMMON.md 3).** Heavy jobs go through `S/bin/heavy.sh <TAG> <command...>`: tsc, vitest, eslint,
+   production builds, and (since 2026-12-21) deterministic match batches, balance runs and duels, whose results do not
+   depend on the load (only their wall time does). `S/bin/quiet.sh <TAG> <min> "<what>"` is for timing only: G9's
+   bench, frame time, memory, first paint, in short batches. Screenshot batches through `S/bin/capture.sh`; Blender
+   through `S/bin/blender_run.sh`. While `quiet` or `e2e` is held by someone else, start no Blender run, capture batch
+   or page load. After a full test run, `S/bin/clean_vitest_tmp.sh`. Never delete `/tmp/code-sign`, `/tmp/claude-0` or
+   `/tmp/tsx-0`.
 8. **Tests before each milestone commit:** the tests of what you touched, `npx tsc -p tsconfig.json --noEmit`,
    `npx tsc -p tsconfig.node.json --noEmit`, and `npx eslint` on your paths (typecheck and lint may show errors in
    other tracks' unfinished files: filter to yours). UI and view changes: Playwright screenshots at 844 × 390 and
