@@ -27,7 +27,7 @@
  *
  * Speed (gate G9, A18.17.14): the pass runs every tick, so it allocates nothing in the usual case. It reads each
  * file in order from the spatial index (built just before it in step 6) instead of sorting, reuses its entries and
- * lists, skips a side with fewer than two troops that have a role (every formation needs two), and leaves
+ * lists, skips a formation kind whose troops are too few in the file (and a side where none can form), and leaves
  * `ctx.forms` as it is when no membership changed.
  */
 import type { Side } from '@/contracts';
@@ -49,6 +49,7 @@ import {
   ROLE_CHARGER,
   ROLE_COVER,
   ROLE_LINE,
+  ROLE_NONE,
   ROLE_REACH,
   ROLE_SHOVE,
   type LinkRules,
@@ -61,9 +62,9 @@ interface Entry {
   role: number;
   /** A formation member (alive, not stunned; leaping units are not in the file). */
   member: boolean;
-  /** Momentum: a charge in progress (Wedge; `signatures.chargeLive`). */
+  /** Momentum: a charge in progress (Wedge; `signatures.chargeLive`); read on chargers only. */
   charging: boolean;
-  /** Attack 0 had a target in range or a windup last tick (Firing Line). */
+  /** Attack 0 had a target in range or a windup last tick (Firing Line); read on line troops only. */
   shooting: boolean;
 }
 
@@ -85,6 +86,8 @@ const FILES: [Entry[], Entry[]] = [[], []];
 const POOL: Entry[] = [];
 const THREATS: [UnitRt[], UnitRt[]] = [[], []];
 const LINKED: boolean[] = [];
+/** The file's troops per role (`ROLE_*` index). */
+const ROLES: number[] = [0, 0, 0, 0, 0, 0, 0];
 
 export function formationSystem(ctx: Ctx): void {
   if (!ctx.rules.sigActive) return;
@@ -126,7 +129,7 @@ export function formationSystem(ctx: Ctx): void {
     // side 1 walks it forward; side 0 walks it back, keeping id order within a block of units level with each other.
     const file = FILES[side];
     file.length = 0;
-    let roles = 0;
+    const roles = ROLES.fill(0);
     const list = ctx.spatial.bySide[side];
     let i = side === 0 ? list.length - 1 : 0;
     while (side === 0 ? i >= 0 : i < list.length) {
@@ -149,16 +152,17 @@ export function formationSystem(ctx: Ctx): void {
           POOL.push(e);
         }
         used += 1;
+        const role = sig ? sig.role : ROLE_NONE;
         e.u = u;
-        e.role = sig ? sig.role : 0;
+        e.role = role;
         e.member = !isStunned(u);
-        e.charging = chargeLive(ctx, u);
-        e.shooting = u.lastEngagedTick >= ctx.tick - 1;
-        if (e.role !== 0) roles += 1;
+        e.charging = role === ROLE_CHARGER && chargeLive(ctx, u);
+        e.shooting = role === ROLE_LINE && u.lastEngagedTick >= ctx.tick - 1;
+        roles[role] = (roles[role] ?? 0) + 1;
         file.push(e);
       }
     }
-    if (roles >= 2) passSide(ctx, links, side, file, groups, threats[side === 0 ? 1 : 0]);
+    passSide(ctx, links, side, file, roles, groups, threats[side === 0 ? 1 : 0]);
   }
   events(ctx, groups);
 }
@@ -208,9 +212,22 @@ function threatened(ctx: Ctx, run: readonly Entry[], threats: readonly UnitRt[],
   return false;
 }
 
-function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups: Group[], threats: readonly UnitRt[]): void {
+/**
+ * The formations of one side's file, in priority order. A kind whose troops are too few in the file is skipped (each
+ * kind takes troops of its own roles only, and every minimum is at least two), and so is the whole side when no kind
+ * can form; skipping changes nothing.
+ */
+function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], roles: readonly number[], groups: Group[], threats: readonly UnitRt[]): void {
+  const line = roles[ROLE_LINE] ?? 0;
+  const cover = roles[ROLE_COVER] ?? 0;
+  const sq = links.square && line >= links.square.min ? links.square : null;
+  const wall = links.shieldWall && cover >= links.shieldWall.min ? links.shieldWall : null;
+  const ph = links.phalanx && (roles[ROLE_REACH] ?? 0) > 0 && cover + (roles[ROLE_SHOVE] ?? 0) > 0 ? links.phalanx : null;
+  const fl = links.firingLine && line >= links.firingLine.min ? links.firingLine : null;
+  const wedge = links.wedge && (roles[ROLE_CHARGER] ?? 0) >= links.wedge.min ? links.wedge : null;
+  const pack = links.pack && (roles[ROLE_BEAST] ?? 0) >= links.pack.min ? links.pack : null;
+  if (!sq && !wall && !ph && !fl && !wedge && !pack) return;
   const linked = linkFlags(file, links.link);
-  const sq = links.square;
   if (sq) {
     runs(
       file,
@@ -227,7 +244,6 @@ function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups:
       true,
     );
   }
-  const wall = links.shieldWall;
   if (wall) {
     runs(file, linked, wall.min, (e) => e.role === ROLE_COVER, (run) => {
       for (const e of run) {
@@ -239,7 +255,6 @@ function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups:
       groups.push(group(side, FORM_WALL, run, run));
     });
   }
-  const ph = links.phalanx;
   if (ph) {
     for (let i = 1; i < file.length; i += 1) {
       const e = file[i] as Entry;
@@ -251,7 +266,6 @@ function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups:
       groups.push(group(side, FORM_PHALANX, [front, e], [e]));
     }
   }
-  const fl = links.firingLine;
   if (fl) {
     runs(
       file,
@@ -274,14 +288,12 @@ function passSide(ctx: Ctx, links: LinkRules, side: Side, file: Entry[], groups:
       true,
     );
   }
-  const wedge = links.wedge;
   if (wedge) {
     runs(file, linked, wedge.min, (e) => e.role === ROLE_CHARGER && e.charging, (run) => {
       for (const e of run) e.u.form = FORM_WEDGE;
       groups.push(group(side, FORM_WEDGE, run, run));
     });
   }
-  const pack = links.pack;
   if (pack) {
     runs(file, linked, pack.min, (e) => e.role === ROLE_BEAST, (run) => {
       for (const e of run) {

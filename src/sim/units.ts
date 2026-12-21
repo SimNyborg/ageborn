@@ -119,7 +119,7 @@ export function spawnUnit(
     u.runUp = 0;
     u.stall = 0;
   }
-  // The Legion's testudo (A18.17.6): open at spawn; the state exists (and is hashed) on legionaries only.
+  // The Legion's testudo (A18.17.6): open at spawn; the state is set (and hashed) on legionaries only.
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
