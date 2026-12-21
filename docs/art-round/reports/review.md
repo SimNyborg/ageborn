@@ -2552,3 +2552,68 @@ Brief: `docs/art-round/review-7.md`. Under review: `main-ipy06f` ec1f521, agains
   box, on every Home and lobby page; WebKit's ui-budget passed; 2 flaky (WebKit: the HUD budget at 844 x 390, and the
   memory spec's Customize war, which crashed once and passed on retry). CI's check job on ec1f521: typecheck, lint,
   401 test files (9,191 passed, 2 skipped), the build and the size gate all green.
+
+#### First paint (11:28-11:31 UTC, inside `quiet.sh`, load 1.7-2.9)
+
+`bin/boot7.mjs` (POLISH's method, my own script): `dist-live` against `dist-after` served side by side, phone 844 x 390
+at DPR 2, CPU 4x, alternating; warm caches (an untimed load of each first, a fresh page per load) and cold (a fresh
+context per load: a first visit), 8 rounds each; and a throttled first visit (150 ms RTT, 1.6 Mbit/s), 4 rounds.
+Medians in ms (`runs/boot/`):
+
+| | First paint | First contentful paint | First screen drawn (the splash leaves) | Troops' image in | Faces in |
+|---|---|---|---|---|---|
+| warm, live / after | 158 / 152 | 2,344 / 316 | 2,606 / 2,631 | - / 345 | - / 482 |
+| cold, live / after | 146 / 150 | 2,426 / 352 | 2,585 / 2,621 | - / 390 | - / 430 |
+| throttled, live / after | 248 / 250 | 628 / 322 | 10,604 / 11,146 | - / 6,344 | - / 3,271 |
+
+- **The splash paints at once and holds the first paint:** first paint 158 -> 152 ms warm, 146 -> 150 cold, 248 -> 250
+  throttled, all inside the runs' scatter (72-296 ms). The first contentful paint comes 2.0-2.1 s sooner (POLISH: first
+  paint 168 -> 184, FCP 2,448 -> 380, pooled): the lockup is content from the first frame, where the old splash had
+  none until the title. Live's FCP is two-valued (284-356 ms in 4 of 16 local loads, 2.2-3.1 s in the rest).
+- **The first screen** lands as before on a fast link (+25-36 ms, noise). On the throttled link it lands 0.54 s later
+  (10.6 -> 11.1 s): the faces (56.6 KB) and the troops' atlas (55.4 KB) share the link with the boot code. And the
+  troops come in 6.3 s after the splash first paints, so for those seconds a slow first visit shows the lockup over an
+  empty road with three contact shadows (checked in screenshots below).
+
+### 2. World wave D's gate (Future and Cosmic)
+
+(in progress; done so far)
+
+- **look_world** (`bin/lwd.sh`: `look_world.py --ref b6f4d52` on all 52 sheets of the wave: the two bases and their
+  collapse kits, the 12 turrets, the 12 forts' 1x and HD sheets, the six skins and their kits; `metrics/lw_wd.json`,
+  table `metrics/lw_wd_table.txt`): **no failure.** Pixels 0.826-1.016 of the shipped sheet (the Pulse Laser +1.6 %,
+  the Stardust Snare's HD +1.5 %, inside +2 %). Visible team share at or above live on every turret, fort and base,
+  and within 0.2 points on three skins (Bio-Dome 11.19 / 11.34, Nebula Ark 24.95 / 25.14, Solar Sail Ark 25.31 /
+  25.41).
+- **Budgets** (`metrics/scene_sizes.txt`): the six skin sheets 51.3-95.7 KB (at most 100; the Solar Sail Ark is the
+  nearest at 95.7); the thumbnail atlas 66.8 KB (at most 70); the six scenes 53.7-85.8 KB (at most 110, `sizes.py` OK,
+  colour rule under its bound on every strip). The base sheets grew: the Spire 42.5 -> 50.4 KB, the Star Ark 47.8 ->
+  54.1 KB (1x; HD 108 -> 131 and 126 -> 175 KB); the 24 turret files (1x and HD PNGs) 1.71 -> 2.19 MB.
+- **The HD pairs** (job 6's `hdsheets.py` on ec1f521's whole `public/art`, 104 items, `metrics/hdsheets.txt`): every
+  wave D item's halved HD frame is its 1x frame within 2.2-5.5 levels of colour (the Solar Sail Ark 5.5, the Gravity
+  Well 4.4), no silhouette change on any frame, no halo but 2 HD px on the Star Ark. `worldHd.test.ts` passes (below).
+- **Frame time** (the Future classic with the Spire, job 4's `ft.mjs`, the sandbox's real-sim battle, phone at DPR 2,
+  CPU 4x, three alternating pairs of 15 s windows, inside `quiet.sh` 11:21-11:25 UTC; `metrics/ft_future_classic.json`):
+  live 78.6 / 75.9 / 78.9 ms mean (median 66.7-66.8, p95 133), after 72.7 / 72.1 / 76.3 ms (median 66.7, p95 117):
+  **no regression**, the after tree faster in every pair.
+- **Seen on the sheets** (game scale, `boards/sheets/`, before the captures): the two standard bases' collapse kits
+  were not re-rendered (`future.collapse.png` and `cosmic.collapse.png` are byte for byte live's): the Spire's debris
+  still holds the old model's mint light strips and mint crystal shards, the Star Ark's violet crystal shards and a
+  violet glow slab, parts the new models no longer have (`boards/sheets/collapse_kits_x3.png`). To confirm in battle.
+
+### 3. The world HD tier released (Track HD, 650a82b)
+
+(in progress; done so far)
+
+- **Nit 1 (the Rail Depot lamp): fixed.** `hdsheets.py` on ec1f521: the Rail Depot's worst frame is now 3.58 levels
+  from its 1x frame (job 6: 11.9, the coral lamp); every item of the tier is within 5.5 levels, silhouettes unchanged.
+- **Nit 4 (a Restart reloading its bases' HD sheets in its countdown): fixed.** `bin/frames8hd.mjs` (job 6's
+  `frames6hd.mjs` plus `--lowmem`, `navigator.deviceMemory = 2`, the tier's own off rule) on `dist-after`, the Restart
+  path (a battle from Home, then three Restarts the Restart button's way), phone, CPU 4x, Graphics High, tier on, off,
+  on, off, inside `quiet.sh` 11:25-11:28 (`runs/hdopen/`, `bin/openhd.py`, `bin/cdsteps.py`): with the tier on, the
+  first Restart loads the bases' two HD sheets (68-113 ms after the ask; the battle before it came from Home with its
+  showcase stage alive and kept 1x, nit 3), and the second and third Restarts load none (the 6 s linger); every
+  countdown step of every Restart lands on the frame nearest its time, 18 of 18 with the tier on and 18 of 18 off (job
+  6: 25 of 27 on, two a frame late).
+- **On by default where its rules allow:** the same runs hold two world HD sheets (19.9 MB) in battle at Graphics High
+  on the phone at DPR 2 with no `worldhd` in the URL, and none with `deviceMemory` 2 (under 4 GB).
