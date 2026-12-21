@@ -363,3 +363,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   13 h. Added belief T13 (breakouts: weekend or vehicles, open) and a note that batch 2 sets the mix until 01-10.
   Weekly review: docs/weekly-2026-12-21.md. Followers 163. All batch-2 wakes present.
 - 2026-12-21 12:12: DV37 posted (last of batch 1).
+- 2026-12-21 16:36: story-dv37 posted; batch 1 complete.
