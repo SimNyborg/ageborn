@@ -1166,18 +1166,20 @@ const CREST_SHIELD = '#1D1405';
 const RX = 13;
 const RY = 3.8;
 const SILHOUETTE = `M7 8V32A${RX} ${RY} 0 0 0 33 32V8A${RX} ${RY} 0 0 0 7 8Z`;
+/** The Aeon time crystal's lit rim: its highlight (`#B8AAFF`) lightened toward white. */
+const AEON_RIM = '#D4CCFF';
 /**
- * The Aeon time crystal's lit rim: the tier's own highlight just inside the dark outline, so the drum's edge
- * reads at 3:1 or more on every slate surface, where its electric indigo alone is 1.95-2.81:1 (item 55, REVIEW
+ * The Aeon time crystal's lit rim, 0.8 of the outline's width just inside it, so the drum's edge reads at 4:1 or
+ * more on every slate surface and in its own glow, where its electric indigo alone is 1.95-2.81:1 (item 55, REVIEW
  * job 7). It goes over the body; the outline is stroked again on top of it.
  */
-function crystalRim(light: string, ink: number) {
+function crystalRim(ink: number) {
   return (
     <>
       <clipPath id="cap-inside">
         <path d={SILHOUETTE} />
       </clipPath>
-      <path d={SILHOUETTE} fill="none" stroke={light} stroke-width={ink * 2.2} clip-path="url(#cap-inside)" />
+      <path d={SILHOUETTE} fill="none" stroke={AEON_RIM} stroke-width={ink * 2.6} clip-path="url(#cap-inside)" />
       <path d={SILHOUETTE} fill="none" stroke={OUTLINE} stroke-width={ink} stroke-linejoin="round" />
     </>
   );
@@ -1234,7 +1236,7 @@ export function CapsuleIcon(p: IconProps & { tier: CapsuleTier; crests?: number 
         <defs>{body}</defs>
         <path d={SILHOUETTE} fill="none" stroke={PARCHMENT} stroke-opacity=".6" stroke-width={rim} stroke-linejoin="round" />
         <path d={SILHOUETTE} fill={`url(#${gid})`} stroke={OUTLINE} stroke-width={ink} stroke-linejoin="round" />
-        {FINISH[p.tier] === 'stars' ? crystalRim(ramp[0], ink) : null}
+        {FINISH[p.tier] === 'stars' ? crystalRim(ink) : null}
         <ellipse cx="20" cy="8" rx={RX} ry={RY} fill={ramp[0]} stroke={OUTLINE} stroke-width={ink * 0.7} />
       </Svg>
     );
@@ -1271,7 +1273,7 @@ export function CapsuleIcon(p: IconProps & { tier: CapsuleTier; crests?: number 
       <ellipse cx="20" cy="36.2" rx="14.5" ry="2.6" fill="#000" opacity=".28" />
       <path d={SILHOUETTE} fill="none" stroke={PARCHMENT} stroke-opacity=".6" stroke-width={rim} stroke-linejoin="round" />
       <path d={SILHOUETTE} fill={`url(#${gid})`} stroke={OUTLINE} stroke-width={ink} stroke-linejoin="round" />
-      {FINISH[p.tier] === 'stars' ? crystalRim(ramp[0], ink) : null}
+      {FINISH[p.tier] === 'stars' ? crystalRim(ink) : null}
       {/* Material: a drifting starfield on the time crystal, brushed streaks on platinum. */}
       {FINISH[p.tier] === 'stars'
         ? [
