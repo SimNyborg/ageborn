@@ -12,6 +12,7 @@
  *   removed; item 45 5.6's `formation.off` row).
  * - `cover.off.<card>`: `<card>` without its Cover (the ability removed, and its `cover` role, so it forms no Shield
  *   Wall either): the value of a card's cover, which G2 judges a breaker of Cover by (A18.17.14's readings).
+ * - `cover.off`: every card without its Cover, as above (a diagnosis of what Cover adds to a proxy, G5).
  * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
  *   the A18.17.5 starting values (drop 2's rule, built in drop 1; the G2 Square scenario).
  *
@@ -33,7 +34,7 @@ const cache = new WeakMap<CompiledContent, Map<string, CompiledContent>>();
 
 /** Whether `id` names a variant this module builds. */
 export function isVariantId(id: string): boolean {
-  if (id === 'links.off' || id === 'testudo.off') return true;
+  if (id === 'links.off' || id === 'testudo.off' || id === 'cover.off') return true;
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
   return /^(?:line|cover\.off)\.[a-z0-9_]+$/.test(id);
@@ -70,13 +71,18 @@ function build(base: CompiledContent, id: string): CompiledContent {
     }
     return mergePatch(base, { units });
   }
-  const coverOff = /^cover\.off\.([a-z0-9_]+)$/.exec(id);
+  const coverOff = /^cover\.off(?:\.([a-z0-9_]+))?$/.exec(id);
   if (coverOff) {
-    const u = base.units[coverOff[1] as CardId];
-    if (!u) throw new Error(`variant ${id}: unknown unit "${coverOff[1]}"`);
-    const bare = { ...u, abilities: u.abilities.filter((a) => a.kind !== 'cover') };
-    if (bare.formation === 'cover') delete bare.formation;
-    return { ...base, units: { ...base.units, [u.id]: bare } };
+    const one = coverOff[1] as CardId | undefined;
+    if (one !== undefined && !base.units[one]) throw new Error(`variant ${id}: unknown unit "${one}"`);
+    const units = { ...base.units };
+    for (const u of Object.values(base.units)) {
+      if ((one !== undefined && u.id !== one) || !u.abilities.some((a) => a.kind === 'cover')) continue;
+      const bare = { ...u, abilities: u.abilities.filter((a) => a.kind !== 'cover') };
+      if (bare.formation === 'cover') delete bare.formation;
+      units[u.id] = bare;
+    }
+    return { ...base, units };
   }
   const line = /^line\.([a-z0-9_]+)$/.exec(id);
   if (line) {

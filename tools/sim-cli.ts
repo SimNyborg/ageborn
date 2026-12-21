@@ -56,6 +56,7 @@ import { benchSections, runBench } from './signatures/bench';
 import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
 import { gatesSections, runGates } from './signatures/report';
+import { isVariantId } from './signatures/variants';
 import { rowsDefaults, rowsSections, runRows } from './signatures/rows';
 import { SCENARIO_SEEDS } from './signatures/scenarios';
 
@@ -74,7 +75,8 @@ Commands:
                   --tier 7 --level 7 --seed 1 --no-a18 (skip the A18.12 duel and difficulty rows)
                   --no-power-rows (skip the A2.9.12 no_power, bait and gate sniper rows)
                   --no-lane (skip the per-age lane gate: mono Heavy vs tier VII and mono Anti-heavy vs
-                  mono Heavy in every one-age window), --lane-matches N (per row and age; 40 smoke, 80 full)
+                  mono Heavy in every one-age window), --lane-matches N (per row and age; 40 smoke, 80 full),
+                  --variant <id> (with --signatures: every job plays a content variant, e.g. cover.off)
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
                   fort_spam, turret/home turtles and flag_ball + towers, camp_hold_mirror, runner_camp and the
                   per-card rows (each fort vs its age's wall in every one-age window)
@@ -133,7 +135,7 @@ const COMMON_FLAGS = ['out', 'gate', 'workers'];
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures'],
-  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures'],
+  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
@@ -170,6 +172,15 @@ function mode(a: Args): BalanceMode {
 }
 
 /** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
+/** `--variant <id>`: a content variant every job plays (a diagnosis; signature drop runs only). */
+function variantFlag(a: Args): string | undefined {
+  const v = str(a, 'variant', '');
+  if (v === '') return undefined;
+  if (!isDropRun()) throw new Error('--variant needs --signatures n (a signature drop above the live one)');
+  if (!isVariantId(v)) throw new Error(`--variant: unknown content variant "${v}"`);
+  return v;
+}
+
 function outDir(a: Args): string {
   return str(a, 'out', dropReportDir(REPORTS_DIR, signatureDrop()));
 }
@@ -297,6 +308,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         powerRows: bool(a, 'power-rows', true),
         laneRows: bool(a, 'lane', true),
         laneMatches: int(a, 'lane-matches', d.laneMatches ?? 40),
+        ...(variantFlag(a) ? { variant: variantFlag(a) } : {}),
         workers,
         onProgress: progressPrinter('exploits'),
       }, patchedGameContent());

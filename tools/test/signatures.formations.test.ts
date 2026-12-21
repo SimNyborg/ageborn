@@ -197,6 +197,8 @@ describe('the breaker line', () => {
     expect(off.units['hide_shield']?.abilities.some((a) => a.kind === 'cover')).toBe(false);
     expect(off.units['hide_shield']?.formation).toBeUndefined();
     expect(off.units['footman']?.abilities.some((a) => a.kind === 'cover')).toBe(true);
+    const none = contentVariant(drop1, 'cover.off');
+    expect(Object.values(none.units).some((x) => x.abilities.some((a) => a.kind === 'cover') || x.formation === 'cover')).toBe(false);
     const cut = breakerCut(drop1, drop1.units['hide_shield']!, drop1.units['atlatl_thrower']!, 2);
     expect(cut?.off).toBe('cover.off.hide_shield');
     expect(cut?.neutral.opponent).toBe('pebbler');
