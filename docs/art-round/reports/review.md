@@ -2528,7 +2528,7 @@ Brief: `docs/art-round/review-7.md`. Under review: `main-ipy06f` ec1f521, agains
 
 ### 1. Item 55's look: fonts, palette, splash (Track POLISH, jobs 1 and 2)
 
-(in progress; the checks done so far, without a browser)
+The checks without a browser:
 
 - **The builds.** `dist-live` = b6f4d52 (built here). `dist-after` = ec1f521: copied from the orchestrator's verified
   build of 5fcf9a6 (`S/orch/dist-round2`; `src`, `public` and `index.html` are identical between 5fcf9a6 and ec1f521,
@@ -2632,6 +2632,91 @@ player sees, screen by screen (`boards/crops/p_violet_uses.png` and the pairs):
 | The Wardrobe Crate's seal (`#9b5cf6`) | the crate icon (Capsules, Odds, Trophy Road) | the old Epic violet; the crate is not Epic | **to Epic's amethyst or gold** |
 | The foil count pill (`.ui-pill--violet`) | the Card Album's "5 foils" | Epic's text colour on a thing that is not Epic | **to gold or slate** |
 | The Power class (`--cls-power: #b16cf0`) | the class name under every power card (`CardTile`'s class colour) | a class colour 7 hue degrees from Epic's amethyst (271° and 279°): an Epic power card carries two purples that mean different things | a nit: shift Power's hue away from Epic |
+| **The Result over the battle** (`src/app/ui/meta.css`, `.ab-meta[data-behind] .result--win` and `--draw`) | every Victory and Draw in the game: the finished battle dimmed behind its Result | a leftover, and the most seen: the win's scrim is `rgba(40, 28, 72, 0.8) -> rgba(18, 14, 40, 0.9)` (hue 258-262°), the draw's `rgba(36, 32, 60)`. The gallery's Result screens never draw it (they have no battle behind them, so `result.css`'s slate shows), which is how POLISH missed it; the defeat's scrim is navy slate (`#1d2130` at the edge in my capture, hue 227°) | **S2, to slate** (the loss's navy or `result.css`'s own slate, keeping the gold glow) |
+
+The War Council's command track keeps a violet icon tile beside red, grey and gold ones: a category colour, as the
+classes', so it stays.
+
+#### The first launch and the canvas words (capture 13:14-13:23 UTC)
+
+`bin/flow7.mjs` on both builds (`runs/flow/`, boards `boards/flow/`): the splash at fixed moments on a fresh page,
+held (the app's entry blocked) in motion and under Reduce motion, a throttled first visit, a battle from the onboarding
+autopilot to its first evolve, the capsule show, a Ladder battle to its Result, the rotate screen and the War Council.
+
+- **The splash paints at once and reads as Ageborn's own.** At 120 ms the lockup (the hourglass shield, the lettering as
+  paths) stands over three of the game's own troops marching on its own ground under a warm pool of light, at 844 x
+  390, 844 x 340 and 1280 x 720 (`splash_*.png`); live showed a small glyph of a base and two flags on indigo. No words,
+  no stock spinner: the hourglass is the loading sign. It hands over to the title within 0.3-0.7 s on a fast link.
+- **Reduce motion: still.** Two shots 1.1 s apart are identical (0 px changed, phone and desktop) where the moving
+  splash changes 16,000-35,000 px (phone) and 69,000-93,000 px (desktop) between shots 280 ms apart (`held_phone.png`).
+- **A slow first visit** (1.6 Mbit/s, 150 ms; `slow_phone.png`): from 0.4 to 4 s the lockup stands over the warm light
+  and three dark contact shadows, with no road and no troops; the road is in at 6 s, the troops at about 6.3 s, the
+  first screen at 11.1 s (boot7). The three shadows without their troops read as smudges for those seconds (nit 6).
+  Live's frames of this run are not comparable: its page was not held to the throttle (its title showed at 1.5 s,
+  where boot7's throttled runs put live's first screen at 10.6 s).
+- **The evolve banner** ("Medieval Age!" over "New units!") lands in the display face at live's size and place, its
+  outline and colours unchanged (`battle_crops_phone.png`, `battle_desktop.png`). **The HUD's figures** (gold and its
+  rate, army, XP, the cost pills, the cooldown seconds, the power ring, the base bars) read in the new faces in the same
+  layout. The tray's "Longbowman" is squeezed into its card in both builds, as POLISH noted: the label's fit rule, not
+  the face.
+- **The capsule show, the Council, the rotate screen**: the capsule room, the Council's sheet and picks and the rotate
+  screen are slate where live's were violet; the show's canvas words ("Tap on the beat!", "Perfect! x3", the capsule's
+  name, the guarantees) are in the display face and fit as before (`capsule_phone.png`, `council_*.png`, `rotate.png`).
+- **The Result** (a Ladder defeat over its battle): the recap and rewards in the new faces, nothing clipped; the
+  defeat's scrim is navy slate. A Victory's is violet (the table above).
+- **The narrator's subtitle** is set in the text face (`narration.css`: `--ui-font-text`, 700, one line changed); the
+  700 file is one of the three the boot code fetches, so it never waits for a face.
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+Scored: the faces, the wordmark, the palette on the 129 screens, the splash, the flows above.
+- 1 Specific, not average: yes. Lilita One is a common free choice for chunky casual type, but here it is a subset
+  under our own name, the wordmark is our own drawing of it (arch, cast shadow, ramp, band, shine) and the text face is
+  a different family; the splash is made of the game's own emblem, troops and ground.
+- 2 Seen in its set at game scale: yes. 129 screens at three sizes, live beside after, and the flows.
+- 3 No residue: yes. No placeholder; the OFL texts ship; `fonts.test.ts` guards the faces, the splash and the logo.
+  (The gallery's "battle (WP5/WP11)" stand-in is a dev page.)
+- 4 One measured look: yes. Both faces sit in A11's rounded, heavy family; the display face is used for titles,
+  buttons, numbers and banners only.
+- 5 Detail with a purpose: yes. The splash's focal point is the lockup, the troops quiet below it.
+- 6 Things work: yes but for the slow link's shadows without troops (nit 6). The troops' feet hold the ground; the warm
+  light is the stage's, not decoration.
+- 7 No web defaults: **no, in part (UI-1)**: the violet left on the Victory and Draw scrims, the Friend mode's panel
+  and glyph tile, Tailwind's violet-500 on the Profile icon, the Wardrobe Crate's seal and the foil pill. No Inter,
+  Roboto or system stack is the display face, no violet button is left. The all-caps micro labels ("TRAINING MATCH",
+  "GUARANTEES", "BATTLE RECAP", UI-8) stay: audit T-U6, not this job's.
+- 8 Hierarchy, colour by meaning, motion with a job: yes, with the Power class's purple beside Epic's (nit 5). One gold
+  primary per screen; the splash's motion is its loading sign and stops under Reduce motion.
+- 9 Plain and specific: yes. The titles moved to sentence case; no string changed.
+- 10-12 (names and flavour, design, audio): not touched.
+
+#### Verdict, item 1
+
+| Check | Result |
+|---|---|
+| No new clipped, squeezed or wrapped label (844 x 390, 844 x 340, 1280 x 720) | **Pass**: 0 new wraps, 0 new squeezes, 0 visible new clips; 39 / 31 / 99 labels on fewer lines; 50 / 42 / 73 live clips gone |
+| Contrast and hierarchy | **Pass**: Epic's amethyst 3.13-4.52:1 (text 4.63-6.69); one gold primary per screen; the Aeon drum's indigo under 3:1 on slate (nit 4) |
+| The evolve banner and battle numbers | **Pass**: the banner and the HUD's figures in the display face, unchanged in place and size (the lane's floating numbers: item 4's frame pairs) |
+| First launch | **Pass**: the splash paints at once (first paint 152-250 ms, at live's), content 2.0-2.1 s sooner, the first screen as before on a fast link (+0.54 s on 1.6 Mbit/s), Reduce motion still, Ageborn's own |
+| The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Victory (S2) |
+| CI | **Fails until POLISH's 9dd7992 is merged**: the Home profile name's clip (23 ui-budget failures on 98481c4 and ec1f521) |
+
+**Item 55's look can ship**, once POLISH's 9dd7992 (`.wp-profile__name { line-height: 1.25 }`) is merged and CI's
+ui-budget passes; I check it when it lands. Asks: **0 S1, 1 S2, 6 nits** (all presentation, Track POLISH):
+- **S2 (this round, not blocking): the Victory's and Draw's scrim over the battle to slate.** `meta.css`'s
+  `.ab-meta[data-behind] .result--win` and `.result--draw` keep the old violet gradients; every win in the real app
+  shows them. Give them the loss's navy or `result.css`'s slate and keep the gold glow; add the battle-behind variant
+  to the gallery (or a test that `meta.css` holds no violet) so it cannot come back unseen.
+1. Friend mode to slate: the Friend Duel plate's glyph tile, the switcher's "Vs a friend" tag and the room code box
+   (`#2a2440`); the Player chip's green if it needs a colour.
+2. The Profile icon's torso (`#8b5cf6`, Tailwind's violet-500, Progress's "Record" row) to team blue or slate.
+3. The Wardrobe Crate's seal (`#9b5cf6`, the old Epic) to Epic's amethyst or gold; the album's foil pill
+   (`.ui-pill--violet`) to gold or slate.
+4. The Aeon drum's rim a lighter tone (its `#5D3DFF` is 1.95-2.81:1 on slate); the "Two new capsule tiers" notice's
+   violet corner glow can go.
+5. The Power class colour (`#b16cf0`, 271°) away from Epic's amethyst (279°).
+6. A slow first visit shows three contact shadows without their troops for about 6 s: draw the shadows into the
+   troops' atlas (they arrive together) or fetch the 4.5 KB road early so the troops at least have ground.
 
 ### 2. World wave D's gate (Future and Cosmic)
 
@@ -2675,3 +2760,30 @@ player sees, screen by screen (`boards/crops/p_violet_uses.png` and the pairs):
   6: 25 of 27 on, two a frame late).
 - **On by default where its rules allow:** the same runs hold two world HD sheets (19.9 MB) in battle at Graphics High
   on the phone at DPR 2 with no `worldhd` in the URL, and none with `deviceMemory` 2 (under 4 GB).
+
+### 4. The small live changes and the live game under the signatures round
+
+(in progress; done so far)
+
+- **The tests on ec1f521** (`bin/tests7.sh` and `bin/tests7v.sh` through `heavy.sh`, `logs/tests7.log`,
+  `logs/tests7v.log`): 30 files, 299 passed, 1 skipped (the goldens, the content hash, the counters, the signatures'
+  content, schema, drop-1 matrix and counters, release and strings, SIG-AI's live regression, the app's signatures
+  switch, the tray keywords, the world HD tier, the world turret sheets with Bronze's new table, the replay tests and
+  `tests/integrity` whole), and the live-unchanged ones by name (8 files, 104 passed):
+  - goldens 01-17 re-simulate to their recorded hashes, and the folder is byte for byte b6f4d52's but for the new
+    `18-signatures-1`, which passes too;
+  - the live content hash is `7261ed9b` (the snapshot), and `generated/counters.json` keeps input hash `53203c9e`, up
+    to date with the tables and matching a fresh duel run on its sample;
+  - SIG-AI's live regression: its 12 matches give the same commands and the same final hashes;
+  - the aim data, the fonts and the world turret sheets pass.
+- **The production build** (`dist-after`): no drop data in any chunk. None of the drop's ids (`sig1-`), `contentFor`,
+  `SIGNATURE_DROP_IDS` or the preview's loaders is in any file of `assets/`, so `?dev=1&sig=1` has nothing to load in
+  production. The boot chunks carry the round's rule code (the Testudo's, for one), not its data. The content chunk is
+  764,628 B (live 774,436 B).
+- **CI's e2e on ec1f521** (`logs/ci-ec1f521-e2e.log`, finished 12:42 UTC): 773 passed, 26 failed, 2 flaky. 23 are the
+  ui-budget clip of item 1. **The other 3 are new: `tests/e2e/determinism.spec.ts` fails in Chromium, WebKit and
+  Firefox** on "18-signatures-1: ReplayContentMismatchError: replay content 5c10bf62 does not match current content
+  a4910167". The spec's bundle (`tests/e2e/determinism/entry.ts`) compiles only the four fixtures goldens 01-17 were
+  recorded on (`raw`, `rawLast`, `rawX0`, `rawBronzeWave`), not golden 18's signatures fixture, so it fails in Node
+  before any browser runs: on ec1f521 no golden is checked across engines. The 2 flaky: Chromium's HUD held press,
+  WebKit's flows reload.
