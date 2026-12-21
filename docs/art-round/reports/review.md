@@ -2915,6 +2915,25 @@ Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 n
   6: 25 of 27 on, two a frame late).
 - **On by default where its rules allow:** the same runs hold two world HD sheets (19.9 MB) in battle at Graphics High
   on the phone at DPR 2 with no `worldhd` in the URL, and none with `deviceMemory` 2 (under 4 GB).
+- **The rules, one by one** (`bin/hdrules8.mjs` on `dist-after`, every request logged by phase and the provider's world
+  HD state probed in battle; phone 844 x 390, touch, no `worldhd` in the URL; capture 13:40-13:45 UTC,
+  `runs/hdrules/*.json`):
+
+  | Case | World HD in battle | HD requests | Rule |
+  |---|---|---|---|
+  | Graphics High, DPR 2, 16 GB | 2 sheets held, 12.6 MB, the first ready at +0.93 s | 10, all in battle | **on** |
+  | Graphics Lite | none | 0 | **off** |
+  | `deviceMemory` 2 (under 4 GB), High | none | 0 | **off** |
+  | DPR 1, High | none | 0 | **off** |
+  | Home 8 s, Customize's Bases tab 8 s, then a battle | 2 sheets held in battle | 12, **none on Home or in Customize** (the battle's bases and its decorations' props) | **off on menu stages**; nit 2 fixed |
+  | Auto, forced to drop to Lite in battle | at the drop: 1 held (loading, not ready); 5 s later: none held (its 9.0 MB still counted while it lingers); after a Restart: 0 B | 2, before the drop | **let go after an Auto drop** |
+  | A battle, then two Restarts, High | 2 sheets held, 19.9 MB, through both Restarts | 12, all in the first battle | **a Restart reloads nothing** (nit 4) |
+
+  No page error in any run.
+- **The memory spec at its defaults** (pending, the last batch of the chain).
+- **CI's WebKit memory spec on the candidate** (ec1f521's e2e job, `logs/ci-ec1f521-e2e.log`): **passed at the first
+  try**, peaks 450 / 454 / 488 MB on WebKit (Chromium 429 / 443 / 459), world HD held at most 1 sheet on WebKit
+  (the governor's room there); it crashed once at 434 MB on 2026-12-08, not on this run.
 
 ### 4. The small live changes and the live game under the signatures round
 
