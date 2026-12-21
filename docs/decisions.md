@@ -3218,3 +3218,15 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   change at a time on drop content: each drop-changed card in the plan, plus the AI's drop-1 rules as one more entry
   (SIG-AI's "off" variant). It reports each entry's share of the gain, with paired seeds against tier VII in Short.
   Tuning (T) acts on that split; the Cover levers in A18.17.14 wait for it.
+
+## Signatures drop 1 (SIG-LEAD): G1 reads a changed card against 0 or against its own live row (2026-12-21)
+
+- **What the first rows showed:** in the one-age windows some cards sit far from 0 on live content already. The Ursa
+  Paladin reads +28.4 on live content and +25.1 on drop content, and the Flailman −12.0 live against −28.1 drop
+  (n = 400, tier V Balanced, L7, on sig 8ad5929). The live Legendary pass tuned the Ursa to +1.6 in its own setup of
+  the time (this file, "Legendaries"), and the Mammoth reads +46 in a Stone-only war (the open design call above). An
+  absolute ±3 alone would make drop 1 retune live balance.
+- **Decision:** a changed card passes G1 when its drop row is within the bound of 0, or within the bound of its own row
+  on live content in the same window and setup (paired seeds). A new card (the Legion) is held to 0. GATES reports the
+  live row next to each drop row. Tuning moves a card toward 0 where the drop moved it away from its live row (the
+  Flailman, the War Elephant, the Belly Bowman); a card the drop moved closer to 0 is not pushed further (the Ursa).
