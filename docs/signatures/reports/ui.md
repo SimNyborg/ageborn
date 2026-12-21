@@ -14,13 +14,11 @@ Brief: `docs/signatures/ui-1.md` (and `jobs-2.md`, "SIG-AI, SIG-GATES and SIG-UI
 - **Task 4, the Info preview:** done (0fbb076: the `signature` move, every family's beat, Reduce motion; the framing
   and the Legion's dummy fixed from the screenshots in ded0c2c).
 - **Task 5, the captions:** done (064c11c: five first-seen captions, wired in the battle).
-- **Merged:** main-ipy06f b6f4d52 (429eb71; `docs/decisions.md` joined by keeping both appended sections).
-- **Screenshots:** done and judged (two batches, see Evidence).
-- **Open:** the tray tip of a card with two chip rows leaves the screen by 20 px at 844 × 340 (Hide Shield). The fix is
-  ready and waits for the orchestrator's OK, since it touches `Tray.tsx` again: one line moves the keywords into the
-  tip's class line as inline labels (`KeywordInline`, built and tested in `src/ui/components/`), about 38 px shorter
-  for Hide Shield (top about +18 at 844 × 340). A HUD guard that keeps any tip on screen would also cover long live
-  descriptions. The prompt bubble's lone last words: `docs/requests/sig-ui-bubble-balance.md`.
+- **Merged:** main-ipy06f b6f4d52 (429eb71), then 98481c4 (a fast-forward: the orchestrator had merged up to 674ec20).
+- **Screenshots:** done and judged (four batches, see Evidence).
+- **The orchestrator's three approvals (c235c08, on 98481c4):** the tray tip's keywords inline on its class line
+  (`KeywordInline` in `Tray.tsx`), the HUD guard (`hud.css`: a tray tip never leaves the screen) and the balanced
+  prompt bubble (`app.css`, `docs/requests/sig-ui-bubble-balance.md`). Nothing is open.
 
 ## Task 1: the dev switch
 
@@ -170,6 +168,38 @@ Shots in `S/sig-ui/shots/`, frame boards in `S/sig-ui/boards/`.
 | Captions | `shots/caption_cover_{phone,desktop}.png` (fired by the sim in a real battle), `shots/caption_{momentum,raider,aimedShot,testudo}_staged_{phone,desktop}.png`, `shots/caption_raider_reduce_{phone,desktop}.png`; `boards/captions_phone.png` | The battle's prompt bubble, one at a time; under Reduce motion it appears without the pop or the bob (the bubble's own rule). The Aimed Shot (Bronze on) and the testudo (the Legion is unreleased) cannot meet a Stone battle, and Momentum did not come up in the 110 s run, so they are staged in the same bubble; their triggers are the unit tests'. At 844 × 390 the brief's lines end on a lone word ("melee breaks / it."): `docs/requests/sig-ui-bubble-balance.md`. |
 | Info preview beats | `shots/beat_<card>_{phone,desktop}/NN.png`; `boards/beat2_<card>_{phone,desktop}.png`, `boards/beat2_formations_phone.png`, `boards/desktop_beats_pick.png` | Every family: Momentum with the Wedge (tuskback), Cover and the Shield Wall (hide_shield), Hardened (woolly_rhino), Shatter (boulder_hurler), Shove and the Phalanx (bonker), Aimed Shot (belly_bowman), Raider (torch_runner), War Cry (elk_chieftain), the testudo (legion, opened through the router: unreleased), the Phalanx and the Pack alone (spear_hunter, hunting_wolves). |
 | Reduce motion | `shots/beat_<card>_{phone,desktop}_reduce/`; `boards/reduce_phone_all.png`, `boards/beat2_*_reduce.png` | The pose and the chip only: the charge pips and pose in place, the partner fading in, the raid pip, the shell closing in place; no run, shot, knockback or zoom (rule 22). |
+
+**The three approved changes (c235c08), before and after on main-ipy06f 98481c4** (batch 4, 20:14-20:18: before on
+98481c4 as merged, after on c235c08; so POLISH's new fonts are on both sides). Shots in `S/sig-ui/shots4/`
+(`*_before.png`, `*_after.png`), boards `S/sig-ui/boards/b4_*.png`. Tip boxes are top / height in px:
+
+| Tip | 844 × 390 | 844 × 340 | 800 × 360 | 1280 × 720 |
+|---|---|---|---|---|
+| Hide Shield, drop 1, before (two chip rows) | | **-4 / 247** (title cut) | | |
+| Hide Shield, after (inline) | 80 / 213 | 30 / 213 | 52 / 213 | 373 / 213 |
+| Tuskback, after | 82 / 211 | 32 / 211 | 54 / 211 | 375 / 211 |
+| Torch Runner, after | 82 / 211 | 32 / 211 | 54 / 211 | 375 / 211 |
+| Tuskback, live, before = after | 108 / 185 | 58 / 185 | | |
+| Sky Fortress, live (216 characters), before = after | | 35 / 208 | | |
+| Star Leviathan, live (209), before = after | | 26 / 217 | | |
+| Elk Chieftain, live (Stone's longest, 184), before = after | | 26 / 217 | | |
+
+- **Inline keywords** (`tray_tip_*_after.png`, `boards/b4_tray_hide.png`): "INFANTRY [Cover]" with "Forms: Shield
+  Wall · Phalanx" under it; every drop-1 tip is on screen at the four sizes. (Tuskback's 844 × 390 and 844 × 340
+  images were overwritten by the live Tuskback run of the same names; their boxes above are from the log, and the
+  same layout is in `shots3/tray_tip_tuskback_{phone,short}_after.png`, before POLISH's fonts.)
+- **The HUD guard** changes no live tip at the supported sizes: the two longest live descriptions (Sky Fortress and
+  Star Leviathan, staged in a Stone loadout since a battle starts in Stone; a tip looks the same in any age) and
+  Stone's longest fit at 844 × 340 before and after. To show it engaging, 844 × 300 (below the supported sizes):
+  before, the three tips start 5-14 px above the screen; after, each starts 6 px under the top, 197 px tall, and
+  scrolls by 11-20 px, a wheel reaching the end (`tray_tip_*_tiny_{before,after,scrolled_after}.png`,
+  `boards/b4_guard_tiny.png`).
+- **The balanced bubble** (`caption_{testudo,raider}_staged_{phone,desktop}_{before,after}.png`,
+  `boards/b4_captions.png`, `boards/b4_raider.png`): "Tortoise! Arrows glance off; melee breaks / it." becomes
+  "Tortoise! Arrows glance / off; melee breaks it." at 1280 × 720 (at 844 × 390 POLISH's font fits it on one line),
+  and "Raiders run past shooters. Block them with / melee." becomes "Raiders run past shooters. / Block them with
+  melee." at both sizes.
+- Checks: before the merge (the same changes), 8 test files, 153 passed and 1 skipped; eslint and tsc clean.
 
 **Found and fixed from the screenshots (ded0c2c):**
 

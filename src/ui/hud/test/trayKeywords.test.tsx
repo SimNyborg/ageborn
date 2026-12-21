@@ -1,7 +1,7 @@
 /**
  * The tray's long-press tip and the keyword chips (DESIGN A18.17.9; SIG-UI, the orchestrator's approval of the
- * `Tray.tsx` diff, 2026-12-15): on live content the tip has no chips; on drop-1 content a troop's tip shows its keyword
- * chip and, for a formation role, its "Forms: ..." chip, as still labels.
+ * `Tray.tsx` diff, 2026-12-15, and the inline follow-up): on live content the tip has no keywords; on drop-1 content a
+ * troop's tip shows its keyword and, for a formation role, its "Forms: ...", as inline labels on the class line.
  */
 import type { Loadout, MatchConfig } from '@/contracts';
 import { content, type Content } from '@/content';
@@ -77,5 +77,8 @@ describe("the tray's card tip: keyword chips", () => {
     expect(torch).toBe(i18n.t('kw.raider.name'));
     // still labels: the tip's only button is its own (Cancel one, while a card has a queue)
     for (const r of rows) expect(r.querySelectorAll('button').length).toBe(0);
+    // inline on the tip's class line ("INFANTRY [Cover] [Forms: ...]"), so a two-row card still fits at 844 x 340
+    expect(container.querySelectorAll('[data-testid="hud-info-class"] [data-testid="hud-info-kw"]').length).toBe(4);
+    expect(container.querySelectorAll('.ui-kw-chip').length).toBe(0);
   });
 });
