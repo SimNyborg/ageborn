@@ -1,20 +1,20 @@
 /**
- * The counter matrix's duel for the signature drops (DESIGN B4; A18.17.14, G2's readings: the lead's decision of
- * 2026-12-21 on CONTENT's question 9): the sim's duel harness (`src/sim/duel.ts`) with summons counted.
+ * The counter matrix's duel for the signature drops (DESIGN B4; A18.17.14, G2's readings: the lead's decisions of
+ * 2026-12-21 on CONTENT's question 9 and on riders): the sim's duel harness (`src/sim/duel.ts`) with summons and
+ * riders counted.
  *
  * The sim's harness counts only the duelling cards' own units and ends a duel once one side's are all dead, so a
  * summoner that falls while its summons win scores as beaten (in GATES' artillery scenario the Kennel Master
- * scored 4% while its hounds killed every Yeoman Archer). Here a summoner's summons (the units it calls, which the
- * sim spawns with their `summoner`) count with their side from their spawn: a summon's full HP joins the side's HP
- * fielded when it appears, its HP counts in the side's HP left while it lives, and a side is down only when its
- * cards' units and their summons are all dead. The score is HP left over HP fielded (bp).
- *
- * Riders (the fighters that jump off a fallen carrier: the Mammoth Matriarch, Wooden Horse, Siege Belfry and three
- * later Legendaries) are spawned units too, but no summoner's: the lead's rule names summons, so they count only
- * with `riders: true` (measured for the lead; `docs/signatures/reports/content.md`, job 3).
+ * scored 4% while its hounds killed every Yeoman Archer), and a carrier that falls while the riders who jump off it
+ * win scores the same. Here every unit a side spawns during the duel counts with that side from its spawn: a
+ * summoner's summons (the sim spawns them with their `summoner`) and the riders that jump off a fallen carrier (the
+ * Mammoth Matriarch, Wooden Horse, Siege Belfry and three later Legendaries; the lead's decision of 2026-12-21, job
+ * 4). A spawned unit's full HP joins the side's HP fielded when it appears, its HP counts in the side's HP left while
+ * it lives, and a side is down only when its cards' units and everything they spawned are dead. The score is HP left
+ * over HP fielded (bp). `riders: false` leaves the riders out (job 3's duel, kept for comparison).
  *
  * Everything else is the sim's duel step for step (the same set-up, start, ticks and limit; a run also ends when a
- * base falls, as a summon that finds nothing to hit marches on), so a pair in which neither side summons anything
+ * base falls, as a summon that finds nothing to hit marches on), so a pair in which neither side spawns anything
  * duels exactly as in the live matrix (`src/content/test/signatures.summons.test.ts` proves it). `tools/counters.ts` duels with this harness from {@link SUMMONS_COUNT_FROM_DROP} on; the live
  * matrix of drop 0 (`counters.json`) keeps the plain harness it was made with until the switch-on regenerates it.
  *
@@ -28,7 +28,7 @@ import { devSpawn, simCtx } from '../src/sim/debug';
 import { runDuel } from '../src/sim/duel';
 import { levelBp, scaleCenti } from '../src/sim/rules';
 
-/** The first signature drop whose counter matrix counts summons (the lead's decision of 2026-12-21). */
+/** The first signature drop whose counter matrix counts summons and riders (the lead's decisions of 2026-12-21). */
 export const SUMMONS_COUNT_FROM_DROP = 1;
 
 /**
@@ -46,12 +46,12 @@ const START_P_LU = (LANE_MLU / 2 - 150 * MILLI) / MILLI;
 const MAX_TICKS = 1800;
 
 export interface SummonDuelResult {
-  /** HP left of each side (its cards' units and their summons) as bp of its HP fielded. */
+  /** HP left of each side (its cards' units and the units they spawned) as bp of its HP fielded. */
   hpLeftBp: [number, number];
   ticks: number;
-  /** HP fielded per side (centi-HP): its cards' units at the start, plus each summon at its spawn. */
+  /** HP fielded per side (centi-HP): its cards' units at the start, plus each spawned unit at its spawn. */
   fieldedHp: [number, number];
-  /** Summons each side fielded during the duel (riders too with `riders: true`). */
+  /** Units each side spawned during the duel and counted: summons, and riders unless `riders: false`. */
   spawned: [number, number];
   /** The tick each side's cards' own units were all down (where the sim's plain duel ends), or null. */
   ownDownTick: [number | null, number | null];
@@ -60,7 +60,10 @@ export interface SummonDuelResult {
 export interface SummonDuelOptions {
   /** The duel's limit in ticks (default the sim duel's 90 s). */
   maxTicks?: number;
-  /** Count the riders that jump off a fallen carrier as well (default false: the lead's rule names summons). */
+  /**
+   * Count the riders that jump off a fallen carrier (default true: the lead's decision of 2026-12-21); false leaves
+   * them out, as job 3's duel did.
+   */
   riders?: boolean;
 }
 
@@ -101,7 +104,7 @@ export function hpAtSpawn(ctx: Ctx, id: number, card: CardId, level: number): nu
 
 /**
  * `countA` × card `a` on side 0 against `countB` × card `b` on side 1, all at level 1, as the sim's `runDuel`, with
- * each summon counted with its side from its spawn (see the module doc).
+ * each summon and rider counted with its side from its spawn (see the module doc).
  */
 export function runSummonDuel(
   content: CompiledContent,
@@ -141,7 +144,7 @@ export function runSummonDuel(
     for (const e of sim.step([])) {
       if (e.e !== 'unitSpawned' || counted.has(e.id)) continue;
       // A summoner's summon carries its summoner; a rider jumping off a fallen carrier does not
-      if (e.summoner === undefined && !o.riders) continue;
+      if (e.summoner === undefined && o.riders === false) continue;
       counted.add(e.id);
       spawned[e.side] += 1;
       fielded[e.side] += hpAtSpawn(ctx, e.id, e.card, e.level);
