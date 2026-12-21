@@ -2732,11 +2732,17 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   false it still turns the tier off (no world HD sheet loads, the decorations keep their 1x sheets, the governor plans
   with its whole budget) and `?dev=1&worldhd=1` turns it on for a page.
 - **REVIEW's nits, as released:** the Customize diorama's decoration props draw their 1x sheets (no HD loader while a
-  menu stage lives); an HD sheet stays `WORLD_HD_LINGER_MS` (6 s) after its last hold, so a Restart or Play again takes
-  its bases' HD sheets back instead of loading and uploading them again inside its countdown; Rail Depot's HD signal
-  lamp takes the 1x sheet's orange (one palette entry of the HD PNG, used by that lamp alone; the 1x sheet is byte for
-  byte as it was). Left as it is: a battle built while Home's showcase stage still lives (only the dev Quick Battle
-  from Home) keeps its bases and turrets at 1x.
+  menu stage lives); a base that goes before its side left the opening age lets its HD sheet linger
+  `WORLD_HD_LINGER_MS` (6 s), so a Restart takes its bases' HD sheets back instead of loading and uploading them again
+  inside its countdown; Rail Depot's HD signal lamp takes the 1x sheet's orange (one palette entry of the HD PNG, used
+  by that lamp alone; the 1x sheet is byte for byte as it was). Left as it is: a battle built while Home's showcase
+  stage still lives (only the dev Quick Battle from Home) keeps its bases and turrets at 1x.
+- **Only that base lingers** (2026-12-21): every other last hold (a passed age's base at the drop-back, a turret, a
+  drop to Lite) lets the texture go at once. A first cut let every HD sheet linger 6 s after its last hold, but only a
+  Restart in the opening age can use a lingering sheet, while on WebKit, where the HD sheets have no room, each
+  lingering byte comes out of the unit sheets' budget after every evolve and replaced turret (with Graphics High
+  forced, the test profile's war had 41 MB of world HD at its peak against 22-35 MB before). A Restart after a side
+  evolved still loads the opening age's HD sheets in its countdown, as before: they went at the evolve.
 - **What.** The owner approved the tier on 2026-12-08 (`docs/art-round/hd-1.md`). At DPR 2 the world was drawn
   upscaled (bases 1.79x, turrets and decorations 1.49x). All 104 world items now ship an HD sheet next to their 1x
   sheet (`<slug>.hd.{png,json}`): the same render at twice the density (bases and skins 2.05 px/lu, turrets and
@@ -2756,8 +2762,8 @@ Source: review 3b (one blocker, two should-fixes, five nits) and the tracks' rep
   contexts of their own, which can only upload a sheet from its decoded copy (`WorldAtlas.openStage`).
 - **Graphics Auto's verdict (RUNTIME job 4) holds:** a view takes its HD hold only with a frame or motion change
   outside Lite, so a battle that starts at Lite never loads an HD sheet; a drop to Lite mid-battle switches the bases
-  and turrets back to their 1x sheets at once and lets go of their holds (an HD sheet's texture goes 6 s after its last
-  hold, `WORLD_HD_LINGER_MS`; one still loading is thrown away when it lands; a base keeps its hold only while an evolve, a skin's bloom or
+  and turrets back to their 1x sheets at once and lets go of their holds (an HD sheet's texture goes with its last
+  hold; one still loading is thrown away when it lands; a base keeps its hold only while an evolve, a skin's bloom or
   the collapse draws from it), and no new hold starts while Lite lasts.
 - **How it loads:** an HD sheet loads once the battle's unit sheets are in (`unitLoadsSettled`, at most 8 s), so the
   bases-first opening and a hand-over never wait for it; it goes to the GPU through the unit sheets' releaser (its
