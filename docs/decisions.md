@@ -3230,3 +3230,19 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   else above 26): it names the Belly Bowman alone.
 - **The shove says "shoves the target"** in the Bonker's and Hoplite's texts and the Shove keyword's rule, as the lead
   wrote them; the slows' "Strong:" lines say they slow raiders for a blocker to catch.
+
+## Signatures drop 1 (SIG-LEAD): riders count with their carrier; CONTENT's G3 findings go to tuning (2026-12-21)
+
+- **Riders count with their carrier**, as summons count with their summoner (Q9): from their spawn, HP left over HP
+  fielded, and a run ends only when the carrier and its riders are down, in the matrix's duels and in GATES' scenarios.
+  The riders that jump off a fallen Wooden Horse or Siege Belfry are what the card buys; leaving them out would measure
+  part of the card. CONTENT's job 3 found that counting them moves four rows: Wooden Horse vs Phalangite 16 → 60 and
+  vs Belly Bowman 16 → 61, Siege Belfry vs Pikeman 20 → 59 and vs Warhammer Sergeant 25 → 58. Those four named
+  counters then fail G2 and are renamed (CONTENT, to cards that score ≥ 60 against the carrier with its riders), or,
+  where no same-age card does, the carrier goes to tuning as a G3 finding. Not chosen: keeping riders out (one flag),
+  which passes the four names by not counting the riders that beat them.
+- **CONTENT's G3 findings go to tuning (milestone T, the lead):** no Stone card beats the Mammoth Matriarch (Boulder
+  Hurler 47, Spear Hunter 29; both stay named for tuning, the Tuskback at 15 is dropped); only the Belly Bowman beats
+  the Bronze Colossus (72; the Phalangite 46), so the Colossus names it alone and needs a second answer; the Kennel
+  Master's named counters stay below 60 with the summon fix (Greatsword Knight 8 → 30, Mangonel 27 → 21), so they are
+  renamed or the card goes to tuning like the others.
