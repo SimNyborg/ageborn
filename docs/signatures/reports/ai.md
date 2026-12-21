@@ -5,6 +5,14 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~11:45 UTC: **preview with SIG-CONTENT's job 3** (`sig-content` 11a92e3 on this tree: the lead's shove
+  in reach 1a9a78a and the matrix 9686669, summons counted; scratch copy `S/sig-ai/snap-j3`, log
+  `S/sig-ai/verify_j3.log`). Every check passes with no AI change: the live regression keeps every hash; drop-1 fuzz
+  200: 25,659 commands, 0 rejected, 0 over the cap; the clone test green; tier ordering X beats I 100-0, VII beats III
+  94-6 (n = 100); `value.legion` 56.5% with draws half (50 wins, 13 draws, n = 100); GATES' smoke rows `raider_rush`
+  5.0% / 0.0%, `mono_momentum` 0.0% / 0.0%, `mono_legion` 2.5% / 2.5% (Short / Standard War, n = 40), 0 crashes; the
+  mono-Legion in its own one-age window 52.5% with the signature AI, 57.5% without. Win rates here count draws half,
+  as GATES' tools do (`tools/lib/stats.ts`); the earlier `value.legion` lines give wins and draws apart.
 - 2026-12-21 ~10:50 UTC: **the full re-run on the merged tree** (`main-ipy06f` ec1f521: the regenerated matrix
   2e10a86, `@/content/drops`, SIM M4 and G9's cheaper formation pass; `sig-ai` fast-forwarded to it, the two test
   imports came with 1c7be73). Every check passes with no AI change: the live regression keeps every hash; live fuzz
@@ -116,6 +124,8 @@ turrets) against the Balanced brain at tier VII on its baseline plan, drop-1 Sho
 | Signature AI off | M2+M3 | 80 | 10% | 34.9% | 7 (Plunder `noGold`) |
 | The shipped rules, regenerated matrix (2026-12-21) | ec1f521 | 80 | 0% | 41.6% | 0 |
 | Signature AI off, regenerated matrix (2026-12-21) | ec1f521 | 80 | 0% | 38.4% | 32 (Plunder `noGold`) |
+| The shipped rules, shove in reach and job 3's matrix (preview) | + 11a92e3 | 80 | 0% | 37.4% | 0 |
+| Signature AI off, the same (preview) | + 11a92e3 | 80 | 0% | 34.8% | 30 (Plunder `noGold`) |
 
 Every other drop-1 rule toggled alone (form-up hold, pairs and Cover first, raiders for turrets, the Plunder reserve)
 moved nothing beyond noise (16.3-18.8%, n = 80 each). A guard trained into a raid replaces the counter pick the matrix
@@ -128,6 +138,8 @@ rush wins no match with the signature AI on or off (the base lost 41.6% against 
 off, the bot loses 32 commands to Plunder's `noGold`, on, none. Raids into all-ranged armies: the raider side wins
 92.5% with the bonus and 92.5% without (n = 80; the bonus adds 9% raider trains, 924 against 845), so this setup sits
 at its ceiling and shows the bonus neither helping nor hurting. The rule stays; it costs nothing on live content.
+With the shove in reach and job 3's matrix (preview, 11a92e3): 95% with the bonus, 93.8% without (929 against 866
+raider trains).
 
 **The Legion, first look (M2+M3 preview, n = 40, w1.bronze, a scripted mono-Legion proxy vs tier VII):** the Legion
 side wins 67.5% with the signature AI, 62.5% without; a shell closed in every match. That window is not a gate row
