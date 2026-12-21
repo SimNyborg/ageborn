@@ -2720,7 +2720,11 @@ ui-budget passes; I check it when it lands. Asks: **0 S1, 1 S2, 6 nits** (all pr
 
 ### 2. World wave D's gate (Future and Cosmic)
 
-(in progress; done so far)
+Under review: ec1f521 with WORLD-D's wave (the Spire and the Star Ark, the 12 turrets, the 12 forts, the six skins and
+their kits, the six scenes; 2df850e the kits and thumbnails). Before = b6f4d52 (live). WORLD-D's own count: 3.02 ->
+3.41 over 38 items. Scores sheet `S/review/j7/scores/scoresd.py` (`scoresd.txt`); boards `S/review/j7/boards/wd/`.
+
+#### What I checked
 
 - **look_world** (`bin/lwd.sh`: `look_world.py --ref b6f4d52` on all 52 sheets of the wave: the two bases and their
   collapse kits, the 12 turrets, the 12 forts' 1x and HD sheets, the six skins and their kits; `metrics/lw_wd.json`,
@@ -2739,10 +2743,161 @@ ui-budget passes; I check it when it lands. Asks: **0 S1, 1 S2, 6 nits** (all pr
   CPU 4x, three alternating pairs of 15 s windows, inside `quiet.sh` 11:21-11:25 UTC; `metrics/ft_future_classic.json`):
   live 78.6 / 75.9 / 78.9 ms mean (median 66.7-66.8, p95 133), after 72.7 / 72.1 / 76.3 ms (median 66.7, p95 117):
   **no regression**, the after tree faster in every pair.
-- **Seen on the sheets** (game scale, `boards/sheets/`, before the captures): the two standard bases' collapse kits
-  were not re-rendered (`future.collapse.png` and `cosmic.collapse.png` are byte for byte live's): the Spire's debris
-  still holds the old model's mint light strips and mint crystal shards, the Star Ark's violet crystal shards and a
-  violet glow slab, parts the new models no longer have (`boards/sheets/collapse_kits_x3.png`). To confirm in battle.
+- **Captures** (`scen-d.json`: job 4's layout on the seeds of waves B and C's runs, 36 scenarios, phone 844 x 390 and
+  desktop 1280 x 720 at DPR 2, my probe page with `worldhd=0` so both trees draw 1x; `bin/run-capd.sh` inside
+  `capture.sh`): the after side 12:50-13:10 UTC, the live side 13:23-13:39, none failed; the two bases again with the
+  HD tier on 13:38-13:41. They cover the Spire, the Star Ark and the six skins with turrets on all eight mounts and a
+  fort per side (stills at crumble 0-3 on both sides, the blue side's collapse); the four turret sets at every frame
+  for 5 s; every fort and trap of each age on both sides with heavy enemies on the front forts; and the six scenes.
+  Customize: WORLD-D's `scr_fin` (the Bases tab on both ages and each skin equipped, before and after).
+- **Boards** (live above after): `bases/<base>_{phone,desktop}_*` (stills, crumble, collapse, x3 with an HD column for
+  the two bases), `bases/skins5_{0,2}.png`; `tur/<set>_stack.png`, `_x3.png`; `forts/{fu,co}_side{0,1}.png` (every
+  fort and trap at x2), `fu_damage.png`, `co_damage.png`; `scenes/{future,cosmic}_scenes_desktop.png`;
+  `customize_phone.png`; the sheets at game scale in `boards/sheets/`.
+- **The contracts in battle:** every turret sits on its mount on both bases and all six skins, through crumble 0-3 on
+  both sides; the eight collapses play as live (flash, shatter, debris, dust, the turrets falling); the forts break
+  through their stages and fall; the team colours hold on both sides; Customize's stage shows each base and the tiles
+  read as their skins. Nothing broken or missing, no stand-in. One thing is not as it should be: **the two standard
+  bases' collapse kits were not re-rendered** (`future.collapse.png`, `cosmic.collapse.png` and their HD sheets are
+  byte for byte live's). In battle the Spire's collapse throws the old model's mint light strips, its lattice cage and
+  magenta bits, and the Star Ark's its violet crystal shards and a violet glow slab: parts the new models no longer
+  have, in the moment every Future and Cosmic battle ends on (`bases/spire_phone_collapse.png`,
+  `star_ark_phone_collapse.png`, frames 191-231; `boards/sheets/collapse_kits_x3.png`). The six skins' kits are new.
+
+#### Scores (job 4's rubric and scale)
+
+The before column is WORLD-D's, which I checked against my live captures and kept: it sits on my scale (live's mint
+rings, bead rows, magenta lenses and the Cosmic crystal field score where WORLD-D put them). After is mine, at 1x, with
+WORLD-D's in brackets.
+
+| Group | Item | Before | After: SS MAT SHD OUT READ MOT (mean) [WORLD-D] | At game scale |
+|---|---|---|---|---|
+| Base | Spire | 2.93 | 3.5 3.4 3.5 3.5 3.4 3.2 (3.42) [3.50] | a turned ceramic cone with its gate, hex marks and one lamp per light; calm. Pale ceramic on the pale Future city: it holds on its outlines and the dark rings, not on a value step |
+| Base | Star Ark | 2.92 | 3.5 3.4 3.5 3.5 3.5 3.2 (3.43) [3.45] | a rocket ark on legs: window strips, a porthole and a visor where the bead rows were; the armour one material between the bands |
+| Turret | Pulse Laser (starter) | 3.08 | 3.5 3.4 3.5 3.5 3.6 3.4 (3.48) [3.53] | the coils anodized, one status lamp; the barrel reads first |
+| Turret | Arc Coil (starter) | 2.98 | 3.5 3.4 3.5 3.5 3.4 3.4 (3.45) [3.52] | the steel terminal and white discs: a pale stack on the pale city |
+| Turret | Plasma Mortar | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the tube's band |
+| Turret | Gravity Well | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.50] | the dark orb, the magenta gone |
+| Turret | Cryo Pod | 3.10 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the lens |
+| Turret | Tractor Beam | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | the dish reads as live's |
+| Fort | Hardlight Barrier (starter wall) | 2.83 | 3.5 3.4 3.4 3.4 3.5 3.1 (3.38) [3.40] | three framed panes in place of one glowing sheet |
+| Fort | Sentry Pylon | 2.92 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) [3.33] | the steel lens and hex marks |
+| Fort | Clone Bay | 2.92 | 3.4 3.4 3.4 3.3 3.4 3.0 (3.32) [3.35] | the side tank, the dark door, the vats behind glass |
+| Fort | Grav Mire (trap) | 2.77 | 3.2 3.3 3.3 3.2 3.2 3.0 (3.20) [3.25] | a pad with spikes: reads at x2 |
+| Fort | Skyguard Pylon | 2.92 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) [3.37] | the dish turned up |
+| Fort | Mech Bay | 2.92 | 3.5 3.4 3.4 3.3 3.5 3.0 (3.35) [3.37] | the vault and the jib crane |
+| Turret | Ion Turret (starter) | 3.08 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the coils cel, one tip lamp |
+| Turret | Starburst Gun (starter) | 3.08 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.47] | the fins; the star plates of the mounts |
+| Turret | Starfall Battery | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | the dish and shard, as live at 1x |
+| Turret | Tachyon Lance | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.47] | star-white edges for the mint rails |
+| Turret | Shard Spitter | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | as live at 1x |
+| Turret | Event Horizon | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | the rim cel |
+| Fort | Void Rampart (starter wall) | 2.82 | 3.5 3.4 3.4 3.4 3.5 3.1 (3.38) [3.38] | armour plates under sloped copings for the stock purple crystal monoliths: the wave's best change |
+| Fort | Ion Spire | 2.88 | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) [3.33] | a dark emitter for the lilac crystal |
+| Fort | Warp Barracks | 2.92 | 3.4 3.4 3.4 3.3 3.4 3.0 (3.32) [3.33] | the portal; the mint rim gone |
+| Fort | Void Mine (trap) | 2.77 | 3.2 3.3 3.3 3.2 3.2 3.0 (3.20) [3.25] | a dark disc and its core: reads at x2 |
+| Fort | Star Bulwark | 2.92 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) [3.33] | the seams dark; the pill panels as live |
+| Fort | Stardust Snare (trap) | 2.77 | 3.2 3.3 3.3 3.2 3.2 3.0 (3.20) [3.25] | a pile of lilac dust |
+| Skin | Midnight Neon | 3.18 | 3.5 3.4 3.4 3.5 3.5 3.4 (3.45) [3.47] | the neon on the signs and the crown only |
+| Skin | Crystal Spire | 3.12 | 3.4 3.3 3.4 3.5 3.4 3.5 (3.42) [3.45] | the crystals cel, no glow; as live in form |
+| Skin | Bio-Dome Arcology | 3.32 | 3.5 3.4 3.4 3.5 3.5 3.4 (3.45) [3.47] | the light structure |
+| Skin | Nebula Ark | 3.13 | 3.4 3.3 3.4 3.5 3.4 3.5 (3.42) [3.45] | four ports for the bead row |
+| Skin | Asteroid Citadel | 3.10 | 3.4 3.3 3.4 3.5 3.4 3.4 (3.40) [3.43] | five merlons; the mint beam under the rock stays its fiction |
+| Skin | Solar Sail Ark | 3.17 | 3.5 3.4 3.4 3.5 3.4 3.5 (3.45) [3.47] | fewer, larger ports; the vents dark |
+| Scene | Future classic | 2.97 | 3.4 3.3 3.4 3.3 3.4 3.2 (3.33) [3.37] | depth bands, an off-centre arch, darker landmarks; still one grey mass behind the lane |
+| Scene | Cosmic classic | 2.98 | 3.4 3.3 3.4 3.3 3.4 3.4 (3.37) [3.43] | basalt mesas and a ringed moon for the crystal field |
+| Scene | Skyway Metropolis | 3.13 | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) [3.32] | the glow strips dark, three signs |
+| Scene | Terraformed Gardens | 3.28 | 3.4 3.2 3.3 3.3 3.4 3.4 (3.33) [3.33] | the terrace garden and cypresses |
+| Scene | Ringed Giant | 3.28 | 3.4 3.2 3.3 3.3 3.4 3.4 (3.33) [3.35] | the repeats broken |
+| Scene | Nebula Shipyard | 3.28 | 3.3 3.2 3.3 3.3 3.3 3.4 (3.30) [3.30] | the deck's strip dark |
+
+- **The wave, 38 items: 3.02 -> 3.38** (3.381; WORLD-D 3.41). By group: the bases 2.93 -> 3.43; the turrets 3.04 ->
+  3.46; the forts 2.86 -> 3.30 (walls, towers and camps 3.33, the three traps 3.20); the skins 3.17 -> 3.43; the
+  scenes 3.15 -> 3.33.
+- **With the HD tier** (on by default at DPR 2 since 650a82b; `bases/{spire,star_ark}_phone_x3.png`, HD column): the
+  hex marks, the panel seams of the ceramic and the stack's rims come out, about +0.1 in MAT, OUT and READ, as job 6
+  found for the other ages' bases: the Spire 3.47, the Star Ark 3.48 on a 2x screen.
+- We differ most on the Spire (0.08) and the Arc Coil (0.07), both for their pale-on-pale read on the Future city in
+  battle, and by 0.03-0.06 on the forts, traps and scenes, as in waves B and C.
+
+#### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest are the three traps' 3.2).
+- The wave's mean at least 3.5: **not met: 3.38**, 4.53 item-points short over 38 items.
+- The bases and the starter turrets at 3.8 in spirit: **not met.** The Spire 3.42 (art columns 3.45), the Star Ark
+  3.43 (3.48), the Pulse Laser 3.48, the Arc Coil 3.45, the Ion Turret and the Starburst Gun 3.47: the furthest from
+  3.8 of the four waves (wave C's bases 3.43-3.53).
+
+#### Where the gap is: half in the art columns this time
+
+- **By column:** SS 3.42, MAT 3.35, SHD 3.42, READ 3.42 (the art columns 3.40), OUT 3.41, MOT 3.27. Of the shortfall to
+  3.5, 45 % is in OUT and MOT (MOT 32 %: the shipped clips, crumble and stages) and **55 % in the art columns, MAT the
+  largest (21 %)**: the ceramic, armour, basalt and city read as one material each at game scale. Waves B and C had
+  three quarters of their gap in the held columns; wave D has half.
+- **By item:** the forts (3.30) and the scenes (3.33) hold the wave; the turrets (3.46) and the skins (3.43) are near
+  the standard, the bases under it.
+- **What each lever is worth** (`scoresd.py`): the forts' art at 3.5 takes the wave to 3.41; the forts' OUT at 3.5 and
+  MOT at the turrets' 3.4 to 3.41; MOT at 3.5 everywhere to 3.42; MAT at 3.5 everywhere to 3.41; the scenes' art and OUT
+  at 3.5 to 3.40; an HD-like +0.1 in MAT, OUT and READ on the bases, turrets, skins and forts to 3.42. No one lever
+  reaches 3.5; together they would.
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8; decorative glow and stock sci-fi first)
+
+Scored: the 38 items in battle, both viewports, with their kits, crumble and collapse.
+- 1 Specific, not average: yes. The Future reads as a ceramic and steel city with its own marks (the hex nut, the
+  gate), no longer neon; the Cosmic age as a basalt moon with a rocket ark, no longer a purple crystal field. Two stock
+  motifs stay, both outside the wave's changes: the Cosmic lane's hex-and-zigzag deck strip with its crystal tufts
+  (every Cosmic scene, live and after), and the Asteroid Citadel's mint beam (its fiction).
+- 2 Seen in its set at game scale: yes. In battle beside its neighbours, both sides, both viewports, with HD.
+- 3 No residue: **no (X-5, ART-6)**: the Spire's and the Star Ark's collapse kits are the old models' debris (mint
+  strips, the lattice cage, magenta bits; violet crystal shards and a glow slab), seen as each base falls. S2-1.
+- 4 One measured look: yes. Outline, light from the upper left, the age palettes and detail density hold across the
+  bases, turrets, forts and skins.
+- 5 Detail with a purpose: yes, with MAT broad: the ceramic and armour areas are one material at game scale; detail
+  sits at the mounts, the gate and the lamps.
+- 6 Things work; glow as signal: yes. The glow left is signal: one lamp per code light, shot flashes and charges in
+  the fire clips only, the traps armed and sprung, the damage fires and the collapse's ring (events), Midnight Neon's
+  signs (its theme). No light strips, no bead rows, no glowing seams remain on the wave's models.
+- 7-8 (UI) and 9-12 (copy, names, design, audio): not touched.
+
+#### Findings by severity
+
+- **S1:** none.
+- **S2 (WORLD-D):**
+  1. **Re-render the Spire's and the Star Ark's collapse kits** from the new models (`base_collapse.py`, as the six
+     skins' kits were; 1x and HD sheets). Today every Future and Cosmic battle ends with the old models' parts in the
+     debris.
+  2. **The two bases** (3.42 and 3.43, the furthest from 3.8 of the four waves): a value anchor and tertiary detail
+     between the turret boxes (a recessed bay, hatch rows or panel breakup inside the calm boxes' rule), and for the
+     Spire a value step from the pale Future city (a cooler mid tone on the ceramic, or the classic's near band a step
+     darker), as WORLD-D's own lever 3 says.
+  3. **The three traps** (3.20), as in waves B and C: they read at x2, not at 1x in a phone battle. Their sheets have no
+     room (Grav Mire and Void Mine at 1.000 of their pixels), so this needs the trap boxes widened: the orchestrator's
+     call.
+- **Nits:**
+  1. The Cosmic lane's hex-and-zigzag deck strip and its crystal tufts (all three Cosmic scenes, unchanged by the wave):
+     the last stock sci-fi motif of the age.
+  2. The base sheets grew: the Spire 42.5 -> 50.4 KB, the Star Ark 47.8 -> 54.1 KB (HD 108 -> 131 and 126 -> 175 KB):
+     in budget, in the opening's first load.
+
+#### Verdict, item 2
+
+**Wave D does not pass the gate by the number: 3.38 against 3.5 over 38 items, with nothing under 3**, and the bases
+and starters are under 3.8 in spirit. Every item is better than live (+0.37 on average, every one of the 38 up), all
+checks are green (look_world on 52 sheets, the budgets, the HD pairs and `worldHd.test.ts`, the Future classic's
+frame time, the contracts in battle and Customize), nothing regressed, and the decorative glow the brief asked about
+is gone from every model of the wave.
+
+**Can wave D ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call), but not on the same
+grounds as B and C. Their gap sat three quarters in the held columns; wave D's sits half in the art columns, mostly
+MAT, so another pass inside the contracts would gain something here. It should ship anyway because holding it back
+keeps live's Future and Cosmic, the two ages with the most decorative glow and stock sci-fi in the game (neon rings,
+bead rows, glowing seams, purple crystal monoliths), which is exactly the AI tell item 55 is removing; because the HD
+tier, on by default on 2x screens since 650a82b, already adds about 0.05 on the bases; and because the remaining
+levers are each worth 0.02-0.04, none alone enough. The exception should name S2-1 (the collapse kits, small, mostly
+a render) as a must for the next WORLD job, and S2-2 and S2-3 as its scope.
+
+Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 nits.
 
 ### 3. The world HD tier released (Track HD, 650a82b)
 
