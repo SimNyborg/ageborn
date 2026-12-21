@@ -86,11 +86,10 @@ export interface TierParams {
    */
   readsHeldLine: boolean;
   /**
-   * Answers a held ball (SIG-AI job 2, 2026-12-21; GATES' live finding: a Long range and Ranged ball held at the
-   * flag beat tier VII 78% in Short War): from tier V a bot that sees an enemy ball held for 20 s feeds it no
-   * over-committed units, and a bot whose line is shelled by enemy shooters it cannot reach, standing outside its
-   * turret cover while the enemy holds, charges them when its army can take them instead of holding under their
-   * fire (`balls.ts`).
+   * Answers a held long-range ball (SIG-AI job 2, 2026-12-21; GATES' live finding: a Long range and Ranged ball
+   * held at the flag beat tier VII 78% in Short War). From tier V, against an enemy army with Long range troops: a
+   * held ball is fought early (its D is its plain value; a wave goes at 0.6 of it), a set one is matched by training
+   * with no War Council item bought, no bait goes into it, and healers and splash train against it (`balls.ts`).
    */
   answersBall: boolean;
   /**

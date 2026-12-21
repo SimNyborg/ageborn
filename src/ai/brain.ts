@@ -45,7 +45,7 @@ import {
   type Sfc32State,
 } from '@/core';
 import type { BotAction } from './actions';
-import { ballMixBonus, ENGAGE_BP, LONG_RANGE_BALL_MIN, LR_BALL_WAVE_BP, longRangeValue, SHELL_FLAG_PAST, shellingFront } from './balls';
+import { ballMixBonus, LONG_RANGE_BALL_MIN, LR_BALL_WAVE_BP, longRangeValue } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
 import {
   COUNTER_RADIUS,
@@ -547,8 +547,9 @@ export class Brain {
     // moment is met by training up at home, not by banking), and the pop cap goes only at parity with it.
     if (obs.foe.stance !== 'hold') this.foeHoldSince = null;
     else if (this.foeHoldSince === null) this.foeHoldSince = v.now;
-    // A held ball (SIG-AI job 2, V+, `balls.ts`): the same held line, also seen from tier V; the push gate reads it
-    // from VI as before. A long-range ball is one whose army fields Long range troops worth LONG_RANGE_BALL_MIN or more.
+    // A held long-range ball (SIG-AI job 2, V+, `balls.ts`): the enemy army fields Long range troops worth
+    // LONG_RANGE_BALL_MIN or more; its held line is read from tier V for it (the push gate reads other held lines from
+    // VI as before), and it is set once held BALL_SET_TICKS with BALL_MIN_VALUE or more on the line.
     const ballRaw = (t.readsHeldLine || t.answersBall) && obs.foe.stance === 'hold' ? heldLineValue(v, e.midLane, LANE_MLU - GATE_ZONE) : 0;
     const heldRaw = t.readsHeldLine ? ballRaw : 0;
     const setBall = this.foeHoldSince !== null && v.now - this.foeHoldSince >= BALL_SET_TICKS;
@@ -558,9 +559,9 @@ export class Brain {
     // A18.17.11 (V+): an enemy turret the shields of the bot's leading legionary stop counts half.
     const fixedDefence = gateUnits + turretDefence(v, book, t.sigLegion, TURRET_DEFENCE) + fortDefence(v.foeForts, v.foeTraps);
     // SIG-AI job 2 (V+): a held long-range ball is fought early and often, before it masses (traced: tier V, which
-    // goes at it whenever its army can, kept it small; the held-line reading let it mass to the pop cap, where its
-    // arcs and aura beat an army of equal value). Its D is its own plain value, not its turrets: it holds at its
-    // flag, outside their reach.
+    // goes at it whenever its army can, kept it small; the held-line reading let it mass to the pop cap, where it
+    // beat an army of equal value). Its D is its own plain value, not its turrets: it holds at its flag, outside
+    // their reach.
     const lrHeld = lrBall && obs.foe.stance === 'hold' && ballRaw > 0;
     const defence = lrHeld ? ballRaw : fixedDefence + heldLine;
     // Attack clock (A7.2): after 60 s without a ground unit past mid-lane, train scores rise 10% per 5 s,
@@ -767,7 +768,7 @@ export class Brain {
     const opts: MistakeOptions = {};
 
     // Train.
-    let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave });
+    let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld });
     // A16.3 rule 1: the best counter is out of reach but clearly better than anything affordable: save
     // for it (the goal replaces a Treasury or Legendary goal, and the trains are scored again under it).
     // A defensive fort goal (A16.14.7) is not replaced by a counter goal: the wall is for the wave now coming.
@@ -777,7 +778,7 @@ export class Brain {
       this.counterGoal = { card: c.card, amount: c.cost, until: v.now + COUNTER_GOAL_TICKS };
       this.goal = { kind: 'counter', amount: c.cost, card: c.card };
       this.spending = false;
-      trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave });
+      trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld });
     }
     if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
     if (this.bait && !v.ageUncertain) {
@@ -856,22 +857,13 @@ export class Brain {
     // moves from tier III (tiers 0-II keep it at the default).
     const stanceTier = (t.hold || P.holdAnyTier) && !this.opening.noStance;
     const weak = v.myArmy > 0 && v.myArmy * BP < mulBp(HOLD_RATIO_BP, W.hold) * v.foeArmy && (v.turretsBuilt >= HOLD_MIN_TURRETS || (mono >= HOLD_MONO_BP && v.foeArmy >= HOLD_MONO_ARMY));
-    // SIG-AI job 2 (V+, `balls.ts`): while the enemy holds and shooters the bot cannot reach shell its line from outside
-    // the turret cover, a bot whose army can take the enemy army in its half holds its line on those shooters (and does
-    // not fall back) instead of standing under their arcs at the turret cover.
-    const shellAt = stanceTier && lrBall && t.movesFlag && !siege && !allIn ? shellingFront(v, book) : null;
-    const flagAt = (): number => (shellAt !== null ? this.flagOn(shellAt) : this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)));
     if (stanceTier && v.stanceReady && (siege || v.now - this.stanceTick >= STANCE_DWELL)) {
       // Not from Overdrive on: the late game pushes (the gate drops to 1.0 × D, A7.2), and falling back
       // then only dragged mirrors to the Final Bell (tier VIII mirror, Standard: 75% → 86%).
       const falling =
         t.fallback && !hot && !allIn && v.myArmy > 0 && v.foeArmy >= FALLBACK_MIN_FOE && v.myArmy * BP < FALLBACK_RATIO_BP * v.foeArmy && v.foeFront !== null && v.foeFront < e.turretCover + FALLBACK_REACH;
-      // SIG-AI job 2 (V+): a released long-range ball is met head-on, not inside the turret cover, unless the bot's army
-      // is worth less than ENGAGE_BP of the enemy's: its arcs land on standing troops and miss walking ones, and
-      // holding under them, or turning back to the flag mid-fight, lost the fight that charging won.
-      const headOn = lrBall && ballCharging && v.myArmy * BP >= ENGAGE_BP * v.foeArmy;
-      const wantHold = !siege && !allIn && (weak || (ballCharging && !headOn) || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
-      const want = baiting ? 'charge' : falling && shellAt === null ? 'fallback' : wantHold ? 'hold' : 'charge';
+      const wantHold = !siege && !allIn && (weak || ballCharging || (gateFailed && W.hold >= HOLD_ON_GATE_BP));
+      const want = baiting ? 'charge' : falling ? 'fallback' : wantHold ? 'hold' : 'charge';
       // A18.17.11 "Building" (V+) and "Tiers" (VII+): a passed push gate first lets the troops gathered at the flag
       // form up and waits for an own War Cry about to be ready, at most FORM_UP_TICKS; chargers go at once onto a
       // lane clear for their run-up. Drop-1 facts only, so live play never waits here.
@@ -881,7 +873,7 @@ export class Brain {
         formUp = v.now - this.formUpSince < FORM_UP_TICKS;
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
-        const spot = want === 'hold' && t.movesFlag ? flagAt() : null;
+        const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
         add(spot !== null && spot * MILLI !== v.holdP ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS) {
         opts.overCommit = { kind: 'stance', stance: 'charge' };
@@ -889,7 +881,7 @@ export class Brain {
     }
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
     if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege) {
-      const spot = flagAt();
+      const spot = this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now));
       if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE) add({ kind: 'flag', holdP: spot }, SCORE.flag);
     }
 
@@ -1064,13 +1056,6 @@ export class Brain {
       else if (tick - mem.foeTroopsDoneTick <= FOE_FRESH_TICKS) bp = mulBp(bp, FOE_FRESH_GATE_BP);
     }
     return bp;
-  }
-
-  /** The Hold flag just past enemy shooters at `p` (milli-lu; SIG-AI job 2, `balls.ts`), whole lu, inside the flag's range. */
-  private flagOn(p: number): number {
-    const e = this.cfg.book.econ;
-    const at = clamp(p + SHELL_FLAG_PAST, e.flagMin, e.flagMax);
-    return Math.trunc(Math.trunc(at / e.flagSnap) * e.flagSnap / MILLI);
   }
 
   /**
@@ -1275,14 +1260,12 @@ export class Brain {
   private trainCandidates(
     v: View,
     mem: BotMemory,
-    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean },
+    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean; ballMix?: boolean },
   ): { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } {
     const { book, tier: t, persona: P, weights: W } = this.cfg;
     const e = book.econ;
     if (v.ageUncertain) return { scored: [] };
     const sig = this.sigTrainRules(v, s.wave === true);
-    // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`).
-    const ballMix = t.answersBall && v.obs.foe.stance === 'hold' && longRangeValue(v) >= LONG_RANGE_BALL_MIN;
     const ctx = this.counterContext(v, mem);
     const push = fPush(v.myArmy, v.foeArmy);
     // f_role counts cards, not bodies: a squad member (X0 M1) is its share of one card, so a Pair does
@@ -1333,7 +1316,8 @@ export class Brain {
         (this.opening.favorite === c.id ? FAVORITE_BONUS : 0) +
         (s.allIn ? ALL_IN_BONUS : 0) +
         sig.style(c) +
-        (ballMix ? ballMixBonus(c) : 0);
+        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`).
+        (s.ballMix ? ballMixBonus(c) : 0);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;
