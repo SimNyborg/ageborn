@@ -8,7 +8,8 @@
  * - each shipped face has its OFL licence text next to it;
  * - canvas text in production code names the game's faces (no system stack of its own);
  * - the logo's letters are paths, the same in the Wordmark and in the splash;
- * - the splash paints before any script, holds no text and stands still under Reduce motion.
+ * - the splash paints before any script, holds no text and stands still under Reduce motion; its troops bring their
+ *   own contact shadows.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -198,6 +199,11 @@ describe('the game fonts ship (item 55, T-U1)', () => {
       expect(fs.existsSync(path.join(ROOT, 'public', src)), src).toBe(true);
       expect(fs.statSync(path.join(ROOT, 'public', src)).size, src).toBeLessThan(64 * 1024);
     }
+    // the march holds the road and the troops only: their contact shadows are drawn into the troops' atlas, so on a
+    // slow first visit no shadow waits on the road for its troop
+    const march = splash.slice(splash.indexOf('class="sp-march"'));
+    expect(march.length).toBeGreaterThan(0);
+    expect([...march.matchAll(/class="([^"]+)"/g)].map((m) => m[1] ?? '').filter((c) => !/^sp-(march|road|u)\b/.test(c))).toEqual([]);
     expect(INDEX).toMatch(/@media \(prefers-reduced-motion: reduce\)[^@]*animation: none/);
   });
 });
