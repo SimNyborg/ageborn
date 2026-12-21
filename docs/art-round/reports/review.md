@@ -2575,6 +2575,44 @@ Medians in ms (`runs/boot/`):
   troops come in 6.3 s after the splash first paints, so for those seconds a slow first visit shows the lockup over an
   empty road with three contact shadows (checked in screenshots below).
 
+#### Every screen, live against ec1f521 (capture 11:43-12:50 UTC)
+
+`bin/scr7.mjs` on both production builds: every one of the dev gallery's 129 screens (`?dev=1#screens/<screen>/mid/<vp>`,
+the real screens with fixture saves) at 844 x 390 and 844 x 340 (DPR 2) and 1280 x 720 (DPR 1), settled (fonts in, no
+finite animation running; the result moments and VS cards loop, so 10-17 are shot mid-loop), a screenshot of the UI
+root and the facts of every visible text element: its face, box, text box, lines, own overflow (sideways or below),
+ellipsis, the part of its text a clipping parent cuts, the HUD's condense. `bin/fitdiff.py` matches the elements of a
+screen by path and text and lists what the after build has that live has not; `bin/widths.py` compares the matched
+strings' widths. Pairs: `S/review/j7/boards/scr/pairs/<vp>/<screen>.png`, contact boards `boards/scr/<vp>_mid_<n>.png`;
+diffs `metrics/fit-<vp>.txt`; flagged regions `boards/crops/`. 0 page errors, 0 failed screens.
+
+| | 844 x 390 | 844 x 340 | 1280 x 720 |
+|---|---|---|---|
+| Text elements measured (after) | 4,271 (live) / about as many | 4,009 / | 5,538 / |
+| New wraps (more lines than live) | **0** | **0** | **0** |
+| Fewer lines than live | 39 | 31 | 99 |
+| Newly condensed (HUD fit) | 0 | 0 | 0 |
+| Newly clipped, as flagged | 1 | 1 | 27 |
+| ... of which visible | **0** (a chip partly past a horizontal scroller's edge) | **0** (the same) | **0** (cards scrolled under the tab bar) |
+| Clipped on live, fit now | 50 | 42 | 73 |
+| New text overlaps flagged / visible | 3 / **0** | 8 / **0** | 63 / **0** (all scrolled content under an opaque bar, or a parent and its own child) |
+| Text not in the game's faces | the gallery's own "battle (WP5/WP11)" stand-in on the pause screens (dev page only) | same | same |
+
+- **The faces fit better than the old stack did.** The same strings set 12-13 % narrower than live's stack on this
+  machine (Inter): the text face's median width ratio 0.875 (p10 0.84, p90 0.92), the display face's 0.871 (p10 0.76:
+  the titles, which also lost their capitals). 69 titles moved from capitals to sentence case.
+- **No label clips, wraps or squeezes that the old font did not.** Every flagged case was checked on its screenshot.
+  The Customize tab row now shows "Quot" of its last tab at the right edge where live showed a sliver: a scroller's
+  partial item, as before.
+- **The CI clip** (Home's profile name, 1280 x 720) is the face's glyph box (1.23 em) in a 16 px line with
+  `overflow: hidden`: the name's ink is whole (`boards/crops/home_1280_profile.png`), a name with descenders would lose
+  them. On this machine live's Inter clips the same box the same way (the text is 20 px tall in 16): CI passed live only
+  because its runner has no Inter. POLISH's 9dd7992 (`line-height: 1.25`) is the right fix; I check it once merged.
+- **Seen on the boards:** the album, Customize's eight tabs, Trophy Road, Profile, Conquest, Progress's reward row and
+  the War Path plates are slate now; titles, buttons, numbers and banners in the display face read chunky and warm,
+  in the A11 family; labels and long text in the text face read cleanly at 11-12 px; the stat tiles and skin tiles
+  lost wraps they had ("Wins, losses, draws" 3 -> 2 lines, "Reach Arena 5" 2 -> 1).
+
 ### 2. World wave D's gate (Future and Cosmic)
 
 (in progress; done so far)
