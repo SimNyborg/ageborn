@@ -33,6 +33,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 | T10 | Gaps cost more than any format choice | 9 days without posts in two weeks (restarts, approvals, credits); followers flat in those weeks | signal: steady posting is the biggest lever |
 | T11 | Shares and saves have not started | 1 share or save on a few posts, none in November except DV19's save | stalled: no format has shown share pull yet |
 | T12 | Posting time inside the windows does not matter; a very late post does | evening vs midday within 5 %; DV11 at 21:55 local reached 43 | keep the windows |
+| T13 | Some dilemmas break out far past the ~110 wall, and it is not the twist alone | batch 1 (DV28-DV37, n=9 older than 12 h): seven at 109-192, but DV33 (chariot, both win) 736 and DV34 (tank, plain dilemma) 1011 with 72 % watch, both posted Saturday 12-19; DV27 helicopter 417 | open: weekend timing or vehicle-vs-infantry? Batch 2 tests both (weekend slots DV42/43, DV49/50, DV56/57; vehicles DV48, DV50, DV56) |
 
 ## Current mix (from 2026-11-18; owner notes 11-01, 11-10 and 11-12 set the direction)
 
@@ -46,6 +47,7 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
      that shows which option won the vote and what changed in the game. Measure followers on those days.
   3. A twist story (T4) once a week at most, only when the sim gives a real twist.
 - **Dropped:** capsule reveals, music-only Reels, pure explanations. Battle-led videos at most one every second day.
+- **2026-12-22 to 2027-01-10: batch 2 overrides the per-day rule below:** one Reel a day, four pillars rotated (dilemma, twist, how many?, age showcase), Stories on ten days; see docs/content-plan-2026-12.md and docs/batch-schedule.md.
 - Per day: 2 grid Reels and 1 Story when narration is available. When it is not, post nothing rather than an
   unnarrated Reel (owner notes 10-26 and 11-09), and say so in the evening status.
 
@@ -357,3 +359,6 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   (DV27 helicopter 417, DV34 tank 1008; but DV29 hover tank 109). No belief moved yet (n too small). Watch whether
   batch 2's weekend and vehicle reels (DV42 Sat, DV43 Sun, DV48, DV50, DV56) repeat it. DV35 158 at 8 h, DV36 110
   at 2 h. Followers 163. No new comments to answer.
+- 2026-12-21: daily run (batch active: no new content). DV34 1011 at 37 h, DV33 736, DV35 192 at 19 h, DV36 159 at
+  13 h. Added belief T13 (breakouts: weekend or vehicles, open) and a note that batch 2 sets the mix until 01-10.
+  Weekly review: docs/weekly-2026-12-21.md. Followers 163. All batch-2 wakes present.
