@@ -83,6 +83,13 @@
  * 36. `legion_push`: Legions and a siege engine behind them on Charge, the Field buff (Aegis in Bronze) cast on
  *     every reload while 3+ own troops are on the lane (item 45 5.6).
  *
+ * Live B12 proxy added by SIG-AI job 2 (2026-12-21):
+ *
+ * 37. `longrange_ball`: `legion_screen` without its testudo slot: the age's Long range Rare in the seventh troop
+ *     slot, the Ranged Common and the Support aura weighted up, held at the flag (800) like `flag_ball`, with its
+ *     research. GATES found this held long-range ball (G5's Legion screen on the live content, where no Legion
+ *     exists) beating tier VII 78% in Short War (ec1f521); the B12 set did not cover it.
+ *
  * Fort driver hooks (A16.14.9, used by `tools/forts.ts`): `FortTurtleDriver` wraps any controller and
  * re-places its Fort card on every recharge (paid from its gold) on the most forward safe Home pad, else
  * the most rearward legal Home pad (the `wall_turtle` / `camp_turtle` / `tower_turtle` rows);
@@ -150,7 +157,9 @@ export type ProxyId =
   | 'siege_turtle'
   | 'mono_legion'
   | 'legion_screen'
-  | 'legion_push';
+  | 'legion_push'
+  // The live held long-range ball (SIG-AI job 2)
+  | 'longrange_ball';
 
 /**
  * A2.9.12 power habits (they override `power`): `hoard` casts only the Home slot, auto-aimed, when the
@@ -415,6 +424,16 @@ function legionScreenPlan(content: CompiledContent): Plan {
     setSlot(l, 5, unitsWith(content, age, isTestudo)[0]?.id);
     setSlot(l, 6, unitsOfAge(content, age).find(isLongRange)?.id);
   }
+  return plan;
+}
+
+/**
+ * `longrange_ball`: the age's Long range Rare in the seventh troop slot (A18.9); the baseline keeps the Ranged Common
+ * and the aura Support. On the live content this is `legion_screen`'s plan (the testudo slot stays empty there).
+ */
+function longRangeBallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) setSlot(plan[age] as Loadout, 6, unitsOfAge(content, age).find(isLongRange)?.id);
   return plan;
 }
 
@@ -714,6 +733,19 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     powerHabit: 'buff',
     plan: legionPushPlan,
   },
+  // SIG-AI job 2 (2026-12-21): the held long-range ball, `legion_screen` without the Legion (the sixth troop slot
+  // stays empty, so its weight is 0); it saves for its picks like the Legion screen.
+  longrange_ball: {
+    ...BALANCED,
+    id: 'longrange_ball',
+    title: 'Long range ball (Hold at 800: Long range and Ranged behind a thin front, the aura)',
+    weights: [1, 3, 1, 1, 2, 0, 3],
+    savePick: true,
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: longRangeBallPlan,
+  },
 };
 
 /** Whether a unit belongs to a mono family group (anti-air: any unit that hits air). */
@@ -758,6 +790,8 @@ export const EXPLOIT_PROXIES: readonly ProxyId[] = [
   // H6 Long range (A5.1; built 2026-10-07)
   'mono_longrange',
   'longrange_turtle',
+  // The held long-range ball (SIG-AI job 2, 2026-12-21: G5's Legion screen won 78% on the live content)
+  'longrange_ball',
 ];
 
 /** Every other proxy the tools know (run with `--proxies`). */
