@@ -86,6 +86,14 @@ export interface TierParams {
    */
   readsHeldLine: boolean;
   /**
+   * Answers a held ball (SIG-AI job 2, 2026-12-21; GATES' live finding: a Long range and Ranged ball held at the
+   * flag beat tier VII 78% in Short War): from tier V a bot that sees an enemy ball held for 20 s feeds it no
+   * over-committed units, and a bot whose line is shelled by enemy shooters it cannot reach, standing outside its
+   * turret cover while the enemy holds, charges them when its army can take them instead of holding under their
+   * fire (`balls.ts`).
+   */
+  answersBall: boolean;
+  /**
    * War Council use (A18.5.8): the first research start, the least time between two starts, and how
    * the pick is made (0-I at random, II-IV by `aiHint`, V and up by counter scoring on the visible army).
    */
@@ -248,6 +256,7 @@ export function tierParams(tier: number): TierParams {
     waveCommit: t >= CRAFT_FROM * 100,
     baseTurrets: t >= 800 ? 2 : t >= CRAFT_FROM * 100 ? 1 : 0,
     readsHeldLine: t >= CRAFT_FROM * 100,
+    answersBall: t >= HOLD_FROM * 100,
     // A18.5.8 tier columns: first research after 1:30 (0-I), 1:00 (II-IV), 0:45 (V-VI), 0:30 (VII-X)
     researchFromTicks: msToTicks(t < 200 ? 90000 : t < 500 ? 60000 : t < 700 ? 45000 : 30000),
     researchGapTicks: msToTicks(t < 200 ? 90000 : t < 500 ? 65000 : t < 700 ? 50000 : 45000),

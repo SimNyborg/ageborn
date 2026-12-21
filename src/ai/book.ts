@@ -31,6 +31,8 @@ export type ShotArea = 'single' | 'splash' | 'pierce' | 'cleave' | 'chain' | 'li
  */
 export interface ShotFacts {
   range: number;
+  /** The attack's minimum range, milli-lu (0 without one): a Long range arc cannot hit inside it (A2.7, H6). */
+  minRange: number;
   dmgType: DmgType;
   area: ShotArea;
   /** Splash radius, milli-lu (0 without splash). */
@@ -360,6 +362,7 @@ export function shotFacts(a: AttackDef): ShotFacts {
   const proj = a.projectile;
   return {
     range: a.range * MILLI,
+    minRange: (a.minRange ?? 0) * MILLI,
     dmgType: a.dmgType,
     area: areaOf(a),
     splash: (a.splashRadius ?? 0) * MILLI,
