@@ -3144,3 +3144,46 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   400 and 650 as 600. The boot loader fetches the display face and the 400 and 700 files (+5.2 KB on the boot path:
   55.3 KB against 50.0); the 600 file loads when a semibold text first shows. `tests/integrity/fonts.test.ts` reads every
   shipped file's table directory and fails on a variation table.
+
+## Signatures drop 1 (SIG-LEAD): what G2 accepts, the shove's push, G6's and G9's readings (2026-12-21)
+
+CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-10); GATES proposed how to judge them
+(its report, "CONTENT's questions 5-10"). DESIGN A18.17.3, A18.17.7 and A18.17.14 hold the result.
+
+- **Q5, the shove's push: it never pushes the target out of the shover's reach.** A full 20 lu push sent shooters,
+  healers and leapers out of reach every third swing, so they kept fighting while the shover walked back in (Bonker
+  60.3 → 47.8 against Stone, Hoplite 59.9 → 55.2 against Bronze; Bonker vs Sabertooth and Hoplite vs Amazon Rider broke
+  G2). With the push at 0 the old numbers come back, so the push is now the smaller of `knockback` and the room left in
+  the shover's reach: the shover never loses a swing to its own push, a shorter-reach target has to walk back in (the
+  "holding the front" the card promises), and a target already at the edge is only staggered and spoiled. Not chosen:
+  the push at 0 (it loses the slide and the front), melee targets only (it does not save the leap pairs), and a `front`
+  scenario for the shove (it would pass a rule that loses its own duels). The card texts say "shoves the target".
+- **Q6, raider counters are cards that stop it.** Since M2 a raider runs past ranked troops and supports, so a slow
+  alone never stops one (97% of the raid kept). A raider's named counters are judged by the raider scenario only (a
+  duel has no base, so a shooter wins a duel the raider never fights: Longbowman vs Brigand 64) and are melee troops:
+  Torch Runner Bonker, Hide Shield, Hunting Wolves; Thracian Raider Hoplite, Shield Bearer, War Elephant; Brigand
+  Footman, Squires. The slows keep "raiders, slowed for a blocker" in their strong lines. Not chosen: a slow-beside-
+  a-blocker scenario, as the blockers already keep 0% of the raid alone, so the slow's share cannot show.
+- **Q7 and Q8, breakers are judged by what they break.** Arcs, lobs, Shatter, call-ins and siege bolts named against
+  Cover, the Shield Wall or the testudo pass by G6's cut (the cover's or shell's value in its scenario falls to ≤ 0, or
+  by ≥ 5 points), not by an equal-gold win of two Epics or four Anti-heavies against a wall of Commons with shooters
+  (8-55%). The equal-gold share stays reported.
+- **Q9, summons count with their summoner** from their spawn (HP left over HP fielded), and a run ends only when both
+  are down: in GATES' scenarios and in CONTENT's duel harness. A correctness fix (Kennel Master vs Yeoman Archer scored
+  4% while the hounds killed every archer); the summoner pairs are judged again after it.
+- **Q10, the pairs no duel shows.** Two scenario kinds: `front` (a shooter that wins from behind a front: both sides
+  behind two of the age's Infantry Commons at equal gold) and `charge` (a slow or chaff against a charger at full
+  run-up, the counter holding at its flag), both passing at ≥ 60. Siege range against a troop that walks inside its
+  150 lu, and cheaper cards against Legendaries and Epics at equal gold, describe a weakness or a price: CONTENT renames
+  them to cards that score ≥ 60, and a Legendary or Epic that no same-age card beats goes to tuning as a G3 finding. The
+  near misses (56-58) stay with tuning.
+- **G6 (GATES' questions).** A breaker passes when it takes the formation's value in its scenario to ≤ 0 or cuts the
+  win share by ≥ 5 points (a breaker cannot cut more than the formation is worth: the Medieval wall adds +4.7). Where
+  the bots never link a card's members (on and off identical in every seed), a forced row trains the card in threes
+  and judges the bonus; the bots' row is reported.
+- **G9 reads the time per unit-tick.** The bench replays the same plans on both contents, but the drop's battle keeps
+  more troops alive (+15.5% unit-ticks and +32.8% pairwise movement work on GATES' battles), so the raw ratio counts the
+  bigger armies as code. The +15% bound now applies to the replay time per unit-tick; the raw ratio and the battle
+  sizes are reported, and the 850 ms budget still holds. With the sim fixes (310a7fa, 390f225: a cheaper formation
+  pass, one object shape for units and attack states, no testudo work without legionaries) the drop replay fell
+  about 10% and reads about +14% per unit-tick on my preview's best times (GATES' isolated bench decides).
