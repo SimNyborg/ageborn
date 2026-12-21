@@ -196,15 +196,24 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | drop content, Cover off for every card (`--variant cover.off`) | 82.0% | - | - |
 | drop content, the testudo off (`--variant testudo.off`) | - | 77.0% | 34.0% |
 | drop content, the bot on a 7-troop baseline (50 matches each) | 76% | 78% | 28% |
-| live content (no drop card exists) | 41.0% | 78.0% | 43.0% |
+| live content, each proxy's plan built there (the Cover slot falls back to the Bonker and the Hoplite) | 41.0% | 78.0% | 43.0% |
+| live content's rules, the drop's plan (the ablation's `live` entry) | 83.0% | - | - |
 
 The Legion screen's win comes from its composition (Long range and Ranged held at 800 with the aura), which wins
 as much on the live content, where it has no Legion: a held long-range ball the B12 set does not cover, so a
-finding about the live game. The cover ball doubles from the live content to the drop's (41% to 82%), but not
-through Cover: the drop's other changes carry it (its shooters, the Snag slows, or the AI's drop-1 behaviour). My
-proxies field 7 troops where the A2.14 bot fields 5; with the bot on 7 the numbers barely move, so that is not it
-either. Reports: `reports/sig1/g5.coveroff.short`, `reports/sig1/g5.testudooff.short`,
-`S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
+finding about the live game (the lead: SIG-AI fixes it; until then G5 reads the Legion screen against the same
+proxy on the live content, +2 points at most, `LIVE_READ_PROXIES`). My proxies field 7 troops where the A2.14 bot
+fields 5; with the bot on 7 the numbers barely move, so that is not it either.
+
+**The ablation** (`sim-cli ablation`, the lead's request; 44be3d1; Short, 100 matches per entry on paired seeds, the
+drop's plan in every entry): the cover ball wins 82.0% on the drop's content and **83.0% with the same cards on the
+live content's rules**; no single revert (the 14 drop-changed cards of either plan, the formation links, the AI's
+drop-1 rules) moves it beyond its noise (-3 to +4 points). The "41% on live" above was my plan's artifact: the cover
+ball's infantry slot takes the content's Cover card, so on the live content (no Cover anywhere) it kept the Bonker
+and the Hoplite; with the Hide Shield and the Shield Bearer there (their live resists, no Cover) the same held
+shooter ball wins 83% on live rules. So the cover ball is a live finding too, like the Legion screen, not the
+drop's. Reports: `reports/sig1/g5.ablation.short`, `reports/sig1/g5.coveroff.short`,
+`reports/sig1/g5.testudooff.short`, `S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
 
 ## Findings on SIM M2 and M3 (2026-12-15)
 
