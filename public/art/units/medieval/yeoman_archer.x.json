@@ -26,10 +26,10 @@
   },
   "yeoman_archer_attack_b_01_team": {
    "frame": {
-    "x": 115,
+    "x": 2,
     "y": 114,
     "w": 51,
-    "h": 78
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 94,
     "y": 116,
     "w": 51,
-    "h": 78
+    "h": 80
    },
    "sourceSize": {
     "w": 239,
@@ -74,8 +74,8 @@
   },
   "yeoman_archer_attack_b_02_team": {
    "frame": {
-    "x": 58,
-    "y": 114,
+    "x": 421,
+    "y": 116,
     "w": 53,
     "h": 78
    },
@@ -124,7 +124,7 @@
    "frame": {
     "x": 360,
     "y": 116,
-    "w": 58,
+    "w": 57,
     "h": 75
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 83,
     "y": 122,
-    "w": 58,
+    "w": 57,
     "h": 75
    },
    "sourceSize": {
@@ -172,7 +172,7 @@
    "frame": {
     "x": 523,
     "y": 2,
-    "w": 53,
+    "w": 52,
     "h": 84
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 114,
-    "w": 53,
+    "w": 52,
     "h": 84
    },
    "sourceSize": {
@@ -218,10 +218,10 @@
   },
   "yeoman_archer_attack_b_05_team": {
    "frame": {
-    "x": 580,
+    "x": 579,
     "y": 2,
     "w": 52,
-    "h": 84
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
@@ -229,7 +229,7 @@
     "x": 91,
     "y": 116,
     "w": 52,
-    "h": 84
+    "h": 83
    },
    "sourceSize": {
     "w": 239,
@@ -266,8 +266,8 @@
   },
   "yeoman_archer_attack_b_06_team": {
    "frame": {
-    "x": 2,
-    "y": 114,
+    "x": 523,
+    "y": 90,
     "w": 52,
     "h": 80
    },
@@ -314,8 +314,8 @@
   },
   "yeoman_archer_attack_b_07_team": {
    "frame": {
-    "x": 484,
-    "y": 112,
+    "x": 57,
+    "y": 113,
     "w": 44,
     "h": 78
    },
@@ -362,8 +362,8 @@
   },
   "yeoman_archer_attack_b_09_team": {
    "frame": {
-    "x": 422,
-    "y": 116,
+    "x": 579,
+    "y": 89,
     "w": 58,
     "h": 74
    },

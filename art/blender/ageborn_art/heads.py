@@ -454,10 +454,12 @@ def _hair(s, f, capped):
             g = Geo().blob((x0 - 0.2 * rx, y0, z0 + 1.08 * rz), (4.2 * k, 4.0 * k, 3.6 * k), p=2.1)
             g.capsule((x0 - 0.2 * rx, y0, z0 + 0.92 * rz), (x0 - 0.2 * rx, y0, z0 + 1.02 * rz), 2.6 * k, 2.4 * k)
             out.append(g)
-        if h == "bun":      # a big bun at the back, low enough to show below a hat's brim
-            g = Geo().blob((x0 - 1.0 * rx, y0, z0 + 0.12 * rz), (5.0 * k, 5.4 * k, 4.8 * k), p=2.1)
-            g.lathe([(3.2 * k, 0.0), (3.6 * k, 0.9 * k), (3.2 * k, 1.8 * k)], (x0 - 1.08 * rx, y0, z0 + 0.12 * rz),
-                    (x0 - 1.4 * rx, y0, z0 + 0.12 * rz), segs=14)            # a wrap round its root
+        if h == "bun":      # a bun at the back, low enough to show below a hat's brim
+            # compact: a bun that sticks out 5 lu behind the skull widened the Alchemist's frames 4-6 px and her HD
+            # sheet packed 1.028 x the shipped one (limit 1.02)
+            g = Geo().blob((x0 - 0.9 * rx, y0, z0 + 0.12 * rz), (4.0 * k, 4.6 * k, 4.0 * k), p=2.1)
+            g.lathe([(2.6 * k, 0.0), (2.9 * k, 0.8 * k), (2.6 * k, 1.5 * k)], (x0 - 0.98 * rx, y0, z0 + 0.12 * rz),
+                    (x0 - 1.22 * rx, y0, z0 + 0.12 * rz), segs=14)           # a wrap round its root
             out.append(g)
         if h == "ponytail":
             out.append(Geo().capsule((x0 - 0.96 * rx, y0, z0 + 0.10 * rz), (x0 - 1.30 * rx, y0, z0 - 0.62 * rz),

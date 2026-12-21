@@ -2,18 +2,18 @@
  "frames": {
   "alchemist_attack_b_02": {
    "frame": {
-    "x": 920,
+    "x": 893,
     "y": 2,
     "w": 124,
-    "h": 179
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 158,
-    "y": 204,
+    "y": 201,
     "w": 124,
-    "h": 179
+    "h": 182
    },
    "sourceSize": {
     "w": 478,
@@ -26,18 +26,18 @@
   },
   "alchemist_attack_b_02_team": {
    "frame": {
-    "x": 1894,
-    "y": 119,
-    "w": 81,
-    "h": 112
+    "x": 1903,
+    "y": 2,
+    "w": 80,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 191,
-    "y": 243,
-    "w": 81,
-    "h": 112
+    "x": 192,
+    "y": 244,
+    "w": 80,
+    "h": 111
    },
    "sourceSize": {
     "w": 478,
@@ -50,18 +50,18 @@
   },
   "alchemist_attack_b_03": {
    "frame": {
-    "x": 192,
+    "x": 193,
     "y": 2,
     "w": 134,
-    "h": 184
+    "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 137,
-    "y": 200,
+    "y": 196,
     "w": 134,
-    "h": 184
+    "h": 188
    },
    "sourceSize": {
     "w": 478,
@@ -74,8 +74,8 @@
   },
   "alchemist_attack_b_03_team": {
    "frame": {
-    "x": 1925,
-    "y": 2,
+    "x": 1856,
+    "y": 234,
     "w": 91,
     "h": 110
    },
@@ -98,18 +98,18 @@
   },
   "alchemist_attack_b_04": {
    "frame": {
-    "x": 533,
+    "x": 634,
     "y": 2,
     "w": 126,
-    "h": 180
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 163,
-    "y": 201,
+    "y": 199,
     "w": 126,
-    "h": 180
+    "h": 182
    },
    "sourceSize": {
     "w": 478,
@@ -122,8 +122,8 @@
   },
   "alchemist_attack_b_04_team": {
    "frame": {
-    "x": 697,
-    "y": 186,
+    "x": 930,
+    "y": 188,
     "w": 84,
     "h": 122
    },
@@ -146,18 +146,18 @@
   },
   "alchemist_attack_b_05": {
    "frame": {
-    "x": 1468,
-    "y": 180,
+    "x": 1608,
+    "y": 181,
     "w": 140,
-    "h": 171
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 164,
-    "y": 208,
+    "y": 205,
     "w": 140,
-    "h": 171
+    "h": 174
    },
    "sourceSize": {
     "w": 478,
@@ -170,18 +170,18 @@
   },
   "alchemist_attack_b_05_team": {
    "frame": {
-    "x": 1811,
-    "y": 241,
-    "w": 94,
-    "h": 113
+    "x": 1856,
+    "y": 119,
+    "w": 93,
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 243,
-    "w": 94,
-    "h": 113
+    "y": 244,
+    "w": 93,
+    "h": 111
    },
    "sourceSize": {
     "w": 478,
@@ -195,17 +195,17 @@
   "alchemist_attack_b_06": {
    "frame": {
     "x": 464,
-    "y": 188,
+    "y": 191,
     "w": 113,
-    "h": 154
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 205,
-    "y": 220,
+    "y": 217,
     "w": 113,
-    "h": 154
+    "h": 157
    },
    "sourceSize": {
     "w": 478,
@@ -218,18 +218,18 @@
   },
   "alchemist_attack_b_06_team": {
    "frame": {
-    "x": 2451,
-    "y": 200,
+    "x": 2432,
+    "y": 100,
     "w": 102,
-    "h": 94
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 203,
-    "y": 259,
+    "y": 260,
     "w": 102,
-    "h": 94
+    "h": 93
    },
    "sourceSize": {
     "w": 478,
@@ -242,18 +242,18 @@
   },
   "alchemist_attack_b_07": {
    "frame": {
-    "x": 1000,
-    "y": 185,
+    "x": 813,
+    "y": 188,
     "w": 113,
-    "h": 152
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 225,
+    "y": 223,
     "w": 113,
-    "h": 152
+    "h": 154
    },
    "sourceSize": {
     "w": 478,
@@ -266,18 +266,18 @@
   },
   "alchemist_attack_b_07_team": {
    "frame": {
-    "x": 2347,
-    "y": 102,
+    "x": 2328,
+    "y": 101,
     "w": 100,
-    "h": 95
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 263,
+    "y": 264,
     "w": 100,
-    "h": 95
+    "h": 94
    },
    "sourceSize": {
     "w": 478,
@@ -290,18 +290,18 @@
   },
   "alchemist_attack_b_08": {
    "frame": {
-    "x": 896,
-    "y": 185,
+    "x": 1752,
+    "y": 179,
     "w": 100,
-    "h": 169
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 200,
-    "y": 213,
+    "y": 209,
     "w": 100,
-    "h": 169
+    "h": 173
    },
    "sourceSize": {
     "w": 478,
@@ -314,18 +314,18 @@
   },
   "alchemist_attack_b_08_team": {
    "frame": {
-    "x": 2193,
-    "y": 2,
-    "w": 88,
-    "h": 100
+    "x": 2206,
+    "y": 211,
+    "w": 87,
+    "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 256,
-    "w": 88,
-    "h": 100
+    "x": 203,
+    "y": 258,
+    "w": 87,
+    "h": 98
    },
    "sourceSize": {
     "w": 478,
@@ -338,18 +338,18 @@
   },
   "alchemist_attack_up45_04": {
    "frame": {
-    "x": 1048,
+    "x": 1246,
     "y": 2,
     "w": 108,
-    "h": 179
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 169,
-    "y": 207,
+    "y": 206,
     "w": 108,
-    "h": 179
+    "h": 180
    },
    "sourceSize": {
     "w": 478,
@@ -362,18 +362,18 @@
   },
   "alchemist_attack_up45_04_team": {
    "frame": {
-    "x": 2064,
-    "y": 115,
+    "x": 2072,
+    "y": 2,
     "w": 83,
-    "h": 104
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 188,
-    "y": 255,
+    "y": 257,
     "w": 83,
-    "h": 104
+    "h": 102
    },
    "sourceSize": {
     "w": 478,
@@ -386,18 +386,18 @@
   },
   "alchemist_attack_up45_05": {
    "frame": {
-    "x": 433,
+    "x": 434,
     "y": 2,
     "w": 96,
-    "h": 182
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 192,
-    "y": 202,
+    "y": 199,
     "w": 96,
-    "h": 182
+    "h": 185
    },
    "sourceSize": {
     "w": 478,
@@ -410,18 +410,18 @@
   },
   "alchemist_attack_up45_05_team": {
    "frame": {
-    "x": 1979,
-    "y": 116,
+    "x": 1987,
+    "y": 2,
     "w": 81,
-    "h": 109
+    "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 196,
-    "y": 250,
+    "y": 251,
     "w": 81,
-    "h": 109
+    "h": 106
    },
    "sourceSize": {
     "w": 478,
@@ -436,16 +436,16 @@
    "frame": {
     "x": 97,
     "y": 2,
-    "w": 91,
-    "h": 186
+    "w": 92,
+    "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 205,
-    "y": 193,
-    "w": 91,
-    "h": 186
+    "y": 188,
+    "w": 92,
+    "h": 191
    },
    "sourceSize": {
     "w": 478,
@@ -458,18 +458,18 @@
   },
   "alchemist_attack_up45_06_team": {
    "frame": {
-    "x": 1909,
-    "y": 235,
+    "x": 1951,
+    "y": 234,
     "w": 79,
-    "h": 110
+    "h": 109
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 205,
-    "y": 242,
+    "y": 243,
     "w": 79,
-    "h": 110
+    "h": 109
    },
    "sourceSize": {
     "w": 478,
@@ -482,18 +482,18 @@
   },
   "alchemist_attack_up45_07": {
    "frame": {
-    "x": 1372,
+    "x": 1149,
     "y": 2,
-    "w": 92,
-    "h": 178
+    "w": 93,
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
-    "y": 201,
-    "w": 92,
-    "h": 178
+    "y": 197,
+    "w": 93,
+    "h": 182
    },
    "sourceSize": {
     "w": 478,
@@ -506,18 +506,18 @@
   },
   "alchemist_attack_up45_07_team": {
    "frame": {
-    "x": 1992,
-    "y": 229,
-    "w": 80,
-    "h": 108
+    "x": 1953,
+    "y": 117,
+    "w": 78,
+    "h": 107
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
-    "y": 244,
-    "w": 80,
-    "h": 108
+    "x": 208,
+    "y": 245,
+    "w": 78,
+    "h": 107
    },
    "sourceSize": {
     "w": 478,
@@ -530,18 +530,18 @@
   },
   "alchemist_attack_up45_08": {
    "frame": {
-    "x": 236,
-    "y": 190,
+    "x": 118,
+    "y": 197,
     "w": 110,
-    "h": 156
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 185,
-    "y": 222,
+    "y": 219,
     "w": 110,
-    "h": 156
+    "h": 159
    },
    "sourceSize": {
     "w": 478,
@@ -554,18 +554,18 @@
   },
   "alchemist_attack_up45_08_team": {
    "frame": {
-    "x": 2268,
-    "y": 208,
-    "w": 97,
-    "h": 96
+    "x": 2297,
+    "y": 206,
+    "w": 95,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
-    "y": 261,
-    "w": 97,
-    "h": 96
+    "x": 198,
+    "y": 262,
+    "w": 95,
+    "h": 95
    },
    "sourceSize": {
     "w": 478,
@@ -578,18 +578,18 @@
   },
   "alchemist_attack_up70_04": {
    "frame": {
-    "x": 1160,
+    "x": 1358,
     "y": 2,
     "w": 108,
-    "h": 179
+    "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 168,
-    "y": 207,
+    "y": 206,
     "w": 108,
-    "h": 179
+    "h": 180
    },
    "sourceSize": {
     "w": 478,
@@ -602,18 +602,18 @@
   },
   "alchemist_attack_up70_04_team": {
    "frame": {
-    "x": 2105,
-    "y": 2,
-    "w": 84,
-    "h": 103
+    "x": 2119,
+    "y": 218,
+    "w": 83,
+    "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
-    "y": 256,
-    "w": 84,
-    "h": 103
+    "x": 188,
+    "y": 257,
+    "w": 83,
+    "h": 102
    },
    "sourceSize": {
     "w": 478,
@@ -626,18 +626,18 @@
   },
   "alchemist_attack_up70_05": {
    "frame": {
-    "x": 330,
+    "x": 331,
     "y": 2,
     "w": 99,
-    "h": 183
+    "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 201,
+    "y": 199,
     "w": 99,
-    "h": 183
+    "h": 185
    },
    "sourceSize": {
     "w": 478,
@@ -650,18 +650,18 @@
   },
   "alchemist_attack_up70_05_team": {
    "frame": {
-    "x": 2020,
-    "y": 2,
+    "x": 2034,
+    "y": 228,
     "w": 81,
-    "h": 109
+    "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 196,
-    "y": 250,
+    "y": 252,
     "w": 81,
-    "h": 109
+    "h": 105
    },
    "sourceSize": {
     "w": 478,
@@ -677,15 +677,15 @@
     "x": 2,
     "y": 2,
     "w": 91,
-    "h": 188
+    "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 201,
-    "y": 191,
+    "y": 187,
     "w": 91,
-    "h": 188
+    "h": 192
    },
    "sourceSize": {
     "w": 478,
@@ -698,18 +698,18 @@
   },
   "alchemist_attack_up70_06_team": {
    "frame": {
-    "x": 1811,
-    "y": 122,
+    "x": 1377,
+    "y": 186,
     "w": 79,
-    "h": 115
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 205,
-    "y": 237,
+    "y": 238,
     "w": 79,
-    "h": 115
+    "h": 114
    },
    "sourceSize": {
     "w": 478,
@@ -722,18 +722,18 @@
   },
   "alchemist_attack_up70_07": {
    "frame": {
-    "x": 1272,
+    "x": 534,
     "y": 2,
     "w": 96,
-    "h": 179
+    "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 200,
-    "y": 200,
+    "y": 196,
     "w": 96,
-    "h": 179
+    "h": 183
    },
    "sourceSize": {
     "w": 478,
@@ -746,17 +746,17 @@
   },
   "alchemist_attack_up70_07_team": {
    "frame": {
-    "x": 1841,
+    "x": 1821,
     "y": 2,
-    "w": 80,
+    "w": 78,
     "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 206,
+    "x": 208,
     "y": 239,
-    "w": 80,
+    "w": 78,
     "h": 113
    },
    "sourceSize": {
@@ -770,18 +770,18 @@
   },
   "alchemist_attack_up70_08": {
    "frame": {
-    "x": 120,
-    "y": 192,
+    "x": 2,
+    "y": 198,
     "w": 112,
-    "h": 157
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 182,
-    "y": 221,
+    "y": 219,
     "w": 112,
-    "h": 157
+    "h": 159
    },
    "sourceSize": {
     "w": 478,
@@ -794,18 +794,18 @@
   },
   "alchemist_attack_up70_08_team": {
    "frame": {
-    "x": 2285,
+    "x": 2250,
     "y": 2,
-    "w": 98,
-    "h": 96
+    "w": 96,
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
-    "y": 261,
-    "w": 98,
-    "h": 96
+    "x": 197,
+    "y": 262,
+    "w": 96,
+    "h": 95
    },
    "sourceSize": {
     "w": 478,
@@ -818,18 +818,18 @@
   },
   "alchemist_attack_b_up45_04": {
    "frame": {
-    "x": 791,
+    "x": 764,
     "y": 2,
     "w": 125,
-    "h": 179
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 163,
-    "y": 202,
+    "y": 199,
     "w": 125,
-    "h": 179
+    "h": 182
    },
    "sourceSize": {
     "w": 478,
@@ -842,9 +842,9 @@
   },
   "alchemist_attack_b_up45_04_team": {
    "frame": {
-    "x": 1372,
-    "y": 184,
-    "w": 83,
+    "x": 1018,
+    "y": 188,
+    "w": 82,
     "h": 121
    },
    "rotated": false,
@@ -852,7 +852,7 @@
    "spriteSourceSize": {
     "x": 193,
     "y": 235,
-    "w": 83,
+    "w": 82,
     "h": 121
    },
    "sourceSize": {
@@ -866,18 +866,18 @@
   },
   "alchemist_attack_b_up45_05": {
    "frame": {
-    "x": 1606,
+    "x": 1470,
     "y": 2,
     "w": 136,
-    "h": 171
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 165,
-    "y": 208,
+    "y": 204,
     "w": 136,
-    "h": 171
+    "h": 175
    },
    "sourceSize": {
     "w": 478,
@@ -890,10 +890,10 @@
   },
   "alchemist_attack_b_up45_05_team": {
    "frame": {
-    "x": 1746,
-    "y": 2,
+    "x": 1282,
+    "y": 186,
     "w": 91,
-    "h": 116
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
@@ -901,7 +901,7 @@
     "x": 198,
     "y": 240,
     "w": 91,
-    "h": 116
+    "h": 115
    },
    "sourceSize": {
     "w": 478,
@@ -915,17 +915,17 @@
   "alchemist_attack_b_up45_06": {
    "frame": {
     "x": 350,
-    "y": 189,
+    "y": 191,
     "w": 110,
-    "h": 155
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 205,
-    "y": 219,
+    "y": 216,
     "w": 110,
-    "h": 155
+    "h": 158
    },
    "sourceSize": {
     "w": 478,
@@ -938,18 +938,18 @@
   },
   "alchemist_attack_b_up45_06_team": {
    "frame": {
-    "x": 2244,
-    "y": 106,
+    "x": 2225,
+    "y": 105,
     "w": 99,
-    "h": 98
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 203,
-    "y": 255,
+    "y": 256,
     "w": 99,
-    "h": 98
+    "h": 97
    },
    "sourceSize": {
     "w": 478,
@@ -962,18 +962,18 @@
   },
   "alchemist_attack_b_up45_07": {
    "frame": {
-    "x": 1117,
-    "y": 185,
+    "x": 697,
+    "y": 188,
     "w": 112,
-    "h": 152
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 225,
+    "y": 222,
     "w": 112,
-    "h": 152
+    "h": 155
    },
    "sourceSize": {
     "w": 478,
@@ -986,18 +986,18 @@
   },
   "alchemist_attack_b_up45_07_team": {
    "frame": {
-    "x": 2387,
+    "x": 2350,
     "y": 2,
-    "w": 99,
-    "h": 95
+    "w": 98,
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 263,
-    "w": 99,
-    "h": 95
+    "y": 264,
+    "w": 98,
+    "h": 94
    },
    "sourceSize": {
     "w": 478,
@@ -1010,18 +1010,18 @@
   },
   "alchemist_attack_b_up45_08": {
    "frame": {
-    "x": 791,
-    "y": 185,
+    "x": 1716,
+    "y": 2,
     "w": 101,
-    "h": 169
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 213,
+    "y": 209,
     "w": 101,
-    "h": 169
+    "h": 173
    },
    "sourceSize": {
     "w": 478,
@@ -1034,18 +1034,18 @@
   },
   "alchemist_attack_b_up45_08_team": {
    "frame": {
-    "x": 2176,
-    "y": 213,
-    "w": 88,
-    "h": 100
+    "x": 2134,
+    "y": 108,
+    "w": 87,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
-    "y": 256,
-    "w": 88,
-    "h": 100
+    "x": 203,
+    "y": 257,
+    "w": 87,
+    "h": 99
    },
    "sourceSize": {
     "w": 478,
@@ -1058,18 +1058,18 @@
   },
   "alchemist_attack_b_up70_04": {
    "frame": {
-    "x": 663,
+    "x": 1021,
     "y": 2,
     "w": 124,
-    "h": 180
+    "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 162,
-    "y": 201,
+    "y": 199,
     "w": 124,
-    "h": 180
+    "h": 182
    },
    "sourceSize": {
     "w": 478,
@@ -1082,17 +1082,17 @@
   },
   "alchemist_attack_b_up70_04_team": {
    "frame": {
-    "x": 1233,
-    "y": 185,
-    "w": 83,
+    "x": 1104,
+    "y": 188,
+    "w": 82,
     "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 192,
+    "x": 193,
     "y": 236,
-    "w": 83,
+    "w": 82,
     "h": 120
    },
    "sourceSize": {
@@ -1106,18 +1106,18 @@
   },
   "alchemist_attack_b_up70_05": {
    "frame": {
-    "x": 1468,
-    "y": 2,
+    "x": 1470,
+    "y": 181,
     "w": 134,
-    "h": 174
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 165,
-    "y": 205,
+    "y": 204,
     "w": 134,
-    "h": 174
+    "h": 175
    },
    "sourceSize": {
     "w": 478,
@@ -1130,18 +1130,18 @@
   },
   "alchemist_attack_b_up70_05_team": {
    "frame": {
-    "x": 1718,
-    "y": 177,
-    "w": 89,
-    "h": 118
+    "x": 1190,
+    "y": 188,
+    "w": 88,
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 238,
-    "w": 89,
-    "h": 118
+    "y": 239,
+    "w": 88,
+    "h": 116
    },
    "sourceSize": {
     "w": 478,
@@ -1154,7 +1154,7 @@
   },
   "alchemist_attack_b_up70_06": {
    "frame": {
-    "x": 2,
+    "x": 232,
     "y": 194,
     "w": 114,
     "h": 158
@@ -1178,9 +1178,9 @@
   },
   "alchemist_attack_b_up70_06_team": {
    "frame": {
-    "x": 2076,
-    "y": 223,
-    "w": 96,
+    "x": 2035,
+    "y": 112,
+    "w": 95,
     "h": 102
    },
    "rotated": false,
@@ -1188,7 +1188,7 @@
    "spriteSourceSize": {
     "x": 203,
     "y": 251,
-    "w": 96,
+    "w": 95,
     "h": 102
    },
    "sourceSize": {
@@ -1203,17 +1203,17 @@
   "alchemist_attack_b_up70_07": {
    "frame": {
     "x": 581,
-    "y": 186,
+    "y": 189,
     "w": 112,
-    "h": 154
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 204,
-    "y": 223,
+    "y": 221,
     "w": 112,
-    "h": 154
+    "h": 156
    },
    "sourceSize": {
     "w": 478,
@@ -1226,18 +1226,18 @@
   },
   "alchemist_attack_b_up70_07_team": {
    "frame": {
-    "x": 2451,
-    "y": 101,
+    "x": 2452,
+    "y": 2,
     "w": 96,
-    "h": 95
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 263,
+    "y": 264,
     "w": 96,
-    "h": 95
+    "h": 94
    },
    "sourceSize": {
     "w": 478,
@@ -1250,18 +1250,18 @@
   },
   "alchemist_attack_b_up70_08": {
    "frame": {
-    "x": 1612,
-    "y": 177,
+    "x": 1610,
+    "y": 2,
     "w": 102,
-    "h": 170
+    "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 196,
-    "y": 212,
+    "y": 209,
     "w": 102,
-    "h": 170
+    "h": 173
    },
    "sourceSize": {
     "w": 478,
@@ -1274,18 +1274,18 @@
   },
   "alchemist_attack_b_up70_08_team": {
    "frame": {
-    "x": 2151,
-    "y": 109,
-    "w": 89,
-    "h": 100
+    "x": 2159,
+    "y": 2,
+    "w": 87,
+    "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
-    "y": 256,
-    "w": 89,
-    "h": 100
+    "x": 203,
+    "y": 257,
+    "w": 87,
+    "h": 99
    },
    "sourceSize": {
     "w": 478,
@@ -1436,7 +1436,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 2560,
-   "h": 356
+   "h": 360
   },
   "scale": "3",
   "ageborn": {

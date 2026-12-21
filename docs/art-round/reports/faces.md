@@ -8,11 +8,12 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
 - Task 1 (the head kit, the plan, the board): done. Kit `art/blender/ageborn_art/heads.py`; board tool
   `S/faces/tools/head_board.py`. Boards: `S/faces/boards/types_all_v7.png` (six ages x five sculpts: close-up, card
   scale 3.2 px/lu, game scale 1.83 px/lu), `S/faces/boards/before_portraits_all.png` (the problem).
-- Task 2 (the Medieval pilot): all 17 Medieval human cards converted and rendering through
-  `S/faces/tools/render_units.sh` (per-unit logs `S/faces/logs/render_<unit>.log`). Evidence: section 4.
+- Task 2 (the Medieval pilot): all 17 Medieval human cards and the two skins re-rendered with the final kit and
+  installed (the last ones in one Blender slot by `S/faces/tools/pilot_slot.sh`; per-unit logs
+  `S/faces/logs/render_<unit>.log`). Evidence and checks: section 4. Waiting for REVIEW (job 7, item 5).
 - Task 3 (the roll-out): every human card of Stone, Bronze, Gunpowder, Industrial and Modern is converted in code
-  (WIP c11f302, scripts only; the tables in section 3 are generated from that code by
-  `S/faces/tools/plan_table.py`); not rendered. Future and Cosmic: section 3.8.
+  (the tables in section 3 are generated from that code by `S/faces/tools/plan_table.py`), and 23 helmeted Future
+  and Cosmic cards have their resting visor glyphs; nothing rendered. On hold until REVIEW passes the pilot.
 - Task 4 (README): "Faces vary inside an age" in `art/blender/README.md`, "Detail standard".
 - Tools in `S/faces/tools/`: `head_board.py`, `previews.sh`, `lineup.py` (an age's heads before over after at card and
   game scale), `portrait_board.py`, `faces_parity.py` (the clip contract of re-rendered sheets against a git ref,
@@ -168,18 +169,18 @@ human face shows (unchanged).
 |---|---|---|---|---|---|---|---|---|
 | Footman | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | bushy moustache, stubble beard, crop hair |  | fair | stocky |
 | Longbowman | lean | long, long jaw | round almond (lid 0.42, pupils x0.8, looks ahead) | thin brow, grim | goatee beard, crop hair |  | warm | lean |
-| Friar | round | bulb, jowl jaw | shut happy arcs | worried brow, smile | tonsure hair |  | rosy | standard |
+| Friar | round | bulb x0.85, soft jaw | shut happy arcs | worried brow, smile | tonsure hair |  | rosy | standard |
 | Pikeman | elder | hook x1.1, square jaw | round (lid 0.46 tilt -1.3, pupils x0.75, looks down) | bushy brow, frown | short beard, receding hair, grey | crow, fold, bags | tan | stocky |
-| Squire Pair | youth | button, small jaw | wide tall (pupils x1.3, looks ahead) | worried brow, smile | mop hair | freckles | porcelain | lean |
+| Squire Pair | youth | button, small jaw | round (pupils x1.3, looks ahead) | worried brow, smile | mop hair | freckles | porcelain | lean |
 | Flailman | round | bulb, jowl jaw | round (lid 0.36 tilt +0.8, smiling, pupils x0.9) | angry brow, grin | bushy moustache, full beard, crop hair, black |  | olive | stocky |
-| Brigand | lean | hook x1.15, soft jaw | round almond (lid 0.46 tilt +0.5, pupils x0.85, looks back) | arched brow, none | crop hair |  | fair | lean |
-| Crossbowman | round | boxer x1.1, jowl jaw | round (lid 0.50, pupils x0.9) | stern brow, grim | stubble beard, crop hair |  | brown | stocky |
-| Greatsword Knight | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.4, looks ahead) | stern brow, smirk | handlebar moustache, crop hair | crow | brown | stocky |
+| Brigand | lean | hook x1.15, soft jaw | round almond (lid 0.28 tilt +0.5, pupils x0.85, looks back) | arched brow, none | (its own) |  | fair | lean |
+| Crossbowman | round | boxer x1.1, jowl jaw | round (lid 0.50, pupils x0.9) | stern brow, grim | stubble beard |  | brown | stocky |
+| Greatsword Knight | bruiser | boxer, jut jaw | round (lid 0.30 tilt +0.4, looks ahead) | stern brow, smirk | handlebar moustache | crow | brown | standard |
 | Yeoman Archer | lean | ball x1.12, long jaw | round (lid 0.36, pupils x0.9) | thin brow, grim | short beard, crop hair | crow | tan | lean |
 | Warhammer Sergeant | bruiser | boxer x1.15, square jaw | small (lid 0.30 tilt +1.4, pupils x1.3, looks ahead and down) | stern brow, frown | walrus moustache, crop hair | scar | warm | stocky |
 | Herald | youth | snub, pointed jaw | round tall (lid 0.36, pupils x1.2, looks up, lash) | arched brow, smirk | bun hair |  | olive | lean |
 | Kennel Master | round | bulb, jowl jaw | round (pupils x0.8) | bushy brow, open | crop hair, auburn |  | warm | stocky |
-| Alchemist | elder | hook x1.1, pointed jaw | wide (pupils x0.6, lash) | bushy brow, grin | bun hair, grey | crow, fold | porcelain | lean |
+| Alchemist | elder | hook, pointed jaw | wide (pupils x0.6, lash) | bushy brow, grin | bun hair, grey | crow, fold | porcelain | lean |
 | Battering Ram | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grim | stubble beard, crop hair |  | rosy | - |
 | Mangonel Cart | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, open | bushy moustache, tonsure hair |  | rosy | - |
 | Siege Belfry (archer0) | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grim | mop hair |  | porcelain | - |
@@ -305,4 +306,76 @@ Moonlings) already have their own faces. Future and Cosmic come last in the roll
 
 ## 4. The Medieval pilot: evidence and checks
 
-(Filled at the pilot milestone.)
+**What the pilot taught the kit** (found at game scale on the first installs, fixed before the review):
+- *Eyes must keep their white at 20-30 px.* The first installs' small, narrowed and heavy-lidded eyes went dark at
+  game scale (the faces read as blobs next to the shipped big white eyes). Now a heavy lid closes at half the rate
+  past 0.36, a small eye is 0.8 of the face kit's, an almond keeps 0.8 of its height, and the pupil covers at most
+  55% x 62% of the white. The variety stays: beady, narrowed, crescent, shut, wide, the gaze.
+- *Hair under a hat shows only behind the ear.* A hairline and sideburns between a low brim and the jaw read as a
+  dark mask round the eye (the Squire, the Sergeant); hoods and coifs take no hair at all (the Brigand, the
+  Crossbowman, the Greatsword Knight's armet).
+- *A big eye grows down from under a brim, never up into it* (the Squire's pupil hid under his helmet), and freckles
+  sit under the eye's lower edge, never on the white.
+- *Builds cost pixels and team share.* Heavy is out (the Friar: 1.060 x the HD pixels); a stocky Greatsword Knight
+  fell to 17.5% team fill on die_06; a face that grows 3 px forward can make a sheet pack 4096 wide (the Friar at
+  1.027 x: a softer jaw and a smaller nose).
+- *The head tracker is pinned, the torso box follows the build:* head point drift mean 0.3-0.5 lu (max 2.5 lu in a
+  death frame, where the shipped point came from the old head's box); torso box drift up to 1.3 lu, the girth of a
+  stocky or lean build (the runtime stages melee pairs by the torso front: a stocky body stands a hair further off).
+
+**Evidence** (in `S/faces/`, not committed; `S` = `/tmp/claude-0/s/448263306536/scratchpad`). Before is main-ipy06f
+ec1f521 (an export served on port 8213; its Medieval unit sheets, portraits and damage entries are byte-identical to
+19bc466 and b6f4d52), after is this branch:
+- `boards/pilot_board.png`: the 17 human cards, idle frame 0, before over after, upper body at card scale (3.2 px/lu)
+  and the whole unit at game scale (1.83 px/lu), both x2 nearest; `boards/pilot_zoom.png`: each head before | after
+  at x4; `boards/pilot_portraits_before.png` and `pilot_portraits_after.png`: the card portraits' heads.
+- Battle, three seeds (`faces-medieval.json`: A footman, pikeman, longbowman, destrier knight vs squires,
+  flailman, crossbowman, greatsword knight; B brigand, sergeant, yeoman, friar, battering ram vs kennel master,
+  herald, footman, mangonel; C ursa paladin, alchemist, siege belfry vs lindworm, destrier knight, crossbowman), sim
+  frames 84, 108 and 132, at DPR 2 on the phone (844 x 390) and the desktop (1280 x 720):
+  `frames_ec/faces_med_{a,b,c}_{phone,desktop}_{before,after}/`, paired in `evidence/faces_med_*_full_<i>.png`
+  (before above after) and `evidence/faces_med_*_x3_<i>.png` (the fight enlarged x3).
+- The Army screen of Medieval (every Medieval card owned, seven humans in the deck), phone and desktop, scrolled:
+  `cards_ec/cards_medieval_{phone,desktop}_{before,after}/`, paired in `evidence/cards_medieval_*_full_<i>.png`
+  (the "New: 3 decks" hint bubble shows in some before frames and not in the after ones: the hint's own timing, not
+  part of this change).
+- Women (section 3.7): the Herald and the Alchemist; the owner may veto them through the orchestrator.
+- The pilot sits on main-ipy06f d91bc16 (merged after the captures; that merge brought sim and world-HD changes
+  only, no art).
+
+**Checks per sheet** (render_all's look checks: the colour rule on the RGBA frames and the shipped PNG8 sheets,
+team fill before the outline, planted-foot drift, HD sheet pixels against the shipped sheet; the skins' clarity
+parity). Every sheet passes:
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| footman | 1.0114 | 3.28 | 21.6 | 0.12 | 1.006 | - | ok |
+| footman@tin_can | 0.9938 | 3.18 | 21.6 | 0.12 | 1.0 | ok (IoU min 0.964) | ok |
+| longbowman | 0.9983 | 1.78 | 28.5 | 0.05 | 0.991 | - | ok |
+| longbowman@greenwood_archer | 1.0107 | 2.76 | 23.0 | 0.05 | 0.996 | ok (IoU min 0.991) | ok |
+| friar | 1.0081 | 1.48 | 26.9 | 0.1 | 1.001 | - | ok |
+| pikeman | 1.0039 | 1.56 | 19.0 | 0.12 | 1.02 | - | ok |
+| squire_pair | 0.9895 | 1.13 | 24.7 | 0.0 | 0.992 | - | ok |
+| flailman | 1.0119 | 0.58 | 20.9 | 0.2 | 1.021 | - | ok |
+| brigand | 1.0 | 1.34 | 26.5 | 0.0 | 0.992 | - | ok |
+| crossbowman | 1.0023 | 0.82 | 26.3 | 0.05 | 1.003 | - | ok |
+| greatsword_knight | 0.9859 | 4.18 | 18.2 | 0.2 | 1.008 | - | ok |
+| yeoman_archer | 0.9899 | 1.91 | 23.4 | 0.0 | 0.99 | - | ok |
+| warhammer_sergeant | 1.0034 | 1.97 | 27.1 | 0.12 | 1.027 | - | ok |
+| herald | 1.0137 | 0.56 | 43.2 | 0.05 | 0.995 | - | ok |
+| kennel_master | 1.0 | 1.06 | 31.0 | 0.05 | 1.023 | - | ok |
+| alchemist | 1.0024 | 0.47 | 25.2 | 0.05 | 1.004 | - | ok |
+| battering_ram | 1.0 | 3.96 | 32.4 | - | 1.0 | - | ok |
+| mangonel_cart | 0.9963 | 1.12 | 18.1 | - | 1.0 | - | ok |
+| siege_belfry | 1.0014 | 0.03 | 23.9 | - | 0.994 | - | ok |
+
+- Clip contract (`S/faces/tools/faces_parity.py ec1f521`, every sheet and skin, HD and 1x, core and extras): the same
+  clips, frames, sequences, durations, loops, impact steps, hold steps, smears, aim data and gait; every per-frame
+  anchor within 0.00 lu; static anchors, feet and scale identical. Two differences, both from the stocky build: the
+  Flailman's and the Kennel Master's death puff and KO stars are 1-2% bigger (their `fx` scale follows the body's
+  width: 0.600 to 0.615, 0.775 to 0.784; 0.509 to 0.519, 0.713 to 0.720). Damage spots: the same names on every
+  sheet; head point drift max 0.7-3.9 lu (in deaths and swings; the pin holds it at rest), torso box drift up to 1.3
+  lu (the build's girth).
+- `check_timing.mjs ec1f521`: timing unchanged (168 units), impact steps agree in 812 sheets, aim data well formed on
+  820 clips. `gen_unit_manifest.mjs --check`: up to date. `unitSheetPixels.gen.ts` regenerated (the memory governor's
+  table of sheet sizes).
