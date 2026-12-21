@@ -119,11 +119,14 @@ describe('the gate table', () => {
     const dir = path.join(tmp, 'sig1');
     mkdirSync(path.join(dir, 'exploits.short'), { recursive: true });
     const check = (id: string, verdict: string) => ({ id, metric: id, target: 't', value: 'v', verdict });
-    const write = (file: string, createdAt: string, checks: unknown[]) =>
-      writeFileSync(path.join(dir, file), JSON.stringify({ tool: 'exploits', title: 'x', createdAt, durationMs: 1, params: { signatures: 1, contentHash: drop1.hash }, checks, notes: [], data: {} }));
+    const write = (file: string, createdAt: string, checks: unknown[], extra: Record<string, unknown> = {}) =>
+      writeFileSync(path.join(dir, file), JSON.stringify({ tool: 'exploits', title: 'x', createdAt, durationMs: 1, params: { signatures: 1, contentHash: drop1.hash, ...extra }, checks, notes: [], data: {} }));
     write('exploits.short/exploits.json', '2026-12-15T10:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'fail'), check('exploit.xp_bank.short.winRate', 'pass')]);
     write('exploits.json', '2026-12-15T11:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'pass')]);
-    expect(readReports(dir).map((r) => r.createdAt)).toEqual(['2026-12-15T11:00:00.000Z', '2026-12-15T10:00:00.000Z']);
+    // a diagnosis run (a content variant in every job) is newer but no gate row
+    mkdirSync(path.join(dir, 'g5.coveroff.short'), { recursive: true });
+    write('g5.coveroff.short/exploits.json', '2026-12-15T12:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'fail')], { variant: 'cover.off' });
+    expect(readReports(dir).map((r) => r.createdAt)).toEqual(['2026-12-15T12:00:00.000Z', '2026-12-15T11:00:00.000Z', '2026-12-15T10:00:00.000Z']);
     const r = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false });
     const g5 = r.data.rows.filter((x) => x.gate === 'G5');
     expect(g5).toHaveLength(1);

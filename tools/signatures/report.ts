@@ -242,7 +242,8 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   // The match gates from the drop's reports (newest first; the newest wins per tool and check).
   const changed = changedCards(o.live, o.content, ages);
   const changedSet = new Set(changed.map((c) => c.card));
-  const reports = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
+  // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row.
+  const reports = readReports(o.reportsDir).filter((r) => (r.params['signatures'] === o.drop || r.params['signatures'] === undefined) && r.params['variant'] === undefined);
   const seen = new Set<string>();
   const g1Seen = new Set<string>();
   for (const r of reports) {
