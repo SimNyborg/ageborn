@@ -5,15 +5,16 @@
  *   `UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`), and each one is its 1x sheet's render at twice
  *   the density: the same frames, clips, anchors and meta, and `meta.hdOf` names the installed 1x PNG (a 1x sheet
  *   installed again without its HD sheet fails here).
- * - The release switch: off by default (`WORLD_HD_LIVE`), no world HD sheet loads and the governor plans as before;
- *   `?dev=1&worldhd=1` turns it on for a page.
+ * - The release switch: on since the release (`WORLD_HD_LIVE`); switched off, no world HD sheet loads and the governor
+ *   plans as before, and `?dev=1&worldhd=1` still turns it on for a page.
  * - Where it applies: dense screens outside Lite, not on a device that reports little memory; the provider turns it on
  *   accordingly, menu stages keep the 1x sheets, and the opening's load order stays as it was (the HD sheets load
  *   after the bases and the decks' unit sheets).
  * - The memory governor counts the world HD sheets held: what they take above their room comes out of the unit
  *   sheets' budget (`unitSheetBudget`).
  * - The world atlas's holds (`hdLink`): one load per HD sheet, after the gate; drawable once uploaded; the last hold to
- *   go releases it (the drop-back); passed ages' releases never take one from under a view.
+ *   go releases it (the drop-back), or `WORLD_HD_LINGER_MS` later when it lingers (a base that goes in its opening age,
+ *   for a Restart); passed ages' releases never take one from under a view or out of its linger.
  * - The views: a turret and a base draw their 1x sheet, then cross-fade to the HD sheet; Lite goes back to 1x; an
  *   evolve asks for the next age's HD sheet at its build-up and lets go of the passed age's once the shards are gone.
  */
@@ -498,8 +499,6 @@ describe('WorldAtlas HD holds', () => {
       () => now.t,
     );
     w.hd = true;
-    // (the linger has its own test: here a sheet goes with its last hold)
-    w.hdLingerMs = 0;
     if (o.gate) w.hdGate = o.gate;
     const up = fakeUploader();
     w.uploader = up;
@@ -570,17 +569,17 @@ describe('WorldAtlas HD holds', () => {
     b.release();
   });
 
-  it('keeps a released HD sheet for WORLD_HD_LINGER_MS: a battle built again at once takes it back without a second load', async () => {
+  it('keeps an HD sheet WORLD_HD_LINGER_MS after a lingering last hold: a Restart takes it back without a second load', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const { w, loads, disposed, up } = atlas();
-      w.hdLingerMs = WORLD_HD_LINGER_MS;
+      expect(w.hdLingerMs).toBe(WORLD_HD_LINGER_MS);
       const a = w.hdLink(BASE)!;
       await vi.advanceTimersByTimeAsync(0);
       up.flushAll();
       expect(a.sheet()).toBeDefined();
-      // a Restart: the old base view goes, the new one holds the same sheet a moment later
-      a.release();
+      // a Restart: the old base view goes (lingering), the new one holds the same sheet a moment later
+      a.release(true);
       expect(disposed).toEqual([]);
       expect(w.hdStats()).toMatchObject({ held: 0, bytes: worldHdBytes(BASE) });
       // the battle's release of passed ages leaves a lingering sheet alone
@@ -592,13 +591,31 @@ describe('WorldAtlas HD holds', () => {
       expect(loads).toEqual([BASE_HD]);
       await vi.advanceTimersByTimeAsync(WORLD_HD_LINGER_MS * 2);
       expect(disposed).toEqual([]);
-      // its last hold goes for good: the texture goes once the linger has passed
-      b.release();
+      // its last hold goes for good, lingering: the texture goes once the linger has passed
+      b.release(true);
       await vi.advanceTimersByTimeAsync(WORLD_HD_LINGER_MS - 1);
       expect(disposed).toEqual([]);
       await vi.advanceTimersByTimeAsync(1);
       expect(disposed).toEqual([BASE_HD]);
       expect(w.hdStats()).toMatchObject({ held: 0, bytes: 0 });
+      // any other last hold (a passed age's base, a turret, a drop to Lite) lets it go at once
+      const c = w.hdLink(BASE)!;
+      await vi.advanceTimersByTimeAsync(0);
+      up.flushAll();
+      expect(c.sheet()).toBeDefined();
+      c.release();
+      expect(disposed).toEqual([BASE_HD, BASE_HD]);
+      expect(w.hdStats()).toMatchObject({ held: 0, bytes: 0 });
+      // and a lingering release that is not the last hold changes nothing for the others
+      const d = w.hdLink(BASE)!;
+      const e = w.hdLink(BASE)!;
+      await vi.advanceTimersByTimeAsync(0);
+      up.flushAll();
+      d.release(true);
+      expect(e.sheet()).toBeDefined();
+      e.release();
+      expect(disposed).toEqual([BASE_HD, BASE_HD, BASE_HD]);
+      expect(loads).toEqual([BASE_HD, BASE_HD, BASE_HD]);
     } finally {
       vi.useRealTimers();
     }
@@ -684,15 +701,20 @@ const TURRET_CLIPS = { mount: 1, mount_team: 1, idle: 4, idle_team: 4, fire: 5, 
 const turretMeta = { heightLu: 60, pxPerLu: 1, pivotLu: [0, 30] as [number, number], aimLimits: [-55, 40] as [number, number], clips: {} };
 
 /** A link the test drives: `ready` is the HD sheet `sheet()` hands over while held; `released` counts releases. */
-function fakeLink(source: string): WorldHdLink & { ready: WorldSheet | undefined; released: number; held: boolean } {
+function fakeLink(source: string): WorldHdLink & { ready: WorldSheet | undefined; released: number; held: boolean; lingered: boolean } {
   const l = {
     source,
     ready: undefined as WorldSheet | undefined,
     released: 0,
     held: true,
+    /** Whether the release asked the sheet to linger (`release(true)`). */
+    lingered: false,
     sheet: () => (l.held ? l.ready : undefined),
-    release: () => {
-      if (l.held) l.released++;
+    release: (linger?: boolean) => {
+      if (l.held) {
+        l.released++;
+        l.lingered = linger === true;
+      }
       l.held = false;
     },
   };
@@ -749,6 +771,8 @@ describe('AtlasTurretView on the world HD tier', () => {
     expect(v.drawnSheet).toBe(hd);
     v.destroy();
     expect(link.released).toBe(1);
+    // a turret's sheet never lingers (a Restart's battle opens with no turret)
+    expect(link.lingered).toBe(false);
   });
 
   it('takes the HD sheet at once in the air of its build drop; a drop to Lite goes back to 1x at once and lets go', () => {
@@ -854,6 +878,8 @@ describe('AtlasBaseView on the world HD tier', () => {
     expect(ghosts(v)).toBe(0);
     v.destroy();
     expect(links.get(BASE)![0]!.released).toBe(1);
+    // the battle ended before this side left its opening age: the sheet lingers for a Restart's new base
+    expect(links.get(BASE)![0]!.lingered).toBe(true);
   });
 
   it("asks for the next age's HD sheet at the build-up, assembles in it, and lets go of the passed age's (the drop-back)", () => {
@@ -875,9 +901,13 @@ describe('AtlasBaseView on the world HD tier', () => {
     for (let t = 0; t < 4000; t += 50) v.update(50);
     expect(v.debug.morphing).toBe(false);
     expect(links.get(BASE)![0]!.released).toBe(1);
+    // the drop-back never lingers: a passed age's HD sheet goes at once
+    expect(links.get(BASE)![0]!.lingered).toBe(false);
     expect(next!.released).toBe(0);
     v.destroy();
     expect(next!.released).toBe(1);
+    // this side left its opening age, so a Restart would not draw this sheet: nothing lingers
+    expect(next!.lingered).toBe(false);
   });
 
   it('a drop to Lite mid-battle: the 1x sheet at once, the HD holds let go of, and no new hold or load while Lite lasts', () => {
@@ -888,6 +918,7 @@ describe('AtlasBaseView on the world HD tier', () => {
     v.setMotion({ reduce: false, lite: true });
     expect(v.drawnSheet).toBe(sheets.stone);
     expect(links.get(BASE)![0]!.released).toBe(1);
+    expect(links.get(BASE)![0]!.lingered).toBe(false);
     // an evolve at Lite asks for no HD sheet either
     v.ascend(1000);
     for (let t = 0; t < 3000; t += 50) v.update(50);
