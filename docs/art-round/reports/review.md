@@ -3007,3 +3007,40 @@ numbers off, so a change in a unit shows apart from the numbers' face. Compared 
 
 - **The live game draws the same**, but for item 1's numbers in the display face and f4ac56b's two turrets: no new
   band, glyph, pip, number style, pose or lean on live content, no signature tell, and the world as on live.
+
+#### AI tells
+
+Scored: the two turrets' sheets in battle and in their card details; the tips and bubbles are item 1's faces on
+unchanged layouts.
+- 1 Specific, not average: yes. A chain-fed bolt-thrower (the polybolos is a real Hellenistic machine) and a net
+  thrower, each with a job the card names.
+- 2 Seen in its set at game scale: yes. On both bases beside the age's other turrets, both sides, phone and desktop.
+- 3 No residue: yes, and better than live: the two puppets, a stand-in a player saw in every Bronze battle with these
+  cards since world wave A, are gone.
+- 4-6 One measured look, detail with a purpose, things work: yes. The Bronze palette, outline and light of their
+  neighbours; they sit on their mounts and fire from the weapon.
+- 7-12: nothing new (the tips and bubbles keep their look; no copy, design or audio change on live content).
+
+#### Verdict, item 4
+
+| Check | Result |
+|---|---|
+| The Net Caster and the Polybolos: in a Bronze battle, on their mounts, firing; outside battle | **Pass**: their sheets on both sides, firing along their shots; the card details' stage too (Customize shows only starters) |
+| SIG-UI's guard: live tips unchanged where they fitted (844 x 340, 844 x 390, 1280 x 720) | **Pass**: 21 tips, the same text, none scrolls, all on screen; four shorter by the text face |
+| The bubbles' line breaks | **Pass**: balanced on every bubble; the one live lone word ("base.") gone |
+| Goldens 01-17, the live content hash `7261ed9b`, the counter matrix `53203c9e`, SIG-AI's live regression | **Pass**: unchanged, all green |
+| Live battles frame by frame against b6f4d52 | **Pass**: identical but for the numbers' face (item 1), the two turrets (f4ac56b) and the probe page's sky phases |
+| No drop data in a boot chunk; `?dev=1&sig=1` dev only | **Pass**: no drop id or loader in any production file; the content chunk 764.6 KB |
+| CI on the candidate | **Fails**: the determinism spec on golden 18 in all three browsers (below), besides item 1's ui-budget clip |
+
+**main-ipy06f cannot ship with the signatures round inside until one test harness is fixed.** Asks: **1 S1**, 0 S2:
+- **S1 (the track that added golden 18, SIM or GATES; small):** `tests/e2e/determinism/entry.ts` compiles only the
+  fixtures of goldens 01-17 (`raw`, `rawLast`, `rawX0`, `rawBronzeWave`), so `determinism.spec.ts` fails in Node on
+  `18-signatures-1` ("replay content 5c10bf62 does not match current content a4910167") before any browser runs:
+  on ec1f521 no golden is checked across Chromium, WebKit and Firefox, the release's one check of B13's cross-engine
+  determinism. Add golden 18's fixture to the bundle's contents (`rawSignatures1` from `tests/fixtures/signatures1.ts`,
+  compiled as `src/sim/test/helpers.ts`'s `fixtureSig1` is), then CI's e2e must pass the spec in all three browsers. Nothing in my checks suggests the sim itself is non-deterministic
+  (goldens 01-18 re-simulate in Node), but the spec is the release's evidence.
+Nits:
+1. The gallery has no `card-<id>` variant for turrets, so a card detail's check has to go through the album
+   (`cards8.mjs`); a `card('net_caster')` line in `src/dev/screens/page.tsx` would let the screen gallery cover it.
