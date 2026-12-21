@@ -5,6 +5,11 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~16:05 UTC: the lead's G5 requests are in (44be3d1): the Legion screen read against its live row, and
+  the cover ball's ablation (no drop gain: 83% on live rules with the same cards). Everything is committed and green
+  (the tools suite and the integrity test, 27 files and 280 tests; typecheck; lint). Next: the whole table again on
+  the orchestrator's next `main-ipy06f` (CONTENT's matrix 62bae6a with riders and the shove in reach), the deterministic
+  batches through `heavy.sh` and the G9 bench through `quiet.sh` (`S/sig-gates/smoke.sh`, about 45 minutes).
 - 2026-12-21 ~13:35 UTC: every smoke batch ran on ec1f521 with the 2e10a86 matrix (the gate table below), through
   `heavy.sh` since 11:49 (the orchestrator's rule: deterministic batches leave the quiet lock to timings), plus G7's
   live baselines. New since 782a291: riders counted with their carrier (e1e548d), G6's unexercised rows judged by
