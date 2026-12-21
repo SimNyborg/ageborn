@@ -43,7 +43,7 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Stone lean sculpt (a long face and chin, a long straight nose, a narrowed
 # almond squint looking far ahead) with his own swept-back mane: the tall spear hunter
-HEAD_TYPE = H.card("stone", "lean", nose="long", hair=None, beard=None, lid=0.36, low_lid=0.16, look=(0.6, 0.0),
+HEAD_TYPE = H.card("stone", "lean", nose="long", hair=None, beard=None, lid=0.24, low_lid=0.16, look=(0.6, 0.0),
                    tone=None)
 SKIN = "#A8876F"
 HAIR = "#3A302A"

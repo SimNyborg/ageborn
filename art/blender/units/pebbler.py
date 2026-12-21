@@ -42,7 +42,7 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Stone youth (a small chin, a button nose, big bright eyes with big pupils
 # looking up) with his own topknot, freckles and gap-tooth grin: the age's starter slinger
-HEAD_TYPE = H.card("stone", "youth", hair=None, marks=(), look=(0.3, 0.3), tone=None)
+HEAD_TYPE = H.card("stone", "youth", hair=None, marks=(), look=(0.3, 0.3), lid=0.2, tone=None)
 SKIN = "#E8C9AD"
 FRECKLE = "#C99B7E"
 HAIR = "#6B5445"

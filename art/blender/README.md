@@ -520,8 +520,19 @@ value; the eye's size and lid. Marks are 1.0-1.3 lu texture and never carry a ty
   one they build the shipped head byte for byte. Riders and crewmen whose mount or vehicle owns the face kit's joint
   names use `heads.head(..., lite=True)` (no joints).
 - *Women*: at most two per age, on cards whose name and strings use no pronoun, in roles that fit, with the same
-  chunky proportions and no glamour (hair, no facial hair, a lash line). The list is in
+  chunky proportions and no glamour (hair, no facial hair, a lash line). Each carries one cue that survives at
+  20-30 px: a shape off the head's silhouette, not a detail inside it (the kit's `braid`, a plait from behind the
+  near ear over the shoulder on its own follow-through joint, or `knot`, a knot at the back of the head in a band;
+  a spec's `hair_tie` colours the braid's tie or the knot's band). Mind the sheet: a cue that widens every frame can
+  repack an HD sheet (the Alchemist's frames fill a 4096 px row: a knot on her crown cost 2.7% more HD pixels, a
+  team-coloured band at head height 10.5%, because it made every team-layer frame taller). The list is in
   `docs/art-round/reports/faces.md`.
+- *Lids do not follow complexion* (REVIEW S2-1): inside an age, every lid band (open under 0.15, half, heavy 0.36 and
+  over, shut) that holds two or more faces holds a light and a dark one, and the wide-open eyes do not all sit on one
+  complexion group. The report's plan tables carry a lid-by-complexion column and this check per age.
+- *An age's deck is seen together before it renders* (REVIEW S2-2): its faces side by side at card scale (3.2
+  px/lu, from look-dev previews), not only enlarged heads, so hair values, headgear colours, lids and complexions
+  can be compared across the deck.
 - *Helmeted ages* (Future, Cosmic): the faceplate is the face, so the variation lives in the visor's cut, the glyph
   eyes and the helmet's silhouette; a clear visor shows a kit face.
 - The plan (every human card's type, features, build and expression) is `docs/art-round/reports/faces.md`,

@@ -64,7 +64,7 @@ LOOK_SHADE = MW.SHADE_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Modern elder (high cheekbones, a hooked nose, crow's feet, heavy lids)
 # with a calm grey moustache: a standard build
 HEAD_TYPE = H.card("modern", "elder", hair=None, moustache="droopy", hair_col="grey", lid=0.4, lid_tilt=-0.4,
-                   mouth="grim", tone="olive")
+                   mouth="grim", tone="porcelain")
 BUILD = "standard"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.NET: "cloth",

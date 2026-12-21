@@ -50,10 +50,10 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval youth as a young herald, a woman (owner item 55: a few women per age,
 # on cards whose text uses no pronoun): a pointed chin, a snub nose in the air, proud lids under arched brows, a lash
-# line, a smirk, her neat fringe and a bun under the beret, rosy cheeks; a lean build
+# line, a smirk, her neat black fringe and a braid swinging out from under the beret, rosy cheeks; a lean build
 HEAD_TYPE = H.card("medieval", "youth", jaw="pointed", nose="snub", eyes="round", lid=0.36, brow="arched",
                    look=(0.2, 0.45), lash=True, mouth="smirk", marks=(), hair="braid", hair_col="black",
-                   tone="rosy")
+                   hair_tie="#E8DFC8", tone="rosy")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#8A6E58")
 CHEEK = "#E2AE9E"

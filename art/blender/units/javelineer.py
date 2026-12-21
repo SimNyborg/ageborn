@@ -51,7 +51,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 # the head (Track FACES, item 55 T-R2): the Bronze youth (a small chin, a button nose, big bright eyes looking up)
 # under his own curly mop: the age's eager starter skirmisher, a lean build
-HEAD_TYPE = H.card("bronze", "youth", hair=None, marks=(), look=(0.35, 0.2), mouth="open", tone="warm")
+HEAD_TYPE = H.card("bronze", "youth", hair=None, marks=(), look=(0.35, 0.2), mouth="open", tone="fair")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)

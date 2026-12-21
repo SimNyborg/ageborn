@@ -68,7 +68,7 @@ _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 dar
 # the head (Track FACES, item 55 T-R2): the Gunpowder lean type with a pointed nose, hypnotic heavy lids over tiny
 # pupils and arched brows, with his own curled moustache and goatee, smirking: a lean build
 HEAD_TYPE = H.card("gunpowder", "lean", hair=None, beard=None, moustache=None, nose="pointed", lid=0.5, lid_tilt=0.0,
-                   pupil_k=0.7, brow="arched", mouth="smirk", tone="olive")
+                   pupil_k=0.7, brow="arched", mouth="smirk", tone="porcelain")
 BUILD = "lean"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", LID: "skin", HAIR: "fur", HAIR_LT: "fur", TROUSER: "cloth", _FAR(TROUSER): "cloth",

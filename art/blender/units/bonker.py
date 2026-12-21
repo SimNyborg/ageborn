@@ -52,7 +52,7 @@ LOOK_RIM = {"lift": 0.52, "full_lu": 0.6}
 
 # the head (Track FACES, item 55 T-R2): the Stone bruiser (a square jaw under his beard, a broken nose, beady eyes
 # with big pupils under an angry lid and his own angry V unibrow): the age's starter caveman
-HEAD_TYPE = H.card("stone", "bruiser", hair=None, beard=None, moustache=None, marks=(), tone=None)
+HEAD_TYPE = H.card("stone", "bruiser", hair=None, beard=None, moustache=None, marks=(), lid=0.4, tone=None)
 SKIN = "#EBC4A0"
 HAIR = "#3B2D25"
 WOOD = "#C2A27E"

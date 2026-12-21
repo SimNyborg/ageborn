@@ -60,7 +60,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 # confident half-lids, a smirk) under his own short curls: a stocky build
 HEAD_TYPE = H.card("bronze", "bruiser", hair=None, beard=None, nose="long", nose_k=0.95, eyes="round", eye_k=0.9,
                    pupil_k=1.0, lid=0.32, lid_tilt=0.2, brow="stern", brow_w=1.1, ridge=0.6, mouth="smirk",
-                   tone="tan")
+                   tone="rosy")
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)

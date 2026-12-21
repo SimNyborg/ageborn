@@ -72,7 +72,7 @@ LOOK_HIGHLIGHT = 1.25        # the glossy coat and the bronze: the highlight sha
 # the head (Track FACES, item 55 T-R2): the Bronze lean type (a long face, a long nose, narrowed lids) with his own
 # short beard: the chariot's driver, grim (a standard build)
 HEAD_TYPE = H.card("bronze", "lean", hair=None, beard=None, nose="long", nose_k=1.1, lid=0.36, mouth="grim",
-                   tone="fair")
+                   tone="warm")
 BUILD = "standard"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 MATERIAL_KINDS = {COAT: "hide", COAT_DK: "hide", COAT_LT: "hide", MANE: "fur", MANE_LT: "fur", HOOF: "bone", MARK: "hide",

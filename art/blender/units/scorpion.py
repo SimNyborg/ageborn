@@ -75,7 +75,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 # the head (Track FACES, item 55 T-R2): the Bronze round type (jowls, a bulb nose) squinting along the bolt, with his
 # own short beard: the scorpion's crewman (a standard build)
-HEAD_TYPE = H.card("bronze", "round", hair=None, beard=None, lid=0.45, smile_lid=0.3, mouth="grim", tone="rosy")
+HEAD_TYPE = H.card("bronze", "round", hair=None, beard=None, lid=0.45, smile_lid=0.3, mouth="grim", tone="tan")
 BUILD = "standard"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 MATERIAL_KINDS = {B.PLUM: "wood", B.WOOD: "wood", B.WOOD_DK: "wood", B.SAND_DK: "fur", B.SAND_LT: "cloth",
