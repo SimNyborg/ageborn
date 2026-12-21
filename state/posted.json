@@ -1096,6 +1096,21 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma-fast-hook",
    "arm": "devlog"
+  },
+  {
+   "id": "18021112790975130",
+   "permalink": "https://www.instagram.com/reel/DhNV8e5pd-5/",
+   "timestamp": "2026-12-21T11:13:00+0000",
+   "name": "dv37-jetpack-or-knights",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false,
+   "length_s": 22.6,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "annika-dilemma-fast-hook",
+   "arm": "devlog"
   }
  ]
 }
