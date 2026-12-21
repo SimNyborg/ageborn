@@ -404,10 +404,10 @@ Text = `sig.desc` where the card text changes; Counters = `signature.counters` (
 | spear_hunter | reach | kept | reach | kept | bonker, hunting_wolves, pebbler |
 | drum_shaman | aura | kept |  | kept | sabertooth, atlatl_thrower, rockfall_shaman |
 | sabertooth | leap | kept | beast | kept | cave_bear, woolly_rhino, bonker |
-| mammoth_matriarch | riders | kept |  | kept | spear_hunter, boulder_hurler, tuskback |
-| hunting_wolves | squad | kept | beast | sig.desc | pebbler, woolly_rhino, elk_chieftain |
+| mammoth_matriarch | riders | kept |  | kept | spear_hunter, boulder_hurler (job 3: tuskback dropped) |
+| hunting_wolves | squad | kept | beast | sig.desc | pebbler, woolly_rhino, cave_bear (job 3) |
 | hide_shield | cover | abilities → cover {"behindLu":60,"bp":2500,"stops":["blunt","pierce","slash"]} | cover | sig.desc | atlatl_thrower, rockfall_shaman, boulder_hurler, tuskback |
-| torch_runner | raider | abilities → raider {} |  | sig.desc | bonker, hide_shield, bolas_thrower |
+| torch_runner | raider | abilities → raider {} |  | sig.desc | bonker, hide_shield, hunting_wolves (job 3) |
 | bolas_thrower | snag | attack 0: onHit [{"kind":"slow","magnitudeBp":3500,"durationMs":2000}] |  | sig.desc | hide_shield, atlatl_thrower, sabertooth |
 | woolly_rhino | hardened | abilities → hardened {"perHit":5}; attack 0: cleave removed |  | sig.desc | boulder_hurler, spear_hunter, atlatl_thrower |
 | atlatl_thrower | longRange | kept |  | kept | sabertooth, mammoth_matriarch |
@@ -430,17 +430,17 @@ Text = `sig.desc` where the card text changes; Counters = `signature.counters` (
 | phalangite | reach | kept | reach | kept | hoplite, shield_bearer, rhodian_slingers |
 | standard_bearer | aura | kept |  | kept | amazon_rider, cretan_archer, scorpion |
 | scorpion | siegeRange | attack 0: range 560, minRange 150, intervalMs 5000, vsBaseDamage 16, coverPass true |  | sig.desc | amazon_rider, cretan_archer |
-| bronze_colossus | deathBlast | kept |  | kept | belly_bowman, phalangite |
+| bronze_colossus | deathBlast | kept |  | kept | belly_bowman (job 3: phalangite dropped) |
 | shield_bearer | cover | abilities → cover {"behindLu":60,"bp":2500,"stops":["blunt","pierce","slash"]} | cover | sig.desc | cretan_archer, scorpion, bronze_colossus |
-| thracian_raider | raider | abilities → raider {} |  | sig.desc | hoplite, shield_bearer, tragic_chorus |
-| rhodian_slingers | squad | kept |  | kept | discus_thrower, cretan_archer, hydra |
+| thracian_raider | raider | abilities → raider {} |  | sig.desc | hoplite, shield_bearer, war_elephant (job 3) |
+| rhodian_slingers | squad | kept |  | kept | discus_thrower, cretan_archer, javelineer (job 3) |
 | discus_thrower | ricochet | kept |  | kept | shield_bearer, cretan_archer, amazon_rider |
-| war_elephant | hardened | abilities → hardened {"perHit":6}; attack 0: cleave removed |  | sig.desc | belly_bowman, phalangite, scorpion |
+| war_elephant | hardened | abilities → hardened {"perHit":6}; attack 0: cleave removed |  | sig.desc | belly_bowman, phalangite, war_chariot (job 3) |
 | cretan_archer | longRange | kept |  | kept | amazon_rider, scorpion |
 | belly_bowman | aimedShot | attack 0: windupPct 70, aim true, intervalMs 2800, damage 93 |  | sig.desc | hoplite, shield_bearer, rhodian_slingers |
 | aulos_piper | warCry | abilities → periodicShieldAura {"everyMs":10000,"radius":180,"maxTargets":8,"shield":0,"durationMs":4000,"statuses":[{"kind":"speedBuff","magnitudeBp":3000,"durationMs":4000}]} + followSupport {"behindFront":60,"soloMaxP":200} |  | sig.desc | amazon_rider, cretan_archer |
 | tragic_chorus | dread | kept |  | kept | amazon_rider, cretan_archer, scorpion |
-| wooden_horse | siege | kept |  | kept | phalangite, belly_bowman, hoplite |
+| wooden_horse | siege | kept |  | kept | phalangite, belly_bowman, war_elephant (job 3) |
 | amazon_rider | leap | kept |  | kept | minotaur, war_elephant, hoplite |
 | minotaur | frenzy | abilities → frenzy {"belowHpBp":5000,"damageBp":3000,"attackSpeedBp":2000} |  | sig.desc | belly_bowman, phalangite |
 | hydra | cleave | kept |  | kept | belly_bowman, phalangite |
@@ -457,9 +457,9 @@ Text = `sig.desc` where the card text changes; Counters = `signature.counters` (
 | friar | heal | kept |  | kept | yeoman_archer, mangonel_cart, kennel_master |
 | battering_ram | siege | kept |  | kept | pikeman, warhammer_sergeant, footman |
 | ursa_paladin | daze | abilities → timeStop {"everyMs":15000,"radius":110,"freezeMs":1000,"legendaryFreezeMs":500,"frozen":false} |  | sig.desc | pikeman, warhammer_sergeant, kennel_master |
-| squire_pair | squad | kept |  | kept | greatsword_knight, mangonel_cart, lindworm |
+| squire_pair | squad | kept |  | kept | greatsword_knight, ursa_paladin, lindworm (job 3) |
 | flailman | shatter | attack 0: cleave removed, shatter true |  | sig.desc | destrier_knight, greatsword_knight, longbowman |
-| brigand | raider | abilities → raider {"plunderGold":3} |  | sig.desc | footman, longbowman |
+| brigand | raider | abilities → raider {"plunderGold":3} |  | sig.desc | footman, squire_pair (job 3) |
 | crossbowman | aimedShot | attack 0: windupPct 70, aim true |  | sig.desc | footman, squire_pair, kennel_master |
 | greatsword_knight | cleave | kept |  | kept | pikeman, warhammer_sergeant, crossbowman |
 | yeoman_archer | longRange | kept |  | kept | mangonel_cart, kennel_master |
