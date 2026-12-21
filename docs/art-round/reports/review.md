@@ -149,6 +149,23 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     where the HD tier is released, can be captured at 1x beside live.
   - Builds: `dist-live` (b6f4d52) and `dist-after` (ec1f521), art and audio linked to each tree.
   - Cleaned at the start: job 6's `hdframes` (319 MB, boarded in `j6/boards/hd`).
+  - **Item 1 done (13:38 UTC): item 55's look can ship** once POLISH's 9dd7992 (the profile name's line height) is
+    merged and CI's ui-budget passes (0 S1, 1 S2: the violet scrim behind a Result that keeps its battle, confirmed on a
+    real Ladder Victory at 14:18; 6 nits). **Item 2 done (13:45): wave D 3.02 -> 3.38 over 38 items, ship with a
+    recorded exception** (0 S1, 3 S2: the standard bases' collapse kits are the old models', the bases, the traps; 2
+    nits). **Item 4 done (14:12): passes but for 1 S1**, the determinism spec's bundle missing golden 18's fixture (the
+    orchestrator's d45f374 adds it). **Item 3 done (14:20): the released world HD tier can ship** (0 S1, 0 S2).
+    **Item 5 done (14:30): FACES' pilot can roll out** once lids stop following complexion (0 S1, 2 S2, 2 nits).
+  - Judged on ec1f521 (items 1-4); `review` then merged main-ipy06f d91bc16 for item 5. d91bc16 adds HD's 45e506d (only
+    an opening-age base's HD sheet lingers) and SIM's 1a9a78a (a drop-1 shove rule), which I did not re-check; CI on the
+    release candidate covers the goldens and the determinism spec.
+  - Later tools: `bin/cards8.mjs` (a card detail reached from the Card Album), `flow7.mjs` jobs `win`, `bubble` and
+    `ladderwin`, `batchG.sh` (the Ladder Victory and a second live run as the control), `scores/scoresd.py` (wave D's
+    scores, `scenes.json` the scenes').
+  - Lessons: one chain at a time (a second chain with the same lock tag ran inside my own quiet batch); `serve.sh` keys
+    its PID files by build name, so two scripts serving the same build stop each other's servers; the gallery's
+    Result screens never draw the battle-behind variant, and its fixture saves never show the Medieval card names, so
+    a flow capture has to cover them.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -3027,8 +3044,11 @@ numbers off, so a change in a unit shows apart from the numbers' face. Compared 
 | `u_bronze_phone_nonum` | Shield Bearer, Hoplite, Phalangite, Belly Bowman, War Chariot | 5 of 130 | the gold pops |
 | `u_medieval_desktop_nonum` | Footman, Pikeman, Crossbowman (aimed), Destrier Knight | 5 of 120 | the gold pops ("+25") |
 | `u_bronze_phone`, `u_medieval_desktop` (numbers on) | the same | 5 of 130, 5 of 120 | the damage numbers and gold pops in the display face: the same values, places, sizes and outlines (`boards/pairs/goldpop_x4.png`) |
-| `b_rose_keep_phone` | the Rose Keep, eight turrets, forts, crumble 0-3, the collapse | 0 of 24 | the sky; and at frame 30 a fort's crossbowman 1-2 px off (an idle phase: identical again from frame 130) |
+| `b_rose_keep_phone` | the Rose Keep, eight turrets, forts, crumble 0-3, the collapse | 0 of 24 | the sky; and at frame 30 a fort's crossbowman 1-2 px off: an idle phase, since live against a second live run (batch G, 14:18 UTC) differs there by the same 2,341 px and in 6 of 24 frames |
 | `n_bronze_phone`, `_desktop` | the Net Caster and the Polybolos (above) | 0 of 110, 0 of 5 | the two turrets' sheets, the gold pops, the sky |
+
+The control (batch G): `u_bronze_phone` live against a second live run differs in all 130 frames, in the sky only (at
+most 68 levels), which is the probe page's ambient phase again (job 6's nit 2, still open).
 
 - **The live game draws the same**, but for item 1's numbers in the display face and f4ac56b's two turrets: no new
   band, glyph, pip, number style, pose or lean on live content, no signature tell, and the world as on live.
@@ -3100,7 +3120,7 @@ battle pairs `evidence/faces_med_*` on three seeds, phone and desktop; the Army 
   downward look, the Flailman's black beard and grin, the Sergeant's walrus moustache and scar, the Squire's freckles,
   the Greatsword Knight's handlebar. The same chunky shapes, outline and cel light as the bodies; nothing uncanny. At
   card scale on the Army screen (cards about 50 px wide) the faces read apart through the beards, the hair's value and
-  the eye shapes; the beardless and hooded ones (the Squire Pair, the Herald, the Brigand, the Crossbowman in his coif)
+  the eye shapes; the beardless and hooded ones (the Squire Pair, the Herald, the Brigand, the Crossbowman in its coif)
   less so. At game scale they come down to beard and hair masses and the eye's white, which the kit now keeps.
 - **T-R2 at card size: answered for the deck as a set**, not for every pair. "Every human has the same face" is no
   longer true on any card; telling the three young or hooded faces apart still takes the card detail.
