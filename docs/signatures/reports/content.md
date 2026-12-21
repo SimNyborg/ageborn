@@ -6,6 +6,11 @@ orchestrator's message of 2026-12-21 (from `main-ipy06f` ec1f521, then 499a680 w
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 12:24 UTC: **job 4 closed.** The tests that read the new drop-1 matrix are green on 62bae6a (content,
+  AI, VIEW's real battles, GATES: 16 files, 149 tests; `S/sig-content/job3/checks2b.log`).
+- 2026-12-21 12:21 UTC: **job 4, task 3 done** (62bae6a): `counters.sig1.json` with riders counted, through `heavy.sh`
+  (479 s under a load of 30); hash sent at once. Checks on 9c808fb green (both `tsc` projects, `eslint`, 34 vitest files
+  with 971 tests; `S/sig-content/job3/checks4.log`).
 - 2026-12-21 11:52 UTC: **job 4, tasks 1-2 committed** (21c0fe2): riders count with their carrier in the drop
   matrices' duel; the Wooden Horse, Siege Belfry and Kennel Master name the one card that beats each. The matrix run
   (task 3) and the checks wait in the heavy queue (matrix runs go through `heavy.sh` since 12:00 UTC, the
@@ -48,7 +53,7 @@ their carrier"), sent by the orchestrator: riders count with their carrier exact
 |---|---|---|---|
 | 1 | Riders on in `tools/counterDuel.ts`, with tests | done | 21c0fe2 |
 | 2 | Rename the named counters that lose to a carrier with its riders (and, per e403743, the Kennel Master's); G3 findings where one card or none wins | done | 21c0fe2 |
-| 3 | `counters.sig1.json` regenerated with riders counted | queued | - |
+| 3 | `counters.sig1.json` regenerated with riders counted | done | 62bae6a |
 | 4 | The live content and the live matrix unchanged | on every commit | - |
 
 ### Task 1: riders on
@@ -86,6 +91,25 @@ Siege Belfry "The Kennel Master's hounds: they keep coming at the tower and the 
 "The Yeoman Archer: its arrows reach it at the back, then pick off the hounds."; "Strong:" Phalangite "Heavies and
 chariots: braced, it strikes for triple." and Pikeman "Knights and the Battering Ram: braced, it strikes for triple."
 (they no longer claim the carriers). The renamed-counters test pins the three new names at ≥ 60.
+
+### Task 3: the matrix with riders counted
+
+- Run 2026-12-21 12:13-12:21 UTC through `S/bin/heavy.sh SIGC` (matrix runs are heavy jobs since 12:00 UTC, the
+  orchestrator's rule) on 21c0fe2's tree (the sim as `main-ipy06f` 499a680; the orchestrator's pending round changes no
+  file the matrix reads): 12,880 pairs in 479 s. Log `S/sig-content/job3/counters-sig1-job4.log`; job 3's file
+  `S/sig-content/job3/counters.sig1.job3.json`; the moves `S/sig-content/job3/moves4.txt` (script `moves4.mts`).
+- Input hash unchanged (`sig1-2a90d572`); `counters.json` still up to date (53203c9e).
+- **568 of 12,880 pairs moved, every one a rider carrier's** (Mammoth Matriarch, Wooden Horse, Siege Belfry and three
+  later Legendaries). The biggest, the carrier's M, job 3 → job 4: Wooden Horse vs Belly Bowman 16.3 → 61.2, vs
+  Phalangite 15.9 → 59.6, vs War Chariot 36.6 → 59.9, vs Minotaur 44.8 → 63.2, vs War Elephant 32.7 → 50.0, and outside
+  its age vs Pikeman 9.6 → 53.4; Siege Belfry vs Pikeman 19.9 → 58.5, vs Warhammer Sergeant 24.8 → 58.1; Mammoth vs
+  Boulder Hurler 52.6 → 55.1. Averages against their own age: Wooden Horse 59.2 → 68.3, Siege Belfry 67.2 → 72.1
+  (Phalangite, Belly Bowman, Pikeman and Warhammer Sergeant lose about 2 points each).
+- The renamed counters hold: Bronze Colossus vs Wooden Horse 85.2, Kennel Master vs Siege Belfry 60.8, Yeoman Archer
+  vs Kennel Master 98.3; job 3's five unchanged (67.0-86.0).
+- **G2 on the matrix alone: 119 of the 164 named pairs pass.** The 45 below 60 are job 3's list less the Kennel
+  Master's two summoner pairs: 38 scenario pairs (raider 7, Cover and testudo breakers 11, `front` 12, `charge` 6,
+  `aim` 1, `artillery` 1), the two leap pairs, the Mammoth's two (tuning) and three near misses.
 
 ### For the lead (job 4)
 
