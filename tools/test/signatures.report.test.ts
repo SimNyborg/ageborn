@@ -114,16 +114,35 @@ describe('the gate of a check', () => {
   });
 });
 
+describe('the gate table\'s live baselines (G7)', () => {
+  it('shows a G7 row that fails on the live content too as info, not as the drop\'s failure', () => {
+    const dir = path.join(tmp, 'g7');
+    mkdirSync(dir, { recursive: true });
+    mkdirSync(`${dir}-live`, { recursive: true });
+    const check = (id: string, verdict: string) => ({ id, metric: id, target: 't', value: verdict === 'fail' ? 'bad' : 'ok', verdict });
+    const report = (params: Record<string, unknown>, checks: unknown[]) => JSON.stringify({ tool: 'exploits', title: 'x', createdAt: '2026-12-21T10:00:00.000Z', durationMs: 1, params, checks, notes: [], data: {} });
+    writeFileSync(path.join(dir, 'exploits.json'), report({ signatures: 1, contentHash: drop1.hash }, [check('exploit.xp_bank.short.winRate', 'fail'), check('exploit.turret_turtle.short.winRate', 'fail')]));
+    writeFileSync(path.join(`${dir}-live`, 'exploits.json'), report({ contentHash: live.hash }, [check('exploit.xp_bank.short.winRate', 'fail'), check('exploit.turret_turtle.short.winRate', 'pass')]));
+    const g7 = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false }).data.rows.filter((x) => x.gate === 'G7');
+    expect(g7.find((x) => x.row === 'exploit.xp_bank.short.winRate')).toMatchObject({ verdict: 'info' });
+    expect(g7.find((x) => x.row === 'exploit.xp_bank.short.winRate')?.note).toContain('live content too');
+    expect(g7.find((x) => x.row === 'exploit.turret_turtle.short.winRate')).toMatchObject({ verdict: 'fail' });
+  }, 60_000);
+});
+
 describe('the gate table', () => {
   it('reads the drop\'s reports at any depth (the newest wins) and adds the static gates', () => {
     const dir = path.join(tmp, 'sig1');
     mkdirSync(path.join(dir, 'exploits.short'), { recursive: true });
     const check = (id: string, verdict: string) => ({ id, metric: id, target: 't', value: 'v', verdict });
-    const write = (file: string, createdAt: string, checks: unknown[]) =>
-      writeFileSync(path.join(dir, file), JSON.stringify({ tool: 'exploits', title: 'x', createdAt, durationMs: 1, params: { signatures: 1, contentHash: drop1.hash }, checks, notes: [], data: {} }));
+    const write = (file: string, createdAt: string, checks: unknown[], extra: Record<string, unknown> = {}) =>
+      writeFileSync(path.join(dir, file), JSON.stringify({ tool: 'exploits', title: 'x', createdAt, durationMs: 1, params: { signatures: 1, contentHash: drop1.hash, ...extra }, checks, notes: [], data: {} }));
     write('exploits.short/exploits.json', '2026-12-15T10:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'fail'), check('exploit.xp_bank.short.winRate', 'pass')]);
     write('exploits.json', '2026-12-15T11:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'pass')]);
-    expect(readReports(dir).map((r) => r.createdAt)).toEqual(['2026-12-15T11:00:00.000Z', '2026-12-15T10:00:00.000Z']);
+    // a diagnosis run (a content variant in every job) is newer but no gate row
+    mkdirSync(path.join(dir, 'g5.coveroff.short'), { recursive: true });
+    write('g5.coveroff.short/exploits.json', '2026-12-15T12:00:00.000Z', [check('exploit.raider_rush.short.winRate', 'fail')], { variant: 'cover.off' });
+    expect(readReports(dir).map((r) => r.createdAt)).toEqual(['2026-12-15T12:00:00.000Z', '2026-12-15T11:00:00.000Z', '2026-12-15T10:00:00.000Z']);
     const r = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false });
     const g5 = r.data.rows.filter((x) => x.gate === 'G5');
     expect(g5).toHaveLength(1);

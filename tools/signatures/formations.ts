@@ -11,9 +11,10 @@
  *   its A2.14 test plan against the baseline; a member in the baseline (the starter Heavies, the Reach Rares, the
  *   Footman) plays the baseline against the baseline with the card swapped for the first same-group card of its age
  *   that lacks the role (its swap-out row).
- * - **Forced rows.** A row whose on and off matches all end identically (the bots never link the card's members) is
- *   played again with the subject the scripted Balanced proxy training the card in threes (`forcedJobs`); the
- *   forced row judges and the bots' row is reported (A18.17.14, 2026-12-21).
+ * - **Forced rows.** A row identical on and off in every seed (0.0 [0.0, 0.0]: the bots never link the card's
+ *   members, or the links never change a result) is played again with the subject the scripted Balanced proxy
+ *   training the card in threes (`forcedJobs`); the forced row judges and the bots' row is reported (A18.17.14,
+ *   2026-12-21).
  * - **Named breakers (scenarios).** Each formation fights a neutral opponent and each of its named breakers present in
  *   the age (A18.17.5's counter column, chosen by fields: arcs, Shatter and call-ins against a Shield Wall; leapers,
  *   shovers and arcs against a Phalanx; braced troops and slows against a Wedge; ricochet and splash, cleave and dazes
@@ -167,16 +168,17 @@ export function forcedJobs(o: FormationsOptions, tests: readonly MemberTest[]): 
 }
 
 /**
- * Whether the formation changed any match of a row: a job on and its paired job off (same seed and subject) ended
- * in different states. False when the bots never linked the card's members (on and off identical in every seed).
+ * Whether the formation changed the row at all: some seed scores differently on and off. False when on and off
+ * are identical in every seed (A18.17.14: the bots never link the card's members, or the links never change a
+ * result), which reads 0.0 [0.0, 0.0] and calls for a forced row.
  */
 export function exercised(on: readonly JobResult[], off: readonly JobResult[]): boolean {
-  const key = (r: JobResult): string => `${r.summary.seed}:${r.subject ?? '-'}`;
-  const offHash = new Map(off.map((r) => [key(r), r.summary.hash]));
-  return on.some((r) => {
-    const h = offHash.get(key(r));
-    return h !== undefined && h !== r.summary.hash;
-  });
+  const b = seedScores(off);
+  for (const [seed, v] of seedScores(on)) {
+    const w = b.get(seed);
+    if (w !== undefined && w !== v) return true;
+  }
+  return false;
 }
 
 /** Per seed, the mean score of the row's subject over its matches of that seed. */
@@ -412,7 +414,7 @@ export interface MemberResult {
   standIn: CardId | null;
   matches: number;
   value: Estimate;
-  /** False when on and off ended identically in every match (the bots never linked the card's members). */
+  /** False when on and off scored identically in every seed (the bots never linked the card's members). */
   exercised: boolean;
   /** The forced row (the card in threes), played when the bots' row was not exercised; it judges then. */
   forced: { matches: number; value: Estimate; exercised: boolean } | null;
@@ -478,19 +480,19 @@ export async function runFormations(o: FormationsOptions, content: CompiledConte
           rangeCheck(`formation.${t.kind}.${t.card}`, `${label}, forced row (the card in threes)`, forced.value.value, G6_BAND.lo, G6_BAND.hi, {
             ...band,
             show: () => fmtEstimate(forced.value, 1, ' pts'),
-            ...(forced.exercised ? {} : { note: 'not exercised in threes either: on and off identical in every match' }),
+            ...(forced.exercised ? {} : { note: 'not exercised in threes either: on and off identical in every seed' }),
           }),
           forced.value.n,
         ),
       );
-      checks.push(infoCheck(`info.formation.${t.kind}.${t.card}.bots`, `${label}, the bots' row`, fmtEstimate(value, 1, ' pts'), 'not exercised: on and off identical in every match (the bots never link its members)'));
+      checks.push(infoCheck(`info.formation.${t.kind}.${t.card}.bots`, `${label}, the bots' row`, fmtEstimate(value, 1, ' pts'), 'not exercised: on and off identical in every seed'));
     } else {
       checks.push(
         requireSamples(
           rangeCheck(`formation.${t.kind}.${t.card}`, label, value.value, G6_BAND.lo, G6_BAND.hi, {
             ...band,
             show: () => fmtEstimate(value, 1, ' pts'),
-            ...(used ? {} : { note: 'not exercised: on and off identical in every match' }),
+            ...(used ? {} : { note: 'not exercised: on and off identical in every seed' }),
           }),
           value.n,
         ),

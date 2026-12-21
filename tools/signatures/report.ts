@@ -165,6 +165,11 @@ export interface GatesOptions {
   /** Play the G2 scenarios where the matrix does not show a counter. */
   scenarios: boolean;
   seeds?: number;
+  /**
+   * The live baselines of G7's rows (the same batches without `--signatures`; default `<reportsDir>-live`): a G7 row
+   * that fails on the live content too is a finding from before the drop, shown as info with the live value.
+   */
+  liveDir?: string;
 }
 
 export interface GatesData {
@@ -242,9 +247,18 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   // The match gates from the drop's reports (newest first; the newest wins per tool and check).
   const changed = changedCards(o.live, o.content, ages);
   const changedSet = new Set(changed.map((c) => c.card));
-  const reports = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
+  // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row.
+  const reports = readReports(o.reportsDir).filter((r) => (r.params['signatures'] === o.drop || r.params['signatures'] === undefined) && r.params['variant'] === undefined);
   const seen = new Set<string>();
   const g1Seen = new Set<string>();
+  // G7's live baselines: the newest live check per tool and check id.
+  const liveDir = o.liveDir ?? `${o.reportsDir}-live`;
+  const liveChecks = new Map<string, Check>();
+  if (existsSync(liveDir)) {
+    for (const r of readReports(liveDir).filter((x) => x.params['signatures'] === undefined)) {
+      for (const c of r.checks) if (!liveChecks.has(`${r.tool}|${c.id}`)) liveChecks.set(`${r.tool}|${c.id}`, c);
+    }
+  }
   for (const r of reports) {
     const format = typeof r.params['cardFormat'] === 'string' ? (r.params['cardFormat'] as string) : null;
     for (const c of r.checks) {
@@ -255,16 +269,20 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       const g = gateOf(r.tool, c.id, changedSet, o.drop, format);
       if (!g) continue;
       if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
+      // a G7 row that fails on the live content too predates the drop
+      const lc = g.gate === 'G7' && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
+      const before = lc?.verdict === 'fail';
+      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined].filter((x) => x).join('; ');
       rows.push({
         gate: g.gate,
         row: `${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
         target: c.target,
         value: c.value,
-        verdict: g.info && c.verdict !== 'skipped' ? 'info' : c.verdict,
+        verdict: (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
         contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
         date: r.createdAt,
         source: path.relative(o.reportsDir, r.file),
-        ...(c.note ? { note: c.note } : {}),
+        ...(note ? { note } : {}),
       });
     }
   }
@@ -327,8 +345,8 @@ export function gatesSections(r: Report<GatesData>): string[] {
     '## The gate table',
     '',
     markdownTable(
-      ['Gate', 'Row', 'Target', 'Value', 'Verdict', 'Content', 'Date', 'Source'],
-      d.rows.map((x) => [x.gate, x.row, x.target, x.value, x.verdict.toUpperCase(), x.contentHash, x.date.slice(0, 16).replace('T', ' '), x.source]),
+      ['Gate', 'Row', 'Target', 'Value', 'Verdict', 'Content', 'Date', 'Source', 'Note'],
+      d.rows.map((x) => [x.gate, x.row, x.target, x.value, x.verdict.toUpperCase(), x.contentHash, x.date.slice(0, 16).replace('T', ' '), x.source, x.note ?? '']),
     ),
     '',
     '## Cards the drop changed (G1)',

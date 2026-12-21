@@ -177,10 +177,9 @@ describe('the forced rows', () => {
     expect(jobs.filter((j) => j.variant === 'links.off.pack')).toHaveLength(4);
   });
 
-  it('are needed where on and off end identically in every paired match', () => {
-    const r = (seed: number, subject: 0 | 1, hash: number): JobResult => ({ ...res(seed, subject, true), summary: { ...res(seed, subject, true).summary, hash } });
-    expect(exercised([r(1, 0, 7), r(1, 1, 8)], [r(1, 0, 7), r(1, 1, 8)])).toBe(false);
-    expect(exercised([r(1, 0, 7), r(1, 1, 8)], [r(1, 0, 7), r(1, 1, 9)])).toBe(true);
+  it('are needed where on and off score identically in every seed', () => {
+    expect(exercised([res(1, 0, true), res(1, 1, false), res(2, 0, true)], [res(1, 0, true), res(1, 1, false), res(2, 0, true)])).toBe(false);
+    expect(exercised([res(1, 0, true), res(1, 1, false)], [res(1, 0, true), res(1, 1, true)])).toBe(true);
   });
 });
 
@@ -198,6 +197,8 @@ describe('the breaker line', () => {
     expect(off.units['hide_shield']?.abilities.some((a) => a.kind === 'cover')).toBe(false);
     expect(off.units['hide_shield']?.formation).toBeUndefined();
     expect(off.units['footman']?.abilities.some((a) => a.kind === 'cover')).toBe(true);
+    const none = contentVariant(drop1, 'cover.off');
+    expect(Object.values(none.units).some((x) => x.abilities.some((a) => a.kind === 'cover') || x.formation === 'cover')).toBe(false);
     const cut = breakerCut(drop1, drop1.units['hide_shield']!, drop1.units['atlatl_thrower']!, 2);
     expect(cut?.off).toBe('cover.off.hide_shield');
     expect(cut?.neutral.opponent).toBe('pebbler');

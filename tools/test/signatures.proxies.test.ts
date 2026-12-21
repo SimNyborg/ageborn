@@ -8,7 +8,7 @@ import type { CompiledContent, FormatId, Loadout } from '../../src/contracts';
 import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { createSim } from '../../src/sim';
-import { EXPLOIT_TARGETS, exploitDefaults, exploitMax, proxyChecks, proxyResult, TURTLES, withControls } from '../exploits';
+import { EXPLOIT_TARGETS, exploitDefaults, exploitJobs, exploitMax, proxyChecks, proxyResult, TURTLES, withControls } from '../exploits';
 import { HeadlessMatch } from '../lib/driver';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
@@ -130,6 +130,14 @@ describe('the G5 proxies play what they say (drop 1)', () => {
     }
     expect(pairs).toBeGreaterThan(0);
   }, 60_000);
+
+  it('can play a content variant in every job (a diagnosis: `cover.off`)', () => {
+    const o = { ...exploitDefaults('smoke', 1), proxies: ['cover_ball'] as ProxyId[], formats: ['short'] as FormatId[], matchesPerProxy: 2, a18Rows: false, powerRows: false, laneRows: false, workers: 0 };
+    const jobs = exploitJobs(drop1, { ...o, variant: 'cover.off' });
+    expect(jobs.length).toBeGreaterThan(0);
+    expect(jobs.every((j) => j.variant === 'cover.off')).toBe(true);
+    expect(exploitJobs(drop1, o).every((j) => j.variant === undefined)).toBe(true);
+  });
 
   it('a seat with a train group (G6\'s forced rows) trains that card three at a time', () => {
     const plan = STRATEGIES.balanced.plan(drop1);
