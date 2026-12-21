@@ -205,6 +205,30 @@ Questions for the lead:
 2. **G6's member rows** read the tier V bots' own play; where they rarely link members (point 4), should the row
    force the formation (the card in threes), or report "not exercised" and leave the gate to the scenario?
 
+## CONTENT's questions 5-10: what GATES can build (for the lead's decision)
+
+CONTENT's job 2 (its report, "Task 2" and questions 5-10) leaves 43 of 171 named pairs failing G2 on the new matrix.
+Where the answer is a scenario, GATES can build it; none is built yet, as each changes what G2 accepts:
+
+- **Q5, the shove holding a front:** a `front` set-up, the shove card in front of two of the age's Ranged Commons, the
+  threat attacking with the same shooters behind it (equal gold), so the push shows what it buys the troops behind.
+- **Q6, a slow against a raider:** stage the slow card beside the age's blocker and compare with the blocker alone:
+  pass if together they keep ≤ 25% of the raid and the slow lowers the share. Since M2 a slow alone never stops a
+  raider (97% kept), so naming a melee card is the other way.
+- **Q7 and Q8, costly breakers of Cover and the testudo:** at equal gold two Epics or four Anti-heavies lose to a
+  wall of Commons with shooters (8-55%), yet G6's breaker scenarios show them taking the wall's and the testudo's
+  bonus to 0. G2 could judge a breaker-type counter by that cut (G6's scenario) instead of an equal-gold win.
+- **Q9, summoners:** the scenarios count a summoner, not its summons, and a run ends when the summoners fall, so a
+  Kennel Master's hounds kill every archer after the run has scored it 4%. GATES can count each summon with its
+  summoner from its spawn (HP left over HP fielded) and end a run only when both are down. The matrix's duels have
+  the same gap (CONTENT's harness).
+- **Q10, 30 pairs no duel shows:** two new kinds cover 19 of them. `front` (13 pairs: a shooter that wins from behind a
+  front) uses the `artillery` set-up the other way round (both sides behind two Infantry Commons, counted: the
+  counter and the threat). `charge` (6 pairs: a slow or chaff against a charger) starts the charger at full run-up
+  against the counter holding at its flag. Siege range inside 150 lu (2) and cheaper cards against Legendaries and
+  Epics at equal gold (7) describe a weakness or a price, not a counter that a scenario can stage: those need other
+  names (A18.17.7).
+
 ## Evidence
 
 - Probe logs: `S/sig-gates/probe*.mts` (scripts), outputs in this report's notes above.
