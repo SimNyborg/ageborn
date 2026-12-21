@@ -76,7 +76,8 @@ HAIRS = {
 # moustache bushy | walrus | handlebar | droopy | None
 # beard     full | short | long | goatee | chops | stubble | braids | None
 # hair      (bare heads) bald | crop | mop | fringe | topknot | ponytail | tonsure | receding | wild | curly | bun |
-#           long | None (the unit draws its own); hair_back (capped heads) tuft | long | crop | none
+#           knot (a bun high at the back, set off by a wrap) | long | braid (a plait down the back on its own joint,
+#           under a hat too) | None (the unit draws its own); hair_back (capped heads) tuft | long | crop | none
 # ears      ear | big | None
 # marks     cheeks, freckles, crow, fold, bags, scar (chin), scarbrow, soot, lines (forehead), mole
 DEFAULT = dict(cranium="std", jaw="soft", ridge=0.0, cheekbones=False, nose="ball", nose_k=1.0, nose_dx=0.0,
@@ -423,7 +424,7 @@ def _hair(s, f, capped):
             out.append(g)
     if h in (None, "bald"):
         return out
-    if h in ("crop", "mop", "fringe", "topknot", "ponytail", "wild", "curly", "bun", "long"):
+    if h in ("crop", "mop", "fringe", "topknot", "ponytail", "wild", "curly", "bun", "long", "braid", "knot"):
         cap = Geo()
         cap.blob((x0 - 0.5 * k, y0, z0 + 0.08 * rz), (rx + 0.45 * k, ry + 0.45 * k, rz + 0.4 * k), p=2.25, cuts=12)
         if capped:
@@ -460,6 +461,11 @@ def _hair(s, f, capped):
             g = Geo().blob((x0 - 0.9 * rx, y0, z0 + 0.12 * rz), (4.0 * k, 4.6 * k, 4.0 * k), p=2.1)
             g.lathe([(2.6 * k, 0.0), (2.9 * k, 0.8 * k), (2.6 * k, 1.5 * k)], (x0 - 0.98 * rx, y0, z0 + 0.12 * rz),
                     (x0 - 1.22 * rx, y0, z0 + 0.12 * rz), segs=14)           # a wrap round its root
+            out.append(g)
+        if h == "knot" and not capped:
+            # a knot high on the back of the crown, set off from the skull by a wrap: its own round shape at 20-30 px
+            # (REVIEW nit 1: a bun hugging the skull merged into the head's silhouette)
+            g = Geo().blob((x0 - 0.78 * rx, y0, z0 + 0.66 * rz), (3.9 * k, 4.2 * k, 3.9 * k), p=2.1)
             out.append(g)
         if h == "ponytail":
             out.append(Geo().capsule((x0 - 0.96 * rx, y0, z0 + 0.10 * rz), (x0 - 1.30 * rx, y0, z0 - 0.62 * rz),
@@ -830,6 +836,30 @@ def head(rig, s, *, skin, hair, c=(2.0, 0.0, 48.5), r=(11.6, 11.0, 11.4), cx=12.
     if part_hair and "hair" not in own:
         for g in _hair(s, f, capped):
             rig.part(joint, g, hair, finish="hair")
+        (x0, y0, z0), (rx, ry, rz) = c, r
+        if s["hair"] == "knot" and not capped:
+            # a dark wrap round the knot's root: the notch that sets the knot off from the skull
+            a, b = (x0 - 0.78 * rx * 0.84, y0, z0 + 0.66 * rz * 0.84), (x0 - 0.78 * rx * 0.93, y0, z0 + 0.66 * rz * 0.93)
+            g = Geo().lathe([(2.9 * k, 0.0), (3.2 * k, 0.5 * math.dist(a, b)), (2.9 * k, math.dist(a, b))], a, b, segs=16)
+            rig.part(joint, g, _under(scale(hair, 0.55)), outline=0.5)
+        if s["hair"] == "braid" and not lite:
+            # a plait from under the hat down the back, on its own follow-through joint (REVIEW nit 1: a cue that she
+            # is a woman which survives at 20-30 px); it hangs behind the shoulders, clear of the torso
+            top, tip = (x0 - 0.85 * rx, y0, z0 - 0.25 * rz), (x0 - 1.35 * rx, y0, z0 - 1.45 * rz)
+            rig.secondary("braid", joint, top, tip, max_deg=14, gain=1.2)
+            g = Geo()
+            n = 6
+            for i in range(n):
+                t = (i + 0.5) / n
+                px_, pz_ = top[0] + (tip[0] - top[0]) * t, top[2] + (tip[2] - top[2]) * t
+                side = 0.5 * k * (1 if i % 2 else -1)
+                rr = (2.1 - 0.5 * t) * k
+                g.blob((px_ + 0.25 * side, y0 + side, pz_), (rr, rr * 0.9, rr * 1.3), p=2.0, rot=(0, -22, 0))
+            rig.part("braid", g, hair, finish="hair")
+            g = Geo().blob((tip[0] - 0.2 * k, y0, tip[2] - 1.6 * k), (1.3 * k, 1.2 * k, 1.8 * k), p=2.1)   # the tuft
+            rig.part("braid", g, hair, finish="hair")
+            g = Geo().blob((tip[0] + 0.3 * k, y0, tip[2] + 0.4 * k), (1.5 * k, 1.5 * k, 1.1 * k), p=2.2)     # the tie
+            rig.part("braid", g, _under(scale(hair, 0.6)), outline=0.5)
     return face
 
 

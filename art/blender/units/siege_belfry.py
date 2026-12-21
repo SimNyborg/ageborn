@@ -57,7 +57,7 @@ NO_RETIME = True
 WOOD, DARK_WOOD, IRON, STEEL, GOLD = R.WOOD, R.DARK_WOOD, R.IRON, R.STEEL, R.GOLD
 PARCH, SKIN, HOSE, BOOT, HAIR = R.PARCH, R.SKIN, "#626A74", R.BOOT, R.HAIR
 # the two archers on the top (Track FACES, item 55 T-R2): one young, one long-nosed and lean
-ARCHER_TYPES = {"archer0": H.card("medieval", "youth", marks=(), mouth="grim"),
+ARCHER_TYPES = {"archer0": H.card("medieval", "youth", marks=(), mouth="grim", tone="olive"),
                 "archer1": H.card("medieval", "lean", beard=None, mouth="grim")}
 BOW = "#9A8268"
 STRING = "#EDE6D6"

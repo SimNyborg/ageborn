@@ -45,7 +45,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval lean sculpt (a long face and chin, a long nose, eyes narrowed in
 # a squint under thin brows) with his small goatee: the age's starter archer, a lean build
-HEAD_TYPE = H.card("medieval", "lean", beard="goatee", lid=0.42, low_lid=0.2, pupil_k=0.8, look=(0.5, 0.15), tone="warm")
+HEAD_TYPE = H.card("medieval", "lean", beard="goatee", lid=0.42, low_lid=0.2, pupil_k=0.8, look=(0.5, 0.15),
+                   tone="porcelain")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5A3F2C")
 LEATHER = "#7A6352"

@@ -48,7 +48,8 @@ NO_RETIME = True
 # the head (Track FACES, item 55 T-R2): the Medieval youth (a small soft chin, a button nose, big bright eyes,
 # freckles) under the too-big pot helmet, eyes on the enemy: the green recruit, a lean build
 HEAD_TYPE = H.card("medieval", "youth", hair="mop", mouth="smile", eyes="round", eye_shape="oval", pupil_k=1.3,
-                   look=(0.3, -0.1), brow="worried", brow_dz=0.6, tone="porcelain")
+                   look=(0.3, -0.1), brow="worried", brow_dz=0.6, hair_col="flax",
+                   tone="brown")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#7B6150")
 STEEL = "#A7B0BB"

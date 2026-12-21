@@ -51,7 +51,7 @@ NO_RETIME = True
 # the head (Track FACES, item 55 T-R2): the Medieval bruiser (a square jaw, a broken nose, small deep-set eyes under a
 # stern brow) with his bushy moustache and stubble: the age's starter man-at-arms, a stocky build
 HEAD_TYPE = H.card("medieval", "bruiser", moustache="bushy", beard="stubble", hair="crop", chin_k=0.9, look=(0.2, 0.0),
-                   tone="fair")
+                   tone="tan")
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#4A3B31")
 MAIL = "#6B7682"

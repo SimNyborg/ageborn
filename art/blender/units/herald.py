@@ -52,7 +52,8 @@ NO_RETIME = True
 # on cards whose text uses no pronoun): a pointed chin, a snub nose in the air, proud lids under arched brows, a lash
 # line, a smirk, her neat fringe and a bun under the beret, rosy cheeks; a lean build
 HEAD_TYPE = H.card("medieval", "youth", jaw="pointed", nose="snub", eyes="round", lid=0.36, brow="arched",
-                   look=(0.2, 0.45), lash=True, mouth="smirk", marks=(), hair="bun", tone="olive")
+                   look=(0.2, 0.45), lash=True, mouth="smirk", marks=(), hair="braid", hair_col="black",
+                   tone="rosy")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#8A6E58")
 CHEEK = "#E2AE9E"
