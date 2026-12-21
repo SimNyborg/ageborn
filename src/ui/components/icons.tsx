@@ -639,7 +639,7 @@ export function LockIcon(p: IconProps) {
 export function StarIcon(p: IconProps & { filled?: boolean }) {
   const filled = p.filled ?? true;
   const d = 'M12 2.4 14.8 8.3l6.5.8-4.8 4.5 1.2 6.4L12 16.9l-5.7 3.1 1.2-6.4-4.8-4.5 6.5-.8z';
-  if (!filled) return <Svg {...p}><path d={d} {...F('#3b3760', 1.5)} /></Svg>;
+  if (!filled) return <Svg {...p}><path d={d} {...F('#3b4456', 1.5)} /></Svg>;
   return (
     <Svg {...p}>
       <Part d={d} fill="#ffcc33" mat="gold" band="M0 12.6Q12 14.6 24 12.6V24H0Z" hi="M9.4 9.4 11.6 4.6 12.4 6.3 10.8 9.6Z" />
