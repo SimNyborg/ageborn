@@ -162,10 +162,18 @@ export function formationValue(on: readonly JobResult[], off: readonly JobResult
 export interface BreakerScenario {
   kind: FormationKind;
   age: AgeId;
-  /** The formation's groups and the side it plays (0 on Charge, 1 holding at `hold`). */
+  /** The formation's groups (counted) and the side they play. */
   formation: LaneGroup[];
   side: 0 | 1;
-  hold: number;
+  /** Uncounted groups beside the formation (a screen in front of a wall), and beside the opponent. */
+  escort: LaneGroup[];
+  oppEscort: LaneGroup[];
+  /** Where the opponent's group starts (own-side p, whole lu). */
+  oppP: number;
+  /** The Hold flag per side (whole lu), or null for Charge. */
+  hold: [number | null, number | null];
+  seconds: number;
+  /** The formation's counted gold: the opponent gets as many of its card as this buys. */
   gold: number;
   neutral: UnitDef;
   breakers: { what: string; card: UnitDef }[];
@@ -180,6 +188,14 @@ const braced = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'brac
 const callsIn = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'callStrike');
 const commonOf = (us: readonly UnitDef[], group: UnitDef['group']): UnitDef | undefined => us.find((u) => u.group === group && u.rarity === 'common' && !hasCover(u) && !u.abilities.some((a) => a.kind === 'raider'));
 
+/**
+ * The held set-up: side 1 holds at `flag` (the formation when it plays side 1, else its opponent), side 0 charges;
+ * the opponent starts at p 520 against a held formation, at the flag when it holds itself; 60 s; no escorts.
+ */
+function held(side: 0 | 1, flag: number): Pick<BreakerScenario, 'escort' | 'oppEscort' | 'oppP' | 'hold' | 'seconds'> {
+  return { escort: [], oppEscort: [], oppP: side === 1 ? 520 : flag, hold: [null, flag], seconds: 60 };
+}
+
 /** The breaker scenario of a formation in an age (null when the age lacks its members). */
 export function breakerScenario(content: CompiledContent, kind: FormationKind, age: AgeId): BreakerScenario | null {
   const us = unitsOfAge(content, age);
@@ -190,30 +206,46 @@ export function breakerScenario(content: CompiledContent, kind: FormationKind, a
   const heavy = commonOf(us, 'heavy');
   switch (kind) {
     case 'shieldWall': {
+      // G2's cover set-up: both sides on Charge behind a screen of 3 Infantry Commons, the wall's shooters 40 lu
+      // behind it. Held at a flag, the wall's shooters stand out of range and the wall's bonus never shows (SIM M2:
+      // on and off read the same 14.2% against straight shooters, 2026-12-15).
       const cover = first(us, (u) => memberOf(content, u, 'shieldWall'));
-      if (!cover || !shooter) return null;
-      const formation = [{ card: cover.id, count: 3, p: 480 }, { card: shooter.id, count: 2, p: 440 }];
-      return { kind, age, formation, side: 1, hold: 480, gold: cost(formation), neutral: shooter, breakers: list([['arcs', first(us, isLongRange)], ['Shatter', first(us, isShatter)], ['call-in', first(us, callsIn)]]) };
+      if (!cover || !shooter || !infantry) return null;
+      const formation = [{ card: cover.id, count: 3, p: 500 }, { card: shooter.id, count: 3, p: 460 }];
+      return {
+        kind,
+        age,
+        formation,
+        side: 1,
+        escort: [{ card: infantry.id, count: 3, p: 540 }],
+        oppEscort: [{ card: infantry.id, count: 3, p: 560 }],
+        oppP: 500,
+        hold: [null, null],
+        seconds: 90,
+        gold: cost(formation),
+        neutral: shooter,
+        breakers: list([['arcs', first(us, isLongRange)], ['Shatter', first(us, isShatter)], ['call-in', first(us, callsIn)]]),
+      };
     }
     case 'phalanx': {
       const front = first(us, isShover) ?? first(us, hasCover);
       const reach = first(us, (u) => memberOf(content, u, 'phalanx'));
       if (!front || !reach || !heavy) return null;
       const formation = [{ card: front.id, count: 2, p: 480 }, { card: reach.id, count: 2, p: 450 }];
-      return { kind, age, formation, side: 1, hold: 480, gold: cost(formation), neutral: heavy, breakers: list([['a leaper', first(us, isLeaper)], ['a shove', first(us, isShover)], ['arcs', first(us, isLongRange)]]) };
+      return { kind, age, formation, side: 1, ...held(1, 480), gold: cost(formation), neutral: heavy, breakers: list([['a leaper', first(us, isLeaper)], ['a shove', first(us, isShover)], ['arcs', first(us, isLongRange)]]) };
     }
     case 'wedge': {
       const charger = first(us, (u) => memberOf(content, u, 'wedge'));
       if (!charger || !infantry) return null;
       const formation = [{ card: charger.id, count: 3, p: 250 }];
-      return { kind, age, formation, side: 0, hold: 480, gold: cost(formation), neutral: infantry, breakers: list([['braced', first(us, braced)], ['a slow', first(us, slows)]]) };
+      return { kind, age, formation, side: 0, ...held(0, 480), gold: cost(formation), neutral: infantry, breakers: list([['braced', first(us, braced)], ['a slow', first(us, slows)]]) };
     }
     case 'pack': {
       const beast = us.filter((u) => u.rarity !== 'legendary' && u.formation === 'beast').sort((a, b) => a.cost - b.cost)[0];
       if (!beast || !infantry) return null;
       const n = Math.max(2, Math.ceil(3 / (beast.squad?.count ?? 1)));
       const formation = [{ card: beast.id, count: n, p: 300 }];
-      return { kind, age, formation, side: 0, hold: 480, gold: cost(formation), neutral: infantry, breakers: list([['ricochet or splash', first(us, bounces)], ['cleave', first(us, cleaves)], ['a daze', first(us, dazes)]]) };
+      return { kind, age, formation, side: 0, ...held(0, 480), gold: cost(formation), neutral: infantry, breakers: list([['ricochet or splash', first(us, bounces)], ['cleave', first(us, cleaves)], ['a daze', first(us, dazes)]]) };
     }
     case 'testudo': {
       const legion = first(us, isTestudo) ?? us.find(isTestudo);
@@ -224,7 +256,7 @@ export function breakerScenario(content: CompiledContent, kind: FormationKind, a
         age,
         formation,
         side: 0,
-        hold: 460,
+        ...held(0, 460),
         gold: cost(formation),
         neutral: shooter,
         breakers: list([['siege bolts', us.find((u) => isSiegeRange(u) && u.attacks[0]?.coverPass === true)], ['melee', heavy], ['a slow', first(us, slows)]]),
@@ -253,14 +285,16 @@ export function runBreakers(content: CompiledContent, sc: BreakerScenario, seeds
   const off = contentVariant(content, offVariant(sc.kind));
   const play = (c: CompiledContent, opp: UnitDef): number => {
     const n = Math.max(1, Math.round(sc.gold / Math.max(1, opp.cost)));
-    const oppGroup: LaneGroup = { card: opp.id, count: n, p: sc.side === 1 ? 520 : sc.hold };
+    const mine = [...sc.formation, ...sc.escort];
+    const theirs = [{ card: opp.id, count: n, p: sc.oppP }, ...sc.oppEscort];
+    const countMine = sc.formation.map((_, i) => i);
     let sum = 0;
     for (let k = 0; k < seeds; k += 1) {
-      // Side 1 always holds at the scenario's flag: the formation (Shield Wall, Phalanx) or its opponent.
       const setup: LaneSetup = {
-        groups: sc.side === 1 ? [[oppGroup], sc.formation] : [sc.formation, [oppGroup]],
-        hold: [null, sc.hold],
-        seconds: 60,
+        groups: sc.side === 1 ? [theirs, mine] : [mine, theirs],
+        hold: sc.hold,
+        counted: sc.side === 1 ? [[0], countMine] : [countMine, [0]],
+        seconds: sc.seconds,
         seed: 1 + k,
       };
       const r = runLane(c, setup);

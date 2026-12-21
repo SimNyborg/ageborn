@@ -15,8 +15,15 @@
  * Reported next to the ratio: the time per unit-tick (each tick's living units, summed over the battle), so a drop
  * battle that is slower because its troops live longer (Cover, walls and Hardened keep them alive) reads apart from
  * a sim that is slower per unit (the lead's proposal, 2026-12-15).
+ *
+ * Each battle is recorded and timed in its own worker thread (`benchWorker.ts`): a fresh V8 isolate whose JIT no
+ * other content has shaped, as in a browser that plays one content. Timed one after another in one process, the
+ * battle timed after the live one ran in two modes (2026-12-15, M2 and M3: runs of 962, 979, 968, 603 and 986 ms on
+ * the same deterministic replay), so the ratio read the JIT's history, not the sim. `--in-process` keeps the old
+ * way for comparison.
  */
-import type { CompiledContent, MatchConfig, ReplayDoc, Side } from '../../src/contracts';
+import { Worker } from 'node:worker_threads';
+import type { CompiledContent, FormatId, MatchConfig, ReplayDoc, Side } from '../../src/contracts';
 import { buildReplay, createSim, replayMatch } from '../../src/sim';
 import { HeadlessMatch } from '../lib/driver';
 import { sideConfig, type Plan } from '../lib/plans';
@@ -31,6 +38,21 @@ export const BENCH_BUDGET_MS = 850;
 export interface BenchOptions {
   runs: number;
   seed: number;
+  /** Time each battle in its own worker thread (a cold, unshared JIT; the default), or all in this thread. */
+  isolate?: boolean;
+}
+
+/** The battles the bench times: the drop's formation and Cover plans on the live and the drop content, and its Legion plans. */
+export type BenchBattleId = 'live' | 'drop' | 'legion';
+export const BENCH_BATTLES: readonly BenchBattleId[] = ['live', 'drop', 'legion'];
+const BATTLE_NAMES: Record<BenchBattleId, string> = { live: 'live content', drop: 'drop content', legion: 'drop content with the Legion' };
+
+/** One battle to record and time (plain data: it crosses to the worker). `format` is Full War but in tests. */
+export interface BenchTask {
+  id: BenchBattleId;
+  seed: number;
+  runs: number;
+  format?: FormatId;
 }
 
 export interface BenchRow {
@@ -48,18 +70,18 @@ export interface BenchRow {
 }
 
 /** A worst-case Full War with gold showers, recorded on `content`: side 0 plays `plans[0]`, side 1 `plans[1]`. */
-export function recordWorstCase(content: CompiledContent, plans: [Plan, Plan], seed: number): { doc: ReplayDoc; spawned: number; unitTicks: number } {
+export function recordWorstCase(content: CompiledContent, plans: [Plan, Plan], seed: number, format: FormatId = 'full'): { doc: ReplayDoc; spawned: number; unitTicks: number } {
   const cfg: MatchConfig = {
     seed,
-    format: 'full',
+    format,
     content,
     sides: [sideConfig(content, plans[0], { level: 7, label: 'Bench A', isBot: false }), sideConfig(content, plans[1], { level: 7, label: 'Bench B', isBot: false })],
     training: { script: Array.from({ length: 380 }, (_, i) => ({ tick: 1 + i * 30, side: (i % 2) as Side, grantGold: 400 })) },
   };
   const sim = createSim(cfg);
   const m = new HeadlessMatch(sim, [
-    { side: 0, controller: createProxy('balanced', content, 0, seed, 'full') },
-    { side: 1, controller: createProxy('balanced', content, 1, seed, 'full') },
+    { side: 0, controller: createProxy('balanced', content, 0, seed, format) },
+    { side: 1, controller: createProxy('balanced', content, 1, seed, format) },
   ]);
   let spawned = 0;
   let unitTicks = 0;
@@ -91,22 +113,49 @@ export interface BenchData {
   perUnitTickSlowdownPct: number;
 }
 
-export function runBench(o: BenchOptions, live: CompiledContent, drop: CompiledContent): Report<BenchData> {
-  const rep = startReport<BenchData>('bench', 'Worst-case Full War bench, live and drop content (DESIGN A18.17.14 G9)', { runs: o.runs, seed: o.seed, contentHash: drop.hash, liveContentHash: live.hash });
-  // The same cards on both contents: the drop's formation and Cover plans (no Legion: the live content has none).
-  const plans: [Plan, Plan] = [STRATEGIES.formation_ball.plan(drop), STRATEGIES.cover_ball.plan(drop)];
+/** The plans a battle plays: the same cards on both contents (no Legion: the live content has none). */
+function battlePlans(id: BenchBattleId, drop: CompiledContent): [Plan, Plan] {
+  return id === 'legion' ? [STRATEGIES.legion_push.plan(drop), STRATEGIES.legion_screen.plan(drop)] : [STRATEGIES.formation_ball.plan(drop), STRATEGIES.cover_ball.plan(drop)];
+}
+
+/** Records and times one battle in this thread (the worker's job, or `--in-process`). */
+export function benchBattle(t: BenchTask, live: CompiledContent, drop: CompiledContent): BenchRow {
+  const content = t.id === 'live' ? live : drop;
+  const { doc, spawned, unitTicks } = recordWorstCase(content, battlePlans(t.id, drop), t.seed, t.format);
+  const r = timeReplay(doc, content, t.runs);
+  const medianMs = median(r.ms);
+  return { name: BATTLE_NAMES[t.id], contentHash: content.hash, ticks: r.ticks, spawned, unitTicks, usPerUnitTick: unitTicks > 0 ? (medianMs * 1000) / unitTicks : Number.NaN, ms: r.ms, medianMs };
+}
+
+/**
+ * Records and times one battle in a fresh worker thread. The worker builds its own contents (the live content, and
+ * the drop's from the inherited `AGEBORN_SIGNATURES` and patch), so the row must carry `expectHash`.
+ */
+export function benchBattleIsolated(t: BenchTask, expectHash: string): Promise<BenchRow> {
+  const entry = new URL('./benchWorker.ts', import.meta.url).href;
+  const boot = new URL('../lib/worker-boot.mjs', import.meta.url);
+  return new Promise<BenchRow>((resolve, reject) => {
+    const w = new Worker(boot, { workerData: { entry, task: t } });
+    w.once('message', (m: { row?: BenchRow; error?: string }) => {
+      void w.terminate();
+      if (!m.row) reject(new Error(`bench worker (${t.id}): ${m.error ?? 'no result'}`));
+      else if (m.row.contentHash !== expectHash) reject(new Error(`bench worker (${t.id}) played content ${m.row.contentHash}, not ${expectHash}`));
+      else resolve(m.row);
+    });
+    w.once('error', reject);
+  });
+}
+
+export async function runBench(o: BenchOptions, live: CompiledContent, drop: CompiledContent): Promise<Report<BenchData>> {
+  const isolate = o.isolate ?? true;
+  const rep = startReport<BenchData>('bench', 'Worst-case Full War bench, live and drop content (DESIGN A18.17.14 G9)', { runs: o.runs, seed: o.seed, isolate, contentHash: drop.hash, liveContentHash: live.hash });
   const rows: BenchRow[] = [];
-  const bench = (name: string, content: CompiledContent, ps: [Plan, Plan]): BenchRow => {
-    const { doc, spawned, unitTicks } = recordWorstCase(content, ps, o.seed);
-    const t = timeReplay(doc, content, o.runs);
-    const medianMs = median(t.ms);
-    const row = { name, contentHash: content.hash, ticks: t.ticks, spawned, unitTicks, usPerUnitTick: unitTicks > 0 ? (medianMs * 1000) / unitTicks : Number.NaN, ms: t.ms, medianMs };
-    rows.push(row);
-    return row;
-  };
-  const a = bench('live content', live, plans);
-  const b = bench('drop content', drop, plans);
-  const c = bench('drop content with the Legion', drop, [STRATEGIES.legion_push.plan(drop), STRATEGIES.legion_screen.plan(drop)]);
+  // one battle at a time, so no two compete for the CPU
+  for (const id of BENCH_BATTLES) {
+    const t: BenchTask = { id, seed: o.seed, runs: o.runs };
+    rows.push(isolate ? await benchBattleIsolated(t, id === 'live' ? live.hash : drop.hash) : benchBattle(t, live, drop));
+  }
+  const [a, b, c] = rows as [BenchRow, BenchRow, BenchRow];
   const slowdownPct = ((b.medianMs - a.medianMs) * 100) / a.medianMs;
   const perUnitTickSlowdownPct = ((b.usPerUnitTick - a.usPerUnitTick) * 100) / a.usPerUnitTick;
   const checks: Check[] = [
