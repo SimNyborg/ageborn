@@ -6,9 +6,12 @@ orchestrator's message of 2026-12-21 (from `main-ipy06f` ec1f521, then 499a680 w
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 11:07 UTC: **job 3, task 4 done** (9686669): `counters.sig1.json` on 499a680 (the shove in reach) with
+  summons counted; hash sent to the orchestrator at once. The tests that read the drop-1 matrix (content, AI, VIEW's
+  real battles, GATES) wait in the heavy queue.
 - 2026-12-21 ~11:00 UTC: **job 3, tasks 1-3 committed** (b2e9e0a, ccd72c4): summons count in the drop matrices'
-  duel, the raider and Q10 renames with their strings, the shove texts. Task 4 (the matrix on 499a680) waits in the
-  quiet queue behind FACES' capture batch and the lead's quiet batch; its checks wait in the heavy queue.
+  duel, the raider and Q10 renames with their strings, the shove texts. Checks green (both `tsc` projects, `eslint`,
+  34 vitest files with 971 tests; `S/sig-content/job3/checks.log`).
 
 - 2026-12-15 ~21:02 UTC: the slower test files that only changed their `contentFor` import (AI signatures, VIEW's
   real battles, GATES' duels, formations, proxies, report and scenarios tests) are green too: 13 files, 115 tests.
@@ -39,7 +42,7 @@ The lead's decisions on questions 5-10 (DESIGN A18.17.3, A18.17.7, A18.17.14; `d
 | 1 | Summons count with their summoner in the drop matrices' duel (Q9), with tests | done | b2e9e0a, ccd72c4 |
 | 2 | The renames: the raiders (Q6) and the nine pairs no duel shows (Q10), with every Strong and Weak line they touch | done | b2e9e0a |
 | 3 | The shove texts: "shoves the target and spoils its swing" | done | b2e9e0a |
-| 4 | `counters.sig1.json` on the shove in reach (499a680) and the summon duel | queued | - |
+| 4 | `counters.sig1.json` on the shove in reach (499a680) and the summon duel | done | 9686669 |
 | 5 | The live content (7261ed9b) and the live matrix (53203c9e) unchanged | on every commit | - |
 
 ### Task 1: summons count with their summoner (Q9)
@@ -127,21 +130,55 @@ third blow is a shield bash that shoves the target and spoils its swing." (the l
 copy guide), and the keyword rule to match: `kw.shove.rule` "Every third blow shoves the target and spoils its swing
 or aim." A test checks all three.
 
+### Task 4: the drop-1 matrix on the shove in reach and the summon duel
+
+- Run 2026-12-21 11:03-11:06 UTC through `S/bin/quiet.sh SIGC 15 "counters sig1 ..."` on `main-ipy06f` 499a680 (the
+  lead's 1a9a78a: the push never takes the target out of the shover's reach) with summons counted: 12,880 pairs in
+  169 s. Log `S/sig-content/job3/counters-sig1.log`; job 2's file `S/sig-content/job3/counters.sig1.job2.json`; the
+  moves `S/sig-content/job3/moves.txt` (script `moves.mts` beside it).
+- **The input hash stays `sig1-2a90d572`** (no drop-1 input changed: the renames are presentation, and the harness and
+  the sim sit outside the hash while `SIM_VERSION` is 10.0.0). Tell the files apart by commit: 9686669 is the first on
+  the shove in reach with summons counted. `counters.json` is still up to date (53203c9e).
+- **1,124 of 12,880 pairs moved, every one through a cause:** a summoner's pair 781, a shove card's 326 (the Bonker,
+  the Hoplite and the Wooden Horse, whose riders are Hoplites), both 17; no other pair moved.
+- **The biggest moves** (M of the first card, job 2 → job 3):
+  - *The shove no longer costs its user:* Bonker vs Herbalist 0.0 → 89.4 (and Hoplite vs Herbalist 5.3 → 93.0): a
+    shoved healer can no longer spread out of reach and out-heal it; Hoplite vs Shield Bearer 37.5 → 59.9, Hoplite vs
+    Cretan Archer 31.2 → 51.2, Bonker vs Hide Shield 42.8 → 62.0, Bonker vs Atlatl Thrower 33.2 → 50.5, Bonker vs
+    Hunting Wolves 43.4 → 59.8, Hoplite vs Legion 41.5 → 55.5. Averages against their own age: Bonker 47.8 → 58.8 and
+    Hoplite 55.2 → 60.3 (live 60.3 and 59.9). The other side: Woolly Rhino vs Bonker 84.7 → 74.1, Torch Runner vs
+    Bonker 65.2 → 55.0, Hydra vs Hoplite 65.6 → 54.4.
+  - *The Wooden Horse's Hoplite riders shove too:* Wooden Horse vs Hydra 32.8 → 55.5, War Elephant vs Wooden Horse
+    74.5 → 67.3 (still its named counter).
+  - *The Kennel Master carries the hounds it loses:* its average against Medieval 90.0 → 75.3 (Footman 100 → 69.3,
+    Squires 100 → 75.2, Greatsword Knight 91.6 → 70.1, Siege Belfry 88.7 → 62.0), but hounds that outlive it now count:
+    Kennel Master vs Mangonel 72.6 → 78.7, and outside the drop's ages Kennel Master vs Particle Cannon 10.8 → 69.6.
+  - *The Beast Caller's pups count:* Sabertooth vs Beast Caller 90.8 → 84.0, Torch Runner vs Beast Caller 46.3 → 52.9.
+- **G2 on the matrix alone:** 122 of the 169 named pairs score ≥ 60 (all five Q10 replacements: 67.0-86.0). Of the
+  47 below 60, 38 belong to a scenario under the lead's readings (raider 7; Cover and testudo breakers, judged by
+  G6's cut, 11; `front` 12; `charge` 6; `aim` 1; `artillery` 1), 3 are near misses for tuning (Pikeman vs Lindworm
+  57.7, Squires vs Warhammer Sergeant 58.4, Squires vs Pikeman 56.1), 2 are the Mammoth's (the G3 finding) and 4 fail
+  outright: the two leap pairs of question 5, which the shove in reach did not lift (Bonker vs Sabertooth 44.3 →
+  47.4, Hoplite vs Amazon Rider 56.1 → 53.5), and the Kennel Master's two summoner pairs (Greatsword Knight 29.9,
+  Mangonel 21.3).
+
 ### For the lead (job 3)
 
-1. **Riders** (task 1): counted or not? I left them out (the rule names summons). Counted, the Wooden Horse would beat
+1. **The two leap pairs still fail on the shove in reach** (task 4): Bonker vs Sabertooth 47.4 and Hoplite vs Amazon
+   Rider 53.5 (job 2's lever table had them at 62.5 and 63.1 with the push at 0).
+2. **Riders** (task 1): counted or not? I left them out (the rule names summons). Counted, the Wooden Horse would beat
    all three of its named counters (Phalangite 40, Belly Bowman 39, War Elephant 50) and the Siege Belfry both of
    its own (Pikeman 42, Warhammer Sergeant 42). GATES' scenarios should count the same units as the matrix.
-2. **G3 findings:** the Mammoth Matriarch (no Stone card scores 60 against her; best Boulder Hurler 47, Spear Hunter
+3. **G3 findings:** the Mammoth Matriarch (no Stone card scores 60 against her; best Boulder Hurler 47, Spear Hunter
    29) and the Bronze Colossus (one answer: Belly Bowman 72).
-3. **The summoner pairs, judged again with summons counted, still fail:** Greatsword Knight vs Kennel Master 8 → 30
+4. **The summoner pairs, judged again with summons counted, still fail:** Greatsword Knight vs Kennel Master 8 → 30
    and Mangonel vs Kennel Master 27 → 21. Only the Yeoman Archer beats the Kennel Master (98), so it has one answer
    (a G3 finding too), and the Kennel Master and the Mangonel name each other while the matrix says the hounds win
-   (A18.17.7's siege-range reading would drop the Mangonel from the Kennel Master's line). Not renamed: the brief's
+   (A18.17.14's siege-range reading would drop the Mangonel from the Kennel Master's line). Not renamed: the brief's
    nine pairs did not include them.
-4. **DESIGN A18.17.7** can take the new "Weak vs" names above, the Mangonel's "Strong vs" without Squires, the Mammoth
+5. **DESIGN A18.17.7** can take the new "Weak vs" names above, the Mangonel's "Strong vs" without Squires, the Mammoth
    without the Tuskback and the Bronze Colossus with the Belly Bowman alone.
-5. **Outside my file list:** `tools/counterDuel.ts` is new (the drop matrices' duel, split out of `tools/counters.ts`
+6. **Outside my file list:** `tools/counterDuel.ts` is new (the drop matrices' duel, split out of `tools/counters.ts`
    so the content tests can import it); `docs/decisions.md` has my job 3 entry.
 
 ## Job 2 (2026-12-15): the matrix after M2 and M3, the rows checked, a lazy drops entry
