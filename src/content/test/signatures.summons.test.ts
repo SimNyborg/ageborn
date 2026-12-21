@@ -9,7 +9,7 @@ import type { AbilityDef, CompiledContent } from '@/contracts';
 import { devSpawn, simCtx } from '@/sim/debug';
 // Tests may cross layers (eslint): the drop matrices' duel lives with the tool that writes them.
 import { runDuel } from '@/sim/duel';
-import { duelSim, hpAtSpawn, runSummonDuel, SUMMONS_COUNT_FROM_DROP } from '../../../tools/counterDuel';
+import { counterDuelFor, duelSim, hpAtSpawn, runSummonDuel, SUMMONS_COUNT_FROM_DROP } from '../../../tools/counterDuel';
 import { duelCounts, type DuelContent } from '../counters/duel';
 import { duelPair, duelUnitTable, matrixBpOf } from '../counters/matrix';
 import { contentFor } from '../drops';
@@ -110,6 +110,11 @@ describe('the drop matrices\' duel (tools/counterDuel.ts)', () => {
 
   it('counts summons in the drop matrices only: the live matrix keeps the plain duel until the switch-on', () => {
     expect(SUMMONS_COUNT_FROM_DROP).toBe(1);
+    // tools/counters.ts builds drop n's matrix with counterDuelFor(content, n)
+    const [na, nb] = counts(c1, 'kennel_master', 'greatsword_knight');
+    expect(counterDuelFor(c1, 1)('kennel_master', 'greatsword_knight', na, nb)).toEqual(runSummonDuel(c1, 'kennel_master', 'greatsword_knight', na, nb));
+    const [la, lb] = counts(content, 'kennel_master', 'greatsword_knight');
+    expect(counterDuelFor(content, 0)('kennel_master', 'greatsword_knight', la, lb)).toEqual(runDuel(content, 'kennel_master', 'greatsword_knight', la, lb));
     // A live summoner pair still reads as the plain harness wrote it
     const duelContent: DuelContent = { units: duelUnitTable(raw.ages.flatMap((t) => t.units)), economy: raw.economy, battle: raw.battle };
     const plain = (a: string, b: string, x: number, y: number) => runDuel(content, a, b, x, y);

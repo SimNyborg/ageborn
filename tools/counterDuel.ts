@@ -21,13 +21,24 @@
  * Pure and deterministic (no Node built-ins), so the content tests can import it.
  */
 import type { CardId, CompiledContent, Loadout, SideConfig, Sim } from '../src/contracts';
+import type { DuelFn } from '../src/content/counters/matrix';
 import { BP, LANE_MLU, MILLI, assert } from '../src/core';
 import { createSim } from '../src/sim';
 import { devSpawn, simCtx } from '../src/sim/debug';
+import { runDuel } from '../src/sim/duel';
 import { levelBp, scaleCenti } from '../src/sim/rules';
 
 /** The first signature drop whose counter matrix counts summons (the lead's decision of 2026-12-21). */
 export const SUMMONS_COUNT_FROM_DROP = 1;
+
+/**
+ * The duel `tools/counters.ts` builds drop `drop`'s matrix with: from {@link SUMMONS_COUNT_FROM_DROP} on the summon
+ * duel below, before it the sim's plain duel (the live matrix of drop 0 as it was made).
+ */
+export function counterDuelFor(content: CompiledContent, drop: number): DuelFn {
+  if (drop >= SUMMONS_COUNT_FROM_DROP) return (a, b, na, nb) => runSummonDuel(content, a, b, na, nb);
+  return (a, b, na, nb) => runDuel(content, a, b, na, nb);
+}
 
 /** Where each group starts, own-side p in whole lu: as the sim's duel, 150 lu before mid-lane (300 lu apart). */
 const START_P_LU = (LANE_MLU / 2 - 150 * MILLI) / MILLI;

@@ -28,9 +28,8 @@ import { LIVE_SIGNATURE_DROP, metaTables } from '../src/content';
 import { applySignatures, contentFor } from '../src/content/drops';
 import { buildCounterFile, counterInputHash, parseCounterFile, type DuelFn } from '../src/content/counters/matrix';
 import { raw } from '../src/content/raw';
-import { runDuel } from '../src/sim/duel';
 import { SIM_VERSION } from '../src/sim/replay';
-import { runSummonDuel, SUMMONS_COUNT_FROM_DROP } from './counterDuel';
+import { counterDuelFor, SUMMONS_COUNT_FROM_DROP } from './counterDuel';
 
 /** The env the tools share for the signature drop (GATES' `sim-cli --signatures`, PLAN section 6). */
 const SIGNATURES_ENV = 'AGEBORN_SIGNATURES';
@@ -61,10 +60,8 @@ const inputHash = counterInputHash(allUnits, tables.raw.economy, tables.raw.batt
 /** A drop's file names its drop in the hash, so it never passes for the live matrix (or another drop's). */
 const expectedHash = live ? inputHash : `sig${drop}-${inputHash}`;
 /** The duel harness on the compiled content (the sim never reads the counter file itself): summons count from drop 1. */
+const simDuel: DuelFn = counterDuelFor(content, drop);
 const countSummons = drop >= SUMMONS_COUNT_FROM_DROP;
-const simDuel: DuelFn = countSummons
-  ? (a, b, na, nb) => runSummonDuel(content, a, b, na, nb)
-  : (a, b, na, nb) => runDuel(content, a, b, na, nb);
 
 function readCurrent(): ReturnType<typeof parseCounterFile> | null {
   try {
