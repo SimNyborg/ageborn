@@ -175,7 +175,7 @@ def skins():
     """Every installed skin model, by age then id."""
     found = []
     for name in sorted(os.listdir(SKINS_DIR)):
-        if not name.endswith(".json") or name.endswith(".collapse.json") or name == "thumbs.json":
+        if not name.endswith(".json") or name.endswith((".collapse.json", ".hd.json")) or name == "thumbs.json":
             continue
         with open(os.path.join(SKINS_DIR, name)) as fh:
             age = json.load(fh)["meta"]["ageborn"]["age"]
