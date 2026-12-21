@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CompiledContent, FormatId, Loadout } from '../../src/contracts';
-import { content as live, contentFor } from '../../src/content';
+import { content as live } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
 import { createSim } from '../../src/sim';
 import { EXPLOIT_TARGETS, exploitDefaults, exploitMax, proxyChecks, proxyResult, TURTLES, withControls } from '../exploits';
 import { HeadlessMatch } from '../lib/driver';

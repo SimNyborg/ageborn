@@ -53,6 +53,41 @@ function firstFamily(tokens: Map<string, string>, name: string, depth = 0): stri
   return unquote(value.split(',')[0] ?? '');
 }
 
+/** The table tags of a WOFF2 file, read from its table directory (WOFF2 2.0, section 5.2). */
+function woff2Tables(bytes: Buffer): string[] {
+  // the known-tag table, indexed by the low six bits of each entry's flags (63: the tag follows in full)
+  const KNOWN = [
+    'cmap', 'head', 'hhea', 'hmtx', 'maxp', 'name', 'OS/2', 'post', 'cvt ', 'fpgm', 'glyf', 'loca', 'prep', 'CFF ', 'VORG', 'EBDT',
+    'EBLC', 'gasp', 'hdmx', 'kern', 'LTSH', 'PCLT', 'VDMX', 'vhea', 'vmtx', 'BASE', 'GDEF', 'GPOS', 'GSUB', 'EBSC', 'JSTF', 'MATH',
+    'CBDT', 'CBLC', 'COLR', 'CPAL', 'SVG ', 'sbix', 'acnt', 'avar', 'bdat', 'bloc', 'bsln', 'cvar', 'fdsc', 'feat', 'fmtx', 'fvar',
+    'gvar', 'hsty', 'just', 'lcar', 'mort', 'morx', 'opbd', 'prop', 'trak', 'Zapf', 'Silf', 'Glat', 'Gloc', 'Feat', 'Sill',
+  ];
+  let at = 48;
+  const base128 = (): number => {
+    let v = 0;
+    for (let i = 0; i < 5; i++) {
+      const b = bytes[at++]!;
+      v = v * 128 + (b & 0x7f);
+      if ((b & 0x80) === 0) return v;
+    }
+    return v;
+  };
+  const tags: string[] = [];
+  for (let n = bytes.readUInt16BE(12); n > 0; n--) {
+    const flags = bytes[at++]!;
+    let tag = KNOWN[flags & 0x3f] ?? '';
+    if ((flags & 0x3f) === 63) {
+      tag = bytes.subarray(at, at + 4).toString('latin1');
+      at += 4;
+    }
+    base128();
+    const version = flags >> 6;
+    if ((tag === 'glyf' || tag === 'loca') === (version === 0)) base128();
+    tags.push(tag);
+  }
+  return tags;
+}
+
 describe('the game fonts ship (item 55, T-U1)', () => {
   const declared = faces(THEME);
   const tokens = fontTokens(THEME);
@@ -69,11 +104,11 @@ describe('the game fonts ship (item 55, T-U1)', () => {
   });
 
   it('every @font-face loads a WOFF2 file in public/ and matches the canvas table (src/core/fonts.ts)', () => {
-    expect(declared.map((f) => f.family).sort()).toEqual(FONT_FILES.map((f) => f.family).sort());
+    expect(declared.map((f) => `${f.family} ${f.url}`).sort()).toEqual(FONT_FILES.map((f) => `${f.family} /${f.file}`).sort());
     for (const f of declared) {
-      const row = FONT_FILES.find((r) => r.family === f.family)!;
-      expect(f.url, f.family).toBe(`/${row.file}`);
-      expect(f.weight, f.family).toBe(row.weight);
+      const row = FONT_FILES.find((r) => `/${r.file}` === f.url)!;
+      expect(f.family, f.url).toBe(row.family);
+      expect(f.weight, f.url).toBe(row.weight);
       expect(f.display, f.family).toBe('swap');
       const file = path.join(ROOT, 'public', row.file);
       expect(fs.existsSync(file), `${row.file} is missing from public/`).toBe(true);
@@ -84,6 +119,18 @@ describe('the game fonts ship (item 55, T-U1)', () => {
     }
     expect(FONT_DISPLAY.startsWith(`'${FONT_FILES[0]!.family}'`)).toBe(true);
     expect(FONT_TEXT.startsWith(`'${FONT_FILES[1]!.family}'`)).toBe(true);
+  });
+
+  it('every shipped face is static: no variation tables, so -webkit-text-stroke draws clean letters', () => {
+    // a variable font keeps overlapping outlines, and Chrome strokes each one: lines showed inside stroked letters
+    for (const row of FONT_FILES) {
+      const tags = woff2Tables(fs.readFileSync(path.join(ROOT, 'public', row.file)));
+      expect(tags, row.file).toContain('glyf');
+      expect(tags.filter((t) => ['fvar', 'gvar', 'avar', 'HVAR', 'MVAR', 'STAT'].includes(t)), row.file).toEqual([]);
+    }
+    // the weights the files answer never overlap, so the browser never picks between two files for one weight
+    const ranges = FONT_FILES.filter((r) => r.family === FONT_FILES[1]!.family).map((r) => r.weight.split(' ').map(Number) as [number, number]);
+    for (const [i, a] of ranges.entries()) for (const b of ranges.slice(i + 1)) expect(a[1] < b[0] || b[1] < a[0], `${a} and ${b} overlap`).toBe(true);
   });
 
   it('index.html preloads only the faces the table marks, and the boot code fetches the faces', () => {
@@ -105,7 +152,8 @@ describe('the game fonts ship (item 55, T-U1)', () => {
   it('each shipped face has its OFL licence next to it', () => {
     const dir = path.join(ROOT, 'public/fonts');
     const licences = fs.readdirSync(dir).filter((f) => /^OFL-.*\.txt$/.test(f));
-    expect(licences.length).toBeGreaterThanOrEqual(FONT_FILES.length);
+    // one licence per family (the text face ships as several files)
+    expect(licences.length).toBeGreaterThanOrEqual(new Set(FONT_FILES.map((r) => r.family)).size);
     for (const l of licences) expect(fs.readFileSync(path.join(dir, l), 'utf8')).toMatch(/SIL OPEN FONT LICENSE Version 1\.1/i);
     const sources = fs.readFileSync(path.join(dir, 'SOURCES.txt'), 'utf8');
     for (const row of FONT_FILES) expect(sources).toContain(path.basename(row.file));

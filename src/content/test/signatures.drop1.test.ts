@@ -7,24 +7,22 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityDef, UnitDef } from '@/contracts/content';
 import { flattenStrings } from '@/i18n';
 import strings from '@/i18n/content.en.json';
-import { ALBUM, albumFor, albumNoFor } from '../album';
+import { ALBUM } from '../album';
 import { compileContent } from '../compile';
+import { ageFlavourKeyFor, albumFor, albumNoFor, applySignatures, contentFor, signatureStringKeys } from '../drops';
 import {
   ageFlavourKey,
-  ageFlavourKeyFor,
-  applySignatures,
   content,
-  contentFor,
   counterFile,
   formationsIn,
   formationsOfRole,
   kwNameKey,
   kwRuleKey,
   metaTables,
-  signatureStringKeys,
   type SignatureOverlay,
 } from '../index';
 import { raw } from '../raw';
+import { applyOverlays } from '../raw/signatures';
 import { drop1 } from '../raw/signatures/drop1';
 import { validateContent } from '../schema';
 import { skinList } from '../skins';
@@ -153,7 +151,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   it('holds a raider back with one change: today\'s row and text under its Raider chip (A18.17.12)', () => {
     for (const id of ['torch_runner', 'thracian_raider', 'brigand']) {
       const held: SignatureOverlay = { ...drop1, units: { ...drop1.units, [id]: { signature: drop1.units[id]?.signature } } };
-      const t = applySignatures(raw, metaTables, 1, [held]);
+      const t = applyOverlays(raw, metaTables, 1, [held]);
       const hc = compileContent({ raw: t.raw, meta: t.meta, skins: skinList, counters: counterFile });
       expect(validateContent(hc), id).toEqual([]);
       expect(stripPresentation(hc.units[id]), id).toEqual(stripPresentation(live(id)));

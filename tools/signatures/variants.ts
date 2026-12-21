@@ -6,7 +6,8 @@
  *
  * Variants:
  * - `links.off`: every formation off (`economy.formation.links` removed).
- * - `links.off.<kind>`: one formation off (`shieldWall`, `phalanx`, `wedge`, `pack`, `firingLine`, `square`).
+ * - `links.off.<kind>`: one formation off (its entry removed: `shieldWall`, `phalanx`, `wedge`, `pack`, `firingLine`,
+ *   `square`).
  * - `testudo.off`: the testudo off: every card with the `testudo` ability fights as plain infantry (the ability is
  *   removed; item 45 5.6's `formation.off` row).
  * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
@@ -36,11 +37,30 @@ export function isVariantId(id: string): boolean {
   return /^line\.[a-z0-9_]+$/.test(id);
 }
 
+/**
+ * `base` with its formation table replaced (`undefined` removes it). An off formation is an absent key, as the
+ * content schema has it (optional entries): a `null` entry crashes readers that test `!== undefined` (the AI's
+ * formation check since SIG-AI's drop-1 work).
+ */
+function withLinks(base: CompiledContent, links: FormationLinkRules | undefined): CompiledContent {
+  // content without a formation table has no links to switch
+  if (!base.economy.formation) return base;
+  const formation = { ...base.economy.formation };
+  if (links === undefined) delete formation.links;
+  else formation.links = links;
+  return { ...base, economy: { ...base.economy, formation } };
+}
+
 function build(base: CompiledContent, id: string): CompiledContent {
   const links = base.economy.formation?.links;
-  if (id === 'links.off') return mergePatch(base, { economy: { formation: { links: null } } });
+  if (id === 'links.off') return withLinks(base, undefined);
   const off = /^links\.off\.(\w+)$/.exec(id);
-  if (off) return links ? mergePatch(base, { economy: { formation: { links: { [off[1] as string]: null } } } }) : base;
+  if (off) {
+    if (!links) return base;
+    const rest: FormationLinkRules = { ...links };
+    delete rest[off[1] as Exclude<FormationKind, 'testudo'>];
+    return withLinks(base, rest);
+  }
   if (id === 'testudo.off') {
     const units: Record<CardId, unknown> = {};
     for (const u of Object.values(base.units)) {

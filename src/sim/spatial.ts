@@ -2,7 +2,8 @@
  * Per-tick spatial index: each side's live units sorted by world x, so range queries scan only the
  * units near a point instead of the whole army (performance, DESIGN B16).
  *
- * Built at the start of B3 step 7. Nothing moves or dies between steps 7 and 9 (impacts are only
+ * Built at the end of B3 step 6, just before the formation pass, which reads each side's ground file in
+ * its order (it moves and kills nothing). Nothing moves or dies between steps 7 and 9 (impacts are only
  * collected there), so targeting and abilities in steps 7-9 can use it; units spawned later in the
  * tick are picked up by the next tick's index, exactly as a full scan would see them next tick.
  */

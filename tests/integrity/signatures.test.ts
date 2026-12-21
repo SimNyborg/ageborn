@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AgeId, UnitDef } from '../../src/contracts';
-import { contentFor, SIGNATURE_DROP_IDS } from '../../src/content';
+import { contentFor, SIGNATURE_DROP_IDS } from '../../src/content/drops';
 
 /** A18.17.2: every age uses at least this many distinct families. */
 const MIN_FAMILIES = 20;

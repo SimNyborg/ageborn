@@ -1,5 +1,5 @@
 /**
- * Golden replays (DESIGN B13): 17 recorded matches on the frozen fixture content with known final
+ * Golden replays (DESIGN B13): 18 recorded matches on the frozen fixture content with known final
  * hashes. Any change to the simulation's behaviour changes a hash and fails this test on purpose.
  * 15-last-base plays Last Base Standing (A2.10.1) on the fixture plus a `last` format (`fixtureLast`,
  * its own content hash); SIM_VERSION 6.0.0 re-recorded 01-14 with identical hashes. SIM_VERSION 8.0.0 (A2.7
@@ -7,7 +7,9 @@
  * which hashes changed); 13 moved to a seed that still reaches the contact cap. SIM_VERSION 9.0.0 (A9a, the
  * de-phased first swing) re-recorded all 17; 14 and 15 moved to seeds that still cover their cases.
  * SIM_VERSION 10.0.0 (A9b, the whiff retarget) re-recorded all 17; 12, 13 and 14 moved to seeds that still
- * cover their fort cases.
+ * cover their fort cases. 18-signatures-1 (signatures drop 1, DESIGN A18.17.13) plays every drop-1 kind and
+ * formation on its own fixture (`tests/fixtures/signatures1.ts`), recorded under 10.0.0 behind the release switch;
+ * the switch-on (11.0.0) re-records all 18 for the version string.
  *
  * Re-record after an intended rule change (and bump SIM_VERSION in replay.ts):
  *   UPDATE_GOLDEN=1 npx vitest run src/sim/test/golden.test.ts
@@ -16,7 +18,8 @@ import { describe, expect, it } from 'vitest';
 import type { AgeId, Command, CompiledContent, MatchConfig, Observation, ReplayDoc, Side, SideConfig, SimEvent } from '@/contracts';
 import { simCtx } from '../debug';
 import { buildReplay, verifyReplay } from '../replay';
-import { STRATEGIES, baselineLoadout, fixture, fixtureBronze, fixtureLast, fixtureX0, matchConfig, runMatch, scriptedPlayer, sideConfig, type Strategy } from './helpers';
+import { STRATEGIES, baselineLoadout, fixture, fixtureBronze, fixtureLast, fixtureSig1, fixtureX0, matchConfig, runMatch, scriptedPlayer, sideConfig, type Strategy } from './helpers';
+import { sigPlayer, type SigPlan } from './sigPlayer';
 
 /** The recorded files, loaded by Vite (src has no Node types; see `writeGolden` for recording). */
 const FILES = import.meta.glob<ReplayDoc>('./golden/*.json', { eager: true, import: 'default' });
@@ -34,6 +37,8 @@ interface Scenario {
   director?: [DirectorOpts, DirectorOpts];
   /** The content it plays on (default: the frozen fixture). */
   content?: CompiledContent;
+  /** Build-order players that hold to gather, then charge (golden 18, signatures drop 1); `players` is then unused. */
+  sig?: [SigPlan, SigPlan];
 }
 
 interface DirectorOpts {
@@ -312,10 +317,41 @@ const SCENARIOS: Scenario[] = [
       { ...S.rush, weights: [1, 0, 6, 1, 0], noEvolve: true, research: [], turrets: 1, powerAsap: false, every: 60 },
     ],
   },
+  {
+    // Signatures drop 1 (DESIGN A18.17.13, behind the release switch): a Stone-only war on the drop-1 fixture with
+    // every drop-1 kind and every formation. Build-order players hold to gather six troops, then charge. Side 0 shoves
+    // (a Phalanx with the Spear Hunter), shoots in a Firing Line that squares against chargers, shatters, aims, cries
+    // and packs its wolves; side 1 walls its Hide Shields, charges in a Wedge, is Hardened, raids with Plunder, fires
+    // the Scorpion's siege bolts, shoots and locks the Legion's testudo.
+    name: '18-signatures-1',
+    content: fixtureSig1,
+    cfg: () => {
+      const lo = baselineLoadout(fixtureSig1, 'stone');
+      return matchConfig({
+        seed: 1801,
+        format: 'short',
+        content: fixtureSig1,
+        sides: [
+          sideConfig(fixtureSig1, { loadouts: { stone: { ...lo, units: ['bonker', 'pebbler', 'spear_hunter', 'boulder_hurler', 'belly_bowman', 'drum_shaman', 'hunting_wolves'] } } }),
+          sideConfig(fixtureSig1, {
+            isBot: true,
+            label: 'AI Golden',
+            loadouts: { stone: { ...lo, units: ['hide_shield', 'tuskback', 'woolly_rhino', 'torch_runner', 'scorpion', 'pebbler', 'legion'] } },
+          }),
+        ],
+      });
+    },
+    players: [S.balanced, S.balanced],
+    sig: [
+      { order: [0, 1, 1, 2, 6, 6, 0, 4, 5, 3], gather: 6, regroup: 2, every: 10, turrets: 1 },
+      { order: [1, 1, 0, 0, 3, 2, 3, 4, 6, 5], gather: 6, regroup: 2, every: 10, turrets: 1 },
+    ],
+  },
 ];
 
-/** The players of a scenario (scripted, fort placers or fort directors). */
+/** The players of a scenario (scripted, fort placers, fort directors or golden 18's build orders). */
 function playersOf(sc: Scenario, seed: number): [(obs: Observation) => Command[], (obs: Observation) => Command[]] {
+  if (sc.sig) return [sigPlayer(sc.content ?? fixture, 0, sc.sig[0]), sigPlayer(sc.content ?? fixture, 1, sc.sig[1])];
   if (sc.director) return [directorPlayer(0, seed, sc.players[0], sc.director[0]), directorPlayer(1, seed + 1, sc.players[1], sc.director[1])];
   const make = sc.forts ? fortPlayer : (s: Side, sd: number, st: Strategy) => scriptedPlayer(sc.content ?? fixture, s, sd, st);
   return [make(0, seed, sc.players[0]), make(1, seed + 1, sc.players[1])];
@@ -352,8 +388,8 @@ async function writeGolden(): Promise<void> {
 if (env.UPDATE_GOLDEN === '1') await writeGolden();
 
 describe('golden replays (B13)', () => {
-  it('has all 17 recorded files', () => {
-    expect(SCENARIOS).toHaveLength(17);
+  it('has all 18 recorded files', () => {
+    expect(SCENARIOS).toHaveLength(18);
     for (const sc of SCENARIOS) expect(golden(sc.name), sc.name).toBeDefined();
   });
 
@@ -448,6 +484,52 @@ describe('golden replays (B13)', () => {
     expect(events.some((e) => e.e === 'statusApplied' && e.kind === 'slow')).toBe(true);
     const lane = events.filter((e): e is SimEvent & { e: 'powerTelegraph' } => e.e === 'powerTelegraph' && e.power === 'sandstorm');
     expect(new Set(lane.map((e) => e.side)).size).toBe(2);
+  });
+
+  it('18-signatures-1 plays every drop-1 kind and every formation (DESIGN A18.17.13)', () => {
+    const sc = SCENARIOS.find((x) => x.name === '18-signatures-1');
+    if (!sc) throw new Error('no signatures scenario');
+    const cfg = sc.cfg();
+    const card = new Map<number, string>();
+    const { events } = runMatch(cfg, playersOf(sc, cfg.seed), {
+      maxTicks: 30000,
+      keepEvents: true,
+      onTick: (_sim, ev) => {
+        for (const e of ev) if (e.e === 'unitSpawned') card.set(e.id, e.card);
+      },
+    });
+    const of = <K extends SimEvent['e']>(k: K): (SimEvent & { e: K })[] => events.filter((e): e is SimEvent & { e: K } => e.e === k);
+    const by = (id: number): string => card.get(id) ?? '';
+    // Every formation, the Firing Line and the Square included (drop 1's own content keeps those two off).
+    expect([...new Set(of('formed').map((f) => f.kind))].sort()).toEqual(['firingLine', 'pack', 'phalanx', 'shieldWall', 'square', 'testudo', 'wedge']);
+    // Every shield: Cover, the Shield Wall, the kneeling front and the testudo.
+    expect([...new Set(of('glanced').map((g) => g.kind))].sort()).toEqual(['cover', 'kneel', 'shieldWall', 'testudo']);
+    const have = {
+      momentum: of('charged').some((c) => c.on) && of('attackStarted').some((a) => a.charge === true),
+      shove: of('attackStarted').some((a) => a.shove === true),
+      hardened: of('hit').some((h) => by(h.targetId) === 'woolly_rhino'),
+      shatter: of('hit').some((h) => by(h.sourceId) === 'boulder_hurler'),
+      aimedShot: of('attackStarted').some((a) => by(a.id) === 'belly_bowman'),
+      raider: of('raidPast').length > 0,
+      plunder: of('plundered').length > 0,
+      warCry: of('abilityUsed').some((a) => a.ability === 'periodicShieldAura' && by(a.id) === 'drum_shaman') && of('statusApplied').some((s) => s.kind === 'speedBuff'),
+      siegeRange: of('hit').some((h) => by(h.sourceId) === 'scorpion'),
+      squadOfFour: of('unitSpawned').filter((u) => u.card === 'legion').length >= 4,
+      testudo: (['closing', 'closed', 'opening', 'open'] as const).every((p) => of('testudo').some((t) => t.phase === p)),
+    };
+    expect(have).toEqual({
+      momentum: true,
+      shove: true,
+      hardened: true,
+      shatter: true,
+      aimedShot: true,
+      raider: true,
+      plunder: true,
+      warCry: true,
+      siegeRange: true,
+      squadOfFour: true,
+      testudo: true,
+    });
   });
 
   for (const sc of SCENARIOS) {

@@ -17,7 +17,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { AttackDef } from '../../src/contracts/content';
-import { content, contentFor, LATEST_SIGNATURE_DROP } from '../../src/content';
+import { content } from '../../src/content';
+import { contentFor, LATEST_SIGNATURE_DROP } from '../../src/content/drops';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const UNITS = path.join(ROOT, 'public/art/units');

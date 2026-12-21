@@ -13,3 +13,17 @@ World wave D replaced two looks that the strings still describe (`src/i18n` is n
    changes).
 
 Danish strings (v1.1) do not exist yet. No code or layout depends on either string's length beyond what it has now.
+
+## Resolution (2026-12-15)
+
+Approved by the orchestrator; made by WORLD-D in its own commit, after a check against `docs/copy-guide.md`:
+
+1. `src/i18n/scenes.en.json`, `classic.cosmic.name`: **"Basalt Moon"** (a material and a place, specific nouns; no
+   stock stem). The one test that pinned the old name, `src/ui/screens/test/customize.test.tsx` ("switches the age the
+   preview and the scene list show"), expects the new one.
+2. `src/i18n/content.en.json`, `void_rampart.desc`: the first sentence is **"A rampart of dark metal plates."** (in place
+   of the proposed "void-metal plates": the guide lists Void- among the stock stems, and "armour" would echo the
+   Armored trait; the other walls' first sentences name what they are built of in the same plain way). The rest of the
+   description is unchanged.
+
+No other string changed.

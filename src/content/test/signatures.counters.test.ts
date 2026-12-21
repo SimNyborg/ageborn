@@ -10,7 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { BP } from '@/core/fixed';
 import { counterInputHash, SIM_DUEL_ENGINE } from '../counters/matrix';
-import { applySignatures, contentFor, counterFile, counterFileFor, metaTables } from '../index';
+import { applySignatures, contentFor, counterFileFor } from '../drops';
+import { counterFile, metaTables } from '../index';
 import { raw } from '../raw';
 import { SIM_VERSION } from '@/sim/replay';
 

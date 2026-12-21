@@ -5,7 +5,7 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr auto;
   padding: 0;
-  background: #0d0b1c;
+  background: #0b0e13;
   cursor: pointer;
   overflow: hidden;
   animation: ui-fade 160ms ease-out both;
@@ -218,7 +218,7 @@
   padding: 2px 12px;
   border: 3px solid var(--ui-ink);
   border-radius: 12px;
-  background: rgba(10, 8, 26, 0.55);
+  background: rgba(6, 8, 12, 0.55);
   font-weight: 900;
   font-size: 16px;
 }
@@ -381,7 +381,7 @@
   gap: 6px;
   padding: 10px 18px max(12px, env(safe-area-inset-bottom));
   border-top: 3px solid var(--ui-ink);
-  background: linear-gradient(180deg, #221e44, #120f26);
+  background: linear-gradient(180deg, #1a1f29, #0f1218);
 }
 .vs__chips {
   display: flex;

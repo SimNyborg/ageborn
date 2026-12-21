@@ -653,7 +653,7 @@
     "clone_bay": { "name": "Clone Bay", "desc": "A camp that sends a very weak Clone Cadet every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege." },
     "grav_mire": { "name": "Grav Mire", "desc": "A gravity trap on a Home pad, always visible. When an enemy ground unit reaches it, it hurts and heavily slows the group around it. One charge; never hits air." },
     "clone_cadet": { "name": "Clone Cadet", "desc": "A very weak levy sent by a Clone Bay. It always marches." },
-    "void_rampart": { "name": "Void Rampart", "desc": "A rampart of dark crystal. It stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
+    "void_rampart": { "name": "Void Rampart", "desc": "A rampart of dark metal plates. It stops enemy ground units in front of your turrets until they break it. Heavies break walls twice as fast; it crumbles after a minute." },
     "ion_spire": { "name": "Ion Spire", "desc": "A floating field tower on a Home pad. Its bolts hit ground and air in front of your base, never bases or walls. Heavies break it twice as fast." },
     "warp_barracks": { "name": "Warp Barracks", "desc": "A camp that sends a very weak Star Recruit every 10 s, one at a time. Levies always march and pay no bounty. The camp stops in Siege." },
     "void_mine": { "name": "Void Mine", "desc": "A mine on a Home pad, always visible. An enemy ground unit that reaches it sets off a void blast. Two charges; never hits air." },

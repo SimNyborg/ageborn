@@ -48,9 +48,9 @@ export function stepTick(ctx: Ctx, cmds: readonly TimedCommand[]): SimEvent[] {
   researchSystem(ctx);
   trainingSystem(ctx); //                     5. training and spawns; fort scaffolds complete, camps send
   fortSpawnSystem(ctx); //                       levies, traps arm and expire (A16.14.2)
-  statusSystem(ctx); //                       6. statuses, regen, innate shields, auras; the formation
-  formationSystem(ctx); //                       pass and the shields held up (A18.17.5)
-  buildSpatial(ctx); //                          (index for the range queries of steps 7-9)
+  statusSystem(ctx); //                       6. statuses, regen, innate shields, auras; the spatial index
+  buildSpatial(ctx); //                          (the formation pass's file order, the range queries of steps
+  formationSystem(ctx); //                       7-9); the formation pass and the shields held up (A18.17.5)
   abilitySystem(ctx); //                      7. heals, Roar, EMP, Time Stop, pounce, called strikes
   combatSystem(ctx); //                       8. unit attack state machines (collect)
   turretFireSystem(ctx); //                   9. turrets, mount order, side 0 then 1 (collect); then trap
