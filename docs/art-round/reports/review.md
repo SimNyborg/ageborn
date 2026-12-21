@@ -2632,7 +2632,7 @@ player sees, screen by screen (`boards/crops/p_violet_uses.png` and the pairs):
 | The Wardrobe Crate's seal (`#9b5cf6`) | the crate icon (Capsules, Odds, Trophy Road) | the old Epic violet; the crate is not Epic | **to Epic's amethyst or gold** |
 | The foil count pill (`.ui-pill--violet`) | the Card Album's "5 foils" | Epic's text colour on a thing that is not Epic | **to gold or slate** |
 | The Power class (`--cls-power: #b16cf0`) | the class name under every power card (`CardTile`'s class colour) | a class colour 7 hue degrees from Epic's amethyst (271° and 279°): an Epic power card carries two purples that mean different things | a nit: shift Power's hue away from Epic |
-| **The Result over the battle** (`src/app/ui/meta.css`, `.ab-meta[data-behind] .result--win` and `--draw`) | every Victory and Draw in the game: the finished battle dimmed behind its Result | a leftover, and the most seen: the win's scrim is `rgba(40, 28, 72, 0.8) -> rgba(18, 14, 40, 0.9)` (hue 258-262°), the draw's `rgba(36, 32, 60)`. The gallery's Result screens never draw it (they have no battle behind them, so `result.css`'s slate shows), which is how POLISH missed it; the defeat's scrim is navy slate (`#1d2130` at the edge in my capture, hue 227°) | **S2, to slate** (the loss's navy or `result.css`'s own slate, keeping the gold glow) |
+| **The Result over the battle** (`src/app/ui/meta.css`, `.ab-meta[data-behind] .result--win` and `--draw`) | every Victory and Draw that keeps its battle dimmed behind it (a Ladder match, for one; not the onboarding's first win) | a leftover, and the most seen: the win's scrim is `rgba(40, 28, 72, 0.8) -> rgba(18, 14, 40, 0.9)` (hue 258-262°), the draw's `rgba(36, 32, 60)`. The gallery's Result screens never draw it (they have no battle behind them, so `result.css`'s slate shows), which is how POLISH missed it; the defeat's scrim is navy slate (`#1d2130` at the edge in my capture, hue 227°) | **S2, to slate** (the loss's navy or `result.css`'s own slate, keeping the gold glow) |
 
 The War Council's command track keeps a violet icon tile beside red, grey and gold ones: a category colour, as the
 classes', so it stays.
@@ -2663,7 +2663,7 @@ autopilot to its first evolve, the capsule show, a Ladder battle to its Result, 
   screen are slate where live's were violet; the show's canvas words ("Tap on the beat!", "Perfect! x3", the capsule's
   name, the guarantees) are in the display face and fit as before (`capsule_phone.png`, `council_*.png`, `rotate.png`).
 - **The Result** (a Ladder defeat over its battle): the recap and rewards in the new faces, nothing clipped; the
-  defeat's scrim is navy slate. A Victory's is violet (the table above).
+  defeat's scrim is navy slate. A Ladder Victory's is violet (the table above, confirmed by a capture of a real one).
 - **The narrator's subtitle** is set in the text face (`narration.css`: `--ui-font-text`, 700, one line changed); the
   700 file is one of the three the boot code fetches, so it never waits for a face.
 
@@ -2698,15 +2698,19 @@ Scored: the faces, the wordmark, the palette on the 129 screens, the splash, the
 | Contrast and hierarchy | **Pass**: Epic's amethyst 3.13-4.52:1 (text 4.63-6.69); one gold primary per screen; the Aeon drum's indigo under 3:1 on slate (nit 4) |
 | The evolve banner and battle numbers | **Pass**: the banner and the HUD's figures in the display face, unchanged in place and size; the lane's damage numbers and gold pops too, same values, places, sizes and outlines (item 4's frame pairs, `boards/pairs/goldpop_x4.png`) |
 | First launch | **Pass**: the splash paints at once (first paint 152-250 ms, at live's), content 2.0-2.1 s sooner, the first screen as before on a fast link (+0.54 s on 1.6 Mbit/s), Reduce motion still, Ageborn's own |
-| The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Victory (S2) |
+| The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Ladder Victory (S2) |
 | CI | **Fails until POLISH's 9dd7992 is merged**: the Home profile name's clip (23 ui-budget failures on 98481c4 and ec1f521) |
 
 **Item 55's look can ship**, once POLISH's 9dd7992 (`.wp-profile__name { line-height: 1.25 }`) is merged and CI's
 ui-budget passes; I check it when it lands. Asks: **0 S1, 1 S2, 6 nits** (all presentation, Track POLISH):
 - **S2 (this round, not blocking): the Victory's and Draw's scrim over the battle to slate.** `meta.css`'s
-  `.ab-meta[data-behind] .result--win` and `.result--draw` keep the old violet gradients; every win in the real app
-  shows them. Give them the loss's navy or `result.css`'s slate and keep the gold glow; add the battle-behind variant
-  to the gallery (or a test that `meta.css` holds no violet) so it cannot come back unseen.
+  `.ab-meta[data-behind] .result--win` and `.result--draw` keep the old violet gradients, and every Result that keeps
+  its battle behind it (`route.result.battle`: a Ladder match, for one) shows them. Confirmed in capture (batch G,
+  14:16-14:18 UTC, `boards/flow/ladder_victory_scrim.png`, `runs/flow/*/ladderwin/`): a real Ladder Victory on live sits
+  on the violet scrim, and on ec1f521 the same page with the win's class computes the same gradient (`meta.css` is
+  unchanged; its own Ladder runs were defeats, on the navy scrim). The onboarding's first win has no battle behind it
+  and shows `result.css`'s slate. Give the two the loss's navy or `result.css`'s slate and keep the gold glow; add the
+  battle-behind variant to the gallery (or a test that `meta.css` holds no violet) so it cannot come back unseen.
 1. Friend mode to slate: the Friend Duel plate's glyph tile, the switcher's "Vs a friend" tag and the room code box
    (`#2a2440`); the Player chip's green if it needs a colour.
 2. The Profile icon's torso (`#8b5cf6`, Tailwind's violet-500, Progress's "Record" row) to team blue or slate.
@@ -2901,7 +2905,7 @@ Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 n
 
 ### 3. The world HD tier released (Track HD, 650a82b)
 
-(in progress; done so far)
+Under review: ec1f521 (650a82b merged by 84fb324).
 
 - **Nit 1 (the Rail Depot lamp): fixed.** `hdsheets.py` on ec1f521: the Rail Depot's worst frame is now 3.58 levels
   from its 1x frame (job 6: 11.9, the coral lamp); every item of the tier is within 5.5 levels, silhouettes unchanged.
@@ -2930,14 +2934,35 @@ Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 n
   | A battle, then two Restarts, High | 2 sheets held, 19.9 MB, through both Restarts | 12, all in the first battle | **a Restart reloads nothing** (nit 4) |
 
   No page error in any run.
-- **The memory spec at its defaults** (pending, the last batch of the chain).
+- **The memory spec at its defaults** (`tests/e2e/memory.spec.ts` on `dist-after`, Chromium at DPR 2, inside `quiet.sh`
+  14:10-14:16 UTC, `logs/mem-after-1410.log`): **4 of 4 passed**; peaks 452 MB (the G7 mirror war), 468 MB (the test
+  profile's Standard War) and 469 MB (Customize, then a war), the stage test passed; Track HD's at Graphics Auto were
+  452 / 452 / 478 MB. World HD held 0 at every peak, as in Track HD's run: under Auto, headless Chromium drops to Lite
+  at once, so the tier's own cost shows only with High forced (Track HD: +21-24 MB, 461 MB at most).
 - **CI's WebKit memory spec on the candidate** (ec1f521's e2e job, `logs/ci-ec1f521-e2e.log`): **passed at the first
   try**, peaks 450 / 454 / 488 MB on WebKit (Chromium 429 / 443 / 459), world HD held at most 1 sheet on WebKit
   (the governor's room there); it crashed once at 434 MB on 2026-12-08, not on this run.
+- **The look with the tier on** is item 2's HD column (`boards/wd/bases/{spire,star_ark}_phone_x3.png`) and job 6's
+  116 pairs: sharper edges and marks, the same palette, outlines and silhouettes.
+
+#### Verdict, item 3
+
+| Check | Result |
+|---|---|
+| On by default where its rules allow | **Pass**: High at DPR 2 with 4 GB or more holds its bases' HD sheets (12.6-19.9 MB) with no URL switch |
+| Off in Lite, under 4 GB, at DPR 1, on menu stages; let go after an Auto drop | **Pass**: no HD request in any of these; the loading sheet let go at the drop |
+| Nit 1, the Rail Depot's lamp | **Fixed**: 3.58 levels from its 1x frame (11.9 before) |
+| Nit 2, the Customize diorama's props | **Fixed**: no HD request on Home or in Customize |
+| Nit 4, a Restart's reload in its countdown | **Fixed**: Restarts reload nothing; 18 of 18 countdown steps on their frame with the tier on |
+| The memory spec at its defaults | **Pass**: 4 of 4, peaks 452-469 MB (Track HD 452-478) |
+| WebKit's memory spec on CI for the candidate | **Pass**: first try, peaks 450-488 MB |
+
+**The released world HD tier can ship.** Asks: 0 S1, 0 S2. Nit 3 (a battle built while a menu stage lives keeps 1x)
+stays as Track HD left it: only the dev Quick Battle from Home does it.
 
 ### 4. The small live changes and the live game under the signatures round
 
-(in progress; done so far)
+Under review: ec1f521 against live b6f4d52.
 
 - **The tests on ec1f521** (`bin/tests7.sh` and `bin/tests7v.sh` through `heavy.sh`, `logs/tests7.log`,
   `logs/tests7v.log`): 30 files, 299 passed, 1 skipped (the goldens, the content hash, the counters, the signatures'
@@ -3039,8 +3064,10 @@ unchanged layouts.
   `18-signatures-1` ("replay content 5c10bf62 does not match current content a4910167") before any browser runs:
   on ec1f521 no golden is checked across Chromium, WebKit and Firefox, the release's one check of B13's cross-engine
   determinism. Add golden 18's fixture to the bundle's contents (`rawSignatures1` from `tests/fixtures/signatures1.ts`,
-  compiled as `src/sim/test/helpers.ts`'s `fixtureSig1` is), then CI's e2e must pass the spec in all three browsers. Nothing in my checks suggests the sim itself is non-deterministic
-  (goldens 01-18 re-simulate in Node), but the spec is the release's evidence.
+  compiled as `src/sim/test/helpers.ts`'s `fixtureSig1` is), then CI's e2e must pass the spec in all three
+  browsers. Nothing in my checks suggests the sim itself is non-deterministic (goldens 01-18 re-simulate in Node), but
+  the spec is the release's evidence.
+
 Nits:
 1. The gallery has no `card-<id>` variant for turrets, so a card detail's check has to go through the album
    (`cards8.mjs`); a `card('net_caster')` line in `src/dev/screens/page.tsx` would let the screen gallery cover it.
