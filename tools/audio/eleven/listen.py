@@ -194,12 +194,49 @@ def main(argv: list[str] | None = None) -> int:
     save("fight_before", A.limit(before * pg, -1.0), 112)
     save("fight_after", A.limit(after * pg, -1.0), 112)
 
-    # the announcer
+    # the announcer, alone and in the game's mix: the voice bus (0.5) over the music bus (0.31), the music ducked
+    # 6 dB while a line plays (A13); the countdown over the Stone battle cue's opening, "Victory!" over the victory
+    # stinger, "Legendary!" after the Legendary burst (capsule sheet, effects bus)
+    voice_db = 20 * np.log10(0.5)
+    stinger_db = -3 + 20 * np.log10(0.31)
+    stone_db = -12 + 20 * np.log10(0.31)
+    stone_head = A.decode(args.root / "public" / music["music.stone"], channels=2)[: int(6 * SR)]
+    victory = A.decode(args.root / "public" / music["stinger.victory"], channels=2)
+    cap_sheet, cap_spans = files["rarity_legendary"]
+    cap = A.mono(A.decode(args.root / "public" / sheets[cap_sheet]))
+    burst = cap[int(cap_spans[0][0] * SR) : int(sum(cap_spans[0]) * SR)]
+
+    def context(bed: np.ndarray, bed_db: float, line: np.ndarray, at: float, length: float) -> np.ndarray:
+        mix = np.zeros((int(length * SR), 2))
+        b = stereo(bed)[: len(mix)]
+        duck = np.ones(len(mix))
+        s, e = int(at * SR), int(at * SR) + len(line)
+        duck[s:e] = 10 ** (-6 / 20)
+        ramp = int(0.05 * SR)
+        duck[max(0, s - ramp) : s] = np.linspace(1, 10 ** (-6 / 20), s - max(0, s - ramp))
+        tail = min(len(duck), e + int(0.35 * SR)) - e
+        if tail > 0:
+            duck[e : e + tail] = np.linspace(10 ** (-6 / 20), 1, tail)
+        mix[: len(b)] += b * (10 ** (bed_db / 20)) * duck[: len(b), None]
+        place(mix, line, at, voice_db, 0.0)
+        return mix
+
     for voice, takes in cfg["voices"].items():
         for line, take in takes.items():
             name = "countdown_grid" if line == "countdown" else line
             x = A.mono(A.decode(args.masters / "vo" / voice / f"{name}.{take}.wav"))
             save(f"vo_{voice}_{line}", x, 96)
+            if line == "countdown":
+                ctx = context(stone_head, stone_db, x, 0.6, 5.0)
+            elif line == "victory":
+                ctx = context(victory, stinger_db, x, 0.25, 6.0)
+            elif line == "legendary":
+                bed = np.zeros(int(4.5 * SR))
+                bed[: len(burst)] = burst[: len(bed)]
+                ctx = context(bed, 0.0, x, 0.9, 4.5)
+            else:
+                continue
+            save(f"vo_{voice}_{line}_ctx", A.limit(ctx * 10 ** (8 / 20), -1.0), 112)
 
     # the page
     data = {k: base64.b64encode(p.read_bytes()).decode() for k, p in clips.items()}
