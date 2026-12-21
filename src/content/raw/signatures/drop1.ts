@@ -15,6 +15,12 @@
  * counter regeneration. Where the design gives a range, the value chosen is noted on its row and in
  * `docs/signatures/reports/content.md`.
  *
+ * Named counters (gate G2, the lead's readings of 2026-12-21 in A18.17.14): a name must beat the card (≥ 60 in the
+ * drop's matrix, or its scenario where duels cannot show it). A raider names the melee troops that stop it; siege
+ * range is no counter of a troop that walks inside its 150 lu, and a cheaper card that loses at equal gold is no
+ * counter of a Legendary or an Epic. Where the roster's name failed that, the row names a same-age card that scores
+ * ≥ 60 instead (marked "renamed"); a Legendary that no such card beats keeps its class answer and goes to tuning.
+ *
  * THE RAIDER HOLD-BACK (A18.17.12, owner-approved): if raids make early games swingy for new players, the raid
  * comes off the early ages first: 1. Torch Runner (Stone), 2. Thracian Raider (Bronze), 3. Brigand (Medieval). A
  * held-back raider is a one-line change in this file: add its id to `HELD_BACK` (search "HOLD-BACK"); the card then
@@ -62,7 +68,10 @@ const FOLLOW: AbilityDef = { kind: 'followSupport', behindFront: 60, soloMaxP: 2
  */
 const HELD_BACK: ReadonlySet<CardId> = new Set<CardId>([]);
 
-/** A raider's patch (A18.17.3), or a held-back raider's (see {@link HELD_BACK}). */
+/**
+ * A raider's patch (A18.17.3), or a held-back raider's (see {@link HELD_BACK}). Its named counters are melee troops
+ * that stop it: a raider runs past shooters and supports, so only the raider scenario judges them.
+ */
 function raider(id: CardId, counters: CardId[], plunderGold?: number): UnitPatch {
   const signature = sig(id, 'raider', counters);
   if (HELD_BACK.has(id)) return { signature };
@@ -78,16 +87,19 @@ const stone: Record<CardId, UnitPatch> = {
   spear_hunter: { formation: 'reach', signature: sig('spear_hunter', 'reach', ['bonker', 'hunting_wolves', 'pebbler']) },
   drum_shaman: { signature: sig('drum_shaman', 'aura', ['sabertooth', 'atlatl_thrower', 'rockfall_shaman']) },
   sabertooth: { formation: 'beast', signature: sig('sabertooth', 'leap', ['cave_bear', 'woolly_rhino', 'bonker']) },
-  // Drop 1 keeps her stomp and riders (Overrun comes with drop 2)
-  mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler', 'tuskback']) },
-  hunting_wolves: { formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'elk_chieftain']) },
+  // Drop 1 keeps her stomp and riders (Overrun comes with drop 2). No Stone card beats her at equal gold yet, so she
+  // keeps her class answer, the braced Anti-heavies, for tuning (a G3 finding); the Tuskback, a blocker that loses,
+  // is no counter
+  mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler']) },
+  // Renamed: the Cave Bear's roar (a daze breaks a Pack) for the Elk Chieftain, which loses at equal gold
+  hunting_wolves: { formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'cave_bear']) },
   // Cover: 60 lu, 2,500 bp; stops blunt, pierce and slash (replaces its resist)
   hide_shield: {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
     signature: sig('hide_shield', 'cover', ['atlatl_thrower', 'rockfall_shaman', 'boulder_hurler', 'tuskback']),
   },
-  // Raider; first to hold back (HOLD-BACK above)
-  torch_runner: raider('torch_runner', ['bonker', 'hide_shield', 'bolas_thrower']),
+  // Raider; first to hold back (HOLD-BACK above). Stopped by melee: the Hunting Wolves for the Bolas Thrower's slow
+  torch_runner: raider('torch_runner', ['bonker', 'hide_shield', 'hunting_wolves']),
   // Snag, sharpened: 35% slower for 2 s (was 20% for 1.5 s)
   bolas_thrower: {
     attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 3500, durationMs: 2000 }] } }, descKey: text('bolas_thrower'),
@@ -131,20 +143,24 @@ const bronze: Record<CardId, UnitPatch> = {
     attackPatches: { 0: { range: 560, minRange: 150, intervalMs: 5000, vsBaseDamage: 16, coverPass: true } }, descKey: text('scorpion'),
     signature: sig('scorpion', 'siegeRange', ['amazon_rider', 'cretan_archer']),
   },
-  bronze_colossus: { signature: sig('bronze_colossus', 'deathBlast', ['belly_bowman', 'phalangite']) },
+  // Only the Belly Bowman beats it at equal gold: the Phalangite loses and no other Bronze card scores 60, so it names
+  // one counter (a G3 finding for tuning)
+  bronze_colossus: { signature: sig('bronze_colossus', 'deathBlast', ['belly_bowman']) },
   // Cover (replaces its resist)
   shield_bearer: {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('shield_bearer'),
     signature: sig('shield_bearer', 'cover', ['cretan_archer', 'scorpion', 'bronze_colossus']),
   },
-  // Raider; second to hold back (HOLD-BACK above)
-  thracian_raider: raider('thracian_raider', ['hoplite', 'shield_bearer', 'tragic_chorus']),
-  rhodian_slingers: { signature: sig('rhodian_slingers', 'squad', ['discus_thrower', 'cretan_archer', 'hydra']) },
+  // Raider; second to hold back (HOLD-BACK above). Stopped by melee: the War Elephant for the Tragic Chorus's slow
+  thracian_raider: raider('thracian_raider', ['hoplite', 'shield_bearer', 'war_elephant']),
+  // Renamed: the Javelineer's piercing javelins for the Hydra, which loses at equal gold
+  rhodian_slingers: { signature: sig('rhodian_slingers', 'squad', ['discus_thrower', 'cretan_archer', 'javelineer']) },
   discus_thrower: { signature: sig('discus_thrower', 'ricochet', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
-  // Hardened 6; its cleave goes
+  // Hardened 6; its cleave goes. Renamed: the War Chariot's charge (a big hit) for the Scorpion, which cannot hit it
+  // inside 150 lu
   war_elephant: {
     attackPatches: { 0: { cleave: undefined } }, abilities: [{ kind: 'hardened', perHit: 6 }], descKey: text('war_elephant'),
-    signature: sig('war_elephant', 'hardened', ['belly_bowman', 'phalangite', 'scorpion']),
+    signature: sig('war_elephant', 'hardened', ['belly_bowman', 'phalangite', 'war_chariot']),
   },
   cretan_archer: { signature: sig('cretan_archer', 'longRange', ['amazon_rider', 'scorpion']) },
   // Aimed Shot: a 70% windup and the sight line, with the class kit. Its card text promises "about 2 s" of aim
@@ -160,7 +176,8 @@ const bronze: Record<CardId, UnitPatch> = {
     signature: sig('aulos_piper', 'warCry', ['amazon_rider', 'cretan_archer']),
   },
   tragic_chorus: { signature: sig('tragic_chorus', 'dread', ['amazon_rider', 'cretan_archer', 'scorpion']) },
-  wooden_horse: { signature: sig('wooden_horse', 'siege', ['phalangite', 'belly_bowman', 'hoplite']) },
+  // Renamed: the War Elephant, a heavy blocker, for the Hoplite, which loses at equal gold
+  wooden_horse: { signature: sig('wooden_horse', 'siege', ['phalangite', 'belly_bowman', 'war_elephant']) },
   amazon_rider: { signature: sig('amazon_rider', 'leap', ['minotaur', 'war_elephant', 'hoplite']) },
   // Frenzy kept; its first-hit charge goes (the War Chariot owns Momentum in Bronze)
   minotaur: {
@@ -193,14 +210,16 @@ const medieval: Record<CardId, UnitPatch> = {
     abilities: [{ kind: 'timeStop', everyMs: 15000, radius: 110, freezeMs: 1000, legendaryFreezeMs: 500, frozen: false }], descKey: text('ursa_paladin'),
     signature: sig('ursa_paladin', 'daze', ['pikeman', 'warhammer_sergeant', 'kennel_master']),
   },
-  squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'mangonel_cart', 'lindworm']) },
+  // Renamed: the Ursa Paladin's roar and cleave for the Mangonel, which cannot hit them inside 150 lu
+  squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'ursa_paladin', 'lindworm']) },
   // Shatter; its cleave goes
   flailman: {
     attackPatches: { 0: { cleave: undefined, shatter: true } }, descKey: text('flailman'),
     signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),
   },
-  // Raider with Plunder 3; third to hold back (HOLD-BACK above)
-  brigand: raider('brigand', ['footman', 'longbowman'], 3),
+  // Raider with Plunder 3; third to hold back (HOLD-BACK above). Stopped by melee: the Squires for the Longbowman's
+  // slow
+  brigand: raider('brigand', ['footman', 'squire_pair'], 3),
   // Aimed Shot "Cranked Bolt": a 70% windup of its 2.5 s (a 1.75 s aim) and the sight line; ×1.25 against armored stays
   crossbowman: {
     attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),
