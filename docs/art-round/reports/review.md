@@ -2588,7 +2588,7 @@ diffs `metrics/fit-<vp>.txt`; flagged regions `boards/crops/`. 0 page errors, 0 
 
 | | 844 x 390 | 844 x 340 | 1280 x 720 |
 |---|---|---|---|
-| Text elements measured (after) | 4,271 (live) / about as many | 4,009 / | 5,538 / |
+| Text elements measured, live / after | 4,271 / 4,162 | 4,009 / 4,032 | 5,538 / 5,620 |
 | New wraps (more lines than live) | **0** | **0** | **0** |
 | Fewer lines than live | 39 | 31 | 99 |
 | Newly condensed (HUD fit) | 0 | 0 | 0 |
@@ -2612,6 +2612,26 @@ diffs `metrics/fit-<vp>.txt`; flagged regions `boards/crops/`. 0 page errors, 0 
   the War Path plates are slate now; titles, buttons, numbers and banners in the display face read chunky and warm,
   in the A11 family; labels and long text in the text face read cleanly at 11-12 px; the stat tiles and skin tiles
   lost wraps they had ("Wins, losses, draws" 3 -> 2 lines, "Reach Arena 5" 2 -> 1).
+
+#### The violet that is left: meaning or leftover
+
+`bin/violet.py` (every colour literal in `src` and `index.html` by hue, `metrics/violet-live.txt`, `violet-after.txt`):
+636 violet-indigo literals in 102 files on live, 479 in 91 on ec1f521. Most of the rest are `var(--token, #fallback)`
+fallbacks that never draw (the tokens are slate now), near-black inks (`#1b1330`, which read as black) and the art of
+violet things (the Cosmic age's skies and props, the Dust gem, the nebula and starfield avatar backdrops). What a
+player sees, screen by screen (`boards/crops/p_violet_uses.png` and the pairs):
+
+| Use | Where | Reads as | Verdict |
+|---|---|---|---|
+| Epic (`#B066D9`, text `#D08CE0`) | rarity frames, gems, the Epic skin and scene tiles, "EPIC" | meaning: the genre's purple rarity, now our own amethyst | keep |
+| The Cosmic age | its skies, Basalt Moon, the age icon's planet, region art | meaning: the age's own colour | keep |
+| Dust | the Dust gem (a violet star crystal) and its collect trail | meaning: a currency's identity colour, always with its gem | keep |
+| The Aeon tier (`#5D3DFF`) | the Aeon drum, its shelf glow, the "Two new capsule tiers" notice's corner glow | meaning on the drum; on the notice it is a tint on a panel. Its electric indigo is 2.4-2.8:1 on slate | keep on the capsule; give its rim a lighter tone (3:1); the notice's glow could go |
+| Friend mode | the Friend Duel plate's glyph tile, the switcher's "Vs a friend" tag, the room code box (`#2a2440` panel, violet ring) | a leftover: friendship has no reason to be violet here, and the room box is the last violet panel on a meta screen | **to slate** (or the Player chip's green if it needs a colour) |
+| The Profile icon's torso (`#8b5cf6`, Tailwind's violet-500) | Progress's "Record" row | a leftover, and the exact framework default | **to team blue or slate** |
+| The Wardrobe Crate's seal (`#9b5cf6`) | the crate icon (Capsules, Odds, Trophy Road) | the old Epic violet; the crate is not Epic | **to Epic's amethyst or gold** |
+| The foil count pill (`.ui-pill--violet`) | the Card Album's "5 foils" | Epic's text colour on a thing that is not Epic | **to gold or slate** |
+| The Power class (`--cls-power: #b16cf0`) | the class name under every power card (`CardTile`'s class colour) | a class colour 7 hue degrees from Epic's amethyst (271° and 279°): an Epic power card carries two purples that mean different things | a nit: shift Power's hue away from Epic |
 
 ### 2. World wave D's gate (Future and Cosmic)
 
