@@ -1,8 +1,8 @@
 /**
- * The drop matrices' duel (DESIGN A18.17.14, G2's readings: the lead's decision of 2026-12-21 on CONTENT's question
- * 9; CONTENT job 3): `tools/counterDuel.ts` counts a summoner's summons with its side from their spawn, and a duel
- * ends only when a side's cards and their summons are all down. A pair that summons nothing duels exactly as the
- * sim's plain harness, which the live matrix keeps until the switch-on.
+ * The drop matrices' duel (DESIGN A18.17.14, G2's readings: the lead's decisions of 2026-12-21 on CONTENT's question
+ * 9 and on riders; CONTENT jobs 3 and 4): `tools/counterDuel.ts` counts a summoner's summons and a carrier's riders
+ * with their side from their spawn, and a duel ends only when a side's cards and what they spawned are all down. A
+ * pair that spawns nothing duels exactly as the sim's plain harness, which the live matrix keeps until the switch-on.
  */
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, CompiledContent } from '@/contracts';
@@ -32,20 +32,21 @@ function riders(id: string): Extract<AbilityDef, { kind: 'riders' }> {
 }
 
 describe('the drop matrices\' duel (tools/counterDuel.ts)', () => {
-  it('duels a pair that summons nothing exactly as the sim\'s plain harness, riders included', () => {
-    const cases: [CompiledContent, string, string][] = [
-      [c1, 'bonker', 'tuskback'],
-      [c1, 'hoplite', 'belly_bowman'],
-      [c1, 'legion', 'longbowman'],
-      [c1, 'wooden_horse', 'phalangite'],
-      [c1, 'mammoth_matriarch', 'spear_hunter'],
-      [content, 'bonker', 'tuskback'],
-      [content, 'mammoth_matriarch', 'pikeman'],
+  it('duels a pair that spawns nothing exactly as the sim\'s plain harness (and a carrier, with riders left out)', () => {
+    const cases: [CompiledContent, string, string, boolean][] = [
+      [c1, 'bonker', 'tuskback', true],
+      [c1, 'hoplite', 'belly_bowman', true],
+      [c1, 'legion', 'longbowman', true],
+      [content, 'bonker', 'tuskback', true],
+      // Job 3's duel, riders left out: a carrier's riders are spawned only when it falls
+      [c1, 'wooden_horse', 'phalangite', false],
+      [c1, 'mammoth_matriarch', 'spear_hunter', false],
+      [content, 'mammoth_matriarch', 'pikeman', false],
     ];
-    for (const [c, a, b] of cases) {
+    for (const [c, a, b, ridersToo] of cases) {
       const [na, nb] = counts(c, a, b);
       for (const [x, y, nx, ny] of [[a, b, na, nb], [b, a, nb, na]] as const) {
-        const s = runSummonDuel(c, x, y, nx, ny);
+        const s = runSummonDuel(c, x, y, nx, ny, { riders: ridersToo });
         expect({ hpLeftBp: s.hpLeftBp, ticks: s.ticks }, `${x} vs ${y}`).toEqual(runDuel(c, x, y, nx, ny));
         expect(s.spawned, `${x} vs ${y}`).toEqual([0, 0]);
       }
@@ -77,15 +78,22 @@ describe('the drop matrices\' duel (tools/counterDuel.ts)', () => {
     expect(s.hpLeftBp[0]).toBeGreaterThan(0);
   });
 
-  it('leaves riders out unless asked: they jump off a carrier, no summoner calls them', () => {
-    const [na, nb] = counts(c1, 'wooden_horse', 'phalangite');
-    const plain = runDuel(c1, 'wooden_horse', 'phalangite', na, nb);
-    const s = runSummonDuel(c1, 'wooden_horse', 'phalangite', na, nb, { riders: true });
-    const r = riders('wooden_horse');
-    expect(s.spawned).toEqual([na * r.count, 0]);
-    expect(s.fieldedHp[0]).toBe(na * hpL1('wooden_horse') + na * r.count * hpL1(r.onDeathSpawn));
-    expect(s.ownDownTick[0]).toBe(plain.ticks);
-    expect(s.ticks).toBeGreaterThan(plain.ticks);
+  it('counts the riders that jump off a fallen carrier from their spawn, as summons (the lead\'s decision, job 4)', () => {
+    for (const [carrier, foe] of [['wooden_horse', 'phalangite'], ['siege_belfry', 'pikeman']] as const) {
+      const [na, nb] = counts(c1, carrier, foe);
+      const plain = runDuel(c1, carrier, foe, na, nb);
+      const s = runSummonDuel(c1, carrier, foe, na, nb);
+      const r = riders(carrier);
+      // The braced Anti-heavies break every carrier: the plain duel ends there, the riders that jump out fight on
+      expect(plain.hpLeftBp[0], carrier).toBe(0);
+      expect(s.spawned, carrier).toEqual([na * r.count, 0]);
+      expect(s.fieldedHp[0], carrier).toBe(na * hpL1(carrier) + na * r.count * hpL1(r.onDeathSpawn));
+      expect(s.ownDownTick[0], carrier).toBe(plain.ticks);
+      expect(s.ticks, carrier).toBeGreaterThan(plain.ticks);
+      // Left out (job 3's duel), the riders change nothing
+      const without = runSummonDuel(c1, carrier, foe, na, nb, { riders: false });
+      expect({ hpLeftBp: without.hpLeftBp, ticks: without.ticks }, carrier).toEqual(plain);
+    }
   });
 
   it('gives a unit gone within its spawn tick the HP the sim spawns it with', () => {
@@ -110,9 +118,13 @@ describe('the drop matrices\' duel (tools/counterDuel.ts)', () => {
 
   it('counts summons in the drop matrices only: the live matrix keeps the plain duel until the switch-on', () => {
     expect(SUMMONS_COUNT_FROM_DROP).toBe(1);
-    // tools/counters.ts builds drop n's matrix with counterDuelFor(content, n)
-    const [na, nb] = counts(c1, 'kennel_master', 'greatsword_knight');
-    expect(counterDuelFor(c1, 1)('kennel_master', 'greatsword_knight', na, nb)).toEqual(runSummonDuel(c1, 'kennel_master', 'greatsword_knight', na, nb));
+    // tools/counters.ts builds drop n's matrix with counterDuelFor(content, n): summons and riders from drop 1 on
+    for (const [a, b] of [['kennel_master', 'greatsword_knight'], ['wooden_horse', 'phalangite']] as const) {
+      const [na, nb] = counts(c1, a, b);
+      const duel = counterDuelFor(c1, 1)(a, b, na, nb);
+      expect(duel, `${a} vs ${b}`).toEqual(runSummonDuel(c1, a, b, na, nb));
+      expect(duel.hpLeftBp, `${a} vs ${b}`).not.toEqual(runDuel(c1, a, b, na, nb).hpLeftBp);
+    }
     const [la, lb] = counts(content, 'kennel_master', 'greatsword_knight');
     expect(counterDuelFor(content, 0)('kennel_master', 'greatsword_knight', la, lb)).toEqual(runDuel(content, 'kennel_master', 'greatsword_knight', la, lb));
     // A live summoner pair still reads as the plain harness wrote it

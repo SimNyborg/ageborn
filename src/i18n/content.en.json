@@ -194,7 +194,7 @@
       "name": "Wooden Horse",
       "desc": "Siege: rolls past troops to ram the enemy base for heavy damage. Two spearmen poke from its hatches; when it breaks, two Hoplites jump out.",
       "strong": "Bases and forts.",
-      "weak": "Phalangite and Belly Bowman (triple damage), and a heavy blocker such as the War Elephant."
+      "weak": "The Bronze Colossus: its stomps crush the horse and the Hoplites that jump out."
     },
     "amazon_rider": {
       "name": "Amazon Rider",
@@ -290,7 +290,7 @@
       "desc": "Summoner: unleashes a War Hound every 9 s at no gold cost, two at a time. Hounds use no population, pay no bounty and always march. Stays behind the front line.",
       "sig": { "desc": "Unleashes a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters and hunt in packs." },
       "strong": "Back lines and single big hitters: its hounds leap at shooters.",
-      "weak": "The Greatsword Knight's sweep, and the Mangonel and Yeoman Archer (they reach the back)."
+      "weak": "The Yeoman Archer: its arrows reach it at the back, then pick off the hounds."
     },
     "mangonel_cart": {
       "name": "Mangonel",
@@ -303,7 +303,7 @@
       "name": "Siege Belfry",
       "desc": "Armored siege tower: its drawbridge slams the enemy while two archers shoot from the top at ground and air. When it breaks, two Footmen jump out.",
       "strong": "Escorting the Battering Ram.",
-      "weak": "Pikeman and Warhammer Sergeant: triple damage."
+      "weak": "The Kennel Master's hounds: they keep coming at the tower and the Footmen that jump out."
     },
     "alchemist": {
       "name": "Alchemist",
@@ -439,7 +439,7 @@
     "phalangite": {
       "name": "Phalangite",
       "desc": "Anti-heavy with a very long pike: strikes from the second rank, deals triple damage to armored and mech targets and goes for them first. Brace: immune to knockback and charge bonuses.",
-      "strong": "Heavies, chariots and the Wooden Horse: braced, it strikes for triple.",
+      "strong": "Heavies and chariots: braced, it strikes for triple.",
       "weak": "Light troops: the Hoplite, Shield Bearer and Rhodian Slingers."
     },
     "standard_bearer": {
@@ -489,7 +489,7 @@
     "pikeman": {
       "name": "Pikeman",
       "desc": "Anti-heavy with reach. Brace: immune to knockback and charge bonuses. Deals triple damage to armored and mech targets.",
-      "strong": "Knights, the Battering Ram and the Siege Belfry: braced, it strikes for triple.",
+      "strong": "Knights and the Battering Ram: braced, it strikes for triple.",
       "weak": "Light troops: the Footman, Squires and Flailman."
     },
     "friar": {

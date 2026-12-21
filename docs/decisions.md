@@ -3246,3 +3246,15 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   the Bronze Colossus (72; the Phalangite 46), so the Colossus names it alone and needs a second answer; the Kennel
   Master's named counters stay below 60 with the summon fix (Greatsword Knight 8 → 30, Mangonel 27 → 21), so they are
   renamed or the card goes to tuning like the others.
+
+## Signatures drop 1 (CONTENT): job 4, riders count with their carrier (2026-12-21)
+
+- **The drop matrices' duel counts riders** (the lead's decision, e403743): the riders that jump off a fallen carrier
+  count with their side from their spawn, as a summoner's summons do (`tools/counterDuel.ts`; `riders: false` keeps
+  job 3's duel for comparison). From drop 1 on only; the live matrix keeps the plain duel until the switch-on.
+- **Three cards name one answer each, and go to tuning as G3 findings.** With its riders counted only the Bronze
+  Colossus beats the Wooden Horse (85: the Phalangite, Belly Bowman and War Elephant break the horse and lose to the
+  Hoplites that jump out, 38-50); only the Kennel Master's hounds beat the Siege Belfry (61: the Pikeman and Warhammer
+  Sergeant lose to the Footmen, 42); with its hounds counted only the Yeoman Archer beats the Kennel Master (98: the
+  Greatsword Knight 30 and the Mangonel 21 lose). Each names that one card; the losing names are dropped, as the
+  lead's G2 reading asks, and their "Strong:" lines no longer claim the carriers (Phalangite, Pikeman).

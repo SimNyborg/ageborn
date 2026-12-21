@@ -176,8 +176,10 @@ const bronze: Record<CardId, UnitPatch> = {
     signature: sig('aulos_piper', 'warCry', ['amazon_rider', 'cretan_archer']),
   },
   tragic_chorus: { signature: sig('tragic_chorus', 'dread', ['amazon_rider', 'cretan_archer', 'scorpion']) },
-  // Renamed: the War Elephant, a heavy blocker, for the Hoplite, which loses at equal gold
-  wooden_horse: { signature: sig('wooden_horse', 'siege', ['phalangite', 'belly_bowman', 'war_elephant']) },
+  // With its riders counted (the lead's decision of 2026-12-21) only the Bronze Colossus beats it at equal gold: the
+  // Anti-heavies and the War Elephant break the horse and lose to the Hoplites that jump off. One answer, a G3 finding
+  // for tuning
+  wooden_horse: { signature: sig('wooden_horse', 'siege', ['bronze_colossus']) },
   amazon_rider: { signature: sig('amazon_rider', 'leap', ['minotaur', 'war_elephant', 'hoplite']) },
   // Frenzy kept; its first-hit charge goes (the War Chariot owns Momentum in Bronze)
   minotaur: {
@@ -230,15 +232,18 @@ const medieval: Record<CardId, UnitPatch> = {
   warhammer_sergeant: { signature: sig('warhammer_sergeant', 'sunder', ['footman', 'squire_pair', 'flailman']) },
   // War Cry "Fanfare": today's periodic shields, now shown as a War Cry
   herald: { signature: sig('herald', 'warCry', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
-  // Summon kept; its War Hounds now leap the front and hunt in packs
-  kennel_master: { descKey: text('kennel_master'), signature: sig('kennel_master', 'summon', ['greatsword_knight', 'mangonel_cart', 'yeoman_archer']) },
+  // Summon kept; its War Hounds now leap the front and hunt in packs. With its hounds counted (the lead's decision of
+  // 2026-12-21) only the Yeoman Archer beats it: the Greatsword Knight and the Mangonel lose. One answer, a G3 finding
+  kennel_master: { descKey: text('kennel_master'), signature: sig('kennel_master', 'summon', ['yeoman_archer']) },
   // Siege range: range 580, minimum 150, one stone every 5 s (the design's 5-6 s; see the Scorpion), today's damage
   // and splash 50 (the design's 50-60), a quarter of its damage to bases (82 / 4, rounded down)
   mangonel_cart: {
     attackPatches: { 0: { range: 580, minRange: 150, intervalMs: 5000, vsBaseDamage: 20 } }, descKey: text('mangonel_cart'),
     signature: sig('mangonel_cart', 'siegeRange', ['yeoman_archer', 'kennel_master']),
   },
-  siege_belfry: { signature: sig('siege_belfry', 'riders', ['pikeman', 'warhammer_sergeant']) },
+  // With its riders counted only the Kennel Master's hounds beat it: the Anti-heavies break the tower and lose to the
+  // Footmen that jump off. One answer, a G3 finding for tuning
+  siege_belfry: { signature: sig('siege_belfry', 'riders', ['kennel_master']) },
   alchemist: { signature: sig('alchemist', 'callIn', ['yeoman_archer', 'kennel_master']) },
   // Drop 1 keeps its breath (Burn comes with drop 2)
   lindworm: { signature: sig('lindworm', 'cone', ['pikeman', 'warhammer_sergeant', 'crossbowman']) },
