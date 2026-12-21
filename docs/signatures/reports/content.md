@@ -356,6 +356,11 @@ Since job 2 (task 3) the drops are an entry of their own, `@/content/drops`; `@/
   `age.bronze.sig.flavour`); `signatureStringKeys(content, drop)`.
 - The overlay mechanics with an explicit list (`raw/signatures/index.ts`): `applyOverlays(raw, meta, drop, overlays)`,
   `overlaysUpTo(drop, overlays)`, `patchUnit`, `LIVE_OVERLAYS`.
+- **The drop matrices' duel** (job 3, `tools/counterDuel.ts`): `runSummonDuel(content, a, b, na, nb, { riders? })`
+  counts a summoner's summons with their side from their spawn (`unitSpawned` with a `summoner`; riders only with
+  `riders: true`) and returns the HP fielded, the summons per side and the tick each side's own cards fell;
+  `counterDuelFor(content, drop)` is the duel `tools/counters.ts` uses; `hpAtSpawn` and `duelSim` are its helpers.
+  GATES' scenarios can count summons the same way.
 - Keys (`@/content`): `kwNameKey(family)`, `kwRuleKey(family)`, `formationNameKey(kind)`, `formationRuleKey(kind)`,
   `FORMATIONS_OF_ROLE`, `formationsIn(content)` (the formations a content switches on: drop 1 has `testudo`,
   `shieldWall`, `phalanx`, `wedge`, `pack`) and `formationsOfRole(content, role)` (for the "Forms: ..." chip).
