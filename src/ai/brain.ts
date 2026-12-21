@@ -150,6 +150,8 @@ export interface DecisionTrace {
   foeGold: number;
   /** Attack-clock multiplier on train scores, bp. */
   clockBp: number;
+  /** SIG-AI job 2 (`balls.ts`): the enemy's long-range ball as this decision read it, held or set (null: none). */
+  ball: 'held' | 'set' | null;
 }
 
 export interface BrainConfig {
@@ -930,6 +932,7 @@ export class Brain {
       turretPressureBp: turretPressure,
       foeGold,
       clockBp,
+      ball: lrSet ? 'set' : lrHeld ? 'held' : null,
     };
 
     // Opening build (A7.2): planned, so no mistakes; urgent defence or a Last Stand ends it early.
