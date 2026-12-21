@@ -345,8 +345,8 @@ export function gatesSections(r: Report<GatesData>): string[] {
     '## The gate table',
     '',
     markdownTable(
-      ['Gate', 'Row', 'Target', 'Value', 'Verdict', 'Content', 'Date', 'Source'],
-      d.rows.map((x) => [x.gate, x.row, x.target, x.value, x.verdict.toUpperCase(), x.contentHash, x.date.slice(0, 16).replace('T', ' '), x.source]),
+      ['Gate', 'Row', 'Target', 'Value', 'Verdict', 'Content', 'Date', 'Source', 'Note'],
+      d.rows.map((x) => [x.gate, x.row, x.target, x.value, x.verdict.toUpperCase(), x.contentHash, x.date.slice(0, 16).replace('T', ' '), x.source, x.note ?? '']),
     ),
     '',
     '## Cards the drop changed (G1)',
