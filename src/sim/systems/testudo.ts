@@ -137,6 +137,8 @@ export function testudoSystem(ctx: Ctx): void {
     const t = r.sig?.testudo;
     if (t) legs.push({ u, r, t, ts, p: pOf(u.x, u.side), stunned: isStunnedNow(u), aimed: false });
   }
+  // No legionary, and no shell left from the last pass (most ticks of most matches): nothing to step, no event.
+  if (legs.length === 0 && (ctx.shells === undefined || ctx.shells.size === 0)) return;
   if (legs.length > 0) markAimed(ctx, legs);
   const groups = linkGroups(legs);
   const tick = ctx.tick;

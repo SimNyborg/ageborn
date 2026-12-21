@@ -41,16 +41,8 @@ export function spawnUnit(
   const innateMax = r.innate ? scaleCenti(r.innate.amount, lvl) : 0;
   const momentum = r.sig?.momentum ?? null;
   const attacks: AttackRt[] = r.attacks.map((a, i) => {
-    const st: AttackRt = {
-      targetId: NO_TARGET,
-      impactTick: 0,
-      nextAttackTick: 0,
-      lastAttackTick: NEVER,
-      retargetTick: 0,
-      firstHit: false,
-      bite: false,
-    };
-    // Signatures (A18.17.3): the per-attack state exists only where a rule uses it (hashed only then).
+    const st = attackRt();
+    // Signatures (A18.17.3): the per-attack state is set only where a rule uses it (hashed only then).
     if (momentum && i === 0) st.chargeSwing = false;
     if (a.shove) {
       st.swings = 0;
@@ -116,12 +108,18 @@ export function spawnUnit(
     coverBehind: 0,
     coverBp: 0,
     coverStops: 0,
+    // Set only on the units a rule is for (a fort, Momentum, the Square, the testudo), hashed only then.
+    fort: undefined,
+    runUp: undefined,
+    stall: undefined,
+    squareUntil: undefined,
+    testudo: undefined,
   };
   if (momentum) {
     u.runUp = 0;
     u.stall = 0;
   }
-  // The Legion's testudo (A18.17.6): open at spawn; the state exists (and is hashed) on legionaries only.
+  // The Legion's testudo (A18.17.6): open at spawn; the state is set (and hashed) on legionaries only.
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
@@ -159,7 +157,7 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
     shield: 0,
     innateShield: 0,
     mode: 'hold',
-    attacks: r.attacks.map(() => ({ targetId: NO_TARGET, impactTick: 0, nextAttackTick: 0, lastAttackTick: NEVER, retargetTick: 0, firstHit: false, bite: false })),
+    attacks: r.attacks.map(() => attackRt()),
     statuses: [],
     air: false,
     summoned: false,
@@ -215,12 +213,37 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
       lastEnemyHitTick: NEVER,
       lastEnemyHitBy: NO_TARGET,
     },
+    runUp: undefined,
+    stall: undefined,
+    squareUntil: undefined,
+    testudo: undefined,
   };
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
   ctx.s.sides[side].pop += r.pop;
   emit(ctx, { e: 'unitSpawned', id: u.id, side, card, x: u.x, summoned: false, level: u.level });
   return u;
+}
+
+/**
+ * A fresh attack state. Every unit and fort carries every optional field of its state, left undefined until a rule
+ * sets it (and hashed only then), so all units share one object shape and all attack states another: optional
+ * fields added later would give the engine several shapes to check on every read of every system (gate G9).
+ */
+function attackRt(): AttackRt {
+  return {
+    targetId: NO_TARGET,
+    impactTick: 0,
+    nextAttackTick: 0,
+    lastAttackTick: NEVER,
+    retargetTick: 0,
+    firstHit: false,
+    bite: false,
+    chargeSwing: undefined,
+    wedgeSwing: undefined,
+    swings: undefined,
+    shoveSwing: undefined,
+  };
 }
 
 /** The flat cut per hit taken, centi: the larger of the research Mail and the card's Hardened at its level (A18.17.3). */

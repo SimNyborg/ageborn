@@ -5,6 +5,20 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job 1: `docs/sig
 
 ## Status (kept current; newest first)
 
+- 2026-12-15 ~20:30 UTC: **M4 done** (625892b) on the merged tree (sig b4fce45 = `main-ipy06f` 98481c4, which holds
+  M2, SIM-B's M3 and the other tracks' work). Golden `18-signatures-1.json` plays every drop-1 kind and every
+  formation on `tests/fixtures/signatures1.ts` (the Firing Line and the Square on), and `golden.test.ts` counts them:
+  formed firingLine, pack, phalanx, shieldWall, square, testudo, wedge; glanced cover, kneel, shieldWall, testudo;
+  Momentum, Shove, Hardened, Shatter, Aimed Shot, Raider, Plunder, War Cry, siege range, a squad of four and all four
+  testudo phases. Goldens 01-17 byte-identical; `SIM_VERSION` 10.0.0. **G9 fix** (310a7fa, identical results): the
+  formation pass reads its file from the spatial index (built one line earlier in step 6) and allocates nothing in
+  the usual case; units and attack states carry every optional field (one object shape each). On GATES' bench
+  battles (replays recorded once on a preview, best of 9 through `quiet.sh`) the drop replay went from 559-572 to
+  512-514 ms (-9%) and the formation pass from about 72 to 48 ms per replay; live unchanged. The drop's battle is
+  bigger (+15.5% unit-ticks, +32.8% pairwise movement work), so the raw ratio stays far above +15%; GATES now
+  reports time per unit-tick too. DESIGN passes: SIM-B's choices in A18.17.6 (877b9e7), SIG-AI's in A18.17.11
+  (46cbd62). The shove decision: a shove spoils a braced target's windup (89e0301). Next: more G9 (the testudo
+  pass when no legionary stands, the formation pass's file passes), then the gate's reading.
 - 2026-12-15 ~11:00 UTC: **M4 in progress, waiting for M3's merge.** WIP backup f031bca: `tests/fixtures/signatures1.ts`
   (every drop-1 kind on a Stone card, every formation on), `fixtureSig1` in `helpers.ts`, golden 18's player
   `src/sim/test/sigPlayer.ts` (a build order over seven slots; Hold to gather 6, then Charge, regroup at 2). The
@@ -91,8 +105,9 @@ drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
 | 4 | M2: the formation bonuses (Wedge; Phalanx and Pack tested) | done | 4eda7ad, 8e99f64 |
 | 5 | M2: the Firing Line and the Square (built, off in drop 1) | done | 521c32d |
 | 6 | The lead's open decisions: the Belly Bowman's aim (2.8 s at 93, "about 2 s" kept); CONTENT's questions 2-4 | done | ec2a87c, the next docs commit |
-| 7 | Contract requests from SIM-B, AI, GATES, UI | none so far | |
-| 8 | M4: `tests/fixtures/signatures1.ts` and golden 18 | fixture and player in (WIP f031bca); the golden waits for M3 | f031bca |
+| 7 | Contract requests from SIM-B, AI, GATES, UI | none; their choices folded into DESIGN (A18.17.6, A18.17.11) | 877b9e7, 46cbd62 |
+| 8 | M4: `tests/fixtures/signatures1.ts` and golden 18 | done | f031bca, 625892b |
+| 9 | GATES' findings: the Belly Bowman and the shove; G9's cost | the shove spoils (decision); the formation pass and object shapes (identical results) | 89e0301, 310a7fa |
 
 ## Notes for the tracks
 
@@ -117,6 +132,14 @@ drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
 - Job 1: `tsc` (both projects) green; `eslint src/contracts src/render/eventMapper.ts` green. `vitest run src/contracts
   src/sim/test/golden.test.ts src/save/test/schema.test.ts src/render/test/eventMapper.test.ts`: 4 files, 125 tests
   passed; the 17 goldens keep their hashes (`SIM_VERSION` stays 10.0.0).
+- Job 2, M4 (`S/sig/logs/check-m4.log`, through `heavy.sh`, on b4fce45 with the golden wiring): golden 18 recorded,
+  byte-identical to its recording on the pre-fix preview; goldens 01-17 unchanged; `tsc` (both projects) and `eslint
+  src/sim src/contracts tests/fixtures` green; vitest sim, ai, contracts, content, `tools/test` and the layers and
+  determinism tests: 115 files, 1,825 tests passed.
+- Job 2, G9 (`S/sig/perf/`, logs `logs-*.log`): GATES' bench battles recorded once on a sig + sig-simb + sig-gates
+  preview and saved; three trees replayed them (baseline, the formation pass alone, both changes) with identical end
+  hashes; timings best of 9 through `quiet.sh`; the formation pass timed by running it 9 times a tick (results
+  unchanged); on the preview with the fix, goldens 01-18 and the sim suite (45 files, 462 tests) green.
 - Job 2, M2 (all through `S/bin/heavy.sh SIG`; logs in `S/sig/logs/`): the sim suite at a63c58b (`m2-a63c58b.log`)
   and at 4eda7ad and the working tree (`check-m2b.log`): every file green but `perf.test.ts`, which failed on the
   loaded machine (best 1.66-2.95 s against its 1.5 s bound, load 14-18 on 4 cores) and is re-run under `quiet.sh`;
