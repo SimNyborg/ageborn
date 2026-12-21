@@ -3187,3 +3187,12 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   sizes are reported, and the 850 ms budget still holds. With the sim fixes (310a7fa, 390f225: a cheaper formation
   pass, one object shape for units and attack states, no testudo work without legionaries) the drop replay fell
   about 10% and reads about +14% per unit-tick on my preview's best times (GATES' isolated bench decides).
+
+## Queue item 55, job 3: lines tall enough for the text face (Track POLISH; 2026-12-21)
+
+- **The text face needs a line of about 1.25 where its box clips.** Signika's glyph box (ascent plus descent) is
+  1.23 em, taller than the system faces the screens were tuned on, so a `line-height: 1` box with `overflow: hidden`
+  overflows by about 2 px at 16 px and cuts descenders. CI's ui-budget check caught it on the Home header's profile
+  name at 1280 x 720 (`.wp-profile__name`, 23 tests); the name now has a line of 1.25, the type keeps its size and the
+  44 px pill (so the header) its height. The whole ui-budget spec (every page, 844 x 390, 844 x 340, 800 x 360 and
+  1280 x 720) found no other clip. New overflow-hidden labels in the text face should not use a line of 1.
