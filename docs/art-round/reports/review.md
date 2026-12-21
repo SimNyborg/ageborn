@@ -133,6 +133,22 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Lessons: run each capture as its own `capture.sh` call behind a 1 s poll for free locks (`chain8.sh`), since
     others' quiet batches come back to back; and repeat a frame pair's live run before calling a difference real (the
     probe page's ambient phases follow the load order).
+- **Job 7** (brief `docs/art-round/review-7.md`: item 55's look (POLISH), world wave D's gate, the HD release, the small
+  live changes and the live game under the signatures round, then FACES' Medieval pilot when the orchestrator sends it)
+  started 2026-12-21 10:30 UTC by a new REVIEW agent. Branch `review` = `main-ipy06f` ec1f521 (fast-forward). Live
+  reference = `main` b6f4d52: `S/wt-review-before` moved from fa94bbf to b6f4d52 (detached), with the after tree's probe
+  page, so both trees capture with the same page.
+  - Scratch `S/review/j7/`: `bin/` (`build.sh TREE NAME` and `serve.sh start NAME:PORT`/`stop NAME`, job 6's for
+    `j7/dist-*`; `scr7.mjs` every screen of the dev gallery with the text-fit facts of every visible text element,
+    `fitdiff.py` their live/after diff, `scrboard.py` the pairs; `flow7.mjs` the splash, a battle's numbers and evolve
+    banner, the capsule show, the Result over the battle, the rotate screen; `boot7.mjs` and `run-boot.sh` first paint;
+    `violet.py` the colour literals by hue; `gen_scen_d.py` -> `scen-d.json` (wave D) and `gen_scen_j7.py` ->
+    `scen-j7.json` (item 4), both for `run-capd.sh` (rcap6.mjs on the probe page; tags `before`, `after1x` with
+    `worldhd=0`, `afterhd` with `worldhd=1`)), `runs/`, `frames/`, `boards/`, `metrics/`, `logs/`.
+  - The probe page (uncommitted, both trees) takes `worldhd=0` now: the provider's `worldHd: false`, so the after tree,
+    where the HD tier is released, can be captured at 1x beside live.
+  - Builds: `dist-live` (b6f4d52) and `dist-after` (ec1f521), art and audio linked to each tree.
+  - Cleaned at the start: job 6's `hdframes` (319 MB, boarded in `j6/boards/hd`).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -2504,3 +2520,12 @@ unit sheets give way, Android's `deviceMemory`); WebKit itself (Track HD ran Saf
 under frame-time measurement; an evolve's HD assembly frame by frame (the onboarding run shows the next age's base and
 turret asked for at the evolve; the unit tests cover the rest); long wars' drop-back beyond the memory spec's wars (HD
 held 3-4 sheets, 22-27 MB, at their ends).
+
+## Job 7: item 55's look, world wave D's gate, the HD release, the live game under the signatures round, FACES' pilot
+
+Brief: `docs/art-round/review-7.md`. Under review: `main-ipy06f` ec1f521, against live `main` b6f4d52 (released
+2026-12-15). Scratch `S/review/j7/`. This section grows with each item.
+
+### 1. Item 55's look: fonts, palette, splash (Track POLISH, jobs 1 and 2)
+
+(in progress)
