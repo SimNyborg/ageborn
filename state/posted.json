@@ -1111,6 +1111,16 @@
    "hook_type": "dilemma",
    "experiment": "annika-dilemma-fast-hook",
    "arm": "devlog"
+  },
+  {
+   "id": "17918300376580996",
+   "permalink": "https://www.instagram.com/stories/ageborn_game/4057128268926665966",
+   "timestamp": "2026-12-21T15:36:44+0000",
+   "name": "story-dv37",
+   "kind": "story",
+   "pillar": "devlog",
+   "hook": "dilemma batch 12-16",
+   "trial": false
   }
  ]
 }
