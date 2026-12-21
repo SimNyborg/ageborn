@@ -2528,4 +2528,27 @@ Brief: `docs/art-round/review-7.md`. Under review: `main-ipy06f` ec1f521, agains
 
 ### 1. Item 55's look: fonts, palette, splash (Track POLISH, jobs 1 and 2)
 
-(in progress)
+(in progress; the checks done so far, without a browser)
+
+- **The builds.** `dist-live` = b6f4d52 (built here). `dist-after` = ec1f521: copied from the orchestrator's verified
+  build of 5fcf9a6 (`S/orch/dist-round2`; `src`, `public` and `index.html` are identical between 5fcf9a6 and ec1f521,
+  and its entry files `index-R_SMTKzT.js` and `index-Dg3YWLLF.css` are the ones CI's check job built from ec1f521), art
+  and audio linked to the review tree, because a second build here would have waited behind four other tracks' quiet
+  batches.
+- **Bytes** (`bin/chunks.py`, `metrics/chunks.txt`): `index.html` 9,044 -> 20,793 B (2,453 -> 5,527 B gzip -9: the
+  splash's inline art and CSS); the initial JS and CSS (64 -> 67 files) +21.5 KB gzip (+1.45 %, most of it the
+  signatures round's code, not POLISH's); the faces the boot code fetches: display 10,248 B, text 400 23,404 B, text 700
+  22,952 B (56.6 KB; the 600 file, 23,464 B, when a semibold text first shows); the splash images 59.9 KB (the troops'
+  atlas 55,442 B at low priority, the road 4,532 B).
+- **Glyph coverage** (fontTools on the shipped WOFF2 files against every character of `src/i18n/*.en.json`, plus
+  æ ø å): complete but for two symbols. "→" (U+2192, `ui.card.levelStep`, "Lv 5 → 6") is not in the display face; its
+  one use is in `.ui-btn__sub`, which POLISH set in the text face, where it is. "⟳" (U+27F3, `hud.power.reload`,
+  "⟳ 40 s" in the power tip) is in neither face, so it draws from a fallback font, as it did before.
+- **Epic's contrast** (WCAG, recomputed): `#B066D9` 4.52 / 3.84 / 3.13 on surfaces 1-3, the text variant `#D08CE0`
+  6.69 / 5.68 / 4.63: POLISH's numbers hold. The Aeon tier's electric indigo `#5D3DFF` (kept, not POLISH's) is 2.81 /
+  2.39 / 1.95, under the 3:1 for edges and icons on every slate surface.
+- **CI on 98481c4** (the e2e failure the brief names; `logs/ci-98481c4-e2e.log`): 23 failures, all Chromium
+  `ui-budget.spec.ts` at 1280 x 720, all one element: Home's profile name (`.wp-profile__name`), 18 px of text in a 16 px
+  box, on every Home and lobby page; WebKit's ui-budget passed; 2 flaky (WebKit: the HUD budget at 844 x 390, and the
+  memory spec's Customize war, which crashed once and passed on retry). CI's check job on ec1f521: typecheck, lint,
+  401 test files (9,191 passed, 2 skipped), the build and the size gate all green.
