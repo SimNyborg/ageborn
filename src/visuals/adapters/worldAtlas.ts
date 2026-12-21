@@ -351,10 +351,18 @@ export function isWorldSource(source: string): boolean {
 export const WORLD_RETRY_MS = 5000;
 
 /**
+ * An HD sheet whose last hold went stays this long before it goes (ms; the world HD tier): a battle built again at once
+ * (a Restart, Play again) takes its bases' HD sheets back without a second load and upload inside its countdown
+ * (REVIEW job 6 item 3, nit 4). Past it the texture goes: a passed age's base, a sold turret, a drop to Lite.
+ */
+export const WORLD_HD_LINGER_MS = 6000;
+
+/**
  * A view's hold on the HD sheet of the world sheet it draws (the world HD tier, `../worldHd.ts`; `WorldAtlas.hdLink`).
  * The hold starts with the link: the HD sheet loads (after the screen's unit sheets) and is uploaded; `sheet()` hands it
- * over once it can be drawn. A view that leaves its sheet, goes Lite or goes lets go of it (`release`); the last hold to
- * go releases its texture, so the view's 1x sheet is what stays (the drop-back). Views take a hold only outside Lite.
+ * over once it can be drawn. A view that leaves its sheet, goes Lite or goes lets go of it (`release`); the texture goes
+ * {@link WORLD_HD_LINGER_MS} after the last hold, so the view's 1x sheet is what stays (the drop-back) and a battle
+ * built again at once takes it back without loading it twice. Views take a hold only outside Lite.
  */
 export interface WorldHdLink {
   /** The HD source this link holds. */
@@ -424,6 +432,10 @@ export class WorldAtlas {
   private readonly hdHolds = new Map<string, number>();
   private readonly hdStarting = new Set<string>();
   private readonly hdLanded = new Set<string>();
+  /** HD sheets whose last hold went, on their way out after `hdLingerMs` (a new hold takes one back). */
+  private readonly hdLinger = new Map<string, ReturnType<typeof setTimeout>>();
+  /** How long an HD sheet stays after its last hold ({@link WORLD_HD_LINGER_MS}; tests set 0: it goes at once). */
+  hdLingerMs = WORLD_HD_LINGER_MS;
   /**
    * Menu stages live now (the card showcase, the Customize diorama, the capsule show: the provider's `showcaseLease`,
    * `openStage`). They draw on WebGL contexts of their own (decisions "Safari and iPhone": world sheets keep their
@@ -599,7 +611,7 @@ export class WorldAtlas {
   release(drop: (source: string) => boolean): number {
     let n = 0;
     for (const [source, sheet] of [...this.sheets]) {
-      if (isBaseSkinSource(source) || (this.views.get(source) ?? 0) > 0 || (this.hdHolds.get(source) ?? 0) > 0 || !drop(source)) continue;
+      if (isBaseSkinSource(source) || (this.views.get(source) ?? 0) > 0 || (this.hdHolds.get(source) ?? 0) > 0 || this.hdLinger.has(source) || !drop(source)) continue;
       this.sheets.delete(source);
       this.failed.delete(source);
       n++;
@@ -671,6 +683,12 @@ export class WorldAtlas {
     const n = (this.hdHolds.get(hd) ?? 0) + 1;
     this.hdHolds.set(hd, n);
     if (n > 1) return;
+    // taken back while it lingered: it stays, no second load
+    const linger = this.hdLinger.get(hd);
+    if (linger !== undefined) {
+      clearTimeout(linger);
+      this.hdLinger.delete(hd);
+    }
     this.onHdChange?.();
     this.startHd(hd);
   }
@@ -707,9 +725,22 @@ export class WorldAtlas {
       return;
     }
     this.hdHolds.delete(hd);
-    // a load in flight disposes of it when it lands (`holdHd`)
-    this.disposeHd(hd);
     this.onHdChange?.();
+    // a load in flight disposes of it when it lands (`startHd`); a loaded one goes after the linger, unless held again
+    if (!this.sheets.has(hd) || this.hdLingerMs <= 0) {
+      this.disposeHd(hd);
+      return;
+    }
+    if (this.hdLinger.has(hd)) return;
+    this.hdLinger.set(
+      hd,
+      setTimeout(() => {
+        this.hdLinger.delete(hd);
+        if ((this.hdHolds.get(hd) ?? 0) > 0) return;
+        this.disposeHd(hd);
+        this.onHdChange?.();
+      }, this.hdLingerMs),
+    );
   }
 
   /** The HD sheet once it can be drawn: loaded, and uploaded where an uploader takes it (its CPU copy is gone then). */
@@ -749,6 +780,8 @@ export class WorldAtlas {
       bytes += worldHdBytes(hd.replace(/\.hd\.json$/, '.json'));
       if (this.drawableHd(hd)) ready++;
     }
+    // a lingering sheet is still in memory: it counts until it goes
+    for (const hd of this.hdLinger.keys()) bytes += worldHdBytes(hd.replace(/\.hd\.json$/, '.json'));
     return { held: this.hdHolds.size, bytes, ready, sources: [...this.hdHolds.keys()].sort() };
   }
 
