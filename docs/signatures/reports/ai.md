@@ -5,6 +5,10 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~10:20 UTC: resumed after the machine's reboot (paused since 2026-12-15 21:35, nothing lost). Added the
+  Generals' style check run before the pause (below). Waiting for `main-ipy06f` with SIG-CONTENT's job 2 (the
+  regenerated matrix 2e10a86 and `@/content/drops`, 1c7be73, which also moves the `contentFor` import of this track's
+  two test files); the full re-run on it is scripted (`S/sig-ai/mk_final.sh`, `S/sig-ai/verify_final.sh`).
 - 2026-12-15 ~21:00 UTC: **preview with SIG-CONTENT's regenerated matrix** (`sig-content` 2e10a86 on this tree: a
   no-ref merge-tree in `S/sig-ai/snap-cx`). Every drop-1 check passes with no AI change: fuzz 30: 0 rejected, 0 over
   the cap; the clone test green; tier ordering X beats I 99-1, VII beats III 88-12 (n = 100); `value.legion` 52%, 14
@@ -136,6 +140,27 @@ Matches that crashed: 0 of 240 in each run. "New matrix": the preview of 2026-12
 `counters.sig1.json` (the duels on M1-M3: raiders now score low against the shooters they run past, so the bot's
 counter picks against a raid are shooters). In the same preview, the scripted mono-Legion in the Bronze one-age window
 wins 62.5% with the signature AI and 57.5% without (n = 40 each; it was 67.5% and 62.5% on the old matrix).
+
+## The Generals' styles in play (scratch, 2026-12-15 21:35)
+
+Each General with its War Plan at tier VII against the Balanced brain at tier VII on the baseline plan, drop-1 Short
+War, L7, 10 matches each with mirrored seats (`S/sig-ai/styles.ts`); the share of the General's spawns (summons not
+counted) in each signature family, on the old drop-1 matrix (d8ba62e) and the regenerated one (2e10a86):
+
+| General | Style (A18.17.11) | Old matrix | New matrix |
+|---|---|---|---|
+| Kettle | raids and charges | raiders 51.6%, chargers 10.1% (won 10 of 10) | raiders 35.5%, chargers 8.3% (won 7) |
+| Moss | walls and shooters | Cover 68.0% (won 5) | Cover 64.8% (won 8) |
+| Ledger | Hardened heavies | Hardened 2.1% (won 5) | Hardened 4.1% (won 1) |
+| Boomsworth | artillery | siege range 1.1% (won 6) | siege range 1.5% (won 4) |
+| Rook | Shatter and braced answers | Shatter 42.1%, braced 17.0% (won 5) | Shatter 43.9%, braced 17.3% (won 6) |
+| Tempest | War Cries and supports | War Cry 2.1% (won 4) | War Cry 2.3% (won 4) |
+
+Kettle, Moss and Rook show their styles plainly, and Kettle still raids on the new matrix, which reads raiders as
+weak against the shooters they run past (a third of his spawns are raiders). Ledger's, Boomsworth's and Tempest's
+families are one card per age in their plans, in two of the three drop-1 ages (Woolly Rhino and War Elephant; Scorpion
+and Mangonel Cart; Aulos Piper and Herald), so their spawn shares stay small whatever the style adds to those cards'
+scores. No command was rejected. Small samples (10 matches each), for the lead's eye, not a gate.
 
 ## Choices inside the brief (to fold into DESIGN at the lead's next pass)
 
