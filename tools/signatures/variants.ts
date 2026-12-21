@@ -43,6 +43,8 @@ export function isVariantId(id: string): boolean {
  * formation check since SIG-AI's drop-1 work).
  */
 function withLinks(base: CompiledContent, links: FormationLinkRules | undefined): CompiledContent {
+  // content without a formation table has no links to switch
+  if (!base.economy.formation) return base;
   const formation = { ...base.economy.formation };
   if (links === undefined) delete formation.links;
   else formation.links = links;
