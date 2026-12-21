@@ -16,14 +16,20 @@
  * screens that have not moved to the new names keep working; new code uses the new names only.
  *
  * - Type (3.3; queue item 55, T-U1): the game's own two faces ship with it. "Ageborn Display" (Lilita One,
- *   OFL) for titles, buttons, numbers and banners; "Ageborn Text" (Signika, OFL, 400-700) for body text,
- *   labels and captions. Subset WOFF2 in public/fonts, fetched at boot by src/render/canvasFonts.ts (not
- *   preloaded: a font preload holds Chrome's first paint, and the splash needs no font);
+ *   OFL) for titles, buttons, numbers and banners; "Ageborn Text" (Signika, OFL, 400/600/700) for body text,
+ *   labels and captions. Subset WOFF2 in public/fonts (the text face as three static weights), the boot set
+ *   fetched by src/render/canvasFonts.ts (not preloaded: a font preload holds Chrome's first paint, and the
+ *   splash needs no font);
  *   src/core/fonts.ts holds the same table for the canvas, and tests/integrity/fonts.test.ts proves every
  *   --ui-font-* token names a face the build ships.
  */
 
-/* The faces: a static display face answers every weight (no faked bold); the text face is variable. */
+/*
+ * The faces. Each file answers a range of weights, so no weight is ever faked: the display face all of them; the text
+ * face three static instances (400 for 100-500, 600 for 600-650, 700 for 700-900) with their overlapping outlines
+ * merged, because -webkit-text-stroke strokes every outline and the variable font's overlaps showed inside stroked
+ * letters.
+ */
 @font-face {
   font-family: 'Ageborn Display';
   src: url('/fonts/ageborn-display.woff2') format('woff2');
@@ -33,8 +39,22 @@
 }
 @font-face {
   font-family: 'Ageborn Text';
-  src: url('/fonts/ageborn-text.woff2') format('woff2');
-  font-weight: 400 700;
+  src: url('/fonts/ageborn-text-400.woff2') format('woff2');
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ageborn Text';
+  src: url('/fonts/ageborn-text-600.woff2') format('woff2');
+  font-weight: 600 650;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Ageborn Text';
+  src: url('/fonts/ageborn-text-700.woff2') format('woff2');
+  font-weight: 700 900;
   font-style: normal;
   font-display: swap;
 }

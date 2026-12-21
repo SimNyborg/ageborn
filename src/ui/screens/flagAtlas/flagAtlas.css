@@ -826,8 +826,8 @@
   margin-top: 4px;
   padding: 10px 12px;
   border-radius: var(--ui-r-md);
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  background: linear-gradient(90deg, rgba(168, 85, 247, 0.16), rgba(168, 85, 247, 0.03));
+  border: 1px solid rgba(143, 152, 170, 0.45);
+  background: linear-gradient(90deg, rgba(143, 152, 170, 0.16), rgba(143, 152, 170, 0.03));
 }
 .fa-detail__reward.is-owned {
   border-color: rgba(95, 208, 138, 0.5);
@@ -945,7 +945,7 @@
   padding: 22px 28px 18px;
   border-radius: var(--ui-r-xl);
   border: 2px solid rgba(245, 184, 46, 0.8);
-  background: radial-gradient(90% 70% at 50% 30%, #3a3152, #1a1f29 75%);
+  background: radial-gradient(90% 70% at 50% 30%, #313a4b, #1a1f29 75%);
   box-shadow: var(--ui-e4), 0 0 40px rgba(245, 184, 46, 0.25);
   overflow: hidden;
   animation: fa-reveal-in 520ms var(--ui-ease-back) both;
