@@ -4,14 +4,15 @@
  * `real.ts`. Dev only.
  */
 import type { CompiledContent, MatchConfig, Side, SimEvent, TimedCommand } from '@/contracts';
-import { content as liveContent, contentFor } from '@/content';
+import { content as liveContent } from '@/content';
+import { contentFor } from '@/content/drops';
 import { FakeSim } from '@/contracts/fakes/sim';
 
 /**
  * The drop-1 content (CONTENT's overlay, `contentFor({ signatures: 1 })`), on the dev server only. The DevRouter ships
- * with the game (`?dev=1` on the live site), and a production-reachable call of `contentFor` would pull the drop-1
- * overlay and its counter matrix into the boot content chunk; so a production build never reaches it (the page shows a
- * notice there, `page.tsx`).
+ * with the game (`?dev=1` on the live site); a production build never reaches `contentFor` here (the page shows a
+ * notice there, `page.tsx`). `@/content/drops` is an entry of its own, so lifting this gate would load the drop-1
+ * overlay and its counter matrix lazily with this page, never into the boot content chunk.
  */
 export function sigContent(): CompiledContent {
   return import.meta.env.DEV ? contentFor({ signatures: 1 }) : liveContent;

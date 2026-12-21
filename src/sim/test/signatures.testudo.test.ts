@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Sim, SimEvent, TestudoPhase, UnitDef } from '@/contracts';
-import { content as live, contentFor } from '@/content';
+import { content as live } from '@/content';
+import { contentFor } from '@/content/drops';
 import { BP } from '@/core';
 import { makeImpact, unitDamage, type UnitHit } from '../damage';
 import { devPlaceFort, devPlaceTurret, devSpawn, simCtx, stepN } from '../debug';

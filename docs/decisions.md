@@ -3083,3 +3083,21 @@ Built in `src/sim/systems/testudo.ts` with small hooks in the shared sim files; 
   54 KB, fetched at low priority) and the strip (`public/splash/road.webp`, 4.4 KB, cut from the tar pits ground), both
   built by `tools/splash/build_troops.py`; every cycle is retimed from the sheets' stride data to one ground speed and
   the strip scrolls at that speed, so no foot slides. No script before it paints; Reduce motion shows it still.
+
+## Signatures drop 1 (CONTENT): job 2, the drop-1 matrix on SIM M1-M3 and a lazy drops entry (2026-12-15)
+
+- **The drops are an entry of their own, `@/content/drops`.** `contentFor`, `counterFileFor`,
+  `applySignatures(raw, meta, drop)`, `SIGNATURE_DROPS`, `LATEST_SIGNATURE_DROP`, `SIGNATURE_DROP_IDS`, `dropOverlays`,
+  `ageFlavourKeyFor`, `albumFor`, `albumNoFor`, `dropFlavourKeys` and `signatureStringKeys` moved from `@/content`,
+  `album.ts` and `raw/signatures/keys.ts` to `src/content/drops.ts`, which imports the overlays and the drop matrices.
+  `src/content/index.ts` neither imports nor re-exports it, so the content chunk the game loads at boot holds no drop
+  data, and a production `import()` of the module (the signatures preview, a dev page) loads it as a lazy chunk. A
+  content test walks the index's static imports and fails if they reach a drop's overlay, its matrix or `drops.ts`.
+- **The live content plays `LIVE_OVERLAYS`.** `raw/signatures/index.ts` keeps the switch and the overlay mechanics,
+  now with an explicit list (`applyOverlays(raw, meta, drop, overlays)`, `overlaysUpTo(drop, overlays)`), and lists the
+  overlays the live game plays: none until the switch-on. Then the lead sets `LIVE_SIGNATURE_DROP` 1 and
+  `LIVE_OVERLAYS` `[drop1]` together (a test fails while they disagree) and drops the `counters.sig1.json` import from
+  `drops.ts` once that file becomes `counters.json`.
+- **The drop-1 matrix on M1-M3 keeps its input hash** (`sig1-2a90d572`): the hash covers the drop's rows, economy,
+  battle rules and `SIM_VERSION`, and none of them changed, so a drop matrix's freshness is read from its commit
+  until the switch-on bumps the version (2e10a86 is the first on M1-M3).

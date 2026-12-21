@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, AttackDef, FormationLinkRules, SignatureDef, UnitDef } from '@/contracts/content';
 import { compileContent } from '../compile';
-import { SIGNATURE_DROP_IDS, content, contentFor, counterFile, metaTables } from '../index';
+import { SIGNATURE_DROP_IDS, contentFor } from '../drops';
+import { content, counterFile, metaTables } from '../index';
 import { raw } from '../raw';
 import { validateContent } from '../schema';
 import { skinList } from '../skins';

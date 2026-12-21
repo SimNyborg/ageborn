@@ -3,7 +3,7 @@
  * Legion rows, each drop age's triangle) and the matrix harness's symmetry.
  */
 import { describe, expect, it } from 'vitest';
-import { contentFor } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
 import { defaultDuels, duelScore, runDuels } from '../signatures/duels';
 
 const drop1 = contentFor({ signatures: 1 });

@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fnv1a32 } from '@/core';
-import { contentFor } from '@/content';
+import { contentFor } from '@/content/drops';
 import { botProfile } from '@/ai';
 import { fuzzCase } from './runs';
 import { LIVE_CASES, playBots, playFixed, type FixedResult } from './sigRuns';

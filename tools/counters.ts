@@ -20,7 +20,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { LIVE_SIGNATURE_DROP, applySignatures, contentFor, metaTables } from '../src/content';
+import { LIVE_SIGNATURE_DROP, metaTables } from '../src/content';
+import { applySignatures, contentFor } from '../src/content/drops';
 import { buildCounterFile, counterInputHash, parseCounterFile, type DuelFn } from '../src/content/counters/matrix';
 import { raw } from '../src/content/raw';
 import { runDuel } from '../src/sim/duel';
