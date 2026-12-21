@@ -161,6 +161,11 @@ or aim." A test checks all three.
   outright: the two leap pairs of question 5, which the shove in reach did not lift (Bonker vs Sabertooth 44.3 →
   47.4, Hoplite vs Amazon Rider 56.1 → 53.5), and the Kennel Master's two summoner pairs (Greatsword Knight 29.9,
   Mangonel 21.3).
+- **G2 with GATES' scenarios as they stand on 499a680** (`g2Rows`, 5 seeds, before GATES builds the lead's readings:
+  the G6 cut for breakers, `front`, `charge`, summons in the scenarios; 3 s, log `S/sig-content/job3/g2.log`): **134 of
+  169 judged pairs pass** (job 2: 128 of 171). All seven raider pairs pass the raider scenario (raid kept 0%: Bonker,
+  Hide Shield and Hunting Wolves against the Torch Runner, Hoplite and Shield Bearer against the Thracian Raider,
+  Footman and Squires against the Brigand; the War Elephant passes on the matrix, 67.7).
 
 ### For the lead (job 3)
 
