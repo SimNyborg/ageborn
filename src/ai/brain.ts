@@ -163,7 +163,7 @@ export interface DecisionTrace {
   clockBp: number;
   /**
    * SIG-AI jobs 2 and 3 (`balls.ts`): the enemy's ball as this decision read it: a long-range ball held or set, or a
-   * shield ball (read in the last 30 s); null: none.
+   * shield ball (read in the last 2 minutes); null: none.
    */
   ball: 'held' | 'set' | 'shield' | null;
 }
