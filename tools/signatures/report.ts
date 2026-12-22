@@ -18,11 +18,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { AgeId, CompiledContent } from '../../src/contracts';
-import { metaTables } from '../../src/content';
+import { LIVE_SIGNATURE_DROP, metaTables } from '../../src/content';
 import { applySignatures, counterFileFor } from '../../src/content/drops';
 import { counterInputHash } from '../../src/content/counters/matrix';
 import { raw } from '../../src/content/raw';
 import { SIM_VERSION } from '../../src/sim';
+import { referenceDrop } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import type { Estimate } from '../lib/stats';
@@ -375,7 +376,9 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const liveDir = o.liveDir ?? `${o.reportsDir}-live`;
   const liveChecks = new Map<string, Check>();
   if (existsSync(liveDir)) {
-    for (const r of readReports(liveDir).filter((x) => x.params['signatures'] === undefined)) {
+    // the reference content's reports: the live game's, or drop n-1's while it is not live (`tools/gates/run.sh`)
+    const ref = referenceDrop(o.drop);
+    for (const r of readReports(liveDir).filter((x) => x.params['signatures'] === undefined || (ref > LIVE_SIGNATURE_DROP && x.params['signatures'] === ref))) {
       for (const c of r.checks) if (!liveChecks.has(`${r.tool}|${c.id}`)) liveChecks.set(`${r.tool}|${c.id}`, c);
     }
   }

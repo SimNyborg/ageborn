@@ -60,6 +60,15 @@ load, scaled for release; a dedicated machine is likely somewhat faster): smoke 
 minutes, the probes 4, G5 with its reads 14, G6 31, G7 with its baselines 38, the ablation 8, the bench 15). Release
 about 12 hours, below.
 
+## Drop 2 and later
+
+`GATES_DROP=2 tools/gates/run.sh` measures drop 2 against drop 1, not against the live game (`referenceContent`):
+G1 plays the cards drop 2 changed (in every age, so the Legendary showpieces of Stone, Bronze and Medieval too), G6
+and the camps play drop 2's own ages, and the live baselines play `--signatures 1` while drop 1 is not live (set
+`LIVE_DROP=1` once it is). Drop 2 adds the `kinds` batch (G2's family scenarios, each kind on and off) and G5 on
+`short.medieval`, since Short War has no drop-2 age. Without a hand list in `G1_PROBES` the probes are the tool's
+picks (`npx tsx tools/sim-cli.ts probes --signatures 2`). The cover ball's ablation stays a drop-1 batch.
+
 ## The release-size plan for drop 1
 
 DESIGN A18.17.14 gates every drop at smoke size on every run and at full size at the release. At release size:
