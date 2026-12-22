@@ -32,6 +32,7 @@ pullover's ribbing.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -62,6 +63,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial lean type with a long chin and sly half-lids, smirking: the
+# bomb bowler, a lean build
+HEAD_TYPE = H.card("industrial", "lean", hair=None, beard=None, moustache=None, jaw="long", chin_k=1.2, lid=0.36,
+                   mouth="smirk", tone="brown")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR_RED: "fur", I.CREAM: "cloth", I.CREAM_DK: "cloth", KI.CREAM: "cloth",
                            THREAD: "cloth", I.DENIM: "cloth", DENIM_DK: "cloth", PATCH: "cloth", I.LEATHER: "leather",
                            I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather", BOMB: "iron",
@@ -119,7 +126,8 @@ def build(rig):
     g = Geo().capsule((-5.0, 9.6, 19.0), (6.0, -9.0, 36.0), 1.0)
     rig.part("torso", g, I.LEATHER_DK, outline=0.4)
 
-    face = KI.head_face(rig, brow=I.HAIR_RED, brow_angry=False, mouth_dz=-9.0, mouth_w=5.8, mouth_shape="smile")
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR_RED, brow_angry=False, mouth_dz=-9.0, mouth_w=5.8,
+                        mouth_shape="smile")
     del face
     I.back_hair(rig, I.HAIR_RED)
     I.sideburns(rig, I.HAIR_RED)
@@ -139,6 +147,8 @@ def build(rig):
     rig.track("muzzle", "hand_r", BOMB_C)
     rig.joint("roll", "root", BOMB_C, hidden=True)
     _bomb(rig, "roll", BOMB_C, spark=False)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.5, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

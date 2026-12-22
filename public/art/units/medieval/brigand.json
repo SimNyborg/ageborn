@@ -2,8 +2,8 @@
  "frames": {
   "brigand_idle_00": {
    "frame": {
-    "x": 294,
-    "y": 254,
+    "x": 305,
+    "y": 2,
     "w": 74,
     "h": 87
    },
@@ -26,10 +26,10 @@
   },
   "brigand_idle_00_team": {
    "frame": {
-    "x": 769,
-    "y": 246,
+    "x": 657,
+    "y": 163,
     "w": 42,
-    "h": 76
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 96,
     "y": 93,
     "w": 42,
-    "h": 76
+    "h": 75
    },
    "sourceSize": {
     "w": 239,
@@ -50,8 +50,8 @@
   },
   "brigand_idle_01": {
    "frame": {
-    "x": 356,
-    "y": 345,
+    "x": 208,
+    "y": 393,
     "w": 74,
     "h": 87
    },
@@ -74,10 +74,10 @@
   },
   "brigand_idle_01_team": {
    "frame": {
-    "x": 920,
-    "y": 80,
+    "x": 667,
+    "y": 82,
     "w": 42,
-    "h": 74
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -85,7 +85,7 @@
     "x": 96,
     "y": 93,
     "w": 42,
-    "h": 74
+    "h": 75
    },
    "sourceSize": {
     "w": 239,
@@ -98,8 +98,8 @@
   },
   "brigand_idle_02": {
    "frame": {
-    "x": 216,
-    "y": 2,
+    "x": 164,
+    "y": 96,
     "w": 73,
     "h": 89
    },
@@ -122,10 +122,10 @@
   },
   "brigand_idle_02_team": {
    "frame": {
-    "x": 810,
-    "y": 82,
+    "x": 576,
+    "y": 83,
     "w": 41,
-    "h": 76
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 97,
     "y": 91,
     "w": 41,
-    "h": 76
+    "h": 77
    },
    "sourceSize": {
     "w": 239,
@@ -146,8 +146,8 @@
   },
   "brigand_idle_03": {
    "frame": {
-    "x": 108,
-    "y": 164,
+    "x": 65,
+    "y": 419,
     "w": 72,
     "h": 92
    },
@@ -170,8 +170,8 @@
   },
   "brigand_idle_03_team": {
    "frame": {
-    "x": 655,
-    "y": 254,
+    "x": 511,
+    "y": 169,
     "w": 40,
     "h": 78
    },
@@ -195,7 +195,7 @@
   "brigand_idle_04": {
    "frame": {
     "x": 2,
-    "y": 281,
+    "y": 322,
     "w": 72,
     "h": 93
    },
@@ -218,18 +218,18 @@
   },
   "brigand_idle_04_team": {
    "frame": {
-    "x": 654,
-    "y": 2,
-    "w": 41,
-    "h": 79
+    "x": 439,
+    "y": 90,
+    "w": 40,
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 97,
     "y": 86,
-    "w": 41,
-    "h": 79
+    "w": 40,
+    "h": 80
    },
    "sourceSize": {
     "w": 239,
@@ -242,8 +242,8 @@
   },
   "brigand_idle_05": {
    "frame": {
-    "x": 78,
-    "y": 281,
+    "x": 2,
+    "y": 419,
     "w": 59,
     "h": 93
    },
@@ -266,8 +266,8 @@
   },
   "brigand_idle_05_team": {
    "frame": {
-    "x": 93,
-    "y": 378,
+    "x": 394,
+    "y": 90,
     "w": 41,
     "h": 80
    },
@@ -290,9 +290,9 @@
   },
   "brigand_idle_06": {
    "frame": {
-    "x": 292,
-    "y": 353,
-    "w": 60,
+    "x": 162,
+    "y": 2,
+    "w": 62,
     "h": 90
    },
    "rotated": false,
@@ -300,7 +300,7 @@
    "spriteSourceSize": {
     "x": 86,
     "y": 93,
-    "w": 60,
+    "w": 62,
     "h": 90
    },
    "sourceSize": {
@@ -314,10 +314,10 @@
   },
   "brigand_idle_06_team": {
    "frame": {
-    "x": 640,
-    "y": 345,
+    "x": 436,
+    "y": 349,
     "w": 41,
-    "h": 78
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 96,
     "y": 89,
     "w": 41,
-    "h": 78
+    "h": 79
    },
    "sourceSize": {
     "w": 239,
@@ -338,8 +338,8 @@
   },
   "brigand_idle_07": {
    "frame": {
-    "x": 293,
-    "y": 2,
+    "x": 154,
+    "y": 300,
     "w": 62,
     "h": 89
    },
@@ -362,10 +362,10 @@
   },
   "brigand_idle_07_team": {
    "frame": {
-    "x": 751,
-    "y": 2,
+    "x": 499,
+    "y": 257,
     "w": 41,
-    "h": 77
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 96,
     "y": 91,
     "w": 41,
-    "h": 77
+    "h": 78
    },
    "sourceSize": {
     "w": 239,
@@ -386,9 +386,9 @@
   },
   "brigand_walk_00": {
    "frame": {
-    "x": 522,
-    "y": 342,
-    "w": 64,
+    "x": 389,
+    "y": 181,
+    "w": 65,
     "h": 81
    },
    "rotated": false,
@@ -396,7 +396,7 @@
    "spriteSourceSize": {
     "x": 89,
     "y": 101,
-    "w": 64,
+    "w": 65,
     "h": 81
    },
    "sourceSize": {
@@ -410,15 +410,15 @@
   },
   "brigand_walk_00_team": {
    "frame": {
-    "x": 813,
-    "y": 326,
+    "x": 606,
+    "y": 329,
     "w": 46,
     "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 97,
+    "x": 96,
     "y": 97,
     "w": 46,
     "h": 75
@@ -434,9 +434,9 @@
   },
   "brigand_walk_01": {
    "frame": {
-    "x": 642,
-    "y": 172,
-    "w": 63,
+    "x": 436,
+    "y": 432,
+    "w": 65,
     "h": 78
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 104,
-    "w": 63,
+    "w": 65,
     "h": 78
    },
    "sourceSize": {
@@ -458,18 +458,18 @@
   },
   "brigand_walk_01_team": {
    "frame": {
-    "x": 966,
-    "y": 79,
-    "w": 49,
-    "h": 73
+    "x": 703,
+    "y": 161,
+    "w": 46,
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
     "y": 100,
-    "w": 49,
-    "h": 73
+    "w": 46,
+    "h": 74
    },
    "sourceSize": {
     "w": 239,
@@ -482,9 +482,9 @@
   },
   "brigand_walk_02": {
    "frame": {
-    "x": 440,
-    "y": 183,
-    "w": 63,
+    "x": 383,
+    "y": 2,
+    "w": 65,
     "h": 84
    },
    "rotated": false,
@@ -492,7 +492,7 @@
    "spriteSourceSize": {
     "x": 91,
     "y": 97,
-    "w": 63,
+    "w": 65,
     "h": 84
    },
    "sourceSize": {
@@ -506,9 +506,9 @@
   },
   "brigand_walk_02_team": {
    "frame": {
-    "x": 709,
-    "y": 167,
-    "w": 50,
+    "x": 544,
+    "y": 251,
+    "w": 46,
     "h": 77
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 96,
     "y": 93,
-    "w": 50,
+    "w": 46,
     "h": 77
    },
    "sourceSize": {
@@ -530,9 +530,9 @@
   },
   "brigand_walk_03": {
    "frame": {
-    "x": 372,
-    "y": 188,
-    "w": 64,
+    "x": 220,
+    "y": 282,
+    "w": 65,
     "h": 87
    },
    "rotated": false,
@@ -540,7 +540,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 93,
-    "w": 64,
+    "w": 65,
     "h": 87
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "brigand_walk_03_team": {
    "frame": {
-    "x": 699,
-    "y": 2,
-    "w": 48,
+    "x": 505,
+    "y": 431,
+    "w": 47,
     "h": 78
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 96,
     "y": 89,
-    "w": 48,
+    "w": 47,
     "h": 78
    },
    "sourceSize": {
@@ -578,9 +578,9 @@
   },
   "brigand_walk_04": {
    "frame": {
-    "x": 699,
-    "y": 254,
-    "w": 66,
+    "x": 535,
+    "y": 339,
+    "w": 67,
     "h": 77
    },
    "rotated": false,
@@ -588,7 +588,7 @@
    "spriteSourceSize": {
     "x": 87,
     "y": 101,
-    "w": 66,
+    "w": 67,
     "h": 77
    },
    "sourceSize": {
@@ -602,9 +602,9 @@
   },
   "brigand_walk_04_team": {
    "frame": {
-    "x": 815,
+    "x": 638,
     "y": 244,
-    "w": 45,
+    "w": 44,
     "h": 75
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 98,
     "y": 97,
-    "w": 45,
+    "w": 44,
     "h": 75
    },
    "sourceSize": {
@@ -626,9 +626,9 @@
   },
   "brigand_walk_05": {
    "frame": {
-    "x": 855,
-    "y": 81,
-    "w": 61,
+    "x": 607,
+    "y": 408,
+    "w": 63,
     "h": 74
    },
    "rotated": false,
@@ -636,7 +636,7 @@
    "spriteSourceSize": {
     "x": 91,
     "y": 104,
-    "w": 61,
+    "w": 63,
     "h": 74
    },
    "sourceSize": {
@@ -650,15 +650,15 @@
   },
   "brigand_walk_05_team": {
    "frame": {
-    "x": 863,
-    "y": 383,
+    "x": 737,
+    "y": 239,
     "w": 44,
     "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 99,
+    "x": 98,
     "y": 100,
     "w": 44,
     "h": 70
@@ -674,9 +674,9 @@
   },
   "brigand_walk_06": {
    "frame": {
-    "x": 590,
-    "y": 262,
-    "w": 61,
+    "x": 433,
+    "y": 266,
+    "w": 62,
     "h": 79
    },
    "rotated": false,
@@ -684,7 +684,7 @@
    "spriteSourceSize": {
     "x": 92,
     "y": 98,
-    "w": 61,
+    "w": 62,
     "h": 79
    },
    "sourceSize": {
@@ -698,9 +698,9 @@
   },
   "brigand_walk_06_team": {
    "frame": {
-    "x": 848,
-    "y": 2,
-    "w": 48,
+    "x": 556,
+    "y": 420,
+    "w": 47,
     "h": 75
    },
    "rotated": false,
@@ -708,7 +708,7 @@
    "spriteSourceSize": {
     "x": 96,
     "y": 94,
-    "w": 48,
+    "w": 47,
     "h": 75
    },
    "sourceSize": {
@@ -722,9 +722,9 @@
   },
   "brigand_walk_07": {
    "frame": {
-    "x": 464,
-    "y": 90,
-    "w": 62,
+    "x": 286,
+    "y": 373,
+    "w": 63,
     "h": 84
    },
    "rotated": false,
@@ -732,7 +732,7 @@
    "spriteSourceSize": {
     "x": 91,
     "y": 93,
-    "w": 62,
+    "w": 63,
     "h": 84
    },
    "sourceSize": {
@@ -746,8 +746,8 @@
   },
   "brigand_walk_07_team": {
    "frame": {
-    "x": 900,
-    "y": 2,
+    "x": 686,
+    "y": 242,
     "w": 47,
     "h": 74
    },
@@ -770,8 +770,8 @@
   },
   "brigand_attack_00": {
    "frame": {
-    "x": 260,
-    "y": 95,
+    "x": 228,
+    "y": 2,
     "w": 73,
     "h": 89
    },
@@ -794,8 +794,8 @@
   },
   "brigand_attack_00_team": {
    "frame": {
-    "x": 807,
-    "y": 164,
+    "x": 621,
+    "y": 83,
     "w": 42,
     "h": 76
    },
@@ -818,9 +818,9 @@
   },
   "brigand_attack_01": {
    "frame": {
-    "x": 512,
-    "y": 2,
-    "w": 61,
+    "x": 289,
+    "y": 276,
+    "w": 63,
     "h": 84
    },
    "rotated": false,
@@ -828,7 +828,7 @@
    "spriteSourceSize": {
     "x": 82,
     "y": 99,
-    "w": 61,
+    "w": 63,
     "h": 84
    },
    "sourceSize": {
@@ -842,8 +842,8 @@
   },
   "brigand_attack_01_team": {
    "frame": {
-    "x": 970,
-    "y": 233,
+    "x": 674,
+    "y": 401,
     "w": 45,
     "h": 72
    },
@@ -866,9 +866,9 @@
   },
   "brigand_attack_02": {
    "frame": {
-    "x": 398,
-    "y": 93,
-    "w": 62,
+    "x": 280,
+    "y": 186,
+    "w": 63,
     "h": 86
    },
    "rotated": false,
@@ -876,7 +876,7 @@
    "spriteSourceSize": {
     "x": 75,
     "y": 97,
-    "w": 62,
+    "w": 63,
     "h": 86
    },
    "sourceSize": {
@@ -890,10 +890,10 @@
   },
   "brigand_attack_02_team": {
    "frame": {
-    "x": 966,
-    "y": 156,
+    "x": 713,
+    "y": 80,
     "w": 46,
-    "h": 73
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
@@ -901,7 +901,7 @@
     "x": 89,
     "y": 93,
     "w": 46,
-    "h": 73
+    "h": 74
    },
    "sourceSize": {
     "w": 239,
@@ -914,9 +914,9 @@
   },
   "brigand_attack_03": {
    "frame": {
-    "x": 220,
-    "y": 353,
-    "w": 68,
+    "x": 89,
+    "y": 2,
+    "w": 69,
     "h": 90
    },
    "rotated": false,
@@ -924,7 +924,7 @@
    "spriteSourceSize": {
     "x": 64,
     "y": 94,
-    "w": 68,
+    "w": 69,
     "h": 90
    },
    "sourceSize": {
@@ -938,8 +938,8 @@
   },
   "brigand_attack_03_team": {
    "frame": {
-    "x": 796,
-    "y": 2,
+    "x": 605,
+    "y": 164,
     "w": 48,
     "h": 76
    },
@@ -964,7 +964,7 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 81,
+    "w": 83,
     "h": 106
    },
    "rotated": false,
@@ -972,7 +972,7 @@
    "spriteSourceSize": {
     "x": 64,
     "y": 79,
-    "w": 81,
+    "w": 83,
     "h": 106
    },
    "sourceSize": {
@@ -986,8 +986,8 @@
   },
   "brigand_attack_04_team": {
    "frame": {
-    "x": 507,
-    "y": 178,
+    "x": 347,
+    "y": 181,
     "w": 38,
     "h": 84
    },
@@ -1034,8 +1034,8 @@
   },
   "brigand_attack_05_team": {
    "frame": {
-    "x": 593,
-    "y": 177,
+    "x": 483,
+    "y": 86,
     "w": 45,
     "h": 79
    },
@@ -1058,8 +1058,8 @@
   },
   "brigand_attack_06": {
    "frame": {
-    "x": 685,
-    "y": 336,
+    "x": 542,
+    "y": 2,
     "w": 77,
     "h": 77
    },
@@ -1082,8 +1082,8 @@
   },
   "brigand_attack_06_team": {
    "frame": {
-    "x": 864,
-    "y": 240,
+    "x": 763,
+    "y": 79,
     "w": 54,
     "h": 65
    },
@@ -1106,9 +1106,9 @@
   },
   "brigand_attack_07": {
    "frame": {
-    "x": 337,
-    "y": 95,
-    "w": 57,
+    "x": 217,
+    "y": 189,
+    "w": 59,
     "h": 89
    },
    "rotated": false,
@@ -1116,7 +1116,7 @@
    "spriteSourceSize": {
     "x": 104,
     "y": 96,
-    "w": 57,
+    "w": 59,
     "h": 89
    },
    "sourceSize": {
@@ -1130,10 +1130,10 @@
   },
   "brigand_attack_07_team": {
    "frame": {
-    "x": 590,
-    "y": 345,
+    "x": 555,
+    "y": 167,
     "w": 46,
-    "h": 78
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
@@ -1141,7 +1141,7 @@
     "x": 108,
     "y": 92,
     "w": 46,
-    "h": 78
+    "h": 77
    },
    "sourceSize": {
     "w": 239,
@@ -1154,8 +1154,8 @@
   },
   "brigand_attack_08": {
    "frame": {
-    "x": 438,
-    "y": 2,
+    "x": 320,
+    "y": 93,
     "w": 70,
     "h": 84
    },
@@ -1178,8 +1178,8 @@
   },
   "brigand_attack_08_team": {
    "frame": {
-    "x": 922,
-    "y": 233,
+    "x": 739,
+    "y": 2,
     "w": 44,
     "h": 73
    },
@@ -1202,8 +1202,8 @@
   },
   "brigand_attack_09": {
    "frame": {
-    "x": 141,
-    "y": 260,
+    "x": 64,
+    "y": 221,
     "w": 72,
     "h": 91
    },
@@ -1226,10 +1226,10 @@
   },
   "brigand_attack_09_team": {
    "frame": {
-    "x": 549,
-    "y": 177,
+    "x": 452,
+    "y": 2,
     "w": 40,
-    "h": 81
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
@@ -1237,7 +1237,7 @@
     "x": 100,
     "y": 89,
     "w": 40,
-    "h": 81
+    "h": 80
    },
    "sourceSize": {
     "w": 239,
@@ -1250,8 +1250,8 @@
   },
   "brigand_attack_10": {
    "frame": {
-    "x": 141,
-    "y": 355,
+    "x": 85,
+    "y": 112,
     "w": 75,
     "h": 90
    },
@@ -1274,8 +1274,8 @@
   },
   "brigand_attack_10_team": {
    "frame": {
-    "x": 763,
-    "y": 165,
+    "x": 594,
+    "y": 248,
     "w": 40,
     "h": 77
    },
@@ -1298,18 +1298,18 @@
   },
   "brigand_hit_00": {
    "frame": {
-    "x": 577,
-    "y": 2,
+    "x": 356,
+    "y": 269,
     "w": 73,
-    "h": 83
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 77,
-    "y": 100,
+    "y": 102,
     "w": 73,
-    "h": 83
+    "h": 81
    },
    "sourceSize": {
     "w": 239,
@@ -1322,10 +1322,10 @@
   },
   "brigand_hit_00_team": {
    "frame": {
-    "x": 970,
-    "y": 309,
+    "x": 721,
+    "y": 320,
     "w": 52,
-    "h": 70
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
@@ -1333,7 +1333,7 @@
     "x": 83,
     "y": 99,
     "w": 52,
-    "h": 70
+    "h": 71
    },
    "sourceSize": {
     "w": 239,
@@ -1346,18 +1346,18 @@
   },
   "brigand_hit_01": {
    "frame": {
-    "x": 149,
-    "y": 2,
+    "x": 141,
+    "y": 411,
     "w": 63,
-    "h": 95
+    "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 77,
-    "y": 87,
+    "y": 91,
     "w": 63,
-    "h": 95
+    "h": 91
    },
    "sourceSize": {
     "w": 239,
@@ -1370,10 +1370,10 @@
   },
   "brigand_hit_01_team": {
    "frame": {
-    "x": 659,
-    "y": 85,
+    "x": 458,
+    "y": 174,
     "w": 49,
-    "h": 78
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
@@ -1381,7 +1381,7 @@
     "x": 81,
     "y": 87,
     "w": 49,
-    "h": 78
+    "h": 79
    },
    "sourceSize": {
     "w": 239,
@@ -1394,8 +1394,8 @@
   },
   "brigand_hit_02": {
    "frame": {
-    "x": 184,
-    "y": 164,
+    "x": 78,
+    "y": 316,
     "w": 72,
     "h": 91
    },
@@ -1418,8 +1418,8 @@
   },
   "brigand_hit_02_team": {
    "frame": {
-    "x": 613,
-    "y": 89,
+    "x": 496,
+    "y": 2,
     "w": 42,
     "h": 79
    },
@@ -1442,8 +1442,8 @@
   },
   "brigand_hit_03": {
    "frame": {
-    "x": 359,
-    "y": 2,
+    "x": 241,
+    "y": 95,
     "w": 75,
     "h": 87
    },
@@ -1466,9 +1466,9 @@
   },
   "brigand_hit_03_team": {
    "frame": {
-    "x": 766,
-    "y": 335,
-    "w": 43,
+    "x": 623,
+    "y": 2,
+    "w": 42,
     "h": 76
    },
    "rotated": false,
@@ -1476,7 +1476,7 @@
    "spriteSourceSize": {
     "x": 96,
     "y": 92,
-    "w": 43,
+    "w": 42,
     "h": 76
    },
    "sourceSize": {
@@ -1490,8 +1490,8 @@
   },
   "brigand_hit_04": {
    "frame": {
-    "x": 217,
-    "y": 259,
+    "x": 140,
+    "y": 206,
     "w": 73,
     "h": 90
    },
@@ -1514,10 +1514,10 @@
   },
   "brigand_hit_04_team": {
    "frame": {
-    "x": 766,
-    "y": 83,
+    "x": 532,
+    "y": 85,
     "w": 40,
-    "h": 77
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
@@ -1525,7 +1525,7 @@
     "x": 97,
     "y": 90,
     "w": 40,
-    "h": 77
+    "h": 78
    },
    "sourceSize": {
     "w": 239,
@@ -1538,9 +1538,9 @@
   },
   "brigand_die_00": {
    "frame": {
-    "x": 853,
-    "y": 162,
-    "w": 65,
+    "x": 669,
+    "y": 2,
+    "w": 66,
     "h": 74
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 77,
     "y": 100,
-    "w": 65,
+    "w": 66,
     "h": 74
    },
    "sourceSize": {
@@ -1562,8 +1562,8 @@
   },
   "brigand_die_00_team": {
    "frame": {
-    "x": 864,
-    "y": 310,
+    "x": 753,
+    "y": 158,
     "w": 48,
     "h": 69
    },
@@ -1586,18 +1586,18 @@
   },
   "brigand_die_01": {
    "frame": {
-    "x": 2,
-    "y": 221,
+    "x": 777,
+    "y": 342,
     "w": 102,
-    "h": 56
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 52,
-    "y": 100,
+    "y": 98,
     "w": 102,
-    "h": 56
+    "h": 58
    },
    "sourceSize": {
     "w": 239,
@@ -1610,18 +1610,18 @@
   },
   "brigand_die_01_team": {
    "frame": {
-    "x": 434,
-    "y": 343,
+    "x": 723,
+    "y": 456,
     "w": 84,
-    "h": 46
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 52,
-    "y": 108,
+    "y": 107,
     "w": 84,
-    "h": 46
+    "h": 47
    },
    "sourceSize": {
     "w": 239,
@@ -1634,8 +1634,8 @@
   },
   "brigand_die_02": {
    "frame": {
-    "x": 87,
-    "y": 2,
+    "x": 2,
+    "y": 221,
     "w": 58,
     "h": 97
    },
@@ -1658,18 +1658,18 @@
   },
   "brigand_die_02_team": {
    "frame": {
-    "x": 712,
-    "y": 84,
+    "x": 481,
+    "y": 349,
     "w": 50,
-    "h": 77
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 88,
-    "y": 99,
+    "y": 98,
     "w": 50,
-    "h": 77
+    "h": 78
    },
    "sourceSize": {
     "w": 239,
@@ -1682,8 +1682,8 @@
   },
   "brigand_die_03": {
    "frame": {
-    "x": 530,
-    "y": 90,
+    "x": 353,
+    "y": 364,
     "w": 79,
     "h": 83
    },
@@ -1706,10 +1706,10 @@
   },
   "brigand_die_03_team": {
    "frame": {
-    "x": 951,
-    "y": 2,
+    "x": 656,
+    "y": 323,
     "w": 61,
-    "h": 73
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
@@ -1717,7 +1717,7 @@
     "x": 78,
     "y": 80,
     "w": 61,
-    "h": 73
+    "h": 74
    },
    "sourceSize": {
     "w": 239,
@@ -1730,10 +1730,10 @@
   },
   "brigand_die_04": {
    "frame": {
-    "x": 461,
-    "y": 271,
+    "x": 805,
+    "y": 2,
     "w": 83,
-    "h": 67
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
@@ -1741,7 +1741,7 @@
     "x": 53,
     "y": 116,
     "w": 83,
-    "h": 67
+    "h": 66
    },
    "sourceSize": {
     "w": 239,
@@ -1754,8 +1754,8 @@
   },
   "brigand_die_04_team": {
    "frame": {
-    "x": 190,
-    "y": 101,
+    "x": 286,
+    "y": 461,
     "w": 65,
     "h": 53
    },
@@ -1778,8 +1778,8 @@
   },
   "brigand_die_05": {
    "frame": {
-    "x": 85,
-    "y": 112,
+    "x": 723,
+    "y": 404,
     "w": 101,
     "h": 48
    },
@@ -1787,7 +1787,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 43,
-    "y": 128,
+    "y": 127,
     "w": 101,
     "h": 48
    },
@@ -1802,8 +1802,8 @@
   },
   "brigand_die_05_team": {
    "frame": {
-    "x": 434,
-    "y": 393,
+    "x": 811,
+    "y": 456,
     "w": 81,
     "h": 42
    },
@@ -1826,10 +1826,10 @@
   },
   "brigand_die_06": {
    "frame": {
-    "x": 260,
-    "y": 188,
+    "x": 805,
+    "y": 214,
     "w": 89,
-    "h": 62
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
@@ -1837,7 +1837,7 @@
     "x": 47,
     "y": 119,
     "w": 89,
-    "h": 62
+    "h": 61
    },
    "sourceSize": {
     "w": 239,
@@ -1850,8 +1850,8 @@
   },
   "brigand_die_06_team": {
    "frame": {
-    "x": 911,
-    "y": 383,
+    "x": 821,
+    "y": 72,
     "w": 68,
     "h": 44
    },
@@ -1874,10 +1874,10 @@
   },
   "brigand_die_07": {
    "frame": {
-    "x": 2,
-    "y": 378,
+    "x": 805,
+    "y": 148,
     "w": 87,
-    "h": 63
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
@@ -1885,7 +1885,7 @@
     "x": 51,
     "y": 118,
     "w": 87,
-    "h": 63
+    "h": 62
    },
    "sourceSize": {
     "w": 239,
@@ -1898,8 +1898,8 @@
   },
   "brigand_die_07_team": {
    "frame": {
-    "x": 766,
-    "y": 415,
+    "x": 355,
+    "y": 451,
     "w": 75,
     "h": 43
    },
@@ -1922,10 +1922,10 @@
   },
   "brigand_die_08": {
    "frame": {
-    "x": 372,
+    "x": 785,
     "y": 279,
     "w": 85,
-    "h": 60
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
@@ -1933,7 +1933,7 @@
     "x": 47,
     "y": 120,
     "w": 85,
-    "h": 60
+    "h": 59
    },
    "sourceSize": {
     "w": 239,
@@ -1946,18 +1946,18 @@
   },
   "brigand_die_08_team": {
    "frame": {
-    "x": 685,
-    "y": 417,
+    "x": 828,
+    "y": 404,
     "w": 59,
-    "h": 41
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 59,
-    "y": 140,
+    "y": 139,
     "w": 59,
-    "h": 41
+    "h": 42
    },
    "sourceSize": {
     "w": 239,
@@ -2081,8 +2081,8 @@
   "image": "brigand.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 460
+   "w": 896,
+   "h": 516
   },
   "scale": "1.5",
   "ageborn": {

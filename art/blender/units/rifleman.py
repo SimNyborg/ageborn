@@ -33,6 +33,7 @@ import math
 from ageborn_art import aimed as AIMED
 from ageborn_art import colors as CL
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
@@ -75,6 +76,11 @@ MUZ = []
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern lean type (a long face, a long nose, a narrowed squint),
+# clean-shaven: the focused starter rifleman, a standard build
+HEAD_TYPE = H.card("modern", "lean", hair=None, look=(0.4, 0.1), tone="fair")
+BUILD = "standard"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.NET: "cloth",
                            KM.FELT: "cloth", KM.CREAM: "cloth", TROUSERS: "cloth", COLLAR: "cloth", R.OLIVE: "iron",
                            BOOT: "leather", SOLE: "leather", R.LEATHER: "leather", R.WOOD: "wood", GRAIN: "wood",
@@ -100,7 +106,7 @@ ARCTIC = _far({TROUSERS: "#BCC3C9", R.KHAKI: "#BCC1C3", R.KHAKI_LT: "#C9CDCE", K
 ARCTIC_KINDS = MW.kinds({"#BCC3C9": "cloth", "#BCC1C3": "cloth", "#C9CDCE": "cloth", "#B9BEC0": "cloth",
                          "#B0B6B9": "cloth", "#CFCFC8": "fur", "#C9CCCB": "iron", "#4A4644": "leather",
                          MITTEN: "cloth", FUR: "fur"})
-SKINS = {"arctic_rifleman": {"palette": ARCTIC, "kinds": ARCTIC_KINDS}}
+SKINS = {"arctic_rifleman": {"palette": dict(SKIN_PALETTE, **ARCTIC), "kinds": ARCTIC_KINDS}}
 
 
 def _rifle(rig, joint, grip, length, bayonet=0.0, k=1.0):
@@ -190,7 +196,7 @@ def build(rig):
     KM.canteen(rig, "torso", (-8.0, -9.6, 16.4), r=3.1)
     g = Geo().capsule((2.0, -10.6, 37.0), (-8.0, -9.4, 22.0), 1.5)   # pack strap
     rig.part("torso", g, R.KHAKI, outline=0.6)
-    KI.head_face(rig, brow=R.HAIR, brow_angry=False, mouth_dz=-9.0, mouth_w=5.4)
+    KI.head_face(rig, spec=HEAD_TYPE, brow=R.HAIR, brow_angry=False, mouth_dz=-9.0, mouth_w=5.4)
     g = Geo().blob((-6.0, 0, 46.0), (5.6, 9.8, 6.0), p=2.2)
     rig.part("head", g, R.HAIR, finish="hair")
     g = Geo().blob((-2.0, -11.2, 49.0), (2.6, 1.6, 3.4), p=2.2)   # ear
@@ -236,6 +242,8 @@ def build(rig):
     g = Geo().capsule((G0[0] + 0.5, G0[1] - 3.5, G0[2] + 9.0), (G0[0] + 4.0, G0[1] - 3.5, G0[2] + 10.6), 1.2)
     rig.part("casing", g, BRASS, finish="metal", outline=0.5)
     MUZ.append(muzzle)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if skin is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

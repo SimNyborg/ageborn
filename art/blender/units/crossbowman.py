@@ -44,8 +44,9 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a stolid heavy face (jowls, stubble, a broad
 # flat nose, heavy lids under a flat brow): the patient crossbowman, a stocky build
-HEAD_TYPE = H.card("medieval", "round", nose="boxer", nose_k=1.1, beard="stubble", lid=0.42, brow="stern", brow_w=1.2,
-              mouth="grim", marks=(), hair="crop", tone="fair")
+HEAD_TYPE = H.card("medieval", "round", nose="boxer", nose_k=1.1, beard="stubble", lid=0.5, lid_tilt=0.0,
+                   smile_lid=0.0, low_lid=0.1, brow="stern", brow_w=1.2, mouth="grim", marks=(), hair=None,
+                   hair_back="none", tone="brown")
 BUILD = "stocky"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#4A3B31")
 MAIL = "#6B7682"
@@ -206,6 +207,7 @@ def build(rig):
     rig.part("gunhand", g, LEATHER)
     rig.track("muzzle", "bow", BOLT_TIP)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.3, 49.58))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 

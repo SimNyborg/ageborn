@@ -84,7 +84,7 @@ function GeneralModal(p: { e: ConquestEntry; onClose: () => void; onFight: () =>
           <q class="cq-detail__line">{t(g.lineKey)}</q>
           <span class="ui-muted">{t(g.signatureKey)}</span>
           <span class="cq-detail__pills">
-            <Pill tone="violet">{t('ui.vs.tier', { tier: tierNumeral(p.e.tier) })}</Pill>
+            <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(p.e.tier) })}</Pill>
             <Pill tone="blue">{t('ui.vs.aiLevel', { n: p.e.level })}</Pill>
             <Pill tone="gold">{t(formatNameKey(rules.format))}</Pill>
           </span>

@@ -39,10 +39,11 @@
 .hub-plate__glyph.is-daily {
   background: radial-gradient(circle at 40% 30%, #5a4a2a, #2a2216 72%);
 }
+/* Friend Duel: the lobby's slate tile, ringed in the Player chip's green (a person, not an AI; item 55: no violet). */
 .hub-plate__glyph.is-friend {
-  background: radial-gradient(circle at 40% 30%, #4a3f73, #211c38 72%);
+  background: radial-gradient(circle at 40% 30%, #3a4458, #1b2130 72%);
   box-shadow:
-    0 0 0 2px #9b6cf0,
+    0 0 0 2px #3fc27a,
     0 0 0 4px rgba(15, 18, 24, 0.9);
 }
 .hub-plate__glyph.is-unknown {
@@ -397,16 +398,13 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+/* Modes against people (online, Ladder, a friend) wear the Player chip's green. */
 .hub-switch__tag[data-mode='online'],
-.hub-switch__tag[data-mode='ladder'] {
+.hub-switch__tag[data-mode='ladder'],
+.hub-switch__tag[data-mode='friend'] {
   background: rgba(63, 194, 122, 0.2);
   box-shadow: inset 0 0 0 1px rgba(63, 194, 122, 0.6);
   color: #b4f0cc;
-}
-.hub-switch__tag[data-mode='friend'] {
-  background: rgba(155, 108, 240, 0.22);
-  box-shadow: inset 0 0 0 1px rgba(155, 108, 240, 0.6);
-  color: #dccbff;
 }
 .hub-switch__caret {
   position: absolute;
@@ -771,8 +769,8 @@
   gap: var(--ui-s2) var(--ui-s3);
   padding: var(--ui-s3);
   border-radius: var(--ui-r-md);
-  background: linear-gradient(180deg, #2a2440, #1a1628);
-  box-shadow: inset 0 0 0 1px rgba(155, 108, 240, 0.45);
+  background: linear-gradient(180deg, #232a37, #161b24);
+  box-shadow: inset 0 0 0 1px rgba(107, 120, 144, 0.5);
 }
 .room__codeBox .room__label {
   flex-basis: 100%;

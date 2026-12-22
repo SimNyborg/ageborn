@@ -58,9 +58,13 @@ def visor_face(rig, joint, geos, center, eye_dx=(0.0, -5.6), eye_rx=1.8, eye_rz=
 
     rx, rz = eye_rx, eye_rz
     tl = math.tan(math.radians(tilt))
-    # neutral: tall rounded eyes (a friendly robot face)
-    add("eyes", lambda k: [[(u * k, v * k + u * k * tl) for u, v in FC.ellipse(0, 0, rx, rz, 14)]],
-        hidden=False)
+    rest = getattr(rig, "visor_rest", None)
+    if rest is None or rest == "round":
+        # neutral: tall rounded eyes (a friendly robot face)
+        add("eyes", lambda k: [[(u * k, v * k + u * k * tl) for u, v in FC.ellipse(0, 0, rx, rz, 14)]],
+            hidden=False)
+    else:
+        add("eyes", lambda k: rest_glyph(rest, rx, rz, k), hidden=False, w=REST_STROKE.get(rest))
     # angry: the top edge slanted down toward the front (a brow cut)
     add("g_angry", lambda k: [[(-rx * k, rz * 0.75 * k), (rx * k, -rz * 0.05 * k), (rx * k, -rz * 0.8 * k),
                                (0.0, -rz * 1.0 * k), (-rx * k, -rz * 0.8 * k)]])
@@ -87,6 +91,46 @@ def visor_face(rig, joint, geos, center, eye_dx=(0.0, -5.6), eye_rx=1.8, eye_rz=
 
 
 GLYPHS = ("eyes", "g_angry", "g_squint", "g_hurt", "eyes_x", "g_spiral", "g_wide", "g_blink", "g_happy")
+
+# The resting glyph per card (Track FACES, item 55 T-R2: faces vary inside an age; a helmeted age's face is its
+# visor). A unit sets `rig.visor_rest = "<kind>"` before its helmet is built; without it the eyes are the shipped
+# tall rounded ones, byte for byte. Only the neutral `eyes` glyph changes: the expressions (angry, squint, hurt,
+# KO, dizzy, wide, blink, happy) and every clip that shows them stay.
+#   round   tall rounded eyes (the shipped face)
+#   bar     a wide low bar per eye: a cool, level gaze
+#   slant   a lid cut slanting down to the front: determined (a softer angry)
+#   square  rounded squares: a machine's stare
+#   dot     small round dots: beady, wary
+#   tall    narrow tall ovals: alert, surprised
+#   arc     upturned arcs: a smile in the eyes (cheerful)
+#   droop   a lid cut slanting down to the back: weary, calm
+REST_STROKE = {"arc": 1.15}
+
+
+def rest_glyph(kind, rx, rz, k):
+    """Polygons (or a stroke, `REST_STROKE`) for the resting glyph `kind` at eye scale k."""
+    if kind == "bar":
+        return [[(-rx * 1.3 * k, rz * 0.32 * k), (rx * 1.3 * k, rz * 0.32 * k), (rx * 1.3 * k, -rz * 0.32 * k),
+                 (-rx * 1.3 * k, -rz * 0.32 * k)]]
+    if kind == "slant":
+        return [[(-rx * k, rz * 0.9 * k), (rx * k, rz * 0.3 * k), (rx * k, -rz * 0.85 * k), (0.0, -rz * 1.0 * k),
+                 (-rx * k, -rz * 0.85 * k)]]
+    if kind == "droop":
+        return [[(-rx * k, rz * 0.3 * k), (rx * k, rz * 0.9 * k), (rx * k, -rz * 0.85 * k), (0.0, -rz * 1.0 * k),
+                 (-rx * k, -rz * 0.85 * k)]]
+    if kind == "square":
+        q = 0.28
+        return [[(-rx * k, rz * (1 - q) * k), (-rx * (1 - q) * k, rz * k), (rx * (1 - q) * k, rz * k),
+                 (rx * k, rz * (1 - q) * k), (rx * k, -rz * (1 - q) * k), (rx * (1 - q) * k, -rz * k),
+                 (-rx * (1 - q) * k, -rz * k), (-rx * k, -rz * (1 - q) * k)]]
+    if kind == "dot":
+        return [FC.ellipse(0, 0, rx * 0.72 * k, rx * 0.72 * k, 12)]
+    if kind == "tall":
+        return [FC.ellipse(0, 0, rx * 0.74 * k, rz * 1.22 * k, 14)]
+    if kind == "arc":
+        return [[(-rx * 1.05 * k, -rz * 0.25 * k), (-rx * 0.5 * k, rz * 0.35 * k), (0.0, rz * 0.5 * k),
+                 (rx * 0.5 * k, rz * 0.35 * k), (rx * 1.05 * k, -rz * 0.25 * k)]]
+    raise ValueError(f"unknown visor_rest {kind!r}")
 
 
 def glyph(name):

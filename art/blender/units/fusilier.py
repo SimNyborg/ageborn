@@ -34,6 +34,7 @@ from ageborn_art import aimed as AIMED
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -68,6 +69,11 @@ LOOK_HIGHLIGHT = 0.65   # the highlight share inside 0.06-0.10 (his thin cream b
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder lean type (a long face, a long nose, a narrowed squint),
+# clean-shaven with his own queue: the age's focused starter musketeer, a standard build
+HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="long", look=(0.4, 0.1), tone="fair")
+BUILD = "standard"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth", GAITER: "leather",
                   _FAR(GAITER): "leather", SHOE: "leather", _FAR(SHOE): "leather", B.BLACK: "leather",
                   B.BRASS: "bronze", _FAR(B.BRASS): "bronze", B.WOOD: "wood", B.GUNWOOD: "wood",
@@ -86,7 +92,7 @@ TOY_KINDS = {"#DDC9B8": "ceramic", "#3A332E": "ceramic", "#DCD3C0": "ceramic", C
              CL.scale("#26262C", 0.8): "ceramic", "#24242A": "ceramic", "#CBB384": "gold",
              CL.scale("#CBB384", 0.8): "gold", "#4A3A34": "wood", "#7E625A": "wood", "#7A7F88": "iron",
              "#C4CAD2": "iron", "#E39A92": "ceramic"}
-SKINS = {"toy_soldier": {"palette": TOY, "kinds": TOY_KINDS}}
+SKINS = {"toy_soldier": {"palette": dict(SKIN_PALETTE, **TOY), "kinds": TOY_KINDS}}
 CHEEK = "#E39A92"       # the Toy Soldier's painted cheeks
 
 ARM_Y = {"r": -12.5, "l": 10.5}
@@ -184,13 +190,11 @@ def build(rig):
     rig.part("tails", g, B.CREAM)
 
     # head: face kit, hair with a queue at the back, the shako on its own joint
-    head = G.head_geos(center=(2, 0, 48.5), nose=(13.6, -0.6, 46.8))
     hair = Geo().blob((-6.4, 0, 48.0), (6.0, 10.2, 7.6), p=2.2)
     hair.blob((-3.0, -10.4, 45.5), (3.2, 1.8, 4.4), p=2.2)   # side curl
-    K.face2(rig, [head, hair], B.SKIN, cx=12.0, cz=49.6, eye_dy=(-4.6, 4.4),
-            eye_r=(3.8, 3.5, 4.4), brow=HAIR, mouth_dz=-7.4, mouth_x=12.6,
-            eye_at=(13.8, 49.8), mark_r=4.1)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=HAIR, c=(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=49.6,
+           nose=(13.6, -0.6, 46.8), eye_dy=(-4.6, 4.4), eye_r=(3.8, 3.5, 4.4), mouth_x=12.6, mouth_dz=-7.4,
+           capped=True, extra_geos=[hair], brow_hex=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     rig.secondary("queue", "head", (-10.0, 0, 46.0), (-13.0, 0, 37.0), max_deg=16, gain=1.1)
     g = Geo().capsule((-10.5, 0, 45.5), (-13.0, 0, 38.0), 2.2, 1.6)
@@ -256,6 +260,8 @@ def build(rig):
         head = G.head_geos(center=(2, 0, 48.5), nose=(13.6, -0.6, 46.8))
         c = GW.on_surface(rig, "head", [head], 9.8, 44.6)
         rig.part("head", Geo().blob(c, (2.4, 0.7, 2.0), p=2.2), CHEEK, outline=0)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.2, 48.23), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

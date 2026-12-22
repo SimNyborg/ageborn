@@ -1,0 +1,62 @@
+/**
+ * Held long-range balls (SIG-AI job 2, 2026-12-21; a live fix, outside the signature drops). GATES found that a ball
+ * of Long range and Ranged troops behind a thin front, held at the flag (800) with the Support aura, beat tier VII
+ * 78% in Short War on the live content; the B12 exploit set never covered it (`tools/proxies.ts` `longrange_ball`:
+ * 73% in Short and 74% in Standard War against this AI before the fix, n = 100 each).
+ *
+ * Traced, the ball wins by massing. Tier VII read it like any held line (its value ×1.5 plus the enemy turrets in the
+ * push gate's D), so it banked, researched and baited while the ball grew to the pop cap; there the ball's arcs land
+ * on standing troops (a walking one steps out of the circle, A2.7), and it beat an army of equal value. Tier V, which
+ * reads no held line, went at it whenever it could and kept it small (38% in Short War).
+ *
+ * So from tier V, against an enemy army that fields Long range troops worth {@link LONG_RANGE_BALL_MIN} or more
+ * (read from the cards: a Ranged troop whose first attack is an arc with a minimum range):
+ *
+ * - A held ball is fought early and often: its D is its own plain value (it stands at its flag, outside its turrets'
+ *   reach), and a wave goes once the bot's army is worth {@link LR_BALL_WAVE_BP} of it.
+ * - A set ball (held 20 s, worth 300+) is matched by training, not banking: while the bot's army is worth less, the
+ *   failed gate neither banks nor starts a Treasury goal, and no War Council item is bought.
+ * - No bait goes into a held one: every bait charged the whole army at it.
+ * - The train scores add healers and splash against a held one ({@link ballMixBonus}).
+ *
+ * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 32% /
+ * 43% with all of them): early waves 66% / 70%, the train mix 41% / 57%, no bait 42% / 54%, no War Council item 38% /
+ * 50%, matching by training 31% / 45%. Two more rules were built and measured without effect, so they are left out:
+ * meeting a released long-range ball head-on, and taking the flag onto shooters that shell the bot's line from outside
+ * its turret cover (docs/signatures/reports/ai.md, Job 2).
+ *
+ * Same observation, same commands as a player (A7.1). Money in whole gold, ratios in bp.
+ */
+import type { UnitCard } from './book';
+import type { View } from './view';
+
+/** An enemy army with Long range troops worth this much (whole gold) on the lane fields a long-range ball. */
+export const LONG_RANGE_BALL_MIN = 150;
+/** A wave goes at a held long-range ball once the bot's army is worth this share (bp) of the ball's plain value. */
+export const LR_BALL_WAVE_BP = 6000;
+/** Train-score bonuses (bp) against a held long-range ball: Support cards, and cards whose first attack splashes. */
+export const BALL_SUPPORT_BONUS = 6000;
+export const BALL_SPLASH_BONUS = 3000;
+
+/**
+ * The enemy's Long range troops on the lane (whole gold): ground Ranged troops whose first attack is an arc with a
+ * minimum range (A2.7 H6, the card's own data).
+ */
+export function longRangeValue(v: View): number {
+  let sum = 0;
+  for (const u of v.foes) {
+    const s = u.def?.shot;
+    if (u.air || u.summoned || u.levy || !s || u.def?.group !== 'ranged' || !s.arc || s.minRange <= 0) continue;
+    sum += u.value;
+  }
+  return sum;
+}
+
+/**
+ * A card's train-score bonus (bp) against a held long-range ball: a Support card (its heal or aura keeps the army
+ * standing under the arcs; the bot fielded 1% Support there, the ball 20%) and a card whose first attack splashes (a
+ * held ball is a clump).
+ */
+export function ballMixBonus(c: UnitCard): number {
+  return (c.group === 'support' ? BALL_SUPPORT_BONUS : 0) + ((c.shot?.splash ?? 0) > 0 ? BALL_SPLASH_BONUS : 0);
+}

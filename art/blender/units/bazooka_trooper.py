@@ -37,6 +37,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as KG
 from ageborn_art import kit_industrial as KI
@@ -87,6 +88,12 @@ CHIPS = [((-6.0, 61.2), [(-1.7, -1.1), (1.3, -1.5), (1.8, 0.9), (-0.6, 1.5), (-1
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern round type (jowls, a bulb nose) with a bushy moustache and a
+# determined angry lid: a stocky build
+HEAD_TYPE = H.card("modern", "round", hair=None, moustache="bushy", smile_lid=0.0, lid=0.25, lid_tilt=0.8,
+                   brow="angry", mouth="grim", tone="warm")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.CREAM: "cloth",
                            KM.STRIPE_LT: "polymer", R.OLIVE: "cloth", R.OLIVE_LT: "cloth", HELMET: "iron",
                            CHIP: "iron",
@@ -168,7 +175,7 @@ def build(rig):
     g = Geo().capsule((2.0, -10.6, 37.0), (-8.0, -9.4, 22.0), 1.5)   # pack strap
     rig.part("torso", g, R.KHAKI, outline=0.6)
 
-    KI.head_face(rig, brow=R.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=6.0)
+    KI.head_face(rig, spec=HEAD_TYPE, brow=R.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=6.0)
     g = Geo().blob((-6.0, 0, 46.0), (5.6, 9.8, 6.0), p=2.2)
     rig.part("head", g, R.HAIR, finish="hair")
     g = Geo().blob((-2.0, -11.2, 49.0), (2.6, 1.6, 3.4), p=2.2)   # ear
@@ -221,6 +228,8 @@ def build(rig):
                    balls=((0, 0, 5.4), (6.4, 2.0, 4.6), (-5.0, 4.0, 4.4), (1.6, 7.4, 4.0), (-9.4, -1.0, 3.6),
                           (8.8, 6.6, 3.2)))
     KG.smoke_cloud(rig, "root", (MUZZLE[0] + 8.0, -8.0, TZ + 2.0), size=0.75, name="puff", seed=3)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

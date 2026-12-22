@@ -32,6 +32,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
@@ -61,6 +62,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial lean type with wide alert eyes looking up and arched brows over
+# his own tidy moustache: the spotter, a lean build
+HEAD_TYPE = H.card("industrial", "lean", hair=None, beard=None, moustache=None, eyes="wide", lid=0.0, low_lid=0.0,
+                   look=(0.3, 0.4), brow="arched", tone="fair")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR: "fur", I.CREAM_DK: "cloth", CREAM_SEAM: "cloth", THREAD: "cloth",
                            I.IRON: "cloth", I.IRON_LT: "cloth", I.COAL_LT: "cloth", I.COAL: "leather",
                            I.LEATHER: "leather", I.LEATHER_DK: "leather", I.BOOT: "leather", I.WOOD_LT: "wood",
@@ -90,7 +97,7 @@ def build(rig):
     rig.part("bino", g, I.SKIN, outline=0.4)
     rig.track("binoculars", "bino", (HL[0] + 3.0, -1.0, HL[2] + 1.0))
 
-    KI.head_face(rig, brow=I.HAIR, brow_angry=False, mouth_dz=-9.0)
+    KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR, brow_angry=False, mouth_dz=-9.0)
     I.moustache(rig, I.HAIR, curl=True, big=0.9)
     I.back_hair(rig, I.HAIR)
     I.ear(rig)
@@ -148,6 +155,8 @@ def build(rig):
     g = Geo().sphere((muz[0] + 4.0, muz[1] - 2.4, muz[2]), 3.0, cuts=3)
     rig.part("flash", g, glow=I.FLARE_CORE, outline=0)
     I.smoke_puff(rig, "pistol", (muz[0] + 5.0, muz[1], muz[2] + 2.0), size=0.8)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.5, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

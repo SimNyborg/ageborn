@@ -309,7 +309,7 @@ export function SettingsScreen(_p: { route: RouteOf<'settings'> }) {
           <Panel title={t('ui.settings.save')} icon={<DownloadIcon size={24} />} testid="set-save" labelledBy="set-save-t">
             {isTesterProfile(s) ? (
               <p class="set-tester" data-testid="tester-note">
-                <Pill tone="violet" testid="tester-chip">
+                <Pill tone="neutral" testid="tester-chip">
                   {t('tester.chip')}
                 </Pill>
                 <span>{t('tester.chipNote')}</span>

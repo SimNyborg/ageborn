@@ -26,6 +26,7 @@ Art round W3 (the detail standard): damage spots measured in posed frames (item 
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -61,6 +62,11 @@ TROUSERS = "#767B5A"     # kit_modern.legs_v3's olive trousers
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern lean type with a sharp chin and grinning crescent eyes under his
+# own camo streaks: the commando, a lean build
+HEAD_TYPE = H.card("modern", "lean", hair=None, jaw="pointed", smile_lid=0.3, mouth="grin", tone="brown")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.FELT: "cloth",
                            KM.CREAM: "cloth", TROUSERS: "cloth", ROPE: "fur", MW.BOOT: "leather",
                            "#2B2A2E": "leather", R.LEATHER: "leather", KM.MUD: "stone", R.WOOD: "wood",
@@ -102,7 +108,7 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    face = W.trooper(rig, hat="beret", mud=True, mouth_shape="smile", mouth_w=6.0, boot=MW.BOOT)
+    face = W.trooper(rig, head_spec=HEAD_TYPE, hat="beret", mud=True, mouth_shape="smile", mouth_w=6.0, boot=MW.BOOT)
     # W3: the camouflage smock (team-dark blotches), its hem, pocket flap and cuffs, a side seam, the front brace
     MW.tunic_w3(rig, pocket=KM.BRASS)
     MW.cuffs(rig)
@@ -141,6 +147,8 @@ def build(rig):
     rig.part("gun", g, R.SKIN)
     KI.loose(rig, "gun_loose", G0, lambda j: _carbine(rig, j))
     rig.track("clubHead", "gun", BUTT)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

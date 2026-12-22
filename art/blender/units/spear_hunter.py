@@ -23,6 +23,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -40,6 +41,10 @@ FEET = (130, 200)
 ANCHORS = {"head": (2, 70), "hitCenter": (0, 34)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone lean sculpt (a long face and chin, a long straight nose, a narrowed
+# almond squint looking far ahead) with his own swept-back mane: the tall spear hunter
+HEAD_TYPE = H.card("stone", "lean", nose="long", hair=None, beard=None, lid=0.24, low_lid=0.16, look=(0.6, 0.0),
+                   tone=None)
 SKIN = "#A8876F"
 HAIR = "#3A302A"
 FUR = "#6F6255"
@@ -117,17 +122,11 @@ def build(rig):
     rig.part("torso", g, BONE, finish="gloss", outline=0.6)
 
     # head: long lean face, strong nose, stern brow; mane swept back with team feathers
-    g = Geo().blob((2.2, 0, 52.0), (9.4, 9.2, 10.6), p=2.3)
-    g.blob((6.0, 0, 45.6), (6.8, 7.6, 5.0), p=2.3)
-    g.blob((12.2, -0.4, 50.0), (2.8, 2.0, 3.0), p=2.0, rot=(0, -20, 0))   # nose
-    eyes = Geo()
-    for y in (-4.2, 3.6):
-        eyes.blob((9.8, y, 52.2), (3.5, 3.4, 4.1))
-    pup = Geo()
-    for y in (-4.2, 3.6):
-        pup.blob((12.6, y - 0.3, 52.0), (1.3, 2.2, 2.4))
-    face = F.Face(rig, "head", [g, eyes, pup])
-    rig.part("head", g, SKIN)
+    # (Track FACES, heads.py) the Stone lean sculpt, long nose and narrowed eyes in his own head frame; his mane,
+    # stern brow, ochre stripes and mouth stay his own
+    face = H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2.2, 0, 52.0), r=(9.4, 9.2, 10.6), cx=11.0, cz=52.2,
+                  nose=(12.2, -0.4, 50.0), eye_dy=(-4.2, 3.6), eye_r=(3.5, 3.4, 4.1), pupil_r=(1.3, 2.2, 2.4),
+                  mouth_x=11.0, mouth_dz=-7.0, mouth_w=5.4, capped=True, own=("brow", "mouth", "hair"))
     g = Geo().blob((-2.0, 0, 58.6), (9.6, 9.8, 5.2), p=2.2, rot=(0, -12, 0))  # hair cap
     g.blob((-7.8, 0, 52.5), (5.8, 9.2, 8.8), p=2.2)
     for (x0, z0), (x1, z1), r in (((-6, 60), (-15.5, 62), 3.2), ((-8, 55), (-17, 54), 3.0),
@@ -155,9 +154,6 @@ def build(rig):
     g = Geo().capsule((9.0, -7.6, 57.0), (12.4, -1.2, 55.2), 1.9, 1.6)
     g.capsule((12.4, 1.2, 55.2), (9.8, 6.4, 56.8), 1.6, 1.9)
     rig.part("brow", g, HAIR, finish="hair", outline=0.6)
-    rig.part("head", eyes, EYE, highlight=False)
-    rig.joint("pupils", "head", (12.6, 0, 52.0))
-    rig.part("pupils", pup, PUPIL, outline=0)
     g = Geo()
     for z in (47.8, 45.0):
         c = face.hit(7.6, z)
@@ -170,7 +166,6 @@ def build(rig):
     g = Geo()
     face.decal(g, c, [(-2.0, 0.5), (1.8, 0.7), (1.9, -0.3), (-1.9, -0.5)], 0.4)
     rig.part("mouth", g, MOUTH, outline=0, highlight=False)
-    face.eye_marks([(12.2, 52.2)], 3.5, SKIN)
     face.mouths((11.2, 44.8), 5.4)
 
     # team armband on the near arm, fur pad on the far shoulder
@@ -244,6 +239,7 @@ def build(rig):
     rig.track("_foot_l", "foot_l", (2.2, 5.4, 0.0))
     ARM_R = body.arm("r", "spear", tip)
     ARM_L = body.arm("l")
+    H.pin_head(rig, (-1.62, 52.01))   # the head tracker stays where the shipped head put it
     # damage spots (queue item 40; art/blender/README.md, spot_preview.py): never on the face or skin
     # the team armband (the spear crosses the belly band), loincloth and leg wrap, the leather quiver; a torn
     # strip from the loincloth hem

@@ -2,9 +2,9 @@
  "frames": {
   "flailman_attack_b_02": {
    "frame": {
-    "x": 564,
-    "y": 2,
-    "w": 93,
+    "x": 215,
+    "y": 232,
+    "w": 95,
     "h": 94
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 109,
     "y": 184,
-    "w": 93,
+    "w": 95,
     "h": 94
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "flailman_attack_b_02_team": {
    "frame": {
-    "x": 888,
-    "y": 72,
-    "w": 45,
+    "x": 332,
+    "y": 342,
+    "w": 46,
     "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 153,
+    "x": 152,
     "y": 196,
-    "w": 45,
+    "w": 46,
     "h": 65
    },
    "sourceSize": {
@@ -50,9 +50,9 @@
   },
   "flailman_attack_b_03": {
    "frame": {
-    "x": 298,
-    "y": 130,
-    "w": 86,
+    "x": 212,
+    "y": 128,
+    "w": 87,
     "h": 100
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 113,
     "y": 181,
-    "w": 86,
+    "w": 87,
     "h": 100
    },
    "sourceSize": {
@@ -74,18 +74,18 @@
   },
   "flailman_attack_b_03_team": {
    "frame": {
-    "x": 840,
-    "y": 76,
-    "w": 44,
-    "h": 68
+    "x": 274,
+    "y": 330,
+    "w": 43,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 150,
     "y": 195,
-    "w": 44,
-    "h": 68
+    "w": 43,
+    "h": 69
    },
    "sourceSize": {
     "w": 342,
@@ -98,7 +98,7 @@
   },
   "flailman_attack_b_04": {
    "frame": {
-    "x": 201,
+    "x": 83,
     "y": 2,
     "w": 93,
     "h": 133
@@ -122,9 +122,9 @@
   },
   "flailman_attack_b_04_team": {
    "frame": {
-    "x": 799,
-    "y": 2,
-    "w": 44,
+    "x": 228,
+    "y": 330,
+    "w": 42,
     "h": 70
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 155,
     "y": 193,
-    "w": 44,
+    "w": 42,
     "h": 70
    },
    "sourceSize": {
@@ -146,17 +146,17 @@
   },
   "flailman_attack_b_05": {
    "frame": {
-    "x": 388,
+    "x": 180,
     "y": 2,
-    "w": 90,
+    "w": 91,
     "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
+    "x": 157,
     "y": 184,
-    "w": 90,
+    "w": 91,
     "h": 122
    },
    "sourceSize": {
@@ -170,8 +170,8 @@
   },
   "flailman_attack_b_05_team": {
    "frame": {
-    "x": 799,
-    "y": 152,
+    "x": 228,
+    "y": 404,
     "w": 50,
     "h": 69
    },
@@ -194,17 +194,17 @@
   },
   "flailman_attack_b_06": {
    "frame": {
-    "x": 661,
-    "y": 2,
-    "w": 87,
+    "x": 399,
+    "y": 103,
+    "w": 89,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
+    "x": 157,
     "y": 194,
-    "w": 87,
+    "w": 89,
     "h": 83
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "flailman_attack_b_06_team": {
    "frame": {
-    "x": 960,
-    "y": 135,
-    "w": 57,
+    "x": 437,
+    "y": 329,
+    "w": 59,
     "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
+    "x": 158,
     "y": 204,
-    "w": 57,
+    "w": 59,
     "h": 59
    },
    "sourceSize": {
@@ -242,17 +242,17 @@
   },
   "flailman_attack_b_07": {
    "frame": {
-    "x": 388,
-    "y": 128,
-    "w": 66,
+    "x": 275,
+    "y": 2,
+    "w": 67,
     "h": 98
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
+    "x": 161,
     "y": 183,
-    "w": 66,
+    "w": 67,
     "h": 98
    },
    "sourceSize": {
@@ -266,17 +266,17 @@
   },
   "flailman_attack_b_07_team": {
    "frame": {
-    "x": 745,
-    "y": 164,
-    "w": 50,
+    "x": 399,
+    "y": 190,
+    "w": 51,
     "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
+    "x": 161,
     "y": 196,
-    "w": 50,
+    "w": 51,
     "h": 70
    },
    "sourceSize": {
@@ -290,17 +290,17 @@
   },
   "flailman_attack_b_08": {
    "frame": {
-    "x": 650,
-    "y": 100,
-    "w": 91,
+    "x": 303,
+    "y": 104,
+    "w": 92,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
+    "x": 157,
     "y": 187,
-    "w": 91,
+    "w": 92,
     "h": 91
    },
    "sourceSize": {
@@ -314,9 +314,9 @@
   },
   "flailman_attack_b_08_team": {
    "frame": {
-    "x": 853,
-    "y": 148,
-    "w": 51,
+    "x": 321,
+    "y": 273,
+    "w": 52,
     "h": 65
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 159,
     "y": 198,
-    "w": 51,
+    "w": 52,
     "h": 65
    },
    "sourceSize": {
@@ -338,9 +338,9 @@
   },
   "flailman_attack_c_01": {
    "frame": {
-    "x": 482,
-    "y": 2,
-    "w": 78,
+    "x": 131,
+    "y": 267,
+    "w": 80,
     "h": 115
    },
    "rotated": false,
@@ -348,7 +348,7 @@
    "spriteSourceSize": {
     "x": 127,
     "y": 188,
-    "w": 78,
+    "w": 80,
     "h": 115
    },
    "sourceSize": {
@@ -362,8 +362,8 @@
   },
   "flailman_attack_c_01_team": {
    "frame": {
-    "x": 896,
-    "y": 2,
+    "x": 377,
+    "y": 264,
     "w": 49,
     "h": 64
    },
@@ -386,9 +386,9 @@
   },
   "flailman_attack_c_02": {
    "frame": {
-    "x": 130,
-    "y": 143,
-    "w": 120,
+    "x": 2,
+    "y": 379,
+    "w": 121,
     "h": 87
    },
    "rotated": false,
@@ -396,7 +396,7 @@
    "spriteSourceSize": {
     "x": 89,
     "y": 194,
-    "w": 120,
+    "w": 121,
     "h": 87
    },
    "sourceSize": {
@@ -410,9 +410,9 @@
   },
   "flailman_attack_c_02_team": {
    "frame": {
-    "x": 949,
-    "y": 69,
-    "w": 52,
+    "x": 382,
+    "y": 332,
+    "w": 51,
     "h": 62
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 151,
     "y": 204,
-    "w": 52,
+    "w": 51,
     "h": 62
    },
    "sourceSize": {
@@ -435,8 +435,8 @@
   "flailman_attack_c_03": {
    "frame": {
     "x": 2,
-    "y": 146,
-    "w": 124,
+    "y": 287,
+    "w": 125,
     "h": 88
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 86,
     "y": 195,
-    "w": 124,
+    "w": 125,
     "h": 88
    },
    "sourceSize": {
@@ -458,8 +458,8 @@
   },
   "flailman_attack_c_03_team": {
    "frame": {
-    "x": 949,
-    "y": 2,
+    "x": 332,
+    "y": 411,
     "w": 53,
     "h": 63
    },
@@ -482,9 +482,9 @@
   },
   "flailman_attack_c_04": {
    "frame": {
-    "x": 82,
-    "y": 2,
-    "w": 115,
+    "x": 2,
+    "y": 146,
+    "w": 116,
     "h": 137
    },
    "rotated": false,
@@ -492,7 +492,7 @@
    "spriteSourceSize": {
     "x": 91,
     "y": 183,
-    "w": 115,
+    "w": 116,
     "h": 137
    },
    "sourceSize": {
@@ -506,18 +506,18 @@
   },
   "flailman_attack_c_04_team": {
    "frame": {
-    "x": 752,
-    "y": 2,
-    "w": 43,
-    "h": 71
+    "x": 454,
+    "y": 190,
+    "w": 46,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 156,
     "y": 197,
-    "w": 43,
-    "h": 71
+    "w": 46,
+    "h": 70
    },
    "sourceSize": {
     "w": 342,
@@ -532,15 +532,15 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 76,
+    "w": 77,
     "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
+    "x": 159,
     "y": 179,
-    "w": 76,
+    "w": 77,
     "h": 140
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "flailman_attack_c_05_team": {
    "frame": {
-    "x": 793,
-    "y": 77,
-    "w": 43,
+    "x": 439,
+    "y": 2,
+    "w": 44,
     "h": 71
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 159,
     "y": 193,
-    "w": 43,
+    "w": 44,
     "h": 71
    },
    "sourceSize": {
@@ -578,17 +578,17 @@
   },
   "flailman_attack_c_06": {
    "frame": {
-    "x": 550,
-    "y": 121,
-    "w": 96,
+    "x": 127,
+    "y": 386,
+    "w": 97,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
+    "x": 158,
     "y": 189,
-    "w": 96,
+    "w": 97,
     "h": 86
    },
    "sourceSize": {
@@ -602,8 +602,8 @@
   },
   "flailman_attack_c_06_team": {
    "frame": {
-    "x": 908,
-    "y": 141,
+    "x": 430,
+    "y": 264,
     "w": 48,
     "h": 61
    },
@@ -626,8 +626,8 @@
   },
   "flailman_attack_c_07": {
    "frame": {
-    "x": 298,
-    "y": 2,
+    "x": 122,
+    "y": 139,
     "w": 86,
     "h": 124
    },
@@ -650,10 +650,10 @@
   },
   "flailman_attack_c_07_team": {
    "frame": {
-    "x": 745,
-    "y": 89,
+    "x": 314,
+    "y": 199,
     "w": 44,
-    "h": 71
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
@@ -661,7 +661,7 @@
     "x": 162,
     "y": 191,
     "w": 44,
-    "h": 71
+    "h": 70
    },
    "sourceSize": {
     "w": 342,
@@ -674,17 +674,17 @@
   },
   "flailman_attack_c_08": {
    "frame": {
-    "x": 458,
-    "y": 128,
-    "w": 88,
+    "x": 346,
+    "y": 2,
+    "w": 89,
     "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 159,
+    "x": 158,
     "y": 180,
-    "w": 88,
+    "w": 89,
     "h": 97
    },
    "sourceSize": {
@@ -698,18 +698,18 @@
   },
   "flailman_attack_c_08_team": {
    "frame": {
-    "x": 847,
-    "y": 2,
-    "w": 45,
-    "h": 66
+    "x": 282,
+    "y": 403,
+    "w": 46,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
+    "x": 159,
     "y": 195,
-    "w": 45,
-    "h": 66
+    "w": 46,
+    "h": 67
    },
    "sourceSize": {
     "w": 342,
@@ -781,15 +781,15 @@
   "image": "flailman.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1024,
-   "h": 236
+   "w": 512,
+   "h": 476
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.flailman",
    "name": "Flailman",
    "heightLu": 68,
-   "widthLu": 48.0,
+   "widthLu": 49.2,
    "pxPerLu": 1.23,
    "feetPx": [
     174.0,

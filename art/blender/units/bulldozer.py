@@ -28,6 +28,7 @@ Art round W3 (the detail standard): damage spots and the fire and smoke places (
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -73,6 +74,9 @@ PLATE = ((-2.0, TY - 3.2, 23.0), (33.0, 1.8, 6.0))     # the team side armour (p
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 LOOK_SHADE = MW.SHADE_MACHINE
+# the head (Track FACES, item 55 T-R2): the Modern bruiser with stubble: the bulldozer's driver
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard="stubble", moustache=None, tone="warm")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", SEAM: "iron", MW.CHIP: "iron", R.GUNMETAL: "iron",
                            R.STEEL: "iron", STEEL_LT: "iron", GRILLE: "iron", R.RUBBER: "polymer",
                            KM.STRIPE_DK: "polymer", KM.CREAM: "cloth", R.LEATHER: "leather", KM.MUD: "stone",
@@ -189,7 +193,7 @@ def build(rig):
     g = Geo().blob((cx, 0, cz + 3.4), (6.0, 6.4, 5.4), p=2.4)
     rig.part("cmdr", g, team=True)
     hc = (cx + 1.0, 0.0, cz + 13.0)
-    KM.crew_head(rig, "c_head", "cmdr", hc, k=1.0, brow=R.HAIR)
+    KM.crew_head(rig, "c_head", "cmdr", hc, k=1.0, brow=R.HAIR, spec=HEAD_TYPE)
     g = Geo().blob((hc[0] - 0.6, 0, hc[2] + 3.4), (8.4, 8.0, 5.8), p=2.3)
     g.clip((hc[0], 0, hc[2] + 0.6), (0, 0, -1))
     rig.part("c_head", g, R.LEATHER)
@@ -213,6 +217,7 @@ def build(rig):
         g.capsule((TX0 - 6.0 - 4.0 * k, TY - 0.5, 1.6 + 0.4 * k), (TX0 - 10.0 - 4.0 * k, TY - 0.5, 1.6 + 0.4 * k), 1.8)
     rig.part("snap", g, R.RUBBER, finish="gloss", outline=0.5)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (-12.19, 57.79), joint="c_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

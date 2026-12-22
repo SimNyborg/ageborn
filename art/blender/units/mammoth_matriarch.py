@@ -32,6 +32,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -62,6 +63,11 @@ WOOD_DK = "#6A5846"
 BONE = "#EDE3C8"
 KID = "#E3C3A5"
 KID_HAIR = "#4A3A30"
+# the two cave kids (Track FACES, item 55 T-R2): Stone youths that differ, the back one smiling, the front one shouting
+KID_TYPES = {"kid_b": H.card("stone", "youth", hair=None, marks=(), nose="snub", smile_lid=0.5, eye_shape="oval",
+                             mouth="smile", tone=None),
+             "kid_f": H.card("stone", "youth", hair=None, marks=("freckles",), mouth="open", look=(0.4, 0.2),
+                             tone=None)}
 ROCK = "#9A948A"
 EYE = "#F4EEDC"
 PUPIL = "#221C19"
@@ -159,22 +165,17 @@ def _kid(rig, name, parent, x, z, throw=False):
     rig.part(name, g, team=True)
     W1.ring(rig, name, (x, 0, z + 4.4), 7.7, height=2.6, ry=7.1, team=True, segs=28, outline=0.4)   # W1: team-dark belt
     rig.joint(f"{name}_head", name, (x + 1, 0, z + 17.0))
-    g = Geo().blob((x + 1.5, 0, z + 25.0), (8.0, 7.6, 8.0), p=2.25)
-    g.blob((x + 9.2, -0.4, z + 24.0), (2.0, 1.8, 1.8), p=2.0)
-    rig.part(f"{name}_head", g, KID)
+    # (Track FACES, heads.py) a lite head (the mammoth owns the face kit's joint names): two different cave kids
+    H.head(rig, KID_TYPES[name], skin=KID, hair=KID_HAIR, c=(x + 1.5, 0, z + 25.0), r=(8.0, 7.6, 8.0), cx=x + 8.8,
+           cz=z + 26.0, nose=(x + 9.2, -0.4, z + 24.0), eye_dy=(-3.2, 2.8), eye_r=(2.2, 2.2, 2.8),
+           pupil_r=(0.9, 1.3, 1.5), mouth_x=x + 8.8, mouth_dz=-4.8, mouth_w=3.6, capped=True, joint=f"{name}_head",
+           lite=True)
     g = Geo().blob((x - 0.5, 0, z + 29.5), (8.2, 8.0, 5.2), p=2.2)
     g.blob((x - 5.8, 0, z + 25.0), (3.8, 7.2, 6.4), p=2.2)
     for (x0, z0), (x1, z1) in (((x - 1, z + 32), (x - 3, z + 38)), ((x + 3, z + 32), (x + 5, z + 37)),
                                ((x - 5, z + 31), (x - 10, z + 35))):
         g.capsule((x0, 0, z0), (x1, -1, z1), 2.6, 1.0)
     rig.part(f"{name}_head", g, KID_HAIR, finish="hair")
-    for y in (-3.2, 2.8):
-        g = Geo().blob((x + 7.6, y, z + 26.0), (2.2, 2.2, 2.8))
-        rig.part(f"{name}_head", g, EYE, highlight=False)
-        g = Geo().blob((x + 9.3, y - 0.3, z + 25.8), (0.9, 1.3, 1.5))
-        rig.part(f"{name}_head", g, PUPIL, outline=0)
-    g = Geo().blob((x + 8.8, -0.4, z + 21.2), (1.0, 2.6, 1.2), p=2.2)
-    rig.part(f"{name}_head", g, MOUTH, outline=0, highlight=False)
     # near arm (throws for the front kid), far arm grips the rim
     rig.joint(f"{name}_arm", name, (x + 0.5, -7.5, z + 14.5))
     g = Geo().capsule((x + 0.5, -7.5, z + 14.5), (x + 6.0, -8.0, z + 7.5), 2.8, 2.4)

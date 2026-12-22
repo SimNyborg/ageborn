@@ -2,8 +2,8 @@
  "frames": {
   "greatsword_knight_idle_00": {
    "frame": {
-    "x": 1366,
-    "y": 2,
+    "x": 1343,
+    "y": 256,
     "w": 214,
     "h": 249
    },
@@ -26,8 +26,8 @@
   },
   "greatsword_knight_idle_00_team": {
    "frame": {
-    "x": 132,
-    "y": 618,
+    "x": 3925,
+    "y": 2,
     "w": 130,
     "h": 201
    },
@@ -50,8 +50,8 @@
   },
   "greatsword_knight_idle_01": {
    "frame": {
-    "x": 1339,
-    "y": 264,
+    "x": 1332,
+    "y": 536,
     "w": 209,
     "h": 250
    },
@@ -74,8 +74,8 @@
   },
   "greatsword_knight_idle_01_team": {
    "frame": {
-    "x": 2,
-    "y": 618,
+    "x": 3554,
+    "y": 212,
     "w": 126,
     "h": 203
    },
@@ -98,8 +98,8 @@
   },
   "greatsword_knight_idle_02": {
    "frame": {
-    "x": 929,
-    "y": 271,
+    "x": 1035,
+    "y": 2,
     "w": 197,
     "h": 265
    },
@@ -122,7 +122,7 @@
   },
   "greatsword_knight_idle_02_team": {
    "frame": {
-    "x": 2826,
+    "x": 2893,
     "y": 430,
     "w": 118,
     "h": 210
@@ -170,8 +170,8 @@
   },
   "greatsword_knight_idle_03_team": {
    "frame": {
-    "x": 2321,
-    "y": 456,
+    "x": 2368,
+    "y": 2,
     "w": 117,
     "h": 215
    },
@@ -218,8 +218,8 @@
   },
   "greatsword_knight_idle_04_team": {
    "frame": {
-    "x": 2397,
-    "y": 2,
+    "x": 2466,
+    "y": 221,
     "w": 122,
     "h": 213
    },
@@ -242,7 +242,7 @@
   },
   "greatsword_knight_idle_05": {
    "frame": {
-    "x": 1130,
+    "x": 1134,
     "y": 271,
     "w": 205,
     "h": 261
@@ -266,8 +266,8 @@
   },
   "greatsword_knight_idle_05_team": {
    "frame": {
-    "x": 3380,
-    "y": 213,
+    "x": 3389,
+    "y": 424,
     "w": 129,
     "h": 206
    },
@@ -290,9 +290,9 @@
   },
   "greatsword_knight_walk_00": {
    "frame": {
-    "x": 1953,
-    "y": 238,
-    "w": 181,
+    "x": 1999,
+    "y": 2,
+    "w": 184,
     "h": 230
    },
    "rotated": false,
@@ -300,7 +300,7 @@
    "spriteSourceSize": {
     "x": 282,
     "y": 271,
-    "w": 181,
+    "w": 184,
     "h": 230
    },
    "sourceSize": {
@@ -314,9 +314,9 @@
   },
   "greatsword_knight_walk_00_team": {
    "frame": {
-    "x": 3018,
-    "y": 216,
-    "w": 114,
+    "x": 3015,
+    "y": 430,
+    "w": 113,
     "h": 209
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 334,
     "y": 264,
-    "w": 114,
+    "w": 113,
     "h": 209
    },
    "sourceSize": {
@@ -338,9 +338,9 @@
   },
   "greatsword_knight_walk_01": {
    "frame": {
-    "x": 2108,
+    "x": 2187,
     "y": 2,
-    "w": 173,
+    "w": 177,
     "h": 228
    },
    "rotated": false,
@@ -348,7 +348,7 @@
    "spriteSourceSize": {
     "x": 289,
     "y": 283,
-    "w": 173,
+    "w": 177,
     "h": 228
    },
    "sourceSize": {
@@ -362,8 +362,8 @@
   },
   "greatsword_knight_walk_01_team": {
    "frame": {
-    "x": 3393,
-    "y": 2,
+    "x": 3430,
+    "y": 213,
     "w": 120,
     "h": 206
    },
@@ -386,9 +386,9 @@
   },
   "greatsword_knight_walk_02": {
    "frame": {
-    "x": 366,
-    "y": 581,
-    "w": 165,
+    "x": 1707,
+    "y": 503,
+    "w": 170,
     "h": 241
    },
    "rotated": false,
@@ -396,7 +396,7 @@
    "spriteSourceSize": {
     "x": 297,
     "y": 270,
-    "w": 165,
+    "w": 170,
     "h": 241
    },
    "sourceSize": {
@@ -410,9 +410,9 @@
   },
   "greatsword_knight_walk_02_team": {
    "frame": {
-    "x": 3360,
-    "y": 424,
-    "w": 118,
+    "x": 3309,
+    "y": 213,
+    "w": 117,
     "h": 207
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 327,
     "y": 262,
-    "w": 118,
+    "w": 117,
     "h": 207
    },
    "sourceSize": {
@@ -434,9 +434,9 @@
   },
   "greatsword_knight_walk_03": {
    "frame": {
-    "x": 1584,
+    "x": 1630,
     "y": 2,
-    "w": 174,
+    "w": 177,
     "h": 242
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 290,
     "y": 268,
-    "w": 174,
+    "w": 177,
     "h": 242
    },
    "sourceSize": {
@@ -458,8 +458,8 @@
   },
   "greatsword_knight_walk_03_team": {
    "frame": {
-    "x": 3136,
-    "y": 215,
+    "x": 3132,
+    "y": 429,
     "w": 116,
     "h": 208
    },
@@ -482,9 +482,9 @@
   },
   "greatsword_knight_walk_04": {
    "frame": {
-    "x": 1525,
-    "y": 518,
-    "w": 175,
+    "x": 542,
+    "y": 568,
+    "w": 179,
     "h": 246
    },
    "rotated": false,
@@ -492,7 +492,7 @@
    "spriteSourceSize": {
     "x": 287,
     "y": 258,
-    "w": 175,
+    "w": 179,
     "h": 246
    },
    "sourceSize": {
@@ -506,7 +506,7 @@
   },
   "greatsword_knight_walk_04_team": {
    "frame": {
-    "x": 2649,
+    "x": 2707,
     "y": 218,
     "w": 116,
     "h": 211
@@ -530,9 +530,9 @@
   },
   "greatsword_knight_walk_05": {
    "frame": {
-    "x": 1704,
-    "y": 503,
-    "w": 181,
+    "x": 1811,
+    "y": 2,
+    "w": 184,
     "h": 237
    },
    "rotated": false,
@@ -540,7 +540,7 @@
    "spriteSourceSize": {
     "x": 282,
     "y": 271,
-    "w": 181,
+    "w": 184,
     "h": 237
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "greatsword_knight_walk_05_team": {
    "frame": {
-    "x": 3020,
-    "y": 2,
-    "w": 114,
+    "x": 3076,
+    "y": 216,
+    "w": 113,
     "h": 209
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 334,
     "y": 264,
-    "w": 114,
+    "w": 113,
     "h": 209
    },
    "sourceSize": {
@@ -578,9 +578,9 @@
   },
   "greatsword_knight_walk_06": {
    "frame": {
-    "x": 2145,
-    "y": 466,
-    "w": 172,
+    "x": 2181,
+    "y": 478,
+    "w": 175,
     "h": 221
    },
    "rotated": false,
@@ -588,7 +588,7 @@
    "spriteSourceSize": {
     "x": 293,
     "y": 282,
-    "w": 172,
+    "w": 175,
     "h": 221
    },
    "sourceSize": {
@@ -602,9 +602,9 @@
   },
   "greatsword_knight_walk_06_team": {
    "frame": {
-    "x": 3482,
-    "y": 423,
-    "w": 115,
+    "x": 3500,
+    "y": 2,
+    "w": 113,
     "h": 206
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 335,
     "y": 275,
-    "w": 115,
+    "w": 113,
     "h": 206
    },
    "sourceSize": {
@@ -626,9 +626,9 @@
   },
   "greatsword_knight_walk_07": {
    "frame": {
-    "x": 1940,
-    "y": 2,
-    "w": 164,
+    "x": 366,
+    "y": 581,
+    "w": 167,
     "h": 232
    },
    "rotated": false,
@@ -636,7 +636,7 @@
    "spriteSourceSize": {
     "x": 303,
     "y": 269,
-    "w": 164,
+    "w": 167,
     "h": 232
    },
    "sourceSize": {
@@ -650,9 +650,9 @@
   },
   "greatsword_knight_walk_07_team": {
    "frame": {
-    "x": 3138,
-    "y": 2,
-    "w": 114,
+    "x": 3193,
+    "y": 214,
+    "w": 112,
     "h": 208
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 338,
     "y": 262,
-    "w": 114,
+    "w": 112,
     "h": 208
    },
    "sourceSize": {
@@ -674,9 +674,9 @@
   },
   "greatsword_knight_walk_08": {
    "frame": {
-    "x": 1777,
-    "y": 244,
-    "w": 172,
+    "x": 1881,
+    "y": 490,
+    "w": 174,
     "h": 234
    },
    "rotated": false,
@@ -684,7 +684,7 @@
    "spriteSourceSize": {
     "x": 296,
     "y": 267,
-    "w": 172,
+    "w": 174,
     "h": 234
    },
    "sourceSize": {
@@ -698,9 +698,9 @@
   },
   "greatsword_knight_walk_08_team": {
    "frame": {
-    "x": 2948,
-    "y": 430,
-    "w": 109,
+    "x": 2971,
+    "y": 2,
+    "w": 105,
     "h": 210
    },
    "rotated": false,
@@ -708,7 +708,7 @@
    "spriteSourceSize": {
     "x": 344,
     "y": 259,
-    "w": 109,
+    "w": 105,
     "h": 210
    },
    "sourceSize": {
@@ -722,9 +722,9 @@
   },
   "greatsword_knight_walk_09": {
    "frame": {
-    "x": 1762,
-    "y": 2,
-    "w": 174,
+    "x": 1786,
+    "y": 248,
+    "w": 177,
     "h": 238
    },
    "rotated": false,
@@ -732,7 +732,7 @@
    "spriteSourceSize": {
     "x": 291,
     "y": 257,
-    "w": 174,
+    "w": 177,
     "h": 238
    },
    "sourceSize": {
@@ -746,9 +746,9 @@
   },
   "greatsword_knight_walk_09_team": {
    "frame": {
-    "x": 2523,
+    "x": 2489,
     "y": 2,
-    "w": 112,
+    "w": 107,
     "h": 213
    },
    "rotated": false,
@@ -756,7 +756,7 @@
    "spriteSourceSize": {
     "x": 339,
     "y": 249,
-    "w": 112,
+    "w": 107,
     "h": 213
    },
    "sourceSize": {
@@ -770,8 +770,8 @@
   },
   "greatsword_knight_attack_00": {
    "frame": {
-    "x": 829,
-    "y": 2,
+    "x": 929,
+    "y": 272,
     "w": 201,
     "h": 265
    },
@@ -794,7 +794,7 @@
   },
   "greatsword_knight_attack_00_team": {
    "frame": {
-    "x": 2769,
+    "x": 2827,
     "y": 216,
     "w": 123,
     "h": 210
@@ -818,8 +818,8 @@
   },
   "greatsword_knight_attack_01": {
    "frame": {
-    "x": 1889,
-    "y": 482,
+    "x": 1967,
+    "y": 243,
     "w": 252,
     "h": 231
    },
@@ -842,8 +842,8 @@
   },
   "greatsword_knight_attack_01_team": {
    "frame": {
-    "x": 3945,
-    "y": 2,
+    "x": 2,
+    "y": 618,
     "w": 143,
     "h": 196
    },
@@ -866,9 +866,9 @@
   },
   "greatsword_knight_attack_02": {
    "frame": {
-    "x": 1232,
-    "y": 2,
-    "w": 130,
+    "x": 733,
+    "y": 555,
+    "w": 135,
     "h": 258
    },
    "rotated": false,
@@ -876,7 +876,7 @@
    "spriteSourceSize": {
     "x": 304,
     "y": 256,
-    "w": 130,
+    "w": 135,
     "h": 258
    },
    "sourceSize": {
@@ -890,8 +890,8 @@
   },
   "greatsword_knight_attack_02_team": {
    "frame": {
-    "x": 3513,
-    "y": 212,
+    "x": 3522,
+    "y": 423,
     "w": 141,
     "h": 205
    },
@@ -914,9 +914,9 @@
   },
   "greatsword_knight_attack_03": {
    "frame": {
-    "x": 542,
-    "y": 568,
-    "w": 170,
+    "x": 1455,
+    "y": 2,
+    "w": 171,
     "h": 249
    },
    "rotated": false,
@@ -924,7 +924,7 @@
    "spriteSourceSize": {
     "x": 264,
     "y": 263,
-    "w": 170,
+    "w": 171,
     "h": 249
    },
    "sourceSize": {
@@ -938,7 +938,7 @@
   },
   "greatsword_knight_attack_03_team": {
    "frame": {
-    "x": 2680,
+    "x": 2747,
     "y": 433,
     "w": 142,
     "h": 210
@@ -986,7 +986,7 @@
   },
   "greatsword_knight_attack_04_team": {
    "frame": {
-    "x": 2260,
+    "x": 2223,
     "y": 234,
     "w": 127,
     "h": 218
@@ -1034,8 +1034,8 @@
   },
   "greatsword_knight_attack_05_team": {
    "frame": {
-    "x": 2285,
-    "y": 2,
+    "x": 2354,
+    "y": 234,
     "w": 108,
     "h": 217
    },
@@ -1082,9 +1082,9 @@
   },
   "greatsword_knight_attack_06_team": {
    "frame": {
-    "x": 3220,
-    "y": 638,
-    "w": 119,
+    "x": 3684,
+    "y": 208,
+    "w": 118,
     "h": 181
    },
    "rotated": false,
@@ -1092,7 +1092,7 @@
    "spriteSourceSize": {
     "x": 355,
     "y": 294,
-    "w": 119,
+    "w": 118,
     "h": 181
    },
    "sourceSize": {
@@ -1130,8 +1130,8 @@
   },
   "greatsword_knight_attack_07_team": {
    "frame": {
-    "x": 2442,
-    "y": 441,
+    "x": 2600,
+    "y": 2,
     "w": 105,
     "h": 212
    },
@@ -1178,8 +1178,8 @@
   },
   "greatsword_knight_attack_08_team": {
    "frame": {
-    "x": 3825,
-    "y": 2,
+    "x": 3925,
+    "y": 207,
     "w": 116,
     "h": 200
    },
@@ -1226,9 +1226,9 @@
   },
   "greatsword_knight_attack_09_team": {
    "frame": {
-    "x": 2639,
-    "y": 2,
-    "w": 115,
+    "x": 2592,
+    "y": 219,
+    "w": 111,
     "h": 212
    },
    "rotated": false,
@@ -1236,7 +1236,7 @@
    "spriteSourceSize": {
     "x": 340,
     "y": 257,
-    "w": 115,
+    "w": 111,
     "h": 212
    },
    "sourceSize": {
@@ -1250,8 +1250,8 @@
   },
   "greatsword_knight_attack_10": {
    "frame": {
-    "x": 1034,
-    "y": 2,
+    "x": 929,
+    "y": 541,
     "w": 194,
     "h": 265
    },
@@ -1274,9 +1274,9 @@
   },
   "greatsword_knight_attack_10_team": {
    "frame": {
-    "x": 3256,
-    "y": 213,
-    "w": 120,
+    "x": 3379,
+    "y": 2,
+    "w": 117,
     "h": 207
    },
    "rotated": false,
@@ -1284,7 +1284,7 @@
    "spriteSourceSize": {
     "x": 324,
     "y": 259,
-    "w": 120,
+    "w": 117,
     "h": 207
    },
    "sourceSize": {
@@ -1298,8 +1298,8 @@
   },
   "greatsword_knight_attack_11": {
    "frame": {
-    "x": 939,
-    "y": 540,
+    "x": 1127,
+    "y": 541,
     "w": 201,
     "h": 263
    },
@@ -1322,8 +1322,8 @@
   },
   "greatsword_knight_attack_11_team": {
    "frame": {
-    "x": 3061,
-    "y": 429,
+    "x": 3080,
+    "y": 2,
     "w": 122,
     "h": 208
    },
@@ -1346,7 +1346,7 @@
   },
   "greatsword_knight_hit_00": {
    "frame": {
-    "x": 2758,
+    "x": 2709,
     "y": 2,
     "w": 258,
     "h": 210
@@ -1370,8 +1370,8 @@
   },
   "greatsword_knight_hit_00_team": {
    "frame": {
-    "x": 2826,
-    "y": 644,
+    "x": 3929,
+    "y": 411,
     "w": 156,
     "h": 178
    },
@@ -1394,8 +1394,8 @@
   },
   "greatsword_knight_hit_01": {
    "frame": {
-    "x": 2391,
-    "y": 223,
+    "x": 2360,
+    "y": 455,
     "w": 254,
     "h": 214
    },
@@ -1418,8 +1418,8 @@
   },
   "greatsword_knight_hit_01_team": {
    "frame": {
-    "x": 3061,
-    "y": 641,
+    "x": 3522,
+    "y": 632,
     "w": 155,
     "h": 181
    },
@@ -1442,8 +1442,8 @@
   },
   "greatsword_knight_hit_02": {
    "frame": {
-    "x": 1144,
-    "y": 536,
+    "x": 1236,
+    "y": 2,
     "w": 215,
     "h": 250
    },
@@ -1466,8 +1466,8 @@
   },
   "greatsword_knight_hit_02_team": {
    "frame": {
-    "x": 3256,
-    "y": 2,
+    "x": 3252,
+    "y": 426,
     "w": 133,
     "h": 207
    },
@@ -1514,7 +1514,7 @@
   },
   "greatsword_knight_hit_03_team": {
    "frame": {
-    "x": 2896,
+    "x": 2954,
     "y": 216,
     "w": 118,
     "h": 210
@@ -1538,8 +1538,8 @@
   },
   "greatsword_knight_hit_04": {
    "frame": {
-    "x": 733,
-    "y": 555,
+    "x": 829,
+    "y": 2,
     "w": 202,
     "h": 266
    },
@@ -1562,8 +1562,8 @@
   },
   "greatsword_knight_hit_04_team": {
    "frame": {
-    "x": 2551,
-    "y": 441,
+    "x": 2618,
+    "y": 435,
     "w": 125,
     "h": 211
    },
@@ -1586,7 +1586,7 @@
   },
   "greatsword_knight_die_00": {
    "frame": {
-    "x": 3517,
+    "x": 3617,
     "y": 2,
     "w": 304,
     "h": 202
@@ -1610,8 +1610,8 @@
   },
   "greatsword_knight_die_00_team": {
    "frame": {
-    "x": 3903,
-    "y": 404,
+    "x": 3132,
+    "y": 641,
     "w": 181,
     "h": 173
    },
@@ -1634,7 +1634,7 @@
   },
   "greatsword_knight_die_01": {
    "frame": {
-    "x": 1552,
+    "x": 1561,
     "y": 255,
     "w": 221,
     "h": 244
@@ -1658,8 +1658,8 @@
   },
   "greatsword_knight_die_01_team": {
    "frame": {
-    "x": 3187,
-    "y": 427,
+    "x": 3206,
+    "y": 2,
     "w": 169,
     "h": 207
    },
@@ -1682,8 +1682,8 @@
   },
   "greatsword_knight_die_02": {
    "frame": {
-    "x": 1363,
-    "y": 518,
+    "x": 1545,
+    "y": 509,
     "w": 158,
     "h": 248
    },
@@ -1706,8 +1706,8 @@
   },
   "greatsword_knight_die_02_team": {
    "frame": {
-    "x": 2138,
-    "y": 234,
+    "x": 2059,
+    "y": 478,
     "w": 118,
     "h": 228
    },
@@ -1730,8 +1730,8 @@
   },
   "greatsword_knight_die_03": {
    "frame": {
-    "x": 3658,
-    "y": 404,
+    "x": 3684,
+    "y": 411,
     "w": 241,
     "h": 190
    },
@@ -1754,8 +1754,8 @@
   },
   "greatsword_knight_die_03_team": {
    "frame": {
-    "x": 3825,
-    "y": 206,
+    "x": 149,
+    "y": 618,
     "w": 192,
     "h": 194
    },
@@ -1778,8 +1778,8 @@
   },
   "greatsword_knight_die_04": {
    "frame": {
-    "x": 2454,
-    "y": 657,
+    "x": 2893,
+    "y": 644,
     "w": 222,
     "h": 144
    },
@@ -1802,8 +1802,8 @@
   },
   "greatsword_knight_die_04_team": {
    "frame": {
-    "x": 3658,
-    "y": 208,
+    "x": 3929,
+    "y": 593,
     "w": 162,
     "h": 107
    },
@@ -1826,8 +1826,8 @@
   },
   "greatsword_knight_die_05": {
    "frame": {
-    "x": 3343,
-    "y": 638,
+    "x": 2360,
+    "y": 673,
     "w": 249,
     "h": 139
    },
@@ -1850,8 +1850,8 @@
   },
   "greatsword_knight_die_05_team": {
    "frame": {
-    "x": 2321,
-    "y": 675,
+    "x": 3389,
+    "y": 634,
     "w": 129,
     "h": 147
    },
@@ -1874,8 +1874,8 @@
   },
   "greatsword_knight_die_06": {
    "frame": {
-    "x": 3596,
-    "y": 633,
+    "x": 2613,
+    "y": 673,
     "w": 248,
     "h": 135
    },
@@ -1898,8 +1898,8 @@
   },
   "greatsword_knight_die_06_team": {
    "frame": {
-    "x": 2680,
-    "y": 647,
+    "x": 2059,
+    "y": 710,
     "w": 139,
     "h": 101
    },
@@ -1922,8 +1922,8 @@
   },
   "greatsword_knight_die_07": {
    "frame": {
-    "x": 3848,
-    "y": 598,
+    "x": 3681,
+    "y": 605,
     "w": 236,
     "h": 131
    },
@@ -1946,8 +1946,8 @@
   },
   "greatsword_knight_die_07_team": {
    "frame": {
-    "x": 2145,
-    "y": 691,
+    "x": 3921,
+    "y": 704,
     "w": 166,
     "h": 98
    },
@@ -2088,7 +2088,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 4096,
-   "h": 824
+   "h": 816
   },
   "scale": "3",
   "ageborn": {

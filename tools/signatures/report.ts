@@ -78,6 +78,27 @@ export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'AI', name: 'AI rows (strength)', target: 'the AI track\'s rows on drop content (reported)' },
 ];
 
+/**
+ * G5 rows the lead reads against the same proxy on the live content, with the points the drop's row may sit above
+ * the live one (A18.17.14, 2026-12-21: the held long-range ball wins as much on the live content, a live finding the
+ * AI fixes; until then the Legion screen passes when the drop adds no more than 2 points).
+ */
+export const LIVE_READ_PROXIES: Readonly<Record<string, number>> = { legion_screen: 2 };
+
+/** The leading number of a check's value ("77.0% [67.8, 84.2]" is 77). */
+const leading = (v: string): number => Number.parseFloat(v);
+
+/** A G5 win-rate row of a proxy in {@link LIVE_READ_PROXIES}, read against the live row; null for any other check. */
+function liveReading(c: Check, live: Check | undefined): { target: string; value: string; verdict: RowVerdict; note: string } | null {
+  const m = /^exploit\.([a-z_]+)\.[a-z0-9.]+\.winRate$/.exec(c.id);
+  const slack = m ? LIVE_READ_PROXIES[m[1] as string] : undefined;
+  if (slack === undefined) return null;
+  const target = `≤ the same proxy on the live content + ${slack} points (A18.17.14)`;
+  if (!live || !Number.isFinite(leading(live.value))) return { target, value: c.value, verdict: 'pending', note: 'needs the live row (reports/sig<n>-live)' };
+  const d = leading(c.value) - leading(live.value);
+  return { target, value: `${c.value}; live ${live.value} (${d >= 0 ? '+' : ''}${d.toFixed(1)} points)`, verdict: d <= slack ? 'pass' : 'fail', note: 'read against the live row (the held long-range ball is a live finding, the AI\'s fix)' };
+}
+
 /** A G2 row's value: the matrix, then the scenario or, for a breaker of Cover or the testudo, G6's cut (the equal-gold share reported). */
 function g2Value(r: G2Row): string {
   const m = `matrix ${pct(r.matrixBp)}`;
@@ -272,13 +293,15 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       // a G7 row that fails on the live content too predates the drop
       const lc = g.gate === 'G7' && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
       const before = lc?.verdict === 'fail';
-      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined].filter((x) => x).join('; ');
+      // a G5 row the lead reads against the same proxy on the live content
+      const vsLive = r.tool === 'exploits' ? liveReading(c, liveChecks.get(`exploits|${c.id}`)) : null;
+      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note].filter((x) => x).join('; ');
       rows.push({
         gate: g.gate,
         row: `${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
-        target: c.target,
-        value: c.value,
-        verdict: (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
+        target: vsLive?.target ?? c.target,
+        value: vsLive?.value ?? c.value,
+        verdict: vsLive ? vsLive.verdict : (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
         contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
         date: r.createdAt,
         source: path.relative(o.reportsDir, r.file),

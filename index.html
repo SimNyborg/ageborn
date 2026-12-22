@@ -36,7 +36,8 @@
       .sp-top { transform-origin: 25px 22.3px; animation: sp-drain 2.8s linear infinite; }
       .sp-bot { transform-origin: 25px 30.8px; animation: sp-fill 2.8s linear infinite; }
       .sp-fall { animation: sp-fall 2.8s linear infinite; }
-      /* the march: one WebP atlas, a row per troop, 8 walk frames, on the Stone arena's road; sizes in atlas px times --s.
+      /* the march: one WebP atlas, a row per troop, 8 walk frames with the troop's contact shadow drawn in (so no shadow
+         waits on the road for its troop), on the Stone arena's road; sizes in atlas px times --s.
          The road moves 106.6 atlas px a second, each walk cycle covers its stride in that time, so no foot slides. */
       .sp-march { position: relative; width: calc(520px * var(--s)); height: calc(132px * var(--s)); margin-top: calc(10px * var(--s)); }
       .sp-march::before { content: ''; position: absolute; left: -45%; right: -45%; top: -55%; bottom: -10%;
@@ -45,17 +46,12 @@
         -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); }
       .sp-road i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(100% + 1376px * var(--s)); animation: sp-road 12.9s linear infinite;
         background: url(/splash/road.webp) 0 0 / calc(1376px * var(--s)) 100% repeat-x; }
-      .sp-sh { position: absolute; bottom: calc(18px * var(--s)); width: calc(56px * var(--s)); height: calc(11px * var(--s)); margin-left: calc(-28px * var(--s));
-        border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 12, 4, 0.55), rgba(20, 12, 4, 0)); }
       .sp-u { position: absolute; bottom: calc(13px * var(--s)); height: calc(116px * var(--s)); overflow: hidden; }
-      .sp-u img { display: block; width: calc(792px * var(--s)); height: calc(348px * var(--s)); max-width: none;
+      .sp-u img { display: block; width: calc(824px * var(--s)); height: calc(348px * var(--s)); max-width: none;
         transform: translate(0, var(--y)); animation: sp-walk var(--cyc) steps(8) infinite; }
       .sp-u1 { left: calc((150px - 49px) * var(--s)); width: calc(87px * var(--s)); --y: 0px; --x8: calc(-696px * var(--s)); --cyc: 616ms; }
       .sp-u2 { left: calc((262px - 42px) * var(--s)); width: calc(80px * var(--s)); --y: calc(-116px * var(--s)); --x8: calc(-640px * var(--s)); --cyc: 616ms; }
-      .sp-u3 { left: calc((378px - 26px) * var(--s)); width: calc(99px * var(--s)); --y: calc(-232px * var(--s)); --x8: calc(-792px * var(--s)); --cyc: 577ms; }
-      .sp-s1 { left: calc(150px * var(--s)); }
-      .sp-s2 { left: calc(262px * var(--s)); }
-      .sp-s3 { left: calc(378px * var(--s)); }
+      .sp-u3 { left: calc((378px - 30px) * var(--s)); width: calc(103px * var(--s)); --y: calc(-232px * var(--s)); --x8: calc(-824px * var(--s)); --cyc: 577ms; }
       .sp-u1 img { animation-delay: -0.21s; }
       .sp-u3 img { animation-delay: -0.4s; }
       @keyframes sp-in { from { transform: translateY(12px) scale(0.92); } }
@@ -103,7 +99,6 @@
         </svg>
         <div class="sp-march">
           <div class="sp-road"><i></i></div>
-          <b class="sp-sh sp-s1"></b><b class="sp-sh sp-s2"></b><b class="sp-sh sp-s3"></b>
           <i class="sp-u sp-u1"><img src="/splash/troops.webp" alt="" fetchpriority="low" decoding="async" /></i>
           <i class="sp-u sp-u2"><img src="/splash/troops.webp" alt="" fetchpriority="low" decoding="async" /></i>
           <i class="sp-u sp-u3"><img src="/splash/troops.webp" alt="" fetchpriority="low" decoding="async" /></i>

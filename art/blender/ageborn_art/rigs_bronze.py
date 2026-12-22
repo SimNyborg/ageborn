@@ -254,11 +254,21 @@ def sparks(rig, joint, at, size=1.0, name="sparks", color=FIRE, core=FIRE_CORE, 
 # -- cartoon kit v2 (art director plan 2026-09-30) ------------------------------------------------
 def face_kit(rig, cx=12.0, cz=50.0, skin=SKIN, brow=HAIR, eye_r=(3.4, 3.2, 4.2), eye_dy=(-4.6, 4.4),
              center=(2, 0, 49.0), r=(11.4, 10.8, 11.2), nose=(13.4, -0.6, 48.0), nose_r=(3.0, 2.9, 3.1),
-             extra=(), mouth_z=None, mouth_w=5.2, brow_tilt=2.2, head="head"):
+             extra=(), mouth_z=None, mouth_w=5.2, brow_tilt=2.2, head="head", spec=None):
     """Head ball, big eyes (pupils on their own joint), an angry brow on a `brow` joint, a
     default mouth decal (`mouth`) and the face kit (face.py): lids, squeeze, X and spiral eyes,
     grit, yell, O and KO tongue. `extra` are Geo objects that sit on the face (a beard) so
-    the decals land on them. Returns the Face."""
+    the decals land on them. Returns the Face.
+
+    `spec` (Track FACES, `heads.card("bronze", ...)`): the head type's sculpt, nose, eyes and lids, brows, resting
+    mouth and facial hair in this head's frame (the unit keeps drawing its own hair, helmet and any beard it passes in
+    `extra`; give the spec `hair=None`). Without a spec the head is the shipped one, byte for byte."""
+    if spec is not None:
+        from . import heads as H
+        return H.head(rig, spec, skin=skin, hair=brow, c=center, r=r, cx=cx - 0.2, cz=cz, nose=nose,
+                      eye_dy=eye_dy, eye_r=eye_r, pupil_r=(1.4, 2.1, 2.2), mouth_x=cx - 1.0,
+                      mouth_dz=(mouth_z - cz) if mouth_z is not None else -7.0, mouth_w=mouth_w, capped=True,
+                      extra_geos=extra, joint=head, part_hair=False, brow_hex=brow)
     from . import face as FK
     g = Geo().blob(center, r, p=2.3)
     g.blob(nose, nose_r, p=2.0)

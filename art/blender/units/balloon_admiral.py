@@ -32,6 +32,7 @@ Animation (art director plan 2026-09-30, `ageborn_art/moves.py`, `kit_medieval.p
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import look
@@ -72,6 +73,10 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 0.93
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Gunpowder round type (jowls, a bulb nose, smiling crescent eyes) with his
+# own white whiskers and walrus moustache: the jolly admiral in the basket
+HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, moustache=None, tone="warm")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {WICKER: "wood", WICKER_DK: "wood", ROPE: "cloth", SAND: "cloth", HAIR: "fur", BOMB: "iron",
                   PATCH: "cloth", HAT: "cloth", FUSE: "cloth", B.CREAM: "cloth", B.BRASS: "bronze", B.WOOD: "wood",
                   B.TAN: "cloth", B.BLACK: "leather", B.SKIN: "skin", NET: "cloth", "team": "cloth"}
@@ -89,7 +94,7 @@ PUFF_LIP = "#C98C7C"
 PUFFER = {B.CREAM: PUFF_BELLY, B.BRASS: "#E2C36E", PATCH: "#E4D6AE"}
 PUFFER_KINDS = {PUFF_BELLY: "hide", PUFF_SPOT: "hide", PUFF_SPINE: "bone", PUFF_EYE: "glass", PUFF_PUPIL: "glass",
                 PUFF_LIP: "hide", "#E2C36E": "gold", "#E4D6AE": "cloth"}
-SKINS = {"pufferfish_balloon": {"palette": PUFFER, "kinds": PUFFER_KINDS}}
+SKINS = {"pufferfish_balloon": {"palette": dict(SKIN_PALETTE, **PUFFER), "kinds": PUFFER_KINDS}}
 
 
 def _on_env(a_deg, z, lift=0.4):
@@ -375,15 +380,12 @@ def build(rig):
     rig.part("torso", g, B.BRASS, finish="metal", outline=0.5)
     g = Geo().blob(P(1.2, 0, 37.2), (6.8, 7.2, 2.4), p=2.4)
     rig.part("torso", g, B.CREAM)
-    head = Geo().blob(P(2, 0, 48.5), (11.6, 11.0, 11.4), p=2.3)
-    head.blob(P(6, 0, 43.0), (8.6, 9.4, 6.2), p=2.2)
-    head.blob(P(13.8, -0.6, 46.6), (3.8, 3.2, 3.6), p=2.0)
     hair = Geo().blob(P(4.5, -10.2, 44.5), (4.6, 2.4, 6.0), p=2.2)       # whiskers
     hair.blob(P(-5.8, 0, 47.0), (5.6, 10.2, 6.4), p=2.2)
     cx, cz = P(12.0, 0, 49.6)[0], P(12.0, 0, 49.6)[2]
-    K.face2(rig, [head, hair], B.SKIN, cx=cx, cz=cz, eye_dy=(-4.6, 4.4), eye_r=(3.6, 3.4, 4.2),
-            brow=HAIR, mouth_dz=-8.4, mouth_x=cx + 0.8, eye_at=(cx + 1.8, cz + 0.2), mark_r=3.9)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=HAIR, c=P(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=cx, cz=cz,
+           nose=P(13.8, -0.6, 46.6), eye_dy=(-4.6, 4.4), eye_r=(3.6, 3.4, 4.2), mouth_x=cx + 0.8, mouth_dz=-8.4,
+           capped=True, extra_geos=[hair], brow_hex=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     g = Geo().blob(P(13.4, -4.0, 43.8), (3.0, 5.0, 2.2), p=2.2, rot=(24, 0, 0))    # walrus moustache
     g.blob(P(13.4, 3.0, 43.8), (3.0, 5.0, 2.2), p=2.2, rot=(-24, 0, 0))
@@ -456,6 +458,7 @@ def build(rig):
     rig.track("muzzle", "bomb", (bx, by, bz - 4.0))
     if getattr(rig, "skin", None) == "pufferfish_balloon":
         _pufferfish(rig)
+    H.pin_head(rig, (1.78, 61.92), torso=("envelope",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

@@ -36,6 +36,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -72,6 +73,11 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial bruiser (a square jaw, a broad broken nose, small deep-set
+# eyes) with stubble under his own moustache: grim behind the mantlet, a stocky build
+HEAD_TYPE = H.card("industrial", "bruiser", hair=None, moustache=None, beard="stubble", tone="deep")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR: "fur", I.DENIM: "cloth", PUTTEE: "cloth", PUTTEE_DK: "cloth",
                            THREAD: "cloth", I.COAL_LT: "cloth", I.CREAM: "cloth", I.LEATHER: "leather",
                            I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather", WOOD: "wood",
@@ -108,7 +114,7 @@ def build(rig):
     I.jacket(rig, hem_z=13.0)
     g = Geo().capsule((9.8, -8.0, 36.0), (9.6, 7.0, 21.0), 1.3)
     rig.part("torso", g, I.LEATHER, outline=0.5)
-    face = KI.head_face(rig, brow=I.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
     del face
     I.moustache(rig, I.HAIR, curl=False)
     I.ear(rig)
@@ -128,6 +134,8 @@ def build(rig):
     KI.loose(rig, "rifle_loose", FIST, lambda j: _drill(rig, j, FIST))
     rig.track("bayonetTip", "rifle", tip)
     I.fuse_spark(rig, "rifle", (tip[0] + 0.5, tip[1] - 2.0, tip[2] + 1.0), size=2.2, name="sparks", hidden=True)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.67, 48.41), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 
