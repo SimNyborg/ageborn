@@ -195,6 +195,37 @@ def _tone(groups):
 WINDOW_STRIPS = ((Z0 + 63, -154.0, -112.0, -143.0), (Z0 + 144, -150.0, -110.0, -121.0))
 
 
+def _bays(rig):
+    """Job 3 (REVIEW job 7, S2-2): the value anchor and tertiary detail between the turret boxes, each checked outside
+    them: a cargo bay on the lower armour band's left between two legs (a star-white frame round a dark recess with
+    two ribs and a lit sill: the base's darkest shape), and a row of three service hatches on the middle armour band's
+    left (dark, each in a frame with a lit sill)."""
+    fr, dark, sill, rib = Geo(), Geo(), Geo(), Geo()
+
+    def sec(g, a0, a1, z0, z1, relief, depth=0.6):
+        KD.sector_panel(g, SP, radius_at, math.radians(a0), math.radians(a1), z0, z1, relief=relief, depth=depth,
+                        squash=0.8)
+    a0, a1, z0, z1 = -118.0, -96.0, Z0 + 9.0, Z0 + 25.0
+    for a in (a0, a1, (a0 + a1) / 2):
+        for z in (z0, z1):
+            assert not in_box(on_hull(a, z, 2.0))
+    sec(fr, a0, a1, z0, z1, 2.4, 1.0)
+    sec(dark, a0 + 2.4, a1 - 2.4, z0 + 2.4, z1 - 2.0, 2.9)
+    sec(sill, a0 + 1.6, a1 - 1.6, z0 + 1.0, z0 + 2.6, 3.0)
+    for a in (a0 + 8.0, a1 - 8.0):
+        sec(rib, a - 0.7, a + 0.7, z0 + 2.6, z1 - 2.0, 3.1, 0.4)
+    for a in (-140.0, -128.0, -116.0):
+        z = Z0 + 107.0
+        assert not in_box(on_hull(a, z, 2.0))
+        sec(fr, a - 4.2, a + 4.2, z - 4.2, z + 4.2, 2.6, 1.0)
+        sec(dark, a - 3.0, a + 3.0, z - 2.8, z + 2.8, 3.1)
+        sec(sill, a - 3.6, a + 3.6, z - 4.2, z - 3.0, 3.2)
+    rig.part("body", fr, ARM_T[0][0], finish="gloss", outline=0.4, outline_hex=K.STAR_TRIM)
+    rig.part("body", dark, HOLE, outline=0, highlight=False)
+    rig.part("body", sill, ARM_T[0][1], outline=0, highlight=False)
+    rig.part("body", rib, HULL_T[2][0], outline=0, highlight=False)
+
+
 def build(rig, M):
     for j, pos in (("tip", (SP[0], SP[1], Z0 + 210)), ("fin", (SP[0] - 44, SP[1], 70)), ("leg", (0, 0, 0)),
                    ("strut", (0, 0, 0))):
@@ -290,6 +321,7 @@ def build(rig, M):
     rig.part("body", bez, ARM_T[0][0], finish="gloss", outline=0.5, outline_hex=K.STAR_TRIM)
     rig.part("body", port, GLASS, finish="gloss", outline=0)
     rig.part("body", glint, GLASS_SKY, highlight=False, outline=0)
+    _bays(rig)
     # small mint lamps where the code's hull lights glow (60, 140, 204)
     for z, r in ((60, 2.4), (140, 2.2), (204, 2.0)):
         KD.lamp(rig, "body", (SP[0], SP[1] - radius_at(z) * 0.8 - 3.4, z), r=r)
@@ -381,8 +413,9 @@ def build(rig, M):
     rig.part("body", g, team=True)
     g = Geo().blob((door[0] + 3.4, door[1] - 4.9, Z0 + 25.0), (11.2, 4.1, 2.0), p=4.0, rot=(0, 0, -28))
     look.team_part(rig, "body", g, outline=0)
+    # (job 3: the open hatch a dark opening, in place of a mint glow slab: the code's gate light glows in it)
     g = Geo().blob((door[0] + 4.2, door[1] - 6.8, Z0 + 13), (7, 3, 9.5), p=4.0, rot=(0, 0, -28))
-    rig.part("body", g, glow=K.MINT_CORE, outline=0)
+    rig.part("body", g, HOLE, outline=0, highlight=False)
 
     # hover decks at the mounts (a star-white deck, a team rim, a dark skirt), on struts back into the hull
     for i, (x, y, z) in enumerate(M):
