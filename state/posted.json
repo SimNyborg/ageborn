@@ -1121,6 +1121,21 @@
    "pillar": "devlog",
    "hook": "dilemma batch 12-16",
    "trial": false
+  },
+  {
+   "id": "18191435242424304",
+   "permalink": "https://www.instagram.com/reel/DhP9QpizPnj/",
+   "timestamp": "2026-12-22T11:35:00+0000",
+   "name": "dv38-santas-budget",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2 xmas",
+   "trial": false,
+   "length_s": 26.2,
+   "format": "devlog",
+   "hook_type": "dilemma",
+   "experiment": "batch2-variety-xmas",
+   "arm": "devlog"
   }
  ]
 }

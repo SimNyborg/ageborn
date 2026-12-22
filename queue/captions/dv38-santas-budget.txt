@@ -1,4 +1,0 @@
-Devlog #38: Santa's budget 🎄
-150 gold, in the snow, against three Footmen, run on the game's own simulation. Option A: two Crossbowmen. They get overrun. Option B: one Greatsword Knight. He wins on 6% health. What goes under your tree, A or B? 👇
-
-#gamedev #indiedev #indiegame #devlog #gamedesign
