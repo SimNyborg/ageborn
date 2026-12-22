@@ -3317,3 +3317,14 @@ out, and the live game (one face for all) does not have it.
 - **Gunpowder: the same as Stone.**
 
 Counts: 4 ages, 69 human faces and 11 skins judged; asks 0 S1, 1 S2, 3 nits.
+
+**FACES' re-deal plan (21:08 UTC, for S2-1).** The check now covers every feature held by three or more faces of an
+age (type, nose, eyes, brow, mouth, facial hair, lid band). On the new tables (`faces` worktree) my script flags
+nothing and every value is within 25 points of its age's dark share (Gunpowder's half-lid band at the edge: 4 of 5
+dark, 80% against 55%). The bruiser face over the six ages is 9 light, 4 warm, 13 dark (50% against 46%). The plan deck
+boards (`S/faces/boards/deck_{stone,gunpowder,medieval}_j8plan.png`, card scale x1 and x2) agree: in Stone one of the
+Matriarch's kids is deep, the Drum Shaman rosy, the Beast Caller fair and the Pelt Rager porcelain; in Gunpowder the
+Coehorn Crew is rosy, the Wall Gunner porcelain, the Powder Monkey brown and the Hussar tan, with fewer slits (open 10,
+half 5, heavy 5: nit 1); in Medieval the Alchemist's crown knot reads at card x2 (nit 3) and the two women are one light,
+one dark. So the plan answers S2-1; the installed sheets of Stone, Gunpowder and Medieval need only a confirmation
+(clips, timing, budget, one look at the installed deck board) as their hashes land.
