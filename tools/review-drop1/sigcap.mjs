@@ -12,6 +12,8 @@ const every = +(a.every ?? 0), maxShots = +(a.maxShots ?? 30);
 const kinds = (a.kinds ?? 'charged,formed,glanced,raidPast,plundered,testudo,attackStarted,abilityUsed,hit').split(',');
 const after = (a.after ?? '0,8').split(',').map(Number);
 const port = a.port ?? '5173';
+const at = new Set((a.at ?? '').split(',').filter(Boolean).map(Number));
+const stopAt = at.size ? Math.max(...at) : Infinity;
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const p = await b.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr });
 const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
@@ -31,7 +33,8 @@ for (let t = 0; t < ticks; t++) {
   const tick = await p.evaluate(() => window.__sigfx.tick());
   const log = await p.evaluate((n) => window.__sigfx.log().slice(n), lastLen); lastLen += log.length;
   for (const e of log) { if (!kinds.includes(e.e)) continue; const k = key(e); if (!seen.has(k)) { seen.add(k); for (const d of after) plan.set(tick + d, (plan.get(tick + d) ?? []).concat(k + (d ? `+${d}` : ''))); } }
-  const want = plan.get(tick) || (every && tick % every === 0 ? ['every'] : null);
+  const want = at.size ? (at.has(tick) ? ['at'] : null) : plan.get(tick) || (every && tick % every === 0 ? ['every'] : null);
+  if (tick > stopAt) break;
   if (want && shots < maxShots) { shots++; await p.screenshot({ path: `${out}/${scene}_t${String(tick).padStart(4, '0')}.png` }); fs.appendFileSync(`${out}/${scene}.shots.txt`, `${tick} ${want.join(' ')}\n`); }
 }
 fs.writeFileSync(`${out}/${scene}.log.json`, JSON.stringify(await p.evaluate(() => window.__sigfx.log())));
