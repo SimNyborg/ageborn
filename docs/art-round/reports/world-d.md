@@ -1151,3 +1151,66 @@ Board: `boards/j5/medieval_board.jpg`.
 | Misty Moor | 3.42 | 3.5 3.3 3.3 3.4 3.7 3.6 (3.47) | the moor's band of rises is still long |
 | Harbour Town | 3.42 | 3.6 3.4 3.4 3.4 3.7 3.6 (3.52) | the crane reads as a dark tower |
 
+
+### Cosmic
+
+Board: `boards/j5/cosmic_board.jpg`.
+
+- **Basalt Moon** (classic):
+  - the basalt and the dust turn from violet-grey to near-neutral charcoal greys. The violet stays in the sky and the
+    nebula, so the age's purple troops now read against the moon by hue as well as by value (troops, lane and rock
+    were one purple);
+  - the fluted column tower grows by about a third (224 lu), the left half's landmark, and the slanting outcrop on the
+    right becomes the right half's;
+  - the broken column stand comes nearer and twice as tall at the left, with fallen columns at its foot: a near piece
+    over the far plain;
+  - the tablelands on the horizon break into one tall butte, one low one, a tall one and a middling one, with a gap
+    where the planet hangs, where five flat tops stood at one height.
+- **Ringed Giant:**
+  - the asteroid belt gathers into five clumps of mixed sizes along the rings' plane, with gaps between them. Before,
+    forty-six rocks of one size ran across the sky as a dotted line;
+  - the deck's second panel truss becomes a rack of cargo pods, and the right habitat becomes a dome. No prop repeats
+    in a view;
+  - a near piece: a big relay dish on a truss mast at the deck's front (to z 214), with a blinking beacon;
+  - the regolith turns near-neutral grey; the giant keeps its ochre-violet bands.
+- **Nebula Shipyard:**
+  - the nebula's baked clouds turn from the stock bright violet to a dusty violet-grey with a cool grey-teal second
+    tone at low saturation: a lit cloud, not a glow (T-R5);
+  - the right-hand gantry becomes a lattice service tower with two platforms, so the two sides of the drydock are no
+    longer one build twice;
+  - a near piece: a hull plate on its cradle at the deck's front, with a crane hook hanging over it;
+  - the deck turns near-neutral grey under the troops. The ark under construction stays the landmark, left of centre.
+- **Haze:** the looks stay as wave D set them; the far strip was already a step clear of the sky.
+- **Motion:** the shooting stars, the shuttle, the drifting asteroids, the welding sparks and the beacons all stay.
+- **Budgets** (`sizes.py` OK; the Nebula's far strip is at 38,568 B of 38,912 B):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Basalt Moon | 55,007 B | 55,647 B | at most 0.03% |
+  | Ringed Giant | 71,206 B | 67,207 B | at most 0.09% |
+  | Nebula Shipyard | 87,475 B | 89,187 B | at most 0.14% |
+
+**At game scale** (`cap_j5/j5_cosmic_*`; the lane strip below differs because of job 3's Chrono Rift ground change):
+
+- On the Basalt Moon the purple troops now stand off the grey rock, and the near column stand is the darkest value
+  in the view.
+- The Ringed Giant's and the Nebula's near pieces stand at x 1080-1140, right of the phone's view at the capture's
+  camera. They come in when the camera pans right; on desktop they frame the right side.
+- The Nebula's clouds read as cloud, not light.
+
+**AI tells:**
+
+1. Specific: yes.
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes. The asteroid line and the twin gantries are gone.
+6. Glow as signal: yes. The nebula no longer glows; only the beacons, the welding sparks and the windows do.
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Basalt Moon | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the plain between the buttes is still wide and even |
+| Ringed Giant | 3.33 | 3.5 3.3 3.3 3.4 3.6 3.5 (3.43) | the near dish is off the phone's view at the capture's camera |
+| Nebula Shipyard | 3.30 | 3.5 3.3 3.4 3.4 3.6 3.5 (3.45) | the same for the hull plate |

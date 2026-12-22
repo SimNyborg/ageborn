@@ -55,51 +55,51 @@
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0003,
-   "thumb.webp": 0.0004
+   "thumb.webp": 0.0002
   },
   "sizes": {
-   "back.webp": 7906,
-   "far.webp": 14100,
+   "back.webp": 7590,
+   "far.webp": 14788,
    "layers.json": 2297,
-   "mid.webp": 20468,
+   "mid.webp": 20636,
    "props.webp": 6790,
-   "thumb.webp": 3446
+   "thumb.webp": 3546
   },
-  "total": 55007
+  "total": 55647
  },
  "cosmic.nebula_shipyard": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0001,
-   "mid.webp": 0.0008,
-   "thumb.webp": 0.0003
+   "mid.webp": 0.0014,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 7016,
-   "far.webp": 38808,
-   "layers.json": 2135,
-   "mid.webp": 28980,
+   "back.webp": 7696,
+   "far.webp": 38568,
+   "layers.json": 2149,
+   "mid.webp": 30354,
    "props.webp": 4744,
-   "thumb.webp": 5792
+   "thumb.webp": 5676
   },
-  "total": 87475
+  "total": 89187
  },
  "cosmic.ringed_giant": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0002,
-   "mid.webp": 0.0011,
+   "mid.webp": 0.0009,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 12022,
-   "far.webp": 17220,
-   "layers.json": 2110,
-   "mid.webp": 30636,
+   "back.webp": 11536,
+   "far.webp": 17056,
+   "layers.json": 2193,
+   "mid.webp": 27408,
    "props.webp": 3572,
-   "thumb.webp": 5646
+   "thumb.webp": 5442
   },
-  "total": 71206
+  "total": 67207
  },
  "future.classic": {
   "rule": {
