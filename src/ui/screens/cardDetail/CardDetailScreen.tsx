@@ -33,14 +33,32 @@ import { CurrencyChip, Pill } from '../../components/Chips';
 import { FormationChip, KeywordChip } from '../../components/KeywordChip';
 import { unitKeywords } from '../../components/keyword';
 import { formatDec, formatInt, formatSeconds } from '../../components/format';
-import { AgeGlyph, AmberIcon, CheckIcon, DustIcon, RarityGem, RoadIcon } from '../../components/icons';
+import {
+  AgeGlyph,
+  AmberIcon,
+  BladeIcon,
+  BootIcon,
+  BurstIcon,
+  CastleIcon,
+  CheckIcon,
+  ClockIcon,
+  CoinIcon,
+  DustIcon,
+  HealIcon,
+  HeartIcon,
+  ProfileIcon,
+  RangeIcon,
+  RarityGem,
+  RoadIcon,
+} from '../../components/icons';
+import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { ScreenFrame } from '../../components/Layout';
 import { Sheet } from '../../components/Modal';
 import { OddsSheet } from '../../components/OddsSheet';
 import { oddsModel } from '../../components/oddsModel';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
-import { cardDef, cardGlyph, cardRarity, cardTile, hitsOf, isOwned, modsOf, turretStats, unitStats, upgradeState, type StatRow } from '../model/cards';
+import { cardDef, cardGlyph, cardRarity, cardTile, hitsOf, isOwned, keyStatIds, modsOf, turretStats, unitStats, upgradeState, type StatRow } from '../model/cards';
 import { activePlan, AGE_SHORT_KEY, assignCard, equipSlot, fieldSlotLockKeys, fieldSlotOpen, fortSlotOpen, normalizeLoadout, slotOfCard } from '../model/plan';
 import { powerSourceText } from '../model/powerText';
 import { PowerFacts } from './PowerFacts';
@@ -52,6 +70,7 @@ import { CardStage } from './CardStage';
 
 const STAT_KEYS: Record<StatRow['id'], string> = {
   hp: 'ui.stat.hp',
+  heal: 'ui.stat.heal',
   damage: 'ui.stat.damage',
   baseDamage: 'ui.stat.baseDamage',
   interval: 'ui.stat.interval',
@@ -62,6 +81,22 @@ const STAT_KEYS: Record<StatRow['id'], string> = {
   train: 'ui.stat.train',
   cost: 'ui.stat.cost',
   splash: 'ui.stat.splash',
+};
+
+/** The key figures' icons (item 55, T-U7). */
+const STAT_ICON: Record<StatRow['id'], (size: number) => preact.ComponentChildren> = {
+  hp: (s) => <HeartIcon size={s} />,
+  heal: (s) => <HealIcon size={s} />,
+  damage: (s) => <BladeIcon size={s} />,
+  baseDamage: (s) => <CastleIcon size={s} />,
+  interval: (s) => <ClockIcon size={s} />,
+  dps: (s) => <BladeIcon size={s} swing />,
+  range: (s) => <RangeIcon size={s} />,
+  speed: (s) => <BootIcon size={s} />,
+  pop: (s) => <ProfileIcon size={s} />,
+  train: (s) => <ClockIcon size={s} />,
+  cost: (s) => <CoinIcon size={s} />,
+  splash: (s) => <BurstIcon size={s} />,
 };
 
 const SIZE_KEYS: Record<'small' | 'medium' | 'large' | 'huge', string> = {
@@ -380,6 +415,67 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   }
 
   const armed = upgrade.armed;
+  // The three numbers that decide, large (item 55, T-U7); every other row and the traits behind "More".
+  const keyIds = def.kind === 'unit' || def.kind === 'turret' ? keyStatIds(def.kind === 'turret' ? 'turret' : tile.cls, rows) : [];
+  const restRows = rows.filter((r) => !keyIds.includes(r.id));
+  const gainOf = (r: StatRow): number => {
+    const prev = prevRows?.find((x) => x.id === r.id);
+    return cer?.phase === 'impact' && prev && typeof prev.value === 'number' && typeof r.value === 'number' ? r.value - prev.value : 0;
+  };
+  const deltaOf = (r: StatRow): number => (owned && r.next !== null && typeof r.value === 'number' && r.next !== r.value ? r.next - r.value : 0);
+  const keyStats: KeyStat[] = keyIds.flatMap((id) => {
+    const r = rows.find((x) => x.id === id);
+    if (!r) return [];
+    const d = deltaOf(r);
+    return [
+      {
+        id,
+        icon: STAT_ICON[id](30),
+        value: valueText(r, r.value),
+        label: t(STAT_KEYS[id]),
+        delta: d ? t('ui.card.nextDelta', { n: formatInt(d, locale) }) : null,
+        tick: gainOf(r) > 0,
+        testid: `stat-${id}`,
+      },
+    ];
+  });
+  /** One row of the full table (behind "More"): label, value, the next level's gain, the upgrade's tick. */
+  function statRow(r: StatRow, i: number) {
+    const gain = gainOf(r);
+    const delta = deltaOf(r);
+    return (
+      <div key={r.id} class={`cd-stat${gain ? ' is-tick' : ''}${delta ? ' has-delta' : ''}`} data-testid={`stat-${r.id}`} style={gain ? { '--i': i } : undefined}>
+        <span class="cd-stat__label">{t(STAT_KEYS[r.id])}</span>
+        <span class="cd-stat__value ui-num">
+          {valueText(r, r.value)}
+          {gain > 0 ? <span class="cd-gain">{t('ui.card.nextDelta', { n: formatInt(gain, locale) })}</span> : null}
+          {delta ? <span class="cd-next">{t('ui.card.nextDelta', { n: formatInt(delta, locale) })}</span> : null}
+        </span>
+      </div>
+    );
+  }
+  const tags = hits || mods.length > 0 || def.kind === 'unit' ? (
+            <div class="cd-tags" aria-label={t('ui.card.traits')}>
+              {hits ? (
+                <>
+                  <Pill tone={hits.ground ? 'green' : 'neutral'}>{hits.ground ? t('ui.card.hitsGround') : t('ui.card.noGround')}</Pill>
+                  <Pill tone={hits.air ? 'green' : 'neutral'}>{hits.air ? t('ui.card.hitsAir') : t('ui.card.noAir')}</Pill>
+                </>
+              ) : null}
+              {def.kind === 'unit' ? <Pill>{t(SIZE_KEYS[def.size])}</Pill> : null}
+              {def.kind === 'unit'
+                ? def.tags.filter((tag) => tag !== 'ground' && tag !== 'melee' && tag !== 'ranged').map((tag) => <Pill key={tag}>{t(tagNameKey(tag))}</Pill>)
+                : null}
+              {mods.map((m) => (
+                <Pill key={m.vs} tone={m.bp >= 10000 ? 'gold' : 'red'}>
+                  {t('ui.card.mod', {
+                    x: formatDec(m.bp / 10000, m.bp % 1000 === 0 ? 1 : 2, locale),
+                    tag: t(tagNameKey(m.vs)),
+                  })}
+                </Pill>
+              ))}
+            </div>
+          ) : null;
   // A18.17.9: a card with a signature (drop-1 content only until the switch-on) leads its details with its keyword
   // chips, its one-line card text and its "Strong:" and "Weak:" lines
   const sig = def.kind === 'unit' ? def.signature : undefined;
@@ -502,68 +598,21 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
               ) : null}
             </section>
           ) : null}
-
-          {rows.length > 0 ? (
-            <section class="cd-stats" data-testid="card-stats" aria-label={t('ui.card.stats')}>
-              {rows.map((r, i) => {
-                const prev = prevRows?.find((x) => x.id === r.id);
-                const gain = cer?.phase === 'impact' && prev && typeof prev.value === 'number' && typeof r.value === 'number' ? r.value - prev.value : 0;
-                const delta = owned && r.next !== null && typeof r.value === 'number' && r.next !== r.value ? r.next - r.value : 0;
-                return (
-                  <div
-                    key={r.id}
-                    class={`cd-stat${gain ? ' is-tick' : ''}${delta ? ' has-delta' : ''}`}
-                    data-testid={`stat-${r.id}`}
-                    style={gain ? { '--i': i } : undefined}
-                  >
-                    <span class="cd-stat__label">{t(STAT_KEYS[r.id])}</span>
-                    <span class="cd-stat__value ui-num">
-                      {valueText(r, r.value)}
-                      {gain > 0 ? (
-                        <span class="cd-gain">
-                          {t('ui.card.nextDelta', {
-                            n: formatInt(gain, locale),
-                          })}
-                        </span>
-                      ) : null}
-                      {delta ? (
-                        <span class="cd-next">
-                          {t('ui.card.nextDelta', {
-                            n: formatInt(delta, locale),
-                          })}
-                        </span>
-                      ) : null}
-                    </span>
-                  </div>
-                );
-              })}
-            </section>
-          ) : null}
-
-          {hits || mods.length > 0 || def.kind === 'unit' ? (
-            <div class="cd-tags" aria-label={t('ui.card.traits')}>
-              {hits ? (
-                <>
-                  <Pill tone={hits.ground ? 'green' : 'neutral'}>{hits.ground ? t('ui.card.hitsGround') : t('ui.card.noGround')}</Pill>
-                  <Pill tone={hits.air ? 'green' : 'neutral'}>{hits.air ? t('ui.card.hitsAir') : t('ui.card.noAir')}</Pill>
-                </>
-              ) : null}
-              {def.kind === 'unit' ? <Pill>{t(SIZE_KEYS[def.size])}</Pill> : null}
-              {def.kind === 'unit'
-                ? def.tags.filter((tag) => tag !== 'ground' && tag !== 'melee' && tag !== 'ranged').map((tag) => <Pill key={tag}>{t(tagNameKey(tag))}</Pill>)
-                : null}
-              {mods.map((m) => (
-                <Pill key={m.vs} tone={m.bp >= 10000 ? 'gold' : 'red'}>
-                  {t('ui.card.mod', {
-                    x: formatDec(m.bp / 10000, m.bp % 1000 === 0 ? 1 : 2, locale),
-                    tag: t(tagNameKey(m.vs)),
-                  })}
-                </Pill>
-              ))}
-            </div>
-          ) : null}
+          {/* the class counters first (the owner's request, ui-plan 4.4), then the three numbers that decide */}
+          {keyStats.length > 0 ? <KeyStats items={keyStats} label={t('ui.card.stats')} testid="card-keystats" class="cd-keystats" /> : null}
 
           {sig ? null : <p class="cd-desc">{t(def.descKey)}</p>}
+
+          {restRows.length > 0 || tags ? (
+            <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
+              {restRows.length > 0 ? (
+                <section class="cd-stats" data-testid="card-stats" aria-label={t('ui.card.stats')}>
+                  {restRows.map((r, i) => statRow(r, i))}
+                </section>
+              ) : null}
+              {tags}
+            </More>
+          ) : null}
 
           {def.kind !== 'power' && def.kind !== 'fort' && content.order.skins.some((k) => content.skins[k]!.target === id) ? (
             <div class="cd-skins">

@@ -167,7 +167,7 @@ export function skinsFor(content: Content, target: string): SkinDef[] {
 // Stats sheet (A9 #11)
 // ---------------------------------------------------------------------------------------------
 
-export type StatId = 'hp' | 'damage' | 'baseDamage' | 'interval' | 'dps' | 'range' | 'speed' | 'pop' | 'train' | 'cost' | 'splash';
+export type StatId = 'hp' | 'heal' | 'damage' | 'baseDamage' | 'interval' | 'dps' | 'range' | 'speed' | 'pop' | 'train' | 'cost' | 'splash';
 
 export interface StatRow {
   id: StatId;
@@ -179,6 +179,31 @@ export interface StatRow {
   unit: 'lu' | 'ms' | 'lus' | null;
 }
 
+/**
+ * The three numbers that decide, per class (item 55, T-U7): the card detail shows them large and keeps the other rows
+ * behind "More". Each list is in order of preference; a card shows the first three it has (a siege engine without
+ * splash falls back to its damage per second, a unit without an attack to its HP, speed and cost).
+ */
+const KEY_STATS: Readonly<Record<CardClass | 'unit', readonly StatId[]>> = {
+  unit: ['hp', 'dps', 'range', 'speed', 'cost'],
+  infantry: ['hp', 'dps', 'speed', 'range', 'cost'],
+  ranged: ['dps', 'range', 'hp', 'speed', 'cost'],
+  heavy: ['hp', 'dps', 'speed', 'range', 'cost'],
+  antiArmor: ['dps', 'hp', 'range', 'speed', 'cost'],
+  siege: ['baseDamage', 'range', 'splash', 'dps', 'hp', 'cost'],
+  support: ['heal', 'hp', 'range', 'speed', 'dps', 'cost'],
+  air: ['hp', 'dps', 'speed', 'range', 'cost'],
+  turret: ['dps', 'range', 'splash', 'damage', 'cost'],
+  power: ['cost'],
+  fort: ['cost'],
+};
+
+/** The ids of the (up to) three key figures for a card of class `cls` with these rows. */
+export function keyStatIds(cls: CardClass | null | undefined, rows: readonly StatRow[]): StatId[] {
+  const have = new Set(rows.map((r) => r.id));
+  return (KEY_STATS[cls ?? 'unit'] ?? KEY_STATS.unit).filter((id) => have.has(id)).slice(0, 3);
+}
+
 function dps(damage: number, intervalMs: number, volley: number): number {
   return intervalMs > 0 ? Math.round((damage * volley * 1000) / intervalMs) : 0;
 }
@@ -188,6 +213,11 @@ export function unitStats(content: Content, u: UnitDef, level: number): StatRow[
   const at = (v: number, l: number) => atLevel(content, v, l);
   const a = u.attacks[0];
   const rows: StatRow[] = [{ id: 'hp', value: at(u.hp, level), next: nextLevel ? at(u.hp, nextLevel) : null, unit: null }];
+  // A healer's pool per second grows with its level like HP (the sim's `healPool`; in-battle research is not shown).
+  const heal = u.abilities.find((x) => x.kind === 'heal');
+  if (heal?.kind === 'heal') {
+    rows.push({ id: 'heal', value: at(heal.hpPerSec, level), next: nextLevel ? at(heal.hpPerSec, nextLevel) : null, unit: 'lus' });
+  }
   if (a) {
     const volley = a.volley ?? 1;
     rows.push({ id: 'damage', value: at(a.damage, level), next: nextLevel ? at(a.damage, nextLevel) : null, unit: null });

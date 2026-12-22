@@ -14,7 +14,8 @@ import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
 import { FORT_KIND_KEY, FortKindBadge } from '../../components/FortGlyphs';
 import { ageHasSuppress, fortTraits } from '../../components/fortInfo';
 import { formatInt, formatSeconds } from '../../components/format';
-import { CoinIcon } from '../../components/icons';
+import { BladeIcon, BurstIcon, ClockIcon, CoinIcon, HeartIcon, ProfileIcon, RangeIcon, TowerIcon } from '../../components/icons';
+import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import type { UnitClass } from '@/core/cardClass';
 import { AGE_SHORT_KEY } from '../model/plan';
 
@@ -103,6 +104,14 @@ export function FortLaneDiagram(p: { def: FortDef; content: Content; t: T }) {
   );
 }
 
+/** The three numbers that decide, per kind of fort (item 55, T-U7). */
+const FORT_KEY_FACTS: Record<FortKind, readonly string[]> = {
+  wall: ['hp', 'cost', 'pop'],
+  tower: ['damage', 'range', 'hp', 'cost'],
+  camp: ['levyEvery', 'levyMax', 'cost'],
+  trap: ['charges', 'trapDamage', 'splash', 'cost'],
+};
+
 function Stat(p: { label: string; value: preact.ComponentChildren; testid?: string }) {
   return (
     <div class="cd-stat" data-testid={p.testid}>
@@ -141,6 +150,29 @@ export function FortFacts(p: { def: FortDef; content: Content; t: T; locale: str
         </span>
       </div>
     ) : null;
+  // Every number the fort has; the three that decide for its kind go large (item 55, T-U7), the rest behind "More".
+  const facts: (KeyStat & { testid?: string })[] = [
+    { id: 'cost', icon: <CoinIcon size={30} />, label: t('ui.stat.cost'), value: formatInt(def.cost, locale), testid: 'stat-fort-cost' },
+    { id: 'pop', icon: <ProfileIcon size={30} />, label: t('fort.stat.pop'), value: formatInt(def.pop, locale), testid: 'stat-fort-pop' },
+  ];
+  if (def.hp > 0) facts.push({ id: 'hp', icon: <HeartIcon size={30} />, label: t('fort.stat.hp'), value: formatInt(def.hp, locale), testid: 'stat-fort-hp' });
+  if (def.attack) {
+    facts.push({ id: 'damage', icon: <BladeIcon size={30} />, label: t('ui.stat.damage'), value: formatInt(def.attack.damage, locale) });
+    facts.push({ id: 'interval', icon: <ClockIcon size={30} />, label: t('ui.stat.interval'), value: t('ui.unit.seconds', { n: formatSeconds(def.attack.intervalMs, locale) }) });
+    facts.push({ id: 'range', icon: <RangeIcon size={30} />, label: t('fort.stat.range'), value: t('ui.unit.lu', { n: formatInt(def.attack.range, locale) }), testid: 'stat-fort-range' });
+  }
+  if (def.camp) {
+    facts.push({ id: 'levyEvery', icon: <ClockIcon size={30} />, label: t('ui.fort.levyEvery'), value: t('ui.unit.seconds', { n: formatSeconds(def.camp.everyMs, locale) }) });
+    facts.push({ id: 'levyMax', icon: <TowerIcon size={30} />, label: t('ui.fort.levyMax'), value: formatInt(def.camp.maxAlive, locale) });
+  }
+  if (def.trap) {
+    facts.push({ id: 'charges', icon: <TowerIcon size={30} />, label: t('fort.stat.charges'), value: formatInt(def.trap.charges, locale), testid: 'stat-fort-charges' });
+    facts.push({ id: 'trapDamage', icon: <BladeIcon size={30} />, label: t('ui.stat.damage'), value: formatInt(def.trap.damage, locale) });
+    if (def.trap.radius > 0) facts.push({ id: 'splash', icon: <BurstIcon size={30} />, label: t('ui.stat.splash'), value: t('ui.unit.lu', { n: formatInt(def.trap.radius, locale) }) });
+  }
+  const order = FORT_KEY_FACTS[def.fortKind];
+  const keyItems = order.map((id) => facts.find((f) => f.id === id)).filter((f): f is KeyStat => !!f).slice(0, 3);
+  const rest = facts.filter((f) => !keyItems.includes(f));
   return (
     <section class="cd-power cd-fort" data-testid="fort-facts">
       <div class="cd-power__head">
@@ -160,54 +192,30 @@ export function FortFacts(p: { def: FortDef; content: Content; t: T; locale: str
       </section>
       <h3 class="cd-label">{t('ui.fort.where')}</h3>
       <FortLaneDiagram def={def} content={content} t={t} />
-      <div class="cd-stats" data-testid="card-stats">
-        <Stat
-          label={t('ui.stat.cost')}
-          testid="stat-fort-cost"
-          value={
-            <>
-              <CoinIcon size={16} />
-              {formatInt(def.cost, locale)}
-            </>
-          }
-        />
-        <Stat label={t('fort.stat.pop')} value={formatInt(def.pop, locale)} testid="stat-fort-pop" />
-        {def.hp > 0 ? <Stat label={t('fort.stat.hp')} value={formatInt(def.hp, locale)} testid="stat-fort-hp" /> : null}
-        {def.attack ? (
-          <>
-            <Stat label={t('ui.stat.damage')} value={formatInt(def.attack.damage, locale)} />
-            <Stat label={t('ui.stat.interval')} value={t('ui.unit.seconds', { n: formatSeconds(def.attack.intervalMs, locale) })} />
-            <Stat label={t('fort.stat.range')} value={t('ui.unit.lu', { n: formatInt(def.attack.range, locale) })} testid="stat-fort-range" />
-          </>
-        ) : null}
-        {def.camp ? (
-          <>
-            <Stat label={t('ui.fort.levyEvery')} value={t('ui.unit.seconds', { n: formatSeconds(def.camp.everyMs, locale) })} />
-            <Stat label={t('ui.fort.levyMax')} value={formatInt(def.camp.maxAlive, locale)} />
-          </>
-        ) : null}
-        {def.trap ? (
-          <>
-            <Stat label={t('fort.stat.charges')} value={formatInt(def.trap.charges, locale)} testid="stat-fort-charges" />
-            <Stat label={t('ui.stat.damage')} value={formatInt(def.trap.damage, locale)} />
-            {def.trap.radius > 0 ? <Stat label={t('ui.stat.splash')} value={t('ui.unit.lu', { n: formatInt(def.trap.radius, locale) })} /> : null}
-          </>
-        ) : null}
-      </div>
+      <KeyStats items={keyItems} label={t('ui.card.stats')} testid="fort-keystats" class="cd-keystats" />
       {levy ? (
         <p class="cd-power__unit" data-testid="fort-levy">
           <b>{t(levy.nameKey)}</b> {t('ui.fort.levy', { hp: formatInt(levy.hp, locale), dmg: formatInt(levy.attacks[0]?.damage ?? 0, locale) })}
         </p>
       ) : null}
       {slow ? <p class="cd-power__unit">{t('ui.fort.slow', { pct: Math.round(slow.magnitudeBp / 100), s: formatSeconds(slow.durationMs, locale) })}</p> : null}
-      <p class="cd-power__note">{t('ui.fort.level')}</p>
-      <div class="cd-tags" data-testid="fort-traits">
-        {fortTraits(def, true, ageHasSuppress(content, def.age)).map((k) => (
-          <Pill key={k} tone={k === 'fort.trait.heavyX2' || k === 'fort.trait.decay' || k === 'fort.trait.siege' ? 'red' : 'neutral'}>
-            {t(k)}
-          </Pill>
-        ))}
-      </div>
+      <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
+        {rest.length > 0 ? (
+          <div class="cd-stats" data-testid="card-stats">
+            {rest.map((x) => (
+              <Stat key={x.id} label={x.label} value={x.value} {...(x.testid ? { testid: x.testid } : {})} />
+            ))}
+          </div>
+        ) : null}
+        <p class="cd-power__note">{t('ui.fort.level')}</p>
+        <div class="cd-tags" data-testid="fort-traits">
+          {fortTraits(def, true, ageHasSuppress(content, def.age)).map((k) => (
+            <Pill key={k} tone={k === 'fort.trait.heavyX2' || k === 'fort.trait.decay' || k === 'fort.trait.siege' ? 'red' : 'neutral'}>
+              {t(k)}
+            </Pill>
+          ))}
+        </div>
+      </More>
       <p class="cd-power__source" data-testid="fort-source">
         {fortSourceText(def, t, locale)}
       </p>
