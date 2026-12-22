@@ -173,7 +173,7 @@
     "belly_bowman": {
       "name": "Belly Bowman",
       "desc": "Ranged anti-heavy: spans a huge belly-bow and deals triple damage to armored and mech targets, which it shoots first. Weak against light troops. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Spans its belly-bow for about 2 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." },
+      "sig": { "desc": "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." },
       "strong": "Heavies and giants: the War Elephant, War Chariot, Bronze Colossus and Hydra.",
       "weak": "The Hoplite's shield bash (spoils its aim), the Shield Bearer (blocks the bolt) and Rhodian Slingers (bait)."
     },

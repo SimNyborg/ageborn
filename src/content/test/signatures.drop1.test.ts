@@ -77,7 +77,8 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       const before = live(id) as unknown as Record<string, unknown>;
       const after = unit(id) as unknown as Record<string, unknown>;
       for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (!allowed.has(k)) expect(after[k], `${id}.${k}`).toEqual(before[k]);
+        // A number may move only where the patch names it (the G1 tuning's HP, 2026-12-21)
+        if (!allowed.has(k) && !(k in patch)) expect(after[k], `${id}.${k}`).toEqual(before[k]);
       }
       if (!patch.attackPatches && !patch.attacks) expect(after.attacks, id).toEqual(before.attacks);
       if (!patch.abilities) expect(after.abilities, id).toEqual(before.abilities);
@@ -118,7 +119,8 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
     expect(ability('war_elephant', 'hardened').perHit).toBe(6);
     for (const id of ['woolly_rhino', 'war_elephant', 'flailman']) expect(a0(id)?.cleave, id).toBeUndefined();
     for (const id of ['boulder_hurler', 'flailman']) expect(a0(id)?.shatter, id).toBe(true);
-    for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove, id).toEqual({ every: 3, knockback: 20 });
+    // Drop 1's shoves stagger only (the lead's tuning of 2026-12-21, DESIGN A18.17.3)
+    for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove, id).toEqual({ every: 3, knockback: 0 });
     expect(kinds('hoplite')).toEqual([]);
     for (const id of ['belly_bowman', 'crossbowman']) expect([a0(id)?.windupPct, a0(id)?.aim], id).toEqual([70, true]);
     expect(a0('crossbowman')?.mods).toEqual(live('crossbowman')?.attacks[0]?.mods);
@@ -315,8 +317,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
     }
     // "about N s" of aim: the 70% windup of the interval, within a tenth of a second
     const aim = (id: string): number => ((a0(id)?.intervalMs ?? 0) * (a0(id)?.windupPct ?? 0)) / 100 / 1000;
-    expect(Math.abs(aim('belly_bowman') - 2)).toBeLessThan(0.1);
-    expect(d('belly_bowman')).toContain('about 2 s');
+    expect(Math.abs(aim('belly_bowman') - 1.4)).toBeLessThan(0.1);
+    expect(d('belly_bowman')).toContain('about 1.4 s');
     expect(Math.abs(aim('crossbowman') - 1.7)).toBeLessThan(0.1);
     expect(d('crossbowman')).toContain('about 1.7 s');
     const shell = ability('legion', 'testudo');

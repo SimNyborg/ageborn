@@ -54,8 +54,11 @@ function warCry(everyMs: number, radius: number, statuses: StatusApply[]): Abili
   return { kind: 'periodicShieldAura', everyMs, radius, maxTargets: 8, shield: 0, durationMs: statuses[0]?.durationMs ?? 4000, statuses };
 }
 
-/** Shove (A18.17.3): every third swing knocks the target back 20 lu. */
-const SHOVE = { every: 3, knockback: 20 } as const;
+/**
+ * Shove (A18.17.3): every third swing staggers the target and spoils its swing; drop 1 pushes nobody (knockback 0,
+ * the lead's tuning of 2026-12-21: any push opened gaps that cost the shover's other attackers their swings).
+ */
+const SHOVE = { every: 3, knockback: 0 } as const;
 
 /** The support follow rule every drop-1 support keeps (today's numbers). */
 const FOLLOW: AbilityDef = { kind: 'followSupport', behindFront: 60, soloMaxP: 200 };
@@ -72,14 +75,15 @@ const HELD_BACK: ReadonlySet<CardId> = new Set<CardId>([]);
  * A raider's patch (A18.17.3), or a held-back raider's (see {@link HELD_BACK}). Its named counters are melee troops
  * that stop it: a raider runs past shooters and supports, so only the raider scenario judges them.
  */
-function raider(id: CardId, counters: CardId[], plunderGold?: number): UnitPatch {
+function raider(id: CardId, counters: CardId[], plunderGold?: number, hp?: number): UnitPatch {
   const signature = sig(id, 'raider', counters);
   if (HELD_BACK.has(id)) return { signature };
-  return { abilities: [plunderGold === undefined ? { kind: 'raider' } : { kind: 'raider', plunderGold }], descKey: text(id), signature };
+  // `hp`: the raider's own HP from the G1 tuning (a held-back raider keeps today's row).
+  return { abilities: [plunderGold === undefined ? { kind: 'raider' } : { kind: 'raider', plunderGold }], ...(hp === undefined ? {} : { hp }), descKey: text(id), signature };
 }
 
 const stone: Record<CardId, UnitPatch> = {
-  // Shove "Bonk" (A18.17.7): every third swing, knockback 20
+  // Shove "Bonk" (A18.17.7): every third swing staggers (knockback 0, see SHOVE)
   bonker: { attackPatches: { 0: { shove: SHOVE } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'pebbler']) },
   pebbler: { signature: sig('pebbler', 'ricochet', ['hide_shield', 'atlatl_thrower', 'sabertooth']) },
   // Momentum "Gore": run-up 120, +50% pace, ×2, knockback 30
@@ -92,7 +96,7 @@ const stone: Record<CardId, UnitPatch> = {
   // is no counter
   mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler']) },
   // Renamed: the Cave Bear's roar (a daze breaks a Pack) for the Elk Chieftain, which loses at equal gold
-  hunting_wolves: { formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'cave_bear']) },
+  hunting_wolves: { attackPatches: { 0: { damage: 11 } }, formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'cave_bear']) },
   // Cover: 60 lu, 2,500 bp; stops blunt, pierce and slash (replaces its resist)
   hide_shield: {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
@@ -130,7 +134,7 @@ const stone: Record<CardId, UnitPatch> = {
 };
 
 const bronze: Record<CardId, UnitPatch> = {
-  // Shove "Shield Bash": every third swing, knockback 20 (replaces its first-hit bonus)
+  // Shove "Shield Bash": every third swing staggers, knockback 0 (replaces its first-hit bonus)
   hoplite: { attackPatches: { 0: { shove: SHOVE } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'javelineer']) },
   javelineer: { signature: sig('javelineer', 'pierce', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
   // Momentum "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30
@@ -152,22 +156,21 @@ const bronze: Record<CardId, UnitPatch> = {
     signature: sig('shield_bearer', 'cover', ['cretan_archer', 'scorpion', 'bronze_colossus']),
   },
   // Raider; second to hold back (HOLD-BACK above). Stopped by melee: the War Elephant for the Tragic Chorus's slow
-  thracian_raider: raider('thracian_raider', ['hoplite', 'shield_bearer', 'war_elephant']),
+  thracian_raider: raider('thracian_raider', ['hoplite', 'shield_bearer', 'war_elephant'], undefined, 175),
   // Renamed: the Javelineer's piercing javelins for the Hydra, which loses at equal gold
   rhodian_slingers: { signature: sig('rhodian_slingers', 'squad', ['discus_thrower', 'cretan_archer', 'javelineer']) },
   discus_thrower: { signature: sig('discus_thrower', 'ricochet', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
-  // Hardened 6; its cleave goes. Renamed: the War Chariot's charge (a big hit) for the Scorpion, which cannot hit it
+  // Hardened 6; its cleave goes, so HP 690 -> 720 and damage 38 -> 41 (G1 tuning of 2026-12-21). Renamed: the War Chariot's charge (a big hit) for the Scorpion, which cannot hit it
   // inside 150 lu
   war_elephant: {
-    attackPatches: { 0: { cleave: undefined } }, abilities: [{ kind: 'hardened', perHit: 6 }], descKey: text('war_elephant'),
+    hp: 720, attackPatches: { 0: { cleave: undefined, damage: 41 } }, abilities: [{ kind: 'hardened', perHit: 6 }], descKey: text('war_elephant'),
     signature: sig('war_elephant', 'hardened', ['belly_bowman', 'phalangite', 'war_chariot']),
   },
   cretan_archer: { signature: sig('cretan_archer', 'longRange', ['amazon_rider', 'scorpion']) },
-  // Aimed Shot: a 70% windup and the sight line, with the class kit. Its card text promises "about 2 s" of aim
-  // (A18.17.7) and the family's aims run 1.4-2.8 s (A18.17.3), so the interval goes 1.2 → 2.8 s (a 1.96 s aim)
-  // and the damage 40 → 93 (today's damage per second, 40 × 2.8 / 1.2)
+  // Aimed Shot: a 70% windup and the sight line, with the class kit. One 82 bolt per 2.0 s (a 1.4 s aim, the family's
+  // shortest, A18.17.3): G1 tuning of 2026-12-21; the first numbers, 93 per 2.8 s, read -16.2 against +4.0 live
   belly_bowman: {
-    attackPatches: { 0: { windupPct: 70, aim: true, intervalMs: 2800, damage: 93 } }, descKey: text('belly_bowman'),
+    attackPatches: { 0: { windupPct: 70, aim: true, intervalMs: 2000, damage: 82 } }, descKey: text('belly_bowman'),
     signature: sig('belly_bowman', 'aimedShot', ['hoplite', 'shield_bearer', 'rhodian_slingers']),
   },
   // War Cry "Marching Tune": every 10 s, up to 8 allies within 180 lu +30% pace for 4 s (replaces its speed aura)
@@ -214,14 +217,14 @@ const medieval: Record<CardId, UnitPatch> = {
   },
   // Renamed: the Ursa Paladin's roar and cleave for the Mangonel, which cannot hit them inside 150 lu
   squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'ursa_paladin', 'lindworm']) },
-  // Shatter; its cleave goes
+  // Shatter; its cleave goes, so its damage 22 -> 31 (G1 tuning of 2026-12-21: -28.1 without it, -12.0 live)
   flailman: {
-    attackPatches: { 0: { cleave: undefined, shatter: true } }, descKey: text('flailman'),
+    attackPatches: { 0: { cleave: undefined, shatter: true, damage: 31 } }, descKey: text('flailman'),
     signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),
   },
   // Raider with Plunder 3; third to hold back (HOLD-BACK above). Stopped by melee: the Squires for the Longbowman's
   // slow
-  brigand: raider('brigand', ['footman', 'squire_pair'], 3),
+  brigand: raider('brigand', ['footman', 'squire_pair'], 3, 190),
   // Aimed Shot "Cranked Bolt": a 70% windup of its 2.5 s (a 1.75 s aim) and the sight line; ×1.25 against armored stays
   crossbowman: {
     attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),
