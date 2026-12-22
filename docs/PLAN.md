@@ -368,3 +368,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   weekend reels of batch 1 (DV33-DV36) beat every weekday one (109-119). T13 leans to weekend timing, but the
   Saturday pair is far above the Sunday pair, so content still matters. DV37 (Mon) 165 at 10 h. Followers 163, no new
   comments. No plan change: batch 2 already has weekend reels to test it.
+- 2026-12-22: daily run (batch 2 active: no new content). Token OK. Snapshot taken; numbers in the evening status.
