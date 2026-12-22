@@ -1069,8 +1069,7 @@ button.hud-track:active {
   color: var(--cn-green);
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .hud-cdone-name {

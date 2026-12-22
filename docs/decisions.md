@@ -3347,7 +3347,6 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   flag ball included (43% and 21%).
 - **Live play changes on purpose**: four of the 18 live regression matches moved (each with one side holding Long
   range troops and a tier V+ bot reading its ball); the table is re-recorded with the old rows kept in comments.
-
 ## Queue item 55, job 4: violet only where it means something (Track POLISH; 2026-12-21)
 
 From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the Aeon capsule tier keep their colours.
@@ -3398,3 +3397,28 @@ From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the 
   fissures, stubs of the scene's basalt columns, toppled columns and craters, with basalt chips on the verges in place
   of grass tufts. The seven other grounds re-render byte for byte. The painted fallback and the lane's sparkles are
   code, asked for in `docs/requests/world-d-chrono-ground.md`.
+
+## Queue item 55, job 5: calmer screens (Track POLISH; 2026-12-22)
+
+Item 55's batch Q4 (the audit's T-U5 to T-U8). Report: `docs/art-round/reports/polish.md`, section 9.
+- **A name that does not fit shrinks evenly, then breaks, never squeezes** (the battle tray, `src/ui/hud/nameFit.ts`).
+  Down to the 11 px floor in half-pixel steps, then a hyphen at the best syllable break of its longest word, two
+  lines at most; a name that fits none of these is hidden and the portrait and cost carry the card (on 667 x 375's
+  35 px cards: Longbowman, Photon Knight, Pulse Trooper). Nothing in the tray covers the name, the cost or the wait:
+  the queue count rests above the card's corner, the Evolve reason beside its button, the tiny cards' wait low in the
+  name's place.
+- **Caps are for short tags only** (ui-plan 3.3): section titles, kickers, place names and legends are sentence case;
+  LIVE, VS, AI, NEW, the rarity word, key badges, short buttons and peak words keep their caps.
+- **A card tile shows one class mark and one state mark.** On a named tile the class sits once, glyph and word under
+  the name; the corner glyph stays only where there is no name. State, by priority: locked, NEW, upgrade ready,
+  equipped. An in-battle power drops its reach glyph, which its slot already says.
+- **A first-time tip never covers a label.** The deck tip lies over Army's label row (the labels fade under it) and in
+  place of Home's length line, with its pointer at the switch.
+- **A card detail leads with three figures and keeps the rest behind "More stats"**, three per class (`keyStatIds`),
+  per fort kind and for powers; the class counters stay above them (the owner's order, ui-plan 4.4). A healer's
+  first figure is its healing per second, scaled by level like HP. The Profile does the same with Best trophies, the
+  record and Collection.
+- **Mode select: one stage, each mode's own picture, one primary.** No card has a colour of its own; each shows the
+  game's own art for what it is (the bases at stake, the General you will meet, the capsule a Daily win banks); the
+  selected card (Home's mode on arrival) carries the one gold button, a tap on any card moves it, and every button
+  still starts its mode at once.

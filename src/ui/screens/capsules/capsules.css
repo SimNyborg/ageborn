@@ -126,8 +126,7 @@
   font-size: var(--ui-fs-caption);
   line-height: var(--ui-lh-caption);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
 }
 .caps-shelf__head {
   display: flex;

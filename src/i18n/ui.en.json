@@ -6,7 +6,8 @@
       "progress": "{n}/{max}",
       "cancel": "Cancel",
       "done": "Done",
-      "undo": "Undo"
+      "undo": "Undo",
+      "less": "Less"
     },
     "time": {
       "dh": "{d}d {h}h",
@@ -116,10 +117,12 @@
       "sig": {
         "strong": "Strong:",
         "weak": "Weak:"
-      }
+      },
+      "moreStats": "More stats"
     },
     "stat": {
       "hp": "HP",
+      "heal": "Healing per second",
       "damage": "Damage",
       "baseDamage": "Base damage",
       "interval": "Attack every",
@@ -632,7 +635,8 @@
       "oldReplay": "Recorded in an older version; it can't be played.",
       "oldReplayShort": "Older version",
       "highestTier": "Highest AI tier beaten",
-      "none": "None yet"
+      "none": "None yet",
+      "moreStats": "More stats"
     },
     "settings": {
       "audio": "Sound",
@@ -871,7 +875,8 @@
       "wrongSlot": {
         "home": "Home powers go in the Home slot",
         "field": "Field powers go in the Field slot"
-      }
+      },
+      "targetsOwn": "Your units"
     },
     "hub": {
       "campaign": "War Path",

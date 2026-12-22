@@ -207,8 +207,7 @@
 }
 .cq-detail__pers {
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.01em;
   font-size: 13px;
   color: var(--ui-gold-hi);
 }

@@ -926,6 +926,89 @@ export function BoltIcon(p: IconProps) {
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// Stats: the card detail's key figures (item 55, T-U7), in the icon set's cel style
+// ---------------------------------------------------------------------------------------------
+
+/** HP: a rose heart with its lower lobe in shade and a highlight on the left lobe. */
+export function HeartIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <Part
+        d="M12 20.4C6.7 16.6 3.2 13.5 3.2 9.4 3.2 6.6 5.4 4.6 7.9 4.6c1.7 0 3.2.9 4.1 2.3.9-1.4 2.4-2.3 4.1-2.3 2.5 0 4.7 2 4.7 4.8 0 4.1-3.5 7.2-8.8 11Z"
+        fill="#e5545e"
+        band={14.6}
+        hi="M6.2 7.2c-1.1.4-1.7 1.4-1.6 2.6.6-.9 1.5-1.6 2.6-1.8-.2-.5-.6-.8-1-.8Z"
+      />
+    </Svg>
+  );
+}
+
+/** Healing: the Support class's green cross, a glint on its top arm. */
+export function HealIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <Part
+        d="M9.4 3.4h5.2v6h6v5.2h-6v6H9.4v-6h-6V9.4h6Z"
+        fill="#5fd08a"
+        band={15.2}
+        hi="M10.8 4.8h1.8v4.4h-1.8Z"
+      />
+      <path d="M19 3.2v2.4M17.8 4.4h2.4" stroke="#fff5c2" stroke-width="1.3" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** Damage: one sword of the Battle pair; `swing` adds its arc (damage per second). */
+export function BladeIcon(p: IconProps & { swing?: boolean }) {
+  return (
+    <Svg {...p}>
+      {p.swing ? <path d="M3.2 12.6A9.4 9.4 0 0 1 10.2 3.4M5.4 15A7 7 0 0 1 9.8 6.6" fill="none" stroke="#fff5c2" stroke-width="1.5" stroke-linecap="round" opacity=".85" /> : null}
+      <g transform="translate(12.6 12) rotate(40) scale(.92) translate(-12 -11.9)">
+        <SwordShape />
+      </g>
+    </Svg>
+  );
+}
+
+/** Range: an arrow in flight, its dashed path behind it, struck into a straw target. */
+export function RangeIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <Part d={circ(16.6, 8.6, 5.6)} fill="#efe0b0" band={11.6} />
+      <circle cx="16.6" cy="8.6" r="3.1" {...F('#e5545e', 1.1)} />
+      <circle cx="16.6" cy="8.6" r="1.1" fill="#efe0b0" />
+      <path d="M3.4 20.2 5 18.8M6.6 17.4 8.2 16" stroke="#9fb4d8" stroke-width="1.5" stroke-linecap="round" />
+      <path d="M9.4 15 15.6 9.6" fill="none" stroke="#3b2a20" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M9.4 15 15.6 9.6" fill="none" stroke="#b07a40" stroke-width="1.3" stroke-linecap="round" />
+      <path d="M8.2 16.4 9.8 13.4 11.2 14.6Z M8 16.6 11 15.2 10.2 13.8Z" {...F('#5fae6a', 1)} />
+    </Svg>
+  );
+}
+
+/** Speed: a marching boot with motion lines behind it. */
+export function BootIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M1.6 9.6h3.4M1 13h4.2M1.6 16.4h3.4" stroke="#9fb4d8" stroke-width="1.6" stroke-linecap="round" />
+      <Part d="M7.6 4.2h5.4v7.6l5.2 2.4c1.5.7 2.4 1.9 2.4 3.4v1.2H7.6Z" fill="#9a6232" band={15.4} hi="M8.8 5.4h1.3v6.8H8.8Z" />
+      <Part d="M7.2 3h6.2v2.6H7.2Z" fill="#d6ad78" />
+      <Part d="M7 18.6h14.2v2.6H7Z" fill="#3b2a20" />
+    </Svg>
+  );
+}
+
+/** Splash: a burst, hot at its heart. */
+export function BurstIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <Part d="M12.0 1.8 14.1 7.0 19.2 4.8 17.0 9.9 22.2 12.0 17.0 14.1 19.2 19.2 14.1 17.0 12.0 22.2 9.9 17.0 4.8 19.2 7.0 14.1 1.8 12.0 7.0 9.9 4.8 4.8 9.9 7.0Z" fill="#ff9d45" band={15} />
+      <circle cx="12" cy="12" r="3.6" fill="#ffe08a" />
+      <circle cx="10.9" cy="10.9" r="1.1" fill="#fff8de" />
+    </Svg>
+  );
+}
+
 export function TowerIcon(p: IconProps) {
   return (
     <Svg {...p}>

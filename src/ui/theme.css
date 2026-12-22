@@ -2754,8 +2754,7 @@ button.ui-chip {
   margin: 14px 0 8px;
   font-size: 15px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   color: var(--ui-gold-hi);
 }
 .ui-odds__sec > h3:first-child {

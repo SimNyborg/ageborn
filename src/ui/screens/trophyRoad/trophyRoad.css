@@ -151,7 +151,6 @@
 .road-gate__name {
   font-size: 24px;
   font-weight: 900;
-  text-transform: uppercase;
   paint-order: stroke fill;
   -webkit-text-stroke: 5px var(--ui-ink);
 }

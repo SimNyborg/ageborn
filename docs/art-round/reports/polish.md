@@ -28,6 +28,9 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   d91bc16 (no newer hash had come); before tree `S/polish/before4-tree` (d91bc16) on 8206, the worktree on 8207, the two
   production builds (`S/polish/dist4-before`, `dist4-after`) on 8206 and 8208; ui-budget 280/280 (section 8). Done
   16:12 UTC; servers stopped by PID.
+- **Job 5** (2026-12-22, item 55's Q4, calmer screens: T-U5 to T-U8): `main-ipy06f` 35372c9 merged first (cbe070b);
+  before tree `S/polish/before5-tree` (cbe070b) on 8206, the worktree on 8207, the production build `S/polish/dist5`
+  on 8208 for ui-budget (section 9). Done 16:40 UTC; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -316,6 +319,113 @@ warm light with three dark smudges, the after the lockup over the warm light alo
 `src/app/ui/app.css` and `src/app/screens/replay/replay.css` are `var()` fallbacks behind theme tokens that
 `theme.css` defines (slate), so they never draw.
 
+## 9. Job 5: calmer screens (item 55 Q4: T-U5 to T-U8)
+
+On `polish` cbe070b (`main-ipy06f` 35372c9 merged; the one conflict, `docs/decisions.md`, had both sides appending).
+Before tree `S/polish/before5-tree` (a `git archive` of cbe070b) on 8206, the worktree on 8207. Captures
+`S/polish/cap5.mjs` (jobs `gallery` with `--open` for "More stats" opened, `sig` for card details in the game on
+drop-1 content (`?dev=1&sig=1`) or live content (`--live`), `battle` for the onboarding battle on the dev autopilot
+with a probe of the fitted names, `modes` for Mode select), shots `S/polish/shots5/`, boards `S/polish/boards5/`.
+
+**T-U8, squeezed and covered text** (HUD's files: db03e8c, 4b10ed7).
+- **Tray names keep their letters** (`src/ui/hud/nameFit.ts`, with its test). A name is set at the HUD's size (12 px,
+  11 px on short screens) and measured in its own face on a canvas (refit when the fonts arrive). Too wide, it first
+  shrinks evenly in half pixels down to the 11 px floor, then breaks its longest word with a hyphen at the best-ranked
+  syllable boundary (after a hyphen, between two consonants that are not a digraph or an onset, before an onset;
+  three letters a side), two lines at most. A name that fits none of these at 11 px is hidden, the portrait and cost
+  staying, instead of being squeezed sideways. In the onboarding battle (probe in `cap5.mjs battle`): at 1280 x 720
+  every name whole at 12 px; at 844 x 390 every name at 11 px, "Long-/bowman" hyphenated; at 667 x 375 (35 px cards)
+  "Bon-/ker", "Peb-/bler", "Foot-/man", "Cor-/sair", "Fusi-/lier" hyphenated and Longbowman, Photon Knight and Pulse
+  Trooper hidden (they were condensed to about 60% before).
+- **The "level badge" over Pulse Trooper was the queue count.** It now rests above the card's top-left corner; the
+  card's counter tab and a refused-tap reason step up over it while it shows.
+- **"Evolving..." sits beside the Evolve button** (its arrow pointing left), off the gold counter.
+- **The wait pill on 35 px cards** sits low in the name's place (the name hides while the wait counts), clear of the
+  cost pill. db03e8c's rule lost to the base rule further down the file (same weight); 4b10ed7 fixes that.
+- The same probe found no label condensed by the HUD's other fitter (`fit.ts`: the Council and Stance labels, the
+  foe's name, the slot tags) at the three sizes. It still condenses them (down to 62%) when they do not fit; left to
+  HUD (named in "Open" below).
+
+**T-U6, caps, chips and badges** (6362357 HUD's files; 35d6fbe SIG-UI's `collection.css`, one rule; 01270b8).
+- **Caps only for short tags.** 64 rules lose `text-transform: uppercase` (tracking 0.03em or more becomes 0.01em):
+  8 in the HUD, the Album's filter label, and 55 across the screens (section titles and kickers: In battle,
+  Available, Locked, Strong vs, Weak vs, place names, legends). 33 stay, all of the kinds ui-plan 3.3 allows: tags
+  (LIVE, VS, AI, NEW, the rarity word, key badges), short button labels and peak words (Victory, Level up).
+- **One class mark and one state mark per tile** (`CardTile.tsx`). A named tile shows its class once, the glyph with
+  its word under the name in sentence case; the corner glyph stays only on unnamed tiles (the battle tray, xs
+  tiles). One state mark, by priority: locked, NEW, upgrade ready, equipped. A power in the In battle row drops its
+  reach glyph (the slot's own tag says Home or Field).
+- **The "New: 3 decks" tip covers no label** (`Decks.tsx`, `WarPlanScreen.tsx`). On Army it lies over the In battle
+  label row as a band, its pointer up at the deck switch, the labels fading under it and no card covered; on Home
+  it takes the length line's place on the plate, its pointer down at the switch. It shows for 5 s, then never again.
+
+**T-U7, the numbers that decide** (f0fb097; 1b89c1c and 6cd98e0 in the card detail).
+- **`KeyStats`** (`src/ui/components/KeyStats.tsx`): up to three figures, each with its own icon, the value in the
+  display face (26 px, 22 px on phones) and the next level's gain in green; **More stats** is a quiet full-width row
+  button (44 px, slate ring), its chevron turning, the body fading and sliding in (a fade only under Reduce motion).
+- **New icons** in the kit's style: a heart (HP), the Support cross (healing), a blade, the blade with a swing arc (per
+  second), an arrow in a straw target (range), a marching boot (speed), a burst (splash).
+- **Three per class** (`keyStatIds` in `model/cards.ts`): infantry, heavy and air: HP, damage per second, speed; ranged:
+  damage per second, range, HP; anti-heavy: damage per second, HP, range; siege: base damage, range, splash (else
+  damage per second); support: healing per second, HP, range; turrets: damage per second, range, splash. A healer's
+  healing per second is a new stat row read from its heal ability and scaled by level like HP, as the sim scales the
+  heal pool (in-battle research not shown). Powers: cost, reload and targets (or the warning time). Forts, per kind:
+  a wall HP, cost and army size; a tower damage, range and HP; a camp levy time, levy size and cost; a trap charges,
+  damage and splash. Everything else (the other rows, the size and tag pills, the damage modifiers, a power's
+  targeting sentence, a fort's traits and level note) sits behind More stats.
+- **Order:** the class counters stay first (the owner's request, ui-plan 4.4; a test holds it), then the figures, then
+  the card text and More stats. On drop-1 cards the signature block leads as before, so on a phone their figures sit
+  under the fold of the right column, where the stat table was.
+- The armed upgrade lights the figures' gains as it lit the rows, and the level-up ticks them.
+- **Profile:** Best trophies, the record and Collection large; the other eight behind More stats as quiet rows (label,
+  then figure), not eleven equal tiles.
+- Checked in the gallery (11 cards and the Profile, closed and opened) and in the game on drop-1 content (Bonker,
+  Atlatl Thrower, War Elephant, Scorpion, Herbalist, Hydra, Longbowman, the Legion) and on live content (the four
+  Stone forts, the Friar, Meteor Shower, Horse Artillery), at 844 x 390 and 1280 x 720. That run found a fort with two
+  More stats buttons (a field tower's hit pills had their own); 6cd98e0 puts them with its traits.
+
+**T-U5, Mode select** (c974e6f, 445c917).
+- **One stage for every card:** a dusk sky over a strip of lane, the same on each; no card has a colour of its own (the
+  rainbow headers and the hill silhouettes, `ModeScene.tsx`, are gone).
+- **Each mode's own picture from the game's art** (`ModeArt.tsx`): the Ladder your base and the foe's in the war's
+  last age (blue banners you, the foe's colour them; it follows the length picker); Quick Battle the General its
+  difficulty sends (it changes with the difficulty); the Daily Challenge the Age Capsule its first win banks, on the
+  capsule pedestal (Amber once won); Skirmish three Generals to choose from (the first, the Echo, the last); Conquest
+  the next General on the board in front of their stronghold. On phones the picture is a small window beside the title.
+- **One primary:** the selected card's button is gold and the screen's one `data-primary`; the others are slate. A tap
+  on a card (or focus inside it) selects it with the toggle sound; the card rises 3 px in a gold ring and its title
+  turns gold; every button still starts its mode at once. Home's mode is selected on arrival (Skirmish when the
+  screen opens on its setup). The Ladder leads, then the AI modes in the Modes panel's order.
+- Titles in sentence case in the display face; on short phones (844 x 340, 800 x 360) the header slims so the
+  pickers keep their room.
+
+**Boards** (`S/polish/boards5/`, before left, after right; 844 x 390 and 1280 x 720 unless named):
+- `modes-{phone,desktop}-1.png`: Mode select;
+- `gallery-{phone,desktop}-1..4.png`: Army, Home, the Profile, the Album, Mode select and 11 card details (the Album
+  after has a hover tooltip open, left over from the capture's last click; it is not part of the change);
+- `drop1-{phone,desktop}-1..2.png`: eight drop-1 card details in the game;
+- `forts-powers-{phone,desktop}-1..2.png`: the Stone forts, the Friar, two powers;
+- `more-open-{phone,desktop}-1..7.png`: every card detail and the Profile with More stats closed (left) and open
+  (right), after only;
+- `hud-{small,phone,desktop}-*.png`: the onboarding battle at 667 x 375, 844 x 390 and 1280 x 720 (the same seed and
+  autopilot, so the frames match closely; small and phone taken after 4b10ed7); `hud-small-tray-zoom.png`: the
+  667 x 375 tray close up, five frames.
+
+**The AI-tells pass** (ai-tells Part 8). UI-6 (identical cards): Mode select's cards keep one size (a selected card that
+grew would shift the row on every tap), and the hierarchy now comes from the ring, the lift, the gold title and the one
+gold button. UI-10 (rotating colours): gone; colour on the screen is gold for the choice, the art's own team colours,
+and the gold-tinted notes the screen had before (the length note, Gold Rush). UI-4 and UI-8 (chips and caps): one
+class and one state mark per tile, caps on tags only. UI-9 (spreadsheet stats): three figures with icons, the rest on
+request. Copy: four new strings ("More stats", "Less", "Healing per second", "Your units"), plain and in sentence
+case; no exclamation marks, no em dashes.
+
+**Open, for other tracks or later:**
+- HUD: `fit.ts` still condenses the Council, Stance, slot-tag and foe-name labels sideways when they do not fit (none
+  did in this job's frames); the same even-shrink-then-shorter-name rule as the tray would finish T-U8 there.
+- Three tray names hide on 35 px cards (667 x 375): a third line, or wider cards there, would show them.
+- Mode select's gold-tinted length note and the Gold Rush box predate this job; a neutral note would leave gold to
+  the choice alone.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -340,6 +450,16 @@ warm light with three dark smudges, the after the lockup over the warm light alo
   844 x 340, 800 x 360 and 1280 x 720, Chromium, against the merged tree's production build served under
   `/ageborn/`, inside `quiet.sh` with the e2e lock taken inside, 15:52-16:04 UTC): **280 passed** in 11.0 min, no clip;
   the one note is the backlog page's 11 px "A win pays" on Mode select at 1280 x 720, as in job 3, not this job's.
+
+- **Job 5** (through `heavy.sh`, on the job's tree at 445c917): `tsc --noEmit` passes; eslint passes on every changed
+  script (the HUD's `Tray.tsx`, `Reason.tsx`, `nameFit.ts` and its test, `CardTile.tsx`, `KeyStats.tsx`, `icons.tsx`,
+  `Decks.tsx`, `WarPlanScreen.tsx`, the card detail, `ProfileScreen.tsx`, `model/cards.ts`, Mode select);
+  `tests/integrity`, `src/ui` and `src/app/test`: 105 files, 1,369 passed, 1 skipped. **ui-budget** (the whole spec,
+  every page at 844 x 390, 844 x 340, 800 x 360 and 1280 x 720, Chromium, against 445c917's production build served
+  under `/ageborn/`, inside `quiet.sh` with the e2e lock taken inside, 16:16-16:26 UTC): **280 passed** in 9.5 min, no
+  clip, no flaky test. Its one backlog note was the old 11 px "A win pays" on Mode select at 1280 x 720; 00f84e5 sets
+  it at 12 px, and the spec's Mode select tests (the page at the four sizes and UA-01's picker hit test) pass again on
+  the dev server after it: 8 passed. 4b10ed7 (one HUD rule) came after the build; the spec draws no battle tray.
 
 ## Commits
 
@@ -366,3 +486,10 @@ warm light with three dark smudges, the after the lockup over the warm light alo
   pills and the tester chips; 5ea1e0a the splash troops' own shadows; ec05527 the Aeon rim a lighter tone; 0160d96 the
   unearned star's socket; ed3d1c6 the merge of `main-ipy06f` d91bc16; the commit carrying this version of the report:
   the decisions entry and the report.
+- (job 5, on `main-ipy06f` 35372c9) cbe070b the merge; db03e8c the tray's fitted names, the queue count above the
+  card, the Evolve reason beside its button (HUD's files); 6362357 the HUD's caps (HUD's files); 35d6fbe the Album's
+  filter label (SIG-UI's `collection.css`, one rule); 01270b8 the caps pass, one class and one state mark per tile,
+  the deck tip off the labels; f0fb097 `KeyStats`, the stat icons and the Profile; 1b89c1c the card detail's figures
+  (SIG-UI's card detail); 6cd98e0 one More stats on a fort; c974e6f and 445c917 Mode select; 4b10ed7 the tiny cards'
+  wait pill (HUD's `hud.css`, one rule); d9f65dd the decisions entry and the report; 00f84e5 Mode select's reward
+  label at 12 px; the commit carrying this version of the report: the checks.

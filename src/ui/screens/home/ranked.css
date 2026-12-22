@@ -173,8 +173,7 @@
 }
 .hub-bars__text {
   font: 800 11px / 1.2 var(--ui-font-text);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 /* Phones (plate < 300 px): the bars alone, so the trophy window keeps its arena. */
 @container hub-plate (max-width: 299px) {
