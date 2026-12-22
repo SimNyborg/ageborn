@@ -3420,20 +3420,34 @@ lane, so nothing is telepathic.
   `balls.test.ts` passes; every Charge row of my runs gives the same final hashes on both trees (153 rows of 153); the
   merged tree's grids run twice give the same hashes in every row (Short 18 of 18, Medieval 72 of 72).
 - Tier ordering: the live tier-order files pass on 85e8ae7 (`tierOrder.{i-0,upper,vii-iii,x-i}`, `tiers.test.ts`,
-  `balls.test.ts`: 6 files, 26 tests, `heavy.sh`, 295 s). Against the balls themselves the order is still upside down
-  (SIG-AI's own table: the shield ball wins 20/31% against V, 29/34% against VII and 39/40% against X, Short/Standard);
-  it was worse before (63/88%, 80/88%, 92/88%), and the B12 gate only reads VII.
+  `balls.test.ts`: 6 files, 26 tests, `heavy.sh`, 295 s). Against the balls the order is upside down. My runs on
+  85e8ae7 (`sim-cli exploits --tier 5|7|10`, n = 40 per format, `item5/balls_t*.txt`), the ball's win rate, Short /
+  Standard War:
+
+| Ball | Tier V | Tier VII | Tier X |
+|---|---|---|---|
+| Long range ball | 15.0% / 27.5% | 27.5% / 35.0% | **62.5% / 77.5%** |
+| Shield ball | 20.0% / 30.0% | 35.0% / 27.5% | 32.5% / 47.5% |
+| Flag ball | 17.5% / 27.5% | 25.0% / 10.0% | 27.5% / 7.5% |
+
+  The B12 gate reads tier VII only. Against tier X, the bot of Legendary War Path levels and the top Ladder, the
+  long-range ball still wins most matches. It is not a regression (job 2 measured 92.5% at X before its answer), but
+  the answers fade where the bot should be strongest.
 
 **Asks, item 5.**
 - **S2-1 (SIG-AI, before the shield answer ships): keep a mix after a shield read.** The Infantry bonus should fade as
   Infantry fills the bot's recent trains (or a card trained N times in a row should lose it), so no column of one card
   forms; check on m2 and m4 (seeds above) and on the Medieval grid's longest same-card runs against live, with the B12
   shield row still under its gate.
-- Nit 1: the tier order against the balls (above); a later job could give tiers VIII-X the read's answers at full
-  strength first.
-- Nit 2 (for the owner, no ask): a player who holds feels the change: the flag ball at VII loses 15 points in Short War
+- **S2-2 (SIG-AI, the next job; it does not block this release, since the answer improves every tier): the answers
+  must hold at the top tiers.** The long-range ball beats tier X 62.5% / 77.5% (n = 40), against 27.5% / 35% at VII;
+  the shield ball 32.5% / 47.5%. Add tier X rows to the B12 ball rows (the gate reads VII only) and find what tier X does
+  differently (job 2 found the better bot banking and baiting into the ball; tier X's second base turret was job 3's
+  difference).
+- Nit (for the owner, no ask): a player who holds feels the change: the flag ball at VII loses 15 points in Short War
   and 10 in Standard, and the War Path's holders 2 points.
 
 **Verdict, item 5:** the long-range answer (job 2) can ship. The shield answer (job 3) can ship once S2-1 is fixed (or
 with an exception the owner records). Ordinary players on Charge meet exactly the bot of before; the read is fair and
-deterministic; the live regression's moved matches are plausible. Asks: 0 S1, 1 S2, 2 nits.
+deterministic; the live regression's moved matches are plausible. Asks: 0 S1, 2 S2 (one blocking job 3, one for the
+next job), 1 nit.
