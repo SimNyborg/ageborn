@@ -90,7 +90,10 @@ HAIRS = {
 # behind a ruff or a cape)
 # its plaits and their radius in k, and the colour of the tie at its end (None: the hair's shadow; a spec's `hair_tie`
 # wins, so the tie can match the card's costume).
-KNOT = dict(at=(-1.00, 0.22), r=(3.1, 3.4, 3.8), wrap=(0.97, 1.10), proud=1.0)
+# (REVIEW job 8 item 4, 2026-12-22: the knot at the back, (-1.00, 0.22) and r (3.1, 3.4, 3.8), did not read; the knot
+# sits on the back of the crown again, at the orchestrator's 1.027 x sheet-pixel exception for the Alchemist, the one
+# card that wears it: docs/decisions.md)
+KNOT = dict(at=(-0.90, 0.82), r=(3.9, 4.2, 3.9), wrap=(0.84, 0.90), proud=0.7)
 BRAID = dict(top=(-0.07, 0.21), tip=(-0.52, -1.29), y=(-0.91, -1.16), max_deg=14, n=7, r=2.3, tie=None)
 
 DEFAULT = dict(cranium="std", jaw="soft", ridge=0.0, cheekbones=False, nose="ball", nose_k=1.0, nose_dx=0.0,
@@ -476,11 +479,10 @@ def _hair(s, f, capped):
                     (x0 - 1.22 * rx, y0, z0 + 0.12 * rz), segs=14)           # a wrap round its root
             out.append(g)
         if h == "knot" and not capped:
-            # a knot high on the back of the head, set off from the skull by a dark wrap: its own round shape at 20-30
-            # px (REVIEW nit 1: the Alchemist's bun merged into her ring of fluffy hair). It stays inside the back
-            # extent that ring had: a knot on the crown made her HD sheet pack 1.027 x (frames wider in the hit
-            # reactions, taller in the throw), and 0.8 lu more reach behind the head 1.134 x (her frames' widths
-            # add up to just under the 4096 px row the packer fills)
+            # a knot on the back of the crown, set off from the skull by a wrap: its own round shape at 20-30 px (REVIEW
+            # nit 1: the Alchemist's bun merged into her ring of fluffy hair; REVIEW job 8 item 4: lower on the back
+            # of the head it did not read). On the crown it packs her HD sheet about 1.027 x (frames wider in the hit
+            # reactions, taller in the throw), the orchestrator's exception for this one card (docs/decisions.md)
             (ax, az), kr = KNOT["at"], KNOT["r"]
             g = Geo().blob((x0 + ax * rx, y0, z0 + az * rz), (kr[0] * k, kr[1] * k, kr[2] * k), p=2.1)
             out.append(g)

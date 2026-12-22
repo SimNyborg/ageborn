@@ -48,7 +48,7 @@ RATTLE = "#B8A07A"
 # the head (Track FACES, item 55 T-R2): the Stone elder (high cheekbones, a big hooked nose, drooping sad lids looking
 # down, crow's feet) with his own white brows, long grey beard and horned skull: the old drum shaman
 HEAD_TYPE = H.card("stone", "elder", hair=None, beard=None, moustache=None, look=(0.2, -0.3), tone=None)
-SKIN = "#86695A"
+SKIN = "#E9BCA2"   # the kit's rosy (was #86695A, deep; REVIEW job 8 item 2: complexions re-dealt so no feature follows skin tone)
 BEARD = "#D8D2C6"
 BROW = "#BDB5A8"
 FUR = "#6E6152"

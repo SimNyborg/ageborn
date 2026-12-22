@@ -70,7 +70,7 @@ _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 dar
 # the head (Track FACES, item 55 T-R2): the Gunpowder elder (high cheekbones, a hooked nose, heavy drooping lids,
 # crow's feet) with a square jaw and his own droopy moustache: the grim old wall gun's gunner, a stocky build
 HEAD_TYPE = H.card("gunpowder", "elder", hair=None, beard=None, moustache=None, jaw="square", lid=0.45, lid_tilt=-0.6,
-                   mouth="grim", tone="tan")
+                   mouth="grim", tone="porcelain")
 BUILD = "stocky"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", HAIR_DK: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",

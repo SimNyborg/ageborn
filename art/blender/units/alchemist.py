@@ -51,13 +51,15 @@ ANCHORS = {"head": (2, 62), "hitCenter": (0, 30), "muzzle": (20, 44)}
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval elder as a mad old scholar, a woman (owner item 55: a few women per
-# age, on cards whose text uses no pronoun): her grey hair in a knot at the back tied with a dark plum ribbon (the
-# violet family of her vials, dark so it reads on grey hair), a big hooked nose, wild bushy brows over wide manic eyes with tiny pupils, a grin, crow's feet; a lean build
+# age, on cards whose text uses no pronoun): her grey hair in a knot on the back of her crown tied with a dark plum
+# ribbon (the violet family of her vials, dark so it reads on grey hair), a big hooked nose, wild bushy brows over wide
+# manic eyes with tiny pupils, a grin, crow's feet, deep-skinned (REVIEW job 8 item 2: the age's hooked noses and bushy
+# brows were all light); a lean build
 # (the ribbon is not a team part: a team ribbon at head height made every team-layer frame tall enough to repack her
 # HD sheet 1.105 x)
 HEAD_TYPE = H.card("medieval", "elder", beard=None, hair="knot", hair_tie="#5C4466", eyes="wide", lid=0.0, pupil_k=0.6,
                    brow="bushy", brow_w=1.4, mouth="grin", nose_k=1.0, lash=True, marks=("crow", "fold"),
-                   tone="porcelain")
+                   tone="deep")
 BUILD = "lean"
 SKIN, BEARD = H.head_colors(HEAD_TYPE, "#E6BE9A", "#C9C6C0")
 LEATHER = "#6B5647"

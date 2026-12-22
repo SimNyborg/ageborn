@@ -63,11 +63,13 @@ WOOD_DK = "#6A5846"
 BONE = "#EDE3C8"
 KID = "#E3C3A5"
 KID_HAIR = "#4A3A30"
-# the two cave kids (Track FACES, item 55 T-R2): Stone youths that differ, the back one smiling, the front one shouting
+# the two cave kids (Track FACES, item 55 T-R2): Stone youths that differ, the back one smiling, the front one shouting;
+# the front one deep-skinned (REVIEW job 8 item 2: the age's youths were all light), its arm in its own tone
 KID_TYPES = {"kid_b": H.card("stone", "youth", hair=None, marks=(), nose="snub", smile_lid=0.5, eye_shape="oval",
                              mouth="smile", tone=None),
              "kid_f": H.card("stone", "youth", hair=None, marks=("freckles",), mouth="open", look=(0.4, 0.2),
-                             tone=None)}
+                             tone="deep")}
+KID_SKIN = {n: H.head_colors(s, KID, KID_HAIR)[0] for n, s in KID_TYPES.items()}
 ROCK = "#9A948A"
 EYE = "#F4EEDC"
 PUPIL = "#221C19"
@@ -90,7 +92,8 @@ LOOK_SHADE = W1.SHADE_MOUNT
 LOOK_RIM = dict(W1.RIM_BEAST, lift=0.68, full_lu=0.75)
 MATERIAL_KINDS = W1.kinds({FUR: "fur", FUR_DK: "fur", FUR_LT: "fur", SHAG: "fur", SKIN_DK: "hide", NAIL: "bone",
                            IVORY: "bone", TUSK_HI: "bone", BAND: "leather", WOOD: "wood", WOOD_DK: "wood", BONE: "bone",
-                           KID: "skin", KID_HAIR: "fur", ROCK: "stone", ROPE: "leather", "team": "hide"})
+                           KID: "skin", KID_SKIN["kid_f"]: "skin", KID_HAIR: "fur", ROCK: "stone", ROPE: "leather",
+                           "team": "hide"})
 
 # -- skin: Frost Matriarch (DESIGN A5.8, legendary; "ice tusks, snow aura") --------------------------------------
 # Same joints, trackers, poses and clips. A snow-white shaggy coat over pale grey skin, tusks of clear ice with
@@ -180,7 +183,7 @@ def _kid(rig, name, parent, x, z, throw=False):
     rig.joint(f"{name}_arm", name, (x + 0.5, -7.5, z + 14.5))
     g = Geo().capsule((x + 0.5, -7.5, z + 14.5), (x + 6.0, -8.0, z + 7.5), 2.8, 2.4)
     g.blob((x + 7.0, -8.0, z + 6.3), (3.0, 2.8, 2.8), p=2.2)
-    rig.part(f"{name}_arm", g, KID)
+    rig.part(f"{name}_arm", g, KID_SKIN[name])
     if throw:
         rig.joint("rock", f"{name}_arm", (x + 7.5, -9.5, z + 7.5))
         g = Geo().blob((x + 8.0, -10.5, z + 9.0), (3.6, 3.2, 3.2), p=2.1)

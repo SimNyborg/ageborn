@@ -44,8 +44,8 @@ DST = os.path.join(HERE, "..", "..", "public", "art", "portraits")
 
 # Joints tried for the head when the card has no head-kit head, people first: a rider over its mount, a crew member
 # over its machine (the damage bundle's order, `probe.HEAD_NAMES`, leads with the mount's head instead).
-HEADS = ("head", "c_head", "p_head", "crew_head", "cmdr", "pilot", "driver", "peek", "archer0", "g0", "nh",
-         "hhead", "bhead", "nbh", "eyes")
+HEADS = ("head", "khead", "chief_head", "c_head", "p_head", "crew_head", "cmdr", "pilot", "driver", "peek", "archer0",
+         "g0", "m_head", "nh", "hhead", "bhead", "nbh", "eyes")
 # Cards whose portrait head is another joint than the order above gives (a pair's front man, a crew's gunner).
 OWN = {}
 
@@ -302,9 +302,35 @@ def cards(names):
     return out
 
 
+def probe_card(slug):
+    """The card's portrait head at idle frame 0, without rendering: {slug, head, kind, centre, skull, box} in screen lu
+    from the feet (the zoom and deck boards centre a rider or a crew member on it, not on the damage bundle's head
+    point, which is the mount's)."""
+    from ageborn_art import config as C
+    from ageborn_art import look, render, retime, scene, skins
+    from ageborn_art.rig import Rig
+    mod = skins.load(slug)
+    look.begin(mod)
+    C.OUTLINE_LU = 1.2
+    scene.reset()
+    KIT.clear()
+    HULLS.clear()
+    rig = Rig(mod.SLUG, yaw=getattr(mod, "YAW_DEG", C.CHARACTER_YAW_V3))
+    mod.build(rig)
+    look.after_build(rig)
+    clips = {c.name: c for c in retime.retime(mod, mod.clips())}
+    rig.apply(render.clip_poses(rig, clips["idle"])[0])
+    render._update()
+    joint, skull, box, kind = pick_head(rig, slug)
+    r1 = lambda v: round(float(v), 1)   # noqa: E731
+    return {"slug": slug, "head": joint, "kind": kind, "centre": [r1((skull[0] + skull[2]) / 2), r1((skull[1] + skull[3]) / 2)],
+            "skull": [r1(v) for v in skull], "box": [r1(v) for v in box]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cards", nargs="+")
+    ap.add_argument("--probe", default=None, help="write each card's portrait head (no render) to this JSON file")
     ap.add_argument("--out", default=None, help="write here instead of public/art/portraits (a trial)")
     ap.add_argument("--report", default=None, help="append one JSON row per card to this file")
     ap.add_argument("--quality", type=int, default=None)
@@ -315,6 +341,17 @@ def main():
     if args.team_quality:
         QUALITY["team"] = args.team_quality
     hull_fn = _patch()
+    if args.probe:
+        got = {}
+        for slug in cards(args.cards):
+            try:
+                got[slug] = probe_card(slug)
+                print(json.dumps(got[slug]), flush=True)
+            except Exception as e:   # noqa: BLE001
+                print(f"FAILED {slug}: {e}", flush=True)
+        with open(args.probe, "w") as fh:
+            json.dump(got, fh, indent=1)
+        return
     out = os.path.abspath(args.out or DST)
     rows, failed = [], []
     for slug in cards(args.cards):
