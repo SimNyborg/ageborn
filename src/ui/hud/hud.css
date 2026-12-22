@@ -1490,9 +1490,10 @@
     visibility: hidden;
   }
 
-  /* and the wait sits low, in the name's place, clear of the cost pill at the top (it covered the cost) */
-  .hud-card-wait {
-    top: 66%;
+  /* and the wait sits low, in the name's place, clear of the cost pill at the top (it covered the cost); the card's
+     class raises the rule over the base rule further down */
+  .hud-card .hud-card-wait {
+    top: 68%;
   }
 }
 
