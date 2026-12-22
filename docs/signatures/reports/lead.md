@@ -5,6 +5,12 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job 1: `docs/sig
 
 ## Status (kept current; newest first)
 
+- 2026-12-22 ~21:00 UTC: **milestone R planned; drop 2's M0 done.** PLAN section 9 splits R into R1-R4 (64b4296);
+  `video-1.md` scripts the owner's video: 10 shots of real battles on `?dev=1&sig=1`, seeds found by a headless scan
+  with the app's own setup and bot seeds (`S/sig/video/scan.mts`). Drop 2: `PLAN-2.md` with one brief per parallel
+  track (01c9cb9); M0 (1a4c635): DESIGN A18.17.17 (the seven kinds, the Firing Line and Square on, the roster changes,
+  versions and gates), B15.4 and the drop-2 contracts (types only; goldens, the live hash and the AI's live
+  regression unchanged). Waiting: GATES' table on e00c89b (then the legion_screen call), REVIEW 9 and 9b.
 - 2026-12-22 ~20:10 UTC: **T done on the regenerated matrix** (this commit; WIP d42f443). Merged `main-ipy06f`
   2ae287d (903d2c1) and 78bec98 (round 4, 4ab5085). T3 had been tuned on CONTENT job 2's plain-duel matrix, and once the
   matrix was regenerated with T seven more rows moved out of the bound, so T was redone on the drop's own matrix: each candidate with
