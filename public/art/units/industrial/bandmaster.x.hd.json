@@ -2,17 +2,17 @@
  "frames": {
   "bandmaster_attack_b_02": {
    "frame": {
-    "x": 1033,
+    "x": 1045,
     "y": 2,
-    "w": 96,
+    "w": 100,
     "h": 215
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
+    "x": 213,
     "y": 218,
-    "w": 96,
+    "w": 100,
     "h": 215
    },
    "sourceSize": {
@@ -50,17 +50,17 @@
   },
   "bandmaster_attack_b_03": {
    "frame": {
-    "x": 413,
+    "x": 415,
     "y": 2,
-    "w": 97,
+    "w": 99,
     "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
+    "x": 212,
     "y": 214,
-    "w": 97,
+    "w": 99,
     "h": 219
    },
    "sourceSize": {
@@ -98,9 +98,9 @@
   },
   "bandmaster_attack_b_04": {
    "frame": {
-    "x": 110,
+    "x": 111,
     "y": 227,
-    "w": 101,
+    "w": 103,
     "h": 214
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 210,
     "y": 219,
-    "w": 101,
+    "w": 103,
     "h": 214
    },
    "sourceSize": {
@@ -170,10 +170,10 @@
   },
   "bandmaster_attack_b_05_team": {
    "frame": {
-    "x": 2,
+    "x": 128,
     "y": 1212,
     "w": 91,
-    "h": 171
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
@@ -181,7 +181,7 @@
     "x": 213,
     "y": 243,
     "w": 91,
-    "h": 171
+    "h": 169
    },
    "sourceSize": {
     "w": 506,
@@ -194,7 +194,7 @@
   },
   "bandmaster_attack_b_06": {
    "frame": {
-    "x": 969,
+    "x": 971,
     "y": 445,
     "w": 157,
     "h": 193
@@ -218,7 +218,7 @@
   },
   "bandmaster_attack_b_06_team": {
    "frame": {
-    "x": 759,
+    "x": 762,
     "y": 1212,
     "w": 104,
     "h": 163
@@ -242,7 +242,7 @@
   },
   "bandmaster_attack_b_07": {
    "frame": {
-    "x": 588,
+    "x": 589,
     "y": 445,
     "w": 127,
     "h": 199
@@ -266,9 +266,9 @@
   },
   "bandmaster_attack_b_07_team": {
    "frame": {
-    "x": 1113,
+    "x": 743,
     "y": 1032,
-    "w": 97,
+    "w": 98,
     "h": 171
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 211,
     "y": 244,
-    "w": 97,
+    "w": 98,
     "h": 171
    },
    "sourceSize": {
@@ -290,17 +290,17 @@
   },
   "bandmaster_attack_b_08": {
    "frame": {
-    "x": 645,
+    "x": 651,
     "y": 227,
-    "w": 121,
+    "w": 123,
     "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 219,
+    "x": 217,
     "y": 224,
-    "w": 121,
+    "w": 123,
     "h": 209
    },
    "sourceSize": {
@@ -314,17 +314,17 @@
   },
   "bandmaster_attack_b_08_team": {
    "frame": {
-    "x": 1173,
+    "x": 1174,
     "y": 848,
-    "w": 86,
+    "w": 87,
     "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
+    "x": 216,
     "y": 236,
-    "w": 86,
+    "w": 87,
     "h": 177
    },
    "sourceSize": {
@@ -338,17 +338,17 @@
   },
   "bandmaster_attack_up45_01": {
    "frame": {
-    "x": 423,
+    "x": 319,
     "y": 227,
-    "w": 103,
+    "w": 105,
     "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
+    "x": 212,
     "y": 221,
-    "w": 103,
+    "w": 105,
     "h": 211
    },
    "sourceSize": {
@@ -364,7 +364,7 @@
    "frame": {
     "x": 559,
     "y": 1032,
-    "w": 85,
+    "w": 86,
     "h": 175
    },
    "rotated": false,
@@ -372,7 +372,7 @@
    "spriteSourceSize": {
     "x": 212,
     "y": 236,
-    "w": 85,
+    "w": 86,
     "h": 175
    },
    "sourceSize": {
@@ -386,17 +386,17 @@
   },
   "bandmaster_attack_up45_02": {
    "frame": {
-    "x": 2,
-    "y": 227,
-    "w": 104,
+    "x": 1149,
+    "y": 2,
+    "w": 106,
     "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
+    "x": 212,
     "y": 219,
-    "w": 104,
+    "w": 106,
     "h": 214
    },
    "sourceSize": {
@@ -412,7 +412,7 @@
    "frame": {
     "x": 876,
     "y": 848,
-    "w": 82,
+    "w": 83,
     "h": 178
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 212,
     "y": 233,
-    "w": 82,
+    "w": 83,
     "h": 178
    },
    "sourceSize": {
@@ -434,17 +434,17 @@
   },
   "bandmaster_attack_up45_03": {
    "frame": {
-    "x": 514,
+    "x": 518,
     "y": 2,
-    "w": 103,
+    "w": 105,
     "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
+    "x": 211,
     "y": 216,
-    "w": 103,
+    "w": 105,
     "h": 217
    },
    "sourceSize": {
@@ -484,15 +484,15 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 104,
+    "w": 106,
     "h": 221
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 213,
+    "x": 211,
     "y": 212,
-    "w": 104,
+    "w": 106,
     "h": 221
    },
    "sourceSize": {
@@ -506,7 +506,7 @@
   },
   "bandmaster_attack_up45_04_team": {
    "frame": {
-    "x": 1018,
+    "x": 1019,
     "y": 654,
     "w": 86,
     "h": 181
@@ -530,7 +530,7 @@
   },
   "bandmaster_attack_up45_05": {
    "frame": {
-    "x": 530,
+    "x": 536,
     "y": 227,
     "w": 111,
     "h": 210
@@ -554,7 +554,7 @@
   },
   "bandmaster_attack_up45_05_team": {
    "frame": {
-    "x": 648,
+    "x": 649,
     "y": 1032,
     "w": 90,
     "h": 174
@@ -578,7 +578,7 @@
   },
   "bandmaster_attack_up45_06": {
    "frame": {
-    "x": 1130,
+    "x": 1132,
     "y": 445,
     "w": 143,
     "h": 191
@@ -602,10 +602,10 @@
   },
   "bandmaster_attack_up45_06_team": {
    "frame": {
-    "x": 493,
+    "x": 496,
     "y": 1212,
     "w": 124,
-    "h": 166
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 181,
     "y": 248,
     "w": 124,
-    "h": 166
+    "h": 165
    },
    "sourceSize": {
     "w": 506,
@@ -650,10 +650,10 @@
   },
   "bandmaster_attack_up45_07_team": {
    "frame": {
-    "x": 858,
+    "x": 845,
     "y": 1032,
     "w": 125,
-    "h": 171
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
@@ -661,7 +661,7 @@
     "x": 181,
     "y": 243,
     "w": 125,
-    "h": 171
+    "h": 170
    },
    "sourceSize": {
     "w": 506,
@@ -674,7 +674,7 @@
   },
   "bandmaster_attack_up45_08": {
    "frame": {
-    "x": 1101,
+    "x": 1114,
     "y": 227,
     "w": 109,
     "h": 206
@@ -722,17 +722,17 @@
   },
   "bandmaster_attack_up45_09": {
    "frame": {
-    "x": 887,
+    "x": 895,
     "y": 227,
-    "w": 103,
+    "w": 106,
     "h": 208
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
+    "x": 213,
     "y": 224,
-    "w": 103,
+    "w": 106,
     "h": 208
    },
    "sourceSize": {
@@ -770,7 +770,7 @@
   },
   "bandmaster_attack_up70_01": {
    "frame": {
-    "x": 315,
+    "x": 428,
     "y": 227,
     "w": 104,
     "h": 211
@@ -818,8 +818,8 @@
   },
   "bandmaster_attack_up70_02": {
    "frame": {
-    "x": 1133,
-    "y": 2,
+    "x": 2,
+    "y": 227,
     "w": 105,
     "h": 214
    },
@@ -866,17 +866,17 @@
   },
   "bandmaster_attack_up70_03": {
    "frame": {
-    "x": 215,
+    "x": 218,
     "y": 227,
-    "w": 96,
+    "w": 97,
     "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 211,
+    "x": 210,
     "y": 219,
-    "w": 96,
+    "w": 97,
     "h": 214
    },
    "sourceSize": {
@@ -890,7 +890,7 @@
   },
   "bandmaster_attack_up70_03_team": {
    "frame": {
-    "x": 1108,
+    "x": 1109,
     "y": 654,
     "w": 83,
     "h": 181
@@ -914,7 +914,7 @@
   },
   "bandmaster_attack_up70_04": {
    "frame": {
-    "x": 214,
+    "x": 216,
     "y": 2,
     "w": 97,
     "h": 221
@@ -962,7 +962,7 @@
   },
   "bandmaster_attack_up70_05": {
    "frame": {
-    "x": 770,
+    "x": 778,
     "y": 227,
     "w": 113,
     "h": 209
@@ -1034,10 +1034,10 @@
   },
   "bandmaster_attack_up70_06_team": {
    "frame": {
-    "x": 621,
+    "x": 624,
     "y": 1212,
     "w": 134,
-    "h": 164
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
@@ -1045,7 +1045,7 @@
     "x": 171,
     "y": 250,
     "w": 134,
-    "h": 164
+    "h": 163
    },
    "sourceSize": {
     "w": 506,
@@ -1082,10 +1082,10 @@
   },
   "bandmaster_attack_up70_07_team": {
    "frame": {
-    "x": 221,
+    "x": 223,
     "y": 1212,
     "w": 134,
-    "h": 169
+    "h": 168
    },
    "rotated": false,
    "trimmed": true,
@@ -1093,7 +1093,7 @@
     "x": 172,
     "y": 245,
     "w": 134,
-    "h": 169
+    "h": 168
    },
    "sourceSize": {
     "w": 506,
@@ -1154,17 +1154,17 @@
   },
   "bandmaster_attack_up70_09": {
    "frame": {
-    "x": 994,
+    "x": 1005,
     "y": 227,
-    "w": 103,
+    "w": 105,
     "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
+    "x": 213,
     "y": 225,
-    "w": 103,
+    "w": 105,
     "h": 207
    },
    "sourceSize": {
@@ -1202,17 +1202,17 @@
   },
   "bandmaster_attack_b_up45_02": {
    "frame": {
-    "x": 828,
+    "x": 739,
     "y": 2,
-    "w": 91,
+    "w": 94,
     "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
+    "x": 212,
     "y": 217,
-    "w": 91,
+    "w": 94,
     "h": 216
    },
    "sourceSize": {
@@ -1250,7 +1250,7 @@
   },
   "bandmaster_attack_b_up45_03": {
    "frame": {
-    "x": 110,
+    "x": 112,
     "y": 2,
     "w": 100,
     "h": 221
@@ -1274,9 +1274,9 @@
   },
   "bandmaster_attack_b_up45_03_team": {
    "frame": {
-    "x": 1195,
+    "x": 1196,
     "y": 654,
-    "w": 81,
+    "w": 82,
     "h": 181
    },
    "rotated": false,
@@ -1284,7 +1284,7 @@
    "spriteSourceSize": {
     "x": 211,
     "y": 230,
-    "w": 81,
+    "w": 82,
     "h": 181
    },
    "sourceSize": {
@@ -1298,9 +1298,9 @@
   },
   "bandmaster_attack_b_up45_04": {
    "frame": {
-    "x": 621,
+    "x": 627,
     "y": 2,
-    "w": 107,
+    "w": 108,
     "h": 216
    },
    "rotated": false,
@@ -1308,7 +1308,7 @@
    "spriteSourceSize": {
     "x": 195,
     "y": 217,
-    "w": 107,
+    "w": 108,
     "h": 216
    },
    "sourceSize": {
@@ -1348,7 +1348,7 @@
    "frame": {
     "x": 483,
     "y": 445,
-    "w": 101,
+    "w": 102,
     "h": 201
    },
    "rotated": false,
@@ -1356,7 +1356,7 @@
    "spriteSourceSize": {
     "x": 198,
     "y": 232,
-    "w": 101,
+    "w": 102,
     "h": 201
    },
    "sourceSize": {
@@ -1370,10 +1370,10 @@
   },
   "bandmaster_attack_b_up45_05_team": {
    "frame": {
-    "x": 742,
+    "x": 1099,
     "y": 1032,
     "w": 112,
-    "h": 172
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
@@ -1381,7 +1381,7 @@
     "x": 192,
     "y": 242,
     "w": 112,
-    "h": 172
+    "h": 170
    },
    "sourceSize": {
     "w": 506,
@@ -1418,7 +1418,7 @@
   },
   "bandmaster_attack_b_up45_06_team": {
    "frame": {
-    "x": 867,
+    "x": 870,
     "y": 1212,
     "w": 128,
     "h": 161
@@ -1466,9 +1466,9 @@
   },
   "bandmaster_attack_b_up45_07_team": {
    "frame": {
-    "x": 97,
-    "y": 1212,
-    "w": 120,
+    "x": 974,
+    "y": 1032,
+    "w": 121,
     "h": 170
    },
    "rotated": false,
@@ -1476,7 +1476,7 @@
    "spriteSourceSize": {
     "x": 188,
     "y": 245,
-    "w": 120,
+    "w": 121,
     "h": 170
    },
    "sourceSize": {
@@ -1514,7 +1514,7 @@
   },
   "bandmaster_attack_b_up45_08_team": {
    "frame": {
-    "x": 1071,
+    "x": 1072,
     "y": 848,
     "w": 98,
     "h": 177
@@ -1538,9 +1538,9 @@
   },
   "bandmaster_attack_b_up70_02": {
    "frame": {
-    "x": 732,
+    "x": 837,
     "y": 2,
-    "w": 92,
+    "w": 93,
     "h": 216
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 209,
     "y": 217,
-    "w": 92,
+    "w": 93,
     "h": 216
    },
    "sourceSize": {
@@ -1586,7 +1586,7 @@
   },
   "bandmaster_attack_b_up70_03": {
    "frame": {
-    "x": 315,
+    "x": 317,
     "y": 2,
     "w": 94,
     "h": 221
@@ -1612,7 +1612,7 @@
    "frame": {
     "x": 925,
     "y": 654,
-    "w": 89,
+    "w": 90,
     "h": 182
    },
    "rotated": false,
@@ -1620,7 +1620,7 @@
    "spriteSourceSize": {
     "x": 203,
     "y": 229,
-    "w": 89,
+    "w": 90,
     "h": 182
    },
    "sourceSize": {
@@ -1634,9 +1634,9 @@
   },
   "bandmaster_attack_b_up70_04": {
    "frame": {
-    "x": 923,
+    "x": 934,
     "y": 2,
-    "w": 106,
+    "w": 107,
     "h": 215
    },
    "rotated": false,
@@ -1644,7 +1644,7 @@
    "spriteSourceSize": {
     "x": 191,
     "y": 218,
-    "w": 106,
+    "w": 107,
     "h": 215
    },
    "sourceSize": {
@@ -1682,9 +1682,9 @@
   },
   "bandmaster_attack_b_up70_05": {
    "frame": {
-    "x": 719,
+    "x": 720,
     "y": 445,
-    "w": 109,
+    "w": 110,
     "h": 198
    },
    "rotated": false,
@@ -1692,7 +1692,7 @@
    "spriteSourceSize": {
     "x": 189,
     "y": 235,
-    "w": 109,
+    "w": 110,
     "h": 198
    },
    "sourceSize": {
@@ -1706,10 +1706,10 @@
   },
   "bandmaster_attack_b_up70_05_team": {
    "frame": {
-    "x": 987,
-    "y": 1032,
+    "x": 2,
+    "y": 1212,
     "w": 122,
-    "h": 171
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
@@ -1717,7 +1717,7 @@
     "x": 182,
     "y": 243,
     "w": 122,
-    "h": 171
+    "h": 169
    },
    "sourceSize": {
     "w": 506,
@@ -1730,7 +1730,7 @@
   },
   "bandmaster_attack_b_up70_06": {
    "frame": {
-    "x": 832,
+    "x": 834,
     "y": 445,
     "w": 133,
     "h": 194
@@ -1754,7 +1754,7 @@
   },
   "bandmaster_attack_b_up70_06_team": {
    "frame": {
-    "x": 999,
+    "x": 1002,
     "y": 1212,
     "w": 138,
     "h": 159
@@ -1802,9 +1802,9 @@
   },
   "bandmaster_attack_b_up70_07_team": {
    "frame": {
-    "x": 359,
+    "x": 361,
     "y": 1212,
-    "w": 130,
+    "w": 131,
     "h": 168
    },
    "rotated": false,
@@ -1812,7 +1812,7 @@
    "spriteSourceSize": {
     "x": 178,
     "y": 247,
-    "w": 130,
+    "w": 131,
     "h": 168
    },
    "sourceSize": {
@@ -1850,7 +1850,7 @@
   },
   "bandmaster_attack_b_up70_08_team": {
    "frame": {
-    "x": 962,
+    "x": 963,
     "y": 848,
     "w": 105,
     "h": 177
@@ -2012,7 +2012,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1280,
-   "h": 1388
+   "h": 1384
   },
   "scale": "3",
   "ageborn": {

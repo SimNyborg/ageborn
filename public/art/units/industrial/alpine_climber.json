@@ -2,8 +2,8 @@
  "frames": {
   "alpine_climber_idle_00": {
    "frame": {
-    "x": 551,
-    "y": 2,
+    "x": 181,
+    "y": 219,
     "w": 60,
     "h": 91
    },
@@ -26,8 +26,8 @@
   },
   "alpine_climber_idle_00_team": {
    "frame": {
-    "x": 1054,
-    "y": 235,
+    "x": 1306,
+    "y": 2,
     "w": 50,
     "h": 72
    },
@@ -50,8 +50,8 @@
   },
   "alpine_climber_idle_01": {
    "frame": {
-    "x": 483,
-    "y": 2,
+    "x": 557,
+    "y": 99,
     "w": 64,
     "h": 92
    },
@@ -74,8 +74,8 @@
   },
   "alpine_climber_idle_01_team": {
    "frame": {
-    "x": 1047,
-    "y": 158,
+    "x": 1139,
+    "y": 237,
     "w": 50,
     "h": 73
    },
@@ -98,7 +98,7 @@
   },
   "alpine_climber_idle_02": {
    "frame": {
-    "x": 234,
+    "x": 324,
     "y": 204,
     "w": 59,
     "h": 95
@@ -122,8 +122,8 @@
   },
   "alpine_climber_idle_02_team": {
    "frame": {
-    "x": 1022,
-    "y": 80,
+    "x": 1247,
+    "y": 158,
     "w": 48,
     "h": 74
    },
@@ -146,7 +146,7 @@
   },
   "alpine_climber_idle_03": {
    "frame": {
-    "x": 260,
+    "x": 332,
     "y": 2,
     "w": 54,
     "h": 96
@@ -170,8 +170,8 @@
   },
   "alpine_climber_idle_03_team": {
    "frame": {
-    "x": 789,
-    "y": 253,
+    "x": 1039,
+    "y": 2,
     "w": 47,
     "h": 76
    },
@@ -194,7 +194,7 @@
   },
   "alpine_climber_idle_04": {
    "frame": {
-    "x": 199,
+    "x": 296,
     "y": 104,
     "w": 62,
     "h": 96
@@ -218,8 +218,8 @@
   },
   "alpine_climber_idle_04_team": {
    "frame": {
-    "x": 860,
-    "y": 82,
+    "x": 1023,
+    "y": 165,
     "w": 48,
     "h": 76
    },
@@ -242,8 +242,8 @@
   },
   "alpine_climber_idle_05": {
    "frame": {
-    "x": 368,
-    "y": 198,
+    "x": 421,
+    "y": 100,
     "w": 60,
     "h": 94
    },
@@ -266,7 +266,7 @@
   },
   "alpine_climber_idle_05_team": {
    "frame": {
-    "x": 1074,
+    "x": 1300,
     "y": 80,
     "w": 49,
     "h": 73
@@ -290,8 +290,8 @@
   },
   "alpine_climber_walk_00": {
    "frame": {
-    "x": 593,
-    "y": 97,
+    "x": 688,
+    "y": 2,
     "w": 71,
     "h": 89
    },
@@ -314,17 +314,17 @@
   },
   "alpine_climber_walk_00_team": {
    "frame": {
-    "x": 940,
-    "y": 160,
-    "w": 50,
+    "x": 1194,
+    "y": 158,
+    "w": 49,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 112,
     "y": 115,
-    "w": 50,
+    "w": 49,
     "h": 74
    },
    "sourceSize": {
@@ -338,8 +338,8 @@
   },
   "alpine_climber_walk_01": {
    "frame": {
-    "x": 643,
-    "y": 288,
+    "x": 720,
+    "y": 186,
     "w": 70,
     "h": 86
    },
@@ -362,17 +362,17 @@
   },
   "alpine_climber_walk_01_team": {
    "frame": {
-    "x": 968,
-    "y": 80,
-    "w": 50,
+    "x": 1194,
+    "y": 236,
+    "w": 49,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 112,
     "y": 118,
-    "w": 50,
+    "w": 49,
     "h": 74
    },
    "sourceSize": {
@@ -386,8 +386,8 @@
   },
   "alpine_climber_walk_02": {
    "frame": {
-    "x": 458,
-    "y": 99,
+    "x": 522,
+    "y": 197,
     "w": 65,
     "h": 92
    },
@@ -410,17 +410,17 @@
   },
   "alpine_climber_walk_02_team": {
    "frame": {
-    "x": 884,
-    "y": 162,
-    "w": 52,
+    "x": 1139,
+    "y": 159,
+    "w": 51,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 111,
     "y": 111,
-    "w": 52,
+    "w": 51,
     "h": 74
    },
    "sourceSize": {
@@ -434,7 +434,7 @@
   },
   "alpine_climber_walk_03": {
    "frame": {
-    "x": 386,
+    "x": 485,
     "y": 100,
     "w": 68,
     "h": 93
@@ -458,17 +458,17 @@
   },
   "alpine_climber_walk_03_team": {
    "frame": {
-    "x": 943,
+    "x": 1143,
     "y": 2,
-    "w": 51,
+    "w": 52,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 107,
-    "w": 51,
+    "w": 52,
     "h": 74
    },
    "sourceSize": {
@@ -482,8 +482,8 @@
   },
   "alpine_climber_walk_04": {
    "frame": {
-    "x": 565,
-    "y": 288,
+    "x": 763,
+    "y": 2,
     "w": 74,
     "h": 86
    },
@@ -506,7 +506,7 @@
   },
   "alpine_climber_walk_04_team": {
    "frame": {
-    "x": 998,
+    "x": 1199,
     "y": 2,
     "w": 50,
     "h": 74
@@ -530,8 +530,8 @@
   },
   "alpine_climber_walk_05": {
    "frame": {
-    "x": 717,
-    "y": 281,
+    "x": 794,
+    "y": 179,
     "w": 68,
     "h": 82
    },
@@ -554,17 +554,17 @@
   },
   "alpine_climber_walk_05_team": {
    "frame": {
-    "x": 297,
-    "y": 299,
-    "w": 50,
+    "x": 1090,
+    "y": 2,
+    "w": 49,
     "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 112,
     "y": 118,
-    "w": 50,
+    "w": 49,
     "h": 75
    },
    "sourceSize": {
@@ -578,8 +578,8 @@
   },
   "alpine_climber_walk_06": {
    "frame": {
-    "x": 615,
-    "y": 2,
+    "x": 657,
+    "y": 192,
     "w": 59,
     "h": 88
    },
@@ -602,8 +602,8 @@
   },
   "alpine_climber_walk_06_team": {
    "frame": {
-    "x": 894,
-    "y": 240,
+    "x": 1192,
+    "y": 80,
     "w": 51,
     "h": 74
    },
@@ -626,8 +626,8 @@
   },
   "alpine_climber_walk_07": {
    "frame": {
-    "x": 527,
-    "y": 98,
+    "x": 591,
+    "y": 195,
     "w": 62,
     "h": 92
    },
@@ -650,17 +650,17 @@
   },
   "alpine_climber_walk_07_team": {
    "frame": {
-    "x": 912,
-    "y": 82,
-    "w": 52,
+    "x": 1135,
+    "y": 81,
+    "w": 53,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 109,
     "y": 107,
-    "w": 52,
+    "w": 53,
     "h": 74
    },
    "sourceSize": {
@@ -674,8 +674,8 @@
   },
   "alpine_climber_attack_00": {
    "frame": {
-    "x": 432,
-    "y": 197,
+    "x": 555,
+    "y": 2,
     "w": 61,
     "h": 93
    },
@@ -698,8 +698,8 @@
   },
   "alpine_climber_attack_00_team": {
    "frame": {
-    "x": 1052,
-    "y": 2,
+    "x": 1247,
+    "y": 236,
     "w": 48,
     "h": 74
    },
@@ -722,9 +722,9 @@
   },
   "alpine_climber_attack_01": {
    "frame": {
-    "x": 265,
+    "x": 362,
     "y": 102,
-    "w": 52,
+    "w": 55,
     "h": 95
    },
    "rotated": false,
@@ -732,7 +732,7 @@
    "spriteSourceSize": {
     "x": 100,
     "y": 112,
-    "w": 52,
+    "w": 55,
     "h": 95
    },
    "sourceSize": {
@@ -746,8 +746,8 @@
   },
   "alpine_climber_attack_01_team": {
    "frame": {
-    "x": 891,
-    "y": 2,
+    "x": 1028,
+    "y": 84,
     "w": 48,
     "h": 76
    },
@@ -770,9 +770,9 @@
   },
   "alpine_climber_attack_02": {
    "frame": {
-    "x": 194,
+    "x": 264,
     "y": 2,
-    "w": 62,
+    "w": 64,
     "h": 98
    },
    "rotated": false,
@@ -780,7 +780,7 @@
    "spriteSourceSize": {
     "x": 86,
     "y": 109,
-    "w": 62,
+    "w": 64,
     "h": 98
    },
    "sourceSize": {
@@ -794,8 +794,8 @@
   },
   "alpine_climber_attack_02_team": {
    "frame": {
-    "x": 811,
-    "y": 85,
+    "x": 979,
+    "y": 84,
     "w": 45,
     "h": 77
    },
@@ -818,9 +818,9 @@
   },
   "alpine_climber_attack_03": {
    "frame": {
-    "x": 93,
-    "y": 230,
-    "w": 70,
+    "x": 181,
+    "y": 113,
+    "w": 72,
     "h": 102
    },
    "rotated": false,
@@ -828,7 +828,7 @@
    "spriteSourceSize": {
     "x": 74,
     "y": 105,
-    "w": 70,
+    "w": 72,
     "h": 102
    },
    "sourceSize": {
@@ -842,8 +842,8 @@
   },
   "alpine_climber_attack_03_team": {
    "frame": {
-    "x": 497,
-    "y": 291,
+    "x": 866,
+    "y": 179,
     "w": 46,
     "h": 81
    },
@@ -867,7 +867,7 @@
   "alpine_climber_attack_04": {
    "frame": {
     "x": 2,
-    "y": 124,
+    "y": 122,
     "w": 84,
     "h": 115
    },
@@ -890,8 +890,8 @@
   },
   "alpine_climber_attack_04_team": {
    "frame": {
-    "x": 777,
-    "y": 2,
+    "x": 929,
+    "y": 88,
     "w": 46,
     "h": 79
    },
@@ -938,17 +938,17 @@
   },
   "alpine_climber_attack_05_team": {
    "frame": {
-    "x": 840,
-    "y": 253,
-    "w": 50,
+    "x": 1080,
+    "y": 82,
+    "w": 51,
     "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
+    "x": 116,
     "y": 111,
-    "w": 50,
+    "w": 51,
     "h": 75
    },
    "sourceSize": {
@@ -962,17 +962,17 @@
   },
   "alpine_climber_attack_06": {
    "frame": {
-    "x": 678,
+    "x": 841,
     "y": 2,
-    "w": 95,
+    "w": 94,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 112,
     "y": 133,
-    "w": 95,
+    "w": 94,
     "h": 82
    },
    "sourceSize": {
@@ -986,8 +986,8 @@
   },
   "alpine_climber_attack_06_team": {
    "frame": {
-    "x": 1054,
-    "y": 311,
+    "x": 1405,
+    "y": 151,
     "w": 64,
     "h": 63
    },
@@ -1010,8 +1010,8 @@
   },
   "alpine_climber_attack_07": {
    "frame": {
-    "x": 668,
-    "y": 94,
+    "x": 783,
+    "y": 92,
     "w": 83,
     "h": 83
    },
@@ -1034,8 +1034,8 @@
   },
   "alpine_climber_attack_07_team": {
    "frame": {
-    "x": 1101,
-    "y": 157,
+    "x": 2,
+    "y": 241,
     "w": 59,
     "h": 69
    },
@@ -1058,8 +1058,8 @@
   },
   "alpine_climber_attack_08": {
    "frame": {
-    "x": 565,
-    "y": 194,
+    "x": 625,
+    "y": 98,
     "w": 78,
     "h": 90
    },
@@ -1082,17 +1082,17 @@
   },
   "alpine_climber_attack_08_team": {
    "frame": {
-    "x": 234,
-    "y": 303,
-    "w": 51,
+    "x": 1351,
+    "y": 157,
+    "w": 50,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 116,
     "y": 115,
-    "w": 51,
+    "w": 50,
     "h": 71
    },
    "sourceSize": {
@@ -1106,7 +1106,7 @@
   },
   "alpine_climber_attack_09": {
    "frame": {
-    "x": 297,
+    "x": 387,
     "y": 201,
     "w": 67,
     "h": 94
@@ -1130,8 +1130,8 @@
   },
   "alpine_climber_attack_09_team": {
    "frame": {
-    "x": 1002,
-    "y": 236,
+    "x": 1299,
+    "y": 158,
     "w": 48,
     "h": 74
    },
@@ -1154,7 +1154,7 @@
   },
   "alpine_climber_attack_10": {
    "frame": {
-    "x": 417,
+    "x": 489,
     "y": 2,
     "w": 62,
     "h": 93
@@ -1178,8 +1178,8 @@
   },
   "alpine_climber_attack_10_team": {
    "frame": {
-    "x": 949,
-    "y": 238,
+    "x": 1247,
+    "y": 80,
     "w": 49,
     "h": 74
    },
@@ -1202,8 +1202,8 @@
   },
   "alpine_climber_hit_00": {
    "frame": {
-    "x": 647,
-    "y": 190,
+    "x": 707,
+    "y": 95,
     "w": 72,
     "h": 87
    },
@@ -1226,7 +1226,7 @@
   },
   "alpine_climber_hit_00_team": {
    "frame": {
-    "x": 1127,
+    "x": 1353,
     "y": 78,
     "w": 58,
     "h": 69
@@ -1250,8 +1250,8 @@
   },
   "alpine_climber_hit_01": {
    "frame": {
-    "x": 130,
-    "y": 119,
+    "x": 195,
+    "y": 2,
     "w": 65,
     "h": 99
    },
@@ -1274,8 +1274,8 @@
   },
   "alpine_climber_hit_01_team": {
    "frame": {
-    "x": 723,
-    "y": 181,
+    "x": 870,
+    "y": 88,
     "w": 55,
     "h": 79
    },
@@ -1298,8 +1298,8 @@
   },
   "alpine_climber_hit_02": {
    "frame": {
-    "x": 167,
-    "y": 222,
+    "x": 257,
+    "y": 208,
     "w": 63,
     "h": 97
    },
@@ -1322,8 +1322,8 @@
   },
   "alpine_climber_hit_02_team": {
    "frame": {
-    "x": 368,
-    "y": 296,
+    "x": 971,
+    "y": 171,
     "w": 48,
     "h": 77
    },
@@ -1346,8 +1346,8 @@
   },
   "alpine_climber_hit_03": {
    "frame": {
-    "x": 497,
-    "y": 195,
+    "x": 620,
+    "y": 2,
     "w": 64,
     "h": 92
    },
@@ -1370,17 +1370,17 @@
   },
   "alpine_climber_hit_03_team": {
    "frame": {
-    "x": 1104,
-    "y": 2,
-    "w": 51,
+    "x": 1299,
+    "y": 236,
+    "w": 50,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 110,
     "y": 113,
-    "w": 51,
+    "w": 50,
     "h": 72
    },
    "sourceSize": {
@@ -1394,17 +1394,17 @@
   },
   "alpine_climber_hit_04": {
    "frame": {
-    "x": 321,
-    "y": 100,
-    "w": 61,
+    "x": 458,
+    "y": 198,
+    "w": 60,
     "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 107,
+    "x": 108,
     "y": 113,
-    "w": 61,
+    "w": 60,
     "h": 94
    },
    "sourceSize": {
@@ -1418,8 +1418,8 @@
   },
   "alpine_climber_hit_04_team": {
    "frame": {
-    "x": 994,
-    "y": 158,
+    "x": 1253,
+    "y": 2,
     "w": 49,
     "h": 74
    },
@@ -1442,8 +1442,8 @@
   },
   "alpine_climber_die_00": {
    "frame": {
-    "x": 432,
-    "y": 294,
+    "x": 90,
+    "y": 231,
     "w": 57,
     "h": 79
    },
@@ -1466,8 +1466,8 @@
   },
   "alpine_climber_die_00_team": {
    "frame": {
-    "x": 1159,
-    "y": 2,
+    "x": 1075,
+    "y": 243,
     "w": 54,
     "h": 66
    },
@@ -1490,17 +1490,17 @@
   },
   "alpine_climber_die_01": {
    "frame": {
-    "x": 782,
-    "y": 171,
-    "w": 98,
+    "x": 939,
+    "y": 2,
+    "w": 96,
     "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 67,
+    "x": 69,
     "y": 102,
-    "w": 98,
+    "w": 96,
     "h": 78
    },
    "sourceSize": {
@@ -1514,10 +1514,10 @@
   },
   "alpine_climber_die_01_team": {
    "frame": {
-    "x": 827,
-    "y": 2,
+    "x": 1075,
+    "y": 164,
     "w": 60,
-    "h": 76
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -1525,7 +1525,7 @@
     "x": 88,
     "y": 98,
     "w": 60,
-    "h": 76
+    "h": 75
    },
    "sourceSize": {
     "w": 253,
@@ -1541,7 +1541,7 @@
     "x": 2,
     "y": 2,
     "w": 60,
-    "h": 118
+    "h": 116
    },
    "rotated": false,
    "trimmed": true,
@@ -1549,7 +1549,7 @@
     "x": 87,
     "y": 84,
     "w": 60,
-    "h": 118
+    "h": 116
    },
    "sourceSize": {
     "w": 253,
@@ -1562,8 +1562,8 @@
   },
   "alpine_climber_die_02_team": {
    "frame": {
-    "x": 155,
-    "y": 2,
+    "x": 257,
+    "y": 105,
     "w": 35,
     "h": 99
    },
@@ -1586,7 +1586,7 @@
   },
   "alpine_climber_die_03": {
    "frame": {
-    "x": 318,
+    "x": 390,
     "y": 2,
     "w": 95,
     "h": 94
@@ -1610,9 +1610,9 @@
   },
   "alpine_climber_die_03_team": {
    "frame": {
-    "x": 755,
-    "y": 88,
-    "w": 52,
+    "x": 916,
+    "y": 171,
+    "w": 51,
     "h": 79
    },
    "rotated": false,
@@ -1620,7 +1620,7 @@
    "spriteSourceSize": {
     "x": 89,
     "y": 93,
-    "w": 52,
+    "w": 51,
     "h": 79
    },
    "sourceSize": {
@@ -1634,8 +1634,8 @@
   },
   "alpine_climber_die_04": {
    "frame": {
-    "x": 2,
-    "y": 243,
+    "x": 90,
+    "y": 119,
     "w": 87,
     "h": 108
    },
@@ -1658,8 +1658,8 @@
   },
   "alpine_climber_die_04_team": {
    "frame": {
-    "x": 90,
-    "y": 119,
+    "x": 155,
+    "y": 2,
     "w": 36,
     "h": 107
    },
@@ -1682,8 +1682,8 @@
   },
   "alpine_climber_die_05": {
    "frame": {
-    "x": 1164,
-    "y": 151,
+    "x": 1415,
+    "y": 70,
     "w": 100,
     "h": 62
    },
@@ -1706,17 +1706,17 @@
   },
   "alpine_climber_die_05_team": {
    "frame": {
-    "x": 1217,
-    "y": 2,
-    "w": 56,
+    "x": 1473,
+    "y": 136,
+    "w": 55,
     "h": 60
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 73,
+    "x": 74,
     "y": 139,
-    "w": 56,
+    "w": 55,
     "h": 60
    },
    "sourceSize": {
@@ -1730,8 +1730,8 @@
   },
   "alpine_climber_die_06": {
    "frame": {
-    "x": 1108,
-    "y": 230,
+    "x": 1360,
+    "y": 2,
     "w": 147,
     "h": 64
    },
@@ -1754,10 +1754,10 @@
   },
   "alpine_climber_die_06_team": {
    "frame": {
-    "x": 1189,
-    "y": 72,
+    "x": 866,
+    "y": 264,
     "w": 86,
-    "h": 47
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
@@ -1765,7 +1765,7 @@
     "x": 39,
     "y": 158,
     "w": 86,
-    "h": 47
+    "h": 46
    },
    "sourceSize": {
     "w": 253,
@@ -1778,18 +1778,18 @@
   },
   "alpine_climber_die_07": {
    "frame": {
-    "x": 1122,
-    "y": 298,
+    "x": 1353,
+    "y": 232,
     "w": 156,
-    "h": 62
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 38,
-    "y": 153,
+    "y": 152,
     "w": 156,
-    "h": 62
+    "h": 63
    },
    "sourceSize": {
     "w": 253,
@@ -1802,8 +1802,8 @@
   },
   "alpine_climber_die_07_team": {
    "frame": {
-    "x": 949,
-    "y": 316,
+    "x": 971,
+    "y": 252,
     "w": 91,
     "h": 44
    },
@@ -1933,8 +1933,8 @@
   "image": "alpine_climber.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1280,
-   "h": 376
+   "w": 1536,
+   "h": 312
   },
   "scale": "1.5",
   "ageborn": {

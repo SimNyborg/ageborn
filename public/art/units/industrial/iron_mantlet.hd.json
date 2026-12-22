@@ -2,17 +2,17 @@
  "frames": {
   "iron_mantlet_idle_00": {
    "frame": {
-    "x": 1987,
-    "y": 2,
-    "w": 137,
+    "x": 1165,
+    "y": 467,
+    "w": 139,
     "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
+    "x": 227,
     "y": 253,
-    "w": 137,
+    "w": 139,
     "h": 186
    },
    "sourceSize": {
@@ -26,10 +26,10 @@
   },
   "iron_mantlet_idle_00_team": {
    "frame": {
-    "x": 3450,
-    "y": 160,
+    "x": 1002,
+    "y": 1026,
     "w": 108,
-    "h": 153
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 228,
     "y": 245,
     "w": 108,
-    "h": 153
+    "h": 155
    },
    "sourceSize": {
     "w": 582,
@@ -50,17 +50,17 @@
   },
   "iron_mantlet_idle_01": {
    "frame": {
-    "x": 1608,
-    "y": 196,
-    "w": 136,
+    "x": 434,
+    "y": 467,
+    "w": 137,
     "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 229,
     "y": 249,
-    "w": 136,
+    "w": 137,
     "h": 190
    },
    "sourceSize": {
@@ -74,10 +74,10 @@
   },
   "iron_mantlet_idle_01_team": {
    "frame": {
-    "x": 3220,
-    "y": 325,
+    "x": 954,
+    "y": 849,
     "w": 107,
-    "h": 156
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
@@ -85,7 +85,7 @@
     "x": 229,
     "y": 241,
     "w": 107,
-    "h": 156
+    "h": 159
    },
    "sourceSize": {
     "w": 582,
@@ -98,17 +98,17 @@
   },
   "iron_mantlet_idle_02": {
    "frame": {
-    "x": 991,
-    "y": 2,
-    "w": 133,
+    "x": 612,
+    "y": 263,
+    "w": 135,
     "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
+    "x": 230,
     "y": 240,
-    "w": 133,
+    "w": 135,
     "h": 199
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "iron_mantlet_idle_02_team": {
    "frame": {
-    "x": 1889,
-    "y": 384,
+    "x": 619,
+    "y": 849,
     "w": 106,
     "h": 161
    },
@@ -146,17 +146,17 @@
   },
   "iron_mantlet_idle_03": {
    "frame": {
-    "x": 576,
+    "x": 1290,
     "y": 2,
-    "w": 131,
+    "w": 133,
     "h": 203
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
+    "x": 230,
     "y": 236,
-    "w": 131,
+    "w": 133,
     "h": 203
    },
    "sourceSize": {
@@ -170,18 +170,18 @@
   },
   "iron_mantlet_idle_03_team": {
    "frame": {
-    "x": 2036,
-    "y": 379,
-    "w": 106,
-    "h": 167
+    "x": 395,
+    "y": 849,
+    "w": 107,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 229,
     "y": 228,
-    "w": 106,
-    "h": 167
+    "w": 107,
+    "h": 164
    },
    "sourceSize": {
     "w": 582,
@@ -194,17 +194,17 @@
   },
   "iron_mantlet_idle_04": {
    "frame": {
-    "x": 1043,
-    "y": 205,
-    "w": 133,
+    "x": 751,
+    "y": 263,
+    "w": 135,
     "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 228,
     "y": 240,
-    "w": 133,
+    "w": 135,
     "h": 199
    },
    "sourceSize": {
@@ -218,18 +218,18 @@
   },
   "iron_mantlet_idle_04_team": {
    "frame": {
-    "x": 2780,
-    "y": 179,
-    "w": 107,
-    "h": 163
+    "x": 729,
+    "y": 849,
+    "w": 108,
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
+    "x": 228,
     "y": 233,
-    "w": 107,
-    "h": 163
+    "w": 108,
+    "h": 160
    },
    "sourceSize": {
     "w": 582,
@@ -242,17 +242,17 @@
   },
   "iron_mantlet_idle_05": {
    "frame": {
-    "x": 1468,
-    "y": 197,
-    "w": 136,
+    "x": 147,
+    "y": 467,
+    "w": 138,
     "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
+    "x": 227,
     "y": 248,
-    "w": 136,
+    "w": 138,
     "h": 191
    },
    "sourceSize": {
@@ -266,18 +266,18 @@
   },
   "iron_mantlet_idle_05_team": {
    "frame": {
-    "x": 1608,
-    "y": 390,
-    "w": 108,
-    "h": 156
+    "x": 444,
+    "y": 1026,
+    "w": 109,
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
+    "x": 227,
     "y": 241,
-    "w": 108,
-    "h": 156
+    "w": 109,
+    "h": 157
    },
    "sourceSize": {
     "w": 582,
@@ -290,8 +290,8 @@
   },
   "iron_mantlet_walk_00": {
    "frame": {
-    "x": 2199,
-    "y": 189,
+    "x": 159,
+    "y": 662,
     "w": 143,
     "h": 183
    },
@@ -314,8 +314,8 @@
   },
   "iron_mantlet_walk_00_team": {
    "frame": {
-    "x": 3002,
-    "y": 165,
+    "x": 115,
+    "y": 1026,
     "w": 108,
     "h": 158
    },
@@ -338,17 +338,17 @@
   },
   "iron_mantlet_walk_01": {
    "frame": {
-    "x": 2638,
-    "y": 183,
-    "w": 138,
+    "x": 1031,
+    "y": 662,
+    "w": 140,
     "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
+    "x": 229,
     "y": 262,
-    "w": 138,
+    "w": 140,
     "h": 176
    },
    "sourceSize": {
@@ -362,10 +362,10 @@
   },
   "iron_mantlet_walk_01_team": {
    "frame": {
-    "x": 3336,
-    "y": 160,
+    "x": 1274,
+    "y": 1026,
     "w": 110,
-    "h": 153
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 226,
     "y": 254,
     "w": 110,
-    "h": 153
+    "h": 154
    },
    "sourceSize": {
     "w": 582,
@@ -386,17 +386,17 @@
   },
   "iron_mantlet_walk_02": {
    "frame": {
-    "x": 1548,
-    "y": 2,
-    "w": 139,
+    "x": 289,
+    "y": 467,
+    "w": 141,
     "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
+    "x": 229,
     "y": 248,
-    "w": 139,
+    "w": 141,
     "h": 190
    },
    "sourceSize": {
@@ -410,8 +410,8 @@
   },
   "iron_mantlet_walk_02_team": {
    "frame": {
-    "x": 3225,
-    "y": 163,
+    "x": 667,
+    "y": 1026,
     "w": 107,
     "h": 156
    },
@@ -434,17 +434,17 @@
   },
   "iron_mantlet_walk_03": {
    "frame": {
-    "x": 849,
-    "y": 2,
-    "w": 138,
+    "x": 327,
+    "y": 263,
+    "w": 140,
     "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
+    "x": 229,
     "y": 239,
-    "w": 138,
+    "w": 140,
     "h": 199
    },
    "sourceSize": {
@@ -458,18 +458,18 @@
   },
   "iron_mantlet_walk_03_team": {
    "frame": {
-    "x": 2863,
-    "y": 2,
-    "w": 108,
-    "h": 160
+    "x": 2,
+    "y": 1026,
+    "w": 109,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
+    "x": 228,
     "y": 231,
-    "w": 108,
-    "h": 160
+    "w": 109,
+    "h": 158
    },
    "sourceSize": {
     "w": 582,
@@ -482,8 +482,8 @@
   },
   "iron_mantlet_walk_04": {
    "frame": {
-    "x": 2285,
-    "y": 2,
+    "x": 461,
+    "y": 662,
     "w": 149,
     "h": 182
    },
@@ -506,18 +506,18 @@
   },
   "iron_mantlet_walk_04_team": {
    "frame": {
-    "x": 2795,
-    "y": 346,
-    "w": 106,
-    "h": 160
+    "x": 227,
+    "y": 1026,
+    "w": 107,
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 229,
     "y": 248,
-    "w": 106,
-    "h": 160
+    "w": 107,
+    "h": 158
    },
    "sourceSize": {
     "w": 582,
@@ -530,8 +530,8 @@
   },
   "iron_mantlet_walk_05": {
    "frame": {
-    "x": 2566,
-    "y": 2,
+    "x": 883,
+    "y": 662,
     "w": 144,
     "h": 177
    },
@@ -554,18 +554,18 @@
   },
   "iron_mantlet_walk_05_team": {
    "frame": {
-    "x": 1290,
-    "y": 395,
-    "w": 102,
-    "h": 148
+    "x": 890,
+    "y": 1188,
+    "w": 104,
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 234,
+    "x": 232,
     "y": 255,
-    "w": 102,
-    "h": 148
+    "w": 104,
+    "h": 144
    },
    "sourceSize": {
     "w": 582,
@@ -578,17 +578,17 @@
   },
   "iron_mantlet_walk_06": {
    "frame": {
-    "x": 1691,
-    "y": 2,
-    "w": 135,
+    "x": 575,
+    "y": 467,
+    "w": 136,
     "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 229,
     "y": 249,
-    "w": 135,
+    "w": 136,
     "h": 189
    },
    "sourceSize": {
@@ -602,10 +602,10 @@
   },
   "iron_mantlet_walk_06_team": {
    "frame": {
-    "x": 3114,
-    "y": 164,
+    "x": 778,
+    "y": 1026,
     "w": 107,
-    "h": 157
+    "h": 156
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 229,
     "y": 241,
     "w": 107,
-    "h": 157
+    "h": 156
    },
    "sourceSize": {
     "w": 582,
@@ -626,17 +626,17 @@
   },
   "iron_mantlet_walk_07": {
    "frame": {
-    "x": 904,
-    "y": 205,
-    "w": 135,
+    "x": 471,
+    "y": 263,
+    "w": 137,
     "h": 199
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 228,
     "y": 239,
-    "w": 135,
+    "w": 137,
     "h": 199
    },
    "sourceSize": {
@@ -650,18 +650,18 @@
   },
   "iron_mantlet_walk_07_team": {
    "frame": {
-    "x": 1748,
-    "y": 387,
-    "w": 108,
-    "h": 159
+    "x": 506,
+    "y": 849,
+    "w": 109,
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
+    "x": 228,
     "y": 231,
-    "w": 108,
-    "h": 159
+    "w": 109,
+    "h": 161
    },
    "sourceSize": {
     "w": 582,
@@ -674,17 +674,17 @@
   },
   "iron_mantlet_attack_00": {
    "frame": {
-    "x": 1330,
-    "y": 198,
-    "w": 134,
+    "x": 1323,
+    "y": 263,
+    "w": 136,
     "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 228,
     "y": 247,
-    "w": 134,
+    "w": 136,
     "h": 192
    },
    "sourceSize": {
@@ -698,8 +698,8 @@
   },
   "iron_mantlet_attack_00_team": {
    "frame": {
-    "x": 2891,
-    "y": 166,
+    "x": 1065,
+    "y": 849,
     "w": 107,
     "h": 159
    },
@@ -722,17 +722,17 @@
   },
   "iron_mantlet_attack_01": {
    "frame": {
-    "x": 1889,
-    "y": 193,
-    "w": 143,
+    "x": 1016,
+    "y": 467,
+    "w": 145,
     "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
+    "x": 226,
     "y": 252,
-    "w": 143,
+    "w": 145,
     "h": 187
    },
    "sourceSize": {
@@ -746,17 +746,17 @@
   },
   "iron_mantlet_attack_01_team": {
    "frame": {
-    "x": 3442,
-    "y": 317,
-    "w": 109,
+    "x": 2,
+    "y": 1188,
+    "w": 110,
     "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 227,
+    "x": 226,
     "y": 245,
-    "w": 109,
+    "w": 110,
     "h": 153
    },
    "sourceSize": {
@@ -770,17 +770,17 @@
   },
   "iron_mantlet_attack_02": {
    "frame": {
-    "x": 2499,
-    "y": 188,
-    "w": 135,
+    "x": 742,
+    "y": 662,
+    "w": 137,
     "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 221,
+    "x": 219,
     "y": 259,
-    "w": 135,
+    "w": 137,
     "h": 180
    },
    "sourceSize": {
@@ -794,8 +794,8 @@
   },
   "iron_mantlet_attack_02_team": {
    "frame": {
-    "x": 3461,
-    "y": 2,
+    "x": 226,
+    "y": 1188,
     "w": 123,
     "h": 147
    },
@@ -818,8 +818,8 @@
   },
   "iron_mantlet_attack_03": {
    "frame": {
-    "x": 2651,
-    "y": 363,
+    "x": 2,
+    "y": 849,
     "w": 140,
     "h": 173
    },
@@ -842,10 +842,10 @@
   },
   "iron_mantlet_attack_03_team": {
    "frame": {
-    "x": 3588,
-    "y": 2,
+    "x": 353,
+    "y": 1188,
     "w": 129,
-    "h": 140
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
@@ -853,7 +853,7 @@
     "x": 207,
     "y": 259,
     "w": 129,
-    "h": 140
+    "h": 145
    },
    "sourceSize": {
     "w": 582,
@@ -866,17 +866,17 @@
   },
   "iron_mantlet_attack_04": {
    "frame": {
-    "x": 1180,
-    "y": 199,
-    "w": 146,
+    "x": 1030,
+    "y": 263,
+    "w": 148,
     "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 238,
+    "x": 236,
     "y": 247,
-    "w": 146,
+    "w": 148,
     "h": 192
    },
    "sourceSize": {
@@ -890,18 +890,18 @@
   },
   "iron_mantlet_attack_04_team": {
    "frame": {
-    "x": 2146,
-    "y": 379,
-    "w": 100,
-    "h": 165
+    "x": 290,
+    "y": 849,
+    "w": 101,
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 236,
+    "x": 235,
     "y": 240,
-    "w": 100,
-    "h": 165
+    "w": 101,
+    "h": 166
    },
    "sourceSize": {
     "w": 582,
@@ -914,17 +914,17 @@
   },
   "iron_mantlet_attack_05": {
    "frame": {
-    "x": 1830,
-    "y": 2,
-    "w": 153,
+    "x": 857,
+    "y": 467,
+    "w": 155,
     "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 248,
+    "x": 246,
     "y": 252,
-    "w": 153,
+    "w": 155,
     "h": 187
    },
    "sourceSize": {
@@ -938,8 +938,8 @@
   },
   "iron_mantlet_attack_05_team": {
    "frame": {
-    "x": 3191,
-    "y": 2,
+    "x": 557,
+    "y": 1026,
     "w": 106,
     "h": 157
    },
@@ -962,8 +962,8 @@
   },
   "iron_mantlet_attack_06": {
    "frame": {
-    "x": 2905,
-    "y": 329,
+    "x": 1286,
+    "y": 849,
     "w": 198,
     "h": 158
    },
@@ -986,17 +986,17 @@
   },
   "iron_mantlet_attack_06_team": {
    "frame": {
-    "x": 1042,
-    "y": 408,
-    "w": 123,
+    "x": 316,
+    "y": 1345,
+    "w": 127,
     "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 249,
+    "x": 245,
     "y": 274,
-    "w": 123,
+    "w": 127,
     "h": 135
    },
    "sourceSize": {
@@ -1010,17 +1010,17 @@
   },
   "iron_mantlet_attack_07": {
    "frame": {
-    "x": 2036,
-    "y": 192,
-    "w": 159,
+    "x": 1308,
+    "y": 467,
+    "w": 161,
     "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 257,
+    "x": 255,
     "y": 256,
-    "w": 159,
+    "w": 161,
     "h": 183
    },
    "sourceSize": {
@@ -1034,8 +1034,8 @@
   },
   "iron_mantlet_attack_07_team": {
    "frame": {
-    "x": 3331,
-    "y": 323,
+    "x": 1388,
+    "y": 1026,
     "w": 107,
     "h": 154
    },
@@ -1058,17 +1058,17 @@
   },
   "iron_mantlet_attack_08": {
    "frame": {
-    "x": 2346,
-    "y": 188,
-    "w": 149,
+    "x": 306,
+    "y": 662,
+    "w": 151,
     "h": 182
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 244,
+    "x": 242,
     "y": 257,
-    "w": 149,
+    "w": 151,
     "h": 182
    },
    "sourceSize": {
@@ -1082,10 +1082,10 @@
   },
   "iron_mantlet_attack_08_team": {
    "frame": {
-    "x": 1180,
-    "y": 395,
+    "x": 116,
+    "y": 1188,
     "w": 106,
-    "h": 150
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
@@ -1093,7 +1093,7 @@
     "x": 242,
     "y": 249,
     "w": 106,
-    "h": 150
+    "h": 151
    },
    "sourceSize": {
     "w": 582,
@@ -1106,17 +1106,17 @@
   },
   "iron_mantlet_attack_09": {
    "frame": {
-    "x": 1405,
-    "y": 2,
-    "w": 139,
+    "x": 2,
+    "y": 467,
+    "w": 141,
     "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
+    "x": 233,
     "y": 248,
-    "w": 139,
+    "w": 141,
     "h": 191
    },
    "sourceSize": {
@@ -1130,10 +1130,10 @@
   },
   "iron_mantlet_attack_09_team": {
    "frame": {
-    "x": 2975,
-    "y": 2,
+    "x": 338,
+    "y": 1026,
     "w": 102,
-    "h": 159
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
@@ -1141,7 +1141,7 @@
     "x": 234,
     "y": 240,
     "w": 102,
-    "h": 159
+    "h": 158
    },
    "sourceSize": {
     "w": 582,
@@ -1154,17 +1154,17 @@
   },
   "iron_mantlet_attack_10": {
    "frame": {
-    "x": 1266,
-    "y": 2,
-    "w": 135,
+    "x": 1182,
+    "y": 263,
+    "w": 137,
     "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
+    "x": 229,
     "y": 247,
-    "w": 135,
+    "w": 137,
     "h": 192
    },
    "sourceSize": {
@@ -1178,10 +1178,10 @@
   },
   "iron_mantlet_attack_10_team": {
    "frame": {
-    "x": 3081,
-    "y": 2,
+    "x": 1176,
+    "y": 849,
     "w": 106,
-    "h": 158
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
@@ -1189,7 +1189,7 @@
     "x": 230,
     "y": 239,
     "w": 106,
-    "h": 158
+    "h": 159
    },
    "sourceSize": {
     "w": 582,
@@ -1202,8 +1202,8 @@
   },
   "iron_mantlet_hit_00": {
    "frame": {
-    "x": 2128,
-    "y": 2,
+    "x": 2,
+    "y": 662,
     "w": 153,
     "h": 183
    },
@@ -1226,8 +1226,8 @@
   },
   "iron_mantlet_hit_00_team": {
    "frame": {
-    "x": 3301,
-    "y": 2,
+    "x": 1114,
+    "y": 1026,
     "w": 156,
     "h": 154
    },
@@ -1250,8 +1250,8 @@
   },
   "iron_mantlet_hit_01": {
    "frame": {
-    "x": 573,
-    "y": 222,
+    "x": 1146,
+    "y": 2,
     "w": 140,
     "h": 209
    },
@@ -1274,10 +1274,10 @@
   },
   "iron_mantlet_hit_01_team": {
    "frame": {
-    "x": 2714,
-    "y": 2,
+    "x": 1175,
+    "y": 662,
     "w": 145,
-    "h": 173
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
@@ -1285,7 +1285,7 @@
     "x": 191,
     "y": 222,
     "w": 145,
-    "h": 173
+    "h": 174
    },
    "sourceSize": {
     "w": 582,
@@ -1298,8 +1298,8 @@
   },
   "iron_mantlet_hit_02": {
    "frame": {
-    "x": 711,
-    "y": 2,
+    "x": 2,
+    "y": 263,
     "w": 134,
     "h": 200
    },
@@ -1322,10 +1322,10 @@
   },
   "iron_mantlet_hit_02_team": {
    "frame": {
-    "x": 2250,
-    "y": 376,
+    "x": 146,
+    "y": 849,
     "w": 140,
-    "h": 164
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
@@ -1333,7 +1333,7 @@
     "x": 211,
     "y": 231,
     "w": 140,
-    "h": 164
+    "h": 167
    },
    "sourceSize": {
     "w": 582,
@@ -1346,17 +1346,17 @@
   },
   "iron_mantlet_hit_03": {
    "frame": {
-    "x": 1748,
-    "y": 195,
-    "w": 137,
+    "x": 715,
+    "y": 467,
+    "w": 138,
     "h": 188
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
+    "x": 227,
     "y": 251,
-    "w": 137,
+    "w": 138,
     "h": 188
    },
    "sourceSize": {
@@ -1370,10 +1370,10 @@
   },
   "iron_mantlet_hit_03_team": {
    "frame": {
-    "x": 1468,
-    "y": 392,
+    "x": 889,
+    "y": 1026,
     "w": 109,
-    "h": 154
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
@@ -1381,7 +1381,7 @@
     "x": 227,
     "y": 243,
     "w": 109,
-    "h": 154
+    "h": 155
    },
    "sourceSize": {
     "w": 582,
@@ -1394,17 +1394,17 @@
   },
   "iron_mantlet_hit_04": {
    "frame": {
-    "x": 1128,
-    "y": 2,
-    "w": 134,
+    "x": 890,
+    "y": 263,
+    "w": 136,
     "h": 193
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 229,
+    "x": 227,
     "y": 246,
-    "w": 134,
+    "w": 136,
     "h": 193
    },
    "sourceSize": {
@@ -1418,10 +1418,10 @@
   },
   "iron_mantlet_hit_04_team": {
    "frame": {
-    "x": 3107,
-    "y": 327,
+    "x": 841,
+    "y": 849,
     "w": 109,
-    "h": 157
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
@@ -1429,7 +1429,7 @@
     "x": 227,
     "y": 238,
     "w": 109,
-    "h": 157
+    "h": 159
    },
    "sourceSize": {
     "w": 582,
@@ -1442,8 +1442,8 @@
   },
   "iron_mantlet_die_00": {
    "frame": {
-    "x": 2438,
-    "y": 2,
+    "x": 614,
+    "y": 662,
     "w": 124,
     "h": 182
    },
@@ -1466,8 +1466,8 @@
   },
   "iron_mantlet_die_00_team": {
    "frame": {
-    "x": 3555,
-    "y": 317,
+    "x": 486,
+    "y": 1188,
     "w": 128,
     "h": 145
    },
@@ -1490,17 +1490,17 @@
   },
   "iron_mantlet_die_01": {
    "frame": {
-    "x": 173,
+    "x": 366,
     "y": 2,
-    "w": 198,
+    "w": 197,
     "h": 224
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 148,
+    "x": 149,
     "y": 215,
-    "w": 198,
+    "w": 197,
     "h": 224
    },
    "sourceSize": {
@@ -1514,17 +1514,17 @@
   },
   "iron_mantlet_die_01_team": {
    "frame": {
-    "x": 2499,
-    "y": 372,
-    "w": 148,
+    "x": 1324,
+    "y": 662,
+    "w": 149,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 194,
     "y": 209,
-    "w": 148,
+    "w": 149,
     "h": 173
    },
    "sourceSize": {
@@ -1562,8 +1562,8 @@
   },
   "iron_mantlet_die_02_team": {
    "frame": {
-    "x": 425,
-    "y": 222,
+    "x": 998,
+    "y": 2,
     "w": 144,
     "h": 209
    },
@@ -1586,8 +1586,8 @@
   },
   "iron_mantlet_die_03": {
    "frame": {
-    "x": 2,
-    "y": 263,
+    "x": 173,
+    "y": 2,
     "w": 189,
     "h": 241
    },
@@ -1610,8 +1610,8 @@
   },
   "iron_mantlet_die_03_team": {
    "frame": {
-    "x": 717,
-    "y": 206,
+    "x": 140,
+    "y": 263,
     "w": 183,
     "h": 199
    },
@@ -1634,8 +1634,8 @@
   },
   "iron_mantlet_die_04": {
    "frame": {
-    "x": 195,
-    "y": 230,
+    "x": 567,
+    "y": 2,
     "w": 226,
     "h": 221
    },
@@ -1658,7 +1658,7 @@
   },
   "iron_mantlet_die_04_team": {
    "frame": {
-    "x": 375,
+    "x": 797,
     "y": 2,
     "w": 197,
     "h": 216
@@ -1682,8 +1682,8 @@
   },
   "iron_mantlet_die_05": {
    "frame": {
-    "x": 3562,
-    "y": 153,
+    "x": 618,
+    "y": 1188,
     "w": 268,
     "h": 144
    },
@@ -1706,17 +1706,17 @@
   },
   "iron_mantlet_die_05_team": {
    "frame": {
-    "x": 3834,
-    "y": 142,
-    "w": 244,
+    "x": 447,
+    "y": 1345,
+    "w": 245,
     "h": 133
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
+    "x": 161,
     "y": 296,
-    "w": 244,
+    "w": 245,
     "h": 133
    },
    "sourceSize": {
@@ -1730,8 +1730,8 @@
   },
   "iron_mantlet_die_06": {
    "frame": {
-    "x": 3721,
-    "y": 2,
+    "x": 2,
+    "y": 1345,
     "w": 310,
     "h": 136
    },
@@ -1754,18 +1754,18 @@
   },
   "iron_mantlet_die_06_team": {
    "frame": {
-    "x": 3687,
-    "y": 428,
+    "x": 1028,
+    "y": 1345,
     "w": 317,
-    "h": 118
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 95,
-    "y": 326,
+    "y": 322,
     "w": 317,
-    "h": 118
+    "h": 122
    },
    "sourceSize": {
     "w": 582,
@@ -1778,8 +1778,8 @@
   },
   "iron_mantlet_die_07": {
    "frame": {
-    "x": 717,
-    "y": 409,
+    "x": 998,
+    "y": 1188,
     "w": 321,
     "h": 137
    },
@@ -1802,18 +1802,18 @@
   },
   "iron_mantlet_die_07_team": {
    "frame": {
-    "x": 3687,
-    "y": 301,
+    "x": 696,
+    "y": 1345,
     "w": 328,
-    "h": 123
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 85,
-    "y": 329,
+    "y": 327,
     "w": 328,
-    "h": 123
+    "h": 125
    },
    "sourceSize": {
     "w": 582,
@@ -1933,15 +1933,15 @@
   "image": "iron_mantlet.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 4096,
-   "h": 548
+   "w": 1536,
+   "h": 1484
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.iron_mantlet",
    "name": "Iron Mantlet",
    "heightLu": 66,
-   "widthLu": 50.0,
+   "widthLu": 50.8,
    "pxPerLu": 2.46,
    "feetPx": [
     268,
@@ -2258,7 +2258,7 @@
         0,
         23.8
        ],
-       "scale": 0.625
+       "scale": 0.635
       },
       {
        "id": "fx.ko_stars",
@@ -2268,7 +2268,7 @@
         36.3
        ],
        "loops": 2,
-       "scale": 0.791
+       "scale": 0.797
       }
      ],
      "hideUnitAtMs": 695,

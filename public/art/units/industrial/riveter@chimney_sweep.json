@@ -2,8 +2,8 @@
  "frames": {
   "riveter@chimney_sweep_idle_00": {
    "frame": {
-    "x": 656,
-    "y": 194,
+    "x": 657,
+    "y": 98,
     "w": 74,
     "h": 91
    },
@@ -26,17 +26,17 @@
   },
   "riveter@chimney_sweep_idle_00_team": {
    "frame": {
-    "x": 1134,
+    "x": 1145,
     "y": 2,
-    "w": 46,
+    "w": 48,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 107,
     "y": 117,
-    "w": 46,
+    "w": 48,
     "h": 86
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "riveter@chimney_sweep_idle_01": {
    "frame": {
-    "x": 560,
-    "y": 99,
+    "x": 562,
+    "y": 2,
     "w": 72,
     "h": 92
    },
@@ -74,17 +74,17 @@
   },
   "riveter@chimney_sweep_idle_01_team": {
    "frame": {
-    "x": 1107,
-    "y": 92,
-    "w": 47,
+    "x": 1070,
+    "y": 274,
+    "w": 48,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 116,
-    "w": 47,
+    "w": 48,
     "h": 86
    },
    "sourceSize": {
@@ -98,8 +98,8 @@
   },
   "riveter@chimney_sweep_idle_02": {
    "frame": {
-    "x": 431,
-    "y": 206,
+    "x": 432,
+    "y": 101,
     "w": 68,
     "h": 94
    },
@@ -122,17 +122,17 @@
   },
   "riveter@chimney_sweep_idle_02_team": {
    "frame": {
-    "x": 879,
+    "x": 874,
     "y": 2,
-    "w": 46,
+    "w": 47,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 109,
     "y": 113,
-    "w": 46,
+    "w": 47,
     "h": 88
    },
    "sourceSize": {
@@ -146,8 +146,8 @@
   },
   "riveter@chimney_sweep_idle_03": {
    "frame": {
-    "x": 353,
-    "y": 206,
+    "x": 421,
+    "y": 207,
     "w": 74,
     "h": 94
    },
@@ -170,18 +170,18 @@
   },
   "riveter@chimney_sweep_idle_03_team": {
    "frame": {
-    "x": 811,
-    "y": 190,
-    "w": 47,
-    "h": 88
+    "x": 735,
+    "y": 97,
+    "w": 48,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 113,
-    "w": 47,
-    "h": 88
+    "w": 48,
+    "h": 90
    },
    "sourceSize": {
     "w": 253,
@@ -194,7 +194,7 @@
   },
   "riveter@chimney_sweep_idle_04": {
    "frame": {
-    "x": 426,
+    "x": 359,
     "y": 2,
     "w": 71,
     "h": 95
@@ -218,18 +218,18 @@
   },
   "riveter@chimney_sweep_idle_04_team": {
    "frame": {
-    "x": 830,
+    "x": 766,
     "y": 2,
-    "w": 45,
-    "h": 89
+    "w": 46,
+    "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 112,
-    "w": 45,
-    "h": 89
+    "w": 46,
+    "h": 90
    },
    "sourceSize": {
     "w": 253,
@@ -242,8 +242,8 @@
   },
   "riveter@chimney_sweep_idle_05": {
    "frame": {
-    "x": 503,
-    "y": 198,
+    "x": 504,
+    "y": 99,
     "w": 75,
     "h": 92
    },
@@ -266,18 +266,18 @@
   },
   "riveter@chimney_sweep_idle_05_team": {
    "frame": {
-    "x": 1002,
-    "y": 185,
-    "w": 46,
-    "h": 87
+    "x": 899,
+    "y": 187,
+    "w": 47,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
+    "x": 107,
     "y": 116,
-    "w": 46,
-    "h": 87
+    "w": 47,
+    "h": 88
    },
    "sourceSize": {
     "w": 253,
@@ -290,8 +290,8 @@
   },
   "riveter@chimney_sweep_walk_00": {
    "frame": {
-    "x": 763,
-    "y": 97,
+    "x": 787,
+    "y": 96,
     "w": 66,
     "h": 89
    },
@@ -314,17 +314,17 @@
   },
   "riveter@chimney_sweep_walk_00_team": {
    "frame": {
-    "x": 1216,
-    "y": 90,
-    "w": 50,
+    "x": 1252,
+    "y": 2,
+    "w": 51,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 120,
-    "w": 50,
+    "w": 51,
     "h": 82
    },
    "sourceSize": {
@@ -338,7 +338,7 @@
   },
   "riveter@chimney_sweep_walk_01": {
    "frame": {
-    "x": 1052,
+    "x": 1070,
     "y": 184,
     "w": 72,
     "h": 86
@@ -362,18 +362,18 @@
   },
   "riveter@chimney_sweep_walk_01_team": {
    "frame": {
-    "x": 1260,
-    "y": 261,
-    "w": 49,
-    "h": 80
+    "x": 1270,
+    "y": 180,
+    "w": 50,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 109,
     "y": 122,
-    "w": 49,
-    "h": 80
+    "w": 50,
+    "h": 81
    },
    "sourceSize": {
     "w": 253,
@@ -386,8 +386,8 @@
   },
   "riveter@chimney_sweep_walk_02": {
    "frame": {
-    "x": 687,
-    "y": 98,
+    "x": 690,
+    "y": 2,
     "w": 72,
     "h": 91
    },
@@ -410,17 +410,17 @@
   },
   "riveter@chimney_sweep_walk_02_team": {
    "frame": {
-    "x": 976,
-    "y": 2,
-    "w": 50,
+    "x": 1010,
+    "y": 93,
+    "w": 51,
     "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 109,
     "y": 115,
-    "w": 50,
+    "w": 51,
     "h": 87
    },
    "sourceSize": {
@@ -434,8 +434,8 @@
   },
   "riveter@chimney_sweep_walk_03": {
    "frame": {
-    "x": 501,
-    "y": 2,
+    "x": 499,
+    "y": 199,
     "w": 69,
     "h": 93
    },
@@ -458,17 +458,17 @@
   },
   "riveter@chimney_sweep_walk_03_team": {
    "frame": {
-    "x": 1053,
-    "y": 93,
-    "w": 50,
+    "x": 1115,
+    "y": 92,
+    "w": 52,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 108,
     "y": 111,
-    "w": 50,
+    "w": 52,
     "h": 86
    },
    "sourceSize": {
@@ -482,8 +482,8 @@
   },
   "riveter@chimney_sweep_walk_04": {
    "frame": {
-    "x": 933,
-    "y": 94,
+    "x": 1000,
+    "y": 186,
     "w": 66,
     "h": 87
    },
@@ -506,8 +506,8 @@
   },
   "riveter@chimney_sweep_walk_04_team": {
    "frame": {
-    "x": 1331,
-    "y": 86,
+    "x": 770,
+    "y": 284,
     "w": 55,
     "h": 78
    },
@@ -530,8 +530,8 @@
   },
   "riveter@chimney_sweep_walk_05": {
    "frame": {
-    "x": 1238,
-    "y": 2,
+    "x": 1231,
+    "y": 270,
     "w": 74,
     "h": 81
    },
@@ -554,10 +554,10 @@
   },
   "riveter@chimney_sweep_walk_05_team": {
    "frame": {
-    "x": 734,
-    "y": 286,
+    "x": 1324,
+    "y": 172,
     "w": 53,
-    "h": 75
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
@@ -565,7 +565,7 @@
     "x": 105,
     "y": 123,
     "w": 53,
-    "h": 75
+    "h": 79
    },
    "sourceSize": {
     "w": 253,
@@ -578,8 +578,8 @@
   },
   "riveter@chimney_sweep_walk_06": {
    "frame": {
-    "x": 1002,
-    "y": 276,
+    "x": 1066,
+    "y": 2,
     "w": 75,
     "h": 86
    },
@@ -602,10 +602,10 @@
   },
   "riveter@chimney_sweep_walk_06_team": {
    "frame": {
-    "x": 1230,
-    "y": 176,
+    "x": 1177,
+    "y": 270,
     "w": 50,
-    "h": 81
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 109,
     "y": 116,
     "w": 50,
-    "h": 81
+    "h": 82
    },
    "sourceSize": {
     "w": 253,
@@ -626,8 +626,8 @@
   },
   "riveter@chimney_sweep_walk_07": {
    "frame": {
-    "x": 696,
-    "y": 2,
+    "x": 694,
+    "y": 193,
     "w": 72,
     "h": 91
    },
@@ -650,18 +650,18 @@
   },
   "riveter@chimney_sweep_walk_07_team": {
    "frame": {
-    "x": 1080,
-    "y": 2,
-    "w": 50,
-    "h": 86
+    "x": 857,
+    "y": 95,
+    "w": 51,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 111,
-    "w": 50,
-    "h": 86
+    "w": 51,
+    "h": 88
    },
    "sourceSize": {
     "w": 253,
@@ -674,8 +674,8 @@
   },
   "riveter@chimney_sweep_attack_00": {
    "frame": {
-    "x": 574,
-    "y": 2,
+    "x": 572,
+    "y": 195,
     "w": 72,
     "h": 92
    },
@@ -698,18 +698,18 @@
   },
   "riveter@chimney_sweep_attack_00_team": {
    "frame": {
-    "x": 1003,
-    "y": 93,
-    "w": 46,
-    "h": 87
+    "x": 912,
+    "y": 94,
+    "w": 47,
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 115,
-    "w": 46,
-    "h": 87
+    "w": 47,
+    "h": 88
    },
    "sourceSize": {
     "w": 253,
@@ -746,18 +746,18 @@
   },
   "riveter@chimney_sweep_attack_01_team": {
    "frame": {
-    "x": 833,
-    "y": 95,
-    "w": 47,
-    "h": 88
+    "x": 847,
+    "y": 189,
+    "w": 48,
+    "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 109,
     "y": 114,
-    "w": 47,
-    "h": 88
+    "w": 48,
+    "h": 89
    },
    "sourceSize": {
     "w": 253,
@@ -770,8 +770,8 @@
   },
   "riveter@chimney_sweep_attack_02": {
    "frame": {
-    "x": 1081,
-    "y": 274,
+    "x": 1146,
+    "y": 182,
     "w": 120,
     "h": 84
    },
@@ -794,7 +794,7 @@
   },
   "riveter@chimney_sweep_attack_02_team": {
    "frame": {
-    "x": 1316,
+    "x": 1307,
     "y": 2,
     "w": 50,
     "h": 80
@@ -818,8 +818,8 @@
   },
   "riveter@chimney_sweep_attack_03": {
    "frame": {
-    "x": 1370,
-    "y": 2,
+    "x": 1334,
+    "y": 86,
     "w": 128,
     "h": 77
    },
@@ -842,10 +842,10 @@
   },
   "riveter@chimney_sweep_attack_03_team": {
    "frame": {
-    "x": 791,
-    "y": 286,
+    "x": 1466,
+    "y": 82,
     "w": 53,
-    "h": 74
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -853,7 +853,7 @@
     "x": 103,
     "y": 127,
     "w": 53,
-    "h": 74
+    "h": 75
    },
    "sourceSize": {
     "w": 253,
@@ -890,10 +890,10 @@
   },
   "riveter@chimney_sweep_attack_04_team": {
    "frame": {
-    "x": 1158,
-    "y": 92,
+    "x": 1000,
+    "y": 277,
     "w": 54,
-    "h": 84
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
@@ -901,7 +901,7 @@
     "x": 113,
     "y": 118,
     "w": 54,
-    "h": 84
+    "h": 85
    },
    "sourceSize": {
     "w": 253,
@@ -938,7 +938,7 @@
   },
   "riveter@chimney_sweep_attack_05_team": {
    "frame": {
-    "x": 772,
+    "x": 816,
     "y": 2,
     "w": 54,
     "h": 89
@@ -986,8 +986,8 @@
   },
   "riveter@chimney_sweep_attack_06_team": {
    "frame": {
-    "x": 432,
-    "y": 101,
+    "x": 434,
+    "y": 2,
     "w": 48,
     "h": 94
    },
@@ -1034,8 +1034,8 @@
   },
   "riveter@chimney_sweep_attack_07_team": {
    "frame": {
-    "x": 929,
-    "y": 2,
+    "x": 963,
+    "y": 94,
     "w": 43,
     "h": 88
    },
@@ -1082,18 +1082,18 @@
   },
   "riveter@chimney_sweep_attack_08_team": {
    "frame": {
-    "x": 1205,
-    "y": 270,
-    "w": 51,
-    "h": 81
+    "x": 899,
+    "y": 279,
+    "w": 52,
+    "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 121,
-    "w": 51,
-    "h": 81
+    "w": 52,
+    "h": 82
    },
    "sourceSize": {
     "w": 253,
@@ -1130,17 +1130,17 @@
   },
   "riveter@chimney_sweep_attack_09_team": {
    "frame": {
-    "x": 862,
-    "y": 187,
-    "w": 46,
+    "x": 925,
+    "y": 2,
+    "w": 47,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 111,
     "y": 115,
-    "w": 46,
+    "w": 47,
     "h": 88
    },
    "sourceSize": {
@@ -1154,8 +1154,8 @@
   },
   "riveter@chimney_sweep_attack_10": {
    "frame": {
-    "x": 582,
-    "y": 195,
+    "x": 583,
+    "y": 98,
     "w": 70,
     "h": 92
    },
@@ -1178,8 +1178,8 @@
   },
   "riveter@chimney_sweep_attack_10_team": {
    "frame": {
-    "x": 1030,
-    "y": 2,
+    "x": 1065,
+    "y": 93,
     "w": 46,
     "h": 87
    },
@@ -1202,8 +1202,8 @@
   },
   "riveter@chimney_sweep_hit_00": {
    "frame": {
-    "x": 912,
-    "y": 186,
+    "x": 976,
+    "y": 2,
     "w": 86,
     "h": 87
    },
@@ -1226,9 +1226,9 @@
   },
   "riveter@chimney_sweep_hit_00_team": {
    "frame": {
-    "x": 1184,
+    "x": 1197,
     "y": 2,
-    "w": 50,
+    "w": 51,
     "h": 84
    },
    "rotated": false,
@@ -1236,7 +1236,7 @@
    "spriteSourceSize": {
     "x": 93,
     "y": 117,
-    "w": 50,
+    "w": 51,
     "h": 84
    },
    "sourceSize": {
@@ -1274,18 +1274,18 @@
   },
   "riveter@chimney_sweep_hit_01_team": {
    "frame": {
-    "x": 300,
-    "y": 219,
-    "w": 49,
-    "h": 98
+    "x": 305,
+    "y": 2,
+    "w": 50,
+    "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 91,
     "y": 102,
-    "w": 49,
-    "h": 98
+    "w": 50,
+    "h": 100
    },
    "sourceSize": {
     "w": 253,
@@ -1299,7 +1299,7 @@
   "riveter@chimney_sweep_hit_02": {
    "frame": {
     "x": 353,
-    "y": 105,
+    "y": 106,
     "w": 75,
     "h": 97
    },
@@ -1322,8 +1322,8 @@
   },
   "riveter@chimney_sweep_hit_02_team": {
    "frame": {
-    "x": 650,
-    "y": 2,
+    "x": 648,
+    "y": 194,
     "w": 42,
     "h": 92
    },
@@ -1346,8 +1346,8 @@
   },
   "riveter@chimney_sweep_hit_03": {
    "frame": {
-    "x": 734,
-    "y": 193,
+    "x": 770,
+    "y": 191,
     "w": 73,
     "h": 89
    },
@@ -1370,17 +1370,17 @@
   },
   "riveter@chimney_sweep_hit_03_team": {
    "frame": {
-    "x": 912,
-    "y": 277,
-    "w": 50,
+    "x": 1122,
+    "y": 274,
+    "w": 51,
     "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 117,
-    "w": 50,
+    "w": 51,
     "h": 85
    },
    "sourceSize": {
@@ -1394,8 +1394,8 @@
   },
   "riveter@chimney_sweep_hit_04": {
    "frame": {
-    "x": 484,
-    "y": 101,
+    "x": 486,
+    "y": 2,
     "w": 72,
     "h": 93
    },
@@ -1418,17 +1418,17 @@
   },
   "riveter@chimney_sweep_hit_04_team": {
    "frame": {
-    "x": 884,
-    "y": 94,
-    "w": 45,
+    "x": 950,
+    "y": 186,
+    "w": 46,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 114,
-    "w": 45,
+    "w": 46,
     "h": 88
    },
    "sourceSize": {
@@ -1442,8 +1442,8 @@
   },
   "riveter@chimney_sweep_die_00": {
    "frame": {
-    "x": 1284,
-    "y": 171,
+    "x": 1309,
+    "y": 265,
     "w": 88,
     "h": 79
    },
@@ -1466,18 +1466,18 @@
   },
   "riveter@chimney_sweep_die_00_team": {
    "frame": {
-    "x": 1313,
-    "y": 254,
-    "w": 48,
-    "h": 77
+    "x": 829,
+    "y": 284,
+    "w": 50,
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
     "y": 119,
-    "w": 48,
-    "h": 77
+    "w": 50,
+    "h": 78
    },
    "sourceSize": {
     "w": 253,
@@ -1490,8 +1490,8 @@
   },
   "riveter@chimney_sweep_die_01": {
    "frame": {
-    "x": 1128,
-    "y": 182,
+    "x": 1171,
+    "y": 92,
     "w": 98,
     "h": 84
    },
@@ -1514,8 +1514,8 @@
   },
   "riveter@chimney_sweep_die_01_team": {
    "frame": {
-    "x": 1270,
-    "y": 87,
+    "x": 1273,
+    "y": 88,
     "w": 57,
     "h": 80
    },
@@ -1541,7 +1541,7 @@
     "x": 2,
     "y": 131,
     "w": 62,
-    "h": 123
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
@@ -1549,7 +1549,7 @@
     "x": 87,
     "y": 79,
     "w": 62,
-    "h": 123
+    "h": 122
    },
    "sourceSize": {
     "w": 253,
@@ -1562,8 +1562,8 @@
   },
   "riveter@chimney_sweep_die_02_team": {
    "frame": {
-    "x": 862,
-    "y": 279,
+    "x": 955,
+    "y": 278,
     "w": 40,
     "h": 82
    },
@@ -1586,8 +1586,8 @@
   },
   "riveter@chimney_sweep_die_03": {
    "frame": {
-    "x": 305,
-    "y": 2,
+    "x": 300,
+    "y": 219,
     "w": 117,
     "h": 99
    },
@@ -1610,9 +1610,9 @@
   },
   "riveter@chimney_sweep_die_03_team": {
    "frame": {
-    "x": 636,
-    "y": 98,
-    "w": 47,
+    "x": 638,
+    "y": 2,
+    "w": 48,
     "h": 92
    },
    "rotated": false,
@@ -1620,7 +1620,7 @@
    "spriteSourceSize": {
     "x": 85,
     "y": 92,
-    "w": 47,
+    "w": 48,
     "h": 92
    },
    "sourceSize": {
@@ -1659,7 +1659,7 @@
   "riveter@chimney_sweep_die_04_team": {
    "frame": {
     "x": 2,
-    "y": 258,
+    "y": 257,
     "w": 49,
     "h": 104
    },
@@ -1682,8 +1682,8 @@
   },
   "riveter@chimney_sweep_die_05": {
    "frame": {
-    "x": 1390,
-    "y": 83,
+    "x": 1381,
+    "y": 167,
     "w": 103,
     "h": 73
    },
@@ -1706,10 +1706,10 @@
   },
   "riveter@chimney_sweep_die_05_team": {
    "frame": {
-    "x": 353,
-    "y": 304,
+    "x": 694,
+    "y": 288,
     "w": 71,
-    "h": 57
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
@@ -1717,7 +1717,7 @@
     "x": 77,
     "y": 143,
     "w": 71,
-    "h": 57
+    "h": 58
    },
    "sourceSize": {
     "w": 253,
@@ -1730,8 +1730,8 @@
   },
   "riveter@chimney_sweep_die_06": {
    "frame": {
-    "x": 1376,
-    "y": 168,
+    "x": 1361,
+    "y": 2,
     "w": 158,
     "h": 76
    },
@@ -1754,18 +1754,18 @@
   },
   "riveter@chimney_sweep_die_06_team": {
    "frame": {
-    "x": 1365,
-    "y": 293,
-    "w": 97,
-    "h": 41
+    "x": 1401,
+    "y": 244,
+    "w": 98,
+    "h": 44
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 44,
-    "y": 164,
-    "w": 97,
-    "h": 41
+    "y": 162,
+    "w": 98,
+    "h": 44
    },
    "sourceSize": {
     "w": 253,
@@ -1778,8 +1778,8 @@
   },
   "riveter@chimney_sweep_die_07": {
    "frame": {
-    "x": 503,
-    "y": 294,
+    "x": 499,
+    "y": 296,
     "w": 172,
     "h": 66
    },
@@ -1802,18 +1802,18 @@
   },
   "riveter@chimney_sweep_die_07_team": {
    "frame": {
-    "x": 1376,
-    "y": 248,
+    "x": 1401,
+    "y": 292,
     "w": 101,
-    "h": 41
+    "h": 42
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 39,
-    "y": 164,
+    "y": 163,
     "w": 101,
-    "h": 41
+    "h": 42
    },
    "sourceSize": {
     "w": 253,

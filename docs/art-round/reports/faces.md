@@ -659,7 +659,38 @@ Soldier, Fireworks Grenadier, Parade Cuirassier, Pufferfish Balloon). The second
 
 ### 5.4 Industrial
 
-In progress: the deck board went to the orchestrator before the render (`S/faces/boards/deck_industrial_plan.png`,
-`deck_industrial_before.png`; Industrial passed the lid-by-complexion check as planned); the batch (17 cards and the
-Chimney Sweep skin, launched detached) started 2026-12-22 19:15.
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_industrial_plan.png` from look-dev
+previews, `deck_industrial_before.png`; Industrial passed the lid-by-complexion check as planned). One batch
+(`S/faces/tools/industrial_batch.sh`, launched detached, 2026-12-22 19:15-20:06) rendered, checked and installed the
+17 human cards and the Chimney Sweep skin; every sheet passed on the first pass.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| riveter | 1.004 | 1.2 | 22.8 | 0.12 | 1.012 | - | ok |
+| riveter@chimney_sweep | 1.004 | 1.21 | 22.4 | 0.12 | 1.012 | ok (IoU min 1.0) | ok |
+| carbineer | 1.0001 | 1.45 | 19.1 | 0.05 | 1.0 | - | ok |
+| harpoon_gunner | 0.9966 | 2.33 | 20.0 | 0.05 | 1.011 | - | ok |
+| flare_spotter | 0.9979 | 0.85 | 19.7 | 0.05 | 1.001 | - | ok |
+| sapper | 0.9771 | 1.72 | 19.2 | 0.05 | 0.977 | - | ok |
+| coal_miners | 0.9874 | 1.95 | 26.8 | 0.25 | 1.003 | - | ok |
+| iron_mantlet | 1.0136 | 1.25 | 36.9 | 0.07 | 1.01 | - | ok |
+| dispatch_rider | 0.9891 | 1.05 | 20.1 | - | 0.996 | - | ok |
+| bomb_bowler | 1.0023 | 2.33 | 30.4 | 0.05 | 1.001 | - | ok |
+| trench_mortar | 1.0 | 0.92 | 31.6 | 0.05 | 1.005 | - | ok |
+| steam_driller | 1.0102 | 1.19 | 26.8 | 0.12 | 1.005 | - | ok |
+| bandmaster | 1.0001 | 0.69 | 39.5 | 0.05 | 1.016 | - | ok |
+| clockwork_tinker | 1.0129 | 0.76 | 21.8 | 0.0 | 1.011 | - | ok |
+| alpine_climber | 1.0 | 1.67 | 28.8 | 0.35 | 0.998 | - | ok |
+| spark_scientist | 0.9911 | 4.04 | 18.6 | 0.0 | 0.994 | - | ok |
+| steam_tractor | 1.0 | 0.03 | 21.2 | - | 1.0 | - | ok |
+| armoured_car | 0.981 | 0.14 | 20.5 | - | 0.996 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/industrial_parity.txt`): every sheet and skin OK but the death
+  puff and KO stars of four builds, whose `fx` scale follows the body's width: the lean Sapper -2.5%, the stocky Coal
+  Miners, Iron Mantlet and Clockwork Tinker +1.2% to +2.9%. Damage spots the same; torso box drift up to 1.5 lu (the
+  builds' girth), head point drift max 2.6 lu.
+- `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; `unitSheetPixels.gen.ts`
+  regenerated; typecheck 0, lint 0, tests/integrity and src/visuals/test 65 files, 4026 passed, 1 skipped.
+- Evidence: `S/faces/boards/deck_industrial_after.png`; battles (`faces-industrial.json`, seeds 81-83) and the Army
+  screen before and after in `frames_ec/faces_ind_*` and `cards_ec/cards_industrial_*`, paired in `evidence/`.
 
