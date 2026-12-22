@@ -39,7 +39,7 @@ import type {
 import { CrateView } from './crate';
 import type { ShowView, StrikeHit, TimedStrike } from './runner';
 import type { RevealCard } from './summaryModel';
-import { coneTexture, confettiTexture, dotTexture, glowTexture, leafTexture, roomTexture, shardTexture, splinterTexture, starTexture, streakTexture } from './textures';
+import { coneTexture, confettiTexture, dotTexture, glowTexture, leafTexture, roomTexture, shardTexture, splinterTexture, streakTexture } from './textures';
 import { burstLevel, resolveBurstFx, type BurstFx, type BurstLevel } from './rarityBurst';
 import { crestCount, summitGemCount, tierIndex } from './tiers';
 import type { CapsuleCatalog, ProgressLookup, ShowSettings } from './types';
@@ -294,9 +294,9 @@ export class CapsuleStage implements ShowView {
   private readonly cueG = new Graphics();
   /** The swing's motion smear. */
   private readonly smearG = new Graphics();
-  /** The glint on the hammer head on the last count-in tick. */
+  /** The gleam on the hammer head on the last count-in tick (a round gleam: the stage has no star twinkles). */
   private readonly glint: Sprite;
-  /** The graded hit's star burst and glow at the hit point. */
+  /** The graded hit's hard round flash and glow at the hit point. */
   private readonly impactStar: Sprite;
   private readonly impactGlow: Sprite;
   private impactT = -1;
@@ -368,8 +368,10 @@ export class CapsuleStage implements ShowView {
     this.frostG.blendMode = 'add';
     this.cueG.blendMode = 'add';
     this.smearG.blendMode = 'add';
-    this.glint = glowSprite(starTexture(), 0xffffff, 90, 0);
-    this.impactStar = glowSprite(starTexture(), 0xffffff, 260, 0);
+    // Round, never a four-point twinkle (queue item 55, T-R5): the gleam is the last tick's cue and the flash is the
+    // hit's feedback; the rings, the sparks and the pop carry the rest.
+    this.glint = glowSprite(dotTexture(), 0xffffff, 56, 0);
+    this.impactStar = glowSprite(dotTexture(), 0xffffff, 150, 0);
     this.impactStar.position.set(HIT.x - 6, HIT.y);
     this.impactGlow = glowSprite(glowTexture(), 0xffffff, 200, 0);
     this.impactGlow.position.set(HIT.x - 20, HIT.y);
@@ -2584,7 +2586,6 @@ export class CapsuleStage implements ShowView {
         this.glint.alpha = hump(gu);
         const k = rm ? 1 : 0.4 + 1.1 * hump(gu);
         this.glint.scale.set(k * 0.5);
-        this.glint.rotation = rm ? 0 : gu * 1.6;
       } else this.glint.alpha = 0;
     } else {
       // Between blows the hammer hovers (and is held up high over a rising summit gem), easing in
@@ -2606,8 +2607,8 @@ export class CapsuleStage implements ShowView {
   }
 
   /**
-   * The graded hit's star and glow, and the "Perfect!" pop. They run on real time through the
-   * hit-stop: the world freezes, the star flares at once and holds, the pop springs up.
+   * The graded hit's flash and glow, and the "Perfect!" pop. They run on real time through the
+   * hit-stop: the world freezes, the flash pops at once and holds, the pop springs up.
    */
   private updateGrade(dt: number): void {
     const rm = this.d.settings.reduceMotion;
@@ -2627,7 +2628,6 @@ export class CapsuleStage implements ShowView {
         const fade = 1 - span(u, 0.35, 1);
         this.impactStar.alpha = rm ? 0 : fade;
         this.impactStar.scale.set(k * (0.35 + 0.75 * grow + 0.15 * u));
-        this.impactStar.rotation = 0.4 * u;
         // The local bloom: additive light at the hit point in place of a screen flash.
         this.impactGlow.alpha = Math.min(1, (rm ? 0.45 : 1) * this.impactBloom * fade);
         this.impactGlow.scale.set(k * (0.8 + 0.7 * grow));

@@ -93,30 +93,6 @@ export function confettiTexture(): Texture {
   });
 }
 
-/** A four-point star twinkle. */
-export function starTexture(): Texture {
-  return canvasTexture('star', 64, 64, (ctx) => {
-    ctx.translate(32, 32);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    for (const r of [0, Math.PI / 2]) {
-      ctx.save();
-      ctx.rotate(r);
-      ctx.beginPath();
-      ctx.moveTo(-32, 0);
-      ctx.quadraticCurveTo(0, -3, 32, 0);
-      ctx.quadraticCurveTo(0, 3, -32, 0);
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.beginPath();
-    ctx.arc(0, 0, 7, 0, Math.PI * 2);
-    ctx.fill();
-  });
-}
-
 /** The capsule room backdrop: a lit slate centre under the spotlight, deep edges. */
 export function roomTexture(): Texture {
   return canvasTexture('room', 512, 512, (ctx) => {
