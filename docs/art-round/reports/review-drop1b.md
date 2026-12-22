@@ -419,6 +419,34 @@ If the owner wants it in the drop anyway, it can ship as a capsule-only Legendar
 `squire_jab` stand-in from item 1) and accept the +1.0; that is a balance risk of "a dull Legendary", not of an
 unfair one.
 
+## 10. The owner's video
+
+**Assumption.** `docs/signatures/video-1.md` does not exist in this checkout or on any branch I can see, so there are
+no seeds, cards or times to replay. As the closest stand-in I used the sigfx page's 16 **real** scenes (real drop-1
+content and sim, staged with fixed seeds; `?dev=1#sigfx/r.<scene>`), which are the setups a shot list would most
+likely be built from, and judged one shot per mechanic at 844x390 (the High captures of item 2; times are scene
+ticks at 20 per second). When `video-1.md` lands, the same probe (`probe-sigfx-cap.mjs`) can be pointed at its
+setups in a few minutes; the judgements below should carry over where the setup is the same.
+
+| # | Mechanic | Best setup I found | Does the tell read at phone size? | What would make it read better |
+|---|---|---|---|---|
+| 1 | Momentum charge | `r.stone`, the Tuskback's charge into troops at t≈295 (or `r.bronze`, the War Chariot at t≈267) | **Yes**: lean, trail, the charging pip and a big hit on a troop | Do not use `r.charge`, `r.chariot` or `r.knight` for this shot: in `r.charge` the charge ends about 16 ticks after it starts with no charge hit, and in `r.chariot` and `r.knight` the charge swing lands on the base (target -1). A charge into a base does not show "first hit double, knocks back". |
+| 2 | Cover and the Shield Wall | `r.wall`, the Shield Wall glance at t≈42, the cover glance at t≈123 | **Yes**: the white glance arc off the shield and the ring; the Shield Wall glyph above | Hold the shot 2 s so several arrows glance; one glance is gone in 150 ms. |
+| 3 | Phalanx | `r.phalanx` or `r.bronze` t≈1 | Yes: the spears glyph and the band | Frame it so the enemy charges into it (the Phalanx's point is stopping a charge); in `r.phalanx` nothing charges. |
+| 4 | Wedge | `r.bronze`, the Wedge forms at t≈133 | Partly: the arrowhead glyph is small and the Wedge lasts only while two troops charge | Slow-motion (0.5x) for this shot, or show the glyph's chip in a caption. |
+| 5 | Pack and the leap | `r.pack`, formed at t=1, pounce at t≈23 | Yes: the paw glyph and the leap are clear | Start with the three wolves on screen; at t=1 the Pack forms at the right edge. |
+| 6 | Aimed shot (and spoiling it) | `r.aim`, aim at t≈27, the Hoplite's shove at t≈69 | **Yes, the best shot of the set**: the dashed sight line and the reticle read even at 844x390 | Keep the shove in: the line vanishing when the bowman is staggered is the counter in one image. |
+| 7 | War Cry | `r.stone` t≈121 or `r.warcry` t≈102 | Yes: the ring and the flash, and the +25 shields | With the stand-in sound (item 1) the cry sounds like the escalation bell; record after the real sounds, or mute that beat. |
+| 8 | Raider and Plunder | `r.raid` t≈53 (past a shooter), then `r.brigand` t≈240 (the coins at the base) | Yes: the streaks and the raider pip, then the coins and the damage number at the base | The plunder coins are small at the base; a "+3" gold number at the player's gold counter would close the loop. |
+| 9 | Hardened | `r.hard`, the Pebbler's hits on the Woolly Rhino at t≈35 | **Weakly**: the clink is a small burst at the rhino's front that I missed at first look at full size | Use a volley of small hits (several Pebblers) followed by one big hit (the Boulder Hurler or a Shatter), so the difference is the shot; or show damage numbers in this one shot. |
+| 10 | Shatter | `r.shatter`, the Flailman's hit on a Shield Wall | Yes: the crack and the shards, and the wall's glyph going away | Fine as it is. |
+
+Not given a shot: the stagger (it does not read well enough yet, item 2 and review 9), siege minimum range (no real
+scene covers it) and the testudo (the Legion is held back, item 9; `r.legion` reads well enough if it ships).
+
+No S1 or S2 here: the video is not part of the switch-on. The one thing to fix before recording is the shot choice
+for the charge (row 1).
+
 ## 11. The live save
 
 **Test** (`tools/review-drop1b/probe-livesave.mjs`, one Chromium profile): a live profile plays match 1 and opens its
