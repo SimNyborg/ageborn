@@ -92,7 +92,8 @@ export function answersFor(content: CompiledContent, u: UnitDef): { kind: Scenar
 
 /** One counter row (see the module doc). */
 function counterRow(content: CompiledContent, u: UnitDef, a: { kind: ScenarioKind; family: string; what: string; answer: UnitDef }, seeds: number): KindRow {
-  const sc = runScenario(content, a.kind, u.id, a.answer.id, seeds);
+  // the Square's scenario reads the other way round: the charger is the threat and the line its counter
+  const sc = a.kind === 'square' ? runScenario(content, 'square', a.answer.id, u.id, seeds) : runScenario(content, a.kind, u.id, a.answer.id, seeds);
   // a drop-2 scenario whose kind never fired judges nothing yet (the square scenario says so itself: pass null)
   const on = sc.fired !== false;
   return {

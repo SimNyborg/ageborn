@@ -134,7 +134,8 @@ Commands:
                   --signatures n (required) --ages gunpowder,industrial --seeds N (5)
   probes          G1's baseline probes of a drop (A18.17.14's G1 reading): the unchanged card read for each changed
                   baseline card, and the balance command that measures it
-                  --signatures n (required)
+                  --signatures n (required) --cards-for <age> (print only the age's G1 cards, comma-separated:
+                  the drop's changed cards outside the baseline and the age's probes)
   ablation        G5's ablation: a proxy against tier VII on paired seeds, on the drop's content, the live content's
                   rules, each drop-changed card of either plan reverted, the links off and the AI's drop-1 rules off;
                   each entry's share of the drop's gain
@@ -161,14 +162,14 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   csv: ['dir', 'raw', 'dry-run'],
   lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
-  gates: ['signatures', 'scenarios', 'seeds', 'from'],
+  gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
   ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
   kinds: ['signatures', 'ages', 'seeds', 'patch'],
-  probes: ['signatures'],
+  probes: ['signatures', 'cards-for', 'patch'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -529,7 +530,15 @@ export async function main(argv: readonly string[]): Promise<number> {
       const drop = signatureDrop();
       const game = patchedGameContent();
       const changed = changedCards(referenceContent(drop), game);
-      const probes = baselineProbes(game, baselinePlan(game), changed, [...new Set(changed.map((c) => c.age))]);
+      const plan = baselinePlan(game);
+      const probes = baselineProbes(game, plan, changed, [...new Set(changed.map((c) => c.age))]);
+      const forAge = str(a, 'cards-for', '');
+      if (forAge !== '') {
+        const own = changed.filter((c) => c.age === forAge && !(plan[c.age]?.units.includes(c.card) ?? false)).map((c) => c.card);
+        const extra = probes.filter((p) => p.age === forAge && p.probe !== null).map((p) => p.probe as string);
+        console.log([...own, ...extra].join(','));
+        return 0;
+      }
       console.log(`G1 baseline probes, signatures drop ${drop} (content ${game.hash}; reference drop ${drop - 1}):`);
       for (const p of probes) {
         console.log(`  ${p.age}: ${p.baseline} -> ${p.probe ?? '(none)'}: ${p.how}`);

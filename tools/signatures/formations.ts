@@ -335,7 +335,7 @@ export function breakerScenario(content: CompiledContent, kind: FormationKind, a
         return { ...base, oppEscort: [{ card: infantry.id, count: 2, p: 480 }], neutral: shooter ?? infantry, breakers: list([['artillery', artillery], ['a lob', lob], ['a charger in the open', charger], ['a leaper', first(us, isLeaper)]]) };
       }
       if (!charger) return null;
-      return { ...base, oppEscort: [{ card: charger.id, count: 1, p: 250, charged: true }], neutral: infantry, breakers: list([['artillery', artillery], ['a lob', lob], ['splash', first(us, (u) => bounces(u) && !isLine(u))], ['a shooter', shooter]]) };
+      return { ...base, oppEscort: [{ card: charger.id, count: 1, p: 250, charged: true }], neutral: infantry, breakers: list([['artillery', artillery], ['a lob', lob], ['splash', first(us, (u) => bounces(u) && !isLine(u) && !isArc(u))], ['a shooter', shooter]]) };
     }
     case 'testudo': {
       const legion = first(us, isTestudo) ?? us.find(isTestudo);
