@@ -565,7 +565,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
             </section>
           ) : null}
           {def.kind === 'power' ? <PowerFacts def={def} content={content} t={t} locale={locale} /> : null}
-          {def.kind === 'fort' ? <FortFacts def={def} content={content} t={t} locale={locale} strong={tile.strong ?? []} weak={tile.weak ?? []} /> : null}
+          {def.kind === 'fort' ? (
+            <FortFacts def={def} content={content} t={t} locale={locale} strong={tile.strong ?? []} weak={tile.weak ?? []} more={tags} />
+          ) : null}
           {def.kind === 'unit' && ((tile.strong?.length ?? 0) > 0 || (tile.weak?.length ?? 0) > 0) ? (
             <section class="cd-counters" data-testid="counter-classes">
               {tile.strong?.length ? (
@@ -603,7 +605,8 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
 
           {sig ? null : <p class="cd-desc">{t(def.descKey)}</p>}
 
-          {restRows.length > 0 || tags ? (
+          {/* a fort's and a power's facts hold their own "More stats" (FortFacts, PowerFacts) */}
+          {(def.kind === 'unit' || def.kind === 'turret') && (restRows.length > 0 || tags) ? (
             <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
               {restRows.length > 0 ? (
                 <section class="cd-stats" data-testid="card-stats" aria-label={t('ui.card.stats')}>

@@ -130,7 +130,16 @@ export function fortSourceText(def: FortDef, t: T, locale: string): string {
   return parts.join(' · ');
 }
 
-export function FortFacts(p: { def: FortDef; content: Content; t: T; locale: string; strong: readonly UnitClass[]; weak: readonly UnitClass[] }) {
+export function FortFacts(p: {
+  def: FortDef;
+  content: Content;
+  t: T;
+  locale: string;
+  strong: readonly UnitClass[];
+  weak: readonly UnitClass[];
+  /** The card detail's own pills (what a field tower hits), shown with the traits behind "More stats". */
+  more?: preact.ComponentChildren;
+}) {
   const { def, content, t, locale } = p;
   const levy = def.camp ? content.units[def.camp.spawn] : undefined;
   const slow = def.trap?.statuses.find((s) => s.kind === 'slow');
@@ -215,6 +224,7 @@ export function FortFacts(p: { def: FortDef; content: Content; t: T; locale: str
             </Pill>
           ))}
         </div>
+        {p.more}
       </More>
       <p class="cd-power__source" data-testid="fort-source">
         {fortSourceText(def, t, locale)}
