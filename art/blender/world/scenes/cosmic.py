@@ -668,23 +668,24 @@ def rg_mid(st, P):
     st.light((1380, 58, 52), 4)
     # (job 5) a stack of cargo pods in a rack, where a second truss of one build stood
     grk = pt.g(RG["metal_dk"], outline=0.4)
-    for x in (900, 1004):
+    for x in (1060, 1164):
         grk.capsule((x, 74, 40), (x, 74, 104), 1.4)
-    grk.capsule((900, 74, 72), (1004, 74, 72), 1.2)
-    grk.capsule((900, 74, 104), (1004, 74, 104), 1.2)
-    for k, (x, z) in enumerate(((922, 48), (952, 48), (982, 48), (936, 80), (966, 80))):
+    grk.capsule((1060, 74, 72), (1164, 74, 72), 1.2)
+    grk.capsule((1060, 74, 104), (1164, 74, 104), 1.2)
+    for k, (x, z) in enumerate(((1082, 48), (1112, 48), (1142, 48), (1096, 80), (1126, 80))):
         (gpo if k % 2 else pt.g(RG["hull_dk"], outline=0.5)).capsule((x - 11, 72, z), (x + 11, 72, z), 8.4)
-    # (job 5) the near piece: a big relay dish on a truss mast at the deck's front, over the far moonlet
+    # (job 5) the near piece: a big relay dish on a truss mast at the deck's front (x 944: in the phone's view at the
+    # capture's camera)
     gtm = pt.g(RG["metal_dk"], outline=0.5)
-    for (a, b) in (((1080, 44, 40), (1090, 44, 196)), ((1100, 44, 40), (1092, 44, 196)), ((1080, 56, 40), (1090, 50, 196)), ((1100, 56, 40), (1092, 50, 196))):
+    for (a, b) in (((934, 44, 40), (944, 44, 196)), ((954, 44, 40), (946, 44, 196)), ((934, 56, 40), (944, 50, 196)), ((954, 56, 40), (946, 50, 196))):
         gtm.capsule(a, b, 1.6, 1.2)
     for k in range(6):
         z0 = 56 + k * 24
-        gtm.capsule((1080 + k * 1.6, 44, z0), (1100 - k * 1.4, 44, z0 + 22), 0.7)
+        gtm.capsule((934 + k * 1.6, 44, z0), (954 - k * 1.4, 44, z0 + 22), 0.7)
     dsh = pt.g(RG["hull"], finish="gloss", outline=0.5)
-    dsh.lathe([(0.01, 0), (16, 2.2), (30, 8.4), (34, 12.0), (32, 12.6), (0.01, 4.0)], (1094, 40, 196), (1104, 30, 214), segs=32)
-    pt.g(RG["metal"], outline=0.4).capsule((1101, 33, 210), (1110, 24, 232), 0.9)
-    st.amb("blink", "bd.light", (1110, 24, 234), "mid", period=1600, tint=0xD8FFF0)
+    dsh.lathe([(0.01, 0), (16, 2.2), (30, 8.4), (34, 12.0), (32, 12.6), (0.01, 4.0)], (948, 40, 196), (958, 30, 214), segs=32)
+    pt.g(RG["metal"], outline=0.4).capsule((955, 33, 210), (964, 24, 232), 0.9)
+    st.amb("blink", "bd.light", (964, 24, 234), "mid", period=1600, tint=0xD8FFF0)
     pt.flush(st)
 
 
@@ -1007,21 +1008,22 @@ def ns_mid(st, P):
         box(gf, (1226, 110, z), (22, 12, 2.2), p=6, cuts=1)
     glamp.blob((1220, 104, 214), (2.6, 0.8, 1.8), p=3, cuts=1)
     st.light((1220, 100, 210), 5)
-    # (job 5) the near piece: a hull plate on its cradle at the deck's front with a crane hook over it
+    # (job 5) the near piece: a hull plate on its cradle at the deck's front with a crane hook over it (x 930: in the
+    # phone's view at the capture's camera)
     gcr2 = pt.g(NS["frame_dk"], outline=0.5)
-    box(gcr2, (1100, 52, 44), (44, 14, 4), p=6, cuts=1)
+    box(gcr2, (930, 52, 44), (44, 14, 4), p=6, cuts=1)
     for sx in (-1, 1):
-        gcr2.capsule((1100 + sx * 36, 52, 46), (1100 + sx * 30, 52, 74), 2.2, 1.6)
-    box(pt.g(NS["hull"], outline=0.5), (1100, 54, 112), (42, 3.0, 36), p=8, cuts=2, rot=(10, 0, 0))
+        gcr2.capsule((930 + sx * 36, 52, 46), (930 + sx * 30, 52, 74), 2.2, 1.6)
+    box(pt.g(NS["hull"], outline=0.5), (930, 54, 112), (42, 3.0, 36), p=8, cuts=2, rot=(10, 0, 0))
     gbd = pt.g(NS["band"], outline=0.3)
-    gbd.capsule((1060, 49.4, 120), (1140, 49.4, 120), 1.6)
-    for x in (1076, 1100, 1124):
+    gbd.capsule((890, 49.4, 120), (970, 49.4, 120), 1.6)
+    for x in (906, 930, 954):
         box(pt.g(NS["hull_dk"], outline=0.0), (x, 50.2, 110), (0.6, 0.5, 30), p=4, cuts=1, rot=(10, 0, 0))
-    gcr2.capsule((1100, 46, 160), (1100, 46, 262), 0.6)
-    box(gcr2, (1100, 46, 162), (5, 3, 3), p=5, cuts=1)
-    gcr2.capsule((1094, 46, 158), (1086, 46, 140), 0.6)
-    gcr2.capsule((1106, 46, 158), (1114, 46, 140), 0.6)
-    st.light((1100, 40, 120), 5)
+    gcr2.capsule((930, 46, 160), (930, 46, 262), 0.6)
+    box(gcr2, (930, 46, 162), (5, 3, 3), p=5, cuts=1)
+    gcr2.capsule((924, 46, 158), (916, 46, 140), 0.6)
+    gcr2.capsule((936, 46, 158), (944, 46, 140), 0.6)
+    st.light((930, 40, 120), 5)
     # 2. cargo pods stacked by the gantries, cargo racks
     gp, gp2 = pt.g(NS["pod"], outline=0.5), pt.g(NS["pod_dk"], outline=0.4)
     for k, (x, y, z) in enumerate(((120, 70, 40), (150, 74, 40), (135, 72, 56), (1260, 70, 40), (1290, 74, 40), (330, 64, 40))):
@@ -1029,7 +1031,7 @@ def ns_mid(st, P):
         pt.g(NS["band"], outline=0.2).blob((x, y - 6.6, z + 7), (2.4, 0.6, 6.8), p=3)
     # 3. welding rigs at the deck edge
     # only the rig by the hull ring throws sparks (review 3b: the scene's ambient was the costliest of the Epics)
-    for (x, f) in ((346, -1), (652, 1), (1000, 1)):
+    for (x, f) in ((346, -1), (652, 1), (1100, 1)):
         _welding_rig(pt, st, x, 60, 40, f, sparks=x == 346)
     # 4. a low goliath crane straddling a stack of hull plates (x 430-630; kept under the ark's keel line):
     # lattice legs, the top beam, its trolley lowering a plate

@@ -1177,14 +1177,14 @@ Board: `boards/j5/cosmic_board.jpg`.
     forty-six rocks of one size ran across the sky as a dotted line;
   - the deck's second panel truss becomes a rack of cargo pods, and the right habitat becomes a dome. No prop repeats
     in a view;
-  - a near piece: a big relay dish on a truss mast at the deck's front (to z 214), with a blinking beacon;
+  - a near piece: a big relay dish on a truss mast at the deck's front (x 944, to z 214), with a blinking beacon;
   - the regolith turns near-neutral grey; the giant keeps its ochre-violet bands.
 - **Nebula Shipyard:**
   - the nebula's baked clouds turn from the stock bright violet to a dusty violet-grey with a cool grey-teal second
     tone at low saturation: a lit cloud, not a glow (T-R5);
   - the right-hand gantry becomes a lattice service tower with two platforms, so the two sides of the drydock are no
     longer one build twice;
-  - a near piece: a hull plate on its cradle at the deck's front, with a crane hook hanging over it;
+  - a near piece: a hull plate on its cradle at the deck's front (x 930), with a crane hook hanging over it;
   - the deck turns near-neutral grey under the troops. The ark under construction stays the landmark, left of centre.
 - **Haze:** the looks stay as wave D set them; the far strip was already a step clear of the sky.
 - **Motion:** the shooting stars, the shuttle, the drifting asteroids, the welding sparks and the beacons all stay.
@@ -1193,15 +1193,16 @@ Board: `boards/j5/cosmic_board.jpg`.
   | Scene | Before | After | Colour rule |
   |---|---|---|---|
   | Basalt Moon | 55,007 B | 55,647 B | at most 0.03% |
-  | Ringed Giant | 71,206 B | 67,207 B | at most 0.09% |
-  | Nebula Shipyard | 87,475 B | 89,187 B | at most 0.14% |
+  | Ringed Giant | 71,206 B | 67,224 B | at most 0.09% |
+  | Nebula Shipyard | 87,475 B | 89,294 B | at most 0.08% |
 
 **At game scale** (`cap_j5/j5_cosmic_*`; the lane strip below differs because of job 3's Chrono Rift ground change):
 
 - On the Basalt Moon the purple troops now stand off the grey rock, and the near column stand is the darkest value
   in the view.
-- The Ringed Giant's and the Nebula's near pieces stand at x 1080-1140, right of the phone's view at the capture's
-  camera. They come in when the camera pans right; on desktop they frame the right side.
+- The Ringed Giant's dish and the Nebula's hull plate first stood at x 1080-1140, right of the phone's view at the
+  capture's camera. A follow-up commit moved both to about x 940, where the phone's view shows them on its right edge
+  from the first frame (re-captured).
 - The Nebula's clouds read as cloud, not light.
 
 **AI tells:**
@@ -1218,8 +1219,8 @@ Board: `boards/j5/cosmic_board.jpg`.
 | Scene | Before | After | What holds it back |
 |---|---|---|---|
 | Basalt Moon | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the plain between the buttes is still wide and even |
-| Ringed Giant | 3.33 | 3.5 3.3 3.3 3.4 3.6 3.5 (3.43) | the near dish is off the phone's view at the capture's camera |
-| Nebula Shipyard | 3.30 | 3.5 3.3 3.4 3.4 3.6 3.5 (3.45) | the same for the hull plate |
+| Ringed Giant | 3.33 | 3.5 3.3 3.3 3.4 3.7 3.5 (3.45) | the deck's props stay small beside the giant |
+| Nebula Shipyard | 3.30 | 3.5 3.3 3.4 3.4 3.7 3.5 (3.47) | the clouds stay soft bands |
 
 ### Gunpowder
 

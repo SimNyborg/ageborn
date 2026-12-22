@@ -71,18 +71,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0001,
-   "mid.webp": 0.0014,
+   "mid.webp": 0.0008,
    "thumb.webp": 0.0001
   },
   "sizes": {
    "back.webp": 7696,
    "far.webp": 38568,
-   "layers.json": 2149,
-   "mid.webp": 30354,
+   "layers.json": 2148,
+   "mid.webp": 30448,
    "props.webp": 4744,
-   "thumb.webp": 5676
+   "thumb.webp": 5690
   },
-  "total": 89187
+  "total": 89294
  },
  "cosmic.ringed_giant": {
   "rule": {
@@ -94,12 +94,12 @@
   "sizes": {
    "back.webp": 11536,
    "far.webp": 17056,
-   "layers.json": 2193,
-   "mid.webp": 27408,
+   "layers.json": 2192,
+   "mid.webp": 27332,
    "props.webp": 3572,
-   "thumb.webp": 5442
+   "thumb.webp": 5536
   },
-  "total": 67207
+  "total": 67224
  },
  "future.classic": {
   "rule": {
