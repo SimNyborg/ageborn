@@ -36,7 +36,9 @@ describe('the cards a drop changed (G1)', () => {
     expect(why.get('woolly_rhino')).toBe('rules');
     expect(why.get('spear_hunter')).toBe('rules');
     expect(why.get('legion')).toBe('new');
-    expect(why.get('kennel_master')).toBe('summon');
+    // the Beast Caller's Cave Pup joins a Pack; the Kennel Master's own HP moved too (G1, 2026-12-22), so it reads as rules
+    expect(why.get('beast_caller')).toBe('summon');
+    expect(why.get('kennel_master')).toBe('rules');
     // the Pebbler only gains its signature (presentation): unchanged
     expect(why.has('pebbler')).toBe(false);
     expect(why.has('war_hound')).toBe(false);

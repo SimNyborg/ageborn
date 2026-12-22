@@ -199,9 +199,9 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
 describe('the Legion (A18.17.6)', () => {
   const legion = unit('legion');
 
-  it('is a Bronze Epic squad of four with the starting numbers', () => {
+  it('is a Bronze Epic squad of four with its numbers (member HP 195 → 175, G1 of 2026-12-22)', () => {
     expect(legion).toMatchObject({
-      age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic', cost: 200, pop: 8, trainMs: 4000, hp: 195, speed: 65, size: 'small',
+      age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic', cost: 200, pop: 8, trainMs: 4000, hp: 175, speed: 65, size: 'small',
       squad: { count: 4 }, visualId: 'unit.legion', nameKey: 'card.legion.name', descKey: 'card.legion.desc', released: false,
     });
     expect([...legion.tags].sort()).toEqual(['bio', 'ground', 'light', 'melee']);

@@ -126,9 +126,9 @@ const stone: Record<CardId, UnitPatch> = {
   cave_bear: { signature: sig('cave_bear', 'daze', ['spear_hunter', 'boulder_hurler', 'pebbler']) },
   rockfall_shaman: { signature: sig('rockfall_shaman', 'callIn', ['sabertooth', 'atlatl_thrower']) },
   // War Cry every 12 s: up to 8 allies within 200 lu +20% pace and +15% damage for 4 s (replaces its aura and
-  // first-hit bonus); its cleave stays
+  // first-hit bonus); its cleave stays. HP 900 → 850 (G1, 2026-12-22: +5.0 at 900, +13.6 live)
   elk_chieftain: {
-    abilities: [warCry(12000, 200, [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }])],
+    hp: 850, abilities: [warCry(12000, 200, [{ kind: 'speedBuff', magnitudeBp: 2000, durationMs: 4000 }, { kind: 'damageBuff', magnitudeBp: 1500, durationMs: 4000 }])],
     descKey: text('elk_chieftain'), signature: sig('elk_chieftain', 'warCry', ['spear_hunter', 'boulder_hurler']),
   },
   // The Beast Caller's pup joins a Pack
@@ -169,10 +169,11 @@ const bronze: Record<CardId, UnitPatch> = {
     signature: sig('war_elephant', 'hardened', ['belly_bowman', 'phalangite', 'war_chariot']),
   },
   cretan_archer: { signature: sig('cretan_archer', 'longRange', ['amazon_rider', 'scorpion']) },
-  // Aimed Shot: a 70% windup and the sight line, with the class kit. One 82 bolt per 2.0 s (a 1.4 s aim, the family's
-  // shortest, A18.17.3): G1 tuning of 2026-12-21; the first numbers, 93 per 2.8 s, read -16.2 against +4.0 live
+  // Aimed Shot: a 70% windup and the sight line, with the class kit. One 93 bolt per 2.0 s (a 1.4 s aim, the family's
+  // shortest, A18.17.3): G1 tuning of 2026-12-21 and 2026-12-22; the first numbers, 93 per 2.8 s, read -16.2 against
+  // +4.0 live, and 82 per 2.0 s read -7.2 once the Hoplite paid for its stagger
   belly_bowman: {
-    attackPatches: { 0: { windupPct: 70, aim: true, intervalMs: 2000, damage: 82 } }, descKey: text('belly_bowman'),
+    attackPatches: { 0: { windupPct: 70, aim: true, intervalMs: 2000, damage: 93 } }, descKey: text('belly_bowman'),
     signature: sig('belly_bowman', 'aimedShot', ['hoplite', 'shield_bearer', 'rhodian_slingers']),
   },
   // War Cry "Marching Tune": every 10 s, up to 8 allies within 180 lu +30% pace for 4 s (replaces its speed aura)
@@ -267,7 +268,8 @@ const medieval: Record<CardId, UnitPatch> = {
  */
 const legion: UnitDef = {
   id: 'legion', kind: 'unit', age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic',
-  cost: 200, trainMs: 4000, pop: 8, hp: 195, speed: 65, size: 'small',
+  // Member HP 195 → 175 (G1, 2026-12-22: +5.8 at 195 once the Hoplite paid for its stagger)
+  cost: 200, trainMs: 4000, pop: 8, hp: 175, speed: 65, size: 'small',
   tags: ['light', 'bio', 'melee', 'ground'],
   attacks: [
     {
