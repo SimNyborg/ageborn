@@ -160,48 +160,48 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 6996,
-   "far.webp": 21666,
+   "back.webp": 6810,
+   "far.webp": 21804,
    "layers.json": 2208,
-   "mid.webp": 32544,
-   "props.webp": 6222,
-   "thumb.webp": 4354
+   "mid.webp": 34756,
+   "props.webp": 6256,
+   "thumb.webp": 4530
   },
-  "total": 73990
+  "total": 76364
  },
  "gunpowder.treasure_cove": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0002,
-   "thumb.webp": 0.0
+   "mid.webp": 0.0009,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 5114,
-   "far.webp": 22498,
-   "layers.json": 2129,
-   "mid.webp": 46770,
-   "props.webp": 13870,
-   "thumb.webp": 4836
+   "back.webp": 5604,
+   "far.webp": 25182,
+   "layers.json": 2034,
+   "mid.webp": 43680,
+   "props.webp": 14286,
+   "thumb.webp": 4954
   },
-  "total": 95217
+  "total": 95740
  },
  "gunpowder.windmill_polder": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0002,
-   "thumb.webp": 0.0001
+   "far.webp": 0.0006,
+   "mid.webp": 0.0042,
+   "thumb.webp": 0.0009
   },
   "sizes": {
-   "back.webp": 2546,
-   "far.webp": 31592,
-   "layers.json": 2169,
-   "mid.webp": 28624,
-   "props.webp": 13238,
-   "thumb.webp": 4508
+   "back.webp": 2510,
+   "far.webp": 32798,
+   "layers.json": 2171,
+   "mid.webp": 36468,
+   "props.webp": 13332,
+   "thumb.webp": 4554
   },
-  "total": 82677
+  "total": 91833
  },
  "industrial.classic": {
   "rule": {

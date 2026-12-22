@@ -925,8 +925,14 @@ needs no change: no base, skin, turret or decoration changed.
   just above it. Now a short view brings the sky's drifters down with it, as the layers shrink, with the band's top
   60 lu under the view's edge. A tall view (a desktop) keeps the band where it is authored. The phone captures show
   it: the Future drones, the Stone crows.
+- **The seam's haze only between two different looks** (b311dc0, its own commit; `backdropView.ts` `seamHazeShown`,
+  tests in `provider.test.ts` and `backdropScenes.test.ts`). The pale 30% column at the seam drew in every battle. In
+  a battle where both halves show the same age, scene and skin there is no seam to mark, so the column was residue: it
+  read as a stripe of fog down the middle of the view. It now draws only when the halves differ.
 - **`kit.scaled`** (`scenes/kit.py`): a kit piece built at another size (Castle Hills' castle, the Misty Moor abbey,
-  Harbour Town's crane) without threading a scale through the kit.
+  Harbour Town's crane, the siege's ram) without threading a scale through the kit. Two local helpers do the same for a
+  whole build: Gunpowder's `_moved` (Treasure Cove's fort, moved left) and Modern's `_placed` (the gate guardian, turned
+  nose-up). Nothing else calls them, so no other scene renders differently.
 
 ### Future (white on white)
 
@@ -1214,3 +1220,72 @@ Board: `boards/j5/cosmic_board.jpg`.
 | Basalt Moon | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the plain between the buttes is still wide and even |
 | Ringed Giant | 3.33 | 3.5 3.3 3.3 3.4 3.6 3.5 (3.43) | the near dish is off the phone's view at the capture's camera |
 | Nebula Shipyard | 3.30 | 3.5 3.3 3.4 3.4 3.6 3.5 (3.45) | the same for the hull plate |
+
+### Gunpowder
+
+Board: `boards/j5/gunpowder_board.jpg`.
+
+- **Star Fort Coast** (classic):
+  - a near piece: a stone pine at the bank's front, right of the cottage (x 900-1000, about 210 lu), its bare trunk
+    forking under a flat umbrella crown: the right frame of the phone's view;
+  - the poplars gather into a pair by the powder magazine, a tall pair on the far-left dunes and a lone one on the
+    right dunes, instead of eight in two even rows of three;
+  - the star fort stays the landmark, left of the strip's centre, with the lighthouse on the right; the far haze drops
+    from 0.15/0.05/0.12 to 0.11/0.04/0.10, so the fort's pale stone keeps its edge against the sea.
+- **Treasure Cove:**
+  - the fort's headland moves 80 lu left, off the strip's centre (built about its old place and moved whole);
+  - the islands lose their mirror: low wooded hills on the left, and one tall old volcano with a shoulder on the
+    right, instead of two matching pairs of peaks;
+  - a near piece: one great palm at the bank's front on the left (about 280 lu), leaning in over the lane, with long,
+    narrow fronds of its own. Its crown frames the top-left of the view;
+  - one swaying crown (x 700) instead of two: both drew the same crown in one view, and a second crown would not fit
+    the 14 KB props budget. The other palms stand in clusters of different heights and leans;
+  - the far haze drops from 0.22/0.14/0.26 to 0.12/0.05/0.12.
+- **Windmill Polder:**
+  - the mills come in four builds: the near gallery mill stays the landmark (x 360); in the far strip a post mill (a
+    tarred timber body on a brick roundhouse, with a ladder and a tail pole), a round brick tower mill and a thatched
+    ground-sailer, instead of three of the near mill's build. Each keeps its turning sails;
+  - pollard willows (knotwilgen) stand along the ditch in a row of three, a pair, lone ones and a row on the right,
+    instead of ten round crowns on sticks. A great one at the bank's front over the farmhouse is the near piece;
+  - the farms come in four builds: stolp farms under their pyramid of thatch, long farms with a hay barrack beside
+    them, and a cottage with a tiled roof, instead of five brick boxes. The farm's white gate stands in the fence, and
+    the cows come in four poses (grazing, lying, standing, a calf);
+  - the horizon keeps one poplar row (three drew the same comb), and the second village has a lantern tower instead of
+    a second spire;
+  - the far haze drops from 0.18/0.08/0.18 to 0.13/0.05/0.12.
+- **Motion:** the fort's flag, the frigates, the sloop, the gulls, the parrots, the swaying crown, the foam, the
+  campfire's smoke, the mills' sails, the drawbridge and the barge all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Star Fort Coast | 73,990 B | 76,364 B | 0 |
+  | Treasure Cove | 95,217 B | 95,740 B | at most 0.09% |
+  | Windmill Polder | 82,677 B | 91,833 B | at most 0.42% |
+
+  Treasure Cove's props stay at 14.0 KB of 14 KB with one crown fewer; the Windmill Polder's props sheet was already at
+  the encoder's lowest step (q58) before this job and is unchanged.
+
+**At game scale** (`cap_j5/j5_gunpowder_*`):
+
+- The stone pine frames the Star Fort's phone view on the right, and the fort still carries the view.
+- Treasure Cove's near palm hangs its fronds over the top-left corner; the fort sits left of centre with the cove's
+  water and the sloop beside it.
+- The polder reads as a Dutch polder: four mills of four builds, the pollard rows, the stolp farms, the white gate.
+
+**AI tells:**
+
+1. Specific: yes (the stone pine, the knotwilgen, the stolp farms and hay barracks, the post mill).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes, with no row of one build left in these views.
+6. Glow as signal: yes (windows, the lighthouse, the bridge's lamps; no rays).
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Star Fort Coast | 3.37 | 3.6 3.3 3.3 3.3 3.6 3.3 (3.43) | the clouds stay flat cut-outs |
+| Treasure Cove | 3.40 | 3.6 3.3 3.3 3.3 3.7 3.5 (3.45) | one swaying crown instead of two |
+| Windmill Polder | 3.40 | 3.6 3.3 3.3 3.4 3.7 3.6 (3.48) | the field strips stay a busy band |
