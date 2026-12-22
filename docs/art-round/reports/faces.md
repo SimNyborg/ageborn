@@ -515,3 +515,21 @@ parity). Every sheet passes:
 - **Evidence**: the boards above; battle and Army-screen captures retaken after the last install
   (`frames_ec/faces_med_*_after/`, `cards_ec/cards_medieval_*_after/`, pairs in `evidence/`).
 
+## 5. The roll-out, age by age (from 2026-12-22)
+
+The orchestrator's order after REVIEW job 7's item 5 (the roll-out goes ahead with the S2-1 data fix, 9d4f4de):
+Stone, Bronze (the Legion last), Gunpowder, Industrial, Modern, then the helmeted Future and Cosmic. Per age: its deck
+board at card scale from look-dev previews before it renders (REVIEW S2-2), sent to the orchestrator; then one
+Blender batch (`S/faces/tools/<age>_batch.sh` through `pilot_slot.sh`: build check, render, look checks, install,
+portraits); then the checks (look checks per sheet, the clip contract against main-ipy06f, timing, manifest, the
+sheet-pixel table, typecheck, lint and the integrity and visuals tests) and before/after captures (three seeds,
+phone and desktop, `S/faces/faces-<age>.json`; the Army screen); one commit per age, only when the whole age is
+installed and green, so a merge of `faces` never takes half an age. The before captures come from an export of
+main-ipy06f 2ae287d (`S/faces/beforeD`, port 8213); the Legion is a signatures drop-1 card the live game does not
+spawn yet, so no battle scenario holds it.
+
+### 5.1 Stone
+
+In progress: the deck board went to the orchestrator on 2026-12-21 (`S/faces/boards/deck_stone_plan.png`,
+`deck_stone_before.png`); the batch (15 cards and 4 skins) started 2026-12-22 14:25.
+
