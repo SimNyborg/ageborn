@@ -2,8 +2,8 @@
 
 The lane surface (a worn path with ruts, pebbles with cel shading and a clear edge where lane meets
 grass) and the front soil under the HUD (tar pools with a raised rim and a glossy highlight, shaded
-bones, snow drifts, cobbles and a moat, planks and sea, craters, neon deck, orbital deck, rift
-crystals), with a soft darker front lip. Grounds are flat emissive planes (the toon rim light would
+bones, snow drifts, cobbles and a moat, planks and sea, craters, neon deck, orbital deck, the basalt moon's
+fissures and column stubs), with a soft darker front lip. Grounds are flat emissive planes (the toon rim light would
 tint a grazing plane) with shaded props on top. Moved here unchanged from backdrop.py.
 
 Output: public/art/ground/<arena>.webp
@@ -88,16 +88,21 @@ def ground_scene(st, arena):
         rock(g if i % 3 else g2, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=i, jag=0.2, p=2.4, cuts=2)
     st.part(g, lt(G["top"], 0.12), outline=0.4)
     st.part(g2, dk(G["top"], 0.15), outline=0.4)
-    # the grass edge where the lane meets the verge (tufts on both edges)
-    gt = Geo()
-    for sy, n in ((-27, 90), (29, 70)):
-        for i in range(n):
-            x = rnd.uniform(xa, xb)
-            y = dpt(sy + rnd.uniform(-1.5, 1.5))
-            for k in range(3):
-                a = rnd.uniform(-0.5, 0.5)
-                gt.capsule((x + k * 1.6, y, 0), (x + k * 1.6 + math.sin(a) * 6, y, 7 + rnd.uniform(0, 5)), 0.9, 0.3, segs=5, rings=2)
-    st.part(gt, G["grass"] if arena not in ("neon_harbor", "orbital_ring") else lt(G["grass"], 0.2), outline=0.3, finish="hair")
+    # the grass edge where the lane meets the verge (tufts on both edges; the Chrono Rift's basalt moon has basalt chips)
+    if arena == "chrono_rift":
+        basalt_chips(st, rnd, xa, xb)
+    else:
+        gt = Geo()
+        for sy, n in ((-27, 90), (29, 70)):
+            for i in range(n):
+                x = rnd.uniform(xa, xb)
+                y = dpt(sy + rnd.uniform(-1.5, 1.5))
+                for k in range(3):
+                    a = rnd.uniform(-0.5, 0.5)
+                    gt.capsule((x + k * 1.6, y, 0), (x + k * 1.6 + math.sin(a) * 6, y, 7 + rnd.uniform(0, 5)), 0.9, 0.3, segs=5,
+                               rings=2)
+        st.part(gt, G["grass"] if arena not in ("neon_harbor", "orbital_ring") else lt(G["grass"], 0.2), outline=0.3,
+                finish="hair")
     ARENA_DECOR[arena](st, G, rnd, xa, xb)
 
 
@@ -250,19 +255,78 @@ def decor_orbital_ring(st, G, rnd, xa, xb):
     st.part(g, None, glow="#E8ECF4")
 
 
+def basalt_chips(st, rnd, xa, xb):
+    """The Chrono Rift's lane edges (world wave D, job 3): the Cosmic classic is a basalt moon, so its verges carry
+    basalt chips, short six-sided stubs of the scene's columns with lit caps, in place of grass tufts."""
+    from world.scenes.cosmic import B, hexcol
+    gb, gm, gc = Geo(), Geo(), Geo()
+    for sy, n in ((-27, 56), (29, 44)):
+        for i in range(n):
+            x = rnd.uniform(xa, xb)
+            y = dpt(sy + rnd.uniform(-1.5, 1.5))
+            for k in range(rnd.choice((1, 2, 2, 3))):
+                hexcol(gb if (i + k) % 3 else gm, gc, x + k * 3.4, y + rnd.uniform(-4, 4), -1.0, rnd.uniform(3.5, 8.0),
+                       rnd.uniform(1.5, 2.1), seed=rnd.randrange(1 << 20), cap=0.9)
+    st.part(gb, B["basalt"], outline=0.3)
+    st.part(gm, B["basalt_md"], outline=0.3)
+    st.part(gc, B["basalt_lt"], outline=0.2)
+
+
 def decor_chrono_rift(st, G, rnd, xa, xb):
-    g, gc = Geo(), Geo()
-    for i in range(12):
-        x = xa + i * 150 + rnd.uniform(0, 40)
-        pts = [(x, 40), (x + 30, 80), (x + 10, 130), (x + 40, 180)]
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            g.capsule((ax, dpt(ay), 0.4), (bx, dpt(by), 0.4), 1.6)
-        cx, cy = x + 70, dpt(rnd.uniform(50, 200))
-        for k in range(3):
-            a = rnd.uniform(-0.4, 0.4)
-            gc.lathe([(0, 0), (4, 2), (3.6, 14), (0, 20)], (cx + k * 6, cy, -2), (cx + k * 6 + math.sin(a) * 20, cy, 18 + math.cos(a) * 4), segs=6)
-    st.part(g, None, glow="#B8A6E0")
-    st.part(gc, 0xB8A6E0, outline=0.5, finish="gloss")
+    """World wave D, job 3 (REVIEW job 7's nit): the Cosmic classic's own fiction in place of the stock glowing
+    zigzag rifts and lilac crystal clusters. The front soil of the basalt moon: a few dark fissures that wander
+    across it (the rift: a crack in the cooled lava, unlit), stubs of the scene's six-sided columns standing out of
+    the dust in small clusters with lit caps, two toppled columns, shallow craters with a lit far rim, rocks."""
+    from world.scenes.cosmic import B, fallen, hexcol
+    zf = -4.6                                       # just above the front soil's top
+    # the fissures: flat dark cracks with a lit far lip, tapering at both ends
+    gd, gl = Geo(), Geo()
+    span = (xb - xa) / 3
+    for i in range(3):
+        x = xa + span * (i + rnd.uniform(0.05, 0.45))
+        sy = rnd.uniform(46, 96)
+        n = rnd.randint(16, 24)
+        wmax = rnd.uniform(4.5, 6.5)
+        for k in range(n):
+            t = k / (n - 1)
+            w = wmax * math.sin(math.pi * t) ** 0.6 + 0.6
+            dx = rnd.uniform(8, 12)
+            sy += rnd.uniform(-2.6, 2.6)
+            gd.blob((x, dpt(sy), zf), (dx * 0.85, w / 0.28 / 2, 0.3), p=2.0, cuts=2)
+            gl.blob((x, dpt(sy - w / 2 - 0.4), zf - 0.05), (dx * 0.85, 1.4 / 0.28, 0.3), p=2.0, cuts=2)
+            x += dx
+    st.part(gl, None, glow=hx(lt(G["face"], 0.14)))
+    st.part(gd, None, glow=hx(B["vent"]))
+    # shallow craters: a lit far rim under a dark bowl
+    gr, gb = Geo(), Geo()
+    for i in range(5):
+        x = rnd.uniform(xa + 60, xb - 60)
+        sy = rnd.uniform(60, 200)
+        r = rnd.uniform(14, 26)
+        gr.blob((x, dpt(sy - 1.6), zf), (r * 1.1, r * 1.1, 0.3), p=2.0, cuts=2)
+        gb.blob((x, dpt(sy), zf + 0.02), (r, r * 0.9, 0.3), p=2.0, cuts=2)
+    st.part(gr, None, glow=hx(lt(G["face"], 0.13)))
+    st.part(gb, None, glow=hx(dk(G["face"], 0.2)))
+    # basalt column stubs standing out of the dust in clusters, and two toppled columns
+    gs, gm, gc = Geo(), Geo(), Geo()
+    for i in range(6):
+        x = xa + (i + rnd.uniform(0.2, 0.8)) * (xb - xa) / 6
+        sy = rnd.uniform(56, 150)
+        r = rnd.uniform(4.2, 5.6)
+        hmax = rnd.uniform(12.0, 20.0) * (1 + (sy - 56) / 300)
+        for k in range(rnd.randint(3, 6)):
+            a = math.radians(60 * k + rnd.uniform(-8, 8))
+            d = 0 if k == 0 else r * 1.78
+            hexcol(gs if k % 2 else gm, gc, x + d * math.cos(a), dpt(sy) + d * math.sin(a), -5.0,
+                   hmax * (1.0 if k == 0 else rnd.uniform(0.35, 0.8)), r, seed=rnd.randrange(1 << 20), cap=1.4)
+    for i in range(2):
+        x = rnd.uniform(xa + 200, xb - 200)
+        y = dpt(rnd.uniform(70, 140))
+        a = rnd.uniform(-0.4, 0.4)
+        fallen(gs, gc, (x, y, -1.6), (x + 40 * math.cos(a), y + 40 * math.sin(a) * 2.0, -1.4), 3.8, seed=i * 7 + 3)
+    st.part(gs, B["basalt"], outline=0.4)
+    st.part(gm, B["basalt_md"], outline=0.4)
+    st.part(gc, B["basalt_lt"], outline=0.3)
     soil_rocks(st, G, rnd, xa, xb, 30)
 
 
