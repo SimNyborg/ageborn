@@ -3,12 +3,18 @@
 Reviewer: REVIEW job 9b (brief `docs/art-round/review-9b.md`), branch `review-drop1b`, from `main-ipy06f` 2c50647.
 Dev server: `http://localhost:5173/?dev=1&sig=1`. Probe scripts: `tools/review-drop1b/`.
 
-Status: in progress (this file is committed as I go; the final commit says "REVIEW job 9b: final").
+Status: final. The verdict is at the end.
 
 ## Assumptions
 
 - `docs/signatures/video-1.md` (item 10) does not exist in this checkout or in any branch I can see; nor does a
   section 9 in `docs/signatures/PLAN.md` (it ends at section 8). See item 10 for what I did instead.
+- This container has no audio output. Item 1 judges which sound plays where, at what level and gap, not how it sounds.
+- Matches were played by the dev autopilot (`setAutopilot`), not by hand; it plays like an average new player. Where
+  that limits a finding, the item says so.
+- Balance numbers are smoke runs (100 paired matches a row); I give the 95% intervals and do not grade on noise.
+- I do not repeat review 9's items (readability of each tell in High, art, UI, copy style, uniqueness, formations,
+  bots, frame time, the AI-tells pass). Where a finding here touches one of them, it says so.
 
 ## 1. Audio
 
@@ -274,19 +280,22 @@ What a new player meets, in order:
   "a tutorial prompt is due or was shown in the last 10 s" as busy, and let a caption still waiting when match 1 ends
   carry to match 2. The counts stay per profile, so nothing is lost.
 - **The Momentum caption uses the word "Charge" for a second thing.** The HUD's stance button is called "Charge"
-  (`hud.en.json`), and match 1's prompt says "Tap Charge to attack their base." A match later, the caption says
+  (`hud.en.json`), and match 1 teaches it ("Charge attacks. Hold guards your base."; `tutorial.en.json` also has
+  "Tap Charge to attack their base."). A match later, the caption says
   "Charge: its next hit deals double. Spears stop it." A new player reads it as being about the button they have just
   learnt ("my Charge deals double?"). The keyword chip on the cards is "Momentum" (`kw.momentum`), not Charge.
   **S2. Fix:** start the caption with the keyword and say who: "Momentum: a running beast or rider hits double on
-  its first blow. Braced spears stop it." (The caption limit is one line in the bubble; this fits at the bubble's
-  width on 844x390 in two lines, as the stance prompt already does.)
+  its first blow. Braced spears stop it." It is longer than today's line; if it must stay short, "Momentum: its first
+  hit deals double. Braced spears stop it." keeps the keyword, which is the part that matters. (I did not measure
+  the longer line in the bubble at 844x390.)
 - **No caption says which unit it means.** "its next hit", "Shields stop straight shots": the bubble is fixed at the
   top and nothing on the field is marked while it shows. On a crowded 844x390 lane, the player has to guess which of
   ten troops is meant. Nit (an S2 if the fix above is not done): pulse the event's own tell (the charge streak, the
   glance arc) once more when its caption appears, or add the card's portrait to the bubble's left.
 - **The raider caption depends on a raider running past a shooter (`raidPast`), which never happened in my three
-  matches**, while 95 gold of plunder did. A new player whose gold vanishes from an enemy Brigand's hit at the base gets
-  no explanation; the coin sound they hear is their own (item 1). **S2. Fix:** let the raider caption also fire on the
+  matches**, while 95 gold of plunder did (all by the player's own Brigands; on War Path Medieval L1 the enemy took 17
+  gold from the player, item 7). A new player whose gold vanishes from an enemy Brigand's hit at the base gets no
+  explanation; the coin sound they hear is their own (item 1). **S2. Fix:** let the raider caption also fire on the
   first enemy `plunder` against the player (text: "Raiders steal gold when they hit your base. Block them with
   melee.") and keep the `raidPast` trigger for the first one.
 - **The captions themselves are short, correct and in the copy guide's voice** (item 5). They count per profile, so a
@@ -473,3 +482,62 @@ opened again (`?dev=1&game=1`).
   route these through `previewStorage` like the save and the event log.
 
 No S1 or S2 here.
+
+## Verdict
+
+**Drop 1 can switch on from the player's side once the two S1s below are fixed, with the Legion held back.** The
+drop plays well for a new player: every tell that names a state survives Lite, Reduce motion and all three colour
+vision deficiencies; the numbers in the strings match the sim; the War Path levels play and the Generals use the new
+mechanics; camps are still worth their price; raids are not unfair in numbers; and the preview never touches the live
+save. What stands in the way is sound, and a handful of words that teach the wrong thing.
+
+### S1 (blocks the switch-on)
+
+1. **The drop has no sounds of its own, and four stand-ins mean something else** (item 1). Fix: land AUDIO's 16 ids
+   before the switch-on; if they cannot land in time, move at least these stand-ins: the Stone War Cry off
+   `escalate_horn` (the escalation bell), enemy Plunder off `coin_gain` (play a loss cue for the enemy's steals), the
+   aim off `power_lock`, and the Shield Wall and testudo locks off `stance_hold`.
+2. **An unregistered sound id goes silent with no test to catch it** (item 1: `gladius_thrust`, every Legion attack).
+   Fix: a content test that every `sfx` and feel-rule sound of `contentFor({ signatures: 1 })` exists in the sound
+   registry; register `gladius_thrust` or point it at `squire_jab` until it exists. (The Legion itself stays held
+   back, so the silent stab only bites if that changes; the missing test bites any drop.)
+
+### S2 (before or soon after the switch-on)
+
+1. **"Charge" means two things** (items 6 and 7): the stance button, its match-1 prompt and Stone L2's tip say
+   "Charge"; the Momentum caption says "Charge: its next hit deals double". Fix: caption "Momentum: a running beast
+   or rider hits double on its first blow. Braced spears stop it."
+2. **Match 1 is too dense** (item 6): the Cover caption lands between two tutorial prompts, 1.4 s before the stance
+   lesson. Fix: no drop-1 caption in the scripted training match, or treat "a tutorial prompt due or shown in the last
+   10 s" as busy and carry a waiting caption to the next match.
+3. **Plunder is never explained** (item 6): the raider caption fires only on `raidPast`, which did not happen in three
+   onboarding matches while 95 gold was plundered. Fix: also fire it on the first enemy `plunder` against the player,
+   with "Raiders steal gold when they hit your base. Block them with melee."
+4. **"Shove" describes a push that drop 1 does not have** (item 4): two Weak lines still say "too big to push far".
+   Fix: rename the keyword to "Stagger" and rewrite the two lines ("they shrug off a spoiled swing"); the aim caption
+   becomes "stagger or stun the shooter to spoil it".
+5. **The stagger does not survive Lite** (item 2): with `knockback: 0` the shove's dust is particles only. Fix: a
+   short recoil or dazed beat on the victim (a pose, or a 300 ms wobble of its pip), which is not a particle.
+6. **White glyphs on the enemy's disc are low contrast**, worst on the `blueYellow` preset (1.6 to 1.8:1; item 3).
+   Fix: a 1 px ink outline on the glyph's white shape, or the disc in `shade(team, 0.3)`.
+7. **The Bronze and Medieval War Cries play their crier's own attack note** (item 1). Fix: the real stingers; until
+   then a lower, longer variant, or skip the crier's attack sound on the tick it cries.
+8. **The Kennel Master's "hunt in packs" cannot happen with one Kennel Master** (item 5). Fix: "with a second Kennel
+   Master they hunt as a Pack", or drop the clause.
+9. **"Bolts" means opposite things on the Legion's card** (item 5). Fix: "crossbow bolts" in the description,
+   "the Scorpion's siege bolts" in the Weak line. (Only needed when the Legion ships.)
+10. **The Siege Belfry's and the Wooden Horse's Weak lines name the counter without the reason** (item 4), and the
+    Wooden Horse names a 350-gold Legendary. Fix: the two-step answers written out in item 4.
+
+### The Legion
+
+Keep it held back (item 9) until its sounds exist, its testudo is worth at least +2 in G6 and it does something a
+Hoplite cannot. Its art is ready and reads well.
+
+### Also worth doing (not graded)
+
+- A War Path win-rate check for Bronze and Medieval L1-L3, live against drop 1 (item 7: three autopilot losses in
+  four there; no live comparison).
+- One full-mode camp run for the Stone Bell Δ of +18 points (item 8).
+- Route the HUD hint keys and the render caches through `previewStorage` (item 11).
+- The nits in each item.
