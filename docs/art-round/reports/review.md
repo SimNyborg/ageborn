@@ -3198,8 +3198,47 @@ Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-
 sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
 
 Progress (kept current until the verdicts): item 2's verdict done (20:43 UTC; my battle captures still to add);
-item 4's static checks done; items 1, 3 and 4 wait for their captures (running since 20:40); item 5's match runs are
-running (`S/review/j8/item5/`, `bin/chainC8.sh`).
+item 3's verdict done (20:52; my captures to add); item 4's static checks done; items 1 and 4 wait for their captures
+(running since 20:40); item 5's match runs are running (`S/review/j8/item5/`, `bin/chainC8.sh`).
+
+### 3. Wave D's follow-ups and the B and C traps (WORLD-D, jobs 3 and 4)
+
+What I judged: WORLD-D's captures and boards (`S/world-d/boards/j3c/`: `collapse_phone_x1`, `collapse_fu_detail`,
+`collapse_co_detail`, `bases_phone_x1`, `traps_{fu,co}_phone_x1`, `ground_sparkles_phone`; `S/world-d/boards/j4/`:
+`caps_{md,gp,in,mo}_phone_x1`, 1:1 device pixels, RC 35372c9 above the job), the sheet JSONs and `ground.ts` diff
+against 35372c9. My own captures of the same scenes (`scen-j8.json`: both bases, the four wave B and C fort rows, the
+Future and Cosmic fort rows, arena 8 under Stone and Cosmic) are queued and will be added as a confirmation.
+
+- **S2-1, the collapse kits (the must): met.** Both kits now fall into the models' own parts: the Spire into ceramic
+  panels, charcoal blocks, pipes and a dead lamp; the Star Ark into hull panels with ports, window strips, landing legs
+  and armour chunks. No magenta or violet crystal and no glow slab is left in the kit; the Spire's damage fire is mint.
+  What still glitters is the runtime's own (the shield ring's diamond shards, mint in Future and violet in Cosmic, and
+  the fracture pieces' damage fire). No HD pair is right: collapse kits have no HD tier in the game.
+- **S2-2, the bases (scope): met, modestly.** The Spire's open gate bay is now its darkest value and its cladding sits a
+  step under its lit decks; the service bay, hatch row and vents fill the space between the turret boxes. The Star
+  Ark's unlit doorway and cargo bay anchor its hull. At game scale both still read close to their pale or violet
+  cities; that is the backdrops' part (WORLD-D's job 5).
+- **S2-3, the three traps at 1x: met.** On the phone at 1:1 the Grav Mire is a dark three-clawed grab on the pale deck,
+  the Void Mine a pale spiked sea mine on the dark one, the Stardust Snare a pale crown round its hub, each inside its
+  shipped box and trigger width.
+- **The nit, the Chrono Rift ground: met.** Basalt fissures, column stubs and craters replace the lilac zigzags and hex
+  crystals; the painted fallback is the plain fill and the lilac sparkles are gone (`ground.ts`).
+- **Job 4, the seven B and C traps at 1x on a phone: six read, one is light.** The Wolf Pits' fan of pale spikes, the
+  Bear Snares' dark jaws with pale teeth, the Powder Keg's banded keg, the Tripwire Charge's tin and burst between its
+  posts, the Minefield's three round plates and the Fougasse's grey cairn on the pale sand each read as the object.
+  The Wire Snare's coil is bigger and denser but still wire, the lightest of the seven. Sheets keep their sizes, clip
+  frames and durations (4 x 1000 ms); `widthLu` unchanged.
+
+Nits:
+1. The Wire Snare at 1x: a darker picket head or a pale tag on the coil would give it the value step the other six have.
+2. The Fougasse reads as a stone heap; that it is a charge shows only when it springs. A fuse end or a dark mouth in
+   the cairn would say so at rest.
+3. The Cosmic collapse still showers violet diamonds: the runtime's shield-ring shards, not the kit. If RUNTIME takes
+   the stock-crystal rule further, those shards could take the base's debris colours.
+
+**Verdict, item 3: can ship.** The exception's must (S2-1) and its scope (S2-2, S2-3) are met, and the seven traps of
+waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0 S2, 3 nits. WORLD-D's scores (bases
+3.47, Future and Cosmic traps 3.27-3.30, B and C traps 3.18-3.30) are fair on my scale.
 
 ### 4. The live game under rounds 4-6 (the static checks)
 
