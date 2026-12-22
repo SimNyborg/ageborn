@@ -44,7 +44,7 @@ import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { loadBots } from './lib/modules';
@@ -477,7 +477,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
     case 'bench': {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
-      const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, content, patchedGameContent());
+      const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, referenceContent(signatureDrop()), patchedGameContent());
       return finish(report, benchSections(report), a);
     }
     case 'ablation': {
@@ -489,7 +489,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       const report = await runAblation(
         { ...d, proxy, format, matchesPerEntry: int(a, 'matches', d.matchesPerEntry), tier: int(a, 'tier', d.tier), level: int(a, 'level', d.level), seed: int(a, 'seed', d.seed), workers, onProgress: progressPrinter('ablation') },
         patchedGameContent(),
-        content,
+        referenceContent(signatureDrop()),
       );
       return finish(report, ablationSections(report), a);
     }
@@ -510,7 +510,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       const report = runGates({
         drop,
         content: patchedGameContent(),
-        live: content,
+        live: referenceContent(drop),
         reportsDir: path.resolve(str(a, 'from', dropReportDir(REPORTS_DIR, drop))),
         scenarios: bool(a, 'scenarios', true),
         seeds: int(a, 'seeds', SCENARIO_SEEDS),

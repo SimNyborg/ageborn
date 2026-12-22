@@ -31,6 +31,7 @@ import { totalKills, type MatchSummary } from './lib/metrics';
 import { agesOf, allCardTests, baselinePlan, cardTest, clonePlan, unitsOfAge, type CardTest, type Plan } from './lib/plans';
 import { powerRows, powerSummary, type PowerRow, type PowerSummary } from './lib/powerMetrics';
 import { runJobs, type RunOutcome } from './lib/runner';
+import { referenceContent, signatureDrop } from './lib/signatures';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
 import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type Estimate } from './lib/stats';
 import {
@@ -228,8 +229,9 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
       jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0 });
       jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1 });
     }
-    // G1's reading: the same row on the live content's rules (same window, seeds and plans)
-    if (o.liveRows === true && gameContent.units[t.card] !== undefined) {
+    // G1's reading: the same row on the reference content's rules (same window, seeds and plans; the live content
+    // for drop 1, drop 1's for drop 2: `referenceContent`)
+    if (o.liveRows === true && referenceContent(signatureDrop()).units[t.card] !== undefined) {
       for (let k = 0; k < o.pairsPerCard; k += 1) {
         const seed = o.seed + k;
         jobs.push({ id: jobs.length, tag: `live.card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0, variant: 'live' });

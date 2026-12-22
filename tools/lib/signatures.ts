@@ -9,6 +9,12 @@
  * A drop run names its drop and content hash in every report (`params.signatures`, `params.contentHash` and the
  * title) and writes its reports to `reports/sig<n>/` unless `--out` says otherwise, so a drop report never
  * overwrites or passes for a live one.
+ *
+ * **The reference content** (drop 2, PLAN-2 section 6.7): what a drop is measured against is the content just below
+ * it, drop n − 1 ({@link referenceContent}): G1's changed cards and "live rows", the `live` and `revert.<card>`
+ * variants, G5's ablation and G9's bench. For drop 1 that is the live content, exactly as before; for drop 2 it is
+ * drop 1's content, which becomes the live content at drop 1's switch-on (R4), so drop 2's gates read drop 2's own
+ * changes both before and after that switch.
  */
 import path from 'node:path';
 import type { CompiledContent } from '../../src/contracts';
@@ -48,6 +54,29 @@ export function setSignatureDrop(drop: number): void {
 /** The compiled content of a drop: the live `content` itself for the live drop. */
 export function dropContent(drop: number): CompiledContent {
   return drop === LIVE_SIGNATURE_DROP ? liveContent : contentFor({ signatures: drop });
+}
+
+/** The drop just below `drop` (its reference, see the module doc): never below 0. */
+export function referenceDrop(drop: number): number {
+  return Math.max(0, drop - 1);
+}
+
+/**
+ * The content a drop is measured against: drop n − 1's (the live `content` itself for drop 1 while the live game
+ * plays drop 0). The live drop and below have no reference but the live content.
+ */
+export function referenceContent(drop: number): CompiledContent {
+  return drop <= LIVE_SIGNATURE_DROP ? liveContent : dropContent(referenceDrop(drop));
+}
+
+/**
+ * The drop whose content `c` is (its hash, a variant's `~<variant>` suffix ignored), or null when it is none of the
+ * defined drops (a `--patch` or a test content). Compiles each drop once on first use.
+ */
+export function dropOfContent(c: CompiledContent): number | null {
+  const hash = c.hash.split('~')[0];
+  for (const d of SIGNATURE_DROP_IDS) if (dropContent(d).hash === hash) return d;
+  return null;
 }
 
 /** The reports folder of a drop run: `<base>/sig<n>` (the live drop keeps `<base>`). */
