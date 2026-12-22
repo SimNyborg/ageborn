@@ -75,8 +75,11 @@ export const SHIELD_BALL_SHARE_BP = 2500;
 export const SHIELD_BALL_MIN = 100;
 /** The bot reads a shield ball once the enemy has held its line this long: a person's read, not the first frame. */
 export const SHIELD_BALL_READ_TICKS = 20 * TICKS_PER_SECOND;
-/** A read shield ball stays read this long after the bot last saw it (its front thins as the fight goes on). */
-export const SHIELD_BALL_MEMORY_TICKS = 30 * TICKS_PER_SECOND;
+/**
+ * A read shield ball stays read this long after the bot last saw it, as a player remembers how the enemy plays: its
+ * front thins as the fight goes on, it charges at the pop cap and holds again.
+ */
+export const SHIELD_BALL_MEMORY_TICKS = 120 * TICKS_PER_SECOND;
 /** A wave goes at a held shield ball once the bot's army is worth this share (bp) of the ball's plain value. */
 export const SHIELD_BALL_WAVE_BP = 10000;
 /** Train-score bonus (bp) for Infantry cards against a shield ball. */

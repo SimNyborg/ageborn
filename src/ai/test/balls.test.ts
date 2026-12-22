@@ -5,8 +5,8 @@
  * Yeoman Archer is the Long range Rare (an arc, range 430, minimum 90), the Longbowman the Ranged Common (230).
  *
  * Held shield balls (SIG-AI job 3): a held line with Shield Wall troops in front (the Footman's `resist` on the live
- * content, Cover in drop 1), read once the enemy has held it 20 s: waves at parity with its plain value, cheap
- * Infantry in the train scores, and the Home power's cost kept, for 30 s after the bot last saw it.
+ * content, Cover in drop 1), read once the enemy has held it 20 s and remembered 2 minutes: waves at parity with its
+ * plain value, and cheap Infantry in the train scores.
  */
 import { describe, expect, it } from 'vitest';
 import type { Observation } from '@/contracts';
@@ -35,9 +35,8 @@ const cost = (id: string): number => book.content.units[id]?.cost ?? 0;
 const TRAY = ['footman', 'longbowman', 'destrier_knight', 'pikeman', 'friar'];
 
 /** A Medieval lane seen by the bot (side 0): its units and the enemy's at whole-lu p in its frame. */
-function lane(o: { mine?: [string, number][]; foes: [string, number][]; foeStance?: 'hold' | 'charge'; tick?: number; gold?: number; foePowerFull?: boolean; homePpm?: number }): Observation {
+function lane(o: { mine?: [string, number][]; foes: [string, number][]; foeStance?: 'hold' | 'charge'; tick?: number; gold?: number; foePowerFull?: boolean }): Observation {
   return observation({
-    ...(o.homePpm !== undefined ? { power: 'arrow_storm', powerPpm: o.homePpm } : {}),
     side: 0,
     tick: o.tick ?? 1200,
     ageIndex: 2,
@@ -201,7 +200,7 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, mine, foes: plainBall }), READ).pushOk).toBe(false);
   });
 
-  it('trains cheap Infantry against it, also while it charges, for 30 s after the bot last saw it', () => {
+  it('trains cheap Infantry against it, also while it charges, for 2 minutes after the bot last saw it', () => {
     const card = (id: string) => book.units[id]!;
     expect(shieldMixBonus(card('footman'))).toBe(SHIELD_BALL_INFANTRY_BONUS);
     expect(shieldMixBonus(card('destrier_knight'))).toBe(0);
@@ -223,17 +222,5 @@ describe('held shield balls (SIG-AI job 3)', () => {
     const [late, lateOff] = [decide(true, SHIELD_BALL_MEMORY_TICKS + 20), decide(false, SHIELD_BALL_MEMORY_TICKS + 20)];
     expect(late.ball).toBe(null);
     expect(score(late, 'footman') - score(lateOff, 'footman')).toBe(0);
-  });
-
-  it('keeps its Home power\'s cost while the slot is reloaded', () => {
-    // 260 gold with Arrow Storm (125) reloaded: the Destrier Knight (150) waits against the shield ball only (tier V,
-    // which reads no held line, passes the gate against both).
-    const mine: [string, number][] = Array.from({ length: 6 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
-    const knight = (foes: [string, number][]): boolean =>
-      decideAt(sigBrain({ tier: 5, book }).brain, (tick) => lane({ tick, gold: 260 * MILLI, mine, foes, homePpm: 1_000_000 }), READ).candidates.some(
-        (c) => c.action.kind === 'train' && c.action.card === 'destrier_knight',
-      );
-    expect(knight(plainBall)).toBe(true);
-    expect(knight(shieldBall)).toBe(false);
   });
 });
