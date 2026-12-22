@@ -62,22 +62,8 @@ export function paintSky(ctx: Ctx2D, age: AgeId, f: LayerFrame): void {
   side.addColorStop(1, toCss(sun.color, 0));
   ctx.fillStyle = side;
   ctx.fillRect(f.x0, f.yTop, f.width, f.height);
-  // soft light rays fanning down from the sun
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 7; i++) {
-    const a = Math.PI * 0.5 + (i - 3) * 0.2 + (i % 2) * 0.05;
-    const len = 900;
-    const w = 0.035 + (i % 3) * 0.015;
-    ctx.fillStyle = toCss(sun.color, night ? 0.012 : 0.022); // halved (art review: rays washed out the sky)
-    ctx.beginPath();
-    ctx.moveTo(sun.x, sun.y);
-    ctx.lineTo(sun.x + Math.cos(a - w) * len, sun.y + Math.sin(a - w) * len);
-    ctx.lineTo(sun.x + Math.cos(a + w) * len, sun.y + Math.sin(a + w) * len);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.restore();
+  // (no light rays fanning from the sun: item 55's T-R5, decorative rays are a generated-art tell; the scene's light
+  // comes from its own sources)
   const glow = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.4, sun.x, sun.y, sun.r * 6);
   glow.addColorStop(0, toCss(sun.color, 0.6));
   glow.addColorStop(0.25, toCss(sun.color, 0.22));
@@ -218,7 +204,7 @@ export interface SkyPaint {
 
 /**
  * A format 2 scene's own sky (PLAN 2b): the same construction as the classic skies (a deeper zenith, a
- * mid band, the horizon glow, a warm side glow round the sun with faint rays, low cel cloud banks) from
+ * mid band, the horizon glow, a warm side glow round the sun, low cel cloud banks) from
  * the scene's colours, plus stars, nebula glows and a smog band where the scene asks for them. Scenes are
  * authored in neutral daylight; a sky theme re-grades this layer like any other (`themes.ts`).
  */
@@ -266,22 +252,7 @@ export function paintSceneSky(ctx: Ctx2D, sky: SkyPaint, f: LayerFrame, seed: nu
     side.addColorStop(1, toCss(c, 0));
     ctx.fillStyle = side;
     ctx.fillRect(f.x0, f.yTop, f.width, f.height);
-    if (sky.celestial === 'sun') {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 7; i++) {
-        const a = Math.PI * 0.5 + (i - 3) * 0.2 + (i % 2) * 0.05;
-        const w = 0.035 + (i % 3) * 0.015;
-        ctx.fillStyle = toCss(c, 0.022);
-        ctx.beginPath();
-        ctx.moveTo(sun.x, sun.y);
-        ctx.lineTo(sun.x + Math.cos(a - w) * 900, sun.y + Math.sin(a - w) * 900);
-        ctx.lineTo(sun.x + Math.cos(a + w) * 900, sun.y + Math.sin(a + w) * 900);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-    }
+    // (no light rays from the sun: item 55's T-R5)
     const glow = ctx.createRadialGradient(sun.x, sun.y, sun.r * 0.4, sun.x, sun.y, sun.r * 5);
     glow.addColorStop(0, toCss(c, 0.55));
     glow.addColorStop(0.25, toCss(c, 0.18));
