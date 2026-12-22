@@ -1426,3 +1426,84 @@ the olive at x 660 is queued behind two capture batches, about 23:25; the final 
 | Hill Temples | 3.35 (mine) | 3.5 3.3 3.4 3.4 3.7 3.5 (3.47) | the olive groves stay kit puffs |
 | Aegean Harbour | 3.42 | 3.6 3.3 3.3 3.3 3.7 3.7 (3.48) | the galley's stern stands right of the phone's view |
 | Siege of the Bronze City | 3.45 | 3.6 3.3 3.3 3.4 3.8 3.6 (3.50) | the camp's tents are small at game scale |
+
+### Industrial
+
+Board: `boards/j5/industrial_board.jpg`.
+
+- **Iron Valley** (classic):
+  - a cotton mill by the canal becomes the landmark right of centre (x 790-1000): five brick storeys with stone string
+    courses and rows of tall windows, a stair tower with a pyramid cap at its left end, the engine house with its great
+    arched window at its right. Its roof rises over the viaduct's deck, so the viaduct stops reading as one band across
+    the view;
+  - a near piece: the mill's own chimney at the bank's front (x 958, about 275 lu), octagonal on a square plinth with a
+    corbelled stone crown and soot at its mouth, smoking. It stands over the mill's right end;
+  - the rows vary: the right flank's terrace is stone weavers' cottages with a long band of top-floor windows; a
+    foundry hall with a raised lantern replaces the second row of saw-tooth sheds; three far chimneys of three heights
+    replace five; the lamps come in three builds (a swan-neck, a lantern on a column with its ladder bar, a double arm)
+    instead of six of one;
+  - the far haze drops from 0.22/0.14/0.26 to 0.11/0.04/0.10. The smog stays in the sky, and the brick and slate keep
+    their colour.
+- **Viaduct Gorge:**
+  - a near piece: a great Scots pine at the bank's front (x 926, about 260 lu), its trunk orange-brown above a kink, its
+    crown in dark clumps;
+  - the mid's trees come in four kinds: spruce stands of different sizes, a larch (slim, light, many short tiers), a
+    pair of birches, and the Scots pine, instead of fifteen spruces of one build;
+  - the telegraph poles carry their wires (two sagging lines from pole to pole) and stand a little out of true, so they
+    read as one line, where poles stood alone at even steps; the pole beside the signal steps aside;
+  - the mountains form one massif with its summit left of the gorge, a ridge falling away to the right and a second
+    group far right, instead of twelve peaks at even steps;
+  - the far haze drops to 0.12/0.05/0.12. Grass tufts and boulders are thinned to give the strip's bytes to the trees
+    and the wires.
+- **Zeppelin Docks:**
+  - a near piece: the tail of an airship's hull frame on two timber cradles on the apron (x 760-950), turned so its
+    length shows: four main rings of duralumin girders narrowing to the tail cone's point, stringers, and wire bracing
+    in some panels. A first try, a single ring with spokes, read as a fairground wheel at game scale;
+  - the hangars stay the landmark on the left, with the mast and its swaying airship right of them. The second mast
+    becomes a squat stub mast on its bogie, its airship low over the field;
+  - the works on the field's far edge are now a saw-tooth shed, a row of poplars, the envelope works with a water tank
+    on its roof, and a low store, instead of nine of one block. The huts come in three builds on the field and three
+    on the apron, instead of five and five of one. One gas holder fewer opens up the right;
+  - one lattice searchlight tower and one timber one instead of three of one build; a drum winch and a capstan
+    instead of three drums; two lamps of two heights; less far haze (0.13/0.05/0.12 from 0.18/0.08/0.18).
+- **Motion:** the train on the viaduct, the winding wheel, the crane's jib, the narrowboat, the smoke, the steam
+  train into the tunnel, the waterfall's sheen, the hawks, the moored airship, the drifting airship and the gulls all
+  stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Iron Valley | 68,635 B | 77,229 B | at most 0.06% |
+  | Viaduct Gorge | 98,611 B | 100,807 B | at most 0.39% (thumbnail 2.75% of 3%) |
+  | Zeppelin Docks | 75,355 B | 87,267 B | 0 |
+
+  The Viaduct Gorge's mid strip sits at the encoder's q76 within 48 KB, as before this job. Its thumbnail's team-band
+  share rose from 1.44% to 2.75% with less haze on the far strip, under the 3% rule.
+
+**At game scale** (`cap_j5/j5_industrial_*`; the Viaduct Gorge captures show the first, darker wires, and its re-capture with
+the thinner wires is queued with Hill Temples' at about 23:25):
+
+- Iron Valley's mill and its chimney carry the right of the view, and the viaduct no longer runs as one band; with less
+  haze the chimneys, the viaduct and the terraces read in their brick.
+- The Scots pine frames Viaduct Gorge's view on the right; the viaduct stays the landmark under the thinner wires.
+- The airship's tail frame stands at the right of the Zeppelin Docks' phone view, with the stub mast and its airship
+  behind it.
+
+**AI tells:**
+
+1. Specific: yes (the cotton mill and its octagonal chimney, the weavers' cottages, the Scots pine, the stub mast, the
+   tail frame).
+2. Seen at game scale: yes. The first Zeppelin near piece read as a Ferris wheel at game scale and was replaced.
+3. No residue: yes. The unused ring frame builder was deleted.
+4. One look: yes.
+5. Detail with a purpose: yes. The rows of one build (chimneys, lamps, spruces, works blocks, huts, searchlight
+   towers) are gone from these views.
+6. Glow as signal: yes (windows, lamps, the signal box, the searchlights; no rays).
+
+**Scores** (before = REVIEW's latest scene notes; Iron Valley has none, so its before is mine):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Iron Valley | 3.30 (mine) | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the viaduct still spans most of the strip |
+| Viaduct Gorge | 3.40 | 3.6 3.3 3.3 3.4 3.6 3.5 (3.45) | the mid strip at q76; the far forest is a texture |
+| Zeppelin Docks | 3.40 | 3.6 3.3 3.3 3.4 3.7 3.5 (3.47) | the field between the hangars and the mast stays open and flat |

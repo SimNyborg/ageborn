@@ -207,35 +207,35 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0007,
+   "mid.webp": 0.0006,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3500,
-   "far.webp": 22492,
-   "layers.json": 2551,
-   "mid.webp": 32582,
-   "props.webp": 3726,
-   "thumb.webp": 3784
+   "back.webp": 3696,
+   "far.webp": 24228,
+   "layers.json": 2579,
+   "mid.webp": 38374,
+   "props.webp": 3786,
+   "thumb.webp": 4566
   },
-  "total": 68635
+  "total": 77229
  },
  "industrial.viaduct_gorge": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0001,
-   "thumb.webp": 0.0144
+   "mid.webp": 0.0039,
+   "thumb.webp": 0.0275
   },
   "sizes": {
-   "back.webp": 7342,
-   "far.webp": 32666,
+   "back.webp": 6260,
+   "far.webp": 35862,
    "layers.json": 1935,
-   "mid.webp": 46770,
-   "props.webp": 4074,
-   "thumb.webp": 5824
+   "mid.webp": 46604,
+   "props.webp": 4234,
+   "thumb.webp": 5912
   },
-  "total": 98611
+  "total": 100807
  },
  "industrial.zeppelin_docks": {
   "rule": {
@@ -245,14 +245,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 4544,
-   "far.webp": 32974,
-   "layers.json": 1817,
-   "mid.webp": 28624,
-   "props.webp": 2596,
-   "thumb.webp": 4800
+   "back.webp": 4736,
+   "far.webp": 30302,
+   "layers.json": 1779,
+   "mid.webp": 42768,
+   "props.webp": 2640,
+   "thumb.webp": 5042
   },
-  "total": 75355
+  "total": 87267
  },
  "medieval.classic": {
   "rule": {
