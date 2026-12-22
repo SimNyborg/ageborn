@@ -167,6 +167,85 @@ Findings:
   either in no string or in the right one.
 - **Nit, not player-facing:** the Flailman's comment in `drop1.ts` says "damage 22 -> 31"; the value is 28.
 
+## 6. A new player: matches 1 to 3, the captions, raids
+
+**How I checked.** `tools/review-drop1b/probe-onboarding.mjs`: a fresh preview profile (`?dev=1&sig=1`, phone
+844x390), the onboarding run with the dev autopilot through match 1 (Old Grogg, training), match 2 (Pip, Stone L2) and
+match 3 (the first Home "Play"), logging every tutorial bubble with its time and every drop-1 sim event. The autopilot
+plays a sensible new player's game (it builds, ages and uses stances), not a perfect one. Plus the raid rows of
+`sim-cli sigrows --signatures 1` (smoke) for the new-player tiers.
+
+| Match | Opponent | Drop-1 captions shown | Drop-1 events seen | Result |
+|---|---|---|---|---|
+| 1 | Old Grogg (training) | Cover, at 81.8 s for 5.1 s | 132 shove swings, 3 Shield Walls, 1 Phalanx, no charge | win, base 100% |
+| 2 | Pip (Stone L2) | Momentum, at 82 s, while a power tooltip was open | 7 charges, 15 gold plundered by **our** Brigands, 2 glances | win, base 100% |
+| 3 | Home Play (AI tier) | none | 80 gold plundered by us; no `raidPast` | win, base 100% |
+
+What a new player meets, in order:
+
+- **Match 1 is already the densest match of the game, and drop 1 adds to it.** The tutorial bubbles at 64 s ("Drag
+  arrows ...") and 88.3 s ("Charge attacks. Hold guards your base.") have the Cover caption between them (81.8 s to
+  86.9 s). The stance lesson then appears 1.4 s after the Cover caption leaves. A player who has just learnt to drag a
+  power reads about shields, straight shots and arcs (two ideas they have not met: nothing in match 1 shoots in an
+  arc on purpose) and then has to switch to stances. The Bonker in Grogg's deck also staggers (132 shove swings),
+  which is fine visually but is a fourth new thing. **S2. Fix:** no drop-1 caption in the scripted matches (the
+  training format, `w1.stone` L1), or at least none within 10 s of a tutorial prompt: let `SignatureCaptions` treat
+  "a tutorial prompt is due or was shown in the last 10 s" as busy, and let a caption still waiting when match 1 ends
+  carry to match 2. The counts stay per profile, so nothing is lost.
+- **The Momentum caption uses the word "Charge" for a second thing.** The HUD's stance button is called "Charge"
+  (`hud.en.json`), and match 1's prompt says "Tap Charge to attack their base." A match later, the caption says
+  "Charge: its next hit deals double. Spears stop it." A new player reads it as being about the button they have just
+  learnt ("my Charge deals double?"). The keyword chip on the cards is "Momentum" (`kw.momentum`), not Charge.
+  **S2. Fix:** start the caption with the keyword and say who: "Momentum: a running beast or rider hits double on
+  its first blow. Braced spears stop it." (The caption limit is one line in the bubble; this fits at the bubble's
+  width on 844x390 in two lines, as the stance prompt already does.)
+- **No caption says which unit it means.** "its next hit", "Shields stop straight shots": the bubble is fixed at the
+  top and nothing on the field is marked while it shows. On a crowded 844x390 lane, the player has to guess which of
+  ten troops is meant. Nit (an S2 if the fix above is not done): pulse the event's own tell (the charge streak, the
+  glance arc) once more when its caption appears, or add the card's portrait to the bubble's left.
+- **The raider caption depends on a raider running past a shooter (`raidPast`), which never happened in my three
+  matches**, while 95 gold of plunder did. A new player whose gold vanishes from an enemy Brigand's hit at the base gets
+  no explanation; the coin sound they hear is their own (item 1). **S2. Fix:** let the raider caption also fire on the
+  first enemy `plunder` against the player (text: "Raiders steal gold when they hit your base. Block them with
+  melee.") and keep the `raidPast` trigger for the first one.
+- **The captions themselves are short, correct and in the copy guide's voice** (item 5). They count per profile, so a
+  player who skips one with a tap never sees it again; that is right.
+
+**Do raids feel unfair?** The numbers say no, for now. In the `sigrows` raid rows (smoke, drop 1), a raid deals more
+than 30% of the loser's base damage in 14.1% of Short War matches at tier 2 (95% interval 7.8 to 24.0, 71 matches),
+11.1% at tier 3 and 9.7% at tier 4; on the War Path, 10.0% of 40 matches in Stone and in Bronze. The mean raid share
+of base damage is 4.4% to 10.1%. A raider steals 3 gold per hit, at most 6 at the base, so the loss is small; in my
+three matches the player's own Brigands did all the plundering. The feeling of unfairness comes from not
+understanding (the sound and the missing caption above), not from the numbers. No comparison with live is possible:
+`--signatures` must name a defined drop, and live has no raiders.
+
+## 9. The Legion: ship it or keep it held back?
+
+**Recommendation: keep it held back (`released: false`) for the switch-on.** Reasons, from the player's side:
+
+1. **It attacks in silence** (`gladius_thrust` is not registered, item 1) and its three testudo sounds are stand-ins,
+   two of them the Hold button's sound. A Legendary that a player has waited for must not be the quietest card.
+2. **Its formation is not yet worth forming.** G6's testudo row (`formation.off`) is +1.0, against the +2 to +8
+   target. A player who reads "Tortoise: arrows glance off" and builds around it gains about one point of win rate.
+3. **It plays like a Hoplite.** G4's counter-twin check puts the Hoplite and the Legion at a 0.987 correlation of
+   their counter profiles: they beat and lose to the same cards. A Legendary must feel different from the age's
+   Common, and today it does not. (Its duels pass 9 of 9; Hoplite against Legion is 41.5%; G1 is +2.1. It is not
+   broken, only not distinct.)
+4. **The art is ready and reads well at phone size.** The shell, its glyph and the shield roof are clear at 844x390
+   (`sigfx#r.legion`): closing, glancing, opening and breaking each look different, and the glyph above the shell is
+   the strongest tell. The one weak beat: between "opening" and "unformed" the soldiers keep the roof shields up for a
+   few frames, so open and closed differ mostly by the glyph. Nit for SIG-VIEW: lower the roof shields by the
+   "opening" beat's end.
+
+**What would make it shippable** (all three, then a short look at G6 and G4 again): the 4 Legion sounds registered;
+the testudo's damage reduction or pace tuned until `formation.off` is at least +2 (for example `bp` 7,000 → 7,500, or
+the half pace lifted to 60%); one thing a Hoplite cannot do (the PLAN's idea of the shell pushing slowly through a
+Shield Wall, or the testudo blocking `coverPass` shots too, which would also settle item 5's "bolts" text).
+
+If the owner wants it in the drop anyway, it can ship as a capsule-only Legendary with its sound fixed (the
+`squire_jab` stand-in from item 1) and accept the +1.0; that is a balance risk of "a dull Legendary", not of an
+unfair one.
+
 ## 11. The live save
 
 **Test** (`tools/review-drop1b/probe-livesave.mjs`, one Chromium profile): a live profile plays match 1 and opens its
@@ -189,7 +268,7 @@ opened again (`?dev=1&game=1`).
 - the one-time HUD hints `ageborn.hud.fortHint`, `ageborn.hud.flagHint`, `ageborn.hud.powerDragHint` and
   `ageborn.hud.keys` (by reading the code; my flow did not trigger them). A hint first seen in the preview is then never
   shown in the live game on that device. Only the owner and the team can open the preview, so no player is affected;
-  but the owner testing the preview on his own phone would lose those three hints in his live game. Fix (optional):
+  but the owner testing the preview on their own phone would lose those hints in their live game. Fix (optional):
   route these through `previewStorage` like the save and the event log.
 
 No S1 or S2 here.
