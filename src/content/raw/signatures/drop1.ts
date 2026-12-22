@@ -56,7 +56,9 @@ function warCry(everyMs: number, radius: number, statuses: StatusApply[]): Abili
 
 /**
  * Shove (A18.17.3): every third swing staggers the target and spoils its swing; drop 1 pushes nobody (knockback 0,
- * the lead's tuning of 2026-12-21: any push opened gaps that cost the shover's other attackers their swings).
+ * the lead's tuning of 2026-12-21: any push opened gaps that cost the shover's other attackers their swings). The
+ * shovers pay for the stagger in damage (G1, 2026-12-22): on the regenerated matrix the stagger alone made the Bonker
+ * about 30 points and the Hoplite about 18 points stronger than today's, read on cards that replace them unchanged.
  */
 const SHOVE = { every: 3, knockback: 0 } as const;
 
@@ -83,8 +85,8 @@ function raider(id: CardId, counters: CardId[], plunderGold?: number, hp?: numbe
 }
 
 const stone: Record<CardId, UnitPatch> = {
-  // Shove "Bonk" (A18.17.7): every third swing staggers (knockback 0, see SHOVE)
-  bonker: { attackPatches: { 0: { shove: SHOVE } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'pebbler']) },
+  // Shove "Bonk" (A18.17.7): every third swing staggers (knockback 0, see SHOVE); damage 20 → 17 for it
+  bonker: { attackPatches: { 0: { shove: SHOVE, damage: 17 } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'pebbler']) },
   pebbler: { signature: sig('pebbler', 'ricochet', ['hide_shield', 'atlatl_thrower', 'sabertooth']) },
   // Momentum "Gore": run-up 120, +50% pace, ×2, knockback 30
   tuskback: { abilities: [momentum(30)], formation: 'charger', descKey: text('tuskback'), signature: sig('tuskback', 'momentum', ['spear_hunter', 'bolas_thrower', 'hunting_wolves']) },
@@ -96,17 +98,17 @@ const stone: Record<CardId, UnitPatch> = {
   // is no counter
   mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler']) },
   // Renamed: the Cave Bear's roar (a daze breaks a Pack) for the Elk Chieftain, which loses at equal gold
-  hunting_wolves: { attackPatches: { 0: { damage: 11 } }, formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'cave_bear']) },
+  hunting_wolves: { hp: 97, attackPatches: { 0: { damage: 11 } }, formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'cave_bear']) },
   // Cover: 60 lu, 2,500 bp; stops blunt, pierce and slash (replaces its resist)
   hide_shield: {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
     signature: sig('hide_shield', 'cover', ['atlatl_thrower', 'rockfall_shaman', 'boulder_hurler', 'tuskback']),
   },
   // Raider; first to hold back (HOLD-BACK above). Stopped by melee: the Hunting Wolves for the Bolas Thrower's slow
-  torch_runner: raider('torch_runner', ['bonker', 'hide_shield', 'hunting_wolves']),
+  torch_runner: raider('torch_runner', ['bonker', 'hide_shield', 'hunting_wolves'], undefined, 150),
   // Snag, sharpened: 35% slower for 2 s (was 20% for 1.5 s)
   bolas_thrower: {
-    attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 3500, durationMs: 2000 }] } }, descKey: text('bolas_thrower'),
+    hp: 85, attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 3500, durationMs: 2000 }] } }, descKey: text('bolas_thrower'),
     signature: sig('bolas_thrower', 'snag', ['hide_shield', 'atlatl_thrower', 'sabertooth']),
   },
   // Hardened 5; its cleave goes
@@ -134,8 +136,8 @@ const stone: Record<CardId, UnitPatch> = {
 };
 
 const bronze: Record<CardId, UnitPatch> = {
-  // Shove "Shield Bash": every third swing staggers, knockback 0 (replaces its first-hit bonus)
-  hoplite: { attackPatches: { 0: { shove: SHOVE } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'javelineer']) },
+  // Shove "Shield Bash": every third swing staggers, knockback 0 (replaces its first-hit bonus); damage 23 → 19 for it
+  hoplite: { attackPatches: { 0: { shove: SHOVE, damage: 19 } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'javelineer']) },
   javelineer: { signature: sig('javelineer', 'pierce', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
   // Momentum "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30
   war_chariot: { abilities: [momentum(30)], formation: 'charger', descKey: text('war_chariot'), signature: sig('war_chariot', 'momentum', ['phalangite', 'tragic_chorus', 'rhodian_slingers']) },
@@ -219,12 +221,12 @@ const medieval: Record<CardId, UnitPatch> = {
   squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'ursa_paladin', 'lindworm']) },
   // Shatter; its cleave goes, so its damage 22 -> 31 (G1 tuning of 2026-12-21: -28.1 without it, -12.0 live)
   flailman: {
-    attackPatches: { 0: { cleave: undefined, shatter: true, damage: 31 } }, descKey: text('flailman'),
+    attackPatches: { 0: { cleave: undefined, shatter: true, damage: 28 } }, descKey: text('flailman'),
     signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),
   },
   // Raider with Plunder 3; third to hold back (HOLD-BACK above). Stopped by melee: the Squires for the Longbowman's
   // slow
-  brigand: raider('brigand', ['footman', 'squire_pair'], 3, 190),
+  brigand: raider('brigand', ['footman', 'squire_pair'], 3, 213),
   // Aimed Shot "Cranked Bolt": a 70% windup of its 2.5 s (a 1.75 s aim) and the sight line; ×1.25 against armored stays
   crossbowman: {
     attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),
@@ -236,8 +238,9 @@ const medieval: Record<CardId, UnitPatch> = {
   // War Cry "Fanfare": today's periodic shields, now shown as a War Cry
   herald: { signature: sig('herald', 'warCry', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
   // Summon kept; its War Hounds now leap the front and hunt in packs. With its hounds counted (the lead's decision of
-  // 2026-12-21) only the Yeoman Archer beats it: the Greatsword Knight and the Mangonel lose. One answer, a G3 finding
-  kennel_master: { descKey: text('kennel_master'), signature: sig('kennel_master', 'summon', ['yeoman_archer']) },
+  // 2026-12-21) only the Yeoman Archer beats it: the Greatsword Knight and the Mangonel lose. One answer, a G3 finding.
+  // HP 175 → 225 (G1, 2026-12-22): with its hounds counted the bots answer it with cheap melee, and it read -24.8
+  kennel_master: { hp: 225, descKey: text('kennel_master'), signature: sig('kennel_master', 'summon', ['yeoman_archer']) },
   // Siege range: range 580, minimum 150, one stone every 5 s (the design's 5-6 s; see the Scorpion), today's damage
   // and splash 50 (the design's 50-60), a quarter of its damage to bases (82 / 4, rounded down)
   mangonel_cart: {
