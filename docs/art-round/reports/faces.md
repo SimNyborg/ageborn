@@ -13,11 +13,18 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
   `S/faces/logs/render_<unit>.log`). Evidence and checks: section 4. REVIEW (job 7, item 5, commit 2121b8b) passed
   it with one must-fix, S2-1 (lids followed complexion), and two nits (the women's cues, the young and hooded faces'
   hair values); the fixes are re-rendered (section 4.1, `S/faces/tools/s2_batch.sh`) and back with REVIEW.
-- Task 3 (the roll-out): every human card of Stone, Bronze, Gunpowder, Industrial and Modern is converted in code
-  (the tables in section 3 are generated from that code by `S/faces/tools/plan_table.py`), and 23 helmeted Future
-  and Cosmic cards have their resting visor glyphs; nothing rendered. Every age's plan passes the lid-by-complexion
-  check (section 3). On hold until REVIEW re-passes the pilot; each age's deck board at card scale goes to the
-  orchestrator before it renders (REVIEW S2-2; `S/faces/tools/deck_board.py`).
+- Task 3 (the roll-out, section 5): Stone, Bronze, Gunpowder and Industrial are rendered and committed (main-ipy06f
+  85e8ae7 has the pilot, Stone, Bronze and Gunpowder). REVIEW job 8 (2026-12-22) passed Medieval and Bronze and sent
+  back Stone and Gunpowder: features other than lids followed complexion. The complexions are re-dealt in data
+  (section 3's intro; all six ages pass the widened feature-by-complexion check) and the moved cards re-render in the
+  orchestrator's order: Stone, Gunpowder, Medieval (with the Alchemist's crown knot), Industrial, then all of Modern
+  (`S/faces/tools/j8_batch.sh`, log `S/faces/logs/render_j8.log`); each age is committed once checked (section 5.5).
+  23 helmeted Future and Cosmic cards have their resting visor glyphs in code, not rendered; they come after, with
+  three old nits (the Pulse Trooper's and Ion Ranger's attack_b aimed variants, the Star Leviathan's fold lips).
+  Each age's deck board at card scale goes to the orchestrator before it renders (REVIEW S2-2;
+  `S/faces/tools/deck_board.py`, every card centred on its own head: `render_portraits.py --probe`).
+- Q5 (the card portraits as 320 px head-and-shoulders RGBA WebP; `art/blender/render_portraits.py`) and T-R4's
+  sample avatars come after Future and Cosmic (the orchestrator's order).
 - Task 4 (README): "Faces vary inside an age" in `art/blender/README.md`, "Detail standard".
 - Tools in `S/faces/tools/`: `head_board.py`, `previews.sh`, `lineup.py` (an age's heads before over after at card and
   game scale), `portrait_board.py`, `faces_parity.py` (the clip contract of re-rendered sheets against a git ref,
@@ -883,3 +890,31 @@ previews, `deck_industrial_before.png`; Industrial passed the lid-by-complexion 
 - Evidence: `S/faces/boards/deck_industrial_after.png`; battles (`faces-industrial.json`, seeds 81-83) and the Army
   screen before and after in `frames_ec/faces_ind_*` and `cards_ec/cards_industrial_*`, paired in `evidence/`.
 
+
+### 5.5 REVIEW job 8: the complexion re-deal, re-rendered
+
+REVIEW job 8 (review 98d2b50) passed Medieval and Bronze and sent Stone and Gunpowder back: the lid check had let the
+other features follow complexion (section 3's intro has the rule and the moves). The orchestrator stopped the Modern
+batch for it (20:44, after three cards) and set the order: Stone and Gunpowder first, as they gate the release, then
+Medieval with the Alchemist's crown knot, the Iron Mantlet, then all of Modern. The plan deck boards went to the
+orchestrator before the render (`S/faces/boards/deck_<age>_j8plan.png` against `deck_<age>_j8before.png`), and the
+zoom and deck boards now centre every card on its own head (a 3D probe of the idle pose; the damage bundle's head
+point is a rider's mount's). One batch renders the movers (`S/faces/tools/j8_batch.sh`); each age is committed once
+checked, its heavy checks run on an export of the commit (`S/faces/tools/testtree.sh`), as the batch keeps installing
+the next age into the worktree.
+
+**Stone** (21:05-21:43): the Drum Shaman, the Pelt Rager, the Beast Caller and the Mammoth Matriarch with its Frost
+skin, every sheet passing on the first pass.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| drum_shaman | 1.0 | 0.22 | 19.9 | 0.05 | 1.002 | - | ok |
+| pelt_rager | 1.0008 | 1.47 | 18.2 | 0.1 | 1.003 | - | ok |
+| beast_caller | 1.0 | 1.75 | 18.8 | 0.0 | 1.003 | - | ok |
+| mammoth_matriarch | 1.0 | 0.62 | 19.7 | 0.26 | 1.0 | - | ok |
+| mammoth_matriarch@frost_matriarch | 1.0 | 0.53 | 19.7 | 0.26 | 1.0 | ok (IoU min 1.0) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/j8_stone_parity.txt`): every sheet OK; torso box drift 0.00 lu,
+  head point drift max 3.2 lu (the kit's heads, as before). `check_timing.mjs 2ae287d`: timing unchanged;
+  `gen_unit_manifest.mjs --check`: up to date; the heavy checks on the commit's export below.
+- Evidence: `S/faces/boards/deck_stone_j8after.png` against `deck_stone_j8before.png`.
