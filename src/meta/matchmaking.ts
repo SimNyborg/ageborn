@@ -256,7 +256,8 @@ function ladderGeneral(s: SaveDoc, t: Content, g: GeneralDef, tier: number, aren
 function commander(s: SaveDoc, t: Content, rng: Sfc32State, tier: number, arena: ArenaDef, format: FormatId, seed: number, extra: Partial<SpecParts> = {}): OpponentSpec {
   const ages = formatAges(t, format);
   const personality = pick(rng, t.generals.commanderPersonalities);
-  const name = commanderName(rng, t.names);
+  // The Commander belongs to one of this war's ages (queue item 55, T-C8); the same four draws as before.
+  const name = commanderName(rng, t.names, ages);
   const roll = t.arenas.ladder.levelRollBp;
   const delta = [-1, 0, 1][pickWeighted(rng, [roll.minus, roll.zero, roll.plus])] ?? 0;
   const level = clampLevel(t, arena.botLevel + delta);

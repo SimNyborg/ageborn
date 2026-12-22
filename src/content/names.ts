@@ -2,9 +2,12 @@
  * Name tables (DESIGN A6.1 auto profile names, A7.4 procedural AI Commanders, A7.1 the simulated online
  * players of the Ladder).
  *
- * AI Commander names always carry the prefix "AI · " (A7.1, A7.4), for example "AI · Brakka Stonejaw".
- * Names are proper nouns built from syllables and are not translated; the prefix stays the same in
- * every language because the AI label must never be lost.
+ * AI Commander names always carry the prefix "AI · " (A7.1, A7.4), for example "AI · Hester Powdermonkey".
+ * A Commander belongs to one of the war's ages: a given name of that time and a job of that age's world,
+ * by the same method as the cards (queue item 55, T-C8: the old syllable tables made generator names such
+ * as "Velwyn Stormfang"). Names are proper nouns and are not translated; the prefix stays the same in
+ * every language because the AI label must never be lost. Names already stored in saves and replays are
+ * plain strings, so they load and show as they were.
  *
  * The online tables build gamer tags for the players the Ladder's simulated matchmaking finds (owner
  * decision 2026-10-07): "SwiftOtter", "Kenji_77", "sleepy_yak", "SirPancake". Our own family-friendly
@@ -12,7 +15,9 @@
  * no brand, no General's name, no AI or staff words, and no number that is a rude or hateful code
  * (`src/meta/test/onlinePlayer.test.ts` checks every list and thousands of generated tags).
  */
-import { randInt, type Sfc32State } from '@/core/rng';
+import type { AgeId } from '@/contracts/ids';
+import { randInt, sfc32Next, type Sfc32State } from '@/core/rng';
+import { AGE_ORDER } from './ages';
 import type { NameTables, OnlineNameTables } from './types';
 
 const ONLINE: OnlineNameTables = {
@@ -66,13 +71,42 @@ const ONLINE: OnlineNameTables = {
 
 export const names: NameTables = {
   aiPrefix: 'AI · ',
-  commanderFirst: {
-    start: ['Brak', 'Grun', 'Tor', 'Vel', 'Mar', 'Kel', 'Dra', 'Zor', 'Hal', 'Rok', 'Sil', 'Fen', 'Ul', 'Bor', 'Nar', 'Tess', 'Kir', 'Osk', 'Yar', 'Gil'],
-    end: ['ka', 'da', 'gar', 'ric', 'na', 'mir', 'ek', 'ra', 'tha', 'dor', 'is', 'en', 'o', 'us', 'wyn'],
-  },
-  commanderLast: {
-    start: ['Stone', 'Iron', 'Ash', 'Frost', 'Brass', 'Storm', 'Ember', 'Oak', 'Flint', 'Steel', 'Thunder', 'Copper', 'Bone', 'Mud', 'Gear'],
-    end: ['jaw', 'fist', 'beard', 'horn', 'hammer', 'shield', 'fang', 'hide', 'heart', 'brow', 'crest', 'song', 'wall', 'tooth', 'spark'],
+  // A given name of the age's time and a job of its world (T-C8). No General's name, no famous single name
+  // (no Pebbles beside a Flintknapper, no Percy on the railway), nothing a real person is likely to carry
+  // as a full name: the surnames are jobs, not family names. At most 21 letters with the space.
+  commanders: {
+    stone: {
+      given: ['Burr', 'Clod', 'Grub', 'Nettle', 'Cobble', 'Tuft', 'Bramble', 'Sedge', 'Twig', 'Gravel'],
+      surnames: ['Flintknapper', 'Bonecarver', 'Berrypicker', 'Cavepainter', 'Hidescraper', 'Tarwader', 'Rocklobber', 'Firekeeper', 'Snailherder', 'Mammothwasher'],
+    },
+    bronze: {
+      given: ['Damon', 'Thea', 'Lykos', 'Kassia', 'Melia', 'Phila', 'Doros', 'Agathe', 'Ianthe', 'Xanthe'],
+      surnames: ['Olivepresser', 'Oarpuller', 'Figpicker', 'Potpainter', 'Goatherd', 'Laurelweaver', 'Shieldpainter', 'Tinhauler', 'Amphoramaker', 'Grapetreader'],
+    },
+    medieval: {
+      given: ['Hob', 'Wat', 'Agnes', 'Maud', 'Osbert', 'Alys', 'Piers', 'Mabel', 'Edric', 'Hawise'],
+      surnames: ['Moatdigger', 'Bellringer', 'Crowscarer', 'Ratcatcher', 'Wallpatcher', 'Pikewright', 'Thatchmender', 'Ploughwright', 'Woolcarder', 'Alebrewer'],
+    },
+    gunpowder: {
+      given: ['Hester', 'Silas', 'Prudence', 'Jasper', 'Tobias', 'Ezra', 'Lettice', 'Gideon', 'Mercy', 'Abigail'],
+      surnames: ['Powdermonkey', 'Fusecutter', 'Shotcaster', 'Barrelroller', 'Wigpowderer', 'Gunswabber', 'Mastclimber', 'Ropemaker', 'Flagwaver', 'Matchlighter'],
+    },
+    industrial: {
+      given: ['Edna', 'Wilfred', 'Florrie', 'Horace', 'Ethel', 'Cyril', 'Elsie', 'Stanley', 'Herbert', 'Violet'],
+      surnames: ['Coalheaver', 'Rivetwright', 'Chimneysweep', 'Cogsmith', 'Railspiker', 'Boilerstoker', 'Gasfitter', 'Mudlark', 'Steamfitter', 'Bobbinwinder'],
+    },
+    modern: {
+      given: ['Doris', 'Reg', 'Mavis', 'Norman', 'Betty', 'Arthur', 'Joyce', 'Ron', 'Peggy', 'Len'],
+      surnames: ['Spudpeeler', 'Sandbagger', 'Codebreaker', 'Morsetapper', 'Mapfolder', 'Chutepacker', 'Brassbuffer', 'Jeepmender', 'Trenchdigger', 'Teabrewer'],
+    },
+    future: {
+      given: ['Arlo', 'Wren', 'Juno', 'Rowan', 'Indie', 'Bodhi', 'Milo', 'Ivy', 'Otis', 'Kit'],
+      surnames: ['Dronewrangler', 'Packetsniffer', 'Pixelpusher', 'Bugfixer', 'Domewasher', 'Railgreaser', 'Cableminder', 'Fanduster', 'Lagchaser', 'Holopolisher'],
+    },
+    cosmic: {
+      given: ['Gus', 'Sally', 'Hank', 'Chet', 'Earl', 'Lou', 'Vern', 'Fay', 'Dottie', 'Joanie'],
+      surnames: ['Moonduster', 'Craterfiller', 'Fuelpumper', 'Hatchsealer', 'Capsulepacker', 'Helmetbuffer', 'Antennabender', 'Gantrypainter', 'Finpolisher', 'Dishpointer'],
+    },
   },
   // A6.1: "Chief-4821"
   player: { prefixes: ['Chief', 'Warlord', 'Captain', 'Marshal', 'Elder', 'Scout'], digits: 4 },
@@ -83,11 +117,21 @@ function draw(state: Sfc32State, items: readonly string[]): string {
   return items[randInt(state, items.length)] ?? '';
 }
 
-/** A procedural AI Commander name with the AI prefix, drawn from `state` (advances it by 4 draws). */
-export function commanderName(state: Sfc32State, t: NameTables = names): string {
-  const first = draw(state, t.commanderFirst.start) + draw(state, t.commanderFirst.end);
-  const last = draw(state, t.commanderLast.start) + draw(state, t.commanderLast.end);
-  return `${t.aiPrefix}${first} ${last}`;
+/**
+ * A procedural AI Commander name with the AI prefix, drawn from `state`: one of the war's `ages` (every age
+ * when none are given), then a given name and a surname of that age. It advances `state` by 4 draws, as
+ * the syllable names did, so the rest of a seed's opponent (its level roll and favourite card) is drawn
+ * exactly as before and only the name is new.
+ */
+export function commanderName(state: Sfc32State, t: NameTables = names, ages: readonly AgeId[] = AGE_ORDER): string {
+  const pool = ages.length > 0 ? ages : AGE_ORDER;
+  const age = pool[randInt(state, pool.length)] ?? 'stone';
+  const table = t.commanders[age];
+  const given = draw(state, table.given);
+  const surname = draw(state, table.surnames);
+  // The fourth draw of the old four-part names, spent so the draws after the name stay where they were.
+  sfc32Next(state);
+  return `${t.aiPrefix}${given} ${surname}`;
 }
 
 /** An auto-generated profile name such as "Chief-4821" (A6.1), drawn from `state` (advances it by 2 draws). */

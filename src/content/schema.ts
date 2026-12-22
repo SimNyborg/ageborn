@@ -669,8 +669,13 @@ const GeneralsSchema = v.strictObject({
 
 const NamesSchema = v.strictObject({
   aiPrefix: v.pipe(v.string(), v.startsWith('AI')),
-  commanderFirst: v.strictObject({ start: v.array(v.string()), end: v.array(v.string()) }),
-  commanderLast: v.strictObject({ start: v.array(v.string()), end: v.array(v.string()) }),
+  // A7.4, queue item 55 (T-C8): whole names per age, one capitalised word each
+  commanders: perAge(
+    v.strictObject({
+      given: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
+      surnames: v.pipe(v.array(v.pipe(v.string(), v.regex(/^[A-Z][a-z]+$/))), v.minLength(8)),
+    }),
+  ),
   player: v.strictObject({ prefixes: v.array(v.string()), digits: pos }),
   // The simulated online players of the Ladder (owner decision 2026-10-07)
   online: v.strictObject({
