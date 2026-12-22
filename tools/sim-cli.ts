@@ -70,6 +70,8 @@ Commands:
                   --formats short,standard (mirror formats; Full War only at gates, A18.3.4)
                   --cards a,b --card-format w1.stone (the window card tests play in) --tier 5 --level 7 --seed 1 --bound 6 (CI half-width) --no-scenarios
                   --live-rows (with --signatures: each card's row also on the live content's rules, G1's reading)
+                  --variant <id> (with --signatures: every job but the live rows plays a content variant; G1's
+                  probes: revert.<card> plays today's card on the drop's content)
                   --deck 5|6|7 (troop slots the baseline fills; 5 = A2.14, 7 = every slot, A18.9)
   exploits        scripted exploit proxies vs the tier VII Balanced bot (A2.14); with --signatures n also the
                   drops' proxies (A18.17.14 G5: raider_rush, cover_ball, formation_ball, mono_momentum,
@@ -141,7 +143,7 @@ const COMMON_FLAGS = ['out', 'gate', 'workers'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
   forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
@@ -284,6 +286,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       const d = balanceDefaults(mode(a));
       const cards = list(a, 'cards');
       const matches = int(a, 'matches', d.pairsPerCard * 2);
+      const variant = variantFlag(a);
       const report = await runBalance({
         ...d,
         pairsPerCard: Math.max(1, Math.ceil(matches / 2)),
@@ -299,6 +302,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         scenarios: bool(a, 'scenarios', true),
         deck: Math.max(5, Math.min(7, int(a, 'deck', 5))),
         ...(liveRowsFlag(a) ? { liveRows: true } : {}),
+        ...(variant ? { variant } : {}),
         workers,
         onProgress: progressPrinter('balance'),
       }, patchedGameContent());
