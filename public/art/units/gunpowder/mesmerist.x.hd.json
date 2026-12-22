@@ -26,18 +26,18 @@
   },
   "mesmerist_attack_b_02_team": {
    "frame": {
-    "x": 444,
-    "y": 207,
-    "w": 74,
-    "h": 148
+    "x": 457,
+    "y": 2,
+    "w": 73,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 254,
-    "y": 306,
-    "w": 74,
-    "h": 148
+    "y": 309,
+    "w": 73,
+    "h": 145
    },
    "sourceSize": {
     "w": 566,
@@ -74,18 +74,18 @@
   },
   "mesmerist_attack_b_03_team": {
    "frame": {
-    "x": 272,
+    "x": 238,
     "y": 217,
-    "w": 82,
-    "h": 150
+    "w": 81,
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 303,
-    "w": 82,
-    "h": 150
+    "y": 305,
+    "w": 81,
+    "h": 148
    },
    "sourceSize": {
     "w": 566,
@@ -122,18 +122,18 @@
   },
   "mesmerist_attack_b_04_team": {
    "frame": {
-    "x": 358,
-    "y": 207,
-    "w": 82,
-    "h": 149
+    "x": 148,
+    "y": 219,
+    "w": 81,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 243,
-    "y": 303,
-    "w": 82,
-    "h": 149
+    "y": 305,
+    "w": 81,
+    "h": 147
    },
    "sourceSize": {
     "w": 566,
@@ -170,18 +170,18 @@
   },
   "mesmerist_attack_b_05_team": {
    "frame": {
-    "x": 522,
-    "y": 2,
-    "w": 83,
-    "h": 138
+    "x": 534,
+    "y": 142,
+    "w": 82,
+    "h": 135
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 257,
-    "y": 314,
-    "w": 83,
-    "h": 138
+    "y": 317,
+    "w": 82,
+    "h": 135
    },
    "sourceSize": {
     "w": 566,
@@ -194,17 +194,17 @@
   },
   "mesmerist_attack_b_06": {
    "frame": {
-    "x": 125,
+    "x": 2,
     "y": 219,
-    "w": 143,
+    "w": 142,
     "h": 186
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 263,
+    "x": 264,
     "y": 301,
-    "w": 143,
+    "w": 142,
     "h": 186
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "mesmerist_attack_b_06_team": {
    "frame": {
-    "x": 522,
-    "y": 285,
-    "w": 98,
+    "x": 473,
+    "y": 281,
+    "w": 97,
     "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 267,
+    "x": 268,
     "y": 330,
-    "w": 98,
+    "w": 97,
     "h": 128
    },
    "sourceSize": {
@@ -242,17 +242,17 @@
   },
   "mesmerist_attack_b_07": {
    "frame": {
-    "x": 2,
-    "y": 219,
-    "w": 119,
+    "x": 351,
+    "y": 207,
+    "w": 118,
     "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 266,
+    "x": 267,
     "y": 292,
-    "w": 119,
+    "w": 118,
     "h": 195
    },
    "sourceSize": {
@@ -266,18 +266,18 @@
   },
   "mesmerist_attack_b_07_team": {
    "frame": {
-    "x": 522,
-    "y": 144,
-    "w": 92,
-    "h": 137
+    "x": 534,
+    "y": 2,
+    "w": 91,
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 267,
-    "y": 321,
-    "w": 92,
-    "h": 137
+    "x": 268,
+    "y": 322,
+    "w": 91,
+    "h": 136
    },
    "sourceSize": {
     "w": 566,
@@ -324,14 +324,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 640,
-   "h": 416
+   "h": 412
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.mesmerist",
    "name": "Mesmerist",
    "heightLu": 74,
-   "widthLu": 32.5,
+   "widthLu": 33.3,
    "pxPerLu": 2.46,
    "feetPx": [
     296,

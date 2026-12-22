@@ -172,16 +172,16 @@
    "frame": {
     "x": 665,
     "y": 2,
-    "w": 100,
-    "h": 150
+    "w": 101,
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 238,
     "y": 318,
-    "w": 100,
-    "h": 150
+    "w": 101,
+    "h": 151
    },
    "sourceSize": {
     "w": 566,
@@ -220,16 +220,16 @@
    "frame": {
     "x": 559,
     "y": 162,
-    "w": 100,
-    "h": 143
+    "w": 101,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 257,
     "y": 331,
-    "w": 100,
-    "h": 143
+    "w": 101,
+    "h": 141
    },
    "sourceSize": {
     "w": 566,
@@ -267,8 +267,8 @@
   "bagpiper_attack_b_07_team": {
    "frame": {
     "x": 665,
-    "y": 156,
-    "w": 98,
+    "y": 157,
+    "w": 97,
     "h": 149
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 256,
     "y": 324,
-    "w": 98,
+    "w": 97,
     "h": 149
    },
    "sourceSize": {
@@ -331,7 +331,7 @@
    "visualId": "unit.bagpiper",
    "name": "Bagpiper",
    "heightLu": 72,
-   "widthLu": 50.0,
+   "widthLu": 50.4,
    "pxPerLu": 2.46,
    "feetPx": [
     296,

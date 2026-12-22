@@ -28,15 +28,15 @@
    "frame": {
     "x": 400,
     "y": 232,
-    "w": 105,
+    "w": 109,
     "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 201,
     "y": 213,
-    "w": 105,
+    "w": 109,
     "h": 160
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_05_team": {
    "frame": {
-    "x": 507,
+    "x": 513,
     "y": 2,
-    "w": 98,
+    "w": 97,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
+    "x": 208,
     "y": 193,
-    "w": 98,
+    "w": 97,
     "h": 178
    },
    "sourceSize": {
@@ -172,15 +172,15 @@
    "frame": {
     "x": 157,
     "y": 229,
-    "w": 98,
+    "w": 101,
     "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
+    "x": 213,
     "y": 207,
-    "w": 98,
+    "w": 101,
     "h": 167
    },
    "sourceSize": {
@@ -196,15 +196,15 @@
    "frame": {
     "x": 403,
     "y": 2,
-    "w": 100,
+    "w": 102,
     "h": 226
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 210,
+    "x": 208,
     "y": 172,
-    "w": 100,
+    "w": 102,
     "h": 226
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_07_team": {
    "frame": {
-    "x": 509,
+    "x": 513,
     "y": 184,
-    "w": 88,
+    "w": 90,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
+    "x": 215,
     "y": 186,
-    "w": 88,
+    "w": 90,
     "h": 178
    },
    "sourceSize": {
@@ -285,7 +285,7 @@
    "visualId": "unit.grenadier@fireworks_grenadier",
    "name": "Grenadier",
    "heightLu": 76,
-   "widthLu": 41.5,
+   "widthLu": 42.3,
    "pxPerLu": 2.46,
    "feetPx": [
     242,
