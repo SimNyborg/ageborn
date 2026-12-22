@@ -495,6 +495,8 @@ FORWARD_BASE = make("forward_base", "Forward Base", AGE, "camp", _forward_base, 
 
 # ================================================================================ Minefield (trap)
 MINES = [(-12.0, -6.0), (2.0, 4.0), (14.0, -4.0), (-2.0, -12.0)]
+MF_ARMED = [(-12.5, -2.0), (1.5, 4.0), (14.5, -2.5)]     # (job 4) the armed mines, three, larger and tilted
+MF_TILT = 28.0
 
 
 def _mine(g, x, y, z):
@@ -530,23 +532,22 @@ def _minefield(f):
     f.add(g, GUNMETAL_DK, "trap", 0, 0, finish="metal", outline=0.35)
     f.add(gp, MINE_PLATE, "trap", 0, 0, outline=0.12, finish="metal")
     f.add(Geo().blob((-6.0, 1.8, 3.4), (5.6, 0.4, 1.4), p=4.0), None, "trap", 0, 0, team=True, outline=0.25)
-    # armed: dug-in discs with little prongs, dirt rings
+    # armed: dug-in discs with little prongs, dirt rings. (Job 4, the 1x read: three mines a third larger in place of
+    # four, each dug in tilted 28 degrees toward the lane's near side, so the pale pressure plates face the camera as
+    # round discs 7 lu across on the dark asphalt, where flat they read as thin pale lines at 1x)
     g = Geo()
-    for (x, y) in MINES:
-        g.blob((x, y, 0.7), (5.2, 4.4, 0.8), p=2.4)
+    for (x, y) in MF_ARMED:
+        g.blob((x, y, 0.7), (7.0, 5.8, 0.8), p=2.4)
     f.add(g, MF_RING, "trap", 1, 1, outline=0)
-    g = Geo()
-    for (x, y) in MINES:
-        _mine(g, x, y, -0.6)
+    g, gp, gc = Geo(), Geo(), Geo()
+    for (x, y) in MF_ARMED:
+        g.lathe([(0, 0), (4.9, 0), (5.1, 1.1), (4.0, 2.2), (0, 2.4)], (x, y, -0.2), (x, y, 2.2), segs=20, rot=(MF_TILT, 0, 0))
+        gp.lathe([(0, 0), (3.5, 0), (3.5, 0.6), (2.2, 1.1), (0, 1.2)], (x, y - 0.9, 1.6), (x, y - 0.9, 2.8), segs=18,
+                 rot=(MF_TILT, 0, 0))
+        gc.capsule((x, y - 1.3, 2.4), (x, y - 1.9, 3.6), 0.5)
     f.add(g, GUNMETAL_DK, "trap", 1, 1, finish="metal", outline=0.35)
-    g = Geo()
-    for (x, y) in MINES:
-        g.lathe([(0, 0), (2.6, 0), (2.6, 0.45), (1.6, 0.8), (0, 0.9)], (x, y, 1.0), (x, y, 1.9), segs=16)
-    f.add(g, MINE_PLATE, "trap", 1, 1, outline=0.12, finish="metal")                    # the pressure plates (job 2)
-    g = Geo()
-    for (x, y) in MINES:
-        g.capsule((x, y, 1.0), (x, y, 2.4), 0.4)
-    f.add(g, CREAM, "trap", 1, 1, outline=0.12)
+    f.add(gp, MINE_PLATE, "trap", 1, 1, outline=0.12, finish="metal")                   # the pressure plates (job 2)
+    f.add(gc, CREAM, "trap", 1, 1, outline=0.12)
     # sprung: a fireball and flung earth; spent: a scorched crater
     f.add(Geo().blob((0, 0, 0.5), (16, 10, 0.7), p=2.4), SCORCH, "trap", 2, 3, outline=0)
     f.add(Geo().blob((0, -2, 6.0), (8.0, 6.0, 6.0), p=2.0), None, "trap", 2, 2, glow=FIRE, outline=0.4)
@@ -565,11 +566,13 @@ def _minefield(f):
     for (x, y) in ((-22.0, 10.0), (20.0, 10.0)):
         g.capsule((x, y, 0), (x, y, 12.0), 0.6)
     f.add(g, TIMBER_DK, "trap", 0, 3, outline=0.15)
-    g = Geo().blob((-1.0, 10.0, 9.2), (21.0, 0.3, 1.35), p=4.0)          # (world wave C: a little wider: v4's line)
+    g = Geo().blob((-1.0, 10.0, 9.4), (21.0, 0.3, 1.55), p=4.0)          # (world wave C: a little wider: v4's line;
+    #                                                                       job 4: 0.4 lu taller, upward, for the mines)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.12)
     f.add(Geo().blob((-22.0, 9.0, 13.6), (3.9, 0.5, 3.0), p=4.0), None, "trap", 0, 3, team=True, outline=0.4)
     look.team_part(f.rig, f.group("trap", 0, 3), Geo().blob((-22.0, 8.4, 11.3), (3.5, 0.2, 0.55), p=4.0), outline=0)
-    _chevron(f, -22.0, 8.3, 12.6, 0.7, fam="trap", lo=0, hi=3)
+    _chevron(f, -22.0, 8.3, 12.6, 0.6, fam="trap", lo=0, hi=3)   # (job 4: a little smaller, so more of the plate's team
+    #                                                              shows beside the larger mines)
 
 
 MINEFIELD = make("minefield", "Minefield", AGE, "trap", _minefield, canvas=(200, 120), feet=(100, 92), height=24,
@@ -718,11 +721,12 @@ def _wire_snare(f):
     f.add(KC.weeds_geo([(-8.0, -8.4, 0.4, 0.75), (12.6, -7.6, 0.4, 0.75)], seed=111), KC.GRASS, "trap", 0, 3,
           outline=0.4)                                                                 # (second pass) weeds
     # two screw pickets either side of the lane (every frame but spent, when one is bent flat)
-    g = Geo()
-    for y in (-13.0, 13.0):
-        g.capsule((6.0, y, 0), (6.0, y, 11.0), 0.45)
-        g.lathe([(1.0, -0.3), (1.2, 0), (1.0, 0.3)], (6.0, y, 10.4), (6.0, y, 11.2), segs=10)
-    f.add(g, GUNMETAL, "trap", 0, 2, finish="metal", outline=0.12)
+    for lo, r, h, ring in ((0, 0.45, 11.0, 1.0), (1, 0.5, 12.0, 1.1), (2, 0.45, 11.0, 1.0)):
+        g = Geo()                       # (job 4: armed, the pickets 0.7 lu thick and 12.5 lu tall, dark posts at 1x)
+        for y in (-13.0, 13.0):
+            g.capsule((6.0, y, 0), (6.0, y, h), r)
+            g.lathe([(ring, -0.3), (ring + 0.2, 0), (ring, 0.3)], (6.0, y, h - 0.6), (6.0, y, h + 0.2), segs=10)
+        f.add(g, GUNMETAL, "trap", lo, lo, finish="metal", outline=0.2 if lo == 1 else 0.12)
     g = Geo().capsule((6.0, -13.0, 0), (6.0, -13.0, 11.0), 0.6).capsule((6.0, 13.0, 0.8), (14.0, 16.0, 1.2), 0.6)
     f.add(g, GUNMETAL_DK, "trap", 3, 3, finish="metal", outline=0.3)
     # unarmed: a compact coil lying beside the pickets
@@ -730,8 +734,10 @@ def _wire_snare(f):
     # steel, the loops 0.26 lu)
     _coil(f, -4.0, 2.0, 8.0, 3.6, 3.4, 4, 0, 0, fam="trap", ax="x", wire_r=0.26, fill=COIL)
     # armed: the coil drawn taut across the lane between the pickets (springy loops), a trip strand
-    _coil(f, -13.0, 13.0, 6.0, 5.0, 4.4, 9, 1, 1, fam="trap", ax="y", wire_r=0.26, fill=COIL)
-    _wire(f, [(6.0, -13.0, 9.4), (6.0, 0.0, 8.6), (6.0, 13.0, 9.4)], 1, 1, fam="trap", r=0.25, fill=COIL)
+    # (job 4, the 1x read: six loops 11 lu across in wire 0.8 lu thick in place of nine thin ones: a pale coil that
+    # holds at 1x between the taller pickets)
+    _coil(f, -12.0, 12.0, 6.0, 5.8, 5.4, 6, 1, 1, fam="trap", ax="y", wire_r=0.4, fill=COIL)
+    _wire(f, [(6.0, -13.0, 11.0), (6.0, 0.0, 10.2), (6.0, 13.0, 11.0)], 1, 1, fam="trap", r=0.4, fill=COIL)
     # sprung: the coil snapped tight round the victim's spot, loose ends flying
     _coil(f, -6.0, 6.0, 6.0, 4.4, 5.6, 6, 2, 2, fam="trap", ax="y", wire_r=0.26, fill=COIL)
     _wire(f, [(6.0, -13.0, 9.4), (2.0, -9.0, 12.0), (-3.0, -11.0, 15.0)], 2, 2, fam="trap", r=0.25, fill=COIL)
@@ -757,10 +763,11 @@ def _wire_snare(f):
     look.team_part(f.rig, f.group("trap", 0, 3), _sandbag(Geo(), -16.0, 4.0, 2.4, ln=9.8, ang=20, w=3.5, h=2.35),
                    outline=0)
     # team marker rags tied to the pickets
-    g = Geo()
-    for y in (-13.0, 13.0):
-        g.blob((7.4, y, 8.6), (1.6, 0.5, 2.4), p=2.2, rot=(0, -20, 0))
-    f.add(g, None, "trap", 0, 2, team=True, outline=0.2)
+    for lo, hi, x, w in ((0, 0, 7.4, 1.6), (1, 1, 6.1, 1.9), (2, 2, 7.4, 1.6)):
+        g = Geo()                       # (job 4: taller, for the thicker coil; armed, wider toward the coil and no
+        for y in (-13.0, 13.0):         # further out: with the larger loops the rags' far sides show, and a team frame
+            g.blob((x, y, 9.0), (w, 0.5, 3.0), p=2.2, rot=(0, -20, 0))   # wider to the right grew the packed sheet)
+        f.add(g, None, "trap", lo, hi, team=True, outline=0.2)
     _chevron(f, -26.4, 9.3, 12.4, 0.55, fam="trap", lo=0, hi=3)
 
 

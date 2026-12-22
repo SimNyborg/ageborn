@@ -629,6 +629,7 @@ LW.opt_in(LEVY_CAMP, LC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)     # (team-
 
 # ==================================================================================== Wolf Pits (trap)
 POINT = "#E8DEC6"             # (job 2, S1-b) the stakes' bleached points, the trap's sign
+WP_POINTS = ((-13.0, -2.0, -2.2), (-6.5, 3.0, -1.0), (0.0, -3.0, 0.0), (6.5, 3.0, 1.0), (13.0, -2.0, 2.2))   # (job 4)
 HURDLE_DK = "#55473A"
 HURDLE_WITHY = "#806C56"
 
@@ -666,14 +667,11 @@ def _wolf_pits(f):
         w.capsule((-17.0, y, 3.9), (17.0, y + 0.6, 3.9), 0.75)
     f.add(g, HURDLE_DK, "trap", 1, 1, outline=0.3)
     f.add(w, HURDLE_WITHY, "trap", 1, 1, outline=0.3)
+    # (job 4, the 1x read: five big points in place of seven small ones and the straw tufts: a fan of pale spikes,
+    # 5.6 lu thick and 10.6 lu tall, through the dark hurdle, light on dark at 1x; the straw cluttered it)
     g = Geo()
-    for k in range(4):
-        g.blob((-12 + k * 8.0, ((k * 37) % 11) - 5.0, 3.8), (2.6, 1.6, 0.6), p=2.0)
-    f.add(g, "#B2A27C", "trap", 1, 1, outline=0.2)
-    g = Geo()
-    for i, (x, y) in enumerate(stakes):
-        xx = x + 1.2 + (0.8 if i % 2 else 0.0)          # (each between two rods)
-        g.lathe([(1.6, 0), (1.2, 2.0), (0, 6.2)], (xx, y * 0.85, 2.9), (xx + 0.8, y * 0.85, 9.1), segs=10)
+    for x, y, lean in WP_POINTS:
+        g.lathe([(2.8, 0), (2.2, 3.4), (0, 10.6)], (x, y, 2.6), (x + lean, y, 13.2), segs=12)
     f.add(g, POINT, "trap", 1, 1, outline=0.4)
     g = Geo()   # sprung: the hurdle snapped in two, its halves flung up
     g.blob((-9, -3, 7.0), (9.0, 6.0, 0.9), p=3.4, rot=(0, -30, 0))
@@ -702,47 +700,51 @@ LW.opt_in(WOLF_PITS, WP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 # ================================================================================== Bear Snares (trap)
 STEEL_LT = "#B6BEC7"          # (job 2, S1-b) the armed jaws' lit steel, the trap's sign
+BS_JAW = "#43474D"            # (job 4) the armed jaws' dark iron, so their pale teeth read on it
 
 
-def _jaw(x, y, open_):
-    """An iron jaw snare: a ring of teeth, open flat (two half rings) or snapped shut (upright)."""
-    g = Geo()
-    if open_:
-        g.lathe([(4.6, -0.5), (5.2, 0), (4.6, 0.5)], (x, y, 1.4), (x, y, 1.5), segs=18)
-        for k in range(8):
-            a = k * math.pi / 4
-            g.lathe([(0.6, 0), (0, 1.8)], (x + math.cos(a) * 4.6, y + math.sin(a) * 4.6, 1.4),
-                    (x + math.cos(a) * 3.4, y + math.sin(a) * 3.4, 2.6), segs=5)
-    else:
-        for side in (-1, 1):
-            g.capsule((x - 4.4, y + side * 0.8, 1.2), (x, y + side * 0.8, 7.0), 0.8)
-            g.capsule((x, y + side * 0.8, 7.0), (x + 4.4, y + side * 0.8, 1.2), 0.8)
-        for k in range(5):
-            xx = x - 3.0 + k * 1.5
-            g.lathe([(0.5, 0), (0, 1.6)], (xx, y, 5.4 - abs(xx - x) * 0.8), (xx, y, 3.8 - abs(xx - x) * 0.8), segs=5)
-    return g
+def _jaw_set(x, y, r, lift, teeth=5, tooth=3.2):
+    """(job 4) A big iron jaw snare, its two half-rings hinged along y and raised `lift` degrees (0: open flat, 90:
+    snapped shut), with `teeth` wide teeth per jaw standing off each jaw's inner face; returns (jaws, teeth) Geos."""
+    jaws, tg = Geo(), Geo()
+    lf = math.radians(lift)
+    z0 = 1.2
+    for side in (-1, 1):
+        def at(phi, rr=r):
+            dx = rr * math.cos(phi)
+            return (x + dx * math.cos(lf), y + rr * math.sin(phi), z0 + abs(dx) * math.sin(lf))
+        phis = [math.radians(90 + 180 * k / 12) if side < 0 else math.radians(-90 + 180 * k / 12) for k in range(13)]
+        for a, b in zip(phis, phis[1:]):
+            jaws.capsule(at(a), at(b), 0.75)
+        n = (math.sin(lf), 0.0, math.cos(lf)) if side < 0 else (-math.sin(lf), 0.0, math.cos(lf))   # (inner face)
+        for k in range(teeth):
+            phi = phis[1 + k * (len(phis) - 3) // max(1, teeth - 1)]
+            q = at(phi)
+            tip = (q[0] + n[0] * tooth, q[1] + n[1] * tooth, q[2] + n[2] * tooth)
+            tg.lathe([(1.05, 0), (0, tooth)], q, tip, segs=6)
+    jaws.lathe([(0, 0), (2.2, 0), (2.2, 0.5), (0, 0.6)], (x, y, z0 - 0.3), (x, y, z0 + 0.3), segs=14)   # the pan
+    return jaws, tg
 
 
 def _bear_snares(f):
     f.add(Geo().blob((0, 0, 0.3), (22, 13, 0.8), p=2.4), EARTH, "trap", 0, 3, outline=0)
-    spots = ((-11.0, -4.0), (1.0, 5.0), (12.0, -3.0))
+    # (job 4, the 1x read: two big snares in place of three small ones; armed, their jaws stand raised with big pale
+    # teeth, two toothed V's of dark iron, where three flat rings of small teeth read as a smudge at 1x; the leaves
+    # lie round them, not over them)
+    spots = ((-8.0, -2.0), (9.4, 3.0))
     for i, (x, y) in enumerate(spots):
-        f.add(_jaw(x, y, True), IRON_LT, "trap", 0, 0, finish="metal", outline=0.4)       # unarmed: open, showing
-        f.add(_jaw(x, y, False), IRON_LT, "trap", 2, 2, finish="metal", outline=0.4)      # sprung: snapped up
-        f.add(_jaw(x, y, i != 1), IRON, "trap", 3, 3, finish="metal", outline=0.4)       # spent: some shut, rusty
-    # armed: leaves and twigs hide the jaws' plates (job 2, S1-b: the open jaws' toothed rings show through in a lit
-    # steel, the trap's one bold sign at game scale: three pale rings of teeth, 10 lu across, light on the dark leaves
-    # and earth; the leaves lie round them and over their back halves)
-    for x, y in spots:
-        f.add(_jaw(x, y, True), STEEL_LT, "trap", 1, 1, finish="metal", outline=0.4)
+        for lo, lift, jaw, teeth in ((0, 0.0, IRON_LT, STEEL_LT), (1, 50.0, BS_JAW, STEEL_LT), (2, 88.0, IRON_LT, STEEL_LT),
+                                     (3, 88.0 if i == 0 else 0.0, IRON, IRON_LT)):
+            j, t = _jaw_set(x, y, 6.6, lift, tooth=3.8)
+            f.add(j, jaw, "trap", lo, lo, finish="metal", outline=0.4)
+            f.add(t, teeth, "trap", lo, lo, finish="metal", outline=0.35)
     g = Geo()
-    for lx, ly in ((-14.0, 2.6), (-8.4, 3.2), (-3.0, 9.4), (3.6, 10.6), (9.4, 3.8), (14.8, 2.8), (-17.2, -2.4),
-                   (17.4, -0.6), (-4.4, -9.0), (5.0, -2.6)):   # (the outer two inside the shipped frame's width)
-        g.blob((lx, ly, 2.0), (3.0, 2.4, 1.0), p=2.0)
+    for lx, ly in ((-1.0, -8.0), (0.6, 9.0), (17.8, -4.0), (-16.0, -7.0)):
+        g.blob((lx, ly, 1.6), (3.0, 2.4, 0.9), p=2.0)
     f.add(g, LEAF, "trap", 1, 1)
     g = Geo()
-    for lx, ly in ((-11.2, 5.6), (0.0, 12.0), (12.6, 6.0), (6.4, -9.6), (-16.6, -7.0)):
-        g.blob((lx, ly, 2.6), (2.4, 1.8, 0.8), p=2.0)
+    for lx, ly in ((-19.0, -1.4), (18.4, 6.4)):
+        g.blob((lx, ly, 2.0), (2.4, 1.8, 0.8), p=2.0)
     f.add(g, LEAF_DK, "trap", 1, 1, outline=0.3)
     # chains to a stake with a team rag (every frame). (World wave B: the whole marker 1 lu toward the snares, MX: the
     # detail standard's team highlight over the rag's tip widened the trap frames by 3 px, and the HD sheet's packing
@@ -753,9 +755,10 @@ def _bear_snares(f):
         g.capsule((x, y, 1.0), (-19.0 + MX, 8.0, 3.0), 0.5)
     f.add(g, IRON, "trap", 0, 3, finish="metal", outline=0.3)
     f.add(Geo().capsule((-19.0 + MX, 8.0, 0), (-20.0 + MX, 8.0, 16.0), 1.0), OAK, "trap", 0, 3)
-    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-20.0 + MX, 10.4)], 8.0, 1.0)
-    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)     # (its foot 1.2 lu deeper: the marker's move cost 0.7 points)
-    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-23.6 + MX, 10.1)], 7.4, 0.3)
+    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 8.0), (-20.0 + MX, 8.6)], 8.0, 1.0)
+    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)     # (its foot 1.2 lu deeper: the marker's move cost 0.7 points;
+    #                                                          job 4: 1.8 lu deeper again, for the raised jaws)
+    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 8.0), (-23.6 + MX, 8.3)], 7.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
     g = Geo().blob((-17.0 + MX, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2)
     f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
@@ -769,7 +772,7 @@ BEAR_SNARES = make("bear_snares", "Bear Snares", AGE, "trap", _bear_snares, canv
 # World wave B (the detail standard): the rag in two tones, an iron ring on the stake; the jaws and leaves keep their
 # shapes and take the lifts
 BS_KINDS = {EARTH: "leather", IRON: "iron", IRON_LT: "iron", LEAF: "fur", LEAF_DK: "fur", OAK: "wood",
-            "team": "cloth", STEEL_LT: "iron"}
+            "team": "cloth", STEEL_LT: "iron", BS_JAW: "iron"}
 LW.opt_in(BEAR_SNARES, BS_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
