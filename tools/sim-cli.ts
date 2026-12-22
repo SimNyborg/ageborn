@@ -22,6 +22,7 @@
  *   npx tsx tools/sim-cli.ts sigrows   --signatures n [--mode smoke|full] [--tiers 2,3,4] [--regions stone,bronze]
  *   npx tsx tools/sim-cli.ts bench     --signatures n [--runs 3] [--rounds 3] [--in-process]
  *   npx tsx tools/sim-cli.ts duels     --signatures n [--pairs a:b,c:d]
+ *   npx tsx tools/sim-cli.ts ablation  --signatures n [--proxy cover_ball] [--format short] [--matches 100]
  *
  * Every command writes `reports/<tool>.json` and `.md` (`--out <dir>` to change) and exits non-zero when
  * a DESIGN target fails, unless `--no-gate`. `smoke` is the CI size; `full` is the A2.14 size.
@@ -52,6 +53,7 @@ import { defaultWorkers, progressPrinter } from './lib/runner';
 import { createProxy, isProxyId, STRATEGIES, type ProxyId } from './proxies';
 import { exitCode, fmtClock, printChecks, REPORTS_DIR, writeReport, type Report } from './report';
 import { replaySections, runReplayVerify } from './replayVerify';
+import { ablationDefaults, ablationSections, runAblation } from './signatures/ablation';
 import { benchSections, runBench } from './signatures/bench';
 import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
@@ -122,6 +124,10 @@ Commands:
   duels           fresh equal-gold duels on the drop's sim (the matrix harness, both ways): by default the Legion's
                   item 45 rows and each drop age's triangle (G8: Heavy beats Infantry >= 65)
                   --signatures n (required) --pairs a:b,c:d (a's score against b; any band reported 0-100)
+  ablation        G5's ablation: a proxy against tier VII on paired seeds, on the drop's content, the live content's
+                  rules, each drop-changed card of either plan reverted, the links off and the AI's drop-1 rules off;
+                  each entry's share of the drop's gain
+                  --signatures n (required) --proxy cover_ball --format short --matches N (per entry, 100)
 
 Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a target fails),
 --workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
@@ -149,6 +155,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
+  ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -462,6 +469,19 @@ export async function main(argv: readonly string[]): Promise<number> {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
       const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, content, patchedGameContent());
       return finish(report, benchSections(report), a);
+    }
+    case 'ablation': {
+      if (!isDropRun()) throw new Error('ablation needs --signatures n (a signature drop above the live one)');
+      const d = ablationDefaults();
+      const proxy = str(a, 'proxy', d.proxy);
+      if (!isProxyId(proxy)) throw new Error(`unknown proxy "${proxy}"`);
+      const format = formatList([str(a, 'format', d.format)], [d.format])[0] ?? d.format;
+      const report = await runAblation(
+        { ...d, proxy, format, matchesPerEntry: int(a, 'matches', d.matchesPerEntry), tier: int(a, 'tier', d.tier), level: int(a, 'level', d.level), seed: int(a, 'seed', d.seed), workers, onProgress: progressPrinter('ablation') },
+        patchedGameContent(),
+        content,
+      );
+      return finish(report, ablationSections(report), a);
     }
     case 'duels': {
       if (!isDropRun()) throw new Error('duels needs --signatures n (a signature drop above the live one)');
