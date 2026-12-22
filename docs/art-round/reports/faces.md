@@ -568,3 +568,10 @@ build; the faces (sculpts, noses, eyes and lids, brows, mouths) are the kit's.
   battles (`faces-stone.json`, seeds 51-53) and the Army screen before and after in `frames_ec/faces_sto_*` and
   `cards_ec/cards_stone_*`, paired in `evidence/`.
 
+### 5.2 Bronze
+
+In progress: the deck board went to the orchestrator before the render (`S/faces/boards/deck_bronze_plan.png`,
+`deck_bronze_before.png`; the S2-1 swaps: the Javelineer fair and the War Chariot warm, the Scorpion tan and the
+Discus Thrower rosy); the batch (15 cards and the Marble Hoplite and Sun Chariot skins, the Legion last) started
+2026-12-22 15:23. Before captures: `faces-bronze.json` (seeds 61-63; no Legion, which the live game does not spawn).
+
