@@ -1,0 +1,340 @@
+"""Card portrait stills (Q5, audit finding T-R1, 2026-12): a dedicated render of each card's first idle frame,
+framed head and shoulders on the card's own head, as RGBA WebP.
+
+Writes `public/art/portraits/<slug>.webp` (the base) and `<slug>_team.webp` (the grey team layer the game tints in
+the side's colour, `src/visuals/adapters/atlasPortrait.ts`), 320 x 320 px: twice the largest card art the game draws
+(CardTile "lg", 160 CSS px). The sprite sheets, clips and damage bundles are not touched.
+
+The frame, the same rule on every card:
+- the head is the card's person: a rider over its mount, a crew member over the machine, a beast's own head;
+- a head-kit head (`heads.head`) is drawn at 9 px/lu, its skull's top 12% under the frame's top edge and its skull
+  centre 45% from the left (room on the side the card faces); headwear may rise to 3% under the top edge and no
+  higher, a brim stops 2% inside the sides, and the chin stays above 80% (the shoulders show), the frame widening
+  (a smaller head) only as far as that needs;
+- any other head (a helmet with a visor, a beast, a machine's face) is framed the same way on its joint's box.
+The render is made at twice the size and filtered down; its outlines are drawn for this size (6 px outer, 3 px
+interior at 320 px), not the sheets' (about 3 lu and 1.2 lu, far too heavy this close).
+
+  <venv>/bin/python art/blender/render_portraits.py <slug | slug@skin | age | all> ... [--out DIR] [--install]
+      [--report JSON] [--quality 88]
+"""
+import argparse
+import json
+import math
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+
+SIZE = 320            # px: twice CardTile "lg" (160 CSS px)
+SS = 2                # rendered at SS x SIZE, then filtered down
+PX_PER_LU = 9.0       # a head-kit head's density
+TOP = 0.12            # the skull's top, as a share of the frame under its top edge
+HAT = 0.03            # the highest headwear may reach
+SIDE = 0.02           # a brim's margin at the sides
+CHIN = 0.80           # the chin no lower than this
+LEAD = 0.45           # the skull's centre, from the left
+MAX_ZOOM_OUT = 3.2    # the frame grows at most this much (a giant's head) before it is cut
+OUTER_PX = 6.0        # outer outline at SIZE
+HULL_PX = 3.0         # interior (hull) lines at SIZE
+DST = os.path.join(HERE, "..", "..", "public", "art", "portraits")
+
+# Joints tried for the head when the card has no head-kit head, people first: a rider over its mount, a crew member
+# over its machine (the damage bundle's order, `probe.HEAD_NAMES`, leads with the mount's head instead).
+HEADS = ("head", "c_head", "p_head", "crew_head", "cmdr", "pilot", "driver", "peek", "archer0", "g0", "nh",
+         "hhead", "bhead", "nbh", "eyes")
+# Cards whose portrait head is another joint than the order above gives (a pair's front man, a crew's gunner).
+OWN = {}
+
+# -- recording what the build makes (patched in before any unit module is imported) ----------------------------------
+KIT = []      # (joint, centre, radii) of each head-kit head of the rig being built
+HULLS = {}    # hull mesh name -> (source mesh, thickness in lu)
+
+
+def _patch():
+    from ageborn_art import heads as H
+    from ageborn_art import rig as R
+
+    frames = []
+    init = H.Frame.__init__
+
+    def frame_init(self, *a, **kw):
+        init(self, *a, **kw)
+        frames.append(self)
+
+    H.Frame.__init__ = frame_init
+    head = H.head
+
+    def rec_head(rig, s, **kw):
+        n = len(frames)
+        face = head(rig, s, **kw)
+        for f in frames[n:]:
+            KIT.append((kw.get("joint", "head"), tuple(f.c), tuple(f.r)))
+        return face
+
+    H.head = rec_head
+    hull = R.hull_mesh
+
+    def rec_hull(src, thickness, name):
+        me = hull(src, thickness, name)
+        HULLS[me.name] = (src, thickness)
+        return me
+
+    R.hull_mesh = rec_hull
+    return hull
+
+
+# -- geometry on screen (lu from the feet: x right, y up; the sprite camera's 16 degree elevation) --------------------
+def _screen(points):
+    from ageborn_art import config as C
+    e = math.radians(C.CAMERA_ELEVATION_DEG)
+    se, ce = math.sin(e), math.cos(e)
+    return [(p[0], p[1] * se + p[2] * ce) for p in points]
+
+
+def _box(pts):
+    if not pts:
+        return None
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return [min(xs), min(ys), max(xs), max(ys)]
+
+
+def _subtree(rig, joint):
+    out = []
+    for name in rig.joints:
+        j = name
+        while j is not None:
+            if j == joint:
+                out.append(name)
+                break
+            j = rig.parent_of[j]
+    return out
+
+
+def joint_box(rig, joint):
+    """The screen box of the visible parts on `joint` and the joints under it."""
+    js = set(_subtree(rig, joint))
+    pts = []
+    for p in rig.parts:
+        o = p["obj"]
+        if p["joint"] not in js or o.hide_render:
+            continue
+        M = o.matrix_world
+        pts += [tuple(M @ v.co) for v in o.data.vertices]
+    return _box(_screen(pts))
+
+
+def skull_box(rig, joint, c, r):
+    """The screen box of a head-kit skull (its frame's ellipsoid) as posed."""
+    from mathutils import Vector
+    J = rig.joints[joint].matrix_world
+    rest = rig.rest[joint]
+    pts = []
+    for i in range(12):
+        for k in range(1, 6):
+            a, b = 2 * math.pi * i / 12, math.pi * k / 6
+            d = (math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b))
+            pts.append(tuple(J @ (Vector(tuple(c[n] + r[n] * d[n] for n in range(3))) - rest)))
+    pts += [tuple(J @ (Vector((c[0], c[1], c[2] + s * r[2])) - rest)) for s in (-1, 1)]
+    return _box(_screen(pts))
+
+
+def pick_head(rig, slug):
+    """(joint, skull box, head box, kind) of the card's portrait head."""
+    base = slug.split("@")[0]
+    with_parts = {p["joint"] for p in rig.parts if not p["obj"].hide_render}
+    want = OWN.get(slug) or OWN.get(base)
+    kit = [k for k in KIT if k[0] in with_parts]       # a head hidden in the idle pose is not the portrait's
+    if want:
+        hit = [k for k in kit if k[0] == want]
+        if hit:
+            j, c, r = hit[0]
+            return j, skull_box(rig, j, c, r), joint_box(rig, j), "kit"
+        return want, joint_box(rig, want), joint_box(rig, want), "joint"
+    for name in HEADS:
+        hit = [k for k in kit if k[0] == name]
+        if hit:
+            j, c, r = hit[0]
+            return j, skull_box(rig, j, c, r), joint_box(rig, j), "kit"
+    if kit:
+        j, c, r = kit[0]
+        return j, skull_box(rig, j, c, r), joint_box(rig, j), "kit"
+    for name in HEADS:
+        if name in rig.joints and any(j in with_parts for j in _subtree(rig, name)):
+            b = joint_box(rig, name)
+            return name, b, b, "joint"
+    from ageborn_art import probe
+    spec = probe.resolve_body(rig, base)["head"]
+    j = spec[1][0] if spec[0] == "joints" else spec[1]
+    b = joint_box(rig, j)
+    return j, b, b, "probe"
+
+
+def frame_for(skull, box):
+    """(left, top, size) of the portrait frame in screen lu, by the rule in the module docstring."""
+    sx0, sy0, sx1, sy1 = skull
+    bx0, by0, bx1, by1 = box
+    F0 = SIZE / PX_PER_LU
+    F = F0
+    cx = (sx0 + sx1) / 2
+    while True:
+        top = max(sy1 + TOP * F, by1 + HAT * F)
+        pref = cx - LEAD * F
+        # a brim or a snout wider than the margins allow: slide the frame (at most 10% of its size), then widen it
+        lo, hi = bx1 - (1 - SIDE) * F, bx0 - SIDE * F
+        left = min(max(pref, lo), hi) if lo <= hi else pref
+        fits = sy0 >= top - CHIN * F and lo <= hi and abs(left - pref) <= 0.10 * F + 1e-9
+        if fits or F >= F0 * MAX_ZOOM_OUT:
+            return left, top, F
+        F *= 1.02
+
+
+# -- one card ---------------------------------------------------------------------------------------------------------
+def render_card(slug, out_dir, hull_fn, log=print):
+    import numpy as np
+
+    from ageborn_art import config as C
+    from ageborn_art import look, pipeline, render, retime, scene, sheet, skins
+    from ageborn_art.rig import Rig
+
+    t0 = time.time()
+    mod = skins.load(slug)
+    look.begin(mod)
+    C.FILTER_WIDTH = 1.0
+    C.OUTLINE_LU = 1.2
+    scene.reset()
+    KIT.clear()
+    HULLS.clear()
+    rig = Rig(mod.SLUG, yaw=getattr(mod, "YAW_DEG", C.CHARACTER_YAW_V3))
+    mod.build(rig)
+    look.after_build(rig)
+    clips = {c.name: c for c in retime.retime(mod, mod.clips())}
+    pose = render.clip_poses(rig, clips["idle"])[0]
+    rig.apply(pose)
+    render._update()
+    joint, skull, box, kind = pick_head(rig, slug)
+    left, top, F = frame_for(skull, box)
+    p = SIZE / F                          # px per lu at SIZE
+    # interior lines for this size: every hull rebuilt thinner (HULL_PX at SIZE for the default 1.2 lu hull)
+    k = HULL_PX / (1.2 * p)
+    for part in rig.parts:
+        h = part["hull"]
+        if h is None or h.data.name not in HULLS:
+            continue
+        src, t = HULLS[h.data.name]
+        old = h.data
+        new = hull_fn(src, t * k, old.name + ".p")
+        for m in old.materials:
+            new.materials.append(m)
+        h.data = new
+    C.set_render_scale(p * SS / C.PX_PER_LU_1X)
+    W = SIZE * SS
+    scene.camera(W, W, (-left * p * SS, top * p * SS))
+    tmp = os.path.join(out_dir, "_raw", slug)
+    os.makedirs(tmp, exist_ok=True)
+    raw = render.render_frame(rig, pose, os.path.join(tmp, "idle_00.png"), getattr(mod, "TEAM", True), None)
+    spec = pipeline.default_outline(mod)
+    if spec is not None and not hasattr(mod, "OUTER_OUTLINE"):
+        spec = C.UNIT_OUTLINE_V3
+    spec = look.outline_spec(spec)
+    if spec is not None:
+        w1 = spec[0]
+        inner = spec[3] if len(spec) > 3 else C.OUTER_OUTLINE_INNER_PX_1X
+        px = OUTER_PX * SS / C.RENDER_SCALE
+        spec = (px, spec[1], spec[2], inner * px / w1) + tuple(spec[4:])
+    C.OUTLINE_LU = 1.2 * k                # the 2D outline's colour seed sits just inside the thinner hull line
+    base, team = pipeline.finish_frame(*raw, spec)
+    C.OUTLINE_LU = 1.2
+    base = _down(base, SIZE)
+    team = _down(team, SIZE) if team is not None else np.zeros_like(base)
+    os.makedirs(out_dir, exist_ok=True)
+    nb = _webp(base, os.path.join(out_dir, f"{slug}.webp"))
+    nt = _webp(team, os.path.join(out_dir, f"{slug}_team.webp"), team=True)
+    a = base[..., 3] > 0.5
+    ta = team[..., 3] > 0.5
+    row = {"slug": slug, "head": joint, "kind": kind, "pxPerLu": round(p, 2), "frameLu": round(F, 1),
+           "bytes": nb, "teamBytes": nt, "fill": round(float(a.mean()), 3),
+           "teamShare": round(float((ta & a).sum()) / max(1, int(a.sum())), 3),
+           "seconds": round(time.time() - t0, 1)}
+    log(json.dumps(row))
+    return row
+
+
+def _down(arr, size):
+    """Premultiplied Lanczos down to size x size (straight alpha in and out)."""
+    import numpy as np
+    from PIL import Image
+    pm = arr.astype(np.float32).copy()
+    pm[..., :3] *= pm[..., 3:4]
+    ch = [np.asarray(Image.fromarray(pm[..., i]).resize((size, size), Image.LANCZOS)) for i in range(4)]
+    out = np.clip(np.stack(ch, -1), 0, 1)
+    al = out[..., 3:4]
+    out[..., :3] = np.where(al > 1e-4, out[..., :3] / np.maximum(al, 1e-4), 0)
+    return np.clip(out, 0, 1)
+
+
+QUALITY = {"base": 88, "team": 80}
+
+
+def _webp(arr, path, team=False):
+    import numpy as np
+    from PIL import Image
+    im = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+    im.save(path, "WEBP", quality=QUALITY["team" if team else "base"], method=6)
+    return os.path.getsize(path)
+
+
+def cards(names):
+    """Slugs and `slug@skin`s for the arguments (an age or `all` lists every unit of it and its skins)."""
+    import render_all as RA
+    from ageborn_art import skins
+    out = []
+    for n in names:
+        units = RA.ALL_UNITS if n == "all" else RA.AGE_OF.get(n)
+        if units is None:
+            out.append(n)
+            continue
+        for u in units:
+            out += [u] + [f"{u}@{k}" for k in skins.skin_ids(skins.load(u))]
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cards", nargs="+")
+    ap.add_argument("--out", default=None, help="write here instead of public/art/portraits (a trial)")
+    ap.add_argument("--report", default=None, help="append one JSON row per card to this file")
+    ap.add_argument("--quality", type=int, default=None)
+    ap.add_argument("--team-quality", type=int, default=None)
+    args = ap.parse_args()
+    if args.quality:
+        QUALITY["base"] = args.quality
+    if args.team_quality:
+        QUALITY["team"] = args.team_quality
+    hull_fn = _patch()
+    out = os.path.abspath(args.out or DST)
+    rows, failed = [], []
+    for slug in cards(args.cards):
+        try:
+            rows.append(render_card(slug, out, hull_fn))
+        except Exception as e:   # one card's failure must not stop the batch
+            import traceback
+            traceback.print_exc()
+            failed.append(slug)
+            print(f"FAILED {slug}: {e}", flush=True)
+        if args.report and rows:
+            with open(args.report, "a") as fh:
+                fh.write(json.dumps(rows[-1]) + "\n")
+    import shutil
+    shutil.rmtree(os.path.join(out, "_raw"), ignore_errors=True)
+    print(f"done: {len(rows)} portraits, {sum(r['bytes'] + r['teamBytes'] for r in rows) / 1024:.0f} KB"
+          + (f"; FAILED {failed}" if failed else ""), flush=True)
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
