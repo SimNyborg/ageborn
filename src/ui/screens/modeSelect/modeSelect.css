@@ -10,6 +10,8 @@
   gap: var(--ui-s3);
   height: 100%;
   min-height: 0;
+  /* room for the selected card's lift and ring */
+  padding-block: 4px 2px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior: contain;
@@ -27,8 +29,9 @@
   overflow: hidden;
   cursor: pointer;
   animation: ui-enter 360ms var(--ui-ease-out) both;
+  /* the lift uses `translate`, which the entrance's `transform` keyframes do not hold down */
   transition:
-    transform var(--ui-dur-small) var(--ui-ease-out),
+    translate var(--ui-dur-small) var(--ui-ease-back),
     box-shadow var(--ui-dur-small) var(--ui-ease-out);
 }
 .mode-card:nth-child(2) {
@@ -44,15 +47,28 @@
   animation-delay: 240ms;
 }
 /* The selected card (item 55, T-U5): the one gold on the screen, its ring and its primary; it rises a little. The
-   ring is an outline-like shadow inside the card's own ink border, so the row never shifts. */
+   ring is drawn over the card's edge inside its ink border (over the stage too), so the row never shifts. */
+.mode-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 3px var(--ui-gold);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-dur-small) var(--ui-ease-out);
+}
 .mode-card.is-selected {
   cursor: default;
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow:
     var(--ui-shadow-drop),
-    inset 0 0 0 3px var(--ui-gold),
-    inset 0 2px 0 5px rgba(255, 255, 255, 0.08),
-    0 10px 26px rgba(255, 197, 61, 0.14);
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    0 10px 26px rgba(255, 197, 61, 0.16);
+}
+.mode-card.is-selected::after {
+  opacity: 1;
 }
 .mode-card.is-locked {
   cursor: default;
@@ -133,7 +149,7 @@
 .mode-art__base {
   position: relative;
   flex: none;
-  width: min(46cqw, 62cqh);
+  width: min(54cqw, 88cqh);
   aspect-ratio: 1;
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.45));
 }
@@ -148,13 +164,13 @@
 }
 .mode-art--bases {
   justify-content: space-between;
-  inset: 6% 2% 13%;
+  inset: 4% -5% 11%;
 }
 /* a General's bust as a medal: the portrait's own plate in a round ink frame */
 .mode-art__medal {
   position: relative;
   flex: none;
-  width: min(60cqw, 66cqh);
+  width: min(60cqw, 82cqh);
   aspect-ratio: 1;
   border: 3px solid var(--ui-ink);
   border-radius: 50%;
@@ -172,32 +188,33 @@
 }
 .mode-art--general {
   align-items: center;
-  inset: 5% 6% 20%;
+  inset: 5% 6% 18%;
 }
 .mode-art--conquest {
   inset: 6% 4% 13%;
   justify-content: flex-end;
 }
 .mode-art--conquest .mode-art__base {
-  width: min(62cqw, 74cqh);
+  width: min(66cqw, 96cqh);
+  margin-right: -6%;
 }
 .mode-art--conquest .mode-art__medal {
   position: absolute;
   left: 4%;
-  bottom: 4%;
-  width: min(40cqw, 46cqh);
+  bottom: 2%;
+  width: min(42cqw, 58cqh);
 }
 .mode-art--skirmish {
   align-items: center;
   inset: 5% 4% 20%;
 }
 .mode-art--skirmish .mode-art__medal {
-  width: min(34cqw, 44cqh);
+  width: min(34cqw, 58cqh);
 }
 .mode-art--skirmish .mode-art__medal--1 {
   z-index: 1;
-  width: min(42cqw, 54cqh);
-  margin: 0 -7%;
+  width: min(42cqw, 72cqh);
+  margin: 0 -6%;
 }
 .mode-art--daily {
   flex-direction: column;
@@ -208,7 +225,7 @@
 .mode-art__pedestal {
   position: absolute;
   bottom: 0;
-  width: min(62cqw, 70cqh);
+  width: min(62cqw, 86cqh);
   height: auto;
 }
 .mode-art__prize {
@@ -220,8 +237,8 @@
   animation: ui-bob 3s ease-in-out infinite;
 }
 .mode-art__prize .ui-icon {
-  width: min(40cqw, 50cqh);
-  height: min(40cqw, 50cqh);
+  width: min(40cqw, 62cqh);
+  height: min(40cqw, 62cqh);
 }
 .mode-card.is-locked .mode-art {
   filter: grayscale(0.9) brightness(0.7);
@@ -431,8 +448,8 @@
     position: relative;
     inset: auto;
     flex: none;
-    width: 74px;
-    height: 46px;
+    width: 88px;
+    height: 48px;
     border: 2px solid var(--ui-ink);
     border-radius: 10px;
   }
@@ -446,6 +463,20 @@
     text-align: left;
     -webkit-text-stroke-width: 4px;
     text-shadow: 0 2px 0 var(--ui-ink);
+  }
+}
+/* A phone with the browser's bars showing (844 x 340, 800 x 360): a slimmer header leaves the pickers their room. */
+@container ui-root (max-height: 380px) {
+  .mode-card__head {
+    gap: 8px;
+    padding: 4px 8px;
+  }
+  .mode-stage {
+    width: 76px;
+    height: 40px;
+  }
+  .mode-card__title {
+    font-size: 18px;
   }
 }
 

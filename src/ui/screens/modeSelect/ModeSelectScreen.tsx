@@ -383,7 +383,8 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
   const nextConquest = conquest.entries.find((e) => e.open && !e.beaten) ?? conquest.entries[conquest.entries.length - 1];
   const pool = content.generals.order.filter((g) => !content.generals.list[g].scripted);
   const mirror = pool.find((g) => content.generals.list[g].mirror);
-  const skirmishFaces = [...new Set([pool[0], mirror ?? pool[1], pool[pool.length - 1]].filter((g): g is GeneralId => !!g))];
+  const others = pool.filter((g) => g !== mirror);
+  const skirmishFaces = [...new Set([others[0], mirror ?? others[1], others[others.length - 1]].filter((g): g is GeneralId => !!g))];
 
   const starter = useMatchStarter();
 
