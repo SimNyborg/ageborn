@@ -169,6 +169,17 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     its PID files by build name, so two scripts serving the same build stop each other's servers; the gallery's
     Result screens never draw the battle-behind variant, and its fixture saves never show the Medieval card names, so
     a flow capture has to cover them.
+- **Job 8** (brief `docs/art-round/review-8.md`: POLISH's jobs 4-6, FACES' roll-out, WORLD-D's jobs 3 and 4, the live
+  game under rounds 4-6, SIG-AI's jobs 2 and 3) started 2026-12-22 20:21 UTC by job 7's agent after a context reset.
+  Branch `review` = `main-ipy06f` 85e8ae7 (fast-forward). Live reference = `main` 35372c9 (released 17:17 UTC):
+  `S/wt-review-before` moved from b6f4d52 to 35372c9 (detached), with the after tree's probe page.
+  - Scratch `S/review/j8/` (`bin/`, `logs/`, `runs/`, `frames/`, `boards/`, `metrics/`, `scores/`); `bin/` is j7's with
+    the paths moved, plus `tests8.sh` (item 4's tests and the touched units'), `chainA8.sh` (both builds, then
+    tests8), `chainB8.sh` (five `capture.sh` calls: the gallery on both builds at 844 x 390 and 1280 x 720, the flows
+    `ladderwin,trays,slow,splash`, then `scen-j8.json` before and after at 1x). `flow7.mjs` gains `trays` (the
+    onboarding battle at 667 x 375, 800 x 360, 844 x 390 and 1280 x 720 with the tray names' facts); `ladderwin` also
+    sets the real Ladder Result's class to win and draw over its battle.
+  - Cleaned at the start: j7's frames, builds and flow PNGs (`S/review` 1.8 GB -> 1.2 GB).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -3180,3 +3191,30 @@ Nits:
    at card size; when an age has several, vary their hair value or headgear colour, not only the eyes.
 
 Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2 S2, 2 nits.
+
+## Job 8: POLISH's jobs 4-6, FACES' roll-out, wave D's follow-ups and the B and C traps, the live game under rounds 4-6, the bot's answers to held balls
+
+Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both
+sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
+
+Progress (kept current until the verdicts): item 4's static checks done; items 1-3 wait for their captures (the
+capture lock is queued: WORLD-D, then FACES, then mine); item 5's match runs are being set up.
+
+### 4. The live game under rounds 4-6 (the static checks)
+
+- **Tests** (`heavy.sh`, 20:24-20:25 UTC, 85e8ae7; `S/review/j8/logs/tests8.log`): 35 files, 334 passed, 1 skipped.
+  Goldens 01-18 re-simulate, and the golden folder has no diff against 35372c9; the content hash test asserts
+  `7261ed9b`; `counters.json`'s `inputHash` is `53203c9e`; SIG-AI's live regression (`signatures.live.test.ts`) gives
+  its recorded commands and final hashes; the release, strings, HUD fit, name fit, tray keyword, world HD and replay
+  tests pass.
+- **Production build** of 85e8ae7 (`S/review/j8/dist-after`, `BUILT_FROM` checked): none of `sig1-`, `contentFor`,
+  `SIGNATURE_DROP_IDS`, `previewLoaders` or `drop1` in any JS file (`testudo` in 7 files, code and i18n strings, as in
+  job 7). The content chunk `content-aNP6fvfI.js` is 764,628 B, the same name and size as on live 35372c9.
+
+### 2. FACES' roll-out (the data checks)
+
+- **Parity**, 35372c9 against 85e8ae7, every sheet JSON of the four ages (`S/review/j8/metrics/faces_parity.txt`):
+  `animations` are identical on all of them (Stone 112, Bronze 96, Medieval 104, Gunpowder 100 sheets). `meta.ageborn`
+  differs only in `widthLu` and the two death-puff scales that follow it: Bronze 8 sheets (Cretan Archer 48.0 -> 46.7,
+  Discus Thrower 40.7 -> 41.9), Medieval 8 (Flailman, Kennel Master), Gunpowder 28 (seven units, 1-2.5%). PNG bytes:
+  Stone +0.3%, Bronze -0.0%, Medieval -0.5%, Gunpowder -0.0%.
