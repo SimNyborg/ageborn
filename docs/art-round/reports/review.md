@@ -3208,8 +3208,8 @@ Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-
 sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
 
 Progress (kept current until the verdicts): all five items have their verdicts (item 4 at 23:07 UTC). Of FACES'
-re-dealt sheets, Stone (`faces` f965376) and Gunpowder (303bbbe) are confirmed; Medieval, then Industrial and Modern,
-come when their hashes land.
+re-dealt sheets, Stone (`faces` f965376), Gunpowder (303bbbe) and Medieval (4af11db) are confirmed; Industrial (f3c08ad)
+and Modern are judged with their roll-outs in a later round.
 
 ### 1. POLISH's jobs 4, 5 and 6 (item 55: job 7's S2 and nits, Q4's calmer screens, Q1's copy pass)
 
@@ -3303,8 +3303,9 @@ recorded). Job 7's S2 and all six nits are fixed. Asks: 0 S1, 2 S2, 7 nits.
 What I judged: FACES' plan tables (`faces.md` 3.1-3.4, generated from the unit scripts, so they are what renders);
 the deck boards at card scale x1 and x2 and game scale x1, before, planned and after (`S/faces/boards/deck_<age>_*.png`;
 my before/after stacks `S/review/j8/boards/deck_<age>_pair.png`); the x4 zoom and portrait boards; FACES' battle and
-Army-screen pairs (`S/faces/evidence/`); my own parity check of every sheet JSON. My battle captures of the four ages
-(`u_stonefaces`, `u_gunpowder`, `u_bronze`, `n_bronze`, `u_medieval_desktop`) are queued and will be added.
+Army-screen pairs (`S/faces/evidence/`); my own parity check of every sheet JSON; my battle captures of the four ages
+on 85e8ae7 against live (item 4: `u_stone`, `u_stonectl`, `u_bronze`, `n_bronze`, `u_medieval_desktop`, `u_gunpowder`,
+the B and C fort rows), where the new faces hold their clips, timing and place frame for frame.
 
 - **Parity**, 35372c9 against 85e8ae7, every sheet JSON of the four ages (`S/review/j8/metrics/faces_parity.txt`):
   `animations` are identical on all of them (Stone 112, Bronze 96, Medieval 104, Gunpowder 100 sheets). `meta.ageborn`
@@ -3375,6 +3376,26 @@ Coehorn Crew is rosy, the Wall Gunner porcelain, the Powder Monkey brown and the
 half 5, heavy 5: nit 1); in Medieval the Alchemist's crown knot reads at card x2 (nit 3) and the two women are one light,
 one dark. So the plan answers S2-1; the installed sheets of Stone, Gunpowder and Medieval need only a confirmation
 (clips, timing, budget, one look at the installed deck board) as their hashes land.
+
+**The re-dealt sheets, confirmed** (on `faces`, against 85e8ae7; JSONs in `S/review/j8/faces_j8/`):
+- Stone, f965376 (four cards and the Frost skin): PNGs only (sheets, HD, x, portraits); every JSON is byte-identical
+  to 85e8ae7. The installed deck board (`deck_stone_j8after.png`) is the plan's.
+- Gunpowder, 303bbbe (seven cards and the Toy Soldier): PNGs, plus one JSON, the Blunderbuss's: the same animations,
+  `meta.ageborn` and anchors, a new packing and a 1 px shorter trim on two death frames. The installed deck board
+  (`deck_gunpowder_j8after.png`) is the plan's.
+- Medieval, 4af11db (the Brigand olive and the Friar tan, PNGs only; the Alchemist deep with her crown knot): the
+  Alchemist's four JSONs keep their animations, clip durations, FX timing and anchors; `widthLu` goes 36.2 -> 37.0 and
+  her death puff's scale 0.452 -> 0.462 with it; the knot moves trims by at most 4 px at 1x (8 at HD) on a new packing.
+  Her sheets grow 1.4% (1x), 1.1% (HD) and 2.5% (x) in pixels, inside the 1.027 x exception. The installed deck board
+  (`deck_medieval_j8after.png`): at card x2 the knot reads as a bun on her crown, at card x1 as a bump on the
+  silhouette; at game scale it is lost, as expected. The decision stands: the crown knot is her cue.
+- Industrial, f3c08ad (the Iron Mantlet fair): PNGs only. Industrial is judged with its roll-out in a later round.
+- My script on the rendered tables (`faces.md` at f3c08ad) flags nothing and matches the plan's output line for line
+  (`S/review/j8/metrics/feat_by_complexion_f3c08ad.txt`).
+
+**Updated verdict, item 2 (23:08 UTC):** Stone can ship with f965376 merged, Gunpowder with 303bbbe merged; Medieval
+can ship as on 85e8ae7 or with 4af11db; Bronze can ship. As rendered on 85e8ae7, Stone and Gunpowder still carry
+S2-1, so they must not ship without their re-deal. Industrial and Modern: when they are sent.
 
 ### 3. Wave D's follow-ups and the B and C traps (WORLD-D, jobs 3 and 4)
 
@@ -3453,7 +3474,8 @@ waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0
 **Verdict, item 4: `main-ipy06f` 85e8ae7 can ship with rounds 4-6 inside.** The goldens, the content hash and the
 matrix hold, no drop data reaches a production chunk, the content chunk is unchanged, the one sim change cannot reach
 live content, and live battles differ only where FACES and WORLD-D meant them to. The AI's one live change is item 5's.
-Asks: 0 S1, 0 S2, 0 nits (the capture noise above is a note for my own method).
+Asks: 0 S1, 0 S2, 0 nits (the capture noise above is a note for my own method). This is the integrity verdict; the
+art verdicts stand per item, so Stone's and Gunpowder's faces ship with their re-deal merged (item 2).
 
 ### 5. SIG-AI's jobs 2 and 3: the bot's answers to held balls (a live AI change)
 
