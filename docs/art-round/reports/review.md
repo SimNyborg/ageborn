@@ -3207,8 +3207,9 @@ Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2
 Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both
 sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
 
-Progress (kept current until the verdicts): items 1, 2, 3 and 5 have their verdicts (item 1 at 22:30 UTC); item 4
-waits for its frame pairs (the battle captures are running); FACES' re-dealt Stone (`faces` f965376) is checked in data.
+Progress (kept current until the verdicts): all five items have their verdicts (item 4 at 23:07 UTC). Of FACES'
+re-dealt sheets, Stone (`faces` f965376) and Gunpowder (303bbbe) are confirmed; Medieval, then Industrial and Modern,
+come when their hashes land.
 
 ### 1. POLISH's jobs 4, 5 and 6 (item 55: job 7's S2 and nits, Q4's calmer screens, Q1's copy pass)
 
@@ -3380,8 +3381,13 @@ one dark. So the plan answers S2-1; the installed sheets of Stone, Gunpowder and
 What I judged: WORLD-D's captures and boards (`S/world-d/boards/j3c/`: `collapse_phone_x1`, `collapse_fu_detail`,
 `collapse_co_detail`, `bases_phone_x1`, `traps_{fu,co}_phone_x1`, `ground_sparkles_phone`; `S/world-d/boards/j4/`:
 `caps_{md,gp,in,mo}_phone_x1`, 1:1 device pixels, RC 35372c9 above the job), the sheet JSONs and `ground.ts` diff
-against 35372c9. My own captures of the same scenes (`scen-j8.json`: both bases, the four wave B and C fort rows, the
-Future and Cosmic fort rows, arena 8 under Stone and Cosmic) are queued and will be added as a confirmation.
+against 35372c9. My own captures (`scen-j8.json`, live 35372c9 against 85e8ae7 at 1x, same seeds and frames: both
+bases' collapse, the four wave B and C fort rows, arena 8 under Stone) confirm it in the game: boards
+`S/review/j8/boards/j8/traps/{md,gp,in,mo}_traps_x{1,2}.png` and `all_traps_x1.png`, `bases/{spire,star_ark}_phone_x3.png`,
+`pairs/{b_spire,b_star_ark,a8_stone}_phone_before_vs_after1x.jpg`. Every trap reads better at 1x than on live and sits
+on the same pad and frame; the Spire and the Star Ark show their new ports, vents and dark bays at x3; the Spire's
+collapse is mint and charcoal where live threw magenta shards; arena 8 has lost its lilac zigzags, crystals and
+sparkles for fissures and basalt stubs. The nits below hold as written.
 
 - **S2-1, the collapse kits (the must): met.** Both kits now fall into the models' own parts: the Spire into ceramic
   panels, charcoal blocks, pipes and a dead lamp; the Star Ark into hull panels with ports, window strips, landing legs
@@ -3414,7 +3420,7 @@ Nits:
 waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0 S2, 3 nits. WORLD-D's scores (bases
 3.47, Future and Cosmic traps 3.27-3.30, B and C traps 3.18-3.30) are fair on my scale.
 
-### 4. The live game under rounds 4-6 (the static checks)
+### 4. The live game under rounds 4-6
 
 - **Tests** (`heavy.sh`, 20:24-20:25 UTC, 85e8ae7; `S/review/j8/logs/tests8.log`): 35 files, 334 passed, 1 skipped.
   Goldens 01-18 re-simulate, and the golden folder has no diff against 35372c9; the content hash test asserts
@@ -3424,6 +3430,30 @@ waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0
 - **Production build** of 85e8ae7 (`S/review/j8/dist-after`, `BUILT_FROM` checked): none of `sig1-`, `contentFor`,
   `SIGNATURE_DROP_IDS`, `previewLoaders` or `drop1` in any JS file (`testudo` in 7 files, code and i18n strings, as in
   job 7). The content chunk `content-aNP6fvfI.js` is 764,628 B, the same name and size as on live 35372c9.
+- **The sim's one rule change** (SIG-LEAD 4220358) is gated on an attack with a shove rule: a shove with knockback 0
+  now staggers, a shove with knockback keeps its push and spoil, and `hashState` hashes the same fields for both. Only
+  drop 1's shoves have knockback 0, so live battles cannot meet it; the unchanged goldens say the same.
+- **Battle frames, live against 85e8ae7** (chain B8b, capture slot, 22:35-22:56 UTC; `scen-j8.json`, 14 scenes with
+  scripted spawns, so no AI in them; both at 1x world art, the same seeds and stepped frames; `S/review/j8/metrics/pairs8.txt`,
+  boards `S/review/j8/boards/j8/pairs/`): 934 frame pairs, 11 byte-identical. What differs, and why:
+  - FACES' faces on the Stone, Bronze, Medieval and Gunpowder humans. The Gunpowder troops are re-rendered whole, so
+    their outlines differ by a few levels too. In every changed frame of the six troop scenes (49 of 49 measured on the
+    kept frames) the best alignment is the zero shift, and the poses match frame for frame: the re-rendered troops hold
+    their clips, timing and aim. Arrows, shots and hit sparks fire on the same frames from the same points, and the
+    HP bars sit where they did.
+  - WORLD-D's intended art: the seven B and C traps, the Spire's and the Star Ark's details and collapse kits, and the
+    Chrono Rift ground (item 3).
+  - Noise, not the build: the backdrop's birds and a faint soft arc (at most 20 levels) in the mid-ground of the
+    Medieval and Gunpowder arenas. A second run of two scenes on 85e8ae7 (23:02 UTC, tag `after1x_b`, boards
+    `S/review/j8/boards/j8/repeat/`) differs from the first in exactly these and in nothing else, so the capture's
+    ambient layer is not fully held by the stepped clock. It does not touch the sim or the readable art. For future
+    frame pairs, mask the sky's birds and the mid-ground's soft shading, or compare two runs per side.
+  - Nothing else moves: bases, turrets, forts' bodies, projectiles, FX timing and the camera are the same.
+
+**Verdict, item 4: `main-ipy06f` 85e8ae7 can ship with rounds 4-6 inside.** The goldens, the content hash and the
+matrix hold, no drop data reaches a production chunk, the content chunk is unchanged, the one sim change cannot reach
+live content, and live battles differ only where FACES and WORLD-D meant them to. The AI's one live change is item 5's.
+Asks: 0 S1, 0 S2, 0 nits (the capture noise above is a note for my own method).
 
 ### 5. SIG-AI's jobs 2 and 3: the bot's answers to held balls (a live AI change)
 
