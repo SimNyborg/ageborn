@@ -312,7 +312,8 @@ function computeWant(ctx: Ctx, m: Mover, allies: readonly Mover[], meleeP: numbe
     const cap = front >= 0 ? front - r.follow.behind : r.follow.soloMax;
     want = cap - m.p < want ? Math.max(0, cap - m.p) : want;
   }
-  m.want = want;
+  // An engaged Overrun troop (A18.17.17) only presses on: engaged troops never walk back to a Hold line.
+  m.want = m.engaged && want < 0 ? 0 : want;
 }
 
 /**

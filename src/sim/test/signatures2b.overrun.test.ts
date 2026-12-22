@@ -183,3 +183,22 @@ describe('Overrun: the trample (A18.17.17)', () => {
     expect(hashState(ctx.s)).not.toBe(h0);
   });
 });
+
+describe('Overrun and the stance (A18.17.17)', () => {
+  it('engaged beyond its Hold flag it fights on and never walks back', () => {
+    const sim = arena({ content: OVR });
+    const ctx = simCtx(sim);
+    ctx.s.sides[0].stance = 'hold';
+    const m = devSpawn(sim, 0, 'mammoth_matriarch', { p: 900 }).id;
+    devSpawn(sim, 1, 'pikeman', { p: at(960) });
+    const ev = stepN(sim, 40);
+    expect(ofKind(ev, 'attackStarted').some((a) => a.id === m)).toBe(true);
+    expect(pLu(sim, m)).toBe(900);
+    // with nothing to fight it walks back to its flag
+    const sim2 = arena({ content: OVR });
+    simCtx(sim2).s.sides[0].stance = 'hold';
+    const m2 = devSpawn(sim2, 0, 'mammoth_matriarch', { p: 900 }).id;
+    stepN(sim2, 40);
+    expect(pLu(sim2, m2)).toBeLessThan(900);
+  });
+});
