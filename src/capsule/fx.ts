@@ -1,10 +1,10 @@
 /**
- * Effects toolkit for the capsule stage: pooled particles, the trauma shake (A12), a screen flash,
- * lightning bolts and text labels. View-only; the cosmetic RNG keeps every opening reproducible
+ * Effects toolkit for the capsule stage: pooled particles, the trauma shake (A12), a screen flash
+ * and text labels. View-only; the cosmetic RNG keeps every opening reproducible
  * on the bench.
  */
-import { Container, Sprite, Text, type Graphics, type TextStyleOptions, type Texture } from 'pixi.js';
-import { mulberry32, type CosmeticRng } from '@/core';
+import { Container, Sprite, Text, type TextStyleOptions, type Texture } from 'pixi.js';
+import { mulberry32 } from '@/core';
 import { FONT_DISPLAY, FONT_FILES } from '@/core/fonts';
 import { clamp01 } from './ease';
 
@@ -166,29 +166,6 @@ export class Trauma {
       Math.sin(w * 18 + (this.ph[a] ?? 0)) * 0.65 + Math.sin(w * 11.3 + (this.ph[b] ?? 0)) * 0.35;
     return { x: n(0, 1) * 12 * s, y: n(2, 3) * 12 * s, rot: n(4, 5) * ((2.5 * Math.PI) / 180) * s };
   }
-}
-
-/** Jagged lightning between two points, redrawn each call. */
-export function drawBolt(g: Graphics, rng: CosmeticRng, x0: number, y0: number, x1: number, y1: number, color: number, width = 4, jag = 18): void {
-  const pts: [number, number][] = [[x0, y0]];
-  const n = 7;
-  for (let i = 1; i < n; i++) {
-    const u = i / n;
-    const nx = -(y1 - y0);
-    const ny = x1 - x0;
-    const len = Math.hypot(nx, ny) || 1;
-    const off = (rng.next() * 2 - 1) * jag;
-    pts.push([x0 + (x1 - x0) * u + (nx / len) * off, y0 + (y1 - y0) * u + (ny / len) * off]);
-  }
-  pts.push([x1, y1]);
-  const path = (w: number, c: number, a: number) => {
-    g.moveTo(pts[0]?.[0] ?? x0, pts[0]?.[1] ?? y0);
-    for (const [x, y] of pts.slice(1)) g.lineTo(x, y);
-    g.stroke({ width: w, color: c, alpha: a, join: 'round', cap: 'round' });
-  };
-  path(width * 3, color, 0.25);
-  path(width, color, 0.9);
-  path(Math.max(1, width * 0.35), 0xffffff, 1);
 }
 
 /** The stage's words ("Epic!", the walkout names) in the game's display face (queue item 55, T-U1). */

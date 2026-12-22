@@ -6,6 +6,11 @@
  * Effects follow A12: a trauma shake (+0.25 per climb), short flashes, pooled particles, and the
  * Reduce motion preset (no shake, softer flashes, fewer particles). One-shot effects are keyed with
  * `once`, and every `exit` settles its step's end state silently, so skips never replay effects.
+ *
+ * Light only where it signals (queue item 55, T-R5): no light rays behind any phase, no lightning, star
+ * flares or sparkle trails as decoration. The climb and the capsule's burst are carried by the tier
+ * colour (the drum, its cracks, its shards and rings); the rarity burst of an Epic and above all a
+ * Legendary (owner item 11) is the one big flash of light, so everything before it stays calmer.
  */
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { AgeId, ArtProvider, CapsuleTier, I18n } from '@/contracts';
@@ -15,7 +20,7 @@ import { BLOW, HAMMER, blowPose, type BlowPose } from './blow';
 import { CapsuleDrum, Hammer, Pedestal, Pips, drumState, ornamentScaleFor, type DrumState } from './climb';
 import { clamp01, easeInCubic, easeInQuad, easeOutBack, easeOutCubic, hump, lerp, span } from './ease';
 import { Particles, Trauma, glowSprite, label } from './fx';
-import { AEON_FILIGREE, HOLO_BANDS, RARITY_COLORS, ROOM, TIER_COLORS, TIER_RAMPS, mixColor, shade } from './palette';
+import { AEON_FILIGREE, RARITY_COLORS, ROOM, TIER_COLORS, TIER_RAMPS, mixColor, shade } from './palette';
 import { SHOW_TIMING } from './plan';
 import type {
   BurstStep,
@@ -34,7 +39,7 @@ import type {
 import { CrateView } from './crate';
 import type { ShowView, StrikeHit, TimedStrike } from './runner';
 import type { RevealCard } from './summaryModel';
-import { coneTexture, confettiTexture, dotTexture, glowTexture, leafTexture, raysTexture, roomTexture, shaftsTexture, shardTexture, splinterTexture, starTexture, streakTexture } from './textures';
+import { coneTexture, confettiTexture, dotTexture, glowTexture, leafTexture, roomTexture, shardTexture, splinterTexture, starTexture, streakTexture } from './textures';
 import { burstLevel, resolveBurstFx, type BurstFx, type BurstLevel } from './rarityBurst';
 import { crestCount, summitGemCount, tierIndex } from './tiers';
 import type { CapsuleCatalog, ProgressLookup, ShowSettings } from './types';
@@ -161,17 +166,6 @@ interface Morph {
   crestHit: boolean;
 }
 
-interface FieldStar {
-  x: number;
-  y: number;
-  r: number;
-  d: number;
-  vx: number;
-  vy: number;
-  phase: number;
-  tint: number;
-}
-
 /**
  * Staging level of a tier (A10 step 4): 0 as built (Clay to Jade), 1 for the first Legendary tier
  * (Gold), then one more per summit gem (Platinum 2, Aeon 3). Read from the crest and summit counts,
@@ -229,8 +223,6 @@ export class CapsuleStage implements ShowView {
   private readonly trauma: Trauma;
   private readonly cone: Sprite;
   private readonly halo: Sprite;
-  private readonly backRays: Sprite;
-  private readonly bigRays: Sprite;
   private readonly shadow = new Graphics();
   private readonly waves = new Graphics();
   private readonly pedestal = new Pedestal();
@@ -264,8 +256,6 @@ export class CapsuleStage implements ShowView {
   private drumWhite = 0;
   private hammerShown = 0;
   private hammerTarget = 0;
-  private raysLevel = 0;
-  private bigRaysLevel = 0;
   private focusSlot = -1;
   private moteT = 0;
   private fanAlpha = 1;
@@ -279,17 +269,8 @@ export class CapsuleStage implements ShowView {
   private confettiT = 0;
   // Top-tier staging (A10 step 4).
   private readonly lite: boolean;
-  private readonly godRays: Sprite;
-  private godRaysLevel = 0;
   private readonly coldCone: Sprite;
   private coldLevel = 0;
-  private readonly starfield = new Container();
-  private readonly starG = new Graphics();
-  private readonly nebula: Sprite[] = [];
-  private readonly fieldStars: FieldStar[] = [];
-  private starK = 0;
-  private starKTarget = 0;
-  private starSpread = 0;
   private readonly glyphHalo = new Container();
   private glyphs: { c: Container; x: number; y: number; at: number }[] = [];
   private glyphBurstT = -1;
@@ -332,17 +313,14 @@ export class CapsuleStage implements ShowView {
   private heatSparkT = 0;
   private glintT = 0;
   /**
-   * The rarity burst's light (owner request 2026-10-07): a soft glow behind the card, a white core and
-   * a star flare over it. They run on real time, so they flare at once and hold through the hit-stop.
+   * The rarity burst's light (owner request 2026-10-07): a glow in the rarity colour behind the card and
+   * a white core. They run on real time, so they flare at once and hold through the hit-stop.
    */
   private readonly burstGlow: Sprite;
   private readonly burstCore: Sprite;
-  private readonly burstStar: Sprite;
   private burstT = -1;
   private burstFxNow: BurstFx | null = null;
   private burstAt = { x: 0, y: 0 };
-  /** Epic bolts crackle round the card for a moment after its pop. */
-  private boltsUntil = -1;
   /** The walkouts' unit sheets, held from the start of the show (G7: unit sheets load on demand). */
   private readonly artLease: { release(): void } | null;
 
@@ -374,28 +352,10 @@ export class CapsuleStage implements ShowView {
     this.cone.blendMode = 'add';
     this.cone.alpha = 0.3;
 
-    this.backRays = new Sprite(raysTexture(14));
-    this.backRays.anchor.set(0.5);
-    this.backRays.position.set(PED.x, PED.y - 130);
-    this.backRays.blendMode = 'add';
-    this.backRays.alpha = 0;
-    this.bigRays = new Sprite(raysTexture(18));
-    this.bigRays.anchor.set(0.5);
-    this.bigRays.position.set(640, 318);
-    this.bigRays.blendMode = 'add';
-    this.bigRays.alpha = 0;
     this.halo = glowSprite(glowTexture(), TIER_COLORS[this.tier], 560, 0);
     this.halo.position.set(PED.x, PED.y - 130);
 
-    // Gold: faint sunlight shafts from above. Platinum: a cold top spotlight.
-    this.godRays = new Sprite(shaftsTexture());
-    this.godRays.anchor.set(0.5, 0);
-    this.godRays.position.set(PED.x, -60);
-    this.godRays.width = 980;
-    this.godRays.height = PED.y + 120;
-    this.godRays.blendMode = 'add';
-    this.godRays.tint = 0xfff1cf;
-    this.godRays.alpha = 0;
+    // Platinum: the room's spotlight turns cold.
     this.coldCone = new Sprite(coneTexture());
     this.coldCone.anchor.set(0.5, 0);
     this.coldCone.position.set(PED.x, -80);
@@ -404,41 +364,6 @@ export class CapsuleStage implements ShowView {
     this.coldCone.blendMode = 'add';
     this.coldCone.tint = 0xc8fff4;
     this.coldCone.alpha = 0;
-    // Aeon: the starfield that spills out behind the drum, with an indigo nebula.
-    for (const [tint, w, h, dx, dy] of [
-      [TIER_RAMPS.aeon.mid, 1300, 760, -120, 20],
-      [TIER_RAMPS.aeon.key, 900, 560, 160, -40],
-      [TIER_RAMPS.aeon.highlight, 420, 420, 0, -10],
-    ] as const) {
-      const n = glowSprite(glowTexture(), tint, 100, 0);
-      n.width = w;
-      n.height = h;
-      n.position.set(CORE.x + dx, CORE.y + dy);
-      this.nebula.push(n);
-      this.starfield.addChild(n);
-    }
-    this.starfield.addChild(this.starG);
-    this.starG.blendMode = 'add';
-    this.starfield.visible = false;
-    {
-      const r = mulberry32(d.seed ^ 0x5a4f);
-      const count = this.lite ? 70 : 140;
-      const tints = [0xffffff, TIER_RAMPS.aeon.highlight, AEON_FILIGREE, 0xdcd6ff];
-      for (let i = 0; i < count; i++) {
-        const a = r.next() * Math.PI * 2;
-        const d = Math.sqrt(r.next());
-        this.fieldStars.push({
-          x: CORE.x + Math.cos(a) * d * 660,
-          y: CORE.y + Math.sin(a) * d * 380,
-          r: 0.8 + r.next() * r.next() * 2.8,
-          d,
-          vx: (r.next() - 0.5) * 10,
-          vy: -3 - r.next() * 8,
-          phase: r.next() * 6.28,
-          tint: tints[i % tints.length] ?? 0xffffff,
-        });
-      }
-    }
     this.glyphHalo.position.set(CORE.x, CORE.y - 6);
     this.frostG.blendMode = 'add';
     this.cueG.blendMode = 'add';
@@ -450,7 +375,6 @@ export class CapsuleStage implements ShowView {
     this.impactGlow.position.set(HIT.x - 20, HIT.y);
     this.burstGlow = glowSprite(glowTexture(), 0xffffff, 100, 0);
     this.burstCore = glowSprite(glowTexture(), 0xffffff, 100, 0);
-    this.burstStar = glowSprite(starTexture(), 0xffffff, 100, 0);
 
     this.shadow.ellipse(0, 0, 100, 16).fill({ color: 0x000000, alpha: 0.45 });
     this.shadow.position.set(PED.x, PED.y + 4);
@@ -486,11 +410,7 @@ export class CapsuleStage implements ShowView {
     this.world.addChild(
       this.cone,
       this.coldCone,
-      this.godRays,
-      this.starfield,
       this.motes.root,
-      this.backRays,
-      this.bigRays,
       this.halo,
       this.glyphHalo,
       this.pedGroup,
@@ -505,7 +425,6 @@ export class CapsuleStage implements ShowView {
       this.burstGlow,
       ...(this.fan ? [this.fan.root] : []),
       this.burstCore,
-      this.burstStar,
       this.flightLayer,
       this.walkoutLayer,
       this.particles.root,
@@ -577,13 +496,11 @@ export class CapsuleStage implements ShowView {
         this.enterBurst(step, instant);
         break;
       case 'firstTier':
-        this.bigRaysLevel = Math.max(this.bigRaysLevel, 0.45);
         break;
       case 'volley':
         this.enterVolley(step, instant);
         break;
       case 'fan':
-        this.bigRaysLevel = Math.max(this.bigRaysLevel, 0.35);
         this.pedSinkTarget = 1;
         break;
       case 'signal':
@@ -610,21 +527,17 @@ export class CapsuleStage implements ShowView {
         this.pedestal.setColor(ROOM.brassLight);
         break;
       case 'crateOpen':
-        this.bigRays.tint = 0xffe7b0;
         break;
       case 'summary':
         this.focusSlot = -1;
         this.summaryDim = 1;
         this.burstT = -1;
-        this.burstGlow.alpha = this.burstCore.alpha = this.burstStar.alpha = 0;
+        this.burstGlow.alpha = this.burstCore.alpha = 0;
         this.confettiOn = false;
         this.embersOn = false;
         this.dimTarget = 0;
         this.bgTintTarget = 0;
-        // The Aeon starfield stays behind the cards until the summary (A10 step 4).
-        this.starKTarget = 0;
         this.coldLevel = 0;
-        this.godRaysLevel = 0;
         break;
     }
   }
@@ -658,7 +571,7 @@ export class CapsuleStage implements ShowView {
         this.burst(step, t, dt);
         break;
       case 'firstTier':
-        this.firstTierFx(step, t);
+        this.firstTierFx(step);
         break;
       case 'volley':
         this.volley(step, t);
@@ -768,9 +681,7 @@ export class CapsuleStage implements ShowView {
           v.wobble = 0;
           v.setBurstShape(1, 1);
           v.setLeak(this.burstFxFor(step.level).leak * 0.4);
-          v.drawBolts(false, 0);
         }
-        this.boltsUntil = -1;
         break;
       }
       case 'flip':
@@ -779,7 +690,6 @@ export class CapsuleStage implements ShowView {
         this.fan?.view(step.card.slot)?.settleFaceUp();
         this.signal.set(step.card.slot, 0);
         this.focusSlot = -1;
-        this.bigRaysLevel = Math.min(this.bigRaysLevel, 0.35);
         this.signalMood(step.card.rarity, 0);
         break;
       case 'walkout':
@@ -878,8 +788,7 @@ export class CapsuleStage implements ShowView {
     this.drum.setCracks(u * CRACKS.charge);
     this.drum.setLeak(0.15 * u);
     this.drum.energy = Math.max(this.drum.energy, u * 0.8);
-    this.halo.alpha = 0.25 + 0.35 * u;
-    this.raysLevel = 0.15 * u;
+    this.halo.alpha = 0.2 + 0.15 * u;
     this.pips.root.alpha = span(u, 0, 0.3);
     if (u > 0.72) this.hammerTarget = 1;
     // Light leaks from the cracks.
@@ -1033,7 +942,7 @@ export class CapsuleStage implements ShowView {
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + this.rng.next() * 0.2;
         const r0 = 30;
-        this.particles.spawn({ tex: starTexture(), x: HIT.x - 6 + Math.cos(a) * r0, y: HIT.y + Math.sin(a) * r0, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 460, drag: 0.03, gravity: 0, scale: [0.9, 0], alpha: [1, 0], rot: a, vr: 6, tint: i % 2 ? 0xffffff : 0xffe7a8, add: true, delay: 40 });
+        this.particles.spawn({ tex: dotTexture(), x: HIT.x - 6 + Math.cos(a) * r0, y: HIT.y + Math.sin(a) * r0, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 460, drag: 0.03, gravity: 0, scale: [0.9, 0], alpha: [1, 0], tint: i % 2 ? 0xffffff : 0xffe7a8, add: true, delay: 40 });
       }
     }
     this.popText(perfect, combo);
@@ -1082,9 +991,6 @@ export class CapsuleStage implements ShowView {
     }
     this.pedestal.setColor(c);
     this.halo.tint = c;
-    this.backRays.tint = c;
-    this.bigRays.tint = c;
-    this.raysLevel = 0.25 + 0.14 * tierIndex(tier);
   }
 
   /** Cracks and light after `n` strikes (every strike cracks the capsule further, climb or not). */
@@ -1164,7 +1070,7 @@ export class CapsuleStage implements ShowView {
       const a = this.rng.next() * Math.PI * 2;
       const sp = 260 + this.rng.next() * 520;
       this.particles.spawn({
-        tex: i % 3 === 0 ? starTexture() : dotTexture(),
+        tex: dotTexture(),
         x: PED.x + Math.cos(a) * 40,
         y: PED.y - 130 + Math.sin(a) * 60,
         vx: Math.cos(a) * sp,
@@ -1226,7 +1132,6 @@ export class CapsuleStage implements ShowView {
 
   private enterBurst(s: BurstStep, instant: boolean): void {
     if (this.tier !== s.tier || s.fixed || this.morph) this.setShownTier(s.tier);
-    this.bigRaysLevel = 0.4;
     this.hammerTarget = 0;
     this.hammerRaiseTarget = 0;
     this.heatTarget = 0;
@@ -1267,12 +1172,11 @@ export class CapsuleStage implements ShowView {
       // Staged tiers hold their light in at first, so the new material shows under its staging.
       this.drum.setLeak(stagingLevel(s.tier) > 0 ? 0.35 + 1.65 * u * u : 1 + u);
       this.drum.energy = 1 + u;
-      this.raysLevel = 0.4 + 0.5 * u;
-      this.halo.alpha = 0.5 + 0.5 * u;
+      this.halo.alpha = 0.35 + 0.45 * u;
       this.dimTarget = idx >= 3 ? 0.5 * u : idx === 2 ? 0.25 * u : 0;
       if (!rm) this.trauma.trauma = Math.max(this.trauma.trauma, (0.2 + 0.05 * idx) * u);
       this.suck(dt, u, TIER_COLORS[s.tier]);
-      this.stageBuild(s, t, u, dt);
+      this.stageBuild(s, t, u);
       return;
     }
     if (this.fire('burst-pop')) {
@@ -1282,13 +1186,11 @@ export class CapsuleStage implements ShowView {
       this.drum.body.position.set(0, 0);
       this.drum.body.rotation = 0;
       this.hitstop = Math.max(this.hitstop, hold);
-      this.flash(0.35, 0xffffff);
+      this.flash(0.22, mixColor(0xffffff, TIER_COLORS[s.tier], 0.3));
     }
     if (t >= B + hold && this.fire('burst')) this.explode(s);
     const u = span(t, B + hold, s.durationMs);
-    this.bigRaysLevel = lerp(0.25, 0.55, easeOutCubic(u));
-    this.bigRays.scale.set(lerp(0.4, 1.5, easeOutBack(u, 1.4)));
-    this.halo.alpha = lerp(1, 0.4, u);
+    this.halo.alpha = lerp(0.8, 0.3, u);
   }
 
   /** Motes of light sucked into the drum during the burst build. */
@@ -1324,15 +1226,15 @@ export class CapsuleStage implements ShowView {
     const idx = tierIndex(s.tier);
     const rm = this.d.settings.reduceMotion;
     const level = stagingLevel(s.tier);
-    this.flash(0.95, 0xffffff);
-    this.trauma.add(0.55 + 0.08 * idx);
-    this.addPunch(0.06 + 0.015 * idx);
+    // The tier colour carries the capsule's burst; the one white-hot flash belongs to an Epic's or a Legendary's.
+    this.flash(0.5 + 0.04 * idx, mixColor(0xffffff, c, 0.4));
+    this.trauma.add(0.42 + 0.06 * idx);
+    this.addPunch(0.045 + 0.01 * idx);
     this.vibrate(idx >= 3 ? [50, 30, 80] : 40);
     this.whiteOut(1);
     this.swell = 0;
     this.dimTarget = 0;
     this.drum.shatter();
-    this.bigRays.scale.set(0.3);
     this.throwHalves(this.drum, PED.x, PED.y, 1);
     this.shards(CORE.x, CORE.y, c, rm ? 18 : 56, 1);
     // Shockwaves: a wide ring in the tier colour, a fast white one, and one along the floor.
@@ -1341,8 +1243,8 @@ export class CapsuleStage implements ShowView {
     this.ring(PED.x, PED.y, 80, 700, shade(c, 0.3), 14, 700, 0.8, 0.28);
     // Legendary tiers: a second, slower ring in the crests' white-gold.
     if (level >= 1) this.ring(CORE.x, CORE.y, 60, 760, AEON_FILIGREE, 12, 820, 0.9);
-    // Radial light streaks.
-    const n = rm ? 12 : 40 + 10 * idx;
+    // Radial streaks in the tier colour (fewer than an Epic's: the cards are still to come).
+    const n = rm ? 8 : 20 + 5 * idx;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + this.rng.next() * 0.2;
       const sp = 700 + this.rng.next() * 900;
@@ -1354,9 +1256,9 @@ export class CapsuleStage implements ShowView {
         vy: Math.sin(a) * sp,
         life: 380 + this.rng.next() * 260,
         drag: 0.04,
-        scale: [1.4 + this.rng.next(), 0.3],
-        alpha: [1, 0],
-        tint: i % 2 === 0 ? 0xffffff : shade(c, 0.4),
+        scale: [1.2 + this.rng.next() * 0.8, 0.3],
+        alpha: [0.9, 0],
+        tint: i % 3 === 0 ? shade(c, 0.6) : shade(c, 0.25),
         add: true,
         align: true,
       });
@@ -1466,7 +1368,7 @@ export class CapsuleStage implements ShowView {
       for (let i = 0; i < n; i++) {
         const a = this.rng.next() * Math.PI * 2;
         const sp = 300 + this.rng.next() * 600;
-        this.particles.spawn({ tex: i % 3 === 0 ? starTexture() : dotTexture(), x: PED.x + Math.cos(a) * 40, y: PED.y - 130 + Math.sin(a) * 60, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 100, life: 500 + this.rng.next() * 500, drag: 0.06, gravity: 400, scale: [1 + this.rng.next() * 0.6, 0], alpha: [1, 0], tint: i % 4 === 0 ? 0xffffff : c, add: true });
+        this.particles.spawn({ tex: dotTexture(), x: PED.x + Math.cos(a) * 40, y: PED.y - 130 + Math.sin(a) * 60, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 100, life: 500 + this.rng.next() * 500, drag: 0.06, gravity: 400, scale: [1 + this.rng.next() * 0.6, 0], alpha: [1, 0], tint: i % 4 === 0 ? 0xffffff : c, add: true });
       }
     }
   }
@@ -1481,14 +1383,12 @@ export class CapsuleStage implements ShowView {
     this.heatTarget = 0.4;
   }
 
-  /** "Your first Aeon Capsule" (the banner is DOM text): the room glows a moment longer. */
-  private firstTierFx(s: FirstTierStep, t: number): void {
+  /** "Your first Aeon Capsule" (the banner is DOM text): a ring in the tier colour marks it. */
+  private firstTierFx(s: FirstTierStep): void {
     const c = TIER_COLORS[s.tier];
     if (this.fire('first-tier')) {
       this.ring(640, 300, 30, 420, shade(c, 0.4), 10, 700, 0.8);
-      this.sparkBurst(640, 300, AEON_FILIGREE, this.d.settings.reduceMotion ? 6 : 22, 380);
     }
-    this.bigRaysLevel = 0.3 + 0.2 * hump(t / s.durationMs);
   }
 
   private startMorph(to: DrumState, wipeMs: number): void {
@@ -1534,26 +1434,19 @@ export class CapsuleStage implements ShowView {
   // Top-tier staging (A10 step 4: the room reacts only to the tier already shown)
   // ---------------------------------------------------------------------------------------------
 
-  private stageBuild(s: BurstStep, t: number, u: number, dt: number): void {
+  private stageBuild(s: BurstStep, t: number, u: number): void {
     const level = stagingLevel(s.tier);
     if (level === 0) return;
     const rm = this.d.settings.reduceMotion;
     const e = easeOutCubic(u);
     this.camPushTarget = rm ? 0 : (STAGE_PUSH[level] ?? 0) * e;
     this.dimTarget = Math.max(this.dimTarget, (STAGE_DIM[level] ?? 0) * span(t, 0, 320));
-    if (level === 1) {
-      // Gold: faint sunlight falls from above.
-      this.godRaysLevel = 0.75 * e;
-    } else if (level === 2) {
-      // Platinum: a cold top spotlight, and prismatic glints travel once around the drum.
+    if (level === 2) {
+      // Platinum: the room's spotlight turns cold.
       this.coldLevel = span(t, 0, 320);
-      this.glints(t, dt);
-    } else {
-      // Aeon: the drum lifts, the starfield spills out behind it, the age glyphs gather in a halo.
+    } else if (level >= 3) {
+      // Aeon: the drum lifts and the eight age glyphs gather in a halo round it.
       this.drumLiftTarget = AEON_LIFT;
-      this.starfield.visible = true;
-      this.starKTarget = 1;
-      this.starSpread = Math.max(this.starSpread, easeOutCubic(span(t, 0, s.buildMs * 0.85)));
       this.camTiltTarget = rm ? 0 : AEON_TILT * e;
       this.haloGlyphs(t);
     }
@@ -1566,41 +1459,17 @@ export class CapsuleStage implements ShowView {
     this.camTiltTarget = 0;
     this.drumLiftTarget = 0;
     if (level === 1) {
-      // Gold: 16 sparks and champagne gold leaf fluttering down for 1.5 s.
-      this.sparkBurst(CORE.x, CORE.y, TIER_RAMPS.gold.highlight, 16, 620);
+      // Gold: champagne gold leaf fluttering down for 1.5 s (the tier's own material, no sparkle).
       this.goldLeaf(Math.round(48 * k));
-      this.godRaysLevel = 0.5;
     } else if (level === 2) {
       // Platinum: ice-crystal splinters and a frost ring on the pedestal (3 s).
-      this.splinters(CORE.x, CORE.y, Math.round(36 * k));
+      this.splinters(CORE.x, CORE.y, Math.round(36 * k), 'platinum');
       this.frostT = 0;
       this.coldLevel = 0.7;
     } else if (level >= 3) {
-      // Aeon: star dust from a pooled batch (≤ 160 sprites, Lite 80); the glyphs fly out; the
-      // starfield stays behind the cards until the summary.
-      this.starDust(CORE.x, CORE.y, rm ? 60 : this.lite ? 80 : 160);
+      // Aeon: shards of the indigo time crystal; the glyphs fly out.
+      this.splinters(CORE.x, CORE.y, Math.round(44 * k), 'aeon');
       this.glyphBurstT = 0;
-      this.starKTarget = 0.85;
-      this.starSpread = 1;
-    }
-  }
-
-  /** Prismatic glints travel once around the drum's outline (Platinum, 800 ms). */
-  private glints(t: number, dt: number): void {
-    const u = span(t, 100, 900);
-    if (u <= 0 || u >= 1) return;
-    this.glintT += dt;
-    const every = this.lite ? 34 : 16;
-    while (this.glintT >= every) {
-      this.glintT -= every;
-      const a = -Math.PI / 2 - u * Math.PI * 2;
-      const cx = Math.cos(a);
-      const sy = Math.sin(a);
-      const x = CORE.x + Math.sign(cx) * Math.pow(Math.abs(cx), 0.45) * 104;
-      const y = CORE.y - 14 + Math.sign(sy) * Math.pow(Math.abs(sy), 0.45) * 138;
-      const tint = HOLO_BANDS[Math.floor(u * 20) % HOLO_BANDS.length] ?? 0xffffff;
-      this.particles.spawn({ tex: starTexture(), x, y, vx: 0, vy: 0, life: 200, scale: [2.4, 0.4], alpha: [1, 0], tint: 0xffffff, add: true });
-      this.particles.spawn({ tex: dotTexture(), x, y, vx: (this.rng.next() - 0.5) * 50, vy: (this.rng.next() - 0.5) * 50, life: 520, scale: [1.8, 0], alpha: [1, 0], tint, add: true });
     }
   }
 
@@ -1626,7 +1495,6 @@ export class CapsuleStage implements ShowView {
       const sc = this.d.settings.reduceMotion ? (u > 0 ? 1 : 0) : easeOutBack(u, 2.2);
       g.c.scale.set(sc);
       g.c.alpha = this.d.settings.reduceMotion ? span(t, g.at, g.at + 150) : clamp01(u * 2);
-      if (u > 0 && u < 0.2 && this.fire(`glyph-${g.at}`)) this.sparkBurst(CORE.x + g.x, CORE.y - 6 + g.y, TIER_RAMPS.aeon.highlight, this.d.settings.reduceMotion ? 2 : 6, 160);
     }
   }
 
@@ -1654,44 +1522,21 @@ export class CapsuleStage implements ShowView {
     }
   }
 
-  private splinters(x: number, y: number, n: number): void {
-    const tints = [TIER_RAMPS.platinum.highlight, TIER_RAMPS.platinum.key, 0xffffff, TIER_RAMPS.platinum.mid];
+  /** Crystal splinters of the drum's own material (Platinum ice, the Aeon's indigo crystal), thrown out and falling. */
+  private splinters(x: number, y: number, n: number, tier: 'platinum' | 'aeon'): void {
+    const r = TIER_RAMPS[tier];
+    const tints = [r.highlight, r.key, r.mid, r.highlight];
     for (let i = 0; i < n; i++) {
       const a = this.rng.next() * Math.PI * 2;
       const sp = 520 + this.rng.next() * 760;
       this.particles.spawn({ tex: splinterTexture(), x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, life: 650 + this.rng.next() * 400, drag: 0.12, gravity: 520, scale: [0.8 + this.rng.next() * 0.9, 0.5], alpha: [1, 0], tint: tints[i % tints.length] ?? 0xffffff, align: true });
-      if (i % 3 === 0) this.particles.spawn({ tex: starTexture(), x: x + Math.cos(a) * 60, y: y + Math.sin(a) * 60, vx: Math.cos(a) * sp * 0.4, vy: Math.sin(a) * sp * 0.4, life: 500, drag: 0.2, scale: [1.2, 0], alpha: [1, 0], tint: 0xe8fffb, add: true });
     }
   }
 
-  private starDust(x: number, y: number, n: number): void {
-    const tints = [0xffffff, TIER_RAMPS.aeon.highlight, TIER_RAMPS.aeon.key, AEON_FILIGREE];
-    for (let i = 0; i < n; i++) {
-      const a = this.rng.next() * Math.PI * 2;
-      const sp = 60 + this.rng.next() * this.rng.next() * 620;
-      this.particles.spawn({
-        tex: i % 4 === 0 ? starTexture() : dotTexture(),
-        x: x + Math.cos(a) * 20,
-        y: y + Math.sin(a) * 20,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp * 0.8 - 30,
-        life: 1600 + this.rng.next() * 1000,
-        drag: 0.35,
-        gravity: -12,
-        scale: i % 4 === 0 ? [0.9 + this.rng.next() * 0.6, 0] : [0.5 + this.rng.next() * 0.6, 0.1],
-        alpha: [1, 0],
-        tint: tints[i % tints.length] ?? 0xffffff,
-        add: true,
-      });
-    }
-  }
-
-  /** Staging layers that run on their own clocks (god rays, spotlight, starfield, halo, frost). */
+  /** Staging layers that run on their own clocks (the cold spotlight, the glyph halo, the frost). */
   private updateStaging(dt: number): void {
     const ease = (cur: number, want: number, ms: number) => cur + (want - cur) * Math.min(1, dt / ms);
     const sink = 1 - 0.6 * this.pedSink;
-    this.godRays.alpha = ease(this.godRays.alpha, this.godRaysLevel * (1 - 0.8 * this.summaryDim), 180);
-    if (this.godRays.alpha > 0.01 && !this.lite) this.godRays.x = PED.x + Math.sin(this.time / 1400) * 18;
     this.coldCone.alpha = ease(this.coldCone.alpha, 0.85 * this.coldLevel * sink, 160);
     // The glyph halo: gathers during the build, flies out at the pop.
     if (this.glyphBurstT >= 0) {
@@ -1708,35 +1553,7 @@ export class CapsuleStage implements ShowView {
         this.glyphHalo.visible = false;
       }
     }
-    // The starfield: spills out from behind the drum and stays until the summary.
-    const fanDim = this.fan && this.pedSink > 0.5 ? 0.75 : 1;
-    this.starK = ease(this.starK, this.starKTarget * fanDim, this.starKTarget > this.starK ? 200 : 500);
-    this.drawStarfield(dt);
     this.drawFrost(dt);
-  }
-
-  private drawStarfield(dt: number): void {
-    const g = this.starG;
-    g.clear();
-    const k = this.starK;
-    this.starfield.visible = k > 0.01;
-    if (!this.starfield.visible) return;
-    const still = this.lite;
-    for (const n of this.nebula) n.alpha = 0.42 * k;
-    const spread = this.starSpread;
-    for (const st of this.fieldStars) {
-      if (st.d > spread) continue;
-      if (!still) {
-        st.x += (st.vx * dt) / 1000;
-        st.y += (st.vy * dt) / 1000;
-        if (st.y < -20) st.y += 760;
-      }
-      const edge = clamp01((spread - st.d) / 0.12);
-      const tw = still ? 0.85 : 0.55 + 0.45 * Math.sin(this.time / 380 + st.phase);
-      const a = k * edge * tw;
-      g.circle(st.x, st.y, st.r).fill({ color: st.tint, alpha: a });
-      if (st.r > 2.4) g.circle(st.x, st.y, st.r * 3.2).fill({ color: TIER_RAMPS.aeon.key, alpha: 0.22 * a });
-    }
   }
 
   /** The Platinum frost ring on the pedestal: rimes over, glitters, melts after 3 s. */
@@ -1761,15 +1578,13 @@ export class CapsuleStage implements ShowView {
       const x = Math.cos(th) * 136 * grow;
       const y = 1 + Math.sin(th) * 19 * grow;
       const len = (i % 3 === 0 ? 11 : 6) * grow;
-      const tw = this.lite ? 1 : 0.6 + 0.4 * Math.sin(this.time / 160 + i * 1.7);
-      g.poly([x, y - len, x + 2.5, y, x, y + len * 0.4, x - 2.5, y]).fill({ color: 0xffffff, alpha: a * tw });
+      g.poly([x, y - len, x + 2.5, y, x, y + len * 0.4, x - 2.5, y]).fill({ color: r.highlight, alpha: a * 0.9 });
     }
     g.position.set(PED.x, PED.y);
   }
 
   private enterVolley(s: VolleyStep, instant: boolean): void {
     this.pedGroup.visible = false;
-    this.bigRays.tint = TIER_COLORS[s.tiers.reduce<CapsuleTier>((a, b) => (tierIndex(b) > tierIndex(a) ? b : a), 'clay')];
     if (instant) return;
     const n = s.tiers.length;
     const width = Math.min(1040, n * 125);
@@ -1809,69 +1624,32 @@ export class CapsuleStage implements ShowView {
       }
       if (m.burst) m.drum.setWhite(Math.max(0, 1 - (t - m.at) / 200));
     }
-    this.bigRaysLevel = 0.3 * span(t, 0, s.durationMs);
     // A Platinum or Aeon in the batch: its stinger and a 600 ms flare end the volley (A10 Rules).
     const top = s.flare;
     if (top && t >= s.flareAtMs && this.fire('volley-flare')) {
       const c = TIER_COLORS[top];
       const level = stagingLevel(top);
-      this.flash(0.55, shade(c, 0.55));
+      this.flash(0.45, shade(c, 0.55));
       this.trauma.add(0.35);
       this.addPunch(0.05);
-      this.bigRays.tint = c;
-      this.bigRays.scale.set(0.4);
-      this.bigRaysLevel = 0.8;
       this.ring(640, 400, 40, 700, c, 22, 600, 1);
-      this.ring(640, 400, 30, 480, 0xffffff, 8, 420, 0.9);
-      if (level >= 3) {
-        this.starSpread = 1;
-        this.starKTarget = 0.8;
-        this.starDust(640, 400, this.lite ? 40 : 80);
-      } else {
-        this.splinters(640, 400, this.lite ? 12 : 24);
-      }
+      this.ring(640, 400, 30, 480, shade(c, 0.5), 8, 420, 0.9);
+      this.splinters(640, 400, this.lite ? 12 : 24, level >= 3 ? 'aeon' : 'platinum');
     }
-    if (top && t >= s.flareAtMs) this.bigRaysLevel = lerp(0.8, 0.35, span(t, s.flareAtMs, s.flareAtMs + SHOW_TIMING.volleyFlareMs));
   }
 
   // ---------------------------------------------------------------------------------------------
   // Cards (A10 steps 5-7)
   // ---------------------------------------------------------------------------------------------
 
-  /** Cards fly out of the burst on arcs with sparkle trails and land with a snap. */
-  private dealCards(u: number, dt: number): void {
+  /** Cards fly out of the burst on arcs and land with a snap: a pop and a small ring on the floor, no trail. */
+  private dealCards(u: number, _dt: number): void {
     if (!this.fan) return;
     const landed = this.fan.deal(u);
-    const rm = this.d.settings.reduceMotion;
     for (const v of landed) {
       v.pop(0.12);
-      this.ring(v.root.x, v.root.y + (CARD_H / 2) * v.home.scale, 20, 120 * v.home.scale, 0xfff0c8, 6, 300, 0.6, 0.3);
-      this.sparkBurst(v.root.x, v.root.y + (CARD_H / 2) * v.home.scale, 0xfff0c8, rm ? 3 : 8, 200);
+      this.ring(v.root.x, v.root.y + (CARD_H / 2) * v.home.scale, 20, 120 * v.home.scale, shade(TIER_COLORS[this.tier], 0.55), 6, 300, 0.6, 0.3);
     }
-    // Trails behind the cards still in flight.
-    if (rm) return;
-    this.moteT += dt;
-    if (this.moteT < 24) return;
-    this.moteT = 0;
-    for (const v of this.fan.views) {
-      if (!v.root.visible || this.dealtHome(v)) continue;
-      this.particles.spawn({
-        tex: this.rng.next() < 0.3 ? starTexture() : dotTexture(),
-        x: v.root.x + (this.rng.next() - 0.5) * 30,
-        y: v.root.y + (this.rng.next() - 0.5) * 30,
-        vx: (this.rng.next() - 0.5) * 40,
-        vy: 20 + this.rng.next() * 40,
-        life: 380,
-        scale: [0.8, 0],
-        alpha: [0.9, 0],
-        tint: this.rng.next() < 0.5 ? 0xffffff : shade(TIER_COLORS[this.tier], 0.4),
-        add: true,
-      });
-    }
-  }
-
-  private dealtHome(v: CardView): boolean {
-    return Math.abs(v.root.x - v.home.x) < 1 && Math.abs(v.root.y - v.home.y) < 1;
   }
 
   /**
@@ -1888,8 +1666,6 @@ export class CapsuleStage implements ShowView {
     // Light starts leaking from the back's edges and cracks (the rarity burst's anticipation).
     const level = burstLevel(r);
     if (v && level) v.setLeak(this.burstFxFor(level).leak * 0.6 * u * u);
-    if (r === 'legendary') this.bigRaysLevel = lerp(0.35, 0.9, u);
-    else if (r === 'epic') this.bigRaysLevel = lerp(0.35, 0.6, u);
     if (this.plan.mode === 'wardrobe') this.riseFromCrate(u);
     if (v && rank >= 0.8) this.drawIn(v, r, dt, 0.5 + 2 * u);
   }
@@ -1900,13 +1676,7 @@ export class CapsuleStage implements ShowView {
     const f = span(t, 0, s.flipMs);
     v.setFlip(f);
     const r = s.card.rarity;
-    const crackles = r === 'epic' || (s.card.kind === 'skin' && r === 'legendary');
     if (r === 'rare' && f < 1) this.fan?.shimmer(v, 0.6);
-    if (crackles && f < 1) {
-      if (Math.floor(t / 60) !== Math.floor((t - 17) / 60)) v.drawBolts(true, RARITY_COLORS[r]);
-    } else {
-      v.drawBolts(false, 0);
-    }
     if (f >= 1 && this.fire(`flipped-${s.card.key}`)) this.snapCard(v, s);
     if (s.countMs > 0) v.setCount(span(t, s.flipMs + 40, s.flipMs + s.countMs));
     if (s.foilMs > 0) v.setFoil(span(t, s.flipMs, s.flipMs + s.foilMs));
@@ -1920,7 +1690,7 @@ export class CapsuleStage implements ShowView {
         const sx = v.root.x - 30 * v.root.scale.x * 1.16;
         const sy = v.root.y - 92 * v.root.scale.x * 1.16;
         this.ring(sx, sy, 10, 90, s.card.kind === 'skin' ? RARITY_COLORS[r] : ROOM.newStamp, 7, 300, 0.9);
-        this.sparkBurst(sx, sy, s.card.kind === 'skin' ? RARITY_COLORS[r] : ROOM.newStamp, this.d.settings.reduceMotion ? 5 : 16, 320);
+        this.sparkBurst(sx, sy, s.card.kind === 'skin' ? RARITY_COLORS[r] : ROOM.newStamp, this.d.settings.reduceMotion ? 3 : 8, 300);
       }
     }
   }
@@ -1940,11 +1710,7 @@ export class CapsuleStage implements ShowView {
     this.trauma.add(0.06 + 0.2 * strength);
     this.addPunch(0.008 + 0.03 * strength);
     if (r !== 'common') this.hitstop = Math.max(this.hitstop, 30 + 50 * strength);
-    if (r === 'epic' || r === 'legendary') {
-      this.flash(0.3, shade(c, 0.5));
-      this.sparkBurst(v.root.x, v.root.y - 26, c, this.d.settings.reduceMotion ? 8 : 30, 520);
-      this.vibrate(25);
-    }
+    if (r === 'epic' || r === 'legendary') this.vibrate(25);
   }
 
   private burstFxFor(level: BurstLevel): BurstFx {
@@ -1977,16 +1743,12 @@ export class CapsuleStage implements ShowView {
         const e = easeInQuad(u);
         v.setBurstShape(1 + 0.3 * fx.blast * e, 1 - 0.45 * fx.blast * e);
       }
-      if (s.level !== 'rare') this.bigRaysLevel = lerp(this.bigRaysLevel, s.level === 'legendary' ? 1 : 0.7, Math.min(1, dt / 120));
       this.drawIn(v, s.card.rarity, dt, 1.4);
       return;
     }
     if (this.fire(`rb-pop-${s.card.key}`)) this.rarityExplode(v, s, fx);
     v.wobble = 0;
     v.setLeak(fx.leak * lerp(1, 0.4, span(t, s.popMs, s.popMs + 320)));
-    if (s.level === 'epic' && t < this.boltsUntil) {
-      if (Math.floor(t / 50) !== Math.floor((t - dt) / 50)) v.drawBolts(true, RARITY_COLORS.epic);
-    } else v.drawBolts(false, 0);
     if (!fx.motion) return;
     // After the freeze the card falls back, faster and faster, slams into place, squashes and bounces.
     const a = t - s.popMs - s.hitStopMs;
@@ -2040,7 +1802,7 @@ export class CapsuleStage implements ShowView {
     this.burstFxNow = fx;
     this.burstAt = { x, y };
     this.burstGlow.tint = c;
-    this.burstStar.tint = light;
+    this.burstCore.tint = mixColor(0xffffff, c, 0.18);
     if (fx.flash > 0) this.flash(fx.flash, mixColor(0xffffff, c, 0.3));
     if (fx.motion) {
       this.hitstop = Math.max(this.hitstop, s.hitStopMs);
@@ -2057,12 +1819,8 @@ export class CapsuleStage implements ShowView {
       this.ring(x, y, 70, L * 0.72, light, 14, 900, 0.85);
       this.ring(x, y + (CARD_H / 2) * v.root.scale.y, 60, L * 0.6, c, 12, 760, 0.7, 0.28);
     }
-    if (s.level !== 'rare') {
-      this.bigRays.tint = c;
-      this.bigRays.scale.set(0.3);
-      this.bigRaysLevel = s.level === 'legendary' ? 1 : 0.75;
-    }
-    if (s.level === 'epic') this.boltsUntil = s.popMs + s.hitStopMs + 360;
+    // An Epic gets the Legendary's slow second wave too, smaller: the burst is the moment, nothing before it is as big.
+    if (s.level === 'epic') this.ring(x, y, 60, L * 0.6, light, 12, 760, 0.75);
     const p = this.particles;
     const rng = this.rng;
     const n = fx.particles;
@@ -2078,7 +1836,8 @@ export class CapsuleStage implements ShowView {
       const sparks = Math.round(n * 0.3);
       const puffs = Math.round(n * 0.1);
       const shards = Math.round(n * 0.18);
-      const glints = n - streaks - sparks - puffs - shards;
+      // The rest are more shards: chunky debris in the rarity colour, never white star sparkles.
+      const more = n - streaks - sparks - puffs - shards;
       for (let i = 0; i < streaks; i++) {
         const a = (i / streaks) * Math.PI * 2 + rng.next() * 0.25;
         const sp = (650 + rng.next() * 950) * power;
@@ -2101,7 +1860,7 @@ export class CapsuleStage implements ShowView {
         const a = rng.next() * Math.PI * 2;
         const sp = (220 + rng.next() * 620) * power;
         p.spawn({
-          tex: i % 3 === 0 ? starTexture() : dotTexture(),
+          tex: dotTexture(),
           x: x + Math.cos(a) * 30,
           y: y + Math.sin(a) * 40,
           vx: Math.cos(a) * sp,
@@ -2121,15 +1880,10 @@ export class CapsuleStage implements ShowView {
         p.spawn({ tex: glowTexture(), x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 700 + rng.next() * 500, drag: 0.2, scale: [0.9, 2.4 + rng.next()], alpha: [0.6, 0], tint: c, add: true });
       }
       // Chunky shards of light: the readable debris of the blast.
-      for (let i = 0; i < shards; i++) {
+      for (let i = 0; i < shards + more; i++) {
         const a = rng.next() * Math.PI * 2;
         const sp = (320 + rng.next() * 520) * power;
         p.spawn({ tex: shardTexture(), x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 50, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 180 * power, life: 900 + rng.next() * 500, drag: 0.2, gravity: 760, scale: [0.9 + rng.next() * 0.9, 0.4], alpha: [1, 0], rot: rng.next() * 6, vr: (rng.next() - 0.5) * 16, tint: i % 3 === 0 ? 0xffffff : i % 2 === 0 ? light : c, add: true });
-      }
-      for (let i = 0; i < glints; i++) {
-        const a = rng.next() * Math.PI * 2;
-        const sp = (300 + rng.next() * 500) * power;
-        p.spawn({ tex: starTexture(), x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, life: 700 + rng.next() * 500, drag: 0.1, gravity: 260, scale: [1.2 + rng.next(), 0], alpha: [1, 0], rot: rng.next() * 6, vr: (rng.next() - 0.5) * 14, tint: 0xffffff, add: true });
       }
       // A Legendary leaves gold leaf drifting down through the rest of its reveal.
       if (s.level === 'legendary') {
@@ -2181,29 +1935,25 @@ export class CapsuleStage implements ShowView {
     const { x, y } = this.burstAt;
     this.burstGlow.position.set(x, y);
     this.burstCore.position.set(x, y);
-    this.burstStar.position.set(x, y);
     if (!fx.motion) {
-      // Reduce motion: one calm glow that swells and fades; no core, no star.
+      // Reduce motion: one calm glow that swells and fades; no core.
       const u = span(t, 0, 1100);
       this.burstGlow.width = this.burstGlow.height = L * 0.7;
       this.burstGlow.alpha = fx.glow * hump(u);
       this.burstCore.alpha = 0;
-      this.burstStar.alpha = 0;
       if (u >= 1) this.burstT = -1;
       return;
     }
+    // The light of the burst in the rarity colour: a white-hot core that pops and a wide glow that holds through
+    // the freeze and then fades (no rays, no star flare: the light is the explosion's own).
     const grow = easeOutCubic(Math.min(1, t / 90));
-    this.burstGlow.width = this.burstGlow.height = L * (0.35 + 0.75 * grow + 0.2 * span(t, 90, 800));
-    this.burstGlow.alpha = 0.95 * (1 - span(t, 160, 800));
-    this.burstCore.width = this.burstCore.height = L * (0.18 + 0.14 * grow);
-    this.burstCore.alpha = 1 - span(t, 20, 200);
-    const st = Math.min(1, t / 110);
-    this.burstStar.width = this.burstStar.height = L * 0.85 * (0.3 + 0.7 * easeOutBack(st, 2));
-    this.burstStar.rotation = 0.0009 * t;
-    this.burstStar.alpha = 1 - span(t, 60, 360);
-    if (t > 820) {
+    this.burstGlow.width = this.burstGlow.height = L * (0.42 + 0.85 * grow + 0.22 * span(t, 90, 820));
+    this.burstGlow.alpha = 1 - span(t, 200, 820);
+    this.burstCore.width = this.burstCore.height = L * (0.22 + 0.2 * grow);
+    this.burstCore.alpha = 1 - span(t, 40, 260);
+    if (t > 840) {
       this.burstT = -1;
-      this.burstGlow.alpha = this.burstCore.alpha = this.burstStar.alpha = 0;
+      this.burstGlow.alpha = this.burstCore.alpha = 0;
     }
   }
 
@@ -2290,7 +2040,6 @@ export class CapsuleStage implements ShowView {
       this.crate.glow.alpha = 0.15 + 0.85 * u * u;
       this.halo.tint = 0xffd98a;
       this.halo.alpha = 0.35 * u;
-      this.bigRaysLevel = 0.15 * u;
       this.moteT += 1;
       if (u > 0.3 && this.moteT % 3 === 0) this.dustRing(PED.x + (this.rng.next() - 0.5) * 180, PED.y - 150, 2);
       return;
@@ -2302,7 +2051,6 @@ export class CapsuleStage implements ShowView {
       this.trauma.add(0.3);
       this.crateSquash = 1;
       this.shards(PED.x, PED.y - 150, ROOM.brassLight, this.d.settings.reduceMotion ? 8 : 28, 0.7);
-      this.bigRaysLevel = 0.55;
     }
     this.crate.glow.alpha = 1 - span(t, burstAt, dur);
     this.setLid(span(t, burstAt, dur));
@@ -2404,7 +2152,7 @@ export class CapsuleStage implements ShowView {
       const a = this.rng.next() * Math.PI * 2;
       const sp = speed * (0.4 + this.rng.next() * 0.8);
       this.particles.spawn({
-        tex: i % 3 === 0 ? starTexture() : dotTexture(),
+        tex: dotTexture(),
         x,
         y,
         vx: Math.cos(a) * sp,
@@ -2535,7 +2283,7 @@ export class CapsuleStage implements ShowView {
       const sp = (300 + this.rng.next() * 700) * power;
       const glint = i % 3 === 0;
       this.particles.spawn({
-        tex: glint ? starTexture() : shardTexture(),
+        tex: shardTexture(),
         x,
         y,
         vx: Math.cos(a) * sp,
@@ -2547,7 +2295,7 @@ export class CapsuleStage implements ShowView {
         alpha: [1, 0],
         rot: this.rng.next() * 6,
         vr: (this.rng.next() - 0.5) * 18,
-        tint: glint ? 0xffffff : i % 2 === 0 ? color : shade(color, -0.3),
+        tint: glint ? shade(color, 0.6) : i % 2 === 0 ? color : shade(color, -0.3),
         add: glint,
       });
     }
@@ -2650,7 +2398,7 @@ export class CapsuleStage implements ShowView {
     this.drum.setWhite(this.drumWhite);
     this.updateGrade(dt);
     this.updateBurstLight(dt);
-    this.updateRays(dt);
+    this.updateHalo(dt);
     this.updatePedestal(dt);
     this.updateCards(dt);
     this.fan?.tick(frozen ? 0 : dt);
@@ -2872,7 +2620,8 @@ export class CapsuleStage implements ShowView {
         this.impactStar.alpha = 0;
         this.impactGlow.alpha = 0;
       } else {
-        const k = this.impactBig ? 1 : 0.62;
+        // Smaller than it was (queue item 55, T-R5): the tap's feedback, never a rival to the rarity burst.
+        const k = this.impactBig ? 0.72 : 0.48;
         // Full size within 40 ms, then it holds bright and fades over the rest.
         const grow = easeOutCubic(Math.min(1, this.impactT / 40));
         const fade = 1 - span(u, 0.35, 1);
@@ -2964,14 +2713,7 @@ export class CapsuleStage implements ShowView {
     this.pedGroup.alpha = 1 - 0.55 * this.pedSink;
   }
 
-  private updateRays(dt: number): void {
-    this.backRays.rotation += dt / 5200;
-    this.backRays.alpha += (this.raysLevel * (this.drum.root.visible ? 1 : 0) - this.backRays.alpha) * Math.min(1, dt / 120);
-    this.backRays.scale.set(0.95 + 0.05 * Math.sin(this.time / 600) + this.raysLevel * 0.6);
-    this.bigRays.rotation -= dt / 7000;
-    const target = this.bigRaysLevel * (1 - 0.7 * this.summaryDim);
-    this.bigRays.alpha += (target - this.bigRays.alpha) * Math.min(1, dt / 160);
-    if (this.bigRays.scale.x < 1.5) this.bigRays.scale.set(Math.min(1.5, this.bigRays.scale.x + dt / 400));
+  private updateHalo(dt: number): void {
     if (!this.drum.root.visible) this.halo.alpha *= 1 - Math.min(1, dt / 600);
   }
 
