@@ -16,9 +16,6 @@
 }
 
 .mode-card {
-  --tone: var(--ui-blue);
-  --tone-hi: var(--ui-blue-hi);
-  --tone-lo: var(--ui-blue-lo);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -28,7 +25,11 @@
   background: linear-gradient(180deg, var(--ui-panel-hi), var(--ui-panel) 40%, var(--ui-panel-lo));
   box-shadow: var(--ui-shadow-drop), inset 0 2px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
+  cursor: pointer;
   animation: ui-enter 360ms var(--ui-ease-out) both;
+  transition:
+    transform var(--ui-dur-small) var(--ui-ease-out),
+    box-shadow var(--ui-dur-small) var(--ui-ease-out);
 }
 .mode-card:nth-child(2) {
   animation-delay: 60ms;
@@ -42,54 +43,25 @@
 .mode-card:nth-child(5) {
   animation-delay: 240ms;
 }
-.mode-card--red {
-  --tone: var(--ui-red);
-  --tone-hi: var(--ui-red-hi);
-  --tone-lo: var(--ui-red-lo);
+/* The selected card (item 55, T-U5): the one gold on the screen, its ring and its primary; it rises a little. The
+   ring is an outline-like shadow inside the card's own ink border, so the row never shifts. */
+.mode-card.is-selected {
+  cursor: default;
+  transform: translateY(-3px);
+  box-shadow:
+    var(--ui-shadow-drop),
+    inset 0 0 0 3px var(--ui-gold),
+    inset 0 2px 0 5px rgba(255, 255, 255, 0.08),
+    0 10px 26px rgba(255, 197, 61, 0.14);
 }
-.mode-card--green {
-  --tone: var(--ui-green);
-  --tone-hi: var(--ui-green-hi);
-  --tone-lo: var(--ui-green-lo);
-}
-.mode-card--gold {
-  --tone: var(--ui-gold);
-  --tone-hi: var(--ui-gold-hi);
-  --tone-lo: var(--ui-gold-lo);
+.mode-card.is-locked {
+  cursor: default;
 }
 .mode-card__head {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
   flex: 0 0 auto;
   min-height: 38%;
-  padding: clamp(8px, 2vh, 18px) 10px clamp(6px, 1.4vh, 12px);
   border-bottom: 3px solid var(--ui-ink);
-  background:
-    radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.4), transparent 55%),
-    repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, 0.08) 0deg 10deg, transparent 10deg 20deg),
-    linear-gradient(180deg, var(--tone-hi), var(--tone) 55%, var(--tone-lo));
-}
-.mode-card__art {
-  display: flex;
-  filter: drop-shadow(0 5px 0 rgba(27, 19, 48, 0.55));
-  animation: ui-bob 3s ease-in-out infinite;
-}
-.mode-card__art svg {
-  width: clamp(56px, 14vh, 104px);
-  height: clamp(56px, 14vh, 104px);
-}
-.mode-card:nth-child(2) .mode-card__art {
-  animation-delay: -0.7s;
-}
-.mode-card:nth-child(3) .mode-card__art {
-  animation-delay: -1.4s;
-}
-.mode-card:nth-child(4) .mode-card__art {
-  animation-delay: -2.1s;
 }
 .mode-card .ui-seg {
   display: flex;
@@ -100,13 +72,159 @@
   justify-content: flex-start;
 }
 .mode-card__title {
-  font-size: clamp(18px, 3.4vh, 24px);
-  font-weight: 900;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  z-index: 2;
+  padding: 0 10px;
+  color: var(--ui-text);
+  font: 400 clamp(20px, 3.6vh, 27px) / 1.05 var(--ui-font-display);
   letter-spacing: 0.01em;
   text-align: center;
   paint-order: stroke fill;
   -webkit-text-stroke: 5px var(--ui-ink);
   text-shadow: 0 3px 0 var(--ui-ink);
+}
+.mode-card.is-selected .mode-card__title {
+  color: var(--ui-gold-hi);
+}
+
+/* ---- The stage and its pictures (ModeArt.tsx) ---------------------------------------------- */
+/* The same dusk sky over a strip of lane on every card: no card has a colour of its own. */
+.mode-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: modestage / size;
+  background:
+    radial-gradient(85% 55% at 50% 96%, rgba(255, 208, 145, 0.16), transparent 72%),
+    linear-gradient(180deg, #303a4e 0%, #262e3e 56%, #1d232e 100%);
+}
+/* the lane: worn earth with a lit rim, in front of the sky and behind the picture */
+.mode-stage::after {
+  content: '';
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -24%;
+  height: 44%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #5a4a36, #3a3024 55%, #2a231b);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 226, 170, 0.18),
+    0 -2px 0 rgba(10, 8, 6, 0.4);
+}
+.mode-art {
+  position: absolute;
+  inset: 6% 6% 12%;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: mode-art-in var(--ui-dur-medium) var(--ui-ease-out) both;
+}
+@keyframes mode-art-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+.mode-art__base {
+  position: relative;
+  flex: none;
+  width: min(46cqw, 62cqh);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.45));
+}
+.mode-art__base .cos-base,
+.mode-art__base .cos-img {
+  width: 100%;
+  height: 100%;
+}
+/* the foe's base faces left: the mirror sits on the picture inside (as on Home's island) */
+.mode-art__base--foe > * {
+  transform: scaleX(-1);
+}
+.mode-art--bases {
+  justify-content: space-between;
+  inset: 6% 2% 13%;
+}
+/* a General's bust as a medal: the portrait's own plate in a round ink frame */
+.mode-art__medal {
+  position: relative;
+  flex: none;
+  width: min(60cqw, 66cqh);
+  aspect-ratio: 1;
+  border: 3px solid var(--ui-ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #3a4458;
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.4),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+}
+.mode-art__medal .ui-general {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+  border-radius: 0;
+}
+.mode-art--general {
+  align-items: center;
+  inset: 5% 6% 20%;
+}
+.mode-art--conquest {
+  inset: 6% 4% 13%;
+  justify-content: flex-end;
+}
+.mode-art--conquest .mode-art__base {
+  width: min(62cqw, 74cqh);
+}
+.mode-art--conquest .mode-art__medal {
+  position: absolute;
+  left: 4%;
+  bottom: 4%;
+  width: min(40cqw, 46cqh);
+}
+.mode-art--skirmish {
+  align-items: center;
+  inset: 5% 4% 20%;
+}
+.mode-art--skirmish .mode-art__medal {
+  width: min(34cqw, 44cqh);
+}
+.mode-art--skirmish .mode-art__medal--1 {
+  z-index: 1;
+  width: min(42cqw, 54cqh);
+  margin: 0 -7%;
+}
+.mode-art--daily {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  inset: 4% 6% 10%;
+}
+.mode-art__pedestal {
+  position: absolute;
+  bottom: 0;
+  width: min(62cqw, 70cqh);
+  height: auto;
+}
+.mode-art__prize {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin-bottom: min(18cqw, 22cqh);
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+  animation: ui-bob 3s ease-in-out infinite;
+}
+.mode-art__prize .ui-icon {
+  width: min(40cqw, 50cqh);
+  height: min(40cqw, 50cqh);
+}
+.mode-card.is-locked .mode-art {
+  filter: grayscale(0.9) brightness(0.7);
 }
 .mode-card__body {
   flex: 1;
@@ -174,9 +292,6 @@
 }
 .mode-card__foot {
   padding: 8px 12px 12px;
-}
-.mode-card.is-locked .mode-card__head {
-  filter: grayscale(0.85) brightness(0.8);
 }
 .mode-card.is-locked .mode-card__body {
   opacity: 0.6;
@@ -290,10 +405,6 @@
 }
 
 @media (max-width: 900px) {
-  .mode-card__art svg {
-    width: 44px;
-    height: 44px;
-  }
   .skirmish {
     grid-template-columns: 1fr;
   }
@@ -306,19 +417,35 @@
   .mode-card__help {
     display: none;
   }
-  /* A phone in landscape: icon and title side by side, so Quick Battle's picker and its opponent line fit. */
+  /* A phone in landscape: the picture as a small window beside the title, so Quick Battle's picker and its
+     opponent line fit. */
   .mode-card__head {
-    flex-direction: row;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     min-height: 0;
-    gap: 8px;
     padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.03);
   }
-  .mode-card__art svg {
-    width: 30px;
-    height: 30px;
+  .mode-stage {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 74px;
+    height: 46px;
+    border: 2px solid var(--ui-ink);
+    border-radius: 10px;
+  }
+  .mode-card.is-selected .mode-stage {
+    border-color: var(--ui-gold);
   }
   .mode-card__title {
-    font-size: 17px;
+    position: static;
+    padding: 0;
+    font-size: 19px;
+    text-align: left;
+    -webkit-text-stroke-width: 4px;
+    text-shadow: 0 2px 0 var(--ui-ink);
   }
 }
 
@@ -389,22 +516,6 @@
 }
 .skirmish__row--diff .ui-seg {
   flex-wrap: wrap;
-}
-
-/* The header scenes (AUDIT §2.10): hills and a silhouette per mode under the bobbing glyph. */
-.mode-card__scene {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 46%;
-  pointer-events: none;
-}
-.mode-card__art,
-.mode-card__title {
-  position: relative;
-  z-index: 1;
 }
 
 /* Desktop: all five battle cards fit side by side instead of the last one being cut at the edge
