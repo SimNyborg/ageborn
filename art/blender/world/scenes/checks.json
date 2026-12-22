@@ -359,19 +359,19 @@
  "stone.classic": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0003,
-   "thumb.webp": 0.0001
+   "far.webp": 0.0002,
+   "mid.webp": 0.0026,
+   "thumb.webp": 0.0005
   },
   "sizes": {
-   "back.webp": 4260,
-   "far.webp": 23144,
+   "back.webp": 4374,
+   "far.webp": 25878,
    "layers.json": 3053,
-   "mid.webp": 47932,
-   "props.webp": 10994,
-   "thumb.webp": 4702
+   "mid.webp": 48654,
+   "props.webp": 11252,
+   "thumb.webp": 5024
   },
-  "total": 94085
+  "total": 98235
  },
  "stone.glacier_valley": {
   "rule": {
@@ -381,31 +381,31 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 4952,
-   "far.webp": 33268,
+   "back.webp": 5052,
+   "far.webp": 34676,
    "layers.json": 2461,
-   "mid.webp": 46288,
-   "props.webp": 8754,
-   "thumb.webp": 6526
+   "mid.webp": 46252,
+   "props.webp": 8982,
+   "thumb.webp": 6536
   },
-  "total": 102249
+  "total": 103959
  },
  "stone.sabre_savanna": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0107,
-   "thumb.webp": 0.0008
+   "far.webp": 0.0008,
+   "mid.webp": 0.0093,
+   "thumb.webp": 0.0026
   },
   "signatureAlpha": 0.366,
   "sizes": {
-   "back.webp": 4392,
-   "far.webp": 23132,
+   "back.webp": 4256,
+   "far.webp": 23806,
    "layers.json": 2998,
-   "mid.webp": 45044,
-   "props.webp": 13450,
-   "thumb.webp": 4618
+   "mid.webp": 47472,
+   "props.webp": 13572,
+   "thumb.webp": 4572
   },
-  "total": 93634
+  "total": 96676
  }
 }

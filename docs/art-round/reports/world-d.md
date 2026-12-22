@@ -1020,3 +1020,71 @@ Board: `boards/j5/future_board.jpg`. The orchestrator approved the plan.
 `tests/integrity`, `src/visuals/test`, the Customize screen and the i18n tests: 69 files, 4,074 tests pass. Typecheck 0,
 lint 0.
 
+
+### Stone (the light shafts)
+
+Board: `boards/j5/stone_board.jpg`. The light shafts were the sky's runtime rays, gone with 93c8f12.
+
+- **Smoke Mountain** (classic):
+  - the volcano becomes the scene's one landmark: base radius 290 → 340 and height 194 → 252 (it stood no taller than
+    the snow peaks beside it), with its forest belt, crater glow and plume;
+  - a near stand of three big spruces on a mossy rock knoll at the left (x -34..72, up to 236 lu), behind a grassy lip,
+    overlapping the far peaks;
+  - the bank's pines gather in two stands and the near stand, with clearings between them (sixteen were spread along
+    the bank);
+  - the far forest clusters have uneven sizes and gaps (sixteen stood every 112 lu);
+  - a split erratic boulder and a birch stand by the lean-to, as the right half's near piece;
+  - the far haze drops from 0.20/0.10/0.22 to 0.13/0.05/0.12.
+- **Glacier Valley:**
+  - a near snow-laden spruce (226 lu) and an ice boulder at the bank's front on the left;
+  - the ice-cave crag under the frozen fall is a third bigger and closer, with a wider mouth and longer icicles: the
+    right half's near piece;
+  - the spruce stands are uneven, with gaps by the crag and on the right (they repeated at one height);
+  - a dark rock ledge breaks the bank's front under the camp, and a meltwater channel runs from the cave;
+  - the haze is the new default.
+- **Sabre Savanna:**
+  - one huge near acacia (236 lu) at x 1058, its crown over the escarpment: the right half's foreground piece;
+  - the bank's acacias come in three builds (a broad flat-topped thorn, a tall narrow umbrella, a low wide young tree)
+    at uneven spacing, where five of one build stood; the far acacias vary the same way;
+  - the escarpment parts at x 700-1000, so the plain runs to the horizon behind the herd;
+  - the far haze drops from 0.20/0.10/0.22 to 0.13/0.05/0.12. The dust stays as the scene's warm horizon, and the
+    colour rule holds (mid 1.07% → 0.93%).
+- **Motion:** the plume, the camp smoke and fire, the waterfall, the aurochs, the hunters, the mammoths, the eagle,
+  the sabre-tooth's tail, the deer, the vultures and the dust devil all stay. The code flocks now fly inside a phone's
+  view.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule mid (before → after) |
+  |---|---|---|---|
+  | Smoke Mountain | 94,085 B | 98,235 B | 0.03% → 0.26% |
+  | Glacier Valley | 102,249 B | 103,959 B | 0% |
+  | Sabre Savanna | 93,634 B | 96,676 B | 1.07% → 0.93% |
+
+**At game scale** (`cap_j5/j5_stone_*`):
+
+- No rays.
+- The volcano dominates the classic's middle.
+- The greens and browns are less grey.
+- The crows' code flock sits inside the phone view's top, and was cut at the edge before.
+- The three scenes keep different layouts: a summer valley under the volcano, a winter glacier between twin peaks, and
+  a hazy savanna under a natural arch.
+- What holds them: the near pieces sit at the strips' ends, so the capture camera (x 400-1323) shows them only at its
+  edges. A player sees them when the camera is at their base or follows a push.
+
+**AI tells** (rules 1-6):
+
+1. Specific: yes (the volcano, the glacier, the arch; the hide camps).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes, with fewer repeats (the pines' and acacias' rows broken).
+6. Glow as signal: yes, with no rays; the fire, the crater and the tents' doors at night.
+
+**Scores** (REVIEW's scale; before = REVIEW's latest scene scores, wave A part 2 and job 2):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Smoke Mountain | 3.47 | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the far hills stay soft lumps; the spruces are one build at many sizes |
+| Glacier Valley | 3.50 | 3.6 3.4 3.3 3.4 3.7 3.6 (3.50) | the camp still stands on one band; the snow bank is pale |
+| Sabre Savanna | 3.45 | 3.6 3.2 3.3 3.4 3.8 3.6 (3.48) | the dust haze on the far strip; the near acacia shows at the phone view's edge |
+
