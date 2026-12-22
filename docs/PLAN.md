@@ -369,3 +369,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   Saturday pair is far above the Sunday pair, so content still matters. DV37 (Mon) 165 at 10 h. Followers 163, no new
   comments. No plan change: batch 2 already has weekend reels to test it.
 - 2026-12-22: daily run (batch 2 active: no new content). Token OK. Snapshot taken; numbers in the evening status.
+- 2026-12-22 12:35: DV38 and story-dv38 posted (batch 2 start).
