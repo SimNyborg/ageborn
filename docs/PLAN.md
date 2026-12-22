@@ -370,3 +370,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
   comments. No plan change: batch 2 already has weekend reels to test it.
 - 2026-12-22: daily run (batch 2 active: no new content). Token OK. Snapshot taken; numbers in the evening status.
 - 2026-12-22 12:35: DV38 and story-dv38 posted (batch 2 start).
+- 2026-12-22 evening: DV38 (Tue, Christmas dilemma) 108 at 9 h, 50 % skip, at the weekday wall so far. DV37 169 at 34 h. Followers 163, no new comments. No plan change.
