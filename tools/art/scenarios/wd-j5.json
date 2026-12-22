@@ -1,0 +1,2354 @@
+{
+ "j5_stone_classic_phone": {
+  "query": "left=stone&right=stone&seed=501&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "hide_shield",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "atlatl_thrower",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "bonker",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "bolas_thrower",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_stone_classic_desktop": {
+  "query": "left=stone&right=stone&seed=501&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "hide_shield",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "atlatl_thrower",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "bonker",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "bolas_thrower",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_stone_glacier_valley_phone": {
+  "query": "left=stone&right=stone&seed=502&scene=glacier_valley&foeScene=glacier_valley",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "hide_shield",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "atlatl_thrower",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "bonker",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "bolas_thrower",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_stone_glacier_valley_desktop": {
+  "query": "left=stone&right=stone&seed=502&scene=glacier_valley&foeScene=glacier_valley",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "hide_shield",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "atlatl_thrower",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "bonker",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "bolas_thrower",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_stone_sabre_savanna_phone": {
+  "query": "left=stone&right=stone&seed=503&scene=sabre_savanna&foeScene=sabre_savanna",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "hide_shield",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "atlatl_thrower",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "bonker",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "bolas_thrower",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_stone_sabre_savanna_desktop": {
+  "query": "left=stone&right=stone&seed=503&scene=sabre_savanna&foeScene=sabre_savanna",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "hide_shield",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "atlatl_thrower",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "bonker",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "bolas_thrower",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_bronze_classic_phone": {
+  "query": "left=bronze&right=bronze&seed=504&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "hoplite",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "javelineer",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "phalangite",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "shield_bearer",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_bronze_classic_desktop": {
+  "query": "left=bronze&right=bronze&seed=504&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "hoplite",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "javelineer",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "phalangite",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "shield_bearer",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_bronze_aegean_harbour_phone": {
+  "query": "left=bronze&right=bronze&seed=505&scene=aegean_harbour&foeScene=aegean_harbour",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "hoplite",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "javelineer",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "phalangite",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "shield_bearer",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_bronze_aegean_harbour_desktop": {
+  "query": "left=bronze&right=bronze&seed=505&scene=aegean_harbour&foeScene=aegean_harbour",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "hoplite",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "javelineer",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "phalangite",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "shield_bearer",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_bronze_bronze_city_siege_phone": {
+  "query": "left=bronze&right=bronze&seed=506&scene=bronze_city_siege&foeScene=bronze_city_siege",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "hoplite",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "javelineer",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "phalangite",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "shield_bearer",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_bronze_bronze_city_siege_desktop": {
+  "query": "left=bronze&right=bronze&seed=506&scene=bronze_city_siege&foeScene=bronze_city_siege",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "hoplite",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "javelineer",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "phalangite",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "shield_bearer",
+    660,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_medieval_classic_phone": {
+  "query": "left=medieval&right=medieval&seed=507&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "footman",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "crossbowman",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "flailman",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "destrier_knight",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_medieval_classic_desktop": {
+  "query": "left=medieval&right=medieval&seed=507&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "footman",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "crossbowman",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "flailman",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "destrier_knight",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_medieval_misty_moor_phone": {
+  "query": "left=medieval&right=medieval&seed=508&scene=misty_moor&foeScene=misty_moor",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "footman",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "crossbowman",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "flailman",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "destrier_knight",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_medieval_misty_moor_desktop": {
+  "query": "left=medieval&right=medieval&seed=508&scene=misty_moor&foeScene=misty_moor",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "footman",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "crossbowman",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "flailman",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "destrier_knight",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_medieval_harbour_town_phone": {
+  "query": "left=medieval&right=medieval&seed=509&scene=harbour_town&foeScene=harbour_town",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "footman",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "crossbowman",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "flailman",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "destrier_knight",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_medieval_harbour_town_desktop": {
+  "query": "left=medieval&right=medieval&seed=509&scene=harbour_town&foeScene=harbour_town",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "footman",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "crossbowman",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "flailman",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "destrier_knight",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_gunpowder_classic_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=510&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "fusilier",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "cuirassier",
+    690,
+    10,
+    10
+   ],
+   [
+    1,
+    "fusilier",
+    650,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_gunpowder_classic_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=510&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "fusilier",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "cuirassier",
+    690,
+    10,
+    10
+   ],
+   [
+    1,
+    "fusilier",
+    650,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_gunpowder_treasure_cove_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=511&scene=treasure_cove&foeScene=treasure_cove",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "fusilier",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "cuirassier",
+    690,
+    10,
+    10
+   ],
+   [
+    1,
+    "fusilier",
+    650,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_gunpowder_treasure_cove_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=511&scene=treasure_cove&foeScene=treasure_cove",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "fusilier",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "cuirassier",
+    690,
+    10,
+    10
+   ],
+   [
+    1,
+    "fusilier",
+    650,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_gunpowder_windmill_polder_phone": {
+  "query": "left=gunpowder&right=gunpowder&seed=512&scene=windmill_polder&foeScene=windmill_polder",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "fusilier",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "cuirassier",
+    690,
+    10,
+    10
+   ],
+   [
+    1,
+    "fusilier",
+    650,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_gunpowder_windmill_polder_desktop": {
+  "query": "left=gunpowder&right=gunpowder&seed=512&scene=windmill_polder&foeScene=windmill_polder",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "fusilier",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "corsair",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "cuirassier",
+    690,
+    10,
+    10
+   ],
+   [
+    1,
+    "fusilier",
+    650,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_industrial_classic_phone": {
+  "query": "left=industrial&right=industrial&seed=513&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "coal_miners",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "armoured_car",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_industrial_classic_desktop": {
+  "query": "left=industrial&right=industrial&seed=513&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "coal_miners",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "armoured_car",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_industrial_viaduct_gorge_phone": {
+  "query": "left=industrial&right=industrial&seed=514&scene=viaduct_gorge&foeScene=viaduct_gorge",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "coal_miners",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "armoured_car",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_industrial_viaduct_gorge_desktop": {
+  "query": "left=industrial&right=industrial&seed=514&scene=viaduct_gorge&foeScene=viaduct_gorge",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "coal_miners",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "armoured_car",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_industrial_zeppelin_docks_phone": {
+  "query": "left=industrial&right=industrial&seed=515&scene=zeppelin_docks&foeScene=zeppelin_docks",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "coal_miners",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "armoured_car",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_industrial_zeppelin_docks_desktop": {
+  "query": "left=industrial&right=industrial&seed=515&scene=zeppelin_docks&foeScene=zeppelin_docks",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "coal_miners",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "carbineer",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "armoured_car",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_modern_classic_phone": {
+  "query": "left=modern&right=modern&seed=516&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "commando",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "bazooka_trooper",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "combat_medic",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "assault_gun",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_modern_classic_desktop": {
+  "query": "left=modern&right=modern&seed=516&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "commando",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "bazooka_trooper",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "combat_medic",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "assault_gun",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_modern_desert_airbase_phone": {
+  "query": "left=modern&right=modern&seed=517&scene=desert_airbase&foeScene=desert_airbase",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "commando",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "bazooka_trooper",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "combat_medic",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "assault_gun",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_modern_desert_airbase_desktop": {
+  "query": "left=modern&right=modern&seed=517&scene=desert_airbase&foeScene=desert_airbase",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "commando",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "bazooka_trooper",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "combat_medic",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "assault_gun",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_modern_monsoon_river_phone": {
+  "query": "left=modern&right=modern&seed=518&scene=monsoon_river&foeScene=monsoon_river",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "commando",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "bazooka_trooper",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "combat_medic",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "assault_gun",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_modern_monsoon_river_desktop": {
+  "query": "left=modern&right=modern&seed=518&scene=monsoon_river&foeScene=monsoon_river",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "commando",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "bazooka_trooper",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "combat_medic",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "assault_gun",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_future_classic_phone": {
+  "query": "left=future&right=future&seed=519&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "pulse_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "photon_knight",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "android_pair",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_future_classic_desktop": {
+  "query": "left=future&right=future&seed=519&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "pulse_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "photon_knight",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "android_pair",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_future_skyway_metropolis_phone": {
+  "query": "left=future&right=future&seed=520&scene=skyway_metropolis&foeScene=skyway_metropolis",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "pulse_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "photon_knight",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "android_pair",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_future_skyway_metropolis_desktop": {
+  "query": "left=future&right=future&seed=520&scene=skyway_metropolis&foeScene=skyway_metropolis",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "pulse_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "photon_knight",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "android_pair",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_future_terraformed_gardens_phone": {
+  "query": "left=future&right=future&seed=521&scene=terraformed_gardens&foeScene=terraformed_gardens",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "pulse_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "photon_knight",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "android_pair",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_future_terraformed_gardens_desktop": {
+  "query": "left=future&right=future&seed=521&scene=terraformed_gardens&foeScene=terraformed_gardens",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "pulse_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "photon_knight",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "android_pair",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_cosmic_classic_phone": {
+  "query": "left=cosmic&right=cosmic&seed=522&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "jetpack_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_cosmic_classic_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=522&scene=classic&foeScene=classic",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "jetpack_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_cosmic_ringed_giant_phone": {
+  "query": "left=cosmic&right=cosmic&seed=523&scene=ringed_giant&foeScene=ringed_giant",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "jetpack_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_cosmic_ringed_giant_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=523&scene=ringed_giant&foeScene=ringed_giant",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "jetpack_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_cosmic_nebula_shipyard_phone": {
+  "query": "left=cosmic&right=cosmic&seed=524&scene=nebula_shipyard&foeScene=nebula_shipyard",
+  "bars": false,
+  "vp": "phone",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "jetpack_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    640,
+    10,
+    10
+   ]
+  ]
+ },
+ "j5_cosmic_nebula_shipyard_desktop": {
+  "query": "left=cosmic&right=cosmic&seed=524&scene=nebula_shipyard&foeScene=nebula_shipyard",
+  "bars": false,
+  "vp": "desktop",
+  "tags": [
+   "before",
+   "after"
+  ],
+  "range": [
+   90,
+   90
+  ],
+  "every": 1,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": [
+   [
+    0,
+    "star_legionnaire",
+    700,
+    10,
+    10
+   ],
+   [
+    0,
+    "ion_ranger",
+    660,
+    10,
+    10
+   ],
+   [
+    1,
+    "jetpack_trooper",
+    700,
+    10,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    640,
+    10,
+    10
+   ]
+  ]
+ }
+}
