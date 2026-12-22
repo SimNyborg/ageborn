@@ -36,6 +36,9 @@ export type SigShot = keyof typeof SIG_SHOT_CODE;
 /** `variant` of `fx.war_cry_ring`. */
 export const WAR_CRY_CODE = { shield: 0, speed: 1, damage: 2 } as const;
 /** `kind` of `fx.formation_glyph` by formation (A18.17.5: shield, spears, musket, arrowhead, paw; square, shell). */
+/** The height of a tunneler's mound over the ground (lu, `fx.tunnel_mound` at its size): the burrowed pip rides on it. */
+const MOUND_TOP_LU = 16;
+
 export const FORMATION_GLYPH_CODE: Readonly<Record<FormationKind, number>> = { shieldWall: 0, phalanx: 1, firingLine: 2, wedge: 3, pack: 4, square: 5, testudo: 6 };
 /** `kind` of `fx.state_icon`. */
 export const STATE_ICON_CODE = { charging: 0, aiming: 1, raid: 2, burning: 3, burrowed: 4, raging: 5 } as const;
@@ -947,11 +950,14 @@ export class SignatureOverlay {
         p = { fx, kind, leaving: false, stacks };
         this.pips.set(u.id, p);
       }
-      // on the left end of the bar (the HP pip), a little below its top
+      // on the left end of the bar (the HP pip), a little below its top; a burrowed tunneler's rides over its mound
+      // (the body it would sit on is hidden underground)
       const w = this.host.barWidth(u);
-      p.fx.root.position.set(u.drawX - w / 2 - 5 / scale, this.host.barTop(u) + 2.5 / scale);
+      const under = kind === 'burrowed' && this.underground(u.id);
+      if (under) p.fx.root.position.set(u.drawX, u.y - MOUND_TOP_LU - 9 / scale);
+      else p.fx.root.position.set(u.drawX - w / 2 - 5 / scale, this.host.barTop(u) + 2.5 / scale);
       p.fx.root.scale.set(k);
-      p.fx.root.visible = u.view.root.visible;
+      p.fx.root.visible = under || u.view.root.visible;
       p.fx.update(gameDt);
     }
     for (const [id, p] of this.pips) {
@@ -1229,11 +1235,12 @@ export class SignatureOverlay {
   }
 
   /** Makes an overlay effect on a layer and plays it at the origin (the overlay places its root every frame). */
-  private make(effectId: string, layer: Container, o: Record<string, number>): EffectView {
+  /** An effect played at `at` from its start (a player's world motes measure the root's moves from there). */
+  private make(effectId: string, layer: Container, o: Record<string, number>, at: { x: number; y: number }): EffectView {
     const opts = { ...o, ...this.motionOpts() };
     const fx = this.host.art.createEffect(effectId, opts);
     layer.addChild(fx.root);
-    fx.playAt({ x: 0, y: 0 }, opts);
+    fx.playAt(at, opts);
     return fx;
   }
 
@@ -1248,7 +1255,7 @@ export class SignatureOverlay {
       }
       let fx = this.burns.get(id);
       if (!fx) {
-        fx = this.make('fx.burn', this.host.layers.vfx, { size: sizeCodeOf(u.def), heightLu: bodyHeightLu(u), durationMs: 600_000 });
+        fx = this.make('fx.burn', this.host.layers.vfx, { size: sizeCodeOf(u.def), heightLu: bodyHeightLu(u), durationMs: 600_000 }, { x: u.drawX, y: u.y });
         this.burns.set(id, fx);
       }
       fx.root.position.set(u.drawX, u.y);
@@ -1305,7 +1312,7 @@ export class SignatureOverlay {
         root.visible = false;
         let m = this.mounds.get(id);
         if (!m) {
-          m = this.make('fx.tunnel_mound', this.host.layers.ground, { dir: facingOf(u.side) });
+          m = this.make('fx.tunnel_mound', this.host.layers.ground, { dir: facingOf(u.side) }, { x: u.drawX, y: u.y });
           this.mounds.set(id, m);
         }
         m.root.position.set(u.drawX, u.y);
@@ -1314,15 +1321,14 @@ export class SignatureOverlay {
         const last = this.furrowAt.get(id);
         if (!reduce && (last === undefined || this.clockMs - last >= d2.tunnelTrailEveryMs) && this.host.near(u.drawX)) {
           this.furrowAt.set(id, this.clockMs);
-          const f = this.make('fx.tunnel_trail', this.host.layers.ground, { dir: facingOf(u.side), durationMs: 1800 });
-          f.root.position.set(u.drawX, u.y);
+          const f = this.make('fx.tunnel_trail', this.host.layers.ground, { dir: facingOf(u.side), durationMs: 1800 }, { x: u.drawX, y: u.y });
           this.furrows.push(f);
         }
       } else if (tn.phase === 'surfacing') {
         if (fresh) {
           if (v.hasPose?.('surface') === true) u.view.play('surface');
           const tele = Math.max(200, (ab?.telegraphMs ?? 1500) - ms);
-          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side });
+          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: u.drawX, y: u.y });
           this.cracks.get(id)?.destroy();
           this.cracks.set(id, c);
         }

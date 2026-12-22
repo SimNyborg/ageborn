@@ -268,8 +268,8 @@ export const STATE_ICON_LAYERS: Readonly<Record<SigStateIcon, readonly GlyphLaye
   ],
   // Burning (drop 2): a flame with its inner tongue cut out
   burning: [
-    { d: blob([0, -7.4, 2.6, -3.6, 4.6, -0.4, 4.4, 3, 2.2, 5.8, -2.2, 5.8, -4.4, 3, -4.4, -0.8, -2.6, -2.2, -1.2, -4.6], 0.9) },
-    { d: blob([0.2, -1.4, 1.8, 1.4, 1.6, 4.2, -1.6, 4.2, -1.8, 1.6], 0.9), zone: 'dark' },
+    { d: blob([0.8, -7.8, 2.5, -4.8, 3.3, -3, 4.9, -5, 5.5, -1.2, 4.7, 2.7, 2.4, 5.5, -2.2, 5.5, -4.7, 2.9, -5.3, -0.6, -4.3, -3.8, -3.1, -1.6, -1.5, -4.6], 0.9) },
+    { d: blob([0.4, -1.9, 1.7, 0.5, 2.1, 2.9, 0.7, 4.3, -1.2, 4.3, -2.1, 2.7, -1.5, 0.5], 0.9), zone: 'dark' },
   ],
   // Burrowed (drop 2, Tunnel): an arrow going down into a mound
   burrowed: [
@@ -1237,10 +1237,13 @@ const RAGE = 0xe0784e;
 /** A Spotting flare: a pale signal yellow. */
 const FLARE = 0xfff0b0;
 
-/** A flame tongue standing on its base (y 0), about 15 lu tall at scale 1: a rim, a body and a pale core. */
+/**
+ * A flame tongue standing on its base (y 0), about 15 lu tall at scale 1: A11's brown rim (as the damage fire's
+ * `fx.p.dmgFlame`, under the colour rule's 40% saturation), a peach body and a pale core.
+ */
 part('fx.sig.p.flame', [
-  { d: blob([0, -15, 3.2, -9.4, 5.6, -3.8, 5.2, 0.8, 2.6, 3.2, -2.6, 3.2, -5.2, 0.8, -5.4, -3.8, -2.4, -7.8], 0.9), zone: '#EAC29C', line: 0, shade: false, light: false },
-  { d: blob([0.4, -10.8, 2.6, -6.2, 3.7, -2, 2.9, 1.5, 0, 2.6, -2.9, 1.5, -3.5, -2.4, -1.4, -5.6], 0.9), zone: '#F7DDBA', line: 0, shade: false, light: false },
+  { d: blob([0, -15, 3.2, -9.4, 5.6, -3.8, 5.2, 0.8, 2.6, 3.2, -2.6, 3.2, -5.2, 0.8, -5.4, -3.8, -2.4, -7.8], 0.9), zone: '#A2806A', line: 0, shade: false, light: false },
+  { d: blob([0.3, -13, 2.7, -7.8, 4.3, -2.6, 3.8, 1.5, 0, 2.5, -3.8, 1.5, -4.3, -2.8, -2, -6.6], 0.9), zone: '#F2D2A8', line: 0, shade: false, light: false },
   { d: ellipse(0, -0.8, 2.1, 2.6), zone: '#FFF6E6', line: 0, shade: false, light: false },
 ]);
 
@@ -1293,10 +1296,10 @@ part('fx.sig.p.claws', [{ d: join(limb(-6.4, -6, 0.5, -1.6, 6.4, 1.5), limb(-1.6
 
 /** Where the tongues stand on the body, as shares of its width (x) and height (y, up), and their sizes. */
 const TONGUES: readonly (readonly [x: number, y: number, k: number])[] = [
-  [-0.22, 0.16, 1.0],
-  [0.2, 0.3, 0.85],
-  [-0.04, 0.52, 0.7],
-  [0.3, 0.08, 0.75],
+  [-0.22, 0.2, 1.0],
+  [0.22, 0.36, 0.85],
+  [-0.04, 0.58, 0.7],
+  [0.3, 0.1, 0.75],
 ];
 
 class BurnFx implements CustomFx {
@@ -1336,7 +1339,7 @@ class BurnFx implements CustomFx {
       const [sx, sy, k] = TONGUES[i] ?? [0, 0.2, 0.8];
       const s = ctx.sprite('fx.sig.p.flame');
       ctx.layer.addChild(s);
-      this.tongues.push({ s, x: sx * w, y: -sy * this.h, k: k * (0.95 + 0.3 * this.kBody), ph: ctx.rng.next() * Math.PI * 2, w: 9 + ctx.rng.next() * 5 });
+      this.tongues.push({ s, x: sx * w, y: -sy * this.h, k: k * (1.2 + 0.35 * this.kBody), ph: ctx.rng.next() * Math.PI * 2, w: 9 + ctx.rng.next() * 5 });
     }
     // `out: 1` (the overlay retires a burn that ran out): the flames start full and die down
     if (flag(o, 'out')) {
@@ -1419,6 +1422,7 @@ class FocusHeatFx implements CustomFx {
   private t = 0;
   private sparkAcc = 0;
   private readonly glow: Sprite;
+  private readonly disc: Sprite;
   private readonly core: Sprite;
   private readonly ring: Sprite | null;
   private readonly motes: Motes;
@@ -1444,10 +1448,13 @@ class FocusHeatFx implements CustomFx {
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = tint;
     this.glow.blendMode = 'add';
+    // the heated metal itself, drawn plain (an additive glow alone washes out on a pale sky): dull red to white
+    this.disc = ctx.sprite('fx.p.disc');
+    this.disc.tint = tint;
     this.core = ctx.sprite('fx.p.flash');
     this.core.tint = mixRgb(tint, WHITE, 0.55);
     this.core.blendMode = 'add';
-    ctx.layer.addChild(this.glow, this.core);
+    ctx.layer.addChild(this.glow, this.disc, this.core);
     // from the fourth hit on, a heat ring shimmers out from the bite on the wind-up
     this.ring = this.step >= 4 && !this.lite ? ctx.sprite('fx.p.ring') : null;
     if (this.ring) {
@@ -1464,13 +1471,16 @@ class FocusHeatFx implements CustomFx {
     const u = Math.min(1, this.t / this.dur);
     // builds over the wind-up and peaks at the bite, then cools in 180 ms
     const cool = this.t > this.dur ? Math.max(0, 1 - (this.t - this.dur) / 180) : 1;
-    const build = 0.35 + 0.65 * u * u;
-    const k = (0.7 + 0.85 * this.heat) * build;
+    // the heat the earlier hits left shows from the start of the wind-up; it builds to the bite
+    const build = 0.6 + 0.4 * u * u;
+    const k = (0.95 + 1.1 * this.heat) * build;
     const pulse = this.reduce ? 0 : 0.06 * Math.sin(this.t / 28);
     this.glow.scale.set(k * (1 + pulse));
-    this.glow.alpha = (0.45 + 0.45 * this.heat) * cool * build;
-    this.core.scale.set(0.22 + 0.32 * this.heat * build);
-    this.core.alpha = (0.55 + 0.4 * this.heat) * cool * build;
+    this.glow.alpha = (0.6 + 0.4 * this.heat) * cool * build;
+    this.disc.scale.set((0.32 + 0.22 * this.heat) * build * (1 + pulse));
+    this.disc.alpha = 0.9 * cool;
+    this.core.scale.set(0.26 + 0.36 * this.heat * build);
+    this.core.alpha = (0.6 + 0.4 * this.heat) * cool * build;
     if (this.ring) {
       const rr = (this.t % 260) / 260;
       this.ring.scale.set(0.5 + 1.1 * rr, (0.5 + 1.1 * rr) * 0.8);
@@ -1491,6 +1501,7 @@ class FocusHeatFx implements CustomFx {
     this.motes.update(dtMs);
     if (cool <= 0 && this.motes.empty) {
       this.glow.visible = false;
+      this.disc.visible = false;
       this.core.visible = false;
       if (this.ring) this.ring.visible = false;
       this.done = true;
@@ -1499,6 +1510,7 @@ class FocusHeatFx implements CustomFx {
 
   destroy(): void {
     this.glow.destroy();
+    this.disc.destroy();
     this.core.destroy();
     this.ring?.destroy();
     this.motes.destroy();
@@ -1541,6 +1553,9 @@ export function tunnelBurstRecipe(k: FxKit, out: boolean, lite: boolean, reduce:
   if (out && !lite && !reduce) particles.push({ sprite: 'fx.p.rock2', count: 3, life: [360, 520], speed: [120, 200], angle: [-120, -60], gravity: 820, scale: [0.8, 0.6], alpha: [1, 0.5], spin: [-400, 400], tint: DIRT_DARK });
   return { id: `fx.tunnel_burst/${out ? 'out' : 'in'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: out ? 640 : 760, sprites, particles };
 }
+
+/** The mound's scale over its part (34 x 11 lu): about 50 x 16 lu, wide enough to read under a troop's bar at 844 px. */
+const MOUND_K = 1.45;
 
 /**
  * `fx.tunnel_mound` `{ dir, durationMs }` (custom, a loop the view moves with the tunneler): the hump of dirt rolling
@@ -1588,10 +1603,10 @@ class MoundFx implements CustomFx {
     // a heave every 420 ms (a scoop underground); Reduce motion keeps a slow swell
     const ph = (this.t % 420) / 420;
     const heave = this.reduce ? 0.03 * Math.sin((this.t / 900) * Math.PI * 2) : 0.1 * Math.sin(ph * Math.PI) * Math.sin(ph * Math.PI);
-    this.mound.scale.set((1.02 - heave * 0.4) * this.dir * grow, (0.95 + heave) * grow * fade);
+    this.mound.scale.set(MOUND_K * (1.02 - heave * 0.4) * this.dir * grow, MOUND_K * (0.95 + heave) * grow * fade);
     this.mound.alpha = fade;
-    this.back.position.set(-this.dir * 13, 1);
-    this.back.scale.set(0.8 * this.dir * grow, 0.55 * grow * fade);
+    this.back.position.set(-this.dir * 13 * MOUND_K, 1);
+    this.back.scale.set(0.8 * MOUND_K * this.dir * grow, 0.55 * MOUND_K * grow * fade);
     this.back.alpha = 0.85 * fade;
     if (!this.lite && this.outT < 0) {
       this.acc += dtMs;
@@ -1599,7 +1614,7 @@ class MoundFx implements CustomFx {
       while (this.acc >= 150) {
         this.acc -= 150;
         // clods tumble off the crown and roll back down the lane (they stay where they fell)
-        this.motes.add('fx.p.clod', { x: this.dir * (2 + r.next() * 8), y: -9, vx: -this.dir * (20 + r.next() * 40), vy: -(this.reduce ? 20 : 50 + r.next() * 50), g: 520, life: 320 + r.next() * 120, s0: 0.75, s1: 0.6, a0: 1, a1: 0.2, spin: this.reduce ? 0 : (r.next() - 0.5) * 12, world: true }, DIRT);
+        this.motes.add('fx.p.clod', { x: this.dir * (2 + r.next() * 8) * MOUND_K, y: -9 * MOUND_K, vx: -this.dir * (20 + r.next() * 40), vy: -(this.reduce ? 20 : 50 + r.next() * 50), g: 520, life: 320 + r.next() * 120, s0: 0.75, s1: 0.6, a0: 1, a1: 0.2, spin: this.reduce ? 0 : (r.next() - 0.5) * 12, world: true }, DIRT);
       }
     }
     this.motes.update(dtMs);
@@ -1640,11 +1655,12 @@ class TunnelTrailFx implements CustomFx {
     }
     const r = ctx.rng;
     const life = Math.max(600, Math.min(2600, o['durationMs'] ?? 1800));
-    // the furrow: a flat dark streak of turned earth (stays on the ground where it was dug)
-    this.motes.add('fx.sig.p.skid', { x: -dir * 10, y: 1, life, s0: 1.6, s1: 1.6, sy: 1.4, a0: 0.55, a1: 0, world: true, rot: dir < 0 ? Math.PI : 0 }, DIRT_DARK);
+    // the furrow: a flat dark streak with a crest of fresh, paler earth along it (stays on the ground where it was dug)
+    this.motes.add('fx.sig.p.skid', { x: -dir * 14, y: 1, life, s0: 2.2, s1: 2.2, sy: 1.8, a0: 0.75, a1: 0, world: true, rot: dir < 0 ? Math.PI : 0 }, DIRT_DARK);
+    this.motes.add('fx.sig.p.skid', { x: -dir * 14, y: -1.2, life: life * 0.8, s0: 2, s1: 2, sy: 0.8, a0: 0.8, a1: 0, world: true, rot: dir < 0 ? Math.PI : 0 }, DIRT_LIGHT);
     if (lite) return;
-    for (let i = 0; i < 2; i++) {
-      this.motes.add('fx.p.dust', { x: -dir * (8 + r.next() * 10), y: -2, vx: -dir * (6 + r.next() * 10), vy: -(6 + r.next() * 8), drag: 1.2, life: 700 + r.next() * 300, s0: 0.6, s1: 1.4, sy: 0.7, a0: 0.5, a1: 0, world: true, inShare: 0.15 }, DIRT_LIGHT);
+    for (let i = 0; i < 3; i++) {
+      this.motes.add('fx.p.dust', { x: -dir * (8 + r.next() * 14), y: -2, vx: -dir * (6 + r.next() * 10), vy: -(6 + r.next() * 8), drag: 1.2, life: 700 + r.next() * 300, s0: 0.6, s1: 1.4, sy: 0.7, a0: 0.5, a1: 0, world: true, inShare: 0.15 }, DIRT_LIGHT);
     }
   }
 
@@ -1657,6 +1673,15 @@ class TunnelTrailFx implements CustomFx {
   destroy(): void {
     this.motes.destroy();
   }
+}
+
+const CRACK_DARK = 0x3a2e26;
+const CRACK_HOT = 0xfff0d2;
+const CRACK_GLOW = 0xffcf98;
+
+/** The telegraph's beat, 0..1: twice a second, quickening to four at the breakout; held at half with Reduce motion. */
+function beatOf(t: number, u: number, reduce: boolean): number {
+  return reduce ? 0.5 : 0.5 + 0.5 * Math.sin((t / 1000) * Math.PI * 2 * (2 + 2 * u));
 }
 
 /**
@@ -1686,10 +1711,10 @@ class SurfaceCrackFx implements CustomFx {
     this.rim = ctx.sprite('fx.p.groundDisc');
     this.rim.tint = DIRT_DARK;
     this.glow = ctx.sprite('fx.p.glow');
-    this.glow.tint = 0xffa860;
+    this.glow.tint = CRACK_GLOW;
     this.glow.blendMode = 'add';
     this.cracks = ctx.sprite('fx.sig.p.cracks');
-    this.cracks.tint = 0x3a2e26;
+    this.cracks.tint = CRACK_DARK;
     ctx.layer.addChild(this.rim, this.glow, this.cracks);
     this.update(0);
   }
@@ -1700,19 +1725,21 @@ class SurfaceCrackFx implements CustomFx {
     const u = Math.min(1, this.t / this.dur);
     const e = 1 - (1 - u) * (1 - u);
     const end = this.t > this.dur ? Math.max(0, 1 - (this.t - this.dur) / 220) : 1;
-    // the ring widens from 14 lu to 30 lu across the ground (flat: y x 0.32)
-    const r = (1.4 + 1.6 * e) * (1 + (this.t > this.dur ? 0.2 * (1 - end) : 0));
+    // the ring widens from 20 lu to 40 lu across the ground (flat: y x 0.32), wider than the troop rising in it
+    const r = (2 + 2 * e) * (1 + (this.t > this.dur ? 0.2 * (1 - end) : 0));
     // the ground trembles faster as it nears the breakout (not with Reduce motion)
     const shake = this.reduce ? 0 : (0.4 + 1.2 * u) * Math.sin(this.t / (30 - 14 * u));
     this.cracks.position.set(shake, 0);
     this.cracks.scale.set(r, r * 0.32);
     this.cracks.alpha = (0.55 + 0.45 * e) * end;
+    // the cracks open dark and run hot toward the breakout (pale, so the glow is not mistaken for a team's colour)
+    this.cracks.tint = mixRgb(CRACK_DARK, CRACK_HOT, e * (0.75 + 0.25 * beatOf(this.t, u, this.reduce)));
     this.rim.scale.set(r * 1.05, r * 0.3);
-    this.rim.alpha = 0.32 * end * Math.min(1, this.t / 200);
+    this.rim.alpha = 0.45 * end * Math.min(1, this.t / 200);
     // the glow beats twice a second, quickening, and swells to the breakout
-    const beat = this.reduce ? 0.5 : 0.5 + 0.5 * Math.sin((this.t / 1000) * Math.PI * 2 * (2 + 2 * u));
+    const beat = beatOf(this.t, u, this.reduce);
     this.glow.scale.set(r * (0.9 + 0.2 * beat), r * 0.42 * (0.9 + 0.2 * beat));
-    this.glow.alpha = (0.18 + 0.4 * e) * (0.75 + 0.25 * beat) * end;
+    this.glow.alpha = (0.3 + 0.5 * e) * (0.75 + 0.25 * beat) * end;
     if (!this.lite && !this.reduce && this.t < this.dur) {
       this.acc += dtMs;
       const rng = this.ctx.rng;
