@@ -27,6 +27,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -68,6 +69,12 @@ LOOK_HIGHLIGHT = 0.9     # below 0.9 the polished brass turns too saturated for 
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.9, "cavity": 0.85, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder bruiser (a square jaw, a broken nose, small deep-set eyes under
+# an angry brow) with his own waxed handlebar moustache: a stocky build
+HEAD_TYPE = H.card("gunpowder", "bruiser", hair=None, beard=None, moustache=None, brow="angry", brow_w=1.3,
+                   tone="rosy")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", BOMB: "iron", SEAM: "iron", SHOE: "leather", _FAR(SHOE): "leather",
                   GAITER: "leather", _FAR(GAITER): "leather", B.BLACK: "leather", CORD: "cloth", B.CREAM: "cloth",
                   _FAR(B.CREAM): "cloth", B.LEATHER: "leather", FLAP: "leather", B.BRASS: "bronze",
@@ -83,7 +90,7 @@ TUFT = "#F6DCF0"
 BURST = "#D995C2"       # W2 review: the rocket plume's star burst (a mid pink: matte, under the highlight band)
 FIREWORKS_KINDS = {"#5A4A7A": "ceramic", "#7E6EA2": "ceramic", "#E2C36E": "gold", "#E8D8C0": "cloth",
                    STAR: "gold", TUFT: "cloth", BURST: "ceramic"}
-SKINS = {"fireworks_grenadier": {"palette": FIREWORKS, "kinds": FIREWORKS_KINDS}}
+SKINS = {"fireworks_grenadier": {"palette": dict(SKIN_PALETTE, **FIREWORKS), "kinds": FIREWORKS_KINDS}}
 
 HR = (0.0, B.ARM_Y["r"], B.HAND_Z)
 HL = (0.0, B.ARM_Y["l"], B.HAND_Z)
@@ -216,13 +223,11 @@ def build(rig):
     look.team_part(rig, "tails", g)          # W2: a team-dark band over the cream hem
 
     # head: face kit, a big waxed handlebar moustache, sideburns, the mitre cap
-    head = G.head_geos(center=(2, 0, 49.0), nose=(14.0, -0.6, 47.2), nose_r=(3.8, 3.2, 3.6))
     hair = Geo().blob((-5.0, 0, 47.5), (5.8, 10.4, 6.4), p=2.2)
     hair.blob((4.0, -10.0, 45.0), (3.6, 2.2, 5.0), p=2.2)       # sideburn
-    K.face2(rig, [head, hair], B.SKIN, cx=12.2, cz=50.0, eye_dy=(-4.6, 4.4),
-            eye_r=(3.8, 3.5, 4.4), brow=HAIR, mouth_dz=-8.6, mouth_x=12.8,
-            eye_at=(14.0, 50.2), mark_r=4.1)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=HAIR, c=(2, 0, 49.0), r=(11.6, 11.0, 11.4), cx=12.2, cz=50.0,
+           nose=(14.0, -0.6, 47.2), eye_dy=(-4.6, 4.4), eye_r=(3.8, 3.5, 4.4), mouth_x=12.8, mouth_dz=-8.6,
+           capped=True, extra_geos=[hair], brow_hex=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     g = Geo().blob((13.8, -4.0, 44.0), (2.8, 4.6, 2.0), p=2.2, rot=(22, 0, 0))
     g.blob((13.8, 3.0, 44.0), (2.8, 4.6, 2.0), p=2.2, rot=(-22, 0, 0))
@@ -287,6 +292,8 @@ def build(rig):
     g = Geo().sphere((bx + 7.0, by - 1.8, bz + 13.0), 1.5, cuts=3)
     rig.part("spark", g, glow="#FFFFFF", outline=0)
     rig.track("muzzle", "bomb", BOMB_C)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.28, 48.79), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

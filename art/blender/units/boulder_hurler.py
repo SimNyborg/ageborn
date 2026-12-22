@@ -22,6 +22,7 @@ Animation (ANIM_SPEC G1 stomp, appendix B throwers: overhead and chest put):
 """
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge
@@ -38,6 +39,9 @@ FEET = (120, 220)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone bruiser as a strongman: a square jaw under his bristly beard, a
+# broken nose, beady eyes, gritted teeth
+HEAD_TYPE = H.card("stone", "bruiser", hair=None, beard=None, ridge=1.2, nose_k=1.1, mouth="grin", lid=0.1, tone=None)
 SKIN = "#C7A083"
 BEARD = "#4A3A30"
 FUR = "#6F6355"
@@ -107,7 +111,7 @@ def build(rig):
     # small head, bald crown with a team rag band, a bristly beard
     beard = Geo().blob((7.0, 0, 41.5), (8.0, 9.6, 5.6), p=2.3)
     band = Geo().lathe([(9.0, 0), (9.9, 0.4), (9.9, 3.8), (8.6, 4.2)], (1.4, 0, 51.4), (0.2, 0, 55.2), segs=22)
-    face = K.head(rig, SKIN, z=47.0, r=(9.4, 9.0, 9.4), jaw=(7.0, 8.0, 5.2), nose=3.0, eye_r=3.4,
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=47.0, r=(9.4, 9.0, 9.4), jaw=(7.0, 8.0, 5.2), nose=3.0, eye_r=3.4,
                   eye_gap=(-4.0, 3.4), extra_geos=(beard, band), brow_col=BEARD)
     rig.part("head", beard, BEARD, finish="hair")
     rig.part("head", band, team=True, outline=0.7)
@@ -130,6 +134,7 @@ def build(rig):
     _rock(rig, "spare", (12.0, -2.0, ROCK_R * 0.9))
     ARM_R = body.arm("r")
     ARM_L = body.arm("l")
+    H.pin_head(rig, (3.21, 45.74))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

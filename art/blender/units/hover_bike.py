@@ -64,6 +64,7 @@ RIG = None
 
 
 def build(rig):
+    rig.visor_rest = "dot"   # Track FACES: this card's resting visor glyph (kit_future)
     global RIG
     RIG = rig
     W.trooper(rig, helmet_kind="android", team_greave=True, pack=False, head=(1, 0, 38), strip=False)

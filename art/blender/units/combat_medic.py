@@ -24,6 +24,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -54,6 +55,11 @@ TROUSERS = "#767B5A"     # kit_modern.legs_v3's olive trousers
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern round type (a round kind face, a bulb nose, smiling crescent eyes):
+# the medic, a standard build
+HEAD_TYPE = H.card("modern", "round", hair=None, moustache=None, tone="olive")
+BUILD = "standard"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.CREAM: "cloth",
                            WHITE: "cloth", TROUSERS: "cloth", R.OLIVE: "iron", MW.CHIP: "iron", MW.BOOT: "leather",
                            "#2B2A2E": "leather", R.LEATHER: "leather", R.GUNMETAL: "iron", R.STEEL: "iron",
@@ -76,7 +82,8 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    face = W.trooper(rig, hat="round", team_cover=False, brow_angry=False, mouth_shape="smile", mouth_w=5.0,
+    face = W.trooper(rig, head_spec=HEAD_TYPE,
+                     hat="round", team_cover=False, brow_angry=False, mouth_shape="smile", mouth_w=5.0,
                      boot=MW.BOOT)
     del face
     MW.tunic_w3(rig, brace=None, pocket=KM.BRASS)   # W3: the tunic's team-dark hem and pocket flap, a side seam
@@ -103,6 +110,8 @@ def build(rig):
     rig.track("muzzle", "pistol", MUZ)
     R.muzzle_flash(rig, "pistol", MUZ, size=0.9)
     KI.loose(rig, "pistol_loose", HR, lambda j: _pistol(rig, j))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

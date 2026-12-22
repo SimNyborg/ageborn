@@ -22,6 +22,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -38,6 +39,9 @@ FEET = (116, 196)
 ANCHORS = {"head": (4, 60), "hitCenter": (0, 29)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone youth as a wiry runner: a pointed chin, a snub nose, big eyes
+# looking ahead, soot smudges, a grin
+HEAD_TYPE = H.card("stone", "youth", jaw="pointed", nose="snub", hair=None, marks=("soot",), mouth="grin", look=(0.4, 0.1), tone=None)
 SKIN = "#E3BE9C"
 HAIR = "#4E4038"
 FUR = "#7A6B5E"
@@ -133,7 +137,7 @@ def build(rig):
     # wild swept-back hair in a team rag, soot smudges, a bone whistle
     hair = Geo().blob((-3.0, 0, 54.0), (9.4, 10.0, 5.4), p=2.2)
     rag = Geo().lathe([(9.6, 0), (10.4, 0.4), (10.4, 2.6), (9.2, 3.0)], (1.4, 0, 51.6), (0.2, 0, 54.4), segs=22)
-    face = K.head(rig, SKIN, z=46.0, r=(10.0, 9.6, 10.0), jaw=(7.0, 7.8, 5.0), extra_geos=(hair, rag),
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=46.0, r=(10.0, 9.6, 10.0), jaw=(7.0, 7.8, 5.0), extra_geos=(hair, rag),
                   brow_col=HAIR, grin="smile")
     rig.part("head", hair, HAIR, finish="hair")
     rig.part("head", rag, team=True, outline=0.7)
@@ -168,6 +172,7 @@ def build(rig):
     rig.track("torchTip", "torch", TIP)
     ARM_R = body.arm("r", "torch", (fr[0], fr[1], fr[2] + TORCH_LEN))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (1.18, 47.78))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

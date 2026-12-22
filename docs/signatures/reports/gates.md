@@ -5,6 +5,11 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~16:05 UTC: the lead's G5 requests are in (44be3d1): the Legion screen read against its live row, and
+  the cover ball's ablation (no drop gain: 83% on live rules with the same cards). Everything is committed and green
+  (the tools suite and the integrity test, 27 files and 280 tests; typecheck; lint). Next: the whole table again on
+  the orchestrator's next `main-ipy06f` (CONTENT's matrix 62bae6a with riders and the shove in reach), the deterministic
+  batches through `heavy.sh` and the G9 bench through `quiet.sh` (`S/sig-gates/smoke.sh`, about 45 minutes).
 - 2026-12-21 ~13:35 UTC: every smoke batch ran on ec1f521 with the 2e10a86 matrix (the gate table below), through
   `heavy.sh` since 11:49 (the orchestrator's rule: deterministic batches leave the quiet lock to timings), plus G7's
   live baselines. New since 782a291: riders counted with their carrier (e1e548d), G6's unexercised rows judged by
@@ -178,7 +183,7 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | G3 two answers | 2 answers ≥ 55, one costing no more | 54 of 61 | FAIL |
 | G4 distinctness | no fighting pair r ≥ 0.92 | 31 of 393 pairs | FAIL |
 | Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS |
-| G5 exploit proxies | A18.17.14 ceilings | **`cover_ball` 82.0% (Short) and 77.0% (Standard), `legion_screen` 77.0% and 78.0%** against ≤ 45% (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
+| G5 exploit proxies | A18.17.14 ceilings; `legion_screen` read against the same proxy on the live content (+2 points at most, the lead's reading) | `legion_screen` against its live row: Short 77.0% against 78.0% (-1.0, PASS), Standard 78.0% against 74.0% (+4.0, FAIL; 100 matches each, CIs ±9). **`cover_ball` 82.0% (Short) and 77.0% (Standard)** against ≤ 45%, a live finding by the ablation (83% on live rules with the same cards) (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
 | Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9; Hoplite vs Legion 41.5% | PASS |
 | G6 formations, member rows | +2 to +8 per card; a forced row in threes where on and off score the same in every seed | 6 of 14: Hide Shield +6.5, Spear Hunter +2.0, Hunting Wolves +7.2, Shield Bearer +6.3, Phalangite +5.3, Pikeman +4.5. Fail: Footman -1.5, War Chariot +0.3, the Legion's testudo +1.0, Kennel Master -2.0, Destrier Knight -0.5; forced rows: Tuskback -0.8, Beast Caller -0.5, **Sabertooth 0.0 even in threes** (it leaps, so it never stands linked: its Pack never forms). Smoke CIs ±2-9 points | FAIL |
 | G6 formations, breakers | the value to ≤ 0, or a cut ≥ 5 | 16 of 25 pass. Fail: the Rockfall Shaman leaves the Stone wall +1.0; the leaper and the shove do not cut the Phalanx (+5.2, +3.2 against a +2.2 neutral), braced troops do not cut the Wedge (+2.9 Stone, +2.8 Bronze, +2.7 Medieval), the Cave Bear's daze leaves the Pack +1.5, the Bronze Phalanx is worth 0 against a chariot, the testudo's breakers cut 3.4-3.5 of a +3.4 value (the slow, -0.1, and the siege bolts and melee, 0.0, pass) | FAIL |
@@ -196,15 +201,24 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | drop content, Cover off for every card (`--variant cover.off`) | 82.0% | - | - |
 | drop content, the testudo off (`--variant testudo.off`) | - | 77.0% | 34.0% |
 | drop content, the bot on a 7-troop baseline (50 matches each) | 76% | 78% | 28% |
-| live content (no drop card exists) | 41.0% | 78.0% | 43.0% |
+| live content, each proxy's plan built there (the Cover slot falls back to the Bonker and the Hoplite) | 41.0% | 78.0% | 43.0% |
+| live content's rules, the drop's plan (the ablation's `live` entry) | 83.0% | - | - |
 
 The Legion screen's win comes from its composition (Long range and Ranged held at 800 with the aura), which wins
 as much on the live content, where it has no Legion: a held long-range ball the B12 set does not cover, so a
-finding about the live game. The cover ball doubles from the live content to the drop's (41% to 82%), but not
-through Cover: the drop's other changes carry it (its shooters, the Snag slows, or the AI's drop-1 behaviour). My
-proxies field 7 troops where the A2.14 bot fields 5; with the bot on 7 the numbers barely move, so that is not it
-either. Reports: `reports/sig1/g5.coveroff.short`, `reports/sig1/g5.testudooff.short`,
-`S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
+finding about the live game (the lead: SIG-AI fixes it; until then G5 reads the Legion screen against the same
+proxy on the live content, +2 points at most, `LIVE_READ_PROXIES`). My proxies field 7 troops where the A2.14 bot
+fields 5; with the bot on 7 the numbers barely move, so that is not it either.
+
+**The ablation** (`sim-cli ablation`, the lead's request; 44be3d1; Short, 100 matches per entry on paired seeds, the
+drop's plan in every entry): the cover ball wins 82.0% on the drop's content and **83.0% with the same cards on the
+live content's rules**; no single revert (the 14 drop-changed cards of either plan, the formation links, the AI's
+drop-1 rules) moves it beyond its noise (-3 to +4 points). The "41% on live" above was my plan's artifact: the cover
+ball's infantry slot takes the content's Cover card, so on the live content (no Cover anywhere) it kept the Bonker
+and the Hoplite; with the Hide Shield and the Shield Bearer there (their live resists, no Cover) the same held
+shooter ball wins 83% on live rules. So the cover ball is a live finding too, like the Legion screen, not the
+drop's. Reports: `reports/sig1/g5.ablation.short`, `reports/sig1/g5.coveroff.short`,
+`reports/sig1/g5.testudooff.short`, `S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
 
 ## Findings on SIM M2 and M3 (2026-12-15)
 

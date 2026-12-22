@@ -52,9 +52,10 @@ def peaked_cap(rig, joint, c=(1.0, 0.0, 58.0), color=R.OLIVE):
 def trooper(rig, *, hat="round", hat_c=None, team_cover=True, hem_z=13.0, brow_angry=True, mouth_w=5.8,
             mouth_shape="grim", stubble=False, mud=False, chevrons=2, fist=4.4, tunic=True, belt=R.KHAKI,
             pockets=True, sleeves=True, rolled=False, hair=R.HAIR, skin=R.SKIN, trousers="#767B5A",
-            puttee=R.KHAKI, boot=R.BOOT, hair_back=True):
+            puttee=R.KHAKI, boot=R.BOOT, hair_back=True, head_spec=None):
     """The Modern wave trooper: skeleton, legs, tunic, head and face, hat (`hat` joint plus `hat_loose`
-    for the death), arms with thumbs, shoulders and rank chevrons on the near sleeve. Returns the face."""
+    for the death), arms with thumbs, shoulders and rank chevrons on the near sleeve. Returns the face.
+    `head_spec` (Track FACES): the card's head type (`heads.card("modern", ...)`, kit_industrial.head_face)."""
     KM.skeleton_v3(rig)
     KM.legs_v3(rig, mud=mud, trousers=trousers, puttee=puttee, boot=boot)
     if tunic:
@@ -66,7 +67,7 @@ def trooper(rig, *, hat="round", hat_c=None, team_cover=True, hem_z=13.0, brow_a
         stub.clip((3.0, 0, 0), (-1, 0, 0))
         extra.append(stub)
     face = KI.head_face(rig, skin=skin, brow=hair, brow_angry=brow_angry, mouth_dz=-9.0, mouth_w=mouth_w,
-                        extra_geos=extra, mouth_shape=mouth_shape)
+                        extra_geos=extra, mouth_shape=mouth_shape, spec=head_spec)
     if stub is not None:
         rig.part("head", stub, "#C9A88E", outline=0.5)
     if hair_back:

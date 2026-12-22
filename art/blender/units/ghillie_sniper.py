@@ -27,6 +27,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -62,6 +63,11 @@ TROUSERS = "#767B5A"     # kit_modern.legs_v3's olive trousers
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern lean type with stubble, squinting along the scope: the sniper, a
+# lean build
+HEAD_TYPE = H.card("modern", "lean", hair=None, beard="stubble", lid=0.55, low_lid=0.2, look=(0.5, 0.0), tone="warm")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", W.LEAF: "fur", W.LEAF_DK: "fur", W.LEAF_LT: "fur",
                            R.KHAKI: "cloth", R.KHAKI_LT: "cloth", TROUSERS: "cloth", MW.BOOT: "leather",
                            "#2B2A2E": "leather", R.LEATHER: "leather", R.WOOD: "wood", R.GUNMETAL: "iron",
@@ -96,7 +102,7 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    W.trooper(rig, hat=None, brow_angry=False, mouth_w=4.6, chevrons=0, boot=MW.BOOT)
+    W.trooper(rig, head_spec=HEAD_TYPE, hat=None, brow_angry=False, mouth_w=4.6, chevrons=0, boot=MW.BOOT)
     # the ghillie hood: a team band, then leaf tufts all over the head, torso, arms and thighs
     g = Geo().lathe([(11.6, 0), (12.4, 1.6), (11.8, 3.2)], (1.0, 0, 54.0), (1.0, 0, 57.4), segs=22)
     rig.part("head", g, team=True, outline=0.6)
@@ -155,6 +161,8 @@ def build(rig):
     g.capsule((G0[0] + 34.0, G0[1], G0[2] + 1.0), (G0[0] + 36.0, G0[1] - 2.0, G0[2] - 9.0), 0.7)
     g.capsule((G0[0] + 34.0, G0[1], G0[2] + 1.0), (G0[0] + 36.0, G0[1] + 2.0, G0[2] - 9.0), 0.7)
     rig.part("bipod", g, R.GUNMETAL, finish="metal", outline=0.4)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (1.14, 52.03), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

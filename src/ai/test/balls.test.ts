@@ -1,0 +1,130 @@
+/**
+ * Held long-range balls (SIG-AI job 2, `balls.ts`): from tier V the bot reads Long range troops from their cards and
+ * answers a held ball of them: early waves at its plain value, training instead of banking while a set one masses,
+ * no War Council item then, no bait into it, and healers and splash in the train scores. Live content, Medieval: the
+ * Yeoman Archer is the Long range Rare (an arc, range 430, minimum 90), the Longbowman the Ranged Common (230).
+ */
+import { describe, expect, it } from 'vitest';
+import type { Observation } from '@/contracts';
+import { MILLI, seedSfc32 } from '@/core';
+import { ballMixBonus, BALL_SPLASH_BONUS, BALL_SUPPORT_BONUS, LONG_RANGE_BALL_MIN, longRangeValue } from '../balls';
+import type { Brain } from '../brain';
+import { BotMemory } from '../memory';
+import { tierParams } from '../tiers';
+import { liveBook, observation, sigBrain, unit, viewOf } from './sigHelpers';
+
+const book = liveBook;
+/** A card's price in whole gold (the book keeps milli-gold). */
+const cost = (id: string): number => book.content.units[id]?.cost ?? 0;
+const TRAY = ['footman', 'longbowman', 'destrier_knight', 'pikeman', 'friar'];
+
+/** A Medieval lane seen by the bot (side 0): its units and the enemy's at whole-lu p in its frame. */
+function lane(o: { mine?: [string, number][]; foes: [string, number][]; foeStance?: 'hold' | 'charge'; tick?: number; gold?: number; foePowerFull?: boolean }): Observation {
+  return observation({
+    side: 0,
+    tick: o.tick ?? 1200,
+    ageIndex: 2,
+    gold: o.gold ?? 0,
+    stance: 'hold',
+    holdP: 400,
+    tray: TRAY,
+    foe: {
+      stance: o.foeStance ?? 'hold',
+      ageIndex: 2,
+      turrets: [{ card: 'crossbow_nest', age: 'medieval' }, { card: 'pitch_cauldron', age: 'medieval' }, null, null],
+      ...(o.foePowerFull ? { powers: { home: { card: null, ppm: 1_000_000 }, field: { card: null, ppm: 0 } } } : {}),
+    },
+    units: [...(o.mine ?? []).map(([c, p]) => unit(0, c, p)), ...o.foes.map(([c, p]) => unit(1, c, p))],
+  });
+}
+
+/** A held ball at the enemy's flag (bot frame 1,200-1,400): with two Yeoman Archers, or with Longbowmen instead. */
+const ball = (longRange: boolean): [string, number][] => [
+  [longRange ? 'yeoman_archer' : 'longbowman', 1360],
+  [longRange ? 'yeoman_archer' : 'longbowman', 1380],
+  ['longbowman', 1250],
+  ['footman', 1200],
+  ['friar', 1300],
+];
+
+/** Decisions on the same lane at `ticks` (one brain and memory), the last trace returned. */
+function decideAt(brain: Brain, make: (tick: number) => Observation, ticks: number[]) {
+  const mem = new BotMemory(book);
+  let trace = null as ReturnType<Brain['decide']> | null;
+  for (const tick of ticks) {
+    const obs = make(tick);
+    mem.observe(obs);
+    trace = brain.decide(viewOf(obs, book), mem, seedSfc32(`balls-${tick}`));
+  }
+  return trace as ReturnType<Brain['decide']>;
+}
+
+describe('held long-range balls (SIG-AI job 2)', () => {
+  it('answers from tier V', () => {
+    expect(tierParams(4).answersBall).toBe(false);
+    expect(tierParams(5).answersBall).toBe(true);
+    expect(tierParams(10).answersBall).toBe(true);
+  });
+
+  it('reads Long range troops from their cards: a Ranged arc with a minimum range, not any shooter', () => {
+    expect(book.units['yeoman_archer']?.shot?.minRange).toBe(90 * MILLI);
+    expect(book.units['longbowman']?.shot?.minRange).toBe(0);
+    const v = viewOf(lane({ foes: ball(true) }), book);
+    expect(longRangeValue(v)).toBe(2 * cost('yeoman_archer'));
+    expect(longRangeValue(v)).toBeGreaterThanOrEqual(LONG_RANGE_BALL_MIN);
+    expect(longRangeValue(viewOf(lane({ foes: ball(false) }), book))).toBe(0);
+  });
+
+  it('trains healers and splash against it', () => {
+    const card = (id: string) => book.units[id]!;
+    expect(ballMixBonus(card('friar'))).toBe(BALL_SUPPORT_BONUS);
+    expect(ballMixBonus(card('grenadier'))).toBe(BALL_SPLASH_BONUS);
+    expect(ballMixBonus(card('footman'))).toBe(0);
+    // A strong army (the gate passes either way): the same decision with the rules on and off differs by the bonus.
+    const mine: [string, number][] = Array.from({ length: 6 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
+    const score = (answersBall: boolean, id: string): number =>
+      decideAt(sigBrain({ tier: 7, book, tierOverride: { answersBall } }).brain, (tick) => lane({ tick, gold: 500 * MILLI, mine, foes: ball(true) }), [1200]).candidates.find((c) => c.action.kind === 'train' && c.action.card === id)?.score ?? -1;
+    expect(score(true, 'friar') - score(false, 'friar')).toBe(BALL_SUPPORT_BONUS);
+    expect(score(true, 'footman') - score(false, 'footman')).toBe(0);
+  });
+
+  it('fights a held long-range ball at its plain value, not its turrets and the held-line bonus', () => {
+    // Held 25 s: a set ball. Two enemy turrets stand at its gate (300 each in D).
+    const ticks = [1200, 1200 + 25 * 20];
+    const value = ball(true).reduce((a, [c]) => a + cost(c), 0);
+    const lr = decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, mine: [['footman', 400]], foes: ball(true) }), ticks);
+    expect(lr.defence).toBe(value);
+    // The same ball without Long range troops keeps the held-line reading (VI+): the turrets plus 1.5 × its value.
+    const plain = decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, mine: [['footman', 400]], foes: ball(false) }), ticks);
+    expect(plain.defence).toBe(600 + Math.trunc((ball(false).reduce((a, [c]) => a + cost(c), 0) * 15000) / 10000));
+  });
+
+  it('sends a wave at 0.6 of the ball, where a ball without Long range troops still banks', () => {
+    // 450 gold of troops against a 425-gold ball: well short of the old gate (1.3 × 1.15 × D), past 0.6 × D.
+    const mine: [string, number][] = [['destrier_knight', 400], ['destrier_knight', 395], ['footman', 390], ['footman', 385], ['footman', 380]];
+    const lr = decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, mine, foes: ball(true) }), [1200]);
+    expect(lr.pushOk).toBe(true);
+    const plain = decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, mine, foes: ball(false) }), [1200]);
+    expect(plain.pushOk).toBe(false);
+  });
+
+  it('a set long-range ball is matched by training, not banking, while the army is worth less', () => {
+    // Held for 25 s: the ball is set; the bot's 50-gold army is far behind it.
+    const ticks = [1200, 1200 + 25 * 20];
+    const lr = decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, gold: 100 * MILLI, mine: [['footman', 400]], foes: [...ball(true), ['destrier_knight', 1210], ['destrier_knight', 1220]] }), ticks);
+    expect(lr.pushOk).toBe(false);
+    expect(lr.banking).toBe(false);
+    const plain = decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, gold: 100 * MILLI, mine: [['footman', 400]], foes: [...ball(false), ['destrier_knight', 1210], ['destrier_knight', 1220]] }), ticks);
+    expect(plain.banking).toBe(true);
+  });
+
+  it('sends no bait into a held long-range ball', () => {
+    // A wave's worth banked, the gate passed and the enemy's Home ring full: the bait's cheap trains (score 16,000)
+    // go into a ball without Long range troops, never into one with them.
+    const mine: [string, number][] = Array.from({ length: 6 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
+    const bait = (longRange: boolean): boolean =>
+      decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, gold: 400 * MILLI, mine, foes: ball(longRange), foePowerFull: true }), [1200]).candidates.some((c) => c.action.kind === 'train' && c.score === 16000);
+    expect(bait(false)).toBe(true);
+    expect(bait(true)).toBe(false);
+  });
+});

@@ -13,12 +13,15 @@
  * - `cover.off.<card>`: `<card>` without its Cover (the ability removed, and its `cover` role, so it forms no Shield
  *   Wall either): the value of a card's cover, which G2 judges a breaker of Cover by (A18.17.14's readings).
  * - `cover.off`: every card without its Cover, as above (a diagnosis of what Cover adds to a proxy, G5).
+ * - `revert.<card>`: `<card>` (and its summon) back to the live content's rules: one drop change undone (G5's ablation).
+ * - `live`: the live content's tables under the drop's name (G5's ablation: every drop change undone at once).
  * - `line.<card>`: `<card>` gets the `line` formation role and the Firing Line and the Square are switched on with
  *   the A18.17.5 starting values (drop 2's rule, built in drop 1; the G2 Square scenario).
  *
  * The variant's hash names it (`<hash>~<variant>`), so a variant run never passes for the content itself.
  */
 import type { CardId, CompiledContent, FormationKind, FormationLinkRules } from '../../src/contracts';
+import { content as liveContent } from '../../src/content';
 import { mergePatch } from '../lib/patch';
 
 /** The link formations a variant can switch off. */
@@ -34,10 +37,10 @@ const cache = new WeakMap<CompiledContent, Map<string, CompiledContent>>();
 
 /** Whether `id` names a variant this module builds. */
 export function isVariantId(id: string): boolean {
-  if (id === 'links.off' || id === 'testudo.off' || id === 'cover.off') return true;
+  if (id === 'links.off' || id === 'testudo.off' || id === 'cover.off' || id === 'live') return true;
   const m = /^links\.off\.(\w+)$/.exec(id);
   if (m) return (LINK_FORMATIONS as readonly string[]).includes(m[1] as string);
-  return /^(?:line|cover\.off)\.[a-z0-9_]+$/.test(id);
+  return /^(?:line|cover\.off|revert)\.[a-z0-9_]+$/.test(id);
 }
 
 /**
@@ -70,6 +73,17 @@ function build(base: CompiledContent, id: string): CompiledContent {
       if (u.abilities.some((a) => a.kind === 'testudo')) units[u.id] = { abilities: u.abilities.filter((a) => a.kind !== 'testudo') };
     }
     return mergePatch(base, { units });
+  }
+  if (id === 'live') return liveContent;
+  const revert = /^revert\.([a-z0-9_]+)$/.exec(id);
+  if (revert) {
+    const card = revert[1] as CardId;
+    const was = liveContent.units[card];
+    if (!was || !base.units[card]) throw new Error(`variant ${id}: "${card}" is not a unit of both contents`);
+    const units = { ...base.units, [card]: was };
+    // a summoner's changed summon goes back with it
+    for (const a of was.abilities) if (a.kind === 'summon' && liveContent.units[a.card]) units[a.card] = liveContent.units[a.card] as (typeof units)[CardId];
+    return { ...base, units };
   }
   const coverOff = /^cover\.off(?:\.([a-z0-9_]+))?$/.exec(id);
   if (coverOff) {

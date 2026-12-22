@@ -122,6 +122,40 @@ drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
 | 9 | GATES' findings: the Belly Bowman and the shove; G9's cost | the shove spoils (decision); the formation pass, object shapes and testudo pass (identical results) | 89e0301, 310a7fa, 390f225 |
 | 10 | CONTENT's questions 5-10, GATES' G6 questions, G9's reading | decided; the shove's reach rule built | fb2fba0, 1a9a78a |
 
+## Milestone T: the tuning log (2026-12-21)
+
+The G1 rows (per card, one-age window, tier V Balanced, L7, n = 400, smoke) measured with `sim-cli balance --cards <id>`
+through `heavy.sh`, numbers tried with `--patch` (a JSON override of the compiled content) before drop1.ts is edited.
+Logs and patches: `S/sig/tune/` (`run*.log`, `T*.json`). Old matrix (pre CONTENT job 4) throughout; GATES' official
+re-run follows the final matrix.
+
+| Card | Live row | Drop row (shove in reach) | Lever tried | Row after |
+|---|---|---|---|---|
+| Flailman | -12.0 | -28.1 | damage 22 → 28 / 30 / 32 | -5.9 / -3.1 / +1.1; 31 chosen (+0.1 with T1) |
+| Belly Bowman | +4.0 | -16.2 | 2.0 s at 67 / 75 / 82 | -4.7 / -0.6 / +1.1 (T2) |
+| War Elephant | -1.3 | -11.6 | Hardened 9; HP 780; HP 780 + damage 44; HP 750 + 42 | -9.5; -7.4; +1.1 (+7.3 with T1); +5.0 (T2) |
+| Ursa Paladin | +28.4 | +25.1 | its daze roar 25 s, 0.6 s, 80 lu | +23.5 to +24.0: the roar is not why; passes on its live row |
+| Torch Runner | +15.7 | +15.1 | base damage ×1.5 | +13.6; passes on its live row |
+| Thracian Raider | -13.1 | +14.2 | base damage ×1.5; HP 152; speed 75; HP 175 (T2) | +13.9; -11.4; +20.4 (slower is stronger); -0.3 |
+| Brigand | +0.5 | +19.1 | base damage ×1.5; HP 180; speed 85; HP 200 + Plunder 2; HP 195 (T2) | +18.3; -5.9; +17.4; +3.0; +2.6 |
+| Hunting Wolves | -14.1 | +19.4 | damage 10; HP 85; HP 90 + damage 11; damage 11 (T2) | -1.8; +9.8; +1.2; +2.1 |
+
+T1: the drop-1 shoves stagger only (knockback 0; sim 4220358), the Belly Bowman 2.0 s at 75, the Flailman 31, the War
+Elephant HP 780 and damage 44. T2: T1, the Belly Bowman at 82, the War Elephant HP 750 and damage 42, the wolves' damage
+11, the Thracian Raider's HP 175, the Brigand's HP 195. T3: T2, the Brigand HP 190, the War Elephant HP 720 and damage 41.
+Findings: raider HP is the strong lever (base damage barely moves the raiders; slower raiders win more), the Ursa's
+and the Torch Runner's rows are their live rows, and the stagger-only shove strengthens the Stone and Bronze baselines
+(the wolves +19.4 → +9.4, the Thracian Raider +14.2 → +9.4 before their own numbers).
+
+**T3, every changed card** (n = 400; live rows where measured): Stone: Sabertooth 0.0, Hunting Wolves +2.1, Hide Shield
+-4.2 (live +5.9), Torch Runner +14.4 (live +15.7), Bolas Thrower +9.9 (live +6.4; its Snag at 30% for 1.5 s or 25%
+for 2 s reads +8.9 and +10.5, so the Snag is not why), Woolly Rhino +3.7 (live +1.2), Boulder Hurler 0.0, Beast Caller
++1.1, Elk Chieftain -1.1. Bronze: Scorpion -0.3, Shield Bearer -5.4 (live -3.6), Thracian Raider -0.3, War Elephant
+-3.1, Belly Bowman +1.1, Aulos Piper +0.2, Minotaur +0.9, Legion +0.5. Medieval: Ursa Paladin +25.1 (live +28.4),
+Flailman +0.1, Brigand +2.0, Crossbowman -5.6 (live +0.1), Kennel Master -1.0, Mangonel Cart -0.9. Every central value
+is within 6 of 0 or of its live row; the Crossbowman is the one to watch at release size (±3). Ready to write into
+drop1.ts (`S/sig/tune/apply_t.py`) once CONTENT's job 4 is merged.
+
 ## Notes for the tracks
 
 - The W2-W4 art waves already rendered their ages' pose clips (`pipeline.POSE_CLIPS`): the Medieval four exist, the

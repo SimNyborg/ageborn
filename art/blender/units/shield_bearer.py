@@ -32,6 +32,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -55,9 +56,15 @@ NO_RETIME = True
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze round type (jowls, a bulb nose) with his own short beard, worried
+# brows and drooping lids: the anxious wall of the line, a stocky build
+HEAD_TYPE = H.card("bronze", "round", hair=None, beard=None, brow="worried", mouth="grim", smile_lid=0.0, lid=0.25,
+                   lid_tilt=-0.6, marks=(), tone="fair")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
 EDGE = "#F4ECD6"          # the kopis's honed edge (kit_bronze.kopis)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.PLUM: "cloth", B.LINEN: "cloth",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.PLUM: "cloth", B.LINEN: "cloth",
                   B.VERD: "cloth", _FAR(B.VERD): "cloth", B.VERD_DK: "cloth", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.BRONZE: "bronze", B.BRONZE_HI: "bronze", B.AGED: "bronze", B.AGED_DK: "bronze", EDGE: "bronze",
@@ -97,7 +104,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False, wraps=B.VERD)   # verdigris leg wraps (bronze is an accent only)
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False, wraps=B.VERD)   # verdigris leg wraps (bronze is an accent only)
 
     g = Geo().blob((0, 0, 20.0), (10.6, 9.8, 6.0), p=2.4)
     rig.part("torso", g, B.PLUM)
@@ -122,8 +129,9 @@ def build(rig):
     beard = Geo()
     for x, y, z, r in ((11.8, -2.8, 41.0, 2.6), (12.8, 0.4, 40.0, 2.7), (11.6, 3.2, 41.0, 2.4)):
         beard.blob((x, y, z), (r, r, r * 0.95), p=2.1)
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard], mouth_z=44.8, mouth_w=5.0)
-    rig.part("head", beard, B.HAIR, finish="hair")
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard],
+               mouth_z=44.8, mouth_w=5.0)
+    rig.part("head", beard, HAIR, finish="hair")
     rig.joint("helm", "head", HELM_C)
     K.boeotian(rig, "helm", c=HELM_C)
     _helmet_detail(rig, "helm")
@@ -135,7 +143,7 @@ def build(rig):
     _helmet_detail(rig, "helm_loose")
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.2, r1=3.8)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.2, r1=3.8)
     for s in ("r", "l"):
         g = Geo().blob((0, B.ARM_Y[s], B.HAND_Z + 3.4), (4.6, 4.6, 2.0), p=2.6)
         rig.part(f"fore_{s}", g, B.LEATHER, outline=0.7)
@@ -154,6 +162,8 @@ def build(rig):
     rig.joint("sh_loose", "root", (0, 0, 0), hidden=True)
     K.oval_shield(rig, "sh_loose", (0.0, -14.0, 0.0), rx=SH_RX, rz=SH_RZ, depth=SH_D, rim=B.AGED)
     _thureos_detail(rig, "sh_loose", (0.0, -14.0, 0.0))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.51, 48.94))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

@@ -29,6 +29,7 @@ sheet broke the A11 colour rule, 12.6%). Damage spots (posed frames measured): t
 crown, the near sleeve, the knickerbockers, a strip from the jacket's hem.
 """
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -69,6 +70,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial lean type (a long face, a long nose) with crow's feet and his
+# own auburn beard, calm: the climber, a lean build
+HEAD_TYPE = H.card("industrial", "lean", hair=None, beard=None, moustache=None, marks=("crow",), lid=0.3,
+                   mouth="grim", tone="warm")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", BEARD: "fur", SHIRT: "cloth", SHIRT_DK: "cloth", TWEED_SEAM: "cloth",
                            SOCK: "cloth", SOCK_RIB: "cloth", FEATHER: "cloth", ROPE: "cloth", ROPE_DK: "cloth",
                            KI.CREAM: "cloth", HAFT_C: "wood", GRAIN: "wood", I.LEATHER: "leather",
@@ -149,7 +156,7 @@ def build(rig):
     g = Geo().capsule((9.0, -8.0, 35.0), (10.0, 7.0, 21.0), 1.2)
     rig.part("torso", g, ROPE, outline=0.4)
 
-    face = KI.head_face(rig, brow=BEARD, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=BEARD, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
     del face
     g = Geo().blob((9.0, 0, 41.0), (6.4, 9.6, 4.6), p=2.2)
     rig.part("head", g, BEARD, finish="hair")
@@ -171,6 +178,8 @@ def build(rig):
     KI.loose(rig, "pick_loose", FIST, lambda j: _pick(rig, j, FIST))
     rig.track("pickTip", "pick", tip)
     I.fuse_spark(rig, "pick", (tip[0] + 1.0, tip[1] - 2.0, tip[2] - 1.0), size=2.0, name="clink", hidden=True)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.5, 47.98), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

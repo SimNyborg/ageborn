@@ -1,12 +1,12 @@
 """Alchemist: Medieval Age epic caster (CONTENT_PLAN 5.3). Vials (proj.vial); every 9 s a flask bursts, ~64 lu.
 
-Look (A11, PLAN.md): a hunched, wiry old alchemist with a long grey beard, bushy brows and big brass-
-rimmed goggles pushed up on a bald dome, in a team robe with a shortened, singed hem and a parchment
+Look (A11, PLAN.md; Track FACES): a hunched, wiry old alchemist, a woman with her grey hair in a top knot, bushy brows and big brass-
+rimmed goggles pushed up on her forehead, in a team robe with a shortened, singed hem and a parchment
 star patch, a leather apron with a row of corked vials (alchemical green and violet, never in the
-team hue bands), a satchel and soft shoes. He holds a small green vial in the near hand; a big round
-flask hangs at his belt for the special.
+team hue bands), a satchel and soft shoes. She holds a small green vial in the near hand; a big round
+flask hangs at her belt for the special.
 
-"A viewer expects him to toss bubbling potions, and to shuffle along with bottles clinking."
+"A viewer expects her to toss bubbling potions, and to shuffle along with bottles clinking."
 
 Animation (ANIM_SPEC G2 robed waddle, appendix B for a thrower: underhand toss, overhand hurl):
   idle      swirls the vial and peers at it through the goggles, the bubbles rise, blink
@@ -14,9 +14,9 @@ Animation (ANIM_SPEC G2 robed waddle, appendix B for a thrower: underhand toss, 
             kicking, the apron vials jiggling a frame late
   attack    UNDERHAND TOSS: swings the vial back low (the held extreme; a hold loop with a swirl while
             the sim wind-up lasts), then flips it underhand in a lob (the vial leaves `muzzle`)
-  attack_b  OVERHAND HURL: uncorks and rears back with the vial high behind his head, then hurls it
+  attack_b  OVERHAND HURL: uncorks and rears back with the vial high behind her head, then hurls it
             over the top with a green fizz
-  hit       light: the goggles drop onto his eyes, the beard flips
+  hit       light: the goggles drop onto her eyes
   die       D3 dizzy sit: a puff of green smoke, spiral eyes
 
 Detail standard (art round W2, Track MEDIEVAL): the robe in two tones (a team-dark yoke over the shoulders and
@@ -24,7 +24,7 @@ pleats round the bell skirt), the apron's stitched border, the beard in two grey
 mass), a polished rim on the goggles. Damage spots: the robe's back (r 7.5), a sleeve, the apron, a strip torn from
 the singed hem. Aimed (queue item 44): both throws up about 45 and 70 degrees at flyers in the extras sheet
 (kit_bronze_detail.aimed_hand: a vial has no measured axis, so the turn is solved on the throwing forearm at the
-release), the vial lobbed up at the target, the old man leaning back after it, his eyes on it.
+release), the vial lobbed up at the target, the old man leaning back after it, her eyes on it.
 """
 import math
 
@@ -50,10 +50,14 @@ FEET = (116, 224)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 30), "muzzle": (20, 44)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Medieval elder as a mad old scholar (a bald dome, a big hooked nose, wild
-# bushy brows over wide manic eyes, a grin) with his own long grey beard and hair ring: the alchemist, a lean build
-HEAD_TYPE = H.card("medieval", "elder", beard=None, hair=None, eyes="wide", lid=0.0, brow="bushy", brow_w=1.5,
-                   mouth="grin", nose_k=1.15, tone="fair")
+# the head (Track FACES, item 55 T-R2): the Medieval elder as a mad old scholar, a woman (owner item 55: a few women per
+# age, on cards whose text uses no pronoun): her grey hair in a knot at the back tied with a dark plum ribbon (the
+# violet family of her vials, dark so it reads on grey hair), a big hooked nose, wild bushy brows over wide manic eyes with tiny pupils, a grin, crow's feet; a lean build
+# (the ribbon is not a team part: a team ribbon at head height made every team-layer frame tall enough to repack her
+# HD sheet 1.105 x)
+HEAD_TYPE = H.card("medieval", "elder", beard=None, hair="knot", hair_tie="#5C4466", eyes="wide", lid=0.0, pupil_k=0.6,
+                   brow="bushy", brow_w=1.4, mouth="grin", nose_k=1.0, lash=True, marks=("crow", "fold"),
+                   tone="porcelain")
 BUILD = "lean"
 SKIN, BEARD = H.head_colors(HEAD_TYPE, "#E6BE9A", "#C9C6C0")
 LEATHER = "#6B5647"
@@ -69,6 +73,7 @@ GLASS = "#DDE8E2"
 BEARD_DK = "#A39F98"      # the beard's darker locks (two greys)
 BRASS_HI = "#DCCFB0"      # the goggles' polished rims
 SINGE = "#5A5560"
+RIBBON = HEAD_TYPE["hair_tie"]   # (Track FACES) the knot's ribbon, a dark plum of the vials' violet family
 
 # the detail standard (art round W2): the soldier's lifts; cloth, leather, glass and brass apart
 DETAIL_STANDARD = True
@@ -78,6 +83,7 @@ LOOK_RIM = MW.RIM_SOLDIER
 MATERIAL_KINDS = MW.kinds({SKIN: "skin", BEARD: "fur", BEARD_DK: "fur", LEATHER: "leather", LEATHER_DK: "leather",
                            SHOE: "leather", "#6A6E5E": "cloth", BRASS: "bronze", BRASS_HI: "bronze", LENS: "glass",
                            GREEN: "glass", GREEN_DK: "glass", VIOLET: "glass", PARCH: "cloth", GLASS: "glass",
+                           RIBBON: "cloth",
                            SINGE: "cloth", "team": "cloth"})
 
 HR = (0.0, B.ARM_Y["r"], B.HAND_Z)
@@ -140,7 +146,7 @@ def build(rig):
     rig.part("skirt", g, SINGE, outline=0.3)
     g = Geo().lathe([(11.8, -1.2), (12.6, 0), (11.8, 1.2)], (1.0, 0, 20.6), segs=24, squash=(1.0, 0.9))
     rig.part("torso", g, LEATHER_DK, outline=0.6)
-    # the big flask at his belt
+    # the big flask at her belt
     g = Geo().sphere((-4.0, -11.8, 16.0), 4.0, cuts=3)
     rig.part("torso", g, GLASS, finish="gloss", outline=0.6)
     g = Geo().blob((-4.0, -12.2, 15.0), (3.0, 1.8, 2.6), p=2.0)
@@ -148,21 +154,21 @@ def build(rig):
     g = Geo().capsule((-4.0, -11.8, 19.6), (-4.0, -11.8, 22.0), 1.3)
     rig.part("torso", g, LEATHER_DK, outline=0.4)
 
-    # head: bald dome, bushy brows, a long grey beard, goggles pushed up on the forehead
-    beard = Geo().blob((8.0, 0, 40.0), (8.0, 10.0, 7.6), p=2.2)
-    beard.lathe([(6.0, 0), (4.0, 6.0), (0, 13.0)], (10.0, 0, 38.0), (12.0, 0, 26.0), segs=14)
+    # head (heads.py): the elder as a mad old scholar, a woman: her grey hair in a top knot, wild brows over wide manic eyes,
+    # goggles pushed up on her forehead
     H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2, 0, 48.0), r=(11.2, 10.6, 11.6), cx=12.2, cz=48.6,
-           nose=(14.2, -0.6, 45.2), eye_r=(3.6, 3.3, 4.2), mouth_x=12.6, mouth_dz=-7.4, capped=False,
-           extra_geos=[beard])
-    rig.part("head", beard, BEARD, finish="hair")
-    # W2: darker locks under the lighter beard (two greys, the mass reads as rounded hair)
-    W1.locks(rig, "head", [((5.6, 42.6), (8.0, 35.4), 1.4), ((9.6, 38.6), (11.4, 30.0), 1.3)], BEARD_DK, -9.6)
-    rig.secondary("beardtip", "head", (11.0, 0, 32.0), (12.0, 0, 26.0), max_deg=12, gain=1.2)
-    g = Geo()
-    for k in range(7):   # fluffy ring of hair round the back
-        t = math.radians(110 + 140 * k / 6)
-        g.blob((2.0 + 11.0 * math.cos(t), 10.6 * math.sin(t), 48.0), (3.6, 3.6, 4.2), p=2.1)
-    rig.part("head", g, BEARD, finish="hair")
+           nose=(14.2, -0.6, 45.2), eye_r=(3.6, 3.3, 4.2), mouth_x=12.6, mouth_dz=-7.4, capped=False)
+    rig.secondary("beardtip", "head", (11.0, 0, 32.0), (12.0, 0, 26.0), max_deg=12, gain=1.2)   # no parts (poses drive it)
+    # (Track FACES) the bald professor's fluffy ring of hair round the back, only for a head with no hair of its own:
+    # as a woman her grey hair is in the kit's knot, which reads off the silhouette where the ring widened it. Data
+    # only either way (the owner may veto the women): hair=None, beard="long", lash=False and hair_tie=None in
+    # HEAD_TYPE give back the bearded old man with his ring
+    if HEAD_TYPE["hair"] in (None, "bald"):
+        g = Geo()
+        for k in range(7):   # fluffy ring of hair round the back
+            t = math.radians(110 + 140 * k / 6)
+            g.blob((2.0 + 11.0 * math.cos(t), 10.6 * math.sin(t), 48.0), (3.6, 3.6, 4.2), p=2.1)
+        rig.part("head", g, BEARD, finish="hair")
     rig.joint("goggles", "head", (8.0, 0, 55.0))
     g = Geo()
     for y in (-4.6, 4.4):
@@ -201,6 +207,7 @@ def build(rig):
     rig.part("fizz", g, glow=GREEN, outline=0)
     rig.track("muzzle", "vial", VIAL)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.73, 42.41))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 
@@ -261,7 +268,7 @@ B_Q = [-0.03, -0.10, -0.04, -0.06, 0.02, 0.06, 0.12, 0.05, -0.12, 0.02, 0.0]
 
 # aimed lobs at flyers (queue item 44; kit_bronze_detail.aimed_hand, a vial has no measured axis): a turn of `turn`
 # degrees up swings the throwing arm higher through the release (the forearm points along the lob at the target),
-# leans him back and tips his head and eyes up; the feet stay planted. The wind-up keeps the base frames; the swing
+# leans her back and tips her head and eyes up; the feet stay planted. The wind-up keeps the base frames; the swing
 # rises into the aim and falls out of it in the follow-through.
 AIM_LEAN = 0.15           # torso r per degree of turn (positive leans back)
 AIM_ARM = (0.55, 0.85)    # upper arm and forearm: their share of the turn (world degrees); the vial takes it all

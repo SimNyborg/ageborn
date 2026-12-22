@@ -27,6 +27,7 @@ Art round W3 (the detail standard): damage spots and the smoke place (item 40).
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -66,6 +67,10 @@ FUS = dict(center=(0.0, 0, FUS_Z), radii=(32.0, 8.6, 8.6), p=2.4, taper=(0.75, 1
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 LOOK_SHADE = MW.SHADE_MACHINE
+# the head (Track FACES, item 55 T-R2): the Modern youth (a button nose, big bright eyes, freckles), shouting: the
+# dive bomber's young pilot
+HEAD_TYPE = H.card("modern", "youth", hair=None, mouth="open", tone="porcelain")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", MW.CHIP: "iron", SOOT: "iron", R.GUNMETAL: "iron",
                            R.STEEL: "iron", R.RUBBER: "polymer", BOMB_C: "iron", R.GLASS: "glass",
                            R.SIGNAL: "polymer", KM.CREAM: "polymer", SCARF: "cloth", R.LEATHER: "leather",
@@ -137,7 +142,7 @@ def build(rig):
     rig.part("plane", g, R.GUNMETAL, finish="metal", outline=0)
     rig.joint("pilot", "plane", (2.0, 0, FUS_Z + 6.0))
     hc = (3.0, 0.0, FUS_Z + 10.0)
-    KM.crew_head(rig, "p_head", "pilot", hc, k=0.7, brow=R.HAIR, brow_angry=False)
+    KM.crew_head(rig, "p_head", "pilot", hc, k=0.7, brow=R.HAIR, brow_angry=False, spec=HEAD_TYPE)
     g = Geo().blob((hc[0] - 0.4, 0, hc[2] + 2.4), (5.9, 5.6, 4.0), p=2.3)
     g.clip((hc[0], 0, hc[2] + 0.3), (0, 0, -1))
     rig.part("p_head", g, R.LEATHER)
@@ -216,6 +221,7 @@ def build(rig):
         g.sphere((-6.0 + dx, -6.0, FUS_Z + 8.0 + dz), r, cuts=4)
     rig.part("smoke", g, R.SMOKE_DK, finish="dust", outline=0.8)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (3.56, 32.54), joint="p_head", torso=("plane",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

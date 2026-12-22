@@ -30,6 +30,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze as KB
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
@@ -55,7 +56,11 @@ COAT = "#B3ADA6"       # dapple grey
 COAT_DK = "#958F88"
 POINTS = "#6E6862"     # darker lower legs
 MANE = "#E9E1CF"       # cream mane and tail
-HAIR = "#3A2C24"
+# the head (Track FACES, item 55 T-R2): the Bronze lean type as a fierce young rider (a pointed chin, a straight nose,
+# narrowed angry lids, a lash line) under her Scythian cap, with her own long braid
+HEAD_TYPE = H.card("bronze", "lean", hair=None, beard=None, jaw="pointed", nose="long", nose_k=0.9, lid=0.3,
+                   lid_tilt=1.0, brow="angry", brow_w=0.75, lash=True, look=(0.3, 0.0), mouth="grim", tone="warm")
+SKIN, HAIR = H.head_colors(HEAD_TYPE, BZ.SKIN, "#3A2C24")
 HOOF = "#3A3634"
 STEEL = "#B8C0C9"
 DARK = "#23262E"
@@ -77,7 +82,7 @@ MATERIAL_KINDS = {COAT: "hide", COAT_DK: "hide", POINTS: "hide", MANE: "fur", HA
                   NOSE: "hide", BLAZE: "hide", FRINGE: "cloth", BZ.SAND: "cloth", BZ.SAND_LT: "cloth",
                   BZ.BRONZE: "bronze", BZ.BRONZE_HI: "bronze", BZ.AGED: "bronze", EDGE: "bronze", B.WOOD: "wood",
                   BZ.WOOD_DK: "wood", BZ.PLUM: "cloth", BZ.LEATHER: "leather", BZ.LEATHER_DK: "leather",
-                  BZ.SKIN: "skin", "team": "cloth"}
+                  SKIN: "skin", "team": "cloth"}
 CHEST = ((14.0, 0, 42.0), (11.0, 12.0, 11.5))
 
 # sagaris: joint in the near hand (rider space, rest pose); haft modelled pointing up (+Z)
@@ -230,12 +235,9 @@ def build(rig):
     g = Geo().blob((-11.0, 0, 59.0), (5.0, 9.0, 3.0), p=2.6, rot=(0, -35, 0))
     rig.part("ktails", g, team=True)
     # head: face kit, the Scythian cap with ear flaps, a long braid
-    kh = Geo().blob((1.5, 0, 87), (8.8, 8.4, 8.6), p=2.3)
-    kh.blob((10.4, -0.5, 85.8), (2.6, 2.4, 2.6), p=2.0)
-    K.face2(rig, [kh], BZ.SKIN, cx=8.8, cz=87.0, eye_dy=(-3.6, 3.2), eye_r=(3.1, 2.9, 3.5),
-            pupil_r=(1.2, 1.7, 2.0), brow=HAIR, brow_w=0.7, mouth_w=4.0, mouth_dz=-5.2,
-            head="khead", eye_at=(10.4, 87.2), mouth_x=9.6, mark_r=3.0)
-    rig.part("khead", kh, BZ.SKIN)
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(1.5, 0, 87), r=(8.8, 8.4, 8.6), cx=8.8, cz=87.0,
+           nose=(10.4, -0.5, 85.8), eye_dy=(-3.6, 3.2), eye_r=(3.1, 2.9, 3.5), pupil_r=(1.2, 1.7, 2.0),
+           mouth_x=9.6, mouth_dz=-5.2, mouth_w=4.0, capped=True, joint="khead")
     g = Geo().blob((0.0, 0, 91.6), (9.6, 9.4, 8.4), p=2.3, taper=(1.02, 0.8))
     g.clip((0, 0, 89.0), (0, 0, -1))
     g.capsule((-1.0, 0, 97.0), (2.0, 0, 103.5), 4.8, 2.6)
@@ -260,9 +262,9 @@ def build(rig):
     rig.joint("karm_l", "ktorso", (0, 10.5, 77))
     rig.joint("kfore_l", "karm_l", (3, 12, 68))
     g = Geo().capsule((0, 10.5, 77), (3, 12, 68), 3.8, 3.4)
-    rig.part("karm_l", g, BZ.SKIN)
+    rig.part("karm_l", g, SKIN)
     g = Geo().capsule((3, 12, 68), (10, 11, 65.5), 3.4, 3.2).blob((10.5, 11, 65), (3.6, 3.6, 3.6), p=2.6)
-    rig.part("kfore_l", g, BZ.SKIN)
+    rig.part("kfore_l", g, SKIN)
     # the pelte: a crescent wicker shield on the far forearm (plum, a bronze rim)
     g = Geo().blob((5.0, 15.0, 70.0), (8.0, 1.6, 9.0), p=2.2)
     g.clip((11.0, 0, 76.0), (0.6, 0, 1))
@@ -276,16 +278,16 @@ def build(rig):
     rig.joint("kfore_r", "karm_r", (3, -12, 68))
     rig.joint("sabre", "kfore_r", (SX, SY, SZ))
     g = Geo().capsule((0, -10.5, 77), (3, -12, 68), 4.0, 3.6)
-    rig.part("karm_r", g, BZ.SKIN)
+    rig.part("karm_r", g, SKIN)
     g = Geo().capsule((3, -12, 68), (8.5, -13, 66), 3.6, 3.4)
-    rig.part("kfore_r", g, BZ.SKIN)
+    rig.part("kfore_r", g, SKIN)
     g = Geo().blob((5.0, -12.6, 67.2), (3.6, 4.2, 2.0), p=2.6, rot=(0, -60, 0))
     rig.part("kfore_r", g, BZ.LEATHER, outline=0.6)               # bracer
     for y in (-10.5, 10.5):   # short team sleeves
         g = Geo().blob((-0.5, y * 1.02, 77.5), (5.6, 5.0, 4.4), p=2.4)
         rig.part("ktorso" if y > 0 else "karm_r", g, team=True)
     g = Geo().blob((SX + 0.6, SY, SZ), (3.6, 3.4, 3.6), p=2.3)    # fist
-    rig.part("sabre", g, BZ.SKIN)
+    rig.part("sabre", g, SKIN)
     g = Geo().capsule((SX, SY - 0.6, SZ - 8.0), (SX, SY - 0.6, SZ + SABRE), 1.1, 1.0)
     rig.part("sabre", g, BZ.WOOD_DK, outline=0.6)
     g = Geo()

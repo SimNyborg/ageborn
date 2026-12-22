@@ -2,7 +2,7 @@
  "frames": {
   "longbowman@greenwood_archer_attack_b_01": {
    "frame": {
-    "x": 772,
+    "x": 771,
     "y": 2,
     "w": 203,
     "h": 190
@@ -26,10 +26,10 @@
   },
   "longbowman@greenwood_archer_attack_b_01_team": {
    "frame": {
-    "x": 124,
-    "y": 569,
+    "x": 864,
+    "y": 573,
     "w": 116,
-    "h": 164
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 136,
     "y": 201,
     "w": 116,
-    "h": 164
+    "h": 165
    },
    "sourceSize": {
     "w": 438,
@@ -50,8 +50,8 @@
   },
   "longbowman@greenwood_archer_attack_b_02": {
    "frame": {
-    "x": 1253,
-    "y": 203,
+    "x": 355,
+    "y": 392,
     "w": 180,
     "h": 176
    },
@@ -74,8 +74,8 @@
   },
   "longbowman@greenwood_archer_attack_b_02_team": {
    "frame": {
-    "x": 566,
-    "y": 569,
+    "x": 366,
+    "y": 747,
     "w": 121,
     "h": 162
    },
@@ -98,8 +98,8 @@
   },
   "longbowman@greenwood_archer_attack_b_03": {
    "frame": {
-    "x": 846,
-    "y": 390,
+    "x": 119,
+    "y": 573,
     "w": 167,
     "h": 166
    },
@@ -122,8 +122,8 @@
   },
   "longbowman@greenwood_archer_attack_b_03_team": {
    "frame": {
-    "x": 367,
-    "y": 737,
+    "x": 244,
+    "y": 915,
     "w": 118,
     "h": 153
    },
@@ -170,10 +170,10 @@
   },
   "longbowman@greenwood_archer_attack_b_04_team": {
    "frame": {
-    "x": 2,
-    "y": 390,
+    "x": 539,
+    "y": 392,
     "w": 106,
-    "h": 175
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
@@ -181,7 +181,7 @@
     "x": 141,
     "y": 197,
     "w": 106,
-    "h": 175
+    "h": 174
    },
    "sourceSize": {
     "w": 438,
@@ -218,10 +218,10 @@
   },
   "longbowman@greenwood_archer_attack_b_05_team": {
    "frame": {
-    "x": 619,
-    "y": 390,
+    "x": 1157,
+    "y": 392,
     "w": 106,
-    "h": 170
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
@@ -229,7 +229,7 @@
     "x": 142,
     "y": 201,
     "w": 106,
-    "h": 170
+    "h": 171
    },
    "sourceSize": {
     "w": 438,
@@ -242,7 +242,7 @@
   },
   "longbowman@greenwood_archer_attack_b_06": {
    "frame": {
-    "x": 139,
+    "x": 470,
     "y": 203,
     "w": 133,
     "h": 182
@@ -266,9 +266,9 @@
   },
   "longbowman@greenwood_archer_attack_b_06_team": {
    "frame": {
-    "x": 352,
-    "y": 569,
-    "w": 103,
+    "x": 1092,
+    "y": 573,
+    "w": 101,
     "h": 164
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 148,
     "y": 207,
-    "w": 103,
+    "w": 101,
     "h": 164
    },
    "sourceSize": {
@@ -290,7 +290,7 @@
   },
   "longbowman@greenwood_archer_attack_b_07": {
    "frame": {
-    "x": 410,
+    "x": 741,
     "y": 203,
     "w": 139,
     "h": 180
@@ -314,8 +314,8 @@
   },
   "longbowman@greenwood_archer_attack_b_07_team": {
    "frame": {
-    "x": 125,
-    "y": 737,
+    "x": 2,
+    "y": 915,
     "w": 103,
     "h": 157
    },
@@ -338,8 +338,8 @@
   },
   "longbowman@greenwood_archer_attack_up70_01": {
    "frame": {
-    "x": 1184,
-    "y": 2,
+    "x": 2,
+    "y": 203,
     "w": 188,
     "h": 185
    },
@@ -362,10 +362,10 @@
   },
   "longbowman@greenwood_archer_attack_up70_01_team": {
    "frame": {
-    "x": 923,
-    "y": 569,
+    "x": 238,
+    "y": 747,
     "w": 124,
-    "h": 160
+    "h": 162
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 130,
     "y": 181,
     "w": 124,
-    "h": 160
+    "h": 162
    },
    "sourceSize": {
     "w": 438,
@@ -386,8 +386,8 @@
   },
   "longbowman@greenwood_archer_attack_up70_02": {
    "frame": {
-    "x": 900,
-    "y": 203,
+    "x": 2,
+    "y": 392,
     "w": 192,
     "h": 177
    },
@@ -410,10 +410,10 @@
   },
   "longbowman@greenwood_archer_attack_up70_02_team": {
    "frame": {
-    "x": 232,
-    "y": 737,
+    "x": 109,
+    "y": 915,
     "w": 131,
-    "h": 154
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
@@ -421,7 +421,7 @@
     "x": 122,
     "y": 188,
     "w": 131,
-    "h": 154
+    "h": 153
    },
    "sourceSize": {
     "w": 438,
@@ -434,8 +434,8 @@
   },
   "longbowman@greenwood_archer_attack_up70_03": {
    "frame": {
-    "x": 1140,
-    "y": 390,
+    "x": 413,
+    "y": 573,
     "w": 201,
     "h": 165
    },
@@ -458,18 +458,18 @@
   },
   "longbowman@greenwood_archer_attack_up70_03_team": {
    "frame": {
-    "x": 1122,
-    "y": 737,
-    "w": 139,
-    "h": 142
+    "x": 999,
+    "y": 915,
+    "w": 150,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 109,
     "y": 196,
-    "w": 139,
-    "h": 142
+    "w": 150,
+    "h": 143
    },
    "sourceSize": {
     "w": 438,
@@ -484,15 +484,15 @@
    "frame": {
     "x": 603,
     "y": 2,
-    "w": 165,
+    "w": 164,
     "h": 191
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 144,
+    "x": 145,
     "y": 185,
-    "w": 165,
+    "w": 164,
     "h": 191
    },
    "sourceSize": {
@@ -506,8 +506,8 @@
   },
   "longbowman@greenwood_archer_attack_up70_04_team": {
    "frame": {
-    "x": 1017,
-    "y": 390,
+    "x": 290,
+    "y": 573,
     "w": 119,
     "h": 166
    },
@@ -554,10 +554,10 @@
   },
   "longbowman@greenwood_archer_attack_up70_05_team": {
    "frame": {
-    "x": 2,
-    "y": 737,
+    "x": 1100,
+    "y": 747,
     "w": 119,
-    "h": 157
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
@@ -565,7 +565,7 @@
     "x": 135,
     "y": 186,
     "w": 119,
-    "h": 157
+    "h": 158
    },
    "sourceSize": {
     "w": 438,
@@ -602,8 +602,8 @@
   },
   "longbowman@greenwood_archer_attack_up70_06_team": {
    "frame": {
-    "x": 1051,
-    "y": 569,
+    "x": 614,
+    "y": 747,
     "w": 118,
     "h": 160
    },
@@ -626,7 +626,7 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_01": {
    "frame": {
-    "x": 979,
+    "x": 978,
     "y": 2,
     "w": 201,
     "h": 185
@@ -650,10 +650,10 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_01_team": {
    "frame": {
-    "x": 2,
-    "y": 569,
+    "x": 742,
+    "y": 573,
     "w": 118,
-    "h": 164
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
@@ -661,7 +661,7 @@
     "x": 136,
     "y": 201,
     "w": 118,
-    "h": 164
+    "h": 165
    },
    "sourceSize": {
     "w": 438,
@@ -674,8 +674,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_02": {
    "frame": {
-    "x": 1363,
-    "y": 569,
+    "x": 926,
+    "y": 747,
     "w": 170,
     "h": 159
    },
@@ -698,9 +698,9 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_02_team": {
    "frame": {
-    "x": 691,
-    "y": 569,
-    "w": 112,
+    "x": 107,
+    "y": 747,
+    "w": 127,
     "h": 162
    },
    "rotated": false,
@@ -708,7 +708,7 @@
    "spriteSourceSize": {
     "x": 134,
     "y": 208,
-    "w": 112,
+    "w": 127,
     "h": 162
    },
    "sourceSize": {
@@ -722,8 +722,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_03": {
    "frame": {
-    "x": 934,
-    "y": 737,
+    "x": 811,
+    "y": 915,
     "w": 184,
     "h": 151
    },
@@ -746,8 +746,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_03_team": {
    "frame": {
-    "x": 489,
-    "y": 737,
+    "x": 366,
+    "y": 915,
     "w": 118,
     "h": 153
    },
@@ -770,8 +770,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_04": {
    "frame": {
-    "x": 1096,
-    "y": 203,
+    "x": 198,
+    "y": 392,
     "w": 153,
     "h": 177
    },
@@ -794,10 +794,10 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_04_team": {
    "frame": {
-    "x": 112,
-    "y": 390,
+    "x": 649,
+    "y": 392,
     "w": 106,
-    "h": 175
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
@@ -805,7 +805,7 @@
     "x": 141,
     "y": 197,
     "w": 106,
-    "h": 175
+    "h": 174
    },
    "sourceSize": {
     "w": 438,
@@ -818,8 +818,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_05": {
    "frame": {
-    "x": 1376,
-    "y": 2,
+    "x": 194,
+    "y": 203,
     "w": 135,
     "h": 184
    },
@@ -842,18 +842,18 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_05_team": {
    "frame": {
-    "x": 504,
-    "y": 390,
-    "w": 111,
-    "h": 170
+    "x": 1041,
+    "y": 392,
+    "w": 112,
+    "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 142,
     "y": 201,
-    "w": 111,
-    "h": 170
+    "w": 112,
+    "h": 171
    },
    "sourceSize": {
     "w": 438,
@@ -866,7 +866,7 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_06": {
    "frame": {
-    "x": 2,
+    "x": 333,
     "y": 203,
     "w": 133,
     "h": 183
@@ -890,9 +890,9 @@
   },
   "longbowman@greenwood_archer_attack_b_up45_06_team": {
    "frame": {
-    "x": 459,
-    "y": 569,
-    "w": 103,
+    "x": 2,
+    "y": 747,
+    "w": 101,
     "h": 164
    },
    "rotated": false,
@@ -900,7 +900,7 @@
    "spriteSourceSize": {
     "x": 148,
     "y": 207,
-    "w": 103,
+    "w": 101,
     "h": 164
    },
    "sourceSize": {
@@ -914,7 +914,7 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_01": {
    "frame": {
-    "x": 553,
+    "x": 884,
     "y": 203,
     "w": 197,
     "h": 178
@@ -938,10 +938,10 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_01_team": {
    "frame": {
-    "x": 1345,
-    "y": 390,
+    "x": 618,
+    "y": 573,
     "w": 120,
-    "h": 164
+    "h": 165
    },
    "rotated": false,
    "trimmed": true,
@@ -949,7 +949,7 @@
     "x": 136,
     "y": 201,
     "w": 120,
-    "h": 164
+    "h": 165
    },
    "sourceSize": {
     "w": 438,
@@ -962,8 +962,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_02": {
    "frame": {
-    "x": 1173,
-    "y": 569,
+    "x": 736,
+    "y": 747,
     "w": 186,
     "h": 159
    },
@@ -986,9 +986,9 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_02_team": {
    "frame": {
-    "x": 807,
-    "y": 569,
-    "w": 112,
+    "x": 491,
+    "y": 747,
+    "w": 119,
     "h": 162
    },
    "rotated": false,
@@ -996,7 +996,7 @@
    "spriteSourceSize": {
     "x": 134,
     "y": 208,
-    "w": 112,
+    "w": 119,
     "h": 162
    },
    "sourceSize": {
@@ -1010,8 +1010,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_03": {
    "frame": {
-    "x": 733,
-    "y": 737,
+    "x": 610,
+    "y": 915,
     "w": 197,
     "h": 151
    },
@@ -1034,8 +1034,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_03_team": {
    "frame": {
-    "x": 611,
-    "y": 737,
+    "x": 488,
+    "y": 915,
     "w": 118,
     "h": 153
    },
@@ -1058,8 +1058,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_04": {
    "frame": {
-    "x": 332,
-    "y": 390,
+    "x": 869,
+    "y": 392,
     "w": 168,
     "h": 172
    },
@@ -1082,10 +1082,10 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_04_team": {
    "frame": {
-    "x": 222,
-    "y": 390,
+    "x": 759,
+    "y": 392,
     "w": 106,
-    "h": 175
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
@@ -1093,7 +1093,7 @@
     "x": 141,
     "y": 197,
     "w": 106,
-    "h": 175
+    "h": 174
    },
    "sourceSize": {
     "w": 438,
@@ -1106,7 +1106,7 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_05": {
    "frame": {
-    "x": 754,
+    "x": 1085,
     "y": 203,
     "w": 142,
     "h": 178
@@ -1130,10 +1130,10 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_05_team": {
    "frame": {
-    "x": 729,
-    "y": 390,
+    "x": 2,
+    "y": 573,
     "w": 113,
-    "h": 169
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
@@ -1141,7 +1141,7 @@
     "x": 142,
     "y": 202,
     "w": 113,
-    "h": 169
+    "h": 170
    },
    "sourceSize": {
     "w": 438,
@@ -1154,7 +1154,7 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_06": {
    "frame": {
-    "x": 276,
+    "x": 607,
     "y": 203,
     "w": 130,
     "h": 181
@@ -1178,8 +1178,8 @@
   },
   "longbowman@greenwood_archer_attack_b_up70_06_team": {
    "frame": {
-    "x": 244,
-    "y": 569,
+    "x": 984,
+    "y": 573,
     "w": 104,
     "h": 164
    },
@@ -1297,8 +1297,8 @@
   "image": "longbowman@greenwood_archer.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 896
+   "w": 1280,
+   "h": 1076
   },
   "scale": "3",
   "ageborn": {

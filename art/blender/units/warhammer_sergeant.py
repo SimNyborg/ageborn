@@ -46,7 +46,8 @@ NO_RETIME = True
 # the head (Track FACES, item 55 T-R2): the Medieval bruiser at his heaviest (a big square chin with a pale scar, a
 # grey-brown walrus moustache over a scowl, beady eyes deep under a heavy brow ridge): the old sergeant, stocky
 HEAD_TYPE = H.card("medieval", "bruiser", moustache="walrus", beard=None, marks=("scar",), mouth="frown", ridge=1.2,
-              chin_k=1.2, nose_k=1.15, brow_w=1.45, lid_tilt=1.0, hair="crop", tone="warm")
+                   chin_k=1.2, nose_k=1.15, brow_w=1.45, lid=0.3, lid_tilt=1.4, look=(0.3, -0.35), hair="crop",
+                   tone="warm")
 BUILD = "stocky"
 SKIN, MOUSTACHE = H.head_colors(HEAD_TYPE, "#E6BE9A", "#8A7766")
 STEEL = "#A7B0BB"
@@ -187,6 +188,7 @@ def build(rig):
     _hammer(rig, "hammer")
     rig.track("beak", "hammer", BEAK_TIP)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (4.3, 46.51))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 

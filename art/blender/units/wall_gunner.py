@@ -29,6 +29,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -66,6 +67,12 @@ LOOK_HIGHLIGHT = 0.65
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.6, "cavity": 0.8, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder elder (high cheekbones, a hooked nose, heavy drooping lids,
+# crow's feet) with a square jaw and his own droopy moustache: the grim old wall gun's gunner, a stocky build
+HEAD_TYPE = H.card("gunpowder", "elder", hair=None, beard=None, moustache=None, jaw="square", lid=0.45, lid_tilt=-0.6,
+                   mouth="grim", tone="tan")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", HAIR_DK: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",
                   GAITER: "leather", _FAR(GAITER): "leather", SHOE: "leather", _FAR(SHOE): "leather",
                   B.BLACK: "leather", B.BRASS: "bronze", _FAR(B.BRASS): "bronze", B.WOOD: "wood",
@@ -155,13 +162,11 @@ def build(rig):
     look.team_part(rig, "tails", g)          # W2: a team-dark band over the cream hem
 
     # head: face kit, hair with a queue at the back, the shako on its own joint
-    head = G.head_geos(center=(2, 0, 48.5), nose=(13.6, -0.6, 46.8))
     hair = Geo().blob((-6.4, 0, 48.0), (6.0, 10.2, 7.6), p=2.2)
     hair.blob((-3.0, -10.4, 45.5), (3.2, 1.8, 4.4), p=2.2)   # side curl
-    K.face2(rig, [head, hair], B.SKIN, cx=12.0, cz=49.6, eye_dy=(-4.6, 4.4),
-            eye_r=(3.8, 3.5, 4.4), brow=HAIR, mouth_dz=-7.4, mouth_x=12.6,
-            eye_at=(13.8, 49.8), mark_r=4.1)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=HAIR, c=(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=49.6,
+           nose=(13.6, -0.6, 46.8), eye_dy=(-4.6, 4.4), eye_r=(3.8, 3.5, 4.4), mouth_x=12.6, mouth_dz=-7.4,
+           capped=True, extra_geos=[hair], brow_hex=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     hf = F.Face(rig, "head", [Geo().blob((-6.4, 0, 48.0), (6.0, 10.2, 7.6), p=2.2)])
     g = Geo()                                  # W2: darker roots in the grey hair (two-tone hair, W1 review)
@@ -246,6 +251,8 @@ def build(rig):
     rig.part("cart", g, B.CREAM, outline=0.5)
     # the big powder cloud (world placed in front of the kneeling muzzle)
     G.smoke_cloud(rig, "root", (MUZZ_KNEEL[0] + 19.0, -16.0, MUZZ_KNEEL[1]), size=1.55)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.04, 48.23), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

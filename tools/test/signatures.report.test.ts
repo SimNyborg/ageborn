@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import type { Loadout } from '../../src/contracts';
+import type { Loadout, Observation } from '../../src/contracts';
 import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { buildReplay, createSim } from '../../src/sim';
@@ -17,6 +17,10 @@ import type { MatchSummary, SideStats } from '../lib/metrics';
 import { baselinePlan, sideConfig } from '../lib/plans';
 import { createProxy } from '../proxies';
 import { benchBattle, benchBattleIsolated, timeReplay } from '../signatures/bench';
+import { ablationDefaults, ablationEntries, ablationJobs } from '../signatures/ablation';
+import { contentVariant } from '../signatures/variants';
+import { sigOffContent, stripSignatures } from '../lib/jobs';
+import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
 import { gateOf, readReports, runGates } from '../signatures/report';
 import { generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, warPathLevels } from '../signatures/rows';
@@ -114,6 +118,37 @@ describe('the gate of a check', () => {
   });
 });
 
+describe('G5\'s ablation', () => {
+  it('lists the drop, the live reference, each drop-changed card in play, the links and the AI off, on paired seeds', () => {
+    const entries = ablationEntries(drop1, live, { proxy: 'cover_ball', format: 'short' });
+    const ids = entries.map((e) => e.id);
+    expect(ids.slice(0, 2)).toEqual(['drop', 'live']);
+    expect(ids).toContain('revert.hide_shield');
+    expect(ids).toContain('revert.longbowman');
+    expect(ids).toContain('links.off');
+    expect(ids[ids.length - 1]).toBe('ai.off');
+    expect(ids).not.toContain('revert.pebbler');
+    const jobs = ablationJobs(drop1, { ...ablationDefaults(), matchesPerEntry: 4, workers: 0 }, entries);
+    expect(jobs).toHaveLength(entries.length * 4);
+    expect(new Set(jobs.filter((j) => j.tag === 'drop').map((j) => j.seed))).toEqual(new Set(jobs.filter((j) => j.tag === 'ai.off').map((j) => j.seed)));
+    expect(jobs.filter((j) => j.tag === 'ai.off').every((j) => j.seats.some((s) => s.kind === 'bot' && s.sigOff === true))).toBe(true);
+    const back = contentVariant(drop1, 'revert.hide_shield');
+    expect(back.units['hide_shield']).toEqual(live.units['hide_shield']);
+    expect(back.units['footman']).toBe(drop1.units['footman']);
+    expect(contentVariant(drop1, 'live').units['hide_shield']).toEqual(live.units['hide_shield']);
+  });
+
+  it('turns the AI\'s signature rules off on a copy of the content, and strips the observation\'s signature fields', () => {
+    const off = sigOffContent(drop1);
+    expect(off).not.toBe(drop1);
+    expect(sigOffContent(drop1)).toBe(off);
+    expect(cardBook(off).sigActive).toBe(false);
+    expect(cardBook(drop1).sigActive).toBe(true);
+    const units = [{ id: 1, charging: true, formation: 'shieldWall', testudo: 'closed', hp: 5 }] as unknown as Observation['units'];
+    expect(stripSignatures({ units } as Observation).units).toEqual([{ id: 1, hp: 5 }]);
+  });
+});
+
 describe('the gate table\'s live baselines (G7)', () => {
   it('shows a G7 row that fails on the live content too as info, not as the drop\'s failure', () => {
     const dir = path.join(tmp, 'g7');
@@ -128,6 +163,24 @@ describe('the gate table\'s live baselines (G7)', () => {
     expect(g7.find((x) => x.row === 'exploit.xp_bank.short.winRate')?.note).toContain('live content too');
     expect(g7.find((x) => x.row === 'exploit.turret_turtle.short.winRate')).toMatchObject({ verdict: 'fail' });
   }, 60_000);
+
+  it('reads the Legion screen\'s G5 row against the same proxy on the live content (+2 points at most)', () => {
+    const read = (dropValue: string, liveValue: string | null): string | undefined => {
+      const dir = mkdtempSync(path.join(tmp, 'g5-'));
+      const check = (value: string) => ({ id: 'exploit.legion_screen.short.winRate', metric: 'ls', target: 't', value, verdict: 'fail' });
+      const report = (params: Record<string, unknown>, value: string) => JSON.stringify({ tool: 'exploits', title: 'x', createdAt: '2026-12-21T10:00:00.000Z', durationMs: 1, params, checks: [check(value)], notes: [], data: {} });
+      writeFileSync(path.join(dir, 'exploits.json'), report({ signatures: 1, contentHash: drop1.hash }, dropValue));
+      if (liveValue !== null) {
+        mkdirSync(`${dir}-live`, { recursive: true });
+        writeFileSync(path.join(`${dir}-live`, 'exploits.json'), report({ contentHash: live.hash }, liveValue));
+      }
+      return runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false }).data.rows.find((x) => x.gate === 'G5' && x.row === 'ls')?.verdict;
+    };
+    expect(read('77.0% [67.8, 84.2]', '78.0% [68.9, 85.0]')).toBe('pass');
+    expect(read('80.0% [71.0, 86.0]', '78.0% [68.9, 85.0]')).toBe('pass');
+    expect(read('81.0% [72.0, 87.0]', '78.0% [68.9, 85.0]')).toBe('fail');
+    expect(read('77.0% [67.8, 84.2]', null)).toBe('pending');
+  }, 120_000);
 });
 
 describe('the gate table', () => {

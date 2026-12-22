@@ -4,7 +4,7 @@
    "frame": {
     "x": 425,
     "y": 213,
-    "w": 172,
+    "w": 174,
     "h": 171
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 184,
     "y": 252,
-    "w": 172,
+    "w": 174,
     "h": 171
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "kennel_master_attack_b_02_team": {
    "frame": {
-    "x": 413,
+    "x": 412,
     "y": 394,
-    "w": 90,
+    "w": 92,
     "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 258,
+    "x": 256,
     "y": 244,
-    "w": 90,
+    "w": 92,
     "h": 157
    },
    "sourceSize": {
@@ -50,9 +50,9 @@
   },
   "kennel_master_attack_b_03": {
    "frame": {
-    "x": 304,
+    "x": 308,
     "y": 2,
-    "w": 170,
+    "w": 172,
     "h": 180
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 179,
     "y": 248,
-    "w": 170,
+    "w": 172,
     "h": 180
    },
    "sourceSize": {
@@ -98,9 +98,9 @@
   },
   "kennel_master_attack_b_04": {
    "frame": {
-    "x": 122,
+    "x": 124,
     "y": 2,
-    "w": 178,
+    "w": 180,
     "h": 198
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 178,
     "y": 244,
-    "w": 178,
+    "w": 180,
     "h": 198
    },
    "sourceSize": {
@@ -125,7 +125,7 @@
     "x": 137,
     "y": 213,
     "w": 90,
-    "h": 173
+    "h": 175
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 260,
     "y": 236,
     "w": 90,
-    "h": 173
+    "h": 175
    },
    "sourceSize": {
     "w": 582,
@@ -148,15 +148,15 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 116,
+    "w": 118,
     "h": 207
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 267,
+    "x": 265,
     "y": 250,
-    "w": 116,
+    "w": 118,
     "h": 207
    },
    "sourceSize": {
@@ -218,7 +218,7 @@
   },
   "kennel_master_attack_b_06_team": {
    "frame": {
-    "x": 507,
+    "x": 508,
     "y": 394,
     "w": 111,
     "h": 147
@@ -242,7 +242,7 @@
   },
   "kennel_master_attack_b_07": {
    "frame": {
-    "x": 478,
+    "x": 484,
     "y": 2,
     "w": 145,
     "h": 177
@@ -268,7 +268,7 @@
    "frame": {
     "x": 194,
     "y": 394,
-    "w": 103,
+    "w": 102,
     "h": 163
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 259,
     "y": 242,
-    "w": 103,
+    "w": 102,
     "h": 163
    },
    "sourceSize": {
@@ -314,7 +314,7 @@
   },
   "kennel_master_attack_b_08_team": {
    "frame": {
-    "x": 301,
+    "x": 300,
     "y": 394,
     "w": 108,
     "h": 157
@@ -379,7 +379,7 @@
    "visualId": "unit.kennel_master",
    "name": "Kennel Master",
    "heightLu": 68,
-   "widthLu": 40.7,
+   "widthLu": 41.5,
    "pxPerLu": 2.46,
    "feetPx": [
     298,

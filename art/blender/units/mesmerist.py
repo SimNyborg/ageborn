@@ -24,6 +24,7 @@ import math
 
 from ageborn_art import colors as CL
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -64,6 +65,12 @@ LOOK_HIGHLIGHT = 0.93
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder lean type with a pointed nose, hypnotic heavy lids over tiny
+# pupils and arched brows, with his own curled moustache and goatee, smirking: a lean build
+HEAD_TYPE = H.card("gunpowder", "lean", hair=None, beard=None, moustache=None, nose="pointed", lid=0.5, lid_tilt=0.0,
+                   pupil_k=0.7, brow="arched", mouth="smirk", tone="porcelain")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", LID: "skin", HAIR: "fur", HAIR_LT: "fur", TROUSER: "cloth", _FAR(TROUSER): "cloth",
                   STRIPE: "cloth", SHOE: "leather", _FAR(SHOE): "leather", HAT: "cloth", VIOLET: "cloth",
                   WATCH: "bronze", DIAL: "ceramic", B.CREAM: "cloth", B.BRASS: "bronze", B.BLACK: "leather",
@@ -139,13 +146,11 @@ def build(rig):
     g = KD.band_z((-4.6, 0, 14.0), (5.2, 10.0, 8.4), 9.0, 11.6, p=2.6, taper=(0.65, 1.0), rot=(0, 12, 0))
     look.team_part(rig, "tails", g)          # W2: a team-dark band over the cream hem
 
-    head = G.head_geos(center=(2, 0, 49.0), r=(11.2, 10.6, 11.8), nose=(14.2, -0.6, 47.6), nose_r=(3.0, 2.6, 3.6))
     hair = Geo().blob((-5.4, 0, 47.0), (5.6, 10.2, 6.0), p=2.2)
     goatee = Geo().blob((11.4, 0, 38.6), (2.6, 3.0, 3.8), p=2.2)
-    K.face2(rig, [head, hair, goatee], B.SKIN, cx=12.0, cz=50.4, eye_dy=(-4.4, 4.2),
-            eye_r=(3.6, 3.4, 4.2), brow=HAIR, mouth_dz=-8.0, mouth_x=13.4, mouth_shape="smile",
-            eye_at=(13.8, 50.6), mark_r=4.0)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=HAIR, c=(2, 0, 49.0), r=(11.2, 10.6, 11.8), cx=12.0, cz=50.4,
+           nose=(14.2, -0.6, 47.6), eye_dy=(-4.4, 4.2), eye_r=(3.6, 3.4, 4.2), mouth_x=13.4, mouth_dz=-8.0,
+           capped=True, extra_geos=[hair, goatee], brow_hex=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     rig.part("head", goatee, HAIR, finish="hair")
     hf = F.Face(rig, "head", [Geo().blob((-5.4, 0, 47.0), (5.6, 10.2, 6.0), p=2.2)])
@@ -180,6 +185,8 @@ def build(rig):
             g.star((at[0] + dx, at[1] - 2.0, at[2] + dz), r * 1.6, r * 0.6, 0.8, points=4)
         rig.part(name, g, glow=VIOLET, outline=0)
     rig.track("muzzle", "watch", WATCH_C)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.74, 47.84))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 
