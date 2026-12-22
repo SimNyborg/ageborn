@@ -166,3 +166,30 @@ Findings:
   retunes (Bonker 17, Hoplite 19, Kennel Master HP 225, Belly Bowman 93 per 2.0 s, the raiders' HP, the Elk's HP) are
   either in no string or in the right one.
 - **Nit, not player-facing:** the Flailman's comment in `drop1.ts` says "damage 22 -> 31"; the value is 28.
+
+## 11. The live save
+
+**Test** (`tools/review-drop1b/probe-livesave.mjs`, one Chromium profile): a live profile plays match 1 and opens its
+capsule (`?dev=1&autopilot=1`); the same browser then opens the preview (`?dev=1&sig=1`), plays a match, opens its
+capsule, gets the Legion into its collection and switches Graphics to Lite and Reduce motion on; then the live game is
+opened again (`?dev=1&game=1`).
+
+**Result: the save is isolated.**
+- The preview's save starts as a copy of the live one (same 50 cards, 190 Amber, step 2) and from then on lives under
+  `ageborn.sig1/` (`ageborn.sig1/ageborn.save.A`, `.save.B`, `.eventlog`, `.replays`).
+- After the preview's match, capsule, Legion and settings change, the live `ageborn.save.A`, `ageborn.save.B`,
+  `ageborn.replays` and `ageborn.eventlog` are byte-identical (same hashes), and the reopened live game shows 1 match,
+  50 cards, 190 Amber, no Legion, Graphics "auto", Reduce motion off. Settings live inside the save, so they are
+  isolated too.
+
+**Nit: three kinds of key outside the save are shared.** The preview writes the same un-prefixed keys as the live game:
+- `ageborn.home.troopBoxes` and `ageborn.strips.recent` (render caches: the Home island's troop sizes and the last
+  sheet strips to prefetch at boot). Both changed in the test. Harmless for progress; at worst the live game prefetches
+  a Legion strip it never draws.
+- the one-time HUD hints `ageborn.hud.fortHint`, `ageborn.hud.flagHint`, `ageborn.hud.powerDragHint` and
+  `ageborn.hud.keys` (by reading the code; my flow did not trigger them). A hint first seen in the preview is then never
+  shown in the live game on that device. Only the owner and the team can open the preview, so no player is affected;
+  but the owner testing the preview on his own phone would lose those three hints in his live game. Fix (optional):
+  route these through `previewStorage` like the save and the event log.
+
+No S1 or S2 here.
