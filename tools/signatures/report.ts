@@ -26,7 +26,7 @@ import { SIM_VERSION } from '../../src/sim';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import { markdownTable, startReport, type Check, type Report } from '../report';
-import { changedCards, type ChangedCard } from './cards';
+import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
 export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
@@ -164,12 +164,14 @@ export function readReports(dir: string): ToolReport[] {
 }
 
 /** The gate a check of a drop report belongs to (null: not part of the gate table). */
-export function gateOf(tool: string, checkId: string, changed: ReadonlySet<string>, drop: number, format: string | null): { gate: GateId; info: boolean } | null {
+export function gateOf(tool: string, checkId: string, changed: ReadonlySet<string>, drop: number, format: string | null, probes: ReadonlySet<string> = new Set()): { gate: GateId; info: boolean } | null {
   const sig = new Set<string>(signatureProxies(drop));
   switch (tool) {
     case 'balance': {
       const m = /^card\.(.+)$/.exec(checkId);
       if (m) {
+        // a G1 baseline probe (an unchanged card read for a changed baseline card) is gated like G1 in its window
+        if (probes.has(m[1] as string)) return { gate: 'G1', info: format !== null && !format.startsWith('w1.') };
         if (!changed.has(m[1] as string)) return { gate: 'G7', info: true };
         // G1 is gated in the one-age window; the two-age windows are reported (A18.17.14)
         return { gate: 'G1', info: format !== null && !format.startsWith('w1.') };
@@ -185,6 +187,9 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
     }
     case 'formations':
       return { gate: 'G6', info: false };
+    case 'kinds':
+      // drop 2's family scenarios (A18.17.17) are G2 rows
+      return { gate: 'G2', info: false };
     case 'bench':
       return { gate: 'G9', info: false };
     case 'sigrows':
@@ -236,6 +241,8 @@ export interface GatesData {
   g4: G4Pair[];
   families: FamilyCheck[];
   changed: ChangedCard[];
+  /** G1's baseline probes (A18.17.14's G1 reading): unchanged cards read for the drop's changed baseline cards. */
+  probes: BaselineProbe[];
   /** G8 static: per age the weakest Heavy Common's score against the starter Infantry Common (bp). */
   heavyVsInfantry: { age: AgeId; heavy: string; infantry: string; scoreBp: number }[];
   reports: { file: string; tool: string; createdAt: string; contentHash: string }[];
@@ -252,7 +259,10 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const add = (r: Omit<GateRow, 'contentHash' | 'date' | 'source'> & Partial<Pick<GateRow, 'contentHash' | 'date' | 'source'>>): void => {
     rows.push({ contentHash: hash, date: now, source: 'static', ...r });
   };
-  const ages = signatureAges(o.content);
+  // The drop's own ages: those its content gives signatures and its reference content does not (drop 1: every
+  // signature age; drop 2: Gunpowder and Industrial, whatever drop 1's content holds).
+  const refAges = new Set(signatureAges(o.live));
+  const ages = signatureAges(o.content).filter((a) => !refAges.has(a));
   const matrix = matrixFreshness(o.drop);
   const stale = matrix.stale ? ` (matrix ${matrix.file} is stale: the drop's inputs are ${matrix.expected})` : '';
 
@@ -299,8 +309,14 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   }
 
   // The match gates from the drop's reports (newest first; the newest wins per tool and check).
-  const changed = changedCards(o.live, o.content, ages);
+  // Drop 1 keeps its ages; a later drop also changes cards in earlier ages (drop 2's Legendary showpieces).
+  const changed = changedCards(o.live, o.content, o.drop <= 1 ? ages : undefined);
   const changedSet = new Set(changed.map((c) => c.card));
+  const base = baselinePlan(o.content);
+  // drop 1's lead picked its probes by hand (A18.17.14); from drop 2 on the tool lists them
+  const probes = o.drop >= 2 ? baselineProbes(o.content, base, changed, [...new Set(changed.map((c) => c.age))]) : [];
+  const probeSet = new Set(probes.flatMap((p) => (p.probe ? [p.probe] : [])));
+  const probeOf = new Map(probes.flatMap((p) => (p.probe ? [[p.probe, p.baseline] as const] : [])));
   // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row; a live-rules run
   // (`--variant live`) is the reference of the G5 rows read against the same cards on the live rules.
   const all = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
@@ -326,18 +342,19 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       const key = c.id === 'run.crashes' ? r.file : `${r.tool}|${format ?? ''}|${c.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const g = gateOf(r.tool, c.id, changedSet, o.drop, format);
+      const g = gateOf(r.tool, c.id, changedSet, o.drop, format, probeSet);
       if (!g) continue;
       if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
+      const probeFor = g.gate === 'G1' ? probeOf.get(c.id.replace(/^card\./, '')) : undefined;
       // a G7 row that fails on the live content too predates the drop
       const lc = g.gate === 'G7' && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
       const before = lc?.verdict === 'fail';
       // a G5 row the lead reads against the live content (the same proxy, or the same cards on the live rules)
       const vsLive = r.tool === 'exploits' ? liveReading(c, { live: liveChecks.get(`exploits|${c.id}`), liveRules: liveRules.get(c.id) }) : null;
-      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note].filter((x) => x).join('; ');
+      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note, probeFor ? `baseline probe: reads the drop's change to ${probeFor}` : undefined].filter((x) => x).join('; ');
       rows.push({
         gate: g.gate,
-        row: `${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
+        row: `${probeFor ? `Baseline probe for ${probeFor}: ` : ''}${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
         target: vsLive?.target ?? c.target,
         value: vsLive?.value ?? c.value,
         verdict: vsLive ? vsLive.verdict : (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
@@ -348,9 +365,20 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       });
     }
   }
+  // G1's baseline probes not measured yet, and changed baseline cards without a probe.
+  for (const p of probes) {
+    if (p.probe !== null && g1Seen.has(p.probe)) continue;
+    add({
+      gate: 'G1',
+      row: `Baseline probe for ${p.baseline} (${p.age}): ${p.probe ?? 'none'}`,
+      target: 'within ±6 (smoke) of its live row, w1 window (A18.17.14 G1 reading)',
+      value: '-',
+      verdict: p.probe === null ? 'info' : 'pending',
+      note: p.probe === null ? p.how : `${p.how}; not measured yet (balance --card-format w1.${p.age} --cards ${p.probe} --live-rows)`,
+    });
+  }
   // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
   // others are pending until their one-age window's batch has run.
-  const base = baselinePlan(o.content);
   for (const c of changed) {
     if (g1Seen.has(c.card)) continue;
     const control = base[c.age]?.units.includes(c.card) === true;
@@ -393,6 +421,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       g4,
       families,
       changed,
+      probes,
       heavyVsInfantry,
       reports: reports.map((r) => ({ file: path.relative(o.reportsDir, r.file), tool: r.tool, createdAt: r.createdAt, contentHash: String(r.params['contentHash'] ?? '-') })),
     },
@@ -416,6 +445,13 @@ export function gatesSections(r: Report<GatesData>): string[] {
     markdownTable(
       ['Card', 'Age', 'Why'],
       d.changed.map((c) => [c.card, c.age, c.why]),
+    ),
+    '',
+    '## G1 baseline probes',
+    '',
+    markdownTable(
+      ['Age', 'Changed baseline card', 'Probe', 'How'],
+      d.probes.map((p) => [p.age, p.baseline, p.probe ?? '-', p.how]),
     ),
     '',
     '## G2 named counters',

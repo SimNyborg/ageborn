@@ -18,7 +18,9 @@
  * - **Named breakers (scenarios).** Each formation fights a neutral opponent and each of its named breakers present in
  *   the age (A18.17.5's counter column, chosen by fields: arcs, Shatter and call-ins against a Shield Wall; leapers,
  *   shovers and arcs against a Phalanx; braced troops and slows against a Wedge; ricochet and splash, cleave and dazes
- *   against a Pack; siege bolts, melee and slows against the testudo) in a lane scenario (equal gold, L1), with the
+ *   against a Pack; siege bolts, melee and slows against the testudo; drop 2: artillery, lobs, chargers in the open and
+ *   leapers against a Firing Line; artillery, lobs, splash and straight shooters against a Square, each beside a
+ *   charger that makes the Square form) in a lane scenario (equal gold, L1), with the
  *   formation on and off. The formation's value against an opponent is its score on minus off (points); a breaker
  *   passes when it takes that value to ≤ 0, or cuts it by at least 5 points from the neutral opponent's (A18.17.14,
  *   2026-12-21: a breaker cannot cut more than the formation is worth).
@@ -30,8 +32,8 @@ import { runJobs } from '../lib/runner';
 import { meanDiff, type Estimate } from '../lib/stats';
 import { isLongRange } from '../proxies';
 import { crashCheck, fmtEstimate, fmtNum, infoCheck, markdownTable, rangeCheck, requireSamples, startReport, type Check, type Report } from '../report';
-import { hasCover, isCallIn, isLeaper, isShatter, isShover, isSiegeRange, isSlow, isTestudo, signatureAges, summonOf } from './roles';
-import { runLane, SCENARIO_SEEDS, type LaneGroup, type LaneSetup } from './scenarios';
+import { hasCover, isArc, isCallIn, isLeaper, isLine, isMomentum, isShatter, isShooter, isShover, isSiegeRange, isSlow, isTestudo, signatureAges, summonOf } from './roles';
+import { isLobOrArtillery, runLane, SCENARIO_SEEDS, type LaneGroup, type LaneSetup } from './scenarios';
 import { contentVariant } from './variants';
 
 export type FormationsMode = 'smoke' | 'full';
@@ -315,6 +317,25 @@ export function breakerScenario(content: CompiledContent, kind: FormationKind, a
       const n = Math.max(2, Math.ceil(3 / (beast.squad?.count ?? 1)));
       const formation = [{ card: beast.id, count: n, p: 300 }];
       return { kind, age, formation, side: 0, ...held(0, 480), gold: cost(formation), neutral: infantry, breakers: list([['ricochet or splash', first(us, bounces)], ['cleave', first(us, cleaves)], ['a daze', first(us, dazes)]]) };
+    }
+    case 'firingLine':
+    case 'square': {
+      // Drop 2 (A18.17.5, A18.17.17): three of the age's line card hold at 450 behind two Infantry Commons; the
+      // opponent attacks behind the same screen with the line's gold. The Square needs a charge to form, so its
+      // opponents come beside a charger at full run-up (uncounted): the neutral one is an Infantry Common.
+      const line = first(us, isLine);
+      if (!line || !infantry) return null;
+      const formation = [{ card: line.id, count: 3, p: 450 }];
+      const artillery = first(us, (u) => isLobOrArtillery(u) && (u.attacks[0]?.minRange ?? 0) > 0);
+      const lob = first(us, (u) => isArc(u) && (u.attacks[0]?.minRange ?? 0) === 0);
+      const shooter = first(us, (u) => isShooter(u) && !isLine(u) && !isArc(u) && !isSiegeRange(u));
+      const charger = first(us, isMomentum);
+      const base = { kind, age, formation, side: 1 as const, escort: [{ card: infantry.id, count: 2, p: 500 }], oppP: 400, hold: [null, 450] as [null, number], seconds: 60, gold: cost(formation) };
+      if (kind === 'firingLine') {
+        return { ...base, oppEscort: [{ card: infantry.id, count: 2, p: 480 }], neutral: shooter ?? infantry, breakers: list([['artillery', artillery], ['a lob', lob], ['a charger in the open', charger], ['a leaper', first(us, isLeaper)]]) };
+      }
+      if (!charger) return null;
+      return { ...base, oppEscort: [{ card: charger.id, count: 1, p: 250, charged: true }], neutral: infantry, breakers: list([['artillery', artillery], ['a lob', lob], ['splash', first(us, (u) => bounces(u) && !isLine(u))], ['a shooter', shooter]]) };
     }
     case 'testudo': {
       const legion = first(us, isTestudo) ?? us.find(isTestudo);

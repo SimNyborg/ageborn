@@ -11,6 +11,8 @@ import { LINE_LINKS } from '../signatures/variants';
 
 /** The drop-2 fields per card (A18.17.17 starting values). */
 const ABILITIES: Readonly<Record<string, AbilityDef>> = {
+  powder_monkey: { kind: 'raider' },
+  dispatch_rider: { kind: 'raider' },
   voltigeurs: { kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 },
   sapper: { kind: 'tunnel', digMs: 1000, surfaceLu: 40, telegraphMs: 1500, powerBp: 5000 },
   mammoth_matriarch: { kind: 'overrun', maxSize: 'medium', trampleBp: 5000, everyMs: 2000 },
@@ -45,7 +47,8 @@ export function drop2Fixture(): CompiledContent {
   for (const id of ['fusilier', 'carbineer']) set(id, (u) => ({ ...u, formation: 'line' }));
   set('iron_mantlet', (u) => ({ ...u, formation: 'cover', abilities: [...u.abilities.filter((a) => a.kind !== 'resist'), { kind: 'cover', behindLu: 60, bp: 2500, stops: ['bullet', 'pierce'] }] }));
   set('steam_tractor', (u) => ({ ...u, formation: 'shove' }));
-  for (const id of ['cuirassier', 'steam_golem']) set(id, (u) => ({ ...u, formation: 'charger' }));
+  // Momentum (A18.17.3): the chargers' first-hit bonus gets drop 1's run-up
+  for (const id of ['cuirassier', 'steam_golem']) set(id, (u) => ({ ...u, formation: 'charger', abilities: u.abilities.map((a) => (a.kind === 'firstHitBonus' ? { ...a, runUpLu: 120 } : a)) }));
   // the counters the drop-2 scenarios read (the roster's names, A18.17.17)
   set('steam_driller', (u) => ({ ...u, signature: { ...(u.signature as NonNullable<UnitDef['signature']>), family: 'focus', counters: ['coal_miners', 'clockwork_tinker'] } }));
   set('voltigeurs', (u) => ({ ...u, signature: { ...(u.signature as NonNullable<UnitDef['signature']>), family: 'backstep', counters: ['hussar', 'blunderbuss'] } }));

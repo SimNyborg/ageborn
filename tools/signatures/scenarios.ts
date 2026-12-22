@@ -37,15 +37,31 @@
  *   counter holds at its flag (450). Pass: the counter scores ≥ 60; the charge swings are reported.
  * - `front` (a shooter that wins from behind a front): both sides behind a front of two of the age's Infantry
  *   Commons, both on Charge; counted: the counter and the threat. Pass: the counter scores ≥ 60.
+ *
+ * Drop 2's kinds (A18.17.17: "G2 scenarios add Focus against chaff and summons, Backstep against fast melee and
+ * leapers, Tunnel against gate defenders and gate turrets, Overrun against braced and large troops, the Firing Line
+ * against artillery and lobs"). Each reports the counter's score with the kind switched off on the same seeds
+ * (`<kind>.off.<threat>`, `variants.ts`), so a pass shows the counter beating the kind, not only the card:
+ * - `focus`: the counter (chaff or a summoner) attacks from p 400; the Focus troop holds at 450. Pass ≥ 60.
+ * - `backstep`: the counter (fast melee or a leaper) runs in from p 300; the Backstep troop holds at 450. Pass ≥ 60;
+ *   the hops are reported.
+ * - `tunnel`: the tunneler starts on Charge at p 80 (it digs in at its spawn); the counter holds at its gate (80).
+ *   Pass: the defended run keeps at most 25% of the open run's base damage (as the raid). The same run against the
+ *   age's two baseline turrets alone (no counter) is reported: "gate turrets".
+ * - `overrun`: the Overrun troop charges from p 250; the counter (braced or large) holds at 450. Pass ≥ 60; the
+ *   tramples are reported.
+ * - `line`: three of the `line` card hold at 450 behind two Infantry Commons (a Firing Line forms); the counter
+ *   (artillery or a lob) attacks behind the same screen with the line's gold. Pass ≥ 60; the Firing Lines formed
+ *   and the score with the Firing Line off are reported.
  */
 import type { AgeId, CardId, CompiledContent, FormationKind, Side, UnitDef } from '../../src/contracts';
 import { duelCounts } from '../../src/content/counters/duel';
 import { BP, LANE_MLU, MILLI } from '../../src/core';
 import { createSim } from '../../src/sim';
-import { devSpawn, simCtx } from '../../src/sim/debug';
+import { devPlaceTurret, devSpawn, simCtx } from '../../src/sim/debug';
 import { baselinePlan, sideConfig, unitsOfAge } from '../lib/plans';
 import { isLongRange } from '../proxies';
-import { hasCover, isAimed, isAir, isChaff, isMelee, isMomentum, isRaider, isShooter, isSiegeRange, isSlow, isTestudo } from './roles';
+import { hasCover, isAimed, isAir, isArc, isBackstep, isBraced, isChaff, isFocus, isLarge, isLeaper, isLine, isMelee, isMomentum, isOverrun, isRaider, isShooter, isSiegeRange, isSlow, isTestudo, isTunneler, summonOf } from './roles';
 import { contentVariant } from './variants';
 
 /** Seeds per scenario (the sim's jitter and target choice vary by seed; the result is their mean). */
@@ -79,6 +95,8 @@ export interface LaneSetup {
   level?: number;
   /** Stop when either side's counted units are all dead (`wiped`, the duel rule) or only side 0's (`side0`). */
   until?: 'wiped' | 'side0';
+  /** Turrets per side, on mounts 0, 1, ... (the `tunnel` scenario's gate turrets); none by default. */
+  turrets?: [readonly CardId[], readonly CardId[]];
 }
 
 export interface LaneRun {
@@ -102,6 +120,17 @@ export interface LaneRun {
   formed: [Partial<Record<FormationKind, number>>, Partial<Record<FormationKind, number>>];
   /** Testudo phase changes into `closed`. */
   closed: number;
+  /** Drop 2 (A18.17.17): Backstep hops; tunnelers that surfaced; tramples; Rampage stacks gained; the largest Focus step. */
+  backsteps: number;
+  surfaced: number;
+  trampled: number;
+  rampages: number;
+  focusMax: number;
+  /** Spotting shots (`projectileFired.spotted`), Burn ticks and their damage (centi-HP), and HP healed, per side healed. */
+  spotted: number;
+  burnTicks: number;
+  burnDamage: number;
+  healed: [number, number];
 }
 
 /** Fills a Momentum unit's run-up, so it starts charging (the `charge` scenario); other units are left alone. */
@@ -133,6 +162,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
       st.stance = 'hold';
       st.holdP = flag * MILLI;
     }
+    (s.turrets?.[side] ?? []).forEach((card, mount) => devPlaceTurret(sim, side, mount, card, level));
     const want = s.counted?.[side] ?? null;
     s.groups[side].forEach((g, gi) => {
       const members = g.count * (content.units[g.card]?.squad?.count ?? 1);
@@ -149,7 +179,30 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   const aimer = new Set<CardId>(Object.values(content.units).filter(isAimed).map((u) => u.id));
   const cardOf = new Map<number, CardId>(ctx.s.units.map((u) => [u.id, u.card]));
   const aiming = new Map<number, number>();
-  const run: LaneRun = { hpLeftBp: [BP, BP], scoreBp: BP / 2, baseDamage: [0, 0], ticks: 0, glanced: 0, raidPast: 0, spoiledAims: 0, charges: 0, chargeHits: 0, summons: [0, 0], formed: [{}, {}], closed: 0 };
+  const run: LaneRun = {
+    hpLeftBp: [BP, BP],
+    scoreBp: BP / 2,
+    baseDamage: [0, 0],
+    ticks: 0,
+    glanced: 0,
+    raidPast: 0,
+    spoiledAims: 0,
+    charges: 0,
+    chargeHits: 0,
+    summons: [0, 0],
+    formed: [{}, {}],
+    closed: 0,
+    backsteps: 0,
+    surfaced: 0,
+    trampled: 0,
+    rampages: 0,
+    focusMax: 0,
+    spotted: 0,
+    burnTicks: 0,
+    burnDamage: 0,
+    healed: [0, 0],
+  };
+  const sideOf = new Map<number, Side>(ctx.s.units.map((u) => [u.id, u.side]));
   const left: [number, number] = [start[0], start[1]];
   /** The riders of a counted carrier that just fell, still to spawn. */
   let riders: { side: Side; card: CardId; left: number } | null = null;
@@ -166,6 +219,7 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
         }
         case 'unitSpawned': {
           cardOf.set(e.id, e.card);
+          sideOf.set(e.id, e.side);
           // A summon counts with its counted summoner, and a rider with its counted carrier, from its spawn: its HP
           // joins the HP fielded (A18.17.14's G2 readings, 2026-12-21).
           const summon = e.summoner !== undefined && counted[e.side].has(e.summoner);
@@ -184,12 +238,35 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
         case 'attackStarted':
           if (aimer.has(cardOf.get(e.id) ?? '')) aiming.set(e.id, e.tick + e.windupTicks);
           if (e.charge === true) run.chargeHits += 1;
+          if (e.focus !== undefined && e.focus > run.focusMax) run.focusMax = e.focus;
           break;
         case 'projectileFired':
           aiming.delete(e.from);
+          if (e.spotted === true) run.spotted += 1;
           break;
         case 'hit':
           aiming.delete(e.sourceId);
+          if (e.burn === true) {
+            run.burnTicks += 1;
+            run.burnDamage += e.damage;
+          }
+          break;
+        case 'healed': {
+          const hs = sideOf.get(e.id);
+          if (hs !== undefined) run.healed[hs] += e.amount;
+          break;
+        }
+        case 'backstep':
+          run.backsteps += 1;
+          break;
+        case 'tunnel':
+          if (e.phase === 'surfacing') run.surfaced += 1;
+          break;
+        case 'trampled':
+          run.trampled += 1;
+          break;
+        case 'rampage':
+          run.rampages += 1;
           break;
         case 'knockback':
         case 'statusApplied': {
@@ -237,7 +314,13 @@ export function runLane(content: CompiledContent, s: LaneSetup): LaneRun {
   return run;
 }
 
-export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square' | 'front' | 'charge';
+export type ScenarioKind = 'raider' | 'cover' | 'artillery' | 'aim' | 'testudo' | 'square' | 'front' | 'charge' | 'focus' | 'backstep' | 'tunnel' | 'overrun' | 'line';
+
+/** Drop 2's scenario kinds (A18.17.17), each played with its kind on and off. */
+export const DROP2_SCENARIOS: readonly ScenarioKind[] = ['focus', 'backstep', 'tunnel', 'overrun', 'line'];
+
+/** A fast troop (Backstep's counter "fast melee", A18.17.17): speed at least this (lu/s, the content's `speed`). */
+export const FAST_SPEED = 70;
 
 export interface ScenarioResult {
   kind: ScenarioKind;
@@ -252,10 +335,15 @@ export interface ScenarioResult {
   target: string;
   note: string;
   seeds: number;
+  /** Drop 2's scenarios: whether the kind's own event fired at all (a hop, a surfacing, a trample, a Focus step, a Firing Line). */
+  fired?: boolean;
 }
 
 /** The scenario that can show `counter` beating `threat` where a duel cannot, from the threat's fields (null: none). */
 export function scenarioKind(threat: UnitDef, counter: UnitDef): ScenarioKind | null {
+  // Drop 2's kinds first (A18.17.17); drop 1's cards carry none of their fields, so drop 1's choice is unchanged.
+  const d2 = drop2Kind(threat, counter);
+  if (d2) return d2;
   if (isTestudo(threat)) return 'testudo';
   if (isRaider(threat)) return 'raider';
   if (hasCover(threat)) return 'cover';
@@ -264,6 +352,22 @@ export function scenarioKind(threat: UnitDef, counter: UnitDef): ScenarioKind | 
   if (isMomentum(threat) && counter.formation === 'line') return 'square';
   if (isMomentum(threat) && (isSlow(counter) || isChaff(counter))) return 'charge';
   if (isShooter(counter) && isMelee(threat) && !isAir(threat)) return 'front';
+  return null;
+}
+
+/** A summoner (its summons count with it, A18.17.14's readings). */
+const summons = (u: UnitDef): boolean => summonOf(u) !== null;
+
+/** A lob or artillery: the Firing Line's counters (A18.17.5: "Artillery and lobs"). */
+export const isLobOrArtillery = (u: UnitDef): boolean => isArc(u) || isSiegeRange(u) || isLongRange(u);
+
+/** Drop 2's scenario for `counter` against `threat`, from their fields (A18.17.17), or null. */
+export function drop2Kind(threat: UnitDef, counter: UnitDef): ScenarioKind | null {
+  if (isTunneler(threat)) return 'tunnel';
+  if (isFocus(threat) && (isChaff(counter) || summons(counter))) return 'focus';
+  if (isBackstep(threat) && ((isMelee(counter) && counter.speed >= FAST_SPEED) || isLeaper(counter))) return 'backstep';
+  if (isOverrun(threat) && (isBraced(counter) || isLarge(counter))) return 'overrun';
+  if (isLine(threat) && isLobOrArtillery(counter)) return 'line';
   return null;
 }
 
@@ -449,6 +553,114 @@ function charge(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number)
   return judged('charge', x, c, counterScore(runs, 1), seeds, `${nc} × ${c.id} holding at 450 vs ${nx} × ${x.id} charging in from p 250 at full run-up; ${hits} charge swings over ${seeds} runs`);
 }
 
+/** The counter's mean score on `variant` of the content over the same set-ups (the kind switched off). */
+function offScore(content: CompiledContent, variant: string, seeds: number, setup: (seed: number) => LaneSetup, counterSide: Side): number {
+  return counterScore(seeded(contentVariant(content, variant), seeds, setup), counterSide);
+}
+
+function focusScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const setup = (seed: number): LaneSetup => ({
+    groups: [[{ card: c.id, count: nc, p: 400 }], [{ card: x.id, count: nx, p: 450 }]],
+    hold: [null, 450],
+    seconds: 60,
+    seed,
+  });
+  const runs = seeded(content, seeds, setup);
+  const top = Math.max(0, ...runs.map((r) => r.focusMax));
+  const off = offScore(content, `focus.off.${x.id}`, seeds, setup, 0);
+  return { ...judged('focus', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} attacking ${nx} × ${x.id} holding at 450; largest Focus step ${top}; with Focus off the counter scores ${pctOf(off)}`), fired: top > 1 };
+}
+
+function backstepScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const setup = (seed: number): LaneSetup => ({
+    groups: [[{ card: c.id, count: nc, p: 300 }], [{ card: x.id, count: nx, p: 450 }]],
+    hold: [null, 450],
+    seconds: 60,
+    seed,
+  });
+  const runs = seeded(content, seeds, setup);
+  const hops = runs.reduce((a, r) => a + r.backsteps, 0);
+  const off = offScore(content, `backstep.off.${x.id}`, seeds, setup, 0);
+  return { ...judged('backstep', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} running in from p 300 at ${nx} × ${x.id} holding at 450; ${hops} hops over ${seeds} runs; with Backstep off the counter scores ${pctOf(off)}`), fired: hops > 0 };
+}
+
+/** The age's baseline turrets (A2.14's two), the `tunnel` scenario's gate turrets. */
+function turretsOf(content: CompiledContent, age: AgeId): CardId[] {
+  return (baselinePlan(content)[age]?.turrets ?? []).filter((t): t is CardId => t !== null);
+}
+
+/** The gate an army holds when it defends its base (own-side p, whole lu): the `tunnel` scenario's defenders. */
+export const GATE_HOLD = 80;
+
+function tunnelScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const turrets = turretsOf(content, x.age);
+  const run = (defenders: readonly LaneGroup[], guns: readonly CardId[]) => (seed: number): LaneSetup => ({
+    groups: [[{ card: x.id, count: nx, p: GATE_HOLD }], defenders],
+    hold: [null, GATE_HOLD],
+    seconds: 60,
+    seed,
+    until: 'side0',
+    turrets: [[], guns],
+  });
+  const held = seeded(content, seeds, run([{ card: c.id, count: nc, p: GATE_HOLD }], []));
+  const open = seeded(content, seeds, run([], []));
+  const gunned = seeded(content, seeds, run([], turrets));
+  const sum = (rs: readonly LaneRun[]): number => rs.reduce((a, r) => a + r.baseDamage[1], 0);
+  const full = sum(open);
+  const share = (rs: readonly LaneRun[]): number => (full > 0 ? (sum(rs) * 100) / full : Number.NaN);
+  const kept = share(held);
+  const surfaced = open.reduce((a, r) => a + r.surfaced, 0);
+  const note = `${nx} × ${x.id} on Charge from p ${GATE_HOLD} vs ${nc} × ${c.id} holding its gate; raid ${Math.round(sum(held) / 100 / seeds)} of ${Math.round(full / 100 / seeds)} base HP per run; ${surfaced} surfaced on the open lane over ${seeds} runs; against the gate turrets alone (${turrets.join(', ') || 'none'}) it keeps ${Number.isFinite(share(gunned)) ? `${share(gunned).toFixed(0)}%` : '-'}`;
+  return {
+    kind: 'tunnel',
+    threat: x.id,
+    counter: c.id,
+    pass: full > 0 ? kept <= RAID_KEPT_MAX : null,
+    value: kept,
+    shown: Number.isFinite(kept) ? `raid kept ${kept.toFixed(0)}%` : 'the open run dealt nothing',
+    target: `≤ ${RAID_KEPT_MAX}% of the open run`,
+    note,
+    seeds,
+    fired: surfaced > 0,
+  };
+}
+
+function overrunScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const [nx, nc] = duelCounts(x.cost, c.cost);
+  const setup = (seed: number): LaneSetup => ({
+    groups: [[{ card: x.id, count: nx, p: 250 }], [{ card: c.id, count: nc, p: 450 }]],
+    hold: [null, 450],
+    seconds: 60,
+    seed,
+  });
+  const runs = seeded(content, seeds, setup);
+  const tramples = runs.reduce((a, r) => a + r.trampled, 0);
+  const off = offScore(content, `overrun.off.${x.id}`, seeds, setup, 1);
+  return { ...judged('overrun', x, c, counterScore(runs, 1), seeds, `${nc} × ${c.id} holding at 450 vs ${nx} × ${x.id} charging from p 250; ${tramples} tramples over ${seeds} runs; with Overrun off the counter scores ${pctOf(off)}`), fired: tramples > 0 };
+}
+
+function lineScenario(content: CompiledContent, x: UnitDef, c: UnitDef, seeds: number): ScenarioResult {
+  const screen = ageCommon(content, x.age, 'infantry');
+  const nc = countFor(c, 3 * x.cost);
+  const setup = (seed: number): LaneSetup => ({
+    groups: [
+      [{ card: c.id, count: nc, p: 400 }, { card: screen.id, count: 2, p: 480 }],
+      [{ card: x.id, count: 3, p: 450 }, { card: screen.id, count: 2, p: 500 }],
+    ],
+    hold: [null, 450],
+    counted: [[0], [0]],
+    seconds: 60,
+    seed,
+  });
+  const runs = seeded(content, seeds, setup);
+  const lines = runs.reduce((a, r) => a + (r.formed[1].firingLine ?? 0), 0);
+  const off = offScore(content, 'links.off.firingLine', seeds, setup, 0);
+  return { ...judged('line', x, c, counterScore(runs, 0), seeds, `${nc} × ${c.id} vs 3 × ${x.id} (line) holding at 450, both behind 2 × ${screen.id}; ${lines} Firing Lines formed; with the Firing Line off the counter scores ${pctOf(off)}`), fired: lines > 0 };
+}
+
 /** Runs the scenario of `kind` for `counter` against `threat` (see the module doc). */
 export function runScenario(content: CompiledContent, kind: ScenarioKind, threat: CardId, counter: CardId, seeds: number = SCENARIO_SEEDS): ScenarioResult {
   const x = content.units[threat];
@@ -471,5 +683,15 @@ export function runScenario(content: CompiledContent, kind: ScenarioKind, threat
       return front(content, x, c, seeds);
     case 'charge':
       return charge(content, x, c, seeds);
+    case 'focus':
+      return focusScenario(content, x, c, seeds);
+    case 'backstep':
+      return backstepScenario(content, x, c, seeds);
+    case 'tunnel':
+      return tunnelScenario(content, x, c, seeds);
+    case 'overrun':
+      return overrunScenario(content, x, c, seeds);
+    case 'line':
+      return lineScenario(content, x, c, seeds);
   }
 }
