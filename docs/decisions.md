@@ -3545,3 +3545,37 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
 - **Two traps gain the least.** The Fougasse (a cairn) and the Wire Snare (wire) are heaps and tangles by nature. The
   traps' scores are held by MOT (the shipped stage set) and their size on the lane, which is the next lever if it is
   pulled.
+
+## The backdrops composed by hand (Track WORLD-D, job 5: item 55's B3, T-R3 and T-R5; WP4 visuals art; 2026-12-22)
+
+- **What.** All 24 scenes are recomposed by hand, one age at a time, each from a board of the scenes as they are at game
+  scale plus the plan (`S/world-d/boards/j5/`). Every scene gets:
+  - a near foreground piece at the bank's front;
+  - a landmark off centre;
+  - depth layers that overlap;
+  - breaks in the horizon strip;
+  - no prop of one build twice in a view.
+  Rows of one build (houses, trees, towers, tents, mills, huts, ships) became groups of different builds, sizes and
+  spacing.
+- **Near pieces inside the phone's view.** A near piece stands where the phone's view at the capture's camera (mid x
+  62-985) shows it, at about x 900-960 on the right or 20-130 on the left. The Ringed Giant's dish and the Nebula's
+  hull plate moved there from x 1100 after the first captures showed them off screen.
+- **Haze.** The global look is lower:
+  - back 0.24/0.24/0.32 (was 0.30/0.30/0.40);
+  - far 0.15/0.08/0.17 (was 0.22/0.14/0.26);
+  - mid 0.09/0.02/0.07 (was 0.14/0.04/0.12).
+  Most scenes' far strips go lower still, to about 0.11-0.13/0.04-0.05/0.10-0.12. The Monsoon River keeps 0.16/0.08/0.16:
+  its dense canopy is the monsoon's air, and less haze cost too many bytes.
+- **No decorative rays.** Both seven-ray loops in `src/visuals/backdrops/sky.ts` are gone. Light comes from the scenes'
+  own sources.
+- **The seam's haze only between two looks.** The pale column at the seam draws only when the halves differ in age,
+  scene or skin (`seamHazeShown`); in a same-look battle there is no seam to mark.
+- **The flocks follow the view's top.** On a phone the flocks flew just above the view; their band now scales with the
+  view's height above the ground (`skyBandScale`).
+- **Kit helpers, no shared change.** `kit.scaled`/`kit.scale_pt` build a kit piece at another size (Castle Hills' castle,
+  Misty Moor's abbey, the Harbour Town crane, the Bronze ram). Gunpowder's `_moved` and Modern's `_placed` place a whole
+  build moved or turned. No other scene re-renders differently because of them.
+- **Budgets.** Every scene stays within its bytes (`sizes.py` OK). Where a strip grew, the encoder's quality step took
+  the cost, and grass tufts, boulders or ferns were thinned to give the bytes to the near piece. The runtime cost does
+  not grow: the strips keep their sizes, and the sprite and emitter counts stay the same or fall (Treasure Cove loses one
+  crown sprite, Iron Valley one smoke emitter net).

@@ -8,9 +8,11 @@
 
 ## State (read this first after a restart)
 
-- **Job 5 (2026-12-22): item 55's batch B3, the 24 backdrops composed by hand, age by age.** It removes the sun's
-  rays, lowers the haze and makes the flocks follow a phone's view. See "Job 5" at the end of this report: the boards,
-  each age's changes, captures, scores and commits.
+- **Job 5 (2026-12-22): item 55's batch B3, the 24 backdrops composed by hand, age by age.** All eight ages are
+  committed, each checked from its board, its battle captures and the tests. The job also removes the sun's rays,
+  lowers the haze, makes the flocks follow a phone's view, and draws the seam's haze only between two different looks.
+  Two captures were still queued at the close: Hill Temples and Viaduct Gorge after their last small fixes. See "Job 5"
+  at the end of this report: the boards, each age's changes, captures, scores and commits.
 - **Job 4 (2026-12-22): waves B and C's seven traps got the bolder 1x read.** The work is inside the shipped boxes,
   checked against `main-ipy06f`, with phone and desktop captures. See "Job 4" at the end of this report.
 - **Job 3 (2026-12-22), the follow-ups from REVIEW job 7:** the collapse kits, the two bases, the three traps at 1x and
@@ -1507,3 +1509,91 @@ the thinner wires is queued with Hill Temples' at about 23:25):
 | Iron Valley | 3.30 (mine) | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the viaduct still spans most of the strip |
 | Viaduct Gorge | 3.40 | 3.6 3.3 3.3 3.4 3.6 3.5 (3.45) | the mid strip at q76; the far forest is a texture |
 | Zeppelin Docks | 3.40 | 3.6 3.3 3.3 3.4 3.7 3.5 (3.47) | the field between the hangars and the mast stays open and flat |
+
+### Frame time
+
+Not measured. `quiet.sh` waits until neither Blender slot is held, and FACES held `blender-1` for its roll-out from
+21:02 to about 01:30. What the job changed cannot add cost at runtime:
+
+- every strip keeps its pixel size, and only the texture contents changed;
+- no scene gains a sprite, a prop frame or an emitter:
+  - Treasure Cove loses one crown sprite;
+  - Iron Valley loses one smoke emitter (two chimneys out, the mill's in);
+- the seam's haze now draws in fewer battles (b311dc0);
+- the flocks' band is one multiply per drifter (971cff7).
+
+The heaviest scene in bytes is the Monsoon River (109,666 B, from 101,959 B). That is the one to time when the
+`quiet` lock is free.
+
+### Checks
+
+- `sizes.py`: OK for all 24 scenes (budgets and the colour rule).
+- Full install: 69 test files, 4,076 tests, typecheck and lint green (`tests/integrity`, `src/visuals/test`, the
+  Customize screen test, `src/i18n`), before every age's commit from Cosmic on. The Future, Stone and Medieval commits
+  and the two runtime commits ran the same checks.
+- Captures: all 48 scenarios before (35372c9) and after. The Future and Stone afters were re-taken without the seam
+  column.
+
+### Evidence (job 5)
+
+All under `S/world-d/`:
+
+- **Boards:** `boards/j5/<age>_board.jpg`, with their plans in `boards/j5/<age>_plan.json`.
+- **Strips before and after:** `boards/j5/<age>_strips_now.png` and `<age>_strips_after*.png`.
+- **Captures:** `cap_j5/j5_<age>_<scene>_<phone|desktop>_<before|after>/`.
+- **Before/after pairs at game scale:** `boards/j5/pairs/j5_<age>_<scene>_<vp>.png`.
+
+### Scores (job 5; REVIEW's scale: SS MAT SHD OUT READ MOT; before from REVIEW's latest scene notes)
+
+| Age | Scene | Before | After |
+|---|---|---|---|
+| Stone | Smoke Mountain | 3.47 | 3.50 |
+| Stone | Glacier Valley | 3.50 | 3.50 |
+| Stone | Sabre Savanna | 3.45 | 3.48 |
+| Bronze | Hill Temples | 3.35 (mine) | 3.47 |
+| Bronze | Aegean Harbour | 3.42 | 3.48 |
+| Bronze | Siege of the Bronze City | 3.45 | 3.50 |
+| Medieval | Castle Hills | 3.13 | 3.50 |
+| Medieval | Misty Moor | 3.42 | 3.47 |
+| Medieval | Harbour Town | 3.42 | 3.52 |
+| Gunpowder | Star Fort Coast | 3.37 | 3.43 |
+| Gunpowder | Treasure Cove | 3.40 | 3.45 |
+| Gunpowder | Windmill Polder | 3.40 | 3.48 |
+| Industrial | Iron Valley | 3.30 (mine) | 3.50 |
+| Industrial | Viaduct Gorge | 3.40 | 3.45 |
+| Industrial | Zeppelin Docks | 3.40 | 3.47 |
+| Modern | City Skyline | 3.37 | 3.48 |
+| Modern | Desert Airbase | 3.38 | 3.47 |
+| Modern | Monsoon River | 3.38 | 3.43 |
+| Future | Spire City | 3.33 | 3.42 |
+| Future | Skyway Metropolis | 3.32 | 3.45 |
+| Future | Terraformed Gardens | 3.33 | 3.38 |
+| Cosmic | Basalt Moon | 3.37 | 3.48 |
+| Cosmic | Ringed Giant | 3.33 | 3.45 |
+| Cosmic | Nebula Shipyard | 3.30 | 3.47 |
+
+The mean goes from 3.38 to 3.47. Three things hold the scenes under 3.5:
+
+- **MAT:** the strips stay flat toon fills at their budgets.
+- **MOT:** the ambient set is the shipped one, unchanged.
+- **The far textures:** the far canopies, forests and city fabrics are still made of many small repeated forms, and
+  only a new kit piece per texture would lift them.
+
+### Commits (job 5)
+
+- **Runtime and set-up:**
+  - 93c8f12: `sky.ts`, the rays removed;
+  - c0bef01: the scenarios;
+  - 030d4c7: the merge of `main-ipy06f` 85e8ae7;
+  - 971cff7: the flocks' band;
+  - b311dc0: the seam's haze.
+- **The ages:**
+  - Future: 29192c1 (WIP, with `common.py`'s lower `LOOK`) and 5c7b282;
+  - Stone: 0d352b9;
+  - Medieval: 1c1d09e, with `kit.scaled`;
+  - Cosmic: 0876095, with the near-piece follow-up 11cb6e8;
+  - Gunpowder: fca9e9a;
+  - Modern: 99a7045;
+  - Bronze: 88cb356;
+  - Industrial: 142fef0.
+- **The close:** this report's close and the `decisions.md` entry.
