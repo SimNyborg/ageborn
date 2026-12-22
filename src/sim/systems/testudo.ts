@@ -32,6 +32,7 @@ import { BP } from '@/core';
 import { emit } from '../events';
 import { centreDist, edgeDist, isAheadOrLevel, pOf } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
+import { isUnder } from '../sig2bRules';
 import { COVER_MIN_RANGE, coverable } from '../signatures';
 import { DMG_BIT, type TestudoRules } from '../sigRules';
 import type { Ctx, Impact, UnitRt } from '../state';
@@ -225,7 +226,7 @@ function linkGroups(legs: Leg[]): Leg[][] {
 function groundBodies(ctx: Ctx): [Body[], Body[]] {
   const out: [Body[], Body[]] = [[], []];
   for (const e of ctx.s.units) {
-    if (!alive(e) || e.air || e.fort) continue;
+    if (!alive(e) || e.air || e.fort || isUnder(e)) continue;
     out[e.side === 0 ? 1 : 0].push({ x: e.x, half: unitRules(ctx, e).half });
   }
   return out;

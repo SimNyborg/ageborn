@@ -13,6 +13,7 @@ import { applyStatus, cancelWindups, healUnit, isLeaping, isStunned } from '../d
 import { emit } from '../events';
 import { centreDist, edgeDist, isAheadOrLevel } from '../geometry';
 import { TAG, levelBp, type StatusRules, type UnitRules } from '../rules';
+import { isBurrowed, isUnder } from '../sig2bRules';
 import { NO_TARGET, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, spawnUnit, unitRules } from '../units';
 import { fireProjectile } from './projectiles';
@@ -24,7 +25,7 @@ export function abilitySystem(ctx: Ctx): void {
   const n = units.length;
   for (let i = 0; i < n; i += 1) {
     const u = units[i] as UnitRt;
-    if (!alive(u) || isStunned(u) || isLeaping(u)) continue;
+    if (!alive(u) || isStunned(u) || isLeaping(u) || isBurrowed(u)) continue;
     const r = unitRules(ctx, u);
     if (r.roar) roar(ctx, u, r, r.roar);
     if (r.strike) callStrike(ctx, u, r, r.strike);
@@ -91,7 +92,7 @@ function ready(ctx: Ctx, u: UnitRt, slot: number): boolean {
 function enemiesWithin(ctx: Ctx, u: UnitRt, r: UnitRules, radius: number, groundOnly: boolean): UnitRt[] {
   const out: UnitRt[] = [];
   for (const e of ctx.s.units) {
-    if (e.side === u.side || !alive(e) || e.fort || (groundOnly && e.air)) continue;
+    if (e.side === u.side || !alive(e) || e.fort || (groundOnly && e.air) || isUnder(e)) continue;
     if (edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half) <= radius) out.push(e);
   }
   return out;
@@ -99,7 +100,7 @@ function enemiesWithin(ctx: Ctx, u: UnitRt, r: UnitRules, radius: number, ground
 
 function anyEnemyWithin(ctx: Ctx, u: UnitRt, r: UnitRules, radius: number): boolean {
   for (const e of ctx.s.units) {
-    if (e.side === u.side || !alive(e) || e.fort) continue;
+    if (e.side === u.side || !alive(e) || e.fort || isUnder(e)) continue;
     if (edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half) <= radius) return true;
   }
   return false;
@@ -148,7 +149,7 @@ function callStrike(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules
   let best: UnitRt | null = null;
   let bestD = 0;
   for (const e of ctx.s.units) {
-    if (e.side === u.side || !alive(e) || e.air) continue;
+    if (e.side === u.side || !alive(e) || e.air || isUnder(e)) continue;
     const d = edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half);
     if (d > ab.search) continue;
     const better = !best || (best.fort !== undefined && e.fort === undefined) || ((best.fort !== undefined) === (e.fort !== undefined) && (d < bestD || (d === bestD && e.id < best.id)));
@@ -236,7 +237,7 @@ function pounce(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules['po
   let blocker: UnitRt | null = null;
   let bd = 0;
   for (const e of ctx.s.units) {
-    if (e.side === u.side || !alive(e) || e.air || !isAheadOrLevel(u.side, u.x, e.x)) continue;
+    if (e.side === u.side || !alive(e) || e.air || isUnder(e) || !isAheadOrLevel(u.side, u.x, e.x)) continue;
     const d = edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half);
     if (d > a0.range) continue;
     if (!blocker || d < bd || (d === bd && e.id < blocker.id)) {
@@ -248,7 +249,7 @@ function pounce(ctx: Ctx, u: UnitRt, r: UnitRules, ab: NonNullable<UnitRules['po
   let target: UnitRt | null = null;
   let td = 0;
   for (const e of ctx.s.units) {
-    if (e === blocker || e.side === u.side || !alive(e) || e.air) continue;
+    if (e === blocker || e.side === u.side || !alive(e) || e.air || isUnder(e)) continue;
     const er = unitRules(ctx, e);
     if ((er.tags & (TAG.ranged | TAG.support)) === 0) continue;
     if (!isAheadOrLevel(u.side, blocker.x, e.x) || centreDist(blocker.x, e.x) > ab.search) continue;

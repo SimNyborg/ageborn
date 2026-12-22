@@ -19,6 +19,7 @@ import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
 import { dropShell, shellBp } from './systems/testudo';
+import { underPowerBp } from './systems/tunnel';
 
 /** The first mod whose tag the target has, else ×1.0 (A2.6). */
 export function typeModBp(mods: readonly DamageMod[], r: UnitRules): number {
@@ -231,6 +232,8 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // 8. Legendary target of a power or Last Stand; an Epic hit by a strike (A2.9.6; not stacked)
   if (imp.power && tr.legendary) v = Math.trunc((v * ctx.econ.legendaryPowerDamageBp) / BP);
   else if (imp.strike && tr.def.rarity === 'epic') v = Math.trunc((v * ctx.econ.power.strikeEpicBp) / BP);
+  // A tunneler underground takes a power's damage × its `powerBp` (A18.17.17).
+  if (imp.power && target.tunnel !== undefined) v = underPowerBp(ctx, imp, target, v);
   // Mail (A18.5.2) and Hardened (A18.17.3): a flat cut per hit, never below 1 HP and never past the −35%
   // damage-taken floor. A Shatter hit ignores both.
   if (target.mail > 0 && shell === 0 && !(imp.atk !== null && imp.atk.shatter)) {

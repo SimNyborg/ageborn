@@ -64,6 +64,13 @@ export function hashState(s: SimStateRt): number {
     // The Legion's testudo (A18.17.6): hashed on legionaries only.
     const sh = u.testudo;
     if (sh !== undefined) h.int(-45).str(sh.phase).int(sh.since).int(sh.aimedTick).int(sh.relockTick);
+    // Signatures drop 2 (A18.17.17): Tunnel, Backstep (with its hop) and Overrun, hashed on their troops only.
+    if (u.tunnel !== undefined) h.int(-62).str(u.tunnel.phase).int(u.tunnel.untilTick);
+    if (u.backstepTick !== undefined) h.int(-61).int(u.backstepTick).int(u.leapFrom).int(u.leapTo).int(u.leapStart);
+    if (u.trampled !== undefined) {
+      h.int(-63).int(u.trampled.length);
+      for (const v of u.trampled) h.int(v);
+    }
     // X0 M3: a summoner's live summons (hashed only when it has sent any, so older states hash as before).
     if (u.summons.length > 0) {
       h.int(-7).int(u.summons.length);

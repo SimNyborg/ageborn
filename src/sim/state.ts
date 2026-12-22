@@ -138,6 +138,13 @@ export interface UnitRt extends UnitState {
    * leaper comes near (the end timer, the formations' one hashed state; present only on troops that saw a threat).
    */
   squareUntil?: number;
+  /** Backstep (signatures drop 2, A18.17.17): no hop before this tick. Present on Backstep troops only, hashed then. */
+  backstepTick?: number;
+  /**
+   * Overrun (signatures drop 2, A18.17.17): the enemies it trampled, as pairs (id, the first tick it may trample that
+   * one again). Present on Overrun troops only, hashed then.
+   */
+  trampled?: number[];
 }
 
 export interface QueueItemRt extends QueueItem {

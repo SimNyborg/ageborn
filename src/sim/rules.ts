@@ -46,6 +46,7 @@ import {
   type PowerReachRules,
 } from '@/core';
 import { researchRules, type ResearchSimRules } from './researchRules';
+import { sig2bRules, type Sig2bRules } from './sig2bRules';
 import { linkRules, sigUnitRules, type LinkRules, type SigUnitRules } from './sigRules';
 
 /** Tag bit flags (DESIGN A2.6). */
@@ -348,6 +349,8 @@ export interface UnitRules {
   rankCloseUp: number;
   /** Signatures (A18.17): Momentum, Cover, Hardened, Raider and the formation role; null when the card uses none. */
   sig: SigUnitRules | null;
+  /** Signatures drop 2 (A18.17.17): Backstep, Tunnel and Overrun (`sig2bRules.ts`); null when the card uses none. */
+  sig2b: Sig2bRules | null;
 }
 
 /** A fort card in runtime units (DESIGN A16.14): distances in mlu, times in ticks, HP and damage whole. */
@@ -829,6 +832,7 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
     rankGap: 0,
     rankCloseUp: 0,
     sig: sigUnitRules(def),
+    sig2b: sig2bRules(def),
   };
   def.abilities.forEach((ab: AbilityDef, slot) => {
     switch (ab.kind) {
