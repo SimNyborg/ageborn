@@ -77,6 +77,8 @@ export function ballMixBonus(c: UnitCard): number {
  * - A held line's D is its plain value, and a wave goes once the bot's army is worth as much ({@link
  *   SHIELD_BALL_WAVE_BP}; job 2's 0.6 applies where a long-range ball is read too).
  * - Infantry cards get {@link SHIELD_BALL_INFANTRY_BONUS} in the train scores ({@link shieldMixBonus}).
+ * - Tiers VIII-X keep {@link SHIELD_BALL_BASE_TURRETS} base turret, not two (tier X: 39% / 40% with it, 54% / 47%
+ *   without, n = 100).
  *
  * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 29% /
  * 34% with all of them): waves at parity 45% / 57.5%, the Infantry bonus 56% / 69%, the memory cut to 30 s 38% / 50%;
