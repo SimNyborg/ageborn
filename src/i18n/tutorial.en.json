@@ -9,7 +9,7 @@
       "evolve": "Evolve!",
       "arrowStorm": "Drag arrows onto them. Powers cost gold.",
       "stance": "Charge attacks. Hold guards your base.",
-      "charge": "Tap Charge to attack their base!",
+      "charge": "Tap Charge to attack their base.",
       "future": "From clubs to lasers!"
     },
     "m2": {
@@ -19,7 +19,7 @@
       "lastStand": "Low base? Tap Last Stand."
     },
     "hint": {
-      "crumbling": "Your base crumbles. Push past the middle!",
+      "crumbling": "Your base crumbles. Push past the middle.",
       "turretShredsMelee": "Their turret shreds melee. Try Pebblers.",
       "heaviesStopInfantry": "Heavies! Send {card}.",
       "powerReady": "Your power is ready.",
@@ -141,11 +141,11 @@
   },
   "hint": {
     "sig": {
-      "momentum": "Charge! Its next hit deals double. Spears stop it.",
+      "momentum": "Charge: its next hit deals double. Spears stop it.",
       "cover": "Shields stop straight shots. Arcs and melee get through.",
       "raider": "Raiders run past shooters. Block them with melee.",
-      "aimedShot": "Aimed shot! Shove or stun the shooter to spoil it.",
-      "testudo": "Tortoise! Arrows glance off; melee breaks it."
+      "aimedShot": "Aimed shot: shove or stun the shooter to spoil it.",
+      "testudo": "Tortoise: arrows glance off; melee breaks it."
     }
   }
 }

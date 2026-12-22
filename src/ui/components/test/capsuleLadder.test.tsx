@@ -201,14 +201,14 @@ describe('the odds sheet for the longer ladder', () => {
     let closed = 0;
     let el = show(<LadderNotice tiers={tiers} onClose={() => (closed += 1)} />);
     expect(text(el.querySelector('#cap-notice-title')!)).toBe('Two new capsule tiers');
-    expect(text(el)).toContain('Jade no longer turns a Rare into a Legendary.');
+    expect(text(el)).toContain('your unopened Aeon Capsules became Gold, with 100 Dust more.');
     expect(el.querySelector('[data-testid="capsule-ladder-legacy"]')).toBeNull();
     act(() => (el.querySelector('[data-testid="capsule-ladder-notice-close"]') as FakeElement).click());
     expect(closed).toBe(1);
     el = show(<LadderNotice tiers={tiers} legacy={2} />);
-    expect(text(el.querySelector('[data-testid="capsule-ladder-legacy"]')!)).toContain('so 2 new Aeon Capsules were added to your shelf');
+    expect(text(el.querySelector('[data-testid="capsule-ladder-legacy"]')!)).toContain('2 Aeon Capsules you had already earned are on your shelf');
     el = show(<LadderNotice tiers={tiers} legacy={1} />);
-    expect(text(el.querySelector('[data-testid="capsule-ladder-legacy"]')!)).toContain('so a new Aeon Capsule was added to your shelf');
+    expect(text(el.querySelector('[data-testid="capsule-ladder-legacy"]')!)).toContain('An Aeon Capsule you had already earned is on your shelf');
     expect(el.querySelector('[data-testid="capsule-ladder-notice-close"]')).toBeNull();
   });
 });

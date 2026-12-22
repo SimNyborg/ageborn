@@ -301,9 +301,9 @@ describe('moments', () => {
     await flush();
     expect(r.d.narrator.current).toBe('en/narrator.firstEvolve');
     expect(r.save.value!.flags[momentFlag('firstEvolve')]).toBe(true);
-    expect(r.captions).toEqual(['show:battle:A new age dawns!']);
+    expect(r.captions).toEqual(['show:battle:New age! The old spears go to the museum.']);
     r.ctx.advance(1.1);
-    expect(r.captions).toEqual(['show:battle:A new age dawns!', 'hide']);
+    expect(r.captions).toEqual(['show:battle:New age! The old spears go to the museum.', 'hide']);
     t.tick([{ e: 'ageUp', side: 0, age: 'gunpowder' } as SimEvent]);
     vi.advanceTimersByTime(FIRST_EVOLVE_DELAY_MS + 10);
     await flush();
@@ -351,7 +351,7 @@ describe('moments', () => {
       expect(r.d.narrator.current).toBe('en/narrator.firstEvolve');
       t.status.value = s;
       expect(r.d.narrator.current, s).toBeNull();
-      expect(r.captions, s).toEqual(['show:battle:A new age dawns!', 'hide']);
+      expect(r.captions, s).toEqual(['show:battle:New age! The old spears go to the museum.', 'hide']);
       // it does not come back with the battle
       t.status.value = 'running';
       vi.advanceTimersByTime(FIRST_EVOLVE_DELAY_MS + 10);
@@ -561,14 +561,14 @@ describe('the eager stub', () => {
     vi.advanceTimersByTime(710);
     await flush();
     expect(s.current()).toBe('en/narrator.firstVictory');
-    expect(s.captions).toEqual(['show:result:Victory! The first of many.']);
+    expect(s.captions).toEqual(['show:result:Victory! Somebody tell their General.']);
     // the same Result shown again (a new route object) does not stop it
     s.c.route.value = { ...(won as Extract<AppRoute, { id: 'result' }>) };
     expect(s.current()).toBe('en/narrator.firstVictory');
     // Next: the capsule show opens over Home, and the line stops with its subtitle
     s.c.route.value = { id: 'title', battle: null };
     expect(s.current()).toBeNull();
-    expect(s.captions).toEqual(['show:result:Victory! The first of many.', 'hide']);
+    expect(s.captions).toEqual(['show:result:Victory! Somebody tell their General.', 'hide']);
     s.n.dispose();
     // left before its time (Next at once): it never starts, and stays due (its flag unset)
     const quick = playingStub(firstWin());
@@ -652,7 +652,7 @@ describe('the first Legendary', () => {
     vi.advanceTimersByTime(FIRST_LEGENDARY_DELAY_MS + 10);
     await flush();
     expect(r.d.narrator.current).toBe('en/narrator.firstLegendary');
-    expect(r.captions).toEqual(['show:screen:A Legendary joins your army!']);
+    expect(r.captions).toEqual(['show:screen:A Legendary! Try not to look too smug.']);
     show.end();
     expect(r.d.narrator.current).toBeNull();
     // a second show: the flag is set, nothing more
@@ -671,7 +671,7 @@ describe('the first Legendary', () => {
     expect(fresh.d.narrator.current).toBeNull();
   });
 
-  it('a Starter Capsule says "Tap to crack it!" while it asks for the tap, once; the tap stops it', async () => {
+  it('a Starter Capsule says "Tap to crack it open" while it asks for the tap, once; the tap stops it', async () => {
     const r = rig();
     const scripted = { kind: 'capsules', reveals: [{ capsule: { scriptIndex: 1, contents: { stacks: [] } } }] } as unknown as ShowRecord;
     const show = r.d.capsule(scripted, fakeSaveDoc());
@@ -685,7 +685,7 @@ describe('the first Legendary', () => {
     show.state(st('tap'));
     await flush();
     expect(r.d.narrator.current).toBeNull();
-    // a capsule that is not a Starter Capsule asks "Tap on the beat!", which has no line
+    // a capsule that is not a Starter Capsule asks "Tap on the beat", which has no line
     const plain = r.d.capsule({ kind: 'capsules', reveals: [{ capsule: { scriptIndex: null, contents: { stacks: [] } } }] } as unknown as ShowRecord, fakeSaveDoc());
     plain.state(st('tap'));
     await flush();

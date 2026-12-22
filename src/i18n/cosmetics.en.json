@@ -208,7 +208,7 @@
       },
       "epic_battle": {
         "name": "Epic battle",
-        "text": "What an epic battle!"
+        "text": "What a battle!"
       },
       "hold_the_line": {
         "name": "Hold the line",
@@ -415,7 +415,7 @@
       "remove": "Remove",
       "none": "None",
       "craft": "Craft",
-      "crafted": "Crafted!",
+      "crafted": "Crafted",
       "new": "New",
       "newItems": "New items to see",
       "preview": "Your base",
@@ -607,16 +607,16 @@
         "name": "Frost Jarl Helm"
       },
       "hat_sun_crown": {
-        "name": "Sun-Emperor Crown"
+        "name": "Sunday Crown"
       },
       "hat_chrono_helm": {
-        "name": "Chrono Hourglass Helm"
+        "name": "Egg-Timer Helm"
       },
       "hat_curator_laurel": {
         "name": "Grand Curator’s Laurel"
       },
       "hat_starborn_halo": {
-        "name": "Starborn Halo"
+        "name": "Gold Star Halo"
       },
       "top_fur_wrap": {
         "name": "Fur Wrap"
@@ -685,7 +685,7 @@
         "name": "Ranger Cloak"
       },
       "top_dragon_scale": {
-        "name": "Dragonscale Armour"
+        "name": "Lizard Mail"
       },
       "top_admiral_coat": {
         "name": "Admiral’s Greatcoat"
@@ -694,7 +694,7 @@
         "name": "Steamplate Armour"
       },
       "top_nebula_cape": {
-        "name": "Nebula Cape"
+        "name": "Planetarium Cape"
       },
       "top_mech_harness": {
         "name": "Mech Harness"
@@ -709,10 +709,10 @@
         "name": "Archivist’s Robe"
       },
       "top_phoenix_mantle": {
-        "name": "Phoenix Mantle"
+        "name": "Bonfire Mantle"
       },
       "top_aeon_armor": {
-        "name": "Aeon Armour"
+        "name": "Overtime Armour"
       },
       "acc_bone_necklace": {
         "name": "Bone Necklace"

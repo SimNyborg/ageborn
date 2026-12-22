@@ -98,7 +98,7 @@
       "perUnit": "Each enemy: {i}% of an Infantry, {h}% of a Heavy"
     },
     "powerAim": {
-      "hint": "Drag onto the battlefield!",
+      "hint": "Drag onto the battlefield",
       "tapField": "Tap the battlefield to fire",
       "cancel": "Release to cancel",
       "aimingLabel": "{name}: tap the battlefield to fire, tap again to cancel",
@@ -173,7 +173,7 @@
       "x": "X",
       "d": "D"
     },
-    "newUnits": "New units!",
+    "newUnits": "New units",
     "council": {
       "title": "War Council",
       "buttonShort": "Council",
