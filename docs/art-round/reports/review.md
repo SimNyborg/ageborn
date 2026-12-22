@@ -3198,58 +3198,8 @@ Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-
 sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
 
 Progress (kept current until the verdicts): item 2's verdict done (20:43 UTC; my battle captures still to add);
-item 3's verdict done (20:52; my captures to add); item 4's static checks done; items 1 and 4 wait for their captures
-(running since 20:40); item 5's match runs are running (`S/review/j8/item5/`, `bin/chainC8.sh`).
-
-### 3. Wave D's follow-ups and the B and C traps (WORLD-D, jobs 3 and 4)
-
-What I judged: WORLD-D's captures and boards (`S/world-d/boards/j3c/`: `collapse_phone_x1`, `collapse_fu_detail`,
-`collapse_co_detail`, `bases_phone_x1`, `traps_{fu,co}_phone_x1`, `ground_sparkles_phone`; `S/world-d/boards/j4/`:
-`caps_{md,gp,in,mo}_phone_x1`, 1:1 device pixels, RC 35372c9 above the job), the sheet JSONs and `ground.ts` diff
-against 35372c9. My own captures of the same scenes (`scen-j8.json`: both bases, the four wave B and C fort rows, the
-Future and Cosmic fort rows, arena 8 under Stone and Cosmic) are queued and will be added as a confirmation.
-
-- **S2-1, the collapse kits (the must): met.** Both kits now fall into the models' own parts: the Spire into ceramic
-  panels, charcoal blocks, pipes and a dead lamp; the Star Ark into hull panels with ports, window strips, landing legs
-  and armour chunks. No magenta or violet crystal and no glow slab is left in the kit; the Spire's damage fire is mint.
-  What still glitters is the runtime's own (the shield ring's diamond shards, mint in Future and violet in Cosmic, and
-  the fracture pieces' damage fire). No HD pair is right: collapse kits have no HD tier in the game.
-- **S2-2, the bases (scope): met, modestly.** The Spire's open gate bay is now its darkest value and its cladding sits a
-  step under its lit decks; the service bay, hatch row and vents fill the space between the turret boxes. The Star
-  Ark's unlit doorway and cargo bay anchor its hull. At game scale both still read close to their pale or violet
-  cities; that is the backdrops' part (WORLD-D's job 5).
-- **S2-3, the three traps at 1x: met.** On the phone at 1:1 the Grav Mire is a dark three-clawed grab on the pale deck,
-  the Void Mine a pale spiked sea mine on the dark one, the Stardust Snare a pale crown round its hub, each inside its
-  shipped box and trigger width.
-- **The nit, the Chrono Rift ground: met.** Basalt fissures, column stubs and craters replace the lilac zigzags and hex
-  crystals; the painted fallback is the plain fill and the lilac sparkles are gone (`ground.ts`).
-- **Job 4, the seven B and C traps at 1x on a phone: six read, one is light.** The Wolf Pits' fan of pale spikes, the
-  Bear Snares' dark jaws with pale teeth, the Powder Keg's banded keg, the Tripwire Charge's tin and burst between its
-  posts, the Minefield's three round plates and the Fougasse's grey cairn on the pale sand each read as the object.
-  The Wire Snare's coil is bigger and denser but still wire, the lightest of the seven. Sheets keep their sizes, clip
-  frames and durations (4 x 1000 ms); `widthLu` unchanged.
-
-Nits:
-1. The Wire Snare at 1x: a darker picket head or a pale tag on the coil would give it the value step the other six have.
-2. The Fougasse reads as a stone heap; that it is a charge shows only when it springs. A fuse end or a dark mouth in
-   the cairn would say so at rest.
-3. The Cosmic collapse still showers violet diamonds: the runtime's shield-ring shards, not the kit. If RUNTIME takes
-   the stock-crystal rule further, those shards could take the base's debris colours.
-
-**Verdict, item 3: can ship.** The exception's must (S2-1) and its scope (S2-2, S2-3) are met, and the seven traps of
-waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0 S2, 3 nits. WORLD-D's scores (bases
-3.47, Future and Cosmic traps 3.27-3.30, B and C traps 3.18-3.30) are fair on my scale.
-
-### 4. The live game under rounds 4-6 (the static checks)
-
-- **Tests** (`heavy.sh`, 20:24-20:25 UTC, 85e8ae7; `S/review/j8/logs/tests8.log`): 35 files, 334 passed, 1 skipped.
-  Goldens 01-18 re-simulate, and the golden folder has no diff against 35372c9; the content hash test asserts
-  `7261ed9b`; `counters.json`'s `inputHash` is `53203c9e`; SIG-AI's live regression (`signatures.live.test.ts`) gives
-  its recorded commands and final hashes; the release, strings, HUD fit, name fit, tray keyword, world HD and replay
-  tests pass.
-- **Production build** of 85e8ae7 (`S/review/j8/dist-after`, `BUILT_FROM` checked): none of `sig1-`, `contentFor`,
-  `SIGNATURE_DROP_IDS`, `previewLoaders` or `drop1` in any JS file (`testudo` in 7 files, code and i18n strings, as in
-  job 7). The content chunk `content-aNP6fvfI.js` is 764,628 B, the same name and size as on live 35372c9.
+item 3's verdict done (20:52; my captures to add); item 5's verdict done (21:42; the grid-wide same-card runs and the
+rendered matches to add); items 1 and 4 wait for their last captures (the capture queue).
 
 ### 2. FACES' roll-out: the Medieval re-check, Stone, Bronze, Gunpowder
 
@@ -3328,3 +3278,148 @@ Coehorn Crew is rosy, the Wall Gunner porcelain, the Powder Monkey brown and the
 half 5, heavy 5: nit 1); in Medieval the Alchemist's crown knot reads at card x2 (nit 3) and the two women are one light,
 one dark. So the plan answers S2-1; the installed sheets of Stone, Gunpowder and Medieval need only a confirmation
 (clips, timing, budget, one look at the installed deck board) as their hashes land.
+
+### 3. Wave D's follow-ups and the B and C traps (WORLD-D, jobs 3 and 4)
+
+What I judged: WORLD-D's captures and boards (`S/world-d/boards/j3c/`: `collapse_phone_x1`, `collapse_fu_detail`,
+`collapse_co_detail`, `bases_phone_x1`, `traps_{fu,co}_phone_x1`, `ground_sparkles_phone`; `S/world-d/boards/j4/`:
+`caps_{md,gp,in,mo}_phone_x1`, 1:1 device pixels, RC 35372c9 above the job), the sheet JSONs and `ground.ts` diff
+against 35372c9. My own captures of the same scenes (`scen-j8.json`: both bases, the four wave B and C fort rows, the
+Future and Cosmic fort rows, arena 8 under Stone and Cosmic) are queued and will be added as a confirmation.
+
+- **S2-1, the collapse kits (the must): met.** Both kits now fall into the models' own parts: the Spire into ceramic
+  panels, charcoal blocks, pipes and a dead lamp; the Star Ark into hull panels with ports, window strips, landing legs
+  and armour chunks. No magenta or violet crystal and no glow slab is left in the kit; the Spire's damage fire is mint.
+  What still glitters is the runtime's own (the shield ring's diamond shards, mint in Future and violet in Cosmic, and
+  the fracture pieces' damage fire). No HD pair is right: collapse kits have no HD tier in the game.
+- **S2-2, the bases (scope): met, modestly.** The Spire's open gate bay is now its darkest value and its cladding sits a
+  step under its lit decks; the service bay, hatch row and vents fill the space between the turret boxes. The Star
+  Ark's unlit doorway and cargo bay anchor its hull. At game scale both still read close to their pale or violet
+  cities; that is the backdrops' part (WORLD-D's job 5).
+- **S2-3, the three traps at 1x: met.** On the phone at 1:1 the Grav Mire is a dark three-clawed grab on the pale deck,
+  the Void Mine a pale spiked sea mine on the dark one, the Stardust Snare a pale crown round its hub, each inside its
+  shipped box and trigger width.
+- **The nit, the Chrono Rift ground: met.** Basalt fissures, column stubs and craters replace the lilac zigzags and hex
+  crystals; the painted fallback is the plain fill and the lilac sparkles are gone (`ground.ts`).
+- **Job 4, the seven B and C traps at 1x on a phone: six read, one is light.** The Wolf Pits' fan of pale spikes, the
+  Bear Snares' dark jaws with pale teeth, the Powder Keg's banded keg, the Tripwire Charge's tin and burst between its
+  posts, the Minefield's three round plates and the Fougasse's grey cairn on the pale sand each read as the object.
+  The Wire Snare's coil is bigger and denser but still wire, the lightest of the seven. Sheets keep their sizes, clip
+  frames and durations (4 x 1000 ms); `widthLu` unchanged.
+
+Nits:
+1. The Wire Snare at 1x: a darker picket head or a pale tag on the coil would give it the value step the other six have.
+2. The Fougasse reads as a stone heap; that it is a charge shows only when it springs. A fuse end or a dark mouth in
+   the cairn would say so at rest.
+3. The Cosmic collapse still showers violet diamonds: the runtime's shield-ring shards, not the kit. If RUNTIME takes
+   the stock-crystal rule further, those shards could take the base's debris colours.
+
+**Verdict, item 3: can ship.** The exception's must (S2-1) and its scope (S2-2, S2-3) are met, and the seven traps of
+waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0 S2, 3 nits. WORLD-D's scores (bases
+3.47, Future and Cosmic traps 3.27-3.30, B and C traps 3.18-3.30) are fair on my scale.
+
+### 4. The live game under rounds 4-6 (the static checks)
+
+- **Tests** (`heavy.sh`, 20:24-20:25 UTC, 85e8ae7; `S/review/j8/logs/tests8.log`): 35 files, 334 passed, 1 skipped.
+  Goldens 01-18 re-simulate, and the golden folder has no diff against 35372c9; the content hash test asserts
+  `7261ed9b`; `counters.json`'s `inputHash` is `53203c9e`; SIG-AI's live regression (`signatures.live.test.ts`) gives
+  its recorded commands and final hashes; the release, strings, HUD fit, name fit, tray keyword, world HD and replay
+  tests pass.
+- **Production build** of 85e8ae7 (`S/review/j8/dist-after`, `BUILT_FROM` checked): none of `sig1-`, `contentFor`,
+  `SIGNATURE_DROP_IDS`, `previewLoaders` or `drop1` in any JS file (`testudo` in 7 files, code and i18n strings, as in
+  job 7). The content chunk `content-aNP6fvfI.js` is 764,628 B, the same name and size as on live 35372c9.
+
+### 5. SIG-AI's jobs 2 and 3: the bot's answers to held balls (a live AI change)
+
+What I ran, on both trees (live 35372c9, where neither answer exists, and 85e8ae7), the same scratch scripts, all
+through `heavy.sh` (`S/review/j8/item5/`; scripts copied into each tree's untracked `rvscratch/`):
+- `ordinary.ts` (from SIG-AI's `players.ts`): scripted ordinary players against the bot, each seed from both seats,
+  every card at the level's (or L7):
+  - the players: the Balanced script on Charge; an archer lover on Charge (Ranged weight 5 of 10); the stance toggler
+    (Charge and Hold on every engagement); a Balanced holder (Hold at 600); an archer lover who Holds (800); an archer
+    lover who owns the age's Long range Rare and Holds (600); the same archer lover toggling;
+  - **War Path**: every level whose Normal tier is V or more (40 levels, tiers V-IX: Gunpowder's boss, Industrial,
+    Modern, Future and Cosmic), built as the game builds it: the level's General at that tier with its War Plan, the
+    level's bot level, format, modifiers and boss base; 4 matches per level and player (1,120 per tree);
+  - **Short War grid**: the plain Balanced brain (Echo) at V, VII and X, 20 matches per cell;
+  - **Medieval window grid** (`w1.medieval`): Echo, Boomsworth, Ledger and Tempest at V, VII and X, 20 per cell (the
+    archer holder the brief names);
+  - per row: the player's wins and draws, the match length, both bases' HP at the end, the share of the bot's
+    decisions that read a ball (85e8ae7 only; the trace field is new), the bot's longest run of one card trained in a
+    row, and one hash over every match's final state hash, length and winner.
+- **B12 subset**: the nine holding rows (flag ball, the four turtles, Heavy plus mass Ranged, the stance toggler and
+  dancer, the power hoarder) against tier VII, `sim-cli exploits`, n = 40 per format.
+- **Four matches where the bot answers a ball** (`ballmatch.ts`: the bot's reads, decisions and trains per 20 s, and
+  the replay), rendered in the app's own replay viewer at 844 x 390 (`bin/ballwatch.mjs`, frames at match times from
+  20 s before the read to 90 s after):
+  - m1: the long-range ball against Tempest VII, Short War (read at 1:23);
+  - m2: the shield ball against Echo VII, Short War (read at 3:35);
+  - m3: an archer lover with the Long range card who Holds, against Rook V in `short.medieval` (Industrial's War Path
+    level 5; read at 4:00);
+  - m4: the archer holder against Tempest VII in the Medieval window (read at 4:15).
+
+**The moved matches of the live regression (job 2's four; job 3 moved none): plausible.**
+- `short boomsworth VI vs twins VII`: Twins VII (the higher tier) read Boomsworth's ball from 4:08 and wins as before,
+  16 s sooner (9,180 -> 8,868 ticks).
+- Fuzz 1 (Warden VIII vs Moss IX): Warden read Moss's Yeoman Archers from 5:48; Moss wins as before, 2 s later.
+- Fuzz 3 (Standard, Tempest X vs Boomsworth VI): the tier VI side used to win; now tier X does (14,880 -> 14,260
+  ticks), after reading Boomsworth's ball from 3:48.
+- Fuzz 5 (Standard, Tempest VI vs Echo VI): equal tiers; the reader now wins at 12,660 ticks where the match used to
+  run to 15,000.
+In each the side that reads gets the better of it, from a read well after the Long range cards are on the lane.
+
+**Ordinary players: on Charge they meet the same bot; when they Hold, a slightly harsher one.**
+
+| Run (rows) | Charge players: same final hashes | Holders: rows changed | Holders' score, live -> after | Reads (share of the bot's decisions) |
+|---|---|---|---|---|
+| War Path, tiers V-IX, Normal (40 levels x 4) | Balanced 40/40, archer lover 40/40, toggler 40/40 | holder 14, archer holder 13, Long range holder 38, Long range toggler 35 | holder 10.6% -> 8.4%; archer holder 9.1% -> 9.1%; Long range holder 20.9% -> 18.8%; Long range toggler 30.6% -> 28.8% | 11%, 10%, 37%, 8% |
+| Short War, Echo V/VII/X (20 per cell) | 3/3 each | all 9 | 0% both (the bot ends with 97-99% of its base instead of 91-99%, 2-17 s sooner) | 24-35% |
+| Medieval window, 4 Generals x V/VII/X (20 per cell) | Balanced 12/12, toggler 12/12 | all 36 | holder 2.7% -> 1.5%; archer holder 1.9% -> 1.2%; Long range holder 2.9% -> 2.5% (their base HP at the end 4-5 points lower); Long range toggler 6.7% -> 8.3% | 19-22% (toggler 4%) |
+| B12 holding rows at VII (n = 40 per format) | stance toggler and dancer unchanged (0%) | flag ball only | flag ball Short 40.0% -> 25.0%, Standard 20.0% -> 10.0%; the four turtles, Heavy plus mass Ranged and the power hoarder unchanged | - |
+
+(Scores count draws half. The scripted ordinary players lose most matches to tiers V-X before and after, so the change
+shows mostly in draws, match length and the bases' HP; a real player who holds will feel it more than these numbers.)
+
+**Does it look like a person? The long-range answer does; the shield answer turns the bot into a one-card stream.**
+Four traced matches (the bot's trains per 20 s and its decisions: `S/review/j8/item5/replays/m*.log.txt`):
+- m1, the long-range ball against Tempest VII: the read comes at 1:23, once the ball holds with Long range troops on
+  the lane; the bot charges at 1:24 (its observation delay and decision interval, about the reaction of a quick
+  player) and keeps a mixed army (Spear Hunters, Minotaurs, Hoplites; later Footmen, Destrier Knights, Pikemen, a
+  Longbowman and an Alchemist). It reads the line on and off as the ball holds and charges, and its stance follows.
+- m3, an archer lover with the Long range card holding against Rook V (`short.medieval`): the read from 4:00 changes
+  little; the bot trains the same Steam Tractors and Riveters as on live, with a Steam Driller and a Bomb Bowler.
+- m2, the shield ball against Echo VII (Short War): before the read (3:35) the bot trains one or two units per 20 s, a
+  mix (Bonkers, Pebblers, a Spear Hunter, War Chariots, Hoplites). From 4:16 it trains **Footmen only, 39 in a row
+  until 6:19** (2, 5, 7, 11, 8, 5 per 20 s), then a Pikeman and Destrier Knights.
+- m4, the ordinary archer holder against Tempest VII in the Medieval window: the read comes at 4:15 and **the same
+  decision starts a stream of 43 Footmen in 83 s and nothing else** (3, 9, 10, 11, 10 per 20 s). On live, the same
+  seed from 4:00 trains 16 Footmen, 9 Destrier Knights, a Pikeman and a Longbowman.
+
+The shield answer's Infantry bonus (+8,000 on every Infantry card, `balls.ts`) wins every pick where the bot's
+loadout has one Infantry card, so the bot's play changes in one decision, from a banked mixed army to a column of
+identical Footmen. SIG-AI's aggregate (Infantry 76% of trains by value at VII, from 54%) hides it. That is the
+instant switch the brief rules out, and in the online preview a bot that floods one card reads as a bot. The read
+itself is fair: it needs the enemy's line held 20 s with Shield Wall troops a quarter of it, all of which is on the
+lane, so nothing is telepathic.
+
+**The plumbing.**
+- Determinism: the live regression (`signatures.live.test.ts`) gives its recorded commands and final hashes (tests8);
+  `balls.test.ts` passes; every Charge row of my runs gives the same final hashes on both trees (153 rows of 153).
+- Tier ordering: the live tier-order files pass on 85e8ae7 (`tierOrder.{i-0,upper,vii-iii,x-i}`, `tiers.test.ts`,
+  `balls.test.ts`: 6 files, 26 tests, `heavy.sh`, 295 s). Against the balls themselves the order is still upside down
+  (SIG-AI's own table: the shield ball wins 20/31% against V, 29/34% against VII and 39/40% against X, Short/Standard);
+  it was worse before (63/88%, 80/88%, 92/88%), and the B12 gate only reads VII.
+
+**Asks, item 5.**
+- **S2-1 (SIG-AI, before the shield answer ships): keep a mix after a shield read.** The Infantry bonus should fade as
+  Infantry fills the bot's recent trains (or a card trained N times in a row should lose it), so no column of one card
+  forms; check on m2 and m4 (seeds above) and on the Medieval grid's longest same-card runs against live, with the B12
+  shield row still under its gate.
+- Nit 1: the tier order against the balls (above); a later job could give tiers VIII-X the read's answers at full
+  strength first.
+- Nit 2 (for the owner, no ask): a player who holds feels the change: the flag ball at VII loses 15 points in Short War
+  and 10 in Standard, and the War Path's holders 2 points.
+
+**Verdict, item 5:** the long-range answer (job 2) can ship. The shield answer (job 3) can ship once S2-1 is fixed (or
+with an exception the owner records). Ordinary players on Charge meet exactly the bot of before; the read is fair and
+deterministic; the live regression's moved matches are plausible. Asks: 0 S1, 1 S2, 2 nits.
