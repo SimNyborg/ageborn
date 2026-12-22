@@ -70,7 +70,7 @@ _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 dar
 # the head (Track FACES, item 55 T-R2): the Gunpowder round type (jowls, a bulb nose, smiling crescent eyes) with his
 # own grey mutton chops and spectacles: the kind surgeon, a stocky build
 HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, tone="brown")
-BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
+BUILD = "standard"   # (stocky packed the HD sheet at 1.022 x, over the +2% budget; heavy more: the Friar 1.060)
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", HAIR_DK: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",
                   BREECH: "cloth", _FAR(BREECH): "cloth", SHOE: "leather", _FAR(SHOE): "leather", HAT: "cloth",

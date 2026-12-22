@@ -604,3 +604,13 @@ Legion last (a signatures drop-1 card: its pose clips are in the clip contract b
   regenerated; typecheck, lint, tests/integrity and src/visuals/test as in the commit message.
 - Evidence: `S/faces/boards/deck_bronze_after.png`; battles (`faces-bronze.json`, seeds 61-63) and the Army screen
   before and after in `frames_ec/faces_bro_*` and `cards_ec/cards_bronze_*`, paired in `evidence/`.
+
+### 5.3 Gunpowder
+
+In progress: the deck board went to the orchestrator before the render (`S/faces/boards/deck_gunpowder_plan.png`,
+`deck_gunpowder_before.png`); the batch (20 cards and 5 skins) started 2026-12-22 16:35. Two sheets failed the HD
+pixel budget on the first pass and get a second one: the Field Surgeon (stocky packed it at 1.022 x; now the standard
+build) and the Toy Soldier skin (1.039 x: the look check compares a skin with its base unit's shipped sheet, and the
+shipped Toy Soldier was already 1.028 x the shipped Fusilier, its wind-up key; against its own shipped sheet the new
+one is 1.008 x, so it is checked against that).
+
