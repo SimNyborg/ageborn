@@ -68,9 +68,10 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
 # the head (Track FACES, item 55 T-R2): the Gunpowder round type (jowls, a bulb nose, smiling crescent eyes) with his
-# own grey mutton chops and spectacles: the kind surgeon, a stocky build
-HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, tone="brown")
-BUILD = "standard"   # (stocky packed the HD sheet at 1.022 x, over the +2% budget; heavy more: the Friar 1.060)
+# own grey mutton chops and spectacles: the kind surgeon (a soft jaw and a smaller nose: see BUILD)
+HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, jaw="soft", nose_k=0.9, tone="brown")
+BUILD = "standard"   # (the HD sheet is near a packing step: the round type's jowls and bulb nose 1 lu further out
+# than the shipped face packed it at 1.022 x with either build, so a soft jaw and a smaller nose, as for the Friar)
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", HAIR_DK: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",
                   BREECH: "cloth", _FAR(BREECH): "cloth", SHOE: "leather", _FAR(SHOE): "leather", HAT: "cloth",
