@@ -3398,3 +3398,22 @@ From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the 
   fissures, stubs of the scene's basalt columns, toppled columns and craters, with basalt chips on the verges in place
   of grass tufts. The seven other grounds re-render byte for byte. The painted fallback and the lane's sparkles are
   code, asked for in `docs/requests/world-d-chrono-ground.md`.
+
+## World waves B and C's traps: the bolder 1x read (Track WORLD-D, job 4; WP4 visuals art; 2026-12-22)
+
+- **What.** The orchestrator's job 4 gave waves B and C's seven traps the method that worked for wave D's three:
+  - Medieval: Wolf Pits, Bear Snares;
+  - Gunpowder: Powder Keg, Fougasse;
+  - Industrial: Tripwire Charge;
+  - Modern: Minefield, Wire Snare.
+  Each trap's sign becomes larger and stands up out of its pad, with a value step from the age's deck.
+- **Inside the shipped boxes.** No trap box was widened, so there is no pixel-ratio exception:
+  - every sheet is within 1.02 of `main-ipy06f`'s pixels at 1x and HD (the Minefield's 1x sheet is 0.95);
+  - the pads are unchanged and stay inside the trigger width (±27 lu at most against ±30);
+  - every frame's team share stays within 0.5 points of main's.
+  Where the bigger shapes cost team share, a rag, pennant or tape grew inside its own box.
+- **The look reference.** `main-ipy06f`'s forts are byte-identical to 35372c9's, so the 35372c9 export served as the
+  look reference and as the captures' before.
+- **Two traps gain the least.** The Fougasse (a cairn) and the Wire Snare (wire) are heaps and tangles by nature. The
+  traps' scores are held by MOT (the shipped stage set) and their size on the lane, which is the next lever if it is
+  pulled.

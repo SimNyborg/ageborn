@@ -8,6 +8,8 @@
 
 ## State (read this first after a restart)
 
+- **Job 4 (2026-12-22): waves B and C's seven traps got the bolder 1x read.** The work is inside the shipped boxes,
+  checked against `main-ipy06f`, with phone and desktop captures. See "Job 4" at the end of this report.
 - **Job 3 (2026-12-22), the follow-ups from REVIEW job 7:** the collapse kits, the two bases, the three traps at 1x and
   the Chrono Rift ground. Each is done and committed, and the evidence is recorded: see "Job 3" at the end of this
   report. The look reference for job 3 is the release candidate 35372c9 (`S/world-d/rc`).
@@ -742,3 +744,150 @@ its scope, not the gate.
   - `S/world-d/boards/j3c/ground_sparkles_phone.png`, the Cosmic classic's lane on the phone at three stages: the RC
     with its zigzag rifts, crystals and sparkles; job 3 with the basalt ground and the sparkles still on; and now;
   - `S/world-d/cap_gt/`, phone and desktop after the change.
+
+## Job 4: waves B and C's traps get the bolder 1x read (2026-12-22)
+
+The orchestrator's job 4 took job 3's trap method to the seven traps of waves B and C, the candidates job 3 named:
+- Medieval: Wolf Pits, Bear Snares;
+- Gunpowder: Powder Keg, Fougasse;
+- Industrial: Tripwire Charge;
+- Modern: Minefield, Wire Snare.
+
+The same rules applied:
+- inside the shipped boxes first;
+- never drawn wider than the trigger width;
+- team share kept;
+- `look_world` against the current `main-ipy06f`;
+- the 1x read confirmed in phone captures, before = main 35372c9.
+
+**The setup:**
+- `world-d` merged `main-ipy06f` 78bec98 first (e915577). `docs/decisions.md` conflicted only because both sides
+  appended to its end; main's entries now come first, then job 3's entry.
+- **The look reference.** No fort sheet or fort script changed between 35372c9 and 78bec98: `git diff` of
+  `public/art/forts`, the four fort scripts, the kits and `look_world.py` is empty. So `S/world-d/rc`, the 35372c9
+  export, is `main-ipy06f`'s forts byte for byte. It serves as both the look reference and the captures' before.
+- **Before the grant.** The Chrono Rift ground's code paths (`ground.ts`, the orchestrator's grant) went first:
+  da6b7b3, see the job 3 section.
+
+### Why they read at x2 but not at 1x
+
+All seven stand on a pale earth pad about 40-54 lu across: flat ovals that read as patches of dirt at 1x.
+- **The signs were too small for 1x.** WORLD-B's and WORLD-C's game-scale passes had given each trap one bold sign:
+  - the Wolf Pits' bleached points, 6 lu tall;
+  - the Bear Snares' rings of teeth;
+  - the Powder Keg's banded keg, 7.5 lu;
+  - the Fougasse's pale cairn;
+  - the Tripwire Charge's burst;
+  - the Minefield's pale plates;
+  - the Wire Snare's pale coil.
+  At 1x each was 3-7 CSS px of detail on the pad.
+- **Two signs lay flat.** The Bear Snares' rings and the Minefield's plates were seen edge-on from 16 degrees.
+- **One had no value step.** The Fougasse's pale stones sat on the pale Gunpowder sand.
+
+### The changes (`forts_medieval.py`, `forts_gunpowder.py`, `forts_industrial.py`, `forts_modern.py`)
+
+Each trap keeps its fiction and its four states. The sign becomes larger and stands up out of the pad, with a value
+step from its deck:
+
+| Trap | Before (armed) | After (armed) |
+|---|---|---|
+| Wolf Pits | seven bleached points 3.2 lu thick, 6 lu tall, and straw tufts on the dark hurdle | five points 5.6 lu thick and 10.6 lu tall in a fan, through the hurdle; no straw |
+| Bear Snares | three toothed rings 10 lu across, lying flat under leaves | two snares 13 lu across, the dark iron jaws raised 50 degrees with five big pale teeth each (two toothed V's); the leaves round them, fewer |
+| Powder Keg | the banded keg standing 7.5 lu out of the straw | the keg a third larger, 10.8 lu; six low straw tufts at its sides and back |
+| Fougasse | a pale cairn, 9 lu, on a dark mound | the cairn a course taller (11 lu) in mid-grey stones with lit tops: a dark heap on the pale sand |
+| Tripwire Charge | the dark tin sunk to its burst, pickets 7 lu | the tin a third larger on the ground, its burst 7 lu across; the pickets 11 lu with the wire at their heads |
+| Minefield | four mines lying flat, their plates thin pale lines | three mines a third larger, dug in tilted 28 degrees toward the camera: round pale plates 7 lu across on the dark asphalt |
+| Wire Snare | nine thin loops (wire 0.52 lu) | six loops 11 lu across in wire 0.8 lu thick; the pickets 12 lu |
+
+The unarmed, sprung and spent frames follow wherever the sign is in them:
+- the Wolf Pits' bigger points;
+- the Bear Snares' two snares, open flat with their teeth up, snapped shut, and one shut when spent;
+- the Fougasse's darker stones.
+
+The Tripwire Charge's and the Wire Snare's unarmed pickets stay as shipped. Their team frames held only that way.
+
+**The contracts** (`look_world` against `main-ipy06f`; sheet pixels at 1x / HD):
+
+| Trap | 1x sheet | HD sheet | Worst frame's team drop (limit 0.5) |
+|---|---|---|---|
+| Wolf Pits | 448 x 44, 1.00 | 320 x 216, 1.00 | 0.49 (armed) |
+| Bear Snares | 384 x 44, 1.00 | 256 x 212, 1.00 | 0.07 |
+| Powder Keg | 128 x 112, 1.00 | 256 x 208, 1.00 | 0 |
+| Fougasse | 384 x 44, 1.00 | 256 x 212, 1.00 | 0 |
+| Tripwire Charge | 192 x 88, 1.00 | 256 x 224, 1.00 | 0 |
+| Minefield | 320 x 72, 0.95 | 384 x 188, 1.00 | 0 |
+| Wire Snare | 512 x 44, 1.00 | 448 x 168, 1.00 | 0.25 |
+
+- **No box widened, so there is no pixel-ratio exception.**
+- **Drawn widths.** Every pad and sign is drawn inside its trap's trigger width: the pads are unchanged, at most ±27 lu
+  against ±30.
+- **The team share.** Where the bigger shapes cost team share, the team parts grew inside the boxes their markers
+  already span:
+  - the Bear Snares', Powder Keg's and Fougasse's rags hang 1.2-2 lu deeper;
+  - the Tripwire Charge's pennant hangs 1.4 lu deeper;
+  - the Minefield's tape is 0.4 lu taller upward, and its warning chevron a step smaller;
+  - the Wire Snare's picket rags are taller; armed, they are wider toward the coil.
+- **What the packer taught.** Three tries grew the HD sheet by 2-15% through one team frame a few pixels wider or
+  taller, and were undone:
+  - a taller tape, whose outline then showed past the stake;
+  - a larger warning plate;
+  - armed rags further out, whose far sides the bigger coil no longer hid.
+
+### The 1x read in the captures
+
+- **Captures:** `S/world-d/cap_j4/<scenario>_{before,after}/`. Four ages on phone and desktop, each with the age's
+  forts on the five Home pads and both its traps (the Industrial age has one) in REVIEW job 7's layout, with enemies
+  coming in. The scenarios are in `tools/art/scenarios/wd-j4.json`.
+- **Boards:** `S/world-d/boards/j4/`:
+  - `caps_{md,gp,in,mo}_phone_x1.png`: the traps at 1:1 device px, before above after;
+  - `caps_traps_phone_x2.png`: the same at x2;
+  - `caps_traps_desktop_x1.png`: the desktop crops;
+  - `sim_{md,gp,in,mo}_t*.png`: the iterations;
+  - `traps_now_bc.png`: every shipped frame.
+
+**At 1x on the phone** (`caps_*_phone_x1.png`, before above after, the frames at sim 60 and 180), every trap now
+reads as the object it is, or close to it:
+- **Wolf Pits:** a fan of big pale spikes on the dark hurdle, where small points sat in a patch.
+- **Bear Snares:** two dark-iron jaws with pale teeth, where pale rings hid among the leaves.
+- **Powder Keg:** a dark keg with its band.
+- **Tripwire Charge:** the dark tin with its pale burst between two posts.
+- **Minefield:** three round pale mine plates, where there were pale lines.
+- **Fougasse** (the smaller gain): a grey cairn, a value step on the pale sand.
+- **Wire Snare** (the smaller gain): a bigger, denser coil. Its loops are still wire, so it is the lightest of the
+  seven at 1x, and the Wire Snare's team frames left the least room.
+
+The desktop crops agree (`caps_traps_desktop_x1.png`). The units, the forts and the turrets are unchanged, and the
+traps stay on their pads among them.
+
+### Scores (job 4; REVIEW's scale; before from REVIEW's jobs 4-5 and the wave reports' trap rows)
+
+| Trap | Before (REVIEW) | After: SS MAT SHD OUT READ MOT (mean) | At 1x |
+|---|---|---|---|
+| Wolf Pits | 3.22 | 3.4 3.2 3.2 3.2 3.5 3.0 (3.25) | a fan of five big pale spikes on the dark hurdle |
+| Bear Snares | 3.23 | 3.4 3.3 3.2 3.2 3.5 3.0 (3.27) | two dark-iron jaws, raised, with big pale teeth |
+| Powder Keg | 3.12 | 3.3 3.1 3.1 3.2 3.4 3.0 (3.18) | the keg a third larger: the band reads |
+| Fougasse | 3.18 | 3.3 3.2 3.2 3.2 3.4 3.0 (3.22) | a grey cairn on the pale sand |
+| Tripwire Charge | 3.22 | 3.3 3.3 3.3 3.2 3.4 3.0 (3.25) | the burst reads at 1x now, between taller posts |
+| Minefield | 3.27 | 3.4 3.3 3.3 3.3 3.5 3.0 (3.30) | round pale plates, three mines |
+| Wire Snare | 3.28 | 3.4 3.4 3.3 3.3 3.4 3.0 (3.30) | a bigger, denser coil; the lightest gain |
+
+Every trap gains, by 0.02-0.06 by this count. MOT stays the shipped stage set. The traps' scores are held by MOT and by
+their size on the lane, so the next lever is not here: a hit reaction or a sprung motion at runtime, or the pads
+themselves.
+
+### Checks
+
+All checks ran in one `heavy.sh` slot on 6d380af (`S/world-d/tools/checks.sh`):
+- `tests/integrity`, `src/visuals/test`, the Customize screen test and `src/i18n`: 68 files, 4,066 passed, 1 skipped;
+- typecheck: green;
+- lint: green.
+
+Every trap passed `look_world` against `main-ipy06f` with its HD pair and card stills (table above). The world HD table
+needs no change: no base, skin, turret or decoration changed.
+
+### Commits (job 4)
+
+- e915577: the merge of `main-ipy06f` 78bec98;
+- da6b7b3: the Chrono Rift ground's code paths (the job 3 grant);
+- 6d380af: the seven traps, a WIP backup;
+- this commit: the report and the `docs/decisions.md` entry.
