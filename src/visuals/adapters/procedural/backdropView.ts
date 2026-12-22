@@ -76,6 +76,19 @@ export const ARRIVAL_FADE_MS = 300;
  */
 export const LAYER_CONTENT_LU: Record<LayerKind, number> = { sky: 0, back: 400, far: 330, mid: 250 };
 
+/**
+ * The sky's drifters (the code flocks of `extraAmbient`, 312-418 lu up, and the classic skies' birds, sky cars and
+ * asteroid) fly in a band that follows the view's top (world wave A part 2's flocks nit): a view that shows less sky
+ * than the band needs (a phone ends about 317 lu up) brings the band down toward the ground line, as the layers
+ * shrink (`LAYER_CONTENT_LU`), so its top stays `SKY_BAND_MARGIN_LU` under the view's top edge. A tall view (a
+ * desktop) keeps the band where it is authored.
+ */
+export const SKY_BAND_TOP_LU = 420;
+export const SKY_BAND_MARGIN_LU = 60;
+export function skyBandScale(viewAbove: number): number {
+  return Math.max(0.3, Math.min(1, (viewAbove - SKY_BAND_MARGIN_LU) / SKY_BAND_TOP_LU));
+}
+
 /** Where a parallax layer sits for a view: world x = `offset` + local x × `stretch`, world y = local y × `scaleY`. */
 export interface LayerPlacement {
   offset: number;
@@ -1109,6 +1122,8 @@ export class ProceduralBackdropView implements BackdropView {
   private viewWidth: number = WORLD.worldWidthLu;
   /** World height (lu) the camera shows above the ground line. */
   private viewAbove = 1000;
+  /** The sky drifters' band for the view (`skyBandScale`). */
+  private skyBand = 1;
   private placements: Partial<Record<LayerKind, LayerPlacement>> = {};
   private regions: Region[] = [];
   /** Each half's backdrop skin key, when it has a known theme. */
@@ -1254,6 +1269,7 @@ export class ProceduralBackdropView implements BackdropView {
     this.viewLeft = left;
     this.viewWidth = Math.max(1, width);
     this.viewAbove = Math.max(1, above);
+    this.skyBand = skyBandScale(this.viewAbove);
     this.dirty = true;
   }
 
@@ -1588,7 +1604,7 @@ export class ProceduralBackdropView implements BackdropView {
           break;
         case 'drift': {
           a.node.x += (s.speed ?? 20) * dt * (a.frames && this.reduceMotion ? 0.5 : 1);
-          a.node.y = s.y + Math.sin(a.t / 700) * 4;
+          a.node.y = (s.layer === 'sky' ? s.y * this.skyBand : s.y) + Math.sin(a.t / 700) * 4;
           if (a.frames && a.frames.length >= 6) {
             // UI art audit #5: five flap frames at `period` ms each, a glide pose for 1-2 s every few seconds
             const glide = this.reduceMotion || Math.sin(a.t / 2300 + a.spec.x * 0.01) > 0.62;
