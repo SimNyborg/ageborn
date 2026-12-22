@@ -305,6 +305,48 @@ Findings:
 - **The map and preview texts read well.** Each preview names the General, says "AI" and "Plays by the same rules as
   you", and shows the objective, ages, rules and the star goal. Nothing in them names a drop-1 mechanic wrongly.
 
+## 8. The Stone and Bronze camps
+
+**What changed.** A camp (War Camp in Stone, a starter fort; Muster Tents in Bronze, War Path L4) costs 150 gold and 6
+pop and sends one levy every 10 s, one alive at a time. The levy is 35% of the age's Infantry Common, and drop 1
+retuned those Commons: the Bonker hits for 17, so the Cave Youth hits for 5 (was 7); the Hoplite hits for 19, so the
+Citizen Levy hits for 6 (was 8). HP is unchanged.
+
+**Is a camp still worth its price?** I ran the fort gates for camps only, live and drop 1 side by side (`sim-cli forts
+--mode smoke --kinds camp --rows forced,value,card --formats short`, 100 paired matches a row; smoke, so the
+intervals are wide):
+
+| Row | Live | Drop 1 |
+|---|---|---|
+| Forced mirror, camp Bell Δ (short) | 0.0 pts [-5.6, 5.6] | -1.0 pts [-6.9, 4.9] |
+| Fort AI value, camp (tier VII with against without, target 50-62%) | 48.0% | 55.0% |
+| Camp against the wall, score Δ, Stone (target ±3) | -1.5 pts [-14.5, 11.5] | +6.0 pts [-7.3, 19.3] |
+| Camp against the wall, score Δ, Bronze | +3.5 pts [-8.2, 15.2] | +4.5 pts [-7.9, 16.9] |
+| Camp against the wall, Bell Δ, Stone (target ±5) | +6.0 pts [-8.2, 20.2] | **+18.0 pts [5.4, 30.6]** |
+| Camp against the wall, Bell Δ, Bronze | +2.0 pts [-11.1, 15.1] | -13.0 pts [-26.5, 0.5] |
+| Levies per match, fort kill % (Stone; Bronze) | 10.2, 2.0%; 10.8, 1.6% | 10.9, 2.8%; 11.8, 1.9% |
+
+- **Yes, the camp is still worth its price.** Nothing got worse: the AI's value of a camp went up (48% to 55%, now
+  inside its target), and against the wall the camp scores the same or better in both ages. A levy's job is to be a
+  body in front of your troops and to tie up enemy swings, and 2 damage less per hit does not change that. I see no
+  reason to raise the levy's damage back.
+- **Info for the balance side (not a player-facing S1/S2): in Stone, camp games reach the Final Bell more often than
+  wall games in drop 1** (Bell Δ +18 points, the interval clear of zero; in live +6). Most of it is the wall rows
+  getting shorter (wall Bell 48% → 28%; camp 54% → 46%), so it is the drop changing the wall's games, not the camp
+  becoming a stall. Worth one full-mode run (`--mode full`) before the switch-on; the smoke run cannot settle it.
+- **Does a levy read as plain militia, with no stagger?** Yes, by construction: `compile.ts` `plainLevy` strips the
+  template's signature, formation role and every `shove`, `shatter`, `aim` and `coverPass` field from a levy in a
+  signature drop, so a Cave Youth never staggers, never shows a Shield Wall glyph and never gets a keyword chip. Its
+  card text ("A very weak levy sent by a War Camp. It always marches.") makes no promise. The levy is drawn as its
+  Common at 85% size (`LEVY_VISUALS`: the Cave Youth is a small Bonker, the Citizen Levy a small Hoplite), so it
+  swings the Common's plain attack clip. I did not see a levy in a captured frame (the sigfx scenes have no camp); the
+  view only plays the shove swing on an `attackStarted` that carries `shove`, which a levy never emits, so I am
+  confident but have not watched it.
+- **Nit: the Cave Youth looks like a small Bonker, and the Bonker is the card that staggers.** A player who has learnt
+  "the Bonker's third bonk staggers" sees a small Bonker that never does. That is acceptable for "plain militia" and
+  was already the case before (the Bonker gained the stagger, the levy did not), but a different head or a plain stick
+  instead of the club would make the difference visible. Art, optional.
+
 ## 9. The Legion: ship it or keep it held back?
 
 **Recommendation: keep it held back (`released: false`) for the switch-on.** Reasons, from the player's side:
