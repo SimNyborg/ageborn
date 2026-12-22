@@ -925,21 +925,8 @@ export function Diorama(p: {
         {/* One bob for the island and everything on it, so bases and troops ride it together. */}
         <div class="hd__bob">
           <svg class="hd__art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <radialGradient id={`${id}-glow`}>
-                <stop offset="0" stop-color={pal.glow} stop-opacity=".55" />
-                <stop offset="1" stop-color={pal.glow} stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id={`${id}-cliff`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color={pal.cliff} />
-                <stop offset="1" stop-color={pal.cliffDark} />
-              </linearGradient>
-              <linearGradient id={`${id}-top`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color={pal.lit} />
-                <stop offset="1" stop-color={pal.top} />
-              </linearGradient>
-            </defs>
-            <ellipse class="hd-underglow" cx="300" cy="300" rx="230" ry="44" fill={`url(#${id}-glow)`} />
+            {/* Flat fills, one shadow band and one lit rim per part, outlines in each fill's own dark (queue item
+                55, T-R4); no glow under the island (T-R5). */}
             {/* floating rock chunks under the island, bobbing out of phase (UI art audit #3) */}
             {[
               [150, 304, 0.9],
@@ -994,7 +981,6 @@ export function Diorama(p: {
             <path d={top} fill={shade(pal.top)} />
             <g clip-path={`url(#${id}-top)`}>
               <ellipse cx="300" cy="213" rx="266" ry="52" fill={pal.top} />
-              <ellipse cx="292" cy="204" rx="236" ry="38" fill={`url(#${id}-top)`} opacity=".75" />
               {patches.map((q, i) => (
                 <g key={i}>
                   <ellipse cx={q.cx.toFixed(0)} cy={q.cy.toFixed(0)} rx={q.rx.toFixed(0)} ry={(q.rx * 0.24).toFixed(1)} fill={pal.patch} opacity=".55" />
@@ -1015,7 +1001,6 @@ export function Diorama(p: {
             <Props pal={pal} seed={seed} arena={p.arena} />
             {/* the clash point at the lane's middle */}
             <g class="hd-clash" transform="translate(300 206)">
-              <circle r="22" fill={pal.glow} opacity=".22" />
               <path d="M-12 -12 L12 12 M12 -12 L-12 12" stroke="#1b140d" stroke-width="7" stroke-linecap="round" />
               <path d="M-12 -12 L12 12 M12 -12 L-12 12" stroke="#ffe39a" stroke-width="3.5" stroke-linecap="round" />
             </g>
@@ -1053,9 +1038,6 @@ export function Diorama(p: {
             </span>
           ) : null}
           {look === 'found' ? <i class="hd__dust" /> : null}
-          <i class="hd__spark hd__spark--1" />
-          <i class="hd__spark hd__spark--2" />
-          <i class="hd__spark hd__spark--3" />
         </div>
       </div>
     </div>

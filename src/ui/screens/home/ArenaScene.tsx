@@ -1,7 +1,8 @@
 /**
  * The living backdrop behind Home: the player's arena (A6.3) as layered, slowly drifting
- * silhouettes with a landmark, clouds crossing the sky, a flock of birds now and then, ambient motes
- * and a warm glow behind the diorama. Code-drawn
+ * silhouettes with a landmark, clouds crossing the sky, a flock of birds now and then and ambient motes.
+ * No glow behind the diorama and no rays round the sun: light only where the fiction has a source
+ * (queue item 55, T-R5). Code-drawn
  * SVG in the A11 palette logic (desaturated, low-contrast backdrops) so it never competes with the
  * UI. Deterministic per arena (cosmetic RNG), purely decorative.
  */
@@ -229,16 +230,8 @@ export function ArenaScene(p: { arena: ArenaId }) {
           </linearGradient>
         </defs>
         <rect width={W} height={H} fill={`url(#${gid})`} />
-        <circle cx="800" cy="520" r="260" fill={pal.glow} opacity=".16" />
-        <circle cx="800" cy="520" r="140" fill={pal.glow} opacity=".14" />
-        {/* a soft sun with a lit rim and faint rays (UI art audit §2.1), tinted by the arena glow */}
+        {/* the sun with its own halo and a lit rim, tinted by the arena glow */}
         <g class="home-scene__sun" transform="translate(1210 210)">
-          <g class="home-scene__rays" opacity=".045">
-            {Array.from({ length: 12 }, (_, i) => (
-              <path key={i} d="M-6 -78 L0 -150 L6 -78Z" fill={pal.glow} transform={`rotate(${i * 30})`} />
-            ))}
-          </g>
-          <circle r="120" fill={pal.glow} opacity=".12" />
           <circle r="50" fill={pal.glow} opacity=".5" />
           <circle r="40" fill={mix(pal.glow, '#ffffff', 0.45)} />
           <path d="M-40 0 A40 40 0 0 0 40 0 A40 33 0 0 1 -40 0Z" fill={pal.glow} opacity=".5" />
