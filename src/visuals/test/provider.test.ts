@@ -314,6 +314,17 @@ describe('procedural turret, base, backdrop and effect views', () => {
     expect(hazeAlpha(0.02)).toBeLessThan(0.02);
   });
 
+  it('draws the seam haze only between two different looks (job 5: no pale column in a same-age battle)', async () => {
+    const { seamHazeShown } = await import('../adapters/procedural/backdropView');
+    const look = (age: 'stone' | 'future', scene = 'classic', skin?: string) => ({ age, scene, ...(skin ? { skin } : {}) });
+    expect(seamHazeShown(look('stone'), look('stone'))).toBe(false);
+    expect(seamHazeShown(look('stone', 'glacier_valley'), look('stone', 'glacier_valley'))).toBe(false);
+    expect(seamHazeShown(look('stone'), look('future'))).toBe(true);
+    expect(seamHazeShown(look('stone'), look('stone', 'glacier_valley'))).toBe(true);
+    expect(seamHazeShown(look('stone', 'classic', 'backdrop.winterfall'), look('stone'))).toBe(true);
+    expect(seamHazeShown(look('stone', 'classic', 'backdrop.winterfall'), look('stone', 'classic', 'backdrop.winterfall'))).toBe(false);
+  });
+
   it('the enemy evolve pillar is smaller (`small: 1`, A12), and a pooled view resets on reuse', () => {
     const { art } = quiet();
     const e = art.createEffect('fx.evolve_pillar');
