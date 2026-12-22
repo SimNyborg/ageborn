@@ -508,6 +508,20 @@
     "sig.formed.pack": { "particles": [{ "effectId": "fx.roar_ring", "count": 1, "priority": 2 }], "soundGapMs": 600 },
     "sig.testudo.lock": { "particles": [{ "effectId": "fx.tortoise_lock", "count": 1, "priority": 2 }], "sound": "stance_hold", "soundVolumeDb": -4, "soundGapMs": 300 },
     "sig.testudo.break": { "particles": [{ "effectId": "fx.tortoise_lock", "count": 1, "priority": 1 }], "sound": "swing_whoosh", "soundVolumeDb": -4, "soundGapMs": 300 },
-    "sig.warcry": { "trauma": 0.06, "particles": [{ "effectId": "fx.war_cry_ring", "count": 1, "priority": 3 }] }
+    "sig.warcry": { "trauma": 0.06, "particles": [{ "effectId": "fx.war_cry_ring", "count": 1, "priority": 3 }] },
+    "sig.formed.firingLine": { "particles": [{ "effectId": "fx.land_dust", "count": 1, "priority": 1 }], "sound": "stance_hold", "soundVolumeDb": -8, "soundGapMs": 600 },
+    "sig.formed.square": { "particles": [{ "effectId": "fx.land_dust", "count": 1, "priority": 1 }], "sound": "brace_clank", "soundVolumeDb": -5, "soundGapMs": 600 },
+    "sig.burn.ignite": { "particles": [{ "effectId": "fx.burn_tick", "count": 1, "priority": 2 }], "sound": "fuse_hiss", "soundVolumeDb": -6, "soundGapMs": 200 },
+    "sig.burn.tick": { "particles": [{ "effectId": "fx.burn_tick", "count": 1, "priority": 1 }], "sound": "fuse_hiss", "soundVolumeDb": -14, "soundGapMs": 450 },
+    "sig.focus": { "particles": [{ "effectId": "fx.focus_heat", "count": 1, "priority": 2 }], "sound": "drill_spin", "soundVolumeDb": -8, "soundGapMs": 150 },
+    "sig.backstep": { "particles": [{ "effectId": "fx.backstep_dust", "count": 1, "priority": 2 }], "sound": "swing_whoosh", "soundVolumeDb": -8, "soundGapMs": 200 },
+    "sig.tunnel.dig": { "particles": [{ "effectId": "fx.tunnel_burst", "count": 1, "priority": 2 }], "sound": "pickaxe_clink", "soundVolumeDb": -4, "soundGapMs": 300 },
+    "sig.tunnel.under": { "sound": "step_mech", "soundVolumeDb": -10, "soundGapMs": 1000 },
+    "sig.tunnel.surface": { "sound": "fort_crumble", "soundVolumeDb": -6, "soundGapMs": 600 },
+    "sig.tunnel.surface.threat": { "trauma": 0.05, "sound": "fort_crumble", "sounds": ["alert_heavy"], "soundGapMs": 600 },
+    "sig.tunnel.up": { "trauma": 0.12, "particles": [{ "effectId": "fx.tunnel_burst", "count": 1, "priority": 3 }], "sound": "fort_hit_stone", "soundGapMs": 300 },
+    "sig.trample": { "particles": [{ "effectId": "fx.trample", "count": 1, "priority": 2 }], "sound": "step_heavy", "soundVolumeDb": -4, "soundGapMs": 120 },
+    "sig.rampage": { "trauma": 0.08, "particles": [{ "effectId": "fx.rampage", "count": 1, "priority": 3 }], "sound": "hydra_bite", "soundGapMs": 300 },
+    "sig.spot.fire": { "particles": [{ "effectId": "fx.spot_mark", "count": 1, "priority": 2 }], "sound": "flare_pop", "soundVolumeDb": -8, "soundGapMs": 250 }
   }
 }
