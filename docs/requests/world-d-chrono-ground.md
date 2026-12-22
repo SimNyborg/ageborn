@@ -26,3 +26,22 @@ Two code paths in `src/visuals/backdrops/ground.ts`, which is not WORLD-D's (WP4
 
 No test pins either detail as far as WORLD-D can see. `manifest.test.ts` and `provider.test.ts` name the arena, not its
 paint. Neither change touches the sim, the timing or the layout.
+
+## Resolution (2026-12-22)
+
+The orchestrator approved the request and granted WORLD-D this one change to `src/visuals/backdrops/ground.ts`:
+
+1. **`paintGround`, case `chrono_rift`.** The fallback is now the shared fill only: the lane floor, the lip and the
+   front soil's gradient, with no strokes and no triangles. The request called frostfang's case a plain fill, but
+   frostfang draws ice strokes, so this fallback is plainer than frostfang's.
+2. **`groundAmbient`, case `chrono_rift`.** The arena now has no ambient. The lilac sparkles are gone, with nothing in
+   their place, because the scenes carry their own ambient life.
+
+No test pins either change: `manifest.test.ts` and `provider.test.ts` name the arena only. After the change:
+- 68 test files pass (`tests/integrity`, `src/visuals/test`, the Customize screen test and `src/i18n`);
+- typecheck is green;
+- lint is green.
+
+The evidence is in WORLD-D's scratch:
+- `boards/j3c/ground_sparkles_phone.png`, the Cosmic classic's lane at three stages: live, job 3 and now;
+- `cap_gt/`, the capture after the change.
