@@ -3347,3 +3347,27 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   flag ball included (43% and 21%).
 - **Live play changes on purpose**: four of the 18 live regression matches moved (each with one side holding Long
   range troops and a tier V+ bot reading its ball); the table is re-recorded with the old rows kept in comments.
+
+## Queue item 55, job 4: violet only where it means something (Track POLISH; 2026-12-21)
+
+From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the Aeon capsule tier keep their colours.
+- **A Result over its battle sits on the Result's own slate.** `meta.css`'s battle-behind scrims (a Ladder win or
+  draw keeps its dimmed battle behind the Result) were the old violet: the win's and the draw's are now `result.css`'s
+  slate at the same opacity, the win keeps its gold glow, the draw takes `result.css`'s stone glow, the loss keeps its
+  navy. `tests/integrity/palette.test.ts` keeps violet-indigo (hue 240-330°, chroma 16/255 or more) out of
+  `meta.css`, `result.css` and `lobby.css`, since the gallery draws the Result without a battle behind it.
+- **Modes against people wear the Player chip's green.** Friend Duel's tile is the lobby's slate with a green ring,
+  its switcher tag the green of the online and Ladder tags, and the room code box a slate well.
+- **A pill or icon that is not Epic carries no violet.** The Album's foil count, the AI tier on VS and Conquest and the
+  tester chip are neutral pills (the violet pill is left to Epic odds rows); the Profile icon's torso is the player's
+  team blue, the Friends icon's second shirt mustard (still no team colours), the Wardrobe Crate's seal gold (the crate
+  shows no rarity colour, as its show does), an unearned star's socket slate.
+- **The Aeon drum's rim is a lighter tone of its own highlight** (`#D4CCFF`, 0.8 of the outline's width just inside
+  it): 7.7-11:1 on the slate surfaces and about 3.3:1 as drawn inside the drum's indigo stage glow, where the tier's
+  electric indigo alone is 1.95-2.81:1. The "Two new capsule tiers" notice loses its indigo corner glow.
+- **Power is a mint** (`#5FE0B4`, dark `#1F7A5C`), from the best-separated region of a search over hue, lightness and
+  saturation against every class colour and Epic: CIEDE2000 at least 18.4 in normal vision, 16.7 under deuteranopia,
+  17.9 under protanopia and 9.5 under tritanopia (the old violet: 3.9, 3.5, 3.6 and 5.2, all against Epic). The
+  search's top pick (`#71F4CD`) scores a little higher but reads neon.
+- **The splash's contact shadows ride in the troops' atlas** (`tools/splash/build_troops.py`), so a slow first visit
+  shows no shadow on the road before its troop arrives; the march holds only the road and the troops.

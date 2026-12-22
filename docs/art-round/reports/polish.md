@@ -24,6 +24,10 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   **Job 2 done 21:10 UTC**; servers stopped by PID.
 - **Job 3** (2026-12-21, after the machine's reboot; on `main-ipy06f` ec1f521, fast-forwarded): CI's ui-budget clip
   of the Home header's profile name, fixed in 9dd7992; the whole spec passes (section 7). Done 11:25 UTC.
+- **Job 4** (2026-12-21, from REVIEW job 7: 1 S2, 6 nits): the fixes on 3007024, then a merge of `main-ipy06f`
+  d91bc16 (no newer hash had come); before tree `S/polish/before4-tree` (d91bc16) on 8206, the worktree on 8207, the two
+  production builds (`S/polish/dist4-before`, `dist4-after`) on 8206 and 8208; ui-budget 280/280 (section 8). Done
+  16:12 UTC; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -248,6 +252,70 @@ production build served under `/ageborn/`:
   UTC): **280 passed** in 10.6 min, no clip on any page, strict or backlog. The one note left is the backlog page's
   small text above (Mode select, 1280 x 720), which is not a clip and not this job's.
 
+## 8. Job 4: violet only where it means something (REVIEW job 7: 1 S2, 6 nits)
+
+On `polish` 3007024 (`main-ipy06f` ec1f521 with job 3). No newer hash had reached me by 15:29 UTC, so I merged the
+then tip of `main-ipy06f`, d91bc16 (ed3d1c6, clean), and took every before/after on that tree: the before tree is a
+`git archive` of d91bc16 (`S/polish/before4-tree`, its own `public/splash`, the rest of `public/` linked), the after
+tree this worktree. Captures `S/polish/cap3.mjs`, shots `S/polish/shots3/{before,after}/`, boards `S/polish/boards4/`.
+
+| REVIEW's item | Change | Where |
+|---|---|---|
+| S2: a Victory or Draw over its battle on the old violet scrim | the win's and draw's scrims are `result.css`'s slate at the same opacity; the win keeps its gold glow, the draw takes `result.css`'s stone glow, the loss keeps its navy; a palette test keeps violet out of `meta.css`, `result.css` and `lobby.css` | `src/app/ui/meta.css`, `tests/integrity/palette.test.ts` |
+| 1 Friend mode's tile, tag and room box | the tile is the lobby's slate ringed in the Player chip's green; the "Vs a friend" tag wears the green of the online and Ladder tags; the room code box is a slate well with the lobby's slate hairline | `src/ui/screens/home/lobby.css` |
+| 2 the Profile icon's torso (`#8b5cf6`) | the player's team blue; the Friends icon's second shirt, the same violet, is mustard | `src/ui/components/icons.tsx` |
+| 3 the Wardrobe Crate's seal and the foil pill | the seal is gold (the crate shows no rarity colour); the foil count is a neutral pill, and so are the AI tier pills (VS, Conquest) and the tester chips (Profile, Settings), the same leftover | `icons.tsx`; SIG-UI's `CollectionScreen.tsx` (one line, its own commit); `ConquestScreen.tsx`, `VsScreen.tsx`, `ProfileScreen.tsx`, `SettingsScreen.tsx` |
+| 4 the Aeon drum's rim under 3:1 | a lit rim in a lighter tone of the tier's highlight (`#D4CCFF`), 0.8 of the outline's width inside it, on every drum size; the tier's colours stay; the capsule notice's indigo corner glow is gone | `icons.tsx`, `src/ui/components/capsuleLadder.css` |
+| 5 the Power class 7° from Epic | mint `#5FE0B4`, dark `#1F7A5C` | `src/core/cardClass.ts`, `src/ui/components/classIcon.css` |
+| 6 three contact shadows without troops on a slow first visit | the shadows are drawn into the troops' atlas; the march holds only the road and the troops (a test checks it) | `tools/splash/build_troops.py`, `public/splash/troops.webp`, `index.html`, `tests/integrity/fonts.test.ts` |
+| found on the way | an unearned star's socket (`#3b3760`, a dark indigo on every War Path node and Result) is slate `#3b4456` | `icons.tsx` |
+
+**The Result over a real Ladder win** (`cap3.mjs ladder`): a veteran save with a fixed creation time (the Ladder's
+opponent and match seed come from it and the match count), the dev autopilot on the player's side, matches 31, 32
+and 33 in one page (each result carries into the next: the loss streak, the first-match flag). Both trees, both
+sizes: 31 lost, 32 lost, 33 **won** (vs Kelen Flintshield, AI), so the same battle sits behind the same Victory.
+The Result's computed background over it:
+- before: `radial-gradient(.. rgba(255, 207, 58, 0.42) ..), linear-gradient(rgba(40, 28, 72, 0.8), rgba(18, 14, 40, 0.9))`;
+- after: `radial-gradient(.. rgba(255, 207, 58, 0.42) ..), linear-gradient(rgba(29, 31, 36, 0.8), rgba(15, 18, 24, 0.9))`.
+
+The same page with the draw's class set by hand (a real draw is rare; marked "draw-by-hand" on the board):
+`rgba(36, 32, 60) -> rgba(16, 14, 32)` under a lavender-grey glow before, `rgba(26, 29, 36) -> rgba(14, 17, 23)`
+under the stone glow after. (The player's portrait and the quest chips differ between the two shots because each
+load makes a fresh profile; the battle and the rewards are the same.)
+
+**The Aeon rim, measured.** As drawn on the Capsules stage at 844 x 390 the drum sits in its own indigo glow, which
+lightens the slate behind it to about `#635589`: the tier's highlight `#B8AAFF` as a rim read 2.9:1 there, so the
+rim is the lighter `#D4CCFF` (rendered about 3.3:1 against the glow, 7.7-11:1 against the slate surfaces 1-3, as
+computed). The flat small icon (under 32 px) gets the same rim.
+
+**The Power colour.** A search over hue (3° steps), lightness and saturation for the colour farthest from every
+class colour and Epic's amethyst, in normal vision and under the three colour-blind simulations (Viénot), puts the
+best region at mint (hue 155-170°). `#5FE0B4` from it: CIEDE2000 at least 18.4 (normal, against Support), 16.7
+(deuteranopia, Turret), 17.9 (protanopia, Support), 9.5 (tritanopia, Ranged); the old `#B16CF0` was 3.9, 3.5, 3.6 and
+5.2, each against Epic. 10.07 / 8.55 / 6.97:1 on surfaces 1-3. The search's top pick `#71F4CD` scores a little
+higher but reads neon next to the other class colours. (b7eeb5c's message calls `#5FE0B4` the search's best; it is
+the best of the moderately saturated mints.)
+
+**The splash.** The pulse trooper's cell widens 99 -> 103 px to hold its shadow's left half, the atlas 792 -> 824 px;
+bytes: `troops.webp` 55,442 -> 56,164 (+722), `index.html` 16,382 -> 15,967 (gzip 4,884 -> 4,812, -72). A slow first
+visit (`cap3.mjs slow`: 1.6 Mbit/s, 150 ms, the two production builds from my scratch static server, which does not
+compress, so everything lands later than in REVIEW's run): at 0.9, 3 and 5 s the before shows the lockup over the
+warm light with three dark smudges, the after the lockup over the warm light alone; the atlas arrived at 13.9 s
+(before) and 14.0 s (after), with the road, and the troops walk in with their shadows (`boards4/slow-phone-1.png`).
+
+**Boards** (`S/polish/boards4/`, before left, after right):
+- `ladder-phone-1.png`, `ladder-desktop-1.png`: the real Ladder Victory over its battle, and the draw by hand;
+- `crops-phone.png`, `crops-desktop.png`: every changed element at game scale (the Aeon stage and tile, the crate,
+  the foil pill, Friend Duel's tile, tag and room box, For parents, the Power badge and chip, Record, the Result's
+  stars, the capsule notice, VS's tier pill);
+- `aeon-rim-x4.png`: the stage drum at 4x;
+- `gallery-phone-1..4.png`, `gallery-desktop-1..4.png`: the 15 gallery pages they sit on;
+- `slow-phone-1.png`: the slow first visit.
+
+**Left as is.** Epic, Cosmic, Dust and the Aeon tier (its drum, its stage and Home glows). The violet hexes still in
+`src/app/ui/app.css` and `src/app/screens/replay/replay.css` are `var()` fallbacks behind theme tokens that
+`theme.css` defines (slate), so they never draw.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -265,6 +333,13 @@ production build served under `/ageborn/`:
   `src/ui/screens/test` and `src/app/test`: 122 files, 1,954 passed, 1 skipped, 1 failed: the licence check counted one
   licence per file instead of per family, fixed in 516c595 (rerun: `tests/integrity/fonts.test.ts` 8/8, eslint
   clean). No e2e run this time (the brief did not ask for one).
+- **Job 4** (through `heavy.sh`, on the merged tree ed3d1c6 plus the job's commits): `tsc --noEmit` passes; eslint
+  passes on every changed script (`cardClass.ts`, `icons.tsx`, the five screens, `palette.test.ts`, `fonts.test.ts`);
+  `tests/integrity`, `src/core`, `src/capsule/test`, `src/ui/hud/test`, `src/ui/screens/test`, `src/ui/components/test`
+  and `src/app/test`: 113 files, 1,469 passed, 1 skipped. **ui-budget** (the whole spec, every page at 844 x 390,
+  844 x 340, 800 x 360 and 1280 x 720, Chromium, against the merged tree's production build served under
+  `/ageborn/`, inside `quiet.sh` with the e2e lock taken inside, 15:52-16:04 UTC): **280 passed** in 11.0 min, no clip;
+  the one note is the backlog page's 11 px "A win pays" on Mode select at 1280 x 720, as in job 3, not this job's.
 
 ## Commits
 
@@ -283,5 +358,11 @@ production build served under `/ageborn/`:
 - (job 2, on `main-ipy06f` 98481c4, fast-forwarded) 1da3711 the last violet surfaces onto the slate; cc369b4 the
   narrator's subtitles in the text face; 516c595 the text face as three static weights with merged outlines (clean
   stroked text); f577df2 the decisions entry and the report.
-- (job 3, on `main-ipy06f` ec1f521, fast-forwarded) 9dd7992 the profile name's line of 1.25; the commit carrying this
-  version of the report: the decisions entry and the report.
+- (job 3, on `main-ipy06f` ec1f521, fast-forwarded) 9dd7992 the profile name's line of 1.25; 3007024 the decisions
+  entry and the report.
+- (job 4, on 3007024) 8a8afcf the Result's scrims over its battle on slate and the palette test; 15812f2 Friend mode;
+  6458ed0 the icons (Profile, Friends, the crate's seal), the Aeon drum's lit rim and the notice's glow; b7eeb5c the
+  Power class in mint; 7aac7f5 the Album's foil pill (SIG-UI's `CollectionScreen.tsx`, one line); 2fd78fa the AI tier
+  pills and the tester chips; 5ea1e0a the splash troops' own shadows; ec05527 the Aeon rim a lighter tone; 0160d96 the
+  unearned star's socket; ed3d1c6 the merge of `main-ipy06f` d91bc16; the commit carrying this version of the report:
+  the decisions entry and the report.

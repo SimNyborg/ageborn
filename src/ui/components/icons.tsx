@@ -608,7 +608,7 @@ export function ProfileIcon(p: IconProps) {
   return (
     <Svg {...p}>
       <circle cx="12" cy="8.5" r="4.6" {...F('#f6c89b')} />
-      <path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z" {...F('#8b5cf6')} />
+      <path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z" {...F('#2f7df6')} />
       <path d="M7.4 7.4a4.6 4.6 0 0 1 9.2 0c-2.8.6-6.4.6-9.2 0z" {...F('#6b3f22')} />
     </Svg>
   );
@@ -639,7 +639,7 @@ export function LockIcon(p: IconProps) {
 export function StarIcon(p: IconProps & { filled?: boolean }) {
   const filled = p.filled ?? true;
   const d = 'M12 2.4 14.8 8.3l6.5.8-4.8 4.5 1.2 6.4L12 16.9l-5.7 3.1 1.2-6.4-4.8-4.5 6.5-.8z';
-  if (!filled) return <Svg {...p}><path d={d} {...F('#3b3760', 1.5)} /></Svg>;
+  if (!filled) return <Svg {...p}><path d={d} {...F('#3b4456', 1.5)} /></Svg>;
   return (
     <Svg {...p}>
       <Part d={d} fill="#ffcc33" mat="gold" band="M0 12.6Q12 14.6 24 12.6V24H0Z" hi="M9.4 9.4 11.6 4.6 12.4 6.3 10.8 9.6Z" />
@@ -1166,6 +1166,24 @@ const CREST_SHIELD = '#1D1405';
 const RX = 13;
 const RY = 3.8;
 const SILHOUETTE = `M7 8V32A${RX} ${RY} 0 0 0 33 32V8A${RX} ${RY} 0 0 0 7 8Z`;
+/** The Aeon time crystal's lit rim: its highlight (`#B8AAFF`) lightened toward white. */
+const AEON_RIM = '#D4CCFF';
+/**
+ * The Aeon time crystal's lit rim, 0.8 of the outline's width just inside it, so the drum's edge reads at 4:1 or
+ * more on every slate surface and in its own glow, where its electric indigo alone is 1.95-2.81:1 (item 55, REVIEW
+ * job 7). It goes over the body; the outline is stroked again on top of it.
+ */
+function crystalRim(ink: number) {
+  return (
+    <>
+      <clipPath id="cap-inside">
+        <path d={SILHOUETTE} />
+      </clipPath>
+      <path d={SILHOUETTE} fill="none" stroke={AEON_RIM} stroke-width={ink * 2.6} clip-path="url(#cap-inside)" />
+      <path d={SILHOUETTE} fill="none" stroke={OUTLINE} stroke-width={ink} stroke-linejoin="round" />
+    </>
+  );
+}
 const band = (y1: number, y2: number) => `M7 ${y1}V${y2}A${RX} ${RY} 0 0 0 33 ${y2}V${y1}A${RX} ${RY} 0 0 1 7 ${y1}Z`;
 /** The front arc's drop below the band line at x (0 at the rim, RY at the centre). */
 const arcDrop = (x: number) => RY * Math.sqrt(Math.max(0, 1 - ((x - 20) / RX) ** 2));
@@ -1218,6 +1236,7 @@ export function CapsuleIcon(p: IconProps & { tier: CapsuleTier; crests?: number 
         <defs>{body}</defs>
         <path d={SILHOUETTE} fill="none" stroke={PARCHMENT} stroke-opacity=".6" stroke-width={rim} stroke-linejoin="round" />
         <path d={SILHOUETTE} fill={`url(#${gid})`} stroke={OUTLINE} stroke-width={ink} stroke-linejoin="round" />
+        {FINISH[p.tier] === 'stars' ? crystalRim(ink) : null}
         <ellipse cx="20" cy="8" rx={RX} ry={RY} fill={ramp[0]} stroke={OUTLINE} stroke-width={ink * 0.7} />
       </Svg>
     );
@@ -1254,6 +1273,7 @@ export function CapsuleIcon(p: IconProps & { tier: CapsuleTier; crests?: number 
       <ellipse cx="20" cy="36.2" rx="14.5" ry="2.6" fill="#000" opacity=".28" />
       <path d={SILHOUETTE} fill="none" stroke={PARCHMENT} stroke-opacity=".6" stroke-width={rim} stroke-linejoin="round" />
       <path d={SILHOUETTE} fill={`url(#${gid})`} stroke={OUTLINE} stroke-width={ink} stroke-linejoin="round" />
+      {FINISH[p.tier] === 'stars' ? crystalRim(ink) : null}
       {/* Material: a drifting starfield on the time crystal, brushed streaks on platinum. */}
       {FINISH[p.tier] === 'stars'
         ? [
@@ -1344,7 +1364,7 @@ export function CrestIcon(p: IconProps) {
   );
 }
 
-/** The Wardrobe Crate: a banded wooden crate with brass corners and a violet seal (40 view). */
+/** The Wardrobe Crate: a banded wooden crate with brass corners and a gold seal, no rarity colour (40 view). */
 export function CrateIcon(p: IconProps) {
   const top = '#c0874c';
   const left = '#a8703f';
@@ -1357,7 +1377,7 @@ export function CrateIcon(p: IconProps) {
       <Part d="M5 13.6 20 7.6 35 13.6 20 19.6Z" fill={top} hi="M9 13.6 20 9.2 23 10.4 12 14.8Z" sw={2} />
       <path d="M8 18.4 17 22M8 24.4 17 28M23 22 32 18.4M23 28 32 24.4M11 12.4 26 18.4M14 11.2 29 17.2" stroke={line(left)} stroke-width="1.1" stroke-linecap="round" />
       <path d="M5 13.6 8.6 15V19M35 13.6 31.4 15V19M20 31V35M5 25.6V29L8.4 30.4M35 25.6V29L31.6 30.4" fill="none" stroke="#e3b862" stroke-width="2" stroke-linejoin="round" />
-      <Part d="M17 21.2 23 21.2 22.6 26.2 20 27.6 17.4 26.2Z" fill="#9b5cf6" band={24.8} hi="M18 22 19.6 22 19.2 24.2 18.2 23.8Z" sw={1.4} />
+      <Part d="M17 21.2 23 21.2 22.6 26.2 20 27.6 17.4 26.2Z" fill="#f2c14e" band={24.8} hi="M18 22 19.6 22 19.2 24.2 18.2 23.8Z" sw={1.4} />
     </Svg>
   );
 }
@@ -1461,11 +1481,11 @@ export function PlayerIcon(p: IconProps) {
   );
 }
 
-/** Two people side by side: Friend Duel and, later, Friends (no team colours). */
+/** Two people side by side: Friend Duel and, later, Friends (no team colours: a green and a mustard shirt). */
 export function FriendsIcon(p: IconProps) {
   return (
     <Svg {...p}>
-      <Part d="M10.6 21.2A5.4 5.4 0 0 1 21.4 21.2Z" fill="#8b5cf6" band={20.2} />
+      <Part d="M10.6 21.2A5.4 5.4 0 0 1 21.4 21.2Z" fill="#e0a43c" band={20.2} />
       <Part d={circ(16, 9.6, 3.5)} fill="#e0a97c" mat="skin" band={11} hi={circ(14.8, 8.4, 0.9)} />
       <path d="M12.6 9Q13 5.8 16 5.8Q19.2 5.8 19.4 9Q17.6 7.6 16.2 8.2Q14.4 7.4 12.6 9Z" {...F('#3b2a20', 1.2)} />
       <Part d="M2.4 21.6A6.2 6.2 0 0 1 14.8 21.6Z" fill="#3fae6a" band={20.4} />

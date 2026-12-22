@@ -174,7 +174,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                   </Pill>
                   <Pill tone="blue">{t(v.arenaNameKey)}</Pill>
                   {isTesterProfile(s) ? (
-                    <Pill tone="violet" testid="tester-chip" title={t('tester.chipNote')}>
+                    <Pill tone="neutral" testid="tester-chip" title={t('tester.chipNote')}>
                       {t('tester.chip')}
                     </Pill>
                   ) : null}
