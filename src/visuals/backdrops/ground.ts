@@ -337,18 +337,8 @@ export function paintGround(ctx: Ctx2D, arena: ArenaId, f: LayerFrame): AmbientS
       fillPath(ctx, rect(f.x0, 76, f.width, 4), toCss(g.accent, 0.8));
       break;
     case 'chrono_rift':
-      for (let i = 0; i < 12; i++) {
-        const x = f.x0 + i * 150 + 40 * rnd(i);
-        ctx.strokeStyle = toCss(g.detail, 0.8);
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(x, 40);
-        ctx.lineTo(x + 30, 80);
-        ctx.lineTo(x + 10, 130);
-        ctx.lineTo(x + 40, 180);
-        ctx.stroke();
-        fillPath(ctx, poly([x + 60, 60, x + 70, 30, x + 80, 60]), toCss(g.detail, 0.5));
-      }
+      // the plain fill only: the pre-rendered ground is the basalt moon's (world wave D, job 3), and this fallback
+      // shows only until it loads (its glowing zigzag rifts and crystal triangles were the stock look it replaced)
       break;
   }
   return ambient;
@@ -378,7 +368,8 @@ export function groundAmbient(arena: ArenaId): AmbientSpec[] {
       ambient.push({ kind: 'emit', part: 'fx.p.snow', x: 600, y: 170, spreadX: 800, life: 5000, layer: 'ground', rate: 6, speed: 8, scale: 1, alpha: 0.6, tint: 0xd8fff0 });
       break;
     case 'chrono_rift':
-      ambient.push({ kind: 'emit', part: 'fx.p.xp', x: 600, y: 20, spreadX: 760, life: 4000, layer: 'ground', rate: 5, speed: 18, scale: 1.2, tint: 0xc9b8f0, alpha: 0.8 });
+      // none: the lilac sparkles over the lane were decorative glitter on the basalt moon (world wave D, job 3); the
+      // scenes carry their own ambient life
       break;
     default:
       break;

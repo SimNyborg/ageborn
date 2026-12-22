@@ -723,7 +723,22 @@ its scope, not the gate.
 - 4aec069: the traps (S2-3) and the ground (the nit), a WIP backup;
 - this commit: the report, `docs/decisions.md`, the request, and the capture scenarios.
 
-**Needs the orchestrator's OK** (shared or outside WORLD-D's list):
-- `base_collapse.py`: `S/world-d/diffs/j3_age_kits.{diff,proof.txt}`;
-- `scenes/grounds.py`: `S/world-d/diffs/j3_grounds.{diff,proof.txt}`;
-- the request for `ground.ts`: `docs/requests/world-d-chrono-ground.md`.
+**The orchestrator's OK (2026-12-22):**
+- the `base_collapse.py` and `scenes/grounds.py` diffs are approved on their proofs;
+- the `ground.ts` request is approved, and WORLD-D was granted the change itself (next section).
+
+### After job 3: the Chrono Rift ground's code paths (`src/visuals/backdrops/ground.ts`, the orchestrator's grant)
+
+- **The painted fallback** (`paintGround`, case `chrono_rift`) is the shared fill only, with no strokes and no
+  triangles. It shows only until the webp loads.
+- **The lilac sparkles** over the lane (`groundAmbient`, case `chrono_rift`) are removed, with no replacement. The
+  scenes carry their own ambient life.
+- **Tests.** None pins either change.
+- **Checks** after the change, in one `heavy.sh` slot:
+  - 68 test files pass;
+  - typecheck is green;
+  - lint is green.
+- **Evidence:**
+  - `S/world-d/boards/j3c/ground_sparkles_phone.png`, the Cosmic classic's lane on the phone at three stages: the RC
+    with its zigzag rifts, crystals and sparkles; job 3 with the basalt ground and the sparkles still on; and now;
+  - `S/world-d/cap_gt/`, phone and desktop after the change.
