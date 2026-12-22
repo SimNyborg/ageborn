@@ -31,6 +31,7 @@ import { totalKills, type MatchSummary } from './lib/metrics';
 import { agesOf, allCardTests, baselinePlan, cardTest, clonePlan, unitsOfAge, type CardTest, type Plan } from './lib/plans';
 import { powerRows, powerSummary, type PowerRow, type PowerSummary } from './lib/powerMetrics';
 import { runJobs, type RunOutcome } from './lib/runner';
+import { contentVariant } from './signatures/variants';
 import { baseTimeToKill, powerBudget, powerCoverage, type PowerBudget } from './lib/scenarios';
 import { meanDiff, median, pairedDelta, proportion, quantile, shareWithin, type Estimate } from './lib/stats';
 import {
@@ -90,6 +91,12 @@ export interface BalanceOptions {
    * situational power row (A2.9.12).
    */
   liveRows?: boolean;
+  /**
+   * A content variant every job but the live rows plays (signature drop runs only; `tools/signatures/variants.ts`).
+   * G1's probe of a changed baseline card through a card the drop also changed: `revert.<card>` plays today's card
+   * on the drop's content (A18.17.14's G1 note: today's Shield Bearer for the Hoplite), its live row the live game.
+   */
+  variant?: string;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -196,10 +203,12 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
   const jobs: MatchJob[] = [];
   const base = baselinePlan(content, o.deck ?? 5);
   const seats: MatchJob['seats'] = [botSeat(o.tier), botSeat(o.tier)];
+  // a variant (a probe) is played by every job but the live rows
+  const v = o.variant ? { variant: o.variant } : {};
   if (o.mirror) {
     for (const format of o.mirrorFormats) {
       for (let k = 0; k < o.mirrorMatches; k += 1) {
-        jobs.push({ id: jobs.length, tag: `mirror.${format}`, seed: o.seed + k, format, level: o.level, plans: [base, base], seats, subject: null });
+        jobs.push({ id: jobs.length, tag: `mirror.${format}`, seed: o.seed + k, format, level: o.level, plans: [base, base], seats, subject: null, ...v });
       }
     }
   }
@@ -217,16 +226,16 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
           [`card.${t.card}`, t.plan],
           [`ctrl.${t.card}`, base],
         ] as const) {
-          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [plan, opp], seats: [botSeat(o.tier), oppSeat], subject: 0 });
-          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [opp, plan], seats: [oppSeat, botSeat(o.tier)], subject: 1 });
+          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [plan, opp], seats: [botSeat(o.tier), oppSeat], subject: 0, ...v });
+          jobs.push({ id: jobs.length, tag, seed, format, level: o.level, plans: [opp, plan], seats: [oppSeat, botSeat(o.tier)], subject: 1, ...v });
         }
       }
       continue;
     }
     for (let k = 0; k < o.pairsPerCard; k += 1) {
       const seed = o.seed + k;
-      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0 });
-      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1 });
+      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0, ...v });
+      jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1, ...v });
     }
     // G1's reading: the same row on the live content's rules (same window, seeds and plans)
     if (o.liveRows === true && gameContent.units[t.card] !== undefined) {
@@ -690,6 +699,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
     workers: o.workers,
     ciBound: o.bound,
     contentHash: content.hash,
+    ...(o.variant ? { variant: o.variant } : {}),
   };
   const rep = startReport<BalanceData>('balance', 'Ageborn balance matrix (DESIGN A2.14)', params);
   const jobs = balanceJobs(content, o, tests);
@@ -756,8 +766,10 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
   let baseKill: BalanceData['baseKill'] = [];
   let coverage: BalanceData['powerCoverage'] = [];
   let budgets: PowerBudget[] = [];
+  // the content the drop-side jobs played (a probe's variant), for the scenarios and the damage table
+  const variantContent = o.variant ? contentVariant(content, o.variant) : content;
   if (o.scenarios) {
-    const sc = scenarioChecks(content);
+    const sc = scenarioChecks(variantContent);
     checks.push(...sc.checks);
     baseKill = sc.baseKill;
     coverage = sc.coverage;
@@ -766,7 +778,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
 
   // Situational control rows are not the game's baseline: they stay out of the damage and power tables.
   const all = played.filter((r) => !r.tag.startsWith('ctrl.') && !r.tag.startsWith('live.')).map((r) => r.summary);
-  const dpg = damagePerGold(content, all);
+  const dpg = damagePerGold(variantContent, all);
   const pu = powerUse(all);
   if (dpg.length > 0) checks.push(infoCheck('info.damagePerGold', 'Damage per gold per card', `${dpg.length} cards, see table`));
   const avgMatchMs = played.length ? played.reduce((a, r) => a + r.ms, 0) / played.length : 0;

@@ -1,0 +1,37 @@
+/**
+ * The lists `tools/gates/run.sh` plays (tools/gates/lists.ts): read from the tree, so the batches follow CONTENT's
+ * and SIG-AI's changes without editing the script.
+ */
+import { describe, expect, it } from 'vitest';
+import { contentFor } from '../../src/content/drops';
+import { gateList } from '../gates/lists';
+import { baselinePlan } from '../lib/plans';
+import { EXPLOIT_PROXIES, signatureProxies } from '../proxies';
+
+describe('the gate run lists', () => {
+  it('names the drop\'s ages, its G1 rows outside the baseline, its proxies and the live B12 set', () => {
+    expect(gateList(['ages', '1'])).toEqual(['stone', 'bronze', 'medieval']);
+    const base = baselinePlan(contentFor({ signatures: 1 }));
+    for (const age of ['stone', 'bronze', 'medieval'] as const) {
+      const rows = gateList(['g1', age, '1']);
+      const changed = gateList(['changed', age, '1']);
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.every((c) => changed.includes(c) && !(base[age]?.units ?? []).includes(c as never))).toBe(true);
+    }
+    expect(gateList(['g1', 'bronze', '1'])).toContain('legion');
+    expect(gateList(['g5', '1'])).toEqual([...signatureProxies(1)]);
+    expect(gateList(['b12'])).toEqual([...EXPLOIT_PROXIES]);
+  });
+
+  it('gives the probes with their ages, the live reads, the formations per age and a mirror anchor', () => {
+    const probes = gateList(['probes', '1']);
+    expect(probes).toContain('pelt_rager:stone');
+    expect(probes).toContain('shield_bearer:bronze:today');
+    expect(gateList(['liveread', 'live', '1'])).toEqual(['legion_screen']);
+    expect(gateList(['liveread', 'liveRules', '1'])).toEqual(['cover_ball']);
+    expect(gateList(['formed', 'bronze', '1'])).toContain('testudo');
+    expect(gateList(['formed', 'stone', '1'])).not.toContain('testudo');
+    expect(gateList(['anchor', '1'])).toHaveLength(1);
+    expect(() => gateList(['nothing'])).toThrow(/unknown list/);
+  });
+});

@@ -42,6 +42,8 @@ npx tsx tools/sim-cli.ts help
   A drop run's report names its drop and content hash and goes to `reports/sig<n>/` unless `--out`; `exploits`
   adds the drops' proxies (A18.17.14 G5) to its default list. Without the flag every tool plays the live content
   exactly as before. The drop's exploit proxies read card roles from content fields (`tools/signatures/roles.ts`).
+  `tools/gates/run.sh` plays every gate batch of a drop at smoke or release size and rebuilds the gate table; its
+  sizes, run times and the release plan are in `tools/gates/README.md`.
 - **Workers.** Matches run on `worker_threads` (`--workers N`, default cores - 1). Results do not depend on
   the worker count.
 - **Packages.** The tools use the contracts only. Without `src/ai` a scripted stand-in bot plays (the

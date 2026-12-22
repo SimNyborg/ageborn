@@ -52,6 +52,8 @@ export interface FortsOptions {
   matchesFull: number;
   /** Matches per card row and one-age window. */
   cardMatches: number;
+  /** The ages whose one-age windows the card rows play (default: every age with a `w1.<age>` window). */
+  cardAges?: readonly string[];
   tier: number;
   level: number;
   seed: number;
@@ -159,7 +161,8 @@ export function fortJobs(o: FortsOptions, content: CompiledContent): FortJob[] {
     }
   };
   for (const f of o.formats) for (const r of plain) push(r, f, f === 'full' ? o.matchesFull : o.matches);
-  if (cards.length > 0) for (const f of cardFormats(content)) for (const r of cards) push(r, f, o.cardMatches);
+  const windows = cardFormats(content).filter((f) => o.cardAges === undefined || o.cardAges.includes(f.slice('w1.'.length)));
+  if (cards.length > 0) for (const f of windows) for (const r of cards) push(r, f, o.cardMatches);
   return jobs;
 }
 
