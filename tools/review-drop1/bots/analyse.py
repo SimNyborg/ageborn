@@ -405,6 +405,17 @@ for fn in files:
                 add(key, 'tp:before', n_before)
                 add(key, 'tp:after', n_after)
                 same_tick = sum(1 for tr in trains if tr[0] == q and tr[1] in counters)
+                # fresh: no foe unit of this class alive or seen in the 20 s before the queue (nothing visible to answer)
+                fresh = not any(sd == o and cls(cd) == c and st2 <= q and died.get(i2, 10 ** 9) > q - 400 for i2, (sd, cd, st2, sm) in unit.items())
+                if fresh:
+                    add(key, 'tpf:n')
+                    add(key, 'tpf:ticks', hidden)
+                    add(key, 'tpf:hidden', n_hidden)
+                    add(key, 'tpf:before', n_before)
+                    add(key, 'tpf:after', n_after)
+                    add(key, 'tpf:allHidden', sum(1 for tr in trains if q <= tr[0] < vis))
+                    add(key, 'tpf:allBefore', sum(1 for tr in trains if q - hidden <= tr[0] < q))
+                    add(key, 'tpf:allAfter', sum(1 for tr in trains if vis <= tr[0] < vis + hidden))
                 add(key, 'tp:allHidden', sum(1 for tr in trains if q <= tr[0] < vis))
                 add(key, 'tp:allBefore', sum(1 for tr in trains if q - hidden <= tr[0] < q))
                 add(key, 'tp:allAfter', sum(1 for tr in trains if vis <= tr[0] < vis + hidden))
@@ -472,6 +483,10 @@ for k in keys:
         ticks = g(k, 'tp:ticks')
         print(f"  10 telepathy check: {tpn} hidden foe threat trains (queued, not yet visible; mean hidden {ticks/tpn/TPS:.1f} s): counter trains per minute while hidden {g(k,'tp:hidden')/ticks*1200:.2f}, same-length window before the queue {g(k,'tp:before')/ticks*1200:.2f}, after it shows {g(k,'tp:after')/ticks*1200:.2f}; same-tick counter trains {int(g(k,'tp:sameTick'))}")
         ah, ab, aa = g(k, 'tp:allHidden'), g(k, 'tp:allBefore'), g(k, 'tp:allAfter')
+        fn_ = int(g(k, 'tpf:n'))
+        if fn_:
+            fh, fb, fa = g(k, 'tpf:allHidden'), g(k, 'tpf:allBefore'), g(k, 'tpf:allAfter')
+            print(f"      FRESH threats only (no unit of that family seen in the 20 s before): n {fn_}, counter share hidden {pct(int(g(k,'tpf:hidden')), int(fh))}, before {pct(int(g(k,'tpf:before')), int(fb))}, after {pct(int(g(k,'tpf:after')), int(fa))}")
         print(f"      all trains per minute: hidden {ah/ticks*1200:.2f}, before {ab/ticks*1200:.2f}, after {aa/ticks*1200:.2f}; counter share: hidden {pct(int(g(k,'tp:hidden')), int(ah))}, before {pct(int(g(k,'tp:before')), int(ab))}, after {pct(int(g(k,'tp:after')), int(aa))}")
     ts = L[k]['topShare']
     print(f"  11 spam: age segments (>=8 trains) {int(g(k,'segs'))}: top card >50% {pct(int(g(k,'segsSpam50')), int(g(k,'segs')))}, median top share {med(ts)*100:.0f}%")

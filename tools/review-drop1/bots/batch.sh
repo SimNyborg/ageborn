@@ -12,3 +12,7 @@ done
 for f in short w1.bronze; do
   npx tsx tools/review-drop1/bots/run.ts --format $f --tiers 3,7,10 --seeds 40 --pairs kettle:moss,rook:ledger,kettle:rook --legion 1 --out "$O/l.$f.jsonl"
 done
+# War Cry timing (VII+ only) against tier V, which holds and builds formations but does not time pushes to its cry
+for f in short w1.medieval; do
+  npx tsx tools/review-drop1/bots/run.ts --format $f --tiers 5,7 --seeds 40 --pairs tempest:boomsworth,tempest:moss,moss:ledger --out "$O/w.$f.jsonl"
+done

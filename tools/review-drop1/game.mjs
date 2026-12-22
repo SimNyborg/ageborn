@@ -22,7 +22,7 @@ export async function launch({ vw = 844, vh = 390, dpr = 1, sig = 1, port = 5173
     const wp = s.warPath;
     const warPath = { ...wp, legacy: true, stars: { ...wp.stars, 'wp.stone.l01': 1, 'wp.stone.l02': 1 } };
     const flags = { ...s.flags, 'tutorial.warPlanPrompt': true, 'tutorial.firstUpgrade': true };
-    c.setSave({ ...s, collection, warPath, tutorial: { ...s.tutorial, step: 4 }, matchesPlayed: Math.max(30, s.matchesPlayed), trophies: { ...s.trophies, current: 1500, best: 1500 }, flags }, { immediate: true });
+    c.setSave({ ...s, collection, warPath, tutorial: { ...s.tutorial, step: 4 }, matchesPlayed: Math.max(30, s.matchesPlayed), trophies: { ...s.trophies, current: 9000, best: 9000 }, flags }, { immediate: true });
     c.showTitle();
   });
   await p.waitForTimeout(1500);

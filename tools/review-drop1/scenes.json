@@ -1,0 +1,6 @@
+{
+  "x.spoil": { "title": "Review: a Hoplite walks into a Belly Bowman's aim (the shove spoils it)", "format": "w1.bronze", "placements": [[0,0,"belly_bowman",880],[0,1,"hoplite",1080]], "ticks": 260 },
+  "x.legionScorp": { "title": "Review: a Legion under slings and a Scorpion (siege bolts pass the shell)", "format": "w1.bronze", "placements": [[0,0,"legion",700],[0,1,"rhodian_slingers",900],[0,1,"rhodian_slingers",880],[0,1,"scorpion",820]], "ticks": 500 },
+  "x.wallShooters": { "title": "Review: a Hide Shield wall with Pebblers behind, against Pebblers and Bolas (Cover in a plain fight)", "format": "w1.stone", "placements": [[0,0,"hide_shield",900],[0,0,"hide_shield",880],[0,0,"pebbler",840],[0,0,"pebbler",820],[0,1,"pebbler",900],[0,1,"pebbler",880],[0,1,"bolas_thrower",860]], "ticks": 400 },
+  "x.footmanCross": { "title": "Review: Footmen with Crossbowmen behind against Crossbowmen and a Destrier", "format": "w1.medieval", "placements": [[0,0,"footman",900],[0,0,"footman",878],[0,0,"pikeman",856],[0,0,"crossbowman",820],[0,0,"crossbowman",800],[0,1,"crossbowman",880],[0,1,"crossbowman",860],[0,1,"destrier_knight",500]], "ticks": 500 }
+}
