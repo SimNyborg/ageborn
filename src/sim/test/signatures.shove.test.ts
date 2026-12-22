@@ -1,7 +1,8 @@
 /**
  * Shove (DESIGN A18.17.3): every third swing of a shove attack is a shove swing (`attackStarted.shove`); when it
- * lands its primary slides back (20 lu; large targets half, braced and air not at all) and its pending windup is
- * spoiled, a braced or flying target's too (the lead's decision of 2026-12-15); a push empties a charger's run-up.
+ * lands its primary slides back (20 lu; large targets half, braced and air not at all), never out of the shover's
+ * reach (the lead's decision of 2026-12-21), and its pending windup is spoiled, a braced or flying target's too (the
+ * lead's decision of 2026-12-15); a push empties a charger's run-up.
  */
 import { describe, expect, it } from 'vitest';
 import type { SimEvent, UnitDef } from '@/contracts';
@@ -20,25 +21,28 @@ const post = (extra: Partial<UnitDef> = {}) => (u: UnitDef): UnitDef => ({
   ...extra,
 });
 
-const SHOVE = sigFixture({
-  units: {
-    bonker: shover,
-    training_dummy: post(),
-    tuskback: post(),
-    spear_hunter: post({ abilities: [{ kind: 'brace' }] }),
-  },
-});
+const TARGETS = { training_dummy: post(), tuskback: post(), spear_hunter: post({ abilities: [{ kind: 'brace' }] }) };
+/** The Bonker (reach 16 lu) shoves. */
+const SHOVE = sigFixture({ units: { bonker: shover, ...TARGETS } });
+/** A Bonker with a 60 lu reach: room for whole pushes. */
+const LONG = sigFixture({ units: { bonker: (u) => shover({ ...u, attacks: u.attacks.map((a) => ({ ...a, range: 60 })) }), ...TARGETS } });
 
 /** A shoving Bonker against `target` (side 1) in contact, `ticks` long. */
-function bout(target: string, ticks = 140): { ev: SimEvent[]; b: number; t: number } {
-  const sim = arena({ content: SHOVE });
+function bout(target: string, ticks = 140, content = LONG): { ev: SimEvent[]; b: number; t: number; bx: number[] } {
+  const sim = arena({ content });
   const b = devSpawn(sim, 0, 'bonker', { p: 1000 }).id;
   const t = devSpawn(sim, 1, target, { p: 2000 - 1030 }).id;
-  return { ev: stepN(sim, ticks), b, t };
+  const bx: number[] = [];
+  const ev: SimEvent[] = [];
+  for (let i = 0; i < ticks; i += 1) {
+    ev.push(...stepN(sim, 1));
+    bx.push(sim.state.units.find((u) => u.id === b)?.x ?? -1);
+  }
+  return { ev, b, t, bx };
 }
 
 describe('Shove (A18.17.3)', () => {
-  it('every third swing is a shove swing, and its hit knocks a small target back 20 lu', () => {
+  it('every third swing is a shove swing, and with room in its reach its hit knocks a small target back 20 lu', () => {
     const { ev, b, t } = bout('training_dummy');
     const starts = ofKind(ev, 'attackStarted').filter((a) => a.id === b);
     expect(starts.length).toBeGreaterThanOrEqual(6);
@@ -46,6 +50,20 @@ describe('Shove (A18.17.3)', () => {
     const kbs = ofKind(ev, 'knockback').filter((k) => k.id === t);
     expect(kbs.length).toBe(starts.filter((a) => a.shove).length);
     for (const k of kbs) expect(Math.abs(k.toX - k.fromX)).toBe(20000);
+  });
+
+  it('never pushes the target out of its reach: the push stops at the edge, then shoves only stagger', () => {
+    const { ev, b, t, bx } = bout('training_dummy', 140, SHOVE);
+    const kbs = ofKind(ev, 'knockback').filter((k) => k.id === t);
+    expect(kbs.length).toBe(ofKind(ev, 'attackStarted').filter((a) => a.id === b && a.shove).length);
+    expect(kbs.length).toBeGreaterThanOrEqual(2);
+    const first = kbs[0] as SimEvent & { e: 'knockback' };
+    expect(Math.abs(first.toX - first.fromX)).toBeGreaterThan(0);
+    expect(Math.abs(first.toX - first.fromX)).toBeLessThan(16000);
+    // At the edge of the Bonker's 16 lu reach: later shoves only stagger, and the Bonker never walks after the target.
+    for (const k of kbs.slice(1)) expect(k.toX).toBe(k.fromX);
+    expect(new Set(bx).size).toBe(1);
+    expect(ofKind(ev, 'hit').filter((h) => h.sourceId === b).length).toBeGreaterThanOrEqual(6);
   });
 
   it('a large target slides half as far; a braced one not at all, though each shove still staggers it', () => {

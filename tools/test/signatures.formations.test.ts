@@ -13,7 +13,7 @@ import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
-import { activeFormations, breakerScenario, formationJobs, formationsDefaults, formationValue, memberOf, memberTests, offVariant } from '../signatures/formations';
+import { activeFormations, breakerCut, breakerPasses, breakerScenario, exercised, forcedJobs, FORCED_GROUP, formationJobs, formationsDefaults, formationValue, memberOf, memberTests, offVariant, type BreakerResult } from '../signatures/formations';
 import { contentVariant, LINK_FORMATIONS } from '../signatures/variants';
 
 const drop1 = contentFor({ signatures: 1 });
@@ -162,6 +162,50 @@ describe('the paired value', () => {
     expect(v.n).toBe(2);
     expect(v.value).toBeCloseTo(25, 9);
   });
+});
+
+describe('the forced rows', () => {
+  it('play the card in threes on the subject seat against tier V, on and off, on both sides', () => {
+    const tests = memberTests(drop1, 'pack', ['stone']).filter((t) => t.card === 'sabertooth');
+    const jobs = forcedJobs({ ...formationsDefaults('smoke'), pairsPerCard: 2, workers: 0 }, tests);
+    expect(jobs).toHaveLength(2 * 4);
+    for (const j of jobs) {
+      const forced = j.seats[j.subject ?? 0];
+      expect(forced).toEqual({ kind: 'proxy', proxy: 'balanced', group: { card: 'sabertooth', n: FORCED_GROUP } });
+      expect(j.seats[j.subject === 0 ? 1 : 0]).toMatchObject({ kind: 'bot', tier: 5 });
+    }
+    expect(jobs.filter((j) => j.variant === 'links.off.pack')).toHaveLength(4);
+  });
+
+  it('are needed where on and off score identically in every seed', () => {
+    expect(exercised([res(1, 0, true), res(1, 1, false), res(2, 0, true)], [res(1, 0, true), res(1, 1, false), res(2, 0, true)])).toBe(false);
+    expect(exercised([res(1, 0, true), res(1, 1, false)], [res(1, 0, true), res(1, 1, true)])).toBe(true);
+  });
+});
+
+describe('the breaker line', () => {
+  it('passes a breaker that takes the value to 0 or below, or cuts it by 5 or more', () => {
+    const b = (value: number, cut: number): BreakerResult => ({ kind: 'shieldWall', age: 'stone', opponent: 'x', what: 'arcs', onBp: 0, offBp: 0, value, cut });
+    expect(breakerPasses(b(0, 4.7))).toBe(true);
+    expect(breakerPasses(b(-1, 2))).toBe(true);
+    expect(breakerPasses(b(1, 5))).toBe(true);
+    expect(breakerPasses(b(1, 4.3))).toBe(false);
+  });
+
+  it('judges a named breaker of Cover on its own card\'s wall, Cover off (G2)', () => {
+    const off = contentVariant(drop1, 'cover.off.hide_shield');
+    expect(off.units['hide_shield']?.abilities.some((a) => a.kind === 'cover')).toBe(false);
+    expect(off.units['hide_shield']?.formation).toBeUndefined();
+    expect(off.units['footman']?.abilities.some((a) => a.kind === 'cover')).toBe(true);
+    const none = contentVariant(drop1, 'cover.off');
+    expect(Object.values(none.units).some((x) => x.abilities.some((a) => a.kind === 'cover') || x.formation === 'cover')).toBe(false);
+    const cut = breakerCut(drop1, drop1.units['hide_shield']!, drop1.units['atlatl_thrower']!, 2);
+    expect(cut?.off).toBe('cover.off.hide_shield');
+    expect(cut?.neutral.opponent).toBe('pebbler');
+    expect(cut?.neutral.value).toBeGreaterThan(0);
+    expect(cut?.pass).toBe(true);
+    expect(breakerCut(drop1, drop1.units['bonker']!, drop1.units['atlatl_thrower']!, 1)).toBeNull();
+  }, 60_000);
 });
 
 describe('the breaker scenarios', () => {

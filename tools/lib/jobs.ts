@@ -7,7 +7,7 @@ import type { BotController, CompiledContent, FormatId, MatchConfig, Side } from
 import { content as gameContent } from '../../src/content';
 import { LANE_MLU } from '../../src/core';
 import { createSim } from '../../src/sim';
-import { createProxy, type ProxyId } from '../proxies';
+import { createProxy, type ProxyId, type TrainGroup } from '../proxies';
 import { HeadlessMatch } from './driver';
 import { MatchTally, type MatchSummary } from './metrics';
 import { loadBots, type BotFactory } from './modules';
@@ -15,7 +15,8 @@ import { patchedGameContent } from './patch';
 import { sideConfig, type Plan } from './plans';
 import { contentVariant } from '../signatures/variants';
 
-export type SeatSpec = { kind: 'bot'; generalId: string; tier: number } | { kind: 'proxy'; proxy: ProxyId };
+/** A seat: the AI at a tier, or a scripted proxy (`group`: G6's forced rows train that card `n` at a time). */
+export type SeatSpec = { kind: 'bot'; generalId: string; tier: number } | { kind: 'proxy'; proxy: ProxyId; group?: TrainGroup };
 
 export interface MatchJob {
   /** Position in the batch; results come back in this order. */
@@ -55,12 +56,12 @@ export const BALANCED_GENERAL = 'echo';
 
 /** Seat labels: bots are always labeled AI, even in headless tools (A7.1). */
 export function seatLabel(s: SeatSpec): string {
-  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}`;
+  return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}${s.group ? ` (${s.group.card} ×${s.group.n})` : ''}`;
 }
 
 function controller(bots: BotFactory, content: CompiledContent, job: MatchJob, side: Side): BotController {
   const s = job.seats[side];
-  if (s.kind === 'proxy') return createProxy(s.proxy, content, side, job.seed, job.format);
+  if (s.kind === 'proxy') return createProxy(s.proxy, content, side, job.seed, job.format, s.group ?? null);
   return bots.create(content, { generalId: s.generalId, tier: s.tier, side, seed: job.seed, format: job.format });
 }
 

@@ -32,25 +32,36 @@ STEP_S = 0.7
 WORDS = ["countdown_3", "countdown_2", "countdown_1", "countdown_fight"]
 
 
-def f0_track(x: np.ndarray, fmin: float = 60, fmax: float = 400) -> np.ndarray:
-    """Pitch per 30 ms frame (10 ms hop) by normalised autocorrelation; 0 where unvoiced."""
-    n, hop = int(0.03 * A.SR), int(0.01 * A.SR)
+def f0_track(x: np.ndarray, fmin: float = 60, fmax: float = 500, thresh: float = 0.25) -> np.ndarray:
+    """Pitch per 40 ms frame (10 ms hop) by YIN (the cumulative-mean-normalised difference function, first dip under
+    `thresh`), which avoids the octave errors of a plain autocorrelation peak; 0 where unvoiced."""
+    n, hop = int(0.04 * A.SR), int(0.01 * A.SR)
     lo, hi = int(A.SR / fmax), int(A.SR / fmin)
+    w = n - hi
     out = []
     peak = float(np.max(np.abs(x))) + 1e-12
     for s in range(0, len(x) - n, hop):
-        fr = x[s : s + n] * np.hanning(n)
-        if np.sqrt(np.mean(fr**2)) < peak * 0.03:
+        fr = x[s : s + n]
+        if np.sqrt(np.mean(fr[:w] ** 2)) < peak * 0.03:
             out.append(0.0)
             continue
-        ac = np.correlate(fr, fr, mode="full")[n - 1 :]
-        ac = ac / (ac[0] + 1e-12)
-        seg = ac[lo:hi]
-        if len(seg) == 0:
+        base = fr[:w]
+        d = np.array([np.sum((base - fr[t : t + w]) ** 2) for t in range(hi + 1)])
+        cm = np.cumsum(d[1:])
+        dn = np.ones_like(d)
+        dn[1:] = d[1:] * np.arange(1, hi + 1) / np.maximum(cm, 1e-12)
+        cand = np.nonzero(dn[lo:] < thresh)[0]
+        if len(cand) == 0:
             out.append(0.0)
             continue
-        k = int(np.argmax(seg))
-        out.append(A.SR / (lo + k) if seg[k] > 0.45 else 0.0)
+        t = lo + int(cand[0])
+        while t + 1 <= hi and dn[t + 1] < dn[t]:
+            t += 1
+        if 1 <= t < hi:
+            a, b, c = dn[t - 1], dn[t], dn[t + 1]
+            den = a - 2 * b + c
+            t = t + (0.5 * (a - c) / den if den != 0 else 0.0)
+        out.append(A.SR / t)
     return np.array(out)
 
 
@@ -122,9 +133,14 @@ def main(argv: list[str] | None = None) -> int:
             words = split_words(y)
             row["words"] = [round(len(w) / A.SR, 3) for w in words]
             grid = np.zeros(int((STEP_S * 3 + 1.2) * A.SR))
+            step, fade = int(STEP_S * A.SR), int(0.04 * A.SR)
             for k, w in enumerate(words[:4]):
                 A.encode_wav(od / f"{WORDS[k]}.{gen}.wav", w)
-                at = int(k * STEP_S * A.SR)
+                at = k * step
+                if k < 3 and len(w) > step:
+                    # the game cuts a line with a short fade when the next one starts (narrator.ts)
+                    w = w[:step].copy()
+                    w[-fade:] *= np.linspace(1, 0, fade)
                 m = min(len(w), len(grid) - at)
                 grid[at : at + m] += w[:m]
             A.encode_wav(od / f"countdown_grid.{gen}.wav", grid)

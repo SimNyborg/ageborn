@@ -17,6 +17,11 @@
  * (`LIVE_SIGNATURE_DROP`, 0 until drop 1 ships) is the plain run above, unchanged. Regenerate a drop's
  * matrix after each SIM milestone that changes one of its kinds and after each tuning pass, through
  * `S/bin/quiet.sh` while the machine is shared.
+ *
+ * From drop 1 on the duels count a summoner's summons and a carrier's riders with their side from their spawn, and a
+ * duel ends only when a side's cards and what they spawned are all down (`./counterDuel.ts`, the lead's decisions of
+ * 2026-12-21); the live matrix of drop 0 keeps the sim's plain duel it was made with until the switch-on regenerates
+ * it on drop 1.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -24,8 +29,8 @@ import { LIVE_SIGNATURE_DROP, metaTables } from '../src/content';
 import { applySignatures, contentFor } from '../src/content/drops';
 import { buildCounterFile, counterInputHash, parseCounterFile, type DuelFn } from '../src/content/counters/matrix';
 import { raw } from '../src/content/raw';
-import { runDuel } from '../src/sim/duel';
 import { SIM_VERSION } from '../src/sim/replay';
+import { counterDuelFor, SUMMONS_COUNT_FROM_DROP } from './counterDuel';
 
 /** The env the tools share for the signature drop (GATES' `sim-cli --signatures`, PLAN section 6). */
 const SIGNATURES_ENV = 'AGEBORN_SIGNATURES';
@@ -55,8 +60,9 @@ const units = allUnits.filter((u) => !u.hidden);
 const inputHash = counterInputHash(allUnits, tables.raw.economy, tables.raw.battle, SIM_VERSION);
 /** A drop's file names its drop in the hash, so it never passes for the live matrix (or another drop's). */
 const expectedHash = live ? inputHash : `sig${drop}-${inputHash}`;
-/** The sim's duel harness on the compiled content (the sim never reads the counter file itself). */
-const simDuel: DuelFn = (a, b, na, nb) => runDuel(content, a, b, na, nb);
+/** The duel on the compiled content (the sim never reads the counter file): summons and riders count from drop 1. */
+const simDuel: DuelFn = counterDuelFor(content, drop);
+const countSummons = drop >= SUMMONS_COUNT_FROM_DROP;
 
 function readCurrent(): ReturnType<typeof parseCounterFile> | null {
   try {
@@ -125,5 +131,6 @@ if (args.has('--check')) {
   const file = { ...built, inputHash: expectedHash };
   writeFileSync(FILE, serialize(file));
   const pairs = (file.units.length * (file.units.length - 1)) / 2;
-  console.log(`\ncounters: wrote ${path.relative(process.cwd(), FILE)} (drop ${drop}, ${pairs} pairs in ${Date.now() - started} ms)`);
+  const harness = countSummons ? 'summons and riders counted' : 'the plain sim duel';
+  console.log(`\ncounters: wrote ${path.relative(process.cwd(), FILE)} (drop ${drop}, ${harness}, ${pairs} pairs in ${Date.now() - started} ms)`);
 }
