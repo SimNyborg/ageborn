@@ -337,8 +337,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
   });
 
   it('says what a shove does and that the slows help a blocker catch a raider (A18.17.3, A18.17.7)', () => {
-    for (const k of ['card.bonker.sig.desc', 'card.hoplite.sig.desc']) expect(s(k), k).toContain('shoves the target and spoils its swing');
-    expect(s('kw.shove.rule')).toContain('shoves the target');
+    for (const k of ['card.bonker.sig.desc', 'card.hoplite.sig.desc']) expect(s(k), k).toContain('staggers the target and spoils its swing');
+    expect(s('kw.shove.rule')).toContain('staggers the target');
     for (const id of ['bolas_thrower', 'tragic_chorus', 'longbowman']) {
       const slows = a0(id)?.onHit?.some((x) => x.kind === 'slow') || unit(id).abilities.some((x) => x.kind === 'aura' && x.foe === true && x.status.kind === 'slow');
       expect(slows, id).toBe(true);
