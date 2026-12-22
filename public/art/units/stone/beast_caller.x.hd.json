@@ -2,7 +2,7 @@
  "frames": {
   "beast_caller_attack_b_01": {
    "frame": {
-    "x": 663,
+    "x": 665,
     "y": 2,
     "w": 122,
     "h": 198
@@ -26,7 +26,7 @@
   },
   "beast_caller_attack_b_01_team": {
    "frame": {
-    "x": 1046,
+    "x": 1048,
     "y": 189,
     "w": 98,
     "h": 149
@@ -52,7 +52,7 @@
    "frame": {
     "x": 207,
     "y": 2,
-    "w": 132,
+    "w": 134,
     "h": 208
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 142,
     "y": 151,
-    "w": 132,
+    "w": 134,
     "h": 208
    },
    "sourceSize": {
@@ -74,7 +74,7 @@
   },
   "beast_caller_attack_b_02_team": {
    "frame": {
-    "x": 465,
+    "x": 467,
     "y": 187,
     "w": 118,
     "h": 152
@@ -122,7 +122,7 @@
   },
   "beast_caller_attack_b_03_team": {
    "frame": {
-    "x": 921,
+    "x": 923,
     "y": 189,
     "w": 121,
     "h": 147
@@ -146,7 +146,7 @@
   },
   "beast_caller_attack_b_04": {
    "frame": {
-    "x": 343,
+    "x": 345,
     "y": 2,
     "w": 164,
     "h": 166
@@ -170,7 +170,7 @@
   },
   "beast_caller_attack_b_04_team": {
    "frame": {
-    "x": 1129,
+    "x": 1132,
     "y": 2,
     "w": 144,
     "h": 115
@@ -194,7 +194,7 @@
   },
   "beast_caller_attack_b_05": {
    "frame": {
-    "x": 511,
+    "x": 513,
     "y": 2,
     "w": 148,
     "h": 181
@@ -242,9 +242,9 @@
   },
   "beast_caller_attack_c_01": {
    "frame": {
-    "x": 921,
+    "x": 923,
     "y": 2,
-    "w": 102,
+    "w": 103,
     "h": 180
    },
    "rotated": false,
@@ -252,7 +252,7 @@
    "spriteSourceSize": {
     "x": 187,
     "y": 183,
-    "w": 102,
+    "w": 103,
     "h": 180
    },
    "sourceSize": {
@@ -290,7 +290,7 @@
   },
   "beast_caller_attack_c_02": {
    "frame": {
-    "x": 343,
+    "x": 345,
     "y": 172,
     "w": 118,
     "h": 176
@@ -314,7 +314,7 @@
   },
   "beast_caller_attack_c_02_team": {
    "frame": {
-    "x": 1148,
+    "x": 1150,
     "y": 121,
     "w": 116,
     "h": 101
@@ -338,7 +338,7 @@
   },
   "beast_caller_attack_c_03": {
    "frame": {
-    "x": 789,
+    "x": 791,
     "y": 2,
     "w": 128,
     "h": 179
@@ -362,7 +362,7 @@
   },
   "beast_caller_attack_c_03_team": {
    "frame": {
-    "x": 1148,
+    "x": 1150,
     "y": 226,
     "w": 98,
     "h": 103
@@ -386,7 +386,7 @@
   },
   "beast_caller_attack_c_04": {
    "frame": {
-    "x": 789,
+    "x": 791,
     "y": 185,
     "w": 128,
     "h": 165
@@ -410,9 +410,9 @@
   },
   "beast_caller_attack_c_04_team": {
    "frame": {
-    "x": 587,
+    "x": 589,
     "y": 204,
-    "w": 97,
+    "w": 96,
     "h": 93
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 214,
     "y": 259,
-    "w": 97,
+    "w": 96,
     "h": 93
    },
    "sourceSize": {
@@ -434,7 +434,7 @@
   },
   "beast_caller_attack_c_05": {
    "frame": {
-    "x": 1027,
+    "x": 1030,
     "y": 2,
     "w": 98,
     "h": 183
@@ -460,7 +460,7 @@
    "frame": {
     "x": 247,
     "y": 214,
-    "w": 89,
+    "w": 88,
     "h": 103
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 215,
     "y": 250,
-    "w": 89,
+    "w": 88,
     "h": 103
    },
    "sourceSize": {

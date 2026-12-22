@@ -530,6 +530,41 @@ spawn yet, so no battle scenario holds it.
 
 ### 5.1 Stone
 
-In progress: the deck board went to the orchestrator on 2026-12-21 (`S/faces/boards/deck_stone_plan.png`,
-`deck_stone_before.png`); the batch (15 cards and 4 skins) started 2026-12-22 14:25.
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_stone_plan.png` from look-dev
+previews, `deck_stone_before.png` from the shipped sheets). One batch (`S/faces/tools/stone_batch.sh`, 2026-12-22
+14:25-15:18 on 4 cores) rendered, checked and installed the 15 human cards and the four skins (Pumpkin Head,
+Snowball Pebbler, Aurora Elk, Frost Matriarch). Stone keeps its own bodies, complexions, hair and beards and takes no
+build; the faces (sculpts, noses, eyes and lids, brows, mouths) are the kit's.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| bonker | 0.9963 | 3.18 | 18.7 | 0.12 | 1.004 | - | ok |
+| bonker@pumpkin_head | 0.9816 | 4.05 | 20.6 | 0.12 | 0.946 | ok (IoU min 0.918) | ok |
+| pebbler | 0.9932 | 1.66 | 20.5 | 0.0 | 1.001 | - | ok |
+| pebbler@snowball_pebbler | 0.9944 | 1.58 | 18.4 | 0.0 | 1.005 | ok (IoU min 0.938) | ok |
+| spear_hunter | 1.0 | 2.12 | 18.5 | 0.08 | 1.005 | - | ok |
+| drum_shaman | 1.0 | 0.24 | 19.9 | 0.05 | 1.002 | - | ok |
+| hide_shield | 1.001 | 1.18 | 24.0 | 0.05 | 1.005 | - | ok |
+| torch_runner | 1.0 | 2.46 | 18.8 | 0.45 | 1.003 | - | ok |
+| bolas_thrower | 1.0033 | 1.06 | 18.5 | 0.08 | 1.005 | - | ok |
+| atlatl_thrower | 1.0125 | 1.0 | 22.6 | 0.06 | 1.006 | - | ok |
+| boulder_hurler | 0.9924 | 0.62 | 20.8 | 0.1 | 1.004 | - | ok |
+| herbalist | 1.0 | 1.24 | 18.8 | 0.0 | 1.001 | - | ok |
+| pelt_rager | 1.0008 | 1.54 | 18.2 | 0.1 | 1.003 | - | ok |
+| beast_caller | 1.0 | 1.8 | 18.8 | 0.0 | 1.003 | - | ok |
+| rockfall_shaman | 1.0015 | 3.86 | 24.9 | 0.05 | 1.007 | - | ok |
+| elk_chieftain | 1.0018 | 0.42 | 18.1 | 0.33 | 1.002 | - | ok |
+| elk_chieftain@aurora_elk | 0.9943 | 0.41 | 18.2 | 0.33 | 0.99 | ok (IoU min 0.963) | ok |
+| mammoth_matriarch | 1.0 | 0.62 | 19.7 | 0.26 | 1.0 | - | ok |
+| mammoth_matriarch@frost_matriarch | 1.0 | 0.53 | 19.7 | 0.26 | 1.0 | ok (IoU min 1.0) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/stone_parity.txt`): every sheet and skin OK (clips, frames,
+  timing, impact and hold steps, aim data, anchors, feet, scale, fx); damage spots the same, torso box drift 0.00 lu,
+  head point drift max 3.2 lu (deaths and swings; the pin holds it at rest).
+- `check_timing.mjs 2ae287d`: timing unchanged (168 units, 812 sheets, 820 aimed clips); `gen_unit_manifest.mjs
+  --check`: up to date; `unitSheetPixels.gen.ts` regenerated. Typecheck 0, lint 0, tests/integrity and
+  src/visuals/test: 65 files, 4026 passed, 1 skipped.
+- Evidence: `S/faces/boards/deck_stone_after.png`, `stone_board.png`, `stone_zoom.png`, `stone_portraits_*.png`;
+  battles (`faces-stone.json`, seeds 51-53) and the Army screen before and after in `frames_ec/faces_sto_*` and
+  `cards_ec/cards_stone_*`, paired in `evidence/`.
 

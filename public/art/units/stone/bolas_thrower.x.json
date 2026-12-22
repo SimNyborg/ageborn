@@ -4,7 +4,7 @@
    "frame": {
     "x": 52,
     "y": 2,
-    "w": 49,
+    "w": 50,
     "h": 85
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 85,
     "y": 90,
-    "w": 49,
+    "w": 50,
     "h": 85
    },
    "sourceSize": {
@@ -50,7 +50,7 @@
   },
   "bolas_thrower_attack_b_03": {
    "frame": {
-    "x": 77,
+    "x": 78,
     "y": 91,
     "w": 63,
     "h": 79
@@ -74,7 +74,7 @@
   },
   "bolas_thrower_attack_b_03_team": {
    "frame": {
-    "x": 192,
+    "x": 193,
     "y": 80,
     "w": 57,
     "h": 70
@@ -148,15 +148,15 @@
    "frame": {
     "x": 2,
     "y": 95,
-    "w": 71,
+    "w": 72,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 88,
+    "x": 87,
     "y": 90,
-    "w": 71,
+    "w": 72,
     "h": 88
    },
    "sourceSize": {
@@ -170,7 +170,7 @@
   },
   "bolas_thrower_attack_b_05_team": {
    "frame": {
-    "x": 144,
+    "x": 145,
     "y": 84,
     "w": 44,
     "h": 72
@@ -194,7 +194,7 @@
   },
   "bolas_thrower_attack_b_06": {
    "frame": {
-    "x": 105,
+    "x": 106,
     "y": 2,
     "w": 58,
     "h": 78
@@ -218,7 +218,7 @@
   },
   "bolas_thrower_attack_b_06_team": {
    "frame": {
-    "x": 192,
+    "x": 193,
     "y": 154,
     "w": 56,
     "h": 68
