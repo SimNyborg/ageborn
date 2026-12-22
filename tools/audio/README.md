@@ -260,3 +260,27 @@ time (`sync` in the manifest), and `SfxFileBank` measures where it landed after 
 the clip offsets by the difference. Loops are safe anyway (the 0.3 s wrap-around margin). Where no
 file can be fetched or decoded, the service warns once in the console and keeps playing the
 synthesized ZzFX effects and sequenced music, so the game is never silent.
+
+## ElevenLabs takes (queue items 53 and 54)
+
+Music, effects and voices generated with ElevenLabs (the owner's plan; the money rule and the ledger are in
+`docs/art-round/reports/audio.md`) go through `tools/audio/eleven/`, which needs only numpy and ffmpeg (no scipy or
+soundfile; the Blender venv's Python works). Large takes stay in the scratch folder; only the encoded game files are
+committed.
+
+| File | Does |
+|---|---|
+| `eleven/fetch.py` | Downloads finished generations (signed URLs on elevenlabsusercontent.com, from a saved run status or compact lines) into `<takes>/<kind>/<name>/<generation>.mp3`, with an index (prompt, model, credits, SHA-256) |
+| `eleven/audio_np.py` | BS.1770 loudness (checked against ffmpeg's `ebur128`), true peak, bands, presence peak, phone-speaker gap, a look-ahead limiter, 24-bit WAV |
+| `eleven/measure.py` | The numerical listening test for takes |
+| `eleven/test_batch.json` | Which takes each id keeps (or which takes are layered into a variant) and how they are mastered |
+| `eleven/master_sfx.py` | Effects: mono, high pass, trim, harshness dip, phone check, loudest 200 ms window at the id's in-house target under its peak ceiling |
+| `eleven/music_loop.py` | A take's tempo, key and loudness shape, and the loop windows on whole bars where jumping back continues the music |
+| `eleven/master_music.py` | Cuts the loop (an equal-power cross-fade into the loop start, the margin after it), masters to about -21 LUFS under -1.5 dBTP, measures the seam |
+| `eleven/master_voice.py` | Announcer lines: delivery numbers (pitch, range), trim, level; the countdown cut into its words and laid on the 700 ms grid |
+| `eleven/install.py` | Encodes as `build.py` does into `public/audio/eleven/` and writes `src/audio/eleven.gen.ts`, which plays behind the dev switch `?dev=1&sound=eleven` (`src/audio/soundSet.ts`) |
+| `eleven/listen.py`, `listen_page.html` | The owner's before/after listening page (Danish), one self-contained HTML file |
+
+Prompts follow the AI-tells catalogue (`docs/research/ai-tells.md`, AUD-1 to AUD-8): named instruments, era, tempo,
+key and form for music; one concrete sound per effect prompt; designed voices only. Generated takes vary a lot (some
+effect takes are near-silent or all sub-bass), so every take is measured and only the good ones are kept.

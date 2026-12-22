@@ -5,7 +5,7 @@
  * content (no signature fields yet) every predicate is false and the proxies fall back to the baseline plan.
  */
 import type { AgeId, CardId, CompiledContent, FormationRole, SignatureFamily, UnitDef } from '../../src/contracts';
-import { unitsOfAge } from '../lib/plans';
+import { agesOf, unitsOfAge } from '../lib/plans';
 
 /** Raider (A18.17.3): runs past enemy ranked troops and supports; only melee, forts and the base stop it. */
 export const isRaider = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'raider');
@@ -64,6 +64,25 @@ export const isMelee = (u: UnitDef): boolean => (u.attacks[0]?.range ?? 0) < 100
 /** An air unit. */
 export const isAir = (u: UnitDef): boolean => u.tags.includes('air');
 
+/** A shooter: a fighting troop whose first attack reaches 100 lu or more (supports left out). */
+export const isShooter = (u: UnitDef): boolean => u.attacks.length > 0 && !isMelee(u) && !isSupport(u);
+
+/** Slows on hit, or a foe aura that slows (the Dread aura): a slowed charger loses its run-up (A18.17.3). */
+export const isSlow = (u: UnitDef): boolean =>
+  u.attacks.some((a) => (a.onHit ?? []).some((s) => s.kind === 'slow')) || u.abilities.some((a) => a.kind === 'aura' && a.foe === true && a.status.kind === 'slow');
+
+/** Chaff: a squad card (two or more bodies a charge spends its first hit on). */
+export const isChaff = (u: UnitDef): boolean => (u.squad?.count ?? 1) >= 2;
+
+/** A call-in: a strike called down on enemies (never covered, A18.17.4). */
+export const isCallIn = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'callStrike');
+
+/**
+ * A breaker of Cover, the Shield Wall and the testudo (A18.17.14's G2 readings): arcs and lobs, Shatter, call-ins and
+ * siege bolts, the hits a shield or a shell does not stop.
+ */
+export const isCoverBreaker = (u: UnitDef): boolean => isArc(u) || isShatter(u) || isCallIn(u) || isSiegeRange(u);
+
 /** A War Cry (A18.17.3): the periodic shield aura, with or without timed boons. */
 export const hasWarCry = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'periodicShieldAura');
 
@@ -84,6 +103,11 @@ export const familyOf = (u: UnitDef): SignatureFamily | null => u.signature?.fam
 export function unitsWith(content: CompiledContent, age: AgeId, has: (u: UnitDef) => boolean): UnitDef[] {
   const us = unitsOfAge(content, age).filter(has);
   return [...us.filter((u) => u.rarity !== 'legendary'), ...us.filter((u) => u.rarity === 'legendary')];
+}
+
+/** The ages a drop's content gives signatures, in age order. */
+export function signatureAges(content: CompiledContent): AgeId[] {
+  return agesOf(content).filter((age) => unitsOfAge(content, age).some((u) => u.signature !== undefined));
 }
 
 /** Whether the content carries any signature fields (a drop's content; the live content has none yet). */

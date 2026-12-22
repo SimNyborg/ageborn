@@ -4,7 +4,10 @@
  *
  * - **G2 named counter:** every named counter (`signature.counters`) of every card of the drop's ages scores ≥ 60
  *   against the card in the matrix, or passes the scripted scenario of the card's family where a duel cannot show
- *   it. Hidden cards have no matrix row (the War Hound): reported, not judged (CONTENT's note).
+ *   it. Hidden cards have no matrix row (the War Hound): reported, not judged (CONTENT's note). The lead's readings
+ *   (A18.17.14, 2026-12-21): a raider's counters are judged by the raider scenario only (a duel has no base to
+ *   raid), and a breaker of Cover, the Shield Wall or the testudo (arcs, lobs, Shatter, call-ins, siege bolts) that
+ *   the matrix does not pass passes by G6's cut (`formations.ts` `breakerCut`), its equal-gold share reported.
  * - **G3 two answers:** every card has at least two same-age answers scoring ≥ 55 against it, at least one costing
  *   no more than it (turrets and powers answer through scenarios and are not in the matrix: not counted here).
  * - **G4 distinctness:** no pair of same-age fighting cards (supports, summoners and air left out) whose duel
@@ -17,8 +20,9 @@
  * The drop's ages are the ages whose cards carry signatures.
  */
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
-import { agesOf, unitsOfAge } from '../lib/plans';
-import { familyOf, isAir, isSupport, summonOf } from './roles';
+import { unitsOfAge } from '../lib/plans';
+import { breakerCut, type BreakerCut } from './formations';
+import { familyOf, hasCover, isAir, isCoverBreaker, isRaider, isSupport, isTestudo, signatureAges, summonOf } from './roles';
 import { runScenario, scenarioKind, type ScenarioResult } from './scenarios';
 
 /** G2: a named counter scores at least this against its card (bp). */
@@ -35,10 +39,7 @@ export const REPEATABLE_FAMILIES: readonly string[] = ['flying'];
 
 export type Verdict = 'pass' | 'fail' | 'skipped';
 
-/** The ages a drop's content gives signatures, in age order. */
-export function signatureAges(content: CompiledContent): AgeId[] {
-  return agesOf(content).filter((age) => unitsOfAge(content, age).some((u) => u.signature !== undefined));
-}
+export { signatureAges };
 
 /** M[a][b] in bp (a's score against b) from the compiled matrix, or null when the pair is not in it. */
 export function matrixBp(content: CompiledContent, a: CardId, b: CardId): number | null {
@@ -55,6 +56,8 @@ export interface G2Row {
   matrixBp: number | null;
   /** The scenario played when the matrix does not show it (null: none played or none exists). */
   scenario: ScenarioResult | null;
+  /** A breaker of Cover or the testudo: G6's cut on the threat's scenario (null otherwise). */
+  breaker?: BreakerCut | null;
   verdict: Verdict;
   note: string;
 }
@@ -78,8 +81,32 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
           row.note = 'hidden card: no matrix row (its summoner is judged)';
         } else if (!c) {
           row.note = `unknown counter "${counter}"`;
+        } else if (isRaider(u)) {
+          // A raider's counters are judged by the raider scenario only: a duel has no base to raid (A18.17.14).
+          if (!o.scenarios) row.note = 'raider: judged by the raider scenario only (not played: --no-scenarios)';
+          else {
+            const sc = runScenario(content, 'raider', u.id, counter, o.seeds);
+            row.scenario = sc;
+            row.verdict = sc.pass === null ? 'skipped' : sc.pass ? 'pass' : 'fail';
+            row.note = `raider scenario (the matrix does not judge raiders): ${sc.shown} (${sc.target}); ${sc.note}`;
+          }
         } else if (m !== null && m >= G2_MIN_BP) {
           row.verdict = 'pass';
+        } else if ((hasCover(u) || isTestudo(u)) && isCoverBreaker(c)) {
+          // A breaker of Cover, the Shield Wall or the testudo passes by G6's cut; its equal-gold share is reported.
+          if (!o.scenarios) row.note = 'breaker: judged by G6\'s cut (not played: --no-scenarios)';
+          else {
+            const cut = breakerCut(content, u, c, o.seeds);
+            const kind = scenarioKind(u, c);
+            const sc = kind ? runScenario(content, kind, u.id, counter, o.seeds) : null;
+            row.breaker = cut;
+            row.scenario = sc;
+            row.verdict = cut === null ? 'fail' : cut.pass ? 'pass' : 'fail';
+            const f = (v: number): string => v.toFixed(1);
+            row.note = cut
+              ? `breaker (G6's cut, ${cut.off}): value ${f(cut.breaker.value)} against it, ${f(cut.neutral.value)} against ${cut.neutral.opponent} (cut ${f(cut.breaker.cut ?? Number.NaN)}; passes at ≤ 0 or a cut ≥ 5)${sc ? `; at equal gold (scenario ${sc.kind}): ${sc.shown}` : ''}`
+              : 'breaker: no scenario for this protection';
+          }
         } else {
           const kind = scenarioKind(u, c);
           if (kind === null) {

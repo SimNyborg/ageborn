@@ -109,6 +109,9 @@ your wave's base commit.
   `quiet` or `e2e`, takes `blender-1` or `blender-2`, and always frees it.
 - Run measurements only through `S/bin/quiet.sh <TRACK> <minutes, at most 40> "<what>" <command...>`. That covers
   frame time, throttled load timings, memory, and anything whose numbers a busy CPU would change.
+  Deterministic match batches, balance runs and duels are not measurements: their results do not depend on load,
+  so they run through `heavy.sh` (added 2026-12-21, because back-to-back smoke batches in quiet starved Blender and
+  the real measurements).
 - Run screenshot-only capture batches, which give pictures and no timing numbers, through `S/bin/capture.sh <TRACK>
   <minutes, at most 40> "<what>" <command...>`. It takes one shared `capture` lock, so one batch runs at a time, but it
   neither waits for nor blocks the Blender slots. Added 2026-12-08, because quiet-held capture batches starved the

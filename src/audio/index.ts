@@ -26,4 +26,5 @@ export {
 export { assetUrl, MUSIC_FILES, sfxFiles, SfxFileBank, type Clip, type MusicFile, type SfxFiles, type SheetState } from './files';
 export { SFX_SAMPLE_RATE, SoundBank, renderDef, type RenderedSound, type RenderStats } from './bank';
 export { Mixer, LIMITER, MIX_TRIM, softClip, volumeGain } from './mixer';
+export { currentSoundSet, musicFor, sfxFilesFor, soundSetFromSearch, type SoundSet } from './soundSet';
 export { MusicEngine, MUSIC_LAYERS } from './musicEngine';

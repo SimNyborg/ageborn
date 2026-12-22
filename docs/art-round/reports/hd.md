@@ -13,6 +13,8 @@
 - **Released (job 2, 2026-12-15; section 6):** `WORLD_HD_LIVE = true` (`src/visuals/worldHd.ts`) since REVIEW passed
   the tier (job 6 item 3: 0 S1, 0 S2, four nits). Set back to false, the tier is off everywhere and
   `?dev=1&worldhd=1` still turns it on for a page. REVIEW's nits 1, 2 and 4 are fixed; nit 3 is left (section 6).
+  main-ipy06f ec1f521 holds the release with nit 4's first cut (every HD sheet lingered 6 s); 45e506d narrows it to
+  a base in its opening age (2026-12-21, section 6). REVIEW job 7 checks the release (its item 3).
 - **After a world install** (WORLD-D and later): regenerate `src/visuals/worldHdSheets.gen.ts`
   (`UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`); `worldHd.test.ts` fails when an installed 1x
   sheet and its HD sheet (`meta.hdOf`) or the size table disagree.
@@ -225,7 +227,8 @@ ec1f521 with the narrowed linger where stated.
   stage lives. **No other test assumed the tier off by default:** the suites of `src/visuals`, `src/render`, `src/app`
   and `tests/integrity` pass (77924a3: 141 files, 5185 tests, 1 skipped: the Danish strings check; ec1f521 with the
   narrowed linger: 141 files, 5186 tests, 1 skipped), and no e2e spec refers to the world HD sheets. Typecheck and
-  eslint (`src/visuals`) are green on both, the production build on 77924a3 (all through `heavy.sh`).
+  eslint (`src/visuals`) are green on both, and so is the production build of each (77924a3, 45e506d; all through
+  `heavy.sh`).
 - **Nit 1, Rail Depot's signal lamp (orange at 1x, coral in HD): fixed, the HD sheet's palette only.**
   `rail_depot.hd.png` is an 8-bit palette PNG; its entry 243 is used by the lamp's 55 pixels in
   `rail_depot_signal_00` and nothing else, and now holds the 1x lamp's (230,151,108) instead of (253,139,121). The 1x
@@ -250,6 +253,19 @@ ec1f521 with the narrowed linger where stated.
   with 4 sheets held (the count leaves lingering sheets out, the bytes do not), against 22-35 MB at job 1 and in
   REVIEW's run, and peaked at 469 MB against 459-461 MB; the G7 war (453 MB) and the Customize war (461 MB) were as
   before. Now only the opening age's base lingers, at a battle's end.
+- **Memory with Graphics High forced, the narrowed linger** (Track HD's spec variant `S/hd/e2e/memory.hd.spec.ts`, the
+  tier on by its released default with no query; Chromium, DPR 2; build of 45e506d; `quiet.sh` and the `e2e` lock;
+  log `S/hd/logs/memhd2-after-h1-off-1203.log`): **4 of 4 green.**
+
+  | War | 45e506d (narrowed) | 77924a3 (first cut) | REVIEW (fa94bbf) | Job 1 (19a56fd) | World HD at the peak, 45e506d |
+  |---|---|---|---|---|---|
+  | G7 mirror war (your side skinned) | 452 MB | 453 MB | 450 MB | 455 MB | 3 sheets, 22 MB |
+  | Test profile, Standard War | 459 MB | 469 MB | 459 MB | 461 MB | 3 sheets, 22 MB (41 MB with the first cut) |
+  | Customize, then a Standard War | 461 MB | 461 MB | 461 MB | 460 MB | 1 sheet, 3 MB |
+  | Onboarding's two battles, then the upgrade stage | passed | passed | passed | passed | |
+
+  The test profile's war is back where REVIEW measured it (459 MB, 22 MB of world HD at the peak); the highest peak is
+  461 MB, 139 MB under the 600 MB budget.
 - **Nit 3 left as it is:** a battle built while Home's showcase stage still lives keeps 1x bases and turrets; only the
   dev Quick Battle from Home does that. A fix would close Home's stage before that battle is built, or move the stage
   check from a view's creation to its frames. Both touch the provider and the opening order, near RUNTIME's work, and
