@@ -957,3 +957,14 @@ the crown knot, inside the 2% rule: the orchestrator's 1.027 x exception was not
   before), head point drift max 3.5 lu. Timing unchanged; the manifest up to date; the heavy checks on the commit's
   export.
 - Evidence: `S/faces/boards/deck_medieval_j8after.png` against `deck_medieval_j8before.png`.
+
+**Industrial** (22:50-22:54): the Iron Mantlet (fair), passing on the first pass.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| iron_mantlet | 1.0136 | 1.08 | 36.9 | 0.07 | 1.01 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/j8_industrial_parity.txt`): its death puff and KO stars 1.6%
+  larger, as in 5.4 (the stocky build's width); torso box drift max 0.9 lu, head point drift max 0.8 lu. Timing
+  unchanged; the manifest up to date; the heavy checks on the commit's export.
+- Evidence: `S/faces/boards/deck_industrial_j8after.png` against `deck_industrial_j8before.png`.
