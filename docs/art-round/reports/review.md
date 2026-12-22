@@ -3405,9 +3405,12 @@ the rule, not two matches: the bot's longest run of one card trained in a row (p
 | Short War, Echo V/VII/X (60 matches each) | unchanged (5.9-6.7, at most 16) | 7.4 (21) -> 40.0 (77) | 11.5 (33) -> 43.4 (75) | 7.0 (18) -> 36.6 (72) |
 | Medieval window, 4 Generals x V/VII/X (240 each) | unchanged (5.7-6.0, at most 19) | 6.5 (17) -> 25.4 (62) | 6.6 (24) -> 22.1 (65) | 4.8 (14) -> 13.9 (52) |
 
-Rendered at phone size in the app's replay viewer (`S/review/j8/frames/ballwatch/`, board
-`S/review/j8/boards/ballwatch_m2.png`), m2 shows it on the lane: at the read the bot fields War Chariots and Hoplites;
-40 s later its first Footmen; 90 s later a pack of eight to ten identical orange Footmen pushes into the held line. That is the
+Rendered at phone size in the app's replay viewer (`S/review/j8/frames/ballwatch/`, boards
+`S/review/j8/boards/ballwatch_m{2,3,4}.png`), it shows on the lane. m2: at the read the bot fields War Chariots and
+Hoplites; 40 s later its first Footmen; 90 s later a pack of eight to ten identical orange Footmen pushes into the held
+line. m4: Destrier Knights before the read; from 20 s after it a column of Footmen, by 60 s a pack of eight. m3 (the
+long-range answer) looks like the live bot: a Steam Tractor and Riveters. The replay viewer's own check passed at the
+end of m4 ("Same result as the match"). That is the
 instant switch the brief rules out, and in the online preview a bot that floods one card reads as a bot. The read
 itself is fair: it needs the enemy's line held 20 s with Shield Wall troops a quarter of it, all of which is on the
 lane, so nothing is telepathic.
