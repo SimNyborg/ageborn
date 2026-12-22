@@ -6,7 +6,7 @@
  * is cached per look and still safe to show many times on one page.
  */
 import type { AvatarSlot, BaseEmoteId } from '@/contracts';
-import { mix, ramp, shade, type Material, type Ramp } from './color';
+import { mix, ramp, shade, troopRamp, type Material, type Ramp } from './color';
 import { EMOTE_EXTRAS, EMOTE_FACES, EMOTE_PARTS, EMOTE_VIEWBOX } from './emotes';
 import { movePath } from './path';
 import { TINTS } from './palette';
@@ -93,7 +93,7 @@ function toneHex(t: Tone, look: ResolvedLook): string {
 }
 
 function rampOf(s: Shape, ctx: Ctx): Ramp {
-  return ramp(toneHex(s.c, ctx.look), s.m ?? DEFAULT_MAT[s.c] ?? 'matte');
+  return (s.rule === 'troop' ? troopRamp : ramp)(toneHex(s.c, ctx.look), s.m ?? DEFAULT_MAT[s.c] ?? 'matte');
 }
 
 function lineColour(s: Shape, r: Ramp, ctx: Ctx): string {

@@ -12,6 +12,10 @@
  * - **Thumbs up:** a gloved fist with the thumb up, a wink and a grin.
  * - **GG:** a small gold trophy held up, happy eyes and a grin, two sparkles.
  *
+ * The props and effects take the rendered troops' outline and highlight (`rule: 'troop'`: outline v4, a top rim in
+ * the fill's own hue; queue item 55, T-R4), so an emote's glove or trophy reads as one family with the battle's
+ * units; the faces keep the avatar sheet's rule until FACES renders them from its head kit.
+ *
  * Parts live in the avatar's 120-unit box (head centre 60, 52). The renderer puts them in four groups
  * the motion sheet animates (`emote.css`): `emo-head` (the whole figure, with `emo-front`: tears and
  * flush on the face), `emo-fx` (joy tears, drops, steam, sparkles) and `emo-prop` (the hand or the
@@ -165,7 +169,13 @@ export interface EmoteExtras {
   prop?: Shape[];
 }
 
-export const EMOTE_EXTRAS: Readonly<Record<BaseEmoteId, EmoteExtras>> = {
+/** The troops' rule on every prop and effect shape. */
+function troop(e: EmoteExtras): EmoteExtras {
+  const t = (xs: Shape[] | undefined): Shape[] | undefined => xs?.map((x) => ({ ...x, rule: 'troop' as const }));
+  return { ...(e.front ? { front: t(e.front) } : {}), ...(e.fx ? { fx: t(e.fx) } : {}), ...(e.prop ? { prop: t(e.prop) } : {}) };
+}
+
+const EXTRAS: Readonly<Record<BaseEmoteId, EmoteExtras>> = {
   laugh: {
     fx: [S(place(drop(0, 0, 2.6), -58, 34.4, 49), TEAR, { m: 'gloss', hl: 0.9, ln: 1.6, fx: 'emo-joy emo-joy--l' }), S(place(drop(0, 0, 2.6), 58, 85.6, 49), TEAR, { m: 'gloss', hl: 0.9, ln: 1.6, fx: 'emo-joy emo-joy--r' })],
   },
@@ -196,6 +206,15 @@ export const EMOTE_EXTRAS: Readonly<Record<BaseEmoteId, EmoteExtras>> = {
     prop: trophy(),
     fx: [S(sparkle(83, 22, 4.4), '#ffe58a', { ln: 1.4, fx: 'emo-spark emo-spark--a' }), S(sparkle(112, 30, 3.2), '#ffe58a', { ln: 1.2, fx: 'emo-spark emo-spark--b' })],
   },
+};
+
+export const EMOTE_EXTRAS: Readonly<Record<BaseEmoteId, EmoteExtras>> = {
+  laugh: troop(EXTRAS.laugh),
+  salute: troop(EXTRAS.salute),
+  cry: troop(EXTRAS.cry),
+  angry: troop(EXTRAS.angry),
+  thumbsUp: troop(EXTRAS.thumbsUp),
+  gg: troop(EXTRAS.gg),
 };
 
 /** The emote's view of the 120-unit box: the head with room for the hand or the trophy beside it. */
