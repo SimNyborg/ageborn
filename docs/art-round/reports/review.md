@@ -3197,8 +3197,9 @@ Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2
 Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both
 sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
 
-Progress (kept current until the verdicts): item 4's static checks done; items 1-3 wait for their captures (the
-capture lock is queued: WORLD-D, then FACES, then mine); item 5's match runs are being set up.
+Progress (kept current until the verdicts): item 2's verdict done (20:43 UTC; my battle captures still to add);
+item 4's static checks done; items 1, 3 and 4 wait for their captures (running since 20:40); item 5's match runs are
+running (`S/review/j8/item5/`, `bin/chainC8.sh`).
 
 ### 4. The live game under rounds 4-6 (the static checks)
 
@@ -3211,10 +3212,69 @@ capture lock is queued: WORLD-D, then FACES, then mine); item 5's match runs are
   `SIGNATURE_DROP_IDS`, `previewLoaders` or `drop1` in any JS file (`testudo` in 7 files, code and i18n strings, as in
   job 7). The content chunk `content-aNP6fvfI.js` is 764,628 B, the same name and size as on live 35372c9.
 
-### 2. FACES' roll-out (the data checks)
+### 2. FACES' roll-out: the Medieval re-check, Stone, Bronze, Gunpowder
+
+What I judged: FACES' plan tables (`faces.md` 3.1-3.4, generated from the unit scripts, so they are what renders);
+the deck boards at card scale x1 and x2 and game scale x1, before, planned and after (`S/faces/boards/deck_<age>_*.png`;
+my before/after stacks `S/review/j8/boards/deck_<age>_pair.png`); the x4 zoom and portrait boards; FACES' battle and
+Army-screen pairs (`S/faces/evidence/`); my own parity check of every sheet JSON. My battle captures of the four ages
+(`u_stonefaces`, `u_gunpowder`, `u_bronze`, `n_bronze`, `u_medieval_desktop`) are queued and will be added.
 
 - **Parity**, 35372c9 against 85e8ae7, every sheet JSON of the four ages (`S/review/j8/metrics/faces_parity.txt`):
   `animations` are identical on all of them (Stone 112, Bronze 96, Medieval 104, Gunpowder 100 sheets). `meta.ageborn`
   differs only in `widthLu` and the two death-puff scales that follow it: Bronze 8 sheets (Cretan Archer 48.0 -> 46.7,
   Discus Thrower 40.7 -> 41.9), Medieval 8 (Flailman, Kennel Master), Gunpowder 28 (seven units, 1-2.5%). PNG bytes:
-  Stone +0.3%, Bronze -0.0%, Medieval -0.5%, Gunpowder -0.0%.
+  Stone +0.3%, Bronze -0.0%, Medieval -0.5%, Gunpowder -0.0%. FACES' timing check, manifest check and HD pixel
+  budget (at most 1.017 x shipped, the Fireworks Grenadier) agree.
+
+**The Medieval re-check (job 7's asks).**
+- S2-1, lids followed complexion: fixed. The heavy band holds three light and three dark faces, the open band light,
+  warm and dark ones, and the wide-open eyes sit on light, warm and dark faces.
+- Nit 1, the women: the Herald's black braid reads at card and game scale (a dark mass over the near shoulder). The
+  Alchemist's grey knot at the back does not: at card scale it merges with her grey hair and goggles. **Decision: too
+  quiet; take the crown knot** (the 1.027 x pixel exception already allowed), no earrings.
+- Nit 2, the young and hooded faces: done (the Squire Pair flax, the Herald black, the Brigand's dark kerchief).
+
+**New: features other than lids still follow complexion** (`S/review/j8/bin/feat_by_complexion.py` over the plan
+tables; `S/review/j8/metrics/feat_by_complexion.txt`). FACES' check covers lids and wide eyes only. Per feature value
+held by three or more faces of an age (light = porcelain, fair, rosy; dark = tan, olive, brown, deep):
+
+| Age (dark share) | Values on one side | The bruiser face (small eyes, boxer nose, stern brow, grim) |
+|---|---|---|
+| Stone (56%) | youth 4 of 4 light (every child: the Pebbler, the Torch Runner, both Mammoth kids; wide tall eyes 3 of 3 light); lean 3 of 3 dark; hook nose 3 of 3 dark; both elders dark | 1 light, 1 warm, 2 dark |
+| Bronze (53%) | none | 1 light, 2 dark |
+| Medieval (39%) | hook nose 3 of 3 light, almond eyes 3 of 3 light (no harmful trope) | 1 light, 1 warm, 2 dark |
+| Gunpowder (50%) | stern brow 5 of 5 dark; stubble 3 of 3 dark; hook nose 3 of 3 dark; no dark youth | 1 light, 4 dark |
+| Industrial (41%, rendered, not yet judged) | stubble 0 light; stern brow 1 light of 5 | 1 light, 1 warm, 3 dark |
+| Modern (45%, rendering) | stern brow 0 light of 4 | 1 light, 1 warm, 3 dark |
+
+Every age has exactly one light bruiser; over the six human ages the bruiser face is 6 light, 4 warm, 16 dark against
+an overall dark share of 47%. At card scale on the Army screen the types barely show (the skin does); in the card
+detail, the x2 deck board and the x4 heads they do. Stone puts every child on a light face and every hooked nose,
+lean hunter and elder shaman on a dark one; Gunpowder puts the stubbled, stern-browed bruiser on dark faces and the
+lean, refined officers (the Fusilier, the Hussar, the Mesmerist) on light ones. That is the pattern the brief rules
+out, and the live game (one face for all) does not have it.
+
+**Asks, item 2.**
+- **S2-1 (FACES, before Stone and Gunpowder ship): extend the plan check from lids to every feature, and re-deal.**
+  Every feature value held by three or more faces of an age (type, nose, eyes, brow, mouth, facial hair) must hold a
+  light and a dark face, and its dark share must stay within 25 points of the age's. Complexion is per-card data, so
+  the fix is a re-deal and a re-render of the cards that move: in Stone, for example, one Mammoth kid and the Torch
+  Runner darker and one shaman and the Atlatl Thrower or the Beast Caller light; in Gunpowder two of the Corsair,
+  Coehorn Crew, Cuirassier and Bronze Cannon light, a youth dark, and the stubble on a light face too. Industrial and
+  Modern need the same re-deal before I judge them. Medieval's light-only hooks and almond eyes can move in the same
+  pass (a nit; no harmful trope).
+- Nit 1, Gunpowder: 14 of 20 faces have half or heavy lids; at card scale the Fusilier, Voltigeurs, Blunderbuss,
+  Bagpiper, Wall Gunner and Mesmerist read as the same half-shut slit. Open a few of the lean and round eyes.
+- Nit 2, the zoom boards: for riders (the four Gunpowder horsemen, the Elk Chieftain, the Matriarch's kids) the crop
+  frames the mount's head or the rider's back, so their faces are judged only in battle. Frame the riders' heads.
+- Nit 3, the Alchemist: the crown knot (above).
+
+**Verdict, item 2, per age:**
+- **Medieval (the pilot with its fixes): can ship.** The crown knot can follow.
+- **Bronze: can ship.**
+- **Stone: not as rendered.** It ships once S2-1's re-deal is rendered and I have re-checked the table and the deck
+  board; with this release if that lands in time, otherwise with the next.
+- **Gunpowder: the same as Stone.**
+
+Counts: 4 ages, 69 human faces and 11 skins judged; asks 0 S1, 1 S2, 3 nits.
