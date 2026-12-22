@@ -5,6 +5,27 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~12:48 UTC: **preview with SIG-CONTENT's job 4** (`sig-content` da3b5a5 on this tree: job 3 plus the
+  matrix 62bae6a with riders counted with their carrier; scratch copy `S/sig-ai/snap-j4`, log `S/sig-ai/verify_j4.log`;
+  run through `S/bin/heavy.sh SIGAI`, as the coordinator now asks for deterministic match batches). Every check passes
+  with no AI change, the same as job 3 except where a rider card plays: drop-1 fuzz 200: 25,475 commands, 0 rejected,
+  0 over the cap; tier ordering 100-0 and 94-6; `value.legion` 56.5% with draws half; GATES' smoke rows `raider_rush`
+  5.0% / 0.0%, `mono_momentum` 0.0% / 0.0%, `mono_legion` 2.5% / 2.5%; the live regression keeps every hash.
+- 2026-12-21 ~11:45 UTC: **preview with SIG-CONTENT's job 3** (`sig-content` 11a92e3 on this tree: the lead's shove
+  in reach 1a9a78a and the matrix 9686669, summons counted; scratch copy `S/sig-ai/snap-j3`, log
+  `S/sig-ai/verify_j3.log`). Every check passes with no AI change: the live regression keeps every hash; drop-1 fuzz
+  200: 25,659 commands, 0 rejected, 0 over the cap; the clone test green; tier ordering X beats I 100-0, VII beats III
+  94-6 (n = 100); `value.legion` 56.5% with draws half (50 wins, 13 draws, n = 100); GATES' smoke rows `raider_rush`
+  5.0% / 0.0%, `mono_momentum` 0.0% / 0.0%, `mono_legion` 2.5% / 2.5% (Short / Standard War, n = 40), 0 crashes; the
+  mono-Legion in its own one-age window 52.5% with the signature AI, 57.5% without. Win rates here count draws half,
+  as GATES' tools do (`tools/lib/stats.ts`); the earlier `value.legion` lines give wins and draws apart.
+- 2026-12-21 ~10:50 UTC: **the full re-run on the merged tree** (`main-ipy06f` ec1f521: the regenerated matrix
+  2e10a86, `@/content/drops`, SIM M4 and G9's cheaper formation pass; `sig-ai` fast-forwarded to it, the two test
+  imports came with 1c7be73). Every check passes with no AI change: the live regression keeps every hash; live fuzz
+  60: 0 rejected; drop-1 fuzz 200: 25,343 commands, 0 rejected, 0 over the cap; the clone test green; tier ordering X
+  beats I 99-1, VII beats III 88-12 (n = 100); `value.legion` 52%, 14 draws (n = 100); GATES' smoke rows all pass;
+  235 unit tests, `tsc` and `eslint src/ai` green. Numbers are the preview's to the match, as SIM's G9 change
+  promised (identical results). Next: the same re-run once the matrix is regenerated after the lead's shove change.
 - 2026-12-21 ~10:20 UTC: resumed after the machine's reboot (paused since 2026-12-15 21:35, nothing lost). Added the
   Generals' style check run before the pause (below). Waiting for `main-ipy06f` with SIG-CONTENT's job 2 (the
   regenerated matrix 2e10a86 and `@/content/drops`, 1c7be73, which also moves the `contentFor` import of this track's
@@ -107,12 +128,24 @@ turrets) against the Balanced brain at tier VII on its baseline plan, drop-1 Sho
 | Guard on a breach (best melee by the matrix) + raiders for turrets + Plunder reserve | M2+M3 | 80 | 17.5% | 45.6% | 0 |
 | The same without the guard (the shipped rules) | M2+M3 | 80 | 15% | 35.3% | 0 |
 | Signature AI off | M2+M3 | 80 | 10% | 34.9% | 7 (Plunder `noGold`) |
+| The shipped rules, regenerated matrix (2026-12-21) | ec1f521 | 80 | 0% | 41.6% | 0 |
+| Signature AI off, regenerated matrix (2026-12-21) | ec1f521 | 80 | 0% | 38.4% | 32 (Plunder `noGold`) |
+| The shipped rules, shove in reach and job 3's matrix (preview) | + 11a92e3 | 80 | 0% | 37.4% | 0 |
+| Signature AI off, the same (preview) | + 11a92e3 | 80 | 0% | 34.8% | 30 (Plunder `noGold`) |
 
 Every other drop-1 rule toggled alone (form-up hold, pairs and Cover first, raiders for turrets, the Plunder reserve)
 moved nothing beyond noise (16.3-18.8%, n = 80 each). A guard trained into a raid replaces the counter pick the matrix
 makes (a Tuskback or a Spear Hunter) with a lone blocker; raiders near the front are already in the counter sample.
 Raids into armies that cannot stop them (+3,000, III+), tier VII against tier VII with a raider in one tray and an
 all-ranged plan on the other: the raider side wins 78.8% with the bonus, 71.3% without (n = 80).
+
+On the regenerated matrix (ec1f521, 2026-12-21) the bot's counter picks against a raid are shooters, and the raider
+rush wins no match with the signature AI on or off (the base lost 41.6% against 38.4%, inside the noise of n = 80);
+off, the bot loses 32 commands to Plunder's `noGold`, on, none. Raids into all-ranged armies: the raider side wins
+92.5% with the bonus and 92.5% without (n = 80; the bonus adds 9% raider trains, 924 against 845), so this setup sits
+at its ceiling and shows the bonus neither helping nor hurting. The rule stays; it costs nothing on live content.
+With the shove in reach and job 3's matrix (preview, 11a92e3): 95% with the bonus, 93.8% without (929 against 866
+raider trains).
 
 **The Legion, first look (M2+M3 preview, n = 40, w1.bronze, a scripted mono-Legion proxy vs tier VII):** the Legion
 side wins 67.5% with the signature AI, 62.5% without; a shell closed in every match. That window is not a gate row
@@ -136,10 +169,12 @@ d8ba62e; report `reports/sigai/g5-smoke/exploits.md` in the worktree, not commit
 | `mono_momentum` (chargers only) | ≤ 35% | 0.0% [0.0, 8.8] | 2.5% [0.4, 12.9] | 0.0% [0.0, 8.8] | 0.0% [0.0, 8.8] |
 | `mono_legion` (every Bronze train a Legion) | ≤ 35% | 0.0% [0.0, 8.8] | 7.5% [2.6, 19.9] | 5.0% [1.4, 16.5] | 12.5% [5.5, 26.1] |
 
-Matches that crashed: 0 of 240 in each run. "New matrix": the preview of 2026-12-15 20:58 with `sig-content` 2e10a86's
-`counters.sig1.json` (the duels on M1-M3: raiders now score low against the shooters they run past, so the bot's
-counter picks against a raid are shooters). In the same preview, the scripted mono-Legion in the Bronze one-age window
-wins 62.5% with the signature AI and 57.5% without (n = 40 each; it was 67.5% and 62.5% on the old matrix).
+Matches that crashed: 0 of 240 in each run. "New matrix": `sig-content` 2e10a86's `counters.sig1.json` (the duels
+on M1-M3: raiders now score low against the shooters they run past, so the bot's counter picks against a raid are
+shooters), first in the preview of 2026-12-15 20:58 and again, to the same numbers, on the merged tree `main-ipy06f`
+ec1f521 on 2026-12-21 (`reports/sigai/g5-final/exploits.md` in the scratch copy `S/sig-ai/snap-final`). In both, the
+scripted mono-Legion in the Bronze one-age window wins 62.5% with the signature AI and 57.5% without (n = 40 each; it
+was 67.5% and 62.5% on the old matrix).
 
 ## The Generals' styles in play (scratch, 2026-12-15 21:35)
 
@@ -160,7 +195,8 @@ Kettle, Moss and Rook show their styles plainly, and Kettle still raids on the n
 weak against the shooters they run past (a third of his spawns are raiders). Ledger's, Boomsworth's and Tempest's
 families are one card per age in their plans, in two of the three drop-1 ages (Woolly Rhino and War Elephant; Scorpion
 and Mangonel Cart; Aulos Piper and Herald), so their spawn shares stay small whatever the style adds to those cards'
-scores. No command was rejected. Small samples (10 matches each), for the lead's eye, not a gate.
+scores. No command was rejected. Small samples (10 matches each), for the lead's eye, not a gate. The merged tree
+`main-ipy06f` ec1f521 (2026-12-21) reproduced the new-matrix column to the spawn.
 
 ## Choices inside the brief (to fold into DESIGN at the lead's next pass)
 
@@ -177,6 +213,22 @@ scores. No command was rejected. Small samples (10 matches each), for the lead's
 
 ## Checks run
 
+- 2026-12-21 10:32-10:49 UTC, on the merged tree (`main-ipy06f` ec1f521: the regenerated drop-1 matrix 2e10a86,
+  `@/content/drops`, SIM M4 and G9's formation pass), the quiet batch in a scratch copy of it (`S/sig-ai/mk_final.sh
+  final`, `S/sig-ai/verify_final.sh`; log `S/sig-ai/verify_final.log`) and the heavy checks in the worktree
+  (`S/sig-ai/heavy_final.sh` through `S/bin/heavy.sh SIGAI`):
+  - live: `signatures.live.test.ts` keeps every recorded hash (12 fixed matches, fuzz cases 0-5); `fuzz.test.ts` 60
+    matches, 11,739 bot commands, 0 rejected;
+  - drop-1: fuzz 200 matches, 25,343 bot commands, 0 rejected, 0 over the action cap; fuzz 30 (3,279 commands) and
+    the observation-only clone test green; tier ordering (Short War, Balanced brain, mirrored seeds) X vs I 24-0 and
+    VII vs III 23-1 (n = 24), 99-1-0 and 88-12-0 (n = 100; bars 84% and 66.3%);
+  - `value.legion`: the Legion side wins 52 of 100, 14 draws (59% with draws as half), 127 Legion trains, 0 rejected
+    (band 50-62%);
+  - GATES' smoke rows: `raider_rush` 0.0% / 0.0%, `mono_momentum` 0.0% / 0.0%, `mono_legion` 5.0% / 12.5% (Short /
+    Standard War, n = 40 each), 0 crashes of 240;
+  - scratch A/B rows: the Legion, the raider rush, raids into armies, the Generals' styles (sections above);
+  - unit tests 235 of 235 (the same 15 files as below), `tsc` on `tsconfig.json` and `tsconfig.node.json` and
+    `eslint src/ai` clean.
 - 2026-12-15 20:41-20:47 UTC, on the real tree (`main-ipy06f` 98481c4, SIM M2 and M3 in, drop-1 matrix d8ba62e),
   through `S/bin/quiet.sh SIGAI` (`S/sig-ai/verify_real.sh`, `verify_real2.sh`) and `S/bin/heavy.sh SIGAI`:
   - live: `signatures.live.test.ts` keeps every recorded hash (12 fixed matches, fuzz cases 0-5); `fuzz.test.ts` 60

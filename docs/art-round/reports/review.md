@@ -133,6 +133,22 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Lessons: run each capture as its own `capture.sh` call behind a 1 s poll for free locks (`chain8.sh`), since
     others' quiet batches come back to back; and repeat a frame pair's live run before calling a difference real (the
     probe page's ambient phases follow the load order).
+- **Job 7** (brief `docs/art-round/review-7.md`: item 55's look (POLISH), world wave D's gate, the HD release, the small
+  live changes and the live game under the signatures round, then FACES' Medieval pilot when the orchestrator sends it)
+  started 2026-12-21 10:30 UTC by a new REVIEW agent. Branch `review` = `main-ipy06f` ec1f521 (fast-forward). Live
+  reference = `main` b6f4d52: `S/wt-review-before` moved from fa94bbf to b6f4d52 (detached), with the after tree's probe
+  page, so both trees capture with the same page.
+  - Scratch `S/review/j7/`: `bin/` (`build.sh TREE NAME` and `serve.sh start NAME:PORT`/`stop NAME`, job 6's for
+    `j7/dist-*`; `scr7.mjs` every screen of the dev gallery with the text-fit facts of every visible text element,
+    `fitdiff.py` their live/after diff, `scrboard.py` the pairs; `flow7.mjs` the splash, a battle's numbers and evolve
+    banner, the capsule show, the Result over the battle, the rotate screen; `boot7.mjs` and `run-boot.sh` first paint;
+    `violet.py` the colour literals by hue; `gen_scen_d.py` -> `scen-d.json` (wave D) and `gen_scen_j7.py` ->
+    `scen-j7.json` (item 4), both for `run-capd.sh` (rcap6.mjs on the probe page; tags `before`, `after1x` with
+    `worldhd=0`, `afterhd` with `worldhd=1`)), `runs/`, `frames/`, `boards/`, `metrics/`, `logs/`.
+  - The probe page (uncommitted, both trees) takes `worldhd=0` now: the provider's `worldHd: false`, so the after tree,
+    where the HD tier is released, can be captured at 1x beside live.
+  - Builds: `dist-live` (b6f4d52) and `dist-after` (ec1f521), art and audio linked to each tree.
+  - Cleaned at the start: job 6's `hdframes` (319 MB, boarded in `j6/boards/hd`).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -2504,3 +2520,527 @@ unit sheets give way, Android's `deviceMemory`); WebKit itself (Track HD ran Saf
 under frame-time measurement; an evolve's HD assembly frame by frame (the onboarding run shows the next age's base and
 turret asked for at the evolve; the unit tests cover the rest); long wars' drop-back beyond the memory spec's wars (HD
 held 3-4 sheets, 22-27 MB, at their ends).
+
+## Job 7: item 55's look, world wave D's gate, the HD release, the live game under the signatures round, FACES' pilot
+
+Brief: `docs/art-round/review-7.md`. Under review: `main-ipy06f` ec1f521, against live `main` b6f4d52 (released
+2026-12-15). Scratch `S/review/j7/`. This section grows with each item.
+
+### 1. Item 55's look: fonts, palette, splash (Track POLISH, jobs 1 and 2)
+
+The checks without a browser:
+
+- **The builds.** `dist-live` = b6f4d52 (built here). `dist-after` = ec1f521: copied from the orchestrator's verified
+  build of 5fcf9a6 (`S/orch/dist-round2`; `src`, `public` and `index.html` are identical between 5fcf9a6 and ec1f521,
+  and its entry files `index-R_SMTKzT.js` and `index-Dg3YWLLF.css` are the ones CI's check job built from ec1f521), art
+  and audio linked to the review tree, because a second build here would have waited behind four other tracks' quiet
+  batches.
+- **Bytes** (`bin/chunks.py`, `metrics/chunks.txt`): `index.html` 9,044 -> 20,793 B (2,453 -> 5,527 B gzip -9: the
+  splash's inline art and CSS); the initial JS and CSS (64 -> 67 files) +21.5 KB gzip (+1.45 %, most of it the
+  signatures round's code, not POLISH's); the faces the boot code fetches: display 10,248 B, text 400 23,404 B, text 700
+  22,952 B (56.6 KB; the 600 file, 23,464 B, when a semibold text first shows); the splash images 59.9 KB (the troops'
+  atlas 55,442 B at low priority, the road 4,532 B).
+- **Glyph coverage** (fontTools on the shipped WOFF2 files against every character of `src/i18n/*.en.json`, plus
+  æ ø å): complete but for two symbols. "→" (U+2192, `ui.card.levelStep`, "Lv 5 → 6") is not in the display face; its
+  one use is in `.ui-btn__sub`, which POLISH set in the text face, where it is. "⟳" (U+27F3, `hud.power.reload`,
+  "⟳ 40 s" in the power tip) is in neither face, so it draws from a fallback font, as it did before.
+- **Epic's contrast** (WCAG, recomputed): `#B066D9` 4.52 / 3.84 / 3.13 on surfaces 1-3, the text variant `#D08CE0`
+  6.69 / 5.68 / 4.63: POLISH's numbers hold. The Aeon tier's electric indigo `#5D3DFF` (kept, not POLISH's) is 2.81 /
+  2.39 / 1.95, under the 3:1 for edges and icons on every slate surface.
+- **CI on 98481c4** (the e2e failure the brief names; `logs/ci-98481c4-e2e.log`): 23 failures, all Chromium
+  `ui-budget.spec.ts` at 1280 x 720, all one element: Home's profile name (`.wp-profile__name`), 18 px of text in a 16 px
+  box, on every Home and lobby page; WebKit's ui-budget passed; 2 flaky (WebKit: the HUD budget at 844 x 390, and the
+  memory spec's Customize war, which crashed once and passed on retry). CI's check job on ec1f521: typecheck, lint,
+  401 test files (9,191 passed, 2 skipped), the build and the size gate all green.
+
+#### First paint (11:28-11:31 UTC, inside `quiet.sh`, load 1.7-2.9)
+
+`bin/boot7.mjs` (POLISH's method, my own script): `dist-live` against `dist-after` served side by side, phone 844 x 390
+at DPR 2, CPU 4x, alternating; warm caches (an untimed load of each first, a fresh page per load) and cold (a fresh
+context per load: a first visit), 8 rounds each; and a throttled first visit (150 ms RTT, 1.6 Mbit/s), 4 rounds.
+Medians in ms (`runs/boot/`):
+
+| | First paint | First contentful paint | First screen drawn (the splash leaves) | Troops' image in | Faces in |
+|---|---|---|---|---|---|
+| warm, live / after | 158 / 152 | 2,344 / 316 | 2,606 / 2,631 | - / 345 | - / 482 |
+| cold, live / after | 146 / 150 | 2,426 / 352 | 2,585 / 2,621 | - / 390 | - / 430 |
+| throttled, live / after | 248 / 250 | 628 / 322 | 10,604 / 11,146 | - / 6,344 | - / 3,271 |
+
+- **The splash paints at once and holds the first paint:** first paint 158 -> 152 ms warm, 146 -> 150 cold, 248 -> 250
+  throttled, all inside the runs' scatter (72-296 ms). The first contentful paint comes 2.0-2.1 s sooner (POLISH: first
+  paint 168 -> 184, FCP 2,448 -> 380, pooled): the lockup is content from the first frame, where the old splash had
+  none until the title. Live's FCP is two-valued (284-356 ms in 4 of 16 local loads, 2.2-3.1 s in the rest).
+- **The first screen** lands as before on a fast link (+25-36 ms, noise). On the throttled link it lands 0.54 s later
+  (10.6 -> 11.1 s): the faces (56.6 KB) and the troops' atlas (55.4 KB) share the link with the boot code. And the
+  troops come in 6.3 s after the splash first paints, so for those seconds a slow first visit shows the lockup over an
+  empty road with three contact shadows (checked in screenshots below).
+
+#### Every screen, live against ec1f521 (capture 11:43-12:50 UTC)
+
+`bin/scr7.mjs` on both production builds: every one of the dev gallery's 129 screens (`?dev=1#screens/<screen>/mid/<vp>`,
+the real screens with fixture saves) at 844 x 390 and 844 x 340 (DPR 2) and 1280 x 720 (DPR 1), settled (fonts in, no
+finite animation running; the result moments and VS cards loop, so 10-17 are shot mid-loop), a screenshot of the UI
+root and the facts of every visible text element: its face, box, text box, lines, own overflow (sideways or below),
+ellipsis, the part of its text a clipping parent cuts, the HUD's condense. `bin/fitdiff.py` matches the elements of a
+screen by path and text and lists what the after build has that live has not; `bin/widths.py` compares the matched
+strings' widths. Pairs: `S/review/j7/boards/scr/pairs/<vp>/<screen>.png`, contact boards `boards/scr/<vp>_mid_<n>.png`;
+diffs `metrics/fit-<vp>.txt`; flagged regions `boards/crops/`. 0 page errors, 0 failed screens.
+
+| | 844 x 390 | 844 x 340 | 1280 x 720 |
+|---|---|---|---|
+| Text elements measured, live / after | 4,271 / 4,162 | 4,009 / 4,032 | 5,538 / 5,620 |
+| New wraps (more lines than live) | **0** | **0** | **0** |
+| Fewer lines than live | 39 | 31 | 99 |
+| Newly condensed (HUD fit) | 0 | 0 | 0 |
+| Newly clipped, as flagged | 1 | 1 | 27 |
+| ... of which visible | **0** (a chip partly past a horizontal scroller's edge) | **0** (the same) | **0** (cards scrolled under the tab bar) |
+| Clipped on live, fit now | 50 | 42 | 73 |
+| New text overlaps flagged / visible | 3 / **0** | 8 / **0** | 63 / **0** (all scrolled content under an opaque bar, or a parent and its own child) |
+| Text not in the game's faces | the gallery's own "battle (WP5/WP11)" stand-in on the pause screens (dev page only) | same | same |
+
+- **The faces fit better than the old stack did.** The same strings set 12-13 % narrower than live's stack on this
+  machine (Inter): the text face's median width ratio 0.875 (p10 0.84, p90 0.92), the display face's 0.871 (p10 0.76:
+  the titles, which also lost their capitals). 69 titles moved from capitals to sentence case.
+- **No label clips, wraps or squeezes that the old font did not.** Every flagged case was checked on its screenshot.
+  The Customize tab row now shows "Quot" of its last tab at the right edge where live showed a sliver: a scroller's
+  partial item, as before.
+- **The CI clip** (Home's profile name, 1280 x 720) is the face's glyph box (1.23 em) in a 16 px line with
+  `overflow: hidden`: the name's ink is whole (`boards/crops/home_1280_profile.png`), a name with descenders would lose
+  them. On this machine live's Inter clips the same box the same way (the text is 20 px tall in 16): CI passed live only
+  because its runner has no Inter. POLISH's 9dd7992 (`line-height: 1.25`) is the right fix; I check it once merged.
+- **Seen on the boards:** the album, Customize's eight tabs, Trophy Road, Profile, Conquest, Progress's reward row and
+  the War Path plates are slate now; titles, buttons, numbers and banners in the display face read chunky and warm,
+  in the A11 family; labels and long text in the text face read cleanly at 11-12 px; the stat tiles and skin tiles
+  lost wraps they had ("Wins, losses, draws" 3 -> 2 lines, "Reach Arena 5" 2 -> 1).
+
+#### The violet that is left: meaning or leftover
+
+`bin/violet.py` (every colour literal in `src` and `index.html` by hue, `metrics/violet-live.txt`, `violet-after.txt`):
+636 violet-indigo literals in 102 files on live, 479 in 91 on ec1f521. Most of the rest are `var(--token, #fallback)`
+fallbacks that never draw (the tokens are slate now), near-black inks (`#1b1330`, which read as black) and the art of
+violet things (the Cosmic age's skies and props, the Dust gem, the nebula and starfield avatar backdrops). What a
+player sees, screen by screen (`boards/crops/p_violet_uses.png` and the pairs):
+
+| Use | Where | Reads as | Verdict |
+|---|---|---|---|
+| Epic (`#B066D9`, text `#D08CE0`) | rarity frames, gems, the Epic skin and scene tiles, "EPIC" | meaning: the genre's purple rarity, now our own amethyst | keep |
+| The Cosmic age | its skies, Basalt Moon, the age icon's planet, region art | meaning: the age's own colour | keep |
+| Dust | the Dust gem (a violet star crystal) and its collect trail | meaning: a currency's identity colour, always with its gem | keep |
+| The Aeon tier (`#5D3DFF`) | the Aeon drum, its shelf glow, the "Two new capsule tiers" notice's corner glow | meaning on the drum; on the notice it is a tint on a panel. Its electric indigo is 2.4-2.8:1 on slate | keep on the capsule; give its rim a lighter tone (3:1); the notice's glow could go |
+| Friend mode | the Friend Duel plate's glyph tile, the switcher's "Vs a friend" tag, the room code box (`#2a2440` panel, violet ring) | a leftover: friendship has no reason to be violet here, and the room box is the last violet panel on a meta screen | **to slate** (or the Player chip's green if it needs a colour) |
+| The Profile icon's torso (`#8b5cf6`, Tailwind's violet-500) | Progress's "Record" row | a leftover, and the exact framework default | **to team blue or slate** |
+| The Wardrobe Crate's seal (`#9b5cf6`) | the crate icon (Capsules, Odds, Trophy Road) | the old Epic violet; the crate is not Epic | **to Epic's amethyst or gold** |
+| The foil count pill (`.ui-pill--violet`) | the Card Album's "5 foils" | Epic's text colour on a thing that is not Epic | **to gold or slate** |
+| The Power class (`--cls-power: #b16cf0`) | the class name under every power card (`CardTile`'s class colour) | a class colour 7 hue degrees from Epic's amethyst (271° and 279°): an Epic power card carries two purples that mean different things | a nit: shift Power's hue away from Epic |
+| **The Result over the battle** (`src/app/ui/meta.css`, `.ab-meta[data-behind] .result--win` and `--draw`) | every Victory and Draw in the game: the finished battle dimmed behind its Result | a leftover, and the most seen: the win's scrim is `rgba(40, 28, 72, 0.8) -> rgba(18, 14, 40, 0.9)` (hue 258-262°), the draw's `rgba(36, 32, 60)`. The gallery's Result screens never draw it (they have no battle behind them, so `result.css`'s slate shows), which is how POLISH missed it; the defeat's scrim is navy slate (`#1d2130` at the edge in my capture, hue 227°) | **S2, to slate** (the loss's navy or `result.css`'s own slate, keeping the gold glow) |
+
+The War Council's command track keeps a violet icon tile beside red, grey and gold ones: a category colour, as the
+classes', so it stays.
+
+#### The first launch and the canvas words (capture 13:14-13:23 UTC)
+
+`bin/flow7.mjs` on both builds (`runs/flow/`, boards `boards/flow/`): the splash at fixed moments on a fresh page,
+held (the app's entry blocked) in motion and under Reduce motion, a throttled first visit, a battle from the onboarding
+autopilot to its first evolve, the capsule show, a Ladder battle to its Result, the rotate screen and the War Council.
+
+- **The splash paints at once and reads as Ageborn's own.** At 120 ms the lockup (the hourglass shield, the lettering as
+  paths) stands over three of the game's own troops marching on its own ground under a warm pool of light, at 844 x
+  390, 844 x 340 and 1280 x 720 (`splash_*.png`); live showed a small glyph of a base and two flags on indigo. No words,
+  no stock spinner: the hourglass is the loading sign. It hands over to the title within 0.3-0.7 s on a fast link.
+- **Reduce motion: still.** Two shots 1.1 s apart are identical (0 px changed, phone and desktop) where the moving
+  splash changes 16,000-35,000 px (phone) and 69,000-93,000 px (desktop) between shots 280 ms apart (`held_phone.png`).
+- **A slow first visit** (1.6 Mbit/s, 150 ms; `slow_phone.png`): from 0.4 to 4 s the lockup stands over the warm light
+  and three dark contact shadows, with no road and no troops; the road is in at 6 s, the troops at about 6.3 s, the
+  first screen at 11.1 s (boot7). The three shadows without their troops read as smudges for those seconds (nit 6).
+  Live's frames of this run are not comparable: its page was not held to the throttle (its title showed at 1.5 s,
+  where boot7's throttled runs put live's first screen at 10.6 s).
+- **The evolve banner** ("Medieval Age!" over "New units!") lands in the display face at live's size and place, its
+  outline and colours unchanged (`battle_crops_phone.png`, `battle_desktop.png`). **The HUD's figures** (gold and its
+  rate, army, XP, the cost pills, the cooldown seconds, the power ring, the base bars) read in the new faces in the same
+  layout. The tray's "Longbowman" is squeezed into its card in both builds, as POLISH noted: the label's fit rule, not
+  the face.
+- **The capsule show, the Council, the rotate screen**: the capsule room, the Council's sheet and picks and the rotate
+  screen are slate where live's were violet; the show's canvas words ("Tap on the beat!", "Perfect! x3", the capsule's
+  name, the guarantees) are in the display face and fit as before (`capsule_phone.png`, `council_*.png`, `rotate.png`).
+- **The Result** (a Ladder defeat over its battle): the recap and rewards in the new faces, nothing clipped; the
+  defeat's scrim is navy slate. A Victory's is violet (the table above).
+- **The narrator's subtitle** is set in the text face (`narration.css`: `--ui-font-text`, 700, one line changed); the
+  700 file is one of the three the boot code fetches, so it never waits for a face.
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+Scored: the faces, the wordmark, the palette on the 129 screens, the splash, the flows above.
+- 1 Specific, not average: yes. Lilita One is a common free choice for chunky casual type, but here it is a subset
+  under our own name, the wordmark is our own drawing of it (arch, cast shadow, ramp, band, shine) and the text face is
+  a different family; the splash is made of the game's own emblem, troops and ground.
+- 2 Seen in its set at game scale: yes. 129 screens at three sizes, live beside after, and the flows.
+- 3 No residue: yes. No placeholder; the OFL texts ship; `fonts.test.ts` guards the faces, the splash and the logo.
+  (The gallery's "battle (WP5/WP11)" stand-in is a dev page.)
+- 4 One measured look: yes. Both faces sit in A11's rounded, heavy family; the display face is used for titles,
+  buttons, numbers and banners only.
+- 5 Detail with a purpose: yes. The splash's focal point is the lockup, the troops quiet below it.
+- 6 Things work: yes but for the slow link's shadows without troops (nit 6). The troops' feet hold the ground; the warm
+  light is the stage's, not decoration.
+- 7 No web defaults: **no, in part (UI-1)**: the violet left on the Victory and Draw scrims, the Friend mode's panel
+  and glyph tile, Tailwind's violet-500 on the Profile icon, the Wardrobe Crate's seal and the foil pill. No Inter,
+  Roboto or system stack is the display face, no violet button is left. The all-caps micro labels ("TRAINING MATCH",
+  "GUARANTEES", "BATTLE RECAP", UI-8) stay: audit T-U6, not this job's.
+- 8 Hierarchy, colour by meaning, motion with a job: yes, with the Power class's purple beside Epic's (nit 5). One gold
+  primary per screen; the splash's motion is its loading sign and stops under Reduce motion.
+- 9 Plain and specific: yes. The titles moved to sentence case; no string changed.
+- 10-12 (names and flavour, design, audio): not touched.
+
+#### Verdict, item 1
+
+| Check | Result |
+|---|---|
+| No new clipped, squeezed or wrapped label (844 x 390, 844 x 340, 1280 x 720) | **Pass**: 0 new wraps, 0 new squeezes, 0 visible new clips; 39 / 31 / 99 labels on fewer lines; 50 / 42 / 73 live clips gone |
+| Contrast and hierarchy | **Pass**: Epic's amethyst 3.13-4.52:1 (text 4.63-6.69); one gold primary per screen; the Aeon drum's indigo under 3:1 on slate (nit 4) |
+| The evolve banner and battle numbers | **Pass**: the banner and the HUD's figures in the display face, unchanged in place and size; the lane's damage numbers and gold pops too, same values, places, sizes and outlines (item 4's frame pairs, `boards/pairs/goldpop_x4.png`) |
+| First launch | **Pass**: the splash paints at once (first paint 152-250 ms, at live's), content 2.0-2.1 s sooner, the first screen as before on a fast link (+0.54 s on 1.6 Mbit/s), Reduce motion still, Ageborn's own |
+| The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Victory (S2) |
+| CI | **Fails until POLISH's 9dd7992 is merged**: the Home profile name's clip (23 ui-budget failures on 98481c4 and ec1f521) |
+
+**Item 55's look can ship**, once POLISH's 9dd7992 (`.wp-profile__name { line-height: 1.25 }`) is merged and CI's
+ui-budget passes; I check it when it lands. Asks: **0 S1, 1 S2, 6 nits** (all presentation, Track POLISH):
+- **S2 (this round, not blocking): the Victory's and Draw's scrim over the battle to slate.** `meta.css`'s
+  `.ab-meta[data-behind] .result--win` and `.result--draw` keep the old violet gradients; every win in the real app
+  shows them. Give them the loss's navy or `result.css`'s slate and keep the gold glow; add the battle-behind variant
+  to the gallery (or a test that `meta.css` holds no violet) so it cannot come back unseen.
+1. Friend mode to slate: the Friend Duel plate's glyph tile, the switcher's "Vs a friend" tag and the room code box
+   (`#2a2440`); the Player chip's green if it needs a colour.
+2. The Profile icon's torso (`#8b5cf6`, Tailwind's violet-500, Progress's "Record" row) to team blue or slate.
+3. The Wardrobe Crate's seal (`#9b5cf6`, the old Epic) to Epic's amethyst or gold; the album's foil pill
+   (`.ui-pill--violet`) to gold or slate.
+4. The Aeon drum's rim a lighter tone (its `#5D3DFF` is 1.95-2.81:1 on slate); the "Two new capsule tiers" notice's
+   violet corner glow can go.
+5. The Power class colour (`#b16cf0`, 271°) away from Epic's amethyst (279°).
+6. A slow first visit shows three contact shadows without their troops for about 6 s: draw the shadows into the
+   troops' atlas (they arrive together) or fetch the 4.5 KB road early so the troops at least have ground.
+
+### 2. World wave D's gate (Future and Cosmic)
+
+Under review: ec1f521 with WORLD-D's wave (the Spire and the Star Ark, the 12 turrets, the 12 forts, the six skins and
+their kits, the six scenes; 2df850e the kits and thumbnails). Before = b6f4d52 (live). WORLD-D's own count: 3.02 ->
+3.41 over 38 items. Scores sheet `S/review/j7/scores/scoresd.py` (`scoresd.txt`); boards `S/review/j7/boards/wd/`.
+
+#### What I checked
+
+- **look_world** (`bin/lwd.sh`: `look_world.py --ref b6f4d52` on all 52 sheets of the wave: the two bases and their
+  collapse kits, the 12 turrets, the 12 forts' 1x and HD sheets, the six skins and their kits; `metrics/lw_wd.json`,
+  table `metrics/lw_wd_table.txt`): **no failure.** Pixels 0.826-1.016 of the shipped sheet (the Pulse Laser +1.6 %,
+  the Stardust Snare's HD +1.5 %, inside +2 %). Visible team share at or above live on every turret, fort and base,
+  and within 0.2 points on three skins (Bio-Dome 11.19 / 11.34, Nebula Ark 24.95 / 25.14, Solar Sail Ark 25.31 /
+  25.41).
+- **Budgets** (`metrics/scene_sizes.txt`): the six skin sheets 51.3-95.7 KB (at most 100; the Solar Sail Ark is the
+  nearest at 95.7); the thumbnail atlas 66.8 KB (at most 70); the six scenes 53.7-85.8 KB (at most 110, `sizes.py` OK,
+  colour rule under its bound on every strip). The base sheets grew: the Spire 42.5 -> 50.4 KB, the Star Ark 47.8 ->
+  54.1 KB (1x; HD 108 -> 131 and 126 -> 175 KB); the 24 turret files (1x and HD PNGs) 1.71 -> 2.19 MB.
+- **The HD pairs** (job 6's `hdsheets.py` on ec1f521's whole `public/art`, 104 items, `metrics/hdsheets.txt`): every
+  wave D item's halved HD frame is its 1x frame within 2.2-5.5 levels of colour (the Solar Sail Ark 5.5, the Gravity
+  Well 4.4), no silhouette change on any frame, no halo but 2 HD px on the Star Ark. `worldHd.test.ts` passes (below).
+- **Frame time** (the Future classic with the Spire, job 4's `ft.mjs`, the sandbox's real-sim battle, phone at DPR 2,
+  CPU 4x, three alternating pairs of 15 s windows, inside `quiet.sh` 11:21-11:25 UTC; `metrics/ft_future_classic.json`):
+  live 78.6 / 75.9 / 78.9 ms mean (median 66.7-66.8, p95 133), after 72.7 / 72.1 / 76.3 ms (median 66.7, p95 117):
+  **no regression**, the after tree faster in every pair.
+- **Captures** (`scen-d.json`: job 4's layout on the seeds of waves B and C's runs, 36 scenarios, phone 844 x 390 and
+  desktop 1280 x 720 at DPR 2, my probe page with `worldhd=0` so both trees draw 1x; `bin/run-capd.sh` inside
+  `capture.sh`): the after side 12:50-13:10 UTC, the live side 13:23-13:39, none failed; the two bases again with the
+  HD tier on 13:38-13:41. They cover the Spire, the Star Ark and the six skins with turrets on all eight mounts and a
+  fort per side (stills at crumble 0-3 on both sides, the blue side's collapse); the four turret sets at every frame
+  for 5 s; every fort and trap of each age on both sides with heavy enemies on the front forts; and the six scenes.
+  Customize: WORLD-D's `scr_fin` (the Bases tab on both ages and each skin equipped, before and after).
+- **Boards** (live above after): `bases/<base>_{phone,desktop}_*` (stills, crumble, collapse, x3 with an HD column for
+  the two bases), `bases/skins5_{0,2}.png`; `tur/<set>_stack.png`, `_x3.png`; `forts/{fu,co}_side{0,1}.png` (every
+  fort and trap at x2), `fu_damage.png`, `co_damage.png`; `scenes/{future,cosmic}_scenes_desktop.png`;
+  `customize_phone.png`; the sheets at game scale in `boards/sheets/`.
+- **The contracts in battle:** every turret sits on its mount on both bases and all six skins, through crumble 0-3 on
+  both sides; the eight collapses play as live (flash, shatter, debris, dust, the turrets falling); the forts break
+  through their stages and fall; the team colours hold on both sides; Customize's stage shows each base and the tiles
+  read as their skins. Nothing broken or missing, no stand-in. One thing is not as it should be: **the two standard
+  bases' collapse kits were not re-rendered** (`future.collapse.png`, `cosmic.collapse.png` and their HD sheets are
+  byte for byte live's). In battle the Spire's collapse throws the old model's mint light strips, its lattice cage and
+  magenta bits, and the Star Ark's its violet crystal shards and a violet glow slab: parts the new models no longer
+  have, in the moment every Future and Cosmic battle ends on (`bases/spire_phone_collapse.png`,
+  `star_ark_phone_collapse.png`, frames 191-231; `boards/sheets/collapse_kits_x3.png`). The six skins' kits are new.
+
+#### Scores (job 4's rubric and scale)
+
+The before column is WORLD-D's, which I checked against my live captures and kept: it sits on my scale (live's mint
+rings, bead rows, magenta lenses and the Cosmic crystal field score where WORLD-D put them). After is mine, at 1x, with
+WORLD-D's in brackets.
+
+| Group | Item | Before | After: SS MAT SHD OUT READ MOT (mean) [WORLD-D] | At game scale |
+|---|---|---|---|---|
+| Base | Spire | 2.93 | 3.5 3.4 3.5 3.5 3.4 3.2 (3.42) [3.50] | a turned ceramic cone with its gate, hex marks and one lamp per light; calm. Pale ceramic on the pale Future city: it holds on its outlines and the dark rings, not on a value step |
+| Base | Star Ark | 2.92 | 3.5 3.4 3.5 3.5 3.5 3.2 (3.43) [3.45] | a rocket ark on legs: window strips, a porthole and a visor where the bead rows were; the armour one material between the bands |
+| Turret | Pulse Laser (starter) | 3.08 | 3.5 3.4 3.5 3.5 3.6 3.4 (3.48) [3.53] | the coils anodized, one status lamp; the barrel reads first |
+| Turret | Arc Coil (starter) | 2.98 | 3.5 3.4 3.5 3.5 3.4 3.4 (3.45) [3.52] | the steel terminal and white discs: a pale stack on the pale city |
+| Turret | Plasma Mortar | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the tube's band |
+| Turret | Gravity Well | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.50] | the dark orb, the magenta gone |
+| Turret | Cryo Pod | 3.10 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the lens |
+| Turret | Tractor Beam | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | the dish reads as live's |
+| Fort | Hardlight Barrier (starter wall) | 2.83 | 3.5 3.4 3.4 3.4 3.5 3.1 (3.38) [3.40] | three framed panes in place of one glowing sheet |
+| Fort | Sentry Pylon | 2.92 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) [3.33] | the steel lens and hex marks |
+| Fort | Clone Bay | 2.92 | 3.4 3.4 3.4 3.3 3.4 3.0 (3.32) [3.35] | the side tank, the dark door, the vats behind glass |
+| Fort | Grav Mire (trap) | 2.77 | 3.2 3.3 3.3 3.2 3.2 3.0 (3.20) [3.25] | a pad with spikes: reads at x2 |
+| Fort | Skyguard Pylon | 2.92 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) [3.37] | the dish turned up |
+| Fort | Mech Bay | 2.92 | 3.5 3.4 3.4 3.3 3.5 3.0 (3.35) [3.37] | the vault and the jib crane |
+| Turret | Ion Turret (starter) | 3.08 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.48] | the coils cel, one tip lamp |
+| Turret | Starburst Gun (starter) | 3.08 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.47] | the fins; the star plates of the mounts |
+| Turret | Starfall Battery | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | the dish and shard, as live at 1x |
+| Turret | Tachyon Lance | 3.02 | 3.5 3.4 3.5 3.5 3.5 3.4 (3.47) [3.47] | star-white edges for the mint rails |
+| Turret | Shard Spitter | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | as live at 1x |
+| Turret | Event Horizon | 3.02 | 3.4 3.4 3.5 3.5 3.4 3.4 (3.43) [3.47] | the rim cel |
+| Fort | Void Rampart (starter wall) | 2.82 | 3.5 3.4 3.4 3.4 3.5 3.1 (3.38) [3.38] | armour plates under sloped copings for the stock purple crystal monoliths: the wave's best change |
+| Fort | Ion Spire | 2.88 | 3.4 3.4 3.4 3.4 3.4 3.0 (3.33) [3.33] | a dark emitter for the lilac crystal |
+| Fort | Warp Barracks | 2.92 | 3.4 3.4 3.4 3.3 3.4 3.0 (3.32) [3.33] | the portal; the mint rim gone |
+| Fort | Void Mine (trap) | 2.77 | 3.2 3.3 3.3 3.2 3.2 3.0 (3.20) [3.25] | a dark disc and its core: reads at x2 |
+| Fort | Star Bulwark | 2.92 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) [3.33] | the seams dark; the pill panels as live |
+| Fort | Stardust Snare (trap) | 2.77 | 3.2 3.3 3.3 3.2 3.2 3.0 (3.20) [3.25] | a pile of lilac dust |
+| Skin | Midnight Neon | 3.18 | 3.5 3.4 3.4 3.5 3.5 3.4 (3.45) [3.47] | the neon on the signs and the crown only |
+| Skin | Crystal Spire | 3.12 | 3.4 3.3 3.4 3.5 3.4 3.5 (3.42) [3.45] | the crystals cel, no glow; as live in form |
+| Skin | Bio-Dome Arcology | 3.32 | 3.5 3.4 3.4 3.5 3.5 3.4 (3.45) [3.47] | the light structure |
+| Skin | Nebula Ark | 3.13 | 3.4 3.3 3.4 3.5 3.4 3.5 (3.42) [3.45] | four ports for the bead row |
+| Skin | Asteroid Citadel | 3.10 | 3.4 3.3 3.4 3.5 3.4 3.4 (3.40) [3.43] | five merlons; the mint beam under the rock stays its fiction |
+| Skin | Solar Sail Ark | 3.17 | 3.5 3.4 3.4 3.5 3.4 3.5 (3.45) [3.47] | fewer, larger ports; the vents dark |
+| Scene | Future classic | 2.97 | 3.4 3.3 3.4 3.3 3.4 3.2 (3.33) [3.37] | depth bands, an off-centre arch, darker landmarks; still one grey mass behind the lane |
+| Scene | Cosmic classic | 2.98 | 3.4 3.3 3.4 3.3 3.4 3.4 (3.37) [3.43] | basalt mesas and a ringed moon for the crystal field |
+| Scene | Skyway Metropolis | 3.13 | 3.4 3.2 3.3 3.3 3.3 3.4 (3.32) [3.32] | the glow strips dark, three signs |
+| Scene | Terraformed Gardens | 3.28 | 3.4 3.2 3.3 3.3 3.4 3.4 (3.33) [3.33] | the terrace garden and cypresses |
+| Scene | Ringed Giant | 3.28 | 3.4 3.2 3.3 3.3 3.4 3.4 (3.33) [3.35] | the repeats broken |
+| Scene | Nebula Shipyard | 3.28 | 3.3 3.2 3.3 3.3 3.3 3.4 (3.30) [3.30] | the deck's strip dark |
+
+- **The wave, 38 items: 3.02 -> 3.38** (3.381; WORLD-D 3.41). By group: the bases 2.93 -> 3.43; the turrets 3.04 ->
+  3.46; the forts 2.86 -> 3.30 (walls, towers and camps 3.33, the three traps 3.20); the skins 3.17 -> 3.43; the
+  scenes 3.15 -> 3.33.
+- **With the HD tier** (on by default at DPR 2 since 650a82b; `bases/{spire,star_ark}_phone_x3.png`, HD column): the
+  hex marks, the panel seams of the ceramic and the stack's rims come out, about +0.1 in MAT, OUT and READ, as job 6
+  found for the other ages' bases: the Spire 3.47, the Star Ark 3.48 on a 2x screen.
+- We differ most on the Spire (0.08) and the Arc Coil (0.07), both for their pale-on-pale read on the Future city in
+  battle, and by 0.03-0.06 on the forts, traps and scenes, as in waves B and C.
+
+#### The gate (audit 7.4)
+
+- No item under 3 in SS, MAT, SHD, OUT or READ: **met** (the lowest are the three traps' 3.2).
+- The wave's mean at least 3.5: **not met: 3.38**, 4.53 item-points short over 38 items.
+- The bases and the starter turrets at 3.8 in spirit: **not met.** The Spire 3.42 (art columns 3.45), the Star Ark
+  3.43 (3.48), the Pulse Laser 3.48, the Arc Coil 3.45, the Ion Turret and the Starburst Gun 3.47: the furthest from
+  3.8 of the four waves (wave C's bases 3.43-3.53).
+
+#### Where the gap is: half in the art columns this time
+
+- **By column:** SS 3.42, MAT 3.35, SHD 3.42, READ 3.42 (the art columns 3.40), OUT 3.41, MOT 3.27. Of the shortfall to
+  3.5, 45 % is in OUT and MOT (MOT 32 %: the shipped clips, crumble and stages) and **55 % in the art columns, MAT the
+  largest (21 %)**: the ceramic, armour, basalt and city read as one material each at game scale. Waves B and C had
+  three quarters of their gap in the held columns; wave D has half.
+- **By item:** the forts (3.30) and the scenes (3.33) hold the wave; the turrets (3.46) and the skins (3.43) are near
+  the standard, the bases under it.
+- **What each lever is worth** (`scoresd.py`): the forts' art at 3.5 takes the wave to 3.41; the forts' OUT at 3.5 and
+  MOT at the turrets' 3.4 to 3.41; MOT at 3.5 everywhere to 3.42; MAT at 3.5 everywhere to 3.41; the scenes' art and OUT
+  at 3.5 to 3.40; an HD-like +0.1 in MAT, OUT and READ on the bases, turrets, skins and forts to 3.42. No one lever
+  reaches 3.5; together they would.
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8; decorative glow and stock sci-fi first)
+
+Scored: the 38 items in battle, both viewports, with their kits, crumble and collapse.
+- 1 Specific, not average: yes. The Future reads as a ceramic and steel city with its own marks (the hex nut, the
+  gate), no longer neon; the Cosmic age as a basalt moon with a rocket ark, no longer a purple crystal field. Two stock
+  motifs stay, both outside the wave's changes: the Cosmic lane's hex-and-zigzag deck strip with its crystal tufts
+  (every Cosmic scene, live and after), and the Asteroid Citadel's mint beam (its fiction).
+- 2 Seen in its set at game scale: yes. In battle beside its neighbours, both sides, both viewports, with HD.
+- 3 No residue: **no (X-5, ART-6)**: the Spire's and the Star Ark's collapse kits are the old models' debris (mint
+  strips, the lattice cage, magenta bits; violet crystal shards and a glow slab), seen as each base falls. S2-1.
+- 4 One measured look: yes. Outline, light from the upper left, the age palettes and detail density hold across the
+  bases, turrets, forts and skins.
+- 5 Detail with a purpose: yes, with MAT broad: the ceramic and armour areas are one material at game scale; detail
+  sits at the mounts, the gate and the lamps.
+- 6 Things work; glow as signal: yes. The glow left is signal: one lamp per code light, shot flashes and charges in
+  the fire clips only, the traps armed and sprung, the damage fires and the collapse's ring (events), Midnight Neon's
+  signs (its theme). No light strips, no bead rows, no glowing seams remain on the wave's models.
+- 7-8 (UI) and 9-12 (copy, names, design, audio): not touched.
+
+#### Findings by severity
+
+- **S1:** none.
+- **S2 (WORLD-D):**
+  1. **Re-render the Spire's and the Star Ark's collapse kits** from the new models (`base_collapse.py`, as the six
+     skins' kits were; 1x and HD sheets). Today every Future and Cosmic battle ends with the old models' parts in the
+     debris.
+  2. **The two bases** (3.42 and 3.43, the furthest from 3.8 of the four waves): a value anchor and tertiary detail
+     between the turret boxes (a recessed bay, hatch rows or panel breakup inside the calm boxes' rule), and for the
+     Spire a value step from the pale Future city (a cooler mid tone on the ceramic, or the classic's near band a step
+     darker), as WORLD-D's own lever 3 says.
+  3. **The three traps** (3.20), as in waves B and C: they read at x2, not at 1x in a phone battle. Their sheets have no
+     room (Grav Mire and Void Mine at 1.000 of their pixels), so this needs the trap boxes widened: the orchestrator's
+     call.
+- **Nits:**
+  1. The Cosmic lane's hex-and-zigzag deck strip and its crystal tufts (all three Cosmic scenes, unchanged by the wave):
+     the last stock sci-fi motif of the age.
+  2. The base sheets grew: the Spire 42.5 -> 50.4 KB, the Star Ark 47.8 -> 54.1 KB (HD 108 -> 131 and 126 -> 175 KB):
+     in budget, in the opening's first load.
+
+#### Verdict, item 2
+
+**Wave D does not pass the gate by the number: 3.38 against 3.5 over 38 items, with nothing under 3**, and the bases
+and starters are under 3.8 in spirit. Every item is better than live (+0.37 on average, every one of the 38 up), all
+checks are green (look_world on 52 sheets, the budgets, the HD pairs and `worldHd.test.ts`, the Future classic's
+frame time, the contracts in battle and Customize), nothing regressed, and the decorative glow the brief asked about
+is gone from every model of the wave.
+
+**Can wave D ship? Yes, with a recorded exception** (my recommendation; the orchestrator's call), but not on the same
+grounds as B and C. Their gap sat three quarters in the held columns; wave D's sits half in the art columns, mostly
+MAT, so another pass inside the contracts would gain something here. It should ship anyway because holding it back
+keeps live's Future and Cosmic, the two ages with the most decorative glow and stock sci-fi in the game (neon rings,
+bead rows, glowing seams, purple crystal monoliths), which is exactly the AI tell item 55 is removing; because the HD
+tier, on by default on 2x screens since 650a82b, already adds about 0.05 on the bases; and because the remaining
+levers are each worth 0.02-0.04, none alone enough. The exception should name S2-1 (the collapse kits, small, mostly
+a render) as a must for the next WORLD job, and S2-2 and S2-3 as its scope.
+
+Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 nits.
+
+### 3. The world HD tier released (Track HD, 650a82b)
+
+(in progress; done so far)
+
+- **Nit 1 (the Rail Depot lamp): fixed.** `hdsheets.py` on ec1f521: the Rail Depot's worst frame is now 3.58 levels
+  from its 1x frame (job 6: 11.9, the coral lamp); every item of the tier is within 5.5 levels, silhouettes unchanged.
+- **Nit 4 (a Restart reloading its bases' HD sheets in its countdown): fixed.** `bin/frames8hd.mjs` (job 6's
+  `frames6hd.mjs` plus `--lowmem`, `navigator.deviceMemory = 2`, the tier's own off rule) on `dist-after`, the Restart
+  path (a battle from Home, then three Restarts the Restart button's way), phone, CPU 4x, Graphics High, tier on, off,
+  on, off, inside `quiet.sh` 11:25-11:28 (`runs/hdopen/`, `bin/openhd.py`, `bin/cdsteps.py`): with the tier on, the
+  first Restart loads the bases' two HD sheets (68-113 ms after the ask; the battle before it came from Home with its
+  showcase stage alive and kept 1x, nit 3), and the second and third Restarts load none (the 6 s linger); every
+  countdown step of every Restart lands on the frame nearest its time, 18 of 18 with the tier on and 18 of 18 off (job
+  6: 25 of 27 on, two a frame late).
+- **On by default where its rules allow:** the same runs hold two world HD sheets (19.9 MB) in battle at Graphics High
+  on the phone at DPR 2 with no `worldhd` in the URL, and none with `deviceMemory` 2 (under 4 GB).
+- **The rules, one by one** (`bin/hdrules8.mjs` on `dist-after`, every request logged by phase and the provider's world
+  HD state probed in battle; phone 844 x 390, touch, no `worldhd` in the URL; capture 13:40-13:45 UTC,
+  `runs/hdrules/*.json`):
+
+  | Case | World HD in battle | HD requests | Rule |
+  |---|---|---|---|
+  | Graphics High, DPR 2, 16 GB | 2 sheets held, 12.6 MB, the first ready at +0.93 s | 10, all in battle | **on** |
+  | Graphics Lite | none | 0 | **off** |
+  | `deviceMemory` 2 (under 4 GB), High | none | 0 | **off** |
+  | DPR 1, High | none | 0 | **off** |
+  | Home 8 s, Customize's Bases tab 8 s, then a battle | 2 sheets held in battle | 12, **none on Home or in Customize** (the battle's bases and its decorations' props) | **off on menu stages**; nit 2 fixed |
+  | Auto, forced to drop to Lite in battle | at the drop: 1 held (loading, not ready); 5 s later: none held (its 9.0 MB still counted while it lingers); after a Restart: 0 B | 2, before the drop | **let go after an Auto drop** |
+  | A battle, then two Restarts, High | 2 sheets held, 19.9 MB, through both Restarts | 12, all in the first battle | **a Restart reloads nothing** (nit 4) |
+
+  No page error in any run.
+- **The memory spec at its defaults** (pending, the last batch of the chain).
+- **CI's WebKit memory spec on the candidate** (ec1f521's e2e job, `logs/ci-ec1f521-e2e.log`): **passed at the first
+  try**, peaks 450 / 454 / 488 MB on WebKit (Chromium 429 / 443 / 459), world HD held at most 1 sheet on WebKit
+  (the governor's room there); it crashed once at 434 MB on 2026-12-08, not on this run.
+
+### 4. The small live changes and the live game under the signatures round
+
+(in progress; done so far)
+
+- **The tests on ec1f521** (`bin/tests7.sh` and `bin/tests7v.sh` through `heavy.sh`, `logs/tests7.log`,
+  `logs/tests7v.log`): 30 files, 299 passed, 1 skipped (the goldens, the content hash, the counters, the signatures'
+  content, schema, drop-1 matrix and counters, release and strings, SIG-AI's live regression, the app's signatures
+  switch, the tray keywords, the world HD tier, the world turret sheets with Bronze's new table, the replay tests and
+  `tests/integrity` whole), and the live-unchanged ones by name (8 files, 104 passed):
+  - goldens 01-17 re-simulate to their recorded hashes, and the folder is byte for byte b6f4d52's but for the new
+    `18-signatures-1`, which passes too;
+  - the live content hash is `7261ed9b` (the snapshot), and `generated/counters.json` keeps input hash `53203c9e`, up
+    to date with the tables and matching a fresh duel run on its sample;
+  - SIG-AI's live regression: its 12 matches give the same commands and the same final hashes;
+  - the aim data, the fonts and the world turret sheets pass.
+- **The production build** (`dist-after`): no drop data in any chunk. None of the drop's ids (`sig1-`), `contentFor`,
+  `SIGNATURE_DROP_IDS` or the preview's loaders is in any file of `assets/`, so `?dev=1&sig=1` has nothing to load in
+  production. The boot chunks carry the round's rule code (the Testudo's, for one), not its data. The content chunk is
+  764,628 B (live 774,436 B).
+- **CI's e2e on ec1f521** (`logs/ci-ec1f521-e2e.log`, finished 12:42 UTC): 773 passed, 26 failed, 2 flaky. 23 are the
+  ui-budget clip of item 1. **The other 3 are new: `tests/e2e/determinism.spec.ts` fails in Chromium, WebKit and
+  Firefox** on "18-signatures-1: ReplayContentMismatchError: replay content 5c10bf62 does not match current content
+  a4910167". The spec's bundle (`tests/e2e/determinism/entry.ts`) compiles only the four fixtures goldens 01-17 were
+  recorded on (`raw`, `rawLast`, `rawX0`, `rawBronzeWave`), not golden 18's signatures fixture, so it fails in Node
+  before any browser runs: on ec1f521 no golden is checked across engines. The 2 flaky: Chromium's HUD held press,
+  WebKit's flows reload.
+
+#### The Net Caster and the Polybolos (f4ac56b)
+
+- **In a Bronze battle** (`n_bronze_phone` and `_desktop` in `scen-j7.json`: both on each base's mounts beside the
+  Archer Tower, Sun Mirror, Onager and Gorgon Bust, four Bronze troops attacking; capture 13:54-14:05 UTC, live then
+  ec1f521 at 1x; `boards/pairs/n_bronze_turrets.png`, `n_bronze_phone_before_vs_after1x.jpg`): live drew both as
+  puppets (a stick crossbow; a small figure and a box); ec1f521 draws their sheets, a chain-fed bolt-thrower with its
+  blue magazine and a net thrower on a blue drum, seated on their mounts on both sides, in the age's outline and light.
+  Both fire along their shots (the bolts and the net leave from the weapon toward the target), with their flashes.
+- **Outside battle:** Customize's stage draws only an age's two starters (`dioramaTurrets`: the Archer Tower and the Sun
+  Mirror for Bronze), so neither turret shows there. Their card details in the Card Album (`bin/cards8.mjs`, from the
+  album's tiles, since the gallery has no `card-<id>` variant for turrets; `boards/cards8_844x390.png`): the showcase
+  stage draws the sheets where live drew the puppets, through Fire and Build.
+
+#### SIG-UI's HUD guard and balanced bubbles (c235c08)
+
+- **Tray tips** (`bin/tips7.mjs`: a returning player's full Stone tray, each card held until its tip opens, at 844 x
+  340, 844 x 390 and 1280 x 720 on both builds; `runs/tips/`, `boards/tips_844x340.png`): the same text in all 21
+  tips; **no tip scrolls** (its scroll height equals its height in every case) and every tip is on screen in both
+  builds, so the guard leaves every live tip as it was. Four tips are 16-40 px shorter on ec1f521 (Bonker, Drum Shaman,
+  Sabertooth, Hunting Wolves): the text face sets their descriptions on fewer lines; their bottoms stay where they were.
+- **Prompt bubbles** (`flow7.mjs`'s `bubble` job: the onboarding's first battle stepped on the autopilot, every bubble
+  text with its lines, both builds; `runs/flow/*/bubble/`): `text-wrap: balance` is set on every bubble on ec1f521. On
+  live at 1280 x 720 "Charge attacks. Hold guards your / base." ended on a lone word; on ec1f521 it fits one line (the
+  text face is narrower). No bubble of the live onboarding needs two lines now, so the balance has nothing to do in
+  live content; it acts on the drop's longer captions.
+
+#### Live battles, frame by frame (capture 13:54-14:05 UTC)
+
+Job 6's scenarios on the probe page, the same seeds on both trees (`before` = live b6f4d52 on `S/wt-review-before`,
+`after1x` = ec1f521 with `worldhd=0`), JPEG frames every second frame plus lossless PNGs; `*_nonum` with the damage
+numbers off, so a change in a unit shows apart from the numbers' face. Compared by job 6's `pairdiff.py`
+(`metrics/pair_*.txt`, boards `boards/pairs/`).
+
+| Scenario | What it holds | Identical frames | What differs |
+|---|---|---|---|
+| `u_stone_phone_nonum` | Hide Shield, Spear Hunter, Tuskback fighting | 0 of 120 | the sky only (the birds' and clouds' phases, which follow the page's load order: job 6's nit 2); the units identical |
+| `u_stonectl_phone_nonum` (control) | Bonker, Pebbler, Sabertooth, Drum Shaman | 14 of 120 | the kills' gold pops ("+55", "+38") in the display face; nothing else |
+| `u_bronze_phone_nonum` | Shield Bearer, Hoplite, Phalangite, Belly Bowman, War Chariot | 5 of 130 | the gold pops |
+| `u_medieval_desktop_nonum` | Footman, Pikeman, Crossbowman (aimed), Destrier Knight | 5 of 120 | the gold pops ("+25") |
+| `u_bronze_phone`, `u_medieval_desktop` (numbers on) | the same | 5 of 130, 5 of 120 | the damage numbers and gold pops in the display face: the same values, places, sizes and outlines (`boards/pairs/goldpop_x4.png`) |
+| `b_rose_keep_phone` | the Rose Keep, eight turrets, forts, crumble 0-3, the collapse | 0 of 24 | the sky; and at frame 30 a fort's crossbowman 1-2 px off (an idle phase: identical again from frame 130) |
+| `n_bronze_phone`, `_desktop` | the Net Caster and the Polybolos (above) | 0 of 110, 0 of 5 | the two turrets' sheets, the gold pops, the sky |
+
+- **The live game draws the same**, but for item 1's numbers in the display face and f4ac56b's two turrets: no new
+  band, glyph, pip, number style, pose or lean on live content, no signature tell, and the world as on live.
+
+#### AI tells
+
+Scored: the two turrets' sheets in battle and in their card details; the tips and bubbles are item 1's faces on
+unchanged layouts.
+- 1 Specific, not average: yes. A chain-fed bolt-thrower (the polybolos is a real Hellenistic machine) and a net
+  thrower, each with a job the card names.
+- 2 Seen in its set at game scale: yes. On both bases beside the age's other turrets, both sides, phone and desktop.
+- 3 No residue: yes, and better than live: the two puppets, a stand-in a player saw in every Bronze battle with these
+  cards since world wave A, are gone.
+- 4-6 One measured look, detail with a purpose, things work: yes. The Bronze palette, outline and light of their
+  neighbours; they sit on their mounts and fire from the weapon.
+- 7-12: nothing new (the tips and bubbles keep their look; no copy, design or audio change on live content).
+
+#### Verdict, item 4
+
+| Check | Result |
+|---|---|
+| The Net Caster and the Polybolos: in a Bronze battle, on their mounts, firing; outside battle | **Pass**: their sheets on both sides, firing along their shots; the card details' stage too (Customize shows only starters) |
+| SIG-UI's guard: live tips unchanged where they fitted (844 x 340, 844 x 390, 1280 x 720) | **Pass**: 21 tips, the same text, none scrolls, all on screen; four shorter by the text face |
+| The bubbles' line breaks | **Pass**: balanced on every bubble; the one live lone word ("base.") gone |
+| Goldens 01-17, the live content hash `7261ed9b`, the counter matrix `53203c9e`, SIG-AI's live regression | **Pass**: unchanged, all green |
+| Live battles frame by frame against b6f4d52 | **Pass**: identical but for the numbers' face (item 1), the two turrets (f4ac56b) and the probe page's sky phases |
+| No drop data in a boot chunk; `?dev=1&sig=1` dev only | **Pass**: no drop id or loader in any production file; the content chunk 764.6 KB |
+| CI on the candidate | **Fails**: the determinism spec on golden 18 in all three browsers (below), besides item 1's ui-budget clip |
+
+**main-ipy06f cannot ship with the signatures round inside until one test harness is fixed.** Asks: **1 S1**, 0 S2:
+- **S1 (the track that added golden 18, SIM or GATES; small):** `tests/e2e/determinism/entry.ts` compiles only the
+  fixtures of goldens 01-17 (`raw`, `rawLast`, `rawX0`, `rawBronzeWave`), so `determinism.spec.ts` fails in Node on
+  `18-signatures-1` ("replay content 5c10bf62 does not match current content a4910167") before any browser runs:
+  on ec1f521 no golden is checked across Chromium, WebKit and Firefox, the release's one check of B13's cross-engine
+  determinism. Add golden 18's fixture to the bundle's contents (`rawSignatures1` from `tests/fixtures/signatures1.ts`,
+  compiled as `src/sim/test/helpers.ts`'s `fixtureSig1` is), then CI's e2e must pass the spec in all three browsers. Nothing in my checks suggests the sim itself is non-deterministic
+  (goldens 01-18 re-simulate in Node), but the spec is the release's evidence.
+Nits:
+1. The gallery has no `card-<id>` variant for turrets, so a card detail's check has to go through the album
+   (`cards8.mjs`); a `card('net_caster')` line in `src/dev/screens/page.tsx` would let the screen gallery cover it.

@@ -20,7 +20,7 @@ import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
-import { canHit } from './targeting';
+import { canHit, rangeOf } from './targeting';
 import { dropShell } from './testudo';
 
 export function impactSystem(ctx: Ctx): void {
@@ -206,9 +206,9 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   if (t.fort) return;
   // A Square braces (A18.17.5): no first-hit or charge knockback, like Brace.
   if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
-  // Shove (A18.17.3): the primary slides back; size, Brace and air resist the push in `applyKnock` (A2.7), never
-  // the spoil of its windup.
-  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -imp.shoveKb, drag: false, spoil: true });
+  // Shove (A18.17.3): the primary slides back, never out of the shover's reach; size, Brace and air resist the push in
+  // `applyKnock` (A2.7), never the spoil of its windup.
+  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -shovePush(ctx, imp, t, tr), drag: false, spoil: true });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
   if (primary && imp.wedgeBp > 0) wedgeHit(ctx, imp, t);
@@ -259,6 +259,19 @@ function pullToCentre(ctx: Ctx, imp: Impact): void {
 }
 
 /** Applies queued knockbacks, pulls and drags after all damage (A2.7 Knockback and pulls). */
+/**
+ * The shove's push (A18.17.3, the lead's decision of 2026-12-21): its knockback, cut to the room left between the
+ * target's edge and the end of the shover's reach, so the shover never loses a swing to its own push and a target with
+ * a shorter reach has to walk back in. 0 when the target already stands at the edge: it is only staggered and spoiled.
+ */
+function shovePush(ctx: Ctx, imp: Impact, t: UnitRt, tr: UnitRules): number {
+  const a = imp.atk;
+  const src = findUnit(ctx, imp.sourceId);
+  if (!a || !src) return imp.shoveKb;
+  const room = rangeOf(ctx, src, a) - edgeDist(imp.srcX, unitRules(ctx, src).half, t.x, tr.half);
+  return room <= 0 ? 0 : room < imp.shoveKb ? room : imp.shoveKb;
+}
+
 function applyKnocks(ctx: Ctx): void {
   const list = ctx.knocks;
   for (let i = 0; i < list.length; i += 1) applyKnock(ctx, list[i] as Knock);

@@ -15,8 +15,19 @@ rules: `docs/art-round/COMMON.md`. `S` = `/tmp/claude-0/s/448263306536/scratchpa
 - 2026-12-15: resumed after a 6-day container outage. Three node creations for re-takes (hit_blunt, swing_whoosh,
   spawn_pop) were cut off by the outage; the flow showed none of them, so nothing was created or spent. 19:47 UTC, on
   the orchestrator's go: the three re-takes (12 credits). Heavy jobs run through `S/bin/heavy.sh AUDIO`.
-- Next: master the menu cue and the voices (queued behind other tracks' quiet batches), install behind the dev switch,
-  build the listening page (`S/audio/listen/index.html`), message the orchestrator.
+- 2026-12-15 20:30 UTC: menu cue and voices mastered, the test batch installed behind the dev switch. The machine
+  then paused for about 6 days; resumed 2026-12-21 10:15 UTC (scratch intact), merged `main-ipy06f`, re-ran the voice
+  masters (countdown words cut on the 700 ms grid) and the checks, built the listening page.
+- Listening page: `S/audio/listen/index.html` (one self-contained file, 9.2 MB, 42 clips), and as a private artifact:
+  https://claude.ai/artifact/WppyrCyjzfDfCADrDerD9s (the owner's account; shared from its Share menu). Its inputs:
+  `S/audio/listen/page.json` (Danish texts, picks, ledger rows). Checked in Chromium at 400 and 1280 px: plays, no
+  console errors, no sideways scroll (`S/audio/shots/`).
+- Checks on the dev switch (2026-12-21): typecheck clean, eslint on `src/audio` and `tools/audio` clean, `src/audio`
+  and `tests/integrity` 28 files, 296 tests passed (1 skipped).
+- Next: the owner's answers (menu take, voice A or B, the effects). The full plan waits for them and for item 55's P4
+  (own music per age: plan evolve transitions as a stinger or a downbeat cross-fade). Adaptive layers: keep the siege
+  heartbeat, drop intensity and overdrive for the new cues (orchestrator, 2026-12-15; into decisions.md with the full
+  run).
 
 ## Money
 
@@ -81,3 +92,49 @@ ones so dense fights do not smear (AUD-4). Masters: `S/audio/masters/sfx/<id>.<k
 written by `install.py`; files in `public/audio/eleven/`) in place of the shipped ones for the ids and cues it covers;
 without the switch nothing changes. The extra sheet loads with the boot sheets and is never let go of. `build.py`
 prunes only `public/audio/sfx` and `music`, so a full in-house rebuild keeps the test files.
+
+## The menu cue (`music_loop.py`, `master_music.py`)
+
+All four takes came out at about 100 BPM in D major, as asked (beat-tracked 99.7-100.2 BPM; key correlation
+0.69-0.84). Loop windows on whole bars, scored by how alike the 8 beats before the jump and the 4 after sound:
+
+| Take | Shape (LRA) | Best loop | Score | Note |
+|---|---|---|---:|---|
+| 1 `9QlS` | builds from quiet (6.0 LU) | 21.6-64.7 s, 18 bars | 0.48 | the most development |
+| 2 `FRNS` | a quiet stretch at 8-16 s, big build (9.4 LU) | 24.0-72.2 s, 20 bars | 0.43 | the most dynamic |
+| 3 `ISIZ` | even energy (4.4 LU) | 14.4-62.3 s, 20 bars | **0.66** | **in the game test** |
+| 4 `aHMl` | flat (2.3 LU) | 22.8-70.7 s, 20 bars | 0.64 | |
+
+Take 3 is the build's: the intro (0-14.4 s) plays once, then the 47.93 s loop; the last 0.3 s before the jump
+cross-fade into the loop start (the jump lined up to the best phase, 0.75 ms), and the 0.3 s after the end repeat the
+start, so the seam is exact (-217 dB) for any decoder delay up to 0.3 s. EQ: -1.5 dB at 250 Hz, +2 dB at 3 kHz,
++1.5 dB shelf from 7 kHz (the takes are dark: 2-5 kHz 22-33 dB under the total). Loudness -21.0 LUFS over the loop,
+LRA 4.0, true peak -10.5 dBTP. The shipped menu cue measures -17.0 LUFS (LRA 2.0) and plays at `FILE_GAIN_DB.menu`
+-4 dB, so the new one plays at 0 dB to sound as loud in the game (`ELEVEN_MUSIC_GAIN_DB`): the A/B compares the music,
+not the level. Files: Ogg 375 KB + AAC 443 KB (the shipped cue is 278 KB; B16's 700 KB per cue holds).
+
+## The announcer (`master_voice.py`)
+
+Both voices are designed (Voice Design v3) from descriptions; the TTS nodes take them through the flow's voice port
+(checked on the node: `voice` connected to the design node). Each line mastered to -12 LUFS in its loudest 200 ms
+window (about the narrator's level) under -2 dBTP; the countdown kept as one take, so its build-up keeps its levels, cut
+into its four words and laid on the game's 700 ms grid (a word still sounding when the next starts is faded out in
+40 ms, as the narrator cuts a line). Picks by the delivery numbers (the wider pitch range, the more voiced):
+
+| Line | Voice A pick | Voice B pick |
+|---|---|---|
+| countdown | `bMOK` (range 22 st) | `5QuX` (14.7 st; its words fit the grid best) |
+| victory | `02P4` (22 st) | `LHfg` (15.7 st) |
+| defeat | `MPXN` (whispered: the "[softly]" tag gave both voices a near-whisper) | `yvTf` |
+| legendary | `DxyP` (20.4 st) | `OduJ` (14.9 st) |
+
+Voice A's shouted lines sit around 250-300 Hz (a raised, excited baritone); B around 300-340 Hz, and 210 Hz soft.
+
+## The listening page (`listen.py`, `listen_page.html`)
+
+Danish, for the owner: the menu cue before and after (level-matched, played through the loop point), all four takes,
+a 15 s fight with the old and the new effects over the shipped Stone battle cue at the game's mix (music 20.7 dB under
+the effects), every effect before and after at its designed loudness, both announcer voices alone and in context (the
+countdown over the Stone cue's opening, "Victory!" over the victory stinger, "Legendary!" after the Legendary burst,
+the music ducked 6 dB as the narrator ducks it), and the ledger. Three questions for the owner: which menu take,
+voice A or B (or no announcer), and whether the new effects are better.

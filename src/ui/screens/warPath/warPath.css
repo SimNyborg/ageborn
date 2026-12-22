@@ -114,6 +114,9 @@
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+  /* the text face's glyph box is 1.23 em tall, so a line of 1 clipped it (and its descenders) inside this
+     overflow box; 1.25 holds it, and the pill's 44 px height does not change */
+  line-height: 1.25;
 }
 .wp-profile__trophies {
   display: inline-flex;
