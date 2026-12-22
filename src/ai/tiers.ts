@@ -90,6 +90,8 @@ export interface TierParams {
    * held at the flag beat tier VII 78% in Short War). From tier V, against an enemy army with Long range troops: a
    * held ball is fought early (its D is its plain value; a wave goes at 0.6 of it), a set one is matched by training
    * with no War Council item bought, no bait goes into it, and healers and splash train against it (`balls.ts`).
+   * SIG-AI job 3 (2026-12-22) adds the held shield ball, read after a 20 s hold and remembered 2 minutes: waves at
+   * parity with a held line, Infantry in the train scores, and one base turret, not two.
    */
   answersBall: boolean;
   /**

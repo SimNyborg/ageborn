@@ -90,6 +90,13 @@
  *     research. GATES found this held long-range ball (G5's Legion screen on the live content, where no Legion
  *     exists) beating tier VII 78% in Short War (ec1f521); the B12 set did not cover it.
  *
+ * Live B12 proxy added by SIG-AI job 3 (2026-12-22):
+ *
+ * 38. `shield_ball`: `cover_ball` on the live rules: the age's Shield Wall Infantry Common (the live `resist`) in the
+ *     Infantry slot and its other Ranged cards in the empty slots, held at the flag (800) like `flag_ball`, with its
+ *     research. GATES' G5 ablation found the cover ball's gain is not the drop's: with every drop change undone the
+ *     same cards beat tier VII 83% in Short War (sig-gates 44be3d1); the B12 set did not cover it.
+ *
  * Fort driver hooks (A16.14.9, used by `tools/forts.ts`): `FortTurtleDriver` wraps any controller and
  * re-places its Fort card on every recharge (paid from its gold) on the most forward safe Home pad, else
  * the most rearward legal Home pad (the `wall_turtle` / `camp_turtle` / `tower_turtle` rows);
@@ -159,7 +166,9 @@ export type ProxyId =
   | 'legion_screen'
   | 'legion_push'
   // The live held long-range ball (SIG-AI job 2)
-  | 'longrange_ball';
+  | 'longrange_ball'
+  // The live held ball behind Shield Wall infantry (SIG-AI job 3)
+  | 'shield_ball';
 
 /**
  * A2.9.12 power habits (they override `power`): `hoard` casts only the Home slot, auto-aimed, when the
@@ -434,6 +443,29 @@ function legionScreenPlan(content: CompiledContent): Plan {
 function longRangeBallPlan(content: CompiledContent): Plan {
   const plan = clonePlan(baselinePlan(content));
   for (const age of agesOf(content)) setSlot(plan[age] as Loadout, 6, unitsOfAge(content, age).find(isLongRange)?.id);
+  return plan;
+}
+
+/** A Shield Wall troop (A5.3): an Infantry Common with the `resist` ability (drop 1 gives three of them Cover instead). */
+export const hasShieldWall = (u: UnitDef): boolean => u.group === 'infantry' && u.rarity === 'common' && u.abilities.some((a) => a.kind === 'resist');
+
+/**
+ * `shield_ball`: `cover_ball`'s plan on the live rules: the age's Shield Wall Infantry Common in the Infantry slot and
+ * its other non-Legendary Ranged cards in the empty slots. In Short War these are the cards of G5's ablation live entry
+ * (Hide Shield, Shield Bearer and Footman in front); later ages field their own Shield Wall troop.
+ */
+function shieldBallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    setSlot(l, 0, unitsWith(content, age, hasShieldWall)[0]?.id);
+    placeUnits(
+      l,
+      unitsWith(content, age, (u) => u.group === 'ranged' && u.rarity !== 'legendary').map((u) => u.id),
+      [5, 6],
+      () => false,
+    );
+  }
   return plan;
 }
 
@@ -746,6 +778,17 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     research: FLAG_BALL_RESEARCH,
     plan: longRangeBallPlan,
   },
+  // SIG-AI job 3 (2026-12-22): the held ball behind Shield Wall infantry, `cover_ball`'s settings on the live rules.
+  shield_ball: {
+    ...BALANCED,
+    id: 'shield_ball',
+    title: 'Shield ball (Hold at 800: shooters behind Shield Wall infantry)',
+    weights: [3, 3, 0, 1, 1, 3, 3],
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: shieldBallPlan,
+  },
 };
 
 /** Whether a unit belongs to a mono family group (anti-air: any unit that hits air). */
@@ -792,6 +835,8 @@ export const EXPLOIT_PROXIES: readonly ProxyId[] = [
   'longrange_turtle',
   // The held long-range ball (SIG-AI job 2, 2026-12-21: G5's Legion screen won 78% on the live content)
   'longrange_ball',
+  // The held ball behind Shield Wall infantry (SIG-AI job 3, 2026-12-22: G5's cover ball won 83% on the live rules)
+  'shield_ball',
 ];
 
 /** Every other proxy the tools know (run with `--proxies`). */

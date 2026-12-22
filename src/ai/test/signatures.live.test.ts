@@ -16,6 +16,9 @@
  * same winner), fuzz case 3 (Tempest X read Boomsworth's from 3:48, Boomsworth Tempest's from 9:53; the tier X side
  * now wins) and fuzz case 5 (Tempest VI read Echo's from 4:46; the winner flips at equal tiers). The other 14 keep
  * their c05a3fd results.
+ *
+ * The second, SIG-AI job 3 (2026-12-22, `balls.ts`), the answer to a held shield ball, moved none of the 18: no side
+ * held a line a quarter Shield Wall troops for 20 s, so no bot read one, and every match keeps its job-2 result.
  */
 import { describe, expect, it } from 'vitest';
 import { fnv1a32 } from '@/core';
