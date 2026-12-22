@@ -727,7 +727,7 @@
       "name": "Steam Golem",
       "desc": "Armored steam machine. Piston Punch: the first hit of each fight deals double damage and knocks the target back.",
       "sig": { "desc": "After a clear run it charges: faster, and its piston punch deals double and knocks back. Slows and stops end the charge." },
-      "strong": "Shooters caught in open lane.",
+      "strong": "Carbineer lines and other shooters caught in open lane.",
       "weak": "Coal Miners that eat the charge, and the Steam Driller and the Harpoon Gunner (braced, triple damage)."
     },
     "harpoon_gunner": {
