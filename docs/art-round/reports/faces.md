@@ -570,8 +570,37 @@ build; the faces (sculpts, noses, eyes and lids, brows, mouths) are the kit's.
 
 ### 5.2 Bronze
 
-In progress: the deck board went to the orchestrator before the render (`S/faces/boards/deck_bronze_plan.png`,
-`deck_bronze_before.png`; the S2-1 swaps: the Javelineer fair and the War Chariot warm, the Scorpion tan and the
-Discus Thrower rosy); the batch (15 cards and the Marble Hoplite and Sun Chariot skins, the Legion last) started
-2026-12-22 15:23. Before captures: `faces-bronze.json` (seeds 61-63; no Legion, which the live game does not spawn).
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_bronze_plan.png` from look-dev
+previews, `deck_bronze_before.png` from the shipped sheets; the S2-1 swaps: the Javelineer fair and the War Chariot
+warm, the Scorpion tan and the Discus Thrower rosy). One batch (`S/faces/tools/bronze_batch.sh`, 2026-12-22
+15:23-16:16) rendered, checked and installed the 15 human cards and the Marble Hoplite and Sun Chariot skins, the
+Legion last (a signatures drop-1 card: its pose clips are in the clip contract below).
 
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| hoplite | 1.0093 | 8.86 | 31.1 | 0.12 | 1.007 | - | ok |
+| hoplite@marble_hoplite | 1.0093 | 0.18 | 31.1 | 0.12 | 1.008 | ok (IoU min 0.999) | ok |
+| javelineer | 0.9876 | 8.93 | 22.0 | 0.05 | 0.996 | - | ok |
+| phalangite | 1.0 | 6.47 | 19.8 | 0.12 | 1.007 | - | ok |
+| standard_bearer | 1.0 | 3.45 | 20.1 | 0.25 | 1.002 | - | ok |
+| shield_bearer | 1.017 | 4.23 | 20.2 | 0.05 | 1.007 | - | ok |
+| thracian_raider | 1.0112 | 0.72 | 19.9 | 0.0 | 1.008 | - | ok |
+| rhodian_slingers | 1.0064 | 3.15 | 20.1 | 0.05 | 0.994 | - | ok |
+| discus_thrower | 0.9922 | 3.35 | 22.0 | 0.05 | 1.027 | - | ok |
+| cretan_archer | 0.9954 | 4.52 | 24.3 | 0.0 | 0.99 | - | ok |
+| belly_bowman | 0.9929 | 5.22 | 23.3 | 0.0 | 1.001 | - | ok |
+| aulos_piper | 0.9869 | 4.09 | 18.2 | 0.15 | 1.002 | - | ok |
+| amazon_rider | 1.0 | 5.45 | 18.8 | 0.4 | 0.999 | - | ok |
+| war_chariot | 1.0 | 4.47 | 20.0 | 0.11 | 1.001 | - | ok |
+| war_chariot@sun_chariot | 1.0147 | 5.7 | 19.5 | 0.11 | 1.015 | ok (IoU min 0.984) | ok |
+| scorpion | 1.0 | 3.15 | 21.4 | 0.05 | 1.0 | - | ok |
+| legion | 1.0081 | 2.64 | 19.4 | 0.05 | 1.01 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/bronze_parity.txt`): every sheet and skin OK but for the death
+  puff and KO stars of two builds, as in the pilot: the stocky Discus Thrower's 2-3% bigger, the lean Cretan Archer's
+  2-3% smaller (their `fx` scale follows the body's width). Damage spots the same; torso box drift up to 1.2 lu (the
+  builds' girth), head point drift max 2.6 lu.
+- `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; `unitSheetPixels.gen.ts`
+  regenerated; typecheck, lint, tests/integrity and src/visuals/test as in the commit message.
+- Evidence: `S/faces/boards/deck_bronze_after.png`; battles (`faces-bronze.json`, seeds 61-63) and the Army screen
+  before and after in `frames_ec/faces_bro_*` and `cards_ec/cards_bronze_*`, paired in `evidence/`.

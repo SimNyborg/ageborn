@@ -74,7 +74,7 @@
   },
   "standard_bearer_idle_01_team": {
    "frame": {
-    "x": 2601,
+    "x": 2600,
     "y": 496,
     "w": 138,
     "h": 227
@@ -314,7 +314,7 @@
   },
   "standard_bearer_walk_00_team": {
    "frame": {
-    "x": 2743,
+    "x": 2742,
     "y": 470,
     "w": 185,
     "h": 225
@@ -554,7 +554,7 @@
   },
   "standard_bearer_walk_05_team": {
    "frame": {
-    "x": 2932,
+    "x": 2931,
     "y": 461,
     "w": 181,
     "h": 221
@@ -1058,7 +1058,7 @@
   },
   "standard_bearer_attack_08": {
    "frame": {
-    "x": 2241,
+    "x": 2240,
     "y": 510,
     "w": 356,
     "h": 241
@@ -1324,7 +1324,7 @@
    "frame": {
     "x": 2153,
     "y": 529,
-    "w": 84,
+    "w": 83,
     "h": 250
    },
    "rotated": false,
@@ -1332,7 +1332,7 @@
    "spriteSourceSize": {
     "x": 300,
     "y": 198,
-    "w": 84,
+    "w": 83,
     "h": 250
    },
    "sourceSize": {
@@ -1682,7 +1682,7 @@
   },
   "standard_bearer_die_04": {
    "frame": {
-    "x": 3117,
+    "x": 3116,
     "y": 561,
     "w": 381,
     "h": 152

@@ -2,8 +2,8 @@
  "frames": {
   "aulos_piper_attack_b_02": {
    "frame": {
-    "x": 2,
-    "y": 98,
+    "x": 171,
+    "y": 2,
     "w": 59,
     "h": 81
    },
@@ -26,8 +26,8 @@
   },
   "aulos_piper_attack_b_02_team": {
    "frame": {
-    "x": 153,
-    "y": 183,
+    "x": 208,
+    "y": 139,
     "w": 46,
     "h": 45
    },
@@ -50,8 +50,8 @@
   },
   "aulos_piper_attack_b_03": {
    "frame": {
-    "x": 136,
-    "y": 98,
+    "x": 97,
+    "y": 2,
     "w": 70,
     "h": 69
    },
@@ -74,8 +74,8 @@
   },
   "aulos_piper_attack_b_03_team": {
    "frame": {
-    "x": 101,
-    "y": 183,
+    "x": 53,
+    "y": 184,
     "w": 48,
     "h": 45
    },
@@ -98,9 +98,9 @@
   },
   "aulos_piper_attack_b_04": {
    "frame": {
-    "x": 65,
-    "y": 98,
-    "w": 67,
+    "x": 136,
+    "y": 87,
+    "w": 68,
     "h": 70
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 112,
     "y": 115,
-    "w": 67,
+    "w": 68,
     "h": 70
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "aulos_piper_attack_b_04_team": {
    "frame": {
-    "x": 50,
-    "y": 183,
+    "x": 2,
+    "y": 184,
     "w": 47,
     "h": 46
    },
@@ -147,7 +147,7 @@
   "aulos_piper_attack_b_05": {
    "frame": {
     "x": 73,
-    "y": 2,
+    "y": 88,
     "w": 59,
     "h": 86
    },
@@ -170,8 +170,8 @@
   },
   "aulos_piper_attack_b_05_team": {
    "frame": {
-    "x": 2,
-    "y": 183,
+    "x": 208,
+    "y": 87,
     "w": 44,
     "h": 48
    },
@@ -195,7 +195,7 @@
   "aulos_piper_attack_b_06": {
    "frame": {
     "x": 2,
-    "y": 2,
+    "y": 88,
     "w": 67,
     "h": 92
    },
@@ -218,8 +218,8 @@
   },
   "aulos_piper_attack_b_06_team": {
    "frame": {
-    "x": 210,
-    "y": 98,
+    "x": 105,
+    "y": 178,
     "w": 42,
     "h": 50
    },
@@ -242,7 +242,7 @@
   },
   "aulos_piper_attack_b_07": {
    "frame": {
-    "x": 136,
+    "x": 2,
     "y": 2,
     "w": 91,
     "h": 82
@@ -266,8 +266,8 @@
   },
   "aulos_piper_attack_b_07_team": {
    "frame": {
-    "x": 203,
-    "y": 183,
+    "x": 151,
+    "y": 161,
     "w": 46,
     "h": 45
    },
@@ -326,7 +326,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 256,
-   "h": 236
+   "h": 232
   },
   "scale": "1.5",
   "ageborn": {
