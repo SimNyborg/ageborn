@@ -48,8 +48,8 @@ Drop 1 is finishing its milestone R (the owner's video check, then the switch-on
    stat maths, the B3 order (A18.17.17 places each kind). Layering is enforced by lint and the import-graph test.
    Content is data, strings go through i18n, art through the ArtProvider and the manifests.
 4. **Your own machine and branch.** Each track runs in its own session on its own machine. Branch from
-   `main-ipy06f` at the M0 commit or later (check that `src/contracts/content.ts` has `AttackDef.focus`; if not, stop
-   and report). Commit at least every 45 minutes and push to your branch: the container can be reclaimed. Never push
+   `main-ipy06f` at the M0 commit (1a4c635) or later (check that `src/contracts/content.ts` has `AttackDef.focus`; if
+   not, stop and report). Commit at least every 45 minutes and push to your branch: the container can be reclaimed. Never push
    to `main` or `main-ipy06f`; the orchestrator merges. The machine is yours, so no lock scripts are needed.
    `npm install` first. Never change `package.json` or the lockfile.
 5. **Your report:** `docs/signatures/reports/d2-<track>.md` (the `reports/` folder is git-ignored: `git add -f`).
@@ -65,7 +65,7 @@ Drop 1 is finishing its milestone R (the owner's video check, then the switch-on
 
 | # | Milestone | Who | Needs | Ends with |
 |---|---|---|---|---|
-| M0 | DESIGN A18.17.17, the drop-2 contracts (types only), this plan | lead | | the M0 commit on `sig`, merged to `main-ipy06f` |
+| M0 | DESIGN A18.17.17, the drop-2 contracts (types only), this plan | lead | | done: 01c9cb9 (this plan), 1a4c635 (A18.17.17, B15.4, the contracts) |
 | K1 | Burn, Focus, Rampage, Spotting | SIM-A2 | M0 | each kind with its tests; goldens 01-18 unchanged |
 | K2 | Backstep, Tunnel, Overrun | SIM-B2 | M0 | the same |
 | C2 | The drop-2 overlay, schema and strings; `contentFor({ signatures: 2 })` | CONTENT-2 | M0 | `signatures.drop2.test.ts` |
