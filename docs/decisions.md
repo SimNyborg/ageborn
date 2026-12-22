@@ -3396,3 +3396,21 @@ Item 55's batch Q4 (the audit's T-U5 to T-U8). Report: `docs/art-round/reports/p
   game's own art for what it is (the bases at stake, the General you will meet, the capsule a Daily win banks); the
   selected card (Home's mode on arrival) carries the one gold button, a tap on any card moves it, and every button
   still starts its mode at once.
+
+## Queue item 55, job 6: the tray's names, the HUD's labels and the copy pass (Track POLISH; 2026-12-22)
+
+The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art-round/reports/polish.md`, section 10.
+- **A tray shows all its names or none.** At a card width where any troop a tray can hold would need a third line at
+  11 px, no card shows a name (portrait and cost, as the genre's battle cards). Six long names have a short tray name
+  (`hud.trayName`) so 844 x 390 keeps its names; 800 x 360 and 667 x 375 show none; 1280 x 720 shows them at 12 px.
+- **No HUD label is condensed sideways.** It shrinks evenly to 11 px; below that a button's label gives way to its
+  icon and a player's name ends in an ellipsis.
+- **Late-age names come from a job, a material, a joke or the period's own future-talk**, with at most one "Star" and
+  one "Void" card name per age (the copy lint counts them). 29 Cosmic and 11 Future cards are renamed; ids stay. The
+  list is the owner's to veto; `docs/DESIGN.md` keeps the old names until then.
+- **Age names follow one pattern**, "<X> Age"; a theme (Hellas, the muskets, the Great War) lives in the flavour line.
+- **"!" only at a peak**; a toast or a hint ends plainly. **A notice says what changed for you, in one line.**
+- **A voiced line's text and its audio never disagree:** the narrator is the local Kokoro voice, so a changed line is
+  re-rendered with the same recipe in the same change (9 lines this time).
+- **No two cards of different ages share a description**, beyond an allowlist that may only shrink (today one pair,
+  Friar and Field Surgeon); the signature drops will empty it.
