@@ -3490,6 +3490,7 @@ the rule, not two matches: the bot's longest run of one card trained in a row (p
 |---|---|---|---|---|
 | Short War, Echo V/VII/X (60 matches each) | unchanged (5.9-6.7, at most 16) | 7.4 (21) -> 40.0 (77) | 11.5 (33) -> 43.4 (75) | 7.0 (18) -> 36.6 (72) |
 | Medieval window, 4 Generals x V/VII/X (240 each) | unchanged (5.7-6.0, at most 19) | 6.5 (17) -> 25.4 (62) | 6.6 (24) -> 22.1 (65) | 4.8 (14) -> 13.9 (52) |
+| War Path, tiers V-IX (160 each) | unchanged (5.4-6.6, at most 27) | 9.2 (43) -> 17.8 (95) | 11.3 (60) -> 17.1 (84) | 7.4 (18) -> 15.8 (84) |
 
 Rendered at phone size in the app's replay viewer (`S/review/j8/frames/ballwatch/`, boards
 `S/review/j8/boards/ballwatch_m{2,3,4}.png`), it shows on the lane. m2: at the read the bot fields War Chariots and
@@ -3504,7 +3505,8 @@ lane, so nothing is telepathic.
 **The plumbing.**
 - Determinism: the live regression (`signatures.live.test.ts`) gives its recorded commands and final hashes (tests8);
   `balls.test.ts` passes; every Charge row of my runs gives the same final hashes on both trees (153 rows of 153); the
-  merged tree's grids run twice give the same hashes in every row (Short 18 of 18, Medieval 72 of 72).
+  merged tree's runs made twice give the same hashes in every row (Short 18 of 18, Medieval 72 of 72, War Path 287 of
+  287).
 - Tier ordering: the live tier-order files pass on 85e8ae7 (`tierOrder.{i-0,upper,vii-iii,x-i}`, `tiers.test.ts`,
   `balls.test.ts`: 6 files, 26 tests, `heavy.sh`, 295 s). Against the balls the order is upside down. My runs on
   85e8ae7 (`sim-cli exploits --tier 5|7|10`, n = 40 per format, `item5/balls_t*.txt`), the ball's win rate, Short /
