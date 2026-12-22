@@ -11,8 +11,8 @@
 - **Job 5 (2026-12-22): item 55's batch B3, the 24 backdrops composed by hand, age by age.** All eight ages are
   committed, each checked from its board, its battle captures and the tests. The job also removes the sun's rays,
   lowers the haze, makes the flocks follow a phone's view, and draws the seam's haze only between two different looks.
-  Two captures were still queued at the close: Hill Temples and Viaduct Gorge after their last small fixes. See "Job 5"
-  at the end of this report: the boards, each age's changes, captures, scores and commits.
+  Every scene's last version is captured at game scale. See "Job 5" at the end of this report: the boards, each age's
+  changes, captures, scores and commits.
 - **Job 4 (2026-12-22): waves B and C's seven traps got the bolder 1x read.** The work is inside the shipped boxes,
   checked against `main-ipy06f`, with phone and desktop captures. See "Job 4" at the end of this report.
 - **Job 3 (2026-12-22), the follow-ups from REVIEW job 7:** the collapse kits, the two bases, the three traps at 1x and
@@ -1403,9 +1403,7 @@ Board: `boards/j5/bronze_board.jpg`.
   | Aegean Harbour | 74,138 B | 75,359 B | at most 0.30% |
   | Siege of the Bronze City | 87,717 B | 87,966 B | at most 0.19% |
 
-**At game scale** (`cap_j5/j5_bronze_*`; the Hill Temples captures show the first olive at x 470, and its re-capture with
-the olive at x 660 is queued behind two capture batches, about 23:25; the final strip is in
-`boards/j5/bronze_classic_after2.png`):
+**At game scale** (`cap_j5/j5_bronze_*`; Hill Temples re-captured at 22:57 with the olive at x 660):
 
 - The hill temple stays the landmark of the classic's view, with the great olive framing it on the right.
 - The Aegean town reads as a town of houses of different sizes climbing its headland, not a stack of one cube.
@@ -1482,8 +1480,7 @@ Board: `boards/j5/industrial_board.jpg`.
   The Viaduct Gorge's mid strip sits at the encoder's q76 within 48 KB, as before this job. Its thumbnail's team-band
   share rose from 1.44% to 2.75% with less haze on the far strip, under the 3% rule.
 
-**At game scale** (`cap_j5/j5_industrial_*`; the Viaduct Gorge captures show the first, darker wires, and its re-capture with
-the thinner wires is queued with Hill Temples' at about 23:25):
+**At game scale** (`cap_j5/j5_industrial_*`; Viaduct Gorge re-captured at 22:58 with the thinner wires):
 
 - Iron Valley's mill and its chimney carry the right of the view, and the viaduct no longer runs as one band; with less
   haze the chimneys, the viaduct and the terraces read in their brick.
@@ -1531,8 +1528,9 @@ The heaviest scene in bytes is the Monsoon River (109,666 B, from 101,959 B). Th
 - Full install: 69 test files, 4,076 tests, typecheck and lint green (`tests/integrity`, `src/visuals/test`, the
   Customize screen test, `src/i18n`), before every age's commit from Cosmic on. The Future, Stone and Medieval commits
   and the two runtime commits ran the same checks.
-- Captures: all 48 scenarios before (35372c9) and after. The Future and Stone afters were re-taken without the seam
-  column.
+- Captures: all 48 scenarios before (35372c9) and after, each after of a scene's last version. The Future and Stone
+  afters were re-taken without the seam column.
+- Final run on the closing tree (22:48-22:53): 69 test files, 4,076 tests, typecheck and lint green.
 
 ### Evidence (job 5)
 
@@ -1596,4 +1594,5 @@ The mean goes from 3.38 to 3.47. Three things hold the scenes under 3.5:
   - Modern: 99a7045;
   - Bronze: 88cb356;
   - Industrial: 142fef0.
-- **The close:** this report's close and the `decisions.md` entry.
+- **The close:** c9a8eab (this report's close and the `decisions.md` entry); the last captures' notes in the commit
+  after it.
