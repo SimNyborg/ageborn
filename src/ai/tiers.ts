@@ -139,6 +139,18 @@ export interface TierParams {
   sigFormations: boolean;
   sigLegion: boolean;
   sigWarCry: boolean;
+  /**
+   * Signatures drop 2 (DESIGN A18.17.17, docs/signatures/PLAN-2.md 6.6; `signatures2.ts`). They act only on drop-2
+   * facts (the cards' drop-2 fields and the sim's `burrowed` report), so live and drop-1 play are unchanged.
+   *
+   * - `sig2Answers` (III+): an enemy tunneler is a base threat for the turrets and the wanted turret is one that can
+   *   hit at the surfacing point; Burn cards against scouted healers (the `vsHeal` hint).
+   * - `sig2Plans` (V+): one melee troop at the gate as an enemy tunneler nears it; Tunnel against turtles and forts
+   *   (and never wasted off Charge); a marker kept alive behind own Spotting guns; Firing Lines built like walls (the
+   *   same card in pairs, Hold to form up); no charge or leap into an enemy Square, guns first against one.
+   */
+  sig2Answers: boolean;
+  sig2Plans: boolean;
 }
 
 interface Row {
@@ -191,6 +203,9 @@ const FORT_NO_BANK_FROM = 7;
 const SIG_COVER_FROM = 3;
 const SIG_FORMATIONS_FROM = 5;
 const SIG_WAR_CRY_FROM = 7;
+/** Drop-2 signature columns (PLAN-2 6.6): answers from III, plans from V (drop 1's Cover-first and formation tiers). */
+const SIG2_ANSWERS_FROM = 3;
+const SIG2_PLANS_FROM = 5;
 const FORT_BASIC: readonly FortKind[] = ['wall', 'trap'];
 const FORT_ALL: readonly FortKind[] = ['wall', 'tower', 'camp', 'trap'];
 /** "No bot reacts faster than 300 ms" (A7.3). */
@@ -272,6 +287,8 @@ export function tierParams(tier: number): TierParams {
     sigFormations: t >= SIG_FORMATIONS_FROM * 100,
     sigLegion: t >= SIG_FORMATIONS_FROM * 100,
     sigWarCry: t >= SIG_WAR_CRY_FROM * 100,
+    sig2Answers: t >= SIG2_ANSWERS_FROM * 100,
+    sig2Plans: t >= SIG2_PLANS_FROM * 100,
   };
 }
 

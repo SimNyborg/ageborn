@@ -78,6 +78,7 @@ import { parseOpenings, resolveStep, type OpeningPlan } from './openings';
 import type { Personality } from './personalities';
 import {
   atFlag,
+  FLAG_NEAR,
   coverOut,
   FORM_UP_TICKS,
   heldChargers,
@@ -97,6 +98,22 @@ import {
   unformedAtFlag,
   WAR_CRY_WAIT_TICKS,
 } from './signatures';
+import {
+  BURN_VS_HEAL_BONUS,
+  MARKER_BONUS,
+  TUNNEL_GUARD_BONUS,
+  foeHeals,
+  foeSquare,
+  lineCard,
+  lineGathering,
+  markerWanted,
+  squareAhead,
+  squareTrainBonus,
+  tunnelGuardWanted,
+  tunnelThreat,
+  tunnelTrainBonus,
+  tunnelTurretValue,
+} from './signatures2';
 import {
   BANKING_RANGE,
   fPressure,
@@ -167,6 +184,11 @@ export interface DecisionTrace {
    * shield ball (read in the last 2 minutes); null: none.
    */
   ball: 'held' | 'set' | 'shield' | null;
+  /**
+   * Drop 2 (`signatures2.ts`): the drop-2 reads of this decision that moved a score (a gate guard wanted against an
+   * enemy tunneler, an enemy Square seen, a marker wanted, Burn against healers); absent when none did.
+   */
+  sig2?: { guard?: true; square?: true; marker?: true; burn?: true };
 }
 
 export interface BrainConfig {
@@ -519,6 +541,10 @@ export class Brain {
   private shields: ShieldFacts[] = [];
   private pairOpen: { roles: readonly FormationRole[]; until: number } | null = null;
   private formUpSince: number | null = null;
+  /** Drop 2: a Firing Line card trained in a banked wave wants its own card next (V+), and until when. */
+  private lineOpen: { card: CardId; until: number } | null = null;
+  /** Drop 2: what this decision's train rules read (for the trace), or null. */
+  private sig2Read: NonNullable<DecisionTrace['sig2']> | null = null;
   private readonly opening: OpeningPlan;
   private openingIndex = 0;
 
@@ -544,6 +570,7 @@ export class Brain {
 
     // Signatures (A18.17.11, V+): the Legion cards scouted (their shields steer the turret choice).
     this.shields = legionShields(v, mem, book, t);
+    this.sig2Read = null;
 
     // Situation (A7.2). The pressure reads threats (A18.17.11, `estimate.ts`): a charging troop counts double. An
     // unblocked raider in the bot's half is a base threat wherever it stands, for the base's own defence (turrets and
@@ -551,7 +578,8 @@ export class Brain {
     const pressureValue = gateThreat(v, PRESSURE_RADIUS);
     const pressure = fPressure(pressureValue);
     const urgent = pressure >= URGENT_PRESSURE_BP;
-    const turretPressure = fPressure(pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane));
+    // Drop 2 (III+, `signatures2.ts`): an enemy tunneler on its way is a base threat for the same defence.
+    const turretPressure = fPressure(pressureValue + raidThreat(v, PRESSURE_RADIUS, e.midLane) + (t.sig2Answers ? tunnelThreat(v) : 0));
     const foeTurrets = obs.foe.turrets.filter((x) => x !== null).length;
     const foeGold = Math.trunc(mem.estimator.gold / MILLI);
     // A17.13: enemy units in their gate zone count only after the opening (30 s). Freshly spawned units
@@ -963,6 +991,7 @@ export class Brain {
       clockBp,
       ball: lrSet ? 'set' : lrHeld ? 'held' : shieldBall ? 'shield' : null,
     };
+    if (this.sig2Read) trace.sig2 = this.sig2Read;
 
     // Opening build (A7.2): planned, so no mistakes; urgent defence or a Last Stand ends it early.
     if (this.inOpening) {
@@ -1386,9 +1415,10 @@ export class Brain {
     const raiding = t.counterDepth > 0 && raidOpen(v);
     const pair = t.sigFormations && this.pairOpen !== null && v.now < this.pairOpen.until ? this.pairOpen.roles : null;
     const coverFirst = t.sigCoverFirst && wave && !coverOut(v, book, book.econ.midLane);
+    const sig2 = this.sig2TrainBonus(v);
     return {
       style: (c) => sigStyleBonus(book, P, c, scouted),
-      bonus: (c) => (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) + (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0),
+      bonus: (c) => (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) + (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) + sig2(c),
       order: (scored) => {
         if (!coverFirst) return;
         let shooter = -1;
@@ -1406,10 +1436,54 @@ export class Brain {
   }
 
   /**
+   * The drop-2 train bonuses (PLAN-2 6.6, `signatures2.ts`), each on drop-2 facts only (0 on live and drop-1 content):
+   * - III+ (`sig2Answers`): Burn cards while the enemy fields a healer;
+   * - V+ (`sig2Plans`): melee cards while an enemy tunneler nears an unguarded gate; tunnelers on Charge against a
+   *   turtle or a fort, and never off Charge; a marker while own Spotting guns have none; the own card of a Firing
+   *   Line card trained in a banked wave; guns up and chargers and leapers down against an enemy Square.
+   */
+  private sig2TrainBonus(v: View): (c: UnitCard) => number {
+    const { book, tier: t } = this.cfg;
+    this.sig2Read = null;
+    const read: NonNullable<DecisionTrace['sig2']> = {};
+    const burn = t.sig2Answers && foeHeals(v, book);
+    const plans = t.sig2Plans;
+    const guard = plans && tunnelGuardWanted(v, book);
+    const marker = plans && markerWanted(v, book);
+    const square = plans && foeSquare(v, book);
+    const line = plans && this.lineOpen !== null && v.now < this.lineOpen.until ? this.lineOpen.card : null;
+    if (burn && v.tray.some((x) => x.card.sig?.burn)) read.burn = true;
+    if (guard) read.guard = true;
+    if (marker) read.marker = true;
+    if (square) read.square = true;
+    if (Object.keys(read).length > 0) this.sig2Read = read;
+    return (c) => {
+      const s = c.sig;
+      let bp = 0;
+      if (burn && s?.burn) bp += BURN_VS_HEAL_BONUS;
+      if (!plans) return bp;
+      if (guard && c.melee && !c.siegeOnly && !s?.tunnel) bp += TUNNEL_GUARD_BONUS;
+      if (s?.tunnel) bp += tunnelTrainBonus(c, v);
+      if (marker && s?.marker) bp += MARKER_BONUS;
+      if (line !== null && c.id === line) bp += PAIR_BONUS;
+      if (square) bp += squareTrainBonus(c);
+      return bp;
+    };
+  }
+
+  /**
    * Pairs (A18.17.11 "Building", V+): a formation card trained in a banked wave opens a pair, and its partner
    * roles score {@link PAIR_BONUS} for {@link PAIR_TICKS}; a partner trained closes it.
    */
   private notePair(card: CardId, now: number, wave: boolean): void {
+    // Drop 2 (V+): a Firing Line forms between troops of one card, so a line card's partner is its own card.
+    const book = this.cfg.book;
+    if (this.cfg.tier.sig2Plans && lineCard(book, book.units[card])) {
+      const open = this.lineOpen;
+      if (open && now < open.until && open.card === card) this.lineOpen = null;
+      else if (wave) this.lineOpen = { card, until: now + PAIR_TICKS };
+      return;
+    }
     const role = this.cfg.book.units[card]?.sig?.role;
     if (!this.cfg.tier.sigFormations || !role) return;
     const open = this.pairOpen;
@@ -1436,6 +1510,8 @@ export class Brain {
       const ch = heldChargers(gathered, v.foes);
       if (unformedAtFlag(gathered, book) || (ch.any && !ch.laneClear)) return true;
     }
+    // Drop 2 (V+): line troops gather for a Firing Line; chargers and leapers wait while a Square stands ahead.
+    if (t.sig2Plans && (lineGathering(gathered, v, book, FLAG_NEAR) || squareAhead(gathered, v.foes, book))) return true;
     if (t.sigWarCry) {
       const left = mem.warCries.readyIn(gathered, v.now);
       if (left !== null && left > 0 && left <= WAR_CRY_WAIT_TICKS) return true;
@@ -1518,6 +1594,8 @@ export class Brain {
       if (foeAir && def.hitsAir) value = mulBp(value, BP + AIR_TURRET_BONUS_BP);
       // A18.17.11 (V+; VII+ remember it): a turret a scouted Legion's shields do not stop, the anti-air style +50%.
       if (turretAnswersShell(this.shields, id, book)) value = mulBp(value, BP + LEGION_TURRET_BONUS_BP);
+      // Drop 2 (III+, "use a gate turret"): against enemy tunnelers, a turret that reaches their surfacing point.
+      if (this.cfg.tier.sig2Answers) value = tunnelTurretValue(value, def, v.foes);
       if (P.signatureCards.includes(id)) value = mulBp(value, BP + P.signatureBiasBp * 4);
       if (!best || value > best.value) best = { slot, card: id, cost, value };
     });
