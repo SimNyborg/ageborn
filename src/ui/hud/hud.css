@@ -962,8 +962,7 @@
   margin-bottom: 6px;
   color: var(--hud-dim);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
 }
 
 .hud-dropdown-empty {
@@ -1032,8 +1031,7 @@
   font-size: 12px;
   font-weight: 900;
   white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   box-shadow: 0 0 0 1.5px var(--hud-ink);
   animation: hud-banner 2.6s var(--ui-ease-out) forwards;
   pointer-events: none;
@@ -2011,8 +2009,7 @@
   color: var(--hud-gold);
   font-size: 12px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
 }
 
 .hud-card-info-desc {
@@ -4451,8 +4448,7 @@
 .hud-esc-title {
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--hud-dim);
 }
 .hud-esc-row {
