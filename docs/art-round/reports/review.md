@@ -3197,9 +3197,95 @@ Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2
 Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both
 sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
 
-Progress (kept current until the verdicts): item 2's verdict done (20:43 UTC; my battle captures still to add);
-item 3's verdict done (20:52; my captures to add); item 5's verdict done (21:42; the grid-wide same-card runs and the
-rendered matches to add); items 1 and 4 wait for their last captures (the capture queue).
+Progress (kept current until the verdicts): items 1, 2, 3 and 5 have their verdicts (item 1 at 22:30 UTC); item 4
+waits for its frame pairs (the battle captures are running); FACES' re-dealt Stone (`faces` f965376) is checked in data.
+
+### 1. POLISH's jobs 4, 5 and 6 (item 55: job 7's S2 and nits, Q4's calmer screens, Q1's copy pass)
+
+What I judged on `main-ipy06f` 85e8ae7 against live 35372c9 (production builds `S/review/j8/dist-{live,after}`):
+- every gallery screen on both builds at 844 x 390 and 1280 x 720 (`bin/scr7.mjs`: 129 screens each, with the facts of
+  every visible text element), their pairs (`boards/scr/`) and text-fit diff (`metrics/fitdiff_{844,1280}.txt`);
+- the flows (`bin/flow7.mjs` on both builds): a real Ladder battle on the autopilot to its Result over the battle, with
+  the Result's class then set to a win's and a draw's over the same battle (`ladderwin`); the onboarding battle's tray at
+  667 x 375, 800 x 360, 844 x 390 and 1280 x 720 with every name's facts (`trays`); a veteran's Ladder tray at the four
+  sizes (`traysfull`); the slow first visit and the splash;
+- POLISH's boards (`S/polish/boards4`, `boards5`, `boards6`) for what the gallery does not reach (Mode select's
+  selection, More stats open, the HUD at four sizes);
+- the strings and the content diff, the nine re-voiced lines (`metrics/voice_new.txt`), and the repository's
+  `ui-budget.spec.ts` on the merged build (`heavy.sh`, Chromium, 2 workers): **280 passed** (37.0 min,
+  `logs/budget-afterb.log`).
+
+**Job 4 (job 7's S2 and nits).** The Result over its battle is slate for a win and a draw (`meta.css`; the palette test
+keeps violet out of `meta.css`, `result.css` and `lobby.css`). Confirmed on a real Ladder Victory over its battle on
+both builds (the dev autopilot, a veteran save; `runs/flow/*/ladderwin/`, board `boards/ladder_scrim_phone.png`): live
+`rgba(40, 28, 72) -> rgba(18, 14, 40)` under the gold glow, 85e8ae7 `rgba(29, 31, 36) -> rgba(15, 18, 24)`; with the
+draw's class over the same battle, live `rgba(36, 32, 60) -> rgba(16, 14, 32)`, 85e8ae7 `rgba(26, 29, 36) -> rgba(14,
+17, 23)` under a stone glow. The Friend tile, the Profile icon, the crate's seal, the foil pill, the AI tier pills, the
+Aeon rim and the Power mint read as POLISH's crops show (`S/polish/boards4/crops-*.png`). On a slow first visit
+(`boards/slow_splash.png`) live shows three dark shadow smudges under the light before the troops arrive; 85e8ae7 the
+light alone, then the road; the troops come with their shadows.
+
+**Job 5 (Q4, calmer screens).**
+- Mode select: one gold primary (the selected card's button); the others slate; one shared dusk stage with each mode's
+  own picture from the game's art; titles in sentence case. Live had two gold Battle buttons side by side.
+- Tiles: one class mark per tile where the name shows (glyph and word under it, sentence case: the Album, the Army
+  grid on desktop); one state mark. Caps only on short tags (Victory, the rarity word, LIVE, VS, AI).
+- Card detail: three key figures with icons and the next level's gain, then the card text, then More stats (a quiet
+  44 px row); the class counters stay first. Profile: best trophies, record and collection large, the rest behind
+  More stats. Nothing a decision needs is behind More: the counters, the three figures and the cost stay out.
+- The gallery's text-fit diff finds no new own-overflow, ellipsis or condensed text at either size
+  (`metrics/fitdiff_{844,1280}.txt`); its "clip" and "wrap" flags are scroll positions and the key figures' tall
+  display face (checked on the screenshots), its overlaps scrolled content under the action bar or a child inside its
+  parent.
+
+**Job 6 (the tray rule, fit.ts, the renames, the copy pass).**
+- `fit.ts` never squeezes: a label shrinks evenly in half pixels to 11 px, then the Council, Evolve and Stance labels
+  give way to their icons and the foe's name ends in an ellipsis (no `scaleX` on any text). In the onboarding battle
+  (`runs/flow/after/trays/`): no text has a transform at any size; the tray names are hidden at 667 x 375 and
+  800 x 360 and shown at 844 x 390 (11 px) and 1280 x 720 (12 px), one rule per size; the Council label gives way to
+  its icon at the two small sizes; no label overflows.
+- A veteran's Ladder tray without names (`boards/traysfull_small_android.png`; seven slots, four troops of four
+  classes) still tells its cards apart by the class glyph on each card's corner, the cost and the portrait; live showed
+  the same names condensed sideways ("Phalangite") or half under the cooldown timers. Two cards of one class would rest on their
+  portraits alone (35-54 px). At 844 x 390 names show and break with a hyphen ("Pha-langite", "Jave-lineer").
+- The renames are all in the strings (29 Cosmic, 11 Future, the four War Path levels, the ten cosmetics), and the
+  descriptions follow them ("Four Deckhands drop in", "a Stand-In every 6 s", "sent by the Shuttle Pad"). The old
+  names survive only in code comments.
+- The copy pass reads well: "epic", "unleashes" and the number-word mix are gone, one wording per keyword, the narrator's
+  new lines have the house voice ("New age! The old spears go to the museum."). The nine re-voiced lines sit with the
+  kept ones: 1.9-3.1 s, mean -16.0 to -16.7 dB, peaks -0.9 to -1.4 dBFS (kept: -15.8 to -16.7, -1.2 to -1.4).
+
+**The brief's questions.**
+- *One obvious primary per screen, nothing needed behind More?* Yes. Mode select now has one gold button (live had two);
+  Home, the Result and the card detail keep one each; the counters, the three figures and the cost stay out of More.
+- *Do the names carry the house voice?* Most do: a job (Deckhand, Lance Corporal, Projectionist, Beacon Keeper, Tendril
+  Nurse, Hush Monk, Sky Hermit, Space Cadet), a material (Bulkhead, Glass Rain, Crater Bunker), a joke (Can Opener,
+  Queue Jumper, Plughole, Laser Pointer, Huddle Gun, Freeze Frame, Stand-In, Moon Whale, Glitter Trap, Sparkler, Long
+  Shot, Clock Titan). Four would fit ten other games unchanged (Black Hole, Drop Pods, Ray Gun, Shard Launcher), and Ray
+  Gun is also a famous named weapon in another series. The owner has the veto; I would swap those four.
+- *Can a battle without tray names tell the cards apart?* Yes (above), by class glyph, cost and portrait.
+
+**Asks, item 1.**
+- **S2-1 (POLISH, copy): the Gunpowder age has two names.** "Gunpowder Age" in full, "Muskets" in its short form
+  (`ui.army.ageShort.gunpowder`, `warPath.regionShort.gunpowder`: the Army's age tabs, the War Path's spans). The copy
+  guide's pattern makes it "Gunpowder".
+- **S2-2 (POLISH, Army on phones): the In battle tiles show no class mark at 844 x 390** (live showed the corner glyph).
+  `CardTile` counts them as named and drops the corner glyph; the phone container query in `warplan.css` then hides the
+  name and the class word, so the tile has none. Desktop is right (the name and the class word). Same on the Result's
+  MVP tile (a nit there).
+- Nits:
+  1. The four stock names above (the owner's call).
+  2. "Crater Bunker: A starlit wall." The name says a bunker in a crater; one of them should give.
+  3. The new "Overtime Armour" is spelled the British way where the card text says "armored"; the copy lint could hold
+     one spelling.
+  4. The old names live on in code comments (cosmic.ts, future.ts, warPath.ts, rosterShape.ts, types.ts).
+  5. "Jave-lineer" breaks inside "javelin"; prefer the break after the stem ("Javelin-eer") or a short tray name.
+  6. 800 x 360 loses every name because three roster names need a third line there (Battering Ram, Rifle Grenadier,
+     Overclock Engineer); three more short tray names would bring names back at that common Android size.
+  7. POLISH's own open items: Mode select's gold-tinted length note and Gold Rush box.
+
+**Verdict, item 1: can ship once S2-1 and S2-2 are fixed** (a string each and one tile rule; or with the exception
+recorded). Job 7's S2 and all six nits are fixed. Asks: 0 S1, 2 S2, 7 nits.
 
 ### 2. FACES' roll-out: the Medieval re-check, Stone, Bronze, Gunpowder
 
