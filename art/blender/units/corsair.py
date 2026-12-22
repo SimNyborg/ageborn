@@ -32,6 +32,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -75,6 +76,12 @@ LOOK_HIGHLIGHT = 0.93
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder bruiser (a square jaw, small deep-set eyes) with a hooked nose
+# and his own black beard, moustache and eyepatch, grinning: a stocky build
+HEAD_TYPE = H.card("gunpowder", "bruiser", hair=None, beard=None, moustache=None, nose="hook", nose_k=1.05,
+                   mouth="grin", tone="tan")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", BEARD: "fur", BEARD_LT: "fur", B.CREAM: "cloth", STRIPE: "cloth", BREECH: "cloth",
                   _FAR(BREECH): "cloth", BOOT: "leather", _FAR(BOOT): "leather", B.TAN: "leather",
                   _FAR(B.TAN): "leather", HAT: "cloth", FEATHER: "bone", B.LEATHER: "leather", B.BRASS: "bronze",
@@ -95,7 +102,7 @@ GHOST_KINDS = {"#C8DCD6": "skin", "#7E968F": "fur", "#9DB3AC": "fur", "#748C85":
                "#9EB2AC": "leather", CL.scale("#9EB2AC", 0.8): "leather", "#3C4A47": "cloth", "#F0F6F4": "bone",
                "#6A7C77": "leather", "#9DB8AE": "bronze", "#D6EEE8": "iron", "#9AB8B1": "iron", "#A9BBB4": "cloth",
                "#55646A": "iron", "#34403E": "leather", "#C4D6CC": "gold"}
-SKINS = {"ghost_corsair": {"palette": GHOST, "kinds": GHOST_KINDS}}
+SKINS = {"ghost_corsair": {"palette": dict(SKIN_PALETTE, **GHOST), "kinds": GHOST_KINDS}}
 
 HR = (0.0, B.ARM_Y["r"], B.HAND_Z)   # near hand: cutlass
 HL = (0.0, B.ARM_Y["l"], B.HAND_Z)   # far hand: grapnel
@@ -178,16 +185,12 @@ def build(rig):
     rig.part("torso", g, B.CREAM)
 
     # head: beard, one visible eye, a patch on the far eye with a strap across the brow
-    head = Geo().blob((2, 0, 49.0), (11.8, 11.2, 11.6), p=2.3)
-    head.blob((6, 0, 43.5), (8.6, 9.4, 6.2), p=2.2)
-    head.blob((14.2, -0.6, 47.6), (3.9, 3.3, 3.5), p=2.0)
     beard = Geo().blob((7.4, 0, 41.2), (8.6, 10.4, 5.6), p=2.3)
     beard.blob((10.4, 0, 37.6), (4.8, 5.4, 4.4), p=2.2)
     hair = Geo().blob((-5.5, 0, 47.0), (5.8, 10.6, 6.4), p=2.2)
-    K.face2(rig, [head, beard, hair], B.SKIN, cx=12.2, cz=50.2, eye_dy=(-4.6, 4.4),
-            eye_r=(3.8, 3.6, 4.5), brow=BEARD, mouth_dz=-8.8, mouth_x=13.6,
-            eye_at=(14.0, 50.4), mark_r=4.2)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=BEARD, c=(2, 0, 49.0), r=(11.8, 11.2, 11.6), cx=12.2, cz=50.2,
+           nose=(14.2, -0.6, 47.6), eye_dy=(-4.6, 4.4), eye_r=(3.8, 3.6, 4.5), mouth_x=13.6, mouth_dz=-8.8,
+           capped=True, extra_geos=[beard, hair], brow_hex=BEARD)
     rig.part("head", beard, BEARD, finish="hair")
     g = Geo()                                  # W2: lighter rounded tufts in the beard (two-tone hair, W1 review)
     for c, r in (((12.2, -6.6, 40.6), (2.4, 1.6, 2.2)), ((9.2, -8.4, 43.6), (2.2, 1.6, 2.4)),
@@ -279,6 +282,8 @@ def build(rig):
     rig.part("coin", g, COIN, finish="metal", outline=0.6)
 
     rig.track("bladeTip", "hand_r", (hx + 8.2, hy, hz + 4 + BL - 1.5))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (1.87, 47.67))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

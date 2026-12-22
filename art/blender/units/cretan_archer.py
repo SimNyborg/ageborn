@@ -28,6 +28,7 @@ import math
 
 from ageborn_art import colors as CL
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_medieval as K
 from ageborn_art import kit_bronze as KB
 from ageborn_art import kit_bronze_detail as KD
@@ -47,12 +48,16 @@ FEET = (112, 222)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 32), "muzzle": (33, 34)}  # muzzle: release frame
 NO_RETIME = True
 
-SKIN = BZ.SKIN
-HAIR = BZ.HAIR
+# the head (Track FACES, item 55 T-R2): the Bronze lean type with a pointed chin, a long nose and a goatee, squinting
+# along the arrow: the Cretan bowman, a lean build
+HEAD_TYPE = H.card("bronze", "lean", hair=None, beard="goatee", jaw="pointed", nose="long", nose_k=1.05, lid=0.42,
+                   low_lid=0.2, look=(0.5, 0.1), mouth="grim", tone="brown")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, BZ.SKIN, BZ.HAIR)
 LEATHER = BZ.LEATHER
 DARK_LEATHER = BZ.LEATHER_DK
 HOSE = BZ.LINEN
-SLEEVE = BZ.SKIN
+SLEEVE = SKIN
 BOOT = BZ.LEATHER
 WOOD = "#E2D6BC"
 GRIP = BZ.PLUM
@@ -97,7 +102,7 @@ def build(rig):
     global RIG
     RIG = rig
     BZ.skeleton_v3(rig)          # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    BZ.sandal_legs_v3(rig, greaves=False)
+    BZ.sandal_legs_v3(rig, skin=SKIN, greaves=False)
 
     # quiver on the back (drawn first so the body covers its lower end)
     g = Geo().capsule((-9.5, 5.0, 22.0), (-13.5, 5.0, 44.0), 3.6, 4.0)
@@ -144,20 +149,16 @@ def build(rig):
     # a dagger in a dark sheath behind the near hip (an aged bronze locket, chape and pommel)
     KD.scabbard(rig, "dagger", "torso", (-6.4, -10.2, 21.4), (-10.6, -10.6, 13.0), r=(1.8, 1.3), hilt=3.4)
 
-    # head: face kit, a short beard, the team Phrygian cap with a forward-curling tip
-    head = Geo().blob((2, 0, 48.2), (11.0, 10.4, 11.2), p=2.3)
-    head.blob((13.6, -0.6, 45.8), (3.0, 2.8, 3.0), p=2.0)  # nose
+    # head (heads.py): the lean type with a goatee, the team Phrygian cap with a forward-curling tip
     cap = Geo().blob((0.5, 0, 52.4), (11.8, 11.4, 9.6), p=2.3, taper=(1.02, 0.78))
     cap.clip((0, 0, 50.5), (0, 0, -1))
     cap.clip((10.0, 0, 50.0), (1, 0, 0.6))
     cap.capsule((-1.0, 0, 58.5), (4.0, 0, 64.0), 5.2, 3.6)
     cap.capsule((4.0, 0, 64.0), (9.5, 0, 63.0), 3.6, 2.4)
     cap.capsule((9.5, 0, 63.0), (11.5, 0, 59.5), 2.4, 1.4)
-    K.face2(rig, [head, cap], SKIN, cx=11.8, cz=48.4, eye_r=(3.7, 3.4, 4.3), brow=HAIR,
-            mouth_dz=-6.8, mouth_x=12.6, eye_at=(13.6, 48.6), mark_r=4.0, mouth_w=5.0)
-    rig.part("head", head, SKIN)
-    g = Geo().blob((10.6, -0.4, 39.6), (3.6, 5.0, 3.0), p=2.2)
-    rig.part("head", g, HAIR, finish="hair")
+    H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 48.2), r=(11.0, 10.4, 11.2), cx=11.8, cz=48.4,
+           nose=(13.6, -0.6, 45.8), eye_r=(3.7, 3.4, 4.3), mouth_x=12.6, mouth_dz=-6.8, mouth_w=5.0, capped=True,
+           extra_geos=[cap])
     rig.part("head", cap, team=True)
     g = Geo().capsule((7.6, 0, 64.0), (9.6, 0, 63.1), 3.2, 2.7)          # the cap's curl in team-dark (two tones)
     g.capsule((9.6, 0, 63.1), (11.6, 0, 59.3), 2.7, 1.7)
@@ -236,6 +237,8 @@ def build(rig):
     rig.part("arrow_hand", g, PARCH, outline=0.6)
     # the arrow spawns where its head rests at full draw
     rig.track("muzzle", "hand_r", (ax0 + ARROW + 3, hy - AY, hz + AZ))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (1.82, 51.64))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

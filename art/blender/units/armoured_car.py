@@ -34,6 +34,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -74,6 +75,10 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 0.8           # (1.2: highlight share 0.118-0.120, 0.95: 0.103-0.106; rivet rows, gun bands)
 LOOK_SHADE = IW.SHADE_BIG
 LOOK_RIM = dict(IW.RIM_SOLDIER, lift=0.45)   # (0.6: the mudguards' lit edges counted as highlight)
+# the head (Track FACES, item 55 T-R2): the Industrial bruiser (a square jaw, a broken nose, small deep-set eyes) with
+# a walrus moustache: the car's commander
+HEAD_TYPE = H.card("industrial", "bruiser", hair=None, beard=None, moustache="walrus", tone="tan")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.IRON: "iron", I.IRON_DK: "iron", I.IRON_LT: "iron", IRON_HI: "iron", SOOT: "iron",
                            TYRE: "polymer", TREAD: "polymer", MUD: "stone", I.BRASS_LT: "bronze", I.CREAM: "ceramic",
                            I.SKIN: "skin", I.HAIR: "fur", I.LEATHER: "leather", I.GLASS: "glass", "team": "iron"})
@@ -177,13 +182,11 @@ def build(rig):
     rig.part("casing", g, I.BRASS_LT, finish="metal", outline=0.4)
     cx, cy, cz = tx - 2.0, -2.0, tz + 12.0
     rig.joint("cmdr", "turret", (cx, cy, cz))
-    head = Geo().blob((cx, cy, cz), (5.2, 5.0, 5.0), p=2.3)
-    head.blob((cx + 5.0, cy - 0.4, cz - 1.0), (1.8, 1.6, 1.7), p=2.0)
     from ageborn_art import kit_medieval as K
-    K.face2(rig, [head], I.SKIN, cx=cx + 4.2, cz=cz + 0.6, eye_dy=(cy - 2.2, cy + 2.2), eye_r=(2.0, 1.9, 2.4),
-            pupil_r=(0.9, 1.3, 1.5), brow=I.HAIR, brow_w=0.5, mouth_dz=-3.4, mouth_x=cx + 4.6, head="cmdr",
-            mouth_w=3.0, eye_at=(cx + 4.8, cz + 0.8), mark_r=2.2)
-    rig.part("cmdr", head, I.SKIN)
+    H.head(rig, HEAD_TYPE, skin=I.SKIN, hair=I.HAIR, c=(cx, cy, cz), r=(5.2, 5.0, 5.0), cx=cx + 4.2, cz=cz + 0.6,
+           nose=(cx + 5.0, cy - 0.4, cz - 1.0), eye_dy=(cy - 2.2, cy + 2.2), eye_r=(2.0, 1.9, 2.4),
+           pupil_r=(0.9, 1.3, 1.5), mouth_x=cx + 4.6, mouth_dz=-3.4, mouth_w=3.0, capped=True, joint="cmdr",
+           brow_hex=I.HAIR)
     g = Geo().blob((cx - 0.4, cy, cz + 2.8), (5.6, 5.6, 3.2), p=2.4)
     g.clip((0, 0, cz + 1.6), (0, 0, -1))
     rig.part("cmdr", g, I.LEATHER)
@@ -201,6 +204,7 @@ def build(rig):
         g.sphere((-4.0 + dx, -8.0, 56.0 + dz), r, cuts=4)
     rig.part("wsmoke", g, SOOT, finish="dust", outline=0.6)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (-12.53, 58.48), joint="cmdr", torso=("hull",))   # the shipped head tracker
     # damage spots (queue item 40; art/blender/README.md, spot_preview.py): never on the face or skin
     # the team side panel and turret, the roof, the bonnet and the front wing; engine smoke from the bonnet
     # and the exhaust at the back

@@ -65,6 +65,7 @@ RIG = None
 
 
 def build(rig):
+    rig.visor_rest = "dot"   # Track FACES: this card's resting visor glyph (kit_future)
     global RIG
     RIG = rig
     KF.skeleton_v3(rig, head=(2, 0, 37))

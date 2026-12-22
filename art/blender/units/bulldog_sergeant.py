@@ -22,6 +22,7 @@ Animation (ANIM_SPEC G1 swagger jog at card 75 x 1.25 = 93.75 lu/s, appendix B b
 Art round W3 (the detail standard): damage spots measured in posed frames (item 40). A melee unit: no aimed clips.
 """
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -55,6 +56,12 @@ PEAK = "#2A2A2E"
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.0     # (the soldiers' 0.7 left his matte cap and cloth near the 0.06 highlight floor in look-dev)
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern bruiser with a jowly jutting underbite under his own bristling
+# moustache, beady eyes under an angry brow, scowling: the sergeant, a stocky build
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, jaw="jut", chin_k=1.2, moustache=None, brow="angry",
+                   brow_w=1.4, mouth="frown", tone="rosy")
+BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", STUBBLE: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth",
                            KM.CREAM: "cloth", TROUSERS: "cloth", R.OLIVE: "cloth", PEAK: "leather",
                            MW.BOOT: "leather", "#2B2A2E": "leather", R.LEATHER: "leather", R.TOOTH: "bone",
@@ -67,7 +74,8 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    W.trooper(rig, hat=None, stubble=True, rolled=True, chevrons=3, fist=6.4, mouth_w=6.6, mouth_shape="grim",
+    W.trooper(rig, head_spec=HEAD_TYPE,
+              hat=None, stubble=True, rolled=True, chevrons=3, fist=6.4, mouth_w=6.6, mouth_shape="grim",
               boot=MW.BOOT)
     MW.hat(rig, "peaked")                 # W3: the cap's crown piping, side seam and lit top
     g = Geo().blob(*CHEST, p=2.3)          # barrel chest over the tunic
@@ -92,6 +100,8 @@ def build(rig):
         g.blob((14.4, y, 38.6), (0.9, 0.8, 1.3), p=2.2)
     rig.part("head", g, R.TOOTH, outline=0.3)
     rig.track("clubHead", "hand_r", FIST)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 46.82), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

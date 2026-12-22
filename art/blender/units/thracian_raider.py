@@ -28,6 +28,7 @@ from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze as K
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -60,8 +61,14 @@ EDGE = "#F4ECD6"          # the honed edge (kit_bronze.rhomphaia)
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze lean type with a hooked nose, a droopy moustache, sly heavy lids
+# glancing back and arched brows: a fair northern raider, a lean build
+HEAD_TYPE = H.card("bronze", "lean", hair=None, beard=None, moustache="droopy", nose="hook", nose_k=1.1, lid=0.46,
+                   lid_tilt=0.5, look=(-0.6, 0.0), brow="arched", mouth="smirk", tone="porcelain")
+BUILD = "lean"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 and boots_v3 darken the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", FOX: "fur", FOX_DK: "fur", CREAM: "fur",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", FOX: "fur", FOX_DK: "fur", CREAM: "fur",
                   HIDE: "leather", _FAR(HIDE): "leather", _FAR(CREAM): "fur", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.SAND_LT: "cloth", B.BRONZE_HI: "bronze", B.BRONZE: "bronze", B.AGED: "bronze",
@@ -96,7 +103,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, greaves=False)
+    B.sandal_legs_v3(rig, skin=SKIN, greaves=False)
     K.boots_v3(rig, color=HIDE, cuff=CREAM)
 
     K.tunic(rig, team=True, hem_color=None)
@@ -128,19 +135,15 @@ def build(rig):
     g = Geo().sphere((3.0, -7.0, 36.0), 1.8, cuts=2)                  # brooch
     rig.part("torso", g, B.BRONZE_HI, finish=B.POLISH, outline=0.4)
 
-    # head: face kit, drooping moustache, the fox cap on its own joint
-    mous = Geo()
-    for y in (-3.0, 3.0):
-        mous.blob((13.2, y, 45.2), (2.6, 3.0, 1.5), p=2.2, rot=(0, 0, 0))
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), brow_tilt=2.6, extra=[mous], mouth_z=43.4)
-    rig.part("head", mous, B.HAIR, finish="hair", outline=0.5)
+    # head (heads.py): the lean type with a hooked nose and the kit's droopy moustache, the fox cap on its own joint
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), mouth_z=43.4)
     rig.joint("cap", "head", CAP_C)
     _cap(rig, "cap", CAP_C)
     rig.joint("cap_loose", "root", CAP_C, hidden=True)
     _cap(rig, "cap_loose", CAP_C, tail=False)
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.0, r1=3.6)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.0, r1=3.6)
         g = Geo().blob((0, B.ARM_Y[s], B.HAND_Z + 3.4), (4.4, 4.4, 1.8), p=2.6)
         rig.part(f"fore_{s}", g, HIDE, outline=0.7)
 
@@ -149,6 +152,8 @@ def build(rig):
     rig.track("bladeTip", "rhom", tip)
     rig.joint("rhom_loose", "root", (0, 0, 0), hidden=True)
     K.rhomphaia(rig, "rhom_loose", (0.0, -2.0, -20.0), blade_color=B.AGED)   # cartwheels face-on: aged bronze keeps the colour rule
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.51, 49.08))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

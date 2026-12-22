@@ -26,6 +26,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -77,6 +78,11 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 # W2 review nit 5: the hide kind's 3-5 lu blotches (and the small dapples) read as grit on the grey at 1x; the
 # coat takes the fur kind (fine hair streaks along the form) and six larger, softer dapples carry the dappled grey
 COAT_KIND = "fur"
+# the head (Track FACES, item 55 T-R2): the Gunpowder lean type with a pointed nose, arched brows and his own dashing
+# handlebar moustache, nose in the air: the proud light horseman
+HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="pointed", lid=0.3, look=(0.3, 0.3),
+                   brow="arched", mouth="smirk", tone="fair")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {COAT: COAT_KIND, COAT_DK: COAT_KIND, COAT_LT: COAT_KIND, DAPPLE: COAT_KIND, POINTS: COAT_KIND,
                   MANE: "fur",
                   HOOF: "bone", STEEL: "iron", BLADE: "iron", NOSE: "hide", B.CREAM: "cloth", BRAID: "cloth",
@@ -249,12 +255,9 @@ def build(rig):
     g = Geo().blob((-12.0, 0, 58.5), (6.0, 9.6, 3.2), p=2.6, rot=(0, -35, 0))
     rig.part("ktails", g, team=True)
     # head: face kit, moustache, helmet with a brass comb and a streaming team crest
-    kh = Geo().blob((1.5, 0, 87), (8.8, 8.4, 8.6), p=2.3)
-    kh.blob((10.4, -0.5, 85.8), (2.8, 2.5, 2.8), p=2.0)
-    K.face2(rig, [kh], B.SKIN, cx=8.8, cz=87.0, eye_dy=(-3.6, 3.2), eye_r=(3.0, 2.8, 3.3),
-            pupil_r=(1.2, 1.7, 2.0), brow=MANE, brow_w=0.8, mouth_w=4.2, mouth_dz=-5.2,
-            head="khead", eye_at=(10.4, 87.2), mouth_x=9.6, mark_r=3.0)
-    rig.part("khead", kh, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=MANE, c=(1.5, 0, 87), r=(8.8, 8.4, 8.6), cx=8.8, cz=87.0,
+           nose=(10.4, -0.5, 85.8), eye_dy=(-3.6, 3.2), eye_r=(3.0, 2.8, 3.3), pupil_r=(1.2, 1.7, 2.0), mouth_x=9.6,
+           mouth_dz=-5.2, mouth_w=4.2, capped=True, joint="khead", brow_hex=MANE)
     g = Geo().blob((9.4, -3.6, 82.6), (2.6, 4.6, 1.8), p=2.2, rot=(30, 0, 0))
     g.blob((9.4, 2.8, 82.6), (2.6, 4.6, 1.8), p=2.2, rot=(-30, 0, 0))
     g.sphere((9.2, -8.0, 84.0), 1.4, cuts=3)                          # curled moustache tips

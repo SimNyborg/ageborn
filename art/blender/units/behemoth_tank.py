@@ -47,6 +47,7 @@ needs no aimed clip: it has no body clip and is drawn pointing up and forward in
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_modern as KM
 from ageborn_art import look
@@ -99,6 +100,10 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_MACHINE
 # a stronger core shadow and gradient than the smaller hulls' (the Sky Fortress's): the long hull and the big dome need
 # the light-to-shadow turn to read as edges at game scale
 LOOK_SHADE = dict(MW.SHADE_MACHINE, core=0.30, core_width=0.26, gradient=3.0, cavity=0.85)
+# the head (Track FACES, item 55 T-R2): the Modern bruiser (a square jaw, a broken nose, small deep-set eyes) with a
+# walrus moustache: the tank's commander
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, moustache="walrus", tone="brown")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.OLIVE: "iron", R.OLIVE_LT: "iron", CAMO: "iron", MW.CHIP: "iron", R.GUNMETAL: "iron",
                            R.STEEL: "iron", R.RUBBER: "polymer", R.SIGNAL: "polymer", KM.STRIPE_DK: "polymer",
                            KM.CREAM: "cloth", R.KHAKI: "cloth", R.LEATHER: "leather", KM.MUD: "stone", R.WOOD: "wood",
@@ -303,7 +308,7 @@ def build(rig):
     g = Geo().blob((cx, 0, cz + 5.0), (7.4, 8.0, 5.0), p=2.4)
     rig.part("cmdr", g, team=True)
     hz = cz + 15.0
-    KM.crew_head(rig, "c_head", "cmdr", (cx + 1.0, 0.0, hz), k=1.05, brow=R.HAIR)
+    KM.crew_head(rig, "c_head", "cmdr", (cx + 1.0, 0.0, hz), k=1.05, brow=R.HAIR, spec=HEAD_TYPE)
     g = Geo().blob((cx + 0.6, 0, hz + 3.6), (9.0, 8.6, 6.2), p=2.3)     # steel helmet
     g.clip((cx + 1.0, 0, hz + 1.2), (0, 0, -1))
     rig.part("c_head", g, R.OLIVE, finish="gloss")
@@ -351,6 +356,7 @@ def build(rig):
     R.smoke_puff(rig, "hull", (-10.0, -6.0, 100.0), size=2.2, name="wreck", color="#6E6A66")
     KM.crew_runner(rig, "bail", "root", (0.0, -40.0, 0.0), k=1.3)
     rig.track("_foot", "odo", (0, 0, 0))
+    H.pin_head(rig, (-24.19, 118.72), joint="c_head", torso=("hull",))   # the shipped head tracker
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

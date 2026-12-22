@@ -25,6 +25,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import moves as M
 from ageborn_art.anim import merge, squash
@@ -44,6 +45,9 @@ NO_RETIME = True
 ROCK = "#9A948A"
 RATTLE = "#B8A07A"
 
+# the head (Track FACES, item 55 T-R2): the Stone elder (high cheekbones, a big hooked nose, drooping sad lids looking
+# down, crow's feet) with his own white brows, long grey beard and horned skull: the old drum shaman
+HEAD_TYPE = H.card("stone", "elder", hair=None, beard=None, moustache=None, look=(0.2, -0.3), tone=None)
 SKIN = "#86695A"
 BEARD = "#D8D2C6"
 BROW = "#BDB5A8"
@@ -127,24 +131,15 @@ def build(rig):
     rig.part("torso", g, BONE_DK, finish="gloss", outline=0.5)
 
     # head: bald crown under a horned skull, bushy white brows, big nose, long beard
-    head = Geo().blob((2.0, 0, 46.0), (9.6, 9.4, 9.8), p=2.3)
-    head.blob((12.2, -0.4, 44.6), (3.4, 2.8, 3.6), p=2.0, rot=(0, 20, 0))  # big nose
-    eyes = Geo()
-    for y in (-4.2, 3.6):
-        eyes.blob((10.2, y, 46.6), (3.1, 3.3, 3.2))
-    pup = Geo()
-    for y in (-4.2, 3.6):
-        pup.blob((12.6, y - 0.3, 46.4), (1.2, 1.9, 2.0))
-    face = F.Face(rig, "head", [head, eyes, pup])
-    rig.part("head", head, SKIN)
-    rig.part("head", eyes, EYE, highlight=False)
-    rig.joint("pupils", "head", (12.6, 0, 46.4))
-    rig.part("pupils", pup, PUPIL, outline=0)
+    # (Track FACES, heads.py) the Stone elder's sculpt, big hooked nose and drooping lids in his own head frame; his
+    # white brows, mouth, long beard and skull headdress stay his own
+    face = H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2.0, 0, 46.0), r=(9.6, 9.4, 9.8), cx=11.4, cz=46.6,
+                  nose=(12.2, -0.4, 44.6), eye_dy=(-4.2, 3.6), eye_r=(3.1, 3.3, 3.2), pupil_r=(1.2, 1.9, 2.0),
+                  mouth_x=10.6, mouth_dz=-6.6, mouth_w=4.6, capped=True, own=("brow", "mouth", "hair"))
     rig.joint("brow", "head", (11.0, 0, 49.6))
     g = Geo().capsule((9.6, -7.4, 50.2), (12.2, -1.8, 49.4), 2.2, 1.7)
     g.capsule((12.2, 1.8, 49.4), (10.0, 6.4, 50.2), 1.7, 2.2)
     rig.part("brow", g, BROW, finish="hair", outline=0.6)
-    face.eye_marks([(12.2, 46.6)], 3.0, SKIN)
     rig.joint("mouth", "head", (10.6, 0, 40.0))
     g = Geo().blob((10.8, -0.4, 40.2), (1.2, 3.0, 0.9), p=2.4)
     rig.part("mouth", g, MOUTH, outline=0, highlight=False)
@@ -267,6 +262,7 @@ def build(rig):
     rig.track("_foot_l", "foot_l", (2.0, 5.8, 0.0))
     ARM_R = body.arm("r", "stick", tip)
     ARM_L = body.arm("l")
+    H.pin_head(rig, (-1.74, 57.76), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

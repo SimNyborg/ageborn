@@ -27,6 +27,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -69,6 +70,11 @@ MATE_COAT = ((MATE_X, 0, 26.0), (8.8, 8.2, 9.0))     # the mate's team waistcoat
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.0     # (the soldiers' 0.7 left the two crewmen near the 0.06 highlight floor in look-dev)
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern round type (jowls, a bulb nose, smiling crescent eyes): the mortar
+# team, a standard build
+HEAD_TYPE = H.card("modern", "round", hair=None, moustache=None, tone="tan")
+BUILD = "standard"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({B.SKIN: "skin", B.HAIR: "fur", B.KHAKI: "cloth", B.KHAKI_LT: "cloth", KM.NET: "cloth",
                            KM.FELT: "cloth", KM.CREAM: "cloth", TROUSERS: "cloth", B.OLIVE_LT: "cloth",
                            B.OLIVE: "iron", BED: "iron", MW.BOOT: "leather", "#2B2A2E": "leather",
@@ -135,7 +141,7 @@ def _mate(rig):
 def build(rig):
     global RIG
     RIG = rig
-    W.trooper(rig, hat=None, brow_angry=False, mouth_w=5.4, boot=MW.BOOT)
+    W.trooper(rig, head_spec=HEAD_TYPE, hat=None, brow_angry=False, mouth_w=5.4, boot=MW.BOOT)
     MW.hat(rig, "round")                 # W3: a team-dark band round the helmet cover
     MW.tunic_w3(rig, pocket=KM.BRASS)    # W3: the tunic's team-dark hem and pocket flap, a side seam, the brace
     MW.cuffs(rig)
@@ -180,6 +186,8 @@ def build(rig):
     g = Geo().blob((mouth[0] + ax[0] * 3.0, my - 2, mouth[2] + ax[2] * 3.0), (2.2, 1.6, 3.4), p=2.0, rot=(0, -28, 0))
     rig.part("flash", g, glow=B.FLASH_CORE, outline=0)
     G.smoke_cloud(rig, "root", (mouth[0] + 6.0, -14.0, mouth[2] + 10.0), size=1.0)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

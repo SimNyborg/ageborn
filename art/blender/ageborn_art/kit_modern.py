@@ -168,11 +168,20 @@ def two_hand(a, f, w, d, lean=0.0, w_rest=90.0, off=(0.0, 0.0), far=True):
 
 
 def crew_head(rig, name, parent, at, k=1.0, skin=M.SKIN, brow=M.HAIR, brow_angry=True, mouth_w=4.6,
-              extra_geos=()):
+              extra_geos=(), spec=None):
     """A crew member's head (joint `name`, round skull, nose, jaw) with face2 on it. `at` is the
-    head centre. Returns the Face."""
+    head centre. Returns the Face. `spec` (Track FACES, `heads.card("modern", ...)`): the crewman's head type in
+    this head's frame (without it the head is the shipped one, byte for byte)."""
     x, y, z = at
     rig.joint(name, parent, at)
+    if spec is not None:
+        from . import heads as H
+        cx, cz = x + 6.6 * k, z + 1.2 * k
+        return H.head(rig, spec, skin=skin, hair=brow, c=(x, y, z), r=(7.6 * k, 7.2 * k, 7.4 * k), cx=cx, cz=cz,
+                      nose=(x + 8.4 * k, y - 0.4, z - 1.2 * k), eye_dy=(-3.2 * k, 3.0 * k),
+                      eye_r=(2.6 * k, 2.4 * k, 3.1 * k), pupil_r=(1.0 * k, 1.6 * k, 1.8 * k), mouth_x=cx + 1.0 * k,
+                      mouth_dz=-6.2 * k, mouth_w=mouth_w * k, capped=True, joint=name, extra_geos=extra_geos,
+                      part_hair=False, brow_hex=brow)
     head = Geo().blob((x, y, z), (7.6 * k, 7.2 * k, 7.4 * k), p=2.3)
     head.blob((x + 2.6 * k, y, z - 3.6 * k), (5.6 * k, 6.0 * k, 4.2 * k), p=2.2)
     head.blob((x + 8.4 * k, y - 0.4, z - 1.2 * k), (2.4 * k, 2.1 * k, 2.2 * k), p=2.0)
