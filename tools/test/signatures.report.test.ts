@@ -22,7 +22,7 @@ import { contentVariant } from '../signatures/variants';
 import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
-import { gateOf, readReports, runGates } from '../signatures/report';
+import { gateOf, liveReading, readReports, runGates } from '../signatures/report';
 import { generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, warPathLevels } from '../signatures/rows';
 
 const drop1 = contentFor({ signatures: 1 });
@@ -181,6 +181,31 @@ describe('the gate table\'s live baselines (G7)', () => {
     expect(read('81.0% [72.0, 87.0]', '78.0% [68.9, 85.0]')).toBe('fail');
     expect(read('77.0% [67.8, 84.2]', null)).toBe('pending');
   }, 120_000);
+
+  it('reads the cover ball\'s G5 row against the same cards on the live rules (the `--variant live` run, +2 points at most)', () => {
+    const row = (id: string, value: string) => ({ id, metric: id, target: 't', value, verdict: 'fail' as const });
+    const cb = (value: string) => row('exploit.cover_ball.short.winRate', value);
+    const rules = (value: string) => ({ live: undefined, liveRules: cb(value) });
+    expect(liveReading(cb('82.0% [73.0, 88.0]'), rules('81.0% [72.0, 87.0]'))?.verdict).toBe('pass');
+    expect(liveReading(cb('83.0% [74.0, 89.0]'), rules('81.0% [72.0, 87.0]'))?.verdict).toBe('pass');
+    expect(liveReading(cb('84.0% [75.0, 90.0]'), rules('81.0% [72.0, 87.0]'))?.verdict).toBe('fail');
+    // the live batch's own plan is not the cover ball's reference
+    expect(liveReading(cb('82.0% [73.0, 88.0]'), { live: cb('41.0% [32.0, 51.0]'), liveRules: undefined })?.verdict).toBe('pending');
+    // nor are the live rules the Legion screen's
+    expect(liveReading(row('exploit.legion_screen.short.winRate', '77.0%'), { live: undefined, liveRules: row('exploit.legion_screen.short.winRate', '70.0%') })?.verdict).toBe('pending');
+    expect(liveReading(row('exploit.raider_rush.short.winRate', '50.0%'), rules('10.0%'))).toBeNull();
+    // in the table: the live-rules run is the reference, and no gate row of its own
+    const dir = mkdtempSync(path.join(tmp, 'g5r-'));
+    mkdirSync(path.join(dir, 'g5.liverules.short'), { recursive: true });
+    const report = (params: Record<string, unknown>, value: string, createdAt: string) =>
+      JSON.stringify({ tool: 'exploits', title: 'x', createdAt, durationMs: 1, params: { signatures: 1, contentHash: drop1.hash, ...params }, checks: [cb(value)], notes: [], data: {} });
+    writeFileSync(path.join(dir, 'exploits.json'), report({}, '82.0% [73.0, 88.0]', '2026-12-22T10:00:00.000Z'));
+    writeFileSync(path.join(dir, 'g5.liverules.short', 'exploits.json'), report({ variant: 'live' }, '83.0% [74.0, 89.0]', '2026-12-22T11:00:00.000Z'));
+    const g5 = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false }).data.rows.filter((x) => x.gate === 'G5');
+    expect(g5).toHaveLength(1);
+    expect(g5[0]).toMatchObject({ verdict: 'pass', source: 'exploits.json' });
+    expect(g5[0]?.value).toContain('live rules 83.0%');
+  }, 60_000);
 });
 
 describe('the gate table', () => {

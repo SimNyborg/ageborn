@@ -82,6 +82,14 @@ export interface BalanceOptions {
    * two-age window ending in the card's age). Omitted: the card's Standard window (`cardFormat`).
    */
   cardFormat?: FormatId;
+  /**
+   * G1's reading (DESIGN A18.17.14, the lead's decision of 2026-12-21; signature drop runs only): each tested card's
+   * row is also played on the live content's rules (the `live` variant) in the same window, on the same seeds and
+   * plans, and the card passes when its row is within the bound of 0 or within the bound of its live row (the 95% CI
+   * of the paired difference). A unit the live content lacks (a new card, the Legion) is held to 0, and so is a
+   * situational power row (A2.9.12).
+   */
+  liveRows?: boolean;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -219,6 +227,14 @@ export function balanceJobs(content: CompiledContent, o: BalanceOptions, tests: 
       const seed = o.seed + k;
       jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0 });
       jobs.push({ id: jobs.length, tag: `card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1 });
+    }
+    // G1's reading: the same row on the live content's rules (same window, seeds and plans)
+    if (o.liveRows === true && gameContent.units[t.card] !== undefined) {
+      for (let k = 0; k < o.pairsPerCard; k += 1) {
+        const seed = o.seed + k;
+        jobs.push({ id: jobs.length, tag: `live.card.${t.card}`, seed, format, level: o.level, plans: [t.plan, base], seats, subject: 0, variant: 'live' });
+        jobs.push({ id: jobs.length, tag: `live.card.${t.card}`, seed, format, level: o.level, plans: [base, t.plan], seats, subject: 1, variant: 'live' });
+      }
     }
   }
   return jobs;
@@ -489,10 +505,16 @@ export interface CardResult {
   winRatePct: number;
   delta: Estimate;
   verdict: Check['verdict'];
+  /** G1's reading (`liveRows`): the card's row on the live content's rules, and the drop's row minus it per seed. */
+  live?: { delta: Estimate; diff: Estimate };
 }
 
-/** A2.9.12 situational delta: per seed, the test plan's mean score minus the control plan's (points). */
-export function situationalDelta(test: readonly JobResult[], ctrl: readonly JobResult[]): Estimate {
+/**
+ * One row's results minus another's, paired by seed (points): per seed, the subject's mean score in `a` minus its mean
+ * score in `b`. A2.9.12's situational delta (the test plan minus the control plan) and G1's drop row minus its live
+ * row both read this way.
+ */
+export function rowDiff(a: readonly JobResult[], b: readonly JobResult[]): Estimate {
   const bySeed = (rs: readonly JobResult[]): Map<number, number> => {
     const m = new Map<number, number[]>();
     for (const r of rs) {
@@ -501,16 +523,40 @@ export function situationalDelta(test: readonly JobResult[], ctrl: readonly JobR
       list.push(r.summary.winner === null ? 0.5 : r.summary.winner === r.subject ? 1 : 0);
       m.set(r.summary.seed, list);
     }
-    return new Map([...m].map(([k, xs]) => [k, xs.reduce((a, b) => a + b, 0) / xs.length]));
+    return new Map([...m].map(([k, xs]) => [k, xs.reduce((x, y) => x + y, 0) / xs.length]));
   };
-  const a = bySeed(test);
-  const b = bySeed(ctrl);
+  const x = bySeed(a);
+  const y = bySeed(b);
   const diffs: number[] = [];
-  for (const [seed, v] of [...a].sort((x, y) => x[0] - y[0])) {
-    const c = b.get(seed);
-    if (c !== undefined) diffs.push(v - c);
+  for (const [seed, v] of [...x].sort((p, q) => p[0] - q[0])) {
+    const w = y.get(seed);
+    if (w !== undefined) diffs.push(v - w);
   }
   return meanDiff(diffs);
+}
+
+/** A2.9.12 situational delta: per seed, the test plan's mean score minus the control plan's (points). */
+export function situationalDelta(test: readonly JobResult[], ctrl: readonly JobResult[]): Estimate {
+  return rowDiff(test, ctrl);
+}
+
+/**
+ * G1's check of a changed card (DESIGN A18.17.14, the lead's reading of 2026-12-21): the card passes when its row's 95%
+ * CI lies within ±bound of 0, or the paired difference from its live row does; both rows are reported.
+ */
+export function g1Check(card: string, metric: string, delta: Estimate, live: { delta: Estimate; diff: Estimate } | null, bound: number): Check {
+  const vs0 = ciWithinCheck(`card.${card}`, metric, delta, bound);
+  if (!live) return { ...vs0, note: [vs0.note, 'not on the live content: held to 0'].filter((x) => x).join('; ') };
+  const vsLive = ciWithinCheck(`card.${card}.vsLive`, metric, live.diff, bound);
+  const pass = vs0.verdict === 'pass' || vsLive.verdict === 'pass';
+  return {
+    id: `card.${card}`,
+    metric,
+    target: `95% CI within ±${bound} points of 0, or of its live row (paired seeds)`,
+    value: `${fmtEstimate(delta, 1, ' pts')}; live ${fmtEstimate(live.delta, 1, ' pts')}; drop − live ${fmtEstimate(live.diff, 1, ' pts')}`,
+    verdict: pass ? 'pass' : 'fail',
+    ...(pass ? { note: vs0.verdict === 'pass' ? 'within the bound of 0' : 'within the bound of its live row' } : vs0.note || vsLive.note ? { note: [vs0.note, vsLive.note && `drop − live: ${vsLive.note}`].filter((x) => x).join('; ') } : {}),
+  };
 }
 
 /** Pair scores per seed for one card: mean of the subject's two scores. */
@@ -681,8 +727,11 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
     const ctrl = byTag.get(`ctrl.${t.card}`);
     const delta = ctrl ? situationalDelta(rs, ctrl) : pairedDelta(pairs);
     let verdict: Check['verdict'] = 'info';
+    const liveRs = o.liveRows === true ? byTag.get(`live.card.${t.card}`) : undefined;
+    const live = liveRs && liveRs.length > 0 ? { delta: pairedDelta(pairScores(liveRs)), diff: rowDiff(rs, liveRs) } : null;
     if (!t.inBaseline) {
-      const c = requireSamples(ciWithinCheck(`card.${t.card}`, `Win-rate delta, ${t.card} (${t.age} ${t.rarity} ${t.kind})`, delta, o.bound), delta.n);
+      const metric = `Win-rate delta, ${t.card} (${t.age} ${t.rarity} ${t.kind})`;
+      const c = requireSamples(o.liveRows === true ? g1Check(t.card, metric, delta, live, o.bound) : ciWithinCheck(`card.${t.card}`, metric, delta, o.bound), delta.n);
       checks.push(c);
       verdict = c.verdict;
     }
@@ -698,6 +747,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
       winRatePct: rs.length ? (wins * 100) / rs.length : Number.NaN,
       delta,
       verdict,
+      ...(live ? { live } : {}),
     });
   }
   const control = cards.filter((c) => c.inBaseline).map((c) => c.card);
@@ -715,7 +765,7 @@ export async function runBalance(o: BalanceOptions, content: CompiledContent = g
   }
 
   // Situational control rows are not the game's baseline: they stay out of the damage and power tables.
-  const all = played.filter((r) => !r.tag.startsWith('ctrl.')).map((r) => r.summary);
+  const all = played.filter((r) => !r.tag.startsWith('ctrl.') && !r.tag.startsWith('live.')).map((r) => r.summary);
   const dpg = damagePerGold(content, all);
   const pu = powerUse(all);
   if (dpg.length > 0) checks.push(infoCheck('info.damagePerGold', 'Damage per gold per card', `${dpg.length} cards, see table`));
@@ -782,11 +832,13 @@ export function balanceSections(r: Report<BalanceData>): string[] {
     );
   }
   if (d.cards.length > 0) {
+    // G1's live rows (signature drop runs with `liveRows`) add two columns; other runs keep the table as it was
+    const withLive = d.cards.some((c) => c.live !== undefined);
     out.push(
       '## Cards',
       '',
       markdownTable(
-        ['Card', 'Age', 'Kind', 'Rarity', 'Replaces', 'Matches', 'Win rate', 'Delta [95% CI]', 'Verdict'],
+        ['Card', 'Age', 'Kind', 'Rarity', 'Replaces', 'Matches', 'Win rate', 'Delta [95% CI]', ...(withLive ? ['Live row [95% CI]', 'Drop − live [95% CI]'] : []), 'Verdict'],
         d.cards.map((c) => [
           c.card,
           c.age,
@@ -796,6 +848,7 @@ export function balanceSections(r: Report<BalanceData>): string[] {
           c.matches,
           fmtPct(c.winRatePct),
           c.inBaseline ? '-' : fmtEstimate(c.delta, 1),
+          ...(withLive ? [c.live ? fmtEstimate(c.live.delta, 1) : '-', c.live ? fmtEstimate(c.live.diff, 1) : c.inBaseline ? '-' : 'held to 0'] : []),
           c.inBaseline ? 'control' : c.verdict,
         ]),
       ),
