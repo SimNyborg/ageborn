@@ -259,11 +259,12 @@ export class CardView {
       const dy = Math.sin(a);
       // Out to the frame: the nearer of the side and the top/bottom edge.
       const reach = Math.min(Math.abs(dx) > 1e-3 ? hw / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-3 ? hh / Math.abs(dy) : 1e9);
+      // Straight runs with a slight kink, so they read as cracks splitting the back, not as lightning (queue item 55, T-R5).
       const pts: [number, number][] = [];
-      const steps = 5;
+      const steps = 3;
       for (let k = 0; k <= steps; k++) {
         const d = 30 + (reach - 30) * (k / steps);
-        const jag = k === 0 || k === steps ? 0 : (r.next() - 0.5) * 16;
+        const jag = k === 0 || k === steps ? 0 : (r.next() - 0.5) * 6;
         pts.push([dx * d - dy * jag, dy * d + dx * jag]);
       }
       this.cracks.push(pts);
