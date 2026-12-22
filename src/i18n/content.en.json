@@ -3,7 +3,7 @@
     "bonker": {
       "name": "Bonker",
       "desc": "Cheap club-swinging infantry. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Every third bonk shoves the target and spoils its swing." },
+      "sig": { "desc": "Every third bonk staggers the target and spoils its swing." },
       "strong": "Holding the front and spoiling enemy swings and aims.",
       "weak": "Tuskback and Woolly Rhino (too big to push far), and the Pebbler's bouncing rocks."
     },
@@ -173,7 +173,7 @@
     "belly_bowman": {
       "name": "Belly Bowman",
       "desc": "Ranged anti-heavy: spans a huge belly-bow and deals triple damage to armored and mech targets, which it shoots first. Weak against light troops. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Spans its belly-bow for about 2 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." },
+      "sig": { "desc": "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." },
       "strong": "Heavies and giants: the War Elephant, War Chariot, Bronze Colossus and Hydra.",
       "weak": "The Hoplite's shield bash (spoils its aim), the Shield Bearer (blocks the bolt) and Rhodian Slingers (bait)."
     },
@@ -419,7 +419,7 @@
     "hoplite": {
       "name": "Hoplite",
       "desc": "Shield-and-spear infantry. Shield Bash: the first hit of each fight shoves the target back. Blunt against armor.",
-      "sig": { "desc": "Every third blow is a shield bash that shoves the target and spoils its swing." },
+      "sig": { "desc": "Every third blow is a shield bash that staggers the target and spoils its swing." },
       "strong": "Holding the front and spoiling aimed shots with its shield bash.",
       "weak": "War Chariot and War Elephant (too big to push far), and the Javelineer."
     },
@@ -1029,7 +1029,7 @@
     "cover": { "name": "Cover", "rule": "Its shield covers it and the troops just behind it: they take less from straight shots. Arcs, splash, melee and powers pass." },
     "hardened": { "name": "Hardened", "rule": "Every hit it takes is a little weaker, so small hits barely hurt. Big hits still do." },
     "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armour." },
-    "shove": { "name": "Shove", "rule": "Every third blow shoves the target and spoils its swing or aim." },
+    "shove": { "name": "Shove", "rule": "Every third blow staggers the target and spoils its swing or aim." },
     "aimedShot": { "name": "Aimed Shot", "rule": "Aims, with a line to its target, then fires one heavy shot. A shove or a stun spoils the aim." },
     "raider": { "name": "Raider", "rule": "Runs past enemy shooters and supports for the base. Only melee troops, forts and the base stop it." },
     "warCry": { "name": "War Cry", "rule": "Every few seconds it calls out, and nearby allies get a short boost." },

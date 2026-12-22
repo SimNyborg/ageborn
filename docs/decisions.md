@@ -3422,3 +3422,57 @@ Item 55's batch Q4 (the audit's T-U5 to T-U8). Report: `docs/art-round/reports/p
   game's own art for what it is (the bases at stake, the General you will meet, the capsule a Daily win banks); the
   selected card (Home's mode on arrival) carries the one gold button, a tap on any card moves it, and every button
   still starts its mode at once.
+
+## Signatures drop 1 (SIG-LEAD): T, tuned on the regenerated matrix; the shovers pay for the stagger (2026-12-22)
+
+- **Tune on the drop's own regenerated matrix only.** T3 (2026-12-21) was tuned on CONTENT job 2's plain-duel matrix.
+  Once the matrix was regenerated with the summon duel (jobs 3-4) and T's numbers, seven more of the 23 changed cards'
+  rows moved more than 3 points from both 0 and their live rows (smoke, n = 400; the Crossbowman was out already): the
+  Kennel Master -24.8 (live +2.9), the Shield Bearer -21.0 (-3.6), the Hide Shield -16.9 (+5.9), the Flailman +11.3
+  (-12.0), the Brigand -10.0 (+0.5), the Bolas Thrower +12.5 (+6.4), the Torch Runner +11.8 (+15.7). The bots' counter
+  picks read the matrix, so a row is only as good as the matrix it ran on. Each candidate was therefore
+  tried with its own card's matrix row and column recomputed under its numbers (`S/sig/tune/cells.mts`; a pair's duel
+  involves only its two cards, so this is exactly what the full regeneration gives), then the matrix was regenerated
+  once and every row re-run.
+- **The Kennel Master's row was its matrix column.** Its numbers are today's, yet it read -24.8 against +2.9 live. On
+  drop content with the live matrix's Kennel Master column it reads -1.1; with only the live row, -25.3. The plain duel
+  scored every Medieval card at 0-14% against it except the Mangonel (48%), so a bot facing it saved for a Mangonel (A16.3
+  rule 1) and lost tempo. The summon duel scores cheap melee at 25-31%, the bots answer it with them, and it loses. Its
+  live +2.9 is that artifact. At the switch-on the matrix is regenerated, and it would read about -25. T gives it HP
+  175 → 225 (+0.2; 240 and 250 read +0.8 and +2.8; a faster hound or more hound HP read -8.5 and -9.4; a lower cost
+  makes the Yeoman Archer, its one answer, lose).
+- **The stagger shove is paid for in damage: the Bonker 20 → 17, the Hoplite 23 → 19.** The A2.14 baseline holds the
+  Bonker, Hoplite, Footman, Longbowman and the three starter chargers, all changed by drop 1, so no G1 row shows them;
+  their change moves every row of a card that replaces them. Read on unchanged cards that replace them (drop row against
+  live row): the Pelt Rager -22.6 against +7.5 (the Bonker about 30 points stronger), today's Shield Bearer on drop
+  content -21.5 against -3.6 (the Hoplite about 18), the Squire Pair -10.1 against -7.5 (the Footman), the Greatsword
+  Knight -3.5 against +3.4 (the Destrier Knight), the Yeoman Archer +8.4 against +2.2 (the Longbowman; its arcs pass the
+  Footman's Cover, as designed). Levers tried on the two probes: every 4th swing (-16.8, -15.5), every 5th (-11.2,
+  -15.0), every 3rd at -20% damage (+11.9, -0.4), with -10% HP too (+35.2, +30.5), every 4th at -10% (+6.6, +0.8). The
+  shove keeps "every third" (its identity and its text) and pays in damage. The Phalanx is not why: the Pelt Rager
+  with a shove role, or a Spear Hunter without its reach role, reads the same.
+- **A levy's damage follows its template** (A16.14.3: 35% of the age's Infantry Common), so the Stone and Bronze levies
+  hit softer in drop 1 (7 → 5 and 8 → 6); they still never shove. G7 reads the camps.
+- **The cards that replace a shover, re-tuned on it:** the Hide Shield, Shield Bearer and Thracian Raider keep T's rows
+  (+5.9 against +5.9 live, +2.5, -0.5 at HP 175; at HP 190 +20.9); the Torch Runner HP 166 → 150 (155 reads +8.6); the
+  Hunting Wolves keep damage 11 and take HP 100 → 97 (at 100 they read +7.4, at 97 -14.9 against -14.1 live, at damage
+  10 -10.0: a cliff where their duel against the Spear Hunter drops from 69 to 63, so the bots' picks flip). Elsewhere:
+  the Flailman 28 (+1.1; 27 and 29 read -6.9 and -1.4), the Brigand HP 213 (210 and 215 read -4.6 and +3.6, 228 +19.1),
+  the Bolas Thrower HP 100 → 85 (+7.0 against +6.4 live).
+- **What the Hoplite's damage moved, re-tuned last:** the Belly Bowman 82 → 93 per 2.0 s (82 read -7.2, 88 -4.0, 93
+  +3.5 against +4.0 live: its Hoplites now hold its front for less long, and the baseline's spoil its aim), the
+  Legion's member HP 195 → 175 (+5.8 at 195; HP 185 and damage 20 read +4.5 and +4.6, 175 +2.1), and the Elk Chieftain
+  HP 900 → 850 (+5.0 at 900 on two seeds, +13.6 live; 850 reads +2.4).
+- **No change:** the Crossbowman (-5.6 against +0.1 live: it replaces the Longbowman, whose Snag stops the Destrier
+  Knight's charge in the baseline; its own damage and windup do not move it), the Ursa Paladin (its live row), the
+  Woolly Rhino, the War Elephant, the Belly Bowman, the Mangonel Cart.
+- **The table after T** (smoke, n = 400, the matrix regenerated once more, `sig1-4896cdb9`): every changed card within 3
+  of 0 or of its live row but the Crossbowman (-5.6 against +0.1); the probes back at their live rows (the Pelt Rager
+  +7.2 against +7.5, today's Shield Bearer -0.4 against -3.6). The Greatsword Knight reads -3.5 against +3.4, so the
+  Destrier Knight's charge may be a little strong; no changed card replaces it, so it is left for GATES' release-size
+  table. The full rows are in `docs/signatures/reports/lead.md` ("T on the regenerated matrix").
+- **G3 after T:** the Wooden Horse has two answers again (the Bronze Colossus 85.9 and the War Elephant 57.4, which
+  costs less), since its riders are the weaker Hoplites. The Mammoth Matriarch (0), the Bronze Colossus (1), the Siege
+  Belfry (1) and the Kennel Master (1) stay short. The first three are live properties that drop-1 data does not
+  cause. Making the Kennel Master stronger cannot give it a second answer; in full matches cheap melee already
+  answers it.

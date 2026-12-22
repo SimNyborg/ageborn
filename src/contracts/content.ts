@@ -97,8 +97,9 @@ export interface AttackDef {
   /**
    * Shove (signatures, DESIGN A18.17.3): every `every`-th swing of this attack is a shove (the count runs per
    * unit and attack, over swings started, and restarts after each shove swing). A shove swing that lands
-   * knocks its primary target back `knockback` lu (resist by size, Brace and air as A2.7), which cancels the
-   * target's pending windup (it spoils an aim, a charge and a heavy swing). Absent = no shove.
+   * staggers its primary target: it cancels the target's pending windup (it spoils an aim, a charge and a heavy
+   * swing) and pushes it back up to `knockback` lu, never out of the shover's reach (resist by size, Brace and air
+   * as A2.7); `knockback` 0 is a stagger only (drop 1's shoves). Absent = no shove.
    */
   shove?: { every: number; knockback: number };
   /**
