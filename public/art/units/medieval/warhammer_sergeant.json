@@ -2,7 +2,7 @@
  "frames": {
   "warhammer_sergeant_idle_00": {
    "frame": {
-    "x": 305,
+    "x": 306,
     "y": 214,
     "w": 73,
     "h": 100
@@ -26,18 +26,18 @@
   },
   "warhammer_sergeant_idle_00_team": {
    "frame": {
-    "x": 982,
-    "y": 146,
-    "w": 55,
-    "h": 66
+    "x": 976,
+    "y": 289,
+    "w": 57,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 134,
-    "w": 55,
-    "h": 66
+    "y": 135,
+    "w": 57,
+    "h": 65
    },
    "sourceSize": {
     "w": 274,
@@ -74,9 +74,9 @@
   },
   "warhammer_sergeant_idle_01_team": {
    "frame": {
-    "x": 1058,
-    "y": 2,
-    "w": 54,
+    "x": 1020,
+    "y": 143,
+    "w": 55,
     "h": 65
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 102,
     "y": 134,
-    "w": 54,
+    "w": 55,
     "h": 65
    },
    "sourceSize": {
@@ -122,9 +122,9 @@
   },
   "warhammer_sergeant_idle_02_team": {
    "frame": {
-    "x": 939,
-    "y": 75,
-    "w": 52,
+    "x": 902,
+    "y": 148,
+    "w": 54,
     "h": 67
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 103,
     "y": 131,
-    "w": 52,
+    "w": 54,
     "h": 67
    },
    "sourceSize": {
@@ -170,9 +170,9 @@
   },
   "warhammer_sergeant_idle_03_team": {
    "frame": {
-    "x": 848,
-    "y": 239,
-    "w": 52,
+    "x": 862,
+    "y": 76,
+    "w": 53,
     "h": 68
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 103,
     "y": 129,
-    "w": 52,
+    "w": 53,
     "h": 68
    },
    "sourceSize": {
@@ -218,18 +218,18 @@
   },
   "warhammer_sergeant_idle_04_team": {
    "frame": {
-    "x": 908,
-    "y": 310,
-    "w": 54,
-    "h": 67
+    "x": 843,
+    "y": 149,
+    "w": 55,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
     "y": 130,
-    "w": 54,
-    "h": 67
+    "w": 55,
+    "h": 68
    },
    "sourceSize": {
     "w": 274,
@@ -266,9 +266,9 @@
   },
   "warhammer_sergeant_idle_05_team": {
    "frame": {
-    "x": 995,
-    "y": 73,
-    "w": 55,
+    "x": 924,
+    "y": 219,
+    "w": 56,
     "h": 66
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 100,
     "y": 133,
-    "w": 55,
+    "w": 56,
     "h": 66
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "warhammer_sergeant_walk_00": {
    "frame": {
-    "x": 544,
-    "y": 204,
+    "x": 465,
+    "y": 309,
     "w": 78,
     "h": 92
    },
@@ -314,18 +314,18 @@
   },
   "warhammer_sergeant_walk_00_team": {
    "frame": {
-    "x": 963,
-    "y": 217,
-    "w": 56,
-    "h": 66
+    "x": 1033,
+    "y": 72,
+    "w": 55,
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
     "y": 136,
-    "w": 56,
-    "h": 66
+    "w": 55,
+    "h": 65
    },
    "sourceSize": {
     "w": 274,
@@ -338,9 +338,9 @@
   },
   "warhammer_sergeant_walk_01": {
    "frame": {
-    "x": 684,
-    "y": 2,
-    "w": 75,
+    "x": 622,
+    "y": 100,
+    "w": 76,
     "h": 90
    },
    "rotated": false,
@@ -348,7 +348,7 @@
    "spriteSourceSize": {
     "x": 88,
     "y": 126,
-    "w": 75,
+    "w": 76,
     "h": 90
    },
    "sourceSize": {
@@ -362,18 +362,18 @@
   },
   "warhammer_sergeant_walk_01_team": {
    "frame": {
-    "x": 1075,
-    "y": 212,
-    "w": 52,
-    "h": 65
+    "x": 1096,
+    "y": 281,
+    "w": 53,
+    "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 105,
     "y": 140,
-    "w": 52,
-    "h": 65
+    "w": 53,
+    "h": 62
    },
    "sourceSize": {
     "w": 274,
@@ -388,7 +388,7 @@
    "frame": {
     "x": 543,
     "y": 104,
-    "w": 74,
+    "w": 75,
     "h": 96
    },
    "rotated": false,
@@ -396,7 +396,7 @@
    "spriteSourceSize": {
     "x": 89,
     "y": 119,
-    "w": 74,
+    "w": 75,
     "h": 96
    },
    "sourceSize": {
@@ -410,8 +410,8 @@
   },
   "warhammer_sergeant_walk_02_team": {
    "frame": {
-    "x": 943,
-    "y": 2,
+    "x": 919,
+    "y": 73,
     "w": 52,
     "h": 67
    },
@@ -434,9 +434,9 @@
   },
   "warhammer_sergeant_walk_03": {
    "frame": {
-    "x": 464,
+    "x": 465,
     "y": 208,
-    "w": 76,
+    "w": 77,
     "h": 97
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 87,
     "y": 115,
-    "w": 76,
+    "w": 77,
     "h": 97
    },
    "sourceSize": {
@@ -458,10 +458,10 @@
   },
   "warhammer_sergeant_walk_03_team": {
    "frame": {
-    "x": 999,
+    "x": 1035,
     "y": 2,
     "w": 55,
-    "h": 66
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 103,
     "y": 128,
     "w": 55,
-    "h": 66
+    "h": 65
    },
    "sourceSize": {
     "w": 274,
@@ -482,8 +482,8 @@
   },
   "warhammer_sergeant_walk_04": {
    "frame": {
-    "x": 626,
-    "y": 194,
+    "x": 687,
+    "y": 2,
     "w": 78,
     "h": 89
    },
@@ -506,9 +506,9 @@
   },
   "warhammer_sergeant_walk_04_team": {
    "frame": {
-    "x": 1041,
-    "y": 143,
-    "w": 56,
+    "x": 1037,
+    "y": 283,
+    "w": 55,
     "h": 65
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 104,
     "y": 136,
-    "w": 56,
+    "w": 55,
     "h": 65
    },
    "sourceSize": {
@@ -530,8 +530,8 @@
   },
   "warhammer_sergeant_walk_05": {
    "frame": {
-    "x": 696,
-    "y": 287,
+    "x": 383,
+    "y": 315,
     "w": 78,
     "h": 85
    },
@@ -554,9 +554,9 @@
   },
   "warhammer_sergeant_walk_05_team": {
    "frame": {
-    "x": 1025,
-    "y": 286,
-    "w": 53,
+    "x": 1045,
+    "y": 212,
+    "w": 52,
     "h": 65
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 108,
     "y": 140,
-    "w": 53,
+    "w": 52,
     "h": 65
    },
    "sourceSize": {
@@ -578,8 +578,8 @@
   },
   "warhammer_sergeant_walk_06": {
    "frame": {
-    "x": 621,
-    "y": 100,
+    "x": 616,
+    "y": 204,
     "w": 77,
     "h": 90
    },
@@ -602,9 +602,9 @@
   },
   "warhammer_sergeant_walk_06_team": {
    "frame": {
-    "x": 1023,
-    "y": 216,
-    "w": 48,
+    "x": 979,
+    "y": 2,
+    "w": 52,
     "h": 66
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 110,
     "y": 133,
-    "w": 48,
+    "w": 52,
     "h": 66
    },
    "sourceSize": {
@@ -626,7 +626,7 @@
   },
   "warhammer_sergeant_walk_07": {
    "frame": {
-    "x": 602,
+    "x": 605,
     "y": 2,
     "w": 78,
     "h": 94
@@ -650,9 +650,9 @@
   },
   "warhammer_sergeant_walk_07_team": {
    "frame": {
-    "x": 966,
-    "y": 287,
-    "w": 55,
+    "x": 975,
+    "y": 73,
+    "w": 54,
     "h": 66
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 107,
     "y": 128,
-    "w": 55,
+    "w": 54,
     "h": 66
    },
    "sourceSize": {
@@ -698,18 +698,18 @@
   },
   "warhammer_sergeant_attack_00_team": {
    "frame": {
-    "x": 881,
-    "y": 75,
-    "w": 54,
-    "h": 67
+    "x": 960,
+    "y": 144,
+    "w": 56,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 101,
-    "y": 132,
-    "w": 54,
-    "h": 67
+    "y": 133,
+    "w": 56,
+    "h": 66
    },
    "sourceSize": {
     "w": 274,
@@ -722,7 +722,7 @@
   },
   "warhammer_sergeant_attack_01": {
    "frame": {
-    "x": 615,
+    "x": 547,
     "y": 300,
     "w": 77,
     "h": 91
@@ -746,18 +746,18 @@
   },
   "warhammer_sergeant_attack_01_team": {
    "frame": {
-    "x": 2,
-    "y": 334,
+    "x": 1092,
+    "y": 71,
     "w": 58,
-    "h": 64
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 136,
+    "y": 137,
     "w": 58,
-    "h": 64
+    "h": 63
    },
    "sourceSize": {
     "w": 274,
@@ -770,9 +770,9 @@
   },
   "warhammer_sergeant_attack_02": {
    "frame": {
-    "x": 392,
+    "x": 394,
     "y": 2,
-    "w": 61,
+    "w": 62,
     "h": 100
    },
    "rotated": false,
@@ -780,7 +780,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 116,
-    "w": 61,
+    "w": 62,
     "h": 100
    },
    "sourceSize": {
@@ -794,18 +794,18 @@
   },
   "warhammer_sergeant_attack_02_team": {
    "frame": {
-    "x": 78,
-    "y": 328,
+    "x": 782,
+    "y": 183,
     "w": 57,
-    "h": 70
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
-    "y": 128,
+    "y": 130,
     "w": 57,
-    "h": 70
+    "h": 69
    },
    "sourceSize": {
     "w": 274,
@@ -818,9 +818,9 @@
   },
   "warhammer_sergeant_attack_03": {
    "frame": {
-    "x": 317,
+    "x": 318,
     "y": 2,
-    "w": 71,
+    "w": 72,
     "h": 102
    },
    "rotated": false,
@@ -828,7 +828,7 @@
    "spriteSourceSize": {
     "x": 78,
     "y": 113,
-    "w": 71,
+    "w": 72,
     "h": 102
    },
    "sourceSize": {
@@ -842,8 +842,8 @@
   },
   "warhammer_sergeant_attack_03_team": {
    "frame": {
-    "x": 285,
-    "y": 323,
+    "x": 200,
+    "y": 327,
     "w": 59,
     "h": 71
    },
@@ -851,7 +851,7 @@
    "trimmed": true,
    "spriteSourceSize": {
     "x": 91,
-    "y": 126,
+    "y": 127,
     "w": 59,
     "h": 71
    },
@@ -890,9 +890,9 @@
   },
   "warhammer_sergeant_attack_04_team": {
    "frame": {
-    "x": 348,
-    "y": 318,
-    "w": 53,
+    "x": 263,
+    "y": 323,
+    "w": 55,
     "h": 71
    },
    "rotated": false,
@@ -900,7 +900,7 @@
    "spriteSourceSize": {
     "x": 102,
     "y": 129,
-    "w": 53,
+    "w": 55,
     "h": 71
    },
    "sourceSize": {
@@ -938,9 +938,9 @@
   },
   "warhammer_sergeant_attack_05_team": {
    "frame": {
-    "x": 459,
-    "y": 315,
-    "w": 54,
+    "x": 807,
+    "y": 256,
+    "w": 53,
     "h": 69
    },
    "rotated": false,
@@ -948,7 +948,7 @@
    "spriteSourceSize": {
     "x": 113,
     "y": 132,
-    "w": 54,
+    "w": 53,
     "h": 69
    },
    "sourceSize": {
@@ -964,15 +964,15 @@
    "frame": {
     "x": 227,
     "y": 2,
-    "w": 86,
+    "w": 87,
     "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
+    "x": 121,
     "y": 134,
-    "w": 86,
+    "w": 87,
     "h": 102
    },
    "sourceSize": {
@@ -986,18 +986,18 @@
   },
   "warhammer_sergeant_attack_06_team": {
    "frame": {
-    "x": 1082,
-    "y": 281,
-    "w": 60,
-    "h": 60
+    "x": 1135,
+    "y": 138,
+    "w": 59,
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 119,
     "y": 143,
-    "w": 60,
-    "h": 60
+    "w": 59,
+    "h": 59
    },
    "sourceSize": {
     "w": 274,
@@ -1012,15 +1012,15 @@
    "frame": {
     "x": 2,
     "y": 225,
-    "w": 72,
+    "w": 73,
     "h": 105
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
+    "x": 123,
     "y": 122,
-    "w": 72,
+    "w": 73,
     "h": 105
    },
    "sourceSize": {
@@ -1034,9 +1034,9 @@
   },
   "warhammer_sergeant_attack_07_team": {
    "frame": {
-    "x": 405,
-    "y": 315,
-    "w": 50,
+    "x": 322,
+    "y": 318,
+    "w": 49,
     "h": 71
    },
    "rotated": false,
@@ -1044,7 +1044,7 @@
    "spriteSourceSize": {
     "x": 123,
     "y": 133,
-    "w": 50,
+    "w": 49,
     "h": 71
    },
    "sourceSize": {
@@ -1058,7 +1058,7 @@
   },
   "warhammer_sergeant_attack_08": {
    "frame": {
-    "x": 457,
+    "x": 460,
     "y": 2,
     "w": 77,
     "h": 98
@@ -1082,7 +1082,7 @@
   },
   "warhammer_sergeant_attack_08_team": {
    "frame": {
-    "x": 1101,
+    "x": 1079,
     "y": 141,
     "w": 52,
     "h": 65
@@ -1106,7 +1106,7 @@
   },
   "warhammer_sergeant_attack_09": {
    "frame": {
-    "x": 155,
+    "x": 156,
     "y": 219,
     "w": 69,
     "h": 104
@@ -1130,8 +1130,8 @@
   },
   "warhammer_sergeant_attack_09_team": {
    "frame": {
-    "x": 870,
-    "y": 167,
+    "x": 864,
+    "y": 2,
     "w": 50,
     "h": 68
    },
@@ -1178,9 +1178,9 @@
   },
   "warhammer_sergeant_attack_10_team": {
    "frame": {
-    "x": 904,
-    "y": 239,
-    "w": 55,
+    "x": 864,
+    "y": 221,
+    "w": 56,
     "h": 67
    },
    "rotated": false,
@@ -1188,7 +1188,7 @@
    "spriteSourceSize": {
     "x": 101,
     "y": 132,
-    "w": 55,
+    "w": 56,
     "h": 67
    },
    "sourceSize": {
@@ -1202,8 +1202,8 @@
   },
   "warhammer_sergeant_hit_00": {
    "frame": {
-    "x": 763,
-    "y": 2,
+    "x": 697,
+    "y": 194,
     "w": 81,
     "h": 87
    },
@@ -1226,9 +1226,9 @@
   },
   "warhammer_sergeant_hit_00_team": {
    "frame": {
-    "x": 1182,
+    "x": 1160,
     "y": 2,
-    "w": 58,
+    "w": 60,
     "h": 61
    },
    "rotated": false,
@@ -1236,7 +1236,7 @@
    "spriteSourceSize": {
     "x": 94,
     "y": 142,
-    "w": 58,
+    "w": 60,
     "h": 61
    },
    "sourceSize": {
@@ -1250,8 +1250,8 @@
   },
   "warhammer_sergeant_hit_01": {
    "frame": {
-    "x": 702,
-    "y": 96,
+    "x": 628,
+    "y": 298,
     "w": 85,
     "h": 87
    },
@@ -1274,9 +1274,9 @@
   },
   "warhammer_sergeant_hit_01_team": {
    "frame": {
-    "x": 1131,
+    "x": 1101,
     "y": 210,
-    "w": 59,
+    "w": 61,
     "h": 60
    },
    "rotated": false,
@@ -1284,7 +1284,7 @@
    "spriteSourceSize": {
     "x": 91,
     "y": 142,
-    "w": 59,
+    "w": 61,
     "h": 60
    },
    "sourceSize": {
@@ -1298,7 +1298,7 @@
   },
   "warhammer_sergeant_hit_02": {
    "frame": {
-    "x": 228,
+    "x": 229,
     "y": 217,
     "w": 73,
     "h": 102
@@ -1322,18 +1322,18 @@
   },
   "warhammer_sergeant_hit_02_team": {
    "frame": {
-    "x": 924,
-    "y": 146,
-    "w": 54,
-    "h": 67
+    "x": 803,
+    "y": 76,
+    "w": 55,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 98,
-    "y": 132,
-    "w": 54,
-    "h": 67
+    "y": 130,
+    "w": 55,
+    "h": 69
    },
    "sourceSize": {
     "w": 274,
@@ -1370,9 +1370,9 @@
   },
   "warhammer_sergeant_hit_03_team": {
    "frame": {
-    "x": 1054,
-    "y": 72,
-    "w": 56,
+    "x": 984,
+    "y": 214,
+    "w": 57,
     "h": 65
    },
    "rotated": false,
@@ -1380,7 +1380,7 @@
    "spriteSourceSize": {
     "x": 100,
     "y": 133,
-    "w": 56,
+    "w": 57,
     "h": 65
    },
    "sourceSize": {
@@ -1394,7 +1394,7 @@
   },
   "warhammer_sergeant_hit_04": {
    "frame": {
-    "x": 78,
+    "x": 79,
     "y": 220,
     "w": 73,
     "h": 104
@@ -1418,9 +1418,9 @@
   },
   "warhammer_sergeant_hit_04_team": {
    "frame": {
-    "x": 848,
-    "y": 311,
-    "w": 56,
+    "x": 918,
+    "y": 2,
+    "w": 57,
     "h": 67
    },
    "rotated": false,
@@ -1428,7 +1428,7 @@
    "spriteSourceSize": {
     "x": 99,
     "y": 132,
-    "w": 56,
+    "w": 57,
     "h": 67
    },
    "sourceSize": {
@@ -1442,8 +1442,8 @@
   },
   "warhammer_sergeant_die_00": {
    "frame": {
-    "x": 708,
-    "y": 187,
+    "x": 702,
+    "y": 95,
     "w": 97,
     "h": 84
    },
@@ -1466,7 +1466,7 @@
   },
   "warhammer_sergeant_die_00_team": {
    "frame": {
-    "x": 1116,
+    "x": 1094,
     "y": 2,
     "w": 62,
     "h": 62
@@ -1490,7 +1490,7 @@
   },
   "warhammer_sergeant_die_01": {
    "frame": {
-    "x": 382,
+    "x": 383,
     "y": 212,
     "w": 78,
     "h": 99
@@ -1514,8 +1514,8 @@
   },
   "warhammer_sergeant_die_01_team": {
    "frame": {
-    "x": 155,
-    "y": 327,
+    "x": 136,
+    "y": 328,
     "w": 60,
     "h": 71
    },
@@ -1538,7 +1538,7 @@
   },
   "warhammer_sergeant_die_02": {
    "frame": {
-    "x": 538,
+    "x": 541,
     "y": 2,
     "w": 60,
     "h": 98
@@ -1562,9 +1562,9 @@
   },
   "warhammer_sergeant_die_02_team": {
    "frame": {
-    "x": 809,
-    "y": 167,
-    "w": 57,
+    "x": 807,
+    "y": 329,
+    "w": 58,
     "h": 68
    },
    "rotated": false,
@@ -1572,7 +1572,7 @@
    "spriteSourceSize": {
     "x": 94,
     "y": 130,
-    "w": 57,
+    "w": 58,
     "h": 68
    },
    "sourceSize": {
@@ -1586,17 +1586,17 @@
   },
   "warhammer_sergeant_die_03": {
    "frame": {
-    "x": 544,
-    "y": 300,
-    "w": 67,
+    "x": 546,
+    "y": 204,
+    "w": 66,
     "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
+    "x": 123,
     "y": 120,
-    "w": 67,
+    "w": 66,
     "h": 92
    },
    "sourceSize": {
@@ -1610,8 +1610,8 @@
   },
   "warhammer_sergeant_die_03_team": {
    "frame": {
-    "x": 228,
-    "y": 323,
+    "x": 79,
+    "y": 328,
     "w": 53,
     "h": 74
    },
@@ -1634,8 +1634,8 @@
   },
   "warhammer_sergeant_die_04": {
    "frame": {
-    "x": 791,
-    "y": 93,
+    "x": 717,
+    "y": 285,
     "w": 86,
     "h": 70
    },
@@ -1658,8 +1658,8 @@
   },
   "warhammer_sergeant_die_04_team": {
    "frame": {
-    "x": 778,
-    "y": 275,
+    "x": 2,
+    "y": 334,
     "w": 66,
     "h": 68
    },
@@ -1682,18 +1682,18 @@
   },
   "warhammer_sergeant_die_05": {
    "frame": {
-    "x": 848,
+    "x": 769,
     "y": 2,
     "w": 91,
-    "h": 69
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 135,
-    "y": 168,
+    "y": 167,
     "w": 91,
-    "h": 69
+    "h": 70
    },
    "sourceSize": {
     "w": 274,
@@ -1706,17 +1706,17 @@
   },
   "warhammer_sergeant_die_05_team": {
    "frame": {
-    "x": 778,
-    "y": 347,
-    "w": 63,
+    "x": 1037,
+    "y": 352,
+    "w": 64,
     "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 150,
+    "x": 149,
     "y": 168,
-    "w": 63,
+    "w": 64,
     "h": 49
    },
    "sourceSize": {
@@ -1730,18 +1730,18 @@
   },
   "warhammer_sergeant_die_06": {
    "frame": {
-    "x": 1146,
-    "y": 274,
+    "x": 1166,
+    "y": 201,
     "w": 99,
-    "h": 55
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 134,
-    "y": 166,
+    "y": 164,
     "w": 99,
-    "h": 55
+    "h": 57
    },
    "sourceSize": {
     "w": 274,
@@ -1754,18 +1754,18 @@
   },
   "warhammer_sergeant_die_06_team": {
    "frame": {
-    "x": 966,
-    "y": 357,
+    "x": 869,
+    "y": 362,
     "w": 85,
-    "h": 39
+    "h": 40
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 167,
+    "y": 166,
     "w": 85,
-    "h": 39
+    "h": 40
    },
    "sourceSize": {
     "w": 274,
@@ -1778,18 +1778,18 @@
   },
   "warhammer_sergeant_die_07": {
    "frame": {
-    "x": 1114,
-    "y": 71,
+    "x": 869,
+    "y": 292,
     "w": 103,
-    "h": 64
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 135,
-    "y": 170,
+    "y": 168,
     "w": 103,
-    "h": 64
+    "h": 66
    },
    "sourceSize": {
     "w": 274,
@@ -1802,18 +1802,18 @@
   },
   "warhammer_sergeant_die_07_team": {
    "frame": {
-    "x": 1194,
-    "y": 203,
-    "w": 83,
-    "h": 56
+    "x": 1166,
+    "y": 262,
+    "w": 85,
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 151,
-    "y": 170,
-    "w": 83,
-    "h": 56
+    "x": 149,
+    "y": 169,
+    "w": 85,
+    "h": 57
    },
    "sourceSize": {
     "w": 274,
@@ -1826,18 +1826,18 @@
   },
   "warhammer_sergeant_die_08": {
    "frame": {
-    "x": 1157,
-    "y": 139,
+    "x": 1154,
+    "y": 68,
     "w": 120,
-    "h": 60
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 135,
-    "y": 171,
+    "y": 170,
     "w": 120,
-    "h": 60
+    "h": 61
    },
    "sourceSize": {
     "w": 274,
@@ -1850,8 +1850,8 @@
   },
   "warhammer_sergeant_die_08_team": {
    "frame": {
-    "x": 1082,
-    "y": 345,
+    "x": 1105,
+    "y": 347,
     "w": 102,
     "h": 47
    },
@@ -1982,7 +1982,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1280,
-   "h": 400
+   "h": 404
   },
   "scale": "1.5",
   "ageborn": {

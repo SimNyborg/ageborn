@@ -29,6 +29,7 @@ from ageborn_art import aimed as AIMED
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as G
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -62,8 +63,15 @@ WING = "#CBB083"              # its wings: a warm polished bronze under the A11 
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze elder (a pointed chin, high cheekbones, a hooked nose, crow's feet)
+# with his own grey bushy moustache, proud half-lids and his nose in the air: the standard's old guard, a standard
+# build
+HEAD_TYPE = H.card("bronze", "elder", hair=None, beard=None, moustache=None, hair_col="grey", lid=0.36, lid_tilt=0.0,
+                   look=(0.25, 0.35), mouth="smirk", tone="brown")
+BUILD = "standard"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.LINEN: "cloth", B.PLUM: "cloth",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.LINEN: "cloth", B.PLUM: "cloth",
                   B.LEATHER: "leather", _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather",
                   _FAR(B.LEATHER_DK): "leather", B.BRONZE: "bronze", _FAR(B.BRONZE): "bronze", B.BRONZE_HI: "bronze",
                   EAGLE_BODY: "bronze", WING: "bronze", B.AGED_DK: "bronze", B.VERD: "bronze", B.VERD_DK: "cloth",
@@ -75,7 +83,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig)
+    B.sandal_legs_v3(rig, skin=SKIN)
 
     # the standard in the far hand (built first: it sits behind the body)
     hx, hy, hz = HL
@@ -200,11 +208,12 @@ def build(rig):
     # head: face kit, bushy moustache, pilos helmet with a polished rim and a knob
     mst = Geo().blob((13.4, -3.4, 44.2), (2.8, 3.8, 1.9), p=2.2, rot=(16, 0, 0))
     mst.blob((13.4, 2.4, 44.2), (2.8, 3.8, 1.9), p=2.2, rot=(-16, 0, 0))
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[mst], mouth_z=42.0, mouth_w=4.6,
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[mst],
+               mouth_z=42.0, mouth_w=4.6,
                brow_tilt=0.5)
-    rig.part("head", mst, B.HAIR, finish="hair")
+    rig.part("head", mst, HAIR, finish="hair")
     g = Geo().blob((-6.0, 0, 46.4), (5.4, 9.2, 6.0), p=2.2)
-    rig.part("head", g, B.HAIR, finish="hair")
+    rig.part("head", g, HAIR, finish="hair")
     pilos = [(0, 0), (12.6, 0), (12.0, 3.0), (8.6, 10.0), (3.6, 15.0), (0, 16.0)]
     p0, p1 = (1.0, 0, 53.6), (0.0, 0, 69.6)
     g = Geo().lathe(pilos, p0, p1, segs=28, squash=(1.0, 0.95))
@@ -239,7 +248,7 @@ def build(rig):
     rig.part("torso", g, B.BRONZE, finish=B.POLISH, outline=0.4)
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.0, r1=3.6)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.0, r1=3.6)
     # the dart in the near fist, modelled level along +X; hidden once thrown
     hx, hy, hz = HR
     rig.joint("dart", "hand_r", (hx, hy - 1.0, hz))
@@ -249,6 +258,8 @@ def build(rig):
                     (hx + DART_F, hy - 1.0, hz), segs=10, squash=(1.0, 0.5))
     rig.part("dart", g, B.BRONZE, finish=B.POLISH, outline=0.5)
     rig.track("muzzle", "hand_r", (hx + DART_F * 0.6, hy - 1.0, hz))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.01, 54.75))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 
@@ -406,7 +417,7 @@ BANNER_LOW = (HL[0], HL[1] + 0.6, HL[2] + POLE_UP - 30.0)
 BANNER = {"kind": "arc", "joint": "standard", "inner": BANNER_LOW, "outer": EAGLE, "color": B.SAND_LT,
           "white": 0.35, "taper": 0.25, "lines": 3, "line_gap_lu": 3.0}
 HAND = {"kind": "arc", "joint": "hand_r", "inner": (HR[0], HR[1], HR[2] + 1.0),
-        "outer": (HR[0] + 3.5, HR[1], HR[2] - 1.0), "color": B.SKIN, "white": 0.4, "taper": 0.1, "lines": 2}
+        "outer": (HR[0] + 3.5, HR[1], HR[2] - 1.0), "color": SKIN, "white": 0.4, "taper": 0.1, "lines": 2}
 SHOUT = {"kind": "rings", "joint": "head", "point": (18.0, 0.0, 43.0), "radii_lu": (6.0, 10.5),
          "a0": -40.0, "a1": 40.0}
 

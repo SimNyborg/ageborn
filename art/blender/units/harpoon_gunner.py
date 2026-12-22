@@ -35,6 +35,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -71,6 +72,11 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2           # under the soldier lift (1.35): goggles, rivet rows and copper bands shine
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial round type (jowls, a bulb nose, smiling crescent eyes) with his
+# own short sailor's beard: content, a stocky build
+HEAD_TYPE = H.card("industrial", "round", hair=None, beard=None, tone="olive")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR_RED: "fur", KNIT: "cloth", KNIT_RIB: "cloth", I.COAL_LT: "cloth",
                            I.CREAM: "cloth", I.CREAM_DK: "cloth", I.DENIM: "cloth", I.LEATHER: "leather",
                            I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather", APRON: "polymer",
@@ -112,7 +118,7 @@ def build(rig):
     g = Geo().blob((10.0, -1.0, 13.4), (2.0, 8.6, 4.2), p=2.6, taper=(1.1, 0.9))
     rig.part("apron", g, APRON, finish="gloss", outline=0.6)
 
-    KI.head_face(rig, brow=I.HAIR_RED, brow_angry=True, mouth_dz=-8.8)
+    KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR_RED, brow_angry=True, mouth_dz=-8.8)
     I.ear(rig)
     g = Geo().blob((5.0, 0, 42.0), (9.8, 10.4, 5.6), p=2.2)   # short beard along the jaw
     g.clip((4.0, 0, 0), (-1, 0, 0)).clip((0, 0, 44.4), (0, 0, 1))
@@ -222,6 +228,8 @@ def build(rig):
     for dx, dz, r in ((0, 0, 5.2), (6, 3, 4.2), (-4, 6, 4.0), (3, 8, 3.4), (10, -1, 3.2)):
         g.sphere((T1 + 14 + dx, -20, TZ + 4 + dz), r, cuts=4)
     rig.part("smoke", g, I.SMOKE, finish="dust", outline=0.8)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (1.25, 53.43), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

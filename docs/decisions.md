@@ -3299,6 +3299,79 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   on live rules) and the Legion screen are the same weakness. They go to SIG-AI's job 3, and G5 reads both against
   their own live rows until then.
 
+## Signatures drop 1 (SIG-LEAD): G5's held balls, a live exploit and the cover ball's gain (2026-12-21)
+
+- **The long-range held ball is a live exploit, fixed apart from the drop.** GATES' diagnoses: on live content the
+  Legion screen's held ball (Long range and Ranged held at 800 lu with the aura) wins 78% against tier VII, and on drop
+  content with the testudo off it still wins 77%. So the drop's `legion_screen` row (77%) measures the live exploit,
+  not the Legion. Fixing it here (an AI answer or live numbers) would change the live game before the switch (PLAN
+  rule 1), so the orchestrator queues a separate live fix (the AI's answer to a held ball, with the held-ball proxy
+  added to the B12 exploit set). Until it lands, G5 reads `legion_screen` against the same proxy on live content: it
+  passes when the drop's row is at most 2 points above the live row. The ≤ 45% ceiling applies again after the fix.
+- **The cover ball's gain is split by card before any lever moves.** The cover ball rises from 41% on live content to
+  82% on drop content, and still wins 82% with every Cover off, so Cover does not drive it. GATES reverts one drop
+  change at a time on drop content: each drop-changed card in the plan, plus the AI's drop-1 rules as one more entry
+  (SIG-AI's "off" variant). It reports each entry's share of the gain, with paired seeds against tier VII in Short.
+  Tuning (T) acts on that split; the Cover levers in A18.17.14 wait for it.
+
+## Signatures drop 1 (SIG-LEAD): G1 reads a changed card against 0 or against its own live row (2026-12-21)
+
+- **What the first rows showed:** in the one-age windows some cards sit far from 0 on live content already. The Ursa
+  Paladin reads +28.4 on live content and +25.1 on drop content, and the Flailman −12.0 live against −28.1 drop
+  (n = 400, tier V Balanced, L7, on sig 8ad5929). The live Legendary pass tuned the Ursa to +1.6 in its own setup of
+  the time (this file, "Legendaries"), and the Mammoth reads +46 in a Stone-only war (the open design call above). An
+  absolute ±3 alone would make drop 1 retune live balance.
+- **Decision:** a changed card passes G1 when its drop row is within the bound of 0, or within the bound of its own row
+  on live content in the same window and setup (paired seeds). A new card (the Legion) is held to 0. GATES reports the
+  live row next to each drop row. Tuning moves a card toward 0 where the drop moved it away from its live row (the
+  Flailman, the War Elephant, the Belly Bowman); a card the drop moved closer to 0 is not pushed further (the Ursa).
+
+## SIG-AI job 2: the bot answers a held long-range ball (a live fix outside the drops, 2026-12-21)
+
+- **The finding** (GATES, ec1f521): G5's Legion screen wins 78% against tier VII in Short War on the live content,
+  where it has no Legion: Long range and Ranged troops behind a thin front, held at the flag (800) with the Support
+  aura. The B12 set never covered it, so it joins it as `longrange_ball` (`tools/proxies.ts`; gate ≤ 45% like
+  `flag_ball`; GATES' files edited by SIG-AI with the orchestrator's approval).
+- **Why it won.** The better the bot, the worse it did (Short War: tier V 38%, VII 73%, X 92.5%). Tier VII read the
+  ball like any held line (×1.5 plus the enemy turrets in D), so it banked, researched and baited while the ball massed
+  to the pop cap, where Long range arcs on standing troops beat an army of equal value. Tier V went at it early and
+  kept it small.
+- **The answer** (`src/ai/balls.ts`, tier V+, `TierParams.answersBall`), only against an enemy army that fields Long
+  range troops worth 150 or more, read from the cards (a Ranged troop whose first attack is an arc with a minimum
+  range): early waves (D is the held ball's plain value, a wave goes at 0.6 of it); against a set ball, training
+  instead of banking while behind, and no War Council item; no bait into a held one; Support +6,000 and splash +3,000
+  in the train scores. Each rule was measured removed alone (docs/signatures/reports/ai.md, Job 2); two more rules
+  (meeting the released ball head-on, the flag onto out-of-reach shooters) measured no effect and are left out.
+- **Result** (live, n = 100, seeds 1+): `longrange_ball` 73% → 34% in Short War and 74% → 44% in Standard War (seeds
+  101+: 41% and 48%, so Standard sits near its gate); every other row of the full live B12 smoke is unchanged, the
+  flag ball included (43% and 21%).
+- **Live play changes on purpose**: four of the 18 live regression matches moved (each with one side holding Long
+  range troops and a tier V+ bot reading its ball); the table is re-recorded with the old rows kept in comments.
+
+## Queue item 55, job 4: violet only where it means something (Track POLISH; 2026-12-21)
+
+From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the Aeon capsule tier keep their colours.
+- **A Result over its battle sits on the Result's own slate.** `meta.css`'s battle-behind scrims (a Ladder win or
+  draw keeps its dimmed battle behind the Result) were the old violet: the win's and the draw's are now `result.css`'s
+  slate at the same opacity, the win keeps its gold glow, the draw takes `result.css`'s stone glow, the loss keeps its
+  navy. `tests/integrity/palette.test.ts` keeps violet-indigo (hue 240-330°, chroma 16/255 or more) out of
+  `meta.css`, `result.css` and `lobby.css`, since the gallery draws the Result without a battle behind it.
+- **Modes against people wear the Player chip's green.** Friend Duel's tile is the lobby's slate with a green ring,
+  its switcher tag the green of the online and Ladder tags, and the room code box a slate well.
+- **A pill or icon that is not Epic carries no violet.** The Album's foil count, the AI tier on VS and Conquest and the
+  tester chip are neutral pills (the violet pill is left to Epic odds rows); the Profile icon's torso is the player's
+  team blue, the Friends icon's second shirt mustard (still no team colours), the Wardrobe Crate's seal gold (the crate
+  shows no rarity colour, as its show does), an unearned star's socket slate.
+- **The Aeon drum's rim is a lighter tone of its own highlight** (`#D4CCFF`, 0.8 of the outline's width just inside
+  it): 7.7-11:1 on the slate surfaces and about 3.3:1 as drawn inside the drum's indigo stage glow, where the tier's
+  electric indigo alone is 1.95-2.81:1. The "Two new capsule tiers" notice loses its indigo corner glow.
+- **Power is a mint** (`#5FE0B4`, dark `#1F7A5C`), from the best-separated region of a search over hue, lightness and
+  saturation against every class colour and Epic: CIEDE2000 at least 18.4 in normal vision, 16.7 under deuteranopia,
+  17.9 under protanopia and 9.5 under tritanopia (the old violet: 3.9, 3.5, 3.6 and 5.2, all against Epic). The
+  search's top pick (`#71F4CD`) scores a little higher but reads neon.
+- **The splash's contact shadows ride in the troops' atlas** (`tools/splash/build_troops.py`), so a slow first visit
+  shows no shadow on the road before its troop arrives; the march holds only the road and the troops.
+
 ## World wave D, job 3: the follow-ups the exception named (Track WORLD-D; WP4 visuals art; 2026-12-22)
 
 - **S2-1, the collapse kits.** `base_collapse.py` (a shared world tool; the diff and the byte-for-byte proof are in

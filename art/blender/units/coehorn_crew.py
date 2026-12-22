@@ -27,6 +27,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -64,6 +65,11 @@ LOOK_HIGHLIGHT = 0.93
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder bruiser (a square jaw, a broken nose, small deep-set eyes) with
+# stubble: the mortar's gunner, a standard build
+HEAD_TYPE = H.card("gunpowder", "bruiser", hair=None, beard="stubble", tone="brown")
+BUILD = "standard"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", B.HAIR: "fur", HAIR_LT: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",
                   GAITER: "leather", _FAR(GAITER): "leather", SHOE: "leather", _FAR(SHOE): "leather",
                   B.BLACK: "leather", B.BRASS: "bronze", _FAR(B.BRASS): "bronze", B.LEATHER: "leather",
@@ -161,11 +167,10 @@ def build(rig):
     g = KD.band_z((0, 0, 18.8), (10.2, 9.4, 4.6), 14.4, 16.6, p=2.6)
     look.team_part(rig, "torso", g)
 
-    head = G.head_geos(center=(2, 0, 48.6), nose=(14.2, -0.6, 47.0))
     hair = Geo().blob((-5.6, 0, 47.0), (6.0, 10.6, 6.6), p=2.2)
-    K.face2(rig, [head, hair], B.SKIN, cx=12.2, cz=50.0, eye_dy=(-4.6, 4.4),
-            eye_r=(3.8, 3.6, 4.5), brow=B.HAIR, mouth_dz=-8.4, mouth_x=13.6, eye_at=(14.0, 50.2), mark_r=4.2)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=B.HAIR, c=(2, 0, 48.6), r=(11.6, 11.0, 11.4), cx=12.2, cz=50.0,
+           nose=(14.2, -0.6, 47.0), eye_dy=(-4.6, 4.4), eye_r=(3.8, 3.6, 4.5), mouth_x=13.6, mouth_dz=-8.4,
+           capped=True, extra_geos=[hair], brow_hex=B.HAIR)
     rig.part("head", hair, B.HAIR, finish="hair")
     hf = F.Face(rig, "head", [Geo().blob((-5.6, 0, 47.0), (6.0, 10.6, 6.6), p=2.2)])
     g = Geo()                                  # W2: lighter rounded tufts (two-tone hair, W1 review)
@@ -217,6 +222,8 @@ def build(rig):
     g = Geo().blob((mouth[0] + ax[0] * 3.0, my - 2, mouth[2] + ax[2] * 3.0), (2.4, 1.6, 3.6), p=2.0, rot=(0, -35, 0))
     rig.part("flash", g, glow=B.FLASH_CORE, outline=0)
     G.smoke_cloud(rig, "root", (mouth[0] + 6.0, -14.0, mouth[2] + 10.0), size=1.0)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.84, 48.37))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig, mouth)
 

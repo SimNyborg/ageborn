@@ -181,7 +181,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const bite = st.bite;
   const charge = st.chargeSwing === true;
   const wedge = charge && st.wedgeSwing === true ? (ctx.econ.links?.wedge ?? null) : null;
-  const shove = st.shoveSwing === true && a.shove !== null ? a.shove.kb : 0;
+  const shoving = st.shoveSwing === true && a.shove !== null;
+  const shove = shoving && a.shove !== null ? a.shove.kb : 0;
   st.impactTick = 0;
   st.firstHit = false;
   if (charge) st.chargeSwing = false;
@@ -228,6 +229,7 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
     if (fh) imp.bonusKb = fh.kb;
     imp.bonusBp = bonusBp;
     if (bite && r.pounce) imp.bonusBp = Math.trunc((imp.bonusBp * r.pounce.biteBp) / BP);
+    imp.shove = shoving;
     imp.shoveKb = shove;
     if (wedge) imp.wedgeBp = wedge.behindBp;
     ctx.impacts.push(imp);
@@ -260,7 +262,7 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       // does a Square's bonus against a charger or leaper (A18.17.5).
       ...(fh && v === 0 ? { bonusBp, bonusKb: fh.kb } : vsCharge > 0 && v === 0 ? { bonusBp } : {}),
       // A shove shot (A18.17.3) rides on the first projectile of the volley, like a ranged first hit.
-      ...(shove > 0 && v === 0 ? { shoveKb: shove } : {}),
+      ...(shoving && v === 0 ? { shove: true, shoveKb: shove } : {}),
     });
   }
 }

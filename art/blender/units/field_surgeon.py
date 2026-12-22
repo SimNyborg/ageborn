@@ -28,6 +28,7 @@ from ageborn_art import aimed as AIMED
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as GT  # noqa: F401
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
@@ -66,6 +67,11 @@ LOOK_HIGHLIGHT = 0.78       # W2: 0.93 put the extras sheet at highlight 0.103 (
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
+# the head (Track FACES, item 55 T-R2): the Gunpowder round type (jowls, a bulb nose, smiling crescent eyes) with his
+# own grey mutton chops and spectacles: the kind surgeon, a stocky build
+HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, tone="brown")
+BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", HAIR_DK: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",
                   BREECH: "cloth", _FAR(BREECH): "cloth", SHOE: "leather", _FAR(SHOE): "leather", HAT: "cloth",
                   TRIM: "cloth", BAG: "leather", SAW: "iron", B.BRASS: "bronze", B.LEATHER: "leather", B.GUNWOOD: "wood",
@@ -155,14 +161,12 @@ def build(rig):
     look.team_part(rig, "bag", g)            # W2: a team-dark flap over the bag's top (two tones)
 
     # head: round, bald crown with grey whiskers, spectacles, bicorne
-    head = G.head_geos(center=(2, 0, 48.5), nose=(14.0, -0.6, 46.6), nose_r=(3.8, 3.3, 3.5))
     hair = Geo().blob((6.0, -9.8, 43.5), (5.0, 2.8, 5.8), p=2.2)      # mutton chops
     hair.blob((6.0, 9.8, 43.5), (5.0, 2.8, 5.8), p=2.2)
     hair.blob((-6.0, 0, 46.0), (5.6, 10.2, 6.0), p=2.2)
-    K.face2(rig, [head, hair], B.SKIN, cx=12.0, cz=49.6, eye_dy=(-4.6, 4.4),
-            eye_r=(3.4, 3.2, 4.0), brow=HAIR, brow_angry=False, mouth_dz=-7.6, mouth_x=12.8,
-            eye_at=(13.8, 49.8), mark_r=3.8, mouth_shape="smile")
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=HAIR, c=(2, 0, 48.5), r=(11.6, 11.0, 11.4), cx=12.0, cz=49.6,
+           nose=(14.0, -0.6, 46.6), eye_dy=(-4.6, 4.4), eye_r=(3.4, 3.2, 4.0), mouth_x=12.8, mouth_dz=-7.6,
+           capped=True, extra_geos=[hair], brow_hex=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     g = Geo()                                  # W2: darker roots along the near mutton chop (two-tone hair)
     for c, r in (((4.6, -11.4, 41.0), (2.4, 1.4, 2.6)), ((8.0, -11.0, 40.2), (2.2, 1.4, 2.4))):
@@ -229,6 +233,8 @@ def build(rig):
     for dx, dz, r in ((0, -4, 3.6), (2.6, -8, 3.0), (-2.4, -7, 2.6), (0.5, -11.5, 2.4)):
         g.sphere((mx + dx, my - 2, mz + dz), r, cuts=4)
     rig.part("smoke", g, B.SMOKE, finish="dust", outline=0.8)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.88, 47.49), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

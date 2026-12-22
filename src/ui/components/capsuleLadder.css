@@ -98,8 +98,8 @@
   padding: 6px 6px 10px 12px;
   border: 1.5px solid rgba(244, 236, 216, 0.28);
   border-radius: 14px;
+  /* the new tiers' champagne light in one corner; Aeon's indigo stays on its drum (item 55) */
   background:
-    radial-gradient(120% 160% at 0% 0%, rgba(93, 61, 255, 0.24), transparent 60%),
     radial-gradient(90% 140% at 100% 0%, rgba(239, 224, 176, 0.12), transparent 55%),
     var(--ui-surface-2, #252c39);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);

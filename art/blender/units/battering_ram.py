@@ -269,6 +269,7 @@ def build(rig):
     H.head(rig, CREW_TYPE, skin=SKIN, hair=HAIR, c=(hx0, hy0, hz0), r=(7.6, 7.2, 7.4), cx=hx0 + 6.4, cz=hz0 + 0.6,
            nose=(hx0 + 7.8, hy0 - 0.4, hz0 - 1.4), eye_dy=(hy0 - 3.0, hy0 + 3.0), eye_r=(2.7, 2.5, 3.1),
            pupil_r=(1.15, 1.75, 1.95), mouth_x=hx0 + 6.8, mouth_dz=-5.0, mouth_w=3.8, capped=True, joint="peek")
+    H.pin_head(rig, (-13.5, 80.21), joint="peek", torso=('hull',))   # the shipped head tracker
     g = Geo().blob((hx0 - 0.5, hy0, hz0 + 4.2), (8.0, 7.6, 5.6), p=2.4)
     g.clip((0, 0, hz0 + 3.6), (0, 0, -1))
     g.lathe([(0, -0.6), (10.6, -0.6), (11.2, 0.0), (10.6, 0.6), (0, 0.6)], (hx0 - 0.5, hy0, hz0 + 3.8), segs=22)

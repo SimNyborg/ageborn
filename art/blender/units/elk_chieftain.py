@@ -26,6 +26,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -56,6 +57,10 @@ HOOF = "#38322D"
 ANTLER = "#E6DCC4"
 ANTLER_DK = "#BFB197"
 NOSE = "#2E2826"
+# the chief's head (Track FACES, item 55 T-R2): the Stone bruiser as a proud war leader (a jutting jaw under a braided
+# beard, proud half-lids looking up, a smirk)
+CHIEF_TYPE = H.card("stone", "bruiser", jaw="jut", beard="braids", hair=None, moustache=None, eyes="round", eye_k=1.0,
+                    pupil_k=1.0, lid=0.3, lid_tilt=0.3, look=(0.2, 0.3), mouth="smirk", marks=(), tone=None)
 SKIN = "#C49C80"
 BEARD = "#4A3A30"
 FEATHER = "#EDE6D6"
@@ -214,16 +219,11 @@ def _chief(rig):
     W1.stripes(rig, "cape", cape_face, [[(-15.0, 72.6), (-10.4, 72.0)]], w=2.4)   # W1: a team-dark hem band
     # head: broad, bearded, a crown of eagle feathers
     rig.joint("chief_head", "chief", (-1.0, 0, 86.0))
-    g = Geo().blob((0.0, 0, 92.0), (7.6, 7.2, 7.6), p=2.25)
-    g.blob((7.4, -0.4, 91.0), (2.2, 2.0, 2.0), p=2.0)
-    rig.part("chief_head", g, SKIN)
-    g = Geo().blob((4.6, 0, 87.6), (6.0, 7.0, 4.4), p=2.3)
-    rig.part("chief_head", g, BEARD, finish="hair")
-    for y in (-2.8, 2.4):
-        rig.part("chief_head", Geo().blob((5.8, y, 93.6), (2.0, 2.0, 2.6)), EYE, highlight=False)
-        rig.part("chief_head", Geo().blob((7.4, y - 0.3, 93.4), (0.8, 1.2, 1.4)), PUPIL, outline=0)
-    g = Geo().capsule((4.2, -4.8, 96.6), (7.6, -2.0, 95.8), 1.0, 0.8)
-    rig.part("chief_head", g, BEARD, outline=0.4)
+    # (Track FACES, heads.py) a lite head (the elk owns the face kit's joint names): the chief's jutting jaw under a
+    # braided beard, proud lids, a smirk
+    H.head(rig, CHIEF_TYPE, skin=SKIN, hair=BEARD, c=(0.0, 0, 92.0), r=(7.6, 7.2, 7.6), cx=6.8, cz=93.6,
+           nose=(7.4, -0.4, 91.0), eye_dy=(-2.8, 2.4), eye_r=(2.0, 2.0, 2.6), pupil_r=(0.8, 1.2, 1.4), mouth_x=7.0,
+           mouth_dz=-5.4, mouth_w=3.4, capped=True, joint="chief_head", lite=True)
     g = Geo().lathe([(7.0, 0), (7.8, 0.4), (7.8, 2.4), (6.8, 2.8)], (0.4, 0, 96.0), (-0.4, 0, 98.4), segs=20)
     rig.part("chief_head", g, team=True, outline=0.6)
     g = Geo()

@@ -32,6 +32,7 @@ tank, the helmet, the near breeches, a strip from the jacket's hem; smoke from t
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -75,6 +76,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial lean type with a pointed nose and grinning crescent eyes under
+# his own moustache and goggles: the dispatch rider, a lean build
+HEAD_TYPE = H.card("industrial", "lean", hair=None, beard=None, moustache=None, nose="pointed", smile_lid=0.4,
+                   mouth="grin", tone="porcelain")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR: "fur", SCARF: "cloth", SCARF_DK: "cloth", I.TWEED: "cloth",
                            TWEED_DK: "cloth", I.CREAM: "cloth", I.LEATHER: "leather", I.LEATHER_DK: "leather",
                            I.BOOT: "leather", TYRE: "polymer", TREAD: "polymer", SOOT: "iron", I.IRON: "iron",
@@ -207,7 +214,7 @@ def build(rig):
     rig.part("scarf", g, SCARF_DK, outline=0)
     g = Geo().lathe([(7.0, 0), (7.6, 1.6), (7.2, 3.0)], (1.2, 0, 36.0), (1.2, 0, 39.0), segs=18)
     rig.part("torso", g, SCARF, outline=0.5)
-    KI.head_face(rig, brow=I.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
+    KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
     I.moustache(rig, I.HAIR, curl=False, big=0.9)
     I.ear(rig)
     rig.joint("hat", "head", CAP_C)
@@ -229,6 +236,8 @@ def build(rig):
     _wheel(rig, "fn", FRONT, -6.0)
     rig.joint("odo", "root", (0, 0, 0))
     rig.track("_foot", "odo", (0, 0, 0))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.67, 48.41), torso=("bike",))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

@@ -25,6 +25,7 @@ import math
 
 from ageborn_art import colors as C
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -49,6 +50,9 @@ LOOK_SHADE = {"shadow": 0.82, "core": 0.22, "core_width": 0.32, "gradient": 2.2,
               "top": 0.14, "top_t": 0.60, "team_core": 0.4}
 LOOK_RIM = {"lift": 0.52, "full_lu": 0.6}
 
+# the head (Track FACES, item 55 T-R2): the Stone bruiser (a square jaw under his beard, a broken nose, beady eyes
+# with big pupils under an angry lid and his own angry V unibrow): the age's starter caveman
+HEAD_TYPE = H.card("stone", "bruiser", hair=None, beard=None, moustache=None, marks=(), lid=0.4, tone=None)
 SKIN = "#EBC4A0"
 HAIR = "#3B2D25"
 WOOD = "#C2A27E"
@@ -280,6 +284,7 @@ def build(rig):
     else:
         _head(rig)
     _arms_and_club(rig)
+    H.pin_head(rig, (0.68, 50.21))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 
@@ -301,25 +306,16 @@ def _damage_spots(rig):
 
 
 def _head(rig):
-    # head: big, jaw forward, beard, messy hair
-    head = Geo().blob((2, 0, 50), (12, 11.5, 12), p=2.3)
-    head.blob((6, 0, 44), (8.8, 9.6, 6.4), p=2.2)
-    head.blob((14.0, -0.6, 49.0), (3.8, 3.4, 3.2), p=2.0)  # nose
+    # head (Track FACES, heads.py): the Stone bruiser's sculpt, broken nose and beady eyes in his own head frame; his
+    # beard, messy hair with the bone, angry V unibrow and toothy grimace stay his own
     beard = Geo().blob((6.8, 0, 41.0), (8.4, 10.0, 5.2), p=2.3)   # beard
     beard.blob((-1.5, 0, 57.2), (12.6, 12.4, 7.6), p=2.2)       # hair cap
     beard.blob((-9.5, 0, 50.5), (6.0, 11.0, 9.0), p=2.2)        # back of the hair
-    eyes = Geo()
-    for y in (-4.8, 4.4):
-        eyes.blob((11.4, y, 51.6), (4.3, 4.1, 5.3))
-    pup = Geo()
-    for y in (-4.8, 4.4):
-        pup.blob((14.8, y - 0.5, 51.2), (1.5, 2.5, 2.6))
-    face = F.Face(rig, "head", [head, beard, eyes, pup])
-    rig.part("head", head, SKIN)
+    face = H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 50), r=(12, 11.5, 12), cx=12.6, cz=51.6,
+                  nose=(14.0, -0.6, 49.0), eye_dy=(-4.8, 4.4), eye_r=(4.3, 4.1, 5.3), pupil_r=(1.5, 2.5, 2.6),
+                  mouth_x=13.5, mouth_dz=-6.8, mouth_w=6.4, capped=True, extra_geos=[beard],
+                  own=("brow", "mouth", "hair"))
     rig.part("head", beard, HAIR, finish="hair")
-    rig.part("head", eyes, EYE, highlight=False)
-    rig.joint("pupils", "head", (14.8, 0, 51.2))
-    rig.part("pupils", pup, PUPIL, outline=0)
     rig.secondary("hair", "head", (-1.0, 0, 60.0), (-6.0, 0, 68.0), max_deg=12, gain=1.1)
     g = Geo()
     for (x0, z0), (x1, z1), r in (((-2, 60), (-4, 69), 3.6), ((4, 60), (5, 67.5), 3.2),
@@ -356,7 +352,6 @@ def _head(rig):
     face.decal(g, c - face.view * 0.25, [(-0.6, 0.9), (0.6, 1.0), (0.6, -0.1), (-0.6, -0.2)], 0.4)
     face.decal(g, c - face.view * 0.25, [(1.2, 1.0), (2.2, 1.1), (2.2, 0.1), (1.2, 0.0)], 0.4)
     rig.part("mouth", g, TOOTH, outline=0, highlight=False)
-    face.eye_marks([(14.2, 51.6)], 4.2, SKIN)
     face.mouths((13.6, 44.2), 6.4)
     # a ruddy cheek and ear: a warmer, darker skin patch (16 levels under the skin) so the big face is not one field
     g = Geo()

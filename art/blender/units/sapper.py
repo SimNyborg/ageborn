@@ -33,6 +33,7 @@ folds; a patch on the near knee and straps round the gaiters. Damage spots (pose
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -65,6 +66,11 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 0.85          # (1.2 and 1.0 held the extras' highlight share at 0.101-0.105: sparks and brass)
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = dict(IW.RIM_SOLDIER, lift=0.42)   # a softer rim (its edge light counted as highlight)
+# the head (Track FACES, item 55 T-R2): the Industrial youth (a small chin, a snub nose, big bright eyes) with worried
+# brows, nervous: the sapper, a lean build
+HEAD_TYPE = H.card("industrial", "youth", hair=None, nose="snub", marks=(), mouth="open", brow="worried", tone="warm")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR: "fur", I.CREAM: "cloth", I.CREAM_DK: "cloth", SCARF_DK: "cloth",
                            THREAD: "cloth", ROPE: "cloth", PATCH: "cloth", I.DENIM: "cloth", PAPER: "cloth",
                            I.LEATHER: "leather", I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather",
@@ -114,7 +120,7 @@ def build(rig):
         g.capsule((-4.0, -4.0, 37.5 + dz), (-14.0, -3.8, 36.6 + dz * 1.2), 0.35, segs=8, rings=2)
     rig.part("scarf", g, SCARF_DK, outline=0)
 
-    face = KI.head_face(rig, brow=I.HAIR, brow_angry=True, mouth_dz=-8.6, mouth_shape="smile")
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR, brow_angry=True, mouth_dz=-8.6, mouth_shape="smile")
     # soot on the face after the blast (shown in the death)
     rig.joint("soot", "head", (12.0, 0, 48.0), hidden=True)
     g = Geo()
@@ -170,6 +176,8 @@ def build(rig):
     I.fuse_spark(rig, "root", BOOM, size=3.4, name="boom", seed=6, hidden=True)
     I.smoke_puff(rig, "root", (BOOM[0] + 2.0, BOOM[1], BOOM[2] + 4.0), size=1.5, name="boomsmoke")
     rig.track("fuse", "torso", FUSE_TIP)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.76, 52.21), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

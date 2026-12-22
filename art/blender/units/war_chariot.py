@@ -34,6 +34,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -68,10 +69,16 @@ MANE_LT = "#4A3B33"       # lighter strands in the mane and tail (two tones)
 # the detail standard (art round W0, ageborn_art/look.py): the lifts and the model detail of audit 5.1 / 5.2
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.25        # the glossy coat and the bronze: the highlight share floor (0.06)
+# the head (Track FACES, item 55 T-R2): the Bronze lean type (a long face, a long nose, narrowed lids) with his own
+# short beard: the chariot's driver, grim (a standard build)
+HEAD_TYPE = H.card("bronze", "lean", hair=None, beard=None, nose="long", nose_k=1.1, lid=0.36, mouth="grim",
+                   tone="warm")
+BUILD = "standard"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 MATERIAL_KINDS = {COAT: "hide", COAT_DK: "hide", COAT_LT: "hide", MANE: "fur", MANE_LT: "fur", HOOF: "bone", MARK: "hide",
                   B.VERD: "cloth", B.LEATHER_DK: "leather", B.LEATHER: "leather", B.BRONZE_HI: "bronze",
                   B.BRONZE: "bronze", B.AGED: "bronze", B.WOOD_DK: "wood", B.WOOD: "wood", B.PLUM: "wood",
-                  B.SAND: "wood", B.SAND_LT: "cloth", B.LINEN: "cloth", B.HAIR: "fur", B.SKIN: "skin", "team": "cloth"}
+                  B.SAND: "wood", B.SAND_LT: "cloth", B.LINEN: "cloth", HAIR: "fur", SKIN: "skin", "team": "cloth"}
 # Sun Chariot (DESIGN A5.8, epic): white horses, a pale gold car, sunburst wheels and sun discs; the same model
 SUN = "#E0B65A"           # bright gold for the small sun accents (an accent kind: keeps its saturation)
 SUN_LT = "#F2D892"
@@ -431,11 +438,12 @@ def _driver(rig):
     beard = Geo()
     for x, y, z, r in ((11.6, -3.0, 40.6, 2.4), (12.6, 0.0, 39.8, 2.6), (11.6, 3.0, 40.6, 2.2)):
         beard.blob((x, y, z), (r, r, r * 0.95), p=2.1)
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard], mouth_z=44.8, mouth_w=4.8)
-    rig.part("head", beard, B.HAIR, finish="hair")
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard],
+               mouth_z=44.8, mouth_w=4.8)
+    rig.part("head", beard, HAIR, finish="hair")
     B.helmet(rig, crest_len=18.0, crest_h=8.0)
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.0, r1=3.6)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.0, r1=3.6)
     # reins from the far fist toward the horse's mouth (a short visible run)
     g = Geo().capsule((0.5, G.ARM_Y["l"], G.HAND_Z), (22.0, G.ARM_Y["l"] - 2, G.HAND_Z - 3.0), 0.6)
     rig.part("hand_l", g, B.LEATHER_DK, outline=0.3)
@@ -465,6 +473,7 @@ def build(rig):
     _horse(rig)
     _car(rig)
     _driver(rig)
+    H.apply_build(rig, BUILD)
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

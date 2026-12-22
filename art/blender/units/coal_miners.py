@@ -32,6 +32,7 @@ sooty skin): the waistcoat's back (r 7.5), the cap's crown, the near trouser leg
 from the hem under the belt.
 """
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -68,6 +69,11 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2           # under the soldier lift (1.35): the brass lamp, the buckles and the polished pick shine
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial youth (a button nose, big bright eyes) with his own soot
+# smudges, grinning: the miners, a stocky build
+HEAD_TYPE = H.card("industrial", "youth", hair=None, marks=(), mouth="grin", tone="brown")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR: "fur", SOOT: "skin", SHIRT: "cloth", SHIRT_DK: "cloth",
                            SHIRT_SOOT: "cloth", THREAD: "cloth", CORD: "cloth", KI.CREAM: "cloth", I.DENIM: "cloth",
                            HAFT_C: "wood", GRAIN: "wood", I.LEATHER: "leather", I.LEATHER_DK: "leather",
@@ -133,7 +139,7 @@ def build(rig):
     g = Geo().capsule((-6.2, -11.4, 16.4), (-6.4, -11.6, 13.0), 2.0, 2.2)
     rig.part("lamptin", g, I.BRASS, finish="metal", outline=0.6)
 
-    face = KI.head_face(rig, brow=I.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.HAIR, brow_angry=True, mouth_dz=-9.0, mouth_w=5.6)
     g = Geo()
     face.decal(g, face.hit(9.4, 44.0), F.ellipse(0, 0, 2.0, 1.2, 10), 0.4)    # soot on the cheek
     face.decal(g, face.hit(4.0, 52.4), F.ellipse(0, 0, 1.6, 0.9, 10), 0.4)    # and on the brow
@@ -160,6 +166,8 @@ def build(rig):
     KI.loose(rig, "pick_loose", FIST, lambda j: _pick(rig, j, FIST))
     rig.track("pickTip", "pick", tip)
     I.fuse_spark(rig, "pick", (tip[0] + 1.0, tip[1] - 2.0, tip[2] - 1.0), size=2.0, name="clink", hidden=True)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.5, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

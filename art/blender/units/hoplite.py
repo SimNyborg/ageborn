@@ -32,6 +32,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import gait as G
+from ageborn_art import heads as H
 from ageborn_art import kit_bronze_detail as KD
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -57,8 +58,14 @@ DETAIL_STANDARD = True
 # a clearer light-to-shadow structure on skin, hair, linen and the shield (look.SHADE), as the pilot's soldiers
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze bruiser (a square jaw, a broken nose, small deep-set eyes under an
+# angry brow) with his own curly black beard: the age's starter citizen-soldier, a stocky build
+HEAD_TYPE = H.card("bronze", "bruiser", hair=None, beard=None, brow="angry", brow_w=1.3, lid=0.28, lid_tilt=1.2,
+                   look=(0.25, 0.0), tone="olive")
+BUILD = "stocky"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.PLUM: "cloth", B.LINEN: "cloth",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.PLUM: "cloth", B.LINEN: "cloth",
                   B.VERD: "bronze", B.VERD_DK: "cloth", _FAR(B.VERD_DK): "cloth", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.BRONZE: "bronze", _FAR(B.BRONZE): "bronze", B.BRONZE_HI: "bronze", B.AGED: "bronze",
@@ -70,7 +77,7 @@ MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.PLUM: "
 # the colour rule's 0.38), a gilded lambda, and a gilded laurel wreath round the helmet in place of the tooled
 # band; the crest, the shield face and the pteruges stay team.
 WREATH = "#D9C690"        # gilded laurel (saturation 0.34)
-MARBLE = {B.SKIN: "#E8E4DC", _FAR(B.SKIN): "#BAB6B0", B.HAIR: "#9A948A", B.LINEN: "#F2F0EA", B.PLUM: "#B3ADA4",
+MARBLE = {SKIN: "#E8E4DC", _FAR(SKIN): "#BAB6B0", HAIR: "#9A948A", B.LINEN: "#F2F0EA", B.PLUM: "#B3ADA4",
           B.PLUM_DK: "#958E85", B.LEATHER: "#A39B8E", _FAR(B.LEATHER): "#827C72", B.LEATHER_DK: "#857D71",
           _FAR(B.LEATHER_DK): "#6A645A", B.WOOD: "#C2BAAD"}
 GILT = {B.VERD: "#CDBB86", B.VERD_DK: "#B09F70", _FAR(B.VERD_DK): "#8D7F5A", B.BRONZE: "#DCC793",
@@ -140,7 +147,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig)
+    B.sandal_legs_v3(rig, skin=SKIN)
 
     # torso: plum tunic under a linen cuirass with a team band, verdigris trim; team pteruges
     g = Geo().blob((0, 0, 20.0), (10.6, 9.8, 6.0), p=2.4)
@@ -182,8 +189,9 @@ def build(rig):
     for x, y, z, r in ((11.6, -3.2, 40.4, 2.7), (12.8, 0.0, 39.4, 2.9), (11.6, 3.0, 40.4, 2.5),
                        (13.8, -1.2, 42.4, 1.9), (9.6, -5.6, 42.6, 2.4)):
         beard.blob((x, y, z), (r, r, r * 0.95), p=2.1)
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard], mouth_z=44.8, mouth_w=5.0)
-    rig.part("head", beard, B.HAIR, finish="hair")
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard],
+               mouth_z=44.8, mouth_w=5.0)
+    rig.part("head", beard, HAIR, finish="hair")
     rig.joint("helm", "head", HELM_C)
     B.helmet(rig, joint="helm", crest_len=22.0, crest_h=10.0)
     _helmet_detail(rig, "helm", "crest")
@@ -193,7 +201,7 @@ def build(rig):
     _helmet_detail(rig, "helm_loose", "helm_loose")
 
     for s in ("r", "l"):
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.1, r1=3.7)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.1, r1=3.7)
     g = Geo().blob((0, B.ARM_Y["r"], B.HAND_Z + 3.4), (4.6, 4.6, 2.0), p=2.6)   # leather bracer
     rig.part("fore_r", g, B.LEATHER, outline=0.7)
     g = Geo().blob((0, B.ARM_Y["l"], B.HAND_Z + 3.4), (4.4, 4.4, 1.8), p=2.6)
@@ -213,6 +221,8 @@ def build(rig):
     # rivets (the face in two tones; the lambda stays on the light centre)
     B.aspis(rig, "hand_r", SHIELD_C, r=SHIELD_R, depth=SHIELD_D, rim=B.BRONZE, rim_w=SHIELD_RIM, rivets=12)
     _aspis_band(rig, "hand_r", SHIELD_C, SHIELD_R, SHIELD_D, SHIELD_RIM, 8.4, 11.1)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.51, 48.48))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

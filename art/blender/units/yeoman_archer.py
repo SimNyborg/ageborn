@@ -44,8 +44,8 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval lean sculpt as a weathered countryman (a long face under a short
 # brown beard, a plain broad nose, crow's feet, calm heavy lids): the yeoman, a lean build
-HEAD_TYPE = H.card("medieval", "lean", beard="short", nose="ball", nose_k=1.12, lid=0.3, marks=("crow",), mouth="grim",
-              tone="tan")
+HEAD_TYPE = H.card("medieval", "lean", beard="short", nose="ball", nose_k=1.12, eye_shape="oval", eye_k=0.9,
+                   pupil_k=0.9, lid=0.36, low_lid=0.0, marks=("crow",), mouth="grim", tone="tan")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5A3F2C")
 LEATHER = "#7A6352"
@@ -249,6 +249,7 @@ def build(rig):
     # the arrow spawns where its head rests at full draw
     rig.track("muzzle", "hand_r", (ax0 + ARROW + 3, hy - AY, hz + AZ))
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.61, 47.1))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 
