@@ -1,0 +1,11 @@
+import { launch, newPage, BASE, OUT, waitDev, route } from './lib.mjs';
+const b = await launch();
+const { page } = await newPage(b);
+await page.goto(BASE + '?dev=1&sig=1');
+await waitDev(page);
+await page.waitForTimeout(4000);
+console.log('route', await route(page));
+await page.screenshot({ path: OUT + '/boot-sig.png' });
+console.log(await page.evaluate(() => Object.keys(localStorage)));
+console.log(page.errors.slice(0, 5));
+await b.close();
