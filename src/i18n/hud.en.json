@@ -5,6 +5,11 @@
     "xp": "Experience",
     "evolve": "Evolve",
     "evolving": "Evolving",
+    "trayName": {
+      "greatsword_knight": "Greatsword",
+      "warhammer_sergeant": "Sergeant",
+      "land_dreadnought": "Dreadnought"
+    },
     "clockLabel": "Match clock",
     "phase": {
       "overdrive": "Overdrive",

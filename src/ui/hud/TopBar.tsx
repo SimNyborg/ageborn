@@ -547,22 +547,16 @@ export function TopBar(p: {
   const xp = xpProgress(m, c.config);
   const meEl = useRef<HTMLDivElement>(null);
   const foeEl = useRef<HTMLDivElement>(null);
-  // The foe's name fits its box on phones (condensed, never cut; bug hunt 2026-10-01 #14).
+  // The foe's name fits its box on phones (bug hunt 2026-10-01 #14): it shrinks evenly to the 11 px floor and, when even
+  // that is too wide (a long procedural name beside the AI chip and the research rings), ends in an ellipsis; never
+  // squeezed sideways (item 55, T-U8). The full name stays on the VS screen, Pause and Result.
   // A bot shown as the online player of Home's Battle (owner decision 2026-10-07) carries no AI chip.
   const foeConfig = c.config.sides[c.side === 0 ? 1 : 0];
   const foeIsBot = foeConfig.isBot && !foeConfig.online;
   const foeNameBox = useRef<HTMLSpanElement>(null);
   const foeNameEl = useRef<HTMLSpanElement>(null);
-  // When even the condensed name does not fit (a long procedural name beside the AI chip and the
-  // research rings on a phone), the nameplate shows the given name only: whole words, never cut.
-  // The full name stays on the VS screen, Pause and Result.
-  const foeFull = foeIsBot ? withoutAiPrefix(m.foe.label) : m.foe.label;
-  const [foeShortFor, setFoeShortFor] = useState<string | null>(null);
-  const foeShort = foeShortFor === `${foeFull}|${c.compact}`;
-  const foeShown = foeShort ? (foeFull.split(' ')[0] ?? foeFull) : foeFull;
-  useFitLabel(foeNameEl, () => foeNameBox.current?.clientWidth ?? 0, [foeShown, c.compact], (fits) => {
-    if (!fits && !foeShort && foeFull.includes(' ')) setFoeShortFor(`${foeFull}|${c.compact}`);
-  });
+  const foeShown = foeIsBot ? withoutAiPrefix(m.foe.label) : m.foe.label;
+  useFitLabel(foeNameEl, () => foeNameBox.current?.clientWidth ?? 0, [foeShown, c.compact]);
   useKick(meEl, p.hits[mySide], HIT_FRAMES, 280);
   useKick(foeEl, p.hits[foeSide], HIT_FRAMES, 280);
   const next = clock.nextPhase && clock.nextPhase.kind !== 'finalBell' ? clock.nextPhase : null;

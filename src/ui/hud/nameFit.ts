@@ -4,6 +4,11 @@
  * to the 11 px floor, and at the floor a word wider than the card breaks once with a hyphen at a syllable-like joint
  * ("Long-bowman", "Sharp-shooter"). A name that still needs more than two lines is not drawn on the card at all; the
  * card's label and its long-press tip still name it.
+ *
+ * The tray never mixes named and nameless cards (the orchestrator's decision, item 55 job 6): at a card width where
+ * any name a tray can hold would be hidden, no card shows its name (`trayNamesOff` in `Tray.tsx`), as the genre's
+ * battle cards show only the portrait and the cost. A few long names carry a shorter tray name (`hud.trayName.<id>`) so
+ * that 844 x 390 and up keep their names; the 35 px cards of 667 x 375 and 800 x 360 with the Fort button show none.
  */
 
 /** Width of `text` at `px` CSS px in the name's face and weight. */
