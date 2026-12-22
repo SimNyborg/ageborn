@@ -57,7 +57,7 @@ import { cardDef, cardTile, isOwned, upgradeState } from '../model/cards';
 import { planIssueText } from '../model/match';
 import { POWER_SLOT_KEY, POWER_SLOT_LONG_KEY, POWER_WRONG_SLOT_KEY } from '../model/powerText';
 import { beatenCount } from '../model/warPath';
-import { DeckSheet, DeckSwitch, deckHintDue } from '../shared/Decks';
+import { DeckHint, DeckSheet, DeckSwitch, deckHintDue, useDeckHint } from '../shared/Decks';
 import {
   AGE_SHORT_KEY,
   ageStatus,
@@ -307,6 +307,10 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const s = save.value;
   const ages = reachedAges(s, content);
   const withDecks = decksOpen(s);
+  // The decks' one-time hint, drawn over the In battle band's labels (they fade while it shows) instead of under the
+  // switch, where it covered the band's title and counts (item 55, T-U6); its pointer sits under the switch.
+  const deckHint = useDeckHint(withDecks && deckHintDue(s.flags));
+  const [hintCaret, setHintCaret] = useState<number | undefined>(undefined);
   const preset = Math.min(PRESETS - 1, s.activePlan);
   const [age, setAgeState] = useState<AgeId>(() => p.route.age ?? currentAge(s, content, ages));
   const [sel, setSel] = useState<Selection>(null);
@@ -322,6 +326,15 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
   const [deny, setDeny] = useState<{ key: string; n: number } | null>(null);
   const fx = useRef<Fx | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  // The deck hint's pointer: under the deck switch, measured from the band's left edge.
+  useLayoutEffect(() => {
+    if (!deckHint) return;
+    const band = root.current?.querySelector('.army-slots');
+    const sw = document.querySelector('[data-testid="army-decks"]');
+    if (!band || !sw) return;
+    const x = sw.getBoundingClientRect().left + 44 - band.getBoundingClientRect().left;
+    setHintCaret(Math.max(16, Math.round(x)));
+  }, [deckHint]);
   const gridRef = useRef<HTMLDivElement>(null);
   const autoRef = useRef<HTMLSpanElement>(null);
   const avgRef = useRef<HTMLSpanElement>(null);
@@ -841,6 +854,8 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
             showCost
             selected={isSel}
             tip={!isSel}
+            // the slot's Home or Field tag under the card says where it lands
+            hideReach={slot.kind === 'power'}
             onClick={() => tapSlot(slot, slotEl(key))}
             label={t('ui.warplan.slotFilled', {
               slot: t(slotLabelKey(slot)),
@@ -1047,7 +1062,7 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
           {t('ui.army.undo')}
         </Button>
       </span>
-      {withDecks ? <DeckSwitch variant="army" testid="army-decks" onEdit={(i) => setDeckSheet(i)} hint={deckHintDue(s.flags)} /> : null}
+      {withDecks ? <DeckSwitch variant="army" testid="army-decks" onEdit={(i) => setDeckSheet(i)} /> : null}
       <div class="army-ages-wrap">
         <div class={`army-ages${edges.start ? ' has-more-start' : ''}${edges.end ? ' has-more-end' : ''}`} data-testid="army-ages" ref={agesRef}>
           <Tabs
@@ -1124,12 +1139,13 @@ export function WarPlanScreen(p: { route: RouteOf<'warPlan'> }) {
         {/* 1. In battle: the loadout of this age, always in view (owner request 2026-09-30, U4) */}
         <section class="army-battle" data-army-col="" aria-labelledby="army-deck-title" data-testid="army-battle">
           <div
-            class={`army-slots${fresh ? ' is-fresh' : ''}${fortShown ? ' has-fort' : ''}`}
+            class={`army-slots${fresh ? ' is-fresh' : ''}${fortShown ? ' has-fort' : ''}${deckHint ? ' has-hint' : ''}`}
             key={`${age}-${preset}`}
             data-testid="wp-board"
             // The slots share the band's room (A18.9 seven troops keep one row): see `.army-slots`.
             style={{ '--band-slots': bandGroups.reduce((n, g) => n + g.slots.length, 0), '--band-groups': bandGroups.length }}
           >
+            {deckHint ? <DeckHint variant="band" caret={hintCaret} /> : null}
             {bandGroups.map((g, gi) => (
               <div key={g.id} class={`army-bandgroup army-bandgroup--${g.id}`} role="group" aria-label={t(g.key, { n: filled(g), max: groupMax(g) })}>
                 <span class="army-bandgroup__label">

@@ -610,8 +610,7 @@
 .cd-crow__label {
   font-size: var(--ui-fs-caption);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 .cd-crow--good .cd-crow__label {
@@ -735,8 +734,7 @@
   color: var(--ui-text-2);
   font-size: var(--ui-fs-caption);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .cd-label--good {
   color: var(--ui-good);
@@ -844,7 +842,6 @@
   font-family: var(--ui-font-display);
   font-size: var(--ui-fs-title);
   font-weight: 700;
-  text-transform: uppercase;
   color: var(--ui-primary-light);
 }
 

@@ -395,8 +395,7 @@
   box-shadow: inset 0 0 0 1px rgba(159, 231, 245, 0.45);
   color: #bfefff;
   font: 800 11px / 1.2 var(--ui-font-text);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 /* Modes against people (online, Ladder, a friend) wear the Player chip's green. */
 .hub-switch__tag[data-mode='online'],
@@ -561,8 +560,7 @@
   padding-top: var(--ui-s2);
   color: var(--ui-text-2);
   font: 800 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .md-row {
   position: relative;
@@ -759,8 +757,7 @@
 .room__label {
   color: var(--ui-text-2);
   font: 800 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .room__codeBox {
   display: flex;

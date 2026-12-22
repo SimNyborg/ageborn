@@ -43,8 +43,7 @@
   font-size: var(--ui-fs-title);
   line-height: var(--ui-lh-title);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
 }
 .pause__clock {
   padding: 2px 12px;
@@ -98,8 +97,7 @@
   margin-bottom: var(--ui-s2);
   font-size: var(--ui-fs-caption);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   color: var(--ui-text-2);
 }
 .pause__cards {

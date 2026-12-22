@@ -555,8 +555,7 @@
   min-width: 0;
   overflow: hidden;
   font: 700 var(--ui-fs-title-s) / var(--ui-lh-title-s) var(--ui-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   text-shadow: 0 1px 2px #000;
 }
 .hub-road {
@@ -896,8 +895,7 @@
 }
 .hub-camp__title {
   font: 700 var(--ui-fs-title-s) / var(--ui-lh-title-s) var(--ui-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .hub-camp__stars {
   display: inline-flex;
@@ -1051,8 +1049,7 @@
 .hub-plate__over {
   color: var(--ui-text-2);
   font: 700 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .hub-plate__name {
   /* A long AI name ("AI · Kirtha Copperhammer") wraps to a second line instead of being cut. */

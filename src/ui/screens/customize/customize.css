@@ -29,8 +29,7 @@
   margin: 0 0 8px;
   font-size: 17px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
 }
 .cust-choices {
   display: flex;
@@ -155,8 +154,7 @@
 }
 .cos-found b {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   color: var(--ui-muted);
 }
 .cos-found__bar {
@@ -220,8 +218,7 @@
   margin: 10px 0 6px;
   font-size: 13px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--ui-muted);
 }
 
@@ -1141,8 +1138,7 @@ button.cos-mock__deco.is-picked {
   margin: 0;
   font-size: 13px;
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--ui-muted);
 }
 .cos-info__kind b {
@@ -1246,7 +1242,6 @@ button.cos-mock__deco.is-picked {
   font-size: 17px;
   font-weight: 900;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 .cos-atlas__count {
   font-size: 13px;
@@ -1975,8 +1970,7 @@ button.cos-qwheel__slot:focus-visible {
   color: var(--ui-muted);
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .cos-stinfo__text b {
   font-size: 16px;
@@ -2080,8 +2074,7 @@ button.cos-qwheel__slot:focus-visible {
   color: var(--ui-gold-hi, #ffe08a);
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .cos-emostage__name b {
   font-size: 17px;
@@ -2282,8 +2275,7 @@ button.cos-qwheel__slot:focus-visible {
   color: var(--ui-gold, #ffd447);
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 /* Short landscape phones (queue item 43: Chrome with its address bar showing leaves about 250-300 px). Under the
