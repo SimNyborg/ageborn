@@ -28,16 +28,17 @@ function play(id: ProxyId, seconds: number, seed = 3) {
 }
 
 describe('exploit proxies (DESIGN B12)', () => {
-  it('lists the eight B12 proxies, the A16.5 random-spam and mono-heavy proxies, the five A18.12 proxies, the stance dancer and the H6 Long range pair', () => {
-    expect(EXPLOIT_PROXIES).toHaveLength(23);
+  it('lists the eight B12 proxies, the A16.5 random-spam and mono-heavy proxies, the five A18.12 proxies, the stance dancer, the H6 Long range pair and the held long-range ball', () => {
+    expect(EXPLOIT_PROXIES).toHaveLength(24);
     expect(EXPLOIT_PROXIES.slice(8, 10)).toEqual(['random_spam', 'mono_heavy']);
     expect(EXPLOIT_PROXIES.slice(10, 15)).toEqual(['drill_rush', 'tech_turtle', 'flag_ball', 'fallback_turtle', 'stance_toggler']);
     // No stance cooldown (owner decision 2026-10-07): the dancer falls back in every fight and charges again at once
     expect(EXPLOIT_PROXIES[15]).toBe('stance_dancer');
     // A2.9.12 power proxies (the wave pair, no_power and the gate sniper run in their own job set)
     expect(EXPLOIT_PROXIES.slice(16, 21)).toEqual(['power_hoarder', 'home_turtle', 'power_spam', 'drop_spam', 'runner_reach']);
-    // H6 Long range (A5.1): the mono row and the turtle behind it (built 2026-10-07)
-    expect(EXPLOIT_PROXIES.slice(21)).toEqual(['mono_longrange', 'longrange_turtle']);
+    // H6 Long range (A5.1): the mono row and the turtle behind it (built 2026-10-07); then the held long-range ball
+    // (SIG-AI job 2, 2026-12-21: G5's Legion screen without its Legion)
+    expect(EXPLOIT_PROXIES.slice(21)).toEqual(['mono_longrange', 'longrange_turtle', 'longrange_ball']);
     expect(isProxyId('turret_turtle')).toBe(true);
     expect(isProxyId('nope')).toBe(false);
   });
@@ -58,6 +59,13 @@ describe('exploit proxies (DESIGN B12)', () => {
     expect(lrs.map((u) => u.id).sort()).toEqual(['arc_lobber', 'atlatl_thrower', 'coehorn_crew', 'cretan_archer', 'mortar_team', 'star_mortar', 'trench_mortar', 'yeoman_archer']);
     expect(lrs.every((u) => inMonoGroup(u, 'longRange'))).toBe(true);
     expect(STRATEGIES.longrange_turtle).toMatchObject({ turrets: 4, stance: 'hold' });
+    // SIG-AI job 2: the held long-range ball fields the Long range Rare in the seventh troop slot and holds at 800
+    const ball = STRATEGIES.longrange_ball.plan(content);
+    for (const age of agesOf(content)) {
+      const lr = (ball[age] as Loadout).units[6];
+      expect(lr && isLongRange(content.units[lr]!), `longrange_ball ${age}`).toBe(true);
+    }
+    expect(STRATEGIES.longrange_ball).toMatchObject({ stance: 'flagBall', holdP: 800, savePick: true });
   });
 
   it('mass splash fields the splash cards DESIGN names', () => {

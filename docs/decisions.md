@@ -3325,3 +3325,25 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   on live content in the same window and setup (paired seeds). A new card (the Legion) is held to 0. GATES reports the
   live row next to each drop row. Tuning moves a card toward 0 where the drop moved it away from its live row (the
   Flailman, the War Elephant, the Belly Bowman); a card the drop moved closer to 0 is not pushed further (the Ursa).
+
+## SIG-AI job 2: the bot answers a held long-range ball (a live fix outside the drops, 2026-12-21)
+
+- **The finding** (GATES, ec1f521): G5's Legion screen wins 78% against tier VII in Short War on the live content,
+  where it has no Legion: Long range and Ranged troops behind a thin front, held at the flag (800) with the Support
+  aura. The B12 set never covered it, so it joins it as `longrange_ball` (`tools/proxies.ts`; gate ≤ 45% like
+  `flag_ball`; GATES' files edited by SIG-AI with the orchestrator's approval).
+- **Why it won.** The better the bot, the worse it did (Short War: tier V 38%, VII 73%, X 92.5%). Tier VII read the
+  ball like any held line (×1.5 plus the enemy turrets in D), so it banked, researched and baited while the ball massed
+  to the pop cap, where Long range arcs on standing troops beat an army of equal value. Tier V went at it early and
+  kept it small.
+- **The answer** (`src/ai/balls.ts`, tier V+, `TierParams.answersBall`), only against an enemy army that fields Long
+  range troops worth 150 or more, read from the cards (a Ranged troop whose first attack is an arc with a minimum
+  range): early waves (D is the held ball's plain value, a wave goes at 0.6 of it); against a set ball, training
+  instead of banking while behind, and no War Council item; no bait into a held one; Support +6,000 and splash +3,000
+  in the train scores. Each rule was measured removed alone (docs/signatures/reports/ai.md, Job 2); two more rules
+  (meeting the released ball head-on, the flag onto out-of-reach shooters) measured no effect and are left out.
+- **Result** (live, n = 100, seeds 1+): `longrange_ball` 73% → 34% in Short War and 74% → 44% in Standard War (seeds
+  101+: 41% and 48%, so Standard sits near its gate); every other row of the full live B12 smoke is unchanged, the
+  flag ball included (43% and 21%).
+- **Live play changes on purpose**: four of the 18 live regression matches moved (each with one side holding Long
+  range troops and a tier V+ bot reading its ball); the table is re-recorded with the old rows kept in comments.
