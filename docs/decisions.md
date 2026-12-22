@@ -3371,3 +3371,30 @@ From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the 
   search's top pick (`#71F4CD`) scores a little higher but reads neon.
 - **The splash's contact shadows ride in the troops' atlas** (`tools/splash/build_troops.py`), so a slow first visit
   shows no shadow on the road before its troop arrives; the march holds only the road and the troops.
+
+## World wave D, job 3: the follow-ups the exception named (Track WORLD-D; WP4 visuals art; 2026-12-22)
+
+- **S2-1, the collapse kits.** `base_collapse.py` (a shared world tool; the diff and the byte-for-byte proof are in
+  WORLD-D's scratch, `diffs/j3_age_kits.*`) rebuilds the Future and Cosmic age kits from the wave D models: their
+  palettes, pieces, heaps and material kinds (`WD_AGE_KIT_KINDS`, as the skins' kits have). Nothing in either kit
+  glows. The other age kits and the skins' kits re-render byte for byte. Collapse kits have no HD tier in the game
+  (`worldHdSource` gives none for a `*.collapse.json`), so the 1x pair is the whole fix.
+- **S2-2, the two bases.**
+  - The value anchor is a dark opening at the gate: the Spire's open bay with a pale sill, the Star Ark's unlit
+    doorway.
+  - The tertiary detail sits outside the calm turret boxes, with asserts in the scripts: bays, hatch rows and vents.
+  - The Spire's cladding is a cooler mid tone, a step darker than the Future city.
+  - The skins' contract holds: both bases keep their body team share, so the six skins still pass.
+- **S2-3, the traps.** The bolder read fit inside the shipped boxes, so no trap box was widened and no pixel-ratio
+  exception is needed:
+  - fewer, larger shapes with a value step from the deck;
+  - each pennant 2-3 lu deeper, so the team share holds with the bigger shapes;
+  - the sheets against the RC at 1x / HD: Grav Mire 1.00 / 1.00, Void Mine 1.00 / 1.00, Stardust Snare 1.00 / 0.97;
+  - every frame's team share is at or above the RC's.
+  The drawn traps stay inside their 60 lu trigger width (each plate about 26 lu across). Waves B and C's traps can
+  take the same pass, as a job of its own.
+- **The nit: the Cosmic lane strip is the Chrono Rift arena's ground** (`scenes/grounds.py`), not the scenes'. Arena 8
+  shows it to every age, and the capture page and the dioramas put the Cosmic age on it. The rift is now geology: dark
+  fissures, stubs of the scene's basalt columns, toppled columns and craters, with basalt chips on the verges in place
+  of grass tufts. The seven other grounds re-render byte for byte. The painted fallback and the lane's sparkles are
+  code, asked for in `docs/requests/world-d-chrono-ground.md`.

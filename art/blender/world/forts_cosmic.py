@@ -427,38 +427,55 @@ WARP_BARRACKS = make("warp_barracks", "Warp Barracks", AGE, "camp", _warp, canva
 
 
 # ================================================================================== Void Mine (trap)
-# World wave D (the detail standard; opted in at the end), a trap whose sign must read at game scale by shape: the
-# star plate as shipped; the orb a dark mine with five pale star-white studs (unarmed: a sea mine's horns read by
-# shape), half sunk when armed with its studs raised as pale prongs and a small lilac core (the armed state's one
-# light; the orbiting glow specks are gone); sprung: the blaze (the event's glow); spent: a crater with void shards.
-VM_KINDS = {STAR_T[0]: "ceramic", STAR_T[1]: "ceramic", VOID: "stone", VOID_LT: "stone", SCORCH: "stone",
-            STAR_TRIM: "iron", "team": "polymer"}
+# World wave D (the detail standard; opted in at the end), a trap whose sign must read at game scale by shape. The
+# job 3 pass (REVIEW job 7, S2-3): a dark orb with small pale studs on a dark plate read at x2 but not at 1x on the
+# dark Cosmic deck, so fewer, larger shapes with a value step from the deck, inside the shipped box:
+# - the star plate as shipped (dark);
+# - unarmed: the mine sits on the star, a pale armour shell (12 lu) with a dark seam band and five stubby trim horns
+#   (a sea mine's read by silhouette, light on the dark deck; dark horns ran into the outline as one dark smear);
+# - armed: sunk to its band, the horns raised, a small lilac lens on its face (the armed state's one light);
+# - sprung: the blaze (the event's glow); spent: a scorched crater with the split shell;
+# - the team marker post as shipped, its pennant 2 lu deeper (the pale shell covers more of the deck behind it).
+VM_KINDS = {STAR_T[0]: "ceramic", STAR_T[1]: "ceramic", STAR_T[2]: "ceramic", VOID: "stone", VOID_LT: "stone",
+            SCORCH: "stone", STAR_TRIM: "iron", "team": "polymer"}
+VM_R = 6.2                              # the shell's radius
+# the horns (azimuth, elevation; deg), on screen symmetric under the yaw (-12)
+VM_HORNS = ((192.0, 12.0), (12.0, 12.0), (162.0, 52.0), (42.0, 52.0), (102.0, 30.0))
+VM_HORNS_ARMED = ((192.0, 24.0), (12.0, 24.0), (157.0, 62.0), (47.0, 62.0), (102.0, 40.0))
+
+
+def _vm_horns(c, horns, length=2.8):
+    g = Geo()
+    for az, el in horns:
+        a, e = math.radians(az), math.radians(el)
+        d = (math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e))
+        g.capsule(tuple(c[i] + d[i] * (VM_R - 0.6) for i in range(3)), tuple(c[i] + d[i] * (VM_R + length) for i in range(3)),
+                  1.5, 0.9)
+    return g
+
+
+def _vm_band(z):
+    return Geo().lathe([(VM_R - 0.6, z - 0.7), (VM_R + 0.35, z - 0.7), (VM_R + 0.35, z + 0.7), (VM_R - 0.6, z + 0.7)],
+                       (0, 0, 0), (0, 0, 1), segs=32)
 
 
 def _void_mine(f):
     f.add(Geo().star((0, 0, 0.8), 12.0, 6.0, 1.6, points=5, rot=(90, 0, 0)), VOID_LT, "trap", 0, 2, outline=0.4,
           finish="gloss")
     f.add(Geo().blob((0, 0, 1.0), (13.0, 11.0, 1.0), p=3.0), SCORCH, "trap", 3, 3, outline=0)
-    # unarmed: the orb on the star with five pale studs
-    f.add(Geo().sphere((0, 0, 7.6), 6.0, cuts=4), VOID, "trap", 0, 0, finish="gloss", outline=0.6)
-    g = Geo()
-    for k in range(5):
-        a = math.radians(90 + 72 * k)
-        c, s_ = math.cos(a), math.sin(a)
-        g.capsule((5.4 * c, 5.4 * s_ * 0.9, 7.6 + 2.0), (7.4 * c, 7.4 * s_ * 0.9, 7.6 + 3.2), 1.2, 0.9)
-    f.add(g, STAR_T[0], "trap", 0, 0, finish="gloss", outline=0.4)
-    # armed: half sunk, the studs raised as prongs, a small lilac core
-    g = Geo().sphere((0, 0, 2.6), 6.0, cuts=4)
+    # unarmed: the mine on the star
+    c = (0.0, 0.0, 1.6 + VM_R - 0.8)
+    f.add(Geo().sphere(c, VM_R, cuts=5), STAR_T[0], "trap", 0, 0, finish="gloss", outline=0.5)
+    f.add(_vm_band(c[2]), VOID, "trap", 0, 0, outline=0.3)
+    f.add(_vm_horns(c, VM_HORNS), STAR_TRIM, "trap", 0, 0, finish="gloss", outline=0.4)
+    # armed: sunk to its band, the horns raised, the lilac lens
+    g = Geo().sphere((0, 0, 1.6), VM_R, cuts=5)
     g.clip((0, 0, 1.6), (0, 0, -1))
-    f.add(g, VOID, "trap", 1, 1, finish="gloss", outline=0.6)
-    g = Geo()
-    for k in range(5):
-        a = math.radians(90 + 72 * k)
-        c, s_ = math.cos(a), math.sin(a)
-        g.capsule((4.4 * c, 4.4 * s_ * 0.9, 4.6), (7.0 * c, 7.0 * s_ * 0.9, 9.4), 1.2, 0.7)
-    f.add(g, STAR_T[0], "trap", 1, 1, finish="gloss", outline=0.4)
-    f.add(Geo().sphere((1.2, -3.6, 4.4), 1.9, cuts=3), None, "trap", 1, 1, glow=GLOW, outline=0.3)
-    # sprung: the orb cracked open, blazing (a violet-white core and rays); spent: a crater with void shards
+    f.add(g, STAR_T[0], "trap", 1, 1, finish="gloss", outline=0.5)
+    f.add(_vm_band(2.3), VOID, "trap", 1, 1, outline=0.3)
+    f.add(_vm_horns((0.0, 0.0, 1.6), VM_HORNS_ARMED), STAR_TRIM, "trap", 1, 1, finish="gloss", outline=0.4)
+    f.add(Geo().sphere((1.0, -5.7, 3.6), 1.5, cuts=3), None, "trap", 1, 1, glow=GLOW, outline=0.3)
+    # sprung: the shell blown open, blazing (a violet-white core and rays); spent: the crater with the split shell
     f.add(Geo().sphere((0, 0, 6.0), 6.6, cuts=4), None, "trap", 2, 2, glow=GLOW_CORE, outline=0.5)
     g = Geo()
     for k in range(8):
@@ -466,18 +483,20 @@ def _void_mine(f):
         g.capsule((4.0 * math.cos(a), 3.4 * math.sin(a), 6.0), (14.0 * math.cos(a), 12.0 * math.sin(a), 6.0 + 4.0 * math.sin(a)),
                   0.9, 0.3)
     f.add(g, None, "trap", 2, 2, glow=GLOW, outline=0)
+    for x, y, rz in ((-5.6, 1.6, 30.0), (5.4, -1.2, -20.0)):
+        f.add(Geo().blob((x, y, 0.9), (4.0, 3.2, 1.5), p=2.0, rot=(0, 0, rz)), STAR_T[1], "trap", 3, 3, outline=0.4)
     g = Geo()
-    for k in range(5):
-        a = k * 2 * math.pi / 5 + 0.3
-        rock(g, (11.0 * math.cos(a), 9.0 * math.sin(a), 1.2), (2.4, 1.8, 1.0), seed=90 + k, jag=0.2)
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + 1.1
+        rock(g, (10.0 * math.cos(a), 8.0 * math.sin(a), 1.2), (2.2, 1.7, 1.0), seed=90 + k, jag=0.2)
     f.add(g, VOID, "trap", 3, 3)
     # a team marker post (every frame), its pennant with a team-dark tip
     # (the pennant hangs lower, inside the team frames' trimmed box: a team ring on the plate stretched every team
     # frame's box and grew the sheet; the armed and spent frames lost team share with their glows gone)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), STAR_TRIM, "trap", 0, 3)
-    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 6.6), (-17.4, 7.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 4.6), (-17.4, 5.2)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
-    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.8), (-24.0, 12.6), (-22.8, 6.6), (-21.4, 6.8)], 8.4, 0.4),
+    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.8), (-24.0, 12.6), (-22.8, 4.6), (-21.4, 4.8)], 8.4, 0.4),
                    outline=0)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 
@@ -539,32 +558,43 @@ STAR_BULWARK = make("star_bulwark", "Star Bulwark", AGE, "wall", _bulwark, canva
 
 
 # ============================================================================ Stardust Snare (trap)
-# World wave D (the detail standard; opted in at the end), a trap whose sign must read at game scale by shape: the
-# star plate; the five star-white petals folded up (unarmed) and laid open (armed): a big pale five-point star on the
-# dark plate that reads by shape, their glow tips now team-dark tips (two tones, team area); the armed dust a low
-# lilac haze of five puffs (the payload, small: it no longer hides the star); sprung: the burst (the event's glow);
-# spent: dull heaps.
-SS_KINDS = {STAR_T[0]: "ceramic", STAR: "ceramic", STAR_TRIM: "iron", VOID_LT: "stone", SCORCH: "stone",
-            LILAC_DK: "stone", "team": "polymer"}
+# World wave D (the detail standard; opted in at the end), a trap whose sign must read at game scale by shape. The
+# job 3 pass (REVIEW job 7, S2-3): five thin petals laid flat on the plate under a lilac haze read as a pile of dust at
+# 1x, so fewer, larger shapes with a value step from the deck, inside the shipped box:
+# - the star plate as shipped (dark), the team hub at its centre;
+# - five broad star-white petals (5.6 lu wide, 10 lu long, between the plate's points): closed into a bud while
+#   unarmed, half open when armed (a pale crown on the dark plate at 1x) round a heap of lilac dust held at its back
+#   (the payload and the armed state's light);
+# - sprung: the petals flung open under the burst (the event's glow); spent: the petals broken short, lying flat and
+#   dull, the dust spent;
+# - the team marker post as shipped, its pennant 3 lu deeper (the raised petals cover more of the hub and the deck).
+SS_KINDS = {STAR_T[0]: "ceramic", STAR_T[2]: "ceramic", STAR: "ceramic", STAR_TRIM: "iron", VOID_LT: "stone",
+            SCORCH: "stone", LILAC_DK: "stone", "team": "polymer"}
+SS_PETALS = tuple(90.0 + 72.0 * k for k in range(5))       # between the plate's points
+
+
+def _petal(a, tilt, hinge=3.2, length=10.0, width=5.6, thick=1.2, z=1.8):
+    """A petal hinged at `hinge` from the centre on plate angle `a` (deg), tilted `tilt` (deg) outward from upright."""
+    ar, t = math.radians(a), math.radians(tilt)
+    d = (math.sin(t) * math.cos(ar), math.sin(t) * math.sin(ar), math.cos(t))
+    c = tuple(p + q * length / 2 for p, q in zip((hinge * math.cos(ar), hinge * math.sin(ar), z), d))
+    return Geo().blob(c, (thick / 2, width / 2, length / 2), p=2.2, taper=(1.0, 0.25), rot=(0, tilt, a))
 
 
 def _snare(f):
     f.add(Geo().star((0, 0, 0.8), 13.0, 7.0, 1.6, points=5, rot=(90, 0, 0)), VOID_LT, "trap", 0, 2, outline=0.4,
           finish="gloss")
     f.add(Geo().star((0, 0, 0.8), 13.0, 7.0, 1.4, points=5, rot=(90, 0, 0)), SCORCH, "trap", 3, 3, outline=0.3)
-    for k in range(5):
-        a = math.radians(90 + 72 * k)
-        c, s_ = math.cos(a), math.sin(a) * 0.85
-        g = Geo().capsule((3.0 * c, 3.0 * s_, 1.6), (6.0 * c, 6.0 * s_, 8.0), 1.6, 0.9)
-        f.add(g, STAR_T[0], "trap", 0, 0, finish="gloss", outline=0.4)
-        g = Geo().capsule((3.0 * c, 3.0 * s_, 1.8), (10.4 * c, 10.4 * s_, 2.4), 1.6, 1.0)
-        f.add(g, STAR_T[0], "trap", 1, 2, finish="gloss", outline=0.4)
-    f.add(Geo().sphere((0, 0, 2.6), 2.8, cuts=3), None, "trap", 0, 2, team=True, outline=0.4)
+    for a in SS_PETALS:
+        f.add(_petal(a, -13.0), STAR_T[0], "trap", 0, 0, finish="gloss", outline=0.4)
+        f.add(_petal(a, 52.0), STAR_T[0], "trap", 1, 1, finish="gloss", outline=0.4)
+        f.add(_petal(a, 80.0), STAR_T[0], "trap", 2, 2, finish="gloss", outline=0.4)
+        f.add(_petal(a, 80.0, length=7.0, z=1.4), STAR_T[2], "trap", 3, 3, outline=0.4)
+    f.add(Geo().sphere((0, 0, 3.4), 2.8, cuts=3), None, "trap", 0, 2, team=True, outline=0.4)
+    # armed: the dust held in the crown's back half, behind the hub
     g = Geo()
-    for k in range(5):
-        a = k * 2 * math.pi / 5 + 0.6
-        r = 5.0 + (k % 2) * 2.0
-        g.blob((r * math.cos(a), r * math.sin(a) * 0.8, 5.4 + (k % 3) * 0.8), (2.2, 2.0, 1.4), p=2.0)
+    for x, y, z, r in ((-2.6, 3.4, 4.6, 2.4), (2.4, 3.8, 4.9, 2.3), (0.0, 2.2, 5.6, 2.2)):
+        g.blob((x, y, z), (r, r * 0.9, r * 0.75), p=2.0)
     f.add(g, None, "trap", 1, 1, glow=LILAC, outline=0.3)
     # sprung: a sparkling burst (a big dust cloud, four-point sparkles, mint streaks)
     f.add(Geo().blob((0, 0, 8.0), (13.0, 10.0, 6.6), p=2.0), None, "trap", 2, 2, glow=LILAC, outline=0.5)
@@ -580,14 +610,14 @@ def _snare(f):
         g.capsule((6.0 * math.cos(a), 5.0 * math.sin(a), 6.0), (15.0 * math.cos(a), 12.0 * math.sin(a), 4.0), 0.6, 0.2)
     f.add(g, None, "trap", 2, 2, glow=MINT, outline=0)
     g = Geo()
-    for k in range(5):
-        a = k * 2 * math.pi / 5 + 0.5
-        g.blob((7.0 * math.cos(a), 6.0 * math.sin(a), 1.6), (2.6, 2.2, 1.0), p=2.0)
+    for k in range(3):
+        a = k * 2 * math.pi / 3 + 0.5
+        g.blob((5.0 * math.cos(a), 4.2 * math.sin(a), 1.8), (2.6, 2.2, 1.0), p=2.0)
     f.add(g, LILAC_DK, "trap", 3, 3, outline=0.3)
     # (the pennant hangs lower, inside the team frames' trimmed box: a team ring on the plate stretched every team
     # frame's box and grew the sheet; the armed and spent frames lost team share with their glows gone)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), STAR_TRIM, "trap", 0, 3)
-    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 7.8), (-17.4, 8.4)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.8), (-24.0, 12.6), (-22.8, 4.6), (-17.4, 5.2)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 

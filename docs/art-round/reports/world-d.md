@@ -8,6 +8,9 @@
 
 ## State (read this first after a restart)
 
+- **Job 3 (2026-12-22), the follow-ups from REVIEW job 7:** the collapse kits, the two bases, the three traps at 1x and
+  the Chrono Rift ground. Each is done and committed, and the evidence is recorded: see "Job 3" at the end of this
+  report. The look reference for job 3 is the release candidate 35372c9 (`S/world-d/rc`).
 - **Status:** every item of the brief installed and committed: milestone 1 (3d41b03, sent to the reviewer), the
   roll-out (bd56e0a), the forts' game-scale pass (2db0c40), the four other scenes' second pass (9546867, c410b12,
   2bbff6a), the Basalt Moon's mesas (a866e59), the report (8ce56ac); after the orchestrator's OK of the two shared-tool
@@ -438,3 +441,289 @@ column is the item's pass on T-R5 (decorative glow) and the stock sci-fi look af
 screens (the forts' and turrets' HD sheets are crisper in exactly the small shapes that hold their READ; WORLD-A's and
 WORLD-C's lever 1), a fort hit reaction at runtime (MOT on twelve forts), and a third pass on the bases' tertiary
 detail (hatches, vents, panel breakup inside the calm turret boxes' rule).
+
+## Job 3: the follow-ups from REVIEW job 7 (2026-12-22)
+
+The orchestrator's recorded exception (`docs/decisions.md`, 2026-12-22) binds this job: S2-1, the two standard bases'
+collapse kits (a must), S2-2, the two bases, S2-3, the three traps at 1x, and the nit, the Cosmic lane strip.
+
+- **The tree.** `world-d` took `main-ipy06f` 35372c9 first, as a fast-forward.
+- **The look reference for this job** is the release candidate (35372c9), so every check compares with what ships now.
+  The renders check against `S/world-d/rc`, a `git archive` export of 35372c9 that the captures also serve as their
+  before.
+- **The tools** are as above, except `wdrun.sh`, which now defaults to `S/world-d/rc`. There are three new tools:
+  - `trapsim.py` draws a trap's sheets on a phone capture's deck at the battle's scale, team frame first;
+  - `trapteam.py` gives every trap frame's team share, the way `look_world` measures it;
+  - `gproof.sh` renders the seven other arena grounds with and without the job's change.
+
+### S2-1 (a must): the Spire's and the Star Ark's collapse kits
+
+Every Future and Cosmic battle ended on the old models' debris: mint light strips, the lattice cage and magenta bits
+for the Spire, violet crystal shards and a glow slab for the Star Ark.
+
+`base_collapse.py` is a shared world tool. Its diff and proof are in `S/world-d/diffs/j3_age_kits.{diff,proof.txt}`.
+It now builds both age kits from the wave D models' own parts. Nothing in either kit glows.
+
+- **Palettes.** `P["future"]` takes the Spire's ceramic, charcoal, gunmetal, steel and dark glass. `P["cosmic"]` takes
+  the Star Ark's armour, hull, seam, trim and dark glass.
+- **`kit_future`:**
+  - a lit ceramic panel and a mid ceramic panel;
+  - a charcoal collar arc;
+  - a gunmetal pipe on its bracket;
+  - a window slit in a charcoal frame;
+  - a fin with its charcoal edge;
+  - a plinth chunk with a pale chevron;
+  - a dead lamp: its housing and an unlit lens.
+- **`kit_cosmic`:**
+  - an armour arc;
+  - a hull panel with its seam;
+  - a window strip with mullions;
+  - a round port;
+  - a landing leg;
+  - a visor piece;
+  - an armour chunk;
+  - a beacon rod with a dead lamp.
+- **Heaps.** The Future heap is ceramic rubble. Each heap's extra is now a gunmetal or trim strut and a charcoal block,
+  where it used to be a glowing shard.
+- **Material kinds.** Both kits opt in to the world kinds the way the six skins' kits do (`WD_AGE_KIT_KINDS`, the wave
+  D outline).
+- **Sheets.**
+  - Future: 256 x 144, 8.7 KB, becomes 256 x 128, 9.3 KB.
+  - Cosmic: 256 x 144, 8.8 KB, becomes 512 x 64, 9.9 KB.
+  - Both pass `look_world` against the RC (sheet px 0.89).
+- **No HD tier.** REVIEW asked for "1x and HD", but collapse kits have no HD tier in the game:
+  - `worldHdSource` gives none for a `*.collapse.json`;
+  - `render_collapse` installs the 1x pair only;
+  - no `*.collapse.hd.*` file exists in `public/art/bases/`.
+  The 1x pair is therefore the whole fix.
+- **Proof.** All 36 sheet files of the other six age kits and of three skins' kits (one per wave: Rose Keep, Bio-Dome
+  Arcology, Rail Depot) re-render byte for byte with and without the change.
+- **The magenta.** Some of the magenta REVIEW saw came from the Spire itself: its damage fire was still magenta, and
+  the runtime's fracture pieces carry it. That fire is now mint (S2-2).
+
+### S2-2: the two bases (REVIEW 3.42 and 3.43)
+
+**The Spire** (`base_future.py`):
+- **The value step from the pale Future city (my lever 3).** The cladding has a cooler mid tone, a step darker:
+  - lit `#C6CBD1`;
+  - mid `#9FA7B2`;
+  - shadow `#828C98`, where it was the kit's `#CDCFD1`, `#B3B7BC` and `#989DA5`.
+  The decks, the beacon and the plinth keep the kit's ceramic, so the spire's body sits a step under its lit decks.
+- **The value anchor is the gate.** Its leaves slide into the frame and open a dark bay (`#15181D`) with a pale sill
+  and two charcoal ribs. The glowing seam is gone.
+- **Tertiary detail between the turret boxes** (`_bays`, with asserts that every piece is outside the calm boxes):
+  - a recessed service bay, 12 x 7 lu, on the middle drum;
+  - a row of three hatches high on the cone;
+  - vent slats beside the gate.
+- **The damage fire and the cable's spark** are now mint, the age's energy colour. They were magenta.
+- **The treasury:**
+  - level 2's magenta crystal cluster is now steel hex data cores under charcoal caps;
+  - level 3's seam is now a charcoal band with one lamp.
+
+**The Star Ark** (`base_cosmic.py`):
+- **The value anchor.** The doorway is unlit (`HOLE`) where it was a mint glow blob; the runtime's gate light still
+  shows there.
+- **Tertiary detail** (`_bays`, the same asserts):
+  - a cargo bay, framed in armour with a pale sill and hull ribs, left of the door;
+  - a row of three service hatches high on the hull.
+
+**The contracts:**
+- Both pass `look_world` against the RC:
+  - Spire: 1x and HD px 1.00, visible team 12.87% (RC 12.85);
+  - Star Ark: px 1.00, team 26.88%.
+- Both HD pairs are installed. The bases' body team share is unchanged at crumble 0 and 3:
+  - Spire 8.45 / 6.69;
+  - Star Ark 22.93 / 16.91.
+- So all six skins still meet the skins' contract (`S/world-d/tools/bodyteam.py`):
+
+| Sheet | Body team, crumble 0 | Crumble 3 |
+|---|---|---|
+| Spire (`future`) | 8.45 | 6.69 |
+| Midnight Neon | 8.82 | 7.61 |
+| Crystal Spire | 9.06 | 7.39 |
+| Bio-Dome Arcology | 6.30 | 4.83 |
+| Star Ark (`cosmic`) | 22.93 | 16.91 |
+| Nebula Ark | 21.73 | 22.87 |
+| Asteroid Citadel | 23.09 | 14.56 |
+| Solar Sail Ark | 21.63 | 18.95 |
+
+### S2-3: the three traps at 1x
+
+**Why they read at x2 but not at 1x.** On the phone a trap's plate is about 24 x 7 CSS px: 26 lu across at 0.91 CSS px
+per lu, seen from 16 degrees. Three things kept them from reading:
+- **Thin shapes.** The fins and studs were 1.3-1.6 lu thick, about 1 CSS px.
+- **Small value steps.** The Grav Mire's pale plate sat on the pale Future deck, and the Void Mine's dark orb on the
+  dark Cosmic deck.
+- **The flat tops.** Any plate's flat top reads pale at the game's low view, because the look's grazing rim and top
+  light lift it, so a "dark well" in a plate cannot show.
+
+**The method: inside the shipped boxes, no widening.** I tried the bolder, simpler read first, as the orchestrator
+asked: fewer and larger shapes, with a value step from the deck, carried by forms that stand up out of the plate.
+- It fits each frame's trimmed box, so every sheet keeps the RC's pixels:
+
+| Trap | 1x sheet | HD sheet |
+|---|---|---|
+| Grav Mire | 320 x 40, 1.00 | 256 x 180, 1.00 |
+| Void Mine | 320 x 40, 1.00 | 192 x 244, 1.00 |
+| Stardust Snare | 128 x 112, 1.00 | 384 x 128, 0.97 |
+
+- No trap box was widened, so `docs/decisions.md` records the ratios with no exception.
+- Each drawn trap stays inside its sim trigger width (60 lu): the plates are 24-26 lu across, and the sprung bursts
+  reach at most about 15 lu from the centre.
+- **The team share.** The bigger shapes and their outlines cover more of the team pennant and stone. Each pennant hangs
+  2-3 lu deeper inside the box its pole already spans, and every frame's team share is now at or above the RC's
+  (`trapteam.py`).
+
+**The traps:**
+- **Grav Mire.**
+  - The plate is a charcoal slab, 2.4 lu, under a thin lit lip. It used to have a tall pale coping.
+  - Three charcoal talons, 4 lu thick, are folded flat while unarmed. Armed, they rise 10 lu with their tips hooked
+    down over the plate, the back talon centred on screen under the yaw. A small mint core is held between them: the
+    armed state's one light.
+  - Sprung: the talons snap shut round the implosion, now in the age's mint, where it was lilac.
+  - Spent: the plate scorched and the talons snapped to stubs.
+  - At 1x it reads as a dark three-clawed grab on the pale deck.
+- **Void Mine.**
+  - A pale armour shell, 12 lu, with a dark seam band and five stubby trim horns on the dark star plate: a sea mine,
+    read by silhouette, light on the dark deck.
+  - Armed: sunk to its band, the horns raised, with a small lilac lens on its face, the armed state's one light.
+  - Dark horns were tried first and ran into the outline as one dark smear on the shell's shadow side, the "handle"
+    the RC's orb also had.
+  - Sprung: the blaze, as shipped. Spent: a scorched crater with the split shell.
+- **Stardust Snare.**
+  - Five broad star-white petals, 5.6 x 10 lu, between the plate's points.
+  - Unarmed: closed into a bud.
+  - Armed: half open, a pale crown on the dark plate round the team hub, holding its lilac dust at the back. This is
+    the payload and the armed state's light, and it no longer hides the hub.
+  - Sprung: the burst, as shipped. Spent: the petals broken short, flat and dull.
+
+**Waves B and C's traps: yes, the same pass, as its own job.** REVIEW found the same thing in waves B and C, and this
+method answers it without new contracts:
+- standing forms of the trap's own fiction;
+- a value step from the age's deck;
+- the pennant deepened to keep the team share;
+- inside the shipped boxes.
+
+The candidates are the Wolf Pits, Bear Snares, Powder Keg and Fougasse (B), and the Tripwire Charge, Minefield and Wire
+Snare (C), with Stone's and Bronze's two (A) if the job covers every age. Expect each to need its own read: a pit or a
+snare is flat by nature, so its standing form has to come from its own fiction, such as stakes, jaws, a fuse post or a
+plunger. The trap that cannot read inside its box is the one to widen, recording the ratio.
+
+### The nit: the Cosmic lane strip is the Chrono Rift arena's ground
+
+The "hex-and-zigzag deck strip and its crystal tufts" is not part of the three Cosmic scenes. It is the front soil of
+the Chrono Rift arena's ground:
+- the ground is `public/art/ground/chrono_rift.webp`, built by `art/blender/world/scenes/grounds.py`;
+- the capture page and the showcase dioramas put the Cosmic age on it (`DIORAMA_GROUND`), so all three Cosmic scenes
+  sat over it in every review;
+- in a real match it is the ground of arena 8 (3,400 trophies) for every age.
+
+I changed only that arena's branch:
+- **`decor_chrono_rift`.** The glowing lilac zigzag every 150 lu and the lilac hex crystal clusters are gone. The
+  ground now carries the basalt moon's own geology:
+  - three dark fissures that wander across the soil, unlit, with a lit far lip (the rift, now a crack in the cooled
+    lava);
+  - six stands of the scene's six-sided basalt columns stepping up out of the dust, with lit caps;
+  - two toppled columns;
+  - five shallow craters with a lit far rim;
+  - the rocks as before.
+- **`basalt_chips`.** The verges carry short basalt stubs where purple grass tufts used to grow on the moon.
+- **No glow** anywhere on the ground. The webp went from 27.8 KB to 20.5 KB.
+- **Proof.** The seven other grounds re-render byte for byte with and without the change, and match the installed
+  files (`S/world-d/diffs/j3_grounds.{diff,proof.txt}`).
+- **Not mine.** `grounds.py` is not on WORLD-D's list of owned files, so the diff waits for the orchestrator's OK.
+- **The code paths.** Two code paths in `src/visuals/backdrops/ground.ts` still draw the old look:
+  - the painted fallback, seen until the webp loads;
+  - the lilac four-point sparkles that drift over the lane (`groundAmbient`).
+  Both are asked for in `docs/requests/world-d-chrono-ground.md`.
+
+### Checks
+
+All checks ran in one `heavy.sh` slot on 4aec069 (`S/world-d/tools/checks.sh`, `HDREGEN=1`):
+- the world HD table's regeneration (`UPDATE_WORLD_HD=1 worldHd.test.ts`), which left `worldHdSheets.gen.ts` unchanged;
+- `tests/integrity`, `src/visuals/test`, the Customize screen test and `src/i18n`: 67 files, 4,062 passed, 1 skipped;
+- typecheck: green;
+- lint: green.
+
+Every render passed `look_world` against the RC:
+- the two kits;
+- the two bases with their HD pairs;
+- the three traps with their HD pairs and card stills.
+
+### Evidence (job 3)
+
+All paths are under `S/world-d/`. The before is the RC 35372c9 (`rc/`) and the after is 4aec069, with the same seeds at
+DPR 2. The scenarios are in `tools/art/scenarios/wd-j3.json`.
+
+- **Captures:** `cap_j3/<scenario>_{before,after}/`, 18 scenarios on phone and desktop:
+  - the two bases with their turrets, forts, traps and troops;
+  - the traps in the forts' row (REVIEW's layout);
+  - both collapses;
+  - the three Cosmic scenes.
+- **Boards:** `boards/j3c/`:
+  - `bases_phone_x1.png`, `bases_desktop.png`: the bases at game scale beside their neighbours;
+  - `collapse_phone_x1.png`, `collapse_fu_detail.png`, `collapse_co_detail.png`, `collapse_desktop.png`, and the
+    full sequences in `collapse_{fu,co}_phone_strip.png`: the collapse debris;
+  - `traps_fu_phone_x1.png`, `traps_co_phone_x1.png`, `traps_desktop_x1.png` (1:1 device px) and
+    `traps_phone_x2.png`: the traps;
+  - `scenes_phone_ground.png`, `scenes_desktop.png`, `ground_strip_phone_x1.png`: the three Cosmic scenes over the
+    ground.
+- **Renders and sheets:** `boards/j3/`:
+  - `kit_{future,cosmic}_{old,new,pieces}.png`: the kits;
+  - `spire_b1_x2.png`, `ark_b1_x2.png`: the bases at x2.
+- **Traps and ground:** `boards/j3t/`:
+  - `traps_now_frames.png` (RC) and `traps_hd_final.png` (job 3): every trap frame, HD, team-tinted;
+  - `sim_{gm,co}_t*.png`: the iterations on a phone deck;
+  - `ground_chrono_{now,g2}.png`: the ground before and after.
+
+### The AI-tells pass (job 3)
+
+- **Decorative glow.** None was added. Glow was removed from:
+  - the kits: the glow slab, the glowing crystal shards and the mint strips;
+  - the Star Ark's door;
+  - the Grav Mire's well ring;
+  - the ground's zigzag rifts.
+  The lights left are signal: each trap's one armed light, the sprung events, the bases' lamps and damage fires.
+- **Stock sci-fi.** Gone:
+  - the lilac hex crystals and glowing zigzags of the Cosmic lane strip;
+  - the magenta crystal cluster in the Spire's treasury;
+  - the violet crystal shards in the Star Ark's debris.
+  What replaces them comes from each item's own fiction: basalt columns and fissures, data cores, hull panels, ports
+  and landing legs.
+- **A reason for each detail.** Each new piece belongs to its object: a service bay, a hatch row, vents, a cargo bay,
+  talons that grab, a sea mine's horns, petals that close.
+- **The runtime's own collapse effects still show:**
+  - the shield ring and its shards;
+  - the dust;
+  - the fracture pieces, which carry the base's damage fire: mint for the Spire now, the age's violet for the Star Ark.
+  They are not the kit's.
+
+### Scores (job 3; REVIEW job 7's after as the before, on its scale, at 1x)
+
+| Group | Item | Before (REVIEW job 7) | After: SS MAT SHD OUT READ MOT (mean) | What changed at game scale |
+|---|---|---|---|---|
+| Base | Spire | 3.42 | 3.5 3.5 3.5 3.5 3.5 3.3 (3.47) | the open gate bay as the value anchor, bays and hatches between the boxes, a cooler mid tone under the city; it falls into its own parts |
+| Base | Star Ark | 3.43 | 3.5 3.5 3.5 3.5 3.5 3.3 (3.47) | an unlit doorway and a cargo bay as the anchor, a hatch row; it falls into its own hull, ports and legs |
+| Fort | Grav Mire (trap) | 3.20 | 3.4 3.3 3.3 3.3 3.4 3.0 (3.28) | a dark three-clawed grab on the pale deck at 1x, where there was a pale disc with pins |
+| Fort | Void Mine (trap) | 3.20 | 3.4 3.3 3.4 3.3 3.4 3.0 (3.30) | a pale spiked mine on the dark deck at 1x, where there was a dark orb lost in it |
+| Fort | Stardust Snare (trap) | 3.20 | 3.4 3.3 3.3 3.3 3.3 3.0 (3.27) | a pale crown round the team hub at 1x, where there was a pile of dust |
+| Scene | Cosmic classic | 3.37 | 3.5 3.3 3.4 3.3 3.4 3.4 (3.38) | the lane strip in the moon's own geology |
+| Scene | Ringed Giant | 3.33 | 3.4 3.3 3.3 3.3 3.4 3.4 (3.35) | the same ground |
+| Scene | Nebula Shipyard | 3.30 | 3.3 3.3 3.3 3.3 3.3 3.4 (3.32) | the same ground |
+
+**The wave on REVIEW's scale: 3.38 → 3.39 over 38 items** (+0.38 item points). This job closes the exception's must and
+its scope, not the gate.
+- **Bases.** The two bases gain the anchor, the detail and the step that REVIEW named, and still sit under 3.8. Their
+  ceramic and armour areas stay one material between the bands, inside the skins' contract.
+- **Traps.** The traps now read at 1x inside their shipped boxes. Their MOT is the shipped stage set.
+
+### Commits (job 3)
+
+- 2d3698b: the kits (S2-1) and the bases (S2-2), a WIP backup;
+- 4aec069: the traps (S2-3) and the ground (the nit), a WIP backup;
+- this commit: the report, `docs/decisions.md`, the request, and the capture scenarios.
+
+**Needs the orchestrator's OK** (shared or outside WORLD-D's list):
+- `base_collapse.py`: `S/world-d/diffs/j3_age_kits.{diff,proof.txt}`;
+- `scenes/grounds.py`: `S/world-d/diffs/j3_grounds.{diff,proof.txt}`;
+- the request for `ground.ts`: `docs/requests/world-d-chrono-ground.md`.
