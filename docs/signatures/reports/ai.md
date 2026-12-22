@@ -235,8 +235,12 @@ The other drop-1 checks: fuzz 200 25,282 commands, 0 rejected, 0 over the cap; t
 ### Checks (2026-12-22, 73ffc99, through `heavy.sh`)
 
 - **Unit tests**: `balls.test.ts` 13 tests (7 for job 2, 6 for job 3: the cards, the read's thresholds, the 20 s read
-  and its D, the parity wave, the Infantry bonus and its 2-minute memory, the turret cap). The whole suite: running at
-  this commit (next commit).
+  and its D, the parity wave, the Infantry bonus and its 2-minute memory, the turret cap).
+- **The whole suite** (`vitest run --testTimeout=180000`: the machine ran at load 20-28 on 4 cores, and the default 5 s
+  timeout failed a dozen unrelated files on time alone): 404 files, 9,233 tests passed, 2 skipped, 1 failed. The one
+  failure is `src/sim/test/perf.test.ts`, the B3 budget of a sim replay (scripted players, no AI code): 12.97 s under
+  that load. It is queued through `quiet.sh`, the lock for timing measurements (log `S/sig-ai/job3/logs/perf-quiet.log`).
+  The live tier-ordering files (`tierOrder.*`), GATES' tool tests and the signature tests pass.
 - `tsc` on both projects and `eslint src/ai` and the three tool files: clean.
 - The live regression and the drop-1 checks as above; determinism as before (no new RNG draw, integer math only).
 
