@@ -27,6 +27,7 @@
  *
  * Same observation, same commands as a player (A7.1). Money in whole gold, ratios in bp.
  */
+import { BP, TICKS_PER_SECOND } from '@/core';
 import type { UnitCard } from './book';
 import type { View } from './view';
 
@@ -59,4 +60,41 @@ export function longRangeValue(v: View): number {
  */
 export function ballMixBonus(c: UnitCard): number {
   return (c.group === 'support' ? BALL_SUPPORT_BONUS : 0) + ((c.shot?.splash ?? 0) > 0 ? BALL_SPLASH_BONUS : 0);
+}
+
+/*
+ * Held shield balls (SIG-AI job 3, 2026-12-22; a live fix, outside the signature drops). GATES' G5 ablation found that
+ * the cover ball's gain is not the drop's: shooters held at the flag behind Shield Wall infantry beat tier VII 83% in
+ * Short War on the live rules (`tools/proxies.ts` `shield_ball`: 80% in Short and 88% in Standard War against this
+ * AI before the fix, n = 100 each). Its shooters are not Long range, so the job-2 answer never woke for it.
+ */
+
+/** A held line whose Shield Wall troops make up this share (bp) of its value ... */
+export const SHIELD_BALL_SHARE_BP = 2500;
+/** ... and are worth at least this much (whole gold: two Infantry Commons) is a shield ball. */
+export const SHIELD_BALL_MIN = 100;
+/** The bot reads a shield ball once the enemy has held its line this long: a person's read, not the first frame. */
+export const SHIELD_BALL_READ_TICKS = 20 * TICKS_PER_SECOND;
+/** A read shield ball stays read this long after the bot last saw it (its front thins as the fight goes on). */
+export const SHIELD_BALL_MEMORY_TICKS = 30 * TICKS_PER_SECOND;
+/** A wave goes at a held shield ball once the bot's army is worth this share (bp) of the ball's plain value. */
+export const SHIELD_BALL_WAVE_BP = 10000;
+/** Train-score bonus (bp) for Infantry cards against a shield ball. */
+export const SHIELD_BALL_INFANTRY_BONUS = 8000;
+
+/** The Shield Wall troops (`UnitCard.shieldWall`) of the enemy's ground army between `mid` and `to` (whole gold). */
+export function shieldWallValue(v: View, mid: number, to: number): number {
+  let sum = 0;
+  for (const u of v.foes) if (!u.air && !u.summoned && !u.levy && u.def?.shieldWall === true && u.p >= mid && u.p < to) sum += u.value;
+  return sum;
+}
+
+/** A held line worth `held` with `shields` of Shield Wall troops in it is a shield ball (both whole gold). */
+export function isShieldBall(shields: number, held: number): boolean {
+  return shields >= SHIELD_BALL_MIN && shields * BP >= SHIELD_BALL_SHARE_BP * held;
+}
+
+/** A card's train-score bonus (bp) against a shield ball: cheap Infantry rather than Heavies. */
+export function shieldMixBonus(c: UnitCard): number {
+  return c.group === 'infantry' ? SHIELD_BALL_INFANTRY_BONUS : 0;
 }

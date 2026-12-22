@@ -45,7 +45,18 @@ import {
   type Sfc32State,
 } from '@/core';
 import type { BotAction } from './actions';
-import { ballMixBonus, LONG_RANGE_BALL_MIN, LR_BALL_WAVE_BP, longRangeValue } from './balls';
+import {
+  ballMixBonus,
+  isShieldBall,
+  LONG_RANGE_BALL_MIN,
+  LR_BALL_WAVE_BP,
+  longRangeValue,
+  SHIELD_BALL_MEMORY_TICKS,
+  SHIELD_BALL_READ_TICKS,
+  SHIELD_BALL_WAVE_BP,
+  shieldMixBonus,
+  shieldWallValue,
+} from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
 import {
   COUNTER_RADIUS,
@@ -150,8 +161,11 @@ export interface DecisionTrace {
   foeGold: number;
   /** Attack-clock multiplier on train scores, bp. */
   clockBp: number;
-  /** SIG-AI job 2 (`balls.ts`): the enemy's long-range ball as this decision read it, held or set (null: none). */
-  ball: 'held' | 'set' | null;
+  /**
+   * SIG-AI jobs 2 and 3 (`balls.ts`): the enemy's ball as this decision read it: a long-range ball held or set, or a
+   * shield ball (read in the last 30 s); null: none.
+   */
+  ball: 'held' | 'set' | 'shield' | null;
 }
 
 export interface BrainConfig {
@@ -492,6 +506,8 @@ export class Brain {
   private ballSeenTick = -1000000;
   /** When the enemy's current Hold began (null while it is not Holding). */
   private foeHoldSince: number | null = null;
+  /** When the bot last read a held shield ball (SIG-AI job 3, `balls.ts`). */
+  private shieldSeen = -1000000;
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
   /**
@@ -557,6 +573,13 @@ export class Brain {
     const setBall = this.foeHoldSince !== null && v.now - this.foeHoldSince >= BALL_SET_TICKS;
     const lrBall = t.answersBall && longRangeValue(v) >= LONG_RANGE_BALL_MIN;
     const lrSet = lrBall && setBall && ballRaw >= BALL_MIN_VALUE;
+    // A held shield ball (SIG-AI job 3, V+, `balls.ts`): a held line worth BALL_MIN_VALUE or more with Shield Wall troops
+    // in front, read once the enemy has held it SHIELD_BALL_READ_TICKS. The reading lasts SHIELD_BALL_MEMORY_TICKS after
+    // the bot last saw it: the front thins as the fight goes on, and the ball charges at the pop cap.
+    const readSince = this.foeHoldSince !== null && v.now - this.foeHoldSince >= SHIELD_BALL_READ_TICKS;
+    if (t.answersBall && readSince && ballRaw >= BALL_MIN_VALUE && isShieldBall(shieldWallValue(v, e.midLane, LANE_MLU - GATE_ZONE), ballRaw)) this.shieldSeen = v.now;
+    const shieldBall = t.answersBall && v.now - this.shieldSeen <= SHIELD_BALL_MEMORY_TICKS;
+    const shieldHeld = shieldBall && obs.foe.stance === 'hold' && ballRaw > 0;
     const heldLine = setBall ? mulBp(heldRaw, BALL_SET_BP) : heldRaw;
     // A18.17.11 (V+): an enemy turret the shields of the bot's leading legionary stop counts half.
     const fixedDefence = gateUnits + turretDefence(v, book, t.sigLegion, TURRET_DEFENCE) + fortDefence(v.foeForts, v.foeTraps);
@@ -565,7 +588,8 @@ export class Brain {
     // beat an army of equal value). Its D is its own plain value, not its turrets: it holds at its flag, outside
     // their reach.
     const lrHeld = lrBall && obs.foe.stance === 'hold' && ballRaw > 0;
-    const defence = lrHeld ? ballRaw : fixedDefence + heldLine;
+    // SIG-AI job 3: a held shield ball's D is its plain value too.
+    const defence = lrHeld || shieldHeld ? ballRaw : fixedDefence + heldLine;
     // Attack clock (A7.2): after 60 s without a ground unit past mid-lane, train scores rise 10% per 5 s,
     // and the push gate relaxes by 0.1 per 5 s down to parity, so two banking bots cannot stall a match.
     const quiet = v.now - mem.pastMidTick;
@@ -581,8 +605,10 @@ export class Brain {
     const foeHomeArea = foeHomeInfo !== undefined && (foeHomeInfo.def.family === 'bombard' || foeHomeInfo.def.family === 'sweep');
     const foeHomeReady = foeHomeArea && (foeHome?.ppm ?? 0) >= PPM;
     if (t.readsRings && foeHomeReady && !hot) gateBp = mulBp(gateBp, RING_GATE_BP);
-    // A new wave goes at LR_BALL_WAVE_BP of the ball's value (the wave margin included).
-    if (lrHeld && !hot) gateBp = Math.trunc((LR_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
+    // A new wave goes at LR_BALL_WAVE_BP of a long-range ball's value and at SHIELD_BALL_WAVE_BP of a shield ball's (the
+    // wave margin included): a shield front needs parity, where 0.6 breaks a thin one (SIG-AI job 3).
+    if (shieldHeld && !hot) gateBp = Math.trunc((SHIELD_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
+    else if (lrHeld && !hot) gateBp = Math.trunc((LR_BALL_WAVE_BP * BP) / WAVE_MARGIN_BP);
     // An army at the pop cap cannot grow by banking, so it goes.
     const popFull = v.popCommitted + POP_FULL_MARGIN >= e.popCap && v.myArmy >= heldLine;
     // A18.6 (Normal and up): an army 1.5× the enemy's that can soak its turrets goes, whatever the gate.
@@ -756,6 +782,10 @@ export class Brain {
     const home = v.powerSlots.find((x) => x.slot === 'home');
     const reserve = t.homeReserve && home && home.info.harmful && home.ppm >= RESERVE_PPM && v.foeArmy >= RESERVE_FOE_ARMY ? home.cost : 0;
     const floatTarget = Math.trunc((t.goldFloat * MILLI * BP) / mono) + reserve;
+    // SIG-AI job 3 (V+): against a shield ball the trains keep the Home power's cost while its slot is RESERVE_PPM
+    // reloaded: the ball is a clump that comes into reach when it charges (traced: the slot sat reloaded but
+    // unaffordable a third of the time the ball was in reach).
+    const shieldKeep = shieldBall && home && home.info.harmful && home.ppm >= RESERVE_PPM ? home.cost : 0;
     if (v.gold >= Math.max(floatTarget, this.goal?.amount ?? 0) || wave) this.spending = true;
     else if (v.gold < cheapest) this.spending = false;
     // A7.2 (c): while banking for the camp turret, the trains wait even under pressure (a unit trained
@@ -770,7 +800,7 @@ export class Brain {
     const opts: MistakeOptions = {};
 
     // Train.
-    let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld });
+    let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall, keep: shieldKeep });
     // A16.3 rule 1: the best counter is out of reach but clearly better than anything affordable: save
     // for it (the goal replaces a Treasury or Legendary goal, and the trains are scored again under it).
     // A defensive fort goal (A16.14.7) is not replaced by a counter goal: the wall is for the wave now coming.
@@ -780,7 +810,7 @@ export class Brain {
       this.counterGoal = { card: c.card, amount: c.cost, until: v.now + COUNTER_GOAL_TICKS };
       this.goal = { kind: 'counter', amount: c.cost, card: c.card };
       this.spending = false;
-      trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld });
+      trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall, keep: shieldKeep });
     }
     if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
     if (this.bait && !v.ageUncertain) {
@@ -932,7 +962,7 @@ export class Brain {
       turretPressureBp: turretPressure,
       foeGold,
       clockBp,
-      ball: lrSet ? 'set' : lrHeld ? 'held' : null,
+      ball: lrSet ? 'set' : lrHeld ? 'held' : shieldBall ? 'shield' : null,
     };
 
     // Opening build (A7.2): planned, so no mistakes; urgent defence or a Last Stand ends it early.
@@ -1263,7 +1293,7 @@ export class Brain {
   private trainCandidates(
     v: View,
     mem: BotMemory,
-    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean; ballMix?: boolean },
+    s: { banking: boolean; allIn: boolean; clockBp: number; mono?: number; wave?: boolean; ballMix?: boolean; shieldMix?: boolean; keep?: number },
   ): { scored: Scored[]; eager?: BotAction; noAntiAir?: BotAction; counterGoal?: { card: CardId; cost: number } } {
     const { book, tier: t, persona: P, weights: W } = this.cfg;
     const e = book.econ;
@@ -1306,7 +1336,8 @@ export class Brain {
         if (v.gold >= c.cost) bestAffordable = Math.max(bestAffordable, fc);
       }
       if (heavyAnswer && bestTray >= HEAVY_ANSWER_HAVE_BP && fc < HEAVY_ANSWER_SKIP_BELOW_BP) continue;
-      if (v.gold < c.cost || v.queue.length >= e.queueMax) continue;
+      // SIG-AI job 3: `keep` is gold the trains leave for the Home power (milli).
+      if (v.gold - (s.keep ?? 0) < c.cost || v.queue.length >= e.queueMax) continue;
       const goal = this.goal;
       const saving = goal !== null && !((goal.kind === 'legendary' || goal.kind === 'counter') && goal.card === c.id) && v.gold - c.cost < goal.amount;
       let base =
@@ -1319,8 +1350,10 @@ export class Brain {
         (this.opening.favorite === c.id ? FAVORITE_BONUS : 0) +
         (s.allIn ? ALL_IN_BONUS : 0) +
         sig.style(c) +
-        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`).
-        (s.ballMix ? ballMixBonus(c) : 0);
+        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`); job 3: against
+        // a shield ball, cheap Infantry (`shieldMixBonus`).
+        (s.ballMix ? ballMixBonus(c) : 0) +
+        (s.shieldMix ? shieldMixBonus(c) : 0);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;
