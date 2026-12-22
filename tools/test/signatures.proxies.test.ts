@@ -8,7 +8,7 @@ import type { CompiledContent, FormatId, Loadout } from '../../src/contracts';
 import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { createSim } from '../../src/sim';
-import { EXPLOIT_TARGETS, exploitDefaults, exploitMax, proxyChecks, proxyResult, TURTLES, withControls } from '../exploits';
+import { EXPLOIT_TARGETS, exploitDefaults, exploitJobs, exploitMax, proxyChecks, proxyResult, TURTLES, withControls } from '../exploits';
 import { HeadlessMatch } from '../lib/driver';
 import type { JobResult } from '../lib/jobs';
 import type { MatchSummary, SideStats } from '../lib/metrics';
@@ -129,6 +129,49 @@ describe('the G5 proxies play what they say (drop 1)', () => {
       } else i += 1;
     }
     expect(pairs).toBeGreaterThan(0);
+  }, 60_000);
+
+  it('can play a content variant in every job (a diagnosis: `cover.off`)', () => {
+    const o = { ...exploitDefaults('smoke', 1), proxies: ['cover_ball'] as ProxyId[], formats: ['short'] as FormatId[], matchesPerProxy: 2, a18Rows: false, powerRows: false, laneRows: false, workers: 0 };
+    const jobs = exploitJobs(drop1, { ...o, variant: 'cover.off' });
+    expect(jobs.length).toBeGreaterThan(0);
+    expect(jobs.every((j) => j.variant === 'cover.off')).toBe(true);
+    expect(exploitJobs(drop1, o).every((j) => j.variant === undefined)).toBe(true);
+  });
+
+  it('a seat with a train group (G6\'s forced rows) trains that card three at a time', () => {
+    const plan = STRATEGIES.balanced.plan(drop1);
+    const card = 'tuskback';
+    const sim = createSim({
+      seed: 3,
+      format: 'w1.stone',
+      content: drop1,
+      sides: [sideConfig(drop1, plan, { level: 7, label: 'forced', isBot: false }), sideConfig(drop1, plan, { level: 7, label: 'balanced', isBot: false })],
+    });
+    const m = new HeadlessMatch(sim, [
+      { side: 0, controller: createProxy('balanced', drop1, 0, 3, 'w1.stone', { card, n: 3 }) },
+      { side: 1, controller: createProxy('balanced', drop1, 1, 3, 'w1.stone') },
+    ]);
+    m.run({ maxTicks: 300 * 20 });
+    const slot = (plan.stone as Loadout).units.indexOf(card);
+    const trained = m.commands.filter((c) => c.side === 0 && c.t === 'train').map((c) => (c.t === 'train' ? c.slot : -1));
+    // every run of the card's slot is a whole group of three (the last one may still be filling)
+    let i = 0;
+    const lengths: number[] = [];
+    while (i < trained.length) {
+      if (trained[i] !== slot) {
+        i += 1;
+        continue;
+      }
+      let n = 0;
+      while (i < trained.length && trained[i] === slot) {
+        n += 1;
+        i += 1;
+      }
+      lengths.push(n);
+    }
+    expect(trained.filter((s) => s === slot).length).toBeGreaterThanOrEqual(3);
+    expect(lengths.slice(0, -1).every((n) => n % 3 === 0)).toBe(true);
   }, 60_000);
 
   it('the cover ball and the Legion screen hold at the 800 flag', () => {

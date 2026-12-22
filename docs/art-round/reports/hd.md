@@ -6,14 +6,15 @@
 
 ## State (read this first after a restart)
 
-- **Done, on `hd` and merged into main-ipy06f behind the release switch:** the pipeline (`render_hd.py`,
-  `look_world.check_hd`, `render_world.install` installs the HD pair with every new render); the HD sheets of all
-  104 world items (8 bases, 24 base skins, 48 turrets, 24 decorations), proven and installed; the runtime and its
-  provider wiring (section 4); the tests (`src/visuals/test/worldHd.test.ts`, 42); the measurements (sections 1
-  and 5).
-- **Off in the game until REVIEW passes it:** `WORLD_HD_LIVE = false` (`src/visuals/worldHd.ts`); `?dev=1&worldhd=1`
-  turns the tier on for a page (dev server, serveTree pages and builds alike). Releasing it is one commit: flip the
-  constant and its test (`worldHd.test.ts`, "is off by default").
+- **Done, on `hd` and merged into main-ipy06f:** the pipeline (`render_hd.py`, `look_world.check_hd`,
+  `render_world.install` installs the HD pair with every new render); the HD sheets of all 104 world items (8 bases,
+  24 base skins, 48 turrets, 24 decorations), proven and installed; the runtime and its provider wiring (section 4);
+  the tests (`src/visuals/test/worldHd.test.ts`, 45); the measurements (sections 1, 5 and 6).
+- **Released (job 2, 2026-12-15; section 6):** `WORLD_HD_LIVE = true` (`src/visuals/worldHd.ts`) since REVIEW passed
+  the tier (job 6 item 3: 0 S1, 0 S2, four nits). Set back to false, the tier is off everywhere and
+  `?dev=1&worldhd=1` still turns it on for a page. REVIEW's nits 1, 2 and 4 are fixed; nit 3 is left (section 6).
+  main-ipy06f ec1f521 holds the release with nit 4's first cut (every HD sheet lingered 6 s); 45e506d narrows it to
+  a base in its opening age (2026-12-21, section 6). REVIEW job 7 checks the release (its item 3).
 - **After a world install** (WORLD-D and later): regenerate `src/visuals/worldHdSheets.gen.ts`
   (`UPDATE_WORLD_HD=1 npx vitest run src/visuals/test/worldHd.test.ts`); `worldHd.test.ts` fails when an installed 1x
   sheet and its HD sheet (`meta.hdOf`) or the size table disagree.
@@ -99,23 +100,23 @@ than 140 MB of room under 600 MB.
 
 ## 4. The runtime
 
-- **The release switch** (`worldHd.ts`): `WORLD_HD_LIVE` (false) or the page's `?dev=1&worldhd=1` (`worldHdEnabled`,
-  read from `location.search`) let the provider turn the tier on; off, no world HD sheet loads anywhere, the
-  decorations keep their 1x sheets and the governor plans with its whole budget, as before.
+- **The release switch** (`worldHd.ts`): `WORLD_HD_LIVE` (true since the release) or the page's `?dev=1&worldhd=1`
+  (`worldHdEnabled`, read from `location.search`) let the provider turn the tier on; off, no world HD sheet loads
+  anywhere, the decorations keep their 1x sheets and the governor plans with its whole budget, as before.
 - **Selection:** `wantsWorldHd`: a dense screen by the unit sheets' rule, outside Lite, not on a device that reports
   under 4 GB (`navigator.deviceMemory`); `worldHdSource` / `worldHdBytes` from the generated size table, so a sheet
   without an HD sheet never asks for one.
 - **Holds** (`WorldAtlas.hdFor` / `hdLink`): a view takes a hold only with a frame or a motion change outside Lite;
   the first hold of a sheet loads it once `hdGate` lets it (the atlas tier's `unitLoadsSettled`: no unit sheet in
   flight, at most `WORLD_HD_WAIT_MS` 8 s), hands it to the releaser and makes it drawable once uploaded (its decoded
-  copy closed then, as the unit sheets'); the last hold to go disposes of it; a load that lands after its last hold
-  went is disposed of at once; the battle's release of passed ages never takes an HD sheet from under a view; a
-  failed load is asked for again after `WORLD_RETRY_MS`.
+  copy closed then, as the unit sheets'); the last hold to go disposes of it, except a base's that goes before its
+  side left the opening age: that one lingers `WORLD_HD_LINGER_MS` (6 s) for a Restart's new base (section 6); a load
+  that lands after its last hold went is disposed of at once; the battle's release of passed ages never takes an HD
+  sheet from under a view or out of its linger; a failed load is asked for again after `WORLD_RETRY_MS`.
 - **Graphics Auto's verdict (RUNTIME job 4):** a battle that starts at Lite never takes a hold, so it loads no HD
   sheet (bases, turrets and decorations alike). **A drop to Lite mid-battle:** the bases and turrets switch back to
-  their 1x sheets on that frame and let go of their holds; an HD sheet's texture is destroyed 6 s after its last hold
-  goes (`WORLD_HD_LINGER_MS`, so a Restart takes it back; the memory comes back then), one still loading is thrown
-  away when it lands, and a base keeps its hold only
+  their 1x sheets on that frame and let go of their holds; an HD sheet's texture is destroyed when its last hold goes
+  (the memory comes back then), one still loading is thrown away when it lands, and a base keeps its hold only
   while an evolve, a skin's bloom or the collapse still draws from it (then lets go); no new hold starts while Lite
   lasts. A decoration prop already in HD keeps it (its sheet stays in the world atlas's prop cache: at most six props,
   under 1.7 MB); a dressing made at Lite asks for none.
@@ -196,7 +197,8 @@ frame 1) in `S/hd/captures/cmp/<age>_<vp>.png`. The bases and the four turrets o
 every age: brick courses, rivets, ladder rungs, outlines. At game scale, every base, skin and turret, 1x against HD:
 `S/hd/boards/<age>_bases.png` and `S/hd/boards/<age>_turrets.png`.
 
-**Unit tests** (`src/visuals/test/worldHd.test.ts`, 42): the release switch (off by default: no hold, no HD loader
+**Unit tests** (`src/visuals/test/worldHd.test.ts`, 42 at job 1; 45 since the release, section 6): the release switch
+(off by default at job 1: no hold, no HD loader
 for the decorations, the plan's whole budget; the override, both keys, from the page's query); each rule of
 `wantsWorldHd` and the device memory read, and the provider's switch per rule; the menu stage; `sheetPlan().worldHd`;
 the opening's load order with the tier on; the holds (one load per sheet after the gate, drawable once uploaded,
@@ -207,15 +209,89 @@ the decoration props (asked with the first frame outside Lite, faded in, none at
 (`unitSheetBudget`, one total, the room's sizing, no room on WebKit, the WebKit agent rule). They import modules
 that do not exist at b74a86e, so they fail there.
 
+## 6. The release (job 2, 2026-12-15)
+
+REVIEW passed the tier (job 6 item 3, on fa94bbf: 0 S1, 0 S2, four nits). The release commit is 650a82b, merged with
+main-ipy06f 98481c4 in 77924a3 (no conflicts); main-ipy06f ec1f521 holds it. After the machine's reboot (2026-12-21)
+the linger was narrowed in one commit on top of ec1f521 (below). The checks below ran on 77924a3, and again on
+ec1f521 with the narrowed linger where stated.
+
+- **The flip:** `WORLD_HD_LIVE = true` with its doc comment. The provider's switch is as before:
+  `(o.worldHd ?? worldHdEnabled(pageSearch())) && wantsWorldHd(...)`.
+- **The tests, reworked** (`worldHd.test.ts`, 45): the released default (`WORLD_HD_LIVE` true, `worldHdEnabled('')`
+  true, a dense provider at High turns the tier on and Lite does not); the off behaviour with an explicit
+  `worldHd: false` (no hold, no HD loader for the decorations, the governor's whole budget); the override through
+  `worldHdEnabled(search, false)` (both keys, read from the page's query); the linger (a lingering last hold keeps the
+  sheet 6 s and a new hold takes it back without a load, any other last hold lets it go at once; a base's destroy
+  lingers only in its opening age, the drop-back, Lite and a turret never do); no HD decoration loader while a menu
+  stage lives. **No other test assumed the tier off by default:** the suites of `src/visuals`, `src/render`, `src/app`
+  and `tests/integrity` pass (77924a3: 141 files, 5185 tests, 1 skipped: the Danish strings check; ec1f521 with the
+  narrowed linger: 141 files, 5186 tests, 1 skipped), and no e2e spec refers to the world HD sheets. Typecheck and
+  eslint (`src/visuals`) are green on both, and so is the production build of each (77924a3, 45e506d; all through
+  `heavy.sh`).
+- **Nit 1, Rail Depot's signal lamp (orange at 1x, coral in HD): fixed, the HD sheet's palette only.**
+  `rail_depot.hd.png` is an 8-bit palette PNG; its entry 243 is used by the lamp's 55 pixels in
+  `rail_depot_signal_00` and nothing else, and now holds the 1x lamp's (230,151,108) instead of (253,139,121). The 1x
+  PNG is byte for byte as it was (md5 31c832e2...); `look_world --hd` still passes the sheet (worst same-picture 2.63).
+- **Nit 2, the Customize diorama's props loaded HD: fixed.** The provider hands the dressing no HD loader while a menu
+  stage lives (`decorationProps().hd` is null then), so the diorama's props stay on their 1x sheets, as its base and
+  turrets do; a battle's dressing made after the stage closed gets the loader.
+- **Nit 4, a Restart reloaded its bases' HD sheets inside the countdown: fixed by keeping them.** A base that goes
+  before its side left the opening age lets its HD sheet linger `WORLD_HD_LINGER_MS` (6 s), so a Restart's new base
+  takes it back in the countdown with no second load or upload (REVIEW's case: three Restarts, each 5 s into the
+  battle). A lingering sheet still counts in the governor's bytes, and the battle's release of passed ages leaves it
+  alone. Every other last hold lets the texture go at once: a passed age's base at the drop-back, a turret (a Restart's
+  battle opens with none), a drop to Lite. **Not covered:** a Restart after a side evolved still loads the opening
+  age's HD sheets in its countdown, as before the release (they went at the evolve's drop-back). Holding a match's HD
+  loads until "Fight!" would cover that too, but it would move every battle's HD swap out of the countdown, and the
+  countdown lives in the app.
+- **The linger, narrowed** (2026-12-21): the first cut (in 650a82b) let every HD sheet linger 6 s after its last hold.
+  Only a Restart in the opening age can use a lingering sheet, but on WebKit, where the HD sheets have no room, every
+  lingering byte comes out of the unit sheets' budget, so after each evolve and each replaced turret the governor would
+  step unit copies down for 6 s and up again. The memory run with Graphics High forced on 77924a3 pointed the same way
+  (`S/hd/logs/memhd2-after-h1-off-2121.log`, 4 of 4 green): the test profile's war had 41 MB of world HD at its peak
+  with 4 sheets held (the count leaves lingering sheets out, the bytes do not), against 22-35 MB at job 1 and in
+  REVIEW's run, and peaked at 469 MB against 459-461 MB; the G7 war (453 MB) and the Customize war (461 MB) were as
+  before. Now only the opening age's base lingers, at a battle's end.
+- **Memory with Graphics High forced, the narrowed linger** (Track HD's spec variant `S/hd/e2e/memory.hd.spec.ts`, the
+  tier on by its released default with no query; Chromium, DPR 2; build of 45e506d; `quiet.sh` and the `e2e` lock;
+  log `S/hd/logs/memhd2-after-h1-off-1203.log`): **4 of 4 green.**
+
+  | War | 45e506d (narrowed) | 77924a3 (first cut) | REVIEW (fa94bbf) | Job 1 (19a56fd) | World HD at the peak, 45e506d |
+  |---|---|---|---|---|---|
+  | G7 mirror war (your side skinned) | 452 MB | 453 MB | 450 MB | 455 MB | 3 sheets, 22 MB |
+  | Test profile, Standard War | 459 MB | 469 MB | 459 MB | 461 MB | 3 sheets, 22 MB (41 MB with the first cut) |
+  | Customize, then a Standard War | 461 MB | 461 MB | 461 MB | 460 MB | 1 sheet, 3 MB |
+  | Onboarding's two battles, then the upgrade stage | passed | passed | passed | passed | |
+
+  The test profile's war is back where REVIEW measured it (459 MB, 22 MB of world HD at the peak); the highest peak is
+  461 MB, 139 MB under the 600 MB budget.
+- **Nit 3 left as it is:** a battle built while Home's showcase stage still lives keeps 1x bases and turrets; only the
+  dev Quick Battle from Home does that. A fix would close Home's stage before that battle is built, or move the stage
+  check from a view's creation to its frames. Both touch the provider and the opening order, near RUNTIME's work, and
+  it is a dev path.
+- **WORLD-D's new sheets:** WORLD-D re-rendered the Future and Cosmic bases, six skins and twelve turrets (1x and HD)
+  after REVIEW's look and regenerated the size table. `look_world --hd` on all 104 HD sheets of the merged tree: no
+  failure. The worst same-picture difference is 3.63 levels among WORLD-D's 20 sheets (Event Horizon) and 3.87 among
+  all 104 (Wyrm Coil Keep), against a limit of 6 at their size; log `S/hd/logs/release-lookhd.json`.
+- **Memory at its defaults** (the unchanged `tests/e2e/memory.spec.ts`, Graphics Auto, the tier on by default now;
+  Chromium, DPR 2; build of 77924a3; log `S/hd/logs/mem-after-2113.log`): 4 of 4 green; peaks 452 MB (G7 mirror war),
+  463 MB (test profile's war), 476 MB (Customize, then a war); the stage test passes. Headless Chromium drops to Lite
+  at once, so no base or turret took a hold (world HD 0 at every peak), as at job 1 (452 / 452 / 478 MB with the tier
+  on through the override; 451 / 455 / 512 MB with it off). The 1x world and backdrop sheets move by 10-15 MB between
+  runs. The narrowed linger cannot change this run: at Lite no view takes a hold, so nothing lingers.
+
 ## Findings
 
 - **Net Caster and Polybolos are never drawn from their sheets.** `WORLD_TURRET_SHEETS.bronze` in
   `src/visuals/manifest.world.ts` lists four slugs; the two installed sheets `art/turrets/bronze/net_caster` and
   `polybolos` (both reworked in wave A) are missing, so the game draws their puppets. Both now have HD sheets too.
+  Fixed on main-ipy06f by the coordinator (f4ac56b, with a test that ties the table to the installed sheets).
 - **Menus stay 1x.** The Customize diorama shows a base bigger than the battle does, but it draws on its own WebGL
   context; giving it HD would mean keeping the HD sheets' decoded copies (twice the memory) or an upload per context.
 - **A battle base made while a menu stage's lease still lives** stays on its 1x sheet for that battle (the stage
-  check happens when the view is made). No flow does that today.
+  check happens when the view is made). REVIEW found one flow that does (nit 3): the dev Quick Battle from Home,
+  while Home's showcase stage still lives. Left as it is (section 6).
 
 ## Tools (scratch)
 

@@ -351,9 +351,10 @@ export function isWorldSource(source: string): boolean {
 export const WORLD_RETRY_MS = 5000;
 
 /**
- * An HD sheet whose last hold went stays this long before it goes (ms; the world HD tier): a battle built again at once
- * (a Restart, Play again) takes its bases' HD sheets back without a second load and upload inside its countdown
- * (REVIEW job 6 item 3, nit 4). Past it the texture goes: a passed age's base, a sold turret, a drop to Lite.
+ * How long an HD sheet stays after a last hold that asked it to linger (ms; the world HD tier): a base whose battle
+ * ends before its side left the opening age (`AtlasBaseView.destroy`), so a battle built again at once (a Restart)
+ * takes its bases' HD sheets back without a second load and upload inside its countdown (REVIEW job 6 item 3, nit 4).
+ * Every other last hold (a passed age's base, a turret, a drop to Lite) lets the texture go at once.
  */
 export const WORLD_HD_LINGER_MS = 6000;
 
@@ -361,16 +362,19 @@ export const WORLD_HD_LINGER_MS = 6000;
  * A view's hold on the HD sheet of the world sheet it draws (the world HD tier, `../worldHd.ts`; `WorldAtlas.hdLink`).
  * The hold starts with the link: the HD sheet loads (after the screen's unit sheets) and is uploaded; `sheet()` hands it
  * over once it can be drawn. A view that leaves its sheet, goes Lite or goes lets go of it (`release`); the texture goes
- * {@link WORLD_HD_LINGER_MS} after the last hold, so the view's 1x sheet is what stays (the drop-back) and a battle
- * built again at once takes it back without loading it twice. Views take a hold only outside Lite.
+ * with the last hold, so the view's 1x sheet is what stays (the drop-back), or {@link WORLD_HD_LINGER_MS} later when that
+ * hold lingers. Views take a hold only outside Lite.
  */
 export interface WorldHdLink {
   /** The HD source this link holds. */
   readonly source: string;
   /** The HD sheet once it can be drawn (loaded, and on the GPU where the app uploads it), else undefined. */
   sheet(): WorldSheet | undefined;
-  /** Lets go of it (the view is gone, goes Lite, or draws another sheet now). Idempotent. */
-  release(): void;
+  /**
+   * Lets go of it (the view is gone, goes Lite, or draws another sheet now). Idempotent. `linger`: when this is the
+   * last hold, the sheet stays {@link WORLD_HD_LINGER_MS} for a hold taken again meanwhile (a Restart's new base).
+   */
+  release(linger?: boolean): void;
 }
 
 /**
@@ -432,9 +436,9 @@ export class WorldAtlas {
   private readonly hdHolds = new Map<string, number>();
   private readonly hdStarting = new Set<string>();
   private readonly hdLanded = new Set<string>();
-  /** HD sheets whose last hold went, on their way out after `hdLingerMs` (a new hold takes one back). */
+  /** HD sheets whose last hold went lingering, on their way out after `hdLingerMs` (a new hold takes one back). */
   private readonly hdLinger = new Map<string, ReturnType<typeof setTimeout>>();
-  /** How long an HD sheet stays after its last hold ({@link WORLD_HD_LINGER_MS}; tests set 0: it goes at once). */
+  /** How long an HD sheet stays after a lingering last hold ({@link WORLD_HD_LINGER_MS}; 0: it goes at once). */
   hdLingerMs = WORLD_HD_LINGER_MS;
   /**
    * Menu stages live now (the card showcase, the Customize diorama, the capsule show: the provider's `showcaseLease`,
@@ -660,10 +664,10 @@ export class WorldAtlas {
     return {
       source: hd,
       sheet: () => (held ? this.readyHd(hd) : undefined),
-      release: () => {
+      release: (linger = false) => {
         if (!held) return;
         held = false;
-        this.dropHd(hd);
+        this.dropHd(hd, linger);
       },
     };
   }
@@ -718,7 +722,7 @@ export class WorldAtlas {
       });
   }
 
-  private dropHd(hd: string): void {
+  private dropHd(hd: string, linger: boolean): void {
     const n = (this.hdHolds.get(hd) ?? 1) - 1;
     if (n > 0) {
       this.hdHolds.set(hd, n);
@@ -726,8 +730,9 @@ export class WorldAtlas {
     }
     this.hdHolds.delete(hd);
     this.onHdChange?.();
-    // a load in flight disposes of it when it lands (`startHd`); a loaded one goes after the linger, unless held again
-    if (!this.sheets.has(hd) || this.hdLingerMs <= 0) {
+    // a load in flight disposes of it when it lands (`startHd`); a loaded one goes now, or after the linger when its
+    // last hold asked for one, unless held again by then
+    if (!linger || !this.sheets.has(hd) || this.hdLingerMs <= 0) {
       this.disposeHd(hd);
       return;
     }

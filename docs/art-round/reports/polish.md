@@ -22,6 +22,8 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   on the way (section 6). Before/after: the before tree (`S/polish/before2-tree`, a `git archive` of 98481c4 with its
   own `public/fonts`) on 8206, the worktree on 8207; captures `S/polish/cap2.mjs`, shots in `S/polish/shots2/`.
   **Job 2 done 21:10 UTC**; servers stopped by PID.
+- **Job 3** (2026-12-21, after the machine's reboot; on `main-ipy06f` ec1f521, fast-forwarded): CI's ui-budget clip
+  of the Home header's profile name, fixed in 9dd7992; the whole spec passes (section 7). Done 11:25 UTC.
 
 ## 1. Fonts (T-U1)
 
@@ -224,6 +226,28 @@ replay bar and end card, the title, the test profile dialog), `rotate-1.png` (th
 it (`domCaption`, with the first evolve's line), because this headless browser plays no voice, and the moment shows
 its line only while the voice plays.
 
+## 7. Job 3: the CI clip from the new text face
+
+**The failure.** CI's e2e on `main-ipy06f` 98481c4 failed 23 times in `tests/e2e/ui-budget.spec.ts`, all at 1280 x 720,
+all on the Home header's profile name (`.wp-profile__name`: "Warlord-0457" 104 x 18 in 104 x 16). The pill sets
+`font: 800 var(--ui-fs-label) / 1 var(--ui-font-text)`; Signika's glyph box (ascent plus descent) is 1.23 em, so with a
+line of 1 the text box overflows its 16 px line by about 2 px, and the name's `overflow: hidden` cut it (a name's
+descenders would have been cut too). Before job 1 the pill drew the device's system face, whose smaller glyph box
+stayed within the check's 1 px tolerance. At the phone sizes the label is 14 px and its overflow (1 px) stays within
+that tolerance too; at 1280 x 720 (16 px, a 20 px glyph box in a 16 px line) it is 2 px.
+
+**The fix** (`src/ui/screens/warPath/warPath.css`, 9dd7992): `.wp-profile__name` gets a line of 1.25 (20 px at 1280 x
+720). The type keeps its size, the text and its descenders fit, and the 44 px pill, so the header, keeps its height;
+the name's baseline does not move (a centred line box puts the baseline at the same place whatever its height).
+
+**The whole spec**, every page at 844 x 390, 844 x 340, 800 x 360 and 1280 x 720 (280 tests), Chromium, against a
+production build served under `/ageborn/`:
+- preliminary, on the job 2 build (f577df2, through `heavy.sh`): 257 passed, 23 failed, all the same element; the
+  only other note is a backlog page's small text (Mode select's 11 px "A win pays"), not a clip;
+- final, on `main-ipy06f` ec1f521 with the fix (9dd7992), inside `quiet.sh` with the e2e lock taken inside (11:09-11:20
+  UTC): **280 passed** in 10.6 min, no clip on any page, strict or backlog. The one note left is the backlog page's
+  small text above (Mode select, 1280 x 720), which is not a clip and not this job's.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -258,4 +282,6 @@ its line only while the voice plays.
 - 9781831 the report: e2e result, job 1 done.
 - (job 2, on `main-ipy06f` 98481c4, fast-forwarded) 1da3711 the last violet surfaces onto the slate; cc369b4 the
   narrator's subtitles in the text face; 516c595 the text face as three static weights with merged outlines (clean
-  stroked text); the commit carrying this version of the report: the decisions entry and the report.
+  stroked text); f577df2 the decisions entry and the report.
+- (job 3, on `main-ipy06f` ec1f521, fast-forwarded) 9dd7992 the profile name's line of 1.25; the commit carrying this
+  version of the report: the decisions entry and the report.

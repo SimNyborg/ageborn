@@ -160,6 +160,22 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
     }
   });
 
+  it('names the melee troops that stop a raider as its counters (A18.17.14, the lead\'s decision of 2026-12-21)', () => {
+    expect(unit('torch_runner').signature?.counters).toEqual(['bonker', 'hide_shield', 'hunting_wolves']);
+    expect(unit('thracian_raider').signature?.counters).toEqual(['hoplite', 'shield_bearer', 'war_elephant']);
+    expect(unit('brigand').signature?.counters).toEqual(['footman', 'squire_pair']);
+    // A raider runs past ranked troops (a first attack reaching the melee line) and supports (the sim's raidPassable)
+    const line = c.economy.formation?.meleeRangeLu ?? 0;
+    expect(line).toBeGreaterThan(0);
+    for (const id of ['torch_runner', 'thracian_raider', 'brigand']) {
+      for (const x of unit(id).signature?.counters ?? []) {
+        const u = unit(x);
+        const stops = !u.fort && !u.abilities.some((a) => a.kind === 'followSupport') && (u.attacks[0]?.range ?? 0) < line;
+        expect(stops, `${id}: ${x}`).toBe(true);
+      }
+    }
+  });
+
   it('keeps a levy plain: a Bonker or Hoplite levy does not shove (A16.14.3)', () => {
     for (const id of ['cave_youth', 'citizen_levy', 'peasant_levy']) {
       const u = unit(id);
@@ -316,6 +332,16 @@ describe('the drop-1 strings (A18.17.9)', () => {
     expect(s('formation.shieldWall.rule')).toContain(`${WORDS[links?.shieldWall?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
     expect(s('formation.wedge.rule')).toContain(`${WORDS[links?.wedge?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
     expect(s('formation.pack.rule')).toContain(`${WORDS[links?.pack?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
+  });
+
+  it('says what a shove does and that the slows help a blocker catch a raider (A18.17.3, A18.17.7)', () => {
+    for (const k of ['card.bonker.sig.desc', 'card.hoplite.sig.desc']) expect(s(k), k).toContain('shoves the target and spoils its swing');
+    expect(s('kw.shove.rule')).toContain('shoves the target');
+    for (const id of ['bolas_thrower', 'tragic_chorus', 'longbowman']) {
+      const slows = a0(id)?.onHit?.some((x) => x.kind === 'slow') || unit(id).abilities.some((x) => x.kind === 'aura' && x.foe === true && x.status.kind === 'slow');
+      expect(slows, id).toBe(true);
+      expect(s(`card.${id}.strong`), id).toContain('raiders it slows for a blocker');
+    }
   });
 
   it('never names the Legion on another card while it is held back', () => {
