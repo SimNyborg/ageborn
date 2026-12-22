@@ -78,6 +78,51 @@ Findings:
 
 **Still silent:** `gladius_thrust` (the Legion's every attack) and the Pack forming. Everything else plays a stand-in.
 
+## 2. Graphics Lite and Reduce motion
+
+**How I checked.** `tools/review-drop1b/probe-sigfx-cap.mjs` on the sigfx dev page with the real scenes
+(`?dev=1[&lite=1|&reduce=1]#sigfx/r.<scene>`, 844x390, frame-exact stepping): every drop-1 beat of all 16 real scenes
+captured 2 and 8 ticks after the event, in High, Lite and Reduce motion (about 140 frames per mode), then compared
+side by side, beat by beat. I also read what each setting removes (`signatureFeel.ts`, `signatureRecipes.ts`).
+
+**What the settings remove.** Lite halves the pieces and drops the loose particles (dust, chunks, sparks, the bloom and
+second ring on a charge hit) but keeps every tell's sprites. Reduce motion drops the charge's dust trail, the aim
+line's marching dashes, half of the raider's weave, the shell's glance shudder and the legionaries' lock and break
+clips (a cross-fade instead), slows some of the remaining particles (the shove dust to 60%), and removes the chunks and clods.
+
+| Tell | High | Lite | Reduce motion |
+|---|---|---|---|
+| State pips (charging, aiming, raider) | read | read | read (static) |
+| Formation glyphs and bands (Shield Wall, Phalanx, Wedge, Pack, Tortoise) | read | read | read |
+| Aim: sight line and reticle | read | read | read (the line stands still) |
+| Cover and Shield Wall glance (the arc and the shield ring) | read | read | read |
+| Hardened clink | small, reads | smaller (no sparks) | as Lite |
+| Shatter crack | read | read (half the shards) | read |
+| War Cry ring and flash | read | read | read |
+| Plunder coins | read | read | read |
+| Raider running past | streaks and pip | streaks and pip | **pip only** (no streaks) |
+| Charge | trail, lean, pip | lean, pip, lighter trail | lean and pip, no trail |
+| Testudo close, glance, open | glyph, lock clip, shudder | the same | glyph only; the lock is a cross-fade |
+| Stagger (shove) | faint | **almost nothing** | faint |
+
+Findings:
+
+- **Every tell that names a state survives both settings**: the pips, glyphs and bands are sprites and are the same in
+  all three modes. A player with Lite or Reduce on can still see who is charging, aiming, raiding or in a formation.
+- **S2: the stagger is the one tell that does not survive Lite.** Drop 1's shove has `knockback: 0`, so
+  `fx.shove_dust` gets a distance of 0 and draws its minimum: two 8 lu furrows and a ring at alpha 0.24. In High the
+  dust particles carry it; Lite removes them, which leaves a faint ring at the victim's feet: in my captures it is a small
+  grey puff that I only noticed when zoomed in. The eventMapper even passes `knockback ?? 20`, a fallback meant for a shove that pushes.
+  Since the stagger's whole effect is a spoiled swing, the tell belongs on the victim: a short recoil or "dazed" beat
+  on the target (a pose or a 300 ms wobble of its HP pip), which is not a particle and so survives Lite and Reduce.
+  Review 9 covers the stagger's readability in High; this is the Lite part of it.
+- **Nit: in Reduce motion the raider has only its pip.** The streaks are the part that says "it is running past",
+  and they are drawn as fast-moving lines, so dropping them is right. A static alternative (the pip's glyph pointing
+  forward, or a ghost silhouette 10 lu behind for 200 ms) would keep the "past" in "runs past".
+- **Nit: with Reduce motion, a closed testudo and an open one differ only by the glyph** (no lock clip). This is the
+  same weakness as in High (item 9); lowering the roof shields in the "opening" pose itself, rather than in the clip,
+  fixes both.
+
 ## 3. Colour vision
 
 **How I checked.** I ran the Machado (2009) full-severity matrices for deuteranopia, protanopia and tritanopia (in
