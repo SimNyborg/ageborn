@@ -2,7 +2,7 @@
  "frames": {
   "discus_thrower_attack_b_02": {
    "frame": {
-    "x": 76,
+    "x": 151,
     "y": 2,
     "w": 69,
     "h": 92
@@ -26,8 +26,8 @@
   },
   "discus_thrower_attack_b_02_team": {
    "frame": {
-    "x": 284,
-    "y": 177,
+    "x": 245,
+    "y": 274,
     "w": 53,
     "h": 68
    },
@@ -74,8 +74,8 @@
   },
   "discus_thrower_attack_b_03_team": {
    "frame": {
-    "x": 464,
-    "y": 146,
+    "x": 127,
+    "y": 274,
     "w": 55,
     "h": 70
    },
@@ -98,8 +98,8 @@
   },
   "discus_thrower_attack_b_04": {
    "frame": {
-    "x": 2,
-    "y": 100,
+    "x": 76,
+    "y": 2,
     "w": 71,
     "h": 92
    },
@@ -122,8 +122,8 @@
   },
   "discus_thrower_attack_b_04_team": {
    "frame": {
-    "x": 531,
-    "y": 77,
+    "x": 483,
+    "y": 189,
     "w": 55,
     "h": 72
    },
@@ -146,8 +146,8 @@
   },
   "discus_thrower_attack_b_05": {
    "frame": {
-    "x": 2,
-    "y": 196,
+    "x": 345,
+    "y": 2,
     "w": 68,
     "h": 86
    },
@@ -170,8 +170,8 @@
   },
   "discus_thrower_attack_b_05_team": {
    "frame": {
-    "x": 523,
-    "y": 153,
+    "x": 186,
+    "y": 274,
     "w": 55,
     "h": 68
    },
@@ -194,8 +194,8 @@
   },
   "discus_thrower_attack_b_06": {
    "frame": {
-    "x": 217,
-    "y": 169,
+    "x": 459,
+    "y": 100,
     "w": 63,
     "h": 81
    },
@@ -218,8 +218,8 @@
   },
   "discus_thrower_attack_b_06_team": {
    "frame": {
-    "x": 344,
-    "y": 355,
+    "x": 238,
+    "y": 349,
     "w": 58,
     "h": 63
    },
@@ -242,8 +242,8 @@
   },
   "discus_thrower_attack_b_07": {
    "frame": {
-    "x": 149,
-    "y": 2,
+    "x": 140,
+    "y": 189,
     "w": 74,
     "h": 77
    },
@@ -266,8 +266,8 @@
   },
   "discus_thrower_attack_b_07_team": {
    "frame": {
-    "x": 406,
-    "y": 311,
+    "x": 523,
+    "y": 349,
     "w": 60,
     "h": 59
    },
@@ -290,8 +290,8 @@
   },
   "discus_thrower_attack_up45_06": {
    "frame": {
-    "x": 214,
-    "y": 266,
+    "x": 224,
+    "y": 2,
     "w": 57,
     "h": 90
    },
@@ -314,8 +314,8 @@
   },
   "discus_thrower_attack_up45_06_team": {
    "frame": {
-    "x": 596,
-    "y": 2,
+    "x": 192,
+    "y": 349,
     "w": 42,
     "h": 64
    },
@@ -338,8 +338,8 @@
   },
   "discus_thrower_attack_up45_07": {
    "frame": {
-    "x": 343,
-    "y": 2,
+    "x": 354,
+    "y": 189,
     "w": 62,
     "h": 76
    },
@@ -362,10 +362,10 @@
   },
   "discus_thrower_attack_up45_07_team": {
    "frame": {
-    "x": 582,
-    "y": 153,
+    "x": 132,
+    "y": 349,
     "w": 56,
-    "h": 61
+    "h": 64
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 114,
     "y": 111,
     "w": 56,
-    "h": 61
+    "h": 64
    },
    "sourceSize": {
     "w": 257,
@@ -386,8 +386,8 @@
   },
   "discus_thrower_attack_up45_08": {
    "frame": {
-    "x": 218,
-    "y": 83,
+    "x": 526,
+    "y": 100,
     "w": 62,
     "h": 81
    },
@@ -410,8 +410,8 @@
   },
   "discus_thrower_attack_up45_08_team": {
    "frame": {
-    "x": 580,
-    "y": 352,
+    "x": 467,
+    "y": 349,
     "w": 52,
     "h": 61
    },
@@ -434,9 +434,9 @@
   },
   "discus_thrower_attack_up45_09": {
    "frame": {
-    "x": 344,
-    "y": 266,
-    "w": 52,
+    "x": 2,
+    "y": 100,
+    "w": 55,
     "h": 85
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 120,
     "y": 100,
-    "w": 52,
+    "w": 55,
     "h": 85
    },
    "sourceSize": {
@@ -458,18 +458,18 @@
   },
   "discus_thrower_attack_up45_09_team": {
    "frame": {
-    "x": 582,
-    "y": 218,
+    "x": 412,
+    "y": 274,
     "w": 52,
-    "h": 65
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 116,
-    "y": 106,
+    "y": 105,
     "w": 52,
-    "h": 65
+    "h": 66
    },
    "sourceSize": {
     "w": 257,
@@ -482,17 +482,17 @@
   },
   "discus_thrower_attack_up70_06": {
    "frame": {
-    "x": 284,
+    "x": 285,
     "y": 2,
-    "w": 55,
+    "w": 56,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 96,
-    "w": 55,
+    "w": 56,
     "h": 90
    },
    "sourceSize": {
@@ -506,8 +506,8 @@
   },
   "discus_thrower_attack_up70_06_team": {
    "frame": {
-    "x": 590,
-    "y": 77,
+    "x": 585,
+    "y": 274,
     "w": 43,
     "h": 65
    },
@@ -530,8 +530,8 @@
   },
   "discus_thrower_attack_up70_07": {
    "frame": {
-    "x": 275,
-    "y": 339,
+    "x": 285,
+    "y": 189,
     "w": 65,
     "h": 76
    },
@@ -554,10 +554,10 @@
   },
   "discus_thrower_attack_up70_07_team": {
    "frame": {
-    "x": 400,
-    "y": 245,
+    "x": 523,
+    "y": 274,
     "w": 58,
-    "h": 62
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
@@ -565,7 +565,7 @@
     "x": 112,
     "y": 110,
     "w": 58,
-    "h": 62
+    "h": 65
    },
    "sourceSize": {
     "w": 257,
@@ -578,8 +578,8 @@
   },
   "discus_thrower_attack_up70_08": {
    "frame": {
-    "x": 151,
-    "y": 83,
+    "x": 252,
+    "y": 100,
     "w": 63,
     "h": 82
    },
@@ -602,8 +602,8 @@
   },
   "discus_thrower_attack_up70_08_team": {
    "frame": {
-    "x": 470,
-    "y": 352,
+    "x": 300,
+    "y": 349,
     "w": 51,
     "h": 63
    },
@@ -626,9 +626,9 @@
   },
   "discus_thrower_attack_up70_09": {
    "frame": {
-    "x": 341,
-    "y": 177,
-    "w": 53,
+    "x": 61,
+    "y": 100,
+    "w": 55,
     "h": 85
    },
    "rotated": false,
@@ -636,7 +636,7 @@
    "spriteSourceSize": {
     "x": 118,
     "y": 100,
-    "w": 53,
+    "w": 55,
     "h": 85
    },
    "sourceSize": {
@@ -650,9 +650,9 @@
   },
   "discus_thrower_attack_up70_09_team": {
    "frame": {
-    "x": 227,
-    "y": 2,
-    "w": 52,
+    "x": 302,
+    "y": 274,
+    "w": 51,
     "h": 67
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 115,
     "y": 104,
-    "w": 52,
+    "w": 51,
     "h": 67
    },
    "sourceSize": {
@@ -674,8 +674,8 @@
   },
   "discus_thrower_attack_b_up45_05": {
    "frame": {
-    "x": 2,
-    "y": 286,
+    "x": 417,
+    "y": 2,
     "w": 68,
     "h": 86
    },
@@ -698,8 +698,8 @@
   },
   "discus_thrower_attack_b_up45_05_team": {
    "frame": {
-    "x": 535,
-    "y": 2,
+    "x": 2,
+    "y": 274,
     "w": 57,
     "h": 71
    },
@@ -722,8 +722,8 @@
   },
   "discus_thrower_attack_b_up45_06": {
    "frame": {
-    "x": 77,
-    "y": 98,
+    "x": 178,
+    "y": 100,
     "w": 70,
     "h": 82
    },
@@ -746,18 +746,18 @@
   },
   "discus_thrower_attack_b_up45_06_team": {
    "frame": {
-    "x": 472,
-    "y": 2,
-    "w": 59,
-    "h": 69
+    "x": 63,
+    "y": 274,
+    "w": 60,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 105,
     "y": 104,
-    "w": 59,
-    "h": 69
+    "w": 60,
+    "h": 70
    },
    "sourceSize": {
     "w": 257,
@@ -770,8 +770,8 @@
   },
   "discus_thrower_attack_b_up45_07": {
    "frame": {
-    "x": 145,
-    "y": 184,
+    "x": 68,
+    "y": 189,
     "w": 68,
     "h": 78
    },
@@ -794,8 +794,8 @@
   },
   "discus_thrower_attack_b_up45_07_team": {
    "frame": {
-    "x": 147,
-    "y": 352,
+    "x": 70,
+    "y": 349,
     "w": 58,
     "h": 64
    },
@@ -818,8 +818,8 @@
   },
   "discus_thrower_attack_b_up45_08": {
    "frame": {
-    "x": 275,
-    "y": 254,
+    "x": 2,
+    "y": 189,
     "w": 62,
     "h": 81
    },
@@ -842,8 +842,8 @@
   },
   "discus_thrower_attack_b_up45_08_team": {
    "frame": {
-    "x": 575,
-    "y": 287,
+    "x": 410,
+    "y": 349,
     "w": 53,
     "h": 61
    },
@@ -866,9 +866,9 @@
   },
   "discus_thrower_attack_b_up45_09": {
    "frame": {
-    "x": 408,
-    "y": 82,
-    "w": 51,
+    "x": 120,
+    "y": 100,
+    "w": 54,
     "h": 85
    },
    "rotated": false,
@@ -876,7 +876,7 @@
    "spriteSourceSize": {
     "x": 121,
     "y": 100,
-    "w": 51,
+    "w": 54,
     "h": 85
    },
    "sourceSize": {
@@ -890,18 +890,18 @@
   },
   "discus_thrower_attack_b_up45_09_team": {
    "frame": {
-    "x": 519,
-    "y": 225,
-    "w": 52,
-    "h": 65
+    "x": 468,
+    "y": 274,
+    "w": 51,
+    "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
-    "y": 106,
-    "w": 52,
-    "h": 65
+    "y": 105,
+    "w": 51,
+    "h": 66
    },
    "sourceSize": {
     "w": 257,
@@ -914,8 +914,8 @@
   },
   "discus_thrower_attack_b_up70_05": {
    "frame": {
-    "x": 74,
-    "y": 196,
+    "x": 489,
+    "y": 2,
     "w": 67,
     "h": 86
    },
@@ -938,8 +938,8 @@
   },
   "discus_thrower_attack_b_up70_05_team": {
    "frame": {
-    "x": 409,
-    "y": 2,
+    "x": 420,
+    "y": 189,
     "w": 59,
     "h": 72
    },
@@ -962,8 +962,8 @@
   },
   "discus_thrower_attack_b_up70_06": {
    "frame": {
-    "x": 74,
-    "y": 286,
+    "x": 386,
+    "y": 100,
     "w": 69,
     "h": 81
    },
@@ -986,10 +986,10 @@
   },
   "discus_thrower_attack_b_up70_06_team": {
    "frame": {
-    "x": 398,
-    "y": 171,
+    "x": 542,
+    "y": 189,
     "w": 62,
-    "h": 70
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
@@ -997,7 +997,7 @@
     "x": 102,
     "y": 103,
     "w": 62,
-    "h": 70
+    "h": 71
    },
    "sourceSize": {
     "w": 257,
@@ -1010,8 +1010,8 @@
   },
   "discus_thrower_attack_b_up70_07": {
    "frame": {
-    "x": 284,
-    "y": 96,
+    "x": 218,
+    "y": 189,
     "w": 63,
     "h": 77
    },
@@ -1034,8 +1034,8 @@
   },
   "discus_thrower_attack_b_up70_07_team": {
    "frame": {
-    "x": 463,
-    "y": 78,
+    "x": 2,
+    "y": 349,
     "w": 64,
     "h": 64
    },
@@ -1058,8 +1058,8 @@
   },
   "discus_thrower_attack_b_up70_08": {
    "frame": {
-    "x": 147,
-    "y": 266,
+    "x": 319,
+    "y": 100,
     "w": 63,
     "h": 82
    },
@@ -1082,8 +1082,8 @@
   },
   "discus_thrower_attack_b_up70_08_team": {
    "frame": {
-    "x": 525,
-    "y": 352,
+    "x": 355,
+    "y": 349,
     "w": 51,
     "h": 63
    },
@@ -1106,9 +1106,9 @@
   },
   "discus_thrower_attack_b_up70_09": {
    "frame": {
-    "x": 351,
-    "y": 82,
-    "w": 53,
+    "x": 560,
+    "y": 2,
+    "w": 56,
     "h": 85
    },
    "rotated": false,
@@ -1116,7 +1116,7 @@
    "spriteSourceSize": {
     "x": 118,
     "y": 100,
-    "w": 53,
+    "w": 56,
     "h": 85
    },
    "sourceSize": {
@@ -1130,8 +1130,8 @@
   },
   "discus_thrower_attack_b_up70_09_team": {
    "frame": {
-    "x": 464,
-    "y": 220,
+    "x": 357,
+    "y": 274,
     "w": 51,
     "h": 67
    },
@@ -1302,14 +1302,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 640,
-   "h": 420
+   "h": 416
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.discus_thrower",
    "name": "Discus Thrower",
    "heightLu": 68,
-   "widthLu": 40.7,
+   "widthLu": 41.9,
    "pxPerLu": 1.23,
    "feetPx": [
     137.0,

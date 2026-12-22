@@ -2,7 +2,7 @@
  "frames": {
   "aulos_piper_attack_b_02": {
    "frame": {
-    "x": 2,
+    "x": 262,
     "y": 189,
     "w": 117,
     "h": 161
@@ -26,8 +26,8 @@
   },
   "aulos_piper_attack_b_02_team": {
    "frame": {
-    "x": 383,
-    "y": 354,
+    "x": 284,
+    "y": 447,
     "w": 90,
     "h": 89
    },
@@ -50,9 +50,9 @@
   },
   "aulos_piper_attack_b_03": {
    "frame": {
-    "x": 261,
-    "y": 189,
-    "w": 138,
+    "x": 2,
+    "y": 346,
+    "w": 139,
     "h": 138
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 223,
     "y": 232,
-    "w": 138,
+    "w": 139,
     "h": 138
    },
    "sourceSize": {
@@ -74,8 +74,8 @@
   },
   "aulos_piper_attack_b_03_team": {
    "frame": {
-    "x": 190,
-    "y": 354,
+    "x": 99,
+    "y": 488,
     "w": 94,
     "h": 89
    },
@@ -100,7 +100,7 @@
    "frame": {
     "x": 123,
     "y": 189,
-    "w": 134,
+    "w": 135,
     "h": 140
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 224,
     "y": 230,
-    "w": 134,
+    "w": 135,
     "h": 140
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "aulos_piper_attack_b_04_team": {
    "frame": {
-    "x": 93,
-    "y": 354,
+    "x": 2,
+    "y": 488,
     "w": 93,
     "h": 90
    },
@@ -146,8 +146,8 @@
   },
   "aulos_piper_attack_b_05": {
    "frame": {
-    "x": 139,
-    "y": 2,
+    "x": 2,
+    "y": 170,
     "w": 117,
     "h": 172
    },
@@ -170,8 +170,8 @@
   },
   "aulos_piper_attack_b_05_team": {
    "frame": {
-    "x": 2,
-    "y": 354,
+    "x": 145,
+    "y": 333,
     "w": 87,
     "h": 95
    },
@@ -194,7 +194,7 @@
   },
   "aulos_piper_attack_b_06": {
    "frame": {
-    "x": 2,
+    "x": 186,
     "y": 2,
     "w": 133,
     "h": 183
@@ -218,8 +218,8 @@
   },
   "aulos_piper_attack_b_06_team": {
    "frame": {
-    "x": 403,
-    "y": 189,
+    "x": 197,
+    "y": 432,
     "w": 83,
     "h": 99
    },
@@ -242,7 +242,7 @@
   },
   "aulos_piper_attack_b_07": {
    "frame": {
-    "x": 260,
+    "x": 2,
     "y": 2,
     "w": 180,
     "h": 164
@@ -266,7 +266,7 @@
   },
   "aulos_piper_attack_b_07_team": {
    "frame": {
-    "x": 288,
+    "x": 284,
     "y": 354,
     "w": 91,
     "h": 89
@@ -325,8 +325,8 @@
   "image": "aulos_piper.x.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 452
+   "w": 384,
+   "h": 580
   },
   "scale": "3",
   "ageborn": {

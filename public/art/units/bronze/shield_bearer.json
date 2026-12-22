@@ -26,17 +26,17 @@
   },
   "shield_bearer_idle_00_team": {
    "frame": {
-    "x": 910,
+    "x": 914,
     "y": 186,
-    "w": 45,
+    "w": 46,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 82,
-    "w": 45,
+    "w": 46,
     "h": 86
    },
    "sourceSize": {
@@ -74,17 +74,17 @@
   },
   "shield_bearer_idle_01_team": {
    "frame": {
-    "x": 862,
-    "y": 189,
-    "w": 44,
+    "x": 845,
+    "y": 284,
+    "w": 45,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 111,
     "y": 80,
-    "w": 44,
+    "w": 45,
     "h": 88
    },
    "sourceSize": {
@@ -124,15 +124,15 @@
    "frame": {
     "x": 673,
     "y": 99,
-    "w": 43,
+    "w": 44,
     "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
+    "x": 112,
     "y": 74,
-    "w": 43,
+    "w": 44,
     "h": 93
    },
    "sourceSize": {
@@ -172,15 +172,15 @@
    "frame": {
     "x": 603,
     "y": 210,
-    "w": 43,
+    "w": 44,
     "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
+    "x": 112,
     "y": 73,
-    "w": 43,
+    "w": 44,
     "h": 97
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "shield_bearer_idle_04_team": {
    "frame": {
-    "x": 907,
-    "y": 94,
-    "w": 44,
+    "x": 865,
+    "y": 189,
+    "w": 45,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 111,
     "y": 77,
-    "w": 44,
+    "w": 45,
     "h": 88
    },
    "sourceSize": {
@@ -266,17 +266,17 @@
   },
   "shield_bearer_idle_05_team": {
    "frame": {
-    "x": 955,
+    "x": 958,
     "y": 94,
-    "w": 45,
+    "w": 46,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 80,
-    "w": 45,
+    "w": 46,
     "h": 86
    },
    "sourceSize": {
@@ -314,17 +314,17 @@
   },
   "shield_bearer_walk_00_team": {
    "frame": {
-    "x": 1040,
+    "x": 1044,
     "y": 2,
-    "w": 49,
+    "w": 51,
     "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 112,
     "y": 82,
-    "w": 49,
+    "w": 51,
     "h": 84
    },
    "sourceSize": {
@@ -338,7 +338,7 @@
   },
   "shield_bearer_walk_01": {
    "frame": {
-    "x": 650,
+    "x": 651,
     "y": 202,
     "w": 61,
     "h": 93
@@ -362,17 +362,17 @@
   },
   "shield_bearer_walk_01_team": {
    "frame": {
-    "x": 1012,
+    "x": 1017,
     "y": 180,
-    "w": 52,
+    "w": 53,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 88,
-    "w": 52,
+    "w": 53,
     "h": 82
    },
    "sourceSize": {
@@ -410,17 +410,17 @@
   },
   "shield_bearer_walk_02_team": {
    "frame": {
-    "x": 1206,
-    "y": 2,
-    "w": 53,
+    "x": 1117,
+    "y": 261,
+    "w": 54,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 82,
-    "w": 53,
+    "w": 54,
     "h": 80
    },
    "sourceSize": {
@@ -458,17 +458,17 @@
   },
   "shield_bearer_walk_03_team": {
    "frame": {
-    "x": 1055,
+    "x": 1060,
     "y": 90,
-    "w": 52,
+    "w": 53,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 74,
-    "w": 52,
+    "w": 53,
     "h": 82
    },
    "sourceSize": {
@@ -506,17 +506,17 @@
   },
   "shield_bearer_walk_04_team": {
    "frame": {
-    "x": 1068,
-    "y": 176,
-    "w": 50,
+    "x": 1117,
+    "y": 88,
+    "w": 52,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 112,
     "y": 82,
-    "w": 50,
+    "w": 52,
     "h": 81
    },
    "sourceSize": {
@@ -530,7 +530,7 @@
   },
   "shield_bearer_walk_05": {
    "frame": {
-    "x": 779,
+    "x": 781,
     "y": 289,
     "w": 60,
     "h": 89
@@ -554,17 +554,17 @@
   },
   "shield_bearer_walk_05_team": {
    "frame": {
-    "x": 1122,
-    "y": 172,
-    "w": 48,
+    "x": 1133,
+    "y": 173,
+    "w": 50,
     "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 112,
     "y": 88,
-    "w": 48,
+    "w": 50,
     "h": 78
    },
    "sourceSize": {
@@ -602,17 +602,17 @@
   },
   "shield_bearer_walk_06_team": {
    "frame": {
-    "x": 1174,
+    "x": 1173,
     "y": 86,
-    "w": 48,
+    "w": 49,
     "h": 78
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 82,
-    "w": 48,
+    "w": 49,
     "h": 78
    },
    "sourceSize": {
@@ -650,17 +650,17 @@
   },
   "shield_bearer_walk_07_team": {
    "frame": {
-    "x": 1000,
+    "x": 1002,
     "y": 273,
-    "w": 48,
+    "w": 49,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 74,
-    "w": 48,
+    "w": 49,
     "h": 83
    },
    "sourceSize": {
@@ -698,17 +698,17 @@
   },
   "shield_bearer_attack_00_team": {
    "frame": {
-    "x": 813,
+    "x": 815,
     "y": 191,
-    "w": 45,
+    "w": 46,
     "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 79,
-    "w": 45,
+    "w": 46,
     "h": 89
    },
    "sourceSize": {
@@ -722,7 +722,7 @@
   },
   "shield_bearer_attack_01": {
    "frame": {
-    "x": 650,
+    "x": 651,
     "y": 299,
     "w": 73,
     "h": 91
@@ -746,17 +746,17 @@
   },
   "shield_bearer_attack_01_team": {
    "frame": {
-    "x": 1093,
+    "x": 1099,
     "y": 2,
-    "w": 51,
+    "w": 53,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 109,
     "y": 90,
-    "w": 51,
+    "w": 53,
     "h": 82
    },
    "sourceSize": {
@@ -794,17 +794,17 @@
   },
   "shield_bearer_attack_02_team": {
    "frame": {
-    "x": 1113,
-    "y": 261,
-    "w": 53,
+    "x": 1220,
+    "y": 2,
+    "w": 55,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 117,
+    "x": 115,
     "y": 87,
-    "w": 53,
+    "w": 55,
     "h": 80
    },
    "sourceSize": {
@@ -842,7 +842,7 @@
   },
   "shield_bearer_attack_03_team": {
    "frame": {
-    "x": 715,
+    "x": 716,
     "y": 196,
     "w": 46,
     "h": 92
@@ -890,8 +890,8 @@
   },
   "shield_bearer_attack_04_team": {
    "frame": {
-    "x": 843,
-    "y": 284,
+    "x": 909,
+    "y": 94,
     "w": 45,
     "h": 88
    },
@@ -938,17 +938,17 @@
   },
   "shield_bearer_attack_05_team": {
    "frame": {
-    "x": 727,
+    "x": 728,
     "y": 292,
-    "w": 48,
+    "w": 49,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
+    "x": 118,
     "y": 76,
-    "w": 48,
+    "w": 49,
     "h": 91
    },
    "sourceSize": {
@@ -962,7 +962,7 @@
   },
   "shield_bearer_attack_06": {
    "frame": {
-    "x": 892,
+    "x": 894,
     "y": 281,
     "w": 104,
     "h": 87
@@ -986,17 +986,17 @@
   },
   "shield_bearer_attack_06_team": {
    "frame": {
-    "x": 1111,
-    "y": 88,
-    "w": 59,
+    "x": 1156,
+    "y": 2,
+    "w": 60,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
+    "x": 120,
     "y": 95,
-    "w": 59,
+    "w": 60,
     "h": 80
    },
    "sourceSize": {
@@ -1010,7 +1010,7 @@
   },
   "shield_bearer_attack_07": {
    "frame": {
-    "x": 897,
+    "x": 900,
     "y": 2,
     "w": 85,
     "h": 88
@@ -1034,17 +1034,17 @@
   },
   "shield_bearer_attack_07_team": {
    "frame": {
-    "x": 1052,
+    "x": 1055,
     "y": 266,
-    "w": 57,
+    "w": 58,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 123,
+    "x": 122,
     "y": 94,
-    "w": 57,
+    "w": 58,
     "h": 81
    },
    "sourceSize": {
@@ -1082,17 +1082,17 @@
   },
   "shield_bearer_attack_08_team": {
    "frame": {
-    "x": 986,
+    "x": 989,
     "y": 2,
-    "w": 50,
+    "w": 51,
     "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
+    "x": 117,
     "y": 85,
-    "w": 50,
+    "w": 51,
     "h": 85
    },
    "sourceSize": {
@@ -1132,15 +1132,15 @@
    "frame": {
     "x": 801,
     "y": 2,
-    "w": 44,
+    "w": 46,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 113,
     "y": 77,
-    "w": 44,
+    "w": 46,
     "h": 90
    },
    "sourceSize": {
@@ -1178,17 +1178,17 @@
   },
   "shield_bearer_attack_10_team": {
    "frame": {
-    "x": 859,
+    "x": 860,
     "y": 96,
-    "w": 44,
+    "w": 45,
     "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
+    "x": 112,
     "y": 78,
-    "w": 44,
+    "w": 45,
     "h": 89
    },
    "sourceSize": {
@@ -1202,7 +1202,7 @@
   },
   "shield_bearer_hit_00": {
    "frame": {
-    "x": 720,
+    "x": 721,
     "y": 99,
     "w": 66,
     "h": 91
@@ -1322,7 +1322,7 @@
   },
   "shield_bearer_hit_02_team": {
    "frame": {
-    "x": 959,
+    "x": 964,
     "y": 184,
     "w": 49,
     "h": 85
@@ -1370,17 +1370,17 @@
   },
   "shield_bearer_hit_03_team": {
    "frame": {
-    "x": 765,
+    "x": 766,
     "y": 194,
-    "w": 44,
+    "w": 45,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 111,
     "y": 75,
-    "w": 44,
+    "w": 45,
     "h": 91
    },
    "sourceSize": {
@@ -1418,17 +1418,17 @@
   },
   "shield_bearer_hit_04_team": {
    "frame": {
-    "x": 849,
+    "x": 851,
     "y": 2,
-    "w": 44,
+    "w": 45,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 111,
     "y": 77,
-    "w": 44,
+    "w": 45,
     "h": 90
    },
    "sourceSize": {
@@ -1442,7 +1442,7 @@
   },
   "shield_bearer_die_00": {
    "frame": {
-    "x": 790,
+    "x": 791,
     "y": 97,
     "w": 65,
     "h": 90
@@ -1469,7 +1469,7 @@
     "x": 410,
     "y": 321,
     "w": 55,
-    "h": 68
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
@@ -1477,7 +1477,7 @@
     "x": 104,
     "y": 87,
     "w": 55,
-    "h": 68
+    "h": 69
    },
    "sourceSize": {
     "w": 257,
@@ -1514,17 +1514,17 @@
   },
   "shield_bearer_die_01_team": {
    "frame": {
-    "x": 1004,
+    "x": 1008,
     "y": 91,
-    "w": 47,
+    "w": 48,
     "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 74,
-    "w": 47,
+    "w": 48,
     "h": 85
    },
    "sourceSize": {
@@ -1562,18 +1562,18 @@
   },
   "shield_bearer_die_02_team": {
    "frame": {
-    "x": 1148,
-    "y": 2,
-    "w": 54,
-    "h": 80
+    "x": 1074,
+    "y": 176,
+    "w": 55,
+    "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 95,
     "y": 76,
-    "w": 54,
-    "h": 80
+    "w": 55,
+    "h": 81
    },
    "sourceSize": {
     "w": 257,
@@ -1610,18 +1610,18 @@
   },
   "shield_bearer_die_03_team": {
    "frame": {
-    "x": 1226,
-    "y": 86,
-    "w": 52,
-    "h": 50
+    "x": 350,
+    "y": 325,
+    "w": 53,
+    "h": 51
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 98,
-    "y": 125,
-    "w": 52,
-    "h": 50
+    "x": 97,
+    "y": 124,
+    "w": 53,
+    "h": 51
    },
    "sourceSize": {
     "w": 257,
@@ -1658,17 +1658,17 @@
   },
   "shield_bearer_die_04_team": {
    "frame": {
-    "x": 1113,
-    "y": 345,
-    "w": 57,
+    "x": 159,
+    "y": 344,
+    "w": 58,
     "h": 45
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 95,
-    "y": 140,
-    "w": 57,
+    "x": 94,
+    "y": 139,
+    "w": 58,
     "h": 45
    },
    "sourceSize": {
@@ -1706,18 +1706,18 @@
   },
   "shield_bearer_die_05_team": {
    "frame": {
-    "x": 286,
-    "y": 328,
-    "w": 58,
-    "h": 48
+    "x": 1175,
+    "y": 324,
+    "w": 60,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 91,
-    "y": 140,
-    "w": 58,
-    "h": 48
+    "x": 89,
+    "y": 139,
+    "w": 60,
+    "h": 49
    },
    "sourceSize": {
     "w": 257,
@@ -1754,18 +1754,18 @@
   },
   "shield_bearer_die_06_team": {
    "frame": {
-    "x": 350,
-    "y": 325,
-    "w": 54,
-    "h": 49
+    "x": 286,
+    "y": 328,
+    "w": 55,
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
-    "y": 142,
-    "w": 54,
-    "h": 49
+    "x": 91,
+    "y": 141,
+    "w": 55,
+    "h": 50
    },
    "sourceSize": {
     "w": 257,
@@ -1778,18 +1778,18 @@
   },
   "shield_bearer_die_07": {
    "frame": {
-    "x": 1174,
-    "y": 168,
+    "x": 1175,
+    "y": 255,
     "w": 102,
-    "h": 64
+    "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 72,
-    "y": 132,
+    "y": 131,
     "w": 102,
-    "h": 64
+    "h": 65
    },
    "sourceSize": {
     "w": 257,
@@ -1804,16 +1804,16 @@
    "frame": {
     "x": 223,
     "y": 335,
-    "w": 53,
-    "h": 48
+    "w": 54,
+    "h": 49
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 93,
-    "y": 143,
-    "w": 53,
-    "h": 48
+    "x": 92,
+    "y": 142,
+    "w": 54,
+    "h": 49
    },
    "sourceSize": {
     "w": 257,

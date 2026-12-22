@@ -124,7 +124,7 @@
    "frame": {
     "x": 912,
     "y": 721,
-    "w": 109,
+    "w": 108,
     "h": 140
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 149,
     "y": 179,
-    "w": 109,
+    "w": 108,
     "h": 140
    },
    "sourceSize": {
@@ -460,7 +460,7 @@
    "frame": {
     "x": 930,
     "y": 2,
-    "w": 91,
+    "w": 90,
     "h": 157
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 180,
     "y": 160,
-    "w": 91,
+    "w": 90,
     "h": 157
    },
    "sourceSize": {

@@ -412,7 +412,7 @@
    "frame": {
     "x": 450,
     "y": 458,
-    "w": 49,
+    "w": 48,
     "h": 75
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 97,
-    "w": 49,
+    "w": 48,
     "h": 75
    },
    "sourceSize": {
@@ -746,7 +746,7 @@
   },
   "bolas_thrower_walk_07_team": {
    "frame": {
-    "x": 503,
+    "x": 502,
     "y": 458,
     "w": 48,
     "h": 75
@@ -1466,7 +1466,7 @@
   },
   "bolas_thrower_hit_03_team": {
    "frame": {
-    "x": 555,
+    "x": 554,
     "y": 458,
     "w": 46,
     "h": 75

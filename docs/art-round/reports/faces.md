@@ -515,3 +515,92 @@ parity). Every sheet passes:
 - **Evidence**: the boards above; battle and Army-screen captures retaken after the last install
   (`frames_ec/faces_med_*_after/`, `cards_ec/cards_medieval_*_after/`, pairs in `evidence/`).
 
+## 5. The roll-out, age by age (from 2026-12-22)
+
+The orchestrator's order after REVIEW job 7's item 5 (the roll-out goes ahead with the S2-1 data fix, 9d4f4de):
+Stone, Bronze (the Legion last), Gunpowder, Industrial, Modern, then the helmeted Future and Cosmic. Per age: its deck
+board at card scale from look-dev previews before it renders (REVIEW S2-2), sent to the orchestrator; then one
+Blender batch (`S/faces/tools/<age>_batch.sh` through `pilot_slot.sh`: build check, render, look checks, install,
+portraits); then the checks (look checks per sheet, the clip contract against main-ipy06f, timing, manifest, the
+sheet-pixel table, typecheck, lint and the integrity and visuals tests) and before/after captures (three seeds,
+phone and desktop, `S/faces/faces-<age>.json`; the Army screen); one commit per age, only when the whole age is
+installed and green, so a merge of `faces` never takes half an age. The before captures come from an export of
+main-ipy06f 2ae287d (`S/faces/beforeD`, port 8213); the Legion is a signatures drop-1 card the live game does not
+spawn yet, so no battle scenario holds it.
+
+### 5.1 Stone
+
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_stone_plan.png` from look-dev
+previews, `deck_stone_before.png` from the shipped sheets). One batch (`S/faces/tools/stone_batch.sh`, 2026-12-22
+14:25-15:18 on 4 cores) rendered, checked and installed the 15 human cards and the four skins (Pumpkin Head,
+Snowball Pebbler, Aurora Elk, Frost Matriarch). Stone keeps its own bodies, complexions, hair and beards and takes no
+build; the faces (sculpts, noses, eyes and lids, brows, mouths) are the kit's.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| bonker | 0.9963 | 3.18 | 18.7 | 0.12 | 1.004 | - | ok |
+| bonker@pumpkin_head | 0.9816 | 4.05 | 20.6 | 0.12 | 0.946 | ok (IoU min 0.918) | ok |
+| pebbler | 0.9932 | 1.66 | 20.5 | 0.0 | 1.001 | - | ok |
+| pebbler@snowball_pebbler | 0.9944 | 1.58 | 18.4 | 0.0 | 1.005 | ok (IoU min 0.938) | ok |
+| spear_hunter | 1.0 | 2.12 | 18.5 | 0.08 | 1.005 | - | ok |
+| drum_shaman | 1.0 | 0.24 | 19.9 | 0.05 | 1.002 | - | ok |
+| hide_shield | 1.001 | 1.18 | 24.0 | 0.05 | 1.005 | - | ok |
+| torch_runner | 1.0 | 2.46 | 18.8 | 0.45 | 1.003 | - | ok |
+| bolas_thrower | 1.0033 | 1.06 | 18.5 | 0.08 | 1.005 | - | ok |
+| atlatl_thrower | 1.0125 | 1.0 | 22.6 | 0.06 | 1.006 | - | ok |
+| boulder_hurler | 0.9924 | 0.62 | 20.8 | 0.1 | 1.004 | - | ok |
+| herbalist | 1.0 | 1.24 | 18.8 | 0.0 | 1.001 | - | ok |
+| pelt_rager | 1.0008 | 1.54 | 18.2 | 0.1 | 1.003 | - | ok |
+| beast_caller | 1.0 | 1.8 | 18.8 | 0.0 | 1.003 | - | ok |
+| rockfall_shaman | 1.0015 | 3.86 | 24.9 | 0.05 | 1.007 | - | ok |
+| elk_chieftain | 1.0018 | 0.42 | 18.1 | 0.33 | 1.002 | - | ok |
+| elk_chieftain@aurora_elk | 0.9943 | 0.41 | 18.2 | 0.33 | 0.99 | ok (IoU min 0.963) | ok |
+| mammoth_matriarch | 1.0 | 0.62 | 19.7 | 0.26 | 1.0 | - | ok |
+| mammoth_matriarch@frost_matriarch | 1.0 | 0.53 | 19.7 | 0.26 | 1.0 | ok (IoU min 1.0) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/stone_parity.txt`): every sheet and skin OK (clips, frames,
+  timing, impact and hold steps, aim data, anchors, feet, scale, fx); damage spots the same, torso box drift 0.00 lu,
+  head point drift max 3.2 lu (deaths and swings; the pin holds it at rest).
+- `check_timing.mjs 2ae287d`: timing unchanged (168 units, 812 sheets, 820 aimed clips); `gen_unit_manifest.mjs
+  --check`: up to date; `unitSheetPixels.gen.ts` regenerated. Typecheck 0, lint 0, tests/integrity and
+  src/visuals/test: 65 files, 4026 passed, 1 skipped.
+- Evidence: `S/faces/boards/deck_stone_after.png`, `stone_board.png`, `stone_zoom.png`, `stone_portraits_*.png`;
+  battles (`faces-stone.json`, seeds 51-53) and the Army screen before and after in `frames_ec/faces_sto_*` and
+  `cards_ec/cards_stone_*`, paired in `evidence/`.
+
+### 5.2 Bronze
+
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_bronze_plan.png` from look-dev
+previews, `deck_bronze_before.png` from the shipped sheets; the S2-1 swaps: the Javelineer fair and the War Chariot
+warm, the Scorpion tan and the Discus Thrower rosy). One batch (`S/faces/tools/bronze_batch.sh`, 2026-12-22
+15:23-16:16) rendered, checked and installed the 15 human cards and the Marble Hoplite and Sun Chariot skins, the
+Legion last (a signatures drop-1 card: its pose clips are in the clip contract below).
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| hoplite | 1.0093 | 8.86 | 31.1 | 0.12 | 1.007 | - | ok |
+| hoplite@marble_hoplite | 1.0093 | 0.18 | 31.1 | 0.12 | 1.008 | ok (IoU min 0.999) | ok |
+| javelineer | 0.9876 | 8.93 | 22.0 | 0.05 | 0.996 | - | ok |
+| phalangite | 1.0 | 6.47 | 19.8 | 0.12 | 1.007 | - | ok |
+| standard_bearer | 1.0 | 3.45 | 20.1 | 0.25 | 1.002 | - | ok |
+| shield_bearer | 1.017 | 4.23 | 20.2 | 0.05 | 1.007 | - | ok |
+| thracian_raider | 1.0112 | 0.72 | 19.9 | 0.0 | 1.008 | - | ok |
+| rhodian_slingers | 1.0064 | 3.15 | 20.1 | 0.05 | 0.994 | - | ok |
+| discus_thrower | 0.9922 | 3.35 | 22.0 | 0.05 | 1.027 | - | ok |
+| cretan_archer | 0.9954 | 4.52 | 24.3 | 0.0 | 0.99 | - | ok |
+| belly_bowman | 0.9929 | 5.22 | 23.3 | 0.0 | 1.001 | - | ok |
+| aulos_piper | 0.9869 | 4.09 | 18.2 | 0.15 | 1.002 | - | ok |
+| amazon_rider | 1.0 | 5.45 | 18.8 | 0.4 | 0.999 | - | ok |
+| war_chariot | 1.0 | 4.47 | 20.0 | 0.11 | 1.001 | - | ok |
+| war_chariot@sun_chariot | 1.0147 | 5.7 | 19.5 | 0.11 | 1.015 | ok (IoU min 0.984) | ok |
+| scorpion | 1.0 | 3.15 | 21.4 | 0.05 | 1.0 | - | ok |
+| legion | 1.0081 | 2.64 | 19.4 | 0.05 | 1.01 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/bronze_parity.txt`): every sheet and skin OK but for the death
+  puff and KO stars of two builds, as in the pilot: the stocky Discus Thrower's 2-3% bigger, the lean Cretan Archer's
+  2-3% smaller (their `fx` scale follows the body's width). Damage spots the same; torso box drift up to 1.2 lu (the
+  builds' girth), head point drift max 2.6 lu.
+- `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; `unitSheetPixels.gen.ts`
+  regenerated; typecheck, lint, tests/integrity and src/visuals/test as in the commit message.
+- Evidence: `S/faces/boards/deck_bronze_after.png`; battles (`faces-bronze.json`, seeds 61-63) and the Army screen
+  before and after in `frames_ec/faces_bro_*` and `cards_ec/cards_bronze_*`, paired in `evidence/`.

@@ -460,7 +460,7 @@
    "frame": {
     "x": 589,
     "y": 2,
-    "w": 46,
+    "w": 45,
     "h": 79
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 80,
-    "w": 46,
+    "w": 45,
     "h": 79
    },
    "sourceSize": {

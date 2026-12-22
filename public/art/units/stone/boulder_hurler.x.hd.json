@@ -101,15 +101,15 @@
     "x": 215,
     "y": 177,
     "w": 100,
-    "h": 145
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 175,
-    "y": 237,
+    "y": 236,
     "w": 100,
-    "h": 145
+    "h": 146
    },
    "sourceSize": {
     "w": 478,

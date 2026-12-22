@@ -2,8 +2,8 @@
  "frames": {
   "javelineer_idle_00": {
    "frame": {
-    "x": 853,
-    "y": 394,
+    "x": 1343,
+    "y": 2,
     "w": 117,
     "h": 189
    },
@@ -26,18 +26,18 @@
   },
   "javelineer_idle_00_team": {
    "frame": {
-    "x": 2014,
-    "y": 149,
-    "w": 104,
-    "h": 140
+    "x": 2992,
+    "y": 2,
+    "w": 103,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 211,
-    "w": 104,
-    "h": 140
+    "y": 212,
+    "w": 103,
+    "h": 139
    },
    "sourceSize": {
     "w": 496,
@@ -50,8 +50,8 @@
   },
   "javelineer_idle_01": {
    "frame": {
-    "x": 822,
-    "y": 198,
+    "x": 1224,
+    "y": 2,
     "w": 115,
     "h": 192
    },
@@ -74,18 +74,18 @@
   },
   "javelineer_idle_01_team": {
    "frame": {
-    "x": 1907,
-    "y": 2,
-    "w": 106,
-    "h": 143
+    "x": 2875,
+    "y": 147,
+    "w": 103,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 208,
-    "y": 208,
-    "w": 106,
-    "h": 143
+    "y": 209,
+    "w": 103,
+    "h": 141
    },
    "sourceSize": {
     "w": 496,
@@ -98,8 +98,8 @@
   },
   "javelineer_idle_02": {
    "frame": {
-    "x": 234,
-    "y": 2,
+    "x": 464,
+    "y": 217,
     "w": 111,
     "h": 199
    },
@@ -122,18 +122,18 @@
   },
   "javelineer_idle_02_team": {
    "frame": {
-    "x": 1799,
-    "y": 159,
+    "x": 2557,
+    "y": 305,
     "w": 102,
-    "h": 146
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 210,
-    "y": 202,
+    "y": 203,
     "w": 102,
-    "h": 146
+    "h": 145
    },
    "sourceSize": {
     "w": 496,
@@ -146,8 +146,8 @@
   },
   "javelineer_idle_03": {
    "frame": {
-    "x": 349,
-    "y": 2,
+    "x": 579,
+    "y": 203,
     "w": 114,
     "h": 195
    },
@@ -170,8 +170,8 @@
   },
   "javelineer_idle_03_team": {
    "frame": {
-    "x": 1801,
-    "y": 2,
+    "x": 2454,
+    "y": 155,
     "w": 102,
     "h": 146
    },
@@ -194,9 +194,9 @@
   },
   "javelineer_idle_04": {
    "frame": {
-    "x": 342,
-    "y": 205,
-    "w": 112,
+    "x": 471,
+    "y": 2,
+    "w": 113,
     "h": 197
    },
    "rotated": false,
@@ -204,7 +204,7 @@
    "spriteSourceSize": {
     "x": 210,
     "y": 172,
-    "w": 112,
+    "w": 113,
     "h": 197
    },
    "sourceSize": {
@@ -218,18 +218,18 @@
   },
   "javelineer_idle_04_team": {
    "frame": {
-    "x": 1735,
-    "y": 462,
-    "w": 104,
-    "h": 145
+    "x": 2553,
+    "y": 2,
+    "w": 102,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 208,
-    "y": 203,
-    "w": 104,
-    "h": 145
+    "y": 202,
+    "w": 102,
+    "h": 146
    },
    "sourceSize": {
     "w": 496,
@@ -242,7 +242,7 @@
   },
   "javelineer_idle_05": {
    "frame": {
-    "x": 467,
+    "x": 705,
     "y": 2,
     "w": 113,
     "h": 194
@@ -266,18 +266,18 @@
   },
   "javelineer_idle_05_team": {
    "frame": {
-    "x": 1706,
-    "y": 312,
-    "w": 103,
-    "h": 146
+    "x": 2659,
+    "y": 2,
+    "w": 101,
+    "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 206,
-    "w": 103,
-    "h": 146
+    "y": 207,
+    "w": 101,
+    "h": 143
    },
    "sourceSize": {
     "w": 496,
@@ -290,8 +290,8 @@
   },
   "javelineer_walk_00": {
    "frame": {
-    "x": 902,
-    "y": 587,
+    "x": 1779,
+    "y": 190,
     "w": 169,
     "h": 184
    },
@@ -314,18 +314,18 @@
   },
   "javelineer_walk_00_team": {
    "frame": {
-    "x": 2028,
-    "y": 293,
-    "w": 107,
-    "h": 138
+    "x": 2982,
+    "y": 146,
+    "w": 105,
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 219,
     "y": 214,
-    "w": 107,
-    "h": 138
+    "w": 105,
+    "h": 139
    },
    "sourceSize": {
     "w": 496,
@@ -338,8 +338,8 @@
   },
   "javelineer_walk_01": {
    "frame": {
-    "x": 1203,
-    "y": 194,
+    "x": 2264,
+    "y": 2,
     "w": 155,
     "h": 178
    },
@@ -362,18 +362,18 @@
   },
   "javelineer_walk_01_team": {
    "frame": {
-    "x": 2168,
-    "y": 424,
-    "w": 102,
-    "h": 128
+    "x": 464,
+    "y": 420,
+    "w": 101,
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 221,
-    "y": 224,
-    "w": 102,
-    "h": 128
+    "y": 223,
+    "w": 101,
+    "h": 127
    },
    "sourceSize": {
     "w": 496,
@@ -386,8 +386,8 @@
   },
   "javelineer_walk_02": {
    "frame": {
-    "x": 866,
-    "y": 2,
+    "x": 1316,
+    "y": 198,
     "w": 162,
     "h": 191
    },
@@ -410,17 +410,17 @@
   },
   "javelineer_walk_02_team": {
    "frame": {
-    "x": 2017,
+    "x": 2887,
     "y": 2,
-    "w": 102,
+    "w": 101,
     "h": 140
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 224,
-    "y": 210,
-    "w": 102,
+    "y": 209,
+    "w": 101,
     "h": 140
    },
    "sourceSize": {
@@ -434,7 +434,7 @@
   },
   "javelineer_walk_03": {
    "frame": {
-    "x": 458,
+    "x": 697,
     "y": 201,
     "w": 180,
     "h": 194
@@ -458,9 +458,9 @@
   },
   "javelineer_walk_03_team": {
    "frame": {
-    "x": 1624,
-    "y": 488,
-    "w": 107,
+    "x": 579,
+    "y": 402,
+    "w": 106,
     "h": 148
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 219,
     "y": 198,
-    "w": 107,
+    "w": 106,
     "h": 148
    },
    "sourceSize": {
@@ -482,8 +482,8 @@
   },
   "javelineer_walk_04": {
    "frame": {
-    "x": 1117,
-    "y": 381,
+    "x": 2096,
+    "y": 188,
     "w": 189,
     "h": 181
    },
@@ -506,18 +506,18 @@
   },
   "javelineer_walk_04_team": {
    "frame": {
-    "x": 1624,
-    "y": 640,
-    "w": 107,
-    "h": 142
+    "x": 2766,
+    "y": 147,
+    "w": 105,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 219,
     "y": 214,
-    "w": 107,
-    "h": 142
+    "w": 105,
+    "h": 141
    },
    "sourceSize": {
     "w": 496,
@@ -530,8 +530,8 @@
   },
   "javelineer_walk_05": {
    "frame": {
-    "x": 1359,
-    "y": 2,
+    "x": 1779,
+    "y": 378,
     "w": 181,
     "h": 171
    },
@@ -554,18 +554,18 @@
   },
   "javelineer_walk_05_team": {
    "frame": {
-    "x": 2227,
-    "y": 144,
-    "w": 103,
-    "h": 131
+    "x": 3465,
+    "y": 133,
+    "w": 101,
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 222,
     "y": 224,
-    "w": 103,
-    "h": 131
+    "w": 101,
+    "h": 127
    },
    "sourceSize": {
     "w": 496,
@@ -578,8 +578,8 @@
   },
   "javelineer_walk_06": {
    "frame": {
-    "x": 723,
-    "y": 595,
+    "x": 1711,
+    "y": 2,
     "w": 175,
     "h": 184
    },
@@ -602,18 +602,18 @@
   },
   "javelineer_walk_06_team": {
    "frame": {
-    "x": 2122,
-    "y": 146,
-    "w": 101,
-    "h": 138
+    "x": 3099,
+    "y": 2,
+    "w": 98,
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 226,
     "y": 211,
-    "w": 101,
-    "h": 138
+    "w": 98,
+    "h": 136
    },
    "sourceSize": {
     "w": 496,
@@ -626,8 +626,8 @@
   },
   "javelineer_walk_07": {
    "frame": {
-    "x": 642,
-    "y": 199,
+    "x": 997,
+    "y": 198,
     "w": 176,
     "h": 192
    },
@@ -650,9 +650,9 @@
   },
   "javelineer_walk_07_team": {
    "frame": {
-    "x": 1813,
-    "y": 309,
-    "w": 107,
+    "x": 2560,
+    "y": 152,
+    "w": 100,
     "h": 144
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 220,
     "y": 196,
-    "w": 107,
+    "w": 100,
     "h": 144
    },
    "sourceSize": {
@@ -674,8 +674,8 @@
   },
   "javelineer_attack_00": {
    "frame": {
-    "x": 941,
-    "y": 197,
+    "x": 1464,
+    "y": 2,
     "w": 114,
     "h": 189
    },
@@ -698,10 +698,10 @@
   },
   "javelineer_attack_00_team": {
    "frame": {
-    "x": 1845,
-    "y": 604,
+    "x": 2987,
+    "y": 289,
     "w": 100,
-    "h": 140
+    "h": 139
    },
    "rotated": false,
    "trimmed": true,
@@ -709,7 +709,7 @@
     "x": 211,
     "y": 210,
     "w": 100,
-    "h": 140
+    "h": 139
    },
    "sourceSize": {
     "w": 496,
@@ -722,7 +722,7 @@
   },
   "javelineer_attack_01": {
    "frame": {
-    "x": 584,
+    "x": 822,
     "y": 2,
     "w": 139,
     "h": 193
@@ -746,10 +746,10 @@
   },
   "javelineer_attack_01_team": {
    "frame": {
-    "x": 1517,
-    "y": 504,
+    "x": 697,
+    "y": 399,
     "w": 103,
-    "h": 151
+    "h": 150
    },
    "rotated": false,
    "trimmed": true,
@@ -757,7 +757,7 @@
     "x": 195,
     "y": 187,
     "w": 103,
-    "h": 151
+    "h": 150
    },
    "sourceSize": {
     "w": 496,
@@ -770,8 +770,8 @@
   },
   "javelineer_attack_02": {
    "frame": {
-    "x": 1362,
-    "y": 177,
+    "x": 2289,
+    "y": 184,
     "w": 161,
     "h": 161
    },
@@ -794,18 +794,18 @@
   },
   "javelineer_attack_02_team": {
    "frame": {
-    "x": 2139,
-    "y": 288,
+    "x": 3196,
+    "y": 142,
     "w": 133,
-    "h": 132
+    "h": 130
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 168,
-    "y": 218,
+    "y": 220,
     "w": 133,
-    "h": 132
+    "h": 130
    },
    "sourceSize": {
     "w": 496,
@@ -818,8 +818,8 @@
   },
   "javelineer_attack_03": {
    "frame": {
-    "x": 974,
-    "y": 390,
+    "x": 1890,
+    "y": 2,
     "w": 139,
     "h": 184
    },
@@ -842,8 +842,8 @@
   },
   "javelineer_attack_03_team": {
    "frame": {
-    "x": 1674,
-    "y": 2,
+    "x": 1173,
+    "y": 394,
     "w": 123,
     "h": 153
    },
@@ -866,8 +866,8 @@
   },
   "javelineer_attack_04": {
    "frame": {
-    "x": 1059,
-    "y": 194,
+    "x": 1952,
+    "y": 190,
     "w": 140,
     "h": 183
    },
@@ -890,8 +890,8 @@
   },
   "javelineer_attack_04_team": {
    "frame": {
-    "x": 1544,
-    "y": 2,
+    "x": 1043,
+    "y": 394,
     "w": 126,
     "h": 153
    },
@@ -914,8 +914,8 @@
   },
   "javelineer_attack_05": {
    "frame": {
-    "x": 1032,
-    "y": 2,
+    "x": 1482,
+    "y": 195,
     "w": 181,
     "h": 188
    },
@@ -938,8 +938,8 @@
   },
   "javelineer_attack_05_team": {
    "frame": {
-    "x": 1843,
-    "y": 457,
+    "x": 2663,
+    "y": 300,
     "w": 101,
     "h": 143
    },
@@ -962,8 +962,8 @@
   },
   "javelineer_attack_06": {
    "frame": {
-    "x": 1075,
-    "y": 578,
+    "x": 2033,
+    "y": 2,
     "w": 227,
     "h": 182
    },
@@ -986,10 +986,10 @@
   },
   "javelineer_attack_06_team": {
    "frame": {
-    "x": 2057,
-    "y": 435,
+    "x": 3091,
+    "y": 287,
     "w": 107,
-    "h": 135
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
@@ -997,7 +997,7 @@
     "x": 227,
     "y": 214,
     "w": 107,
-    "h": 135
+    "h": 134
    },
    "sourceSize": {
     "w": 496,
@@ -1010,9 +1010,9 @@
   },
   "javelineer_attack_07": {
    "frame": {
-    "x": 1310,
-    "y": 376,
-    "w": 145,
+    "x": 1606,
+    "y": 387,
+    "w": 144,
     "h": 162
    },
    "rotated": false,
@@ -1020,7 +1020,7 @@
    "spriteSourceSize": {
     "x": 225,
     "y": 208,
-    "w": 145,
+    "w": 144,
     "h": 162
    },
    "sourceSize": {
@@ -1034,8 +1034,8 @@
   },
   "javelineer_attack_07_team": {
    "frame": {
-    "x": 2334,
-    "y": 136,
+    "x": 3091,
+    "y": 425,
     "w": 119,
     "h": 122
    },
@@ -1058,8 +1058,8 @@
   },
   "javelineer_attack_08": {
    "frame": {
-    "x": 1217,
-    "y": 2,
+    "x": 2096,
+    "y": 373,
     "w": 138,
     "h": 177
    },
@@ -1082,8 +1082,8 @@
   },
   "javelineer_attack_08_team": {
    "frame": {
-    "x": 2072,
-    "y": 574,
+    "x": 3201,
+    "y": 2,
     "w": 118,
     "h": 129
    },
@@ -1106,9 +1106,9 @@
   },
   "javelineer_attack_09": {
    "frame": {
-    "x": 478,
-    "y": 596,
-    "w": 109,
+    "x": 1667,
+    "y": 193,
+    "w": 108,
     "h": 185
    },
    "rotated": false,
@@ -1116,7 +1116,7 @@
    "spriteSourceSize": {
     "x": 231,
     "y": 185,
-    "w": 109,
+    "w": 108,
     "h": 185
    },
    "sourceSize": {
@@ -1130,8 +1130,8 @@
   },
   "javelineer_attack_09_team": {
    "frame": {
-    "x": 2123,
-    "y": 2,
+    "x": 3091,
+    "y": 145,
     "w": 101,
     "h": 138
    },
@@ -1154,8 +1154,8 @@
   },
   "javelineer_attack_10": {
    "frame": {
-    "x": 2,
-    "y": 550,
+    "x": 234,
+    "y": 2,
     "w": 107,
     "h": 227
    },
@@ -1178,9 +1178,9 @@
   },
   "javelineer_attack_10_team": {
    "frame": {
-    "x": 1924,
-    "y": 300,
-    "w": 100,
+    "x": 2664,
+    "y": 149,
+    "w": 98,
     "h": 143
    },
    "rotated": false,
@@ -1188,7 +1188,7 @@
    "spriteSourceSize": {
     "x": 223,
     "y": 207,
-    "w": 100,
+    "w": 98,
     "h": 143
    },
    "sourceSize": {
@@ -1202,8 +1202,8 @@
   },
   "javelineer_attack_11": {
    "frame": {
-    "x": 478,
-    "y": 399,
+    "x": 881,
+    "y": 199,
     "w": 112,
     "h": 193
    },
@@ -1226,18 +1226,18 @@
   },
   "javelineer_attack_11_team": {
    "frame": {
-    "x": 1735,
-    "y": 611,
-    "w": 106,
-    "h": 143
+    "x": 2768,
+    "y": 292,
+    "w": 105,
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 207,
-    "y": 207,
-    "w": 106,
-    "h": 143
+    "y": 208,
+    "w": 105,
+    "h": 141
    },
    "sourceSize": {
     "w": 496,
@@ -1250,8 +1250,8 @@
   },
   "javelineer_hit_00": {
    "frame": {
-    "x": 727,
-    "y": 2,
+    "x": 1177,
+    "y": 198,
     "w": 135,
     "h": 192
    },
@@ -1274,18 +1274,18 @@
   },
   "javelineer_hit_00_team": {
    "frame": {
-    "x": 1949,
-    "y": 590,
+    "x": 2764,
+    "y": 2,
     "w": 119,
-    "h": 136
+    "h": 141
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 183,
-    "y": 215,
+    "y": 209,
     "w": 119,
-    "h": 136
+    "h": 141
    },
    "sourceSize": {
     "w": 496,
@@ -1298,8 +1298,8 @@
   },
   "javelineer_hit_01": {
    "frame": {
-    "x": 113,
-    "y": 550,
+    "x": 342,
+    "y": 233,
     "w": 118,
     "h": 224
    },
@@ -1322,18 +1322,18 @@
   },
   "javelineer_hit_01_team": {
    "frame": {
-    "x": 361,
-    "y": 605,
+    "x": 1964,
+    "y": 377,
     "w": 108,
-    "h": 155
+    "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 185,
-    "y": 191,
+    "y": 186,
     "w": 108,
-    "h": 155
+    "h": 160
    },
    "sourceSize": {
     "w": 496,
@@ -1346,8 +1346,8 @@
   },
   "javelineer_hit_02": {
    "frame": {
-    "x": 235,
-    "y": 520,
+    "x": 345,
+    "y": 2,
     "w": 122,
     "h": 211
    },
@@ -1370,18 +1370,18 @@
   },
   "javelineer_hit_02_team": {
    "frame": {
-    "x": 1689,
-    "y": 159,
+    "x": 1300,
+    "y": 394,
     "w": 106,
-    "h": 149
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 193,
-    "y": 200,
+    "y": 195,
     "w": 106,
-    "h": 149
+    "h": 153
    },
    "sourceSize": {
     "w": 496,
@@ -1394,8 +1394,8 @@
   },
   "javelineer_hit_03": {
    "frame": {
-    "x": 594,
-    "y": 595,
+    "x": 1582,
+    "y": 2,
     "w": 125,
     "h": 187
    },
@@ -1418,9 +1418,9 @@
   },
   "javelineer_hit_03_team": {
    "frame": {
-    "x": 1948,
-    "y": 447,
-    "w": 105,
+    "x": 2877,
+    "y": 292,
+    "w": 106,
     "h": 139
    },
    "rotated": false,
@@ -1428,7 +1428,7 @@
    "spriteSourceSize": {
     "x": 212,
     "y": 211,
-    "w": 105,
+    "w": 106,
     "h": 139
    },
    "sourceSize": {
@@ -1442,8 +1442,8 @@
   },
   "javelineer_hit_04": {
    "frame": {
-    "x": 361,
-    "y": 406,
+    "x": 588,
+    "y": 2,
     "w": 113,
     "h": 195
    },
@@ -1466,18 +1466,18 @@
   },
   "javelineer_hit_04_team": {
    "frame": {
-    "x": 1905,
-    "y": 152,
-    "w": 105,
-    "h": 144
+    "x": 2449,
+    "y": 349,
+    "w": 104,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 205,
     "y": 205,
-    "w": 105,
-    "h": 144
+    "w": 104,
+    "h": 146
    },
    "sourceSize": {
     "w": 496,
@@ -1490,8 +1490,8 @@
   },
   "javelineer_die_00": {
    "frame": {
-    "x": 1527,
-    "y": 177,
+    "x": 881,
+    "y": 396,
     "w": 158,
     "h": 154
    },
@@ -1514,18 +1514,18 @@
   },
   "javelineer_die_00_team": {
    "frame": {
-    "x": 2228,
-    "y": 2,
+    "x": 3333,
+    "y": 133,
     "w": 128,
-    "h": 130
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 179,
-    "y": 206,
+    "y": 208,
     "w": 128,
-    "h": 130
+    "h": 127
    },
    "sourceSize": {
     "w": 496,
@@ -1538,8 +1538,8 @@
   },
   "javelineer_die_01": {
    "frame": {
-    "x": 1306,
-    "y": 566,
+    "x": 2238,
+    "y": 373,
     "w": 207,
     "h": 162
    },
@@ -1562,9 +1562,9 @@
   },
   "javelineer_die_01_team": {
    "frame": {
-    "x": 2327,
-    "y": 533,
-    "w": 154,
+    "x": 3378,
+    "y": 399,
+    "w": 157,
     "h": 91
    },
    "rotated": false,
@@ -1572,7 +1572,7 @@
    "spriteSourceSize": {
     "x": 161,
     "y": 217,
-    "w": 154,
+    "w": 157,
     "h": 91
    },
    "sourceSize": {
@@ -1610,18 +1610,18 @@
   },
   "javelineer_die_02_team": {
    "frame": {
-    "x": 1459,
-    "y": 342,
-    "w": 121,
-    "h": 158
+    "x": 1482,
+    "y": 387,
+    "w": 120,
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 203,
     "y": 184,
-    "w": 121,
-    "h": 158
+    "w": 120,
+    "h": 163
    },
    "sourceSize": {
     "w": 496,
@@ -1658,9 +1658,9 @@
   },
   "javelineer_die_03_team": {
    "frame": {
-    "x": 1584,
-    "y": 335,
-    "w": 118,
+    "x": 2423,
+    "y": 2,
+    "w": 126,
     "h": 149
    },
    "rotated": false,
@@ -1668,7 +1668,7 @@
    "spriteSourceSize": {
     "x": 189,
     "y": 165,
-    "w": 118,
+    "w": 126,
     "h": 149
    },
    "sourceSize": {
@@ -1706,8 +1706,8 @@
   },
   "javelineer_die_04_team": {
    "frame": {
-    "x": 2360,
-    "y": 2,
+    "x": 2768,
+    "y": 437,
     "w": 132,
     "h": 113
    },
@@ -1730,8 +1730,8 @@
   },
   "javelineer_die_05": {
    "frame": {
-    "x": 594,
-    "y": 399,
+    "x": 965,
+    "y": 2,
     "w": 255,
     "h": 192
    },
@@ -1754,18 +1754,18 @@
   },
   "javelineer_die_05_team": {
    "frame": {
-    "x": 2323,
-    "y": 660,
-    "w": 158,
-    "h": 92
+    "x": 3214,
+    "y": 399,
+    "w": 160,
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 138,
-    "y": 278,
-    "w": 158,
-    "h": 92
+    "x": 135,
+    "y": 277,
+    "w": 160,
+    "h": 93
    },
    "sourceSize": {
     "w": 496,
@@ -1778,8 +1778,8 @@
   },
   "javelineer_die_06": {
    "frame": {
-    "x": 2276,
-    "y": 279,
+    "x": 3323,
+    "y": 2,
     "w": 258,
     "h": 127
    },
@@ -1802,18 +1802,18 @@
   },
   "javelineer_die_06_team": {
    "frame": {
-    "x": 2194,
-    "y": 556,
-    "w": 129,
-    "h": 100
+    "x": 2904,
+    "y": 435,
+    "w": 131,
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 154,
-    "y": 277,
-    "w": 129,
-    "h": 100
+    "x": 152,
+    "y": 276,
+    "w": 131,
+    "h": 101
    },
    "sourceSize": {
     "w": 496,
@@ -1826,8 +1826,8 @@
   },
   "javelineer_die_07": {
    "frame": {
-    "x": 2276,
-    "y": 410,
+    "x": 3202,
+    "y": 276,
     "w": 267,
     "h": 119
    },
@@ -1850,8 +1850,8 @@
   },
   "javelineer_die_07_team": {
    "frame": {
-    "x": 2194,
-    "y": 660,
+    "x": 2557,
+    "y": 454,
     "w": 125,
     "h": 95
    },
@@ -1983,8 +1983,8 @@
   "image": "javelineer.hd.png",
   "format": "RGBA8888",
   "size": {
-   "w": 2560,
-   "h": 784
+   "w": 3584,
+   "h": 552
   },
   "scale": "3",
   "ageborn": {

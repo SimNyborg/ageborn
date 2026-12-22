@@ -4,7 +4,7 @@
    "frame": {
     "x": 126,
     "y": 2,
-    "w": 111,
+    "w": 114,
     "h": 172
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 186,
     "y": 198,
-    "w": 111,
+    "w": 114,
     "h": 172
    },
    "sourceSize": {
@@ -50,9 +50,9 @@
   },
   "atlatl_thrower_attack_b_03": {
    "frame": {
-    "x": 476,
+    "x": 244,
     "y": 2,
-    "w": 116,
+    "w": 120,
     "h": 161
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 177,
     "y": 212,
-    "w": 116,
+    "w": 120,
     "h": 161
    },
    "sourceSize": {
@@ -74,7 +74,7 @@
   },
   "atlatl_thrower_attack_b_03_team": {
    "frame": {
-    "x": 232,
+    "x": 372,
     "y": 186,
     "w": 108,
     "h": 129
@@ -98,9 +98,9 @@
   },
   "atlatl_thrower_attack_b_04": {
    "frame": {
-    "x": 596,
+    "x": 368,
     "y": 2,
-    "w": 116,
+    "w": 120,
     "h": 161
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 177,
     "y": 212,
-    "w": 116,
+    "w": 120,
     "h": 161
    },
    "sourceSize": {
@@ -122,7 +122,7 @@
   },
   "atlatl_thrower_attack_b_04_team": {
    "frame": {
-    "x": 344,
+    "x": 484,
     "y": 186,
     "w": 107,
     "h": 129
@@ -170,9 +170,9 @@
   },
   "atlatl_thrower_attack_b_05_team": {
    "frame": {
-    "x": 476,
-    "y": 167,
-    "w": 93,
+    "x": 601,
+    "y": 2,
+    "w": 92,
     "h": 141
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 212,
     "y": 218,
-    "w": 93,
+    "w": 92,
     "h": 141
    },
    "sourceSize": {
@@ -194,9 +194,9 @@
   },
   "atlatl_thrower_attack_b_06": {
    "frame": {
-    "x": 241,
-    "y": 2,
-    "w": 123,
+    "x": 244,
+    "y": 167,
+    "w": 124,
     "h": 155
    },
    "rotated": false,
@@ -204,7 +204,7 @@
    "spriteSourceSize": {
     "x": 211,
     "y": 214,
-    "w": 123,
+    "w": 124,
     "h": 155
    },
    "sourceSize": {
@@ -242,9 +242,9 @@
   },
   "atlatl_thrower_attack_b_07": {
    "frame": {
-    "x": 368,
+    "x": 492,
     "y": 2,
-    "w": 104,
+    "w": 105,
     "h": 180
    },
    "rotated": false,
@@ -252,7 +252,7 @@
    "spriteSourceSize": {
     "x": 216,
     "y": 194,
-    "w": 104,
+    "w": 105,
     "h": 180
    },
    "sourceSize": {
@@ -266,9 +266,9 @@
   },
   "atlatl_thrower_attack_b_07_team": {
    "frame": {
-    "x": 573,
-    "y": 167,
-    "w": 97,
+    "x": 595,
+    "y": 186,
+    "w": 96,
     "h": 135
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 218,
     "y": 223,
-    "w": 97,
+    "w": 96,
     "h": 135
    },
    "sourceSize": {
@@ -324,7 +324,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 768,
-   "h": 320
+   "h": 324
   },
   "scale": "3",
   "ageborn": {
