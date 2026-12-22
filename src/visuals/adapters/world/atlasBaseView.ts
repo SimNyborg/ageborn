@@ -193,6 +193,10 @@ const ENERGY_COLORS: Record<AgeId, number> = {
 };
 /** At most this many rubble chunks live at once (hits, crumbles and the collapse share it). */
 const MAX_CHUNKS = 40;
+/** When a live base asks for its collapse kit if no hit has asked first (game ms; well after the opening load). */
+const KIT_ASK_MS = 4000;
+/** A kit piece thrown as a crumble chip is about this long (lu, before its size and random grow): the size of the old rocks. */
+const KIT_CHIP_LU = 9.5;
 const EVOLVE_FLASH_MAX = 0.55;
 /** The reference length of the evolve beat; a morph of `ms` scales every beat time by ms / 1800. */
 const MORPH_REF_MS = CLIP_TIMING.baseMorphMs;
@@ -403,6 +407,8 @@ export class AtlasBaseView implements BaseView {
   /** Extra light on the windows (the build-up and the flourish), 0..1.5. */
   private lightBoost = 0;
   private collapseT = -1;
+  /** The collapse kit was asked for (the first hit or crumble asks, so the debris can be the base's own pieces). */
+  private kitAsked = false;
   private collapsing: CollapseView | null = null;
   /** The light multiplier of the collapse build-up (failing power flickers, fires flare). */
   private collapseLight = 1;
@@ -728,11 +734,21 @@ export class AtlasBaseView implements BaseView {
 
   setCrumble(stage: 0 | 1 | 2 | 3): void {
     if (this.collapsing) return;
+    // the collapse kit of this age streams in once the base is damaged: its pieces are the crumble's debris too
+    if (stage >= 1) this.loadKit();
     if (stage > this.crumble) this.debris(4 + stage * 2);
     this.crumble = stage;
-    // the collapse kit of this age streams in once the base is badly damaged
-    if (stage >= 2) this.loadKit();
     this.show();
+  }
+
+  /**
+   * Asks for the collapse kit once: on the first hit, or a few seconds into the battle (about 10-15 KB, long after the
+   * opening load), so it is there before the first crumble and the chips are the base's own pieces.
+   */
+  private askKit(): void {
+    if (this.kitAsked) return;
+    this.kitAsked = true;
+    this.loadKit();
   }
 
   private loadKit(): WorldSheet | null {
@@ -914,6 +930,7 @@ export class AtlasBaseView implements BaseView {
     this.shakeAmp = this.shakeMs > 0 ? Math.max(this.shakeAmp, 1) : 1;
     this.shakeMs = Math.max(this.shakeMs, 240);
     this.flashMs = 90;
+    this.askKit();
     this.debris(2);
   }
 
@@ -990,6 +1007,7 @@ export class AtlasBaseView implements BaseView {
     this.stepHdFade(dtMs);
     this.live = true;
     this.clockMs += dtMs;
+    if (!this.kitAsked && this.clockMs >= KIT_ASK_MS) this.askKit();
     const reduce = this.motion.reduce;
     let sx = 1;
     let sy = 1;
@@ -1924,23 +1942,63 @@ export class AtlasBaseView implements BaseView {
     return frameIndex(d, this.clockMs + this.propPhase, true);
   }
 
-  /** Knocks `n` rounded chunks off the base in its own palette (`size` scales them). */
+  /**
+   * Knocks `n` chunks off the base (`size` scales them): pieces of its own collapse kit (the 3D debris rendered in the
+   * model's materials, a skin's own) once the kit has loaded, else rounded chunks in its palette.
+   */
   private debris(n: number, size = 1): void {
     this.debrisOf(this.age, n, size);
+  }
+
+  /** The collapse kit of `age` if it has loaded (no request). */
+  private kitOf(age: AgeId): WorldSheet | null {
+    const src = this.o.collapseKitFor?.(age);
+    return src ? (this.o.world.get(src) ?? null) : null;
+  }
+
+  /** One kit piece as a chunk sprite: its team layer (when it has one) under it, about `lu` long, lit as the base. */
+  private kitChunk(kit: WorldSheet, frame: number, lu: number): Container | null {
+    const tex = kit.animations['piece']?.[frame];
+    const r = texRect(tex);
+    if (!tex || !r) return null;
+    const c = new Container({ label: 'kit-piece' });
+    const team = kit.animations['piece_team']?.[frame];
+    if (team && texRect(team)) {
+      const ts = new Sprite(Texture.EMPTY);
+      setFrame(ts, team);
+      ts.tint = this.o.teamColor;
+      c.addChild(ts);
+    }
+    const sp = new Sprite(Texture.EMPTY);
+    setFrame(sp, tex);
+    c.addChild(sp);
+    const k = lu / (Math.max(r.w, r.h) * kit.luPerUnit);
+    // a mirrored base is lit from the other side: its chips are too
+    c.scale.set(k * kit.luPerUnit * this.facing, k * kit.luPerUnit);
+    return c;
   }
 
   private debrisOf(age: AgeId, n: number, size: number): void {
     const w = this.sheet.meta.widthLu ?? 150;
     const h = this.sheet.meta.heightLu;
     const colors = this.rubbleOf(age);
+    const kit = this.kitOf(age);
+    const kitN = kit?.animations['piece']?.length ?? 0;
     for (let i = 0; i < n; i++) {
       if (this.chunks.length >= MAX_CHUNKS) {
         const old = this.chunks.shift();
         old?.s.destroy();
       }
-      const s = partSprite(this.o.decor, i % 2 ? 'fx.p.rock' : 'fx.p.rock2', FX_ZONES);
-      s.tint = colors[i % colors.length] ?? 0x9a9288;
-      s.scale.set(size * (0.9 + this.rng.next() * 1.1));
+      const grow = 0.9 + this.rng.next() * 1.1;
+      const own = kit && kitN > 0 ? this.kitChunk(kit, Math.floor(this.rng.next() * kitN), KIT_CHIP_LU * size * grow) : null;
+      let s: Container;
+      if (own) s = own;
+      else {
+        const rock = partSprite(this.o.decor, i % 2 ? 'fx.p.rock' : 'fx.p.rock2', FX_ZONES);
+        rock.tint = colors[i % colors.length] ?? 0x9a9288;
+        rock.scale.set(size * grow);
+        s = rock;
+      }
       s.rotation = this.rng.next() * Math.PI * 2;
       s.position.set(-(0.1 + this.rng.next() * 0.8) * w * this.facing, -h * (0.2 + this.rng.next() * 0.6));
       this.chunkLayer.addChild(s);
