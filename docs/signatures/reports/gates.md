@@ -5,6 +5,16 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~13:35 UTC: every smoke batch ran on ec1f521 with the 2e10a86 matrix (the gate table below), through
+  `heavy.sh` since 11:49 (the orchestrator's rule: deterministic batches leave the quiet lock to timings), plus G7's
+  live baselines. New since 782a291: riders counted with their carrier (e1e548d), G6's unexercised rows judged by
+  their scores, G9's bench in rotating rounds, `exploits --variant` for diagnoses (c3a86f0, e8f27e0), G7's live
+  baselines in the gate table (99e1220). The big finding: the cover ball and the Legion screen win 77-82% (G5).
+- 2026-12-21 ~11:20 UTC: merged `main-ipy06f` ec1f521 (CONTENT's regenerated matrix 2e10a86, the lazy
+  `@/content/drops`, SIM M4 and the G9 fixes 310a7fa and 390f225) and built the lead's readings of 2026-12-21
+  (782a291, section below). Smoke batches on the 2e10a86 matrix through `quiet.sh`: G1 Stone and Bronze done; G1
+  Medieval, the G9 bench, G6 per age, G5, G7 and the raid report queued (the machine's quiet lock is busy). CONTENT is
+  regenerating the matrix once more (summons counted, the shove kept in reach): the matrix rows are re-run on it.
 - 2026-12-21 ~10:20 UTC (after the machine's pause): the non-matrix batches on SIM M1-M3 are done and in the gate
   table: duels, the raid report and Heavy share, G9 (isolated bench), G6 per age (re-run after the crash fix). G1,
   G5 and G7's mirror and exploit rows wait for `main-ipy06f` with CONTENT's regenerated matrix and the lazy
@@ -154,29 +164,47 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
 
 ## Gate table
 
-The latest numbers, drop 1, content `bf98ade1`, on **SIM M1-M3** (`main-ipy06f` 98481c4), measured 2026-12-15. The
-static gates G2-G4 still read the **pre-M1 matrix** in this tree (`counters.sig1.json`, input hash `sig1-2a90d572`):
-CONTENT's regenerated matrix (`sig-content` 2e10a86, same input hash, so the freshness check cannot tell them apart)
-arrives with the next `main-ipy06f`; CONTENT's own check of it finds 43 of 171 named-counter pairs failing (its
-report, questions 5-10). The full table with every row, its content hash, date and source: `reports/sig1/gates.md`
-in the worktree (`sim-cli gates --signatures 1`).
+The latest smoke numbers, drop 1, content `bf98ade1`, on **`main-ipy06f` ec1f521 with my commits through 99e1220**
+(SIM M1-M4 and the G9 fixes; CONTENT's matrix 2e10a86, before the shove-in-reach rule 1a9a78a, the summon duel and the
+renames of 9686669), measured 2026-12-21 10:48-13:29 (the batches through `heavy.sh` since 11:49, the orchestrator's
+rule). The full table with every row, its content hash, date, source and note: `reports/sig1/gates.md` in the
+worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/sig1-live/`. Re-run on the next
+`main-ipy06f` (the matrix 9686669, the shove in reach, riders counted).
 
-| Gate | Target | Latest | Verdict | Measured |
-|---|---|---|---|---|
-| G1 per-card rows | ±6 at smoke in the one-age window | 23 changed cards to measure (10 more are baseline cards: the control) | pending (after the matrix merge) | - |
-| G2 named counter | ≥ 60 in the matrix, else the scenario | 126 of 171 pairs pass on the stale matrix (CONTENT: 43 fail on the new one) | FAIL (stale) | 2026-12-15, static |
-| G3 two answers | 2 answers ≥ 55, one costing no more | 53 of 61 cards pass (stale matrix) | FAIL (stale) | 2026-12-15, static |
-| G4 distinctness | no fighting pair r ≥ 0.92 | 38 of 393 pairs (stale matrix) | FAIL (stale) | 2026-12-15, static |
-| Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS | 2026-12-15, static |
-| G5 exploit proxies | A18.17.14 ceilings | - | pending (after the matrix merge) | - |
-| Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9 pass; Hoplite vs Legion 41.5% (near the floor) | PASS | 2026-12-15 20:43, `duels` |
-| G6 formations, member rows | +2 to +8 per card (on minus off, paired seeds) | 5 of 14 pass: Spear Hunter +5.0, Hunting Wolves +5.0, Phalangite +7.5, Footman +2.5, Pikeman +3.5; fail: Hide Shield -2.0, Tuskback +1.0, Shield Bearer -5.5, War Chariot -1.0, the Legion's testudo -1.0, Kennel Master -4.3; not exercised (identical on and off in every seed): Sabertooth, Beast Caller, Destrier Knight. Smoke CIs are ±6-8 points | FAIL | 2026-12-15 21:32-21:39, `formations` |
-| G6 formations, breakers | the breaker cuts the formation's value by ≥ 5 | 6 of 25 pass. Where the formation adds less than 5 in its scenario (Medieval wall +4.7, Bronze testudo +3.4, the Phalanx and Wedge mostly +0-2.5), no breaker can cut 5 even when it takes the value to 0 (question 1 below) | FAIL | 2026-12-15, `formations` |
-| G7 unchanged rows | A18.12 and A2.14 rows | triangle duels 7 of 9: Spear Hunter vs Woolly Rhino and Phalangite vs War Elephant 86.7% (A2.14 65-85); mirror and exploit rows after the matrix merge | FAIL (2 rows) | 2026-12-15 20:43, `duels` |
-| G8 item 13 | Heavy beats Infantry ≥ 65; mono Heavy ≤ 35% | Heavy vs Infantry 9 of 9; Heavy share of winning armies 29.4% (Short), 28.0% (Standard), 28.5-31.2% before the drop; mono Heavy lane rows after the merge | PASS so far | 2026-12-15 21:03, `duels`, `sigrows` |
-| G9 performance | Full War within +15%, ≤ 850 ms | +50.9% (585 against 388 ms, 7 runs, each battle in its own worker); per unit-tick +30.6% (0.82 against 0.63 µs); budget holds (585, Legion 602 ms) | FAIL (with the lead) | 2026-12-15 21:06, `bench` |
-| G10 readability | captures and the owner's check | SIG-VIEW's | pending | - |
-| Raid report (A18.17.12) | reported | Short Wars with raids > 30% of the loser's base damage: 8.3% vs tier II, 8.3% vs III, 12.5% vs IV (72 each); War Path Normal: Stone 5.0%, Bronze 12.5% (40 each); mean raid share 3.2-8.4% | reported | 2026-12-15 21:03, `sigrows` |
+| Gate | Target | Latest | Verdict |
+|---|---|---|---|
+| G1 per-card rows | ±6 at smoke in the one-age window (the 95% CI inside) | 4 of 23 pass (Beast Caller +0.7, Aulos Piper -1.0, Kennel Master -1.0, Mangonel Cart -0.9). Outside ±6 by the point itself: Hunting Wolves +25.1, Torch Runner +18.5, Thracian Raider +15.6, Brigand +19.1, Ursa Paladin +25.1, Flailman -28.1, Belly Bowman -12.9, War Elephant -7.5. The other 11 sit inside ±6 but the smoke CI (about ±4.5) is too wide to pass them; 10 baseline cards are the control | FAIL |
+| G2 named counter | ≥ 60 in the matrix, else the scenario (raiders: the raider scenario only; breakers of Cover and the testudo: G6's cut) | 137 of 171 pass, 1 not judged (the 2e10a86 matrix with today's names; CONTENT's figure with its renames on 9686669: 134 of 169) | FAIL |
+| G3 two answers | 2 answers ≥ 55, one costing no more | 54 of 61 | FAIL |
+| G4 distinctness | no fighting pair r ≥ 0.92 | 31 of 393 pairs | FAIL |
+| Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS |
+| G5 exploit proxies | A18.17.14 ceilings | **`cover_ball` 82.0% (Short) and 77.0% (Standard), `legion_screen` 77.0% and 78.0%** against ≤ 45% (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
+| Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9; Hoplite vs Legion 41.5% | PASS |
+| G6 formations, member rows | +2 to +8 per card; a forced row in threes where on and off score the same in every seed | 6 of 14: Hide Shield +6.5, Spear Hunter +2.0, Hunting Wolves +7.2, Shield Bearer +6.3, Phalangite +5.3, Pikeman +4.5. Fail: Footman -1.5, War Chariot +0.3, the Legion's testudo +1.0, Kennel Master -2.0, Destrier Knight -0.5; forced rows: Tuskback -0.8, Beast Caller -0.5, **Sabertooth 0.0 even in threes** (it leaps, so it never stands linked: its Pack never forms). Smoke CIs ±2-9 points | FAIL |
+| G6 formations, breakers | the value to ≤ 0, or a cut ≥ 5 | 16 of 25 pass. Fail: the Rockfall Shaman leaves the Stone wall +1.0; the leaper and the shove do not cut the Phalanx (+5.2, +3.2 against a +2.2 neutral), braced troops do not cut the Wedge (+2.9 Stone, +2.8 Bronze, +2.7 Medieval), the Cave Bear's daze leaves the Pack +1.5, the Bronze Phalanx is worth 0 against a chariot, the testudo's breakers cut 3.4-3.5 of a +3.4 value (the slow, -0.1, and the siege bolts and melee, 0.0, pass) | FAIL |
+| G7 unchanged rows | A18.12, A2.14 and A2.9.12 rows on drop content | 173 pass, 3 fail, 94 reported. Fail only on drop content: `no_power` 42.0% in Short (20-40%; live 29.0%) and the two A2.14 duels Spear Hunter vs Woolly Rhino and Phalangite vs War Elephant 86.7% (65-85). Failing on the live content too (reported, not the drop's): the five turtles at 0% (35-45%), the base time to kill (62-111 s against 40-60 s, the same on live), the power share of value killed and the bait rows, `no_research` and `few_then_evolve` | FAIL (3 rows) |
+| G8 item 13 | mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65 | mono Heavy 0% (Short) and 0-5% per age (8 one-age lane rows); Heavy vs Infantry 9 of 9; Heavy share of winning armies 30.8% (Short) and 29.0% (Standard), 28.5-31.2% before | PASS |
+| G9 performance | per unit-tick within +15%, ≤ 850 ms | the lead's run on 499a680 with this bench: +7.1% per unit-tick (raw +20.8%), budget holds; my re-run on the next tree, through `quiet.sh` | pending (my re-run) |
+| G10 readability | captures and the owner's check | SIG-VIEW's | pending |
+| Raid report (A18.17.12) | reported | Short Wars with raids > 30% of the loser's base damage: 8.3% (tier II), 9.7% (III), 9.7% (IV); War Path Normal: Stone 5.0%, Bronze 15.0% | reported |
+
+## G5's held balls, diagnosed (2026-12-21, ec1f521, Short, against tier VII)
+
+| Run | Cover ball | Legion screen | Flag ball |
+|---|---|---|---|
+| drop content (G5) | 82.0% | 77.0% | 34.0% |
+| drop content, Cover off for every card (`--variant cover.off`) | 82.0% | - | - |
+| drop content, the testudo off (`--variant testudo.off`) | - | 77.0% | 34.0% |
+| drop content, the bot on a 7-troop baseline (50 matches each) | 76% | 78% | 28% |
+| live content (no drop card exists) | 41.0% | 78.0% | 43.0% |
+
+The Legion screen's win comes from its composition (Long range and Ranged held at 800 with the aura), which wins
+as much on the live content, where it has no Legion: a held long-range ball the B12 set does not cover, so a
+finding about the live game. The cover ball doubles from the live content to the drop's (41% to 82%), but not
+through Cover: the drop's other changes carry it (its shooters, the Snag slows, or the AI's drop-1 behaviour). My
+proxies field 7 troops where the A2.14 bot fields 5; with the bot on 7 the numbers barely move, so that is not it
+either. Reports: `reports/sig1/g5.coveroff.short`, `reports/sig1/g5.testudooff.short`,
+`S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
 
 ## Findings on SIM M2 and M3 (2026-12-15)
 
@@ -205,29 +233,38 @@ Questions for the lead:
 2. **G6's member rows** read the tier V bots' own play; where they rarely link members (point 4), should the row
    force the formation (the card in threes), or report "not exercised" and leave the gate to the scenario?
 
-## CONTENT's questions 5-10: what GATES can build (for the lead's decision)
+## The lead's readings of 2026-12-21, built (782a291)
 
-CONTENT's job 2 (its report, "Task 2" and questions 5-10) leaves 43 of 171 named pairs failing G2 on the new matrix.
-Where the answer is a scenario, GATES can build it; none is built yet, as each changes what G2 accepts:
+DESIGN A18.17.14 and `docs/decisions.md` (SIG-LEAD, 2026-12-21) decided CONTENT's questions 5-10 and mine:
 
-- **Q5, the shove holding a front:** a `front` set-up, the shove card in front of two of the age's Ranged Commons, the
-  threat attacking with the same shooters behind it (equal gold), so the push shows what it buys the troops behind.
-- **Q6, a slow against a raider:** stage the slow card beside the age's blocker and compare with the blocker alone:
-  pass if together they keep ≤ 25% of the raid and the slow lowers the share. Since M2 a slow alone never stops a
-  raider (97% kept), so naming a melee card is the other way.
-- **Q7 and Q8, costly breakers of Cover and the testudo:** at equal gold two Epics or four Anti-heavies lose to a
-  wall of Commons with shooters (8-55%), yet G6's breaker scenarios show them taking the wall's and the testudo's
-  bonus to 0. G2 could judge a breaker-type counter by that cut (G6's scenario) instead of an equal-gold win.
-- **Q9, summoners:** the scenarios count a summoner, not its summons, and a run ends when the summoners fall, so a
-  Kennel Master's hounds kill every archer after the run has scored it 4%. GATES can count each summon with its
-  summoner from its spawn (HP left over HP fielded) and end a run only when both are down. The matrix's duels have
-  the same gap (CONTENT's harness).
-- **Q10, 30 pairs no duel shows:** two new kinds cover 19 of them. `front` (13 pairs: a shooter that wins from behind a
-  front) uses the `artillery` set-up the other way round (both sides behind two Infantry Commons, counted: the
-  counter and the threat). `charge` (6 pairs: a slow or chaff against a charger) starts the charger at full run-up
-  against the counter holding at its flag. Siege range inside 150 lu (2) and cheaper cards against Legendaries and
-  Epics at equal gold (7) describe a weakness or a price, not a counter that a scenario can stage: those need other
-  names (A18.17.7).
+1. **Summons count with their summoner** in the scenarios (`runLane`): a summon of a counted unit joins the counted
+   units at its spawn (its HP joins the HP fielded), and a side is down only when its summoners and summons all
+   are. Kennel Master vs Yeoman Archer (artillery set-up) now reads 13.7% (4% before): 23 hounds fought, and the
+   masters and hounds fell at 38 s with the archers on 72.7% HP.
+2. **`front`** (a shooter that wins from behind a front): both sides behind two of the age's Infantry Commons at
+   equal gold, both on Charge; counted: the counter and the threat; ≥ 60. Routed for a shooter named against a
+   ground melee troop. On 2e10a86: 1 of the 13 pairs the matrix fails passes (Atlatl Thrower vs Pelt Rager 68.8%);
+   the rest read close to their duels (Pebbler vs Bonker 31%, Javelineer vs Hoplite 32%, Crossbowman vs Greatsword
+   Knight 23%). With the counter holding at its flag instead, Pebbler vs Bonker reads 76% and Javelineer vs Hoplite
+   79%: the threat walks the whole approach under fire, which is the stance, not the front (left as decided).
+3. **`charge`** (a slow or chaff against a charger): the charger starts at full run-up at p 250 and charges in, the
+   counter holds at its flag (450); ≥ 60. The chaff passes (Hunting Wolves vs Tuskback 92.6%, Squires vs Destrier
+   Knight 87.0%), the slows do not at equal gold (Bolas Thrower vs Tuskback 11.1%, Longbowman vs Destrier Knight
+   21.0%, Tragic Chorus vs War Chariot 9.1% with no charge landing at all).
+4. **G2 routing:** a raider's counters are judged by the raider scenario only (a duel has no base to raid); a breaker
+   of Cover, the Shield Wall or the testudo (arcs and lobs, Shatter, call-ins, siege bolts) that the matrix does not
+   pass passes by G6's cut on the threat's own scenario (a wall of the Cover card with shooters behind it, the card's
+   Cover switched off with the new variant `cover.off.<card>`; the Legion's shell with `testudo.off`), its equal-gold
+   share reported. On 2e10a86 the Cover is worth +13.1 (Hide Shield), +16.3 (Shield Bearer) and +13.4 (Footman)
+   against straight shooters, and every named breaker takes it to 0.0-1.8: all ten pass (equal gold 8-100%); the
+   Scorpion takes the testudo's +3.4 to 0.0 and passes. **G2: 137 of 171 pass**, 1 not judged (before CONTENT's
+   renames of the raider counters).
+5. **G6:** a breaker passes when it takes the formation's value to ≤ 0 or cuts it by ≥ 5. A row whose on and off
+   matches all end identically (the same final state hash) gets a forced row: the scripted Balanced proxy trains
+   the card in threes (a group every 4 other trains, saved for, no research while one is pending), on and off on
+   the same seeds against tier V; the forced row judges and the bots' row is reported.
+6. **G9** gates the replay time per unit-tick against +15%; the raw ratio and the battle sizes are reported; the
+   850 ms budget stays gated for the drop's and the Legion's battles.
 
 ## Evidence
 

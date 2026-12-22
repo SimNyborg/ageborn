@@ -3193,3 +3193,68 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   sizes are reported, and the 850 ms budget still holds. With the sim fixes (310a7fa, 390f225: a cheaper formation
   pass, one object shape for units and attack states, no testudo work without legionaries) the drop replay fell
   about 10% and reads about +14% per unit-tick on my preview's best times (GATES' isolated bench decides).
+
+## Queue item 55, job 3: lines tall enough for the text face (Track POLISH; 2026-12-21)
+
+- **The text face needs a line of about 1.25 where its box clips.** Signika's glyph box (ascent plus descent) is
+  1.23 em, taller than the system faces the screens were tuned on, so a `line-height: 1` box with `overflow: hidden`
+  overflows by about 2 px at 16 px and cuts descenders. CI's ui-budget check caught it on the Home header's profile
+  name at 1280 x 720 (`.wp-profile__name`, 23 tests); the name now has a line of 1.25, the type keeps its size and the
+  44 px pill (so the header) its height. The whole ui-budget spec (every page, 844 x 390, 844 x 340, 800 x 360 and
+  1280 x 720) found no other clip. New overflow-hidden labels in the text face should not use a line of 1.
+
+## Signatures drop 1 (CONTENT): job 3, summons in the drop matrices' duel and the G2 renames (2026-12-21)
+
+- **The drop matrices count summons** (the lead's Q9). `tools/counterDuel.ts` is the sim's duel step for step, except
+  that a summoner's summons (the units the sim spawns with a `summoner`) count with their side from their spawn: HP
+  left over HP fielded, and a side is down only when its cards and their summons are all dead. `tools/counters.ts`
+  uses it from drop 1 (`counterDuelFor`); the live matrix of drop 0 keeps the plain duel it was made with, so
+  `counters.json` (53203c9e) stays as it is until the switch-on regenerates it on drop 1. A summoner now carries the
+  hounds and pups it loses: the Kennel Master's wins fall (Footman 100 → 69, Greatsword Knight 92 → 70), and the
+  Beast Caller's pups count where they outlive it (Sabertooth 9 → 16). The input hash is unchanged (the harness, like
+  the sim, sits outside it until `SIM_VERSION` moves), so the drop matrix's freshness is still read from its commit.
+- **Riders are not summons here.** The fighters that jump off a fallen carrier are spawned units but no summoner's,
+  and the lead's rule names summons. Counted (`riders: true`), they would win the duels their carrier loses: Wooden
+  Horse vs Phalangite 16 → 60, vs Belly Bowman 16 → 61, Siege Belfry vs Pikeman 20 → 59, vs Warhammer Sergeant
+  25 → 58, which breaks the named counters of both. Left to the lead.
+- **Named counters must win** (the lead's Q6 and Q10). The raiders name the melee troops that stop them, as the lead
+  decided. Siege range inside 150 lu and cheaper cards that lose to a Legendary or an Epic at equal gold are renamed
+  to same-age cards that score ≥ 60, picked by the family's counter (A18.17.8) and then by cost: War Elephant: the
+  War Chariot's charge for the Scorpion; Squires: the Ursa Paladin's roar for the Mangonel; Wooden Horse: the War
+  Elephant for the Hoplite; Rhodian Slingers: the Javelineer's piercing javelins for the Hydra; Hunting Wolves: the
+  Cave Bear's roar for the Elk Chieftain (a daze breaks a Pack). No card is named against a card it contradicts
+  (the Destrier Knight beats the Squires, but its own "Weak:" line says Squires eat its charge).
+- **Two Legendaries go to tuning (G3).** No Stone card beats the Mammoth Matriarch at equal gold (best: Boulder Hurler
+  47, Spear Hunter 29): she keeps the two braced Anti-heavies, her class answer, as the tuning target, and drops the
+  Tuskback, a blocker that loses (15). Only the Belly Bowman beats the Bronze Colossus (72; Phalangite 46, nothing
+  else above 26): it names the Belly Bowman alone.
+- **The shove says "shoves the target"** in the Bonker's and Hoplite's texts and the Shove keyword's rule, as the lead
+  wrote them; the slows' "Strong:" lines say they slow raiders for a blocker to catch.
+
+## Signatures drop 1 (SIG-LEAD): riders count with their carrier; CONTENT's G3 findings go to tuning (2026-12-21)
+
+- **Riders count with their carrier**, as summons count with their summoner (Q9): from their spawn, HP left over HP
+  fielded, and a run ends only when the carrier and its riders are down, in the matrix's duels and in GATES' scenarios.
+  The riders that jump off a fallen Wooden Horse or Siege Belfry are what the card buys; leaving them out would measure
+  part of the card. CONTENT's job 3 found that counting them moves four rows: Wooden Horse vs Phalangite 16 → 60 and
+  vs Belly Bowman 16 → 61, Siege Belfry vs Pikeman 20 → 59 and vs Warhammer Sergeant 25 → 58. Those four named
+  counters then fail G2 and are renamed (CONTENT, to cards that score ≥ 60 against the carrier with its riders), or,
+  where no same-age card does, the carrier goes to tuning as a G3 finding. Not chosen: keeping riders out (one flag),
+  which passes the four names by not counting the riders that beat them.
+- **CONTENT's G3 findings go to tuning (milestone T, the lead):** no Stone card beats the Mammoth Matriarch (Boulder
+  Hurler 47, Spear Hunter 29; both stay named for tuning, the Tuskback at 15 is dropped); only the Belly Bowman beats
+  the Bronze Colossus (72; the Phalangite 46), so the Colossus names it alone and needs a second answer; the Kennel
+  Master's named counters stay below 60 with the summon fix (Greatsword Knight 8 → 30, Mangonel 27 → 21), so they are
+  renamed or the card goes to tuning like the others.
+
+## Signatures drop 1 (CONTENT): job 4, riders count with their carrier (2026-12-21)
+
+- **The drop matrices' duel counts riders** (the lead's decision, e403743): the riders that jump off a fallen carrier
+  count with their side from their spawn, as a summoner's summons do (`tools/counterDuel.ts`; `riders: false` keeps
+  job 3's duel for comparison). From drop 1 on only; the live matrix keeps the plain duel until the switch-on.
+- **Three cards name one answer each, and go to tuning as G3 findings.** With its riders counted only the Bronze
+  Colossus beats the Wooden Horse (85: the Phalangite, Belly Bowman and War Elephant break the horse and lose to the
+  Hoplites that jump out, 38-50); only the Kennel Master's hounds beat the Siege Belfry (61: the Pikeman and Warhammer
+  Sergeant lose to the Footmen, 42); with its hounds counted only the Yeoman Archer beats the Kennel Master (98: the
+  Greatsword Knight 30 and the Mangonel 21 lose). Each names that one card; the losing names are dropped, as the
+  lead's G2 reading asks, and their "Strong:" lines no longer claim the carriers (Phalangite, Pikeman).

@@ -8,6 +8,7 @@ import { content as live } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
 import { mergePatch } from '../lib/patch';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, isFighter, matrixBp, pearson, profilePairs, signatureAges } from '../signatures/static';
+import { isRaider } from '../signatures/roles';
 
 const drop1 = contentFor({ signatures: 1 });
 
@@ -62,10 +63,11 @@ describe('G2 named counters', () => {
     expect(hound.every((r) => r.verdict === 'skipped')).toBe(true);
   });
 
-  it('passes on the matrix at 60 and fails below it when no scenario is played', () => {
+  it('passes on the matrix at 60 and fails below it when no scenario is played (a raider never on the matrix)', () => {
     for (const r of g2Rows(drop1, { scenarios: false })) {
       if (r.verdict === 'skipped') continue;
-      expect(r.verdict, `${r.counter} vs ${r.card}`).toBe(r.matrixBp !== null && r.matrixBp >= G2_MIN_BP ? 'pass' : 'fail');
+      const raider = isRaider(drop1.units[r.card]!);
+      expect(r.verdict, `${r.counter} vs ${r.card}`).toBe(!raider && r.matrixBp !== null && r.matrixBp >= G2_MIN_BP ? 'pass' : 'fail');
     }
     const c = withMatrix({ spear_hunter: { tuskback: 0.6 }, bolas_thrower: { tuskback: 0.59 } });
     const rows = g2Rows(c, { scenarios: false, ages: ['stone'] }).filter((r) => r.card === 'tuskback');
@@ -73,6 +75,18 @@ describe('G2 named counters', () => {
     expect(rows.find((r) => r.counter === 'bolas_thrower')).toMatchObject({ matrixBp: 5900, verdict: 'fail' });
     expect(matrixBp(c, 'tuskback', 'spear_hunter')).toBe(4000);
   });
+
+  it('judges a raider\'s counters by the raider scenario only, and a breaker of Cover by G6\'s cut (the lead, 2026-12-21)', () => {
+    const c = withMatrix({ bonker: { torch_runner: 0.9 } });
+    const rows = g2Rows(c, { scenarios: true, seeds: 1, ages: ['stone'] });
+    const raid = rows.find((r) => r.card === 'torch_runner' && r.counter === 'bonker');
+    expect(raid?.matrixBp).toBe(9000);
+    expect(raid?.scenario?.kind).toBe('raider');
+    const wall = rows.find((r) => r.card === 'hide_shield' && r.counter === 'atlatl_thrower');
+    expect(wall?.breaker?.off).toBe('cover.off.hide_shield');
+    expect(wall?.scenario?.kind).toBe('cover');
+    expect(wall?.verdict).toBe(wall?.breaker?.pass ? 'pass' : 'fail');
+  }, 120_000);
 });
 
 describe('G3 two answers', () => {

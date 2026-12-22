@@ -5,6 +5,18 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job 1: `docs/sig
 
 ## Status (kept current; newest first)
 
+- 2026-12-21 ~10:45 UTC: **the G2 decisions and the shove rule.** CONTENT's questions 5-10 and GATES' G6 questions
+  decided (fb2fba0: DESIGN A18.17.3, A18.17.7, A18.17.14; `docs/decisions.md`): the shove never pushes its target out of
+  the shover's reach (built: 1a9a78a, golden 18 re-recorded, 01-17 unchanged); a raider's named counters are melee
+  cards judged by the raider scenario only; breakers of Cover, the Shield Wall and the testudo pass by G6's cut;
+  summons count with their summoner; the `front` and `charge` scenario kinds; siege-inside-150 and price pairs renamed;
+  G6's breaker line reads "to ≤ 0 or by ≥ 5" with forced rows; G9 reads the time per unit-tick. **G9 step 2**
+  (390f225, identical results): formation kinds whose roles are too few are skipped; the testudo pass returns at once
+  without legionaries. Best of 9 on the preview: the drop replay 542-584 ms before the fixes, 486-492 after; live
+  367-372 before and after; about +14% per unit-tick (GATES' isolated bench decides). Merged `main-ipy06f` ec1f521
+  (499a680). The machine rebooted on 2026-12-21 (the session paused about 5 days); I removed a stale Blender slot
+  (FACES, from before the reboot) that blocked every quiet job. Next: CONTENT regenerates the matrix on 499a680 (its job
+  3), GATES builds the scenario kinds; then tuning (T).
 - 2026-12-15 ~20:30 UTC: **M4 done** (625892b) on the merged tree (sig b4fce45 = `main-ipy06f` 98481c4, which holds
   M2, SIM-B's M3 and the other tracks' work). Golden `18-signatures-1.json` plays every drop-1 kind and every
   formation on `tests/fixtures/signatures1.ts` (the Firing Line and the Square on), and `golden.test.ts` counts them:
@@ -107,7 +119,8 @@ drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
 | 6 | The lead's open decisions: the Belly Bowman's aim (2.8 s at 93, "about 2 s" kept); CONTENT's questions 2-4 | done | ec2a87c, the next docs commit |
 | 7 | Contract requests from SIM-B, AI, GATES, UI | none; their choices folded into DESIGN (A18.17.6, A18.17.11) | 877b9e7, 46cbd62 |
 | 8 | M4: `tests/fixtures/signatures1.ts` and golden 18 | done | f031bca, 625892b |
-| 9 | GATES' findings: the Belly Bowman and the shove; G9's cost | the shove spoils (decision); the formation pass and object shapes (identical results) | 89e0301, 310a7fa |
+| 9 | GATES' findings: the Belly Bowman and the shove; G9's cost | the shove spoils (decision); the formation pass, object shapes and testudo pass (identical results) | 89e0301, 310a7fa, 390f225 |
+| 10 | CONTENT's questions 5-10, GATES' G6 questions, G9's reading | decided; the shove's reach rule built | fb2fba0, 1a9a78a |
 
 ## Notes for the tracks
 
@@ -137,8 +150,8 @@ drop 1 (SIG-LEAD): SIM M2 and the lead's open decisions".
   src/sim src/contracts tests/fixtures` green; vitest sim, ai, contracts, content, `tools/test` and the layers and
   determinism tests: 115 files, 1,825 tests passed.
 - Job 2, G9 (`S/sig/perf/`, logs `logs-*.log`): GATES' bench battles recorded once on a sig + sig-simb + sig-gates
-  preview and saved; three trees replayed them (baseline, the formation pass alone, both changes) with identical end
-  hashes; timings best of 9 through `quiet.sh`; the formation pass timed by running it 9 times a tick (results
+  preview and saved; every variant tree (the formation pass alone, the object shapes alone, both, the committed steps 1
+  and 2) replayed them to the baseline's end hashes; timings best of 9 through `quiet.sh`; the formation pass timed by running it 9 times a tick (results
   unchanged); on the preview with the fix, goldens 01-18 and the sim suite (45 files, 462 tests) green.
 - Job 2, M2 (all through `S/bin/heavy.sh SIG`; logs in `S/sig/logs/`): the sim suite at a63c58b (`m2-a63c58b.log`)
   and at 4eda7ad and the working tree (`check-m2b.log`): every file green but `perf.test.ts`, which failed on the
