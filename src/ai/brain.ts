@@ -109,6 +109,7 @@ import {
   markerWanted,
   squareAhead,
   squareTrainBonus,
+  guardCard,
   tunnelGuardWanted,
   tunnelThreat,
   tunnelTrainBonus,
@@ -819,6 +820,7 @@ export class Brain {
     // alone spawns into the campers and dies; `urgent` would otherwise spend the goal away).
     const campBank = campTurret !== null && v.gold < campTurret.cost;
     const mayTrain = !banking && !baiting && !baitHold && !campBank && v.now >= this.idleUntil && (this.spending || urgent || allIn);
+    const guardTrain = !baiting && t.sig2Plans && book.sigActive && tunnelGuardWanted(v, book);
 
     const cand: Scored[] = [];
     const add = (action: BotAction, score: number): void => {
@@ -840,6 +842,10 @@ export class Brain {
       trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall });
     }
     if (mayTrain) for (const s of trains.scored) add(s.action, s.score);
+    else if (guardTrain) {
+      // Drop 2 (V+): the gate guard against an enemy tunneler trains through a bank or a float, one melee troop only.
+      for (const s of trains.scored) if (s.action.kind === 'train' && guardCard(book.units[s.action.card])) add(s.action, s.score);
+    }
     if (this.bait && !v.ageUncertain) {
       // The bait: the cheapest tray unit while the bait stays within 150 gold.
       const b = this.bait;
@@ -1462,7 +1468,7 @@ export class Brain {
       let bp = 0;
       if (burn && s?.burn) bp += BURN_VS_HEAL_BONUS;
       if (!plans) return bp;
-      if (guard && c.melee && !c.siegeOnly && !s?.tunnel) bp += TUNNEL_GUARD_BONUS;
+      if (guard && guardCard(c)) bp += TUNNEL_GUARD_BONUS;
       if (s?.tunnel) bp += tunnelTrainBonus(c, v);
       if (marker && s?.marker) bp += MARKER_BONUS;
       if (line !== null && c.id === line) bp += PAIR_BONUS;

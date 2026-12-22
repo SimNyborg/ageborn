@@ -47,27 +47,36 @@ export function surfaceEta(u: SeenUnit): number {
   return Math.trunc((left * TICKS_PER_SECOND + perSec - 1) / perSec);
 }
 
-/** A gate guard is wanted this long before an enemy tunneler surfaces (8 s: a train, plus the walk out). */
-export const TUNNEL_GUARD_LEAD_TICKS = 160;
-/** An own melee troop this close to the own gate is the gate's guard. */
-export const TUNNEL_GUARD_NEAR = 200 * MILLI;
+/**
+ * A gate guard is trained this long before an enemy tunneler surfaces (3 s: a Common's train and the command's
+ * delay). Earlier is worse: a fresh troop walks out of the gate on Charge and Hold and would be gone when it surfaces.
+ */
+export const TUNNEL_GUARD_LEAD_TICKS = 60;
+/** An own melee troop this close to the own gate is the gate's guard; a surfaced tunneler this close is at the gate. */
+export const TUNNEL_GUARD_NEAR = 150 * MILLI;
 /** Melee cards score this much more while a guard is wanted (V+). */
 export const TUNNEL_GUARD_BONUS = 6000;
 
+/** A card that can guard the gate: a ground melee troop that fights (no siege-only troop, no tunneler, no air). */
+export function guardCard(c: UnitCard | undefined): boolean {
+  return c !== undefined && c.melee && !c.siegeOnly && !c.air && !c.sig?.tunnel;
+}
+
 /** An own ground melee troop stands at the gate, or a melee card waits in the queue (it spawns at the gate). */
 export function gateGuarded(v: Pick<View, 'mine' | 'queue'>, book: CardBook): boolean {
-  for (const m of v.mine) if (!m.air && m.def?.melee === true && m.p <= TUNNEL_GUARD_NEAR) return true;
-  return v.queue.some((c) => book.units[c]?.melee === true);
+  for (const m of v.mine) if (guardCard(m.def) && m.p <= TUNNEL_GUARD_NEAR) return true;
+  return v.queue.some((c) => guardCard(book.units[c]));
 }
 
 /**
  * Keep or send one melee troop to the gate (V+; item51 4.2): an enemy tunneler surfaces within
- * {@link TUNNEL_GUARD_LEAD_TICKS} and no own melee troop is at the gate or queued. The bot has no command for one
- * troop, so it trains one: a fresh troop spawns at the gate and meets the tunneler in its 1.5 s telegraph.
+ * {@link TUNNEL_GUARD_LEAD_TICKS}, or one has surfaced at the gate, and no own melee troop is at the gate or
+ * queued. The bot has no command for one troop, so it trains one: it spawns at the gate as the tunneler comes up
+ * and fights it there. One troop: once it is queued or standing at the gate, the rule is quiet.
  */
 export function tunnelGuardWanted(v: Pick<View, 'foes' | 'mine' | 'queue'>, book: CardBook): boolean {
-  if (!v.foes.some((u) => u.burrowed === true && surfaceEta(u) <= TUNNEL_GUARD_LEAD_TICKS)) return false;
-  return !gateGuarded(v, book);
+  const due = v.foes.some((u) => (u.burrowed === true ? surfaceEta(u) <= TUNNEL_GUARD_LEAD_TICKS : u.def?.sig?.tunnel != null && !u.air && u.p <= TUNNEL_GUARD_NEAR));
+  return due && !gateGuarded(v, book);
 }
 
 /** A turret that hits the gate itself (the gate zone: the Steam Hammer) scores this much more against tunnelers. */

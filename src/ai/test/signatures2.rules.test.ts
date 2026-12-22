@@ -141,9 +141,12 @@ describe('Tunnel: the enemy trail (A18.17.17, item51 4.2)', () => {
     expect(delta(at([burrowed(sapperAt(300))], { queue: ['riveter'] }), 5, 'riveter', { sig2Plans: false })).toBe(0);
     // Tier IV does not guard.
     expect(score(decide(near, 4), 'riveter')).toBe(score(decide(near, 4, { sig2Plans: false }), 'riveter'));
-    // A Sapper walking the lane (not burrowed) is answered by the counter matrix as before.
+    // A Sapper walking the lane (not burrowed) is answered by the counter matrix as before; one up at the gate
+    // (surfaced) still wants its guard.
     expect(delta(at([sapperAt(300)]), 5, 'riveter', { sig2Plans: false })).toBe(0);
+    expect(delta(at([sapperAt(40)]), 5, 'riveter', { sig2Plans: false })).toBe(TUNNEL_GUARD_BONUS);
   });
+
 });
 
 describe('Tunnel: the own tunneler against turtles and forts (V+)', () => {

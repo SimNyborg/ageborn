@@ -1,7 +1,7 @@
 /**
  * Test helpers for the bots' drop-2 rules (docs/signatures/PLAN-2.md 6.6): a FAKE drop-2 content, built by patching
  * a copy of the drop-1 content with the drop-2 fields of A18.17.17 (Tunnel on the Sapper, the Firing Line and the
- * Square on the Fusilier and the Carbineer, Spotting, Focus on the Steam Driller, Burn on the Lindworm, Backstep,
+ * Square on the Fusilier and the Carbineer, Momentum on the Cuirassier and the Steam Golem, Spotting, Focus on the Steam Driller, Burn on the Lindworm, Backstep,
  * Overrun and Rampage), so the rules can be built before CONTENT-2's overlay lands. Numbers are A18.17.17's starting
  * values. Once `contentFor({ signatures: 2 })` exists the match tests run on it instead (`sig2Content`).
  * Test files may import content (they are exempt from the layer rules).
@@ -31,6 +31,9 @@ export function fakeDrop2(): Content {
   patchUnit(c, 'lindworm', (u) => ({ ...u, attacks: u.attacks.map((a, i) => (i === 0 ? { ...a, onHit: [...(a.onHit ?? []), { kind: 'burn', magnitudeBp: 1500, durationMs: 3000 }] } : a)) }));
   patchUnit(c, 'voltigeurs', (u) => add(u, { kind: 'backstep', triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5000 }));
   patchUnit(c, 'mammoth_matriarch', (u) => add(u, { kind: 'overrun', maxSize: 'medium', trampleBp: 5000, everyMs: 2000 }));
+  const momentum: AbilityDef = { kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 };
+  patchUnit(c, 'cuirassier', (u) => ({ ...add(u, momentum), formation: 'charger' }));
+  patchUnit(c, 'steam_golem', (u) => ({ ...add(u, momentum), formation: 'charger' }));
   patchUnit(c, 'hydra', (u) => add(u, { kind: 'rampage', perKillBp: 1000, maxStacks: 2, targetsPerStack: 1 }));
   const e = c.economy;
   const links = e.formation?.links;
