@@ -12,12 +12,12 @@ Evidence (not committed, no images in git): the session scratchpad `/tmp/claude-
   from the page need `/src/...`).
 - Playwright: the project's pinned Playwright wants a headless shell this image does not have, so every probe
   launches `/opt/pw-browsers/chromium` with SwiftShader WebGL (`--use-angle=swiftshader`).
-- 20:55 UTC: items 1-7 judged (item 7 from 4,056 headless bot matches). Left: item 8 (performance, alone on the
-  machine), item 9 (AI-tells pass), verdict, video moments.
+- 20:55 UTC: items 1-7 judged (item 7 from 4,056 headless bot matches).
+- 21:05 UTC: items 8 and 9, verdict and video moments written. Report final.
 
-## Verdict (draft, final below once items 8 and 9 are in)
+## Verdict in one line
 
-See the end of the report.
+Not yet: two S1 (no drop-1 sounds; the Legion unreleased and unseen in play), then eight S2. Details at the end.
 
 ## Method
 
@@ -49,6 +49,7 @@ See the end of the report.
 - `ui.mjs`, `info.mjs`: the Army screens, the Album, a card's Info screen (preview frames, column, More stats).
 - `facts.ts`, `arcs.ts`: the compiled drop-1 numbers each card text claims, and which shots are arcs.
 - `board.py`: tiles DPR 2 frames at half size (= phone scale) with tick labels.
+- `perf.mjs`: item 8 (the G9 pair on the SIG-VIEW page; a busy real match, drop 1 vs live, CPU 4x, Graphics High).
 - `bots/`: the headless bot batch and its analysis scripts (see item 7).
 
 ---
@@ -77,8 +78,7 @@ tell, without pausing, that the thing happened.
 | Legion squad of four | four legionaries moving as one | Yes | ok |
 
 One state icon per unit: held in every frame I checked (the Aimed Shot reticle is the only per-unit state icon; the
-formation glyphs sit over the group). Big hits are telegraphed (Momentum run-up, Aimed Shot line, Rockfall call-in
-marker). 80 units: see item 8 (the crowded hold frames at 46 of 60 army show the formation glyphs lost in the crowd).
+formation glyphs sit over the group). Big hits are telegraphed (Momentum run-up, Aimed Shot line). 80 units: see item 8 (the crowded hold frames at 46 of 60 army show the formation glyphs lost in the crowd).
 
 S2 fixes:
 - **Hardened**: show the stack, not the hit. Give the rhino a visible state that grows (for example its hide plates
@@ -262,8 +262,113 @@ player will use them.
 
 ## Item 8. Performance
 
-(pending: measured alone on the machine, CPU 4x slowdown, Graphics High)
+Measured alone on the machine (no other browser or agent running), 844x390, DPR 1, CPU 4x slowdown through CDP
+(`Emulation.setCPUThrottlingRate 4`), Graphics High. Probe: `tools/review-drop1/perf.mjs`; raw numbers in the
+scratchpad `perf/`. This container has no GPU: WebGL runs in SwiftShader on the CPU, so whole-frame times here are
+not phone frame times. The comparable figure is the view's own main-thread work per frame, which is what drop 1 adds.
 
-## Item 9. AI-tells pass
+**A. The G9 pair on the SIG-VIEW page** (80 troops at the contact line, every drop-1 tell running, vs the same 80 on
+live content; the page's own `measure(600)`, two runs each):
 
-(pending)
+| 4x CPU | view ms avg | view ms p95 | view ms worst | draws avg / max | particles max (cap) |
+|---|---|---|---|---|---|
+| live (`stressLive`) | 5.0 / 4.3 | 8.2 / 7.0 | 10.9 / 10.9 | 24 / 44 | 100 (1500) |
+| drop 1 (`stress`) | 5.7 / 6.8 | 8.6 / 10.9 | 13.4 / 27.6 | 25.5 / 56 | 102 (1500) |
+
+At 1x the two are equal within noise (avg 1.3-1.5 ms, p95 2.0-2.8 ms). Drop 1 costs about 15-55% more view time at
+4x, still far inside a 16.7 ms frame at p95. One 27.6 ms worst frame in the second drop-1 run (about two frames
+lost once in 600) is the only spike; nothing dropped from the particle pool.
+
+**B. A busy real match** (one-age Stone, my side holding at the flag and training, Moss VII, seed 5, both treasuries
+topped up by the probe so both armies fill the lane; 20 s at 1x game speed after 2,400 ticks, two windows each):
+
+| 4x CPU | troops on screen | view render ms p50 | p95 | p99 | worst | whole frame (rAF) p50 / p95 / worst |
+|---|---|---|---|---|---|---|
+| drop 1, window 1 | 44 → 40 | 6.9 | 12.1 | 17.3 | 28.3 | 83 / 117 / 133 |
+| drop 1, window 2 | 40 → 34 | 5.6 | 7.1 | 8.0 | 9.4 | 83 / 100 / 117 |
+| live, window 1 | 34 → 28 | 6.4 | 11.4 | 15.0 | 23.5 | 83 / 100 / 333 |
+| live, window 2 | 29 → 22 | 4.8 | 6.5 | 7.6 | 9.5 | 67 / 83 / 100 |
+
+The drop-1 lane held 10-12 more troops (Shield Walls hold the line longer), and its view cost per frame is within
+10-20% of live. The whole-frame numbers (67-83 ms) are SwiftShader rasterising on the CPU and are the same for both.
+
+Verdict for item 8: **no performance blocker**. Drop 1 adds a modest view cost at 80 troops on a 4x-slowed CPU. What I
+cannot measure here is a real phone GPU; the owner's phone test at switch-on (a crowded Hold at the flag in Stone and
+Bronze, Graphics High) is the check that remains. Nit: look at the one 27.6 ms frame in `stress` (likely the War Cry
+ring and a Shatter burst landing on the same frame).
+
+## Item 9. AI-tells pass (ai-tells.md Part 8, the twelve rules, on what drop 1 adds)
+
+| # | Rule | Pass? | Where it fails (tell IDs) |
+|---|---|---|---|
+| 1 | Specific, not average | Partly | The Legion, Aimed Shot, the three War Cry casters and Phalanx belong to Ageborn's ages. Tuskback/War Chariot (same keyword, same numbers, same text), Hide Shield/Shield Bearer and Bonker/Hoplite would fit any lane battler unchanged (X-1, GD-1) |
+| 2 | Seen in its set before it ships | No | The Legion cannot be fielded in the preview (unreleased), so it has not been seen in play next to its neighbours; the Info preview hides the keyword beats under the card tile at 844x390; no drop-1 cue has been heard next to the others, because none exists (X-3) |
+| 3 | No residue | No | 16 sound ids are referenced by drop-1 data (`gladius_thrust` on the Legion's attack and the 15 tell cues) and exist nowhere; I found no test that blocks a release with missing cue ids (X-5, AUD-8) |
+| 4 | One measured look | Yes | Legion sheets, pose clips and tell effects sit inside A11/A12 |
+| 5 | Detail with a purpose, materials read | Partly | Effects concentrate on the hit; but the Stone infantry (Hide Shield, Bonker, Pebbler, Torch Runner) share one base and differ only in 6-8 px props at phone scale (X-2) |
+| 6 | Things work; glow is a signal | Yes | Glow only on the War Cry ring, Shatter flash, the Aimed Shot reticle and line; no invented glyphs |
+| 7 | No web defaults | Partly | Chips use the game's own font and colours; the Album's keyword filter is 30 icon pills in one block (UI-3, UI-4) |
+| 8 | Hierarchy, not grids | No | On the Info screen the most important thing (the keyword beat) is drawn under the card tile and Lv/Copies block (X-2) |
+| 9 | Plain and specific copy | Partly | No em dashes, no banned words, sentence case. Term drift: "Charge" in the Momentum caption vs the Charge stance; "next hit" vs "first hit"; "armour" vs "armored"; three "Siege" in one filter sheet (COPY-8) |
+| 10 | Names and flavour by method | Yes | Legion, Belly Bowman, Tuskback, Bonker are age- and job-tied; keyword names are plain genre terms, which is right for rules |
+| 11 | Distinct or cut; upgrades change play | No | GD-5 for the pairs in rule 1; GD-10 for Hardened and the stagger shove, which exist in the numbers but cannot be seen in play |
+| 12 | Music and sound | No | Drop 1 adds no sound at all; every tell is silent (AUD-7 in effect: the new mechanics reuse the generic hit sounds) |
+
+## Verdict
+
+**Drop 1 should not switch on yet.** The mechanics work, the bots are fair, performance is fine and the best tells
+(Momentum, Aimed Shot, War Cry, Shatter, the Legion's shell) look like a commercial game. Two things block, both quick
+to clear:
+
+**S1 (block the switch-on)**
+1. **No drop-1 sounds.** The 16 cue ids, including the Legion's `gladius_thrust` attack, exist nowhere. Fix: make and
+   install the 16 cues named in `drop1.ts` (each with 2-3 variants for the frequent ones: glance, shove, plunder),
+   or the owner decides in writing to switch on silent and the cues follow within one drop. If the owner accepts a
+   silent switch-on, this drops to S2 and the verdict becomes "yes, with the S2 list".
+2. **The Legion is unreleased.** `released: false` in `drop1.ts` means the drop's new Epic cannot be fielded in the
+   preview and has never been seen in a real match, and the bots never play it (item 7). Fix: release it in the
+   preview build, watch it in two real Bronze matches (player and bot side), then switch on. Not opening the Legion
+   at switch-on is also a valid choice: then drop 1 ships without its showpiece and this is not a blocker.
+
+**S2 (fix before or soon after the switch-on), in priority order**
+1. Formations blink (Phalanx median 0.3 s; Shield Wall rejoin churn): a 0.5 s grace in the sim before `unformed`,
+   and the view keeps the glyph 0.5 s (item 6).
+2. Hardened and the stagger shove cannot be seen: a growing Hardened state and a dull-spark hit; a real stagger pose
+   and a "spoiled" fizzle; captions for both (items 1, 3).
+3. Copy accuracy: "(too big to push far)" on Bonker/Hoplite (nothing is pushed); the Legion's "bolts" vs the
+   Scorpion's `coverPass`; the Momentum caption says "Charge" over the Charge button (item 4).
+4. Info preview on phone: the card tile and Lv/Copies cover the keyword beats; the runner draws over the tile at
+   1280x720 (item 3).
+5. Strong vs / Weak lines contradict the class matrix (Hide Shield "Strong vs Anti-heavy" but weak to Boulder Hurler).
+6. Bots: the over-commit stance flicker (`brain.ts:996-1017`), the hunting Hold flag (`brain.ts:1098`), Kettle's raider
+   spam (`personalities.ts:133`), charges that fizzle at the bot's own flag, "Cover before shooters" that never fires,
+   no answer to Cover (item 7).
+7. Look-alike cards: Tuskback/War Chariot and Hide Shield/Shield Bearer and Bonker/Hoplite share keyword, numbers and
+   (for the chargers) text; give each an age-true twist and its own line; separate the Stone infantry silhouettes
+   (items 2, 5).
+8. Cover reads only through a 12-17 px glyph: draw the cover zone on the ground while a shooter stands in it.
+
+Nits are listed under each item.
+
+## Moments for the owner's 2-3 minute video
+
+1. **Momentum, the headline tell.** SIG-VIEW page `?dev=1#sigfx`, real scene `r.charge`: the Tuskback's run-up streaks
+   from tick 35 and the first hit's burst and knockback at tick 51-66. Notice the lean before the hit and the boar
+   pair forming a Wedge (tick 36).
+2. **Aimed Shot.** Real scene `r.aim`, then a real match: Short War vs Captain Kettle VII, seed 11, my side on
+   autopilot; at 6:14 the first-seen caption. Notice the reticle over the Belly Bowman, the corner brackets on the
+   target and the thin sight line, then the bolt.
+3. **War Cry.** Real scene `r.warcry`, tick 100-112: the Elk Chieftain's ring sweeps out and the troops around it speed
+   up. Notice that the ring is the only glow on screen.
+4. **The Legion's testudo.** Scripted scene `legion`: open file, the lock, the closed shell, a Belly Bowman bolt
+   glancing off, the shell opening. Notice the four as one squad; ask whether the closed shell reads as a tortoise.
+5. **Hold, then Charge.** Real match, one-age Stone vs Moss VII, seed 3: press Hold at the start, train Hide Shields
+   and Bonkers, watch the Shield Wall form at the flag, then press Charge (in my run at about tick 960, 48 s).
+   Notice the wall forming by itself and moving out together.
+6. **Shatter after Hardened.** Real scenes `r.hard` then `r.shatter`: the rhino takes hits with almost no visible
+   change (the S2 above), then the Boulder Hurler's Shatter flash. Good for showing the owner what is missing.
+7. **Card detail and the Album filter.** Army → Hide Shield → Info at 844x390: the "Cover" and "Forms: Shield Wall ·
+   Phalanx" chips, Strong:/Weak:, the three key figures and More stats; then the Card Album's Filters → Keyword.
+   Notice the keyword beat partly hidden by the card tile.
+8. **First-seen captions in a real match.** Same Short War match as moment 2: Cover at 8:14 and Momentum at 7:58.
+   Notice the Momentum caption saying "Charge" right above the Charge button.
