@@ -30,7 +30,7 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   16:12 UTC; servers stopped by PID.
 - **Job 5** (2026-12-22, item 55's Q4, calmer screens: T-U5 to T-U8): `main-ipy06f` 35372c9 merged first (cbe070b);
   before tree `S/polish/before5-tree` (cbe070b) on 8206, the worktree on 8207, the production build `S/polish/dist5`
-  on 8208 for ui-budget (section 9).
+  on 8208 for ui-budget (section 9). Done 16:40 UTC; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -407,8 +407,9 @@ with a probe of the fitted names, `modes` for Mode select), shots `S/polish/shot
 - `forts-powers-{phone,desktop}-1..2.png`: the Stone forts, the Friar, two powers;
 - `more-open-{phone,desktop}-1..7.png`: every card detail and the Profile with More stats closed (left) and open
   (right), after only;
-- `hud-{small,phone,desktop}-*.png`: the onboarding battle's tray at 667 x 375, 844 x 390 and 1280 x 720 (frames from
-  the same seed; the "after" small frames predate 4b10ed7's wait pill).
+- `hud-{small,phone,desktop}-*.png`: the onboarding battle at 667 x 375, 844 x 390 and 1280 x 720 (the same seed and
+  autopilot, so the frames match closely; small and phone taken after 4b10ed7); `hud-small-tray-zoom.png`: the
+  667 x 375 tray close up, five frames.
 
 **The AI-tells pass** (ai-tells Part 8). UI-6 (identical cards): Mode select's cards keep one size (a selected card that
 grew would shift the row on every tap), and the hierarchy now comes from the ring, the lift, the gold title and the one
@@ -453,7 +454,12 @@ case; no exclamation marks, no em dashes.
 - **Job 5** (through `heavy.sh`, on the job's tree at 445c917): `tsc --noEmit` passes; eslint passes on every changed
   script (the HUD's `Tray.tsx`, `Reason.tsx`, `nameFit.ts` and its test, `CardTile.tsx`, `KeyStats.tsx`, `icons.tsx`,
   `Decks.tsx`, `WarPlanScreen.tsx`, the card detail, `ProfileScreen.tsx`, `model/cards.ts`, Mode select);
-  `tests/integrity`, `src/ui` and `src/app/test`: 105 files, 1,369 passed, 1 skipped. **ui-budget**: (running).
+  `tests/integrity`, `src/ui` and `src/app/test`: 105 files, 1,369 passed, 1 skipped. **ui-budget** (the whole spec,
+  every page at 844 x 390, 844 x 340, 800 x 360 and 1280 x 720, Chromium, against 445c917's production build served
+  under `/ageborn/`, inside `quiet.sh` with the e2e lock taken inside, 16:16-16:26 UTC): **280 passed** in 9.5 min, no
+  clip, no flaky test. Its one backlog note was the old 11 px "A win pays" on Mode select at 1280 x 720; 00f84e5 sets
+  it at 12 px, and the spec's Mode select tests (the page at the four sizes and UA-01's picker hit test) pass again on
+  the dev server after it: 8 passed. 4b10ed7 (one HUD rule) came after the build; the spec draws no battle tray.
 
 ## Commits
 
@@ -485,5 +491,5 @@ case; no exclamation marks, no em dashes.
   filter label (SIG-UI's `collection.css`, one rule); 01270b8 the caps pass, one class and one state mark per tile,
   the deck tip off the labels; f0fb097 `KeyStats`, the stat icons and the Profile; 1b89c1c the card detail's figures
   (SIG-UI's card detail); 6cd98e0 one More stats on a fort; c974e6f and 445c917 Mode select; 4b10ed7 the tiny cards'
-  wait pill (HUD's `hud.css`, one rule); the commit carrying this version of the report: the decisions entry and the
-  report.
+  wait pill (HUD's `hud.css`, one rule); d9f65dd the decisions entry and the report; 00f84e5 Mode select's reward
+  label at 12 px; the commit carrying this version of the report: the checks.
