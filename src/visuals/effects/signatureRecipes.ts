@@ -1328,10 +1328,10 @@ class BurnFx implements CustomFx {
     this.kBody = this.h / 62;
     const w = this.h * 0.42;
     this.motes = new Motes(ctx);
-    // the warm light the fire throws on the body: the signal, so it glows (ART-8)
+    // the warm light the fire throws on the body: the signal, so it glows (ART-8). Normal blend, like the tongues and
+    // embers: a burn draws in one batch with its neighbours' (G9: an additive glow under each fire split the batches)
     this.glow = ctx.sprite('fx.p.glow');
     this.glow.tint = FLAME_GLOW;
-    this.glow.blendMode = 'add';
     this.glow.position.set(0, -this.h * 0.3);
     ctx.layer.addChild(this.glow);
     const n = this.lite ? 2 : size >= 2 ? 4 : 3;
@@ -1372,14 +1372,14 @@ class BurnFx implements CustomFx {
       g.s.alpha = 0.95 * fade;
     }
     this.glow.scale.set((1.5 + 0.12 * amp * Math.sin(ts * 11)) * this.kBody);
-    this.glow.alpha = (0.32 + 0.08 * amp * Math.sin(ts * 7.3)) * fade * catchK;
+    this.glow.alpha = (0.2 + 0.05 * amp * Math.sin(ts * 7.3)) * fade * catchK;
     // embers rise and drift behind a walker (they stay where they rose); a wisp of smoke now and then
     if (!this.lite && !this.reduce && this.outT < 0) {
       const r = this.ctx.rng;
       this.emberAcc += dtMs;
       while (this.emberAcc >= 110) {
         this.emberAcc -= 110;
-        this.motes.add('fx.p.ember', { x: (r.next() - 0.5) * this.h * 0.4, y: -this.h * (0.2 + r.next() * 0.35), vx: (r.next() - 0.5) * 14, vy: -(28 + r.next() * 30), drag: 0.6, life: 420 + r.next() * 260, s0: 1.1, s1: 0.4, a0: 1, a1: 0, world: true }, EMBER_HOT, true);
+        this.motes.add('fx.p.ember', { x: (r.next() - 0.5) * this.h * 0.4, y: -this.h * (0.2 + r.next() * 0.35), vx: (r.next() - 0.5) * 14, vy: -(28 + r.next() * 30), drag: 0.6, life: 420 + r.next() * 260, s0: 1.1, s1: 0.4, a0: 1, a1: 0, world: true }, EMBER_HOT);
       }
       this.smokeAcc += dtMs;
       while (this.smokeAcc >= 340) {
@@ -1411,7 +1411,7 @@ export function burnTickRecipe(size: number, lite: boolean, reduce: boolean): Fx
     { sprite: 'fx.sig.p.flame', life: 220, delay: 40, keys: [{ t: 0, x: 6 * s, y: -h * 0.24, sx: 0.4 * s, sy: 0.4 * s, a: 0.85 }, { t: 0.4, x: 6 * s, y: -h * 0.24, sx: 0.9 * s, sy: 1.2 * s, a: 0.9 }, { t: 1, x: 6 * s, y: -h * 0.3, sx: 0.6 * s, sy: 0.8 * s, a: 0 }], tint: 0xfffaf2 },
   ];
   const particles: ParticleSpec[] = [];
-  if (!lite) particles.push({ sprite: 'fx.p.ember', count: reduce ? 2 : 4, life: [260, 420], speed: reduce ? [20, 40] : [40, 90], angle: [-120, -60], box: [h * 0.18, 2], gravity: -20, drag: 1, scale: [1.1, 0.4], alpha: [1, 0], blendAdd: true });
+  if (!lite) particles.push({ sprite: 'fx.p.ember', count: reduce ? 2 : 4, life: [260, 420], speed: reduce ? [20, 40] : [40, 90], angle: [-120, -60], box: [h * 0.18, 2], gravity: -20, drag: 1, scale: [1.1, 0.4], alpha: [1, 0] });
   return { id: `fx.burn_tick/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
 }
 
@@ -1454,7 +1454,8 @@ class FocusHeatFx implements CustomFx {
     this.core = ctx.sprite('fx.p.flash');
     this.core.tint = mixRgb(tint, WHITE, 0.55);
     this.core.blendMode = 'add';
-    ctx.layer.addChild(this.glow, this.disc, this.core);
+    // the plain disc under the additive glow and core, so the bite costs one blend switch (G9)
+    ctx.layer.addChild(this.disc, this.glow, this.core);
     // from the fourth hit on, a heat ring shimmers out from the bite on the wind-up
     this.ring = this.step >= 4 && !this.lite ? ctx.sprite('fx.p.ring') : null;
     if (this.ring) {
@@ -1715,7 +1716,8 @@ class SurfaceCrackFx implements CustomFx {
     this.glow.blendMode = 'add';
     this.cracks = ctx.sprite('fx.sig.p.cracks');
     this.cracks.tint = CRACK_DARK;
-    ctx.layer.addChild(this.rim, this.glow, this.cracks);
+    // the additive glow last, over the cracks (it runs them hot), so the plain rim and cracks batch together (G9)
+    ctx.layer.addChild(this.rim, this.cracks, this.glow);
     this.update(0);
   }
 
@@ -1796,7 +1798,7 @@ export function rampageRecipe(k: FxKit, stacks: number, lite: boolean, reduce: b
   ];
   if (!lite) sprites.unshift(k.bloom(2.2 + 0.4 * n, 260, mixRgb(RAGE, WHITE, 0.55), 0.4));
   const particles: ParticleSpec[] = [];
-  if (!lite && !reduce) particles.push({ sprite: 'fx.p.ember', count: 4 + 3 * n, life: [300, 520], speed: [60 * v, 140 * v], angle: [-170, -10], box: [16, 10], gravity: -30, drag: 1.4, scale: [1.2, 0.4], alpha: [1, 0], blendAdd: true });
+  if (!lite && !reduce) particles.push({ sprite: 'fx.p.ember', count: 4 + 3 * n, life: [300, 520], speed: [60 * v, 140 * v], angle: [-170, -10], box: [16, 10], gravity: -30, drag: 1.4, scale: [1.2, 0.4], alpha: [1, 0] });
   return { id: `fx.rampage/${n}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 520, sprites, particles };
 }
 
