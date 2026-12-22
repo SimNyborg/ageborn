@@ -3397,14 +3397,25 @@ Four traced matches (the bot's trains per 20 s and its decisions: `S/review/j8/i
 
 The shield answer's Infantry bonus (+8,000 on every Infantry card, `balls.ts`) wins every pick where the bot's
 loadout has one Infantry card, so the bot's play changes in one decision, from a banked mixed army to a column of
-identical Footmen. SIG-AI's aggregate (Infantry 76% of trains by value at VII, from 54%) hides it. That is the
+identical Footmen. SIG-AI's aggregate (Infantry 76% of trains by value at VII, from 54%) hides it. Over the grids it is
+the rule, not two matches: the bot's longest run of one card trained in a row (per match, mean and largest):
+
+| Grid | Charge players (Balanced, archer lover, toggler) | Holder | Archer holder | Long range holder |
+|---|---|---|---|---|
+| Short War, Echo V/VII/X (60 matches each) | unchanged (5.9-6.7, at most 16) | 7.4 (21) -> 40.0 (77) | 11.5 (33) -> 43.4 (75) | 7.0 (18) -> 36.6 (72) |
+| Medieval window, 4 Generals x V/VII/X (240 each) | unchanged (5.7-6.0, at most 19) | 6.5 (17) -> 25.4 (62) | 6.6 (24) -> 22.1 (65) | 4.8 (14) -> 13.9 (52) |
+
+Rendered at phone size in the app's replay viewer (`S/review/j8/frames/ballwatch/`, board
+`S/review/j8/boards/ballwatch_m2.png`), m2 shows it on the lane: at the read the bot fields War Chariots and Hoplites;
+40 s later its first Footmen; 90 s later a pack of eight to ten identical orange Footmen pushes into the held line. That is the
 instant switch the brief rules out, and in the online preview a bot that floods one card reads as a bot. The read
 itself is fair: it needs the enemy's line held 20 s with Shield Wall troops a quarter of it, all of which is on the
 lane, so nothing is telepathic.
 
 **The plumbing.**
 - Determinism: the live regression (`signatures.live.test.ts`) gives its recorded commands and final hashes (tests8);
-  `balls.test.ts` passes; every Charge row of my runs gives the same final hashes on both trees (153 rows of 153).
+  `balls.test.ts` passes; every Charge row of my runs gives the same final hashes on both trees (153 rows of 153); the
+  merged tree's grids run twice give the same hashes in every row (Short 18 of 18, Medieval 72 of 72).
 - Tier ordering: the live tier-order files pass on 85e8ae7 (`tierOrder.{i-0,upper,vii-iii,x-i}`, `tiers.test.ts`,
   `balls.test.ts`: 6 files, 26 tests, `heavy.sh`, 295 s). Against the balls themselves the order is still upside down
   (SIG-AI's own table: the shield ball wins 20/31% against V, 29/34% against VII and 39/40% against X, Short/Standard);
