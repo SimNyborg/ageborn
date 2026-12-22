@@ -2234,11 +2234,11 @@ export class CapsuleStage implements ShowView {
     }
   }
 
-  /** Glowing embers drifting up after the burst. */
+  /** A few embers in the tier colour drifting up after the burst (sparse: the cards are the moment now). */
   private embers(dt: number): void {
     if (!this.embersOn) return;
     this.emberSpawnT += dt;
-    const every = this.d.settings.reduceMotion ? 260 : 90;
+    const every = this.d.settings.reduceMotion ? 520 : 240;
     while (this.emberSpawnT > every) {
       this.emberSpawnT -= every;
       this.particles.spawn({
@@ -2248,9 +2248,9 @@ export class CapsuleStage implements ShowView {
         vx: (this.rng.next() - 0.5) * 30,
         vy: -60 - this.rng.next() * 80,
         life: 3200,
-        scale: [0.5 + this.rng.next() * 0.5, 0.1],
-        alpha: [0.9, 0],
-        tint: this.rng.next() < 0.3 ? 0xffffff : shade(TIER_COLORS[this.tier], 0.35),
+        scale: [0.45 + this.rng.next() * 0.45, 0.1],
+        alpha: [0.7, 0],
+        tint: shade(TIER_COLORS[this.tier], 0.35),
         add: true,
       });
     }
