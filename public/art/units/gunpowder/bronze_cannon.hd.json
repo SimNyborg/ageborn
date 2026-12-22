@@ -74,7 +74,7 @@
   },
   "bronze_cannon_idle_01_team": {
    "frame": {
-    "x": 2657,
+    "x": 2656,
     "y": 2,
     "w": 192,
     "h": 169
@@ -122,7 +122,7 @@
   },
   "bronze_cannon_idle_02_team": {
    "frame": {
-    "x": 1741,
+    "x": 1742,
     "y": 756,
     "w": 191,
     "h": 174
@@ -219,7 +219,7 @@
   "bronze_cannon_idle_04_team": {
    "frame": {
     "x": 2016,
-    "y": 186,
+    "y": 187,
     "w": 193,
     "h": 176
    },
@@ -266,8 +266,8 @@
   },
   "bronze_cannon_idle_05_team": {
    "frame": {
-    "x": 2133,
-    "y": 724,
+    "x": 2134,
+    "y": 725,
     "w": 194,
     "h": 171
    },
@@ -314,8 +314,8 @@
   },
   "bronze_cannon_walk_00_team": {
    "frame": {
-    "x": 1936,
-    "y": 724,
+    "x": 1937,
+    "y": 725,
     "w": 193,
     "h": 173
    },
@@ -387,7 +387,7 @@
   "bronze_cannon_walk_02": {
    "frame": {
     "x": 1847,
-    "y": 367,
+    "y": 368,
     "w": 260,
     "h": 176
    },
@@ -554,7 +554,7 @@
   },
   "bronze_cannon_walk_05_team": {
    "frame": {
-    "x": 2853,
+    "x": 2852,
     "y": 2,
     "w": 193,
     "h": 157
@@ -602,7 +602,7 @@
   },
   "bronze_cannon_walk_06_team": {
    "frame": {
-    "x": 2753,
+    "x": 2754,
     "y": 696,
     "w": 193,
     "h": 156
@@ -650,7 +650,7 @@
   },
   "bronze_cannon_walk_07_team": {
    "frame": {
-    "x": 2556,
+    "x": 2557,
     "y": 701,
     "w": 193,
     "h": 165
@@ -747,7 +747,7 @@
   "bronze_cannon_attack_01_team": {
    "frame": {
     "x": 2111,
-    "y": 366,
+    "y": 367,
     "w": 181,
     "h": 173
    },
@@ -843,7 +843,7 @@
   "bronze_cannon_attack_03_team": {
    "frame": {
     "x": 1889,
-    "y": 547,
+    "y": 548,
     "w": 214,
     "h": 173
    },
@@ -891,7 +891,7 @@
   "bronze_cannon_attack_04_team": {
    "frame": {
     "x": 1792,
-    "y": 186,
+    "y": 187,
     "w": 220,
     "h": 177
    },
@@ -1034,7 +1034,7 @@
   },
   "bronze_cannon_attack_07_team": {
    "frame": {
-    "x": 2085,
+    "x": 2084,
     "y": 2,
     "w": 187,
     "h": 176
@@ -1082,7 +1082,7 @@
   },
   "bronze_cannon_attack_08_team": {
    "frame": {
-    "x": 2276,
+    "x": 2275,
     "y": 2,
     "w": 180,
     "h": 173
@@ -1131,7 +1131,7 @@
   "bronze_cannon_attack_09_team": {
    "frame": {
     "x": 1966,
-    "y": 901,
+    "y": 902,
     "w": 177,
     "h": 172
    },
@@ -1179,7 +1179,7 @@
   "bronze_cannon_attack_10_team": {
    "frame": {
     "x": 2107,
-    "y": 547,
+    "y": 548,
     "w": 192,
     "h": 173
    },
@@ -1323,7 +1323,7 @@
   "bronze_cannon_hit_02_team": {
    "frame": {
     "x": 2147,
-    "y": 899,
+    "y": 900,
     "w": 186,
     "h": 169
    },
@@ -1418,7 +1418,7 @@
   },
   "bronze_cannon_hit_04_team": {
    "frame": {
-    "x": 2460,
+    "x": 2459,
     "y": 2,
     "w": 193,
     "h": 172
@@ -1442,8 +1442,8 @@
   },
   "bronze_cannon_die_00": {
    "frame": {
-    "x": 1780,
-    "y": 2,
+    "x": 1437,
+    "y": 774,
     "w": 301,
     "h": 180
    },
@@ -1466,7 +1466,7 @@
   },
   "bronze_cannon_die_00_team": {
    "frame": {
-    "x": 2331,
+    "x": 2332,
     "y": 711,
     "w": 221,
     "h": 168
@@ -1562,18 +1562,18 @@
   },
   "bronze_cannon_die_02_team": {
    "frame": {
-    "x": 1437,
-    "y": 774,
+    "x": 1780,
+    "y": 2,
     "w": 300,
-    "h": 180
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 198,
-    "y": 155,
+    "y": 154,
     "w": 300,
-    "h": 180
+    "h": 181
    },
    "sourceSize": {
     "w": 786,
@@ -1706,7 +1706,7 @@
   },
   "bronze_cannon_die_05_team": {
    "frame": {
-    "x": 2950,
+    "x": 2951,
     "y": 672,
     "w": 346,
     "h": 122
@@ -1803,7 +1803,7 @@
   "bronze_cannon_die_07_team": {
    "frame": {
     "x": 1966,
-    "y": 1077,
+    "y": 1078,
     "w": 369,
     "h": 109
    },
@@ -1826,7 +1826,7 @@
   },
   "bronze_cannon_die_08": {
    "frame": {
-    "x": 3050,
+    "x": 3049,
     "y": 2,
     "w": 442,
     "h": 126
