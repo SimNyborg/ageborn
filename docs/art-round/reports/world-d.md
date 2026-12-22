@@ -1289,3 +1289,74 @@ Board: `boards/j5/gunpowder_board.jpg`.
 | Star Fort Coast | 3.37 | 3.6 3.3 3.3 3.3 3.6 3.3 (3.43) | the clouds stay flat cut-outs |
 | Treasure Cove | 3.40 | 3.6 3.3 3.3 3.3 3.7 3.5 (3.45) | one swaying crown instead of two |
 | Windmill Polder | 3.40 | 3.6 3.3 3.3 3.4 3.7 3.6 (3.48) | the field strips stay a busy band |
+
+### Modern
+
+Board: `boards/j5/modern_board.jpg`.
+
+- **City Skyline** (classic):
+  - the Art Deco tower grows to 128 lu (from 92) and stands alone over the centre-left: the back row's towers beside it
+    come down from 96 and 100 to about 60, and the tall group stays on the left;
+  - a near piece: a great timber water tank on its own steel tower at the bank's front (x 930, about 190 lu), its legs
+    braced in two stages, a catwalk round the tank's foot and a ladder up to it. Two more roof tanks of the same build
+    go;
+  - a park cuts a green notch into the city's front blocks (x 70-190), so the wall of blocks breaks. A plane tree with
+    a broken crown stands by the siding instead of a third round tree, and the riverside lamps come in two builds, four
+    instead of six;
+  - the far haze drops from 0.20/0.09/0.20 to 0.13/0.05/0.12; the rows keep their own steps of haze toward the sky.
+- **Desert Airbase:**
+  - one great mesa left of the control tower is the landmark (x 330, 188 lu with a second tier), with a long low
+    escarpment on the right and one spire on the left, instead of big and slender buttes taking turns along the
+    horizon;
+  - a near piece: the gate guardian, a retired jet fighter climbing at 26 degrees on its concrete pylon at the bank's
+    front (x 128, about 130 lu), instead of a second transport parked on the sand;
+  - two small planes on the far apron instead of five of one model. The near half keeps its own transport at the big
+    hangar;
+  - the far haze drops from 0.18/0.08/0.18 to 0.13/0.05/0.12, so the mesas' ochres keep their colour.
+- **Monsoon River:**
+  - limestone karst towers rise out of the misty ridges behind the jungle, in two groups with a gap between them, with
+    the jungle clinging to their crowns: the horizon breaks, and the scene gets a shape of its own;
+  - a near piece: a great clump of bamboo at the bank's front on the left (x 112, about 230 lu), its culms fanning out
+    and arching over, with sprays of narrow leaves;
+  - the stilt village comes in three builds: a longhouse in the middle with its ridge along the bank, a rice store on
+    posts with rat guards, and three huts of three sizes. One rain tree with a wide flat crown replaces two round ones,
+    and the palms stand as a pair, two lone ones and a pair, where eight stood in even pairs. A third of the fern clumps
+    go to give the strip's bytes to the bamboo;
+  - the far strip keeps the global look's haze and a little more (0.16/0.08/0.16, from 0.22/0.14/0.26): the dense
+    canopy is the monsoon's air, and its bytes stay in budget.
+- **Motion:** the bridge traffic, the tug, the freight train, the pigeons, the radar dish, the windsock, the plane
+  landing, the vultures, the patrol boat, the waterfalls' sheen, the fog bank and the birds all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | City Skyline | 96,188 B | 100,117 B | 0 |
+  | Desert Airbase | 89,669 B | 91,875 B | at most 0.02% |
+  | Monsoon River | 101,959 B | 109,666 B | at most 0.01% |
+
+  The Monsoon River is the heaviest scene in bytes: its mid strip is at 49,082 B of 49,152 B, at the encoder's q72 (a
+  first render with fourteen bamboo culms and all the ferns fell to q60).
+
+**At game scale** (`cap_j5/j5_modern_*`):
+
+- City Skyline's dark Art Deco tower now carries the skyline, and the water tank frames the right of the view.
+- The Desert Airbase's great mesa fills the left half's horizon; the gate guardian climbs at the phone's left edge.
+- The Monsoon River's bamboo clump frames the left; the longhouse breaks the village's row of peaks.
+
+**AI tells:**
+
+1. Specific: yes (the timber water tank, the gate guardian, the karst towers, the longhouse and the rice store).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes. The rows of one build (water tanks, round trees, parked planes, stilt huts, palms in
+   pairs) are gone from these views.
+6. Glow as signal: yes (windows, the beacons, the lamps; no rays).
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| City Skyline | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the city's fabric is still a dense pale wall behind the park |
+| Desert Airbase | 3.38 | 3.6 3.3 3.4 3.3 3.7 3.5 (3.47) | the jet on its pylon is small at game scale |
+| Monsoon River | 3.38 | 3.5 3.3 3.3 3.4 3.6 3.5 (3.43) | the canopy stays a texture of round crowns; the mid at q72 |

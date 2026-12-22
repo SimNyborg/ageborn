@@ -313,48 +313,48 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3410,
-   "far.webp": 37400,
-   "layers.json": 2584,
-   "mid.webp": 44486,
-   "props.webp": 3266,
-   "thumb.webp": 5042
+   "back.webp": 3612,
+   "far.webp": 38138,
+   "layers.json": 2583,
+   "mid.webp": 47214,
+   "props.webp": 3314,
+   "thumb.webp": 5256
   },
-  "total": 96188
+  "total": 100117
  },
  "modern.desert_airbase": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0,
-   "thumb.webp": 0.0
+   "mid.webp": 0.0002,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 5562,
-   "far.webp": 25086,
+   "back.webp": 6096,
+   "far.webp": 24252,
    "layers.json": 2661,
-   "mid.webp": 46228,
-   "props.webp": 5288,
-   "thumb.webp": 4844
+   "mid.webp": 48464,
+   "props.webp": 5402,
+   "thumb.webp": 5000
   },
-  "total": 89669
+  "total": 91875
  },
  "modern.monsoon_river": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0,
-   "thumb.webp": 0.0
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 4056,
-   "far.webp": 35992,
-   "layers.json": 2109,
-   "mid.webp": 47534,
-   "props.webp": 5742,
-   "thumb.webp": 6526
+   "back.webp": 8046,
+   "far.webp": 37688,
+   "layers.json": 2096,
+   "mid.webp": 49082,
+   "props.webp": 5760,
+   "thumb.webp": 6994
   },
-  "total": 101959
+  "total": 109666
  },
  "stone.classic": {
   "rule": {
