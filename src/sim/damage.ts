@@ -403,6 +403,7 @@ export function makeImpact(side: Side, sourceId: number, sourceCard: string): Im
     srcCls: -1,
     forts: false,
     trapStatuses: null,
+    shove: false,
     shoveKb: 0,
     wedgeBp: 0,
   };

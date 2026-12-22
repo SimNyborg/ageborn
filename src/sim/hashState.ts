@@ -82,7 +82,7 @@ export function hashState(s: SimStateRt): number {
   h.int(s.projectiles.length);
   for (const p of s.projectiles) {
     h.int(p.pid).int(p.x).int(p.toX).int(p.impactTick).int(p.targetId).bool(p.miss).bool(p.tower);
-    if (p.shoveKb > 0) h.int(-14).int(p.shoveKb);
+    if (p.shove) h.int(-14).int(p.shoveKb);
   }
   h.int(s.casts.length);
   for (const c of s.casts) {
