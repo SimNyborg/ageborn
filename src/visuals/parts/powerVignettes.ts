@@ -8,7 +8,7 @@
  * shadow band, a top rim). Each vignette is a frozen frame of its recipe (`effects/powerRecipes.ts`): the meteors
  * of a Meteor Shower falling, the aurochs of a Stampede mid-charge, the tar pool with its bubbles.
  *
- * Authored in a 100 x 100 box, ground line at y 86; parts keep their battle orientation (runners and projectiles
+ * Authored in a 100 x 100 box, ground line at y 78 (above the card's reload chip); parts keep their battle orientation (runners and projectiles
  * face +x). Light (flashes, glows, beams) is painted flat. The medallions stay as the fallback for a power without
  * a vignette. Data only, no rules: the art never changes a number.
  */
@@ -52,7 +52,7 @@ export interface Vignette {
 }
 
 /** The ground line of the box. */
-const G = 86;
+const G = 78;
 
 // Props a few powers need that the battle draws only as small glyphs (centred on the origin, lu).
 /** Great Bell: a bronze bell on its yoke, the clapper swinging out. */
