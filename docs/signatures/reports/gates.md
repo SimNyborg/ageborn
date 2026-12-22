@@ -5,7 +5,7 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
-- 2026-12-22 ~14:45 UTC: merged `main-ipy06f` 2ae287d (b303134) and built the lead's two new readings (95881d1,
+- 2026-12-22 ~14:37 UTC: merged `main-ipy06f` 2ae287d (b303134) and built the lead's two new readings (95881d1,
   section below): G1 against each card's live row, and the cover ball's G5 row against the same cards on the live
   rules. Green: the tools suite and the integrity test (27 files, 288 tests), typecheck (both configs), lint. The
   whole table runs once, on the lead's T hash (drop1.ts tuning, the shove without knockback, the regenerated
