@@ -1361,3 +1361,68 @@ Board: `boards/j5/modern_board.jpg`.
 | City Skyline | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the city's fabric is still a dense pale wall behind the park |
 | Desert Airbase | 3.38 | 3.6 3.3 3.4 3.3 3.7 3.5 (3.47) | the jet on its pylon is small at game scale |
 | Monsoon River | 3.38 | 3.5 3.3 3.3 3.4 3.6 3.5 (3.43) | the canopy stays a texture of round crowns; the mid at q72 |
+
+### Bronze
+
+Board: `boards/j5/bronze_board.jpg`.
+
+- **Hill Temples** (classic):
+  - a near piece: one great gnarled olive at the bank's front (x 660, about 140 lu), its trunk twisting into three limbs
+    and its crown in flattened clumps of two silvery greens with gaps between them. It stands right of the hill temple
+    and frames it. The first render put it at x 470, in front of the temple: at game scale it hid the landmark, and its
+    crown, the kit's olive scaled up, read as a cloud of round puffs;
+  - the cypresses gather into a tall stand of three by the shrine, a lone tall one in the vineyard and a pair on the
+    right, where eleven stood in even pairs along the bank;
+  - the olives stand in two groves with a clear gap between them;
+  - the far haze drops from 0.22/0.14/0.26 to 0.12/0.05/0.12, so the limestone, the olive greens and the terracotta
+    keep their colour, and the volcano's ash cone reads on the horizon.
+- **Aegean Harbour:**
+  - the whitewashed town on its headland breaks its stack of equal cubes: houses of four sizes and heights, stair
+    streets between them, domes and roof terraces;
+  - a near piece at the quay: a beached galley's high curved stern with its steering oar, and an amphora stack beside
+    it;
+  - the cypresses stand as a pair, a lone one and a pair, instead of a row along the shore; lanterns of the quay at
+    three places;
+  - the lighthouse column stays the landmark right of the town.
+- **Siege of the Bronze City:**
+  - the besieged city grows into the landmark: its walls rise from 58 to 70, with the citadel's temple and the smoke
+    plumes over them, and the wooden horse stands left of it, taller than the walls;
+  - the camp's tents come in three builds (ridge tents, bell tents, lean-tos) in clusters with lanes between them,
+    instead of rows of one ridge tent; the command pavilion stays the right half's mark;
+  - a near piece: the battering ram's shed at the bank's front, at 1.32;
+  - the dust haze drops from 0.20/0.10/0.22 to 0.13/0.05/0.12, and the dust stays at the horizon.
+- **Motion:** the altar flame, the goatherd and his goats, the lighthouse fire, the galleys at sea and at their moorings,
+  the gulls, the city's banners, the chariot, the crows and the smoke all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Hill Temples | 87,551 B | 92,472 B | at most 0.04% |
+  | Aegean Harbour | 74,138 B | 75,359 B | at most 0.30% |
+  | Siege of the Bronze City | 87,717 B | 87,966 B | at most 0.19% |
+
+**At game scale** (`cap_j5/j5_bronze_*`; the Hill Temples captures show the first olive at x 470, and its re-capture with
+the olive at x 660 is queued behind two capture batches, about 23:25; the final strip is in
+`boards/j5/bronze_classic_after2.png`):
+
+- The hill temple stays the landmark of the classic's view, with the great olive framing it on the right.
+- The Aegean town reads as a town of houses of different sizes climbing its headland, not a stack of one cube.
+- The besieged city is the siege's landmark, its walls over the camp; the ram's shed stands in front.
+
+**AI tells:**
+
+1. Specific: yes (the olive, the galley's stern, the ram's shed, the bell tents).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes. The rows of one build (cypress pairs, cube houses, ridge tents) are gone from these
+   views.
+6. Glow as signal: yes (the altar flame, the lighthouse fire, the camp fires, windows; no rays).
+
+**Scores** (before = REVIEW's latest scene notes; Hill Temples has none, so its before is mine):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Hill Temples | 3.35 (mine) | 3.5 3.3 3.4 3.4 3.7 3.5 (3.47) | the olive groves stay kit puffs |
+| Aegean Harbour | 3.42 | 3.6 3.3 3.3 3.3 3.7 3.7 (3.48) | the galley's stern stands right of the phone's view |
+| Siege of the Bronze City | 3.45 | 3.6 3.3 3.3 3.4 3.8 3.6 (3.50) | the camp's tents are small at game scale |
