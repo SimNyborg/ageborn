@@ -110,13 +110,13 @@
   },
   "sizes": {
    "back.webp": 6352,
-   "far.webp": 37022,
+   "far.webp": 36364,
    "layers.json": 1856,
    "mid.webp": 28762,
    "props.webp": 1074,
-   "thumb.webp": 4676
+   "thumb.webp": 4606
   },
-  "total": 79742
+  "total": 79014
  },
  "future.skyway_metropolis": {
   "rule": {

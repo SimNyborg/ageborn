@@ -152,10 +152,10 @@ def glass_tower(pt, x, y, z, w, d, h, body, fin=None, crown=None, setback=0.0, y
         elif kind == "slant":      # a slanted crown: the roof cut at an angle, its high side to the left (job 5)
             g2 = pt.g(col, outline=0.2)
             hw, hd = w * 0.5, d * 0.5
-            g2.slab([(x - hw, top), (x + hw, top), (x + hw, top + w * 0.16), (x - hw, top + w * 0.42)], y, d * 0.98,
+            g2.slab([(x - hw, top - 0.4), (x + hw, top - 0.4), (x + hw, top + w * 0.1), (x - hw, top + w * 0.3)], y, d * 0.98,
                     rot=(0, 0, yaw), origin=(x, y, 0))
             del hd
-            top += w * 0.42
+            top += w * 0.3
         elif kind == "garden":     # a roof garden: a white parapet round a green crown
             box(pt.g(col, outline=0.2), (x, y, top + 1.0), (w * 0.47, d * 0.47, 1.0), p=6, cuts=1, rot=(0, 0, yaw))
             rock(pt.g(SC["tree"], outline=0.3), (x, y, top + 2.0), (w * 0.4, d * 0.36, 3.6), seed=int(x * 7) % 997, jag=0.2, p=2.2)
@@ -217,8 +217,8 @@ def sc_far(st, P):
             # (job 5: fewer domed and ringed caps, which read as a field of pills; flat roofs, slanted crowns and
             # setbacks give the skyline its edges)
             crown = (("ring", hz(SD["frame"], haze)) if ck < 0.07 else ("dome", hz(SD["frame2"], haze)) if ck < 0.12 else
-                     ("garden", hz(SD["frame2"], haze)) if ck < 0.22 else ("slant", hz(SD["roof"], haze)) if ck < 0.42 else
-                     ("box", hz(SD["roof"], haze)) if ck < 0.7 else None)
+                     ("garden", hz(SD["frame2"], haze)) if ck < 0.22 else ("slant", hz(SD["roof"], haze)) if ck < 0.3 else
+                     ("box", hz(SD["roof"], haze)) if ck < 0.62 else None)
             top = glass_tower(pt, cx, y, 24, w, 30, h, body, fin=hz(fin, haze) if fin else None, crown=crown,
                               setback=rnd.choice((0.0, 0.0, 0.22, 0.3)), yaw=rnd.choice((-8, 0, 8)),
                               bands=(hz(SD["glass_sky"], haze), rnd.uniform(14, 20)) if ri and rnd.random() < 0.6 else None)
@@ -232,7 +232,7 @@ def sc_far(st, P):
     # the park in the gap (job 5: the whole gap, under the arch): round trees of different sizes in clumps, a lawn
     # and a pond's edge by the canal, so the gap reads as a park, not as a hole in the city
     gt, gt2 = pt.g(SC["tree"], outline=0.4), pt.g(SC["tree_dk"], outline=0.4)
-    box(pt.g(mixc(SC["tree"], SD["plaza"], 0.55), outline=0.0), (495, 470, 25), (120, 70, 1.2), p=8, cuts=2)
+    pt.g(mixc(SC["tree_dk"], SD["plaza_dk"], 0.4), outline=0.0).blob((495, 470, 24.6), (122, 72, 1.4), p=2.6, cuts=2)
     for k, (x, y, r) in enumerate(((386, 520, 13), (404, 486, 9), (440, 540, 15), (470, 470, 8), (548, 520, 11), (566, 486, 14),
                                    (600, 540, 10), (512, 560, 7))):
         kit.round_bush(gt if k % 2 else gt2, x, y, r, seed=900 + k, z=26)

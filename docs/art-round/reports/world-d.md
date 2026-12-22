@@ -8,6 +8,9 @@
 
 ## State (read this first after a restart)
 
+- **Job 5 (2026-12-22): item 55's batch B3, the 24 backdrops composed by hand, age by age.** It removes the sun's
+  rays, lowers the haze and makes the flocks follow a phone's view. See "Job 5" at the end of this report: the boards,
+  each age's changes, captures, scores and commits.
 - **Job 4 (2026-12-22): waves B and C's seven traps got the bolder 1x read.** The work is inside the shipped boxes,
   checked against `main-ipy06f`, with phone and desktop captures. See "Job 4" at the end of this report.
 - **Job 3 (2026-12-22), the follow-ups from REVIEW job 7:** the collapse kits, the two bases, the three traps at 1x and
@@ -891,3 +894,129 @@ needs no change: no base, skin, turret or decoration changed.
 - da6b7b3: the Chrono Rift ground's code paths (the job 3 grant);
 - 6d380af: the seven traps, a WIP backup;
 - this commit: the report and the `docs/decisions.md` entry.
+
+## Job 5: the backdrops composed by hand (item 55's batch B3, 2026-12-22)
+
+- **Brief:** `docs/art-round/backdrops-1.md` (T-R3, and the backdrop half of T-R5). **Look reference:** `main` 35372c9
+  (`S/world-d/rc`). **Order:** Future, Stone, Medieval, Cosmic, Bronze, Gunpowder, Industrial, Modern.
+- **Boards** (before rendering, one per age): `S/world-d/boards/j5/<age>_board.jpg`. Each shows the age's three
+  scenes in battle as they are, at game scale (phone 844 x 390, desktop 1280 x 720, troops on the lane), the whole
+  strip with the plan painted over it, and the plan's lines.
+- **Captures** (`tools/art/scenarios/wd-j5.json`): the 24 scenes in battle with two troops a side, phone (camera
+  400-1323) and desktop (300-1700), the same seeds before (35372c9) and after, in `S/world-d/cap_j5/`. The classics use
+  `scenes=game`, because without it the capture page dresses an age in its best skin.
+
+### Across every age
+
+- **No light rays** (93c8f12, its own commit, `src/visuals/backdrops/sky.ts`). `paintSky` and `paintSceneSky` drew
+  seven additive rays from the sun. They fell from the top left over Stone and Medieval, and over every format 2 scene
+  with a sun. Decorative rays are a stock tell (T-R5): a scene's light comes from its own sources. The sun disc, its
+  glow and the side glow stay. No test pinned the rays, and the sim's timing is not touched.
+- **Less haze** (`scenes/common.py` `LOOK`, as desaturation / haze at the top / haze at the foot):
+  - back 0.30/0.30/0.40 → 0.24/0.24/0.32;
+  - far 0.22/0.14/0.26 → 0.15/0.08/0.17;
+  - mid 0.14/0.04/0.12 → 0.09/0.02/0.07.
+
+  Each scene's own `look` drops by about a third too. The change reaches an age only when that age is re-rendered in
+  this job. The colour rule (`sizes.py`: team-band saturation, at most 2% per strip and 3% for the thumbnail) is checked
+  per scene.
+- **The flocks fly in a band that follows the view's top** (its own commit; `backdropView.ts` `skyBandScale`, test in
+  `parallax.test.ts`). This was wave A part 2's open nit: a phone's view ends about 317 lu up, and the code flocks flew
+  just above it. Now a short view brings the sky's drifters down with it, as the layers shrink, with the band's top
+  60 lu under the view's edge. A tall view (a desktop) keeps the band where it is authored. The phone captures show
+  it: the Future drones, the Stone crows.
+- **`kit.scaled`** (`scenes/kit.py`): a kit piece built at another size (Castle Hills' castle, the Misty Moor abbey,
+  Harbour Town's crane) without threading a scale through the kit.
+
+### Future (white on white)
+
+Board: `boards/j5/future_board.jpg`. The orchestrator approved the plan.
+
+- **Spire City** (classic):
+  - the city parts: open sky over the park and the canal mouth (x 372-618), and a narrow gap at the river mouth;
+  - the sky arch moves over the gap (x 366-604, apex 214), so the left half's landmark stands against the sky;
+  - the skyline follows a profile (`sc_profile`): downtown rises left of the arch, with the crown spire the city's
+    tallest; the mid district runs lower, and the twisted tower's district rises on the right (crisper haze);
+  - fewer domed and ringed caps (they read as a field of pills), with flat roofs, setbacks and a few slanted crowns
+    instead;
+  - a near tree about twice its size at the plaza's front, and a near dark-glass tower block with white blades and a
+    lit lobby (x 944), frame the view and overlap the city;
+  - the monorail moves back to the city's foot (the far strip), with a long white span over the park. It ran on the
+    plaza at one height across the whole strip, right over the robots; now the near tree and tower overlap it and its
+    train;
+  - the railing is charcoal and in segments (a pale rail ran at the robots' head height);
+  - the far haze drops from 0.18/0.09/0.20 to 0.12/0.05/0.12.
+- **Skyway Metropolis:**
+  - one great terraced arcology (sandstone tiers, slate glass bands, white parapets, green terraces, a garden crown) is
+    the left half's landmark, in place of four alike in the back haze;
+  - open sky between it and the right cluster, where the flying-car lanes cross;
+  - the towers are blue-grey glass, slate glass and sandstone (`#6A7C90`, `#56667A`, `#B4A48C`, saturation under the
+    colour rule's 40%), with white floor bands, frames and skyways, in place of pale grey `#BEC4CE`, which sat close to
+    the robots' white. This is the white-on-white fix;
+  - the tallest needle tower (352 lu, a white halo ring, a spire and a beacon) is the right half's landmark, its
+    cluster joined by skyways at three heights;
+  - the guideway starts at a station at the arcology's flank (a white hall, a vaulted canopy over the track's end),
+    and the maglev fades in at its mouth;
+  - a near plaza tree, planters of three builds, lamps of three builds, one holo kiosk;
+  - the parapet is slate under a thin white coping, and the paving is a value darker;
+  - the sky's zenith is deeper (`#7EA4C9`; the thumbnail's colour rule held it under 40% saturation).
+- **Terraformed Gardens:**
+  - the waterfall sky bridge moves right of centre (x 858-1042) and grows (deck 226, towers to 288);
+  - one great bio-dome (r 140) as the left half's landmark, and a small one by the lake, in place of three alike;
+  - the hills part at x 430-700, and the lake runs to the horizon there;
+  - a near old tree (a forked trunk, a broad crown) overlaps the great dome;
+  - one vertical farm, and at the left a low orchard terrace;
+  - trees of different builds at uneven spacing (broadleaves, a birch pair, an olive, cypresses), and lamps of two
+    builds;
+  - the lawn is a value darker behind the robots, and the far haze drops from 0.18/0.08/0.20 to 0.12/0.05/0.12.
+- **Motion:** every scene keeps its life: the hover discs, the monorail (now behind the near pieces), the beacons, the
+  flying cars, the maglev, the holo, the turbines, the waterfall, the drones. The code drones now fly inside a phone's
+  view.
+- **Budgets** (`sizes.py` OK, colour rule 0.00% in every strip):
+
+  | Scene | Before | After |
+  |---|---|---|
+  | Spire City | 79,603 B | 79,014 B |
+  | Skyway Metropolis | 86,616 B | 80,335 B |
+  | Terraformed Gardens | 87,842 B | 89,134 B |
+
+**At game scale** (`cap_j5/j5_future_*_{phone,desktop}_{before,after}`):
+
+- The robots' white now sits a value step over the city. Behind their heads and shoulders are the slate city, the
+  charcoal railing, the slate parapet and the darker lawn, where before they had pale grey towers and a pale rail.
+- Each scene shows one landmark per half:
+  - Spire City: the arch against the sky, and the twisted tower;
+  - Skyway Metropolis: the arcology, and the needle tower;
+  - Terraformed Gardens: the dome, and the bridge.
+- The near pieces overlap the far strip.
+- The three scenes no longer share a layout. Spire City is a dense dusk city parted by a park. Skyway Metropolis is a
+  bright day of one megastructure and a tower cluster around open sky. Terraformed Gardens is an open lake landscape
+  with a low horizon.
+- What stays: the seam's 30% grey haze. When both halves show the same scene it draws a pale column through the
+  middle of the sky (`HazeLayer`, at the seam between halves). That is the runtime's A11 seam, outside the scene art; it
+  is raised with the orchestrator, not changed.
+
+**AI tells** (Part 8, rules 1-6; 7-12 do not apply to scenes):
+
+1. Specific, not average: yes. Each scene now has its own layout and landmarks. The Future reads as slate glass,
+   ceramic and sandstone, not white-on-white neon.
+2. Seen in its set at game scale: yes, in battle on both viewports beside the lane and the troops.
+3. No residue: yes.
+4. One measured look: yes. The scene outline, the light from the upper left, the palette and the detail density hold.
+5. Detail with a purpose: yes. Detail sits at the landmarks and near pieces, and the rest areas are quieter (fewer
+   caps, fewer pill tops).
+6. Things work, and glow is a signal: yes. The light comes from windows, lamps, beacons and lobbies only; no rays, no
+   glowing seams. The station's mouth is where the train fades in (a dark opening, not a glow).
+
+**Scores** (REVIEW's scale, SS MAT SHD OUT READ MOT; before = REVIEW job 7's after for wave D):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Spire City | 3.33 | 3.6 3.3 3.4 3.3 3.6 3.3 (3.42) | the towers stay one material family; the monorail is thinner now |
+| Skyway Metropolis | 3.32 | 3.6 3.4 3.4 3.3 3.6 3.4 (3.45) | the station's pod shape; the open sky is pale at the horizon |
+| Terraformed Gardens | 3.33 | 3.5 3.3 3.3 3.3 3.5 3.4 (3.38) | the hills stay soft lumps; the lake band is flat |
+
+**Checks** (checks.sh through `heavy.sh`, on the tree with the Future scenes and the flocks band):
+`tests/integrity`, `src/visuals/test`, the Customize screen and the i18n tests: 69 files, 4,074 tests pass. Typecheck 0,
+lint 0.
+
