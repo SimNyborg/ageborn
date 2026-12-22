@@ -1136,6 +1136,16 @@
    "hook_type": "dilemma",
    "experiment": "batch2-variety-xmas",
    "arm": "devlog"
+  },
+  {
+   "id": "17947867461096514",
+   "permalink": "https://www.instagram.com/stories/ageborn_game/4057731581146579288",
+   "timestamp": "2026-12-22T11:35:24+0000",
+   "name": "story-dv38",
+   "kind": "story",
+   "pillar": "devlog",
+   "hook": "batch2 story",
+   "trial": false
   }
  ]
 }
