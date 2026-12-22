@@ -39,7 +39,10 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   names, age-tied Commanders and item 55's B4 on the UI side (section 11). The before tree `S/polish/before7`
   (12d0cc1) on 8207, the worktree on 8206, the production build `S/polish/dist7` on 8208 for ui-budget. ui-budget ran
   through `heavy.sh`: a quiet or e2e run waits for every Blender slot, and FACES held one for about 4.5 hours that
-  night (my quiet waiter held the queue for 3.5 minutes before I stopped it).
+  night (my quiet waiter held the queue for 3.5 minutes before I stopped it). The final recordings: the worktree's
+  server restarted on c5bbf0c at 22:16 (`S/polish/logs/final.start`), two capture batches (`S/polish/tools/after7x.sh`,
+  `left7.sh`), the before as stills at the boards' moments (`cap7.mjs stills`). **Job 7 done 23:40 UTC**; servers
+  stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -695,7 +698,9 @@ Boards in `S/polish/boards7/`, before left and after right, at 844 x 390 and 128
   Customize's emotes and Home (the island and its sky);
 - `cards-{phone,desktop}-1..2.png`: six power cards' detail pages (Arrow Storm, Meteor Shower, Paratroopers,
   Rockslide, Stampede, Sticky Tar);
-- `battle-{phone,desktop}.png`: the onboarding battle on the autopilot, the HUD's round power button;
+- `battle-{phone,desktop}-1.png`: the onboarding battle on the autopilot (the HUD's round power button is charging in
+  every frame, so it is greyed); `battle-power-button-phone.png`: that button close up at 2x, before and after, in
+  the Medieval and the Gunpowder age (the power's own effect where the medallion was, readable even greyed);
 - `capsule-<tier>-{phone,desktop}.png`: every tier's opening at up to ten moments (the charge, the first strike,
   the capsule's burst, the fan, the rarity burst, the mini-walkout and the walkout), the before found by its distance
   from its own charge step (a run's start depends on the load; everything after it is virtual time and the same in
@@ -725,8 +730,8 @@ the Home island and sky, the emotes' props and the capsule stage.
   that are light by nature: the two crosshairs (Sharpshooter, Sniper Team) and the two clouds (Smoke Screen,
   Sandstorm), which read by shape but weakly (ART-5, X-2).
 - **6. Things work; glow only as a signal: yes.** The capsule's rays, lightning, star flares, sparkles and starfield
-  and the island's glows are gone; the light left is a signal: the charge halo, the capsule's burst in its tier
-  colour, the rarity burst.
+  and the island's glows are gone; the light left is a signal: the charge halo, the hit's round flash, the climb's
+  flash, the capsule's burst in its tier colour, the rarity burst.
 - **7. No web defaults: yes.** No new violet surface; the Future and Cosmic plates are those ages' skies, the same
   plates the troop portraits stand on.
 - **8. Hierarchy, every animation has a job: yes.** The rarity burst is now the one big light of an opening, and the
