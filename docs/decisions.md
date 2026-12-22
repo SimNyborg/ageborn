@@ -3337,13 +3337,15 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   The book takes Shield Wall troops from the cards (`UnitCard.shieldWall`): the live `resist`, or Cover in drop 1. The
   read is remembered for 2 minutes. While it is remembered:
   - a wave goes at a held line once the bot's army is worth as much as the line's plain value;
-  - Infantry cards get +8,000 in the train scores.
+  - Infantry cards get +8,000 in the train scores;
+  - tiers VIII-X build no second base turret (the ball holds out of turret reach; tier X fell from 54% / 47% to 39% /
+    40% with this, n = 100).
 
   Each rule was measured removed alone (docs/signatures/reports/ai.md, Job 3). Keeping the Home power's cost and
   letting the shield gate win over job 2's measured no effect, so they are left out.
-- **Result** (live): `shield_ball` 80% → 29% in Short War and 88% → 34% in Standard War (n = 100; at release size,
-  n = 400: 27.8% and 37.5%). The flag ball falls 43% → 29% and 21% → 10%, the long-range ball 34% → 32% and
-  44% → 41%. Every other row of the full live B12 smoke is unchanged.
+- **Result** (live, tier VII): `shield_ball` 80% → 29% in Short War and 88% → 34% in Standard War (n = 100; at
+  release size, n = 400: 27.8% and 37.5%). The flag ball falls 43% → 29% and 21% → 10%, the long-range ball
+  34% → 32% and 44% → 41%. Every other row of the full live B12 smoke is unchanged.
 - **Who meets it**: from tier V, a player whose held line is at least a quarter Shield Wall troops for 20 s. The Footman
   is the Medieval starter's Infantry, so a Medieval player who Holds a Footman line meets it. A player who Charges, or
   who likes archers and keeps no Shield Wall front, meets the bot of before: identical matches in the checks. No match
