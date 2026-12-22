@@ -7,7 +7,7 @@ export const WORLD_HD_PIXELS: Readonly<Record<string, readonly [number, number]>
   'art/bases/cosmic.json': [2052096, 519680],
   'art/bases/future.json': [2002944, 506880],
   'art/bases/gunpowder.json': [1602560, 404480],
-  'art/bases/industrial.json': [2094080, 529920],
+  'art/bases/industrial.json': [2085888, 537600],
   'art/bases/medieval.json': [2248704, 548352],
   'art/bases/modern.json': [2179072, 548864],
   'art/bases/skins/acropolis_temple.json': [2523136, 634368],
