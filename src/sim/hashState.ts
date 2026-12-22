@@ -56,9 +56,15 @@ export function hashState(s: SimStateRt): number {
       if (a.chargeSwing !== undefined) h.int(-12).bool(a.chargeSwing);
       if (a.wedgeSwing !== undefined) h.int(-21).bool(a.wedgeSwing);
       if (a.swings !== undefined) h.int(-11).int(a.swings).bool(a.shoveSwing === true);
+      // Drop 2 (A18.17.17): Focus, on focus attacks only.
+      if (a.focusStep !== undefined) h.int(-31).int(a.focusId ?? 0).int(a.focusStep).int(a.focusTick ?? 0);
     }
     if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);
     if (u.squareUntil !== undefined) h.int(-22).int(u.squareUntil);
+    // Drop 2 (A18.17.17): Rampage's kill count; a Burn's credit while the troop burns.
+    if (u.kills !== undefined) h.int(-32).int(u.kills);
+    const by = u.burnBy;
+    if (by !== undefined) h.int(-33).int(by.id).str(by.card).str(by.kind).int(by.side).str(by.dmgType);
     for (const st of u.statuses) h.str(st.kind).int(st.magnitudeBp).int(st.untilTick).int(st.amount);
     for (const t of u.timers) h.int(t);
     // The Legion's testudo (A18.17.6): hashed on legionaries only.
@@ -83,6 +89,9 @@ export function hashState(s: SimStateRt): number {
   for (const p of s.projectiles) {
     h.int(p.pid).int(p.x).int(p.toX).int(p.impactTick).int(p.targetId).bool(p.miss).bool(p.tower);
     if (p.shove) h.int(-14).int(p.shoveKb);
+    // Drop 2 (A18.17.17): a focus shot's multiplier, a rampaging shot's extra targets.
+    if (p.focusBp !== undefined) h.int(-34).int(p.focusBp);
+    if (p.extraTargets !== undefined) h.int(-35).int(p.extraTargets);
   }
   h.int(s.casts.length);
   for (const c of s.casts) {

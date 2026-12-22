@@ -19,6 +19,8 @@ import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitR
 import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
+import { applyBurn } from './burn';
+import { breakFocus } from './focus';
 import { applyPowerStatus, castEligible, inCastArea } from './powers';
 import { canHit, rangeOf } from './targeting';
 import { dropShell } from './testudo';
@@ -109,7 +111,7 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
       // splash aimed at a point (projectiles, `targetId` 0) takes the enemy nearest the impact (A2.6).
       const aimed = imp.targetId > 0 ? cands.findIndex((c) => c.u.id === imp.targetId) : -1;
       if (aimed > 0) cands.unshift(cands.splice(aimed, 1)[0] as Cand);
-      const max = a ? a.maxTargets : ctx.econ.areaMaxTargets;
+      const max = (a ? a.maxTargets : ctx.econ.areaMaxTargets) + (imp.extraTargets ?? 0);
       const pulled = a && a.pullRadius > 0;
       for (let i = 0; i < cands.length && i < max; i += 1) hitUnit(ctx, imp, (cands[i] as Cand).u, i === 0, !pulled);
       if (pulled && a) pullToCentre(ctx, imp);
@@ -120,7 +122,8 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
     case 'followBehind': {
       const t = findUnit(ctx, imp.targetId);
       if (!t || !hittable(ctx, imp, t)) return;
-      const count = imp.area === 'followBehind' ? (a ? a.maxTargets : ctx.econ.areaMaxTargets) : a ? a.count : 1;
+      // Rampage (A18.17.17): each stack adds targets to the count.
+      const count = (imp.area === 'followBehind' ? (a ? a.maxTargets : ctx.econ.areaMaxTargets) : a ? a.count : 1) + (imp.extraTargets ?? 0);
       const reach = a ? a.reach : 0;
       // "Behind" = away from the attacker, measured from the primary's centre (A2.6).
       const away = t.x > imp.srcX ? 1 : t.x < imp.srcX ? -1 : imp.side === 0 ? 1 : -1;
@@ -140,7 +143,7 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
     case 'chain': {
       const t = findUnit(ctx, imp.targetId);
       if (!t || !hittable(ctx, imp, t)) return;
-      const count = a ? a.count : 1;
+      const count = (a ? a.count : 1) + (imp.extraTargets ?? 0);
       const hop = a ? a.reach : 0;
       const hit: UnitRt[] = [t];
       hitUnit(ctx, imp, t, true);
@@ -169,7 +172,7 @@ export function resolveImpact(ctx: Ctx, imp: Impact): void {
     case 'gateZone': {
       // Ground enemies within `reach` of the attacker's gate, nearest to the gate first (A5.2, A5.3).
       const reach = a ? a.reach : 0;
-      const max = a ? a.maxTargets : ctx.econ.areaMaxTargets;
+      const max = (a ? a.maxTargets : ctx.econ.areaMaxTargets) + (imp.extraTargets ?? 0);
       const cands: Cand[] = [];
       for (const e of ctx.s.units) {
         if (!hittable(ctx, imp, e) || e.air) continue;
@@ -199,7 +202,11 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   if (imp.trapStatuses && t.hp > 0) for (const st of imp.trapStatuses) applyStatus(ctx, t, st, imp.sourceId);
   const a = imp.atk;
   if (withOnHit && a && a.onHit.length > 0 && t.hp > 0) {
-    for (const st of a.onHit) applyStatus(ctx, t, st, imp.sourceId);
+    // Burn (A18.17.17) burns for a share of this hit's damage.
+    for (const st of a.onHit) {
+      if (st.kind === 'burn') applyBurn(ctx, t, st, imp, dmg);
+      else applyStatus(ctx, t, st, imp.sourceId);
+    }
   }
   const tr = unitRules(ctx, t);
   // Forts ignore knockback, pulls and drags (A16.14.2).
@@ -310,6 +317,8 @@ function applyKnock(ctx: Ctx, k: Knock): void {
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
   }
+  // Focus (A18.17.17): a knockback, pull or drag ends the attacker's runs of hits.
+  breakFocus(u.attacks);
   // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
   if (u.runUp !== undefined) emptyRunUp(ctx, u);
   emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });

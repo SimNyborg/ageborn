@@ -23,6 +23,9 @@ import { alive, findUnit, unitRules } from '../units';
 import { pickContacts, towerFire } from './forts';
 import { fireProjectile } from './projectiles';
 import { repickForImpact, targetInRange, targetValidForImpact, updateTarget } from './targeting';
+import { focusLand, focusStart } from './focus';
+import { rampageTargets } from './rampage';
+import { spottedShot } from './spotting';
 import { shellShut } from './testudo';
 
 export function combatSystem(ctx: Ctx): void {
@@ -157,6 +160,8 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     st.shoveSwing = st.swings >= a.shove.every;
     if (st.shoveSwing) st.swings = 0;
   }
+  // Focus (A18.17.17): the swing's step on its target (0 without focus).
+  const focus = a.focus ? focusStart(ctx, st, a) : 0;
   st.lastAttackTick = tick;
   st.nextAttackTick = tick + interval;
   st.impactTick = tick + windup;
@@ -168,6 +173,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     attackIndex: ai,
     ...(st.chargeSwing === true ? { charge: true as const } : {}),
     ...(st.shoveSwing === true ? { shove: true as const } : {}),
+    ...(focus > 0 ? { focus } : {}),
   });
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
 }
@@ -189,7 +195,10 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   if (st.wedgeSwing) st.wedgeSwing = false;
   if (shove > 0) st.shoveSwing = false;
   if (ai === 0) st.bite = false;
+  // Focus (A18.17.17): the step's multiplier, or the run ends on a whiff; Rampage: its stacks' extra targets.
+  const focusBp = a.focus ? focusLand(ctx, st, a, valid) : undefined;
   if (!valid) return;
+  const extra = u.kills !== undefined ? rampageTargets(ctx, u) : 0;
   const dmg = u.dmg[ai] ?? 0;
   const vsBase = u.vsBase[ai] ?? 0;
   const buff = unitDamageBonusBp(ctx, u);
@@ -232,10 +241,15 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
     imp.shove = shoving;
     imp.shoveKb = shove;
     if (wedge) imp.wedgeBp = wedge.behindBp;
+    if (focusBp !== undefined && focusBp > BP) imp.focusBp = focusBp;
+    if (extra > 0) imp.extraTargets = extra;
     ctx.impacts.push(imp);
     return;
   }
-  const toX = st.targetId === BASE_TARGET ? xOf(0, other(u.side)) : (findUnit(ctx, st.targetId)?.x ?? u.x);
+  const tu = st.targetId > 0 ? findUnit(ctx, st.targetId) : undefined;
+  const toX = st.targetId === BASE_TARGET ? xOf(0, other(u.side)) : (tu?.x ?? u.x);
+  // Spotting (A18.17.17): a shot at a marked enemy beyond the troop's own range.
+  const spotted = tu !== undefined && ctx.econ.spotting !== null && spottedShot(ctx, u, r, a, tu);
   for (let v = 0; v < a.volley; v += 1) {
     // A unit volley with scatter (SIM_VERSION 7.2.0, Gunpowder wave: the Rocket Cart) lands each projectile
     // within ±scatter of the aim point, like the Congreve turret (sim RNG; no draw when scatter is 0).
@@ -263,6 +277,10 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       ...(fh && v === 0 ? { bonusBp, bonusKb: fh.kb } : vsCharge > 0 && v === 0 ? { bonusBp } : {}),
       // A shove shot (A18.17.3) rides on the first projectile of the volley, like a ranged first hit.
       ...(shoving && v === 0 ? { shove: true, shoveKb: shove } : {}),
+      // Focus (A18.17.17) rides on the first projectile of the volley, like a first hit; Rampage on every one.
+      ...(focusBp !== undefined && focusBp > BP && v === 0 ? { focusBp } : {}),
+      ...(extra > 0 ? { extraTargets: extra } : {}),
+      ...(spotted ? { spotted: true } : {}),
     });
   }
 }

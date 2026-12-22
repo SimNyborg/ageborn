@@ -29,6 +29,7 @@ import { raidPassable } from '../signatures';
 import { MAX_HALF, unitsBetween } from '../spatial';
 import { BASE_TARGET, LANE, NO_TARGET, other, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
+import { isSpotted, spotExtra, spotReach } from './spotting';
 
 /** An attack's range for this unit: the card range plus research (Long Draw, ranged attacks only; A18.5.2). */
 export function rangeOf(ctx: Ctx, u: UnitRt, a: AttackRules): number {
@@ -84,7 +85,9 @@ function bestUnitCandidate(
   forts: FortMode = NO_FORTS,
 ): Pick | null {
   let best: Pick | null = null;
-  const reach = maxDist + r.half + MAX_HALF;
+  // Spotting (A18.17.17): a full-range scan of a spotter's first attack also reaches marked enemies beyond its range.
+  const spot = maxDist >= rangeOf(ctx, u, a) ? spotReach(ctx, r, a) : 0;
+  const reach = maxDist + spot + r.half + MAX_HALF;
   const foes = unitsBetween(ctx, other(u.side), u.x - reach, u.x + reach, ctx.scratch);
   const raid = (r.sig?.raider ?? null) !== null;
   for (let i = 0; i < foes.length; i += 1) {
@@ -96,7 +99,7 @@ function bestUnitCandidate(
     // A raider runs past shooters and supports: never a candidate (A18.17.3).
     if (raid && raidPassable(ctx, er)) continue;
     const d = edgeDist(u.x, r.half, e.x, er.half);
-    if (d > maxDist || d < a.minRange) continue;
+    if ((d > maxDist && (spot === 0 || d > maxDist + spot || !isSpotted(ctx, e))) || d < a.minRange) continue;
     if (onlyBlocking && (e.air || !isAheadOrLevel(u.side, u.x, e.x) || (isFort && !e.fort?.done))) continue;
     const cls = priorityClass(prio, er);
     if (!best || cls < best.cls || (cls === best.cls && (d < best.dist || (d === best.dist && e.id < best.id)))) {
@@ -167,7 +170,7 @@ function currentTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, target
   if ((r.sig?.raider ?? null) !== null && raidPassable(ctx, er)) return null;
   const d = edgeDist(u.x, r.half, e.x, er.half);
   const contact = e.fort !== undefined && contactFort(ctx, u, ai) === e.id;
-  if (!contact && (d > rangeOf(ctx, u, a) + leash || d < a.minRange)) return null;
+  if (!contact && (d > rangeOf(ctx, u, a) + spotExtra(ctx, r, a, e) + leash || d < a.minRange)) return null;
   return { id: e.id, cls: priorityClass(a.priority, er), dist: d, fort: e.fort !== undefined };
 }
 
@@ -295,7 +298,7 @@ export function targetInRange(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number): bo
   if (e.fort && !fortAllowed(ctx, u, a, e)) return false;
   if (e.fort && contactFort(ctx, u, ai) === e.id) return true;
   const d = edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half);
-  return d <= rangeOf(ctx, u, a) && d >= a.minRange;
+  return d <= rangeOf(ctx, u, a) + spotExtra(ctx, r, a, e) && d >= a.minRange;
 }
 
 /** Is the target still valid for a pending impact (alive, hittable, within range + leash)? */
@@ -309,7 +312,7 @@ export function targetValidForImpact(ctx: Ctx, u: UnitRt, r: UnitRules, ai: numb
   if (r.bomber && ai === 0) return centreDist(u.x, e.x) <= r.bomber.window + ctx.econ.leash;
   if (e.fort && !fortAllowed(ctx, u, a, e)) return false;
   if (e.fort && contactFort(ctx, u, ai) === e.id) return true;
-  return edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half) <= rangeOf(ctx, u, a) + ctx.econ.leash;
+  return edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half) <= rangeOf(ctx, u, a) + spotExtra(ctx, r, a, e) + ctx.econ.leash;
 }
 
 // ---------------------------------------------------------------------------------------------
