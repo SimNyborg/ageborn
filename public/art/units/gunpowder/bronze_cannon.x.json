@@ -2,8 +2,8 @@
  "frames": {
   "bronze_cannon_attack_b_01": {
    "frame": {
-    "x": 258,
-    "y": 321,
+    "x": 273,
+    "y": 231,
     "w": 125,
     "h": 94
    },
@@ -26,8 +26,8 @@
   },
   "bronze_cannon_attack_b_01_team": {
    "frame": {
-    "x": 387,
-    "y": 319,
+    "x": 411,
+    "y": 2,
     "w": 89,
     "h": 87
    },
@@ -50,8 +50,8 @@
   },
   "bronze_cannon_attack_b_02": {
    "frame": {
-    "x": 126,
-    "y": 321,
+    "x": 2,
+    "y": 324,
     "w": 128,
     "h": 95
    },
@@ -74,8 +74,8 @@
   },
   "bronze_cannon_attack_b_02_team": {
    "frame": {
-    "x": 411,
-    "y": 2,
+    "x": 358,
+    "y": 329,
     "w": 92,
     "h": 88
    },
@@ -99,17 +99,17 @@
   "bronze_cannon_attack_b_03": {
    "frame": {
     "x": 2,
-    "y": 141,
+    "y": 233,
     "w": 143,
-    "h": 86
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 145,
-    "y": 88,
+    "y": 87,
     "w": 143,
-    "h": 86
+    "h": 87
    },
    "sourceSize": {
     "w": 393,
@@ -122,8 +122,8 @@
   },
   "bronze_cannon_attack_b_03_team": {
    "frame": {
-    "x": 402,
-    "y": 118,
+    "x": 247,
+    "y": 338,
     "w": 107,
     "h": 84
    },
@@ -146,18 +146,18 @@
   },
   "bronze_cannon_attack_b_04": {
    "frame": {
-    "x": 126,
-    "y": 231,
+    "x": 2,
+    "y": 141,
     "w": 143,
-    "h": 86
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 143,
-    "y": 89,
+    "y": 87,
     "w": 143,
-    "h": 86
+    "h": 88
    },
    "sourceSize": {
     "w": 393,
@@ -170,7 +170,7 @@
   },
   "bronze_cannon_attack_b_04_team": {
    "frame": {
-    "x": 2,
+    "x": 134,
     "y": 338,
     "w": 109,
     "h": 84
@@ -218,7 +218,7 @@
   },
   "bronze_cannon_attack_b_05_team": {
    "frame": {
-    "x": 2,
+    "x": 149,
     "y": 231,
     "w": 120,
     "h": 103
@@ -266,8 +266,8 @@
   },
   "bronze_cannon_attack_b_06_team": {
    "frame": {
-    "x": 273,
-    "y": 231,
+    "x": 402,
+    "y": 118,
     "w": 105,
     "h": 84
    },
@@ -314,8 +314,8 @@
   },
   "bronze_cannon_attack_b_07_team": {
    "frame": {
-    "x": 382,
-    "y": 231,
+    "x": 402,
+    "y": 206,
     "w": 100,
     "h": 84
    },

@@ -66,7 +66,7 @@ for (const vp of VIEWPORTS) {
       await open(page, 'capsules-sundial', vp);
       const notice = page.getByTestId('sundial-notice');
       await expect(notice).toBeVisible({ timeout: 30_000 });
-      await expect(notice).toContainText('It readies one every 5 hours and holds up to 34.');
+      await expect(notice).toContainText('one every 5 hours, up to 34');
       await page.getByTestId('sundial-notice-close').click();
       // The preview services only log the close; the real app clears the flag (unit-tested).
       await open(page, 'capsules', vp);

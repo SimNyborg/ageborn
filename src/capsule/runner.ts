@@ -56,7 +56,7 @@ export interface RunnerState {
   index: number;
   kind: StepKind;
   phase: 'run' | 'done';
-  /** "Tap on the beat!" is shown late in the charge and through the strikes until the first tap. */
+  /** "Tap on the beat" is shown late in the charge and through the strikes until the first tap. */
   prompt: 'tap' | null;
   canSkip: boolean;
   canFastForward: boolean;

@@ -28,6 +28,13 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   d91bc16 (no newer hash had come); before tree `S/polish/before4-tree` (d91bc16) on 8206, the worktree on 8207, the two
   production builds (`S/polish/dist4-before`, `dist4-after`) on 8206 and 8208; ui-budget 280/280 (section 8). Done
   16:12 UTC; servers stopped by PID.
+- **Job 5** (2026-12-22, item 55's Q4, calmer screens: T-U5 to T-U8): `main-ipy06f` 35372c9 merged first (cbe070b);
+  before tree `S/polish/before5-tree` (cbe070b) on 8206, the worktree on 8207, the production build `S/polish/dist5`
+  on 8208 for ui-budget (section 9). Done 16:40 UTC; servers stopped by PID.
+- **Job 6** (2026-12-22, from 17:20 UTC; `main-ipy06f` 78bec98 merged first, 5ed8188): the tray's names all or none,
+  `fit.ts` without condensing, and item 55's Q1 copy pass (section 10). The worktree on 8207, the production build
+  `S/polish/dist6` on 8208 for ui-budget; the Kokoro voice in `S/polish/kokoro` (models from the kokoro-onnx release,
+  SHA-256 as the recipe), deleted after the render.
 
 ## 1. Fonts (T-U1)
 
@@ -316,6 +323,268 @@ warm light with three dark smudges, the after the lockup over the warm light alo
 `src/app/ui/app.css` and `src/app/screens/replay/replay.css` are `var()` fallbacks behind theme tokens that
 `theme.css` defines (slate), so they never draw.
 
+## 9. Job 5: calmer screens (item 55 Q4: T-U5 to T-U8)
+
+On `polish` cbe070b (`main-ipy06f` 35372c9 merged; the one conflict, `docs/decisions.md`, had both sides appending).
+Before tree `S/polish/before5-tree` (a `git archive` of cbe070b) on 8206, the worktree on 8207. Captures
+`S/polish/cap5.mjs` (jobs `gallery` with `--open` for "More stats" opened, `sig` for card details in the game on
+drop-1 content (`?dev=1&sig=1`) or live content (`--live`), `battle` for the onboarding battle on the dev autopilot
+with a probe of the fitted names, `modes` for Mode select), shots `S/polish/shots5/`, boards `S/polish/boards5/`.
+
+**T-U8, squeezed and covered text** (HUD's files: db03e8c, 4b10ed7).
+- **Tray names keep their letters** (`src/ui/hud/nameFit.ts`, with its test). A name is set at the HUD's size (12 px,
+  11 px on short screens) and measured in its own face on a canvas (refit when the fonts arrive). Too wide, it first
+  shrinks evenly in half pixels down to the 11 px floor, then breaks its longest word with a hyphen at the best-ranked
+  syllable boundary (after a hyphen, between two consonants that are not a digraph or an onset, before an onset;
+  three letters a side), two lines at most. A name that fits none of these at 11 px is hidden, the portrait and cost
+  staying, instead of being squeezed sideways. In the onboarding battle (probe in `cap5.mjs battle`): at 1280 x 720
+  every name whole at 12 px; at 844 x 390 every name at 11 px, "Long-/bowman" hyphenated; at 667 x 375 (35 px cards)
+  "Bon-/ker", "Peb-/bler", "Foot-/man", "Cor-/sair", "Fusi-/lier" hyphenated and Longbowman, Photon Knight and Pulse
+  Trooper hidden (they were condensed to about 60% before).
+- **The "level badge" over Pulse Trooper was the queue count.** It now rests above the card's top-left corner; the
+  card's counter tab and a refused-tap reason step up over it while it shows.
+- **"Evolving..." sits beside the Evolve button** (its arrow pointing left), off the gold counter.
+- **The wait pill on 35 px cards** sits low in the name's place (the name hides while the wait counts), clear of the
+  cost pill. db03e8c's rule lost to the base rule further down the file (same weight); 4b10ed7 fixes that.
+- The same probe found no label condensed by the HUD's other fitter (`fit.ts`: the Council and Stance labels, the
+  foe's name, the slot tags) at the three sizes. It still condenses them (down to 62%) when they do not fit; left to
+  HUD (named in "Open" below).
+
+**T-U6, caps, chips and badges** (6362357 HUD's files; 35d6fbe SIG-UI's `collection.css`, one rule; 01270b8).
+- **Caps only for short tags.** 64 rules lose `text-transform: uppercase` (tracking 0.03em or more becomes 0.01em):
+  8 in the HUD, the Album's filter label, and 55 across the screens (section titles and kickers: In battle,
+  Available, Locked, Strong vs, Weak vs, place names, legends). 33 stay, all of the kinds ui-plan 3.3 allows: tags
+  (LIVE, VS, AI, NEW, the rarity word, key badges), short button labels and peak words (Victory, Level up).
+- **One class mark and one state mark per tile** (`CardTile.tsx`). A named tile shows its class once, the glyph with
+  its word under the name in sentence case; the corner glyph stays only on unnamed tiles (the battle tray, xs
+  tiles). One state mark, by priority: locked, NEW, upgrade ready, equipped. A power in the In battle row drops its
+  reach glyph (the slot's own tag says Home or Field).
+- **The "New: 3 decks" tip covers no label** (`Decks.tsx`, `WarPlanScreen.tsx`). On Army it lies over the In battle
+  label row as a band, its pointer up at the deck switch, the labels fading under it and no card covered; on Home
+  it takes the length line's place on the plate, its pointer down at the switch. It shows for 5 s, then never again.
+
+**T-U7, the numbers that decide** (f0fb097; 1b89c1c and 6cd98e0 in the card detail).
+- **`KeyStats`** (`src/ui/components/KeyStats.tsx`): up to three figures, each with its own icon, the value in the
+  display face (26 px, 22 px on phones) and the next level's gain in green; **More stats** is a quiet full-width row
+  button (44 px, slate ring), its chevron turning, the body fading and sliding in (a fade only under Reduce motion).
+- **New icons** in the kit's style: a heart (HP), the Support cross (healing), a blade, the blade with a swing arc (per
+  second), an arrow in a straw target (range), a marching boot (speed), a burst (splash).
+- **Three per class** (`keyStatIds` in `model/cards.ts`): infantry, heavy and air: HP, damage per second, speed; ranged:
+  damage per second, range, HP; anti-heavy: damage per second, HP, range; siege: base damage, range, splash (else
+  damage per second); support: healing per second, HP, range; turrets: damage per second, range, splash. A healer's
+  healing per second is a new stat row read from its heal ability and scaled by level like HP, as the sim scales the
+  heal pool (in-battle research not shown). Powers: cost, reload and targets (or the warning time). Forts, per kind:
+  a wall HP, cost and army size; a tower damage, range and HP; a camp levy time, levy size and cost; a trap charges,
+  damage and splash. Everything else (the other rows, the size and tag pills, the damage modifiers, a power's
+  targeting sentence, a fort's traits and level note) sits behind More stats.
+- **Order:** the class counters stay first (the owner's request, ui-plan 4.4; a test holds it), then the figures, then
+  the card text and More stats. On drop-1 cards the signature block leads as before, so on a phone their figures sit
+  under the fold of the right column, where the stat table was.
+- The armed upgrade lights the figures' gains as it lit the rows, and the level-up ticks them.
+- **Profile:** Best trophies, the record and Collection large; the other eight behind More stats as quiet rows (label,
+  then figure), not eleven equal tiles.
+- Checked in the gallery (11 cards and the Profile, closed and opened) and in the game on drop-1 content (Bonker,
+  Atlatl Thrower, War Elephant, Scorpion, Herbalist, Hydra, Longbowman, the Legion) and on live content (the four
+  Stone forts, the Friar, Meteor Shower, Horse Artillery), at 844 x 390 and 1280 x 720. That run found a fort with two
+  More stats buttons (a field tower's hit pills had their own); 6cd98e0 puts them with its traits.
+
+**T-U5, Mode select** (c974e6f, 445c917).
+- **One stage for every card:** a dusk sky over a strip of lane, the same on each; no card has a colour of its own (the
+  rainbow headers and the hill silhouettes, `ModeScene.tsx`, are gone).
+- **Each mode's own picture from the game's art** (`ModeArt.tsx`): the Ladder your base and the foe's in the war's
+  last age (blue banners you, the foe's colour them; it follows the length picker); Quick Battle the General its
+  difficulty sends (it changes with the difficulty); the Daily Challenge the Age Capsule its first win banks, on the
+  capsule pedestal (Amber once won); Skirmish three Generals to choose from (the first, the Echo, the last); Conquest
+  the next General on the board in front of their stronghold. On phones the picture is a small window beside the title.
+- **One primary:** the selected card's button is gold and the screen's one `data-primary`; the others are slate. A tap
+  on a card (or focus inside it) selects it with the toggle sound; the card rises 3 px in a gold ring and its title
+  turns gold; every button still starts its mode at once. Home's mode is selected on arrival (Skirmish when the
+  screen opens on its setup). The Ladder leads, then the AI modes in the Modes panel's order.
+- Titles in sentence case in the display face; on short phones (844 x 340, 800 x 360) the header slims so the
+  pickers keep their room.
+
+**Boards** (`S/polish/boards5/`, before left, after right; 844 x 390 and 1280 x 720 unless named):
+- `modes-{phone,desktop}-1.png`: Mode select;
+- `gallery-{phone,desktop}-1..4.png`: Army, Home, the Profile, the Album, Mode select and 11 card details (the Album
+  after has a hover tooltip open, left over from the capture's last click; it is not part of the change);
+- `drop1-{phone,desktop}-1..2.png`: eight drop-1 card details in the game;
+- `forts-powers-{phone,desktop}-1..2.png`: the Stone forts, the Friar, two powers;
+- `more-open-{phone,desktop}-1..7.png`: every card detail and the Profile with More stats closed (left) and open
+  (right), after only;
+- `hud-{small,phone,desktop}-*.png`: the onboarding battle at 667 x 375, 844 x 390 and 1280 x 720 (the same seed and
+  autopilot, so the frames match closely; small and phone taken after 4b10ed7); `hud-small-tray-zoom.png`: the
+  667 x 375 tray close up, five frames.
+
+**The AI-tells pass** (ai-tells Part 8). UI-6 (identical cards): Mode select's cards keep one size (a selected card that
+grew would shift the row on every tap), and the hierarchy now comes from the ring, the lift, the gold title and the one
+gold button. UI-10 (rotating colours): gone; colour on the screen is gold for the choice, the art's own team colours,
+and the gold-tinted notes the screen had before (the length note, Gold Rush). UI-4 and UI-8 (chips and caps): one
+class and one state mark per tile, caps on tags only. UI-9 (spreadsheet stats): three figures with icons, the rest on
+request. Copy: four new strings ("More stats", "Less", "Healing per second", "Your units"), plain and in sentence
+case; no exclamation marks, no em dashes.
+
+**Open, for other tracks or later:**
+- HUD: `fit.ts` still condenses the Council, Stance, slot-tag and foe-name labels sideways when they do not fit (none
+  did in this job's frames); the same even-shrink-then-shorter-name rule as the tray would finish T-U8 there.
+- Three tray names hide on 35 px cards (667 x 375): a third line, or wider cards there, would show them.
+- Mode select's gold-tinted length note and the Gold Rush box predate this job; a neutral note would leave gold to
+  the choice alone.
+
+## 10. Job 6: the tray's names, the HUD's labels and the copy pass (item 55 Q1)
+
+On `polish` 5ed8188 (`main-ipy06f` 78bec98 merged; `docs/decisions.md` had both sides appending). Captures
+`S/polish/cap5.mjs battle` (the onboarding battle on the dev autopilot at 667 x 375, 800 x 360, 844 x 390 and
+1280 x 720, with a probe of every fitted label and name), `S/polish/j5/names_probe.mjs` (every troop name through
+`nameFit.ts` at a given width, in the name's own face) and `S/polish/j5/card_width.mjs` (the tray cards' widths).
+
+### The tray: all names or none (the orchestrator's decision)
+
+- **Measured.** A tray card is 52 px inside at 844 x 390 (48 px for its name, which has 2 px side padding), 50 at
+  800 x 360, 31 at 667 x 375 and 84 at 1280 x 720 (11 px names below 500 px of height, 12 px above).
+- **The rule** (`Tray.tsx` `trayNamesOff`): at a width where any troop a tray can hold would lose its name (two lines
+  at 11 px, one hyphen), no card shows a name; the portrait and the cost carry the card. It is decided over the whole
+  roster of the match's content (summons, levies and hidden cards left out), cached per width and face, so a tray
+  never changes between named and nameless within a match.
+- **844 x 390 keeps its names.** At 48 px six names of the roster needed a third line; they get a short tray name
+  (`hud.trayName`, the HUD's strings): Greatsword Knight -> Greatsword, Warhammer Sergeant -> Sergeant, Land
+  Dreadnought -> Dreadnought, Mammoth Matriarch -> Matriarch, Clockwork Tinker -> Tinker, Behemoth Tank -> Behemoth.
+  The seventh, Star Legionnaire, is renamed below (Deckhand).
+- **Result** (probe): 1280 x 720 every name at 12 px; 844 x 390 every name at 11 px ("Long-bowman" hyphenated);
+  800 x 360 and 667 x 375 no names. 800 x 360 falls under the rule too: Battering Ram, Rifle Grenadier and Overclock
+  Engineer need a third line in 46 px.
+
+### The HUD's other labels (`fit.ts`)
+
+No label is condensed sideways any more. A label wider than its room shrinks evenly in half pixels to the 11 px floor;
+below it the Council, Evolve and Stance labels give way to their icons (the label keeps its box, unseen, so the fit can
+measure it again when the room grows) and the foe's name ends in an ellipsis (it no longer drops to the first word).
+The Council, Evolve and Stance labels are 11 px already, so they never shrink: they fit or show the icon. In this job's
+frames at the four sizes no label needed either.
+
+### The copy pass (Q1)
+
+**T-C1, the Cosmic and Future rosters by method** (ids unchanged; every name below was searched on the web for games,
+brands and films that use it):
+
+| Cosmic, old | new | id | kind |
+|---|---|---|---|
+| Star Legionnaire | Deckhand | `star_legionnaire` | troop |
+| Ion Ranger | Lens Ranger | `ion_ranger` | troop |
+| Graviton Halberdier | Can Opener | `graviton_halberdier` | troop |
+| Starwarden | Beacon Keeper | `starwarden` | troop |
+| Warp Stalker | Queue Jumper | `warp_stalker` | troop |
+| Void Skimmer | Board Bandit | `void_skimmer` | troop |
+| Nova Thrower | Sunball Thrower | `nova_thrower` | troop |
+| Antimatter Rifler | Tank Popper | `antimatter_rifler` | troop |
+| Bio-Weaver | Tendril Nurse | `bio_weaver` | troop |
+| Void Whisperer | Hush Monk | `void_whisperer` | troop |
+| Star Fighter | Strafer | `star_fighter` | troop |
+| Gravity Sage | Sky Hermit | `gravity_sage` | troop |
+| Star Leviathan | Moon Whale | `star_leviathan` | troop |
+| Star Recruit | Space Cadet | `star_recruit` | the camp's levy |
+| Ion Turret | Ray Gun | `ion_turret` | turret |
+| Starburst Gun | Sparkler | `starburst_gun` | turret |
+| Starfall Battery | Shard Launcher | `starfall_battery` | turret |
+| Tachyon Lance | Skewer Beam | `tachyon_lance` | turret |
+| Event Horizon | Plughole | `event_horizon` | turret |
+| Starfall | Glass Rain | `starfall` | power |
+| Singularity | Black Hole | `singularity` | power |
+| Pulsar Pulse | Lighthouse Sweep | `pulsar_pulse` | power |
+| Warp Strike | Drop Pods | `warp_strike` | power |
+| Ion Strike | Pinpoint | `ion_cannon` | power |
+| Void Rampart | Bulkhead | `void_rampart` | fort (wall) |
+| Ion Spire | Bolt Buoy | `ion_spire` | fort (tower) |
+| Warp Barracks | Shuttle Pad | `warp_barracks` | fort (camp) |
+| Star Bulwark | Crater Bunker | `star_bulwark` | fort (wall) |
+| Stardust Snare | Glitter Trap | `stardust_snare` | fort (trap) |
+
+| Future, old | new | id | kind |
+|---|---|---|---|
+| Photon Knight | White Knight | `photon_knight` | troop |
+| Pulse Trooper | Long Shot | `pulse_trooper` | troop |
+| Chrono Titan | Clock Titan | `chrono_titan` | troop |
+| Plasma Lancer | Lance Corporal | `plasma_lancer` | troop |
+| Holo Projector | Projectionist | `holo_projector` | troop |
+| Particle Cannon | Dish Crawler | `particle_cannon` | troop |
+| Holo Decoy | Stand-In | `holo_decoy` | the Projectionist's summon |
+| Pulse Laser | Laser Pointer | `pulse_laser` | turret |
+| Plasma Mortar | Goo Mortar | `plasma_mortar` | turret |
+| Gravity Well | Huddle Gun | `gravity_well` | turret |
+| Stasis Field | Freeze Frame | `stasis_field` | power |
+
+- Kept because they already follow the method: Hover Tank, Mothership, Crystal Guard, Moonlings, Asteroid Golem,
+  Swarm Matron, Swarmling, Shard Spitter, Comet Run, Solar Flare, Meteor Drizzle; Walker Mech, Rail Gunner, Repair
+  Drone, EMP Saboteur, Android Pair, Barrier Trooper, Hover Biker, Needle Gunner, Crab Mech, Arc Lobber, Overclock
+  Engineer, Jetpack Trooper, Overload Android, Drone Carrier, Attack Drone, Clone Cadet, Mini Mech, Arc Coil, Cryo
+  Pod, Tractor Beam, Orbital Lance, Drone Swarm, Point Defense Grid, Nano Mesh, Nanite Surge, Target Painter, EMP
+  Blackout and the Future forts. The Cosmic Age keeps one "Star" (Star Mortar: it lobs a tiny star) and one "Void"
+  (Void Mine).
+- **Dropped on the way:** Laser Wasp (a Robocraft weapon, found by search), Riot Knight (no game uses it, but it reads
+  as Riot Games), Zapper (Nintendo's NES Zapper) and Lamplighter (a character in The Boys). **Searched, no clash
+  found:** Queue Jumper, Board Bandit, Hush Monk, Sky Hermit, Moon Whale (a "Moon Whalers" title exists), Clock Titan,
+  Strafer, Glitter Trap, Huddle Gun, Goo Mortar, Dish Crawler, Bolt Buoy, Skewer Beam, Tank Popper, Tendril Nurse, Lens
+  Ranger. Space Cadet is an old idiom (also the name of Microsoft's pinball table); the rest are plain words or real
+  objects (Deckhand, Can Opener, Ray Gun, Sparkler, Plughole, Black Hole, Pinpoint, Drop Pods, Bulkhead, Laser
+  Pointer, Freeze Frame, Lance Corporal, Projectionist, Stand-In, White Knight, Long Shot).
+- **What follows the names:** the texts that named a renamed card (Drop Pods: "Four Deckhands drop in"; the Shuttle
+  Pad's Space Cadet; the Projectionist's Stand-Ins; Glass Rain's shards; the Black Hole; Boomsworth's signature line);
+  the skin Starlight Legionnaire -> Night Shift Deckhand; three Cosmic War Path levels named after a renamed card or a
+  franchise: Star Gate -> The Launch Pad, Pulsar Night -> Lighthouse Night, Event Horizon -> The Plughole, The Star
+  Bulwark -> The Crater Bunker. Three cards whose text now matched another age's card say what is their own (Can
+  Opener's gravity halberd, the Sparkler's sparks, the Destrier Knight's lance).
+- **Not changed:** `docs/DESIGN.md` still uses the old names (the ids are the same); it can take the list once the
+  owner has looked at it. The other Cosmic level names (Orbital Ring, Ion Fields, Warp Rift, Tempest Eclipse, Starlight
+  Parade, Graviton Well, Void Puzzle) carry the old stems and are the next candidates.
+
+**T-C3, one term per concept.** The age names follow one pattern: Bronze Age: Hellas -> Bronze Age, Age of Muskets ->
+Gunpowder Age, Industrial Age: Great War -> Industrial Age (the themes stay in the flavour lines). One wording per
+keyword: "Blunt against armor" -> "Blunt: deals less damage to armored targets" (7 cards), "Lance charge" -> "Charge",
+"Hits air" and "Hits air too" -> "Hits ground and air" (19 cards and powers; each hits both), the heal as "Heals the
+two most hurt allies nearby" (the content tests check the number word). The copy guide has the glossary, a template
+per keyword, the age-name pattern and the naming method.
+
+**T-C4, the voiced lines** (the narrator is a local voice, Kokoro v1.0 int8 with the item 39 recipe, so the changed
+lines are re-rendered with it; the text never disagrees with what is heard):
+
+| key | old | new |
+|---|---|---|
+| `narrator.firstEvolve` | A new age dawns! | New age! The old spears go to the museum. |
+| `narrator.firstVictory` | Victory! The first of many. | Victory! Somebody tell their General. |
+| `narrator.firstLegendary` | A Legendary joins your army! | A Legendary! Try not to look too smug. |
+| `cosmetic.quote.epic_battle.text` (chat, not voiced) | What an epic battle! | What a battle! |
+| `card.kennel_master.desc`, `.sig.desc` | unleashes a War Hound | whistles up a War Hound |
+
+Re-rendered with them: the Anti-heavy hint for the three renamed Anti-heavies ("Heavies! Send Lance Corporal.", "...
+Can Opener.", "... Tank Popper."), `tutorial.m1.charge`, `tutorial.hint.crumbling` and `capsule.tapStarter` (their "!"
+went). 9 rendered, 46 kept (`src/audio/voice.gen.ts`).
+
+**T-C5, "!" only at peaks.** Kept on Victory, Fight, a new arena, Codex Level up, the age-up and phase banners, NEW,
+the capsule strikes and foils, the hit words, chat, emotes and quotes, the Generals' lines, the narrator and the
+War Path's "cleared". Taken off: Reward claimed (2), Crafted (2), Skin crafted, Copied, Save imported, Complete, New
+title, Clay Capsule earned, War Chest full, Good session, Opponent found, Unlocked, New units, Forts, {region}
+complete, Drag onto the battlefield, Tap on the beat, Tap to crack it open, the two "New!" pointers (now "New: ..."),
+two tutorial lines, the online tip, and the three signature hints ("Tortoise: arrows glance off; melee breaks it.").
+
+**T-C6, the premium cosmetics:** Sun-Emperor Crown -> Sunday Crown, Chrono Hourglass Helm -> Egg-Timer Helm, Starborn
+Halo -> Gold Star Halo, Phoenix Mantle -> Bonfire Mantle, Dragonscale Armour -> Lizard Mail, Nebula Cape ->
+Planetarium Cape, Aeon Armour -> Overtime Armour, Aeon Collection -> Hourglass Collection, Aeon Hourglass -> Garden
+Hourglass, Eternal Dawn -> Early Riser (the Aeon capsule tier keeps its name).
+
+**T-C7, one-line notices:** the Sundial ("Finish any battle to claim a Sundial Capsule: one every {h} hours, up to
+{max}. Your charges became capsules, ..."), the capsule ladder ("Gold and Platinum now sit above Jade; your unopened
+Aeon Capsules became Gold, with 100 Dust more."), its legacy lines ("{n} Aeon Capsules you had already earned are on
+your shelf.") and the Supply rule ("Your leftover Supply allowance still turns into a Supply Capsule every {n}
+matches.").
+
+**The tests** (`tests/integrity/copyLint.test.ts`): no em dash; none of the copy guide's banned words ("epic" and
+"legendary" only as the rarities, one chat pun allowed); no residue, placeholders or raw keys; no model sentence
+shapes; "!" only on the peak keys; at most one "Star" and one "Void" card name per age; no description shared by cards
+of different ages beyond an allowlist that may only shrink. Today's allowlist: Friar = Field Surgeon (Pikeman = the
+old Graviton Halberdier and Grapeshot Gun = the old Starburst Gun left it with the renames).
+
+**Boards** (`S/polish/boards6/`): `hud-{small,android,phone,desktop}`: the tray and labels at the four sizes (job 5's
+frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renamed cards' details.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -340,6 +609,27 @@ warm light with three dark smudges, the after the lockup over the warm light alo
   844 x 340, 800 x 360 and 1280 x 720, Chromium, against the merged tree's production build served under
   `/ageborn/`, inside `quiet.sh` with the e2e lock taken inside, 15:52-16:04 UTC): **280 passed** in 11.0 min, no clip;
   the one note is the backlog page's 11 px "A win pays" on Mode select at 1280 x 720, as in job 3, not this job's.
+
+- **Job 5** (through `heavy.sh`, on the job's tree at 445c917): `tsc --noEmit` passes; eslint passes on every changed
+  script (the HUD's `Tray.tsx`, `Reason.tsx`, `nameFit.ts` and its test, `CardTile.tsx`, `KeyStats.tsx`, `icons.tsx`,
+  `Decks.tsx`, `WarPlanScreen.tsx`, the card detail, `ProfileScreen.tsx`, `model/cards.ts`, Mode select);
+  `tests/integrity`, `src/ui` and `src/app/test`: 105 files, 1,369 passed, 1 skipped. **ui-budget** (the whole spec,
+  every page at 844 x 390, 844 x 340, 800 x 360 and 1280 x 720, Chromium, against 445c917's production build served
+  under `/ageborn/`, inside `quiet.sh` with the e2e lock taken inside, 16:16-16:26 UTC): **280 passed** in 9.5 min, no
+  clip, no flaky test. Its one backlog note was the old 11 px "A win pays" on Mode select at 1280 x 720; 00f84e5 sets
+  it at 12 px, and the spec's Mode select tests (the page at the four sizes and UA-01's picker hit test) pass again on
+  the dev server after it: 8 passed. 4b10ed7 (one HUD rule) came after the build; the spec draws no battle tray.
+
+- **Job 6** (through `heavy.sh`): `tsc --noEmit` passes; eslint passes on every changed script (`fit.ts`, `Tray.tsx`,
+  `Council.tsx`, `Stance.tsx`, `TopBar.tsx`, `nameFit.ts` and the two HUD tests); `tests/integrity` (with the new copy
+  lint), `src/content`, `src/ui`, `src/app`, `src/tutorial`, `src/audio`, `src/meta`, `src/i18n`, `src/capsule` and
+  `src/save`: 213 files pass; under a machine load of 21-27 on 4 cores five files (`meta` roll, matchmaking,
+  onlinePlayer and capsuleLadder, `tests/integrity/damageBundles`, the two replay tests of `src/app`) hit vitest's
+  5 s timeout and pass with a 120 s timeout, untouched by this job; `src/ui/hud/test` again after the last tray
+  change: 15 files, 124 passed. The render reported 9 lines rendered and 46 kept, and `src/app/test/narration.test.ts`, which fails while any voiced line's text differs from its string, passes (55 lines).
+  **ui-budget** (the whole spec, every page at the four sizes, Chromium, against d016476's tree built and served under
+  `/ageborn/`, inside `quiet.sh` with the e2e lock inside, 18:37-18:48 UTC): **280 passed** in 10.9 min, no clip, no
+  flaky test and no backlog note (the renamed cards and the new strings fit everywhere it looks).
 
 ## Commits
 
@@ -366,3 +656,15 @@ warm light with three dark smudges, the after the lockup over the warm light alo
   pills and the tester chips; 5ea1e0a the splash troops' own shadows; ec05527 the Aeon rim a lighter tone; 0160d96 the
   unearned star's socket; ed3d1c6 the merge of `main-ipy06f` d91bc16; the commit carrying this version of the report:
   the decisions entry and the report.
+- (job 5, on `main-ipy06f` 35372c9) cbe070b the merge; db03e8c the tray's fitted names, the queue count above the
+  card, the Evolve reason beside its button (HUD's files); 6362357 the HUD's caps (HUD's files); 35d6fbe the Album's
+  filter label (SIG-UI's `collection.css`, one rule); 01270b8 the caps pass, one class and one state mark per tile,
+  the deck tip off the labels; f0fb097 `KeyStats`, the stat icons and the Profile; 1b89c1c the card detail's figures
+  (SIG-UI's card detail); 6cd98e0 one More stats on a fort; c974e6f and 445c917 Mode select; 4b10ed7 the tiny cards'
+  wait pill (HUD's `hud.css`, one rule); d9f65dd the decisions entry and the report; 00f84e5 Mode select's reward
+  label at 12 px; the commit carrying this version of the report: the checks.
+- (job 6, on `main-ipy06f` 78bec98) 5ed8188 the merge; b3b535a no HUD label condensed, a tray all names or none
+  (HUD's files); f23ef9b the copy pass (the renames, "!", the notices, the cosmetics, the narrator re-voiced); f9f7471
+  the copy lint and the copy guide; 2525c10 the tray's measured name box and three more tray names (HUD's files);
+  2f522f9 the guide's tray rule; d016476 the decisions entry and the report; the commit carrying this version of the
+  report: the checks.

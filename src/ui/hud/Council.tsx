@@ -92,7 +92,9 @@ export function CouncilButton(p: { c: HudCtx; v: CouncilView; open: boolean; onT
   const labelEl = useRef<HTMLSpanElement>(null);
   // The pill's padding (3 px a side on phones) and outline stay inside the button's width, so the
   // Council and Evolve labels never overlap in the tight tray (A18.9 seven cards).
-  useFitLabel(labelEl, () => (self.current ? self.current.clientWidth - 8 : 0), [c.compact, c.t('hud.council.buttonShort')]);
+  // Below the 11 px floor the label gives way to the button's own badge (item 55, T-U8: never squeezed sideways).
+  const [labelOff, setLabelOff] = useState(false);
+  useFitLabel(labelEl, () => (self.current ? self.current.clientWidth - 8 : 0), [c.compact, c.t('hud.council.buttonShort')], (fits) => setLabelOff(!fits));
   // Completion: a springy pop (the sparks are CSS, keyed by `burst`).
   const lastBurst = useRef(p.burst);
   useEffect(() => {
@@ -155,7 +157,7 @@ export function CouncilButton(p: { c: HudCtx; v: CouncilView; open: boolean; onT
         ) : null}
         {c.keys ? <kbd class="hud-key">G</kbd> : null}
       </button>
-      <span class="hud-cbtn-label" data-tag>
+      <span class={cls('hud-cbtn-label', labelOff && 'is-off')} data-tag>
         <span ref={labelEl} class="hud-fit">
           {c.t('hud.council.buttonShort')}
         </span>

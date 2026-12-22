@@ -26,7 +26,7 @@
   },
   "corsair@ghost_corsair_idle_00_team": {
    "frame": {
-    "x": 330,
+    "x": 333,
     "y": 526,
     "w": 52,
     "h": 70
@@ -74,9 +74,9 @@
   },
   "corsair@ghost_corsair_idle_01_team": {
    "frame": {
-    "x": 58,
+    "x": 2,
     "y": 526,
-    "w": 51,
+    "w": 52,
     "h": 71
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 124,
     "y": 139,
-    "w": 51,
+    "w": 52,
     "h": 71
    },
    "sourceSize": {
@@ -98,7 +98,7 @@
   },
   "corsair@ghost_corsair_idle_02": {
    "frame": {
-    "x": 349,
+    "x": 350,
     "y": 139,
     "w": 81,
     "h": 101
@@ -122,7 +122,7 @@
   },
   "corsair@ghost_corsair_idle_02_team": {
    "frame": {
-    "x": 325,
+    "x": 384,
     "y": 445,
     "w": 51,
     "h": 74
@@ -146,7 +146,7 @@
   },
   "corsair@ghost_corsair_idle_03": {
    "frame": {
-    "x": 682,
+    "x": 681,
     "y": 2,
     "w": 83,
     "h": 103
@@ -170,9 +170,9 @@
   },
   "corsair@ghost_corsair_idle_03_team": {
    "frame": {
-    "x": 60,
+    "x": 61,
     "y": 445,
-    "w": 50,
+    "w": 51,
     "h": 76
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 124,
     "y": 132,
-    "w": 50,
+    "w": 51,
     "h": 76
    },
    "sourceSize": {
@@ -218,7 +218,7 @@
   },
   "corsair@ghost_corsair_walk_00_team": {
    "frame": {
-    "x": 216,
+    "x": 218,
     "y": 526,
     "w": 46,
     "h": 71
@@ -266,8 +266,8 @@
   },
   "corsair@ghost_corsair_walk_01_team": {
    "frame": {
-    "x": 697,
-    "y": 526,
+    "x": 2,
+    "y": 601,
     "w": 46,
     "h": 68
    },
@@ -314,9 +314,9 @@
   },
   "corsair@ghost_corsair_walk_02_team": {
    "frame": {
-    "x": 666,
+    "x": 671,
     "y": 445,
-    "w": 49,
+    "w": 50,
     "h": 72
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 126,
     "y": 139,
-    "w": 49,
+    "w": 50,
     "h": 72
    },
    "sourceSize": {
@@ -338,7 +338,7 @@
   },
   "corsair@ghost_corsair_walk_03": {
    "frame": {
-    "x": 599,
+    "x": 600,
     "y": 139,
     "w": 69,
     "h": 99
@@ -362,7 +362,7 @@
   },
   "corsair@ghost_corsair_walk_03_team": {
    "frame": {
-    "x": 616,
+    "x": 621,
     "y": 445,
     "w": 46,
     "h": 73
@@ -410,9 +410,9 @@
   },
   "corsair@ghost_corsair_walk_04_team": {
    "frame": {
-    "x": 489,
+    "x": 493,
     "y": 526,
-    "w": 45,
+    "w": 46,
     "h": 70
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 129,
     "y": 142,
-    "w": 45,
+    "w": 46,
     "h": 70
    },
    "sourceSize": {
@@ -434,7 +434,7 @@
   },
   "corsair@ghost_corsair_walk_05": {
    "frame": {
-    "x": 446,
+    "x": 447,
     "y": 347,
     "w": 64,
     "h": 88
@@ -458,18 +458,18 @@
   },
   "corsair@ghost_corsair_walk_05_team": {
    "frame": {
-    "x": 596,
+    "x": 706,
     "y": 526,
-    "w": 47,
-    "h": 69
+    "w": 48,
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 129,
     "y": 144,
-    "w": 47,
-    "h": 69
+    "w": 48,
+    "h": 68
    },
    "sourceSize": {
     "w": 308,
@@ -506,9 +506,9 @@
   },
   "corsair@ghost_corsair_walk_06_team": {
    "frame": {
-    "x": 165,
+    "x": 114,
     "y": 526,
-    "w": 47,
+    "w": 48,
     "h": 71
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 130,
     "y": 138,
-    "w": 47,
+    "w": 48,
     "h": 71
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "corsair@ghost_corsair_walk_07_team": {
    "frame": {
-    "x": 438,
+    "x": 389,
     "y": 526,
-    "w": 47,
+    "w": 48,
     "h": 70
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 129,
     "y": 134,
-    "w": 47,
+    "w": 48,
     "h": 70
    },
    "sourceSize": {
@@ -578,7 +578,7 @@
   },
   "corsair@ghost_corsair_attack_00": {
    "frame": {
-    "x": 434,
+    "x": 435,
     "y": 139,
     "w": 79,
     "h": 101
@@ -602,7 +602,7 @@
   },
   "corsair@ghost_corsair_attack_00_team": {
    "frame": {
-    "x": 2,
+    "x": 58,
     "y": 526,
     "w": 52,
     "h": 71
@@ -650,7 +650,7 @@
   },
   "corsair@ghost_corsair_attack_01_team": {
    "frame": {
-    "x": 538,
+    "x": 543,
     "y": 526,
     "w": 54,
     "h": 69
@@ -698,9 +698,9 @@
   },
   "corsair@ghost_corsair_attack_02_team": {
    "frame": {
-    "x": 114,
+    "x": 116,
     "y": 445,
-    "w": 55,
+    "w": 56,
     "h": 75
    },
    "rotated": false,
@@ -708,7 +708,7 @@
    "spriteSourceSize": {
     "x": 116,
     "y": 136,
-    "w": 55,
+    "w": 56,
     "h": 75
    },
    "sourceSize": {
@@ -746,7 +746,7 @@
   },
   "corsair@ghost_corsair_attack_03_team": {
    "frame": {
-    "x": 2,
+    "x": 52,
     "y": 601,
     "w": 62,
     "h": 67
@@ -794,7 +794,7 @@
   },
   "corsair@ghost_corsair_attack_04_team": {
    "frame": {
-    "x": 564,
+    "x": 569,
     "y": 445,
     "w": 48,
     "h": 73
@@ -842,7 +842,7 @@
   },
   "corsair@ghost_corsair_attack_05_team": {
    "frame": {
-    "x": 113,
+    "x": 166,
     "y": 526,
     "w": 48,
     "h": 71
@@ -868,15 +868,15 @@
    "frame": {
     "x": 2,
     "y": 139,
-    "w": 102,
+    "w": 103,
     "h": 102
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
+    "x": 146,
     "y": 139,
-    "w": 102,
+    "w": 103,
     "h": 102
    },
    "sourceSize": {
@@ -890,9 +890,9 @@
   },
   "corsair@ghost_corsair_attack_06_team": {
    "frame": {
-    "x": 190,
+    "x": 186,
     "y": 601,
-    "w": 54,
+    "w": 55,
     "h": 64
    },
    "rotated": false,
@@ -900,7 +900,7 @@
    "spriteSourceSize": {
     "x": 143,
     "y": 153,
-    "w": 54,
+    "w": 55,
     "h": 64
    },
    "sourceSize": {
@@ -916,15 +916,15 @@
    "frame": {
     "x": 536,
     "y": 2,
-    "w": 69,
+    "w": 68,
     "h": 106
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 147,
+    "x": 148,
     "y": 135,
-    "w": 69,
+    "w": 68,
     "h": 106
    },
    "sourceSize": {
@@ -938,10 +938,10 @@
   },
   "corsair@ghost_corsair_attack_07_team": {
    "frame": {
-    "x": 136,
-    "y": 601,
+    "x": 652,
+    "y": 526,
     "w": 50,
-    "h": 66
+    "h": 68
    },
    "rotated": false,
    "trimmed": true,
@@ -949,7 +949,7 @@
     "x": 146,
     "y": 149,
     "w": 50,
-    "h": 66
+    "h": 68
    },
    "sourceSize": {
     "w": 308,
@@ -964,15 +964,15 @@
    "frame": {
     "x": 677,
     "y": 245,
-    "w": 83,
+    "w": 84,
     "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 145,
+    "x": 144,
     "y": 132,
-    "w": 83,
+    "w": 84,
     "h": 95
    },
    "sourceSize": {
@@ -986,9 +986,9 @@
   },
   "corsair@ghost_corsair_attack_08_team": {
    "frame": {
-    "x": 647,
+    "x": 601,
     "y": 526,
-    "w": 46,
+    "w": 47,
     "h": 69
    },
    "rotated": false,
@@ -996,7 +996,7 @@
    "spriteSourceSize": {
     "x": 142,
     "y": 146,
-    "w": 46,
+    "w": 47,
     "h": 69
    },
    "sourceSize": {
@@ -1010,7 +1010,7 @@
   },
   "corsair@ghost_corsair_attack_09": {
    "frame": {
-    "x": 108,
+    "x": 109,
     "y": 139,
     "w": 87,
     "h": 102
@@ -1034,9 +1034,9 @@
   },
   "corsair@ghost_corsair_attack_09_team": {
    "frame": {
-    "x": 435,
+    "x": 439,
     "y": 445,
-    "w": 45,
+    "w": 46,
     "h": 74
    },
    "rotated": false,
@@ -1044,7 +1044,7 @@
    "spriteSourceSize": {
     "x": 132,
     "y": 138,
-    "w": 45,
+    "w": 46,
     "h": 74
    },
    "sourceSize": {
@@ -1082,9 +1082,9 @@
   },
   "corsair@ghost_corsair_hit_00_team": {
    "frame": {
-    "x": 266,
+    "x": 268,
     "y": 526,
-    "w": 60,
+    "w": 61,
     "h": 70
    },
    "rotated": false,
@@ -1092,7 +1092,7 @@
    "spriteSourceSize": {
     "x": 111,
     "y": 141,
-    "w": 60,
+    "w": 61,
     "h": 70
    },
    "sourceSize": {
@@ -1130,7 +1130,7 @@
   },
   "corsair@ghost_corsair_hit_01_team": {
    "frame": {
-    "x": 704,
+    "x": 705,
     "y": 347,
     "w": 57,
     "h": 81
@@ -1154,7 +1154,7 @@
   },
   "corsair@ghost_corsair_hit_02": {
    "frame": {
-    "x": 609,
+    "x": 608,
     "y": 2,
     "w": 69,
     "h": 104
@@ -1180,7 +1180,7 @@
    "frame": {
     "x": 2,
     "y": 445,
-    "w": 54,
+    "w": 55,
     "h": 77
    },
    "rotated": false,
@@ -1188,7 +1188,7 @@
    "spriteSourceSize": {
     "x": 117,
     "y": 131,
-    "w": 54,
+    "w": 55,
     "h": 77
    },
    "sourceSize": {
@@ -1202,7 +1202,7 @@
   },
   "corsair@ghost_corsair_hit_03": {
    "frame": {
-    "x": 672,
+    "x": 673,
     "y": 139,
     "w": 83,
     "h": 98
@@ -1226,7 +1226,7 @@
   },
   "corsair@ghost_corsair_hit_03_team": {
    "frame": {
-    "x": 386,
+    "x": 441,
     "y": 526,
     "w": 48,
     "h": 70
@@ -1250,7 +1250,7 @@
   },
   "corsair@ghost_corsair_hit_04": {
    "frame": {
-    "x": 517,
+    "x": 518,
     "y": 139,
     "w": 78,
     "h": 101
@@ -1274,9 +1274,9 @@
   },
   "corsair@ghost_corsair_hit_04_team": {
    "frame": {
-    "x": 380,
+    "x": 328,
     "y": 445,
-    "w": 51,
+    "w": 52,
     "h": 74
    },
    "rotated": false,
@@ -1284,7 +1284,7 @@
    "spriteSourceSize": {
     "x": 123,
     "y": 136,
-    "w": 51,
+    "w": 52,
     "h": 74
    },
    "sourceSize": {
@@ -1298,7 +1298,7 @@
   },
   "corsair@ghost_corsair_die_00": {
    "frame": {
-    "x": 514,
+    "x": 515,
     "y": 347,
     "w": 72,
     "h": 86
@@ -1322,7 +1322,7 @@
   },
   "corsair@ghost_corsair_die_00_team": {
    "frame": {
-    "x": 68,
+    "x": 118,
     "y": 601,
     "w": 64,
     "h": 66
@@ -1370,7 +1370,7 @@
   },
   "corsair@ghost_corsair_die_01_team": {
    "frame": {
-    "x": 484,
+    "x": 489,
     "y": 445,
     "w": 76,
     "h": 73
@@ -1420,15 +1420,15 @@
    "frame": {
     "x": 384,
     "y": 347,
-    "w": 58,
+    "w": 59,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 125,
+    "x": 124,
     "y": 123,
-    "w": 58,
+    "w": 59,
     "h": 90
    },
    "sourceSize": {
@@ -1490,7 +1490,7 @@
   },
   "corsair@ghost_corsair_die_04": {
    "frame": {
-    "x": 199,
+    "x": 200,
     "y": 139,
     "w": 146,
     "h": 101
@@ -1514,7 +1514,7 @@
   },
   "corsair@ghost_corsair_die_04_team": {
    "frame": {
-    "x": 590,
+    "x": 591,
     "y": 347,
     "w": 110,
     "h": 83
@@ -1538,7 +1538,7 @@
   },
   "corsair@ghost_corsair_die_05": {
    "frame": {
-    "x": 173,
+    "x": 176,
     "y": 445,
     "w": 148,
     "h": 74
@@ -1562,7 +1562,7 @@
   },
   "corsair@ghost_corsair_die_05_team": {
    "frame": {
-    "x": 248,
+    "x": 245,
     "y": 601,
     "w": 109,
     "h": 63
@@ -1586,10 +1586,10 @@
   },
   "corsair@ghost_corsair_die_06": {
    "frame": {
-    "x": 361,
+    "x": 358,
     "y": 601,
     "w": 142,
-    "h": 56
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
@@ -1597,7 +1597,7 @@
     "x": 81,
     "y": 167,
     "w": 142,
-    "h": 56
+    "h": 57
    },
    "sourceSize": {
     "w": 308,
@@ -1610,7 +1610,7 @@
   },
   "corsair@ghost_corsair_die_06_team": {
    "frame": {
-    "x": 507,
+    "x": 504,
     "y": 601,
     "w": 109,
     "h": 47

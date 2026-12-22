@@ -61,7 +61,7 @@ LOOK_SHADE = MW.SHADE_SOLDIER
 # a nervous grin: the sticky bomber, a lean build
 HEAD_TYPE = H.card("modern", "lean", hair=None, nose="pointed", eyes="wide", lid=0.0, low_lid=0.0, pupil_k=0.65,
                    mouth="grin", brow="worried", tone="fair")
-BUILD = "lean"
+BUILD = "standard"   # (lean moved the torso's team surface off the damage spot at (4, 22): a strap took it)
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.NET: "cloth",
                            KM.CREAM: "cloth", TROUSERS: "cloth", TACKY: "ceramic", TACKY_DK: "ceramic",

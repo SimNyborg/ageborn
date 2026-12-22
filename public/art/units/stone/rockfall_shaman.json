@@ -2,7 +2,7 @@
  "frames": {
   "rockfall_shaman_idle_00": {
    "frame": {
-    "x": 286,
+    "x": 289,
     "y": 112,
     "w": 51,
     "h": 96
@@ -50,7 +50,7 @@
   },
   "rockfall_shaman_idle_01": {
    "frame": {
-    "x": 125,
+    "x": 127,
     "y": 112,
     "w": 51,
     "h": 97
@@ -98,7 +98,7 @@
   },
   "rockfall_shaman_idle_02": {
    "frame": {
-    "x": 1201,
+    "x": 1203,
     "y": 2,
     "w": 49,
     "h": 98
@@ -122,7 +122,7 @@
   },
   "rockfall_shaman_idle_02_team": {
    "frame": {
-    "x": 1116,
+    "x": 1115,
     "y": 214,
     "w": 44,
     "h": 74
@@ -170,7 +170,7 @@
   },
   "rockfall_shaman_idle_03_team": {
    "frame": {
-    "x": 671,
+    "x": 670,
     "y": 214,
     "w": 42,
     "h": 77
@@ -218,7 +218,7 @@
   },
   "rockfall_shaman_idle_04_team": {
    "frame": {
-    "x": 624,
+    "x": 623,
     "y": 214,
     "w": 43,
     "h": 77
@@ -266,7 +266,7 @@
   },
   "rockfall_shaman_idle_05_team": {
    "frame": {
-    "x": 578,
+    "x": 577,
     "y": 214,
     "w": 42,
     "h": 78
@@ -314,7 +314,7 @@
   },
   "rockfall_shaman_idle_06_team": {
    "frame": {
-    "x": 717,
+    "x": 716,
     "y": 214,
     "w": 44,
     "h": 76
@@ -338,7 +338,7 @@
   },
   "rockfall_shaman_idle_07": {
    "frame": {
-    "x": 1146,
+    "x": 1148,
     "y": 2,
     "w": 51,
     "h": 98
@@ -362,7 +362,7 @@
   },
   "rockfall_shaman_idle_07_team": {
    "frame": {
-    "x": 1164,
+    "x": 1163,
     "y": 214,
     "w": 44,
     "h": 74
@@ -386,7 +386,7 @@
   },
   "rockfall_shaman_walk_00": {
    "frame": {
-    "x": 565,
+    "x": 571,
     "y": 112,
     "w": 49,
     "h": 95
@@ -412,7 +412,7 @@
    "frame": {
     "x": 502,
     "y": 301,
-    "w": 46,
+    "w": 47,
     "h": 72
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 101,
     "y": 110,
-    "w": 46,
+    "w": 47,
     "h": 72
    },
    "sourceSize": {
@@ -434,7 +434,7 @@
   },
   "rockfall_shaman_walk_01": {
    "frame": {
-    "x": 618,
+    "x": 624,
     "y": 112,
     "w": 53,
     "h": 91
@@ -458,7 +458,7 @@
   },
   "rockfall_shaman_walk_01_team": {
    "frame": {
-    "x": 602,
+    "x": 604,
     "y": 301,
     "w": 48,
     "h": 71
@@ -482,9 +482,9 @@
   },
   "rockfall_shaman_walk_02": {
    "frame": {
-    "x": 235,
+    "x": 237,
     "y": 112,
-    "w": 47,
+    "w": 48,
     "h": 97
    },
    "rotated": false,
@@ -492,7 +492,7 @@
    "spriteSourceSize": {
     "x": 107,
     "y": 93,
-    "w": 47,
+    "w": 48,
     "h": 97
    },
    "sourceSize": {
@@ -506,9 +506,9 @@
   },
   "rockfall_shaman_walk_02_team": {
    "frame": {
-    "x": 481,
+    "x": 529,
     "y": 214,
-    "w": 45,
+    "w": 44,
     "h": 78
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 104,
     "y": 105,
-    "w": 45,
+    "w": 44,
     "h": 78
    },
    "sourceSize": {
@@ -530,9 +530,9 @@
   },
   "rockfall_shaman_walk_03": {
    "frame": {
-    "x": 965,
+    "x": 804,
     "y": 2,
-    "w": 48,
+    "w": 50,
     "h": 99
    },
    "rotated": false,
@@ -540,7 +540,7 @@
    "spriteSourceSize": {
     "x": 105,
     "y": 89,
-    "w": 48,
+    "w": 50,
     "h": 99
    },
    "sourceSize": {
@@ -554,7 +554,7 @@
   },
   "rockfall_shaman_walk_03_team": {
    "frame": {
-    "x": 1212,
+    "x": 1211,
     "y": 214,
     "w": 43,
     "h": 74
@@ -578,7 +578,7 @@
   },
   "rockfall_shaman_walk_04": {
    "frame": {
-    "x": 510,
+    "x": 516,
     "y": 112,
     "w": 51,
     "h": 95
@@ -602,9 +602,9 @@
   },
   "rockfall_shaman_walk_04_team": {
    "frame": {
-    "x": 552,
+    "x": 553,
     "y": 301,
-    "w": 46,
+    "w": 47,
     "h": 72
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 101,
     "y": 110,
-    "w": 46,
+    "w": 47,
     "h": 72
    },
    "sourceSize": {
@@ -626,7 +626,7 @@
   },
   "rockfall_shaman_walk_05": {
    "frame": {
-    "x": 675,
+    "x": 681,
     "y": 112,
     "w": 54,
     "h": 89
@@ -650,7 +650,7 @@
   },
   "rockfall_shaman_walk_05_team": {
    "frame": {
-    "x": 833,
+    "x": 835,
     "y": 301,
     "w": 45,
     "h": 69
@@ -674,9 +674,9 @@
   },
   "rockfall_shaman_walk_06": {
    "frame": {
-    "x": 393,
+    "x": 397,
     "y": 112,
-    "w": 45,
+    "w": 47,
     "h": 96
    },
    "rotated": false,
@@ -684,7 +684,7 @@
    "spriteSourceSize": {
     "x": 108,
     "y": 90,
-    "w": 45,
+    "w": 47,
     "h": 96
    },
    "sourceSize": {
@@ -698,7 +698,7 @@
   },
   "rockfall_shaman_walk_06_team": {
    "frame": {
-    "x": 654,
+    "x": 656,
     "y": 301,
     "w": 45,
     "h": 71
@@ -724,7 +724,7 @@
    "frame": {
     "x": 2,
     "y": 112,
-    "w": 47,
+    "w": 49,
     "h": 98
    },
    "rotated": false,
@@ -732,7 +732,7 @@
    "spriteSourceSize": {
     "x": 106,
     "y": 88,
-    "w": 47,
+    "w": 49,
     "h": 98
    },
    "sourceSize": {
@@ -770,7 +770,7 @@
   },
   "rockfall_shaman_attack_00": {
    "frame": {
-    "x": 180,
+    "x": 182,
     "y": 112,
     "w": 51,
     "h": 97
@@ -818,7 +818,7 @@
   },
   "rockfall_shaman_attack_01": {
    "frame": {
-    "x": 442,
+    "x": 448,
     "y": 112,
     "w": 64,
     "h": 95
@@ -842,7 +842,7 @@
   },
   "rockfall_shaman_attack_01_team": {
    "frame": {
-    "x": 916,
+    "x": 915,
     "y": 214,
     "w": 50,
     "h": 75
@@ -938,7 +938,7 @@
   },
   "rockfall_shaman_attack_03_team": {
    "frame": {
-    "x": 1195,
+    "x": 1201,
     "y": 112,
     "w": 66,
     "h": 83
@@ -1034,7 +1034,7 @@
   },
   "rockfall_shaman_attack_05_team": {
    "frame": {
-    "x": 942,
+    "x": 948,
     "y": 112,
     "w": 49,
     "h": 87
@@ -1058,7 +1058,7 @@
   },
   "rockfall_shaman_attack_06": {
    "frame": {
-    "x": 995,
+    "x": 1001,
     "y": 112,
     "w": 97,
     "h": 86
@@ -1082,7 +1082,7 @@
   },
   "rockfall_shaman_attack_06_team": {
    "frame": {
-    "x": 882,
+    "x": 884,
     "y": 301,
     "w": 83,
     "h": 67
@@ -1154,7 +1154,7 @@
   },
   "rockfall_shaman_attack_08": {
    "frame": {
-    "x": 53,
+    "x": 55,
     "y": 112,
     "w": 68,
     "h": 97
@@ -1178,7 +1178,7 @@
   },
   "rockfall_shaman_attack_08_team": {
    "frame": {
-    "x": 848,
+    "x": 847,
     "y": 214,
     "w": 64,
     "h": 75
@@ -1202,7 +1202,7 @@
   },
   "rockfall_shaman_attack_09": {
    "frame": {
-    "x": 912,
+    "x": 966,
     "y": 2,
     "w": 49,
     "h": 99
@@ -1226,7 +1226,7 @@
   },
   "rockfall_shaman_attack_09_team": {
    "frame": {
-    "x": 429,
+    "x": 477,
     "y": 214,
     "w": 48,
     "h": 78
@@ -1250,7 +1250,7 @@
   },
   "rockfall_shaman_attack_10": {
    "frame": {
-    "x": 804,
+    "x": 858,
     "y": 2,
     "w": 50,
     "h": 99
@@ -1274,7 +1274,7 @@
   },
   "rockfall_shaman_attack_10_team": {
    "frame": {
-    "x": 970,
+    "x": 969,
     "y": 214,
     "w": 44,
     "h": 75
@@ -1298,7 +1298,7 @@
   },
   "rockfall_shaman_hit_00": {
    "frame": {
-    "x": 806,
+    "x": 812,
     "y": 112,
     "w": 68,
     "h": 88
@@ -1346,7 +1346,7 @@
   },
   "rockfall_shaman_hit_01": {
    "frame": {
-    "x": 1017,
+    "x": 1019,
     "y": 2,
     "w": 65,
     "h": 98
@@ -1370,7 +1370,7 @@
   },
   "rockfall_shaman_hit_01_team": {
    "frame": {
-    "x": 1143,
+    "x": 1149,
     "y": 112,
     "w": 48,
     "h": 84
@@ -1418,18 +1418,18 @@
   },
   "rockfall_shaman_hit_02_team": {
    "frame": {
-    "x": 530,
+    "x": 262,
     "y": 214,
     "w": 44,
-    "h": 78
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 100,
-    "y": 105,
+    "y": 103,
     "w": 44,
-    "h": 78
+    "h": 80
    },
    "sourceSize": {
     "w": 253,
@@ -1442,9 +1442,9 @@
   },
   "rockfall_shaman_hit_03": {
    "frame": {
-    "x": 341,
+    "x": 344,
     "y": 112,
-    "w": 48,
+    "w": 49,
     "h": 96
    },
    "rotated": false,
@@ -1452,7 +1452,7 @@
    "spriteSourceSize": {
     "x": 105,
     "y": 94,
-    "w": 48,
+    "w": 49,
     "h": 96
    },
    "sourceSize": {
@@ -1490,7 +1490,7 @@
   },
   "rockfall_shaman_hit_04": {
    "frame": {
-    "x": 858,
+    "x": 912,
     "y": 2,
     "w": 50,
     "h": 99
@@ -1514,7 +1514,7 @@
   },
   "rockfall_shaman_hit_04_team": {
    "frame": {
-    "x": 1018,
+    "x": 1017,
     "y": 214,
     "w": 43,
     "h": 75
@@ -1538,7 +1538,7 @@
   },
   "rockfall_shaman_die_00": {
    "frame": {
-    "x": 878,
+    "x": 884,
     "y": 112,
     "w": 60,
     "h": 87
@@ -1658,7 +1658,7 @@
   },
   "rockfall_shaman_die_02_team": {
    "frame": {
-    "x": 1096,
+    "x": 1102,
     "y": 112,
     "w": 43,
     "h": 85
@@ -1682,7 +1682,7 @@
   },
   "rockfall_shaman_die_03": {
    "frame": {
-    "x": 1086,
+    "x": 1088,
     "y": 2,
     "w": 56,
     "h": 98
@@ -1706,7 +1706,7 @@
   },
   "rockfall_shaman_die_03_team": {
    "frame": {
-    "x": 1065,
+    "x": 1064,
     "y": 214,
     "w": 47,
     "h": 74
@@ -1730,7 +1730,7 @@
   },
   "rockfall_shaman_die_04": {
    "frame": {
-    "x": 344,
+    "x": 392,
     "y": 214,
     "w": 81,
     "h": 78
@@ -1754,7 +1754,7 @@
   },
   "rockfall_shaman_die_04_team": {
    "frame": {
-    "x": 1047,
+    "x": 1049,
     "y": 301,
     "w": 59,
     "h": 63
@@ -1778,7 +1778,7 @@
   },
   "rockfall_shaman_die_05": {
    "frame": {
-    "x": 733,
+    "x": 739,
     "y": 112,
     "w": 69,
     "h": 88
@@ -1826,7 +1826,7 @@
   },
   "rockfall_shaman_die_06": {
    "frame": {
-    "x": 765,
+    "x": 764,
     "y": 214,
     "w": 79,
     "h": 75
@@ -1850,7 +1850,7 @@
   },
   "rockfall_shaman_die_06_team": {
    "frame": {
-    "x": 703,
+    "x": 705,
     "y": 301,
     "w": 62,
     "h": 69
@@ -1874,7 +1874,7 @@
   },
   "rockfall_shaman_die_07": {
    "frame": {
-    "x": 262,
+    "x": 310,
     "y": 214,
     "w": 78,
     "h": 79
@@ -1898,7 +1898,7 @@
   },
   "rockfall_shaman_die_07_team": {
    "frame": {
-    "x": 769,
+    "x": 771,
     "y": 301,
     "w": 60,
     "h": 69
@@ -1946,7 +1946,7 @@
   },
   "rockfall_shaman_die_08_team": {
    "frame": {
-    "x": 1110,
+    "x": 1112,
     "y": 301,
     "w": 59,
     "h": 62
@@ -1970,7 +1970,7 @@
   },
   "rockfall_shaman_die_09": {
    "frame": {
-    "x": 969,
+    "x": 971,
     "y": 301,
     "w": 74,
     "h": 67
@@ -1994,7 +1994,7 @@
   },
   "rockfall_shaman_die_09_team": {
    "frame": {
-    "x": 1173,
+    "x": 1175,
     "y": 301,
     "w": 58,
     "h": 57

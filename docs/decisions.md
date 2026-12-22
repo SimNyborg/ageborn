@@ -3325,7 +3325,6 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   on live content in the same window and setup (paired seeds). A new card (the Legion) is held to 0. GATES reports the
   live row next to each drop row. Tuning moves a card toward 0 where the drop moved it away from its live row (the
   Flailman, the War Elephant, the Belly Bowman); a card the drop moved closer to 0 is not pushed further (the Ursa).
-
 ## SIG-AI job 2: the bot answers a held long-range ball (a live fix outside the drops, 2026-12-21)
 
 - **The finding** (GATES, ec1f521): G5's Legion screen wins 78% against tier VII in Short War on the live content,
@@ -3347,6 +3346,7 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   flag ball included (43% and 21%).
 - **Live play changes on purpose**: four of the 18 live regression matches moved (each with one side holding Long
   range troops and a tier V+ bot reading its ball); the table is re-recorded with the old rows kept in comments.
+
 
 ## Queue item 55, job 4: violet only where it means something (Track POLISH; 2026-12-21)
 
@@ -3398,6 +3398,134 @@ From REVIEW job 7 (1 S2, 6 nits). Epic's amethyst, the Cosmic age, Dust and the 
   fissures, stubs of the scene's basalt columns, toppled columns and craters, with basalt chips on the verges in place
   of grass tufts. The seven other grounds re-render byte for byte. The painted fallback and the lane's sparkles are
   code, asked for in `docs/requests/world-d-chrono-ground.md`.
+
+## Queue item 55, job 5: calmer screens (Track POLISH; 2026-12-22)
+
+Item 55's batch Q4 (the audit's T-U5 to T-U8). Report: `docs/art-round/reports/polish.md`, section 9.
+- **A name that does not fit shrinks evenly, then breaks, never squeezes** (the battle tray, `src/ui/hud/nameFit.ts`).
+  Down to the 11 px floor in half-pixel steps, then a hyphen at the best syllable break of its longest word, two
+  lines at most; a name that fits none of these is hidden and the portrait and cost carry the card (on 667 x 375's
+  35 px cards: Longbowman, Photon Knight, Pulse Trooper). Nothing in the tray covers the name, the cost or the wait:
+  the queue count rests above the card's corner, the Evolve reason beside its button, the tiny cards' wait low in the
+  name's place.
+- **Caps are for short tags only** (ui-plan 3.3): section titles, kickers, place names and legends are sentence case;
+  LIVE, VS, AI, NEW, the rarity word, key badges, short buttons and peak words keep their caps.
+- **A card tile shows one class mark and one state mark.** On a named tile the class sits once, glyph and word under
+  the name; the corner glyph stays only where there is no name. State, by priority: locked, NEW, upgrade ready,
+  equipped. An in-battle power drops its reach glyph, which its slot already says.
+- **A first-time tip never covers a label.** The deck tip lies over Army's label row (the labels fade under it) and in
+  place of Home's length line, with its pointer at the switch.
+- **A card detail leads with three figures and keeps the rest behind "More stats"**, three per class (`keyStatIds`),
+  per fort kind and for powers; the class counters stay above them (the owner's order, ui-plan 4.4). A healer's
+  first figure is its healing per second, scaled by level like HP. The Profile does the same with Best trophies, the
+  record and Collection.
+- **Mode select: one stage, each mode's own picture, one primary.** No card has a colour of its own; each shows the
+  game's own art for what it is (the bases at stake, the General you will meet, the capsule a Daily win banks); the
+  selected card (Home's mode on arrival) carries the one gold button, a tap on any card moves it, and every button
+  still starts its mode at once.
+
+## Signatures drop 1 (SIG-LEAD): T, tuned on the regenerated matrix; the shovers pay for the stagger (2026-12-22)
+
+- **Tune on the drop's own regenerated matrix only.** T3 (2026-12-21) was tuned on CONTENT job 2's plain-duel matrix.
+  Once the matrix was regenerated with the summon duel (jobs 3-4) and T's numbers, seven more of the 23 changed cards'
+  rows moved more than 3 points from both 0 and their live rows (smoke, n = 400; the Crossbowman was out already): the
+  Kennel Master -24.8 (live +2.9), the Shield Bearer -21.0 (-3.6), the Hide Shield -16.9 (+5.9), the Flailman +11.3
+  (-12.0), the Brigand -10.0 (+0.5), the Bolas Thrower +12.5 (+6.4), the Torch Runner +11.8 (+15.7). The bots' counter
+  picks read the matrix, so a row is only as good as the matrix it ran on. Each candidate was therefore
+  tried with its own card's matrix row and column recomputed under its numbers (`S/sig/tune/cells.mts`; a pair's duel
+  involves only its two cards, so this is exactly what the full regeneration gives), then the matrix was regenerated
+  once and every row re-run.
+- **The Kennel Master's row was its matrix column.** Its numbers are today's, yet it read -24.8 against +2.9 live. On
+  drop content with the live matrix's Kennel Master column it reads -1.1; with only the live row, -25.3. The plain duel
+  scored every Medieval card at 0-14% against it except the Mangonel (48%), so a bot facing it saved for a Mangonel (A16.3
+  rule 1) and lost tempo. The summon duel scores cheap melee at 25-31%, the bots answer it with them, and it loses. Its
+  live +2.9 is that artifact. At the switch-on the matrix is regenerated, and it would read about -25. T gives it HP
+  175 → 225 (+0.2; 240 and 250 read +0.8 and +2.8; a faster hound or more hound HP read -8.5 and -9.4; a lower cost
+  makes the Yeoman Archer, its one answer, lose).
+- **The stagger shove is paid for in damage: the Bonker 20 → 17, the Hoplite 23 → 19.** The A2.14 baseline holds the
+  Bonker, Hoplite, Footman, Longbowman and the three starter chargers, all changed by drop 1, so no G1 row shows them;
+  their change moves every row of a card that replaces them. Read on unchanged cards that replace them (drop row against
+  live row): the Pelt Rager -22.6 against +7.5 (the Bonker about 30 points stronger), today's Shield Bearer on drop
+  content -21.5 against -3.6 (the Hoplite about 18), the Squire Pair -10.1 against -7.5 (the Footman), the Greatsword
+  Knight -3.5 against +3.4 (the Destrier Knight), the Yeoman Archer +8.4 against +2.2 (the Longbowman; its arcs pass the
+  Footman's Cover, as designed). Levers tried on the two probes: every 4th swing (-16.8, -15.5), every 5th (-11.2,
+  -15.0), every 3rd at -20% damage (+11.9, -0.4), with -10% HP too (+35.2, +30.5), every 4th at -10% (+6.6, +0.8). The
+  shove keeps "every third" (its identity and its text) and pays in damage. The Phalanx is not why: the Pelt Rager
+  with a shove role, or a Spear Hunter without its reach role, reads the same.
+- **A levy's damage follows its template** (A16.14.3: 35% of the age's Infantry Common), so the Stone and Bronze levies
+  hit softer in drop 1 (7 → 5 and 8 → 6); they still never shove. G7 reads the camps.
+- **The cards that replace a shover, re-tuned on it:** the Hide Shield, Shield Bearer and Thracian Raider keep T's rows
+  (+5.9 against +5.9 live, +2.5, -0.5 at HP 175; at HP 190 +20.9); the Torch Runner HP 166 → 150 (155 reads +8.6); the
+  Hunting Wolves keep damage 11 and take HP 100 → 97 (at 100 they read +7.4, at 97 -14.9 against -14.1 live, at damage
+  10 -10.0: a cliff where their duel against the Spear Hunter drops from 69 to 63, so the bots' picks flip). Elsewhere:
+  the Flailman 28 (+1.1; 27 and 29 read -6.9 and -1.4), the Brigand HP 213 (210 and 215 read -4.6 and +3.6, 228 +19.1),
+  the Bolas Thrower HP 100 → 85 (+7.0 against +6.4 live).
+- **What the Hoplite's damage moved, re-tuned last:** the Belly Bowman 82 → 93 per 2.0 s (82 read -7.2, 88 -4.0, 93
+  +3.5 against +4.0 live: its Hoplites now hold its front for less long, and the baseline's spoil its aim), the
+  Legion's member HP 195 → 175 (+5.8 at 195; HP 185 and damage 20 read +4.5 and +4.6, 175 +2.1), and the Elk Chieftain
+  HP 900 → 850 (+5.0 at 900 on two seeds, +13.6 live; 850 reads +2.4).
+- **No change:** the Crossbowman (-5.6 against +0.1 live: it replaces the Longbowman, whose Snag stops the Destrier
+  Knight's charge in the baseline; its own damage and windup do not move it), the Ursa Paladin (its live row), the
+  Woolly Rhino, the War Elephant, the Belly Bowman, the Mangonel Cart.
+- **The table after T** (smoke, n = 400, the matrix regenerated once more, `sig1-4896cdb9`): every changed card within 3
+  of 0 or of its live row but the Crossbowman (-5.6 against +0.1); the probes back at their live rows (the Pelt Rager
+  +7.2 against +7.5, today's Shield Bearer -0.4 against -3.6). The Greatsword Knight reads -3.5 against +3.4, so the
+  Destrier Knight's charge may be a little strong; no changed card replaces it, so it is left for GATES' release-size
+  table. The full rows are in `docs/signatures/reports/lead.md` ("T on the regenerated matrix").
+- **G3 after T:** the Wooden Horse has two answers again (the Bronze Colossus 85.9 and the War Elephant 57.4, which
+  costs less), since its riders are the weaker Hoplites. The Mammoth Matriarch (0), the Bronze Colossus (1), the Siege
+  Belfry (1) and the Kennel Master (1) stay short. The first three are live properties that drop-1 data does not
+  cause. Making the Kennel Master stronger cannot give it a second answer; in full matches cheap melee already
+  answers it.
+
+
+## SIG-AI job 3: the bot answers a held shield ball (a live fix outside the drops, 2026-12-22)
+
+- **The finding** (GATES' G5 ablation, `sig-gates` 44be3d1): the cover ball's gain is not the drop's. Shooters held
+  at 800 behind Shield Wall infantry beat tier VII 83% in Short War on the live rules, and job 2's answer never woke
+  for it (no Long range troops). It joins the live B12 set as `shield_ball` (`tools/proxies.ts`: the age's Infantry
+  Common with the `resist` ability in front and the age's other Ranged cards in the empty slots, with `cover_ball`'s
+  settings; gate ≤ 45%; GATES' files, edited by SIG-AI with the orchestrator's approval after telling GATES).
+- **Why it wins.** The hold and the Shield Wall front, not the shooters: on Charge the same proxy wins 2%, and with
+  the baseline Infantry in front 49%. Every tier loses to it (63-92% in Short War, 88-92% in Standard). The bot banks
+  for a wave against the turrets and 1.5× the held line while the ball masses to the pop cap. It then loses the
+  pop-cap fight at equal value, its Heavies trading worst, and its base crumbles in the Siege rope.
+- **The answer** (`src/ai/balls.ts`, tier V+, `TierParams.answersBall`). The bot reads a shield ball once the enemy
+  has held its line 20 s: a held line worth 300+ in which Shield Wall troops make up a quarter or more, at least two.
+  The book takes Shield Wall troops from the cards (`UnitCard.shieldWall`): the live `resist`, or Cover in drop 1. The
+  read is remembered for 2 minutes. While it is remembered:
+  - a wave goes at a held line once the bot's army is worth as much as the line's plain value;
+  - Infantry cards get +8,000 in the train scores;
+  - tiers VIII-X build no second base turret (the ball holds out of turret reach; tier X fell from 54% / 47% to 39% /
+    40% with this, n = 100).
+
+  Each rule was measured removed alone (docs/signatures/reports/ai.md, Job 3). Keeping the Home power's cost and
+  letting the shield gate win over job 2's measured no effect, so they are left out.
+- **Result** (live, tier VII): `shield_ball` 80% → 29% in Short War and 88% → 34% in Standard War (n = 100; at
+  release size, n = 400: 27.8% and 37.5%). The flag ball falls 43% → 29% and 21% → 10%, the long-range ball
+  34% → 32% and 44% → 41%. Every other row of the full live B12 smoke is unchanged.
+- **Who meets it**: from tier V, a player whose held line is at least a quarter Shield Wall troops for 20 s. The Footman
+  is the Medieval starter's Infantry, so a Medieval player who Holds a Footman line meets it. A player who Charges, or
+  who likes archers and keeps no Shield Wall front, meets the bot of before: identical matches in the checks. No match
+  of the live regression moves: no bot reads a shield ball there.
+
+## Queue item 55, job 6: the tray's names, the HUD's labels and the copy pass (Track POLISH; 2026-12-22)
+
+The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art-round/reports/polish.md`, section 10.
+- **A tray shows all its names or none.** At a card width where any troop a tray can hold would need a third line at
+  11 px, no card shows a name (portrait and cost, as the genre's battle cards). Six long names have a short tray name
+  (`hud.trayName`) so 844 x 390 keeps its names; 800 x 360 and 667 x 375 show none; 1280 x 720 shows them at 12 px.
+- **No HUD label is condensed sideways.** It shrinks evenly to 11 px; below that a button's label gives way to its
+  icon and a player's name ends in an ellipsis.
+- **Late-age names come from a job, a material, a joke or the period's own future-talk**, with at most one "Star" and
+  one "Void" card name per age (the copy lint counts them). 29 Cosmic and 11 Future cards are renamed; ids stay. The
+  list is the owner's to veto; `docs/DESIGN.md` keeps the old names until then.
+- **Age names follow one pattern**, "<X> Age"; a theme (Hellas, the muskets, the Great War) lives in the flavour line.
+- **"!" only at a peak**; a toast or a hint ends plainly. **A notice says what changed for you, in one line.**
+- **A voiced line's text and its audio never disagree:** the narrator is the local Kokoro voice, so a changed line is
+  re-rendered with the same recipe in the same change (9 lines this time).
+- **No two cards of different ages share a description**, beyond an allowlist that may only shrink (today one pair,
+  Friar and Field Surgeon); the signature drops will empty it.
 
 ## World waves B and C's traps: the bolder 1x read (Track WORLD-D, job 4; WP4 visuals art; 2026-12-22)
 

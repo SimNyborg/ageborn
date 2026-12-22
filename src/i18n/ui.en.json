@@ -6,7 +6,8 @@
       "progress": "{n}/{max}",
       "cancel": "Cancel",
       "done": "Done",
-      "undo": "Undo"
+      "undo": "Undo",
+      "less": "Less"
     },
     "time": {
       "dh": "{d}d {h}h",
@@ -55,7 +56,7 @@
       "nextDelta": "+{n}",
       "maxLevel": "Max level",
       "craftUnlock": "Craft a copy with Dust to unlock this card.",
-      "crafted": "Crafted!",
+      "crafted": "Crafted",
       "powerOwned": "Unlocked",
       "powerFromRoad": "Unlocks on the Trophy Road at {n}",
       "skins": "Skins",
@@ -116,10 +117,12 @@
       "sig": {
         "strong": "Strong:",
         "weak": "Weak:"
-      }
+      },
+      "moreStats": "More stats"
     },
     "stat": {
       "hp": "HP",
+      "heal": "Healing per second",
       "damage": "Damage",
       "baseDamage": "Base damage",
       "interval": "Attack every",
@@ -172,10 +175,10 @@
       "battle": "Battle"
     },
     "pointer": {
-      "warPlan": "New! Choose your troops for each age",
+      "warPlan": "New: choose your troops for each age",
       "collection": "See your cards and rarities",
       "capsules": "Open your capsules here",
-      "customize": "New! Skins and looks for your army",
+      "customize": "New: skins and looks for your army",
       "trophyRoad": "Rewards for every trophy you win"
     },
     "difficulty": {
@@ -214,7 +217,7 @@
     "quest": {
       "claim": "Claim",
       "claimed": "Claimed",
-      "claimedToast": "Reward claimed!",
+      "claimedToast": "Reward claimed",
       "reroll": "Swap quest (once a day)",
       "none": "New quests arrive at 04:00",
       "queueLine": "New quests arrive each day. Up to 21 can wait. When full, it stops filling.",
@@ -425,12 +428,12 @@
       "baseDamage": "Base damage",
       "evolves": "Evolves",
       "capsule": "Capsule",
-      "clayFull": "Clay Capsule earned!",
+      "clayFull": "Clay Capsule earned",
       "codexPoints": "+{n}",
       "codexUp": "Codex Level up!",
       "star": "Star {n}: {name}",
       "newArena": "New arena!",
-      "newTitle": "New title!",
+      "newTitle": "New title",
       "newTitles": "{n} new titles",
       "tapToSkip": "Tap to skip",
       "home": "Home",
@@ -443,7 +446,7 @@
       "progress": {
         "road": "Trophy Road: next reward at {n}",
         "warChest": "War Chest {n}/{max}",
-        "warChestDone": "War Chest full! The bar starts again.",
+        "warChestDone": "War Chest full. The bar starts again.",
         "conquest": "Conquest stars {n}/{max}"
       },
       "tilt": "Tough run. Call it here?",
@@ -451,7 +454,7 @@
       "warmUp": "Warm-up match",
       "break": "You've played for an hour. Time for a break?",
       "keepPlaying": "Keep playing",
-      "wrapTitle": "Good session!",
+      "wrapTitle": "Good session",
       "wrapSummary": "Wins: {wins} · Losses: {losses} · New cards: {cards}",
       "copy": "Copy result",
       "copied": "Result copied",
@@ -557,7 +560,7 @@
       "default": "Classic",
       "equip": "Equip",
       "equipped": "Equipped",
-      "crafted": "Skin crafted!",
+      "crafted": "Skin crafted",
       "notCraftable": "Crate only",
       "baseOf": "{age} base"
     },
@@ -577,7 +580,7 @@
     "road": {
       "best": "Best {n}",
       "claimable": "{n} to claim",
-      "claimed": "Reward claimed!",
+      "claimed": "Reward claimed",
       "you": "You",
       "gateN": "Arena {n}",
       "gate": {
@@ -632,7 +635,8 @@
       "oldReplay": "Recorded in an older version; it can't be played.",
       "oldReplayShort": "Older version",
       "highestTier": "Highest AI tier beaten",
-      "none": "None yet"
+      "none": "None yet",
+      "moreStats": "More stats"
     },
     "settings": {
       "audio": "Sound",
@@ -677,11 +681,11 @@
       "exportFile": "Download save file",
       "exportHelp": "Paste this code into Import to restore your progress.",
       "copy": "Copy",
-      "copied": "Copied!",
+      "copied": "Copied",
       "copyFailed": "Couldn't copy. Select the text and copy it.",
       "import": "Import save",
       "importHelp": "Paste a save code. It replaces your current progress.",
-      "imported": "Save imported!",
+      "imported": "Save imported",
       "importFailed": "That code didn't work.",
       "reset": "Reset progress",
       "resetTitle": "Reset progress?",
@@ -721,7 +725,7 @@
       "bankCap": "Holds up to {n}. When full, it stops filling.",
       "charges": "The Sundial",
       "chargesRule": "Every {h} hours the Sundial readies a capsule. Finish any battle to claim it, win or lose. The tutorial and a Retreat don't count.",
-      "supplyRule": "The Supply Capsule has retired. Allowance you had left still turns into a Supply Capsule every {n} matches.",
+      "supplyRule": "Your leftover Supply allowance still turns into a Supply Capsule every {n} matches.",
       "daily": "Daily Challenge rewards",
       "dailyRule": "+1 each day. A Daily Challenge win uses one and pays an Age Capsule.",
       "clayRule": "Ladder battles that bring no capsule fill it. {n} pips make a Clay Capsule.",
@@ -769,14 +773,14 @@
     "notice": {
       "sundial": {
         "title": "The Sundial",
-        "body": "Capsules now come from the Sundial. It readies one every {h} hours and holds up to {max}. Finish any battle to claim one, win or lose. Your charges are now ready capsules, and Supply allowance you had left still turns into Supply Capsules.",
-        "bodyNoSupply": "Capsules now come from the Sundial. It readies one every {h} hours and holds up to {max}. Finish any battle to claim one, win or lose. Your charges are now ready capsules."
+        "body": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules, and your Supply allowance still pays out.",
+        "bodyNoSupply": "Finish any battle to claim a Sundial Capsule: one every {h} hours, up to {max}. Your charges became capsules."
       },
       "capsuleLadder": {
         "title": "Two new capsule tiers",
-        "body": "Gold and Platinum join the ladder above Jade, and Aeon now holds 3 Legendaries. Jade no longer turns a Rare into a Legendary. Unopened Aeon Capsules keep what they hold, get 100 Dust more and are now called Gold. The Aeons left in your current bag stay Aeon.",
-        "legacy": "You had already earned {n} of the skill Aeons (Trophy Road 4,000, Conquest 27 stars, the War Path finale), so {n} new Aeon Capsules were added to your shelf.",
-        "legacyOne": "You had already earned one of the skill Aeons (Trophy Road 4,000, Conquest 27 stars, the War Path finale), so a new Aeon Capsule was added to your shelf."
+        "body": "Gold and Platinum now sit above Jade; your unopened Aeon Capsules became Gold, with 100 Dust more.",
+        "legacy": "{n} Aeon Capsules you had already earned are on your shelf.",
+        "legacyOne": "An Aeon Capsule you had already earned is on your shelf."
       }
     },
     "power": {
@@ -871,7 +875,8 @@
       "wrongSlot": {
         "home": "Home powers go in the Home slot",
         "field": "Field powers go in the Field slot"
-      }
+      },
+      "targetsOwn": "Your units"
     },
     "hub": {
       "campaign": "War Path",
@@ -951,7 +956,7 @@
       "title": "Card Album",
       "found": "{n}/{max} found",
       "percent": "{pct}%",
-      "complete": "Complete!",
+      "complete": "Complete",
       "ageCount": "{n}/{max}",
       "number": "No. {n}",
       "missing": "Not found yet",
@@ -1042,7 +1047,7 @@
       "searching": "Searching for a player",
       "tip1": "Tip: evolve when your army holds the middle.",
       "tip2": "Tip: anti-heavy troops beat Heavies.",
-      "tip3": "Tip: in Siege the side fighting in its own half crumbles. Push!",
+      "tip3": "Tip: in Siege the side fighting in its own half crumbles, so push.",
       "noPlayerYet": "No player yet.",
       "playAi": "Play an AI General",
       "found": "Player found",
@@ -1087,7 +1092,7 @@
       "searchingFor": "Searching for an opponent…",
       "searchLabel": "Searching for an opponent: {time}",
       "window": "{min}-{max}",
-      "found": "Opponent found!",
+      "found": "Opponent found",
       "foundLabel": "Opponent found: {name}"
     },
     "kw": {

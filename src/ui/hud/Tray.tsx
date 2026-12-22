@@ -69,10 +69,54 @@ import {
 } from './model';
 import { FortButton } from './FortButton';
 import { PowerDock } from './PowerButton';
-import { MIN_FIT, useFitLabel } from './fit';
+import { useFitLabel } from './fit';
+import { fitCardName, type MeasureText, type NameFit } from './nameFit';
 import { ReasonTip } from './Reason';
 import { StanceControl } from './Stance';
 import { usePortrait } from './usePortrait';
+
+let measureCanvas: CanvasRenderingContext2D | null | undefined;
+/** One 2D context for measuring card names (null where there is no canvas, as in the unit tests). */
+/** A troop's tray name: its name, and the shorter one the tray may use instead (`hud.trayName.<id>`, a few long names). */
+function trayNames(t: HudCtx['t'], u: { id: string; nameKey: string }): [string, string | null] {
+  const shortKey = `hud.trayName.${u.id}`;
+  const short = t(shortKey);
+  return [t(u.nameKey), short && short !== shortKey ? short : null];
+}
+
+/** The name as the tray draws it: the full name where it fits in two lines, else its short name, else none. */
+function fitTrayName(names: [string, string | null], measure: MeasureText, avail: number, base: number): NameFit {
+  const full = fitCardName(names[0], measure, avail, base);
+  return full.hidden && names[1] ? fitCardName(names[1], measure, avail, base) : full;
+}
+
+/**
+ * Whether the tray shows no names at this card width: true when any troop a tray can hold (summons, levies and hidden
+ * cards left out) would lose its name there, so no card shows a name and the tray never mixes named and nameless
+ * cards (item 55, job 6). Cached per font, width and size.
+ */
+const namesOffCache = new Map<string, boolean>();
+function trayNamesOff(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): boolean {
+  const key = `${font}|${avail}|${base}|${Object.keys(content.units).length}`;
+  const hit = namesOffCache.get(key);
+  if (hit !== undefined) return hit;
+  const off = Object.values(content.units)
+    .filter((u) => !u.hidden && !u.summon && !u.levy && !u.fort)
+    .some((u) => fitTrayName(trayNames(t, u), measure, avail, base).hidden);
+  namesOffCache.set(key, off);
+  return off;
+}
+
+function measureCtx(): CanvasRenderingContext2D | null {
+  if (measureCanvas === undefined) {
+    try {
+      measureCanvas = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+    } catch {
+      measureCanvas = null;
+    }
+  }
+  return measureCanvas;
+}
 
 function cls(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ');
@@ -220,15 +264,21 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   const slotEl = useRef<HTMLDivElement>(null);
   const nameEl = useRef<HTMLSpanElement>(null);
   const nameText = def ? t(def.nameKey) : '';
-  // Names wrap between words and never take an ellipsis (U6); a word wider than the card ("Dreadnought"
-  // on a 62 px card) is condensed horizontally to fit, never cut.
+  // Names wrap between words and never take an ellipsis (U6) or a sideways squeeze (item 55, T-U8): they shrink
+  // evenly to the 11 px floor and a word wider than the card breaks once with a hyphen there. Where any name a tray can
+  // hold would still need a third line, no card shows its name (portrait and cost; the label and tip name it), so the
+  // tray never mixes named and nameless cards. `nameFit.ts` holds the rule.
+  const [fit, setFit] = useState<NameFit | null>(null);
   // The card's width follows the room the tray leaves (A18.9 seven cards: the Fort button or a second
-  // power narrows them), so the fit reruns whenever the card itself changes width.
+  // power narrows them), so the fit reruns whenever the card itself changes width, and once the text face
+  // has loaded (the first measure may use the fallback face).
   const [fitSeq, setFitSeq] = useState(0);
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const on = (): void => setFitSeq((n) => n + 1);
     window.addEventListener('resize', on);
+    const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+    fonts?.addEventListener?.('loadingdone', on);
     const box = self.current;
     let last = box?.clientWidth ?? -1;
     const ro =
@@ -242,6 +292,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     if (box) ro?.observe(box);
     return () => {
       window.removeEventListener('resize', on);
+      fonts?.removeEventListener?.('loadingdone', on);
       ro?.disconnect();
     };
   }, []);
@@ -249,10 +300,21 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     const el = nameEl.current;
     const box = self.current;
     if (!el || !box) return;
-    let widest = 0;
-    for (const w of Array.from(el.children)) widest = Math.max(widest, (w as HTMLElement).offsetWidth);
+    // (no canvas or styles in the unit tests' DOM: the name then keeps its plain words)
+    const ctx = measureCtx();
+    const view = el.ownerDocument?.defaultView;
+    if (!ctx || typeof view?.getComputedStyle !== 'function') return;
+    const cs = view.getComputedStyle(el);
+    const base = parseFloat(cs.getPropertyValue('--hud-name-px')) || parseFloat(cs.fontSize) || 12;
+    const measure = (text: string, px: number): number => {
+      ctx.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+      return ctx.measureText(text).width;
+    };
+    // the name's own box: the card's inner width less its 2 px side padding (`.hud-card-name`)
     const avail = box.clientWidth - 4;
-    el.style.setProperty('--fit', String(widest > avail && widest > 0 ? Math.max(MIN_FIT, avail / widest) : 1));
+    const off = trayNamesOff(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const next: NameFit = off || !def ? { px: base, lines: [], hidden: true } : fitTrayName(trayNames(t, def), measure, avail, base);
+    setFit((f) => (f && f.px === next.px && f.hidden === next.hidden && f.lines.join('|') === next.lines.join('|') ? f : next));
   }, [nameText, c.compact, fitSeq]);
   // The long press fires 450 ms later; it must read the model of that moment, not of the press.
   const latest = useRef(c);
@@ -313,7 +375,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   const afford = poor ? affordFraction(card.cost, m.me.gold) : 1;
   const klass = unitClass(def);
   return (
-    <div ref={slotEl} class={cls('hud-card-slot', quiet && 'is-quiet', pinned && 'is-pinned')} onPointerLeave={() => setQuiet(false)}>
+    <div ref={slotEl} class={cls('hud-card-slot', quiet && 'is-quiet', pinned && 'is-pinned', card.queued > 0 && 'has-queue')} onPointerLeave={() => setQuiet(false)}>
       <button
         ref={self}
         class={cls(
@@ -373,13 +435,26 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         <span class="hud-card-art">{url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}</span>
         {poor ? <i class="hud-card-afford" /> : null}
         <i class="hud-card-train" aria-hidden="true" />
-        <span ref={nameEl} class="hud-card-name" data-clip-check data-tag>
-          {name.split(' ').map((w, i) => (
-            <Fragment key={i}>
-              {i > 0 ? ' ' : null}
-              <span>{w}</span>
-            </Fragment>
-          ))}
+        <span
+          ref={nameEl}
+          class={cls('hud-card-name', fit && 'is-fit', fit?.hidden && 'is-hidden')}
+          style={fit && !fit.hidden ? { '--name-px': `${fit.px}px` } : undefined}
+          data-clip-check
+          data-tag
+        >
+          {fit && !fit.hidden
+            ? fit.lines.map((l, i) => (
+                <Fragment key={i}>
+                  {i > 0 && !fit.lines[i - 1]!.endsWith('-') ? ' ' : null}
+                  <span>{l}</span>
+                </Fragment>
+              ))
+            : name.split(' ').map((w, i) => (
+                <Fragment key={i}>
+                  {i > 0 ? ' ' : null}
+                  <span>{w}</span>
+                </Fragment>
+              ))}
         </span>
         <span class="hud-card-cost">
           <CoinIcon size={c.compact ? 10 : 13} />
@@ -389,13 +464,8 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           <ClassIcon id={klass} size={c.compact ? 16 : 22} title={t(CLASS_NAME_KEY[klass])} />
         </span>
         {waitS !== null && waitS > 0 ? (
-          <span class={cls('hud-card-wait', card.queued > 0 && 'is-shifted')} data-testid={`hud-card-${card.slot}-wait`}>
+          <span class="hud-card-wait" data-testid={`hud-card-${card.slot}-wait`}>
             {t('hud.wait', { s: waitS })}
-          </span>
-        ) : null}
-        {card.queued > 0 ? (
-          <span key={`q${card.queued}`} class="hud-card-queue" data-testid={`hud-card-${card.slot}-queued`} aria-label={t('hud.queued', { n: card.queued })}>
-            {card.queued}
           </span>
         ) : null}
         {card.state === 'armyFull' ? <span class="hud-card-tag">{t('hud.armyFull')}</span> : null}
@@ -413,6 +483,12 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         ) : null}
         {c.keys ? <kbd class="hud-key">{card.slot + 1}</kbd> : null}
       </button>
+      {card.queued > 0 ? (
+        // On the card's top-left corner, above it: never over the name, the cost or the wait (item 55, T-U8).
+        <span key={`q${card.queued}`} class="hud-card-queue" data-testid={`hud-card-${card.slot}-queued`} aria-label={t('hud.queued', { n: card.queued })}>
+          {card.queued}
+        </span>
+      ) : null}
       {card.beatsHeavy ? (
         // A9.2 counter hint (owner feedback 2026-09-29): the enemy fields Heavies and this card beats
         // them. A tab above the card with the Anti-heavy glyph; it pops in once and the card lifts once
@@ -481,8 +557,10 @@ function EvolveButton(p: { c: HudCtx; nextAge: AgeId | undefined; rearming: bool
   const xp = p.rearming ? 0 : Math.max(0, Math.min(1, m.me.xpBp / 10000));
   const tagEl = useRef<HTMLSpanElement>(null);
   const btnEl = useRef<HTMLButtonElement>(null);
-  // Inside the button's width with the pill's padding, like the Council label beside it.
-  useFitLabel(tagEl, () => (btnEl.current ? btnEl.current.clientWidth - 8 : 0), [tag, c.compact]);
+  // Inside the button's width with the pill's padding, like the Council label beside it; below the 11 px floor the
+  // tag gives way to the next age's glyph alone (item 55, T-U8: never squeezed sideways).
+  const [tagOff, setTagOff] = useState(false);
+  useFitLabel(tagEl, () => (btnEl.current ? btnEl.current.clientWidth - 8 : 0), [tag, c.compact], (fits) => setTagOff(!fits));
   return (
     <div class="hud-evolve-wrap">
       <button
@@ -504,14 +582,15 @@ function EvolveButton(p: { c: HudCtx; nextAge: AgeId | undefined; rearming: bool
       >
         <i class="hud-evolve-ring" />
         <span class="hud-evolve-disc">{p.nextAge ? <AgeGlyph age={p.nextAge} size={c.compact ? 24 : 30} /> : null}</span>
-        <span class="hud-evolve-label" data-tag>
+        <span class={cls('hud-evolve-label', tagOff && 'is-off')} data-tag>
           <span ref={tagEl} class="hud-fit">
             {tag}
           </span>
         </span>
         {c.keys ? <kbd class="hud-key">E</kbd> : null}
       </button>
-      <ReasonTip c={c} target="evolve" align="left" />
+      {/* beside the button, never over the gold row above it (item 55, T-U8) */}
+      <ReasonTip c={c} target="evolve" align="side" />
     </div>
   );
 }

@@ -96,7 +96,7 @@
         "l10": "Madame Tempest's Tower"
       },
       "cosmic": {
-        "l01": "Star Gate",
+        "l01": "The Launch Pad",
         "l02": "Orbital Ring",
         "l03": "Ion Fields",
         "l04": "Warp Rift",
@@ -104,17 +104,17 @@
         "l06": "Starlight Parade",
         "l07": "Graviton Well",
         "l08": "Void Puzzle",
-        "l09": "Event Horizon",
+        "l09": "The Plughole",
         "l10": "The Warden's Throne",
-        "s1": "Pulsar Night",
-        "s2": "The Star Bulwark"
+        "s1": "Lighthouse Night",
+        "s2": "The Crater Bunker"
       }
     },
     "region": {
       "stone": "Stone Age",
-      "bronze": "Bronze Age: Hellas",
+      "bronze": "Bronze Age",
       "medieval": "Medieval Age",
-      "gunpowder": "Age of Muskets",
+      "gunpowder": "Gunpowder Age",
       "industrial": "Industrial Age",
       "modern": "Modern Age",
       "future": "Future Age",
@@ -244,7 +244,7 @@
         "ladder": "Ranked: win trophies, climb arenas",
         "daily": "Daily Challenge: new every day",
         "open": "Open",
-        "new": "Unlocked!",
+        "new": "Unlocked",
         "campaign": "War Path: solo battles, earn cards",
         "ladderCampaign": "Ranked and War Path: climb arenas or play solo"
       },

@@ -273,46 +273,73 @@
 .deck-switch--plate .deck-switch__icon {
   width: 24px;
 }
-/* The one-time hint (U8): a small bubble beside the switch, a note that never takes a tap. */
+/* The one-time hint (U8): a note that never takes a tap. It is drawn in place of the line it would cover, which fades
+   while it shows (item 55, T-U6: under the switch it covered Army's In battle title and counts, and over the plate's
+   foot Home's length line). */
 .deck-hint {
   position: absolute;
   z-index: 30;
-  left: 0;
-  top: calc(100% + 8px);
-  min-height: 32px;
-  padding: 6px var(--ui-s3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 var(--ui-s3);
   pointer-events: none;
   border: 1px solid rgba(255, 207, 92, 0.55);
   border-radius: var(--ui-r-sm);
   background: var(--ui-surface-1);
   box-shadow: var(--ui-e3);
   color: var(--ui-text);
-  font: 700 var(--ui-fs-caption) / var(--ui-lh-caption) var(--ui-font-text);
-  white-space: nowrap;
+  font: 700 var(--ui-fs-caption) / 1.25 var(--ui-font-text);
+  text-align: center;
+  text-wrap: balance;
   animation: deck-hint-in var(--ui-dur-medium) var(--ui-ease-back) both;
 }
 .deck-hint::before {
   content: '';
   position: absolute;
-  left: 18px;
-  top: -6px;
   border: 6px solid transparent;
+}
+/* Home: over the plate's length line, its pointer down at the deck switch. */
+.deck-hint--plate {
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  min-height: 28px;
+  padding-block: 3px;
+}
+.deck-hint--plate::before {
+  right: 24px;
+  bottom: -6px;
+  border-bottom: 0;
+  border-top-color: rgba(255, 207, 92, 0.55);
+}
+/* Army: over the In battle band's label row, its pointer up at the deck switch (`--caret`, measured). */
+.deck-hint--band {
+  left: 0;
+  top: 1px;
+  height: 24px;
+  white-space: nowrap;
+}
+.deck-hint--band::before {
+  left: var(--caret, 24px);
+  top: -6px;
   border-top: 0;
   border-bottom-color: rgba(255, 207, 92, 0.55);
 }
-.deck-hint--plate {
-  top: auto;
-  bottom: calc(100% + 8px);
-  left: auto;
-  right: 0;
+@container ui-root (max-height: 480px) {
+  .deck-hint--band {
+    height: 21px;
+  }
 }
-.deck-hint--plate::before {
-  left: auto;
-  right: 24px;
-  top: auto;
-  bottom: -6px;
-  border-top: 6px solid rgba(255, 207, 92, 0.55);
-  border-bottom: 0;
+/* What the hint stands in for fades while it shows, and comes back after. */
+.hub-plate__body > :not(.hub-plate__who, .hub-plate__format, .hub-plate__foot),
+.army-bandgroup__label > * {
+  transition: opacity var(--ui-dur-small) var(--ui-ease-out);
+}
+.hub-plate__body:has(> .hub-plate__foot .deck-hint) > :not(.hub-plate__who, .hub-plate__format, .hub-plate__foot),
+.army-slots.has-hint .army-bandgroup__label > * {
+  opacity: 0;
 }
 @keyframes deck-hint-in {
   from {
@@ -331,8 +358,7 @@
   color: var(--ui-text-2);
   font-size: var(--ui-fs-caption);
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .deck-copy__row {
   display: flex;

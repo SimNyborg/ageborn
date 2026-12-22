@@ -57,11 +57,6 @@
   flex: 1;
   min-width: 0;
 }
-/* The header and the In battle band share z 2 and the band comes later, so the one-time deck hint
-   (it hangs below the switch) lifts the header while it shows. */
-.army-screen .ui-screen__head:has(.deck-hint) {
-  z-index: 3;
-}
 .army-undo .ui-btn.is-live {
   animation: ui-pop var(--ui-dur-small) var(--ui-ease-back);
 }
@@ -287,8 +282,7 @@
   font-size: var(--ui-fs-label);
   line-height: 1;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 .army-sec-title__icon {
@@ -442,6 +436,7 @@
    capped at --slot-max: 54 px on an 844 px phone with the Fort group (58 before seven troops), 81 px at
    1280 x 720. `--band-slots` and `--band-groups` come from the screen (11 or 12 slots, 3 or 4 groups). */
 .army-slots {
+  position: relative;
   --slot-w: min(
     var(--slot-max),
     calc(
@@ -477,9 +472,8 @@
   color: var(--ui-text-2);
   font-size: var(--ui-fs-tag);
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   line-height: 14px;
-  text-transform: uppercase;
 }
 .army-bandgroup--unit .army-bandgroup__count {
   color: var(--ui-good);
@@ -604,8 +598,7 @@
 .army-slot__label {
   font-size: var(--ui-fs-tag);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .army-slot__more {
   max-width: calc(var(--slot-w) - 8px);
@@ -1079,8 +1072,7 @@
   font-size: var(--ui-fs-tag);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 .army-group__head::after {

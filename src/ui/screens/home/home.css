@@ -217,8 +217,7 @@
 .home-arena__name {
   font-size: clamp(18px, 3.4vh, 26px);
   font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   paint-order: stroke fill;
   -webkit-text-stroke: 5px var(--ui-ink);
   white-space: nowrap;
@@ -321,8 +320,7 @@
 .home-opp__label {
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ui-dim);
 }
 .home-opp__name {
@@ -486,8 +484,7 @@
   margin: 10px 0 6px;
   font-size: 12px;
   font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ui-gold-hi);
 }
 /* ---- War Chest (A15.5): where the weekly quest line was ---- */
@@ -611,8 +608,7 @@
   margin: 14px 0 6px;
   font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ui-gold-hi);
 }
 
@@ -777,7 +773,6 @@
 .home-nav__label {
   font-size: 16px;
   font-weight: 900;
-  text-transform: uppercase;
   letter-spacing: 0.02em;
   paint-order: stroke fill;
   -webkit-text-stroke: 4px var(--ui-ink);

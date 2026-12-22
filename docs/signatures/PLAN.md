@@ -181,7 +181,7 @@ regeneration (G1).
 | M3 | The testudo and squads of 4 | SIM-B | done (90c1b7b, merged eda76a2, 2026-12-15); CONTENT regenerates `counters.sig1.json` (job 2) |
 | M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | done (625892b, 2026-12-15): it plays every drop-1 kind and formation, and a test counts them |
 | G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
-| T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner |
+| T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner; the lead's T on the drop's regenerated matrix done (2026-12-22, `sig1-4896cdb9`), GATES' table on the final tree next |
 | R | The owner's video check, then the switch-on | lead | `SIM_VERSION` 11.0.0, live |
 
 **The switch-on checklist (the lead's commit, after the owner's check):** `LIVE_SIGNATURE_DROP` 1; `SIM_VERSION`

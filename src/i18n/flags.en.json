@@ -754,7 +754,7 @@
       "rewardEarned": "Earned",
       "rewardOwned": "{reward} earned",
       "worldReward": "All {n} flags: {reward} and the title {title}",
-      "regionDone": "{region} complete!",
+      "regionDone": "{region} complete",
       "worldDone": "All {n} flags!",
       "rewardNew": "New base flag",
       "titleNew": "New title",

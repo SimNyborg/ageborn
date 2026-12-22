@@ -251,7 +251,7 @@ Riders (Cuirassier, Dragoon, Hussar, Grand Marshal): the tracked head is the hor
 |---|---|---|---|---|---|---|---|---|---|
 | Corsair | bruiser | hook x1.05, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | stern brow, grin | (its own) |  | tan | half / dark | stocky |
 | Fusilier | lean | long, long jaw | round almond (lid 0.30, pupils x0.85, looks ahead) | thin brow, grim | (its own) |  | fair | half / light | standard |
-| Field Surgeon | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | brown | open / dark | stocky |
+| Field Surgeon | round | bulb x0.9, soft jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | brown | open / dark | standard |
 | Grenadier | bruiser | boxer, square jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | angry brow, grim | (its own) |  | rosy | half / light | stocky |
 | Highlander | round | bulb, jut jaw | wide (pupils x0.9) | bushy brow, open | (its own) |  | olive | open / dark | stocky |
 | Powder Monkey | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, grin | (its own) |  | warm | open / mid | lean |
@@ -331,7 +331,7 @@ The Sky Fortress's three crewmen take three types and their own tones (no palett
 | Smg Squad | youth | button, small jaw | wide tall (pupils x1.2) | thin brow, open | (its own) |  | olive | open / dark | lean |
 | Rifle Grenadier | elder | hook x1.1, pointed jaw | round (lid 0.40 tilt -0.4, pupils x0.75) | bushy brow, grim | droopy moustache, grey | crow, fold, bags | porcelain | heavy / light | standard |
 | Mortar Team | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | tan | open / dark | standard |
-| Sticky Bomber | lean | pointed, long jaw | wide almond (pupils x0.65) | worried brow, grin | (its own) |  | fair | open / light | lean |
+| Sticky Bomber | lean | pointed, long jaw | wide almond (pupils x0.65) | worried brow, grin | (its own) |  | fair | open / light | standard |
 | Combat Medic | round | bulb, jowl jaw | round (lid 0.12, smiling, pupils x0.9) | worried brow, smile | (its own) | cheeks | olive | open / dark | standard |
 | Bulldog Sergeant | bruiser | boxer, jut jaw | small (lid 0.20 tilt +1.0, pupils x1.3) | angry brow, frown | (its own) |  | rosy | half / light | stocky |
 | Ghillie Sniper | lean | long, long jaw | round almond (lid 0.55, pupils x0.85, looks ahead) | thin brow, grim | stubble beard |  | warm | heavy / mid | lean |
@@ -514,4 +514,146 @@ parity). Every sheet passes:
   812 sheets, 820 aimed clips). `gen_unit_manifest.mjs --check`: up to date. `unitSheetPixels.gen.ts` regenerated.
 - **Evidence**: the boards above; battle and Army-screen captures retaken after the last install
   (`frames_ec/faces_med_*_after/`, `cards_ec/cards_medieval_*_after/`, pairs in `evidence/`).
+
+## 5. The roll-out, age by age (from 2026-12-22)
+
+The orchestrator's order after REVIEW job 7's item 5 (the roll-out goes ahead with the S2-1 data fix, 9d4f4de):
+Stone, Bronze (the Legion last), Gunpowder, Industrial, Modern, then the helmeted Future and Cosmic. Per age: its deck
+board at card scale from look-dev previews before it renders (REVIEW S2-2), sent to the orchestrator; then one
+Blender batch (`S/faces/tools/<age>_batch.sh` through `pilot_slot.sh`: build check, render, look checks, install,
+portraits); then the checks (look checks per sheet, the clip contract against main-ipy06f, timing, manifest, the
+sheet-pixel table, typecheck, lint and the integrity and visuals tests) and before/after captures (three seeds,
+phone and desktop, `S/faces/faces-<age>.json`; the Army screen); one commit per age, only when the whole age is
+installed and green, so a merge of `faces` never takes half an age. The before captures come from an export of
+main-ipy06f 2ae287d (`S/faces/beforeD`, port 8213); the Legion is a signatures drop-1 card the live game does not
+spawn yet, so no battle scenario holds it.
+
+### 5.1 Stone
+
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_stone_plan.png` from look-dev
+previews, `deck_stone_before.png` from the shipped sheets). One batch (`S/faces/tools/stone_batch.sh`, 2026-12-22
+14:25-15:18 on 4 cores) rendered, checked and installed the 15 human cards and the four skins (Pumpkin Head,
+Snowball Pebbler, Aurora Elk, Frost Matriarch). Stone keeps its own bodies, complexions, hair and beards and takes no
+build; the faces (sculpts, noses, eyes and lids, brows, mouths) are the kit's.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| bonker | 0.9963 | 3.18 | 18.7 | 0.12 | 1.004 | - | ok |
+| bonker@pumpkin_head | 0.9816 | 4.05 | 20.6 | 0.12 | 0.946 | ok (IoU min 0.918) | ok |
+| pebbler | 0.9932 | 1.66 | 20.5 | 0.0 | 1.001 | - | ok |
+| pebbler@snowball_pebbler | 0.9944 | 1.58 | 18.4 | 0.0 | 1.005 | ok (IoU min 0.938) | ok |
+| spear_hunter | 1.0 | 2.12 | 18.5 | 0.08 | 1.005 | - | ok |
+| drum_shaman | 1.0 | 0.24 | 19.9 | 0.05 | 1.002 | - | ok |
+| hide_shield | 1.001 | 1.18 | 24.0 | 0.05 | 1.005 | - | ok |
+| torch_runner | 1.0 | 2.46 | 18.8 | 0.45 | 1.003 | - | ok |
+| bolas_thrower | 1.0033 | 1.06 | 18.5 | 0.08 | 1.005 | - | ok |
+| atlatl_thrower | 1.0125 | 1.0 | 22.6 | 0.06 | 1.006 | - | ok |
+| boulder_hurler | 0.9924 | 0.62 | 20.8 | 0.1 | 1.004 | - | ok |
+| herbalist | 1.0 | 1.24 | 18.8 | 0.0 | 1.001 | - | ok |
+| pelt_rager | 1.0008 | 1.54 | 18.2 | 0.1 | 1.003 | - | ok |
+| beast_caller | 1.0 | 1.8 | 18.8 | 0.0 | 1.003 | - | ok |
+| rockfall_shaman | 1.0015 | 3.86 | 24.9 | 0.05 | 1.007 | - | ok |
+| elk_chieftain | 1.0018 | 0.42 | 18.1 | 0.33 | 1.002 | - | ok |
+| elk_chieftain@aurora_elk | 0.9943 | 0.41 | 18.2 | 0.33 | 0.99 | ok (IoU min 0.963) | ok |
+| mammoth_matriarch | 1.0 | 0.62 | 19.7 | 0.26 | 1.0 | - | ok |
+| mammoth_matriarch@frost_matriarch | 1.0 | 0.53 | 19.7 | 0.26 | 1.0 | ok (IoU min 1.0) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/stone_parity.txt`): every sheet and skin OK (clips, frames,
+  timing, impact and hold steps, aim data, anchors, feet, scale, fx); damage spots the same, torso box drift 0.00 lu,
+  head point drift max 3.2 lu (deaths and swings; the pin holds it at rest).
+- `check_timing.mjs 2ae287d`: timing unchanged (168 units, 812 sheets, 820 aimed clips); `gen_unit_manifest.mjs
+  --check`: up to date; `unitSheetPixels.gen.ts` regenerated. Typecheck 0, lint 0, tests/integrity and
+  src/visuals/test: 65 files, 4026 passed, 1 skipped.
+- Evidence: `S/faces/boards/deck_stone_after.png`, `stone_board.png`, `stone_zoom.png`, `stone_portraits_*.png`;
+  battles (`faces-stone.json`, seeds 51-53) and the Army screen before and after in `frames_ec/faces_sto_*` and
+  `cards_ec/cards_stone_*`, paired in `evidence/`.
+
+### 5.2 Bronze
+
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_bronze_plan.png` from look-dev
+previews, `deck_bronze_before.png` from the shipped sheets; the S2-1 swaps: the Javelineer fair and the War Chariot
+warm, the Scorpion tan and the Discus Thrower rosy). One batch (`S/faces/tools/bronze_batch.sh`, 2026-12-22
+15:23-16:16) rendered, checked and installed the 15 human cards and the Marble Hoplite and Sun Chariot skins, the
+Legion last (a signatures drop-1 card: its pose clips are in the clip contract below).
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| hoplite | 1.0093 | 8.86 | 31.1 | 0.12 | 1.007 | - | ok |
+| hoplite@marble_hoplite | 1.0093 | 0.18 | 31.1 | 0.12 | 1.008 | ok (IoU min 0.999) | ok |
+| javelineer | 0.9876 | 8.93 | 22.0 | 0.05 | 0.996 | - | ok |
+| phalangite | 1.0 | 6.47 | 19.8 | 0.12 | 1.007 | - | ok |
+| standard_bearer | 1.0 | 3.45 | 20.1 | 0.25 | 1.002 | - | ok |
+| shield_bearer | 1.017 | 4.23 | 20.2 | 0.05 | 1.007 | - | ok |
+| thracian_raider | 1.0112 | 0.72 | 19.9 | 0.0 | 1.008 | - | ok |
+| rhodian_slingers | 1.0064 | 3.15 | 20.1 | 0.05 | 0.994 | - | ok |
+| discus_thrower | 0.9922 | 3.35 | 22.0 | 0.05 | 1.027 | - | ok |
+| cretan_archer | 0.9954 | 4.52 | 24.3 | 0.0 | 0.99 | - | ok |
+| belly_bowman | 0.9929 | 5.22 | 23.3 | 0.0 | 1.001 | - | ok |
+| aulos_piper | 0.9869 | 4.09 | 18.2 | 0.15 | 1.002 | - | ok |
+| amazon_rider | 1.0 | 5.45 | 18.8 | 0.4 | 0.999 | - | ok |
+| war_chariot | 1.0 | 4.47 | 20.0 | 0.11 | 1.001 | - | ok |
+| war_chariot@sun_chariot | 1.0147 | 5.7 | 19.5 | 0.11 | 1.015 | ok (IoU min 0.984) | ok |
+| scorpion | 1.0 | 3.15 | 21.4 | 0.05 | 1.0 | - | ok |
+| legion | 1.0081 | 2.64 | 19.4 | 0.05 | 1.01 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/bronze_parity.txt`): every sheet and skin OK but for the death
+  puff and KO stars of two builds, as in the pilot: the stocky Discus Thrower's 2-3% bigger, the lean Cretan Archer's
+  2-3% smaller (their `fx` scale follows the body's width). Damage spots the same; torso box drift up to 1.2 lu (the
+  builds' girth), head point drift max 2.6 lu.
+- `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; `unitSheetPixels.gen.ts`
+  regenerated; typecheck, lint, tests/integrity and src/visuals/test as in the commit message.
+- Evidence: `S/faces/boards/deck_bronze_after.png`; battles (`faces-bronze.json`, seeds 61-63) and the Army screen
+  before and after in `frames_ec/faces_bro_*` and `cards_ec/cards_bronze_*`, paired in `evidence/`.
+
+### 5.3 Gunpowder
+
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_gunpowder_plan.png` from look-dev
+previews, `deck_gunpowder_before.png`; the S2-1 swap: the Mesmerist porcelain, the Highlander olive). One batch
+(`S/faces/tools/gunpowder_batch.sh`, 2026-12-22 16:35-18:35, the machine at a load of 20-30 on 4 cores) and a second
+pass (`gunpowder_fix.sh`) rendered, checked and installed the 20 human cards and the five skins (Ghost Corsair, Toy
+Soldier, Fireworks Grenadier, Parade Cuirassier, Pufferfish Balloon). The second pass:
+- The Field Surgeon: the round type's jowls and bulb nose sat 1 lu further forward than the shipped face, and his HD
+  sheet packed at 1.022 x with either build; a soft jaw, a smaller nose (x0.9) and the standard build put it at 0.996.
+- The Toy Soldier and the Pufferfish Balloon are checked against their own shipped sheets
+  (`S/faces/tools/make_skin_ref.py`): the look check compares a skin with its base unit's shipped sheet, and both were
+  over +2% of their base before this track (the Toy Soldier 1.028 x the Fusilier, its wind-up key). Against their own
+  shipped sheets they are 1.006 x and 1.000 x.
+- The Rocket Cart, whose first render the tool's 2 h limit stopped (long batches now run detached).
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| corsair | 1.0049 | 7.61 | 20.2 | 0.1 | 1.013 | - | ok |
+| corsair@ghost_corsair | 1.0049 | 0.5 | 20.2 | 0.1 | 1.013 | ok (IoU min 1.0) | ok |
+| fusilier | 1.0006 | 8.26 | 18.8 | 0.05 | 1.005 | - | ok |
+| field_surgeon | 0.9959 | 4.65 | 25.7 | 0.05 | 1.001 | - | ok |
+| grenadier | 1.0044 | 8.68 | 29.6 | 0.0 | 1.016 | - | ok |
+| grenadier@fireworks_grenadier | 1.0171 | 8.9 | 28.8 | 0.0 | 1.046 | ok (IoU min 0.967) | ok |
+| highlander | 0.9925 | 6.05 | 27.0 | 0.08 | 1.021 | - | ok |
+| powder_monkey | 1.0111 | 2.19 | 21.9 | 0.0 | 0.989 | - | ok |
+| voltigeurs | 0.9996 | 8.95 | 18.8 | 0.05 | 0.995 | - | ok |
+| blunderbuss | 1.0046 | 7.64 | 20.6 | 0.05 | 1.01 | - | ok |
+| coehorn_crew | 1.0048 | 1.78 | 25.6 | 0.05 | 1.006 | - | ok |
+| wall_gunner | 1.0053 | 8.79 | 20.2 | 0.05 | 1.012 | - | ok |
+| drummer_boy | 1.0 | 3.5 | 28.2 | 0.0 | 0.989 | - | ok |
+| bagpiper | 1.0055 | 0.19 | 29.7 | 0.04 | 1.006 | - | ok |
+| mesmerist | 0.9955 | 1.07 | 22.9 | 0.0 | 0.988 | - | ok |
+| cuirassier | 1.0 | 2.62 | 21.6 | 0.21 | 1.0 | - | ok |
+| cuirassier@parade_cuirassier | 1.0 | 2.33 | 21.6 | 0.21 | 1.0 | ok (IoU min 1.0) | ok |
+| dragoon | 1.0 | 1.93 | 19.7 | 0.14 | 1.001 | - | ok |
+| hussar | 1.0 | 2.31 | 19.3 | 0.1 | 0.999 | - | ok |
+| grand_marshal | 1.0 | 2.19 | 19.2 | 0.23 | 1.0 | - | ok |
+| balloon_admiral | 1.0 | 8.09 | 27.4 | - | 1.001 | - | ok |
+| bronze_cannon | 1.0 | 4.59 | 23.8 | - | 1.002 | - | ok |
+| rocket_cart | 0.9949 | 0.02 | 24.5 | - | 0.996 | - | ok |
+| fusilier@toy_soldier (vs its own shipped sheet) | 1.0064 | 1.97 | 18.0 | 0.05 | 1.005 | ok (IoU min 0.936) | ok |
+| balloon_admiral@pufferfish_balloon (vs its own shipped sheet) | 1.0 | 6.01 | 26.9 | - | 1.001 | ok (IoU min 0.932) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/gunpowder_parity.txt`): every sheet and skin OK but the death
+  puff and KO stars of seven sheets, whose `fx` scale follows the body's width in the death pose: -1.2% to +2.5%
+  (the Grenadier and its Fireworks skin, the Highlander, the Bagpiper and the Mesmerist bigger, the Drummer Boy
+  smaller, the Field Surgeon +0.9%). Damage spots the same; torso box drift up to 1.1 lu, head point drift max 2.6 lu.
+- `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; `unitSheetPixels.gen.ts`
+  regenerated; typecheck 0, lint 0, tests/integrity and src/visuals/test 65 files, 4026 passed, 1 skipped.
+- Evidence: `S/faces/boards/deck_gunpowder_after.png`; battles (`faces-gunpowder.json`, seeds 71-73) and the Army
+  screen before and after in `frames_ec/faces_gun_*` and `cards_ec/cards_gunpowder_*`, paired in `evidence/`.
 

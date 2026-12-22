@@ -2,17 +2,17 @@
  "frames": {
   "grenadier_idle_00": {
    "frame": {
-    "x": 881,
+    "x": 849,
     "y": 2,
-    "w": 117,
+    "w": 120,
     "h": 212
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 192,
     "y": 186,
-    "w": 117,
+    "w": 120,
     "h": 212
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "grenadier_idle_00_team": {
    "frame": {
-    "x": 2116,
-    "y": 174,
-    "w": 88,
+    "x": 2125,
+    "y": 2,
+    "w": 90,
     "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 198,
     "y": 194,
-    "w": 88,
+    "w": 90,
     "h": 168
    },
    "sourceSize": {
@@ -50,17 +50,17 @@
   },
   "grenadier_idle_01": {
    "frame": {
-    "x": 716,
-    "y": 445,
-    "w": 115,
+    "x": 739,
+    "y": 444,
+    "w": 116,
     "h": 214
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 194,
     "y": 184,
-    "w": 115,
+    "w": 116,
     "h": 214
    },
    "sourceSize": {
@@ -74,17 +74,17 @@
   },
   "grenadier_idle_01_team": {
    "frame": {
-    "x": 2023,
-    "y": 175,
-    "w": 89,
+    "x": 2029,
+    "y": 2,
+    "w": 92,
     "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 199,
     "y": 192,
-    "w": 89,
+    "w": 92,
     "h": 169
    },
    "sourceSize": {
@@ -98,17 +98,17 @@
   },
   "grenadier_idle_02": {
    "frame": {
-    "x": 349,
+    "x": 351,
     "y": 228,
-    "w": 117,
+    "w": 119,
     "h": 220
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
+    "x": 195,
     "y": 176,
-    "w": 117,
+    "w": 119,
     "h": 220
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "grenadier_idle_02_team": {
    "frame": {
-    "x": 1709,
-    "y": 551,
-    "w": 89,
+    "x": 1800,
+    "y": 543,
+    "w": 91,
     "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 201,
     "y": 185,
-    "w": 89,
+    "w": 91,
     "h": 174
    },
    "sourceSize": {
@@ -148,15 +148,15 @@
    "frame": {
     "x": 232,
     "y": 230,
-    "w": 113,
+    "w": 115,
     "h": 223
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
+    "x": 195,
     "y": 171,
-    "w": 113,
+    "w": 115,
     "h": 223
    },
    "sourceSize": {
@@ -170,17 +170,17 @@
   },
   "grenadier_idle_03_team": {
    "frame": {
-    "x": 1618,
-    "y": 560,
-    "w": 87,
+    "x": 1644,
+    "y": 371,
+    "w": 89,
     "h": 177
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 201,
     "y": 180,
-    "w": 87,
+    "w": 89,
     "h": 177
    },
    "sourceSize": {
@@ -194,17 +194,17 @@
   },
   "grenadier_idle_04": {
    "frame": {
-    "x": 222,
+    "x": 227,
     "y": 474,
-    "w": 116,
+    "w": 119,
     "h": 223
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 193,
     "y": 173,
-    "w": 116,
+    "w": 119,
     "h": 223
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "grenadier_idle_04_team": {
    "frame": {
-    "x": 1654,
-    "y": 371,
-    "w": 86,
+    "x": 1673,
+    "y": 184,
+    "w": 88,
     "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 200,
     "y": 182,
-    "w": 86,
+    "w": 88,
     "h": 176
    },
    "sourceSize": {
@@ -242,17 +242,17 @@
   },
   "grenadier_idle_05": {
    "frame": {
-    "x": 598,
-    "y": 447,
-    "w": 114,
+    "x": 621,
+    "y": 2,
+    "w": 116,
     "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
+    "x": 192,
     "y": 180,
-    "w": 114,
+    "w": 116,
     "h": 217
    },
    "sourceSize": {
@@ -266,17 +266,17 @@
   },
   "grenadier_idle_05_team": {
    "frame": {
-    "x": 1834,
-    "y": 362,
-    "w": 86,
+    "x": 1937,
+    "y": 2,
+    "w": 88,
     "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 198,
     "y": 189,
-    "w": 86,
+    "w": 88,
     "h": 172
    },
    "sourceSize": {
@@ -290,9 +290,9 @@
   },
   "grenadier_walk_00": {
    "frame": {
-    "x": 954,
+    "x": 979,
     "y": 432,
-    "w": 112,
+    "w": 111,
     "h": 208
    },
    "rotated": false,
@@ -300,7 +300,7 @@
    "spriteSourceSize": {
     "x": 193,
     "y": 189,
-    "w": 112,
+    "w": 111,
     "h": 208
    },
    "sourceSize": {
@@ -314,17 +314,17 @@
   },
   "grenadier_walk_00_team": {
    "frame": {
-    "x": 1985,
-    "y": 2,
-    "w": 94,
+    "x": 1953,
+    "y": 178,
+    "w": 96,
     "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 202,
     "y": 198,
-    "w": 94,
+    "w": 96,
     "h": 169
    },
    "sourceSize": {
@@ -338,17 +338,17 @@
   },
   "grenadier_walk_01": {
    "frame": {
-    "x": 1128,
+    "x": 1101,
     "y": 2,
-    "w": 103,
+    "w": 105,
     "h": 204
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 197,
+    "x": 195,
     "y": 193,
-    "w": 103,
+    "w": 105,
     "h": 204
    },
    "sourceSize": {
@@ -362,17 +362,17 @@
   },
   "grenadier_walk_01_team": {
    "frame": {
-    "x": 2191,
-    "y": 2,
-    "w": 82,
+    "x": 2096,
+    "y": 523,
+    "w": 84,
     "h": 167
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 200,
     "y": 203,
-    "w": 82,
+    "w": 84,
     "h": 167
    },
    "sourceSize": {
@@ -386,17 +386,17 @@
   },
   "grenadier_walk_02": {
    "frame": {
-    "x": 775,
+    "x": 741,
     "y": 2,
-    "w": 102,
+    "w": 104,
     "h": 216
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 194,
     "y": 179,
-    "w": 102,
+    "w": 104,
     "h": 216
    },
    "sourceSize": {
@@ -410,17 +410,17 @@
   },
   "grenadier_walk_02_team": {
    "frame": {
-    "x": 1809,
-    "y": 2,
-    "w": 78,
+    "x": 1737,
+    "y": 364,
+    "w": 80,
     "h": 175
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
+    "x": 199,
     "y": 188,
-    "w": 78,
+    "w": 80,
     "h": 175
    },
    "sourceSize": {
@@ -434,17 +434,17 @@
   },
   "grenadier_walk_03": {
    "frame": {
-    "x": 492,
-    "y": 447,
-    "w": 102,
+    "x": 595,
+    "y": 225,
+    "w": 104,
     "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 194,
     "y": 170,
-    "w": 102,
+    "w": 104,
     "h": 218
    },
    "sourceSize": {
@@ -458,17 +458,17 @@
   },
   "grenadier_walk_03_team": {
    "frame": {
-    "x": 1565,
-    "y": 378,
-    "w": 85,
+    "x": 1582,
+    "y": 189,
+    "w": 87,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
+    "x": 199,
     "y": 178,
-    "w": 85,
+    "w": 87,
     "h": 178
    },
    "sourceSize": {
@@ -482,9 +482,9 @@
   },
   "grenadier_walk_04": {
    "frame": {
-    "x": 1152,
+    "x": 1192,
     "y": 210,
-    "w": 117,
+    "w": 115,
     "h": 201
    },
    "rotated": false,
@@ -492,7 +492,7 @@
    "spriteSourceSize": {
     "x": 188,
     "y": 189,
-    "w": 117,
+    "w": 115,
     "h": 201
    },
    "sourceSize": {
@@ -506,17 +506,17 @@
   },
   "grenadier_walk_04_team": {
    "frame": {
-    "x": 1925,
-    "y": 180,
-    "w": 94,
+    "x": 1916,
+    "y": 359,
+    "w": 96,
     "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 202,
     "y": 198,
-    "w": 94,
+    "w": 96,
     "h": 170
    },
    "sourceSize": {
@@ -530,9 +530,9 @@
   },
   "grenadier_walk_05": {
    "frame": {
-    "x": 1358,
+    "x": 1333,
     "y": 2,
-    "w": 117,
+    "w": 116,
     "h": 190
    },
    "rotated": false,
@@ -540,7 +540,7 @@
    "spriteSourceSize": {
     "x": 194,
     "y": 198,
-    "w": 117,
+    "w": 116,
     "h": 190
    },
    "sourceSize": {
@@ -554,17 +554,17 @@
   },
   "grenadier_walk_05_team": {
    "frame": {
-    "x": 954,
-    "y": 644,
-    "w": 100,
+    "x": 2121,
+    "y": 347,
+    "w": 102,
     "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
+    "x": 205,
     "y": 205,
-    "w": 100,
+    "w": 102,
     "h": 165
    },
    "sourceSize": {
@@ -578,17 +578,17 @@
   },
   "grenadier_walk_06": {
    "frame": {
-    "x": 1070,
+    "x": 1094,
     "y": 426,
-    "w": 118,
+    "w": 119,
     "h": 201
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
+    "x": 198,
     "y": 186,
-    "w": 118,
+    "w": 119,
     "h": 201
    },
    "sourceSize": {
@@ -602,8 +602,8 @@
   },
   "grenadier_walk_06_team": {
    "frame": {
-    "x": 2087,
-    "y": 520,
+    "x": 2155,
+    "y": 174,
     "w": 108,
     "h": 164
    },
@@ -626,17 +626,17 @@
   },
   "grenadier_walk_07": {
    "frame": {
-    "x": 835,
+    "x": 859,
     "y": 438,
-    "w": 115,
+    "w": 116,
     "h": 211
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 198,
+    "x": 197,
     "y": 175,
-    "w": 115,
+    "w": 116,
     "h": 211
    },
    "sourceSize": {
@@ -650,8 +650,8 @@
   },
   "grenadier_walk_07_team": {
    "frame": {
-    "x": 2083,
-    "y": 2,
+    "x": 1988,
+    "y": 533,
     "w": 104,
     "h": 168
    },
@@ -674,17 +674,17 @@
   },
   "grenadier_attack_00": {
    "frame": {
-    "x": 661,
-    "y": 224,
-    "w": 112,
+    "x": 620,
+    "y": 447,
+    "w": 115,
     "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 193,
     "y": 179,
-    "w": 112,
+    "w": 115,
     "h": 217
    },
    "sourceSize": {
@@ -698,17 +698,17 @@
   },
   "grenadier_attack_00_team": {
    "frame": {
-    "x": 1891,
-    "y": 2,
-    "w": 90,
+    "x": 1765,
+    "y": 181,
+    "w": 92,
     "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 199,
     "y": 186,
-    "w": 90,
+    "w": 92,
     "h": 174
    },
    "sourceSize": {
@@ -722,17 +722,17 @@
   },
   "grenadier_attack_01": {
    "frame": {
-    "x": 1002,
+    "x": 973,
     "y": 2,
-    "w": 122,
+    "w": 124,
     "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 193,
     "y": 185,
-    "w": 122,
+    "w": 124,
     "h": 210
    },
    "sourceSize": {
@@ -746,17 +746,17 @@
   },
   "grenadier_attack_01_team": {
    "frame": {
-    "x": 1985,
-    "y": 536,
-    "w": 98,
+    "x": 2016,
+    "y": 351,
+    "w": 101,
     "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 200,
     "y": 191,
-    "w": 98,
+    "w": 101,
     "h": 168
    },
    "sourceSize": {
@@ -772,15 +772,15 @@
    "frame": {
     "x": 2,
     "y": 474,
-    "w": 111,
+    "w": 113,
     "h": 224
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 194,
     "y": 172,
-    "w": 111,
+    "w": 113,
     "h": 224
    },
    "sourceSize": {
@@ -794,17 +794,17 @@
   },
   "grenadier_attack_02_team": {
    "frame": {
-    "x": 1640,
-    "y": 189,
-    "w": 84,
+    "x": 1650,
+    "y": 2,
+    "w": 86,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
+    "x": 199,
     "y": 182,
-    "w": 84,
+    "w": 86,
     "h": 178
    },
    "sourceSize": {
@@ -818,7 +818,7 @@
   },
   "grenadier_attack_03": {
    "frame": {
-    "x": 342,
+    "x": 350,
     "y": 457,
     "w": 146,
     "h": 222
@@ -842,15 +842,15 @@
   },
   "grenadier_attack_03_team": {
    "frame": {
-    "x": 1559,
-    "y": 2,
+    "x": 1474,
+    "y": 389,
     "w": 78,
     "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 185,
+    "x": 184,
     "y": 175,
     "w": 78,
     "h": 183
@@ -890,17 +890,17 @@
   },
   "grenadier_attack_04_team": {
    "frame": {
-    "x": 1537,
+    "x": 1550,
     "y": 576,
-    "w": 77,
+    "w": 78,
     "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
+    "x": 184,
     "y": 177,
-    "w": 77,
+    "w": 78,
     "h": 181
    },
    "sourceSize": {
@@ -938,17 +938,17 @@
   },
   "grenadier_attack_05_team": {
    "frame": {
-    "x": 1479,
+    "x": 1453,
     "y": 2,
-    "w": 76,
+    "w": 78,
     "h": 185
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 202,
     "y": 176,
-    "w": 76,
+    "w": 78,
     "h": 185
    },
    "sourceSize": {
@@ -962,17 +962,17 @@
   },
   "grenadier_attack_06": {
    "frame": {
-    "x": 1391,
+    "x": 1446,
     "y": 196,
-    "w": 131,
+    "w": 132,
     "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 204,
     "y": 206,
-    "w": 131,
+    "w": 132,
     "h": 189
    },
    "sourceSize": {
@@ -986,17 +986,17 @@
   },
   "grenadier_attack_06_team": {
    "frame": {
-    "x": 2442,
-    "y": 327,
-    "w": 115,
+    "x": 2227,
+    "y": 342,
+    "w": 118,
     "h": 150
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 218,
+    "x": 215,
     "y": 213,
-    "w": 115,
+    "w": 118,
     "h": 150
    },
    "sourceSize": {
@@ -1010,17 +1010,17 @@
   },
   "grenadier_attack_07": {
    "frame": {
-    "x": 1403,
-    "y": 616,
-    "w": 130,
+    "x": 1311,
+    "y": 206,
+    "w": 131,
     "h": 190
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
+    "x": 207,
     "y": 207,
-    "w": 130,
+    "w": 131,
     "h": 190
    },
    "sourceSize": {
@@ -1034,17 +1034,17 @@
   },
   "grenadier_attack_07_team": {
    "frame": {
-    "x": 2324,
-    "y": 327,
-    "w": 114,
+    "x": 739,
+    "y": 662,
+    "w": 116,
     "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 221,
+    "x": 219,
     "y": 214,
-    "w": 114,
+    "w": 116,
     "h": 151
    },
    "sourceSize": {
@@ -1058,17 +1058,17 @@
   },
   "grenadier_attack_08": {
    "frame": {
-    "x": 1273,
-    "y": 206,
-    "w": 114,
+    "x": 1217,
+    "y": 616,
+    "w": 118,
     "h": 195
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 193,
     "y": 205,
-    "w": 114,
+    "w": 118,
     "h": 195
    },
    "sourceSize": {
@@ -1082,18 +1082,18 @@
   },
   "grenadier_attack_08_team": {
    "frame": {
-    "x": 835,
-    "y": 653,
-    "w": 92,
-    "h": 157
+    "x": 2451,
+    "y": 2,
+    "w": 95,
+    "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 201,
     "y": 213,
-    "w": 92,
-    "h": 157
+    "w": 95,
+    "h": 154
    },
    "sourceSize": {
     "w": 472,
@@ -1106,17 +1106,17 @@
   },
   "grenadier_attack_09": {
    "frame": {
-    "x": 1039,
+    "x": 1077,
     "y": 216,
-    "w": 109,
+    "w": 111,
     "h": 206
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 194,
     "y": 194,
-    "w": 109,
+    "w": 111,
     "h": 206
    },
    "sourceSize": {
@@ -1130,17 +1130,17 @@
   },
   "grenadier_attack_09_team": {
    "frame": {
-    "x": 2129,
-    "y": 346,
-    "w": 89,
+    "x": 2219,
+    "y": 2,
+    "w": 91,
     "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 201,
     "y": 203,
-    "w": 89,
+    "w": 91,
     "h": 162
    },
    "sourceSize": {
@@ -1154,17 +1154,17 @@
   },
   "grenadier_attack_10": {
    "frame": {
-    "x": 666,
-    "y": 2,
-    "w": 105,
+    "x": 703,
+    "y": 223,
+    "w": 106,
     "h": 217
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 198,
+    "x": 196,
     "y": 181,
-    "w": 105,
+    "w": 106,
     "h": 217
    },
    "sourceSize": {
@@ -1178,18 +1178,18 @@
   },
   "grenadier_attack_10_team": {
    "frame": {
-    "x": 1802,
-    "y": 540,
-    "w": 88,
-    "h": 172
+    "x": 1821,
+    "y": 359,
+    "w": 91,
+    "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 201,
     "y": 189,
-    "w": 88,
-    "h": 172
+    "w": 91,
+    "h": 174
    },
    "sourceSize": {
     "w": 472,
@@ -1202,17 +1202,17 @@
   },
   "grenadier_attack_11": {
    "frame": {
-    "x": 548,
-    "y": 2,
-    "w": 114,
+    "x": 500,
+    "y": 448,
+    "w": 116,
     "h": 218
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 196,
+    "x": 194,
     "y": 178,
-    "w": 114,
+    "w": 116,
     "h": 218
    },
    "sourceSize": {
@@ -1226,17 +1226,17 @@
   },
   "grenadier_attack_11_team": {
    "frame": {
-    "x": 1894,
-    "y": 538,
-    "w": 87,
+    "x": 1895,
+    "y": 537,
+    "w": 89,
     "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 202,
+    "x": 200,
     "y": 187,
-    "w": 87,
+    "w": 89,
     "h": 171
    },
    "sourceSize": {
@@ -1250,7 +1250,7 @@
   },
   "grenadier_hit_00": {
    "frame": {
-    "x": 1235,
+    "x": 1210,
     "y": 2,
     "w": 119,
     "h": 200
@@ -1274,8 +1274,8 @@
   },
   "grenadier_hit_00_team": {
    "frame": {
-    "x": 2208,
-    "y": 173,
+    "x": 859,
+    "y": 653,
     "w": 112,
     "h": 161
    },
@@ -1322,9 +1322,9 @@
   },
   "grenadier_hit_01_team": {
    "frame": {
-    "x": 1526,
-    "y": 191,
-    "w": 110,
+    "x": 1535,
+    "y": 2,
+    "w": 111,
     "h": 183
    },
    "rotated": false,
@@ -1332,7 +1332,7 @@
    "spriteSourceSize": {
     "x": 156,
     "y": 175,
-    "w": 110,
+    "w": 111,
     "h": 183
    },
    "sourceSize": {
@@ -1346,17 +1346,17 @@
   },
   "grenadier_hit_02": {
    "frame": {
-    "x": 117,
+    "x": 119,
     "y": 474,
-    "w": 101,
+    "w": 104,
     "h": 224
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 191,
+    "x": 188,
     "y": 172,
-    "w": 101,
+    "w": 104,
     "h": 224
    },
    "sourceSize": {
@@ -1370,8 +1370,8 @@
   },
   "grenadier_hit_02_team": {
    "frame": {
-    "x": 1070,
-    "y": 631,
+    "x": 1556,
+    "y": 389,
     "w": 84,
     "h": 179
    },
@@ -1394,17 +1394,17 @@
   },
   "grenadier_hit_03": {
    "frame": {
-    "x": 910,
+    "x": 946,
     "y": 218,
-    "w": 125,
+    "w": 127,
     "h": 210
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 194,
+    "x": 192,
     "y": 186,
-    "w": 125,
+    "w": 127,
     "h": 210
    },
    "sourceSize": {
@@ -1418,17 +1418,17 @@
   },
   "grenadier_hit_03_team": {
    "frame": {
-    "x": 2029,
-    "y": 348,
-    "w": 96,
+    "x": 2053,
+    "y": 175,
+    "w": 98,
     "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
+    "x": 199,
     "y": 193,
-    "w": 96,
+    "w": 98,
     "h": 168
    },
    "sourceSize": {
@@ -1442,17 +1442,17 @@
   },
   "grenadier_hit_04": {
    "frame": {
-    "x": 429,
-    "y": 2,
-    "w": 115,
+    "x": 474,
+    "y": 225,
+    "w": 117,
     "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 195,
+    "x": 193,
     "y": 177,
-    "w": 115,
+    "w": 117,
     "h": 219
    },
    "sourceSize": {
@@ -1466,17 +1466,17 @@
   },
   "grenadier_hit_04_team": {
    "frame": {
-    "x": 1744,
-    "y": 362,
-    "w": 86,
+    "x": 1861,
+    "y": 181,
+    "w": 88,
     "h": 174
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 201,
+    "x": 199,
     "y": 186,
-    "w": 86,
+    "w": 88,
     "h": 174
    },
    "sourceSize": {
@@ -1490,17 +1490,17 @@
   },
   "grenadier_die_00": {
    "frame": {
-    "x": 1449,
-    "y": 389,
-    "w": 112,
+    "x": 1094,
+    "y": 631,
+    "w": 114,
     "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 187,
+    "x": 185,
     "y": 195,
-    "w": 112,
+    "w": 114,
     "h": 183
    },
    "sourceSize": {
@@ -1514,17 +1514,17 @@
   },
   "grenadier_die_00_team": {
    "frame": {
-    "x": 2461,
-    "y": 165,
-    "w": 90,
+    "x": 2184,
+    "y": 516,
+    "w": 94,
     "h": 154
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 191,
+    "x": 188,
     "y": 201,
-    "w": 90,
+    "w": 94,
     "h": 154
    },
    "sourceSize": {
@@ -1538,8 +1538,8 @@
   },
   "grenadier_die_01": {
    "frame": {
-    "x": 1728,
-    "y": 183,
+    "x": 1740,
+    "y": 2,
     "w": 193,
     "h": 175
    },
@@ -1562,8 +1562,8 @@
   },
   "grenadier_die_01_team": {
    "frame": {
-    "x": 2324,
-    "y": 165,
+    "x": 2314,
+    "y": 2,
     "w": 133,
     "h": 158
    },
@@ -1586,7 +1586,7 @@
   },
   "grenadier_die_02": {
    "frame": {
-    "x": 777,
+    "x": 813,
     "y": 222,
     "w": 129,
     "h": 212
@@ -1610,17 +1610,17 @@
   },
   "grenadier_die_02_team": {
    "frame": {
-    "x": 1924,
-    "y": 362,
-    "w": 101,
+    "x": 979,
+    "y": 644,
+    "w": 98,
     "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 184,
+    "x": 187,
     "y": 172,
-    "w": 101,
+    "w": 98,
     "h": 170
    },
    "sourceSize": {
@@ -1634,8 +1634,8 @@
   },
   "grenadier_die_03": {
    "frame": {
-    "x": 1641,
-    "y": 2,
+    "x": 1632,
+    "y": 572,
     "w": 164,
     "h": 177
    },
@@ -1658,8 +1658,8 @@
   },
   "grenadier_die_03_team": {
    "frame": {
-    "x": 2199,
-    "y": 512,
+    "x": 2184,
+    "y": 674,
     "w": 159,
     "h": 140
    },
@@ -1706,18 +1706,18 @@
   },
   "grenadier_die_04_team": {
    "frame": {
-    "x": 470,
-    "y": 225,
-    "w": 187,
-    "h": 218
+    "x": 429,
+    "y": 2,
+    "w": 188,
+    "h": 219
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
+    "x": 161,
     "y": 181,
-    "w": 187,
-    "h": 218
+    "w": 188,
+    "h": 219
    },
    "sourceSize": {
     "w": 472,
@@ -1730,7 +1730,7 @@
   },
   "grenadier_die_05": {
    "frame": {
-    "x": 1192,
+    "x": 1217,
     "y": 415,
     "w": 253,
     "h": 197
@@ -1754,10 +1754,10 @@
   },
   "grenadier_die_05_team": {
    "frame": {
-    "x": 1192,
+    "x": 1339,
     "y": 616,
     "w": 207,
-    "h": 191
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
@@ -1765,7 +1765,7 @@
     "x": 141,
     "y": 190,
     "w": 207,
-    "h": 191
+    "h": 193
    },
    "sourceSize": {
     "w": 472,
@@ -1778,10 +1778,10 @@
   },
   "grenadier_die_06": {
    "frame": {
-    "x": 2277,
-    "y": 2,
+    "x": 2267,
+    "y": 168,
     "w": 250,
-    "h": 159
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
@@ -1789,7 +1789,7 @@
     "x": 110,
     "y": 243,
     "w": 250,
-    "h": 159
+    "h": 161
    },
    "sourceSize": {
     "w": 472,
@@ -1802,18 +1802,18 @@
   },
   "grenadier_die_06_team": {
    "frame": {
-    "x": 598,
-    "y": 668,
-    "w": 198,
-    "h": 142
+    "x": 2349,
+    "y": 333,
+    "w": 201,
+    "h": 145
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 158,
+    "x": 155,
     "y": 251,
-    "w": 198,
-    "h": 142
+    "w": 201,
+    "h": 145
    },
    "sourceSize": {
     "w": 472,
@@ -1826,10 +1826,10 @@
   },
   "grenadier_die_07": {
    "frame": {
-    "x": 2087,
-    "y": 688,
+    "x": 350,
+    "y": 683,
     "w": 258,
-    "h": 116
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
@@ -1837,7 +1837,7 @@
     "x": 109,
     "y": 284,
     "w": 258,
-    "h": 116
+    "h": 117
    },
    "sourceSize": {
     "w": 472,
@@ -1850,18 +1850,18 @@
   },
   "grenadier_die_07_team": {
    "frame": {
-    "x": 1802,
-    "y": 716,
-    "w": 206,
-    "h": 94
+    "x": 2347,
+    "y": 614,
+    "w": 208,
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 155,
+    "x": 153,
     "y": 298,
-    "w": 206,
-    "h": 94
+    "w": 208,
+    "h": 96
    },
    "sourceSize": {
     "w": 472,
@@ -1874,10 +1874,10 @@
   },
   "grenadier_die_08": {
    "frame": {
-    "x": 342,
-    "y": 683,
+    "x": 2282,
+    "y": 496,
     "w": 247,
-    "h": 112
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
@@ -1885,7 +1885,7 @@
     "x": 123,
     "y": 286,
     "w": 247,
-    "h": 112
+    "h": 114
    },
    "sourceSize": {
     "w": 472,
@@ -1898,18 +1898,18 @@
   },
   "grenadier_die_08_team": {
    "frame": {
-    "x": 2349,
-    "y": 656,
-    "w": 203,
-    "h": 90
+    "x": 1800,
+    "y": 721,
+    "w": 204,
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 162,
+    "x": 161,
     "y": 300,
-    "w": 203,
-    "h": 90
+    "w": 204,
+    "h": 92
    },
    "sourceSize": {
     "w": 472,
@@ -2032,14 +2032,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2560,
-   "h": 812
+   "h": 816
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.grenadier",
    "name": "Grenadier",
    "heightLu": 76,
-   "widthLu": 41.5,
+   "widthLu": 42.3,
    "pxPerLu": 2.46,
    "feetPx": [
     242,
@@ -2381,7 +2381,7 @@
         0,
         27.4
        ],
-       "scale": 0.519
+       "scale": 0.529
       },
       {
        "id": "fx.ko_stars",
@@ -2391,7 +2391,7 @@
         41.8
        ],
        "loops": 2,
-       "scale": 0.72
+       "scale": 0.727
       }
      ],
      "hideUnitAtMs": 695,
