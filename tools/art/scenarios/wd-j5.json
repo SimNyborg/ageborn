@@ -1,6 +1,6 @@
 {
  "j5_stone_classic_phone": {
-  "query": "left=stone&right=stone&seed=501&scene=classic&foeScene=classic",
+  "query": "left=stone&right=stone&seed=501&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -49,7 +49,7 @@
   ]
  },
  "j5_stone_classic_desktop": {
-  "query": "left=stone&right=stone&seed=501&scene=classic&foeScene=classic",
+  "query": "left=stone&right=stone&seed=501&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -294,7 +294,7 @@
   ]
  },
  "j5_bronze_classic_phone": {
-  "query": "left=bronze&right=bronze&seed=504&scene=classic&foeScene=classic",
+  "query": "left=bronze&right=bronze&seed=504&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -343,7 +343,7 @@
   ]
  },
  "j5_bronze_classic_desktop": {
-  "query": "left=bronze&right=bronze&seed=504&scene=classic&foeScene=classic",
+  "query": "left=bronze&right=bronze&seed=504&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -588,7 +588,7 @@
   ]
  },
  "j5_medieval_classic_phone": {
-  "query": "left=medieval&right=medieval&seed=507&scene=classic&foeScene=classic",
+  "query": "left=medieval&right=medieval&seed=507&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -637,7 +637,7 @@
   ]
  },
  "j5_medieval_classic_desktop": {
-  "query": "left=medieval&right=medieval&seed=507&scene=classic&foeScene=classic",
+  "query": "left=medieval&right=medieval&seed=507&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -882,7 +882,7 @@
   ]
  },
  "j5_gunpowder_classic_phone": {
-  "query": "left=gunpowder&right=gunpowder&seed=510&scene=classic&foeScene=classic",
+  "query": "left=gunpowder&right=gunpowder&seed=510&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -931,7 +931,7 @@
   ]
  },
  "j5_gunpowder_classic_desktop": {
-  "query": "left=gunpowder&right=gunpowder&seed=510&scene=classic&foeScene=classic",
+  "query": "left=gunpowder&right=gunpowder&seed=510&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -1176,7 +1176,7 @@
   ]
  },
  "j5_industrial_classic_phone": {
-  "query": "left=industrial&right=industrial&seed=513&scene=classic&foeScene=classic",
+  "query": "left=industrial&right=industrial&seed=513&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -1225,7 +1225,7 @@
   ]
  },
  "j5_industrial_classic_desktop": {
-  "query": "left=industrial&right=industrial&seed=513&scene=classic&foeScene=classic",
+  "query": "left=industrial&right=industrial&seed=513&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -1470,7 +1470,7 @@
   ]
  },
  "j5_modern_classic_phone": {
-  "query": "left=modern&right=modern&seed=516&scene=classic&foeScene=classic",
+  "query": "left=modern&right=modern&seed=516&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -1519,7 +1519,7 @@
   ]
  },
  "j5_modern_classic_desktop": {
-  "query": "left=modern&right=modern&seed=516&scene=classic&foeScene=classic",
+  "query": "left=modern&right=modern&seed=516&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -1764,7 +1764,7 @@
   ]
  },
  "j5_future_classic_phone": {
-  "query": "left=future&right=future&seed=519&scene=classic&foeScene=classic",
+  "query": "left=future&right=future&seed=519&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -1813,7 +1813,7 @@
   ]
  },
  "j5_future_classic_desktop": {
-  "query": "left=future&right=future&seed=519&scene=classic&foeScene=classic",
+  "query": "left=future&right=future&seed=519&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
@@ -2058,7 +2058,7 @@
   ]
  },
  "j5_cosmic_classic_phone": {
-  "query": "left=cosmic&right=cosmic&seed=522&scene=classic&foeScene=classic",
+  "query": "left=cosmic&right=cosmic&seed=522&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "phone",
   "tags": [
@@ -2107,7 +2107,7 @@
   ]
  },
  "j5_cosmic_classic_desktop": {
-  "query": "left=cosmic&right=cosmic&seed=522&scene=classic&foeScene=classic",
+  "query": "left=cosmic&right=cosmic&seed=522&scene=classic&foeScene=classic&scenes=game",
   "bars": false,
   "vp": "desktop",
   "tags": [
