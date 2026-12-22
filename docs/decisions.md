@@ -3258,3 +3258,43 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   Sergeant lose to the Footmen, 42); with its hounds counted only the Yeoman Archer beats the Kennel Master (98: the
   Greatsword Knight 30 and the Mangonel 21 lose). Each names that one card; the losing names are dropped, as the
   lead's G2 reading asks, and their "Strong:" lines no longer claim the carriers (Phalangite, Pikeman).
+
+## World wave D ships with a recorded exception; item 55's look and the world HD tier ship (the orchestrator; WP4 visuals, WP5 render, WP9 UI; 2026-12-22)
+
+- **What ships** (`main-ipy06f` 2ae287d and its docs commit):
+  - item 55's look (Track POLISH, jobs 1-3): the fonts, the slate palette and the splash;
+  - world wave D (Future and Cosmic);
+  - the world HD tier, on;
+  - the Net Caster's and the Polybolos' world sheets;
+  - the signatures' second round, still inert;
+  - the ElevenLabs test batch, behind a dev switch.
+
+  POLISH's job 4, SIG-AI's job 2 and FACES are not in it. They wait for REVIEW job 8.
+- **Wave D's exception** (the orchestrator, on the strict reviewer's recommendation):
+  - **The scores.** 3.02 → 3.38 over 38 items against the gate's 3.5. Nothing scores under 3, every item is better
+    than live (+0.37 on average), and every check is green.
+  - **How it differs from B and C.** About half the gap is in the art columns, mostly MAT, so another pass inside
+    the contracts would still gain something.
+  - **Why it ships anyway.** Holding it back keeps live's Future and Cosmic, the two ages with the most decorative
+    glow and stock sci-fi in the game (neon rings, bead rows, glowing seams, purple crystal monoliths). That is the
+    tell item 55 removes. The HD tier already adds about 0.05 on the bases, and each remaining lever is worth
+    0.02-0.04.
+- **The exception binds the next WORLD job:**
+  - **S2-1, a must:** re-render the Spire's and the Star Ark's collapse kits. They still drop the old models' debris.
+  - **S2-2:** give the two bases detail between the turret boxes, and make the Spire stand out from the pale Future
+    city.
+  - **S2-3:** the traps must read at x1, not only at x2.
+  - **The nit:** the Cosmic lane's deck strip.
+- **Item 1's S2 ships next time.** A Ladder Victory or Draw shown over its battle sat on the old violet scrim.
+  POLISH's job 4 fixes it, and REVIEW job 8 checks it.
+- **Two commits came after REVIEW job 7's tree (ec1f521), and the orchestrator read them before the release:**
+  - **45e506d, the HD tier's linger, narrowed.** Only a base whose side never left its opening age keeps its HD
+    sheet for 6 s, for a Restart. Every other last hold lets go at once. That takes memory away and adds none, and
+    `worldHd.test.ts` covers each case.
+  - **1a9a78a, the shove's push capped by the shover's reach.** No live card shoves, goldens 01-17 are unchanged,
+    and SIM_VERSION stays 10.0.0.
+- **The held long-range ball** (SIG-AI's job 2, in the next release) is a live weakness the drop did not cause. A
+  ball of shooters held at the front beat tier VII-X bots in 73-74% of matches. Job 2 brings that to 34% in Short and
+  44% in Standard, from tier V. GATES' ablation shows that the cover ball (shooters held behind sturdy infantry, 83%
+  on live rules) and the Legion screen are the same weakness. They go to SIG-AI's job 3, and G5 reads both against
+  their own live rows until then.
