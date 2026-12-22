@@ -78,6 +78,42 @@ Findings:
 
 **Still silent:** `gladius_thrust` (the Legion's every attack) and the Pack forming. Everything else plays a stand-in.
 
+## 3. Colour vision
+
+**How I checked.** I ran the Machado (2009) full-severity matrices for deuteranopia, protanopia and tritanopia (in
+linear RGB) over the sigfx captures at 844x390 (shield wall, phalanx, pack, aim, raider, charge pip, testudo, wedge,
+with zoomed crops of the glyphs and pips on both sides), and computed the team colours' separation (CIELAB ΔE) and the
+contrast of the white glyph on each team disc, for all three team presets. For the keyword chips I read
+`keywordChip.css` and the icon recipe (`signatureRecipes.ts`) rather than screenshotting the card screens.
+
+**How the tells are coloured.** No drop-1 tell carries its meaning in hue. The formation glyphs and state pips are a
+white shape on a team-coloured disc with an ink rim; the formation band is the team colour under the members' feet;
+the aim line is a dark shadow, the team colour and a white dashed core; glances, clinks, cracks and the War Cry flash
+are white, cream and grey. The keyword chips are deliberately hue-free (a charcoal disc with the white glyph, the
+CSS's own rule "a keyword has no colour meaning"), so colour vision cannot merge two keywords.
+
+| Preset | Team ΔE normal / deut / prot / trit | White on the player's disc | White on the enemy's disc (normal, deut, prot, trit) |
+|---|---|---|---|
+| default (blue, orange) | 136 / 141 / 130 / 92 | 3.9:1 | 2.5, 2.3, 3.0, 2.7 :1 |
+| blueYellow | 148 / 150 / 145 / 69 | 3.9:1 | 1.7, 1.6, 1.8, 1.8 :1 |
+| highContrast | 142 / 142 / 124 / 105 | 5.7:1 | 2.9, 2.5, 3.8, 3.4 :1 |
+
+Findings:
+
+- **The team split survives all three deficiencies** in every preset (ΔE 69 or more; in tritanopia blue turns teal and
+  orange turns pink, still far apart). Which side a glyph belongs to is always clear.
+- **Shapes carry the meaning, so no two tells collapse into one** under any simulation. What limits them is size, not
+  colour (17 px glyphs and 13 px pips at 844x390; review 9's scope).
+- **S2: the white glyph on the enemy's disc is low contrast, and worst on the preset a colour-blind player picks.** On
+  the default orange it is 2.5:1 (2.3:1 in deuteranopia); on `blueYellow`, the preset offered for colour vision, it
+  is 1.6 to 1.8:1. The ink rim around the disc keeps the disc visible, but the shape inside it, which is the only
+  thing that says "Phalanx" or "Aiming", is a pale shape on a pale disc. At 13 to 17 px this is where an enemy's aim
+  pip or Wedge glyph gets lost. Fix: give the white shape a 1 px ink outline (the `ink` 0x4a3f36 the icons already
+  have in `ICON_PALETTE`), or draw the disc in a darkened team colour (`shade(team, 0.3)`), which brings the
+  yellow disc to about 3:1 without changing which side it reads as. The player's own blue disc (3.9:1) needs nothing.
+- **The keyword chips are fine** (white on charcoal, far above 4.5:1; no hue meaning). The bands are the team colour,
+  which is the one thing a band has to say.
+
 ## 4. The named counters, read as a player
 
 I read every "Weak:" line (`card.<id>.weak`) against the card's `signature.counters` in `drop1.ts` and asked: would a
