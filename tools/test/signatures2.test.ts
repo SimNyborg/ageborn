@@ -14,7 +14,7 @@ import { SIGNATURE_PROXIES, signatureProxies, STRATEGIES, inMonoGroup } from '..
 import { baselineProbes, changedCards } from '../signatures/cards';
 import { breakerScenario, memberOf, runBreakers } from '../signatures/formations';
 import { answersFor, burnRow, kindAges, runKinds, spottingRow } from '../signatures/kinds';
-import { gateOf } from '../signatures/report';
+import { G1_PROBES, g1Probes, gateOf } from '../signatures/report';
 import { canSpot, isBackstep, isBurn, isFocus, isLine, isMarker, isOverrun, isRampage, isTunneler } from '../signatures/roles';
 import { DROP2_SCENARIOS, drop2Kind, runScenario, scenarioKind } from '../signatures/scenarios';
 import { contentVariant, isVariantId, kindOff } from '../signatures/variants';
@@ -214,6 +214,9 @@ describe("G1's baseline probes", () => {
     expect(by['cuirassier']).toBe('dragoon');
     expect(by['steam_golem']).toBeNull(); // the Steam Tractor changed too: no unchanged Heavy in Industrial
     for (const p of probes) if (p.probe) expect(changed.some((c) => c.card === p.probe)).toBe(false);
-    expect(gateOf('balance', 'card.blunderbuss', new Set(changed.map((c) => c.card)), 2, 'w1.gunpowder', new Set(['blunderbuss']))).toEqual({ gate: 'G1', info: false });
+    // G1P reads the tool's picks when a drop has no hand list (drop 1 keeps the lead's)
+    expect(g1Probes(2, probes).map((p) => p.probe)).toContain('blunderbuss');
+    expect(g1Probes(2, probes).some((p) => p.baseline === 'steam_golem')).toBe(false);
+    expect(g1Probes(1, probes)).toBe(G1_PROBES[1]);
   });
 });

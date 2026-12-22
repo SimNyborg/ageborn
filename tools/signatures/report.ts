@@ -25,11 +25,12 @@ import { raw } from '../../src/content/raw';
 import { SIM_VERSION } from '../../src/sim';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
-import { markdownTable, startReport, type Check, type Report } from '../report';
+import type { Estimate } from '../lib/stats';
+import { ciWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
 import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
-export type GateId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
+export type GateId = 'G1' | 'G1P' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
 
 export type RowVerdict = Check['verdict'] | 'pending';
 
@@ -58,16 +59,19 @@ export interface ToolReport {
   createdAt: string;
   params: Record<string, unknown>;
   checks: Check[];
+  /** The tool's data (G1's probe rows read a balance report's card results). */
+  data: unknown;
 }
 
 /** The gates' order and names, for the summary table. */
 export const GATES: readonly { id: GateId; name: string; target: string }[] = [
-  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta within ±6 at smoke (±3 at release), one-age window, tier V Balanced, L7' },
+  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta within ±6 at smoke (±3 at release) of 0, or of the card\'s live row (paired), one-age window, tier V Balanced, L7; a new card against 0' },
+  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: its drop row within the bound of its live row (A18.17.14\'s G1 note)' },
   { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6\'s cut)' },
   { id: 'G3', name: 'Two answers', target: 'two same-age answers ≥ 55, one costing no more' },
   { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
   { id: 'SIG', name: 'Signatures per age', target: 'one per card, distinct, ≥ 20 families per age' },
-  { id: 'G5', name: 'Exploit proxies', target: 'A18.17.14 G5 ceilings vs tier VII, Short and Standard' },
+  { id: 'G5', name: 'Exploit proxies', target: 'A18.17.14 G5 ceilings vs tier VII, Short and Standard; `legion_screen` against its live row and `cover_ball` against the same cards on the live rules (+2 points)' },
   { id: 'LEG', name: 'The Legion\'s duels', target: 'item 45 5.6: vs Ranged ≥ 65, Heavy vs it ≥ 65, Hoplite vs it 40-60' },
   { id: 'G6', name: 'Formations', target: '+2 to +8 points per card (a forced row in threes where the bots never link); a breaker takes the value to ≤ 0 or cuts ≥ 5' },
   { id: 'G7', name: 'Unchanged rows', target: 'A18.12 and A2.14 rows on drop content' },
@@ -101,6 +105,42 @@ export const LIVE_READ_PROXIES: Readonly<Record<string, LiveRead>> = {
   cover_ball: { slack: 2, against: 'liveRules' },
 };
 
+/**
+ * G1's probes (A18.17.14's G1 note): the baseline cards the drop changed have no row of their own, so each is read on
+ * a card that replaces it, the probe's drop row against its live row (`balance --live-rows`); each should read within
+ * the bound of its live row, or every changed card in that slot reads the baseline's change, not its own. `today`:
+ * the drop changed the probe card too, so its drop row plays today's card on the drop's content (`--variant
+ * revert.<card>`). The lead names the cards in the note; they are listed here per drop.
+ */
+export const G1_PROBES: Readonly<Record<number, readonly { baseline: string; probe: string; today?: boolean }[]>> = {
+  1: [
+    { baseline: 'bonker', probe: 'pelt_rager' },
+    { baseline: 'hoplite', probe: 'shield_bearer', today: true },
+    { baseline: 'footman', probe: 'squire_pair' },
+    { baseline: 'longbowman', probe: 'yeoman_archer' },
+    { baseline: 'destrier_knight', probe: 'greatsword_knight' },
+  ],
+};
+
+/**
+ * The probes G1P reads for a drop: the lead's hand list when there is one, else the tool's picks (`baselineProbes`,
+ * from drop 2 on; a changed baseline card without an unchanged card in its group has none and gets an info row).
+ */
+export function g1Probes(drop: number, picks: readonly BaselineProbe[]): readonly { baseline: string; probe: string; today?: boolean }[] {
+  const hand = G1_PROBES[drop];
+  if (hand) return hand;
+  return picks.flatMap((p) => (p.probe ? [{ baseline: p.baseline, probe: p.probe }] : []));
+}
+
+/** A card result of a balance report, as G1's probes read it (`tools/balance.ts` CardResult). */
+interface ProbeCard {
+  card: string;
+  replaces: string | null;
+  matches: number;
+  delta: Estimate;
+  live?: { delta: Estimate; diff: Estimate };
+}
+
 /** The rows a G5 row can be read against: the live batch's and the live-rules run's, by check id. */
 export interface LiveRefs {
   live: Check | undefined;
@@ -122,13 +162,17 @@ export function liveReading(c: Check, refs: LiveRefs): { target: string; value: 
     return { target, value: c.value, verdict: 'pending', note: rules ? 'needs the live-rules row (exploits --variant live)' : 'needs the live row (reports/sig<n>-live)' };
   }
   const d = leading(c.value) - leading(ref.value);
+  const what = rules ? 'live rules' : 'live';
   return {
     target,
-    value: `${c.value}; ${rules ? 'live rules' : 'live'} ${ref.value} (${d >= 0 ? '+' : ''}${d.toFixed(1)} points)`,
+    value: `drop ${c.value}; ${what} ${ref.value}; drop − ${what} ${d >= 0 ? '+' : ''}${d.toFixed(1)} points`,
     verdict: d <= read.slack ? 'pass' : 'fail',
-    note: rules
-      ? 'read against the same cards on the live rules (the held ball wins as much there: a live finding, SIG-AI\'s job 3)'
-      : 'read against the live row (the held long-range ball is a live finding, the AI\'s fix)',
+    note: [
+      rules
+        ? 'read against the same cards on the live rules (the held ball wins as much there: a live finding, SIG-AI\'s job 3)'
+        : 'read against the live row (the held long-range ball is a live finding, the AI\'s fix)',
+      `against the ceiling alone (${c.target}): drop ${c.verdict.toUpperCase()}`,
+    ].join('; '),
   };
 }
 
@@ -151,7 +195,7 @@ export function readReports(dir: string): ToolReport[] {
         try {
           const j = JSON.parse(readFileSync(f, 'utf8')) as Partial<ToolReport>;
           if (typeof j.tool === 'string' && Array.isArray(j.checks) && typeof j.createdAt === 'string') {
-            out.push({ file: f, tool: j.tool, title: j.title ?? j.tool, createdAt: j.createdAt, params: j.params ?? {}, checks: j.checks });
+            out.push({ file: f, tool: j.tool, title: j.title ?? j.tool, createdAt: j.createdAt, params: j.params ?? {}, checks: j.checks, data: j.data ?? null });
           }
         } catch {
           // not a tool report
@@ -164,14 +208,12 @@ export function readReports(dir: string): ToolReport[] {
 }
 
 /** The gate a check of a drop report belongs to (null: not part of the gate table). */
-export function gateOf(tool: string, checkId: string, changed: ReadonlySet<string>, drop: number, format: string | null, probes: ReadonlySet<string> = new Set()): { gate: GateId; info: boolean } | null {
+export function gateOf(tool: string, checkId: string, changed: ReadonlySet<string>, drop: number, format: string | null): { gate: GateId; info: boolean } | null {
   const sig = new Set<string>(signatureProxies(drop));
   switch (tool) {
     case 'balance': {
       const m = /^card\.(.+)$/.exec(checkId);
       if (m) {
-        // a G1 baseline probe (an unchanged card read for a changed baseline card) is gated like G1 in its window
-        if (probes.has(m[1] as string)) return { gate: 'G1', info: format !== null && !format.startsWith('w1.') };
         if (!changed.has(m[1] as string)) return { gate: 'G7', info: true };
         // G1 is gated in the one-age window; the two-age windows are reported (A18.17.14)
         return { gate: 'G1', info: format !== null && !format.startsWith('w1.') };
@@ -190,6 +232,9 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
     case 'kinds':
       // drop 2's family scenarios (A18.17.17) are G2 rows
       return { gate: 'G2', info: false };
+    case 'forts':
+      // the fort rows (A16.14.9; the camps' levies copy 35% of the age's Infantry Common, which the drop changes)
+      return { gate: 'G7', info: false };
     case 'bench':
       return { gate: 'G9', info: false };
     case 'sigrows':
@@ -313,10 +358,9 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const changed = changedCards(o.live, o.content, o.drop <= 1 ? ages : undefined);
   const changedSet = new Set(changed.map((c) => c.card));
   const base = baselinePlan(o.content);
-  // drop 1's lead picked its probes by hand (A18.17.14); from drop 2 on the tool lists them
+  // drop 1's lead picked its probes by hand (G1_PROBES); a later drop without a hand list gets the tool's picks
   const probes = o.drop >= 2 ? baselineProbes(o.content, base, changed, [...new Set(changed.map((c) => c.age))]) : [];
-  const probeSet = new Set(probes.flatMap((p) => (p.probe ? [p.probe] : [])));
-  const probeOf = new Map(probes.flatMap((p) => (p.probe ? [[p.probe, p.baseline] as const] : [])));
+  const probeList = g1Probes(o.drop, probes);
   // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row; a live-rules run
   // (`--variant live`) is the reference of the G5 rows read against the same cards on the live rules.
   const all = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
@@ -342,19 +386,20 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       const key = c.id === 'run.crashes' ? r.file : `${r.tool}|${format ?? ''}|${c.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const g = gateOf(r.tool, c.id, changedSet, o.drop, format, probeSet);
+      const g = gateOf(r.tool, c.id, changedSet, o.drop, format);
       if (!g) continue;
+      // an unchanged card's row in a live-rows run is one of G1's probes (below), not a G7 row
+      if (r.tool === 'balance' && r.params['liveRows'] === true && g.gate === 'G7' && c.id.startsWith('card.')) continue;
       if (g.gate === 'G1') g1Seen.add(c.id.replace(/^card\./, ''));
-      const probeFor = g.gate === 'G1' ? probeOf.get(c.id.replace(/^card\./, '')) : undefined;
       // a G7 row that fails on the live content too predates the drop
       const lc = g.gate === 'G7' && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
       const before = lc?.verdict === 'fail';
       // a G5 row the lead reads against the live content (the same proxy, or the same cards on the live rules)
       const vsLive = r.tool === 'exploits' ? liveReading(c, { live: liveChecks.get(`exploits|${c.id}`), liveRules: liveRules.get(c.id) }) : null;
-      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note, probeFor ? `baseline probe: reads the drop's change to ${probeFor}` : undefined].filter((x) => x).join('; ');
+      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note].filter((x) => x).join('; ');
       rows.push({
         gate: g.gate,
-        row: `${probeFor ? `Baseline probe for ${probeFor}: ` : ''}${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
+        row: `${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
         target: vsLive?.target ?? c.target,
         value: vsLive?.value ?? c.value,
         verdict: vsLive ? vsLive.verdict : (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
@@ -365,30 +410,52 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       });
     }
   }
-  // G1's baseline probes not measured yet, and changed baseline cards without a probe.
-  for (const p of probes) {
-    if (p.probe !== null && g1Seen.has(p.probe)) continue;
-    add({
-      gate: 'G1',
-      row: `Baseline probe for ${p.baseline} (${p.age}): ${p.probe ?? 'none'}`,
-      target: 'within ±6 (smoke) of its live row, w1 window (A18.17.14 G1 reading)',
-      value: '-',
-      verdict: p.probe === null ? 'info' : 'pending',
-      note: p.probe === null ? p.how : `${p.how}; not measured yet (balance --card-format w1.${p.age} --cards ${p.probe} --live-rows)`,
-    });
+  // G1's probes: the newest measurement of each probe per size (smoke ±6, release ±3); pending until measured
+  for (const p of probes.filter((x) => x.probe === null && !probeList.some((y) => y.baseline === x.baseline))) {
+    add({ gate: 'G1P', row: `no probe for ${p.baseline} (${p.age})`, target: 'an unchanged card in its slot', value: '-', verdict: 'info', note: `${p.how}; the lead names one by hand (G1_PROBES)` });
+  }
+  for (const p of probeList) {
+    const name = `${p.today ? `today's ${p.probe} on the drop's content` : p.probe} for ${p.baseline}`;
+    const bySize = new Map<number, GateRow>();
+    for (const r of all) {
+      if (r.tool !== 'balance' || r.params['liveRows'] !== true || r.params['variant'] !== (p.today ? `revert.${p.probe}` : undefined)) continue;
+      const bound = Number(r.params['ciBound']);
+      const c = ((r.data as { cards?: ProbeCard[] } | null)?.cards ?? []).find((x) => x.card === p.probe);
+      if (!c?.live || bySize.has(bound)) continue;
+      const v = ciWithinCheck(`probe.${p.probe}`, name, c.live.diff, bound);
+      const window = typeof r.params['cardFormat'] === 'string' ? ` [${r.params['cardFormat'] as string}]` : '';
+      bySize.set(bound, {
+        gate: 'G1P',
+        row: `${name}${window}`,
+        target: `drop − live within ±${bound} (95% CI, paired seeds)`,
+        value: `drop ${fmtEstimate(c.delta, 1, ' pts')}; live ${fmtEstimate(c.live.delta, 1, ' pts')}; drop − live ${fmtEstimate(c.live.diff, 1, ' pts')}`,
+        verdict: v.verdict,
+        contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
+        date: r.createdAt,
+        source: path.relative(o.reportsDir, r.file),
+        note: [`${bound <= 3 ? 'release' : 'smoke'} size, ${c.matches} matches a row`, v.note, c.replaces !== p.baseline ? `replaces ${c.replaces ?? 'nothing'}, not ${p.baseline}` : undefined].filter((x) => x).join('; '),
+      });
+    }
+    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: 'drop − live within the bound (95% CI, paired seeds)', value: '-', verdict: 'pending', note: 'not measured yet' });
+    else rows.push(...[...bySize.values()].sort((a, b) => a.target.localeCompare(b.target)));
   }
   // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
   // others are pending until their one-age window's batch has run.
   for (const c of changed) {
     if (g1Seen.has(c.card)) continue;
     const control = base[c.age]?.units.includes(c.card) === true;
+    const probe = probeList.find((x) => x.baseline === c.card);
     add({
       gate: 'G1',
       row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`,
       target: 'within ±6 (smoke), w1 window',
       value: control ? 'control (in the baseline plan)' : '-',
       verdict: control ? 'info' : 'pending',
-      note: control ? 'a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it' : 'not measured yet',
+      note: control
+        ? probe
+          ? `a baseline card has no card row (A2.14): G1's probe ${probe.probe} reads it (G1P)`
+          : 'a baseline card has no card row (A2.14); the mirror (G7) and its G6 swap-out row measure it'
+        : 'not measured yet',
     });
   }
   for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID'] as const) {
