@@ -159,8 +159,16 @@ def build(rig):
     H.head(rig, HEAD_TYPE, skin=SKIN, hair=BEARD, c=(2, 0, 48.0), r=(11.2, 10.6, 11.6), cx=12.2, cz=48.6,
            nose=(14.2, -0.6, 45.2), eye_r=(3.6, 3.3, 4.2), mouth_x=12.6, mouth_dz=-7.4, capped=False)
     rig.secondary("beardtip", "head", (11.0, 0, 32.0), (12.0, 0, 26.0), max_deg=12, gain=1.2)   # no parts (poses drive it)
-    # (Track FACES) the bald professor's fluffy ring of hair round the back is gone: her grey hair is pulled up into
-    # the kit's knot, which reads off the silhouette where the ring used to widen it
+    # (Track FACES) the bald professor's fluffy ring of hair round the back, only for a head with no hair of its own:
+    # as a woman her grey hair is in the kit's knot, which reads off the silhouette where the ring widened it. Data
+    # only either way (the owner may veto the women): hair=None, beard="long", lash=False and hair_tie=None in
+    # HEAD_TYPE give back the bearded old man with his ring
+    if HEAD_TYPE["hair"] in (None, "bald"):
+        g = Geo()
+        for k in range(7):   # fluffy ring of hair round the back
+            t = math.radians(110 + 140 * k / 6)
+            g.blob((2.0 + 11.0 * math.cos(t), 10.6 * math.sin(t), 48.0), (3.6, 3.6, 4.2), p=2.1)
+        rig.part("head", g, BEARD, finish="hair")
     rig.joint("goggles", "head", (8.0, 0, 55.0))
     g = Geo()
     for y in (-4.6, 4.4):

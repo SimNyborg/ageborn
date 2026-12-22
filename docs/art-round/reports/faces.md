@@ -369,6 +369,11 @@ back of the head in a band, the spec's `hair_tie` colour) exist for this. The Al
 extent her old ring of hair had: her 38 frames fill a 4096 px packing row to within 30 px, so a knot on the crown
 cost 2.7% more HD pixels (limit 2%) and a team-coloured band 10.5% (it made every team-layer frame taller).
 
+A veto is data only (the orchestrator, 2026-12-22): in the card's `HEAD_TYPE`, the Herald becomes a young man with
+`hair="fringe", lash=False, hair_tie=None` (and `hair_col` as the deck needs), the Alchemist the bearded old man with
+`hair=None, beard="long", lash=False, hair_tie=None` (her unit script draws the bald professor's ring of fluffy hair
+again whenever the spec gives no hair); then re-render the card.
+
 | Age | Card | Why it fits | Strings checked |
 |---|---|---|---|
 | Medieval | Herald | a proud young herald with a trumpet: a pointed chin, a snub nose in the air, a black braid swinging out from under the beret | name, desc, strong, weak: "its" |
