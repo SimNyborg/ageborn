@@ -5,6 +5,12 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-22 ~14:37 UTC: merged `main-ipy06f` 2ae287d (b303134) and built the lead's two new readings (95881d1,
+  section below): G1 against each card's live row, and the cover ball's G5 row against the same cards on the live
+  rules. Green: the tools suite and the integrity test (27 files, 288 tests), typecheck (both configs), lint. The
+  whole table runs once, on the lead's T hash (drop1.ts tuning, the shove without knockback, the regenerated
+  matrix): G1 x3 with live rows, G5 x2 with both live readings, G6, G7 with its live baselines, the duels, the raid
+  report, the ablation, then G9 under `quiet.sh` (`S/sig-gates/smoke.sh`, about 2 hours of batches).
 - 2026-12-21 ~16:05 UTC: the lead's G5 requests are in (44be3d1): the Legion screen read against its live row, and
   the cover ball's ablation (no drop gain: 83% on live rules with the same cards). Everything is committed and green
   (the tools suite and the integrity test, 27 files and 280 tests; typecheck; lint). Next: the whole table again on
@@ -55,12 +61,17 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 | 5 | The match gates: G1 batches (`balance --signatures 1 --card-format w1.<age>`), G6 (`formations`), G7 (the drop's balance mirror and exploits rows), G8 (`exploits` mono Heavy rows, `duels`, `sigrows`), G9 (`bench`), the new-player raid report (`sigrows`), the Legion's item 45 duels (`duels`) | tools done; smoke after the regeneration | see git log |
 | 6 | The gate report (`tools/signatures/report.ts`, `sim-cli gates`) | done | see git log |
 
-## How to run the gates (smoke size, one age window per batch, through `S/bin/quiet.sh SIGG`)
+## How to run the gates (smoke size, one age window per batch)
 
 `S/sig-gates/smoke.sh [batch ...]` runs every batch below in order (resumable: a batch with a report is skipped
-unless `FORCE=1`), logs to `S/sig-gates/logs/smoke-<batch>.log` and rebuilds the gate table. Batches: `duels`,
-`g1.<age>`, `g5.short`, `g5.standard`, `g6.<age>`, `g7.mirror.<format>`, `g7.exploits.<format>`, `g7.lane`,
-`sigrows`, `bench`, and the reported `g1w2.<age>`. By hand:
+unless `FORCE=1`), logs to `S/sig-gates/logs/smoke-<batch>.log` and rebuilds the gate table. The match batches are
+deterministic and go through `S/bin/heavy.sh SIGG` (the orchestrator's rule of 2026-12-21); only the G9 bench, a
+timing, goes through `S/bin/quiet.sh SIGG`. Batches: `duels`, `g1.<age>` (with `--live-rows`), `g5.short`,
+`g5.standard`, `g5.liverules.<format>` (the cover ball's reference: `--variant live`), `g6.<age>`,
+`g7.mirror.<format>`, `g7.exploits.<format>` (the B12 list read from the tree's `EXPLOIT_PROXIES`), `g7.lane`,
+`sigrows`, `g5.ablation.short`, the live baselines `live.g5.<format>` and `live.g7.*` (no `--signatures`, to
+`reports/sig1-live/`), `bench`, and the reported `g1w2.<age>` (when named). By hand (shown with `quiet.sh`, as
+first written; the batches now use `heavy.sh`):
 
 All commands from the worktree root; reports go to `reports/sig1/<batch>/` (`--out`), the gate table to
 `reports/sig1/gates.md`.
@@ -68,7 +79,7 @@ All commands from the worktree root; reports go to `reports/sig1/<batch>/` (`--o
 ```sh
 # G1: the changed cards of one age in their one-age window (repeat for bronze, medieval)
 S/bin/quiet.sh SIGG 40 "G1 stone" npx tsx tools/sim-cli.ts balance --signatures 1 --card-format w1.stone \
-  --cards <the changed Stone cards, from reports/sig1/gates.md> --no-mirror --no-scenarios --out reports/sig1/g1.w1.stone --no-gate
+  --cards <the changed Stone cards, from reports/sig1/gates.md> --no-mirror --no-scenarios --live-rows --out reports/sig1/g1.w1.stone --no-gate
 # G5 and G7/G8's exploit rows: one format per batch
 S/bin/quiet.sh SIGG 40 "G5 short" npx tsx tools/sim-cli.ts exploits --signatures 1 --formats short --no-lane --out reports/sig1/exploits.short --no-gate
 # G6: the formations, one age per batch (per-card rows on and off, then the breaker scenarios)
@@ -279,6 +290,20 @@ DESIGN A18.17.14 and `docs/decisions.md` (SIG-LEAD, 2026-12-21) decided CONTENT'
    the same seeds against tier V; the forced row judges and the bots' row is reported.
 6. **G9** gates the replay time per unit-tick against +15%; the raw ratio and the battle sizes are reported; the
    850 ms budget stays gated for the drop's and the Legion's battles.
+
+## The lead's readings of 2026-12-21 and 2026-12-22, built (95881d1)
+
+1. **G1** (A18.17.14, `docs/decisions.md`): `balance --signatures 1 --live-rows` plays each changed card's row a
+   second time on the live content's rules (the `live` variant), in the same one-age window, on the same seeds and
+   with the same plans. A card passes when its row's 95% CI lies within ±6 of 0, or when the paired difference from
+   its live row (drop minus live, per seed) does. The card table shows the drop row, the live row and the difference.
+   A unit the live content lacks is held to 0: the Legion. (A situational power row would be too; drop 1 changes
+   none.)
+2. **The cover ball** (2026-12-22): read like the Legion screen, but against the same cards on the live rules (+2
+   points at most), not against the live batch's own plan: `exploits --signatures 1 --proxies cover_ball
+   --variant live` on the G5 row's own seeds is the ablation's live entry (83.0% on ec1f521, Short). The live
+   exploit itself is SIG-AI's job 3 (`shield_ball`, a live B12 proxy). `LIVE_READ_PROXIES` now names what each row
+   is read against: `legion_screen` the live batch (`reports/sig1-live/`), `cover_ball` the live rules.
 
 ## Evidence
 
