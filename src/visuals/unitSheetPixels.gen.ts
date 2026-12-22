@@ -127,7 +127,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'industrial/steam_golem@teapot_golem': [4415488, 2713600, 1134592, 704512],
   'industrial/steam_tractor': [4841472, 1146880, 1290240, 279040],
   'industrial/trench_mortar': [3244032, 491008, 851968, 127232],
-  'medieval/alchemist': [1179648, 921600, 327680, 247296],
+  'medieval/alchemist': [1196032, 931840, 335872, 247296],
   'medieval/battering_ram': [5652480, 1028608, 1443840, 265216],
   'medieval/brigand': [1720320, 645120, 462336, 172032],
   'medieval/crossbowman': [1966080, 1568768, 514560, 433664],

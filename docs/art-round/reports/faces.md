@@ -561,9 +561,10 @@ joint, so it swings a beat behind the head; down the back it hid behind the Hera
 back of the head in a band, the spec's `hair_tie` colour) exist for this. The Alchemist's knot was first held to the
 back extent her old ring of hair had (her 38 frames fill a 4096 px packing row to within 30 px, so a knot on the crown
 cost 2.7% more HD pixels, limit 2%, and a team-coloured band 10.5%, as it made every team-layer frame taller). Low on
-the back of her head it did not read (REVIEW job 8 item 4), so it sits on the back of her crown again, at the
-orchestrator's exception of 1.027 x her shipped sheet's pixels for this one card (`docs/decisions.md`); she is
-installed by hand when the pixel rule is her only failing check (`S/faces/tools/alchemist_crown.sh`).
+the back of her head it did not read (REVIEW job 8 item 4), so it sits on the back of her crown again. The
+orchestrator allowed 1.027 x her shipped sheet's pixels for it, but without the ring of hair it used to clear it
+measures 1.016 x, inside the 2% rule, so no exception was used (`S/faces/tools/alchemist_crown.sh` would have
+installed her by hand only with the pixel rule as her one failing check).
 
 A veto is data only (the orchestrator, 2026-12-22): in the card's `HEAD_TYPE`, the Herald becomes a young man with
 `hair="fringe", lash=False, hair_tie=None` (and `hair_col` as the deck needs), the Alchemist the bearded old man with
@@ -939,3 +940,20 @@ sheet passing on the first pass.
   checks on the commit's export.
 - Evidence: `S/faces/boards/deck_gunpowder_j8after.png` against `deck_gunpowder_j8before.png`; half-lidded or heavier
   eyes on 10 of the 20 faces (14 before).
+
+**Medieval** (22:41-22:50): the Brigand, the Friar and the Alchemist (deep, her knot on the back of her crown, REVIEW
+job 8 item 4); every sheet passing on the first pass. The Alchemist's sheet measures 1.016 x its shipped pixels with
+the crown knot, inside the 2% rule: the orchestrator's 1.027 x exception was not needed (her ring of hair is gone).
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| brigand | 1.0 | 1.37 | 26.5 | 0.0 | 0.992 | - | ok |
+| friar | 1.0081 | 1.55 | 26.9 | 0.1 | 1.001 | - | ok |
+| alchemist | 1.0156 | 0.53 | 25.2 | 0.05 | 1.014 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/j8_medieval_parity.txt`): the Brigand and the Friar OK; the
+  Alchemist's death puff and KO stars 2.2% and 1.0% larger (their scale follows the body's width in the death pose,
+  which the crown knot widens: the class REVIEW accepted in the pilot). Torso box drift max 1.0 lu (her lean build, as
+  before), head point drift max 3.5 lu. Timing unchanged; the manifest up to date; the heavy checks on the commit's
+  export.
+- Evidence: `S/faces/boards/deck_medieval_j8after.png` against `deck_medieval_j8before.png`.
