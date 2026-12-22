@@ -255,6 +255,56 @@ three matches the player's own Brigands did all the plundering. The feeling of u
 understanding (the sound and the missing caption above), not from the numbers. No comparison with live is possible:
 `--signatures` must name a defined drop, and live has no raiders.
 
+## 7. The War Path on `?sig=1`
+
+**How I checked.** `tools/review-drop1b/probe-warpath.mjs`: the preview profile with every Stone, Bronze and Medieval
+node opened, the map panned to each node, the level's preview panel read, Play, the match fast-forwarded with the dev
+autopilot, and the drop-1 events counted. Seven levels: L1 and L2 of each age plus Medieval s2. The autopilot plays the
+preview's starter War Plan; a loss here says "this level is not a walkover for an average plan", not "this level is too
+hard" (that is a win-rate question for `sim-cli`, outside this job).
+
+| Level | Name, General | Drop-1 events (count) | Autopilot |
+|---|---|---|---|
+| Stone L1 | Training Grounds, Old Grogg | 49 shoves, 7 charges, 3 Phalanxes | win, base 100% |
+| Stone L2 | Hold the Line, Pip | 120 shoves, 12 charges, 2 Phalanxes | win, base 100% |
+| Bronze L1 | Bronze Dawn, Pip | 45 shoves, 38 charges, 7 Phalanxes, 1 Wedge | win, base 84% |
+| Bronze L2 | Shields of Hellas, Kettle | 117 shoves, 6 charges, 4 Packs, 2 Shield Walls, 2 Phalanxes, 35 cover glances | loss, enemy base 93% |
+| Medieval L1 | Castle Gate, Kettle | 9 Shield Walls, 5 Phalanxes, 12 charges, 47 glances, 17 gold plundered from the player, 1 raider past | loss, enemy base 28% |
+| Medieval L2 | Muddy Fields, Ledger | 11 Shield Walls, 10 Phalanxes, 11 charges, 10 hounds summoned, 70 glances | loss, enemy base 98% |
+| Medieval s2 | Snare Wood, Ledger | 21 Shield Walls, 11 Phalanxes, 20 charges, 12 hounds, 84 glances | win, base 78% |
+
+No page errors in any run.
+
+Findings:
+
+- **Every level plays, and the Generals use the drop.** Kettle's and Ledger's Bronze and Medieval decks build Shield
+  Walls and Phalanxes on their own; Pip's Tuskbacks and Chariots charge. The level names that used to be flavour now
+  describe real mechanics, mostly in the player's favour: "Shields of Hellas" (Kettle forms Shield Walls; 35 shots
+  glanced), "Kettle's Charge" (Stone L5; Kettle's Tuskbacks now charge), "Phalanx Puzzle" (Bronze L8, Ledger's Hoplites
+  and Phalangites form Phalanxes) and "Pike and Shot" (Medieval L8). That is a good accident; keep the names.
+- **Nit: "Spear Wall" (Stone L8) is now one word away from the "Shield Wall" formation** and teaches something else
+  (`teach.defences`: "Their archers outrange turrets: research Defences"). A player looks for a formation called Spear
+  Wall. Rename to something that does not collide, e.g. "Archers on the Ridge", or leave it (it is L8, after the player
+  has met the real Shield Wall).
+- **S2 (the same root as item 6): Stone L2's tip says "The enemy rushes: Hold, then Charge."** In drop 1, Pip's deck on that
+  level has Tuskbacks and a Woolly Rhino that charge with Momentum, and this is the level where the Momentum caption fires
+  ("Charge: its next hit deals double"). Tip and caption use "Charge" for two different things in the same match. The
+  fix in item 6 (the caption says "Momentum") is enough; the tip can stay.
+- **The difficulty step from Bronze L1 to Bronze L2 and into Medieval looks steeper with drop 1** (three autopilot
+  losses in four, two of them with the enemy base above 90%). I cannot say from seven matches whether drop 1 caused it:
+  the same probe without `sig=1` would need the live profile, and the autopilot is not a player. Request for the
+  balance side: run `sigrows`-style War Path win rates (tier II-IV stand-ins) for Bronze and Medieval L1-L3, live
+  against drop 1, before the switch-on. Not graded S1/S2 here because I have no live comparison.
+- **"Snare Wood" and the hounds' leap.** The Bear Snares (the s2 node's reward, `trap ... side: 2`) never trigger on a
+  leaping unit (`trapSystem`: `e.leapEnd > 0` is skipped), and drop 1 gives the War Hound a 0.5 s leap at shooters
+  within 150. A hound that leaps across a snare's pad skips it. The leap needs a shooter within 150, and the snares sit
+  near the player's gate in front of the shooters, so it will happen, but rarely (once or twice a match against a hound
+  deck). "Ledger's hounds run at the Bear Snares" is only a code comment, and the map text "Snare Wood" promises
+  nothing, so no player-facing text is wrong. Nit: if the snares should catch hounds, let a leap that ends on a trap's
+  pad trigger it.
+- **The map and preview texts read well.** Each preview names the General, says "AI" and "Plays by the same rules as
+  you", and shows the objective, ages, rules and the star goal. Nothing in them names a drop-1 mechanic wrongly.
+
 ## 9. The Legion: ship it or keep it held back?
 
 **Recommendation: keep it held back (`released: false`) for the switch-on.** Reasons, from the player's side:
