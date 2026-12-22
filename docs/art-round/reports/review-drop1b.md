@@ -77,3 +77,92 @@ Findings:
   (see above).
 
 **Still silent:** `gladius_thrust` (the Legion's every attack) and the Pack forming. Everything else plays a stand-in.
+
+## 4. The named counters, read as a player
+
+I read every "Weak:" line (`card.<id>.weak`) against the card's `signature.counters` in `drop1.ts` and asked: would a
+player who reads it believe it, own the card it names, and win with it?
+
+- **Most lines work.** They name a card and say why in a few words ("Spear Hunter (braced)", "the Pebbler's bouncing
+  rocks", "Shield Bearer (blocks its javelins)"). The pattern "card (why)" is the right one and is used consistently.
+- **S2: "Shove" no longer reads right, and two Weak lines still promise a push.** Drop 1's shove only staggers
+  (`knockback: 0`), but the keyword is "Shove", the effect is `fx.shove_dust` "along the push", and two lines still say
+  "too big to push far": `card.bonker.weak` ("Tuskback and Woolly Rhino (too big to push far), ...") and
+  `card.hoplite.weak` ("War Chariot and War Elephant (too big to push far), ..."). A player reading them looks for a
+  push that never happens. The keyword's own rule (`kw.shove.rule`) already says "staggers". Fix: rename the keyword
+  to **"Stagger"** (7 letters, inside the 12-letter chip limit; the flavour names "Bonk" and "Shield Bash" stay), and
+  rewrite the two lines to the real reason: "Tuskback and Woolly Rhino (they shrug off a spoiled swing)" and "War
+  Chariot and War Elephant (they shrug off a spoiled swing)". If "Shove" is kept because drop 2's Steam Tractor and
+  Assault Gun will push, keep it then; for drop 1 it describes the wrong thing. The aim caption ("Aimed shot: shove
+  or stun the shooter to spoil it") then says "stagger or stun".
+- **S2: the Siege Belfry (Kennel Master) is believable only with its reason.** A player facing a big siege tower
+  reaches for the Pikeman (Anti-heavy, ×3, and the Pikeman's own Strong line says "Knights and the Battering Ram").
+  The Belfry's line, "The Kennel Master's hounds: they keep coming at the tower and the Footmen that jump out", names
+  the card but not why the obvious answer fails. Fix: "Pikemen break the tower but lose to the Footmen inside; the
+  Kennel Master's hounds keep coming at both." Same for the Wooden Horse below.
+- **S2: the Wooden Horse (Bronze Colossus) names a counter most players cannot use.** A 350-gold Legendary as the
+  answer to a 200-gold Epic, which a new Bronze player rarely owns, reads as "there is no answer". The line is true
+  (with its riders counted only the Colossus wins at equal gold), but a player needs the two-step answer that a
+  cheap deck has: "Phalangites and the War Elephant break the horse; keep a Hoplite back for the two that jump out.
+  The Bronze Colossus crushes both." It is longer, but the Weak line is on the detail screen, not the chip.
+- **Nit: the Shield Bearer names the Bronze Colossus** (a 350 Legendary against a 50 Common). True, but no player
+  answers a Common with a Legendary. The two others (Cretan Archer, Scorpion) are the useful ones; put the Colossus
+  last or drop it from the line (it can stay in `counters` for G2).
+- **The Mammoth Matriarch keeps a class answer:** "Spear Hunter and Boulder Hurler: braced, triple damage." A player
+  believes it (both cards say "triple damage to armored"), and it matches what the Spear Hunter's own Strong line
+  promises ("Heavies and the Mammoth Matriarch"). It is honest as a class answer. The G3 gap (no same-age card beats her
+  at equal gold) is a tuning matter, not a copy one; no change to the line.
+- **The Kennel Master names one counter** (the Yeoman Archer) and the line explains it well. Fine.
+- **The War Elephant's "the War Chariot's charge"** is believable (a charge is a big hit) and the chariot is a starter,
+  so every Bronze player owns it. Good.
+
+## 5. The strings against the tuned numbers
+
+Checked every drop-1 `card.<id>.sig.desc`, `strong`, `weak`, `kw.*`, `formation.*`, `card.legion.*` and `hint.sig.*`
+against the compiled `contentFor({ signatures: 1 })` (dump: `npx tsx tools/review-drop1b/numbers.ts`). The aim time is
+the windup, `windupPct` × `intervalMs`.
+
+| String | Says | Sim | Verdict |
+|---|---|---|---|
+| `card.belly_bowman.sig.desc` | about 1.4 s; triple to armored and mech | 70% of 2,000 ms = 1.40 s; ×3 armored and mech | correct |
+| `card.crossbowman.sig.desc` | about 1.7 s; 25% harder against armour; ground and air | 70% of 2,500 ms = 1.75 s; ×1.25 armored; hits air | nit: 1.75 rounds to 1.8 |
+| `card.bonker.sig.desc`, `kw.shove.rule` | every third bonk staggers | `shove { every: 3, knockback: 0 }`, damage 17 | correct |
+| `card.hoplite.sig.desc` | every third blow ... staggers | same, damage 19 | correct |
+| `card.elk_chieftain.sig.desc` | every 12 s; faster and harder for 4 s; antlers sweep two | 12,000 ms, radius 200, +20% speed and +15% damage for 4,000 ms, 8 targets; cleave 2 | correct (no numbers for the boons; fine) |
+| `card.aulos_piper.sig.desc` | every 10 s; 30% faster for 4 s | 10,000 ms, radius 180, +30% speed 4,000 ms | correct |
+| `card.herald.desc` (kept) | every 9 s shields the 4 nearest (61 for 5 s) | 9,000 ms, 4 targets, shield 61, 5,000 ms | correct; note it cries every 9 s, outside the brief's "10-15 s" |
+| `card.kennel_master.sig.desc` | a War Hound every 9 s, two at a time; hounds leap the front and **hunt in packs** | summon every 9,000 ms (first at 2 s), at most 2 alive; hound `pounce` search 150 | the numbers are right; **"hunt in packs" is wrong**, see below |
+| `card.brigand.sig.desc` | steals 3 gold; double at the base | `plunderGold: 3`; 52 to the base against 26 | correct |
+| `card.torch_runner.sig.desc` | its torch deals double | 40 against 20 | correct |
+| `card.thracian_raider.sig.desc` | its blade deals double | 41 against 22 (×1.86) | close enough |
+| `card.woolly_rhino.sig.desc`, `card.war_elephant.sig.desc` | 5 weaker, 6 weaker | `hardened.perHit` 5 and 6 | correct |
+| `card.bolas_thrower.sig.desc` | 35% for 2 s | slow 3,500 bp, 2,000 ms | correct |
+| `card.longbowman.sig.desc` | 20% for 1.5 s; ground and air | slow 2,000 bp, 1,500 ms; hits air | correct |
+| `card.tuskback/war_chariot/destrier_knight.sig.desc` | first hit double and knocks back | ×2, knockback 30, run-up 120 | correct |
+| `card.scorpion.sig.desc` | up to 3 in a row; not within 150 or air; quarter to bases | pierce 3; `minRange` 150; ground only; 16 = 64 / 4 | correct |
+| `card.mangonel_cart.sig.desc` | big splash; not within 150 or air; quarter to bases | splash 50; `minRange` 150; 20 = 82 / 4 rounded down | correct |
+| `card.ursa_paladin.sig.desc` | every 15 s stuns for 1 s, Legendaries half; cleaves two | 15,000 ms, radius 110, 1,000 / 500 ms; cleave 2 | correct |
+| `card.beast_caller.sig.desc` | a Cave Pup every 8 s, two at a time | 8,000 ms, at most 2 | correct |
+| `card.flailman.sig.desc` | ignores cover and armour, smashes shields | `shatter: true` | correct |
+| `card.legion.desc` | 70% less from arrows, javelins, stones **and bolts**; half pace; no attacks | `bp` 7,000; stops blunt, pierce, slash; `paceBp` 5,000 | see below |
+| `kw.warCry.rule` | "every few seconds" | 9 to 12 s | nit: "every 10 s or so" |
+| `kw.siegeRange.rule`, `kw.raider.rule`, `kw.cover.rule`, `kw.hardened.rule`, `kw.shatter.rule`, `kw.aimedShot.rule`, `kw.testudo.rule` | | | correct |
+| `formation.*.rule` (Shield Wall, Phalanx, Wedge, Pack, Tortoise) | 2+, a spear behind a shield or shove troop, 2+ charging, 3+ beasts | `links` min 2, Phalanx pair, Wedge min 2, Pack min 3 | correct |
+| `hint.sig.*` (5 captions) | | | correct (see item 6 for how they teach) |
+
+Findings:
+
+- **S2: the Kennel Master's "hunt in packs" cannot happen with one Kennel Master.** A Pack needs 3 linked beasts
+  (`links.pack.min` 3); the Kennel Master keeps at most 2 hounds (`maxAlive` 2), and the War Hound is the only beast in
+  Medieval (the formation roles by age: Stone has the wolves, pups and the Sabertooth; Bronze has no beast at all;
+  Medieval only the hound). So a player who plays one Kennel Master, reads "hunt in packs" and sees the "Forms: Pack"
+  chip on the hound never sees a Pack. Fix: "... Hounds leap the front at enemy shooters; with a second Kennel Master
+  they hunt as a Pack." (or drop the clause).
+- **S2: the Legion's card text says its shields stop "bolts", and its Weak line says "the Scorpion's bolts (they pass
+  shields)".** Both are true (a Belly Bowman's or Crossbowman's bolt is a covered pierce shot; the Scorpion's is
+  `coverPass`), but on one card the same word means opposite things. Fix: "70% less damage from arrows, javelins,
+  stones and crossbow bolts", and keep "the Scorpion's siege bolts" in the Weak line.
+- **The tuned numbers made no string stale** except the two "too big to push far" Weak lines (item 4). The lead's
+  retunes (Bonker 17, Hoplite 19, Kennel Master HP 225, Belly Bowman 93 per 2.0 s, the raiders' HP, the Elk's HP) are
+  either in no string or in the right one.
+- **Nit, not player-facing:** the Flailman's comment in `drop1.ts` says "damage 22 -> 31"; the value is 28.
