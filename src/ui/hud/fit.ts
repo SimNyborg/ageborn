@@ -1,26 +1,35 @@
 /**
- * Fitting one-line HUD labels into their space without cutting them (U6: no truncation, no
- * ellipsis): a label wider than `avail` CSS px is condensed horizontally (down to 62%) with negative
- * margins so its layout box shrinks to match. The font size never drops below the budget (1.3).
+ * Fitting one-line HUD labels into their space (U6: no truncation inside a word; item 55, T-U8: never squeezed
+ * sideways): a label wider than `avail` CSS px shrinks evenly, in half pixels, down to the 11 px floor (the type
+ * budget, 1.3), so its letters keep their shape. When even 11 px does not fit, the caller decides: a button's label
+ * gives way to its icon alone (Council, Evolve, Stance) and a player's name ends in an ellipsis (`.hud-name-fit`).
  */
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 
-export const MIN_FIT = 0.62;
+/** The smallest label size (ui-plan 1.3). */
+export const FIT_FLOOR_PX = 11;
+
+/** The label's natural width: its content's, even when a cap on its box (a name's ellipsis) clips it. */
+function naturalWidth(el: HTMLElement): number {
+  return Math.max(el.offsetWidth, el.scrollWidth);
+}
 
 /**
- * Condenses `el` (an inline-block) to `avail` px when it is wider; resets it otherwise. Returns false
- * when even the most condensed label is wider than `avail` (the caller may pick a shorter label).
+ * Shrinks `el`'s text evenly to fit `avail` px, down to the 11 px floor, or resets it when it fits as it is. Returns
+ * false when it does not fit even at the floor (the caller then shows the icon alone, or lets a name end in an
+ * ellipsis).
  */
 export function fitLabel(el: HTMLElement | null, avail: number): boolean {
   if (!el) return true;
-  el.style.removeProperty('--fit');
-  el.style.removeProperty('--fit-m');
-  const natural = el.offsetWidth;
-  if (!(natural > avail) || natural <= 0 || avail <= 0) return true;
-  const k = Math.max(MIN_FIT, avail / natural);
-  el.style.setProperty('--fit', String(k));
-  el.style.setProperty('--fit-m', `${((natural * k - natural) / 2).toFixed(1)}px`);
-  return natural * MIN_FIT <= avail + 0.5;
+  el.style.removeProperty('font-size');
+  const natural = naturalWidth(el);
+  if (!(natural > avail + 0.5) || natural <= 0 || avail <= 0) return true;
+  const view = el.ownerDocument?.defaultView;
+  const base = view && typeof view.getComputedStyle === 'function' ? parseFloat(view.getComputedStyle(el).fontSize) : NaN;
+  if (!(base > FIT_FLOOR_PX)) return false;
+  const px = Math.max(FIT_FLOOR_PX, Math.floor(((base * avail) / natural) * 2) / 2);
+  el.style.fontSize = `${px}px`;
+  return naturalWidth(el) <= avail + 0.5;
 }
 
 /**
@@ -37,8 +46,6 @@ export function useFitLabel(
   const run = (): void => {
     const el = ref.current;
     if (!el) return;
-    el.style.removeProperty('--fit');
-    el.style.removeProperty('--fit-m');
     const fits = fitLabel(el, avail());
     onFit?.(fits);
   };

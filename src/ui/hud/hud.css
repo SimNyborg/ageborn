@@ -383,14 +383,30 @@
   white-space: nowrap;
   color: var(--hud-dim);
 }
-/* Condensed to fit (fit.ts sets --fit and --fit-m) instead of an ellipsis. `.hud-fit` is the round
-   buttons' labels (Council, Evolve); it had no rule, so their fit never applied (found in the A18.9
-   seven-card layout pass). */
+/* Fitted labels (fit.ts): one even size, down to the 11 px floor, never condensed sideways (item 55, T-U8). `.hud-fit` is
+   the round buttons' and the stance's labels; below the floor they give way to their icons (`.is-off` below). A
+   player's name that does not fit even at 11 px ends in an ellipsis. */
 .hud-name-fit,
 .hud-fit {
   display: inline-block;
-  margin: 0 var(--fit-m, 0px);
-  transform: scaleX(var(--fit, 1));
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.hud-name-fit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The icon alone: the label keeps its box (so the fit can measure it again when the space grows) but is not drawn. */
+.hud-cbtn-label.is-off,
+.hud-evolve-label.is-off {
+  visibility: hidden;
+}
+
+.hud-stance-label.is-off {
+  position: absolute;
+  visibility: hidden;
 }
 
 .hud-name-foe {
@@ -1508,9 +1524,9 @@
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5));
 }
 
-/* The name at the bottom, up to two lines between words, never an ellipsis (U6). A word wider than
-   the card is condensed horizontally (--fit, set by Tray.tsx): the box is laid out 1 / fit wide and
-   scaled back, so the wrap happens at the condensed width. */
+/* The name at the bottom, up to two lines between words, never an ellipsis (U6) and never condensed sideways (item 55,
+   T-U8): Tray.tsx fits it with nameFit.ts (an even size down to 11 px, then a hyphen; no names on a tray where any
+   name could not fit). */
 .hud-card-name {
   --hud-name-px: 12px;
   position: absolute;

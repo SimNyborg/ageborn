@@ -31,6 +31,10 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
 - **Job 5** (2026-12-22, item 55's Q4, calmer screens: T-U5 to T-U8): `main-ipy06f` 35372c9 merged first (cbe070b);
   before tree `S/polish/before5-tree` (cbe070b) on 8206, the worktree on 8207, the production build `S/polish/dist5`
   on 8208 for ui-budget (section 9). Done 16:40 UTC; servers stopped by PID.
+- **Job 6** (2026-12-22, from 17:20 UTC; `main-ipy06f` 78bec98 merged first, 5ed8188): the tray's names all or none,
+  `fit.ts` without condensing, and item 55's Q1 copy pass (section 10). The worktree on 8207, the production build
+  `S/polish/dist6` on 8208 for ui-budget; the Kokoro voice in `S/polish/kokoro` (models from the kokoro-onnx release,
+  SHA-256 as the recipe), deleted after the render.
 
 ## 1. Fonts (T-U1)
 
@@ -426,6 +430,161 @@ case; no exclamation marks, no em dashes.
 - Mode select's gold-tinted length note and the Gold Rush box predate this job; a neutral note would leave gold to
   the choice alone.
 
+## 10. Job 6: the tray's names, the HUD's labels and the copy pass (item 55 Q1)
+
+On `polish` 5ed8188 (`main-ipy06f` 78bec98 merged; `docs/decisions.md` had both sides appending). Captures
+`S/polish/cap5.mjs battle` (the onboarding battle on the dev autopilot at 667 x 375, 800 x 360, 844 x 390 and
+1280 x 720, with a probe of every fitted label and name), `S/polish/j5/names_probe.mjs` (every troop name through
+`nameFit.ts` at a given width, in the name's own face) and `S/polish/j5/card_width.mjs` (the tray cards' widths).
+
+### The tray: all names or none (the orchestrator's decision)
+
+- **Measured.** A tray card is 52 px inside at 844 x 390 (48 px for its name, which has 2 px side padding), 50 at
+  800 x 360, 31 at 667 x 375 and 84 at 1280 x 720 (11 px names below 500 px of height, 12 px above).
+- **The rule** (`Tray.tsx` `trayNamesOff`): at a width where any troop a tray can hold would lose its name (two lines
+  at 11 px, one hyphen), no card shows a name; the portrait and the cost carry the card. It is decided over the whole
+  roster of the match's content (summons, levies and hidden cards left out), cached per width and face, so a tray
+  never changes between named and nameless within a match.
+- **844 x 390 keeps its names.** At 48 px six names of the roster needed a third line; they get a short tray name
+  (`hud.trayName`, the HUD's strings): Greatsword Knight -> Greatsword, Warhammer Sergeant -> Sergeant, Land
+  Dreadnought -> Dreadnought, Mammoth Matriarch -> Matriarch, Clockwork Tinker -> Tinker, Behemoth Tank -> Behemoth.
+  The seventh, Star Legionnaire, is renamed below (Deckhand).
+- **Result** (probe): 1280 x 720 every name at 12 px; 844 x 390 every name at 11 px ("Long-bowman" hyphenated);
+  800 x 360 and 667 x 375 no names. 800 x 360 falls under the rule too: Battering Ram, Rifle Grenadier and Overclock
+  Engineer need a third line in 46 px.
+
+### The HUD's other labels (`fit.ts`)
+
+No label is condensed sideways any more. A label wider than its room shrinks evenly in half pixels to the 11 px floor;
+below it the Council, Evolve and Stance labels give way to their icons (the label keeps its box, unseen, so the fit can
+measure it again when the room grows) and the foe's name ends in an ellipsis (it no longer drops to the first word).
+The Council, Evolve and Stance labels are 11 px already, so they never shrink: they fit or show the icon. In this job's
+frames at the four sizes no label needed either.
+
+### The copy pass (Q1)
+
+**T-C1, the Cosmic and Future rosters by method** (ids unchanged; every name below was searched on the web for games,
+brands and films that use it):
+
+| Cosmic, old | new | id | kind |
+|---|---|---|---|
+| Star Legionnaire | Deckhand | `star_legionnaire` | troop |
+| Ion Ranger | Lens Ranger | `ion_ranger` | troop |
+| Graviton Halberdier | Can Opener | `graviton_halberdier` | troop |
+| Starwarden | Beacon Keeper | `starwarden` | troop |
+| Warp Stalker | Queue Jumper | `warp_stalker` | troop |
+| Void Skimmer | Board Bandit | `void_skimmer` | troop |
+| Nova Thrower | Sunball Thrower | `nova_thrower` | troop |
+| Antimatter Rifler | Tank Popper | `antimatter_rifler` | troop |
+| Bio-Weaver | Tendril Nurse | `bio_weaver` | troop |
+| Void Whisperer | Hush Monk | `void_whisperer` | troop |
+| Star Fighter | Strafer | `star_fighter` | troop |
+| Gravity Sage | Sky Hermit | `gravity_sage` | troop |
+| Star Leviathan | Moon Whale | `star_leviathan` | troop |
+| Star Recruit | Space Cadet | `star_recruit` | the camp's levy |
+| Ion Turret | Ray Gun | `ion_turret` | turret |
+| Starburst Gun | Sparkler | `starburst_gun` | turret |
+| Starfall Battery | Shard Launcher | `starfall_battery` | turret |
+| Tachyon Lance | Skewer Beam | `tachyon_lance` | turret |
+| Event Horizon | Plughole | `event_horizon` | turret |
+| Starfall | Glass Rain | `starfall` | power |
+| Singularity | Black Hole | `singularity` | power |
+| Pulsar Pulse | Lighthouse Sweep | `pulsar_pulse` | power |
+| Warp Strike | Drop Pods | `warp_strike` | power |
+| Ion Strike | Pinpoint | `ion_cannon` | power |
+| Void Rampart | Bulkhead | `void_rampart` | fort (wall) |
+| Ion Spire | Bolt Buoy | `ion_spire` | fort (tower) |
+| Warp Barracks | Shuttle Pad | `warp_barracks` | fort (camp) |
+| Star Bulwark | Crater Bunker | `star_bulwark` | fort (wall) |
+| Stardust Snare | Glitter Trap | `stardust_snare` | fort (trap) |
+
+| Future, old | new | id | kind |
+|---|---|---|---|
+| Photon Knight | White Knight | `photon_knight` | troop |
+| Pulse Trooper | Long Shot | `pulse_trooper` | troop |
+| Chrono Titan | Clock Titan | `chrono_titan` | troop |
+| Plasma Lancer | Lance Corporal | `plasma_lancer` | troop |
+| Holo Projector | Projectionist | `holo_projector` | troop |
+| Particle Cannon | Dish Crawler | `particle_cannon` | troop |
+| Holo Decoy | Stand-In | `holo_decoy` | the Projectionist's summon |
+| Pulse Laser | Laser Pointer | `pulse_laser` | turret |
+| Plasma Mortar | Goo Mortar | `plasma_mortar` | turret |
+| Gravity Well | Huddle Gun | `gravity_well` | turret |
+| Stasis Field | Freeze Frame | `stasis_field` | power |
+
+- Kept because they already follow the method: Hover Tank, Mothership, Crystal Guard, Moonlings, Asteroid Golem,
+  Swarm Matron, Swarmling, Shard Spitter, Comet Run, Solar Flare, Meteor Drizzle; Walker Mech, Rail Gunner, Repair
+  Drone, EMP Saboteur, Android Pair, Barrier Trooper, Hover Biker, Needle Gunner, Crab Mech, Arc Lobber, Overclock
+  Engineer, Jetpack Trooper, Overload Android, Drone Carrier, Attack Drone, Clone Cadet, Mini Mech, Arc Coil, Cryo
+  Pod, Tractor Beam, Orbital Lance, Drone Swarm, Point Defense Grid, Nano Mesh, Nanite Surge, Target Painter, EMP
+  Blackout and the Future forts. The Cosmic Age keeps one "Star" (Star Mortar: it lobs a tiny star) and one "Void"
+  (Void Mine).
+- **Dropped on the way:** Laser Wasp (a Robocraft weapon, found by search), Riot Knight (no game uses it, but it reads
+  as Riot Games), Zapper (Nintendo's NES Zapper) and Lamplighter (a character in The Boys). **Searched, no clash
+  found:** Queue Jumper, Board Bandit, Hush Monk, Sky Hermit, Moon Whale (a "Moon Whalers" title exists), Clock Titan,
+  Strafer, Glitter Trap, Huddle Gun, Goo Mortar, Dish Crawler, Bolt Buoy, Skewer Beam, Tank Popper, Tendril Nurse, Lens
+  Ranger. Space Cadet is an old idiom (also the name of Microsoft's pinball table); the rest are plain words or real
+  objects (Deckhand, Can Opener, Ray Gun, Sparkler, Plughole, Black Hole, Pinpoint, Drop Pods, Bulkhead, Laser
+  Pointer, Freeze Frame, Lance Corporal, Projectionist, Stand-In, White Knight, Long Shot).
+- **What follows the names:** the texts that named a renamed card (Drop Pods: "Four Deckhands drop in"; the Shuttle
+  Pad's Space Cadet; the Projectionist's Stand-Ins; Glass Rain's shards; the Black Hole; Boomsworth's signature line);
+  the skin Starlight Legionnaire -> Night Shift Deckhand; three Cosmic War Path levels named after a renamed card or a
+  franchise: Star Gate -> The Launch Pad, Pulsar Night -> Lighthouse Night, Event Horizon -> The Plughole, The Star
+  Bulwark -> The Crater Bunker. Three cards whose text now matched another age's card say what is their own (Can
+  Opener's gravity halberd, the Sparkler's sparks, the Destrier Knight's lance).
+- **Not changed:** `docs/DESIGN.md` still uses the old names (the ids are the same); it can take the list once the
+  owner has looked at it. The other Cosmic level names (Orbital Ring, Ion Fields, Warp Rift, Tempest Eclipse, Starlight
+  Parade, Graviton Well, Void Puzzle) carry the old stems and are the next candidates.
+
+**T-C3, one term per concept.** The age names follow one pattern: Bronze Age: Hellas -> Bronze Age, Age of Muskets ->
+Gunpowder Age, Industrial Age: Great War -> Industrial Age (the themes stay in the flavour lines). One wording per
+keyword: "Blunt against armor" -> "Blunt: deals less damage to armored targets" (7 cards), "Lance charge" -> "Charge",
+"Hits air" and "Hits air too" -> "Hits ground and air" (19 cards and powers; each hits both), the heal as "Heals the
+two most hurt allies nearby" (the content tests check the number word). The copy guide has the glossary, a template
+per keyword, the age-name pattern and the naming method.
+
+**T-C4, the voiced lines** (the narrator is a local voice, Kokoro v1.0 int8 with the item 39 recipe, so the changed
+lines are re-rendered with it; the text never disagrees with what is heard):
+
+| key | old | new |
+|---|---|---|
+| `narrator.firstEvolve` | A new age dawns! | New age! The old spears go to the museum. |
+| `narrator.firstVictory` | Victory! The first of many. | Victory! Somebody tell their General. |
+| `narrator.firstLegendary` | A Legendary joins your army! | A Legendary! Try not to look too smug. |
+| `cosmetic.quote.epic_battle.text` (chat, not voiced) | What an epic battle! | What a battle! |
+| `card.kennel_master.desc`, `.sig.desc` | unleashes a War Hound | whistles up a War Hound |
+
+Re-rendered with them: the Anti-heavy hint for the three renamed Anti-heavies ("Heavies! Send Lance Corporal.", "...
+Can Opener.", "... Tank Popper."), `tutorial.m1.charge`, `tutorial.hint.crumbling` and `capsule.tapStarter` (their "!"
+went). 9 rendered, 46 kept (`src/audio/voice.gen.ts`).
+
+**T-C5, "!" only at peaks.** Kept on Victory, Fight, a new arena, Codex Level up, the age-up and phase banners, NEW,
+the capsule strikes and foils, the hit words, chat, emotes and quotes, the Generals' lines, the narrator and the
+War Path's "cleared". Taken off: Reward claimed (2), Crafted (2), Skin crafted, Copied, Save imported, Complete, New
+title, Clay Capsule earned, War Chest full, Good session, Opponent found, Unlocked, New units, Forts, {region}
+complete, Drag onto the battlefield, Tap on the beat, Tap to crack it open, the two "New!" pointers (now "New: ..."),
+two tutorial lines, the online tip, and the three signature hints ("Tortoise: arrows glance off; melee breaks it.").
+
+**T-C6, the premium cosmetics:** Sun-Emperor Crown -> Sunday Crown, Chrono Hourglass Helm -> Egg-Timer Helm, Starborn
+Halo -> Gold Star Halo, Phoenix Mantle -> Bonfire Mantle, Dragonscale Armour -> Lizard Mail, Nebula Cape ->
+Planetarium Cape, Aeon Armour -> Overtime Armour, Aeon Collection -> Hourglass Collection, Aeon Hourglass -> Garden
+Hourglass, Eternal Dawn -> Early Riser (the Aeon capsule tier keeps its name).
+
+**T-C7, one-line notices:** the Sundial ("Finish any battle to claim a Sundial Capsule: one every {h} hours, up to
+{max}. Your charges became capsules, ..."), the capsule ladder ("Gold and Platinum now sit above Jade; your unopened
+Aeon Capsules became Gold, with 100 Dust more."), its legacy lines ("{n} Aeon Capsules you had already earned are on
+your shelf.") and the Supply rule ("Your leftover Supply allowance still turns into a Supply Capsule every {n}
+matches.").
+
+**The tests** (`tests/integrity/copyLint.test.ts`): no em dash; none of the copy guide's banned words ("epic" and
+"legendary" only as the rarities, one chat pun allowed); no residue, placeholders or raw keys; no model sentence
+shapes; "!" only on the peak keys; at most one "Star" and one "Void" card name per age; no description shared by cards
+of different ages beyond an allowlist that may only shrink. Today's allowlist: Friar = Field Surgeon (Pikeman = the
+old Graviton Halberdier and Grapeshot Gun = the old Starburst Gun left it with the renames).
+
+**Boards** (`S/polish/boards6/`): `hud-{small,android,phone,desktop}`: the tray and labels at the four sizes (job 5's
+frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renamed cards' details.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -461,6 +620,17 @@ case; no exclamation marks, no em dashes.
   it at 12 px, and the spec's Mode select tests (the page at the four sizes and UA-01's picker hit test) pass again on
   the dev server after it: 8 passed. 4b10ed7 (one HUD rule) came after the build; the spec draws no battle tray.
 
+- **Job 6** (through `heavy.sh`): `tsc --noEmit` passes; eslint passes on every changed script (`fit.ts`, `Tray.tsx`,
+  `Council.tsx`, `Stance.tsx`, `TopBar.tsx`, `nameFit.ts` and the two HUD tests); `tests/integrity` (with the new copy
+  lint), `src/content`, `src/ui`, `src/app`, `src/tutorial`, `src/audio`, `src/meta`, `src/i18n`, `src/capsule` and
+  `src/save`: 213 files pass; under a machine load of 21-27 on 4 cores five files (`meta` roll, matchmaking,
+  onlinePlayer and capsuleLadder, `tests/integrity/damageBundles`, the two replay tests of `src/app`) hit vitest's
+  5 s timeout and pass with a 120 s timeout, untouched by this job; `src/ui/hud/test` again after the last tray
+  change: 15 files, 124 passed. The render reported 9 lines rendered and 46 kept, and `src/app/test/narration.test.ts`, which fails while any voiced line's text differs from its string, passes (55 lines).
+  **ui-budget** (the whole spec, every page at the four sizes, Chromium, against d016476's tree built and served under
+  `/ageborn/`, inside `quiet.sh` with the e2e lock inside, 18:37-18:48 UTC): **280 passed** in 10.9 min, no clip, no
+  flaky test and no backlog note (the renamed cards and the new strings fit everywhere it looks).
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -493,3 +663,8 @@ case; no exclamation marks, no em dashes.
   (SIG-UI's card detail); 6cd98e0 one More stats on a fort; c974e6f and 445c917 Mode select; 4b10ed7 the tiny cards'
   wait pill (HUD's `hud.css`, one rule); d9f65dd the decisions entry and the report; 00f84e5 Mode select's reward
   label at 12 px; the commit carrying this version of the report: the checks.
+- (job 6, on `main-ipy06f` 78bec98) 5ed8188 the merge; b3b535a no HUD label condensed, a tray all names or none
+  (HUD's files); f23ef9b the copy pass (the renames, "!", the notices, the cosmetics, the narrator re-voiced); f9f7471
+  the copy lint and the copy guide; 2525c10 the tray's measured name box and three more tray names (HUD's files);
+  2f522f9 the guide's tray rule; d016476 the decisions entry and the report; the commit carrying this version of the
+  report: the checks.

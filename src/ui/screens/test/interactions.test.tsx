@@ -502,7 +502,7 @@ describe('the War Path map (S2c, ui-plan 4.1, 6.4)', () => {
     m = mount({ state: 'mid', routes: wp() });
     expect(m.qa('[data-primary]')).toHaveLength(1);
     expect(text(m.q('[data-testid="wp-play"]')!)).toBe('Play level 7');
-    expect(text(m.q('.wp-top__long')!)).toBe('Bronze Age: Hellas · Level 7 of 10');
+    expect(text(m.q('.wp-top__long')!)).toBe('Bronze Age · Level 7 of 10');
     m.click('[data-testid="wp-play"]');
     flush(() => vi.advanceTimersByTime(300));
     expect(calls('prepareMatch')[0]!.args[0]).toEqual({ mode: 'warPath', level: 'wp.bronze.l07', difficulty: 'normal' });
@@ -635,7 +635,7 @@ describe('Capsules and Progress tabs (ui-plan 2.2, 4.1b, 4.6)', () => {
   it('the one-time Sundial notice shows in the Capsules tab for a save that has it, and closes', () => {
     const mid = midGameSave(content);
     m = mount({ save: { ...mid, flags: { ...mid.flags, 'notice.sundial': true } }, routes: [{ id: 'capsules' }] });
-    expect(text(m.q('[data-testid="sundial-notice"]')!)).toContain('It readies one every 5 hours and holds up to 34.');
+    expect(text(m.q('[data-testid="sundial-notice"]')!)).toContain('one every 5 hours, up to 34');
     m.unmount();
     m = mount({ state: 'mid', routes: [{ id: 'capsules' }] });
     expect(m.q('[data-testid="sundial-notice"]')).toBeNull();
@@ -1416,7 +1416,7 @@ describe('Trophy Road, Conquest, Profile, Settings', () => {
     m.click('[data-testid="import"]');
     flush(() => input(m!.q('[data-testid="import-text"]')!, code));
     m.click('[data-testid="import-go"]');
-    expect(text(m.q('[data-testid="toasts"]')!)).toContain('Save imported!');
+    expect(text(m.q('[data-testid="toasts"]')!)).toContain('Save imported');
   });
 
   it('reset needs two confirmations', () => {

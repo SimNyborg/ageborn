@@ -326,7 +326,7 @@ export class NarrationDirector {
   }
 
   /**
-   * A capsule show: "Tap to crack it!" while a Starter Capsule (scripted, capsules 1-5) asks for the tap (once a
+   * A capsule show: "Tap to crack it open" while a Starter Capsule (scripted, capsules 1-5) asks for the tap (once a
    * show, stopped by the tap), and a player's first Legendary after its walkout's drop. `end` stops both.
    */
   capsule(record: ShowRecord, save: SaveDoc): CapsuleVoice {

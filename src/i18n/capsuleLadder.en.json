@@ -7,17 +7,17 @@
   "cosmetic": {
     "set": {
       "aeon": {
-        "name": "Aeon Collection"
+        "name": "Hourglass Collection"
       }
     },
     "decoration": {
       "aeon_hourglass": {
-        "name": "Aeon Hourglass"
+        "name": "Garden Hourglass"
       }
     },
     "baseFlag": {
       "eternal_dawn": {
-        "name": "Eternal Dawn"
+        "name": "Early Riser"
       }
     },
     "emote": {
