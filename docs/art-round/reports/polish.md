@@ -620,6 +620,17 @@ frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renam
   it at 12 px, and the spec's Mode select tests (the page at the four sizes and UA-01's picker hit test) pass again on
   the dev server after it: 8 passed. 4b10ed7 (one HUD rule) came after the build; the spec draws no battle tray.
 
+- **Job 6** (through `heavy.sh`): `tsc --noEmit` passes; eslint passes on every changed script (`fit.ts`, `Tray.tsx`,
+  `Council.tsx`, `Stance.tsx`, `TopBar.tsx`, `nameFit.ts` and the two HUD tests); `tests/integrity` (with the new copy
+  lint), `src/content`, `src/ui`, `src/app`, `src/tutorial`, `src/audio`, `src/meta`, `src/i18n`, `src/capsule` and
+  `src/save`: 213 files pass; under a machine load of 21-27 on 4 cores five files (`meta` roll, matchmaking,
+  onlinePlayer and capsuleLadder, `tests/integrity/damageBundles`, the two replay tests of `src/app`) hit vitest's
+  5 s timeout and pass with a 120 s timeout, untouched by this job; `src/ui/hud/test` again after the last tray
+  change: 15 files, 124 passed. The render reported 9 lines rendered and 46 kept, and `src/app/test/narration.test.ts`, which fails while any voiced line's text differs from its string, passes (55 lines).
+  **ui-budget** (the whole spec, every page at the four sizes, Chromium, against d016476's tree built and served under
+  `/ageborn/`, inside `quiet.sh` with the e2e lock inside, 18:37-18:48 UTC): **280 passed** in 10.9 min, no clip, no
+  flaky test and no backlog note (the renamed cards and the new strings fit everywhere it looks).
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -652,3 +663,8 @@ frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renam
   (SIG-UI's card detail); 6cd98e0 one More stats on a fort; c974e6f and 445c917 Mode select; 4b10ed7 the tiny cards'
   wait pill (HUD's `hud.css`, one rule); d9f65dd the decisions entry and the report; 00f84e5 Mode select's reward
   label at 12 px; the commit carrying this version of the report: the checks.
+- (job 6, on `main-ipy06f` 78bec98) 5ed8188 the merge; b3b535a no HUD label condensed, a tray all names or none
+  (HUD's files); f23ef9b the copy pass (the renames, "!", the notices, the cosmetics, the narrator re-voiced); f9f7471
+  the copy lint and the copy guide; 2525c10 the tray's measured name box and three more tray names (HUD's files);
+  2f522f9 the guide's tray rule; d016476 the decisions entry and the report; the commit carrying this version of the
+  report: the checks.
