@@ -3320,3 +3320,31 @@ CONTENT's job 2 left 43 of 171 named-counter pairs failing G2 (its questions 5-1
   flag ball included (43% and 21%).
 - **Live play changes on purpose**: four of the 18 live regression matches moved (each with one side holding Long
   range troops and a tier V+ bot reading its ball); the table is re-recorded with the old rows kept in comments.
+
+## SIG-AI job 3: the bot answers a held shield ball (a live fix outside the drops, 2026-12-22)
+
+- **The finding** (GATES' G5 ablation, `sig-gates` 44be3d1): the cover ball's gain is not the drop's. Shooters held
+  at 800 behind Shield Wall infantry beat tier VII 83% in Short War on the live rules, and job 2's answer never woke
+  for it (no Long range troops). It joins the live B12 set as `shield_ball` (`tools/proxies.ts`: the age's Infantry
+  Common with the `resist` ability in front and the age's other Ranged cards in the empty slots, with `cover_ball`'s
+  settings; gate ≤ 45%; GATES' files, edited by SIG-AI with the orchestrator's approval after telling GATES).
+- **Why it wins.** The hold and the Shield Wall front, not the shooters: on Charge the same proxy wins 2%, and with
+  the baseline Infantry in front 49%. Every tier loses to it (63-92% in Short War, 88-92% in Standard). The bot banks
+  for a wave against the turrets and 1.5× the held line while the ball masses to the pop cap. It then loses the
+  pop-cap fight at equal value, its Heavies trading worst, and its base crumbles in the Siege rope.
+- **The answer** (`src/ai/balls.ts`, tier V+, `TierParams.answersBall`). The bot reads a shield ball once the enemy
+  has held its line 20 s: a held line worth 300+ in which Shield Wall troops make up a quarter or more, at least two.
+  The book takes Shield Wall troops from the cards (`UnitCard.shieldWall`): the live `resist`, or Cover in drop 1. The
+  read is remembered for 2 minutes. While it is remembered:
+  - a wave goes at a held line once the bot's army is worth as much as the line's plain value;
+  - Infantry cards get +8,000 in the train scores.
+
+  Each rule was measured removed alone (docs/signatures/reports/ai.md, Job 3). Keeping the Home power's cost and
+  letting the shield gate win over job 2's measured no effect, so they are left out.
+- **Result** (live): `shield_ball` 80% → 29% in Short War and 88% → 34% in Standard War (n = 100; at release size,
+  n = 400: 27.8% and 37.5%). The flag ball falls 43% → 29% and 21% → 10%, the long-range ball 34% → 32% and
+  44% → 41%. Every other row of the full live B12 smoke is unchanged.
+- **Who meets it**: from tier V, a player whose held line is at least a quarter Shield Wall troops for 20 s. The Footman
+  is the Medieval starter's Infantry, so a Medieval player who Holds a Footman line meets it. A player who Charges, or
+  who likes archers and keeps no Shield Wall front, meets the bot of before: identical matches in the checks. No match
+  of the live regression moves: no bot reads a shield ball there.

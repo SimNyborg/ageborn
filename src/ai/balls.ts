@@ -67,6 +67,21 @@ export function ballMixBonus(c: UnitCard): number {
  * the cover ball's gain is not the drop's: shooters held at the flag behind Shield Wall infantry beat tier VII 83% in
  * Short War on the live rules (`tools/proxies.ts` `shield_ball`: 80% in Short and 88% in Standard War against this
  * AI before the fix, n = 100 each). Its shooters are not Long range, so the job-2 answer never woke for it.
+ *
+ * It wins by the hold and the Shield Wall front, not by its shooters (on Charge it wins 2%; with the baseline Infantry
+ * in front, 49%). The bot banked for a wave against its turrets and 1.5× its line while it massed to the pop cap, then
+ * lost the pop-cap fight at equal value, its Heavies trading worst. So from tier V, once the enemy has held a line
+ * SHIELD_BALL_READ_TICKS with Shield Wall troops making up SHIELD_BALL_SHARE_BP of it, and for
+ * SHIELD_BALL_MEMORY_TICKS after the bot last saw that:
+ *
+ * - A held line's D is its plain value, and a wave goes once the bot's army is worth as much ({@link
+ *   SHIELD_BALL_WAVE_BP}; job 2's 0.6 applies where a long-range ball is read too).
+ * - Infantry cards get {@link SHIELD_BALL_INFANTRY_BONUS} in the train scores ({@link shieldMixBonus}).
+ *
+ * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 29% /
+ * 34% with all of them): waves at parity 45% / 57.5%, the Infantry bonus 56% / 69%, the memory cut to 30 s 38% / 50%;
+ * an instant read 29% / 33% (the delay costs nothing). Keeping the Home power's cost against the ball and letting
+ * this gate win over job 2's measured no effect and are left out (docs/signatures/reports/ai.md, Job 3).
  */
 
 /** A held line whose Shield Wall troops make up this share (bp) of its value ... */
