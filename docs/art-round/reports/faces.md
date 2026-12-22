@@ -613,4 +613,6 @@ pixel budget on the first pass and get a second one: the Field Surgeon (stocky p
 build) and the Toy Soldier skin (1.039 x: the look check compares a skin with its base unit's shipped sheet, and the
 shipped Toy Soldier was already 1.028 x the shipped Fusilier, its wind-up key; against its own shipped sheet the new
 one is 1.008 x, so it is checked against that).
+The machine is shared and runs at a load of 20-30 on 4 cores (WORLD-D in the other Blender slot, POLISH captures):
+the riders (Cuirassier, Dragoon, Grand Marshal) take 12-18 min each.
 
