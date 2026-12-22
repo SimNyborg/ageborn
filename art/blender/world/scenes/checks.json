@@ -257,53 +257,53 @@
  "medieval.classic": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0001,
-   "thumb.webp": 0.0
+   "far.webp": 0.0001,
+   "mid.webp": 0.0003,
+   "thumb.webp": 0.0002
   },
   "sizes": {
-   "back.webp": 2682,
-   "far.webp": 29324,
+   "back.webp": 3004,
+   "far.webp": 33420,
    "layers.json": 2723,
-   "mid.webp": 45732,
-   "props.webp": 14304,
-   "thumb.webp": 4526
+   "mid.webp": 47682,
+   "props.webp": 12700,
+   "thumb.webp": 5236
   },
-  "total": 99291
+  "total": 104765
  },
  "medieval.harbour_town": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
+   "far.webp": 0.0001,
    "mid.webp": 0.0,
-   "thumb.webp": 0.0
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 3230,
-   "far.webp": 21548,
-   "layers.json": 2245,
-   "mid.webp": 39826,
-   "props.webp": 13420,
-   "thumb.webp": 4070
+   "back.webp": 3436,
+   "far.webp": 23320,
+   "layers.json": 2239,
+   "mid.webp": 42498,
+   "props.webp": 13550,
+   "thumb.webp": 4616
   },
-  "total": 84339
+  "total": 89659
  },
  "medieval.misty_moor": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0,
+   "mid.webp": 0.0002,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3426,
-   "far.webp": 23150,
-   "layers.json": 1913,
-   "mid.webp": 31666,
-   "props.webp": 5216,
-   "thumb.webp": 4012
+   "back.webp": 3492,
+   "far.webp": 26958,
+   "layers.json": 1915,
+   "mid.webp": 35588,
+   "props.webp": 5230,
+   "thumb.webp": 4308
   },
-  "total": 69383
+  "total": 77491
  },
  "modern.classic": {
   "rule": {

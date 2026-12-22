@@ -56,13 +56,16 @@ CH_SKY = {"top": "#8FB4D8", "bottom": "#EAE6D6", "horizon": "#F2EEDE", "cloudTin
           "sunAt": [180, -560, 40], "clouds": 0.9}
 CH_FAR_E = math.radians(8.0)
 CH_MID_E = math.radians(12.0)
-CH_CASTLE = (460.0, 400.0, 90.0)      # the castle's centre and base height (far)
+# (job 5, T-R3: the castle is the scene's landmark, a quarter bigger and higher on its hill; it read as a small block on
+# the horizon line)
+CH_CASTLE = (460.0, 400.0, 110.0)     # the castle's centre and base height (far)
+CH_CASTLE_S = 1.25                    # its scale (kit.scaled about its base)
 # (world wave B) the cones of the keep's corner turrets and the outer wall's towers: 22 lu from 13. Under Winterfall's
 # snow rim (11 lu deep on the far strip) a 13 lu cone turned all white and read as a pale cone (review 3a's nit 1); a
 # taller one keeps a slate core under a snowy tip and snowy eaves
 CH_CONE = 22.0
 CH_CONE_SLATE = 0x4C5662     # (job 2) the corner cones' deeper slate (the castle's roofs are 0x6B7682)
-CH_HILL = (460.0, 404.0, -10.0, 230.0, 92.0, 102.0)   # its hill: x, y, z, rx, ry, h
+CH_HILL = (460.0, 404.0, -10.0, 236.0, 92.0, 122.0)   # its hill: x, y, z, rx, ry, h
 CH_WHEEL = (482.0, 74.0, 40.0, 17.0)  # the mill wheel: x, y, foot z, radius (mid)
 CH_CART_Y = -50.0                     # the cart's lane along the bank (mid, screen lu)
 CH_POND = (340.0, 84.0, 41.0, 128.0, 34.0)  # the mill pond: x, y, surface z, rx, ry (mid)
@@ -175,8 +178,8 @@ def ch_far(st, P):
     # 3. the outer wall on the hill below the castle, with its gate tower over the road
     go_w = pt.g(CH["stone_dk"], outline=0.3)
     ow = []
-    for x in range(330, 611, 28):
-        zz = 62 - 0.0006 * (x - 470) ** 2
+    for x in range(326, 615, 28):
+        zz = 74 - 0.0007 * (x - 470) ** 2
         fy = _front_y(x, zz, hx, hy, hz0, hrx, hry, hh)
         if fy is not None:
             ow.append((x, fy + 2.0, zz - 1))
@@ -188,7 +191,7 @@ def ch_far(st, P):
                         roof_h=CH_CONE, slits=1)
     # the road up to the castle gate: a pale track winding up the hill's face through the outer wall
     gro = pt.g(CH["road"], outline=0.0, highlight=False)
-    road = [(214, 6), (260, 22), (318, 36), (372, 46), (356, 58), (396, 70), (436, 80), (458, 88)]
+    road = [(214, 6), (260, 26), (318, 44), (372, 56), (356, 70), (396, 84), (436, 96), (458, 108)]
     for (ax, az), (bx, bz) in zip(road, road[1:]):
         n = max(2, int(math.hypot(bx - ax, bz - az) / 3.4))
         for k in range(n):
@@ -197,28 +200,35 @@ def ch_far(st, P):
             fy = _front_y(x, z, hx, hy, hz0, hrx, hry, hh)
             if fy is not None:
                 gro.blob((x, fy - 2.4, z), (5.4, 2.4, 1.9), p=2.2, cuts=2)
-    # 4. the castle (the signature)
+    # 4. the castle (the signature; job 5: built at CH_CASTLE_S about its base with its footing and the keep's cones)
     cx, cy, cz = CH_CASTLE
-    rock(pt.g(CH["meadow_dk"], outline=0.0), (cx, cy - 4, cz - 6), (104, 44, 12), seed=95, jag=0.05, p=2.6)
-    gcr = pt.g(dk(CH["rock"], 0.06), outline=0.3)
-    for k, (dx, dy, rx, rz) in enumerate(((-94, -26, 9, 10), (-78, -34, 7, 6), (92, -26, 9, 10), (70, -36, 6, 5), (-30, -44, 6, 4), (30, -44, 7, 4))):
-        rock(gcr, (cx + dx, cy + dy, cz - 5), (rx, 7, rz), seed=97 + k, jag=0.24, p=2.2)
-    out = kit.castle(pt, cx, cy, cz, yaw=-12.0, stone=CH["stone"], stone_dk=CH["stone_dk"], roof=CH["slate"], roof_dk=CH["slate_dk"],
-                     dark=CH["dark"], banner=CH["wine"], trim=CH["gold"])
-    # (world wave B) the keep's corner turrets under taller cones (CH_CONE), each round the kit's 13 lu cone, in the
-    # castle's own roof group (the same slate and outline), profile as kit.round_tower draws it. (Job 2, the review's
-    # nit 1: under Winterfall's grade and snow rim the slate cones still read pale at game scale: they take a deeper
-    # slate, so their shadow sides stay dark under the snowy tips and eaves)
-    gcone = pt.g(CH_CONE_SLATE, outline=0.4)
-    kx_, ky_ = kit._at(cx, cy, 16, 4, -12.0)
-    for lx, ly in ((-24, -17), (24, -17), (-24, 17), (24, 17)):
-        tx, ty = kit._at(kx_, ky_, lx, ly, -12.0)
-        r, rh, z1 = 5.4, CH_CONE, cz + 74
-        gcone.lathe([(0.01, 0), (r + 2.6, 0), (r + 1.4, rh * 0.14), (r * 0.5, rh * 0.62), (0.3, rh), (0.01, rh + 0.6)],
-                    (tx, ty, z1 + 2.2), (tx, ty, z1 + 2.2 + rh), segs=20)
+
+    def _castle(tp):
+        rock(tp.g(CH["meadow_dk"], outline=0.0), (cx, cy - 4, cz - 6), (104, 44, 12), seed=95, jag=0.05, p=2.6)
+        gcr = tp.g(dk(CH["rock"], 0.06), outline=0.3)
+        for k, (dx, dy, rx, rz) in enumerate(((-94, -26, 9, 10), (-78, -34, 7, 6), (92, -26, 9, 10), (70, -36, 6, 5), (-30, -44, 6, 4), (30, -44, 7, 4))):
+            rock(gcr, (cx + dx, cy + dy, cz - 5), (rx, 7, rz), seed=97 + k, jag=0.24, p=2.2)
+        res = kit.castle(tp, cx, cy, cz, yaw=-12.0, stone=CH["stone"], stone_dk=CH["stone_dk"], roof=CH["slate"], roof_dk=CH["slate_dk"],
+                         dark=CH["dark"], banner=CH["wine"], trim=CH["gold"])
+        # (world wave B) the keep's corner turrets under taller cones (CH_CONE), each round the kit's 13 lu cone, in the
+        # castle's own roof group (the same slate and outline), profile as kit.round_tower draws it. (Job 2, the review's
+        # nit 1: under Winterfall's grade and snow rim the slate cones still read pale at game scale: they take a deeper
+        # slate, so their shadow sides stay dark under the snowy tips and eaves)
+        gcone = tp.g(CH_CONE_SLATE, outline=0.4)
+        kx_, ky_ = kit._at(cx, cy, 16, 4, -12.0)
+        for lx, ly in ((-24, -17), (24, -17), (-24, 17), (24, 17)):
+            tx, ty = kit._at(kx_, ky_, lx, ly, -12.0)
+            r, rh, z1 = 5.4, CH_CONE, cz + 74
+            gcone.lathe([(0.01, 0), (r + 2.6, 0), (r + 1.4, rh * 0.14), (r * 0.5, rh * 0.62), (0.3, rh), (0.01, rh + 0.6)],
+                        (tx, ty, z1 + 2.2), (tx, ty, z1 + 2.2 + rh), segs=20)
+        return res
+
+    out = kit.scaled(pt, CH_CASTLE_S, (cx, cy, cz), _castle)
+    out = {k: ([kit.scale_pt(w, CH_CASTLE_S, (cx, cy, cz)) for w in v] if k == "windows" else
+               (kit.scale_pt(v, CH_CASTLE_S, (cx, cy, cz)) if isinstance(v, tuple) and len(v) == 3 else v)) for k, v in out.items()}
     for w in out["windows"][:6]:
         st.light(w, 3)
-    st.amb("emit", "bd.puff", (cx - 4, cy + 14, cz + 40), rate=0.3, speed=6, scale=0.7, tint=0xE6E2DA, alpha=0.3, life=3200, drift=5)
+    st.amb("emit", "bd.puff", (cx - 5, cy + 17, cz + 50), rate=0.3, speed=6, scale=0.7, tint=0xE6E2DA, alpha=0.3, life=3200, drift=5)
     # trees round the hill's foot and along the road
     go, go2, gt = pt.g(CH["oak"], outline=0.3), pt.g(CH["oak_dk"], outline=0.3), pt.g(CH["trunk"], outline=0.0)
     for k in range(18):
@@ -233,10 +243,11 @@ def ch_far(st, P):
     vz = _hill_top(vx, 1080, -12, 170, 84)
     box(pt.g(CH["stone_lt"], outline=0.3), (vx - 16, 418, vz + 9), (20, 8, 11), p=7, cuts=2, rot=(0, 0, -10))
     kit.gable_roof(pt.g(CH["slate"], outline=0.3), vx - 16, 418, vz + 19, 40, 16, 12, yaw=-10)
-    box(pt.g(CH["stone_lt"], outline=0.3), (vx + 12, 414, vz + 26), (7, 7, 28), p=7, cuts=2, rot=(0, 0, -10))
-    pt.g(CH["slate_dk"], outline=0.3).lathe([(0.01, 0), (9.6, 0), (6.0, 6), (0.4, 46), (0.01, 47)], (vx + 12, 414, vz + 53), (vx + 12, 414, vz + 100), segs=4,
+    # (job 5: the tower and spire taller, the right half's landmark)
+    box(pt.g(CH["stone_lt"], outline=0.3), (vx + 12, 414, vz + 34), (8, 8, 36), p=7, cuts=2, rot=(0, 0, -10))
+    pt.g(CH["slate_dk"], outline=0.3).lathe([(0.01, 0), (11, 0), (6.8, 7), (0.4, 66), (0.01, 67)], (vx + 12, 414, vz + 69), (vx + 12, 414, vz + 136), segs=4,
                                             rot=(0, 0, 35))
-    box(pt.g(CH["dark"], outline=0.0, highlight=False), (vx + 10.8, 406.6, vz + 40), (1.4, 0.4, 3.2), p=4, cuts=1, rot=(0, 0, -10))
+    box(pt.g(CH["dark"], outline=0.0, highlight=False), (vx + 10.8, 405.6, vz + 52), (1.6, 0.4, 3.8), p=4, cuts=1, rot=(0, 0, -10))
     st.light((vx - 22, 409, vz + 8), 4)
     houses = ((970, 404, 16, 12, 9, 8, 10, CH["thatch"], 8), (1006, 392, 18, 12, 9, 8, 11, CH["slate"], -14), (1150, 396, 18, 12, 9, 9, 11, CH["thatch"], 12),
               (1190, 412, 16, 11, 8, 8, 10, CH["slate"], -8), (1118, 384, 14, 10, 8, 7, 9, CH["thatch"], 6), (930, 386, 14, 10, 8, 7, 9, CH["slate"], -10))
@@ -359,9 +370,28 @@ def ch_mid(st, P):
     gfe.capsule((640, 46, 44), (938, 46, 44), 0.8)
     # 4. oaks and hedgerows (nothing tall at x 220-480: the castle stands behind the pond at the game's camera)
     go, go2, gol, gt = pt.g(CH["oak"], outline=0.5), pt.g(CH["oak_dk"], outline=0.5), pt.g(CH["oak_lt"], outline=0.5), pt.g(CH["trunk"], outline=0.4)
-    for k, (x, y, h, r) in enumerate(((-200, 96, 150, 46), (-64, 112, 120, 36), (120, 100, 140, 42), (640, 118, 130, 38), (1000, 104, 150, 46),
-                                      (1240, 116, 120, 36), (1400, 98, 146, 44))):
+    # (job 5: trees of different builds at uneven spacing, where seven broadleaves of one build stood along the bank: two
+    # oaks, the near oak, a pair of poplars, a willow at the pond, the orchard on the right)
+    for k, (x, y, h, r) in enumerate(((-200, 96, 150, 46), (1000, 104, 164, 52), (1400, 98, 140, 42))):
         kit.broadleaf((go, go2, gol)[k % 3], gt, x, y, h, r, seed=800 + k, z=34)
+    gtk = pt.g(CH["trunk"], outline=0.5)
+    gtk.capsule((108, 60, 34), (112, 60, 124), 8.4, 5.6)
+    gtk.capsule((110, 60, 110), (72, 60, 164), 4.4, 2.4)
+    gtk.capsule((110, 60, 114), (152, 60, 170), 4.2, 2.4)
+    rnd_o = random.Random(811)
+    for k, (cx_, cz_, r) in enumerate(((66, 168, 40), (112, 196, 50), (160, 172, 40), (88, 226, 38), (138, 230, 36), (40, 142, 26), (186, 146, 26))):
+        (go, go2, gol)[k % 3].blob((cx_ + rnd_o.uniform(-3, 3), 60 + rnd_o.uniform(-4, 4), cz_), (r, r * 0.8, r * 0.74), p=2.0, cuts=3)
+    gpo = pt.g(CH["poplar"], outline=0.5)
+    kit.cypress(gpo, gt, 628, 118, 152, 15, seed=821, z=34)
+    kit.cypress(gpo, gt, 656, 126, 124, 13, seed=822, z=34)
+    # the willow at the pond's left end: a leaning trunk and long drooping curtains of leaves
+    gw1, gw2 = pt.g(CH["oak_lt"], outline=0.5), pt.g(CH["oak"], outline=0.5)
+    gt.capsule((200, 84, 38), (214, 84, 96), 4.2, 3.0)
+    rnd_w = random.Random(833)
+    for k in range(9):
+        a = math.pi * (0.1 + 0.8 * k / 8)
+        cx_, cz_ = 214 + math.cos(a) * 34, 104 + math.sin(a) * 14
+        (gw1 if k % 2 else gw2).blob((cx_, 84 + rnd_w.uniform(-6, 6), cz_ - 18), (9, 8, 26), p=2.0, cuts=3, taper=(0.55, 1.0))
     ghe, ghe2 = pt.g(CH["hedge"], outline=0.5), pt.g(CH["hedge_dk"], outline=0.5)
     for (x0, x1, y) in ((-250, 200, 130), (600, 700, 130), (940, 1460, 132)):
         _hedge_line(ghe if x0 % 2 else ghe2, [(x0, y, 48), (x1, y, 48)], 9.0, rnd)
@@ -431,10 +461,11 @@ def _wheel(rig):
 def ch_props():
     cx, cy, cz = CH_CASTLE
     # (the castle's cone tips: kit.castle returns them; worked out the same way here)
-    great = kit._at(cx, cy, -42, 16, -12.0)
-    keep = kit._at(*kit._at(cx, cy, 16, 4, -12.0), 24, -17, -12.0)
-    pa = _scr((great[0], great[1], cz + 76 + 2.2 + 26), CH_FAR_E)
-    pb = _scr((keep[0], keep[1], cz + 74 + 2.2 + CH_CONE), CH_FAR_E)   # (world wave B: on the taller cone's tip)
+    # (job 5: the castle is built at CH_CASTLE_S about its base, so are its cone tips)
+    great = kit.scale_pt((*kit._at(cx, cy, -42, 16, -12.0), cz + 76 + 2.2 + 26), CH_CASTLE_S, (cx, cy, cz))
+    keep = kit.scale_pt((*kit._at(*kit._at(cx, cy, 16, 4, -12.0), 24, -17, -12.0), cz + 74 + 2.2 + CH_CONE), CH_CASTLE_S, (cx, cy, cz))
+    pa = _scr(great, CH_FAR_E)
+    pb = _scr(keep, CH_FAR_E)   # (world wave B: on the taller cone's tip)
     wx, wy, wz, wr = CH_WHEEL
     wheel = _scr((wx, wy - 6, wz), CH_MID_E)
     crow = fauna.bird_v(body="#3E3A40", wing="#2E2A32", tip="#242026", span=26, size=0.9)   # world wave B: the gull-wing M
@@ -473,7 +504,11 @@ MM_SKY = {"top": "#8E9AA6", "bottom": "#D6D8D4", "horizon": "#E0E0DA", "cloudTin
           "sunAt": [540, -560, 26], "clouds": 1.0}
 MM_FAR_E = math.radians(8.0)
 MM_MID_E = math.radians(12.0)
-MM_BELL = (520.0, 330.0, 226.0)     # the bell's pivot in the abbey tower's belfry (far)
+MM_ABBEY_S = 1.2                    # (job 5) the abbey ruin's scale about MM_ABBEY_O, its rise's top
+MM_ABBEY_O = (440.0, 360.0, 112.0)
+# the bell's pivot in the abbey tower's belfry (far; job 5: at the belfry's x, 548, and scaled with the abbey)
+MM_BELL0 = (548.0, 330.0, 226.0)
+MM_BELL = tuple(o + (v - o) * MM_ABBEY_S for v, o in zip(MM_BELL0, MM_ABBEY_O))
 MM_FOG_FAR = -92.0
 MM_FOG_MID = -70.0
 
@@ -525,12 +560,14 @@ def mm_far(st, P):
     rnd = random.Random(13)
     # 1. rolling moor hills: heather and moor grass in patches
     gh, gh2, gm = pt.g(MM["heather"], outline=0.0), pt.g(MM["heather_dk"], outline=0.0), pt.g(MM["moor"], outline=0.0)
+    # (job 5: the moor dips into a valley at x 860-1100, beyond the lone tower's rise, so the rises do not run as one line)
+    dip = lambda x: 0.45 if 860 < x < 1100 else 1.0  # noqa: E731
     for i in range(9):
         x = -300 + i * 210 + rnd.uniform(-30, 30)
-        kit.hill(gm if i % 3 else gh2, x, 470, -10, rnd.uniform(170, 220), 90, rnd.uniform(110, 150), seed=10 + i, jag=0.05, p=2.4)
+        kit.hill(gm if i % 3 else gh2, x, 470, -10, rnd.uniform(170, 220), 90, rnd.uniform(110, 150) * dip(x), seed=10 + i, jag=0.05, p=2.4)
     for i in range(11):
         x = -280 + i * 170 + rnd.uniform(-30, 30)
-        kit.hill(gh if i % 2 else gm, x, 330, -10, rnd.uniform(130, 170), 80, rnd.uniform(80, 104), seed=30 + i, jag=0.05, p=2.4)
+        kit.hill(gh if i % 2 else gm, x, 330, -10, rnd.uniform(130, 170), 80, rnd.uniform(80, 104) * dip(x), seed=30 + i, jag=0.05, p=2.4)
     # the abbey's rise
     kit.hill(pt.g(MM["moor_dk"], outline=0.0), 470, 360, -10, 220, 80, 132, seed=51, jag=0.04, p=2.6)
     # heather tufts on the slopes
@@ -564,35 +601,39 @@ def mm_far(st, P):
         z = rnd.uniform(40, 86)
         gwo.blob((x, 290, z + 4), (5.2, 3.4, 3.4), p=2.2)
         gdk.sphere((x + 5.6, 289, z + 5.4), 1.7)
-    # 3. the abbey ruin on its rise: the nave's arcade, the west gable with its tall window, the bell tower
+    # 3. the abbey ruin on its rise: the nave's arcade, the west gable with its tall window, the bell tower (job 5: built at MM_ABBEY_S about its rise's top, the left half's landmark)
+    def _abbey(tp):
+        rnd_a = random.Random(401)
+        gs, gs2 = tp.g(MM["stone"], outline=0.5), tp.g(MM["stone_dk"], outline=0.5)
+        zb = 112
+        arcade(gs, 360, 520, 360, zb, zb + 34, [zb + 86, zb + 80, None, zb + 70, zb + 88], depth=9, pier=10)
+        arcade(gs2, 372, 512, 400, zb, zb + 34, [zb + 84, None, zb + 76, zb + 82, None], depth=8, pier=9)
+        # the west gable: two buttressed piers, a tall pointed window and a gable to a broken peak
+        gx0, gx1 = 322, 362
+        for px in (gx0, gx1):
+            box(gs, (px, 372, zb + 52), (7, 26, 52), p=6, cuts=2)
+        pts = _pointed(gx0 + 7, gx1 - 7, zb + 54, n=8)
+        g = tp.g(MM["stone"], outline=0.5)
+        g.slab(pts + [(gx1 + 7, zb + 104), (gx0 + 30, zb + 132), (gx0 + 18, zb + 122), (gx0 - 7, zb + 104)], 360, 9)
+        box(gs, ((gx0 + gx1) / 2, 360, zb + 6), (26, 5, 6), p=6, cuts=1)
+        # the bell tower (east end): a square tower with an open belfry, its parapet broken
+        tx = 548
+        box(gs, (tx, 340, zb + 70), (20, 18, 70), p=6, cuts=2)
+        box(tp.g(MM["dark"], outline=0.0, highlight=False), (tx, 321.5, MM_BELL0[2] - 16), (10, 0.6, 16), p=4, cuts=1)
+        for dx, h in ((-17, 12), (-6, 7), (6, 10), (17, 5)):
+            box(gs2, (tx + dx, 340, zb + 140 + h / 2), (4.6, 18, h / 2), p=5, cuts=1)
+        pts = _pointed(tx - 9, tx + 9, MM_BELL0[2] - 12, n=6)
+        tp.g(MM["stone"], outline=0.4).slab(pts + [(tx + 12, MM_BELL0[2] + 8), (tx - 12, MM_BELL0[2] + 8)], 320.6, 1.6)
+        # rubble and ivy on the ruin
+        gr = tp.g(MM["stone_dk"], outline=0.3)
+        for k in range(12):
+            x = rnd_a.uniform(330, 560)
+            rock(gr, (x, rnd_a.uniform(345, 380), zb + 2), (rnd_a.uniform(4, 8), 4, rnd_a.uniform(3, 5)), seed=400 + k, jag=0.25)
+        gi = tp.g(MM["ivy"], outline=0.2)
+        for (x, z, rx, rz) in ((372, zb + 60, 9, 16), (440, zb + 30, 12, 10), (500, zb + 66, 8, 12), (556, zb + 40, 10, 22), (330, zb + 90, 6, 14)):
+            gi.blob((x, 352, z), (rx, 4, rz), p=2.2)
+    kit.scaled(pt, MM_ABBEY_S, MM_ABBEY_O, _abbey)
     gs, gs2 = pt.g(MM["stone"], outline=0.5), pt.g(MM["stone_dk"], outline=0.5)
-    zb = 112
-    arcade(gs, 360, 520, 360, zb, zb + 34, [zb + 86, zb + 80, None, zb + 70, zb + 88], depth=9, pier=10)
-    arcade(gs2, 372, 512, 400, zb, zb + 34, [zb + 84, None, zb + 76, zb + 82, None], depth=8, pier=9)
-    # the west gable: two buttressed piers, a tall pointed window and a gable to a broken peak
-    gx0, gx1 = 322, 362
-    for px in (gx0, gx1):
-        box(gs, (px, 372, zb + 52), (7, 26, 52), p=6, cuts=2)
-    pts = _pointed(gx0 + 7, gx1 - 7, zb + 54, n=8)
-    g = pt.g(MM["stone"], outline=0.5)
-    g.slab(pts + [(gx1 + 7, zb + 104), (gx0 + 30, zb + 132), (gx0 + 18, zb + 122), (gx0 - 7, zb + 104)], 360, 9)
-    box(gs, ((gx0 + gx1) / 2, 360, zb + 6), (26, 5, 6), p=6, cuts=1)
-    # the bell tower (east end): a square tower with an open belfry, its parapet broken
-    tx = 548
-    box(gs, (tx, 340, zb + 70), (20, 18, 70), p=6, cuts=2)
-    box(pt.g(MM["dark"], outline=0.0, highlight=False), (tx, 321.5, MM_BELL[2] - 16), (10, 0.6, 16), p=4, cuts=1)
-    for dx, h in ((-17, 12), (-6, 7), (6, 10), (17, 5)):
-        box(gs2, (tx + dx, 340, zb + 140 + h / 2), (4.6, 18, h / 2), p=5, cuts=1)
-    pts = _pointed(tx - 9, tx + 9, MM_BELL[2] - 12, n=6)
-    pt.g(MM["stone"], outline=0.4).slab(pts + [(tx + 12, MM_BELL[2] + 8), (tx - 12, MM_BELL[2] + 8)], 320.6, 1.6)
-    # rubble and ivy on the ruin
-    gr = pt.g(MM["stone_dk"], outline=0.3)
-    for k in range(12):
-        x = rnd.uniform(330, 560)
-        rock(gr, (x, rnd.uniform(345, 380), zb + 2), (rnd.uniform(4, 8), 4, rnd.uniform(3, 5)), seed=400 + k, jag=0.25)
-    gi = pt.g(MM["ivy"], outline=0.2)
-    for (x, z, rx, rz) in ((372, zb + 60, 9, 16), (440, zb + 30, 12, 10), (500, zb + 66, 8, 12), (556, zb + 40, 10, 22), (330, zb + 90, 6, 14)):
-        gi.blob((x, 352, z), (rx, 4, rz), p=2.2)
     # 4. the lone tower on its own rise (x 760): round, ruined at the top
     kit.hill(pt.g(MM["moor"], outline=0.0), 770, 330, -10, 110, 60, 96, seed=61, jag=0.05)
     cyl(gs2, (770, 330, 80), (770, 330, 196), 16, 14, bevel=1.0, segs=18)
@@ -650,13 +691,22 @@ def mm_mid(st, P):
     st.light((cx - 20, cy - 30, 46), 6)
     # a crooked dry-stone wall (x 520-940)
     kit.dry_wall(pt.g(MM["stone_dk"], outline=0.5), 520, 940, 62, 38, 16, seed=8, block=11)
-    # a wind-bent hawthorn (x 600)
+    # gorse in flower by the wall (x 600; job 5: the near hawthorn on the left took the moor's one hawthorn's place)
     gtr, gc = pt.g(MM["bark"], outline=0.5), pt.g(MM["moss_dk"], outline=0.5)
-    gtr.capsule((600, 70, 40), (614, 70, 84), 4.2, 2.6)
-    gtr.capsule((614, 70, 84), (650, 70, 100), 2.6, 1.6)
-    gtr.capsule((612, 70, 80), (586, 70, 104), 2.0, 1.2)
-    for (x, z, r) in ((640, 104, 22), (612, 112, 18), (588, 106, 14), (662, 96, 14)):
-        gc.blob((x, 68, z), (r, r * 0.7, r * 0.6), p=2.2, rot=(0, -10, 0))
+    ggo, ggf = pt.g(MM["moss"], outline=0.5), pt.g(0xBEAE78, outline=0.0, highlight=False)
+    for k, (x, r) in enumerate(((582, 14), (604, 18), (630, 12))):
+        kit.round_bush(ggo, x, 70, r, seed=1500 + k, z=38, flat=0.85)
+        for j in range(4):
+            ggf.sphere((x + rnd.uniform(-r, r) * 0.7, 70 - r * 0.5, 40 + rnd.uniform(0.5, 1.4) * r), 1.6, cuts=2)
+    # the near piece (job 5): a tall wind-bent hawthorn close to the camera on the left, and a leaning standing stone
+    gtr.capsule((30, 44, 36), (46, 44, 104), 6.4, 4.2)
+    gtr.capsule((46, 44, 104), (104, 44, 150), 4.2, 2.4)
+    gtr.capsule((44, 44, 96), (2, 44, 140), 3.2, 1.8)
+    gtr.capsule((70, 44, 124), (84, 44, 166), 2.4, 1.4)
+    for (x, z, r) in ((96, 152, 30), (58, 160, 26), (16, 142, 20), (134, 144, 26), (168, 136, 18), (84, 174, 20)):
+        gc.blob((x, 42, z), (r * 1.25, r * 0.7, r * 0.5), p=2.2, rot=(0, -16, 0))
+    kit.menhir(pt.g(MM["stone"], outline=0.5), 128, 40, 36, 96, 22, seed=141, lean=7, yaw=-8)
+    pt.g(MM["moss"], outline=0.0).blob((126, 28.6, 70), (6, 0.8, 9), p=2.0)
     # the shepherd's bothy (x 1080): stone walls, a thatched roof, a chimney, a lit window
     gwl, gth = pt.g(MM["stone"], outline=0.5), pt.g(MM["thatch"], outline=0.5)
     box(gwl, (1080, 90, 60), (36, 22, 20), p=6, cuts=2)
@@ -758,16 +808,31 @@ def ht_far(st, P):
         kit.hill(gl if i % 2 else gl2, x, 560, sz - 10, rx, 120, h, seed=20 + i, jag=0.03, p=2.4)
     box(pt.g(HT["stone_dk"], outline=0.3), (170, 432, sz + 2), (430, 14, 5), p=6, cuts=1)
     wins = []
-    xs = [-236 + k * 42 for k in range(22) if -236 + k * 42 < 520]
+    # (job 5, T-R3: merchants' houses of uneven widths and heights, two streets climbing between them and the market
+    # belfry over them, where eighteen gables of one height stood in an even row)
     cols = ((HT["brick"], HT["brick_dk"]), (HT["brick_lt"], HT["brick"]), (HT["plaster_dk"], HT["stone_dk"]))
-    for k, x in enumerate(xs):
-        w = rnd.uniform(34, 40)
-        h = rnd.uniform(44, 60)
-        b, bd = cols[k % 3]
-        win = kit.stepped_gable_house(pt, x, 440 + (k % 2) * 4, sz + 6, w, h, steps=3 + (k % 2), brick=b, brick_dk=bd, trim=HT["plaster"],
-                                      dark=HT["dark"], hoist=k % 3 != 2, outline=0.4)
+    x, k = -244.0, 0
+    while x < 520:
+        if -64 < x < -18 or 238 < x < 282 or 92 < x < 140:
+            x += 12
+            continue
+        w = rnd.uniform(28, 46)
+        h = (38, 64, 46, 74, 52, 42, 58)[k % 7] + rnd.uniform(-4, 4)
+        b, bd = cols[(k * 2 + k // 3) % 3]
+        win = kit.stepped_gable_house(pt, x + w / 2, 440 + (k % 3) * 3, sz + 6, w, h, steps=(3, 4, 2, 5)[k % 4], brick=b, brick_dk=bd,
+                                      trim=HT["plaster"], dark=HT["dark"], hoist=k % 3 != 2, outline=0.4)
         if k % 4 == 1 and win:
             wins.append(win)
+        x += w + rnd.uniform(0, 5)
+        k += 1
+    # the market belfry: a square stone tower over the houses with a pyramidal slate roof and a lantern
+    bx_ = 116
+    box(pt.g(HT["stone"], outline=0.4), (bx_, 452, sz + 6 + 52), (13, 12, 52), p=6, cuts=2)
+    box(pt.g(HT["stone_dk"], outline=0.3), (bx_, 452, sz + 6 + 104), (15, 14, 2), p=5, cuts=1)
+    pt.g(HT["slate"], outline=0.4).lathe([(0.01, 0), (19, 0), (0.6, 34), (0.01, 35)], (bx_, 452, sz + 112), (bx_, 452, sz + 147), segs=4, rot=(0, 0, 45))
+    box(pt.g(HT["dark"], outline=0.0, highlight=False), (bx_, 439.6, sz + 90), (4.4, 0.5, 8), p=4, cuts=1)
+    pt.g(HT["plaster"], outline=0.3).sphere((bx_, 439.4, sz + 70), 4.0, cuts=2)
+    st.light((bx_, 438, sz + 90), 4)
     for k in range(30):
         x = rnd.uniform(-240, 520)
         y = rnd.uniform(470, 540)
@@ -839,17 +904,43 @@ def ht_mid(st, P):
     # 1. timber-framed houses along the quay (x -260..560), some with lit windows and smoking chimneys
     wins = []
     plasters = (HT["plaster"], 0xE2D4B4, HT["plaster"], 0xD8D6C6, 0xE0D0C6, HT["plaster"], 0xE2D4B4, 0xD8D6C6)
-    for k, (x, w, h1, h2, rh, roof) in enumerate(((-230, 64, 30, 26, 28, HT["roof"]), (-158, 56, 36, 30, 32, HT["slate"]), (-84, 66, 28, 24, 24, HT["roof"]),
-                                                  (-6, 60, 38, 30, 34, HT["slate"]), (76, 68, 30, 26, 26, HT["roof"]), (156, 58, 34, 28, 30, HT["slate"]),
-                                                  (420, 62, 32, 28, 30, HT["roof"]), (500, 56, 28, 24, 26, HT["slate"]))):
+    # (job 5: four builds at different heights with a stepped street between them, where eight houses of two builds stood
+    # in one row: timber houses broad and tall-and-narrow, a stone warehouse with a loading door, a low tavern)
+    for k, (x, w, h1, h2, rh, roof) in enumerate(((-232, 62, 30, 26, 28, HT["roof"]), (-166, 40, 44, 38, 30, HT["slate"]),
+                                                  (8, 68, 30, 26, 26, HT["roof"]), (420, 62, 32, 28, 30, HT["roof"]))):
         win, chim = kit.timber_house(pt, x, 110, 44, w, 30, h1, h2, rh, plaster=plasters[k], timber=HT["timber"], roof=roof, base=HT["stone_dk"],
                                      dark=HT["dark"], jetty=1.6, chimney=HT["brick"] if k % 3 == 0 else None, seed=70 + k, along_x=k % 2 == 0)
         if k % 2 == 0:
             wins.append(win)
         if chim:
             st.amb("emit", "bd.puff", chim, rate=0.5, speed=9, scale=0.9, tint=0xE4E2DC, alpha=0.38, life=2800, drift=6)
+    # the stepped street (x -112..-76) climbing between the houses toward the town
+    kit.stairs(pt.g(HT["stone_dk"], outline=0.3), -94, 70, 44, 80, 30, 60)
+    box(pt.g(HT["stone"], outline=0.4), (-122, 100, 60), (6, 30, 16), p=5, cuts=1)
+    box(pt.g(HT["stone"], outline=0.4), (-66, 100, 58), (6, 30, 14), p=5, cuts=1)
+    # the stone warehouse (x 104): a tall crow-stepped store in dressed stone with a loading door stack and a hoist beam
+    # (the waterfront's brick ones stand far behind, half its size)
+    win = kit.stepped_gable_house(pt, 104, 112, 44, 66, 84, steps=4, brick=HT["stone"], brick_dk=HT["stone_dk"], trim=HT["plaster"],
+                                  dark=HT["dark"], hoist=True)
+    if win:
+        wins.append(win)
+    # the tavern (x 190): low, wide and thatched, with a hanging sign
+    win, _ = kit.timber_house(pt, 192, 104, 44, 78, 30, 24, 18, 24, plaster=0xE2D4B4, timber=HT["timber"], roof=0xA8946E, base=HT["stone_dk"],
+                              dark=HT["dark"], jetty=1.2, thatch=True, chimney=None, seed=79)
+    pt.g(HT["wood_dk"], outline=0.3).capsule((230, 86, 70), (244, 86, 70), 0.8)
+    pt.g(HT["wine"], outline=0.3).slab([(238, 68), (246, 68), (246, 60), (238, 60)], 86, 0.8)
+    st.light(win, 4)
     # 2. the harbour crane (x 640) with its treadwheel; barrels, crates, sacks and nets on the quay
-    _crane(pt, st, 610, 80, 44, HT["wood"], HT["wood_dk"], HT["dark"])
+    # (job 5: the crane at about a third over its size, with the cog's mast the right half's near piece over the quay)
+    kit.scaled(pt, 1.35, (610, 80, 44), lambda tp: _crane(tp, st, 610, 80, 44, HT["wood"], HT["wood_dk"], HT["dark"]))
+    # a moored cog's mast behind the quay beside it: the mast, its yard with the furled sail, the shrouds
+    gmast = pt.g(HT["wood_dk"], outline=0.4)
+    gmast.capsule((720, 150, 30), (722, 150, 232), 2.6, 1.6)
+    gmast.capsule((690, 148, 196), (754, 148, 192), 1.4)
+    pt.g(HT["sail"], outline=0.4).capsule((694, 146, 192), (750, 146, 189), 3.4, 2.6)
+    for (xa, za) in ((680, 40), (764, 40), (700, 40)):
+        pt.g(HT["dark"], outline=0.0).capsule((xa, 152, za), (721, 150, 220), 0.4)
+    box(pt.g(HT["wood"], outline=0.4), (721, 150, 238), (3, 3, 4), p=4, cuts=1)
     gbr, gcr = pt.g(HT["wood"], finish="matte", outline=0.4), pt.g(HT["wood_dk"], outline=0.4)
     for (x, y, z) in ((268, 60, 44), (282, 62, 44), (275, 60, 58), (690, 58, 44), (704, 60, 44)):
         cyl(gbr, (x, y, z), (x, y, z + 13), 6.0, bevel=0.8, segs=14)
@@ -915,12 +1006,12 @@ SCENES = {
     "classic": Scene("medieval", "classic", CH_PAL, ch_far, ch_mid, back=ch_back, sky=CH_SKY, props=ch_props,
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                      # the castle is the age's landmark: a little less haze on the far hills than the default
-                     look={"far": (0.18, 0.09, 0.22)}),
+                     look={"far": (0.12, 0.05, 0.12)}),
     "misty_moor": Scene("medieval", "misty_moor", MM_PAL, mm_far, mm_mid, back=mm_back, sky=MM_SKY, props=mm_props,
                         hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                        # a grey day with clear air between the fog banks: a little less haze on the far moor
-                        look={"far": (0.18, 0.08, 0.2)}),
+                        # a grey day with clear air between the fog banks: a little less haze on the far moor (job 5: less still)
+                        look={"far": (0.12, 0.05, 0.12)}),
     "harbour_town": Scene("medieval", "harbour_town", HT_PAL, ht_far, ht_mid, back=ht_back, sky=HT_SKY, props=ht_props,
                           hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                          look={"far": (0.18, 0.08, 0.2)}),
+                          look={"far": (0.12, 0.05, 0.12)}),
 }

@@ -1088,3 +1088,66 @@ Board: `boards/j5/stone_board.jpg`. The light shafts were the sky's runtime rays
 | Glacier Valley | 3.50 | 3.6 3.4 3.3 3.4 3.7 3.6 (3.50) | the camp still stands on one band; the snow bank is pale |
 | Sabre Savanna | 3.45 | 3.6 3.2 3.3 3.4 3.8 3.6 (3.48) | the dust haze on the far strip; the near acacia shows at the phone view's edge |
 
+
+### Medieval
+
+Board: `boards/j5/medieval_board.jpg`.
+
+- **Castle Hills** (classic):
+  - the castle is built at 1.25 (`kit.scaled` about its base, with its footing, the keep's cones and the pennants'
+    anchors) on a higher hill (102 → 122): the scene's landmark, where it read as a small block on the horizon line;
+  - a near oak with a forked trunk and a broad crown at the bank's front on the left;
+  - trees of different builds at uneven spacing (two oaks, a pair of poplars, a willow at the mill pond, the orchard),
+    where seven broadleaves of one build stood along the bank;
+  - the church's tower and spire are taller, the right half's landmark;
+  - the far haze drops from 0.18/0.09/0.22 to 0.12/0.05/0.12.
+- **Misty Moor:**
+  - the abbey ruin is built at 1.2 about its rise, the left half's landmark. The bell's pivot sits at the belfry now
+    (x 548; it hung 28 lu left of it);
+  - a near wind-bent hawthorn, its crown streaming downwind, and a leaning standing stone on the left. The moor's one
+    small hawthorn by the wall became gorse in flower;
+  - the moor dips into a valley at x 860-1100, beyond the lone tower's rise;
+  - the far haze drops from 0.18/0.08/0.20 to 0.12/0.05/0.12, and the fog banks stay (the scene's own weather).
+- **Harbour Town:**
+  - the waterfront's merchants' houses come in uneven widths and heights (seven heights, four gable steps), with two
+    streets climbing between them and the market belfry over them, where eighteen gables of one height stood in an
+    even row;
+  - on the quay, four builds at different heights with a stepped street between them: broad and tall-narrow timber
+    houses, a stone crow-stepped warehouse with a hoist, and a low thatched tavern with a sign. Eight houses of two
+    builds stood there;
+  - the treadwheel crane at 1.35 and a moored cog's mast with its furled sail and shrouds beside it, the right half's
+    near pieces; the lighthouse stays the landmark;
+  - the far haze is lower.
+- **Motion:** the pennants, the mill wheel, the cart, the swans, the crows, the bell, the fog banks, the gulls, the
+  windmill and the cogs all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Castle Hills | 99,291 B | 104,765 B | at most 0.03% |
+  | Misty Moor | 69,383 B | 77,491 B | at most 0.10% |
+  | Harbour Town | 84,339 B | 89,659 B | at most 0.01% |
+
+**At game scale** (`cap_j5/j5_medieval_*`):
+
+- The castle dominates the classic's left, and the near oak frames it.
+- Harbour Town reads as a town that climbs, with the crane and the mast as the near pieces.
+- The seam haze is gone in these captures (b311dc0).
+
+**AI tells:**
+
+1. Specific: yes.
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes, with no row of one build left in these views.
+6. Glow as signal: yes (windows, the lighthouse, the tavern's lamp; no rays).
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Castle Hills | 3.13 (under Winterfall) | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the downs stay soft lumps |
+| Misty Moor | 3.42 | 3.5 3.3 3.3 3.4 3.7 3.6 (3.47) | the moor's band of rises is still long |
+| Harbour Town | 3.42 | 3.6 3.4 3.4 3.4 3.7 3.6 (3.52) | the crane reads as a dark tower |
+
