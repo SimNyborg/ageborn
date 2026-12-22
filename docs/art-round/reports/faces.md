@@ -657,3 +657,9 @@ Soldier, Fireworks Grenadier, Parade Cuirassier, Pufferfish Balloon). The second
 - Evidence: `S/faces/boards/deck_gunpowder_after.png`; battles (`faces-gunpowder.json`, seeds 71-73) and the Army
   screen before and after in `frames_ec/faces_gun_*` and `cards_ec/cards_gunpowder_*`, paired in `evidence/`.
 
+### 5.4 Industrial
+
+In progress: the deck board went to the orchestrator before the render (`S/faces/boards/deck_industrial_plan.png`,
+`deck_industrial_before.png`; Industrial passed the lid-by-complexion check as planned); the batch (17 cards and the
+Chimney Sweep skin, launched detached) started 2026-12-22 19:15.
+
