@@ -8,7 +8,10 @@
     "trayName": {
       "greatsword_knight": "Greatsword",
       "warhammer_sergeant": "Sergeant",
-      "land_dreadnought": "Dreadnought"
+      "land_dreadnought": "Dreadnought",
+      "mammoth_matriarch": "Matriarch",
+      "clockwork_tinker": "Tinker",
+      "behemoth_tank": "Behemoth"
     },
     "clockLabel": "Match clock",
     "phase": {

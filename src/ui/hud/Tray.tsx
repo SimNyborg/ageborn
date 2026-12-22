@@ -310,7 +310,8 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
       ctx.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`;
       return ctx.measureText(text).width;
     };
-    const avail = box.clientWidth - 5;
+    // the name's own box: the card's inner width less its 2 px side padding (`.hud-card-name`)
+    const avail = box.clientWidth - 4;
     const off = trayNamesOff(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
     const next: NameFit = off || !def ? { px: base, lines: [], hidden: true } : fitTrayName(trayNames(t, def), measure, avail, base);
     setFit((f) => (f && f.px === next.px && f.hidden === next.hidden && f.lines.join('|') === next.lines.join('|') ? f : next));
