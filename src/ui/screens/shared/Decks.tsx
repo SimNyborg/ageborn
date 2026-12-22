@@ -30,6 +30,43 @@ export const DECK_HINT_FLAG = 'ui-seen.decks';
 /** How long the hint stays up unless tapped (as the No clock caption; the currency captions take 4 s). */
 export const DECK_HINT_MS = 5000;
 
+/**
+ * The one-time hint's life: once `due` (the hint has not been seen and nothing else is on screen) it shows for
+ * {@link DECK_HINT_MS} and then counts as seen; a deck tap sets the flag at once (`useDecks`), which ends it. If it has
+ * to step aside first (`due` false), it comes back the next time.
+ */
+export function useDeckHint(due: boolean): boolean {
+  const { services } = useUi();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!due) {
+      setShow(false);
+      return;
+    }
+    setShow(true);
+    const id = setTimeout(() => {
+      setShow(false);
+      services.setUiFlags({ [DECK_HINT_FLAG]: true });
+    }, DECK_HINT_MS);
+    return () => clearTimeout(id);
+  }, [due]);
+  return show;
+}
+
+/**
+ * The hint itself: a note that never takes a tap. It is drawn in place of a line it would otherwise cover (item 55,
+ * T-U6): on Home's plate over the length line, which fades while it shows; in Army over the In battle band's labels,
+ * which fade too. `caret` sets where its pointer sits along its top or bottom edge.
+ */
+export function DeckHint(p: { variant: 'plate' | 'band'; caret?: number }) {
+  const { t } = useUi();
+  return (
+    <span class={`deck-hint deck-hint--${p.variant}`} role="note" data-testid="deck-hint" style={p.caret !== undefined ? { '--caret': `${p.caret}px` } : undefined}>
+      {t('ui.decks.hint')}
+    </span>
+  );
+}
+
 /** The deck switch's state and its one action: play deck `i`. */
 export function useDecks() {
   const { save, content, services, sound } = useUi();
@@ -61,25 +98,12 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
   const { decks, active, choose: play } = useDecks();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const prefix = p.variant === 'army' ? 'deck' : 'home-deck';
-  // `p.hint`: the hint is due and nothing else is on screen. It shows for DECK_HINT_MS and then counts
-  // as seen; if it has to step aside first (`p.hint` false), it comes back the next time.
-  const [hint, setHint] = useState(false);
-  useEffect(() => {
-    if (!p.hint) {
-      setHint(false);
-      return;
-    }
-    setHint(true);
-    const id = setTimeout(() => {
-      setHint(false);
-      services.setUiFlags({ [DECK_HINT_FLAG]: true });
-    }, DECK_HINT_MS);
-    return () => clearTimeout(id);
-  }, [p.hint]);
+  // `p.hint`: the hint is due and nothing else is on screen (Home's plate draws it here; Army draws it over its
+  // In battle band, `DeckHint`).
+  const hint = useDeckHint(!!p.hint);
   /** A tap on a deck: the hint has done its job. */
   function hintDone() {
     if (!hint) return;
-    setHint(false);
     services.setUiFlags({ [DECK_HINT_FLAG]: true });
   }
   function choose(i: number) {
@@ -136,11 +160,7 @@ export function DeckSwitch(p: { variant: 'army' | 'plate'; onEdit?: (i: number) 
         })}
       </div>
       {/* A note like the other first-seen captions: it never takes a tap (taps pass through it). */}
-      {hint ? (
-        <span class={`deck-hint deck-hint--${p.variant}`} role="note" data-testid="deck-hint">
-          {t('ui.decks.hint')}
-        </span>
-      ) : null}
+      {hint ? <DeckHint variant={p.variant === 'army' ? 'band' : 'plate'} /> : null}
     </div>
   );
 }

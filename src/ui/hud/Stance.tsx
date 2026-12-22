@@ -7,7 +7,7 @@
  * denial). The chosen icon pops (MR-71). In Hold the flag on the lane can be dragged (`HoldFlag.tsx`).
  */
 import type { StanceMode } from '@/contracts';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { MOTION_DUR } from '@/core/motion';
 import { animate, ease, reducedMotion } from '../components/motion';
 import { haptic } from '../components/haptics';
@@ -121,12 +121,16 @@ export function StanceControl(p: { c: HudCtx }) {
   );
 }
 
-/** A stance label, condensed to its button's width when the tray is tight (44 px buttons, A18.9). */
+/**
+ * A stance label fitted to its button's width when the tray is tight (44 px buttons, A18.9): it shrinks evenly to the
+ * 11 px floor and, below it, gives way to the stance's glyph alone (item 55, T-U8: never squeezed sideways).
+ */
 function StanceLabel(p: { text: string; compact: boolean }) {
   const el = useRef<HTMLSpanElement>(null);
-  useFitLabel(el, () => (el.current?.closest('button')?.clientWidth ?? 0) - 4, [p.text, p.compact]);
+  const [off, setOff] = useState(false);
+  useFitLabel(el, () => (el.current?.closest('button')?.clientWidth ?? 0) - 4, [p.text, p.compact], (fits) => setOff(!fits));
   return (
-    <span class="hud-stance-label" data-tag>
+    <span class={cls('hud-stance-label', off && 'is-off')} data-tag>
       <span ref={el} class="hud-fit">
         {p.text}
       </span>

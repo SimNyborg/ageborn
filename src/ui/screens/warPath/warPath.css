@@ -502,8 +502,7 @@
 }
 .wp-regionName__text {
   font: 700 var(--ui-fs-body) / var(--ui-lh-body) var(--ui-font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .wp-regionName__stars {
   display: inline-flex;
@@ -1061,8 +1060,7 @@
 .wp-regionDrop__over {
   color: var(--ui-primary-light);
   font: 800 var(--ui-fs-tag) / var(--ui-lh-tag) var(--ui-font-text);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .wp-regionDrop__name {
   font: 700 var(--ui-fs-headline) / var(--ui-lh-headline) var(--ui-font-era-ancient, var(--ui-font-display));
@@ -1533,8 +1531,7 @@
   margin: 0;
   color: var(--ui-text);
   font: 700 var(--ui-fs-title-s) / var(--ui-lh-title-s) var(--ui-font-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   white-space: nowrap;
 }

@@ -86,6 +86,15 @@ export interface TierParams {
    */
   readsHeldLine: boolean;
   /**
+   * Answers a held long-range ball (SIG-AI job 2, 2026-12-21; GATES' live finding: a Long range and Ranged ball
+   * held at the flag beat tier VII 78% in Short War). From tier V, against an enemy army with Long range troops: a
+   * held ball is fought early (its D is its plain value; a wave goes at 0.6 of it), a set one is matched by training
+   * with no War Council item bought, no bait goes into it, and healers and splash train against it (`balls.ts`).
+   * SIG-AI job 3 (2026-12-22) adds the held shield ball, read after a 20 s hold and remembered 2 minutes: waves at
+   * parity with a held line, Infantry in the train scores, and one base turret, not two.
+   */
+  answersBall: boolean;
+  /**
    * War Council use (A18.5.8): the first research start, the least time between two starts, and how
    * the pick is made (0-I at random, II-IV by `aiHint`, V and up by counter scoring on the visible army).
    */
@@ -248,6 +257,7 @@ export function tierParams(tier: number): TierParams {
     waveCommit: t >= CRAFT_FROM * 100,
     baseTurrets: t >= 800 ? 2 : t >= CRAFT_FROM * 100 ? 1 : 0,
     readsHeldLine: t >= CRAFT_FROM * 100,
+    answersBall: t >= HOLD_FROM * 100,
     // A18.5.8 tier columns: first research after 1:30 (0-I), 1:00 (II-IV), 0:45 (V-VI), 0:30 (VII-X)
     researchFromTicks: msToTicks(t < 200 ? 90000 : t < 500 ? 60000 : t < 700 ? 45000 : 30000),
     researchGapTicks: msToTicks(t < 200 ? 90000 : t < 500 ? 65000 : t < 700 ? 50000 : 45000),

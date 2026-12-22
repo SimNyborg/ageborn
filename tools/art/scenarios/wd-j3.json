@@ -1,0 +1,1094 @@
+{
+ "j3_fu_base_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=future&right=future&seed=301",
+  "vp": "phone",
+  "range": [
+   20,
+   100
+  ],
+  "every": 40,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    3,
+    "gravity_well"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sentry_pylon",
+    0,
+    0
+   ],
+   [
+    0,
+    "clone_bay",
+    0,
+    1
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ],
+   [
+    0,
+    "grav_mire",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "j3_co_base_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=302",
+  "vp": "phone",
+  "range": [
+   20,
+   100
+  ],
+  "every": 40,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "starfall_battery"
+   ],
+   [
+    0,
+    3,
+    "tachyon_lance"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "ion_spire",
+    0,
+    0
+   ],
+   [
+    0,
+    "warp_barracks",
+    0,
+    1
+   ],
+   [
+    0,
+    "void_mine",
+    0,
+    2
+   ],
+   [
+    0,
+    "stardust_snare",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "j3_fu_traps_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=future&right=future&seed=311",
+  "vp": "phone",
+  "range": [
+   20,
+   260
+  ],
+  "every": 40,
+  "camera": {
+   "kind": "range",
+   "x0": 60,
+   "x1": 983
+  },
+  "forts": [
+   [
+    0,
+    "clone_bay",
+    0,
+    0
+   ],
+   [
+    0,
+    "grav_mire",
+    0,
+    2
+   ],
+   [
+    0,
+    "sentry_pylon",
+    0,
+    3
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    4
+   ],
+   [
+    1,
+    "mech_bay",
+    0,
+    4
+   ],
+   [
+    1,
+    "skyguard_pylon",
+    0,
+    3
+   ],
+   [
+    1,
+    "hardlight_barrier",
+    0,
+    0
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "crab_mech",
+    1060,
+    61,
+    10
+   ],
+   [
+    1,
+    "crab_mech",
+    1030,
+    61,
+    10
+   ],
+   [
+    1,
+    "chrono_titan",
+    1000,
+    75,
+    10
+   ]
+  ]
+ },
+ "j3_co_traps_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=312",
+  "vp": "phone",
+  "range": [
+   20,
+   260
+  ],
+  "every": 40,
+  "camera": {
+   "kind": "range",
+   "x0": 60,
+   "x1": 983
+  },
+  "forts": [
+   [
+    0,
+    "warp_barracks",
+    0,
+    0
+   ],
+   [
+    0,
+    "void_mine",
+    0,
+    1
+   ],
+   [
+    0,
+    "ion_spire",
+    0,
+    2
+   ],
+   [
+    0,
+    "stardust_snare",
+    0,
+    3
+   ],
+   [
+    0,
+    "void_rampart",
+    0,
+    4
+   ],
+   [
+    1,
+    "star_bulwark",
+    0,
+    4
+   ],
+   [
+    1,
+    "stardust_snare",
+    0,
+    3
+   ],
+   [
+    1,
+    "void_rampart",
+    0,
+    0
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "hover_tank",
+    1060,
+    61,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1030,
+    61,
+    10
+   ],
+   [
+    1,
+    "star_leviathan",
+    1000,
+    75,
+    10
+   ]
+  ]
+ },
+ "j3_fu_collapse_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=future&right=future&seed=321",
+  "vp": "phone",
+  "range": [
+   36,
+   108
+  ],
+  "every": 8,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    3,
+    "gravity_well"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "baseBp": [
+   [
+    0,
+    1000,
+    5
+   ],
+   [
+    0,
+    0,
+    40
+   ]
+  ],
+  "spawns": []
+ },
+ "j3_co_collapse_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=322",
+  "vp": "phone",
+  "range": [
+   36,
+   108
+  ],
+  "every": 8,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 923,
+   "inset": 0.3
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "starfall_battery"
+   ],
+   [
+    0,
+    3,
+    "tachyon_lance"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "baseBp": [
+   [
+    0,
+    1000,
+    5
+   ],
+   [
+    0,
+    0,
+    40
+   ]
+  ],
+  "spawns": []
+ },
+ "j3_sc_cosmic_classic_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=331&scenes=game",
+  "vp": "phone",
+  "range": [
+   60,
+   105
+  ],
+  "every": 45,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "j3_sc_cosmic_ringed_giant_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=332&scene=ringed_giant&foeScene=ringed_giant",
+  "vp": "phone",
+  "range": [
+   60,
+   105
+  ],
+  "every": 45,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "j3_sc_cosmic_nebula_shipyard_phone": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=333&scene=nebula_shipyard&foeScene=nebula_shipyard",
+  "vp": "phone",
+  "range": [
+   60,
+   105
+  ],
+  "every": 45,
+  "camera": {
+   "kind": "range",
+   "x0": 400,
+   "x1": 1323
+  },
+  "spawns": []
+ },
+ "j3_fu_base_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=future&right=future&seed=301",
+  "vp": "desktop",
+  "range": [
+   20,
+   100
+  ],
+  "every": 80,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    3,
+    "gravity_well"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "sentry_pylon",
+    0,
+    0
+   ],
+   [
+    0,
+    "clone_bay",
+    0,
+    1
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ],
+   [
+    0,
+    "grav_mire",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "photon_knight",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "pulse_trooper",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "walker_mech",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "j3_co_base_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=302",
+  "vp": "desktop",
+  "range": [
+   20,
+   100
+  ],
+  "every": 80,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "starfall_battery"
+   ],
+   [
+    0,
+    3,
+    "tachyon_lance"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "ion_spire",
+    0,
+    0
+   ],
+   [
+    0,
+    "warp_barracks",
+    0,
+    1
+   ],
+   [
+    0,
+    "void_mine",
+    0,
+    2
+   ],
+   [
+    0,
+    "stardust_snare",
+    0,
+    3
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "star_legionnaire",
+    1580,
+    30,
+    10
+   ],
+   [
+    1,
+    "ion_ranger",
+    1530,
+    30,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1480,
+    45,
+    10
+   ]
+  ]
+ },
+ "j3_fu_traps_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=future&right=future&seed=311",
+  "vp": "desktop",
+  "range": [
+   20,
+   260
+  ],
+  "every": 80,
+  "camera": {
+   "kind": "range",
+   "x0": 0,
+   "x1": 1400
+  },
+  "forts": [
+   [
+    0,
+    "clone_bay",
+    0,
+    0
+   ],
+   [
+    0,
+    "grav_mire",
+    0,
+    2
+   ],
+   [
+    0,
+    "sentry_pylon",
+    0,
+    3
+   ],
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    4
+   ],
+   [
+    1,
+    "mech_bay",
+    0,
+    4
+   ],
+   [
+    1,
+    "skyguard_pylon",
+    0,
+    3
+   ],
+   [
+    1,
+    "hardlight_barrier",
+    0,
+    0
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "crab_mech",
+    1060,
+    61,
+    10
+   ],
+   [
+    1,
+    "crab_mech",
+    1030,
+    61,
+    10
+   ],
+   [
+    1,
+    "chrono_titan",
+    1000,
+    75,
+    10
+   ]
+  ]
+ },
+ "j3_co_traps_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=312",
+  "vp": "desktop",
+  "range": [
+   20,
+   260
+  ],
+  "every": 80,
+  "camera": {
+   "kind": "range",
+   "x0": 0,
+   "x1": 1400
+  },
+  "forts": [
+   [
+    0,
+    "warp_barracks",
+    0,
+    0
+   ],
+   [
+    0,
+    "void_mine",
+    0,
+    1
+   ],
+   [
+    0,
+    "ion_spire",
+    0,
+    2
+   ],
+   [
+    0,
+    "stardust_snare",
+    0,
+    3
+   ],
+   [
+    0,
+    "void_rampart",
+    0,
+    4
+   ],
+   [
+    1,
+    "star_bulwark",
+    0,
+    4
+   ],
+   [
+    1,
+    "stardust_snare",
+    0,
+    3
+   ],
+   [
+    1,
+    "void_rampart",
+    0,
+    0
+   ]
+  ],
+  "spawns": [
+   [
+    1,
+    "hover_tank",
+    1060,
+    61,
+    10
+   ],
+   [
+    1,
+    "hover_tank",
+    1030,
+    61,
+    10
+   ],
+   [
+    1,
+    "star_leviathan",
+    1000,
+    75,
+    10
+   ]
+  ]
+ },
+ "j3_fu_collapse_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=future&right=future&seed=321",
+  "vp": "desktop",
+  "range": [
+   36,
+   96
+  ],
+  "every": 20,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "pulse_laser"
+   ],
+   [
+    0,
+    1,
+    "arc_coil"
+   ],
+   [
+    0,
+    2,
+    "plasma_mortar"
+   ],
+   [
+    0,
+    3,
+    "gravity_well"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "hardlight_barrier",
+    0,
+    2
+   ]
+  ],
+  "baseBp": [
+   [
+    0,
+    1000,
+    5
+   ],
+   [
+    0,
+    0,
+    40
+   ]
+  ],
+  "spawns": []
+ },
+ "j3_co_collapse_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=322",
+  "vp": "desktop",
+  "range": [
+   36,
+   96
+  ],
+  "every": 20,
+  "camera": {
+   "kind": "base",
+   "side": 0,
+   "w": 1400,
+   "inset": 0.25
+  },
+  "turrets": [
+   [
+    0,
+    0,
+    "ion_turret"
+   ],
+   [
+    0,
+    1,
+    "starburst_gun"
+   ],
+   [
+    0,
+    2,
+    "starfall_battery"
+   ],
+   [
+    0,
+    3,
+    "tachyon_lance"
+   ]
+  ],
+  "forts": [
+   [
+    0,
+    "void_rampart",
+    0,
+    2
+   ]
+  ],
+  "baseBp": [
+   [
+    0,
+    1000,
+    5
+   ],
+   [
+    0,
+    0,
+    40
+   ]
+  ],
+  "spawns": []
+ },
+ "j3_sc_cosmic_classic_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=331&scenes=game",
+  "vp": "desktop",
+  "range": [
+   60,
+   60
+  ],
+  "every": 45,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "j3_sc_cosmic_ringed_giant_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=332&scene=ringed_giant&foeScene=ringed_giant",
+  "vp": "desktop",
+  "range": [
+   60,
+   60
+  ],
+  "every": 45,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ },
+ "j3_sc_cosmic_nebula_shipyard_desktop": {
+  "bars": false,
+  "tags": [
+   "before",
+   "after"
+  ],
+  "query": "left=cosmic&right=cosmic&seed=333&scene=nebula_shipyard&foeScene=nebula_shipyard",
+  "vp": "desktop",
+  "range": [
+   60,
+   60
+  ],
+  "every": 45,
+  "camera": {
+   "kind": "range",
+   "x0": 300,
+   "x1": 1700
+  },
+  "spawns": []
+ }
+}

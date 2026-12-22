@@ -626,19 +626,21 @@ RECRUITING_DEPOT = make("recruiting_depot", "Recruiting Depot", AGE, "camp", _re
 
 
 # ============================================================================== Tripwire Charge (trap)
-def _ammo_box(f, lo, hi, z=0.0, team_band=False, burst_z=2.6):
+def _ammo_box(f, lo, hi, z=0.0, team_band=False, burst_z=2.6, s=1.0):
     # (job 2) the trap's bold sign: a dark ammunition tin with a cream stencilled burst on its front (an explosive
     # charge at a glance: dark on the pale bags and earth, the burst 5.4 lu across; the Minefield's pale discs and the
-    # Wire Snare's pale coil read apart), pale straps at its ends
-    f.add(Geo().blob((-2.0, 4.0, z + 3.0), (5.0, 3.6, 3.0), p=5.0), BOX_DK, "trap", lo, hi, outline=0.4)
+    # Wire Snare's pale coil read apart), pale straps at its ends; `s` (job 4) scales it about its foot
+    cx, cy = -2.0, 4.0
+    f.add(Geo().blob((cx, cy, z + 3.0 * s), (5.0 * s, 3.6 * s, 3.0 * s), p=5.0), BOX_DK, "trap", lo, hi, outline=0.4)
     g = Geo()
-    for xx in ((1.6,) if team_band else (-5.6, 1.6)):
-        g.blob((xx, 4.0, z + 3.0), (0.6, 3.8, 3.1), p=4.0)
+    for xx in ((3.6,) if team_band else (-3.6, 3.6)):
+        g.blob((cx + xx * s, cy, z + 3.0 * s), (0.6 * s, 3.8 * s, 3.1 * s), p=4.0)
     f.add(g, BOX_STRAP, "trap", lo, hi, outline=0.25)
     if team_band:           # (job 2: the tin's left end painted in team, so the burst has the front to itself)
-        f.add(Geo().blob((-5.9, 4.0, z + 3.0), (1.3, 3.8, 3.1), p=4.0), None, "trap", lo, hi, team=True, outline=0.3)
-    f.add(KC.burst_geo((-1.4 if team_band else -2.0, 0.25, z + burst_z), 2.7, 1.25, 0.4, points=8), CREAM, "trap", lo,
-          hi, outline=0)
+        f.add(Geo().blob((cx - 3.9 * s, cy, z + 3.0 * s), (1.3 * s, 3.8 * s, 3.1 * s), p=4.0), None, "trap", lo, hi,
+              team=True, outline=0.3)
+    f.add(KC.burst_geo((cx + (0.6 if team_band else 0.0) * s, cy - 3.75 * s, z + burst_z * s), 2.7 * s, 1.25 * s, 0.4,
+                       points=8), CREAM, "trap", lo, hi, outline=0)
 
 
 # World wave C (the detail standard; opted in below): the box, wire, pickets and sandbags in their kinds (the bags
@@ -664,14 +666,18 @@ def _tripwire_charge(f):
     f.add(g, WIRE, "trap", 0, 0, outline=0.15)
     # armed: dug in with a team band, the wire stretched across the lane between two pickets ((job 2) sunk a little
     # less, so its burst shows over the dug earth)
-    f.add(Geo().blob((-2.0, 4.0, 0.8), (7.4, 5.4, 1.2), p=2.4), EARTH_DK, "trap", 1, 1, outline=0)
-    _ammo_box(f, 1, 1, z=-0.6, team_band=True, burst_z=3.0)
-    g = Geo()
+    # (job 4, the 1x read: the tin a third larger and no longer sunk, its burst 7 lu across, and the pickets 11 lu with
+    # the wire stretched between their heads: a dark charge with a pale burst between two dark posts at 1x)
+    f.add(Geo().blob((-2.0, 4.0, 0.8), (9.0, 6.4, 1.2), p=2.4), EARTH_DK, "trap", 1, 1, outline=0)
+    _ammo_box(f, 1, 1, z=0.0, team_band=True, burst_z=3.0, s=1.3)
+    g, g0 = Geo(), Geo()
     for y in (-12.0, 12.0):
-        g.capsule((14.0, y, 0), (14.0, y, 7.0), 0.55)
-    f.add(g, IRON_DK, "trap", 0, 2, finish="metal", outline=0.3)
-    g = Geo().capsule((14.0, -12.0, 5.6), (14.0, 0.0, 5.0), 0.25).capsule((14.0, 0.0, 5.0), (14.0, 12.0, 5.6), 0.25)
-    g.capsule((14.0, 0.0, 5.0), (6.0, 2.0, 2.6), 0.22).capsule((6.0, 2.0, 2.6), (-0.5, 4.0, 3.4), 0.22)
+        g.capsule((14.0, y, 0), (14.0, y, 11.0), 0.85)
+        g0.capsule((14.0, y, 0), (14.0, y, 7.0), 0.55)                 # (unarmed: the shipped pickets)
+    f.add(g, IRON_DK, "trap", 1, 2, finish="metal", outline=0.3)
+    f.add(g0, IRON_DK, "trap", 0, 0, finish="metal", outline=0.3)
+    g = Geo().capsule((14.0, -12.0, 9.6), (14.0, 0.0, 8.8), 0.3).capsule((14.0, 0.0, 8.8), (14.0, 12.0, 9.6), 0.3)
+    g.capsule((14.0, 0.0, 8.8), (8.0, 2.0, 5.0), 0.26).capsule((8.0, 2.0, 5.0), (4.0, 4.0, 4.6), 0.26)
     f.add(g, WIRE, "trap", 1, 1, outline=0.15)
     g, ties = Geo(), Geo()
     for k in range(3):
@@ -700,9 +706,9 @@ def _tripwire_charge(f):
     f.add(g, EARTH_DK, "trap", 3, 3)
     # a team marker pennant on a stake (every frame)
     f.add(Geo().capsule((-22.0, 10.0, 0), (-22.6, 10.0, 16.0), 0.9), TIMBER_DK, "trap", 0, 3)
-    g = Geo().slab([(-22.6, 15.6), (-30.0, 14.0), (-28.0, 11.0), (-22.6, 11.6)], 10.0, 1.0)
-    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)
-    g = Geo().slab([(-29.8, 14.0), (-28.0, 11.0), (-26.9, 11.25), (-28.5, 13.7)], 9.4, 0.3)
+    g = Geo().slab([(-22.6, 15.6), (-30.0, 14.0), (-28.0, 9.6), (-22.6, 10.2)], 10.0, 1.0)   # (job 4: 1.4 lu deeper,
+    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)                               # for the taller pickets)
+    g = Geo().slab([(-29.8, 14.0), (-28.0, 9.6), (-26.9, 9.85), (-28.5, 13.7)], 9.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                      # its fly edge in team-dark
     hz = Geo().blob((-22.0, 9.0, 8.4), (2.4, 0.45, 1.5), p=4.0, rot=(0, -4, 0))       # the hazard board on the stake
     f.add(hz, STRIPE_LT, "trap", 0, 3, outline=0.3)                    # (between the team sack and the pennant)

@@ -48,7 +48,6 @@ MINT_CORE = "#D6FFF1"
 HOLO = "#9FF5D8"
 MAGENTA = "#F03AA8"
 HEX = "#E9EDF2"
-VOIDL = "#C9B8F0"
 SCORCH = "#3A3640"
 STRIPE = "#D9DEE5"
 
@@ -369,55 +368,69 @@ CLONE_BAY = make("clone_bay", "Clone Bay", AGE, "camp", _clone_bay, canvas=(300,
 
 
 # ================================================================================= Grav Mire (trap)
-# World wave D (the detail standard; opted in at the end), a trap whose sign must read at game scale by shape: the
-# hex plate with a dark recess (no glow seam); six pale emitter fins standing round the well (light on the dark
-# plate, 5 lu tall: the armed trap reads as a ring of pale teeth), folded flat while unarmed; the armed well a dark
-# disc with a mint ring (the armed state's one light), the sprung implosion and its streaks the event's glow; the
-# spent plate scorched with the fins snapped; the team marker post as shipped, its pennant with a team-dark tip.
-GM_FIN = "#D9DCDF"
-GM_KINDS = {GM_FIN: "ceramic", KD.CER_LIT[0]: "ceramic", KD.CHAR: "polymer", KD.CHAR_LT: "iron", SCORCH: "stone",
+# World wave D (the detail standard; opted in at the end), a trap whose sign must read at game scale by shape. The
+# job 3 pass (REVIEW job 7, S2-3): six 5 lu pale fins on a lit plate read at x2 but not at 1x on the pale Future deck,
+# so fewer, larger shapes with a value step from the deck, inside the shipped box:
+# - the hex plate a charcoal slab (2.4 lu) under a thin lit lip, in place of the shipped plate's tall pale coping (a
+#   flat top reads pale at the game's low view, so the slab's front carries the dark);
+# - three charcoal claws, 4 lu thick: folded flat while unarmed, raised 10 lu when armed with their tips hooked down
+#   over the plate like talons (a dark three-clawed grab at 1x, its back claw centred on screen), a small mint core
+#   held between them (the armed state's one light);
+# - sprung: the claws snapped shut round the implosion (the event's glow, in the age's mint);
+# - spent: the plate scorched, the claws snapped to stubs;
+# - the team marker post as shipped, its pennant (3 lu deeper: the claws and their outline cover more of the deck
+#   behind the plate) with a team-dark tip.
+GM_RECESS = "#15181D"
+GM_CLAWS = (102.0, 222.0, 342.0)        # plate angles (deg): the back claw and the two front corners, on screen
+                                        # symmetric under the yaw (-12)
+GM_H = 2.4                              # the slab's height
+GM_KINDS = {KD.CER_LIT[0]: "ceramic", KD.CHAR: "polymer", KD.CHAR_LT: "iron", GM_RECESS: "stone", SCORCH: "stone",
             "team": "polymer"}
 
 
+def _claw(a, pts, radii):
+    """A claw at plate angle `a` (deg) through `pts` [(distance from the centre, z)], tapering through `radii`."""
+    c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)) * 0.85
+    g = Geo()
+    for (r0, z0), (r1, z1), w0, w1 in zip(pts, pts[1:], radii, radii[1:]):
+        g.capsule((r0 * c, r0 * s_, z0), (r1 * c, r1 * s_, z1), w0, w1)
+    return g
+
+
 def _grav(f):
-    _hexfoot_wd(f, 13.0, 1.6, lo=0, hi=2, fam="trap")
+    r, h = 13.0, GM_H
+    sq = (1.0, 0.85)
+    f.add(Geo().lathe([(0, 0), (r, 0), (r, h), (0, h)], (0, 0, 0), (0, 0, 1), segs=6, squash=sq), KD.CHAR, "trap", 0, 2,
+          outline=0.5)
+    f.add(Geo().lathe([(r - 0.6, h - 0.3), (r + 0.5, h - 0.3), (r + 0.5, h + 0.4), (r - 0.6, h + 0.4)], (0, 0, 0),
+                      (0, 0, 1), segs=6, squash=sq), KD.CER_LIT[0], "trap", 0, 2, outline=0.4, finish="gloss")
+    f.add(Geo().lathe([(r - 1.6, 0.9), (r + 0.2, 0.9), (r + 0.2, 1.5), (r - 1.6, 1.5)], (0, 0, 0), (0, 0, 1), segs=6,
+                      squash=sq), GM_RECESS, "trap", 0, 2, outline=0)
     f.add(Geo().blob((0, 0, 1.6), (13.5, 11.5, 1.0), p=3.0), SCORCH, "trap", 3, 3, outline=0)
-    # the fins: folded (unarmed), standing (armed, sprung), snapped (spent)
-    for k in range(6):
-        a = math.radians(30 + 60 * k)
-        cx, cy = 8.4 * math.cos(a), 7.0 * math.sin(a)
-        g = Geo().blob((cx, cy, 2.6), (1.6, 1.6, 0.8), p=3.0, rot=(0, 0, math.degrees(a)))
-        f.add(g, GM_FIN, "trap", 0, 0, outline=0.4)
-        g = Geo().blob((cx, cy, 5.2), (1.3, 1.3, 3.4), p=3.0, taper=(1.0, 0.45), rot=(0, 0, math.degrees(a)))
-        f.add(g, GM_FIN, "trap", 1, 2, finish="gloss", outline=0.4)
-        g = Geo().blob((cx * 1.15, cy * 1.15, 2.4), (1.3, 1.3, 1.2), p=3.0, rot=(0, 30, math.degrees(a)))
-        f.add(g, KD.CER_SH[0], "trap", 3, 3, outline=0.4)
-    f.add(Geo().lathe([(7.0, 2.0), (8.6, 2.0), (8.6, 2.6), (7.0, 2.6)], (0, 0, 0), (0, 0, 1), segs=24, squash=(1.0, 0.85)),
-          KD.CHAR_LT, "trap", 0, 0, outline=0.3)
-    # armed: a dark well with a mint ring; sprung: the implosion
-    f.add(Geo().lathe([(0, 2.0), (6.6, 2.0), (6.2, 2.9), (0, 2.6)], (0, 0, 0), (0, 0, 1), segs=24, squash=(1.0, 0.85)),
-          "#141A1E", "trap", 1, 1, outline=0.3)
-    f.add(Geo().lathe([(4.2, 2.7), (5.4, 2.7), (5.4, 3.2), (4.2, 3.2)], (0, 0, 0), (0, 0, 1), segs=24, squash=(1.0, 0.85)),
-          None, "trap", 1, 1, glow=MINT, outline=0)
-    f.add(Geo().sphere((0, 0, 6.0), 5.4, cuts=4), None, "trap", 2, 2, glow=VOIDL, outline=0.4)
+    # the claws: folded (unarmed), raised and hooked (armed), snapped shut (sprung), stubs (spent)
+    for a in GM_CLAWS:
+        f.add(_claw(a, [(10.0, h + 0.7), (4.2, h + 1.1)], (1.9, 1.2)), KD.CHAR_LT, "trap", 0, 0, outline=0.4)
+        f.add(_claw(a, [(9.6, h + 0.2), (10.4, h + 6.0), (7.6, h + 9.6), (5.2, h + 7.8)], (2.1, 1.8, 1.2, 0.25)),
+              KD.CHAR_LT, "trap", 1, 1, finish="gloss", outline=0.4)
+        f.add(_claw(a, [(9.6, h + 0.2), (9.6, h + 4.6), (4.4, h + 8.4), (1.6, h + 6.6)], (2.1, 1.8, 1.2, 0.25)),
+              KD.CHAR_LT, "trap", 2, 2, finish="gloss", outline=0.4)
+        f.add(_claw(a, [(9.6, 1.4), (9.9, 4.2)], (2.1, 1.7)), KD.CHAR_LT, "trap", 3, 3, outline=0.4)
+    # armed: the core held between the claws; sprung: the implosion and the pull
+    f.add(Geo().sphere((0, -1.0, h + 3.4), 1.8, cuts=3), None, "trap", 1, 1, glow=MINT, outline=0.3)
+    f.add(Geo().sphere((0, 0, h + 4.0), 4.4, cuts=4), None, "trap", 2, 2, glow=MINT_CORE, outline=0.4)
     g = Geo()
     for k in range(8):
         a = k * 2 * math.pi / 8
         g.capsule((13.0 * math.cos(a), 11.0 * math.sin(a), 3.0), (7.0 * math.cos(a), 6.0 * math.sin(a), 5.0), 0.6, 0.2)
-    f.add(g, None, "trap", 2, 2, glow=MINT_CORE, outline=0)
-    g = Geo()
-    for k in range(6):
-        a = k * 2 * math.pi / 6 + 0.3
-        rock(g, (12.0 * math.cos(a), 10.0 * math.sin(a), 1.2), (2.4, 1.8, 1.0), seed=80 + k, jag=0.2)
-    f.add(g, KD.CHAR, "trap", 3, 3)
+    f.add(g, None, "trap", 2, 2, glow=MINT, outline=0)
     # a team marker post (every frame)
     f.add(Geo().capsule((-17.0, 9.0, 0), (-17.4, 9.0, 14.0), 0.8), KD.CHAR_LT, "trap", 0, 3)
     # (the pennant hangs lower: the armed frame lost team share with the well's dark recess in place of the glow; a team
     # ring round the well would stretch every team frame's trimmed box and grow the sheet, so the extra team stays in
     # the pennant, inside the box the pole and the stone already span)
-    f.add(Geo().slab([(-17.4, 13.6), (-24.0, 12.4), (-22.8, 7.4), (-17.4, 8.0)], 9.0, 1.0), None, "trap", 0, 3, team=True,
+    f.add(Geo().slab([(-17.4, 13.6), (-24.0, 12.4), (-22.8, 4.6), (-17.4, 5.2)], 9.0, 1.0), None, "trap", 0, 3, team=True,
           outline=0.5)
-    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.6), (-24.0, 12.4), (-22.8, 7.4), (-21.4, 7.6)], 8.4, 0.4),
+    look.team_part(f.rig, f.group("trap", 0, 3), Geo().slab([(-22.0, 12.6), (-24.0, 12.4), (-22.8, 4.6), (-21.4, 4.8)], 8.4, 0.4),
                    outline=0)
     f.add(Geo().blob((-14.0, 11.0, 1.8), (3.0, 2.4, 1.8), p=2.4), None, "trap", 0, 3, team=True, outline=0.5)
 

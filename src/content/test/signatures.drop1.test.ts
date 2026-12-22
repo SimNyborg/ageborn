@@ -47,6 +47,8 @@ function ability<K extends AbilityDef['kind']>(id: string, kind: K): Extract<Abi
 const kinds = (id: string): string[] => unit(id).abilities.map((a) => a.kind);
 const a0 = (id: string) => unit(id).attacks[0];
 const live = (id: string) => content.units[id];
+/** A levy without its attacks' damage, which follows its template's (A16.14.3). */
+const levyShape = (u: UnitDef): UnitDef => ({ ...u, attacks: u.attacks.map(({ damage: _d, vsBaseDamage: _b, ...a }) => ({ ...a, damage: 0 })) });
 
 describe('drop 1 holds the roster (A18.17.7)', () => {
   it('gives every collectable card of Stone, Bronze and Medieval a signature, the Legion included', () => {
@@ -63,7 +65,9 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   it('leaves every card outside the three ages, and every turret, power and fort, as live', () => {
     for (const u of Object.values(content.units)) {
       if ((DROP1_AGES as readonly string[]).includes(u.age) && !u.fort && !u.levy) continue;
-      expect(stripPresentation(c.units[u.id]), u.id).toEqual(stripPresentation(u));
+      // A levy's damage follows its template's (see "keeps a levy plain"); the rest of it is today's levy
+      const shape = u.levy === true ? levyShape : (x: UnitDef): UnitDef => x;
+      expect(stripPresentation(shape(c.units[u.id] as UnitDef)), u.id).toEqual(stripPresentation(shape(u)));
     }
     expect(stripPresentation(c.turrets)).toEqual(stripPresentation(content.turrets));
     expect(stripPresentation(c.powers)).toEqual(stripPresentation(content.powers));
@@ -77,7 +81,8 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       const before = live(id) as unknown as Record<string, unknown>;
       const after = unit(id) as unknown as Record<string, unknown>;
       for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
-        if (!allowed.has(k)) expect(after[k], `${id}.${k}`).toEqual(before[k]);
+        // A number may move only where the patch names it (the G1 tuning's HP, 2026-12-21)
+        if (!allowed.has(k) && !(k in patch)) expect(after[k], `${id}.${k}`).toEqual(before[k]);
       }
       if (!patch.attackPatches && !patch.attacks) expect(after.attacks, id).toEqual(before.attacks);
       if (!patch.abilities) expect(after.abilities, id).toEqual(before.abilities);
@@ -118,7 +123,8 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
     expect(ability('war_elephant', 'hardened').perHit).toBe(6);
     for (const id of ['woolly_rhino', 'war_elephant', 'flailman']) expect(a0(id)?.cleave, id).toBeUndefined();
     for (const id of ['boulder_hurler', 'flailman']) expect(a0(id)?.shatter, id).toBe(true);
-    for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove, id).toEqual({ every: 3, knockback: 20 });
+    // Drop 1's shoves stagger only (the lead's tuning of 2026-12-21, DESIGN A18.17.3)
+    for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove, id).toEqual({ every: 3, knockback: 0 });
     expect(kinds('hoplite')).toEqual([]);
     for (const id of ['belly_bowman', 'crossbowman']) expect([a0(id)?.windupPct, a0(id)?.aim], id).toEqual([70, true]);
     expect(a0('crossbowman')?.mods).toEqual(live('crossbowman')?.attacks[0]?.mods);
@@ -177,11 +183,15 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   });
 
   it('keeps a levy plain: a Bonker or Hoplite levy does not shove (A16.14.3)', () => {
-    for (const id of ['cave_youth', 'citizen_levy', 'peasant_levy']) {
+    const share = (c.economy as { fort?: { levyDamageBp?: number } }).fort?.levyDamageBp ?? 0;
+    for (const [id, template] of [['cave_youth', 'bonker'], ['citizen_levy', 'hoplite'], ['peasant_levy', 'footman']] as const) {
       const u = unit(id);
       expect(u.levy, id).toBe(true);
       expect([u.signature, u.formation, u.attacks.some((a) => a.shove !== undefined)], id).toEqual([undefined, undefined, false]);
-      expect(u, id).toEqual(content.units[id]);
+      // Its damage is a share of its template's (A16.14.3), so a shover that pays for its stagger in damage (the Bonker
+      // 20 → 17, the Hoplite 23 → 19; G1, 2026-12-22) hits softer as a levy too; everything else is today's levy
+      expect(u.attacks[0]?.damage, id).toBe(Math.max(1, Math.trunc(((a0(template)?.damage ?? 0) * share) / 10000)));
+      expect(levyShape(u), id).toEqual(levyShape(content.units[id] as UnitDef));
     }
   });
 });
@@ -189,9 +199,9 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
 describe('the Legion (A18.17.6)', () => {
   const legion = unit('legion');
 
-  it('is a Bronze Epic squad of four with the starting numbers', () => {
+  it('is a Bronze Epic squad of four with its numbers (member HP 195 → 175, G1 of 2026-12-22)', () => {
     expect(legion).toMatchObject({
-      age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic', cost: 200, pop: 8, trainMs: 4000, hp: 195, speed: 65, size: 'small',
+      age: 'bronze', rarity: 'epic', role: 'infantry', group: 'epic', cost: 200, pop: 8, trainMs: 4000, hp: 175, speed: 65, size: 'small',
       squad: { count: 4 }, visualId: 'unit.legion', nameKey: 'card.legion.name', descKey: 'card.legion.desc', released: false,
     });
     expect([...legion.tags].sort()).toEqual(['bio', 'ground', 'light', 'melee']);
@@ -315,8 +325,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
     }
     // "about N s" of aim: the 70% windup of the interval, within a tenth of a second
     const aim = (id: string): number => ((a0(id)?.intervalMs ?? 0) * (a0(id)?.windupPct ?? 0)) / 100 / 1000;
-    expect(Math.abs(aim('belly_bowman') - 2)).toBeLessThan(0.1);
-    expect(d('belly_bowman')).toContain('about 2 s');
+    expect(Math.abs(aim('belly_bowman') - 1.4)).toBeLessThan(0.1);
+    expect(d('belly_bowman')).toContain('about 1.4 s');
     expect(Math.abs(aim('crossbowman') - 1.7)).toBeLessThan(0.1);
     expect(d('crossbowman')).toContain('about 1.7 s');
     const shell = ability('legion', 'testudo');
@@ -335,8 +345,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
   });
 
   it('says what a shove does and that the slows help a blocker catch a raider (A18.17.3, A18.17.7)', () => {
-    for (const k of ['card.bonker.sig.desc', 'card.hoplite.sig.desc']) expect(s(k), k).toContain('shoves the target and spoils its swing');
-    expect(s('kw.shove.rule')).toContain('shoves the target');
+    for (const k of ['card.bonker.sig.desc', 'card.hoplite.sig.desc']) expect(s(k), k).toContain('staggers the target and spoils its swing');
+    expect(s('kw.shove.rule')).toContain('staggers the target');
     for (const id of ['bolas_thrower', 'tragic_chorus', 'longbowman']) {
       const slows = a0(id)?.onHit?.some((x) => x.kind === 'slow') || unit(id).abilities.some((x) => x.kind === 'aura' && x.foe === true && x.status.kind === 'slow');
       expect(slows, id).toBe(true);

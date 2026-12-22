@@ -9,10 +9,13 @@ import path from 'node:path';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { content, LIVE_SIGNATURE_DROP } from '../../src/content';
 import { contentFor } from '../../src/content/drops';
-import type { MatchJob } from '../lib/jobs';
+import type { CardId, FormatId } from '../../src/contracts';
+import { balanceDefaults, balanceJobs, g1Check, rowDiff, selectTests } from '../balance';
+import type { JobResult, MatchJob } from '../lib/jobs';
 import { PATCH_ENV, patchedGameContent } from '../lib/patch';
 import { baselinePlan } from '../lib/plans';
 import { runJobs } from '../lib/runner';
+import type { Estimate } from '../lib/stats';
 import { SIGNATURES_ENV, dropContent, dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, setSignatureDrop, signatureDrop } from '../lib/signatures';
 import { COMMAND_FLAGS, HELP, main } from '../sim-cli';
 
@@ -144,6 +147,8 @@ describe('sim-cli --signatures', () => {
   it('refuses an undefined drop before it plays anything', async () => {
     await expect(main(['match', '--signatures', '9'])).rejects.toThrow(/defined signature drop/);
     await expect(main(['drops', '--signatures', '1'])).rejects.toThrow(/unknown flag --signatures/);
+    delete process.env[SIGNATURES_ENV];
+    await expect(main(['balance', '--live-rows', '--matches', '2', '--no-mirror'])).rejects.toThrow(/--live-rows needs --signatures/);
   });
 
   it('writes a report that names the drop and its content hash', async () => {
@@ -151,11 +156,14 @@ describe('sim-cli --signatures', () => {
     const err = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     try {
       const out = path.join(tmp, 'balance');
-      const code = await main(['balance', '--signatures', '1', '--matches', '2', '--cards', 'woolly_rhino', '--card-format', 'w1.stone', '--no-mirror', '--no-scenarios', '--workers', '0', '--out', out, '--no-gate']);
+      const code = await main(['balance', '--signatures', '1', '--matches', '2', '--cards', 'woolly_rhino', '--card-format', 'w1.stone', '--no-mirror', '--no-scenarios', '--live-rows', '--workers', '0', '--out', out, '--no-gate']);
       expect(code).toBe(0);
       expect(process.env[SIGNATURES_ENV]).toBe('1');
-      const r = JSON.parse(readFileSync(path.join(out, 'balance.json'), 'utf8')) as { title: string; params: Record<string, unknown> };
+      const r = JSON.parse(readFileSync(path.join(out, 'balance.json'), 'utf8')) as { title: string; params: Record<string, unknown>; data: { cards: { card: string; live?: unknown }[] } };
       expect(r.params['signatures']).toBe(1);
+      // G1's reading: the card's live row beside its drop row
+      expect(r.params['liveRows']).toBe(true);
+      expect(r.data.cards.find((c) => c.card === 'woolly_rhino')?.live).toBeDefined();
       expect(r.params['contentHash']).toBe(contentFor({ signatures: 1 }).hash);
       expect(r.title).toMatch(/signatures drop 1$/);
       expect(readFileSync(path.join(out, 'balance.md'), 'utf8')).toContain('signatures drop 1');
@@ -163,5 +171,62 @@ describe('sim-cli --signatures', () => {
       log.mockRestore();
       err.mockRestore();
     }
+  }, 120_000);
+});
+
+describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
+  const est = (value: number, half: number): Estimate => ({ value, lo: value - half, hi: value + half, n: 200 });
+  const metric = 'Win-rate delta, x';
+
+  it('passes a card within the bound of 0, or of its live row; a card the live content lacks is held to 0', () => {
+    expect(g1Check('x', metric, est(1, 4), { delta: est(-20, 4), diff: est(21, 3) }, 6)).toMatchObject({ id: 'card.x', verdict: 'pass', note: 'within the bound of 0' });
+    const vsLive = g1Check('x', metric, est(25, 4), { delta: est(23, 4), diff: est(2, 3) }, 6);
+    expect(vsLive).toMatchObject({ id: 'card.x', verdict: 'pass', note: 'within the bound of its live row' });
+    expect(vsLive.value).toContain('live 23.0');
+    expect(vsLive.value).toContain('drop − live 2.0');
+    expect(g1Check('x', metric, est(25, 4), { delta: est(5, 4), diff: est(20, 3) }, 6).verdict).toBe('fail');
+    const held = g1Check('legion', metric, est(4, 5), null, 6);
+    expect(held.verdict).toBe('fail');
+    expect(held.note).toContain('held to 0');
+    expect(g1Check('legion', metric, est(1, 4), null, 6).verdict).toBe('pass');
+  });
+
+  it("pairs the drop row with the live row by seed (a seed without its pair is left out)", () => {
+    const res = (seed: number, subject: 0 | 1, winner: 0 | 1 | null): JobResult => ({ subject, summary: { seed, winner } }) as unknown as JobResult;
+    // seed 1: drop 1 against live 0; seed 2: drop 0.5 against live 0; seed 3 has no live row
+    const drop = [res(1, 0, 0), res(1, 1, 1), res(2, 0, 1), res(2, 1, 1), res(3, 0, 0)];
+    const live = [res(1, 0, 1), res(1, 1, 0), res(2, 0, 1), res(2, 1, 0)];
+    expect(rowDiff(drop, live)).toMatchObject({ value: 75, n: 2 });
+  });
+
+  it("plays each changed card's row on the live rules too (same window, seeds and plans); the Legion has none", () => {
+    const drop1 = contentFor({ signatures: 1 });
+    expect(content.units['legion' as CardId]).toBeUndefined();
+    const o = { ...balanceDefaults('smoke'), pairsPerCard: 3, mirror: false, cardFormat: 'w1.bronze' as FormatId, workers: 0 };
+    const tests = selectTests(drop1, ['minotaur', 'legion'] as CardId[]);
+    const jobs = balanceJobs(drop1, { ...o, liveRows: true }, tests);
+    const rows = (tag: string) => jobs.filter((j) => j.tag === tag).map((j) => ({ seed: j.seed, format: j.format, plans: j.plans, seats: j.seats, subject: j.subject }));
+    expect(rows('live.card.minotaur')).toEqual(rows('card.minotaur'));
+    expect(rows('live.card.minotaur')).toHaveLength(6);
+    expect(jobs.filter((j) => j.tag === 'live.card.minotaur').every((j) => j.variant === 'live')).toBe(true);
+    expect(jobs.filter((j) => j.tag === 'card.minotaur').every((j) => j.variant === undefined)).toBe(true);
+    expect(rows('card.legion')).toHaveLength(6);
+    expect(rows('live.card.legion')).toHaveLength(0);
+    // every card a live row fields is on the live content (an empty slot is null)
+    for (const j of jobs.filter((x) => x.variant === 'live')) {
+      for (const plan of j.plans) for (const l of Object.values(plan)) for (const u of l?.units ?? []) if (u !== null) expect(content.units[u], u).toBeDefined();
+    }
+    // without the reading, the run is as before
+    expect(balanceJobs(drop1, o, tests).some((j) => j.tag.startsWith('live.'))).toBe(false);
+  });
+
+  it('plays the live variant under drop 1 exactly as the live game', async () => {
+    delete process.env[PATCH_ENV];
+    delete process.env[SIGNATURES_ENV];
+    const live = await runJobs(jobs(), { workers: 0 });
+    setSignatureDrop(1);
+    const asLive = await runJobs(jobs().map((j) => ({ ...j, variant: 'live' })), { workers: 0 });
+    expect(asLive.results.map((r) => r.summary.hash)).toEqual(live.results.map((r) => r.summary.hash));
+    expect(asLive.results.map((r) => r.summary.winner)).toEqual(live.results.map((r) => r.summary.winner));
   }, 120_000);
 });

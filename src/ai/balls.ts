@@ -1,0 +1,125 @@
+/**
+ * Held long-range balls (SIG-AI job 2, 2026-12-21; a live fix, outside the signature drops). GATES found that a ball
+ * of Long range and Ranged troops behind a thin front, held at the flag (800) with the Support aura, beat tier VII
+ * 78% in Short War on the live content; the B12 exploit set never covered it (`tools/proxies.ts` `longrange_ball`:
+ * 73% in Short and 74% in Standard War against this AI before the fix, n = 100 each).
+ *
+ * Traced, the ball wins by massing. Tier VII read it like any held line (its value ×1.5 plus the enemy turrets in the
+ * push gate's D), so it banked, researched and baited while the ball grew to the pop cap; there the ball's arcs land
+ * on standing troops (a walking one steps out of the circle, A2.7), and it beat an army of equal value. Tier V, which
+ * reads no held line, went at it whenever it could and kept it small (38% in Short War).
+ *
+ * So from tier V, against an enemy army that fields Long range troops worth {@link LONG_RANGE_BALL_MIN} or more
+ * (read from the cards: a Ranged troop whose first attack is an arc with a minimum range):
+ *
+ * - A held ball is fought early and often: its D is its own plain value (it stands at its flag, outside its turrets'
+ *   reach), and a wave goes once the bot's army is worth {@link LR_BALL_WAVE_BP} of it.
+ * - A set ball (held 20 s, worth 300+) is matched by training, not banking: while the bot's army is worth less, the
+ *   failed gate neither banks nor starts a Treasury goal, and no War Council item is bought.
+ * - No bait goes into a held one: every bait charged the whole army at it.
+ * - The train scores add healers and splash against a held one ({@link ballMixBonus}).
+ *
+ * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 32% /
+ * 43% with all of them): early waves 66% / 70%, the train mix 41% / 57%, no bait 42% / 54%, no War Council item 38% /
+ * 50%, matching by training 31% / 45%. Two more rules were built and measured without effect, so they are left out:
+ * meeting a released long-range ball head-on, and taking the flag onto shooters that shell the bot's line from outside
+ * its turret cover (docs/signatures/reports/ai.md, Job 2).
+ *
+ * Same observation, same commands as a player (A7.1). Money in whole gold, ratios in bp.
+ */
+import { BP, TICKS_PER_SECOND } from '@/core';
+import type { UnitCard } from './book';
+import type { View } from './view';
+
+/** An enemy army with Long range troops worth this much (whole gold) on the lane fields a long-range ball. */
+export const LONG_RANGE_BALL_MIN = 150;
+/** A wave goes at a held long-range ball once the bot's army is worth this share (bp) of the ball's plain value. */
+export const LR_BALL_WAVE_BP = 6000;
+/** Train-score bonuses (bp) against a held long-range ball: Support cards, and cards whose first attack splashes. */
+export const BALL_SUPPORT_BONUS = 6000;
+export const BALL_SPLASH_BONUS = 3000;
+
+/**
+ * The enemy's Long range troops on the lane (whole gold): ground Ranged troops whose first attack is an arc with a
+ * minimum range (A2.7 H6, the card's own data).
+ */
+export function longRangeValue(v: View): number {
+  let sum = 0;
+  for (const u of v.foes) {
+    const s = u.def?.shot;
+    if (u.air || u.summoned || u.levy || !s || u.def?.group !== 'ranged' || !s.arc || s.minRange <= 0) continue;
+    sum += u.value;
+  }
+  return sum;
+}
+
+/**
+ * A card's train-score bonus (bp) against a held long-range ball: a Support card (its heal or aura keeps the army
+ * standing under the arcs; the bot fielded 1% Support there, the ball 20%) and a card whose first attack splashes (a
+ * held ball is a clump).
+ */
+export function ballMixBonus(c: UnitCard): number {
+  return (c.group === 'support' ? BALL_SUPPORT_BONUS : 0) + ((c.shot?.splash ?? 0) > 0 ? BALL_SPLASH_BONUS : 0);
+}
+
+/*
+ * Held shield balls (SIG-AI job 3, 2026-12-22; a live fix, outside the signature drops). GATES' G5 ablation found that
+ * the cover ball's gain is not the drop's: shooters held at the flag behind Shield Wall infantry beat tier VII 83% in
+ * Short War on the live rules (`tools/proxies.ts` `shield_ball`: 80% in Short and 88% in Standard War against this
+ * AI before the fix, n = 100 each). Its shooters are not Long range, so the job-2 answer never woke for it.
+ *
+ * It wins by the hold and the Shield Wall front, not by its shooters (on Charge it wins 2%; with the baseline Infantry
+ * in front, 49%). The bot banked for a wave against its turrets and 1.5× its line while it massed to the pop cap, then
+ * lost the pop-cap fight at equal value, its Heavies trading worst. So from tier V, once the enemy has held a line
+ * SHIELD_BALL_READ_TICKS with Shield Wall troops making up SHIELD_BALL_SHARE_BP of it, and for
+ * SHIELD_BALL_MEMORY_TICKS after the bot last saw that:
+ *
+ * - A held line's D is its plain value, and a wave goes once the bot's army is worth as much ({@link
+ *   SHIELD_BALL_WAVE_BP}; job 2's 0.6 applies where a long-range ball is read too).
+ * - Infantry cards get {@link SHIELD_BALL_INFANTRY_BONUS} in the train scores ({@link shieldMixBonus}).
+ * - Tiers VIII-X keep {@link SHIELD_BALL_BASE_TURRETS} base turret, not two (tier X: 39% / 40% with it, 54% / 47%
+ *   without, n = 100).
+ *
+ * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 29% /
+ * 34% with all of them): waves at parity 45% / 57.5%, the Infantry bonus 56% / 69%, the memory cut to 30 s 38% / 50%;
+ * an instant read 29% / 33% (the delay costs nothing). Keeping the Home power's cost against the ball and letting
+ * this gate win over job 2's measured no effect and are left out (docs/signatures/reports/ai.md, Job 3).
+ */
+
+/** A held line whose Shield Wall troops make up this share (bp) of its value ... */
+export const SHIELD_BALL_SHARE_BP = 2500;
+/** ... and are worth at least this much (whole gold: two Infantry Commons) is a shield ball. */
+export const SHIELD_BALL_MIN = 100;
+/** The bot reads a shield ball once the enemy has held its line this long: a person's read, not the first frame. */
+export const SHIELD_BALL_READ_TICKS = 20 * TICKS_PER_SECOND;
+/**
+ * A read shield ball stays read this long after the bot last saw it, as a player remembers how the enemy plays: its
+ * front thins as the fight goes on, it charges at the pop cap and holds again.
+ */
+export const SHIELD_BALL_MEMORY_TICKS = 120 * TICKS_PER_SECOND;
+/** A wave goes at a held shield ball once the bot's army is worth this share (bp) of the ball's plain value. */
+export const SHIELD_BALL_WAVE_BP = 10000;
+/** Train-score bonus (bp) for Infantry cards against a shield ball. */
+export const SHIELD_BALL_INFANTRY_BONUS = 8000;
+/**
+ * Base turrets (`TierParams.baseTurrets`, 2 from tier VIII) kept on spare gold while a shield ball is read: it holds
+ * out of their reach, so the gold goes to the army (tier X: 54% / 47% with two, 22% / 38% with one, n = 100).
+ */
+export const SHIELD_BALL_BASE_TURRETS = 1;
+
+/** The Shield Wall troops (`UnitCard.shieldWall`) of the enemy's ground army between `mid` and `to` (whole gold). */
+export function shieldWallValue(v: View, mid: number, to: number): number {
+  let sum = 0;
+  for (const u of v.foes) if (!u.air && !u.summoned && !u.levy && u.def?.shieldWall === true && u.p >= mid && u.p < to) sum += u.value;
+  return sum;
+}
+
+/** A held line worth `held` with `shields` of Shield Wall troops in it is a shield ball (both whole gold). */
+export function isShieldBall(shields: number, held: number): boolean {
+  return shields >= SHIELD_BALL_MIN && shields * BP >= SHIELD_BALL_SHARE_BP * held;
+}
+
+/** A card's train-score bonus (bp) against a shield ball: cheap Infantry rather than Heavies. */
+export function shieldMixBonus(c: UnitCard): number {
+  return c.group === 'infantry' ? SHIELD_BALL_INFANTRY_BONUS : 0;
+}

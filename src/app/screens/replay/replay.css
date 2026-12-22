@@ -261,8 +261,7 @@
 .ab-replay-endtitle {
   font-size: 13px;
   font-weight: 900;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: var(--ui-muted, #bdb6da);
 }
 

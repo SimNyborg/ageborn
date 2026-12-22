@@ -19,6 +19,7 @@ import { CardTile } from '../../components/CardTile';
 import { AiBadge, Pill } from '../../components/Chips';
 import { formatClock, formatInt, tierNumeral, withoutAiPrefix } from '../../components/format';
 import { CardsIcon, CastleIcon, CheckIcon, CrownIcon, PencilIcon, ReplayIcon, RobotIcon, StarIcon, SwordsIcon, TrophyIcon } from '../../components/icons';
+import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { Empty, Panel, ScreenFrame } from '../../components/Layout';
 import { ProgressBar } from '../../components/Meters';
 import { Modal } from '../../components/Modal';
@@ -107,12 +108,15 @@ function ProfileFlag(p: { reduce: boolean }) {
   );
 }
 
+/** One row of "More stats": the label, then the figure; the icon only where the game has one for it. */
 function Stat(p: { label: string; value: string; icon?: ComponentChildren; testid?: string }) {
   return (
     <div class="prof-stat" data-testid={p.testid}>
-      {p.icon ? <span class="prof-stat__icon">{p.icon}</span> : null}
-      <span class="prof-stat__value ui-num">{p.value}</span>
+      <span class="prof-stat__icon" aria-hidden="true">
+        {p.icon}
+      </span>
       <span class="prof-stat__label">{p.label}</span>
+      <span class="prof-stat__value ui-num">{p.value}</span>
     </div>
   );
 }
@@ -128,6 +132,23 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
   const frame = content.cosmetics.frames.find((f) => f.id === s.profile.frame);
   const maxTier = Math.max(1, ...v.byTier.map((r) => r.wins + r.losses));
   const milestones = collectionMilestones(s, content);
+  const keyItems: KeyStat[] = [
+    { id: 'best', icon: <TrophyIcon size={30} />, label: t('ui.profile.best'), value: formatInt(v.best, locale), testid: 'stat-best' },
+    {
+      id: 'record',
+      icon: <SwordsIcon size={30} />,
+      label: t('ui.profile.record'),
+      value: t('ui.profile.recordValue', { w: formatInt(v.wins, locale), l: formatInt(v.losses, locale), d: formatInt(v.draws, locale) }),
+      testid: 'stat-record',
+    },
+    {
+      id: 'collection',
+      icon: <CardsIcon size={30} />,
+      label: t('ui.profile.collection'),
+      value: t('ui.profile.percent', { n: v.collection.total ? Math.round((v.collection.owned * 100) / v.collection.total) : 0 }),
+      testid: 'stat-collection',
+    },
+  ];
 
   return (
     <ScreenFrame id="profile" title={t('ui.nav.profile')} onBack={() => router.back()}>
@@ -174,7 +195,7 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
                   </Pill>
                   <Pill tone="blue">{t(v.arenaNameKey)}</Pill>
                   {isTesterProfile(s) ? (
-                    <Pill tone="violet" testid="tester-chip" title={t('tester.chipNote')}>
+                    <Pill tone="neutral" testid="tester-chip" title={t('tester.chipNote')}>
                       {t('tester.chip')}
                     </Pill>
                   ) : null}
@@ -182,45 +203,33 @@ export function ProfileScreen(_p: { route: RouteOf<'profile'> }) {
               </div>
             </div>
           </Panel>
-          <div class="prof-stats" data-testid="profile-stats">
-            <Stat testid="stat-best" icon={<TrophyIcon size={26} />} label={t('ui.profile.best')} value={formatInt(v.best, locale)} />
-            <Stat
-              testid="stat-peak"
-              icon={<RobotIcon size={26} />}
-              label={t('ui.profile.highestTier')}
-              value={v.highestTierBeaten === null ? t('ui.profile.none') : tierNumeral(v.highestTierBeaten)}
-            />
-            <Stat
-              icon={<SwordsIcon size={26} />}
-              label={t('ui.profile.record')}
-              value={t('ui.profile.recordValue', {
-                w: formatInt(v.wins, locale),
-                l: formatInt(v.losses, locale),
-                d: formatInt(v.draws, locale),
-              })}
-            />
-            <Stat label={t('ui.profile.winRate')} value={t('ui.profile.percent', { n: winRate })} />
-            <Stat icon={<StarIcon size={26} />} label={t('ui.profile.codex')} value={formatInt(v.codexLevel, locale)} />
-            <Stat
-              testid="stat-collection"
-              icon={<CardsIcon size={26} />}
-              label={t('ui.profile.collection')}
-              value={t('ui.profile.percent', { n: v.collection.total ? Math.round((v.collection.owned * 100) / v.collection.total) : 0 })}
-            />
-            <Stat label={t('ui.profile.foils')} value={formatInt(v.foils, locale)} />
-            <Stat
-              icon={<CrownIcon size={26} />}
-              label={t('ui.profile.legendaries')}
-              value={t('ui.common.progress', { n: v.legendaries, max: v.legendariesTotal })}
-            />
-            <Stat
-              icon={<CastleIcon size={26} />}
-              label={t('ui.profile.conquestStars')}
-              value={t('ui.common.progress', { n: v.conquestStars, max: v.conquestMax })}
-            />
-            <Stat label={t('ui.profile.fastestWin')} value={v.fastestWinMs === null ? '-' : formatClock(v.fastestWinMs)} />
-            <Stat label={t('ui.profile.futureReached')} value={formatInt(v.futureReached, locale)} />
-          </div>
+          {/* The three figures that say who you are, large; the rest behind "More" (item 55, T-U7). */}
+          <KeyStats items={keyItems} label={t('ui.card.stats')} testid="profile-keystats" class="prof-keystats" />
+          <More label={t('ui.profile.moreStats')} lessLabel={t('ui.common.less')} testid="profile-more" class="prof-more">
+            <div class="prof-stats" data-testid="profile-stats">
+              <Stat
+                testid="stat-peak"
+                icon={<RobotIcon size={20} />}
+                label={t('ui.profile.highestTier')}
+                value={v.highestTierBeaten === null ? t('ui.profile.none') : tierNumeral(v.highestTierBeaten)}
+              />
+              <Stat testid="stat-winrate" label={t('ui.profile.winRate')} value={t('ui.profile.percent', { n: winRate })} />
+              <Stat icon={<StarIcon size={20} />} label={t('ui.profile.codex')} value={formatInt(v.codexLevel, locale)} />
+              <Stat label={t('ui.profile.foils')} value={formatInt(v.foils, locale)} />
+              <Stat
+                icon={<CrownIcon size={20} />}
+                label={t('ui.profile.legendaries')}
+                value={t('ui.common.progress', { n: v.legendaries, max: v.legendariesTotal })}
+              />
+              <Stat
+                icon={<CastleIcon size={20} />}
+                label={t('ui.profile.conquestStars')}
+                value={t('ui.common.progress', { n: v.conquestStars, max: v.conquestMax })}
+              />
+              <Stat label={t('ui.profile.fastestWin')} value={v.fastestWinMs === null ? '-' : formatClock(v.fastestWinMs)} />
+              <Stat label={t('ui.profile.futureReached')} value={formatInt(v.futureReached, locale)} />
+            </div>
+          </More>
           <div class="prof-row">
             {fav ? (
               <div class="prof-fav" data-testid="profile-favourite">

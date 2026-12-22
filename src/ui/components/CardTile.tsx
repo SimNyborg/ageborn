@@ -4,12 +4,16 @@
  *   bottom centre, so rarity reads by shape too (circle, rhombus, hexagon, star; A3).
  * - The art fills the card: the injected portrait (DESIGN B5) or a stylised age plate with the role
  *   glyph; a foil sheen for Bronze, Silver and Holo foils (A5.8).
- * - Cost top-left (coin and number), class icon top-right (A18.9.1), the level along the bottom
- *   ("Lv 4"), the name under the art (sm and up unless a screen hides it) and the class word.
- * - States: not owned (silhouette and padlock), equipped (a check badge on the bottom-left corner
- *   and a green underline), NEW (a tag; the frame wobbles once), upgrade ready (the green arrow; with
- *   `showCopies` the copies bar turns full and green), selected (lifted, e5), Legendary (a static
- *   sheen with one light pass when it appears).
+ * - Cost top-left (coin and number), the level along the bottom ("Lv 4"), the name under the art (sm
+ *   and up unless a screen hides it) and under it the class: its glyph and word in sentence case. A
+ *   tile without the name shows the class glyph on the top-right corner instead (A18.9.1): one class
+ *   mark per tile, never both (item 55, T-U6). A power's corner shows where it lands, unless the slot
+ *   under it already says so (`hideReach`).
+ * - States, one mark at a time (item 55, T-U6), in this order: not owned (silhouette and padlock),
+ *   NEW (a tag; the frame wobbles once), upgrade ready (the green arrow; with `showCopies` the copies
+ *   bar turns full and green), equipped (a check badge on the bottom-left corner; the green underline
+ *   stays with any of them). Selected (lifted, e5), Legendary (a static sheen with one light pass when
+ *   it appears).
  * - Hover (desktop, 350 ms) or long-press (touch, 450 ms) opens the tip with class and counters.
  */
 import { rarityNameKey } from '@/content/keys';
@@ -150,6 +154,8 @@ export function CardTile(p: {
   showName?: boolean;
   /** An opponent's card (bug hunt 2026-10-01 #12): its portrait in the opponent's team colours and a red frame mark. */
   enemy?: boolean;
+  /** A power in a slot that already shows Home or Field under it: no reach glyph on the corner (item 55, T-U6). */
+  hideReach?: boolean;
 }) {
   const { t, locale } = useKit();
   const c = p.card;
@@ -186,6 +192,10 @@ export function CardTile(p: {
       .filter(Boolean)
       .join(', ');
   const named = size !== 'xs' && p.showName !== false;
+  // One class mark: the glyph and word under the name on a named tile, the glyph on the corner otherwise.
+  const classInline = named && (!!c.fort || (!!c.cls && !c.power));
+  // One state mark at a time, the most pressing first.
+  const status = !c.owned ? 'lock' : c.isNew ? 'new' : c.upgradeReady && !p.showCopies ? 'ready' : p.equipped ? 'equipped' : null;
   const body = (
     <>
       <span class="ui-card__frame" style={{ '--frame': frame }}>
@@ -209,7 +219,7 @@ export function CardTile(p: {
             <RarityGem rarity={c.rarity} size={GEM_PX[size]} />
           </span>
         ) : null}
-        {c.isNew && c.owned ? (
+        {status === 'new' ? (
           <span class="ui-card__new" data-tag="">
             {t('ui.card.new')}
           </span>
@@ -219,21 +229,25 @@ export function CardTile(p: {
             <LockIcon size={size === 'lg' ? 30 : size === 'xs' ? 16 : 22} />
           </span>
         ) : null}
-        {c.upgradeReady && !p.showCopies ? (
+        {status === 'ready' ? (
           <span class="ui-card__ready" aria-hidden="true">
             <ArrowUpIcon size={size === 'xs' ? 14 : 18} />
           </span>
         ) : null}
         {p.corner ? <span class="ui-card__corner">{p.corner}</span> : null}
         {c.fort ? (
-          <span class="ui-card__class ui-card__fortkind" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class="fort" data-kind={c.fort.kind}>
-            <FortKindBadge kind={c.fort.kind} size={CLASS_PX[size]} />
-          </span>
+          classInline ? null : (
+            <span class="ui-card__class ui-card__fortkind" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class="fort" data-kind={c.fort.kind}>
+              <FortKindBadge kind={c.fort.kind} size={CLASS_PX[size]} />
+            </span>
+          )
         ) : c.power ? (
-          <span class="ui-card__class ui-card__reach" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class="power" data-reach={c.power.reach}>
-            <ReachGlyphIcon kind={c.power.reach} size={CLASS_PX[size] - 4} />
-          </span>
-        ) : c.cls ? (
+          p.hideReach ? null : (
+            <span class="ui-card__class ui-card__reach" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class="power" data-reach={c.power.reach}>
+              <ReachGlyphIcon kind={c.power.reach} size={CLASS_PX[size] - 4} />
+            </span>
+          )
+        ) : c.cls && !classInline ? (
           <span class="ui-card__class" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class={c.cls}>
             <ClassIcon id={c.cls} size={CLASS_PX[size]} />
             {c.legendary ? <ClassIcon id="legendary" size={Math.round(CLASS_PX[size] * 0.8)} class="ui-card__crown" /> : null}
@@ -245,7 +259,7 @@ export function CardTile(p: {
             {t('ui.power.reloadShort', { s: c.power.reloadS })}
           </span>
         ) : null}
-        {p.equipped ? (
+        {status === 'equipped' ? (
           <span class="ui-card__equipped" aria-hidden="true">
             <CheckIcon size={size === 'xs' ? 12 : 14} />
           </span>
@@ -258,11 +272,13 @@ export function CardTile(p: {
         </span>
       ) : null}
       {c.fort && named ? (
-        <span class="ui-card__classname" data-tag="" style={{ '--cls': 'var(--cls-fort)' }}>
+        <span class="ui-card__classname" data-tag="" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class="fort" data-kind={c.fort.kind} style={{ '--cls': 'var(--cls-fort)' }}>
+          <FortKindBadge kind={c.fort.kind} size={14} />
           {t(FORT_KIND_KEY[c.fort.kind])}
         </span>
       ) : c.cls && named ? (
-        <span class="ui-card__classname" data-tag="" style={{ '--cls': `var(--cls-${c.cls})` }}>
+        <span class="ui-card__classname" data-tag="" data-testid={classInline && p.testid ? `${p.testid}-class` : undefined} data-class={c.cls} style={{ '--cls': `var(--cls-${c.cls})` }}>
+          {classInline ? <ClassIcon id={c.cls} size={14} /> : null}
           {t(CLASS_NAME_KEY[c.cls])}
         </span>
       ) : null}

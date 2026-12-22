@@ -149,6 +149,26 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     where the HD tier is released, can be captured at 1x beside live.
   - Builds: `dist-live` (b6f4d52) and `dist-after` (ec1f521), art and audio linked to each tree.
   - Cleaned at the start: job 6's `hdframes` (319 MB, boarded in `j6/boards/hd`).
+  - **Item 1 done (13:38 UTC): item 55's look can ship** once POLISH's 9dd7992 (the profile name's line height) is
+    merged and CI's ui-budget passes (0 S1, 1 S2: the violet scrim behind a Result that keeps its battle, confirmed on a
+    real Ladder Victory at 14:18; 6 nits). **Item 2 done (13:45): wave D 3.02 -> 3.38 over 38 items, ship with a
+    recorded exception** (0 S1, 3 S2: the standard bases' collapse kits are the old models', the bases, the traps; 2
+    nits). **Item 4 done (14:12): passes but for 1 S1**, the determinism spec's bundle missing golden 18's fixture (the
+    orchestrator's d45f374 adds it). **Item 3 done (14:20): the released world HD tier can ship** (0 S1, 0 S2).
+    **Item 5 done (14:30): FACES' pilot can roll out** once lids stop following complexion (0 S1, 2 S2, 2 nits).
+  - Judged on ec1f521 (items 1-4); `review` then merged main-ipy06f d91bc16 for item 5. d91bc16 adds HD's 45e506d (only
+    an opening-age base's HD sheet lingers) and SIM's 1a9a78a (a drop-1 shove rule), which I did not re-check; CI on the
+    release candidate covers the goldens and the determinism spec.
+  - Later tools: `bin/cards8.mjs` (a card detail reached from the Card Album), `flow7.mjs` jobs `win`, `bubble` and
+    `ladderwin`, `batchG.sh` (the Ladder Victory and a second live run as the control), `scores/scoresd.py` (wave D's
+    scores, `scenes.json` the scenes').
+  - Cleaned at 14:30 (the scratch was at 3.1 GB): the killed ui-budget run, the boarded JPEG frames of every capture (the
+    lossless PNG frames kept) and the raw gallery screenshots (their facts, the 844 x 390 pairs and the crops kept).
+    `S/review` now 1.8 GB.
+  - Lessons: one chain at a time (a second chain with the same lock tag ran inside my own quiet batch); `serve.sh` keys
+    its PID files by build name, so two scripts serving the same build stop each other's servers; the gallery's
+    Result screens never draw the battle-behind variant, and its fixture saves never show the Medieval card names, so
+    a flow capture has to cover them.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -2583,8 +2603,10 @@ finite animation running; the result moments and VS cards loop, so 10-17 are sho
 root and the facts of every visible text element: its face, box, text box, lines, own overflow (sideways or below),
 ellipsis, the part of its text a clipping parent cuts, the HUD's condense. `bin/fitdiff.py` matches the elements of a
 screen by path and text and lists what the after build has that live has not; `bin/widths.py` compares the matched
-strings' widths. Pairs: `S/review/j7/boards/scr/pairs/<vp>/<screen>.png`, contact boards `boards/scr/<vp>_mid_<n>.png`;
-diffs `metrics/fit-<vp>.txt`; flagged regions `boards/crops/`. 0 page errors, 0 failed screens.
+strings' widths. Pairs at 844 x 390: `S/review/j7/boards/scr/pairs/844x390/<screen>.png`, contact boards
+`boards/scr/844x390_mid_<n>.png`; the facts of all three sizes `runs/scr/<build>/<vp>/mid/facts.json`, diffs
+`metrics/fit-<vp>.txt`, flagged regions `boards/crops/` (the raw screenshots were deleted at 14:30 UTC to keep the
+scratch under 2 GB, after every flagged case had been read on them). 0 page errors, 0 failed screens.
 
 | | 844 x 390 | 844 x 340 | 1280 x 720 |
 |---|---|---|---|
@@ -2632,7 +2654,7 @@ player sees, screen by screen (`boards/crops/p_violet_uses.png` and the pairs):
 | The Wardrobe Crate's seal (`#9b5cf6`) | the crate icon (Capsules, Odds, Trophy Road) | the old Epic violet; the crate is not Epic | **to Epic's amethyst or gold** |
 | The foil count pill (`.ui-pill--violet`) | the Card Album's "5 foils" | Epic's text colour on a thing that is not Epic | **to gold or slate** |
 | The Power class (`--cls-power: #b16cf0`) | the class name under every power card (`CardTile`'s class colour) | a class colour 7 hue degrees from Epic's amethyst (271° and 279°): an Epic power card carries two purples that mean different things | a nit: shift Power's hue away from Epic |
-| **The Result over the battle** (`src/app/ui/meta.css`, `.ab-meta[data-behind] .result--win` and `--draw`) | every Victory and Draw in the game: the finished battle dimmed behind its Result | a leftover, and the most seen: the win's scrim is `rgba(40, 28, 72, 0.8) -> rgba(18, 14, 40, 0.9)` (hue 258-262°), the draw's `rgba(36, 32, 60)`. The gallery's Result screens never draw it (they have no battle behind them, so `result.css`'s slate shows), which is how POLISH missed it; the defeat's scrim is navy slate (`#1d2130` at the edge in my capture, hue 227°) | **S2, to slate** (the loss's navy or `result.css`'s own slate, keeping the gold glow) |
+| **The Result over the battle** (`src/app/ui/meta.css`, `.ab-meta[data-behind] .result--win` and `--draw`) | every Victory and Draw that keeps its battle dimmed behind it (a Ladder match, for one; not the onboarding's first win) | a leftover, and the most seen: the win's scrim is `rgba(40, 28, 72, 0.8) -> rgba(18, 14, 40, 0.9)` (hue 258-262°), the draw's `rgba(36, 32, 60)`. The gallery's Result screens never draw it (they have no battle behind them, so `result.css`'s slate shows), which is how POLISH missed it; the defeat's scrim is navy slate (`#1d2130` at the edge in my capture, hue 227°) | **S2, to slate** (the loss's navy or `result.css`'s own slate, keeping the gold glow) |
 
 The War Council's command track keeps a violet icon tile beside red, grey and gold ones: a category colour, as the
 classes', so it stays.
@@ -2663,7 +2685,7 @@ autopilot to its first evolve, the capsule show, a Ladder battle to its Result, 
   screen are slate where live's were violet; the show's canvas words ("Tap on the beat!", "Perfect! x3", the capsule's
   name, the guarantees) are in the display face and fit as before (`capsule_phone.png`, `council_*.png`, `rotate.png`).
 - **The Result** (a Ladder defeat over its battle): the recap and rewards in the new faces, nothing clipped; the
-  defeat's scrim is navy slate. A Victory's is violet (the table above).
+  defeat's scrim is navy slate. A Ladder Victory's is violet (the table above, confirmed by a capture of a real one).
 - **The narrator's subtitle** is set in the text face (`narration.css`: `--ui-font-text`, 700, one line changed); the
   700 file is one of the three the boot code fetches, so it never waits for a face.
 
@@ -2698,15 +2720,19 @@ Scored: the faces, the wordmark, the palette on the 129 screens, the splash, the
 | Contrast and hierarchy | **Pass**: Epic's amethyst 3.13-4.52:1 (text 4.63-6.69); one gold primary per screen; the Aeon drum's indigo under 3:1 on slate (nit 4) |
 | The evolve banner and battle numbers | **Pass**: the banner and the HUD's figures in the display face, unchanged in place and size; the lane's damage numbers and gold pops too, same values, places, sizes and outlines (item 4's frame pairs, `boards/pairs/goldpop_x4.png`) |
 | First launch | **Pass**: the splash paints at once (first paint 152-250 ms, at live's), content 2.0-2.1 s sooner, the first screen as before on a fast link (+0.54 s on 1.6 Mbit/s), Reduce motion still, Ageborn's own |
-| The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Victory (S2) |
+| The violet left | of the five kept uses, four read as meaning (Epic, Cosmic, Dust, the Aeon drum) and Friend mode as a leftover; four more leftovers found, one of them on every Ladder Victory (S2) |
 | CI | **Fails until POLISH's 9dd7992 is merged**: the Home profile name's clip (23 ui-budget failures on 98481c4 and ec1f521) |
 
 **Item 55's look can ship**, once POLISH's 9dd7992 (`.wp-profile__name { line-height: 1.25 }`) is merged and CI's
 ui-budget passes; I check it when it lands. Asks: **0 S1, 1 S2, 6 nits** (all presentation, Track POLISH):
 - **S2 (this round, not blocking): the Victory's and Draw's scrim over the battle to slate.** `meta.css`'s
-  `.ab-meta[data-behind] .result--win` and `.result--draw` keep the old violet gradients; every win in the real app
-  shows them. Give them the loss's navy or `result.css`'s slate and keep the gold glow; add the battle-behind variant
-  to the gallery (or a test that `meta.css` holds no violet) so it cannot come back unseen.
+  `.ab-meta[data-behind] .result--win` and `.result--draw` keep the old violet gradients, and every Result that keeps
+  its battle behind it (`route.result.battle`: a Ladder match, for one) shows them. Confirmed in capture (batch G,
+  14:16-14:18 UTC, `boards/flow/ladder_victory_scrim.png`, `runs/flow/*/ladderwin/`): a real Ladder Victory on live sits
+  on the violet scrim, and on ec1f521 the same page with the win's class computes the same gradient (`meta.css` is
+  unchanged; its own Ladder runs were defeats, on the navy scrim). The onboarding's first win has no battle behind it
+  and shows `result.css`'s slate. Give the two the loss's navy or `result.css`'s slate and keep the gold glow; add the
+  battle-behind variant to the gallery (or a test that `meta.css` holds no violet) so it cannot come back unseen.
 1. Friend mode to slate: the Friend Duel plate's glyph tile, the switcher's "Vs a friend" tag and the room code box
    (`#2a2440`); the Player chip's green if it needs a colour.
 2. The Profile icon's torso (`#8b5cf6`, Tailwind's violet-500, Progress's "Record" row) to team blue or slate.
@@ -2901,7 +2927,7 @@ Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 n
 
 ### 3. The world HD tier released (Track HD, 650a82b)
 
-(in progress; done so far)
+Under review: ec1f521 (650a82b merged by 84fb324).
 
 - **Nit 1 (the Rail Depot lamp): fixed.** `hdsheets.py` on ec1f521: the Rail Depot's worst frame is now 3.58 levels
   from its 1x frame (job 6: 11.9, the coral lamp); every item of the tier is within 5.5 levels, silhouettes unchanged.
@@ -2930,14 +2956,35 @@ Counts: 38 items scored, 0 under 3; the wave 3.02 -> 3.38; asks: 0 S1, 3 S2, 2 n
   | A battle, then two Restarts, High | 2 sheets held, 19.9 MB, through both Restarts | 12, all in the first battle | **a Restart reloads nothing** (nit 4) |
 
   No page error in any run.
-- **The memory spec at its defaults** (pending, the last batch of the chain).
+- **The memory spec at its defaults** (`tests/e2e/memory.spec.ts` on `dist-after`, Chromium at DPR 2, inside `quiet.sh`
+  14:10-14:16 UTC, `logs/mem-after-1410.log`): **4 of 4 passed**; peaks 452 MB (the G7 mirror war), 468 MB (the test
+  profile's Standard War) and 469 MB (Customize, then a war), the stage test passed; Track HD's at Graphics Auto were
+  452 / 452 / 478 MB. World HD held 0 at every peak, as in Track HD's run: under Auto, headless Chromium drops to Lite
+  at once, so the tier's own cost shows only with High forced (Track HD: +21-24 MB, 461 MB at most).
 - **CI's WebKit memory spec on the candidate** (ec1f521's e2e job, `logs/ci-ec1f521-e2e.log`): **passed at the first
   try**, peaks 450 / 454 / 488 MB on WebKit (Chromium 429 / 443 / 459), world HD held at most 1 sheet on WebKit
   (the governor's room there); it crashed once at 434 MB on 2026-12-08, not on this run.
+- **The look with the tier on** is item 2's HD column (`boards/wd/bases/{spire,star_ark}_phone_x3.png`) and job 6's
+  116 pairs: sharper edges and marks, the same palette, outlines and silhouettes.
+
+#### Verdict, item 3
+
+| Check | Result |
+|---|---|
+| On by default where its rules allow | **Pass**: High at DPR 2 with 4 GB or more holds its bases' HD sheets (12.6-19.9 MB) with no URL switch |
+| Off in Lite, under 4 GB, at DPR 1, on menu stages; let go after an Auto drop | **Pass**: no HD request in any of these; the loading sheet let go at the drop |
+| Nit 1, the Rail Depot's lamp | **Fixed**: 3.58 levels from its 1x frame (11.9 before) |
+| Nit 2, the Customize diorama's props | **Fixed**: no HD request on Home or in Customize |
+| Nit 4, a Restart's reload in its countdown | **Fixed**: Restarts reload nothing; 18 of 18 countdown steps on their frame with the tier on |
+| The memory spec at its defaults | **Pass**: 4 of 4, peaks 452-469 MB (Track HD 452-478) |
+| WebKit's memory spec on CI for the candidate | **Pass**: first try, peaks 450-488 MB |
+
+**The released world HD tier can ship.** Asks: 0 S1, 0 S2. Nit 3 (a battle built while a menu stage lives keeps 1x)
+stays as Track HD left it: only the dev Quick Battle from Home does it.
 
 ### 4. The small live changes and the live game under the signatures round
 
-(in progress; done so far)
+Under review: ec1f521 against live b6f4d52.
 
 - **The tests on ec1f521** (`bin/tests7.sh` and `bin/tests7v.sh` through `heavy.sh`, `logs/tests7.log`,
   `logs/tests7v.log`): 30 files, 299 passed, 1 skipped (the goldens, the content hash, the counters, the signatures'
@@ -3002,8 +3049,11 @@ numbers off, so a change in a unit shows apart from the numbers' face. Compared 
 | `u_bronze_phone_nonum` | Shield Bearer, Hoplite, Phalangite, Belly Bowman, War Chariot | 5 of 130 | the gold pops |
 | `u_medieval_desktop_nonum` | Footman, Pikeman, Crossbowman (aimed), Destrier Knight | 5 of 120 | the gold pops ("+25") |
 | `u_bronze_phone`, `u_medieval_desktop` (numbers on) | the same | 5 of 130, 5 of 120 | the damage numbers and gold pops in the display face: the same values, places, sizes and outlines (`boards/pairs/goldpop_x4.png`) |
-| `b_rose_keep_phone` | the Rose Keep, eight turrets, forts, crumble 0-3, the collapse | 0 of 24 | the sky; and at frame 30 a fort's crossbowman 1-2 px off (an idle phase: identical again from frame 130) |
+| `b_rose_keep_phone` | the Rose Keep, eight turrets, forts, crumble 0-3, the collapse | 0 of 24 | the sky; and at frame 30 a fort's crossbowman 1-2 px off: an idle phase, since live against a second live run (batch G, 14:18 UTC) differs there by the same 2,341 px and in 6 of 24 frames |
 | `n_bronze_phone`, `_desktop` | the Net Caster and the Polybolos (above) | 0 of 110, 0 of 5 | the two turrets' sheets, the gold pops, the sky |
+
+The control (batch G): `u_bronze_phone` live against a second live run differs in all 130 frames, in the sky only (at
+most 68 levels), which is the probe page's ambient phase again (job 6's nit 2, still open).
 
 - **The live game draws the same**, but for item 1's numbers in the display face and f4ac56b's two turrets: no new
   band, glyph, pip, number style, pose or lean on live content, no signature tell, and the world as on live.
@@ -3039,8 +3089,94 @@ unchanged layouts.
   `18-signatures-1` ("replay content 5c10bf62 does not match current content a4910167") before any browser runs:
   on ec1f521 no golden is checked across Chromium, WebKit and Firefox, the release's one check of B13's cross-engine
   determinism. Add golden 18's fixture to the bundle's contents (`rawSignatures1` from `tests/fixtures/signatures1.ts`,
-  compiled as `src/sim/test/helpers.ts`'s `fixtureSig1` is), then CI's e2e must pass the spec in all three browsers. Nothing in my checks suggests the sim itself is non-deterministic
-  (goldens 01-18 re-simulate in Node), but the spec is the release's evidence.
+  compiled as `src/sim/test/helpers.ts`'s `fixtureSig1` is), then CI's e2e must pass the spec in all three
+  browsers. Nothing in my checks suggests the sim itself is non-deterministic (goldens 01-18 re-simulate in Node), but
+  the spec is the release's evidence.
+
 Nits:
 1. The gallery has no `card-<id>` variant for turrets, so a card detail's check has to go through the album
    (`cards8.mjs`); a `card('net_caster')` line in `src/dev/screens/page.tsx` would let the screen gallery cover it.
+
+### 5. FACES' Medieval pilot (fd7db00 on `faces`)
+
+Under review: branch `faces` fd7db00 (main-ipy06f d91bc16 merged in) against ec1f521, whose Medieval art is live's.
+Evidence: FACES' boards and captures in `S/faces/` (`boards/pilot_board.png`, `pilot_zoom.png`, the portraits; the
+battle pairs `evidence/faces_med_*` on three seeds, phone and desktop; the Army screen `evidence/cards_medieval_*`),
+`S/faces/pilot_checks.md`, `pilot_parity.txt`, FACES' report sections 3-4; my own checks in `S/review/j7/faces/`.
+
+#### What I checked myself
+
+- **Clips and timing** (every human Medieval card's 1x, HD and extras JSON, 56 sheets, ec1f521 against fd7db00):
+  `animations` identical on all 56 (the same clips, frame names and sequences); `meta` identical but on the two stocky
+  sheets: the Flailman's `widthLu` 48.0 -> 49.2 and its death effects' scales 0.600 -> 0.615 and 0.775 -> 0.784, the
+  Kennel Master's 40.7 -> 41.5 and 0.509 -> 0.519, 0.713 -> 0.720. That is FACES' report to the digit.
+- **Bytes**: the 17 cards' and two skins' sheets 16.30 -> 16.12 MB (-1.1 %); the largest growth the Warhammer
+  Sergeant's HD sheet (+7.5 %), the largest fall the Siege Belfry's HD (-14 %). FACES' pixel counts (0.986-1.014 of the
+  shipped), team fill (at least 18.1 %) and colour rule hold by their table.
+- **The two skins**: Tin Can and Greenwood Archer carry their base cards' new heads (the Footman's moustache and small
+  eye, the Longbowman's goatee and lid), with clarity parity IoU 0.964 and 0.991 (`faces/skins_idle.png`).
+- **The card portraits** of the Herald, the Alchemist, the Pikeman, the Crossbowman and the Longbowman before and after
+  (`faces/portraits_women.png`).
+
+#### The look, at x4, card scale and game scale
+
+- **Every card reads apart, and the faces stay in A11's style.** At x4 (`pilot_zoom.png`) the kit gives each role its
+  own person, as the look notes always described them: the Friar's shut happy arcs, the Pikeman's grey beard and
+  downward look, the Flailman's black beard and grin, the Sergeant's walrus moustache and scar, the Squire's freckles,
+  the Greatsword Knight's handlebar. The same chunky shapes, outline and cel light as the bodies; nothing uncanny. At
+  card scale on the Army screen (cards about 50 px wide) the faces read apart through the beards, the hair's value and
+  the eye shapes; the beardless and hooded ones (the Squire Pair, the Herald, the Brigand, the Crossbowman in its coif)
+  less so. At game scale they come down to beard and hair masses and the eye's white, which the kit now keeps.
+- **T-R2 at card size: answered for the deck as a set**, not for every pair. "Every human has the same face" is no
+  longer true on any card; telling the three young or hooded faces apart still takes the card detail.
+- **The narrowed squints** (the Longbowman 0.42, the Pikeman 0.46, the Yeoman 0.36): with the white kept, they read as
+  aiming and weathered at card scale, not sleepy or angry. Keep them, but see S2-1.
+- **The stocky build**: the torso box follows the girth by up to 1.3 lu, about 2 px at game scale, so a stocky body
+  stands a hair further off in melee; the death puffs 1-2 % bigger. Neither shows in play. Accept.
+- **The two women**: the Herald (snub nose, pointed jaw, a lash, the bun under the beret) and the Alchemist (grey hair
+  in a bun, goggles, a hooked nose, no beard) are drawn with the men's proportions and no glamour, as section 3.7
+  asks. But neither reads as a woman at card or game scale: the Herald's bun hides behind the beret and the lash is a
+  pixel or two; the Alchemist reads as an old alchemist with grey hair. If the owner wants women to be seen, each needs
+  one cue that survives at 20-30 px (the bun or a braid out from under the beret; the Alchemist's knot as its own
+  shape), still without glamour (nit 1).
+
+#### A pattern to break before the roll-out: lids follow complexion
+
+FACES' plan table (section 3.3) pairs the heavy lids with the darker complexions. Every eye with a lid of 0.36 or more
+sits on a warm, tan, olive or brown face (the Crossbowman 0.50 brown, the Pikeman 0.46 tan, the Longbowman 0.42 warm,
+the Yeoman 0.36 tan, the Flailman 0.36 olive, the Herald 0.36 olive), while no fair, rosy or porcelain face has a lid
+over 0.30, and all three porcelain faces (the Squire, the Alchemist, the Belfry's young archer) have wide open eyes.
+Each choice is reasonable alone (an archer squints, an elder's lids are heavy); together, across a deck, they say
+"darker skin, narrower eyes", a stereotype a player can notice even if no one meant it. The faces are small in battle,
+but the card detail and the Army screen show them big enough.
+
+#### AI tells (the twelve rules of `docs/research/ai-tells.md` Part 8)
+
+- 1 Specific, not average: yes. The pilot removes the one-face-for-everyone convergence (X-1, the audit's T-R2); the
+  faces come from each card's look notes.
+- 2 Seen in its set at game scale: yes. The 17 cards side by side at card and game scale, three battles on both
+  viewports, the Army screen.
+- 3 No residue: yes.
+- 4 One measured look: yes. The head kit keeps the face kit's joints, outline and cel light; the hats fit.
+- 5 Detail with a purpose: yes. The detail is in the face, where the eye goes, and reduces to masses at game scale.
+- 6 Things work: yes. Eyes keep their white at 20-30 px, pupils no longer hide under brims, the expressions (grit,
+  KO, the smile) still play.
+- 7-9: not touched. 10 Names and flavour: the plan's names and strings are unchanged ("its" for the two women).
+- 11-12: not touched.
+
+#### Verdict, item 5
+
+**The roll-out to the other ages can go ahead**, with one change first and two for the kit:
+- **S2-1 (FACES, before the pilot merges and before the next age renders): decouple lids from complexion.** Re-deal the
+  Medieval complexions (or lids) so heavy lids and squints fall on light and dark faces alike, and give at least one
+  dark face the wide or round eyes; add a column to each age's plan table that lists lid by complexion, and check it
+  before render. Complexion is per-card data, so the fix is a re-render, not a kit change.
+- **S2-2 (FACES, the roll-out's rule):** for every age, before render, a card-scale board of the deck's faces side by
+  side (the Army screen's size), not only x4 heads: T-R2 has to be answered where players see cards.
+
+Nits:
+1. The two women: one silhouette cue each that survives at card and game scale (above), if the owner wants them seen.
+2. The beardless young faces (the Squire Pair, the Belfry's archer) and the hooded ones are the hardest to tell apart
+   at card size; when an age has several, vary their hair value or headgear colour, not only the eyes.
+
+Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2 S2, 2 nits.

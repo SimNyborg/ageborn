@@ -5,6 +5,17 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-22 ~18:40 UTC: **job 3 done** (the held shield ball, a live fix; section "Job 3" below). `main-ipy06f`
+  35372c9 merged (b276c6a). The proxy `shield_ball` is in the live B12 set (6597a52, 2aebe4c, 4595f15: GATES' files,
+  approved, GATES told first). From tier V the bot reads a held shield ball and answers it (048f1b1, e5d13f7, 73ffc99):
+  tier VII now loses 29% in Short War and 34% in Standard War (80% and 88% before; 27.8% and 37.5% at n = 400). The
+  flag ball and the long-range ball also fall; every other row of the full live B12 smoke is unchanged. No match of
+  the live regression moves. On drop content the cover ball now passes its gate (19% / 45%).
+- 2026-12-21 ~16:40 UTC: **job 2 done** (the held long-range ball, a live fix; section "Job 2" below). The proxy
+  `longrange_ball` is in the live B12 set (49642c0, 92156fa, bc9aa3b: GATES' files, approved), and from tier V the bot
+  answers a held long-range ball (f759642): against it tier VII now loses 34% in Short War and 44% in Standard War
+  (73% and 74% before; gate 45%); every other row of the full live B12 smoke is unchanged. The live regression is
+  re-recorded with the four moved matches named (5b5f868).
 - 2026-12-21 ~12:48 UTC: **preview with SIG-CONTENT's job 4** (`sig-content` da3b5a5 on this tree: job 3 plus the
   matrix 62bae6a with riders counted with their carrier; scratch copy `S/sig-ai/snap-j4`, log `S/sig-ai/verify_j4.log`;
   run through `S/bin/heavy.sh SIGAI`, as the coordinator now asks for deterministic match batches). Every check passes
@@ -56,7 +67,296 @@ scratch `S/sig-ai/`.
   3-6 (raid guard, the Legion's answers, Cover first, pairs, form-up hold, chargers, War Cry timing, mistake, styles).
 - 2026-12-15 ~09:21 UTC: the live regression recorded at c05a3fd (d470990), before any signature rule.
 
+## Job 3: the held shield ball (a live fix, 2026-12-22)
+
+GATES' G5 ablation (`sig-gates` 44be3d1, `S/wt-sig-gates/reports/sig1/g5.ablation.short/ablation.md`) found that the
+cover ball's gain is not the drop's: shooters held at 800 behind Shield Wall infantry (Hide Shield and Shield Bearer
+in the Infantry slot with their live resists, no Cover) beat tier VII 83% in Short War on the live rules, 82% on drop
+content. Job 2's answer left it there: its shooters are not Long range, so `balls.ts` never woke up for them.
+
+### Task 1: the proxy in the live B12 set
+
+`shield_ball` (`tools/proxies.ts`, 6597a52) is `cover_ball` on the live rules: its settings (weights
+[3, 3, 0, 1, 1, 3, 3], Hold at 800 like `flag_ball`, the flag ball's research) with a plan read from live fields: the
+age's Infantry Common with the `resist` ability (the Shield Wall, A5.3) in the Infantry slot and the age's other
+non-Legendary Ranged cards in the empty slots. In Short War these are the cards of the ablation's live entry (Hide
+Shield, Shield Bearer, Footman in front; Bolas Thrower and Atlatl Thrower, Rhodian Slingers and Discus Thrower,
+Crossbowman and Yeoman Archer behind); later ages field their own Shield Wall troop (Highlander, Iron Mantlet), where
+the drop's `cover_ball` keeps the baseline Infantry (the drop has no Cover troop there). It joins `EXPLOIT_PROXIES`
+with a gate of ≤ 45% (`tools/exploits.ts`, 2aebe4c) and the proxy test checks its cards (`tools/test/proxies.test.ts`,
+4595f15). GATES' files, edited with the orchestrator's approval after telling GATES (no clash; GATES maps
+`exploit.shield_ball.*` to G7). Against the AI before the fix (live, n = 100, seeds 1+): **80% in Short War, 88% in
+Standard War**.
+
+### Why the ball wins
+
+- **By tier** (the AI before the fix, n = 100, Short / Standard War): III 78% / 92%, V 63% / 88%, VII 80% / 88%, X 92%
+  / 88%. Unlike the long-range ball, no tier copes, and Standard is worse everywhere.
+- **No tier flag explains it** (each switched off alone at tier VII, Short War): the held-line reading is the one that
+  matters, and it helps (94% without it); `waveCommit` 79%, `econPlan` 85%, `baseTurrets` 77%, bait 80%, bait
+  discipline 79%, the Home reserve 82%, ring reading 81%, research timing 76%, counter depth 3 76%, no Hold 79%, no
+  Fall back 80%, job 2's answer off 77%.
+- **The proxy's own parts** (each removed alone, tier VII, Short War): on Charge instead of the hold it wins 2%; with
+  the baseline Infantry in front instead of the Shield Wall troop 49%; without the extra shooters in slots 6-7 74%;
+  with the Balanced research 69%; without Mail, the Shield Wall research or Ranged Weapons alone 79%, 80%, 85%. So it
+  is a held line with a Shield Wall front, not its shooters, that wins.
+- **Traced** (`S/sig-ai/job3/scratch/diag.ts`, `timeline.ts`, `econ2.ts`): the ball invests early (its army is worth 4
+  at 1:00 and 114 at 3:00) while the bot pushes into its two turrets and then banks for a wave against the turrets
+  plus 1.5× the held line (D up to 2,450 by 5:25); the ball masses to the pop cap, charges at about 5:35 and wins the
+  fight at equal value: the bot's Infantry traded 0.58 and its Heavies 0.65 of their value. The bot's base then
+  crumbles in the Siege rope (three quarters of its base damage in Short War).
+- **What beats it on the baseline cards** (scripted plays against it, n = 20 each, Short War): none of Hold at 400,
+  600 or 800, mass-then-charge, the flag ball's stance, a Heavy-weighted or an Infantry-weighted Charge win more than
+  20%; only `mass_splash` wins (85%), with cards the baseline plan lacks (arcs, a call-in, a Legendary, splash
+  turrets).
+- **The bot's composition** (a train-score bonus of 8,000 for one role group against any held ball, tier VII, Short
+  War): Infantry 47%, Ranged 56%, Support 71%, Anti-armor 77%, Heavy 79%; a Heavy penalty of 8,000 51%. With the
+  Infantry bonus its Infantry traded 0.73 and its Heavies 0.75 of their value. A likely reason, not traced: the
+  Heavies walk slower (55-60 against 65-72) and take 4 s to train, so they reach the shield front late and alone.
+- **Not it**: job 2's answer woken for any held shooter line brings the ball to 66% / 80% and costs the flag ball in
+  Standard War (21% → 37%). The Home power sat reloaded but unaffordable a third of the time the ball was in reach;
+  keeping its cost helped alone (67% / 77%) but added nothing on top of the answer below (two seed sets).
+
+### Task 2: the answer (`src/ai/balls.ts`, `brain.ts`, `book.ts`)
+
+From tier V (`TierParams.answersBall`, as job 2):
+
+1. **The read.** A shield ball is a held enemy line (its ground troops between mid-lane and its gate zone while it
+   Holds) worth 300 or more in which Shield Wall troops make up a quarter or more and at least two (100 gold). The
+   book reads them from the cards (`UnitCard.shieldWall`): the `resist` ability against shots on the live content,
+   Cover in drop 1. The bot reads it once the enemy has held its line 20 s (the "set ball" time the held-line reading
+   already uses), on top of the tier's observation delay and decision interval, so it never switches on the first
+   frame. It remembers the read for 2 minutes, as a player remembers how the enemy plays: the front thins in the
+   fight, the ball charges at the pop cap and holds again.
+2. **Waves at parity.** While it remembers and the enemy holds a line, that line's D is its plain value (it stands at
+   its flag, outside its turrets' reach) and a wave goes once the bot's army is worth as much (1.0, the wave margin
+   included). A shield front needs parity, where job 2's 0.6 breaks a thin one; where both read, job 2's 0.6 applies.
+3. **Infantry, not Heavies.** While it remembers, Infantry cards get +8,000 in the train scores (a bonus inside the
+   score, scaled by the attack clock like every term; the bot still trains Heavies).
+4. **One base turret, not two** (tiers VIII-X, whose `baseTurrets` is 2): while it remembers, the bot builds no second
+   base turret on spare gold; the ball holds out of the turrets' reach, and the gold goes to the army. Tiers V-VII
+   keep one at most anyway, so this changes nothing below VIII (the B12 rows are at tier VII).
+
+Each rule removed alone (live, n = 100, seeds 1+, Short / Standard War, from **29% / 34%** with all of them):
+waves at parity 45% / 57.5%; the Infantry bonus 56% / 69%; the 2-minute memory cut to 30 s 38% / 50%. The 20 s read
+delay costs nothing (an instant read: 29% / 33%). One base turret (rule 4, tiers VIII-X only): tier X 39% / 40% with it,
+54% / 47% without. Built and measured without effect, so left out: keeping the Home
+power's cost while the ball is near (42% / 51.5% with it, 39.5% / 48% without, averaged over seeds 1+ and 101+, with
+the 30 s memory), and letting the shield gate win over job 2's (30% / 36%). Tuned (with the 30 s memory): waves at
+0.8 33% / 50% and at 1.2 47% / 51%; Infantry +12,000 41% / 46%; a 20% share 36% / 48%.
+
+### Task 3: measured (live, through `heavy.sh`)
+
+**The full live B12 smoke** (`sim-cli exploits`, every proxy, Short and Standard War, n = 100, the A18.12, A2.9.12 and
+lane rows; 8,040 matches each, seeds 1+) with the AI before (4595f15: job 2's AI with the new row) and after (e5d13f7):
+
+| Row | Before | After |
+|---|---|---|
+| `shield_ball` Short | 80.0% (FAIL) | **29.0% (PASS)** |
+| `shield_ball` Standard | 88.0% (FAIL) | **34.0% (PASS)** |
+| `flag_ball` Short / Standard | 43.0% / 21.0% | 29.0% / 10.0% |
+| `longrange_ball` Short / Standard | 34.0% / 44.0% | 32.0% / 41.0% |
+
+Every other row has the same number before and after (139 of 149 lines; the other three changed lines are the three
+balls' "reaches the final age" medians), so no turtle, bait or other exploit row moves. The rows that fail both times
+are the live content's own (as in job 2): the five turtles at 0%, the bait gain +0.0, `no_power` 42% in Standard,
+`no_research` 51% in Short, `few_then_evolve` 11% against tier IV. Logs: `S/sig-ai/job3/logs/b12-before.b12.log`,
+`b12-after.b12.log`, `b12-cmp.txt`.
+
+**Release size** (the final candidate only, n = 400, seeds 1+): **27.8% [23.6, 32.3] in Short War and 37.5% [32.9,
+42.3] in Standard War**, both 95% intervals under the 45% gate. **Other seeds** (101+, n = 100): 30% and 32%; the flag
+ball 31% and 8%; the long-range ball 40% and 48% (job 2 measured 41% and 48% there, so its Standard row stays at its
+gate as before).
+
+**By tier after the fix** (n = 100, Short / Standard War; before in brackets): III 78% / 92% (78% / 92%: tier III does
+not answer), V 20% / 31% (63% / 88%), VII 29% / 34% (80% / 88%), VIII 31% / 41%, X 39% / 40% (92% / 88%). Without the
+turret rule (rule 4) tier X stood at 54% / 47%, worse than VII: its second base turret was the difference (with one
+base turret in every match it fell to 22% / 38%; the rule keeps one only while the read lasts). The B12 rows above ran
+on e5d13f7, before rule 4; at tier VII rule 4 takes the same path (one base turret either way), and the row gives the
+same 29.0% / 34.0% on 73ffc99.
+
+### Task 4: the live regression
+
+No match of `signatures.live.test.ts` moved: all 18 keep their job-2 commands and final hashes, so nothing is
+re-recorded (the test's header says so). A trace of the 18 (`S/sig-ai/job3/scratch/why3.ts`) shows why: no bot reads
+a shield ball in any of them.
+
+### The quality rules
+
+- **Ordinary players do not meet it.** The rules read only a held line with a Shield Wall front, so the Balanced
+  script (Charge) and an archer lover on Charge (Ranged weight 5 of 10) play the same matches as before against tiers
+  V, VII and X (n = 40 each, Short War: identical final hashes; `S/sig-ai/job3/scratch/players.ts`). The B12 rows
+  that do not hold a ball keep their numbers (above), and the live tier ordering is unchanged (the suite's
+  `tierOrder.*` files pass; the Balanced brains there play the baseline plans on Charge).
+- **What a player who likes archers meets from tier V.** On Charge: the bot of before. Holding a line, from tier V the
+  bot reads a shield ball only when Shield Wall troops are a quarter of that line for 20 s. The Footman is the Medieval
+  starter's Infantry, so an archer player who Holds a Medieval line with Footmen in front is read: in 13% (tier V),
+  21% (VII) and 25% (X) of the bot's decisions against the scripted archer holder (Ranged weight 5, Hold at 800), and
+  in 18-23% against a Balanced holder (Hold at 600). The bot then attacks that line once its army is worth as much as
+  the line, and trains more Infantry, for 2 minutes after it last saw it. Those scripted holders lose every match to
+  tiers V-X before and after, so the change does not show in their results.
+- **A person's read, not a perfect counter.** The read needs the enemy to have held its line 20 s (the held-line
+  reading's own "set ball" time), on top of the tier's observation delay (510 ms at VII) and decision interval
+  (850 ms); it never switches on at the first frame of a hold. The delay costs nothing measurable (an instant read:
+  29% / 33%). The Infantry bonus is one term of the train score, not a forced pick: the bot keeps training Heavies
+  (against the ball, Infantry is 76% and Heavies 15% of its trains by value at tier VII in Short War, from 54% and
+  35%), and the tier's mistakes (over-committing, floating gold) apply as always.
+
+### Drop 1 and G5's held balls (drop-1 matrix of `main-ipy06f` 35372c9, through `heavy.sh`)
+
+On drop content the book reads Cover as a shield, so the answer also meets the drop's cover ball. Before is job 2's AI
+(4595f15), after is this job's (e5d13f7; the turret rule of 73ffc99 changes nothing at tier VII). Short / Standard
+War, n = 100, seeds 1+:
+
+| Row | Before | After | Gate |
+|---|---|---|---|
+| `cover_ball` (drop) | 80% / 74% | **19% / 45%** | ≤ 45% |
+| `cover_ball`'s cards on the live rules (G5's `liveRules` reference)¹ | 83% / 73% | 23% / 49% | reference |
+| `cover_ball`: matches at the Final Bell (vs the Balanced script's 0%) | 4% / 2% | 5% / 3% | ≤ 0% + 2 |
+| `legion_screen` (drop) | 67% / 70% | 65% / 69% | ≤ 45% |
+| `legion_screen` on the live content (G5's `live` reference) | 36% / 54% | 39% / 53% | reference |
+| `raider_rush` | 5.0% / 0.0% | 5.0% / 0.0% | ≤ 25% |
+| `mono_momentum` | 0.0% / 0.0% | 0.0% / 0.0% | ≤ 35% |
+| `mono_legion` | 5.0% / 8.0% | 5.0% / 8.0% | ≤ 35% |
+
+¹ GATES' `live` variant is on `sig-gates`, not in this tree, so this row comes from a scratch copy of it
+(`S/sig-ai/job3/scratch/liverules.ts`: the drop's `cover_ball` plan on the live content against tier VII). Before the
+answer it gives the ablation's 83% exactly.
+
+Read as GATES' `LIVE_READ_PROXIES` reads them: the cover ball's drop rows sit under their live-rules rows + 2 (19 ≤ 25,
+45 ≤ 51; they did before too), and the cover ball now passes its 45% gate. The Final Bell share moved by one match
+each, so the Standard row now fails its + 2 slack by one match (Short failed before as well). The Legion screen's
+drop rows stay far over its live rows: the Legion's testudo is not a Shield Wall troop to this rule, and its Long range
+troops keep job 2's answer in charge (below, "Open").
+
+The other drop-1 checks: fuzz 200 25,282 commands, 0 rejected, 0 over the cap; tier ordering X vs I 100-0, VII vs III
+94-6 (n = 100); `value.legion` 56.5% with draws half (50 wins, 13 draws; band 50-62%).
+
+### Checks (2026-12-22, 73ffc99, through `heavy.sh`)
+
+- **Unit tests**: `balls.test.ts` 13 tests (7 for job 2, 6 for job 3: the cards, the read's thresholds, the 20 s read
+  and its D, the parity wave, the Infantry bonus and its 2-minute memory, the turret cap).
+- **The whole suite** (`vitest run --testTimeout=180000`: the machine ran at load 20-28 on 4 cores, and the default 5 s
+  timeout failed a dozen unrelated files on time alone): 404 files, 9,233 tests passed, 2 skipped, 1 failed. The one
+  failure is `src/sim/test/perf.test.ts`, the B3 budget of a sim replay (scripted players, no AI code): 12.97 s under
+  that load. It runs no AI code; I did not leave a `quiet.sh` run of it waiting, since POLISH held the quiet lock and
+  FACES a Blender slot for the next hour, and a waiting quiet job holds every heavy job behind it. The live
+  tier-ordering files (`tierOrder.*`), GATES' tool tests and the signature tests pass.
+- `tsc` on both projects and `eslint src/ai` and the three tool files: clean.
+- The live regression and the drop-1 checks as above; determinism as before (no new RNG draw, integer math only).
+
+### Open
+
+- **The Legion screen on drop content** stays at 65% / 69% against its 45% gate. The Legion's testudo is not a Shield
+  Wall troop to this rule, and its Long range troops keep job 2's 0.6 waves in charge. Counting a closed testudo as a
+  shield would wake this answer for it too; that is a drop-1 change, so I left it for the lead to decide.
+- **The long-range ball's Standard row** stays near its gate on other seeds (48% on seeds 101+, as job 2 measured).
+
+## Job 2: the held long-range ball (a live fix, 2026-12-21)
+
+GATES found (ec1f521, `S/sig-gates/diag/live-heldballs/`) that G5's Legion screen wins 78% against tier VII in Short
+War on the live content, where it has no Legion: a ball of Long range and Ranged troops behind a thin front, held at
+the flag (800) with the Support aura. The B12 exploit set never covered it. The lead wanted it fixed in the AI,
+outside the drops.
+
+### Task 1: the proxy in the live B12 set
+
+`longrange_ball` (`tools/proxies.ts`, 49642c0) is `legion_screen` without its testudo slot: the age's Long range Rare
+in the seventh troop slot, the Ranged Common and the Support aura weighted up, held at 800 like `flag_ball`, its
+research, saving for its picks. It joins `EXPLOIT_PROXIES` with a gate of ≤ 45% like `flag_ball` (`tools/exploits.ts`,
+92156fa) and the proxy test counts it (`tools/test/proxies.test.ts`, bc9aa3b). These are GATES' files, edited with the
+orchestrator's approval in small commits that name them; GATES reviews them at the merge. Against the AI before the
+fix (live, n = 100, seeds 1+): 73% in Short War, 74% in Standard War.
+
+### Why the ball wins
+
+- **By tier** (the AI before the fix, Short War): III 75%, IV 65%, V 38% (59% in Standard), VI 58% (72%), VII 73%
+  (74%), VIII 80%, X 92.5% (n = 100 for V-VII, 40 for the rest). The better the bot, the worse it does.
+- **Traced** (`S/sig-ai/job2/timeline.ts`, `slices.ts`): tier VII read the ball like any held line (its value ×1.5
+  plus the enemy turrets in the push gate's D), so it banked, researched and baited while the ball massed; its armies
+  were even at 5:00 (931 against 908, n = 20), then it lost the pop-cap fights (lost 1,680 to the ball's 1,247 by the
+  Siege), and at the Siege it had half the ball's army (649 against 1,226) and its base crumbled. Tier V, which reads
+  no held line, went at the ball whenever its army passed a small gate and kept it below 550 all match.
+- **By age** (one-age windows, n = 40): the ball is worst in Medieval (74%) and Gunpowder (62.5%), where the Yeoman
+  Archer and the Coehorn Crew outrange the bot's shooters by 200 lu; the Long range arcs land on standing troops and
+  miss walking ones (A2.7).
+- **Not the cause** (each switched off alone at tier VII, n = 100): the held-line reading, bait, waves, counter depth,
+  the power ROI bar, research timing and composition memory all left the ball at 67-82%.
+
+### Task 2: the answer (`src/ai/balls.ts`, f759642)
+
+From tier V (`TierParams.answersBall`), against an enemy army that fields Long range troops worth 150 or more (read
+from the cards: a Ranged troop whose first attack is an arc with a minimum range, `ShotFacts.minRange`):
+
+1. **Early waves** against a held long-range ball: its D is its own plain value (it holds at its flag, outside its
+   turrets' reach), and a wave goes once the bot's army is worth 0.6 of it.
+2. **Training, not banking**, against a set one (held 20 s, 300+ on the line) while the bot's army is worth less: no
+   bank, no bank-up wave, no Treasury goal from the failed gate.
+3. **No War Council item** while a set one masses.
+4. **No bait** into a held one: every bait charged the whole army at it.
+5. **Healers and splash**: Support cards +6,000 and splash cards +3,000 in the train scores against a held one (the
+   bot fielded 1% Support against the ball's 20%).
+
+Each rule was removed alone and measured (live, n = 100, seeds 1+, Short / Standard War, from 34% / 44% with all;
+the ablation ran on the version just before two neutral rules were dropped, 32% / 43%): early waves 66% / 70%,
+healers and splash 41% / 57%, no bait 42% / 54%, no War Council item 38% / 50%, training not banking 31% / 45%. Built
+and measured without effect, so left out: meeting a released long-range ball head-on, and moving the flag onto
+shooters that shell the bot's line from outside its turret cover (both 33% / 43% and 32% / 43% when removed). Tried
+and worse: keeping pace with every set ball (the flag ball rose from 43% to 54%), no over-commit into a set ball
+(the eager train in that mistake was keeping the army growing), stopping a pop-capped wave at a set ball, a bigger
+Support bonus (9,000: 48% / 52% in Standard).
+
+### Task 3: measured (live, through `heavy.sh`)
+
+**The full live B12 smoke** (`sim-cli exploits`, every proxy, Short and Standard War, n = 100, the A18.12, A2.9.12 and
+lane rows; 7,840 matches each, seeds 1+) with the AI before (bc9aa3b) and after (f759642): only the two
+`longrange_ball` rows moved, **73.0% → 34.0% (Short) and 74.0% → 44.0% (Standard), both now under the 45% gate**.
+Every other row has the same number before and after, so no other exploit row, turtle row or bait row moves. The
+rows that fail both times fail on the live content already (GATES' G7 notes): the five turtles at 0% (band 35-45%),
+the bait gain +0.0 points, `no_power` 42% in Standard (20-40%), `no_research` 51% in Short (≤ 30%) and
+`few_then_evolve` 11% against tier IV (≤ 10%). Logs: `S/sig-ai/job2/b12-old.out`, `b12-new.out`.
+
+**Other seeds** (101+, n = 100): 41% in Short War and 48% in Standard War, so the Standard row sits near its gate (a
+true rate of about 46%); stronger variants did not move it robustly (Support 9,000; waves at 0.5; splash 6,000:
+46-50% averaged over both seed sets).
+
+**Untouched by construction**: the Balanced brains of the tier-ordering tests play the baseline plan, which has no
+Long range card, so the rules never fire there (the live `tierOrder.*` results are unchanged; see the checks below).
+The flag ball (no Long range troops) is unchanged: 43% and 21%.
+
+### Task 4: the live regression
+
+The rules change live play on purpose, so `signatures.live.test.ts` is re-recorded (5b5f868). Four of its 18 matches
+moved; in each, one side held with Long range troops and a tier V+ bot on the other side read its ball (held, never
+set; `DecisionTrace.ball` now reports the reading):
+
+| Match | Who read whose ball | Before → after |
+|---|---|---|
+| `short boomsworth VI vs twins VII` | Twins VII read Boomsworth's (a Long range card in every age) 28 times from 4:08 | Twins win, 9,180 → 8,868 ticks |
+| fuzz 1 (Short, Warden VIII vs Moss IX) | Warden read Moss's (Yeoman Archer) 20 times from 5:48 | Moss wins, 9,042 → 9,085 ticks |
+| fuzz 3 (Standard, Tempest X vs Boomsworth VI) | Tempest read Boomsworth's 20 times from 3:48; Boomsworth read Tempest's (Trench Mortar) 9 times from 9:53 | Boomsworth won; now Tempest (tier X) wins |
+| fuzz 5 (Standard, Tempest VI vs Echo VI) | Tempest read Echo's (Yeoman Archer, Arc Lobber) 31 times from 4:46 | Echo won; now Tempest wins |
+
+The other 14 keep their c05a3fd results; the old rows stay in comments next to the new ones.
+
+### Checks (2026-12-21, 5b5f868, through `heavy.sh`)
+
+- **The whole test suite** (`vitest run`): 402 files, 9,199 tests passed, 2 skipped; the live tier-ordering files
+  (`tierOrder.*`), GATES' tool tests and `balls.test.ts` (7 tests, one per rule) among them. `tsc` on both projects
+  and `eslint src/ai` clean.
+- **Drop 1 keeps its behaviour** (drop-1 matrix 2e10a86): fuzz 30 and the clone test green; fuzz 200: 25,158
+  commands, 0 rejected, 0 over the cap; tier ordering X vs I 99-1, VII vs III 88-12 (n = 100, the same as before:
+  the baseline plans have no Long range card); `value.legion` 59% with draws half (52 wins, 14 draws, as before);
+  GATES' rows of the SIG-AI brief pass (Short / Standard, n = 100): `raider_rush` 1.0% / 0.0%, `mono_momentum` 0.0%
+  / 0.0%, `mono_legion` 3.0% / 7.0%.
+- **G5's held balls on drop content** (GATES' failing rows; for information): the Legion screen falls from 77% / 78%
+  to 65% / 68% with this answer (it fields Long range troops), still over its 45% gate; the cover ball (Cover and
+  shooters, no Long range card) stays at 82% / 78%.
+
 ## The rule above all: live content plays exactly as today
+
+(For the signature rules. Jobs 2 and 3 above are live rules outside the drops: job 2 changed four of the regression
+matches on purpose, and the table was re-recorded for it, 5b5f868; job 3 changed none.)
 
 Every rule keys on content fields that live content does not carry (`cover`, `raider`, `hardened`, `testudo`,
 `firstHitBonus.runUpLu`, `AttackDef.shove|shatter|aim|coverPass`, siege range, `UnitDef.formation`,

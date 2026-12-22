@@ -31,6 +31,8 @@ export type ShotArea = 'single' | 'splash' | 'pierce' | 'cleave' | 'chain' | 'li
  */
 export interface ShotFacts {
   range: number;
+  /** The attack's minimum range, milli-lu (0 without one): a Long range arc cannot hit inside it (A2.7, H6). */
+  minRange: number;
   dmgType: DmgType;
   area: ShotArea;
   /** Splash radius, milli-lu (0 without splash). */
@@ -162,6 +164,11 @@ export interface UnitCard {
   formationBreaker: boolean;
   /** A periodic boon to allies (`periodicShieldAura`: a War Cry in drop 1): its period in ticks, or 0. */
   warCryTicks: number;
+  /**
+   * A shield against shots (SIG-AI job 3, `balls.ts`): the card's Shield Wall (the `resist` ability against attacks
+   * from range, A5.3) or, in drop 1, its Cover (A18.17.4). A held line with these in front is a shield ball.
+   */
+  shieldWall: boolean;
   /** The card's signature facts, or null for a card without any drop field (every card of live content). */
   sig: SigCard | null;
 }
@@ -360,6 +367,7 @@ export function shotFacts(a: AttackDef): ShotFacts {
   const proj = a.projectile;
   return {
     range: a.range * MILLI,
+    minRange: (a.minRange ?? 0) * MILLI,
     dmgType: a.dmgType,
     area: areaOf(a),
     splash: (a.splashRadius ?? 0) * MILLI,
@@ -569,6 +577,7 @@ export function cardBook(content: CompiledContent): CardBook {
       diver,
       formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true,
       warCryTicks: cry?.kind === 'periodicShieldAura' ? msToTicks(cry.everyMs) : 0,
+      shieldWall: u.abilities.some((a) => (a.kind === 'resist' && a.minSourceRange > 0) || a.kind === 'cover'),
       sig,
     };
   }

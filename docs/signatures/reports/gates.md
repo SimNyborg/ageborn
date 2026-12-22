@@ -5,6 +5,17 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-22 ~14:37 UTC: merged `main-ipy06f` 2ae287d (b303134) and built the lead's two new readings (95881d1,
+  section below): G1 against each card's live row, and the cover ball's G5 row against the same cards on the live
+  rules. Green: the tools suite and the integrity test (27 files, 288 tests), typecheck (both configs), lint. The
+  whole table runs once, on the lead's T hash (drop1.ts tuning, the shove without knockback, the regenerated
+  matrix): G1 x3 with live rows, G5 x2 with both live readings, G6, G7 with its live baselines, the duels, the raid
+  report, the ablation, then G9 under `quiet.sh` (`S/sig-gates/smoke.sh`, about 2 hours of batches).
+- 2026-12-21 ~16:05 UTC: the lead's G5 requests are in (44be3d1): the Legion screen read against its live row, and
+  the cover ball's ablation (no drop gain: 83% on live rules with the same cards). Everything is committed and green
+  (the tools suite and the integrity test, 27 files and 280 tests; typecheck; lint). Next: the whole table again on
+  the orchestrator's next `main-ipy06f` (CONTENT's matrix 62bae6a with riders and the shove in reach), the deterministic
+  batches through `heavy.sh` and the G9 bench through `quiet.sh` (`S/sig-gates/smoke.sh`, about 45 minutes).
 - 2026-12-21 ~13:35 UTC: every smoke batch ran on ec1f521 with the 2e10a86 matrix (the gate table below), through
   `heavy.sh` since 11:49 (the orchestrator's rule: deterministic batches leave the quiet lock to timings), plus G7's
   live baselines. New since 782a291: riders counted with their carrier (e1e548d), G6's unexercised rows judged by
@@ -50,12 +61,17 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 | 5 | The match gates: G1 batches (`balance --signatures 1 --card-format w1.<age>`), G6 (`formations`), G7 (the drop's balance mirror and exploits rows), G8 (`exploits` mono Heavy rows, `duels`, `sigrows`), G9 (`bench`), the new-player raid report (`sigrows`), the Legion's item 45 duels (`duels`) | tools done; smoke after the regeneration | see git log |
 | 6 | The gate report (`tools/signatures/report.ts`, `sim-cli gates`) | done | see git log |
 
-## How to run the gates (smoke size, one age window per batch, through `S/bin/quiet.sh SIGG`)
+## How to run the gates (smoke size, one age window per batch)
 
 `S/sig-gates/smoke.sh [batch ...]` runs every batch below in order (resumable: a batch with a report is skipped
-unless `FORCE=1`), logs to `S/sig-gates/logs/smoke-<batch>.log` and rebuilds the gate table. Batches: `duels`,
-`g1.<age>`, `g5.short`, `g5.standard`, `g6.<age>`, `g7.mirror.<format>`, `g7.exploits.<format>`, `g7.lane`,
-`sigrows`, `bench`, and the reported `g1w2.<age>`. By hand:
+unless `FORCE=1`), logs to `S/sig-gates/logs/smoke-<batch>.log` and rebuilds the gate table. The match batches are
+deterministic and go through `S/bin/heavy.sh SIGG` (the orchestrator's rule of 2026-12-21); only the G9 bench, a
+timing, goes through `S/bin/quiet.sh SIGG`. Batches: `duels`, `g1.<age>` (with `--live-rows`), `g5.short`,
+`g5.standard`, `g5.liverules.<format>` (the cover ball's reference: `--variant live`), `g6.<age>`,
+`g7.mirror.<format>`, `g7.exploits.<format>` (the B12 list read from the tree's `EXPLOIT_PROXIES`), `g7.lane`,
+`sigrows`, `g5.ablation.short`, the live baselines `live.g5.<format>` and `live.g7.*` (no `--signatures`, to
+`reports/sig1-live/`), `bench`, and the reported `g1w2.<age>` (when named). By hand (shown with `quiet.sh`, as
+first written; the batches now use `heavy.sh`):
 
 All commands from the worktree root; reports go to `reports/sig1/<batch>/` (`--out`), the gate table to
 `reports/sig1/gates.md`.
@@ -63,7 +79,7 @@ All commands from the worktree root; reports go to `reports/sig1/<batch>/` (`--o
 ```sh
 # G1: the changed cards of one age in their one-age window (repeat for bronze, medieval)
 S/bin/quiet.sh SIGG 40 "G1 stone" npx tsx tools/sim-cli.ts balance --signatures 1 --card-format w1.stone \
-  --cards <the changed Stone cards, from reports/sig1/gates.md> --no-mirror --no-scenarios --out reports/sig1/g1.w1.stone --no-gate
+  --cards <the changed Stone cards, from reports/sig1/gates.md> --no-mirror --no-scenarios --live-rows --out reports/sig1/g1.w1.stone --no-gate
 # G5 and G7/G8's exploit rows: one format per batch
 S/bin/quiet.sh SIGG 40 "G5 short" npx tsx tools/sim-cli.ts exploits --signatures 1 --formats short --no-lane --out reports/sig1/exploits.short --no-gate
 # G6: the formations, one age per batch (per-card rows on and off, then the breaker scenarios)
@@ -178,7 +194,7 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | G3 two answers | 2 answers ≥ 55, one costing no more | 54 of 61 | FAIL |
 | G4 distinctness | no fighting pair r ≥ 0.92 | 31 of 393 pairs | FAIL |
 | Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS |
-| G5 exploit proxies | A18.17.14 ceilings | **`cover_ball` 82.0% (Short) and 77.0% (Standard), `legion_screen` 77.0% and 78.0%** against ≤ 45% (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
+| G5 exploit proxies | A18.17.14 ceilings; `legion_screen` read against the same proxy on the live content (+2 points at most, the lead's reading) | `legion_screen` against its live row: Short 77.0% against 78.0% (-1.0, PASS), Standard 78.0% against 74.0% (+4.0, FAIL; 100 matches each, CIs ±9). **`cover_ball` 82.0% (Short) and 77.0% (Standard)** against ≤ 45%, a live finding by the ablation (83% on live rules with the same cards) (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
 | Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9; Hoplite vs Legion 41.5% | PASS |
 | G6 formations, member rows | +2 to +8 per card; a forced row in threes where on and off score the same in every seed | 6 of 14: Hide Shield +6.5, Spear Hunter +2.0, Hunting Wolves +7.2, Shield Bearer +6.3, Phalangite +5.3, Pikeman +4.5. Fail: Footman -1.5, War Chariot +0.3, the Legion's testudo +1.0, Kennel Master -2.0, Destrier Knight -0.5; forced rows: Tuskback -0.8, Beast Caller -0.5, **Sabertooth 0.0 even in threes** (it leaps, so it never stands linked: its Pack never forms). Smoke CIs ±2-9 points | FAIL |
 | G6 formations, breakers | the value to ≤ 0, or a cut ≥ 5 | 16 of 25 pass. Fail: the Rockfall Shaman leaves the Stone wall +1.0; the leaper and the shove do not cut the Phalanx (+5.2, +3.2 against a +2.2 neutral), braced troops do not cut the Wedge (+2.9 Stone, +2.8 Bronze, +2.7 Medieval), the Cave Bear's daze leaves the Pack +1.5, the Bronze Phalanx is worth 0 against a chariot, the testudo's breakers cut 3.4-3.5 of a +3.4 value (the slow, -0.1, and the siege bolts and melee, 0.0, pass) | FAIL |
@@ -196,15 +212,24 @@ worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/
 | drop content, Cover off for every card (`--variant cover.off`) | 82.0% | - | - |
 | drop content, the testudo off (`--variant testudo.off`) | - | 77.0% | 34.0% |
 | drop content, the bot on a 7-troop baseline (50 matches each) | 76% | 78% | 28% |
-| live content (no drop card exists) | 41.0% | 78.0% | 43.0% |
+| live content, each proxy's plan built there (the Cover slot falls back to the Bonker and the Hoplite) | 41.0% | 78.0% | 43.0% |
+| live content's rules, the drop's plan (the ablation's `live` entry) | 83.0% | - | - |
 
 The Legion screen's win comes from its composition (Long range and Ranged held at 800 with the aura), which wins
 as much on the live content, where it has no Legion: a held long-range ball the B12 set does not cover, so a
-finding about the live game. The cover ball doubles from the live content to the drop's (41% to 82%), but not
-through Cover: the drop's other changes carry it (its shooters, the Snag slows, or the AI's drop-1 behaviour). My
-proxies field 7 troops where the A2.14 bot fields 5; with the bot on 7 the numbers barely move, so that is not it
-either. Reports: `reports/sig1/g5.coveroff.short`, `reports/sig1/g5.testudooff.short`,
-`S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
+finding about the live game (the lead: SIG-AI fixes it; until then G5 reads the Legion screen against the same
+proxy on the live content, +2 points at most, `LIVE_READ_PROXIES`). My proxies field 7 troops where the A2.14 bot
+fields 5; with the bot on 7 the numbers barely move, so that is not it either.
+
+**The ablation** (`sim-cli ablation`, the lead's request; 44be3d1; Short, 100 matches per entry on paired seeds, the
+drop's plan in every entry): the cover ball wins 82.0% on the drop's content and **83.0% with the same cards on the
+live content's rules**; no single revert (the 14 drop-changed cards of either plan, the formation links, the AI's
+drop-1 rules) moves it beyond its noise (-3 to +4 points). The "41% on live" above was my plan's artifact: the cover
+ball's infantry slot takes the content's Cover card, so on the live content (no Cover anywhere) it kept the Bonker
+and the Hoplite; with the Hide Shield and the Shield Bearer there (their live resists, no Cover) the same held
+shooter ball wins 83% on live rules. So the cover ball is a live finding too, like the Legion screen, not the
+drop's. Reports: `reports/sig1/g5.ablation.short`, `reports/sig1/g5.coveroff.short`,
+`reports/sig1/g5.testudooff.short`, `S/sig-gates/diag/live-heldballs/`, `S/sig-gates/logs/probe-deck.log`.
 
 ## Findings on SIM M2 and M3 (2026-12-15)
 
@@ -265,6 +290,20 @@ DESIGN A18.17.14 and `docs/decisions.md` (SIG-LEAD, 2026-12-21) decided CONTENT'
    the same seeds against tier V; the forced row judges and the bots' row is reported.
 6. **G9** gates the replay time per unit-tick against +15%; the raw ratio and the battle sizes are reported; the
    850 ms budget stays gated for the drop's and the Legion's battles.
+
+## The lead's readings of 2026-12-21 and 2026-12-22, built (95881d1)
+
+1. **G1** (A18.17.14, `docs/decisions.md`): `balance --signatures 1 --live-rows` plays each changed card's row a
+   second time on the live content's rules (the `live` variant), in the same one-age window, on the same seeds and
+   with the same plans. A card passes when its row's 95% CI lies within ±6 of 0, or when the paired difference from
+   its live row (drop minus live, per seed) does. The card table shows the drop row, the live row and the difference.
+   A unit the live content lacks is held to 0: the Legion. (A situational power row would be too; drop 1 changes
+   none.)
+2. **The cover ball** (2026-12-22): read like the Legion screen, but against the same cards on the live rules (+2
+   points at most), not against the live batch's own plan: `exploits --signatures 1 --proxies cover_ball
+   --variant live` on the G5 row's own seeds is the ablation's live entry (83.0% on ec1f521, Short). The live
+   exploit itself is SIG-AI's job 3 (`shield_ball`, a live B12 proxy). `LIVE_READ_PROXIES` now names what each row
+   is read against: `legion_screen` the live batch (`reports/sig1-live/`), `cover_ball` the live rules.
 
 ## Evidence
 

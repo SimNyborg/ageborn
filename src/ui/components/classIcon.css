@@ -11,7 +11,7 @@
   --cls-air: #3c8ddb;
   --cls-legendary: #ffc23a;
   --cls-turret: #a08a70;
-  --cls-power: #b16cf0;
+  --cls-power: #5fe0b4;
   --cls-fort: #b0643f;
 }
 
@@ -96,8 +96,7 @@
   min-width: 64px;
   font-weight: 900;
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .ui-counters__row--good .ui-counters__label {
   color: #7ee08a;
@@ -172,8 +171,7 @@
   margin: 0 0 6px;
   font-size: 14px;
   font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 .ui-legend__body {
   display: flex;
@@ -227,8 +225,7 @@
   background: rgba(14, 17, 23, 0.75);
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 .ui-legend__notes {

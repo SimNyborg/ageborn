@@ -2,6 +2,56 @@
 
 Newest entry first. Each session appends what it finished, what is next, and anything the owner must do.
 
+## 2026-12-15 to 22: item 55's new look, the Future and Cosmic world, the world HD tier; signatures drop 1 in tuning; two idle stretches (cloud session, branch `main-ipy06f` 2ae287d and later, draft PR #17)
+
+**What happened.** REVIEW job 6 passed, and `main` b6f4d52 went live on 2026-12-15 at 19:46 UTC. The session then lay
+idle twice: from 2026-12-15 21:40 to 2026-12-21 10:14 UTC (a machine reboot), and from 2026-12-21 15:16 to
+2026-12-22 14:19 UTC (a worker restart, then a container restart). No work was lost, because every agent had
+committed its work. REVIEW job 7 judged the release candidate.
+
+**In the release candidate** (`main-ipy06f` 2ae287d and this docs commit; it goes live once CI is green):
+- **Item 55's look** (Track POLISH, jobs 1-3):
+  - the game's own type: Lilita One for titles, buttons and numbers, Signika for text, both under the SIL OFL;
+  - one slate palette, with violet only for Epic and the Cosmic age;
+  - a new splash: the logo drawn as paths and a short march of the game's own troops. It paints at once and stays
+    still under Reduce motion.
+
+  REVIEW job 7 found no clipped, wrapped or squeezed label on 129 screens at three sizes.
+- **World wave D** (Track WORLD-D): the Future and Cosmic bases, turrets, forts, traps and backdrops, without the
+  decorative glow. It ships with a recorded exception: 3.02 → 3.38 over 38 items against the gate's 3.5. The details
+  are in `docs/decisions.md`.
+- **The world HD tier, switched on.** Bases, turrets and forts are sharper in battle at Graphics High on 2x screens
+  with 4 GB or more. The tier is off in Lite, under 4 GB, at DPR 1 and on menus, and it lets go after an Auto drop.
+  Only a base still in its opening age keeps its HD sheet for 6 s, for a Restart.
+- **The Net Caster and the Polybolos** (Bronze) now draw their rendered world sheets. Since wave A they had drawn
+  plain puppets. A test keeps the manifest's turret list equal to the installed sheets.
+- **Signatures drop 1** (items 51 and 52), still off behind the release switch:
+  - SIM M2-M4, CONTENT jobs 2-4 (counter matrix 62bae6a and a lazy `@/content/drops` entry), SIG-UI (in dev builds
+    only), SIG-VIEW, SIG-AI (the bots play the signatures) and SIG-GATES (the first full gate table);
+  - the live content hash (7261ed9b), the live counter matrix (53203c9e) and goldens 01-17 are unchanged.
+- **The ElevenLabs test batch** (Track AUDIO): a new menu cue and ten effects, heard only with
+  `?dev=1&sound=eleven`. Without the switch the game sounds as before.
+- **Tests:** the determinism bundle now re-simulates golden 18 in every engine.
+
+**Running, or next once this ships:**
+- **Signatures:**
+  - SIG-LEAD's tuning (T): drop1.ts numbers, the shove as a stagger only, and a new counter matrix;
+  - then SIG-GATES runs the whole gate table once on the tuned tree.
+- **SIG-AI job 3:** the bot answers a held ball of shooters behind sturdy infantry, a weakness the live game has too.
+  Job 2, which answers a held long-range ball, is done and waits for REVIEW job 8.
+- **FACES:** the Medieval pilot's fixes are done (lids no longer follow skin tone, cues for the two women, more hair
+  values). Next is the roll-out, age by age, each age with a card-scale board before its render.
+- **POLISH:** job 4 is done and waits for REVIEW job 8. It fixes REVIEW job 7's S2 (a Ladder Victory or Draw over its
+  battle sat on the old violet scrim) and six nits.
+- **WORLD:** a follow-up job on wave D's S2s.
+- **REVIEW job 8.**
+
+**The owner:**
+- Listen to the ElevenLabs test page and answer its three questions: the menu take, voice A, B or none, and whether
+  the effects are better.
+- Answer item 55's proposals P1, P3 and P4.
+- Say whether the two women among the Medieval troops (the Herald and the Alchemist) stay.
+
 ## 2026-12-15: release 19bc466 live; six days lost to a container restart; signatures drop 1, the HD tier and item 55 under way (cloud session, branch `main-ipy06f` d41d203 and later)
 
 **What happened.** The session lay idle from 2026-12-08 21:05 to 2026-12-15 09:03 UTC after a container restart. No
@@ -9,7 +59,7 @@ work was lost: every agent had committed or left its work in its worktree. On wa
 (CI green since 2026-12-08 22:30) went live, and every finished branch was merged into `main-ipy06f` (1323434, then
 the Legion sheet's test fix d41d203).
 
-**Merged, not yet live** (the next release, after REVIEW job 6):
+**Live since 2026-12-15 19:46 UTC** (`main` b6f4d52, after REVIEW job 6):
 - RUNTIME job 4: an even countdown on the frames' own times; Graphics Auto remembers an early drop to Lite for the
   page's later battles; the HUD class badge as a corner gem at 667 x 375.
 - Signatures drop 1 (items 51/52), all inert until the switch-on: SIM M1 (formations, Momentum, Cover, Hardened,

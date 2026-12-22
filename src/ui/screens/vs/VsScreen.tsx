@@ -279,7 +279,7 @@ export function VsScreen(p: { route: RouteOf<'vs'> }) {
             <AiBadge general />
             <span class="vs__name">{name}</span>
             <span class="vs__row">
-              {general?.scripted ? null : <Pill tone="violet">{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</Pill>}
+              {general?.scripted ? null : <Pill tone="neutral">{t('ui.vs.tier', { tier: tierNumeral(o.tier) })}</Pill>}
               {tutorial ? null : (
                 <span class="vs__level" data-testid="vs-ai-level">
                   {t('ui.vs.aiLevel', { n: o.level })}

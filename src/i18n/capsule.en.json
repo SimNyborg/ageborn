@@ -1,7 +1,7 @@
 {
   "capsule": {
-    "tap": "Tap on the beat!",
-    "tapStarter": "Tap to crack it!",
+    "tap": "Tap on the beat",
+    "tapStarter": "Tap to crack it open",
     "strike": {
       "perfect": "Perfect!",
       "good": "Good!",

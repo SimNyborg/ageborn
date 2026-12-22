@@ -182,7 +182,9 @@ export const CLASS_COLOR: Readonly<Record<ClassGlyphId, { main: string; dark: st
   air: { main: '#3C8DDB', dark: '#1B4C85' },
   legendary: { main: '#FFC23A', dark: '#9A6A00' },
   turret: { main: '#A08A70', dark: '#5E4C38' },
-  power: { main: '#B16CF0', dark: '#5E2E8C' },
+  // a mint, far from Epic's amethyst (a power card can be Epic) and from every class here under
+  // deuteranopia and protanopia too (ΔE2000 16.7 or more; item 55)
+  power: { main: '#5FE0B4', dark: '#1F7A5C' },
   fort: { main: '#B0643F', dark: '#5E2E17' },
 };
 

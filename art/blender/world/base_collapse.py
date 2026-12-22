@@ -4,7 +4,7 @@ throws and the rubble heaps its ruin settles into, in the base's own materials a
 The game cuts the base frame itself into the big tumbling pieces at runtime (src/visuals/adapters/
 world/collapse); these sheets add what a frame cannot: small solid debris with real shading and
 outlines (boulders and logs, sandstone blocks, masonry and timber, cannonballs and barrel staves,
-bricks, girders and cogs, concrete slabs with rebar and sandbags, hull panels and glowing crystal),
+bricks, girders and cogs, concrete slabs with rebar and sandbags, ceramic panels and collars, hull and armour plates),
 two rubble heaps for the ruin, and a torn team banner scrap that flutters down.
 
 Sheet contract (`public/art/bases/<age>.collapse.{png,json}`, `.hd` at 2.46 px/lu):
@@ -43,10 +43,14 @@ P = {
                        iron_lt="#767D86", iron_dk="#454A51", coal="#2B2A2E", copper="#B06A3B", slate="#403F45"),
     "modern": dict(concrete="#A29F96", concrete_lt="#B6B3A9", concrete_dk="#86837B", rebar="#6E5446",
                    olive="#62664A", khaki="#B8A67A", steel="#8C949C", gunmetal="#3A3F45"),
-    "future": dict(white="#BFC4CB", white_lt="#CED3D9", charcoal="#23262E", char_lt="#3A3F4A", trim="#8E97A4",
-                   mint="#3AF0B4", mint_core="#D6FFF1"),
-    "cosmic": dict(armor="#C9C3DD", armor_lt="#D8D3EA", hull="#3A2D56", hull_lt="#4B3B6E", seam="#1E1630",
-                   plasma="#B77BFF", plasma_core="#F4EAFF"),
+    # world wave D, job 3: the Spire's and the Star Ark's own materials (world/kit_wd.py, base_future.py,
+    # base_cosmic.py); the kits threw the old models' mint strips, glowing crystals and a glow slab
+    "future": dict(cer_lt="#CDCFD1", cer_mid="#B3B7BC", cer_sh="#989DA5", cer_core="#9398A0", char="#262A31",
+                   char_lt="#3A3F48", char_lit="#4C525C", gunmetal="#4A5059", steel="#9AA1AA", glass="#2B3440",
+                   glass_sky="#566A7C", hazard="#D8D6CC"),
+    "cosmic": dict(armor="#C9C3DD", armor_lt="#D8D3EA", arm_core="#8E88A6", hull="#3A2D56", hull_lt="#4B3B6E",
+                   hull_core="#2E2448", seam="#1E1630", glass="#241D36", glass_sky="#4E4670", trim="#ABA3C6",
+                   char="#262A31"),
 }
 
 
@@ -266,29 +270,89 @@ def kit_modern(rig, c):
                      rig.part(j, Geo().capsule((-10, 1, 3), (11, 1, -3), 0.9), c["rebar"], finish="metal", outline=0.5))
 
 
+def _arc(rig, j, r, h, t, deg, color, lit=None, seed=0):
+    """A broken arc of a ring (a collar, a band): `deg` degrees of a ring of radius r, h tall and t thick, centred on
+    the anchor, its ends cut at a slant; `lit` paints its upper bevel (light on dark)."""
+    rnd = random.Random(seed)
+    g = Geo().lathe([(r - t, -h / 2), (r, -h / 2), (r, h / 2), (r - t, h / 2)], (0, r - t / 2, 0), (0, r - t / 2, 1), segs=40)
+    a0, a1 = math.radians(-90 - deg / 2), math.radians(-90 + deg / 2)
+    for a, sgn in ((a0, -1), (a1, 1)):
+        g.clip((math.cos(a) * r, r - t / 2 + math.sin(a) * r, 0), (-sgn * math.sin(a), sgn * math.cos(a), rnd.uniform(-0.3, 0.3)))
+    rig.part(j, g, color, finish="metal")
+    if lit:
+        g = Geo().lathe([(r - t * 0.8, h / 2 - 1.2), (r - 0.2, h / 2 - 1.2), (r - 0.4, h / 2 + 0.2), (r - t * 0.7, h / 2 + 0.2)],
+                        (0, r - t / 2, 0), (0, r - t / 2, 1), segs=40)
+        for a, sgn in ((a0, -1), (a1, 1)):
+            g.clip((math.cos(a) * r, r - t / 2 + math.sin(a) * r, 0), (-sgn * math.sin(a), sgn * math.cos(a), 0))
+        rig.part(j, g, lit, outline=0)
+
+
+def _panel(rig, j, w, h, color, edge, bend=0.0, rot=(0, 0, 0), seed=0):
+    """A cladding panel torn from its drum: a thin curved slab with one darker joint edge (no rivets)."""
+    rnd = random.Random(seed)
+    g = Geo()
+    box(g, (0, 0, 0), (w / 2, 1.3, h / 2), p=6, rot=(rot[0], rot[1] + bend, rot[2]))
+    g.clip((w * 0.36, 0, h * 0.3), (0.8, rnd.uniform(-0.2, 0.2), 0.6))
+    rig.part(j, g, color, finish="gloss")
+    g = Geo()
+    box(g, (-w / 2 + 0.9, -0.4, 0), (0.9, 1.45, h / 2 - 0.6), p=5, rot=(rot[0], rot[1] + bend, rot[2]))
+    rig.part(j, g, edge, outline=0.3)
+
+
+def _dead_lamp(rig, j, c, housing, lens):
+    """A lamp torn off with its bracket, its lens dark (the lights die on their pieces)."""
+    g = Geo()
+    cyl(g, (0, -1.0, 0), (0, 2.0, 0), 4.0, 3.4, bevel=0.6, segs=16)
+    rig.part(j, g, housing, finish="metal")
+    g = Geo().blob((0, -1.6, 0), (2.6, 1.0, 2.6), p=2.0, cuts=3)
+    rig.part(j, g, lens, finish="gloss", outline=0.3)
+    g = Geo()
+    box(g, (0, 2.6, -5.0), (1.2, 1.0, 4.0), p=5, rot=(0, 15, 0))
+    rig.part(j, g, housing, finish="metal", outline=0.4)
+
+
 def kit_future(rig, c):
-    yield lambda j: plate(rig, j, 18, 12, c["white"], rivet=c["trim"], bend=10)
-    yield lambda j: plate(rig, j, 14, 10, c["charcoal"], rivet=c["char_lt"], rot=(0, 20, 0))
-    yield lambda j: crystal(rig, j, 20, 5, c["mint"], c["mint_core"], tilt=20)
-    yield lambda j: (block(rig, j, (11, 7, 6), c["char_lt"]),
-                     rig.part(j, box(Geo(), (0, -7.4, 0), (8, 0.6, 1.2), p=6), glow=c["mint"], outline=0))
-    yield lambda j: plate(rig, j, 20, 8, c["white_lt"], bend=26)
-    yield lambda j: crystal(rig, j, 14, 4, c["mint"], c["mint_core"], tilt=-30)
-    yield lambda j: block(rig, j, (9, 6, 5), c["white"], rot=(0, 25, 10), chip=True, seed=7)
-    yield lambda j: (rig.part(j, Geo().capsule((-11, 0, 0), (11, 0, 0), 2.2), c["trim"], finish="metal"),
-                     rig.part(j, cyl(Geo(), (8, 0, 0), (12, 0, 0), 3.2, bevel=0.4), glow=c["mint"], outline=0))
+    """The Spire's debris (world wave D, job 3): its ceramic panels in their tone groups, a charcoal collar arc with its
+    lit bevel, a riser pipe in its bracket, a window slit, a fin, a plinth chunk with a pale hazard chevron and a dead
+    lamp; no glow (the lamps die with the base)."""
+    yield lambda j: _panel(rig, j, 20, 13, c["cer_lt"], c["cer_core"], bend=12, seed=1)
+    yield lambda j: _arc(rig, j, 14, 7, 3.4, 70, c["char"], lit=c["char_lit"], seed=2)
+    yield lambda j: _panel(rig, j, 15, 11, c["cer_mid"], c["cer_core"], bend=-18, rot=(0, 20, 0), seed=3)
+    yield lambda j: (rig.part(j, Geo().capsule((-12, 0, -1), (12, 0, 2), 2.0), c["gunmetal"], finish="metal"),
+                     rig.part(j, box(Geo(), (3, 0, 0.4), (2.2, 3.0, 3.0), p=5), c["char"], finish="metal", outline=0.4))
+    yield lambda j: (rig.part(j, box(Geo(), (0, 0, 0), (7.0, 2.0, 5.0), p=6, rot=(0, 14, 0)), c["cer_lt"], finish="gloss"),
+                     rig.part(j, box(Geo(), (0, -1.6, 0), (4.6, 0.8, 2.8), p=5, rot=(0, 14, 0)), c["glass"], finish="gloss",
+                              outline=0.3))
+    yield lambda j: (rig.part(j, Geo().slab([(-10, -4), (9, -4), (4, 6), (-6, 5)], 0, 2.4, rot=(0, -12, 0)), c["cer_sh"],
+                              finish="gloss"),
+                     rig.part(j, Geo().capsule((-10, -1.6, -4), (-6, -1.6, 5), 1.1), c["char"], outline=0.3))
+    yield lambda j: (block(rig, j, (11, 6, 5), c["char"], rot=(0, 10, 0), chip=True, seed=7),
+                     rig.part(j, Geo().slab([(-5, -2.2), (-1.4, -2.2), (2, 0.4), (-1.4, 3.0), (-5, 3.0), (-1.6, 0.4)], -6.4, 0.6,
+                                            rot=(0, 10, 0)), c["hazard"], outline=0))
+    yield lambda j: _dead_lamp(rig, j, c, c["char"], c["glass"])
 
 
 def kit_cosmic(rig, c):
-    yield lambda j: plate(rig, j, 18, 12, c["armor"], rivet=c["hull_lt"], bend=12)
-    yield lambda j: plate(rig, j, 16, 10, c["hull"], rivet=c["seam"], rot=(0, 18, 0))
-    yield lambda j: crystal(rig, j, 22, 5.5, c["plasma"], c["plasma_core"], tilt=15)
-    yield lambda j: (block(rig, j, (11, 7, 6), c["hull_lt"]),
-                     rig.part(j, box(Geo(), (0, -7.4, 0), (8, 0.6, 1.2), p=6), glow=c["plasma"], outline=0))
-    yield lambda j: plate(rig, j, 20, 8, c["armor_lt"], bend=24)
-    yield lambda j: crystal(rig, j, 14, 4, c["plasma"], c["plasma_core"], tilt=-25)
-    yield lambda j: boulder(rig, j, (8, 7, 6), c["hull"], 7, jag=0.2)
-    yield lambda j: block(rig, j, (9, 6, 5), c["armor"], rot=(0, 25, 10), chip=True, seed=8)
+    """The Star Ark's debris (world wave D, job 3): a star-white armour band arc, a violet hull panel with its seam, a
+    window strip with its mullions, a round port in its bezel, a landing leg, a visor band piece, an armour chunk and
+    a dead beacon lamp; no glow (the plasma crystals and the glow slab were the old model's)."""
+    yield lambda j: _arc(rig, j, 16, 8, 3.0, 64, c["armor"], lit=c["armor_lt"], seed=1)
+    yield lambda j: _panel(rig, j, 18, 12, c["hull_lt"], c["seam"], bend=14, seed=2)
+    yield lambda j: (rig.part(j, box(Geo(), (0, 0, 0), (10.0, 1.8, 3.6), p=6, rot=(0, 8, 0)), c["armor_lt"], finish="gloss"),
+                     rig.part(j, box(Geo(), (0, -1.4, 0), (8.6, 0.8, 2.4), p=5, rot=(0, 8, 0)), c["glass"], finish="gloss",
+                              outline=0.3),
+                     rig.part(j, Geo().capsule((-3.0, -2.4, -2.2), (-2.6, -2.4, 2.4), 0.55).capsule((3.2, -2.4, -2.2), (3.6, -2.4, 2.4), 0.55),
+                              c["armor_lt"], outline=0))
+    yield lambda j: (rig.part(j, cyl(Geo(), (0, -1.2, 0), (0, 1.6, 0), 6.4, bevel=0.6, segs=24), c["armor"], finish="gloss"),
+                     rig.part(j, cyl(Geo(), (0, -1.8, 0), (0, 1.0, 0), 4.2, bevel=0.4, segs=24), c["glass"], finish="gloss",
+                              outline=0.3))
+    yield lambda j: (rig.part(j, Geo().capsule((-11, 0, 4), (8, 0, -3), 1.6), c["trim"], finish="metal"),
+                     rig.part(j, Geo().blob((9.5, 0, -3.6), (4.6, 3.6, 1.6), p=3.0, rot=(0, -20, 0)), c["armor"], finish="gloss"))
+    yield lambda j: (_panel(rig, j, 16, 7, c["hull"], c["seam"], bend=-10, seed=6),
+                     rig.part(j, box(Geo(), (0, -1.8, 0.6), (6.4, 0.6, 1.6), p=5, rot=(0, -10, 0)), c["glass_sky"], outline=0))
+    yield lambda j: block(rig, j, (10, 6, 6), c["armor_lt"], rot=(0, 25, 10), chip=True, seed=8)
+    yield lambda j: (rig.part(j, Geo().capsule((0, 0, -12), (1.0, 0, 4), 0.9), c["trim"], finish="metal", outline=0.5),
+                     _dead_lamp(rig, j, c, c["char"], c["glass"]))
 
 
 KITS = {"stone": kit_stone, "bronze": kit_bronze, "medieval": kit_medieval, "gunpowder": kit_gunpowder,
@@ -298,12 +362,12 @@ HEAP_COLORS = {
     "stone": ("stone", "stone_lt", "stone_dk"), "bronze": ("sand", "sand_lt", "sand_dk"),
     "medieval": ("stone", "stone_lt", "stone_dk"), "gunpowder": ("sand", "sand_lt", "sand_dk"),
     "industrial": ("brick", "brick_lt", "brick_dk"), "modern": ("concrete", "concrete_lt", "concrete_dk"),
-    "future": ("white", "white_lt", "char_lt"), "cosmic": ("armor", "armor_lt", "hull_lt"),
+    "future": ("cer_mid", "cer_lt", "char_lt"), "cosmic": ("armor", "armor_lt", "hull_lt"),
 }
 
 
 def heap_extras(age, c):
-    """What sticks out of the rubble: beams, girders, rebar, a glowing shard."""
+    """What sticks out of the rubble: beams, girders, rebar, a broken collar and a strut."""
     def extras(rig, j, rnd):
         g = Geo()
         if age in ("stone", "bronze", "medieval", "gunpowder"):
@@ -319,12 +383,14 @@ def heap_extras(age, c):
                 box(g, (x, -2, 12), (18, 1.6, 1.6), p=6, rot=(0, rnd.uniform(-45, 45), rnd.uniform(-20, 20)))
             rig.part(j, g, col, finish="metal")
         else:
-            glow = c.get("mint", c.get("plasma"))
-            core = c.get("mint_core", c.get("plasma_core"))
-            gg = Geo().lathe([(0, -8), (3.5, -1), (0, 9)], (rnd.uniform(-20, 20), -4, 12), segs=6, rot=(0, 25, 0))
-            rig.part(j, gg, glow=glow, outline=0)
-            gg = Geo().lathe([(0, -4), (1.4, 0), (0, 5)], (0, -6, 10), segs=6)
-            rig.part(j, gg, glow=core, outline=0)
+            # (world wave D, job 3: a broken collar or band and a strut stick out of the Future and Cosmic heaps, in
+            # place of a glowing crystal shard: the new models carry no crystals)
+            x = rnd.uniform(-24, 18)
+            gg = Geo().capsule((x - 9, -3, 8), (x + 9, -5, 15), 1.4)
+            rig.part(j, gg, c.get("gunmetal", c.get("trim")), finish="metal")
+            gg = Geo()
+            box(gg, (x + 14, -6, 11), (7.0, 1.6, 2.4), p=6, rot=(0, -30, rnd.uniform(-20, 20)))
+            rig.part(j, gg, c.get("char", c.get("hull_lt")), finish="metal", outline=0.5)
     return extras
 
 
@@ -350,7 +416,25 @@ def kit_module(age):
         j = rig.joint("rag", "root", (0, 0, 0), hidden=True)
         rag(rig, j)
 
-    return _kit_namespace(age, f"{age}_kit", f"{age}.collapse", build, f"base.{age}.collapse", f"{age} collapse kit")
+    mod = _kit_namespace(age, f"{age}_kit", f"{age}.collapse", build, f"base.{age}.collapse", f"{age} collapse kit")
+    if age in WD_AGE_KIT_KINDS:
+        # world wave D, job 3: the Spire's and the Star Ark's kits take their models' light structure and material
+        # kinds, as the skins' kits do (skin_kit_module)
+        from ageborn_art import look
+        from world import kit_wa as KW
+        from world import look_world as LW
+        LW.opt_in(mod, WD_AGE_KIT_KINDS[age](c), highlight=1.6, shade=KW.SHADE_WORLD)
+        mod.LOOK_OUTLINE = (1.9, 0.5, 0.45, look.UNIT_OUTLINE_V4[3])
+    return mod
+
+
+# world wave D, job 3: the material kinds of the Future and Cosmic age kits (the charcoal and the hulls take none,
+# as on the bases)
+WD_AGE_KIT_KINDS = {
+    "future": lambda c: {c["cer_lt"]: "ceramic", c["cer_mid"]: "ceramic", c["cer_sh"]: "ceramic", c["gunmetal"]: "iron",
+                         c["steel"]: "iron", c["glass"]: "glass"},
+    "cosmic": lambda c: {c["armor"]: "ceramic", c["armor_lt"]: "ceramic", c["trim"]: "iron", c["glass"]: "glass"},
+}
 
 
 # -- base skin models' own kits (PLAN 2c: strong material changes; art/bases/skins/<skin>.collapse) ------

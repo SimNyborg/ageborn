@@ -8,7 +8,8 @@ import type { Content } from '@/content/types';
 import type { PowerDef } from '@/contracts';
 import { Pill } from '../../components/Chips';
 import { formatInt, formatSeconds } from '../../components/format';
-import { CoinIcon } from '../../components/icons';
+import { ClockIcon, CoinIcon, RangeIcon } from '../../components/icons';
+import { KeyStats, More, type KeyStat } from '../../components/KeyStats';
 import { ReachGlyphIcon, ReloadGlyph, SlotGlyph } from '../../components/PowerGlyphs';
 import { perUnitShare, powerCap, powerHits, powerZoneOf, reachGlyph, reachLabel } from '../../components/powerInfo';
 import { POWER_COUNTERS_KEY, POWER_FAMILY_KEY, POWER_REACH_KEY, POWER_REACH_WHY_KEY, POWER_SLOT_LONG_KEY, powerSourceText } from '../model/powerText';
@@ -86,6 +87,14 @@ export function PowerFacts(p: { def: PowerDef; content: Content; t: T; locale: s
   const hits = powerHits(def);
   const label = reachLabel(def);
   const strikeDmg = def.effect.kind === 'strike' ? def.effect.damage * def.effect.shots : null;
+  // The three numbers that decide (item 55, T-U7): cost, reload and how many it hits (else its warning time).
+  const keyItems: KeyStat[] = [
+    { id: 'cost', icon: <CoinIcon size={30} />, value: formatInt(def.cost, locale), label: t('ui.power.cost'), testid: 'stat-power-cost' },
+    { id: 'reload', icon: <ReloadGlyph size={28} />, value: t('ui.unit.seconds', { n: formatSeconds(def.reloadMs, locale) }), label: t('ui.power.reload'), testid: 'stat-power-reload' },
+    cap
+      ? { id: 'cap', icon: <RangeIcon size={30} />, value: formatInt(cap.n, locale), label: cap.own ? t('ui.power.targetsOwn') : t('ui.power.targets'), testid: 'stat-power-cap' }
+      : { id: 'telegraph', icon: <ClockIcon size={30} />, value: t('ui.unit.seconds', { n: formatSeconds(def.telegraphMs, locale) }), label: t('ui.power.telegraph'), testid: 'stat-power-telegraph' },
+  ];
   return (
     <section class="cd-power" data-testid="power-facts">
       <div class="cd-power__head">
@@ -102,36 +111,7 @@ export function PowerFacts(p: { def: PowerDef; content: Content; t: T; locale: s
       <h3 class="cd-label">{t('ui.power.where')}</h3>
       <PowerLane def={def} t={t} />
       <p class="cd-power__why">{t(POWER_REACH_WHY_KEY[label])}</p>
-      <div class="cd-stats">
-        <div class="cd-stat" data-testid="stat-power-cost">
-          <span class="cd-stat__label">{t('ui.power.cost')}</span>
-          <span class="cd-stat__value ui-num">
-            <CoinIcon size={16} />
-            {formatInt(def.cost, locale)}
-          </span>
-        </div>
-        <div class="cd-stat" data-testid="stat-power-reload">
-          <span class="cd-stat__label">{t('ui.power.reload')}</span>
-          <span class="cd-stat__value ui-num">
-            <ReloadGlyph size={14} />
-            {t('ui.unit.seconds', { n: formatSeconds(def.reloadMs, locale) })}
-          </span>
-        </div>
-        <div class="cd-stat">
-          <span class="cd-stat__label">{t('ui.power.telegraph')}</span>
-          <span class="cd-stat__value ui-num">
-            {t('ui.unit.seconds', {
-              n: formatSeconds(def.telegraphMs, locale),
-            })}
-          </span>
-        </div>
-        {cap ? (
-          <div class="cd-stat" data-testid="stat-power-cap">
-            <span class="cd-stat__label">{t('ui.power.targets')}</span>
-            <span class="cd-stat__value">{cap.own ? t('ui.power.hitsOwn', { n: cap.n }) : t('ui.power.hits', { n: cap.n })}</span>
-          </div>
-        ) : null}
-      </div>
+      <KeyStats items={keyItems} label={t('ui.card.stats')} testid="power-keystats" class="cd-keystats" />
       {share && share.infantryPct !== null && share.heavyPct !== null && strikeDmg === null ? (
         <p class="cd-power__unit" data-testid="power-per-unit">
           <b>{t('ui.power.perUnit')}</b>{' '}
@@ -145,15 +125,29 @@ export function PowerFacts(p: { def: PowerDef; content: Content; t: T; locale: s
           <b>{t('ui.power.perUnit')}</b> {t('ui.power.strikeValue', { n: formatInt(strikeDmg, locale) })}
         </p>
       ) : null}
-      {cap && !cap.own && cap.n > 1 ? <p class="cd-power__note">{t('ui.power.hitsNote')}</p> : null}
-      <div class="cd-tags">
-        {hits ? (
-          <>
-            <Pill tone={hits.ground ? 'green' : 'neutral'}>{hits.ground ? t('ui.card.hitsGround') : t('ui.card.noGround')}</Pill>
-            <Pill tone={hits.air ? 'green' : 'neutral'}>{hits.air ? t('ui.card.hitsAir') : t('ui.card.noAir')}</Pill>
-          </>
-        ) : null}
-      </div>
+      {cap || hits ? (
+        <More label={t('ui.card.moreStats')} lessLabel={t('ui.common.less')} testid="card-more">
+          {cap ? (
+            <div class="cd-stats">
+              <div class="cd-stat">
+                <span class="cd-stat__label">{t('ui.power.telegraph')}</span>
+                <span class="cd-stat__value ui-num">{t('ui.unit.seconds', { n: formatSeconds(def.telegraphMs, locale) })}</span>
+              </div>
+              <div class="cd-stat">
+                <span class="cd-stat__label">{t('ui.power.targets')}</span>
+                <span class="cd-stat__value">{cap.own ? t('ui.power.hitsOwn', { n: cap.n }) : t('ui.power.hits', { n: cap.n })}</span>
+              </div>
+            </div>
+          ) : null}
+          {cap && !cap.own && cap.n > 1 ? <p class="cd-power__note">{t('ui.power.hitsNote')}</p> : null}
+          {hits ? (
+            <div class="cd-tags">
+              <Pill tone={hits.ground ? 'green' : 'neutral'}>{hits.ground ? t('ui.card.hitsGround') : t('ui.card.noGround')}</Pill>
+              <Pill tone={hits.air ? 'green' : 'neutral'}>{hits.air ? t('ui.card.hitsAir') : t('ui.card.noAir')}</Pill>
+            </div>
+          ) : null}
+        </More>
+      ) : null}
       <p class="cd-power__counters" data-testid="power-counters">
         {t(POWER_COUNTERS_KEY[def.family])}
       </p>

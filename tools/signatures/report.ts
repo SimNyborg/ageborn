@@ -78,6 +78,60 @@ export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'AI', name: 'AI rows (strength)', target: 'the AI track\'s rows on drop content (reported)' },
 ];
 
+/** What a G5 row in {@link LIVE_READ_PROXIES} is read against, and the points the drop's row may sit above it. */
+export interface LiveRead {
+  slack: number;
+  /**
+   * `live`: the same proxy on the live content, with its own live plan (the live batch, `reports/sig<n>-live`).
+   * `liveRules`: the same proxy and the same cards on the live content's rules (`exploits --signatures <n> --variant
+   * live` on the drop's seeds: the ablation's live entry).
+   */
+  against: 'live' | 'liveRules';
+}
+
+/**
+ * G5 rows the lead reads against the live content (A18.17.14). The held long-range ball wins as much on the live
+ * content: a live finding the AI fixes. Until then the Legion screen passes when the drop adds no more than 2 points
+ * to the same proxy on the live content (2026-12-21), and the cover ball when it adds no more than 2 points to the
+ * same cards on the live rules (2026-12-22: the ablation showed the gain is not the drop's; the live exploit is
+ * SIG-AI's job 3).
+ */
+export const LIVE_READ_PROXIES: Readonly<Record<string, LiveRead>> = {
+  legion_screen: { slack: 2, against: 'live' },
+  cover_ball: { slack: 2, against: 'liveRules' },
+};
+
+/** The rows a G5 row can be read against: the live batch's and the live-rules run's, by check id. */
+export interface LiveRefs {
+  live: Check | undefined;
+  liveRules: Check | undefined;
+}
+
+/** The leading number of a check's value ("77.0% [67.8, 84.2]" is 77). */
+const leading = (v: string): number => Number.parseFloat(v);
+
+/** A G5 win-rate row of a proxy in {@link LIVE_READ_PROXIES}, read against its reference; null for any other check. */
+export function liveReading(c: Check, refs: LiveRefs): { target: string; value: string; verdict: RowVerdict; note: string } | null {
+  const m = /^exploit\.([a-z_]+)\.[a-z0-9.]+\.winRate$/.exec(c.id);
+  const read = m ? LIVE_READ_PROXIES[m[1] as string] : undefined;
+  if (!read) return null;
+  const rules = read.against === 'liveRules';
+  const ref = rules ? refs.liveRules : refs.live;
+  const target = `≤ ${rules ? 'the same cards on the live rules' : 'the same proxy on the live content'} + ${read.slack} points (A18.17.14)`;
+  if (!ref || !Number.isFinite(leading(ref.value))) {
+    return { target, value: c.value, verdict: 'pending', note: rules ? 'needs the live-rules row (exploits --variant live)' : 'needs the live row (reports/sig<n>-live)' };
+  }
+  const d = leading(c.value) - leading(ref.value);
+  return {
+    target,
+    value: `${c.value}; ${rules ? 'live rules' : 'live'} ${ref.value} (${d >= 0 ? '+' : ''}${d.toFixed(1)} points)`,
+    verdict: d <= read.slack ? 'pass' : 'fail',
+    note: rules
+      ? 'read against the same cards on the live rules (the held ball wins as much there: a live finding, SIG-AI\'s job 3)'
+      : 'read against the live row (the held long-range ball is a live finding, the AI\'s fix)',
+  };
+}
+
 /** A G2 row's value: the matrix, then the scenario or, for a breaker of Cover or the testudo, G6's cut (the equal-gold share reported). */
 function g2Value(r: G2Row): string {
   const m = `matrix ${pct(r.matrixBp)}`;
@@ -247,8 +301,14 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   // The match gates from the drop's reports (newest first; the newest wins per tool and check).
   const changed = changedCards(o.live, o.content, ages);
   const changedSet = new Set(changed.map((c) => c.card));
-  // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row.
-  const reports = readReports(o.reportsDir).filter((r) => (r.params['signatures'] === o.drop || r.params['signatures'] === undefined) && r.params['variant'] === undefined);
+  // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row; a live-rules run
+  // (`--variant live`) is the reference of the G5 rows read against the same cards on the live rules.
+  const all = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
+  const reports = all.filter((r) => r.params['variant'] === undefined);
+  const liveRules = new Map<string, Check>();
+  for (const r of all.filter((x) => x.tool === 'exploits' && x.params['variant'] === 'live')) {
+    for (const c of r.checks) if (!liveRules.has(c.id)) liveRules.set(c.id, c);
+  }
   const seen = new Set<string>();
   const g1Seen = new Set<string>();
   // G7's live baselines: the newest live check per tool and check id.
@@ -272,13 +332,15 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       // a G7 row that fails on the live content too predates the drop
       const lc = g.gate === 'G7' && c.verdict === 'fail' && c.id !== 'run.crashes' ? liveChecks.get(`${r.tool}|${c.id}`) : undefined;
       const before = lc?.verdict === 'fail';
-      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined].filter((x) => x).join('; ');
+      // a G5 row the lead reads against the live content (the same proxy, or the same cards on the live rules)
+      const vsLive = r.tool === 'exploits' ? liveReading(c, { live: liveChecks.get(`exploits|${c.id}`), liveRules: liveRules.get(c.id) }) : null;
+      const note = [c.note, before ? `fails on the live content too (live: ${lc?.value}): not the drop's` : lc ? `live: ${lc.value} (${lc.verdict})` : undefined, vsLive?.note].filter((x) => x).join('; ');
       rows.push({
         gate: g.gate,
         row: `${c.metric}${format ? ` [${format}]` : ''}${c.id === 'run.crashes' ? ` (${r.tool}, ${path.basename(path.dirname(r.file))})` : ''}`,
-        target: c.target,
-        value: c.value,
-        verdict: (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
+        target: vsLive?.target ?? c.target,
+        value: vsLive?.value ?? c.value,
+        verdict: vsLive ? vsLive.verdict : (g.info || before) && c.verdict !== 'skipped' ? 'info' : c.verdict,
         contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
         date: r.createdAt,
         source: path.relative(o.reportsDir, r.file),
