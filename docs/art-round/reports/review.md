@@ -179,7 +179,17 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     `ladderwin,trays,slow,splash`, then `scen-j8.json` before and after at 1x). `flow7.mjs` gains `trays` (the
     onboarding battle at 667 x 375, 800 x 360, 844 x 390 and 1280 x 720 with the tray names' facts); `ladderwin` also
     sets the real Ladder Result's class to win and draw over its battle.
-  - Cleaned at the start: j7's frames, builds and flow PNGs (`S/review` 1.8 GB -> 1.2 GB).
+  - Cleaned at the start: j7's frames, builds and flow PNGs (`S/review` 1.8 GB -> 1.2 GB). Later (the log is
+    `S/review/j8/logs/cleanup.txt`): the gallery's raw screenshots and pairs except the cited ones (contact boards and
+    facts kept), the splash shots, jobs 4-6's boarded raw folders and old builds, job 8's two builds.
+  - Later tools: `bin/chainB8b.sh` (the flows, then 14 battle scenes), `bin/chainC8.sh`, `chainD8.sh`, `chainF8.sh`,
+    `chainH8.sh` (item 5's runs, `heavy.sh`), `bin/chainE8b.sh` and `bin/ballwatch.mjs` (item 5's replays in the app's
+    replay viewer), `bin/chainU8.sh` (ui-budget), `bin/cmp_ordinary.py`, `bin/feat_by_complexion.py`,
+    `bin/boards8.sh`; item 5's scratch scripts `item5/ordinary.ts` and `item5/ballmatch.ts` (copied into each tree's
+    untracked `rvscratch/`).
+  - Lessons: a capture chain file edited while it runs keeps running its old text (bash holds the old inode), so
+    re-queue a changed chain instead; the War Path's tier V+ levels and both grids are the cheapest way to see what an
+    ordinary player meets (about 10 minutes a tree at this load).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
