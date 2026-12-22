@@ -918,3 +918,24 @@ skin, every sheet passing on the first pass.
   head point drift max 3.2 lu (the kit's heads, as before). `check_timing.mjs 2ae287d`: timing unchanged;
   `gen_unit_manifest.mjs --check`: up to date; the heavy checks on the commit's export below.
 - Evidence: `S/faces/boards/deck_stone_j8after.png` against `deck_stone_j8before.png`.
+
+**Gunpowder** (21:43-22:41): the Powder Monkey, the Blunderbuss, the Coehorn Crew, the Wall Gunner, the Dragoon, the
+Hussar and the Fusilier, then its Toy Soldier skin against its own shipped sheet (`S/faces/ref_toy`, as in 5.3); every
+sheet passing on the first pass.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| powder_monkey | 1.0111 | 2.2 | 21.9 | 0.0 | 0.989 | - | ok |
+| blunderbuss | 1.0046 | 7.78 | 20.6 | 0.05 | 1.009 | - | ok |
+| coehorn_crew | 1.0048 | 1.73 | 25.6 | 0.05 | 1.006 | - | ok |
+| wall_gunner | 1.0053 | 8.55 | 20.2 | 0.05 | 1.012 | - | ok |
+| dragoon | 1.0 | 1.93 | 19.7 | 0.14 | 1.001 | - | ok |
+| hussar | 1.0 | 2.31 | 19.3 | 0.1 | 0.999 | - | ok |
+| fusilier | 1.0006 | 8.31 | 18.8 | 0.05 | 1.005 | - | ok |
+| fusilier@toy_soldier | 1.0064 | 1.97 | 18.0 | 0.05 | 1.005 | ok (IoU min 0.936) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/j8_gunpowder_parity.txt`): every sheet OK; torso box drift max
+  1.0 lu (the builds, as in 5.3), head point drift max 1.3 lu. Timing unchanged; the manifest up to date; the heavy
+  checks on the commit's export.
+- Evidence: `S/faces/boards/deck_gunpowder_j8after.png` against `deck_gunpowder_j8before.png`; half-lidded or heavier
+  eyes on 10 of the 20 faces (14 before).

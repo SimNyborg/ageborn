@@ -81,7 +81,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'gunpowder/bagpiper': [1904640, 334848, 503808, 93696],
   'gunpowder/balloon_admiral': [5701632, 983040, 1484800, 248320],
   'gunpowder/balloon_admiral@pufferfish_balloon': [5783552, 1035776, 1525760, 263424],
-  'gunpowder/blunderbuss': [1689600, 2058240, 454656, 540672],
+  'gunpowder/blunderbuss': [1689600, 2058240, 450560, 540672],
   'gunpowder/bronze_cannon': [4272128, 847872, 1081344, 217088],
   'gunpowder/coehorn_crew': [2981888, 420864, 778240, 119040],
   'gunpowder/corsair': [1964032, 962560, 516096, 250880],
