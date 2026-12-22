@@ -18,6 +18,7 @@ import {
   isShieldBall,
   LONG_RANGE_BALL_MIN,
   longRangeValue,
+  SHIELD_BALL_BASE_TURRETS,
   SHIELD_BALL_INFANTRY_BONUS,
   SHIELD_BALL_MEMORY_TICKS,
   SHIELD_BALL_READ_TICKS,
@@ -35,8 +36,17 @@ const cost = (id: string): number => book.content.units[id]?.cost ?? 0;
 const TRAY = ['footman', 'longbowman', 'destrier_knight', 'pikeman', 'friar'];
 
 /** A Medieval lane seen by the bot (side 0): its units and the enemy's at whole-lu p in its frame. */
-function lane(o: { mine?: [string, number][]; foes: [string, number][]; foeStance?: 'hold' | 'charge'; tick?: number; gold?: number; foePowerFull?: boolean }): Observation {
+function lane(o: { mine?: [string, number][]; foes: [string, number][]; foeStance?: 'hold' | 'charge'; tick?: number; gold?: number; foePowerFull?: boolean; myTurret?: boolean }): Observation {
   return observation({
+    // One own turret up and a free mount, the income picks owned (no Treasury goal holds the turrets back).
+    ...(o.myTurret
+      ? {
+          turrets: [{ card: 'crossbow_nest', age: 'medieval' }, null, null, null],
+          mountsOwned: 2,
+          turretCards: ['crossbow_nest', 'pitch_cauldron'],
+          research: { owned: ['economy.granary', 'economy.market'], current: null, progressBp: 0, ranksOpen: 1 },
+        }
+      : {}),
     side: 0,
     tick: o.tick ?? 1200,
     ageIndex: 2,
@@ -218,9 +228,20 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(on.ball).toBe('shield');
     expect(score(on, 'footman') - score(off, 'footman')).toBe(Math.trunc((SHIELD_BALL_INFANTRY_BONUS * on.clockBp) / 10000));
     expect(score(on, 'destrier_knight') - score(off, 'destrier_knight')).toBe(0);
-    // Past the memory: no bonus.
+    // Past the memory: no bonus (the reading has lapsed).
     const [late, lateOff] = [decide(true, SHIELD_BALL_MEMORY_TICKS + 20), decide(false, SHIELD_BALL_MEMORY_TICKS + 20)];
     expect(late.ball).toBe(null);
     expect(score(late, 'footman') - score(lateOff, 'footman')).toBe(0);
+  });
+
+  it('keeps one base turret, not two, while it is read (tier VIII and up keep two)', () => {
+    expect(SHIELD_BALL_BASE_TURRETS).toBe(1);
+    expect(tierParams(8).baseTurrets).toBe(2);
+    // One own turret up, a free mount, spare gold and an army past both gates: the second base turret is wanted against
+    // a plain ball only.
+    const mine: [string, number][] = Array.from({ length: 12 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
+    const build = (foes: [string, number][]): number =>
+      decideAt(sigBrain({ tier: 8, book }).brain, (tick) => lane({ tick, gold: 600 * MILLI, mine, foes, myTurret: true }), READ).candidates.find((c) => c.action.kind === 'build')?.score ?? -1;
+    expect(build(shieldBall)).toBeLessThan(build(plainBall));
   });
 });

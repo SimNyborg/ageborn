@@ -99,6 +99,11 @@ export const SHIELD_BALL_MEMORY_TICKS = 120 * TICKS_PER_SECOND;
 export const SHIELD_BALL_WAVE_BP = 10000;
 /** Train-score bonus (bp) for Infantry cards against a shield ball. */
 export const SHIELD_BALL_INFANTRY_BONUS = 8000;
+/**
+ * Base turrets (`TierParams.baseTurrets`, 2 from tier VIII) kept on spare gold while a shield ball is read: it holds
+ * out of their reach, so the gold goes to the army (tier X: 54% / 47% with two, 22% / 38% with one, n = 100).
+ */
+export const SHIELD_BALL_BASE_TURRETS = 1;
 
 /** The Shield Wall troops (`UnitCard.shieldWall`) of the enemy's ground army between `mid` and `to` (whole gold). */
 export function shieldWallValue(v: View, mid: number, to: number): number {

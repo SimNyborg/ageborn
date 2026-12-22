@@ -51,6 +51,7 @@ import {
   LONG_RANGE_BALL_MIN,
   LR_BALL_WAVE_BP,
   longRangeValue,
+  SHIELD_BALL_BASE_TURRETS,
   SHIELD_BALL_MEMORY_TICKS,
   SHIELD_BALL_READ_TICKS,
   SHIELD_BALL_WAVE_BP,
@@ -768,8 +769,9 @@ export class Brain {
     const mountCap = Math.min(e.mountCount, t.maxTurrets);
     const wantedTurrets = Math.min(t.maxTurrets, 1 + Math.trunc((v.ageIndex * W.turret) / BP));
     // `baseTurrets` (owner feedback 2026-09-28): from Bronze on the upper tiers keep 1-2 turrets up on
-    // spare gold, without waiting for pressure (the turrets pay for themselves in bounties).
-    const baseTurrets = v.ageIndex >= 1 && !allIn && this.goal?.kind !== 'treasury' ? t.baseTurrets : 0;
+    // spare gold, without waiting for pressure (the turrets pay for themselves in bounties). SIG-AI job 3: no more than
+    // SHIELD_BALL_BASE_TURRETS while a shield ball is read; it holds out of their reach, and the gold goes to the army.
+    const baseTurrets = v.ageIndex >= 1 && !allIn && this.goal?.kind !== 'treasury' ? (shieldBall ? Math.min(t.baseTurrets, SHIELD_BALL_BASE_TURRETS) : t.baseTurrets) : 0;
     const wantTurret = v.turretsBuilt < wantedTurrets && !allIn && turretPressure >= DEFENCE_PRESSURE_BP ? WANT_BONUS : 0;
     const baseWant = v.turretsBuilt < baseTurrets ? BASE_TURRET_BONUS : 0;
     const wantModernise = !urgent && !allIn ? WANT_BONUS : 0;
