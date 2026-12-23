@@ -206,6 +206,15 @@ describe('signature effects: the F1 round (PLAN 10.3, F1-VIEW)', () => {
         expect(lite.sprites?.map((x) => x.sprite)).toEqual(clink.sprites?.map((x) => x.sprite));
       }
     }
+    // the same keys draw the same size: the clink's star is the impact star's shape (seven points, radius 10), on an ink rim
+    const reach = (id: string): number => {
+      const n = (getPart(id)?.layers[0]?.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+      let r = 0;
+      for (let i = 0; i + 1 < n.length; i += 2) r = Math.max(r, Math.hypot(n[i] ?? 0, n[i + 1] ?? 0));
+      return r;
+    };
+    expect(reach('fx.sig.p.clinkStar')).toBeCloseTo(reach('fx.p.flash'), 2);
+    expect(getPart('fx.sig.p.clinkStar')?.layers[0]?.zone).toBe('pitch');
   });
 
   it('every glyph and state pip draws its white shape on an ink rim, about 1 px at the size it is drawn (3:1 or better)', () => {
@@ -242,21 +251,36 @@ describe('signature effects: the F1 round (PLAN 10.3, F1-VIEW)', () => {
     const high = sigs.find((r) => r.id === 'fx.swing_fizzle') as FxRecipeLike;
     const lite = sigs.find((r) => r.id === 'fx.swing_fizzle/lite') as FxRecipeLike;
     const reduce = sigs.find((r) => r.id === 'fx.swing_fizzle/reduce') as FxRecipeLike;
-    expect(lite.sprites?.map((x) => x.sprite)).toEqual(high.sprites?.map((x) => x.sprite));
+    // Lite keeps every shard and the puff (High's sprites less its sputters)
+    expect(high.sprites?.slice(0, lite.sprites?.length).map((x) => x.sprite)).toEqual(lite.sprites?.map((x) => x.sprite));
     expect(lite.particles ?? []).toHaveLength(0);
     for (const x of reduce.sprites ?? []) if (x.sprite === 'fx.sig.p.arcSeg') expect(new Set(x.keys.map((k) => k.r ?? 0)).size, 'no spin').toBe(1);
+    // High adds three sputters; the shards are cream on an ink rim like the glyphs (they read over the hit's flash)
+    expect(high.sprites?.length).toBe((lite.sprites?.length ?? 0) + 3);
+    expect(reduce.sprites?.map((x) => x.sprite)).toEqual(lite.sprites?.map((x) => x.sprite));
+    expect(getPart('fx.sig.p.arcSeg')?.layers.map((l) => l.zone)).toEqual(['pitch', '#F4EFE6']);
     const e = play('fx.swing_fizzle', { dir: -1, lite: 1 });
-    e.update(40);
+    e.update(110);
     expect(sprites(e.root).length).toBeGreaterThanOrEqual(4);
     expect(runOut(e)).toBeLessThanOrEqual(400);
   });
 
   it('a stagger\'s daze is three stars over the head in High, Lite and Reduce motion, gone within about 400 ms', () => {
-    for (const o of [{}, { lite: 1 }, { reduce: 1 }]) {
+    const modes: Record<string, number>[] = [{}, { lite: 1 }, { reduce: 1 }];
+    for (const o of modes) {
       const e = play('fx.stagger_daze', o);
       e.update(90);
       expect(sprites(e.root), JSON.stringify(o)).toHaveLength(3);
       expect(runOut(e), JSON.stringify(o)).toBeLessThanOrEqual(440);
+    }
+    // the stars settle above the HP bar (the anchor is 6 lu over the crown; the bar fills the 6 lu over that):
+    // their lowest point clears it, in every mode
+    const outer = 6.4;
+    for (const r of signatureFxVariants().filter((x) => x.id.startsWith('fx.stagger_daze'))) {
+      for (const sp of r.sprites ?? []) {
+        const settled = sp.keys.find((k) => k.t >= 0.3 && k.t <= 0.7);
+        expect((settled?.y ?? 0) + outer * (settled?.sy ?? 1), r.id).toBeLessThan(-6);
+      }
     }
   });
 

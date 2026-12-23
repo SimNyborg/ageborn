@@ -263,13 +263,13 @@ describe('signatures: the stagger (F1, PLAN 10.3 F1-VIEW 1)', () => {
   it('a shove that spoiled a windup (F1-SIM\'s `spoiled`) breaks the victim\'s swing off with a fizzle facing the shover', () => {
     const m = mapper(zeroShove(DROP1));
     run(m, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
-    const knock = { ...ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6), spoiled: true } as SimEvent;
+    const knock = { ...ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6), spoiled: true } as unknown as SimEvent;
     const out = run(m, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), knock], T + 6);
     expect(pick(out, 'unitStagger')).toEqual([{ a: 'unitStagger', id: 8, dir: 1, spoiled: true }]);
     const fizzle = pick(out, 'fx').filter((f) => f.effectId === 'fx.swing_fizzle');
     expect(fizzle).toHaveLength(1);
-    // at the victim's body, its broken arc facing the shover (the blow pushed along +x: the arc faces -x)
-    expect(fizzle[0]?.at).toEqual({ k: 'unit', id: 8, part: 'hit' });
+    // at the victim's head (the arc wraps its face), facing the shover (the blow pushed along +x: the arc faces -x)
+    expect(fizzle[0]?.at).toEqual({ k: 'unit', id: 8, part: 'head' });
     expect(fizzle[0]?.opts?.['dir']).toBe(-1);
     // a stagger that cancelled nothing has no fizzle
     const m2 = mapper(zeroShove(DROP1));

@@ -825,7 +825,8 @@ export class EventMapper {
           out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir, ...(spoiled ? { spoiled: true as const } : {}) });
           // the daze over its head carries the stagger in a melee pile (the reel alone is lost among the bodies)
           out.push({ a: 'fx', effectId: 'fx.stagger_daze', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true });
-          if (spoiled) out.push({ a: 'fx', effectId: 'fx.swing_fizzle', at: { k: 'unit', id: ev.id, part: 'hit' }, count: 1, priority: 2, follow: true, opts: { dir: -shoveDir } });
+          // the broken arc wraps its face, under the HP bar (the hit centre is where the blow's own flash and burst are)
+          if (spoiled) out.push({ a: 'fx', effectId: 'fx.swing_fizzle', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true, opts: { dir: -shoveDir } });
         }
         return;
       }

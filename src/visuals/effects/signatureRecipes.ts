@@ -31,8 +31,9 @@
  *   stretches over the members (`root.scale.x`).
  * - `fx.cover_zone` `{ side, out }` (F1) on the ground behind a shield while a friendly shooter stands in its reach: a
  *   faint team zone 100 lu long from the shield back, which the view stretches over the reach (`root.scale.x`).
- * - `fx.swing_fizzle` `{ dir }` (F1) on a troop whose swing a shove spoiled: the swing's arc breaking off with a puff.
- * - `fx.stagger_daze` (F1) over a staggered troop's head: three small stars popping and rising as they fade.
+ * - `fx.swing_fizzle` `{ dir }` (F1) at the head of a troop whose swing a shove spoiled: the swing's arc in front of its
+ *   face cracking into shards that fall away, with a puff.
+ * - `fx.stagger_daze` (F1) at a staggered troop's head: three daze stars bursting up over its HP bar and fading.
  * - `fx.shield_glance` `{ dir, shot, stick }`: the Legion's glance, bronze, louder in shape than a lone shield's.
  * - `fx.tortoise_lock` `{ dir, delayMs }` at a legionary's feet: the slam's dust and the clack along the shield tops.
  * - `fx.formation_glyph` `{ kind, side, out }` and `fx.state_icon` `{ kind, side, out }`: the formation's glyph over its
@@ -184,8 +185,28 @@ part(
 part('fx.sig.p.zoneRim', [{ d: join(rrect(-100, -10, 100, 20, 10), reversePath(rrect(-98.8, -8.8, 97.6, 17.6, 8.8))), zone: 'white', line: 0, shade: false, light: false }]);
 part('fx.sig.p.zoneEdge', [{ d: rrect(-2, -10.6, 4, 21.2, 2), zone: 'white', line: 0, shade: false, light: false }]);
 
-/** F1: one piece of a swing's arc (a 40 degree slice of a ring of radius 9, centred on +x): a spoiled swing breaking off. */
-part('fx.sig.p.arcSeg', [{ d: arcBand(0, 0, 8.1, 9.7, -20, 20), zone: 'white', line: 0, shade: false, light: false }]);
+/**
+ * F1: one shard of a spoiled swing's arc, a 30 degree slice of a ring of radius 16 (3.6 lu thick, its middle on the origin
+ * and the ring's centre 16 lu behind it on -x, so a shard tumbles about itself), cream on an ink rim like the glyphs: it
+ * reads over a hit flash and against a pale sky (three of them make about 25 px of arc at phone scale).
+ */
+const ARC_SHARD_R = 16;
+const ARC_SHARD = arcBand(-ARC_SHARD_R, 0, 14.2, 17.8, -15, 15);
+part('fx.sig.p.arcSeg', [
+  { d: ARC_SHARD, zone: 'pitch', line: 2, shade: false, light: false },
+  { d: ARC_SHARD, zone: '#F4EFE6', line: 0, shade: false, light: false },
+]);
+
+/**
+ * F1: a daze star, the stun's pale five-point star (`fx.p.star`) a little bigger, on an ink rim with a glint, so three of
+ * them read over the HP bar against a pale sky at phone scale (about 12 px each).
+ */
+const DAZE_STAR = star(0, 0, 5, 2.9, 6.4);
+part('fx.sig.p.dazeStar', [
+  { d: DAZE_STAR, zone: 'pitch', line: 2.2, shade: false, light: false },
+  { d: DAZE_STAR, zone: '#FFEBA8', line: 0, shade: false, light: false },
+  { d: circle(-1.2, -1.5, 1), zone: 'white', line: 0, shade: false, light: false },
+]);
 
 /** One corner bracket of an aim reticle (its corner at the origin, arms along +x and +y). */
 part('fx.sig.p.bracket', [{ d: poly([0, 0, 4.6, 0, 4.6, 1.3, 1.3, 1.3, 1.3, 4.6, 0, 4.6]), zone: 'white', line: 0.7, shade: false, light: false }]);
@@ -200,12 +221,15 @@ part('fx.sig.p.shieldPip', [
 ]);
 
 /**
- * A Hardened clink's star (F1): blunt, cool grey with a darker rim, the size of an impact star (radius 7): it reads on a
- * grey hide or plate, and as dull next to the warm white star of a blow that gets through.
+ * A Hardened clink's star (F1): the impact star's own shape and size (`fx.p.flash`: seven points, radius 10), in a cool
+ * steel grey on an ink rim: it reads over the hide's grey flash and against the sky, and as dull next to the warm white
+ * star of a blow that gets through.
  */
+const CLINK_STAR = star(0, 0, 7, 4, 10, 0);
 part('fx.sig.p.clinkStar', [
-  { d: star(0, 0, 7, 3.9, 6, 0), zone: '#D9DCE0', line: 1.4, shade: false, light: false },
-  { d: circle(0, 0, 2.6), zone: '#F2F3F5', line: 0, shade: false, light: false },
+  { d: CLINK_STAR, zone: 'pitch', line: 2.4, shade: false, light: false },
+  { d: CLINK_STAR, zone: '#C9CED4', line: 0, shade: false, light: false },
+  { d: circle(0, 0, 4.2), zone: '#EEF0F2', line: 0, shade: false, light: false },
 ]);
 
 /** The disc under a glyph or state icon (white, tinted with the team colour; its outline darkens with the tint). */
@@ -800,14 +824,25 @@ class CoverArcFx implements CustomFx {
 
 export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean, reduce: boolean): FxRecipe {
   // F1 (review 9: Hardened could not be seen in a melee): the star and the ring of the blunt impact of the same tier
-  // (`SPARK_TIER_SCALE`), as big, but a dull grey with a darker rim and no bloom: a blow that hit armour, not a body.
+  // (`SPARK_TIER_SCALE`), as big, but a dull steel grey on an ink rim and no bloom: a blow that hit armour, not a body.
+  // The star holds a beat longer than the warm one (150 ms against 75), so it reads over the hide's grey flash.
   // Sprites only, so Lite and Reduce motion keep the whole tell (they grow in place); the chips below are extra.
   const s = SPARK_TIER_SCALE[tier] ?? 1;
   const v = reduce ? 0.6 : 1;
   const star = 0.9 * s;
   const sprites: SpriteSpec[] = [
-    { sprite: 'fx.sig.p.clinkStar', life: 120, jitter: { r: 25, s: [0.92, 1.08] }, keys: [{ t: 0, sx: 0.35 * star, sy: 0.35 * star, a: 1 }, { t: 0.3, sx: star, sy: star, a: 1 }, { t: 1, sx: 1.12 * star, sy: 1.12 * star, a: 0 }] },
-    k.ring(1.3 * s, 190, 0xd2d6db, 0.85),
+    {
+      sprite: 'fx.sig.p.clinkStar',
+      life: 150,
+      jitter: { r: 25, s: [0.92, 1.08] },
+      keys: [
+        { t: 0, sx: 0.35 * star, sy: 0.35 * star, a: 1 },
+        { t: 0.22, sx: star, sy: star, a: 1 },
+        { t: 0.6, sx: 1.06 * star, sy: 1.06 * star, a: 1 },
+        { t: 1, sx: 1.12 * star, sy: 1.12 * star, a: 0 },
+      ],
+    },
+    k.ring(1.3 * s, 190, 0xe1e4e8, 0.85),
   ];
   const particles: ParticleSpec[] = [];
   if (!lite) {
@@ -826,57 +861,95 @@ export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean
 // fx.stagger_daze
 
 /**
- * F1 (reviews 9 and 9b: in a melee pile a stagger looked like any hit, and Lite lost its dust): over a staggered
- * troop's head, three small stars pop in an arc and rise as they fade (380 ms), the stun's language in small. Sprites
- * only, so Lite keeps all of it; Reduce motion keeps them where they popped, without the spin.
+ * F1 (reviews 9 and 9b: in a melee pile a stagger looked like any hit, and Lite lost its dust): three daze stars, the
+ * stun's language in small, burst from a staggered troop's crown into an arc over its HP bar (the `head` anchor sits 6 lu
+ * over the crown and the bar fills the 6 lu over that, so the stars settle above it, never behind it), hang for a beat
+ * and drift up as they fade (430 ms in all). Sprites only, so Lite keeps all of it; Reduce motion pops them in place,
+ * without the burst, the drift or the spin.
  */
 export function dazeRecipe(reduce: boolean): FxRecipe {
-  const m = reduce ? 0 : 1;
-  const star = (x: number, y: number, delay: number, r: number): SpriteSpec => ({
-    sprite: 'fx.p.star',
-    life: 340,
+  const star = (x: number, y: number, delay: number, spin: number): SpriteSpec => ({
+    sprite: 'fx.sig.p.dazeStar',
+    life: 380,
     delay,
-    keys: [
-      { t: 0, x, y, sx: 0.2, sy: 0.2, a: 1, r: 0 },
-      { t: 0.22, x, y: y - 1 * m, sx: 0.95, sy: 0.95, a: 1, r: r * 0.3 * m },
-      { t: 0.45, x, y: y - 2 * m, sx: 0.82, sy: 0.82, a: 1, r: r * 0.6 * m },
-      { t: 1, x: x * (1 + 0.15 * m), y: y - 6 * m, sx: 0.7, sy: 0.7, a: 0, r: r * m },
-    ],
+    keys: reduce
+      ? [
+          { t: 0, x, y, sx: 0.55, sy: 0.55, a: 0 },
+          { t: 0.14, x, y, sx: 1.1, sy: 1.1, a: 1 },
+          { t: 0.28, x, y, sx: 1, sy: 1, a: 1 },
+          { t: 0.7, x, y, sx: 1, sy: 1, a: 1 },
+          { t: 1, x, y, sx: 0.9, sy: 0.9, a: 0 },
+        ]
+      : [
+          { t: 0, x: x * 0.1, y: 4, sx: 0.45, sy: 0.45, a: 1, r: 0 },
+          { t: 0.2, x: x * 1.08, y: y - 1.5, sx: 1.15, sy: 1.15, a: 1, r: spin * 0.35 },
+          { t: 0.32, x, y, sx: 1, sy: 1, a: 1, r: spin * 0.5 },
+          { t: 0.7, x: x * 1.04, y: y - 2.5, sx: 1, sy: 1, a: 1, r: spin * 0.8 },
+          { t: 1, x: x * 1.08, y: y - 4.5, sx: 0.85, sy: 0.85, a: 0, r: spin },
+        ],
   });
-  return { id: `fx.stagger_daze${reduce ? '/reduce' : ''}`, durationMs: 420, sprites: [star(-7, 0, 0, -50), star(0, -3.5, 25, 40), star(7, 0, 50, 60)] };
+  return { id: `fx.stagger_daze${reduce ? '/reduce' : ''}`, durationMs: 430, sprites: [star(-12, -14, 0, -40), star(0, -19.5, 25, 30), star(12, -14, 50, 50)] };
 }
 
 // ---------------------------------------------------------------------------------------------
 // fx.swing_fizzle
 
 /**
- * F1 (review 9: "a small 'spoiled' fizzle, the attacker's weapon trail breaking off"): at a staggered troop's body,
- * facing its foe (`dir`), the arc its spoiled swing would have drawn breaks into three pieces that spread and fade, with
- * a grey puff where it broke (a few grey sputters besides, not in Lite). The pieces and the puff are sprites, so Lite
- * keeps the whole tell; Reduce motion keeps them where they broke (they only fade).
+ * F1 (review 9: "a small 'spoiled' fizzle, the attacker's weapon trail breaking off"): in front of a staggered troop's
+ * face (the `head` anchor, facing its foe with `dir`), the arc its spoiled swing would have drawn flashes in whole 35 ms
+ * after the blow (once the hit's own flash has peaked), holds for a beat, then cracks into three shards that tumble and
+ * fall away as they fade, with a grey puff where it broke (and three grey sputters, in High only). The arc wraps the
+ * face below the HP bar, so the bar never hides it. The shards and the puff are sprites, so Lite keeps the whole tell;
+ * Reduce motion keeps the shards where they broke (they only fade).
  */
-export function fizzleRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
-  const spread = reduce ? 0 : 1;
-  const seg = (r0: number, dr: number, dy: number, delay: number): SpriteSpec => ({
-    sprite: 'fx.sig.p.arcSeg',
-    life: 230,
-    delay,
-    keys: [
-      { t: 0, r: r0, sx: 1, sy: 1, a: 1 },
-      { t: 0.35, r: r0 + dr * 0.5 * spread, y: dy * 0.4 * spread, sx: 1.06, sy: 1.06, a: 0.95 },
-      { t: 1, r: r0 + dr * spread, y: dy * spread, sx: 1 + 0.16 * spread, sy: 1 + 0.16 * spread, a: 0 },
-    ],
-    tint: 0xeef0f2,
-  });
+export function fizzleRecipe(lite: boolean, reduce: boolean): FxRecipe {
+  const m = reduce ? 0 : 1;
+  // the arc's centre: 12 lu under the crown (the anchor is 6 lu over it), on the troop's axis
+  const cy = 18;
+  const at = (deg: number, r: number): [number, number] => [r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)];
+  const shard = (deg: number, fall: number, turn: number): SpriteSpec => {
+    const [x, y] = at(deg, ARC_SHARD_R);
+    const [ux, uy] = at(deg, 1);
+    const out = (d: number, f: number): { x: number; y: number } => ({ x: x + ux * d * m, y: y + (uy - cy) * d * m + f * m });
+    return {
+      sprite: 'fx.sig.p.arcSeg',
+      life: 300,
+      delay: 35,
+      keys: [
+        { t: 0, x, y, r: deg, sx: 0.9, sy: 0.9, a: 0 },
+        { t: 0.1, x, y, r: deg, sx: 1, sy: 1, a: 1 },
+        { t: 0.26, x, y, r: deg, sx: 1, sy: 1, a: 1 },
+        { t: 0.5, ...out(2.5, fall * 0.3), r: deg + turn * 0.4 * m, sx: 1, sy: 1, a: 0.9 },
+        { t: 1, ...out(5, fall), r: deg + turn * m, sx: 0.95, sy: 0.95, a: 0 },
+      ],
+    };
+  };
+  const [bx, by] = at(-37.5, ARC_SHARD_R);
   const sprites: SpriteSpec[] = [
-    seg(-46, -16, -2, 0),
-    seg(0, 0, 3.5, 20),
-    seg(46, 16, -1, 40),
-    { sprite: 'fx.p.disc', life: 260, delay: 30, keys: [{ t: 0, x: 9, sx: 0.12, sy: 0.12, a: 0.55 }, { t: 1, x: 9 + 2 * spread, y: -2 * spread, sx: reduce ? 0.3 : 0.5, sy: reduce ? 0.3 : 0.5, a: 0 }], tint: 0xb9b4ad },
+    shard(-55, 9, -30),
+    shard(-20, 12, 20),
+    shard(15, 10, 35),
+    { sprite: 'fx.p.dust', life: 230, delay: 100, keys: [{ t: 0, x: bx, y: by, sx: 0.25, sy: 0.25, a: 0.75 }, { t: 1, x: bx + 1.5 * m, y: by - 3 * m, sx: reduce ? 0.55 : 0.75, sy: reduce ? 0.55 : 0.75, a: 0 }], tint: 0xd6d2cc },
   ];
-  const particles: ParticleSpec[] = [];
-  if (!lite) particles.push({ ...k.sparks(3, [30 * (reduce ? 0.6 : 1), 70 * (reduce ? 0.6 : 1)], 'fx.p.spark', [-120, -60]), tint: 0xc9c5bf, gravity: 260, life: [120, 220] });
-  return { id: `fx.swing_fizzle${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 320, sprites, particles };
+  if (!lite && !reduce) {
+    for (const [deg, delay] of [[-70, 100], [-35, 110], [5, 105]] as const) {
+      const [ux, uy] = at(deg, 1);
+      const dx = ux;
+      const dy = uy - cy;
+      sprites.push({
+        sprite: 'fx.p.spark',
+        life: 180,
+        delay,
+        keys: [
+          { t: 0, x: bx, y: by, r: deg, sx: 0.8, sy: 0.8, a: 1 },
+          { t: 0.5, x: bx + dx * 7, y: by + dy * 7 + 1, r: deg + 20, sx: 0.7, sy: 0.7, a: 1 },
+          { t: 1, x: bx + dx * 10, y: by + dy * 10 + 5, r: deg + 45, sx: 0.5, sy: 0.5, a: 0 },
+        ],
+        tint: 0xc9c5bf,
+      });
+    }
+  }
+  return { id: `fx.swing_fizzle${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 340, sprites };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1356,7 +1429,7 @@ export function signatureVariantRecipes(k: FxKit): FxRecipe[] {
       for (let tier = 0; tier < 4; tier++) for (const hide of [false, true]) out.push(clinkRecipe(k, hide, tier, lite, reduce));
       for (let v = 0; v < SIG_WAR_CRIES.length; v++) out.push(warCryRingRecipe(k, v, 200, lite, reduce), warCryShoutRecipe(v, lite, reduce));
       out.push(tortoiseLockRecipe(k, lite, reduce));
-      out.push(fizzleRecipe(k, lite, reduce));
+      out.push(fizzleRecipe(lite, reduce));
       if (!lite) out.push(dazeRecipe(reduce));
     }
   }
@@ -1445,17 +1518,17 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
     { id: 'fx.cover_zone', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new CoverZoneFx(ctx) },
     {
       id: 'fx.swing_fizzle',
-      durationMs: 320,
+      durationMs: 340,
       maxInstances: 1,
       custom: (ctx) => {
         const [lite, reduce] = motion(ctx.o);
-        ctx.play(cached(`fizzle|${lite}|${reduce}`, () => fizzleRecipe(k, lite, reduce)), 0, 0);
+        ctx.play(cached(`fizzle|${lite}|${reduce}`, () => fizzleRecipe(lite, reduce)), 0, 0);
         return NOTHING;
       },
     },
     {
       id: 'fx.stagger_daze',
-      durationMs: 420,
+      durationMs: 430,
       maxInstances: 1,
       custom: (ctx) => {
         const reduce = flag(ctx.o, 'reduce');
