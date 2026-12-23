@@ -13,18 +13,17 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
   `S/faces/logs/render_<unit>.log`). Evidence and checks: section 4. REVIEW (job 7, item 5, commit 2121b8b) passed
   it with one must-fix, S2-1 (lids followed complexion), and two nits (the women's cues, the young and hooded faces'
   hair values); the fixes are re-rendered (section 4.1, `S/faces/tools/s2_batch.sh`) and back with REVIEW.
-- Task 3 (the roll-out, section 5): Stone, Bronze, Gunpowder and Industrial are rendered and committed (main-ipy06f
-  85e8ae7 has the pilot, Stone, Bronze and Gunpowder). REVIEW job 8 (2026-12-22) passed Medieval and Bronze and sent
-  back Stone and Gunpowder: features other than lids followed complexion. The complexions are re-dealt in data
-  (section 3's intro; all six ages pass the widened feature-by-complexion check) and the moved cards re-render in the
-  orchestrator's order: Stone, Gunpowder, Medieval (with the Alchemist's crown knot), Industrial, then all of Modern
-  (`S/faces/tools/j8_batch.sh`, log `S/faces/logs/render_j8.log`); each age is committed once checked (section 5.5).
-  23 helmeted Future and Cosmic cards have their resting visor glyphs in code, not rendered; they come after, with
-  three old nits (the Pulse Trooper's and Ion Ranger's attack_b aimed variants, the Star Leviathan's fold lips).
-  Each age's deck board at card scale goes to the orchestrator before it renders (REVIEW S2-2;
-  `S/faces/tools/deck_board.py`, every card centred on its own head: `render_portraits.py --probe`).
-- Q5 (the card portraits as 320 px head-and-shoulders RGBA WebP; `art/blender/render_portraits.py`) and T-R4's
-  sample avatars come after Future and Cosmic (the orchestrator's order).
+- Task 3 (the roll-out, section 5): every age is rendered and committed. REVIEW job 8 (2026-12-22) sent back Stone and
+  Gunpowder (features other than lids followed complexion); the complexions are re-dealt in data (section 3's intro;
+  all six ages pass the widened feature-by-complexion check) and the moved cards re-rendered (section 5.5): Stone
+  f965376, Gunpowder 303bbbe (both passed by REVIEW), Medieval with the Alchemist's crown knot 4af11db, Industrial
+  f3c08ad, Modern f3a23ed. Future 1a7d83c and Cosmic 3dcf80a carry the helmeted cards' resting visor glyphs and the
+  three old nits (the Pulse Trooper's and Ion Ranger's attack_b aimed variants, the Star Leviathan's fold lips;
+  section 5.7). REVIEW judges Industrial and Modern next, Future and Cosmic in a later round.
+- Q5 (the card portraits as 320 px head-and-shoulders RGBA WebP; `art/blender/render_portraits.py`): done, all 203
+  stills installed, the PNG stills deleted (section 6). T-R4's three sample avatars
+  (`S/faces/tools/avatar_samples.py`, board `S/faces/tools/tr4_board.py`) come after it, for REVIEW and the
+  orchestrator to compare with POLISH's vectors.
 - Task 4 (README): "Faces vary inside an age" in `art/blender/README.md`, "Detail standard".
 - Tools in `S/faces/tools/`: `head_board.py`, `previews.sh`, `lineup.py` (an age's heads before over after at card and
   game scale), `portrait_board.py`, `faces_parity.py` (the clip contract of re-rendered sheets against a git ref,
@@ -1124,3 +1123,41 @@ renderer's own tables with its reason, came from reading every card's still at f
 xs 64 CSS px, DPR 2). WebP quality 80 for the base and 70 for the team layer: at twice the card size q80 cannot be told
 from q88 and costs 14% fewer bytes. Bytes: 557.6 KB as palette PNGs, 579.8 KB as WebP (+4%), projecting 4.24 MB of PNG
 stills to about 4.4 MB.
+
+**The roll-out (2026-12-23).** All 203 stills (168 units, 35 skins) are rendered by the rule above and installed, and
+the 406 palette PNG stills are deleted (a fort's still stays PNG: `art/forts/<age>/<slug>.portrait.png`). By frame:
+111 head-kit heads (28 at the full 9 px/lu, the rest widened for their headwear: median 7.8 px/lu), 55 other heads on
+their joint, 12 on the head's own parts, 7 mount-and-rider busts and 18 whole units. Bytes, base and team layer
+together (KB):
+
+| Age | Stills | PNG before | WebP after | Change |
+|---|---:|---:|---:|---:|
+| Stone | 28 | 617.1 | 608.1 | -1% |
+| Bronze | 24 | 520.1 | 528.9 | +2% |
+| Medieval | 26 | 557.6 | 583.8 | +5% |
+| Gunpowder | 25 | 569.8 | 613.2 | +8% |
+| Industrial | 24 | 529.3 | 575.7 | +9% |
+| Modern | 25 | 510.0 | 595.4 | +17% |
+| Future | 27 | 547.0 | 663.2 | +21% |
+| Cosmic | 24 | 495.1 | 521.7 | +5% |
+| All | 203 | 4346.0 | 4690.0 | +7.9% |
+
++344 KB in all, inside the +0.7 MB the orchestrator allowed. Future and Modern grow most: their helmets' highlights,
+visor glyphs and chrome carry more detail at 9 px/lu than the old 3.7 px/lu crops could hold.
+
+**The loader.** `stillFiles(url)` in `src/visuals/adapters/atlasPortrait.ts` gives `<url>.webp` and `<url>_team.webp`
+for a card still (`art/portraits/`) and keeps `.png` for a fort's; `gen_unit_manifest.mjs` sets a skin sheet's `still`
+from its WebP pair (`skinSheets.ts`, `manifest.units.ts` documented to match). The tests follow: `atlasHd.test.ts`
+checks both forms, and `unitSheets`, `skinSheetGen` and `openingBases` read the WebP stills. The change went in with
+the first 181 stills in the WIP backup ce10b55 (the orchestrator's order after the container restart), not in a
+commit of its own; `skinSheetGen.test.ts` still looked for PNG skin stills there, fixed in 616485f.
+
+**Checks.** All 406 WebP files decode as 320 x 320 RGBA and every card has its pair. Evidence, old over new at lg and
+xs: `S/faces/boards/q5_<age>.png` (eight ages); the 25 exceptions old beside new at full size:
+`S/faces/boards/q5_exceptions_{a,b,c,d}.png`; contact sheets of the new stills: `S/faces/q5/_cs_<age>.png`. The heavy
+checks on the commit's export are in the commit message.
+
+**Left for others.** `gen_portraits.py` stays, marked superseded. `art/blender/styles/realistic/render.py`
+(`post_install`) still calls it, so a realistic-style install would write PNG stills the game no longer reads; that
+style's owner moves it to `render_portraits.py` if it is ever installed. `ageborn_art/skins.py`'s docstring still names
+`gen_portraits.py`.

@@ -3562,3 +3562,20 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
 - **The Alchemist's knot (REVIEW job 8 item 4).** Low on the back of her head it did not read, so it sits on the back
   of her crown again. The orchestrator allowed 1.027 x her shipped sheet's pixels for it (it had measured that with
   her ring of hair); without the ring it measures 1.016 x, inside the 2% rule, so no exception was used.
+
+## Queue item 55, FACES Q5 (audit T-R1): card stills rendered head and shoulders as WebP (Track FACES; WP4 visuals art; 2026-12-23)
+
+- **The format (the orchestrator's decision of 2026-12-22).** Each card's still is a dedicated render of its first
+  idle frame at 320 x 320 px (twice CardTile "lg"), RGBA WebP, its grey team layer a second WebP
+  (`art/blender/render_portraits.py`). The 256 px palette PNG crops of the sheets (`gen_portraits.py`) are retired and
+  their 406 files deleted; a fort's still stays PNG. The loader takes `.webp` for `art/portraits/` only.
+- **One frame rule, with its exceptions in the renderer's tables.** A card is framed head and shoulders on its own
+  head (a rider over the mount, a crew member over the machine). Reading all 203 stills at full size against the old
+  ones showed where a face does not carry the card, and those 25 use an exception, each with its reason:
+  - a mount and its riders as one subject (`BUST`), when the rider's face alone drops the card or a sabre stands
+    across it in the idle pose: the Mammoth Matriarch, War Elephant, Hussar, Grand Marshal and Cuirassier;
+  - the whole unit, when no face carries the card: machines whose only face is a pair of sensor eyes (the `eyes`
+    joint), crews at a window, hidden in the idle pose or seen from behind in a far bigger hull (`OWN`), and a card
+    with no head in its idle pose.
+- **Lines for the size.** The outlines are drawn for 320 px (6 px outer, 3 px interior), and interior lines are never
+  thicker than the sheet's own, so a whole machine framed small does not smudge.
