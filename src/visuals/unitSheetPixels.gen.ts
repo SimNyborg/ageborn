@@ -34,7 +34,7 @@ export const UNIT_SHEET_PIXELS: Readonly<Record<string, readonly [number, number
   'cosmic/graviton_halberdier': [3704832, 2138112, 974848, 562688],
   'cosmic/gravity_sage': [1361920, 327680, 372736, 84992],
   'cosmic/hover_tank': [6287360, 3829760, 1619968, 1003520],
-  'cosmic/ion_ranger': [2293760, 2594816, 602112, 691200],
+  'cosmic/ion_ranger': [2293760, 3424256, 602112, 909312],
   'cosmic/moonlings': [1175552, 1044480, 318976, 278528],
   'cosmic/mothership': [7557120, 1609728, 1941504, 411648],
   'cosmic/mothership@classic_saucer': [7557120, 1609728, 1971200, 411648],

@@ -1056,3 +1056,29 @@ and the Rail Gunner's Chrome Rail, close to the 2% rule against their units, ins
   formed on 828 clips (8 new aimed variants keep their base timing); the manifest regenerated for the new clips; the
   heavy checks on the commit's export.
 - Evidence: `S/faces/boards/deck_future_after.png` against `deck_future_before.png`.
+
+**Cosmic** (00:59-01:27): 10 cards, the Warp Stalker's Shadow Stalker skin (1.019 x its unit's pixels, inside the 2%
+rule) and the Star Leviathan, every sheet passing on the first pass.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| graviton_halberdier | 1.0 | 0.49 | 20.7 | 0.12 | 1.0 | - | ok |
+| ion_ranger | 1.0008 | 1.36 | 25.7 | 0.05 | 1.0 | - | ok |
+| starwarden | 1.0 | 0.36 | 18.5 | 0.1 | 1.0 | - | ok |
+| warp_stalker | 1.0 | 1.46 | 19.6 | 0.0 | 0.999 | - | ok |
+| warp_stalker@shadow_stalker | 1.0194 | 0.5 | 18.2 | 0.0 | 1.032 | ok (IoU min 0.959) | ok |
+| crystal_guard | 1.0 | 0.23 | 24.3 | 0.0 | 1.0 | - | ok |
+| void_skimmer | 1.0 | 0.44 | 18.8 | - | 1.0 | - | ok |
+| nova_thrower | 1.0 | 0.64 | 19.3 | 0.0 | 1.0 | - | ok |
+| star_mortar | 1.0 | 0.23 | 18.1 | 0.0 | 1.0 | - | ok |
+| antimatter_rifler | 1.0 | 0.18 | 22.8 | 0.0 | 0.999 | - | ok |
+| void_whisperer | 1.0 | 0.2 | 32.5 | 0.05 | 1.0 | - | ok |
+| star_leviathan | 1.0 | 1.14 | 19.7 | - | 1.0 | - | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/fc_cosmic_parity.txt`): every sheet OK but the Ion Ranger, which
+  differs only by its two new clips (`attack_b_up45`, `attack_b_up70`); torso box drift max 1.3 lu, head point drift
+  max 0.2 lu. Timing unchanged, aim data well formed on 832 clips; the manifest regenerated for the new clips; the
+  heavy checks on the commit's export.
+- The Star Leviathan's fold lips are a step darker (`#A87DD1` for `#B98AE6`): lilac lit hide over the crease rather
+  than near-white streaks (`S/faces/boards/leviathan_fold_lips.png`, idle frame 0 before and after).
+- Evidence: `S/faces/boards/deck_cosmic_after.png` against `deck_cosmic_before.png`.
