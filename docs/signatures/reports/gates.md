@@ -5,6 +5,12 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-23 ~00:15 UTC: **the full table on `main-ipy06f` e00c89b** (the lead's T, SIG-AI's job 3), below, with
+  the lead's three asks: G1's probes (G1P), the Greatsword Knight at release size (-8.2 [-11.0, -5.4]: the Destrier's
+  charge is about 8 points too strong) and the camps in G7. New tools: the probes and `balance --variant`
+  (572c6ba), `forts --card-ages` (0de537a), and `tools/gates/` (b53cfae, b147964: the run script, the lists and the
+  release-size plan, pushed to `origin/sig-gates` for the release-size session on its own machine). G9 is not
+  measured: the bench waited behind a Blender render while holding the quiet lock, so I stopped it.
 - 2026-12-22 ~14:37 UTC: merged `main-ipy06f` 2ae287d (b303134) and built the lead's two new readings (95881d1,
   section below): G1 against each card's live row, and the cover ball's G5 row against the same cards on the live
   rules. Green: the tools suite and the integrity test (27 files, 288 tests), typecheck (both configs), lint. The
@@ -63,15 +69,10 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## How to run the gates (smoke size, one age window per batch)
 
-`S/sig-gates/smoke.sh [batch ...]` runs every batch below in order (resumable: a batch with a report is skipped
-unless `FORCE=1`), logs to `S/sig-gates/logs/smoke-<batch>.log` and rebuilds the gate table. The match batches are
-deterministic and go through `S/bin/heavy.sh SIGG` (the orchestrator's rule of 2026-12-21); only the G9 bench, a
-timing, goes through `S/bin/quiet.sh SIGG`. Batches: `duels`, `g1.<age>` (with `--live-rows`), `g5.short`,
-`g5.standard`, `g5.liverules.<format>` (the cover ball's reference: `--variant live`), `g6.<age>`,
-`g7.mirror.<format>`, `g7.exploits.<format>` (the B12 list read from the tree's `EXPLOIT_PROXIES`), `g7.lane`,
-`sigrows`, `g5.ablation.short`, the live baselines `live.g5.<format>` and `live.g7.*` (no `--signatures`, to
-`reports/sig1-live/`), `bench`, and the reported `g1w2.<age>` (when named). By hand (shown with `quiet.sh`, as
-first written; the batches now use `heavy.sh`):
+`tools/gates/run.sh` (since b53cfae, in the repository; `tools/gates/README.md` has the commands, the sizes, the run
+times and the release plan) plays every batch, resumable, and rebuilds the gate table. On the shared machine:
+`GATES_HEAVY="S/bin/heavy.sh SIGG" GATES_QUIET="S/bin/quiet.sh SIGG" tools/gates/run.sh`. The scratch script
+`S/sig-gates/smoke.sh` it replaces ran the batches until 2026-12-22. By hand, as first written:
 
 All commands from the worktree root; reports go to `reports/sig1/<batch>/` (`--out`), the gate table to
 `reports/sig1/gates.md`.
@@ -180,29 +181,38 @@ the gate table in `S/sig-gates/dry/gates/gates.md`). Readings worth a look once 
 
 ## Gate table
 
-The latest smoke numbers, drop 1, content `bf98ade1`, on **`main-ipy06f` ec1f521 with my commits through 99e1220**
-(SIM M1-M4 and the G9 fixes; CONTENT's matrix 2e10a86, before the shove-in-reach rule 1a9a78a, the summon duel and the
-renames of 9686669), measured 2026-12-21 10:48-13:29 (the batches through `heavy.sh` since 11:49, the orchestrator's
-rule). The full table with every row, its content hash, date, source and note: `reports/sig1/gates.md` in the
-worktree (`sim-cli gates --signatures 1`); the live baselines of G7 in `reports/sig1-live/`. Re-run on the next
-`main-ipy06f` (the matrix 9686669, the shove in reach, riders counted).
+The full table at smoke size on **`main-ipy06f` e00c89b** (the lead's T: drop 1 tuned on its own matrix
+`sig1-4896cdb9`, the stagger-only shove; SIG-AI's job 3; my 0de537a), drop content `8f3e9d68`, live `7261ed9b`,
+measured 2026-12-22 20:09 to 23:50 through `heavy.sh`. Every row with its
+hash, date, source and note: `reports/sig1/gates.md` in the worktree; the live baselines in `reports/sig1-live/`; the
+ec1f521 run archived in `reports/sig1-ec1f521(-live)/`. Smoke size: 400 matches a G1 row and as many for its live row,
+100 a G5 or G7 proxy row (CIs about ±10), 100 pairs a G6 row.
 
-| Gate | Target | Latest | Verdict |
+| Gate | Target | Latest (e00c89b) | Verdict |
 |---|---|---|---|
-| G1 per-card rows | ±6 at smoke in the one-age window (the 95% CI inside) | 4 of 23 pass (Beast Caller +0.7, Aulos Piper -1.0, Kennel Master -1.0, Mangonel Cart -0.9). Outside ±6 by the point itself: Hunting Wolves +25.1, Torch Runner +18.5, Thracian Raider +15.6, Brigand +19.1, Ursa Paladin +25.1, Flailman -28.1, Belly Bowman -12.9, War Elephant -7.5. The other 11 sit inside ±6 but the smoke CI (about ±4.5) is too wide to pass them; 10 baseline cards are the control | FAIL |
-| G2 named counter | ≥ 60 in the matrix, else the scenario (raiders: the raider scenario only; breakers of Cover and the testudo: G6's cut) | 137 of 171 pass, 1 not judged (the 2e10a86 matrix with today's names; CONTENT's figure with its renames on 9686669: 134 of 169) | FAIL |
-| G3 two answers | 2 answers ≥ 55, one costing no more | 54 of 61 | FAIL |
+| G1 per-card rows | the 95% CI within ±6 of 0, or of the card's own live row (paired); the Legion against 0 | 9 of 23 pass: Woolly Rhino -0.9, Boulder Hurler +1.0, Beast Caller +0.1, Thracian Raider -0.5 (live -13.1), Aulos Piper -0.8, Flailman +1.1 (live -12.0), Brigand 0.0, Kennel Master +0.2, Mangonel Cart -0.9. **No card is outside ±6 of both**; the other 14 are inconclusive at smoke size (the point inside, the CI wider). Inside their live rows: Hunting Wolves -14.9 (live -14.1), Ursa Paladin +24.6 (+28.5), Hide Shield +5.9 (+5.9), Bolas Thrower +7.0 (+6.4), Belly Bowman +3.5 (+4.0), War Elephant -2.8 (-1.3), Scorpion +2.0, Minotaur +2.7, Crossbowman -5.6 (-0.1). Inside 0 only: Sabertooth +2.1, Torch Runner -3.0 (live +15.7), Elk Chieftain +2.4 (+13.6), Shield Bearer +2.5 (-3.6), the Legion +2.1 [-2.3, +6.6] | FAIL (14 inconclusive; release size decides) |
+| G1's probes (G1P) | an unchanged card in a changed baseline card's slot: drop row within ±6 (release ±3) of its live row | Pelt Rager for the Bonker -0.3 [-6.6, +6.1]; today's Shield Bearer for the Hoplite +1.8 [-4.8, +8.3]; Squire Pair for the Footman -2.6 [-9.0, +3.8]; Yeoman Archer for the Longbowman **+6.1 [-0.4, +12.7]**; Greatsword Knight for the Destrier Knight at release size (2,000 matches) **-8.2 [-11.0, -5.4]** (drop -5.6, live +2.5). The shovers' and the Footman's changes do not show through; the Longbowman's does, at the edge, and **the Destrier's charge makes it about 8 points stronger than today against an unchanged Heavy** | FAIL (the Destrier; the Longbowman at the edge) |
+| G2 named counter | ≥ 60 in the matrix, else the scenario | 143 of 164 pass, 1 not judged (the `sig1-4896cdb9` matrix, fresh) | FAIL |
+| G3 two answers | 2 answers ≥ 55, one costing no more | 49 of 61 | FAIL |
 | G4 distinctness | no fighting pair r ≥ 0.92 | 31 of 393 pairs | FAIL |
 | Signatures per age | one per card, distinct, ≥ 20 | Stone 20, Bronze 21, Medieval 20 | PASS |
-| G5 exploit proxies | A18.17.14 ceilings; `legion_screen` read against the same proxy on the live content (+2 points at most, the lead's reading) | `legion_screen` against its live row: Short 77.0% against 78.0% (-1.0, PASS), Standard 78.0% against 74.0% (+4.0, FAIL; 100 matches each, CIs ±9). **`cover_ball` 82.0% (Short) and 77.0% (Standard)** against ≤ 45%, a live finding by the ablation (83% on live rules with the same cards) (their control `flag_ball` wins 34.0% and 8.0% on drop content); `siege_turtle` 0% (turtle band 35-45%); the cover ball's Bell share 4% (≤ 0% + 2). Pass: `raider_rush` 1.0/0.0%, `formation_ball` 12.0/4.0%, `mono_momentum` 0/0%, `mono_hardened` 0/0%, `mono_legion` 3.0/7.0%, `legion_push` 0/0%. **Not Cover and not the Legion** (diagnoses below): with Cover off the cover ball still wins 82.0%, with the testudo off the Legion screen 77.0%, and on the live content the Legion screen (no Legion there) wins 78.0% | FAIL |
-| Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9; Hoplite vs Legion 41.5% | PASS |
-| G6 formations, member rows | +2 to +8 per card; a forced row in threes where on and off score the same in every seed | 6 of 14: Hide Shield +6.5, Spear Hunter +2.0, Hunting Wolves +7.2, Shield Bearer +6.3, Phalangite +5.3, Pikeman +4.5. Fail: Footman -1.5, War Chariot +0.3, the Legion's testudo +1.0, Kennel Master -2.0, Destrier Knight -0.5; forced rows: Tuskback -0.8, Beast Caller -0.5, **Sabertooth 0.0 even in threes** (it leaps, so it never stands linked: its Pack never forms). Smoke CIs ±2-9 points | FAIL |
-| G6 formations, breakers | the value to ≤ 0, or a cut ≥ 5 | 16 of 25 pass. Fail: the Rockfall Shaman leaves the Stone wall +1.0; the leaper and the shove do not cut the Phalanx (+5.2, +3.2 against a +2.2 neutral), braced troops do not cut the Wedge (+2.9 Stone, +2.8 Bronze, +2.7 Medieval), the Cave Bear's daze leaves the Pack +1.5, the Bronze Phalanx is worth 0 against a chariot, the testudo's breakers cut 3.4-3.5 of a +3.4 value (the slow, -0.1, and the siege bolts and melee, 0.0, pass) | FAIL |
-| G7 unchanged rows | A18.12, A2.14 and A2.9.12 rows on drop content | 173 pass, 3 fail, 94 reported. Fail only on drop content: `no_power` 42.0% in Short (20-40%; live 29.0%) and the two A2.14 duels Spear Hunter vs Woolly Rhino and Phalangite vs War Elephant 86.7% (65-85). Failing on the live content too (reported, not the drop's): the five turtles at 0% (35-45%), the base time to kill (62-111 s against 40-60 s, the same on live), the power share of value killed and the bait rows, `no_research` and `few_then_evolve` | FAIL (3 rows) |
-| G8 item 13 | mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65 | mono Heavy 0% (Short) and 0-5% per age (8 one-age lane rows); Heavy vs Infantry 9 of 9; Heavy share of winning armies 30.8% (Short) and 29.0% (Standard), 28.5-31.2% before | PASS |
-| G9 performance | per unit-tick within +15%, ≤ 850 ms | the lead's run on 499a680 with this bench: +7.1% per unit-tick (raw +20.8%), budget holds; my re-run on the next tree, through `quiet.sh` | pending (my re-run) |
+| G5 exploit proxies | the A18.17.14 ceilings; `legion_screen` against its live row and `cover_ball` against the same cards on the live rules (+2 points) | **`legion_screen` Short: drop 50.0% against live 39.0%, +11.0 (FAIL)**; Standard 55.0% against 53.0%, +2.0 (pass at the edge); against the 45% ceiling alone it fails both. `cover_ball` 25.0%/33.0%, under the ceiling, and against the live rules 23.0%/49.0% (+2.0, -16.0): pass. `siege_turtle` 0%/0% (turtle band 35-45%; the live turtles are at 0% too). The cover ball's Short Bell 4% (≤ 0% + 2; the same 4% on the live rules). Pass: `raider_rush` 1/1, `formation_ball` 25/4, `mono_momentum` 0/0, `mono_hardened` 2/0, `mono_legion` 17/15, `legion_push` 2/1, the Legion screen's Bells 0%/2%. The ablation (Short): drop 25.0 against live rules 23.0, +2.0 [-8.8, +12.8]: no drop gain left | FAIL (`legion_screen` Short, `siege_turtle`, a Bell) |
+| Legion duels (item 45) | vs Ranged ≥ 65, Heavies vs it ≥ 65, Hoplite 40-60 | 9 of 9; Hoplite vs Legion 48.1% | PASS |
+| G6 formations, member rows | +2 to +8 per card | 4 of 14: Spear Hunter +7.5, Shield Bearer +2.5, Pikeman +4.5, Kennel Master +2.8. Fail: **the Wedge adds nothing in any age** (Tuskback 0.0, War Chariot +0.5, Destrier -0.5; CIs ±1-2), **the testudo 0.0 [-1.4, +1.4]**, Hide Shield -2.8, Hunting Wolves -2.3, Footman -1.5, Phalangite -1.0 (CIs ±5-8), forced rows Sabertooth 0.0 (not exercised even in threes) and Beast Caller -0.8 | FAIL |
+| G6 formations, breakers | the value to ≤ 0, or a cut ≥ 5 | 21 of 25. Fail: the Sabertooth's leap and the Bonker's shove do not cut the Stone Phalanx (7.0 and 0.5 against a 2.2 neutral), the Amazon Rider the Bronze Phalanx (1.1 against 0.0), the Pikeman's brace the Medieval Wedge (2.7 against -0.5) | FAIL |
+| G7 unchanged rows | A18.12, A2.14, A2.9.12 and the fort rows on drop content | 182 pass, 6 fail, 102 reported. **Drop only: the held balls win more on drop content: `flag_ball` 47.0% Short (live 29.0%), `shield_ball` 48.0% Short (live 29.0%), `longrange_ball` 54.5% Standard (live 41.0%)**; the Bronze camp's Bell Δ -6.0 (live 0.0, CIs ±7); the A2.14 duels Spear Hunter vs Woolly Rhino 86.7% and Phalangite vs War Elephant 86.3% (65-85). Failing on the live content too (reported, not the drop's): the five 4-turret turtles at 0%, the base time to kill 62-111 s, Standard War's band 61.5% and stays, first-mover 45.5%, the power rows, `no_research` and `few_then_evolve`, the Stone camp +5.0 (live -4.4) and the Medieval camp's Bell -5.5 (live -6.5) | FAIL (the held balls) |
+| G8 item 13 | mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65 | mono Heavy 0% (Short and Standard), 0-5% per age; Heavy vs Infantry 6 of 6 (76-84%); the Heavy share of winning armies 29.7% (Short) and 31.6% (Standard), 28.5-31.2% before: not fallen | PASS |
+| G9 performance | per unit-tick within +15%, ≤ 850 ms | not measured on e00c89b: the bench took the quiet lock at 23:50 and waited for FACES's Blender render (the `blender-1` slot, about 4.5 hours from 21:02); I released the lock at 00:12 so it would not hold up the machine's heavy jobs. Last measured: the lead's run on 499a680, +7.1% per unit-tick (raw +20.8%), the budget held. Run `tools/gates/run.sh bench` alone on the release machine, or here once the render ends | pending |
 | G10 readability | captures and the owner's check | SIG-VIEW's | pending |
-| Raid report (A18.17.12) | reported | Short Wars with raids > 30% of the loser's base damage: 8.3% (tier II), 9.7% (III), 9.7% (IV); War Path Normal: Stone 5.0%, Bronze 15.0% | reported |
+| Raid report (A18.17.12) | reported | Short Wars with raids > 30% of the loser's base damage: 14.1% (tier II), 11.1% (III), 9.7% (IV); War Path Normal: Stone 10.0%, Bronze 10.0% | reported |
+
+**The camps (the lead's ask 3).** Each drop age's camp against its wall in the one-age window, 400 matches a row:
+camp minus wall +5.0 Stone (live -4.4), +3.0 Bronze (live -0.4), -2.3 Medieval (live -2.6); the Bell Δ +2.3 (live
+-5.0), -6.0 (live 0.0), -5.5 (live -6.5). The weaker levies (5 and 6 instead of 7 and 8) do not make the camps
+weaker against their walls; the Stone camp reads 9 points better than live, inside the noise of 400 matches (CIs
+±6). Release size (1,000 a row) settles it.
+
+The ec1f521 table (2026-12-21) is in git history (f1b95cc) and its reports in `reports/sig1-ec1f521/`.
 
 ## G5's held balls, diagnosed (2026-12-21, ec1f521, Short, against tier VII)
 

@@ -67,11 +67,13 @@ heavy() { if [ -n "${GATES_HEAVY:-}" ]; then $GATES_HEAVY "$@"; else "$@"; fi; }
 
 # run <dir> <name> <what> cmd...: one deterministic batch into <dir>/<name><tag>, bounded by the timeout.
 run() {
-  local dir="$1" name="$2$TAG" what="$3"; shift 3
-  if [ -z "${FORCE:-}" ] && ls "$dir/$name"/*.json >/dev/null 2>&1; then echo "skip $name (report exists)"; return 0; fi
-  echo "batch $name: $what ($(date -u +%T))"
-  heavy timeout $((TIMEOUT * 60)) "$@" "${WORKERS[@]}" --out "$dir/$name" --no-gate > "$LOG/$name.log" 2>&1
-  echo "  exit $? at $(date -u +%T) ($(tail -1 "$LOG/$name.log"))"
+  local dir="$1" name="$2$TAG" what="$3" log; shift 3
+  # a live baseline logs as live.<name>: its batch shares the drop batch's folder name
+  log="$LOG/$name.log"; [ "$dir" = "$LIVE_OUT" ] && log="$LOG/live.$name.log"
+  if [ -z "${FORCE:-}" ] && ls "$dir/$name"/*.json >/dev/null 2>&1; then echo "skip $dir/$name (report exists)"; return 0; fi
+  echo "batch $dir/$name: $what ($(date -u +%T))"
+  heavy timeout $((TIMEOUT * 60)) "$@" "${WORKERS[@]}" --out "$dir/$name" --no-gate > "$log" 2>&1
+  echo "  exit $? at $(date -u +%T) ($(tail -1 "$log"))"
 }
 
 # The batches of the size, in order (GATES_ONLY: only those over its items; GATES_EXCEPT: not those it names).
