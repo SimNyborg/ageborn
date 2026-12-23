@@ -48,6 +48,12 @@ export interface FireOpts {
   /** Shove (A18.17.3): a shove shot (it staggers its primary) and its knockback, mlu. */
   shove?: boolean;
   shoveKb?: number;
+  /** Focus (A18.17.17): the step multiplier for the homing primary, bp. */
+  focusBp?: number;
+  /** Rampage (A18.17.17): extra targets for the shot's area. */
+  extraTargets?: number;
+  /** Spotting (A18.17.17): a shot at a marked enemy beyond the shooter's range (the event flag only). */
+  spotted?: boolean;
 }
 
 /** Travel time in ticks for a distance (mlu) at a speed (lu/s): ceil(d × 20 / (speed × 1,000)), min 1. */
@@ -112,6 +118,9 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
     shoveKb: o.shoveKb ?? 0,
     shove: o.shove === true,
   };
+  // Signatures drop 2 (A18.17.17): set only on the shots that use them, hashed then.
+  if (o.focusBp !== undefined) p.focusBp = o.focusBp;
+  if (o.extraTargets !== undefined && o.extraTargets > 0) p.extraTargets = o.extraTargets;
   ctx.s.nextId += 1;
   ctx.s.projectiles.push(p);
   emit(ctx, {
@@ -122,6 +131,7 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
     toX: o.toX,
     travelTicks: travel,
     visualId: p.visualId,
+    ...(o.spotted === true ? { spotted: true as const } : {}),
   });
   return p;
 }
@@ -199,6 +209,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
   }
   imp.area = a.area;
   imp.radius = a.radius;
+  if (p.extraTargets !== undefined) imp.extraTargets = p.extraTargets;
   switch (a.area) {
     case 'splash':
     case 'line':
@@ -218,6 +229,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       imp.bonusKb = p.bonusKb;
       imp.shove = p.shove;
       imp.shoveKb = p.shoveKb;
+      if (p.focusBp !== undefined) imp.focusBp = p.focusBp;
     }
   }
   ctx.impacts.push(imp);

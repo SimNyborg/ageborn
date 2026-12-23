@@ -65,7 +65,7 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Modern bruiser (a square jaw, a flat boxer nose, small deep-set eyes) with
 # his own stubble: the sandbag carrier, a stocky build
-HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, tone="deep")
+HEAD_TYPE = H.card("modern", "bruiser", hair=None, beard=None, tone="porcelain")
 BUILD = "stocky"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", STUBBLE: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth",

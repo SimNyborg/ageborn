@@ -106,8 +106,9 @@ def _face(c, r, z):
 # faces in three tone groups about 18-20 levels apart, each two close tones: lit toward the salient (left) and up the
 # courses, a core shadow toward the gate and down the batter (the sandstone's tones sat close, so at phone scale the
 # bastions read as an even beige with fine lines); inside the turret boxes the same blocks set close (calm, not plain)
-FACE_TONES = (("#CABB9C", "#C4B597"), ("#B6A688", "#B0A083"), ("#A29377", "#9C8E73"))
-SOFT_TONES = ("#B2A486", "#9F9175", "#8D8066")      # the soft joints in the turret boxes, each about 18 levels under
+FACE_TONES = (("#D4C5A6", "#CEBFA1"), ("#B6A688", "#B0A083"), ("#988A6D", "#928468"))
+# (WORLD-F, the finish wave: the review's nit, the groups 30 levels apart, so the split reads at phone scale; were 20)
+SOFT_TONES = ("#BCAE90", "#9F9175", "#83765C")      # the soft joints in the turret boxes, each about 18 levels under
 
 
 def _face_group(x, z, x_l, x_r, z_lo, z_hi, jit):
@@ -184,7 +185,7 @@ def tier_ashlar(rig, joint, c, r, boxes, seed, z_lo, z_hi):
 # three broad bands of its own stone cut at its course lines (the lines hide the cuts): the upper courses lit, a step
 # down through the windows, the lower courses in the core shadow toward the bastions. (Blocks on it read as a stack of
 # rounded pillows at phone scale.) Bottom up, about 19 levels apart.
-CAV_BANDS = ((110.0, 160.0, "#A49579"), (160.0, 200.0, "#B9AA8C"), (200.0, 250.0, "#CDBEA0"))
+CAV_BANDS = ((110.0, 160.0, "#9A8B6F"), (160.0, 200.0, "#B9AA8C"), (200.0, 250.0, "#D5C6A8"))   # (WORLD-F: 28-30 apart)
 
 
 def cavalier_body(rig, joint):

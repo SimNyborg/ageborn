@@ -472,10 +472,11 @@ export interface GeneralTables {
 export interface NameTables {
   /** Every AI Commander name starts with this prefix (A7.1, A7.4). */
   aiPrefix: string;
-  /** "Brakka": one start and one end syllable. */
-  commanderFirst: { start: string[]; end: string[] };
-  /** "Stonejaw": one start and one end part. */
-  commanderLast: { start: string[]; end: string[] };
+  /**
+   * AI Commanders by age (A7.4; queue item 55, T-C8): a given name of the age's time and a job of its world,
+   * like the cards ("Hester Powdermonkey", "Gus Moonduster"). Whole names, never syllables.
+   */
+  commanders: Record<AgeId, { given: string[]; surnames: string[] }>;
   /** Auto profile names: prefix, a dash and `digits` digits ("Chief-4821"; A6.1). */
   player: { prefixes: string[]; digits: number };
   /** The simulated online players of the Ladder (owner decision 2026-10-07; meta `onlinePlayer.ts`). */

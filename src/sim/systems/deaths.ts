@@ -19,6 +19,7 @@ import { pOf } from '../geometry';
 import { spawnUnit, unitRules } from '../units';
 import { addGold, addXp } from './economy';
 import { resolveImpact } from './impacts';
+import { countKill } from './rampage';
 
 const MAX_PASSES = 8;
 
@@ -95,6 +96,8 @@ function processDeath(ctx: Ctx, u: UnitRt): void {
   });
   if (gold > 0) addGold(ctx, killerSide, gold, 'bounty', u.x);
   if (xp > 0) addXp(ctx, killerSide, xp, 'kill');
+  // Rampage (A18.17.17): a kill by a unit's own blows counts for it.
+  if (kind === 'unit' && killerSide !== u.side) countKill(ctx, u.lastHitId);
   if (loss > 0) addXp(ctx, u.side, loss, 'loss');
   gateFall(ctx, u);
 

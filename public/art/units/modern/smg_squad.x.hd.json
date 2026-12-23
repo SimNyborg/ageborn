@@ -2,7 +2,7 @@
  "frames": {
   "smg_squad_attack_b_01": {
    "frame": {
-    "x": 620,
+    "x": 797,
     "y": 566,
     "w": 130,
     "h": 163
@@ -26,10 +26,10 @@
   },
   "smg_squad_attack_b_01_team": {
    "frame": {
-    "x": 521,
-    "y": 566,
+    "x": 2,
+    "y": 735,
     "w": 95,
-    "h": 164
+    "h": 163
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 209,
     "y": 226,
     "w": 95,
-    "h": 164
+    "h": 163
    },
    "sourceSize": {
     "w": 514,
@@ -74,7 +74,7 @@
   },
   "smg_squad_attack_b_02_team": {
    "frame": {
-    "x": 750,
+    "x": 752,
     "y": 902,
     "w": 107,
     "h": 156
@@ -98,7 +98,7 @@
   },
   "smg_squad_attack_b_03": {
    "frame": {
-    "x": 309,
+    "x": 312,
     "y": 902,
     "w": 186,
     "h": 156
@@ -170,7 +170,7 @@
   },
   "smg_squad_attack_b_04_team": {
    "frame": {
-    "x": 914,
+    "x": 924,
     "y": 735,
     "w": 96,
     "h": 158
@@ -194,17 +194,17 @@
   },
   "smg_squad_attack_b_05": {
    "frame": {
-    "x": 499,
+    "x": 502,
     "y": 902,
-    "w": 127,
+    "w": 126,
     "h": 156
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 201,
     "y": 242,
-    "w": 127,
+    "w": 126,
     "h": 156
    },
    "sourceSize": {
@@ -220,15 +220,15 @@
    "frame": {
     "x": 2,
     "y": 566,
-    "w": 87,
+    "w": 86,
     "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 206,
     "y": 235,
-    "w": 87,
+    "w": 86,
     "h": 165
    },
    "sourceSize": {
@@ -242,7 +242,7 @@
   },
   "smg_squad_attack_b_06": {
    "frame": {
-    "x": 236,
+    "x": 246,
     "y": 735,
     "w": 123,
     "h": 162
@@ -266,17 +266,17 @@
   },
   "smg_squad_attack_b_06_team": {
    "frame": {
-    "x": 269,
+    "x": 270,
     "y": 393,
-    "w": 86,
+    "w": 85,
     "h": 168
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 208,
+    "x": 209,
     "y": 228,
-    "w": 86,
+    "w": 85,
     "h": 168
    },
    "sourceSize": {
@@ -290,7 +290,7 @@
   },
   "smg_squad_attack_up45_01": {
    "frame": {
-    "x": 815,
+    "x": 811,
     "y": 2,
     "w": 118,
     "h": 183
@@ -314,10 +314,10 @@
   },
   "smg_squad_attack_up45_01_team": {
    "frame": {
-    "x": 2,
-    "y": 735,
+    "x": 620,
+    "y": 566,
     "w": 85,
-    "h": 163
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 209,
     "y": 206,
     "w": 85,
-    "h": 163
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -362,10 +362,10 @@
   },
   "smg_squad_attack_up45_02_team": {
    "frame": {
-    "x": 825,
+    "x": 835,
     "y": 735,
     "w": 85,
-    "h": 160
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 206,
     "y": 210,
     "w": 85,
-    "h": 160
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -410,18 +410,18 @@
   },
   "smg_squad_attack_up45_03_team": {
    "frame": {
-    "x": 677,
+    "x": 675,
     "y": 206,
-    "w": 82,
-    "h": 171
+    "w": 81,
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
     "y": 196,
-    "w": 82,
-    "h": 171
+    "w": 81,
+    "h": 172
    },
    "sourceSize": {
     "w": 514,
@@ -458,10 +458,10 @@
   },
   "smg_squad_attack_up45_04_team": {
    "frame": {
-    "x": 754,
+    "x": 215,
     "y": 566,
     "w": 105,
-    "h": 163
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 180,
     "y": 209,
     "w": 105,
-    "h": 163
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -506,10 +506,10 @@
   },
   "smg_squad_attack_up45_05_team": {
    "frame": {
-    "x": 864,
+    "x": 548,
     "y": 393,
     "w": 90,
-    "h": 165
+    "h": 167
    },
    "rotated": false,
    "trimmed": true,
@@ -517,7 +517,7 @@
     "x": 196,
     "y": 203,
     "w": 90,
-    "h": 165
+    "h": 167
    },
    "sourceSize": {
     "w": 514,
@@ -602,10 +602,10 @@
   },
   "smg_squad_attack_up70_01_team": {
    "frame": {
-    "x": 863,
+    "x": 530,
     "y": 566,
     "w": 86,
-    "h": 163
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 202,
     "y": 206,
     "w": 86,
-    "h": 163
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -650,10 +650,10 @@
   },
   "smg_squad_attack_up70_02_team": {
    "frame": {
-    "x": 724,
+    "x": 734,
     "y": 735,
     "w": 97,
-    "h": 160
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
@@ -661,7 +661,7 @@
     "x": 193,
     "y": 210,
     "w": 97,
-    "h": 160
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -698,10 +698,10 @@
   },
   "smg_squad_attack_up70_03_team": {
    "frame": {
-    "x": 577,
+    "x": 575,
     "y": 206,
     "w": 96,
-    "h": 171
+    "h": 172
    },
    "rotated": false,
    "trimmed": true,
@@ -709,7 +709,7 @@
     "x": 191,
     "y": 196,
     "w": 96,
-    "h": 171
+    "h": 172
    },
    "sourceSize": {
     "w": 514,
@@ -724,7 +724,7 @@
    "frame": {
     "x": 457,
     "y": 206,
-    "w": 116,
+    "w": 114,
     "h": 177
    },
    "rotated": false,
@@ -732,7 +732,7 @@
    "spriteSourceSize": {
     "x": 165,
     "y": 219,
-    "w": 116,
+    "w": 114,
     "h": 177
    },
    "sourceSize": {
@@ -746,10 +746,10 @@
   },
   "smg_squad_attack_up70_04_team": {
    "frame": {
-    "x": 600,
+    "x": 610,
     "y": 735,
     "w": 120,
-    "h": 160
+    "h": 161
    },
    "rotated": false,
    "trimmed": true,
@@ -757,7 +757,7 @@
     "x": 165,
     "y": 212,
     "w": 120,
-    "h": 160
+    "h": 161
    },
    "sourceSize": {
     "w": 514,
@@ -772,7 +772,7 @@
    "frame": {
     "x": 707,
     "y": 2,
-    "w": 104,
+    "w": 100,
     "h": 184
    },
    "rotated": false,
@@ -780,7 +780,7 @@
    "spriteSourceSize": {
     "x": 182,
     "y": 212,
-    "w": 104,
+    "w": 100,
     "h": 184
    },
    "sourceSize": {
@@ -794,10 +794,10 @@
   },
   "smg_squad_attack_up70_05_team": {
    "frame": {
-    "x": 413,
-    "y": 566,
+    "x": 642,
+    "y": 393,
     "w": 104,
-    "h": 164
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
@@ -805,7 +805,7 @@
     "x": 182,
     "y": 204,
     "w": 104,
-    "h": 164
+    "h": 166
    },
    "sourceSize": {
     "w": 514,
@@ -842,7 +842,7 @@
   },
   "smg_squad_attack_up70_06_team": {
    "frame": {
-    "x": 178,
+    "x": 179,
     "y": 393,
     "w": 87,
     "h": 168
@@ -866,7 +866,7 @@
   },
   "smg_squad_attack_b_up45_01": {
    "frame": {
-    "x": 181,
+    "x": 92,
     "y": 566,
     "w": 119,
     "h": 164
@@ -890,10 +890,10 @@
   },
   "smg_squad_attack_b_up45_01_team": {
    "frame": {
-    "x": 93,
+    "x": 709,
     "y": 566,
     "w": 84,
-    "h": 165
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
@@ -901,7 +901,7 @@
     "x": 205,
     "y": 225,
     "w": 84,
-    "h": 165
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -940,7 +940,7 @@
    "frame": {
     "x": 102,
     "y": 902,
-    "w": 86,
+    "w": 89,
     "h": 158
    },
    "rotated": false,
@@ -948,7 +948,7 @@
    "spriteSourceSize": {
     "x": 202,
     "y": 242,
-    "w": 86,
+    "w": 89,
     "h": 158
    },
    "sourceSize": {
@@ -962,7 +962,7 @@
   },
   "smg_squad_attack_b_up45_03": {
    "frame": {
-    "x": 91,
+    "x": 101,
     "y": 735,
     "w": 141,
     "h": 162
@@ -986,9 +986,9 @@
   },
   "smg_squad_attack_b_up45_03_team": {
    "frame": {
-    "x": 92,
+    "x": 91,
     "y": 393,
-    "w": 82,
+    "w": 84,
     "h": 169
    },
    "rotated": false,
@@ -996,7 +996,7 @@
    "spriteSourceSize": {
     "x": 202,
     "y": 232,
-    "w": 82,
+    "w": 84,
     "h": 169
    },
    "sourceSize": {
@@ -1034,7 +1034,7 @@
   },
   "smg_squad_attack_b_up45_04_team": {
    "frame": {
-    "x": 192,
+    "x": 195,
     "y": 902,
     "w": 113,
     "h": 157
@@ -1058,7 +1058,7 @@
   },
   "smg_squad_attack_b_up45_05": {
    "frame": {
-    "x": 630,
+    "x": 632,
     "y": 902,
     "w": 116,
     "h": 156
@@ -1082,9 +1082,9 @@
   },
   "smg_squad_attack_b_up45_05_team": {
    "frame": {
-    "x": 548,
+    "x": 750,
     "y": 393,
-    "w": 96,
+    "w": 97,
     "h": 166
    },
    "rotated": false,
@@ -1092,7 +1092,7 @@
    "spriteSourceSize": {
     "x": 187,
     "y": 234,
-    "w": 96,
+    "w": 97,
     "h": 166
    },
    "sourceSize": {
@@ -1106,7 +1106,7 @@
   },
   "smg_squad_attack_b_up45_06": {
    "frame": {
-    "x": 363,
+    "x": 373,
     "y": 735,
     "w": 116,
     "h": 162
@@ -1132,7 +1132,7 @@
    "frame": {
     "x": 2,
     "y": 393,
-    "w": 86,
+    "w": 85,
     "h": 169
    },
    "rotated": false,
@@ -1140,7 +1140,7 @@
    "spriteSourceSize": {
     "x": 200,
     "y": 227,
-    "w": 86,
+    "w": 85,
     "h": 169
    },
    "sourceSize": {
@@ -1154,7 +1154,7 @@
   },
   "smg_squad_attack_b_up70_01": {
    "frame": {
-    "x": 648,
+    "x": 851,
     "y": 393,
     "w": 115,
     "h": 165
@@ -1178,10 +1178,10 @@
   },
   "smg_squad_attack_b_up70_01_team": {
    "frame": {
-    "x": 767,
-    "y": 393,
+    "x": 433,
+    "y": 566,
     "w": 93,
-    "h": 165
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
@@ -1189,7 +1189,7 @@
     "x": 196,
     "y": 225,
     "w": 93,
-    "h": 165
+    "h": 164
    },
    "sourceSize": {
     "w": 514,
@@ -1274,7 +1274,7 @@
   },
   "smg_squad_attack_b_up70_03_team": {
    "frame": {
-    "x": 763,
+    "x": 760,
     "y": 206,
     "w": 94,
     "h": 169
@@ -1346,7 +1346,7 @@
   },
   "smg_squad_attack_b_up70_05": {
    "frame": {
-    "x": 861,
+    "x": 863,
     "y": 902,
     "w": 123,
     "h": 155
@@ -1370,7 +1370,7 @@
   },
   "smg_squad_attack_b_up70_05_team": {
    "frame": {
-    "x": 304,
+    "x": 324,
     "y": 566,
     "w": 105,
     "h": 164
@@ -1394,7 +1394,7 @@
   },
   "smg_squad_attack_b_up70_06": {
    "frame": {
-    "x": 483,
+    "x": 493,
     "y": 735,
     "w": 113,
     "h": 162
@@ -1418,9 +1418,9 @@
   },
   "smg_squad_attack_b_up70_06_team": {
    "frame": {
-    "x": 861,
+    "x": 858,
     "y": 206,
-    "w": 92,
+    "w": 91,
     "h": 169
    },
    "rotated": false,
@@ -1428,7 +1428,7 @@
    "spriteSourceSize": {
     "x": 194,
     "y": 227,
-    "w": 92,
+    "w": 91,
     "h": 169
    },
    "sourceSize": {

@@ -41,6 +41,7 @@
     "mammoth_matriarch": {
       "name": "Mammoth Matriarch",
       "desc": "Legendary siege beast. Tramples groups with splash damage while two riders sling rocks at ground and air. When she falls, the riders jump off as two Pebblers.",
+      "sig": { "desc": "Legendary siege beast. Small and medium troops cannot stop her: she walks through them and tramples each for half her stomp. Braced or bigger troops stop her. Two riders sling rocks at ground and air and jump off as two Pebblers when she falls." },
       "strong": "Squads and clumps at her feet.",
       "weak": "Spear Hunter and Boulder Hurler: braced, triple damage."
     },
@@ -212,6 +213,7 @@
     "hydra": {
       "name": "Hydra",
       "desc": "Legendary beast. Three heads bite three enemies in turn, and its venom slows them. Splash and anti-heavy troops are its answer.",
+      "sig": { "desc": "Legendary beast. Three heads bite three enemies in turn, and its venom slows them. Each kill feeds it: 10% more damage and one more bite, up to two kills." },
       "strong": "Infantry lines: three heads bite three enemies.",
       "weak": "Belly Bowman and Phalangite: burst it early with triple damage."
     },
@@ -314,6 +316,7 @@
     "lindworm": {
       "name": "Lindworm",
       "desc": "Legendary dragon. Its green fire breath burns the target and up to 4 more enemies behind it. Anti-heavy troops are its answer.",
+      "sig": { "desc": "Legendary dragon. Its marsh-fire breath hits the target and up to four more behind it and sets them burning: 15% of the hit each second for 3 s. Burning troops heal half as much." },
       "strong": "Clumps: its breath hits the target and four behind it.",
       "weak": "Pikeman and Warhammer Sergeant (triple damage), and the Crossbowman's heavy bolt."
     },
@@ -329,19 +332,90 @@
     "great_bell": { "name": "Great Bell", "desc": "A great bell tolls in your half: up to 5 ground enemies in the zone are dazed and stop for 2 s (Legendaries 1 s)." },
     "bear_snares": { "name": "Bear Snares", "desc": "A trap of hidden snares on a pad: it bites 4 times, each a small hit that slows the enemy 40% for 2 s." },
     "crossbow_keep": { "name": "Crossbow Keep", "desc": "A field tower with crossbows: its bolts slow the target 25% for 1.5 s. Heavies break it twice as fast." },
-    "highlander": { "name": "Highlander", "desc": "Guard infantry behind a round targe: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
-    "powder_monkey": { "name": "Powder Monkey", "desc": "Raider: very fast, and his powder scoop deals double damage to the enemy base. When he falls, his little cask pops and hurts enemies close by." },
-    "voltigeurs": { "name": "Voltigeurs", "desc": "Squad ×3: one card trains three skirmishers who kneel and fire in a ripple. Each is weak alone; splash and sweeps hit them all. Hits ground and air." },
-    "blunderbuss": { "name": "Blunderbuss", "desc": "Short range: the flared gun blasts the target and up to 2 more enemies just behind it. Hits ground and air." },
-    "dragoon": { "name": "Dragoon", "desc": "Armored heavy on horseback: halts and fires a carbine at range 90, splashing a small area." },
-    "coehorn_crew": { "name": "Coehorn Crew", "desc": "Long range: two gunners lob mortar shells in a high arc from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
-    "wall_gunner": { "name": "Wall Gunner", "desc": "Ranged anti-heavy: a long wall-gun on a rest deals triple damage to armored and mech targets and goes for them first, but half to light units. Ground only. Brace: immune to knockback and charge bonuses." },
-    "drummer_boy": { "name": "Drummer Boy", "desc": "Support. His drumroll makes nearby allies attack 15% faster. Stays behind the front line." },
-    "bagpiper": { "name": "Bagpiper", "desc": "Dread: the droning pipes make enemy ground troops within 130 move 20% slower. Stays behind the front line." },
-    "rocket_cart": { "name": "Rocket Cart", "desc": "Artillery cart: fires a rack of 4 rockets that land scattered around the target, each with a small splash. Cannot hit units closer than 90, or air. Half damage to bases." },
-    "hussar": { "name": "Hussar", "desc": "Fast skirmisher. Pounce: when blocked, swerves past the front to slash an enemy ranged or support unit for double damage." },
-    "mesmerist": { "name": "Mesmerist", "desc": "Caster: every 15 s his swinging watch dazes every enemy near him for 1 s (Legendaries half as long). Stays behind the front line." },
-    "grand_marshal": { "name": "Grand Marshal", "desc": "Legendary commander. His sabre sweep hits 2 enemies, nearby allies deal 15% more damage, and every 10 s he calls a cannonball onto the nearest enemy within 400." },
+    "highlander": {
+      "name": "Highlander",
+      "desc": "Guard infantry behind a round targe: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets.",
+      "sig": { "desc": "Highland Fury: below half health he rages, with 30% more damage and faster blows. Blunt: deals less damage to armored targets." },
+      "strong": "Long melee: hurt, he rages.",
+      "weak": "Burst before he rages: the Coehorn Crew's shells, a Cuirassier charge and the Mesmerist's daze."
+    },
+    "powder_monkey": {
+      "name": "Powder Monkey",
+      "desc": "Raider: very fast, and his powder scoop deals double damage to the enemy base. When he falls, his little cask pops and hurts enemies close by.",
+      "sig": { "desc": "Runs past enemy shooters for the base, where his scoop deals double. When he falls, his little cask pops. Any melee troop stops him." },
+      "strong": "All-shooter armies and turtles: he runs past them to the gate.",
+      "weak": "Any melee troop in his way, such as the Corsair or the Highlander. Shoot him early: his cask pops where he falls."
+    },
+    "voltigeurs": {
+      "name": "Voltigeurs",
+      "desc": "Squad ×3: one card trains three skirmishers who kneel and fire in a ripple. Each is weak alone; splash and sweeps hit them all. Hits ground and air.",
+      "sig": { "desc": "Squad ×3: three skirmishers who fire and fall back. When melee comes close, each hops back 60, every 5 s at most. Hits ground and air." },
+      "strong": "Slow melee such as the Highlander and the Corsair: they hop away and keep firing.",
+      "weak": "The Blunderbuss blast and the Grenadier's splash, which hit all three, and the Hussar, which catches them."
+    },
+    "blunderbuss": {
+      "name": "Blunderbuss",
+      "desc": "Short range: the flared gun blasts the target and up to 2 more enemies just behind it. Hits ground and air.",
+      "strong": "Squads up close, such as the Voltigeurs.",
+      "weak": "The Fusilier (outranges it), the Coehorn Crew's shells and the Hussar."
+    },
+    "dragoon": {
+      "name": "Dragoon",
+      "desc": "Armored heavy on horseback: halts and fires a carbine at range 90, splashing a small area.",
+      "sig": { "desc": "Breastplate and helmet: every hit it takes is 9 weaker. It halts to fire its carbine at range 90." },
+      "strong": "Small hitters: Voltigeurs, Corsairs and musket fire.",
+      "weak": "Big hits: the Grenadier's grenades, the Wall Gunner's triple damage and the Coehorn Crew's shells."
+    },
+    "coehorn_crew": {
+      "name": "Coehorn Crew",
+      "desc": "Long range: two gunners lob mortar shells in a high arc from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases.",
+      "strong": "Lines, Squares and clumps: its shells arc over the front.",
+      "weak": "The Hussar (leaps at it), the Balloon Admiral (it cannot hit air) and the Bronze Cannon (outranges it)."
+    },
+    "wall_gunner": {
+      "name": "Wall Gunner",
+      "desc": "Ranged anti-heavy: a long wall-gun on a rest deals triple damage to armored and mech targets and goes for them first, but half to light units. Ground only. Brace: immune to knockback and charge bonuses.",
+      "sig": { "desc": "Aims its long wall-gun from a rest for about 1.4 s (a line shows the target), then fires triple damage to armored and mech. A shove or a stun spoils it." },
+      "strong": "Heavies and riders: the Cuirassier, the Dragoon and the Grand Marshal.",
+      "weak": "Light infantry such as the Corsair and the Highlander (half damage to them), and the Hussar, which leaps at it."
+    },
+    "drummer_boy": {
+      "name": "Drummer Boy",
+      "desc": "Support. His drumroll makes nearby allies attack 15% faster. Stays behind the front line.",
+      "strong": "Even fights: his drumroll speeds up every nearby attack, a Firing Line's too.",
+      "weak": "The Hussar (leaps at him) and the Coehorn Crew (its shells reach the back)."
+    },
+    "bagpiper": {
+      "name": "Bagpiper",
+      "desc": "Dread: the droning pipes make enemy ground troops within 130 move 20% slower. Stays behind the front line.",
+      "strong": "The Cuirassier (no charge while slowed) and the Powder Monkey, slowed for a blocker to catch.",
+      "weak": "The Hussar's leap and the Coehorn Crew's shells: both reach the back."
+    },
+    "rocket_cart": {
+      "name": "Rocket Cart",
+      "desc": "Artillery cart: fires a rack of 4 rockets that land scattered around the target, each with a small splash. Cannot hit units closer than 90, or air. Half damage to bases.",
+      "strong": "Groups and clumps: four rockets land around the target.",
+      "weak": "The Hussar (leaps at it) and a Cuirassier charge."
+    },
+    "hussar": {
+      "name": "Hussar",
+      "desc": "Fast skirmisher. Pounce: when blocked, swerves past the front to slash an enemy ranged or support unit for double damage.",
+      "strong": "Shooters and guns at the back: the Coehorn Crew, the Bronze Cannon and supports.",
+      "weak": "A Fusilier Square, the Mesmerist's daze as it lands, and the Highlander's fury."
+    },
+    "mesmerist": {
+      "name": "Mesmerist",
+      "desc": "Caster: every 15 s his swinging watch dazes every enemy near him for 1 s (Legendaries half as long). Stays behind the front line.",
+      "strong": "A landing Hussar and a Cuirassier wedge: his watch dazes them.",
+      "weak": "The Coehorn Crew and the Bronze Cannon: they shell him from beyond his reach."
+    },
+    "grand_marshal": {
+      "name": "Grand Marshal",
+      "desc": "Legendary commander. His sabre sweep hits 2 enemies, nearby allies deal 15% more damage, and every 10 s he calls a cannonball onto the nearest enemy within 400.",
+      "sig": { "desc": "Every 10 s he orders the advance: nearby allies move 20% faster and hit 15% harder for 4 s. His sabre sweeps two, and he calls a cannonball onto the nearest enemy within 400 just as often." },
+      "strong": "Making a cavalry wave land at once.",
+      "weak": "The Wall Gunner and the Grenadier (triple damage to him), and the Voltigeurs, which hop away from his sabre."
+    },
     "carronade": { "name": "Carronade", "desc": "Turret: a short, fat gun that hits hard every 2.5 s and goes for armored enemies first. Ground only." },
     "sea_mortar": { "name": "Sea Mortar", "desc": "Turret: lobs a heavy shell in a high arc, splashing a wide area. Long range, but it cannot hit units right under it or air." },
     "rocket_volley": { "name": "Rocket Volley", "desc": "Whole lane, no aim: a rocket streaks down on each of up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
@@ -349,19 +423,89 @@
     "cavalry_picket": { "name": "Cavalry Picket", "desc": "A camp on a pad that sends a Picket Rider, a light horseman, every 18 s (one at a time)." },
     "fougasse": { "name": "Fougasse", "desc": "A buried powder mine on a Home pad: it blasts twice, each blast hitting the group around the first enemy to reach it. Never hits air." },
     "picket_rider": { "name": "Picket Rider", "desc": "A light horseman sent by a Cavalry Picket. It always marches." },
-    "coal_miners": { "name": "Coal Miners", "desc": "Squad ×2: one card trains two miners who swing their pickaxes. Each is weak alone; splash and sweeps hit them both. Blunt: deals less damage to armored targets." },
-    "iron_mantlet": { "name": "Iron Mantlet", "desc": "Guard infantry pushing a wheeled steel shield: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets." },
-    "dispatch_rider": { "name": "Dispatch Rider", "desc": "Raider on a motorbike: the fastest Common, and its hits deal double damage to the enemy base." },
-    "bomb_bowler": { "name": "Bomb Bowler", "desc": "Bowls a round bomb over your troops that splashes a small area where it lands. Ground only." },
-    "steam_tractor": { "name": "Steam Tractor", "desc": "Armored mech heavy: its plough blade scoops sideways and hits 2 enemies at once." },
-    "trench_mortar": { "name": "Trench Mortar", "desc": "Long range: a two-man crew drops bombs down a stovepipe mortar from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases." },
-    "steam_driller": { "name": "Steam Driller", "desc": "Melee anti-heavy: a steam drill with long reach deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses." },
-    "bandmaster": { "name": "Bandmaster", "desc": "Support. His band makes nearby allies deal 20% more damage. Stays behind the front line." },
-    "clockwork_tinker": { "name": "Clockwork Tinker", "desc": "Summoner: winds up a Clockwork Soldier every 8 s (up to 3 at a time) and sets it marching. Stays behind the front line." },
-    "armoured_car": { "name": "Armoured Car", "desc": "Armored mech vehicle: stops at range 150 and sprays its turret machine gun at ground and air." },
-    "alpine_climber": { "name": "Alpine Climber", "desc": "Skirmisher. Pounce: when blocked, swings over the front on a rope to chop an enemy ranged or support unit for double damage." },
-    "spark_scientist": { "name": "Spark Scientist", "desc": "Caster: his coil gun's arc jumps to a second enemy, and every 12 s an Arc Burst stuns every enemy near him for 1 s (Legendaries half as long). Hits ground and air. Stays behind the front line." },
-    "armoured_train": { "name": "Armoured Train", "desc": "Legendary armored train. Its turret gun splashes a wide area while a roof machine gun hits ground and air. Below half HP it overheats: it attacks faster and harder." },
+    "coal_miners": {
+      "name": "Coal Miners",
+      "desc": "Squad ×2: one card trains two miners who swing their pickaxes. Each is weak alone; splash and sweeps hit them both. Blunt: deals less damage to armored targets.",
+      "strong": "Aimed shots, Focus and a Golem charge: two bodies waste the big hit.",
+      "weak": "Splash that hits both: the Bomb Bowler, the Spark Scientist's arc and the Armoured Car's spray."
+    },
+    "iron_mantlet": {
+      "name": "Iron Mantlet",
+      "desc": "Guard infantry pushing a wheeled steel shield: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets.",
+      "sig": { "desc": "Pushes a steel shield that covers it and the troops just behind it from bullets and harpoons. Lobs and shells pass. Blunt: deals less damage to armored targets." },
+      "strong": "Carbineer fire and the Harpoon Gunner; it covers the shooters behind it.",
+      "weak": "Lobs and shells from the Bomb Bowler and the Trench Mortar, and the Riveter's wrench (ignores cover)."
+    },
+    "dispatch_rider": {
+      "name": "Dispatch Rider",
+      "desc": "Raider on a motorbike: the fastest Common, and its hits deal double damage to the enemy base.",
+      "sig": { "desc": "Runs past enemy shooters for the base on its motorbike, where its hits deal double. Any melee troop stops it." },
+      "strong": "All-shooter armies and turtles: it rides past them to the gate.",
+      "weak": "Any melee troop in its way, such as the Riveter, the Coal Miners or the Tinker's soldiers."
+    },
+    "bomb_bowler": {
+      "name": "Bomb Bowler",
+      "desc": "Bowls a round bomb over your troops that splashes a small area where it lands. Ground only.",
+      "strong": "Lines, Mantlet walls and Coal Miners: its bombs arc over shields.",
+      "weak": "The Carbineer (outranges it) and the Alpine Climber (leaps at it)."
+    },
+    "steam_tractor": {
+      "name": "Steam Tractor",
+      "desc": "Armored mech heavy: its plough blade scoops sideways and hits 2 enemies at once.",
+      "sig": { "desc": "Every third scoop of its plough staggers the target and spoils its swing." },
+      "strong": "Holding the front, and spoiling a drill's Focus or an aimed shot.",
+      "weak": "The Steam Driller (braced, triple damage), the Harpoon Gunner and the Trench Mortar's shells."
+    },
+    "trench_mortar": {
+      "name": "Trench Mortar",
+      "desc": "Long range: a two-man crew drops bombs down a stovepipe mortar from far behind the front, splashing a small area where the target stood. Cannot hit units closer than 90, or air. Half damage to bases.",
+      "strong": "Mantlet walls and lines: its bombs drop over shields.",
+      "weak": "The Alpine Climber, which swings over the front at it."
+    },
+    "steam_driller": {
+      "name": "Steam Driller",
+      "desc": "Melee anti-heavy: a steam drill with long reach deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses.",
+      "sig": { "desc": "Anti-heavy drill: it bites deeper the longer it works one target, 30% more per hit, up to ×2.5. A new target, a stun or a shove resets it." },
+      "strong": "The Steam Golem, the Steam Tractor, the Armoured Car and the Armoured Train.",
+      "weak": "Chaff that wastes the ramp, the Riveter, the Coal Miners and the Clockwork Tinker's soldiers, and the Spark Scientist's stun."
+    },
+    "bandmaster": {
+      "name": "Bandmaster",
+      "desc": "Support. His band makes nearby allies deal 20% more damage. Stays behind the front line.",
+      "strong": "Even fights: his band makes every nearby hit harder.",
+      "weak": "The Alpine Climber (leaps at him) and the Trench Mortar (its shells reach the back)."
+    },
+    "clockwork_tinker": {
+      "name": "Clockwork Tinker",
+      "desc": "Summoner: winds up a Clockwork Soldier every 8 s (up to 3 at a time) and sets it marching. Stays behind the front line.",
+      "strong": "Single big hitters and the Steam Driller's Focus: his soldiers soak the blows.",
+      "weak": "The Bomb Bowler's splash, and the Alpine Climber, which leaps at him."
+    },
+    "armoured_car": {
+      "name": "Armoured Car",
+      "desc": "Armored mech vehicle: stops at range 150 and sprays its turret machine gun at ground and air.",
+      "sig": { "desc": "Riveted armour: every hit it takes is 12 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
+      "strong": "Coal Miners, Carbineers and other small fire.",
+      "weak": "The Riveter (ignores armour), and the Harpoon Gunner and the Steam Driller (triple damage)."
+    },
+    "alpine_climber": {
+      "name": "Alpine Climber",
+      "desc": "Skirmisher. Pounce: when blocked, swings over the front on a rope to chop an enemy ranged or support unit for double damage.",
+      "strong": "The Trench Mortar and supports at the back.",
+      "weak": "The Steam Golem (catches it after the landing) and the Spark Scientist's stun."
+    },
+    "spark_scientist": {
+      "name": "Spark Scientist",
+      "desc": "Caster: his coil gun's arc jumps to a second enemy, and every 12 s an Arc Burst stuns every enemy near him for 1 s (Legendaries half as long). Hits ground and air. Stays behind the front line.",
+      "strong": "Squads and the Steam Driller's Focus: his arc and stun break them.",
+      "weak": "The Trench Mortar and the Alpine Climber: they reach him at the back."
+    },
+    "armoured_train": {
+      "name": "Armoured Train",
+      "desc": "Legendary armored train. Its turret gun splashes a wide area while a roof machine gun hits ground and air. Below half HP it overheats: it attacks faster and harder.",
+      "strong": "Long fights: below half health it overheats.",
+      "weak": "The Harpoon Gunner and the Steam Driller (triple damage), and the Clockwork Tinker's soldiers in its way."
+    },
     "clockwork_soldier": { "name": "Clockwork Soldier", "desc": "A wind-up toy soldier sent by a Clockwork Tinker. It always marches." },
     "rivet_spitter": { "name": "Rivet Spitter", "desc": "Turret: rattles out 3 hot rivets at a time, each passing through to a second enemy close behind. Hits ground and air." },
     "steam_hammer": { "name": "Steam Hammer", "desc": "Turret: a pile-driver slams the ground by your gate, hitting up to 4 ground enemies near it and slowing them." },
@@ -515,24 +659,103 @@
     "pitch_cauldron": { "name": "Pitch Cauldron", "desc": "Pours burning pitch on up to 4 ground enemies right at your gate." },
     "trebuchet": { "name": "Trebuchet", "desc": "Hurls boulders far across the lane for splash damage. Cannot hit targets close to your gate." },
     "honk_ballista": { "name": "Honk Ballista", "desc": "Launches a goose that bounces between 3 enemies and slows them. Hits ground and air." },
-    "corsair": { "name": "Corsair", "desc": "Infantry with a boarding hook: the first hit of each fight pulls the target closer. Blunt: deals less damage to armored targets." },
-    "fusilier": { "name": "Fusilier", "desc": "Musket infantry with long range and heavy shots. Hits ground and air." },
-    "cuirassier": { "name": "Cuirassier", "desc": "Armored cavalry. Charge: the first hit of each fight deals double damage and knocks the target back." },
-    "grenadier": { "name": "Grenadier", "desc": "Anti-heavy. Lobs grenades over allies for splash damage, ×2.5 against armored and mech targets. Brace: immune to knockback and charge bonuses." },
-    "field_surgeon": { "name": "Field Surgeon", "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line." },
-    "bronze_cannon": { "name": "Bronze Cannon", "desc": "Artillery. Fires cannonballs in an arc for heavy splash damage. Cannot hit enemies up close." },
-    "balloon_admiral": { "name": "Balloon Admiral", "desc": "Legendary air bomber. Drifts over the lane dropping bombs on ground enemies, then bombs the base. Crashes with a big explosion when shot down." },
+    "corsair": {
+      "name": "Corsair",
+      "desc": "Infantry with a boarding hook: the first hit of each fight pulls the target closer. Blunt: deals less damage to armored targets.",
+      "sig": { "desc": "Its boarding hook drags the first enemy of each fight 40 into your line. Blunt: deals less damage to armored targets." },
+      "strong": "Dragging a shooter or a link out of a line and into your troops.",
+      "weak": "Big armored riders that barely move: the Cuirassier and the Dragoon. The Blunderbuss blasts it up close."
+    },
+    "fusilier": {
+      "name": "Fusilier",
+      "desc": "Musket infantry with long range and heavy shots. Hits ground and air.",
+      "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder. Against a charge they form a Square. Hits ground and air." },
+      "strong": "Infantry and shooters, from a kneeling line; in a Square, a Cuirassier charge.",
+      "weak": "Shells and lobs from the Coehorn Crew, the Grenadier and the Bronze Cannon, and the Hussar's leap at a lone line."
+    },
+    "cuirassier": {
+      "name": "Cuirassier",
+      "desc": "Armored cavalry. Charge: the first hit of each fight deals double damage and knocks the target back.",
+      "sig": { "desc": "After a clear run it charges: faster, and its sabre deals double and knocks back. Slows and stops end the charge." },
+      "strong": "Lines, shooters and guns caught in open lane.",
+      "weak": "A Fusilier Square (braced against it), the Grenadier's lobs and the Bagpiper's drone (no charge while slowed)."
+    },
+    "grenadier": {
+      "name": "Grenadier",
+      "desc": "Anti-heavy. Lobs grenades over allies for splash damage, ×2.5 against armored and mech targets. Brace: immune to knockback and charge bonuses.",
+      "strong": "The Cuirassier, the Dragoon and Squares: its grenades splash armour.",
+      "weak": "Light infantry that closes in fast: the Corsair, the Highlander and the Voltigeurs."
+    },
+    "field_surgeon": {
+      "name": "Field Surgeon",
+      "desc": "Support. Heals the two most hurt allies nearby. Stays behind the front line.",
+      "strong": "Long fights, and keeping a Dragoon in the saddle.",
+      "weak": "The Hussar (leaps at it) and the Coehorn Crew (its shells reach the back)."
+    },
+    "bronze_cannon": {
+      "name": "Bronze Cannon",
+      "desc": "Artillery. Fires cannonballs in an arc for heavy splash damage. Cannot hit enemies up close.",
+      "sig": { "desc": "Siege range: a cannonball from very far back for heavy splash. Cannot hit troops closer than 150, or air. Quarter damage to bases." },
+      "strong": "Squares, held lines and clumps far behind the front.",
+      "weak": "The Hussar (leaps at it), and the Balloon Admiral, which it cannot hit."
+    },
+    "balloon_admiral": {
+      "name": "Balloon Admiral",
+      "desc": "Legendary air bomber. Drifts over the lane dropping bombs on ground enemies, then bombs the base. Crashes with a big explosion when shot down.",
+      "strong": "Armies that cannot shoot the sky: its bombs fall on the melee below.",
+      "weak": "Shots that reach the sky: the Fusilier, the Voltigeurs and air turrets."
+    },
     "swivel_gun": { "name": "Swivel Gun", "desc": "Rapid musket fire at a single target. Hits ground and air." },
     "grapeshot_gun": { "name": "Grapeshot Gun", "desc": "Blasts the frontmost enemy and everyone just behind it. Hits ground and air." },
     "congreve_rack": { "name": "Congreve Rack", "desc": "Fires a volley of 4 scattering rockets for splash damage. Extra damage to air." },
     "chainshot_cannon": { "name": "Chainshot Cannon", "desc": "Fires chained shot that pierces up to 4 ground enemies in a row." },
-    "riveter": { "name": "Riveter", "desc": "Tough infantry with an oversized wrench. Big Wrench: the first hit of each fight deals 50% more damage. Blunt: deals less damage to armored targets." },
-    "carbineer": { "name": "Carbineer", "desc": "Quick carbine fire at long range. Hits ground and air." },
-    "steam_golem": { "name": "Steam Golem", "desc": "Armored steam machine. Piston Punch: the first hit of each fight deals double damage and knocks the target back." },
-    "harpoon_gunner": { "name": "Harpoon Gunner", "desc": "Anti-heavy. Triple damage to armored and mech targets, which it aims at first. Reel In: the first hit of each fight pulls the target closer. Brace: immune to knockback and charge bonuses. Hits ground and air." },
-    "flare_spotter": { "name": "Flare Spotter", "desc": "Support. Flares mark armored targets first: marked enemies take 20% more damage from everything. Stays behind the front line." },
-    "sapper": { "name": "Sapper", "desc": "Siege runner that heads straight for the enemy base and hits it hard. Fights units only when blocked. Its charge goes off when it dies, hurting nearby ground enemies." },
-    "land_dreadnought": { "name": "Land Dreadnought", "desc": "Legendary landship. Its cannon deals splash damage while two sponson gunners shoot ground and air. When it falls, the crew bails out as two Carbineers." },
+    "riveter": {
+      "name": "Riveter",
+      "desc": "Tough infantry with an oversized wrench. Big Wrench: the first hit of each fight deals 50% more damage. Blunt: deals less damage to armored targets.",
+      "sig": { "desc": "Its big wrench pops rivets: its hits ignore cover and armour, and smash shields. Blunt: deals less damage to armored targets." },
+      "strong": "Iron Mantlet walls, the Armoured Car's plates and shields.",
+      "weak": "Heavies that outlast it: the Steam Golem and the Steam Tractor, and a Carbineer line."
+    },
+    "carbineer": {
+      "name": "Carbineer",
+      "desc": "Quick carbine fire at long range. Hits ground and air.",
+      "sig": { "desc": "Line infantry: two side by side form a Firing Line, where the front kneels and both hit 20% harder, and against a charge they square up. Quick carbine fire at ground and air." },
+      "strong": "Infantry and shooters, from behind an Iron Mantlet.",
+      "weak": "Bombs and shells from the Bomb Bowler and the Trench Mortar, the Alpine Climber's leap and a Steam Golem charge."
+    },
+    "steam_golem": {
+      "name": "Steam Golem",
+      "desc": "Armored steam machine. Piston Punch: the first hit of each fight deals double damage and knocks the target back.",
+      "sig": { "desc": "After a clear run it charges: faster, and its piston punch deals double and knocks back. Slows and stops end the charge." },
+      "strong": "Carbineer lines and other shooters caught in open lane.",
+      "weak": "Coal Miners that eat the charge, and the Steam Driller and the Harpoon Gunner (braced, triple damage)."
+    },
+    "harpoon_gunner": {
+      "name": "Harpoon Gunner",
+      "desc": "Anti-heavy. Triple damage to armored and mech targets, which it aims at first. Reel In: the first hit of each fight pulls the target closer. Brace: immune to knockback and charge bonuses. Hits ground and air.",
+      "strong": "The Steam Golem, the Armoured Car and the Armoured Train: braced, triple damage.",
+      "weak": "Light troops that rush it, the Riveter and the Coal Miners, and the Iron Mantlet, whose shield stops the harpoon."
+    },
+    "flare_spotter": {
+      "name": "Flare Spotter",
+      "desc": "Support. Flares mark armored targets first: marked enemies take 20% more damage from everything. Stays behind the front line.",
+      "sig": { "desc": "Support. Its flares mark armored targets first: marked enemies take 20% more damage, and mortars and cannon reach them from 100 further away. Stays behind the front line." },
+      "strong": "Letting the Trench Mortar shell a marked target beyond its range.",
+      "weak": "The Alpine Climber (leaps at it) and an enemy Trench Mortar (its shells reach the back)."
+    },
+    "sapper": {
+      "name": "Sapper",
+      "desc": "Siege runner that heads straight for the enemy base and hits it hard. Fights units only when blocked. Its charge goes off when it dies, hurting nearby ground enemies.",
+      "sig": { "desc": "Trained on Charge, it digs under the battle and surfaces at the enemy gate after a 1.5 s warning, then hits the base hard. Underground only powers reach it, at half strength. Its charge goes off when it dies." },
+      "strong": "Walls, forts and turtles: it passes under them to the gate.",
+      "weak": "Melee troops kept at your gate, such as the Riveter or the Coal Miners, and gate turrets."
+    },
+    "land_dreadnought": {
+      "name": "Land Dreadnought",
+      "desc": "Legendary landship. Its cannon deals splash damage while two sponson gunners shoot ground and air. When it falls, the crew bails out as two Carbineers.",
+      "strong": "Groups at range: its cannon splashes while the sponsons spray.",
+      "weak": "The Trench Mortar's shells, and the Harpoon Gunner and the Steam Driller (braced, triple damage)."
+    },
     "gatling_gun": { "name": "Gatling Gun", "desc": "Cranks out a stream of bullets at a single target. Hits ground and air." },
     "mortar_pit": { "name": "Mortar Pit", "desc": "Lobs shells at close range for splash damage. Breaks up swarms near your gate." },
     "boiler_mortar": { "name": "Boiler Mortar", "desc": "Steam-driven heavy mortar with big splash damage at long range. Cannot hit targets close to your gate." },
@@ -1054,13 +1277,27 @@
     "riders": { "name": "Riders", "rule": "Fighters on its back attack too, and jump off when it falls." },
     "deathBlast": { "name": "Death Blast", "rule": "When it falls, it bursts and hurts the enemies around it." },
     "squad": { "name": "Squad", "rule": "One card trains several troops. Each is weak alone, and splash hits them all." },
-    "siege": { "name": "Siege", "rule": "Heads for the enemy base and hits it hard. Fights troops only when blocked." }
+    "siege": { "name": "Siege", "rule": "Heads for the enemy base and hits it hard. Fights troops only when blocked." },
+    "hook": { "name": "Hook", "rule": "The first hit of each fight drags the target toward it." },
+    "lob": { "name": "Lob", "rule": "Throws over its own troops in an arc, splashing where it lands." },
+    "volley": { "name": "Volley", "rule": "Fires several shots at once that land scattered around the target." },
+    "flying": { "name": "Flying", "rule": "Flies over the lane: only attacks that hit air reach it." },
+    "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and both hit harder. Against a charge they form a Square." },
+    "burn": { "name": "Burn", "rule": "Its hits set the target burning for a few seconds. A burning troop heals half as much." },
+    "focus": { "name": "Focus", "rule": "Each hit in a row on one target hits harder. A new target, a stun or a shove resets it." },
+    "backstep": { "name": "Backstep", "rule": "When melee closes in between shots, it hops back out of reach." },
+    "tunnel": { "name": "Tunnel", "rule": "Trained on Charge, it travels underground and surfaces at the enemy gate after a warning. Below, only powers reach it." },
+    "overrun": { "name": "Overrun", "rule": "Small and medium troops cannot stop it: it walks through and tramples them. Braced and bigger troops can." },
+    "rampage": { "name": "Rampage", "rule": "Each kill makes it hit harder and bite one more enemy, up to a limit." },
+    "spotting": { "name": "Spotting", "rule": "Its marks let mortars and cannon shell the target from further away." }
   },
   "formation": {
     "shieldWall": { "name": "Shield Wall", "rule": "Two or more shield troops side by side: their cover reaches further back and stops more." },
     "phalanx": { "name": "Phalanx", "rule": "A spear troop right behind a shield or stagger troop hits harder." },
     "wedge": { "name": "Wedge", "rule": "Two or more chargers charging side by side: each charge also hits the enemy behind and knocks back further." },
     "pack": { "name": "Pack", "rule": "Three or more beasts together run and bite faster." },
-    "testudo": { "name": "Tortoise", "rule": "Legionaries under arrows lock shields into a shell: much less damage from shots, at half pace and without attacking. Melee breaks it." }
+    "testudo": { "name": "Tortoise", "rule": "Legionaries under arrows lock shields into a shell: much less damage from shots, at half pace and without attacking. Melee breaks it." },
+    "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and takes less from shots, and both hit 20% harder." },
+    "square": { "name": "Square", "rule": "Line troops facing a charge or a leap close ranks: braced and 50% harder against the attacker, but they fire and move at half speed." }
   }
 }

@@ -146,7 +146,7 @@
   },
   "sticky_bomber_attack_b_04": {
    "frame": {
-    "x": 286,
+    "x": 288,
     "y": 2,
     "w": 76,
     "h": 102
@@ -194,7 +194,7 @@
   },
   "sticky_bomber_attack_b_05": {
    "frame": {
-    "x": 366,
+    "x": 368,
     "y": 2,
     "w": 63,
     "h": 101
@@ -386,9 +386,9 @@
   },
   "sticky_bomber_attack_c_01": {
    "frame": {
-    "x": 230,
+    "x": 231,
     "y": 2,
-    "w": 52,
+    "w": 53,
     "h": 103
    },
    "rotated": false,
@@ -396,7 +396,7 @@
    "spriteSourceSize": {
     "x": 98,
     "y": 115,
-    "w": 52,
+    "w": 53,
     "h": 103
    },
    "sourceSize": {
@@ -436,7 +436,7 @@
    "frame": {
     "x": 113,
     "y": 2,
-    "w": 51,
+    "w": 52,
     "h": 104
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 94,
     "y": 114,
-    "w": 51,
+    "w": 52,
     "h": 104
    },
    "sourceSize": {
@@ -530,7 +530,7 @@
   },
   "sticky_bomber_attack_c_04": {
    "frame": {
-    "x": 168,
+    "x": 169,
     "y": 2,
     "w": 58,
     "h": 103
@@ -578,7 +578,7 @@
   },
   "sticky_bomber_attack_c_05": {
    "frame": {
-    "x": 433,
+    "x": 435,
     "y": 2,
     "w": 64,
     "h": 100

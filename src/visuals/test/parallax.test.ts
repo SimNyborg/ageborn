@@ -1,6 +1,6 @@
 /** Backdrop parallax on the scrolling camera (DESIGN A17.7). */
 import { describe, expect, it } from 'vitest';
-import { PARALLAX, placeLayer } from '../adapters/procedural/backdropView';
+import { PARALLAX, placeLayer, SKY_BAND_MARGIN_LU, SKY_BAND_TOP_LU, skyBandScale } from '../adapters/procedural/backdropView';
 import { WORLD } from '../style';
 
 const FRAME = { x0: -260, width: 1720 };
@@ -34,6 +34,21 @@ describe('backdrop parallax (A17.7)', () => {
     expect(b.offset - a.offset).toBeCloseTo(75);
     expect(a.factor).toBe(0.25);
     expect(placeLayer(FRAME, 0.55, 0, 1400).factor).toBeCloseTo((1720 - 1400) / (2360 - 1400));
+  });
+
+  it('brings the sky band (the code flocks) under the top of a short view and keeps it as authored on a tall one', () => {
+    // a desktop view keeps the band 312-418 lu up
+    expect(skyBandScale(1000)).toBe(1);
+    expect(skyBandScale(SKY_BAND_TOP_LU + SKY_BAND_MARGIN_LU)).toBe(1);
+    // a phone ends about 317 lu up: the whole band flies inside it, its top the margin under the edge
+    for (const above of [275, 317, 360]) {
+      const k = skyBandScale(above);
+      expect(k).toBeLessThan(1);
+      for (const y of [-312, -348, -382, -418]) {
+        expect(y * k).toBeGreaterThanOrEqual(-(above - SKY_BAND_MARGIN_LU) - 1e-6);
+        expect(y * k).toBeLessThan(-above * 0.4);
+      }
+    }
   });
 
   it('shrinks toward the ground line when the view is short (phones)', () => {

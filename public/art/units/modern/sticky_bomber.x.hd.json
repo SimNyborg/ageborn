@@ -2,7 +2,7 @@
  "frames": {
   "sticky_bomber_attack_b_01": {
    "frame": {
-    "x": 1189,
+    "x": 1191,
     "y": 2,
     "w": 137,
     "h": 182
@@ -26,7 +26,7 @@
   },
   "sticky_bomber_attack_b_01_team": {
    "frame": {
-    "x": 702,
+    "x": 704,
     "y": 208,
     "w": 95,
     "h": 149
@@ -50,7 +50,7 @@
   },
   "sticky_bomber_attack_b_02": {
    "frame": {
-    "x": 1476,
+    "x": 1478,
     "y": 183,
     "w": 163,
     "h": 174
@@ -74,7 +74,7 @@
   },
   "sticky_bomber_attack_b_02_team": {
    "frame": {
-    "x": 549,
+    "x": 550,
     "y": 210,
     "w": 110,
     "h": 145
@@ -98,7 +98,7 @@
   },
   "sticky_bomber_attack_b_03": {
    "frame": {
-    "x": 1612,
+    "x": 1614,
     "y": 2,
     "w": 168,
     "h": 169
@@ -146,7 +146,7 @@
   },
   "sticky_bomber_attack_b_04": {
    "frame": {
-    "x": 427,
+    "x": 429,
     "y": 2,
     "w": 151,
     "h": 204
@@ -170,7 +170,7 @@
   },
   "sticky_bomber_attack_b_04_team": {
    "frame": {
-    "x": 1784,
+    "x": 1786,
     "y": 2,
     "w": 98,
     "h": 162
@@ -194,7 +194,7 @@
   },
   "sticky_bomber_attack_b_05": {
    "frame": {
-    "x": 702,
+    "x": 704,
     "y": 2,
     "w": 124,
     "h": 202
@@ -218,7 +218,7 @@
   },
   "sticky_bomber_attack_b_05_team": {
    "frame": {
-    "x": 1643,
+    "x": 1645,
     "y": 175,
     "w": 92,
     "h": 163
@@ -242,7 +242,7 @@
   },
   "sticky_bomber_attack_b_06": {
    "frame": {
-    "x": 1330,
+    "x": 1332,
     "y": 2,
     "w": 142,
     "h": 181
@@ -266,7 +266,7 @@
   },
   "sticky_bomber_attack_b_06_team": {
    "frame": {
-    "x": 447,
+    "x": 448,
     "y": 210,
     "w": 98,
     "h": 146
@@ -314,7 +314,7 @@
   },
   "sticky_bomber_attack_b_07_team": {
    "frame": {
-    "x": 1843,
+    "x": 1845,
     "y": 168,
     "w": 83,
     "h": 161
@@ -338,7 +338,7 @@
   },
   "sticky_bomber_attack_b_08": {
    "frame": {
-    "x": 961,
+    "x": 963,
     "y": 2,
     "w": 107,
     "h": 197
@@ -362,7 +362,7 @@
   },
   "sticky_bomber_attack_b_08_team": {
    "frame": {
-    "x": 830,
+    "x": 832,
     "y": 204,
     "w": 91,
     "h": 154
@@ -386,9 +386,9 @@
   },
   "sticky_bomber_attack_c_01": {
    "frame": {
-    "x": 320,
+    "x": 321,
     "y": 2,
-    "w": 103,
+    "w": 104,
     "h": 205
    },
    "rotated": false,
@@ -396,7 +396,7 @@
    "spriteSourceSize": {
     "x": 197,
     "y": 231,
-    "w": 103,
+    "w": 104,
     "h": 205
    },
    "sourceSize": {
@@ -410,7 +410,7 @@
   },
   "sticky_bomber_attack_c_01_team": {
    "frame": {
-    "x": 1886,
+    "x": 1888,
     "y": 2,
     "w": 92,
     "h": 160
@@ -436,7 +436,7 @@
    "frame": {
     "x": 214,
     "y": 2,
-    "w": 102,
+    "w": 103,
     "h": 208
    },
    "rotated": false,
@@ -444,7 +444,7 @@
    "spriteSourceSize": {
     "x": 188,
     "y": 228,
-    "w": 102,
+    "w": 103,
     "h": 208
    },
    "sourceSize": {
@@ -458,7 +458,7 @@
   },
   "sticky_bomber_attack_c_02_team": {
    "frame": {
-    "x": 1739,
+    "x": 1741,
     "y": 175,
     "w": 100,
     "h": 162
@@ -506,7 +506,7 @@
   },
   "sticky_bomber_attack_c_03_team": {
    "frame": {
-    "x": 1072,
+    "x": 1074,
     "y": 192,
     "w": 100,
     "h": 164
@@ -530,7 +530,7 @@
   },
   "sticky_bomber_attack_c_04": {
    "frame": {
-    "x": 582,
+    "x": 584,
     "y": 2,
     "w": 116,
     "h": 204
@@ -554,7 +554,7 @@
   },
   "sticky_bomber_attack_c_04_team": {
    "frame": {
-    "x": 1930,
+    "x": 1932,
     "y": 166,
     "w": 85,
     "h": 158
@@ -578,7 +578,7 @@
   },
   "sticky_bomber_attack_c_05": {
    "frame": {
-    "x": 830,
+    "x": 832,
     "y": 2,
     "w": 127,
     "h": 198
@@ -602,7 +602,7 @@
   },
   "sticky_bomber_attack_c_05_team": {
    "frame": {
-    "x": 1176,
+    "x": 1178,
     "y": 192,
     "w": 96,
     "h": 163
@@ -626,7 +626,7 @@
   },
   "sticky_bomber_attack_c_06": {
    "frame": {
-    "x": 1476,
+    "x": 1478,
     "y": 2,
     "w": 132,
     "h": 177
@@ -674,7 +674,7 @@
   },
   "sticky_bomber_attack_c_07": {
    "frame": {
-    "x": 1330,
+    "x": 1332,
     "y": 187,
     "w": 126,
     "h": 171
@@ -698,7 +698,7 @@
   },
   "sticky_bomber_attack_c_07_team": {
    "frame": {
-    "x": 320,
+    "x": 321,
     "y": 211,
     "w": 123,
     "h": 147
@@ -722,7 +722,7 @@
   },
   "sticky_bomber_attack_c_08": {
    "frame": {
-    "x": 1072,
+    "x": 1074,
     "y": 2,
     "w": 113,
     "h": 186
@@ -746,7 +746,7 @@
   },
   "sticky_bomber_attack_c_08_team": {
    "frame": {
-    "x": 961,
+    "x": 963,
     "y": 203,
     "w": 104,
     "h": 151

@@ -7,7 +7,9 @@
 #
 # Environment (all optional):
 #   GATES_SIZE=smoke|release  smoke (default): the CI sizes; release: the DESIGN's release sizes (README)
-#   GATES_DROP=1              the signature drop
+#   GATES_DROP=1              the signature drop; drop n is measured against drop n-1 (its live baselines play
+#                             `--signatures n-1` while that drop is not live), and drop 2 adds the family scenarios
+#                             (`kinds`, G2) and G5 on short.medieval
 #   GATES_OUT=<dir>           the reports (default reports/sig<drop>, release reports/sig<drop>-release); the live
 #                             baselines go to <dir>-live, where `gates --from <dir>` reads them
 #   GATES_WORKERS=N           worker threads per batch (default: the tools' own)
@@ -40,6 +42,11 @@ WORKERS=()
 [ -n "${GATES_WORKERS:-}" ] && WORKERS=(--workers "$GATES_WORKERS")
 CLI=(npx tsx tools/sim-cli.ts)
 SIG=(--signatures "$DROP")
+# The reference content of the live baselines: the live game for drop 1, drop n-1 for a later drop (the live drop
+# is 0 until drop 1 is switched on; then LIVE_DROP=1 makes drop 2's baselines the plain live content again).
+REF=$((DROP - 1))
+REF_SIG=()
+[ "$REF" -gt "${LIVE_DROP:-0}" ] && REF_SIG=(--signatures "$REF")
 
 # A list from the tree (tools/gates/lists.ts), comma-separated; empty on an error or an empty list.
 lists() { npx tsx tools/gates/lists.ts "$@" "$DROP" 2>/dev/null | tail -1; }
@@ -60,18 +67,20 @@ heavy() { if [ -n "${GATES_HEAVY:-}" ]; then $GATES_HEAVY "$@"; else "$@"; fi; }
 
 # run <dir> <name> <what> cmd...: one deterministic batch into <dir>/<name><tag>, bounded by the timeout.
 run() {
-  local dir="$1" name="$2$TAG" what="$3"; shift 3
-  if [ -z "${FORCE:-}" ] && ls "$dir/$name"/*.json >/dev/null 2>&1; then echo "skip $name (report exists)"; return 0; fi
-  echo "batch $name: $what ($(date -u +%T))"
-  heavy timeout $((TIMEOUT * 60)) "$@" "${WORKERS[@]}" --out "$dir/$name" --no-gate > "$LOG/$name.log" 2>&1
-  echo "  exit $? at $(date -u +%T) ($(tail -1 "$LOG/$name.log"))"
+  local dir="$1" name="$2$TAG" what="$3" log; shift 3
+  # a live baseline logs as live.<name>: its batch shares the drop batch's folder name
+  log="$LOG/$name.log"; [ "$dir" = "$LIVE_OUT" ] && log="$LOG/live.$name.log"
+  if [ -z "${FORCE:-}" ] && ls "$dir/$name"/*.json >/dev/null 2>&1; then echo "skip $dir/$name (report exists)"; return 0; fi
+  echo "batch $dir/$name: $what ($(date -u +%T))"
+  heavy timeout $((TIMEOUT * 60)) "$@" "${WORKERS[@]}" --out "$dir/$name" --no-gate > "$log" 2>&1
+  echo "  exit $? at $(date -u +%T) ($(tail -1 "$log"))"
 }
 
 # The batches of the size, in order (GATES_ONLY: only those over its items; GATES_EXCEPT: not those it names).
 batches() {
   local age p f k
   echo duels
-  for age in $(lists ages | tr ',' ' '); do
+  for age in $(lists changedages | tr ',' ' '); do
     if [ "$SIZE" = release ]; then
       for k in $(pick g1 "$age" | tr ',' ' '); do echo "g1.$age.$k"; done
     elif [ -n "$(pick changed "$age")" ]; then
@@ -79,7 +88,7 @@ batches() {
     fi
   done
   for p in $(pick probes | tr ',' ' '); do echo "g1p.${p%%:*}"; done
-  if [ -n "$(pick g5)" ]; then for f in $FORMATS; do echo "g5.$f"; done; fi
+  if [ -n "$(pick g5)" ]; then for f in $FORMATS $G5_FORMATS; do echo "g5.$f"; done; fi
   if [ -n "$(pick liveread liveRules)" ]; then for f in $FORMATS; do echo "g5.liverules.$f"; done; fi
   if [ -n "$(pick liveread live)" ]; then for f in $FORMATS; do echo "live.g5.$f"; done; fi
   for age in $(lists ages | tr ',' ' '); do
@@ -89,10 +98,11 @@ batches() {
       echo "g6.$age"
     fi
   done
+  [ "$DROP" -ge 2 ] && echo kinds
   for f in $FORMATS; do echo "g7.mirror.$f"; done
   for f in short standard; do echo "g7.exploits.$f.a g7.exploits.$f.b"; done
   echo g7.lane g7.forts.camp sigrows
-  [ "$SIZE" = smoke ] && echo ablation.cover_ball.short
+  [ "$SIZE" = smoke ] && [ "$DROP" = 1 ] && echo ablation.cover_ball.short
   for f in $FORMATS; do echo "live.g7.mirror.$f"; done
   for f in short standard; do echo "live.g7.exploits.$f.a live.g7.exploits.$f.b"; done
   echo live.g7.lane live.g7.forts.camp bench
@@ -102,7 +112,7 @@ batches() {
 keep() {
   case ",${GATES_EXCEPT:-}," in *",$1,"*) return 1 ;; esac
   [ -z "${GATES_ONLY:-}" ] && return 0
-  case "$1" in g1.* | g1p.* | g5.* | live.g5.* | g6.*) return 0 ;; *) return 1 ;; esac
+  case "$1" in g1.* | g1p.* | g5.* | live.g5.* | g6.* | kinds) return 0 ;; *) return 1 ;; esac
 }
 
 batch() {
@@ -110,6 +120,9 @@ batch() {
   case "$b" in
     duels)
       run "$OUT" "$b" "the Legion's item 45 duels and each drop age's triangle" "${CLI[@]}" duels "${SIG[@]}" ;;
+    kinds)
+      # drop 2 on: each family's scenarios with the kind on and off (A18.17.17; G2)
+      run "$OUT" "$b" "G2 family scenarios" "${CLI[@]}" kinds "${SIG[@]}" ;;
     g1.*.*)
       # release: one batch per card (2,000 matches, ±3) with its live row
       age="${b#g1.}"; card="${age#*.}"; age="${age%%.*}"
@@ -139,7 +152,7 @@ batch() {
       # the G5 rows read against the same proxy on the live content
       f="${b#live.g5.}"; list="$(pick liveread live)"
       [ -z "$list" ] && { echo "batch $b: no proxy; skipped"; return 0; }
-      run "$LIVE_OUT" "g5.$f" "G5 live baseline: $list, $f" "${CLI[@]}" exploits "${MODE[@]}" --proxies "$list" --formats "$f" --no-a18 --no-power-rows --no-lane ;;
+      run "$LIVE_OUT" "g5.$f" "G5 live baseline: $list, $f" "${CLI[@]}" exploits "${REF_SIG[@]}" "${MODE[@]}" --proxies "$list" --formats "$f" --no-a18 --no-power-rows --no-lane ;;
     g6.*.*)
       # release: one batch per age and formation
       age="${b#g6.}"; f="${age#*.}"; age="${age%%.*}"
@@ -152,7 +165,7 @@ batch() {
       # the Balanced mirror and the A2.14 scenarios (a baseline card as --cards plays no card rows)
       f="${b##*.}"
       if [ "${b%%.*}" = live ]; then
-        run "$LIVE_OUT" "${b#live.}" "G7 live baseline: mirror, $f" "${CLI[@]}" balance "${MODE[@]}" --cards "$(lists anchor)" --formats "$f"
+        run "$LIVE_OUT" "${b#live.}" "G7 live baseline: mirror, $f" "${CLI[@]}" balance "${REF_SIG[@]}" "${MODE[@]}" --cards "$(lists anchor)" --formats "$f"
       else
         run "$OUT" "$b" "G7 mirror and A2.14 scenarios, $f" "${CLI[@]}" balance "${SIG[@]}" "${MODE[@]}" --cards "$(lists anchor)" --formats "$f"
       fi ;;
@@ -160,21 +173,21 @@ batch() {
       f="${b%.a}"; f="${f##*.}"; list="$(pick b12)"
       [ -z "$list" ] && { echo "batch $b: no proxy; skipped"; return 0; }
       if [ "${b%%.*}" = live ]; then
-        run "$LIVE_OUT" "${b#live.}" "G7 live baseline: B12 proxies, $f" "${CLI[@]}" exploits "${MODE[@]}" --proxies "$list" --formats "$f" --no-lane --no-a18 --no-power-rows
+        run "$LIVE_OUT" "${b#live.}" "G7 live baseline: B12 proxies, $f" "${CLI[@]}" exploits "${REF_SIG[@]}" "${MODE[@]}" --proxies "$list" --formats "$f" --no-lane --no-a18 --no-power-rows
       else
         run "$OUT" "$b" "G7 B12 proxies, $f" "${CLI[@]}" exploits "${SIG[@]}" "${MODE[@]}" --proxies "$list" --formats "$f" --no-lane --no-a18 --no-power-rows
       fi ;;
     g7.exploits.*.b | live.g7.exploits.*.b)
       f="${b%.b}"; f="${f##*.}"
       if [ "${b%%.*}" = live ]; then
-        run "$LIVE_OUT" "${b#live.}" "G7 live baseline: A18 and power rows, $f" "${CLI[@]}" exploits "${MODE[@]}" --proxies balanced --formats "$f" --no-lane
+        run "$LIVE_OUT" "${b#live.}" "G7 live baseline: A18 and power rows, $f" "${CLI[@]}" exploits "${REF_SIG[@]}" "${MODE[@]}" --proxies balanced --formats "$f" --no-lane
       else
         run "$OUT" "$b" "G7 A18 and power rows, $f" "${CLI[@]}" exploits "${SIG[@]}" "${MODE[@]}" --proxies balanced --formats "$f" --no-lane
       fi ;;
     g7.lane | live.g7.lane)
       # G7 and G8: the per-age lane rows (mono Heavy)
       if [ "${b%%.*}" = live ]; then
-        run "$LIVE_OUT" g7.lane "G7 live baseline: per-age lane rows" "${CLI[@]}" exploits "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows
+        run "$LIVE_OUT" g7.lane "G7 live baseline: per-age lane rows" "${CLI[@]}" exploits "${REF_SIG[@]}" "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows
       else
         run "$OUT" "$b" "G7 and G8 per-age lane rows" "${CLI[@]}" exploits "${SIG[@]}" "${MODE[@]}" --proxies mono_heavy --formats short --no-a18 --no-power-rows
       fi ;;
@@ -183,7 +196,7 @@ batch() {
       n=(--card-matches 400)
       [ "$SIZE" = release ] && n=()
       if [ "${b%%.*}" = live ]; then
-        run "$LIVE_OUT" g7.forts.camp "G7 live baseline: camps vs walls" "${CLI[@]}" forts "${MODE[@]}" --rows card --kinds camp --card-ages "$(lists ages)" "${n[@]}"
+        run "$LIVE_OUT" g7.forts.camp "G7 live baseline: camps vs walls" "${CLI[@]}" forts "${REF_SIG[@]}" "${MODE[@]}" --rows card --kinds camp --card-ages "$(lists ages)" "${n[@]}"
       else
         run "$OUT" "$b" "G7 camps vs walls, the drop's ages" "${CLI[@]}" forts "${SIG[@]}" "${MODE[@]}" --rows card --kinds camp --card-ages "$(lists ages)" "${n[@]}"
       fi ;;
@@ -211,6 +224,7 @@ if [ "${1:-}" = list ]; then
   for b in $(batches); do keep "$b" && echo "$b"; done
   exit 0
 fi
+G5_FORMATS="$(lists g5formats | tr ',' ' ')"
 mkdir -p "$LOG"
 if [ "$#" -gt 0 ]; then
   for b in "$@"; do batch "$b"; done

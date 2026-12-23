@@ -41,8 +41,10 @@ FRAMES = {
     "mid": {"yTop": -300.0, "height": 320.0, "ppl": 1.2, "elev": 12.0},
     "ground": {"yTop": -40.0, "height": 290.0, "ppl": 1.3, "elev": 16.0},
 }
-# post-render look per layer: desaturation, haze toward the horizon colour (top, foot)
-LOOK = {"back": (0.30, 0.30, 0.40), "far": (0.22, 0.14, 0.26), "mid": (0.14, 0.04, 0.12)}
+# post-render look per layer: desaturation, haze toward the horizon colour (top, foot). Job 5 (item 55's T-R3: "a soft
+# haze washes out every age") took about a third off each: the far and back strips keep their depth step, the
+# palettes stay the age's (from back 0.30/0.30/0.40, far 0.22/0.14/0.26, mid 0.14/0.04/0.12)
+LOOK = {"back": (0.24, 0.24, 0.32), "far": (0.15, 0.08, 0.17), "mid": (0.09, 0.02, 0.07)}
 # the mid strip's 2D outline (sheet.outline width px, fill factor, value cap)
 MID_OUTLINE = (1.6, 0.62, 0.55)
 # PLAN 2b size budget per scene (bytes)

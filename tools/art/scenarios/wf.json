@@ -1,0 +1,681 @@
+{
+  "f_medieval_phone": {
+    "query": "left=medieval&right=medieval&seed=401",
+    "bars": false,
+    "vp": "phone",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      20,
+      260
+    ],
+    "every": 40,
+    "camera": {
+      "kind": "range",
+      "x0": 60,
+      "x1": 983
+    },
+    "forts": [
+      [
+        0,
+        "levy_camp",
+        0,
+        0
+      ],
+      [
+        0,
+        "wolf_pits",
+        0,
+        1
+      ],
+      [
+        0,
+        "longbow_tower",
+        0,
+        2
+      ],
+      [
+        0,
+        "bear_snares",
+        0,
+        3
+      ],
+      [
+        0,
+        "shield_barricade",
+        0,
+        4
+      ]
+    ],
+    "spawns": [
+      [
+        1,
+        "footman",
+        1060,
+        61,
+        10
+      ],
+      [
+        1,
+        "crossbowman",
+        1030,
+        61,
+        10
+      ]
+    ]
+  },
+  "f_medieval_desktop": {
+    "query": "left=medieval&right=medieval&seed=401",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      20,
+      260
+    ],
+    "every": 40,
+    "camera": {
+      "kind": "range",
+      "x0": 60,
+      "x1": 1460
+    },
+    "forts": [
+      [
+        0,
+        "levy_camp",
+        0,
+        0
+      ],
+      [
+        0,
+        "wolf_pits",
+        0,
+        1
+      ],
+      [
+        0,
+        "longbow_tower",
+        0,
+        2
+      ],
+      [
+        0,
+        "bear_snares",
+        0,
+        3
+      ],
+      [
+        0,
+        "shield_barricade",
+        0,
+        4
+      ]
+    ],
+    "spawns": [
+      [
+        1,
+        "footman",
+        1060,
+        61,
+        10
+      ],
+      [
+        1,
+        "crossbowman",
+        1030,
+        61,
+        10
+      ]
+    ]
+  },
+  "f_gunpowder_phone": {
+    "query": "left=gunpowder&right=gunpowder&seed=402",
+    "bars": false,
+    "vp": "phone",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      20,
+      260
+    ],
+    "every": 40,
+    "camera": {
+      "kind": "range",
+      "x0": 60,
+      "x1": 983
+    },
+    "forts": [
+      [
+        0,
+        "militia_muster",
+        0,
+        0
+      ],
+      [
+        0,
+        "powder_keg",
+        0,
+        1
+      ],
+      [
+        0,
+        "musket_redoubt",
+        0,
+        2
+      ],
+      [
+        0,
+        "cavalry_picket",
+        0,
+        3
+      ],
+      [
+        0,
+        "gabion_wall",
+        0,
+        4
+      ]
+    ],
+    "spawns": [
+      [
+        1,
+        "fusilier",
+        1060,
+        61,
+        10
+      ],
+      [
+        1,
+        "corsair",
+        1030,
+        61,
+        10
+      ]
+    ]
+  },
+  "f_gunpowder_desktop": {
+    "query": "left=gunpowder&right=gunpowder&seed=402",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      20,
+      260
+    ],
+    "every": 40,
+    "camera": {
+      "kind": "range",
+      "x0": 60,
+      "x1": 1460
+    },
+    "forts": [
+      [
+        0,
+        "militia_muster",
+        0,
+        0
+      ],
+      [
+        0,
+        "powder_keg",
+        0,
+        1
+      ],
+      [
+        0,
+        "musket_redoubt",
+        0,
+        2
+      ],
+      [
+        0,
+        "cavalry_picket",
+        0,
+        3
+      ],
+      [
+        0,
+        "gabion_wall",
+        0,
+        4
+      ]
+    ],
+    "spawns": [
+      [
+        1,
+        "fusilier",
+        1060,
+        61,
+        10
+      ],
+      [
+        1,
+        "corsair",
+        1030,
+        61,
+        10
+      ]
+    ]
+  },
+  "b_gunpowder_phone": {
+    "query": "left=gunpowder&right=gunpowder&seed=501",
+    "bars": false,
+    "vp": "phone",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      1,
+      121
+    ],
+    "every": 60,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 923,
+      "inset": 0.3
+    },
+    "turrets": [
+      [
+        0,
+        0,
+        "swivel_gun"
+      ],
+      [
+        0,
+        1,
+        "grapeshot_gun"
+      ],
+      [
+        0,
+        2,
+        "swivel_gun"
+      ],
+      [
+        0,
+        3,
+        "grapeshot_gun"
+      ]
+    ],
+    "spawns": []
+  },
+  "b_gunpowder_desktop": {
+    "query": "left=gunpowder&right=gunpowder&seed=501",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      1,
+      121
+    ],
+    "every": 60,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 1400,
+      "inset": 0.25
+    },
+    "turrets": [
+      [
+        0,
+        0,
+        "swivel_gun"
+      ],
+      [
+        0,
+        1,
+        "grapeshot_gun"
+      ],
+      [
+        0,
+        2,
+        "swivel_gun"
+      ],
+      [
+        0,
+        3,
+        "grapeshot_gun"
+      ]
+    ],
+    "spawns": []
+  },
+  "d_gunpowder_desktop": {
+    "query": "left=gunpowder&right=gunpowder&seed=511",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      290,
+      480
+    ],
+    "every": 3,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 700,
+      "inset": 0.2
+    },
+    "baseBp": [
+      [
+        0,
+        3800,
+        300
+      ]
+    ],
+    "turrets": [],
+    "spawns": [
+      [
+        1,
+        "fusilier",
+        260,
+        1,
+        10
+      ],
+      [
+        1,
+        "fusilier",
+        300,
+        1,
+        10
+      ],
+      [
+        1,
+        "fusilier",
+        340,
+        1,
+        10
+      ]
+    ]
+  },
+  "b_modern_phone": {
+    "query": "left=modern&right=modern&seed=502",
+    "bars": false,
+    "vp": "phone",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      1,
+      121
+    ],
+    "every": 60,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 923,
+      "inset": 0.3
+    },
+    "turrets": [
+      [
+        0,
+        0,
+        "mg_nest"
+      ],
+      [
+        0,
+        1,
+        "flak_gun"
+      ],
+      [
+        0,
+        2,
+        "mg_nest"
+      ],
+      [
+        0,
+        3,
+        "flak_gun"
+      ]
+    ],
+    "spawns": []
+  },
+  "b_modern_desktop": {
+    "query": "left=modern&right=modern&seed=502",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      1,
+      121
+    ],
+    "every": 60,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 1400,
+      "inset": 0.25
+    },
+    "turrets": [
+      [
+        0,
+        0,
+        "mg_nest"
+      ],
+      [
+        0,
+        1,
+        "flak_gun"
+      ],
+      [
+        0,
+        2,
+        "mg_nest"
+      ],
+      [
+        0,
+        3,
+        "flak_gun"
+      ]
+    ],
+    "spawns": []
+  },
+  "d_modern_desktop": {
+    "query": "left=modern&right=modern&seed=512",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      290,
+      480
+    ],
+    "every": 3,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 700,
+      "inset": 0.2
+    },
+    "baseBp": [
+      [
+        0,
+        3800,
+        300
+      ]
+    ],
+    "turrets": [],
+    "spawns": [
+      [
+        1,
+        "rifleman",
+        260,
+        1,
+        10
+      ],
+      [
+        1,
+        "rifleman",
+        300,
+        1,
+        10
+      ],
+      [
+        1,
+        "rifleman",
+        340,
+        1,
+        10
+      ]
+    ]
+  },
+  "b_industrial_phone": {
+    "query": "left=industrial&right=industrial&seed=503",
+    "bars": false,
+    "vp": "phone",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      1,
+      121
+    ],
+    "every": 60,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 923,
+      "inset": 0.3
+    },
+    "turrets": [
+      [
+        0,
+        0,
+        "gatling_gun"
+      ],
+      [
+        0,
+        1,
+        "mortar_pit"
+      ],
+      [
+        0,
+        2,
+        "gatling_gun"
+      ],
+      [
+        0,
+        3,
+        "mortar_pit"
+      ]
+    ],
+    "spawns": []
+  },
+  "b_industrial_desktop": {
+    "query": "left=industrial&right=industrial&seed=503",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      1,
+      121
+    ],
+    "every": 60,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 1400,
+      "inset": 0.25
+    },
+    "turrets": [
+      [
+        0,
+        0,
+        "gatling_gun"
+      ],
+      [
+        0,
+        1,
+        "mortar_pit"
+      ],
+      [
+        0,
+        2,
+        "gatling_gun"
+      ],
+      [
+        0,
+        3,
+        "mortar_pit"
+      ]
+    ],
+    "spawns": []
+  },
+  "d_industrial_desktop": {
+    "query": "left=industrial&right=industrial&seed=513",
+    "bars": false,
+    "vp": "desktop",
+    "tags": [
+      "before",
+      "after"
+    ],
+    "range": [
+      290,
+      480
+    ],
+    "every": 3,
+    "camera": {
+      "kind": "base",
+      "side": 0,
+      "w": 700,
+      "inset": 0.2
+    },
+    "baseBp": [
+      [
+        0,
+        3800,
+        300
+      ]
+    ],
+    "turrets": [],
+    "spawns": [
+      [
+        1,
+        "carbineer",
+        260,
+        1,
+        10
+      ],
+      [
+        1,
+        "carbineer",
+        300,
+        1,
+        10
+      ],
+      [
+        1,
+        "carbineer",
+        340,
+        1,
+        10
+      ]
+    ]
+  }
+}

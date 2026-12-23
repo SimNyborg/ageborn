@@ -56,6 +56,13 @@ const WEBP = import.meta.glob<string>('/public/art/cosmetics/decorations/*.webp'
 const bytesOf = (dataUrl: string | undefined): number => (dataUrl ? atob(dataUrl.slice(dataUrl.indexOf(',') + 1)).length : -1);
 const sheetOf = (id: string): SheetFile | undefined => SHEETS[`/public/${decorationSheetSource(id)}`];
 const TEAM_KINDS = new Set(['knight_statue', 'astro_statue', 'hide_banner', 'royal_standard', 'regiment_colors', 'neon_banner', 'mammoth_tusks', 'knight_helm', 'shield_rack']);
+/**
+ * The props whose fiction moves, and only they, have an idle `loop` (world F): banners' cloth, fire, the plasma, the
+ * gas light breathing and the helm's plume in the breeze. Stone, bronze, gold, plants in pots and the rest stand still.
+ */
+const LOOP_PROPS = new Set(['hide_banner', 'royal_standard', 'regiment_colors', 'neon_banner', 'fire_bowl', 'iron_brazier', 'plasma_brazier', 'gas_lamp', 'knight_helm']);
+/** A decoration's 1x sheet holds at most a banner's pixels (look_world.DECO_LOOP_SHEET_PX: decoded memory). */
+const DECO_SHEET_PX_MAX = 192 * 104;
 
 describe('decoration props: one Blender prop per decoration (the release gate)', () => {
   it('lists every released decoration as a prop, and nothing else', () => {
@@ -91,7 +98,25 @@ describe('decoration props: one Blender prop per decoration (the release gate)',
       expect(m.mirror, x.id).toBe(x.kind !== 'banner');
       // moving parts: banners sway in their cloth loop, braziers and the plasma ball flicker in theirs
       if (x.kind === 'banner') expect(loop, x.id).toBeDefined();
-      if (m.motion === 'flicker' && x.id !== 'gas_lamp') expect(loop, x.id).toBeDefined();
+      if (m.motion === 'flicker') expect(loop, x.id).toBeDefined();
+    }
+  });
+
+  it('loops only where the fiction moves, slowly, and only the moving part (world F)', () => {
+    for (const x of decorations) {
+      const s = sheetOf(x.id)!;
+      expect(s.animations['loop'] !== undefined, `${x.id} loop`).toBe(LOOP_PROPS.has(x.id));
+      expect(s.meta.size.w * s.meta.size.h, `${x.id} sheet pixels`).toBeLessThanOrEqual(DECO_SHEET_PX_MAX);
+      const loop = s.animations['loop'];
+      if (!loop) continue;
+      // a subtle idle: at least 110 ms a frame (no strobe), a cycle under a second and a half
+      const ms = s.meta.ageborn.clips['loop']!.durationsMs;
+      for (const d of ms) expect(d, x.id).toBeGreaterThanOrEqual(110);
+      expect(ms.reduce((a, b) => a + b, 0), x.id).toBeLessThanOrEqual(1500);
+      // the loop is drawn over the body, not instead of it: the body frame keeps the prop's bulk
+      const area = (n: string): number => s.frames[n]!.frame.w * s.frames[n]!.frame.h;
+      const bodyArea = area(s.animations['body']![0]!);
+      if (x.kind !== 'banner') for (const n of loop) expect(area(n), `${x.id} ${n}`).toBeLessThan(bodyArea);
     }
   });
 

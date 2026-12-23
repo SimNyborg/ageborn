@@ -266,7 +266,7 @@
   },
   "starwarden_attack_b_05_team": {
    "frame": {
-    "x": 1841,
+    "x": 1840,
     "y": 459,
     "w": 93,
     "h": 137
@@ -364,15 +364,15 @@
    "frame": {
     "x": 1558,
     "y": 517,
-    "w": 85,
+    "w": 84,
     "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 206,
     "y": 263,
-    "w": 85,
+    "w": 84,
     "h": 160
    },
    "sourceSize": {
@@ -458,7 +458,7 @@
   },
   "starwarden_attack_up45_04_team": {
    "frame": {
-    "x": 1938,
+    "x": 1937,
     "y": 596,
     "w": 101,
     "h": 136
@@ -506,7 +506,7 @@
   },
   "starwarden_attack_up45_05_team": {
    "frame": {
-    "x": 1647,
+    "x": 1646,
     "y": 651,
     "w": 98,
     "h": 143
@@ -698,7 +698,7 @@
   },
   "starwarden_attack_up70_03_team": {
    "frame": {
-    "x": 1647,
+    "x": 1646,
     "y": 498,
     "w": 94,
     "h": 149
@@ -746,7 +746,7 @@
   },
   "starwarden_attack_up70_04_team": {
    "frame": {
-    "x": 1841,
+    "x": 1840,
     "y": 600,
     "w": 92,
     "h": 131
@@ -1082,7 +1082,7 @@
   },
   "starwarden_attack_b_up45_05_team": {
    "frame": {
-    "x": 1745,
+    "x": 1744,
     "y": 477,
     "w": 92,
     "h": 139

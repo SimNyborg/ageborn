@@ -71,7 +71,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
 # the head (Track FACES, item 55 T-R2): the Gunpowder lean type (a long face, a long nose, a narrowed squint),
 # clean-shaven with his own queue: the age's focused starter musketeer, a standard build
-HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="long", look=(0.4, 0.1), tone="fair")
+HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="long", look=(0.4, 0.1), tone="olive")
 BUILD = "standard"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", HAIR: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth", GAITER: "leather",

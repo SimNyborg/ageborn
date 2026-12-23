@@ -57,6 +57,11 @@ export interface Shape {
   fx?: string;
   /** Fill with a gradient instead of a flat tone (skies and glows only, AUDIT §3.1). */
   grad?: { kind: 'radial' | 'linear'; stops: [number, Tone, number?][]; cx?: number; cy?: number; r?: number; angle?: number };
+  /**
+   * `troop`: the rendered troops' outline and highlight (queue item 55, T-R4; `color.ts` `troopRamp`) instead of the
+   * avatar sheet's. The emotes' props and effects use it; the faces keep the sheet's own rule (FACES' head kit).
+   */
+  rule?: 'troop';
 }
 
 export interface PartArt {

@@ -26,17 +26,17 @@
   },
   "coal_miners_attack_b_02_team": {
    "frame": {
-    "x": 944,
-    "y": 157,
-    "w": 77,
+    "x": 941,
+    "y": 2,
+    "w": 81,
     "h": 160
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 219,
+    "x": 217,
     "y": 245,
-    "w": 77,
+    "w": 81,
     "h": 160
    },
    "sourceSize": {
@@ -75,8 +75,8 @@
   "coal_miners_attack_b_03_team": {
    "frame": {
     "x": 758,
-    "y": 477,
-    "w": 85,
+    "y": 483,
+    "w": 87,
     "h": 151
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 206,
     "y": 265,
-    "w": 85,
+    "w": 87,
     "h": 151
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "coal_miners_attack_b_04_team": {
    "frame": {
-    "x": 938,
-    "y": 321,
+    "x": 941,
+    "y": 166,
     "w": 76,
     "h": 162
    },
@@ -172,15 +172,15 @@
    "frame": {
     "x": 850,
     "y": 2,
-    "w": 85,
+    "w": 87,
     "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
+    "x": 230,
     "y": 257,
-    "w": 85,
+    "w": 87,
     "h": 162
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "coal_miners_attack_b_06_team": {
    "frame": {
-    "x": 324,
-    "y": 501,
-    "w": 110,
+    "x": 391,
+    "y": 173,
+    "w": 111,
     "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
+    "x": 231,
     "y": 276,
-    "w": 110,
+    "w": 111,
     "h": 138
    },
    "sourceSize": {
@@ -268,15 +268,15 @@
    "frame": {
     "x": 658,
     "y": 2,
-    "w": 96,
+    "w": 95,
     "h": 158
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 231,
     "y": 260,
-    "w": 96,
+    "w": 95,
     "h": 158
    },
    "sourceSize": {
@@ -292,15 +292,15 @@
    "frame": {
     "x": 2,
     "y": 491,
-    "w": 160,
+    "w": 161,
     "h": 161
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
+    "x": 219,
     "y": 254,
-    "w": 160,
+    "w": 161,
     "h": 161
    },
    "sourceSize": {
@@ -314,18 +314,18 @@
   },
   "coal_miners_attack_b_08_team": {
    "frame": {
-    "x": 758,
-    "y": 2,
-    "w": 88,
-    "h": 158
+    "x": 850,
+    "y": 168,
+    "w": 87,
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 222,
+    "x": 223,
     "y": 247,
-    "w": 88,
-    "h": 158
+    "w": 87,
+    "h": 159
    },
    "sourceSize": {
     "w": 506,
@@ -362,18 +362,18 @@
   },
   "coal_miners_attack_c_01_team": {
    "frame": {
-    "x": 939,
-    "y": 2,
-    "w": 82,
-    "h": 151
+    "x": 849,
+    "y": 483,
+    "w": 84,
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
+    "x": 218,
     "y": 233,
-    "w": 82,
-    "h": 151
+    "w": 84,
+    "h": 153
    },
    "sourceSize": {
     "w": 506,
@@ -410,18 +410,18 @@
   },
   "coal_miners_attack_c_02_team": {
    "frame": {
-    "x": 848,
-    "y": 320,
-    "w": 80,
-    "h": 149
+    "x": 937,
+    "y": 495,
+    "w": 81,
+    "h": 147
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 212,
+    "x": 211,
     "y": 239,
-    "w": 80,
-    "h": 149
+    "w": 81,
+    "h": 147
    },
    "sourceSize": {
     "w": 506,
@@ -458,9 +458,9 @@
   },
   "coal_miners_attack_c_03_team": {
    "frame": {
-    "x": 847,
-    "y": 477,
-    "w": 87,
+    "x": 852,
+    "y": 332,
+    "w": 86,
     "h": 142
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 199,
     "y": 246,
-    "w": 87,
+    "w": 86,
     "h": 142
    },
    "sourceSize": {
@@ -506,17 +506,17 @@
   },
   "coal_miners_attack_c_04_team": {
    "frame": {
-    "x": 938,
-    "y": 487,
-    "w": 75,
+    "x": 942,
+    "y": 332,
+    "w": 76,
     "h": 159
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 230,
+    "x": 229,
     "y": 227,
-    "w": 75,
+    "w": 76,
     "h": 159
    },
    "sourceSize": {
@@ -554,8 +554,8 @@
   },
   "coal_miners_attack_c_05_team": {
    "frame": {
-    "x": 758,
-    "y": 319,
+    "x": 757,
+    "y": 2,
     "w": 86,
     "h": 154
    },
@@ -578,7 +578,7 @@
   },
   "coal_miners_attack_c_06": {
    "frame": {
-    "x": 166,
+    "x": 167,
     "y": 501,
     "w": 154,
     "h": 147
@@ -602,17 +602,17 @@
   },
   "coal_miners_attack_c_06_team": {
    "frame": {
-    "x": 391,
-    "y": 173,
-    "w": 112,
+    "x": 325,
+    "y": 501,
+    "w": 104,
     "h": 138
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 236,
+    "x": 244,
     "y": 261,
-    "w": 112,
+    "w": 104,
     "h": 138
    },
    "sourceSize": {
@@ -628,15 +628,15 @@
    "frame": {
     "x": 637,
     "y": 167,
-    "w": 110,
+    "w": 111,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 241,
+    "x": 240,
     "y": 243,
-    "w": 110,
+    "w": 111,
     "h": 173
    },
    "sourceSize": {
@@ -650,7 +650,7 @@
   },
   "coal_miners_attack_c_07_team": {
    "frame": {
-    "x": 751,
+    "x": 752,
     "y": 164,
     "w": 94,
     "h": 151
@@ -698,17 +698,17 @@
   },
   "coal_miners_attack_c_08_team": {
    "frame": {
-    "x": 849,
-    "y": 168,
-    "w": 91,
+    "x": 758,
+    "y": 331,
+    "w": 90,
     "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
+    "x": 234,
     "y": 236,
-    "w": 91,
+    "w": 90,
     "h": 148
    },
    "sourceSize": {
@@ -789,7 +789,7 @@
    "visualId": "unit.coal_miners",
    "name": "Coal Miners",
    "heightLu": 66,
-   "widthLu": 32.5,
+   "widthLu": 32.9,
    "pxPerLu": 2.46,
    "feetPx": [
     254,

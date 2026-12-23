@@ -2,9 +2,9 @@
  "frames": {
   "sapper_attack_b_03": {
    "frame": {
-    "x": 321,
+    "x": 315,
     "y": 216,
-    "w": 177,
+    "w": 174,
     "h": 170
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 166,
     "y": 236,
-    "w": 177,
+    "w": 174,
     "h": 170
    },
    "sourceSize": {
@@ -26,18 +26,18 @@
   },
   "sapper_attack_b_03_team": {
    "frame": {
-    "x": 538,
-    "y": 867,
+    "x": 382,
+    "y": 730,
     "w": 113,
-    "h": 114
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 211,
-    "y": 274,
+    "y": 268,
     "w": 113,
-    "h": 114
+    "h": 121
    },
    "sourceSize": {
     "w": 514,
@@ -52,7 +52,7 @@
    "frame": {
     "x": 2,
     "y": 409,
-    "w": 170,
+    "w": 167,
     "h": 167
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 173,
     "y": 239,
-    "w": 170,
+    "w": 167,
     "h": 167
    },
    "sourceSize": {
@@ -74,18 +74,18 @@
   },
   "sapper_attack_b_04_team": {
    "frame": {
-    "x": 655,
-    "y": 867,
+    "x": 217,
+    "y": 859,
     "w": 109,
-    "h": 114
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 215,
-    "y": 274,
+    "y": 271,
     "w": 109,
-    "h": 114
+    "h": 118
    },
    "sourceSize": {
     "w": 514,
@@ -100,7 +100,7 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 144,
+    "w": 141,
     "h": 210
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 195,
     "y": 219,
-    "w": 144,
+    "w": 141,
     "h": 210
    },
    "sourceSize": {
@@ -122,18 +122,18 @@
   },
   "sapper_attack_b_05_team": {
    "frame": {
-    "x": 482,
+    "x": 483,
     "y": 580,
-    "w": 85,
-    "h": 135
+    "w": 82,
+    "h": 131
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
-    "y": 253,
-    "w": 85,
-    "h": 135
+    "x": 229,
+    "y": 256,
+    "w": 82,
+    "h": 131
    },
    "sourceSize": {
     "w": 514,
@@ -146,17 +146,17 @@
   },
   "sapper_attack_b_06": {
    "frame": {
-    "x": 150,
+    "x": 147,
     "y": 2,
-    "w": 148,
+    "w": 145,
     "h": 209
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 214,
+    "x": 217,
     "y": 205,
-    "w": 148,
+    "w": 145,
     "h": 209
    },
    "sourceSize": {
@@ -170,18 +170,18 @@
   },
   "sapper_attack_b_06_team": {
    "frame": {
-    "x": 124,
-    "y": 867,
-    "w": 86,
-    "h": 121
+    "x": 569,
+    "y": 580,
+    "w": 82,
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 228,
-    "y": 262,
-    "w": 86,
-    "h": 121
+    "x": 232,
+    "y": 257,
+    "w": 82,
+    "h": 126
    },
    "sourceSize": {
     "w": 514,
@@ -194,17 +194,17 @@
   },
   "sapper_attack_b_07": {
    "frame": {
-    "x": 138,
+    "x": 135,
     "y": 216,
-    "w": 179,
+    "w": 176,
     "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 205,
+    "x": 208,
     "y": 236,
-    "w": 179,
+    "w": 176,
     "h": 170
    },
    "sourceSize": {
@@ -218,18 +218,18 @@
   },
   "sapper_attack_b_07_team": {
    "frame": {
-    "x": 324,
-    "y": 867,
-    "w": 99,
-    "h": 117
+    "x": 653,
+    "y": 859,
+    "w": 98,
+    "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 224,
-    "y": 269,
-    "w": 99,
-    "h": 117
+    "y": 273,
+    "w": 98,
+    "h": 113
    },
    "sourceSize": {
     "w": 514,
@@ -242,17 +242,17 @@
   },
   "sapper_burrow_00": {
    "frame": {
-    "x": 595,
+    "x": 588,
     "y": 2,
-    "w": 136,
+    "w": 133,
     "h": 192
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 203,
     "y": 214,
-    "w": 136,
+    "w": 133,
     "h": 192
    },
    "sourceSize": {
@@ -266,17 +266,17 @@
   },
   "sapper_burrow_00_team": {
    "frame": {
-    "x": 215,
-    "y": 738,
-    "w": 89,
+    "x": 91,
+    "y": 730,
+    "w": 85,
     "h": 124
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
-    "y": 258,
-    "w": 89,
+    "x": 220,
+    "y": 259,
+    "w": 85,
     "h": 124
    },
    "sourceSize": {
@@ -290,17 +290,17 @@
   },
   "sapper_burrow_01": {
    "frame": {
-    "x": 176,
+    "x": 173,
     "y": 409,
-    "w": 138,
+    "w": 133,
     "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 207,
+    "x": 209,
     "y": 245,
-    "w": 138,
+    "w": 133,
     "h": 165
    },
    "sourceSize": {
@@ -314,18 +314,18 @@
   },
   "sapper_burrow_01_team": {
    "frame": {
-    "x": 571,
-    "y": 580,
-    "w": 86,
-    "h": 130
+    "x": 293,
+    "y": 730,
+    "w": 85,
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 280,
-    "w": 86,
-    "h": 130
+    "y": 288,
+    "w": 85,
+    "h": 122
    },
    "sourceSize": {
     "w": 514,
@@ -338,18 +338,18 @@
   },
   "sapper_burrow_02": {
    "frame": {
-    "x": 616,
+    "x": 607,
     "y": 409,
-    "w": 145,
-    "h": 157
+    "w": 144,
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 215,
+    "x": 217,
     "y": 261,
-    "w": 145,
-    "h": 157
+    "w": 144,
+    "h": 152
    },
    "sourceSize": {
     "w": 514,
@@ -362,18 +362,18 @@
   },
   "sapper_burrow_02_team": {
    "frame": {
-    "x": 500,
-    "y": 738,
+    "x": 499,
+    "y": 730,
     "w": 94,
-    "h": 123
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 301,
+    "y": 303,
     "w": 94,
-    "h": 123
+    "h": 121
    },
    "sourceSize": {
     "w": 514,
@@ -386,17 +386,17 @@
   },
   "sapper_burrow_03": {
    "frame": {
-    "x": 318,
+    "x": 310,
     "y": 409,
-    "w": 145,
+    "w": 144,
     "h": 162
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 212,
+    "x": 214,
     "y": 262,
-    "w": 145,
+    "w": 144,
     "h": 162
    },
    "sourceSize": {
@@ -410,18 +410,18 @@
   },
   "sapper_burrow_03_team": {
    "frame": {
-    "x": 119,
-    "y": 738,
-    "w": 92,
-    "h": 124
+    "x": 597,
+    "y": 730,
+    "w": 91,
+    "h": 121
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 300,
-    "w": 92,
-    "h": 124
+    "y": 303,
+    "w": 91,
+    "h": 121
    },
    "sourceSize": {
     "w": 514,
@@ -436,16 +436,16 @@
    "frame": {
     "x": 2,
     "y": 580,
-    "w": 148,
-    "h": 154
+    "w": 149,
+    "h": 146
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 222,
     "y": 276,
-    "w": 148,
-    "h": 154
+    "w": 149,
+    "h": 146
    },
    "sourceSize": {
     "w": 514,
@@ -458,18 +458,18 @@
   },
   "sapper_burrow_04_team": {
    "frame": {
-    "x": 598,
-    "y": 738,
+    "x": 330,
+    "y": 859,
     "w": 100,
-    "h": 122
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 309,
+    "y": 312,
     "w": 100,
-    "h": 122
+    "h": 118
    },
    "sourceSize": {
     "w": 514,
@@ -482,10 +482,10 @@
   },
   "sapper_burrow_05": {
    "frame": {
-    "x": 317,
+    "x": 155,
     "y": 580,
     "w": 161,
-    "h": 135
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
@@ -493,7 +493,7 @@
     "x": 223,
     "y": 307,
     "w": 161,
-    "h": 135
+    "h": 134
    },
    "sourceSize": {
     "w": 514,
@@ -506,18 +506,18 @@
   },
   "sapper_burrow_05_team": {
    "frame": {
-    "x": 427,
-    "y": 867,
-    "w": 107,
-    "h": 116
+    "x": 543,
+    "y": 859,
+    "w": 106,
+    "h": 114
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 324,
-    "w": 107,
-    "h": 116
+    "y": 327,
+    "w": 106,
+    "h": 114
    },
    "sourceSize": {
     "w": 514,
@@ -530,10 +530,10 @@
   },
   "sapper_surface_00": {
    "frame": {
-    "x": 154,
+    "x": 320,
     "y": 580,
     "w": 159,
-    "h": 140
+    "h": 132
    },
    "rotated": false,
    "trimmed": true,
@@ -541,7 +541,7 @@
     "x": 223,
     "y": 301,
     "w": 159,
-    "h": 140
+    "h": 132
    },
    "sourceSize": {
     "w": 514,
@@ -554,18 +554,18 @@
   },
   "sapper_surface_00_team": {
    "frame": {
-    "x": 214,
-    "y": 867,
-    "w": 106,
-    "h": 119
+    "x": 434,
+    "y": 859,
+    "w": 105,
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 321,
-    "w": 106,
-    "h": 119
+    "y": 325,
+    "w": 105,
+    "h": 115
    },
    "sourceSize": {
     "w": 514,
@@ -578,18 +578,18 @@
   },
   "sapper_surface_01": {
    "frame": {
-    "x": 467,
+    "x": 458,
     "y": 409,
     "w": 145,
-    "h": 158
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
+    "x": 218,
     "y": 261,
     "w": 145,
-    "h": 158
+    "h": 153
    },
    "sourceSize": {
     "w": 514,
@@ -602,18 +602,18 @@
   },
   "sapper_surface_01_team": {
    "frame": {
-    "x": 401,
-    "y": 738,
-    "w": 95,
-    "h": 123
+    "x": 2,
+    "y": 859,
+    "w": 94,
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 301,
-    "w": 95,
-    "h": 123
+    "y": 304,
+    "w": 94,
+    "h": 120
    },
    "sourceSize": {
     "w": 514,
@@ -626,7 +626,7 @@
   },
   "sapper_surface_02": {
    "frame": {
-    "x": 302,
+    "x": 296,
     "y": 2,
     "w": 146,
     "h": 208
@@ -650,18 +650,18 @@
   },
   "sapper_surface_02_team": {
    "frame": {
-    "x": 2,
-    "y": 738,
-    "w": 113,
-    "h": 125
+    "x": 180,
+    "y": 730,
+    "w": 109,
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 191,
-    "y": 228,
-    "w": 113,
-    "h": 125
+    "x": 195,
+    "y": 229,
+    "w": 109,
+    "h": 123
    },
    "sourceSize": {
     "w": 514,
@@ -674,9 +674,9 @@
   },
   "sapper_surface_03": {
    "frame": {
-    "x": 452,
+    "x": 446,
     "y": 2,
-    "w": 139,
+    "w": 138,
     "h": 192
    },
    "rotated": false,
@@ -684,7 +684,7 @@
    "spriteSourceSize": {
     "x": 164,
     "y": 181,
-    "w": 139,
+    "w": 138,
     "h": 192
    },
    "sourceSize": {
@@ -698,18 +698,18 @@
   },
   "sapper_surface_03_team": {
    "frame": {
-    "x": 2,
-    "y": 867,
-    "w": 118,
-    "h": 121
+    "x": 100,
+    "y": 859,
+    "w": 113,
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 186,
-    "y": 222,
-    "w": 118,
-    "h": 121
+    "x": 191,
+    "y": 223,
+    "w": 113,
+    "h": 119
    },
    "sourceSize": {
     "w": 514,
@@ -722,17 +722,17 @@
   },
   "sapper_surface_04": {
    "frame": {
-    "x": 502,
+    "x": 493,
     "y": 216,
-    "w": 135,
+    "w": 131,
     "h": 170
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 206,
     "y": 237,
-    "w": 135,
+    "w": 131,
     "h": 170
    },
    "sourceSize": {
@@ -746,18 +746,18 @@
   },
   "sapper_surface_04_team": {
    "frame": {
-    "x": 661,
+    "x": 655,
     "y": 580,
-    "w": 81,
-    "h": 128
+    "w": 80,
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 223,
-    "y": 277,
-    "w": 81,
-    "h": 128
+    "y": 279,
+    "w": 80,
+    "h": 126
    },
    "sourceSize": {
     "w": 514,
@@ -772,15 +772,15 @@
    "frame": {
     "x": 2,
     "y": 216,
-    "w": 132,
+    "w": 129,
     "h": 189
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 200,
+    "x": 203,
     "y": 217,
-    "w": 132,
+    "w": 129,
     "h": 189
    },
    "sourceSize": {
@@ -794,18 +794,18 @@
   },
   "sapper_surface_05_team": {
    "frame": {
-    "x": 308,
-    "y": 738,
-    "w": 89,
-    "h": 124
+    "x": 2,
+    "y": 730,
+    "w": 85,
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
+    "x": 220,
     "y": 258,
-    "w": 89,
-    "h": 124
+    "w": 85,
+    "h": 125
    },
    "sourceSize": {
     "w": 514,
@@ -886,14 +886,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 768,
-   "h": 992
+   "h": 984
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.sapper",
    "name": "Sapper",
    "heightLu": 70,
-   "widthLu": 48.8,
+   "widthLu": 47.6,
    "pxPerLu": 2.46,
    "feetPx": [
     262,

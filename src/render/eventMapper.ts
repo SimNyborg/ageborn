@@ -236,6 +236,24 @@ interface RuleTarget {
 
 /** A field's damage numbers merge across its 0.5 s pulses into one running total per unit. */
 const FIELD_NUMBER_MERGE_MS = 700;
+/** Drop 2: a troop's burn ticks (one a second) roll up into one running number while it burns. */
+const BURN_NUMBER_MERGE_MS = 1100;
+/** Drop 2: a Focus attack's heat stops climbing here (the sixth consecutive hit is the x2.5 cap, A18.17.17). */
+export const FOCUS_MAX_STEP = 6;
+/** Drop 2: a backstep's hop when its card's data is not at hand (A18.17.17's `hopMs`). */
+const BACKSTEP_DEFAULT_MS = 300;
+
+/** Drop 2: the drill's whine climbs a whole tone per Focus step past the first (10000 = as recorded). */
+export function focusPitchBp(step: number): number {
+  const s = Math.max(1, Math.min(FOCUS_MAX_STEP, step));
+  return Math.round(10000 * Math.pow(2, (2 * (s - 1)) / 12));
+}
+
+/** Drop 2: about how tall a card is drawn (lu), by its body class (the Rampage's roar sits at the head). */
+function bodyHeightOf(def: UnitDef | undefined): number {
+  const size = bodySizeOf(def);
+  return size === 'l' ? 150 : size === 'm' ? 96 : 62;
+}
 
 /** +1 when `side` faces right (side 0), -1 otherwise: the art mirrors directional effects by `dir`. */
 const dirOf = (side: Side): number => (side === 0 ? 1 : -1);
@@ -572,6 +590,8 @@ export class EventMapper {
       case 'projectileFired': {
         // an aimed shot leaves: its sight line ends (A18.17.3)
         if (ev.from > 0) this.sig.endAim(ev.from);
+        // drop 2, Spotting (A18.17.17): a shot past the gun's own range at a marked enemy shows the flare's call
+        if (ev.spotted) this.sigSpotted(ev, unit, out);
         const turret = decodeTurretSource(ev.from);
         const src = ev.from > 0 ? unit(ev.from) : undefined;
         const side = turret ? turret.side : (src?.side ?? null);
@@ -610,6 +630,11 @@ export class EventMapper {
         return;
       }
       case 'hit': {
+        // drop 2, Burn (A18.17.17): a burn tick is the flames flaring, with a small running number (no blow, no flinch)
+        if (ev.burn) {
+          this.sigBurnTick(ev, unit, out);
+          return;
+        }
         const victim = unit(ev.targetId);
         const x = ev.x / MILLI_LU;
         const src = ev.sourceId > 0 ? unit(ev.sourceId) : undefined;
@@ -761,6 +786,11 @@ export class EventMapper {
         }
         // a stun spoils an aim (A18.17.3: the shot is lost)
         if (ev.kind === 'stun') this.sigSpoil(ev.id, unit, out);
+        // drop 2, Burn (A18.17.17): the troop catches fire (its flames and pip are the overlay's, for as long as it burns)
+        if (ev.kind === 'burn') {
+          this.sigIgnite(ev, unit, out);
+          return;
+        }
         // Status effects follow their unit and last as long as the status (loops read `durationMs`).
         const at: Anchor = { k: 'unit', id: ev.id, part: 'head' };
         if (ev.kind === 'stun') {
@@ -1263,12 +1293,22 @@ export class EventMapper {
       case 'testudo':
         this.sigShell(ev, unit, out);
         return;
-      // Signatures drop 2 (A18.17.17): no tell yet; VIEW-2 maps them (docs/signatures/PLAN-2.md 6.4)
+      // Signatures drop 2 (A18.17.17, docs/signatures/PLAN-2.md 6.4): only drop-2 content emits these
       case 'backstep':
-      case 'tunnel':
-      case 'trampled':
-      case 'rampage':
+        this.sigBackstep(ev, unit, out);
         return;
+      case 'tunnel':
+        this.sigTunnel(ev, unit, out);
+        return;
+      case 'trampled':
+        this.sigTrampled(ev, unit, out);
+        return;
+      case 'rampage': {
+        this.sig.rampaged(ev.id, ev.stacks, ev.tick);
+        const u = unit(ev.id);
+        if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
+        return;
+      }
       default: {
         const never: never = ev;
         void never;
@@ -1311,6 +1351,21 @@ export class EventMapper {
     if (ev.charge || ev.shove) {
       this.sig.swing(ev.id, { targetId: ev.targetId, impactTick: ev.tick + ev.windupTicks, charge: ev.charge === true, shove: ev.shove === true, knockback: atk?.shove?.knockback ?? 20 });
     }
+    // drop 2, Focus (A18.17.17): from the second consecutive hit on one target the bite glows hotter step by step, and
+    // the drill's whine climbs (a first hit, step 1, is a plain swing)
+    if (ev.focus !== undefined && ev.focus >= 2 && ev.targetId > 0 && unit(ev.targetId)) {
+      const step = Math.min(FOCUS_MAX_STEP, ev.focus);
+      const r = feelRule(this.feel, 'sig.focus');
+      this.rule('sig.focus', {
+        at: { k: 'unit', id: ev.targetId, part: 'hit' },
+        contact: { from: ev.id },
+        follow: true,
+        opts: { step, dir: dirOf(u.side), durationMs: Math.max(150, ev.windupTicks * 50) },
+        x: u.x,
+        gapKey: String(ev.id),
+        ...(r.sound ? { pitchBp: { [r.sound]: focusPitchBp(step) } } : {}),
+      }, out);
+    }
     if (ev.attackIndex !== 0) return;
     if (!atk?.aim || ev.windupTicks <= 0) {
       this.sig.endAim(ev.id);
@@ -1347,6 +1402,80 @@ export class EventMapper {
         this.rule('sig.shatter', { at: h.at, opts: { dir: h.dirX, mat, pop: pop ? 1 : 0, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, gapKey: String(ev.targetId), ...(h.contact ? { contact: h.contact } : {}) }, out);
       }
     }
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Signatures drop 2 (DESIGN A18.17.17; track VIEW-2, docs/signatures/PLAN-2.md 6.4). Each tell below acts only on a
+  // drop-2 event or a drop-2 event field (`hit.burn`, `statusApplied` burn, `attackStarted.focus`,
+  // `projectileFired.spotted`): live and drop-1 content map exactly as before.
+  // ------------------------------------------------------------------------------------------
+
+  /** A troop catches fire (or its burn is renewed): the overlay's flames last until the latest expiry. */
+  private sigIgnite(ev: Extract<SimEvent, { e: 'statusApplied' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const u = unit(ev.id);
+    if (!u) return;
+    const was = this.sig.burning.has(ev.id);
+    this.sig.burn(ev.id, this.tick + Math.ceil(ev.ms / 50));
+    // the catch: a flare and the crackle, only when it was not burning yet (a renewal keeps the flames going)
+    if (!was) this.rule('sig.burn.ignite', { at: { k: 'unit', id: ev.id, part: 'feet' }, follow: true, opts: { size: SIZE_CODE[bodySizeOf(this.content.units[u.card])] }, x: u.x, gapKey: String(ev.id) }, out);
+  }
+
+  /** A burn tick lands: the flames flare at the feet; the ticks roll up into one small running number per troop. */
+  private sigBurnTick(ev: Extract<SimEvent, { e: 'hit' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const victim = unit(ev.targetId);
+    if (!victim) return;
+    const at: Anchor = { k: 'unit', id: ev.targetId, part: 'hit' };
+    this.rule('sig.burn.tick', { at: { k: 'unit', id: ev.targetId, part: 'feet' }, follow: true, opts: { size: SIZE_CODE[bodySizeOf(this.content.units[victim.card])] }, x: victim.x, gapKey: String(ev.targetId) }, out);
+    out.push({ a: 'number', kind: 'damage', value: ev.damage / 100, at, important: false, key: `burn:${ev.targetId}`, mergeMs: BURN_NUMBER_MERGE_MS, small: true });
+    out.push({ a: 'intensity', amount: this.feel.tuning.intensity.hit / 2 });
+  }
+
+  /** Spotting: the flare's call on the target (brackets snap on it) and the dotted arc of the shot (the overlay's). */
+  private sigSpotted(ev: Extract<SimEvent, { e: 'projectileFired' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const src = ev.from > 0 ? unit(ev.from) : undefined;
+    if (!src) return;
+    this.sig.spotted({ from: ev.from, targetId: ev.targetId, side: src.side, toX: ev.toX / MILLI_LU, tick: ev.tick, travelTicks: ev.travelTicks });
+    if (ev.targetId > 0 && unit(ev.targetId)) this.rule('sig.spot.fire', { at: { k: 'unit', id: ev.targetId, part: 'head' }, follow: true, x: src.x, gapKey: String(ev.targetId) }, out);
+  }
+
+  /**
+   * Backstep: the troop hops back over the sim's hop (the leap's arc, its landing dust and thump), kicking dust toward
+   * the melee foe it escapes; a `hop_back` clip plays over it when the art has one (the overlay's).
+   */
+  private sigBackstep(ev: Extract<SimEvent, { e: 'backstep' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const u = unit(ev.id);
+    if (!u) return;
+    const def = this.content.units[u.card];
+    const hop = abilityOf(def, 'backstep');
+    const dx = (ev.toX - ev.fromX) / MILLI_LU;
+    const ms = ticksToMs(msToTicks(hop?.hopMs ?? BACKSTEP_DEFAULT_MS));
+    this.sig.backstep(ev.id);
+    if (Math.abs(dx) >= 0.5) out.push({ a: 'unitLeap', id: ev.id, dx, ms, kind: 'leap' });
+    this.rule('sig.backstep', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: dirOf(u.side), size: SIZE_CODE[bodySizeOf(def)] }, x: u.x, gapKey: String(ev.id) }, out);
+  }
+
+  /** Tunnel: the dirt thrown up as it digs in, the rumble under, the cracks' warning at the gate, the breakout. */
+  private sigTunnel(ev: Extract<SimEvent, { e: 'tunnel' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    this.sig.tunnel(ev.id, ev.phase, ev.tick);
+    const u = unit(ev.id);
+    if (!u) return;
+    const at: Anchor = { k: 'unit', id: ev.id, part: 'feet' };
+    const dir = dirOf(u.side);
+    if (ev.phase === 'digging') this.rule('sig.tunnel.dig', { at, opts: { dir, out: 0 }, x: u.x, gapKey: String(ev.id) }, out);
+    else if (ev.phase === 'under') this.rule('sig.tunnel.under', { at, x: u.x, gapKey: String(ev.id) }, out);
+    // the warning at the gate is louder for the side it threatens (A18.17.17: shown so the player can still answer it)
+    else if (ev.phase === 'surfacing') this.rule(u.side !== this.mySide ? 'sig.tunnel.surface.threat' : 'sig.tunnel.surface', { at, x: u.x, noFade: true, gapKey: String(ev.id) }, out);
+    else this.rule('sig.tunnel.up', { at, opts: { dir, out: 1 }, x: u.x, gapKey: String(ev.id) }, out);
+  }
+
+  /** Overrun: the troop run over tumbles aside (the overlay's) in a puff of dust with a hoof-print. */
+  private sigTrampled(ev: Extract<SimEvent, { e: 'trampled' }>, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
+    const v = unit(ev.id);
+    if (!v) return;
+    this.sig.trampled(ev.id, ev.by, ev.tick);
+    const by = unit(ev.by);
+    const run = by ? dirOf(by.side) : dirOf(v.side) === 1 ? -1 : 1;
+    this.rule('sig.trample', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { dir: run, size: SIZE_CODE[bodySizeOf(this.content.units[v.card])] }, x: v.x, gapKey: String(ev.by) }, out);
   }
 
   /** A stun or a knockback spoils an aim (A18.17.3): the sight line goes with a puff. */

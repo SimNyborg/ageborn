@@ -34,4 +34,14 @@ describe('the gate run lists', () => {
     expect(gateList(['anchor', '1'])).toHaveLength(1);
     expect(() => gateList(['nothing'])).toThrow(/unknown list/);
   });
+
+  it('measures a drop against the drop before it: own ages, the changed ages, extra G5 formats', () => {
+    // drop 1 against the live game: its ages are all its own, and every one has changed cards
+    expect(gateList(['changedages', '1'])).toEqual(['stone', 'bronze', 'medieval']);
+    expect(gateList(['g5formats', '1'])).toEqual([]);
+    expect(gateList(['g5formats', '2'])).toEqual(['short.medieval']);
+    // the live content against itself changes nothing
+    expect(gateList(['changedages', '0'])).toEqual([]);
+    expect(gateList(['ages', '0'])).toEqual([]);
+  });
 });

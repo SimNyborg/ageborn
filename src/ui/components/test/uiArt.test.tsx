@@ -40,9 +40,25 @@ describe('cel-shading colour rules (audit §3.1)', () => {
       expect(lum(light(fill))).toBeGreaterThanOrEqual(lum(fill));
       const o = ink(fill);
       expect(o).not.toBe('#000000');
-      // value capped at 0.38: no channel above 97
+      // the troops' outline v4: value capped at 0.42, no channel above 107
       const n = parseInt(o.slice(1), 16);
-      expect(Math.max((n >> 16) & 255, (n >> 8) & 255, n & 255)).toBeLessThanOrEqual(97);
+      expect(Math.max((n >> 16) & 255, (n >> 8) & 255, n & 255)).toBeLessThanOrEqual(107);
+    }
+  });
+
+  it("lifts a matte highlight in the fill's own hue, as the troops' top rim does (queue item 55, T-R4)", () => {
+    const hue = (hex: string): number => {
+      const n = parseInt(hex.slice(1), 16);
+      const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      if (d === 0) return 0;
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    for (const fill of ['#5e8f3a', '#8a634c', '#2f6a8a', '#6b4a2c']) {
+      expect(lum(light(fill))).toBeGreaterThan(lum(fill));
+      expect(Math.abs(hue(light(fill)) - hue(fill))).toBeLessThan(4);
     }
   });
 

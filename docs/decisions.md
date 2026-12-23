@@ -3546,6 +3546,94 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
   traps' scores are held by MOT (the shipped stage set) and their size on the lane, which is the next lever if it is
   pulled.
 
+## The backdrops composed by hand (Track WORLD-D, job 5: item 55's B3, T-R3 and T-R5; WP4 visuals art; 2026-12-22)
+
+- **What.** All 24 scenes are recomposed by hand, one age at a time, each from a board of the scenes as they are at game
+  scale plus the plan (`S/world-d/boards/j5/`). Every scene gets:
+  - a near foreground piece at the bank's front;
+  - a landmark off centre;
+  - depth layers that overlap;
+  - breaks in the horizon strip;
+  - no prop of one build twice in a view.
+  Rows of one build (houses, trees, towers, tents, mills, huts, ships) became groups of different builds, sizes and
+  spacing.
+- **Near pieces inside the phone's view.** A near piece stands where the phone's view at the capture's camera (mid x
+  62-985) shows it, at about x 900-960 on the right or 20-130 on the left. The Ringed Giant's dish and the Nebula's
+  hull plate moved there from x 1100 after the first captures showed them off screen.
+- **Haze.** The global look is lower:
+  - back 0.24/0.24/0.32 (was 0.30/0.30/0.40);
+  - far 0.15/0.08/0.17 (was 0.22/0.14/0.26);
+  - mid 0.09/0.02/0.07 (was 0.14/0.04/0.12).
+  Most scenes' far strips go lower still, to about 0.11-0.13/0.04-0.05/0.10-0.12. The Monsoon River keeps 0.16/0.08/0.16:
+  its dense canopy is the monsoon's air, and less haze cost too many bytes.
+- **No decorative rays.** Both seven-ray loops in `src/visuals/backdrops/sky.ts` are gone. Light comes from the scenes'
+  own sources.
+- **The seam's haze only between two looks.** The pale column at the seam draws only when the halves differ in age,
+  scene or skin (`seamHazeShown`); in a same-look battle there is no seam to mark.
+- **The flocks follow the view's top.** On a phone the flocks flew just above the view; their band now scales with the
+  view's height above the ground (`skyBandScale`).
+- **Kit helpers, no shared change.** `kit.scaled`/`kit.scale_pt` build a kit piece at another size (Castle Hills' castle,
+  Misty Moor's abbey, the Harbour Town crane, the Bronze ram). Gunpowder's `_moved` and Modern's `_placed` place a whole
+  build moved or turned. No other scene re-renders differently because of them.
+- **Budgets.** Every scene stays within its bytes (`sizes.py` OK). Where a strip grew, the encoder's quality step took
+  the cost, and grass tufts, boulders or ferns were thinned to give the bytes to the near piece. The runtime cost does
+  not grow: the strips keep their sizes, and the sprite and emitter counts stay the same or fall (Treasure Cove loses one
+  crown sprite, Iron Valley one smoke emitter net).
+
+## The world's finish wave (Track WORLD-F; WP4 visuals art; 2026-12-23)
+
+- **Debris is the base's own.** A hit's or a crumble's chunks are pieces of the age's (or skin's) collapse kit once it
+  has loaded; the kit is asked for on the first hit or 4 s into the battle, never in the opening load. Palette rocks
+  stay as the fallback.
+- **A sheet may be packed for bytes.** A world module may set `LOOK_PACKER` (`world/pack_bytes.py`): the same frames,
+  placed for the smallest PNG8 within 1.5% of the shared packer's area. Only the Foundry uses it today (-22% at 1x).
+- **A kit may take its own finish** (`base_collapse.KIT_FINISH`) where the shared one breaks a check; dark woods in the
+  kits take no wood kind.
+- **Decorations loop only where their fiction moves.** A decoration that gains a `loop` may grow to the largest
+  decoration sheet shipped with one (192 x 104 at 1x); its team is held by the composed item. The tests list the
+  looping props; statues, cups, trophies and potted plants stand still. A loop may cut itself behind the body
+  (`occlude`).
+
+## Queue item 55, job 7: the last stock level names, age-tied Commanders and one art family (Track POLISH; 2026-12-22)
+
+The orchestrator's job 7: the rest of T-C1, T-C8 and batch B4's UI side (T-R4, T-R5). Report:
+`docs/art-round/reports/polish.md`, section 11.
+- **The Cosmic War Path levels follow the house method.** Each name ties to its General, its unlock or its modifier
+  (Moon Customs for Rook's "I see what you brought", Tin Can Alley where the Can Opener unlocks, Early Bird for the
+  early Sudden Siege). Every name is web-checked; a name that is another game's title is dropped.
+- **An AI Commander belongs to one of the war's ages**: a given name of the time and a job of that age's world, whole
+  names and never syllables. The name still takes four draws, so a seed's opponent is otherwise unchanged; stored names
+  are plain strings and load as they were. The online preview's player tags are a separate system and stay.
+- **Code-drawn art follows the rendered troops' rule**: the outline v4 (fill × 0.46, value at most 0.42) and a top
+  rim in the fill's own hue. `tone.ts` carries it for the menus' art, `iconLook.ts` for canvas card art,
+  `troopRamp` for the emotes' props; the avatar faces keep the sheet's rule until FACES renders them.
+- **A power's card shows its in-battle effect** on the age plate a troop's portrait stands on, built from the battle's
+  own effect sprites; the medallion disc is only the fallback.
+- **Light only where it signals.** The capsule stage has no rays behind any phase, no lightning, no star flares,
+  twinkles or sparkle trails and no Aeon starfield; the climb and the capsule's burst are carried by the tier colour
+  and its material; the Epic and Legendary rarity burst (owner item 11) is the one big flash and keeps every part of
+  it. The Home island and its sky lose the decorative glows, the sparks and the sun's rays.
+- **DESIGN waits.** A7.4's example name and A10's rows 3 to 5a (the back rays, the Gold shafts, the Platinum glints,
+  the Aeon starfield and star dust, the Epic lightning, the glints in the burst) still describe the old show; the
+  lead updates them with the owner's view of this job.
+
+## Queue item 55, FACES: no face feature follows complexion; the Alchemist's knot back on the crown (Track FACES; WP4 visuals art; 2026-12-22)
+
+- **The rule (REVIEW job 8 item 2, the orchestrator's decision).** Lids not following complexion (REVIEW S2-1) was not
+  enough: the head types carry their noses, eyes, brows and mouths, and the types had clustered by tone (one light
+  bruiser per age; Stone's children light and its hook-nosed lean hunters dark; Gunpowder's stern brows, stubble and
+  hooked noses dark). Every value of type, nose, eyes, brow, mouth, facial hair and lid band held by three or more
+  faces of an age now needs a light and a dark face, with a dark share within 25 points of the age's (and clear of
+  REVIEW's "skewed" flag). It is a permanent check under each plan table (`docs/art-round/reports/faces.md` section
+  3), next to the lid check.
+- **The fix is data.** The fewest complexion changes that pass were made in the cards' head types (Stone's in its own
+  skin colours): 18 cards in five ages, Bronze unchanged. Gunpowder's repeated half-lidded slits went from 14 of 20
+  faces to 10 in the same pass. The cards were re-rendered and checked like the roll-out, Stone and Gunpowder first
+  (they gate the release), each age committed once checked.
+- **The Alchemist's knot (REVIEW job 8 item 4).** Low on the back of her head it did not read, so it sits on the back
+  of her crown again. The orchestrator allowed 1.027 x her shipped sheet's pixels for it (it had measured that with
+  her ring of hair); without the ring it measures 1.016 x, inside the 2% rule, so no exception was used.
+
 ## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
 
 From REVIEW job 9, REVIEW job 9b and GATES' smoke table on e00c89b (`docs/signatures/PLAN.md` section 10 has the

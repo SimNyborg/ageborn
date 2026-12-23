@@ -68,7 +68,7 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
 # the head (Track FACES, item 55 T-R2): the Gunpowder youth (a small chin, a button nose, big bright eyes) with his
 # own freckles and gap-tooth grin: a lean build
-HEAD_TYPE = H.card("gunpowder", "youth", hair=None, marks=(), mouth="grin", tone="warm")
+HEAD_TYPE = H.card("gunpowder", "youth", hair=None, marks=(), mouth="grin", tone="brown")
 BUILD = "lean"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", HAIR_LT: "fur", TROUSER: "cloth",

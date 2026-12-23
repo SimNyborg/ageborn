@@ -66,9 +66,9 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
 # the head (Track FACES, item 55 T-R2): the Gunpowder round type (jowls, a red bulb nose) with his own walrus
-# moustache, grumpy: a stocky build
-HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, moustache=None, mouth="frown", smile_lid=0.0, lid=0.3,
-                   lid_tilt=-0.4, brow="angry", brow_w=1.2, tone="rosy")
+# moustache, grumpy, glaring wide-eyed (REVIEW job 8: the age's half-lidded slits repeated): a stocky build
+HEAD_TYPE = H.card("gunpowder", "round", hair=None, beard=None, moustache=None, mouth="frown", smile_lid=0.0, lid=0.0,
+                   brow="angry", brow_w=1.2, tone="deep")
 BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", NOSE: "skin", HAIR: "fur", HAIR_LT: "fur", B.CREAM: "cloth",

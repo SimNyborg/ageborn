@@ -18,6 +18,7 @@ import { fortDecaySystem, fortSpawnSystem, trapSystem } from './systems/forts';
 import { impactSystem } from './systems/impacts';
 import { lastStandSystem } from './systems/laststand';
 import { movementSystem } from './systems/movement';
+import { overrunSystem } from './systems/overrun';
 import { powerSystem } from './systems/powers';
 import { projectileSystem } from './systems/projectiles';
 import { statusSystem } from './systems/status';
@@ -58,7 +59,8 @@ export function stepTick(ctx: Ctx, cmds: readonly TimedCommand[]): SimEvent[] {
   projectileSystem(ctx); //                  10. projectiles advance; arrivals add impacts
   powerSystem(ctx); //                       11. power casts: telegraphs, due impacts
   lastStandSystem(ctx); //                   12. Last Stand arming, charge, blast
-  impactSystem(ctx); //                      13. impact resolution, then knockback and pulls; then fort
+  overrunSystem(ctx); //                     13. Overrun's tramples (A18.17.17), impact resolution, then
+  impactSystem(ctx); //                          knockback and pulls; then fort
   fortDecaySystem(ctx); //                       decay (A16.14.2)
   deathSystem(ctx); //                       14. deaths, bounties, on-death effects, compaction
   testudoSystem(ctx); //                     15. the testudo's phases (A18.17.6), then movement

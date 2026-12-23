@@ -1733,15 +1733,15 @@
     "x": 3612,
     "y": 313,
     "w": 286,
-    "h": 145
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 354,
-    "y": 354,
+    "y": 355,
     "w": 286,
-    "h": 145
+    "h": 144
    },
    "sourceSize": {
     "w": 786,

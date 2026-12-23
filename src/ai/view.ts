@@ -50,6 +50,11 @@ export interface SeenUnit {
   charging: boolean;
   formation: FormationKind | null;
   testudo: Exclude<TestudoPhase, 'open'> | null;
+  /**
+   * Drop 2's Tunnel (A18.17.17), public like the trail on the lane: the troop digs in, travels underground or
+   * surfaces. Reported by the sim only for tunnelers; absent (false) on every other unit.
+   */
+  burrowed?: boolean;
 }
 
 /**
@@ -208,6 +213,7 @@ function seen(book: CardBook, u: Observation['units'][number]): SeenUnit {
     charging: u.charging === true,
     formation: u.formation ?? null,
     testudo: u.testudo ?? null,
+    ...(u.burrowed === true ? { burrowed: true } : {}),
   };
 }
 

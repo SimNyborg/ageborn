@@ -2,8 +2,8 @@
  "frames": {
   "ion_ranger_attack_b_00": {
    "frame": {
-    "x": 98,
-    "y": 267,
+    "x": 592,
+    "y": 104,
     "w": 111,
     "h": 97
    },
@@ -26,8 +26,8 @@
   },
   "ion_ranger_attack_b_00_team": {
    "frame": {
-    "x": 317,
-    "y": 467,
+    "x": 1099,
+    "y": 192,
     "w": 46,
     "h": 90
    },
@@ -50,8 +50,8 @@
   },
   "ion_ranger_attack_b_01": {
    "frame": {
-    "x": 418,
-    "y": 369,
+    "x": 909,
+    "y": 100,
     "w": 111,
     "h": 91
    },
@@ -74,8 +74,8 @@
   },
   "ion_ranger_attack_b_01_team": {
    "frame": {
-    "x": 333,
-    "y": 652,
+    "x": 1462,
+    "y": 359,
     "w": 46,
     "h": 83
    },
@@ -98,8 +98,8 @@
   },
   "ion_ranger_attack_b_02": {
    "frame": {
-    "x": 194,
-    "y": 562,
+    "x": 1396,
+    "y": 182,
     "w": 117,
     "h": 85
    },
@@ -122,8 +122,8 @@
   },
   "ion_ranger_attack_b_02_team": {
    "frame": {
-    "x": 274,
-    "y": 741,
+    "x": 1360,
+    "y": 364,
     "w": 48,
     "h": 78
    },
@@ -146,8 +146,8 @@
   },
   "ion_ranger_attack_b_03": {
    "frame": {
-    "x": 213,
-    "y": 267,
+    "x": 607,
+    "y": 2,
     "w": 107,
     "h": 96
    },
@@ -170,8 +170,8 @@
   },
   "ion_ranger_attack_b_03_team": {
    "frame": {
-    "x": 680,
-    "y": 467,
+    "x": 1292,
+    "y": 93,
     "w": 44,
     "h": 87
    },
@@ -194,8 +194,8 @@
   },
   "ion_ranger_attack_b_04": {
    "frame": {
-    "x": 324,
-    "y": 267,
+    "x": 577,
+    "y": 313,
     "w": 119,
     "h": 95
    },
@@ -218,8 +218,8 @@
   },
   "ion_ranger_attack_b_04_team": {
    "frame": {
-    "x": 219,
-    "y": 467,
+    "x": 1020,
+    "y": 290,
     "w": 42,
     "h": 91
    },
@@ -242,8 +242,8 @@
   },
   "ion_ranger_attack_b_05": {
    "frame": {
-    "x": 546,
-    "y": 562,
+    "x": 1515,
+    "y": 91,
     "w": 95,
     "h": 85
    },
@@ -266,8 +266,8 @@
   },
   "ion_ranger_attack_b_05_team": {
    "frame": {
-    "x": 139,
-    "y": 824,
+    "x": 1881,
+    "y": 2,
     "w": 62,
     "h": 73
    },
@@ -290,8 +290,8 @@
   },
   "ion_ranger_attack_b_06": {
    "frame": {
-    "x": 447,
-    "y": 267,
+    "x": 707,
+    "y": 102,
     "w": 102,
     "h": 95
    },
@@ -314,8 +314,8 @@
   },
   "ion_ranger_attack_b_06_team": {
    "frame": {
-    "x": 631,
-    "y": 467,
+    "x": 1252,
+    "y": 186,
     "w": 45,
     "h": 87
    },
@@ -338,8 +338,8 @@
   },
   "ion_ranger_attack_c_01": {
    "frame": {
-    "x": 533,
-    "y": 369,
+    "x": 922,
+    "y": 2,
     "w": 111,
     "h": 91
    },
@@ -362,8 +362,8 @@
   },
   "ion_ranger_attack_c_01_team": {
    "frame": {
-    "x": 704,
-    "y": 562,
+    "x": 1606,
+    "y": 2,
     "w": 46,
     "h": 85
    },
@@ -386,8 +386,8 @@
   },
   "ion_ranger_attack_c_02": {
    "frame": {
-    "x": 315,
-    "y": 562,
+    "x": 1398,
+    "y": 92,
     "w": 113,
     "h": 85
    },
@@ -410,8 +410,8 @@
   },
   "ion_ranger_attack_c_02_team": {
    "frame": {
-    "x": 326,
-    "y": 741,
+    "x": 1723,
+    "y": 339,
     "w": 47,
     "h": 78
    },
@@ -434,8 +434,8 @@
   },
   "ion_ranger_attack_c_03": {
    "frame": {
-    "x": 52,
-    "y": 652,
+    "x": 1462,
+    "y": 271,
     "w": 121,
     "h": 84
    },
@@ -458,8 +458,8 @@
   },
   "ion_ranger_attack_c_03_team": {
    "frame": {
-    "x": 377,
-    "y": 741,
+    "x": 1753,
+    "y": 257,
     "w": 48,
     "h": 77
    },
@@ -482,8 +482,8 @@
   },
   "ion_ranger_attack_c_04": {
    "frame": {
-    "x": 2,
-    "y": 562,
+    "x": 1293,
+    "y": 2,
     "w": 136,
     "h": 86
    },
@@ -506,8 +506,8 @@
   },
   "ion_ranger_attack_c_04_team": {
    "frame": {
-    "x": 221,
-    "y": 741,
+    "x": 1700,
+    "y": 257,
     "w": 49,
     "h": 78
    },
@@ -530,8 +530,8 @@
   },
   "ion_ranger_attack_c_05": {
    "frame": {
-    "x": 2,
-    "y": 741,
+    "x": 1678,
+    "y": 174,
     "w": 104,
     "h": 79
    },
@@ -554,8 +554,8 @@
   },
   "ion_ranger_attack_c_05_team": {
    "frame": {
-    "x": 550,
-    "y": 741,
+    "x": 1797,
+    "y": 85,
     "w": 51,
     "h": 75
    },
@@ -578,8 +578,8 @@
   },
   "ion_ranger_attack_c_06": {
    "frame": {
-    "x": 432,
-    "y": 562,
+    "x": 1433,
+    "y": 2,
     "w": 110,
     "h": 85
    },
@@ -602,8 +602,8 @@
   },
   "ion_ranger_attack_c_06_team": {
    "frame": {
-    "x": 172,
-    "y": 741,
+    "x": 1412,
+    "y": 360,
     "w": 45,
     "h": 79
    },
@@ -626,8 +626,8 @@
   },
   "ion_ranger_attack_c_07": {
    "frame": {
-    "x": 304,
-    "y": 369,
+    "x": 874,
+    "y": 198,
     "w": 110,
     "h": 93
    },
@@ -650,8 +650,8 @@
   },
   "ion_ranger_attack_c_07_team": {
    "frame": {
-    "x": 2,
-    "y": 652,
+    "x": 1412,
+    "y": 271,
     "w": 46,
     "h": 85
    },
@@ -674,8 +674,8 @@
   },
   "ion_ranger_attack_up45_01": {
    "frame": {
-    "x": 582,
-    "y": 155,
+    "x": 498,
+    "y": 2,
     "w": 105,
     "h": 98
    },
@@ -698,8 +698,8 @@
   },
   "ion_ranger_attack_up45_01_team": {
    "frame": {
-    "x": 478,
-    "y": 467,
+    "x": 1118,
+    "y": 286,
     "w": 46,
     "h": 89
    },
@@ -722,8 +722,8 @@
   },
   "ion_ranger_attack_up45_02": {
    "frame": {
-    "x": 81,
-    "y": 155,
+    "x": 300,
+    "y": 118,
     "w": 92,
     "h": 107
    },
@@ -746,8 +746,8 @@
   },
   "ion_ranger_attack_up45_02_team": {
    "frame": {
-    "x": 177,
-    "y": 652,
+    "x": 1517,
+    "y": 180,
     "w": 51,
     "h": 84
    },
@@ -770,8 +770,8 @@
   },
   "ion_ranger_attack_up45_03": {
    "frame": {
-    "x": 177,
-    "y": 155,
+    "x": 319,
+    "y": 2,
     "w": 100,
     "h": 106
    },
@@ -794,8 +794,8 @@
   },
   "ion_ranger_attack_up45_03_team": {
    "frame": {
-    "x": 536,
-    "y": 652,
+    "x": 223,
+    "y": 360,
     "w": 51,
     "h": 82
    },
@@ -818,7 +818,7 @@
   },
   "ion_ranger_attack_up45_04": {
    "frame": {
-    "x": 290,
+    "x": 75,
     "y": 2,
     "w": 94,
     "h": 126
@@ -842,8 +842,8 @@
   },
   "ion_ranger_attack_up45_04_team": {
    "frame": {
-    "x": 265,
-    "y": 467,
+    "x": 1066,
+    "y": 290,
     "w": 48,
     "h": 90
    },
@@ -866,8 +866,8 @@
   },
   "ion_ranger_attack_up45_05": {
    "frame": {
-    "x": 145,
-    "y": 2,
+    "x": 2,
+    "y": 298,
     "w": 68,
     "h": 133
    },
@@ -890,8 +890,8 @@
   },
   "ion_ranger_attack_up45_05_team": {
    "frame": {
-    "x": 645,
-    "y": 652,
+    "x": 1665,
+    "y": 90,
     "w": 62,
     "h": 80
    },
@@ -914,8 +914,8 @@
   },
   "ion_ranger_attack_up45_06": {
    "frame": {
-    "x": 367,
-    "y": 467,
+    "x": 1130,
+    "y": 97,
     "w": 107,
     "h": 89
    },
@@ -938,8 +938,8 @@
   },
   "ion_ranger_attack_up45_06_team": {
    "frame": {
-    "x": 2,
-    "y": 824,
+    "x": 1805,
+    "y": 249,
     "w": 62,
     "h": 74
    },
@@ -962,8 +962,8 @@
   },
   "ion_ranger_attack_up45_07": {
    "frame": {
-    "x": 644,
-    "y": 267,
+    "x": 809,
+    "y": 2,
     "w": 109,
     "h": 94
    },
@@ -986,8 +986,8 @@
   },
   "ion_ranger_attack_up45_07_team": {
    "frame": {
-    "x": 580,
-    "y": 467,
+    "x": 1201,
+    "y": 190,
     "w": 47,
     "h": 87
    },
@@ -1010,8 +1010,8 @@
   },
   "ion_ranger_attack_up70_01": {
    "frame": {
-    "x": 383,
-    "y": 155,
+    "x": 396,
+    "y": 112,
     "w": 93,
     "h": 106
    },
@@ -1034,8 +1034,8 @@
   },
   "ion_ranger_attack_up70_01_team": {
    "frame": {
-    "x": 528,
-    "y": 467,
+    "x": 1149,
+    "y": 190,
     "w": 48,
     "h": 88
    },
@@ -1058,8 +1058,8 @@
   },
   "ion_ranger_attack_up70_02": {
    "frame": {
-    "x": 466,
-    "y": 2,
+    "x": 145,
+    "y": 132,
     "w": 68,
     "h": 124
    },
@@ -1082,8 +1082,8 @@
   },
   "ion_ranger_attack_up70_02_team": {
    "frame": {
-    "x": 110,
-    "y": 741,
+    "x": 1766,
+    "y": 2,
     "w": 58,
     "h": 79
    },
@@ -1106,8 +1106,8 @@
   },
   "ion_ranger_attack_up70_03": {
    "frame": {
-    "x": 388,
-    "y": 2,
+    "x": 74,
+    "y": 286,
     "w": 74,
     "h": 125
    },
@@ -1130,8 +1130,8 @@
   },
   "ion_ranger_attack_up70_03_team": {
    "frame": {
-    "x": 429,
-    "y": 741,
+    "x": 1786,
+    "y": 169,
     "w": 59,
     "h": 76
    },
@@ -1178,8 +1178,8 @@
   },
   "ion_ranger_attack_up70_04_team": {
    "frame": {
-    "x": 645,
-    "y": 562,
+    "x": 1547,
+    "y": 2,
     "w": 55,
     "h": 85
    },
@@ -1202,8 +1202,8 @@
   },
   "ion_ranger_attack_up70_05": {
    "frame": {
-    "x": 75,
-    "y": 2,
+    "x": 2,
+    "y": 155,
     "w": 66,
     "h": 139
    },
@@ -1226,8 +1226,8 @@
   },
   "ion_ranger_attack_up70_05_team": {
    "frame": {
-    "x": 68,
-    "y": 824,
+    "x": 1849,
+    "y": 164,
     "w": 67,
     "h": 73
    },
@@ -1250,8 +1250,8 @@
   },
   "ion_ranger_attack_up70_06": {
    "frame": {
-    "x": 480,
-    "y": 155,
+    "x": 475,
+    "y": 327,
     "w": 98,
     "h": 100
    },
@@ -1274,8 +1274,8 @@
   },
   "ion_ranger_attack_up70_06_team": {
    "frame": {
-    "x": 321,
-    "y": 824,
+    "x": 1825,
+    "y": 327,
     "w": 65,
     "h": 71
    },
@@ -1298,8 +1298,8 @@
   },
   "ion_ranger_attack_up70_07": {
    "frame": {
-    "x": 2,
-    "y": 369,
+    "x": 763,
+    "y": 201,
     "w": 107,
     "h": 94
    },
@@ -1322,8 +1322,8 @@
   },
   "ion_ranger_attack_up70_07_team": {
    "frame": {
-    "x": 142,
-    "y": 562,
+    "x": 1360,
+    "y": 274,
     "w": 48,
     "h": 86
    },
@@ -1344,10 +1344,682 @@
     "y": 0.81308
    }
   },
+  "ion_ranger_attack_b_up45_01": {
+   "frame": {
+    "x": 1136,
+    "y": 2,
+    "w": 102,
+    "h": 89
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 94,
+    "w": 102,
+    "h": 89
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_01_team": {
+   "frame": {
+    "x": 1626,
+    "y": 179,
+    "w": 48,
+    "h": 81
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 91,
+    "w": 48,
+    "h": 81
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_02": {
+   "frame": {
+    "x": 1263,
+    "y": 277,
+    "w": 93,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 72,
+    "y": 97,
+    "w": 93,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_02_team": {
+   "frame": {
+    "x": 1919,
+    "y": 79,
+    "w": 61,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 68,
+    "y": 101,
+    "w": 61,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_03": {
+   "frame": {
+    "x": 1301,
+    "y": 184,
+    "w": 91,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 79,
+    "y": 97,
+    "w": 91,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_03_team": {
+   "frame": {
+    "x": 1641,
+    "y": 264,
+    "w": 55,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 75,
+    "y": 94,
+    "w": 55,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_04": {
+   "frame": {
+    "x": 493,
+    "y": 108,
+    "w": 95,
+    "h": 99
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 79,
+    "y": 84,
+    "w": 95,
+    "h": 99
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_04_team": {
+   "frame": {
+    "x": 1340,
+    "y": 92,
+    "w": 54,
+    "h": 86
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 89,
+    "w": 54,
+    "h": 86
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_05": {
+   "frame": {
+    "x": 478,
+    "y": 222,
+    "w": 72,
+    "h": 100
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 57,
+    "y": 82,
+    "w": 72,
+    "h": 100
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_05_team": {
+   "frame": {
+    "x": 1944,
+    "y": 230,
+    "w": 70,
+    "h": 67
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 53,
+    "y": 105,
+    "w": 70,
+    "h": 67
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_06": {
+   "frame": {
+    "x": 1037,
+    "y": 2,
+    "w": 95,
+    "h": 91
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 78,
+    "y": 92,
+    "w": 95,
+    "h": 91
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_06_team": {
+   "frame": {
+    "x": 1572,
+    "y": 180,
+    "w": 50,
+    "h": 84
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 73,
+    "y": 88,
+    "w": 50,
+    "h": 84
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_07": {
+   "frame": {
+    "x": 650,
+    "y": 205,
+    "w": 109,
+    "h": 95
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 81,
+    "y": 87,
+    "w": 109,
+    "h": 95
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up45_07_team": {
+   "frame": {
+    "x": 1241,
+    "y": 95,
+    "w": 47,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 84,
+    "w": 47,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_01": {
+   "frame": {
+    "x": 1168,
+    "y": 282,
+    "w": 91,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 79,
+    "y": 96,
+    "w": 91,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_01_team": {
+   "frame": {
+    "x": 1665,
+    "y": 348,
+    "w": 54,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 93,
+    "w": 54,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_02": {
+   "frame": {
+    "x": 404,
+    "y": 222,
+    "w": 70,
+    "h": 101
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 64,
+    "y": 82,
+    "w": 70,
+    "h": 101
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_02_team": {
+   "frame": {
+    "x": 1871,
+    "y": 241,
+    "w": 69,
+    "h": 68
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 60,
+    "y": 107,
+    "w": 69,
+    "h": 68
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_03": {
+   "frame": {
+    "x": 423,
+    "y": 2,
+    "w": 71,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 71,
+    "y": 81,
+    "w": 71,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_03_team": {
+   "frame": {
+    "x": 1852,
+    "y": 81,
+    "w": 63,
+    "h": 73
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 67,
+    "y": 101,
+    "w": 63,
+    "h": 73
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_04": {
+   "frame": {
+    "x": 173,
+    "y": 2,
+    "w": 74,
+    "h": 122
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 71,
+    "y": 61,
+    "w": 74,
+    "h": 122
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_04_team": {
+   "frame": {
+    "x": 1731,
+    "y": 86,
+    "w": 62,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 66,
+    "y": 96,
+    "w": 62,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_05": {
+   "frame": {
+    "x": 394,
+    "y": 339,
+    "w": 77,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 52,
+    "y": 80,
+    "w": 77,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_05_team": {
+   "frame": {
+    "x": 1894,
+    "y": 370,
+    "w": 75,
+    "h": 64
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 48,
+    "y": 108,
+    "w": 75,
+    "h": 64
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_06": {
+   "frame": {
+    "x": 302,
+    "y": 339,
+    "w": 88,
+    "h": 102
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 74,
+    "y": 81,
+    "w": 88,
+    "h": 102
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_06_team": {
+   "frame": {
+    "x": 1706,
+    "y": 2,
+    "w": 56,
+    "h": 80
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 69,
+    "y": 92,
+    "w": 56,
+    "h": 80
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_07": {
+   "frame": {
+    "x": 700,
+    "y": 304,
+    "w": 108,
+    "h": 94
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 80,
+    "y": 88,
+    "w": 108,
+    "h": 94
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
+  "ion_ranger_attack_b_up70_07_team": {
+   "frame": {
+    "x": 1242,
+    "y": 2,
+    "w": 47,
+    "h": 87
+   },
+   "rotated": false,
+   "trimmed": true,
+   "spriteSourceSize": {
+    "x": 79,
+    "y": 84,
+    "w": 47,
+    "h": 87
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 214
+   },
+   "anchor": {
+    "x": 0.39929,
+    "y": 0.81308
+   }
+  },
   "ion_ranger_attack_c_up45_01": {
    "frame": {
-    "x": 113,
-    "y": 467,
+    "x": 1024,
+    "y": 97,
     "w": 102,
     "h": 91
    },
@@ -1370,8 +2042,8 @@
   },
   "ion_ranger_attack_c_up45_01_team": {
    "frame": {
-    "x": 232,
-    "y": 652,
+    "x": 1614,
+    "y": 91,
     "w": 47,
     "h": 84
    },
@@ -1394,8 +2066,8 @@
   },
   "ion_ranger_attack_c_up45_02": {
    "frame": {
-    "x": 553,
-    "y": 267,
+    "x": 718,
+    "y": 2,
     "w": 87,
     "h": 95
    },
@@ -1418,8 +2090,8 @@
   },
   "ion_ranger_attack_c_up45_02_team": {
    "frame": {
-    "x": 205,
-    "y": 824,
+    "x": 1947,
+    "y": 2,
     "w": 50,
     "h": 73
    },
@@ -1442,8 +2114,8 @@
   },
   "ion_ranger_attack_c_up45_03": {
    "frame": {
-    "x": 2,
-    "y": 267,
+    "x": 554,
+    "y": 211,
     "w": 92,
     "h": 98
    },
@@ -1466,8 +2138,8 @@
   },
   "ion_ranger_attack_c_up45_03_team": {
    "frame": {
-    "x": 658,
-    "y": 741,
+    "x": 1774,
+    "y": 338,
     "w": 47,
     "h": 75
    },
@@ -1490,8 +2162,8 @@
   },
   "ion_ranger_attack_c_up45_04": {
    "frame": {
-    "x": 281,
-    "y": 155,
+    "x": 302,
+    "y": 229,
     "w": 98,
     "h": 106
    },
@@ -1514,8 +2186,8 @@
   },
   "ion_ranger_attack_c_up45_04_team": {
    "frame": {
-    "x": 605,
-    "y": 741,
+    "x": 1828,
+    "y": 2,
     "w": 49,
     "h": 75
    },
@@ -1538,8 +2210,8 @@
   },
   "ion_ranger_attack_c_up45_05": {
    "frame": {
-    "x": 2,
-    "y": 155,
+    "x": 223,
+    "y": 248,
     "w": 75,
     "h": 108
    },
@@ -1562,8 +2234,8 @@
   },
   "ion_ranger_attack_c_up45_05_team": {
    "frame": {
-    "x": 574,
-    "y": 824,
+    "x": 1944,
+    "y": 301,
     "w": 63,
     "h": 65
    },
@@ -1586,8 +2258,8 @@
   },
   "ion_ranger_attack_c_up45_06": {
    "frame": {
-    "x": 433,
-    "y": 652,
+    "x": 1562,
+    "y": 359,
     "w": 99,
     "h": 82
    },
@@ -1610,8 +2282,8 @@
   },
   "ion_ranger_attack_c_up45_06_team": {
    "frame": {
-    "x": 492,
-    "y": 741,
+    "x": 1263,
+    "y": 367,
     "w": 54,
     "h": 75
    },
@@ -1634,8 +2306,8 @@
   },
   "ion_ranger_attack_c_up45_07": {
    "frame": {
-    "x": 648,
-    "y": 369,
+    "x": 907,
+    "y": 295,
     "w": 109,
     "h": 91
    },
@@ -1658,8 +2330,8 @@
   },
   "ion_ranger_attack_c_up45_07_team": {
    "frame": {
-    "x": 283,
-    "y": 652,
+    "x": 1656,
+    "y": 2,
     "w": 46,
     "h": 84
    },
@@ -1682,8 +2354,8 @@
   },
   "ion_ranger_attack_c_up70_01": {
    "frame": {
-    "x": 209,
-    "y": 369,
+    "x": 812,
+    "y": 299,
     "w": 91,
     "h": 94
    },
@@ -1706,8 +2378,8 @@
   },
   "ion_ranger_attack_c_up70_01_team": {
    "frame": {
-    "x": 591,
-    "y": 652,
+    "x": 1587,
+    "y": 268,
     "w": 50,
     "h": 82
    },
@@ -1730,7 +2402,7 @@
   },
   "ion_ranger_attack_c_up70_02": {
    "frame": {
-    "x": 692,
+    "x": 251,
     "y": 2,
     "w": 64,
     "h": 112
@@ -1754,8 +2426,8 @@
   },
   "ion_ranger_attack_c_up70_02_team": {
    "frame": {
-    "x": 512,
-    "y": 824,
+    "x": 1920,
+    "y": 156,
     "w": 58,
     "h": 68
    },
@@ -1778,8 +2450,8 @@
   },
   "ion_ranger_attack_c_up70_03": {
    "frame": {
-    "x": 538,
-    "y": 2,
+    "x": 152,
+    "y": 260,
     "w": 67,
     "h": 117
    },
@@ -1802,8 +2474,8 @@
   },
   "ion_ranger_attack_c_up70_03_team": {
    "frame": {
-    "x": 452,
-    "y": 824,
+    "x": 1168,
+    "y": 373,
     "w": 56,
     "h": 69
    },
@@ -1826,8 +2498,8 @@
   },
   "ion_ranger_attack_c_up70_04": {
    "frame": {
-    "x": 217,
-    "y": 2,
+    "x": 72,
+    "y": 155,
     "w": 69,
     "h": 127
    },
@@ -1850,8 +2522,8 @@
   },
   "ion_ranger_attack_c_up70_04_team": {
    "frame": {
-    "x": 390,
-    "y": 824,
+    "x": 1984,
+    "y": 155,
     "w": 58,
     "h": 71
    },
@@ -1874,8 +2546,8 @@
   },
   "ion_ranger_attack_c_up70_05": {
    "frame": {
-    "x": 609,
-    "y": 2,
+    "x": 217,
+    "y": 128,
     "w": 79,
     "h": 116
    },
@@ -1898,8 +2570,8 @@
   },
   "ion_ranger_attack_c_up70_05_team": {
    "frame": {
-    "x": 641,
-    "y": 824,
+    "x": 1973,
+    "y": 370,
     "w": 68,
     "h": 62
    },
@@ -1922,8 +2594,8 @@
   },
   "ion_ranger_attack_c_up70_06": {
    "frame": {
-    "x": 113,
-    "y": 369,
+    "x": 813,
+    "y": 100,
     "w": 92,
     "h": 94
    },
@@ -1946,8 +2618,8 @@
   },
   "ion_ranger_attack_c_up70_06_team": {
    "frame": {
-    "x": 259,
-    "y": 824,
+    "x": 1984,
+    "y": 79,
     "w": 58,
     "h": 72
    },
@@ -1970,8 +2642,8 @@
   },
   "ion_ranger_attack_c_up70_07": {
    "frame": {
-    "x": 2,
-    "y": 467,
+    "x": 988,
+    "y": 195,
     "w": 107,
     "h": 91
    },
@@ -1994,8 +2666,8 @@
   },
   "ion_ranger_attack_c_up70_07_team": {
    "frame": {
-    "x": 383,
-    "y": 652,
+    "x": 1512,
+    "y": 359,
     "w": 46,
     "h": 83
    },
@@ -2106,6 +2778,50 @@
    "ion_ranger_attack_up70_07_team",
    "ion_ranger_attack_08_team"
   ],
+  "attack_b_up45": [
+   "ion_ranger_attack_b_00",
+   "ion_ranger_attack_b_up45_01",
+   "ion_ranger_attack_b_up45_02",
+   "ion_ranger_attack_b_up45_03",
+   "ion_ranger_attack_b_up45_04",
+   "ion_ranger_attack_b_up45_05",
+   "ion_ranger_attack_b_up45_06",
+   "ion_ranger_attack_b_up45_07",
+   "ion_ranger_attack_08"
+  ],
+  "attack_b_up45_team": [
+   "ion_ranger_attack_b_00_team",
+   "ion_ranger_attack_b_up45_01_team",
+   "ion_ranger_attack_b_up45_02_team",
+   "ion_ranger_attack_b_up45_03_team",
+   "ion_ranger_attack_b_up45_04_team",
+   "ion_ranger_attack_b_up45_05_team",
+   "ion_ranger_attack_b_up45_06_team",
+   "ion_ranger_attack_b_up45_07_team",
+   "ion_ranger_attack_08_team"
+  ],
+  "attack_b_up70": [
+   "ion_ranger_attack_b_00",
+   "ion_ranger_attack_b_up70_01",
+   "ion_ranger_attack_b_up70_02",
+   "ion_ranger_attack_b_up70_03",
+   "ion_ranger_attack_b_up70_04",
+   "ion_ranger_attack_b_up70_05",
+   "ion_ranger_attack_b_up70_06",
+   "ion_ranger_attack_b_up70_07",
+   "ion_ranger_attack_08"
+  ],
+  "attack_b_up70_team": [
+   "ion_ranger_attack_b_00_team",
+   "ion_ranger_attack_b_up70_01_team",
+   "ion_ranger_attack_b_up70_02_team",
+   "ion_ranger_attack_b_up70_03_team",
+   "ion_ranger_attack_b_up70_04_team",
+   "ion_ranger_attack_b_up70_05_team",
+   "ion_ranger_attack_b_up70_06_team",
+   "ion_ranger_attack_b_up70_07_team",
+   "ion_ranger_attack_08_team"
+  ],
   "attack_c_up45": [
    "ion_ranger_attack_00",
    "ion_ranger_attack_c_up45_01",
@@ -2157,8 +2873,8 @@
   "image": "ion_ranger.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 768,
-   "h": 900
+   "w": 2048,
+   "h": 444
   },
   "scale": "1.5",
   "ageborn": {
@@ -2521,6 +3237,174 @@
       "atLu": [
        12.3,
        94.3
+      ]
+     }
+    },
+    "attack_b_up45": {
+     "frames": 9,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "durationsMs": [
+      50,
+      70,
+      194,
+      60,
+      90,
+      70,
+      70,
+      60,
+      84
+     ],
+     "durationMs": 748,
+     "impactFrame": 4,
+     "impactStep": 4,
+     "impactAt": 0.5,
+     "holdStep": 2,
+     "aimOf": "attack_b",
+     "anchorsLu": {
+      "muzzle": [
+       [
+        62.5,
+        10.8
+       ],
+       [
+        48.8,
+        40.3
+       ],
+       [
+        31.5,
+        51.5
+       ],
+       [
+        38.1,
+        52.1
+       ],
+       [
+        33.3,
+        56.6
+       ],
+       [
+        -1.3,
+        67.9
+       ],
+       [
+        41.1,
+        56.7
+       ],
+       [
+        56.0,
+        34.7
+       ],
+       [
+        60.8,
+        15.6
+       ]
+      ]
+     },
+     "muzzle": [
+      33.3,
+      56.6
+     ],
+     "aimDeg": 45.1,
+     "release": {
+      "frame": 4,
+      "atLu": [
+       33.3,
+       56.6
+      ]
+     }
+    },
+    "attack_b_up70": {
+     "frames": 9,
+     "loop": false,
+     "sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "durationsMs": [
+      50,
+      70,
+      194,
+      60,
+      90,
+      70,
+      70,
+      60,
+      84
+     ],
+     "durationMs": 748,
+     "impactFrame": 4,
+     "impactStep": 4,
+     "impactAt": 0.5,
+     "holdStep": 2,
+     "aimOf": "attack_b",
+     "anchorsLu": {
+      "muzzle": [
+       [
+        62.5,
+        10.8
+       ],
+       [
+        37.2,
+        52.6
+       ],
+       [
+        4.2,
+        63.2
+       ],
+       [
+        14.5,
+        67.9
+       ],
+       [
+        10.2,
+        72.3
+       ],
+       [
+        -25.1,
+        70.1
+       ],
+       [
+        31.2,
+        67.2
+       ],
+       [
+        54.2,
+        39.9
+       ],
+       [
+        60.8,
+        15.6
+       ]
+      ]
+     },
+     "muzzle": [
+      10.2,
+      72.3
+     ],
+     "aimDeg": 70.0,
+     "release": {
+      "frame": 4,
+      "atLu": [
+       10.2,
+       72.3
       ]
      }
     },

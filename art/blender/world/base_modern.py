@@ -53,8 +53,14 @@ STEEL_LT = "#A9B0B7"     # bright worked steel: the blast door's frame and wheel
 # step); the radar mast's front legs and braces lit over its dark back legs; the tower and the command block stand in
 # the turret boxes and stay calm
 SPLIT_X = -122.0
-GLACIS_BAYS = (("#9A978F", "#7F7C75"), ("#ABA89F", "#908D86"), ("#BCB9B0", "#A19E96"))   # (left, right) foot, mid, top
-CASE_BAYS = (("#94918A", "#77746D"), ("#ABA89F", "#908D86"))                            # (left, right) lower, upper
+# (WORLD-F, the finish wave: REVIEW's S2-1, a turned form) the bays 36-40 levels apart (were 17-27): each block a lit
+# face to the left of the split and a shadowed face to its right, the lifts 15-18 levels a step from the dark foot up
+GLACIS_BAYS = (("#9C9991", "#76736C"), ("#AEABA2", "#86837C"), ("#C1BEB5", "#97948C"))   # (left, right) foot, mid, top
+CASE_BAYS = (("#98958E", "#6E6B65"), ("#B0ADA4", "#86837C"))                            # (left, right) lower, upper
+CB_SHADE = "#7E7B73"     # (WORLD-F) the command block's lane-side third in shadow, 36 levels under its CONCRETE face
+OT_SHADE = "#8E8B83"     # (WORLD-F) the observation tower's lane-side face in shadow, 40 levels under CONCRETE_LT
+BAY_DK = "#24272B"       # (WORLD-F, S2-1's value anchor) the casemate's gun bay: a deep dark opening between the slits
+BAY_FRAME = "#C4C1B8"    # its lit concrete surround
 MAST_LT = "#A2A9B1"      # the radar mast's front legs and braces (lit), over its back legs (dark)
 MAST_DK = "#636A71"
 REBAR = "#6E5A4A"
@@ -213,6 +219,21 @@ def build(rig, M):
     box(g, (-104, 24, 106), (57, 36, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
     stains(rig)
+    # (WORLD-F, S2-1's value anchor) a gun bay in the casemate's face between its two slits, outside every turret box
+    # (mount 1's box starts at screen x -95, 112 up): a lit concrete surround (a lintel and two cheeks) round a deep
+    # dark opening 18 x 16 lu with a gun barrel in its shadow, the one dark mass between the turrets
+    g = Geo()
+    box(g, (-122, -15.2, 77.5), (12.5, 1.6, 2.4), p=4, cuts=2)                    # the lintel
+    for xx in (-133.0, -111.0):
+        box(g, (-122 + (xx + 122), -14.9, 66.5), (1.8, 1.4, 9.0), p=4, cuts=2)  # the cheeks
+    box(g, (-122, -15.0, 57.0), (12.0, 1.8, 1.4), p=4, cuts=2)                    # the sill
+    rig.part("body", g, BAY_FRAME, outline=0.5)
+    g = Geo()
+    box(g, (-122, -14.6, 66.8), (9.4, 0.8, 8.6), p=4, cuts=2)
+    rig.part("body", g, BAY_DK, outline=0, highlight=False)
+    g = Geo()
+    cyl(g, (-120, -15.6, 64.0), (-120, -24.0, 63.0), 1.9, bevel=0.3)
+    rig.part("body", g, GUNMETAL, finish="metal", outline=0.4)
     # firing slits with concrete hoods
     for x, z, y in ((-140, 26, -30), (-104, 26, -30), (-68, 26, -30), (-140, 84, -15), (-104, 84, -15)):
         slit(rig, "body", x, y, z, warm=(x, z) in ((-104, 26), (-140, 84), (-104, 84)))
@@ -274,6 +295,10 @@ def build(rig, M):
     g = Geo()
     box(g, (ox, oy, oH / 2), (oh + 2, oh + 2, oH / 2), p=6, taper=(1.0, 0.86))
     rig.part("body", g, CONCRETE_LT)
+    g = Geo()                   # (WORLD-F: the turned form) the tower's lane-side half in shadow
+    box(g, (ox, oy, oH / 2), (oh + 2.1, oh + 2.1, oH / 2 + 0.05), p=6, taper=(1.0, 0.86))
+    g.clip((ox + 4.0, 0, 0), (-1, 0, 0))
+    rig.part("body", g, OT_SHADE, outline=0)
     g = Geo()
     for z in (60, 120, oH - 3):
         box(g, (ox, oy, z), (oh + 3, oh + 3, 2.6), p=5)
@@ -301,6 +326,10 @@ def build(rig, M):
     g = Geo()
     box(g, (cx, cy, (100 + cH) / 2), (ch, ch, (cH - 100) / 2), p=6, taper=(1.0, 0.9))
     rig.part("body", g, CONCRETE)
+    g = Geo()                   # (WORLD-F: the turned form) the lane-side third a hair proud, in shadow
+    box(g, (cx, cy, (100 + cH) / 2), (ch + 0.1, ch + 0.1, (cH - 100) / 2 + 0.05), p=6, taper=(1.0, 0.9))
+    g.clip((cx + 10.0, 0, 0), (-1, 0, 0))
+    rig.part("body", g, CB_SHADE, outline=0)
     g = Geo()
     box(g, (cx, cy, cH - 2), (ch + 2.5, ch + 2.5, 3), p=5)
     rig.part("body", g, CONCRETE_LT)
@@ -487,6 +516,6 @@ MODULE = base_module(
 # stains, the hoods and the ledges), the small steel, gunmetal, net and sandbags take theirs; a lit top and a dark
 # underside on every lift and ledge, the finish highlight 2.0
 MOD_BASE_KINDS = {STEEL: "iron", STEEL_LT: "iron", GUNMETAL: "iron", OLIVE: "cloth", OLIVE_LT: "fur", KHAKI: "cloth",
-                  DRUM: "iron", "#D4A437": "gold", REBAR: "iron", MAST_LT: "iron", MAST_DK: "iron"}
+                  DRUM: "iron", "#D4A437": "gold", REBAR: "iron", MAST_LT: "iron", MAST_DK: "iron"}   # (the WORLD-F tones take no kind)
 LW.opt_in(MODULE, MOD_BASE_KINDS, highlight=2.0,
           shade=dict(KWA.SHADE_WORLD, top=0.20, core=0.40, core_width=0.34, shadow=0.76))

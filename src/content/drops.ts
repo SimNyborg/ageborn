@@ -19,13 +19,14 @@ import { baseMetaTables, content, counterFile } from './index';
 import { raw } from './raw';
 import { LIVE_SIGNATURE_DROP, applyOverlays, overlaysUpTo, type SignatureOverlay } from './raw/signatures';
 import { drop1 } from './raw/signatures/drop1';
+import { drop2 } from './raw/signatures/drop2';
 import { formationNameKey, formationRuleKey, formationsIn, kwNameKey, kwRuleKey } from './raw/signatures/keys';
 import type { RawContent } from './raw/types';
 import { skinList } from './skins';
 import type { Content, CounterFile, MetaTables } from './types';
 
 /** Every signature drop defined so far, in drop order: drop n applies on top of drops 1..n-1. */
-export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1];
+export const SIGNATURE_DROPS: readonly SignatureOverlay[] = [drop1, drop2];
 
 /** The highest drop defined so far (`contentFor` accepts 0 to this). */
 export const LATEST_SIGNATURE_DROP: number = SIGNATURE_DROPS.length;
@@ -49,22 +50,28 @@ export function applySignatures(rawTables: RawContent, meta: MetaTables, drop: n
 
 /**
  * The counter matrices of drops above the live one, by drop: `generated/counters.sig<drop>.json`, written by
- * `npx tsx tools/counters.ts --signatures <drop>` (CONTENT C5). A drop without its own file uses the live one.
+ * `npx tsx tools/counters.ts --signatures <drop>` (CONTENT C5). A drop without its own file uses the file of the
+ * highest drop below it that has one, else the live one: drop 2 compiles with drop 1's matrix until its own (X2,
+ * after drop 1's switch-on; docs/signatures/PLAN-2.md section 4), which is fine for building and smoke runs, not for
+ * tuning.
  */
 const SIGNATURE_COUNTERS: Readonly<Record<number, unknown>> = { 1: countersSig1Json };
 
 /** The counter file a drop's content compiles with (see {@link SIGNATURE_COUNTERS}). */
 export function counterFileFor(drop: number): CounterFile {
-  if (drop === LIVE_SIGNATURE_DROP) return counterFile;
-  const json = drop > LIVE_SIGNATURE_DROP ? SIGNATURE_COUNTERS[drop] : undefined;
-  return json === undefined ? counterFile : parseCounterFile(json);
+  for (let d = drop; d > LIVE_SIGNATURE_DROP; d--) {
+    const json = SIGNATURE_COUNTERS[d];
+    if (json !== undefined) return parseCounterFile(json);
+  }
+  return counterFile;
 }
 
 const byDrop = new Map<number, Content>([[LIVE_SIGNATURE_DROP, content]]);
 
 /**
  * The content of a signature drop (DESIGN A18.17.13): `{ signatures: 0 }` is the game before drop 1,
- * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), and so on. The live drop
+ * `{ signatures: 1 }` drop 1 (Stone, Bronze and Medieval with the Legion), `{ signatures: 2 }` drops 1 and 2
+ * (Gunpowder and Industrial, and three Legendaries' showpieces), and so on. The live drop
  * (`LIVE_SIGNATURE_DROP`) returns `content` itself; any other drop is compiled once, on its first call, and frozen.
  * Tools, tests and dev pages use it (the tools' `--signatures`, the app's `?dev=1&sig=1`); the game itself plays
  * `content`. Throws on a drop that is not defined.

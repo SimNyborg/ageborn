@@ -67,7 +67,9 @@ LOOK_RIM = dict(FW.RIM_SOLDIER, lift=0.5)
 MATERIAL_KINDS = FW.kinds_cosmic({CW.MOON: "stone", CW.MOON_DK: "stone", "#FAF6EE": "ceramic", "#2A2236": "glass",
                                   CW.VIOLET: "fur", CW.VIOLET_DK: "fur", CW.STAR: "fur", "team": "fur"})
 CONST_LINE = "#B7A0E6"      # (r40) the constellations' lines over the back, a pale lilac a step under the stars
-FOLD_LIP = "#B98AE6"        # (r42) a fold's lit lip: a light violet, a step over VIOLET_LT
+# (r42) a fold's lit lip, a step over VIOLET_LT; (REVIEW nit A, Track FACES 2026-12) one value step darker (from
+# #B98AE6): its gloss took the lips close to white at desktop scale, pale streaks rather than lit hide
+FOLD_LIP = "#A87DD1"
 # (r42d) the violet hull, head and tail in matte: gloss washed the lit back and crown into one flat plateau (look-dev
 # S/w4/futcos/ld/lev42d_*, idle 0, attack 5, die 4: micro 3.43 to 3.63 with matte, 3.71 with the back's and the crown's
 # folds too; the highlight share 0.072 to 0.069)

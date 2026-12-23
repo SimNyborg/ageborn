@@ -26,8 +26,8 @@
   },
   "harpoon_gunner_idle_00_team": {
    "frame": {
-    "x": 1135,
-    "y": 178,
+    "x": 1143,
+    "y": 179,
     "w": 62,
     "h": 83
    },
@@ -74,8 +74,8 @@
   },
   "harpoon_gunner_idle_01_team": {
    "frame": {
-    "x": 969,
-    "y": 272,
+    "x": 1007,
+    "y": 2,
     "w": 61,
     "h": 85
    },
@@ -122,8 +122,8 @@
   },
   "harpoon_gunner_idle_02_team": {
    "frame": {
-    "x": 941,
-    "y": 182,
+    "x": 904,
+    "y": 276,
     "w": 59,
     "h": 86
    },
@@ -221,7 +221,7 @@
     "x": 373,
     "y": 303,
     "w": 60,
-    "h": 89
+    "h": 88
    },
    "rotated": false,
    "trimmed": true,
@@ -229,7 +229,7 @@
     "x": 117,
     "y": 73,
     "w": 60,
-    "h": 89
+    "h": 88
    },
    "sourceSize": {
     "w": 291,
@@ -266,10 +266,10 @@
   },
   "harpoon_gunner_idle_05_team": {
    "frame": {
-    "x": 1121,
-    "y": 90,
+    "x": 967,
+    "y": 271,
     "w": 61,
-    "h": 84
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
@@ -277,7 +277,7 @@
     "x": 116,
     "y": 77,
     "w": 61,
-    "h": 84
+    "h": 85
    },
    "sourceSize": {
     "w": 291,
@@ -314,10 +314,10 @@
   },
   "harpoon_gunner_walk_00_team": {
    "frame": {
-    "x": 858,
-    "y": 94,
+    "x": 187,
+    "y": 307,
     "w": 61,
-    "h": 86
+    "h": 87
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 119,
     "y": 79,
     "w": 61,
-    "h": 86
+    "h": 87
    },
    "sourceSize": {
     "w": 291,
@@ -362,8 +362,8 @@
   },
   "harpoon_gunner_walk_01_team": {
    "frame": {
-    "x": 1186,
-    "y": 90,
+    "x": 1188,
+    "y": 89,
     "w": 61,
     "h": 83
    },
@@ -410,8 +410,8 @@
   },
   "harpoon_gunner_walk_02_team": {
    "frame": {
-    "x": 1069,
-    "y": 180,
+    "x": 1122,
+    "y": 91,
     "w": 62,
     "h": 84
    },
@@ -458,10 +458,10 @@
   },
   "harpoon_gunner_walk_03_team": {
    "frame": {
-    "x": 187,
-    "y": 307,
+    "x": 858,
+    "y": 94,
     "w": 61,
-    "h": 87
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 121,
     "y": 71,
     "w": 61,
-    "h": 87
+    "h": 86
    },
    "sourceSize": {
     "w": 291,
@@ -506,10 +506,10 @@
   },
   "harpoon_gunner_walk_04_team": {
    "frame": {
-    "x": 878,
-    "y": 2,
+    "x": 1011,
+    "y": 181,
     "w": 61,
-    "h": 86
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
@@ -517,7 +517,7 @@
     "x": 119,
     "y": 79,
     "w": 61,
-    "h": 86
+    "h": 85
    },
    "sourceSize": {
     "w": 291,
@@ -554,8 +554,8 @@
   },
   "harpoon_gunner_walk_05_team": {
    "frame": {
-    "x": 1278,
-    "y": 2,
+    "x": 1272,
+    "y": 174,
     "w": 61,
     "h": 80
    },
@@ -602,8 +602,8 @@
   },
   "harpoon_gunner_walk_06_team": {
    "frame": {
-    "x": 1057,
-    "y": 91,
+    "x": 1072,
+    "y": 2,
     "w": 60,
     "h": 85
    },
@@ -698,8 +698,8 @@
   },
   "harpoon_gunner_attack_00_team": {
    "frame": {
-    "x": 1210,
-    "y": 2,
+    "x": 1162,
+    "y": 266,
     "w": 64,
     "h": 82
    },
@@ -746,8 +746,8 @@
   },
   "harpoon_gunner_attack_01_team": {
    "frame": {
-    "x": 1251,
-    "y": 88,
+    "x": 1253,
+    "y": 89,
     "w": 65,
     "h": 81
    },
@@ -794,10 +794,10 @@
   },
   "harpoon_gunner_attack_02_team": {
    "frame": {
-    "x": 1232,
-    "y": 263,
+    "x": 1269,
+    "y": 2,
     "w": 66,
-    "h": 78
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
@@ -805,7 +805,7 @@
     "x": 120,
     "y": 84,
     "w": 66,
-    "h": 78
+    "h": 80
    },
    "sourceSize": {
     "w": 291,
@@ -842,10 +842,10 @@
   },
   "harpoon_gunner_attack_03_team": {
    "frame": {
-    "x": 1263,
-    "y": 173,
+    "x": 1230,
+    "y": 262,
     "w": 66,
-    "h": 78
+    "h": 80
    },
    "rotated": false,
    "trimmed": true,
@@ -853,7 +853,7 @@
     "x": 120,
     "y": 84,
     "w": 66,
-    "h": 78
+    "h": 80
    },
    "sourceSize": {
     "w": 291,
@@ -914,7 +914,7 @@
   },
   "harpoon_gunner_attack_05": {
    "frame": {
-    "x": 816,
+    "x": 751,
     "y": 283,
     "w": 149,
     "h": 86
@@ -938,10 +938,10 @@
   },
   "harpoon_gunner_attack_05_team": {
    "frame": {
-    "x": 1343,
-    "y": 2,
+    "x": 1433,
+    "y": 81,
     "w": 64,
-    "h": 76
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -949,7 +949,7 @@
     "x": 101,
     "y": 88,
     "w": 64,
-    "h": 76
+    "h": 75
    },
    "sourceSize": {
     "w": 291,
@@ -986,8 +986,8 @@
   },
   "harpoon_gunner_attack_06_team": {
    "frame": {
-    "x": 987,
-    "y": 92,
+    "x": 941,
+    "y": 182,
     "w": 66,
     "h": 85
    },
@@ -1034,10 +1034,10 @@
   },
   "harpoon_gunner_attack_07_team": {
    "frame": {
-    "x": 1077,
+    "x": 1136,
     "y": 2,
     "w": 67,
-    "h": 84
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
@@ -1045,7 +1045,7 @@
     "x": 110,
     "y": 78,
     "w": 67,
-    "h": 84
+    "h": 83
    },
    "sourceSize": {
     "w": 291,
@@ -1082,8 +1082,8 @@
   },
   "harpoon_gunner_attack_08_team": {
    "frame": {
-    "x": 1007,
-    "y": 2,
+    "x": 987,
+    "y": 92,
     "w": 66,
     "h": 85
    },
@@ -1130,8 +1130,8 @@
   },
   "harpoon_gunner_attack_09_team": {
    "frame": {
-    "x": 1004,
-    "y": 181,
+    "x": 1057,
+    "y": 91,
     "w": 61,
     "h": 85
    },
@@ -1226,10 +1226,10 @@
   },
   "harpoon_gunner_hit_00_team": {
    "frame": {
-    "x": 1431,
-    "y": 81,
+    "x": 1339,
+    "y": 2,
     "w": 65,
-    "h": 74
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
@@ -1237,7 +1237,7 @@
     "x": 106,
     "y": 88,
     "w": 65,
-    "h": 74
+    "h": 76
    },
    "sourceSize": {
     "w": 291,
@@ -1274,10 +1274,10 @@
   },
   "harpoon_gunner_hit_01_team": {
    "frame": {
-    "x": 1201,
-    "y": 177,
+    "x": 1207,
+    "y": 2,
     "w": 58,
-    "h": 82
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
@@ -1285,7 +1285,7 @@
     "x": 105,
     "y": 78,
     "w": 58,
-    "h": 82
+    "h": 83
    },
    "sourceSize": {
     "w": 291,
@@ -1322,10 +1322,10 @@
   },
   "harpoon_gunner_hit_02_team": {
    "frame": {
-    "x": 1148,
-    "y": 2,
+    "x": 1032,
+    "y": 270,
     "w": 58,
-    "h": 84
+    "h": 85
    },
    "rotated": false,
    "trimmed": true,
@@ -1333,7 +1333,7 @@
     "x": 113,
     "y": 76,
     "w": 58,
-    "h": 84
+    "h": 85
    },
    "sourceSize": {
     "w": 291,
@@ -1370,8 +1370,8 @@
   },
   "harpoon_gunner_hit_03_team": {
    "frame": {
-    "x": 1034,
-    "y": 270,
+    "x": 1076,
+    "y": 180,
     "w": 63,
     "h": 84
    },
@@ -1418,10 +1418,10 @@
   },
   "harpoon_gunner_hit_04_team": {
    "frame": {
-    "x": 751,
-    "y": 283,
+    "x": 878,
+    "y": 2,
     "w": 61,
-    "h": 87
+    "h": 86
    },
    "rotated": false,
    "trimmed": true,
@@ -1429,7 +1429,7 @@
     "x": 116,
     "y": 75,
     "w": 61,
-    "h": 87
+    "h": 86
    },
    "sourceSize": {
     "w": 291,
@@ -1466,8 +1466,8 @@
   },
   "harpoon_gunner_die_00_team": {
    "frame": {
-    "x": 1431,
-    "y": 159,
+    "x": 1433,
+    "y": 160,
     "w": 61,
     "h": 74
    },
@@ -1490,7 +1490,7 @@
   },
   "harpoon_gunner_die_01": {
    "frame": {
-    "x": 1320,
+    "x": 1322,
     "y": 86,
     "w": 107,
     "h": 77
@@ -1514,8 +1514,8 @@
   },
   "harpoon_gunner_die_01_team": {
    "frame": {
-    "x": 1425,
-    "y": 297,
+    "x": 1392,
+    "y": 238,
     "w": 92,
     "h": 53
    },
@@ -1562,8 +1562,8 @@
   },
   "harpoon_gunner_die_02_team": {
    "frame": {
-    "x": 1169,
-    "y": 265,
+    "x": 1209,
+    "y": 176,
     "w": 59,
     "h": 82
    },
@@ -1610,7 +1610,7 @@
   },
   "harpoon_gunner_die_03_team": {
    "frame": {
-    "x": 1101,
+    "x": 1094,
     "y": 268,
     "w": 64,
     "h": 83
@@ -1634,7 +1634,7 @@
   },
   "harpoon_gunner_die_04": {
    "frame": {
-    "x": 1411,
+    "x": 1408,
     "y": 2,
     "w": 82,
     "h": 75
@@ -1660,7 +1660,7 @@
    "frame": {
     "x": 2,
     "y": 332,
-    "w": 71,
+    "w": 72,
     "h": 56
    },
    "rotated": false,
@@ -1668,7 +1668,7 @@
    "spriteSourceSize": {
     "x": 81,
     "y": 125,
-    "w": 71,
+    "w": 72,
     "h": 56
    },
    "sourceSize": {
@@ -1682,18 +1682,18 @@
   },
   "harpoon_gunner_die_05": {
    "frame": {
-    "x": 1425,
-    "y": 237,
+    "x": 1300,
+    "y": 326,
     "w": 105,
-    "h": 56
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 69,
-    "y": 124,
+    "y": 123,
     "w": 105,
-    "h": 56
+    "h": 57
    },
    "sourceSize": {
     "w": 291,
@@ -1706,7 +1706,7 @@
   },
   "harpoon_gunner_die_05_team": {
    "frame": {
-    "x": 1101,
+    "x": 1094,
     "y": 355,
     "w": 88,
     "h": 39
@@ -1730,18 +1730,18 @@
   },
   "harpoon_gunner_die_06": {
    "frame": {
-    "x": 1333,
+    "x": 1337,
     "y": 167,
     "w": 91,
-    "h": 65
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 75,
-    "y": 124,
+    "y": 122,
     "w": 91,
-    "h": 65
+    "h": 67
    },
    "sourceSize": {
     "w": 291,
@@ -1754,10 +1754,10 @@
   },
   "harpoon_gunner_die_06_team": {
    "frame": {
-    "x": 1232,
-    "y": 345,
+    "x": 1409,
+    "y": 295,
     "w": 77,
-    "h": 46
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
@@ -1765,7 +1765,7 @@
     "x": 73,
     "y": 131,
     "w": 77,
-    "h": 46
+    "h": 47
    },
    "sourceSize": {
     "w": 291,
@@ -1778,18 +1778,18 @@
   },
   "harpoon_gunner_die_07": {
    "frame": {
-    "x": 1333,
-    "y": 236,
+    "x": 1300,
+    "y": 258,
     "w": 88,
-    "h": 63
+    "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 77,
-    "y": 124,
+    "y": 123,
     "w": 88,
-    "h": 63
+    "h": 64
    },
    "sourceSize": {
     "w": 291,
@@ -1802,10 +1802,10 @@
   },
   "harpoon_gunner_die_07_team": {
    "frame": {
-    "x": 1313,
-    "y": 303,
+    "x": 1409,
+    "y": 346,
     "w": 75,
-    "h": 44
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
@@ -1813,7 +1813,7 @@
     "x": 74,
     "y": 132,
     "w": 75,
-    "h": 44
+    "h": 45
    },
    "sourceSize": {
     "w": 291,

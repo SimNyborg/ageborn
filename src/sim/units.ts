@@ -8,7 +8,9 @@ import { emit } from './events';
 import { clampToLane } from './geometry';
 import { unitFxAtSpawn } from './research';
 import { levelBp, scaleCenti, type UnitRules } from './rules';
+import { initSig2b } from './sig2bRules';
 import { NEVER, NO_TARGET, type AttackRt, type Ctx, type UnitRt } from './state';
+import { initFocus } from './systems/focus';
 
 export function unitRules(ctx: Ctx, u: UnitRt): UnitRules {
   return ctx.rules.unitList[u.ci] as UnitRules;
@@ -48,6 +50,8 @@ export function spawnUnit(
       st.swings = 0;
       st.shoveSwing = false;
     }
+    // Focus (A18.17.17): on focus attacks only.
+    initFocus(st, a);
     return st;
   });
   const px = clampToLane(side, x, r.half);
@@ -121,6 +125,8 @@ export function spawnUnit(
   }
   // The Legion's testudo (A18.17.6): open at spawn; the state is set (and hashed) on legionaries only.
   if (r.sig?.testudo) u.testudo = { phase: 'open', since: ctx.tick, aimedTick: NEVER, relockTick: 0 };
+  // Rampage (A18.17.17): the kill count, on its troops only.
+  if (r.rampage) u.kills = 0;
   ctx.s.nextId += 1;
   ctx.s.units.push(u);
   // A squad member uses its share of the card's pop (X0 M1: pop ÷ count).
@@ -129,6 +135,8 @@ export function spawnUnit(
   if (o.from !== undefined) ev.from = o.from;
   if (o.summoner !== undefined) ev.summoner = o.summoner;
   emit(ctx, ev);
+  // Signatures drop 2 (A18.17.17): Backstep, Overrun and Tunnel state, on their troops only.
+  if (r.sig2b) initSig2b(ctx, u, r.sig2b);
   return u;
 }
 

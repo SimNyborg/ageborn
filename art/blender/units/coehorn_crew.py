@@ -66,8 +66,9 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
 _FAR = lambda c: CL.scale(c, 0.8)        # noqa: E731 (kit_gunpowder.legs_v3 darkens the far leg)
 # the head (Track FACES, item 55 T-R2): the Gunpowder bruiser (a square jaw, a broken nose, small deep-set eyes) with
-# stubble: the mortar's gunner, a standard build
-HEAD_TYPE = H.card("gunpowder", "bruiser", hair=None, beard="stubble", tone="brown")
+# stubble: the mortar's gunner, eyes open on his aim (REVIEW job 8: the age's half-lidded slits repeated), a standard
+# build
+HEAD_TYPE = H.card("gunpowder", "bruiser", hair=None, beard="stubble", lid=0.05, tone="rosy")
 BUILD = "standard"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN, derived=(_FAR,))   # the complexion on every skin part
 MATERIAL_KINDS = {B.SKIN: "skin", B.HAIR: "fur", HAIR_LT: "fur", B.CREAM: "cloth", _FAR(B.CREAM): "cloth",
