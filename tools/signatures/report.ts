@@ -31,7 +31,7 @@ import { estimateWithinCheck, fmtEstimate, markdownTable, startReport, type Chec
 import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
-export type GateId = 'G1' | 'G1P' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
+export type GateId = 'WP' | 'G1' | 'G1P' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
 
 export type RowVerdict = Check['verdict'] | 'pending';
 
@@ -79,6 +79,7 @@ export const GATES: readonly { id: GateId; name: string; target: string }[] = [
   { id: 'G8', name: 'Item 13', target: 'mono Heavy ≤ 35%; Heavy beats Infantry ≥ 65; Heavy share reported' },
   { id: 'G9', name: 'Performance', target: 'Full War bench per unit-tick within +15% (raw ratio reported; budget 850 ms); stress battle (SIG-VIEW)' },
   { id: 'G10', name: 'Readability', target: 'captures of every tell (SIG-VIEW) and the owner\'s video check' },
+  { id: 'WP', name: 'War Path levels', target: 'the new player\'s win rate on the Bronze and Medieval levels 1-3, drop against live, paired seeds (reported; review 9b, PLAN 10.2)' },
   { id: 'RAID', name: 'New-player raid report', target: 'share of matches where raids dealt > 30% of the loser\'s base damage (reported)' },
   { id: 'AI', name: 'AI rows (strength)', target: 'the AI track\'s rows on drop content (reported)' },
 ];
@@ -239,6 +240,7 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
     case 'bench':
       return { gate: 'G9', info: false };
     case 'sigrows':
+      if (checkId.startsWith('warpath.')) return { gate: 'WP', info: true };
       return checkId.startsWith('item13.') ? { gate: 'G8', info: true } : { gate: 'RAID', info: true };
     case 'duels':
       if (checkId.startsWith('duel.legion.')) return { gate: 'LEG', info: false };
@@ -461,7 +463,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
         : 'not measured yet',
     });
   }
-  for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID'] as const) {
+  for (const g of ['G5', 'G6', 'G7', 'G9', 'RAID', 'WP'] as const) {
     if (!rows.some((r) => r.gate === g)) add({ gate: g, row: GATES.find((x) => x.id === g)?.name ?? g, target: GATES.find((x) => x.id === g)?.target ?? '', value: '-', verdict: 'pending', note: 'no drop report yet' });
   }
   add({ gate: 'G10', row: 'Readability', target: GATES.find((x) => x.id === 'G10')?.target ?? '', value: '-', verdict: 'pending', note: 'SIG-VIEW captures and the owner\'s video check' });

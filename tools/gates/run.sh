@@ -50,7 +50,7 @@ N_FORTS=(--card-matches 400); N_ABL=(--matches 100); N_BENCH=(--runs 3 --rounds 
 [ "$SIZE" = release ] && N_FORTS=()
 if [ "$SIZE" = tiny ]; then
   N_BAL=(--matches 8); N_MIR=(--mirror 4); N_EXP=(--matches 4 --lane-matches 4); N_FORM=(--pairs 4 --breaker-seeds 1)
-  N_ROWS=(--short-seeds 1 --level-seeds 1 --mirror 4); N_KINDS=(--seeds 1); N_FORTS=(--card-matches 4)
+  N_ROWS=(--short-seeds 1 --level-seeds 1 --mirror 4 --wp-seeds 1); N_KINDS=(--seeds 1); N_FORTS=(--card-matches 4)
   N_ABL=(--matches 4); N_BENCH=(--runs 1 --rounds 1)
 fi
 WORKERS=()
