@@ -771,8 +771,11 @@ tree `S/polish/before8` (a573489) on 8207, the worktree on 8206, the production 
 - **S2-1, the Gunpowder age's two names (d62712e).** The short form follows the copy guide's one pattern:
   "Gunpowder" in the Army's age tabs, the card detail's age chip ("Horse Artillery · Gunpowder") and the War Path's
   spans and power sources ("War Path · Gunpowder 7"). The copy lint now checks every age: "<Name> Age" in full, the
-  same name without "Age" in both short forms. DESIGN still says "Age of Muskets" (A18.8.2 and its tables), as it
-  waits for the owner's view of the renames.
+  same name without "Age" in both short forms. At 1280 x 720 the longer name ran into the Army age strip's end fade
+  (measured: its label ended at 504 px of the 527 px strip, the fade starting at 483; "Muskets" ended at 482), so the
+  age tabs take 8 px each side (was 12 on the right) and the end fade 32 px (was 44): the label now ends at 492, clear
+  of the fade at 495, its mark under the arrow as Muskets' was (9a9273c). DESIGN still says "Age of Muskets"
+  (A18.8.2 and its tables), as it waits for the owner's view of the renames.
 - **S2-2, no class mark on the Army's In battle tiles on phones (06fb1ac).** A named tile drops its corner glyph for
   the glyph and word under its name (T-U6); on phones the slots' container query then hid the word, so the tile had
   no class. A named tile now carries a spare corner glyph, hidden by default and shown where a screen hides the word:
@@ -802,7 +805,7 @@ tree `S/polish/before8` (a573489) on 8207, the worktree on 8206, the production 
 **Boards** (`S/polish/boards8/`, before left, after right): `gallery-{phone,desktop}-1..2.png` (the Army with its
 age tabs and slots, Horse Artillery's card, Mode select, the Result, the War Plan); `army-slots-phone-zoom.png` (the
 In battle band at 844 x 390, before over after); `result-mvp.png` (the MVP at 844 x 390 and 1280 x 720, before and
-after).
+after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before over after).
 
 ## Checks
 
