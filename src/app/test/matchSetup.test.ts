@@ -6,6 +6,7 @@ import { fakeContent } from '@/contracts/fakes/content';
 import { fakeSaveDoc } from '@/contracts/fakes/saveStore';
 import { applyFortMatchRule, commanderId, meta, unlockFortSlot } from '@/meta';
 import { MATCH1, MATCH1_SEED, MATCH1_TRAYS, MATCH2 } from '@/tutorial';
+import { captionsQuiet } from '../battle';
 import { botProfileFor, difficultyTable, difficultyTier, generalOpponent, generalPlan, matchSetupFor, nextMatchNumber, playerSide, quickBattle, standardLevel, tutorialMatch1, tutorialMatch2, withBotForts } from '../matchSetup';
 
 describe('match 1 setup (A8)', () => {
@@ -30,6 +31,15 @@ describe('match 1 setup (A8)', () => {
     expect(s.config.sides[0].loadouts.stone?.units[0]).toBe('bonker');
     expect(Object.keys(s.config.sides[1].loadouts)).toEqual(['stone']);
     expect(s.config.sides[1].loadouts.stone?.units.slice(0, 2)).toEqual(['training_dummy', 'tuskback']);
+  });
+});
+
+describe('first-seen captions in the scripted matches (F1, PLAN 10.3)', () => {
+  it('the training match shows none; the onboarding Short War after it and every other match show them', () => {
+    expect(captionsQuiet(tutorialMatch1(null, content, 'Old Grogg'))).toBe(true);
+    const m2 = tutorialMatch2(fakeSaveDoc({ matchesPlayed: 1 }), content, 'Pip Quickstep', 77);
+    expect(m2.mode).toBe('tutorial');
+    expect(captionsQuiet(m2)).toBe(false);
   });
 });
 

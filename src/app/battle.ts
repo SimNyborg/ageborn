@@ -116,6 +116,15 @@ function hasGenerals(content: CompiledContent): boolean {
   return (content as { generals?: unknown }).generals != null;
 }
 
+/**
+ * The scripted training match (the tutorial format vs Old Grogg, A8) shows no first-seen caption (F1, PLAN 10.3): what
+ * it meets carries to the next match. The onboarding's later scripted matches (Short Wars, tutorial mode) show them
+ * on a calm screen.
+ */
+export function captionsQuiet(setup: Pick<MatchSetup, 'config'>): boolean {
+  return setup.config.format === 'tutorial';
+}
+
 export function createBattle(services: Services, setup: MatchSetup, o: BattleOptions): BattleHandle {
   const content = setup.config.content;
   const sim = services.sim.createSim(setup.config);
@@ -137,7 +146,7 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   });
   // F1: the scripted training match shows no caption (the families met there carry to match 2), and a caption waits
   // while a tutorial prompt is due or showed in the last 10 s
-  const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {}, quiet: setup.mode === 'tutorial', carried: o.captionCarry ?? [] });
+  const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {}, quiet: captionsQuiet(setup), carried: o.captionCarry ?? [] });
   let lastTeachTick = -SIG_CAPTION.quietTicks;
   let teachingProbe: (() => boolean) | null = null;
   // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
