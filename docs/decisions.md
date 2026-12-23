@@ -3656,3 +3656,21 @@ The orchestrator's job 7: the rest of T-C1, T-C8 and batch B4's UI side (T-R4, T
 - **The Alchemist's knot (REVIEW job 8 item 4).** Low on the back of her head it did not read, so it sits on the back
   of her crown again. The orchestrator allowed 1.027 x her shipped sheet's pixels for it (it had measured that with
   her ring of hair); without the ring it measures 1.016 x, inside the 2% rule, so no exception was used.
+
+
+## Signatures drop 1, F1-VIEW: how the stagger, Hardened and the Cover zone read (Track SIG-VIEW; 2026-12-23)
+
+From PLAN 10.3's F1-VIEW brief and captures at 844 × 390 (DPR 1, about 0.9 px per lu). The report is
+`docs/signatures/reports/f1-view.md`.
+- **The stagger gets daze stars as well as its pose.** The reel (190-200 ms, head snapped back) reads in a 1 v 1 but not
+  in a melee pile, so three daze stars burst from the crown into an arc above the HP bar for 430 ms. They use the
+  stun's star, briefly and without its orbit. They play over the bars layer (the `fx` action's `over`), so a formation
+  front's glyph cannot hide them.
+- **A spoiled swing breaks off in front of the face**, at the `head` anchor under the HP bar: three cream shards on an
+  ink rim, 35 ms after the blow. At the hit centre the blow's own flash covered it. It plays on any
+  `knockback.spoiled`, a pushing shove's included.
+- **The Hardened clink is the impact star, dulled:** the same shape, size and keys, steel grey on an ink rim. The hide
+  or plates flash steel grey (`0x9aa1a8`) for 120 ms; a lighter grey hid the star. A big hit stays the warm impact.
+- **Ink rims make the glyphs readable on every preset:** a 1 px `pitch` rim under every white glyph shape instead of a
+  darker disc. The team colour stays the team colour, and white on the rim is 12:1.
+- **A War Cry mutes its crier's swing and shot sounds for 600 ms**, the length of the shout, not only on the tick.

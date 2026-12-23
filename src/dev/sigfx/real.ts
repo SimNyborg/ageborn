@@ -82,6 +82,12 @@ export const REAL_SCENES: Record<string, RealScene> = {
     placements: [...file(0, 0, 'bonker', 3, 880), ...file(0, 1, 'bonker', 2, 880), [0, 1, 'pebbler', 800]],
     ticks: 500,
   },
+  'r.stagger': {
+    title: 'Real: a Bonker against a Bonker: every third bonk staggers (the reel, the daze; a spoiled swing breaks off)',
+    format: 'w1.stone',
+    placements: [[0, 0, 'bonker', 880], [0, 1, 'bonker', 880]],
+    ticks: 400,
+  },
   'r.pack': {
     title: 'Real: a Pack of beasts (Hunting Wolves, Sabertooth)',
     format: 'w1.stone',

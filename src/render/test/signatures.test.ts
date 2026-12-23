@@ -174,13 +174,15 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     expect(fx(small)).toContain('fx.hardened_clink');
     expect(fx(small)).not.toContain('fx.contact_spark');
     expect(sounds(small)).toContain('mat_armour');
-    // a pebble does not make the rhino flash or flinch; a blow that lands does
-    expect(pick(small, 'unitFlash').some((f) => f.id === 5)).toBe(false);
+    // a pebble does not make the rhino flinch, nor flash white: its hide flashes grey (F1), as long as the feel says
+    const flashes = pick(small, 'unitFlash').filter((f) => f.id === 5);
+    expect(flashes).toEqual([{ a: 'unitFlash', id: 5, ms: 120, color: 0x9aa1a8 }]);
     expect(pick(small, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(false);
     expect(pick(small, 'fx').find((f) => f.effectId === 'fx.hardened_clink')?.opts?.['mat']).toBe(SIG_MAT_CODE.hide);
     const big = run(mapper(), [hit({ targetId: 5, sourceId: 2, sourceCard: 'pebbler', damage: 30_000 })]);
     expect(fx(big)).not.toContain('fx.hardened_clink');
     expect(pick(big, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(true);
+    expect(pick(big, 'unitFlash').some((f) => f.id === 5 && f.color === 0x9aa1a8)).toBe(false);
     // the clinked hit's number is the smaller label; a hit that lands is not
     expect(pick(small, 'number')[0]?.small).toBe(true);
     expect(pick(big, 'number')[0]?.small).toBeUndefined();
@@ -238,6 +240,68 @@ describe('signatures: Shove (A18.17.3)', () => {
   });
 });
 
+describe('signatures: the stagger (F1, PLAN 10.3 F1-VIEW 1)', () => {
+  /** Drop 1's shoves push nobody (`knockback: 0`): the sim's knockback event has no length. */
+  const zeroShove = (c: CompiledContent): CompiledContent => {
+    const bonker = c.units['bonker'];
+    if (!bonker) throw new Error('bonker');
+    return { ...c, units: { ...c.units, bonker: { ...bonker, attacks: bonker.attacks.map((a, i) => (i === 0 ? { ...a, shove: { every: 3, knockback: 0 } } : a)) } } };
+  };
+
+  it('a shove that pushes nobody staggers its victim along the blow, with no slide and no push in its dust', () => {
+    const m = mapper(zeroShove(DROP1));
+    run(m, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const out = run(m, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6)], T + 6);
+    expect(pick(out, 'unitStagger')).toEqual([{ a: 'unitStagger', id: 8, dir: 1 }]);
+    expect(pick(out, 'unitKnock')).toHaveLength(0);
+    // the daze over its head (the reel alone is lost in a melee pile), drawn over the bars and glyphs
+    const daze = pick(out, 'fx').filter((f) => f.effectId === 'fx.stagger_daze');
+    expect(daze.map((f) => f.at)).toEqual([{ k: 'unit', id: 8, part: 'head' }]);
+    expect(daze.map((f) => f.over)).toEqual([true]);
+    expect(pick(out, 'fx').filter((f) => f.over).map((f) => f.effectId)).toEqual(['fx.stagger_daze']);
+    // the swing's knockback is the attack's own (0), never a default push
+    expect(pick(out, 'fx').find((f) => f.effectId === 'fx.shove_dust')?.opts).toMatchObject({ distance: 0 });
+  });
+
+  it('a shove that spoiled a windup (F1-SIM\'s `spoiled`) breaks the victim\'s swing off with a fizzle facing the shover', () => {
+    const m = mapper(zeroShove(DROP1));
+    run(m, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const knock = { ...ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6), spoiled: true } as unknown as SimEvent;
+    const out = run(m, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), knock], T + 6);
+    expect(pick(out, 'unitStagger')).toEqual([{ a: 'unitStagger', id: 8, dir: 1, spoiled: true }]);
+    const fizzle = pick(out, 'fx').filter((f) => f.effectId === 'fx.swing_fizzle');
+    expect(fizzle).toHaveLength(1);
+    // at the victim's head (the arc wraps its face), facing the shover (the blow pushed along +x: the arc faces -x)
+    expect(fizzle[0]?.at).toEqual({ k: 'unit', id: 8, part: 'head' });
+    expect(fizzle[0]?.opts?.['dir']).toBe(-1);
+    // a stagger that cancelled nothing has no fizzle
+    const m2 = mapper(zeroShove(DROP1));
+    run(m2, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const plain = run(m2, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6)], T + 6);
+    expect(fx(plain)).not.toContain('fx.swing_fizzle');
+    // a shove that pushes (later drops) and spoils a windup slides its victim and breaks its swing off, without the reel
+    const m3 = mapper(DROP1);
+    run(m3, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const pushed = { ...ev('knockback', { id: 8, fromX: 590_000, toX: 610_000 }, T + 6), spoiled: true } as unknown as SimEvent;
+    const out3 = run(m3, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), pushed], T + 6);
+    expect(pick(out3, 'unitStagger')).toEqual([]);
+    expect(pick(out3, 'unitKnock')).toHaveLength(1);
+    const broke = pick(out3, 'fx').filter((f) => f.effectId === 'fx.swing_fizzle');
+    expect(broke.map((f) => f.opts?.['dir'])).toEqual([-1]);
+  });
+
+  it('only a shove staggers: a zero-length knockback of another cause, or a shove that pushes, does not', () => {
+    const m = mapper(zeroShove(DROP1));
+    const other = run(m, [ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 })]);
+    expect(pick(other, 'unitStagger')).toHaveLength(0);
+    const push = mapper();
+    run(push, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const out = run(push, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 610_000 }, T + 6)], T + 6);
+    expect(pick(out, 'unitStagger')).toHaveLength(0);
+    expect(pick(out, 'unitKnock')).toHaveLength(1);
+  });
+});
+
 describe('signatures: Aimed Shot (A18.17.3)', () => {
   it('an aim sounds its tone and is kept (the reticle and the sight line are the view\'s) until the shot leaves', () => {
     const m = mapper();
@@ -282,6 +346,43 @@ describe('signatures: War Cry (A18.17.3)', () => {
     expect(pick(out, 'unitClip').some((c) => c.id === 10 && c.clip === 'ability')).toBe(true);
   });
 });
+
+describe('signatures: a War Cry is not its crier\'s attack note (F1, review 9b)', () => {
+  /** The Herald as a crier (drop 1's Medieval War Cry): its attack note is the same fanfare as its cry's stand-in. */
+  const heraldCries = (c: CompiledContent): CompiledContent => {
+    const herald = c.units['herald'];
+    const elk = c.units['elk_chieftain'];
+    if (!herald || !elk) throw new Error('cards');
+    return { ...c, units: { ...c.units, herald: { ...herald, abilities: elk.abilities, signature: { family: 'warCry', strongKey: 's', weakKey: 'w', counters: [] } } } };
+  };
+  const shot = (pid: number, tick: number): SimEvent => ev('projectileFired', { pid, from: 12, targetId: 7, toX: 560_000, travelTicks: 4, visualId: 'proj.note' }, tick);
+  const notes = (out: ViewAction[]): number => sounds(out).filter((id) => id === 'trumpet_toot').length;
+
+  it('a ranged crier\'s note is held back on the tick it cries and for the cry\'s length, then plays again', () => {
+    const m = mapper(heraldCries(DROP1));
+    const muteTicks = Math.ceil(signatureTuning(defaultFeelConfig).warCryMuteMs / 50);
+    // the note alone, before any cry
+    expect(notes(run(m, [shot(1, T - 20)], T - 20))).toBe(1);
+    // the cry's tick: its fanfare (the stand-in) and no attack note with it
+    expect(notes(run(m, [ev('abilityUsed', { id: 12, ability: 'periodicShieldAura', x: 720_000 }), shot(2, T)]))).toBe(1);
+    expect(notes(run(m, [shot(3, T + muteTicks)], T + muteTicks))).toBe(0);
+    expect(notes(run(m, [shot(4, T + muteTicks + 1)], T + muteTicks + 1))).toBe(1);
+  });
+
+  it('a melee crier\'s swing sound is held back the same way; a troop that did not cry keeps its own', () => {
+    const m = mapper();
+    const out = run(m, [ev('abilityUsed', { id: 10, ability: 'periodicShieldAura', x: 470_000 }), ev('attackStarted', { id: 10, targetId: 8, windupTicks: 14, attackIndex: 0 }), ev('attackStarted', { id: 11, targetId: 8, windupTicks: 6, attackIndex: 0 })]);
+    const swing = (id: number): boolean => pick(out, 'sound').some((x) => x.id === attackSfx(id));
+    expect(swing(10)).toBe(false);
+    expect(swing(11)).toBe(true);
+  });
+});
+
+/** The attack sound of a unit in `UNITS` (its card's first attack). */
+function attackSfx(id: number): string | undefined {
+  const u = UNITS[id];
+  return u ? DROP1.units[u.card]?.attacks[0]?.sfx : undefined;
+}
 
 describe('signatures: Raider and Plunder (A18.17.3, A18.17.12)', () => {
   it('a raider passing a shooter ducks and weaves (the view\'s, from the state) with its trail and the dash cue', () => {

@@ -121,6 +121,9 @@ import {
   REACT_REDUCE,
   reactionShape,
   recoveryScale,
+  STAGGER,
+  STAGGER_HOLD_MS,
+  staggerShape,
   type AirKind,
   type DeathStyle,
   type HitTier,
@@ -1615,11 +1618,16 @@ class AtlasUnitView implements UnitView {
   private lungeCache = new Map<string, { curve: number[]; from: number }>();
   /** A2: once `react()` has run, `flash()` only flashes (the reaction owns the recoil; views without it keep the flinch). */
   private reacted = false;
-  /** A2: the additive recoil (animation ms, paused by a hitstop), or null. `dir` is the world push direction. */
-  private rx: { t: number; ms: number; dir: 1 | -1; push: number; tilt: number; squash: number } | null = null;
+  /**
+   * A2: the additive recoil (animation ms, paused by a hitstop), or null. `dir` is the world push direction; `stagger`
+   * draws a shove's stagger (F1) in place of a hit's recoil.
+   */
+  private rx: { t: number; ms: number; dir: 1 | -1; push: number; tilt: number; squash: number; stagger?: true } | null = null;
   /** A2: the hit-pose insert over a walk or a cut recovery (animation ms; -1 when none) and the clip it draws. */
   private insertT = -1;
   private insertAnim = 'hit';
+  /** How long the insert holds the hit pose's extreme (a stagger holds it longer, F1). */
+  private insertHoldMs = HIT_INSERT_MS[1];
   private insertAt = -Infinity;
   /** A2/A8: the lift arc (game ms, never paused by a hitstop: the battle view moves x on the same clock), the landing squash. */
   private air: { t: number; ms: number; lift: number; kind: AirKind; tumble: boolean; onLand?: () => void } | null = null;
@@ -2198,6 +2206,38 @@ class AtlasUnitView implements UnitView {
   }
 
   /**
+   * F1 (items 51/52, A18.17.3; duck-typed): a shove that pushed nobody staggers this troop. It reels back along `dir`
+   * (world) on its feet, the head snapped back and held a beat, then recovers (`STAGGER` by its mass, 150-200 ms;
+   * Reduce motion keeps the shape at `REACT_REDUCE`). The sim cancelled its pending windup with it: a swing short of
+   * its impact frame ends here, as under a knockback, and the hit pose shows (held `STAGGER_HOLD_MS` over a walk). A
+   * pose, not particles, so it reads in Lite and with Reduce motion; a spoiled swing's fizzle is the mapper's effect.
+   */
+  stagger(dir: 1 | -1): void {
+    if (this.destroyed || this.dead || this.frozenPose) return;
+    this.cancelSwing();
+    const m = STAGGER[this.mass()];
+    const k = this.reduceMotion ? REACT_REDUCE : 1;
+    this.reacted = true;
+    this.flinchT = -1;
+    this.squashT = -1;
+    this.rx = { t: 0, ms: m.ms, dir: dir < 0 ? -1 : 1, push: m.pushLu * k, tilt: ((m.tiltDeg * Math.PI) / 180) * k, squash: m.squash * k, stagger: true };
+    if (this.stunned) return;
+    const hitAnim = this.def.clips['hit']?.ref ?? 'hit';
+    if ((this.sheet.animations[hitAnim]?.length ?? 0) < 2) return;
+    const a = this.action;
+    // a hit clip (the cut swing's, or one playing) carries the reel; a spawn or a held pose keeps its frames; a swing
+    // that already landed keeps its follow-through (the recoil alone)
+    if (a && (a.name === 'hit' || a.name === 'spawn' || a.hold || isAttackAnim(a.anim) || a.name === 'attack' || a.name === 'ability')) return;
+    if (this.isMoving() || a) {
+      if (this.insertT < 0) this.startInsert(hitAnim);
+      if (this.insertT >= 0) this.insertHoldMs = Math.max(this.insertHoldMs, STAGGER_HOLD_MS);
+      return;
+    }
+    this.insertT = -1;
+    this.play('hit');
+  }
+
+  /**
    * A2/A8 (duck-typed): a lift arc of the body over `ms` (the battle view moves x): a sim knockback (a hop with a
    * backward tilt; with `tumble`, a backflip about the hit centre), or a pounce or leap (a stretched take-off nose up,
    * the nose dipping toward the landing). The R2 frame lock lets go for the arc and re-plants on landing, where the
@@ -2328,6 +2368,7 @@ class AtlasUnitView implements UnitView {
     this.insertAnim = anim;
     this.insertT = 0;
     this.insertAt = this.clockMs;
+    this.insertHoldMs = HIT_INSERT_MS[1];
   }
 
   /** The impact point of an attack clip (A shares the manifest's; a variant may carry its own, ANIM_SPEC 2.0). */
@@ -2739,7 +2780,7 @@ class AtlasUnitView implements UnitView {
       }
       if (this.insertT >= 0) {
         this.insertT += animDt;
-        if (this.insertT >= HIT_INSERT_MS[0] + HIT_INSERT_MS[1]) this.insertT = -1;
+        if (this.insertT >= HIT_INSERT_MS[0] + this.insertHoldMs) this.insertT = -1;
       }
       // R8: lean against acceleration (ground) or pitch with it (flyers), at most 3 degrees, eased
       const v = this.gaitV ?? 0;
@@ -2851,7 +2892,7 @@ class AtlasUnitView implements UnitView {
     // A2: the additive recoil (push along the blow, the head snapping back about the feet, the squash)
     let xr = 0;
     if (this.rx) {
-      const s = reactionShape(this.rx.t / this.rx.ms);
+      const s = this.rx.stagger ? staggerShape(this.rx.t / this.rx.ms) : reactionShape(this.rx.t / this.rx.ms);
       ox += this.rx.dir * this.rx.push * s.push;
       xr += this.rx.dir * this.rx.tilt * s.tilt;
       const q = this.rx.squash * s.squash;

@@ -184,3 +184,72 @@ describe('atlas pose loops (items 51/52)', () => {
     expect(animOf(s, shown(v))).toBe('shield_lock');
   });
 });
+
+describe('the stagger pose (F1, PLAN 10.3 F1-VIEW 1)', () => {
+  type StaggerView = PoseView & { stagger(dir: 1 | -1): void; react(tier: 'light', dir: 1 | -1): void };
+
+  /** The body's tilt (radians, about the feet) every 10 ms over `ms`. */
+  function tilts(v: UnitView, ms: number): number[] {
+    const out: number[] = [];
+    for (let t = 0; t < ms; t += 10) {
+      v.update(10);
+      out.push(body(v).rotation);
+    }
+    return out;
+  }
+
+  it('a staggered troop reels back on its feet and holds it a beat, then stands again within about 200 ms', () => {
+    const s = sheet(false);
+    const v = view('unit.bonker', s) as StaggerView;
+    v.setPose(pose(100));
+    v.play('idle', { loop: true });
+    v.update(16);
+    const still = body(v).rotation;
+    // the blow comes from the left: it reels along +x (a clockwise turn about the feet is negative for this view)
+    v.stagger(1);
+    const r = tilts(v, 260).map((x) => Math.abs(x - still));
+    const peak = Math.max(...r);
+    expect(peak).toBeGreaterThan((10 * Math.PI) / 180);
+    // the head snaps back fast and stays back (dazed) past the first third
+    expect(r.findIndex((x) => x >= peak * 0.95)).toBeLessThanOrEqual(3);
+    expect(r[6] ?? 0).toBeGreaterThan(peak * 0.8);
+    // and it is over by 200 ms (a hit's recoil of the same troop is far smaller)
+    expect(r[21] ?? 1).toBeLessThan((0.5 * Math.PI) / 180);
+    expect(animOf(s, shown(v))).not.toBe('attack');
+    const hit = view('unit.bonker', s) as StaggerView;
+    hit.setPose(pose(100));
+    hit.play('idle', { loop: true });
+    hit.update(16);
+    hit.react('light', 1);
+    expect(Math.max(...tilts(hit, 260).map((x) => Math.abs(x)))).toBeLessThan(peak * 0.5);
+  });
+
+  it('cuts a swing still winding up (the sim spoiled it): the hit pose shows in place of the strike', () => {
+    const s = sheet(false);
+    const v = view('unit.bonker', s) as StaggerView;
+    v.setPose(pose(100));
+    v.play('attack', { impactAtMs: 400 });
+    v.update(120);
+    expect(animOf(s, shown(v))).toBe('attack');
+    v.stagger(-1);
+    v.update(16);
+    expect(animOf(s, shown(v))).toBe('hit');
+  });
+
+  it('keeps its shape with Reduce motion, smaller', () => {
+    const s = sheet(false);
+    const peakOf = (reduce: boolean): number => {
+      const v = view('unit.bonker', s) as StaggerView & { setMotion(m: { reduce: boolean; lite: boolean }): void };
+      v.setMotion({ reduce, lite: false });
+      v.setPose(pose(100));
+      v.play('idle', { loop: true });
+      v.update(16);
+      v.stagger(1);
+      return Math.max(...tilts(v, 220).map((x) => Math.abs(x)));
+    };
+    const full = peakOf(false);
+    const reduced = peakOf(true);
+    expect(reduced).toBeGreaterThan(0);
+    expect(reduced).toBeLessThan(full);
+  });
+});
