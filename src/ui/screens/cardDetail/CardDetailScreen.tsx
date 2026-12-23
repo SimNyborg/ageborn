@@ -58,7 +58,7 @@ import { OddsSheet } from '../../components/OddsSheet';
 import { oddsModel } from '../../components/oddsModel';
 import type { RouteOf } from '../../router';
 import { useUi } from '../context';
-import { cardDef, cardGlyph, cardRarity, cardTile, hitsOf, isOwned, keyStatIds, modsOf, turretStats, unitStats, upgradeState, type StatRow } from '../model/cards';
+import { cardDef, cardGlyph, cardRarity, cardTile, detailCounterClasses, hitsOf, isOwned, keyStatIds, modsOf, turretStats, unitStats, upgradeState, type StatRow } from '../model/cards';
 import { activePlan, AGE_SHORT_KEY, assignCard, equipSlot, fieldSlotLockKeys, fieldSlotOpen, fortSlotOpen, normalizeLoadout, slotOfCard } from '../model/plan';
 import { powerSourceText } from '../model/powerText';
 import { PowerFacts } from './PowerFacts';
@@ -481,8 +481,10 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   const sig = def.kind === 'unit' ? def.signature : undefined;
   const kw = def.kind === 'unit' ? unitKeywords(content, def) : null;
   const myCls = tile.cls;
-  const strongNote = myCls && tile.strong?.length ? tile.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
-  const weakNote = myCls && tile.weak?.length ? tile.weak.map((c) => counterNoteKey(c, myCls)).find(Boolean) : null;
+  // the class rows, less the classes the signature's named lines contradict (F1; every live card keeps its rows)
+  const classes = def.kind === 'unit' ? detailCounterClasses(content, def, t) : { strong: tile.strong ?? [], weak: tile.weak ?? [] };
+  const strongNote = myCls && classes.strong.length ? classes.strong.map((c) => counterNoteKey(myCls, c)).find(Boolean) : null;
+  const weakNote = myCls && classes.weak.length ? classes.weak.map((c) => counterNoteKey(c, myCls)).find(Boolean) : null;
 
   return (
     <ScreenFrame
@@ -568,13 +570,13 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
           {def.kind === 'fort' ? (
             <FortFacts def={def} content={content} t={t} locale={locale} strong={tile.strong ?? []} weak={tile.weak ?? []} more={tags} />
           ) : null}
-          {def.kind === 'unit' && ((tile.strong?.length ?? 0) > 0 || (tile.weak?.length ?? 0) > 0) ? (
+          {def.kind === 'unit' && (classes.strong.length > 0 || classes.weak.length > 0) ? (
             <section class="cd-counters" data-testid="counter-classes">
-              {tile.strong?.length ? (
+              {classes.strong.length ? (
                 <div class="cd-crow cd-crow--good" data-testid="class-strong">
                   <span class="cd-crow__label">{t('ui.card.strongVs')}</span>
                   <span class="cd-crow__icons">
-                    {tile.strong.map((c) => (
+                    {classes.strong.map((c) => (
                       <span key={c} class="cd-crow__cls">
                         <ClassIcon id={c} size={24} />
                         {t(CLASS_NAME_KEY[c])}
@@ -584,11 +586,11 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
                   {strongNote ? <span class="cd-crow__note">{t(strongNote)}</span> : null}
                 </div>
               ) : null}
-              {tile.weak?.length ? (
+              {classes.weak.length ? (
                 <div class="cd-crow cd-crow--bad" data-testid="class-weak">
                   <span class="cd-crow__label">{t('ui.card.weakVs')}</span>
                   <span class="cd-crow__icons">
-                    {tile.weak.map((c) => (
+                    {classes.weak.map((c) => (
                       <span key={c} class="cd-crow__cls">
                         <ClassIcon id={c} size={24} />
                         {t(CLASS_NAME_KEY[c])}

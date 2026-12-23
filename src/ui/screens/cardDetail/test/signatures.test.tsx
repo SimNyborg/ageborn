@@ -3,9 +3,13 @@
  * troop shows its keyword chips, its one-line card text and its "Strong:" and "Weak:" lines above the class rows, and
  * the album shows each troop's keyword and a keyword filter. On live content nothing of it shows (A18.17.13).
  */
+import { content } from '@/content';
 import { contentFor } from '@/content/drops';
+import { unitClass } from '@/core/cardClass';
 import { i18n } from '@/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
+import { counterClasses, detailCounterClasses, namedTroops } from '../../model/cards';
+import { CLASS_NAME_KEY } from '../../../components/ClassIcon';
 import { text } from '../../test/dom';
 import { mount, rawKeyIn, type Mounted } from '../../test/harness';
 
@@ -68,6 +72,56 @@ describe('card detail: the signature block', () => {
       expect(m.q('[data-testid="card-sig"]'), id).toBeNull();
       m.unmount();
       m = null;
+    }
+  });
+});
+
+describe('card detail: the class rows beside the named lines (F1)', () => {
+  const t = (k: string): string => i18n.t(k);
+
+  it('drops a strength the Weak line names a card of, and a weakness the Strong line names one of', () => {
+    let changed = 0;
+    for (const id of sig1.order.units) {
+      const def = sig1.units[id]!;
+      if (!def.signature) continue;
+      const base = counterClasses(sig1, def);
+      const rows = detailCounterClasses(sig1, def, t);
+      const weakNamed = def.signature.counters.map((c) => unitClass(sig1.units[c]!));
+      const strongNamed = namedTroops(sig1, def, t(def.signature.strongKey), t).map((u) => unitClass(u));
+      for (const c of rows.strong) expect(weakNamed, `${id} strong ${c}`).not.toContain(c);
+      for (const c of rows.weak) expect(strongNamed, `${id} weak ${c}`).not.toContain(c);
+      // only those go: the rest of the rows, in their order
+      expect(rows.strong, id).toEqual(base.strong.filter((c) => !weakNamed.includes(c)));
+      expect(rows.weak, id).toEqual(base.weak.filter((c) => !strongNamed.includes(c)));
+      if (rows.strong.length !== base.strong.length || rows.weak.length !== base.weak.length) changed += 1;
+    }
+    expect(changed).toBeGreaterThan(10);
+  });
+
+  it('reads the Strong line by its names, plurals too, and never part of a word', () => {
+    const bolas = sig1.units['bolas_thrower']!;
+    expect(namedTroops(sig1, bolas, t(bolas.signature!.strongKey), t).map((u) => u.id)).toEqual(['tuskback']);
+    const pike = sig1.units['warhammer_sergeant']!;
+    expect(namedTroops(sig1, pike, 'Footmen and Pikemen hold; Squires run.', t).map((u) => u.id).sort()).toEqual(['footman', 'pikeman', 'squire_pair']);
+    expect(namedTroops(sig1, pike, 'Footmanship and Pikemanlike.', t)).toEqual([]);
+  });
+
+  it('Hide Shield no longer reads strong against the classes its Weak line names', () => {
+    m = detail('hide_shield');
+    const def = sig1.units['hide_shield']!;
+    const named = new Set(def.signature!.counters.map((c) => unitClass(sig1.units[c]!)));
+    const base = counterClasses(sig1, def).strong;
+    expect(base.some((c) => named.has(c))).toBe(true);
+    const strongRow = m.q('[data-testid="class-strong"]');
+    const shown = strongRow ? text(strongRow) : '';
+    for (const c of base.filter((x) => named.has(x))) expect(shown, c).not.toContain(i18n.t(CLASS_NAME_KEY[c]));
+    expect(rawKeyIn(m.container)).toBeNull();
+  });
+
+  it('leaves every live card and every card without a signature as it was', () => {
+    for (const id of content.order.units) {
+      const def = content.units[id]!;
+      expect(detailCounterClasses(content, def, t), id).toEqual(counterClasses(content, def));
     }
   });
 });
