@@ -3665,3 +3665,32 @@ DPR 2 (`item1/webkit/<tag>/<agent>_<vp>/`).
   1x copy). The 1x copies are the rest of each deck, the queue and the next age; they move up when their units walk on.
 - Stand-ins (a unit drawn before its sheet is in) are counted the same with either budget: 41 on round 8 with either
   agent, 48 on live, all of them from the fast-forward's jumps of 2,400 ticks (a war at real time loads ahead).
+- A late-age war (the same set-up in `w4.industrial`: Industrial to Cosmic, ending in Cosmic at tick 9,730; shots
+  every 3,000 ticks): the same. Safari plans 8-12 HD and 0-13 at 1x within 187-210 MB (the leaving room above 200),
+  the default agent 10-18 HD within 187-318 MB; every unit on the lane draws HD on both (0 of 6-21 on a 1x copy).
+  Stand-ins 23 on Safari against 17-20 on the default agent, again from the fast-forward's jumps.
+- Side by side at 844 x 390 (`S/review/j10/webkit_cosmic_pair.jpg`, the same Cosmic moment) the troops are the same.
+  What differs is older than this change: on WebKit the world HD tier has no room, so bases and turrets draw their 1x
+  sheets there (since R1), a step softer on a DPR 3 iPhone than on Chromium; effects are not under the unit budget.
+
+**Verdict, the WebKit budget: can ship.** Nothing on the lane looks softer or smaller on an iPhone-class browser; the
+price is more copy changes off the lane (each a load and an upload).
+
+**CI-FIX's live catch-up (993de73, 4ebc76c).** `bin/catchup10.mjs` on both production builds, in the quiet window
+(22:01-22:08 UTC): a veteran's Ranked battle from Home (the online preview, a live session), 844 x 390 at DPR 2, the
+CPU throttled by the DevTools protocol once the battle runs; a stance segment and a tray card tapped every 4 s for 64 s
+as a player does, every command the HUD issued recorded by wrapping the session's `issue` (it drops a command while the
+battle catches up), every drawn frame's interval, tick, catch-up and cue (`item1/catchup/`).
+
+| CPU | Build | Frames p50 / p95 / max (ms) | Game time a frame p50 / max (ms) | Taps that took | Commands dropped |
+|---|---|---|---|---|---|
+| 4x | live | 66 / 100 / 300 | 50 / 250 | 15 of 15 | 0 |
+| 4x | round 8 | 50 / 83 / 300 | 50 / 250 | 15 of 15 | 0 |
+| 6x | live | 84 / 150 / 300 | 100 / 250 | 14 of 14 | 0 |
+| 6x | round 8 | 83 / 133 / 349 | 100 / 300 | 15 of 15 | 0 |
+
+At 4x and 6x this machine's frames stay under B6's 250 ms clamp, so neither build ever owes a frame's excess: no
+catch-up, no cue, no lost command, and the two play the same. CI-FIX's path starts where frames pass the clamp (CI's
+software-GL browsers, a weak phone): a second quiet window measures 12x and 20x and the hidden tab by the page's real
+visibility path (live.spec's way: hidden, then visible with the wall clock moved on 8 s; the first window's hidden tab
+used the dev hook `live.dev.away`, which the two builds treat differently, so it is not counted).
