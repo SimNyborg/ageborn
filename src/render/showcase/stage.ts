@@ -180,6 +180,11 @@ const COVER_OVERLAP = 0;
 const SWING_CLIPS = ['idle', 'attack', 'attack_b', 'attack_c', 'attack_alt'] as const;
 /** Room kept free at the top for the caption and play/pause row, px. */
 const TOP_ROOM_PX = 40;
+/**
+ * The highest a mark's bar top may sit on the stage, px from its top: the controls row (8 px padding, 44 px buttons),
+ * then a formation glyph's half (10 px) and its lift over the bar (`GLYPH_LIFT_PX`, 15 px, in render's signature feel).
+ */
+const MARKS_TOP_PX = 78;
 /** The Training Dummy's drawn reach behind its feet (lu), until a troop stage measures it. */
 const DUMMY_BACK = 22;
 
@@ -1898,7 +1903,9 @@ export class ShowcaseStage implements ShowcaseHandle {
       teamColor: (side) => teamColor(this.req.teamPreset, side),
       tick: () => Math.floor(this.clockMs / 50),
       alpha: () => (this.clockMs % 50) / 50,
-      barTop: (u) => u.y + u.view.anchors.head.y - 12,
+      // a mark over a troop (a formation's glyph, a state pip) stays clear of the controls row: on a short stage a
+      // keyword beat's troops reach the top, where the glyph would sit under the caption (F1)
+      barTop: (u) => Math.max(u.y + u.view.anchors.head.y - 12, (MARKS_TOP_PX - this.world.position.y) / Math.max(0.0001, this.scale)),
       barWidth: (u) => barWidthLu(u.sizeLu),
       emitOn: (effectId, unitId, part, opts, priority) => {
         const a = this.actors.get(unitId);
