@@ -112,7 +112,7 @@ batch of the list exactly once; shard 5 adds the bench and runs it last, alone.
 |---|---|---|---|
 | 1 | `^(g1\.(stone\|bronze)\.\|g7\.exploits\.short\.a$)` | G1 Stone and Bronze (16), G7's B12 Short | about 85 |
 | 2 | `^(duels$\|g1\.medieval\.\|g1p\.)` | the duels, G1 Medieval (6), the probes (5) | about 70 |
-| 3 | `^(g6\.\|sigrows$)` | G6 (11), `sigrows` | about 85 |
+| 3 | `^(g6\.\|sigrows$)` | G6 (11), `sigrows` (its War Path rows about 15 minutes) | about 90 |
 | 4 | `^(g5\.\|g7\.mirror\.\|g7\.exploits\.[a-z]+\.b$\|g7\.lane$\|g7\.forts\.)` | G5 and its live rules (6), G7's mirrors, A18 and power rows, lane, camps (7) | about 80 |
 | 5 | `^(g7\.exploits\.standard\.a$\|live\.)`, then `bench` | G7's B12 Standard, G7's live baselines (9), the bench | about 80, the bench 15-20 more |
 
@@ -129,7 +129,9 @@ mkdir -p reports/sig1-release reports/sig1-release-live                 # git ad
 git add -f reports/sig1-release reports/sig1-release-live
 ```
 
-The environment applies to the list, the tiny check and the run alike. Nothing else is needed on a machine of its
+The environment applies to the list, the tiny check and the run alike. The tiny check took 15-130 seconds a batch on
+the shared machine at load 25-30 (every batch of the kit, 36 of them and the bench, on b1349a3 with f1-gates), so a
+shard's check is a few minutes on a machine of its own. Nothing else is needed on a machine of its
 own: no `GATES_HEAVY` or `GATES_QUIET`, no `GATES_TAG`, the default timeout (240 minutes a batch; the longest batch
 is about 25 minutes) and the default folders.
 
