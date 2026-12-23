@@ -3562,7 +3562,7 @@ other branches). The causes and the fixes:
   live.spec:248, at 17 ticks/s: the sim fell behind real time), and the cooldown tap landed on the cue (Chromium,
   live.spec:248: no denial tag). A frame now runs its own excess itself, up to 5 s of game time
   (`SLOW_FRAME_RUN_MS`); an absence (a hidden tab back, a suspend) still runs in slices under the cue. Measured in
-  Chromium at 4x CPU throttling on a ranked battle:
+  Chromium at 4x CPU throttling on a ranked battle, 40 s each (a shared, busy machine; the two runs 40 minutes apart):
 
   | | frames p50 | cue up | catching up between frames | ticks/s |
   |---|---|---|---|---|
@@ -3605,8 +3605,10 @@ other branches). The causes and the fixes:
   war (every card owned, the biggest decks): peak 324 MB against 435-454; unit sheets 100 MB HD + 96 MB 1x (7 HD and 14
   1x at the peak); 113 copy changes and 65 HD + 74 1x loads against 45-49 and 61 HD + 25-29 1x, 1.45 GB uploaded as
   before. The price is more copy changes for the biggest collections (each a load and an upload, tens of ms on an
-  iPhone); the lane's units get HD first. Both runs here lost their opening art wait to a machine at load 35-45 (round 3
-  drew 3-6 units by their stand-ins at the opening under either budget), so these are peaks, not the opening check.
+  iPhone); the lane's units get HD first. Review 2 (Customize, then a war): peak 366 MB against 458-469; unit sheets
+  186 MB HD + 25 MB 1x; no stand-in at the opening; 73 copy changes and 44 HD + 47 1x loads against 10-20 and 40-43 HD
+  + 5-10 1x. Round 3's run here lost its opening art wait to a machine at load 35-45 (it drew 3-6 units by their
+  stand-ins at the opening under either budget, 320 MB included), so its numbers are a peak, not the opening check.
   This gives headroom but may not end the crashes: they came at totals from 299 MB, and W0's bisection saw the WebKit
   web process grow from 2.2 to 4.4 GB over a war whatever the game did. CI's retry still absorbs a single crash.
 - **CI must confirm** what WebKit runs only there: live.spec's eight cases in WebKit, memory.spec's three wars in
