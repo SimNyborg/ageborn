@@ -19,6 +19,9 @@ Animation (ANIM_SPEC G1, appendix B for guns: kneeling shot, hip snap shot):
             off a shot without aiming (the held extreme is the low crouch with the gun at the hip)
   hit       light: head snaps back, the plume flops, eyes squeezed
   die       D2 topple: falls flat on his face like a plank, the shako rolls, X eyes and tongue
+  hop_back  (signatures drop 2, Backstep; the extras sheet) A HOP BACK FROM THE BAYONETS: a spring off both feet,
+            knees tucked under him in the air with the musket snatched across his chest, the legs reaching for the
+            ground and a crouched landing, eyes on the foe the whole way; the view's leap carries the arc
 """
 import math
 
@@ -511,6 +514,37 @@ def _die(k):
     return pose
 
 
+# -- hop_back (signatures drop 2, Backstep: A18.17.17; pipeline.POSE_CLIPS, the extras sheet) ------------------------
+# The view plays it over the sim's 300 ms hop (`unitLeap`: the arc, the take-off stretch, the landing squash and dust
+# are the view's), so the body stays over its feet here and the clip draws the legs and arms: the spring (both knees
+# give, the weight over the toes), the push (the legs whip straight, up on his toes), the tuck (knees up under him,
+# the musket snatched across the chest, the plume and coat tails a frame late), the reach (the legs stretch down for
+# the ground) and the crouched landing, his eyes on the foe the whole way. 6 unique frames, 350 ms: the landing
+# frame lands with the hop at about 300 ms and holds through the view's landing squash.
+HOP_MS = [40, 50, 70, 70, 60, 60]
+#         body (x, z, q), torso, head, musket (grip x, z, deg), near foot (x, lift, ang), far foot (x, lift, ang)
+HOP = [((1.0, -5.0, -0.06), -14, -6, (4.0, 27.0, 55.0), (3.0, 0.0, 0.0), (-5.0, 0.0, 0.0)),       # spring
+       ((-1.5, 3.0, 0.07), 6, -2, (6.0, 33.0, 40.0), (-3.0, 0.5, -40.0), (-8.0, 2.0, -50.0)),    # push
+       ((-2.0, 7.0, 0.0), 2, -8, (7.0, 37.0, 28.0), (9.0, 16.0, 20.0), (0.0, 13.0, 10.0)),       # tuck
+       ((-2.5, 6.0, 0.0), -2, -6, (7.0, 36.0, 30.0), (9.0, 13.0, 16.0), (1.0, 11.0, 8.0)),       # tuck, falling
+       ((-1.5, 2.5, 0.03), -6, -4, (6.0, 32.0, 40.0), (6.0, 4.0, 12.0), (-4.0, 3.0, 4.0)),       # reach
+       ((0.5, -6.0, -0.09), -15, -4, (4.0, 26.0, 52.0), (4.0, 0.0, 0.0), (-5.0, 0.0, 0.0))]       # land
+
+
+def _hop_pose(f):
+    (bx, bz, q), lean, head, (gx, gz, deg), near, far = HOP[f]
+    pose = merge(hold(gx, gz, deg), {"torso": {"r": lean}, "head": {"r": head}, "pupils": {"x": 0.6}},
+                 M.body_about((0, 0, 20), x=bx, z=bz, q=q))
+    pose = G.plant(RIG, pose, LEGS, r=near, l=far, max_drop=6.0)
+    if f in (1, 2, 3):
+        return merge(pose, F.expr("o"), {"brow": {"z": 1.6}})
+    return merge(pose, F.expr("grit"), {"brow": {"z": -1.0 if f == 5 else -0.6}})
+
+
+def _hop_back():
+    return M.clip("hop_back", [_hop_pose(f) for f in range(len(HOP_MS))], HOP_MS)
+
+
 def clips():
     attack, attack_b = _attack_clip(), _attack_b()
     # aimed up about 45 and 70 degrees at flyers (both attacks; the extras sheet)
@@ -524,7 +558,7 @@ def clips():
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 9)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-    ] + aimed_a + aimed_b
+    ] + aimed_a + aimed_b + [_hop_back()]
     for v in aimed_a:
         AIMED.check_timing(attack, v)
     for v in aimed_b:
