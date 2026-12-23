@@ -3720,3 +3720,33 @@ Charge player, so it comes with F1-AI's stance changes, item 1). Both are one ma
 **Verdict, item 6: can ship.** S2-1 is fixed. Asks: 0 S1, 0 S2, 1 nit (trace the 27-run against a Charge player at
 tier V in Short War, seed and seat in `grid_short_sig0.txt`'s T5 row, and the 38-run with drop 1, when F1-AI or SIG-AI
 next touch the bot).
+
+### 4. Wave D's backdrops: the 24 scenes composed by hand (WORLD-D job 5)
+
+What I judged: WORLD-D's before/after pairs of all 24 scenes in battle at game scale (`S/world-d/boards/j5/pairs/`, 47
+of 48: the Desert Airbase has no desktop pair), stacked per age (`S/review/j10/item4/boards/wd_<age>_phone.jpg`); my
+own Lite captures of every scene with a battle running (`scen-j10.json` `s_*`, round 8, `lite=1`: the art's quality and
+the view's Graphics, frame 90, two troops a side); the frame time below.
+
+**Frame time** (`bin/bdframes10.mjs` in the quiet window, 22:08-22:23 UTC, after SIG-UI's stray `tsc` of 22:04-22:07):
+a one-age war (`w1.<age>`) with the scene on both halves, your side on the autopilot, 844 x 390 at DPR 2, the Graphics
+setting forced, the CPU throttled 4x for 20 s once the battle runs, live and round 8 interleaved. Software GL
+(SwiftShader), so the absolute numbers are this machine's; the pairs are what counts.
+
+| Scene | Graphics | Live: fps (frame p50 / p95 ms) | Round 8 |
+|---|---|---|---|
+| Monsoon River (the heaviest in bytes) | High | 8.0 (117 / 150) | 8.3 (117 / 150) |
+| | Lite | 20.6 (50 / 67) | 20.4 (50 / 67) |
+| City Skyline (the most props) | High | 8.2 (117 / 150) | 8.4 (117 / 150) |
+| | Lite | 18.3 (50 / 83) | 21.0 (50 / 67) |
+| Skyway Metropolis | High | 8.1 (117 / 150) | 8.9 (117 / 133) |
+| | Lite | 22.4 (50 / 67) | 22.9 (50 / 67) |
+| Smoke Mountain | High | 7.8 (133 / 150) | 8.5 (117 / 150) |
+| | Lite | 21.9 (50 / 50) | 20.0 (50 / 67) |
+| Viaduct Gorge | High | 8.3 (117 / 150) | 7.8 (133 / 150) |
+| | Lite | 18.7 (50 / 67) | 19.1 (50 / 83) |
+| Nebula Shipyard | High | 7.0 (150 / 167) | 8.0 (117 / 150) |
+| | Lite | 18.8 (50 / 67) | 21.9 (50 / 67) |
+
+No scene costs a phone more: round 8 is level or faster in nine pairs of twelve, and the three that are slower (Viaduct
+Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run spread the faster pairs show.
