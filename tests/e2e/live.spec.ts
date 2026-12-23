@@ -13,6 +13,15 @@
  * (`clickCard`), and no check races their proposal's 8 s window (a card that ran out makes way for a fresh one).
  * Your own proposals go through `proposeFromMenu` (2026-11-02): one mouse input per tap, and a proposal refused while
  * the match catches up (a slow frame starts one; the refusal has no tag) is tried again once the catch-up is over.
+ * CI-FIX (2026-12-23), after a red run a day on CI's software-GL machines, where a single frame can take 6-10 s:
+ * `watchFor` is a MutationObserver in the page (a frame-by-frame poll could miss a tag added and taken off between two
+ * frames); every tap waits for a steady battle (`steady`: no catch-up, no "Catching up" cue, which takes taps meant for
+ * the HUD under it) and is made again when it showed nothing (`tapUntilSeen`, `clickCard`); a proposal that went out is
+ * never made twice; the cases whose checks would race the 8 s window or the 15 s cooldown lengthen them for their
+ * match (`dev.tempoRules`), while the default 8 s ring and bar are still checked under Reduce motion; and the hidden-tab
+ * case waits for the frame that owes the time before it waits for the catch-up to end. The game side of the same runs
+ * (`session.ts`): a slow frame's own excess is now caught up within that frame, so a slow device is no longer left
+ * catching up between frames (input held, the opponent frozen, the cue over the HUD).
  */
 import { expect, test, type Page } from '@playwright/test';
 import { watchPage } from './helpers';
@@ -54,50 +63,71 @@ async function veteranHome(page: Page, o: { reduceMotion?: boolean } = {}): Prom
   await expect(page.getByTestId('play')).toBeVisible({ timeout: 20_000 });
 }
 
-/** A computed style of the first element matching `sel`. */
-function styleOf(page: Page, sel: string, prop: 'animationDuration' | 'animationName' | 'opacity'): Promise<string | null> {
-  return page.evaluate(([s, p]) => {
-    const el = document.querySelector(s as string);
-    return el ? getComputedStyle(el)[p as 'opacity'] : null;
-  }, [sel, prop] as const);
-}
-
 type Caught = { animationName: string; animationDuration: string };
+/** A watch armed in the page; `seen` waits up to `timeout` from its call (default 20 s) for what it caught. */
+type Watch = { seen(timeout?: number): Promise<Caught> };
+
+let watches = 0;
 
 /**
- * Watches in the page, every frame, for the first frame in which every selector matches, and returns the first
- * one's animation then. A transient tag or bubble (1.8-2.4 s) is caught as it renders, whatever the round trips
- * cost: on CI's software-GL machines a click and the next assertion can take seconds between them, past a short
- * tag's life. Start it before the action that shows the element.
+ * Arms a watch in the page for the first moment every selector matches at once and keeps the first one's animation
+ * then. A MutationObserver sees each change of the page as it is made, so a transient tag, bubble or card (1.8-2.4 s)
+ * is caught whatever the frames and round trips around it cost (CI-FIX, 2026-12-23: the watch polled once a frame
+ * before, and on CI's software-GL WebKit, with frames of up to 6-10 s, the frame that added "2x agreed" and the one
+ * that took it off could both run before the poll). Arm it before the action that shows the element; it checks at
+ * once too.
  */
-function watchFor(page: Page, sels: string[], timeout = 20_000): Promise<Caught> {
-  const seen = page
-    .waitForFunction(
-      (list) => {
-        const els = (list as string[]).map((s) => document.querySelector(s));
+async function watchFor(page: Page, sels: string[]): Promise<Watch> {
+  const key = `w${(watches += 1)}`;
+  await page.evaluate(
+    ([k, list]) => {
+      const w = window as unknown as { __caught?: Record<string, { animationName: string; animationDuration: string } | null> };
+      const store = (w.__caught ??= {});
+      store[k] = null;
+      const check = (): boolean => {
+        const els = list.map((s) => document.querySelector(s));
         if (els.some((e) => e === null)) return false;
         const cs = getComputedStyle(els[0]!);
-        return { animationName: cs.animationName, animationDuration: cs.animationDuration };
-      },
-      sels,
-      { polling: 'raf', timeout },
-    )
-    .then((h) => h.jsonValue() as Promise<Caught>);
-  // a watch the test no longer awaits (it failed earlier) must not end as an unhandled rejection
-  seen.catch(() => undefined);
-  return seen;
+        store[k] = { animationName: cs.animationName, animationDuration: cs.animationDuration };
+        return true;
+      };
+      if (check()) return;
+      const mo = new MutationObserver(() => {
+        if (check()) mo.disconnect();
+      });
+      mo.observe(document, { subtree: true, childList: true, attributes: true });
+    },
+    [key, sels] as const,
+  );
+  // the page keeps what it caught, so the wait starts only when asked: a slow action between never eats into it
+  const seen = (timeout = 20_000): Promise<Caught> =>
+    page
+      .waitForFunction((k) => (window as unknown as { __caught?: Record<string, Caught | null> }).__caught?.[k] ?? false, key, { timeout, polling: 100 })
+      .then((h) => h.jsonValue() as Promise<Caught>);
+  return { seen };
 }
 
-/** Runs `action` with `watchFor(sels)` already watching, and returns what it caught. */
+/** Runs `action` with a watch for `sels` already armed, and returns what it caught. */
 async function caught(page: Page, sels: string[], action: () => Promise<unknown>, timeout?: number): Promise<Caught> {
-  const seen = watchFor(page, sels, timeout);
+  const w = await watchFor(page, sels);
   await action();
-  return seen;
+  return w.seen(timeout);
+}
+
+/**
+ * Waits until the battle is not catching up and no "Catching up" cue covers the HUD: the cue takes every tap meant for
+ * the HUD under it (input is held while the battle catches up), and a tempo tap or pick during a catch-up is refused
+ * without a tag (review O nit 2).
+ */
+async function steady(page: Page): Promise<void> {
+  await expect
+    .poll(() => onBattle<boolean>(page, 'return !b.session.catchingUp && document.querySelector(\'[data-testid="hud-catchup"]:not(.is-leaving)\') === null'), { timeout: 60_000 })
+    .toBe(true);
 }
 
 /**
  * One mouse input at the middle of `testid`'s box. Playwright's click and its actionability waits can take seconds
- * over a running software-GL battle (CI), past a tag's life or the 15 s cooldown a check needs to land in.
+ * over a running software-GL battle (CI), past a tag's life or the cooldown a check needs to land in.
  */
 async function tapAt(page: Page, testid: string): Promise<void> {
   const box = await page.getByTestId(testid).boundingBox();
@@ -106,32 +136,53 @@ async function tapAt(page: Page, testid: string): Promise<void> {
 }
 
 /**
+ * Taps `testid` once the battle is steady and returns what `sels` caught; a tap that showed nothing within 8 s (a cue
+ * that came up between the check and the tap took it) is made again, up to four times.
+ */
+async function tapUntilSeen(page: Page, testid: string, sels: string[]): Promise<Caught> {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    await steady(page);
+    const w = await watchFor(page, sels);
+    await tapAt(page, testid);
+    const got = await w.seen(8000).then(
+      (c) => c,
+      () => null,
+    );
+    if (got) return got;
+  }
+  throw new Error(`four taps on ${testid} showed no ${sels.join(' + ')}`);
+}
+
+/**
  * Proposes `speed` from the tempo menu as a player does (a tap opens the menu, a tap picks), with `sels` watched from
  * before the pick, and returns what they caught. While a live match catches up, the tempo button and a pick are
- * refused without a tag (review O nit 2), and on CI's slow machines any frame over 250 ms starts a short catch-up: so
- * each try waits for the catch-up to end, and a proposal that did not go out (none of yours open or newly ended) is
- * tried again.
+ * refused without a tag (review O nit 2) and the cue takes taps: so each try waits for a steady battle, and a proposal
+ * that did not go out (none of yours open or newly ended since the first try) is tried again. A proposal that went out
+ * although its check timed out (a slow page) is never made twice: the next try finds it first.
  */
 async function proposeFromMenu(page: Page, speed: number, sels: string[]): Promise<Caught> {
   const lastKey = 'const t = b.live.tempo.peek(); return t.last ? t.last.by + t.last.id : "";';
   const wentOut = 'const t = b.live.tempo.peek(); return (t.pending !== null && t.pending.by === "me") || (t.last !== null && t.last.by === "me" && t.last.by + t.last.id !== a);';
+  const before = await onBattle<string>(page, lastKey);
+  let picked: Watch | null = null;
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    await expect.poll(() => onBattle<boolean>(page, 'return b.session.catchingUp'), { timeout: 30_000 }).toBe(false);
+    if (picked && (await onBattle<boolean>(page, wentOut, before))) return picked.seen();
+    await steady(page);
     if ((await page.getByTestId('hud-tempo-menu').count()) === 0) await tapAt(page, 'hud-tempo');
     const open = await page
       .getByTestId('hud-tempo-menu')
-      .waitFor({ state: 'visible', timeout: 5000 })
+      .waitFor({ state: 'visible', timeout: 10_000 })
       .then(() => true, () => false);
     if (!open) continue;
-    const before = await onBattle<string>(page, lastKey);
-    const seen = watchFor(page, sels);
+    picked = await watchFor(page, sels);
     await tapAt(page, `hud-tempo-${speed}`);
     const went = await expect
-      .poll(() => onBattle<boolean>(page, wentOut, before), { timeout: 3000 })
+      .poll(() => onBattle<boolean>(page, wentOut, before), { timeout: 10_000 })
       .toBe(true)
       .then(() => true, () => false);
-    if (went) return seen;
+    if (went) return picked.seen();
   }
+  if (picked && (await onBattle<boolean>(page, wentOut, before))) return picked.seen();
   throw new Error(`a ${speed}x proposal did not go out in five tries`);
 }
 
@@ -142,22 +193,27 @@ function theirs(page: Page): Promise<string> {
 
 /**
  * Clicks their card's Accept or Decline where it stands, once its buttons are awake (400 ms after it lands, when
- * its entrance is over and its box final), with one mouse input: Playwright's click and its actionability waits
- * can take seconds over a running software-GL battle (CI) and outlast the card's 8 s, after which a waiting click
- * retries on every later card. A card that runs out first makes way for a fresh one (three tries); the caller
- * checks how it ended.
+ * its entrance is over and its box final) and the battle is steady (a cue would take the click), with one mouse
+ * input: Playwright's click and its actionability waits can take seconds over a running software-GL battle (CI) and
+ * outlast the card's window, after which a waiting click retries on every later card. A click that did not answer it
+ * is made again; a card that runs out first makes way for a fresh one (four tries in all); the caller checks how it
+ * ended.
  */
 async function clickCard(page: Page, which: 'accept' | 'decline', speed: number): Promise<void> {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
     if ((await theirs(page)) !== 'open') await caught(page, [`[data-testid="hud-tempo-prompt"][data-speed="${speed}"]`], () => onBattle(page, `b.live.dev.propose(${speed})`));
+    await steady(page);
     const awake = await page
       .locator('[data-testid="hud-tempo-prompt"]:not(.is-arming)')
       .waitFor({ state: 'visible', timeout: 8000 })
       .then(() => true, () => false);
     const box = awake ? await page.getByTestId(`hud-tempo-${which}`).boundingBox() : null;
     if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect.poll(() => theirs(page), { timeout: 12_000 }).not.toBe('open');
-    if ((await theirs(page)) !== 'timeout') return;
+    const answered = await expect
+      .poll(() => theirs(page), { timeout: 12_000 })
+      .not.toBe('open')
+      .then(() => true, () => false);
+    if (answered && (await theirs(page)) !== 'timeout') return;
   }
 }
 
@@ -239,6 +295,13 @@ test.afterEach(async ({ page }, info) => {
   await pace(page, `${info.title.slice(0, 48)} (end, ${info.status})`);
 });
 
+/**
+ * Each case's budget. Its set-up alone may wait 60 s for the page's dev hook, 20 s for Home, 60 s for the battle and
+ * 60 s for its clock, on a CI machine whose other worker plays DPR-2 wars meanwhile; 180 s ran out once while the
+ * battle had still not shown (Chromium, 2026-12-22; its retry took 39 s in all).
+ */
+const LIVE_TEST_MS = 300_000;
+
 /** Two frames and a task in the page: what a screen just drawn set up after paint (its effects) has run. */
 function afterPaint(page: Page): Promise<unknown> {
   return page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 0)))));
@@ -246,7 +309,7 @@ function afterPaint(page: Page): Promise<unknown> {
 
 test.describe('live matches (queue item 34)', () => {
   test('Ranked: no pause, a menu that never pauses, and a speed proposal the opponent accepts', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await rankedBattle(page);
@@ -266,16 +329,21 @@ test.describe('live matches (queue item 34)', () => {
     await expect(page.getByTestId('hud-live-menu-drop')).toHaveCount(0);
 
     // propose 2x: it waits for the opponent (the "2x?" ring and "Waiting for <name>"), who says yes after 6 s, inside
-    // the 8 s window; then "2x agreed" shows for 2.4 s. Both are caught in the page as they render.
+    // the window; then "2x agreed" shows for 2.4 s. Both are caught in the page as they render. On CI's slow machines a
+    // single frame can take 6-10 s, which ran past the 8 s window between the answer falling due and the frame that
+    // delivers it, and a round trip as long, so the steps before the tap below outlasted the 15 s cooldown: this match
+    // gets a 5-minute window and a 10-minute cooldown, longer than the case itself (a dev hook; the default 8 s ring and
+    // bar are checked under Reduce motion below).
     await pace(page, 'accept test, before the proposal');
+    await onBattle(page, 'b.live.dev.tempoRules({ windowMs: 300000, cooldownMs: 600000 })');
     await onBattle(page, 'b.live.dev.answers({ answer: "accept", delayMs: 6000 })');
-    const agreed = watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="good"]'], 90_000);
+    const agreed = await watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="good"]']);
     await proposeFromMenu(page, 2, ['[data-testid="hud-tempo"][data-asking="2"]', '[data-testid="hud-tempo-tag"][data-tone="wait"]']);
-    await agreed;
+    await agreed.seen(90_000);
 
-    // the next proposal waits a 15 s cooldown: a tap says so (its tag shows 1.8 s) and changes nothing. It is tapped as
-    // soon as "2x agreed" shows, before the other checks, which can take seconds on CI's slow machines.
-    await caught(page, ['[data-testid="hud-tempo-tag"][data-tone="deny"]'], () => tapAt(page, 'hud-tempo'));
+    // the next proposal waits its cooldown: a tap says so (its tag shows 1.8 s) and changes nothing
+    expect(await onBattle<number>(page, 'return b.live.tempo.peek().readyAt - b.live.now()')).toBeGreaterThan(LIVE_TEST_MS);
+    await tapUntilSeen(page, 'hud-tempo', ['[data-testid="hud-tempo-tag"][data-tone="deny"]']);
     await expect(page.getByTestId('hud-tempo-menu')).toHaveCount(0);
     await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '2');
     expect(await onBattle<number>(page, 'return b.session.currentSpeed')).toBe(2);
@@ -283,16 +351,19 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('Ranked: a declined proposal keeps the speed; the opponent proposes and you answer (button, Y)', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await rankedBattle(page);
     await pace(page, 'decline test, before the proposal');
+    // a 5-minute window for both sides' proposals in this match (a dev hook): no check below races it on a slow machine
+    // (their card's 8 s window is checked under Reduce motion)
+    await onBattle(page, 'b.live.dev.tempoRules({ windowMs: 300000 })');
     await onBattle(page, 'b.live.dev.answers({ answer: "decline", delayMs: 3000 })');
     // "<name> said no" shows for 2.4 s: caught in the page as it renders
-    const said = watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="bad"]'], 90_000);
+    const said = await watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="bad"]']);
     await proposeFromMenu(page, 1.5, ['[data-testid="hud-tempo"][data-asking="1.5"]']);
-    await said;
+    await said.seen(90_000);
     await pace(page, 'decline test, after "said no"');
     await expect(page.getByTestId('hud-tempo')).toHaveAttribute('data-speed', '1');
 
@@ -312,7 +383,7 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('Ranked: a hidden tab does not pause it, and missed time is caught up', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await rankedBattle(page);
@@ -333,6 +404,9 @@ test.describe('live matches (queue item 34)', () => {
       document.dispatchEvent(new Event('visibilitychange'));
       Date.now = real;
     });
+    // the return is owed in the battle's next frame: until that has run, "not catching up" holds at once and would
+    // pass the wait below before the catch-up began (CI-FIX, 2026-12-23: Chromium read tick 166 of the 303 due)
+    await afterPaint(page);
     await expect.poll(() => onBattle<boolean>(page, 'return b.session.catchingUp'), { timeout: 60_000 }).toBe(false);
     expect(await onBattle<number>(page, 'return b.session.sim.state.tick')).toBeGreaterThanOrEqual(before + 160);
     // the dev hook owes time the same way
@@ -345,7 +419,7 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('Ranked: quick chat in the wheel, the opponent\'s chat, and the mute', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await rankedBattle(page);
@@ -370,7 +444,7 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('Reduce motion keeps the countdowns, the outcome tags and the away notice (review O B1)', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page, { reduceMotion: true });
     await rankedBattle(page);
@@ -378,12 +452,18 @@ test.describe('live matches (queue item 34)', () => {
     await onBattle(page, 'b.live.dev.answers({ answer: "ignore" })');
     // no answer: the outcome tag fades in, holds and fades out over its 2.4 s (it used to end at opacity 0 at once);
     // caught in the page as it renders, 8 s on
-    const noAnswer = watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="dim"]'], 90_000);
+    const noAnswer = await watchFor(page, ['[data-testid="hud-tempo-tag"][data-tone="dim"]']);
     const ring = await proposeFromMenu(page, 2, ['[data-testid="hud-tempo"][data-asking="2"] .hud-tempo-ring-fill']);
     expect(ring.animationDuration).toBe('8s');
     await page.waitForTimeout(1000);
-    if ((await theirs(page)) === 'mine') expect(await styleOf(page, '[data-testid="hud-tempo-tag"][data-tone="wait"]', 'opacity')).toBe('1');
-    const dim = await noAnswer;
+    // read in one turn of the page with the proposal still open (a slow machine may spend the rest of its 8 s
+    // between two round trips): the waiting tag is fully opaque
+    const waiting = await onBattle<string>(
+      page,
+      'const t = b.live.tempo.peek(); if (!t.pending || t.pending.by !== "me") return "ended"; const el = document.querySelector(\'[data-testid="hud-tempo-tag"][data-tone="wait"]\'); return el ? getComputedStyle(el).opacity : "no tag";',
+    );
+    expect(['1', 'ended']).toContain(waiting);
+    const dim = await noAnswer.seen(90_000);
     expect(dim.animationName).toBe('hud-moment-calm');
     expect(dim.animationDuration).toBe('2.4s');
     // their proposal: the card's bar drains over 8 s
@@ -399,7 +479,7 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('their proposal closes an open menu or wheel instead of covering it (review O S2)', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await rankedBattle(page);
@@ -421,10 +501,13 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('Settings over a live match: the battle runs on, a bar takes you back, HUD keys rest, Import waits (decision 4)', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await rankedBattle(page);
+    // their card's window is 5 minutes in this match (a dev hook): the steps below, Settings open and closed again,
+    // took longer than its 8 s on slow machines and raced it (the default window is checked under Reduce motion)
+    await onBattle(page, 'b.live.dev.tempoRules({ windowMs: 300000 })');
     await page.getByTestId('hud-live-menu').click();
     await page.getByTestId('hud-live-settings').click();
     await expect(page.getByTestId('set-live-bar')).toBeVisible();
@@ -437,12 +520,12 @@ test.describe('live matches (queue item 34)', () => {
     await expect.poll(() => theirs(page)).toBe('open');
     await page.keyboard.press('y');
     await page.waitForTimeout(300);
-    // never answered: still open, or (on a machine slow enough to spend its 8 s here) run out unanswered
+    // never answered: still open, or (on a machine slow enough to spend its window here) run out unanswered
     expect(['open', 'timeout']).toContain(await theirs(page));
     expect(await onBattle<number>(page, 'return b.session.currentSpeed')).toBe(1);
     await page.getByTestId('set-live-back').click();
     await expect(page.getByTestId('set-live-bar')).toHaveCount(0);
-    // back on the battle: their card shows while its 8 s last, and the keys answer it again (a proposal that ran out
+    // back on the battle: their card shows while its window lasts, and the keys answer it again (a proposal that ran out
     // while Settings was open, or is about to, makes way for a fresh one, so the check never races the window)
     const left = await onBattle<number>(page, 'const t = b.live.tempo.peek(); return t.pending && t.pending.by === "foe" ? t.pending.until - b.live.now() : 0');
     if (left < 4000) {
@@ -469,7 +552,7 @@ test.describe('live matches (queue item 34)', () => {
   });
 
   test('offline (Quick Battle, labelled AI): pause and the speed button as before', async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(LIVE_TEST_MS);
     const problems = watchPage(page);
     await veteranHome(page);
     await page.getByTestId('home-modes').click();

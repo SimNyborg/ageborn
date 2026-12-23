@@ -387,6 +387,75 @@ describe('a live match catches up the time it missed (queue item 34)', () => {
     expect(s.catchingUp).toBe(false);
     expect(frames).toBeLessThan(60);
   });
+
+  it("runs a slow frame's own excess in that frame, so a device whose frames all exceed the clamp is never left catching up between them (CI-FIX)", () => {
+    // every clock read costs 13 ms, so the budget alone allows 4 ticks a frame; each 700 ms frame owes 9 (CI's
+    // software-GL browsers). Before the fix the first slice ran 4 of them and left the rest for the next frame:
+    // between frames the match held input, froze the opponent and, after 150 ms, showed the cue over the HUD
+    const { s, sim } = realSession({ scheduler: new BusyScheduler(13) });
+    s.start();
+    for (let i = 0; i < 20; i += 1) {
+      s.advance(700);
+      expect(s.catchingUp).toBe(false);
+      expect(s.catchUp.value).toBeNull();
+    }
+    // and it keeps real time: 20 frames of 700 ms are 14 s, 280 ticks
+    expect(sim.state.tick).toBe(280);
+  });
+
+  it('lets the catch-up of an absence use a share of slow frames, so it ends in a few of them (CI-FIX)', () => {
+    // frames 2 s apart (a software-GL browser) and 13 ms a clock read: 40 ms a frame ran about 16 ticks and an 8 s
+    // absence took 10 frames, 20 s; a quarter of the frame interval (at most 500 ms) runs it in a few
+    class SlowFrames implements FrameScheduler {
+      t = 0;
+      private cb: ((now: number, frameAt?: number) => void) | null = null;
+      request(cb: (now: number, frameAt?: number) => void): number {
+        this.cb = cb;
+        return 1;
+      }
+      cancel(): void {}
+      now(): number {
+        this.t += 13;
+        return this.t;
+      }
+      frame(ms: number): void {
+        this.t += ms;
+        const cb = this.cb;
+        this.cb = null;
+        cb?.(this.t, this.t);
+      }
+    }
+    const sch = new SlowFrames();
+    const { s } = realSession({ scheduler: sch });
+    s.start();
+    sch.frame(2000);
+    sch.frame(2000);
+    expect(s.catchingUp).toBe(false);
+    s.owe(8000);
+    let frames = 0;
+    while (s.catchingUp && frames < 100) {
+      sch.frame(2000);
+      frames += 1;
+    }
+    expect(s.catchingUp).toBe(false);
+    expect(frames).toBeLessThanOrEqual(3);
+  });
+
+  it("still runs an absence in slices: the first frame back runs what the budget allows, under the cue", () => {
+    const vis = new FakeVisibility();
+    let wall = 1_000_000;
+    const { s, sim } = realSession({ scheduler: new BusyScheduler(13), visibility: vis, wallClock: () => wall });
+    s.start();
+    s.advance(16);
+    vis.set(true);
+    wall += 8000;
+    vis.set(false);
+    const before = sim.state.tick;
+    s.advance(16);
+    expect(s.catchingUp).toBe(true);
+    expect(sim.state.tick - before).toBeLessThan(20);
+    expect(s.catchUp.value!.behindGameMs).toBeGreaterThan(7000);
+  });
 });
 
 describe('away too long leaves a live match (queue item 34)', () => {

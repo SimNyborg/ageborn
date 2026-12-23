@@ -3633,3 +3633,76 @@ The orchestrator's job 7: the rest of T-C1, T-C8 and batch B4's UI side (T-R4, T
 - **The Alchemist's knot (REVIEW job 8 item 4).** Low on the back of her head it did not read, so it sits on the back
   of her crown again. The orchestrator allowed 1.027 x her shipped sheet's pixels for it (it had measured that with
   her ring of hair); without the ring it measures 1.016 x, inside the 2% rule, so no exception was used.
+
+## CI-FIX: the intermittent e2e failures on PR #18 (WP11 app, WP4 visuals, WP12 tests; 2026-12-23)
+
+Once 7e94cd0 fixed hud.spec's type budget, CI's e2e on `main-ipy06f` still failed a different test on each run (the
+logs of 603ac8c and jobs 158011111220, 158019246982 and 158032241973, the last green run 78bec98, and eight runs of
+other branches). The causes and the fixes:
+
+- **A slow frame left a live match catching up until the next frame** (game, `session.ts`). A live frame longer than
+  B6's 250 ms clamp owes its excess. When that started a catch-up, the first slice ran only 4 ticks (its 12 ms
+  budget), so on a device whose frames all exceed the clamp the rest waited for the next frame. Between frames the
+  match then held input (`issue` drops commands; a tempo tap or pick is refused as busy) and froze the simulated
+  opponent (it speaks only in frames that are not catching up). Once that had lasted 150 ms, it also put the
+  "Catching up" cue over the whole HUD, where it takes every tap. CI draws such frames all the time (Chromium
+  600-900 ms, WebKit 0.3-6 s). So the opponent's answer, due 6 s into the 8 s window, came too late (WebKit,
+  live.spec:248, at 17 ticks/s: the sim fell behind real time), and the cooldown tap landed on the cue (Chromium,
+  live.spec:248: no denial tag). A frame now runs its own excess itself, up to 5 s of game time
+  (`SLOW_FRAME_RUN_MS`); an absence (a hidden tab back, a suspend) still runs in slices under the cue. Measured in
+  Chromium at 4x CPU throttling on a ranked battle, 40 s each (a shared, busy machine; the two runs 40 minutes apart):
+
+  | | frames p50 | cue up | catching up between frames | ticks/s |
+  |---|---|---|---|---|
+  | before | 4.1 s | 100% of the time | always | 15.1 |
+  | after | 1.0 s | never | never | 19.6 |
+
+- **An absence's catch-up crawled where frames are slow** (game, `session.ts`). With the cue up a slice ran 40 ms: a
+  few ticks where frames take seconds, so an 8 s absence took a minute (WebKit, live.spec:314: still catching up
+  after 60 s; again on 7e94cd0's otherwise green run, at frames p50 1.7 s, p95 5.4 s and 16 ticks/s). A slice may now also use a quarter of the frame interval before it, at most 500 ms
+  (`CATCH_UP_FRAME_SHARE`, `CATCH_UP_SHARE_MAX_MS`). At 60 fps the 40 ms stays the larger.
+- **live.spec** (tests). `watchFor` is a MutationObserver in the page. It polled once a frame before, and a frame of
+  several seconds could add and remove a 2.4 s tag between two polls. Its wait now starts when the test asks for it.
+  Taps wait for a steady battle (no catch-up, no cue) and are made again when they showed nothing.
+  `proposeFromMenu` never makes a proposal twice: it tapped again when its own check timed out, and that refusal's
+  tag then hid "2x agreed". The accept, decline and Settings cases give their match a 5-minute window, and the accept
+  case a 10-minute cooldown (`dev.tempoRules`, a new dev hook), longer than the case, so no check races them. The
+  Reduce motion case still checks the default 8 s ring and bar. The hidden-tab case waits a frame after the return
+  before it waits for the catch-up to end: the return is owed in the next frame, and Chromium passed the old wait at
+  once (tick 166 of the 303 due). The budget is 300 s: the 180 s ran out once in Chromium before the battle had even
+  shown (live.spec:401; its retry took 39 s).
+- **memory.spec:401 in Chromium** (tests). Its `page.evaluate` returned the BattleHandle, so Playwright copied the
+  whole match out of the page (7.6 s here). A DPR-2 war's start also keeps the page busy (16 s here under load).
+  Twice CI found no battle within 60 s ("Received: undefined": no answer from the page). The evaluate returns
+  nothing now, and the battle may take 180 s to show.
+- **homeLive.spec** (tests). No case set a budget, and the default 30 s is less than the cases' own waits (up to
+  60 s). It ran out in WebKit on CI (the return case, twice) and in three cases here under load. The budget is now
+  180 s.
+- **WebKit plans unit sheets within 200 MB** (visuals, `sheetBudget.ts`, `provider.ts`;
+  `WEBKIT_UNIT_SHEET_BUDGET_BYTES`). CI's WebKit peaked at 445-493 MB in memory.spec's three wars, on green and red
+  runs alike. Of that, 288-319 MB were HD unit sheets (12-18 at the peak). It lost its page in long DPR-2 wars at
+  299-461 MB, and in flows.spec's reload on webkit-phone. Safari on an iPhone has its own ceiling (G7). On WebKit
+  (Safari, every iOS browser, CI's WebKit) the governor now gives the lane's and the queue's units HD first and keeps
+  the rest of each deck and the next age on their 1x copies (a quarter of the memory). Chromium and Firefox keep
+  320 MB. Expected from the breakdown: the unit sheets take at most 200 + 24 MB (the leaving units' room) instead of
+  about 300-340, so the peaks fall by about 90-120 MB: review 2 to about 385-395 MB (was 485-493), G7 to about
+  345-360 (445-461), round 3 to about 340-350 (446-452). Measured here in Chromium with Safari's user agent (the
+  WebKit rules, Chromium drawing), G7's war: peak 330 MB against Chromium's 429-434 on CI; unit sheets 180 MB HD +
+  27 MB 1x against 306 + 0 (10 HD and 5 1x at the peak); no unit or base drawn by a stand-in; 58 copy changes and
+  55 HD + 38 1x loads against Chromium's 11-16 and 59 HD + 6-7 1x, so about as many bytes uploaded in all. Round 3's
+  war (every card owned, the biggest decks): peak 324 MB against 435-454; unit sheets 100 MB HD + 96 MB 1x (7 HD and 14
+  1x at the peak); 113 copy changes and 65 HD + 74 1x loads against 45-49 and 61 HD + 25-29 1x, 1.45 GB uploaded as
+  before. The price is more copy changes for the biggest collections (each a load and an upload, tens of ms on an
+  iPhone); the lane's units get HD first. Review 2 (Customize, then a war): peak 366 MB against 458-469; unit sheets
+  186 MB HD + 25 MB 1x; no stand-in at the opening; 73 copy changes and 44 HD + 47 1x loads against 10-20 and 40-43 HD
+  + 5-10 1x. Round 3's run here lost its opening art wait to a machine at load 35-45 (it drew 3-6 units by their
+  stand-ins at the opening under either budget, 320 MB included), so its numbers are a peak, not the opening check.
+  This gives headroom but may not end the crashes: they came at totals from 299 MB, and W0's bisection saw the WebKit
+  web process grow from 2.2 to 4.4 GB over a war whatever the game did. CI's retry still absorbs a single crash.
+- **Checked here** (Chromium; WebKit cannot run on this machine): the unit suites of `src/app`, the HUD's live tests
+  and the governor's; live.spec's eight cases and homeLive.spec's five; live.spec again at 2x, 4x and 10x CPU
+  throttling (at 10x, frames p50 0.5-1.2 s and p95 up to 2.6 s, as in CI's WebKit): all pass. The base commit's spec on
+  its own build at 10x failed the Settings case the way CI's WebKit once did (no card back within 5 s after Settings).
+- **CI must confirm** what WebKit runs only there: live.spec's eight cases in WebKit, memory.spec's three wars in
+  WebKit (the `[memory] webkit` lines should now read under 400 MB with at most about 224 MB of unit sheets; a crash
+  shows as "the war stopped"), flows.spec:152 on webkit-phone and homeLive.spec:166 in WebKit.

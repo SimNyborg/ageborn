@@ -28,7 +28,7 @@ import { AtlasTurretView, HD_FADE_MS } from '../adapters/world/atlasTurretView';
 import { BaseDressing, PROP_FADE_MS, type DecorationProps } from '../cosmetics/dressing';
 import { WORLD_HD_LINGER_MS, WORLD_RETRY_MS, WorldAtlas, sheetSource, type WorldHdLink, type WorldLoader, type WorldSheet, type WorldUploader } from '../adapters/worldAtlas';
 import { WORLD_BASE_MOUNTS_LU } from '../manifest.world';
-import { planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES, type SheetWant } from '../sheetBudget';
+import { planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, unitSheetBudgetBytes, WEBKIT_UNIT_SHEET_BUDGET_BYTES, WEBKIT_WORLD_HD_ROOM_BYTES, WORLD_HD_ROOM_BYTES, type SheetWant } from '../sheetBudget';
 import { createArtProvider } from '../provider';
 import { memoryKind } from '../textureMemory';
 import {
@@ -263,6 +263,19 @@ describe('the provider and the world HD tier (switched on)', () => {
     expect(createArtProvider(dense).worldHdRoom).toBe(WORLD_HD_ROOM_BYTES);
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' });
     expect(createArtProvider(dense).worldHdRoom).toBe(0);
+  });
+
+  it("plans the unit sheets within a lower budget on WebKit (CI-FIX: CI's WebKit lost its page in long DPR-2 wars)", () => {
+    expect(unitSheetBudgetBytes(false)).toBe(UNIT_SHEET_BUDGET_BYTES);
+    expect(unitSheetBudgetBytes(true)).toBe(WEBKIT_UNIT_SHEET_BUDGET_BYTES);
+    expect(WEBKIT_UNIT_SHEET_BUDGET_BYTES).toBeLessThan(UNIT_SHEET_BUDGET_BYTES);
+    // Chromium (its agent names AppleWebKit too) keeps the whole budget
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' });
+    expect(createArtProvider(dense).sheetPlan().budgetBytes).toBe(UNIT_SHEET_BUDGET_BYTES);
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1' });
+    const art = createArtProvider(dense);
+    expect(art.sheetPlan().budgetBytes).toBe(WEBKIT_UNIT_SHEET_BUDGET_BYTES);
+    expect((art as unknown as { unitBudget(): number }).unitBudget()).toBe(WEBKIT_UNIT_SHEET_BUDGET_BYTES);
   });
 
   it("has no HD loader for the decorations' props while a menu stage lives (the Customize diorama: 1x props)", () => {

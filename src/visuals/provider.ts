@@ -35,7 +35,7 @@ import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes'
 import { groundImageUrl } from './adapters/procedural/backdropView';
 import { puppetById } from './library';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
-import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, UNIT_SHEET_BUDGET_BYTES, unitSheetBudget, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
+import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, unitSheetBudget, unitSheetBudgetBytes, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
 import { SKIN_PUPPETS } from './skins';
 import { STYLE } from './style';
 import { deviceMemoryGb, pageSearch, wantsWorldHd, webKitBrowser, worldHdEnabled, worldHdRoomBytes, worldHdSource } from './worldHd';
@@ -521,10 +521,10 @@ export class VisualsArtProvider implements ArtProvider {
   private readonly hdLeases = new Map<string, SheetLease>();
   private readonly sdLeases = new Map<string, SheetLease>();
   /**
-   * The decoded memory the governor plans unit sheets with (bytes, `UNIT_SHEET_BUDGET_BYTES`). Applies on an
-   * HD screen; a 1x screen has one copy of each sheet.
+   * The decoded memory the governor plans unit sheets with (bytes, `UNIT_SHEET_BUDGET_BYTES`; less on WebKit,
+   * `WEBKIT_UNIT_SHEET_BUDGET_BYTES`; tests set it). Applies on an HD screen; a 1x screen has one copy of each sheet.
    */
-  sheetBudget = UNIT_SHEET_BUDGET_BYTES;
+  sheetBudget = unitSheetBudgetBytes(webKitBrowser());
   /**
    * Room above `sheetBudget` for the HD copies of units on the lane of an age their side is leaving or has left,
    * raised from their 1x copy (`LEAVING_LANE_BYTES`, review 2 S-b): such a unit that walks out on its 1x copy gets

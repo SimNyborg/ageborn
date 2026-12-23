@@ -74,6 +74,23 @@ export const DEMOTE_CONFIRM_MS = 1_000;
 export const UNIT_SHEET_BUDGET_BYTES = 320_000_000;
 
 /**
+ * The unit sheets' budget on WebKit (Safari, every iOS browser, CI's WebKit; bytes). CI-FIX (2026-12-23): CI's
+ * software-GL WebKit peaked at 445-493 MB in the memory spec's three wars (on both green and red runs), 288-319 MB
+ * of it HD unit sheets (12-18 at the peak), and lost its page in long DPR-2 wars at 299-461 MB; an iPhone's Safari
+ * tab has its own ceiling (G7). With 200 MB the governor keeps the lane's and the queue's units in HD first and
+ * holds the rest of each deck and the next age on their 1x copies (a quarter of the memory), so a war's unit sheets
+ * take at most 200 MB plus the leaving units' room ({@link LEAVING_LANE_BYTES}) instead of 320 plus it: about
+ * 90-120 MB less at the peak (expected 345-395 MB on CI's WebKit). Chromium and Firefox keep
+ * {@link UNIT_SHEET_BUDGET_BYTES}.
+ */
+export const WEBKIT_UNIT_SHEET_BUDGET_BYTES = 200_000_000;
+
+/** The unit sheets' budget for this browser (bytes): lower on WebKit ({@link WEBKIT_UNIT_SHEET_BUDGET_BYTES}). */
+export function unitSheetBudgetBytes(webkit: boolean): number {
+  return webkit ? WEBKIT_UNIT_SHEET_BUDGET_BYTES : UNIT_SHEET_BUDGET_BYTES;
+}
+
+/**
  * Room above the budget for the HD copies of units on the lane of an age their side is leaving or has left, raised
  * from their 1x copy (bytes; `SheetWant.leaving`, the provider's plans, `planSheetDensities`' `leavingAllowance`;
  * review 2 S-b). What such a raise takes counts here first, so a unit that walks out on its 1x copy (a card stepped
