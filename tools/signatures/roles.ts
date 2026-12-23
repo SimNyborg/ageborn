@@ -89,6 +89,47 @@ export const hasWarCry = (u: UnitDef): boolean => u.abilities.some((a) => a.kind
 /** A support troop (the follow rule's class; G4 leaves supports out). */
 export const isSupport = (u: UnitDef): boolean => u.group === 'support' || u.role === 'support';
 
+// Drop 2's kinds (A18.17.16-A18.17.17), read from their fields like the drop-1 roles above.
+
+/** Burn (A18.17.17): an attack whose hits set the target burning. */
+export const isBurn = (u: UnitDef): boolean => u.attacks.some((a) => (a.onHit ?? []).some((s) => s.kind === 'burn'));
+
+/** Focus (A18.17.17): an attack whose consecutive hits on one target grow. */
+export const isFocus = (u: UnitDef): boolean => u.attacks.some((a) => a.focus !== undefined);
+
+/** Backstep (A18.17.17): hops back from melee. */
+export const isBackstep = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'backstep');
+
+/** Tunnel (A18.17.17): spawned on Charge it travels underground and surfaces at the enemy gate. */
+export const isTunneler = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'tunnel');
+
+/** Overrun (A18.17.17): small and medium unbraced enemies do not block it; it tramples them. */
+export const isOverrun = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'overrun');
+
+/** Rampage (A18.17.17): each kill adds damage and a bite target. */
+export const isRampage = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'rampage');
+
+/** A marker (Spotting's, A18.17.17): an attack that applies a `mark` status (the Flare Spotter's flares, Sunder). */
+export const isMarker = (u: UnitDef): boolean => u.attacks.some((a) => (a.onHit ?? []).some((s) => s.kind === 'mark'));
+
+/**
+ * A spotter's shooter (A18.17.17): a fighting troop whose first attack has a `minRange` (Long range and siege range),
+ * so it may fire beyond its range at a marked enemy when the content has `economy.spotting`.
+ */
+export const canSpot = (u: UnitDef): boolean => (u.attacks[0]?.minRange ?? 0) > 0 && !isSupport(u);
+
+/** A Firing Line and Square member (A18.17.5: `line`). */
+export const isLine = (u: UnitDef): boolean => u.formation === 'line';
+
+/** A healer (a `heal` ability): what Burn halves (A18.17.17). */
+export const isHealer = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'heal');
+
+/** Braced (a `brace` ability): Overrun's stop and the Wedge's breaker. */
+export const isBraced = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'brace');
+
+/** A large or huge troop: what stops an Overrun troop (its `maxSize` is medium in drop 2). */
+export const isLarge = (u: UnitDef): boolean => u.size === 'large' || u.size === 'huge';
+
 /** The card's formation role (A18.17.5), or null. */
 export const formationRole = (u: UnitDef): FormationRole | null => u.formation ?? null;
 

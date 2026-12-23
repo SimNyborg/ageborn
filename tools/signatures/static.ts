@@ -22,7 +22,7 @@
 import type { AgeId, CardId, CompiledContent, UnitDef } from '../../src/contracts';
 import { unitsOfAge } from '../lib/plans';
 import { breakerCut, type BreakerCut } from './formations';
-import { familyOf, hasCover, isAir, isCoverBreaker, isRaider, isSupport, isTestudo, signatureAges, summonOf } from './roles';
+import { familyOf, hasCover, isAir, isCoverBreaker, isRaider, isSupport, isTestudo, isTunneler, signatureAges, summonOf } from './roles';
 import { runScenario, scenarioKind, type ScenarioResult } from './scenarios';
 
 /** G2: a named counter scores at least this against its card (bp). */
@@ -81,14 +81,16 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
           row.note = 'hidden card: no matrix row (its summoner is judged)';
         } else if (!c) {
           row.note = `unknown counter "${counter}"`;
-        } else if (isRaider(u)) {
-          // A raider's counters are judged by the raider scenario only: a duel has no base to raid (A18.17.14).
-          if (!o.scenarios) row.note = 'raider: judged by the raider scenario only (not played: --no-scenarios)';
+        } else if (isRaider(u) || isTunneler(u)) {
+          // A raider's counters are judged by the raider scenario only: a duel has no base to raid (A18.17.14); a
+          // tunneler's by the tunnel scenario only, the same way (it fights nothing on the way, A18.17.17).
+          const kind = isRaider(u) ? 'raider' : 'tunnel';
+          if (!o.scenarios) row.note = `${kind === 'raider' ? 'raider' : 'tunneler'}: judged by the ${kind} scenario only (not played: --no-scenarios)`;
           else {
-            const sc = runScenario(content, 'raider', u.id, counter, o.seeds);
+            const sc = runScenario(content, kind, u.id, counter, o.seeds);
             row.scenario = sc;
-            row.verdict = sc.pass === null ? 'skipped' : sc.pass ? 'pass' : 'fail';
-            row.note = `raider scenario (the matrix does not judge raiders): ${sc.shown} (${sc.target}); ${sc.note}`;
+            row.verdict = sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
+            row.note = `${kind} scenario (the matrix does not judge ${kind === 'raider' ? 'raiders' : 'tunnelers'}): ${sc.shown} (${sc.target}); ${sc.note}`;
           }
         } else if (m !== null && m >= G2_MIN_BP) {
           row.verdict = 'pass';
@@ -116,8 +118,8 @@ export function g2Rows(content: CompiledContent, o: { scenarios: boolean; seeds?
           } else {
             const sc = runScenario(content, kind, u.id, counter, o.seeds);
             row.scenario = sc;
-            row.verdict = sc.pass === null ? 'skipped' : sc.pass ? 'pass' : 'fail';
-            row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}`;
+            row.verdict = sc.pass === null || sc.fired === false ? 'skipped' : sc.pass ? 'pass' : 'fail';
+            row.note = `scenario ${kind}: ${sc.shown} (${sc.target}); ${sc.note}${sc.fired === false ? '; not judged: the kind never fired (its sim rule is not merged yet, or the set-up never triggers it)' : ''}`;
           }
         }
         rows.push(row);

@@ -83,6 +83,19 @@
  * 36. `legion_push`: Legions and a siege engine behind them on Charge, the Field buff (Aegis in Bronze) cast on
  *     every reload while 3+ own troops are on the lane (item 45 5.6).
  *
+ * Signature drop 2 proxies (A18.17.17 G5; PLAN-2 6.7; played with `--signatures 2`), roles from content fields:
+ *
+ * 39. `tunnel_rush`: the mono pattern with tunnelers (only tunnelers while the tray has one, else random), Charge,
+ *     so every tunneler digs in at its spawn and surfaces at the enemy gate (the Sapper).
+ * 40. `line_ball`: the held line ball: the age's `line` card (Fusilier, Carbineer) weighted up and trained in pairs,
+ *     held at the flag (800) like `flag_ball`, with its research; the Square forms when a charger comes. Gate: the
+ *     turtle band and at most `formation_ball` (its control).
+ * 41. `focus_wall`: the Focus troop (the Steam Driller) in the Anti-heavy slot behind the Cover troop (the Iron
+ *     Mantlet: a Phalanx), both weighted up and trained in pairs, held at 640 until near the pop cap, then Charge
+ *     (`formation_ball`'s stance). Gate ≤ 50%.
+ *
+ * In ages without the role each falls back to its baseline-shaped plan, as the drop-1 proxies do.
+ *
  * Live B12 proxy added by SIG-AI job 2 (2026-12-21):
  *
  * 37. `longrange_ball`: `legion_screen` without its testudo slot: the age's Long range Rare in the seventh troop
@@ -115,7 +128,7 @@ import { eligibleIds, frontP, powerReachRules, reachAreaMax, reachBand, suppress
 import { nextIncomePick, researchCommand, researchCost, startablePicks } from '../src/core/research';
 import { pickWeighted, seedSfc32, type Sfc32State } from '../src/core/rng';
 import { agesOf, baselinePlan, clonePlan, turretsOfAge, unitsOfAge, type Plan } from './lib/plans';
-import { hasCover, isHardened, isMomentum, isRaider, isSiegeEngine, isSiegeRange, isTestudo, summonOf, unitsWith } from './signatures/roles';
+import { hasCover, isFocus, isHardened, isLine, isMomentum, isRaider, isSiegeEngine, isSiegeRange, isTestudo, isTunneler, summonOf, unitsWith } from './signatures/roles';
 
 export type ProxyId =
   | 'balanced'
@@ -168,7 +181,11 @@ export type ProxyId =
   // The live held long-range ball (SIG-AI job 2)
   | 'longrange_ball'
   // The live held ball behind Shield Wall infantry (SIG-AI job 3)
-  | 'shield_ball';
+  | 'shield_ball'
+  // Signature drop 2 (A18.17.17 G5)
+  | 'tunnel_rush'
+  | 'line_ball'
+  | 'focus_wall';
 
 /**
  * A2.9.12 power habits (they override `power`): `hoard` casts only the Home slot, auto-aimed, when the
@@ -185,7 +202,7 @@ export type PowerHabit = 'hoard' | 'spam' | 'never' | 'homeWave' | 'drop' | 'run
  * Mono family groups (A16.5): Heavy, anti-air and Ranged; Anti-heavy for the per-age lane gate (A2.6); the
  * signature groups of drop 1 (A18.17.14 G5: raiders, Momentum, Hardened, the testudo), read from content fields.
  */
-export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo';
+export type MonoGroup = 'heavy' | 'antiAir' | 'ranged' | 'antiArmor' | 'longRange' | 'raider' | 'momentum' | 'hardened' | 'testudo' | 'tunnel';
 
 export interface Strategy {
   id: ProxyId;
@@ -388,8 +405,11 @@ function coverBallPlan(content: CompiledContent): Plan {
   return plan;
 }
 
-/** Formation roles in the order `formation_ball` fields them (A18.17.5: walls, phalanxes, wedges, packs). */
-const FORMATION_ORDER = ['cover', 'shove', 'reach', 'charger', 'beast'] as const;
+/**
+ * Formation roles in the order `formation_ball` fields them (A18.17.5: walls, phalanxes, wedges, packs, then drop 2's
+ * firing lines; no drop-1 card has `line`, so drop 1's plans are unchanged).
+ */
+const FORMATION_ORDER = ['cover', 'shove', 'reach', 'charger', 'beast', 'line'] as const;
 
 /** Commons first: more, cheaper bodies to link (A18.17.5 formations do not grow with size). */
 const RARITY_ORDER: Readonly<Record<UnitDef['rarity'], number>> = { common: 0, rare: 1, epic: 2, legendary: 3 };
@@ -476,6 +496,26 @@ function legionPushPlan(content: CompiledContent): Plan {
     const l = plan[age] as Loadout;
     setSlot(l, 5, unitsWith(content, age, isTestudo)[0]?.id);
     setSlot(l, 6, unitsWith(content, age, isSiegeEngine)[0]?.id);
+  }
+  return plan;
+}
+
+const tunnelPlan = rolePlan(isTunneler);
+
+/** `line_ball`: the age's `line` card in the Ranged slot (the baseline's Ranged Common already is one in drop 2). */
+function lineBallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) setSlot(plan[age] as Loadout, 1, unitsWith(content, age, isLine)[0]?.id);
+  return plan;
+}
+
+/** `focus_wall`: the Cover troop in the Infantry slot and the Focus troop in the Anti-heavy slot (a Phalanx). */
+function focusWallPlan(content: CompiledContent): Plan {
+  const plan = clonePlan(baselinePlan(content));
+  for (const age of agesOf(content)) {
+    const l = plan[age] as Loadout;
+    setSlot(l, 0, unitsWith(content, age, hasCover)[0]?.id);
+    setSlot(l, 3, unitsWith(content, age, isFocus)[0]?.id);
   }
   return plan;
 }
@@ -765,6 +805,30 @@ export const STRATEGIES: Record<ProxyId, Strategy> = {
     powerHabit: 'buff',
     plan: legionPushPlan,
   },
+  // Signature drop 2 (A18.17.17 G5, PLAN-2 6.7); `--signatures 2`. Roles from content fields.
+  tunnel_rush: { ...MONO, id: 'tunnel_rush', title: 'Tunnel rush (only tunnelers, Charge)', mono: 'tunnel', plan: tunnelPlan },
+  line_ball: {
+    ...BALANCED,
+    id: 'line_ball',
+    title: 'Line ball (Hold at 800: line infantry in pairs, the Square against charges)',
+    weights: [2, 5, 1, 1, 1, 0, 0],
+    pairs: true,
+    stance: 'flagBall',
+    holdP: 800,
+    research: FLAG_BALL_RESEARCH,
+    plan: lineBallPlan,
+  },
+  focus_wall: {
+    ...BALANCED,
+    id: 'focus_wall',
+    title: 'Focus wall (Focus troops behind Cover, hold to form up, then Charge)',
+    weights: [4, 1, 1, 4, 1, 0, 0],
+    pairs: true,
+    savePick: true,
+    stance: 'massThenCharge',
+    holdP: 640,
+    plan: focusWallPlan,
+  },
   // SIG-AI job 2 (2026-12-21): the held long-range ball, `legion_screen` without the Legion (the sixth troop slot
   // stays empty, so its weight is 0); it saves for its picks like the Legion screen.
   longrange_ball: {
@@ -801,6 +865,7 @@ export function inMonoGroup(u: UnitDef, g: MonoGroup): boolean {
   if (g === 'momentum') return isMomentum(u);
   if (g === 'hardened') return isHardened(u);
   if (g === 'testudo') return isTestudo(u);
+  if (g === 'tunnel') return isTunneler(u);
   return u.group === 'ranged';
 }
 
@@ -848,6 +913,7 @@ export const EXTRA_PROXIES: readonly ProxyId[] = ['mono_ranged', 'mono_antiair',
  */
 export const SIGNATURE_PROXIES: Readonly<Record<number, readonly ProxyId[]>> = {
   1: ['raider_rush', 'cover_ball', 'formation_ball', 'mono_momentum', 'mono_hardened', 'siege_turtle', 'mono_legion', 'legion_screen', 'legion_push'],
+  2: ['tunnel_rush', 'line_ball', 'focus_wall'],
 };
 
 /** The signature proxies of drops 1..`drop`, in drop order. */

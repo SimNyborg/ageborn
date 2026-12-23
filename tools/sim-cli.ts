@@ -30,7 +30,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { FormatId, Side } from '../src/contracts';
+import type { AgeId, FormatId, Side } from '../src/contracts';
 import { content } from '../src/content';
 import { buildReplay, createSim } from '../src/sim';
 import { balanceDefaults, balanceSections, runBalance, writeCardsCsv, type BalanceMode } from './balance';
@@ -44,7 +44,7 @@ import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
-import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, setSignatureDrop, signatureDrop } from './lib/signatures';
+import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
 import { MatchTally } from './lib/metrics';
 import { loadBots } from './lib/modules';
@@ -56,7 +56,9 @@ import { replaySections, runReplayVerify } from './replayVerify';
 import { ablationDefaults, ablationSections, runAblation } from './signatures/ablation';
 import { benchSections, runBench } from './signatures/bench';
 import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
+import { baselineProbes, changedCards } from './signatures/cards';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
+import { kindsSections, runKinds } from './signatures/kinds';
 import { gatesSections, runGates } from './signatures/report';
 import { isVariantId } from './signatures/variants';
 import { rowsDefaults, rowsSections, runRows } from './signatures/rows';
@@ -128,6 +130,15 @@ Commands:
   duels           fresh equal-gold duels on the drop's sim (the matrix harness, both ways): by default the Legion's
                   item 45 rows and each drop age's triangle (G8: Heavy beats Infantry >= 65)
                   --signatures n (required) --pairs a:b,c:d (a's score against b; any band reported 0-100)
+  kinds           drop 2's family scenarios (A18.17.17 G2): Focus against chaff and summons, Backstep against fast
+                  melee and leapers, Tunnel against gate defenders and turrets, Overrun against braced and large,
+                  the Firing Line against artillery and lobs, the Square against a charge, Spotting with and
+                  without its marker, Burn against heals; each with the kind on and off
+                  --signatures n (required) --ages gunpowder,industrial --seeds N (5)
+  probes          G1's baseline probes of a drop (A18.17.14's G1 reading): the unchanged card read for each changed
+                  baseline card, and the balance command that measures it
+                  --signatures n (required) --cards-for <age> (print only the age's G1 cards, comma-separated:
+                  the drop's changed cards outside the baseline and the age's probes)
   ablation        G5's ablation: a proxy against tier VII on paired seeds, on the drop's content, the live content's
                   rules, each drop-changed card of either plan reverted, the links off and the AI's drop-1 rules off;
                   each entry's share of the drop's gain
@@ -154,12 +165,14 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   csv: ['dir', 'raw', 'dry-run'],
   lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
   match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
-  gates: ['signatures', 'scenarios', 'seeds', 'from'],
+  gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
   ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
+  kinds: ['signatures', 'ages', 'seeds', 'patch'],
+  probes: ['signatures', 'cards-for', 'patch'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -483,7 +496,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
     case 'bench': {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
-      const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, content, patchedGameContent());
+      const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, referenceContent(signatureDrop()), patchedGameContent());
       return finish(report, benchSections(report), a);
     }
     case 'ablation': {
@@ -495,7 +508,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       const report = await runAblation(
         { ...d, proxy, format, matchesPerEntry: int(a, 'matches', d.matchesPerEntry), tier: int(a, 'tier', d.tier), level: int(a, 'level', d.level), seed: int(a, 'seed', d.seed), workers, onProgress: progressPrinter('ablation') },
         patchedGameContent(),
-        content,
+        referenceContent(signatureDrop()),
       );
       return finish(report, ablationSections(report), a);
     }
@@ -510,13 +523,43 @@ export async function main(argv: readonly string[]): Promise<number> {
       const report = runDuels(game, pairs.length > 0 ? pairs : defaultDuels(game));
       return finish(report, duelsSections(report), a);
     }
+    case 'kinds': {
+      if (!isDropRun()) throw new Error('kinds needs --signatures n (a signature drop above the live one)');
+      const game = patchedGameContent();
+      const ages = list(a, 'ages');
+      for (const age of ages) if (!Object.hasOwn(game.ages, age)) throw new Error(`unknown age "${age}"`);
+      const report = runKinds({ ages: ages.length > 0 ? (ages as AgeId[]) : null, seeds: int(a, 'seeds', SCENARIO_SEEDS) }, game);
+      return finish(report, kindsSections(report), a);
+    }
+    case 'probes': {
+      if (!isDropRun()) throw new Error('probes needs --signatures n (a signature drop above the live one)');
+      const drop = signatureDrop();
+      const game = patchedGameContent();
+      const changed = changedCards(referenceContent(drop), game);
+      const plan = baselinePlan(game);
+      const probes = baselineProbes(game, plan, changed, [...new Set(changed.map((c) => c.age))]);
+      const forAge = str(a, 'cards-for', '');
+      if (forAge !== '') {
+        const own = changed.filter((c) => c.age === forAge && !(plan[c.age]?.units.includes(c.card) ?? false)).map((c) => c.card);
+        const extra = probes.filter((p) => p.age === forAge && p.probe !== null).map((p) => p.probe as string);
+        console.log([...own, ...extra].join(','));
+        return 0;
+      }
+      console.log(`G1 baseline probes, signatures drop ${drop} (content ${game.hash}; reference drop ${drop - 1}):`);
+      for (const p of probes) {
+        console.log(`  ${p.age}: ${p.baseline} -> ${p.probe ?? '(none)'}: ${p.how}`);
+        if (p.probe) console.log(`    npx tsx tools/sim-cli.ts balance --signatures ${drop} --card-format w1.${p.age} --cards ${p.probe} --no-mirror --no-scenarios --live-rows`);
+      }
+      if (probes.length === 0) console.log('  none: the drop changed no baseline card');
+      return 0;
+    }
     case 'gates': {
       if (!isDropRun()) throw new Error('gates needs --signatures n (a signature drop above the live one)');
       const drop = signatureDrop();
       const report = runGates({
         drop,
         content: patchedGameContent(),
-        live: content,
+        live: referenceContent(drop),
         reportsDir: path.resolve(str(a, 'from', dropReportDir(REPORTS_DIR, drop))),
         scenarios: bool(a, 'scenarios', true),
         seeds: int(a, 'seeds', SCENARIO_SEEDS),
