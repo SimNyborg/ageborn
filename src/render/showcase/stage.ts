@@ -185,6 +185,8 @@ const TOP_ROOM_PX = 40;
  * then a formation glyph's half (10 px) and its lift over the bar (`GLYPH_LIFT_PX`, 15 px, in render's signature feel).
  */
 const MARKS_TOP_PX = 78;
+/** A stagger's reel where the view has no stagger of its own (a knockback of no length), ms. */
+const STAGGER_REEL_MS = 160;
 /** The Training Dummy's drawn reach behind its feet (lu), until a troop stage measures it. */
 const DUMMY_BACK = 22;
 
@@ -1400,14 +1402,16 @@ export class ShowcaseStage implements ShowcaseHandle {
 
   /**
    * A stagger (A18.17.3, F1): the victim reels on its feet and a pending swing is cut short. A view with F1-VIEW's
-   * `stagger` draws the reel (and with `spoiled` the swing's fizzle); any other view cuts the swing to its flinch at
-   * once (a plain hit waits for a running swing).
+   * `stagger` draws the reel (and with `spoiled` the swing's fizzle). A view without it but with the knockback's arc
+   * takes a knockback of no length, which ends a swing short of its impact in the hit pose (a plain hit never cuts a
+   * running swing); any other view plays its flinch.
    */
   private stagger(id: number, dir: 1 | -1, spoiled: boolean): void {
     const a = this.actors.get(id);
     if (!a || a.dying || !a.view) return;
-    const v = a.view as { stagger?(dir: 1 | -1, spoiled: boolean): void };
+    const v = a.view as { stagger?(dir: 1 | -1, spoiled: boolean): void; airborne?(o: { ms: number; liftLu: number; kind: 'knockback'; tumble: boolean }): void };
     if (typeof v.stagger === 'function') v.stagger(dir, spoiled);
+    else if (typeof v.airborne === 'function') v.airborne({ ms: STAGGER_REEL_MS, liftLu: 0, kind: 'knockback', tumble: false });
     else a.view.play('hit');
     a.oneShotMs = ONE_SHOT.hit;
   }

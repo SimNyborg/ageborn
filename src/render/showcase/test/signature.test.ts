@@ -256,6 +256,19 @@ describe('the signature beat: the stage', () => {
     }
   });
 
+  it('a view without a stagger of its own takes a knockback of no length (it ends the swing in the hit pose)', async () => {
+    const s = await live('bonker');
+    const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }> };
+    s.play('signature');
+    s.step(16);
+    const arcs: { ms: number; liftLu: number; kind: string }[] = [];
+    st.actors.get(DUMMY)!.view!['airborne'] = (o: { ms: number; liftLu: number; kind: string }) => arcs.push(o);
+    for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) s.step(16);
+    expect(arcs).toHaveLength(1);
+    expect(arcs[0]).toMatchObject({ liftLu: 0, kind: 'knockback' });
+    s.destroy();
+  });
+
   it('plays the Reduce motion beat in place', async () => {
     const s = await live('hide_shield', { reduceMotion: true });
     s.play('signature');
