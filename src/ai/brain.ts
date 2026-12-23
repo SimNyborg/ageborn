@@ -79,8 +79,11 @@ import { parseOpenings, resolveStep, type OpeningPlan } from './openings';
 import type { Personality } from './personalities';
 import {
   atFlag,
-  FLAG_NEAR,
+  chargerComing,
+  coverAnswers,
+  coverBurst,
   coverOut,
+  FLAG_NEAR,
   FORM_UP_TICKS,
   heldChargers,
   isShooter,
@@ -253,6 +256,14 @@ const FLAG_STAGE_GAP = 200 * MILLI;
 const ROPE_STAGE_TICKS = 30 * TICKS_PER_SECOND;
 /** A flag move smaller than this is not worth a command. */
 const FLAG_MIN_MOVE = 60 * MILLI;
+/**
+ * The Hold flag's switch between defending and the army's centre (F1-AI, review 9's S2 "the Hold flag hunts": 3.6
+ * reversals within 3 s a match at tier VII, e.g. 400 → 720 → 320 in 1.7 s): once it defends because the enemy front
+ * is in the bot's half, it goes back to the army's centre only when that front is this far past mid-lane ...
+ */
+const FLAG_MODE_MARGIN = 100 * MILLI;
+/** ... and no flag move goes the opposite way of the bot's last one within this long. */
+const FLAG_REVERSE_TICKS = 4 * TICKS_PER_SECOND;
 /** The over-commit mistake (Hold → Charge) only after holding this long. */
 const OVERCOMMIT_AFTER_TICKS = 15 * TICKS_PER_SECOND;
 /** Evolve only while no enemy ground unit is within 300 lu of the own gate (unless greedy). */
@@ -507,8 +518,12 @@ export class Brain {
   private counterGoal: { card: CardId; amount: number; until: number } | null = null;
   /** A7.2 (c): the nearest camping Heavy's distance from the gate (milli-lu) while the camp turret goal holds. */
   private campReach: number | null = null;
-  /** When the brain last chose a stance change. */
+  /** When the brain last chose a stance change (a mistaken one included, F1-AI). */
   private stanceTick = -1000000;
+  /** The Hold flag's last spot was a defending one (F1-AI: the switch's margin, `flagSpot`). */
+  private flagDefends = false;
+  /** The bot's last Hold flag move: when, and which way (+1 forward, -1 back; F1-AI: `flagReverses`). */
+  private flagMove: { tick: number; dir: number } | null = null;
   /** When the brain last started a research item (A18.5.8 research gap). */
   private researchTick = -1000000;
   /** The research pick the bot is saving for. */
@@ -538,6 +553,11 @@ export class Brain {
    * before; SIG-AI job 4: the shield answer keeps the bot's card variety).
    */
   private lastTrain: { card: CardId; run: number; cap: number } | null = null;
+  /**
+   * The bot's last four trains, newest last (F1-AI: a raider's bonuses wait while one of the last two was a raider;
+   * Cover's answers halve per answer among them).
+   */
+  private recentTrains: CardId[] = [];
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
   /**
@@ -946,15 +966,18 @@ export class Brain {
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
-        add(spot !== null && spot * MILLI !== v.holdP ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
-      } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS) {
+        add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
+      } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld) {
+        // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
+        // held ball is a charge of 8 s or more into it, which made the shield and flag balls win 10 points more in
+        // Standard War (tier VII, n = 200: 38.5% → 48% and 8.5% → 19.5%); an impatient charge elsewhere stays.
         opts.overCommit = { kind: 'stance', stance: 'charge' };
       }
     }
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
     if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege) {
       const spot = this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now));
-      if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE) add({ kind: 'flag', holdP: spot }, SCORE.flag);
+      if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, spot)) add({ kind: 'flag', holdP: spot }, SCORE.flag);
     }
 
     // Forts (A16.14.7, forts.ts): inside the gold ledger, safe pads only, never in front of Heavies.
@@ -1039,6 +1062,11 @@ export class Brain {
     if (chanceBp(rng, Math.min(MAX_MISTAKE_BP, t.mistakeBp + this.cfg.mistakeBonusBp))) {
       const m = pickMistake(rng, opts);
       if (m.kind === 'floatGold') this.idleUntil = v.now + FLOAT_IDLE_TICKS;
+      // F1-AI (review 9's S2 "over-commit flicker": about 600 of 750 over-commits at tier VII were reversed 3-4 s
+      // later): a mistaken stance starts the stance dwell as a chosen one does, and a mistaken train opens or closes a
+      // pair as a chosen one does.
+      if (m.action?.kind === 'stance') this.stanceTick = v.now;
+      if (m.action?.kind === 'train') this.notePair(m.action.card, v.now, wave);
       trace.mistake = m.kind;
       trace.action = m.action;
       this.noteTrain(m.action);
@@ -1059,6 +1087,8 @@ export class Brain {
       if (i >= 0) action = (ts[i] as Scored).action;
     }
     if (action.kind === 'stance') this.stanceTick = v.now;
+    const flagTo = action.kind === 'flag' || action.kind === 'stance' ? action.holdP : undefined;
+    if (flagTo !== undefined && flagTo * MILLI !== v.holdP) this.flagMove = { tick: v.now, dir: Math.sign(flagTo * MILLI - v.holdP) };
     if (this.bait && action.kind === 'train') this.bait.spent += action.cost;
     if (action.kind === 'train') this.notePair(action.card, v.now, wave);
     if (action.kind === 'research') {
@@ -1071,10 +1101,11 @@ export class Brain {
     return trace;
   }
 
-  /** Counts the bot's trains of one card in a row (SIG-AI job 4). */
+  /** Counts the bot's trains of one card in a row (SIG-AI job 4) and keeps its last four (F1-AI). */
   private noteTrain(a: BotAction | null): void {
     if (a?.kind !== 'train') return;
     this.lastTrain = this.lastTrain?.card === a.card ? { ...this.lastTrain, run: this.lastTrain.run + 1 } : { card: a.card, run: 1, cap: 0 };
+    this.recentTrains = [...this.recentTrains.slice(-3), a.card];
   }
 
   /**
@@ -1144,7 +1175,8 @@ export class Brain {
   /**
    * Where the Hold flag goes (A18.4.2), whole lu: defending, just inside the turret cover (the default
    * without turrets); gathering a wave with the lane clear, where its army value is highest, short of
-   * mid-lane and of the nearest enemy ground unit. War Horns' damage needs the flag at p ≤ 480.
+   * mid-lane and of the nearest enemy ground unit. War Horns' damage needs the flag at p ≤ 480. Once it
+   * defends, an enemy front back past mid-lane by less than FLAG_MODE_MARGIN keeps it defending (F1-AI).
    */
   flagSpot(v: View, defending: boolean, rope = false): number {
     const { book } = this.cfg;
@@ -1154,9 +1186,11 @@ export class Brain {
       // A2.10.2: the Siege rope is near and the enemy is not in our half: stage forward (ROPE_STAGE_TICKS).
       p = e.midLane - FLAG_STAGE_GAP;
       if (v.foeFront !== null) p = Math.min(p, v.foeFront - FLAG_STAGE_GAP);
-    } else if (defending || (v.foeFront !== null && v.foeFront < e.midLane)) {
+    } else if (defending || (v.foeFront !== null && v.foeFront < e.midLane + (this.flagDefends ? FLAG_MODE_MARGIN : 0))) {
+      this.flagDefends = true;
       p = v.turretsBuilt > 0 ? e.turretCover - FLAG_COVER_MARGIN : e.flagMin;
     } else {
+      this.flagDefends = false;
       // Where its army value is highest: the value-weighted centre of its ground units, so the units
       // already out stay put and new ones gather to them, short of mid-lane and of the enemy.
       let sum = 0;
@@ -1176,6 +1210,12 @@ export class Brain {
     }
     p = clamp(p, e.flagMin, e.flagMax);
     return Math.trunc(Math.trunc(p / e.flagSnap) * e.flagSnap / MILLI);
+  }
+
+  /** A flag move to `holdP` (whole lu) would go the opposite way of the bot's last one within FLAG_REVERSE_TICKS. */
+  private flagReverses(v: View, holdP: number): boolean {
+    const m = this.flagMove;
+    return m !== null && v.now - m.tick < FLAG_REVERSE_TICKS && Math.sign(holdP * MILLI - v.holdP) === -m.dir;
   }
 
   /**
@@ -1424,23 +1464,32 @@ export class Brain {
   /**
    * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
    * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
-   * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), and the partner of a
-   *   formation card trained in a banked wave (V+);
-   * - `order`: Cover first (III+): in a banked wave, while no own Cover troop is out or queued, the Cover card goes
-   *   ahead of every shooter.
+   * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), at most one raider in three
+   *   trains (F1-AI); the partner of a formation card trained in a banked wave (V+); Cover's answers while enemy
+   *   Cover troops stand on the lane (III+, F1-AI);
+   * - `order`: Cover first (III+): in a banked wave or any burst of two or more trains (F1-AI), while no own Cover troop
+   *   is out or queued, the Cover card goes ahead of every shooter.
    */
   private sigTrainRules(v: View, wave: boolean): { style: (c: UnitCard) => number; bonus: (c: UnitCard) => number; order: (scored: Scored[]) => void } {
     const { book, tier: t, persona: P } = this.cfg;
     const none = { style: () => 0, bonus: () => 0, order: () => undefined };
     if (!book.sigActive) return none;
     const scouted = P.sigStyle.answers ? scoutedFamilies(v, book) : { armour: false, chargers: false };
-    const raiding = t.counterDepth > 0 && raidOpen(v);
+    // F1-AI (review 9's "Kettle spams raiders and loses"): the raider style and the raid bonus only while the raid is
+    // open, and not while one of the bot's last two trains was a raider (about one raider in three trains).
+    const raidOk = raidOpen(v) && !this.recentTrains.slice(-2).some((id) => book.units[id]?.sig?.raider === true);
+    const raiding = t.counterDepth > 0 && raidOk;
     const pair = t.sigFormations && this.pairOpen !== null && v.now < this.pairOpen.until ? this.pairOpen.roles : null;
-    const coverFirst = t.sigCoverFirst && wave && !coverOut(v, book, book.econ.midLane);
+    const coverFirst = t.sigCoverFirst && (wave || coverBurst(v)) && !coverOut(v, book, book.econ.midLane);
+    const answersCover = t.counterDepth > 0 ? coverAnswers(v, book, this.recentTrains) : null;
     const sig2 = this.sig2TrainBonus(v);
     return {
-      style: (c) => sigStyleBonus(book, P, c, scouted),
-      bonus: (c) => (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) + (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) + sig2(c),
+      style: (c) => sigStyleBonus(book, P, c, scouted, raidOk),
+      bonus: (c) =>
+        (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
+        (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +
+        (answersCover?.(c) ?? 0) +
+        sig2(c),
       order: (scored) => {
         if (!coverFirst) return;
         let shooter = -1;
@@ -1530,7 +1579,7 @@ export class Brain {
     if (gathered.length === 0) return false;
     if (t.sigFormations) {
       const ch = heldChargers(gathered, v.foes);
-      if (unformedAtFlag(gathered, book) || (ch.any && !ch.laneClear)) return true;
+      if (unformedAtFlag(gathered, book) || (ch.any && !ch.laneClear) || chargerComing(v, gathered, book)) return true;
     }
     // Drop 2 (V+): line troops gather for a Firing Line; chargers and leapers wait while a Square stands ahead.
     if (t.sig2Plans && (lineGathering(gathered, v, book, FLAG_NEAR) || squareAhead(gathered, v.foes, book))) return true;

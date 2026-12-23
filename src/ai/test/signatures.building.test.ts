@@ -45,14 +45,19 @@ describe('Cover first in a banked wave (III+)', () => {
     expect(score(on, 'hide_shield')).toBeGreaterThanOrEqual(score(off, 'hide_shield'));
   });
 
-  it('is done once a Cover troop is out in the bot half or queued, and does not apply outside a wave', () => {
+  it('is done once a Cover troop is out in the bot half or queued, and applies to any burst of two trains (F1-AI)', () => {
     const queued = sigDecide(sigBrain({ tier: 3 }).brain, waveObs({ queue: ['hide_shield'] }));
     const plain = sigDecide(sigBrain({ tier: 3, tierOverride: { sigCoverFirst: false } }).brain, waveObs({ queue: ['hide_shield'] }));
     expect(score(queued, 'hide_shield')).toBe(score(plain, 'hide_shield'));
-    // Without the turrets the gate passes: no banked wave, no reordering.
-    const calm = (cf: boolean) =>
-      sigDecide(sigBrain({ tier: 3, tierOverride: { sigCoverFirst: cf } }).brain, observation({ side: ME, tick: 1200, gold: 800 * MILLI, treasury: 3, tray: COVER_TRAY }));
-    expect(score(calm(true), 'hide_shield')).toBe(score(calm(false), 'hide_shield'));
+    // Without the turrets the gate passes, so no banked wave; 800 gold is still a burst of trains (F1-AI, review 9: the
+    // rule had no effect while it waited for a banked wave), so the Cover card goes first ...
+    const calm = (cf: boolean, gold: number) =>
+      sigDecide(sigBrain({ tier: 3, tierOverride: { sigCoverFirst: cf } }).brain, observation({ side: ME, tick: 1200, gold, treasury: 3, tray: COVER_TRAY }));
+    const burst = calm(true, 800 * MILLI);
+    for (const shooter of ['pebbler', 'bolas_thrower']) expect(score(burst, 'hide_shield')).toBeGreaterThan(score(burst, shooter));
+    // ... but gold for one train only is no burst: no reordering.
+    const one = sigBook.units['hide_shield']!.cost + sigBook.units['pebbler']!.cost - MILLI;
+    expect(score(calm(true, one), 'hide_shield')).toBe(score(calm(false, one), 'hide_shield'));
   });
 });
 
@@ -97,6 +102,19 @@ describe('Hold to form up before a push, chargers onto a clear lane (V+)', () =>
     expect(stanceTo(sigDecide(sigBrain({ tier: 5 }).brain, near), 'charge')).toBe(false);
     const clear = held([sigUnit(ME, 'tuskback', 320), sigUnit(FOE, 'hoplite', 700)]);
     expect(stanceTo(sigDecide(sigBrain({ tier: 5 }).brain, clear), 'charge')).toBe(true);
+  });
+
+  it('waits for a second charger on its way, so both charge as one (a Wedge; F1-AI)', () => {
+    // One Tuskback at the flag, a second walking up behind it, or one in the queue: wait (at most FORM_UP_TICKS).
+    const behind = held([sigUnit(ME, 'tuskback', 320), sigUnit(ME, 'tuskback', 80), sigUnit(FOE, 'hoplite', 900)]);
+    expect(stanceTo(sigDecide(sigBrain({ tier: 5 }).brain, behind), 'charge')).toBe(false);
+    const queued = observation({ side: ME, tick: 1200, gold: 0, treasury: 3, stance: 'hold', queue: ['tuskback'], units: [sigUnit(ME, 'tuskback', 320), sigUnit(FOE, 'hoplite', 900)] });
+    expect(stanceTo(sigDecide(sigBrain({ tier: 5 }).brain, queued), 'charge')).toBe(false);
+    // Both at the flag, or a lone charger with none coming: release.
+    const both = held([sigUnit(ME, 'tuskback', 320), sigUnit(ME, 'tuskback', 300), sigUnit(FOE, 'hoplite', 900)]);
+    expect(stanceTo(sigDecide(sigBrain({ tier: 5 }).brain, both), 'charge')).toBe(true);
+    const alone = held([sigUnit(ME, 'tuskback', 320), sigUnit(FOE, 'hoplite', 900)]);
+    expect(stanceTo(sigDecide(sigBrain({ tier: 5 }).brain, alone), 'charge')).toBe(true);
   });
 });
 

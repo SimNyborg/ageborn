@@ -186,7 +186,8 @@ export interface UnitCard {
   warCryTicks: number;
   /**
    * A shield against shots (SIG-AI job 3, `balls.ts`): the card's Shield Wall (the `resist` ability against attacks
-   * from range, A5.3) or, in drop 1, its Cover (A18.17.4). A held line with these in front is a shield ball.
+   * from range, A5.3) or, in drop 1, its Cover (A18.17.4) or its testudo (A18.17.6, the Legion; F1-AI, PLAN 10.1
+   * decision 2). A held line with these in front is a shield ball.
    */
   shieldWall: boolean;
   /** A healer (the `heal` ability): Burn halves its heals (drop 2's `vsHeal` hint reads it). */
@@ -629,7 +630,7 @@ export function cardBook(content: CompiledContent): CardBook {
       diver,
       formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true,
       warCryTicks: cry?.kind === 'periodicShieldAura' ? msToTicks(cry.everyMs) : 0,
-      shieldWall: u.abilities.some((a) => (a.kind === 'resist' && a.minSourceRange > 0) || a.kind === 'cover'),
+      shieldWall: u.abilities.some((a) => (a.kind === 'resist' && a.minSourceRange > 0) || a.kind === 'cover' || a.kind === 'testudo'),
       healer: u.abilities.some((a) => a.kind === 'heal'),
       sig,
     };

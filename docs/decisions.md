@@ -3548,6 +3548,8 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
 
 ## The backdrops composed by hand (Track WORLD-D, job 5: item 55's B3, T-R3 and T-R5; WP4 visuals art; 2026-12-22)
 
+## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
+
 - **What.** All 24 scenes are recomposed by hand, one age at a time, each from a board of the scenes as they are at game
   scale plus the plan (`S/world-d/boards/j5/`). Every scene gets:
   - a near foreground piece at the bank's front;
@@ -3880,3 +3882,40 @@ PLAN section 10.3 "F1-UI", from REVIEW job 9 item 3 and job 9b items 6 and 7. Re
   ends it for good.
 - **The Album's keyword chips are sorted by name, and a keyword that reads like a class chip is left to that chip when
   all its cards belong to the class**: the sheet says "Siege" once. "Siege Range" stays (its own name and cards).
+
+## Signatures drop 1, F1-AI: the bots' six issues and the held balls (PLAN 10.3, 2026-12-23)
+
+From review 9's bots item (`review-drop1.md`, item 7) and the lead's F1 decisions 2, 4 and 5. Report:
+`docs/signatures/reports/f1-ai.md`.
+
+- **Two live fixes, the live regression re-recorded on purpose** (`brain.ts`; review 9's S2s):
+  - **The over-commit flicker.** The over-commit mistake (Charge while the bot means to Hold) returned before the
+    stance tick was set, so the 8 s stance dwell never started and about 600 of 750 over-commits at tier VII were taken
+    back 3-4 s later. A mistaken stance now starts the dwell as a chosen one does (and a mistaken train notes its
+    pair). An over-commit is then a real charge of 8 s or more, which into a held ball cost the bot 10 points in
+    Standard War against the shield and flag balls, so the bot makes no over-commit while it reads a held ball (a held
+    line, a long-range or a shield ball); elsewhere the impatient charge stays.
+  - **The hunting Hold flag.** Once the flag defends because the enemy front is in the bot's half, it goes back to the
+    army's centre only when that front is 100 lu past mid-lane, and no flag move goes the opposite way of the bot's
+    last one within 4 s.
+  - **The live regression** (`signatures.live.test.ts`) moves in 14 of its 18 matches (every match where a tier V+
+    bot holds); four winners change, each towards the higher tier or between equal tiers. In the full live B12 smoke
+    no row fails that did not fail before; the three held balls stay under their gate (`shield_ball` 31.3% / 39.0%
+    at n = 400).
+- **Drop-1 rules** (on the book's drop facts only; the live hashes do not move):
+  - Kettle's raider style and the raid bonus apply only while the raid is open (no enemy melee troop or fort, an army
+    of shooters or a held line) and while neither of the bot's last two trains was a raider: about one raider in three.
+  - Cover before shooters applies to any burst of two or more trains (the bot can pay for its cheapest Cover card and
+    shooter now), not only to a banked wave.
+  - While enemy Cover troops stand on the lane (tier III+), their cards' named counters and any splash, arc or Shatter
+    card score up to 4,000 more, halved for each own answer out, queued or among its last four trains (always on, it
+    made one answer a stream of one card).
+  - Tier V+ waits at the Hold flag (within the 8 s form-up bound) while one charger stands there and another is on its
+    way, so both charge as one and can form a Wedge.
+  - The shield-ball read counts the Legion's testudo as a shield troop (decision 2).
+- **The held balls on drop content (decision 4).** The ablation (`sim-cli ablation`, the three live balls in
+  Short and Standard War, n = 100 an entry) finds the drop's Hoplite (its shove) carrying most of their drop gain
+  (the flag ball's whole Short gain, half of the shield ball's); the formation links and the AI's drop-1 rules add
+  nothing beyond their noise. That is F1-TUNE's data side. The bots' answers do not miss a shield ball there: on drop
+  content GATES' `shield_ball` proxy has no shield troop in Stone and Bronze, so there is none to read. With F1-AI the
+  drop's cover ball (41% / 40%) and Legion screen (41% / 41%) pass their gates.
