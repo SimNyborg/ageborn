@@ -968,3 +968,49 @@ the crown knot, inside the 2% rule: the orchestrator's 1.027 x exception was not
   larger, as in 5.4 (the stocky build's width); torso box drift max 0.9 lu, head point drift max 0.8 lu. Timing
   unchanged; the manifest up to date; the heavy checks on the commit's export.
 - Evidence: `S/faces/boards/deck_industrial_j8after.png` against `deck_industrial_j8before.png`.
+
+### 5.6 Modern
+
+The deck board went to the orchestrator before the render (`S/faces/boards/deck_modern_plan.png`, then with REVIEW
+job 8's re-deal `deck_modern_j8plan.png`: the Sandbag Carrier porcelain, the Mortar Team rosy, the Commando deep). The
+first batch (20:15) was stopped after three cards for the re-deal; the cards were rendered again in the re-deal batch
+(22:54-00:12): 20 human cards and 5 skins, every sheet passing on the first pass. The Trench Raider is stocky above
+the belt only: with stocky legs its Desert Raider skin (goggles, a neck cloth) fell to 17.8% team fill on one walk
+frame.
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| trench_raider | 0.9907 | 1.22 | 18.6 | 0.05 | 1.009 | - | ok |
+| trench_raider@desert_raider | 1.0017 | 1.49 | 18.3 | 0.05 | 1.016 | ok (IoU min 0.965) | ok |
+| rifleman | 1.0 | 0.56 | 26.4 | 0.05 | 1.005 | - | ok |
+| rifleman@arctic_rifleman | 1.0 | 0.73 | 26.2 | 0.05 | 1.005 | ok (IoU min 0.966) | ok |
+| bazooka_trooper | 0.9968 | 0.32 | 18.7 | 0.05 | 1.008 | - | ok |
+| radio_operator | 1.0002 | 0.97 | 23.7 | 0.05 | 0.997 | - | ok |
+| commando | 0.9852 | 2.43 | 29.1 | 0.05 | 1.0 | - | ok |
+| sandbag_carrier | 0.9949 | 0.94 | 19.6 | 0.05 | 1.017 | - | ok |
+| smg_squad | 0.997 | 1.76 | 32.1 | 0.05 | 0.988 | - | ok |
+| rifle_grenadier | 0.9942 | 0.32 | 18.0 | 0.05 | 1.014 | - | ok |
+| mortar_team | 1.0 | 0.26 | 34.8 | 0.05 | 1.004 | - | ok |
+| sticky_bomber | 0.9918 | 1.19 | 27.3 | 0.05 | 1.001 | - | ok |
+| combat_medic | 0.9991 | 0.67 | 24.7 | 0.05 | 1.008 | - | ok |
+| bulldog_sergeant | 1.0196 | 0.4 | 19.0 | 0.05 | 1.031 | - | ok |
+| ghillie_sniper | 1.0132 | 1.01 | 21.5 | 0.0 | 0.998 | - | ok |
+| tankette | 0.9987 | 0.27 | 22.8 | - | 0.996 | - | ok |
+| tankette@tin_tankette | 1.0016 | 0.23 | 22.4 | - | 1.02 | ok (IoU min 0.968) | ok |
+| gyrocopter | 1.0 | 0.29 | 18.6 | - | 0.999 | - | ok |
+| gyrocopter@shark_mouth | 1.0 | 0.28 | 18.5 | - | 1.001 | ok (IoU min 0.998) | ok |
+| behemoth_tank | 1.0 | 0.06 | 19.8 | - | 0.999 | - | ok |
+| assault_gun | 1.0 | 0.27 | 25.8 | - | 0.997 | - | ok |
+| dive_bomber | 1.0 | 0.09 | 21.2 | - | 0.992 | - | ok |
+| bulldozer | 1.0 | 0.44 | 20.0 | - | 0.996 | - | ok |
+| sky_fortress | 0.9948 | 0.04 | 37.8 | - | 0.988 | - | ok |
+| sky_fortress@origami_fortress | 1.0014 | 0.1 | 39.3 | - | 0.952 | ok (IoU min 0.925) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/j8_modern_parity.txt`): every sheet and skin OK but the death
+  puff and KO stars of three cards, whose `fx` scale follows the body's width in the death pose: the lean Commando
+  -1.5%, the lean Ghillie Sniper -1.1%, and the Combat Medic +3.8% and +1.8% (a standard build; the round head's
+  jowls widen the fallen silhouette). Damage spots the same; torso box drift max 1.5 lu (the builds), head point drift
+  max 1.4 lu.
+- `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; the heavy checks on the
+  commit's export.
+- Evidence: `S/faces/boards/deck_modern_after.png` against `deck_modern_before.png`.

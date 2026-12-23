@@ -2,18 +2,18 @@
  "frames": {
   "dive_bomber_idle_00": {
    "frame": {
-    "x": 2634,
-    "y": 131,
+    "x": 2654,
+    "y": 382,
     "w": 212,
-    "h": 122
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 265,
-    "y": 278,
+    "y": 282,
     "w": 212,
-    "h": 122
+    "h": 118
    },
    "sourceSize": {
     "w": 650,
@@ -26,8 +26,8 @@
   },
   "dive_bomber_idle_00_team": {
    "frame": {
-    "x": 3687,
-    "y": 113,
+    "x": 3728,
+    "y": 2,
     "w": 199,
     "h": 99
    },
@@ -50,18 +50,18 @@
   },
   "dive_bomber_idle_01": {
    "frame": {
-    "x": 2441,
-    "y": 263,
+    "x": 2460,
+    "y": 259,
     "w": 211,
-    "h": 123
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 266,
-    "y": 274,
+    "y": 278,
     "w": 211,
-    "h": 123
+    "h": 119
    },
    "sourceSize": {
     "w": 650,
@@ -74,7 +74,7 @@
   },
   "dive_bomber_idle_01_team": {
    "frame": {
-    "x": 3512,
+    "x": 3533,
     "y": 2,
     "w": 191,
     "h": 107
@@ -101,15 +101,15 @@
     "x": 2031,
     "y": 399,
     "w": 210,
-    "h": 123
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 266,
-    "y": 278,
+    "y": 279,
     "w": 210,
-    "h": 123
+    "h": 122
    },
    "sourceSize": {
     "w": 650,
@@ -122,8 +122,8 @@
   },
   "dive_bomber_idle_02_team": {
    "frame": {
-    "x": 3076,
-    "y": 368,
+    "x": 3271,
+    "y": 245,
     "w": 200,
     "h": 111
    },
@@ -146,18 +146,18 @@
   },
   "dive_bomber_idle_03": {
    "frame": {
-    "x": 2672,
-    "y": 383,
+    "x": 2837,
+    "y": 125,
     "w": 210,
-    "h": 121
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 266,
-    "y": 282,
+    "y": 285,
     "w": 210,
-    "h": 121
+    "h": 118
    },
    "sourceSize": {
     "w": 650,
@@ -170,8 +170,8 @@
   },
   "dive_bomber_idle_03_team": {
    "frame": {
-    "x": 3890,
-    "y": 2,
+    "x": 3866,
+    "y": 105,
     "w": 198,
     "h": 97
    },
@@ -218,8 +218,8 @@
   },
   "dive_bomber_walk_00_team": {
    "frame": {
-    "x": 3296,
-    "y": 241,
+    "x": 3335,
+    "y": 2,
     "w": 194,
     "h": 109
    },
@@ -242,8 +242,8 @@
   },
   "dive_bomber_walk_01": {
    "frame": {
-    "x": 2419,
-    "y": 133,
+    "x": 2245,
+    "y": 264,
     "w": 211,
     "h": 126
    },
@@ -266,8 +266,8 @@
   },
   "dive_bomber_walk_01_team": {
    "frame": {
-    "x": 3280,
-    "y": 368,
+    "x": 3274,
+    "y": 123,
     "w": 188,
     "h": 111
    },
@@ -314,8 +314,8 @@
   },
   "dive_bomber_walk_02_team": {
    "frame": {
-    "x": 2869,
-    "y": 254,
+    "x": 2456,
+    "y": 394,
     "w": 194,
     "h": 120
    },
@@ -362,8 +362,8 @@
   },
   "dive_bomber_walk_03_team": {
    "frame": {
-    "x": 3286,
-    "y": 124,
+    "x": 3061,
+    "y": 369,
     "w": 192,
     "h": 113
    },
@@ -410,8 +410,8 @@
   },
   "dive_bomber_walk_04_team": {
    "frame": {
-    "x": 2886,
-    "y": 378,
+    "x": 2890,
+    "y": 247,
     "w": 186,
     "h": 118
    },
@@ -458,8 +458,8 @@
   },
   "dive_bomber_walk_05_team": {
    "frame": {
-    "x": 2245,
-    "y": 264,
+    "x": 2282,
+    "y": 2,
     "w": 192,
     "h": 127
    },
@@ -554,8 +554,8 @@
   },
   "dive_bomber_walk_07_team": {
    "frame": {
-    "x": 3321,
-    "y": 2,
+    "x": 3080,
+    "y": 245,
     "w": 187,
     "h": 112
    },
@@ -578,18 +578,18 @@
   },
   "dive_bomber_attack_00": {
    "frame": {
-    "x": 2245,
-    "y": 395,
+    "x": 2694,
+    "y": 2,
     "w": 208,
-    "h": 124
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 265,
-    "y": 271,
+    "y": 276,
     "w": 208,
-    "h": 124
+    "h": 119
    },
    "sourceSize": {
     "w": 650,
@@ -603,7 +603,7 @@
   "dive_bomber_attack_00_team": {
    "frame": {
     "x": 3689,
-    "y": 216,
+    "y": 307,
     "w": 196,
     "h": 92
    },
@@ -818,18 +818,18 @@
   },
   "dive_bomber_attack_05": {
    "frame": {
-    "x": 2282,
-    "y": 2,
+    "x": 2419,
+    "y": 133,
     "w": 201,
-    "h": 127
+    "h": 122
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 268,
-    "y": 271,
+    "y": 276,
     "w": 201,
-    "h": 127
+    "h": 122
    },
    "sourceSize": {
     "w": 650,
@@ -842,8 +842,8 @@
   },
   "dive_bomber_attack_05_team": {
    "frame": {
-    "x": 3890,
-    "y": 204,
+    "x": 3486,
+    "y": 336,
     "w": 199,
     "h": 94
    },
@@ -866,18 +866,18 @@
   },
   "dive_bomber_attack_06": {
    "frame": {
-    "x": 2656,
-    "y": 257,
+    "x": 2906,
+    "y": 2,
     "w": 209,
-    "h": 122
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 259,
-    "y": 264,
+    "y": 268,
     "w": 209,
-    "h": 122
+    "h": 118
    },
    "sourceSize": {
     "w": 650,
@@ -890,8 +890,8 @@
   },
   "dive_bomber_attack_06_team": {
    "frame": {
-    "x": 3673,
-    "y": 429,
+    "x": 412,
+    "y": 436,
     "w": 194,
     "h": 85
    },
@@ -914,18 +914,18 @@
   },
   "dive_bomber_attack_07": {
    "frame": {
-    "x": 2698,
+    "x": 3119,
     "y": 2,
     "w": 212,
-    "h": 122
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 263,
-    "y": 272,
+    "y": 277,
     "w": 212,
-    "h": 122
+    "h": 117
    },
    "sourceSize": {
     "w": 650,
@@ -938,8 +938,8 @@
   },
   "dive_bomber_attack_07_team": {
    "frame": {
-    "x": 3890,
-    "y": 103,
+    "x": 3866,
+    "y": 206,
     "w": 193,
     "h": 97
    },
@@ -962,18 +962,18 @@
   },
   "dive_bomber_attack_08": {
    "frame": {
-    "x": 2850,
-    "y": 128,
+    "x": 2624,
+    "y": 127,
     "w": 209,
-    "h": 122
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 266,
-    "y": 278,
+    "y": 281,
     "w": 209,
-    "h": 122
+    "h": 119
    },
    "sourceSize": {
     "w": 650,
@@ -986,8 +986,8 @@
   },
   "dive_bomber_attack_08_team": {
    "frame": {
-    "x": 3482,
-    "y": 118,
+    "x": 3466,
+    "y": 115,
     "w": 201,
     "h": 107
    },
@@ -1010,18 +1010,18 @@
   },
   "dive_bomber_hit_00": {
    "frame": {
-    "x": 3067,
-    "y": 249,
+    "x": 3257,
+    "y": 361,
     "w": 225,
-    "h": 115
+    "h": 111
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 254,
-    "y": 285,
+    "y": 289,
     "w": 225,
-    "h": 115
+    "h": 111
    },
    "sourceSize": {
     "w": 650,
@@ -1034,8 +1034,8 @@
   },
   "dive_bomber_hit_00_team": {
    "frame": {
-    "x": 3673,
-    "y": 336,
+    "x": 3689,
+    "y": 403,
     "w": 209,
     "h": 89
    },
@@ -1058,18 +1058,18 @@
   },
   "dive_bomber_hit_01": {
    "frame": {
-    "x": 3063,
-    "y": 127,
+    "x": 3051,
+    "y": 124,
     "w": 219,
-    "h": 118
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 255,
-    "y": 286,
+    "y": 287,
     "w": 219,
-    "h": 118
+    "h": 117
    },
    "sourceSize": {
     "w": 650,
@@ -1082,8 +1082,8 @@
   },
   "dive_bomber_hit_01_team": {
    "frame": {
-    "x": 412,
-    "y": 436,
+    "x": 3889,
+    "y": 307,
     "w": 204,
     "h": 85
    },
@@ -1106,18 +1106,18 @@
   },
   "dive_bomber_hit_02": {
    "frame": {
-    "x": 2487,
-    "y": 2,
+    "x": 2245,
+    "y": 394,
     "w": 207,
-    "h": 125
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 264,
-    "y": 279,
+    "y": 284,
     "w": 207,
-    "h": 125
+    "h": 120
    },
    "sourceSize": {
     "w": 650,
@@ -1154,7 +1154,7 @@
   },
   "dive_bomber_hit_03": {
    "frame": {
-    "x": 2914,
+    "x": 2478,
     "y": 2,
     "w": 212,
     "h": 121
@@ -1178,8 +1178,8 @@
   },
   "dive_bomber_hit_03_team": {
    "frame": {
-    "x": 3472,
-    "y": 354,
+    "x": 3475,
+    "y": 226,
     "w": 197,
     "h": 106
    },
@@ -1202,18 +1202,18 @@
   },
   "dive_bomber_hit_04": {
    "frame": {
-    "x": 2457,
-    "y": 390,
+    "x": 2675,
+    "y": 250,
     "w": 211,
-    "h": 122
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 265,
-    "y": 278,
+    "y": 282,
     "w": 211,
-    "h": 122
+    "h": 118
    },
    "sourceSize": {
     "w": 650,
@@ -1226,8 +1226,8 @@
   },
   "dive_bomber_hit_04_team": {
    "frame": {
-    "x": 3494,
-    "y": 229,
+    "x": 3671,
+    "y": 113,
     "w": 191,
     "h": 103
    },
@@ -1274,8 +1274,8 @@
   },
   "dive_bomber_die_00_team": {
    "frame": {
-    "x": 3130,
-    "y": 2,
+    "x": 2870,
+    "y": 372,
     "w": 187,
     "h": 118
    },

@@ -74,7 +74,7 @@
   },
   "radio_operator_attack_b_02_team": {
    "frame": {
-    "x": 516,
+    "x": 517,
     "y": 493,
     "w": 65,
     "h": 74
@@ -170,7 +170,7 @@
   },
   "radio_operator_attack_b_04_team": {
    "frame": {
-    "x": 455,
+    "x": 456,
     "y": 493,
     "w": 57,
     "h": 78
@@ -218,7 +218,7 @@
   },
   "radio_operator_attack_b_05_team": {
    "frame": {
-    "x": 463,
+    "x": 578,
     "y": 603,
     "w": 58,
     "h": 71
@@ -268,7 +268,7 @@
    "frame": {
     "x": 396,
     "y": 493,
-    "w": 55,
+    "w": 56,
     "h": 80
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 102,
     "y": 117,
-    "w": 55,
+    "w": 56,
     "h": 80
    },
    "sourceSize": {
@@ -314,7 +314,7 @@
   },
   "radio_operator_attack_b_07_team": {
    "frame": {
-    "x": 344,
+    "x": 347,
     "y": 680,
     "w": 52,
     "h": 70
@@ -362,9 +362,9 @@
   },
   "radio_operator_attack_b_08_team": {
    "frame": {
-    "x": 58,
+    "x": 2,
     "y": 680,
-    "w": 50,
+    "w": 53,
     "h": 71
    },
    "rotated": false,
@@ -372,7 +372,7 @@
    "spriteSourceSize": {
     "x": 101,
     "y": 116,
-    "w": 50,
+    "w": 53,
     "h": 71
    },
    "sourceSize": {
@@ -410,7 +410,7 @@
   },
   "radio_operator_attack_up45_01_team": {
    "frame": {
-    "x": 112,
+    "x": 115,
     "y": 680,
     "w": 55,
     "h": 70
@@ -458,7 +458,7 @@
   },
   "radio_operator_attack_up45_02_team": {
    "frame": {
-    "x": 303,
+    "x": 362,
     "y": 755,
     "w": 53,
     "h": 68
@@ -506,7 +506,7 @@
   },
   "radio_operator_attack_up45_03_team": {
    "frame": {
-    "x": 360,
+    "x": 419,
     "y": 755,
     "w": 53,
     "h": 68
@@ -554,7 +554,7 @@
   },
   "radio_operator_attack_up45_04_team": {
    "frame": {
-    "x": 353,
+    "x": 468,
     "y": 603,
     "w": 51,
     "h": 72
@@ -602,7 +602,7 @@
   },
   "radio_operator_attack_up45_05_team": {
    "frame": {
-    "x": 123,
+    "x": 182,
     "y": 755,
     "w": 58,
     "h": 68
@@ -650,7 +650,7 @@
   },
   "radio_operator_attack_up45_06_team": {
    "frame": {
-    "x": 297,
+    "x": 412,
     "y": 603,
     "w": 52,
     "h": 72
@@ -698,18 +698,18 @@
   },
   "radio_operator_attack_up45_07_team": {
    "frame": {
-    "x": 583,
+    "x": 355,
     "y": 603,
     "w": 53,
-    "h": 71
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 105,
-    "y": 115,
+    "y": 114,
     "w": 53,
-    "h": 71
+    "h": 72
    },
    "sourceSize": {
     "w": 257,
@@ -746,7 +746,7 @@
   },
   "radio_operator_attack_up70_01_team": {
    "frame": {
-    "x": 171,
+    "x": 174,
     "y": 680,
     "w": 55,
     "h": 70
@@ -794,7 +794,7 @@
   },
   "radio_operator_attack_up70_02_team": {
    "frame": {
-    "x": 522,
+    "x": 525,
     "y": 680,
     "w": 55,
     "h": 69
@@ -842,8 +842,8 @@
   },
   "radio_operator_attack_up70_03_team": {
    "frame": {
-    "x": 581,
-    "y": 680,
+    "x": 2,
+    "y": 755,
     "w": 55,
     "h": 69
    },
@@ -890,7 +890,7 @@
   },
   "radio_operator_attack_up70_04_team": {
    "frame": {
-    "x": 71,
+    "x": 129,
     "y": 603,
     "w": 53,
     "h": 73
@@ -938,7 +938,7 @@
   },
   "radio_operator_attack_up70_05_team": {
    "frame": {
-    "x": 59,
+    "x": 118,
     "y": 755,
     "w": 60,
     "h": 68
@@ -986,7 +986,7 @@
   },
   "radio_operator_attack_up70_06_team": {
    "frame": {
-    "x": 184,
+    "x": 242,
     "y": 603,
     "w": 51,
     "h": 73
@@ -1034,18 +1034,18 @@
   },
   "radio_operator_attack_up70_07_team": {
    "frame": {
-    "x": 525,
+    "x": 71,
     "y": 603,
     "w": 54,
-    "h": 71
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 104,
-    "y": 115,
+    "y": 113,
     "w": 54,
-    "h": 71
+    "h": 73
    },
    "sourceSize": {
     "w": 257,
@@ -1082,7 +1082,7 @@
   },
   "radio_operator_attack_b_up45_01_team": {
    "frame": {
-    "x": 400,
+    "x": 403,
     "y": 680,
     "w": 57,
     "h": 69
@@ -1130,7 +1130,7 @@
   },
   "radio_operator_attack_b_up45_02_team": {
    "frame": {
-    "x": 185,
+    "x": 244,
     "y": 755,
     "w": 55,
     "h": 68
@@ -1178,7 +1178,7 @@
   },
   "radio_operator_attack_b_up45_03_team": {
    "frame": {
-    "x": 244,
+    "x": 303,
     "y": 755,
     "w": 55,
     "h": 68
@@ -1226,7 +1226,7 @@
   },
   "radio_operator_attack_b_up45_04_team": {
    "frame": {
-    "x": 128,
+    "x": 186,
     "y": 603,
     "w": 52,
     "h": 73
@@ -1274,7 +1274,7 @@
   },
   "radio_operator_attack_b_up45_05_team": {
    "frame": {
-    "x": 417,
+    "x": 476,
     "y": 755,
     "w": 53,
     "h": 68
@@ -1322,7 +1322,7 @@
   },
   "radio_operator_attack_b_up45_06_team": {
    "frame": {
-    "x": 239,
+    "x": 297,
     "y": 603,
     "w": 54,
     "h": 72
@@ -1370,7 +1370,7 @@
   },
   "radio_operator_attack_b_up45_07_team": {
    "frame": {
-    "x": 230,
+    "x": 233,
     "y": 680,
     "w": 53,
     "h": 70
@@ -1418,7 +1418,7 @@
   },
   "radio_operator_attack_b_up70_01_team": {
    "frame": {
-    "x": 461,
+    "x": 464,
     "y": 680,
     "w": 57,
     "h": 69
@@ -1466,7 +1466,7 @@
   },
   "radio_operator_attack_b_up70_02_team": {
    "frame": {
-    "x": 474,
+    "x": 533,
     "y": 755,
     "w": 52,
     "h": 68
@@ -1514,7 +1514,7 @@
   },
   "radio_operator_attack_b_up70_03_team": {
    "frame": {
-    "x": 2,
+    "x": 59,
     "y": 680,
     "w": 52,
     "h": 71
@@ -1562,7 +1562,7 @@
   },
   "radio_operator_attack_b_up70_04_team": {
    "frame": {
-    "x": 585,
+    "x": 586,
     "y": 493,
     "w": 49,
     "h": 74
@@ -1610,7 +1610,7 @@
   },
   "radio_operator_attack_b_up70_05_team": {
    "frame": {
-    "x": 2,
+    "x": 61,
     "y": 755,
     "w": 53,
     "h": 69
@@ -1658,7 +1658,7 @@
   },
   "radio_operator_attack_b_up70_06_team": {
    "frame": {
-    "x": 408,
+    "x": 523,
     "y": 603,
     "w": 51,
     "h": 72
@@ -1706,7 +1706,7 @@
   },
   "radio_operator_attack_b_up70_07_team": {
    "frame": {
-    "x": 287,
+    "x": 290,
     "y": 680,
     "w": 53,
     "h": 70

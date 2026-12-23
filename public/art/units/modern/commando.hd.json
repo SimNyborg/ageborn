@@ -2,17 +2,17 @@
  "frames": {
   "commando_idle_00": {
    "frame": {
-    "x": 1330,
+    "x": 1075,
     "y": 177,
-    "w": 150,
+    "w": 148,
     "h": 169
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
+    "x": 233,
     "y": 245,
-    "w": 150,
+    "w": 148,
     "h": 169
    },
    "sourceSize": {
@@ -26,10 +26,10 @@
   },
   "commando_idle_00_team": {
    "frame": {
-    "x": 2243,
+    "x": 2100,
     "y": 2,
     "w": 88,
-    "h": 152
+    "h": 151
    },
    "rotated": false,
    "trimmed": true,
@@ -37,7 +37,7 @@
     "x": 244,
     "y": 238,
     "w": 88,
-    "h": 152
+    "h": 151
    },
    "sourceSize": {
     "w": 548,
@@ -50,17 +50,17 @@
   },
   "commando_idle_01": {
    "frame": {
-    "x": 1093,
-    "y": 361,
-    "w": 147,
+    "x": 867,
+    "y": 359,
+    "w": 145,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
+    "x": 235,
     "y": 242,
-    "w": 147,
+    "w": 145,
     "h": 173
    },
    "sourceSize": {
@@ -74,10 +74,10 @@
   },
   "commando_idle_01_team": {
    "frame": {
-    "x": 2133,
-    "y": 317,
+    "x": 1928,
+    "y": 482,
     "w": 89,
-    "h": 153
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
@@ -85,7 +85,7 @@
     "x": 245,
     "y": 235,
     "w": 89,
-    "h": 153
+    "h": 152
    },
    "sourceSize": {
     "w": 548,
@@ -98,17 +98,17 @@
   },
   "commando_idle_02": {
    "frame": {
-    "x": 830,
-    "y": 374,
-    "w": 144,
+    "x": 549,
+    "y": 187,
+    "w": 142,
     "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
+    "x": 237,
     "y": 236,
-    "w": 144,
+    "w": 142,
     "h": 179
    },
    "sourceSize": {
@@ -122,10 +122,10 @@
   },
   "commando_idle_02_team": {
    "frame": {
-    "x": 1875,
-    "y": 500,
+    "x": 1708,
+    "y": 327,
     "w": 91,
-    "h": 156
+    "h": 157
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 245,
     "y": 229,
     "w": 91,
-    "h": 156
+    "h": 157
    },
    "sourceSize": {
     "w": 548,
@@ -146,17 +146,17 @@
   },
   "commando_idle_03": {
    "frame": {
-    "x": 552,
-    "y": 194,
-    "w": 144,
+    "x": 333,
+    "y": 2,
+    "w": 142,
     "h": 183
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
+    "x": 237,
     "y": 232,
-    "w": 144,
+    "w": 142,
     "h": 183
    },
    "sourceSize": {
@@ -170,9 +170,9 @@
   },
   "commando_idle_03_team": {
    "frame": {
-    "x": 1778,
-    "y": 508,
-    "w": 93,
+    "x": 1547,
+    "y": 507,
+    "w": 94,
     "h": 159
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 243,
     "y": 225,
-    "w": 93,
+    "w": 94,
     "h": 159
    },
    "sourceSize": {
@@ -194,17 +194,17 @@
   },
   "commando_idle_04": {
    "frame": {
-    "x": 679,
-    "y": 381,
-    "w": 147,
+    "x": 400,
+    "y": 189,
+    "w": 145,
     "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
+    "x": 235,
     "y": 234,
-    "w": 147,
+    "w": 145,
     "h": 181
    },
    "sourceSize": {
@@ -218,9 +218,9 @@
   },
   "commando_idle_04_team": {
    "frame": {
-    "x": 1781,
-    "y": 338,
-    "w": 93,
+    "x": 1666,
+    "y": 165,
+    "w": 91,
     "h": 158
    },
    "rotated": false,
@@ -228,7 +228,7 @@
    "spriteSourceSize": {
     "x": 242,
     "y": 226,
-    "w": 93,
+    "w": 91,
     "h": 158
    },
    "sourceSize": {
@@ -242,17 +242,17 @@
   },
   "commando_idle_05": {
    "frame": {
-    "x": 1171,
+    "x": 856,
     "y": 2,
-    "w": 150,
+    "w": 147,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 231,
+    "x": 234,
     "y": 241,
-    "w": 150,
+    "w": 147,
     "h": 173
    },
    "sourceSize": {
@@ -266,9 +266,9 @@
   },
   "commando_idle_05_team": {
    "frame": {
-    "x": 1952,
-    "y": 157,
-    "w": 89,
+    "x": 1877,
+    "y": 165,
+    "w": 88,
     "h": 155
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 242,
     "y": 233,
-    "w": 89,
+    "w": 88,
     "h": 155
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "commando_walk_00": {
    "frame": {
-    "x": 1255,
-    "y": 531,
+    "x": 1163,
+    "y": 522,
     "w": 153,
     "h": 168
    },
@@ -314,8 +314,8 @@
   },
   "commando_walk_00_team": {
    "frame": {
-    "x": 864,
-    "y": 557,
+    "x": 2150,
+    "y": 157,
     "w": 105,
     "h": 149
    },
@@ -338,8 +338,8 @@
   },
   "commando_walk_01": {
    "frame": {
-    "x": 1630,
-    "y": 341,
+    "x": 1469,
+    "y": 340,
     "w": 147,
     "h": 163
    },
@@ -362,8 +362,8 @@
   },
   "commando_walk_01_team": {
    "frame": {
-    "x": 2272,
-    "y": 470,
+    "x": 2259,
+    "y": 155,
     "w": 107,
     "h": 144
    },
@@ -386,8 +386,8 @@
   },
   "commando_walk_02": {
    "frame": {
-    "x": 1624,
-    "y": 172,
+    "x": 1406,
+    "y": 2,
     "w": 146,
     "h": 165
    },
@@ -410,10 +410,10 @@
   },
   "commando_walk_02_team": {
    "frame": {
-    "x": 2133,
-    "y": 160,
+    "x": 2107,
+    "y": 474,
     "w": 113,
-    "h": 153
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
@@ -421,7 +421,7 @@
     "x": 238,
     "y": 240,
     "w": 113,
-    "h": 153
+    "h": 148
    },
    "sourceSize": {
     "w": 548,
@@ -434,7 +434,7 @@
   },
   "commando_walk_03": {
    "frame": {
-    "x": 1325,
+    "x": 1007,
     "y": 2,
     "w": 150,
     "h": 171
@@ -458,8 +458,8 @@
   },
   "commando_walk_03_team": {
    "frame": {
-    "x": 2062,
-    "y": 474,
+    "x": 1912,
+    "y": 324,
     "w": 113,
     "h": 154
    },
@@ -482,8 +482,8 @@
   },
   "commando_walk_04": {
    "frame": {
-    "x": 1093,
-    "y": 538,
+    "x": 1163,
+    "y": 350,
     "w": 158,
     "h": 168
    },
@@ -506,8 +506,8 @@
   },
   "commando_walk_04_team": {
    "frame": {
-    "x": 2226,
-    "y": 317,
+    "x": 2192,
+    "y": 2,
     "w": 105,
     "h": 149
    },
@@ -530,7 +530,7 @@
   },
   "commando_walk_05": {
    "frame": {
-    "x": 1578,
+    "x": 1259,
     "y": 2,
     "w": 143,
     "h": 166
@@ -554,10 +554,10 @@
   },
   "commando_walk_05_team": {
    "frame": {
-    "x": 2452,
-    "y": 152,
+    "x": 2403,
+    "y": 147,
     "w": 103,
-    "h": 143
+    "h": 140
    },
    "rotated": false,
    "trimmed": true,
@@ -565,7 +565,7 @@
     "x": 245,
     "y": 256,
     "w": 103,
-    "h": 143
+    "h": 140
    },
    "sourceSize": {
     "w": 548,
@@ -578,8 +578,8 @@
   },
   "commando_walk_06": {
    "frame": {
-    "x": 1412,
-    "y": 522,
+    "x": 1325,
+    "y": 346,
     "w": 140,
     "h": 166
    },
@@ -602,9 +602,9 @@
   },
   "commando_walk_06_team": {
    "frame": {
-    "x": 2335,
-    "y": 2,
-    "w": 113,
+    "x": 2190,
+    "y": 310,
+    "w": 111,
     "h": 148
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 238,
     "y": 242,
-    "w": 113,
+    "w": 111,
     "h": 148
    },
    "sourceSize": {
@@ -626,8 +626,8 @@
   },
   "commando_walk_07": {
    "frame": {
-    "x": 1393,
-    "y": 350,
+    "x": 1320,
+    "y": 522,
     "w": 140,
     "h": 168
    },
@@ -650,9 +650,9 @@
   },
   "commando_walk_07_team": {
    "frame": {
-    "x": 1878,
-    "y": 318,
-    "w": 113,
+    "x": 1761,
+    "y": 165,
+    "w": 112,
     "h": 155
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 238,
     "y": 233,
-    "w": 113,
+    "w": 112,
     "h": 155
    },
    "sourceSize": {
@@ -674,17 +674,17 @@
   },
   "commando_attack_00": {
    "frame": {
-    "x": 904,
+    "x": 621,
     "y": 2,
-    "w": 145,
+    "w": 143,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
+    "x": 235,
     "y": 237,
-    "w": 145,
+    "w": 143,
     "h": 178
    },
    "sourceSize": {
@@ -698,18 +698,18 @@
   },
   "commando_attack_00_team": {
    "frame": {
-    "x": 1862,
-    "y": 157,
-    "w": 86,
-    "h": 157
+    "x": 1839,
+    "y": 483,
+    "w": 85,
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 245,
     "y": 229,
-    "w": 86,
-    "h": 157
+    "w": 85,
+    "h": 155
    },
    "sourceSize": {
     "w": 548,
@@ -722,7 +722,7 @@
   },
   "commando_attack_01": {
    "frame": {
-    "x": 1484,
+    "x": 1227,
     "y": 175,
     "w": 136,
     "h": 167
@@ -746,8 +746,8 @@
   },
   "commando_attack_01_team": {
    "frame": {
-    "x": 2179,
-    "y": 474,
+    "x": 2057,
+    "y": 159,
     "w": 89,
     "h": 151
    },
@@ -770,8 +770,8 @@
   },
   "commando_attack_02": {
    "frame": {
-    "x": 1640,
-    "y": 508,
+    "x": 1016,
+    "y": 531,
     "w": 134,
     "h": 159
    },
@@ -794,8 +794,8 @@
   },
   "commando_attack_02_team": {
    "frame": {
-    "x": 2452,
-    "y": 2,
+    "x": 746,
+    "y": 544,
     "w": 95,
     "h": 146
    },
@@ -818,8 +818,8 @@
   },
   "commando_attack_03": {
    "frame": {
-    "x": 1995,
-    "y": 316,
+    "x": 867,
+    "y": 536,
     "w": 134,
     "h": 154
    },
@@ -842,8 +842,8 @@
   },
   "commando_attack_03_team": {
    "frame": {
-    "x": 2437,
-    "y": 299,
+    "x": 2403,
+    "y": 2,
     "w": 101,
     "h": 141
    },
@@ -866,9 +866,9 @@
   },
   "commando_attack_04": {
    "frame": {
-    "x": 1053,
-    "y": 2,
-    "w": 114,
+    "x": 695,
+    "y": 184,
+    "w": 120,
     "h": 178
    },
    "rotated": false,
@@ -876,7 +876,7 @@
    "spriteSourceSize": {
     "x": 225,
     "y": 240,
-    "w": 114,
+    "w": 120,
     "h": 178
    },
    "sourceSize": {
@@ -890,9 +890,9 @@
   },
   "commando_attack_04_team": {
    "frame": {
-    "x": 978,
-    "y": 544,
-    "w": 89,
+    "x": 1574,
+    "y": 170,
+    "w": 88,
     "h": 161
    },
    "rotated": false,
@@ -900,7 +900,7 @@
    "spriteSourceSize": {
     "x": 243,
     "y": 233,
-    "w": 89,
+    "w": 88,
     "h": 161
    },
    "sourceSize": {
@@ -914,8 +914,8 @@
   },
   "commando_attack_05": {
    "frame": {
-    "x": 700,
-    "y": 189,
+    "x": 479,
+    "y": 2,
     "w": 138,
     "h": 181
    },
@@ -938,9 +938,9 @@
   },
   "commando_attack_05_team": {
    "frame": {
-    "x": 1556,
+    "x": 1464,
     "y": 516,
-    "w": 80,
+    "w": 79,
     "h": 164
    },
    "rotated": false,
@@ -948,7 +948,7 @@
    "spriteSourceSize": {
     "x": 250,
     "y": 226,
-    "w": 80,
+    "w": 79,
     "h": 164
    },
    "sourceSize": {
@@ -962,7 +962,7 @@
   },
   "commando_attack_06": {
    "frame": {
-    "x": 486,
+    "x": 183,
     "y": 2,
     "w": 146,
     "h": 188
@@ -986,8 +986,8 @@
   },
   "commando_attack_06_team": {
    "frame": {
-    "x": 444,
-    "y": 536,
+    "x": 1367,
+    "y": 172,
     "w": 80,
     "h": 166
    },
@@ -1010,9 +1010,9 @@
   },
   "commando_attack_07": {
    "frame": {
-    "x": 636,
-    "y": 2,
-    "w": 113,
+    "x": 337,
+    "y": 385,
+    "w": 119,
     "h": 183
    },
    "rotated": false,
@@ -1020,7 +1020,7 @@
    "spriteSourceSize": {
     "x": 226,
     "y": 233,
-    "w": 113,
+    "w": 119,
     "h": 183
    },
    "sourceSize": {
@@ -1034,10 +1034,10 @@
   },
   "commando_attack_07_team": {
    "frame": {
-    "x": 1774,
-    "y": 171,
+    "x": 1620,
+    "y": 335,
     "w": 84,
-    "h": 163
+    "h": 159
    },
    "rotated": false,
    "trimmed": true,
@@ -1045,7 +1045,7 @@
     "x": 252,
     "y": 225,
     "w": 84,
-    "h": 163
+    "h": 159
    },
    "sourceSize": {
     "w": 548,
@@ -1058,9 +1058,9 @@
   },
   "commando_attack_08": {
    "frame": {
-    "x": 978,
+    "x": 746,
     "y": 366,
-    "w": 111,
+    "w": 117,
     "h": 174
    },
    "rotated": false,
@@ -1068,7 +1068,7 @@
    "spriteSourceSize": {
     "x": 232,
     "y": 241,
-    "w": 111,
+    "w": 117,
     "h": 174
    },
    "sourceSize": {
@@ -1082,9 +1082,9 @@
   },
   "commando_attack_08_team": {
    "frame": {
-    "x": 2045,
-    "y": 160,
-    "w": 83,
+    "x": 2021,
+    "y": 482,
+    "w": 82,
     "h": 152
    },
    "rotated": false,
@@ -1092,7 +1092,7 @@
    "spriteSourceSize": {
     "x": 253,
     "y": 233,
-    "w": 83,
+    "w": 82,
     "h": 152
    },
    "sourceSize": {
@@ -1106,17 +1106,17 @@
   },
   "commando_attack_09": {
    "frame": {
-    "x": 931,
-    "y": 184,
-    "w": 137,
+    "x": 608,
+    "y": 370,
+    "w": 134,
     "h": 178
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 235,
+    "x": 238,
     "y": 237,
-    "w": 137,
+    "w": 134,
     "h": 178
    },
    "sourceSize": {
@@ -1130,9 +1130,9 @@
   },
   "commando_attack_09_team": {
    "frame": {
-    "x": 2045,
-    "y": 2,
-    "w": 85,
+    "x": 1969,
+    "y": 161,
+    "w": 84,
     "h": 154
    },
    "rotated": false,
@@ -1140,7 +1140,7 @@
    "spriteSourceSize": {
     "x": 248,
     "y": 229,
-    "w": 85,
+    "w": 84,
     "h": 154
    },
    "sourceSize": {
@@ -1154,17 +1154,17 @@
   },
   "commando_hit_00": {
    "frame": {
-    "x": 1244,
+    "x": 1016,
     "y": 356,
-    "w": 145,
+    "w": 143,
     "h": 171
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 216,
+    "x": 218,
     "y": 243,
-    "w": 145,
+    "w": 143,
     "h": 171
    },
    "sourceSize": {
@@ -1178,10 +1178,10 @@
   },
   "commando_hit_00_team": {
    "frame": {
-    "x": 2134,
-    "y": 2,
+    "x": 1803,
+    "y": 324,
     "w": 105,
-    "h": 152
+    "h": 155
    },
    "rotated": false,
    "trimmed": true,
@@ -1189,7 +1189,7 @@
     "x": 212,
     "y": 235,
     "w": 105,
-    "h": 152
+    "h": 155
    },
    "sourceSize": {
     "w": 548,
@@ -1202,17 +1202,17 @@
   },
   "commando_hit_01": {
    "frame": {
-    "x": 360,
-    "y": 2,
-    "w": 122,
+    "x": 212,
+    "y": 475,
+    "w": 121,
     "h": 198
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 217,
+    "x": 218,
     "y": 214,
-    "w": 122,
+    "w": 121,
     "h": 198
    },
    "sourceSize": {
@@ -1226,7 +1226,7 @@
   },
   "commando_hit_01_team": {
    "frame": {
-    "x": 1227,
+    "x": 972,
     "y": 179,
     "w": 99,
     "h": 173
@@ -1250,17 +1250,17 @@
   },
   "commando_hit_02": {
    "frame": {
-    "x": 536,
-    "y": 426,
-    "w": 139,
+    "x": 260,
+    "y": 194,
+    "w": 136,
     "h": 187
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 225,
+    "x": 228,
     "y": 227,
-    "w": 139,
+    "w": 136,
     "h": 187
    },
    "sourceSize": {
@@ -1274,18 +1274,18 @@
   },
   "commando_hit_02_team": {
    "frame": {
-    "x": 1537,
-    "y": 346,
-    "w": 89,
-    "h": 166
+    "x": 1556,
+    "y": 2,
+    "w": 88,
+    "h": 164
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 230,
     "y": 220,
-    "w": 89,
-    "h": 166
+    "w": 88,
+    "h": 164
    },
    "sourceSize": {
     "w": 548,
@@ -1298,17 +1298,17 @@
   },
   "commando_hit_03": {
    "frame": {
-    "x": 1072,
-    "y": 184,
-    "w": 151,
+    "x": 819,
+    "y": 182,
+    "w": 149,
     "h": 173
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 233,
+    "x": 235,
     "y": 242,
-    "w": 151,
+    "w": 149,
     "h": 173
    },
    "sourceSize": {
@@ -1322,10 +1322,10 @@
   },
   "commando_hit_03_team": {
    "frame": {
-    "x": 2250,
-    "y": 158,
+    "x": 1998,
+    "y": 2,
     "w": 98,
-    "h": 149
+    "h": 153
    },
    "rotated": false,
    "trimmed": true,
@@ -1333,7 +1333,7 @@
     "x": 242,
     "y": 235,
     "w": 98,
-    "h": 149
+    "h": 153
    },
    "sourceSize": {
     "w": 548,
@@ -1346,17 +1346,17 @@
   },
   "commando_hit_04": {
    "frame": {
-    "x": 753,
-    "y": 2,
-    "w": 147,
+    "x": 460,
+    "y": 374,
+    "w": 144,
     "h": 179
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 232,
+    "x": 235,
     "y": 236,
-    "w": 147,
+    "w": 144,
     "h": 179
    },
    "sourceSize": {
@@ -1370,9 +1370,9 @@
   },
   "commando_hit_04_team": {
    "frame": {
-    "x": 1970,
-    "y": 477,
-    "w": 88,
+    "x": 1907,
+    "y": 2,
+    "w": 87,
     "h": 155
    },
    "rotated": false,
@@ -1380,7 +1380,7 @@
    "spriteSourceSize": {
     "x": 243,
     "y": 229,
-    "w": 88,
+    "w": 87,
     "h": 155
    },
    "sourceSize": {
@@ -1394,17 +1394,17 @@
   },
   "commando_die_00": {
    "frame": {
-    "x": 1849,
-    "y": 2,
-    "w": 160,
+    "x": 2029,
+    "y": 319,
+    "w": 157,
     "h": 151
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 220,
+    "x": 223,
     "y": 246,
-    "w": 160,
+    "w": 157,
     "h": 151
    },
    "sourceSize": {
@@ -1418,8 +1418,8 @@
   },
   "commando_die_00_team": {
    "frame": {
-    "x": 2335,
-    "y": 311,
+    "x": 2301,
+    "y": 2,
     "w": 98,
     "h": 143
    },
@@ -1442,17 +1442,17 @@
   },
   "commando_die_01": {
    "frame": {
-    "x": 246,
-    "y": 546,
-    "w": 194,
+    "x": 1645,
+    "y": 498,
+    "w": 190,
     "h": 157
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 160,
+    "x": 164,
     "y": 202,
-    "w": 194,
+    "w": 190,
     "h": 157
    },
    "sourceSize": {
@@ -1466,17 +1466,17 @@
   },
   "commando_die_01_team": {
    "frame": {
-    "x": 1725,
-    "y": 2,
-    "w": 120,
+    "x": 1451,
+    "y": 171,
+    "w": 119,
     "h": 165
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 199,
+    "x": 200,
     "y": 195,
-    "w": 120,
+    "w": 119,
     "h": 165
    },
    "sourceSize": {
@@ -1490,10 +1490,10 @@
   },
   "commando_die_02": {
    "frame": {
-    "x": 183,
-    "y": 308,
+    "x": 2,
+    "y": 255,
     "w": 155,
-    "h": 234
+    "h": 228
    },
    "rotated": false,
    "trimmed": true,
@@ -1501,7 +1501,7 @@
     "x": 198,
     "y": 170,
     "w": 155,
-    "h": 234
+    "h": 228
    },
    "sourceSize": {
     "w": 548,
@@ -1514,18 +1514,18 @@
   },
   "commando_die_02_team": {
    "frame": {
-    "x": 842,
-    "y": 185,
-    "w": 85,
-    "h": 179
+    "x": 768,
+    "y": 2,
+    "w": 84,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 219,
+    "x": 220,
     "y": 170,
-    "w": 85,
-    "h": 179
+    "w": 84,
+    "h": 176
    },
    "sourceSize": {
     "w": 548,
@@ -1538,8 +1538,8 @@
   },
   "commando_die_03": {
    "frame": {
-    "x": 342,
-    "y": 222,
+    "x": 2,
+    "y": 487,
     "w": 206,
     "h": 200
    },
@@ -1562,9 +1562,9 @@
   },
   "commando_die_03_team": {
    "frame": {
-    "x": 1479,
+    "x": 1161,
     "y": 2,
-    "w": 95,
+    "w": 94,
     "h": 169
    },
    "rotated": false,
@@ -1572,7 +1572,7 @@
    "spriteSourceSize": {
     "x": 203,
     "y": 189,
-    "w": 95,
+    "w": 94,
     "h": 169
    },
    "sourceSize": {
@@ -1587,7 +1587,7 @@
   "commando_die_04": {
    "frame": {
     "x": 2,
-    "y": 308,
+    "y": 2,
     "w": 177,
     "h": 249
    },
@@ -1610,8 +1610,8 @@
   },
   "commando_die_04_team": {
    "frame": {
-    "x": 261,
-    "y": 2,
+    "x": 161,
+    "y": 255,
     "w": 95,
     "h": 216
    },
@@ -1634,8 +1634,8 @@
   },
   "commando_die_05": {
    "frame": {
-    "x": 2,
-    "y": 561,
+    "x": 2305,
+    "y": 446,
     "w": 240,
     "h": 119
    },
@@ -1658,15 +1658,15 @@
   },
   "commando_die_05_team": {
    "frame": {
-    "x": 2383,
-    "y": 458,
+    "x": 337,
+    "y": 572,
     "w": 122,
     "h": 116
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 289,
     "w": 122,
     "h": 116
@@ -1682,8 +1682,8 @@
   },
   "commando_die_06": {
    "frame": {
-    "x": 2,
-    "y": 165,
+    "x": 2305,
+    "y": 303,
     "w": 252,
     "h": 139
    },
@@ -1706,8 +1706,8 @@
   },
   "commando_die_06_team": {
    "frame": {
-    "x": 679,
-    "y": 566,
+    "x": 463,
+    "y": 557,
     "w": 181,
     "h": 106
    },
@@ -1730,7 +1730,7 @@
   },
   "commando_die_07": {
    "frame": {
-    "x": 2,
+    "x": 1648,
     "y": 2,
     "w": 255,
     "h": 159
@@ -1754,8 +1754,8 @@
   },
   "commando_die_07_team": {
    "frame": {
-    "x": 342,
-    "y": 426,
+    "x": 2224,
+    "y": 569,
     "w": 190,
     "h": 106
    },
@@ -1886,14 +1886,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 2560,
-   "h": 708
+   "h": 692
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.commando",
    "name": "Commando",
    "heightLu": 67,
-   "widthLu": 54.9,
+   "widthLu": 54.1,
    "pxPerLu": 2.46,
    "feetPx": [
     278,
@@ -2206,7 +2206,7 @@
         0,
         24.1
        ],
-       "scale": 0.686
+       "scale": 0.676
       },
       {
        "id": "fx.ko_stars",
@@ -2216,7 +2216,7 @@
         36.9
        ],
        "loops": 2,
-       "scale": 0.828
+       "scale": 0.822
       }
      ],
      "hideUnitAtMs": 695,

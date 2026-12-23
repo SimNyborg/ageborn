@@ -2,7 +2,7 @@
  "frames": {
   "sandbag_carrier_idle_00": {
    "frame": {
-    "x": 220,
+    "x": 223,
     "y": 215,
     "w": 62,
     "h": 95
@@ -26,8 +26,8 @@
   },
   "sandbag_carrier_idle_00_team": {
    "frame": {
-    "x": 1281,
-    "y": 2,
+    "x": 1235,
+    "y": 161,
     "w": 54,
     "h": 75
    },
@@ -50,7 +50,7 @@
   },
   "sandbag_carrier_idle_01": {
    "frame": {
-    "x": 478,
+    "x": 481,
     "y": 207,
     "w": 62,
     "h": 97
@@ -74,8 +74,8 @@
   },
   "sandbag_carrier_idle_01_team": {
    "frame": {
-    "x": 1080,
-    "y": 83,
+    "x": 1067,
+    "y": 165,
     "w": 55,
     "h": 76
    },
@@ -122,10 +122,10 @@
   },
   "sandbag_carrier_idle_02_team": {
    "frame": {
-    "x": 1058,
+    "x": 1035,
     "y": 2,
     "w": 52,
-    "h": 77
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 113,
     "y": 126,
     "w": 52,
-    "h": 77
+    "h": 78
    },
    "sourceSize": {
     "w": 274,
@@ -146,7 +146,7 @@
   },
   "sandbag_carrier_idle_03": {
    "frame": {
-    "x": 220,
+    "x": 223,
     "y": 109,
     "w": 60,
     "h": 102
@@ -170,10 +170,10 @@
   },
   "sandbag_carrier_idle_03_team": {
    "frame": {
-    "x": 1001,
-    "y": 2,
+    "x": 981,
+    "y": 85,
     "w": 53,
-    "h": 79
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
@@ -181,7 +181,7 @@
     "x": 113,
     "y": 125,
     "w": 53,
-    "h": 79
+    "h": 78
    },
    "sourceSize": {
     "w": 274,
@@ -218,8 +218,8 @@
   },
   "sandbag_carrier_idle_04_team": {
    "frame": {
-    "x": 949,
-    "y": 170,
+    "x": 919,
+    "y": 2,
     "w": 54,
     "h": 79
    },
@@ -266,8 +266,8 @@
   },
   "sandbag_carrier_idle_05_team": {
    "frame": {
-    "x": 1114,
-    "y": 2,
+    "x": 1092,
+    "y": 83,
     "w": 54,
     "h": 76
    },
@@ -290,7 +290,7 @@
   },
   "sandbag_carrier_walk_00": {
    "frame": {
-    "x": 602,
+    "x": 605,
     "y": 102,
     "w": 63,
     "h": 93
@@ -314,17 +314,17 @@
   },
   "sandbag_carrier_walk_00_team": {
    "frame": {
-    "x": 1118,
-    "y": 163,
-    "w": 53,
+    "x": 1143,
+    "y": 2,
+    "w": 54,
     "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
+    "x": 118,
     "y": 132,
-    "w": 53,
+    "w": 54,
     "h": 76
    },
    "sourceSize": {
@@ -338,7 +338,7 @@
   },
   "sandbag_carrier_walk_01": {
    "frame": {
-    "x": 687,
+    "x": 690,
     "y": 194,
     "w": 60,
     "h": 91
@@ -362,10 +362,10 @@
   },
   "sandbag_carrier_walk_01_team": {
    "frame": {
-    "x": 1335,
-    "y": 160,
+    "x": 1368,
+    "y": 2,
     "w": 48,
-    "h": 74
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 122,
     "y": 135,
     "w": 48,
-    "h": 74
+    "h": 73
    },
    "sourceSize": {
     "w": 274,
@@ -386,7 +386,7 @@
   },
   "sandbag_carrier_walk_02": {
    "frame": {
-    "x": 538,
+    "x": 541,
     "y": 103,
     "w": 60,
     "h": 97
@@ -410,8 +410,8 @@
   },
   "sandbag_carrier_walk_02_team": {
    "frame": {
-    "x": 1139,
-    "y": 82,
+    "x": 1126,
+    "y": 163,
     "w": 53,
     "h": 76
    },
@@ -434,7 +434,7 @@
   },
   "sandbag_carrier_walk_03": {
    "frame": {
-    "x": 413,
+    "x": 416,
     "y": 209,
     "w": 61,
     "h": 99
@@ -458,10 +458,10 @@
   },
   "sandbag_carrier_walk_03_team": {
    "frame": {
-    "x": 1023,
-    "y": 85,
+    "x": 1150,
+    "y": 82,
     "w": 53,
-    "h": 77
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 119,
     "y": 124,
     "w": 53,
-    "h": 77
+    "h": 76
    },
    "sourceSize": {
     "w": 274,
@@ -482,7 +482,7 @@
   },
   "sandbag_carrier_walk_04": {
    "frame": {
-    "x": 618,
+    "x": 621,
     "y": 199,
     "w": 65,
     "h": 92
@@ -506,8 +506,8 @@
   },
   "sandbag_carrier_walk_04_team": {
    "frame": {
-    "x": 1175,
-    "y": 162,
+    "x": 1201,
+    "y": 2,
     "w": 50,
     "h": 76
    },
@@ -530,8 +530,8 @@
   },
   "sandbag_carrier_walk_05": {
    "frame": {
-    "x": 751,
-    "y": 186,
+    "x": 754,
+    "y": 190,
     "w": 63,
     "h": 87
    },
@@ -554,8 +554,8 @@
   },
   "sandbag_carrier_walk_05_team": {
    "frame": {
-    "x": 1390,
-    "y": 2,
+    "x": 1344,
+    "y": 159,
     "w": 55,
     "h": 71
    },
@@ -578,7 +578,7 @@
   },
   "sandbag_carrier_walk_06": {
    "frame": {
-    "x": 669,
+    "x": 672,
     "y": 98,
     "w": 62,
     "h": 92
@@ -602,10 +602,10 @@
   },
   "sandbag_carrier_walk_06_team": {
    "frame": {
-    "x": 1058,
-    "y": 166,
+    "x": 1207,
+    "y": 82,
     "w": 56,
-    "h": 76
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 116,
     "y": 129,
     "w": 56,
-    "h": 76
+    "h": 75
    },
    "sourceSize": {
     "w": 274,
@@ -650,8 +650,8 @@
   },
   "sandbag_carrier_walk_07_team": {
    "frame": {
-    "x": 1250,
-    "y": 82,
+    "x": 1255,
+    "y": 2,
     "w": 56,
     "h": 75
    },
@@ -674,7 +674,7 @@
   },
   "sandbag_carrier_attack_00": {
    "frame": {
-    "x": 343,
+    "x": 346,
     "y": 106,
     "w": 59,
     "h": 100
@@ -698,10 +698,10 @@
   },
   "sandbag_carrier_attack_00_team": {
    "frame": {
-    "x": 1172,
-    "y": 2,
+    "x": 1011,
+    "y": 167,
     "w": 52,
-    "h": 76
+    "h": 78
    },
    "rotated": false,
    "trimmed": true,
@@ -709,7 +709,7 @@
     "x": 112,
     "y": 127,
     "w": 52,
-    "h": 76
+    "h": 78
    },
    "sourceSize": {
     "w": 274,
@@ -746,8 +746,8 @@
   },
   "sandbag_carrier_attack_01_team": {
    "frame": {
-    "x": 965,
-    "y": 86,
+    "x": 977,
+    "y": 2,
     "w": 54,
     "h": 79
    },
@@ -770,9 +770,9 @@
   },
   "sandbag_carrier_attack_02": {
    "frame": {
-    "x": 156,
+    "x": 158,
     "y": 109,
-    "w": 60,
+    "w": 61,
     "h": 103
    },
    "rotated": false,
@@ -780,7 +780,7 @@
    "spriteSourceSize": {
     "x": 96,
     "y": 115,
-    "w": 60,
+    "w": 61,
     "h": 103
    },
    "sourceSize": {
@@ -794,7 +794,7 @@
   },
   "sandbag_carrier_attack_02_team": {
    "frame": {
-    "x": 818,
+    "x": 891,
     "y": 183,
     "w": 62,
     "h": 80
@@ -820,7 +820,7 @@
    "frame": {
     "x": 89,
     "y": 119,
-    "w": 63,
+    "w": 65,
     "h": 104
    },
    "rotated": false,
@@ -828,7 +828,7 @@
    "spriteSourceSize": {
     "x": 90,
     "y": 114,
-    "w": 63,
+    "w": 65,
     "h": 104
    },
    "sourceSize": {
@@ -842,8 +842,8 @@
   },
   "sandbag_carrier_attack_03_team": {
    "frame": {
-    "x": 878,
-    "y": 2,
+    "x": 821,
+    "y": 183,
     "w": 66,
     "h": 80
    },
@@ -866,7 +866,7 @@
   },
   "sandbag_carrier_attack_04": {
    "frame": {
-    "x": 284,
+    "x": 287,
     "y": 107,
     "w": 55,
     "h": 101
@@ -890,8 +890,8 @@
   },
   "sandbag_carrier_attack_04_team": {
    "frame": {
-    "x": 948,
-    "y": 2,
+    "x": 289,
+    "y": 212,
     "w": 49,
     "h": 80
    },
@@ -914,7 +914,7 @@
   },
   "sandbag_carrier_attack_05": {
    "frame": {
-    "x": 476,
+    "x": 479,
     "y": 105,
     "w": 58,
     "h": 98
@@ -938,10 +938,10 @@
   },
   "sandbag_carrier_attack_05_team": {
    "frame": {
-    "x": 911,
-    "y": 86,
+    "x": 957,
+    "y": 174,
     "w": 50,
-    "h": 80
+    "h": 79
    },
    "rotated": false,
    "trimmed": true,
@@ -949,7 +949,7 @@
     "x": 126,
     "y": 129,
     "w": 50,
-    "h": 80
+    "h": 79
    },
    "sourceSize": {
     "w": 274,
@@ -962,8 +962,8 @@
   },
   "sandbag_carrier_attack_06": {
    "frame": {
-    "x": 735,
-    "y": 2,
+    "x": 738,
+    "y": 98,
     "w": 72,
     "h": 88
    },
@@ -986,8 +986,8 @@
   },
   "sandbag_carrier_attack_06_team": {
    "frame": {
-    "x": 1449,
-    "y": 2,
+    "x": 1358,
+    "y": 234,
     "w": 65,
     "h": 69
    },
@@ -1010,8 +1010,8 @@
   },
   "sandbag_carrier_attack_07": {
    "frame": {
-    "x": 735,
-    "y": 94,
+    "x": 779,
+    "y": 2,
     "w": 69,
     "h": 88
    },
@@ -1034,8 +1034,8 @@
   },
   "sandbag_carrier_attack_07_team": {
    "frame": {
-    "x": 1335,
-    "y": 238,
+    "x": 1420,
+    "y": 2,
     "w": 62,
     "h": 72
    },
@@ -1058,7 +1058,7 @@
   },
   "sandbag_carrier_attack_08": {
    "frame": {
-    "x": 156,
+    "x": 158,
     "y": 216,
     "w": 60,
     "h": 94
@@ -1082,10 +1082,10 @@
   },
   "sandbag_carrier_attack_08_team": {
    "frame": {
-    "x": 1280,
-    "y": 161,
+    "x": 1322,
+    "y": 81,
     "w": 51,
-    "h": 75
+    "h": 74
    },
    "rotated": false,
    "trimmed": true,
@@ -1093,7 +1093,7 @@
     "x": 126,
     "y": 132,
     "w": 51,
-    "h": 75
+    "h": 74
    },
    "sourceSize": {
     "w": 274,
@@ -1130,10 +1130,10 @@
   },
   "sandbag_carrier_attack_09_team": {
    "frame": {
-    "x": 1196,
-    "y": 82,
+    "x": 1038,
+    "y": 84,
     "w": 50,
-    "h": 76
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
@@ -1141,7 +1141,7 @@
     "x": 115,
     "y": 127,
     "w": 50,
-    "h": 76
+    "h": 77
    },
    "sourceSize": {
     "w": 274,
@@ -1154,7 +1154,7 @@
   },
   "sandbag_carrier_hit_00": {
    "frame": {
-    "x": 544,
+    "x": 547,
     "y": 204,
     "w": 70,
     "h": 94
@@ -1178,10 +1178,10 @@
   },
   "sandbag_carrier_hit_00_team": {
    "frame": {
-    "x": 1228,
+    "x": 1315,
     "y": 2,
     "w": 49,
-    "h": 76
+    "h": 75
    },
    "rotated": false,
    "trimmed": true,
@@ -1189,7 +1189,7 @@
     "x": 111,
     "y": 129,
     "w": 49,
-    "h": 76
+    "h": 75
    },
    "sourceSize": {
     "w": 274,
@@ -1226,7 +1226,7 @@
   },
   "sandbag_carrier_hit_01_team": {
    "frame": {
-    "x": 1310,
+    "x": 1267,
     "y": 81,
     "w": 51,
     "h": 75
@@ -1274,8 +1274,8 @@
   },
   "sandbag_carrier_hit_02_team": {
    "frame": {
-    "x": 1339,
-    "y": 2,
+    "x": 1293,
+    "y": 160,
     "w": 47,
     "h": 75
    },
@@ -1298,7 +1298,7 @@
   },
   "sandbag_carrier_hit_03": {
    "frame": {
-    "x": 343,
+    "x": 346,
     "y": 210,
     "w": 66,
     "h": 99
@@ -1322,18 +1322,18 @@
   },
   "sandbag_carrier_hit_03_team": {
    "frame": {
-    "x": 1229,
-    "y": 162,
-    "w": 47,
-    "h": 76
+    "x": 1091,
+    "y": 2,
+    "w": 48,
+    "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 122,
+    "x": 121,
     "y": 127,
-    "w": 47,
-    "h": 76
+    "w": 48,
+    "h": 77
    },
    "sourceSize": {
     "w": 274,
@@ -1346,7 +1346,7 @@
   },
   "sandbag_carrier_hit_04": {
    "frame": {
-    "x": 406,
+    "x": 409,
     "y": 106,
     "w": 66,
     "h": 99
@@ -1370,18 +1370,18 @@
   },
   "sandbag_carrier_hit_04_team": {
    "frame": {
-    "x": 1007,
-    "y": 169,
-    "w": 47,
-    "h": 78
+    "x": 1183,
+    "y": 162,
+    "w": 48,
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 120,
+    "x": 119,
     "y": 127,
-    "w": 47,
-    "h": 78
+    "w": 48,
+    "h": 76
    },
    "sourceSize": {
     "w": 274,
@@ -1394,7 +1394,7 @@
   },
   "sandbag_carrier_die_00": {
    "frame": {
-    "x": 811,
+    "x": 852,
     "y": 2,
     "w": 63,
     "h": 84
@@ -1418,8 +1418,8 @@
   },
   "sandbag_carrier_die_00_team": {
    "frame": {
-    "x": 1365,
-    "y": 81,
+    "x": 1293,
+    "y": 239,
     "w": 61,
     "h": 71
    },
@@ -1442,17 +1442,17 @@
   },
   "sandbag_carrier_die_01": {
    "frame": {
-    "x": 808,
+    "x": 814,
     "y": 94,
-    "w": 99,
+    "w": 98,
     "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 78,
+    "x": 79,
     "y": 105,
-    "w": 99,
+    "w": 98,
     "h": 85
    },
    "sourceSize": {
@@ -1466,8 +1466,8 @@
   },
   "sandbag_carrier_die_01_team": {
    "frame": {
-    "x": 884,
-    "y": 183,
+    "x": 916,
+    "y": 90,
     "w": 61,
     "h": 80
    },
@@ -1493,7 +1493,7 @@
     "x": 2,
     "y": 2,
     "w": 67,
-    "h": 125
+    "h": 124
    },
    "rotated": false,
    "trimmed": true,
@@ -1501,7 +1501,7 @@
     "x": 98,
     "y": 87,
     "w": 67,
-    "h": 125
+    "h": 124
    },
    "sourceSize": {
     "w": 274,
@@ -1514,10 +1514,10 @@
   },
   "sandbag_carrier_die_02_team": {
    "frame": {
-    "x": 286,
-    "y": 212,
+    "x": 735,
+    "y": 2,
     "w": 40,
-    "h": 91
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
@@ -1525,7 +1525,7 @@
     "x": 110,
     "y": 98,
     "w": 40,
-    "h": 91
+    "h": 92
    },
    "sourceSize": {
     "w": 274,
@@ -1587,9 +1587,9 @@
   "sandbag_carrier_die_04": {
    "frame": {
     "x": 2,
-    "y": 131,
+    "y": 130,
     "w": 83,
-    "h": 117
+    "h": 118
    },
    "rotated": false,
    "trimmed": true,
@@ -1597,7 +1597,7 @@
     "x": 86,
     "y": 106,
     "w": 83,
-    "h": 117
+    "h": 118
    },
    "sourceSize": {
     "w": 274,
@@ -1634,8 +1634,8 @@
   },
   "sandbag_carrier_die_05": {
    "frame": {
-    "x": 1430,
-    "y": 77,
+    "x": 1377,
+    "y": 79,
     "w": 101,
     "h": 70
    },
@@ -1658,17 +1658,17 @@
   },
   "sandbag_carrier_die_05_team": {
    "frame": {
-    "x": 1058,
-    "y": 246,
-    "w": 65,
+    "x": 1067,
+    "y": 245,
+    "w": 66,
     "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 89,
+    "x": 88,
     "y": 154,
-    "w": 65,
+    "w": 66,
     "h": 64
    },
    "sourceSize": {
@@ -1682,18 +1682,18 @@
   },
   "sandbag_carrier_die_06": {
    "frame": {
-    "x": 1127,
-    "y": 243,
+    "x": 1403,
+    "y": 153,
     "w": 123,
-    "h": 58
+    "h": 57
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 50,
-    "y": 164,
+    "y": 165,
     "w": 123,
-    "h": 58
+    "h": 57
    },
    "sourceSize": {
     "w": 274,
@@ -1706,18 +1706,18 @@
   },
   "sandbag_carrier_die_06_team": {
    "frame": {
-    "x": 1401,
-    "y": 217,
+    "x": 1427,
+    "y": 214,
     "w": 100,
-    "h": 47
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 55,
-    "y": 174,
+    "y": 173,
     "w": 100,
-    "h": 47
+    "h": 48
    },
    "sourceSize": {
     "w": 274,
@@ -1730,18 +1730,18 @@
   },
   "sandbag_carrier_die_07": {
    "frame": {
-    "x": 1401,
-    "y": 156,
+    "x": 1137,
+    "y": 243,
     "w": 128,
-    "h": 57
+    "h": 56
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 45,
-    "y": 165,
+    "y": 166,
     "w": 128,
-    "h": 57
+    "h": 56
    },
    "sourceSize": {
     "w": 274,
@@ -1754,18 +1754,18 @@
   },
   "sandbag_carrier_die_07_team": {
    "frame": {
-    "x": 949,
-    "y": 253,
+    "x": 957,
+    "y": 257,
     "w": 104,
-    "h": 47
+    "h": 48
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 51,
-    "y": 175,
+    "y": 174,
     "w": 104,
-    "h": 47
+    "h": 48
    },
    "sourceSize": {
     "w": 274,

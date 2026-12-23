@@ -2,17 +2,17 @@
  "frames": {
   "ghillie_sniper_idle_00": {
    "frame": {
-    "x": 565,
-    "y": 210,
-    "w": 100,
+    "x": 613,
+    "y": 183,
+    "w": 99,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
+    "x": 173,
     "y": 131,
-    "w": 100,
+    "w": 99,
     "h": 83
    },
    "sourceSize": {
@@ -26,17 +26,17 @@
   },
   "ghillie_sniper_idle_00_team": {
    "frame": {
-    "x": 1320,
-    "y": 229,
-    "w": 45,
+    "x": 1314,
+    "y": 2,
+    "w": 47,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
+    "x": 176,
     "y": 139,
-    "w": 45,
+    "w": 47,
     "h": 71
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "ghillie_sniper_idle_01": {
    "frame": {
-    "x": 771,
-    "y": 182,
+    "x": 919,
+    "y": 170,
     "w": 98,
     "h": 77
    },
@@ -74,17 +74,17 @@
   },
   "ghillie_sniper_idle_01_team": {
    "frame": {
-    "x": 1223,
+    "x": 1146,
     "y": 2,
-    "w": 49,
+    "w": 51,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 137,
-    "w": 49,
+    "w": 51,
     "h": 72
    },
    "sourceSize": {
@@ -98,17 +98,17 @@
   },
   "ghillie_sniper_idle_02": {
    "frame": {
-    "x": 970,
-    "y": 87,
-    "w": 97,
+    "x": 944,
+    "y": 2,
+    "w": 95,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
+    "x": 179,
     "y": 128,
-    "w": 97,
+    "w": 95,
     "h": 80
    },
    "sourceSize": {
@@ -122,17 +122,17 @@
   },
   "ghillie_sniper_idle_02_team": {
    "frame": {
-    "x": 1126,
-    "y": 168,
-    "w": 50,
+    "x": 1068,
+    "y": 82,
+    "w": 52,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
+    "x": 175,
     "y": 134,
-    "w": 50,
+    "w": 52,
     "h": 74
    },
    "sourceSize": {
@@ -146,17 +146,17 @@
   },
   "ghillie_sniper_idle_03": {
    "frame": {
-    "x": 1071,
-    "y": 2,
-    "w": 95,
+    "x": 659,
+    "y": 90,
+    "w": 94,
     "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
+    "x": 179,
     "y": 125,
-    "w": 95,
+    "w": 94,
     "h": 83
    },
    "sourceSize": {
@@ -170,17 +170,17 @@
   },
   "ghillie_sniper_idle_03_team": {
    "frame": {
-    "x": 1170,
-    "y": 2,
-    "w": 49,
+    "x": 1021,
+    "y": 166,
+    "w": 52,
     "h": 75
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
+    "x": 175,
     "y": 132,
-    "w": 49,
+    "w": 52,
     "h": 75
    },
    "sourceSize": {
@@ -194,17 +194,17 @@
   },
   "ghillie_sniper_idle_04": {
    "frame": {
-    "x": 1067,
-    "y": 255,
-    "w": 96,
+    "x": 743,
+    "y": 2,
+    "w": 95,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
+    "x": 177,
     "y": 126,
-    "w": 96,
+    "w": 95,
     "h": 82
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "ghillie_sniper_idle_04_team": {
    "frame": {
-    "x": 1167,
-    "y": 246,
-    "w": 48,
+    "x": 1077,
+    "y": 160,
+    "w": 50,
     "h": 74
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 133,
-    "w": 48,
+    "w": 50,
     "h": 74
    },
    "sourceSize": {
@@ -242,8 +242,8 @@
   },
   "ghillie_sniper_idle_05": {
    "frame": {
-    "x": 669,
-    "y": 189,
+    "x": 502,
+    "y": 93,
     "w": 98,
     "h": 86
    },
@@ -266,17 +266,17 @@
   },
   "ghillie_sniper_idle_05_team": {
    "frame": {
-    "x": 1276,
-    "y": 2,
-    "w": 44,
+    "x": 1174,
+    "y": 234,
+    "w": 46,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
+    "x": 176,
     "y": 137,
-    "w": 44,
+    "w": 46,
     "h": 72
    },
    "sourceSize": {
@@ -290,17 +290,17 @@
   },
   "ghillie_sniper_walk_00": {
    "frame": {
-    "x": 479,
-    "y": 2,
-    "w": 89,
+    "x": 105,
+    "y": 246,
+    "w": 90,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 178,
+    "x": 177,
     "y": 123,
-    "w": 89,
+    "w": 90,
     "h": 100
    },
    "sourceSize": {
@@ -314,9 +314,9 @@
   },
   "ghillie_sniper_walk_00_team": {
    "frame": {
-    "x": 1346,
-    "y": 77,
-    "w": 53,
+    "x": 1224,
+    "y": 230,
+    "w": 57,
     "h": 71
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 176,
     "y": 129,
-    "w": 53,
+    "w": 57,
     "h": 71
    },
    "sourceSize": {
@@ -338,8 +338,8 @@
   },
   "ghillie_sniper_walk_01": {
    "frame": {
-    "x": 873,
-    "y": 86,
+    "x": 400,
+    "y": 2,
     "w": 93,
     "h": 97
    },
@@ -362,9 +362,9 @@
   },
   "ghillie_sniper_walk_01_team": {
    "frame": {
-    "x": 1408,
-    "y": 151,
-    "w": 53,
+    "x": 1422,
+    "y": 73,
+    "w": 57,
     "h": 66
    },
    "rotated": false,
@@ -372,7 +372,7 @@
    "spriteSourceSize": {
     "x": 176,
     "y": 133,
-    "w": 53,
+    "w": 57,
     "h": 66
    },
    "sourceSize": {
@@ -386,8 +386,8 @@
   },
   "ghillie_sniper_walk_02": {
    "frame": {
-    "x": 972,
-    "y": 255,
+    "x": 295,
+    "y": 206,
     "w": 91,
     "h": 96
    },
@@ -410,18 +410,18 @@
   },
   "ghillie_sniper_walk_02_team": {
    "frame": {
-    "x": 1350,
-    "y": 152,
-    "w": 54,
-    "h": 70
+    "x": 1252,
+    "y": 2,
+    "w": 58,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 176,
     "y": 127,
-    "w": 54,
-    "h": 70
+    "w": 58,
+    "h": 71
    },
    "sourceSize": {
     "w": 376,
@@ -434,7 +434,7 @@
   },
   "ghillie_sniper_walk_03": {
    "frame": {
-    "x": 572,
+    "x": 207,
     "y": 2,
     "w": 89,
     "h": 99
@@ -458,18 +458,18 @@
   },
   "ghillie_sniper_walk_03_team": {
    "frame": {
-    "x": 1403,
-    "y": 77,
-    "w": 54,
-    "h": 70
+    "x": 1348,
+    "y": 152,
+    "w": 55,
+    "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 176,
     "y": 124,
-    "w": 54,
-    "h": 70
+    "w": 55,
+    "h": 69
    },
    "sourceSize": {
     "w": 376,
@@ -482,8 +482,8 @@
   },
   "ghillie_sniper_walk_04": {
    "frame": {
-    "x": 473,
-    "y": 106,
+    "x": 101,
+    "y": 142,
     "w": 93,
     "h": 100
    },
@@ -506,18 +506,18 @@
   },
   "ghillie_sniper_walk_04_team": {
    "frame": {
-    "x": 1369,
-    "y": 226,
-    "w": 53,
-    "h": 69
+    "x": 1343,
+    "y": 228,
+    "w": 57,
+    "h": 70
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 176,
     "y": 129,
-    "w": 53,
-    "h": 69
+    "w": 57,
+    "h": 70
    },
    "sourceSize": {
     "w": 376,
@@ -530,8 +530,8 @@
   },
   "ghillie_sniper_walk_05": {
    "frame": {
-    "x": 665,
-    "y": 2,
+    "x": 199,
+    "y": 209,
     "w": 92,
     "h": 98
    },
@@ -554,18 +554,18 @@
   },
   "ghillie_sniper_walk_05_team": {
    "frame": {
-    "x": 1426,
-    "y": 221,
-    "w": 53,
-    "h": 66
+    "x": 1422,
+    "y": 2,
+    "w": 56,
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 176,
+    "x": 177,
     "y": 133,
-    "w": 53,
-    "h": 66
+    "w": 56,
+    "h": 67
    },
    "sourceSize": {
     "w": 376,
@@ -578,7 +578,7 @@
   },
   "ghillie_sniper_walk_06": {
    "frame": {
-    "x": 570,
+    "x": 198,
     "y": 106,
     "w": 90,
     "h": 99
@@ -602,8 +602,8 @@
   },
   "ghillie_sniper_walk_06_team": {
    "frame": {
-    "x": 1288,
-    "y": 78,
+    "x": 1285,
+    "y": 228,
     "w": 54,
     "h": 71
    },
@@ -626,8 +626,8 @@
   },
   "ghillie_sniper_walk_07": {
    "frame": {
-    "x": 473,
-    "y": 210,
+    "x": 115,
+    "y": 2,
     "w": 88,
     "h": 100
    },
@@ -650,9 +650,9 @@
   },
   "ghillie_sniper_walk_07_team": {
    "frame": {
-    "x": 1324,
-    "y": 2,
-    "w": 54,
+    "x": 1233,
+    "y": 153,
+    "w": 57,
     "h": 71
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 176,
     "y": 124,
-    "w": 54,
+    "w": 57,
     "h": 71
    },
    "sourceSize": {
@@ -674,17 +674,17 @@
   },
   "ghillie_sniper_attack_00": {
    "frame": {
-    "x": 970,
-    "y": 171,
-    "w": 97,
+    "x": 842,
+    "y": 2,
+    "w": 98,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
+    "x": 174,
     "y": 128,
-    "w": 97,
+    "w": 98,
     "h": 80
    },
    "sourceSize": {
@@ -698,17 +698,17 @@
   },
   "ghillie_sniper_attack_00_team": {
    "frame": {
-    "x": 1219,
-    "y": 246,
-    "w": 49,
+    "x": 1183,
+    "y": 154,
+    "w": 46,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 176,
     "y": 136,
-    "w": 49,
+    "w": 46,
     "h": 72
    },
    "sourceSize": {
@@ -722,17 +722,17 @@
   },
   "ghillie_sniper_attack_01": {
    "frame": {
-    "x": 351,
-    "y": 285,
-    "w": 101,
+    "x": 1043,
+    "y": 2,
+    "w": 99,
     "h": 76
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 177,
+    "x": 179,
     "y": 132,
-    "w": 101,
+    "w": 99,
     "h": 76
    },
    "sourceSize": {
@@ -746,17 +746,17 @@
   },
   "ghillie_sniper_attack_01_team": {
    "frame": {
-    "x": 62,
-    "y": 293,
-    "w": 54,
+    "x": 1365,
+    "y": 2,
+    "w": 53,
     "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
+    "x": 175,
     "y": 139,
-    "w": 54,
+    "w": 53,
     "h": 69
    },
    "sourceSize": {
@@ -770,8 +770,8 @@
   },
   "ghillie_sniper_attack_02": {
    "frame": {
-    "x": 134,
-    "y": 286,
+    "x": 1012,
+    "y": 251,
     "w": 105,
     "h": 75
    },
@@ -794,17 +794,17 @@
   },
   "ghillie_sniper_attack_02_team": {
    "frame": {
-    "x": 2,
-    "y": 293,
-    "w": 56,
+    "x": 1354,
+    "y": 77,
+    "w": 55,
     "h": 69
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 174,
+    "x": 175,
     "y": 139,
-    "w": 56,
+    "w": 55,
     "h": 69
    },
    "sourceSize": {
@@ -818,17 +818,17 @@
   },
   "ghillie_sniper_attack_03": {
    "frame": {
-    "x": 134,
-    "y": 203,
-    "w": 127,
+    "x": 828,
+    "y": 257,
+    "w": 125,
     "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 179,
+    "x": 181,
     "y": 129,
-    "w": 127,
+    "w": 125,
     "h": 79
    },
    "sourceSize": {
@@ -842,8 +842,8 @@
   },
   "ghillie_sniper_attack_03_team": {
    "frame": {
-    "x": 1181,
-    "y": 81,
+    "x": 490,
+    "y": 289,
     "w": 52,
     "h": 73
    },
@@ -866,8 +866,8 @@
   },
   "ghillie_sniper_attack_04": {
    "frame": {
-    "x": 243,
-    "y": 286,
+    "x": 960,
+    "y": 86,
     "w": 104,
     "h": 76
    },
@@ -890,17 +890,17 @@
   },
   "ghillie_sniper_attack_04_team": {
    "frame": {
-    "x": 1465,
-    "y": 151,
-    "w": 52,
+    "x": 1483,
+    "y": 73,
+    "w": 51,
     "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 168,
+    "x": 169,
     "y": 142,
-    "w": 52,
+    "w": 51,
     "h": 65
    },
    "sourceSize": {
@@ -914,8 +914,8 @@
   },
   "ghillie_sniper_attack_05": {
    "frame": {
-    "x": 767,
-    "y": 98,
+    "x": 726,
+    "y": 262,
     "w": 98,
     "h": 80
    },
@@ -938,17 +938,17 @@
   },
   "ghillie_sniper_attack_05_team": {
    "frame": {
-    "x": 1382,
-    "y": 2,
-    "w": 51,
+    "x": 1294,
+    "y": 153,
+    "w": 50,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
+    "x": 172,
     "y": 137,
-    "w": 51,
+    "w": 50,
     "h": 71
    },
    "sourceSize": {
@@ -962,8 +962,8 @@
   },
   "ghillie_sniper_attack_06": {
    "frame": {
-    "x": 863,
-    "y": 2,
+    "x": 817,
+    "y": 173,
     "w": 98,
     "h": 80
    },
@@ -986,17 +986,17 @@
   },
   "ghillie_sniper_attack_06_team": {
    "frame": {
-    "x": 1437,
-    "y": 2,
-    "w": 51,
+    "x": 1300,
+    "y": 77,
+    "w": 50,
     "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 171,
+    "x": 172,
     "y": 137,
-    "w": 51,
+    "w": 50,
     "h": 71
    },
    "sourceSize": {
@@ -1010,8 +1010,8 @@
   },
   "ghillie_sniper_attack_07": {
    "frame": {
-    "x": 970,
-    "y": 2,
+    "x": 716,
+    "y": 177,
     "w": 97,
     "h": 81
    },
@@ -1034,17 +1034,17 @@
   },
   "ghillie_sniper_attack_07_team": {
    "frame": {
-    "x": 1071,
-    "y": 179,
-    "w": 50,
+    "x": 1121,
+    "y": 238,
+    "w": 49,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
+    "x": 173,
     "y": 136,
-    "w": 50,
+    "w": 49,
     "h": 72
    },
    "sourceSize": {
@@ -1058,17 +1058,17 @@
   },
   "ghillie_sniper_attack_08": {
    "frame": {
-    "x": 669,
-    "y": 279,
-    "w": 98,
+    "x": 757,
+    "y": 88,
+    "w": 97,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
+    "x": 176,
     "y": 127,
-    "w": 98,
+    "w": 97,
     "h": 81
    },
    "sourceSize": {
@@ -1082,17 +1082,17 @@
   },
   "ghillie_sniper_attack_08_team": {
    "frame": {
-    "x": 1228,
+    "x": 1131,
     "y": 158,
-    "w": 49,
+    "w": 48,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 136,
-    "w": 49,
+    "w": 48,
     "h": 72
    },
    "sourceSize": {
@@ -1106,17 +1106,17 @@
   },
   "ghillie_sniper_attack_09": {
    "frame": {
-    "x": 664,
-    "y": 105,
-    "w": 99,
+    "x": 858,
+    "y": 86,
+    "w": 98,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 128,
-    "w": 99,
+    "w": 98,
     "h": 80
    },
    "sourceSize": {
@@ -1130,7 +1130,7 @@
   },
   "ghillie_sniper_attack_09_team": {
    "frame": {
-    "x": 1237,
+    "x": 1180,
     "y": 78,
     "w": 47,
     "h": 72
@@ -1138,7 +1138,7 @@
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 176,
     "y": 136,
     "w": 47,
     "h": 72
@@ -1154,7 +1154,7 @@
   },
   "ghillie_sniper_hit_00": {
    "frame": {
-    "x": 262,
+    "x": 497,
     "y": 2,
     "w": 110,
     "h": 87
@@ -1178,10 +1178,10 @@
   },
   "ghillie_sniper_hit_00_team": {
    "frame": {
-    "x": 1483,
-    "y": 220,
+    "x": 1482,
+    "y": 2,
     "w": 50,
-    "h": 65
+    "h": 67
    },
    "rotated": false,
    "trimmed": true,
@@ -1189,7 +1189,7 @@
     "x": 166,
     "y": 129,
     "w": 50,
-    "h": 65
+    "h": 67
    },
    "sourceSize": {
     "w": 376,
@@ -1202,8 +1202,8 @@
   },
   "ghillie_sniper_hit_01": {
    "frame": {
-    "x": 376,
-    "y": 2,
+    "x": 2,
+    "y": 249,
     "w": 99,
     "h": 100
    },
@@ -1226,10 +1226,10 @@
   },
   "ghillie_sniper_hit_01_team": {
    "frame": {
-    "x": 1126,
-    "y": 89,
+    "x": 957,
+    "y": 251,
     "w": 51,
-    "h": 75
+    "h": 76
    },
    "rotated": false,
    "trimmed": true,
@@ -1237,7 +1237,7 @@
     "x": 160,
     "y": 116,
     "w": 51,
-    "h": 75
+    "h": 76
    },
    "sourceSize": {
     "w": 376,
@@ -1250,8 +1250,8 @@
   },
   "ghillie_sniper_hit_02": {
    "frame": {
-    "x": 771,
-    "y": 263,
+    "x": 300,
+    "y": 2,
     "w": 96,
     "h": 97
    },
@@ -1274,18 +1274,18 @@
   },
   "ghillie_sniper_hit_02_team": {
    "frame": {
-    "x": 1180,
-    "y": 168,
-    "w": 44,
-    "h": 74
+    "x": 546,
+    "y": 289,
+    "w": 42,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 172,
+    "x": 173,
     "y": 119,
-    "w": 44,
-    "h": 74
+    "w": 42,
+    "h": 73
    },
    "sourceSize": {
     "w": 376,
@@ -1298,17 +1298,17 @@
   },
   "ghillie_sniper_hit_03": {
    "frame": {
-    "x": 761,
-    "y": 2,
-    "w": 98,
+    "x": 401,
+    "y": 103,
+    "w": 97,
     "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 116,
-    "w": 98,
+    "w": 97,
     "h": 92
    },
    "sourceSize": {
@@ -1322,18 +1322,18 @@
   },
   "ghillie_sniper_hit_03_team": {
    "frame": {
-    "x": 1461,
-    "y": 77,
-    "w": 49,
-    "h": 70
+    "x": 1124,
+    "y": 82,
+    "w": 52,
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 175,
     "y": 122,
-    "w": 49,
-    "h": 70
+    "w": 52,
+    "h": 72
    },
    "sourceSize": {
     "w": 376,
@@ -1346,17 +1346,17 @@
   },
   "ghillie_sniper_hit_04": {
    "frame": {
-    "x": 871,
-    "y": 263,
-    "w": 97,
+    "x": 390,
+    "y": 206,
+    "w": 96,
     "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 173,
+    "x": 174,
     "y": 113,
-    "w": 97,
+    "w": 96,
     "h": 94
    },
    "sourceSize": {
@@ -1370,17 +1370,17 @@
   },
   "ghillie_sniper_hit_04_team": {
    "frame": {
-    "x": 1272,
-    "y": 234,
-    "w": 44,
+    "x": 1201,
+    "y": 2,
+    "w": 47,
     "h": 72
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 175,
+    "x": 176,
     "y": 120,
-    "w": 44,
+    "w": 47,
     "h": 72
    },
    "sourceSize": {
@@ -1394,8 +1394,8 @@
   },
   "ghillie_sniper_die_00": {
    "frame": {
-    "x": 262,
-    "y": 93,
+    "x": 613,
+    "y": 270,
     "w": 109,
     "h": 81
    },
@@ -1419,16 +1419,16 @@
   "ghillie_sniper_die_00_team": {
    "frame": {
     "x": 1483,
-    "y": 289,
-    "w": 49,
+    "y": 142,
+    "w": 48,
     "h": 64
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 170,
+    "x": 171,
     "y": 127,
-    "w": 49,
+    "w": 48,
     "h": 64
    },
    "sourceSize": {
@@ -1442,8 +1442,8 @@
   },
   "ghillie_sniper_die_01": {
    "frame": {
-    "x": 265,
-    "y": 178,
+    "x": 292,
+    "y": 105,
     "w": 105,
     "h": 97
    },
@@ -1466,8 +1466,8 @@
   },
   "ghillie_sniper_die_01_team": {
    "frame": {
-    "x": 873,
-    "y": 187,
+    "x": 1174,
+    "y": 310,
     "w": 86,
     "h": 52
    },
@@ -1490,8 +1490,8 @@
   },
   "ghillie_sniper_die_02": {
    "frame": {
-    "x": 374,
-    "y": 178,
+    "x": 2,
+    "y": 142,
     "w": 95,
     "h": 103
    },
@@ -1514,8 +1514,8 @@
   },
   "ghillie_sniper_die_02_team": {
    "frame": {
-    "x": 1071,
-    "y": 89,
+    "x": 604,
+    "y": 93,
     "w": 51,
     "h": 86
    },
@@ -1538,8 +1538,8 @@
   },
   "ghillie_sniper_die_03": {
    "frame": {
-    "x": 139,
-    "y": 65,
+    "x": 490,
+    "y": 199,
     "w": 119,
     "h": 86
    },
@@ -1562,8 +1562,8 @@
   },
   "ghillie_sniper_die_03_team": {
    "frame": {
-    "x": 1281,
-    "y": 154,
+    "x": 1231,
+    "y": 78,
     "w": 65,
     "h": 71
    },
@@ -1589,7 +1589,7 @@
     "x": 2,
     "y": 2,
     "w": 109,
-    "h": 137
+    "h": 136
    },
    "rotated": false,
    "trimmed": true,
@@ -1597,7 +1597,7 @@
     "x": 137,
     "y": 70,
     "w": 109,
-    "h": 137
+    "h": 136
    },
    "sourceSize": {
     "w": 376,
@@ -1610,10 +1610,10 @@
   },
   "ghillie_sniper_die_04_team": {
    "frame": {
-    "x": 1369,
-    "y": 299,
+    "x": 1413,
+    "y": 143,
     "w": 66,
-    "h": 62
+    "h": 61
    },
    "rotated": false,
    "trimmed": true,
@@ -1621,7 +1621,7 @@
     "x": 139,
     "y": 150,
     "w": 66,
-    "h": 62
+    "h": 61
    },
    "sourceSize": {
     "w": 376,
@@ -1634,10 +1634,10 @@
   },
   "ghillie_sniper_die_05": {
    "frame": {
-    "x": 2,
-    "y": 203,
+    "x": 611,
+    "y": 2,
     "w": 128,
-    "h": 86
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
@@ -1645,7 +1645,7 @@
     "x": 120,
     "y": 115,
     "w": 128,
-    "h": 86
+    "h": 84
    },
    "sourceSize": {
     "w": 376,
@@ -1658,10 +1658,10 @@
   },
   "ghillie_sniper_die_05_team": {
    "frame": {
-    "x": 456,
-    "y": 314,
+    "x": 199,
+    "y": 311,
     "w": 83,
-    "h": 46
+    "h": 45
    },
    "rotated": false,
    "trimmed": true,
@@ -1669,7 +1669,7 @@
     "x": 122,
     "y": 158,
     "w": 83,
-    "h": 46
+    "h": 45
    },
    "sourceSize": {
     "w": 376,
@@ -1682,8 +1682,8 @@
   },
   "ghillie_sniper_die_06": {
    "frame": {
-    "x": 115,
-    "y": 2,
+    "x": 1285,
+    "y": 303,
     "w": 129,
     "h": 59
    },
@@ -1706,10 +1706,10 @@
   },
   "ghillie_sniper_die_06_team": {
    "frame": {
-    "x": 565,
-    "y": 297,
+    "x": 1404,
+    "y": 225,
     "w": 73,
-    "h": 56
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
@@ -1717,7 +1717,7 @@
     "x": 129,
     "y": 154,
     "w": 73,
-    "h": 56
+    "h": 55
    },
    "sourceSize": {
     "w": 376,
@@ -1730,10 +1730,10 @@
   },
   "ghillie_sniper_die_07": {
    "frame": {
-    "x": 2,
-    "y": 143,
+    "x": 295,
+    "y": 306,
     "w": 133,
-    "h": 56
+    "h": 55
    },
    "rotated": false,
    "trimmed": true,
@@ -1741,7 +1741,7 @@
     "x": 129,
     "y": 148,
     "w": 133,
-    "h": 56
+    "h": 55
    },
    "sourceSize": {
     "w": 376,
@@ -1754,8 +1754,8 @@
   },
   "ghillie_sniper_die_07_team": {
    "frame": {
-    "x": 375,
-    "y": 106,
+    "x": 1418,
+    "y": 284,
     "w": 72,
     "h": 52
    },
@@ -1891,7 +1891,7 @@
    "visualId": "unit.ghillie_sniper",
    "name": "Ghillie Sniper",
    "heightLu": 66,
-   "widthLu": 74.4,
+   "widthLu": 73.6,
    "pxPerLu": 1.23,
    "feetPx": [
     196.0,
@@ -2217,7 +2217,7 @@
         0,
         23.8
        ],
-       "scale": 0.93
+       "scale": 0.92
       },
       {
        "id": "fx.ko_stars",
@@ -2227,7 +2227,7 @@
         36.3
        ],
        "loops": 2,
-       "scale": 0.964
+       "scale": 0.959
       }
      ],
      "hideUnitAtMs": 695,
