@@ -85,14 +85,15 @@ on b1349a3 (`--mode full`):
 | G1 | the 23 changed cards, each with its live row (the Legion against 0), one batch a card | 90,000 (w1) | about 86 |
 | G1P | the 5 probes with their live rows (today's Shield Bearer through `--variant revert.shield_bearer`) | 20,000 (w1) | about 19 |
 | G5 | the 9 proxies and their 2 controls in Short, Standard and Full (4,400 a format), the cover ball on the live rules (800 a format), the Legion screen on the live content (800 a format) | 18,000 | about 97 |
-| G6 | 12 batches (an age and a formation each), on and off at 1,000 pairs a member card, forced rows (about 8,000 more where the bots never link), breakers | about 60,000 (w1) | about 62 |
+| G6 | 12 batches (an age and a formation each), on and off at 1,000 pairs a member card (56,000), forced rows (about 8,000 more where the bots never link), breakers | about 64,000 (w1) | about 66 |
 | G7 | the mirror in three formats (1,000 each), the B12 rows (25 proxies and a control, 400 each, Short and Standard), the A18 and power rows, the lane rows, the camps (1,000 a window and row) | 41,080 | about 94 |
 | G7's live baselines | the same on the live content | 41,080 | about 79 |
 | G8, RAID | `sigrows` at full size | 2,280 | about 5 |
 | G9 | the bench (3 rounds of 3 runs), alone on its machine | - | 15-20 |
 | G2-G4, SIG, LEG | static from the drop's matrix (after CONTENT's renames), and the duels | - | under 1 |
 
-That is about 460 minutes of one dedicated 4-core machine at 3 workers (about 6 hours at `GATES_WORKERS=4`). The
+That is about 276,000 matches and 465 minutes of one dedicated 4-core machine at 3 workers (about 6 hours at
+`GATES_WORKERS=4`). The
 minutes come from the measured smoke rates on the shared machine under light load (e00c89b and ec1f521: about 1,050
 one-age matches a minute, 200-230 G5 matches, 380-600 B12 matches, 230-340 mirror matches, Full War estimated at 1.45
 times Standard); F1's grace and AI changes may move them a little. This first plan (12 hours) took its G6 minutes from
@@ -106,7 +107,7 @@ gates --signatures 1 --from reports/sig1-release --out reports/sig1-release` the
 | Shard | Batches | Matches | Minutes at 3 workers (4 workers) |
 |---|---|---|---|
 | 1 | `duels` and every `g1.<age>.<card>` | 90,000 | about 86 (65) |
-| 2 | every `g1p.<card>`, every `g6.<age>.<formation>`, `sigrows` | about 82,000 | about 86 (65) |
+| 2 | every `g1p.<card>`, every `g6.<age>.<formation>`, `sigrows` | about 86,000 | about 90 (68) |
 | 3 | every `g5.<format>`, `g5.liverules.<format>` and `live.g5.<format>` | 18,000 | about 97 (73) |
 | 4 | every `g7.*` (mirror, exploits `.a` and `.b`, lane, camps) | 41,080 | about 94 (71) |
 | 5 | every `live.g7.*`, then `bench` alone | 41,080 | about 97 with the bench (75) |
@@ -121,7 +122,7 @@ GATES_SIZE=release GATES_WORKERS=4 tools/gates/run.sh $S1    # the shard
 
 With setup (clone, `npm install`, the tiny check) and the merge, five machines take about 2 hours of wall time.
 
-**On the shared 4-core machine** (3 workers, through `heavy.sh` and `quiet.sh`): the same 460 minutes at light load,
+**On the shared 4-core machine** (3 workers, through `heavy.sh` and `quiet.sh`): the same 465 minutes at light load,
 but the machine is rarely light. The e00c89b smoke run took 3 hours 41 minutes for about 2 hours of light-load work,
 and `heavy.sh` pauses whenever another track holds the quiet or e2e lock (30-40 minutes at a time for a capture or
 a review). Expect 14-20 hours of wall time, and the bench needs an idle window with no Blender render (a night).
