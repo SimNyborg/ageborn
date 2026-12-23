@@ -3569,3 +3569,34 @@ briefs and the order).
 - **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
   mechanical twists and the Stone infantry's silhouettes (after the switch-on).
 
+
+## Signatures drop 1 (SIG-UI): F1-UI, the teaching and the Info preview before the switch-on (2026-12-23)
+
+PLAN section 10.3 "F1-UI", from REVIEW job 9 item 3 and job 9b items 6 and 7. Report: `docs/signatures/reports/f1-ui.md`.
+- **Every first-seen caption has one shape:** "Keyword: what it does. What stops it." The plunder line the review
+  proposed ("Raiders steal gold when they hit your base. Block them with melee.") is put into that shape: "Raider:
+  steals gold when it hits your base. Block it with melee." Hardened fires on a small hit that Hardened cuts, the
+  Stagger on a stagger swing; the raider caption fires on the first enemy Plunder against the player as well as on
+  `raidPast`.
+- **The scripted training match shows no drop-1 caption.** Elsewhere a caption waits while a tutorial prompt is on
+  screen, was shown in the last 10 s or is due within 10 s (a timed beat for the player's current age, or a beat whose
+  trigger already holds), and for 10 s after the last caption left; it gives way to a prompt or the HUD's one-time
+  power hint, and goes back to the front of the queue when it was cut short within 2 s. One still waiting at a match's end carries to the next match and shows
+  there once its troop is on the field. The power hint waits for a caption too: two teaching texts never show at
+  once.
+- **The card detail's class rows defer to the named lines.** A class leaves the "Strong vs" row when the Weak line names
+  a card of it, and the "Weak vs" row when the Strong line names one (the Strong line's cards are read by name:
+  troops of the card's age, plurals too, whole words). Only the card detail does this; the class table, the tray's tip
+  and the album's tip keep the measured rows.
+- **A keyword beat has the stage to itself.** On a short stage the lg card shrinks to a badge in its corner and the
+  level and copies fade out while the beat plays; at every size the beat is framed right of the card and its troops
+  step in past the card's edge, Momentum's whole running start included (it is what the caption teaches). The live
+  preview keeps its walk-in out of the card. The caption and play/pause hold still while the card changes size (a
+  button never moves away from the finger that taps it), and a formation's glyph stays below them.
+- **The Info preview's Stagger shows the stagger, not a push:** the dummy winds up a swing that the third blow spoils,
+  and the blow's hit and its zero-length knockback go in one batch so the battle's mapper reads one stagger (F1-VIEW's
+  `unitStagger`). Content that does push (none in drop 1) still slides the dummy.
+- **"Drag the flag" leaves after 10 s on screen in a match** (only time on screen counts); a press on the flag still
+  ends it for good.
+- **The Album's keyword chips are sorted by name, and a keyword that reads like a class chip is left to that chip when
+  all its cards belong to the class**: the sheet says "Siege" once. "Siege Range" stays (its own name and cards).
