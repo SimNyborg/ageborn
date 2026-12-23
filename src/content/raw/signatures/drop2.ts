@@ -232,7 +232,8 @@ const showpieces: Record<CardId, UnitPatch> = {
     signature: sig('hydra', 'rampage', ['belly_bowman', 'phalangite']),
   },
   // Burn: its breath sets every enemy it hits burning
-  lindworm: { attackPatches: { 0: { onHit: [BURN] } }, descKey: text('lindworm'), signature: sig('lindworm', 'burn', ['pikeman', 'warhammer_sergeant', 'crossbowman']) },
+  // Its named counters are drop 1's (F1 renamed them on the final drop-1 matrix: the Pikeman and Crossbowman lost)
+  lindworm: { attackPatches: { 0: { onHit: [BURN] } }, descKey: text('lindworm'), signature: sig('lindworm', 'burn', ['warhammer_sergeant', 'kennel_master', 'ursa_paladin']) },
 };
 
 export const drop2: SignatureOverlay = {

@@ -3769,7 +3769,6 @@ The orchestrator's job 8 from REVIEW job 8, item 1 (`docs/art-round/reports/revi
 - **Drop content**: the drop's cover ball (Cover is a shield to the read) pays the same price: 25% / 33% with job
   3's answer on today's matrix, 44% / 47% now (n = 100; its Standard row 2 points over its 45% gate). It goes to the
   F1 round's held balls on drop content (F1-AI item 7), where the drop's answer can be tuned on its own.
-
 ## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
 
 From REVIEW job 9, REVIEW job 9b and GATES' smoke table on e00c89b (`docs/signatures/PLAN.md` section 10 has the
@@ -3793,6 +3792,23 @@ briefs and the order).
 - **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
   mechanical twists and the Stone infantry's silhouettes (after the switch-on).
 
+
+## Signatures drop 1 (F1-CONTENT): words that teach the right thing (2026-12-23)
+
+- **The keyword players read is "Stagger"** (the lead's decision 7, PLAN 10.1): `kw.shove.name` changes, the code id
+  `shove`, the flavour names ("Bonk", "Shield Bash") and DESIGN's family rule stay. Every drop-1 line that spoke of a
+  shove or a push the stagger does not do now says what happens: the Bonker's and Hoplite's Weak lines "(they shrug off
+  a spoiled swing)", "a stagger or a stun" spoils an aim, the Phalanx's front is "a shield or stagger troop".
+- **One counter is named for G2 but left out of its line:** the Shield Bearer keeps the Bronze Colossus in
+  `signature.counters`, and its Weak line names the two counters a player answers a Common with (the Cretan Archer's
+  arcs, the Scorpion's siege bolts). The strings test lists such counters explicitly (`UNSHOWN`).
+- **Spelling: "armored" with "armor"** (the copy guide's templates spell the adjective "armored"), in the drop's card
+  texts and keyword rules and in one live card text the drop shows unchanged, the Warhammer Sergeant's "cracks the
+  armor" (a live text fix, spelling only). Card and cosmetic names with "Armour" (Armoured Car, Steamplate Armour) and
+  three skin looks are names and flavour outside this pass.
+- **The look-alike cards get one age-true detail each** (review 9 item 4): the Tuskback's tusks, the War Chariot's
+  scythed wheels and the Destrier's lance; the mammoth-hide, oval and kite shields; the Bonker's bonk on the head and
+  the Hoplite's round bronze shield. The siege carriers' Weak lines give a two-step answer a cheap deck can field.
 
 ## Signatures drop 1 (SIG-LEAD, F1-SIM): the grace, Momentum on Charge, the spoiled stagger (2026-12-23)
 
@@ -3919,3 +3935,21 @@ From review 9's bots item (`review-drop1.md`, item 7) and the lead's F1 decision
   nothing beyond their noise. That is F1-TUNE's data side. The bots' answers do not miss a shield ball there: on drop
   content GATES' `shield_ball` proxy has no shield troop in Stone and Bronze, so there is none to read. With F1-AI the
   drop's cover ball (41% / 40%) and Legion screen (41% / 41%) pass their gates.
+
+## Signatures drop 1 (F1-CONTENT, item 8): named counters that win the fight (2026-12-23)
+
+The 22 named counters that lost on the final drop-1 matrix (`sig1-2308c11b`, F1-SIM's list) are renamed. The report
+is `docs/signatures/reports/f1-content.md` ("Item 8").
+- **A charger names the cards that win the fight, not a slow.** A slow empties the run-up, but the slowing shooters
+  lose the fight (Tragic Chorus 9.1, Bolas Thrower 11.5, Rhodian Slingers 20.6, Longbowman 22.5). The chargers name
+  braced Anti-heavies that win instead. The slows' Strong lines teach the pairing: "Slowing a Tuskback for your Spear
+  Hunters (no charge while slowed), ...".
+- **No Legendary is named against a Common.** Where the only other winner is a Legendary, the card keeps two names
+  (the War Chariot, the Hunting Wolves). An Epic may answer a Common. A Legendary may answer an Epic or a Legendary.
+- **A Strong line names no card that beats its card at equal gold**, unless G2 judges that pair by a scenario or the
+  named card is a partner. Four lines changed for this: the Pebbler's, Javelineer's, Crossbowman's and Greatsword
+  Knight's.
+- **The Mammoth Matriarch keeps the Spear Hunter and Boulder Hurler**, the tuning target: no Stone card scores 60
+  against her (G3). The Kennel Master, which beats 18 of 19 Medieval cards with its hounds counted, is now named
+  against 12. That is a tuning note for the lead.
+- **The Lindworm's drop-2 counters follow drop 1's**, as the drop-2 test requires of the showpieces.
