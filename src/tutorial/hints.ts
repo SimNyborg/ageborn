@@ -317,8 +317,9 @@ interface Waiting {
  * `sig.<family>`), one at a time, for 5 s.
  *
  * Never two teaching texts at once (F1): a caption waits while another text is on screen and starts only when the
- * screen is calm (no tutorial prompt due, none in the last 10 s); one met then waits up to 15 s, and one still waiting
- * when the match ends carries to the next (`waiting()`). The scripted training match shows none (`quiet`).
+ * screen is calm (no tutorial prompt due, none in the last 10 s, and 10 s since the last caption left); one met then
+ * waits up to 15 s, and one still waiting when the match ends carries to the next (`waiting()`). The scripted training
+ * match shows none (`quiet`).
  *
  * Fired by the sim's events only, so only drop-1 content can fire one (live content emits none of these events, has
  * no Hardened, stagger or aimed attack, A18.17.13). Pure and deterministic over the tick input.
@@ -328,6 +329,10 @@ export class SignatureCaptions {
   private readonly quiet: boolean;
   private readonly pending: Waiting[] = [];
   private current: { caption: SignatureCaption; since: number; until: number } | null = null;
+  /** The tick the last caption left the screen: the next one rests SIG_CAPTION.quietTicks after it. */
+  private lastEnd = -SIG_CAPTION.quietTicks;
+  /** The player tapped the caption away (its tick is the next update's). */
+  private dismissed = false;
   /** The cards of the match's content by caption trait, found once. */
   private traits: CaptionTraits | null = null;
 
@@ -367,6 +372,7 @@ export class SignatureCaptions {
   /** The player dismissed the caption (a tap on the bubble). Returns its id, or null. */
   dismiss(): string | null {
     const id = this.current?.caption.id ?? null;
+    if (id !== null) this.dismissed = true;
     this.current = null;
     return id;
   }
@@ -377,10 +383,17 @@ export class SignatureCaptions {
    */
   update(i: TickInput, gate: CaptionGate): { show: SignatureCaption | null; ended: string | null } {
     const tick = i.state.tick;
+    if (this.dismissed) {
+      this.dismissed = false;
+      this.lastEnd = tick;
+    }
     for (const e of i.events) {
       const met = this.met(e, i);
-      if (met === null || this.seen(met.family) || this.current?.caption.family === met.family || this.pending.some((p) => p.family === met.family)) continue;
-      this.pending.push({ ...met, tick, carried: false });
+      if (met === null || this.seen(met.family) || this.current?.caption.family === met.family) continue;
+      // met again while it waits: its wait starts over (it still says what it met first)
+      const same = this.pending.find((p) => p.family === met.family);
+      if (same) same.tick = same.carried ? same.tick : tick;
+      else this.pending.push({ ...met, tick, carried: false });
     }
     if (!this.quiet) {
       for (let k = this.pending.length - 1; k >= 0; k -= 1) {
@@ -393,13 +406,14 @@ export class SignatureCaptions {
     if (cur && (tick >= cur.until || gate.otherOnScreen)) {
       ended = cur.caption.id;
       this.current = null;
-      // gave way within 2 s of showing: it was hardly read, so it goes back in the queue and does not count
+      // gave way within 2 s of showing: it was hardly read, so it goes back in the queue and does not count (nor does
+      // it start the rest before the next caption; the text that cut it in keeps the screen busy by itself)
       if (tick < cur.until && tick - cur.since < SIG_CAPTION.requeueTicks) {
         this.counts[cur.caption.id] = Math.max(0, (this.counts[cur.caption.id] ?? 1) - 1);
         this.pending.unshift({ family: cur.caption.family, textKey: cur.caption.textKey, tick, carried: false });
-      }
+      } else this.lastEnd = tick;
     }
-    if (this.quiet || this.current || gate.otherOnScreen || !gate.calm) return { show: null, ended };
+    if (this.quiet || this.current || gate.otherOnScreen || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
     const k = this.pending.findIndex((p) => !p.carried || this.onField(p.family, i));
     if (k < 0) return { show: null, ended };
     const next = this.pending.splice(k, 1)[0]!;

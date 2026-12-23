@@ -51,9 +51,13 @@ describe('first-seen signature captions', () => {
     h.advance(10);
     expect(c.update(h.input([{ e: 'charged', id: 8, on: true }]), FREE)).toEqual({ show: null, ended: null });
     h.advance(SIG_CAPTION.showTicks);
-    const next = c.update(h.input(), FREE);
-    expect(next.ended).toBe('sig.momentum');
-    expect(next.show?.textKey).toBe('hint.sig.raider');
+    const end = c.update(h.input(), FREE);
+    expect(end).toEqual({ show: null, ended: 'sig.momentum' });
+    // the next one rests 10 s after the last left (two captions never follow each other at once)
+    h.advance(SIG_CAPTION.quietTicks - 1);
+    expect(c.update(h.input([{ e: 'raidPast', id: 6, pastId: 7, x: 0 }]), FREE).show).toBeNull();
+    h.advance(1);
+    expect(c.update(h.input(), FREE).show?.textKey).toBe('hint.sig.raider');
     expect(c.shown()).toEqual({ 'sig.momentum': 1, 'sig.raider': 1 });
     // a later profile that saw them never sees them again
     const again = new SignatureCaptions({ shown: c.shown() });
