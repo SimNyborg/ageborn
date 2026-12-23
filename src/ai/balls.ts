@@ -86,8 +86,9 @@ export function ballMixBonus(c: UnitCard): number {
  * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 29% /
  * 34% with all of them, job 3's Infantry bonus in place): waves at parity 45% / 57.5%, the Infantry bonus 56% / 69%,
  * the memory cut to 30 s 38% / 50%; an instant read 29% / 33% (the delay costs nothing). Keeping the Home power's cost
- * against the ball and letting this gate win over job 2's measured no effect and are left out (docs/signatures/reports/
- * ai.md, Jobs 3 and 4).
+ * against the ball and letting this gate win over job 2's measured no effect and are left out. Job 4's mix (n = 400):
+ * 36.4% / 37.8%; with the Heavies let back in 51-55% / 71-73%, with the runs left long 32% / 26% (n = 100); a run of
+ * 3-5 instead of 4-6 40.3% / 42.5% (n = 400). docs/signatures/reports/ai.md, Jobs 3 and 4.
  */
 
 /** A held line whose Shield Wall troops make up this share (bp) of its value ... */
