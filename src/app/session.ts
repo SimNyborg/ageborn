@@ -186,6 +186,13 @@ export const CATCH_UP_BUDGET_MS = 12;
 export const CATCH_UP_CUE_BUDGET_MS = 40;
 export const CATCH_UP_CUE_AFTER_MS = 150;
 /**
+ * With the cue up, a frame may also spend this share of the frame interval before it on the catch-up (up to
+ * `CATCH_UP_SHARE_MAX_MS`): where frames take a second or more (CI's software-GL browsers), 40 ms ran a few ticks a
+ * frame and an 8 s absence took a minute to catch up (CI-FIX, 2026-12-23); at 60 fps the 40 ms stays the larger.
+ */
+export const CATCH_UP_FRAME_SHARE = 0.25;
+export const CATCH_UP_SHARE_MAX_MS = 500;
+/**
  * A live frame longer than B6's clamp (its own length: no hidden tab, no suspend) owes its excess, and the frame runs
  * that much of it itself, whatever the budget, so a slow device's match keeps real time without catching up between
  * frames (`catchUpSlice`). Game time; a longer gap than this that no visibility event reported (frames stalled for
@@ -716,7 +723,8 @@ export class BattleSessionImpl implements BattleSession {
 
   /**
    * Runs owed ticks for at most `CATCH_UP_BUDGET_MS` of wall time (all of them when driven by hand), or
-   * `CATCH_UP_CUE_BUDGET_MS` once the catch-up has run long enough for the HUD's cue to show: the view
+   * `CATCH_UP_CUE_BUDGET_MS` once the catch-up has run long enough for the HUD's cue to show (or, where frames are
+   * slow, `CATCH_UP_FRAME_SHARE` of the frame interval, at most `CATCH_UP_SHARE_MAX_MS`): the view
    * gets every tick's events (spawns, evolves and builds stay right) but is not drawn per tick; it is
    * advanced every few ticks so effects and corpses age with the sim, and stays silent meanwhile.
    *
@@ -741,7 +749,8 @@ export class BattleSessionImpl implements BattleSession {
     const sch = this.scheduler;
     const t0 = sch ? sch.now() : 0;
     if (this.catchUpStartedAt === null) this.catchUpStartedAt = t0;
-    const budget = t0 - this.catchUpStartedAt >= CATCH_UP_CUE_AFTER_MS ? CATCH_UP_CUE_BUDGET_MS : CATCH_UP_BUDGET_MS;
+    const cue = t0 - this.catchUpStartedAt >= CATCH_UP_CUE_AFTER_MS;
+    const budget = cue ? Math.max(CATCH_UP_CUE_BUDGET_MS, Math.min(CATCH_UP_SHARE_MAX_MS, this.frameIntervalMs * CATCH_UP_FRAME_SHARE)) : CATCH_UP_BUDGET_MS;
     const minTicks = Math.ceil(Math.min(ownGameMs, SLOW_FRAME_RUN_MS) / TICK_MS) + Math.min(60, Math.ceil(addedGameMs / TICK_MS)) + 4;
     this.view?.setSilent?.(true);
     let n = 0;
