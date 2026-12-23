@@ -489,3 +489,64 @@ F1-TUNE 2 (`f1-tune2`, from b1349a3):
      matches. No setting could be shown to pass.
    - GATES' checks (`g1Check` in `tools/balance.ts`, G1P in `tools/signatures/report.ts`) follow the rule before the
      release-size run.
+2. **The Mammoth Matriarch's two G2 rows are a live property.** No Stone card scores 60 against her, on the live
+   content as on drop 1's: the Spear Hunter reads 29.2 live and 27.7 drop, the Boulder Hurler 47.4 and 44.9. Drop 1
+   does not change her. The rows are reported to the owner with decision 9's G3 and G4 rows. Her fix is a live balance
+   change, in its own job after the switch-on.
+3. **The slows as named counters** are settled by SIG-CONTENT's renames on `sig1-2308c11b` (`docs/signatures/reports/f1-content.md`,
+   item 8):
+   - Each charger names counters that win the fight: braced Anti-heavies and chaff.
+   - "Slows end the charge" stays in the card texts and the keyword rule.
+   - DESIGN A18.17.7's "Weak vs" column now follows the data.
+
+### 10.5 The release-size run (F1c)
+
+**When.** f1-tune2 final, merged with SIG-GATES' `f1-gates` (the G1 judging rule in the tools, the shield ball read
+as the bot reads it, the War Path rows) into `main-ipy06f`, then the coordinator's go file. The tree then carries the
+final numbers (G1 and the probes), names (G2) and held-ball lever (G5, G7).
+
+**What.** Every batch of `tools/gates/run.sh` at `GATES_SIZE=release`: 70 batches on b1349a3, plus the War Path rows.
+The Legion's rows run with the rest and are read, not gated (decisions 1 and 2). The static gates (G2-G4, SIG, LEG)
+come from the drop's matrix.
+
+| Gate | Release size | Passes when |
+|---|---|---|
+| G1 | 2,000 matches a changed card, and 2,000 on its live row (23 cards) | estimate within ±3 of 0 or of its live row, 95% CI within ±6 (10.4, 1) |
+| G1P | the 5 probes, 2,000 and 2,000 | drop − live: estimate within ±3, CI within ±6 |
+| G2-G4 | static | G2: ≥ 60 or its scenario. G3 and G4 are read; their live-property rows are reported (decision 9, 10.4 item 2) |
+| G5 | 400 matches a proxy and format, in Short, Standard and Full; the cover ball on the live rules, the Legion screen on the live content | its ceiling; `cover_ball` within +2 of its live-rules row |
+| G6 | 1,000 pairs a member card, on and off; forced rows; the breakers | +2 to +8 on the estimate. The Wedge's row goes to the owner (decision 5) |
+| G7 | the mirror, 1,000 a format in three formats; the B12 rows, 400 a proxy and format; the lane rows (80); the camps (1,000); each with its live baseline | as live; each held ball within +5 of its live row and under its B12 ceiling (decision 4) |
+| G8, RAID | `sigrows` at full size | DESIGN A18.17.12, A18.17.14 |
+| G9 | the bench, alone on its machine | at most +15% per unit-tick, within 850 ms |
+| War Path | the Bronze and Medieval levels 1-3, live against drop (review 9b) | read and reported |
+
+**Five cloud machines** (the owner's approval of 2026-12-23):
+- The shards are SIG-GATES' (`tools/gates/README.md`, "Five machines"):
+
+  | Shard | Batches | Matches |
+  |---|---|---|
+  | 1 | `duels` and G1 | 90,000 |
+  | 2 | the probes, G6 and `sigrows` | about 86,000 |
+  | 3 | G5 and its live reads | 18,000 |
+  | 4 | G7 | 41,080 |
+  | 5 | G7's live baselines, then the bench alone | 41,080 |
+
+- Each shard first runs `GATES_SIZE=tiny` on the same batch names, then `GATES_SIZE=release GATES_WORKERS=4`.
+- Estimate:
+  - GATES' smoke rates: about 65-75 minutes a shard, plus about 15 minutes of setup (clone, `npm install`, the tiny
+    check) and 10 for the merge and the gate table. **About 2 hours of wall time.**
+  - My own release-size Medieval G1 rows on the shared machine ran at 450-650 matches a minute when it was light,
+    against GATES' 1,050 across ages. So shards 1 and 2 may take up to twice as long: **plan 2-3 hours.**
+
+**This shared 4-core machine**, only as a fallback:
+- About 465 minutes of dedicated work, at 3 workers through `heavy.sh` and `quiet.sh`, amid REVIEW, UI, ART (Blender),
+  CONTENT and AUDIO.
+- Today's release-size rows ran 1 to 4.5 times slower than a dedicated machine, by load. Every quiet window (30-40
+  minutes) pauses `heavy.sh`.
+- **Expect 14-20 hours of wall time, up to 30 at today's peak loads.** The bench needs an idle night.
+
+**After the run.**
+- The lead reads the table. Each red row is fixed in an F1d job, or reported to the owner with the lead's reading.
+- The Wedge's G6 row is the owner's call (decision 5).
+- Then the REVIEW re-check, the video and the owner's go (10.2).
