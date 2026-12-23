@@ -5,6 +5,19 @@ The lead runs this track (the coordinator's message of 2026-12-23); F1-TUNE foll
 
 ## Status (newest first)
 
+- 2026-12-23 ~18:00 UTC: **F1-TUNE, part 2 (dbabc7f)**: the drop-1 matrix is regenerated (`sig1-80bd7fc1`).
+  - It showed the Wedge's extra knockback pushing artillery out past its minimum range, so that knockback is now
+    10 lu, not 30.
+  - The static gates on the matrix:
+
+    | Gate | This matrix | GATES on e00c89b |
+    |---|---|---|
+    | G2 | 142 of 164 | 143 |
+    | G3 | 49 of 61 | 49 |
+    | G4 | 29 pairs | 31 |
+
+  - The held balls need no data change from this track (see "The held balls").
+  - What is left reads on the merged tree.
 - 2026-12-23 ~17:00 UTC: **F1-TUNE, part 1**:
   - The Wedge's numbers are in (e22b157).
   - The Destrier passes G1P (cc011ff).
@@ -134,10 +147,27 @@ The control test without `graceMs` passes in both runs, as it should.
 
 ## F1-TUNE (same branch)
 
-### The Wedge (e22b157)
+### The Wedge (e22b157, then dbabc7f)
 
-- `links.wedge.behindBp` 5,000 → 10,000 (the whole hit on the troop behind) and `extraKnockbackLu` 20 → 30 (PLAN 10.1,
-  decision 5). The change is data only; the Wedge's rule text names no number.
+- `links.wedge.behindBp` 5,000 → 10,000 (the whole hit on the troop behind), as PLAN 10.1 decision 5 says. The change
+  is data only; the Wedge's rule text names no number.
+- `extraKnockbackLu`: 20 → 30 as planned (e22b157), then **10** (dbabc7f).
+  - The regenerated matrix showed that 20 lu or more pushes artillery out past its minimum range, so it shells the
+    wedge.
+  - Matrix cells, a charger against artillery or the War Elephant, at the Wedge's `behindBp` / `extraKnockbackLu`
+    (none = the Wedge off):
+
+    | Pair | none | 10,000 / 0 | 10,000 / 10 | 10,000 / 20 | 10,000 / 30 | 5,000 / 20 (before F1) |
+    |---|---|---|---|---|---|---|
+    | Tuskback vs Star Mortar | 80.0 | 80.0 | 80.0 | 34.2 | 13.1 | 33.2 |
+    | Tuskback vs Mortar Team | 80.0 | 80.0 | 80.0 | 51.1 | 31.3 | 51.1 |
+    | Tuskback vs Arc Lobber | 80.0 | 80.0 | 80.0 | 46.4 | 21.4 | 44.9 |
+    | Destrier vs Star Mortar | 80.0 | 80.0 | 80.0 | 42.8 | 17.9 | 42.3 |
+    | War Chariot vs Particle Cannon | 63.7 | 63.7 | 63.7 | 44.6 | 18.7 | 44.1 |
+    | War Chariot vs War Elephant (a named counter) | 47.9 | 53.6 | **61.5** | 61.5 | 59.5 | 60.9 |
+
+  - 10 lu keeps the knock, the chargers' 80% against artillery, and the War Chariot's named counter on the Elephant.
+  - The grace moves none of these cells.
 - G6 at smoke size on cc011ff (`formations --formations wedge`):
   - **Bot rows** (tier V Balanced): the Tuskback +0.3 [-0.2, 0.7], the War Chariot -0.3 [-1.4, 0.9], the Destrier -1.0
     [-2.4, 0.4]. No row was identical on and off, so no forced rows ran.
@@ -176,11 +206,55 @@ What the table shows:
 - Pins: `src/content/test/signatures.drop1.test.ts`, and `src/ai/test/signatures.book.test.ts` (SIG-AI's file, one
   line: the Destrier's run-up 160).
 
+### The matrix (dbabc7f)
+
+- `counters.sig1.json` is regenerated: `sig1-80bd7fc1`, 12,880 pairs in 3.7 minutes. It covers the grace, the Wedge
+  and the Destrier.
+- Static gates: G2 142 of 164 (1 not judged), G3 49 of 61, G4 29 pairs at r ≥ 0.92.
+- The 22 failing named counters, for CONTENT's G2 renames (matrix %; the scenario where one fits):
+
+  | Card | Failing named counters |
+  |---|---|
+  | Bonker | Pebbler (40.0; front 35.6) |
+  | Tuskback | Bolas Thrower (11.5; charge 11.1) |
+  | Sabertooth | Bonker (59.0) |
+  | Mammoth Matriarch | Spear Hunter (27.7); Boulder Hurler (44.9; front 38.2) |
+  | Hunting Wolves | Pebbler (28.2; front 32.0) |
+  | Woolly Rhino | Atlatl Thrower (19.0; front 47.7) |
+  | Cave Bear | Pebbler (24.8; front 28.9) |
+  | Hoplite | Javelineer (38.7; front 31.3) |
+  | War Chariot | Tragic Chorus (9.1; charge 9.1); Rhodian Slingers (20.6; charge 14.9) |
+  | Phalangite | Rhodian Slingers (32.6; front 18.6) |
+  | Amazon Rider | Hoplite (58.2) |
+  | Legion | Tragic Chorus (12.9; testudo 25.7) |
+  | Destrier Knight | Longbowman (22.5; charge 20.3) |
+  | Pikeman | Squire Pair (56.1) |
+  | Flailman | Longbowman (27.2; front 24.8) |
+  | Greatsword Knight | Crossbowman (26.0; front 22.8) |
+  | Yeoman Archer | Kennel Master (14.2; artillery 6.6) |
+  | Warhammer Sergeant | Squire Pair (58.4) |
+  | Lindworm | Pikeman (57.7); Crossbowman (39.9; front 35.6) |
+
+- The slows named against the chargers fail in both the matrix and the charge scenario. A slow empties the run-up, but
+  these shooters lose the fight anyway. They need counters that win the fight (CONTENT), or the owner accepts a
+  mechanic counter there.
+
+### The held balls
+
+- No data change from this track.
+- GATES' G5 ablation (`sig-gates` 44be3d1) put the cover ball's gain in the live content: shooters held behind Shield
+  Wall infantry win 83% on the live rules and 82% on the drop's. SIG-AI's live fixes answer that (job 3 on this branch,
+  job 4 and F1-AI item 7 on `f1-ai`).
+- The flag, shield and long-range balls' G7 rows (drop against live) are read on the merged tree. If one still sits
+  more than +5 over its live row there, the data levers are this track's, in DESIGN's order: Cover 25 → 20%, the link
+  48 → 40 lu, the Shield Wall 35 → 30%.
+
 ## Next
 
-F1-TUNE on this branch:
-1. ~~The Destrier~~ (done) and ~~the Wedge~~ (done, the owner's decision on the merged tree).
-2. The data side of the held balls, after the ablation (F1-AI's brief).
-3. G6 at release size on the merged tree (the release-size table).
-4. One matrix regeneration (`counters.sig1.json` has been stale since 144a362: `graceMs`, the Wedge and the Destrier
-   change its input hash).
+On the merged tree (PLAN 10.2 step 3):
+1. **The Destrier's Greatsword probe again.** F1-AI's "chargers together" makes Wedges likelier, and the probe here was
+   measured with the Wedge at +30 lu, before the knockback went to 10.
+2. **G6** at release size, the Wedge's included (the owner's Wedge decision).
+3. **The held balls' G7 rows.**
+4. **CONTENT's G2 renames** on `sig1-80bd7fc1`. A second regeneration is needed only if the held balls move Cover or
+   Shield Wall numbers.
