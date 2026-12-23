@@ -3614,8 +3614,10 @@ next job), 1 nit.
 Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green). Before: live `main` 35372c9
 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
 
-Progress (kept current until the verdicts): item 1's bot batch and the WebKit war are done; the quiet window (the
-catch-up, the backdrops' frame time) runs from 22:01 UTC; captures C1-C3 (FACES, WORLD-F, the 24 scenes) are queued.
+Progress (kept current until the verdicts): item 1's bot batch, the first WebKit war and the first quiet window (the
+catch-up at 4x and 6x, six backdrops' frame time; 22:01-22:23 UTC) are done; captures C1-C3 (a late-age WebKit war,
+FACES, WORLD-F, the 24 scenes) run, then a second quiet window (the catch-up at 12x and 20x), the capsule openings,
+the gallery and a first session, and the two specs.
 
 ### 1. The live game's changed behaviour
 
@@ -3648,3 +3650,18 @@ round 8:
   but a larger share of the pushes it still makes goes badly (1.11 -> 1.33 a match: 8% -> 17% of pushes). It is the
   dwell's cost F1-AI describes (a mistaken Charge now lasts 8 s); it never turns a result (the holder loses every
   match on both trees), so a note, not an ask.
+
+**The WebKit sheet budget (993de73).** WebKit is not installed on this machine, so Chromium with an iPhone Safari user
+agent stands in: `webKitBrowser()` reads the agent, so the page plans unit sheets within 200 MB and gives the world HD
+tier no room, as Safari does (CI-FIX measured it the same way). `bin/webkit10.mjs`: memory.spec's round-3 war (the
+tester profile with every card owned, a Standard War against Kettle's plan at tier X with the profile's levels, the
+autopilot on your side), shots at fixed ticks reached by the dev fast-forward, the memory governor's plan and the cards
+on the lane at each; round 8 with the default agent and with Safari's, live with Safari's; 844 x 390 and 1280 x 720,
+DPR 2 (`item1/webkit/<tag>/<agent>_<vp>/`).
+- The war reaches Industrial on both sides and ends at about tick 13,000. Round 8 on Safari plans 6-10 sheets HD and
+  1-15 at 1x within 158-199 MB; the default agent (and live on Safari, where Safari still had 320 MB) 10-16 HD within
+  236-317 MB.
+- At every shot, on every agent and build, every unit on the lane draws from its HD copy (0 of 2-16 lane units on a
+  1x copy). The 1x copies are the rest of each deck, the queue and the next age; they move up when their units walk on.
+- Stand-ins (a unit drawn before its sheet is in) are counted the same with either budget: 41 on round 8 with either
+  agent, 48 on live, all of them from the fast-forward's jumps of 2,400 ticks (a war at real time loads ahead).
