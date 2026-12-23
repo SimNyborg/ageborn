@@ -3971,5 +3971,5 @@ PLAN-2 sections 5 and 6.5. Report: `docs/signatures/reports/d2-ui.md`.
 - **A role chip never repeats the family:** a Fusilier's chips read "Firing Line" and "Forms: Square".
 - **The drop-2 keyword glyphs come from what each troop does** (the AI-tells pass): Focus is the Steam Driller's bit
   boring into a plate, Backstep a Voltigeur leaning back with its musket still firing, Spotting the Flare Spotter's star
-  shell over the bracketed foe, Overrun the Matriarch's foot coming down. Burn, Tunnel, Rampage and the Firing Line keep
-  SIG-VIEW's glyphs.
+  shell over the bracketed foe. Burn, Tunnel, Overrun, Rampage and the Firing Line keep SIG-VIEW's glyphs (a mammoth
+  foot for Overrun read as a jar at chip size; the stamping glyph says "stomp").

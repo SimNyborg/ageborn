@@ -10,7 +10,7 @@ b1349a3 in `S/wt-sig-ui`, with orch-check 113930a merged in (cd90347); scratch a
 |---|---|---|
 | First-seen captions: a Sapper at your gate (on its telegraph), Focus, Burn, Overrun, the Firing Line, the Square | done | 3900262, 5cf4cd2 (the sim-driven test), the wording pass below |
 | The Info preview's beats for drop-2 cards (the `signature` showcase move) | done | 5cf4cd2 |
-| The keyword glyphs of the drop-2 families on the chip | done (Overrun: one more pass offered) | c639d43 |
+| The keyword glyphs of the drop-2 families on the chip | done | c639d43, and the Overrun revert after it |
 | The Strong and Weak lines on every drop-2 card | checked: no change needed in my files | - |
 | The Collection's family filter on drop 2 | checked: data-driven, no change needed | - |
 | Screenshots at 844 x 390 and 1280 x 720 on `?dev=1&sig=2`, Lite and Reduce motion | in progress | - |
@@ -92,16 +92,19 @@ does, so the stage runs them through the battle's mapper and the signature overl
 
 ## The keyword glyphs
 
-`src/core/keywordGlyphs.ts`. Seen at chip scale beside drop 1's (ai-tells rules 1 and 2), four of SIG-VIEW's drop-2
-glyphs did not hold: three were icons any app has, and one read as something else.
+`src/core/keywordGlyphs.ts`. Seen at chip scale beside drop 1's (ai-tells rules 1 and 2), three of SIG-VIEW's drop-2
+glyphs were icons any app has; each is redrawn from what its troop does, in drop 1's style and line weights.
 
 | Family | Before | After |
 |---|---|---|
 | Focus | a target with an arrow in its gold heart | the Steam Driller's bit boring into an armour plate, sparks where it bites |
 | Backstep | a U-turn arrow | a Voltigeur leaning back from the fight, its musket still levelled and firing, the dash of its hop behind it |
 | Spotting | an open eye | the Flare Spotter's star shell bursting over the foe it marks, in the brackets the battle snaps on it |
-| Overrun | a "hoof" that reads as a boot | the Matriarch's foot coming down on cracked ground |
-| Burn, Tunnel, Rampage, the Firing Line | kept | kept |
+| Burn, Tunnel, Overrun, Rampage, the Firing Line | kept | kept |
+
+Overrun was tried too: SIG-VIEW's "hoof" reads as a stamping boot. Four drafts of the Matriarch's foot (folds, nail
+arcs, gold nails, a flared or straight column; `S/sig-ui/d2/glyphs/var4-6*.png`) read as a jar, a bell or a bin at
+18-22 px, so the stamping glyph stays: at chip size it says "stomp", which is what Overrun does.
 
 The board (`S/sig-ui/d2/glyphs/board_glyphs_d2.png`) shows each at the phone chip's 18 px badge, the desktop's 22 px
 and enlarged, before and after, the after in greyscale, and every chip of both drops in one row at both sizes, in
@@ -139,7 +142,8 @@ rename of Shove) sorts in its place.
 
 ## Evidence
 
-- Glyphs: `S/sig-ui/d2/glyphs/board_glyphs_d2.png` (the board), `before.png`, `after1.png`, `var*.png` (the drafts).
+- Glyphs: `S/sig-ui/d2/glyphs/board_glyphs_d2.png` (the board), `before.png`, `after1.png`, `var*.png` (the drafts,
+  Backstep's a-h, Focus's a-b, Spotting's a-b, Overrun's b-f).
 - Probes: `S/sig-ui/d2/probe_sw.txt` (the Strong and Weak lines), `probe_album.txt` (the filter),
   `probe_beats.txt` (widening and lengths), `probe_your.txt`, `probe_alt.txt` (the class-row rule).
 

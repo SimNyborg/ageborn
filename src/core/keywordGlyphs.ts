@@ -145,11 +145,10 @@ export const KEYWORD_GLYPHS: Readonly<Record<SignatureFamily, readonly KeywordGl
     ...line('M12 1.8v5.6', 34, 16, 'accent'),
     { d: 'M8.6 6.4 12 10.2l3.4-3.8z', fill: 'accent', stroke: 12 },
   ],
-  // The Mammoth Matriarch's foot coming down, its toenails and folds, the ground cracking under it (it walks through).
+  // A great hoof stamping, the ground cracking under it.
   overrun: [
-    { d: 'M7.4 2.4h8.4c.6 2.6.8 5.4.8 8.4 0 2.4.8 4.2 2 5.6v1.6H4.6V16.4c1.2-1.4 2-3.2 2-5.6 0-3 .2-5.8.8-8.4z', fill: 'glyph', stroke: 14 },
-    { d: 'M8.4 6.6c2.2.6 4.4.6 6.6 0M8.2 10.2c2.4.6 4.8.6 7 0', fill: 'none', stroke: 10 },
-    { d: 'M6.2 18c0-1.2.9-2 2-2s2 .8 2 2M10 18c0-1.2.9-2 2-2s2 .8 2 2M13.8 18c0-1.2.9-2 2-2s2 .8 2 2', fill: 'none', stroke: 10 },
+    { d: 'M6.4 2.8h7.6c1.4 0 2.4 1 2.4 2.4v5.4l2.6 1.6c1.2.8 1.8 2 1.8 3.4v1.8H3.8V5.4c0-1.4 1.2-2.6 2.6-2.6z', fill: 'glyph', stroke: 14 },
+    { d: 'M3.8 13h12.4', fill: 'none', stroke: 11 },
     ...line('M1.8 21h4l1.6-1.8 1.8 1.8h5.2l1.6-1.8 1.8 1.8h4.4', 30, 14, 'accent'),
   ],
   // A raging bull's head: gold horns, angry brows, a ring in its nose.
