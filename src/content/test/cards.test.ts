@@ -137,10 +137,10 @@ const UNITS: Record<AgeId, UnitRow[]> = {
     ['steam_driller', 'Steam Driller', 'R', 'antiArmor', 100, 490, 50, 12, 40, 70, 'M', 'G', 'light bio melee'],
     ['bandmaster', 'Bandmaster', 'R', 'support', 110, 390, 36, 12, 150, 65, 'S', 'GA', 'light bio support ranged'],
     ['clockwork_tinker', 'Clockwork Tinker', 'R', 'support', 110, 275, 17, 12, 40, 65, 'S', 'G', 'light bio support melee'],
-    ['armoured_car', 'Armoured Car', 'E', 'siege', 200, 1400, 18, 3, 150, 55, 'L', 'GA', 'armored mech ranged'],
+    ['armoured_car', 'Armored Car', 'E', 'siege', 200, 1400, 18, 3, 150, 55, 'L', 'GA', 'armored mech ranged'],
     ['alpine_climber', 'Alpine Climber', 'E', 'skirmisher', 200, 980, 80, 9, 16, 85, 'M', 'G', 'light bio melee'],
     ['spark_scientist', 'Spark Scientist', 'E', 'support', 200, 1200, 55, 12, 170, 60, 'S', 'GA', 'light bio support ranged'],
-    ['armoured_train', 'Armoured Train', 'L', 'siegeHeavy', 350, 1520, 90, 24, 220, 40, 'H', 'G', 'armored mech ranged legendary'],
+    ['armoured_train', 'Armored Train', 'L', 'siegeHeavy', 350, 1520, 90, 24, 220, 40, 'H', 'G', 'armored mech ranged legendary'],
   ],
   // A5.5 Modern Age (P 2.46)
   modern: [
