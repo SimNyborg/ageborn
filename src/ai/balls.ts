@@ -27,7 +27,7 @@
  *
  * Same observation, same commands as a player (A7.1). Money in whole gold, ratios in bp.
  */
-import { BP, TICKS_PER_SECOND } from '@/core';
+import { BP, randRange, TICKS_PER_SECOND, type Sfc32State } from '@/core';
 import type { UnitCard } from './book';
 import type { View } from './view';
 
@@ -76,10 +76,10 @@ export function ballMixBonus(c: UnitCard): number {
  *
  * - A held line's D is its plain value, and a wave goes once the bot's army is worth as much ({@link
  *   SHIELD_BALL_WAVE_BP}; job 2's 0.6 applies where a long-range ball is read too).
- * - Heavy cards score {@link SHIELD_BALL_HEAVY_PENALTY} less, and a card the bot has just trained
- *   {@link SHIELD_BALL_RUN} times in a row scores {@link SHIELD_BALL_RUN_PENALTY} less until it trains another
- *   ({@link shieldMixBonus}; job 4). Job 3 gave Infantry +8,000 instead, which made the same answer a column of one
- *   card (REVIEW job 8's S2-1: 39-43 Footmen in a row): a bot plays a mix.
+ * - Heavy cards score {@link SHIELD_BALL_HEAVY_PENALTY} less, and a card the bot has just trained 3 to 5 times in a
+ *   row ({@link shieldRunCap}) scores {@link SHIELD_BALL_RUN_PENALTY} less until it trains another ({@link
+ *   shieldMixBonus}; job 4). Job 3 gave Infantry +8,000 instead, which made the same answer a column of one card
+ *   (REVIEW job 8's S2-1: 39-43 Footmen in a row): a person plays a mix.
  * - Tiers VIII-X keep {@link SHIELD_BALL_BASE_TURRETS} base turret, not two (tier X: 39% / 40% with it, 54% / 47%
  *   without, n = 100).
  *
@@ -106,10 +106,12 @@ export const SHIELD_BALL_WAVE_BP = 10000;
 /** Train-score penalty (bp) for Heavy cards against a shield ball: they reach its front late and alone. */
 export const SHIELD_BALL_HEAVY_PENALTY = 8000;
 /**
- * The bot's normal card variety against a shield ball (SIG-AI job 4, REVIEW job 8's S2-1): a card it has just trained
- * this many times in a row scores SHIELD_BALL_RUN_PENALTY less until it trains another, so no column of one card forms.
+ * The bot's normal card variety against a shield ball (SIG-AI job 4, REVIEW job 8's S2-1): once it has trained one card
+ * a few times in a row, SHIELD_BALL_RUN_MIN to SHIELD_BALL_RUN_MAX (drawn for each run, as a person varies it), that
+ * card scores SHIELD_BALL_RUN_PENALTY less until it trains another, so no column of one card forms.
  */
-export const SHIELD_BALL_RUN = 4;
+export const SHIELD_BALL_RUN_MIN = 3;
+export const SHIELD_BALL_RUN_MAX = 5;
 export const SHIELD_BALL_RUN_PENALTY = 8000;
 /**
  * Base turrets (`TierParams.baseTurrets`, 2 from tier VIII) kept on spare gold while a shield ball is read: it holds
@@ -130,9 +132,15 @@ export function isShieldBall(shields: number, held: number): boolean {
 }
 
 /**
- * A card's train-score change (bp) against a shield ball: no Heavies, and no card more than SHIELD_BALL_RUN times in a
- * row. `run` is how many times in a row the bot has just trained this card (0 when its last train was another).
+ * A card's train-score change (bp) against a shield ball: no Heavies, and no long run of one card. `run` is how many
+ * times in a row the bot has just trained this card (0 when its last train was another), `cap` the length drawn for
+ * that run ({@link shieldRunCap}; 0 while none is drawn).
  */
-export function shieldMixBonus(c: UnitCard, run: number): number {
-  return (c.group === 'heavy' ? -SHIELD_BALL_HEAVY_PENALTY : 0) - (run >= SHIELD_BALL_RUN ? SHIELD_BALL_RUN_PENALTY : 0);
+export function shieldMixBonus(c: UnitCard, run: number, cap: number): number {
+  return (c.group === 'heavy' ? -SHIELD_BALL_HEAVY_PENALTY : 0) - (cap > 0 && run >= cap ? SHIELD_BALL_RUN_PENALTY : 0);
+}
+
+/** How many of one card the bot trains in a row against a shield ball this time: drawn once per run, seeded. */
+export function shieldRunCap(rng: Sfc32State): number {
+  return randRange(rng, SHIELD_BALL_RUN_MIN, SHIELD_BALL_RUN_MAX);
 }
