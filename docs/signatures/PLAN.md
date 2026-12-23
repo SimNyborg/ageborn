@@ -505,45 +505,48 @@ F1-TUNE 2 (`f1-tune2`, from b1349a3):
 as the bot reads it, the War Path rows) into `main-ipy06f`, then the coordinator's go file. The tree then carries the
 final numbers (G1 and the probes), names (G2) and held-ball lever (G5, G7).
 
-**What.** Every batch of `tools/gates/run.sh` at `GATES_SIZE=release`: 70 batches on b1349a3, plus the War Path rows.
-The Legion's rows run with the rest and are read, not gated (decisions 1 and 2). The static gates (G2-G4, SIG, LEG)
-come from the drop's matrix.
+**What.**
+- Every batch of `tools/gates/run.sh` at `GATES_SIZE=release`: 65 batches on f1-gates badb1d9. The War Path rows are
+  now in `sigrows` (WP, reported).
+- The Legion's rows are left out through `GATES_EXCEPT` while it is held back: its G1 row, G6's testudo, and G5's
+  `mono_legion`, `legion_screen` and `legion_push`. They are read in its own job (decisions 1 and 2).
+- The static gates (G2-G4, SIG, LEG) come from the drop's matrix.
 
 | Gate | Release size | Passes when |
 |---|---|---|
-| G1 | 2,000 matches a changed card, and 2,000 on its live row (23 cards) | estimate within ±3 of 0 or of its live row, 95% CI within ±6 (10.4, 1) |
+| G1 | 2,000 matches a changed card, and 2,000 on its live row (22 cards) | estimate within ±3 of 0 or of its live row, 95% CI within ±6 (10.4, 1) |
 | G1P | the 5 probes, 2,000 and 2,000 | drop − live: estimate within ±3, CI within ±6 |
 | G2-G4 | static | G2: ≥ 60 or its scenario. G3 and G4 are read; their live-property rows are reported (decision 9, 10.4 item 2) |
-| G5 | 400 matches a proxy and format, in Short, Standard and Full; the cover ball on the live rules, the Legion screen on the live content | its ceiling; `cover_ball` within +2 of its live-rules row |
+| G5 | 400 matches a proxy and format, in Short, Standard and Full; the cover ball on the live rules | its ceiling; `cover_ball` within +2 of its live-rules row |
 | G6 | 1,000 pairs a member card, on and off; forced rows; the breakers | +2 to +8 on the estimate. The Wedge's row goes to the owner (decision 5) |
 | G7 | the mirror, 1,000 a format in three formats; the B12 rows, 400 a proxy and format; the lane rows (80); the camps (1,000); each with its live baseline | as live; each held ball within +5 of its live row and under its B12 ceiling (decision 4) |
-| G8, RAID | `sigrows` at full size | DESIGN A18.17.12, A18.17.14 |
+| G8, RAID, WP | `sigrows` at full size; the War Path's Bronze and Medieval levels 1-3, 200 seeds a level and content, paired | DESIGN A18.17.12, A18.17.14; WP read and reported (review 9b) |
 | G9 | the bench, alone on its machine | at most +15% per unit-tick, within 850 ms |
-| War Path | the Bronze and Medieval levels 1-3, live against drop (review 9b) | read and reported |
 
-**Five cloud machines** (the owner's approval of 2026-12-23):
-- The shards are SIG-GATES' (`tools/gates/README.md`, "Five machines"):
+**Five cloud machines** (the owner's approval of 2026-12-23). These are SIG-GATES' shards, with their exact regexes
+in `tools/gates/README.md`:
 
-  | Shard | Batches | Matches |
-  |---|---|---|
-  | 1 | `duels` and G1 | 90,000 |
-  | 2 | the probes, G6 and `sigrows` | about 86,000 |
-  | 3 | G5 and its live reads | 18,000 |
-  | 4 | G7 | 41,080 |
-  | 5 | G7's live baselines, then the bench alone | 41,080 |
+| Shard | Batches | Minutes at 4 workers |
+|---|---|---|
+| 1 | G1 Stone and Bronze, B12 Short | about 85 |
+| 2 | `duels`, G1 Medieval, the probes | about 70 |
+| 3 | G6, `sigrows` | about 90 |
+| 4 | G5 with its live rules; G7's mirrors, A18 and power rows, lane and camps | about 80 |
+| 5 | B12 Standard and G7's live baselines, then the bench alone | about 80, then 15-20 |
 
-- Each shard first runs `GATES_SIZE=tiny` on the same batch names, then `GATES_SIZE=release GATES_WORKERS=4`.
-- Estimate:
-  - GATES' smoke rates: about 65-75 minutes a shard, plus about 15 minutes of setup (clone, `npm install`, the tiny
-    check) and 10 for the merge and the gate table. **About 2 hours of wall time.**
-  - My own release-size Medieval G1 rows on the shared machine ran at 450-650 matches a minute when it was light,
-    against GATES' 1,050 across ages. So shards 1 and 2 may take up to twice as long: **plan 2-3 hours.**
+- Each machine runs its shard at `GATES_SIZE=tiny` first, then `GATES_SIZE=release GATES_WORKERS=4`.
+- The tiny check of the whole kit passed on badb1d9: 36 batches, 15-130 s each under load 25-30.
+- The rates:
+  - SIG-GATES uses about 800 one-age matches a minute in Stone and Bronze and 450 in Medieval, at 3 workers and light
+    load, and 1.3 times that at 4 workers on a dedicated machine.
+  - My release-size Medieval rows here ran at 450-650 a minute when the machine was light.
+- About 268,000 matches in all. **About 2 hours of wall time on five machines** with setup and the merge; one
+  dedicated machine would need about 7 hours.
 
 **This shared 4-core machine**, only as a fallback:
-- About 465 minutes of dedicated work, at 3 workers through `heavy.sh` and `quiet.sh`, amid REVIEW, UI, ART (Blender),
-  CONTENT and AUDIO.
-- Today's release-size rows ran 1 to 4.5 times slower than a dedicated machine, by load. Every quiet window (30-40
-  minutes) pauses `heavy.sh`.
+- Today's release-size rows ran 1 to 4.5 times slower here than on a dedicated machine, by load, at 3 workers through
+  `heavy.sh` and `quiet.sh`.
+- Every quiet window (30-40 minutes) pauses `heavy.sh`.
 - **Expect 14-20 hours of wall time, up to 30 at today's peak loads.** The bench needs an idle night.
 
 **After the run.**
