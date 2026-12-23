@@ -3601,7 +3601,12 @@ other branches). The causes and the fixes:
   345-360 (445-461), round 3 to about 340-350 (446-452). Measured here in Chromium with Safari's user agent (the
   WebKit rules, Chromium drawing), G7's war: peak 330 MB against Chromium's 429-434 on CI; unit sheets 180 MB HD +
   27 MB 1x against 306 + 0 (10 HD and 5 1x at the peak); no unit or base drawn by a stand-in; 58 copy changes and
-  55 HD + 38 1x loads against Chromium's 11-16 and 59 HD + 6-7 1x, so about as many bytes uploaded in all.
+  55 HD + 38 1x loads against Chromium's 11-16 and 59 HD + 6-7 1x, so about as many bytes uploaded in all. Round 3's
+  war (every card owned, the biggest decks): peak 324 MB against 435-454; unit sheets 100 MB HD + 96 MB 1x (7 HD and 14
+  1x at the peak); 113 copy changes and 65 HD + 74 1x loads against 45-49 and 61 HD + 25-29 1x, 1.45 GB uploaded as
+  before. The price is more copy changes for the biggest collections (each a load and an upload, tens of ms on an
+  iPhone); the lane's units get HD first. Both runs here lost their opening art wait to a machine at load 35-45 (round 3
+  drew 3-6 units by their stand-ins at the opening under either budget), so these are peaks, not the opening check.
   This gives headroom but may not end the crashes: they came at totals from 299 MB, and W0's bisection saw the WebKit
   web process grow from 2.2 to 4.4 GB over a war whatever the game did. CI's retry still absorbs a single crash.
 - **CI must confirm** what WebKit runs only there: live.spec's eight cases in WebKit, memory.spec's three wars in
