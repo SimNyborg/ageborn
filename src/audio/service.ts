@@ -111,9 +111,10 @@ const SFX_IDLE_CHECK_MS = 5000;
 
 /**
  * Effect sheets never let go of: the UI and its Amber and Dust (queue item 48), the shared battle sounds, the match's,
- * and the signature cues (drop 1's mechanics play in every age, `recorded.gen.ts`).
+ * and the signature cues (drop 1's mechanics play in every age, `recorded.gen.ts`; drop 2's sheet loads on its first
+ * cue while drop 2 is not live, and stays).
  */
-const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures'];
+const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures', 'signatures2'];
 
 /** The battle ambience loop's sound id (a loop window in the battle sheet, `SfxFileEntry.loop`). */
 export const AMBIENCE_ID = 'ambience_battle';

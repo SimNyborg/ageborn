@@ -5,7 +5,7 @@ import { AGE_CUES, fileMusic, MUSIC_CUES, music as seqMusic, type MusicDef } fro
 import { FALLBACK_AFTER_S, HANDOFF_MAX_S, MusicEngine, type FilePlayer } from '../musicEngine';
 import { PREPARE_DUCK_MS, SFX_SHEET_IDLE_MS, WebAudioService, type WebAudioServiceOptions } from '../service';
 import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from '../recorded.gen';
-import { SIGNATURE_SOUND_IDS, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
+import { SIGNATURE2_SOUND_IDS, SIGNATURE_SOUND_IDS, SOUND_GROUPS, SOUND_IDS, sounds } from '../sounds';
 import { FakeBuffer, FakeBufferSource, FakeContext, FakeOscillator } from './fakeContext';
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -84,8 +84,10 @@ describe('generated audio assets', () => {
     ]);
     // the shipped manifest: the rendered sheets (`assets.gen.ts`) and the recorded ones (`recorded.gen.ts`, drop 1's cues)
     const { sheets, entries } = sfxFiles;
-    expect(Object.keys(entries).sort()).toEqual([...SOUND_IDS].filter((id) => !zzfxOnly.has(id) || entries[id]).sort());
-    expect(Object.keys(sheets).sort()).toEqual([...SOUND_GROUPS].sort());
+    // AUDIO-2: drop 2's cues play their ZzFX fallbacks until their recorded sheet lands (d2-audio, before its merge)
+    const pending = new Set<string>(RECORDED_SFX_SHEETS['signatures2'] ? [] : SIGNATURE2_SOUND_IDS);
+    expect(Object.keys(entries).sort()).toEqual([...SOUND_IDS].filter((id) => (!zzfxOnly.has(id) || entries[id]) && !pending.has(id)).sort());
+    expect(Object.keys(sheets).sort()).toEqual([...SOUND_GROUPS].filter((g) => g !== 'signatures2' || pending.size === 0).sort());
     // a group comes from one source: no id is both rendered and recorded
     for (const id of Object.keys(RECORDED_SFX_FILES)) expect(Object.hasOwn(SFX_FILES, id), id).toBe(false);
     for (const g of Object.keys(RECORDED_SFX_SHEETS)) expect(Object.hasOwn(SFX_SHEETS, g), g).toBe(false);
@@ -105,7 +107,7 @@ describe('generated audio assets', () => {
 
   it('records every signatures drop 1 cue, three variants each, in its own sheet (F1-AUDIO)', () => {
     expect(SIGNATURE_SOUND_IDS).toHaveLength(20);
-    expect(Object.keys(RECORDED_SFX_FILES).sort()).toEqual([...SIGNATURE_SOUND_IDS].sort());
+    expect(Object.keys(RECORDED_SFX_FILES).filter((id) => RECORDED_SFX_FILES[id]!.sheet === 'signatures').sort()).toEqual([...SIGNATURE_SOUND_IDS].sort());
     for (const id of SIGNATURE_SOUND_IDS) {
       const e = RECORDED_SFX_FILES[id]!;
       expect(e.sheet, id).toBe('signatures');
