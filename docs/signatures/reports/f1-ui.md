@@ -10,7 +10,7 @@ job 9b items 6 and 7. Branch `f1-ui` from 2d0da75 in `S/wt-sig-ui`; scratch and 
 |---|---|---|
 | 1. The Info preview on phones, and nothing drawn over the card | done | f403241, ae480ae, bf374ca |
 | 2. The captions: one template, Momentum without "Charge", Hardened and the Stagger, the raider on Plunder | done | a029402 |
-| 3. Match 1 is not crowded; never two teaching texts at once | done | a029402, 6787fb1 |
+| 3. Match 1 is not crowded; never two teaching texts at once | done | a029402, 6787fb1, ac30505 |
 | 4. The class rows never contradict the named Strong and Weak lines | done | 0d363e9 |
 | 5. Nits: the flag hint leaves after 10 s; the Album's keyword chips by name, one "Siege" | done | f403241 |
 | The coordinator's notes from F1-CONTENT: "stagger or stun"; the preview staggers instead of pushing | done | a029402, e934e05, 4baa8b3 |
@@ -41,10 +41,11 @@ The live game does not change, except the flag hint (a nit the brief names; it w
 
 ## Item 3: a quiet match 1, one teaching text at a time
 
-- **The scripted training match shows no drop-1 caption** (`quiet` for `setup.mode === 'tutorial'`). What it meets
-  there waits and carries to the next match (`controller.ts` keeps `battle.captions.waiting()` at the match's end and
-  hands it to the next battle). A carried caption shows at the first calm moment once a troop of its family is on the
-  field.
+- **The scripted training match shows no drop-1 caption** (`captionsQuiet` in `battle.ts`: the training format vs Old
+  Grogg; ac30505). The onboarding's match 2 is tutorial mode too (a scripted Short War vs Pip), and it does show
+  captions, on a calm screen. What the training match meets waits and carries to the next match (`controller.ts`
+  keeps `battle.captions.waiting()` at the match's end and hands it to the next battle). A carried caption shows at
+  the first calm moment once a troop of its family is on the field.
 - **A caption counts the screen busy** while a tutorial prompt (or an adaptive hint) is on screen, was shown in the
   last 10 s, or is due within 10 s (`TutorialDirector.dueWithin`: a timed beat for the player's current age within 10
   s, or a beat whose trigger already holds and waits for its turn), and for 10 s after the last caption left. Beats for
@@ -56,7 +57,23 @@ The live game does not change, except the flag hint (a nit the brief names; it w
 - Files: `src/tutorial/hints.ts`, `src/tutorial/director.ts`, `src/app/battle.ts`, `src/app/controller.ts`,
   `src/app/ui/BattleScreen.tsx`, `src/ui/hud/PowerButton.tsx`.
 - Tests: the calm gate, the 15 s wait, the requeue, the 10 s rest between captions, the training match's quiet and the
-  carry (twice), `dueWithin` on match 1's script, a triggered beat and a beat for another age.
+  carry (twice), `dueWithin` on match 1's script, a triggered beat and a beat for another age, and `captionsQuiet`
+  on the two onboarding setups.
+- **In play** (`S/sig-ui/probe-onb.mjs`, after REVIEW 9b's probe): a fresh `?dev=1&sig=1` profile plays onboarding
+  matches 1-3 at 844 x 390 with the dev autopilot. The probe wraps the battle's `captions.update` and the director's
+  prompt stream, so every tick below is exact (polling the bubble adds the probe's own screenshot pauses). Log:
+  `S/sig-ui/shots10/onb-log.txt`. No page errors.
+
+  | Match | Tutorial prompts (on to off, s) | Drop-1 captions (on to off, s) |
+  |---|---|---|
+  | 1, training vs Old Grogg | 17.1-22.1, 24.0-30.1, 38.0-51.0, 52.4-53.0, 64.0-64.5, 87.5-93.5, 138.1-141.1 | none |
+  | 2, Short War vs Pip | 20.0-25.0, 46.3-47.0, 61.8-65.8, 98.6-99.5 | Stagger 4.5-9.5 (carried from match 1), Momentum 82.0-87.0, Cover 231.0-236.0 |
+  | 3, the first Home "Play" | 48.8-52.8 (power ready), 96.5-100.5 (Hold) | Raider 192.4-197.4 |
+
+  Every caption shows for exactly 5 s, alone. The closest calls are both in match 2: the next prompt came 10.5 s
+  after the Stagger caption, and the Momentum caption started 16.2 s after a prompt. The HUD's power hint never
+  showed beside a caption. Before F1 (REVIEW 9b), match 1 showed Cover between two prompts, and match 2's Momentum
+  came up while a power tooltip was open.
 
 ## Item 4: the class rows against the named lines
 
@@ -130,10 +147,12 @@ their notes. The class table in `src/core/cardClass.ts`, the tray's tip and the 
 
 - `npx tsc -p tsconfig.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit`: clean.
 - `npx eslint` on every changed file: clean.
-- vitest on what changed, plus `src/sim/test/golden.test.ts` and `src/content/test/signatures.test.ts`: green (the
-  machine's load average was 28-50; goldens 12, 13 and 15 and `uxFlow` timed out at the 5 s default and pass at
-  `--testTimeout 90000`).
-- e2e (Chromium, the build served from `S/sig-ui/dist` on 8202): see Evidence.
+- vitest on everything F1-UI touched, plus `src/sim/test/golden.test.ts`, `src/content/test/signatures.test.ts` and
+  `tests/integrity`: 89 files, 1,250 passed, 1 skipped (at 4baa8b3; `S/sig-ui/vitest-final.log`). The machine's load
+  average was 28-50 all afternoon: `hard-rules` hit its own 30 s limit there and passes alone (4/4); goldens 12, 13
+  and 15 and `uxFlow` timed out at the 5 s default and pass at `--testTimeout 90000`. After ac30505: `matchSetup`,
+  `battleScreen`, `onboarding` and `src/tutorial` green (79).
+- e2e: see below.
 
 ## Evidence
 
