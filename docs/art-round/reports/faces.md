@@ -1103,15 +1103,22 @@ the machine); a head-kit head is drawn at 9 px/lu with its skull's top 12% under
 45% from the left (room on the side the card faces); headwear may rise to 3% under the top edge and never past it, so
 no hat is cut, the frame widening (a smaller head) only as far as that needs; helmets, beasts and machines are framed
 the same way on their head's joint, the whole head inside the frame (a wolf's snout, a dragon's jaw), or on the head's
-own parts when a long appendage (a trunk) would make that half again taller or wider. Three exceptions, each in the
-renderer's own table with its reason:
-- *a beast that carries riders* (the Mammoth Matriarch and her cave kids, the War Elephant and its crew; `BUST`): the
-  beast's own head and every rider's head share one frame, centred with 5% margins. The beast's head alone, framed head
-  and shoulders, came out at about 3 px/lu as a heap of trunk, tusk and knees with the dome cut
-  (`S/faces/q5/_mammoth.png`); a rider's head alone dropped the card's subject;
-- *a machine whose crew is only a face at a window* (the Armoured Train, the Mothership; `OWN` "whole"): the whole
-  machine, centred, 5% margins (the driver's window alone read as a porthole, the pilot's dome as a glass blob);
-- *no visible head in the idle pose* (the Attack Drone): the whole unit.
+own parts when a long appendage (a trunk) would make that half again taller or wider. The exceptions, each in the
+renderer's own tables with its reason, came from reading every card's still at full size next to its old one
+(`S/faces/q5/_z_*.png`); 25 of the 203 stills use them:
+- *a mount and its rider as one subject* (`BUST`, 7 with skins): the mount's own head and every rider's head
+  share one frame, centred with 5% margins. The Mammoth Matriarch and the War Elephant: the beast's head alone came out
+  at about 3 px/lu as a heap of trunk, tusk and knees with the dome cut (`S/faces/q5/_mammoth.png`), and a rider's head
+  alone drops the card's subject. The Hussar, Grand Marshal and Cuirassier hold the sabre upright before the face in
+  the idle pose: framed on the rider's head the blade cut the face in two (`S/faces/q5/_z_gp_old.png`); with the
+  horse's head in the frame the salute reads, as it did on the old whole-unit stills;
+- *the whole unit, centred, 5% margins* (18 with skins), where no face carries the card: a machine whose only
+  face is a pair of sensor eyes (the Crab Mech, Drone Carrier, Particle Cannon, Repair Drone, Walker Mech, Star
+  Fighter: two lights on a white blob, `S/faces/q5/_z_fut.png`); a crew that is a face at a window (the Armoured
+  Train's driver read as a porthole, the Mothership's pilot dome as a glass blob); a crew whose face is hidden in the
+  idle pose (the Scorpion's loader behind the bolt, the Rocket Cart's gunner behind his linstock, the Dive Bomber's and
+  Sky Fortress's pilots down in the cockpit) or seen from behind inside a hull many times his size (the Land
+  Dreadnought, `S/faces/q5/_z_mod.png`); and a card with no head showing in its idle pose (the Attack Drone).
 
 **The pilot (Medieval, 26 cards with skins).** `S/faces/boards/q5_pilot_medieval.png` (before and after at lg 160 and
 xs 64 CSS px, DPR 2). WebP quality 80 for the base and 70 for the team layer: at twice the card size q80 cannot be told

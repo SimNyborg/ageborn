@@ -815,11 +815,12 @@ framed head and shoulders on the card's own head, at 320 x 320 px (twice the lar
 px), as `public/art/portraits/<slug>.webp` and the grey team layer `<slug>_team.webp` (RGBA WebP, q80 and q70; the
 game tints the team layer in the side's colour, `src/visuals/adapters/atlasPortrait.ts`). The rule, the same on every
 card:
-- the head is the card's person: a rider over its mount, a crew member over the machine, a beast's own head; a beast
-  that carries riders is one subject with them (`BUST` in the script: the Mammoth Matriarch, the War Elephant), its
-  own head and every rider's head in one frame, centred, 5% margins; a machine whose crew is only a face at a window
-  (`OWN` "whole": the Armoured Train, the Mothership), and a card with no head showing in its idle pose (the Attack
-  Drone), frames the whole unit the same way;
+- the head is the card's person: a rider over its mount, a crew member over the machine, a beast's own head; where
+  the rider's face alone does not carry the card, mount and rider are one subject (`BUST` in the script: a beast that
+  carries riders, a horseman whose sabre stands before his face in the idle pose), the mount's own head and every
+  rider's head in one frame, centred, 5% margins; where no face carries the card, the whole unit is framed the same
+  way: a machine whose only face is its sensor eyes (the `eyes` joint), a crew that is a face at a window or hidden in
+  the idle pose (`OWN` "whole"), and a card with no head showing in its idle pose;
 - a head-kit head is drawn at 9 px/lu, its skull's top 12% under the frame's top edge and its centre 45% from the left
   (room on the side the card faces); headwear rises to 3% under the top edge and no higher, a brim stops 2% inside the
   sides, and the chin stays above 80% (the shoulders show), the frame widening only as far as that needs;
