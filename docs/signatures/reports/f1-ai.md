@@ -6,7 +6,7 @@ in 3a79f31). Brief: `docs/signatures/PLAN.md` 10.3 "F1-AI", with the lead's deci
 
 ## Status
 
-- 2026-12-23 STATUS_TIME UTC: **done** (head HEAD_HASH). Items 1-2 are live fixes (the live regression re-recorded on
+- 2026-12-23 ~18:55 UTC: **done** (code a7d5a0a, report 509bdf3). Items 1-2 are live fixes (the live regression re-recorded on
   purpose, `docs/decisions.md`); items 3-7 act on drop-1 facts only; item 8's batch before and after is below.
 
 ## Commits
@@ -18,6 +18,7 @@ in 3a79f31). Brief: `docs/signatures/PLAN.md` 10.3 "F1-AI", with the lead's deci
 | cca6058 | items 3-7 (drop facts only): raids, Cover first in any burst, Cover's answers, chargers together, the testudo read |
 | a7c74c1 | no over-commit into a read held ball (item 1's cost, below); Cover's answers only while Cover stands, halved per answer out; the live regression re-recorded again |
 | a7d5a0a | Cover's answers also halve per answer among the bot's last four trains |
+| 509bdf3 | this report and the decisions entry |
 
 ## Item 1: the over-commit flicker (live fix, `brain.ts`)
 
