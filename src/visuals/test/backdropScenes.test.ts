@@ -685,6 +685,19 @@ describe('scenes in the lane: seam, wipe, arrival fade, lights, release', () => 
     night.destroy();
   });
 
+  it('hides the seam haze when both halves show one look and draws it between two ages (job 5)', () => {
+    const { t } = fakeTextures();
+    const haze = (v: ProceduralBackdropView) => (v as unknown as { haze: { container: { visible: boolean } } }).haze.container.visible;
+    const same = new ProceduralBackdropView({ left: 'bronze', right: 'bronze', arena: 'tar_pits', textures: t, baker: new PartBaker({ pxPerLu: 1, canvasFactory: () => null }), quality: 'high', seed: 7 });
+    same.update(16);
+    expect(haze(same)).toBe(false);
+    same.destroy();
+    const two = view(null, t);
+    two.update(16);
+    expect(haze(two)).toBe(true);
+    two.destroy();
+  });
+
   it('Lite keeps the back strip (one sprite), never its props or lights (review 1)', () => {
     const { t } = fakeTextures();
     const v = new ProceduralBackdropView({ left: 'bronze', right: 'industrial', arena: 'tar_pits', textures: t, baker: new PartBaker({ pxPerLu: 1, canvasFactory: () => null }), quality: 'lite', seed: 7 });

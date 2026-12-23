@@ -101,8 +101,10 @@ def cs_far(st, P):
     lights = []
     rows = (
         # (y, haze, [(x, w, d, h, tiers, crown, wall), ...]): wide blocks and towers of different heights and crowns
-        (840, 0.52, [(-210, 46, 26, 56, 2, "flat", "grey"), (-110, 30, 22, 88, 3, "mast", "stone"), (60, 54, 26, 50, 1, "flat", "tan"), (250, 34, 24, 96, 3, "flat", "stone"),
-                     (560, 30, 22, 100, 3, "mast", "tan"), (700, 50, 26, 60, 2, "flat", "grey"), (1060, 44, 24, 46, 1, "flat", "stone"), (1180, 30, 22, 66, 2, "flat", "tan")]),
+        # (job 5: the back row's towers beside the landmark come down, 250 from 96 and 560 from 100, so the Art Deco tower
+        # stands alone over the centre-left; the tall group stays on the left)
+        (840, 0.52, [(-210, 46, 26, 56, 2, "flat", "grey"), (-110, 30, 22, 88, 3, "mast", "stone"), (60, 54, 26, 50, 1, "flat", "tan"), (250, 34, 24, 62, 2, "flat", "stone"),
+                     (560, 30, 22, 58, 2, "mast", "tan"), (700, 50, 26, 60, 2, "flat", "grey"), (1060, 44, 24, 46, 1, "flat", "stone"), (1180, 30, 22, 66, 2, "flat", "tan")]),
         (720, 0.26, [(-170, 36, 26, 66, 2, "flat", "tan"), (-40, 56, 30, 44, 1, "flat", "stone"), (120, 34, 24, 74, 3, "flat", "grey"), (300, 64, 34, 40, 2, "dome", "cream"),
                     (650, 40, 28, 86, 3, "mast", "stone"), (780, 52, 30, 40, 1, "flat", "tan")]),
         (630, 0.0, [(-230, 52, 28, 30, 1, "flat", "brick"), (-120, 40, 26, 40, 2, "flat", "slate"), (10, 46, 26, 34, 1, "flat", "brick"), (200, 50, 28, 30, 1, "flat", "slate"),
@@ -131,14 +133,23 @@ def cs_far(st, P):
         while x < 830:
             w = rnd.uniform(26, 44)
             wl, wd = walls[kinds[k % len(kinds)]]
+            if y < 700 and 70 < x + w / 2 < 190:     # job 5: a park in the city's front blocks (a green notch in the wall)
+                x += w + rnd.uniform(-4, 2)
+                k += 1
+                continue
             kit.setback_tower(pt, x + w / 2, y + rnd.uniform(-6, 6), CS_BANK_Z - 2, w, 20, rnd.uniform(hmin, hmax), wall=hz(wl, haze), wall_dk=hz(wd, haze),
                               win=hz(mixc(CS["glass"], wl, 0.3), haze * 0.8), trim=hz(CS["cream"], haze), yaw=rnd.choice((-8, 0, 8)), tiers=1, crown="flat",
                               roof=hz(CS["roof"], haze), seed=900 + k + y, outline=0.3, rows=4.0)
             x += w + rnd.uniform(-4, 2)
             k += 1
+    gpk, gpk2, gpkt = pt.g(CS["tree"], outline=0.3), pt.g(CS["tree_dk"], outline=0.3), pt.g(CS["wood"], outline=0.0)
+    for k, (x, y, h, r) in enumerate(((78, 620, 26, 12), (104, 640, 32, 14), (132, 616, 24, 11), (160, 650, 30, 13), (186, 626, 22, 10), (118, 672, 28, 12),
+                                      (150, 690, 26, 11))):
+        kit.broadleaf(gpk if k % 2 else gpk2, gpkt, x, y, h, r, seed=640 + k, z=CS_BANK_Z - 1)
     # the landmark: an Art Deco tower with a stepped crown and a needle spire
-    top, ls = kit.setback_tower(pt, 430, 660, CS_BANK_Z, 40, 30, 92, wall=0x5E5C60, wall_dk=0x4A484C, win=0x8E98A0, trim=CS["cream"], yaw=-10,
-                                tiers=3, crown="spire", roof=CS["dark"], seed=7, outline=0.4, rows=4.2)   # (world wave C: the dark landmark)
+    top, ls = kit.setback_tower(pt, 430, 660, CS_BANK_Z, 44, 32, 128, wall=0x5E5C60, wall_dk=0x4A484C, win=0x8E98A0, trim=CS["cream"], yaw=-10,
+                                tiers=3, crown="spire", roof=CS["dark"], seed=7, outline=0.4, rows=4.2)   # (world wave C: the dark landmark;
+    # job 5: taller, 128 from 92, alone over the centre-left)
     lights += ls
     # 4. the radio mast on its block, its warning light blinking (a scene light at night too)
     mx, my = CS_MAST
@@ -183,12 +194,14 @@ def cs_mid(st, P):
     box(pt.g(CS["quay_dk"], outline=0.4), (600, 104, 41), (900, 2.4, 6), p=5, cuts=1)
     # a railing with lamp posts along the river (the lamps glow at night)
     gst = pt.g(CS["gunmetal"], outline=0.3)
-    for k, x in enumerate((-180, 60, 520, 760, 1000, 1240)):
+    # (job 5: four, the one by the landing stage double-headed, in place of six of one)
+    for k, x in enumerate((-180, 60, 520, 1240)):
         gst.capsule((x, 112, 48), (x, 112, 92), 0.9, 0.7)
-        gst.capsule((x, 112, 92), (x + 6, 112, 94), 0.6)
-        pt.g(CS["cream"], outline=0.3).sphere((x + 6.6, 111, 92.6), 1.8)
-        if k in (1, 2, 4):
-            st.light((x + 6.6, 109, 92), 4)
+        for sx in ((-1, 1) if x == 520 else (1,)):
+            gst.capsule((x, 112, 92), (x + sx * 6, 112, 94), 0.6)
+            pt.g(CS["cream"], outline=0.3).sphere((x + sx * 6.6, 111, 92.6), 1.8)
+            if k in (1, 2):
+                st.light((x + sx * 6.6, 109, 92), 4)
     # 1. warehouses with water towers on their roofs (x -260..170, 590-930)
     for k, (x, y, w, h, saw, yaw) in enumerate(((-190, 90, 120, 50, 3, -8), (80, 96, 110, 44, 0, 10), (680, 92, 140, 54, 4, -10), (880, 100, 100, 40, 0, 8))):
         win = kit.warehouse(pt, x, y, 40, w, 34, h, brick=CS["brick"] if k % 2 == 0 else CS["tan_dk"], brick_dk=CS["brick_dk"] if k % 2 == 0 else CS["olive_dk"],
@@ -196,8 +209,9 @@ def cs_mid(st, P):
         if k in (0, 2):
             st.light(win, 4)
     kit.water_tower(pt, -160, 96, 90 + 8, 46, 9, wood=CS["wood"], roof=CS["roof"], steel=CS["gunmetal"])
-    kit.water_tower(pt, 110, 102, 84 + 2, 40, 8, wood=CS["wood"], roof=CS["roof"], steel=CS["gunmetal"])
-    kit.water_tower(pt, 720, 98, 94 + 8, 50, 10, wood=CS["wood"], roof=CS["roof"], steel=CS["gunmetal"])
+    # the near piece (job 5, in place of two more roof tanks): a great timber water tank on its own steel tower at the bank's
+    # front, braced in two stages, a ladder up to its catwalk
+    _tank_tower(pt, 930, 40, 34, 180, 30)
     st.amb("emit", "bd.puff", (650, 86, 104), rate=0.4, speed=9, scale=0.8, tint=0xE2E0DA, alpha=0.36, life=2600, drift=5)
     # 2. the freight siding (x 180-560: low; the landmark tower stands behind it at the game's camera):
     # rails, standing wagons, buffers
@@ -233,9 +247,48 @@ def cs_mid(st, P):
     fauna.truck(body="#7E8064", cab="#62664A", tank="#8A8C74", size=1.6)(kit.StaticRig(pt, (1260, 70, 40), flip=True))
     # trees and a few bushes
     gt, gt2, gtr = pt.g(CS["tree"], outline=0.5), pt.g(CS["tree_dk"], outline=0.5), pt.g(CS["wood"], outline=0.4)
-    for k, (x, y, h, r) in enumerate(((-250, 130, 110, 32), (580, 128, 100, 30), (1000, 132, 120, 34), (1380, 128, 116, 34))):
+    # (job 5: a plane tree with a wide, broken crown by the siding in place of a third round one; none by the tank)
+    for k, (x, y, h, r) in enumerate(((-250, 130, 110, 32), (1380, 128, 116, 34))):
         kit.broadleaf(gt if k % 2 else gt2, gtr, x, y, h, r, seed=900 + k, z=40)
+    gtr.capsule((584, 128, 40), (588, 128, 92), 4.4, 3.2)
+    gtr.capsule((588, 128, 84), (560, 128, 116), 2.6, 1.6)
+    gtr.capsule((588, 128, 88), (622, 128, 112), 2.4, 1.5)
+    for k, (cx_, cz_, rx_, rz_) in enumerate(((556, 122, 30, 20), (590, 134, 34, 24), (626, 118, 28, 18), (572, 146, 22, 14), (610, 144, 20, 13))):
+        (gt if k % 2 else gt2).blob((cx_, 128 - k % 2 * 4, cz_), (rx_, rx_ * 0.7, rz_), p=2.2, cuts=3)
     pt.flush(st)
+
+
+def _tank_tower(pt, x, y, z, h, r):
+    """A great timber water tank on its own steel tower (job 5; City Skyline's near piece): four splayed legs braced in two
+    stages, a catwalk round the tank's foot with a ladder up to it, the staved barrel with its hoops, a conical cap with a
+    finial."""
+    gs, gw, gk = pt.g(CS["gunmetal"], outline=0.5), pt.g(CS["wood"], outline=0.6), pt.g(0x5E4C3E, outline=0.0)
+    zt = z + h * 0.56
+    for a in (45, 135, 225, 315):
+        t = math.radians(a)
+        gs.capsule((x + math.cos(t) * r * 1.1, y + math.sin(t) * r * 0.7, z), (x + math.cos(t) * r * 0.7, y + math.sin(t) * r * 0.5, zt), 1.6, 1.2)
+    for f0, f1 in ((0.0, 0.5), (0.5, 1.0)):
+        za, zb = z + (zt - z) * f0, z + (zt - z) * f1
+        ra, rb = r * (1.1 - 0.4 * f0), r * (1.1 - 0.4 * f1)
+        gs.capsule((x - ra, y - r * 0.55, za + 2), (x + rb, y - r * 0.55, zb), 0.7)
+        gs.capsule((x + ra, y - r * 0.55, za + 2), (x - rb, y - r * 0.55, zb), 0.7)
+        gs.capsule((x - rb, y - r * 0.55, zb), (x + rb, y - r * 0.55, zb), 0.9)
+    box(gs, (x, y, zt + 0.8), (r * 1.08, r * 0.78, 0.8), p=5, cuts=1)
+    for k in range(9):
+        a = math.pi * (1.05 + 0.9 * k / 8)
+        gs.capsule((x + math.cos(a) * r * 1.06, y + math.sin(a) * r * 0.76, zt + 1.6), (x + math.cos(a) * r * 1.06, y + math.sin(a) * r * 0.76, zt + 7), 0.3)
+    for sx in (-2.4, 2.4):
+        gs.capsule((x + r * 0.84 + sx, y - r * 0.6, z), (x + r * 0.84 + sx, y - r * 0.6, zt), 0.45)
+    for k in range(12):
+        zz = z + 4 + k * (zt - z - 6) / 11
+        gs.capsule((x + r * 0.84 - 2.4, y - r * 0.6, zz), (x + r * 0.84 + 2.4, y - r * 0.6, zz), 0.3)
+    cyl(gw, (x, y, zt + 1.6), (x, y, zt + h * 0.32), r, r * 0.95, bevel=0.8, segs=18)
+    for f in (0.3, 0.55, 0.8):
+        zz = zt + 1.6 + (h * 0.32 - 1.6) * f
+        cyl(gk, (x, y, zz), (x, y, zz + 0.9), r * (1.015 - 0.05 * f), bevel=0.1, segs=18)
+    pt.g(CS["roof"], outline=0.5).lathe([(0.01, 0), (r * 1.08, 0), (0.6, h * 0.14), (0.01, h * 0.15)], (x, y, zt + h * 0.32), (x, y, zt + h * 0.47), segs=18)
+    gs.capsule((x, y, zt + h * 0.46), (x, y, zt + h * 0.5), 0.8)
+    gs.sphere((x, y, zt + h * 0.51), 1.4)
 
 
 def cs_props():
@@ -410,9 +463,10 @@ def da_far(st, P):
     gcap = pt.g(DA["strata_lt"], outline=0.3)
     ggul = pt.g(mixc(DA["gully"], DA["mesa"], 0.4), outline=0.0, highlight=False)          # (soft: a step, not a line)
     grib = pt.g(mixc(DA["strata_lt"], DA["mesa"], 0.5), outline=0.0, highlight=False)
-    for x, y, rx, ry, h, seed, tier in ((-170, 650, 84, 46, 160, 11, 0.22), (-30, 640, 30, 22, 170, 15, 0.0), (330, 640, 118, 58, 140, 12, 0.18),
-                                        (700, 650, 36, 24, 150, 16, 0.0), (1090, 650, 76, 42, 170, 13, 0.0), (1215, 640, 28, 20, 160, 17, 0.0),
-                                        (1390, 640, 116, 56, 150, 14, 0.2)):
+    # (job 5: one great mesa left of the tower is the landmark, a long low escarpment on the right, one spire on the left, in
+    # place of big and slender buttes taking turns along the horizon)
+    for x, y, rx, ry, h, seed, tier in ((-170, 650, 84, 46, 128, 11, 0.0), (-30, 640, 30, 22, 170, 15, 0.0), (330, 640, 150, 70, 188, 12, 0.24),
+                                        (1180, 660, 170, 46, 96, 13, 0.0), (1410, 640, 92, 50, 132, 14, 0.14)):
         _mesa(gm, gt, gcap, ggul, grib, gline, x, y, 0, rx, ry, h, seed=seed, tier=tier)          # (world wave C)
     # low dunes behind the buttes, up over the back strip's foot (review 2: the far mesas floated over a
     # band of sky where the back strip ends; round 3: behind the buttes, so their talus cones show)
@@ -470,7 +524,8 @@ def da_far(st, P):
         cyl(gt, (x, 380, fz), (x, 380, fz + r * 1.2), r, bevel=1.2, segs=24)
         gt.lathe([(0, 0), (r, 0), (0.4, r * 0.3), (0, r * 0.32)], (x, 380, fz + r * 1.2), (x, 380, fz + r * 1.5), segs=24)
     # parked planes on the apron (round 3: the transport model, small; two between the hangars and the tower)
-    for (x, y, s_, fl) in ((1120, 330, 0.62, False), (1250, 336, 0.56, True), (60, 330, 0.56, False), (530, 318, 0.5, True), (690, 322, 0.52, False)):
+    # (job 5: two, far apart, in place of five; the near half keeps its own)
+    for (x, y, s_, fl) in ((1120, 330, 0.62, False), (60, 330, 0.56, True)):
         fauna.prop_plane(body="#8A8C7A", wing="#7A7C6C", size=s_)(kit.StaticRig(pt, (x, y, fz + 1), flip=fl))
     kit.water_tower(pt, 1262, 452, fz, 64, 11, wood=DA["metal"], wood_dk=DA["metal_dk"], roof=DA["gun"], steel=DA["gun"])
     # scrub on the sand
@@ -506,9 +561,10 @@ def da_mid(st, P):
             if 216 < x < 262:
                 continue
             (gb if (k + row) % 2 else gb2).blob((x, 70, 45 + row * 10.4), (10.6, 8.0, 5.8), p=2.6)
-    # a transport parked on the sand (x 1180, round 3: moved right to make room for the big hangar)
+    # the near piece (job 5, in place of a second transport parked on the sand): the gate guardian, a retired jet fighter
+    # climbing on its concrete pylon at the bank's front
     gwh = pt.g(DA["gun"], outline=0.4)
-    fauna.prop_plane(body="#8A8C7A", wing="#7A7C6C", size=1.9)(kit.StaticRig(pt, (1180, 80, 37)))
+    _gate_guardian(pt, 128, 40, 36)
     # oil drums and crates
     gdr = pt.g(DA["drum"], finish="metal", outline=0.4)
     for (x, z) in ((330, 40), (343, 40), (336, 56)):
@@ -573,6 +629,31 @@ def da_mid(st, P):
     for i, (x, y, h, lean) in enumerate(((-60, 92, 104, 0.22), (-20, 100, 84, -0.18), (918, 96, 112, -0.2), (956, 104, 92, 0.24), (1260, 98, 100, 0.2))):
         kit.palm(gpf, gpf2, gpt, x, y, h, lean=lean, seed=60 + i, z=38, r=0.9)
     pt.flush(st)
+
+
+def _placed(pt, build, at, pitch=0.0, s=1.0):
+    """Draws a prop builder into a temporary Parts and adds it to `pt` turned `pitch` degrees nose-up (about y) and moved
+    to `at` (job 5: the gate guardian)."""
+    from mathutils import Matrix
+    tmp = Parts()
+    build(kit.StaticRig(tmp, (0.0, 0.0, 0.0), s=s))
+    m = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-pitch), 4, "Y")
+    for key in tmp.order:
+        geo = tmp.groups[key]
+        if geo.bm.verts:
+            color, finish, outline, glow, highlight = key
+            pt.g(color, finish, outline, glow, highlight)._add_bm(geo.bm, m)
+        geo.bm.free()
+
+
+def _gate_guardian(pt, x, y, z):
+    """A retired jet fighter on a pylon (job 5; Desert Airbase's near piece): a stepped concrete plinth, a tapering pylon,
+    the jet in grey climbing to the right at 26 degrees."""
+    gc, gc2 = pt.g(DA["concrete"], outline=0.5), pt.g(DA["concrete_dk"], outline=0.5)
+    box(gc2, (x, y, z + 3), (26, 16, 3), p=6, cuts=1)
+    box(gc, (x, y, z + 8), (19, 12, 2.4), p=6, cuts=1)
+    box(gc, (x, y, z + 50), (7, 6, 40), p=6, cuts=1, taper=(1.3, 0.8))
+    _placed(pt, fauna.jet(body="#8A8E8C", wing="#767A78", canopy="#3E4650", size=1.0), (x - 6, y, z + 72), pitch=26.0, s=2.3)
 
 
 def _dish(rig):
@@ -652,6 +733,20 @@ def mr_back(st, P):
     """Misty jungle ridges, layer behind layer (lowest under the moons' place)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     ridge(st, hz(MR["jungle_dk"], 0.6), -300, 1500, -40, 190, 1500, 23, lumps=10, jag=0.12, peaks=False)
+    # (job 5: limestone karst towers rise out of the misty ridges in two groups, sheer grey sides under green caps, a gap
+    # between them; the near ridge in front of their feet)
+    pt = Parts()
+    gk, gk2, gkc = pt.g(hz(MR["rock"], 0.46), outline=0.0), pt.g(hz(MR["rock_dk"], 0.46), outline=0.0), pt.g(hz(MR["jungle"], 0.5), outline=0.0)
+    rk = random.Random(19)
+    for k, (x, rx, h) in enumerate(((-150, 50, 250), (-86, 36, 196), (30, 58, 290), (100, 40, 214), (1080, 46, 236), (1150, 62, 300), (1240, 38, 200),
+                                    (1420, 52, 254))):
+        z0 = -40
+        (gk if k % 2 else gk2).blob((x, 1440, z0 + h / 2), (rx, rx * 0.7, h / 2), p=2.1, cuts=3, taper=(0.62, 1.0))
+        for j in range(4):           # the jungle clinging to its crown and ledges
+            t = 0.62 + j * 0.11
+            kit.round_bush(gkc, x + rk.uniform(-0.5, 0.5) * rx * (1.2 - t), 1428, rx * rk.uniform(0.26, 0.36), seed=1900 + k * 10 + j,
+                           z=z0 + h * t, flat=0.8)
+    pt.flush(st)
     ridge(st, hz(MR["jungle"], 0.5), -300, 1500, -40, 150, 1360, 29, lumps=13, jag=0.1, peaks=False)
 
 
@@ -763,9 +858,10 @@ def mr_far(st, P):
     pt.flush(st)
 
 
-def _stilt_hut(pt, st, x, y, z, w, h, seed=0):
+def _stilt_hut(pt, st, x, y, z, w, h, seed=0, kind="hut"):
     """A stilt house over the water's edge: bamboo walls on a platform raised on poles, a steep thatched
-    roof, a ladder down, a lantern by the door. Returns the lantern point."""
+    roof, a ladder down, a lantern by the door. Returns the lantern point. Job 5: `kind` "long" is the longhouse (its
+    roof's ridge along the bank, low eaves), "granary" a rice store on posts with rat guards under a steep cap."""
     rnd = random.Random(seed)
     gb, gt, gw, gd = pt.g(MR["bamboo"], outline=0.5), pt.g(MR["thatch"], outline=0.5), pt.g(MR["wood_dk"], outline=0.4), pt.g(MR["dark"], outline=0.0, highlight=False)
     for sx in (-w * 0.42, 0, w * 0.42):
@@ -773,6 +869,21 @@ def _stilt_hut(pt, st, x, y, z, w, h, seed=0):
             gw.capsule((x + sx, y + sy, z - 22), (x + sx, y + sy, z), 1.2)
     box(gw, (x, y, z + 1.2), (w / 2 + 3, 12, 1.2), p=6, cuts=1)
     box(gb, (x, y, z + 2.4 + h / 2), (w / 2, 10, h / 2), p=6, cuts=1)
+    if kind == "long":
+        kit.gable_roof(gt, x, y, z + 2.4 + h, w + 10, 26, h * 0.9, oh=6.0)
+        pt.g(MR["thatch_dk"], outline=0.3).capsule((x - w / 2 - 8, y, z + 2.4 + h * 1.9), (x + w / 2 + 8, y, z + 2.4 + h * 1.9), 1.4)
+        for k in range(3):
+            gd.slab([(x - w * 0.3 + k * w * 0.3 - 3, z + 2.4 + h * 0.3), (x - w * 0.3 + k * w * 0.3 + 3, z + 2.4 + h * 0.3),
+                     (x - w * 0.3 + k * w * 0.3 + 3, z + 2.4 + h * 0.75), (x - w * 0.3 + k * w * 0.3 - 3, z + 2.4 + h * 0.75)], y - 10.6, 0.6)
+        lamp = (x - w * 0.3 + 6, y - 13, z + 2.4 + h * 0.6)
+        pt.g(MR["lamp"], outline=0.2).blob(lamp, (1.6, 1.6, 2.2), p=3)
+        st.light(lamp, 5)
+        return lamp
+    if kind == "granary":
+        for sx in (-w * 0.42, 0, w * 0.42):
+            cyl(pt.g(MR["wood"], outline=0.3), (x + sx, y - 8, z - 8), (x + sx, y - 8, z - 6.6), 3.4, bevel=0.3, segs=12)
+        kit.gable_roof(gt, x, y, z + 2.4 + h, w + 8, 26, h * 2.1, oh=6.0, along_x=False)
+        return None
     kit.gable_roof(gt, x, y, z + 2.4 + h, w + 6, 28, h * 1.5, oh=5.0, along_x=False)
     gt2 = pt.g(MR["thatch_dk"], outline=0.3)
     gt2.capsule((x - w / 2 - 7, y - 15, z + 2.4 + 0.5), (x, y - 15, z + 2.4 + h * 1.5), 1.2)
@@ -804,9 +915,10 @@ def mr_mid(st, P):
     # 1. the stilt village on the river's edge (x 460-900): huts of different sizes and heights joined by a
     # plank walkway on stilts, a longhouse, a lookout tower with a lamp, a little dock and canoes
     gw = pt.g(MR["wood"], outline=0.4)
-    huts = ((470, 38, 20, 62, -4), (548, 30, 17, 58, 6), (646, 50, 24, 66, -8), (742, 34, 19, 60, 2), (812, 28, 16, 57, 8))
+    # (job 5: the longhouse in the middle, a rice store on the right, three huts of three sizes)
+    huts = ((470, 38, 20, 62, -4), (548, 30, 17, 58, 6), (660, 78, 16, 66, -8), (762, 34, 19, 60, 2), (822, 22, 13, 57, 8))
     for k, (x, w, h, z, dy) in enumerate(huts):
-        _stilt_hut(pt, st, x, ry - 6 + dy, z, w, h, seed=k)
+        _stilt_hut(pt, st, x, ry - 6 + dy, z, w, h, seed=k, kind=("long" if k == 2 else "granary" if k == 4 else "hut"))
     for (a, b) in zip(huts, huts[1:]):
         xa, xb = a[0] + a[1] / 2 + 2, b[0] - b[1] / 2 - 2
         za, zb = a[3] - 1.0, b[3] - 1.0
@@ -840,21 +952,49 @@ def mr_mid(st, P):
         gcn.blob((x, ry - 26, 39.5), (16 * s_, 3 * s_, 1.6 * s_), p=2.4, taper=(0.7, 1.0))
     # 2. the jungle edge: palms, banana plants with big leaves, ferns, a few big trees framing the lane
     gp, gp2, gtr = pt.g(MR["palm"], outline=0.5), pt.g(MR["palm_dk"], outline=0.5), pt.g(MR["trunk"], outline=0.4)
-    for k, (x, h, lean) in enumerate(((-200, 150, 0.2), (-120, 120, -0.22), (60, 160, 0.18), (300, 130, -0.2), (980, 150, 0.24), (1080, 120, -0.2),
-                                      (1250, 156, 0.2), (1380, 128, -0.22))):
+    # (job 5: six in a pair, two lone ones and a pair, in place of eight in even pairs; the near bamboo takes the left)
+    for k, (x, h, lean) in enumerate(((-200, 150, 0.2), (-120, 120, -0.22), (330, 130, -0.2), (1010, 150, 0.24), (1250, 156, 0.2), (1380, 128, -0.22))):
         kit.palm(gp, gp2, gtr, x, 96, h, lean=lean, seed=60 + k, z=40, r=1.0)
+    # the near piece (job 5): a great clump of bamboo at the bank's front on the left, its culms fanning out and arching over,
+    # sprays of narrow leaves along their tops
+    gcu, gcu2 = pt.g(mixc(MR["jungle_lt"], MR["bamboo"], 0.45), outline=0.5), pt.g(mixc(MR["moss"], MR["bamboo"], 0.3), outline=0.5)
+    gbl, gbl2 = pt.g(MR["jungle_lt"], outline=0.4), pt.g(MR["jungle"], outline=0.4)
+    rb = random.Random(171)
+    for k in range(10):
+        a = math.radians(-34 + 68 * k / 9 + rb.uniform(-5, 5))
+        L = rb.uniform(184, 236)
+        bx_ = 112 + (k - 4.5) * 3.2
+        pts = []
+        for j in range(7):
+            t = j / 6
+            bend = a + math.copysign(1, a if abs(a) > 0.05 else 1) * 0.5 * t * t
+            pts.append((bx_ + math.sin(bend) * L * t * 0.92, 40 + (k % 3) * 2.0, 34 + math.cos(bend) * L * t))
+        for j, (p_, q_) in enumerate(zip(pts, pts[1:])):
+            (gcu if k % 2 else gcu2).capsule(p_, q_, 2.0 - j * 0.24, 2.0 - (j + 1) * 0.24)
+        for j in (4, 6):
+            px, py, pz = pts[j]
+            for side in (-1, 1):
+                (gbl if (k + j + side) % 2 else gbl2).blob((px + side * 9, py - 1, pz - 4), (12.0, 3.0, 2.8), p=2.0, cuts=2,
+                                                          rot=(0, side * 22 - math.degrees(a) * 0.5, 0))
+    gdk = pt.g(MR["moss"], outline=0.4)
+    for k in range(5):
+        kit.round_bush(gdk, 92 + k * 10, 36 + (k % 2) * 4, 9 + (k % 3) * 2, seed=880 + k, z=38, flat=0.7)
     gl, gl2 = pt.g(MR["jungle_lt"], outline=0.5), pt.g(MR["jungle"], outline=0.5)
     for i in range(30):
         x = rnd.uniform(-250, 1450)
-        if 440 < x < 880:
+        if 440 < x < 880 or i % 3 == 2:     # (job 5: a third fewer: the strip's bytes went to the bamboo)
             continue
         for j in range(5):
             a = -1.0 + j * 0.5 + rnd.uniform(-0.1, 0.1)
             L = rnd.uniform(14, 24)
             (gl if (i + j) % 2 else gl2).blob((x + math.sin(a) * L * 0.6, rnd.uniform(46, 64), 40 + math.cos(a) * L * 0.5 + 6), (L * 0.5, 3, 3.2), p=2.2,
                                                rot=(0, -math.degrees(a) * 0.8, 0), cuts=2)
-    for k, (x, h) in enumerate(((180, 130), (1180, 140))):
-        kit.broadleaf(gl2 if k else gl, gtr, x, 100, h, h * 0.36, seed=90 + k, z=40)
+    # (job 5: one rain tree with a wide flat crown in place of two round ones)
+    gtr.capsule((1172, 100, 40), (1180, 100, 104), 4.6, 3.4)
+    gtr.capsule((1180, 100, 96), (1136, 100, 122), 2.6, 1.6)
+    gtr.capsule((1180, 100, 98), (1226, 100, 124), 2.6, 1.6)
+    for k, (cx_, cz_, rx_, rz_) in enumerate(((1124, 128, 40, 14), (1180, 138, 52, 16), (1236, 128, 40, 14), (1150, 148, 30, 11), (1210, 147, 28, 10))):
+        (gl2 if k % 2 else gl).blob((cx_, 100 - k % 2 * 3, cz_), (rx_, rx_ * 0.6, rz_), p=2.2, cuts=3)
     pt.flush(st)
 
 
@@ -908,10 +1048,14 @@ def _mr_shimmer(i):
 SCENES = {
     "classic": Scene("modern", "classic", CS_PAL, cs_far, cs_mid, back=cs_back, sky=CS_SKY, props=cs_props,
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                     look={"far": (0.2, 0.09, 0.2)}),
+                     # job 5: less haze (the rows keep their own steps of haze toward the sky)
+                     look={"far": (0.13, 0.05, 0.12)}),
     "desert_airbase": Scene("modern", "desert_airbase", DA_PAL, da_far, da_mid, back=da_back, sky=DA_SKY, props=da_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                            look={"far": (0.18, 0.08, 0.18)}),
+                            # job 5: less haze (the mesas' ochres keep their colour)
+                            look={"far": (0.13, 0.05, 0.12)}),
     "monsoon_river": Scene("modern", "monsoon_river", MR_PAL, mr_far, mr_mid, back=mr_back, sky=MR_SKY, props=mr_props,
-                           hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth"),
+                           hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
+                           # job 5: the global look's haze, a touch more on the far canopy's dense crowns (the monsoon's air)
+                           look={"far": (0.16, 0.08, 0.16)}),
 }

@@ -69,7 +69,9 @@ SM_SKY = {"top": "#8AB4D2", "bottom": "#EEE8D6", "horizon": "#F4EEDC", "cloudTin
           "sunAt": [150, -540, 44], "clouds": 0.9}
 SM_FAR_E = math.radians(8.0)
 SM_MID_E = math.radians(12.0)
-SM_VOLCANO = (470.0, 390.0, -20.0, 290.0, 194.0)   # x, depth, base z, base radius, height (far)
+# (job 5, T-R3: the volcano is the scene's one landmark, about 30% bigger than round 3's, which stood no taller than the
+# snow peaks beside it)
+SM_VOLCANO = (470.0, 390.0, -20.0, 340.0, 252.0)   # x, depth, base z, base radius, height (far)
 SM_FIRE = (318.0, 54.0, 40.0)                      # the camp fire (mid)
 SM_FALLS = (660.0, 70.0, 186.0, 44.0, 30.0)        # x, depth, top z, foot z, width (mid)
 SM_HERD_Y = -104.0                                 # the aurochs' shelf (far, screen lu)
@@ -147,7 +149,7 @@ def sm_far(st, P):
                       forest=(SM["forest"], SM["forest_dk"], SM["trunk"]), glow=SM["glow"], glow_hi=SM["glow_hi"], trees=120, streaks=0, ribs=0)
     # a parasitic cone on its right flank
     gc = pt.g(SM["rock_dk"], outline=0.0)
-    gc.lathe([(70, 0), (56, 20), (32, 52), (17, 70), (14, 72), (10, 68), (0.01, 66)], (vx + 240, vy - 60, -16), None, segs=24, squash=(1.0, 0.62))
+    gc.lathe([(70, 0), (56, 20), (32, 52), (17, 70), (14, 72), (10, 68), (0.01, 66)], (vx + 286, vy - 60, -16), None, segs=24, squash=(1.0, 0.62))
     st.light((top[0], top[1] - 20, top[2] - 4), 12)
     _plume(pt, top, random.Random(23))
     # the plume's motion: a slow heavy column leaning with the wind, and a quicker wisp
@@ -178,12 +180,12 @@ def sm_far(st, P):
     for k, (x, z, rx, rz) in enumerate(((-120, 60, 26, 30), (-80, 52, 16, 20), (40, 56, 22, 24), (860, 52, 20, 22), (1180, 70, 30, 34), (1230, 62, 18, 20))):
         rock(gcr if k % 2 else gcr2, (x, 318, z), (rx, 14, rz), seed=1500 + k, jag=0.18, p=2.6)
     gf, gf2, gt = pt.g(SM["forest"], outline=0.3), pt.g(SM["forest_dk"], outline=0.3), pt.g(SM["trunk"], outline=0.0)
-    # forest clusters on the foothills (clearings between them)
-    for c in range(16):
-        cx = -250 + c * 112 + rnd.uniform(-30, 30)
-        n = rnd.randint(6, 11)
+    # forest clusters on the foothills (job 5: clusters of uneven size with uneven clearings between them; sixteen
+    # clusters stood every 112 lu)
+    for c, (cx, n) in enumerate(((-232, 9), (-128, 5), (36, 12), (122, 4), (332, 7), (556, 3), (716, 11), (902, 3), (1012, 13), (1176, 7),
+                                 (1290, 4), (1404, 11))):
         for k in range(n):
-            x = cx + rnd.uniform(-34, 34)
+            x = cx + rnd.uniform(-1, 1) * (12 + 3.4 * n)
             z = rnd.uniform(30, 40) if 150 <= x <= 800 else rnd.uniform(44, 56) if x <= 1010 else rnd.uniform(52, 94)
             h = rnd.uniform(16, 28)
             kit.spruce(gf if k % 3 else gf2, None, gt, x, rnd.uniform(318, 346), h, h * 0.3, seed=300 + c * 20 + k, z=z, tiers=3, snow=False)
@@ -222,14 +224,36 @@ def sm_mid(st, P):
     gbl, gbl2, gbt, gbm = pt.g(SM["birch"], outline=0.5), pt.g(SM["birch_dk"], outline=0.5), pt.g(SM["bark"], outline=0.4), \
         pt.g(SM["bark_mark"], outline=0.0, highlight=False)
     # (nothing tall at x 220-480: the volcano stands behind the camp there, at the game's camera)
-    pines = ((-230, 62, 150), (-196, 74, 118), (-150, 66, 170), (60, 70, 140), (96, 82, 112), (140, 64, 128), (744, 96, 150), (792, 70, 160),
-             (832, 82, 128), (884, 70, 146), (1040, 64, 170), (1080, 78, 132), (1180, 70, 150), (1330, 64, 166), (1372, 80, 124), (1420, 70, 150))
+    # (job 5: two stands and the near stand with clearings between them, in place of pines spread along the whole bank)
+    pines = ((-230, 62, 150), (-196, 74, 118), (-150, 66, 170), (744, 96, 150), (792, 70, 160), (832, 82, 128), (1330, 64, 166), (1372, 80, 124),
+             (1420, 70, 150))
     for i, (x, y, h) in enumerate(pines):
         kit.spruce(gp if i % 2 else gp2, None, gt, x, y, h, h * 0.24, seed=700 + i, z=28, tiers=4, snow=False)
-    birches = ((-112, 70, 116, -0.04), (-80, 84, 96, 0.05), (18, 76, 108, 0.03), (172, 90, 92, -0.05), (552, 88, 98, -0.04), (590, 96, 88, 0.04),
-               (930, 80, 98, -0.03), (968, 92, 114, 0.05), (1130, 86, 100, -0.04), (1260, 76, 118, 0.03), (1300, 90, 94, -0.05))
+    birches = ((-112, 70, 116, -0.04), (-80, 84, 96, 0.05), (172, 90, 92, -0.05), (552, 88, 98, -0.04), (590, 96, 88, 0.04),
+               (930, 80, 98, -0.03), (968, 92, 114, 0.05), (1260, 76, 118, 0.03))
+    # the near stand on a rocky knoll (job 5: the left half's foreground piece): three big spruces of different heights,
+    # closer than the bank's trees, over the far peaks and foothills
+    gkn, gkn2 = pt.g(SM["cliff"], outline=0.5), pt.g(SM["cliff_dk"], outline=0.5)
+    rock(gkn2, (4, 50, 34), (66, 30, 34), seed=171, jag=0.2, p=2.4)
+    rock(gkn, (-40, 42, 40), (30, 22, 22), seed=172, jag=0.22, p=2.3)
+    rock(gkn2, (52, 38, 36), (24, 18, 18), seed=173, jag=0.24, p=2.3)
+    gmo = pt.g(SM["moss"], outline=0.4)
+    gmo.blob((-8, 26, 60), (30, 7, 5), p=2.2)
+    gmo.blob((46, 24, 50), (14, 6, 4), p=2.2)
+    # (a grassy lip in front of the knoll: the rocks rise out of the bank, not over it)
+    rock(pt.g(SM["bank"], outline=0.4), (6, 22, 34), (96, 12, 14), seed=174, jag=0.06, p=2.4)
+    for i in range(7):
+        kit.round_bush(gg if i % 2 else gg2, -70 + i * 24 + rnd.uniform(-4, 4), 16, rnd.uniform(4.5, 6.5), seed=1180 + i, z=44, flat=0.6)
+    for i, (x, y, h, z) in enumerate(((-34, 44, 210, 56), (20, 40, 230, 60), (72, 50, 166, 48))):
+        kit.spruce(gp2 if i % 2 else gp, None, gt, x, y, h, h * 0.25, seed=760 + i, z=z, tiers=5, snow=False)
+    # the right half's near piece: a big boulder and a birch beside the lean-to
+    # (an erratic: a tall split boulder, lichen on its face, a smaller stone leaning on it)
+    rock(pt.g(SM["stone_dk"], outline=0.5), (1150, 42, 52), (26, 20, 40), seed=181, jag=0.12, p=2.2)
+    rock(pt.g(SM["stone"], outline=0.5), (1122, 34, 42), (15, 12, 16), seed=182, jag=0.2, p=2.4)
+    pt.g(SM["lichen"], outline=0.0).blob((1144, 21.4, 70), (10, 0.8, 8), p=2.0)
     for i, (x, y, h, lean) in enumerate(birches):
         kit.birch(gbl, gbl2, gbt, gbm, x, y, h, h * 0.3, seed=800 + i, z=30, lean=lean)
+    kit.birch(gbl, gbl2, gbt, gbm, 1176, 46, 146, 44, seed=830, z=36, lean=-0.06)
     # the hide-tent camp (x 180-400)
     for (x, y, r, h, s, c) in ((210, 74, 30, 76, 1, SM["hide"]), (292, 88, 25, 62, 2, SM["hide_dk"]), (378, 70, 21, 54, 3, SM["hide_lt"])):
         door = kit.hide_tent(pt, x, y, 34, r, h, hide=c, seed=s, yaw=s * 17)
@@ -630,10 +654,22 @@ def gv_mid(st, P):
     # snow-laden spruces in clusters, a clearing for the camp
     gsp, gsp2, gsn, gtr = pt.g(GV["spruce"], outline=0.5), pt.g(GV["spruce_dk"], outline=0.5), pt.g(GV["snow"], outline=0.4), \
         pt.g(GV["trunk"], outline=0.4)
-    for i, (x, h) in enumerate(((-220, 150), (-180, 120), (-128, 168), (-84, 116), (50, 150), (92, 118), (640, 136), (678, 168),
-                                (720, 124), (930, 156), (970, 122), (1080, 142), (1122, 170), (1168, 118), (1340, 160), (1384, 126),
-                                (1430, 146))):
+    # (job 5: stands of uneven size with clear gaps by the crag and on the right, where the snowfield runs back to the
+    # peaks; the stands repeated at one height along the bank)
+    for i, (x, h) in enumerate(((-220, 150), (-180, 112), (92, 132), (640, 136), (678, 178), (720, 104), (1080, 142), (1122, 186),
+                                (1168, 110), (1384, 162), (1430, 118))):
         kit.spruce(gsp if i % 2 else gsp2, gsn, gtr, x, 62 + (i % 3) * 8, h, h * 0.22, seed=700 + i, z=26, tiers=4)
+    # the near piece (job 5): one big snow-laden spruce at the bank's front on the left and an ice boulder at its foot
+    kit.spruce(gsp2, gsn, gtr, -42, 40, 226, 54, seed=760, z=28, tiers=5)
+    rock(pt.g(GV["ice"], finish="gloss", outline=0.5), (16, 34, 40), (20, 14, 17), seed=961, jag=0.12, p=2.0)
+    rock(pt.g(GV["rock_dk"], outline=0.5), (-6, 30, 36), (14, 10, 8), seed=962, jag=0.2)
+    # the snow bank breaks (job 5): a dark rock ledge along its front under the camp, and a meltwater channel from the cave
+    grl = pt.g(GV["rock_dk"], outline=0.5)
+    for k, (x, rx, rz) in enumerate(((330, 40, 9), (392, 26, 7), (446, 34, 10), (520, 22, 6))):
+        rock(grl, (x, 28, 30), (rx, 10, rz), seed=970 + k, jag=0.16, p=2.4)
+    gch = pt.g(GV["ice_deep"], finish="gloss", outline=0.3)
+    for k, (x, y) in enumerate(((800, 44), (766, 38), (728, 34), (690, 32), (652, 33))):
+        gch.blob((x, y, 40.4), (24, 5, 1.2), p=2.2, cuts=2, rot=(0, 0, 6 - k * 3))
     # the hunters' camp (x 230-520): a mammoth-tusk arch, a drying rack, three hide tents, the fire
     for (x, y, r, h, s, c) in ((268, 70, 30, 74, 1, GV["hide"]), (470, 78, 26, 64, 2, GV["hide_dk"]), (520, 62, 20, 50, 3, GV["hide_lt"])):
         door = kit.hide_tent(pt, x, y, 34, r, h, hide=c, seed=s, yaw=s * 17)
@@ -663,17 +699,18 @@ def gv_mid(st, P):
     # jagged rock crag with snow on its ledges, a dark irregular cave mouth at its foot fringed with icicles,
     # and blue ice blocks fallen by it
     gcr, gcr2, gsc = pt.g(GV["rock"], outline=0.5), pt.g(GV["rock_dk"], outline=0.5), pt.g(GV["snow"], outline=0.4)
-    for c, r, sd, cut in (((826, 96, 44), (78, 44, 60), 61, 82), ((768, 88, 40), (36, 32, 40), 62, 62), ((884, 86, 38), (30, 28, 34), 63, 56)):
+    # (job 5: about a third bigger and closer, the right half's near piece under the frozen fall)
+    for c, r, sd, cut in (((826, 74, 52), (100, 54, 80), 61, 106), ((752, 70, 44), (46, 38, 52), 62, 80), ((902, 66, 42), (38, 32, 44), 63, 72)):
         rock(gcr2 if sd == 62 else gcr, c, r, seed=sd, jag=0.2, p=2.0)
         kit.snow_cap(gsc, c, r, seed=sd, jag=0.2, p=2.0, cut=cut)
     gcv = pt.g(GV["cave"], outline=0.0, highlight=False)
-    mouth = [(-32, 0), (30, 0), (28, 10), (22, 19), (13, 25), (2, 27), (-9, 25), (-19, 20), (-28, 11)]
-    gcv.slab([(826 + mx, 38 + mz) for mx, mz in mouth], 48, 1.2)
-    kit.icicles(pt.g(0xDCE8EE, finish="gloss", outline=0.3), 806, 848, 47, 64, 12, seed=5)
+    mouth = [(-40, 0), (38, 0), (35, 13), (28, 24), (16, 32), (2, 34), (-11, 32), (-24, 25), (-35, 14)]
+    gcv.slab([(826 + mx, 38 + mz) for mx, mz in mouth], 18, 1.2)
+    kit.icicles(pt.g(0xDCE8EE, finish="gloss", outline=0.3), 800, 852, 17, 72, 14, seed=5)
     gib = pt.g(GV["serac"], finish="gloss", outline=0.5)
-    for k, (x, sz) in enumerate(((774, 9), (790, 6), (872, 8))):
-        box(gib, (x, 40, 34 + sz * 0.8), (sz, sz * 0.8, sz), p=4.0, cuts=2, rot=(0, rnd.uniform(-16, 16), rnd.uniform(-30, 30)))
-    st.light((826, 46, 52), 7)
+    for k, (x, sz) in enumerate(((768, 10), (786, 6), (880, 9))):
+        box(gib, (x, 16, 34 + sz * 0.8), (sz, sz * 0.8, sz), p=4.0, cuts=2, rot=(0, rnd.uniform(-16, 16), rnd.uniform(-30, 30)))
+    st.light((826, 14, 54), 7)
     pt.flush(st)
 
 
@@ -734,7 +771,8 @@ def ss_back(st, P):
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
     g, g2, gt = pt.g(hz(SS["sandstone"], 0.42), outline=0.0), pt.g(hz(SS["sandstone_dk"], 0.4), outline=0.0), pt.g(hz(SS["grass_dk"], 0.4), outline=0.0)
-    for k, (x, rx, h) in enumerate(((-230, 230, 210), (120, 210, 196), (430, 170, 176), (650, 90, 150), (880, 110, 84), (1130, 240, 206), (1430, 190, 190))):
+    # (job 5: the plateau parts at x 700-1000, so the plain runs to the horizon there)
+    for k, (x, rx, h) in enumerate(((-230, 230, 210), (120, 210, 196), (430, 170, 176), (604, 80, 136), (1180, 210, 206), (1440, 180, 190))):
         kit.butte(g if k % 2 else g2, [g2 if k % 2 else g], gt, x, 1500, -40, rx, 70, h, seed=80 + k, bands=((0.42, 0.5), (0.7, 0.75)))
     pt.flush(st)
 
@@ -794,10 +832,10 @@ def ss_far(st, P):
         kit.termite_mound(gt if k % 2 else gt2, gt2, x, y, 34, h, seed=300 + k)
     # 4. flat-topped acacias across the plain, in twos and threes, and a far herd of grazers
     ga, ga2, gb = pt.g(SS["acacia"], outline=0.3), pt.g(SS["acacia_dk"], outline=0.3), pt.g(SS["bark"], outline=0.2)
-    for k, (x, y, h) in enumerate(((-230, 400, 40), (-190, 420, 30), (40, 410, 46), (80, 440, 32), (250, 470, 34), (660, 420, 44), (700, 446, 30),
-                                   (930, 400, 50), (980, 420, 34), (1360, 420, 42), (1420, 446, 30), (800, 520, 26), (1100, 540, 24), (120, 530, 22))):
+    for k, (x, y, h) in enumerate(((-230, 400, 40), (-190, 420, 30), (40, 410, 46), (250, 470, 34), (640, 420, 52), (700, 446, 26),
+                                   (930, 400, 44), (1360, 420, 42), (1420, 446, 30), (1100, 540, 24), (120, 530, 22))):
         z = 34 if y < 450 else 48
-        kit.acacia(gb, ga, ga2, x, y, z, h, seed=400 + k)
+        kit.acacia(gb, ga, ga2, x, y, z, h, seed=400 + k, spread=(1.0, 0.7, 1.35)[k % 3])
     for k in range(9):
         x = 800 + k * 26 + rnd.uniform(-8, 8)
         fauna.giant_deer(size=0.42)(kit.StaticRig(pt, (x, 440 + rnd.uniform(-10, 10), 44), flip=k % 3 == 0))
@@ -858,8 +896,11 @@ def ss_mid(st, P):
     gbo.sphere((px + prx * 0.7 + 14, py - pry * 0.9 - 2, pz + 3), 2.6)
     # 2. flat-topped acacias, big (the lane's frame), a fallen trunk, a termite mound
     ga, ga2, gb = pt.g(SS["acacia"], outline=0.5), pt.g(SS["acacia_dk"], outline=0.5), pt.g(SS["bark"], outline=0.4)
-    for k, (x, y, h) in enumerate(((-180, 110, 140), (90, 120, 120), (560, 124, 130), (980, 116, 150), (1300, 120, 126))):
-        kit.acacia(gb, ga, ga2, x, y, 34, h, seed=500 + k)
+    # (job 5: three builds at uneven spacing, in place of five of one build: a broad flat-topped thorn, a tall narrow
+    # umbrella and a low wide young tree; and one huge near acacia, the right half's foreground piece)
+    for k, (x, y, h, sp) in enumerate(((-196, 110, 140, 1.0), (60, 124, 168, 0.66), (556, 126, 92, 1.45), (1330, 118, 120, 1.0))):
+        kit.acacia(gb, ga, ga2, x, y, 34, h, seed=500 + k, spread=sp)
+    kit.acacia(gb, ga, ga2, 1058, 52, 36, 236, seed=511, spread=0.92)
     gb.capsule((1100, 60, 40), (1160, 66, 43), 4.0, 3.2)
     kit.termite_mound(pt.g(SS["termite"], outline=0.5), pt.g(SS["termite_dk"], outline=0.5), 1220, 96, 34, 70, seed=7)
     # 3. the sabre-tooth's kopje (x 700): stacked granite boulders (the cat on top is a prop: its tail flicks)
@@ -949,10 +990,10 @@ SCENES = {
     "classic": Scene("stone", "classic", SM_PAL, sm_far, sm_mid, back=sm_back, sky=SM_SKY, props=sm_props,
                      hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
                      # clear summer air: a little less haze on the far layer, so the volcano has presence
-                     look={"far": (0.2, 0.1, 0.22)}),
+                     look={"far": (0.13, 0.05, 0.12)}),
     "glacier_valley": Scene("stone", "glacier_valley", GV_PAL, gv_far, gv_mid, back=gv_back, sky=GV_SKY, props=gv_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth"),
     "sabre_savanna": Scene("stone", "sabre_savanna", SS_PAL, ss_far, ss_mid, back=ss_back, sky=SS_SKY, props=ss_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
-                           look={"far": (0.2, 0.1, 0.22)}),
+                           look={"far": (0.13, 0.05, 0.12)}),
 }

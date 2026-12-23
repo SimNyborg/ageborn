@@ -115,8 +115,10 @@ def habitat(P, st, x, y, z, length, r, windows=4, lights=True):
 # -- Basalt Moon (world wave D) ---------------------------------------------------------------------------
 # basalt in two body tones (organ pipes read as alternating columns), a lit cap tone, the dust, frost and the
 # vents' dark mouths; all desaturated violet-greys (hue 256-262) outside the team bands' saturation
-B = dict(basalt=0x4E465E, basalt_md=0x5A5270, basalt_lt=0x8E86A2, basalt_dk=0x3B3548, dust=0x67617C, dust_lt=0x7C7690,
-         dust_dk=0x55506A, frost=0xDCD8EA, frost_dk=0xB4AEC8, vent=0x2A2636, scree=0x5E5873)
+# (job 5, T-R3: near-neutral charcoal greys, a touch cool, in place of violet-greys: the age's purple troops read against
+# the moon by hue as well as value; the violet stays in the sky and the nebula)
+B = dict(basalt=0x4A4950, basalt_md=0x57565E, basalt_lt=0x8A8992, basalt_dk=0x38373E, dust=0x64636A, dust_lt=0x79787F,
+         dust_dk=0x535258, frost=0xDCDAE2, frost_dk=0xB2B0BA, vent=0x29282E, scree=0x5B5A62)
 
 
 def hexcol(g, gcap, x, y, z, h, r, seed=0, cap=1.6):
@@ -260,13 +262,15 @@ def back(st, P):
         gbnd.lathe([(rr - 0.3, -w / 2), (rr, -w / 2), (rr, w / 2), (rr - 0.3, w / 2)], (px, py, pz + dz), (px, py, pz + dz + 1), segs=40)
     pt.g(hz(K["ring"], 0.36), outline=0.0).lathe([(70, -0.4), (100, -0.4), (100, 0.4), (70, 0.4)], (px, py, pz), (px - 0.3, py - 1, pz + 0.16),
                                                  segs=64, squash=(1.0, 0.2))
-    ridge(st, hz(0x5E5676, 0.42), -300, 1500, -60, 120, 1440, 71, lumps=8, jag=0.08, peaks=False)
+    ridge(st, hz(0x5B5A64, 0.42), -300, 1500, -60, 120, 1440, 71, lumps=8, jag=0.08, peaks=False)
     body = [pt.g(hz(B["basalt_md"], 0.4), outline=0.0), pt.g(hz(B["basalt_md"], 0.4), outline=0.0)]
     cap = pt.g(hz(B["basalt_lt"], 0.4), outline=0.0)
     tal = pt.g(hz(B["scree"], 0.42), outline=0.0)
     # (the back strip's foot is cut and faded near z 60 at this depth: the tablelands rise well above it, or they float)
-    for (x, y, rx, ry, h, tier, seed) in ((410, 1360, 46, 30, 142, 0.0, 3), (-150, 1400, 130, 50, 112, 0.0, 5), (660, 1400, 150, 46, 98, 0.3, 7),
-                                          (1010, 1390, 110, 44, 132, 0.0, 9), (1340, 1410, 160, 50, 106, 0.2, 11)):
+    # (job 5: one tall thin butte, a low one, a tall one and a middling one, and the gap at x -20..394 where the planet
+    # hangs; five flat tops stood at one height)
+    for (x, y, rx, ry, h, tier, seed) in ((440, 1360, 46, 30, 178, 0.0, 3), (-150, 1400, 130, 50, 112, 0.0, 5), (700, 1400, 150, 46, 64, 0.3, 7),
+                                          (1040, 1390, 110, 44, 152, 0.0, 9), (1360, 1410, 160, 50, 92, 0.2, 11)):
         kit.butte(body[0], body, tal, x, y, 40, rx, ry, h, seed=seed, bands=((0.3, 0.38),), g_cap=cap, tier=tier)
     pt.flush(st)
 
@@ -277,7 +281,7 @@ def far(st, P):
     pt = Parts()
     rnd = random.Random(51)
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
-    ridge(st, hz(0x655D80, 0.3), -300, 1500, -20, 150, 560, 7, lumps=8, jag=0.1, peaks=False)
+    ridge(st, hz(0x62616A, 0.3), -300, 1500, -20, 150, 560, 7, lumps=8, jag=0.1, peaks=False)
     # the plain: broad low swells (no hill at the rift, x 860-1010, where the ridge shows through)
     g = pt.g(B["dust"], outline=0.0)
     for x, rx, h, seed in ((-170, 250, 92, 1), (250, 230, 78, 2), (620, 240, 84, 3), (1240, 290, 96, 4)):
@@ -286,11 +290,12 @@ def far(st, P):
     for i, (x, rx) in enumerate(((-60, 16), (300, 11), (560, 22), (1140, 14), (1390, 19))):
         crater(pt, x, rnd.uniform(246, 260), rnd.uniform(44, 70), rx, seed=i)
     # (the far mesas a step lighter than the near rock: depth by value, and they stand clear of the dark sky)
-    body = [pt.g(B["basalt_md"], outline=0.4), pt.g(0x665D7D, outline=0.4)]
+    body = [pt.g(B["basalt_md"], outline=0.4), pt.g(0x626169, outline=0.4)]
     cap = pt.g(B["basalt_lt"], outline=0.3)
     scree = pt.g(B["scree"], outline=0.3)
     # 1. the landmark: a great column tower (flat top, steep flanks) with a scree skirt and toppled columns
-    fluted_mesa(body[1], cap, scree, 688, 304, 50, 66, 38, 168, seed=41, tier=0.16, tier_dx=-0.18)
+    # (job 5: a third taller, the left half's landmark)
+    fluted_mesa(body[1], cap, scree, 688, 304, 50, 70, 40, 224, seed=41, tier=0.16, tier_dx=-0.18)
     fluted_mesa(body[0], cap, scree, 786, 292, 50, 40, 24, 74, seed=42)
     for k, (p0, p1, r) in enumerate((((604, 262, 60), (636, 258, 58), 5.6), ((758, 254, 58), (796, 262, 61), 6.0), ((646, 250, 57), (662, 246, 56), 5.0))):
         fallen(body[k % 2], cap, p0, p1, r, seed=k)
@@ -303,7 +308,8 @@ def far(st, P):
     gi.capsule((dx, dy, dz - 6), (dx, dy, dz + 20), 0.6)
     st.amb("blink", "bd.light", (dx, dy, dz + 22), period=1500, tint=0xF6C6E4)
     # 3. a low broken outcrop on the right, its own shape (a slanting stand)
-    fluted_mesa(body[1], cap, scree, 1330, 274, 60, 56, 28, 50, seed=61, tier=0.36, tier_dx=0.3)
+    # (job 5: grown into the right half's landmark)
+    fluted_mesa(body[1], cap, scree, 1320, 274, 60, 62, 30, 112, seed=61, tier=0.36, tier_dx=0.3)
     # 4. the geysers (vapour plumes) and one dome with its landing ring
     vent(pt, st, 452, 258, 60, 13, seed=71, rate=1.3, speed=32, scale=1.15)
     vent(pt, st, 1084, 262, 64, 10, seed=72, rate=0.9, speed=26, scale=0.95)
@@ -340,9 +346,10 @@ def mid(st, P):
     # 3. the foreground piece: a broken column stand (tall at the back, short and snapped at the front) with
     #    two columns toppled across the bank
     gsc = pt.g(B["scree"], outline=0.4)
-    fluted_mesa(body[1], cap, gsc, 352, 74, 34, 40, 22, 56, seed=83, tier=0.4, tier_dx=-0.25)
-    fallen(body[0], cap, (392, 46, 44), (436, 40, 41), 6.4, seed=3)
-    fallen(body[1], cap, (318, 44, 42), (296, 38, 40), 5.6, seed=8)
+    # (job 5: nearer and twice as tall, a near piece over the far plain)
+    fluted_mesa(body[1], cap, gsc, 352, 56, 34, 44, 24, 118, seed=83, tier=0.4, tier_dx=-0.25)
+    fallen(body[0], cap, (394, 36, 44), (440, 30, 41), 6.6, seed=3)
+    fallen(body[1], cap, (314, 34, 42), (290, 28, 40), 5.8, seed=8)
     # 4. the outpost (left, mostly behind the base): a long habitat, a two-level block and a link tube
     habitat(pt, st, -170, 72, 38, 132, 21)
     box(pt.g(K["hull"], outline=0.5), (-20, 84, 62), (34, 18, 22), p=6, cuts=2)
@@ -484,9 +491,9 @@ def props():
 RG_PAL = dict(skyTop=0x1C1830, skyBottom=0x403462, light=0xE8E4FF, far=0x4A3E6E, mid=0x36305A, near=0x262040)
 RG = dict(
     planet=0xA88A9A, band1=0x8E7088, band2=0xC0A8AC, band3=0x7A6078, band4=0xB49488, ring=0xD4C8DC, ring2=0xA898B4, ring3=0x8C7EA0,
-    regolith=0x5E5872, regolith_dk=0x4C4660, regolith_lt=0x726C86, crater=0x443F58, hull=0xE6E4F0, hull_dk=0xB8B4CC, band=0x7460B0,
+    regolith=0x5C5B63, regolith_dk=0x4A4951, regolith_lt=0x706F77, crater=0x42414A, hull=0xE6E4F0, hull_dk=0xB8B4CC, band=0x7460B0,
     metal=0x9A98AC, metal_dk=0x5E5C70, panel=0x4A4A7A, panel_lt=0x6A6AA0, glass=0xD6D0EE, mint=0x3FE0B0, window=0xBFF3E0, pod=0xC8B8A4,
-    rock=0x6A6274,
+    rock=0x67656D,
 )
 RG_SKY = {"top": "#1C1630", "bottom": "#3E3262", "horizon": "#4A3C70", "cloudTint": "#5A4C80", "celestial": "none",
           "stars": 220, "nebula": False, "clouds": 0}
@@ -518,12 +525,14 @@ def rg_back(st, P):
     # the asteroid belt: small rocks along a shallow arc across the sky
     rnd = random.Random(9)
     ga = pt.g(mixc(RG["rock"], P["skyBottom"], 0.2), outline=0.0)
-    for k in range(46):
-        x = -240 + k * 38 + rnd.uniform(-14, 14)
-        if 760 < x < 1000:
-            continue
-        z = 200 + 40 * math.sin((x + 200) / 600) + rnd.uniform(-14, 14)
-        rock(ga, (x, py + 300, z), (rnd.uniform(3, 7),) * 2 + (rnd.uniform(2.4, 5),), seed=200 + k, jag=0.3, p=2.0, cuts=2)
+    # (job 5, T-R3: clumps of mixed sizes along the rings' plane with gaps between them, where forty-six rocks of one size
+    # ran across the sky as a dotted line)
+    for c, (cx, n, spread) in enumerate(((-150, 9, 70), (130, 4, 40), (560, 7, 60), (1120, 10, 80), (1380, 5, 46))):
+        for k in range(n):
+            x = cx + rnd.gauss(0, spread * 0.5)
+            z = 196 + 0.05 * (x - 430) + rnd.uniform(-12, 12)
+            s = rnd.choice((2.6, 3.4, 4.4, 6.0, 8.4)) if k else 9.6
+            rock(ga, (x, py + 300, z), (s, s, s * rnd.uniform(0.6, 0.85)), seed=200 + c * 20 + k, jag=0.3, p=2.0, cuts=2)
     pt.flush(st)
 
 
@@ -624,7 +633,7 @@ def rg_mid(st, P):
     # truss struts along the deck (world wave D, T-R3: two runs of different lengths and heights, in place of two equal
     # 400 lu runs)
     gt = pt.g(RG["metal_dk"], outline=0.4)
-    for x0, n, top in ((-240, 8, 96), (880, 11, 84)):
+    for x0, n, top in ((-240, 8, 96),):
         for k in range(n):
             x = x0 + k * 40
             gt.capsule((x, 70, 40), (x, 70, top), 1.6)
@@ -633,8 +642,7 @@ def rg_mid(st, P):
         gt.capsule((x0, 70, 68), (x0 + n * 40, 70, 68), 1.2)
     # solar panel arrays on the trusses: five of different widths and tilts with a gap (six equal ones stood in a row)
     gp, gpl = pt.g(RG["panel"], finish="gloss", outline=0.5), pt.g(RG["panel_lt"], outline=0.0)
-    for x, w, z, tilt in ((-170, 30, 110, -24), (-20, 40, 112, -30), (960, 26, 98, -18), (1090, 36, 100, -26),
-                          (1250, 22, 97, -14)):
+    for x, w, z, tilt in ((-170, 30, 110, -24), (-20, 40, 112, -30)):
         box(gp, (x, 74, z), (w, 1.0, 15), p=10, cuts=1, rot=(tilt, 0, 0))
         for k in range(int(w // 10)):
             box(gpl, (x - w + 14 + k * 17, 72.2, z), (0.6, 1.0, 15), p=4, cuts=1, rot=(tilt, 0, 0))
@@ -656,7 +664,28 @@ def rg_mid(st, P):
     pt.g(RG["hull"], finish="gloss", outline=0.4).lathe([(0.01, 0), (9, 1.6), (10, 3.6), (0.01, 1.8)], (381, 65, 132), (387, 60, 137), segs=16)
     st.amb("blink", "bd.light", (380, 66, 154), period=1200, tint=0xD8FFF0)
     habitat(pt, st, 220, 84, 40, 90, 17, windows=3)
-    habitat(pt, st, 1380, 84, 40, 100, 18, windows=3)
+    dome(pt, 1380, 88, 40, 30)
+    st.light((1380, 58, 52), 4)
+    # (job 5) a stack of cargo pods in a rack, where a second truss of one build stood
+    grk = pt.g(RG["metal_dk"], outline=0.4)
+    for x in (1060, 1164):
+        grk.capsule((x, 74, 40), (x, 74, 104), 1.4)
+    grk.capsule((1060, 74, 72), (1164, 74, 72), 1.2)
+    grk.capsule((1060, 74, 104), (1164, 74, 104), 1.2)
+    for k, (x, z) in enumerate(((1082, 48), (1112, 48), (1142, 48), (1096, 80), (1126, 80))):
+        (gpo if k % 2 else pt.g(RG["hull_dk"], outline=0.5)).capsule((x - 11, 72, z), (x + 11, 72, z), 8.4)
+    # (job 5) the near piece: a big relay dish on a truss mast at the deck's front (x 944: in the phone's view at the
+    # capture's camera)
+    gtm = pt.g(RG["metal_dk"], outline=0.5)
+    for (a, b) in (((934, 44, 40), (944, 44, 196)), ((954, 44, 40), (946, 44, 196)), ((934, 56, 40), (944, 50, 196)), ((954, 56, 40), (946, 50, 196))):
+        gtm.capsule(a, b, 1.6, 1.2)
+    for k in range(6):
+        z0 = 56 + k * 24
+        gtm.capsule((934 + k * 1.6, 44, z0), (954 - k * 1.4, 44, z0 + 22), 0.7)
+    dsh = pt.g(RG["hull"], finish="gloss", outline=0.5)
+    dsh.lathe([(0.01, 0), (16, 2.2), (30, 8.4), (34, 12.0), (32, 12.6), (0.01, 4.0)], (948, 40, 196), (958, 30, 214), segs=32)
+    pt.g(RG["metal"], outline=0.4).capsule((955, 33, 210), (964, 24, 232), 0.9)
+    st.amb("blink", "bd.light", (964, 24, 234), "mid", period=1600, tint=0xD8FFF0)
     pt.flush(st)
 
 
@@ -711,9 +740,12 @@ def rg_props():
 # hull a step darker than the classic's white-lilac, so the units' bases stay the brighter objects.
 NS_PAL = dict(skyTop=0x1E1830, skyBottom=0x48366E, light=0xE8E4FF, far=0x4A3E6E, mid=0x36305A, near=0x262040)
 NS = dict(
-    hull=0xACA6C4, hull_dk=0x8A84A4, band=0x7460B0, frame=0x6A6880, frame_dk=0x4E4C62, deck=0x5A5672, deck_dk=0x46425C, rib=0x7C7896,
+    hull=0xACA6C4, hull_dk=0x8A84A4, band=0x7460B0, frame=0x6A6A74, frame_dk=0x4C4C56, deck=0x58565F, deck_dk=0x45434C, rib=0x7C7896,
     nebula=0x8E44C8, nebula_dk=0x5E3A8E, mint=0x3FE0B0, mint_lt=0x9CF0D4, window=0xBFF3E0, pod=0xC8B8A4, pod_dk=0xA8988A, metal=0x9A98AC,
-    rock=0x4E4864, glass=0xD6D0EE, lamp=0xF2F0FF,
+    rock=0x4C4A54, glass=0xD6D0EE, lamp=0xF2F0FF,
+    # (job 5, T-R3/T-R5: the nebula a dusty violet-grey and a cool grey-teal, lit like a cloud, in place of the stock
+    # bright violet glow; the deck and frames near-neutral greys under the purple troops)
+    dust_v=0x7A6E94, dust_t=0x667E84,
 )
 NS_SKY = {"top": "#1E1830", "bottom": "#48366E", "horizon": "#56427C", "cloudTint": "#5E4C86", "celestial": "none",
           "stars": 200, "nebula": True, "clouds": 0}
@@ -732,7 +764,7 @@ def ns_back(st, P):
     pt = Parts()
     rnd = random.Random(19)
     # soft bands close to the sky's colour (their edges melt into it), brighter knots in their hearts
-    gvs = [pt.g(mixc(NS["nebula"], P["skyBottom"], t), glow=True) for t in (0.82, 0.72, 0.62)]
+    gvs = [pt.g(mixc(c, P["skyBottom"], t), outline=0.0, highlight=False) for c, t in ((NS["dust_v"], 0.6), (NS["dust_t"], 0.5), (NS["dust_v"], 0.35))]
     for layer, (n, sz, zoff) in enumerate(((30, (70, 120, 24, 44), 0), (22, (40, 80, 14, 30), 6), (12, (20, 40, 8, 16), 12))):
         for k in range(n):
             x = rnd.uniform(-260, 1460)
@@ -956,7 +988,7 @@ def ns_mid(st, P):
         st.light((x, 112, top - 2), 6)
     # 1. gantries: walkways on legs with railings and lamps (lit at night)
     gf, gf2 = pt.g(NS["frame"], outline=0.5), pt.g(NS["frame_dk"], outline=0.4)
-    for (x0, x1, h) in ((-240, 60, 90), (880, 1200, 96)):
+    for (x0, x1, h) in ((-240, 60, 90),):
         box(gf, ((x0 + x1) / 2, 110, 40 + h), ((x1 - x0) / 2, 9, 2.4), p=8, cuts=1)
         for x in range(int(x0), int(x1) + 1, 60):
             gf2.capsule((x, 104, 40), (x, 104, 40 + h), 1.6)
@@ -965,6 +997,33 @@ def ns_mid(st, P):
             gf2.capsule((x0 + k * 20, 101, 40 + h + 2), (x0 + k * 20, 101, 40 + h + 10), 0.4)
         gf2.capsule((x0, 101, 40 + h + 10), (x1, 101, 40 + h + 10), 0.5)
         st.light(((x0 + x1) / 2, 98, 40 + h - 4), 5)
+    # (job 5) a service tower in place of the second gantry: a lattice shaft with two platforms and a lamp at the top
+    gst = pt.g(NS["frame_dk"], outline=0.4)
+    for (dx_, dy_) in ((-10, -8), (10, -8), (-10, 8), (10, 8)):
+        gst.capsule((1220 + dx_, 110 + dy_, 40), (1220 + dx_ * 0.7, 110 + dy_ * 0.7, 210), 1.6, 1.2)
+    for k in range(7):
+        z0 = 48 + k * 23
+        gst.capsule((1210, 102, z0), (1230, 102, z0 + 21), 0.6)
+    for z in (110, 172):
+        box(gf, (1226, 110, z), (22, 12, 2.2), p=6, cuts=1)
+    glamp.blob((1220, 104, 214), (2.6, 0.8, 1.8), p=3, cuts=1)
+    st.light((1220, 100, 210), 5)
+    # (job 5) the near piece: a hull plate on its cradle at the deck's front with a crane hook over it (x 930: in the
+    # phone's view at the capture's camera)
+    gcr2 = pt.g(NS["frame_dk"], outline=0.5)
+    box(gcr2, (930, 52, 44), (44, 14, 4), p=6, cuts=1)
+    for sx in (-1, 1):
+        gcr2.capsule((930 + sx * 36, 52, 46), (930 + sx * 30, 52, 74), 2.2, 1.6)
+    box(pt.g(NS["hull"], outline=0.5), (930, 54, 112), (42, 3.0, 36), p=8, cuts=2, rot=(10, 0, 0))
+    gbd = pt.g(NS["band"], outline=0.3)
+    gbd.capsule((890, 49.4, 120), (970, 49.4, 120), 1.6)
+    for x in (906, 930, 954):
+        box(pt.g(NS["hull_dk"], outline=0.0), (x, 50.2, 110), (0.6, 0.5, 30), p=4, cuts=1, rot=(10, 0, 0))
+    gcr2.capsule((930, 46, 160), (930, 46, 262), 0.6)
+    box(gcr2, (930, 46, 162), (5, 3, 3), p=5, cuts=1)
+    gcr2.capsule((924, 46, 158), (916, 46, 140), 0.6)
+    gcr2.capsule((936, 46, 158), (944, 46, 140), 0.6)
+    st.light((930, 40, 120), 5)
     # 2. cargo pods stacked by the gantries, cargo racks
     gp, gp2 = pt.g(NS["pod"], outline=0.5), pt.g(NS["pod_dk"], outline=0.4)
     for k, (x, y, z) in enumerate(((120, 70, 40), (150, 74, 40), (135, 72, 56), (1260, 70, 40), (1290, 74, 40), (330, 64, 40))):
@@ -972,7 +1031,7 @@ def ns_mid(st, P):
         pt.g(NS["band"], outline=0.2).blob((x, y - 6.6, z + 7), (2.4, 0.6, 6.8), p=3)
     # 3. welding rigs at the deck edge
     # only the rig by the hull ring throws sparks (review 3b: the scene's ambient was the costliest of the Epics)
-    for (x, f) in ((346, -1), (652, 1), (1000, 1)):
+    for (x, f) in ((346, -1), (652, 1), (1100, 1)):
         _welding_rig(pt, st, x, 60, 40, f, sparks=x == 346)
     # 4. a low goliath crane straddling a stack of hull plates (x 430-630; kept under the ark's keel line):
     # lattice legs, the top beam, its trolley lowering a plate
