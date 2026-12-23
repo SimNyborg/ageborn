@@ -108,8 +108,9 @@ F1-VIEW, items 1-7, with sections 10 and 2. Scratch and evidence: `S/sig-view/f1
   (`0x3a342e`), `GLYPH_RIM_LU` 2 wide, which is about 1 px outside the shape at the 20 px the glyph is drawn. The
   smaller state pips use 2.8.
   - White against the rim: 12:1.
-  - The rim against the enemy's disc: 7.3:1 on yellow, 4.7:1 on orange, 4.2:1 on the highContrast orange. On the
-    player's blue disc it is 3.2:1, where white on blue was already 3.9:1.
+  - The rim against the enemy's disc: 7.3:1 on yellow, 4.9:1 on orange, 4.3:1 on the highContrast orange.
+  - On the player's discs the white shape already passed (3.9:1 on blue, 5.7:1 on the highContrast blue); the rim
+    adds an edge there (3.2:1 and 2.1:1).
 - **The UI's chips.** The manifest icons they use get the same rim.
 
 ### 5. Formations that do not blink
