@@ -6321,7 +6321,7 @@ The owner delegated these decisions; on 2026-09-28 the orchestrator took every o
 
 ### A18.17 Signatures and formations (queue items 51 and 52)
 
-**Status.** On 2026-12-08 the owner approved `docs/design-history/item51-signatures.md` ("it must be done"): (1) the direction: one clear signature per troop, counters you can see, and formations that form by themselves; (2) the raider safeguard with its hold-back order (A18.17.12); (3) start drop 1: Stone, Bronze and Medieval with the Legion (queue item 45, Option A of `item45-testudo.md`). **Drop 1 is being built** behind a release switch (A18.17.13; the build plan with one brief per track is `docs/signatures/PLAN.md`). **Drops 2 and 3 are planned** (A18.17.16). The design doc and the research (`docs/research/unit-abilities.md`, `unit-synergies.md`) stay as history and sources; this section wins where they differ.
+**Status.** On 2026-12-08 the owner approved `docs/design-history/item51-signatures.md` ("it must be done"): (1) the direction: one clear signature per troop, counters you can see, and formations that form by themselves; (2) the raider safeguard with its hold-back order (A18.17.12); (3) start drop 1: Stone, Bronze and Medieval with the Legion (queue item 45, Option A of `item45-testudo.md`). **Drop 1 is being built** behind a release switch (A18.17.13; the build plan with one brief per track is `docs/signatures/PLAN.md`). **Drop 2 is being built** behind its own switch (A18.17.17, `docs/signatures/PLAN-2.md`); **drop 3 is planned** (A18.17.16). The design doc and the research (`docs/research/unit-abilities.md`, `unit-synergies.md`) stay as history and sources; this section wins where they differ.
 
 #### A18.17.1 What a signature is
 
@@ -6632,6 +6632,33 @@ Drop 1 is about 38-46 agent-days (contracts 1.5; sim kinds, formations, testudo 
 - **Drop 2: Gunpowder and Industrial** (the 40 cards), plus the drop-1 Legendaries' showpieces (the Mammoth's Overrun, the Hydra's Rampage, the Lindworm's Burn): new kinds Burn (a status, shared with item 12's Fire Arrows: 15% of the hit per second for 3 s, heals halved), Focus (+30% per consecutive hit on one target up to ×2.5, reset by a new target, a stun, a knockback or 2 s), Backstep (a hop back 60 lu from melee within 30 lu, every 5 s), Tunnel (the item 8 prototype: underground travel, a 1.5 s surfacing telegraph at the enemy gate), Overrun (small and medium unbraced enemies do not block it; it tramples each it passes), Rampage (+10% damage and a bite target per kill, at most 2), Spotting (Long range and siege range may fire 100 lu beyond their range at a marked enemy); the Firing Line and the Square switched on (Fusilier, Carbineer). `SIM_VERSION` 11.1.0 if no golden moves, else 12.0.0.
 - **Drop 3: Modern, Future and Cosmic** (the 60 cards): Fuse (a delayed homing blast) and Dive (a telegraphed dive on the densest group); the hardlight Cover and the EMP switch.
 - Their rosters, threat tables and clips are in `item51-signatures.md` sections 6.2 and 7.4-7.8; each drop's lead writes them into this section before its build starts, with the same contracts pattern (`AbilityDef` and `AttackDef` fields), switch, golden and gates.
+
+#### A18.17.17 Drop 2: rules, roster and contracts (being built)
+
+**Status.** Drop 2 (Gunpowder and Industrial, and three drop-1 Legendary showpieces) is being built behind its own switch, in parallel with drop 1's switch-on (`docs/signatures/PLAN-2.md`, one brief per track). Drop 1's rules hold (A18.17.1-A18.17.15) unless this section says otherwise. Every number below is a starting value; drop 2's per-card rows (G1) on its own regenerated matrix set the final ones.
+
+**The kinds** (contracts landed with this section, types only; each inert on content without its field, new state hashed only when present):
+
+| Kind | Data | Rule | B3 place |
+|---|---|---|---|
+| **Burn** | `StatusKind` `burn` in `onHit` (`magnitudeBp` 1,500, `durationMs` 3,000); `economy.burn.healBp` 5,000 | the troop takes the triggering hit's damage × `magnitudeBp` / 10,000 per second on the heal and regen pulse grid, credited to the source (kills and bounty); reapplying keeps the larger amount and the later expiry (A2.7); heals and regen on it × `healBp`; shields absorb the ticks; Hardened shaves each tick to its floor; a tick is a `hit` with `burn: true` | applied with the hit's statuses (step 13); ticks with the regen pulse (step 7) |
+| **Focus** | `AttackDef.focus { stepBp: 3,000, maxBp: 25,000, resetMs: 2,000 }` | the n-th consecutive hit on one target × (1 + stepBp × (n − 1) / 10,000), at most × maxBp / 10,000; a new target, a stun, any knockback or stagger, or `resetMs` without a hit resets it; it rides the first-hit path (`bonusBp`, outside the +35% cap) and Brace does not cancel it; `attackStarted.focus` = the step | the step at attack start (step 8); the bonus in the damage pipeline (step 13) |
+| **Backstep** | `AbilityDef` `backstep { triggerLu: 30, hopLu: 60, hopMs: 300, everyMs: 5,000 }` | when an enemy melee troop (first attack shorter than `formation.meleeRangeLu`) comes within 30 lu edge to edge and the troop has no pending windup, it hops back 60 lu over 0.3 s on the leap machinery (untargetable by melee meanwhile), never past its gate, once per 5 s; each squad member alone; event `backstep` | movement (step 15) |
+| **Tunnel** | `AbilityDef` `tunnel { digMs: 1,000, surfaceLu: 40, telegraphMs: 1,500, powerBp: 5,000 }`; `UnitState.tunnel`; `Observation.units[].burrowed` | spawned on Charge: digging 1 s (hittable, no action), under (untargetable by troops, turrets and forts, not blocked, traps ignore it, powers at 50%), surfacing 40 lu before the enemy gate for 1.5 s (hittable, no action), then up (its siege rules; its death blast stays); never twice; spawned on another stance it walks; event `tunnel` | phases and travel in step 15; the targeting filters beside the leap's |
+| **Overrun** | `AbilityDef` `overrun { maxSize: 'medium', trampleBp: 5,000, everyMs: 2,000 }` | small and medium enemies without Brace do not block it (beside the Raider's exception); it walks while it fights; each enemy it passes takes 50% of its attack damage once per 2 s and loses its windup; larger or braced enemies, forts and the base stop it; event `trampled` | the blocking filter (step 15); tramples resolve with the damage (step 13) |
+| **Rampage** | `AbilityDef` `rampage { perKillBp: 1,000, maxStacks: 2, targetsPerStack: 1 }`; `UnitState.kills` | each kill by its own blows: +10% damage (inside the cap) and one more cleave target, at most 2 stacks (3 bites → 5); event `rampage`; item 12's Veterans will share the kill count | kills counted at death resolution (step 13) |
+| **Spotting** | `economy.spotting { extraLu: 100, marks: ['mark'] }` | a troop whose first attack has a `minRange` (Long range, siege range) may target and fire at an enemy carrying a `mark` (Sunder: the Flare Spotter's flares, the Warhammer Sergeant's cracks) up to 100 lu beyond its range; `projectileFired.spotted` | the targeting candidate filter |
+
+**Formations.** The Firing Line and the Square switch on (`economy.formation.links.firingLine { min: 2, damageBp: 2,000, kneelBp: 2,000 }`, `square { min: 2, triggerLu: 160, holdMs: 2,000, vsChargeBp: 5,000, fireRateBp: 5,000, speedBp: 5,000 }`, the A18.17.5 rules). Drop-2 memberships: `line` Fusilier, Carbineer; `cover` Iron Mantlet; `shove` Steam Tractor; `charger` Cuirassier, Steam Golem; `reach` Steam Driller.
+
+**The roster** is `item51-signatures.md` 7.4 (Gunpowder) and 7.5 (Industrial), with these changes from drop 1's lessons:
+- **Shove staggers only** (knockback 0, A18.17.3): the Steam Tractor's Plough drops its cleave and keeps its damage to start (65 per 1.5 s; drop 1's shovers paid in damage, G1 decides here); its text: "Every third scoop of its plough staggers the target and spoils its swing."
+- **Raiders** (the Powder Monkey, the Dispatch Rider) follow drop 1's hold-back order (A18.17.12) after the Brigand.
+- **Aimed Shot:** the Wall Gunner's windup 70% of its 2.0 s, so its text says "about 1.4 s".
+- **The Legendary showpieces:** the Mammoth Matriarch keeps her stomp and riders and gains Overrun; the Hydra keeps its three bites and slow and gains Rampage; the Lindworm's breath applies Burn.
+- **Named counters** pass G2 on drop 2's own matrix (A18.17.14's readings); a name that fails is renamed as in drop 1.
+
+**Versions and gates.** Drop 2 is `SIM_VERSION` 11.1.0 at its switch-on if goldens 01-18 keep their hashes (the inert pattern says they do), else 12.0.0; golden 19 plays every drop-2 kind and the Firing Line and the Square on a fixture copy (`tests/fixtures/signatures2.ts`), recorded after drop 1's switch-on. G1-G10 as A18.17.14 on `--signatures 2`, with G1's baseline probes, and these proxies: `tunnel_rush` ≤ 25%, a held line ball (Fusilier or Carbineer lines with the Square at the flag) in the turtle band and ≤ `formation_ball`, a Focus wall (Steam Drillers behind Iron Mantlets) ≤ 50%. G2 scenarios add Focus against chaff and summons, Backstep against fast melee and leapers, Tunnel against gate defenders and gate turrets, Overrun against braced and large troops, Spotting with and without its marker, the Square against a charge, the Firing Line against artillery and lobs, Burn against heals.
 
 ---
 
@@ -7513,6 +7540,16 @@ The drop-1 contracts (A18.17), landed before the build with no behaviour change 
 - `events.ts`: `attackStarted` gains `charge?` and `shove?`; new events `charged { id, on }`, `formed` / `unformed { side, kind, ids }`, `glanced { id, by, sourceId, kind: GlanceKind, x }`, `raidPast { id, pastId, x }`, `plundered { id, from, gold }`, `testudo { id, phase }`.
 - `observation.ts`: `units[]` gains `charging?`, `formation?` and `testudo?` (public, like HP).
 - No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`, so the replay and save schema mirrors (`src/save/replaySchema.ts`, `src/save/schema.ts`) are unchanged. The render event mapper maps the new events to nothing until the FX and VIEW track lands. Pre-approved follow-ups by their tracks: `ShowcaseMove` gains `'signature'` (UI), `stripPresentation` gains `signature` and `aim` (content).
+
+### B15.4 Signatures amendment, drop 2 (being built, 2026-12-22)
+
+The drop-2 contracts (A18.17.17), landed before its build with no behaviour change (no content uses them until drop 2's switch):
+
+- `content.ts`: `StatusKind` gains `burn`; `AttackDef` gains `focus?: { stepBp, maxBp, resetMs }`; `AbilityDef` gains `backstep { triggerLu, hopLu, hopMs, everyMs }`, `tunnel { digMs, surfaceLu, telegraphMs, powerBp }`, `overrun { maxSize, trampleBp, everyMs }` and `rampage { perKillBp, maxStacks, targetsPerStack }`; `EconomyRules` gains `burn?: { healBp }` and `spotting?: { extraLu, marks }`.
+- `sim.ts`: `UnitState` gains `tunnel?: TunnelState` (`phase`, `untilTick`) and `kills?`; `TunnelPhase`.
+- `events.ts`: `attackStarted` gains `focus?`, `projectileFired` `spotted?`, `hit` `burn?`; new events `backstep { id, fromX, toX }`, `tunnel { id, phase }`, `trampled { id, by }`, `rampage { id, stacks }`.
+- `observation.ts`: `units[]` gains `burrowed?` (public, like the tell on the lane).
+- No change to commands, `ReplayDoc`, `SideConfig` or `SaveDoc`. The render event mapper maps the four new events to nothing until VIEW-2 gives them tells.
 
 ## B16. Performance budget
 

@@ -12,7 +12,7 @@ formation (testudo).
 - **The plan:** `docs/signatures/PLAN.md`.
 - **The reports:** `docs/signatures/reports/` (lead, simb, content, view, ui, art, ai, gates).
 - **Where it is:** everything is in the code behind a release switch. Today players get the live game. In a dev build,
-  `?dev=1&sig=1` plays drop 1 (`npm run dev`, then `http://localhost:5173/ageborn/?dev=1&sig=1`; the dev page list is
+  `?dev=1&sig=1` plays drop 1 (`npm run dev`, then `http://localhost:5173/?dev=1&sig=1`: the dev server's base is `/`, while `/ageborn/` is the preview and build base; the dev page list is
   at `?dev=1`).
 - **The numbers:** the lead's milestone T tuned them, and the gate tools measure them separately. You judge what a
   player sees, understands and feels; the balance numbers are not yours to redo.

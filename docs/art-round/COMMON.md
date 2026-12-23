@@ -113,9 +113,10 @@ your wave's base commit.
   so they run through `heavy.sh` (added 2026-12-21, because back-to-back smoke batches in quiet starved Blender and
   the real measurements).
 - Run screenshot-only capture batches, which give pictures and no timing numbers, through `S/bin/capture.sh <TRACK>
-  <minutes, at most 40> "<what>" <command...>`. It takes one shared `capture` lock, so one batch runs at a time, but it
-  neither waits for nor blocks the Blender slots. Added 2026-12-08, because quiet-held capture batches starved the
-  Blender tracks for up to an hour.
+  <minutes, at most 40> "<what>" <command...>`. It takes one of two capture slots (`capture`, `capture-2`), so at
+  most two batches run at a time and a track never holds both. It neither waits for nor blocks the Blender slots.
+  Added 2026-12-08, because quiet-held capture batches starved the Blender tracks for up to an hour. The second slot
+  came on 2026-12-22, because one 40-minute batch held every other track's screenshots.
 - While `quiet` or `e2e` exists and is not yours, start no Blender run, capture batch or page load.
 - Run every other heavy job through `S/bin/heavy.sh <TRACK> <command...>`: `tsc` and `npm run typecheck`, `vitest`
   and `npm test`, `eslint` and `npm run lint`, production builds, Playwright runs that are not themselves a
@@ -124,7 +125,8 @@ your wave's base commit.
   run during another track's quiet batch made its timings unusable.
 - The three scripts queue first-in, first-out (`S/bin/lockq.sh`, tickets in `S/locks/queue`): a quiet batch waits
   for older quiet, capture and heavy waiters, a capture batch for older quiet and capture waiters, a heavy job for
-  older quiet waiters. `quiet.sh` also waits for a running capture batch. Never take a lock by hand around them.
+  older quiet waiters. `quiet.sh` also waits for both capture slots to be free. Never take a lock by hand around
+  them.
   Added 2026-12-15, because locks were re-taken within seconds and some waiters got no turn for hours.
 - WORLD-A and WORLD-B use one Blender slot each: never hold both. Release the slot between items, and do look-dev with
   preview strips, keeping full renders for finished models.

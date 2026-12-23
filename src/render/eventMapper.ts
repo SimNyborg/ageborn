@@ -1263,6 +1263,12 @@ export class EventMapper {
       case 'testudo':
         this.sigShell(ev, unit, out);
         return;
+      // Signatures drop 2 (A18.17.17): no tell yet; VIEW-2 maps them (docs/signatures/PLAN-2.md 6.4)
+      case 'backstep':
+      case 'tunnel':
+      case 'trampled':
+      case 'rampage':
+        return;
       default: {
         const never: never = ev;
         void never;

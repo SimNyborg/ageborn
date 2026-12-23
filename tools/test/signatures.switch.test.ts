@@ -220,6 +220,15 @@ describe("G1's live rows (A18.17.14, the lead's reading of 2026-12-21)", () => {
     expect(balanceJobs(drop1, o, tests).some((j) => j.tag.startsWith('live.'))).toBe(false);
   });
 
+  it("plays a probe's drop rows on its variant (today's card on the drop's content) and its live rows on the live game", () => {
+    const drop1 = contentFor({ signatures: 1 });
+    const o = { ...balanceDefaults('smoke'), pairsPerCard: 2, mirror: false, cardFormat: 'w1.bronze' as FormatId, workers: 0, liveRows: true, variant: 'revert.shield_bearer' };
+    const jobs = balanceJobs(drop1, o, selectTests(drop1, ['shield_bearer'] as CardId[]));
+    expect(jobs.filter((j) => j.tag === 'card.shield_bearer').map((j) => j.variant)).toEqual(Array(4).fill('revert.shield_bearer'));
+    expect(jobs.filter((j) => j.tag === 'live.card.shield_bearer').map((j) => j.variant)).toEqual(Array(4).fill('live'));
+    expect(COMMAND_FLAGS['balance']).toContain('variant');
+  });
+
   it('plays the live variant under drop 1 exactly as the live game', async () => {
     delete process.env[PATCH_ENV];
     delete process.env[SIGNATURES_ENV];
