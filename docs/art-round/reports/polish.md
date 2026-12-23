@@ -45,7 +45,8 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   stopped by PID.
 - **Job 8** (2026-12-23, from 13:05 UTC after the container's restart; `main-ipy06f` 7e94cd0 merged first, a573489):
   REVIEW job 8's two S2s and its plain nits (section 12). The before tree `S/polish/before8` on 8207, the worktree on
-  8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec.
+  8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec (the before
+  tree's build `S/polish/dist8-before` on 8207 for the U10 A/B). **Job 8 done 16:15 UTC**; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -868,7 +869,17 @@ after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before ov
   `src/i18n`, `src/ui/components`, `src/ui/hud`, `src/ui/screens/test` and `src/app/test` with
   `--testTimeout=120000`: 171 files, 6,094 passed and 1 skipped; four files hit their own 30 s and 60 s timeouts
   (`hard-rules`, `fallbackBot`, `liveMoments`, `replayPlayer`; none touched by this job) and pass alone, each file
-  on its own. E2E_TBD
+  on its own. **ui-budget** (the whole spec, Chromium, 2 workers, against 18ce7e7's tree built and served under
+  `/ageborn/`, 13:24-14:12 UTC): 265 passed and 15 hit the 30 s test timeout at a load of 25-32, none on a budget;
+  those 15 and every Army page and the War Plan again on the final build (9a9273c, with the age strip's padding), one
+  worker and a 120 s test timeout as the load rose to 30-50 (the spec checks layout, not time; its own 30 s waits
+  stay): **68 passed**, so 280/280, no clip, no backlog note. **hud.spec** (from this job on, as the orchestrator asks;
+  Chromium, one worker, the same build): 18 of 21 passed in the first run, among them every type budget, the
+  seven-troop trays and the names-and-icons checks at the five sizes; the three interaction tests timed out at a load
+  of 40-68 (the battle not loaded in 30 s, a 120 s test timeout, a tap's train not seen in 20 s). Alone at a load of
+  25: the denied press and the stance tap pass; the tap-and-hold test (U10) failed once more, then passed twice on
+  this build and twice on the before build (a573489) in turns at a load of 19-23 (clicked in 1.4-3.8 s at frames of
+  30-167 ms): a load flake, not this job's. So 21/21.
 
 ## Commits
 
@@ -914,3 +925,9 @@ after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before ov
   untouched); 065ee0a the cards' ground line; 4a847fc the embers; bdee6e3 the cracks and the crack light; a4123b4 the
   power cards' and the look's tests; c5bbf0c no twinkles; the commit carrying this version of the report: the
   decisions entry, the report and the checks.
+- (job 8, on `main-ipy06f` 7e94cd0) a573489 the merge; d62712e one Gunpowder name, one armor spelling, the Crater
+  Bunker's line and the copy lint's two rules; 06fb1ac one class mark per tile where phones hide the name (CardTile,
+  the Army's slots, the Result's MVP); ae35b8b the tray's "Javelin-eer" (HUD's files); 77e31f5 Mode select's notes on
+  slate; 18ce7e7 the new names in the content's comments; 9a9273c the age strip keeps "Gunpowder" whole; f968ee2,
+  a8d94e9 and 445b11c the decisions entry and the report; the commit carrying this version of the report: the e2e
+  results.
