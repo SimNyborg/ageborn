@@ -375,7 +375,7 @@
     "wall_gunner": {
       "name": "Wall Gunner",
       "desc": "Ranged anti-heavy: a long wall-gun on a rest deals triple damage to armored and mech targets and goes for them first, but half to light units. Ground only. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Aims its long wall-gun from a rest for about 1.4 s (a line shows the target), then fires triple damage to armored and mech. A shove or a stun spoils it." },
+      "sig": { "desc": "Aims its long wall-gun from a rest for about 1.4 s (a line shows the target), then fires triple damage to armored and mech. A stagger or a stun spoils it." },
       "strong": "Heavies and riders: the Cuirassier, the Dragoon and the Grand Marshal.",
       "weak": "Light infantry such as the Corsair and the Highlander (half damage to them), and the Hussar, which leaps at it."
     },
@@ -465,7 +465,7 @@
     "steam_driller": {
       "name": "Steam Driller",
       "desc": "Melee anti-heavy: a steam drill with long reach deals triple damage to armored and mech targets and goes for them first, but half to light units. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Anti-heavy drill: it bites deeper the longer it works one target, 30% more per hit, up to ×2.5. A new target, a stun or a shove resets it." },
+      "sig": { "desc": "Anti-heavy drill: it bites deeper the longer it works one target, 30% more per hit, up to ×2.5. A new target, a stun or a stagger resets it." },
       "strong": "The Steam Golem, the Steam Tractor, the Armoured Car and the Armoured Train.",
       "weak": "Chaff that wastes the ramp, the Riveter, the Coal Miners and the Clockwork Tinker's soldiers, and the Spark Scientist's stun."
     },
@@ -484,9 +484,9 @@
     "armoured_car": {
       "name": "Armoured Car",
       "desc": "Armored mech vehicle: stops at range 150 and sprays its turret machine gun at ground and air.",
-      "sig": { "desc": "Riveted armour: every hit it takes is 12 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
+      "sig": { "desc": "Riveted armor: every hit it takes is 12 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
       "strong": "Coal Miners, Carbineers and other small fire.",
-      "weak": "The Riveter (ignores armour), and the Harpoon Gunner and the Steam Driller (triple damage)."
+      "weak": "The Riveter (ignores armor), and the Harpoon Gunner and the Steam Driller (triple damage)."
     },
     "alpine_climber": {
       "name": "Alpine Climber",
@@ -683,7 +683,7 @@
     "grenadier": {
       "name": "Grenadier",
       "desc": "Anti-heavy. Lobs grenades over allies for splash damage, ×2.5 against armored and mech targets. Brace: immune to knockback and charge bonuses.",
-      "strong": "The Cuirassier, the Dragoon and Squares: its grenades splash armour.",
+      "strong": "The Cuirassier, the Dragoon and Squares: its grenades splash armor.",
       "weak": "Light infantry that closes in fast: the Corsair, the Highlander and the Voltigeurs."
     },
     "field_surgeon": {
@@ -712,7 +712,7 @@
     "riveter": {
       "name": "Riveter",
       "desc": "Tough infantry with an oversized wrench. Big Wrench: the first hit of each fight deals 50% more damage. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its big wrench pops rivets: its hits ignore cover and armour, and smash shields. Blunt: deals less damage to armored targets." },
+      "sig": { "desc": "Its big wrench pops rivets: its hits ignore cover and armor, and smash shields. Blunt: deals less damage to armored targets." },
       "strong": "Iron Mantlet walls, the Armoured Car's plates and shields.",
       "weak": "Heavies that outlast it: the Steam Golem and the Steam Tractor, and a Carbineer line."
     },
@@ -1284,7 +1284,7 @@
     "flying": { "name": "Flying", "rule": "Flies over the lane: only attacks that hit air reach it." },
     "firingLine": { "name": "Firing Line", "rule": "Two or more of one line card side by side: the front kneels and both hit harder. Against a charge they form a Square." },
     "burn": { "name": "Burn", "rule": "Its hits set the target burning for a few seconds. A burning troop heals half as much." },
-    "focus": { "name": "Focus", "rule": "Each hit in a row on one target hits harder. A new target, a stun or a shove resets it." },
+    "focus": { "name": "Focus", "rule": "Each hit in a row on one target hits harder. A new target, a stun or a stagger resets it." },
     "backstep": { "name": "Backstep", "rule": "When melee closes in between shots, it hops back out of reach." },
     "tunnel": { "name": "Tunnel", "rule": "Trained on Charge, it travels underground and surfaces at the enemy gate after a warning. Below, only powers reach it." },
     "overrun": { "name": "Overrun", "rule": "Small and medium troops cannot stop it: it walks through and tramples them. Braced and bigger troops can." },
