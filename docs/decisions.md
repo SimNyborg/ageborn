@@ -3587,3 +3587,21 @@ The F1-SIM brief (`docs/signatures/PLAN.md` 10.3), as built. The report is `docs
   always means Stagger.
 - **The content schema accepts `links.graceMs`.** It is a non-negative integer, a consequence of the pre-approved
   contract field.
+
+## Signatures drop 1 (SIG-LEAD, F1-TUNE): the Destrier pays in damage, the Wedge knocks 10 lu (2026-12-23)
+
+The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE").
+- **The Destrier Knight: run-up 160 lu and damage 54 → 50; ×2 stays.**
+  - Its Greatsword probe read −7.2 against the live row. The run-up gave 1.3 points, ×1.75 none, and the pace +25%
+    1.1.
+  - Today's Destrier on the drop content puts the row back at its live value, so the gap is the Destrier's own.
+  - Damage 50 brings the probe to −0.1 [−3.0, 2.7] (release size, paired), and the lance still deals double, so no
+    text changes.
+- **The Wedge: the whole hit on the troop behind (10,000 bp), and 10 lu extra knockback, not the plan's 30.**
+  - In the regenerated matrix, 20 lu or more pushed artillery out past its minimum range, so it shelled the wedge:
+    the Tuskback against the Star Mortar read 80.0% with no Wedge, 34.2% at 20 lu and 13.1% at 30 lu.
+  - 10 lu keeps 80% and the War Chariot's named counter on the War Elephant (61.5%).
+- **The held balls need no data change from SIG-LEAD.** GATES' ablation put the cover ball's gain in the live
+  content, which SIG-AI's live fixes answer. The balls' G7 rows are read on the merged tree. If one stays more than +5
+  over its live row, the data levers follow DESIGN's order: Cover, then the link, then the Shield Wall.
+- **The drop-1 matrix is `sig1-80bd7fc1`** (G2 142 of 164, G3 49, G4 29 pairs). CONTENT's G2 renames work on it.
