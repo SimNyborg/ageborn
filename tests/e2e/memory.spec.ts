@@ -176,7 +176,10 @@ async function warPeak(page: Page, problems: { errors: string[] }, label: string
   const skinSheets = new Set<string>();
   // the last age index your side (side 0, the one that wears skins) reached
   let mine = 0;
-  await expect(page.getByTestId('battle')).toBeVisible({ timeout: 60_000 });
+  // A DPR-2 war's start loads and uploads both decks' HD sheets: on a software-GL machine the page can stay busy for
+  // tens of seconds there (16 s here under load), and Chromium on CI twice found no battle within 60 s while its
+  // retry passed (2026-12-22); the war itself has 20 minutes.
+  await expect(page.getByTestId('battle')).toBeVisible({ timeout: 180_000 });
   // The opening at real speed: the troops both sides train first draw from their sheets (a slow
   // software-rendered engine plays a few game seconds a minute, hence the long wait).
   await expect.poll(async () => (await step(page, 0)).battle?.units ?? 0, { timeout: 120_000, intervals: [250] }).toBeGreaterThanOrEqual(2);
@@ -394,7 +397,11 @@ async function reviewTwo(page: Page): Promise<void> {
   }
   await page.getByTestId('tab-battle').first().click();
   await expect(page.getByTestId('play').first()).toBeVisible({ timeout: 30_000 });
-  await page.evaluate(() => (window as unknown as { __agebornDev: { controller: { quickBattle(f: string): unknown } } }).__agebornDev.controller.quickBattle('standard'));
+  // (nothing comes back: an arrow that returned the battle's handle had Playwright copy the whole match, its sim, view
+  // and content, out of the page, 7.6 s of a blocked page here before the battle could even show)
+  await page.evaluate(() => {
+    (window as unknown as { __agebornDev: { controller: { quickBattle(f: string): unknown } } }).__agebornDev.controller.quickBattle('standard');
+  });
   await warPeak(page, problems, 'Customize, then a Standard War');
 }
 

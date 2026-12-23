@@ -185,6 +185,13 @@ export const CATCH_UP_BUDGET_MS = 12;
  */
 export const CATCH_UP_CUE_BUDGET_MS = 40;
 export const CATCH_UP_CUE_AFTER_MS = 150;
+/**
+ * A live frame longer than B6's clamp (its own length: no hidden tab, no suspend) owes its excess, and the frame runs
+ * that much of it itself, whatever the budget, so a slow device's match keeps real time without catching up between
+ * frames (`catchUpSlice`). Game time; a longer gap than this that no visibility event reported (frames stalled for
+ * seconds) is caught up in slices beyond it, as an absence is.
+ */
+export const SLOW_FRAME_RUN_MS = 5000;
 /** During a catch-up the view is advanced every this many ticks (its effects and corpses age with the sim). */
 const CATCH_UP_RENDER_TICKS = 5;
 /** The HUD refreshes at about 5 Hz while a catch-up runs (the cue dims it; the battle jumps seconds a frame). */
@@ -604,6 +611,8 @@ export class BattleSessionImpl implements BattleSession {
       let step = frameMs;
       let owedNow = 0;
       const wasCatchingUp = this.catchingUp;
+      // the gap is an absence (a hidden tab back, a suspend), not this frame's own slowness
+      let absent = this.awayWallMs > 0;
       if (this.live) {
         if (this.hiddenWallAt !== null) this.hiddenFrameMs += Math.max(0, frameMs);
         let gap = Math.max(frameMs, this.awayWallMs);
@@ -613,7 +622,10 @@ export class BattleSessionImpl implements BattleSession {
         const wall = this.wall();
         if (this.lastWallAt !== null && this.hiddenWallAt === null) {
           const wallGap = wall - this.lastWallAt;
-          if (wallGap - frameMs > SUSPEND_GAP_MS) gap = Math.max(gap, wallGap);
+          if (wallGap - frameMs > SUSPEND_GAP_MS) {
+            gap = Math.max(gap, wallGap);
+            absent = true;
+          }
         }
         this.lastWallAt = wall;
         if (gap > MAX_FRAME_MS) {
@@ -629,7 +641,9 @@ export class BattleSessionImpl implements BattleSession {
         const frozen = this.view?.simFrozen ?? false;
         this.clock.add(step, this.live ? this.speed : this.speed * (this.view?.simTimeScale ?? 1), frozen);
         while (this.statusSig.peek() === 'running' && !(this.view?.simFrozen ?? false) && this.clock.consume()) this.tick();
-        if (this.live && this.catchUpSlice(wasCatchingUp ? owedNow : 0) > 0) catchUpFrame = true;
+        // a slow frame's own debt runs in this frame (`catchUpSlice`); an absence's runs in slices under the cue, and
+        // one noted while a catch-up already runs adds up to 3 s of it to this frame's slice (as before)
+        if (this.live && this.catchUpSlice(absent ? 0 : owedNow, absent && wasCatchingUp ? owedNow : 0) > 0) catchUpFrame = true;
       }
     }
     this.view?.render(this.clock.alpha, frameMs, catchUpFrame);
@@ -706,12 +720,19 @@ export class BattleSessionImpl implements BattleSession {
    * gets every tick's events (spawns, evolves and builds stay right) but is not drawn per tick; it is
    * advanced every few ticks so effects and corpses age with the sim, and stays silent meanwhile.
    *
-   * `addedGameMs`: game time this frame added to a catch-up already running (a frame slower than B6's clamp
-   * owes its excess). The slice always runs those ticks and 4 more, so on a slow device a catch-up still gets
-   * shorter every frame instead of owing as much as it runs (CI's WebKit, review O's flaky e2e).
-   * Returns the ticks run.
+   * `ownGameMs`: game time this frame owes for its own length (a frame slower than B6's clamp, not an absence). The
+   * slice always runs it, up to {@link SLOW_FRAME_RUN_MS}, and 4 ticks more, so a slow frame's excess is caught up in
+   * that same frame: on a device whose frames all take longer than the clamp (CI's software-GL browsers) the match
+   * is never left catching up between frames, where it would hold the player's input, freeze the opponent and,
+   * once that lasted 150 ms, cover the HUD with the cue (CI-FIX, 2026-12-23: a short catch-up was meant to pass
+   * unseen, but its first slice ran only 4 ticks, so every such frame carried the rest over to the next). Part of an
+   * earlier catch-up still owed gets shorter by those 4 ticks or more every frame.
+   *
+   * `addedGameMs`: game time an absence noted during a catch-up already running added this frame; up to 60 ticks of
+   * it run in this slice. The first slice of an absence's catch-up runs only what the budget allows, so its cue
+   * comes up without a long frame first. Returns the ticks run.
    */
-  private catchUpSlice(addedGameMs = 0): number {
+  private catchUpSlice(ownGameMs = 0, addedGameMs = 0): number {
     if (this.owedGameMs < TICK_MS) {
       // less than a tick behind: nothing to run (the remainder is dropped)
       if (this.owedGameMs > 0 || this.catchUpSig.peek()) this.endCatchUp();
@@ -721,7 +742,7 @@ export class BattleSessionImpl implements BattleSession {
     const t0 = sch ? sch.now() : 0;
     if (this.catchUpStartedAt === null) this.catchUpStartedAt = t0;
     const budget = t0 - this.catchUpStartedAt >= CATCH_UP_CUE_AFTER_MS ? CATCH_UP_CUE_BUDGET_MS : CATCH_UP_BUDGET_MS;
-    const minTicks = Math.min(60, Math.ceil(addedGameMs / TICK_MS)) + 4;
+    const minTicks = Math.ceil(Math.min(ownGameMs, SLOW_FRAME_RUN_MS) / TICK_MS) + Math.min(60, Math.ceil(addedGameMs / TICK_MS)) + 4;
     this.view?.setSilent?.(true);
     let n = 0;
     while (this.owedGameMs >= TICK_MS && this.statusSig.peek() === 'running') {

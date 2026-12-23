@@ -175,6 +175,26 @@ describe('the live match layer (queue item 34)', () => {
     expect(s.currentSpeed).toBe(1);
   });
 
+  it('the dev hook lengthens the window and the cooldown for the rest of the match (e2e on slow machines)', () => {
+    const { s, lm } = live();
+    lm.dev.tempoRules({ windowMs: 10_000, cooldownMs: 120_000 });
+    lm.dev.answers({ answer: 'accept', delayMs: 9000 });
+    lm.propose(2);
+    expect(lm.tempo.value.pending!.until - lm.tempo.value.pending!.at).toBe(10_000);
+    // an answer 9 s on still lands in the window (8 s by default; the fake sim's match ends at 12 s)
+    for (let t = 0; t < 9100; t += 50) s.advance(50);
+    expect(lm.tempo.value.last).toMatchObject({ by: 'me', result: 'accepted' });
+    expect(s.currentSpeed).toBe(2);
+    // the next proposal waits the longer cooldown
+    expect(lm.tempo.value.readyAt - lm.tempo.value.last!.at).toBe(120_000);
+    expect(lm.propose(1)).toBe('cooldown');
+    // their proposals get the longer window too
+    lm.dev.propose(1.5);
+    s.advance(16);
+    expect(lm.tempo.value.pending).toMatchObject({ by: 'foe', speed: 1.5 });
+    expect(lm.tempo.value.pending!.until - lm.tempo.value.pending!.at).toBe(10_000);
+  });
+
   it('the simulated opponent proposes and talks through the dev hooks', () => {
     const { s, lm, said } = live();
     lm.dev.propose(2);

@@ -16,7 +16,8 @@
  *   pace with the match, pauses with the page and stays quiet during a catch-up.
  *
  * Dev hooks (`dev`, reached through `window.__agebornDev` with `?dev=1`): force the opponent's answers,
- * make it propose or say something, and simulate an absence (e2e and captures).
+ * make it propose or say something, simulate an absence, and lengthen the tempo window and cooldown (e2e and
+ * captures).
  */
 import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import type { BotController, CompiledContent, EmoteId, MatchConfig, Side } from '@/contracts';
@@ -25,7 +26,7 @@ import type { BattleSessionImpl } from '../session';
 import { personaFor, type Persona, type PersonaForce } from './persona';
 import { CHAT_GAP_MS, glanceOf, isQuickChat, QUICK_CHAT, SAY_GAP_MS, type LiveMessage, type OpponentLink, type TempoSpeed } from './protocol';
 import { SimulatedOpponent } from './simOpponent';
-import { initialTempo, tempoStep, type TempoEffect, type TempoInput, type TempoState } from './tempo';
+import { DEFAULT_TEMPO_RULES, initialTempo, tempoStep, type TempoEffect, type TempoInput, type TempoRules, type TempoState } from './tempo';
 
 /**
  * A match is live (online) when the opponent is shown as an online player: the simulated player of Ranked
@@ -78,6 +79,8 @@ export class LiveMatch implements LiveHud {
   readonly simulated: SimulatedOpponent | null;
   private readonly session: BattleSessionImpl;
   private state: TempoState;
+  /** The proposal window and your cooldown (`tempo.ts`); the dev hook `tempoRules` may lengthen them (e2e). */
+  private rules: TempoRules = DEFAULT_TEMPO_RULES;
   private readonly tempoSig: Signal<LiveTempo>;
   private readonly mutedSig: Signal<boolean>;
   private readonly sayListeners = new Set<(s: LiveSay) => void>();
@@ -177,6 +180,16 @@ export class LiveMatch implements LiveHud {
     say: (msg: Extract<LiveMessage, { k: 'emote' | 'chat' }>): void => this.simulated?.forceSay(msg, this.now()),
     /** As if the page had been hidden for `ms`: the battle catches up (or, past the limit, is left). */
     away: (ms: number): void => this.session.owe(ms),
+    /**
+     * The proposal window and your cooldown for the rest of this match (ms; what is left out stays). The e2e specs
+     * lengthen them where a check would otherwise race them on CI's slow machines (CI-FIX, 2026-12-23: a frame of
+     * several seconds there could run past the 8 s window between the opponent's answer falling due and the frame that
+     * delivers it, or past the 15 s cooldown before a tap that checks it). The rings and bars follow (they drain over
+     * the window and the cooldown).
+     */
+    tempoRules: (r: Partial<TempoRules>): void => {
+      this.rules = { ...this.rules, ...r };
+    },
   };
 
   dispose(): void {
@@ -214,7 +227,7 @@ export class LiveMatch implements LiveHud {
   }
 
   private step(input: TempoInput): TempoEffect[] {
-    const { s, fx } = tempoStep(this.state, input);
+    const { s, fx } = tempoStep(this.state, input, this.rules);
     const changed = s !== this.state;
     this.state = s;
     for (const f of fx) {

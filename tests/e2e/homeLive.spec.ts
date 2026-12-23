@@ -13,6 +13,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { pastOnboarding } from './helpers';
 
 test.use({ viewport: { width: 844, height: 390 } });
+// Each case's own waits (the boot, the island going live, a return's 60 s wait for its still troops) add up to more
+// than Playwright's default 30 s, which a busy machine ran out of: CI's WebKit on the return case (2026-12-22, twice),
+// three cases here under load. The waits themselves still bound each step.
+test.describe.configure({ timeout: 180_000 });
 
 type MenuStages = { shared: { alive: boolean }; lastHome: { debug(): { actors: number[] } } | null };
 type Controller = { save: { peek(): { settings: object } }; setSave(s: object, o?: object): void };
