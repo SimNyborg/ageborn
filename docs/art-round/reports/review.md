@@ -3694,3 +3694,29 @@ catch-up, no cue, no lost command, and the two play the same. CI-FIX's path star
 software-GL browsers, a weak phone): a second quiet window measures 12x and 20x and the hidden tab by the page's real
 visibility path (live.spec's way: hidden, then visible with the wall clock moved on 8 s; the first window's hidden tab
 used the dev hook `live.dev.away`, which the two builds treat differently, so it is not counted).
+
+### 6. SIG-AI job 4: the shield answer keeps the bot's card variety (e20ef4d)
+
+Job 8's S2-1 was the one-card stream: against a player who holds a shield ball the bot trained one card in runs of
+40 and more. Re-checked with job 8's own grids (`item6/ordinary10.ts` = job 8's `ordinary.ts` with `SIG=1` for drop
+1's content, the dev `?sig=1`; through `heavy.sh` on round 8; results `item6/grid_{short,med}_sig{0,1}.txt`). The
+bot's longest run of one card per match, mean over the rows (largest in brackets):
+
+| Grid (each seed from both seats) | Player | Live 35372c9 | Job 3 (job 8) | Round 8, live content | Round 8, drop 1 |
+|---|---|---|---|---|---|
+| Short War, Echo V/VII/X | Balanced holder | 7.4 (21) | 40.0 (77) | 7.5 (28) | 7.4 (16) |
+| | Archer holder | 11.5 (33) | 43.4 (75) | 8.1 (24) | 9.5 (38) |
+| | Long range holder | 7.0 (18) | 36.6 (72) | 5.4 (14) | 5.7 (13) |
+| | Balanced on Charge | 6.2 (13) | 6.2 (13) | 6.9 (27) | 6.7 (27) |
+| Medieval window, Echo and Tempest V/VII/X | Balanced holder | 6.5 (17) | 25.4 (62) | 7.1 (15) | 6.8 (15) |
+| | Archer holder | 6.6 (24) | 22.1 (65) | 7.0 (17) | 6.8 (15) |
+| | Long range holder | 4.8 (14) | 13.9 (52) | 5.4 (15) | 5.4 (15) |
+
+The streaks are back at the live bot's length, with drop 1 and without. Two single matches stand out and are not the
+shield answer's: one Short War against the archer holder with drop 1 (a run of 38; that row's mean is 9.5), and one
+against the Balanced player on Charge at tier V (27, where live's longest was 13; the shield read never wakes for a
+Charge player, so it comes with F1-AI's stance changes, item 1). Both are one match in 60; the means did not move.
+
+**Verdict, item 6: can ship.** S2-1 is fixed. Asks: 0 S1, 0 S2, 1 nit (trace the 27-run against a Charge player at
+tier V in Short War, seed and seat in `grid_short_sig0.txt`'s T5 row, and the 38-run with drop 1, when F1-AI or SIG-AI
+next touch the bot).
