@@ -63,6 +63,13 @@ export interface AttackRt extends AttackState {
   /** Shove (A18.17.3): swings started since the last shove swing, and whether the pending one shoves (shove attacks only). */
   swings?: number;
   shoveSwing?: boolean;
+  /**
+   * Focus (signatures drop 2, A18.17.17; focus attacks only, hashed then): the target of the run of hits, the step of
+   * the last swing started on it (0 = no run), and the tick its last hit landed.
+   */
+  focusId?: number;
+  focusStep?: number;
+  focusTick?: number;
 }
 
 export interface UnitRt extends UnitState {
@@ -138,6 +145,17 @@ export interface UnitRt extends UnitState {
    * leaper comes near (the end timer, the formations' one hashed state; present only on troops that saw a threat).
    */
   squareUntil?: number;
+  /** Burn (signatures drop 2, A18.17.17): who the ticks are credited to, present only while the troop burns (hashed then). */
+  burnBy?: BurnCredit;
+}
+
+/** The source a Burn's ticks are credited to (A18.17.17): kills and bounty as for its hits. */
+export interface BurnCredit {
+  id: number;
+  card: CardId;
+  kind: KillerKind;
+  side: Side;
+  dmgType: DmgType;
 }
 
 export interface QueueItemRt extends QueueItem {
@@ -181,6 +199,10 @@ export interface ProjectileRt extends ProjectileState {
   shoveKb: number;
   /** Shove (A18.17.3): a shove shot; it staggers its primary (hashed when set). */
   shove: boolean;
+  /** Focus (A18.17.17): the step multiplier of a focus attack's shot, bp (set on focus shots only, hashed then). */
+  focusBp?: number;
+  /** Rampage (A18.17.17): extra targets for the shot's area (set on rampaging shots only, hashed then). */
+  extraTargets?: number;
 }
 
 export interface CastRt extends PowerCastState {
@@ -294,6 +316,10 @@ export interface Impact {
   shoveKb: number;
   /** Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its primary for this share of the hit, bp (0 = none). */
   wedgeBp: number;
+  /** Focus (A18.17.17): the multiplier of a focus attack's step on the primary, bp; outside the cap, Brace keeps it. Absent = ×1. */
+  focusBp?: number;
+  /** Rampage (A18.17.17): targets added to the area's count (cleave, pierce, chain) or cap (splash, follow-behind, line). */
+  extraTargets?: number;
 }
 
 /** A queued displacement, applied after all damage in step 13 (A2.7 Knockback and pulls). */
