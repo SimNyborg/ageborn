@@ -1,9 +1,11 @@
 /**
- * Signature tells on the lane (`?dev=1#sigfx/<scene>`; DESIGN A18.17, queue items 51 and 52, drop 1, track SIG-VIEW).
+ * Signature tells on the lane (`?dev=1#sigfx/<scene>`; DESIGN A18.17, queue items 51 and 52, drops 1 and 2, tracks
+ * SIG-VIEW and VIEW-2).
  *
- * The real art and battle view on the drop-1 content, in two kinds of scene:
+ * The real art and battle view on the newest drop's content, in two kinds of scene:
  * - scripted (`wall`, `charge`, ..., the G9 pair `stress` and `stressLive`): a hand-written stream of the drop-1 events,
- *   so every tell can be judged frame by frame, also those the sim does not emit yet;
+ *   so every tell can be judged frame by frame, also those the sim does not emit yet; the drop-2 scenes (`burn`, `focus`,
+ *   `backstep`, `tunnel`, ..., the G9 `stress2`) are in `scenes2.ts`;
  * - real (`r.wall`, `r.charge`, ...; `real.ts`): the real sim with troops placed by its debug spawn, so a tell is seen
  *   as the sim really plays it.
  *
@@ -22,9 +24,12 @@ import { BattleView, cloneFeelConfig, DEFAULT_VIEW_SETTINGS, defaultFeelConfig, 
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { REAL_SCENES, RealRun, sigLogEntry } from './real';
-import { ev, SCENES, ScriptSim, sigContent, type Scene } from './scenes';
+import { ev, SCENES as SCENES_1, sigContent, type Scene } from './scenes';
+import { SCENES_2, ScriptSim2 } from './scenes2';
 
-export const title = 'Signature tells (drop 1)';
+const SCENES: Record<string, Scene> = { ...SCENES_1, ...SCENES_2 };
+
+export const title = 'Signature tells (drops 1 and 2)';
 
 interface SigFxApi {
   ready: boolean;
@@ -105,7 +110,7 @@ function SigFxPage() {
         const mod = load ? await load() : undefined;
         if (mod?.createArtProvider) {
           art = mod.createArtProvider({ quality: lite ? 'lite' : 'high', dpr: Math.min(2, window.devicePixelRatio || 1) });
-          await art.preload(['stone', 'bronze', 'medieval']);
+          await art.preload(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial']);
         }
       }
       const build = (name: string): void => {
@@ -129,7 +134,7 @@ function SigFxPage() {
           const s = SCENES[name] ?? (SCENES['wall'] as Scene);
           scene = SCENES[name] ? name : 'wall';
           const config: MatchConfig = { ...fakeMatchConfig(), content: s.live ? liveContent : content };
-          const script = new ScriptSim({ events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config }, s.moves ?? {});
+          const script = new ScriptSim2({ events: [...s.events, ev(400, { e: 'queueChanged', side: 0 })], config }, s.moves ?? {});
           sim = script;
           title = s.title;
           stepSim = () => script.step([]);

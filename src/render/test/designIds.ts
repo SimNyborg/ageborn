@@ -62,6 +62,10 @@ export const A14_EFFECT_IDS = new Set([
   'fx.momentum_trail', 'fx.charge_hit', 'fx.cover_glance', 'fx.cover_arc', 'fx.hardened_clink', 'fx.shatter', 'fx.aim_line',
   'fx.shove_dust', 'fx.war_cry_ring', 'fx.raider_trail', 'fx.plunder_coins', 'fx.formation_band', 'fx.shield_glance',
   'fx.tortoise_lock', 'fx.formation_glyph', 'fx.state_icon',
+  // Signatures drop 2 (DESIGN A18.17.17, docs/signatures/PLAN-2.md 6.4; track VIEW-2): Burn, Focus, Backstep, Tunnel,
+  // Overrun, Rampage and Spotting
+  'fx.burn', 'fx.burn_tick', 'fx.focus_heat', 'fx.backstep_dust', 'fx.tunnel_burst', 'fx.tunnel_mound', 'fx.tunnel_trail',
+  'fx.surface_crack', 'fx.trample', 'fx.rampage', 'fx.spot_mark',
 ]);
 
 const AGES = ['stone', 'bronze', 'medieval', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic'];
