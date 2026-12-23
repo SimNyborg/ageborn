@@ -11,7 +11,9 @@ The frame, the same rule on every card:
   centre 45% from the left (room on the side the card faces); headwear may rise to 3% under the top edge and no
   higher, a brim stops 2% inside the sides, and the chin stays above 80% (the shoulders show), the frame widening
   (a smaller head) only as far as that needs;
-- any other head (a helmet with a visor, a beast, a machine's face) is framed the same way on its joint's box.
+- any other head (a helmet with a visor, a beast, a machine's face) is framed the same way on its joint's subtree
+  (a snout or a jaw stays inside), or, when a long appendage makes that half again taller or wider than the head's own
+  parts (a trunk), on the own parts, the appendage free to leave the frame at a side or the bottom.
 The render is made at twice the size and filtered down; its outlines are drawn for this size (6 px outer, 3 px
 interior at 320 px), not the sheets' (about 3 lu and 1.2 lu, far too heavy this close).
 
@@ -46,8 +48,10 @@ DST = os.path.join(HERE, "..", "..", "public", "art", "portraits")
 # over its machine (the damage bundle's order, `probe.HEAD_NAMES`, leads with the mount's head instead).
 HEADS = ("head", "khead", "chief_head", "c_head", "p_head", "crew_head", "cmdr", "pilot", "driver", "peek", "archer0",
          "g0", "m_head", "nh", "hhead", "bhead", "nbh", "eyes")
-# Cards whose portrait head is another joint than the order above gives (a pair's front man, a crew's gunner).
-OWN = {}
+# Cards whose portrait head is another joint than the order above gives: a beast card's riders are not its subject
+# (the Matriarch's cave kids, the War Elephant's crew), so the beast's own head is. "whole": a machine whose crew is a
+# face at a window frames the whole machine (the Armoured Train: its driver's window alone read as a porthole).
+OWN = {"mammoth_matriarch": "head", "war_elephant": "head", "armoured_train": "whole"}
 
 # -- recording what the build makes (patched in before any unit module is imported) ----------------------------------
 KIT = []      # (joint, centre, radii) of each head-kit head of the rig being built
@@ -114,9 +118,9 @@ def _subtree(rig, joint):
     return out
 
 
-def joint_box(rig, joint):
-    """The screen box of the visible parts on `joint` and the joints under it."""
-    js = set(_subtree(rig, joint))
+def joint_box(rig, joint, own=False):
+    """The screen box of the visible parts on `joint` and the joints under it (`own`: on `joint` alone)."""
+    js = {joint} if own else set(_subtree(rig, joint))
     pts = []
     for p in rig.parts:
         o = p["obj"]
@@ -148,12 +152,16 @@ def pick_head(rig, slug):
     with_parts = {p["joint"] for p in rig.parts if not p["obj"].hide_render}
     want = OWN.get(slug) or OWN.get(base)
     kit = [k for k in KIT if k[0] in with_parts]       # a head hidden in the idle pose is not the portrait's
+    if want == "whole":
+        b = _box(_screen([tuple(p["obj"].matrix_world @ v.co) for p in rig.parts if not p["obj"].hide_render
+                          for v in p["obj"].data.vertices]))
+        return "whole", b, b, "whole"
     if want:
         hit = [k for k in kit if k[0] == want]
         if hit:
             j, c, r = hit[0]
             return j, skull_box(rig, j, c, r), joint_box(rig, j), "kit"
-        return want, joint_box(rig, want), joint_box(rig, want), "joint"
+        return (want,) + _joint_head(rig, want)
     for name in HEADS:
         hit = [k for k in kit if k[0] == name]
         if hit:
@@ -164,8 +172,7 @@ def pick_head(rig, slug):
         return j, skull_box(rig, j, c, r), joint_box(rig, j), "kit"
     for name in HEADS:
         if name in rig.joints and any(j in with_parts for j in _subtree(rig, name)):
-            b = joint_box(rig, name)
-            return name, b, b, "joint"
+            return (name,) + _joint_head(rig, name)
     from ageborn_art import probe
     spec = probe.resolve_body(rig, base)["head"]
     j = spec[1][0] if spec[0] == "joints" else spec[1]
@@ -173,8 +180,31 @@ def pick_head(rig, slug):
     return j, b, b, "probe"
 
 
-def frame_for(skull, box):
-    """(left, top, size) of the portrait frame in screen lu, by the rule in the module docstring."""
+def _joint_head(rig, joint):
+    """(skull, box, kind) of a head that is not the head kit's (a helmet, a beast, a machine): the whole head (its
+    joint's subtree: a wolf's snout, a dragon's jaw) is the skull and stays inside the frame, unless a long appendage
+    makes it half again taller or wider than the head's own parts (a mammoth's or an elephant's trunk): then the own
+    parts are the skull and the appendage may leave the frame at a side or the bottom ("joint-own")."""
+    sub = joint_box(rig, joint)
+    own = joint_box(rig, joint, own=True)
+    if own and sub:
+        oh, ow = own[3] - own[1], own[2] - own[0]
+        sh, sw = sub[3] - sub[1], sub[2] - sub[0]
+        if sh > 1.5 * max(oh, 1e-6) or sw > 1.5 * max(ow, 1e-6):
+            return own, sub, "joint-own"
+    return sub, sub, "joint"
+
+
+def frame_whole(box):
+    """(left, top, size) framing a whole machine: centred, 5% margins."""
+    x0, y0, x1, y1 = box
+    F = max(x1 - x0, y1 - y0) / 0.90
+    return (x0 + x1) / 2 - F / 2, (y0 + y1) / 2 + F / 2, F
+
+
+def frame_for(skull, box, side_fit=True):
+    """(left, top, size) of the portrait frame in screen lu, by the rule in the module docstring. `side_fit`: keep the
+    box inside the sides (a head-kit head's brim); a beast's snout, trunk or jaw may leave the frame at the side."""
     sx0, sy0, sx1, sy1 = skull
     bx0, by0, bx1, by1 = box
     F0 = SIZE / PX_PER_LU
@@ -184,9 +214,13 @@ def frame_for(skull, box):
         top = max(sy1 + TOP * F, by1 + HAT * F)
         pref = cx - LEAD * F
         # a brim or a snout wider than the margins allow: slide the frame (at most 10% of its size), then widen it
-        lo, hi = bx1 - (1 - SIDE) * F, bx0 - SIDE * F
-        left = min(max(pref, lo), hi) if lo <= hi else pref
-        fits = sy0 >= top - CHIN * F and lo <= hi and abs(left - pref) <= 0.10 * F + 1e-9
+        if side_fit:
+            lo, hi = bx1 - (1 - SIDE) * F, bx0 - SIDE * F
+            left = min(max(pref, lo), hi) if lo <= hi else pref
+            fits = sy0 >= top - CHIN * F and lo <= hi and abs(left - pref) <= 0.10 * F + 1e-9
+        else:
+            left = pref
+            fits = sy0 >= top - CHIN * F
         if fits or F >= F0 * MAX_ZOOM_OUT:
             return left, top, F
         F *= 1.02
@@ -216,7 +250,7 @@ def render_card(slug, out_dir, hull_fn, log=print):
     rig.apply(pose)
     render._update()
     joint, skull, box, kind = pick_head(rig, slug)
-    left, top, F = frame_for(skull, box)
+    left, top, F = frame_whole(box) if kind == "whole" else frame_for(skull, box, side_fit=(kind != "joint-own"))
     p = SIZE / F                          # px per lu at SIZE
     # interior lines for this size: every hull rebuilt thinner (HULL_PX at SIZE for the default 1.2 lu hull)
     k = HULL_PX / (1.2 * p)
@@ -276,7 +310,9 @@ def _down(arr, size):
     return np.clip(out, 0, 1)
 
 
-QUALITY = {"base": 88, "team": 80}
+# WebP quality: q80 is indistinguishable from q88 at twice the card size and costs 14% fewer bytes; the grey team
+# layer only carries shading under a tint (the Q5 trial: 17 cards 358 KB as palette PNGs, 377 KB at these settings)
+QUALITY = {"base": 80, "team": 70}
 
 
 def _webp(arr, path, team=False):

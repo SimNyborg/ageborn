@@ -32,7 +32,7 @@
  * format, clips, frame counts, step durations, impact frames and anchor keys, with `meta.ageborn.visualId =
  * "unit.<slug>@<skinId>"`, `skinOf = "unit.<slug>"`, `skin = "<skinId>"`, frame names prefixed
  * `<slug>@<skinId>_`, and an extras sheet with `extrasOf: "<slug>@<skinId>"` exactly when the unit has one.
- * A skin's card still is used when both `art/portraits/<slug>@<skinId>.png` and `_team.png` exist (`still`).
+ * A skin's card still is used when both `art/portraits/<slug>@<skinId>.webp` and `_team.webp` exist (`still`).
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -296,7 +296,7 @@ export function collect(unitsDir = UNITS, portraitsDir = PORTRAITS) {
       const [unitHd, skinHd] = pair('.hd');
       const [unitXHd, skinXHd] = pair('.x.hd');
       const o = { unit, unitX, skin: sk, skinX, unitHd, skinHd, unitXHd, skinXHd };
-      const still = existsSync(path.join(portraitsDir, `${base}.png`)) && existsSync(path.join(portraitsDir, `${base}_team.png`));
+      const still = existsSync(path.join(portraitsDir, `${base}.webp`)) && existsSync(path.join(portraitsDir, `${base}_team.webp`));
       skins.push(summarizeSkin(f, age, o, still));
     }
   }

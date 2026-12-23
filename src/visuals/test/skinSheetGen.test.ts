@@ -17,7 +17,7 @@ import { UNIT_SHEETS } from '../unitSheets.gen';
 const JSONS = import.meta.glob<SheetJson>(['/public/art/units/*/*.json', '!/public/art/units/*/*.hd.json'], { eager: true, import: 'default' });
 const HD = import.meta.glob<SheetJson>('/public/art/units/*/*.hd.json', { import: 'default' });
 const BONKER_HD = import.meta.glob<SheetJson>(['/public/art/units/stone/bonker.hd.json', '/public/art/units/stone/bonker.x.hd.json'], { eager: true, import: 'default' });
-const PORTRAITS = new Set(Object.keys(import.meta.glob('/public/art/portraits/*.png', { query: '?url', import: 'default' })));
+const PORTRAITS = new Set(Object.keys(import.meta.glob('/public/art/portraits/*.webp', { query: '?url', import: 'default' })));
 
 const sheet = (age: string, name: string): SheetJson | null => JSONS[`/public/art/units/${age}/${name}.json`] ?? null;
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;

@@ -1,9 +1,10 @@
 /**
  * Card portraits for units drawn with 3D sprite sheets (art director review fix 10): a still rendered
- * by the Blender pipeline (`art/blender/gen_portraits.py`) at 256 px, as a base image plus a grey team
- * layer, composited here on the same age plate and foil frame as the procedural portraits, with the
- * team layer tinted in the side's colour. `null` when the still is missing (the caller then draws the
- * procedural portrait).
+ * by the Blender pipeline as a base image plus a grey team layer, composited here on the same age plate
+ * and foil frame as the procedural portraits, with the team layer tinted in the side's colour. A card's
+ * still is a 320 px head-and-shoulders RGBA WebP since Q5 (audit T-R1, 2026-12:
+ * `art/blender/render_portraits.py`); a fort's is a PNG. `null` when the still is missing (the caller then
+ * draws the procedural portrait).
  */
 import type { AgeId, Foil } from '@/contracts/ids';
 import { drawPortraitPlate, foilFrame } from '../portraits';
@@ -12,8 +13,8 @@ import { imageLedger } from '../textureMemory';
 import { skinSheetOf, skinStillBase } from '../skinSheets';
 
 /**
- * Units whose sheet is installed but whose card still is not rendered yet (`art/blender/gen_portraits.py`
- * needs the render frames). They keep the procedural portrait, so the game never requests a missing file.
+ * Units whose sheet is installed but whose card still is not rendered yet (`art/blender/render_portraits.py`).
+ * They keep the procedural portrait, so the game never requests a missing file.
  * `src/visuals/test/unitSheets.test.ts` fails once a still appears, so this list shrinks with the art.
  */
 export const UNITS_WITHOUT_STILLS: ReadonlySet<string> = new Set<string>();
@@ -95,6 +96,15 @@ export class LruLoads<T> {
   }
 }
 
+/**
+ * A still's two files from its base url (`portraitStillBase`): `<url>.webp` and `<url>_team.webp` for a card
+ * (`art/portraits/`), `<url>.png` and `<url>_team.png` for a fort (`art/forts/<age>/<slug>.portrait`).
+ */
+export function stillFiles(url: string): readonly [base: string, team: string] {
+  const ext = /(?:^|\/)art\/portraits\//.test(url) ? 'webp' : 'png';
+  return [`${url}.${ext}`, `${url}_team.${ext}`];
+}
+
 /** The decoded portrait stills this cache holds (the memory hook, `textureMemory.ts`). */
 const ledger = imageLedger('portraitStills');
 
@@ -118,13 +128,13 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Loads a card's two stills (`<url>.png` and `<url>_team.png`, as `renderStillPortrait` asks for them) into the cache
- * ahead of its portrait (VS's warm-up of the battle's cards, W4 review job 3 nit 4); settles once both have loaded or
- * failed.
+ * Loads a card's two stills ({@link stillFiles}, as `renderStillPortrait` asks for them) into the cache ahead of its
+ * portrait (VS's warm-up of the battle's cards, W4 review job 3 nit 4); settles once both have loaded or failed.
  */
 export function warmStillPortrait(url: string): Promise<void> {
   if (typeof Image === 'undefined') return Promise.resolve();
-  return Promise.allSettled([loadImage(`${url}.png`), loadImage(`${url}_team.png`)]).then(() => undefined);
+  const [base, team] = stillFiles(url);
+  return Promise.allSettled([loadImage(base), loadImage(team)]).then(() => undefined);
 }
 
 /** Lets go of every cached still (the page is going away: the provider's `releaseAll`). */
@@ -135,7 +145,7 @@ export function forgetPortraitStills(): void {
 const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 
 export interface StillPortraitOptions {
-  /** URL of the still without extension (`<base>.png` and `<base>_team.png`). */
+  /** URL of the still without extension (its two files: {@link stillFiles}). */
   url: string;
   age: AgeId | null;
   size: number;
@@ -156,8 +166,9 @@ export async function renderStillPortrait(o: StillPortraitOptions): Promise<stri
   try {
     // both stills are asked for at once: on a slow link the team layer used to wait for the base still's
     // whole download first (Track RUNTIME's opening runs: cards drawn at 10-11 s instead of about 7)
-    const teamLoad = loadImage(`${o.url}_team.png`).catch(() => null);
-    base = await loadImage(`${o.url}.png`);
+    const [baseUrl, teamUrl] = stillFiles(o.url);
+    const teamLoad = loadImage(teamUrl).catch(() => null);
+    base = await loadImage(baseUrl);
     team = await teamLoad;
   } catch {
     return null;
