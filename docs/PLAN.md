@@ -372,3 +372,4 @@ What drives traction, strongest evidence first. "Confirmed" needs n >= 3 per var
 - 2026-12-22 12:35: DV38 and story-dv38 posted (batch 2 start).
 - 2026-12-22 evening: DV38 (Tue, Christmas dilemma) 108 at 9 h, 50 % skip, at the weekday wall so far. DV37 169 at 34 h. Followers 163, no new comments. No plan change.
 - 2026-12-23: daily run (batch 2 active: no new content). Token OK.
+- 2026-12-23 19:53: DV39 and story-dv39 posted.
