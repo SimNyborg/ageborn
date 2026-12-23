@@ -1,4 +1,8 @@
-"""Card portrait stills from the rendered unit frames (art director review fix 10).
+"""SUPERSEDED (Q5, 2026-12): the card stills are rendered by `render_portraits.py` as 320 px head-and-shoulders RGBA
+WebP, and the game loads only those (`src/visuals/adapters/atlasPortrait.ts`). This script still writes the old PNG
+crops below; the Legion's `portrait()` uses its helpers.
+
+Card portrait stills from the rendered unit frames (art director review fix 10).
 
 For each unit, the first idle frame of the @2x render (outlined, team layer separate) is cropped
 to a three-quarter bust (tall units) or the whole body (wide units), padded to a square and

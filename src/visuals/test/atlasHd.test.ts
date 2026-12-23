@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hdSheetUrl, wantsHdSheets } from '../adapters/atlas';
-import { portraitStillBase } from '../adapters/atlasPortrait';
+import { portraitStillBase, stillFiles } from '../adapters/atlasPortrait';
 
 describe('HD unit sheets and portrait stills', () => {
   it('maps a unit sheet to its HD sheet and leaves other sources alone', () => {
@@ -19,5 +19,17 @@ describe('HD unit sheets and portrait stills', () => {
   it('finds the card still of a unit sheet', () => {
     expect(portraitStillBase('art/units/medieval/footman.json')).toBe('art/portraits/footman');
     expect(portraitStillBase('art/bases/stone.json')).toBeNull();
+  });
+
+  it('loads a card still as WebP and a fort still as PNG (Q5)', () => {
+    expect(stillFiles('art/portraits/footman')).toEqual(['art/portraits/footman.webp', 'art/portraits/footman_team.webp']);
+    expect(stillFiles('/ageborn/art/portraits/bonker@pumpkin_head')).toEqual([
+      '/ageborn/art/portraits/bonker@pumpkin_head.webp',
+      '/ageborn/art/portraits/bonker@pumpkin_head_team.webp',
+    ]);
+    expect(stillFiles('art/forts/stone/palisade.portrait')).toEqual([
+      'art/forts/stone/palisade.portrait.png',
+      'art/forts/stone/palisade.portrait_team.png',
+    ]);
   });
 });

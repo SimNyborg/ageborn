@@ -225,10 +225,10 @@ describe("a match's opening (the provider)", () => {
       landBase();
       await settle(30);
       const at = (k: string): number => order.indexOf(k);
-      expect(at('still art/portraits/footman.png')).toBeGreaterThan(0);
-      expect(at('still art/portraits/footman_team.png')).toBeGreaterThan(0);
-      expect(at('unit art/units/medieval/footman.json')).toBeGreaterThan(at('still art/portraits/footman_team.png'));
-      expect(at('unit art/units/medieval/longbowman.json')).toBeGreaterThan(at('still art/portraits/footman_team.png'));
+      expect(at('still art/portraits/footman.webp')).toBeGreaterThan(0);
+      expect(at('still art/portraits/footman_team.webp')).toBeGreaterThan(0);
+      expect(at('unit art/units/medieval/footman.json')).toBeGreaterThan(at('still art/portraits/footman_team.webp'));
+      expect(at('unit art/units/medieval/longbowman.json')).toBeGreaterThan(at('still art/portraits/footman_team.webp'));
       expect(stills.map((s) => s.fetchPriority)).toEqual(['high', 'high']);
       // the HUD's cards only: the foe's are not shown
       expect(order.some((u) => u.includes('portraits/longbowman'))).toBe(false);

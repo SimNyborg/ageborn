@@ -71,7 +71,7 @@ export interface SkinSheetSummary extends UnitSheetSummary {
   skinOf: string;
   /** The skin id (`SkinDef.id`). */
   skin: string;
-  /** Both card stills (`art/portraits/<slug>@<skinId>.png` and `_team.png`) are installed. */
+  /** Both card stills (`art/portraits/<slug>@<skinId>.webp` and `_team.webp`) are installed. */
   still: boolean;
 }
 

@@ -28,9 +28,9 @@ two sheets per unit: `<slug>.hd.json/.png` (2.46 px/lu) and `<slug>.json/.png` (
 downsampled from the same frames). Bases and turrets (`world/`) do not use v3.
 
 ```sh
-# every unit, then install into public/art/units/<age>/ and regenerate the summary and portraits
+# every unit, then install into public/art/units/<age>/, render the card stills and regenerate the summary
 .venv-blender/bin/python art/blender/render_all.py --out /tmp/v3 --units all --no-fx --no-mockup --v3 --no-previews --install
-.venv-blender/bin/python art/blender/gen_portraits.py /tmp/v3
+.venv-blender/bin/python art/blender/render_portraits.py all
 node art/blender/gen_unit_manifest.mjs
 ```
 
@@ -157,8 +157,8 @@ Do one age at a time; keep raw frames for that age only (`--out` under the scrat
    110 ms, so the carry pose may differ from the guard. Do not add a spawn clip to "fix" a glide.
 9. **Render and install**: `render_all.py --out <scratch> --units a,b --no-fx --no-mockup --v3
    --no-previews --install` (two processes in parallel, two units each), then
-   `node art/blender/gen_unit_manifest.mjs`, `gen_portraits.py` if idle frames changed (it needs the
-   raw frames, so run it before deleting `_frames/`), and `node art/blender/check_timing.mjs`.
+   `node art/blender/gen_unit_manifest.mjs`, `render_portraits.py <slug>` if the head or the idle pose
+   changed (it renders the card still itself; see "Card stills"), and `node art/blender/check_timing.mjs`.
 10. **Check** each unit: `check_walk.py` for its gait, the colour rule and team coverage in the render
     log (`failingFrames` empty), the extras sheet within the budget (ANIM_SPEC 5), the A/B/C hold and
     impact strip (`extremes.py`), and a real match: an AI vs autoplayer sandbox battle
@@ -449,7 +449,7 @@ trackers, poses and clips; skin materials (the palette recolours every part, int
 `look.remap`), patterns and replacement parts. `render_all.py --units bonker --skins` (or `--units
 bonker@pumpkin_head`) renders the unit and its skins: `<slug>@<skin>[.x][.hd].{png,json}` with
 `visualId unit.<slug>@<skin>`, `skinOf`, `skin`, frame names `<slug>@<skin>_...` and `extrasOf
-<slug>@<skin>`, installed next to the unit's sheets; `gen_portraits.py <out> <slug>@<skin>` writes its card
+<slug>@<skin>`, installed next to the unit's sheets; `render_portraits.py <slug>@<skin>` writes its card
 stills. After a skin render `look2d.parity` (also `skin_parity.py`) checks DESIGN A5.8 clarity parity
 against the unit's sheet: the same clip timing and anchors, silhouette IoU >= 0.85 on every frame, the same
 IoU inside 12 lu of every weapon anchor (outside the death, where weapons are thrown away), team zones on
@@ -807,3 +807,28 @@ existing unit as a template, add the slug to `UNITS` in `render_all.py`, and ite
 `preview.py` (watch the black silhouette row and the printed team share). Palette colours
 come from the DESIGN A11 age table; keep large non-team areas under 40% saturation in the
 team hue bands. If `stats.json` lists clipped frames, enlarge `CANVAS`/`FEET`.
+
+## Card stills (Q5, audit finding T-R1, 2026-12)
+
+`art/blender/render_portraits.py <slug | slug@skin | age | all>` renders each card's still: the first idle frame,
+framed head and shoulders on the card's own head, at 320 x 320 px (twice the largest card art, CardTile "lg" 160 CSS
+px), as `public/art/portraits/<slug>.webp` and the grey team layer `<slug>_team.webp` (RGBA WebP, q80 and q70; the
+game tints the team layer in the side's colour, `src/visuals/adapters/atlasPortrait.ts`). The rule, the same on every
+card:
+- the head is the card's person: a rider over its mount, a crew member over the machine, a beast's own head; where
+  the rider's face alone does not carry the card, mount and rider are one subject (`BUST` in the script: a beast that
+  carries riders, a horseman whose sabre stands before his face in the idle pose), the mount's own head and every
+  rider's head in one frame, centred, 5% margins; where no face carries the card, the whole unit is framed the same
+  way: a machine whose only face is its sensor eyes (the `eyes` joint), a crew that is a face at a window or hidden in
+  the idle pose (`OWN` "whole"), and a card with no head showing in its idle pose;
+- a head-kit head is drawn at 9 px/lu, its skull's top 12% under the frame's top edge and its centre 45% from the left
+  (room on the side the card faces); headwear rises to 3% under the top edge and no higher, a brim stops 2% inside the
+  sides, and the chin stays above 80% (the shoulders show), the frame widening only as far as that needs;
+- any other head (a helmet with a visor, a beast, a machine) is framed the same way on its joint's subtree (a snout
+  or a jaw stays inside), or on its own parts when a long appendage (a trunk) makes the subtree half again taller or
+  wider, the appendage free to leave the frame;
+- the render is made at twice the size and filtered down, with outlines drawn for this size (6 px outer, 3 px interior
+  at 320 px; the sheets' 3 lu and 1.2 lu lines are far too heavy this close).
+`--probe <json>` writes each card's portrait head without rendering (the review boards centre on it). The sheets,
+clips and damage bundles are not touched. `gen_portraits.py` (the old 256 px palette PNG crops of the sheet frames)
+is superseded: the game loads only the WebP stills.

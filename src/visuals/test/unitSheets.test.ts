@@ -27,7 +27,7 @@ const HD_SHEETS = import.meta.glob<SheetJson>('/public/art/units/*/*.hd.json', {
 /** Extras sheets (ANIM_SPEC P4: attack_b, attack_c, attack_alt), loaded lazily by the game. */
 const X_SHEETS = import.meta.glob<SheetJson>('/public/art/units/*/*.x.json', { eager: true, import: 'default' });
 const PNGS = new Set(Object.keys(import.meta.glob('/public/art/units/*/*.png', { query: '?url', import: 'default' })));
-const PORTRAITS = import.meta.glob('/public/art/portraits/*.png', { query: '?url', import: 'default' });
+const PORTRAITS = import.meta.glob('/public/art/portraits/*.webp', { query: '?url', import: 'default' });
 /** What an extras sheet holds besides aimed variants: the attack variants (ANIM_SPEC P4) and the items 51/52 signature
  * and formation poses (`art/blender/ageborn_art/pipeline.py` POSE_CLIPS; nothing plays them until those items ship). */
 const X_VARIANTS = ['attack_b', 'attack_c', 'attack_alt'];
@@ -117,7 +117,7 @@ describe('unit sprite sheets in the manifest', () => {
       if (def?.kind !== 'atlas' || u.fort) continue;
       // levies draw (and show) their Infantry Common's sheet and still (A16.14.8)
       const slug = /\/([a-z0-9_]+)\.json$/.exec(def.source)?.[1] ?? u.id;
-      const has = stills.has(`/public/art/portraits/${slug}.png`) && stills.has(`/public/art/portraits/${slug}_team.png`);
+      const has = stills.has(`/public/art/portraits/${slug}.webp`) && stills.has(`/public/art/portraits/${slug}_team.webp`);
       expect(portraitStillBase(def.source) !== null, u.id).toBe(has);
       expect(UNITS_WITHOUT_STILLS.has(slug), u.id).toBe(!has);
     }

@@ -13,18 +13,17 @@ Branch `faces` in `S/wt-faces` (from `main-ipy06f` bf70e26). Brief: `docs/art-ro
   `S/faces/logs/render_<unit>.log`). Evidence and checks: section 4. REVIEW (job 7, item 5, commit 2121b8b) passed
   it with one must-fix, S2-1 (lids followed complexion), and two nits (the women's cues, the young and hooded faces'
   hair values); the fixes are re-rendered (section 4.1, `S/faces/tools/s2_batch.sh`) and back with REVIEW.
-- Task 3 (the roll-out, section 5): Stone, Bronze, Gunpowder and Industrial are rendered and committed (main-ipy06f
-  85e8ae7 has the pilot, Stone, Bronze and Gunpowder). REVIEW job 8 (2026-12-22) passed Medieval and Bronze and sent
-  back Stone and Gunpowder: features other than lids followed complexion. The complexions are re-dealt in data
-  (section 3's intro; all six ages pass the widened feature-by-complexion check) and the moved cards re-render in the
-  orchestrator's order: Stone, Gunpowder, Medieval (with the Alchemist's crown knot), Industrial, then all of Modern
-  (`S/faces/tools/j8_batch.sh`, log `S/faces/logs/render_j8.log`); each age is committed once checked (section 5.5).
-  23 helmeted Future and Cosmic cards have their resting visor glyphs in code, not rendered; they come after, with
-  three old nits (the Pulse Trooper's and Ion Ranger's attack_b aimed variants, the Star Leviathan's fold lips).
-  Each age's deck board at card scale goes to the orchestrator before it renders (REVIEW S2-2;
-  `S/faces/tools/deck_board.py`, every card centred on its own head: `render_portraits.py --probe`).
-- Q5 (the card portraits as 320 px head-and-shoulders RGBA WebP; `art/blender/render_portraits.py`) and T-R4's
-  sample avatars come after Future and Cosmic (the orchestrator's order).
+- Task 3 (the roll-out, section 5): every age is rendered and committed. REVIEW job 8 (2026-12-22) sent back Stone and
+  Gunpowder (features other than lids followed complexion); the complexions are re-dealt in data (section 3's intro;
+  all six ages pass the widened feature-by-complexion check) and the moved cards re-rendered (section 5.5): Stone
+  f965376, Gunpowder 303bbbe (both passed by REVIEW), Medieval with the Alchemist's crown knot 4af11db, Industrial
+  f3c08ad, Modern f3a23ed. Future 1a7d83c and Cosmic 3dcf80a carry the helmeted cards' resting visor glyphs and the
+  three old nits (the Pulse Trooper's and Ion Ranger's attack_b aimed variants, the Star Leviathan's fold lips;
+  section 5.7). REVIEW judges Industrial and Modern next, Future and Cosmic in a later round.
+- Q5 (the card portraits as 320 px head-and-shoulders RGBA WebP; `art/blender/render_portraits.py`): done, all 203
+  stills installed, the PNG stills deleted (section 6). T-R4's three sample avatars
+  (`S/faces/tools/avatar_samples.py`, board `S/faces/tools/tr4_board.py`) come after it, for REVIEW and the
+  orchestrator to compare with POLISH's vectors.
 - Task 4 (README): "Faces vary inside an age" in `art/blender/README.md`, "Detail standard".
 - Tools in `S/faces/tools/`: `head_board.py`, `previews.sh`, `lineup.py` (an age's heads before over after at card and
   game scale), `portrait_board.py`, `faces_parity.py` (the clip contract of re-rendered sheets against a git ref,
@@ -1082,3 +1081,113 @@ rule) and the Star Leviathan, every sheet passing on the first pass.
 - The Star Leviathan's fold lips are a step darker (`#A87DD1` for `#B98AE6`): lilac lit hide over the crease rather
   than near-white streaks (`S/faces/boards/leviathan_fold_lips.png`, idle frame 0 before and after).
 - Evidence: `S/faces/boards/deck_cosmic_after.png` against `deck_cosmic_before.png`.
+
+## 6. Q5 (audit finding T-R1): the card stills as head-and-shoulders WebP
+
+The orchestrator's decision (2026-12-22): RGBA WebP at 320 x 320 px (twice the largest card art, CardTile "lg" at
+160 CSS px), the team layer as its own WebP, a dedicated portrait render at about 9 px/lu, and one head-and-shoulders
+frame from the card's own head (riders and crews on their own heads); the bytes measured on a pilot age first; the
+loader change (`src/visuals/adapters/atlasPortrait.ts`, `skinSheets.ts`, `manifest.units.ts`, with their tests)
+made here.
+
+**Why a render, not an export.** The old stills (`art/blender/gen_portraits.py`) were crops of the sheets' raw idle
+frame at about 3.7 px/lu, quantized to 256-colour palette PNGs without dither: soft, banded at the card-tile size, and
+cut at the frame edge on several cards (the audit's T-R1). The raw frames are deleted after each unit and are too
+coarse for a 320 px head and shoulders anyway, so every card's still is rendered again on its own
+(`art/blender/render_portraits.py`, README "Card stills"): the first idle frame of the rig as built, at twice the size,
+outlined for that size and filtered down. The sheets, clips and damage bundles are not touched.
+
+**The frame, the same rule on every card.** The head is the card's person (a rider over its mount, a crew member over
+the machine); a head-kit head is drawn at 9 px/lu with its skull's top 12% under the frame's top edge and its centre
+45% from the left (room on the side the card faces); headwear may rise to 3% under the top edge and never past it, so
+no hat is cut, the frame widening (a smaller head) only as far as that needs; helmets, beasts and machines are framed
+the same way on their head's joint, the whole head inside the frame (a wolf's snout, a dragon's jaw), or on the head's
+own parts when a long appendage (a trunk) would make that half again taller or wider. The exceptions, each in the
+renderer's own tables with its reason, came from reading every card's still at full size next to its old one
+(`S/faces/q5/_z_*.png`); 25 of the 203 stills use them:
+- *a mount and its rider as one subject* (`BUST`, 7 with skins): the mount's own head and every rider's head
+  share one frame, centred with 5% margins. The Mammoth Matriarch and the War Elephant: the beast's head alone came out
+  at about 3 px/lu as a heap of trunk, tusk and knees with the dome cut (`S/faces/q5/_mammoth.png`), and a rider's head
+  alone drops the card's subject. The Hussar, Grand Marshal and Cuirassier hold the sabre upright before the face in
+  the idle pose: framed on the rider's head the blade cut the face in two (`S/faces/q5/_z_gp_old.png`); with the
+  horse's head in the frame the salute reads, as it did on the old whole-unit stills;
+- *the whole unit, centred, 5% margins* (18 with skins), where no face carries the card: a machine whose only
+  face is a pair of sensor eyes (the Crab Mech, Drone Carrier, Particle Cannon, Repair Drone, Walker Mech, Star
+  Fighter: two lights on a white blob, `S/faces/q5/_z_fut.png`); a crew that is a face at a window (the Armoured
+  Train's driver read as a porthole, the Mothership's pilot dome as a glass blob); a crew whose face is hidden in the
+  idle pose (the Scorpion's loader behind the bolt, the Rocket Cart's gunner behind his linstock, the Dive Bomber's and
+  Sky Fortress's pilots down in the cockpit) or seen from behind inside a hull many times his size (the Land
+  Dreadnought, `S/faces/q5/_z_mod.png`); and a card with no head showing in its idle pose (the Attack Drone).
+
+**The pilot (Medieval, 26 cards with skins).** `S/faces/boards/q5_pilot_medieval.png` (before and after at lg 160 and
+xs 64 CSS px, DPR 2). WebP quality 80 for the base and 70 for the team layer: at twice the card size q80 cannot be told
+from q88 and costs 14% fewer bytes. Bytes: 557.6 KB as palette PNGs, 579.8 KB as WebP (+4%), projecting 4.24 MB of PNG
+stills to about 4.4 MB.
+
+**The roll-out (2026-12-23).** All 203 stills (168 units, 35 skins) are rendered by the rule above and installed, and
+the 406 palette PNG stills are deleted (a fort's still stays PNG: `art/forts/<age>/<slug>.portrait.png`). By frame:
+111 head-kit heads (28 at the full 9 px/lu, the rest widened for their headwear: median 7.8 px/lu), 55 other heads on
+their joint, 12 on the head's own parts, 7 mount-and-rider busts and 18 whole units. Bytes, base and team layer
+together (KB):
+
+| Age | Stills | PNG before | WebP after | Change |
+|---|---:|---:|---:|---:|
+| Stone | 28 | 617.1 | 608.1 | -1% |
+| Bronze | 24 | 520.1 | 528.9 | +2% |
+| Medieval | 26 | 557.6 | 583.8 | +5% |
+| Gunpowder | 25 | 569.8 | 613.2 | +8% |
+| Industrial | 24 | 529.3 | 575.7 | +9% |
+| Modern | 25 | 510.0 | 595.4 | +17% |
+| Future | 27 | 547.0 | 663.2 | +21% |
+| Cosmic | 24 | 495.1 | 521.7 | +5% |
+| All | 203 | 4346.0 | 4690.0 | +7.9% |
+
++344 KB in all, inside the +0.7 MB the orchestrator allowed. Future and Modern grow most: their helmets' highlights,
+visor glyphs and chrome carry more detail at 9 px/lu than the old 3.7 px/lu crops could hold.
+
+**The loader.** `stillFiles(url)` in `src/visuals/adapters/atlasPortrait.ts` gives `<url>.webp` and `<url>_team.webp`
+for a card still (`art/portraits/`) and keeps `.png` for a fort's; `gen_unit_manifest.mjs` sets a skin sheet's `still`
+from its WebP pair (`skinSheets.ts`, `manifest.units.ts` documented to match). The tests follow: `atlasHd.test.ts`
+checks both forms, and `unitSheets`, `skinSheetGen` and `openingBases` read the WebP stills. The change went in with
+the first 181 stills in the WIP backup ce10b55 (the orchestrator's order after the container restart), not in a
+commit of its own; `skinSheetGen.test.ts` still looked for PNG skin stills there, fixed in 616485f.
+
+**Checks.** All 406 WebP files decode as 320 x 320 RGBA and every card has its pair. Evidence, old over new at lg and
+xs: `S/faces/boards/q5_<age>.png` (eight ages); the 25 exceptions old beside new at full size:
+`S/faces/boards/q5_exceptions_{a,b,c,d}.png`; contact sheets of the new stills: `S/faces/q5/_cs_<age>.png`. The Army
+screen with the new stills at phone and desktop, DPR 2 (Gunpowder: the sabre riders' busts, the Rocket Cart whole;
+Future: the eyed machines whole, the visor troopers): `S/faces/cards_ec/cards_{gunpowder,future}_{phone,desktop}_q5/`.
+Heavy checks on the export of 279b3c4 (81be0b3 merged with main-ipy06f 7e94cd0): the regenerated pixel table and
+manifests unchanged, typecheck 0, lint 0, vitest (tests/integrity and src/visuals/test) 66 of 67 files, 4037 passed,
+1 skipped; the 67th, `hard-rules.test.ts`, hit its own 30 s limit on "no external requests" at load 40 on 4 cores and
+passes alone (4 of 4, 13 s).
+
+**Left for others.** `gen_portraits.py` stays, marked superseded. `art/blender/styles/realistic/render.py`
+(`post_install`) still calls it, so a realistic-style install would write PNG stills the game no longer reads; that
+style's owner moves it to `render_portraits.py` if it is ever installed. `ageborn_art/skins.py`'s docstring still names
+`gen_portraits.py`.
+
+## 7. T-R4 (not decided): three sample General avatars from existing parts
+
+The orchestrator's ask (2026-12-22): three sample avatars built only from parts that exist now (the head kit's face,
+features, hair and beard; one troop's hat; one troop's top) at 150, 64 and 26 px, while POLISH makes the same three
+looks as restyled vectors; REVIEW and the orchestrator pick a direction.
+
+`S/faces/tools/avatar_samples.py` (scratch, not committed) builds a troop's rig with its head type replaced by the
+look, hides its arms and props (an avatar is a head, a hat and a top), turns it three-quarters to the viewer (yaw -50;
+the face kit lays its decals for the rig's own yaw), poses its first idle frame and frames head and shoulders, rendered
+at 300 px with the portrait renderer's outlines and filtered down. The looks carry the creator's part ids for POLISH:
+
+| Look | Troop (hat, top) | Face | Cloth |
+|---|---|---|---|
+| a_ranger | Carbineer (slouch hat, jacket) | Industrial lean: long nose, almond eyes, arched brows, smirk, ponytail, stubble; warm | brown |
+| b_gunner | Trench Raider (Brodie helmet, field tunic) | Modern bruiser: grin, crop, short beard; brown | slate |
+| c_piper | Javelineer (headband, tunic) | Bronze youth: arched brows, smile, bun, lashes; deep | violet |
+
+Board: `S/faces/boards/tr4_samples.png` (each look at 150, 64 and 26 px, square and in a round chip crop); the
+images in `S/faces/tr4/`. What it shows: the 3D route keeps the game's own sculpt, light and line, so a General sits
+next to the troops without a style break, and the faces still read at 64 px; at 26 px only the hat, the skin and the
+beard carry. Its limits: every part comes with its troop's shape (a cream piece of the Javelineer's kit shows beside the
+Piper's cheek), the hair styles under a hat are the kit's few, and each look here is a render: a creator on this
+route needs per-part layers rendered from the kit and composited at runtime (with their tints), which the vector
+route has by construction.

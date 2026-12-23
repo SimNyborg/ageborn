@@ -17,7 +17,7 @@ import { UNIT_SHEETS } from '../unitSheets.gen';
 const JSONS = import.meta.glob<SheetJson>(['/public/art/units/*/*.json', '!/public/art/units/*/*.hd.json'], { eager: true, import: 'default' });
 const HD = import.meta.glob<SheetJson>('/public/art/units/*/*.hd.json', { import: 'default' });
 const BONKER_HD = import.meta.glob<SheetJson>(['/public/art/units/stone/bonker.hd.json', '/public/art/units/stone/bonker.x.hd.json'], { eager: true, import: 'default' });
-const PORTRAITS = new Set(Object.keys(import.meta.glob('/public/art/portraits/*.png', { query: '?url', import: 'default' })));
+const PORTRAITS = new Set(Object.keys(import.meta.glob('/public/art/portraits/*.webp', { query: '?url', import: 'default' })));
 
 const sheet = (age: string, name: string): SheetJson | null => JSONS[`/public/art/units/${age}/${name}.json`] ?? null;
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -111,7 +111,7 @@ describe('skin sheets (contract C3)', () => {
       const o: SkinSheets = { unit: sheet(age, slug), unitX: sheet(age, `${slug}.x`), skin: sheet(age, id), skinX: sheet(age, `${id}.x`), unitHd: await hd(slug), unitXHd: await hd(`${slug}.x`), skinHd: await hd(id), skinXHd: await hd(`${id}.x`) };
       expect(skinProblems(`${id}.json`, o), path).toEqual([]);
       rows.push(`${age}/${id}`);
-      const still = PORTRAITS.has(`/public/art/portraits/${id}.png`) && PORTRAITS.has(`/public/art/portraits/${id}_team.png`);
+      const still = PORTRAITS.has(`/public/art/portraits/${id}.webp`) && PORTRAITS.has(`/public/art/portraits/${id}_team.webp`);
       expect(SKIN_SHEETS.find((s) => `${s.age}/${s.slug}` === `${age}/${id}`)?.still, `${path} still`).toBe(still);
     }
     expect(SKIN_SHEETS.map((s) => `${s.age}/${s.slug}`).sort()).toEqual(rows.sort());
