@@ -44,9 +44,9 @@ const text = (id: CardId): string => `card.${id}.sig.desc`;
 /** What every shield of hide, bronze or wood stops (A18.17.3): blunt, pierce and slash shots. */
 const SHIELD_STOPS: Extract<AbilityDef, { kind: 'cover' }> = { kind: 'cover', behindLu: 60, bp: 2500, stops: ['blunt', 'pierce', 'slash'] };
 
-/** Momentum (A18.17.3): today's ×2 and knockback, a 120 lu run-up and a +50% charge pace. */
-function momentum(knockback: number): AbilityDef {
-  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 };
+/** Momentum (A18.17.3): today's ×2 and knockback, a 120 lu run-up (the card's own where given) and a +50% charge pace. */
+function momentum(knockback: number, runUpLu = 120): AbilityDef {
+  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu, chargeSpeedBp: 5000 };
 }
 
 /** A War Cry (A18.17.3): every `everyMs` up to 8 allies within `radius` get the timed boons; no shield. */
@@ -207,8 +207,13 @@ const medieval: Record<CardId, UnitPatch> = {
     attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 2000, durationMs: 1500 }] } }, descKey: text('longbowman'),
     signature: sig('longbowman', 'snag', ['footman', 'yeoman_archer', 'kennel_master']),
   },
-  // Momentum "Lance": run-up 120, +50% pace, ×2, knockback 30
-  destrier_knight: { abilities: [momentum(30)], formation: 'charger', descKey: text('destrier_knight'), signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']) },
+  // Momentum "Lance": run-up 160, +50% pace, ×2, knockback 30; damage 54 -> 50 (F1-TUNE, 2026-12-23: the Greatsword
+  // probe read -7.2 against its live row; the run-up gave 1.3 points, ×1.75 none, the pace 1.1; damage 50 brings it to
+  // about 0, so the lance still deals double)
+  destrier_knight: {
+    abilities: [momentum(30, 160)], attackPatches: { 0: { damage: 50 } }, formation: 'charger', descKey: text('destrier_knight'),
+    signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']),
+  },
   pikeman: { formation: 'reach', signature: sig('pikeman', 'reach', ['footman', 'squire_pair', 'flailman']) },
   friar: { signature: sig('friar', 'heal', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
   battering_ram: { signature: sig('battering_ram', 'siege', ['pikeman', 'warhammer_sergeant', 'footman']) },

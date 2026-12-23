@@ -61,7 +61,8 @@ describe('the signature book on drop-1 content (A18.17.7)', () => {
     expect(u('war_elephant').sig?.hardened).toBe(6);
     for (const id of ['boulder_hurler', 'flailman']) expect(u(id).sig?.shatter, id).toBe(true);
     for (const id of ['tuskback', 'war_chariot', 'destrier_knight']) {
-      expect(u(id).sig?.momentum, id).toEqual({ runUp: 120 * LU, multBp: 20000 });
+      // F1-TUNE: the Destrier's run-up is 160 lu
+      expect(u(id).sig?.momentum, id).toEqual({ runUp: (id === 'destrier_knight' ? 160 : 120) * LU, multBp: 20000 });
       expect(u(id).sig?.role, id).toBe('charger');
     }
     for (const id of ['bonker', 'hoplite']) {
