@@ -102,7 +102,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       linkLu: 48,
       shieldWall: { min: 2, behindLu: 100, bp: 3500 },
       phalanx: { damageBp: 2500 },
-      wedge: { min: 2, behindBp: 10000, extraKnockbackLu: 30 },
+      wedge: { min: 2, behindBp: 10000, extraKnockbackLu: 10 },
       pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
       graceMs: 500,
     });
