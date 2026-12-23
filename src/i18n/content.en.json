@@ -89,7 +89,7 @@
     "boulder_hurler": {
       "name": "Boulder Hurler",
       "desc": "Ranged anti-heavy: heaves boulders that deal triple damage to armored and mech targets and go for them first, but half to light units. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Its boulders smash shields and thick hides: they ignore cover and armour, and deal triple damage to armored and mech." },
+      "sig": { "desc": "Its boulders smash shields and thick hides: they ignore cover and armor, and deal triple damage to armored and mech." },
       "strong": "The Woolly Rhino, Hide Shield walls, Heavies and the Mammoth Matriarch.",
       "weak": "Light troops such as the Bonker and Hunting Wolves, and the Sabertooth."
     },
@@ -245,7 +245,7 @@
     "flailman": {
       "name": "Flailman",
       "desc": "Spins a flail overhead and smashes down: each blow hits 2 enemies at once. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its flail swings over shields: hits ignore cover and armour, and smash shields." },
+      "sig": { "desc": "Its flail swings over shields: hits ignore cover and armor, and smash shields." },
       "strong": "Shield walls and shields: its flail swings over them.",
       "weak": "Heavies such as the Destrier Knight and Greatsword Knight, and the Longbowman."
     },
@@ -259,7 +259,7 @@
     "crossbowman": {
       "name": "Crossbowman",
       "desc": "Cranks a heavy crossbow: slow shots that hit hard, and 25% harder against armored targets. Hits ground and air.",
-      "sig": { "desc": "Cranks and aims for about 1.7 s (a line shows the target), then a heavy bolt, 25% harder against armour. A shove or stun spoils it. Hits ground and air." },
+      "sig": { "desc": "Cranks and aims for about 1.7 s (a line shows the target), then a heavy bolt, 25% harder against armor. A shove or stun spoils it. Hits ground and air." },
       "strong": "Armored knights: the Greatsword Knight and Destrier Knight.",
       "weak": "The Footman (blocks its bolt), Squires (bait) and the Kennel Master's hounds."
     },
@@ -277,7 +277,7 @@
     },
     "warhammer_sergeant": {
       "name": "Warhammer Sergeant",
-      "desc": "Anti-heavy hammer: deals triple damage to armored and mech targets and goes for them first. Each hit cracks the armour: the target takes 20% more damage for 3 s. Brace: immune to knockback and charge bonuses.",
+      "desc": "Anti-heavy hammer: deals triple damage to armored and mech targets and goes for them first. Each hit cracks the armor: the target takes 20% more damage for 3 s. Brace: immune to knockback and charge bonuses.",
       "strong": "Armored giants: the Greatsword Knight, Ursa Paladin and Lindworm.",
       "weak": "Light troops: the Footman, Squires and Flailman."
     },
@@ -482,7 +482,7 @@
       "weak": "The Bomb Bowler's splash, and the Alpine Climber, which leaps at him."
     },
     "armoured_car": {
-      "name": "Armoured Car",
+      "name": "Armored Car",
       "desc": "Armored mech vehicle: stops at range 150 and sprays its turret machine gun at ground and air.",
       "sig": { "desc": "Riveted armour: every hit it takes is 12 weaker. It stops at range 150 and sprays its machine gun at ground and air." },
       "strong": "Coal Miners, Carbineers and other small fire.",
@@ -501,7 +501,7 @@
       "weak": "The Trench Mortar and the Alpine Climber: they reach him at the back."
     },
     "armoured_train": {
-      "name": "Armoured Train",
+      "name": "Armored Train",
       "desc": "Legendary armored train. Its turret gun splashes a wide area while a roof machine gun hits ground and air. Below half HP it overheats: it attacks faster and harder.",
       "strong": "Long fights: below half health it overheats.",
       "weak": "The Harpoon Gunner and the Steam Driller (triple damage), and the Clockwork Tinker's soldiers in its way."
@@ -899,7 +899,7 @@
     "event_horizon": { "name": "Plughole", "desc": "Turret: a dark ring at your gate pulses inward, hurting up to 4 ground enemies near the gate each second and slowing them." },
     "meteor_drizzle": { "name": "Meteor Drizzle", "desc": "Whole lane, no aim: a small meteor falls on each of up to 8 enemies nearest your gate, wherever they are, ground and air. Light damage." },
     "pulsar_pulse": { "name": "Lighthouse Sweep", "desc": "A pulsar beam sweeps your half once: up to 6 enemies in the zone, ground and air, take a blast and are stunned for 2 s (Legendaries half as long)." },
-    "star_bulwark": { "name": "Crater Bunker", "desc": "A starlit wall. It stops enemy ground units in front of your turrets, and your troops just behind it take 20% less damage from ranged attacks. Heavies break walls twice as fast; it crumbles after a minute." },
+    "star_bulwark": { "name": "Crater Bunker", "desc": "A bunker dug into a crater's rim. It stops enemy ground units in front of your turrets, and your troops just behind it take 20% less damage from ranged attacks. Heavies break walls twice as fast; it crumbles after a minute." },
     "stardust_snare": { "name": "Glitter Trap", "desc": "Glittering stardust on a Home pad: four times, the first enemy to reach it is stung and slowed for 2 s. Never hits air." }
   },
   "skin": {
@@ -916,15 +916,15 @@
     "tin_tankette": { "name": "Tin Tankette", "look": "A painted wind-up tin toy with a big key on the back" },
     "origami_fortress": { "name": "Origami Fortress", "look": "Folded paper wings and fuselage with crisp creases" },
     "space_cadet": { "name": "Space Cadet", "look": "A 1950s ray gun and a fishbowl helmet" },
-    "chrome_rail": { "name": "Chrome Rail", "look": "Mirror-polished chrome armour and rail cannon" },
+    "chrome_rail": { "name": "Chrome Rail", "look": "Mirror-polished chrome armor and rail cannon" },
     "grandfather_clock": { "name": "Grandfather Clock", "look": "A wooden clock case body with a swinging pendulum" },
-    "starlight_legionnaire": { "name": "Night Shift Deckhand", "look": "Armour patterned with constellations" },
+    "starlight_legionnaire": { "name": "Night Shift Deckhand", "look": "Armor patterned with constellations" },
     "shadow_stalker": { "name": "Shadow Stalker", "look": "A see-through shadow body with a glowing outline" },
     "classic_saucer": { "name": "Classic Saucer", "look": "A 1950s flying saucer with a whip antenna" },
     "pumpkin_head": { "name": "Pumpkin Head", "look": "Carved gourd helmet" },
     "woolly_tuskback": { "name": "Woolly Tuskback", "look": "Shaggy coat, frosty breath puffs" },
     "frost_matriarch": { "name": "Frost Matriarch", "look": "Ice tusks, snow aura" },
-    "tin_can": { "name": "Tin Can", "look": "Dented bucket armour" },
+    "tin_can": { "name": "Tin Can", "look": "Dented bucket armor" },
     "panda_paladin": { "name": "Panda Paladin", "look": "Panda mount, bamboo banner" },
     "toy_soldier": { "name": "Toy Soldier", "look": "Wind-up key on the back" },
     "ghost_corsair": { "name": "Ghost Corsair", "look": "Translucent body with a pale glow" },
@@ -1251,7 +1251,7 @@
     "momentum": { "name": "Momentum", "rule": "After a clear run it charges: it moves faster, and its next hit deals double and knocks back. A slow, a stop or a knockback ends the charge." },
     "cover": { "name": "Cover", "rule": "Its shield covers it and the troops just behind it: they take less from straight shots. Arcs, splash, melee and powers pass." },
     "hardened": { "name": "Hardened", "rule": "Every hit it takes is a little weaker, so small hits barely hurt. Big hits still do." },
-    "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armour." },
+    "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armor." },
     "shove": { "name": "Shove", "rule": "Every third blow staggers the target and spoils its swing or aim." },
     "aimedShot": { "name": "Aimed Shot", "rule": "Aims, with a line to its target, then fires one heavy shot. A shove or a stun spoils the aim." },
     "raider": { "name": "Raider", "rule": "Runs past enemy shooters and supports for the base. Only melee troops, forts and the base stop it." },
@@ -1266,7 +1266,7 @@
     "longRange": { "name": "Long Range", "rule": "Lobs shots in a high arc from far behind the front. Cannot hit troops up close or air." },
     "reach": { "name": "Reach", "rule": "Strikes from the second rank, over the troop in front." },
     "snag": { "name": "Snag", "rule": "Its hits slow the target, and a slowed troop cannot charge." },
-    "sunder": { "name": "Sunder", "rule": "Its hits crack armour: the target takes more damage for a short time." },
+    "sunder": { "name": "Sunder", "rule": "Its hits crack armor: the target takes more damage for a short time." },
     "frenzy": { "name": "Frenzy", "rule": "Below half health it deals more damage and attacks faster." },
     "aura": { "name": "Aura", "rule": "Boosts the allies around it for as long as they stay close." },
     "dread": { "name": "Dread", "rule": "Enemies near it move slower." },

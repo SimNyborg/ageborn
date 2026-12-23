@@ -255,7 +255,7 @@ export const future: RawAgeTables = {
       nameKey: 'card.overclock_engineer.name', descKey: 'card.overclock_engineer.desc', strongVs: [], weakVs: [],
     },
     {
-      // Summoner (X0 M3): projects a Holo Decoy every 6 s, at most 3; a light-pulse shot; followSupport
+      // Summoner (X0 M3): projects a Stand-In every 6 s, at most 3; a light-pulse shot; followSupport
       id: 'holo_projector', kind: 'unit', age: 'future', rarity: 'rare', role: 'support', group: 'support',
       cost: 110, trainMs: 3000, pop: 4, hp: 430, speed: 65, size: 'small',
       tags: ['light', 'bio', 'support', 'ranged', 'ground'],
@@ -340,7 +340,7 @@ export const future: RawAgeTables = {
       nameKey: 'card.drone_carrier.name', descKey: 'card.drone_carrier.desc', strongVs: [], weakVs: [],
     },
     {
-      // Holo Projector's summon (X0 M3): a flickering hologram of a Photon Knight; 1 damage, it draws fire; no pop,
+      // Projectionist's summon (X0 M3): a flickering hologram of a White Knight; 1 damage, it draws fire; no pop,
       // no bounty, always marches
       id: 'holo_decoy', kind: 'unit', age: 'future', rarity: 'common', role: 'infantry', group: 'infantry',
       cost: 0, trainMs: 1500, pop: 2, hp: 320, speed: 75, size: 'small',

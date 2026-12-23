@@ -35,6 +35,11 @@ describe('tray card names keep their letters (item 55, T-U8)', () => {
     expect(at('Searchlight')).toBe('Search|light');
     expect(at('Paratroopers')).toBe('Para|troopers');
     expect(at('Watchtowers')).toBe('Watch|towers');
+    // a long stem keeps its agent suffix apart (REVIEW job 8: "Jave-lineer"); short stems keep the syllable rule
+    expect(at('Javelineer')).toBe('Javelin|eer');
+    expect(at('Volunteer')).not.toBe('Volunt|eer');
+    expect(at('Engineer')).not.toBe('Engin|eer');
+    expect(at('Paladin')).toBe('Pala|din');
     expect(splitWord('Anti-heavy', () => true)).toEqual(['Anti-', 'heavy']);
     expect(breakPoints('Elephant').every((i) => i >= 3 && i <= 5)).toBe(true);
   });

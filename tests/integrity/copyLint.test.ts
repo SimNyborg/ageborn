@@ -8,6 +8,8 @@
  * - no chatbot residue, placeholders or raw keys;
  * - no model sentence shapes ("not just X, it's Y", "whether you're A or B");
  * - "!" only at a peak (Victory, a Legendary, NEW, the hit words, chat and emotes, a new age, the Generals' lines);
+ * - one spelling of the armor family, the game's "Armored" tag's (REVIEW job 8: "Overtime Armour" beside "armored");
+ * - every age named "<Name> Age", its short forms the same name without "Age" (REVIEW job 8: "Muskets");
  * - at most one card name with a "Star" and one with a "Void" stem per age;
  * - no two cards of different ages share a description (T-C2). Today's pairs sit in an allowlist that may only
  *   shrink: a pair that is fixed must leave it, and a new pair fails. The signature drops will empty it.
@@ -92,10 +94,28 @@ describe('copy lint (item 55 Q1)', () => {
     expect(entries.filter(([, s]) => SHAPES.test(s)).map(([k, s]) => `${k}: ${s}`)).toEqual([]);
   });
 
+  it('spells the armor family one way, as the game\'s "Armored" tag does', () => {
+    expect(entries.filter(([, s]) => /\barmou?r/i.test(s) && /armou/i.test(s)).map(([k, s]) => `${k}: ${s}`)).toEqual([]);
+  });
+
   it('keeps "!" for the peaks', () => {
     const peak = (k: string): boolean => PEAKS.some((p) => (p.endsWith('.') ? k.startsWith(p) : k === p || k.startsWith(`${p}.`)));
     const loud = entries.filter(([k, s]) => s.includes('!') && !peak(k));
     expect(loud.map(([k, s]) => `${k}: ${s}`)).toEqual([]);
+  });
+});
+
+describe('age names (the copy guide\'s one pattern)', () => {
+  it('names every age "<Name> Age" and shortens it by dropping "Age" alone', () => {
+    const off: string[] = [];
+    for (const age of content.order.ages) {
+      const full = EN.get(`age.${age}.name`) ?? '';
+      if (!/^\S+ Age$/.test(full)) off.push(`age.${age}.name: ${full}`);
+      const short = full.replace(/ Age$/, '');
+      for (const key of [`warPath.region.${age}`]) if (EN.get(key) !== full) off.push(`${key}: ${EN.get(key) ?? '(missing)'}`);
+      for (const key of [`ui.army.ageShort.${age}`, `warPath.regionShort.${age}`]) if (EN.get(key) !== short) off.push(`${key}: ${EN.get(key) ?? '(missing)'}`);
+    }
+    expect(off).toEqual([]);
   });
 });
 

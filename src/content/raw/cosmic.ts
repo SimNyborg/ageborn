@@ -376,7 +376,7 @@ export const cosmic: RawAgeTables = {
       nameKey: 'card.star_leviathan.name', descKey: 'card.star_leviathan.desc', strongVs: [], weakVs: [],
     },
     {
-      // Swarm Matron's summon (X0 M3): a fast little void bug, about 35% of a Star Legionnaire; no pop, no bounty,
+      // Swarm Matron's summon (X0 M3): a fast little void bug, about 35% of a Deckhand; no pop, no bounty,
       // always marches
       id: 'swarmling', kind: 'unit', age: 'cosmic', rarity: 'common', role: 'infantry', group: 'infantry',
       cost: 0, trainMs: 1500, pop: 2, hp: 250, speed: 95, size: 'small',
@@ -466,17 +466,17 @@ export const cosmic: RawAgeTables = {
     trap('cosmic', 'void_mine', { warPath: 6, road: 3200 }, { charges: 1, damage: 430, radius: 50 }),
     // W8 Cosmic wave variants: a cover wall (1.0 × the Heavy Common, 175 gold; own ground units within 60 lu behind
     // it take 20% less from attacks with range ≥ 100; War Path Cosmic s2) and a chip trap (4 charges × 140 = 0.2 × the
-    // Star Legionnaire, each slowing 40% for 2 s; the Cosmic 20-star milestone). Road fallback 4,800.
+    // Deckhand, each slowing 40% for 2 s; the Cosmic 20-star milestone). Road fallback 4,800.
     wall('cosmic', 'star_bulwark', { cost: FORT_COST.bunker, hpBp: 10000, cover: { behindLu: 60, rangedTakenBp: 2000 }, from: { side: 2, road: 4800 } }),
     trap('cosmic', 'stardust_snare', { stars: 20, road: 4800 }, { charges: 4, damage: 140, statuses: [slow(4000, 2000)] }),
   ],
 };
 
-/** A5.7 Cosmic Age Powers (values at P 4.48 and L1 loadouts; I 700, H 2,509; Epic Warp Stalker 1,600). */
+/** A5.7 Cosmic Age Powers (values at P 4.48 and L1 loadouts; I 700, H 2,509; Epic Queue Jumper 1,600). */
 export const cosmicPowers: readonly PowerDef[] = [
   {
     // Starter. 6 star shards over 2.0 s across a 450 lu zone (even, ±20 lu); each 380, splash r60; hits
-    // air. Per unit ~608: 87% / 24% (Star Legionnaire / Hover Tank)
+    // air. Per unit ~608: 87% / 24% (Deckhand / Hover Tank)
     id: 'starfall', kind: 'power', age: 'cosmic', slot: 'home', reach: 'home', family: 'bombard', rarity: 'common',
     source: 'starter', cost: 125, reloadMs: 40000, telegraphMs: 1000, maxTargets: 3,
     effect: {
@@ -518,7 +518,7 @@ export const cosmicPowers: readonly PowerDef[] = [
     visualId: 'power.comet_run', sfx: 'pw_comet', nameKey: 'card.comet_run.name', descKey: 'card.comet_run.desc',
   },
   {
-    // Road 500. 4 Star Legionnaires at your Star Legionnaire level warp in 150 lu beyond the enemy's
+    // Road 500. 4 Deckhands at your Deckhand level warp in 150 lu beyond the enemy's
     // frontmost ground unit (p ≤ 1,850; p = 1,000 without one); summoned, no pop, no bounty
     id: 'warp_strike', kind: 'power', age: 'cosmic', slot: 'field', reach: 'anywhere', family: 'drop', rarity: 'rare',
     source: 'road', road: 500, cost: 150, reloadMs: 60000, telegraphMs: 1000,
@@ -526,7 +526,7 @@ export const cosmicPowers: readonly PowerDef[] = [
     visualId: 'power.warp_strike', sfx: 'pw_warp', nameKey: 'card.warp_strike.name', descKey: 'card.warp_strike.desc',
   },
   {
-    // War Path Cosmic L7 (Road 1,850). One shot, 1,500, ground and air: 60% of H; the Warp Stalker takes 750.
+    // War Path Cosmic L7 (Road 1,850). One shot, 1,500, ground and air: 60% of H; the Queue Jumper takes 750.
     // 50 gold, reloads in 15 s (a strike next to Comet Run lost 10-15 points at 30 s and 20 at 75 gold / 25 s;
     // MVP balance pass)
     id: 'ion_cannon', kind: 'power', age: 'cosmic', slot: 'field', reach: 'anywhere', family: 'strike', rarity: 'epic',
@@ -544,7 +544,7 @@ export const cosmicWavePowers: readonly PowerDef[] = [
   {
     // The H7 lane volley (A2.9.4 `lane`, A5.7 whole-lane powers): War Path Cosmic L3 (Road 4,900). No aim: one pulse
     // touches the 8 hittable enemies nearest your gate anywhere on the lane, ground and air, one small meteor each,
-    // for 210 (30% of the Star Legionnaire: the lane cap; the price and reload floors are 50 gold and 25 s). 50 gold, 25 s
+    // for 210 (30% of the Deckhand: the lane cap; the price and reload floors are 50 gold and 25 s). 50 gold, 25 s
     id: 'meteor_drizzle', kind: 'power', age: 'cosmic', slot: 'field', reach: 'lane', family: 'volley', rarity: 'rare',
     source: 'warPath', warPathLevel: 3, road: 4900, cost: 50, reloadMs: 25000, telegraphMs: 1000, maxTargets: 8,
     effect: { kind: 'field', zone: 2000, durationMs: 0, hitsAir: true, damagePerPulse: 210 },

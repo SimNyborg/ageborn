@@ -30,10 +30,12 @@ const DIGRAPHS = new Set(['ch', 'sh', 'th', 'ph', 'gh', 'ck', 'wh', 'qu', 'ng'])
 const ONSETS = new Set(['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw', 'wr']);
 
 /**
- * Where a word may break, best first: after an existing hyphen; then between two consonants that are neither one sound
- * nor a syllable's start ("Long|bowman", "Sharp|shooter", "Watch|towers"); then after a vowel, before a syllable's
- * start ("Para|troopers") or a lone consonant ("Jave|lineer"). Among equals, the break nearest the middle. Each part
- * keeps three letters or more.
+ * Where a word may break, best first: after an existing hyphen; then before the agent suffix "-eer" when a stem of
+ * seven letters or more ends in a consonant, so the stem stays whole ("Javelin|eer", never "Jave|lineer"; REVIEW job 8;
+ * a short stem keeps the syllable rule: "Engi|neer", "Volun|teer"); then between two consonants that are neither one
+ * sound nor a syllable's start ("Long|bowman", "Sharp|shooter", "Watch|towers"); then after a vowel, before a
+ * syllable's start ("Para|troopers") or a lone consonant ("Pala|din"). Among equals, the break nearest the middle.
+ * Each part keeps three letters or more.
  */
 export function breakPoints(word: string): number[] {
   const n = word.length;
@@ -41,6 +43,7 @@ export function breakPoints(word: string): number[] {
   const cons = (c: string | undefined): boolean => c !== undefined && /[a-z]/.test(c) && !VOWELS.has(c);
   const vowel = (c: string | undefined): boolean => c !== undefined && VOWELS.has(c);
   const scored: { i: number; score: number }[] = [];
+  if (n - 3 >= 7 && lower.endsWith('eer') && cons(lower[n - 4])) scored.push({ i: n - 3, score: 50 });
   for (let i = 3; i <= n - 3; i++) {
     const a = lower[i - 1];
     const b = lower[i];

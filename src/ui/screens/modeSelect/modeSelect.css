@@ -292,19 +292,21 @@
   font-size: 12px;
   font-weight: 700;
 }
+/* Today's modifier on slate (item 55, T-U5): gold is the choice's alone, and a modifier is a fact about the day. */
 .mode-card__mod {
   display: flex;
   flex-direction: column;
   gap: 2px;
   width: 100%;
   padding: 6px 10px;
-  border: 2px solid var(--ui-gold-lo);
+  border: 2px solid var(--ui-surface-3);
   border-radius: 12px;
-  background: rgba(255, 197, 61, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ui-text-2);
   font-size: 13px;
 }
 .mode-card__mod b {
-  color: var(--ui-gold-hi);
+  color: var(--ui-text);
   font-size: 15px;
 }
 .mode-card__foot {
@@ -412,11 +414,12 @@
   gap: 6px;
   font-weight: 800;
 }
+/* A note under a picker (the war's ages and length, the tier) is information, not a choice: slate, not gold. */
 .skirmish__note {
   padding: 6px 10px;
   border-radius: 10px;
-  background: rgba(255, 197, 61, 0.12);
-  color: var(--ui-gold-hi);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ui-text-2);
   font-size: 13px;
   font-weight: 700;
 }

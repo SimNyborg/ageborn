@@ -3706,3 +3706,21 @@ other branches). The causes and the fixes:
 - **CI must confirm** what WebKit runs only there: live.spec's eight cases in WebKit, memory.spec's three wars in
   WebKit (the `[memory] webkit` lines should now read under 400 MB with at most about 224 MB of unit sheets; a crash
   shows as "the war stopped"), flows.spec:152 on webkit-phone and homeLive.spec:166 in WebKit.
+
+## REVIEW job 8 on POLISH's jobs 4-6: two S2s and the plain nits (Track POLISH, job 8; 2026-12-23)
+
+The orchestrator's job 8 from REVIEW job 8, item 1 (`docs/art-round/reports/review.md` on `review`). Report:
+`docs/art-round/reports/polish.md`, section 12.
+- **An age has one name.** Every age is "<Name> Age"; every short form drops "Age" alone ("Gunpowder", never
+  "Muskets"); the theme stays in the flavour line. The copy lint holds it.
+- **The armor family has one spelling**, the game's "Armored" tag's: armor, armored (Armored Car, Overtime Armor). The
+  copy lint holds it. The rest of the strings' regional spelling (colour, favourite, centre, harbour) is a wider
+  choice left to the lead.
+- **A tile shows exactly one class mark at every size.** Where a screen's container query hides a named tile's name
+  and class word (the Army's In battle slots and the Result's MVP on phones, the drag ghost), the tile's spare corner
+  glyph shows instead.
+- **The tray breaks a word before "-eer" after a long stem** ("Javelin-eer"); short stems keep the syllable rule.
+- **On Mode select, gold is the choice's alone**: the notes under the pickers and the Daily's modifier sit on slate.
+- **Left to their owners:** the four stock names REVIEW names (Black Hole, Drop Pods, Ray Gun, Shard Launcher) are
+  the owner's call; names at 800 x 360 (three more tray names) would revisit the orchestrator's all-or-none decision
+  of job 7.

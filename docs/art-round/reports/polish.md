@@ -43,6 +43,10 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   server restarted on c5bbf0c at 22:16 (`S/polish/logs/final.start`), two capture batches (`S/polish/tools/after7x.sh`,
   `left7.sh`), the before as stills at the boards' moments (`cap7.mjs stills`). **Job 7 done 23:40 UTC**; servers
   stopped by PID.
+- **Job 8** (2026-12-23, from 13:05 UTC after the container's restart; `main-ipy06f` 7e94cd0 merged first, a573489):
+  REVIEW job 8's two S2s and its plain nits (section 12). The before tree `S/polish/before8` on 8207, the worktree on
+  8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec (the before
+  tree's build `S/polish/dist8-before` on 8207 for the U10 A/B). **Job 8 done 16:15 UTC**; servers stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -759,6 +763,51 @@ dust), the battle's own landing; it reads as one family, but a second landing pe
 - **Fixtures:** the screens' fixtures still show "Brakka Stonejaw", a stored name that loads as it was; the next
   fixture refresh can use the new pools.
 
+## 12. Job 8: REVIEW job 8's two S2s and its plain nits
+
+REVIEW job 8, item 1 (`docs/art-round/reports/review.md` on `review`): jobs 4-6 can ship once two S2s are fixed; seven
+nits. On `polish` a573489 (`main-ipy06f` 7e94cd0 merged, the HUD's `data-tag` on the foe's fitted name). The before
+tree `S/polish/before8` (a573489) on 8207, the worktree on 8206, the production build `S/polish/dist8` on 8208.
+
+- **S2-1, the Gunpowder age's two names (d62712e).** The short form follows the copy guide's one pattern:
+  "Gunpowder" in the Army's age tabs, the card detail's age chip ("Horse Artillery · Gunpowder") and the War Path's
+  spans and power sources ("War Path · Gunpowder 7"). The copy lint now checks every age: "<Name> Age" in full, the
+  same name without "Age" in both short forms. At 1280 x 720 the longer name ran into the Army age strip's end fade
+  (measured: its label ended at 504 px of the 527 px strip, the fade starting at 483; "Muskets" ended at 482), so the
+  age tabs take 8 px each side (was 12 on the right) and the end fade 32 px (was 44): the label now ends at 492, clear
+  of the fade at 495, its mark under the arrow as Muskets' was (9a9273c). DESIGN still says "Age of Muskets"
+  (A18.8.2 and its tables), as it waits for the owner's view of the renames.
+- **S2-2, no class mark on the Army's In battle tiles on phones (06fb1ac).** A named tile drops its corner glyph for
+  the glyph and word under its name (T-U6); on phones the slots' container query then hid the word, so the tile had
+  no class. A named tile now carries a spare corner glyph, hidden by default and shown where a screen hides the word:
+  the Army's slots and the Result's MVP on phones, and the drag ghost. One class mark per tile at every size; desktop
+  unchanged. Measured on the Result's MVP (`S/polish/j8mvp.mjs`): at 844 x 390 the name and the corner glyph show
+  (before: the name alone), at 1280 x 720 the name and the class word (the spare stays hidden), on the win, the loss
+  and the no-capsule Result. A unit test holds the tile's anatomy.
+- **The nits.**
+  1. The four stock names (Black Hole, Drop Pods, Ray Gun, Shard Launcher): the owner's call, not changed.
+  2. "Crater Bunker: A starlit wall." is now "A bunker dug into a crater's rim." (d62712e).
+  3. One spelling of the armor family, the game's "Armored" tag's (d62712e): Armored Car, Armored Train, Overtime
+     Armor, Steamplate Armor, the War Path's Armor Column, the rules' "armor" (Shatter, Sunder, three signatures, three
+     skins). The copy lint holds it. The strings' other regional spellings (colour, favourite, centre, harbour) are
+     British; one locale for all of them is a wider choice for the lead.
+  4. The old card names in comments (18ce7e7): the five content files REVIEW names and my vignettes now use the new
+     names. Comments in other packages' files (visuals parts and effects, sim, render, ai and their tests) keep the
+     old names; they are comments only.
+  5. "Jave-lineer" (ae35b8b, HUD's files): the tray breaks a word before "-eer" after a stem of seven letters or more
+     ("Javelin-eer"); short stems keep the syllable rule ("Engi-neer", "Volun-teer"). Only the break changes, so no
+     tray gains or loses its names.
+  6. Names at 800 x 360: three more tray names would bring them back, but that revisits the orchestrator's
+     all-or-none decision of job 7 ("no tray names there is consistent"), and "Grenadier" for Rifle Grenadier would
+     repeat another card's name. Left to the orchestrator.
+  7. Mode select (77e31f5): the war's note under the pickers and the Daily's modifier box sit on slate; gold is the
+     selected card's alone.
+
+**Boards** (`S/polish/boards8/`, before left, after right): `gallery-{phone,desktop}-1..2.png` (the Army with its
+age tabs and slots, Horse Artillery's card, Mode select, the Result, the War Plan); `army-slots-phone-zoom.png` (the
+In battle band at 844 x 390, before over after); `result-mvp.png` (the MVP at 844 x 390 and 1280 x 720, before and
+after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before over after).
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -815,6 +864,23 @@ dust), the battle's own landing; it reads as one family, but a second landing pe
   (4 passed in 34.4 s), so **280/280**, no clip and no backlog note. c5bbf0c came after the build and changes only
   the capsule stage's canvas, which the spec does not measure.
 
+- **Job 8** (through `heavy.sh`, at a machine load of 25-68 on 4 cores from the other tracks): `npm run typecheck`
+  and `npm run lint` (the whole tree) pass on 9a9273c; `tests/integrity`, `src/visuals/test`, `src/content`,
+  `src/i18n`, `src/ui/components`, `src/ui/hud`, `src/ui/screens/test` and `src/app/test` with
+  `--testTimeout=120000`: 171 files, 6,094 passed and 1 skipped; four files hit their own 30 s and 60 s timeouts
+  (`hard-rules`, `fallbackBot`, `liveMoments`, `replayPlayer`; none touched by this job) and pass alone, each file
+  on its own. **ui-budget** (the whole spec, Chromium, 2 workers, against 18ce7e7's tree built and served under
+  `/ageborn/`, 13:24-14:12 UTC): 265 passed and 15 hit the 30 s test timeout at a load of 25-32, none on a budget;
+  those 15 and every Army page and the War Plan again on the final build (9a9273c, with the age strip's padding), one
+  worker and a 120 s test timeout as the load rose to 30-50 (the spec checks layout, not time; its own 30 s waits
+  stay): **68 passed**, so 280/280, no clip, no backlog note. **hud.spec** (from this job on, as the orchestrator asks;
+  Chromium, one worker, the same build): 18 of 21 passed in the first run, among them every type budget, the
+  seven-troop trays and the names-and-icons checks at the five sizes; the three interaction tests timed out at a load
+  of 40-68 (the battle not loaded in 30 s, a 120 s test timeout, a tap's train not seen in 20 s). Alone at a load of
+  25: the denied press and the stance tap pass; the tap-and-hold test (U10) failed once more, then passed twice on
+  this build and twice on the before build (a573489) in turns at a load of 19-23 (clicked in 1.4-3.8 s at frames of
+  30-167 ms): a load flake, not this job's. So 21/21.
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -859,3 +925,9 @@ dust), the battle's own landing; it reads as one family, but a second landing pe
   untouched); 065ee0a the cards' ground line; 4a847fc the embers; bdee6e3 the cracks and the crack light; a4123b4 the
   power cards' and the look's tests; c5bbf0c no twinkles; the commit carrying this version of the report: the
   decisions entry, the report and the checks.
+- (job 8, on `main-ipy06f` 7e94cd0) a573489 the merge; d62712e one Gunpowder name, one armor spelling, the Crater
+  Bunker's line and the copy lint's two rules; 06fb1ac one class mark per tile where phones hide the name (CardTile,
+  the Army's slots, the Result's MVP); ae35b8b the tray's "Javelin-eer" (HUD's files); 77e31f5 Mode select's notes on
+  slate; 18ce7e7 the new names in the content's comments; 9a9273c the age strip keeps "Gunpowder" whole; f968ee2,
+  a8d94e9 and 445b11c the decisions entry and the report; the commit carrying this version of the report: the e2e
+  results.

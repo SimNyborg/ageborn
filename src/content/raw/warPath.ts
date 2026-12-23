@@ -168,7 +168,7 @@ const REGIONS: readonly RegionRow[] = [
     epic: 'warp_stalker',
     bossCapsule: 'aeon',
     bossTurret: 'ion_turret',
-    // W8 Cosmic (2026-10-04): Tempest fires the Pulsar Pulse, Moss's walls meet the Star Bulwark
+    // W8 Cosmic (2026-10-04): Tempest fires the Lighthouse Sweep, Moss's walls meet the Crater Bunker
     sides: { s1: 'tempest', s2: 'moss' },
   },
 ];

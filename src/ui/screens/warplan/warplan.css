@@ -98,7 +98,9 @@
 }
 .army-ages .ui-tab {
   min-height: 44px;
-  padding: 0 var(--ui-s3) 0 var(--ui-s2);
+  /* 8 px each side (was 12 on the right): at 1280 x 720 the fourth age's whole name stays clear of the end fade
+     ("Gunpowder" since REVIEW job 8's S2-1), its mark under the arrow as before. */
+  padding: 0 var(--ui-s2);
   gap: 6px;
   border-radius: var(--ui-r-md);
   scroll-snap-align: center;
@@ -127,13 +129,13 @@
   min-width: 0;
 }
 .army-ages.has-more-end {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent 100%);
 }
 .army-ages.has-more-start {
   mask-image: linear-gradient(90deg, transparent 0, #000 36px);
 }
 .army-ages.has-more-start.has-more-end {
-  mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 44px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 36px, #000 calc(100% - 32px), transparent 100%);
 }
 .army-ages__more {
   position: absolute;
@@ -835,6 +837,10 @@
 .ui-flight .army-bar {
   display: none;
 }
+/* Without its name the ghost keeps the class on its corner, as every unnamed tile does. */
+.ui-drag-ghost .ui-card__class--spare {
+  display: inline-flex;
+}
 
 /* ---- 2. Available and 3. Locked: one scrolling pool --------------------------------------------- */
 
@@ -1180,6 +1186,10 @@
   .army-slot .ui-card__name,
   .army-slot .ui-card__classname {
     display: none;
+  }
+  /* The slot keeps one class mark: the corner glyph stands in for the hidden class word (REVIEW job 8, S2-2). */
+  .army-slot .ui-card__class--spare {
+    display: inline-flex;
   }
   .army-head .army-avg {
     display: none;

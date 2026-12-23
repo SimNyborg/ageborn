@@ -32,7 +32,7 @@ export type RawAgeScale = Pick<AgeDef, 'id' | 'index' | 'pBp' | 'baseHp' | 'xpTo
 export interface RawDamageMods {
   /** Infantry melee ("Blunt"): armored ×0.70. */
   blunt: DamageMod[];
-  /** Melee Anti-heavy (Spear Hunter, Phalangite, Pikeman, Graviton Halberdier): legendary ×2.0, armored ×3.0, mech ×3.0, light ×0.75. */
+  /** Melee Anti-heavy (Spear Hunter, Phalangite, Pikeman, Can Opener): legendary ×2.0, armored ×3.0, mech ×3.0, light ×0.75. */
   meleeAntiArmor: DamageMod[];
   /** Ranged Anti-heavy (Bazooka Trooper): legendary ×2.0, armored ×3.0, mech ×3.0, light ×0.5. */
   rangedAntiArmor: DamageMod[];

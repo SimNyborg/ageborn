@@ -221,6 +221,25 @@ describe('card tile', () => {
     expect(text(maxed!.querySelector('[data-testid="copies-bar"]')!)).toBe('MAX');
   });
 
+  it('keeps one class mark: the word on a named tile with a hidden spare glyph, the corner glyph alone without the name (REVIEW job 8, S2-2)', () => {
+    show(
+      <>
+        <CardTile card={tile({ cls: 'infantry' })} />
+        <CardTile card={tile({ cls: 'infantry' })} showName={false} />
+      </>,
+    );
+    const [named, bare] = container!.querySelectorAll('.ui-card');
+    expect(named!.querySelector('.ui-card__classname')).not.toBeNull();
+    const spare = named!.querySelectorAll('.ui-card__class');
+    expect(spare.length).toBe(1);
+    expect(spare[0]!.getAttribute('class')).toContain('ui-card__class--spare');
+    expect(spare[0]!.getAttribute('aria-hidden')).toBe('true');
+    expect(bare!.querySelector('.ui-card__classname')).toBeNull();
+    const corner = bare!.querySelectorAll('.ui-card__class');
+    expect(corner.length).toBe(1);
+    expect(corner[0]!.getAttribute('class')).not.toContain('ui-card__class--spare');
+  });
+
   it('shows unowned cards as locked silhouettes without a level', () => {
     show(<CardTile card={tile({ owned: false })} onClick={() => undefined} />);
     const el = container!.querySelector('.ui-card')!;
