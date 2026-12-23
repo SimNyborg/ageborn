@@ -373,3 +373,27 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 {"id": "17947867461096514", "permalink": "https://www.instagram.com/stories/ageborn_game/4057731581146579288", "timestamp": "2026-12-22T11:35:24+0000", "media_type": "IMAGE"}
 done
+=== 2026-12-23T18:52:34Z reel dv39-cavemen-vs-future
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18098893919190918", "permalink": "https://www.instagram.com/reel/DhTUMFZzqZk/", "timestamp": "2026-12-23T18:53:04+0000"}
+done
+=== 2026-12-23T18:53:23Z story story-dv39
+On branch social-media
+Your branch is up to date with 'origin/social-media'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   state/last-post.log
+
+no changes added to commit (use "git add" and/or "git commit -a")
+{"id": "18135997516899574", "permalink": "https://www.instagram.com/stories/ageborn_game/4058676843729218159", "timestamp": "2026-12-23T18:53:33+0000", "media_type": "IMAGE"}
+done
