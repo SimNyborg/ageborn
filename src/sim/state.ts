@@ -135,9 +135,16 @@ export interface UnitRt extends UnitState {
   coverStops: number;
   /**
    * The Square (A18.17.5): the last tick its Square holds, set on a `line` troop's run when an enemy charger or
-   * leaper comes near (the end timer, the formations' one hashed state; present only on troops that saw a threat).
+   * leaper comes near (the end timer, hashed; present only on troops that saw a threat).
    */
   squareUntil?: number;
+  /**
+   * The formation grace (F1, A18.17.5): the formation kind (`FORM_*`) this troop last qualified for and the last tick
+   * it may keep it without qualifying again. Present on a member and through its grace (content with `links.graceMs`
+   * only), hashed.
+   */
+  graceForm?: number;
+  graceUntil?: number;
 }
 
 export interface QueueItemRt extends QueueItem {

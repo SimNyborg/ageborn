@@ -126,6 +126,8 @@ describe('Shove (A18.17.3)', () => {
         expect(rt(sim, t).attacks[0]?.impactTick).toBe(0);
         spoiled += 1;
       }
+      // F1: the knock says when it spoiled a swing, and only then.
+      for (const e of ev) if (e.e === 'knockback' && e.id === t) expect(e.spoiled === true).toBe(pending > sim.state.tick);
     }
     expect(rt(sim, b).hp).toBeGreaterThan(0);
     expect(spoiled).toBeGreaterThan(0);
@@ -154,6 +156,9 @@ describe('Shove (A18.17.3)', () => {
     expect(kbs.length).toBe(shoves.length);
     for (const k of kbs) expect(k.toX).toBe(k.fromX);
     expect(spoiled).toBeGreaterThan(0);
+    // F1: `spoiled` marks exactly the staggers that cost the target a swing; the others are plain staggers.
+    expect(kbs.filter((k) => k.spoiled === true)).toHaveLength(spoiled);
+    expect(kbs.length).toBeGreaterThan(spoiled);
   });
 
   it('is off without the field: no shove swings, no knockbacks', () => {

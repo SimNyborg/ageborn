@@ -39,6 +39,7 @@ export const SIG1_LINKS: FormationLinkRules = {
   pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
   firingLine: { min: 2, damageBp: 2000, kneelBp: 2000 },
   square: { min: 2, triggerLu: 160, holdMs: 2000, vsChargeBp: 5000, fireRateBp: 5000, speedBp: 5000 },
+  graceMs: 500,
 };
 
 /** Patches of fixture cards (Stone). */

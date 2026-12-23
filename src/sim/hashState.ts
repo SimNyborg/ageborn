@@ -59,6 +59,8 @@ export function hashState(s: SimStateRt): number {
     }
     if (u.runUp !== undefined) h.int(-13).int(u.runUp).int(u.stall ?? 0);
     if (u.squareUntil !== undefined) h.int(-22).int(u.squareUntil);
+    // The formation grace (F1): hashed only while one runs.
+    if (u.graceUntil !== undefined) h.int(-23).int(u.graceForm ?? 0).int(u.graceUntil);
     for (const st of u.statuses) h.str(st.kind).int(st.magnitudeBp).int(st.untilTick).int(st.amount);
     for (const t of u.timers) h.int(t);
     // The Legion's testudo (A18.17.6): hashed on legionaries only.

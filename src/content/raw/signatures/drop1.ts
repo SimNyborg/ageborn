@@ -303,6 +303,9 @@ export const drop1: SignatureOverlay = {
         phalanx: { damageBp: 2500 },
         wedge: { min: 2, behindBp: 5000, extraKnockbackLu: 20 },
         pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
+        // F1 (2026-12-23): a member keeps its formation for 500 ms after its link fails, so a shove, a step or a
+        // death in the file no longer makes the glyph blink (REVIEW 9: Phalanx median 0.3 s)
+        graceMs: 500,
       },
     },
   },
