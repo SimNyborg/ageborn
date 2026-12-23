@@ -3755,6 +3755,58 @@ What I judged:
 **Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
 until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
 
+### 5. WORLD-F's finish wave: forts, bases, base skins, collapse kits, debris, the decorations' loop
+
+What I judged:
+- Battle captures, live 35372c9 against round 8, 844 x 390 at DPR 2, at the same seeds (`scen-j10.json`), frames 30-231
+  through the crumble and the collapse: `f_gunpowder` and `f_medieval` (the forts and traps of waves B; the Medieval pair
+  completes in C2), `b_starfort`, `b_bunker`, `b_rose_keep`, `b_galleon`, `b_windmill` and `b_clocktower`, and
+  `d_loop` (the Gas Lamp, the Knight Helm, the Gas Lamp, frames 40-100 one per tick).
+- My probe page equips base skins and decorations, which WORLD-F's capture page could not, so the skins, their kits
+  and the loop are seen in a battle here for the first time.
+- Boards: `item5_forts_gp.jpg`, `item5_starfort_pair.jpg`, `item5_kits_pair.jpg`, `item5_windmill_pair.jpg`,
+  `item5_bunker_clock_pair.jpg` and `item5_deco_strip.jpg`.
+
+At game scale on a phone:
+- **The forts.** The Powder Keg's pale lid and the Militia Muster's keg heads read as pale accents. The Musket
+  Redoubt's courses, the Levy Camp's hem and the Cavalry Picket's split do not read at 1x. The forts stay small on the
+  lane. The Powder Keg is about 40 CSS px wide and 20 tall, with a keg of about 15 px, under half a troop's height
+  (`item5_keg_crop.png`).
+- **The bases.**
+  - The Star Fort's bastions have a lit upper course and a darker foot. The step is real but small.
+  - The Bunker's casemate gun bay reads as a dark slot low on its left, the value anchor the grey mass lacked. Its
+    turned shading is a step, not yet a form.
+  - The Clocktower Works' quoined corner reads only if you know where to look.
+- **The debris (`debrisOf`)** is the clearest gain. In the Bunker's damage frames (130-151), small concrete lumps and
+  rebar fly where live threw grey ovals; the Star Fort sheds sandstone and shot.
+- **The collapse kits** of the Galleon Bastion, the Rose Keep and the Windmill Redoubt fall like live's at game scale.
+  The colour-rule fix (the Windmill's worst frame 56% -> 8%) is compliance a player will not see; the Rose Keep's pink
+  is a touch calmer.
+- **The decorations' loop.**
+  - Measured: the Knight Helm's plume changes 400-640 px at DPR 2 every 4 ticks and the Gas Lamp 50-130 px. Live's
+    props are still.
+  - The plume's sway reads on a phone; the lamp's breathing is nearly invisible there.
+  - Only props whose fiction moves loop.
+- **Nothing regressed.**
+  - The units, the sequence and the timing match frame for frame.
+  - WORLD-F proved the other 29 kits byte-identical, and `look_world` passes on every sheet.
+  - The Foundry's sheet is 22% smaller (26% for HD).
+
+**Is it worth releasing?** Yes. It is small, measured and safe, and the debris and the Bunker's anchor are visible
+wins. Each item moved 0.02-0.07, as WORLD-F measured, so no wave reaches 3.5 through finish passes on single sheets.
+
+**The lever I would pull next: the forts' and traps' size on the phone lane.** It would be one view-side scale step
+for fort and trap sprites below about 900 px of width, checked against the pads' spacing and the troops' overlap. The
+forts and the traps hold waves B and C back (about 3.34 and 3.18-3.27). A player has to tell a Powder Keg from a
+Fougasse on a phone, which today takes the x2 view. After that, a sprung or hit beat for the traps at runtime. Both are
+WORLD-F's own levers; I rank size first because it lifts every fort and trap at once and helps play, not only the
+score.
+
+**Verdict, item 5: can ship.** Asks: 0 S1, 0 S2, 2 nits:
+1. The Levy Camp's hem, the Cavalry Picket's split and the Clocktower's corner do not read at 1x on a phone. This is
+   the wave's stated limit; it needs no fix of its own if the size lever comes.
+2. The Gas Lamp's breathing needs a little more amplitude in the glass to read on a phone; otherwise leave it still.
+
 ### 6. SIG-AI job 4: the shield answer keeps the bot's card variety (e20ef4d)
 
 Job 8's S2-1 was the one-card stream: against a player who holds a shield ball the bot trained one card in runs of
