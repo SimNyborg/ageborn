@@ -3614,5 +3614,37 @@ next job), 1 nit.
 Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green). Before: live `main` 35372c9
 (released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
 
-Progress (kept current until the verdicts): item 1 started 21:45 UTC (the bot batch on both trees runs through
-`heavy.sh`).
+Progress (kept current until the verdicts): item 1's bot batch and the WebKit war are done; the quiet window (the
+catch-up, the backdrops' frame time) runs from 22:01 UTC; captures C1-C3 (FACES, WORLD-F, the 24 scenes) are queued.
+
+### 1. The live game's changed behaviour
+
+**F1-AI's live fixes (562f18e): the bot's feel.** `S/review/j10/item1/botfeel.ts` (each tree's untracked
+`rvscratch/`, through `heavy.sh`) plays each named General at the low and high end of its Ladder tier range (Pip 0/2,
+Kettle 1/5, Moss 2/4, Ledger 3/6, Boomsworth 4/7, the Twins 5/8, Rook 6/9, Tempest 7/9, the Warden 10: every
+personality) in Short and Standard War against three scripted players on the baseline plan at card level 7 (Balanced
+on Charge, a holder on Hold at 600, a stance toggler), five seeds from both seats: 102 rows, 1,020 matches a tree, the
+same seeds on live 35372c9 and round 8. Each match reads the bot's side from the sim every tick. Results
+`item1/feel_{before,after}.txt`, compared in `item1/feel_cmp.txt` (`bin/cmp_feel.py`). Means over the 102 rows, live ->
+round 8:
+
+| What a player sees | Live | Round 8 |
+|---|---|---|
+| Stance changes a minute | 1.92 | 1.70 |
+| Stances held under 4 s, a match (flicker) | 1.70 | 0.01 |
+| A stance undone within 8 s (A-B-A), a match | 2.80 | 0.04 |
+| Flag moves a minute | 1.32 | 1.12 |
+| Flag reversals within 3 s, a match | 2.00 | 0.00 (high tiers 3.57 -> 0; against the toggler 6.64 -> 0) |
+| Time on Charge / Hold / Back | 75.7 / 24.2 / 0.1% | 76.3 / 23.6 / 0.1% |
+| Trains a minute; gold banked (mean) | 6.55; 131 | 6.79; 125 |
+| Pushes (a switch to Charge) a match; bad ones (it loses 3+ more units than it kills in the push) | 8.64; 0.69 | 7.55; 0.72 |
+| The scripted players' score | 13.3% | 13.0% |
+
+- The flicker is gone: the stance stays at least its dwell, and the flag no longer hunts.
+- No new passivity: the same share of Charge, more trains, less gold banked.
+- At least as hard: every player row scores the same or lower (Balanced 25.9 -> 25.3%, the toggler 14.1 -> 13.8%,
+  the holder 0% on both).
+- Against the holder at tiers VI-X the bot pushes less (13.2 -> 8.0 a match) and trains more (6.2 -> 7.7 a minute),
+  but a larger share of the pushes it still makes goes badly (1.11 -> 1.33 a match: 8% -> 17% of pushes). It is the
+  dwell's cost F1-AI describes (a mistaken Charge now lasts 8 s); it never turns a result (the holder loses every
+  match on both trees), so a note, not an ask.
