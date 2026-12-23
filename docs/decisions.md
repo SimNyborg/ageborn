@@ -3571,7 +3571,7 @@ other branches). The causes and the fixes:
 
 - **An absence's catch-up crawled where frames are slow** (game, `session.ts`). With the cue up a slice ran 40 ms: a
   few ticks where frames take seconds, so an 8 s absence took a minute (WebKit, live.spec:314: still catching up
-  after 60 s). A slice may now also use a quarter of the frame interval before it, at most 500 ms
+  after 60 s; again on 7e94cd0's otherwise green run, at frames p50 1.7 s, p95 5.4 s and 16 ticks/s). A slice may now also use a quarter of the frame interval before it, at most 500 ms
   (`CATCH_UP_FRAME_SHARE`, `CATCH_UP_SHARE_MAX_MS`). At 60 fps the 40 ms stays the larger.
 - **live.spec** (tests). `watchFor` is a MutationObserver in the page. It polled once a frame before, and a frame of
   several seconds could add and remove a 2.4 s tag between two polls. Its wait now starts when the test asks for it.
