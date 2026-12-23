@@ -5,6 +5,10 @@ Worktree `S/wt-sig`, branch `sig` (from `main-ipy06f` b74a86e). Job 1: `docs/sig
 
 ## Status (kept current; newest first)
 
+- 2026-12-23 ~13:45 UTC: **F1 planned** (PLAN section 10). After the container restart: REVIEW 9 (2 S1, 8 S2),
+  REVIEW 9b (2 S1, 10 S2) and GATES' table on e00c89b say drop 1 is not ready. Decisions in 10.1 (the Legion held
+  back, `legion_screen`, the Destrier, the held balls, the formations, sound as an S1, "Stagger"), the order and the
+  switch-on's gates in 10.2, six briefs in 10.3 (AUDIO, SIM, VIEW, CONTENT, UI, AI) plus F1-TUNE for the lead.
 - 2026-12-22 ~21:00 UTC: **milestone R planned; drop 2's M0 done.** PLAN section 9 splits R into R1-R4 (64b4296);
   `video-1.md` scripts the owner's video: 10 shots of real battles on `?dev=1&sig=1`, seeds found by a headless scan
   with the app's own setup and bot seeds (`S/sig/video/scan.mts`). Drop 2: `PLAN-2.md` with one brief per parallel

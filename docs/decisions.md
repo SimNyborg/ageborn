@@ -3545,3 +3545,27 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
 - **Two traps gain the least.** The Fougasse (a cairn) and the Wire Snare (wire) are heaps and tangles by nature. The
   traps' scores are held by MOT (the shipped stage set) and their size on the lane, which is the next lever if it is
   pulled.
+
+## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
+
+From REVIEW job 9, REVIEW job 9b and GATES' smoke table on e00c89b (`docs/signatures/PLAN.md` section 10 has the
+briefs and the order).
+- **The Legion stays held back** (`released: false`) at the switch-on. It ships in its own job once its four sounds
+  exist, its testudo adds +2 or more in G6, and it does one thing a Hoplite cannot (counter profiles 0.987 today).
+- **`legion_screen` is not a switch-on blocker** while nobody can field the Legion. Its Short excess (+11) has the held
+  balls' cause: the testudo adds 0.0 in G6, and the screen read the same with the testudo off. The bot's shield-ball
+  read counts the testudo as a shield troop; the row is read again before the Legion's release.
+- **The Destrier Knight's charge is about 8 points too strong** (the Greatsword Knight probe, -8.2 [-11.0, -5.4] at
+  release size): its run-up 120 → 160 lu, then ×2 → ×1.75 if needed, until the probe is within ±3 of its live row. The
+  Tuskback and the War Chariot keep 120, so the three chargers no longer share one set of numbers.
+- **The held balls' drop-only gain** (G7: +13 to +19 points) is diagnosed by an ablation first, then fixed by its
+  cause's owner (the bots' held-ball read, or the Shield Wall's reach and stop); target within +5 of the live row and
+  under the B12 ceiling.
+- **Formations:** a 500 ms grace before a formation breaks (the Phalanx lived a median 0.3 s); the Wedge's hit behind
+  5,000 → 10,000 bp and +30 lu, chargers released together; a Wedge still under +2 with forced rows goes to the owner
+  as a cut for drop 1.
+- **No silent switch-on:** the 16 sound ids and a registry test are an S1.
+- **"Stagger" replaces "Shove" as the keyword players read**; the code id and the flavour names stay.
+- **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
+  mechanical twists and the Stone infantry's silhouettes (after the switch-on).
+
