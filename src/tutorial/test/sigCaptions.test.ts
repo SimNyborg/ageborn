@@ -9,6 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { content } from '@/content';
 import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
+import { createSim } from '@/sim';
+import { devSpawn } from '@/sim/debug';
 import { TutorialDirector } from '../director';
 import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SIG_PLUNDER_KEY, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
 import { MATCH1, MATCH1_PEBBLER_TICK, type MatchScript } from '../scripts';
@@ -229,6 +231,30 @@ describe('first-seen captions of drop 2 (PLAN-2 6.5)', () => {
     expect(r.ended).toBe('sig.momentum');
     expect(r.show?.textKey).toBe('hint.sig.tunnel');
     expect(c.shown()).toEqual({ 'sig.momentum': 1, 'sig.tunnel': 1 });
+  });
+
+  it('warn on a real Sapper from the sim: at its own surfacing tick, the whole 1.5 s telegraph before it is up', () => {
+    const cfg = config({ content: sig2, training: { noClock: true } });
+    const sim = createSim(cfg);
+    // the enemy's Sapper, spawned on Charge (the default stance): it digs in and comes up before the player's gate
+    const id = devSpawn(sim, 1, 'sapper', { p: 600 }).id;
+    const c = new SignatureCaptions();
+    const at: Record<string, number> = {};
+    let shown = -1;
+    let onScreenAtUp = false;
+    for (let i = 0; i < 2400 && at['up'] === undefined; i++) {
+      const events = sim.step([]);
+      for (const e of events) if (e.e === 'tunnel' && e.id === id) at[e.phase] = e.tick;
+      const r = c.update({ state: sim.state, config: cfg, events, side: 0 }, UNCALM);
+      if (r.show?.family === 'tunnel') shown = sim.state.tick;
+      if (at['up'] !== undefined) onScreenAtUp = c.caption?.family === 'tunnel';
+    }
+    // (it dug in as it spawned: the `digging` event is the spawn's)
+    expect(Object.keys(at).sort()).toEqual(['surfacing', 'under', 'up']);
+    expect(shown).toBe(at['surfacing']);
+    expect(at['up']! - at['surfacing']!).toBe(30);
+    // still up when the Sapper breaks out (5 s on screen)
+    expect(onScreenAtUp).toBe(true);
   });
 
   it('let a Sapper warning wait only as long as the telegraph, and never carry it to the next match', () => {

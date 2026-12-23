@@ -16,6 +16,7 @@ import { FormationChip, KeywordChip, KeywordInline, KeywordRow } from '../Keywor
 import { defaultKit, PortalContext, UiKitContext } from '../kit';
 
 const sig1 = contentFor({ signatures: 1 });
+const sig2 = contentFor({ signatures: 2 });
 
 let container: FakeElement | null = null;
 function show(node: preact.ComponentChildren): FakeElement {
@@ -67,6 +68,30 @@ describe('keyword chips: data (A18.17.9)', () => {
     for (const f of familiesIn(sig1)) {
       expect(i18n.t(kwName(f)), f).not.toBe(kwName(f));
       expect(i18n.t(kwRule(f)), f).not.toBe(kwRule(f));
+    }
+  });
+});
+
+describe('keyword chips: drop 2 (PLAN-2 6.5)', () => {
+  it('give every drop-2 troop its family, the line role both formations, and every new chip its strings', () => {
+    for (const f of ['burn', 'focus', 'backstep', 'tunnel', 'overrun', 'rampage', 'spotting', 'firingLine'] as const) {
+      expect(familiesIn(sig2), f).toContain(f);
+      expect(familiesIn(sig1), f).not.toContain(f);
+      expect(i18n.t(kwName(f)), f).not.toBe(kwName(f));
+      expect(i18n.t(kwRule(f)), f).not.toBe(kwRule(f));
+    }
+    for (const f of familiesIn(sig2)) expect(i18n.t(kwRule(f)), f).not.toBe(kwRule(f));
+    for (const k of ['firingLine', 'square'] as const) expect(i18n.t(formationName(k)), k).not.toBe(formationName(k));
+    expect(unitKeywords(sig2, { formation: 'line' })).toEqual({ family: null, formations: ['firingLine', 'square'] });
+    expect(cardKeywords(sig2, 'steam_driller')).toEqual({ family: 'focus', formations: ['phalanx'] });
+    expect(cardKeywords(sig2, 'mammoth_matriarch')).toEqual({ family: 'overrun', formations: [] });
+  });
+
+  it('never name a formation twice: a line troop whose family is the Firing Line forms the Square', () => {
+    for (const id of ['fusilier', 'carbineer']) expect(cardKeywords(sig2, id), id).toEqual({ family: 'firingLine', formations: ['square'] });
+    for (const [id, u] of Object.entries(sig2.units)) {
+      const k = cardKeywords(sig2, id);
+      if (k?.family) expect(k.formations as string[], id).not.toContain(u.signature?.family);
     }
   });
 });

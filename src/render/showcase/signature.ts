@@ -26,7 +26,7 @@
  * This module and `script.ts` import each other; neither uses the other's bindings at module evaluation.
  */
 import type { AbilityDef, CardId, CompiledContent, DmgType, FormationKind, FormationRole, SignatureFamily, StatusApply, UnitDef, VisualId } from '@/contracts';
-import { attackBeats, ENTER_LU, flightMs, foeBeats, memberIds, memberSpot, type AttackShow, type Beat, type MoveContext, type MoveScript, type SigEvent, type TroopPlan } from './script';
+import { attackBeats, attackShow, ENTER_LU, flightMs, foeBeats, memberIds, memberSpot, type AttackShow, type Beat, type MoveContext, type MoveScript, type SigEvent, type TroopPlan } from './script';
 
 // ---------------------------------------------------------------------------------------------
 // Actors (the values of `script.ts`'s HERO, DUMMY, SHOOTER, HELPER and ALLY; a test proves they agree)
@@ -43,7 +43,26 @@ export const SIG_ALLY = 25;
 const DUMMY_CARD_ID = 'training_dummy';
 
 /** The families with a beat of their own (A18.17.9); the UI's caption reads the same list (`keyword.ts`). */
-export const BEAT_FAMILIES: readonly SignatureFamily[] = ['momentum', 'cover', 'hardened', 'shatter', 'shove', 'aimedShot', 'raider', 'warCry', 'testudo'];
+export const BEAT_FAMILIES: readonly SignatureFamily[] = [
+  'momentum',
+  'cover',
+  'hardened',
+  'shatter',
+  'shove',
+  'aimedShot',
+  'raider',
+  'warCry',
+  'testudo',
+  // drop 2 (A18.17.17)
+  'burn',
+  'focus',
+  'backstep',
+  'tunnel',
+  'overrun',
+  'rampage',
+  'spotting',
+  'firingLine',
+];
 
 /** The link formations each role joins, first first (A18.17.5, the content's `FORMATIONS_OF_ROLE`). */
 const ROLE_FORMATIONS: Readonly<Record<FormationRole, readonly FormationKind[]>> = {
@@ -75,7 +94,27 @@ export type SigBeat =
   | { k: 'aimedShot' }
   | { k: 'raider'; shooter: CardId | null }
   | { k: 'warCry'; ally: CardId | null; statuses: readonly StatusApply[]; shield: boolean }
-  | { k: 'testudo'; shot: SigShot | null; closeMs: number; openMs: number };
+  | { k: 'testudo'; shot: SigShot | null; closeMs: number; openMs: number }
+  // drop 2 (A18.17.17)
+  | { k: 'burn'; ms: number }
+  | { k: 'focus'; steps: number }
+  | { k: 'backstep'; hopLu: number; hopMs: number }
+  | { k: 'tunnel'; digMs: number; telegraphMs: number; surfaceLu: number }
+  | { k: 'overrun'; foe: CardId | null }
+  | { k: 'rampage'; foe: CardId | null; stacks: number }
+  | { k: 'spotting'; gun: SigTroop | null }
+  | { k: 'firingLine' };
+
+/** Another troop a beat brings on (drop 2: the gun that fires on a Spotting mark, the charger a Square meets). */
+export interface SigTroop {
+  card: CardId;
+  sizeLu: number;
+  /** Its march pace, and its charge pace for a charger (lu/s). */
+  pace: number;
+  /** Its melee reach on the stage (lu). */
+  reach: number;
+  attack: AttackShow | null;
+}
 
 /** A formation the beat locks into (after the family beat; the Wedge plays inside the Momentum beat). */
 export interface SigFormationShow {
@@ -85,6 +124,8 @@ export interface SigFormationShow {
   partners: number;
   /** Where they stand: a second of the card beside it, a shield in front of a spear, a spear behind a shield. */
   place: 'beside' | 'front' | 'behind';
+  /** The Square's charger (drop 2): the age's charger that runs at the line and finds it braced, or null. */
+  charger?: SigTroop | null;
 }
 
 export interface SigShow {
@@ -130,6 +171,20 @@ function roleTroop(content: CompiledContent, age: string, role: FormationRole, n
   return ageTroops(content, age).find((u) => u.formation === role && u.id !== not && !u.squad);
 }
 
+/** The age's first small infantry troop without Brace (an Overrun or Rampage beat's small foe), not the hero. */
+function smallFoe(content: CompiledContent, age: string, not: CardId): CardId | null {
+  const u = ageTroops(content, age).find((x) => x.id !== not && x.size === 'small' && x.role === 'infantry' && !x.squad && abilityOf(x, 'brace') === undefined && x.attacks[0] !== undefined && x.attacks[0].projectile === undefined);
+  return u?.id ?? null;
+}
+
+/** Another troop as a beat shows it: its body, its pace (at the charge for a charger) and its first attack. */
+function sigTroop(content: CompiledContent, u: UnitDef, charging: boolean): SigTroop {
+  const march = Math.max(30, Math.round((u.speed * (content.economy.marchSpeedBp ?? 10000)) / 10000));
+  const run = charging ? Math.round((march * (10000 + (abilityOf(u, 'firstHitBonus')?.chargeSpeedBp ?? 5000))) / 10000) : march;
+  const a0 = u.attacks[0];
+  return { card: u.id, sizeLu: content.economy.sizes[u.size] ?? 24, pace: run, reach: a0 && !a0.projectile ? Math.min(30, Math.max(10, a0.range)) : 16, attack: a0 ? attackShow(a0, 0) : null };
+}
+
 /** The formations a content switches on (its `economy.formation.links`, the testudo by its ability). */
 function linksOn(content: CompiledContent): Set<FormationKind> {
   const links = content.economy.formation?.links as Partial<Record<FormationKind, unknown>> | undefined;
@@ -143,9 +198,16 @@ function formationShow(content: CompiledContent, def: UnitDef, members: number):
   const role = def.formation;
   if (!role) return null;
   const on = linksOn(content);
-  const kind = ROLE_FORMATIONS[role].find((k) => on.has(k));
+  // a formation its family beat already shows comes next to nothing (the Firing Line's family is the Firing Line)
+  const kind = ROLE_FORMATIONS[role].find((k) => on.has(k) && k !== def.signature?.family);
   if (!kind) return null;
   const links = content.economy.formation?.links;
+  // drop 2: the line role's Firing Line (two of the card side by side), and its Square against the age's charger
+  if (kind === 'firingLine') return { kind, partner: def.id, partners: Math.max(1, (links?.firingLine?.min ?? 2) - members), place: 'beside' };
+  if (kind === 'square') {
+    const charger = ageTroops(content, def.age).find((u) => u.formation === 'charger' && !u.squad);
+    return { kind, partner: def.id, partners: Math.max(1, (links?.square?.min ?? 2) - members), place: 'beside', charger: charger ? sigTroop(content, charger, true) : null };
+  }
   if (kind === 'shieldWall') return { kind, partner: def.id, partners: Math.max(1, (links?.shieldWall?.min ?? 2) - members), place: 'beside' };
   if (kind === 'pack') return { kind, partner: def.id, partners: Math.max(0, (links?.pack?.min ?? 3) - members), place: 'beside' };
   if (kind === 'wedge') return { kind, partner: def.id, partners: 1, place: 'beside' };
@@ -199,6 +261,40 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
       const t = abilityOf(def, 'testudo');
       return { k: 'testudo', shot: straightShot(content, def.age, t?.stops ?? null), closeMs: Math.min(600, Math.max(200, t?.closeMs ?? 400)), openMs: Math.min(500, Math.max(150, t?.openMs ?? 300)) };
     }
+    case 'burn': {
+      const s = a0?.onHit?.find((x) => x.kind === 'burn');
+      return a0 ? { k: 'burn', ms: Math.min(3000, Math.max(1500, s?.durationMs ?? 3000)) } : null;
+    }
+    case 'focus':
+      // three hits in a row: a plain one, then two that bite hotter (the steps the view shows from the second on)
+      return a0?.focus ? { k: 'focus', steps: 3 } : null;
+    case 'backstep': {
+      const b = abilityOf(def, 'backstep');
+      return { k: 'backstep', hopLu: Math.min(80, Math.max(30, b?.hopLu ?? 60)), hopMs: Math.min(500, Math.max(200, b?.hopMs ?? 300)) };
+    }
+    case 'tunnel': {
+      const tn = abilityOf(def, 'tunnel');
+      return {
+        k: 'tunnel',
+        digMs: Math.min(1200, Math.max(600, tn?.digMs ?? 1000)),
+        telegraphMs: Math.min(1600, Math.max(900, tn?.telegraphMs ?? 1500)),
+        surfaceLu: Math.min(60, Math.max(20, tn?.surfaceLu ?? 40)),
+      };
+    }
+    case 'overrun':
+      return { k: 'overrun', foe: smallFoe(content, def.age, def.id) };
+    case 'rampage': {
+      const r = abilityOf(def, 'rampage');
+      return { k: 'rampage', foe: smallFoe(content, def.age, def.id), stacks: Math.min(2, Math.max(1, r?.maxStacks ?? 2)) };
+    }
+    case 'spotting': {
+      // the age's long gun (Long range, else siege range: the families a mark lets fire further, A18.17.17)
+      const guns = ageTroops(content, def.age).filter((u) => u.id !== def.id && !u.squad && u.attacks[0]?.projectile !== undefined && !('instant' in u.attacks[0].projectile));
+      const gun = guns.find((u) => u.signature?.family === 'longRange') ?? guns.find((u) => u.signature?.family === 'siegeRange') ?? guns.find((u) => u.attacks[0]?.minRange !== undefined);
+      return { k: 'spotting', gun: gun ? sigTroop(content, gun, false) : null };
+    }
+    case 'firingLine':
+      return a0 ? { k: 'firingLine' } : null;
     default:
       return null;
   }
@@ -220,6 +316,9 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'shatter' && beat.target) cards.add(beat.target);
   if (beat?.k === 'raider' && beat.shooter) cards.add(beat.shooter);
   if (beat?.k === 'warCry' && beat.ally) cards.add(beat.ally);
+  if ((beat?.k === 'overrun' || beat?.k === 'rampage') && beat.foe) cards.add(beat.foe);
+  if (beat?.k === 'spotting' && beat.gun) cards.add(beat.gun.card);
+  if (formation?.charger) cards.add(formation.charger.card);
   cards.delete(def.id);
   const L = p.layout;
   // the span a beat needs beyond the usual framing, kept small so the troop stays big on a phone's stage: a run-up is
@@ -234,6 +333,13 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'testudo') maxX = L.dummyX + SHELL_CLEAR_LU;
   if (beat?.k === 'cover') minX = L.heroX - COVER_BEHIND_LU - 16;
   if (beat?.k === 'warCry') minX = L.heroX - p.sizeLu * 0.6 - 28;
+  // drop 2: a hop back, a tunneler's or a giant's start further left, the gun behind the spotter, a line's second
+  const back = Math.min(0, ...p.layout.members.map((m) => m.dx));
+  if (beat?.k === 'backstep') minX = L.heroX + back - backstepHop(beat) - p.sizeLu * 0.5;
+  if (beat?.k === 'tunnel') minX = L.heroX - TUNNEL_RUN_LU - p.sizeLu * 0.5;
+  if (beat?.k === 'overrun') minX = L.heroX - OVERRUN_RUN_LU - p.sizeLu * 0.5;
+  if (beat?.k === 'spotting' && beat.gun) minX = gunX(p) - beat.gun.sizeLu * 0.6;
+  if (beat?.k === 'firingLine') minX = L.heroX - PARTNER_GAP_LU - p.sizeLu * 0.6;
   if (formation) minX = Math.min(minX, L.heroX - PARTNER_GAP_LU * Math.max(1, formation.partners) - p.sizeLu * 0.6);
   return { family: beat ? family : null, beat, formation, parts, cards: [...cards], extent: { minX: Math.round(minX), maxX: Math.round(maxX) } };
 }
@@ -284,15 +390,19 @@ export function signatureMove(p: TroopPlan, ctx: MoveContext): MoveScript {
   const reduce = ctx.reduce === true;
   let t = 0;
   const wedgeInCharge = s.beat?.k === 'momentum' && s.formation?.kind === 'wedge';
-  if (s.beat) t = familyBeats(p, s.beat, beats, 0, reduce, wedgeInCharge ? s.formation : null);
-  if (s.formation && !wedgeInCharge) {
+  // a Firing Line that a Square follows stays formed for it: the threat turns the line into the Square (drop 2)
+  const lineToSquare = s.beat?.k === 'firingLine' && s.formation?.kind === 'square';
+  if (s.beat) t = familyBeats(p, s.beat, beats, 0, reduce, wedgeInCharge ? s.formation : null, lineToSquare);
+  if (s.formation?.kind === 'square') {
+    t = square(p, s.formation, beats, t, reduce, { line: lineToSquare, part: s.beat !== null });
+  } else if (s.formation && !wedgeInCharge) {
     if (s.beat) beats.push({ at: t, k: 'part', index: 2 });
     t = formationBeats(p, s.formation, beats, t, reduce);
   }
   return { move: 'signature', beats, ms: t };
 }
 
-function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce: boolean, wedge: SigFormationShow | null): number {
+function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce: boolean, wedge: SigFormationShow | null, keepLine = false): number {
   switch (b.k) {
     case 'momentum':
       return momentum(p, b, beats, t0, reduce, wedge);
@@ -312,6 +422,22 @@ function familyBeats(p: TroopPlan, b: SigBeat, beats: Beat[], t0: number, reduce
       return reduce ? t0 + HOLD_MS : warCry(p, b, beats, t0);
     case 'testudo':
       return testudo(p, b, beats, t0, reduce);
+    case 'burn':
+      return burn(p, b, beats, t0, reduce);
+    case 'focus':
+      return reduce ? t0 + HOLD_MS : focus(p, b, beats, t0);
+    case 'backstep':
+      return reduce ? t0 + HOLD_MS : backstep(p, b, beats, t0);
+    case 'tunnel':
+      return tunnel(p, b, beats, t0, reduce);
+    case 'overrun':
+      return reduce ? t0 + HOLD_MS : overrun(p, b, beats, t0);
+    case 'rampage':
+      return rampage(p, b, beats, t0, reduce);
+    case 'spotting':
+      return spotting(p, b, beats, t0, reduce);
+    case 'firingLine':
+      return firingLine(p, beats, t0, reduce, keepLine);
   }
 }
 
@@ -631,6 +757,378 @@ function testudo(p: TroopPlan, b: Extract<SigBeat, { k: 'testudo' }>, beats: Bea
     });
   }
   return end + 200;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Drop 2 (A18.17.17): Burn, Focus, Backstep, Tunnel, Overrun, Rampage, Spotting, the Firing Line and the Square
+
+/** A burn ticks on the sim's half-second pulse grid (`healPulseTicks`): six flares for a 3 s burn. */
+const BURN_TICK_MS = 500;
+/** The tunneler digs in this far left of its spot and comes up at it (lu). */
+const TUNNEL_RUN_LU = 40;
+/** The giant starts this far left of its spot and walks through the small foes in its way (lu). */
+const OVERRUN_RUN_LU = 48;
+/** The dummy stops this far in front of a skirmisher, inside its Backstep trigger (lu, past the hero's half width). */
+const BACKSTEP_CLOSE_LU = 26;
+/** Where the spotter's gun stands: behind the spotter, a step back in depth (lu). */
+const GUN_GAP_LU = 12;
+/** Rampage's foes walk up to stand this far in front of the dummy (lu). */
+const RAMPAGE_FOE_DX = 14;
+/** The beat's quickest bite rhythm for a slow biter (ms): two kills and the raging bite stay in one beat. */
+const RAMPAGE_BITE_MS = 1400;
+/** A spotted gun's wind-up is shown at most this long (a mortar aims for 1.7 s; the mark is the point), ms. */
+const GUN_WINDUP_MS = 600;
+/** The Firing Line's second walks in from this far left of its place (lu). */
+const LINE_IN_LU = 44;
+/** The Square's charger runs in from this far right of the dummy's spot: just past the stage's edge (lu). */
+const CHARGE_IN_LU = 56;
+
+/** The Backstep's hop as shown: the real one (60 lu) compressed like the stage's ranges. */
+function backstepHop(b: Extract<SigBeat, { k: 'backstep' }>): number {
+  return Math.min(44, Math.max(30, Math.round(b.hopLu * 0.7)));
+}
+
+/** Where the spotter's gun stands (x, lu). */
+function gunX(p: Pick<TroopPlan, 'layout' | 'sizeLu'>): number {
+  return p.layout.heroX - Math.round(p.sizeLu * 0.5) - GUN_GAP_LU;
+}
+
+/**
+ * Burn: the breath (or blow) sets the dummy alight; the flames lick over it for the whole burn and flare on each
+ * half-second tick (the sim's grid). Reduce motion: the burning dummy, held (no blow and no flares).
+ */
+function burn(p: TroopPlan, b: Extract<SigBeat, { k: 'burn' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const ignite = ev('statusApplied', { id: DUMMY_ID, kind: 'burn', ms: b.ms, frozen: false });
+  const a = p.attack;
+  if (reduce || !a) {
+    beats.push({ at: t0, k: 'events', evs: [ignite] });
+    return t0 + HOLD_MS + 300;
+  }
+  const r = attackBeats({ ...a, heavy: true }, HERO_ID, DUMMY_ID, p.card, dist(p), t0 + 150);
+  // the flames catch with the blow, in its batch (the sim's step 13)
+  for (const x of r.beats) if (x.k === 'hit') x.then = [ignite];
+  beats.push(...r.beats);
+  const ticks = Math.floor(b.ms / BURN_TICK_MS);
+  for (let i = 1; i <= ticks; i++) beats.push({ at: r.impact + i * BURN_TICK_MS, k: 'hit', target: DUMMY_ID, source: HERO_ID, card: p.card, dmgType: a.dmgType, heavy: false, by: 'unit', burn: true });
+  return Math.max(r.end, r.impact + b.ms) + 450;
+}
+
+/** Focus: hits in a row on the dummy at its rhythm, each bite hotter than the last (from the second on); the last is heavy. */
+function focus(p: TroopPlan, b: Extract<SigBeat, { k: 'focus' }>, beats: Beat[], t0: number): number {
+  const a = p.attack;
+  if (!a) return t0 + HOLD_MS;
+  let end = t0;
+  for (let i = 0; i < b.steps; i++) {
+    const last = i === b.steps - 1;
+    const r = attackBeats(last ? { ...a, heavy: true } : a, HERO_ID, DUMMY_ID, p.card, dist(p), t0 + i * a.intervalMs, { focus: i + 1 });
+    beats.push(...r.beats);
+    end = r.end;
+  }
+  return end + 300;
+}
+
+/**
+ * Backstep: the dummy closes in on the skirmishers; within a step of them they hop back (the arc, the dust, the
+ * thump) and shoot again from where they land; then the dummy and they walk back to their places.
+ */
+function backstep(p: TroopPlan, b: Extract<SigBeat, { k: 'backstep' }>, beats: Beat[], t0: number): number {
+  const L = p.layout;
+  const ids = memberIds(p);
+  const hop = backstepHop(b);
+  const close = L.heroX + Math.round(p.sizeLu * 0.5) + BACKSTEP_CLOSE_LU;
+  const step = 70;
+  beats.push({ at: t0, k: 'walk', id: DUMMY_ID, toX: close, speed: step });
+  const arrive = t0 + flightMs(L.dummyX - close, step);
+  // the front one hops as the dummy steps into reach, the rest a beat after (each hop is its own, A18.17.17)
+  ids.forEach((id, i) => {
+    const s = memberSpot(p, i);
+    const at = arrive - 100 + i * 70;
+    beats.push({ at, k: 'events', evs: [ev('backstep', { id, fromX: s.x * 1000, toX: (s.x - hop) * 1000 })] });
+    beats.push({ at, k: 'dash', id, toX: s.x - hop, ms: b.hopMs, lift: 9 });
+  });
+  const landed = arrive - 100 + (ids.length - 1) * 70 + b.hopMs + 140;
+  let end = landed;
+  const a = p.attack;
+  if (a) {
+    ids.forEach((id, i) => {
+      const s = memberSpot(p, i);
+      const r = attackBeats(a, id, DUMMY_ID, p.card, Math.abs(close - (s.x - hop)), landed + i * 110);
+      beats.push(...r.beats);
+      end = Math.max(end, r.end);
+    });
+  }
+  // the scene settles: the dummy goes back to its spot, the skirmishers to theirs
+  const back = end + 200;
+  const pace = Math.max(45, p.groundSpeed);
+  beats.push({ at: back, k: 'walk', id: DUMMY_ID, toX: L.dummyX, speed: 62 });
+  ids.forEach((id, i) => beats.push({ at: back, k: 'walk', id, toX: memberSpot(p, i).x, speed: pace }));
+  return back + Math.max(flightMs(L.dummyX - close, 62), flightMs(hop, pace)) + 250;
+}
+
+/**
+ * Tunnel: the tunneler steps in left of its spot and digs in (the dirt, the sink); its mound rolls along the lane
+ * with a furrow behind it, the cracks open where it will come up for the whole telegraph (the warning a player can
+ * answer), and it breaks out and strikes the dummy. Reduce motion: the same phases where it stands.
+ */
+function tunnel(p: TroopPlan, b: Extract<SigBeat, { k: 'tunnel' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const phase = (ph: string): SigEvent[] => [ev('tunnel', { id: HERO_ID, phase: ph })];
+  if (reduce) {
+    beats.push({ at: t0, k: 'events', evs: phase('digging') });
+    beats.push({ at: t0 + b.digMs, k: 'events', evs: phase('under') });
+    const surf = t0 + b.digMs + 500;
+    beats.push({ at: surf, k: 'events', evs: phase('surfacing') });
+    beats.push({ at: surf + b.telegraphMs, k: 'events', evs: phase('up') });
+    return surf + b.telegraphMs + 500;
+  }
+  const L = p.layout;
+  const start = L.heroX - TUNNEL_RUN_LU;
+  const pace = Math.max(50, p.groundSpeed);
+  beats.push({ at: t0, k: 'vanish', id: HERO_ID });
+  let t = t0 + VANISH_GAP_MS;
+  beats.push({ at: t, k: 'spawn', id: HERO_ID, card: p.card, side: 0, x: start, pop: true });
+  t += 420;
+  beats.push({ at: t, k: 'events', evs: phase('digging') });
+  t += b.digMs;
+  beats.push({ at: t, k: 'events', evs: phase('under') });
+  beats.push({ at: t + 80, k: 'walk', id: HERO_ID, toX: L.heroX, speed: pace });
+  t += 80 + flightMs(TUNNEL_RUN_LU, pace) + 60;
+  beats.push({ at: t, k: 'events', evs: phase('surfacing') });
+  t += b.telegraphMs;
+  beats.push({ at: t, k: 'events', evs: phase('up') });
+  const a = p.attack;
+  if (!a) return t + 600;
+  const r = attackBeats({ ...a, heavy: true }, HERO_ID, DUMMY_ID, p.card, dist(p), t + 200);
+  beats.push(...r.beats);
+  return r.end + 300;
+}
+
+/**
+ * Overrun: the giant steps in left of its spot with two small foes of the age in its way; it walks through them
+ * (they tumble aside in its dust: they never block it, A18.17.17) and stomps the dummy beyond.
+ */
+function overrun(p: TroopPlan, b: Extract<SigBeat, { k: 'overrun' }>, beats: Beat[], t0: number): number {
+  const L = p.layout;
+  const start = L.heroX - OVERRUN_RUN_LU;
+  const pace = Math.max(36, p.groundSpeed);
+  const front = start + Math.round(p.sizeLu * 0.5);
+  const spots = [
+    { x: front + 12, y: 10 },
+    { x: front + 12 + Math.round(OVERRUN_RUN_LU * 0.45), y: -9 },
+  ];
+  const foes = b.foe ? [SIG_FOE, SIG_FOE + 1] : [];
+  beats.push({ at: t0, k: 'vanish', id: HERO_ID });
+  foes.forEach((id, i) => beats.push({ at: t0 + 120 + i * 110, k: 'spawn', id, card: b.foe!, side: 1, x: spots[i]!.x, y: spots[i]!.y, pop: false }));
+  let t = t0 + VANISH_GAP_MS;
+  beats.push({ at: t, k: 'spawn', id: HERO_ID, card: p.card, side: 0, x: start, pop: true });
+  t += 520;
+  beats.push({ at: t, k: 'walk', id: HERO_ID, toX: L.heroX, speed: pace });
+  // each foe is run over as the giant's front reaches it: the tumble, its dust and the trample's blow
+  foes.forEach((id, i) => {
+    const at = t + flightMs(Math.max(0, spots[i]!.x - front - 4), pace);
+    beats.push({ at, k: 'events', evs: [ev('trampled', { id, by: HERO_ID })] });
+    beats.push({ at, k: 'hit', target: id, source: HERO_ID, card: p.card, dmgType: p.attack?.dmgType ?? 'blunt', heavy: false, by: 'unit' });
+  });
+  t += flightMs(OVERRUN_RUN_LU, pace) + 120;
+  const a = p.attack;
+  let end = t + 300;
+  if (a) {
+    const r = attackBeats({ ...a, heavy: true }, HERO_ID, DUMMY_ID, p.card, dist(p), t);
+    beats.push(...r.beats);
+    end = r.end;
+  }
+  foes.forEach((id, i) => beats.push({ at: end + 100 + i * 90, k: 'vanish', id }));
+  return end + 100 + foes.length * 90 + 350;
+}
+
+/**
+ * Rampage: two small foes of the age step up in front of the dummy and fall to its bites in turn; each kill is a
+ * stack (it grows a little and roars, the pip counts), and it turns on the dummy raging. Reduce motion: the two
+ * stacks, held.
+ */
+function rampage(p: TroopPlan, b: Extract<SigBeat, { k: 'rampage' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const stack = (n: number): SigEvent[] => [ev('rampage', { id: HERO_ID, stacks: n })];
+  if (reduce) {
+    for (let n = 1; n <= b.stacks; n++) beats.push({ at: t0 + (n - 1) * 700, k: 'events', evs: stack(n) });
+    return t0 + (b.stacks - 1) * 700 + HOLD_MS;
+  }
+  const L = p.layout;
+  const a = p.attack;
+  if (!a) return t0 + HOLD_MS;
+  const bite = { ...a, intervalMs: Math.min(a.intervalMs, RAMPAGE_BITE_MS) };
+  const foes = b.foe ? [SIG_FOE, SIG_FOE + 1].slice(0, b.stacks) : [];
+  const spots = [
+    { x: L.dummyX - RAMPAGE_FOE_DX, y: 9 },
+    { x: L.dummyX - RAMPAGE_FOE_DX + 10, y: -8 },
+  ];
+  foes.forEach((id, i) => {
+    const s = spots[i]!;
+    beats.push({ at: t0 + i * 160, k: 'spawn', id, card: b.foe!, side: 1, x: s.x + ENTER_LU, y: s.y, pop: false });
+    beats.push({ at: t0 + i * 160 + 60, k: 'walk', id, toX: s.x, speed: 100 });
+  });
+  let t = foes.length > 0 ? t0 + (foes.length - 1) * 160 + 60 + flightMs(ENTER_LU, 100) + 200 : t0;
+  foes.forEach((id, i) => {
+    const s = spots[i]!;
+    const r = attackBeats(bite, HERO_ID, id, p.card, Math.abs(s.x - L.heroX), t);
+    beats.push(...r.beats);
+    beats.push({ at: r.impact + 1, k: 'die', id, killer: HERO_ID });
+    beats.push({ at: r.impact + 1, k: 'events', evs: stack(i + 1) });
+    t += bite.intervalMs;
+  });
+  // raging: a heavier bite on the dummy
+  const r = attackBeats({ ...bite, heavy: true }, HERO_ID, DUMMY_ID, p.card, dist(p), t);
+  beats.push(...r.beats);
+  return r.end + 600;
+}
+
+/**
+ * Spotting: the age's long gun stands behind the spotter; the flare marks the dummy (the brackets), and the gun lobs
+ * its shell at the mark along the dotted arc of a spotted shot. Reduce motion: the marked dummy, held.
+ */
+function spotting(p: TroopPlan, b: Extract<SigBeat, { k: 'spotting' }>, beats: Beat[], t0: number, reduce: boolean): number {
+  const mark = (ms: number): SigEvent => ev('statusApplied', { id: DUMMY_ID, kind: 'mark', ms, frozen: false });
+  const a = p.attack;
+  if (reduce || !a) {
+    beats.push({ at: t0, k: 'events', evs: [mark(HOLD_MS + 300)] });
+    return t0 + HOLD_MS + 300;
+  }
+  const L = p.layout;
+  const gun = b.gun;
+  const gx = gunX(p);
+  if (gun) beats.push({ at: t0, k: 'spawn', id: SIG_ALLY, card: gun.card, side: 0, x: gx, y: -12, pop: true });
+  // the flare: the mark lands with it
+  const f = attackBeats(a, HERO_ID, DUMMY_ID, p.card, dist(p), t0 + 350);
+  for (const x of f.beats) if (x.k === 'hit') x.then = [mark(3000)];
+  beats.push(...f.beats);
+  if (!gun?.attack) return f.end + 400;
+  // the gun fires on the mark: a spotted shot, its arc dotted from the gun to the dummy
+  const g = { ...gun.attack, windupMs: Math.min(GUN_WINDUP_MS, gun.attack.windupMs) };
+  const r = attackBeats(g, SIG_ALLY, DUMMY_ID, gun.card, Math.abs(L.dummyX - gx), f.impact + 200, { spotted: true });
+  beats.push(...r.beats);
+  const end = r.impact + 600;
+  beats.push({ at: end, k: 'vanish', id: SIG_ALLY });
+  return end + 400;
+}
+
+/**
+ * The Firing Line: a second of the card steps in behind the hero; side by side they link, the front one kneels (the
+ * band, the musket glyph) and both fire, the second over the first. With a Square to follow, the line stays for it.
+ */
+function firingLine(p: TroopPlan, beats: Beat[], t0: number, reduce: boolean, keep: boolean): number {
+  const L = p.layout;
+  const spot = { x: L.heroX - PARTNER_GAP_LU, y: -10 };
+  const ids = [...memberIds(p), PARTNER];
+  const formed = ev('formed', { side: 0, kind: 'firingLine', ids });
+  let t = t0;
+  if (reduce) {
+    beats.push({ at: t, k: 'spawn', id: PARTNER, card: p.card, side: 0, x: spot.x, y: spot.y, pop: false });
+    t += 300;
+    beats.push({ at: t, k: 'events', evs: [formed] });
+    t += HOLD_MS;
+  } else {
+    beats.push({ at: t, k: 'spawn', id: PARTNER, card: p.card, side: 0, x: spot.x - LINE_IN_LU, y: spot.y, pop: true });
+    beats.push({ at: t + 160, k: 'walk', id: PARTNER, toX: spot.x, speed: 85 });
+    t += 160 + flightMs(LINE_IN_LU, 85) + 140;
+    beats.push({ at: t, k: 'events', evs: [formed] });
+    const a = p.attack;
+    let end = t + 500;
+    if (a) {
+      ids.forEach((id, i) => {
+        const r = attackBeats(a, id, DUMMY_ID, p.card, dist(p) + (id === PARTNER ? PARTNER_GAP_LU : 0), t + 250 + i * 140);
+        beats.push(...r.beats);
+        end = Math.max(end, r.end);
+      });
+    }
+    t = end + 150;
+  }
+  if (keep) return t;
+  beats.push({ at: t, k: 'events', evs: [ev('unformed', { side: 0, kind: 'firingLine', ids })] });
+  beats.push({ at: t + 150, k: 'vanish', id: PARTNER });
+  return t + 500;
+}
+
+/**
+ * The Square (A18.17.5): the age's charger comes in at the charge; the line closes ranks (the bayonets levelled, the
+ * band and the glyph), fires into it, and the charge breaks on the braced front: a plain blow, no knockback. Then
+ * the charger is gone and the Square opens. `line`: the Firing Line before it is still formed (its partner stays);
+ * `part`: the caption moves on to the Square as it forms. Reduce motion: the charger at the line with its charge pip,
+ * the Square held.
+ */
+function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, reduce: boolean, o: { line: boolean; part: boolean }): number {
+  const L = p.layout;
+  const partners = o.line ? [PARTNER] : Array.from({ length: f.partners }, (_, i) => PARTNER + i);
+  const ids = [...memberIds(p), ...partners];
+  const c = f.charger ?? null;
+  const meet = L.heroX + Math.round(p.sizeLu * 0.5) + (c ? Math.round(c.sizeLu * 0.5) + c.reach : 24);
+  let t = t0;
+  if (!o.line) {
+    partners.forEach((id, i) => {
+      const x = L.heroX - PARTNER_GAP_LU * (i + 1);
+      const y = i % 2 === 0 ? -10 : 12;
+      if (reduce) beats.push({ at: t0, k: 'spawn', id, card: f.partner, side: 0, x, y, pop: false });
+      else {
+        beats.push({ at: t0 + i * 110, k: 'spawn', id, card: f.partner, side: 0, x: x - 64, y, pop: true });
+        beats.push({ at: t0 + i * 110 + 160, k: 'walk', id, toX: x, speed: 85 });
+      }
+    });
+    t = t0 + (reduce ? 300 : (partners.length - 1) * 110 + 160 + flightMs(64, 85) + 160);
+  }
+  const close = (at: number): void => {
+    if (o.part) beats.push({ at, k: 'part', index: 2 });
+    beats.push({ at, k: 'events', evs: [...(o.line ? [ev('unformed', { side: 0, kind: 'firingLine', ids })] : []), ev('formed', { side: 0, kind: 'square', ids })] });
+  };
+  const open = (at: number): number => {
+    beats.push({ at, k: 'events', evs: [ev('unformed', { side: 0, kind: 'square', ids })] });
+    partners.forEach((id, i) => beats.push({ at: at + 150 + i * 90, k: 'vanish', id }));
+    return at + 150 + partners.length * 90 + 300;
+  };
+  if (reduce) {
+    if (c) beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: meet, pop: false });
+    if (c) beats.push({ at: t + 200, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: true })] });
+    close(t + 200);
+    t += 200 + HOLD_MS;
+    if (c) {
+      beats.push({ at: t, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: false })] });
+      beats.push({ at: t + 100, k: 'vanish', id: SIG_FOE });
+    }
+    return open(t + 100);
+  }
+  if (!c) {
+    close(t);
+    return open(t + 1700);
+  }
+  // the charger comes in at the charge from just past the edge, where the dummy stood
+  beats.push({ at: t, k: 'vanish', id: DUMMY_ID });
+  const from = L.dummyX + CHARGE_IN_LU;
+  const go = t + VANISH_GAP_MS;
+  beats.push({ at: go, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: from, pop: false });
+  beats.push({ at: go + 40, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: true })] });
+  beats.push({ at: go + 40, k: 'walk', id: SIG_FOE, toX: meet, speed: c.pace });
+  const arrive = go + 40 + flightMs(from - meet, c.pace);
+  // a charge in reach is the threat: the line closes ranks into the Square at once
+  close(go + 240);
+  // the Square fires into the charge (a hit with its bonus on a charging troop) just before it arrives
+  const a = p.attack;
+  let end = arrive + 400;
+  if (a) {
+    ids.forEach((id, i) => {
+      const x = id === HERO_ID ? L.heroX : L.heroX - PARTNER_GAP_LU * Math.max(1, partners.indexOf(id) + 1);
+      const fire = Math.max(go + 400, arrive - a.windupMs - 140) + i * 120;
+      const r = attackBeats({ ...a, heavy: true }, id, SIG_FOE, p.card, Math.abs(meet - x), fire);
+      beats.push(...r.beats);
+      end = Math.max(end, r.end);
+    });
+  }
+  // the charge breaks on the braced front: the run-up is spent, a plain blow, no knockback
+  beats.push({ at: arrive, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: false })] });
+  if (c.attack) {
+    const r = attackBeats(c.attack, SIG_FOE, HERO_ID, c.card, Math.abs(meet - L.heroX), arrive + 80);
+    beats.push(...r.beats);
+    end = Math.max(end, r.end);
+  }
+  // the charge is beaten: the charger is gone and the dummy marches back in while the Square holds a moment and opens
+  beats.push({ at: end + 200, k: 'vanish', id: SIG_FOE });
+  const back = dummyBack(p, beats, end + 200);
+  return Math.max(open(end + 650), back) + 250;
 }
 
 /**
