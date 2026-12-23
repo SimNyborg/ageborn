@@ -3715,3 +3715,21 @@ The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE").
   - G1P's ±3 bound on a paired difference (CI ±2.8 at 2,000 matches) cannot be met within one damage point. So the
     point estimate decides, and the CI is reported.
   - The matrix is `sig1-2308c11b`.
+
+## Signatures drop 1 (F1-CONTENT, item 8): named counters that win the fight (2026-12-23)
+
+The 22 named counters that lost on the final drop-1 matrix (`sig1-2308c11b`, F1-SIM's list) are renamed. The report
+is `docs/signatures/reports/f1-content.md` ("Item 8").
+- **A charger names the cards that win the fight, not a slow.** A slow empties the run-up, but the slowing shooters
+  lose the fight (Tragic Chorus 9.1, Bolas Thrower 11.5, Rhodian Slingers 20.6, Longbowman 22.5). The chargers name
+  braced Anti-heavies that win instead. The slows' Strong lines teach the pairing: "Slowing a Tuskback for your Spear
+  Hunters (no charge while slowed), ...".
+- **No Legendary is named against a Common.** Where the only other winner is a Legendary, the card keeps two names
+  (the War Chariot, the Hunting Wolves). An Epic may answer a Common. A Legendary may answer an Epic or a Legendary.
+- **A Strong line names no card that beats its card at equal gold**, unless G2 judges that pair by a scenario or the
+  named card is a partner. Four lines changed for this: the Pebbler's, Javelineer's, Crossbowman's and Greatsword
+  Knight's.
+- **The Mammoth Matriarch keeps the Spear Hunter and Boulder Hurler**, the tuning target: no Stone card scores 60
+  against her (G3). The Kennel Master, which beats 18 of 19 Medieval cards with its hounds counted, is now named
+  against 12. That is a tuning note for the lead.
+- **The Lindworm's drop-2 counters follow drop 1's**, as the drop-2 test requires of the showpieces.
