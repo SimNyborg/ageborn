@@ -27,7 +27,7 @@
   "dive_bomber_attack_b_01_team": {
    "frame": {
     "x": 213,
-    "y": 392,
+    "y": 390,
     "w": 200,
     "h": 109
    },
@@ -171,7 +171,7 @@
   "dive_bomber_attack_b_04_team": {
    "frame": {
     "x": 2,
-    "y": 395,
+    "y": 392,
     "w": 190,
     "h": 114
    },
@@ -197,15 +197,15 @@
     "x": 2,
     "y": 273,
     "w": 207,
-    "h": 118
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 267,
-    "y": 275,
+    "y": 278,
     "w": 207,
-    "h": 118
+    "h": 115
    },
    "sourceSize": {
     "w": 650,
@@ -293,15 +293,15 @@
     "x": 214,
     "y": 269,
     "w": 211,
-    "h": 119
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 266,
-    "y": 277,
+    "y": 279,
     "w": 211,
-    "h": 119
+    "h": 117
    },
    "sourceSize": {
     "w": 650,
@@ -315,7 +315,7 @@
   "dive_bomber_attack_b_07_team": {
    "frame": {
     "x": 196,
-    "y": 505,
+    "y": 503,
     "w": 204,
     "h": 97
    },

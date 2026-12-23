@@ -1418,7 +1418,7 @@
   },
   "jetpack_trooper_die_02_team": {
    "frame": {
-    "x": 649,
+    "x": 651,
     "y": 465,
     "w": 82,
     "h": 61
@@ -1466,7 +1466,7 @@
   },
   "jetpack_trooper_die_03_team": {
    "frame": {
-    "x": 735,
+    "x": 737,
     "y": 465,
     "w": 87,
     "h": 58
@@ -1516,7 +1516,7 @@
    "frame": {
     "x": 580,
     "y": 465,
-    "w": 65,
+    "w": 67,
     "h": 75
    },
    "rotated": false,
@@ -1524,7 +1524,7 @@
    "spriteSourceSize": {
     "x": 109,
     "y": 138,
-    "w": 65,
+    "w": 67,
     "h": 75
    },
    "sourceSize": {

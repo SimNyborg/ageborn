@@ -79,9 +79,10 @@ LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0,
 # coat takes the fur kind (fine hair streaks along the form) and six larger, softer dapples carry the dappled grey
 COAT_KIND = "fur"
 # the head (Track FACES, item 55 T-R2): the Gunpowder lean type with a pointed nose, arched brows and his own dashing
-# handlebar moustache, nose in the air: the proud light horseman
-HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="pointed", lid=0.3, look=(0.3, 0.3),
-                   brow="arched", mouth="smirk", tone="fair")
+# handlebar moustache, nose in the air: the proud light horseman, eyes wide open (REVIEW job 8: the age's
+# half-lidded slits repeated)
+HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, nose="pointed", lid=0.0, look=(0.3, 0.3),
+                   brow="arched", mouth="smirk", tone="tan")
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {COAT: COAT_KIND, COAT_DK: COAT_KIND, COAT_LT: COAT_KIND, DAPPLE: COAT_KIND, POINTS: COAT_KIND,
                   MANE: "fur",

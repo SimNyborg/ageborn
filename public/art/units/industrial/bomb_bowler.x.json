@@ -74,7 +74,7 @@
   },
   "bomb_bowler_attack_b_03_team": {
    "frame": {
-    "x": 65,
+    "x": 64,
     "y": 95,
     "w": 45,
     "h": 62
@@ -124,15 +124,15 @@
    "frame": {
     "x": 178,
     "y": 92,
-    "w": 46,
+    "w": 45,
     "h": 66
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 113,
+    "x": 114,
     "y": 125,
-    "w": 46,
+    "w": 45,
     "h": 66
    },
    "sourceSize": {
@@ -218,7 +218,7 @@
   },
   "bomb_bowler_attack_b_06_team": {
    "frame": {
-    "x": 343,
+    "x": 342,
     "y": 86,
     "w": 57,
     "h": 60
@@ -268,15 +268,15 @@
    "frame": {
     "x": 2,
     "y": 96,
-    "w": 59,
+    "w": 58,
     "h": 62
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
+    "x": 122,
     "y": 130,
-    "w": 59,
+    "w": 58,
     "h": 62
    },
    "sourceSize": {
@@ -316,15 +316,15 @@
    "frame": {
     "x": 289,
     "y": 87,
-    "w": 50,
+    "w": 49,
     "h": 65
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
+    "x": 117,
     "y": 122,
-    "w": 50,
+    "w": 49,
     "h": 65
    },
    "sourceSize": {

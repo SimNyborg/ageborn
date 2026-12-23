@@ -3616,3 +3616,20 @@ The orchestrator's job 7: the rest of T-C1, T-C8 and batch B4's UI side (T-R4, T
 - **DESIGN waits.** A7.4's example name and A10's rows 3 to 5a (the back rays, the Gold shafts, the Platinum glints,
   the Aeon starfield and star dust, the Epic lightning, the glints in the burst) still describe the old show; the
   lead updates them with the owner's view of this job.
+
+## Queue item 55, FACES: no face feature follows complexion; the Alchemist's knot back on the crown (Track FACES; WP4 visuals art; 2026-12-22)
+
+- **The rule (REVIEW job 8 item 2, the orchestrator's decision).** Lids not following complexion (REVIEW S2-1) was not
+  enough: the head types carry their noses, eyes, brows and mouths, and the types had clustered by tone (one light
+  bruiser per age; Stone's children light and its hook-nosed lean hunters dark; Gunpowder's stern brows, stubble and
+  hooked noses dark). Every value of type, nose, eyes, brow, mouth, facial hair and lid band held by three or more
+  faces of an age now needs a light and a dark face, with a dark share within 25 points of the age's (and clear of
+  REVIEW's "skewed" flag). It is a permanent check under each plan table (`docs/art-round/reports/faces.md` section
+  3), next to the lid check.
+- **The fix is data.** The fewest complexion changes that pass were made in the cards' head types (Stone's in its own
+  skin colours): 18 cards in five ages, Bronze unchanged. Gunpowder's repeated half-lidded slits went from 14 of 20
+  faces to 10 in the same pass. The cards were re-rendered and checked like the roll-out, Stone and Gunpowder first
+  (they gate the release), each age committed once checked.
+- **The Alchemist's knot (REVIEW job 8 item 4).** Low on the back of her head it did not read, so it sits on the back
+  of her crown again. The orchestrator allowed 1.027 x her shipped sheet's pixels for it (it had measured that with
+  her ring of hair); without the ring it measures 1.016 x, inside the 2% rule, so no exception was used.

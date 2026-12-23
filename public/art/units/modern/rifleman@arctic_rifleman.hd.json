@@ -146,7 +146,7 @@
   },
   "rifleman@arctic_rifleman_idle_03": {
    "frame": {
-    "x": 823,
+    "x": 828,
     "y": 2,
     "w": 182,
     "h": 192
@@ -194,7 +194,7 @@
   },
   "rifleman@arctic_rifleman_idle_04": {
    "frame": {
-    "x": 1009,
+    "x": 1014,
     "y": 2,
     "w": 183,
     "h": 191
@@ -1492,7 +1492,7 @@
    "frame": {
     "x": 701,
     "y": 2,
-    "w": 118,
+    "w": 123,
     "h": 196
    },
    "rotated": false,
@@ -1500,7 +1500,7 @@
    "spriteSourceSize": {
     "x": 163,
     "y": 172,
-    "w": 118,
+    "w": 123,
     "h": 196
    },
    "sourceSize": {
@@ -1637,7 +1637,7 @@
     "x": 244,
     "y": 1493,
     "w": 344,
-    "h": 143
+    "h": 142
    },
    "rotated": false,
    "trimmed": true,
@@ -1645,7 +1645,7 @@
     "x": 70,
     "y": 253,
     "w": 344,
-    "h": 143
+    "h": 142
    },
    "sourceSize": {
     "w": 548,

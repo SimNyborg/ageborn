@@ -26,7 +26,7 @@
   },
   "trench_raider_attack_b_01_team": {
    "frame": {
-    "x": 426,
+    "x": 427,
     "y": 298,
     "w": 52,
     "h": 75
@@ -74,7 +74,7 @@
   },
   "trench_raider_attack_b_02_team": {
    "frame": {
-    "x": 532,
+    "x": 533,
     "y": 237,
     "w": 50,
     "h": 72
@@ -98,7 +98,7 @@
   },
   "trench_raider_attack_b_03": {
    "frame": {
-    "x": 105,
+    "x": 106,
     "y": 209,
     "w": 92,
     "h": 98
@@ -170,7 +170,7 @@
   },
   "trench_raider_attack_b_04_team": {
    "frame": {
-    "x": 482,
+    "x": 483,
     "y": 279,
     "w": 46,
     "h": 79
@@ -196,15 +196,15 @@
    "frame": {
     "x": 2,
     "y": 209,
-    "w": 99,
+    "w": 100,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 116,
+    "x": 115,
     "y": 108,
-    "w": 99,
+    "w": 100,
     "h": 100
    },
    "sourceSize": {
@@ -290,7 +290,7 @@
   },
   "trench_raider_attack_b_07": {
    "frame": {
-    "x": 201,
+    "x": 202,
     "y": 202,
     "w": 88,
     "h": 98
@@ -314,7 +314,7 @@
   },
   "trench_raider_attack_b_07_team": {
    "frame": {
-    "x": 258,
+    "x": 259,
     "y": 304,
     "w": 52,
     "h": 77
@@ -338,7 +338,7 @@
   },
   "trench_raider_attack_b_08": {
    "frame": {
-    "x": 293,
+    "x": 294,
     "y": 195,
     "w": 90,
     "h": 95
@@ -362,7 +362,7 @@
   },
   "trench_raider_attack_b_08_team": {
    "frame": {
-    "x": 369,
+    "x": 370,
     "y": 298,
     "w": 53,
     "h": 74
@@ -386,17 +386,17 @@
   },
   "trench_raider_attack_c_01": {
    "frame": {
-    "x": 387,
+    "x": 388,
     "y": 200,
-    "w": 74,
+    "w": 75,
     "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 113,
-    "w": 74,
+    "w": 75,
     "h": 94
    },
    "sourceSize": {
@@ -410,7 +410,7 @@
   },
   "trench_raider_attack_c_01_team": {
    "frame": {
-    "x": 465,
+    "x": 467,
     "y": 200,
     "w": 51,
     "h": 75
@@ -506,7 +506,7 @@
   },
   "trench_raider_attack_c_03_team": {
    "frame": {
-    "x": 532,
+    "x": 533,
     "y": 313,
     "w": 51,
     "h": 69
@@ -602,7 +602,7 @@
   },
   "trench_raider_attack_c_05_team": {
    "frame": {
-    "x": 314,
+    "x": 315,
     "y": 298,
     "w": 51,
     "h": 78
@@ -698,7 +698,7 @@
   },
   "trench_raider_attack_c_07_team": {
    "frame": {
-    "x": 201,
+    "x": 202,
     "y": 304,
     "w": 53,
     "h": 76

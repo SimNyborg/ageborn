@@ -74,7 +74,7 @@
   },
   "overclock_engineer_attack_b_02_team": {
    "frame": {
-    "x": 3401,
+    "x": 3399,
     "y": 2,
     "w": 95,
     "h": 157
@@ -98,17 +98,17 @@
   },
   "overclock_engineer_attack_b_03": {
    "frame": {
-    "x": 2973,
+    "x": 2971,
     "y": 172,
-    "w": 146,
+    "w": 144,
     "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 205,
     "y": 215,
-    "w": 146,
+    "w": 144,
     "h": 166
    },
    "sourceSize": {
@@ -148,15 +148,15 @@
    "frame": {
     "x": 2846,
     "y": 2,
-    "w": 150,
+    "w": 148,
     "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 204,
+    "x": 206,
     "y": 215,
-    "w": 150,
+    "w": 148,
     "h": 166
    },
    "sourceSize": {
@@ -196,15 +196,15 @@
    "frame": {
     "x": 2818,
     "y": 174,
-    "w": 151,
+    "w": 149,
     "h": 166
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 203,
+    "x": 205,
     "y": 215,
-    "w": 151,
+    "w": 149,
     "h": 166
    },
    "sourceSize": {
@@ -506,7 +506,7 @@
   },
   "overclock_engineer_attack_up45_02_team": {
    "frame": {
-    "x": 3000,
+    "x": 2998,
     "y": 2,
     "w": 97,
     "h": 158
@@ -554,7 +554,7 @@
   },
   "overclock_engineer_attack_up45_03_team": {
    "frame": {
-    "x": 3123,
+    "x": 3119,
     "y": 164,
     "w": 96,
     "h": 158
@@ -602,7 +602,7 @@
   },
   "overclock_engineer_attack_up45_04_team": {
    "frame": {
-    "x": 3101,
+    "x": 3099,
     "y": 2,
     "w": 97,
     "h": 158
@@ -650,7 +650,7 @@
   },
   "overclock_engineer_attack_up45_05_team": {
    "frame": {
-    "x": 3202,
+    "x": 3200,
     "y": 2,
     "w": 96,
     "h": 158
@@ -746,7 +746,7 @@
   },
   "overclock_engineer_attack_up45_07_team": {
    "frame": {
-    "x": 3322,
+    "x": 3318,
     "y": 164,
     "w": 99,
     "h": 157
@@ -986,7 +986,7 @@
   },
   "overclock_engineer_attack_up70_03_team": {
    "frame": {
-    "x": 3223,
+    "x": 3219,
     "y": 164,
     "w": 95,
     "h": 158
@@ -1034,7 +1034,7 @@
   },
   "overclock_engineer_attack_up70_04_team": {
    "frame": {
-    "x": 3302,
+    "x": 3300,
     "y": 2,
     "w": 95,
     "h": 158
@@ -1178,7 +1178,7 @@
   },
   "overclock_engineer_attack_up70_07_team": {
    "frame": {
-    "x": 3425,
+    "x": 3421,
     "y": 163,
     "w": 106,
     "h": 156

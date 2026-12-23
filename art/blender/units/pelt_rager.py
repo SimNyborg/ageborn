@@ -40,7 +40,7 @@ NO_RETIME = True
 # the head (Track FACES, item 55 T-R2): the Stone round face as a berserker: jowls under his bristling beard, a rosy
 # bulb nose, wide wild eyes with tiny pupils, a grin
 HEAD_TYPE = H.card("stone", "round", hair=None, beard=None, eyes="wide", lid=0.0, smile_lid=0.0, pupil_k=0.6, brow="angry", brow_w=1.4, mouth="grin", marks=(), tone=None)
-SKIN = "#D2A889"
+SKIN = "#F0CFB4"   # the kit's porcelain (was #D2A889, tan; REVIEW job 8 item 2: complexions re-dealt so no feature follows skin tone)
 BEARD = "#3E312A"
 PELT = "#6A5546"
 PELT_DK = "#523F33"

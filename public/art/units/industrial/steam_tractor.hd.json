@@ -459,7 +459,7 @@
   "steam_tractor_walk_03_team": {
    "frame": {
     "x": 915,
-    "y": 1552,
+    "y": 1547,
     "w": 260,
     "h": 149
    },
@@ -603,7 +603,7 @@
   "steam_tractor_walk_06_team": {
    "frame": {
     "x": 985,
-    "y": 1402,
+    "y": 1397,
     "w": 262,
     "h": 146
    },
@@ -699,7 +699,7 @@
   "steam_tractor_attack_00_team": {
    "frame": {
     "x": 839,
-    "y": 1879,
+    "y": 1874,
     "w": 257,
     "h": 149
    },
@@ -1493,15 +1493,15 @@
     "x": 1002,
     "y": 1153,
     "w": 316,
-    "h": 245
+    "h": 240
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 389,
-    "y": 339,
+    "y": 344,
     "w": 316,
-    "h": 245
+    "h": 240
    },
    "sourceSize": {
     "w": 924,
@@ -1707,7 +1707,7 @@
   "steam_tractor_die_06_team": {
    "frame": {
     "x": 913,
-    "y": 1705,
+    "y": 1700,
     "w": 258,
     "h": 170
    },

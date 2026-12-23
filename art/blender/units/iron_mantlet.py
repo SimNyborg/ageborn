@@ -75,7 +75,7 @@ LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Industrial bruiser (a square jaw, a broad broken nose, small deep-set
 # eyes) with stubble under his own moustache: grim behind the mantlet, a stocky build
-HEAD_TYPE = H.card("industrial", "bruiser", hair=None, moustache=None, beard="stubble", tone="deep")
+HEAD_TYPE = H.card("industrial", "bruiser", hair=None, moustache=None, beard="stubble", tone="fair")
 BUILD = "stocky"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.HAIR: "fur", I.DENIM: "cloth", PUTTEE: "cloth", PUTTEE_DK: "cloth",

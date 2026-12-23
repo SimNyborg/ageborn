@@ -26,7 +26,7 @@
   },
   "dispatch_rider_attack_b_02_team": {
    "frame": {
-    "x": 118,
+    "x": 119,
     "y": 664,
     "w": 109,
     "h": 146
@@ -122,7 +122,7 @@
   },
   "dispatch_rider_attack_b_04_team": {
    "frame": {
-    "x": 231,
+    "x": 232,
     "y": 664,
     "w": 109,
     "h": 146
@@ -172,7 +172,7 @@
    "frame": {
     "x": 2,
     "y": 664,
-    "w": 112,
+    "w": 113,
     "h": 146
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 324,
     "y": 256,
-    "w": 112,
+    "w": 113,
     "h": 146
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "dispatch_rider_attack_b_06_team": {
    "frame": {
-    "x": 456,
+    "x": 457,
     "y": 664,
-    "w": 119,
+    "w": 118,
     "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 324,
+    "x": 325,
     "y": 259,
-    "w": 119,
+    "w": 118,
     "h": 144
    },
    "sourceSize": {
@@ -266,9 +266,9 @@
   },
   "dispatch_rider_attack_b_07_team": {
    "frame": {
-    "x": 1034,
+    "x": 1031,
     "y": 664,
-    "w": 116,
+    "w": 117,
     "h": 142
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 324,
     "y": 258,
-    "w": 116,
+    "w": 117,
     "h": 142
    },
    "sourceSize": {
@@ -314,7 +314,7 @@
   },
   "dispatch_rider_attack_b_08_team": {
    "frame": {
-    "x": 1154,
+    "x": 1152,
     "y": 664,
     "w": 113,
     "h": 142
@@ -364,15 +364,15 @@
    "frame": {
     "x": 693,
     "y": 664,
-    "w": 109,
+    "w": 108,
     "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 324,
+    "x": 325,
     "y": 254,
-    "w": 109,
+    "w": 108,
     "h": 144
    },
    "sourceSize": {
@@ -506,7 +506,7 @@
   },
   "dispatch_rider_attack_c_05_team": {
    "frame": {
-    "x": 344,
+    "x": 345,
     "y": 664,
     "w": 108,
     "h": 145
@@ -602,7 +602,7 @@
   },
   "dispatch_rider_attack_c_07_team": {
    "frame": {
-    "x": 921,
+    "x": 805,
     "y": 664,
     "w": 109,
     "h": 143
@@ -610,7 +610,7 @@
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 324,
+    "x": 325,
     "y": 255,
     "w": 109,
     "h": 143
@@ -650,17 +650,17 @@
   },
   "dispatch_rider_attack_c_08_team": {
    "frame": {
-    "x": 806,
+    "x": 918,
     "y": 664,
-    "w": 111,
+    "w": 109,
     "h": 143
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 324,
+    "x": 325,
     "y": 256,
-    "w": 111,
+    "w": 109,
     "h": 143
    },
    "sourceSize": {

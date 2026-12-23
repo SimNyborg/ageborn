@@ -74,10 +74,10 @@ HELM = "#B8A570"       # dull brass helmet
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
-# the head (Track FACES, item 55 T-R2): the Gunpowder lean type (a long face, a long nose, a narrowed squint) with a
-# short beard and his own moustache: the stern mounted musketeer
+# the head (Track FACES, item 55 T-R2): the Gunpowder lean type (a long face, a long nose) with a short beard and his
+# own moustache: the stern mounted musketeer, his eyes open (REVIEW job 8: the age's half-lidded slits repeated)
 HEAD_TYPE = H.card("gunpowder", "lean", hair=None, moustache=None, beard="short", nose="long", nose_k=1.1,
-                   brow="stern", tone="olive")
+                   brow="stern", lid=0.08, tone="warm")
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = {COAT: "hide", COAT_DK: "hide", COAT_LT: "hide", POINTS: "hide", MANE: "fur", HOOF: "bone",
                   STEEL: "iron", BLADE: "iron", NOSE: "hide", B.CREAM: "cloth", BRAID: "cloth", B.BRASS: "bronze",

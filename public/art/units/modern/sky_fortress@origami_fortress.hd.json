@@ -1298,7 +1298,7 @@
   },
   "sky_fortress@origami_fortress_die_01": {
    "frame": {
-    "x": 1948,
+    "x": 1945,
     "y": 371,
     "w": 371,
     "h": 255
@@ -1346,7 +1346,7 @@
   },
   "sky_fortress@origami_fortress_die_02": {
    "frame": {
-    "x": 1317,
+    "x": 1314,
     "y": 371,
     "w": 342,
     "h": 263
@@ -1370,7 +1370,7 @@
   },
   "sky_fortress@origami_fortress_die_02_team": {
    "frame": {
-    "x": 1663,
+    "x": 1660,
     "y": 371,
     "w": 281,
     "h": 260
@@ -1394,7 +1394,7 @@
   },
   "sky_fortress@origami_fortress_die_03": {
    "frame": {
-    "x": 482,
+    "x": 479,
     "y": 371,
     "w": 330,
     "h": 309
@@ -1418,7 +1418,7 @@
   },
   "sky_fortress@origami_fortress_die_03_team": {
    "frame": {
-    "x": 1048,
+    "x": 1045,
     "y": 371,
     "w": 265,
     "h": 300
@@ -1442,7 +1442,7 @@
   },
   "sky_fortress@origami_fortress_die_04": {
    "frame": {
-    "x": 1344,
+    "x": 1343,
     "y": 2,
     "w": 281,
     "h": 335
@@ -1466,7 +1466,7 @@
   },
   "sky_fortress@origami_fortress_die_04_team": {
    "frame": {
-    "x": 816,
+    "x": 813,
     "y": 371,
     "w": 228,
     "h": 307
@@ -1514,7 +1514,7 @@
   },
   "sky_fortress@origami_fortress_die_05_team": {
    "frame": {
-    "x": 1629,
+    "x": 1628,
     "y": 2,
     "w": 226,
     "h": 335
@@ -1540,7 +1540,7 @@
    "frame": {
     "x": 2,
     "y": 371,
-    "w": 262,
+    "w": 259,
     "h": 331
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 392,
     "y": 273,
-    "w": 262,
+    "w": 259,
     "h": 331
    },
    "sourceSize": {
@@ -1562,7 +1562,7 @@
   },
   "sky_fortress@origami_fortress_die_06_team": {
    "frame": {
-    "x": 268,
+    "x": 265,
     "y": 371,
     "w": 210,
     "h": 328
@@ -1610,7 +1610,7 @@
   },
   "sky_fortress@origami_fortress_die_07_team": {
    "frame": {
-    "x": 1859,
+    "x": 1858,
     "y": 2,
     "w": 220,
     "h": 333
@@ -1636,7 +1636,7 @@
    "frame": {
     "x": 846,
     "y": 2,
-    "w": 270,
+    "w": 269,
     "h": 349
    },
    "rotated": false,
@@ -1644,7 +1644,7 @@
    "spriteSourceSize": {
     "x": 386,
     "y": 272,
-    "w": 270,
+    "w": 269,
     "h": 349
    },
    "sourceSize": {
@@ -1658,7 +1658,7 @@
   },
   "sky_fortress@origami_fortress_die_08_team": {
    "frame": {
-    "x": 2083,
+    "x": 2082,
     "y": 2,
     "w": 216,
     "h": 333
@@ -1706,7 +1706,7 @@
   },
   "sky_fortress@origami_fortress_die_09_team": {
    "frame": {
-    "x": 1120,
+    "x": 1119,
     "y": 2,
     "w": 220,
     "h": 336

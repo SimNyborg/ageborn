@@ -74,7 +74,7 @@
   },
   "antimatter_rifler_idle_01_team": {
    "frame": {
-    "x": 1152,
+    "x": 1150,
     "y": 2,
     "w": 48,
     "h": 81
@@ -218,7 +218,7 @@
   },
   "antimatter_rifler_idle_04_team": {
    "frame": {
-    "x": 735,
+    "x": 733,
     "y": 2,
     "w": 46,
     "h": 84
@@ -362,8 +362,8 @@
   },
   "antimatter_rifler_walk_01_team": {
    "frame": {
-    "x": 1485,
-    "y": 2,
+    "x": 1483,
+    "y": 81,
     "w": 46,
     "h": 74
    },
@@ -458,7 +458,7 @@
   },
   "antimatter_rifler_walk_03_team": {
    "frame": {
-    "x": 1047,
+    "x": 1045,
     "y": 2,
     "w": 47,
     "h": 82
@@ -506,7 +506,7 @@
   },
   "antimatter_rifler_walk_04_team": {
    "frame": {
-    "x": 1098,
+    "x": 1096,
     "y": 2,
     "w": 50,
     "h": 81
@@ -554,7 +554,7 @@
   },
   "antimatter_rifler_walk_05_team": {
    "frame": {
-    "x": 1317,
+    "x": 1315,
     "y": 2,
     "w": 47,
     "h": 77
@@ -578,7 +578,7 @@
   },
   "antimatter_rifler_walk_06": {
    "frame": {
-    "x": 785,
+    "x": 783,
     "y": 2,
     "w": 62,
     "h": 83
@@ -650,7 +650,7 @@
   },
   "antimatter_rifler_walk_07_team": {
    "frame": {
-    "x": 1204,
+    "x": 1202,
     "y": 2,
     "w": 48,
     "h": 80
@@ -698,7 +698,7 @@
   },
   "antimatter_rifler_attack_00_team": {
    "frame": {
-    "x": 851,
+    "x": 849,
     "y": 2,
     "w": 47,
     "h": 83
@@ -794,7 +794,7 @@
   },
   "antimatter_rifler_attack_02_team": {
    "frame": {
-    "x": 1256,
+    "x": 1254,
     "y": 2,
     "w": 57,
     "h": 78
@@ -818,7 +818,7 @@
   },
   "antimatter_rifler_attack_03": {
    "frame": {
-    "x": 902,
+    "x": 900,
     "y": 2,
     "w": 89,
     "h": 82
@@ -890,7 +890,7 @@
   },
   "antimatter_rifler_attack_04_team": {
    "frame": {
-    "x": 1368,
+    "x": 1366,
     "y": 2,
     "w": 58,
     "h": 76
@@ -1034,7 +1034,7 @@
   },
   "antimatter_rifler_attack_07_team": {
    "frame": {
-    "x": 1430,
+    "x": 1428,
     "y": 2,
     "w": 51,
     "h": 76
@@ -1130,7 +1130,7 @@
   },
   "antimatter_rifler_attack_09_team": {
    "frame": {
-    "x": 995,
+    "x": 993,
     "y": 2,
     "w": 48,
     "h": 82
@@ -1226,8 +1226,8 @@
   },
   "antimatter_rifler_hit_00_team": {
    "frame": {
-    "x": 1464,
-    "y": 82,
+    "x": 1483,
+    "y": 2,
     "w": 50,
     "h": 75
    },
@@ -1660,7 +1660,7 @@
    "frame": {
     "x": 638,
     "y": 2,
-    "w": 93,
+    "w": 91,
     "h": 84
    },
    "rotated": false,
@@ -1668,7 +1668,7 @@
    "spriteSourceSize": {
     "x": 63,
     "y": 129,
-    "w": 93,
+    "w": 91,
     "h": 84
    },
    "sourceSize": {
