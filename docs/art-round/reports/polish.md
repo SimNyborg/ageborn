@@ -808,6 +808,42 @@ age tabs and slots, Horse Artillery's card, Mode select, the Result, the War Pla
 In battle band at 844 x 390, before over after); `result-mvp.png` (the MVP at 844 x 390 and 1280 x 720, before and
 after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before over after).
 
+## 13. Job 9: the tray's names in every deck at 844 x 390 (REVIEW job 10, S2, blocking R2)
+
+REVIEW job 10: at 844 x 390 the battle tray often showed no names at all. The tray shows all names or none (job 6), and
+the check walks every troop a tray can hold: in the tightest tray (seven troops, both powers and the Fort button) a
+name has a 43 px box at the 11 px floor, seven names could not fit it even in two lines with one hyphen, so every
+deck lost its names there. With FACES' head-and-shoulders stills the cards became a row of near-identical heads. On
+`polish` 113930a (`orch-check`, round 8, a fast-forward).
+
+**Measured** (`S/polish/j9/probe.mjs`, the tightest tray in Chromium, every troop's name through the tray's own fitter
+with the page's canvas): 844 x 390 and 844 x 340: card 50.6 px, name box 43 px, 11 px; 1280 x 720: card 80.6 px, box
+73 px, 12 px; 800 x 360: box 40 px (24 names cannot fit, so none show, as decided); 667 x 375: box 21 px. Of the 160
+troops a tray can hold, 7 could not fit at 844 x 390: Mammoth Matriarch (its tray name "Matriarch" could not either),
+Elk Chieftain, Standard Bearer, Battering Ram, Rifle Grenadier, EMP Saboteur, Overclock Engineer. In one line at the
+11 px floor, 138 of the 160 full names would not fit the 43 px box; the copy guide's two lines with one hyphen stay
+the rule, and every short name is checked against it.
+
+**The short tray names** (4125cc5; `hud.trayName`, the name with a word dropped, as job 6's six): Mammoth Matriarch ->
+Mammoth, Elk Chieftain -> Elk Chief, Standard Bearer -> Standard, Battering Ram -> Ram, Rifle Grenadier -> Grenadier,
+EMP Saboteur -> Saboteur, Overclock Engineer -> Engineer. In the tightest tray at 844 x 390, Mammoth, Standard and
+Grenadier break once with a hyphen ("Mam-moth"); elsewhere they take one line.
+
+**The test** (089a2f6, HUD's files): the tray's name rules move from `Tray.tsx` into `nameFit.ts` unchanged, and
+`src/ui/hud/test/trayNames.test.ts` walks every troop of every age and size class through them in the tightest tray's
+boxes (43 px from 11 px, 73 px from 12 px) with the shipped text face's real widths:
+`fixtures/ageborn-text-700.metrics.json`, written by `tools/fonts/face_metrics.py` from the face (advances and GPOS
+kerning; within 0.3 px of Chrome's canvas on all 160 names, erring wide) and checked against the face's SHA-256. It
+also fails on a short name the tray would never draw and on one not made of the card's own words. hud.spec's tightest
+tray now checks the boxes are at least that wide and every name shows from 844 px, and none at 800 x 360.
+
+**The AI-tells pass on the seven.** Specific (rule 1): each is the card's own name with a word dropped, none a stock
+name. No residue (3): no abbreviations or dots; the test rejects dead or foreign short names. Plain (9): plain nouns in
+the names' title case. By method (10): the tray's drop-a-word method; checked for clashes within each age, since a deck
+is one age: "Grenadier" repeats the Gunpowder card's name but never shares a tray with it; "Standard" stands on a card
+with its banner; "Mammoth" is the roster's only mammoth; "Engineer" and "Saboteur" are the Future age's only ones.
+Seen in the set (2): the trays below.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).

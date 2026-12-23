@@ -3953,3 +3953,15 @@ is `docs/signatures/reports/f1-content.md` ("Item 8").
   against her (G3). The Kennel Master, which beats 18 of 19 Medieval cards with its hounds counted, is now named
   against 12. That is a tuning note for the lead.
 - **The Lindworm's drop-2 counters follow drop 1's**, as the drop-2 test requires of the showpieces.
+
+## REVIEW job 10's tray S2: every deck shows its names at 844 x 390 (Track POLISH, job 9; 2026-12-23)
+
+The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.md`, section 13.
+- **All or none stays, and "all" is guaranteed from 844 x 390 up.** Every troop a tray can hold has a tray name that
+  fits the tightest tray's name box there (43 px at the 11 px floor; 73 px from 12 px at 1280 x 720), in the copy
+  guide's two lines with at most one hyphen, never squeezed. A unit test walks every troop with the shipped face's
+  real widths, so a new card with a long name fails CI instead of switching every deck's names off.
+- **A short tray name is the card's name with a word dropped**, never an abbreviation or a new name (Mammoth, Elk Chief,
+  Standard, Ram, Grenadier, Saboteur, Engineer), and exists only where the full name cannot fit.
+- **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
+  rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
