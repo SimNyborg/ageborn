@@ -6462,24 +6462,24 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 
 | Card | Signature | Strong vs | Weak vs | Card text | Role | Clip |
 |---|---|---|---|---|---|---|
-| Bonker (C Inf 50, starter) | **Shove** "Bonk": every 3rd swing staggers (knockback 0); damage 20 → 17 for it (G1, 2026-12-22) | holding the front; spoiling windups | Tuskback, Woolly Rhino, Pebbler | "Every third bonk staggers the target and spoils its swing." | shove | |
+| Bonker (C Inf 50, starter) | **Shove** "Bonk": every 3rd swing staggers (knockback 0); damage 20 → 17 for it (G1, 2026-12-22) | holding the front; spoiling windups | Tuskback, Woolly Rhino, Cave Bear | "Every third bonk staggers the target and spoils its swing." | shove | |
 | Pebbler (C Rng 75, starter) | Ricochet (kept) | squads and pups | Hide Shield, Atlatl Thrower, Sabertooth | kept | | |
-| Tuskback (C Hvy 150, starter) | **Momentum** "Gore": run-up 120, +50% pace, ×2, knockback 30 | the first enemy after a free run; shooters in open lane | Spear Hunter, Bolas Thrower, Hunting Wolves | "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
+| Tuskback (C Hvy 150, starter) | **Momentum** "Gore": run-up 120, +50% pace, ×2, knockback 30 | the first enemy after a free run; shooters in open lane | Spear Hunter, Boulder Hurler, Hunting Wolves | "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
 | Spear Hunter (R AH 100, starter) | Reach (kept) | Heavies; the Mammoth | Bonker, Hunting Wolves, Pebbler | kept | reach | `spear_set` (W1) |
 | Drum Shaman (R Sup 110) | Aura +20% attack speed (kept) | even fights at the front | Sabertooth, Atlatl Thrower, Rockfall Shaman | kept | | |
-| Sabertooth (E 200) | Leap (kept) | Atlatl Thrower, Drum Shaman, Herbalist | Cave Bear, Woolly Rhino, Bonker | kept | beast | |
-| Mammoth Matriarch (L 350) | kept (Overrun in drop 2) | squads at her feet | Spear Hunter, Boulder Hurler, Tuskback | kept | | |
-| Hunting Wolves (C Inf 50, squad 2) | Squad (kept); damage 12 → 11 and HP 100 → 97 (G1, 2026-12-21 and 2026-12-22) | aimed shots, single big hitters, eating a charge | Pebbler, Woolly Rhino, Elk Chieftain | "Two fast wolves in one card. With a third beast they form a Pack and run and bite faster." | beast | |
+| Sabertooth (E 200) | Leap (kept) | Atlatl Thrower, Drum Shaman, Herbalist | Cave Bear, Woolly Rhino, Tuskback | kept | beast | |
+| Mammoth Matriarch (L 350) | kept (Overrun in drop 2) | squads at her feet | Spear Hunter, Boulder Hurler | kept | | |
+| Hunting Wolves (C Inf 50, squad 2) | Squad (kept); damage 12 → 11 and HP 100 → 97 (G1, 2026-12-21 and 2026-12-22) | aimed shots, single big hitters, eating a charge | Woolly Rhino, Cave Bear | "Two fast wolves in one card. With a third beast they form a Pack and run and bite faster." | beast | |
 | Hide Shield (C Inf 50) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its resist) | Pebbler, Bolas Thrower, every straight shot; shooters behind it | Atlatl Thrower, Rockfall Shaman, Boulder Hurler, Tuskback | "Its hide shield covers it and the troops just behind it from straight shots. Arcs pass over." | cover | `shield_lock` (W1) |
 | Torch Runner (C Inf 50) | **Raider**; HP 166 → 150 (G1, 2026-12-22) | all-ranged armies, turtles, an empty lane | Bonker, Hide Shield, Hunting Wolves | "Runs past enemy shooters for the base, where its torch deals double. Any melee troop stops it." | | |
 | Bolas Thrower (C Rng 75) | Snag (sharpened): 35% slower for 2 s; HP 100 → 85 (G1, 2026-12-22) | Tuskback (no charge while slowed); raiders, slowed for a blocker | Hide Shield, Atlatl Thrower, Sabertooth | "Its bolas tangle legs: the target slows by 35% for 2 s and cannot charge." | | |
-| Woolly Rhino (C Hvy 150) | **Hardened** 5 (its cleave goes) | Hunting Wolves, Cave Pups, Bonkers, pebbles | Boulder Hurler, Spear Hunter, Atlatl Thrower | "Thick wool: every hit it takes is 5 weaker. Big hits still hurt." | | |
+| Woolly Rhino (C Hvy 150) | **Hardened** 5 (its cleave goes) | Hunting Wolves, Cave Pups, Bonkers, pebbles | Boulder Hurler, Spear Hunter, Cave Bear | "Thick wool: every hit it takes is 5 weaker. Big hits still hurt." | | |
 | Atlatl Thrower (R Rng 75, Long range) | Long range (kept) | shield walls, clumps, held lines | Sabertooth, Mammoth Matriarch | kept | | |
 | Boulder Hurler (R AH 100) | **Shatter** and the class kit | Woolly Rhino, a Hide Shield wall, Heavies, the Mammoth | Bonker, Hunting Wolves, Sabertooth | "Its boulders smash shields and thick hides: they ignore cover and armour, and deal triple damage to armored and mech." | | |
 | Herbalist (R Sup 110) | Heal (kept) | long fights; a Hardened Rhino | Sabertooth, Atlatl Thrower, Rockfall Shaman | kept | | |
 | Pelt Rager (R Inf 50) | Frenzy (kept) | long scrums | Atlatl Thrower, Tuskback, Cave Bear | kept | | |
 | Beast Caller (E Sup 200) | Summon (kept); pups join a Pack | single big hitters, aimed shots | Pebbler, Sabertooth, Atlatl Thrower | kept, plus "Pups join a Pack with other beasts." | | |
-| Cave Bear (E Hvy 200) | Daze (kept) | clumps, a Sabertooth landing, chargers | Spear Hunter, Boulder Hurler, Pebbler | kept | | |
+| Cave Bear (E Hvy 200) | Daze (kept) | clumps, a Sabertooth landing, chargers | Spear Hunter, Boulder Hurler, Mammoth Matriarch | kept | | |
 | Rockfall Shaman (E Sup 200) | Call-in (kept) | shield walls from above, clumps | Sabertooth, Atlatl Thrower | kept | | |
 | Elk Chieftain (L 350) | **War Cry** every 12 s: up to 8 allies within 200 lu +20% pace and +15% damage for 4 s (replaces its aura and first-hit bonus); cleave kept; HP 900 → 850 (G1, 2026-12-22) | making a wave or a charge land at once | Spear Hunter, Boulder Hurler | "Every 12 s its horn calls a charge: nearby allies run faster and hit harder for 4 s. Its antlers sweep two." | | |
 | Cave Pup (hidden summon) | joins a Pack | | | kept | beast | |
@@ -6488,24 +6488,24 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 
 | Card | Signature | Strong vs | Weak vs | Card text | Role | Clip |
 |---|---|---|---|---|---|---|
-| Hoplite (C Inf 50, starter) | **Shove** "Shield Bash": every 3rd swing staggers, knockback 0 (replaces its first-hit bonus); damage 23 → 19 for it (G1, 2026-12-22) | holding the front; spoiling aimed shots | War Chariot, War Elephant, Javelineer | "Every third blow is a shield bash that staggers the target and spoils its swing." | shove | `shield_lock` (W1) |
+| Hoplite (C Inf 50, starter) | **Shove** "Shield Bash": every 3rd swing staggers, knockback 0 (replaces its first-hit bonus); damage 23 → 19 for it (G1, 2026-12-22) | holding the front; spoiling aimed shots | War Chariot, War Elephant, Minotaur | "Every third blow is a shield bash that staggers the target and spoils its swing." | shove | `shield_lock` (W1) |
 | Javelineer (C Rng 75, starter) | Pierce (kept) | infantry in file, squads | Shield Bearer, Cretan Archer, Amazon Rider | kept | | |
-| War Chariot (C Hvy 150, starter) | **Momentum** "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30 | shooters and supports in open lane | Phalangite, Tragic Chorus, Rhodian Slingers | "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
-| Phalangite (R AH 100, starter) | Reach (kept) | Heavies, chariots, the Wooden Horse | Hoplite, Shield Bearer, Rhodian Slingers | kept | reach | `spear_set` (W1) |
+| War Chariot (C Hvy 150, starter) | **Momentum** "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30 | shooters and supports in open lane | Phalangite, Belly Bowman | "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W1) |
+| Phalangite (R AH 100, starter) | Reach (kept) | Heavies, chariots, the Wooden Horse | Hoplite, Shield Bearer, Javelineer | kept | reach | `spear_set` (W1) |
 | Standard Bearer (R Sup 110) | Aura +15% damage (kept) | even fights | Amazon Rider, Cretan Archer, Scorpion | kept | | |
 | Scorpion (E Art 200) | **Siege range**: range 560, min 150, 5-6 s, bolt pierces 3, `coverPass`, a quarter to bases, ground only | held lines, shield walls, the Legion's shell, turtles | Amazon Rider, Cretan Archer | "Siege range: from very far back it fires a bolt that skewers up to 3 in a row. Cannot hit troops closer than 150, or air. Quarter damage to bases." | | |
-| Bronze Colossus (L 350) | Death Blast (kept) | melee clumps | Belly Bowman, Phalangite | kept | | |
+| Bronze Colossus (L 350) | Death Blast (kept) | melee clumps | Belly Bowman | kept | | |
 | Shield Bearer (C Inf 50) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its resist) | Javelineer, Discus Thrower, Rhodian Slingers | Cretan Archer, Scorpion, Bronze Colossus | "Its big shield covers it and the troops just behind from straight shots. Arcs and siege bolts pass." | cover | `shield_lock` (W1) |
 | Thracian Raider (C Inf 50) | **Raider**; HP 190 → 175 (G1, 2026-12-21) | all-ranged armies, turtles | Hoplite, Shield Bearer, War Elephant | "Runs past enemy shooters for the base, where its blade deals double. Any melee troop stops it." | | |
-| Rhodian Slingers (C Rng 75, squad 3) | Squad (kept) | the Belly Bowman's bolt (bait), single hitters | Discus Thrower, Cretan Archer, Hydra | kept | | |
+| Rhodian Slingers (C Rng 75, squad 3) | Squad (kept) | the Belly Bowman's bolt (bait), single hitters | Discus Thrower, Cretan Archer, Javelineer | kept | | |
 | Discus Thrower (C Rng 75) | Ricochet (kept) | Slingers, Hoplite lines | Shield Bearer, Cretan Archer, Amazon Rider | kept | | |
-| War Elephant (C Hvy 150) | **Hardened** 6 (its cleave goes; HP 690 → 720 and damage 38 → 41 for it, G1, 2026-12-21) | Slingers, Javelineers, Hoplites | Belly Bowman, Phalangite, Scorpion | "Thick hide: every hit it takes is 6 weaker. Big hits still hurt." | | |
+| War Elephant (C Hvy 150) | **Hardened** 6 (its cleave goes; HP 690 → 720 and damage 38 → 41 for it, G1, 2026-12-21) | Slingers, Javelineers, Hoplites | Belly Bowman, Phalangite, War Chariot | "Thick hide: every hit it takes is 6 weaker. Big hits still hurt." | | |
 | Cretan Archer (R Rng 75, Long range) | Long range (kept) | shield walls, the Legion's shell | Amazon Rider, Scorpion | kept | | |
 | Belly Bowman (R AH 100) | **Aimed Shot**: windup 70%, `aim`; one bolt per 2.0 s at 93 (a 1.4 s aim; G1, 2026-12-21 and 2026-12-22: 2.8 s at 93 read -16.2 against +4.0 live, 2.0 s at 82 -7.2 once the Hoplite paid for its stagger); the class kit | War Elephant, War Chariot, the Colossus, the Hydra | Hoplite, Shield Bearer, Rhodian Slingers | "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." | | `aim` (W1, optional) |
 | Aulos Piper (R Sup 110) | **War Cry** "Marching Tune": every 10 s, up to 8 allies within 180 lu +30% pace for 4 s (replaces its speed aura) | getting chariots to their charge sooner; racing raiders to the gate | Amazon Rider, Cretan Archer | "Every 10 s a marching tune: nearby allies move 30% faster for 4 s." | | |
 | Tragic Chorus (R Sup 110) | Dread slow (kept) | chariots (no charge while slowed); raiders, slowed for a blocker | Amazon Rider, Cretan Archer, Scorpion | kept | | |
-| Wooden Horse (E Siege 200) | Siege and riders (kept) | bases and forts | Phalangite, Belly Bowman, Hoplite | kept | | |
-| Amazon Rider (E 200) | Leap (kept) | Cretan Archer, Scorpion, supports | Minotaur, War Elephant, Hoplite | kept | | |
+| Wooden Horse (E Siege 200) | Siege and riders (kept) | bases and forts | Bronze Colossus | kept | | |
+| Amazon Rider (E 200) | Leap (kept) | Cretan Archer, Scorpion, supports | Minotaur, War Elephant, War Chariot | kept | | |
 | Minotaur (E Hvy 200) | Frenzy (kept; its first-hit charge goes) | long brawls | Belly Bowman, Phalangite | "Armored brawler. Below half health it rages: 30% more damage and faster blows." | | |
 | Hydra (L 350) | kept (Rampage in drop 2) | infantry lines | Belly Bowman, Phalangite | kept | | |
 | **Legion** (E Inf 200, squad 4; new) | **Testudo** (A18.17.6) | shooters and arrow turrets | Scorpion, War Elephant, Tragic Chorus | A18.17.6 | (its ability) | the full model (art tracks, after W2) |
@@ -6515,25 +6515,25 @@ Columns: card (rarity, class, cost); signature and numbers ("kept" = today's mec
 | Card | Signature | Strong vs | Weak vs | Card text | Role | Clip |
 |---|---|---|---|---|---|---|
 | Footman (C Inf 50, starter) | **Cover**: 60 lu, 2,500 bp; stops blunt, pierce, slash (replaces its Shield Wall resist) | Longbowman, Crossbowman | Yeoman Archer, Flailman, Mangonel, Alchemist | "Its shield covers it and the troops just behind from straight shots. Arcs pass over." | cover | `shield_lock` (W2) |
-| Longbowman (C Rng 75, starter) | **Snag** (new): 20% slower for 1.5 s | Destrier Knight (no charge while slowed); raiders, slowed for a blocker | Footman, Yeoman Archer, War Hound | "Its arrows pin the target: it slows by 20% for 1.5 s and cannot charge. Hits air." | | |
-| Destrier Knight (C Hvy 150, starter) | **Momentum** "Lance": run-up 160, +50% pace, ×2, knockback 30; damage 54 → 52 (F1) | shooters in open lane | Pikeman, Longbowman, Squires | "After a clear run it charges: faster, and its lance deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W2) |
-| Pikeman (R AH 100, starter) | Reach (kept) | Destrier, Greatsword, the Ram, the Belfry | Footman, Squires, Flailman | kept | reach | `pike_set` (W2) |
-| Friar (R Sup 110) | Heal (kept) | long fights | Yeoman Archer, Mangonel, War Hound | kept | | |
+| Longbowman (C Rng 75, starter) | **Snag** (new): 20% slower for 1.5 s | Destrier Knight (no charge while slowed); raiders, slowed for a blocker | Footman, Yeoman Archer, Kennel Master | "Its arrows pin the target: it slows by 20% for 1.5 s and cannot charge. Hits air." | | |
+| Destrier Knight (C Hvy 150, starter) | **Momentum** "Lance": run-up 160, +50% pace, ×2, knockback 30; damage 54 → 52 (F1) | shooters in open lane | Pikeman, Warhammer Sergeant, Squires | "After a clear run it charges: faster, and its lance deals double and knocks back. Slows and stops end the charge." | charger | `charge` (W2) |
+| Pikeman (R AH 100, starter) | Reach (kept) | Destrier, Greatsword, the Ram, the Belfry | Footman, Flailman, Brigand | kept | reach | `pike_set` (W2) |
+| Friar (R Sup 110) | Heal (kept) | long fights | Yeoman Archer, Mangonel, Kennel Master | kept | | |
 | Battering Ram (E Siege 200) | Siege (kept) | bases, forts | Pikeman, Warhammer Sergeant, Footman | kept | | |
 | Ursa Paladin (L 350) | **Daze** "Roar" (changed from its shield roar: the Herald keeps the shields): every 15 s stuns nearby enemies 1 s (Legendaries half), `timeStop` with `frozen: false`; cleave 2 | clumps, Squires, a Destrier wedge | Pikeman, Warhammer Sergeant, Kennel Master | "Every 15 s its roar stuns nearby enemies for 1 s (Legendaries half as long). It cleaves two." | | |
-| Squires (C Inf 50, squad 2) | Squad (kept) | the Crossbowman's bolt (bait), a Destrier charge (chaff) | Greatsword Knight, Mangonel, Lindworm | kept | | |
-| Flailman (C Inf 50) | **Shatter** (its cleave goes; damage 22 → 28 for it, G1, 2026-12-22) | Footman walls; shields | Destrier Knight, Greatsword Knight, Longbowman | "Its flail swings over shields: hits ignore cover and armour, and smash shields." | | |
+| Squires (C Inf 50, squad 2) | Squad (kept) | the Crossbowman's bolt (bait), a Destrier charge (chaff) | Greatsword Knight, Ursa Paladin, Lindworm | kept | | |
+| Flailman (C Inf 50) | **Shatter** (its cleave goes; damage 22 → 28 for it, G1, 2026-12-22) | Footman walls; shields | Destrier Knight, Greatsword Knight, Kennel Master | "Its flail swings over shields: hits ignore cover and armour, and smash shields." | | |
 | Brigand (C Inf 50) | **Raider** with **Plunder** 3; HP 228 → 213 (G1, 2026-12-22) | turtles, all-ranged armies, banked gold | Footman, Squires | "Runs past enemy shooters for the base. Each hit there deals double and steals 3 gold. Any melee troop stops him." | | |
-| Crossbowman (C Rng 75) | **Aimed Shot** "Cranked Bolt": windup 70%, `aim`; keeps ×1.25 against armored | Greatsword Knight, Destrier Knight | Footman, Squires, War Hound | "Cranks and aims for about 1.7 s (a line shows the target), then a heavy bolt, 25% harder against armour. A shove or stun spoils it. Hits air." | | `aim` (W2, if cheap) |
-| Greatsword Knight (C Hvy 150) | Cleave (kept) | Squires, War Hounds, infantry lines | Pikeman, Warhammer Sergeant, Crossbowman | kept | | |
-| Yeoman Archer (R Rng 75, Long range) | Long range (kept) | shield walls, clumps, the Mangonel once the fronts meet | Mangonel, Kennel Master | kept | | |
-| Warhammer Sergeant (R AH 100) | Sunder (kept) | Greatsword, Ursa, Lindworm | Footman, Squires, Flailman | kept | | |
+| Crossbowman (C Rng 75) | **Aimed Shot** "Cranked Bolt": windup 70%, `aim`; keeps ×1.25 against armored | Greatsword Knight, Destrier Knight | Footman, Squires, Kennel Master | "Cranks and aims for about 1.7 s (a line shows the target), then a heavy bolt, 25% harder against armour. A shove or stun spoils it. Hits air." | | `aim` (W2, if cheap) |
+| Greatsword Knight (C Hvy 150) | Cleave (kept) | Squires, War Hounds, infantry lines | Pikeman, Warhammer Sergeant, Kennel Master | kept | | |
+| Yeoman Archer (R Rng 75, Long range) | Long range (kept) | shield walls, clumps, the Mangonel once the fronts meet | Mangonel, Destrier Knight | kept | | |
+| Warhammer Sergeant (R AH 100) | Sunder (kept) | Greatsword, Ursa, Lindworm | Footman, Flailman, Kennel Master | kept | | |
 | Herald (R Sup 110) | **War Cry** "Fanfare": today's periodic shields | protecting a push and the Ram | Yeoman Archer, Mangonel, Kennel Master | kept | | |
-| Kennel Master (R Sup 110) | Summon (kept); its War Hounds now leap the front and hunt in packs; HP 175 → 225 (G1, 2026-12-22) | back lines, single hitters | Greatsword Knight, Mangonel, Yeoman Archer | "Unleashes a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters and hunt in packs." | | |
+| Kennel Master (R Sup 110) | Summon (kept); its War Hounds now leap the front and hunt in packs; HP 175 → 225 (G1, 2026-12-22) | back lines, single hitters | Yeoman Archer | "Unleashes a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters and hunt in packs." | | |
 | Mangonel (E 200) | **Siege range**: range 580, min 150, 5-6 s, splash 50-60, a quarter to bases | walls, held lines, Squires | Yeoman Archer, Kennel Master | "Siege range: hurls a stone from very far back for big splash. Cannot hit troops closer than 150, or air. Quarter damage to bases." | | |
-| Siege Belfry (E 200) | Riders (kept) | escorting the Ram | Pikeman, Warhammer Sergeant | kept | | |
+| Siege Belfry (E 200) | Riders (kept) | escorting the Ram | Kennel Master | kept | | |
 | Alchemist (E Sup 200) | Call-in (kept) | walls from above, clumps | Yeoman Archer, Kennel Master | kept | | |
-| Lindworm (L 350) | kept (Burn in drop 2) | clumps | Pikeman, Warhammer Sergeant, Crossbowman | kept | | |
+| Lindworm (L 350) | kept (Burn in drop 2) | clumps | Warhammer Sergeant, Kennel Master, Ursa Paladin | kept | | |
 | War Hound (hidden summon) | gains **Leap**: `pounce` search 150, cooldown 10 s, first bite ×1.5 | shooters at the back | Greatsword Knight, splash | kept | beast | |
 
 Card ids follow the content (`src/content/raw/<age>.ts`); where the table's name differs from a card's display name the id rules. The named counters (`signature.counters`) are the "Weak vs" cards; the expected two answers per threat (G3) are the threat tables of `item51-signatures.md` 6.2, checked on the measured matrix.
