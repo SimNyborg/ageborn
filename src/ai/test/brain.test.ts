@@ -369,6 +369,55 @@ describe('Last Stand (A7.2)', () => {
   });
 });
 
+describe('the stance dwell after a mistake and the Hold flag (F1-AI, review 9)', () => {
+  const foeTurret = { turrets: [{ card: 'rock_tosser', age: 'stone' as const }, null, null, null] };
+  const e = book.econ;
+  const mid = e.midLane / MLU;
+  const viewAt = (foeP: number | null, o: { tick?: number; holdP?: number; mineP?: number } = {}) => {
+    const tick = o.tick ?? 1200;
+    const units = [unit(1, 'bonker', o.mineP ?? 500), ...(foeP === null ? [] : [unit(0, 'bonker', foeP)])];
+    return buildView(observation({ tick, stance: 'hold', holdP: o.holdP ?? 320, units }), tick + 6, book, new Ledger(book));
+  };
+
+  it('starts the stance dwell on a mistaken over-commit, so the next decision does not take it back', () => {
+    // Holding against a turret with no army: the gate fails, the bot wants Hold, and the over-commit (Charge) is the
+    // mistake on the table. Forced mistakes for the first decision only.
+    const { brain } = brainFor({ tier: 7, tierOverride: { mistakeBp: 10000 } });
+    const first = decide(brain, observation({ tick: 1200, stance: 'hold', foe: foeTurret }));
+    expect(first.mistake).toBe('overCommit');
+    expect(first.action).toEqual({ kind: 'stance', stance: 'charge' });
+    // 3 s later, on Charge: the dwell (8 s) holds the stance; 9 s later Hold is on the table again.
+    const charging = (tick: number) => observation({ tick, stance: 'charge', foe: foeTurret });
+    expect(kinds(decide(brain, charging(1260)))).not.toContain('stance');
+    expect(kinds(decide(brain, charging(1380)))).toContain('stance');
+  });
+
+  it('keeps the flag defending until the enemy front is 100 lu past mid-lane again', () => {
+    const { brain } = brainFor({ tier: 7 });
+    const defend = brain.flagSpot(viewAt(mid - 50), false);
+    const centre = brainFor({ tier: 7 }).brain.flagSpot(viewAt(mid + 50), false);
+    expect(centre).not.toBe(defend);
+    // The same front, just back past mid-lane: the brain that defended keeps defending ...
+    expect(brain.flagSpot(viewAt(mid + 50), false)).toBe(defend);
+    // ... until the front is past the margin.
+    expect(brain.flagSpot(viewAt(mid + 150), false)).toBe(centre);
+  });
+
+  it('makes no flag move the opposite way of its last one within 4 s', () => {
+    const { brain } = brainFor({ tier: 7 });
+    // Holding against a turret, the flag at 320 and the army at 600 with the lane clear: the flag goes forward to it.
+    const fwd = decide(brain, observation({ tick: 1200, stance: 'hold', holdP: 320, foe: foeTurret, units: [unit(1, 'bonker', 600)] }));
+    expect(fwd.action).toMatchObject({ kind: 'flag' });
+    const at = (fwd.action as { holdP: number }).holdP;
+    expect(at).toBeGreaterThan(320);
+    // The enemy then shows in the bot's half: the defending spot is behind the flag. Not within 4 s ...
+    const back = (tick: number) => observation({ tick, stance: 'hold', holdP: at, foe: foeTurret, units: [unit(1, 'bonker', 600), unit(0, 'bonker', mid - 100)] });
+    expect(kinds(decide(brain, back(1260)))).not.toContain('flag');
+    // ... but after it.
+    expect(kinds(decide(brain, back(1290)))).toContain('flag');
+  });
+});
+
 describe('push gate, banking and stance (A7.2)', () => {
   const foeTurret = { turrets: [{ card: 'rock_tosser', age: 'stone' as const }, null, null, null] };
 

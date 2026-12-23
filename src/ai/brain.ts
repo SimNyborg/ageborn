@@ -230,6 +230,14 @@ const FLAG_STAGE_GAP = 200 * MILLI;
 const ROPE_STAGE_TICKS = 30 * TICKS_PER_SECOND;
 /** A flag move smaller than this is not worth a command. */
 const FLAG_MIN_MOVE = 60 * MILLI;
+/**
+ * The Hold flag's switch between defending and the army's centre (F1-AI, review 9's S2 "the Hold flag hunts": 3.6
+ * reversals within 3 s a match at tier VII, e.g. 400 → 720 → 320 in 1.7 s): once it defends because the enemy front
+ * is in the bot's half, it goes back to the army's centre only when that front is this far past mid-lane ...
+ */
+const FLAG_MODE_MARGIN = 100 * MILLI;
+/** ... and no flag move goes the opposite way of the bot's last one within this long. */
+const FLAG_REVERSE_TICKS = 4 * TICKS_PER_SECOND;
 /** The over-commit mistake (Hold → Charge) only after holding this long. */
 const OVERCOMMIT_AFTER_TICKS = 15 * TICKS_PER_SECOND;
 /** Evolve only while no enemy ground unit is within 300 lu of the own gate (unless greedy). */
@@ -484,8 +492,12 @@ export class Brain {
   private counterGoal: { card: CardId; amount: number; until: number } | null = null;
   /** A7.2 (c): the nearest camping Heavy's distance from the gate (milli-lu) while the camp turret goal holds. */
   private campReach: number | null = null;
-  /** When the brain last chose a stance change. */
+  /** When the brain last chose a stance change (a mistaken one included, F1-AI). */
   private stanceTick = -1000000;
+  /** The Hold flag's last spot was a defending one (F1-AI: the switch's margin, `flagSpot`). */
+  private flagDefends = false;
+  /** The bot's last Hold flag move: when, and which way (+1 forward, -1 back; F1-AI: `flagReverses`). */
+  private flagMove: { tick: number; dir: number } | null = null;
   /** When the brain last started a research item (A18.5.8 research gap). */
   private researchTick = -1000000;
   /** The research pick the bot is saving for. */
@@ -912,7 +924,7 @@ export class Brain {
       } else this.formUpSince = null;
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
-        add(spot !== null && spot * MILLI !== v.holdP ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
+        add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
       } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS) {
         opts.overCommit = { kind: 'stance', stance: 'charge' };
       }
@@ -920,7 +932,7 @@ export class Brain {
     // Hold flag moves while Holding (no stance cooldown, at most once per 1 s).
     if (stanceTier && t.movesFlag && v.stance === 'hold' && v.flagReady && !siege) {
       const spot = this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now));
-      if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE) add({ kind: 'flag', holdP: spot }, SCORE.flag);
+      if (Math.abs(spot * MILLI - v.holdP) >= FLAG_MIN_MOVE && !this.flagReverses(v, spot)) add({ kind: 'flag', holdP: spot }, SCORE.flag);
     }
 
     // Forts (A16.14.7, forts.ts): inside the gold ledger, safe pads only, never in front of Heavies.
@@ -1004,6 +1016,11 @@ export class Brain {
     if (chanceBp(rng, Math.min(MAX_MISTAKE_BP, t.mistakeBp + this.cfg.mistakeBonusBp))) {
       const m = pickMistake(rng, opts);
       if (m.kind === 'floatGold') this.idleUntil = v.now + FLOAT_IDLE_TICKS;
+      // F1-AI (review 9's S2 "over-commit flicker": about 600 of 750 over-commits at tier VII were reversed 3-4 s
+      // later): a mistaken stance starts the stance dwell as a chosen one does, and a mistaken train opens or closes a
+      // pair as a chosen one does.
+      if (m.action?.kind === 'stance') this.stanceTick = v.now;
+      if (m.action?.kind === 'train') this.notePair(m.action.card, v.now, wave);
       trace.mistake = m.kind;
       trace.action = m.action;
       this.noteTrain(m.action);
@@ -1024,6 +1041,8 @@ export class Brain {
       if (i >= 0) action = (ts[i] as Scored).action;
     }
     if (action.kind === 'stance') this.stanceTick = v.now;
+    const flagTo = action.kind === 'flag' || action.kind === 'stance' ? action.holdP : undefined;
+    if (flagTo !== undefined && flagTo * MILLI !== v.holdP) this.flagMove = { tick: v.now, dir: Math.sign(flagTo * MILLI - v.holdP) };
     if (this.bait && action.kind === 'train') this.bait.spent += action.cost;
     if (action.kind === 'train') this.notePair(action.card, v.now, wave);
     if (action.kind === 'research') {
@@ -1109,7 +1128,8 @@ export class Brain {
   /**
    * Where the Hold flag goes (A18.4.2), whole lu: defending, just inside the turret cover (the default
    * without turrets); gathering a wave with the lane clear, where its army value is highest, short of
-   * mid-lane and of the nearest enemy ground unit. War Horns' damage needs the flag at p ≤ 480.
+   * mid-lane and of the nearest enemy ground unit. War Horns' damage needs the flag at p ≤ 480. Once it
+   * defends, an enemy front back past mid-lane by less than FLAG_MODE_MARGIN keeps it defending (F1-AI).
    */
   flagSpot(v: View, defending: boolean, rope = false): number {
     const { book } = this.cfg;
@@ -1119,9 +1139,11 @@ export class Brain {
       // A2.10.2: the Siege rope is near and the enemy is not in our half: stage forward (ROPE_STAGE_TICKS).
       p = e.midLane - FLAG_STAGE_GAP;
       if (v.foeFront !== null) p = Math.min(p, v.foeFront - FLAG_STAGE_GAP);
-    } else if (defending || (v.foeFront !== null && v.foeFront < e.midLane)) {
+    } else if (defending || (v.foeFront !== null && v.foeFront < e.midLane + (this.flagDefends ? FLAG_MODE_MARGIN : 0))) {
+      this.flagDefends = true;
       p = v.turretsBuilt > 0 ? e.turretCover - FLAG_COVER_MARGIN : e.flagMin;
     } else {
+      this.flagDefends = false;
       // Where its army value is highest: the value-weighted centre of its ground units, so the units
       // already out stay put and new ones gather to them, short of mid-lane and of the enemy.
       let sum = 0;
@@ -1141,6 +1163,12 @@ export class Brain {
     }
     p = clamp(p, e.flagMin, e.flagMax);
     return Math.trunc(Math.trunc(p / e.flagSnap) * e.flagSnap / MILLI);
+  }
+
+  /** A flag move to `holdP` (whole lu) would go the opposite way of the bot's last one within FLAG_REVERSE_TICKS. */
+  private flagReverses(v: View, holdP: number): boolean {
+    const m = this.flagMove;
+    return m !== null && v.now - m.tick < FLAG_REVERSE_TICKS && Math.sign(holdP * MILLI - v.holdP) === -m.dir;
   }
 
   /**
