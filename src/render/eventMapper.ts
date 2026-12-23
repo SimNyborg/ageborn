@@ -820,13 +820,17 @@ export class EventMapper {
         // the shover (sprites: it shows in Lite and with Reduce motion)
         const shoveDir = this.shovesNow.get(ev.id);
         const v = unit(ev.id);
+        const spoiled = 'spoiled' in ev && ev.spoiled === true;
         if (shoveDir !== undefined && Math.abs(dx) < 0.5 && v) {
-          const spoiled = 'spoiled' in ev && ev.spoiled === true;
           out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir, ...(spoiled ? { spoiled: true as const } : {}) });
           // the daze over its head carries the stagger in a melee pile (the reel alone is lost among the bodies)
           out.push({ a: 'fx', effectId: 'fx.stagger_daze', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true });
-          // the broken arc wraps its face, under the HP bar (the hit centre is where the blow's own flash and burst are)
-          if (spoiled) out.push({ a: 'fx', effectId: 'fx.swing_fizzle', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true, opts: { dir: -shoveDir } });
+        }
+        // the sim flags a spoiled windup on a shove that pushes as on one that staggers (F1-SIM): the broken arc wraps
+        // the victim's face, under its HP bar (the hit centre is where the blow's own flash and burst are)
+        if (spoiled && v) {
+          const from = shoveDir ?? (dx < 0 ? -1 : 1);
+          out.push({ a: 'fx', effectId: 'fx.swing_fizzle', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true, opts: { dir: -from } });
         }
         return;
       }

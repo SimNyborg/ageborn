@@ -276,6 +276,15 @@ describe('signatures: the stagger (F1, PLAN 10.3 F1-VIEW 1)', () => {
     run(m2, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
     const plain = run(m2, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6)], T + 6);
     expect(fx(plain)).not.toContain('fx.swing_fizzle');
+    // a shove that pushes (later drops) and spoils a windup slides its victim and breaks its swing off, without the reel
+    const m3 = mapper(DROP1);
+    run(m3, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const pushed = { ...ev('knockback', { id: 8, fromX: 590_000, toX: 610_000 }, T + 6), spoiled: true } as unknown as SimEvent;
+    const out3 = run(m3, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), pushed], T + 6);
+    expect(pick(out3, 'unitStagger')).toEqual([]);
+    expect(pick(out3, 'unitKnock')).toHaveLength(1);
+    const broke = pick(out3, 'fx').filter((f) => f.effectId === 'fx.swing_fizzle');
+    expect(broke.map((f) => f.opts?.['dir'])).toEqual([-1]);
   });
 
   it('only a shove staggers: a zero-length knockback of another cause, or a shove that pushes, does not', () => {
