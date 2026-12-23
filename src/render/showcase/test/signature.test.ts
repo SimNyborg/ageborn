@@ -83,6 +83,9 @@ describe('the signature beat: each family', () => {
     expect(ev.find((e) => e.e === 'formed' && e['kind'] === 'wedge')).toBeDefined();
     expect(b.find((x) => x.k === 'part' && x.index === 2)).toBeDefined();
     expect(plan('tuskback').sig?.parts).toEqual([{ family: 'momentum' }, { formation: 'wedge' }]);
+    // the running start is in the beat's framing (right of the card, F1): the charger and its Wedge mate step in there
+    const p = plan('tuskback');
+    for (const x of b.filter((y) => y.k === 'spawn' && y.side === 0)) if (x.k === 'spawn') expect(x.x, String(x.id)).toBeGreaterThanOrEqual(p.sig!.extent.minX);
   });
 
   it('Cover: shots glance off the shield, a dummy behind it, then the Shield Wall', () => {

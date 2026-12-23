@@ -222,11 +222,12 @@ export function signatureShow(content: CompiledContent, def: UnitDef, p: Pick<Tr
   if (beat?.k === 'warCry' && beat.ally) cards.add(beat.ally);
   cards.delete(def.id);
   const L = p.layout;
-  // the span a beat needs beyond the usual framing, kept small so the troop stays big on a phone's stage: a run-up
-  // starts behind the card (the charger bursts out of it), and a knockback or a raider's dummy adds only its own reach
+  // the span a beat needs beyond the usual framing, kept small so the troop stays big on a phone's stage: a run-up is
+  // in view right of the card (F1: a keyword beat never draws over the card, and the running start is what Momentum
+  // teaches), and a knockback or a raider's dummy adds only its own reach
   let minX = L.heroX;
   let maxX = L.dummyX;
-  if (beat?.k === 'momentum') minX = L.heroX - CHARGE_SHOW_LU - p.sizeLu * 0.5;
+  if (beat?.k === 'momentum') minX = runStart(p) - (formation?.kind === 'wedge' ? PARTNER_GAP_LU : 0) - p.sizeLu * 0.5;
   if (beat?.k === 'momentum') maxX = L.dummyX + beat.knockback;
   if (beat?.k === 'shove') maxX = L.dummyX + beat.knockback;
   if (beat?.k === 'raider') maxX = raidSpots(p).meet;
@@ -246,7 +247,7 @@ const COVER_BEHIND_LU = 22;
 const SHELL_CLEAR_LU = 34;
 /** A formation partner stands this far from the hero (inside the 48 lu link; close, so the stage stays tight). */
 const PARTNER_GAP_LU = 20;
-/** A charger's charge starts this far before its spot, in view (the run-up before it is behind the card). */
+/** A charger's charge starts this far before its spot (its run-up builds before it). */
 const CHARGE_SHOW_LU = 30;
 /** The raider's scene: the shooter stands just right of the raider's spot, the raider stops just past it. */
 const RAID_SHOOTER_DX = 10;
@@ -258,7 +259,7 @@ const VANISH_GAP_MS = 300;
 
 const ev = (e: string, body: Record<string, unknown>): SigEvent => ({ e, ...body });
 
-/** Where a charger starts its run-up on the stage: behind the card, far enough back to build it (lu). */
+/** Where a charger starts its run-up on the stage, far enough back to build it, in view right of the card (lu). */
 const RUN_LU = 76;
 function runStart(p: Pick<TroopPlan, 'layout'>): number {
   return p.layout.heroX - Math.min(RUN_LU, p.layout.heroX - p.layout.spawnX);
