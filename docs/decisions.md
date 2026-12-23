@@ -3594,3 +3594,40 @@ briefs and the order).
 - **Drop content**: the drop's cover ball (Cover is a shield to the read) pays the same price: 25% / 33% with job
   3's answer on today's matrix, 44% / 47% now (n = 100; its Standard row 2 points over its 45% gate). It goes to the
   F1 round's held balls on drop content (F1-AI item 7), where the drop's answer can be tuned on its own.
+
+## Signatures drop 1, F1-AI: the bots' six issues and the held balls (PLAN 10.3, 2026-12-23)
+
+From review 9's bots item (`review-drop1.md`, item 7) and the lead's F1 decisions 2, 4 and 5. Report:
+`docs/signatures/reports/f1-ai.md`.
+
+- **Two live fixes, the live regression re-recorded on purpose** (`brain.ts`; review 9's S2s):
+  - **The over-commit flicker.** The over-commit mistake (Charge while the bot means to Hold) returned before the
+    stance tick was set, so the 8 s stance dwell never started and about 600 of 750 over-commits at tier VII were taken
+    back 3-4 s later. A mistaken stance now starts the dwell as a chosen one does (and a mistaken train notes its
+    pair). An over-commit is then a real charge of 8 s or more, which into a held ball cost the bot 10 points in
+    Standard War against the shield and flag balls, so the bot makes no over-commit while it reads a held ball (a held
+    line, a long-range or a shield ball); elsewhere the impatient charge stays.
+  - **The hunting Hold flag.** Once the flag defends because the enemy front is in the bot's half, it goes back to the
+    army's centre only when that front is 100 lu past mid-lane, and no flag move goes the opposite way of the bot's
+    last one within 4 s.
+  - **The live regression** (`signatures.live.test.ts`) moves in 14 of its 18 matches (every match where a tier V+
+    bot holds); four winners change, each towards the higher tier or between equal tiers. In the full live B12 smoke
+    no row fails that did not fail before; the three held balls stay under their gate (`shield_ball` 31.3% / 39.0%
+    at n = 400).
+- **Drop-1 rules** (on the book's drop facts only; the live hashes do not move):
+  - Kettle's raider style and the raid bonus apply only while the raid is open (no enemy melee troop or fort, an army
+    of shooters or a held line) and while neither of the bot's last two trains was a raider: about one raider in three.
+  - Cover before shooters applies to any burst of two or more trains (the bot can pay for its cheapest Cover card and
+    shooter now), not only to a banked wave.
+  - While enemy Cover troops stand on the lane (tier III+), their cards' named counters and any splash, arc or Shatter
+    card score up to 4,000 more, halved for each own answer out, queued or among its last four trains (always on, it
+    made one answer a stream of one card).
+  - Tier V+ waits at the Hold flag (within the 8 s form-up bound) while one charger stands there and another is on its
+    way, so both charge as one and can form a Wedge.
+  - The shield-ball read counts the Legion's testudo as a shield troop (decision 2).
+- **The held balls on drop content (decision 4).** The ablation (`sim-cli ablation`, the three live balls in
+  Short and Standard War, n = 100 an entry) finds the drop's Hoplite (its shove) carrying most of their drop gain
+  (the flag ball's whole Short gain, half of the shield ball's); the formation links and the AI's drop-1 rules add
+  nothing beyond their noise. That is F1-TUNE's data side. The bots' answers do not miss a shield ball there: on drop
+  content GATES' `shield_ball` proxy has no shield troop in Stone and Bronze, so there is none to read. With F1-AI the
+  drop's cover ball (41% / 40%) and Legion screen (41% / 41%) pass their gates.
