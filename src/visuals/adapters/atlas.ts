@@ -246,6 +246,26 @@ const POSE_ANIMS: ReadonlySet<string> = new Set(['charge', 'shield_lock', 'spear
 function isPoseAnim(anim: string): boolean {
   return POSE_ANIMS.has(anim) || anim.startsWith('hold_') || anim.startsWith('walk_');
 }
+/**
+ * Drop 2's Firing Line (items 51/52, A18.17.5): the front member's kneel (`kneel_fire`: it kneels in once, then holds a
+ * kneeling aim) and the shot it fires from it (`kneel_shot`: the attack's timing, starting and ending in that aim and
+ * never rising). While a unit kneels, a level shot plays the kneeling shot and a hit shows as the reaction alone (the
+ * standing hit clip would stand it up), so it kneels for its whole time in the line.
+ */
+const KNEEL_STANCE = 'kneel_fire';
+const KNEEL_SHOT = 'kneel_shot';
+/**
+ * Stances whose lock is the move into them from the guard (the kneel, the Square's brace): one asked for under an
+ * action, or covered by an action that starts from the guard (a standing shot, the Square's shot, a hit), locks once
+ * that action ends instead of cutting into its held part.
+ */
+const RELOCK_STANCES: ReadonlySet<string> = new Set([KNEEL_STANCE, 'square']);
+
+/** The length of a looping pose's lock (the steps before `loopFrom`) at the track's length, ms; 0 without one. */
+function lockMs(tr: Pick<Track, 'durationMs' | 'steps' | 'loopFrom'>): number {
+  const total = tr.steps.reduce((a, b) => a + b, 0);
+  return tr.loopFrom > 0 && total > 0 ? (tr.steps.slice(0, tr.loopFrom).reduce((a, b) => a + b, 0) / total) * tr.durationMs : 0;
+}
 
 /** Clips that loop; every other clip plays once (and never inherits the loop of the clip it falls back to). */
 const LOOP_CLIPS: ReadonlySet<string> = new Set(['idle', 'walk', 'victory', 'stun']);
@@ -1326,8 +1346,9 @@ interface Track {
 }
 
 function isAttackAnim(anim: string): boolean {
-  // (an aimed variant, contract C2, is its shot clip with the weapon turned: the same timing and the same rules)
-  return (ATTACK_VARIANTS as readonly string[]).includes(anim) || anim === ALT_ATTACK || aimedBaseOf(anim) !== null;
+  // (an aimed variant, contract C2, is its shot clip with the weapon turned: the same timing and the same rules; so is
+  // the Firing Line's kneeling shot)
+  return (ATTACK_VARIANTS as readonly string[]).includes(anim) || anim === ALT_ATTACK || anim === KNEEL_SHOT || aimedBaseOf(anim) !== null;
 }
 
 function track(sheet: AtlasData, def: VisualDef, name: string, o: { durationMs?: number; impactAtMs?: number; loop?: boolean } = {}, animOverride?: string): Track | null {
@@ -1779,6 +1800,11 @@ class AtlasUnitView implements UnitView {
     return p !== null && this.hasPose(p) ? p : undefined;
   }
 
+  /** Drop 2's Firing Line: does the unit kneel in the line (asked for `kneel_fire`, with the kneeling shot loaded)? */
+  private kneels(): boolean {
+    return this.poseStand === KNEEL_STANCE && this.hasPose(KNEEL_STANCE) && this.hasPose(KNEEL_SHOT);
+  }
+
   /**
    * How far the frame on screen reaches from the feet (duck-typed, the card detail showcase): `front`
    * toward where the unit faces, `back` behind it and `top` above the feet, in lu, from the visible
@@ -2181,6 +2207,9 @@ class AtlasUnitView implements UnitView {
       squash: keep(m.squash * k, cur?.squash),
     };
     if (this.stunned) return;
+    // drop 2's Firing Line: the kneeling front member takes its hits on its knee, the reaction alone (the hit clip and
+    // its insert start from the standing guard)
+    if (this.kneels()) return;
     const hitAnim = this.def.clips['hit']?.ref ?? 'hit';
     const hasHit = (this.sheet.animations[hitAnim]?.length ?? 0) >= 2;
     const a = this.action;
@@ -2497,7 +2526,10 @@ class AtlasUnitView implements UnitView {
       }
     }
     // R4: the attack variant comes from a fixed per-unit cycle over the variants that have loaded; C2: its aimed clip
-    const anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : pose;
+    let anim = clip === 'attack' ? this.aimedFor(this.variantFor(o?.variant), o?.aimAt, this.lastAttackAnim) : pose;
+    // drop 2's Firing Line: a level shot from the kneel is the kneeling shot (one aimed up at a flyer keeps its aimed
+    // clip, so it leaves along the drawn musket, item 44; the kneel locks again after it)
+    if (clip === 'attack' && anim !== undefined && aimedBaseOf(anim) === null && this.kneels()) anim = KNEEL_SHOT;
     // a one-shot never loops, whatever the clip it falls back to (review B1)
     const t = track(this.sheet, this.def, clip, loops ? { loop: true, ...opts } : { ...opts, loop: false }, anim);
     if (!t) return;
@@ -2527,6 +2559,10 @@ class AtlasUnitView implements UnitView {
       this.action = t;
       this.actionMuzzle = clip === 'attack' ? this.muzzleOf(t) : null;
       if (clip === 'attack') this.lastAttackMuzzle = this.actionMuzzle;
+      // a stance locked from the guard locks again after an action that starts from the guard; the kneeling shot
+      // starts and ends in the kneel, so under it the kneel counts as in
+      const b = this.base;
+      if (b && b.loopFrom > 0 && RELOCK_STANCES.has(b.anim)) b.t = t.anim === KNEEL_SHOT ? Math.max(b.t, lockMs(b)) : 0;
     }
   }
 
@@ -2731,7 +2767,9 @@ class AtlasUnitView implements UnitView {
     // item 40: weary motion at the last stage (presentation only: the idle's rate, dips, a judder, a pitch, a flicker)
     const weary = this.dmg.update(this.frozenPose ? 0 : animDt, this.isMoving());
     if (animDt > 0 && !this.frozenPose) {
-      if (this.base) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
+      // (a stance locked from the guard holds its lock's start while an action covers it: it locks once that ends)
+      const held = this.action !== null && this.base !== null && this.base.t === 0 && this.base.loopFrom > 0 && RELOCK_STANCES.has(this.base.anim);
+      if (this.base && !held) this.base.t += animDt * (this.base.name === 'walk' ? this.walkDir : this.base.name === 'idle' ? weary.idleRate : 1);
       if (this.action) {
         this.action.t += animDt;
         // attack_alt plays only while the unit stands (R3)
@@ -3194,8 +3232,9 @@ class AtlasUnitView implements UnitView {
     // (only a track change can start or cut a dissolve: the attack test runs then, not every frame)
     const changed = prev !== tr;
     const cutIn = changed && (isAttackAnim(tr.anim) || tr.name === 'attack' || tr.name === 'ability');
-    // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way
-    const poseSwap = prev !== null && prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim));
+    // items 51/52: a pose taking over the guard or the walk (or giving it back) dissolves the same way, and so does a
+    // kneeling shot that ends after the line has broken (the kneel gives the guard back)
+    const poseSwap = prev !== null && ((prev.name === tr.name && (isPoseAnim(prev.anim) || isPoseAnim(tr.anim))) || (prev.anim === KNEEL_SHOT && tr === this.base && tr.anim !== KNEEL_STANCE));
     if (prev && changed && prev.anim !== tr.anim && (prev.anim === 'walk' || tr.anim === 'walk' || poseSwap) && !cutIn && !this.dead && this.baseSprite.texture !== Texture.EMPTY) {
       setFrame(this.ghostBase, this.baseSprite.texture);
       setFrame(this.ghostTeam, this.teamSprite.texture);

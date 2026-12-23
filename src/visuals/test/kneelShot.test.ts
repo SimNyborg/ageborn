@@ -1,0 +1,250 @@
+/**
+ * Signatures drop 2's Firing Line (items 51/52, A18.17.5; ART-2): the line's front member kneels (the battle view asks
+ * its unit view for the stand pose `kneel_fire`, a stance that kneels in once and then holds a kneeling aim), and the
+ * atlas view keeps it on its knee for its whole time in the line: a level shot plays the kneeling shot (`kneel_shot`,
+ * the attack's timing, starting and ending in the held aim) and a hit shows as the reaction alone. A line formed during
+ * a standing shot kneels once that shot ends; a shot aimed up at a flyer keeps its aimed clip (it leaves along the
+ * drawn musket, item 44) and the kneel locks again after it, as the Square's brace does after each standing shot. The
+ * installed Fusilier sheets carry the two clips with the attack's timing. Visual only.
+ */
+import { Texture, type Container, type Sprite } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import type { UnitView, VisualDef } from '@/contracts/art';
+import { AtlasAdapter, type AtlasData } from '@/visuals/adapters/atlas';
+import { MANIFEST } from '@/visuals/manifest';
+import { createArtProvider } from '@/visuals/provider';
+
+const tex = (n: number): Texture[] => Array.from({ length: n }, () => new Texture());
+
+/** The shot timing every Fusilier shot clip shares (art/blender/units/fusilier.py ATTACK_MS: the shot at step 5). */
+const SHOT_MS = [40, 50, 54, 160, 70, 70, 60, 60, 56, 50, 50, 70];
+const SHOT = { durationsMs: SHOT_MS, impactAt: 0.4734, impactStep: 5, impactFrame: 5, holdStep: 3, holdLoop: [3, 4], sequence: [0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10] };
+
+interface TestSheet {
+  data: AtlasData;
+  anims: Record<string, Texture[]>;
+}
+
+/**
+ * A sheet in the Fusilier's layout: the base clips, the standing shot B, a shot aimed up at a flyer, and (unless
+ * `kneelShot` is false) drop 2's poses: the kneel (a 200 ms kneel-in, then a held aim from step 2) with its kneeling
+ * shot, and the Square (a 180 ms brace-in, then a held loop from step 2).
+ */
+function sheet(kneelShot = true): TestSheet {
+  const anims: Record<string, Texture[]> = {
+    idle: tex(6), walk: tex(8), attack: tex(12), attack_b: tex(12), attack_up45: tex(12), hit: tex(5), die: tex(10),
+    kneel_fire: tex(6), square: tex(6),
+  };
+  const clips: Record<string, AtlasData['clips'][string]> = {
+    idle: { durationsMs: [153, 154, 153, 153, 154, 153], loop: true },
+    walk: { durationsMs: Array(8).fill(82) as number[], loop: true, naturalSpeedLuPerS: 81.25 },
+    attack: { ...SHOT, muzzle: [49.8, 18.3] },
+    attack_b: { ...SHOT, muzzle: [48.1, 32.4] },
+    attack_up45: { ...SHOT, aimDeg: 45, aimOf: 'attack', release: { frame: 5, atLu: [32.2, 56.7] } },
+    hit: { durationsMs: [60, 60, 60, 60, 70] },
+    die: { durationsMs: [70, 70, 70, 70, 70, 70, 70, 70, 70, 65], hideUnitAtMs: 695 },
+    kneel_fire: { durationsMs: [90, 110, 240, 200, 240, 200], loop: true, loopFrom: 2, sequence: [0, 1, 2, 3, 4, 3] },
+    square: { durationsMs: [80, 100, 260, 220, 260, 220], loop: true, loopFrom: 2, sequence: [0, 1, 2, 3, 4, 3] },
+  };
+  if (kneelShot) {
+    anims['kneel_shot'] = tex(12);
+    clips['kneel_shot'] = { ...SHOT, muzzle: [52.8, 9.4] };
+  }
+  return { data: { luPerUnit: 1, animations: anims, clips }, anims };
+}
+
+type KneelView = UnitView & {
+  setPoses(o: { stand: string | null; move: string | null }): void;
+  react(tier: 'light', dir: 1 | -1): void;
+};
+
+function view(s: TestSheet): KneelView {
+  const def = MANIFEST['unit.fusilier'];
+  if (!def) throw new Error('unit.fusilier');
+  const art = createArtProvider({ warn: () => {} });
+  const a = new AtlasAdapter({ entries: () => [def], decor: art.procedural.baker });
+  const d: VisualDef = { ...def, heightLu: def.heightLu };
+  a.register(def.source, { ...s.data, heightLu: def.heightLu });
+  const v = a.createUnit({ key: 'unit.fusilier', def: d, side: 0, teamPreset: 'default', seed: 9 }) as unknown as KneelView;
+  v.setPose({ x: 100, y: 0, facing: 1, hpBp: 10000, shieldBp: 0, stunned: false, frozen: false, alpha: 1, levelTrim: 'none', roleGlyph: 'ranged' });
+  v.play('idle', { loop: true });
+  v.update(16);
+  return v;
+}
+
+const body = (v: UnitView): Container => v.root.children[1] as Container;
+const shown = (v: UnitView): Texture => (body(v).children[1] as Sprite).texture;
+/** The ghost of the cross-dissolve (atlas.ts: team, base, ghost team, ghost base, flash). */
+const ghost = (v: UnitView): Sprite => body(v).children[3] as Sprite;
+/** The clip and step of the frame on screen. */
+function frame(s: TestSheet, v: UnitView): { anim: string; step: number } {
+  const t = shown(v);
+  for (const [anim, list] of Object.entries(s.anims)) {
+    const step = list.indexOf(t);
+    if (step >= 0) return { anim, step };
+  }
+  return { anim: '?', step: -1 };
+}
+/** Runs the view `ms` in 16 ms frames and returns what each frame showed. */
+function run(s: TestSheet, v: UnitView, ms: number): { anim: string; step: number }[] {
+  const out: { anim: string; step: number }[] = [];
+  for (let t = 0; t < ms; t += 16) {
+    v.update(16);
+    out.push(frame(s, v));
+  }
+  return out;
+}
+const KNEELING = new Set(['kneel_fire', 'kneel_shot']);
+
+describe('the Firing Line kneel (signatures drop 2)', () => {
+  it('the front member kneels for its whole time in the line, its shots and the hits it takes included', () => {
+    const s = sheet();
+    const v = view(s);
+    v.setPoses({ stand: 'kneel_fire', move: null });
+    const seen: { anim: string; step: number }[] = [];
+    // ten seconds in the line: a shot every 2 s (the Fusilier's interval, its impact at the 1 s wind-up), a level aim
+    // (the variant cycle alternates the hip shot and the shoulder shot), a hit every 700 ms, the guard asked for again
+    // between shots as the battle view does
+    for (let t = 0; t < 10_000; t += 16) {
+      if (t % 2000 < 16 && t > 0) v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+      if (t % 700 < 16 && t > 0) v.react('light', -1);
+      if (t % 2000 >= 1600 && t % 2000 < 1616) v.play('idle', { loop: true });
+      v.update(16);
+      seen.push(frame(s, v));
+    }
+    expect(seen.filter((f) => !KNEELING.has(f.anim))).toEqual([]);
+    // it did shoot: every shot reached its impact step and its last step, on its knee
+    const shot = seen.filter((f) => f.anim === 'kneel_shot').map((f) => f.step);
+    expect(shot).toContain(5);
+    expect(shot).toContain(11);
+    // the kneel-in plays once, at the start; after every shot the held aim goes on (the shot ends kneeling)
+    const lockAt = seen.map((f, i) => (f.anim === 'kneel_fire' && f.step < 2 ? i : -1)).filter((i) => i >= 0);
+    expect(lockAt.length).toBeGreaterThan(0);
+    expect(Math.max(...lockAt) * 16).toBeLessThanOrEqual(220);
+    v.destroy();
+  });
+
+  it('a line formed during a standing shot kneels once that shot ends, from the first step of its kneel', () => {
+    const s = sheet();
+    const v = view(s);
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    run(s, v, 300);
+    expect(frame(s, v).anim).toMatch(/^attack/);
+    v.setPoses({ stand: 'kneel_fire', move: null });
+    const seen = run(s, v, 1600);
+    const first = seen.findIndex((f) => f.anim === 'kneel_fire');
+    expect(first).toBeGreaterThan(0);
+    // the standing shot plays out on its feet, then the kneel locks from its start and holds
+    expect(seen.slice(0, first).every((f) => /^attack/.test(f.anim))).toBe(true);
+    expect(seen[first]).toEqual({ anim: 'kneel_fire', step: 0 });
+    const held = seen.findIndex((f, i) => i > first && f.step >= 2);
+    expect(seen.slice(first, held).every((f) => f.anim === 'kneel_fire' && f.step < 2)).toBe(true);
+    expect(seen.slice(held).every((f) => f.anim === 'kneel_fire' && f.step >= 2)).toBe(true);
+    // the next shot kneels
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    expect(run(s, v, 1500).every((f) => KNEELING.has(f.anim))).toBe(true);
+    v.destroy();
+  });
+
+  it('a shot aimed up at a flyer keeps its aimed clip, and the kneel locks again after it', () => {
+    const s = sheet();
+    const v = view(s);
+    v.setPoses({ stand: 'kneel_fire', move: null });
+    run(s, v, 400);
+    v.play('attack', { impactAtMs: 1000, aimAt: 50, variant: 'attack' });
+    const seen = run(s, v, 1900);
+    const back = seen.findIndex((f) => f.anim === 'kneel_fire');
+    expect(seen.slice(0, back).every((f) => f.anim === 'attack_up45')).toBe(true);
+    expect(seen[back]).toEqual({ anim: 'kneel_fire', step: 0 });
+    v.destroy();
+  });
+
+  it('a kneeling shot in flight when the line breaks ends on its knee, and the guard comes back dissolved', () => {
+    const s = sheet();
+    const v = view(s);
+    v.setPoses({ stand: 'kneel_fire', move: null });
+    run(s, v, 400);
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    run(s, v, 1100);
+    expect(frame(s, v).anim).toBe('kneel_shot');
+    v.setPoses({ stand: null, move: null });
+    let i = 0;
+    while (frame(s, v).anim === 'kneel_shot' && i++ < 60) v.update(16);
+    expect(frame(s, v).anim).toBe('idle');
+    expect(ghost(v).visible).toBe(true);
+    // a shot out of the line stands
+    run(s, v, 600);
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    v.update(16);
+    expect(frame(s, v).anim).toMatch(/^attack/);
+    v.destroy();
+  });
+
+  it("the Square's brace locks again after each standing shot", () => {
+    const s = sheet();
+    const v = view(s);
+    v.setPoses({ stand: 'square', move: null });
+    expect(run(s, v, 600).at(-1)?.step).toBeGreaterThanOrEqual(2);
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    const seen = run(s, v, 1900);
+    const back = seen.findIndex((f) => f.anim === 'square');
+    expect(seen.slice(0, back).every((f) => /^attack/.test(f.anim))).toBe(true);
+    expect(seen[back]).toEqual({ anim: 'square', step: 0 });
+    expect(seen.slice(back).some((f) => f.step >= 2)).toBe(true);
+    v.destroy();
+  });
+
+  it('a sheet without the kneeling shot (an older install) shoots its own shot from the kneel', () => {
+    const s = sheet(false);
+    const v = view(s);
+    v.setPoses({ stand: 'kneel_fire', move: null });
+    run(s, v, 400);
+    v.play('attack', { impactAtMs: 1000, aimAt: 2 });
+    v.update(16);
+    expect(frame(s, v).anim).toMatch(/^attack/);
+    v.destroy();
+  });
+});
+
+interface ClipMeta {
+  durationsMs?: number[];
+  sequence?: number[];
+  loop?: boolean;
+  loopFrom?: number;
+  impactAt?: number;
+  impactStep?: number;
+  holdStep?: number;
+  holdLoop?: number[];
+  aimDeg?: number;
+  release?: unknown;
+}
+interface SheetJson {
+  animations: Record<string, string[]>;
+  meta: { ageborn: { clips: Record<string, ClipMeta> } };
+}
+const SHEETS = import.meta.glob<SheetJson>('/public/art/units/*/*.json', { eager: true, import: 'default' });
+
+describe('the installed kneel (signatures drop 2)', () => {
+  it("every sheet with a kneeling shot gives it the attack's timing, no aim of its own, and starts it on its stance's held aim", () => {
+    let n = 0;
+    for (const [path, x] of Object.entries(SHEETS)) {
+      const shot = x.meta.ageborn.clips['kneel_shot'];
+      if (!shot || !/\.x\.(hd\.)?json$/.test(path)) continue;
+      const core = SHEETS[path.replace(/\.x\.(hd\.)?json$/, (_m, hd: string | undefined) => (hd ? '.hd.json' : '.json'))];
+      const attack = core?.meta.ageborn.clips['attack'];
+      expect(attack, path).toBeDefined();
+      for (const k of ['durationsMs', 'impactAt', 'impactStep', 'holdStep', 'holdLoop'] as const) expect(shot[k], `${path} ${k}`).toEqual(attack?.[k]);
+      expect(shot.loop === true, path).toBe(false);
+      // a level shot from the knee (flyers keep the standing aimed clips): no aim keys (tests/integrity/aimData.test.ts)
+      expect(shot.aimDeg, path).toBeUndefined();
+      expect(shot.release, path).toBeUndefined();
+      const stance = x.meta.ageborn.clips['kneel_fire'];
+      expect(stance?.loop, path).toBe(true);
+      const from = stance?.loopFrom ?? 0;
+      expect(from, path).toBeGreaterThan(0);
+      expect(x.animations['kneel_shot']?.[0], path).toBe(x.animations['kneel_fire']?.[from]);
+      n++;
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+});

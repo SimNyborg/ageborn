@@ -57,7 +57,7 @@ const EXTRA_CLIPS = ['attack_b', 'attack_c', 'attack_alt'];
  * plays them until a signature drop ships (DESIGN A18.17.10).
  */
 export const POSE_CLIPS = [
-  'kneel_fire', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
+  'kneel_fire', 'kneel_shot', 'square', 'charge', 'wheel_back', 'aim', 'pike_set', 'shield_lock', 'spear_set', 'hop_back', 'burrow', 'surface', 'stomp_walk',
   // item 45: the testudo of the Legion, per role
   'lock_front', 'lock_side', 'lock_roof', 'walk_front', 'walk_side', 'walk_roof', 'hold_front', 'hold_side', 'hold_roof',
   'break_front', 'break_side', 'break_roof', 'glance_front', 'glance_side', 'glance_roof',
