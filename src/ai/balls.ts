@@ -76,7 +76,7 @@ export function ballMixBonus(c: UnitCard): number {
  *
  * - A held line's D is its plain value, and a wave goes once the bot's army is worth as much ({@link
  *   SHIELD_BALL_WAVE_BP}; job 2's 0.6 applies where a long-range ball is read too).
- * - Heavy cards score {@link SHIELD_BALL_HEAVY_PENALTY} less, and a card the bot has just trained 3 to 5 times in a
+ * - Heavy cards score {@link SHIELD_BALL_HEAVY_PENALTY} less, and a card the bot has just trained 4 to 6 times in a
  *   row ({@link shieldRunCap}) scores {@link SHIELD_BALL_RUN_PENALTY} less until it trains another ({@link
  *   shieldMixBonus}; job 4). Job 3 gave Infantry +8,000 instead, which made the same answer a column of one card
  *   (REVIEW job 8's S2-1: 39-43 Footmen in a row): a person plays a mix.
@@ -110,8 +110,8 @@ export const SHIELD_BALL_HEAVY_PENALTY = 8000;
  * a few times in a row, SHIELD_BALL_RUN_MIN to SHIELD_BALL_RUN_MAX (drawn for each run, as a person varies it), that
  * card scores SHIELD_BALL_RUN_PENALTY less until it trains another, so no column of one card forms.
  */
-export const SHIELD_BALL_RUN_MIN = 3;
-export const SHIELD_BALL_RUN_MAX = 5;
+export const SHIELD_BALL_RUN_MIN = 4;
+export const SHIELD_BALL_RUN_MAX = 6;
 export const SHIELD_BALL_RUN_PENALTY = 8000;
 /**
  * Base turrets (`TierParams.baseTurrets`, 2 from tier VIII) kept on spare gold while a shield ball is read: it holds

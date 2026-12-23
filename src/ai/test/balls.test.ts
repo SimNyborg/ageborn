@@ -6,7 +6,7 @@
  *
  * Held shield balls (SIG-AI job 3): a held line with Shield Wall troops in front (the Footman's `resist` on the live
  * content, Cover in drop 1), read once the enemy has held it 20 s and remembered 2 minutes: waves at parity with its
- * plain value, no Heavies and no long run of one card (job 4: 3 to 5 in a row, drawn per run; the bot keeps its card
+ * plain value, no Heavies and no long run of one card (job 4: 4 to 6 in a row, drawn per run; the bot keeps its card
  * variety).
  */
 import { describe, expect, it } from 'vitest';
@@ -239,12 +239,12 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(score(late, 'destrier_knight') - score(lateOff, 'destrier_knight')).toBe(0);
   });
 
-  it('ends a run of one card after 3 to 5, drawn for each run, and only once a run is drawn', () => {
+  it('ends a run of one card after 4 to 6, drawn for each run, and only once a run is drawn', () => {
     const card = (id: string) => book.units[id]!;
-    expect(shieldMixBonus(card('footman'), 2, 3)).toBe(0);
-    expect(shieldMixBonus(card('footman'), 3, 3)).toBe(-SHIELD_BALL_RUN_PENALTY);
-    expect(shieldMixBonus(card('footman'), 4, 5)).toBe(0);
-    expect(shieldMixBonus(card('destrier_knight'), 5, 5)).toBe(-SHIELD_BALL_HEAVY_PENALTY - SHIELD_BALL_RUN_PENALTY);
+    expect(shieldMixBonus(card('footman'), 3, 4)).toBe(0);
+    expect(shieldMixBonus(card('footman'), 4, 4)).toBe(-SHIELD_BALL_RUN_PENALTY);
+    expect(shieldMixBonus(card('footman'), 5, 6)).toBe(0);
+    expect(shieldMixBonus(card('destrier_knight'), 6, 6)).toBe(-SHIELD_BALL_HEAVY_PENALTY - SHIELD_BALL_RUN_PENALTY);
     expect(shieldMixBonus(card('footman'), 9, 0)).toBe(0);
     const caps = Array.from({ length: 60 }, (_, k) => shieldRunCap(seedSfc32(`cap-${k}`)));
     expect(Math.min(...caps)).toBe(SHIELD_BALL_RUN_MIN);
@@ -252,7 +252,7 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(new Set(caps).size).toBe(SHIELD_BALL_RUN_MAX - SHIELD_BALL_RUN_MIN + 1);
   });
 
-  it('trains no card more than five times in a row against it, where its plain scores repeat one card (S2-1)', () => {
+  it('trains no card more than six times in a row against it, where its plain scores repeat one card (S2-1)', () => {
     // The same lane every second for 14 decisions (nothing it trains reaches the lane, so its plain scores do not move).
     const mine: [string, number][] = Array.from({ length: 8 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
     const trains = (answersBall: boolean): string[] => {
