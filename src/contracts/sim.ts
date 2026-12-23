@@ -217,6 +217,27 @@ export interface UnitState {
   runUp?: number;
   /** The Legion's testudo (A18.17.6, queue item 45); present only on units whose card has the ability. */
   testudo?: TestudoState;
+  /** Tunnel (signatures drop 2, A18.17.17): present only on a troop whose card tunnels, from its spawn. */
+  tunnel?: TunnelState;
+  /**
+   * Kills by the troop's own blows (signatures drop 2, A18.17.17: Rampage; item 12's Veterans will share it).
+   * Present only on units whose card counts kills.
+   */
+  kills?: number;
+}
+
+/**
+ * The phases of a tunneler (signatures drop 2, A18.17.17): `digging` (hittable, cannot act), `under` (untargetable by
+ * troops, turrets and forts), `surfacing` (the telegraph at the enemy gate: hittable, cannot act), `up` (done: it works
+ * as siege and never burrows again). A tunneler spawned on another stance than Charge starts `up`.
+ */
+export type TunnelPhase = 'digging' | 'under' | 'surfacing' | 'up';
+
+/** One tunneler's state (A18.17.17). Ticks are sim ticks. */
+export interface TunnelState {
+  phase: TunnelPhase;
+  /** The tick the current phase ends (`digging`, `surfacing`); 0 in `under` and `up`. */
+  untilTick: number;
 }
 
 /** The phases of a legionary's shell (A18.17.6): closing and opening are the tells, closed covers. */

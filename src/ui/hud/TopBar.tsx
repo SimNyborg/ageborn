@@ -620,7 +620,8 @@ export function TopBar(p: {
               </span>
             ) : null}
             <span class="hud-name-text" ref={foeNameBox}>
-              <span class="hud-name-fit" ref={foeNameEl}>
+              {/* `data-tag`: a fitted name may shrink to the 11 px floor like the tray's names (fit.ts, ui-plan 1.3). */}
+              <span class="hud-name-fit" ref={foeNameEl} data-tag>
                 {foeShown}
               </span>
             </span>

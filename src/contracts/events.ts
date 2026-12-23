@@ -8,7 +8,7 @@
 import type { AbilityDef, FormationKind, PowerSlot, StatusKind } from './content';
 import type { Command, StanceMode } from './commands';
 import type { AgeId, CardId, DmgType, EmoteId, Side, VisualId } from './ids';
-import type { TestudoPhase } from './sim';
+import type { TestudoPhase, TunnelPhase } from './sim';
 
 /** What dealt the killing blow; decides bounty rules (DESIGN A2.3, A2.4). */
 export type KillerKind = 'unit' | 'turret' | 'power' | 'lastStand' | 'ability' | 'decay';
@@ -25,10 +25,12 @@ type EventBody =
   /**
    * The view time-scales the attack clip so `impactAt` lands after `windupTicks` (DESIGN B5). Signatures
    * (A18.17.3): `charge` marks a Momentum charge hit (the heavy impact), `shove` a shove swing (the heavier
-   * attack variant); both are absent otherwise.
+   * attack variant); both are absent otherwise. Drop 2 (A18.17.17): `focus` is a Focus attack's step count on this
+   * swing (1 on the first hit on a target), absent on attacks without focus.
    */
-  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true }
-  | { e: 'projectileFired'; pid: number; from: number; targetId: number; toX: number; travelTicks: number; visualId: VisualId }
+  | { e: 'attackStarted'; id: number; targetId: number; windupTicks: number; attackIndex: number; charge?: true; shove?: true; focus?: number }
+  /** `spotted` (signatures drop 2, A18.17.17): a Spotting shot at a marked enemy beyond the shooter's own range. */
+  | { e: 'projectileFired'; pid: number; from: number; targetId: number; toX: number; travelTicks: number; visualId: VisualId; spotted?: true }
   | {
       e: 'hit';
       targetId: number;
@@ -42,6 +44,8 @@ type EventBody =
       modBp: number;
       x: number;
       dmgType: DmgType;
+      /** A Burn tick (signatures drop 2, A18.17.17): the damage of a burning status, credited to its source. */
+      burn?: true;
     }
   | { e: 'healed'; id: number; amount: number }
   | { e: 'statusApplied'; id: number; kind: StatusKind; ms: number; frozen: boolean }
@@ -140,6 +144,14 @@ type EventBody =
   | { e: 'raidPast'; id: number; pastId: number; x: number }
   | { e: 'plundered'; id: number; from: Side; gold: number }
   | { e: 'testudo'; id: number; phase: TestudoPhase }
+  /**
+   * Signatures drop 2 (DESIGN A18.17.17): a Backstep hop (`fromX` to `toX`, over the ability's `hopMs`); a tunneler's
+   * phase change; a troop trampled by an Overrun troop (`by`); a Rampage stack gained (`stacks` after it).
+   */
+  | { e: 'backstep'; id: number; fromX: number; toX: number }
+  | { e: 'tunnel'; id: number; phase: TunnelPhase }
+  | { e: 'trampled'; id: number; by: number }
+  | { e: 'rampage'; id: number; stacks: number }
   /** `slot` is set for rejected `power` commands (A2.9.7 deny reasons). */
   | { e: 'commandRejected'; side: Side; t: Command['t']; reason: string; slot?: PowerSlot }
   | { e: 'matchEnded'; result: MatchOutcome };

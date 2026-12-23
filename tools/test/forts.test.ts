@@ -26,6 +26,10 @@ describe('fort rows (A16.14.9)', () => {
     const jobs = fortJobs({ ...fortsDefaults('smoke'), groups: ['card'], kinds: ['camp'], cardMatches: 2, workers: 1 }, content);
     // wall and camp rows, 8 windows, 1 seed in both seat orders
     expect(jobs).toHaveLength(2 * 8 * 2);
+    // --card-ages: only the chosen ages' windows (a signature drop's ages)
+    const some = fortJobs({ ...fortsDefaults('smoke'), groups: ['card'], kinds: ['camp'], cardMatches: 2, cardAges: ['stone', 'bronze'], workers: 1 }, content);
+    expect(new Set(some.map((j) => j.format))).toEqual(new Set(['w1.stone', 'w1.bronze']));
+    expect(some).toHaveLength(2 * 2 * 2);
   });
 
   it('a forced fort job places forts and reports them', () => {

@@ -22,7 +22,7 @@ import { contentVariant } from '../signatures/variants';
 import { sigOffContent, stripSignatures } from '../lib/jobs';
 import { cardBook } from '../../src/ai/book';
 import { changedCards } from '../signatures/cards';
-import { gateOf, liveReading, readReports, runGates } from '../signatures/report';
+import { G1_PROBES, gateOf, liveReading, readReports, runGates } from '../signatures/report';
 import { generalPlan, heavyShare, newPlayerPlan, plannedGenerals, raidShare, warPathLevels } from '../signatures/rows';
 
 const drop1 = contentFor({ signatures: 1 });
@@ -208,6 +208,50 @@ describe('the gate table\'s live baselines (G7)', () => {
     expect(g5[0]).toMatchObject({ verdict: 'pass', source: 'exploits.json' });
     expect(g5[0]?.value).toContain('live rules 83.0%');
   }, 60_000);
+
+  it('shows a live-read row\'s drop row, its reference and the difference side by side, and the ceiling\'s own verdict', () => {
+    const c = { id: 'exploit.legion_screen.short.winRate', metric: 'ls', target: 'wins ≤ 45%', value: '65.0% [55.3, 73.6]', verdict: 'fail' as const };
+    const read = liveReading(c, { live: { ...c, value: '64.0% [54.2, 72.7]' }, liveRules: undefined });
+    expect(read?.verdict).toBe('pass');
+    expect(read?.value).toBe('drop 65.0% [55.3, 73.6]; live 64.0% [54.2, 72.7]; drop − live +1.0 points');
+    expect(read?.note).toContain('against the ceiling alone (wins ≤ 45%): drop FAIL');
+  });
+});
+
+describe('G1\'s probes and the camps in the gate table', () => {
+  const est = (value: number, half: number) => ({ value, lo: value - half, hi: value + half, n: 200 });
+  const balance = (dir: string, file: string, params: Record<string, unknown>, cards: unknown[], checks: unknown[] = []) => {
+    mkdirSync(path.join(dir, path.dirname(file)), { recursive: true });
+    writeFileSync(
+      path.join(dir, file),
+      JSON.stringify({ tool: 'balance', title: 'x', createdAt: '2026-12-22T20:00:00.000Z', durationMs: 1, params: { signatures: 1, contentHash: drop1.hash, liveRows: true, ciBound: 6, ...params }, checks, notes: [], data: { cards } }),
+    );
+  };
+
+  it('reads each probe\'s drop row against its live row, today\'s card through its revert variant, per size; the rest pending', () => {
+    const dir = mkdtempSync(path.join(tmp, 'probes-'));
+    const pelt = { card: 'pelt_rager', replaces: 'bonker', matches: 400, delta: est(3, 4), live: { delta: est(1, 4), diff: est(2, 3) } };
+    balance(dir, 'g1p.stone/balance.json', { cardFormat: 'w1.stone' }, [pelt], [{ id: 'card.pelt_rager', metric: 'Win-rate delta, pelt_rager', target: 't', value: 'v', verdict: 'pass' }]);
+    const today = { card: 'shield_bearer', replaces: 'hoplite', matches: 400, delta: est(-9, 4), live: { delta: est(-1, 4), diff: est(-8, 3) } };
+    balance(dir, 'g1p.bronze/balance.json', { cardFormat: 'w1.bronze', variant: 'revert.shield_bearer' }, [today]);
+    const gk = { card: 'greatsword_knight', replaces: 'destrier_knight', matches: 2000, delta: est(-3.5, 2), live: { delta: est(3.4, 2), diff: est(-6.9, 1.5) } };
+    balance(dir, 'g1p.greatsword/balance.json', { cardFormat: 'w1.medieval', ciBound: 3 }, [gk]);
+    const rows = runGates({ drop: 1, content: drop1, live, reportsDir: dir, scenarios: false }).data.rows;
+    const probes = rows.filter((x) => x.gate === 'G1P');
+    expect(probes).toHaveLength(G1_PROBES[1]?.length ?? 0);
+    expect(probes.find((x) => x.row.startsWith('pelt_rager for bonker'))).toMatchObject({ verdict: 'pass', value: expect.stringContaining('drop − live 2.0') });
+    expect(probes.find((x) => x.row.startsWith('today\'s shield_bearer on the drop\'s content for hoplite'))).toMatchObject({ verdict: 'fail' });
+    expect(probes.find((x) => x.row.startsWith('greatsword_knight for destrier_knight'))).toMatchObject({ verdict: 'fail', target: expect.stringContaining('±3') });
+    expect(probes.find((x) => x.row.startsWith('greatsword_knight'))?.note).toContain('release size');
+    expect(probes.filter((x) => x.verdict === 'pending').map((x) => x.row)).toEqual(['squire_pair for footman', 'yeoman_archer for longbowman']);
+    // the probe's own card row is no G7 row, and the baseline card's G1 row points at its probe
+    expect(rows.some((x) => x.gate === 'G7' && x.row.includes('pelt_rager'))).toBe(false);
+    expect(rows.find((x) => x.gate === 'G1' && x.row.includes('bonker'))?.note).toContain('pelt_rager');
+  }, 60_000);
+
+  it('maps the fort rows (the camps) to G7', () => {
+    expect(gateOf('forts', 'forts.card.camp.w1.stone.score', new Set(), 1, null)).toEqual({ gate: 'G7', info: false });
+  });
 });
 
 describe('the gate table', () => {
