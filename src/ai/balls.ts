@@ -76,14 +76,18 @@ export function ballMixBonus(c: UnitCard): number {
  *
  * - A held line's D is its plain value, and a wave goes once the bot's army is worth as much ({@link
  *   SHIELD_BALL_WAVE_BP}; job 2's 0.6 applies where a long-range ball is read too).
- * - Infantry cards get {@link SHIELD_BALL_INFANTRY_BONUS} in the train scores ({@link shieldMixBonus}).
+ * - Heavy cards score {@link SHIELD_BALL_HEAVY_PENALTY} less, and a card the bot has just trained
+ *   {@link SHIELD_BALL_RUN} times in a row scores {@link SHIELD_BALL_RUN_PENALTY} less until it trains another
+ *   ({@link shieldMixBonus}; job 4). Job 3 gave Infantry +8,000 instead, which made the same answer a column of one
+ *   card (REVIEW job 8's S2-1: 39-43 Footmen in a row): a bot plays a mix.
  * - Tiers VIII-X keep {@link SHIELD_BALL_BASE_TURRETS} base turret, not two (tier X: 39% / 40% with it, 54% / 47%
  *   without, n = 100).
  *
  * Measured with the rules removed one at a time (live, n = 100 each, Short / Standard War against tier VII, from 29% /
- * 34% with all of them): waves at parity 45% / 57.5%, the Infantry bonus 56% / 69%, the memory cut to 30 s 38% / 50%;
- * an instant read 29% / 33% (the delay costs nothing). Keeping the Home power's cost against the ball and letting
- * this gate win over job 2's measured no effect and are left out (docs/signatures/reports/ai.md, Job 3).
+ * 34% with all of them, job 3's Infantry bonus in place): waves at parity 45% / 57.5%, the Infantry bonus 56% / 69%,
+ * the memory cut to 30 s 38% / 50%; an instant read 29% / 33% (the delay costs nothing). Keeping the Home power's cost
+ * against the ball and letting this gate win over job 2's measured no effect and are left out (docs/signatures/reports/
+ * ai.md, Jobs 3 and 4).
  */
 
 /** A held line whose Shield Wall troops make up this share (bp) of its value ... */
@@ -99,8 +103,14 @@ export const SHIELD_BALL_READ_TICKS = 20 * TICKS_PER_SECOND;
 export const SHIELD_BALL_MEMORY_TICKS = 120 * TICKS_PER_SECOND;
 /** A wave goes at a held shield ball once the bot's army is worth this share (bp) of the ball's plain value. */
 export const SHIELD_BALL_WAVE_BP = 10000;
-/** Train-score bonus (bp) for Infantry cards against a shield ball. */
-export const SHIELD_BALL_INFANTRY_BONUS = 8000;
+/** Train-score penalty (bp) for Heavy cards against a shield ball: they reach its front late and alone. */
+export const SHIELD_BALL_HEAVY_PENALTY = 8000;
+/**
+ * The bot's normal card variety against a shield ball (SIG-AI job 4, REVIEW job 8's S2-1): a card it has just trained
+ * this many times in a row scores SHIELD_BALL_RUN_PENALTY less until it trains another, so no column of one card forms.
+ */
+export const SHIELD_BALL_RUN = 4;
+export const SHIELD_BALL_RUN_PENALTY = 8000;
 /**
  * Base turrets (`TierParams.baseTurrets`, 2 from tier VIII) kept on spare gold while a shield ball is read: it holds
  * out of their reach, so the gold goes to the army (tier X: 54% / 47% with two, 22% / 38% with one, n = 100).
@@ -119,7 +129,10 @@ export function isShieldBall(shields: number, held: number): boolean {
   return shields >= SHIELD_BALL_MIN && shields * BP >= SHIELD_BALL_SHARE_BP * held;
 }
 
-/** A card's train-score bonus (bp) against a shield ball: cheap Infantry rather than Heavies. */
-export function shieldMixBonus(c: UnitCard): number {
-  return c.group === 'infantry' ? SHIELD_BALL_INFANTRY_BONUS : 0;
+/**
+ * A card's train-score change (bp) against a shield ball: no Heavies, and no card more than SHIELD_BALL_RUN times in a
+ * row. `run` is how many times in a row the bot has just trained this card (0 when its last train was another).
+ */
+export function shieldMixBonus(c: UnitCard, run: number): number {
+  return (c.group === 'heavy' ? -SHIELD_BALL_HEAVY_PENALTY : 0) - (run >= SHIELD_BALL_RUN ? SHIELD_BALL_RUN_PENALTY : 0);
 }

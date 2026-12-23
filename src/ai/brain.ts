@@ -509,6 +509,8 @@ export class Brain {
   private foeHoldSince: number | null = null;
   /** When the bot last read a held shield ball (SIG-AI job 3, `balls.ts`). */
   private shieldSeen = -1000000;
+  /** The card the bot trained last and how many times in a row (SIG-AI job 4: the shield answer keeps variety). */
+  private lastTrain: { card: CardId; run: number } | null = null;
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
   /**
@@ -979,6 +981,7 @@ export class Brain {
           if (r === 'wait' || (v.ageUncertain && r.kind === 'train')) return trace;
           this.openingIndex += 1;
           trace.action = r;
+          this.noteTrain(r);
           trace.reason = 'opening';
           return trace;
         }
@@ -998,6 +1001,7 @@ export class Brain {
       if (m.kind === 'floatGold') this.idleUntil = v.now + FLOAT_IDLE_TICKS;
       trace.mistake = m.kind;
       trace.action = m.action;
+      this.noteTrain(m.action);
       trace.reason = 'mistake';
       return trace;
     }
@@ -1023,7 +1027,14 @@ export class Brain {
     }
     trace.action = action;
     trace.reason = 'best';
+    this.noteTrain(action);
     return trace;
+  }
+
+  /** Counts the bot's trains of one card in a row (SIG-AI job 4). */
+  private noteTrain(a: BotAction | null): void {
+    if (a?.kind !== 'train') return;
+    this.lastTrain = this.lastTrain?.card === a.card ? { card: a.card, run: this.lastTrain.run + 1 } : { card: a.card, run: 1 };
   }
 
   /**
@@ -1348,10 +1359,10 @@ export class Brain {
         (this.opening.favorite === c.id ? FAVORITE_BONUS : 0) +
         (s.allIn ? ALL_IN_BONUS : 0) +
         sig.style(c) +
-        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`); job 3: against
-        // a shield ball, cheap Infantry (`shieldMixBonus`).
+        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`); jobs 3-4:
+        // against a shield ball, no Heavies and no card more than SHIELD_BALL_RUN times in a row (`shieldMixBonus`).
         (s.ballMix ? ballMixBonus(c) : 0) +
-        (s.shieldMix ? shieldMixBonus(c) : 0);
+        (s.shieldMix ? shieldMixBonus(c, this.lastTrain?.card === c.id ? this.lastTrain.run : 0) : 0);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;
