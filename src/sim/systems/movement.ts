@@ -46,12 +46,16 @@ import { capSum, isLeaping, isStunned, statusBp } from '../damage';
 import { emit } from '../events';
 import { clampToLane, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { RANK_FRONT, RANK_RANKED, type UnitRules } from '../rules';
+import { isBurrowed } from '../sig2bRules';
 import { chargePace, raidPassable, runUpStep } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { BASE_TARGET, LANE, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, unitRules } from '../units';
+import { tryBackstep } from './backstep';
+import { overrunPassable, walksWhileFighting } from './overrun';
 import { targetInRange } from './targeting';
 import { shellPace } from './testudo';
+import { stepTunnel } from './tunnel';
 
 interface Mover {
   u: UnitRt;
@@ -82,6 +86,9 @@ export function movementSystem(ctx: Ctx): void {
       if (u.fort.done) forts[u.side].push({ u, r, p: pOf(u.x, u.side), want: 0, newP: pOf(u.x, u.side), engaged: false, gap: -1, firing: false });
       continue;
     }
+    // Signatures drop 2 (A18.17.17): a tunneler underground moves itself and leaves the file; a Backstep hop starts.
+    if (u.tunnel !== undefined && u.tunnel.phase !== 'up' && stepTunnel(ctx, u, r, isStunned(u) ? 0 : unitSpeed(ctx, u, r))) continue;
+    if (u.backstepTick !== undefined) tryBackstep(ctx, u, r);
     if (isLeaping(u)) {
       stepLeap(ctx, u, r);
       continue;
@@ -254,7 +261,8 @@ function computeWant(ctx: Ctx, m: Mover, allies: readonly Mover[], meleeP: numbe
   const { u, r } = m;
   m.want = 0;
   m.newP = m.p;
-  if (isStunned(u)) return;
+  // A tunneler digging in or surfacing stands still (A18.17.17).
+  if (isStunned(u) || isBurrowed(u)) return;
   const e = ctx.econ;
   const speed = speedOf(ctx, m);
   if (r.bomber) {
@@ -276,9 +284,9 @@ function computeWant(ctx: Ctx, m: Mover, allies: readonly Mover[], meleeP: numbe
     const closing = closeUp > 0 && behind > 0 && (behind > closeUp || u.mode === 'walk');
     if (!closing || st0.impactTick !== 0 || !targetAhead(ctx, u, st0)) {
       m.engaged = true;
-      return;
-    }
-    m.firing = true;
+      // Overrun (A18.17.17) keeps walking while it fights; whoever may still stop it does so in `planGround`.
+      if (!walksWhileFighting(r)) return;
+    } else m.firing = true;
   }
   let want = speed;
   // Levies always march (A16.14.3): they ignore Hold, Fall back and the Hold flag.
@@ -304,7 +312,8 @@ function computeWant(ctx: Ctx, m: Mover, allies: readonly Mover[], meleeP: numbe
     const cap = front >= 0 ? front - r.follow.behind : r.follow.soloMax;
     want = cap - m.p < want ? Math.max(0, cap - m.p) : want;
   }
-  m.want = want;
+  // An engaged Overrun troop (A18.17.17) only presses on: engaged troops never walk back to a Hold line.
+  m.want = m.engaged && want < 0 ? 0 : want;
 }
 
 /**
@@ -337,7 +346,7 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
     // Retreat: never back into an enemy that is behind.
     let gap = m.p;
     for (const f of foes) {
-      if (isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r))) continue;
+      if (isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r)) || overrunPassable(r, f.u, f.r)) continue;
       const d = edgeDist(u.x, r.half, f.u.x, f.r.half);
       if (d < gap) gap = d;
     }
@@ -347,7 +356,7 @@ function planGround(ctx: Ctx, mine: readonly Mover[], i: number, foes: readonly 
   // Enemy block: the nearest enemy ground unit ahead (or overlapping level), pre-move.
   let limit = m.want;
   for (const f of foes) {
-    if (!isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r))) continue;
+    if (!isAheadOrLevel(u.side, u.x, f.u.x) || (raid && raidPassable(ctx, f.r)) || overrunPassable(r, f.u, f.r)) continue;
     const gap = edgeDist(u.x, r.half, f.u.x, f.r.half);
     const allowed = f.want > 0 ? gap >> 1 : gap;
     if (allowed < limit) limit = allowed;

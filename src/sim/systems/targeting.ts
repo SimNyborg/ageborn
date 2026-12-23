@@ -25,6 +25,7 @@ import type { Side, TargetPriority } from '@/contracts';
 import { isLeaping, rangeBonus } from '../damage';
 import { centreDist, distFromGate, distToEnemyGate, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { DENSE_SCAN_STEP, TAG, type AttackRules, type UnitRules } from '../rules';
+import { isUnder } from '../sig2bRules';
 import { raidPassable } from '../signatures';
 import { MAX_HALF, unitsBetween } from '../spatial';
 import { BASE_TARGET, LANE, NO_TARGET, other, type Ctx, type UnitRt } from '../state';
@@ -43,7 +44,8 @@ const BASE_CLASS = 2;
 export function canHit(a: AttackRules, target: UnitRt): boolean {
   if (target.air ? !a.hitsAir : !a.hitsGround) return false;
   if (a.melee && isLeaping(target)) return false;
-  return true;
+  // A tunneler underground (A18.17.17) is untargetable by troops, turrets and forts.
+  return !isUnder(target);
 }
 
 export function priorityClass(prio: TargetPriority, r: UnitRules): number {
@@ -190,7 +192,7 @@ function bomberTarget(ctx: Ctx, u: UnitRt, r: UnitRules, a: AttackRules, window:
   const foes = a.hitsGround ? unitsBetween(ctx, other(u.side), u.x - window, u.x + window, ctx.scratch) : [];
   for (let i = 0; i < foes.length; i += 1) {
     const e = foes[i] as UnitRt;
-    if (e.air) continue;
+    if (e.air || isUnder(e)) continue;
     const isFort = e.fort !== undefined;
     const d = centreDist(u.x, e.x);
     const better = bestId === NO_TARGET || (bestFort && !isFort) || (bestFort === isFort && (d < bestD || (d === bestD && e.id < bestId)));
@@ -411,7 +413,7 @@ export function densestP(
     const x = xOf(p, side);
     let score = 0;
     for (const e of ctx.s.units) {
-      if (e.side === side || !alive(e) || e.fort || (e.air ? !hitsAir : !hitsGround)) continue;
+      if (e.side === side || !alive(e) || e.fort || (e.air ? !hitsAir : !hitsGround) || isUnder(e)) continue;
       if (centreDist(x, e.x) <= window) score += unitRules(ctx, e).value;
     }
     if (score > bestScore) {

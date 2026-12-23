@@ -17,6 +17,7 @@ import { emit } from '../events';
 import { xOf } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
 import { BASE_TARGET, other, type AttackRt, type Ctx, type UnitRt } from '../state';
+import { isBurrowed } from '../sig2bRules';
 import { chargeBonus, emptyRunUp, isCharging, squareVsBp } from '../signatures';
 import { FORM_SQUARE, FORM_WEDGE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
@@ -34,7 +35,8 @@ export function combatSystem(ctx: Ctx): void {
   const units = ctx.s.units;
   for (let i = 0; i < units.length; i += 1) {
     const u = units[i] as UnitRt;
-    if (!alive(u) || isLeaping(u)) continue;
+    // A tunneler acts only once it is up (A18.17.17).
+    if (!alive(u) || isLeaping(u) || isBurrowed(u)) continue;
     const r = unitRules(ctx, u);
     if (u.fort) {
       // Walls and camps never attack; a field tower fires like a stationary archer (A16.14.3).

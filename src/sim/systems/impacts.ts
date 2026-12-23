@@ -16,6 +16,7 @@ import { emit } from '../events';
 import { centreDist, distFromGate, edgeDist, isAheadOrLevel, pOf, pointDist, xOf } from '../geometry';
 import type { UnitRules } from '../rules';
 import { BASE_TARGET, LANE, other, type Ctx, type Impact, type Knock, type UnitRt } from '../state';
+import { isUnder } from '../sig2bRules';
 import { emptyRunUp, glanceKind, plunder, squareKbResist } from '../signatures';
 import { FORM_SQUARE } from '../sigRules';
 import { alive, findUnit, unitRules } from '../units';
@@ -39,6 +40,8 @@ export function impactSystem(ctx: Ctx): void {
 function hittable(ctx: Ctx, imp: Impact, e: UnitRt): boolean {
   if (e.side === imp.side || !alive(e)) return false;
   if (e.fort && !imp.forts) return false;
+  // A tunneler underground (A18.17.17): only powers reach it (at its `powerBp`, `damage.ts`).
+  if (!imp.power && isUnder(e)) return false;
   if (imp.atk) return canHit(imp.atk, e);
   return e.air ? imp.hitsAir : imp.hitsGround;
 }
@@ -255,7 +258,7 @@ function pullToCentre(ctx: Ctx, imp: Impact): void {
   const a = imp.atk;
   if (!a) return;
   for (const e of ctx.s.units) {
-    if (e.side === imp.side || !alive(e) || e.air || e.fort) continue;
+    if (e.side === imp.side || !alive(e) || e.air || e.fort || isUnder(e)) continue;
     if (centreDist(imp.x, e.x) > a.pullRadius) continue;
     for (const st of a.onHit) applyStatus(ctx, e, st, imp.sourceId);
     const dx = Math.trunc(((imp.x - e.x) * a.pullFracBp) / BP);
@@ -289,7 +292,7 @@ function applyKnocks(ctx: Ctx): void {
 
 function applyKnock(ctx: Ctx, k: Knock): void {
   const u = findUnit(ctx, k.id);
-  if (!u || !alive(u) || isLeaping(u) || u.fort) return;
+  if (!u || !alive(u) || isLeaping(u) || u.fort || isUnder(u)) return;
   const r = unitRules(ctx, u);
   // p −= knockback × (100 − resist) / 100: Brace and air 100%, large and huge 50% (A2.7); a Square braces (A18.17.5).
   const resist = u.form === FORM_SQUARE ? squareKbResist(ctx, r.kbResistBp) : r.kbResistBp;

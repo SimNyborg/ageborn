@@ -181,6 +181,8 @@ export function observe(ctx: Ctx, side: Side): Observation {
       ...(u.form > 0 && FORM_KINDS[u.form] ? { formation: FORM_KINDS[u.form] ?? undefined } : {}),
       // The Legion's shell (A18.17.6): its phase while not open, and the Testudo formation while it closes or stands closed.
       ...(u.testudo !== undefined ? shellView(u) : {}),
+      // Tunnel (A18.17.17): digging in, underground or surfacing, public like its trail on the lane.
+      ...(u.tunnel !== undefined && u.tunnel.phase !== 'up' ? { burrowed: true } : {}),
     })),
     // Traps are always visible to both sides (A16.14.3).
     traps: s.traps.map(

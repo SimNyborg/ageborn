@@ -46,6 +46,7 @@ import {
   type PowerReachRules,
 } from '@/core';
 import { researchRules, type ResearchSimRules } from './researchRules';
+import { sig2bRules, type Sig2bRules } from './sig2bRules';
 import { linkRules, sigUnitRules, type LinkRules, type SigUnitRules } from './sigRules';
 import { burnRules, focusRules, rampageRules, spottingRules, type BurnRules, type FocusRules, type RampageRules, type SpottingRules } from './sig2aRules';
 
@@ -353,6 +354,8 @@ export interface UnitRules {
   sig: SigUnitRules | null;
   /** Rampage (signatures drop 2, A18.17.17); null on every unit without it. */
   rampage: RampageRules | null;
+  /** Signatures drop 2 (A18.17.17): Backstep, Tunnel and Overrun (`sig2bRules.ts`); null when the card uses none. */
+  sig2b: Sig2bRules | null;
 }
 
 /** A fort card in runtime units (DESIGN A16.14): distances in mlu, times in ticks, HP and damage whole. */
@@ -840,6 +843,7 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
     rankCloseUp: 0,
     sig: sigUnitRules(def),
     rampage: rampageRules(def),
+    sig2b: sig2bRules(def),
   };
   def.abilities.forEach((ab: AbilityDef, slot) => {
     switch (ab.kind) {

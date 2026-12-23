@@ -8,6 +8,7 @@ import { emit } from './events';
 import { clampToLane } from './geometry';
 import { unitFxAtSpawn } from './research';
 import { levelBp, scaleCenti, type UnitRules } from './rules';
+import { initSig2b } from './sig2bRules';
 import { NEVER, NO_TARGET, type AttackRt, type Ctx, type UnitRt } from './state';
 import { initFocus } from './systems/focus';
 
@@ -134,6 +135,8 @@ export function spawnUnit(
   if (o.from !== undefined) ev.from = o.from;
   if (o.summoner !== undefined) ev.summoner = o.summoner;
   emit(ctx, ev);
+  // Signatures drop 2 (A18.17.17): Backstep, Overrun and Tunnel state, on their troops only.
+  if (r.sig2b) initSig2b(ctx, u, r.sig2b);
   return u;
 }
 

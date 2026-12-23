@@ -147,6 +147,13 @@ export interface UnitRt extends UnitState {
   squareUntil?: number;
   /** Burn (signatures drop 2, A18.17.17): who the ticks are credited to, present only while the troop burns (hashed then). */
   burnBy?: BurnCredit;
+  /** Backstep (signatures drop 2, A18.17.17): no hop before this tick. Present on Backstep troops only, hashed then. */
+  backstepTick?: number;
+  /**
+   * Overrun (signatures drop 2, A18.17.17): the enemies it trampled, as pairs (id, the first tick it may trample that
+   * one again). Present on Overrun troops only, hashed then.
+   */
+  trampled?: number[];
 }
 
 /** The source a Burn's ticks are credited to (A18.17.17): kills and bounty as for its hits. */
