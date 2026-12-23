@@ -76,6 +76,8 @@ export class TutorialDirector {
   private readonly lastSpawned = new Map<string, number>();
   /** First tick of the current stretch off Charge (Hold or Fall back), −1 while on Charge. */
   private offChargeSince = -1;
+  /** The player's age at the last update (a beat for another age is not due). */
+  private ageNow = 0;
 
   constructor(
     script: MatchScript | null,
@@ -96,6 +98,21 @@ export class TutorialDirector {
   /** True when every scripted beat is over (re-arming guard beats never finish, so they are left out). */
   get finished(): boolean {
     return this.runs.every((r) => r.status === 'over' || r.beat.rearm === true);
+  }
+
+  /**
+   * A scripted prompt is due (F1: the first-seen captions keep the screen calm for it): a beat whose trigger already
+   * holds waits for its turn, or a timed beat comes within `withinTicks`. Guard beats, silent beats and beats for
+   * another age do not count.
+   */
+  dueWithin(tick: number, withinTicks: number): boolean {
+    for (const r of this.runs) {
+      if (r.status !== 'pending' || r.beat.textKey === null || r.beat.rearm === true) continue;
+      if (r.beat.onlyInAge !== undefined && r.beat.onlyInAge !== this.ageNow) continue;
+      if (r.triggeredAt >= 0) return true;
+      if (r.beat.trigger.k === 'atTick' && r.beat.trigger.tick - tick <= withinTicks) return true;
+    }
+    return false;
   }
 
   /** Every log entry so far. */
@@ -140,6 +157,7 @@ export class TutorialDirector {
     const stance = i.state.sides[this.side].stance;
     this.offChargeSince = stance === 'charge' ? -1 : this.offChargeSince < 0 ? tick : this.offChargeSince;
     const age = i.state.sides[this.side].ageIndex;
+    this.ageNow = age;
     for (const r of this.runs) {
       if (r.status !== 'pending' || r.triggeredAt >= 0) continue;
       if (r.beat.onlyInAge !== undefined && age !== r.beat.onlyInAge) continue;

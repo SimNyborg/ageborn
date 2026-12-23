@@ -1370,6 +1370,14 @@ export class ShowcaseStage implements ShowcaseHandle {
         this.mapper?.sig.aim(b.id, { targetId: b.target, tick, impactTick: tick + Math.max(1, Math.round(b.ms / 50)) });
         return;
       }
+      case 'stagger': {
+        // a stagger cuts the victim's swing: its flinch plays at once over the attack clip (a plain hit waits for it)
+        const a = this.actors.get(b.id);
+        if (!a || a.dying || !a.view) return;
+        a.view.play('hit');
+        a.oneShotMs = ONE_SHOT.hit;
+        return;
+      }
     }
   }
 

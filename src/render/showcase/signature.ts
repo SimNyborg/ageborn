@@ -8,7 +8,7 @@
  * | Cover | straight shots glance off the shield, a friendly dummy behind it under the cover arc |
  * | Hardened | small hits clink off the hide or plate, then it answers |
  * | Shatter | a shield troop walks in; one blow shatters its shield |
- * | Shove | three swings, the third a shove that slides the dummy back |
+ * | Stagger (`shove`) | three swings while the dummy winds up its own; the third staggers it and spoils its swing |
  * | Aimed Shot | the long aim with its sight line and reticle, then the shot |
  * | Raider | it runs past a shooter (the duck-and-weave) and is stopped by the melee dummy |
  * | War Cry | the horn, tune or fanfare with its ring over two allies, who flash |
@@ -182,7 +182,8 @@ function familyBeat(content: CompiledContent, def: UnitDef, family: SignatureFam
       return { k: 'shatter', target: shield?.id ?? null };
     }
     case 'shove':
-      return { k: 'shove', every: Math.min(4, Math.max(2, a0?.shove?.every ?? 3)), knockback: Math.min(30, Math.max(12, a0?.shove?.knockback ?? 20)) };
+      // the content's own push (drop 1's staggers push 0, F1): the beat shows the stagger, and a push only if there is one
+      return { k: 'shove', every: Math.min(4, Math.max(2, a0?.shove?.every ?? 3)), knockback: Math.min(30, Math.max(0, a0?.shove?.knockback ?? 0)) };
     case 'aimedShot':
       return a0 ? { k: 'aimedShot' } : null;
     case 'raider': {
@@ -459,19 +460,40 @@ function shatter(p: TroopPlan, b: Extract<SigBeat, { k: 'shatter' }>, beats: Bea
   return dummyBack(p, beats, end) + 250;
 }
 
-/** Shove: swings at its real rhythm; the third (its `every`) is the shove, and the dummy slides back. */
+/** The flinch of the blow before the stagger is over before the dummy winds up its own swing, ms. */
+const STAGGER_CLEAR_MS = 220;
+/** The dummy's swing starts at least this long before the stagger lands, or the beat leaves it out, ms. */
+const STAGGER_MIN_LEAD_MS = 120;
+/** The hold after a stagger that pushes nobody, ms. */
+const STAGGER_HOLD_MS = 950;
+
+/**
+ * Stagger (the `shove` family, A18.17.3, F1): swings at its real rhythm while the dummy winds up a swing of its own;
+ * the third blow (its `every`) lands inside that windup, the dummy reels (its flinch cuts the swing) and its blow never
+ * comes. The stagger's `knockback` event carries the content's push (0 in drop 1: the dummy stays where it stands) and
+ * `spoiled`, as the battle's does (F1-SIM); a push the content gives slides the dummy, which walks back.
+ */
 function shove(p: TroopPlan, b: Extract<SigBeat, { k: 'shove' }>, beats: Beat[], t0: number): number {
   const a = p.attack;
   if (!a) return t0 + HOLD_MS;
   let impact = t0;
+  let before = t0;
   for (let k = 1; k <= b.every; k++) {
     const last = k === b.every;
     const r = attackBeats(last ? { ...a, heavy: true } : a, HERO_ID, DUMMY_ID, p.card, dist(p), t0 + (k - 1) * a.intervalMs, last ? { shove: true } : {});
     beats.push(...r.beats);
+    if (!last) before = r.impact;
     impact = r.impact;
   }
+  // the dummy's own swing, started so the stagger lands a little past halfway into its windup
+  const foe = p.foe.by === 'dummy' && p.foe.attack.windupMs > 0 ? p.foe.attack : null;
+  const lead = foe ? Math.min(Math.round(foe.windupMs * 0.55), impact - before - STAGGER_CLEAR_MS) : 0;
+  const spoiled = foe !== null && lead >= STAGGER_MIN_LEAD_MS;
+  if (foe && spoiled) beats.push({ at: impact - lead, k: 'attack', id: DUMMY_ID, target: HERO_ID, windupMs: foe.windupMs, index: foe.index });
   const dx = p.layout.dummyX;
-  beats.push({ at: impact, k: 'events', evs: [ev('knockback', { id: DUMMY_ID, fromX: dx * 1000, toX: (dx + b.knockback) * 1000 })] });
+  beats.push({ at: impact, k: 'events', evs: [ev('knockback', { id: DUMMY_ID, fromX: dx * 1000, toX: (dx + b.knockback) * 1000, ...(spoiled ? { spoiled: true } : {}) })] });
+  beats.push({ at: impact, k: 'stagger', id: DUMMY_ID });
+  if (b.knockback <= 0) return impact + STAGGER_HOLD_MS;
   const back = impact + 650;
   beats.push({ at: back, k: 'walk', id: DUMMY_ID, toX: dx, speed: 45 });
   return back + flightMs(b.knockback, 45) + 300;

@@ -51,6 +51,12 @@ export function BattleScreen(p: {
     if (s.status.peek() === 'paused') s.resume();
     else ui.controller.pauseBattle(b);
   };
+  // F1: never two teaching texts at once. The HUD's own one-time hint (the power's "Drag onto the battlefield") is
+  // on screen: a first-seen caption waits for it (the HUD's hint, in turn, waits while the bubble shows a caption).
+  useEffect(() => {
+    b.setTeachingProbe(() => root.current?.querySelector('[data-testid="hud-power-hint"]') != null);
+    return () => b.setTeachingProbe(null);
+  }, [b]);
   const live = b.live;
   const onSettings = p.onSettings;
   const liveMenu: LiveMenuActions | null = useMemo(

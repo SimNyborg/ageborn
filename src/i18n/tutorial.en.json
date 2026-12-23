@@ -141,11 +141,14 @@
   },
   "hint": {
     "sig": {
-      "momentum": "Charge: its next hit deals double. Spears stop it.",
-      "cover": "Shields stop straight shots. Arcs and melee get through.",
-      "raider": "Raiders run past shooters. Block them with melee.",
-      "aimedShot": "Aimed shot: shove or stun the shooter to spoil it.",
-      "testudo": "Tortoise: arrows glance off; melee breaks it."
+      "momentum": "Momentum: a running start makes its first hit deal double. Braced spears stop it.",
+      "cover": "Cover: shields stop straight shots at the troops behind them. Arcs and melee get through.",
+      "raider": "Raider: runs past shooters to your base. Block it with melee.",
+      "raiderPlunder": "Raider: steals gold when it hits your base. Block it with melee.",
+      "aimedShot": "Aimed Shot: a long aim, then one heavy shot. Stagger or stun the shooter to spoil it.",
+      "testudo": "Tortoise: arrows glance off the shell. Melee breaks it.",
+      "hardened": "Hardened: small hits barely hurt it. Big hits and Shatter still do.",
+      "shove": "Stagger: every third blow staggers the target and spoils its swing. Big troops shrug it off."
     }
   }
 }

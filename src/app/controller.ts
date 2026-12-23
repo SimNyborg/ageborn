@@ -11,6 +11,7 @@ import { signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import type { Difficulty } from '@/content';
 import type { AgeId, FormatId, MatchResultInput, ReplayDoc, RewardStep, SaveDoc, Sim } from '@/contracts';
 import { STAGES } from '@/tutorial';
+import type { WaitingCaption } from '@/tutorial/hints';
 import type { MetaRules } from '@/meta';
 import { AgePicker } from './agePick';
 import { createBattle, type BattleHandle } from './battle';
@@ -115,6 +116,8 @@ export class AppController {
   private waitingForArt: BattleHandle | null = null;
   /** The battle on screen whose countdown (or clock) waits for its view's first frames (`BattleSession.shown`), or null. */
   private waitingForScreen: BattleHandle | null = null;
+  /** First-seen captions still waiting when the last match ended (F1): the next battle shows them. */
+  private captionCarry: readonly WaitingCaption[] = [];
 
   /** The dev autopilot for the battles started from now on (`?dev=1&autopilot=1`, or `setAutopilot`). */
   private autopilot: boolean;
@@ -568,8 +571,12 @@ export class AppController {
 
   private build(setup: MatchSetup): BattleHandle {
     const save = this.saveSig.peek();
+    // F1: first-seen captions still waiting when the last match ended show in this one (at most once: they leave here)
+    const captionCarry = this.captionCarry;
+    this.captionCarry = [];
     const battle = createBattle(this.services, setup, {
       save,
+      captionCarry,
       createView: this.o.createView,
       scheduler: this.o.scheduler ?? null,
       visibility: this.o.visibility ?? null,
@@ -602,6 +609,8 @@ export class AppController {
     const input: MatchResultInput = setup.warPath ? { ...ended, warPath: setup.warPath } : ended;
     // the adaptive hints' counts and the signature captions' (A18.17.9), both in `SaveDoc.tutorial.hintsShown`
     const hints = { ...battle.director.hintsShown(), ...battle.captions.shown() };
+    // a caption still waiting carries to the next match (F1; the counts stay per profile, so none is lost)
+    this.captionCarry = battle.captions.waiting();
     let out: Awaited<ReturnType<typeof finishMatch>> = { save: null, rewards: [], onboarding: null };
     try {
       const age = await this.pickAgeFor(input);

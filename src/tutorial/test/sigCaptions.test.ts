@@ -1,40 +1,63 @@
 /**
- * The first-seen signature captions (DESIGN A18.17.9): each family's caption fires from its sim event, once per profile,
- * one at a time for 5 s, gives way to another prompt and waits up to 15 s; an aimed shot fires only for a card with an
- * aimed attack; live content's events and cards never fire one.
+ * The first-seen signature captions (DESIGN A18.17.9; F1, PLAN 10.3 F1-UI): each family's caption fires from its sim
+ * event, once per profile, one at a time for 5 s, in one template; never beside another teaching text (it waits while
+ * one shows, and starts only when no tutorial prompt is due or showed in the last 10 s; one that gave way within 2 s
+ * goes back in the queue); the training match shows none and what it met carries to the next match; an aimed shot
+ * and Hardened fire only for drop-1 cards; live content's events and cards never fire one.
  */
 import { describe, expect, it } from 'vitest';
 import { contentFor } from '@/content/drops';
 import { i18n } from '@/i18n';
-import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SignatureCaptions, sigCaptionKey } from '../hints';
+import { TutorialDirector } from '../director';
+import { SIG_CAPTION, SIG_CAPTION_FAMILIES, SIG_PLUNDER_KEY, SignatureCaptions, sigCaptionKey, type CaptionGate } from '../hints';
+import { MATCH1, MATCH1_PEBBLER_TICK, type MatchScript } from '../scripts';
 import { Harness, config } from './helpers';
 
 const sig1 = contentFor({ signatures: 1 });
 
+const FREE: CaptionGate = { otherOnScreen: false, calm: true };
+const OTHER: CaptionGate = { otherOnScreen: true, calm: false };
+const UNCALM: CaptionGate = { otherOnScreen: false, calm: false };
+
 describe('first-seen signature captions', () => {
-  it('have their strings', () => {
-    for (const f of SIG_CAPTION_FAMILIES) expect(i18n.t(sigCaptionKey(f)), f).not.toBe(sigCaptionKey(f));
-    expect(i18n.t('hint.sig.raider')).toBe('Raiders run past shooters. Block them with melee.');
-    expect(i18n.t('hint.sig.testudo')).toBe('Tortoise: arrows glance off; melee breaks it.');
+  it('have their strings, in one template: "Keyword: what it does. What stops it."', () => {
+    const keyword: Record<string, string> = {
+      momentum: 'Momentum',
+      cover: 'Cover',
+      raider: 'Raider',
+      aimedShot: 'Aimed Shot',
+      testudo: 'Tortoise',
+      hardened: 'Hardened',
+      shove: 'Stagger',
+    };
+    for (const f of SIG_CAPTION_FAMILIES) {
+      const text = i18n.t(sigCaptionKey(f));
+      expect(text, f).toMatch(new RegExp(`^${keyword[f]}: [a-z].*\\. [A-Z][^.]*\\.$`));
+    }
+    expect(i18n.t(SIG_PLUNDER_KEY)).toMatch(/^Raider: steals gold when it hits your base\. Block it with melee\.$/);
+    expect(i18n.t('hint.sig.momentum')).toBe('Momentum: a running start makes its first hit deal double. Braced spears stop it.');
+    // the stance button is "Charge": the Momentum caption never says it
+    expect(i18n.t('hint.sig.momentum')).not.toMatch(/charge/i);
+    expect(i18n.t('hint.sig.aimedShot')).toContain('Stagger or stun');
   });
 
   it('fire from their events, once each, one at a time for 5 s', () => {
     const h = new Harness();
     const c = new SignatureCaptions();
-    const first = c.update(h.input([{ e: 'charged', id: 5, on: true }, { e: 'raidPast', id: 6, pastId: 7, x: 0 }]), false);
+    const first = c.update(h.input([{ e: 'charged', id: 5, on: true }, { e: 'raidPast', id: 6, pastId: 7, x: 0 }]), FREE);
     expect(first.show?.textKey).toBe('hint.sig.momentum');
     expect(c.caption?.family).toBe('momentum');
     // the raid waits its turn; a second charge fires nothing
     h.advance(10);
-    expect(c.update(h.input([{ e: 'charged', id: 8, on: true }]), false)).toEqual({ show: null, ended: null });
+    expect(c.update(h.input([{ e: 'charged', id: 8, on: true }]), FREE)).toEqual({ show: null, ended: null });
     h.advance(SIG_CAPTION.showTicks);
-    const next = c.update(h.input(), false);
+    const next = c.update(h.input(), FREE);
     expect(next.ended).toBe('sig.momentum');
     expect(next.show?.textKey).toBe('hint.sig.raider');
     expect(c.shown()).toEqual({ 'sig.momentum': 1, 'sig.raider': 1 });
     // a later profile that saw them never sees them again
     const again = new SignatureCaptions({ shown: c.shown() });
-    expect(again.update(h.input([{ e: 'charged', id: 5, on: true }]), false).show).toBeNull();
+    expect(again.update(h.input([{ e: 'charged', id: 5, on: true }]), FREE).show).toBeNull();
   });
 
   it('read each family from its own events', () => {
@@ -44,42 +67,155 @@ describe('first-seen signature captions', () => {
       [[{ e: 'formed', side: 1, kind: 'shieldWall', ids: [1, 2] }], 'cover'],
       [[{ e: 'testudo', id: 1, phase: 'closing' }], 'testudo'],
       [[{ e: 'glanced', id: 1, by: 1, sourceId: 2, kind: 'testudo', x: 0 }], 'testudo'],
+      [[{ e: 'attackStarted', id: 1, targetId: 2, windupTicks: 6, attackIndex: 0, shove: true }], 'shove'],
       [[{ e: 'charged', id: 1, on: false }], null],
       [[{ e: 'testudo', id: 1, phase: 'open' }], null],
       [[{ e: 'formed', side: 0, kind: 'pack', ids: [1, 2, 3] }], null],
+      [[{ e: 'attackStarted', id: 1, targetId: 2, windupTicks: 6, attackIndex: 0 }], null],
     ];
     for (const [evs, family] of cases) {
       const c = new SignatureCaptions();
-      expect(c.update(h.input(evs), false).show?.family ?? null, JSON.stringify(evs)).toBe(family);
+      expect(c.update(h.input(evs), FREE).show?.family ?? null, JSON.stringify(evs)).toBe(family);
     }
   });
 
-  it('give way to another prompt, and wait at most 15 s for their turn', () => {
+  it('teach the raider on the first enemy Plunder against the player, not on the player own', () => {
+    const h = new Harness();
+    const mine = new SignatureCaptions();
+    expect(mine.update(h.input([{ e: 'plundered', id: 5, from: 1, gold: 3 }]), FREE).show).toBeNull();
+    const theirs = new SignatureCaptions();
+    const shown = theirs.update(h.input([{ e: 'plundered', id: 6, from: 0, gold: 3 }]), FREE).show;
+    expect(shown?.family).toBe('raider');
+    expect(shown?.textKey).toBe(SIG_PLUNDER_KEY);
+    // one raider caption per profile, whichever trigger came first
+    h.advance(SIG_CAPTION.showTicks);
+    theirs.update(h.input(), FREE);
+    expect(theirs.update(h.input([{ e: 'raidPast', id: 6, pastId: 7, x: 0 }]), FREE).show).toBeNull();
+    expect(theirs.shown()).toEqual({ 'sig.raider': 1 });
+  });
+
+  it('teach Hardened on a small blow at a drop-1 Hardened troop only', () => {
+    const drop1 = new Harness(config({ content: sig1 }));
+    const rhino = drop1.addUnit(1, 'woolly_rhino', 2000);
+    const bonker = drop1.addUnit(0, 'bonker', 1900);
+    const hit = (heavy: boolean) => ({
+      e: 'hit' as const, targetId: rhino.id, sourceId: bonker.id, sourceCard: 'bonker', castId: null, sourceKind: 'unit' as const,
+      damage: 300, shieldAbsorbed: 0, heavy, modBp: 10000, x: 2000, dmgType: 'blunt' as const,
+    });
+    const big = new SignatureCaptions();
+    expect(big.update(drop1.input([hit(true)]), FREE).show).toBeNull();
+    const small = new SignatureCaptions();
+    expect(small.update(drop1.input([hit(false)]), FREE).show?.textKey).toBe('hint.sig.hardened');
+    // live content: the same blow at the live Woolly Rhino (no Hardened) teaches nothing
+    const live = new Harness();
+    const r = live.addUnit(1, 'woolly_rhino', 2000);
+    const b = live.addUnit(0, 'bonker', 1900);
+    const c = new SignatureCaptions();
+    expect(c.update(live.input([{ ...hit(false), targetId: r.id, sourceId: b.id }]), FREE).show).toBeNull();
+  });
+
+  it('never show beside another teaching text, wait for a calm screen, and wait at most 15 s', () => {
     const h = new Harness();
     const c = new SignatureCaptions();
-    expect(c.update(h.input([{ e: 'charged', id: 5, on: true }]), true).show).toBeNull();
+    // another text on screen, then a prompt due or just shown: it waits
+    expect(c.update(h.input([{ e: 'charged', id: 5, on: true }]), OTHER).show).toBeNull();
     h.advance(20);
-    expect(c.update(h.input(), false).show?.family).toBe('momentum');
-    // a prompt arrives: the caption ends
-    h.advance(10);
-    expect(c.update(h.input(), true).ended).toBe('sig.momentum');
-    // one met while busy for longer than the wait is dropped (the next one met fires it)
-    expect(c.update(h.input([{ e: 'raidPast', id: 6, pastId: 7, x: 0 }]), true).show).toBeNull();
+    expect(c.update(h.input(), UNCALM).show).toBeNull();
+    h.advance(20);
+    expect(c.update(h.input(), FREE).show?.family).toBe('momentum');
+    // a text arrives 3 s in: the caption gives way (read long enough: it counts)
+    h.advance(SIG_CAPTION.requeueTicks + 20);
+    expect(c.update(h.input(), OTHER).ended).toBe('sig.momentum');
+    expect(c.shown()).toEqual({ 'sig.momentum': 1 });
+    // one met while the screen stays busy longer than the wait is dropped (the next one met fires it)
+    expect(c.update(h.input([{ e: 'raidPast', id: 6, pastId: 7, x: 0 }]), OTHER).show).toBeNull();
     h.advance(SIG_CAPTION.waitTicks + 1);
-    expect(c.update(h.input(), false).show).toBeNull();
-    expect(c.update(h.input([{ e: 'raidPast', id: 6, pastId: 7, x: 0 }]), false).show?.family).toBe('raider');
+    expect(c.update(h.input(), FREE).show).toBeNull();
+    expect(c.update(h.input([{ e: 'raidPast', id: 6, pastId: 7, x: 0 }]), FREE).show?.family).toBe('raider');
+  });
+
+  it('go back in the queue when they give way within 2 s, and show again on a calm screen', () => {
+    const h = new Harness();
+    const c = new SignatureCaptions();
+    expect(c.update(h.input([{ e: 'charged', id: 5, on: true }]), FREE).show?.family).toBe('momentum');
+    h.advance(10);
+    expect(c.update(h.input(), OTHER).ended).toBe('sig.momentum');
+    expect(c.shown()['sig.momentum'] ?? 0).toBe(0);
+    h.advance(40);
+    expect(c.update(h.input(), UNCALM).show).toBeNull();
+    h.advance(40);
+    expect(c.update(h.input(), FREE).show?.family).toBe('momentum');
+    expect(c.shown()).toEqual({ 'sig.momentum': 1 });
+  });
+
+  it('show none in the training match, and carry what it met to the next match', () => {
+    const h = new Harness(config({ content: sig1 }));
+    const m1 = new SignatureCaptions({ quiet: true });
+    expect(m1.update(h.input([{ e: 'glanced', id: 1, by: 1, sourceId: 2, kind: 'cover', x: 0 }]), FREE).show).toBeNull();
+    h.advance(SIG_CAPTION.waitTicks * 4);
+    expect(m1.update(h.input([{ e: 'attackStarted', id: 1, targetId: 2, windupTicks: 6, attackIndex: 0, shove: true }]), FREE).show).toBeNull();
+    expect(m1.shown()).toEqual({});
+    const carry = m1.waiting();
+    expect(carry.map((w) => w.family)).toEqual(['cover', 'shove']);
+    // match 2: a carried caption shows at the first calm moment once its family is on the field
+    const m2h = new Harness(config({ content: sig1 }));
+    const m2 = new SignatureCaptions({ carried: carry });
+    m2h.advance(SIG_CAPTION.waitTicks * 4);
+    expect(m2.update(m2h.input(), FREE).show).toBeNull();
+    m2h.addUnit(1, 'bonker', 2000);
+    expect(m2.update(m2h.input(), UNCALM).show).toBeNull();
+    expect(m2.update(m2h.input(), FREE).show?.family).toBe('shove');
+    // and one still waiting at its end carries again
+    expect(m2.waiting().map((w) => w.family)).toEqual(['cover']);
   });
 
   it('fire an aimed shot only for a card with an aimed attack (drop-1 content)', () => {
     const live = new Harness();
     const bowman = live.addUnit(0, 'belly_bowman', 1000);
     const c = new SignatureCaptions();
-    expect(c.update(live.input([{ e: 'attackStarted', id: bowman.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), false).show).toBeNull();
+    expect(c.update(live.input([{ e: 'attackStarted', id: bowman.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), FREE).show).toBeNull();
     const drop1 = new Harness(config({ content: sig1 }));
     const b = drop1.addUnit(1, 'belly_bowman', 2000);
-    const p = drop1.addUnit(1, 'bonker', 2100);
+    const p = drop1.addUnit(1, 'pebbler', 2100);
     const d = new SignatureCaptions();
-    expect(d.update(drop1.input([{ e: 'attackStarted', id: p.id, targetId: 1, windupTicks: 8, attackIndex: 0 }]), false).show).toBeNull();
-    expect(d.update(drop1.input([{ e: 'attackStarted', id: b.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), false).show?.textKey).toBe('hint.sig.aimedShot');
+    expect(d.update(drop1.input([{ e: 'attackStarted', id: p.id, targetId: 1, windupTicks: 8, attackIndex: 0 }]), FREE).show).toBeNull();
+    expect(d.update(drop1.input([{ e: 'attackStarted', id: b.id, targetId: 1, windupTicks: 40, attackIndex: 0 }]), FREE).show?.textKey).toBe('hint.sig.aimedShot');
+  });
+});
+
+describe('the director tells when a scripted prompt is due (F1: captions keep the screen calm for it)', () => {
+  it('a timed beat within the window, or a triggered beat waiting for its turn', () => {
+    const h = new Harness();
+    const d = new TutorialDirector(MATCH1, { adaptive: false });
+    d.update(h.input());
+    // match 1's first beat is on screen (that one counts as busy by itself); the Pebbler's timed beat is due from
+    // 10 s before its tick, and nothing else is due before then
+    expect(d.prompt).not.toBeNull();
+    const q = SIG_CAPTION.quietTicks;
+    expect(d.dueWithin(h.state.tick, q)).toBe(false);
+    expect(d.dueWithin(MATCH1_PEBBLER_TICK - q - 1, q)).toBe(false);
+    expect(d.dueWithin(MATCH1_PEBBLER_TICK - q, q)).toBe(true);
+    // a beat whose trigger already holds waits behind the one on screen: due at once
+    const two: MatchScript = {
+      id: 'match1',
+      sequential: true,
+      beats: [
+        { id: 'a', textKey: 'tutorial.m1.sendBonker', target: null, trigger: { k: 'start' }, done: { k: 'shownFor', ticks: 400 } },
+        { id: 'b', textKey: 'tutorial.m1.pebbler', target: null, trigger: { k: 'start' }, done: { k: 'shownFor', ticks: 1 } },
+        { id: 'c', textKey: 'tutorial.m1.buildTurret', target: null, trigger: { k: 'atTick', tick: 2 }, done: { k: 'shownFor', ticks: 1 }, onlyInAge: 1 },
+      ],
+    };
+    const w = new TutorialDirector(two, { adaptive: false });
+    w.update(h.input());
+    expect(w.prompt?.id).toBe('a');
+    expect(w.dueWithin(h.state.tick, q)).toBe(true);
+    // a beat for another age is never due (it may wait a whole age)
+    const late: MatchScript = { ...two, beats: [two.beats[2]!] };
+    const l = new TutorialDirector(late, { adaptive: false });
+    l.update(h.input());
+    expect(l.dueWithin(h.state.tick, q)).toBe(false);
+    const none = new TutorialDirector(null, { adaptive: false });
+    none.update(h.input());
+    expect(none.dueWithin(h.state.tick, q)).toBe(false);
   });
 });

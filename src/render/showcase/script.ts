@@ -429,7 +429,9 @@ export type Beat =
   /** The signature move's caption moves to its next part (the formation after the family beat). */
   | { at: number; k: 'part'; index: number }
   /** Reduce motion's aim (A18.17.9 "the pose and the chip"): the sight line and the reticle, no clip and no shot. */
-  | { at: number; k: 'aim'; id: number; target: number; ms: number };
+  | { at: number; k: 'aim'; id: number; target: number; ms: number }
+  /** A stagger (A18.17.3): the victim's flinch plays at once and cuts its swing (a plain hit never cuts a swing). */
+  | { at: number; k: 'stagger'; id: number };
 
 /** A signature event body as the sim emits it (its `tick` comes from the stage clock). */
 export type SigEvent = { e: string } & Record<string, unknown>;
