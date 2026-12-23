@@ -105,7 +105,7 @@
       "glanceShudder": { "on": true, "gapMs": 260 },
       "formationShow": { "afterMs": 250, "lingerMs": 500 },
       "warCryMuteMs": 600,
-      "hardenedFlash": { "color": 13028047, "ms": 120 },
+      "hardenedFlash": { "color": 10133928, "ms": 120 },
       "warCryFlash": { "color": 16773584, "ms": 130 },
       "warCrySounds": { "stone": "escalate_horn", "bronze": "aulos_note", "medieval": "trumpet_toot" }
     },

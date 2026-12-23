@@ -106,7 +106,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   glanceShudder: { on: true, gapMs: 260 },
   formationShow: { afterMs: 250, lingerMs: 500 },
   warCryMuteMs: 600,
-  hardenedFlash: { color: 0xc6cacf, ms: 120 },
+  hardenedFlash: { color: 0x9aa1a8, ms: 120 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
 };

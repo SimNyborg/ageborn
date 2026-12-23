@@ -176,13 +176,13 @@ describe('signatures: Hardened and Shatter (A18.17.3)', () => {
     expect(sounds(small)).toContain('mat_armour');
     // a pebble does not make the rhino flinch, nor flash white: its hide flashes grey (F1), as long as the feel says
     const flashes = pick(small, 'unitFlash').filter((f) => f.id === 5);
-    expect(flashes).toEqual([{ a: 'unitFlash', id: 5, ms: 120, color: 0xc6cacf }]);
+    expect(flashes).toEqual([{ a: 'unitFlash', id: 5, ms: 120, color: 0x9aa1a8 }]);
     expect(pick(small, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(false);
     expect(pick(small, 'fx').find((f) => f.effectId === 'fx.hardened_clink')?.opts?.['mat']).toBe(SIG_MAT_CODE.hide);
     const big = run(mapper(), [hit({ targetId: 5, sourceId: 2, sourceCard: 'pebbler', damage: 30_000 })]);
     expect(fx(big)).not.toContain('fx.hardened_clink');
     expect(pick(big, 'unitClip').some((c) => c.id === 5 && c.clip === 'hit')).toBe(true);
-    expect(pick(big, 'unitFlash').some((f) => f.id === 5 && f.color === 0xc6cacf)).toBe(false);
+    expect(pick(big, 'unitFlash').some((f) => f.id === 5 && f.color === 0x9aa1a8)).toBe(false);
     // the clinked hit's number is the smaller label; a hit that lands is not
     expect(pick(small, 'number')[0]?.small).toBe(true);
     expect(pick(big, 'number')[0]?.small).toBeUndefined();
@@ -254,8 +254,28 @@ describe('signatures: the stagger (F1, PLAN 10.3 F1-VIEW 1)', () => {
     const out = run(m, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6)], T + 6);
     expect(pick(out, 'unitStagger')).toEqual([{ a: 'unitStagger', id: 8, dir: 1 }]);
     expect(pick(out, 'unitKnock')).toHaveLength(0);
+    // the daze over its head (the reel alone is lost in a melee pile)
+    expect(pick(out, 'fx').filter((f) => f.effectId === 'fx.stagger_daze').map((f) => f.at)).toEqual([{ k: 'unit', id: 8, part: 'head' }]);
     // the swing's knockback is the attack's own (0), never a default push
     expect(pick(out, 'fx').find((f) => f.effectId === 'fx.shove_dust')?.opts).toMatchObject({ distance: 0 });
+  });
+
+  it('a shove that spoiled a windup (F1-SIM\'s `spoiled`) breaks the victim\'s swing off with a fizzle facing the shover', () => {
+    const m = mapper(zeroShove(DROP1));
+    run(m, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const knock = { ...ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6), spoiled: true } as SimEvent;
+    const out = run(m, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), knock], T + 6);
+    expect(pick(out, 'unitStagger')).toEqual([{ a: 'unitStagger', id: 8, dir: 1, spoiled: true }]);
+    const fizzle = pick(out, 'fx').filter((f) => f.effectId === 'fx.swing_fizzle');
+    expect(fizzle).toHaveLength(1);
+    // at the victim's body, its broken arc facing the shover (the blow pushed along +x: the arc faces -x)
+    expect(fizzle[0]?.at).toEqual({ k: 'unit', id: 8, part: 'hit' });
+    expect(fizzle[0]?.opts?.['dir']).toBe(-1);
+    // a stagger that cancelled nothing has no fizzle
+    const m2 = mapper(zeroShove(DROP1));
+    run(m2, [ev('attackStarted', { id: 7, targetId: 8, windupTicks: 6, attackIndex: 0, shove: true })]);
+    const plain = run(m2, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6)], T + 6);
+    expect(fx(plain)).not.toContain('fx.swing_fizzle');
   });
 
   it('only a shove staggers: a zero-length knockback of another cause, or a shove that pushes, does not', () => {

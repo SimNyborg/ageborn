@@ -815,9 +815,18 @@ export class EventMapper {
         if (Math.abs(dx) >= 0.5 && unit(ev.id)) out.push({ a: 'unitKnock', id: ev.id, dx, ms: combatTuning(this.feel).knockMs });
         // a knockback spoils an aim (A18.17.3: a shove spoils it)
         this.sigSpoil(ev.id, unit, out);
-        // F1: a shove that pushes nobody (drop 1's) staggers its victim: a reel back on its feet, its swing cut short
+        // F1: a shove that pushes nobody (drop 1's) staggers its victim: a reel back on its feet, its swing cut short;
+        // when the sim says the shove cancelled a windup (`spoiled`), the swing's arc breaks off with a fizzle, facing
+        // the shover (sprites: it shows in Lite and with Reduce motion)
         const shoveDir = this.shovesNow.get(ev.id);
-        if (shoveDir !== undefined && Math.abs(dx) < 0.5 && unit(ev.id)) out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir });
+        const v = unit(ev.id);
+        if (shoveDir !== undefined && Math.abs(dx) < 0.5 && v) {
+          const spoiled = 'spoiled' in ev && ev.spoiled === true;
+          out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir, ...(spoiled ? { spoiled: true as const } : {}) });
+          // the daze over its head carries the stagger in a melee pile (the reel alone is lost among the bodies)
+          out.push({ a: 'fx', effectId: 'fx.stagger_daze', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true });
+          if (spoiled) out.push({ a: 'fx', effectId: 'fx.swing_fizzle', at: { k: 'unit', id: ev.id, part: 'hit' }, count: 1, priority: 2, follow: true, opts: { dir: -shoveDir } });
+        }
         return;
       }
       case 'abilityUsed': {

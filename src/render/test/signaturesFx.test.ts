@@ -251,6 +251,15 @@ describe('signature effects: the F1 round (PLAN 10.3, F1-VIEW)', () => {
     expect(runOut(e)).toBeLessThanOrEqual(400);
   });
 
+  it('a stagger\'s daze is three stars over the head in High, Lite and Reduce motion, gone within about 400 ms', () => {
+    for (const o of [{}, { lite: 1 }, { reduce: 1 }]) {
+      const e = play('fx.stagger_daze', o);
+      e.update(90);
+      expect(sprites(e.root), JSON.stringify(o)).toHaveLength(3);
+      expect(runOut(e), JSON.stringify(o)).toBeLessThanOrEqual(440);
+    }
+  });
+
   it('the Cover zone is a ground loop: it sweeps in, stays and fades out with out: 1, the same in Lite', () => {
     const z = play('fx.cover_zone', { side: 1 });
     z.update(400);

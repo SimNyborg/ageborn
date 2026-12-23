@@ -32,6 +32,7 @@
  * - `fx.cover_zone` `{ side, out }` (F1) on the ground behind a shield while a friendly shooter stands in its reach: a
  *   faint team zone 100 lu long from the shield back, which the view stretches over the reach (`root.scale.x`).
  * - `fx.swing_fizzle` `{ dir }` (F1) on a troop whose swing a shove spoiled: the swing's arc breaking off with a puff.
+ * - `fx.stagger_daze` (F1) over a staggered troop's head: three small stars popping and rising as they fade.
  * - `fx.shield_glance` `{ dir, shot, stick }`: the Legion's glance, bronze, louder in shape than a lone shield's.
  * - `fx.tortoise_lock` `{ dir, delayMs }` at a legionary's feet: the slam's dust and the clack along the shield tops.
  * - `fx.formation_glyph` `{ kind, side, out }` and `fx.state_icon` `{ kind, side, out }`: the formation's glyph over its
@@ -171,16 +172,17 @@ part('fx.sig.p.band', [
 part('fx.sig.p.bandRim', [{ d: join(ellipse(0, 0, 50, 7.4), reversePath(ellipse(0, 0, 49, 6.5))), zone: 'white', line: 0, shade: false, light: false }]);
 
 /**
- * F1: a Cover zone on the ground (tinted with the team colour), from the shield at x 0 back to x -100, 14 lu deep: six
- * stacked slices, so it is strongest at the shield (about 40%) and fades toward the back of its reach.
+ * F1: a Cover zone on the ground (tinted with the team colour), from the shield at x 0 back to x -100, 20 lu deep (the
+ * depth rows the covered troops stand in): six stacked slices, so it is strongest at the shield (about 55%) and fades
+ * toward the back of its reach.
  */
 part(
   'fx.sig.p.zone',
-  [100, 83, 67, 50, 33, 17].map((len) => ({ d: rrect(-len, -7, len, 14, 7), zone: 'white', line: 0, alpha: 0.085, shade: false as const, light: false as const })),
+  [100, 83, 67, 50, 33, 17].map((len) => ({ d: rrect(-len, -10, len, 20, 10), zone: 'white', line: 0, alpha: 0.125, shade: false as const, light: false as const })),
 );
 /** The zone's rim (a thin outline of its whole reach) and its front edge (the shield's line on the ground). */
-part('fx.sig.p.zoneRim', [{ d: join(rrect(-100, -7, 100, 14, 7), reversePath(rrect(-99.2, -6.2, 98.4, 12.4, 6.2))), zone: 'white', line: 0, shade: false, light: false }]);
-part('fx.sig.p.zoneEdge', [{ d: rrect(-1.5, -7.6, 3, 15.2, 1.5), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.zoneRim', [{ d: join(rrect(-100, -10, 100, 20, 10), reversePath(rrect(-98.8, -8.8, 97.6, 17.6, 8.8))), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.zoneEdge', [{ d: rrect(-2, -10.6, 4, 21.2, 2), zone: 'white', line: 0, shade: false, light: false }]);
 
 /** F1: one piece of a swing's arc (a 40 degree slice of a ring of radius 9, centred on +x): a spoiled swing breaking off. */
 part('fx.sig.p.arcSeg', [{ d: arcBand(0, 0, 8.1, 9.7, -20, 20), zone: 'white', line: 0, shade: false, light: false }]);
@@ -202,8 +204,8 @@ part('fx.sig.p.shieldPip', [
  * grey hide or plate, and as dull next to the warm white star of a blow that gets through.
  */
 part('fx.sig.p.clinkStar', [
-  { d: star(0, 0, 7, 3.9, 6, 0), zone: '#C3C7CC', line: 1.3, shade: false, light: false },
-  { d: circle(0, 0, 2.5), zone: '#E3E5E8', line: 0, shade: false, light: false },
+  { d: star(0, 0, 7, 3.9, 6, 0), zone: '#D9DCE0', line: 1.4, shade: false, light: false },
+  { d: circle(0, 0, 2.6), zone: '#F2F3F5', line: 0, shade: false, light: false },
 ]);
 
 /** The disc under a glyph or state icon (white, tinted with the team colour; its outline darkens with the tint). */
@@ -805,7 +807,7 @@ export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean
   const star = 0.9 * s;
   const sprites: SpriteSpec[] = [
     { sprite: 'fx.sig.p.clinkStar', life: 120, jitter: { r: 25, s: [0.92, 1.08] }, keys: [{ t: 0, sx: 0.35 * star, sy: 0.35 * star, a: 1 }, { t: 0.3, sx: star, sy: star, a: 1 }, { t: 1, sx: 1.12 * star, sy: 1.12 * star, a: 0 }] },
-    k.ring(1.3 * s, 190, 0xaeb3b9, 0.85),
+    k.ring(1.3 * s, 190, 0xd2d6db, 0.85),
   ];
   const particles: ParticleSpec[] = [];
   if (!lite) {
@@ -818,6 +820,30 @@ export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean
     }
   }
   return { id: `fx.hardened_clink/${hide ? 'hide' : 'metal'}/${tier}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 380, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.stagger_daze
+
+/**
+ * F1 (reviews 9 and 9b: in a melee pile a stagger looked like any hit, and Lite lost its dust): over a staggered
+ * troop's head, three small stars pop in an arc and rise as they fade (380 ms), the stun's language in small. Sprites
+ * only, so Lite keeps all of it; Reduce motion keeps them where they popped, without the spin.
+ */
+export function dazeRecipe(reduce: boolean): FxRecipe {
+  const m = reduce ? 0 : 1;
+  const star = (x: number, y: number, delay: number, r: number): SpriteSpec => ({
+    sprite: 'fx.p.star',
+    life: 340,
+    delay,
+    keys: [
+      { t: 0, x, y, sx: 0.2, sy: 0.2, a: 1, r: 0 },
+      { t: 0.22, x, y: y - 1 * m, sx: 0.95, sy: 0.95, a: 1, r: r * 0.3 * m },
+      { t: 0.45, x, y: y - 2 * m, sx: 0.82, sy: 0.82, a: 1, r: r * 0.6 * m },
+      { t: 1, x: x * (1 + 0.15 * m), y: y - 6 * m, sx: 0.7, sy: 0.7, a: 0, r: r * m },
+    ],
+  });
+  return { id: `fx.stagger_daze${reduce ? '/reduce' : ''}`, durationMs: 420, sprites: [star(-7, 0, 0, -50), star(0, -3.5, 25, 40), star(7, 0, 50, 60)] };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1233,8 +1259,8 @@ class CoverZoneFx implements CustomFx {
     this.zone.scale.set(sweep, 1);
     this.rim.scale.set(sweep, 1);
     this.zone.alpha = a;
-    this.rim.alpha = 0.34 * a;
-    this.edge.alpha = 0.85 * a;
+    this.rim.alpha = 0.55 * a;
+    this.edge.alpha = 0.9 * a;
   }
 
   destroy(): void {
@@ -1331,6 +1357,7 @@ export function signatureVariantRecipes(k: FxKit): FxRecipe[] {
       for (let v = 0; v < SIG_WAR_CRIES.length; v++) out.push(warCryRingRecipe(k, v, 200, lite, reduce), warCryShoutRecipe(v, lite, reduce));
       out.push(tortoiseLockRecipe(k, lite, reduce));
       out.push(fizzleRecipe(k, lite, reduce));
+      if (!lite) out.push(dazeRecipe(reduce));
     }
   }
   return out;
@@ -1354,9 +1381,10 @@ export const SIGNATURE_FX_IDS = [
   'fx.tortoise_lock',
   'fx.formation_glyph',
   'fx.state_icon',
-  // F1 (the fix round before the switch-on, PLAN section 10.3): the Cover zone and a spoiled swing's fizzle
+  // F1 (the fix round before the switch-on, PLAN section 10.3): the Cover zone, a spoiled swing's fizzle, the daze
   'fx.cover_zone',
   'fx.swing_fizzle',
+  'fx.stagger_daze',
 ] as const;
 
 /**
@@ -1422,6 +1450,16 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
       custom: (ctx) => {
         const [lite, reduce] = motion(ctx.o);
         ctx.play(cached(`fizzle|${lite}|${reduce}`, () => fizzleRecipe(k, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.stagger_daze',
+      durationMs: 420,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const reduce = flag(ctx.o, 'reduce');
+        ctx.play(cached(`daze|${reduce}`, () => dazeRecipe(reduce)), 0, 0);
         return NOTHING;
       },
     },
