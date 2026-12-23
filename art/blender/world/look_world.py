@@ -33,7 +33,8 @@ git ref, default HEAD: pass the wave's base commit so a re-render is measured ag
             limits, mounts, flags, lights, smoke, horn, props, glow, shadow, the fort keys) as the reference; per-frame
             anchors (the turret's muzzle, the base's mounts) within 0.05 lu
   pixels    the 1x sheet (and a fort's HD sheet, which the game loads on dense screens) within +2% of the reference's
-            pixels (audit 5.1 rule 11: decoded memory must not grow)
+            pixels (audit 5.1 rule 11: decoded memory must not grow); a decoration that gains its idle `loop` clip
+            may grow to DECO_LOOP_SHEET_PX, a banner's sheet (world F)
   colour    turrets: the A11 colour rule <= 10% on the RGBA frames and the encoded sheet; bases, skins, forts,
             decorations and kits (outside the rule's scope): no frame worse than the reference's (+0.5 points)
   team      no frame's team share below the reference frame's (-0.5 points) and the composed item's visible team
@@ -100,6 +101,10 @@ CONTRACT_META = ("kind", "age", "pxPerLu", "feetPx", "heightLu", "pivotLu", "aim
 CLIP_KEYS = ("frames", "sequence", "durations", "loop", "impact")
 # a frame's team share may sit this far below the installed frame's (points); the composed item's may not drop
 TEAM_FRAME_TOL = 0.5
+# world F (the decorations' idle loop): the 1x sheet pixels a decoration may reach when it gains a `loop` clip its
+# installed sheet lacks (the Royal Standard's 192 x 104, the largest decoration sheet shipped with a loop); the
+# decorations' tests hold the same cap on every decoration sheet
+DECO_LOOP_SHEET_PX = 192 * 104
 TEAM_BLUE = (0x2F / 255, 0x7D / 255, 0xF6 / 255)
 ALT_TINT = (1.0, 0.0, 1.0)
 
@@ -391,8 +396,16 @@ def compare(new_path, ref_path, rgba_rule=None):
     rpx = bd["meta"]["size"]["w"] * bd["meta"]["size"]["h"]
     res["sheetPx"] = [ad["meta"]["size"]["w"], ad["meta"]["size"]["h"]]
     res["sheetPxVsRef"] = round(px / rpx, 4)
-    if px > rpx * 1.02:
-        hard.append(f"sheet pixels {px / rpx:.3f} x the installed sheet (limit 1.02)")
+    limit = rpx * 1.02
+    loop_added = cls == "decoration" and "loop" in am["clips"] and "loop" not in bm["clips"]
+    if loop_added:
+        # a static prop that gains its idle loop (world F) may grow by the loop's frames, up to the largest
+        # decoration sheet that shipped with a loop (DECO_LOOP_SHEET_PX at 1.23 px/lu; the HD sheet's at its density):
+        # its decoded memory stays inside what the lane already holds for a banner
+        limit = max(limit, DECO_LOOP_SHEET_PX * (am.get("pxPerLu", 1.23) / 1.23) ** 2)
+        res["loopAdded"] = True
+    if px > limit:
+        hard.append(f"sheet pixels {px / rpx:.3f} x the installed sheet (limit {limit / rpx:.2f})")
     # colour rule
     worst_new = worst_up = (0.0, None)
     for n in a:
@@ -417,6 +430,10 @@ def compare(new_path, ref_path, rgba_rule=None):
     low = (0.0, None)
     for n in b:
         if n.endswith("_team") or b.get(n + "_team") is None:
+            continue
+        # (a prop that gains its loop moved its moving part, often its team part, out of the body frame: the composed
+        # item's visible team share below holds it to the installed one)
+        if loop_added and "_body_" in n:
             continue
         q = look2d.team_share(b[n], b[n + "_team"])
         p = look2d.team_share(a[n], a.get(n + "_team")) if n in a else 0.0

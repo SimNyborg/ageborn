@@ -44,7 +44,7 @@ export const WORLD_HD_PIXELS: Readonly<Record<string, readonly [number, number]>
   'art/cosmetics/decorations/golden_cup.json': [14336, 7680],
   'art/cosmetics/decorations/hide_banner.json': [55296, 15360],
   'art/cosmetics/decorations/iron_brazier.json': [28416, 9728],
-  'art/cosmetics/decorations/knight_helm.json': [19968, 10240],
+  'art/cosmetics/decorations/knight_helm.json': [27648, 9216],
   'art/cosmetics/decorations/knight_statue.json': [24576, 9216],
   'art/cosmetics/decorations/lion_statue.json': [16896, 8704],
   'art/cosmetics/decorations/mammoth_tusks.json': [25344, 8704],
