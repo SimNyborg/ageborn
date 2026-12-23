@@ -190,6 +190,13 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
   - Lessons: a capture chain file edited while it runs keeps running its old text (bash holds the old inode), so
     re-queue a changed chain instead; the War Path's tier V+ levels and both grids are the cheapest way to see what an
     ordinary player meets (about 10 minutes a tree at this load).
+- **Job 10** (brief `S/briefs/review-10.md`, the review for release R2) started 2026-12-23 21:41 UTC by job 8's agent.
+  Branch `review` = `orch-check` b1349a3 (round 8, fast-forward; it already held job 8's report). Before = live `main`
+  35372c9 in `S/wt-review-before` (unchanged). Scratch `S/review/j10/` (`bin/`, `logs/`, `item1/`...); `S/review`
+  may hold up to 2 GB this job. WebKit is not installed on this machine (CI-FIX found the same), so the WebKit sheet
+  budget is judged the way CI-FIX measured it: Chromium with an iPhone Safari user agent, which takes WebKit's rules.
+  - Item 1's bot batch: `bin/chainAI10.sh` runs `item1/botfeel.ts` (each tree's untracked `rvscratch/`) through
+    `heavy.sh` on both trees, the same seeds; results `item1/feel_{after,before}.txt`.
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -3601,3 +3608,11 @@ lane, so nothing is telepathic.
 with an exception the owner records). Ordinary players on Charge meet exactly the bot of before; the read is fair and
 deterministic; the live regression's moved matches are plausible. Asks: 0 S1, 2 S2 (one blocking job 3, one for the
 next job), 1 nit.
+
+## Job 10: release R2 (the live bot and catch-up fixes, POLISH's jobs 7 and 8, FACES' last four ages and Q5, wave D's backdrops, WORLD-F's finish wave)
+
+Under review: `orch-check` b1349a3 (round 8; it becomes `main-ipy06f` when green). Before: live `main` 35372c9
+(released 2026-12-22 17:17 UTC). Same seeds on both sides; phone 844 x 390 and desktop 1280 x 720 at DPR 2.
+
+Progress (kept current until the verdicts): item 1 started 21:45 UTC (the bot batch on both trees runs through
+`heavy.sh`).
