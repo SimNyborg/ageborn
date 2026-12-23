@@ -3569,3 +3569,20 @@ briefs and the order).
 - **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
   mechanical twists and the Stone infantry's silhouettes (after the switch-on).
 
+
+## Signatures drop 1 (F1-CONTENT): words that teach the right thing (2026-12-23)
+
+- **The keyword players read is "Stagger"** (the lead's decision 7, PLAN 10.1): `kw.shove.name` changes, the code id
+  `shove`, the flavour names ("Bonk", "Shield Bash") and DESIGN's family rule stay. Every drop-1 line that spoke of a
+  shove or a push the stagger does not do now says what happens: the Bonker's and Hoplite's Weak lines "(they shrug off
+  a spoiled swing)", "a stagger or a stun" spoils an aim, the Phalanx's front is "a shield or stagger troop".
+- **One counter is named for G2 but left out of its line:** the Shield Bearer keeps the Bronze Colossus in
+  `signature.counters`, and its Weak line names the two counters a player answers a Common with (the Cretan Archer's
+  arcs, the Scorpion's siege bolts). The strings test lists such counters explicitly (`UNSHOWN`).
+- **Spelling: "armored" with "armor"** (the copy guide's templates spell the adjective "armored"), in the drop's card
+  texts and keyword rules and in one live card text the drop shows unchanged, the Warhammer Sergeant's "cracks the
+  armor" (a live text fix, spelling only). Card and cosmetic names with "Armour" (Armoured Car, Steamplate Armour) and
+  three skin looks are names and flavour outside this pass.
+- **The look-alike cards get one age-true detail each** (review 9 item 4): the Tuskback's tusks, the War Chariot's
+  scythed wheels and the Destrier's lance; the mammoth-hide, oval and kite shields; the Bonker's bonk on the head and
+  the Hoplite's round bronze shield. The siege carriers' Weak lines give a two-step answer a cheap deck can field.
