@@ -1146,6 +1146,21 @@
    "pillar": "devlog",
    "hook": "batch2 story",
    "trial": false
+  },
+  {
+   "id": "18098893919190918",
+   "permalink": "https://www.instagram.com/reel/DhTUMFZzqZk/",
+   "timestamp": "2026-12-23T18:53:04+0000",
+   "name": "dv39-cavemen-vs-future",
+   "kind": "reel",
+   "pillar": "devlog",
+   "hook": "batch2 xmas",
+   "trial": false,
+   "length_s": 23.1,
+   "format": "devlog",
+   "hook_type": "how-many",
+   "experiment": "batch2-variety-xmas",
+   "arm": "devlog"
   }
  ]
 }
