@@ -1014,3 +1014,45 @@ frame.
 - `check_timing.mjs 2ae287d`: timing unchanged; `gen_unit_manifest.mjs --check`: up to date; the heavy checks on the
   commit's export.
 - Evidence: `S/faces/boards/deck_modern_after.png` against `deck_modern_before.png`.
+
+### 5.7 Future and Cosmic: the resting visor glyphs
+
+Their humans wear closed helmets, so the variation is the visor's resting glyph (section 3.8): the deck boards went
+to the orchestrator before the render (`S/faces/boards/deck_future_plan.png` and `deck_cosmic_plan.png`, each card
+labelled with its glyph, against `deck_future_before.png` and `deck_cosmic_before.png`). One batch
+(`S/faces/tools/fc_batch.sh`, 00:23-) rendered the 23 helmeted cards and three old nits the orchestrator handed over:
+the Pulse Trooper's and the Ion Ranger's attack_b up-aimed variants (`attack_b_up45`, `attack_b_up70`, built like
+their attack and attack_c variants, the shipped attack_b frames unchanged) and the Star Leviathan's fold lips one
+value step darker (REVIEW nit A).
+
+**Future** (00:23-00:59): 14 cards and 3 skins, every sheet passing on the first pass (the Photon Knight's Synthwave
+and the Rail Gunner's Chrome Rail, close to the 2% rule against their units, inside it).
+
+| Sheet | HD px vs shipped | Colour rule worst % | Team fill min % | Drift lu | Silhouette mean | Skin parity | Result |
+|---|---|---|---|---|---|---|---|
+| photon_knight | 1.0 | 0.02 | 20.2 | 0.15 | 1.0 | - | ok |
+| photon_knight@synthwave | 1.0149 | 2.58 | 19.9 | 0.15 | 1.012 | ok (IoU min 0.981) | ok |
+| rail_gunner | 1.0 | 0.15 | 20.3 | 0.05 | 1.0 | - | ok |
+| rail_gunner@chrome_rail | 1.0046 | 0.15 | 19.9 | 0.05 | 1.026 | ok (IoU min 0.961) | ok |
+| emp_saboteur | 1.0 | 0.0 | 20.9 | 0.28 | 1.0 | - | ok |
+| android_pair | 1.0 | 0.06 | 18.8 | 0.3 | 1.0 | - | ok |
+| barrier_trooper | 1.0 | 0.0 | 22.8 | 0.12 | 1.0 | - | ok |
+| hover_bike | 0.9882 | 0.01 | 21.4 | - | 0.999 | - | ok |
+| needle_gunner | 1.0 | 0.01 | 20.5 | 0.23 | 1.0 | - | ok |
+| arc_lobber | 1.0 | 0.0 | 21.6 | 0.0 | 1.0 | - | ok |
+| plasma_lancer | 1.0 | 0.02 | 24.3 | 0.12 | 1.0 | - | ok |
+| overclock_engineer | 0.9996 | 0.01 | 23.9 | 0.05 | 0.999 | - | ok |
+| holo_projector | 1.0 | 0.04 | 21.0 | 0.05 | 1.0 | - | ok |
+| jetpack_trooper | 1.0 | 0.02 | 25.0 | - | 1.0 | - | ok |
+| overload_android | 1.0 | 0.03 | 30.1 | 0.0 | 1.0 | - | ok |
+| pulse_trooper | 0.9969 | 0.01 | 18.4 | 0.05 | 1.0 | - | ok |
+| pulse_trooper@space_cadet | 1.0076 | 0.03 | 18.1 | 0.05 | 1.022 | ok (IoU min 0.971) | ok |
+
+- Clip contract against main-ipy06f 2ae287d (`S/faces/fc_future_parity.txt`): every sheet OK but the Pulse Trooper and
+  its Space Cadet skin, which differ only by the two new clips in the extras sheets (`attack_b_up45`, `attack_b_up70`:
+  aimed 45.1 and 70.0 degrees at the release frame, their base's timing). Torso box drift max 2.8 lu, head point drift
+  max 1.8 lu: the drift is the same on the Pulse Trooper, whose rig did not change, so it comes from the damage
+  bundle's age (written 2026-11-11), not from the visors. `check_timing.mjs 2ae287d`: timing unchanged, aim data well
+  formed on 828 clips (8 new aimed variants keep their base timing); the manifest regenerated for the new clips; the
+  heavy checks on the commit's export.
+- Evidence: `S/faces/boards/deck_future_after.png` against `deck_future_before.png`.
