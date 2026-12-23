@@ -823,8 +823,9 @@ export class EventMapper {
         const spoiled = 'spoiled' in ev && ev.spoiled === true;
         if (shoveDir !== undefined && Math.abs(dx) < 0.5 && v) {
           out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir, ...(spoiled ? { spoiled: true as const } : {}) });
-          // the daze over its head carries the stagger in a melee pile (the reel alone is lost among the bodies)
-          out.push({ a: 'fx', effectId: 'fx.stagger_daze', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true });
+          // the daze over its head carries the stagger in a melee pile (the reel alone is lost among the bodies), drawn
+          // over the bars: on a formation's front member the stars cross its glyph
+          out.push({ a: 'fx', effectId: 'fx.stagger_daze', at: { k: 'unit', id: ev.id, part: 'head' }, count: 1, priority: 2, follow: true, over: true });
         }
         // the sim flags a spoiled windup on a shove that pushes as on one that staggers (F1-SIM): the broken arc wraps
         // the victim's face, under its HP bar (the hit centre is where the blow's own flash and burst are)

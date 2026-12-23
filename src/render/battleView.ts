@@ -2651,6 +2651,8 @@ export class BattleView {
         });
         // a contact point (A5: an arrow stuck where it hit) follows the body at its offset from the anchor
         if (a.follow && a.at.k === 'unit') this.follow(handles, a.at.id, a.at.part ?? 'hit', a.contact ? this.anchor(a.at) : at);
+        // F1: over the bars and the glyphs (the pool returns the view to its own layer on its next emit)
+        if (a.over) for (const h of handles) this.layers.bars.addChild(h.view.root);
         return;
       }
       case 'fxUnits': {

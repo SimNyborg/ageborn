@@ -418,3 +418,25 @@ describe('signatures in the battle view: drop-1 content', () => {
     s.view.destroy();
   });
 });
+
+describe('signatures in the battle view: the stagger (F1)', () => {
+  it('a stagger\'s daze plays over the bars layer, where a formation\'s glyph sits, and the blow\'s effects stay under it', () => {
+    const hitEv = { tick: 11, e: 'hit', targetId: 1, sourceId: 2, sourceCard: 'bonker', castId: null, sourceKind: 'unit', damage: 1700, shieldAbsorbed: 0, heavy: false, modBp: 10000, x: 500_000, dmgType: 'blunt' } as SimEvent;
+    const events: SimEvent[] = [
+      spawn(1, 0, 'bonker', 500_000),
+      spawn(2, 1, 'bonker', 530_000),
+      { tick: 5, e: 'attackStarted', id: 2, targetId: 1, windupTicks: 6, attackIndex: 0, shove: true },
+      hitEv,
+      { tick: 11, e: 'knockback', id: 1, fromX: 500_000, toX: 500_000 },
+    ];
+    const s = setup({ events });
+    let seen = false;
+    for (let f = 0; f < 400 && !seen; f++) {
+      if (s.sim.state.tick < 11) s.view.onEvents(s.sim.step([]));
+      seen = s.view.layers.bars.children.some((c) => c.label === 'fx.stagger_daze');
+      if (!seen) s.view.render(0, 1000 / 60);
+    }
+    expect(seen).toBe(true);
+    expect(s.view.layers.vfx.children.some((c) => c.label === 'fx.stagger_daze')).toBe(false);
+  });
+});

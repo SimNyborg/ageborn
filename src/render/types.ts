@@ -219,6 +219,11 @@ export type ViewAction =
       opts?: Record<string, number>;
       follow?: boolean;
       /**
+       * F1 (signatures): drawn over the HP bars and the formation glyphs (the bars layer) instead of under them: a
+       * stagger's daze stars over the bar of a formation's front member. Views without bars may ignore it.
+       */
+      over?: true;
+      /**
        * Queue item 38 A5: the effect plays where the blow lands on the unit `at` names: the attacker `from`'s weapon
        * tip clamped into the victim's drawn body, or the victim's surface facing the blow (`dir`, its world direction).
        * Views that do not stage contact use `at` (the hit centre).

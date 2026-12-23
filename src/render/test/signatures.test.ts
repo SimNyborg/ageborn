@@ -254,8 +254,11 @@ describe('signatures: the stagger (F1, PLAN 10.3 F1-VIEW 1)', () => {
     const out = run(m, [hit({ sourceId: 7, sourceCard: 'bonker', targetId: 8, x: 590_000, tick: T + 6 }), ev('knockback', { id: 8, fromX: 590_000, toX: 590_000 }, T + 6)], T + 6);
     expect(pick(out, 'unitStagger')).toEqual([{ a: 'unitStagger', id: 8, dir: 1 }]);
     expect(pick(out, 'unitKnock')).toHaveLength(0);
-    // the daze over its head (the reel alone is lost in a melee pile)
-    expect(pick(out, 'fx').filter((f) => f.effectId === 'fx.stagger_daze').map((f) => f.at)).toEqual([{ k: 'unit', id: 8, part: 'head' }]);
+    // the daze over its head (the reel alone is lost in a melee pile), drawn over the bars and glyphs
+    const daze = pick(out, 'fx').filter((f) => f.effectId === 'fx.stagger_daze');
+    expect(daze.map((f) => f.at)).toEqual([{ k: 'unit', id: 8, part: 'head' }]);
+    expect(daze.map((f) => f.over)).toEqual([true]);
+    expect(pick(out, 'fx').filter((f) => f.over).map((f) => f.effectId)).toEqual(['fx.stagger_daze']);
     // the swing's knockback is the attack's own (0), never a default push
     expect(pick(out, 'fx').find((f) => f.effectId === 'fx.shove_dust')?.opts).toMatchObject({ distance: 0 });
   });
