@@ -17,6 +17,11 @@ function cls(...parts: (string | false | null | undefined)[]): string {
 export const FLAG_NUDGE_LU = 40;
 const NUDGE_SHOW_MS = 3500;
 const FLAG_HINT_KEY = 'ageborn.hud.flagHint';
+/**
+ * The "Drag the flag" hint leaves after this long on screen in a match (review 9: it stayed for a whole Hold, over the
+ * formations at the flag), ms; a drag or a tap on the flag ends it for good.
+ */
+export const FLAG_HINT_MS = 10_000;
 
 function hintSeen(): boolean {
   try {
@@ -59,6 +64,19 @@ export function FlagGrip(p: { c: HudCtx }) {
   const press = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const live = useRef(c);
   live.current = c;
+
+  // The hint's time on screen: it counts only while it shows, and the match's share runs out after FLAG_HINT_MS
+  const hintLeft = useRef(FLAG_HINT_MS);
+  const hintShowing = hint && holding && pt !== null && dragP === null;
+  useEffect(() => {
+    if (!hintShowing) return undefined;
+    const from = Date.now();
+    const id = setTimeout(() => setHint(false), Math.max(0, hintLeft.current));
+    return () => {
+      clearTimeout(id);
+      hintLeft.current -= Date.now() - from;
+    };
+  }, [hintShowing]);
 
   // Follow the flag on screen (the camera moves under it).
   useEffect(() => {

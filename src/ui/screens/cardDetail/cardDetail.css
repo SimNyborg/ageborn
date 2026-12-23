@@ -1084,6 +1084,29 @@
   cursor: pointer;
 }
 
+/*
+ * A keyword beat (signatures, F1): on a short stage (phone landscape) the lg card shrinks to a badge in its corner and
+ * the level and copies step aside while the beat plays, so the beat has the lane; both come back when it ends. The
+ * corner stays put through the shrink (translate by half the lost size, then scale), and the live stage follows the
+ * card's edge (CardShowcase `follow`). A keyword beat never draws over the card at any size (the stage's framing).
+ */
+.cd-stage__meta {
+  transition:
+    opacity var(--ui-dur-small) var(--ui-ease-out),
+    transform var(--ui-dur-small) var(--ui-ease-out);
+}
+@container ui-root (max-height: 480px) {
+  .cd-stage.is-sig .cd-stage__card {
+    transform: translate(-28%, 28%) scale(0.44);
+    transition: transform var(--ui-dur-medium) var(--ui-ease-out);
+  }
+  .cd-stage.is-sig .cd-stage__meta {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+}
+
 /* The move caption (a button: the next move) and play/pause, over the sky; they never cover the card. */
 .cd-show {
   position: absolute;

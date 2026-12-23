@@ -8,6 +8,9 @@ import { contentFor } from '@/content/drops';
 import { unitClass } from '@/core/cardClass';
 import { i18n } from '@/i18n';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { SignatureFamily } from '@/contracts';
+import { kwName } from '../../../components/keyword';
+import { keywordChips } from '../../collection/keywordFilter';
 import { counterClasses, detailCounterClasses, namedTroops } from '../../model/cards';
 import { CLASS_NAME_KEY } from '../../../components/ClassIcon';
 import { text } from '../../test/dom';
@@ -143,6 +146,30 @@ describe('Card Album: keywords', () => {
     m.click('[data-testid="dex-kw-all"]');
     expect(m.qa('[data-testid^="dex-tilekw-"]').length).toBeGreaterThan(50);
     expect(rawKeyIn(m.container)).toBeNull();
+  });
+
+  it('lists the keyword chips by name and says Siege once (the class chip finds the same cards)', () => {
+    m = album();
+    m.click('[data-testid="dex-filters"]');
+    const chips = m
+      .qa('[data-testid^="dex-kw-"]')
+      .map((e) => e.getAttribute('data-testid')!.slice('dex-kw-'.length))
+      .filter((k) => k !== 'all');
+    const names = chips.map((k) => i18n.t(kwName(k as SignatureFamily)));
+    expect(chips.length).toBeGreaterThan(20);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(chips).not.toContain('siege');
+    expect(chips).toContain('siegeRange');
+    expect(m.q('[data-testid="dex-class-siege"]')).not.toBeNull();
+    // the siege keyword's cards are all siege-class cards, so nothing becomes unreachable
+    for (const id of sig1.order.units.filter((u) => sig1.units[u]?.signature?.family === 'siege')) expect(unitClass(sig1.units[id]!), id).toBe('siege');
+  });
+
+  it('keeps a keyword named like a class when its cards are not all of that class', () => {
+    const classes = [{ cls: 'siege' as const, name: i18n.t('ui.class.siege') }];
+    const t = (k: string): string => (k === kwName('raider') ? i18n.t('ui.class.siege') : i18n.t(k));
+    expect(keywordChips(sig1, classes, t, 'en')).toContain('raider');
+    expect(keywordChips(sig1, classes, (k) => i18n.t(k), 'en')).not.toContain('siege');
   });
 
   it('shows no keyword and no keyword filter on live content', () => {

@@ -42,6 +42,8 @@ export interface CardShowcase {
   next(): void;
   toggle(): void;
   celebrate(): void;
+  /** Measures the card's corner every frame for `ms` (a transition of the card), then stops. */
+  follow(ms: number): void;
 }
 
 /** The ground line of the stage (share of its height): the units stand on the ground strip's lip. */
@@ -97,6 +99,10 @@ export function useCardShowcase(stage: RefObject<HTMLElement>, host: RefObject<H
   const handle = useRef<ShowcaseHandle | null>(null);
   const live = useRef({ o, kit });
   live.current = { o, kit };
+  const measureRef = useRef<((inset?: boolean) => void) | null>(null);
+  const moveRef = useRef<ShowcaseState['move'] | null>(null);
+  moveRef.current = state?.move ?? null;
+  const followRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!mount || !o.enabled) return undefined;
@@ -158,16 +164,35 @@ export function useCardShowcase(stage: RefObject<HTMLElement>, host: RefObject<H
   useEffect(() => {
     const el = stage.current;
     if (!el || state === null) return undefined;
-    const measure = (): void => {
+    const measure = (inset = true): void => {
       handle.current?.update({ frame: showcaseFrame(el) });
-      setInset(controlsInset(el));
+      // the controls hold still while a keyword beat plays and while the card shrinks or grows back under them (a
+      // phone, F1): a button never moves away from the finger that taps it
+      if (inset && moveRef.current !== 'signature') setInset(controlsInset(el));
     };
+    measureRef.current = measure;
     measure();
-    if (typeof ResizeObserver !== 'function') return undefined;
-    const ro = new ResizeObserver(measure);
+    if (typeof ResizeObserver !== 'function') {
+      return () => {
+        measureRef.current = null;
+      };
+    }
+    const ro = new ResizeObserver(() => measure());
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      measureRef.current = null;
+    };
   }, [state !== null]);
+
+  // a follow loop still running stops with the page
+  useEffect(
+    () => () => {
+      if (followRef.current !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(followRef.current);
+      followRef.current = null;
+    },
+    [],
+  );
 
   return {
     state,
@@ -178,6 +203,21 @@ export function useCardShowcase(stage: RefObject<HTMLElement>, host: RefObject<H
       if (h) h.setAuto(!h.state().auto);
     },
     celebrate: () => handle.current?.celebrate(),
+    follow: (ms: number) => {
+      if (!measureRef.current) return;
+      if (typeof requestAnimationFrame !== 'function' || typeof performance === 'undefined') {
+        measureRef.current();
+        return;
+      }
+      if (followRef.current !== null) cancelAnimationFrame(followRef.current);
+      const end = performance.now() + ms;
+      const step = (): void => {
+        const going = performance.now() < end;
+        measureRef.current?.(!going);
+        followRef.current = measureRef.current && going ? requestAnimationFrame(step) : null;
+      };
+      step();
+    },
   };
 }
 
