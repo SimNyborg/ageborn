@@ -6,7 +6,8 @@
  *
  * Held shield balls (SIG-AI job 3): a held line with Shield Wall troops in front (the Footman's `resist` on the live
  * content, Cover in drop 1), read once the enemy has held it 20 s and remembered 2 minutes: waves at parity with its
- * plain value, and cheap Infantry in the train scores.
+ * plain value, no Heavies and no long run of one card (job 4: 4 to 6 in a row, drawn per run; the bot keeps its card
+ * variety).
  */
 import { describe, expect, it } from 'vitest';
 import type { Observation } from '@/contracts';
@@ -19,10 +20,14 @@ import {
   LONG_RANGE_BALL_MIN,
   longRangeValue,
   SHIELD_BALL_BASE_TURRETS,
-  SHIELD_BALL_INFANTRY_BONUS,
+  SHIELD_BALL_HEAVY_PENALTY,
   SHIELD_BALL_MEMORY_TICKS,
   SHIELD_BALL_READ_TICKS,
+  SHIELD_BALL_RUN_MAX,
+  SHIELD_BALL_RUN_MIN,
+  SHIELD_BALL_RUN_PENALTY,
   shieldMixBonus,
+  shieldRunCap,
   shieldWallValue,
 } from '../balls';
 import type { Brain } from '../brain';
@@ -210,10 +215,10 @@ describe('held shield balls (SIG-AI job 3)', () => {
     expect(decideAt(sigBrain({ tier: 7, book }).brain, (tick) => lane({ tick, mine, foes: plainBall }), READ).pushOk).toBe(false);
   });
 
-  it('trains cheap Infantry against it, also while it charges, for 2 minutes after the bot last saw it', () => {
+  it('leaves its Heavies out against it, also while it charges, for 2 minutes after the bot last saw it', () => {
     const card = (id: string) => book.units[id]!;
-    expect(shieldMixBonus(card('footman'))).toBe(SHIELD_BALL_INFANTRY_BONUS);
-    expect(shieldMixBonus(card('destrier_knight'))).toBe(0);
+    expect(shieldMixBonus(card('destrier_knight'), 0, 0)).toBe(-SHIELD_BALL_HEAVY_PENALTY);
+    expect(shieldMixBonus(card('footman'), 0, 0)).toBe(0);
     const mine: [string, number][] = Array.from({ length: 8 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
     const charging: [string, number][] = shieldBall.map(([c, p]) => [c, p - 500]);
     const decide = (answersBall: boolean, after: number) => {
@@ -223,15 +228,61 @@ describe('held shield balls (SIG-AI job 3)', () => {
       return decideAt(sigBrain({ tier: 5, book, tierOverride: { answersBall } }).brain, make, ticks);
     };
     const score = (t: ReturnType<typeof decide>, id: string): number => t.candidates.find((c) => c.action.kind === 'train' && c.action.card === id)?.score ?? -1;
-    // 10 s into the charge: still read; the bonus rides the attack clock like every train term.
+    // 10 s into the charge: still read; the penalty rides the attack clock like every train term (±1 for truncation).
     const [on, off] = [decide(true, 200), decide(false, 200)];
     expect(on.ball).toBe('shield');
-    expect(score(on, 'footman') - score(off, 'footman')).toBe(Math.trunc((SHIELD_BALL_INFANTRY_BONUS * on.clockBp) / 10000));
-    expect(score(on, 'destrier_knight') - score(off, 'destrier_knight')).toBe(0);
-    // Past the memory: no bonus (the reading has lapsed).
+    expect(Math.abs(score(on, 'destrier_knight') - score(off, 'destrier_knight') + Math.trunc((SHIELD_BALL_HEAVY_PENALTY * on.clockBp) / 10000))).toBeLessThanOrEqual(1);
+    expect(score(on, 'footman') - score(off, 'footman')).toBe(0);
+    // Past the memory: no penalty (the reading has lapsed).
     const [late, lateOff] = [decide(true, SHIELD_BALL_MEMORY_TICKS + 20), decide(false, SHIELD_BALL_MEMORY_TICKS + 20)];
     expect(late.ball).toBe(null);
-    expect(score(late, 'footman') - score(lateOff, 'footman')).toBe(0);
+    expect(score(late, 'destrier_knight') - score(lateOff, 'destrier_knight')).toBe(0);
+  });
+
+  it('ends a run of one card after 4 to 6, drawn for each run, and only once a run is drawn', () => {
+    const card = (id: string) => book.units[id]!;
+    expect(shieldMixBonus(card('footman'), 3, 4)).toBe(0);
+    expect(shieldMixBonus(card('footman'), 4, 4)).toBe(-SHIELD_BALL_RUN_PENALTY);
+    expect(shieldMixBonus(card('footman'), 5, 6)).toBe(0);
+    expect(shieldMixBonus(card('destrier_knight'), 6, 6)).toBe(-SHIELD_BALL_HEAVY_PENALTY - SHIELD_BALL_RUN_PENALTY);
+    expect(shieldMixBonus(card('footman'), 9, 0)).toBe(0);
+    const caps = Array.from({ length: 60 }, (_, k) => shieldRunCap(seedSfc32(`cap-${k}`)));
+    expect(Math.min(...caps)).toBe(SHIELD_BALL_RUN_MIN);
+    expect(Math.max(...caps)).toBe(SHIELD_BALL_RUN_MAX);
+    expect(new Set(caps).size).toBe(SHIELD_BALL_RUN_MAX - SHIELD_BALL_RUN_MIN + 1);
+  });
+
+  it('trains no card more than six times in a row against it, where its plain scores repeat one card (S2-1)', () => {
+    // The same lane every second for 14 decisions (nothing it trains reaches the lane, so its plain scores do not move).
+    const mine: [string, number][] = Array.from({ length: 8 }, (_, i) => ['destrier_knight', 400 - i * 5] as [string, number]);
+    const trains = (answersBall: boolean): string[] => {
+      const { brain } = sigBrain({ tier: 5, book, tierOverride: { answersBall } });
+      const mem = new BotMemory(book);
+      const out: string[] = [];
+      for (const tick of [...READ, ...Array.from({ length: 14 }, (_, k) => READ[1]! + 20 * (k + 1))]) {
+        // The income picks owned (`myTurret`): no Treasury goal takes the gold.
+        const obs = lane({ tick, gold: 500 * MILLI, mine, foes: shieldBall, myTurret: true });
+        mem.observe(obs);
+        const a = brain.decide(viewOf(obs, book), mem, seedSfc32(`run-${tick}`)).action;
+        if (a?.kind === 'train') out.push(a.card);
+      }
+      return out;
+    };
+    const longest = (xs: string[]): number => {
+      let best = 0;
+      let run = 0;
+      xs.forEach((x, k) => {
+        run = k > 0 && xs[k - 1] === x ? run + 1 : 1;
+        best = Math.max(best, run);
+      });
+      return best;
+    };
+    const off = trains(false);
+    const on = trains(true);
+    expect(longest(off)).toBeGreaterThan(SHIELD_BALL_RUN_MAX);
+    expect(longest(on)).toBeLessThanOrEqual(SHIELD_BALL_RUN_MAX);
+    expect(new Set(on).size).toBeGreaterThan(1);
+    expect(on).not.toContain('destrier_knight');
   });
 
   it('keeps one base turret, not two, while it is read (tier VIII and up keep two)', () => {

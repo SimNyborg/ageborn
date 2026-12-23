@@ -56,6 +56,7 @@ import {
   SHIELD_BALL_READ_TICKS,
   SHIELD_BALL_WAVE_BP,
   shieldMixBonus,
+  shieldRunCap,
   shieldWallValue,
 } from './balls';
 import { observedClock, stopsShot, type CardBook, type MatchClock, type ShieldFacts, type UnitCard } from './book';
@@ -509,6 +510,11 @@ export class Brain {
   private foeHoldSince: number | null = null;
   /** When the bot last read a held shield ball (SIG-AI job 3, `balls.ts`). */
   private shieldSeen = -1000000;
+  /**
+   * The card the bot trained last, how many times in a row, and the run's length against a shield ball once drawn (0
+   * before; SIG-AI job 4: the shield answer keeps the bot's card variety).
+   */
+  private lastTrain: { card: CardId; run: number; cap: number } | null = null;
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
   /**
@@ -798,7 +804,8 @@ export class Brain {
     };
     const opts: MistakeOptions = {};
 
-    // Train.
+    // Train. Against a shield ball, the length of the current run of one card is drawn once (SIG-AI job 4).
+    if (shieldBall && this.lastTrain && this.lastTrain.cap === 0) this.lastTrain.cap = shieldRunCap(rng);
     let trains = this.trainCandidates(v, mem, { banking: gateFailed && !keepPace, allIn, clockBp, mono, wave, ballMix: lrHeld, shieldMix: shieldBall });
     // A16.3 rule 1: the best counter is out of reach but clearly better than anything affordable: save
     // for it (the goal replaces a Treasury or Legendary goal, and the trains are scored again under it).
@@ -979,6 +986,7 @@ export class Brain {
           if (r === 'wait' || (v.ageUncertain && r.kind === 'train')) return trace;
           this.openingIndex += 1;
           trace.action = r;
+          this.noteTrain(r);
           trace.reason = 'opening';
           return trace;
         }
@@ -998,6 +1006,7 @@ export class Brain {
       if (m.kind === 'floatGold') this.idleUntil = v.now + FLOAT_IDLE_TICKS;
       trace.mistake = m.kind;
       trace.action = m.action;
+      this.noteTrain(m.action);
       trace.reason = 'mistake';
       return trace;
     }
@@ -1023,7 +1032,14 @@ export class Brain {
     }
     trace.action = action;
     trace.reason = 'best';
+    this.noteTrain(action);
     return trace;
+  }
+
+  /** Counts the bot's trains of one card in a row (SIG-AI job 4). */
+  private noteTrain(a: BotAction | null): void {
+    if (a?.kind !== 'train') return;
+    this.lastTrain = this.lastTrain?.card === a.card ? { ...this.lastTrain, run: this.lastTrain.run + 1 } : { card: a.card, run: 1, cap: 0 };
   }
 
   /**
@@ -1348,10 +1364,10 @@ export class Brain {
         (this.opening.favorite === c.id ? FAVORITE_BONUS : 0) +
         (s.allIn ? ALL_IN_BONUS : 0) +
         sig.style(c) +
-        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`); job 3: against
-        // a shield ball, cheap Infantry (`shieldMixBonus`).
+        // SIG-AI job 2 (V+): against a held long-range ball, healers and splash (`balls.ts` `ballMixBonus`); jobs 3-4:
+        // against a shield ball, no Heavies and no long run of one card (`shieldMixBonus`).
         (s.ballMix ? ballMixBonus(c) : 0) +
-        (s.shieldMix ? shieldMixBonus(c) : 0);
+        (s.shieldMix ? shieldMixBonus(c, this.lastTrain?.card === c.id ? this.lastTrain.run : 0, this.lastTrain?.cap ?? 0) : 0);
       base = mulBp(base, s.clockBp);
       const bankingBonus = s.banking && c.range >= BANKING_RANGE ? TRAIN.banking : 0;
       const savePenalty = saving && !s.allIn ? TRAIN.save : 0;
