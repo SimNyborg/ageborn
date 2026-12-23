@@ -281,11 +281,18 @@ describe('the drop-1 strings (A18.17.9)', () => {
   });
 
   it('names each counter of a "Weak:" line by its display name', () => {
+    // A counter G2 judges but the line leaves out: a Legendary named against a Common is no answer a player reaches
+    // for (F1-CONTENT, review 9b item 4), so the Shield Bearer's line names its useful counters only
+    const UNSHOWN: Record<string, string[]> = { shield_bearer: ['bronze_colossus'] };
     for (const u of Object.values(c.units)) {
       if (!u.signature) continue;
       const weak = s(u.signature.weakKey);
-      for (const x of u.signature.counters) expect(weak, `${u.id} names ${x}`).toContain(name(x).replace(/^the /i, ''));
+      for (const x of u.signature.counters) {
+        if (UNSHOWN[u.id]?.includes(x)) expect(weak, `${u.id} leaves out ${x}`).not.toContain(name(x));
+        else expect(weak, `${u.id} names ${x}`).toContain(name(x).replace(/^the /i, ''));
+      }
     }
+    for (const [id, xs] of Object.entries(UNSHOWN)) for (const x of xs) expect(unit(id).signature?.counters, id).toContain(x);
   });
 
   it('spells out the numbers the data holds', () => {
@@ -327,8 +334,8 @@ describe('the drop-1 strings (A18.17.9)', () => {
     const aim = (id: string): number => ((a0(id)?.intervalMs ?? 0) * (a0(id)?.windupPct ?? 0)) / 100 / 1000;
     expect(Math.abs(aim('belly_bowman') - 1.4)).toBeLessThan(0.1);
     expect(d('belly_bowman')).toContain('about 1.4 s');
-    expect(Math.abs(aim('crossbowman') - 1.7)).toBeLessThan(0.1);
-    expect(d('crossbowman')).toContain('about 1.7 s');
+    expect(Math.abs(aim('crossbowman') - 1.8)).toBeLessThan(0.1);
+    expect(d('crossbowman')).toContain('about 1.8 s');
     const shell = ability('legion', 'testudo');
     const legionDesc = s('card.legion.desc');
     expect(legionDesc).toContain(`Squad ×${unit('legion').squad?.count}`);
@@ -344,13 +351,67 @@ describe('the drop-1 strings (A18.17.9)', () => {
     expect(s('formation.pack.rule')).toContain(`${WORDS[links?.pack?.min ?? 0]?.replace(/^./, (x) => x.toUpperCase())} or more`);
   });
 
-  it('says what a shove does and that the slows help a blocker catch a raider (A18.17.3, A18.17.7)', () => {
+  it('says what a stagger does and that the slows help a blocker catch a raider (A18.17.3, A18.17.7)', () => {
     for (const k of ['card.bonker.sig.desc', 'card.hoplite.sig.desc']) expect(s(k), k).toContain('staggers the target and spoils its swing');
     expect(s('kw.shove.rule')).toContain('staggers the target');
+    // Drop 1's shoves push nothing (knockback 0): the keyword players read is Stagger (the code id stays `shove`,
+    // F1), and no drop-1 line speaks of a shove or a push it does not do
+    for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove?.knockback, id).toBe(0);
+    expect(s('kw.shove.name')).toBe('Stagger');
+    expect(keys.filter((k) => /\bshov|push far/i.test(s(k))).map((k) => `${k}: ${s(k)}`)).toEqual([]);
+    for (const id of ['bonker', 'hoplite']) expect(s(`card.${id}.weak`), id).toContain('(they shrug off a spoiled swing)');
     for (const id of ['bolas_thrower', 'tragic_chorus', 'longbowman']) {
       const slows = a0(id)?.onHit?.some((x) => x.kind === 'slow') || unit(id).abilities.some((x) => x.kind === 'aura' && x.foe === true && x.status.kind === 'slow');
       expect(slows, id).toBe(true);
       expect(s(`card.${id}.strong`), id).toContain('raiders it slows for a blocker');
+    }
+  });
+
+  it('reads as the data does (F1-CONTENT): the Legion\'s bolts, the hounds\' Pack, the War Cry\'s period, one word for the charge\'s hit, one spelling', () => {
+    // The Legion's shields stop crossbow bolts (covered pierce shots); the Scorpion's siege bolts pass (coverPass)
+    expect(ability('legion', 'testudo').stops).toContain('pierce');
+    expect(a0('scorpion')?.coverPass).toBe(true);
+    expect(s('card.legion.desc')).toContain('crossbow bolts');
+    expect(s('card.legion.weak')).toContain('siege bolts');
+    // One Kennel Master keeps fewer hounds than a Pack needs; two keep enough
+    const hounds = ability('kennel_master', 'summon').maxAlive;
+    const packMin = c.economy.formation?.links?.pack?.min ?? 0;
+    expect([hounds < packMin, 2 * hounds >= packMin]).toEqual([true, true]);
+    expect(s('card.kennel_master.sig.desc')).not.toMatch(/hunt in packs/i);
+    expect(s('card.kennel_master.sig.desc')).toContain('with a second Kennel Master they hunt as a Pack');
+    // The War Cry's period, from every crier of the drop
+    const cries = Object.values(c.units).filter((u) => u.signature?.family === 'warCry').map((u) => ability(u.id, 'periodicShieldAura').everyMs / 1000);
+    expect(s('kw.warCry.rule')).toContain(`Every ${Math.min(...cries)}-${Math.max(...cries)} s`);
+    expect(s('card.elk_chieftain.sig.desc')).toContain('rallies the troops around it');
+    // Momentum's hit is the "first hit" everywhere; the copy guide spells "armored", so the noun is "armor"
+    expect(s('kw.momentum.rule')).toContain('first hit');
+    expect(keys.filter((k) => /next hit/i.test(s(k)))).toEqual([]);
+    expect(keys.filter((k) => /armour/i.test(s(k))).map((k) => `${k}: ${s(k)}`)).toEqual([]);
+  });
+
+  it('gives each look-alike card a text of its own (review 9 item 4): the chargers, the shields, the staggerers', () => {
+    const groups = [['tuskback', 'war_chariot', 'destrier_knight'], ['hide_shield', 'shield_bearer', 'footman'], ['bonker', 'hoplite']];
+    for (const ids of groups) {
+      const texts = ids.map((id) => s(`card.${id}.sig.desc`));
+      expect(new Set(texts).size, ids.join()).toBe(ids.length);
+    }
+    // One age-true detail each
+    const detail: Record<string, string> = {
+      tuskback: 'tusks', war_chariot: 'scythed wheels', destrier_knight: 'lance',
+      hide_shield: 'mammoth-hide', shield_bearer: 'oval shield', footman: 'kite shield',
+      bonker: 'on the head', hoplite: 'round bronze shield',
+    };
+    for (const [id, word] of Object.entries(detail)) expect(s(`card.${id}.sig.desc`), id).toContain(word);
+  });
+
+  it('gives the siege carriers a two-step answer a player can field (review 9b item 4)', () => {
+    // The braced Anti-heavy breaks the carrier, a heavy beats the riders that jump out, and the named counter beats both
+    const twoStep: Record<string, [string, string]> = { wooden_horse: ['Phalangite', 'War Elephant'], siege_belfry: ['Pikemen', 'Greatsword Knight'] };
+    for (const [id, [first, second]] of Object.entries(twoStep)) {
+      const weak = s(`card.${id}.weak`);
+      expect(weak, id).toContain(first);
+      expect(weak, id).toContain(second);
+      expect(weak, id).toContain('jump out');
     }
   });
 

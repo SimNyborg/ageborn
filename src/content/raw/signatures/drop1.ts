@@ -220,7 +220,8 @@ const medieval: Record<CardId, UnitPatch> = {
   },
   // Renamed: the Ursa Paladin's roar and cleave for the Mangonel, which cannot hit them inside 150 lu
   squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'ursa_paladin', 'lindworm']) },
-  // Shatter; its cleave goes, so its damage 22 -> 31 (G1 tuning of 2026-12-21: -28.1 without it, -12.0 live)
+  // Shatter; its cleave goes, so its damage 22 -> 28 (the lead's G1 tuning of 2026-12-21, retuned at T on the
+  // drop's own matrix)
   flailman: {
     attackPatches: { 0: { cleave: undefined, shatter: true, damage: 28 } }, descKey: text('flailman'),
     signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),

@@ -3,9 +3,9 @@
     "bonker": {
       "name": "Bonker",
       "desc": "Cheap club-swinging infantry. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Every third bonk staggers the target and spoils its swing." },
+      "sig": { "desc": "Every third bonk lands on the head: it staggers the target and spoils its swing." },
       "strong": "Holding the front and spoiling enemy swings and aims.",
-      "weak": "Tuskback and Woolly Rhino (too big to push far), and the Pebbler's bouncing rocks."
+      "weak": "Tuskback and Woolly Rhino (they shrug off a spoiled swing), and the Pebbler's bouncing rocks."
     },
     "pebbler": {
       "name": "Pebbler",
@@ -16,7 +16,7 @@
     "tuskback": {
       "name": "Tuskback",
       "desc": "Armored charger. Gore: the first hit of each fight deals double damage and knocks the target back.",
-      "sig": { "desc": "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." },
+      "sig": { "desc": "After a clear run it charges with its tusks down: faster, and its first hit deals double and knocks back. Slows and stops end the charge." },
       "strong": "The first enemy after a clear run, and shooters caught in open lane.",
       "weak": "Spear Hunter (braced), slows such as the Bolas Thrower, and Hunting Wolves that eat the charge."
     },
@@ -54,7 +54,7 @@
     "hide_shield": {
       "name": "Hide Shield",
       "desc": "Guard infantry behind a mammoth-hide shield: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its hide shield covers it and the troops just behind it from straight shots. Arcs pass over." },
+      "sig": { "desc": "Its mammoth-hide shield covers it and the troops just behind it from straight shots: pebbles and bolas thud into the hide. Arcs pass over." },
       "strong": "Straight shots such as the Pebbler and Bolas Thrower; it covers the shooters behind it.",
       "weak": "Arcs and drops from the Atlatl Thrower and Rockfall Shaman, the Boulder Hurler's smash, and the Tuskback."
     },
@@ -88,7 +88,7 @@
     "boulder_hurler": {
       "name": "Boulder Hurler",
       "desc": "Ranged anti-heavy: heaves boulders that deal triple damage to armored and mech targets and go for them first, but half to light units. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Its boulders smash shields and thick hides: they ignore cover and armour, and deal triple damage to armored and mech." },
+      "sig": { "desc": "Its boulders smash shields and thick hides: they ignore cover and armor, and deal triple damage to armored and mech." },
       "strong": "The Woolly Rhino, Hide Shield walls, Heavies and the Mammoth Matriarch.",
       "weak": "Light troops such as the Bonker and Hunting Wolves, and the Sabertooth."
     },
@@ -126,7 +126,7 @@
     "elk_chieftain": {
       "name": "Elk Chieftain",
       "desc": "Legendary war leader on a giant elk. Its antler sweep hits 2 enemies, the first hit of each fight deals double damage and knocks back, and its war horn gives nearby allies +15% damage.",
-      "sig": { "desc": "Every 12 s its horn calls a charge: nearby allies run faster and hit harder for 4 s. Its antlers sweep two." },
+      "sig": { "desc": "Every 12 s its horn rallies the troops around it: they run faster and hit harder for 4 s. Its antlers sweep two." },
       "strong": "Making a wave or a charge land at once.",
       "weak": "Spear Hunter and Boulder Hurler: braced, triple damage."
     },
@@ -134,9 +134,9 @@
     "shield_bearer": {
       "name": "Shield Bearer",
       "desc": "Guard infantry behind a big oval shield: takes 25% less damage from attacks with range 100 or more (not powers). Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its big shield covers it and the troops just behind from straight shots. Arcs and siege bolts pass." },
+      "sig": { "desc": "Its big oval shield covers it and the troops just behind from straight shots: javelins and sling stones glance off. Arcs and siege bolts pass." },
       "strong": "Straight shots such as the Javelineer, Discus Thrower and Rhodian Slingers; it covers the shooters behind it.",
-      "weak": "The Cretan Archer's arcs, the Scorpion's bolts (they pass shields) and the Bronze Colossus."
+      "weak": "The Cretan Archer's arcs and the Scorpion's siege bolts: both pass its shield."
     },
     "thracian_raider": {
       "name": "Thracian Raider",
@@ -173,7 +173,7 @@
     "belly_bowman": {
       "name": "Belly Bowman",
       "desc": "Ranged anti-heavy: spans a huge belly-bow and deals triple damage to armored and mech targets, which it shoots first. Weak against light troops. Brace: immune to knockback and charge bonuses.",
-      "sig": { "desc": "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A shove or a stun spoils it." },
+      "sig": { "desc": "Spans its belly-bow for about 1.4 s (a line shows the target), then a bolt dealing triple to armored and mech. A stagger or a stun spoils it." },
       "strong": "Heavies and giants: the War Elephant, War Chariot, Bronze Colossus and Hydra.",
       "weak": "The Hoplite's shield bash (spoils its aim), the Shield Bearer (blocks the bolt) and Rhodian Slingers (bait)."
     },
@@ -194,7 +194,7 @@
       "name": "Wooden Horse",
       "desc": "Siege: rolls past troops to ram the enemy base for heavy damage. Two spearmen poke from its hatches; when it breaks, two Hoplites jump out.",
       "strong": "Bases and forts.",
-      "weak": "The Bronze Colossus: its stomps crush the horse and the Hoplites that jump out."
+      "weak": "Phalangites break the horse; a War Elephant then beats the two Hoplites that jump out. The Bronze Colossus crushes both."
     },
     "amazon_rider": {
       "name": "Amazon Rider",
@@ -217,9 +217,9 @@
     },
     "legion": {
       "name": "Legion",
-      "desc": "Squad ×4: Roman legionaries. Under arrows they lock shields into a tortoise: 70% less damage from arrows, javelins, stones and bolts, at half pace and without attacking. Melee, fire, boulders and powers break them.",
+      "desc": "Squad ×4: Roman legionaries. Under arrows they lock shields into a tortoise: 70% less damage from arrows, javelins, stones and crossbow bolts, at half pace and without attacking. Melee, fire, boulders and powers break them.",
       "strong": "Shooters and arrow turrets: arrows, javelins and stones glance off its shields.",
-      "weak": "The Scorpion's bolts (they pass shields), melee such as the War Elephant, and slows such as the Tragic Chorus."
+      "weak": "The Scorpion's siege bolts (they pass shields), melee such as the War Elephant, and slows such as the Tragic Chorus."
     },
     "net_caster": { "name": "Net Caster", "desc": "Casts a weighted net that slows the target by 30% for 2 s. Hits ground and air." },
     "polybolos": { "name": "Polybolos", "desc": "A chain-fed bolt-thrower that looses three bolts in a row at long range. Hits ground and air." },
@@ -243,7 +243,7 @@
     "flailman": {
       "name": "Flailman",
       "desc": "Spins a flail overhead and smashes down: each blow hits 2 enemies at once. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its flail swings over shields: hits ignore cover and armour, and smash shields." },
+      "sig": { "desc": "Its flail swings over shields: hits ignore cover and armor, and smash shields." },
       "strong": "Shield walls and shields: its flail swings over them.",
       "weak": "Heavies such as the Destrier Knight and Greatsword Knight, and the Longbowman."
     },
@@ -257,7 +257,7 @@
     "crossbowman": {
       "name": "Crossbowman",
       "desc": "Cranks a heavy crossbow: slow shots that hit hard, and 25% harder against armored targets. Hits ground and air.",
-      "sig": { "desc": "Cranks and aims for about 1.7 s (a line shows the target), then a heavy bolt, 25% harder against armour. A shove or stun spoils it. Hits ground and air." },
+      "sig": { "desc": "Cranks and aims for about 1.8 s (a line shows the target), then a heavy bolt, 25% harder against armored targets. A stagger or a stun spoils it. Hits ground and air." },
       "strong": "Armored knights: the Greatsword Knight and Destrier Knight.",
       "weak": "The Footman (blocks its bolt), Squires (bait) and the Kennel Master's hounds."
     },
@@ -275,7 +275,7 @@
     },
     "warhammer_sergeant": {
       "name": "Warhammer Sergeant",
-      "desc": "Anti-heavy hammer: deals triple damage to armored and mech targets and goes for them first. Each hit cracks the armour: the target takes 20% more damage for 3 s. Brace: immune to knockback and charge bonuses.",
+      "desc": "Anti-heavy hammer: deals triple damage to armored and mech targets and goes for them first. Each hit cracks the armor: the target takes 20% more damage for 3 s. Brace: immune to knockback and charge bonuses.",
       "strong": "Armored giants: the Greatsword Knight, Ursa Paladin and Lindworm.",
       "weak": "Light troops: the Footman, Squires and Flailman."
     },
@@ -288,7 +288,7 @@
     "kennel_master": {
       "name": "Kennel Master",
       "desc": "Summoner: whistles up a War Hound every 9 s at no gold cost, two at a time. Hounds use no population, pay no bounty and always march. Stays behind the front line.",
-      "sig": { "desc": "Whistles up a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters and hunt in packs." },
+      "sig": { "desc": "Whistles up a War Hound every 9 s, two at a time. Hounds leap the front at enemy shooters; with a second Kennel Master they hunt as a Pack." },
       "strong": "Back lines and single big hitters: its hounds leap at shooters.",
       "weak": "The Yeoman Archer: its arrows reach it at the back, then pick off the hounds."
     },
@@ -303,7 +303,7 @@
       "name": "Siege Belfry",
       "desc": "Armored siege tower: its drawbridge slams the enemy while two archers shoot from the top at ground and air. When it breaks, two Footmen jump out.",
       "strong": "Escorting the Battering Ram.",
-      "weak": "The Kennel Master's hounds: they keep coming at the tower and the Footmen that jump out."
+      "weak": "Pikemen break the tower; a Greatsword Knight then beats the two Footmen that jump out. The Kennel Master's hounds keep coming at both."
     },
     "alchemist": {
       "name": "Alchemist",
@@ -419,9 +419,9 @@
     "hoplite": {
       "name": "Hoplite",
       "desc": "Shield-and-spear infantry. Shield Bash: the first hit of each fight shoves the target back. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Every third blow is a shield bash that staggers the target and spoils its swing." },
+      "sig": { "desc": "Every third blow is a bash with its round bronze shield: it staggers the target and spoils its swing." },
       "strong": "Holding the front and spoiling aimed shots with its shield bash.",
-      "weak": "War Chariot and War Elephant (too big to push far), and the Javelineer."
+      "weak": "War Chariot and War Elephant (they shrug off a spoiled swing), and the Javelineer."
     },
     "javelineer": {
       "name": "Javelineer",
@@ -432,7 +432,7 @@
     "war_chariot": {
       "name": "War Chariot",
       "desc": "Fast armored chariot. Scythe Charge: the first hit of each fight deals double damage and knocks the target back.",
-      "sig": { "desc": "After a clear run it charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." },
+      "sig": { "desc": "After a clear run its horses gallop: faster, and the first hit of its scythed wheels deals double and knocks back. Slows and stops end the charge." },
       "strong": "Shooters and supports caught in open lane.",
       "weak": "Phalangite (braced), slows such as the Tragic Chorus, and Rhodian Slingers that eat the charge."
     },
@@ -468,7 +468,7 @@
     "footman": {
       "name": "Footman",
       "desc": "Sturdy infantry. Shield Wall: takes 25% less damage from ranged attacks. Blunt: deals less damage to armored targets.",
-      "sig": { "desc": "Its shield covers it and the troops just behind from straight shots. Arcs pass over." },
+      "sig": { "desc": "Its kite shield covers it and the troops just behind from straight shots: arrows and crossbow bolts stick in the wood. Arcs pass over." },
       "strong": "Straight shots such as the Longbowman and Crossbowman; it covers the troops behind it.",
       "weak": "The Yeoman Archer's arcs, the Flailman's flail, the Mangonel's stones and the Alchemist's flasks."
     },
@@ -482,7 +482,7 @@
     "destrier_knight": {
       "name": "Destrier Knight",
       "desc": "Armored cavalry with a lance. Charge: the first hit of each fight deals double damage and knocks the target back.",
-      "sig": { "desc": "After a clear run it charges: faster, and its lance deals double and knocks back. Slows and stops end the charge." },
+      "sig": { "desc": "After a clear run it lowers its lance and charges: faster, and its first hit deals double and knocks back. Slows and stops end the charge." },
       "strong": "Shooters caught in open lane.",
       "weak": "Pikeman (braced), slows such as the Longbowman, and Squires that eat the charge."
     },
@@ -1025,14 +1025,14 @@
     }
   },
   "kw": {
-    "momentum": { "name": "Momentum", "rule": "After a clear run it charges: it moves faster, and its next hit deals double and knocks back. A slow, a stop or a knockback ends the charge." },
+    "momentum": { "name": "Momentum", "rule": "After a clear run it charges: it moves faster, and its first hit deals double and knocks back. A slow, a stop or a knockback ends the charge." },
     "cover": { "name": "Cover", "rule": "Its shield covers it and the troops just behind it: they take less from straight shots. Arcs, splash, melee and powers pass." },
     "hardened": { "name": "Hardened", "rule": "Every hit it takes is a little weaker, so small hits barely hurt. Big hits still do." },
-    "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armour." },
-    "shove": { "name": "Shove", "rule": "Every third blow staggers the target and spoils its swing or aim." },
-    "aimedShot": { "name": "Aimed Shot", "rule": "Aims, with a line to its target, then fires one heavy shot. A shove or a stun spoils the aim." },
+    "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armor." },
+    "shove": { "name": "Stagger", "rule": "Every third blow staggers the target and spoils its swing or aim." },
+    "aimedShot": { "name": "Aimed Shot", "rule": "Aims, with a line to its target, then fires one heavy shot. A stagger or a stun spoils the aim." },
     "raider": { "name": "Raider", "rule": "Runs past enemy shooters and supports for the base. Only melee troops, forts and the base stop it." },
-    "warCry": { "name": "War Cry", "rule": "Every few seconds it calls out, and nearby allies get a short boost." },
+    "warCry": { "name": "War Cry", "rule": "Every 9-12 s it calls out, and nearby allies get a short boost." },
     "siegeRange": { "name": "Siege Range", "rule": "Fires from very far back. Cannot hit troops up close or air, and deals little to bases." },
     "testudo": { "name": "Tortoise", "rule": "Under arrows the squad locks shields: much less damage from shots, at half pace and without attacking. Melee breaks it." },
     "leap": { "name": "Leap", "rule": "When blocked, it leaps past the front at an enemy shooter or support." },
@@ -1043,7 +1043,7 @@
     "longRange": { "name": "Long Range", "rule": "Lobs shots in a high arc from far behind the front. Cannot hit troops up close or air." },
     "reach": { "name": "Reach", "rule": "Strikes from the second rank, over the troop in front." },
     "snag": { "name": "Snag", "rule": "Its hits slow the target, and a slowed troop cannot charge." },
-    "sunder": { "name": "Sunder", "rule": "Its hits crack armour: the target takes more damage for a short time." },
+    "sunder": { "name": "Sunder", "rule": "Its hits crack armor: the target takes more damage for a short time." },
     "frenzy": { "name": "Frenzy", "rule": "Below half health it deals more damage and attacks faster." },
     "aura": { "name": "Aura", "rule": "Boosts the allies around it for as long as they stay close." },
     "dread": { "name": "Dread", "rule": "Enemies near it move slower." },
@@ -1058,7 +1058,7 @@
   },
   "formation": {
     "shieldWall": { "name": "Shield Wall", "rule": "Two or more shield troops side by side: their cover reaches further back and stops more." },
-    "phalanx": { "name": "Phalanx", "rule": "A spear troop right behind a shield or shove troop hits harder." },
+    "phalanx": { "name": "Phalanx", "rule": "A spear troop right behind a shield or stagger troop hits harder." },
     "wedge": { "name": "Wedge", "rule": "Two or more chargers charging side by side: each charge also hits the enemy behind and knocks back further." },
     "pack": { "name": "Pack", "rule": "Three or more beasts together run and bite faster." },
     "testudo": { "name": "Tortoise", "rule": "Legionaries under arrows lock shields into a shell: much less damage from shots, at half pace and without attacking. Melee breaks it." }
