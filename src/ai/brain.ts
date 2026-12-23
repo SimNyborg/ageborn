@@ -79,6 +79,10 @@ import { parseOpenings, resolveStep, type OpeningPlan } from './openings';
 import type { Personality } from './personalities';
 import {
   atFlag,
+  chargerComing,
+  COVER_ANSWER_BONUS,
+  coverAnswers,
+  coverBurst,
   coverOut,
   FORM_UP_TICKS,
   heldChargers,
@@ -527,6 +531,8 @@ export class Brain {
    * before; SIG-AI job 4: the shield answer keeps the bot's card variety).
    */
   private lastTrain: { card: CardId; run: number; cap: number } | null = null;
+  /** The bot's last two trains, newest last (F1-AI: a raider's bonuses wait while one of them was a raider). */
+  private recentTrains: CardId[] = [];
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
   /**
@@ -1055,10 +1061,11 @@ export class Brain {
     return trace;
   }
 
-  /** Counts the bot's trains of one card in a row (SIG-AI job 4). */
+  /** Counts the bot's trains of one card in a row (SIG-AI job 4) and keeps its last two (F1-AI). */
   private noteTrain(a: BotAction | null): void {
     if (a?.kind !== 'train') return;
     this.lastTrain = this.lastTrain?.card === a.card ? { ...this.lastTrain, run: this.lastTrain.run + 1 } : { card: a.card, run: 1, cap: 0 };
+    this.recentTrains = [...this.recentTrains.slice(-1), a.card];
   }
 
   /**
@@ -1417,22 +1424,30 @@ export class Brain {
   /**
    * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
    * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
-   * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), and the partner of a
-   *   formation card trained in a banked wave (V+);
-   * - `order`: Cover first (III+): in a banked wave, while no own Cover troop is out or queued, the Cover card goes
-   *   ahead of every shooter.
+   * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), at most one raider in three
+   *   trains (F1-AI); the partner of a formation card trained in a banked wave (V+); Cover's answers once an enemy
+   *   Cover troop has shown (III+, F1-AI);
+   * - `order`: Cover first (III+): in a banked wave or any burst of two or more trains (F1-AI), while no own Cover troop
+   *   is out or queued, the Cover card goes ahead of every shooter.
    */
   private sigTrainRules(v: View, wave: boolean): { style: (c: UnitCard) => number; bonus: (c: UnitCard) => number; order: (scored: Scored[]) => void } {
     const { book, tier: t, persona: P } = this.cfg;
     const none = { style: () => 0, bonus: () => 0, order: () => undefined };
     if (!book.sigActive) return none;
     const scouted = P.sigStyle.answers ? scoutedFamilies(v, book) : { armour: false, chargers: false };
-    const raiding = t.counterDepth > 0 && raidOpen(v);
+    // F1-AI (review 9's "Kettle spams raiders and loses"): the raider style and the raid bonus only while the raid is
+    // open, and not while one of the bot's last two trains was a raider (about one raider in three trains).
+    const raidOk = raidOpen(v) && !this.recentTrains.some((id) => book.units[id]?.sig?.raider === true);
+    const raiding = t.counterDepth > 0 && raidOk;
     const pair = t.sigFormations && this.pairOpen !== null && v.now < this.pairOpen.until ? this.pairOpen.roles : null;
-    const coverFirst = t.sigCoverFirst && wave && !coverOut(v, book, book.econ.midLane);
+    const coverFirst = t.sigCoverFirst && (wave || coverBurst(v)) && !coverOut(v, book, book.econ.midLane);
+    const answersCover = t.counterDepth > 0 ? coverAnswers(v, book) : null;
     return {
-      style: (c) => sigStyleBonus(book, P, c, scouted),
-      bonus: (c) => (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) + (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0),
+      style: (c) => sigStyleBonus(book, P, c, scouted, raidOk),
+      bonus: (c) =>
+        (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
+        (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +
+        (answersCover?.(c) ? COVER_ANSWER_BONUS : 0),
       order: (scored) => {
         if (!coverFirst) return;
         let shooter = -1;
@@ -1478,7 +1493,7 @@ export class Brain {
     if (gathered.length === 0) return false;
     if (t.sigFormations) {
       const ch = heldChargers(gathered, v.foes);
-      if (unformedAtFlag(gathered, book) || (ch.any && !ch.laneClear)) return true;
+      if (unformedAtFlag(gathered, book) || (ch.any && !ch.laneClear) || chargerComing(v, gathered, book)) return true;
     }
     if (t.sigWarCry) {
       const left = mem.warCries.readyIn(gathered, v.now);

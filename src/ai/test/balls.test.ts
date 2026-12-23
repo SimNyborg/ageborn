@@ -180,8 +180,9 @@ describe('held shield balls (SIG-AI job 3)', () => {
   it('reads Shield Wall troops from their cards: the live resist and the drop-1 Cover', () => {
     for (const id of ['hide_shield', 'shield_bearer', 'footman', 'highlander', 'iron_mantlet']) expect(liveBook.units[id]?.shieldWall, id).toBe(true);
     for (const id of ['bonker', 'longbowman', 'destrier_knight', 'pikeman', 'friar']) expect(liveBook.units[id]?.shieldWall, id).toBe(false);
-    // Drop 1 gives Hide Shield, Shield Bearer and Footman Cover in place of the resist.
-    for (const id of ['hide_shield', 'shield_bearer', 'footman']) expect(sigBook.units[id]?.shieldWall, id).toBe(true);
+    // Drop 1 gives Hide Shield, Shield Bearer and Footman Cover in place of the resist; the Legion's testudo counts too
+    // (F1-AI, PLAN 10.1 decision 2).
+    for (const id of ['hide_shield', 'shield_bearer', 'footman', 'legion']) expect(sigBook.units[id]?.shieldWall, id).toBe(true);
   });
 
   it('is a held line with a quarter or more of Shield Wall troops, at least two of them, between mid-lane and the gate zone', () => {

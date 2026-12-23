@@ -205,6 +205,69 @@ export function coverOut(v: View, book: CardBook, mid: number): boolean {
   return v.queue.some((c) => (book.units[c]?.sig?.cover ?? null) !== null);
 }
 
+/**
+ * A burst of two or more trains (F1-AI, review 9's "Cover before shooters has no effect": the rule acted only in a
+ * banked wave, 26.6% Cover first with it against 26.4% without at tier III): the bot can pay for its cheapest Cover
+ * card and its cheapest shooter now, so it trains both in a row and the Cover troop can go first.
+ */
+export function coverBurst(v: View): boolean {
+  let cover: number | null = null;
+  let shooter: number | null = null;
+  for (const s of v.tray) {
+    const c = s.card;
+    if (c.sig?.cover && (cover === null || c.cost < cover)) cover = c.cost;
+    if (isShooter(c) && (shooter === null || c.cost < shooter)) shooter = c.cost;
+  }
+  return cover !== null && shooter !== null && v.gold >= cover + shooter;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Answering Cover (F1-AI, review 9's "Cover walls get no answer")
+
+/**
+ * A card's train bonus once an enemy Cover troop has shown (bp of score, tiers III+ like the raid bonus): the bot's
+ * share of Cover's answers rises as the charge threat (×2) raises its share of charger answers. Review 9 measured the
+ * defender's share of the named counters at 29.3% before a Cover troop showed and 28.9% after, against 5-10% → 25-41%
+ * for chargers.
+ */
+export const COVER_ANSWER_BONUS = 4000;
+
+/**
+ * The answers to the enemy's Cover troops the bot has seen (A18.17.3: Cover stops straight shots from the front):
+ * the named counters of each Cover card scouted or on the lane (`signature.counters`), and any card whose first attack
+ * splashes, arcs over the shield or shatters it. Null while no enemy Cover troop has shown.
+ */
+export function coverAnswers(v: View, book: CardBook): ((c: UnitCard) => boolean) | null {
+  const named = new Set<CardId>();
+  let seen = false;
+  const read = (id: CardId): void => {
+    if (!book.units[id]?.sig?.cover) return;
+    seen = true;
+    for (const x of book.content.units[id]?.signature?.counters ?? []) named.add(x);
+  };
+  for (const id of v.obs.foe.scouted ?? []) read(id);
+  for (const u of v.foes) read(u.card);
+  if (!seen) return null;
+  return (c) => named.has(c.id) || (c.shot !== null && (c.shot.area === 'splash' || c.shot.arc || c.shot.shatter));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chargers released together (F1-AI, PLAN 10.1 decision 5: the Wedge read 0.0 in G6, its chargers never charged as one)
+
+/**
+ * One own charger stands at the Hold flag while another is still on its way (behind the flag on the lane, or in the
+ * queue): released now, they would charge apart and form no Wedge (A18.17.5: 2+ linked chargers, all charging), so the
+ * bot waits for the second (within the form-up bound) and releases both in one wave.
+ */
+export function chargerComing(v: View, gathered: readonly SeenUnit[], book: CardBook): boolean {
+  if (!book.links?.wedge) return false;
+  let atFlagN = 0;
+  for (const u of gathered) if (u.def?.sig?.momentum) atFlagN += 1;
+  if (atFlagN !== 1) return false;
+  for (const u of v.mine) if (!u.air && u.def?.sig?.momentum && u.p < v.holdP - FLAG_NEAR) return true;
+  return v.queue.some((c) => (book.units[c]?.sig?.momentum ?? null) !== null);
+}
+
 // ---------------------------------------------------------------------------------------------
 // The War Cry (A18.17.3; A18.17.11 "Tiers": VII+ time pushes to their own War Cry)
 
@@ -298,13 +361,17 @@ export function scoutedFamilies(v: View, book: CardBook): ScoutedFamilies {
   return out;
 }
 
-/** The style bonus of a card for a personality (bp of score); 0 off drop-1 content. */
-export function sigStyleBonus(book: CardBook, P: Personality, c: UnitCard, scouted: ScoutedFamilies): number {
+/**
+ * The style bonus of a card for a personality (bp of score); 0 off drop-1 content. A raider style applies only while
+ * `raidOk` (F1-AI, review 9's "Kettle spams raiders and loses": raiders were 38-71% of Kettle's trains whatever the
+ * enemy fielded): the raid is open ({@link raidOpen}) and the bot's last trains were no raider (`brain.ts`).
+ */
+export function sigStyleBonus(book: CardBook, P: Personality, c: UnitCard, scouted: ScoutedFamilies, raidOk = true): number {
   const st = P.sigStyle;
   if (!book.sigActive || !st) return 0;
   const s = c.sig;
   let bp = 0;
-  if (st.raider && s?.raider) bp += st.raider;
+  if (st.raider && s?.raider && raidOk) bp += st.raider;
   if (st.momentum && s?.momentum) bp += st.momentum;
   if (st.cover && s?.cover) bp += st.cover;
   if (st.shooter && isShooter(c)) bp += st.shooter;

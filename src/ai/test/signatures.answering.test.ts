@@ -12,7 +12,7 @@ import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp } from '../personalities';
 import { targetValue, type PowerContext } from '../scoring';
-import { RAID_OPEN_BONUS, raidOpen, SHELL_POWER_BP } from '../signatures';
+import { COVER_ANSWER_BONUS, RAID_OPEN_BONUS, raidOpen, SHELL_POWER_BP } from '../signatures';
 import { tierParams } from '../tiers';
 import { buildView } from '../view';
 import { liveBook, observation, sig1, sigBook, sigBrain, sigDecide, sigUnit, viewOf } from './sigHelpers';
@@ -38,6 +38,37 @@ describe('raids (A18.17.11): raiders into armies that cannot stop them', () => {
     const scoreAt = (stance: 'charge' | 'hold') =>
       trainScore(sigDecide(sigBrain({ tier: 5 }).brain, observation({ side: ME, tick: 1200, gold: 300 * MILLI, treasury: 3, tray: STONE, foe: { stance }, units: [sigUnit(FOE, 'pebbler', 1200)] })), 'torch_runner');
     expect(scoreAt('hold') - scoreAt('charge')).toBe(RAID_OPEN_BONUS);
+  });
+
+  it('no raid bonus while one of the last two trains was a raider: about one raider in three (F1-AI)', () => {
+    const tray = ['torch_runner', 'pebbler', 'spear_hunter', 'bolas_thrower', 'boulder_hurler'];
+    const lane = (tick: number, queue: string[] = []) =>
+      observation({ side: ME, tick, gold: 300 * MILLI, treasury: 3, tray, queue, foe: { stance: 'hold' }, units: [sigUnit(FOE, 'pebbler', 1200)] });
+    // Captain Kettle (the raider style) trains the Torch Runner into the open raid; right after it, neither the raid
+    // bonus nor his raider style applies to the next raider.
+    const { brain } = sigBrain({ tier: 5, general: 'kettle' });
+    expect(sigDecide(brain, lane(1200)).action).toMatchObject({ kind: 'train', card: 'torch_runner' });
+    const next = lane(1240, ['torch_runner']);
+    const fresh = trainScore(sigDecide(sigBrain({ tier: 5, general: 'kettle' }).brain, next), 'torch_runner');
+    expect(fresh - trainScore(sigDecide(brain, next), 'torch_runner')).toBeGreaterThan(RAID_OPEN_BONUS);
+  });
+});
+
+describe('answering Cover (F1-AI, review 9: "Cover walls get no answer")', () => {
+  const TRAY = ['bonker', 'pebbler', 'tuskback', 'atlatl_thrower', 'boulder_hurler'];
+  const lane = (scouted: string[]) =>
+    observation({ side: ME, tick: 1200, gold: 300 * MILLI, treasury: 3, tray: TRAY, foe: { scouted }, units: [sigUnit(FOE, 'pebbler', 1200)] });
+  const at = (tier: number, scouted: string[]) => sigDecide(sigBrain({ tier }).brain, lane(scouted));
+
+  it('once an enemy Cover troop shows, its named counters and splash, arcs and Shatter score more (III+)', () => {
+    // The Hide Shield's named counters include the Tuskback; the Atlatl Thrower arcs and splashes; the Boulder
+    // Hurler shatters.
+    const seen = at(5, ['hide_shield']);
+    const none = at(5, []);
+    for (const id of ['tuskback', 'atlatl_thrower', 'boulder_hurler']) expect(trainScore(seen, id) - trainScore(none, id), id).toBe(COVER_ANSWER_BONUS);
+    for (const id of ['bonker', 'pebbler']) expect(trainScore(seen, id), id).toBe(trainScore(none, id));
+    // Tiers 0-II play no counters, so no answer either.
+    expect(trainScore(at(2, ['hide_shield']), 'atlatl_thrower')).toBe(trainScore(at(2, []), 'atlatl_thrower'));
   });
 });
 

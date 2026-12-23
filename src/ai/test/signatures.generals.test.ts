@@ -13,10 +13,10 @@ const ME = 1 as const;
 const FOE = 0 as const;
 const NOTHING = { armour: false, chargers: false };
 
-function bonus(general: string, card: string, scouted = NOTHING, book = sigBook): number {
+function bonus(general: string, card: string, scouted = NOTHING, book = sigBook, raidOk = true): number {
   const c = book.units[card];
   if (!c) throw new Error(`no card ${card}`);
-  return sigStyleBonus(book, personalityFor(book === sigBook ? sig1 : live, general), c, scouted);
+  return sigStyleBonus(book, personalityFor(book === sigBook ? sig1 : live, general), c, scouted, raidOk);
 }
 
 describe('the Generals signature styles (A18.17.11)', () => {
@@ -25,6 +25,12 @@ describe('the Generals signature styles (A18.17.11)', () => {
     expect(bonus('kettle', 'thracian_raider')).toBeGreaterThan(0);
     expect(bonus('kettle', 'tuskback')).toBeGreaterThan(0);
     expect(bonus('kettle', 'pebbler')).toBe(0);
+  });
+
+  it('Kettle raids only while the raid is open and his last trains were no raider (F1-AI)', () => {
+    // `raidOk` false (the raid closed, or a raider among the bot's last two trains): no raider style.
+    expect(bonus('kettle', 'thracian_raider', NOTHING, sigBook, false)).toBe(0);
+    expect(bonus('kettle', 'tuskback', NOTHING, sigBook, false)).toBe(bonus('kettle', 'tuskback'));
   });
 
   it('Mama Moss walls and shooters', () => {
