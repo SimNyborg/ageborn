@@ -1025,7 +1025,7 @@
     }
   },
   "kw": {
-    "momentum": { "name": "Momentum", "rule": "After a clear run it charges: it moves faster, and its first hit deals double and knocks back. A slow, a stop or a knockback ends the charge." },
+    "momentum": { "name": "Momentum", "rule": "After a clear run on Charge, it charges: it moves faster, and its first hit deals double and knocks back. A slow, a stop, a knockback or another stance ends the charge." },
     "cover": { "name": "Cover", "rule": "Its shield covers it and the troops just behind it: they take less from straight shots. Arcs, splash, melee and powers pass." },
     "hardened": { "name": "Hardened", "rule": "Every hit it takes is a little weaker, so small hits barely hurt. Big hits still do." },
     "shatter": { "name": "Shatter", "rule": "Its hits smash shields and ignore cover and armor." },

@@ -6,6 +6,12 @@ branch `f1-content` from 2d0da75. Not pushed (the orchestrator's instruction for
 
 ## Status (newest first)
 
+- 2026-12-23 ~13:28 UTC: **F1-SIM's Momentum rule in the keyword text**: the run-up builds only while its side is on
+  Charge, and another stance ends a charge. `kw.momentum.rule` "After a clear run on Charge, it charges: it moves
+  faster, and its first hit deals double and knocks back. A slow, a stop, a knockback or another stance ends the
+  charge." ("another stance" covers Hold and Fall back, the HUD's names); a test pins both clauses. The charger cards'
+  texts stay. Next: merge `main-ipy06f` once round 7 (CONTENT-2) lands and change drop 2's three "shove" lines.
+
 - 2026-12-23 ~13:30 UTC: **the "Now" part (items 1-7) is done and green** (2d16641; this report and the decisions
   entry in the commit after it). Item 8, the G2 renames, waits for F1-TUNE's regenerated matrix.
 
@@ -24,7 +30,7 @@ branch `f1-content` from 2d0da75. Not pushed (the orchestrator's instruction for
 | 3 | The Kennel Master | `card.kennel_master.sig.desc` | ... Hounds leap the front at enemy shooters and hunt in packs. | ... Hounds leap the front at enemy shooters; with a second Kennel Master they hunt as a Pack. |
 | 4 | Numbers and words | `card.crossbowman.sig.desc` | Cranks and aims for about 1.7 s ..., 25% harder against armour. A shove or stun spoils it. ... | Cranks and aims for about 1.8 s ..., 25% harder against armored targets. A stagger or a stun spoils it. ... |
 | 4 | | `kw.warCry.rule` | Every few seconds it calls out, ... | Every 9-12 s it calls out, ... |
-| 4 | | `kw.momentum.rule` | ... its next hit deals double ... | ... its first hit deals double ... |
+| 4 | | `kw.momentum.rule` | After a clear run it charges: ... its next hit deals double ... A slow, a stop or a knockback ends the charge. | After a clear run on Charge, it charges: ... its first hit deals double ... A slow, a stop, a knockback or another stance ends the charge. (F1-SIM: no run-up under Hold or Fall back) |
 | 4 | | `kw.shatter.rule`, `kw.sunder.rule`, `card.boulder_hurler.sig.desc`, `card.flailman.sig.desc` | armour | armor |
 | 4 | | `card.warhammer_sergeant.desc` (**live**, shown unchanged in drop 1) | Each hit cracks the armour | Each hit cracks the armor |
 | 4 | | `card.elk_chieftain.sig.desc` | Every 12 s its horn calls a charge: nearby allies run faster ... | Every 12 s its horn rallies the troops around it: they run faster ... |

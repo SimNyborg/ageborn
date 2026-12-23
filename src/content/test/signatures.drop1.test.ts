@@ -385,6 +385,9 @@ describe('the drop-1 strings (A18.17.9)', () => {
     expect(s('card.elk_chieftain.sig.desc')).toContain('rallies the troops around it');
     // Momentum's hit is the "first hit" everywhere; the copy guide spells "armored", so the noun is "armor"
     expect(s('kw.momentum.rule')).toContain('first hit');
+    // The run-up builds only while its side is on Charge, and another stance ends a charge (F1-SIM)
+    expect(s('kw.momentum.rule')).toContain('After a clear run on Charge');
+    expect(s('kw.momentum.rule')).toContain('another stance ends the charge');
     expect(keys.filter((k) => /next hit/i.test(s(k)))).toEqual([]);
     expect(keys.filter((k) => /armour/i.test(s(k))).map((k) => `${k}: ${s(k)}`)).toEqual([]);
   });
