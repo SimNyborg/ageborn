@@ -152,9 +152,9 @@
       "tunnel": "Tunnel: a Sapper is coming up at your gate. Meet it there with melee or a gate turret.",
       "focus": "Focus: every hit in a row on one target hits harder. Swarms, stuns and staggers reset it.",
       "burn": "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast.",
-      "overrun": "Overrun: it walks through small troops and tramples them. Braced spears and big troops stop it.",
-      "firingLine": "Firing Line: line troops side by side kneel and shoot harder. Lobs and cannon break it up.",
-      "square": "Square: line troops close ranks against a charge and brace. Shoot or shell it instead."
+      "overrun": "Overrun: it walks through small and medium troops and tramples them. Braced and bigger troops stop it.",
+      "firingLine": "Firing Line: line troops side by side shoot harder from a kneeling front. Lobs and cannon break it up.",
+      "square": "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead."
     }
   }
 }

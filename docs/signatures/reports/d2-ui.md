@@ -1,0 +1,149 @@
+# Track SIG-UI report: UI-2, the drop-2 UI (signatures drop 2, Gunpowder and Industrial)
+
+Brief: `docs/signatures/PLAN-2.md` sections 1-5 and 6.5 (the UI-2 row of section 5). Branch `d2-ui` from `orch-check`
+b1349a3 in `S/wt-sig-ui`, with orch-check 113930a merged in (cd90347); scratch and evidence `S/sig-ui/d2/`
+(S = `/tmp/claude-0/s/448263306536/scratchpad`), lock tag UI2 for heavy jobs and SIGU for captures, ports 8200-8202.
+
+## State (keep current)
+
+| Item | State | Commits |
+|---|---|---|
+| First-seen captions: a Sapper at your gate (on its telegraph), Focus, Burn, Overrun, the Firing Line, the Square | done | 3900262, 5cf4cd2 (the sim-driven test), the wording pass below |
+| The Info preview's beats for drop-2 cards (the `signature` showcase move) | done | 5cf4cd2 |
+| The keyword glyphs of the drop-2 families on the chip | done (Overrun: one more pass offered) | c639d43 |
+| The Strong and Weak lines on every drop-2 card | checked: no change needed in my files | - |
+| The Collection's family filter on drop 2 | checked: data-driven, no change needed | - |
+| Screenshots at 844 x 390 and 1280 x 720 on `?dev=1&sig=2`, Lite and Reduce motion | in progress | - |
+| `ui-budget.spec` and `hud.spec` | to run | - |
+
+Nothing changes on live content: every new path acts only on drop-2 events, drop-2 fields or cards with a drop-2
+family (tests below).
+
+## The captions
+
+`src/tutorial/hints.ts` (`SignatureCaptions`), `src/i18n/tutorial.en.json` (`hint.sig.*`).
+
+| Caption | Fires on | Text |
+|---|---|---|
+| Tunnel | an enemy tunneler's `tunnel { phase: 'surfacing' }` | "Tunnel: a Sapper is coming up at your gate. Meet it there with melee or a gate turret." |
+| Focus | `attackStarted.focus` of 2 or more (the second hit in a row) | "Focus: every hit in a row on one target hits harder. Swarms, stuns and staggers reset it." |
+| Burn | `statusApplied { kind: 'burn' }` | "Burn: the flames keep hurting for a few seconds and halve healing. Bring down the burner fast." |
+| Overrun | `trampled` | "Overrun: it walks through small and medium troops and tramples them. Braced and bigger troops stop it." |
+| Firing Line | `formed { kind: 'firingLine' }` | "Firing Line: line troops side by side shoot harder from a kneeling front. Lobs and cannon break it up." |
+| Square | `formed { kind: 'square' }` (waits for a line troop on the field when carried) | "Square: line troops close ranks and brace against a charge or a leap. Shoot or shell it instead." |
+
+- Every line keeps drop 1's template, "Keyword: what it does. What stops it." (the copy guide's signature hint row):
+  sentence case, no exclamation mark, no em dash. Each says what its chip's rule says, in the rule's own terms (one term
+  per concept): Overrun's "small and medium" and "braced and bigger", the Firing Line's kneeling front (only the front
+  kneels), the Square against "a charge or a leap".
+- **The Sapper warning is urgent.** PLAN-2 6.5 wants it on the telegraph, "so the player can still answer it". It shows
+  at the surfacing tick itself: past the calm (no tutorial prompt in the last 10 s) and past the 10 s rest between
+  captions, and it replaces a calmer caption that is on screen. It still never shows beside another teaching text (it
+  waits while one is up), it waits no longer than the 1.5 s telegraph, and it is never carried to the next match (a
+  warning about a Sapper that is gone teaches nothing). The player's own Sapper, and every other phase, fire nothing.
+- Rampage and Backstep have no caption: the brief names the six above, and both read on their own (the stack pips, the
+  hop).
+- Tests (`src/tutorial/test/sigCaptions.test.ts`): each family from its own events (focus 1, a slow, a rampage and a
+  backstep fire nothing); the urgent warning past the calm and the rest, replacing Momentum; the wait only as long as
+  the telegraph and never carried; a carried Square waiting for a line troop; live and drop-1 content have none of the
+  six; and one test drives the real sim: an enemy Sapper spawned on Charge digs in, and the warning shows at the sim's
+  own surfacing tick, 30 ticks before it is up, and is still on screen when it breaks out.
+
+## The Info preview's beats
+
+`src/render/showcase/signature.ts` (the beats), `script.ts` and `stage.ts` (the fields they pass through),
+`src/ui/components/keyword.ts` (the caption's parts, the same list as render's). Every beat emits the events a battle
+does, so the stage runs them through the battle's mapper and the signature overlay: VIEW-2's effects, sounds and poses.
+
+| Family | Card | The beat | Reduce motion |
+|---|---|---|---|
+| Burn | Lindworm | the breath sets the dummy alight (the status in the hit's batch); six flares on the sim's half-second grid | the burning dummy, held |
+| Focus | Steam Driller | three hits in a row with their steps (1, 2, 3: the glow and the climbing whine from the second), the last heavy | the chip only |
+| Backstep | Voltigeurs | the dummy steps into reach; each of the three hops back (a 42 lu dash and `backstep`), then they shoot again and all walk back | the chip only |
+| Tunnel | Sapper | it steps in 40 lu left of its spot and digs in; its mound runs under the lane (the body hidden); the cracks for the whole 1.5 s telegraph; the breakout and a heavy blow | the four phases where it stands |
+| Overrun | Mammoth Matriarch | it steps in 48 lu left; two small foes of its age (Bonkers) stand in its way; it walks through them (`trampled` and the trample's blow each) and stomps the dummy | the chip only |
+| Rampage | Hydra | two small foes of its age (Hoplites) step up in front of the dummy and fall to its bites; a stack each (it grows and roars); then the raging bite on the dummy | the two stacks, held |
+| Spotting | Flare Spotter | the age's long gun (the Trench Mortar) stands behind it; the flare marks the dummy; the gun lobs a spotted shell on the mark (the dotted arc) | the marked dummy, held |
+| Firing Line, then the Square | Fusilier, Carbineer | a second of the card steps in behind; the line forms (the front kneels) and both fire; the age's charger (Cuirassier, Steam Golem) comes in at the charge; the line becomes the Square in one batch as the caption moves on; it fires into the charge; the charge breaks on the braced front (the run-up ends, a plain blow, no knockback); the charger is gone, the Square opens | the line, then the charger at the line with its pip and the Square, held |
+
+- **One part per formation.** A role chip no longer repeats the family: the Fusilier's family is the Firing Line, so its
+  role chip says "Forms: Square" and its caption's parts are the Firing Line, then the Square (`unitKeywords`; render's
+  `formationShow` skips the same formation). The tray's inline label reads the same function, so it follows.
+- **Framing.** No drop-2 beat widens the stage more than drop 1's widest beat other than Momentum (1.27 x, the
+  Sabertooth's Pack): the Sapper 1.24, the Voltigeurs 1.22, the Matriarch 1.15, the Flare Spotter 1.14, the line troops
+  1.10. A hero that starts further left (the tunnel, the overrun) and the gun start inside the beat's framing.
+- **Length.** Every drop-2 signature move ends under 8.5 s (drop 1's longest is 7.2 s): Focus shows three hits, the
+  Square's charger comes in from just past the edge, and the dummy walks back while the Square opens.
+- **The stage** passes `focus` on `attackStarted`, `spotted` on `projectileFired` and burn ticks as `hit { burn }` (no
+  flinch, no dummy count); it shows a tunneler again once it is no longer under (the overlay hides it and leaves the
+  showing to the view's owner, which the battle view does by culling every frame); and a tap that cuts a beat short
+  clears drop 2's state with drop 1's (flames, phases, tumbles, rage, spotted arcs, hops), so the next move starts at
+  the body's own size.
+- Tests (`src/render/showcase/test/signature.test.ts`): every drop-2 troop with a beat family gets its beat and the
+  same parts as the UI; no drop-1 card gets a drop-2 beat; the widening and length bounds above; each beat's events
+  (the burn in the blow's batch and six ticks 500 ms apart; focus 1-3; three hops of 42 lu, then three shots; the four
+  phases with the 1.5 s telegraph; two tramples; two deaths with stacks 1 and 2; the mark and a spotted arcing shell;
+  the line into the Square in one batch, no charge blow, no knockback); Reduce motion with no walk, dash, shot,
+  attack, pop, trample, hop or burn tick; and the stage plays each drop-2 beat to its end, hides the Sapper only while
+  under, leaves no extra actor, rage, tunnel or flames behind, and grows the Hydra with its stacks.
+- **The stale stagger test.** With F1-VIEW's mapper on orch-check, the stage's stagger test added a second
+  `unitStagger` to the real one and failed before this job. Both branches fixed it; d2-ui keeps the version whose
+  mapper path is the real mapper (no action added) and whose stage path filters the action out.
+
+## The keyword glyphs
+
+`src/core/keywordGlyphs.ts`. Seen at chip scale beside drop 1's (ai-tells rules 1 and 2), four of SIG-VIEW's drop-2
+glyphs did not hold: three were icons any app has, and one read as something else.
+
+| Family | Before | After |
+|---|---|---|
+| Focus | a target with an arrow in its gold heart | the Steam Driller's bit boring into an armour plate, sparks where it bites |
+| Backstep | a U-turn arrow | a Voltigeur leaning back from the fight, its musket still levelled and firing, the dash of its hop behind it |
+| Spotting | an open eye | the Flare Spotter's star shell bursting over the foe it marks, in the brackets the battle snaps on it |
+| Overrun | a "hoof" that reads as a boot | the Matriarch's foot coming down on cracked ground |
+| Burn, Tunnel, Rampage, the Firing Line | kept | kept |
+
+The board (`S/sig-ui/d2/glyphs/board_glyphs_d2.png`) shows each at the phone chip's 18 px badge, the desktop's 22 px
+and enlarged, before and after, the after in greyscale, and every chip of both drops in one row at both sizes, in
+colour and in greyscale.
+
+## The Strong and Weak lines
+
+Probe over all 43 drop-2 signature cards (the 40 of Gunpowder and Industrial and the three showpieces) on the merged
+tree (`S/sig-ui/d2/probe_sw.txt`):
+
+- Every card has its sig text, its Strong line and its Weak line: no raw key.
+- The class rows beside them (F1's `detailCounterClasses`) never contradict a named line. With F1-CONTENT's "Armored"
+  sweep merged, "the Armored Car" and "the Armored Train" in the Steam Driller's, the Harpoon Gunner's and the Riveter's
+  lines now read as their cards.
+- Live content keeps every class row (215 of 215).
+- One omission, no request: the Flare Spotter's Strong line names the player's own Trench Mortar ("Letting the Trench
+  Mortar shell a marked target beyond its range"), so its Weak row drops "Ranged" although its Weak line names an enemy
+  Trench Mortar. F1's rule drops a class whenever the other line names a card of it; letting a row keep a class its own
+  line names would also bring back the Boulder Hurler's "Weak vs Infantry", which F1 removed on purpose, so the rule
+  stays as it is.
+
+## The Collection's family filter
+
+`src/ui/screens/collection/keywordFilter.ts` is data-driven. On drop 2 the sheet has 40 keyword chips (28 on drop 1),
+sorted by name; none has a class chip's name and no name repeats (`S/sig-ui/d2/probe_album.txt`). "Stagger" (F1-CONTENT's
+rename of Shove) sorts in its place.
+
+## Checks
+
+- `npx tsc -p tsconfig.json --noEmit` and `npx tsc -p tsconfig.node.json --noEmit`: clean.
+- `npx eslint` on every touched file: clean.
+- Vitest on the merged tree over `src/render/showcase`, `src/ui/components`, `src/ui/screens`, `src/ui/hud`,
+  `src/tutorial`, `src/sim/test/golden.test.ts` and `src/content/test`: 84 files, 1,812 tests, all pass after the name
+  reader's test was given a line of its own (F1-CONTENT's Bolas Thrower line now names the Spear Hunters it helps).
+
+## Evidence
+
+- Glyphs: `S/sig-ui/d2/glyphs/board_glyphs_d2.png` (the board), `before.png`, `after1.png`, `var*.png` (the drafts).
+- Probes: `S/sig-ui/d2/probe_sw.txt` (the Strong and Weak lines), `probe_album.txt` (the filter),
+  `probe_beats.txt` (widening and lengths), `probe_your.txt`, `probe_alt.txt` (the class-row rule).
+
+## Open and requests
+
+- REVIEW job 10's quiet window: one `tsc` run (about a minute, around 22:05 UTC) went outside `heavy.sh`; reported to
+  the coordinator, who told REVIEW to discount 22:04-22:07 UTC.

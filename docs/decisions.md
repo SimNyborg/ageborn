@@ -3953,3 +3953,23 @@ is `docs/signatures/reports/f1-content.md` ("Item 8").
   against her (G3). The Kennel Master, which beats 18 of 19 Medieval cards with its hounds counted, is now named
   against 12. That is a tuning note for the lead.
 - **The Lindworm's drop-2 counters follow drop 1's**, as the drop-2 test requires of the showpieces.
+
+## Signatures drop 2 (SIG-UI): UI-2, the drop-2 captions, Info preview beats and keyword glyphs (2026-12-23)
+
+PLAN-2 sections 5 and 6.5. Report: `docs/signatures/reports/d2-ui.md`.
+- **A Sapper surfacing at the player's gate is the one urgent caption.** It shows on its 1.5 s telegraph at once, past
+  the 10 s calm and the 10 s rest between captions, and replaces a calmer caption on screen, so the player can still
+  answer it. It still never shows beside another teaching text, waits no longer than the telegraph, and is never
+  carried to the next match. Focus (from the second hit in a row), Burn, Overrun, the Firing Line and the Square follow
+  drop 1's caption rules and template. Rampage and Backstep have no caption (their pips and hops read on their own).
+- **Each drop-2 family has an Info preview beat of its own,** built from the battle's events: Burn's flames and ticks,
+  Focus's three hits, the Voltigeurs' hop back, the Sapper's whole tunnel, the Matriarch walking through two small foes,
+  the Hydra's two kills and stacks, the flare's mark and the spotted shell, and the Firing Line turning into the Square
+  when the age's charger comes in (no charge blow, no knockback). Reduce motion keeps only the states (the flames, the
+  phases, the stacks, the mark, the Square). No drop-2 beat widens the stage more than drop 1's widest non-Momentum beat,
+  and none runs past 8.5 s.
+- **A role chip never repeats the family:** a Fusilier's chips read "Firing Line" and "Forms: Square".
+- **The drop-2 keyword glyphs come from what each troop does** (the AI-tells pass): Focus is the Steam Driller's bit
+  boring into a plate, Backstep a Voltigeur leaning back with its musket still firing, Spotting the Flare Spotter's star
+  shell over the bracketed foe, Overrun the Matriarch's foot coming down. Burn, Tunnel, Rampage and the Firing Line keep
+  SIG-VIEW's glyphs.
