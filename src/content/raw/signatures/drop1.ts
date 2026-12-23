@@ -20,6 +20,9 @@
  * range is no counter of a troop that walks inside its 150 lu, and a cheaper card that loses at equal gold is no
  * counter of a Legendary or an Epic. Where the roster's name failed that, the row names a same-age card that scores
  * ≥ 60 instead (marked "renamed"); a Legendary that no such card beats keeps its class answer and goes to tuning.
+ * F1 (2026-12-23) renamed the 22 that still failed on the final matrix (sig1-2308c11b) the same way, the slows named
+ * against the chargers included: a slow empties a charge but loses the fight, so a charger names the braced
+ * Anti-heavies that win it (`docs/signatures/reports/f1-content.md`).
  *
  * THE RAIDER HOLD-BACK (A18.17.12, owner-approved): if raids make early games swingy for new players, the raid
  * comes off the early ages first: 1. Torch Runner (Stone), 2. Thracian Raider (Bronze), 3. Brigand (Medieval). A
@@ -86,19 +89,20 @@ function raider(id: CardId, counters: CardId[], plunderGold?: number, hp?: numbe
 
 const stone: Record<CardId, UnitPatch> = {
   // Shove "Bonk" (A18.17.7): every third swing staggers (knockback 0, see SHOVE); damage 20 → 17 for it
-  bonker: { attackPatches: { 0: { shove: SHOVE, damage: 17 } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'pebbler']) },
+  bonker: { attackPatches: { 0: { shove: SHOVE, damage: 17 } }, formation: 'shove', descKey: text('bonker'), signature: sig('bonker', 'shove', ['tuskback', 'woolly_rhino', 'cave_bear']) },
   pebbler: { signature: sig('pebbler', 'ricochet', ['hide_shield', 'atlatl_thrower', 'sabertooth']) },
   // Momentum "Gore": run-up 120, +50% pace, ×2, knockback 30
-  tuskback: { abilities: [momentum(30)], formation: 'charger', descKey: text('tuskback'), signature: sig('tuskback', 'momentum', ['spear_hunter', 'bolas_thrower', 'hunting_wolves']) },
+  tuskback: { abilities: [momentum(30)], formation: 'charger', descKey: text('tuskback'), signature: sig('tuskback', 'momentum', ['spear_hunter', 'boulder_hurler', 'hunting_wolves']) },
   spear_hunter: { formation: 'reach', signature: sig('spear_hunter', 'reach', ['bonker', 'hunting_wolves', 'pebbler']) },
   drum_shaman: { signature: sig('drum_shaman', 'aura', ['sabertooth', 'atlatl_thrower', 'rockfall_shaman']) },
-  sabertooth: { formation: 'beast', signature: sig('sabertooth', 'leap', ['cave_bear', 'woolly_rhino', 'bonker']) },
+  sabertooth: { formation: 'beast', signature: sig('sabertooth', 'leap', ['cave_bear', 'woolly_rhino', 'tuskback']) },
   // Drop 1 keeps her stomp and riders (Overrun comes with drop 2). No Stone card beats her at equal gold yet, so she
   // keeps her class answer, the braced Anti-heavies, for tuning (a G3 finding); the Tuskback, a blocker that loses,
   // is no counter
   mammoth_matriarch: { signature: sig('mammoth_matriarch', 'riders', ['spear_hunter', 'boulder_hurler']) },
-  // Renamed: the Cave Bear's roar (a daze breaks a Pack) for the Elk Chieftain, which loses at equal gold
-  hunting_wolves: { hp: 97, attackPatches: { 0: { damage: 11 } }, formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['pebbler', 'woolly_rhino', 'cave_bear']) },
+  // Renamed: the Cave Bear's roar (a daze breaks a Pack) for the Elk Chieftain, which loses at equal gold. F1: the
+  // Pebbler lost too and leaves; the one other winner, the Mammoth Matriarch, is a Legendary (no answer to a Common)
+  hunting_wolves: { hp: 97, attackPatches: { 0: { damage: 11 } }, formation: 'beast', descKey: text('hunting_wolves'), signature: sig('hunting_wolves', 'squad', ['woolly_rhino', 'cave_bear']) },
   // Cover: 60 lu, 2,500 bp; stops blunt, pierce and slash (replaces its resist)
   hide_shield: {
     abilities: [SHIELD_STOPS], formation: 'cover', descKey: text('hide_shield'),
@@ -114,7 +118,7 @@ const stone: Record<CardId, UnitPatch> = {
   // Hardened 5; its cleave goes
   woolly_rhino: {
     attackPatches: { 0: { cleave: undefined } }, abilities: [{ kind: 'hardened', perHit: 5 }], descKey: text('woolly_rhino'),
-    signature: sig('woolly_rhino', 'hardened', ['boulder_hurler', 'spear_hunter', 'atlatl_thrower']),
+    signature: sig('woolly_rhino', 'hardened', ['boulder_hurler', 'spear_hunter', 'cave_bear']),
   },
   atlatl_thrower: { signature: sig('atlatl_thrower', 'longRange', ['sabertooth', 'mammoth_matriarch']) },
   // Shatter, with the class kit (triple to armored and mech, Brace)
@@ -123,7 +127,7 @@ const stone: Record<CardId, UnitPatch> = {
   pelt_rager: { signature: sig('pelt_rager', 'frenzy', ['atlatl_thrower', 'tuskback', 'cave_bear']) },
   // Summon kept; its pups join a Pack (the Cave Pup's beast role)
   beast_caller: { descKey: text('beast_caller'), signature: sig('beast_caller', 'summon', ['pebbler', 'sabertooth', 'atlatl_thrower']) },
-  cave_bear: { signature: sig('cave_bear', 'daze', ['spear_hunter', 'boulder_hurler', 'pebbler']) },
+  cave_bear: { signature: sig('cave_bear', 'daze', ['spear_hunter', 'boulder_hurler', 'mammoth_matriarch']) },
   rockfall_shaman: { signature: sig('rockfall_shaman', 'callIn', ['sabertooth', 'atlatl_thrower']) },
   // War Cry every 12 s: up to 8 allies within 200 lu +20% pace and +15% damage for 4 s (replaces its aura and
   // first-hit bonus); its cleave stays. HP 900 → 850 (G1, 2026-12-22: +5.0 at 900, +13.6 live)
@@ -137,11 +141,11 @@ const stone: Record<CardId, UnitPatch> = {
 
 const bronze: Record<CardId, UnitPatch> = {
   // Shove "Shield Bash": every third swing staggers, knockback 0 (replaces its first-hit bonus); damage 23 → 19 for it
-  hoplite: { attackPatches: { 0: { shove: SHOVE, damage: 19 } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'javelineer']) },
+  hoplite: { attackPatches: { 0: { shove: SHOVE, damage: 19 } }, abilities: [], formation: 'shove', descKey: text('hoplite'), signature: sig('hoplite', 'shove', ['war_chariot', 'war_elephant', 'minotaur']) },
   javelineer: { signature: sig('javelineer', 'pierce', ['shield_bearer', 'cretan_archer', 'amazon_rider']) },
   // Momentum "Scythe Charge": run-up 120, +50% pace, ×2, knockback 30
-  war_chariot: { abilities: [momentum(30)], formation: 'charger', descKey: text('war_chariot'), signature: sig('war_chariot', 'momentum', ['phalangite', 'tragic_chorus', 'rhodian_slingers']) },
-  phalangite: { formation: 'reach', signature: sig('phalangite', 'reach', ['hoplite', 'shield_bearer', 'rhodian_slingers']) },
+  war_chariot: { abilities: [momentum(30)], formation: 'charger', descKey: text('war_chariot'), signature: sig('war_chariot', 'momentum', ['phalangite', 'belly_bowman']) },
+  phalangite: { formation: 'reach', signature: sig('phalangite', 'reach', ['hoplite', 'shield_bearer', 'javelineer']) },
   standard_bearer: { signature: sig('standard_bearer', 'aura', ['amazon_rider', 'cretan_archer', 'scorpion']) },
   // Siege range: range 560, minimum 150, one bolt every 5 s (the design's 5-6 s; 5 s keeps the most of today's
   // 3 s), today's damage and its pierce of 3, `coverPass`, a quarter of its damage to bases (64 / 4), ground only
@@ -186,7 +190,7 @@ const bronze: Record<CardId, UnitPatch> = {
   // Anti-heavies and the War Elephant break the horse and lose to the Hoplites that jump off. One answer, a G3 finding
   // for tuning
   wooden_horse: { signature: sig('wooden_horse', 'siege', ['bronze_colossus']) },
-  amazon_rider: { signature: sig('amazon_rider', 'leap', ['minotaur', 'war_elephant', 'hoplite']) },
+  amazon_rider: { signature: sig('amazon_rider', 'leap', ['minotaur', 'war_elephant', 'war_chariot']) },
   // Frenzy kept; its first-hit charge goes (the War Chariot owns Momentum in Bronze)
   minotaur: {
     abilities: [{ kind: 'frenzy', belowHpBp: 5000, damageBp: 3000, attackSpeedBp: 2000 }], descKey: text('minotaur'),
@@ -212,9 +216,9 @@ const medieval: Record<CardId, UnitPatch> = {
   // 10 lu, damage 52 reads +0.6 [-2.2, 3.4] (50: +2.4), so the lance still deals double)
   destrier_knight: {
     abilities: [momentum(30, 160)], attackPatches: { 0: { damage: 52 } }, formation: 'charger', descKey: text('destrier_knight'),
-    signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']),
+    signature: sig('destrier_knight', 'momentum', ['pikeman', 'warhammer_sergeant', 'squire_pair']),
   },
-  pikeman: { formation: 'reach', signature: sig('pikeman', 'reach', ['footman', 'squire_pair', 'flailman']) },
+  pikeman: { formation: 'reach', signature: sig('pikeman', 'reach', ['footman', 'flailman', 'brigand']) },
   friar: { signature: sig('friar', 'heal', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
   battering_ram: { signature: sig('battering_ram', 'siege', ['pikeman', 'warhammer_sergeant', 'footman']) },
   // Daze "Roar" (the Herald keeps the shields): every 15 s stuns enemies within 110 lu (the Cave Bear's roar) for
@@ -225,10 +229,11 @@ const medieval: Record<CardId, UnitPatch> = {
   },
   // Renamed: the Ursa Paladin's roar and cleave for the Mangonel, which cannot hit them inside 150 lu
   squire_pair: { signature: sig('squire_pair', 'squad', ['greatsword_knight', 'ursa_paladin', 'lindworm']) },
-  // Shatter; its cleave goes, so its damage 22 -> 31 (G1 tuning of 2026-12-21: -28.1 without it, -12.0 live)
+  // Shatter; its cleave goes, so its damage 22 -> 28 (the lead's G1 tuning of 2026-12-21, retuned at T on the
+  // drop's own matrix)
   flailman: {
     attackPatches: { 0: { cleave: undefined, shatter: true, damage: 28 } }, descKey: text('flailman'),
-    signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'longbowman']),
+    signature: sig('flailman', 'shatter', ['destrier_knight', 'greatsword_knight', 'kennel_master']),
   },
   // Raider with Plunder 3; third to hold back (HOLD-BACK above). Stopped by melee: the Squires for the Longbowman's
   // slow
@@ -238,9 +243,9 @@ const medieval: Record<CardId, UnitPatch> = {
     attackPatches: { 0: { windupPct: 70, aim: true } }, descKey: text('crossbowman'),
     signature: sig('crossbowman', 'aimedShot', ['footman', 'squire_pair', 'kennel_master']),
   },
-  greatsword_knight: { signature: sig('greatsword_knight', 'cleave', ['pikeman', 'warhammer_sergeant', 'crossbowman']) },
-  yeoman_archer: { signature: sig('yeoman_archer', 'longRange', ['mangonel_cart', 'kennel_master']) },
-  warhammer_sergeant: { signature: sig('warhammer_sergeant', 'sunder', ['footman', 'squire_pair', 'flailman']) },
+  greatsword_knight: { signature: sig('greatsword_knight', 'cleave', ['pikeman', 'warhammer_sergeant', 'kennel_master']) },
+  yeoman_archer: { signature: sig('yeoman_archer', 'longRange', ['mangonel_cart', 'destrier_knight']) },
+  warhammer_sergeant: { signature: sig('warhammer_sergeant', 'sunder', ['footman', 'flailman', 'kennel_master']) },
   // War Cry "Fanfare": today's periodic shields, now shown as a War Cry
   herald: { signature: sig('herald', 'warCry', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
   // Summon kept; its War Hounds now leap the front and hunt in packs. With its hounds counted (the lead's decision of
@@ -258,7 +263,7 @@ const medieval: Record<CardId, UnitPatch> = {
   siege_belfry: { signature: sig('siege_belfry', 'riders', ['kennel_master']) },
   alchemist: { signature: sig('alchemist', 'callIn', ['yeoman_archer', 'kennel_master']) },
   // Drop 1 keeps its breath (Burn comes with drop 2)
-  lindworm: { signature: sig('lindworm', 'cone', ['pikeman', 'warhammer_sergeant', 'crossbowman']) },
+  lindworm: { signature: sig('lindworm', 'cone', ['warhammer_sergeant', 'kennel_master', 'ursa_paladin']) },
   // The Kennel Master's hound gains a leap (search 150, cooldown 10 s, the Sabertooth's 0.5 s leap, first bite ×1.5)
   // and joins a Pack
   war_hound: {
@@ -291,7 +296,7 @@ const legion: UnitDef = {
   squad: { count: 4 },
   visualId: 'unit.legion', sfx: { spawn: 'spawn_heavy', die: 'die_bio' },
   nameKey: 'card.legion.name', descKey: 'card.legion.desc', strongVs: [], weakVs: [],
-  signature: sig('legion', 'testudo', ['scorpion', 'war_elephant', 'tragic_chorus']),
+  signature: sig('legion', 'testudo', ['scorpion', 'war_elephant', 'war_chariot']),
   released: false,
 };
 
