@@ -427,7 +427,8 @@ describe('the signature beat: the stage', () => {
       const s = await live('bonker');
       const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }>; mapper: { map(evs: unknown[], l: unknown): unknown[] } };
       if (!mapperStaggers) {
-        // a mapper without F1-VIEW's `unitStagger` (the battle's mapper stages it since F1): the stage reels the victim
+        // the mapper's path is the real mapper's (F1-VIEW's makes the `unitStagger` from the hit and its zero-length
+        // knockback in one batch); the stage's own path runs with that action filtered out, as a mapper without it maps
         const m = st.mapper;
         const map = m.map.bind(m);
         m.map = (evs, l) => map(evs, l).filter((x) => (x as { a?: string }).a !== 'unitStagger');
