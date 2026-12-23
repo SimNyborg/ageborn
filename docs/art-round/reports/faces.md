@@ -1082,3 +1082,38 @@ rule) and the Star Leviathan, every sheet passing on the first pass.
 - The Star Leviathan's fold lips are a step darker (`#A87DD1` for `#B98AE6`): lilac lit hide over the crease rather
   than near-white streaks (`S/faces/boards/leviathan_fold_lips.png`, idle frame 0 before and after).
 - Evidence: `S/faces/boards/deck_cosmic_after.png` against `deck_cosmic_before.png`.
+
+## 6. Q5 (audit finding T-R1): the card stills as head-and-shoulders WebP
+
+The orchestrator's decision (2026-12-22): RGBA WebP at 320 x 320 px (twice the largest card art, CardTile "lg" at
+160 CSS px), the team layer as its own WebP, a dedicated portrait render at about 9 px/lu, and one head-and-shoulders
+frame from the card's own head (riders and crews on their own heads); the bytes measured on a pilot age first; the
+loader change (`src/visuals/adapters/atlasPortrait.ts`, `skinSheets.ts`, `manifest.units.ts`, with their tests)
+made here.
+
+**Why a render, not an export.** The old stills (`art/blender/gen_portraits.py`) were crops of the sheets' raw idle
+frame at about 3.7 px/lu, quantized to 256-colour palette PNGs without dither: soft, banded at the card-tile size, and
+cut at the frame edge on several cards (the audit's T-R1). The raw frames are deleted after each unit and are too
+coarse for a 320 px head and shoulders anyway, so every card's still is rendered again on its own
+(`art/blender/render_portraits.py`, README "Card stills"): the first idle frame of the rig as built, at twice the size,
+outlined for that size and filtered down. The sheets, clips and damage bundles are not touched.
+
+**The frame, the same rule on every card.** The head is the card's person (a rider over its mount, a crew member over
+the machine); a head-kit head is drawn at 9 px/lu with its skull's top 12% under the frame's top edge and its centre
+45% from the left (room on the side the card faces); headwear may rise to 3% under the top edge and never past it, so
+no hat is cut, the frame widening (a smaller head) only as far as that needs; helmets, beasts and machines are framed
+the same way on their head's joint, the whole head inside the frame (a wolf's snout, a dragon's jaw), or on the head's
+own parts when a long appendage (a trunk) would make that half again taller or wider. Three exceptions, each in the
+renderer's own table with its reason:
+- *a beast that carries riders* (the Mammoth Matriarch and her cave kids, the War Elephant and its crew; `BUST`): the
+  beast's own head and every rider's head share one frame, centred with 5% margins. The beast's head alone, framed head
+  and shoulders, came out at about 3 px/lu as a heap of trunk, tusk and knees with the dome cut
+  (`S/faces/q5/_mammoth.png`); a rider's head alone dropped the card's subject;
+- *a machine whose crew is only a face at a window* (the Armoured Train, the Mothership; `OWN` "whole"): the whole
+  machine, centred, 5% margins (the driver's window alone read as a porthole, the pilot's dome as a glass blob);
+- *no visible head in the idle pose* (the Attack Drone): the whole unit.
+
+**The pilot (Medieval, 26 cards with skins).** `S/faces/boards/q5_pilot_medieval.png` (before and after at lg 160 and
+xs 64 CSS px, DPR 2). WebP quality 80 for the base and 70 for the team layer: at twice the card size q80 cannot be told
+from q88 and costs 14% fewer bytes. Bytes: 557.6 KB as palette PNGs, 579.8 KB as WebP (+4%), projecting 4.24 MB of PNG
+stills to about 4.4 MB.

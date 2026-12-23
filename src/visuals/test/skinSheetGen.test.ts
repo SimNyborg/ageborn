@@ -111,7 +111,7 @@ describe('skin sheets (contract C3)', () => {
       const o: SkinSheets = { unit: sheet(age, slug), unitX: sheet(age, `${slug}.x`), skin: sheet(age, id), skinX: sheet(age, `${id}.x`), unitHd: await hd(slug), unitXHd: await hd(`${slug}.x`), skinHd: await hd(id), skinXHd: await hd(`${id}.x`) };
       expect(skinProblems(`${id}.json`, o), path).toEqual([]);
       rows.push(`${age}/${id}`);
-      const still = PORTRAITS.has(`/public/art/portraits/${id}.png`) && PORTRAITS.has(`/public/art/portraits/${id}_team.png`);
+      const still = PORTRAITS.has(`/public/art/portraits/${id}.webp`) && PORTRAITS.has(`/public/art/portraits/${id}_team.webp`);
       expect(SKIN_SHEETS.find((s) => `${s.age}/${s.slug}` === `${age}/${id}`)?.still, `${path} still`).toBe(still);
     }
     expect(SKIN_SHEETS.map((s) => `${s.age}/${s.slug}`).sort()).toEqual(rows.sort());
