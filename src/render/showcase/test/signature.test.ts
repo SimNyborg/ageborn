@@ -34,6 +34,7 @@ function events(b: readonly Beat[]): { e: string; [k: string]: unknown }[] {
   for (const x of b) {
     if (x.k === 'events') out.push(...x.evs);
     if (x.k === 'hit' && x.glance) out.push({ e: 'glanced', by: x.glance.by, kind: x.glance.kind, id: x.target });
+    if (x.k === 'hit' && x.then) out.push(...x.then);
   }
   return out;
 }
@@ -108,12 +109,14 @@ describe('the signature beat: each family', () => {
       expect(wind.at, id).toBeLessThan(blow.at);
       expect(wind.at + wind.windupMs, id).toBeGreaterThan(blow.at);
       expect(b.some((x) => x.k === 'hit' && x.source === DUMMY), id).toBe(false);
-      // the battle's stagger: a zero-length knockback that says it spoiled a swing, and the flinch at once
+      // the battle's stagger: the blow's hit and a zero-length knockback that says it spoiled a swing, in one batch
+      // (F1-VIEW's mapper reads the pair as one `unitStagger`)
       const kb = events(b).filter((e) => e.e === 'knockback');
       expect(kb.length, id).toBe(1);
+      expect(blow.k === 'hit' && blow.then, id).toEqual(kb);
+      expect(kb[0]!['id'], id).toBe(DUMMY);
       expect(kb[0]!['toX'], id).toBe(kb[0]!['fromX']);
       expect(kb[0]!['spoiled'], id).toBe(true);
-      expect(b.find((x) => x.k === 'stagger' && x.id === DUMMY)?.at, id).toBe(blow.at);
       expect(b.some((x) => x.k === 'walk' && x.id === DUMMY), id).toBe(false);
       expect(plan(id).sig?.extent.maxX, id).toBe(plan(id).layout.dummyX);
     }
@@ -225,6 +228,32 @@ describe('the signature beat: the stage', () => {
     for (let t = 0; t < 48; t += 16) s.step(16);
     expect(dummy()).toBe('hit');
     s.destroy();
+  });
+
+  it('the stagger reels a view that has one once: from the F1-VIEW action in the batch, else from the stage', async () => {
+    for (const mapperStaggers of [false, true]) {
+      const s = await live('bonker');
+      const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }>; mapper: { map(evs: unknown[], l: unknown): unknown[] } };
+      if (mapperStaggers) {
+        // the mapper as F1-VIEW's: a zero-length knockback after the hit in one batch makes a `unitStagger`
+        const m = st.mapper;
+        const map = m.map.bind(m);
+        m.map = (evs, l) => {
+          const out = map(evs, l);
+          for (const e of evs as { e: string; id?: number; fromX?: number; toX?: number; spoiled?: true }[]) {
+            if (e.e === 'knockback' && e.fromX === e.toX) out.push({ a: 'unitStagger', id: e.id, dir: 1, ...(e.spoiled ? { spoiled: true } : {}) });
+          }
+          return out;
+        };
+      }
+      s.play('signature');
+      s.step(16);
+      const calls: [number, boolean][] = [];
+      st.actors.get(DUMMY)!.view!['stagger'] = (dir: number, spoiled: boolean) => calls.push([dir, spoiled]);
+      for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) s.step(16);
+      expect(calls, String(mapperStaggers)).toEqual([[1, true]]);
+      s.destroy();
+    }
   });
 
   it('plays the Reduce motion beat in place', async () => {

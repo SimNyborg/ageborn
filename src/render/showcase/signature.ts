@@ -469,30 +469,29 @@ const STAGGER_HOLD_MS = 950;
 
 /**
  * Stagger (the `shove` family, A18.17.3, F1): swings at its real rhythm while the dummy winds up a swing of its own;
- * the third blow (its `every`) lands inside that windup, the dummy reels (its flinch cuts the swing) and its blow never
- * comes. The stagger's `knockback` event carries the content's push (0 in drop 1: the dummy stays where it stands) and
- * `spoiled`, as the battle's does (F1-SIM); a push the content gives slides the dummy, which walks back.
+ * the third blow (its `every`) lands inside that windup, the dummy reels, its swing is cut short and its blow never
+ * comes. The blow's `knockback` event follows its hit in one batch, as the sim's does, so the battle's mapper reads the
+ * pair as a stagger (F1-VIEW's `unitStagger`); it carries the content's push (0 in drop 1: the dummy stays where it
+ * stands) and `spoiled` (F1-SIM). A push the content gives slides the dummy, which walks back.
  */
 function shove(p: TroopPlan, b: Extract<SigBeat, { k: 'shove' }>, beats: Beat[], t0: number): number {
   const a = p.attack;
   if (!a) return t0 + HOLD_MS;
-  let impact = t0;
-  let before = t0;
-  for (let k = 1; k <= b.every; k++) {
-    const last = k === b.every;
-    const r = attackBeats(last ? { ...a, heavy: true } : a, HERO_ID, DUMMY_ID, p.card, dist(p), t0 + (k - 1) * a.intervalMs, last ? { shove: true } : {});
-    beats.push(...r.beats);
-    if (!last) before = r.impact;
-    impact = r.impact;
-  }
+  const swings = Array.from({ length: b.every }, (_, i) => {
+    const last = i === b.every - 1;
+    return attackBeats(last ? { ...a, heavy: true } : a, HERO_ID, DUMMY_ID, p.card, dist(p), t0 + i * a.intervalMs, last ? { shove: true } : {});
+  });
+  const impact = swings[swings.length - 1]!.impact;
+  const before = swings.length > 1 ? swings[swings.length - 2]!.impact : t0;
   // the dummy's own swing, started so the stagger lands a little past halfway into its windup
   const foe = p.foe.by === 'dummy' && p.foe.attack.windupMs > 0 ? p.foe.attack : null;
   const lead = foe ? Math.min(Math.round(foe.windupMs * 0.55), impact - before - STAGGER_CLEAR_MS) : 0;
   const spoiled = foe !== null && lead >= STAGGER_MIN_LEAD_MS;
-  if (foe && spoiled) beats.push({ at: impact - lead, k: 'attack', id: DUMMY_ID, target: HERO_ID, windupMs: foe.windupMs, index: foe.index });
   const dx = p.layout.dummyX;
-  beats.push({ at: impact, k: 'events', evs: [ev('knockback', { id: DUMMY_ID, fromX: dx * 1000, toX: (dx + b.knockback) * 1000, ...(spoiled ? { spoiled: true } : {}) })] });
-  beats.push({ at: impact, k: 'stagger', id: DUMMY_ID });
+  const knock = ev('knockback', { id: DUMMY_ID, fromX: dx * 1000, toX: (dx + b.knockback) * 1000, ...(spoiled ? { spoiled: true } : {}) });
+  for (const x of swings[swings.length - 1]!.beats) if (x.k === 'hit') x.then = [knock];
+  for (const s of swings) beats.push(...s.beats);
+  if (foe && spoiled) beats.push({ at: impact - lead, k: 'attack', id: DUMMY_ID, target: HERO_ID, windupMs: foe.windupMs, index: foe.index });
   if (b.knockback <= 0) return impact + STAGGER_HOLD_MS;
   const back = impact + 650;
   beats.push({ at: back, k: 'walk', id: DUMMY_ID, toX: dx, speed: 45 });

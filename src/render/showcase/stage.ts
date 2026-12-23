@@ -1236,7 +1236,7 @@ export class ShowcaseStage implements ShowcaseHandle {
           this.events([...glances, { e: 'hit', targetId: b.target, sourceId: b.source, sourceCard: b.card, castId: null, sourceKind: b.by, damage: 300, shieldAbsorbed: 0, heavy: false, modBp: 10000, x, dmgType: b.dmgType }]);
           return;
         }
-        this.event({
+        const hit: SigEvent = {
           e: 'hit',
           targetId: b.target,
           sourceId: b.source,
@@ -1249,7 +1249,19 @@ export class ShowcaseStage implements ShowcaseHandle {
           modBp: 10000,
           x: Math.round(target.x * 1000),
           dmgType: b.dmgType,
-        });
+        };
+        if (!b.then?.length) {
+          this.event(hit);
+          return;
+        }
+        // the events that follow the hit in the sim's batch (a stagger's zero-length knockback, F1)
+        const acts = this.events([hit, ...b.then]);
+        const knock = b.then.find((e) => e.e === 'knockback' && e['id'] === b.target && e['fromX'] === e['toX']);
+        // a stagger the mapper did not stage (no `unitStagger` from it in this batch): the stage reels the victim itself
+        if (knock && !acts.some((x) => isStagger(x) && x.id === b.target)) {
+          const from = this.actors.get(b.source);
+          this.stagger(b.target, from && from.x > target.x ? -1 : 1, knock['spoiled'] === true);
+        }
         return;
       }
       case 'die': {
@@ -1370,15 +1382,21 @@ export class ShowcaseStage implements ShowcaseHandle {
         this.mapper?.sig.aim(b.id, { targetId: b.target, tick, impactTick: tick + Math.max(1, Math.round(b.ms / 50)) });
         return;
       }
-      case 'stagger': {
-        // a stagger cuts the victim's swing: its flinch plays at once over the attack clip (a plain hit waits for it)
-        const a = this.actors.get(b.id);
-        if (!a || a.dying || !a.view) return;
-        a.view.play('hit');
-        a.oneShotMs = ONE_SHOT.hit;
-        return;
-      }
     }
+  }
+
+  /**
+   * A stagger (A18.17.3, F1): the victim reels on its feet and a pending swing is cut short. A view with F1-VIEW's
+   * `stagger` draws the reel (and with `spoiled` the swing's fizzle); any other view cuts the swing to its flinch at
+   * once (a plain hit waits for a running swing).
+   */
+  private stagger(id: number, dir: 1 | -1, spoiled: boolean): void {
+    const a = this.actors.get(id);
+    if (!a || a.dying || !a.view) return;
+    const v = a.view as { stagger?(dir: 1 | -1, spoiled: boolean): void };
+    if (typeof v.stagger === 'function') v.stagger(dir, spoiled);
+    else a.view.play('hit');
+    a.oneShotMs = ONE_SHOT.hit;
   }
 
   /** A fort's scaffold rising (A16.14.8 build pop follows on `built`). */
@@ -1413,14 +1431,19 @@ export class ShowcaseStage implements ShowcaseHandle {
     for (const a of m.map([ev], this.lookup)) this.exec(a, extra);
   }
 
-  /** Several events in one batch (the mapper reads a batch ahead: a glance with its hit, a War Cry with its boons). */
-  private events(bodies: readonly SigEvent[]): void {
+  /**
+   * Several events in one batch (the mapper reads a batch ahead: a glance with its hit, a War Cry with its boons, a
+   * stagger's knockback after its hit); the view actions it ran.
+   */
+  private events(bodies: readonly SigEvent[]): ViewAction[] {
     const m = this.mapper;
-    if (!m || bodies.length === 0) return;
+    if (!m || bodies.length === 0) return [];
     const tick = Math.floor(this.clockMs / 50);
     m.tick = tick;
     const evs = bodies.map((b) => ({ ...b, tick }) as unknown as SimEvent);
-    for (const a of m.map(evs, this.lookup)) this.exec(a, {});
+    const acts = m.map(evs, this.lookup);
+    for (const a of acts) this.exec(a, {});
+    return acts;
   }
 
   private exec(a: ViewAction, extra: { attackIndex?: number; travelMs?: number }): void {
@@ -1554,9 +1577,12 @@ export class ShowcaseStage implements ShowcaseHandle {
         if (a.ms > 0) this.zones.jam(pt.x, pt.y, teamColor(this.req.teamPreset, a.side === 0 ? 1 : 0), a.ms, true);
         return;
       }
-      default:
+      default: {
+        // F1-VIEW's stagger (`unitStagger`; a view action once that track lands): the victim reels, its swing cut short
+        if (isStagger(a)) this.stagger(a.id, a.dir, a.spoiled === true);
         // numbers, music, camera, HUD events: not on a card stage
         return;
+      }
     }
   }
 
@@ -1864,6 +1890,15 @@ export class ShowcaseStage implements ShowcaseHandle {
     return { actors: [...this.actors.keys()].sort((a, b) => a - b), move: this.move, t: this.moveT, plan: this.plan, live: this.live, hd: this.hd };
   }
 
+}
+
+/**
+ * F1-VIEW's stagger action (`{ a: 'unitStagger', id, dir, spoiled? }`: the mapper reads a shove's hit and its
+ * zero-length knockback in one batch as a stagger), read by its shape so the stage takes it before and after that
+ * action joins `ViewAction`.
+ */
+function isStagger(a: ViewAction): a is ViewAction & { id: number; dir: 1 | -1; spoiled?: true } {
+  return (a as { a: string }).a === 'unitStagger';
 }
 
 /** True when the content's cards carry signatures or formation roles (drop-1 content; never live content). */
