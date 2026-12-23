@@ -3689,11 +3689,71 @@ battle catches up), every drawn frame's interval, tick, catch-up and cue (`item1
 | 6x | live | 84 / 150 / 300 | 100 / 250 | 14 of 14 | 0 |
 | 6x | round 8 | 83 / 133 / 349 | 100 / 300 | 15 of 15 | 0 |
 
-At 4x and 6x this machine's frames stay under B6's 250 ms clamp, so neither build ever owes a frame's excess: no
+SIG-UI ran one `tsc` outside `heavy.sh` from 22:04 to 22:07 UTC, inside this window. It overlapped the round 8 run
+at 4x and both 6x runs, so their frame times may read high; the second window takes 4x again. The facts that count
+here (taps that took, commands dropped, no catch-up) do not depend on the load. At 4x and 6x this machine's frames stay
+under B6's 250 ms clamp, so neither build ever owes a frame's excess: no
 catch-up, no cue, no lost command, and the two play the same. CI-FIX's path starts where frames pass the clamp (CI's
 software-GL browsers, a weak phone): a second quiet window measures 12x and 20x and the hidden tab by the page's real
 visibility path (live.spec's way: hidden, then visible with the wall clock moved on 8 s; the first window's hidden tab
 used the dev hook `live.dev.away`, which the two builds treat differently, so it is not counted).
+
+### 3. FACES: Industrial, Modern, Future and Cosmic, the Q5 stills
+
+What I judged:
+- FACES' deck boards before and after for the four ages (`S/faces/boards/deck_<age>_{before,plan,after}.png`, the
+  Industrial re-deal's `deck_industrial_j8*.png`);
+- the plan tables' complexions against every feature, job 8's way (`bin/feat_by_complexion.py` from job 8 on round 8's
+  `faces.md`; `item3/feat_by_complexion_r8.txt`);
+- the sheets of the four ages, live 35372c9 against round 8 (`bin/sheetparity.py`; `item3/sheet_parity.txt` and
+  `item3/sheet_anchor_parity.txt`);
+- the faces in battle at game scale: five cards a side of each age (`u_<age>_<vp>` in `scen-j10.json`), round 8 High
+  and Lite and live High, 844 x 390 and 1280 x 720 at DPR 2, frames 40-240 (`frames/u_*`; boards
+  `faces_battle_after.jpg`, `faces_desktop_zoom.jpg`, `item3/faces_high_lite_phone.jpg`);
+- Q5's 203 stills: the 25 exceptions one by one, old beside new at full size (`q5_exceptions_all.jpg`, from FACES'
+  `q5_exceptions_{a..d}.png`), every age's old over new at the tile sizes (`S/faces/boards/q5_<age>.png`), and the
+  stills where the game shows them: the Army (`q5_army_gp_phone.jpg`) and the battle tray (`tray_live_after.jpg`).
+
+**The faces.**
+- *Complexions:* Industrial has 17 faces (8 light, 3 mid, 6 dark), Modern 22 (11, 3, 8). No feature value held by
+  three or more faces sits on one side only, and none is skewed against its age's share. Industrial has no heavy lid at
+  all; Modern's four heavy lids are on two light faces, one mid and one dark. Job 8's stereotype (every heavy lid on a
+  darker face) does not come back in the new ages. Stone to Gunpowder read exactly as at my job 8 check.
+- *The sheets change images only.* In the four ages, 400 sheets and 22,780 frames: every frame's source size and
+  anchor, and every sheet's height, scale, feet, attachment anchors and facing, are unchanged.
+  - The animations are unchanged except for two new up-aimed `attack_b` variants each on the Pulse Trooper (and its
+    Space Cadet skin) and the Ion Ranger. These were an old nit; the variants keep their base's timing.
+  - `widthLu` moves on 16 Industrial and 12 Modern sheets (the builds). Only the death effect's scale reads it.
+- *In battle* every face is on model at game scale beside its neighbours.
+  - Industrial's caps, bowlers, moustaches and complexions spread along the line; Modern's faces read under their
+    helmets.
+  - Future and Cosmic read as faces in helmets, and their resting visor glyphs give each card its own look at 2x. At
+    1280 x 720 the glyph is a few pixels, so the helmet and the kit carry the card there, as FACES intended.
+  - Lite draws the same faces as High: the same sheets, without the soft ground shadows.
+
+**Q5, the stills.**
+- The render is a clear step up from the old 3.7 px/lu crops: sharp at the card sizes, no banding and no cut hats.
+- The 25 exceptions are right one by one. The sabre riders read as a salute with the horse's head in frame, and the
+  mammoth and the elephant read as beast and riders. The eyed machines, the hidden crews and the Attack Drone show
+  whole.
+  - One is weak: the Walker Mech is the whole unit, tall and thin, and small in its frame at the tile sizes.
+- **S2 (blocks R2; FACES and POLISH, fixes under way): in battle at 844 x 390 the tray's cards look alike.** The tray
+  hides every name when one does not fit (job 6's all-or-none rule). Gunpowder's and Industrial's trays then show the
+  Q5 heads and shoulders alone.
+  - Five of seven tiles are near-identical blue-capped heads. The Bronze Cannon shows its gunner's head, not the cannon.
+  - Live's whole-unit stills told the same cards apart by silhouette (`tray_live_after.jpg`: live over round 8, two
+    ages).
+  - The class glyph and the cost still differ, but the portrait no longer carries the card.
+  - The orchestrator's fix:
+    - FACES re-frames every still to show the card's identifier: head and weapon or prop in a waist-up bust, the
+      mount for cavalry, the machine for vehicles, cannons and crews. It proves this on a per-age squint board at the
+      tray's tile size, in colour and greyscale.
+    - POLISH gives every name that does not fit at 844 x 390 a short tray name, with a test over every card, so the
+      all-or-none rule lands on "all" there.
+  - I re-check both when they land.
+
+**Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
+until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
 
 ### 6. SIG-AI job 4: the shield answer keeps the bot's card variety (e20ef4d)
 
