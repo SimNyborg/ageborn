@@ -3741,3 +3741,29 @@ The orchestrator's job 8 from REVIEW job 8, item 1 (`docs/art-round/reports/revi
     with no head in its idle pose.
 - **Lines for the size.** The outlines are drawn for 320 px (6 px outer, 3 px interior), and interior lines are never
   thicker than the sheet's own, so a whole machine framed small does not smudge.
+
+## SIG-AI job 4: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1, 2026-12-23)
+
+- **The finding** (REVIEW job 8, item 5, S2-1): with job 3's answer the bot trained one card in long runs against a
+  player who holds a shield ball (39 and 43 Footmen in a row in REVIEW's traced matches; the longest run per match
+  40-43 against holders in Short War, 7-12 on live). In the online preview a bot that floods one card reads as a bot.
+- **The cause**: job 3's Infantry bonus (+8,000) was twice the train score's whole variety term (the role term, at
+  most 4,000), so the one Infantry card won every pick for as long as the read lasted.
+- **The change** (`src/ai/balls.ts`, `brain.ts`; tier V+, only while a shield ball is read; the read, the waves at
+  parity, the 2-minute memory and the turret cap stay as job 3 made them):
+  - no Infantry bonus; Heavy cards score 8,000 less instead (with the Heavies back in, the ball wins 51-55% in Short
+    War and 71-73% in Standard, as with no answer to its composition);
+  - once the bot has trained one card 4 to 6 times in a row, that card scores 8,000 less until it trains another. The
+    length is drawn for each run from the bot's seeded RNG, as a person varies it: a fixed length made a regular
+    cadence (four Footmen, a Pikeman, four Footmen) that reads as a rule.
+- **The trade**: the Footmen are what break the ball, and every other card is weaker against it, so the mix costs the
+  answer in Short War: `shield_ball` against tier VII 36.4% in Short War and 37.8% in Standard at release size
+  (n = 400; job 3: 27.8% / 37.5%; gate 45%). The bot's longest same-card run per match is back at its live length
+  against the same holders.
+- **Who meets it**: as job 3 (a player whose held line is at least a quarter Shield Wall troops for 20 s, from tier
+  V). Charge players meet the bot of before (identical matches); no match of the live regression moves. In the full
+  live B12 smoke only the three ball rows move: `shield_ball` 29% / 34% → 35% / 37%, `flag_ball` 29% / 10% → 29% /
+  9%, `longrange_ball` 32% / 41% → 32% / 43% (n = 100).
+- **Drop content**: the drop's cover ball (Cover is a shield to the read) pays the same price: 25% / 33% with job
+  3's answer on today's matrix, 44% / 47% now (n = 100; its Standard row 2 points over its 45% gate). It goes to the
+  F1 round's held balls on drop content (F1-AI item 7), where the drop's answer can be tuned on its own.

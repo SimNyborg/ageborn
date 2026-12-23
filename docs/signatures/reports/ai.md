@@ -5,6 +5,13 @@ scratch `S/sig-ai/`.
 
 ## Status (kept current; newest first)
 
+- 2026-12-23 ~16:35 UTC: **job 4 done**: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1;
+  section "Job 4" below). `main-ipy06f` 7e94cd0 merged (674872b). Against a read shield ball, Heavies score 8,000
+  less and a card trained 4-6 times in a row (drawn per run) 8,000 less, in place of job 3's Infantry +8,000
+  (79b6938, 4135c07, f760769). `shield_ball` against tier VII 36.4% / 37.8% at n = 400 (job 3: 27.8% / 37.5%); the
+  bot's longest same-card run per match is back at its live length against the same holders (job 3: 40-55 in Short
+  War). Only the three ball rows of the full live B12 smoke move; the live regression keeps every hash. The drop's
+  cover ball rises to 44% / 47% (F1-AI item 7).
 - 2026-12-22 ~18:40 UTC: **job 3 done** (the held shield ball, a live fix; section "Job 3" below). `main-ipy06f`
   35372c9 merged (b276c6a). The proxy `shield_ball` is in the live B12 set (6597a52, 2aebe4c, 4595f15: GATES' files,
   approved, GATES told first). From tier V the bot reads a held shield ball and answers it (048f1b1, e5d13f7, 73ffc99):
@@ -66,6 +73,169 @@ scratch `S/sig-ai/`.
   rule (formation breakers ×1.25, tiers V+) and the tier columns. The live regression keeps every hash. Next: tasks
   3-6 (raid guard, the Legion's answers, Cover first, pairs, form-up hold, chargers, War Cry timing, mistake, styles).
 - 2026-12-15 ~09:21 UTC: the live regression recorded at c05a3fd (d470990), before any signature rule.
+
+## Job 4: the shield answer keeps the bot's card variety (REVIEW job 8's S2-1, 2026-12-23)
+
+REVIEW job 8 (item 5, `docs/art-round/reports/review.md` on `review`) passed job 2 and held job 3 back on S2-1:
+against a player who holds a shield ball, the bot trained one card in long runs (m2, the shield ball against Echo VII
+in Short War: 39 Footmen in a row; m4, the archer holder against Tempest VII in the Medieval window: 43 Footmen in 83 s
+and nothing else). The ask: keep the bot's normal card variety, with no streak of one card beyond what it plays
+elsewhere, and keep `shield_ball` under its 45% gate. `main-ipy06f` 7e94cd0 is merged first (674872b; the sim's shove
+stagger changes no result here: the Charge players' grid hashes are REVIEW's live ones).
+
+### Why the runs
+
+Job 3 gave Infantry cards +8,000 in the train scores while a shield ball is read. The variety pull in the same score
+is the role term: 4,000 for a group the bot has none of on the lane, 2,000 with one, 1,000 with three (`fRole`). A
+bonus twice the whole role term wins every pick where the bot's loadout has one Infantry card, so from the read on the
+bot trains that card and nothing else until the read lapses (REVIEW's grids: the longest run per match 40.0 against
+the Balanced holder in Short War, 43.4 against the archer holder; 7.4 and 11.5 on live).
+
+### What I tried (live, n = 100, tier VII, seeds 1+; streaks over REVIEW's grid cells)
+
+| Variant (train-score change while a shield ball is read) | `shield_ball` Short / Standard | Longest run per match: shield ball / holder / archer holder (Short, Echo VII) | Holder / archer holder (Medieval, Tempest VII) |
+|---|---|---|---|
+| Job 3: Infantry +8,000 | 29% / 34% | 58.9 (77) / 44.6 (72) / 47.9 (75) | 32.1 (53) / 23.4 (55) |
+| Infantry +8,000 while the run is under 3 | 55% / 72% | 11.9 (41) / 8.0 (21) / 10.6 (33) | 6.3 (10) / 7.1 (13) |
+| Infantry +8,000 while the run is under 6 | 51% / 71.5% | 14.8 (25) / 9.3 (21) / 11.6 (33) | - |
+| Infantry +8,000 fading with the Infantry share of the last 6 trains | 53% / 73% | 11.8 (32) / 7.9 (21) / 10.6 (33) | 7.8 (14) / 7.6 (14) |
+| The same with +16,000 | 54% / 73% | 14.3 (30) / 8.1 (21) / 11.2 (33) | 7.8 (16) / 8.2 (15) |
+| Heavies -8,000 | 32% / 26% | 28.7 (52) / 37.3 (65) / 30.2 (54) | 20.1 (51) / 14.7 (38) |
+| Infantry +8,000, Heavies -8,000, -8,000 from 4 in a row | 30% / 25% | 26.9 (51) / 37.2 (65) / 31.0 (58) | 23.5 (54) / 13.9 (38) |
+| Heavies -8,000, -8,000 from 4 in a row | 37% / 38% | 6.8 (9) / 8.0 (21) / 7.7 (25) | 6.0 (10) / 6.2 (13) |
+| Heavies -8,000, -8,000 from 6 in a row | 42% / 37% | 8.0 (14) / 9.0 (21) / 8.4 (25) | 6.4 (10) / 6.8 (13) |
+| Heavies -8,000, -8,000 from 3-5 in a row, drawn per run | 45% / 43% | 6.5 (10) / 7.7 (21) / 7.8 (25) | 6.1 (10) / 6.5 (13) |
+| Infantry +8,000, Heavies -8,000, -16,000 from 3-5 in a row | 39% / 44% | 6.8 (10) / 7.8 (21) / 8.3 (25) | 6.1 (10) / 6.4 (13) |
+| Live (no answer; REVIEW's grid cells) | 80% / 88% | - / 7.0 (21) / 11.9 (23) | 6.8 (13) / 7.5 (20) |
+| For scale, live against Charge players (Balanced / archer lover) | - | 5.9 (10) / 6.5 (16) | 6.5 (12) (Balanced) |
+
+Every variant that lets the Heavies back in loses the answer: the ball wins 51-55% in Short and 71.5-73% in Standard
+War, as without job 3's bonus (56% / 69%). Leaving the Heavies out alone keeps it (32% / 26%) but leaves the runs long
+(Footmen again: 29-37 on average against the holders, at most 52-65). Both together keep the answer and give runs of
+the bot's normal length. A run that always ends at the same length made a regular cadence in the traces (four
+Footmen, a Pikeman, four Footmen, a Pikeman), which reads as a rule, so the length is drawn for each run. At release
+size (n = 400) a run of 3-5 gives the ball 40.3% / 42.5% and a run of **4-6 36.4% / 37.8%** (both intervals under
+the gate), so the fix takes 4-6.
+
+### The fix (`src/ai/balls.ts`, `brain.ts`)
+
+While the bot remembers a shield ball (job 3's read, unchanged):
+1. **No Heavies**: Heavy cards score 8,000 less (`SHIELD_BALL_HEAVY_PENALTY`), in place of job 3's Infantry +8,000.
+   Job 3 found why: the Heavies walk slower and take 4 s to train, so they reach the shield front late and alone, and
+   they traded worst in the pop-cap fight.
+2. **No long run of one card**: once the bot has trained one card 4 to 6 times in a row, that card scores 8,000 less
+   until it trains another (`SHIELD_BALL_RUN_PENALTY`). The length is drawn once for each run from the bot's seeded RNG
+   (`shieldRunCap`), only while the read is on, so nothing changes where no shield ball is read. Like every train
+   term it is part of the score, not a forced pick: a card far ahead of the rest can still run a little longer.
+
+The bot's trains are counted in `Brain.noteTrain` (the opening, the mistakes and the best action alike). Waves at
+parity, the 20 s read, the 2-minute memory and the turret cap stay as job 3 made them.
+
+### Measured (live, through `heavy.sh`)
+
+**The bot's longest run of one card trained in a row, per match** (REVIEW's `ordinary.ts` grids, each seed from both
+seats, every card at L7; mean over the matches, the largest in brackets; live from REVIEW's runs on 35372c9, job 3
+from 674872b, job 4 from f760769):
+
+| Grid | Player | Live | Job 3 | Job 4 |
+|---|---|---|---|---|
+| Short War, Echo V/VII/X (60 matches) | Balanced, Charge | 6.2 (13) | 6.2 (13) | 6.2 (13) |
+| | Archer lover, Charge | 6.7 (16) | 6.7 (16) | 6.7 (16) |
+| | Balanced holder (Hold at 600) | 7.4 (21) | 40.0 (77) | **6.8 (21)** |
+| | Archer holder (Hold at 800) | 11.5 (33) | 43.4 (75) | **9.3 (35)** |
+| | Long range holder | 7.0 (18) | 36.6 (72) | **4.8 (8)** |
+| | The `shield_ball` proxy | - | 55.1 (93) | **7.6 (22)** |
+| Medieval window, 4 Generals x V/VII/X (240) | Balanced, Charge | 6.0 (19) | 6.0 (19) | 6.0 (19) |
+| | Archer lover, Charge | - | 5.8 (16) | 5.8 (16) |
+| | Balanced holder | 6.5 (17) | 25.4 (62) | **6.2 (17)** |
+| | Archer holder | 6.6 (24) | 22.1 (65) | **6.0 (15)** |
+| | Long range holder | 4.8 (14) | 13.9 (52) | **4.8 (15)** |
+| | The `shield_ball` proxy | - | 27.3 (64) | **5.9 (13)** |
+| War Path, every level at tier V-IX on Normal (160) | Balanced holder | 9.2 (43) | 17.8 (95) | **8.3 (35)** |
+| | Archer holder | 11.2 (60) | 17.1 (84) | **8.4 (30)** |
+| | Long range holder | 7.4 (18) | 15.8 (84) | **6.4 (22)** |
+| | Long range toggler | 5.8 (19) | 5.7 (44) | 5.7 (44) |
+
+The Charge rows give the same final hashes in all three (the answer never wakes for them). The longest runs left are
+the bot's own, not the answer's: against the archer holder at tier X in Short War the live bot already runs 14.3 (33)
+and job 4's 13.7 (35); the Long range toggler's 44 in the War Path is job 2's (the same hash on job 3's tree, where
+the shield read never fires against it; REVIEW's table does not list the toggler). While a shield ball is read, the
+bot's mix against the `shield_ball` proxy at tier VII in Short War is Infantry 72%, Anti-armor 20%, Ranged 5%,
+Support 2% and Heavy 1% of its trains by value (job 3: Infantry 76%, Heavies 15%).
+
+**The two traced matches** (REVIEW's seeds, `ballmatch.ts`; the bot's trains from the read on, a run per entry):
+- m2, the shield ball against Echo VII (Short War, seed 2; read at 3:35): job 3 trained Footmen only from 4:16, 39 in
+  a row (REVIEW), 44 of its 48 trains while the read lasted. Job 4: 5 Hoplites, then Footmen in runs of 6, 6, 4, 4, 6,
+  5, 5, 6, 5, 2, 3, 1, 1 with 11 Pikemen and a Longbowman between them (per 20 s from 6:00: 9 Footmen and 2 Pikemen,
+  4 and 1, 2 and 1, 10 and 2, 9 and the Longbowman, 9 and 2). The ball wins this seed now (8:30); job 3's bot won it
+  at 6:57.
+- m4, the archer holder against Tempest VII (Medieval window, seed 3; read at 4:15): job 3 trained 43 Footmen in a row
+  and nothing else; live trained 16 Footmen, 9 Destrier Knights, a Pikeman and a Longbowman from 4:00. Job 4: Footmen
+  in runs of 4, 5, 5, 4, 5, 6, 5, 2 with 5 Pikemen and 2 Longbowmen between them.
+
+**`shield_ball` against tier VII** (Short / Standard War): **36.4% [31.8, 41.2] / 37.8% [33.1, 42.6] at release size**
+(n = 400, seeds 1+), both intervals under the 45% gate; 40.5% / 40.0% on seeds 101+ (n = 100). Job 3 had 27.8% /
+37.5% (n = 400) and 30% / 32% (seeds 101+). On seeds 101+ the flag ball gives 29% / 8% (job 3: 31% / 8%) and the
+long-range ball 39% / 47% (job 3: 40% / 48%: its Standard row sits at its gate on these seeds, as job 2 measured).
+
+**The full live B12 smoke** (`sim-cli exploits`, every proxy, Short and Standard War, n = 100, the A18.12, A2.9.12
+and lane rows; 8,040 matches, seeds 1+) on f760769, against job 3's (b2df766, `S/sig-ai/job3/logs/b12-after.b12.log`):
+
+| Row | Job 3 | Job 4 |
+|---|---|---|
+| `shield_ball` Short / Standard | 29.0% / 34.0% | 35.0% / 37.0% (PASS) |
+| `flag_ball` Short / Standard | 29.0% / 10.0% | 29.0% / 9.0% |
+| `longrange_ball` Short / Standard | 32.0% / 41.0% | 32.0% / 43.0% |
+
+Every other row has the same number (142 of 149 lines; the other three changed lines are the balls' "reaches the
+final age" medians), so the merge of 7e94cd0 moved nothing either. The rows that fail are the live content's own, as
+in jobs 2 and 3: the five turtles at 0%, the bait gain +0.0, `no_power` 42% in Standard, `no_research` 51% in Short,
+`few_then_evolve` 11% against tier IV. Logs: `S/sig-ai/job4/logs/b12_final.b12.log`, `b12_cmp_final.txt`.
+
+**The live regression** (`signatures.live.test.ts`): all 18 matches keep their recorded commands and final hashes;
+no bot reads a shield ball in them (job 3), so the new RNG draw never happens there.
+
+**Drop 1** (the drop-1 checks of job 3 on today's matrix, `main-ipy06f` 7e94cd0; before is job 3's AI, 674872b):
+
+| Row (Short / Standard War, n = 100, tier VII) | Job 3 | Job 4 | Gate |
+|---|---|---|---|
+| `cover_ball` | 25% / 33% | **44% / 47%** | ≤ 45% |
+| `cover_ball`: matches at the Final Bell (vs the Balanced script's 0%) | 4% / 1% | 3% / 0% | ≤ 0% + 2 |
+| `legion_screen` | 50% / 55% | 51% / 54% | ≤ 45% |
+| `raider_rush` | 1% / 1% | 1% / 1% | ≤ 25% |
+| `mono_momentum` | 0% / 0% | 0% / 0% | ≤ 35% |
+| `mono_legion` | 17% / 15% | 17% / 15% | ≤ 35% |
+
+The cover ball pays the same price as the live shield ball, more in Short War: its Cover front is a shield to the
+read, and the mix that ends the Footman columns weakens the answer there too (not traced further). Its Standard row
+now fails its gate by 2 points (job 3 had taken it from 74% to 45% on the older matrix; 33% on today's). The held
+balls on drop content are the F1 plan's decision 4 (F1-AI item 7), where the drop's answer can be read and tuned on
+its own; I did not tune the live answer for it here. Fuzz 200: 25,789 commands, 0 rejected, 0 over the cap (job 3:
+25,819); tier ordering X vs I 100-0, VII vs III 95-5 (both unchanged); `value.legion` 54% with draws half (46 wins,
+16 draws; band 50-62%), unchanged.
+
+### Open
+
+- **The drop's cover ball** (above): 47% in Standard War against its 45% gate, for F1-AI item 7.
+- **REVIEW job 8's S2-2** (the answers at the top tiers: the long-range ball beats tier X 62.5% / 77.5% at n = 40) is
+  not in this job; the coordinator moved it to the next one.
+- **The Long range toggler's run of 44** in the War Path (one match, job 2's tree already has it): the long-range
+  answer's, not the shield answer's; REVIEW passed job 2's traces as a person's play.
+
+### Checks
+
+- **Unit tests**: `balls.test.ts` 15 tests (job 4: the Heavy penalty and its 2-minute memory, the run's end at its drawn
+  length (4-6, every length drawn, none before a run is drawn), and a run of 16 decisions on one lane where the plain
+  scores repeat one card: 15 Footmen in a row without the answer, no card more than 6 in a row and no Heavy with it).
+- **`tsc`** on both projects and **`eslint src/ai`**: clean (f760769).
+- **The whole suite** (`vitest run --testTimeout=240000`, at load 40-52 on 4 cores): 409 files, 9,261 tests passed, 9
+  failed. Eight are tests with their own time limit (30 s or 60 s) that ran out of it under that load: the hard-rules
+  scan, `lbs`, the forts' real matches, the foe gold estimator, the live moments, the replay player, the real-sim
+  BattleView and the ladder's matchmaking; each passes when run again at load 15-20 (the replay player and
+  matchmaking alone). The ninth is `src/sim/test/perf.test.ts`, the B3 budget of a sim replay with scripted players
+  (7.5 s against 1.5 s), no AI code, as in job 3; I did not queue it on the quiet lock.
+- **Determinism**: the one new RNG draw is the bot's own seeded stream, made only while a shield ball is read; every
+  Charge row of the grids gives the same final hashes as job 3 and live.
 
 ## Job 3: the held shield ball (a live fix, 2026-12-22)
 
