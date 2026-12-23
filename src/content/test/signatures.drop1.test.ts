@@ -104,6 +104,7 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       phalanx: { damageBp: 2500 },
       wedge: { min: 2, behindBp: 5000, extraKnockbackLu: 20 },
       pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
+      graceMs: 500,
     });
     expect(c.economy.formation?.meleeRangeLu).toBe(content.economy.formation?.meleeRangeLu);
     expect(formationsIn(c)).toEqual(['testudo', 'shieldWall', 'phalanx', 'wedge', 'pack']);

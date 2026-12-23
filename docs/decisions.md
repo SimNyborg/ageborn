@@ -3569,3 +3569,21 @@ briefs and the order).
 - **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
   mechanical twists and the Stone infantry's silhouettes (after the switch-on).
 
+
+## Signatures drop 1 (SIG-LEAD, F1-SIM): the grace, Momentum on Charge, the spoiled stagger (2026-12-23)
+
+The F1-SIM brief (`docs/signatures/PLAN.md` 10.3), as built. The report is `docs/signatures/reports/f1-sim.md`.
+
+- **The grace keeps the formation, its bonus and its glyph**, with these limits:
+  - A Firing Line front in its grace keeps the line's damage but does not kneel; the kneel needs the line itself.
+  - A Square member keeps the Square only while its own end timer runs, so the grace never lengthens the Square's 2 s
+    hold.
+- **Only the troop that dies, is stunned or leaps leaves at once.** Its partners keep the formation for the grace, as
+  after any other break.
+- **Leaving Charge ends a charge.** Hold and Fall back empty the run-up, and a charge in progress ends (`charged off`)
+  when its side leaves Charge. Levies and summons march whatever the stance, so their run-up is as before.
+- **`knockback.spoiled` belongs to Stagger.** Only a shove's knock carries it, when it cancelled a pending windup. A
+  charge knockback, a pull or a drag also cancels windups, but never carries the flag, so the view's lost-swing tell
+  always means Stagger.
+- **The content schema accepts `links.graceMs`.** It is a non-negative integer, a consequence of the pre-approved
+  contract field.

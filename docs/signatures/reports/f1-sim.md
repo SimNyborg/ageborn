@@ -21,6 +21,7 @@ The lead runs this track (the coordinator's message of 2026-12-23); F1-TUNE foll
 | Momentum on Charge only | `src/sim/signatures.ts` `runUpStep` | a side not on Charge empties the run-up (`charged { on: false }` if charging); levies and summons are exempt |
 | The spoil flag | `src/sim/systems/impacts.ts` `applyKnock` (a push) and `stagger` (no push) | `windupPending`: an attack whose impact is pending at the knock |
 | Data | `src/content/raw/signatures/drop1.ts` `links.graceMs: 500`; `tests/fixtures/signatures1.ts` `SIG1_LINKS.graceMs: 500` | golden 18 now plays the grace |
+| Schema | `src/content/schema.ts` `FormationLinksSchema.graceMs?` (a non-negative integer); the pin in `src/content/test/signatures.drop1.test.ts` | the contract field's one-line follow-up in CONTENT's file |
 
 ## The rules as built
 
