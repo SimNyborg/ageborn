@@ -7,8 +7,10 @@
  *
  * The tray never mixes named and nameless cards (the orchestrator's decision, item 55 job 6): at a card width where
  * any name a tray can hold would be hidden, no card shows its name (`trayNamesOff` in `Tray.tsx`), as the genre's
- * battle cards show only the portrait and the cost. A few long names carry a shorter tray name (`hud.trayName.<id>`) so
- * that 844 x 390 and up keep their names; the narrower cards of 800 x 360 and 667 x 375 show none.
+ * battle cards show only the portrait and the cost. Every name that cannot fit the tightest tray at 844 x 390 (seven
+ * troops, both powers and the Fort button: a 43 px name box at the 11 px floor) carries a short tray name
+ * (`hud.trayName.<id>`, the name with a word dropped), so 844 x 390 and up show names with every deck
+ * (`test/trayNames.test.ts` walks every troop; REVIEW job 10); the narrower cards of 800 x 360 and 667 x 375 show none.
  */
 
 /** Width of `text` at `px` CSS px in the name's face and weight. */
@@ -117,4 +119,32 @@ export function fitCardName(name: string, measure: MeasureText, avail: number, b
     if (lines && lines.length <= maxLines) return { px, lines, hidden: false };
   }
   return { px: floor, lines: words, hidden: true };
+}
+
+/** A troop's tray name: its name, and the shorter one the tray may use instead (`hud.trayName.<id>`). */
+export function trayNames(t: (key: string) => string, u: { id: string; nameKey: string }): [string, string | null] {
+  const shortKey = `hud.trayName.${u.id}`;
+  const short = t(shortKey);
+  return [t(u.nameKey), short && short !== shortKey ? short : null];
+}
+
+/** The name as the tray draws it: the full name where it fits in two lines, else its short name, else none. */
+export function fitTrayName(names: [string, string | null], measure: MeasureText, avail: number, base: number): NameFit {
+  const full = fitCardName(names[0], measure, avail, base);
+  return full.hidden && names[1] ? fitCardName(names[1], measure, avail, base) : full;
+}
+
+/** The troops a tray can hold (summons, levies, forts and hidden cards left out). */
+export interface TrayTroop {
+  id: string;
+  nameKey: string;
+  hidden?: boolean;
+  summon?: unknown;
+  levy?: unknown;
+  fort?: unknown;
+}
+
+/** The ids of the troops a tray can hold whose tray name cannot fit `avail` px from `base` down to the 11 px floor. */
+export function trayNamesHidden(units: readonly TrayTroop[], t: (key: string) => string, measure: MeasureText, avail: number, base: number): string[] {
+  return units.filter((u) => !u.hidden && !u.summon && !u.levy && !u.fort && fitTrayName(trayNames(t, u), measure, avail, base).hidden).map((u) => u.id);
 }
