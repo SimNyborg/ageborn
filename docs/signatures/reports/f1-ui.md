@@ -167,15 +167,17 @@ first frame.
 | Raider at 1280 x 720 | `boards/f1c_torch_runner_desktop.png` (`shots8/`) | the runner steps in right of the card; nothing over the cost badge (before: `boards/beat2_torch_runner_desktop.png`, frame 02) |
 | Cover and Shield Wall, 844 x 390 | `boards/f1c8_hide_shield_phone.png` | the friendly dummy and the second shield in view (before: `boards/beat2_hide_shield_phone.png`, it came from behind the tile) |
 | Cover and Shield Wall, 1280 x 720 | `boards/f1c_hide_shield_desktop.png` | right of the card |
-| Momentum and Wedge, 844 x 390 and 1280 x 720 | `boards/f1c8_tuskback_phone.png`, `shots9/` | the run-up in view, then the charge; the Wedge glyph below the caption |
+| Momentum and Wedge, 844 x 390 and 1280 x 720 | `boards/f1c8_tuskback_phone.png`, `boards/f1c9_tuskback_desktop.png` | the charger walks in right of the card building its run-up, the Wedge mate joins, the charge lands; the Wedge glyph below the caption |
 | War Cry, 844 x 390 and 1280 x 720 | `boards/f1c8_elk_chieftain_phone.png`, `boards/f1c_elk_chieftain_desktop.png` | the ring sweeps out in view (before: cut by the tile) |
 | Phalanx, 844 x 390 | `boards/f1c8_spear_hunter_phone.png` | the shield in front, the glyph below the caption |
-| Stagger, 844 x 390 | `boards/f1c_bonker_phone.png`, `boards/f1c_bonker_stagger_zoom.png`, `shots9/` | three blows, the dummy winds up, the third lands in its windup with dust at its feet; nobody slides |
+| Stagger, 844 x 390 | `boards/f1c_bonker_phone.png`; `boards/f1c_bonker_stagger_zoom.png` (before 4baa8b3) and `boards/f1c9_bonker_stagger_zoom.png` (after) | three blows, the dummy winds up, the third lands in its windup with dust at its feet; nobody slides. Before 4baa8b3 the dummy still finished its kick; after it, the swing ends in the hit pose |
 | Reduce motion, 844 x 390 | `boards/f1c_hide_shield_phone_reduce.png`, `boards/f1c_torch_runner_phone_reduce.png` | the badge in one step, the pose and chip only |
 | The class rows | `shots7/detail_hide_shield_phone.png`, `shots7/detail_bolas_thrower_phone.png` (and `_desktop`) | Hide Shield: "Weak vs Heavy" only; Bolas Thrower: "Strong vs Support" only |
 | The Album's keyword chips | `shots7/album_filters_phone.png`, `shots7/album_filters_desktop.png` | A to Z, no keyword "Siege" (the class chip "Siege" above) |
 | The new captions in the bubble | `boards/f1_captions_phone.png`; `shots7/caption_*_staged_{phone,desktop}.png` | Momentum, Hardened, Stagger, Raider (plunder), Aimed Shot: two balanced lines each at 844 x 390 |
 | "Drag the flag" | `shots7/flaghint_on_phone.png`, `shots7/flaghint_off_phone.png` | on at Hold; gone 11 s later with the grip still there |
+| The captions at 1280 x 720 | `shots7/caption_*_staged_desktop.png` | three balanced lines in the bubble (the Stagger line, the longest) |
+| Onboarding matches 1-3 | `shots10/onb-log.txt`, `shots10/onb-m*.png` | see item 3 |
 
 ## Open and requests
 
@@ -187,3 +189,10 @@ first frame.
   (v1.1) will need it or their own plural forms.
 - **After the f1-view merge**, the stage's `isStagger` check in the default case can become a plain
   `case 'unitStagger':`.
+- **Merging with f1-content** (f41990a): `git merge-tree` finds one conflict, `docs/decisions.md`, where both tracks
+  append an entry; keep both.
+- **Seen, not changed:** at 1280 x 720 the War Cry ring passes over the card's top edge for a moment as it sweeps out
+  (a translucent effect; the troops stay clear of the card). The card detail's "Card by card" lists under the class
+  rows are the measured matchups and still name, for example, a support Hide Shield beats. They never name a card the
+  named lines put on the other side (a probe over the 60 signature cards finds 0 either way,
+  `S/sig-ui/cardbycard-probe.txt`), so the brief's rule (classes only) leaves them.
