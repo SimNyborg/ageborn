@@ -2,9 +2,9 @@
  "frames": {
   "rockfall_shaman_attack_b_02": {
    "frame": {
-    "x": 217,
+    "x": 225,
     "y": 2,
-    "w": 86,
+    "w": 91,
     "h": 219
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 206,
     "y": 161,
-    "w": 86,
+    "w": 91,
     "h": 219
    },
    "sourceSize": {
@@ -26,7 +26,7 @@
   },
   "rockfall_shaman_attack_b_02_team": {
    "frame": {
-    "x": 307,
+    "x": 428,
     "y": 202,
     "w": 93,
     "h": 184
@@ -52,7 +52,7 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 104,
+    "w": 108,
     "h": 224
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 178,
     "y": 156,
-    "w": 104,
+    "w": 108,
     "h": 224
    },
    "sourceSize": {
@@ -74,8 +74,8 @@
   },
   "rockfall_shaman_attack_b_03_team": {
    "frame": {
-    "x": 434,
-    "y": 197,
+    "x": 320,
+    "y": 202,
     "w": 104,
     "h": 186
    },
@@ -98,9 +98,9 @@
   },
   "rockfall_shaman_attack_b_04": {
    "frame": {
-    "x": 110,
+    "x": 114,
     "y": 2,
-    "w": 103,
+    "w": 107,
     "h": 221
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 180,
     "y": 158,
-    "w": 103,
+    "w": 107,
     "h": 221
    },
    "sourceSize": {
@@ -122,7 +122,7 @@
   },
   "rockfall_shaman_attack_b_04_team": {
    "frame": {
-    "x": 542,
+    "x": 525,
     "y": 197,
     "w": 101,
     "h": 183
@@ -146,7 +146,7 @@
   },
   "rockfall_shaman_attack_b_05": {
    "frame": {
-    "x": 307,
+    "x": 320,
     "y": 2,
     "w": 123,
     "h": 196
@@ -170,8 +170,8 @@
   },
   "rockfall_shaman_attack_b_05_team": {
    "frame": {
-    "x": 647,
-    "y": 175,
+    "x": 2,
+    "y": 230,
     "w": 118,
     "h": 153
    },
@@ -194,7 +194,7 @@
   },
   "rockfall_shaman_attack_b_06": {
    "frame": {
-    "x": 555,
+    "x": 568,
     "y": 2,
     "w": 141,
     "h": 169
@@ -218,8 +218,8 @@
   },
   "rockfall_shaman_attack_b_06_team": {
    "frame": {
-    "x": 117,
-    "y": 227,
+    "x": 630,
+    "y": 175,
     "w": 127,
     "h": 130
    },
@@ -242,7 +242,7 @@
   },
   "rockfall_shaman_attack_b_07": {
    "frame": {
-    "x": 434,
+    "x": 447,
     "y": 2,
     "w": 117,
     "h": 191
@@ -266,8 +266,8 @@
   },
   "rockfall_shaman_attack_b_07_team": {
    "frame": {
-    "x": 2,
-    "y": 230,
+    "x": 124,
+    "y": 227,
     "w": 111,
     "h": 147
    },
@@ -324,7 +324,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 768,
-   "h": 388
+   "h": 392
   },
   "scale": "3",
   "ageborn": {

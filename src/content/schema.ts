@@ -126,7 +126,7 @@ export const AttackSchema = v.strictObject({
   drag: v.optional(v.strictObject({ distance: pos })),
   pull: v.optional(v.strictObject({ radius: pos, fractionBp: bp })),
   // Signatures drop 1 (A18.17.3): Shove, Shatter, the Aimed Shot's view flag, a siege bolt that passes shields
-  shove: v.optional(v.strictObject({ every: v.pipe(v.number(), v.integer(), v.minValue(2)), knockback: pos })),
+  shove: v.optional(v.strictObject({ every: v.pipe(v.number(), v.integer(), v.minValue(2)), knockback: nonNeg })),
   shatter: v.optional(v.boolean()),
   aim: v.optional(v.boolean()),
   coverPass: v.optional(v.boolean()),

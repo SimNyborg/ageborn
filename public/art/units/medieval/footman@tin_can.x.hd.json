@@ -27,7 +27,7 @@
   "footman@tin_can_attack_b_02_team": {
    "frame": {
     "x": 214,
-    "y": 1183,
+    "y": 1186,
     "w": 103,
     "h": 181
    },
@@ -52,7 +52,7 @@
    "frame": {
     "x": 142,
     "y": 561,
-    "w": 161,
+    "w": 162,
     "h": 235
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 92,
     "y": 121,
-    "w": 161,
+    "w": 162,
     "h": 235
    },
    "sourceSize": {
@@ -74,8 +74,8 @@
   },
   "footman@tin_can_attack_b_03_team": {
    "frame": {
-    "x": 920,
-    "y": 595,
+    "x": 912,
+    "y": 805,
     "w": 102,
     "h": 192
    },
@@ -122,10 +122,10 @@
   },
   "footman@tin_can_attack_b_04_team": {
    "frame": {
-    "x": 869,
+    "x": 921,
     "y": 391,
     "w": 90,
-    "h": 200
+    "h": 193
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 179,
     "y": 123,
     "w": 90,
-    "h": 200
+    "h": 193
    },
    "sourceSize": {
     "w": 514,
@@ -218,8 +218,8 @@
   },
   "footman@tin_can_attack_b_06_team": {
    "frame": {
-    "x": 559,
-    "y": 1006,
+    "x": 896,
+    "y": 1186,
     "w": 118,
     "h": 161
    },
@@ -242,7 +242,7 @@
   },
   "footman@tin_can_attack_b_07": {
    "frame": {
-    "x": 307,
+    "x": 308,
     "y": 561,
     "w": 154,
     "h": 235
@@ -266,8 +266,8 @@
   },
   "footman@tin_can_attack_b_07_team": {
    "frame": {
-    "x": 321,
-    "y": 1183,
+    "x": 214,
+    "y": 1000,
     "w": 102,
     "h": 181
    },
@@ -290,7 +290,7 @@
   },
   "footman@tin_can_attack_b_08": {
    "frame": {
-    "x": 693,
+    "x": 694,
     "y": 805,
     "w": 214,
     "h": 193
@@ -314,10 +314,10 @@
   },
   "footman@tin_can_attack_b_08_team": {
    "frame": {
-    "x": 802,
+    "x": 712,
     "y": 1002,
     "w": 100,
-    "h": 168
+    "h": 169
    },
    "rotated": false,
    "trimmed": true,
@@ -325,7 +325,7 @@
     "x": 191,
     "y": 154,
     "w": 100,
-    "h": 168
+    "h": 169
    },
    "sourceSize": {
     "w": 514,
@@ -362,10 +362,10 @@
   },
   "footman@tin_can_attack_c_01_team": {
    "frame": {
-    "x": 691,
-    "y": 1002,
+    "x": 534,
+    "y": 1186,
     "w": 107,
-    "h": 177
+    "h": 178
    },
    "rotated": false,
    "trimmed": true,
@@ -373,7 +373,7 @@
     "x": 176,
     "y": 152,
     "w": 107,
-    "h": 177
+    "h": 178
    },
    "sourceSize": {
     "w": 514,
@@ -413,7 +413,7 @@
     "x": 2,
     "y": 563,
     "w": 130,
-    "h": 167
+    "h": 170
    },
    "rotated": false,
    "trimmed": true,
@@ -421,7 +421,7 @@
     "x": 188,
     "y": 157,
     "w": 130,
-    "h": 167
+    "h": 170
    },
    "sourceSize": {
     "w": 514,
@@ -458,10 +458,10 @@
   },
   "footman@tin_can_attack_c_03_team": {
    "frame": {
-    "x": 430,
-    "y": 1006,
+    "x": 767,
+    "y": 1175,
     "w": 125,
-    "h": 165
+    "h": 166
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 179,
     "y": 169,
     "w": 125,
-    "h": 165
+    "h": 166
    },
    "sourceSize": {
     "w": 514,
@@ -482,7 +482,7 @@
   },
   "footman@tin_can_attack_c_04": {
    "frame": {
-    "x": 465,
+    "x": 466,
     "y": 603,
     "w": 224,
     "h": 209
@@ -506,10 +506,10 @@
   },
   "footman@tin_can_attack_c_04_team": {
    "frame": {
-    "x": 911,
-    "y": 805,
+    "x": 912,
+    "y": 1001,
     "w": 106,
-    "h": 188
+    "h": 181
    },
    "rotated": false,
    "trimmed": true,
@@ -517,7 +517,7 @@
     "x": 192,
     "y": 150,
     "w": 106,
-    "h": 188
+    "h": 181
    },
    "sourceSize": {
     "w": 514,
@@ -554,8 +554,8 @@
   },
   "footman@tin_can_attack_c_05_team": {
    "frame": {
-    "x": 911,
-    "y": 997,
+    "x": 921,
+    "y": 588,
     "w": 100,
     "h": 182
    },
@@ -602,10 +602,10 @@
   },
   "footman@tin_can_attack_c_06_team": {
    "frame": {
-    "x": 884,
-    "y": 1183,
+    "x": 2,
+    "y": 1211,
     "w": 102,
-    "h": 159
+    "h": 158
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 203,
     "y": 170,
     "w": 102,
-    "h": 159
+    "h": 158
    },
    "sourceSize": {
     "w": 514,
@@ -650,8 +650,8 @@
   },
   "footman@tin_can_attack_c_07_team": {
    "frame": {
-    "x": 427,
-    "y": 1183,
+    "x": 321,
+    "y": 1186,
     "w": 89,
     "h": 181
    },
@@ -674,7 +674,7 @@
   },
   "footman@tin_can_attack_c_08": {
    "frame": {
-    "x": 693,
+    "x": 694,
     "y": 603,
     "w": 223,
     "h": 198
@@ -698,7 +698,7 @@
   },
   "footman@tin_can_attack_c_08_team": {
    "frame": {
-    "x": 336,
+    "x": 443,
     "y": 1006,
     "w": 90,
     "h": 172
@@ -746,10 +746,10 @@
   },
   "footman@tin_can_shield_lock_00_team": {
    "frame": {
-    "x": 642,
-    "y": 1183,
+    "x": 414,
+    "y": 1186,
     "w": 116,
-    "h": 178
+    "h": 179
    },
    "rotated": false,
    "trimmed": true,
@@ -757,7 +757,7 @@
     "x": 182,
     "y": 160,
     "w": 116,
-    "h": 178
+    "h": 179
    },
    "sourceSize": {
     "w": 514,
@@ -794,10 +794,10 @@
   },
   "footman@tin_can_shield_lock_01_team": {
    "frame": {
-    "x": 214,
-    "y": 1000,
+    "x": 590,
+    "y": 1004,
     "w": 118,
-    "h": 178
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
@@ -805,7 +805,7 @@
     "x": 182,
     "y": 162,
     "w": 118,
-    "h": 178
+    "h": 177
    },
    "sourceSize": {
     "w": 514,
@@ -842,18 +842,18 @@
   },
   "footman@tin_can_shield_lock_02_team": {
    "frame": {
-    "x": 762,
-    "y": 1183,
-    "w": 118,
-    "h": 175
+    "x": 320,
+    "y": 1006,
+    "w": 119,
+    "h": 176
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 184,
+    "x": 183,
     "y": 165,
-    "w": 118,
-    "h": 175
+    "w": 119,
+    "h": 176
    },
    "sourceSize": {
     "w": 514,
@@ -890,10 +890,10 @@
   },
   "footman@tin_can_shield_lock_03_team": {
    "frame": {
-    "x": 520,
-    "y": 1183,
+    "x": 645,
+    "y": 1186,
     "w": 118,
-    "h": 178
+    "h": 177
    },
    "rotated": false,
    "trimmed": true,
@@ -901,7 +901,7 @@
     "x": 182,
     "y": 162,
     "w": 118,
-    "h": 178
+    "h": 177
    },
    "sourceSize": {
     "w": 514,
@@ -986,7 +986,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1024,
-   "h": 1368
+   "h": 1372
   },
   "scale": "3",
   "ageborn": {

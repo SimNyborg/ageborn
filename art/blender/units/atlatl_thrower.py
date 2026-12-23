@@ -24,6 +24,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge
@@ -40,6 +41,9 @@ FEET = (128, 216)
 ANCHORS = {"head": (2, 66), "hitCenter": (0, 31)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone lean face as a veteran hunter: a hooked nose, a narrow squint aimed
+# far, crow's feet
+HEAD_TYPE = H.card("stone", "lean", nose="hook", hair=None, beard=None, lid=0.42, low_lid=0.18, marks=("crow",), look=(0.5, 0.1), tone=None)
 SKIN = "#B98F72"
 HAIR = "#4A3E36"
 HAIR_GREY = "#9C948A"
@@ -137,7 +141,7 @@ def build(rig):
     hair = Geo().blob((-2.6, 0, 55.4), (9.6, 10.4, 5.4), p=2.2)
     hair.blob((-8.0, 0, 49.0), (4.4, 9.2, 7.2), p=2.2)
     band = Geo().lathe([(9.8, 0), (10.7, 0.4), (10.7, 2.8), (9.4, 3.2)], (1.6, 0, 53.2), (0.2, 0, 56.0), segs=22)
-    face = K.head(rig, SKIN, z=48.5, r=(10.2, 9.8, 10.6), jaw=(7.0, 7.8, 5.6), extra_geos=(hair, band),
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=48.5, r=(10.2, 9.8, 10.6), jaw=(7.0, 7.8, 5.6), extra_geos=(hair, band),
                   brow_col=HAIR_GREY)
     rig.part("head", hair, HAIR, finish="hair")
     rig.part("head", band, team=True, outline=0.8)
@@ -178,6 +182,7 @@ def build(rig):
     _dart(rig, "reload", (fl[0], fl[1] + 1.0, fl[2] + 14.0))
     ARM_R = body.arm("r", "atlatl", (fx, fy, fz + BOARD))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (0.36, 49.43))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

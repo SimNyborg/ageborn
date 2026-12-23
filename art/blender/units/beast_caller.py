@@ -22,6 +22,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import moves as M
 from ageborn_art.anim import merge
@@ -38,6 +39,9 @@ FEET = (124, 210)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 29)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone lean face as a beast-master: a pointed chin, a hooked nose, sly
+# heavy lids glancing back, a lash line
+HEAD_TYPE = H.card("stone", "lean", jaw="pointed", nose="hook", nose_k=1.0, hair=None, beard=None, lid=0.44, lid_tilt=0.5, brow="arched", mouth="smirk", lash=True, look=(-0.5, 0.0), tone=None)
 SKIN = "#C49C80"
 HAIR = "#2F2622"
 SKULL = "#E2D8C2"
@@ -130,7 +134,7 @@ def build(rig):
     # wolf-skull hood: the skull over the brow, the pelt hanging down the back
     hood = Geo().blob((-1.0, 0, 54.4), (11.4, 11.2, 7.0), p=2.2)
     hood.blob((-7.0, 0, 47.4), (5.6, 10.6, 8.6), p=2.2)
-    face = K.head(rig, SKIN, z=46.5, r=(10.2, 9.8, 10.0), jaw=(7.0, 7.8, 5.0), extra_geos=(hood,), brow_col=HAIR,
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=46.5, r=(10.2, 9.8, 10.0), jaw=(7.0, 7.8, 5.0), extra_geos=(hood,), brow_col=HAIR,
                   grin="smile")
     rig.part("head", hood, PELT, finish="hair")
     # W1: a darker saddle down the wolf pelt (two tones) and a cheek
@@ -168,6 +172,7 @@ def build(rig):
     rig.track("staffTip", "staff", TIP)
     ARM_R = body.arm("r", "staff", (fr[0], fr[1], fr[2] + STAFF_UP))
     ARM_L = body.arm("l")
+    H.pin_head(rig, (1.23, 52.0))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

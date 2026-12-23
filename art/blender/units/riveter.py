@@ -36,6 +36,7 @@ the clothes; the team overalls and cap stay (a charcoal cap took the team fill t
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -68,6 +69,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2           # under the soldier lift (1.35): the polished band and the rivets add shine
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial bruiser (a square jaw, a broken nose, small deep-set eyes) with
+# ginger chops under his own ginger walrus moustache, grinning: the age's starter, a stocky build
+HEAD_TYPE = H.card("industrial", "bruiser", hair=None, moustache=None, beard="chops", beard_col="ginger",
+                   mouth="grin", tone="rosy")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.GINGER: "fur", I.CREAM: "cloth", I.CREAM_DK: "cloth", KI.CREAM: "cloth",
                            SOOT_CLOTH: "cloth", THREAD: "cloth", RAG: "cloth", I.LEATHER: "leather",
                            I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather", I.COAL_LT: "cloth",
@@ -79,8 +86,8 @@ MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", I.GINGER: "fur", I.CREAM: "cloth", I.
 SWEEP_SHIRT, SWEEP_SHIRT_DK, SWEEP_ASH = "#4E4A48", "#3F3B39", "#76716B"
 SWEEP_HAND, SWEEP_SCARF = "#8E7464", "#8A5A52"
 SKINS = {"chimney_sweep": {
-    "palette": IW.skin_palette({I.CREAM: SWEEP_SHIRT, I.CREAM_DK: SWEEP_SHIRT_DK, SOOT_CLOTH: SWEEP_ASH,
-                                I.IRON_LT: "#62666C", IRON_HI: "#8C9198"}),
+    "palette": dict(SKIN_PALETTE, **IW.skin_palette({I.CREAM: SWEEP_SHIRT, I.CREAM_DK: SWEEP_SHIRT_DK, SOOT_CLOTH: SWEEP_ASH,
+                                I.IRON_LT: "#62666C", IRON_HI: "#8C9198"})),
     "kinds": IW.kinds({SWEEP_SHIRT: "cloth", SWEEP_SHIRT_DK: "cloth", SWEEP_ASH: "cloth",
                        SWEEP_HAND: "skin", SWEEP_SCARF: "cloth", "#62666C": "iron", "#8C9198": "iron"})}}
 
@@ -206,7 +213,7 @@ def build(rig):
     rig.part("rag", g, RAG, outline=0.5)
 
     cap = Geo()
-    face = KI.head_face(rig, brow=I.GINGER, brow_angry=True, mouth_dz=-9.4, mouth_w=6.0)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=I.GINGER, brow_angry=True, mouth_dz=-9.4, mouth_w=6.0)
     del cap
     I.moustache(rig, I.GINGER, curl=False, big=1.15)
     I.sideburns(rig, I.GINGER)
@@ -239,6 +246,8 @@ def build(rig):
     rig.track("wrenchHead", "wrench", JAW_C)
     I.fuse_spark(rig, "wrench", (FIST[0] + 5.0, FIST[1] - 3.0, FIST[2] + LENGTH + JAW * 0.9), size=1.9,
                  name="clang", hidden=True)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.5, 48.36), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

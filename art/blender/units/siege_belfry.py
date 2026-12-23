@@ -57,7 +57,7 @@ NO_RETIME = True
 WOOD, DARK_WOOD, IRON, STEEL, GOLD = R.WOOD, R.DARK_WOOD, R.IRON, R.STEEL, R.GOLD
 PARCH, SKIN, HOSE, BOOT, HAIR = R.PARCH, R.SKIN, "#626A74", R.BOOT, R.HAIR
 # the two archers on the top (Track FACES, item 55 T-R2): one young, one long-nosed and lean
-ARCHER_TYPES = {"archer0": H.card("medieval", "youth", marks=(), mouth="grim"),
+ARCHER_TYPES = {"archer0": H.card("medieval", "youth", marks=(), mouth="grim", tone="olive"),
                 "archer1": H.card("medieval", "lean", beard=None, mouth="grim")}
 BOW = "#9A8268"
 STRING = "#EDE6D6"
@@ -159,6 +159,7 @@ def build(rig):
 
     for i, (x, y) in enumerate(ARCHERS):
         _archer(rig, f"archer{i}", x, y, front=i == 1)
+    H.pin_head(rig, (-7.06, 103.71), joint="archer0", torso=("hull",))   # the head tracker stays where the shipped one was
 
     # the drawbridge on its hinge (modelled upright against the front of the top storey)
     rig.joint("bridge", "hull", HINGE)

@@ -33,6 +33,7 @@ back boiler's vent and sparks at the drill's barrel.
 import math
 
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -67,6 +68,11 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial bruiser (a square jaw, a broken nose, small deep-set eyes) with
+# his own short dark beard: the driller, a stocky build
+HEAD_TYPE = H.card("industrial", "bruiser", hair=None, beard=None, moustache=None, tone="olive")
+BUILD = "stocky"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", BEARD: "fur", I.CREAM: "cloth", I.CREAM_DK: "cloth", KI.CREAM: "cloth",
                            SOOT_CLOTH: "cloth", THREAD: "cloth", RUBBER: "polymer", RUBBER_LT: "polymer",
                            I.LEATHER: "leather", I.LEATHER_DK: "leather", I.BOOT: "leather", I.COAL: "leather",
@@ -151,7 +157,7 @@ def build(rig):
         g.lathe([(1.6, -0.35), (1.85, 0), (1.6, 0.35)], c, (c[0] + 0.5, c[1] - 0.4, c[2] - 0.9), segs=12)
     rig.part("hose", g, RUBBER_LT, outline=0)
 
-    face = KI.head_face(rig, brow=BEARD, brow_angry=True, mouth_dz=-9.0, mouth_w=5.8)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=BEARD, brow_angry=True, mouth_dz=-9.0, mouth_w=5.8)
     g = Geo().blob((9.0, 0, 41.0), (6.2, 9.4, 4.4), p=2.2)               # short beard
     rig.part("head", g, BEARD, finish="hair")
     del face
@@ -173,6 +179,8 @@ def build(rig):
     KI.loose(rig, "drill_loose", FIST, lambda j: _drill(rig, j, FIST))
     rig.track("drillTip", "drill", tip)
     I.fuse_spark(rig, "drill", (tip[0] + 0.5, tip[1] - 2.0, tip[2] + 1.0), size=2.2, name="sparks", hidden=True)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.67, 48.14), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

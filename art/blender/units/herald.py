@@ -2,28 +2,28 @@
 
 Look (A11, PLAN.md): a proud, rosy-cheeked herald with a pointed chin and a neat fringe, in a plumed
 team beret, a team tabard quartered with parchment (a parchment bear paw on the team quarter), a
-puffed parchment collar, slate hose and pointed shoes. He holds a long straight brass-coloured (low
+puffed parchment collar, slate hose and pointed shoes. She holds a long straight brass-coloured (low
 saturation) trumpet in the near hand with a square team banner hanging from it (its own joint, it
 flutters), and a rolled parchment proclamation in the far hand.
 
-"A viewer expects him to raise a trumpet and blast a fanfare, and to march proudly."
+"A viewer expects her to raise a trumpet and blast a fanfare, and to march proudly."
 
 Animation (ANIM_SPEC G1 march, appendix B for a horn: level blast, raised fanfare):
-  idle      unrolls the proclamation and clears his throat, the banner sways, blink
+  idle      unrolls the proclamation and clears her throat, the banner sways, blink
   walk      walk v3 bounce jog at ground speed (card 65 x 1.25 = 81.25 lu/s), a proud high-knee
-            march: the trumpet held upright at his chest, the banner swinging a frame late
-  attack    LEVEL BLAST: lifts the trumpet to his lips, leans back and fills his cheeks (the held
+            march: the trumpet held upright at her chest, the banner swinging a frame late
+  attack    LEVEL BLAST: lifts the trumpet to her lips, leans back and fills her cheeks (the held
             extreme; a hold loop with a cheek wobble while the sim wind-up lasts), then leans in and
             blasts a note straight ahead (rings at the bell; the note leaves `muzzle`)
-  attack_b  RAISED FANFARE: tips the trumpet high toward the sky on his toes and blasts a fanfare
+  attack_b  RAISED FANFARE: tips the trumpet high toward the sky on her toes and blasts a fanfare
   hit       light: the head snaps back, the plume flops
-  die       D3 dizzy sit: the trumpet in his lap, spiral eyes
+  die       D3 dizzy sit: the trumpet in her lap, spiral eyes
 
 Detail standard (art round W2, Track MEDIEVAL): the tabard's lower back quarter and the skirt's back half team-dark
 (the quartering in two tones), pleats down the skirt, the ruff's puffs in two parchments, the banner's fringe
 team-dark and its paw whole, a polished rim on the trumpet's bell. Aimed at flyers (queue item 44): the level blast A
-up about 45 and 70 degrees, the raised fanfare B (48.7 degrees) up about 70 (aimed.py on the trumpet: he tips it up
-and leans back, the mouthpiece kept at his lips). Damage spots: the tabard, the banner, the beret, a strip torn from
+up about 45 and 70 degrees, the raised fanfare B (48.7 degrees) up about 70 (aimed.py on the trumpet: she tips it up
+and leans back, the mouthpiece kept at her lips). Damage spots: the tabard, the banner, the beret, a strip torn from
 the skirt.
 """
 import math
@@ -48,10 +48,12 @@ FEET = (112, 224)
 ANCHORS = {"head": (2, 64), "hitCenter": (0, 31), "muzzle": (40, 42)}
 NO_RETIME = True
 
-# the head (Track FACES, item 55 T-R2): the Medieval youth as a young courtier (a pointed chin, a snub nose, proud
-# heavy lids under arched brows, a smirk) with his own neat fringe and rosy cheeks: the herald, a lean build
-HEAD_TYPE = H.card("medieval", "youth", jaw="pointed", nose="snub", eyes="round", lid=0.32, brow="arched",
-                   mouth="smirk", marks=(), hair=None, tone="porcelain")
+# the head (Track FACES, item 55 T-R2): the Medieval youth as a young herald, a woman (owner item 55: a few women per age,
+# on cards whose text uses no pronoun): a pointed chin, a snub nose in the air, proud lids under arched brows, a lash
+# line, a smirk, her neat black fringe and a braid swinging out from under the beret, rosy cheeks; a lean build
+HEAD_TYPE = H.card("medieval", "youth", jaw="pointed", nose="snub", eyes="round", lid=0.36, brow="arched",
+                   look=(0.2, 0.45), lash=True, mouth="smirk", marks=(), hair="braid", hair_col="black",
+                   hair_tie="#E8DFC8", tone="rosy")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#8A6E58")
 CHEEK = "#E2AE9E"
@@ -187,6 +189,7 @@ def build(rig):
                                     ((8.6, -11.4), (20.4, -11.4), (20.4, -12.8), (14.5, -15.4), (8.6, -12.8))], depth=0.25)
     rig.track("muzzle", "trumpet", BELL)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (1.68, 47.36))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 
@@ -212,7 +215,7 @@ def tpt(px, pz, deg):
 
 
 LIPS = (MP[0], MP[2])
-LOW = (6.0, 22.0, 70.0)                     # at rest: held upright at his hip, the bell up
+LOW = (6.0, 22.0, 70.0)                     # at rest: held upright at her hip, the bell up
 STANCE = merge(tpt(*LOW), B.arm("l", -70, 0), {"torso": {"r": -1}})
 
 
@@ -253,7 +256,7 @@ A_THL = [0, -2, -4, -6, -6, -10, -14, -12, -6, -2, 0]
 
 
 # aimed blasts at flyers (queue item 44; aimed.py on the trumpet, whose +X is its axis): a turn of `aim` degrees tips
-# the trumpet up and leans him back with his head following, the mouthpiece kept at his lips; the feet stay planted
+# the trumpet up and leans her back with her head following, the mouthpiece kept at her lips; the feet stay planted
 # (B's tiptoe belongs to its own fanfare). The lift rises into the aim, the hold and the blast are fully aimed.
 AIM_LEAN = 0.12           # torso r per degree of aim (positive leans back)
 AIM_HEAD = 0.25           # head r per degree, on top of the lean

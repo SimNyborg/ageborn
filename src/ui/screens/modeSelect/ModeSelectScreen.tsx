@@ -3,6 +3,11 @@
  * Skirmish (General or Echo, difficulty, format, speed, "Standard levels"; 5 Amber per win) and the
  * Daily Challenge (A9.1). Starting a mode asks the app for the opponent and shows VS.
  *
+ * Item 55 (T-U5): one panel per mode on the same neutral stage, each with its own picture from the game's art
+ * (`ModeArt.tsx`), and one primary on the screen: the selected card's button is gold, the others slate. A tap
+ * anywhere on a card (or focus inside it) selects it; every card's button still starts its mode at once. The card
+ * Home's Battle plays is selected when the screen opens (Skirmish when it opens on the Skirmish setup).
+ *
  * Owner feedback 2026-09-28: Quick Battle and Skirmish open after the training match and have a
  * difficulty picker (Easy II, Normal IV, Hard VI, Expert VIII, Legendary X), remembered in the save.
  * Quick Battle is a Short War Skirmish vs the General that fits the difficulty.
@@ -24,6 +29,7 @@ import type {
 import type { AgeId, FormatId } from "@/contracts";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
+import { useKit } from "../../components/kit";
 import { GeneralPortrait } from "../../components/Avatar";
 import { Button } from "../../components/Button";
 import { AiBadge, Pill } from "../../components/Chips";
@@ -31,15 +37,11 @@ import { Segmented, Toggle } from "../../components/Controls";
 import { formatInt, formatSigned, tierNumeral } from "../../components/format";
 import {
   AmberIcon,
-  CalendarIcon,
   CapsuleIcon,
-  CastleIcon,
   LastBaseIcon,
   LockIcon,
   StarIcon,
   SundialIcon,
-  QuickBattleIcon,
-  SkirmishIcon,
   SwordsIcon,
   TrophyIcon,
 } from "../../components/icons";
@@ -47,9 +49,9 @@ import { ScreenFrame } from "../../components/Layout";
 import { Modal } from "../../components/Modal";
 import type { MatchRequest, RouteOf } from "../../router";
 import { useUi } from "../context";
-import { ModeScene } from "./ModeScene";
+import { BasesArt, ConquestArt, DailyArt, GeneralArt, ModeStage, SkirmishArt } from "./ModeArt";
 import { agesAwaitingAntiArmor } from "../model/plan";
-import { homeModeFlags, ladderFormat, quickGeneralFor, skirmishSetupFlags } from "../model/homeMode";
+import { homeMode, homeModeFlags, ladderFormat, quickGeneralFor, skirmishSetupFlags } from "../model/homeMode";
 import {
   chargesView,
   conquestView,
@@ -124,28 +126,39 @@ export function DifficultyPicker(p: {
   );
 }
 
+type ModeId = "ladder" | "quick" | "daily" | "skirmish" | "conquest";
+
+/** True when a tap landed on one of the card's own controls (they give their own feedback). */
+function onControl(e: Event): boolean {
+  const el = e.target as Element | null;
+  return !!el?.closest?.("button, [role='radio'], a, input, label");
+}
+
 function ModeCard(p: {
-  id: string;
-  tone: "blue" | "red" | "green" | "gold";
-  icon: ComponentChildren;
+  id: ModeId;
+  /** The card's picture (`ModeArt.tsx`). */
+  art: ComponentChildren;
   title: string;
   /** A fact the card's controls do not show (the Daily's war); no taglines (owner request 2026-10-07). */
   desc?: string;
   locked?: string | null;
+  selected: boolean;
+  onSelect: (id: ModeId, tap: boolean) => void;
   children?: ComponentChildren;
   action: ComponentChildren;
 }) {
+  const select = p.locked ? undefined : (tap: boolean) => p.onSelect(p.id, tap);
   return (
     <article
-      class={`mode-card mode-card--${p.tone}${p.locked ? " is-locked" : ""}`}
+      class={`mode-card${p.selected ? " is-selected" : ""}${p.locked ? " is-locked" : ""}`}
       data-testid={`mode-${p.id}`}
       aria-labelledby={`mode-${p.id}-title`}
+      aria-current={p.selected ? "true" : undefined}
+      onClick={select ? (e) => select(!onControl(e)) : undefined}
+      onFocusIn={select ? () => select(false) : undefined}
     >
       <header class="mode-card__head">
-        <ModeScene id={p.id} />
-        <span class="mode-card__art" aria-hidden="true">
-          {p.icon}
-        </span>
+        <ModeStage>{p.art}</ModeStage>
         <h2 class="mode-card__title" id={`mode-${p.id}-title`}>
           {p.title}
         </h2>
@@ -354,6 +367,25 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
   const quickGen = quickGeneral(content, pick);
   const quickTier = content.generals.difficulty.tiers[pick];
 
+  // One primary on the screen (item 55, T-U5): the selected card's button.
+  const kit = useKit();
+  const [sel, setSel] = useState<ModeId>(() => (p.route.focus === "skirmish" && u.skirmish ? "skirmish" : homeMode(s, content)));
+  const select = (id: ModeId, tap: boolean) => {
+    if (id === sel) return;
+    setSel(id);
+    if (tap) kit.sound?.("ui_toggle");
+  };
+  const kindOf = (id: ModeId): "primary" | "secondary" => (id === sel ? "primary" : "secondary");
+  // The pictures: the bases of the war's last age, the next General on the Conquest board, and three Generals
+  // (the first, the mirror and the last) for Skirmish.
+  const ladderAges = content.formats[format]?.ages ?? [];
+  const ladderAge = ladderAges[ladderAges.length - 1] ?? content.order.ages[0]!;
+  const nextConquest = conquest.entries.find((e) => e.open && !e.beaten) ?? conquest.entries[conquest.entries.length - 1];
+  const pool = content.generals.order.filter((g) => !content.generals.list[g].scripted);
+  const mirror = pool.find((g) => content.generals.list[g].mirror);
+  const others = pool.filter((g) => g !== mirror);
+  const skirmishFaces = [...new Set([others[0], mirror ?? others[1], others[others.length - 1]].filter((g): g is GeneralId => !!g))];
+
   const starter = useMatchStarter();
 
   function start(req: MatchRequest) {
@@ -370,70 +402,21 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
       title={t("ui.mode.title")}
       onBack={() => router.back()}
     >
+      {/* The Ladder first, then the AI modes in the Modes panel's order (ui-plan 4.1). */}
       <div class="modes">
         <ModeCard
-          id="quick"
-          tone="green"
-          icon={<QuickBattleIcon size={64} />}
-          title={t("ui.mode.quick.title")}
-          locked={
-            u.skirmish
-              ? null
-              : t("ui.lock.afterTraining")
-          }
-          action={
-            <Button
-              kind="primary" primary={false}
-              size="lg"
-              wide
-              testid="quick-start"
-              icon={<SwordsIcon size={26} />}
-              onClick={() =>
-                start({
-                  mode: "skirmish",
-                  options: {
-                    generalId: quickGen,
-                    tier: quickTier,
-                    format: "short",
-                    standardLevels: false,
-                  },
-                  speed: s.settings.defaultSpeed,
-                })
-              }
-            >
-              {t("ui.home.battle")}
-            </Button>
-          }
-        >
-          <DifficultyPicker
-            value={pick}
-            onChange={pickDifficulty}
-            testid="quick-difficulty"
-          />
-          <p class="mode-card__meta" data-testid="quick-opponent">
-            <AiBadge size="sm" />
-            <b>{t(content.generals.list[quickGen].nameKey)}</b>
-            <span>{t("ui.vs.tier", { tier: tierNumeral(quickTier) })}</span>
-          </p>
-          <p class="mode-card__help">
-            {t("ui.mode.quick.help", {
-              n: content.arenas.ladder.skirmishWinAmber,
-            })}
-          </p>
-        </ModeCard>
-
-        <ModeCard
           id="ladder"
-          tone="blue"
-          icon={<TrophyIcon size={64} />}
+          art={<BasesArt age={ladderAge} />}
           title={t("ui.mode.ladder.title")}
+          selected={sel === "ladder"}
+          onSelect={select}
           action={
             <Button
-              kind="primary" primary={false}
+              kind={kindOf("ladder")}
               size="lg"
               wide
               testid="ladder-start"
-              autofocus
+              autofocus={sel === "ladder"}
               icon={<SwordsIcon size={26} />}
               onClick={() => start({ mode: "ladder", format })}
             >
@@ -480,40 +463,11 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
         </ModeCard>
 
         <ModeCard
-          id="conquest"
-          tone="red"
-          icon={<CastleIcon size={64} />}
-          title={t("ui.mode.conquest.title")}
-          locked={
-            u.conquest ? null : t("ui.lock.arena", { n: u.conquestArena })
-          }
-          action={
-            <Button
-              kind="secondary"
-              size="lg"
-              wide
-              testid="conquest-open"
-              onClick={() => router.go({ id: "conquest" })}
-            >
-              {t("ui.mode.conquest.open")}
-            </Button>
-          }
-        >
-          <p class="mode-card__meta">
-            <StarIcon size={20} />
-            {t("ui.conquest.starsOf", {
-              n: conquest.totalStars,
-              max: conquest.maxStars,
-            })}
-          </p>
-          <p class="mode-card__help">{t("ui.mode.conquest.rules")}</p>
-        </ModeCard>
-
-        <ModeCard
-          id="skirmish"
-          tone="green"
-          icon={<SkirmishIcon size={64} />}
-          title={t("ui.mode.skirmish.title")}
+          id="quick"
+          art={<GeneralArt id={quickGen} />}
+          title={t("ui.mode.quick.title")}
+          selected={sel === "quick"}
+          onSelect={select}
           locked={
             u.skirmish
               ? null
@@ -521,36 +475,59 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
           }
           action={
             <Button
-              kind="secondary"
+              kind={kindOf("quick")}
               size="lg"
               wide
-              testid="skirmish-open"
-              onClick={() => setSkirmish(true)}
+              autofocus={sel === "quick"}
+              testid="quick-start"
+              icon={<SwordsIcon size={26} />}
+              onClick={() =>
+                start({
+                  mode: "skirmish",
+                  options: {
+                    generalId: quickGen,
+                    tier: quickTier,
+                    format: "short",
+                    standardLevels: false,
+                  },
+                  speed: s.settings.defaultSpeed,
+                })
+              }
             >
-              {t("ui.mode.skirmish.setup")}
+              {t("ui.home.battle")}
             </Button>
           }
         >
-          <p class="mode-card__meta">
-            <AmberIcon size={20} />
-            {t("ui.mode.skirmish.reward", {
+          <DifficultyPicker
+            value={pick}
+            onChange={pickDifficulty}
+            testid="quick-difficulty"
+          />
+          <p class="mode-card__meta" data-testid="quick-opponent">
+            <AiBadge size="sm" />
+            <b>{t(content.generals.list[quickGen].nameKey)}</b>
+            <span>{t("ui.vs.tier", { tier: tierNumeral(quickTier) })}</span>
+          </p>
+          <p class="mode-card__help">
+            {t("ui.mode.quick.help", {
               n: content.arenas.ladder.skirmishWinAmber,
             })}
           </p>
-          <p class="mode-card__help">{t("ui.mode.skirmish.help")}</p>
         </ModeCard>
 
         <ModeCard
           id="daily"
-          tone="gold"
-          icon={<CalendarIcon size={64} />}
+          art={<DailyArt won={wonToday} />}
           title={t("ui.mode.daily.title")}
+          selected={sel === "daily"}
+          onSelect={select}
           desc={t(formatNameKey(challenge.format))}
           action={
             <Button
-              kind="primary" primary={false}
+              kind={kindOf("daily")}
               size="lg"
               wide
+              autofocus={sel === "daily"}
               testid="daily-start"
               onClick={() => start({ mode: "daily", difficulty })}
             >
@@ -595,6 +572,71 @@ export function ModeSelectScreen(p: { route: RouteOf<"modeSelect"> }) {
                 })}
           </p>
           <p class="mode-card__help">{t("ui.mode.daily.rules")}</p>
+        </ModeCard>
+
+        <ModeCard
+          id="skirmish"
+          art={<SkirmishArt ids={skirmishFaces} />}
+          title={t("ui.mode.skirmish.title")}
+          selected={sel === "skirmish"}
+          onSelect={select}
+          locked={
+            u.skirmish
+              ? null
+              : t("ui.lock.afterTraining")
+          }
+          action={
+            <Button
+              kind={kindOf("skirmish")}
+              size="lg"
+              wide
+              autofocus={sel === "skirmish"}
+              testid="skirmish-open"
+              onClick={() => setSkirmish(true)}
+            >
+              {t("ui.mode.skirmish.setup")}
+            </Button>
+          }
+        >
+          <p class="mode-card__meta">
+            <AmberIcon size={20} />
+            {t("ui.mode.skirmish.reward", {
+              n: content.arenas.ladder.skirmishWinAmber,
+            })}
+          </p>
+          <p class="mode-card__help">{t("ui.mode.skirmish.help")}</p>
+        </ModeCard>
+
+        <ModeCard
+          id="conquest"
+          art={nextConquest ? <ConquestArt general={nextConquest.general.id} age="medieval" /> : null}
+          title={t("ui.mode.conquest.title")}
+          selected={sel === "conquest"}
+          onSelect={select}
+          locked={
+            u.conquest ? null : t("ui.lock.arena", { n: u.conquestArena })
+          }
+          action={
+            <Button
+              kind={kindOf("conquest")}
+              size="lg"
+              wide
+              autofocus={sel === "conquest"}
+              testid="conquest-open"
+              onClick={() => router.go({ id: "conquest" })}
+            >
+              {t("ui.mode.conquest.open")}
+            </Button>
+          }
+        >
+          <p class="mode-card__meta">
+            <StarIcon size={20} />
+            {t("ui.conquest.starsOf", {
+              n: conquest.totalStars,
+              max: conquest.maxStars,
+            })}
+          </p>
+          <p class="mode-card__help">{t("ui.mode.conquest.rules")}</p>
         </ModeCard>
       </div>
       {skirmish ? (

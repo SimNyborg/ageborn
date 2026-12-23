@@ -1,7 +1,7 @@
 """Brigand: Medieval Age common infantry, raider (CONTENT_PLAN 5.3). Dagger, double damage to bases, ~66 lu.
 
 Look (A11, PLAN.md): a wiry, shifty outlaw in a team hood with a short shoulder cape, a team tunic
-under a patched leather vest, a parchment kerchief over his nose and mouth (only the sly eyes and a
+under a patched leather vest, a dark kerchief over his nose and mouth (only the sly eyes and a
 big crooked nose show), olive-grey hose and soft boots. A lumpy parchment loot sack with a gold coin
 peeking out jingles on his back (its own joint, bouncing late), and a long dagger sits in his near
 hand, reversed for a backhand.
@@ -44,15 +44,15 @@ NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval lean sculpt as a rogue (a big hooked nose over the kerchief, sly
 # heavy lids, thin arched brows): the shifty one, a lean build; the kerchief keeps his jaw soft
-HEAD_TYPE = H.card("medieval", "lean", jaw="soft", nose="hook", nose_k=1.15, lid=0.42, lid_tilt=0.5, brow="arched",
-              beard=None, mouth="none", tone="tan")
+HEAD_TYPE = H.card("medieval", "lean", jaw="soft", nose="hook", nose_k=1.15, lid=0.28, lid_tilt=0.5, brow="arched",
+                   look=(-0.5, 0.0), beard=None, mouth="none", hair=None, hair_back="none", tone="fair")
 BUILD = "lean"
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#E6BE9A", "#3E332C")
 VEST = "#6E5A48"
 VEST_DK = "#4E4035"
 HOSE = "#6A6E5E"
 BOOT = "#55483D"
-PARCH = "#E8DFC8"
+KERCHIEF = "#4E4540"   # (Track FACES) a dark outlaw's kerchief: the hooded faces read apart by value
 SACK = "#CDBB98"
 STEEL = "#A7B0BB"
 GRIP = "#4A3A30"
@@ -66,7 +66,7 @@ LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
 LOOK_RIM = MW.RIM_SOLDIER
 MATERIAL_KINDS = MW.kinds({SKIN: "skin", HAIR: "fur", VEST: "leather", VEST_DK: "leather", HOSE: "cloth",
-                           BOOT: "leather", PARCH: "cloth", SACK: "cloth", STEEL: "iron", GRIP: "leather",
+                           BOOT: "leather", KERCHIEF: "cloth", SACK: "cloth", STEEL: "iron", GRIP: "leather",
                            GOLD: "gold", "team": "cloth"})
 
 HR = (0.0, B.ARM_Y["r"], B.HAND_Z)   # near hand (dagger)
@@ -146,7 +146,7 @@ def build(rig):
     rim = MW.cut_loop(hood, (6.6, 0, 50.0), (1, 0, 0.22))
     hood_face = F.Face(rig, "head", [hood])
     rig.part("head", hood, team=True)
-    rig.part("head", mask, PARCH)
+    rig.part("head", mask, KERCHIEF)
     # W2: the hood's face opening in a team-dark facing and two creases down its side (the cloth gathering)
     MW.piping(rig, "head", rim, 1.2)
     MW.folds(rig, "head", hood_face, [[(0.4, 56.5), (-1.4, 51.5), (-3.2, 46.2)],
@@ -179,6 +179,7 @@ def build(rig):
     g = Geo().blob((0.0, 4.0, 30.0), (8.6, 8.0, 9.8), p=2.2)
     rig.part("sack_loose", g, SACK)
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.6, 50.8))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 

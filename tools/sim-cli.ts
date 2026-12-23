@@ -22,6 +22,7 @@
  *   npx tsx tools/sim-cli.ts sigrows   --signatures n [--mode smoke|full] [--tiers 2,3,4] [--regions stone,bronze]
  *   npx tsx tools/sim-cli.ts bench     --signatures n [--runs 3] [--rounds 3] [--in-process]
  *   npx tsx tools/sim-cli.ts duels     --signatures n [--pairs a:b,c:d]
+ *   npx tsx tools/sim-cli.ts ablation  --signatures n [--proxy cover_ball] [--format short] [--matches 100]
  *
  * Every command writes `reports/<tool>.json` and `.md` (`--out <dir>` to change) and exits non-zero when
  * a DESIGN target fails, unless `--no-gate`. `smoke` is the CI size; `full` is the A2.14 size.
@@ -52,6 +53,7 @@ import { defaultWorkers, progressPrinter } from './lib/runner';
 import { createProxy, isProxyId, STRATEGIES, type ProxyId } from './proxies';
 import { exitCode, fmtClock, printChecks, REPORTS_DIR, writeReport, type Report } from './report';
 import { replaySections, runReplayVerify } from './replayVerify';
+import { ablationDefaults, ablationSections, runAblation } from './signatures/ablation';
 import { benchSections, runBench } from './signatures/bench';
 import { defaultDuels, duelsSections, runDuels } from './signatures/duels';
 import { formationsDefaults, formationsSections, runFormations } from './signatures/formations';
@@ -67,6 +69,9 @@ Commands:
                   --mode smoke|full --matches N (per card) --mirror N (per format) | --no-mirror
                   --formats short,standard (mirror formats; Full War only at gates, A18.3.4)
                   --cards a,b --card-format w1.stone (the window card tests play in) --tier 5 --level 7 --seed 1 --bound 6 (CI half-width) --no-scenarios
+                  --live-rows (with --signatures: each card's row also on the live content's rules, G1's reading)
+                  --variant <id> (with --signatures: every job but the live rows plays a content variant; G1's
+                  probes: revert.<card> plays today's card on the drop's content)
                   --deck 5|6|7 (troop slots the baseline fills; 5 = A2.14, 7 = every slot, A18.9)
   exploits        scripted exploit proxies vs the tier VII Balanced bot (A2.14); with --signatures n also the
                   drops' proxies (A18.17.14 G5: raider_rush, cover_ball, formation_ball, mono_momentum,
@@ -82,6 +87,7 @@ Commands:
                   per-card rows (each fort vs its age's wall in every one-age window)
                   --mode smoke|full --rows ${FORT_ROW_GROUPS.join(',')} --kinds ${FORT_KINDS.join(',')}
                   --formats short,standard --matches N --matches-full N --card-matches N --tier 7 --level 7 --seed 5001 --raw f.json
+                  --card-ages stone,bronze (the card rows' one-age windows; default every age)
   strength        AI tiers vs human-like scripted strategies, and adjacent tiers head to head
                   --mode smoke|full --matches N (per cell) --pairs N (per tier pair, 0 = none)
                   --tiers 2,4,6,8,10 --proxies a,b --formats short,standard,full --general echo --level 7 --seed 1
@@ -122,6 +128,10 @@ Commands:
   duels           fresh equal-gold duels on the drop's sim (the matrix harness, both ways): by default the Legion's
                   item 45 rows and each drop age's triangle (G8: Heavy beats Infantry >= 65)
                   --signatures n (required) --pairs a:b,c:d (a's score against b; any band reported 0-100)
+  ablation        G5's ablation: a proxy against tier VII on paired seeds, on the drop's content, the live content's
+                  rules, each drop-changed card of either plan reverted, the links off and the AI's drop-1 rules off;
+                  each entry's share of the drop's gain
+                  --signatures n (required) --proxy cover_ball --format short --matches N (per entry, 100)
 
 Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a target fails),
 --workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
@@ -134,10 +144,10 @@ const COMMON_FLAGS = ['out', 'gate', 'workers'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
   exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
   strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
-  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
+  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
   'replay-verify': [],
@@ -149,6 +159,7 @@ export const COMMAND_FLAGS: Record<string, readonly string[]> = {
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'level', 'seed', 'patch'],
   bench: ['signatures', 'runs', 'rounds', 'seed', 'in-process'],
   duels: ['signatures', 'pairs', 'patch'],
+  ablation: ['signatures', 'proxy', 'format', 'matches', 'tier', 'level', 'seed'],
 };
 
 /** `--formats short,full`: validated format ids, or the default. */
@@ -171,7 +182,13 @@ function mode(a: Args): BalanceMode {
   return m;
 }
 
-/** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
+/** `--live-rows` (balance): G1's live row beside each card's drop row (signature drop runs only). */
+function liveRowsFlag(a: Args): boolean {
+  if (!bool(a, 'live-rows', false)) return false;
+  if (!isDropRun()) throw new Error('--live-rows needs --signatures n (a signature drop above the live one)');
+  return true;
+}
+
 /** `--variant <id>`: a content variant every job plays (a diagnosis; signature drop runs only). */
 function variantFlag(a: Args): string | undefined {
   const v = str(a, 'variant', '');
@@ -181,6 +198,7 @@ function variantFlag(a: Args): string | undefined {
   return v;
 }
 
+/** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
 function outDir(a: Args): string {
   return str(a, 'out', dropReportDir(REPORTS_DIR, signatureDrop()));
 }
@@ -269,6 +287,7 @@ export async function main(argv: readonly string[]): Promise<number> {
       const d = balanceDefaults(mode(a));
       const cards = list(a, 'cards');
       const matches = int(a, 'matches', d.pairsPerCard * 2);
+      const variant = variantFlag(a);
       const report = await runBalance({
         ...d,
         pairsPerCard: Math.max(1, Math.ceil(matches / 2)),
@@ -283,11 +302,14 @@ export async function main(argv: readonly string[]): Promise<number> {
         mirror: bool(a, 'mirror', true) && int(a, 'mirror', d.mirrorMatches) > 0,
         scenarios: bool(a, 'scenarios', true),
         deck: Math.max(5, Math.min(7, int(a, 'deck', 5))),
+        ...(liveRowsFlag(a) ? { liveRows: true } : {}),
+        ...(variant ? { variant } : {}),
         workers,
         onProgress: progressPrinter('balance'),
       }, patchedGameContent());
       // A drop run's report names the window its card rows played in (G1 gates the one-age window).
       if (isDropRun() && str(a, 'card-format', '') !== '') report.params['cardFormat'] = str(a, 'card-format', '');
+      if (liveRowsFlag(a)) report.params['liveRows'] = true;
       writeCardsCsv(report, outDir(a));
       return finish(report, balanceSections(report), a);
     }
@@ -350,6 +372,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         matches: int(a, 'matches', d.matches),
         matchesFull: int(a, 'matches-full', d.matchesFull),
         cardMatches: int(a, 'card-matches', d.cardMatches),
+        ...(list(a, 'card-ages').length > 0 ? { cardAges: list(a, 'card-ages') } : {}),
         tier: int(a, 'tier', d.tier),
         level: int(a, 'level', d.level),
         seed: int(a, 'seed', d.seed),
@@ -462,6 +485,19 @@ export async function main(argv: readonly string[]): Promise<number> {
       if (!isDropRun()) throw new Error('bench needs --signatures n (a signature drop above the live one)');
       const report = await runBench({ runs: int(a, 'runs', 3), rounds: int(a, 'rounds', 3), seed: int(a, 'seed', 1), isolate: !bool(a, 'in-process', false) }, content, patchedGameContent());
       return finish(report, benchSections(report), a);
+    }
+    case 'ablation': {
+      if (!isDropRun()) throw new Error('ablation needs --signatures n (a signature drop above the live one)');
+      const d = ablationDefaults();
+      const proxy = str(a, 'proxy', d.proxy);
+      if (!isProxyId(proxy)) throw new Error(`unknown proxy "${proxy}"`);
+      const format = formatList([str(a, 'format', d.format)], [d.format])[0] ?? d.format;
+      const report = await runAblation(
+        { ...d, proxy, format, matchesPerEntry: int(a, 'matches', d.matchesPerEntry), tier: int(a, 'tier', d.tier), level: int(a, 'level', d.level), seed: int(a, 'seed', d.seed), workers, onProgress: progressPrinter('ablation') },
+        patchedGameContent(),
+        content,
+      );
+      return finish(report, ablationSections(report), a);
     }
     case 'duels': {
       if (!isDropRun()) throw new Error('duels needs --signatures n (a signature drop above the live one)');

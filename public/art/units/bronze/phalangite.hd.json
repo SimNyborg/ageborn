@@ -1781,15 +1781,15 @@
     "x": 1215,
     "y": 1164,
     "w": 314,
-    "h": 115
+    "h": 120
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 148,
-    "y": 287,
+    "y": 282,
     "w": 314,
-    "h": 115
+    "h": 120
    },
    "sourceSize": {
     "w": 772,

@@ -54,9 +54,12 @@ ANCHORS = {"head": (2, 62), "hitCenter": (0, 30), "muzzle": (39, 27)}  # muzzle:
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval round sculpt (jowls and a double chin, a big rosy bulb nose,
-# smiling lidded eyes under worried-up brows) with his tonsure: the jolly one of the age, a heavy build
-HEAD_TYPE = H.card("medieval", "round", hair="tonsure", marks=(), tone="rosy")
-BUILD = "heavy"
+# smiling lidded eyes under worried-up brows) with his tonsure: the jolly one of the age (his robe already reads
+# round)
+HEAD_TYPE = H.card("medieval", "round", hair="tonsure", jaw="soft", nose_k=0.85, marks=(), lid=1.0, brow_dz=0.8,
+                   tone="rosy")
+BUILD = "standard"   # heavy measured 1.060 x the shipped HD pixels (limit 1.02): the robe already reads round
+# (with the jowls and a full bulb nose the frames grew 3 px forward and the HD sheet packed 1.027 x: a soft jaw)
 SKIN, HAIR = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5E4C3E")
 CHEEK = "#E2AE9E"
 ROPE = "#CDBB92"
@@ -198,6 +201,7 @@ def build(rig):
     rig.part("rock", g, ROCK)
     rig.track("muzzle", "sling", (x, y - 1.0, z - SLING))
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.23, 48.01))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

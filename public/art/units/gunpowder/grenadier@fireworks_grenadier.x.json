@@ -2,8 +2,8 @@
  "frames": {
   "grenadier@fireworks_grenadier_attack_b_03": {
    "frame": {
-    "x": 2,
-    "y": 104,
+    "x": 184,
+    "y": 2,
     "w": 76,
     "h": 95
    },
@@ -26,17 +26,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_03_team": {
    "frame": {
-    "x": 199,
-    "y": 200,
-    "w": 53,
+    "x": 202,
+    "y": 101,
+    "w": 55,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 102,
+    "x": 100,
     "y": 106,
-    "w": 53,
+    "w": 55,
     "h": 81
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "grenadier@fireworks_grenadier_attack_b_04": {
    "frame": {
-    "x": 2,
-    "y": 2,
+    "x": 120,
+    "y": 106,
     "w": 78,
     "h": 98
    },
@@ -74,8 +74,8 @@
   },
   "grenadier@fireworks_grenadier_attack_b_04_team": {
    "frame": {
-    "x": 2,
-    "y": 203,
+    "x": 57,
+    "y": 118,
     "w": 58,
     "h": 79
    },
@@ -98,8 +98,8 @@
   },
   "grenadier@fireworks_grenadier_attack_b_05": {
    "frame": {
-    "x": 82,
-    "y": 104,
+    "x": 57,
+    "y": 2,
     "w": 59,
     "h": 112
    },
@@ -122,17 +122,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_05_team": {
    "frame": {
-    "x": 199,
-    "y": 106,
-    "w": 50,
+    "x": 264,
+    "y": 2,
+    "w": 49,
     "h": 90
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 103,
+    "x": 104,
     "y": 96,
-    "w": 50,
+    "w": 49,
     "h": 90
    },
    "sourceSize": {
@@ -146,7 +146,7 @@
   },
   "grenadier@fireworks_grenadier_attack_b_06": {
    "frame": {
-    "x": 145,
+    "x": 120,
     "y": 2,
     "w": 60,
     "h": 100
@@ -170,17 +170,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_06_team": {
    "frame": {
-    "x": 84,
-    "y": 2,
-    "w": 49,
+    "x": 2,
+    "y": 119,
+    "w": 51,
     "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
+    "x": 106,
     "y": 103,
-    "w": 49,
+    "w": 51,
     "h": 84
    },
    "sourceSize": {
@@ -194,17 +194,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_07": {
    "frame": {
-    "x": 145,
-    "y": 106,
-    "w": 50,
+    "x": 2,
+    "y": 2,
+    "w": 51,
     "h": 113
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 105,
+    "x": 104,
     "y": 86,
-    "w": 50,
+    "w": 51,
     "h": 113
    },
    "sourceSize": {
@@ -218,17 +218,17 @@
   },
   "grenadier@fireworks_grenadier_attack_b_07_team": {
    "frame": {
-    "x": 209,
-    "y": 2,
-    "w": 45,
+    "x": 264,
+    "y": 96,
+    "w": 46,
     "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 108,
+    "x": 107,
     "y": 93,
-    "w": 45,
+    "w": 46,
     "h": 89
    },
    "sourceSize": {
@@ -277,15 +277,15 @@
   "image": "grenadier@fireworks_grenadier.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 256,
-   "h": 284
+   "w": 320,
+   "h": 208
   },
   "scale": "1.5",
   "ageborn": {
    "visualId": "unit.grenadier@fireworks_grenadier",
    "name": "Grenadier",
    "heightLu": 76,
-   "widthLu": 41.5,
+   "widthLu": 42.3,
    "pxPerLu": 1.23,
    "feetPx": [
     121.0,

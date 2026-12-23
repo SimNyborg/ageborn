@@ -15,7 +15,7 @@ describe('first-seen signature captions', () => {
   it('have their strings', () => {
     for (const f of SIG_CAPTION_FAMILIES) expect(i18n.t(sigCaptionKey(f)), f).not.toBe(sigCaptionKey(f));
     expect(i18n.t('hint.sig.raider')).toBe('Raiders run past shooters. Block them with melee.');
-    expect(i18n.t('hint.sig.testudo')).toBe('Tortoise! Arrows glance off; melee breaks it.');
+    expect(i18n.t('hint.sig.testudo')).toBe('Tortoise: arrows glance off; melee breaks it.');
   });
 
   it('fire from their events, once each, one at a time for 5 s', () => {

@@ -22,6 +22,7 @@ import math
 
 from ageborn_art import colors as CC
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import gait as G
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -39,6 +40,9 @@ FEET = (104, 192)
 ANCHORS = {"head": (2, 62), "hitCenter": (0, 30)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone youth (a small chin, a button nose, big bright eyes with big pupils
+# looking up) with his own topknot, freckles and gap-tooth grin: the age's starter slinger
+HEAD_TYPE = H.card("stone", "youth", hair=None, marks=(), look=(0.3, 0.3), lid=0.2, tone=None)
 SKIN = "#E8C9AD"
 FRECKLE = "#C99B7E"
 HAIR = "#6B5445"
@@ -152,25 +156,15 @@ def build(rig):
     rig.part("pouch", g, ROCK, outline=0.8)
 
     # head: round, youthful, big eyes, small nose, freckles, a tooth-gap grin; topknot with a pin
-    head = Geo().blob((2, 0, 47.5), (10.4, 10.0, 10.4), p=2.25)
-    head.blob((5.5, 0, 42.4), (7.2, 8.2, 5.2), p=2.2)
-    head.blob((12.8, -0.5, 46.6), (2.8, 2.5, 2.5), p=2.0)  # nose
     hair = Geo().blob((-2.6, 0, 54.4), (9.6, 10.6, 5.6), p=2.2)
     hair.blob((-8.2, 0, 48.2), (4.6, 9.4, 7.6), p=2.2)
-    eyes = Geo()
-    for y in (-4.6, 3.8):
-        eyes.blob((10.6, y, 48.6), (4.0, 3.9, 4.9))
-    pup = Geo()
-    for y in (-4.6, 3.8):
-        pup.blob((13.7, y - 0.4, 48.2), (1.5, 2.4, 2.6))
     band = Geo().lathe([(10.0, 0), (10.9, 0.4), (10.9, 3.0), (9.6, 3.4)], (1.6, 0, 52.4),
                        (0.2, 0, 55.6), segs=22)
-    face = F.Face(rig, "head", [head, hair, eyes, pup, band])
-    rig.part("head", head, SKIN)
+    # (Track FACES, heads.py) the Stone youth's sculpt, button nose and big bright eyes in his own head frame
+    face = H.head(rig, HEAD_TYPE, skin=SKIN, hair=HAIR, c=(2, 0, 47.5), r=(10.4, 10.0, 10.4), cx=11.8, cz=48.6,
+                  nose=(12.8, -0.5, 46.6), eye_dy=(-4.6, 3.8), eye_r=(4.0, 3.9, 4.9), pupil_r=(1.5, 2.4, 2.6),
+                  mouth_x=12.2, mouth_dz=-5.8, capped=True, extra_geos=[hair, band], own=("brow", "mouth", "hair"))
     rig.part("head", hair, HAIR, finish="hair")
-    rig.part("head", eyes, EYE, highlight=False)
-    rig.joint("pupils", "head", (13.7, 0, 48.2))
-    rig.part("pupils", pup, PUPIL, outline=0)
     rig.part("head", band, team=True, outline=0.8)
     g = Geo()
     c = face.hit(9.5, 43.8)
@@ -234,7 +228,6 @@ def build(rig):
     face.decal(g, c - face.view * 0.25, [(-1.4, 0.5), (-0.3, 0.2), (-0.3, -0.4), (-1.2, -0.3)], 0.4)
     face.decal(g, c - face.view * 0.25, [(0.4, 0.3), (1.5, 0.7), (1.3, -0.3), (0.4, -0.4)], 0.4)
     rig.part("mouth", g, TOOTH, outline=0, highlight=False)
-    face.eye_marks([(13.4, 48.6)], 4.0, SKIN)
     face.mouths((12.3, 42.4), 5.6)
 
     # team leg wraps below the knee (they show in the walk)
@@ -297,6 +290,7 @@ def build(rig):
     TIP, FR = tip, fr
     ARM_R = body.arm("r", "sling", tip)
     ARM_L = body.arm("l")
+    H.pin_head(rig, (0.53, 48.7))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (W0 COMMON C1)
         _damage_spots(rig)
 

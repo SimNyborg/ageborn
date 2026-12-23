@@ -986,7 +986,7 @@
   },
   "mangonel_cart_attack_06_team": {
    "frame": {
-    "x": 479,
+    "x": 478,
     "y": 777,
     "w": 127,
     "h": 84
@@ -1154,7 +1154,7 @@
   },
   "mangonel_cart_hit_00": {
    "frame": {
-    "x": 381,
+    "x": 380,
     "y": 572,
     "w": 151,
     "h": 100
@@ -1226,7 +1226,7 @@
   },
   "mangonel_cart_hit_01_team": {
    "frame": {
-    "x": 610,
+    "x": 609,
     "y": 777,
     "w": 132,
     "h": 82
@@ -1274,7 +1274,7 @@
   },
   "mangonel_cart_hit_02_team": {
    "frame": {
-    "x": 746,
+    "x": 745,
     "y": 777,
     "w": 134,
     "h": 77
@@ -1322,7 +1322,7 @@
   },
   "mangonel_cart_hit_03_team": {
    "frame": {
-    "x": 884,
+    "x": 883,
     "y": 777,
     "w": 138,
     "h": 73
@@ -1466,7 +1466,7 @@
   },
   "mangonel_cart_die_01_team": {
    "frame": {
-    "x": 344,
+    "x": 343,
     "y": 777,
     "w": 131,
     "h": 84
@@ -1514,7 +1514,7 @@
   },
   "mangonel_cart_die_02_team": {
    "frame": {
-    "x": 755,
+    "x": 754,
     "y": 678,
     "w": 140,
     "h": 90
@@ -1564,15 +1564,15 @@
    "frame": {
     "x": 2,
     "y": 777,
-    "w": 167,
+    "w": 166,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 66,
+    "x": 67,
     "y": 102,
-    "w": 167,
+    "w": 166,
     "h": 88
    },
    "sourceSize": {
@@ -1586,17 +1586,17 @@
   },
   "mangonel_cart_die_04": {
    "frame": {
-    "x": 536,
+    "x": 535,
     "y": 572,
-    "w": 226,
+    "w": 225,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 42,
+    "x": 43,
     "y": 105,
-    "w": 226,
+    "w": 225,
     "h": 99
    },
    "sourceSize": {
@@ -1610,7 +1610,7 @@
   },
   "mangonel_cart_die_04_team": {
    "frame": {
-    "x": 578,
+    "x": 577,
     "y": 678,
     "w": 173,
     "h": 91
@@ -1636,15 +1636,15 @@
    "frame": {
     "x": 153,
     "y": 572,
-    "w": 224,
+    "w": 223,
     "h": 100
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 44,
+    "x": 45,
     "y": 105,
-    "w": 224,
+    "w": 223,
     "h": 100
    },
    "sourceSize": {
@@ -1682,17 +1682,17 @@
   },
   "mangonel_cart_die_06": {
    "frame": {
-    "x": 766,
+    "x": 764,
     "y": 572,
-    "w": 226,
+    "w": 225,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 43,
+    "x": 44,
     "y": 106,
-    "w": 226,
+    "w": 225,
     "h": 99
    },
    "sourceSize": {
@@ -1732,15 +1732,15 @@
    "frame": {
     "x": 354,
     "y": 678,
-    "w": 220,
+    "w": 219,
     "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 46,
+    "x": 47,
     "y": 112,
-    "w": 220,
+    "w": 219,
     "h": 92
    },
    "sourceSize": {
@@ -1754,7 +1754,7 @@
   },
   "mangonel_cart_die_07_team": {
    "frame": {
-    "x": 173,
+    "x": 172,
     "y": 777,
     "w": 167,
     "h": 87

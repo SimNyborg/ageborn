@@ -34,6 +34,7 @@ import math
 
 from ageborn_art import face as F
 from ageborn_art import gait as GT
+from ageborn_art import heads as H
 from ageborn_art import kit_gunpowder as G
 from ageborn_art import kit_medieval as K
 from ageborn_art import moves as M
@@ -71,6 +72,10 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.2
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial bruiser (a square jaw, a broken nose, small deep-set eyes) with
+# stubble: the mortar's gunner
+HEAD_TYPE = H.card("industrial", "bruiser", hair=None, beard="stubble", moustache=None, tone="warm")
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({B.SKIN: "skin", B.HAIR: "fur", I.DENIM: "cloth", PUTTEE: "cloth", PUTTEE_DK: "cloth",
                            "#8C826C": "cloth", CANVAS_DK: "cloth", I.LEATHER: "leather", B.LEATHER: "leather",
                            SHOE: "leather", I.COAL_LT: "cloth", MORTAR: "iron", TUBE_HI: "iron", SOOT: "iron",
@@ -207,11 +212,10 @@ def build(rig):
     g = Geo().blob((0.4, 0, 19.8), (10.6, 9.8, 1.6), p=3.0)
     rig.part("torso", g, B.LEATHER)
 
-    head = G.head_geos(center=(2, 0, 48.6), nose=(14.2, -0.6, 47.0))
     hair = Geo().blob((-5.6, 0, 47.0), (6.0, 10.6, 6.6), p=2.2)
-    K.face2(rig, [head, hair], B.SKIN, cx=12.2, cz=50.0, eye_dy=(-4.6, 4.4),
-            eye_r=(3.8, 3.6, 4.5), brow=B.HAIR, mouth_dz=-8.4, mouth_x=13.6, eye_at=(14.0, 50.2), mark_r=4.2)
-    rig.part("head", head, B.SKIN)
+    H.head(rig, HEAD_TYPE, skin=B.SKIN, hair=B.HAIR, c=(2, 0, 48.6), r=(11.6, 11.0, 11.4), cx=12.2, cz=50.0,
+           nose=(14.2, -0.6, 47.0), eye_dy=(-4.6, 4.4), eye_r=(3.8, 3.6, 4.5), mouth_x=13.6, mouth_dz=-8.4,
+           capped=True, extra_geos=[hair], brow_hex=B.HAIR)
     rig.part("head", hair, B.HAIR, finish="hair")
     rig.joint("hat", "head", HAT_C)
     _cap(rig, "hat")
@@ -262,6 +266,7 @@ def build(rig):
     g = Geo().blob((mouth[0] + ax[0] * 3.0, my - 2, mouth[2] + ax[2] * 3.0), (2.4, 1.6, 3.6), p=2.0, rot=(0, -25, 0))
     rig.part("flash", g, glow=B.FLASH_CORE, outline=0)
     G.smoke_cloud(rig, "root", (mouth[0] + 6.0, -14.0, mouth[2] + 10.0), size=1.0)
+    H.pin_head(rig, (2.88, 48.37))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

@@ -181,16 +181,10 @@ regeneration (G1).
 | M3 | The testudo and squads of 4 | SIM-B | done (90c1b7b, merged eda76a2, 2026-12-15); CONTENT regenerates `counters.sig1.json` (job 2) |
 | M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | done (625892b, 2026-12-15): it plays every drop-1 kind and formation, and a test counts them |
 | G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
-| T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner |
-| R | The owner's video check, then the switch-on | lead | `SIM_VERSION` 11.0.0, live |
+| T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner; the lead's T on the drop's regenerated matrix done (2026-12-22, `sig1-4896cdb9`), GATES' table on the final tree next |
+| R | The owner's video check, then the switch-on (section 9) | lead | `SIM_VERSION` 11.0.0, live |
 
-**The switch-on checklist (the lead's commit, after the owner's check):** `LIVE_SIGNATURE_DROP` 1; `SIM_VERSION`
-11.0.0 and goldens 01-17 re-recorded for the string (their hashes unchanged) plus golden 18; `counters.sig1.json`
-becomes `counters.json`; the clips and sounds installed; captions on; DESIGN A18.17's status line says "built";
-`docs/PROGRESS.md` and `docs/decisions.md` updated. CONTENT's note (its report, question 4): the tests that compile
-`raw` directly and compare with `content.hash` (`compile.test.ts`, `signatures.schema.test.ts`) then need the patched
-tables (`applySignatures(raw, metaTables, 1)`), and `signatures.test.ts`, which pins `LIVE_SIGNATURE_DROP` 0 on
-purpose, changes with the switch.
+The switch-on checklist is R4 in section 9.
 
 ## 8. Effort (agent-days, from A18.17.15)
 
@@ -206,3 +200,60 @@ purpose, changes with the switch.
 | ART clips (inside the waves) and the Legion's model | 1 + 3-4 |
 | AUDIO | 1.5 |
 | **Total** | **about 38-46** |
+
+## 9. Milestone R: the owner's video check, then the switch-on
+
+Four steps; each starts when the one before it is done. The lead owns R and the switch-on commit; the orchestrator
+merges and deploys.
+
+**R1. Green first.**
+- GATES' table on the final tree at release size (A18.17.14: G1 at 2,000 mirrored matches and ±3, G5 with Full War,
+  G9's bench, G10's captures), with G1's baseline probes. Every red row is either fixed (a T follow-up on the drop's
+  own matrix, then the table again) or reported to the owner with the lead's reading and a lever; the owner decides on
+  the reported rows before R3.
+- The open findings closed or reported: the Crossbowman (G1), the Mammoth Matriarch, Bronze Colossus, Siege Belfry and
+  Kennel Master (G3), the Destrier Knight's charge (the Greatsword probe), the camps' levies (G7), and the bot's
+  shield-ball read of the Legion's testudo (`legion_screen`, G5).
+- Every track merged into `main-ipy06f`: VIEW's tells, UI's chips, lines, card detail and captions, AUDIO's sounds,
+  ART's W1 and W2 pose clips. The Legion ships only with its model, clips and sounds; otherwise it stays held back
+  (`released: false`) and the switch goes on without it.
+
+**R2. REVIEW job 9: drop 1 in play** (`?dev=1&sig=1`, 844 × 390 and 1280 × 720): the art and tells at game scale next
+to their neighbours, the UI (chips, Strong and Weak lines, the card detail, captions, glyphs), the strings against the
+copy guide and the tuned numbers, the AI-tells pass (`docs/research/ai-tells.md` Part 8), the bots' use of the
+mechanics, a new player's first matches and the first War Path levels. Exit: no S1 or S2 open.
+
+**R3. The owner's video** (`video-1.md`): about 2 minutes 15 seconds of real battles at phone size, each signature
+mechanic once, recorded after R1 and R2 on the tree REVIEW passed; the orchestrator cuts it and writes the Danish
+words. Exit: the owner says go, or the owner's changes go back to R1 or R2.
+
+**R4. The switch-on commit** (the lead's, one commit on `sig`, merged to `main` by the orchestrator; the Pages deploy
+ships it):
+- `LIVE_SIGNATURE_DROP` 1; `SIM_VERSION` 11.0.0.
+- Goldens 01-17 re-recorded for the version string only (they play the frozen fixture, so their hashes stay), golden 18
+  too.
+- The live content hash moves on purpose: CONTENT's live-hash pin takes the new hash; `signatures.test.ts` (pins drop
+  0), `compile.test.ts` and `signatures.schema.test.ts` (compile `raw` directly) follow, as CONTENT noted.
+- `counters.json` regenerated on the live drop (drop 1, the summon duel); `counters.sig1.json` and its lazy import go.
+- The AI's live regression (`src/ai/test/signatures.live.test.ts`) re-recorded: the bots' drop-1 rules are live play.
+- Chips, lines, captions and tells need no switch of their own (they read the content's fields): check that nothing
+  else reads `LIVE_SIGNATURE_DROP`. The tools' live drop is drop 1; drop 2's G1 reads drop 1 as its live row.
+- Saves: no change (A18.17.13): saves key cards by id, and the captions count in `SaveDoc.tutorial.hintsShown`. Stored
+  replays read "Recorded on an older build" (D8: the hash and the version differ). A Ladder match open at the deploy
+  counts as a Retreat on the next boot (`abandon.ts`), as with any deploy. The preview's own storage
+  (`ageborn.sig1/`) stays; nothing reads it after the switch.
+- The War Path: its levels play the changed cards and the Generals' drop-1 plans. GATES runs each region's levels at
+  their Normal tier with a new-player stand-in, drop against live; a level that moves more than 10 points is retuned
+  through its own numbers or reported. REVIEW plays the first two levels of Stone, Bronze and Medieval and reads the
+  map texts that name a changed card or mechanic. The onboarding e2e (matches 1 and 2 on Stone, where the Bonker now
+  staggers) is green on the switched content.
+- The release notes, `docs/signatures/release-1.md`: what changed for players (the families, the formations, every
+  changed card's line from A18.17.7, the Legion if it ships) and A15.20's risk note (raids in new players' games and
+  the hold-back order, held balls, the stagger). The orchestrator writes the owner's Danish summary.
+- The docs: DESIGN A18.17's status line ("built and live"), A18.17.13 in the past tense, PLAN section 7's R row,
+  `docs/PROGRESS.md`, `docs/decisions.md`.
+- Checks before the commit: tsc (both), eslint, the whole vitest suite, the e2e suite (onboarding and the UI budget
+  included), a production build (the drop's rows and matrix now ship in the main bundle), and a smoke table on the
+  switched live content (a G1 sample and G7's rows) that matches the drop's table.
+- Rollback: one revert commit (`LIVE_SIGNATURE_DROP` 0, `SIM_VERSION` 10.0.0). Saves are untouched either way;
+  replays recorded on the drop then read as "older build".

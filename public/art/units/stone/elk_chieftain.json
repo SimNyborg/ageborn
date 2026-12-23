@@ -1660,15 +1660,15 @@
    "frame": {
     "x": 3387,
     "y": 415,
-    "w": 157,
+    "w": 154,
     "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 121,
+    "x": 124,
     "y": 205,
-    "w": 157,
+    "w": 154,
     "h": 63
    },
    "sourceSize": {

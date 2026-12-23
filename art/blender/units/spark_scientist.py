@@ -31,6 +31,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -66,6 +67,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 0.85          # (1.2 and 1.0 held the extras' highlight share at 0.101-0.105: sparks and brass)
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = dict(IW.RIM_SOLDIER, lift=0.42)   # a softer rim (its edge light counted as highlight)
+# the head (Track FACES, item 55 T-R2): the Industrial elder with a pointed nose, wide manic eyes with tiny pupils and
+# bushy white brows under his own wild white hair, grinning: the scientist, a lean build
+HEAD_TYPE = H.card("industrial", "elder", hair=None, beard=None, moustache=None, nose="pointed", eyes="wide", lid=0.0,
+                   pupil_k=0.6, brow="bushy", brow_w=1.4, mouth="grin", tone="porcelain")
+BUILD = "lean"
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", WHITE: "fur", I.CREAM: "cloth", KI.CREAM: "cloth", GREY: "cloth",
                            GREY_DK: "cloth", SCORCH: "cloth", RUBBER: "polymer", I.COAL_LT: "cloth", I.COAL: "leather",
                            I.LEATHER: "leather", I.BRASS: "bronze", I.BRASS_LT: "bronze", BRASS_HI: "bronze",
@@ -119,7 +126,7 @@ def build(rig):
     g = Geo().blob((8.8, -1.6, 36.8), (1.6, 3.2, 1.6), p=2.4)
     rig.part("torso", g, I.COAL_LT, outline=0.4)                          # bow tie
 
-    KI.head_face(rig, brow=WHITE, brow_angry=False, mouth_dz=-9.2)
+    KI.head_face(rig, spec=HEAD_TYPE, brow=WHITE, brow_angry=False, mouth_dz=-9.2)
     I.moustache(rig, WHITE, curl=False, big=0.9)
     rig.secondary("hair", "head", (-4.0, 0, 52.0), (-6.0, 0, 60.0), max_deg=20, gain=1.4)
     g = Geo()
@@ -154,6 +161,8 @@ def build(rig):
     rig.part("casing", g, glow=SPARK, outline=0)
     I.fuse_spark(rig, "gun", (muzzle[0] - 1.0, muzzle[1] - 1.0, muzzle[2] + 2.0), size=1.4, name="crackle")
     MUZ.append(muzzle)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.67, 48.41), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

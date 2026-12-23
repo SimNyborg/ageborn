@@ -34,6 +34,7 @@ import math
 
 from ageborn_art import aimed as AIMED
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import moves as M
 from ageborn_art import rigs_industrial as I
@@ -67,6 +68,12 @@ DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = 1.0
 LOOK_SHADE = IW.SHADE_SOLDIER
 LOOK_RIM = IW.RIM_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Industrial round type (jowls, a bulb nose) with proud half-lids, his nose
+# in the air and his own waxed black handlebar moustache: the bandmaster, a stocky build
+HEAD_TYPE = H.card("industrial", "round", hair=None, beard=None, moustache=None, lid=0.36, smile_lid=0.0,
+                   look=(0.2, 0.35), brow="arched", mouth="smirk", tone="rosy")
+BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, I.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = IW.kinds({I.SKIN: "skin", BLACK: "leather", GLOVE: "cloth", I.CREAM: "cloth", I.CREAM_DK: "cloth",
                            STRIPE_DK: "cloth", I.DENIM: "cloth", DENIM_DK: "cloth", I.LEATHER_DK: "leather",
                            I.BRASS: "bronze", I.BRASS_LT: "bronze", BRASS_HI: "bronze", "team": "cloth"})
@@ -140,7 +147,7 @@ def build(rig):
     rig.part("coattail", g, team=True)
     _coat_detail(rig)
 
-    face = KI.head_face(rig, brow=BLACK, brow_angry=False, mouth_dz=-9.4, mouth_w=5.4)
+    face = KI.head_face(rig, spec=HEAD_TYPE, brow=BLACK, brow_angry=False, mouth_dz=-9.4, mouth_w=5.4)
     del face
     I.moustache(rig, BLACK, curl=True, big=1.2)
     I.sideburns(rig, BLACK)
@@ -166,6 +173,8 @@ def build(rig):
     rig.joint("baton", "hand_l", FIST_L)
     _baton(rig, "baton", FIST_L)
     rig.track("batonTip", "baton", BATON_TIP)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.67, 48.41), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry
         _damage_spots(rig)
 

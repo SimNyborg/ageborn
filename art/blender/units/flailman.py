@@ -44,10 +44,10 @@ ANCHORS = {"head": (2, 64), "hitCenter": (0, 32)}
 NO_RETIME = True
 
 # the head (Track FACES, item 55 T-R2): the Medieval round sculpt as a brawler (jowls under a black full beard and
-# moustache, a rosy bulb nose, an angry brow, a toothy grin): the burly one, a heavy build
-HEAD_TYPE = H.card("medieval", "round", beard="full", moustache="bushy", brow="angry", brow_w=1.3, mouth="grin", lid=0.12,
-              marks=(), hair="crop", hair_col="black", tone="olive")
-BUILD = "heavy"
+# moustache, a rosy bulb nose, an angry brow, a toothy grin): the burly one, a stocky build
+HEAD_TYPE = H.card("medieval", "round", beard="full", moustache="bushy", brow="angry", brow_w=1.3, mouth="grin",
+                   lid=0.36, lid_tilt=0.8, smile_lid=0.4, marks=(), hair="crop", hair_col="black", tone="olive")
+BUILD = "stocky"   # (heavy overshoots the +2% pixel budget: the Friar measured 1.060)
 SKIN, BEARD = H.head_colors(HEAD_TYPE, "#EBC4A0", "#5C4636")
 LEATHER = "#6B5647"
 LEATHER_DK = "#4E3F33"
@@ -175,6 +175,7 @@ def build(rig):
     g = Geo().sphere((22.0, -10.0, 30.0), BALL_R, cuts=3)
     rig.part("flail_loose", g, IRON, finish="metal")
     H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.87, 45.57))   # the head tracker stays where the shipped head put it
     _damage_spots(rig)
 
 

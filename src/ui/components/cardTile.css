@@ -295,16 +295,23 @@
 .ui-card.is-locked .ui-card__name {
   color: var(--ui-text-3);
 }
+/* The class under the name: its glyph and word in sentence case, the tile's one class mark (item 55, T-U6; the
+   corner glyph shows only on tiles without a name). */
 .ui-card__classname {
-  display: block;
-  margin: 1px -8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin: 2px -8px 0;
   color: color-mix(in srgb, var(--cls, #fff) 55%, #fff);
   font-size: var(--ui-fs-tag);
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-weight: 700;
   line-height: 1.15;
-  text-transform: uppercase;
   white-space: nowrap;
+}
+.ui-card__classname .ui-class-icon,
+.ui-card__classname .ui-fort-badge {
+  flex: none;
 }
 /* Copies under the tile (Army grid): 16 tall with the numbers inside at 12 px (3.6 progress bars). */
 .ui-card .ui-copies {

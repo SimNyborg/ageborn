@@ -2,7 +2,7 @@
  "frames": {
   "field_surgeon_attack_b_01": {
    "frame": {
-    "x": 561,
+    "x": 563,
     "y": 104,
     "w": 65,
     "h": 98
@@ -28,7 +28,7 @@
    "frame": {
     "x": 68,
     "y": 224,
-    "w": 42,
+    "w": 44,
     "h": 70
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 92,
     "y": 100,
-    "w": 42,
+    "w": 44,
     "h": 70
    },
    "sourceSize": {
@@ -50,7 +50,7 @@
   },
   "field_surgeon_attack_b_02": {
    "frame": {
-    "x": 385,
+    "x": 386,
     "y": 2,
     "w": 68,
     "h": 99
@@ -74,7 +74,7 @@
   },
   "field_surgeon_attack_b_02_team": {
    "frame": {
-    "x": 1042,
+    "x": 1043,
     "y": 2,
     "w": 44,
     "h": 71
@@ -98,7 +98,7 @@
   },
   "field_surgeon_attack_b_03": {
    "frame": {
-    "x": 597,
+    "x": 598,
     "y": 2,
     "w": 71,
     "h": 95
@@ -122,7 +122,7 @@
   },
   "field_surgeon_attack_b_03_team": {
    "frame": {
-    "x": 1065,
+    "x": 1067,
     "y": 150,
     "w": 44,
     "h": 69
@@ -146,7 +146,7 @@
   },
   "field_surgeon_attack_b_04": {
    "frame": {
-    "x": 630,
+    "x": 632,
     "y": 101,
     "w": 71,
     "h": 94
@@ -170,7 +170,7 @@
   },
   "field_surgeon_attack_b_04_team": {
    "frame": {
-    "x": 1144,
+    "x": 1145,
     "y": 2,
     "w": 45,
     "h": 68
@@ -194,7 +194,7 @@
   },
   "field_surgeon_attack_b_05": {
    "frame": {
-    "x": 114,
+    "x": 116,
     "y": 109,
     "w": 85,
     "h": 101
@@ -218,7 +218,7 @@
   },
   "field_surgeon_attack_b_05_team": {
    "frame": {
-    "x": 964,
+    "x": 966,
     "y": 78,
     "w": 42,
     "h": 72
@@ -242,7 +242,7 @@
   },
   "field_surgeon_attack_b_06": {
    "frame": {
-    "x": 900,
+    "x": 902,
     "y": 97,
     "w": 60,
     "h": 89
@@ -266,7 +266,7 @@
   },
   "field_surgeon_attack_b_06_team": {
    "frame": {
-    "x": 1124,
+    "x": 1126,
     "y": 222,
     "w": 56,
     "h": 67
@@ -292,7 +292,7 @@
    "frame": {
     "x": 71,
     "y": 2,
-    "w": 51,
+    "w": 52,
     "h": 103
    },
    "rotated": false,
@@ -300,7 +300,7 @@
    "spriteSourceSize": {
     "x": 86,
     "y": 83,
-    "w": 51,
+    "w": 52,
     "h": 103
    },
    "sourceSize": {
@@ -314,7 +314,7 @@
   },
   "field_surgeon_attack_b_07_team": {
    "frame": {
-    "x": 516,
+    "x": 518,
     "y": 207,
     "w": 45,
     "h": 73
@@ -338,7 +338,7 @@
   },
   "field_surgeon_attack_up45_02": {
    "frame": {
-    "x": 188,
+    "x": 189,
     "y": 2,
     "w": 55,
     "h": 101
@@ -362,7 +362,7 @@
   },
   "field_surgeon_attack_up45_02_team": {
    "frame": {
-    "x": 161,
+    "x": 163,
     "y": 214,
     "w": 41,
     "h": 76
@@ -386,7 +386,7 @@
   },
   "field_surgeon_attack_up45_03": {
    "frame": {
-    "x": 760,
+    "x": 762,
     "y": 197,
     "w": 65,
     "h": 91
@@ -410,8 +410,8 @@
   },
   "field_surgeon_attack_up45_03_team": {
    "frame": {
-    "x": 1228,
-    "y": 72,
+    "x": 1230,
+    "y": 144,
     "w": 47,
     "h": 64
    },
@@ -434,7 +434,7 @@
   },
   "field_surgeon_attack_up45_04": {
    "frame": {
-    "x": 808,
+    "x": 809,
     "y": 2,
     "w": 64,
     "h": 91
@@ -458,8 +458,8 @@
   },
   "field_surgeon_attack_up45_04_team": {
    "frame": {
-    "x": 1173,
-    "y": 74,
+    "x": 1230,
+    "y": 2,
     "w": 48,
     "h": 67
    },
@@ -482,7 +482,7 @@
   },
   "field_surgeon_attack_up45_05": {
    "frame": {
-    "x": 247,
+    "x": 248,
     "y": 2,
     "w": 77,
     "h": 100
@@ -506,7 +506,7 @@
   },
   "field_surgeon_attack_up45_05_team": {
    "frame": {
-    "x": 311,
+    "x": 313,
     "y": 210,
     "w": 46,
     "h": 75
@@ -530,7 +530,7 @@
   },
   "field_surgeon_attack_up45_06": {
    "frame": {
-    "x": 765,
+    "x": 767,
     "y": 98,
     "w": 65,
     "h": 91
@@ -554,7 +554,7 @@
   },
   "field_surgeon_attack_up45_06_team": {
    "frame": {
-    "x": 1059,
+    "x": 1061,
     "y": 77,
     "w": 56,
     "h": 69
@@ -578,7 +578,7 @@
   },
   "field_surgeon_attack_up45_07": {
    "frame": {
-    "x": 328,
+    "x": 329,
     "y": 2,
     "w": 53,
     "h": 100
@@ -602,7 +602,7 @@
   },
   "field_surgeon_attack_up45_07_team": {
    "frame": {
-    "x": 259,
+    "x": 261,
     "y": 211,
     "w": 48,
     "h": 75
@@ -626,7 +626,7 @@
   },
   "field_surgeon_attack_up70_02": {
    "frame": {
-    "x": 126,
+    "x": 127,
     "y": 2,
     "w": 58,
     "h": 101
@@ -650,7 +650,7 @@
   },
   "field_surgeon_attack_up70_02_team": {
    "frame": {
-    "x": 114,
+    "x": 116,
     "y": 214,
     "w": 43,
     "h": 76
@@ -674,7 +674,7 @@
   },
   "field_surgeon_attack_up70_03": {
    "frame": {
-    "x": 834,
+    "x": 836,
     "y": 97,
     "w": 62,
     "h": 91
@@ -698,7 +698,7 @@
   },
   "field_surgeon_attack_up70_03_team": {
    "frame": {
-    "x": 967,
+    "x": 969,
     "y": 229,
     "w": 51,
     "h": 65
@@ -722,7 +722,7 @@
   },
   "field_surgeon_attack_up70_04": {
    "frame": {
-    "x": 876,
+    "x": 877,
     "y": 2,
     "w": 62,
     "h": 91
@@ -746,7 +746,7 @@
   },
   "field_surgeon_attack_up70_04_team": {
    "frame": {
-    "x": 1172,
+    "x": 1174,
     "y": 147,
     "w": 52,
     "h": 67
@@ -770,7 +770,7 @@
   },
   "field_surgeon_attack_up70_05": {
    "frame": {
-    "x": 286,
+    "x": 288,
     "y": 106,
     "w": 68,
     "h": 100
@@ -794,7 +794,7 @@
   },
   "field_surgeon_attack_up70_05_team": {
    "frame": {
-    "x": 361,
+    "x": 363,
     "y": 210,
     "w": 48,
     "h": 74
@@ -818,7 +818,7 @@
   },
   "field_surgeon_attack_up70_06": {
    "frame": {
-    "x": 897,
+    "x": 899,
     "y": 192,
     "w": 66,
     "h": 90
@@ -866,7 +866,7 @@
   },
   "field_surgeon_attack_up70_07": {
    "frame": {
-    "x": 358,
+    "x": 360,
     "y": 106,
     "w": 53,
     "h": 100
@@ -890,7 +890,7 @@
   },
   "field_surgeon_attack_up70_07_team": {
    "frame": {
-    "x": 206,
+    "x": 208,
     "y": 211,
     "w": 49,
     "h": 75
@@ -914,7 +914,7 @@
   },
   "field_surgeon_attack_b_up45_01": {
    "frame": {
-    "x": 525,
+    "x": 526,
     "y": 2,
     "w": 68,
     "h": 98
@@ -938,7 +938,7 @@
   },
   "field_surgeon_attack_b_up45_01_team": {
    "frame": {
-    "x": 1017,
+    "x": 1019,
     "y": 152,
     "w": 44,
     "h": 71
@@ -962,7 +962,7 @@
   },
   "field_surgeon_attack_b_up45_02": {
    "frame": {
-    "x": 415,
+    "x": 417,
     "y": 105,
     "w": 68,
     "h": 99
@@ -986,7 +986,7 @@
   },
   "field_surgeon_attack_b_up45_02_team": {
    "frame": {
-    "x": 1010,
+    "x": 1012,
     "y": 77,
     "w": 45,
     "h": 71
@@ -1010,7 +1010,7 @@
   },
   "field_surgeon_attack_b_up45_03": {
    "frame": {
-    "x": 630,
+    "x": 632,
     "y": 199,
     "w": 66,
     "h": 94
@@ -1034,7 +1034,7 @@
   },
   "field_surgeon_attack_b_up45_03_team": {
    "frame": {
-    "x": 1090,
+    "x": 1091,
     "y": 2,
     "w": 50,
     "h": 69
@@ -1058,7 +1058,7 @@
   },
   "field_surgeon_attack_b_up45_04": {
    "frame": {
-    "x": 672,
+    "x": 673,
     "y": 2,
     "w": 67,
     "h": 94
@@ -1082,7 +1082,7 @@
   },
   "field_surgeon_attack_b_up45_04_team": {
    "frame": {
-    "x": 1119,
+    "x": 1121,
     "y": 75,
     "w": 50,
     "h": 68
@@ -1106,7 +1106,7 @@
   },
   "field_surgeon_attack_b_up45_05": {
    "frame": {
-    "x": 203,
+    "x": 205,
     "y": 107,
     "w": 79,
     "h": 100
@@ -1130,7 +1130,7 @@
   },
   "field_surgeon_attack_b_up45_05_team": {
    "frame": {
-    "x": 942,
+    "x": 943,
     "y": 2,
     "w": 43,
     "h": 72
@@ -1154,7 +1154,7 @@
   },
   "field_surgeon_attack_b_up45_06": {
    "frame": {
-    "x": 743,
+    "x": 744,
     "y": 2,
     "w": 61,
     "h": 92
@@ -1178,8 +1178,8 @@
   },
   "field_surgeon_attack_b_up45_06_team": {
    "frame": {
-    "x": 1193,
-    "y": 2,
+    "x": 1175,
+    "y": 74,
     "w": 60,
     "h": 66
    },
@@ -1204,7 +1204,7 @@
    "frame": {
     "x": 2,
     "y": 117,
-    "w": 52,
+    "w": 53,
     "h": 103
    },
    "rotated": false,
@@ -1212,7 +1212,7 @@
    "spriteSourceSize": {
     "x": 84,
     "y": 83,
-    "w": 52,
+    "w": 53,
     "h": 103
    },
    "sourceSize": {
@@ -1226,7 +1226,7 @@
   },
   "field_surgeon_attack_b_up45_07_team": {
    "frame": {
-    "x": 465,
+    "x": 467,
     "y": 208,
     "w": 47,
     "h": 73
@@ -1250,7 +1250,7 @@
   },
   "field_surgeon_attack_b_up70_01": {
    "frame": {
-    "x": 487,
+    "x": 489,
     "y": 105,
     "w": 70,
     "h": 98
@@ -1274,7 +1274,7 @@
   },
   "field_surgeon_attack_b_up70_01_team": {
    "frame": {
-    "x": 967,
+    "x": 969,
     "y": 154,
     "w": 46,
     "h": 71
@@ -1298,7 +1298,7 @@
   },
   "field_surgeon_attack_b_up70_02": {
    "frame": {
-    "x": 457,
+    "x": 458,
     "y": 2,
     "w": 64,
     "h": 99
@@ -1322,7 +1322,7 @@
   },
   "field_surgeon_attack_b_up70_02_team": {
    "frame": {
-    "x": 989,
+    "x": 990,
     "y": 2,
     "w": 49,
     "h": 71
@@ -1346,7 +1346,7 @@
   },
   "field_surgeon_attack_b_up70_03": {
    "frame": {
-    "x": 700,
+    "x": 702,
     "y": 199,
     "w": 56,
     "h": 94
@@ -1370,7 +1370,7 @@
   },
   "field_surgeon_attack_b_up70_03_team": {
    "frame": {
-    "x": 1065,
+    "x": 1067,
     "y": 223,
     "w": 55,
     "h": 68
@@ -1394,7 +1394,7 @@
   },
   "field_surgeon_attack_b_up70_04": {
    "frame": {
-    "x": 705,
+    "x": 707,
     "y": 100,
     "w": 56,
     "h": 93
@@ -1418,7 +1418,7 @@
   },
   "field_surgeon_attack_b_up70_04_team": {
    "frame": {
-    "x": 1113,
+    "x": 1115,
     "y": 150,
     "w": 55,
     "h": 68
@@ -1466,7 +1466,7 @@
   },
   "field_surgeon_attack_b_up70_05_team": {
    "frame": {
-    "x": 565,
+    "x": 567,
     "y": 206,
     "w": 48,
     "h": 72
@@ -1490,7 +1490,7 @@
   },
   "field_surgeon_attack_b_up70_06": {
    "frame": {
-    "x": 829,
+    "x": 831,
     "y": 193,
     "w": 64,
     "h": 91
@@ -1514,7 +1514,7 @@
   },
   "field_surgeon_attack_b_up70_06_team": {
    "frame": {
-    "x": 1184,
+    "x": 1186,
     "y": 218,
     "w": 59,
     "h": 66
@@ -1538,9 +1538,9 @@
   },
   "field_surgeon_attack_b_up70_07": {
    "frame": {
-    "x": 58,
+    "x": 59,
     "y": 117,
-    "w": 52,
+    "w": 53,
     "h": 103
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 83,
     "y": 83,
-    "w": 52,
+    "w": 53,
     "h": 103
    },
    "sourceSize": {
@@ -1562,7 +1562,7 @@
   },
   "field_surgeon_attack_b_up70_07_team": {
    "frame": {
-    "x": 413,
+    "x": 415,
     "y": 210,
     "w": 48,
     "h": 73
@@ -1731,7 +1731,7 @@
    "visualId": "unit.field_surgeon",
    "name": "Field Surgeon",
    "heightLu": 72,
-   "widthLu": 36.6,
+   "widthLu": 37.0,
    "pxPerLu": 1.23,
    "feetPx": [
     113.0,

@@ -2,9 +2,9 @@
  "frames": {
   "powder_monkey_attack_b_01": {
    "frame": {
-    "x": 594,
-    "y": 159,
-    "w": 170,
+    "x": 183,
+    "y": 2,
+    "w": 167,
     "h": 170
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 192,
     "y": 266,
-    "w": 170,
+    "w": 167,
     "h": 170
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "powder_monkey_attack_b_01_team": {
    "frame": {
-    "x": 1125,
-    "y": 339,
-    "w": 95,
+    "x": 183,
+    "y": 350,
+    "w": 93,
     "h": 120
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 255,
     "y": 258,
-    "w": 95,
+    "w": 93,
     "h": 120
    },
    "sourceSize": {
@@ -50,9 +50,9 @@
   },
   "powder_monkey_attack_b_02": {
    "frame": {
-    "x": 406,
+    "x": 858,
     "y": 2,
-    "w": 189,
+    "w": 187,
     "h": 153
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 177,
     "y": 273,
-    "w": 189,
+    "w": 187,
     "h": 153
    },
    "sourceSize": {
@@ -74,10 +74,10 @@
   },
   "powder_monkey_attack_b_02_team": {
    "frame": {
-    "x": 1240,
-    "y": 2,
+    "x": 1322,
+    "y": 123,
     "w": 95,
-    "h": 116
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
@@ -85,7 +85,7 @@
     "x": 258,
     "y": 265,
     "w": 95,
-    "h": 116
+    "h": 115
    },
    "sourceSize": {
     "w": 582,
@@ -98,9 +98,9 @@
   },
   "powder_monkey_attack_b_03": {
    "frame": {
-    "x": 599,
-    "y": 2,
-    "w": 186,
+    "x": 869,
+    "y": 159,
+    "w": 185,
     "h": 152
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 180,
     "y": 274,
-    "w": 186,
+    "w": 185,
     "h": 152
    },
    "sourceSize": {
@@ -122,10 +122,10 @@
   },
   "powder_monkey_attack_b_03_team": {
    "frame": {
-    "x": 1415,
-    "y": 246,
+    "x": 1421,
+    "y": 123,
     "w": 90,
-    "h": 116
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
@@ -133,7 +133,7 @@
     "x": 263,
     "y": 267,
     "w": 90,
-    "h": 116
+    "h": 115
    },
    "sourceSize": {
     "w": 582,
@@ -148,7 +148,7 @@
    "frame": {
     "x": 2,
     "y": 235,
-    "w": 180,
+    "w": 177,
     "h": 220
    },
    "rotated": false,
@@ -156,7 +156,7 @@
    "spriteSourceSize": {
     "x": 183,
     "y": 257,
-    "w": 180,
+    "w": 177,
     "h": 220
    },
    "sourceSize": {
@@ -170,8 +170,8 @@
   },
   "powder_monkey_attack_b_04_team": {
    "frame": {
-    "x": 1339,
-    "y": 2,
+    "x": 646,
+    "y": 331,
     "w": 81,
     "h": 135
    },
@@ -218,9 +218,9 @@
   },
   "powder_monkey_attack_b_05_team": {
    "frame": {
-    "x": 1229,
-    "y": 171,
-    "w": 88,
+    "x": 1203,
+    "y": 2,
+    "w": 87,
     "h": 126
    },
    "rotated": false,
@@ -228,7 +228,7 @@
    "spriteSourceSize": {
     "x": 266,
     "y": 251,
-    "w": 88,
+    "w": 87,
     "h": 126
    },
    "sourceSize": {
@@ -242,8 +242,8 @@
   },
   "powder_monkey_attack_b_06": {
    "frame": {
-    "x": 768,
-    "y": 158,
+    "x": 1018,
+    "y": 315,
     "w": 182,
     "h": 141
    },
@@ -266,10 +266,10 @@
   },
   "powder_monkey_attack_b_06_team": {
    "frame": {
-    "x": 1424,
-    "y": 2,
+    "x": 1392,
+    "y": 360,
     "w": 98,
-    "h": 111
+    "h": 110
    },
    "rotated": false,
    "trimmed": true,
@@ -277,7 +277,7 @@
     "x": 277,
     "y": 284,
     "w": 98,
-    "h": 111
+    "h": 110
    },
    "sourceSize": {
     "w": 582,
@@ -290,7 +290,7 @@
   },
   "powder_monkey_attack_b_07": {
    "frame": {
-    "x": 789,
+    "x": 1049,
     "y": 2,
     "w": 150,
     "h": 149
@@ -314,18 +314,18 @@
   },
   "powder_monkey_attack_b_07_team": {
    "frame": {
-    "x": 1321,
-    "y": 141,
-    "w": 90,
-    "h": 118
+    "x": 1397,
+    "y": 2,
+    "w": 89,
+    "h": 117
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 282,
+    "x": 283,
     "y": 271,
-    "w": 90,
-    "h": 118
+    "w": 89,
+    "h": 117
    },
    "sourceSize": {
     "w": 582,
@@ -338,7 +338,7 @@
   },
   "powder_monkey_attack_b_08": {
    "frame": {
-    "x": 954,
+    "x": 354,
     "y": 2,
     "w": 151,
     "h": 165
@@ -362,8 +362,8 @@
   },
   "powder_monkey_attack_b_08_team": {
    "frame": {
-    "x": 1321,
-    "y": 263,
+    "x": 415,
+    "y": 346,
     "w": 85,
     "h": 121
    },
@@ -386,8 +386,8 @@
   },
   "powder_monkey_attack_c_01": {
    "frame": {
-    "x": 404,
-    "y": 166,
+    "x": 321,
+    "y": 176,
     "w": 186,
     "h": 166
    },
@@ -411,8 +411,8 @@
   "powder_monkey_attack_c_01_team": {
    "frame": {
     "x": 1224,
-    "y": 339,
-    "w": 93,
+    "y": 132,
+    "w": 94,
     "h": 121
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 250,
     "y": 253,
-    "w": 93,
+    "w": 94,
     "h": 121
    },
    "sourceSize": {
@@ -434,8 +434,8 @@
   },
   "powder_monkey_attack_c_02": {
    "frame": {
-    "x": 186,
-    "y": 166,
+    "x": 640,
+    "y": 2,
     "w": 214,
     "h": 161
    },
@@ -458,10 +458,10 @@
   },
   "powder_monkey_attack_c_02_team": {
    "frame": {
-    "x": 446,
-    "y": 336,
+    "x": 1291,
+    "y": 257,
     "w": 97,
-    "h": 116
+    "h": 115
    },
    "rotated": false,
    "trimmed": true,
@@ -469,7 +469,7 @@
     "x": 245,
     "y": 258,
     "w": 97,
-    "h": 116
+    "h": 115
    },
    "sourceSize": {
     "w": 582,
@@ -482,8 +482,8 @@
   },
   "powder_monkey_attack_c_03": {
    "frame": {
-    "x": 183,
-    "y": 2,
+    "x": 646,
+    "y": 167,
     "w": 219,
     "h": 160
    },
@@ -506,8 +506,8 @@
   },
   "powder_monkey_attack_c_03_team": {
    "frame": {
-    "x": 1020,
-    "y": 345,
+    "x": 1392,
+    "y": 242,
     "w": 101,
     "h": 114
    },
@@ -530,9 +530,9 @@
   },
   "powder_monkey_attack_c_04": {
    "frame": {
-    "x": 954,
-    "y": 171,
-    "w": 136,
+    "x": 183,
+    "y": 176,
+    "w": 134,
     "h": 170
    },
    "rotated": false,
@@ -540,7 +540,7 @@
    "spriteSourceSize": {
     "x": 235,
     "y": 257,
-    "w": 136,
+    "w": 134,
     "h": 170
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "powder_monkey_attack_c_04_team": {
    "frame": {
-    "x": 547,
-    "y": 336,
-    "w": 88,
+    "x": 731,
+    "y": 331,
+    "w": 87,
     "h": 127
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 273,
     "y": 250,
-    "w": 88,
+    "w": 87,
     "h": 127
    },
    "sourceSize": {
@@ -578,7 +578,7 @@
   },
   "powder_monkey_attack_c_05": {
    "frame": {
-    "x": 1094,
+    "x": 511,
     "y": 171,
     "w": 131,
     "h": 164
@@ -602,18 +602,18 @@
   },
   "powder_monkey_attack_c_05_team": {
    "frame": {
-    "x": 352,
-    "y": 336,
-    "w": 90,
-    "h": 129
+    "x": 511,
+    "y": 339,
+    "w": 89,
+    "h": 128
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 286,
     "y": 257,
-    "w": 90,
-    "h": 129
+    "w": 89,
+    "h": 128
    },
    "sourceSize": {
     "w": 582,
@@ -626,8 +626,8 @@
   },
   "powder_monkey_attack_c_06": {
    "frame": {
-    "x": 186,
-    "y": 331,
+    "x": 1058,
+    "y": 155,
     "w": 162,
     "h": 134
    },
@@ -650,8 +650,8 @@
   },
   "powder_monkey_attack_c_06_team": {
    "frame": {
-    "x": 917,
-    "y": 345,
+    "x": 1294,
+    "y": 2,
     "w": 99,
     "h": 117
    },
@@ -674,8 +674,8 @@
   },
   "powder_monkey_attack_c_07": {
    "frame": {
-    "x": 768,
-    "y": 303,
+    "x": 869,
+    "y": 315,
     "w": 145,
     "h": 144
    },
@@ -698,10 +698,10 @@
   },
   "powder_monkey_attack_c_07_team": {
    "frame": {
-    "x": 639,
-    "y": 333,
+    "x": 321,
+    "y": 346,
     "w": 90,
-    "h": 124
+    "h": 123
    },
    "rotated": false,
    "trimmed": true,
@@ -709,7 +709,7 @@
     "x": 300,
     "y": 277,
     "w": 90,
-    "h": 124
+    "h": 123
    },
    "sourceSize": {
     "w": 582,
@@ -722,7 +722,7 @@
   },
   "powder_monkey_attack_c_08": {
    "frame": {
-    "x": 1109,
+    "x": 509,
     "y": 2,
     "w": 127,
     "h": 165
@@ -746,18 +746,18 @@
   },
   "powder_monkey_attack_c_08_team": {
    "frame": {
-    "x": 1424,
-    "y": 117,
-    "w": 86,
-    "h": 125
+    "x": 1204,
+    "y": 293,
+    "w": 83,
+    "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 279,
     "y": 254,
-    "w": 86,
-    "h": 125
+    "w": 83,
+    "h": 126
    },
    "sourceSize": {
     "w": 582,
@@ -830,7 +830,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 1536,
-   "h": 468
+   "h": 472
   },
   "scale": "3",
   "ageborn": {

@@ -2,7 +2,7 @@
  "frames": {
   "rhodian_slingers_idle_00": {
    "frame": {
-    "x": 1474,
+    "x": 1477,
     "y": 2,
     "w": 99,
     "h": 185
@@ -26,9 +26,9 @@
   },
   "rhodian_slingers_idle_00_team": {
    "frame": {
-    "x": 2760,
-    "y": 2,
-    "w": 100,
+    "x": 534,
+    "y": 403,
+    "w": 102,
     "h": 131
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 222,
     "y": 206,
-    "w": 100,
+    "w": 102,
     "h": 131
    },
    "sourceSize": {
@@ -50,7 +50,7 @@
   },
   "rhodian_slingers_idle_01": {
    "frame": {
-    "x": 1303,
+    "x": 1302,
     "y": 192,
     "w": 97,
     "h": 186
@@ -74,8 +74,8 @@
   },
   "rhodian_slingers_idle_01_team": {
    "frame": {
-    "x": 2720,
-    "y": 276,
+    "x": 2676,
+    "y": 2,
     "w": 100,
     "h": 132
    },
@@ -98,9 +98,9 @@
   },
   "rhodian_slingers_idle_02": {
    "frame": {
-    "x": 808,
+    "x": 812,
     "y": 2,
-    "w": 95,
+    "w": 94,
     "h": 192
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 232,
     "y": 177,
-    "w": 95,
+    "w": 94,
     "h": 192
    },
    "sourceSize": {
@@ -122,9 +122,9 @@
   },
   "rhodian_slingers_idle_02_team": {
    "frame": {
-    "x": 2215,
-    "y": 160,
-    "w": 97,
+    "x": 2152,
+    "y": 2,
+    "w": 99,
     "h": 137
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 226,
     "y": 197,
-    "w": 97,
+    "w": 99,
     "h": 137
    },
    "sourceSize": {
@@ -170,9 +170,9 @@
   },
   "rhodian_slingers_idle_03_team": {
    "frame": {
-    "x": 2241,
-    "y": 2,
-    "w": 96,
+    "x": 2112,
+    "y": 315,
+    "w": 98,
     "h": 137
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 226,
     "y": 194,
-    "w": 96,
+    "w": 98,
     "h": 137
    },
    "sourceSize": {
@@ -196,7 +196,7 @@
    "frame": {
     "x": 707,
     "y": 2,
-    "w": 97,
+    "w": 101,
     "h": 194
    },
    "rotated": false,
@@ -204,7 +204,7 @@
    "spriteSourceSize": {
     "x": 231,
     "y": 175,
-    "w": 97,
+    "w": 101,
     "h": 194
    },
    "sourceSize": {
@@ -218,9 +218,9 @@
   },
   "rhodian_slingers_idle_04_team": {
    "frame": {
-    "x": 2413,
-    "y": 282,
-    "w": 97,
+    "x": 2276,
+    "y": 142,
+    "w": 96,
     "h": 135
    },
    "rotated": false,
@@ -228,7 +228,7 @@
    "spriteSourceSize": {
     "x": 225,
     "y": 196,
-    "w": 97,
+    "w": 96,
     "h": 135
    },
    "sourceSize": {
@@ -242,7 +242,7 @@
   },
   "rhodian_slingers_idle_05": {
    "frame": {
-    "x": 1102,
+    "x": 1101,
     "y": 194,
     "w": 96,
     "h": 188
@@ -266,8 +266,8 @@
   },
   "rhodian_slingers_idle_05_team": {
    "frame": {
-    "x": 2616,
-    "y": 277,
+    "x": 2572,
+    "y": 2,
     "w": 100,
     "h": 133
    },
@@ -290,7 +290,7 @@
   },
   "rhodian_slingers_walk_00": {
    "frame": {
-    "x": 1611,
+    "x": 1610,
     "y": 187,
     "w": 108,
     "h": 180
@@ -314,8 +314,8 @@
   },
   "rhodian_slingers_walk_00_team": {
    "frame": {
-    "x": 2421,
-    "y": 141,
+    "x": 2362,
+    "y": 2,
     "w": 103,
     "h": 134
    },
@@ -338,7 +338,7 @@
   },
   "rhodian_slingers_walk_01": {
    "frame": {
-    "x": 1967,
+    "x": 1966,
     "y": 182,
     "w": 99,
     "h": 172
@@ -362,9 +362,9 @@
   },
   "rhodian_slingers_walk_01_team": {
    "frame": {
-    "x": 535,
-    "y": 403,
-    "w": 102,
+    "x": 2908,
+    "y": 132,
+    "w": 104,
     "h": 126
    },
    "rotated": false,
@@ -372,7 +372,7 @@
    "spriteSourceSize": {
     "x": 231,
     "y": 217,
-    "w": 102,
+    "w": 104,
     "h": 126
    },
    "sourceSize": {
@@ -386,7 +386,7 @@
   },
   "rhodian_slingers_walk_02": {
    "frame": {
-    "x": 1404,
+    "x": 1403,
     "y": 191,
     "w": 101,
     "h": 185
@@ -410,9 +410,9 @@
   },
   "rhodian_slingers_walk_02_team": {
    "frame": {
-    "x": 2528,
-    "y": 140,
-    "w": 104,
+    "x": 2427,
+    "y": 278,
+    "w": 103,
     "h": 133
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 233,
     "y": 202,
-    "w": 104,
+    "w": 103,
     "h": 133
    },
    "sourceSize": {
@@ -434,7 +434,7 @@
   },
   "rhodian_slingers_walk_03": {
    "frame": {
-    "x": 895,
+    "x": 894,
     "y": 198,
     "w": 102,
     "h": 191
@@ -458,9 +458,9 @@
   },
   "rhodian_slingers_walk_03_team": {
    "frame": {
-    "x": 2305,
-    "y": 301,
-    "w": 104,
+    "x": 2255,
+    "y": 2,
+    "w": 103,
     "h": 136
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 233,
     "y": 191,
-    "w": 104,
+    "w": 103,
     "h": 136
    },
    "sourceSize": {
@@ -482,7 +482,7 @@
   },
   "rhodian_slingers_walk_04": {
    "frame": {
-    "x": 1788,
+    "x": 1787,
     "y": 2,
     "w": 113,
     "h": 177
@@ -506,8 +506,8 @@
   },
   "rhodian_slingers_walk_04_team": {
    "frame": {
-    "x": 2445,
-    "y": 2,
+    "x": 2320,
+    "y": 281,
     "w": 103,
     "h": 134
    },
@@ -530,8 +530,8 @@
   },
   "rhodian_slingers_walk_05": {
    "frame": {
-    "x": 1986,
-    "y": 358,
+    "x": 1852,
+    "y": 367,
     "w": 111,
     "h": 164
    },
@@ -554,9 +554,9 @@
   },
   "rhodian_slingers_walk_05_team": {
    "frame": {
-    "x": 2824,
-    "y": 275,
-    "w": 99,
+    "x": 2798,
+    "y": 133,
+    "w": 100,
     "h": 126
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 234,
     "y": 217,
-    "w": 99,
+    "w": 100,
     "h": 126
    },
    "sourceSize": {
@@ -578,7 +578,7 @@
   },
   "rhodian_slingers_walk_06": {
    "frame": {
-    "x": 1905,
+    "x": 1904,
     "y": 2,
     "w": 102,
     "h": 176
@@ -602,8 +602,8 @@
   },
   "rhodian_slingers_walk_06_team": {
    "frame": {
-    "x": 2552,
-    "y": 2,
+    "x": 2481,
+    "y": 140,
     "w": 102,
     "h": 133
    },
@@ -626,7 +626,7 @@
   },
   "rhodian_slingers_walk_07": {
    "frame": {
-    "x": 1204,
+    "x": 1207,
     "y": 2,
     "w": 101,
     "h": 186
@@ -650,9 +650,9 @@
   },
   "rhodian_slingers_walk_07_team": {
    "frame": {
-    "x": 895,
-    "y": 393,
-    "w": 102,
+    "x": 778,
+    "y": 396,
+    "w": 103,
     "h": 137
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 233,
     "y": 191,
-    "w": 102,
+    "w": 103,
     "h": 137
    },
    "sourceSize": {
@@ -674,7 +674,7 @@
   },
   "rhodian_slingers_attack_00": {
    "frame": {
-    "x": 1202,
+    "x": 1201,
     "y": 194,
     "w": 97,
     "h": 187
@@ -698,8 +698,8 @@
   },
   "rhodian_slingers_attack_00_team": {
    "frame": {
-    "x": 2636,
-    "y": 139,
+    "x": 2534,
+    "y": 277,
     "w": 100,
     "h": 133
    },
@@ -722,7 +722,7 @@
   },
   "rhodian_slingers_attack_01": {
    "frame": {
-    "x": 779,
+    "x": 778,
     "y": 200,
     "w": 112,
     "h": 192
@@ -746,8 +746,8 @@
   },
   "rhodian_slingers_attack_01_team": {
    "frame": {
-    "x": 2203,
-    "y": 331,
+    "x": 2174,
+    "y": 143,
     "w": 98,
     "h": 137
    },
@@ -842,8 +842,8 @@
   },
   "rhodian_slingers_attack_03_team": {
    "frame": {
-    "x": 1726,
-    "y": 367,
+    "x": 894,
+    "y": 393,
     "w": 103,
     "h": 140
    },
@@ -866,7 +866,7 @@
   },
   "rhodian_slingers_attack_04": {
    "frame": {
-    "x": 390,
+    "x": 389,
     "y": 207,
     "w": 141,
     "h": 199
@@ -890,8 +890,8 @@
   },
   "rhodian_slingers_attack_04_team": {
    "frame": {
-    "x": 1102,
-    "y": 386,
+    "x": 1610,
+    "y": 371,
     "w": 102,
     "h": 144
    },
@@ -914,7 +914,7 @@
   },
   "rhodian_slingers_attack_05": {
    "frame": {
-    "x": 1309,
+    "x": 1312,
     "y": 2,
     "w": 161,
     "h": 185
@@ -938,9 +938,9 @@
   },
   "rhodian_slingers_attack_05_team": {
    "frame": {
-    "x": 2514,
-    "y": 279,
-    "w": 98,
+    "x": 2469,
+    "y": 2,
+    "w": 99,
     "h": 134
    },
    "rotated": false,
@@ -948,7 +948,7 @@
    "spriteSourceSize": {
     "x": 212,
     "y": 204,
-    "w": 98,
+    "w": 99,
     "h": 134
    },
    "sourceSize": {
@@ -962,7 +962,7 @@
   },
   "rhodian_slingers_attack_06": {
    "frame": {
-    "x": 1856,
+    "x": 1855,
     "y": 183,
     "w": 107,
     "h": 176
@@ -986,9 +986,9 @@
   },
   "rhodian_slingers_attack_06_team": {
    "frame": {
-    "x": 779,
-    "y": 396,
-    "w": 104,
+    "x": 646,
+    "y": 400,
+    "w": 105,
     "h": 134
    },
    "rotated": false,
@@ -996,7 +996,7 @@
    "spriteSourceSize": {
     "x": 236,
     "y": 209,
-    "w": 104,
+    "w": 105,
     "h": 134
    },
    "sourceSize": {
@@ -1010,8 +1010,8 @@
   },
   "rhodian_slingers_attack_07": {
    "frame": {
-    "x": 2070,
-    "y": 167,
+    "x": 1967,
+    "y": 358,
     "w": 141,
     "h": 160
    },
@@ -1034,8 +1034,8 @@
   },
   "rhodian_slingers_attack_07_team": {
    "frame": {
-    "x": 2824,
-    "y": 405,
+    "x": 389,
+    "y": 410,
     "w": 121,
     "h": 123
    },
@@ -1058,8 +1058,8 @@
   },
   "rhodian_slingers_attack_08": {
    "frame": {
-    "x": 1856,
-    "y": 363,
+    "x": 1722,
+    "y": 367,
     "w": 126,
     "h": 164
    },
@@ -1082,17 +1082,17 @@
   },
   "rhodian_slingers_attack_08_team": {
    "frame": {
-    "x": 2864,
-    "y": 136,
-    "w": 118,
+    "x": 2908,
+    "y": 2,
+    "w": 117,
     "h": 126
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 249,
+    "x": 250,
     "y": 220,
-    "w": 118,
+    "w": 117,
     "h": 126
    },
    "sourceSize": {
@@ -1106,17 +1106,17 @@
   },
   "rhodian_slingers_attack_09": {
    "frame": {
-    "x": 1577,
+    "x": 1580,
     "y": 2,
-    "w": 100,
+    "w": 98,
     "h": 181
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 247,
+    "x": 249,
     "y": 189,
-    "w": 100,
+    "w": 98,
     "h": 181
    },
    "sourceSize": {
@@ -1130,18 +1130,18 @@
   },
   "rhodian_slingers_attack_09_team": {
    "frame": {
-    "x": 2341,
-    "y": 2,
-    "w": 100,
-    "h": 135
+    "x": 2376,
+    "y": 140,
+    "w": 101,
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 245,
     "y": 206,
-    "w": 100,
-    "h": 135
+    "w": 101,
+    "h": 134
    },
    "sourceSize": {
     "w": 514,
@@ -1154,17 +1154,17 @@
   },
   "rhodian_slingers_attack_10": {
    "frame": {
-    "x": 1681,
+    "x": 1682,
     "y": 2,
-    "w": 103,
+    "w": 101,
     "h": 180
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 241,
+    "x": 243,
     "y": 190,
-    "w": 103,
+    "w": 101,
     "h": 180
    },
    "sourceSize": {
@@ -1178,8 +1178,8 @@
   },
   "rhodian_slingers_attack_10_team": {
    "frame": {
-    "x": 2864,
-    "y": 2,
+    "x": 2690,
+    "y": 138,
     "w": 104,
     "h": 130
    },
@@ -1202,7 +1202,7 @@
   },
   "rhodian_slingers_attack_11": {
    "frame": {
-    "x": 1001,
+    "x": 1000,
     "y": 196,
     "w": 97,
     "h": 189
@@ -1226,9 +1226,9 @@
   },
   "rhodian_slingers_attack_11_team": {
    "frame": {
-    "x": 2101,
-    "y": 331,
-    "w": 98,
+    "x": 1299,
+    "y": 385,
+    "w": 99,
     "h": 140
    },
    "rotated": false,
@@ -1236,7 +1236,7 @@
    "spriteSourceSize": {
     "x": 229,
     "y": 199,
-    "w": 98,
+    "w": 99,
     "h": 140
    },
    "sourceSize": {
@@ -1250,7 +1250,7 @@
   },
   "rhodian_slingers_hit_00": {
    "frame": {
-    "x": 1723,
+    "x": 1722,
     "y": 186,
     "w": 129,
     "h": 177
@@ -1274,18 +1274,18 @@
   },
   "rhodian_slingers_hit_00_team": {
    "frame": {
-    "x": 647,
-    "y": 400,
+    "x": 2780,
+    "y": 2,
     "w": 124,
-    "h": 130
+    "h": 127
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 186,
-    "y": 205,
+    "y": 208,
     "w": 124,
-    "h": 130
+    "h": 127
    },
    "sourceSize": {
     "w": 514,
@@ -1322,18 +1322,18 @@
   },
   "rhodian_slingers_hit_01_team": {
    "frame": {
-    "x": 1611,
-    "y": 371,
+    "x": 1490,
+    "y": 380,
     "w": 111,
-    "h": 154
+    "h": 152
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 185,
-    "y": 180,
+    "y": 182,
     "w": 111,
-    "h": 154
+    "h": 152
    },
    "sourceSize": {
     "w": 514,
@@ -1346,7 +1346,7 @@
   },
   "rhodian_slingers_hit_02": {
    "frame": {
-    "x": 535,
+    "x": 534,
     "y": 203,
     "w": 108,
     "h": 196
@@ -1370,18 +1370,18 @@
   },
   "rhodian_slingers_hit_02_team": {
    "frame": {
-    "x": 1501,
-    "y": 380,
+    "x": 2069,
+    "y": 167,
     "w": 101,
-    "h": 146
+    "h": 144
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 206,
-    "y": 192,
+    "y": 194,
     "w": 101,
-    "h": 146
+    "h": 144
    },
    "sourceSize": {
     "w": 514,
@@ -1394,7 +1394,7 @@
   },
   "rhodian_slingers_hit_03": {
    "frame": {
-    "x": 1509,
+    "x": 1508,
     "y": 191,
     "w": 98,
     "h": 185
@@ -1418,9 +1418,9 @@
   },
   "rhodian_slingers_hit_03_team": {
    "frame": {
-    "x": 2316,
-    "y": 143,
-    "w": 101,
+    "x": 2214,
+    "y": 284,
+    "w": 102,
     "h": 135
    },
    "rotated": false,
@@ -1428,7 +1428,7 @@
    "spriteSourceSize": {
     "x": 230,
     "y": 201,
-    "w": 101,
+    "w": 102,
     "h": 135
    },
    "sourceSize": {
@@ -1442,7 +1442,7 @@
   },
   "rhodian_slingers_hit_04": {
    "frame": {
-    "x": 907,
+    "x": 910,
     "y": 2,
     "w": 96,
     "h": 190
@@ -1466,9 +1466,9 @@
   },
   "rhodian_slingers_hit_04_team": {
    "frame": {
-    "x": 2658,
-    "y": 2,
-    "w": 98,
+    "x": 2587,
+    "y": 139,
+    "w": 99,
     "h": 133
    },
    "rotated": false,
@@ -1476,7 +1476,7 @@
    "spriteSourceSize": {
     "x": 223,
     "y": 200,
-    "w": 98,
+    "w": 99,
     "h": 133
    },
    "sourceSize": {
@@ -1490,7 +1490,7 @@
   },
   "rhodian_slingers_die_00": {
    "frame": {
-    "x": 2011,
+    "x": 2010,
     "y": 2,
     "w": 138,
     "h": 161
@@ -1514,18 +1514,18 @@
   },
   "rhodian_slingers_die_00_team": {
    "frame": {
-    "x": 2949,
-    "y": 266,
+    "x": 2427,
+    "y": 415,
     "w": 115,
-    "h": 122
+    "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 200,
-    "y": 205,
+    "y": 208,
     "w": 115,
-    "h": 122
+    "h": 119
    },
    "sourceSize": {
     "w": 514,
@@ -1538,8 +1538,8 @@
   },
   "rhodian_slingers_die_01": {
    "frame": {
-    "x": 1303,
-    "y": 382,
+    "x": 1101,
+    "y": 386,
     "w": 194,
     "h": 147
    },
@@ -1562,17 +1562,17 @@
   },
   "rhodian_slingers_die_01_team": {
    "frame": {
-    "x": 2740,
-    "y": 139,
-    "w": 95,
+    "x": 2638,
+    "y": 276,
+    "w": 94,
     "h": 132
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 219,
+    "x": 220,
     "y": 179,
-    "w": 95,
+    "w": 94,
     "h": 132
    },
    "sourceSize": {
@@ -1610,9 +1610,9 @@
   },
   "rhodian_slingers_die_02_team": {
    "frame": {
-    "x": 2153,
-    "y": 2,
-    "w": 84,
+    "x": 1403,
+    "y": 380,
+    "w": 83,
     "h": 154
    },
    "rotated": false,
@@ -1620,7 +1620,7 @@
    "spriteSourceSize": {
     "x": 210,
     "y": 134,
-    "w": 84,
+    "w": 83,
     "h": 154
    },
    "sourceSize": {
@@ -1660,7 +1660,7 @@
    "frame": {
     "x": 301,
     "y": 208,
-    "w": 85,
+    "w": 84,
     "h": 202
    },
    "rotated": false,
@@ -1668,7 +1668,7 @@
    "spriteSourceSize": {
     "x": 193,
     "y": 111,
-    "w": 85,
+    "w": 84,
     "h": 202
    },
    "sourceSize": {
@@ -1730,7 +1730,7 @@
   },
   "rhodian_slingers_die_05": {
    "frame": {
-    "x": 1007,
+    "x": 1010,
     "y": 2,
     "w": 193,
     "h": 188
@@ -1754,7 +1754,7 @@
   },
   "rhodian_slingers_die_05_team": {
    "frame": {
-    "x": 647,
+    "x": 646,
     "y": 202,
     "w": 128,
     "h": 194
@@ -1778,8 +1778,8 @@
   },
   "rhodian_slingers_die_06": {
    "frame": {
-    "x": 2514,
-    "y": 417,
+    "x": 2902,
+    "y": 262,
     "w": 163,
     "h": 113
    },
@@ -1802,8 +1802,8 @@
   },
   "rhodian_slingers_die_06_team": {
    "frame": {
-    "x": 2305,
-    "y": 441,
+    "x": 2736,
+    "y": 272,
     "w": 135,
     "h": 88
    },
@@ -1826,8 +1826,8 @@
   },
   "rhodian_slingers_die_07": {
    "frame": {
-    "x": 301,
-    "y": 414,
+    "x": 2214,
+    "y": 423,
     "w": 159,
     "h": 109
    },
@@ -1850,8 +1850,8 @@
   },
   "rhodian_slingers_die_07_team": {
    "frame": {
-    "x": 2681,
-    "y": 414,
+    "x": 153,
+    "y": 448,
     "w": 136,
     "h": 76
    },
@@ -1984,7 +1984,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 3072,
-   "h": 532
+   "h": 536
   },
   "scale": "3",
   "ageborn": {

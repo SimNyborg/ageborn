@@ -7,7 +7,9 @@
 import type { HudCtx } from './context';
 import type { DenyTarget } from './model';
 
-export function ReasonTip(p: { c: HudCtx; target: DenyTarget; align?: 'center' | 'left' | 'right' }) {
+/** `align`: over the control, centred or flush to one edge, or `side`: to its right, at its middle (the Evolve button,
+ *  whose gold row above must stay readable). */
+export function ReasonTip(p: { c: HudCtx; target: DenyTarget; align?: 'center' | 'left' | 'right' | 'side' }) {
   const r = p.c.reason(p.target);
   if (!r) return null;
   return (

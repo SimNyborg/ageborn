@@ -30,6 +30,7 @@ import math
 from ageborn_art import colors as CL
 from ageborn_art import face as F
 from ageborn_art import kit_bronze_detail as KD
+from ageborn_art import heads as H
 from ageborn_art import look
 from ageborn_art import moves as M
 from ageborn_art import rigs_bronze as B
@@ -55,8 +56,14 @@ NO_RETIME = True
 DETAIL_STANDARD = True
 LOOK_SHADE = {"shadow": 0.84, "core": 0.18, "core_width": 0.30, "gradient": 2.0, "cavity": 0.6, "rim_mix": 0.5,
               "top": 0.08, "top_t": 0.62, "team_core": 0.4}
+# the head (Track FACES, item 55 T-R2): the Bronze lean type (a long face, a long straight nose, a narrowed squint)
+# with a black goatee: the pike line's stern veteran, a standard build
+HEAD_TYPE = H.card("bronze", "lean", hair=None, beard="goatee", nose="long", nose_k=1.15, brow="stern", brow_w=1.0,
+                   lid=0.34, look=(0.3, 0.0), tone="tan")
+BUILD = "standard"
+SKIN, HAIR = H.head_colors(HEAD_TYPE, B.SKIN, B.HAIR)
 _FAR = lambda c: CL.scale(c, B.V3_FAR)        # noqa: E731 (sandal_legs_v3 darkens the far leg)
-MATERIAL_KINDS = {B.SKIN: "skin", _FAR(B.SKIN): "skin", B.HAIR: "fur", B.LINEN: "cloth", B.LEATHER: "leather",
+MATERIAL_KINDS = {SKIN: "skin", _FAR(SKIN): "skin", HAIR: "fur", B.LINEN: "cloth", B.LEATHER: "leather",
                   _FAR(B.LEATHER): "leather", B.LEATHER_DK: "leather", _FAR(B.LEATHER_DK): "leather",
                   B.BRONZE: "bronze", B.BRONZE_HI: "bronze", B.AGED: "bronze", _FAR(B.AGED): "bronze",
                   B.AGED_DK: "bronze", B.VERD: "bronze", B.VERD_DK: "cloth", _FAR(B.VERD_DK): "cloth",
@@ -74,7 +81,7 @@ def build(rig):
     global RIG
     RIG = rig
     B.skeleton_v3(rig)           # walk v3: longer legs, planted feet (ANIM_SPEC 2.0 rule 5)
-    B.sandal_legs_v3(rig, thigh_r=4.7, greave=B.AGED)   # aged-bronze greaves (the colour rule)
+    B.sandal_legs_v3(rig, skin=SKIN, thigh_r=4.7, greave=B.AGED)   # aged-bronze greaves (the colour rule)
 
     # team chiton, linen cuirass, team pteruges
     g = Geo().blob((0, 0, 27.0), (10.6, 9.8, 12.0), p=2.3, taper=(1.1, 0.92))
@@ -104,13 +111,9 @@ def build(rig):
     g = Geo().blob((0.6, 0, 16.0), (11.0, 10.2, 3.6), p=2.6)
     rig.part("hem", g, team=True)
 
-    # head: short beard, tall helmet with a standing team crest
-    beard = Geo()
-    for x, y, z, r in ((11.6, -3.0, 40.6, 2.6), (12.8, 0.0, 39.8, 2.8), (11.6, 3.0, 40.6, 2.4)):
-        beard.blob((x, y, z), (r, r, r * 0.95), p=2.1)
-    B.face_kit(rig, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), extra=[beard], mouth_z=44.8, mouth_w=4.8,
-               brow_tilt=3.0)
-    rig.part("head", beard, B.HAIR, finish="hair")
+    # head (heads.py): the lean type with a black goatee, tall helmet with a standing team crest
+    B.face_kit(rig, spec=HEAD_TYPE, skin=SKIN, brow=HAIR, cx=13.4, cz=50.0, eye_r=(3.8, 3.4, 4.5), mouth_z=44.8,
+               mouth_w=4.8)
     rig.joint("helm", "head", HELM_C)
     B.helmet(rig, joint="helm", tall=6.0, crest_len=18.0, crest_h=11.0)
     _helmet_detail(rig, "helm", "crest")
@@ -121,7 +124,7 @@ def build(rig):
     # arms: team sleeves, bare forearms, leather bracers
     for s in ("r", "l"):
         y = B.ARM_Y[s]
-        B.arm_parts(rig, s, B.SKIN, hand=B.SKIN, r0=4.1, r1=3.7)
+        B.arm_parts(rig, s, SKIN, hand=SKIN, r0=4.1, r1=3.7)
         g = Geo().blob((0.3, y * 1.02, 33.4), (5.8, 5.4, 5.6), p=2.3)
         rig.part(f"arm_{s}", g, team=True)
         g = KD.band_z((0.3, y * 1.02, 33.4), (5.8, 5.4, 5.6), 27.6, 30.4, p=2.3)   # its team-dark edge
@@ -161,6 +164,8 @@ def build(rig):
     g = Geo().slab([(px0 + x, hz - 0.8 + z) for x, z in tail], PY, 1.5)
     look.team_part(rig, "pennon", g, outline=0)
     rig.track("sarissaTip", "hand_r", (hx + TIP, PY, hz))
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (3.51, 48.73))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 

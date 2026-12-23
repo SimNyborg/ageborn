@@ -29,6 +29,7 @@ import math
 from ageborn_art import colors as CC
 from ageborn_art import face as F
 from ageborn_art import gait as G
+from ageborn_art import heads as H
 from ageborn_art import kit_stone as K
 from ageborn_art import look
 from ageborn_art import moves as M
@@ -45,6 +46,9 @@ FEET = (112, 204)
 ANCHORS = {"head": (2, 64), "hitCenter": (0, 30)}
 NO_RETIME = True
 
+# the head (Track FACES, item 55 T-R2): the Stone bruiser as a shield guard: a heavy lantern jaw, beady eyes under a
+# heavy ridge, a scar over the brow
+HEAD_TYPE = H.card("stone", "bruiser", jaw="jut", hair=None, beard=None, moustache=None, marks=("scarbrow",), mouth="grim", tone=None)
 SKIN = "#D9B496"
 HAIR = "#3B2F28"
 FUR = "#76695C"
@@ -179,7 +183,7 @@ def build(rig):
     hair = Geo().blob((-2.4, 0, 54.8), (10.4, 11.2, 6.0), p=2.2)
     hair.blob((-8.4, 0, 48.0), (5.0, 10.0, 8.4), p=2.2)
     band = Geo().lathe([(10.2, 0), (11.0, 0.4), (11.0, 2.6), (9.8, 3.0)], (1.6, 0, 52.6), (0.4, 0, 55.4), segs=22)
-    face = K.head(rig, SKIN, z=47.5, r=(10.8, 10.4, 10.6), jaw=(8.0, 8.8, 5.6), extra_geos=(hair, band), brow_col=HAIR)
+    face = K.head(rig, SKIN, spec=HEAD_TYPE, z=47.5, r=(10.8, 10.4, 10.6), jaw=(8.0, 8.8, 5.6), extra_geos=(hair, band), brow_col=HAIR)
     rig.part("head", hair, HAIR, finish="hair")
     rig.part("head", band, BONE, outline=0.7)
     g = Geo()
@@ -219,6 +223,7 @@ def build(rig):
     rig.track("axeHead", "axe", AXE_TIP)
     ARM_R = body.arm("r", "axe", (fr[0], fr[1], fr[2] + AXE_LEN))
     ARM_L = body.arm("l", "shield", (fl[0], fl[1], fl[2] + 10.0))
+    H.pin_head(rig, (0.15, 48.87))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:
         _damage_spots(rig)
 

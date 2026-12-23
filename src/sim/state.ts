@@ -177,8 +177,10 @@ export interface ProjectileRt extends ProjectileState {
   srcCls: number;
   /** A field tower's shot (A16.14.3): ×0.5 in Siege like a turret, never hits a fort. */
   tower: boolean;
-  /** Shove (A18.17.3): the knockback a shove shot gives its primary, mlu (0 = none; hashed when set). */
+  /** Shove (A18.17.3): the knockback a shove shot gives its primary, mlu (0 = a stagger only). */
   shoveKb: number;
+  /** Shove (A18.17.3): a shove shot; it staggers its primary (hashed when set). */
+  shove: boolean;
 }
 
 export interface CastRt extends PowerCastState {
@@ -286,7 +288,9 @@ export interface Impact {
   forts: boolean;
   /** Statuses a trap applies to each unit it damages, after the damage (A16.14.3). */
   trapStatuses: readonly StatusRules[] | null;
-  /** Shove (A18.17.3): knockback for the primary target, mlu (0 = none); resist as A2.7. */
+  /** Shove (A18.17.3): a shove swing's hit; it staggers its primary (spoils its windup). */
+  shove: boolean;
+  /** Shove (A18.17.3): the push on the primary, mlu, at most to the end of the shover's reach (0 = a stagger only); resist as A2.7. */
   shoveKb: number;
   /** Wedge (A18.17.5): a wedge's charge hit also hits the enemy directly behind its primary for this share of the hit, bp (0 = none). */
   wedgeBp: number;

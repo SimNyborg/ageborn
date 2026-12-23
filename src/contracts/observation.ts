@@ -175,6 +175,11 @@ export interface Observation {
     formation?: FormationKind;
     /** A legionary's shell phase (A18.17.6); absent on every other unit and while open. */
     testudo?: Exclude<TestudoPhase, 'open'>;
+    /**
+     * Tunnel (signatures drop 2, A18.17.17), public like the tell on the lane: true while the troop digs in, travels
+     * underground or surfaces (its trail and the crack at the gate show it); absent otherwise.
+     */
+    burrowed?: boolean;
   }[];
   /** Traps of both sides (always visible, A16.14.3). */
   traps?: ObservedTrap[];

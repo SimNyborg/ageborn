@@ -40,7 +40,12 @@ export type TargetPriority = 'front' | 'armored' | 'backline' | 'air' | 'densest
  * Status effect kinds (DESIGN A2.7 Status effects). `slow` lowers move speed only; `snare` lowers move
  * speed and attack speed × (1 − s) (A2.9.6, power controls); both apply after the A18.2 caps.
  */
-export type StatusKind = 'stun' | 'slow' | 'snare' | 'mark' | 'shield' | 'regen' | 'damageBuff' | 'speedBuff' | 'attackSpeedBuff';
+/**
+ * `burn` (signatures drop 2, DESIGN A18.17.17): applied from an attack's `onHit`, the troop burns for `durationMs`,
+ * taking the triggering hit's damage × `magnitudeBp` / 10,000 per second on the heal and regen pulse grid, credited
+ * to the source; while it burns, heals and regen on it are scaled by `economy.burn.healBp`.
+ */
+export type StatusKind = 'stun' | 'slow' | 'snare' | 'mark' | 'shield' | 'regen' | 'damageBuff' | 'speedBuff' | 'attackSpeedBuff' | 'burn';
 
 /**
  * A status to apply. Reapplying sets magnitude and expiry to the max of old and new (DESIGN A2.7).
@@ -97,8 +102,9 @@ export interface AttackDef {
   /**
    * Shove (signatures, DESIGN A18.17.3): every `every`-th swing of this attack is a shove (the count runs per
    * unit and attack, over swings started, and restarts after each shove swing). A shove swing that lands
-   * knocks its primary target back `knockback` lu (resist by size, Brace and air as A2.7), which cancels the
-   * target's pending windup (it spoils an aim, a charge and a heavy swing). Absent = no shove.
+   * staggers its primary target: it cancels the target's pending windup (it spoils an aim, a charge and a heavy
+   * swing) and pushes it back up to `knockback` lu, never out of the shover's reach (resist by size, Brace and air
+   * as A2.7); `knockback` 0 is a stagger only (drop 1's shoves). Absent = no shove.
    */
   shove?: { every: number; knockback: number };
   /**
@@ -113,6 +119,13 @@ export interface AttackDef {
    * a kneeling front and the testudo never stop it, whatever its damage type (the Scorpion's bolt).
    */
   coverPass?: boolean;
+  /**
+   * Focus (signatures drop 2, A18.17.17): the n-th consecutive hit of this attack on the same target deals
+   * × (1 + `stepBp` × (n − 1) / 10,000), at most × `maxBp` / 10,000; a new target, a stun, any knockback or stagger,
+   * or `resetMs` without a hit resets it. The bonus rides the first-hit path (`bonusBp`, outside the +35% damage
+   * cap, A2.7) and Brace does not cancel it. Absent = no focus.
+   */
+  focus?: { stepBp: number; maxBp: number; resetMs: number };
 }
 
 /**
@@ -235,7 +248,34 @@ export type AbilityDef =
       openMs: number;
       quietMs: number;
       relockMs: number;
-    };
+    }
+  /**
+   * Backstep (signatures drop 2, A18.17.17): when an enemy melee troop (a first attack shorter than
+   * `economy.formation.meleeRangeLu`) comes within `triggerLu` (edge to edge) and the troop has no pending windup,
+   * it hops back `hopLu` over `hopMs` on the leap machinery (untargetable by melee during the hop), never past its
+   * own gate, at most once per `everyMs`. Each squad member hops on its own.
+   */
+  | { kind: 'backstep'; triggerLu: number; hopLu: number; hopMs: number; everyMs: number }
+  /**
+   * Tunnel (signatures drop 2, A18.17.17; the item 8 prototype): a troop spawned while its side's stance is Charge
+   * digs in for `digMs` (hittable, cannot act), travels underground at its speed (untargetable by troops, turrets
+   * and forts, not blocked, ignored by traps; powers hit it at `powerBp`), surfaces `surfaceLu` in front of the
+   * enemy gate with a `telegraphMs` telegraph (hittable, cannot act), then works as its siege rules say. It never
+   * burrows twice; spawned on another stance it walks.
+   */
+  | { kind: 'tunnel'; digMs: number; surfaceLu: number; telegraphMs: number; powerBp: number }
+  /**
+   * Overrun (signatures drop 2, A18.17.17): enemies up to `maxSize` without Brace do not block the troop (beside
+   * the Raider's exception); it keeps walking while it fights, and each enemy it passes takes `trampleBp` of its
+   * attack damage once per `everyMs` and loses its windup. Larger or braced enemies, forts and the base stop it.
+   */
+  | { kind: 'overrun'; maxSize: 'small' | 'medium' | 'large'; trampleBp: number; everyMs: number }
+  /**
+   * Rampage (signatures drop 2, A18.17.17): each kill by the troop adds a stack, at most `maxStacks`: `perKillBp`
+   * more damage (inside the +35% cap) and `targetsPerStack` more targets for its cleave. The kill count is the
+   * troop's `kills` (shared later with item 12's Veterans).
+   */
+  | { kind: 'rampage'; perKillBp: number; maxStacks: number; targetsPerStack: number };
 
 /** A unit card (DESIGN A5.1-A5.6). Level scaling applies to HP, damage, heals and shields only (A5.1). */
 export interface UnitDef {
@@ -861,6 +901,14 @@ export interface EconomyRules {
    * Ranks (A2.7 formation, SIM_VERSION 8.0.0): ranged units keep their place behind the melee front.
    * Missing = off (content that predates it plays as before).
    */
+  /** Burn (signatures drop 2, A18.17.17): heals and regen on a burning troop are scaled by `healBp` (5,000). */
+  burn?: { healBp: number };
+  /**
+   * Spotting (signatures drop 2, A18.17.17): a troop whose first attack has a `minRange` (Long range and siege
+   * range) may target and fire at an enemy carrying one of the `marks` statuses up to `extraLu` beyond its range.
+   * Absent = no spotting.
+   */
+  spotting?: { extraLu: number; marks: StatusKind[] };
   formation?: FormationRules;
   /** Unit walking speed multiplier applied once at compile time (A17.2: 12,500 = ×1.25). */
   marchSpeedBp: number;

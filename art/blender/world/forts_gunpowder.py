@@ -425,13 +425,12 @@ def _powder_keg(f):
     # armed: the keg half buried under straw, the fuse snaking off (job 2, S1-b: the dark keg with its pale band stands
     # 7.5 lu out of the straw, which lies round its foot and not over its front: dark on the pale straw, the band light
     # on the dark keg, one bold sign at game scale; the Fougasse is a pale cairn)
-    _keg(f, 1, 1, z=-2.5, band_z=3.6)
+    # (job 4, the 1x read: the keg a third larger, 10.8 lu out of the ground, so the dark keg and its pale band read at
+    # 1x on the pale sand; the straw a few low tufts at its sides and back)
+    _keg(f, 1, 1, z=-2.2, s=1.3, band_z=4.6)
     g = Geo()
-    for k in range(10):
-        sx, sy = -12 + k * 2.6, ((k * 31) % 11) - 5.0
-        if abs(sx) < 6.0 and sy < 3.0:
-            sx = sx - 4.0 if sx < 0 else sx + 4.0          # (off the keg's front: at its sides)
-        g.blob((sx, sy, 1.6), (3.0, 2.2, 1.0), p=2.0)
+    for sx, sy in ((-12.0, -2.0), (-9.6, 5.0), (10.4, -1.0), (12.4, 5.6), (-2.0, 9.4), (5.4, 9.0)):
+        g.blob((sx, sy, 1.4), (3.0, 2.2, 0.9), p=2.0)
     f.add(g, STRAW, "trap", 1, 1)
     # sprung: staves flung out, a scorch
     f.add(Geo().blob((0, 0, 0.5), (12, 8, 0.7), p=2.4), "#4A423A", "trap", 2, 3, outline=0)
@@ -449,9 +448,10 @@ def _powder_keg(f):
     g = Geo().capsule((-3.0, 2.0, 1.0), (-10.0, 5.0, 0.8), 0.45).capsule((-10.0, 5.0, 0.8), (-16.0, 8.0, 0.8), 0.45)
     f.add(g, "#3A3632", "trap", 0, 1, outline=0.2)
     f.add(Geo().capsule((-17.0, 8.0, 0), (-18.0, 8.0, 16.0), 0.9), WALNUT, "trap", 0, 3)
-    g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 10.6), (-18.0, 11.1)], 8.0, 1.0)   # (world wave B: the
-    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)                                       # foot 0.4 lu deeper)
-    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 10.6), (-21.6, 10.8)], 7.4, 0.3)   # (world wave B: the
+    g = Geo().slab([(-18.0, 15.5), (-26.0, 14.0), (-24.0, 8.6), (-18.0, 9.1)], 8.0, 1.0)     # (world wave B: the
+    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)                                       # foot 0.4 lu deeper;
+    #                                                                       job 4: 2 lu deeper again, for the larger keg)
+    g = Geo().slab([(-22.4, 14.75), (-26.0, 14.0), (-24.0, 8.6), (-21.6, 8.8)], 7.4, 0.3)     # (world wave B: the
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)                                 # tail in team-dark)
     f.add(Geo().blob((-15.0, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 
@@ -585,8 +585,8 @@ LW.opt_in(CAVALRY_PICKET, CP_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 # ==================================================================================== Fougasse (trap)
 MOUND_DK = "#5E5041"                   # (job 2, S1-b) the cairn's dark mound
-CAIRN = "#D3CDBF"                      # (job 2, S1-b) the cairn's pale stones, two close tones
-CAIRN_LT = "#E0DBCF"
+CAIRN = "#8E897D"                      # (job 4) the cairn's stones a mid grey, two tones: pale stones on the pale
+CAIRN_LT = "#ABA597"                   # sand read as one pale patch at 1x (job 2, S1-b had them pale)
 
 
 def _fougasse(f):
@@ -601,15 +601,17 @@ def _fougasse(f):
     # armed: a low cairn of stones over an earth mound hides the mine (job 2, S1-b: the cairn the trap's one bold sign,
     # pale stones piled in two courses and a capstone, 9 lu high, on a dark mound: light on dark at game scale, where
     # the grey stones on the grey-brown mound read like the Powder Keg)
+    # (job 4, the 1x read: the cairn a course taller, 11 lu, in mid-grey stones on the dark mound: a dark heap on the
+    # pale sand at 1x; the lit stones on its top and front give it form)
     f.add(Geo().blob((0, 0, 1.0), (13, 9, 3.0), p=2.4), MOUND_DK, "trap", 1, 1)
     g, gl = Geo(), Geo()
     for k in range(9):
         a = k * 2 * math.pi / 9
-        rock(g if k % 3 else gl, (math.cos(a) * 7.4, math.sin(a) * 5.2, 3.0), (2.9, 2.4, 2.2), seed=10 + k, jag=0.22)
-    for k in range(4):
-        a = k * 2 * math.pi / 4 + 0.4
-        rock(gl if k % 2 else g, (math.cos(a) * 3.6, math.sin(a) * 2.6, 5.0), (2.7, 2.3, 1.9), seed=50 + k, jag=0.22)
-    rock(gl, (0.4, 0.2, 7.0), (2.8, 2.4, 1.9), seed=30, jag=0.22)
+        rock(g if k % 3 else gl, (math.cos(a) * 7.6, math.sin(a) * 5.2, 3.2), (3.1, 2.5, 2.4), seed=10 + k, jag=0.22)
+    for k in range(5):
+        a = k * 2 * math.pi / 5 + 0.4
+        rock(gl if k % 2 else g, (math.cos(a) * 4.2, math.sin(a) * 3.0, 6.0), (2.9, 2.4, 2.1), seed=50 + k, jag=0.22)
+    rock(gl, (0.4, 0.2, 8.8), (3.0, 2.5, 2.1), seed=30, jag=0.22)
     f.add(g, CAIRN, "trap", 1, 1)
     f.add(gl, CAIRN_LT, "trap", 1, 1)
     # sprung: stones flying up out of a dark burst; spent: a scorched crater ringed by stones
@@ -632,9 +634,10 @@ def _fougasse(f):
     g = Geo().capsule((-4.0, 3.0, 1.0), (-11.0, 6.0, 0.8), 0.45).capsule((-11.0, 6.0, 0.8), (-17.0 + MX, 8.0, 0.8), 0.45)
     f.add(g, "#3A3632", "trap", 0, 1, outline=0.2)
     f.add(Geo().capsule((-19.0 + MX, 8.0, 0), (-20.0 + MX, 8.0, 16.0), 1.0), WALNUT, "trap", 0, 3)
-    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-20.0 + MX, 10.4)], 8.0, 1.0)
-    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)     # (its foot 1.2 lu deeper: the marker's move cost 1.2 points)
-    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 9.8), (-23.6 + MX, 10.1)], 7.4, 0.3)
+    g = Geo().slab([(-20.0 + MX, 15.5), (-28.0 + MX, 14.0), (-26.0 + MX, 8.6), (-20.0 + MX, 9.2)], 8.0, 1.0)
+    f.add(g, None, "trap", 0, 3, team=True, outline=0.5)     # (its foot 1.2 lu deeper: the marker's move cost 1.2 points;
+    #                                                          job 4: 1.2 lu deeper again, for the taller cairn)
+    g = Geo().slab([(-24.4 + MX, 14.75), (-28.0 + MX, 14.0), (-26.0 + MX, 8.6), (-23.6 + MX, 8.9)], 7.4, 0.3)
     look.team_part(f.rig, f.group("trap", 0, 3), g, outline=0)
     f.add(Geo().blob((-17.0 + MX, 10.0, 2.0), (3.6, 2.6, 2.2), p=2.2), None, "trap", 0, 3, team=True, outline=0.5)
 

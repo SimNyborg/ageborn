@@ -206,9 +206,9 @@ function hitUnit(ctx: Ctx, imp: Impact, t: UnitRt, primary: boolean, withOnHit =
   if (t.fort) return;
   // A Square braces (A18.17.5): no first-hit or charge knockback, like Brace.
   if (primary && imp.bonusKb !== 0 && !tr.brace && t.form !== FORM_SQUARE) ctx.knocks.push({ id: t.id, dp: -imp.bonusKb, drag: false });
-  // Shove (A18.17.3): the primary slides back, never out of the shover's reach; size, Brace and air resist the push in
-  // `applyKnock` (A2.7), never the spoil of its windup.
-  if (primary && imp.shoveKb > 0) ctx.knocks.push({ id: t.id, dp: -shovePush(ctx, imp, t, tr), drag: false, spoil: true });
+  // Shove (A18.17.3): the primary is staggered (its windup spoiled) and slides back by the shove's knockback, never out
+  // of the shover's reach; size, Brace and air resist the push in `applyKnock` (A2.7), never the spoil.
+  if (primary && imp.shove) ctx.knocks.push({ id: t.id, dp: -shovePush(ctx, imp, t, tr), drag: false, spoil: true });
   if (imp.kb !== 0 && !t.air) ctx.knocks.push({ id: t.id, dp: -imp.kb, drag: false });
   if (primary && a && a.drag > 0) ctx.knocks.push({ id: t.id, dp: a.drag, drag: true });
   if (primary && imp.wedgeBp > 0) wedgeHit(ctx, imp, t);
@@ -236,7 +236,7 @@ function wedgeHit(ctx: Ctx, imp: Impact, t: UnitRt): void {
     }
   }
   if (!best) return;
-  const second: Impact = { ...imp, dmg: Math.trunc((imp.dmg * imp.wedgeBp) / BP), targetId: best.id, x: best.x, bonusKb: 0, shoveKb: 0, wedgeBp: 0 };
+  const second: Impact = { ...imp, dmg: Math.trunc((imp.dmg * imp.wedgeBp) / BP), targetId: best.id, x: best.x, bonusKb: 0, shove: false, shoveKb: 0, wedgeBp: 0 };
   hitUnit(ctx, second, best, true);
 }
 
@@ -260,11 +260,13 @@ function pullToCentre(ctx: Ctx, imp: Impact): void {
 
 /** Applies queued knockbacks, pulls and drags after all damage (A2.7 Knockback and pulls). */
 /**
- * The shove's push (A18.17.3, the lead's decision of 2026-12-21): its knockback, cut to the room left between the
+ * The shove's push (A18.17.3, the lead's decisions of 2026-12-21): its knockback, cut to the room left between the
  * target's edge and the end of the shover's reach, so the shover never loses a swing to its own push and a target with
- * a shorter reach has to walk back in. 0 when the target already stands at the edge: it is only staggered and spoiled.
+ * a shorter reach has to walk back in. 0 when the shove has no knockback (drop 1's shoves) or the target already
+ * stands at the edge: it is only staggered and spoiled.
  */
 function shovePush(ctx: Ctx, imp: Impact, t: UnitRt, tr: UnitRules): number {
+  if (imp.shoveKb <= 0) return 0;
   const a = imp.atk;
   const src = findUnit(ctx, imp.sourceId);
   if (!a || !src) return imp.shoveKb;

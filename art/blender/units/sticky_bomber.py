@@ -22,6 +22,7 @@ Animation (ANIM_SPEC G1 jog at card 70 x 1.25 = 87.5 lu/s, appendix B: overhand,
 Art round W3 (the detail standard): damage spots measured in posed frames (item 40). A melee unit: no aimed clips.
 """
 from ageborn_art import face as F
+from ageborn_art import heads as H
 from ageborn_art import kit_industrial as KI
 from ageborn_art import kit_modern as KM
 from ageborn_art import kit_modern_wave as W
@@ -56,6 +57,12 @@ HAT_C = (0.0, 0.0, 61.0)  # the Brodie pushed back on his head
 DETAIL_STANDARD = True
 LOOK_HIGHLIGHT = MW.HIGHLIGHT_SOLDIER
 LOOK_SHADE = MW.SHADE_SOLDIER
+# the head (Track FACES, item 55 T-R2): the Modern lean type with a pointed nose, wide manic eyes with tiny pupils and
+# a nervous grin: the sticky bomber, a lean build
+HEAD_TYPE = H.card("modern", "lean", hair=None, nose="pointed", eyes="wide", lid=0.0, low_lid=0.0, pupil_k=0.65,
+                   mouth="grin", brow="worried", tone="fair")
+BUILD = "standard"   # (lean moved the torso's team surface off the damage spot at (4, 22): a strap took it)
+SKIN_PALETTE = H.tone_palette(HEAD_TYPE, R.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({R.SKIN: "skin", R.HAIR: "fur", R.KHAKI: "cloth", R.KHAKI_LT: "cloth", KM.NET: "cloth",
                            KM.CREAM: "cloth", TROUSERS: "cloth", TACKY: "ceramic", TACKY_DK: "ceramic",
                            R.OLIVE: "iron", MW.CHIP: "iron", MW.BOOT: "leather", "#2B2A2E": "leather",
@@ -83,7 +90,7 @@ RIG = None
 def build(rig):
     global RIG
     RIG = rig
-    W.trooper(rig, hat=None, brow_angry=False, mouth_w=5.4, mud=True, boot=MW.BOOT)
+    W.trooper(rig, head_spec=HEAD_TYPE, hat=None, brow_angry=False, mouth_w=5.4, mud=True, boot=MW.BOOT)
     MW.hat(rig, "brodie", c=HAT_C)                  # W3: worn chips on the Brodie
     MW.tunic_w3(rig, brace=None, pocket=KM.BRASS)   # W3: the tunic's team-dark hem and pocket flap, a side seam
     MW.cuffs(rig)
@@ -102,6 +109,8 @@ def build(rig):
     rig.part("pop", g, glow=R.FIRE, outline=0)
     KI.loose(rig, "charge_loose", HR, lambda j: _charge(rig, j))
     rig.track("bladeTip", "charge", BOMB)
+    H.apply_build(rig, BUILD)
+    H.pin_head(rig, (2.7, 48.37), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)
 
