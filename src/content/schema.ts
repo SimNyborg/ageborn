@@ -63,7 +63,7 @@ const ROLE = v.picklist([
 const GROUP = v.picklist(['infantry', 'ranged', 'heavy', 'antiArmor', 'support', 'epic', 'legendary', 'fort']);
 const DMG = v.picklist(['blunt', 'slash', 'pierce', 'bullet', 'laser', 'blast']);
 const SIZE = v.picklist(['small', 'medium', 'large', 'huge']);
-const STATUS = v.picklist(['stun', 'slow', 'snare', 'mark', 'shield', 'regen', 'damageBuff', 'speedBuff', 'attackSpeedBuff']);
+const STATUS = v.picklist(['stun', 'slow', 'snare', 'mark', 'shield', 'regen', 'damageBuff', 'speedBuff', 'attackSpeedBuff', 'burn']);
 const PRIORITY = v.picklist(['front', 'armored', 'backline', 'air', 'densest']);
 const CAPSULE_KIND = v.picklist(['win', 'daily', 'road', 'meter', 'age', 'codex', 'conquest', 'ageUnlock', 'warPath']);
 const EMOTE = v.picklist(['laugh', 'salute', 'cry', 'angry', 'thumbsUp', 'gg']);
@@ -130,6 +130,8 @@ export const AttackSchema = v.strictObject({
   shatter: v.optional(v.boolean()),
   aim: v.optional(v.boolean()),
   coverPass: v.optional(v.boolean()),
+  // Signatures drop 2 (A18.17.17): Focus
+  focus: v.optional(v.strictObject({ stepBp: pos, maxBp: pos, resetMs: pos })),
 });
 
 /** Damage types a shield stops (the coverage rule, A18.17.4): at least one. */
@@ -173,6 +175,11 @@ export const AbilitySchema = v.variant('kind', [
     kind: v.literal('testudo'), bp, stops: STOPS, maxSplashLu: nonNeg, paceBp: pos, linkLu: pos, openLu: pos,
     closeMs: pos, openMs: pos, quietMs: pos, relockMs: pos,
   }),
+  // Signatures drop 2 (A18.17.17): Backstep, Tunnel, Overrun and Rampage
+  v.strictObject({ kind: v.literal('backstep'), triggerLu: pos, hopLu: pos, hopMs: pos, everyMs: pos }),
+  v.strictObject({ kind: v.literal('tunnel'), digMs: pos, surfaceLu: nonNeg, telegraphMs: pos, powerBp: bp }),
+  v.strictObject({ kind: v.literal('overrun'), maxSize: v.picklist(['small', 'medium', 'large']), trampleBp: bp, everyMs: pos }),
+  v.strictObject({ kind: v.literal('rampage'), perKillBp: bp, maxStacks: pos, targetsPerStack: pos }),
 ]);
 
 const FORMATION_ROLE = v.picklist(['cover', 'shove', 'reach', 'charger', 'beast', 'line']);
@@ -401,6 +408,9 @@ const EconomySchema = v.strictObject({
       links: v.optional(FormationLinksSchema),
     }),
   ),
+  // Signatures drop 2 (A18.17.17): heals on a burning troop, and how far a marked enemy can be shelled
+  burn: v.optional(v.strictObject({ healBp: bp })),
+  spotting: v.optional(v.strictObject({ extraLu: pos, marks: v.pipe(v.array(STATUS), v.minLength(1)) })),
   lastStand: v.strictObject({ thresholdBp: bp, autoBp: bp, radius: pos, damagePerP: pos, knockback: nonNeg, chargeMs: pos }),
   spawnP: nonNeg, holdLine: pos, holdRetreatSpeedBp: bp, leash: nonNeg, spacingBp: bp,
   retargetMs: pos, retargetCloserLu: nonNeg, rangedSelfDefenseLu: nonNeg, firstHitIdleMs: pos,
@@ -1889,6 +1899,7 @@ function checkAvatar(issues: Issues, c: Content): void {
 const hasAbility = (u: UnitDef, kind: AbilityDef['kind']): boolean => u.abilities.some((a) => a.kind === kind);
 const anyAttack = (u: UnitDef, f: (a: AttackDef) => boolean): boolean => u.attacks.some(f);
 const isMomentum = (u: UnitDef): boolean => u.abilities.some((a) => a.kind === 'firstHitBonus' && a.runUpLu !== undefined);
+const hasBurn = (u: UnitDef): boolean => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'burn'));
 
 /**
  * What each family's mechanic looks like in the content (A18.17.2), so a keyword chip never names a mechanic
@@ -1937,10 +1948,24 @@ const FAMILY_MECHANIC: Partial<Record<SignatureFamily, { has: string; ok: (u: Un
   squad: { has: 'a squad', ok: (u) => u.squad !== undefined },
   siege: { has: 'siegeOnly', ok: (u) => hasAbility(u, 'siegeOnly') },
   flying: { has: 'the air tag', ok: (u) => u.tags.includes('air') },
+  lob: {
+    has: 'an arcing attack without a minimum range',
+    ok: (u) => anyAttack(u, (a) => a.projectile !== undefined && 'speed' in a.projectile && a.projectile.arc === true && (a.minRange ?? 0) === 0),
+  },
+  // Signatures drop 2 (A18.17.17)
+  firingLine: { has: 'the line formation role', ok: (u) => u.formation === 'line' },
+  burn: { has: 'an on-hit burn', ok: hasBurn },
+  focus: { has: 'a focus attack', ok: (u) => anyAttack(u, (a) => a.focus !== undefined) },
+  backstep: { has: 'a backstep', ok: (u) => hasAbility(u, 'backstep') },
+  tunnel: { has: 'a tunnel', ok: (u) => hasAbility(u, 'tunnel') },
+  overrun: { has: 'an overrun', ok: (u) => hasAbility(u, 'overrun') },
+  rampage: { has: 'a rampage', ok: (u) => hasAbility(u, 'rampage') },
+  // The marker's side of Spotting: its marks are the ones `economy.spotting` reads (checked in checkSignatures)
+  spotting: { has: 'an on-hit mark', ok: (u) => anyAttack(u, (a) => (a.onHit ?? []).some((s) => s.kind === 'mark')) },
 };
 
-/** The drop-1 mechanics and the family each one is shown as (a card never hides one of them, A18.17.1). */
-const DROP1_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) => boolean }[] = [
+/** The drop-1 and drop-2 mechanics and the family each one is shown as (a card never hides one of them, A18.17.1). */
+const SIGNATURE_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) => boolean }[] = [
   { family: 'momentum', ok: isMomentum },
   { family: 'cover', ok: (u) => hasAbility(u, 'cover') },
   { family: 'hardened', ok: (u) => hasAbility(u, 'hardened') },
@@ -1949,6 +1974,14 @@ const DROP1_MECHANICS: readonly { family: SignatureFamily; ok: (u: UnitDef) => b
   { family: 'shove', ok: (u) => anyAttack(u, (a) => a.shove !== undefined) },
   { family: 'shatter', ok: (u) => anyAttack(u, (a) => a.shatter === true) },
   { family: 'aimedShot', ok: (u) => anyAttack(u, (a) => a.aim === true) },
+  // Drop 2 (A18.17.17)
+  { family: 'firingLine', ok: (u) => u.formation === 'line' },
+  { family: 'burn', ok: hasBurn },
+  { family: 'focus', ok: (u) => anyAttack(u, (a) => a.focus !== undefined) },
+  { family: 'backstep', ok: (u) => hasAbility(u, 'backstep') },
+  { family: 'tunnel', ok: (u) => hasAbility(u, 'tunnel') },
+  { family: 'overrun', ok: (u) => hasAbility(u, 'overrun') },
+  { family: 'rampage', ok: (u) => hasAbility(u, 'rampage') },
 ];
 
 /** Each formation role and what a member needs (A18.17.5). */
@@ -1977,6 +2010,14 @@ function checkSignatures(issues: Issues, c: Content): void {
       const q = `${p}.attacks.${i}`;
       if (a.aim) issues.check(a.projectile !== undefined && (a.windupPct ?? 0) >= 50, q, 'an Aimed Shot is a ranged attack with a long windup (A18.17.3)');
       if (a.coverPass) issues.check(a.projectile !== undefined, q, 'only a shot can pass shields (A18.17.4)');
+      if (a.focus) {
+        const f = a.focus;
+        issues.check(f.maxBp > BP && f.stepBp <= f.maxBp - BP, q, 'Focus ramps above ×1 and its first step fits under its cap (A18.17.17)');
+        issues.check(f.resetMs >= a.intervalMs, q, 'Focus lasts at least one attack interval without a hit, or it could never ramp (A18.17.17)');
+      }
+      for (const st of a.onHit ?? []) {
+        if (st.kind === 'burn') issues.check(st.magnitudeBp > 0 && st.durationMs >= 1000, q, 'a burn deals a share of the hit each second for at least one second (A18.17.17)');
+      }
     });
     for (const ab of u.abilities) {
       if (ab.kind === 'cover') issues.check(ab.bp > 0 && ab.bp <= caps.takenBp, p, 'cover stops at most the A18.2 floor (A18.17.3)');
@@ -1989,6 +2030,24 @@ function checkSignatures(issues: Issues, c: Content): void {
         const statuses = ab.statuses ?? [];
         issues.check(ab.shield > 0 || statuses.length > 0, p, 'a War Cry gives a shield or a status (A18.17.3)');
         issues.check(statuses.every((s) => ['speedBuff', 'damageBuff', 'attackSpeedBuff'].includes(s.kind) && s.magnitudeBp > 0 && s.durationMs >= TICK_MS), p, 'War Cry statuses are timed speed, damage or attack-speed boons (A18.17.3)');
+      }
+      if (ab.kind === 'backstep') {
+        const melee = c.economy.formation?.meleeRangeLu ?? 0;
+        issues.check(anyAttack(u, (a) => a.projectile !== undefined && a.range >= melee), p, 'a backstep troop is a shooter: it hops back from melee to keep shooting (A18.17.17)');
+        issues.check(ab.hopMs >= TICK_MS && ab.everyMs > ab.hopMs, p, 'a hop lasts at least a tick and ends before the next may start (A18.17.17)');
+      }
+      if (ab.kind === 'tunnel') {
+        issues.check(u.tags.includes('ground') && hasAbility(u, 'siegeOnly'), p, 'a tunneler is a ground siege troop: it surfaces to hit the base (A18.17.17)');
+        issues.check(ab.digMs >= TICK_MS && ab.telegraphMs >= TICK_MS && ab.powerBp > 0 && ab.powerBp <= BP, p, 'digging and the surfacing telegraph take at least a tick; powers hit it for a share (A18.17.17)');
+      }
+      if (ab.kind === 'overrun') {
+        const sizes = ['small', 'medium', 'large', 'huge'];
+        issues.check(sizes.indexOf(ab.maxSize) < sizes.indexOf(u.size), p, 'an overrunner walks through troops smaller than itself only (A18.17.17)');
+        issues.check(ab.trampleBp > 0 && ab.everyMs >= TICK_MS, p, 'a trample deals damage, at most once a tick per troop (A18.17.17)');
+      }
+      if (ab.kind === 'rampage') {
+        issues.check(anyAttack(u, (a) => a.cleave !== undefined), p, 'Rampage adds cleave targets: the troop needs a cleave (A18.17.17)');
+        issues.check(ab.perKillBp * ab.maxStacks <= caps.damageBp, p, 'Rampage stays inside the damage cap (A18.17.17)');
       }
       if (ab.kind === 'testudo') {
         issues.check(u.squad !== undefined, p, 'the testudo needs a squad: one alone cannot close (A18.17.6)');
@@ -2008,8 +2067,12 @@ function checkSignatures(issues: Issues, c: Content): void {
     const m = FAMILY_MECHANIC[s.family];
     issues.check(m !== undefined, `${p}.signature`, `the ${s.family} family has no sim kind in this drop`);
     if (m) issues.check(m.ok(u), `${p}.signature`, `the ${s.family} signature needs ${m.has} (A18.17.2)`);
+    if (s.family === 'spotting') {
+      const marks = c.economy.spotting?.marks ?? [];
+      issues.check(anyAttack(u, (a) => (a.onHit ?? []).some((x) => marks.includes(x.kind))), `${p}.signature`, 'a Spotting marker applies a mark economy.spotting reads (A18.17.17)');
+    }
     if (u.rarity !== 'legendary') {
-      for (const x of DROP1_MECHANICS) issues.check(!x.ok(u) || x.family === s.family, `${p}.signature`, `its ${x.family} mechanic must be its signature (A18.17.1: one keyword below Legendary)`);
+      for (const x of SIGNATURE_MECHANICS) issues.check(!x.ok(u) || x.family === s.family, `${p}.signature`, `its ${x.family} mechanic must be its signature (A18.17.1: one keyword below Legendary)`);
     }
     issues.check(s.strongKey === `card.${u.id}.strong` && s.weakKey === `card.${u.id}.weak`, `${p}.signature`, 'keys must be card.<slug>.strong and card.<slug>.weak (A18.17.9)');
     issues.check(s.counters.length > 0 && new Set(s.counters).size === s.counters.length, `${p}.signature`, 'names at least one counter, each once (A18.17.1)');
@@ -2024,6 +2087,10 @@ function checkSignatures(issues: Issues, c: Content): void {
       if (first === undefined) families.set(k, u.id);
     }
   }
+  const burn = c.economy.burn;
+  if (burn) issues.check(burn.healBp <= BP, 'economy.burn', 'Burn never raises the heals a troop gets (A18.17.17)');
+  const spot = c.economy.spotting;
+  if (spot) issues.check(new Set(spot.marks).size === spot.marks.length && spot.marks.every((k) => k === 'mark'), 'economy.spotting', 'Spotting reads marks, each once (A18.17.17)');
   const links = c.economy.formation?.links;
   if (links) {
     const l = 'economy.formation.links';
