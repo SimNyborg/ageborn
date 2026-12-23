@@ -174,7 +174,7 @@
       "hp": 200,
       "max_s": 1.7,
       "fade_s": 0.12,
-      "note": "A marching phrase on double pipes, E and B moved down to D and A (Bronze's key D). Real reed pipes, so it is never the Aulos Piper's own two synth notes.",
+      "note": "A marching phrase on double pipes in Bronze's key D: two phrases of E and B moved down to D and A, and one of E and G moved up to F# and A (moved down, it would have sounded F natural against the music's F#). Real reed pipes, so it is never the Aulos Piper's own two synth notes.",
       "variants": [
         {
           "layers": [
@@ -196,7 +196,7 @@
           "layers": [
             {
               "take": "d4nhGyMNJMZHl0TFONpZ",
-              "semitones": -2.08
+              "semitones": 1.92
             }
           ]
         }

@@ -6,7 +6,7 @@
 import type { SfxFileEntry, SfxSheetFile } from './assets.gen';
 
 export const RECORDED_SFX_SHEETS: Readonly<Record<string, SfxSheetFile>> = {
-  signatures: { src: "audio/sfx-rec/signatures.fd24ef49.ogg", bytes: 214613, seconds: 42.825, alt: "audio/sfx-rec/signatures.043cde4c.m4a", sync: 0.02031 },
+  signatures: { src: "audio/sfx-rec/signatures.46b1960d.ogg", bytes: 212981, seconds: 42.51, alt: "audio/sfx-rec/signatures.24909ddf.m4a", sync: 0.02031 },
 };
 
 export const RECORDED_SFX_FILES: Readonly<Record<string, SfxFileEntry>> = {
@@ -29,5 +29,5 @@ export const RECORDED_SFX_FILES: Readonly<Record<string, SfxFileEntry>> = {
   stagger_thud: { sheet: "signatures", variants: [[28.705, 0.195], [28.95, 0.225], [29.225, 0.245]] },
   warcry_fanfare: { sheet: "signatures", variants: [[29.52, 1.415], [30.985, 1.47], [32.505, 1.465]] },
   warcry_horn: { sheet: "signatures", variants: [[34.02, 1.205], [35.275, 1.305], [36.63, 1.21]] },
-  warcry_tune: { sheet: "signatures", variants: [[37.89, 1.59], [39.53, 1.675], [41.255, 1.52]] },
+  warcry_tune: { sheet: "signatures", variants: [[37.89, 1.59], [39.53, 1.675], [41.255, 1.205]] },
 };
