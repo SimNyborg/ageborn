@@ -17,6 +17,7 @@
  */
 import './cardDetail.css';
 import type { CardId, CompiledContent, FortKind, TeamPreset } from '@/contracts';
+import { MOTION_DUR } from '@/core/motion';
 import { FORT_PORTRAITS, FortArt } from '../../components/FortGlyphs';
 import type { Ref } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
@@ -100,6 +101,12 @@ export function CardStage(p: CardStageProps) {
   const live = show.state !== null;
   // A18.17.9: a signature beat's caption names its keyword or formation (drop-1 content; none on live content)
   const sigParts = p.content ? signatureParts(p.content, tile.id) : [];
+  // F1: while a keyword beat plays, a short stage's card shrinks to its corner badge and the level and copies step
+  // aside (cardDetail.css); the live stage follows the card's edge through the transition
+  const sigRoom = live && show.state?.move === 'signature' && !cer && !p.armed;
+  useEffect(() => {
+    if (live) show.follow(MOTION_DUR.medium + 120);
+  }, [sigRoom]);
   // MR-39 follow-through on the stage: the unit cheers as the level flips
   useEffect(() => {
     if (cer?.phase === 'impact') show.celebrate();
@@ -110,7 +117,7 @@ export function CardStage(p: CardStageProps) {
         stage.current = el;
         setRef(p.stageRef, el);
       }}
-      class={`cd-stage cd-stage--${p.kind}${cer ? ` is-${cer.phase}` : ''}${p.armed ? ' is-armed' : ''}${live ? ' is-live' : ''}`}
+      class={`cd-stage cd-stage--${p.kind}${cer ? ` is-${cer.phase}` : ''}${p.armed ? ' is-armed' : ''}${live ? ' is-live' : ''}${sigRoom ? ' is-sig' : ''}`}
       data-testid={p.testid ?? 'card-stage'}
       data-anim={cer ? '' : undefined}
       data-live={live ? 'true' : undefined}

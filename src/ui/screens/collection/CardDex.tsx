@@ -19,7 +19,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../components/Button';
 import { CardTile } from '../../components/CardTile';
 import { CLASS_NAME_KEY, ClassIcon } from '../../components/ClassIcon';
-import { cardKeywords, familiesIn, kwName } from '../../components/keyword';
+import { cardKeywords, kwName } from '../../components/keyword';
 import { KeywordBadge } from '../../components/KeywordChip';
 import { Segmented } from '../../components/Controls';
 import { AGE_COLOR, AgeGlyph, CheckIcon, FilterIcon, RarityGem, StarIcon } from '../../components/icons';
@@ -31,7 +31,7 @@ import { capsuleArenaFor } from '../model/armyAge';
 import { cardTile } from '../model/cards';
 import { activeDexFilters, DEX_FILTER, dexOf, type DexFilter, type DexOwn } from '../model/dex';
 import { powerSourceText } from '../model/powerText';
-import { filterByKeyword, type KeywordPick } from './keywordFilter';
+import { filterByKeyword, keywordChips, type KeywordPick } from './keywordFilter';
 
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 const CLASSES: readonly CardClass[] = [...UNIT_CLASSES, 'turret', 'power'];
@@ -53,12 +53,12 @@ function useSourceLine() {
  * (Army's Locked row opens on Missing).
  */
 export function CardDex(p: { age?: AgeId | undefined; own?: DexOwn | undefined } = {}) {
-  const { save, content, t, router, sound } = useUi();
+  const { save, content, t, router, sound, locale } = useUi();
   const s = save.value;
   const [f, setF] = useState<DexFilter>(() => ({ ...DEX_FILTER, own: p.own ?? 'all' }));
   // A18.17.9: the keyword filter, only for content whose cards carry signatures (drop-1 content until the switch-on)
   const [kw, setKw] = useState<KeywordPick>('all');
-  const families = familiesIn(content);
+  const families = keywordChips(content, CLASSES.map((c) => ({ cls: c, name: t(CLASS_NAME_KEY[c]) })), t, locale);
   const [sheet, setSheet] = useState(false);
   const [inView, setInView] = useState<AgeId>(p.age ?? content.order.ages[0] ?? 'stone');
   const root = useRef<HTMLDivElement>(null);

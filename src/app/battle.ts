@@ -9,7 +9,7 @@ import { BALANCED_BRAIN_ID, botProfile } from '@/ai';
 import type { BotController, BotProfile, CompiledContent, SaveDoc, Side, Sim } from '@/contracts';
 import { fnv1a32 } from '@/core';
 import { createGroggBrain, createTutorialAutopilot, MATCH1_TURRET_GRANT_TICK, TutorialDirector, type TutorialPrompt } from '@/tutorial';
-import { SignatureCaptions } from '@/tutorial/hints';
+import { SIG_CAPTION, SignatureCaptions, type WaitingCaption } from '@/tutorial/hints';
 import { createFallbackBot } from './fallbackBot';
 import type { MatchSetup } from './matchSetup';
 import type { Services } from './services';
@@ -29,6 +29,8 @@ export interface BattleOptions {
   speed?: BattleSpeed;
   /** Adaptive hints (A8) on; default true for real players. */
   hints?: boolean;
+  /** First-seen captions still waiting when the last match ended (F1): they carry into this one. */
+  captionCarry?: readonly WaitingCaption[];
 }
 
 export interface BattleHandle {
@@ -52,6 +54,11 @@ export interface BattleHandle {
   readonly captions: SignatureCaptions;
   /** The player tapped the bubble: a caption on screen goes. */
   dismissCaption(): void;
+  /**
+   * The screen's own teaching texts (F1: never two at once): the battle screen tells whether a HUD hint (the power's
+   * "Drag onto the battlefield") is on screen; a caption waits for it, and one on screen gives way.
+   */
+  setTeachingProbe(probe: (() => boolean) | null): void;
   dispose(): void;
 }
 
@@ -109,6 +116,15 @@ function hasGenerals(content: CompiledContent): boolean {
   return (content as { generals?: unknown }).generals != null;
 }
 
+/**
+ * The scripted training match (the tutorial format vs Old Grogg, A8) shows no first-seen caption (F1, PLAN 10.3): what
+ * it meets carries to the next match. The onboarding's later scripted matches (Short Wars, tutorial mode) show them
+ * on a calm screen.
+ */
+export function captionsQuiet(setup: Pick<MatchSetup, 'config'>): boolean {
+  return setup.config.format === 'tutorial';
+}
+
 export function createBattle(services: Services, setup: MatchSetup, o: BattleOptions): BattleHandle {
   const content = setup.config.content;
   const sim = services.sim.createSim(setup.config);
@@ -128,7 +144,11 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   const unsubscribePrompt = director.subscribe((p) => {
     prompt.value = p;
   });
-  const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {} });
+  // F1: the scripted training match shows no caption (the families met there carry to match 2), and a caption waits
+  // while a tutorial prompt is due or showed in the last 10 s
+  const captions = new SignatureCaptions({ shown: o.save?.tutorial.hintsShown ?? {}, quiet: captionsQuiet(setup), carried: o.captionCarry ?? [] });
+  let lastTeachTick = -SIG_CAPTION.quietTicks;
+  let teachingProbe: (() => boolean) | null = null;
   // a caption gives way to the director's prompt, and leaves the bubble to it when it ends
   const showCaption = (tick: number): void => {
     const c = captions.caption;
@@ -157,7 +177,16 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
   session.onTick((events, s) => {
     director.update({ state: s.state, config: s.config, events, side: 0 });
     // A18.17.9: first-seen signature captions (drop-1 content only: live content emits none of their events)
-    const cap = captions.update({ state: s.state, config: s.config, events, side: 0 }, director.prompt !== null);
+    const tick = s.state.tick;
+    if (director.prompt !== null) lastTeachTick = tick;
+    const hud = captions.active && teachingProbe !== null && teachingProbe();
+    const cap = captions.update(
+      { state: s.state, config: s.config, events, side: 0 },
+      {
+        otherOnScreen: director.prompt !== null || hud,
+        calm: tick - lastTeachTick >= SIG_CAPTION.quietTicks && !director.dueWithin(tick, SIG_CAPTION.quietTicks),
+      },
+    );
     if (cap.show) log.record('hintShown', cap.show.id, { tick: s.state.tick, match: setup.matchNumber });
     if (cap.show || (cap.ended !== null && prompt.peek()?.id === `hint.${cap.ended}`)) showCaption(s.state.tick);
     heavyGap.update(s.state);
@@ -188,6 +217,9 @@ export function createBattle(services: Services, setup: MatchSetup, o: BattleOpt
     dismissCaption() {
       const id = captions.dismiss();
       if (id !== null && prompt.peek()?.id === `hint.${id}`) prompt.value = director.prompt;
+    },
+    setTeachingProbe(probe) {
+      teachingProbe = probe;
     },
     dispose() {
       liveMatch?.dispose();

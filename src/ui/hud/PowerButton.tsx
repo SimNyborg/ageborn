@@ -116,7 +116,8 @@ function tutorialOnPower(from: Element | null): boolean {
   const doc = from?.ownerDocument ?? globalThis.document;
   const bubble = doc?.querySelector<HTMLElement>('[data-testid="tutorial-bubble"]');
   const id = bubble?.dataset['prompt'] ?? '';
-  return id === 'hint.powerReady' || id === 'm1.arrowStorm' || /power/i.test(id);
+  // a first-seen signature caption (F1: never two teaching texts at once) holds the screen too
+  return id === 'hint.powerReady' || id === 'm1.arrowStorm' || /power/i.test(id) || id.startsWith('hint.sig.');
 }
 
 function hintSeen(): boolean {

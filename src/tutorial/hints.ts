@@ -233,15 +233,19 @@ function antiHeavySlot(i: TickInput): number | null {
 }
 
 // ---------------------------------------------------------------------------------------------
-// First-seen signature captions (DESIGN A18.17.9, queue items 51 and 52)
+// First-seen signature captions (DESIGN A18.17.9, queue items 51 and 52; F1, PLAN 10.3 F1-UI)
 // ---------------------------------------------------------------------------------------------
 
-/** The families with a first-seen caption (A18.17.9; the Square follows in drop 2). */
-export const SIG_CAPTION_FAMILIES = ['momentum', 'cover', 'raider', 'aimedShot', 'testudo'] as const;
+/** The families with a first-seen caption (A18.17.9 and F1: Hardened and the stagger; the Square follows in drop 2). */
+export const SIG_CAPTION_FAMILIES = ['momentum', 'cover', 'raider', 'aimedShot', 'testudo', 'hardened', 'shove'] as const;
 export type SigCaptionFamily = (typeof SIG_CAPTION_FAMILIES)[number];
 
-/** The A8 limits of a first-seen caption: one at a time, 5 s on screen; one seen while busy waits up to 15 s. */
-export const SIG_CAPTION = { showTicks: sec(5), waitTicks: sec(15) } as const;
+/**
+ * The A8 limits of a first-seen caption: one at a time, 5 s on screen; one met while the screen is busy waits up to
+ * 15 s; a tutorial prompt keeps the screen busy while it is due and for 10 s after it showed (F1); a caption that gave
+ * way to another text within 2 s of showing goes back in the queue.
+ */
+export const SIG_CAPTION = { showTicks: sec(5), waitTicks: sec(15), quietTicks: sec(10), requeueTicks: sec(2) } as const;
 
 /** A caption on screen: its id (also its count's key in `SaveDoc.tutorial.hintsShown`) and its text. */
 export interface SignatureCaption {
@@ -250,38 +254,98 @@ export interface SignatureCaption {
   textKey: string;
 }
 
+/** A caption still waiting when a match ends: it carries to the next match (F1). */
+export interface WaitingCaption {
+  family: SigCaptionFamily;
+  textKey: string;
+}
+
+/** What else teaches on screen, as the battle sees it each tick. */
+export interface CaptionGate {
+  /** Another teaching text is on screen now (a scripted beat, an adaptive hint, a HUD hint): a caption waits, and one on screen gives way. */
+  otherOnScreen: boolean;
+  /** No tutorial prompt is due and none showed in the last 10 s: a caption may start. */
+  calm: boolean;
+}
+
+export interface SignatureCaptionsOptions {
+  /** The profile's counts (`SaveDoc.tutorial.hintsShown`). */
+  shown?: Record<string, number>;
+  /**
+   * The scripted training match (match 1, F1): no caption shows; the families met queue without a time limit and
+   * carry to the next match (`waiting()`), so match 1 stays about its own lessons.
+   */
+  quiet?: boolean;
+  /** Captions carried from the last match: each shows at the first calm moment once its family is on the field. */
+  carried?: readonly WaitingCaption[];
+}
+
 /** The count key (and prompt id) of a family's caption. */
 export function sigCaptionId(family: SigCaptionFamily): string {
   return `sig.${family}`;
 }
 
-/** The text of a family's caption (`hint.sig.<family>`, tutorial.en.json). */
+/** The text of a family's caption (`hint.sig.<family>`, tutorial.en.json; the stagger's family id is `shove`). */
 export function sigCaptionKey(family: SigCaptionFamily): string {
   return `hint.sig.${family}`;
 }
 
+/** The raider caption's second trigger (F1): the first enemy Plunder against the player. */
+export const SIG_PLUNDER_KEY = 'hint.sig.raiderPlunder';
+
+/** The content's cards by what can fire a caption, found once per match. */
+interface CaptionTraits {
+  aim: ReadonlySet<string>;
+  hardened: ReadonlySet<string>;
+  family: ReadonlyMap<string, SigCaptionFamily>;
+}
+
+interface Waiting {
+  family: SigCaptionFamily;
+  textKey: string;
+  /** The tick it started waiting (a carried one waits without limit). */
+  tick: number;
+  carried: boolean;
+}
+
 /**
  * The first-seen captions of the signature families (A18.17.9): the first time a player meets a Momentum charge, a
- * shield stopping shots (Cover, the Shield Wall), a raider running past a shooter, an aimed shot or a closing testudo,
- * on either side, one line explains it ("Raiders run past shooters. Block them with melee."). Each shows once per
- * profile (its count persists in `SaveDoc.tutorial.hintsShown` under `sig.<family>`), one at a time, for 5 s; one met
- * while another prompt is on screen waits up to 15 s for its turn.
+ * shield stopping shots (Cover, the Shield Wall), a raider running past a shooter or plundering their gold, an aimed
+ * shot, a closing testudo, a Hardened troop shrugging off a small hit or a stagger swing, on either side, one line in
+ * the copy guide's template explains it ("Momentum: a running start makes its first hit deal double. Braced spears
+ * stop it."). Each shows once per profile (its count persists in `SaveDoc.tutorial.hintsShown` under
+ * `sig.<family>`), one at a time, for 5 s.
  *
- * Fired by the sim's events only, so only drop-1 content can fire one (live content emits none of these events and
- * carries no aimed attack, A18.17.13). Pure and deterministic over the tick input.
+ * Never two teaching texts at once (F1): a caption waits while another text is on screen and starts only when the
+ * screen is calm (no tutorial prompt due, none in the last 10 s, and 10 s since the last caption left); one met then
+ * waits up to 15 s, and one still waiting when the match ends carries to the next (`waiting()`). The scripted training
+ * match shows none (`quiet`).
+ *
+ * Fired by the sim's events only, so only drop-1 content can fire one (live content emits none of these events, has
+ * no Hardened, stagger or aimed attack, A18.17.13). Pure and deterministic over the tick input.
  */
 export class SignatureCaptions {
   private readonly counts: Record<string, number>;
-  private readonly pending: { family: SigCaptionFamily; tick: number }[] = [];
-  private current: { caption: SignatureCaption; until: number } | null = null;
-  /** The cards with an aimed attack (A18.17.3) of the match's content, found once. */
-  private aimCards: ReadonlySet<string> | null = null;
+  private readonly quiet: boolean;
+  private readonly pending: Waiting[] = [];
+  private current: { caption: SignatureCaption; since: number; until: number } | null = null;
+  /** The tick the last caption left the screen: the next one rests SIG_CAPTION.quietTicks after it. */
+  private lastEnd = -SIG_CAPTION.quietTicks;
+  /** The player tapped the caption away (its tick is the next update's). */
+  private dismissed = false;
+  /** The cards of the match's content by caption trait, found once. */
+  private traits: CaptionTraits | null = null;
 
-  constructor(o: { shown?: Record<string, number> } = {}) {
+  constructor(o: SignatureCaptionsOptions = {}) {
     this.counts = {};
+    this.quiet = o.quiet === true;
     for (const f of SIG_CAPTION_FAMILIES) {
       const n = o.shown?.[sigCaptionId(f)];
       if (n !== undefined) this.counts[sigCaptionId(f)] = n;
+    }
+    for (const c of o.carried ?? []) {
+      if (!SIG_CAPTION_FAMILIES.includes(c.family) || this.seen(c.family) || this.pending.some((p) => p.family === c.family)) continue;
+      this.pending.push({ family: c.family, textKey: c.textKey, tick: 0, carried: true });
     }
   }
 
@@ -290,45 +354,86 @@ export class SignatureCaptions {
     return this.current?.caption ?? null;
   }
 
+  /** A caption shows or waits: the battle asks the HUD's state only then. */
+  get active(): boolean {
+    return this.current !== null || this.pending.length > 0;
+  }
+
   /** Shows per caption id (only the captions' own keys, so merging never undoes the director's counts). */
   shown(): Record<string, number> {
     return { ...this.counts };
   }
 
+  /** The captions still waiting, for the next match (F1: a caption met late, or in the training match, is not lost). */
+  waiting(): WaitingCaption[] {
+    return this.pending.map((p) => ({ family: p.family, textKey: p.textKey }));
+  }
+
   /** The player dismissed the caption (a tap on the bubble). Returns its id, or null. */
   dismiss(): string | null {
     const id = this.current?.caption.id ?? null;
+    if (id !== null) this.dismissed = true;
     this.current = null;
     return id;
   }
 
   /**
-   * Feeds one tick. `busy`: another prompt is on screen (a scripted beat or an adaptive hint wins; a caption on screen
-   * gives way). Returns the caption to show now and the id of the one that ended this tick.
+   * Feeds one tick, with what else teaches on screen (`gate`). Returns the caption to show now and the id of the one
+   * that ended this tick (its time is up, it was tapped away, or it gave way to another text).
    */
-  update(i: TickInput, busy: boolean): { show: SignatureCaption | null; ended: string | null } {
+  update(i: TickInput, gate: CaptionGate): { show: SignatureCaption | null; ended: string | null } {
     const tick = i.state.tick;
-    if (this.pending.length < SIG_CAPTION_FAMILIES.length) {
-      for (const e of i.events) {
-        const f = this.familyOf(e, i);
-        if (f === null || (this.counts[sigCaptionId(f)] ?? 0) > 0 || this.current?.caption.family === f || this.pending.some((p) => p.family === f)) continue;
-        this.pending.push({ family: f, tick });
+    if (this.dismissed) {
+      this.dismissed = false;
+      this.lastEnd = tick;
+    }
+    for (const e of i.events) {
+      const met = this.met(e, i);
+      if (met === null || this.seen(met.family) || this.current?.caption.family === met.family) continue;
+      // met again while it waits: its wait starts over (it still says what it met first)
+      const same = this.pending.find((p) => p.family === met.family);
+      if (same) same.tick = same.carried ? same.tick : tick;
+      else this.pending.push({ ...met, tick, carried: false });
+    }
+    if (!this.quiet) {
+      for (let k = this.pending.length - 1; k >= 0; k -= 1) {
+        const p = this.pending[k]!;
+        if (!p.carried && tick - p.tick > SIG_CAPTION.waitTicks) this.pending.splice(k, 1);
       }
     }
-    for (let k = this.pending.length - 1; k >= 0; k -= 1) if (tick - (this.pending[k]?.tick ?? tick) > SIG_CAPTION.waitTicks) this.pending.splice(k, 1);
     let ended: string | null = null;
-    if (this.current && (tick >= this.current.until || busy)) {
-      ended = this.current.caption.id;
+    const cur = this.current;
+    if (cur && (tick >= cur.until || gate.otherOnScreen)) {
+      ended = cur.caption.id;
       this.current = null;
+      // gave way within 2 s of showing: it was hardly read, so it goes back in the queue and does not count (nor does
+      // it start the rest before the next caption; the text that cut it in keeps the screen busy by itself)
+      if (tick < cur.until && tick - cur.since < SIG_CAPTION.requeueTicks) {
+        this.counts[cur.caption.id] = Math.max(0, (this.counts[cur.caption.id] ?? 1) - 1);
+        this.pending.unshift({ family: cur.caption.family, textKey: cur.caption.textKey, tick, carried: false });
+      } else this.lastEnd = tick;
     }
-    if (this.current || busy) return { show: null, ended };
-    const next = this.pending.shift();
-    if (!next) return { show: null, ended };
+    if (this.quiet || this.current || gate.otherOnScreen || !gate.calm || tick - this.lastEnd < SIG_CAPTION.quietTicks) return { show: null, ended };
+    const k = this.pending.findIndex((p) => !p.carried || this.onField(p.family, i));
+    if (k < 0) return { show: null, ended };
+    const next = this.pending.splice(k, 1)[0]!;
     const id = sigCaptionId(next.family);
     this.counts[id] = (this.counts[id] ?? 0) + 1;
-    const caption: SignatureCaption = { id, family: next.family, textKey: sigCaptionKey(next.family) };
-    this.current = { caption, until: tick + SIG_CAPTION.showTicks };
+    const caption: SignatureCaption = { id, family: next.family, textKey: next.textKey };
+    this.current = { caption, since: tick, until: tick + SIG_CAPTION.showTicks };
     return { show: caption, ended };
+  }
+
+  private seen(f: SigCaptionFamily): boolean {
+    return (this.counts[sigCaptionId(f)] ?? 0) > 0;
+  }
+
+  /** The caption an event can fire (its family and text), or null. */
+  private met(e: SimEvent, i: TickInput): { family: SigCaptionFamily; textKey: string } | null {
+    const f = this.familyOf(e, i);
+    if (f === null) return null;
+    // the raider's second trigger: gold leaving the player says why
+    return { family: f, textKey: e.e === 'plundered' ? SIG_PLUNDER_KEY : sigCaptionKey(f) };
   }
 
   /** The family whose caption an event can fire, or null. */
@@ -342,26 +447,51 @@ export class SignatureCaptions {
         return e.kind === 'shieldWall' ? 'cover' : e.kind === 'testudo' ? 'testudo' : null;
       case 'raidPast':
         return 'raider';
+      case 'plundered':
+        // the first enemy Plunder against the player (the player's own raiders' gold needs no caption)
+        return e.from === i.side ? 'raider' : null;
       case 'testudo':
         return e.phase === 'closing' || e.phase === 'closed' ? 'testudo' : null;
       case 'attackStarted': {
-        if (e.attackIndex !== 0 || e.windupTicks <= 0 || (this.counts[sigCaptionId('aimedShot')] ?? 0) > 0) return null;
-        const aim = this.aimCardsOf(i);
-        if (aim.size === 0) return null;
+        if (e.shove === true) return 'shove';
+        if (e.attackIndex !== 0 || e.windupTicks <= 0 || this.seen('aimedShot')) return null;
+        const t = this.traitsOf(i);
+        if (t.aim.size === 0) return null;
         const u = i.state.units.find((x) => x.id === e.id);
-        return u && aim.has(u.card) ? 'aimedShot' : null;
+        return u && t.aim.has(u.card) ? 'aimedShot' : null;
+      }
+      case 'hit': {
+        // a small blow by a troop or a turret on a Hardened troop (a heavy one lands as usual)
+        if (e.heavy || e.burn === true || (e.sourceKind !== 'unit' && e.sourceKind !== 'turret') || this.seen('hardened')) return null;
+        const t = this.traitsOf(i);
+        if (t.hardened.size === 0) return null;
+        const u = i.state.units.find((x) => x.id === e.targetId);
+        return u && t.hardened.has(u.card) ? 'hardened' : null;
       }
       default:
         return null;
     }
   }
 
-  private aimCardsOf(i: TickInput): ReadonlySet<string> {
-    if (!this.aimCards) {
-      const s = new Set<string>();
-      for (const u of Object.values(i.config.content.units)) if (u.attacks[0]?.aim === true) s.add(u.id);
-      this.aimCards = s;
+  /** A unit of the family stands on the field (either side): a carried caption shows only then. */
+  private onField(f: SigCaptionFamily, i: TickInput): boolean {
+    const t = this.traitsOf(i);
+    return i.state.units.some((u) => t.family.get(u.card) === f);
+  }
+
+  private traitsOf(i: TickInput): CaptionTraits {
+    if (!this.traits) {
+      const aim = new Set<string>();
+      const hardened = new Set<string>();
+      const family = new Map<string, SigCaptionFamily>();
+      for (const u of Object.values(i.config.content.units)) {
+        if (u.attacks[0]?.aim === true) aim.add(u.id);
+        if (u.abilities.some((a) => a.kind === 'hardened')) hardened.add(u.id);
+        const f = u.signature?.family;
+        if (f && (SIG_CAPTION_FAMILIES as readonly string[]).includes(f)) family.set(u.id, f as SigCaptionFamily);
+      }
+      this.traits = { aim, hardened, family };
     }
-    return this.aimCards;
+    return this.traits;
   }
 }

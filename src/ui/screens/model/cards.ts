@@ -43,6 +43,46 @@ export function counterClasses(content: Content, def: AnyCardDef): { strong: Uni
   return classCounters(def.strongVs, def.weakVs, content.units, unitClass(def), takesCounterFloor(def));
 }
 
+/**
+ * The card detail's class line beside a signature's "Strong:" and "Weak:" lines (F1, PLAN 10.3): `counterClasses`
+ * without the classes those lines contradict. A class the line calls a strength goes when the Weak line names a card
+ * of it (the signature's `counters`), and a class it calls a weakness goes when the Strong line names one (a troop of
+ * the card's age whose name the line reads), so "Strong vs Infantry" never sits above "Weak: the Sabertooth". The
+ * class table (`@/core/cardClass`) and every other class line stay as they are; a card without a signature (every
+ * live card) keeps its line.
+ */
+export function detailCounterClasses(content: Content, def: AnyCardDef, t: Translate): { strong: UnitClass[]; weak: UnitClass[] } {
+  const base = counterClasses(content, def);
+  if (def.kind !== 'unit' || !def.signature) return base;
+  const weakNamed = new Set<UnitClass>();
+  for (const id of def.signature.counters) {
+    const u = content.units[id];
+    if (u) weakNamed.add(unitClass(u));
+  }
+  const strongNamed = new Set(namedTroops(content, def, t(def.signature.strongKey), t).map((u) => unitClass(u)));
+  return { strong: base.strong.filter((c) => !weakNamed.has(c)), weak: base.weak.filter((c) => !strongNamed.has(c)) };
+}
+
+/** The troops of a card's age (itself and hidden ones aside) that a line of text names, as one or several. */
+export function namedTroops(content: Content, def: UnitDef, line: string, t: Translate): UnitDef[] {
+  return Object.values(content.units).filter((u) => u.age === def.age && u.id !== def.id && !u.hidden && readsName(line, t(u.nameKey)));
+}
+
+/** Whether `line` reads `name` as whole words: the name itself, or its plural (-s, -es, -man to -men). */
+function readsName(line: string, name: string): boolean {
+  if (name.length === 0) return false;
+  const forms = [name, `${name}s`, `${name}es`, ...(name.endsWith('man') ? [`${name.slice(0, -3)}men`] : [])];
+  for (const f of forms) {
+    for (let i = line.indexOf(f); i >= 0; i = line.indexOf(f, i + 1)) {
+      if (!isLetter(line[i - 1] ?? ' ') && !isLetter(line[i + f.length] ?? ' ')) return true;
+    }
+  }
+  return false;
+}
+
+/** A letter of any cased script (a name ends where a word ends). */
+const isLetter = (ch: string): boolean => ch.toLowerCase() !== ch.toUpperCase();
+
 export function isOwned(save: SaveDoc, id: CardId, content: Content): boolean {
   // Forts have no copies or levels: owned or not (A16.14.6, `fortsOwned`).
   if (content.forts?.[id]) return (save.fortsOwned ?? []).includes(id);

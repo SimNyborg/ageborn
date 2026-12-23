@@ -1,6 +1,6 @@
 /**
  * The Info preview's signature beat (DESIGN A18.17.9, queue items 51 and 52): no live card gets one (the release switch,
- * A18.17.13); on drop-1 content each family's beat emits the battle's signature events (a charge, glances, a shove's
+ * A18.17.13); on drop-1 content each family's beat emits the battle's signature events (a charge, glances, a stagger's
  * knockback, a raid, a War Cry with its boons, the testudo's phases, a formation), Reduce motion keeps only the pose and
  * the chip, the caption's parts match the UI's, and the stage plays the move on the fake art provider.
  */
@@ -34,6 +34,7 @@ function events(b: readonly Beat[]): { e: string; [k: string]: unknown }[] {
   for (const x of b) {
     if (x.k === 'events') out.push(...x.evs);
     if (x.k === 'hit' && x.glance) out.push({ e: 'glanced', by: x.glance.by, kind: x.glance.kind, id: x.target });
+    if (x.k === 'hit' && x.then) out.push(...x.then);
   }
   return out;
 }
@@ -82,6 +83,9 @@ describe('the signature beat: each family', () => {
     expect(ev.find((e) => e.e === 'formed' && e['kind'] === 'wedge')).toBeDefined();
     expect(b.find((x) => x.k === 'part' && x.index === 2)).toBeDefined();
     expect(plan('tuskback').sig?.parts).toEqual([{ family: 'momentum' }, { formation: 'wedge' }]);
+    // the running start is in the beat's framing (right of the card, F1): the charger and its Wedge mate step in there
+    const p = plan('tuskback');
+    for (const x of b.filter((y) => y.k === 'spawn' && y.side === 0)) if (x.k === 'spawn') expect(x.x, String(x.id)).toBeGreaterThanOrEqual(p.sig!.extent.minX);
   });
 
   it('Cover: shots glance off the shield, a dummy behind it, then the Shield Wall', () => {
@@ -93,12 +97,32 @@ describe('the signature beat: each family', () => {
     expect(events(b).find((e) => e.e === 'formed' && e['kind'] === 'shieldWall')).toBeDefined();
   });
 
-  it('Shove: the last swing of its count is the shove, and the dummy slides back', () => {
-    const b = beats('bonker');
-    const swings = b.filter((x) => x.k === 'attack' && x.id === HERO);
-    expect(swings.length).toBe(3);
-    expect(swings.map((x) => x.k === 'attack' && x.shove === true)).toEqual([false, false, true]);
-    expect(events(b).find((e) => e.e === 'knockback')).toBeDefined();
+  it('Stagger: the last swing of its count staggers the dummy inside its windup, spoils its swing and pushes nobody', () => {
+    for (const id of ['bonker', 'hoplite']) {
+      expect(plan(id).sig?.beat, id).toMatchObject({ k: 'shove', every: 3, knockback: 0 });
+      const b = beats(id);
+      const swings = b.filter((x) => x.k === 'attack' && x.id === HERO);
+      expect(swings.length, id).toBe(3);
+      expect(swings.map((x) => x.k === 'attack' && x.shove === true), id).toEqual([false, false, true]);
+      const blow = b.filter((x) => x.k === 'hit' && x.source === HERO && x.target === DUMMY).at(-1)!;
+      // the dummy winds up after the second blow's flinch, and the stagger lands before its own blow would
+      const wind = b.find((x) => x.k === 'attack' && x.id === DUMMY);
+      expect(wind, id).toBeDefined();
+      if (wind?.k !== 'attack') continue;
+      expect(wind.at, id).toBeLessThan(blow.at);
+      expect(wind.at + wind.windupMs, id).toBeGreaterThan(blow.at);
+      expect(b.some((x) => x.k === 'hit' && x.source === DUMMY), id).toBe(false);
+      // the battle's stagger: the blow's hit and a zero-length knockback that says it spoiled a swing, in one batch
+      // (F1-VIEW's mapper reads the pair as one `unitStagger`)
+      const kb = events(b).filter((e) => e.e === 'knockback');
+      expect(kb.length, id).toBe(1);
+      expect(blow.k === 'hit' && blow.then, id).toEqual(kb);
+      expect(kb[0]!['id'], id).toBe(DUMMY);
+      expect(kb[0]!['toX'], id).toBe(kb[0]!['fromX']);
+      expect(kb[0]!['spoiled'], id).toBe(true);
+      expect(b.some((x) => x.k === 'walk' && x.id === DUMMY), id).toBe(false);
+      expect(plan(id).sig?.extent.maxX, id).toBe(plan(id).layout.dummyX);
+    }
   });
 
   it('Raider: it runs past a shooter and the dummy stops it', () => {
@@ -191,6 +215,61 @@ describe('the signature beat: the stage', () => {
       expect(actors.includes(DUMMY), card).toBe(true);
       s.destroy();
     }
+  });
+
+  it('the stagger cuts the swing of the dummy: its flinch replaces the attack clip at the blow', async () => {
+    const s = await live('bonker');
+    const blow = beats('bonker').filter((x) => x.k === 'hit' && x.source === HERO && x.target === DUMMY).at(-1)!.at;
+    const dummy = () => (s as unknown as { actors: Map<number, { view: { clip: string } | null }> }).actors.get(DUMMY)?.view?.clip;
+    s.play('signature');
+    let swung = false;
+    for (let t = 0; t < blow - 16; t += 16) {
+      s.step(16);
+      if (dummy() === 'attack') swung = true;
+    }
+    expect(swung).toBe(true);
+    for (let t = 0; t < 48; t += 16) s.step(16);
+    expect(dummy()).toBe('hit');
+    s.destroy();
+  });
+
+  it('the stagger reels a view that has one once: from the F1-VIEW action in the batch, else from the stage', async () => {
+    for (const mapperStaggers of [false, true]) {
+      const s = await live('bonker');
+      const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }>; mapper: { map(evs: unknown[], l: unknown): unknown[] } };
+      if (mapperStaggers) {
+        // the mapper as F1-VIEW's: a zero-length knockback after the hit in one batch makes a `unitStagger`
+        const m = st.mapper;
+        const map = m.map.bind(m);
+        m.map = (evs, l) => {
+          const out = map(evs, l);
+          for (const e of evs as { e: string; id?: number; fromX?: number; toX?: number; spoiled?: true }[]) {
+            if (e.e === 'knockback' && e.fromX === e.toX) out.push({ a: 'unitStagger', id: e.id, dir: 1, ...(e.spoiled ? { spoiled: true } : {}) });
+          }
+          return out;
+        };
+      }
+      s.play('signature');
+      s.step(16);
+      const calls: [number, boolean][] = [];
+      st.actors.get(DUMMY)!.view!['stagger'] = (dir: number, spoiled: boolean) => calls.push([dir, spoiled]);
+      for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) s.step(16);
+      expect(calls, String(mapperStaggers)).toEqual([[1, true]]);
+      s.destroy();
+    }
+  });
+
+  it('a view without a stagger of its own takes a knockback of no length (it ends the swing in the hit pose)', async () => {
+    const s = await live('bonker');
+    const st = s as unknown as { actors: Map<number, { view: Record<string, unknown> | null }> };
+    s.play('signature');
+    s.step(16);
+    const arcs: { ms: number; liftLu: number; kind: string }[] = [];
+    st.actors.get(DUMMY)!.view!['airborne'] = (o: { ms: number; liftLu: number; kind: string }) => arcs.push(o);
+    for (let t = 0; t < 9000 && s.state().move === 'signature'; t += 16) s.step(16);
+    expect(arcs).toHaveLength(1);
+    expect(arcs[0]).toMatchObject({ liftLu: 0, kind: 'knockback' });
+    s.destroy();
   });
 
   it('plays the Reduce motion beat in place', async () => {

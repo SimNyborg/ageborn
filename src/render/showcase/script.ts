@@ -406,8 +406,12 @@ export type Beat =
   /** `charge` and `shove` mark a Momentum charge swing and a shove swing (A18.17.3, drop-1 content). */
   | { at: number; k: 'attack'; id: number; target: number; windupMs: number; index: number; variant?: string; charge?: true; shove?: true }
   | { at: number; k: 'shot'; from: number; target: number; index: number; visualId: string; travelMs: number; arc: boolean }
-  /** `glance`: a shield stopped part of it (A18.17.4): the `glanced` event goes in the same batch as the hit. */
-  | { at: number; k: 'hit'; target: number; source: number; card: CardId; dmgType: DmgType; heavy: boolean; by: KillerKindLike; castId?: number; glance?: { by: number; kind: GlanceKind; covered?: number } }
+  /**
+   * `glance`: a shield stopped part of it (A18.17.4): the `glanced` event goes in the same batch as the hit. `then`:
+   * signature events that follow the hit in its batch, as the sim's do (a stagger's zero-length `knockback`: the
+   * battle's mapper reads the shove's hit and that knockback together as one stagger, F1).
+   */
+  | { at: number; k: 'hit'; target: number; source: number; card: CardId; dmgType: DmgType; heavy: boolean; by: KillerKindLike; castId?: number; glance?: { by: number; kind: GlanceKind; covered?: number }; then?: SigEvent[] }
   | { at: number; k: 'die'; id: number; killer: number | null }
   | { at: number; k: 'ability'; id: number; ability: AbilityDef['kind']; x?: number }
   | { at: number; k: 'heal'; id: number }
