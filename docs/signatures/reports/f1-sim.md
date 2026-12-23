@@ -5,6 +5,11 @@ The lead runs this track (the coordinator's message of 2026-12-23); F1-TUNE foll
 
 ## Status (newest first)
 
+- 2026-12-23 ~17:00 UTC: **F1-TUNE, part 1**:
+  - The Wedge's numbers are in (e22b157).
+  - The Destrier passes G1P (cc011ff).
+  - The Wedge reads ~0 in bot play and +14.9 in the lane scenarios (G6 smoke).
+  - The held balls wait for the ablation; the matrix is regenerated once, after them.
 - 2026-12-23: **F1-SIM done.** All three rules are in, with tests, and the DESIGN text is applied. Goldens 01-17 are
   byte-identical and only `18-signatures-1` is re-recorded. `SIM_VERSION` stays 10.0.0. The commit hash is in the
   message to the coordinator.
@@ -127,11 +132,55 @@ The control test without `graceMs` passes in both runs, as it should.
   - A18.17.13: the inert-until-used list.
   - B15.3: `graceMs?`, `spoiled?`.
 
+## F1-TUNE (same branch)
+
+### The Wedge (e22b157)
+
+- `links.wedge.behindBp` 5,000 → 10,000 (the whole hit on the troop behind) and `extraKnockbackLu` 20 → 30 (PLAN 10.1,
+  decision 5). The change is data only; the Wedge's rule text names no number.
+- G6 at smoke size on cc011ff (`formations --formations wedge`):
+  - **Bot rows** (tier V Balanced): the Tuskback +0.3 [-0.2, 0.7], the War Chariot -0.3 [-1.4, 0.9], the Destrier -1.0
+    [-2.4, 0.4]. No row was identical on and off, so no forced rows ran.
+  - **The lane scenarios** (chargers that do charge together):
+
+    | Age | Value against a neutral opponent | Breakers |
+    |---|---|---|
+    | Stone | +14.9 points (on 67.4%, off 52.5%) | the braced troop and the slow both pass |
+    | Bronze | +14.9 | both pass |
+    | Medieval (the Destrier against the Squires) | +2.1 | both fail: a cut of 5 is impossible from +2.1 |
+
+- Reading: the Wedge now pays when it forms; the bots rarely form it. F1-AI's charger release is the other half. The
+  owner's Wedge decision (decision 5) is read on the merged tree.
+
+### The Destrier (cc011ff)
+
+The Greatsword Knight probe (G1P), release size: 2,000 matches with the live rows. The live row is +2.5 [0.5, 4.5].
+"Drop row" scans skip the live rows, and their drop minus live is unpaired.
+
+| Tree and lever | Drop row | Drop − live |
+|---|---|---|
+| F1-SIM and the Wedge (e22b157), run-up 120, ×2 | -4.6 [-6.6, -2.7] | -7.2 [-9.9, -4.4] |
+| run-up 160 | -3.4 [-5.5, -1.4] | -5.9 [-8.8, -3.1] |
+| run-up 160, ×1.75 | -3.5 [-5.5, -1.5] | -6.0 [-8.8, -3.2] |
+| today's Destrier on the drop content (`--variant revert.destrier_knight`) | +1.9 [0.0, 3.9] | about -0.6 |
+| run-up 160, charge pace +25% (drop row only) | -2.3 [-4.3, -0.3] | about -4.8 |
+| run-up 160, HP 756 → 700 (drop row only) | +1.9 [-0.1, 3.9] | about -0.6 |
+| **run-up 160, damage 54 → 50** | +2.4 [0.3, 4.4] | **-0.1 [-3.0, 2.7], pass** |
+
+What the table shows:
+- The multiplier is no lever. Under the Charge-only rule few charge hits land, which is also why ×1.75 needs no string.
+- The revert row shows that the gap is the Destrier's own: its Momentum and its charger role (the bots' pair training
+  and release).
+- Damage 50 brings it to about 0, and the lance still deals double.
+- The Tuskback and the War Chariot keep their run-up of 120 and their damage.
+- Pins: `src/content/test/signatures.drop1.test.ts`, and `src/ai/test/signatures.book.test.ts` (SIG-AI's file, one
+  line: the Destrier's run-up 160).
+
 ## Next
 
 F1-TUNE on this branch:
-1. The Destrier's Greatsword probe at 2,000 matches (run-up 160 lu first).
-2. The Wedge (`behindBp` 10,000, `extraKnockbackLu` 30).
-3. The data side of the held balls.
-4. G6 after the grace.
-5. One matrix regeneration (`counters.sig1.json` is stale from this commit on: `graceMs` changes its input hash).
+1. ~~The Destrier~~ (done) and ~~the Wedge~~ (done, the owner's decision on the merged tree).
+2. The data side of the held balls, after the ablation (F1-AI's brief).
+3. G6 at release size on the merged tree (the release-size table).
+4. One matrix regeneration (`counters.sig1.json` has been stale since 144a362: `graceMs`, the Wedge and the Destrier
+   change its input hash).
