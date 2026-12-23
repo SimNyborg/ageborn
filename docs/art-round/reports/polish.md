@@ -47,6 +47,9 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   REVIEW job 8's two S2s and its plain nits (section 12). The before tree `S/polish/before8` on 8207, the worktree on
   8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec (the before
   tree's build `S/polish/dist8-before` on 8207 for the U10 A/B). **Job 8 done 16:15 UTC**; servers stopped by PID.
+- **Job 9** (2026-12-23, from about 22:10 UTC; `orch-check` 113930a, round 8, a fast-forward): REVIEW job 10's S2,
+  the tray's names in every deck at 844 x 390 (section 13). The worktree on 8206 for the trays, the production build
+  `S/polish/dist9` on 8208 for ui-budget and hud.spec; scratch `S/polish/j9/`, shots `S/polish/shots9/`.
 
 ## 1. Fonts (T-U1)
 
@@ -843,6 +846,33 @@ the names' title case. By method (10): the tray's drop-a-word method; checked fo
 is one age: "Grenadier" repeats the Gunpowder card's name but never shares a tray with it; "Standard" stands on a card
 with its banner; "Mammoth" is the roster's only mammoth; "Engineer" and "Saboteur" are the Future age's only ones.
 Seen in the set (2): the trays below.
+
+**The trays** (`S/polish/j9/trays.mjs` on the worktree's server: a Full War on the autopilot, the tightest tray, each
+age's seven widest-named troops, the cards' names read from the page): every name shows at 844 x 390 and 1280 x 720,
+in High and in Lite, in all eight ages (the Future and Cosmic decks ride in the first two ages' slots, since the
+autopilot's war ends by Modern), and in REVIEW's two decks; at 800 x 360 none shows, as decided. In the tightest tray
+at 844 x 390, 24 of the 160 names take one line, 100 two lines between words and 36 break once with a hyphen
+("Cuiras-sier", "Car-bineer", "Dread-nought"); at 1280 x 720, 107 one line and 53 two, none broken.
+
+**Boards** (`S/polish/boards9/`): `review-decks-844x390.png` (REVIEW's evidence, live over round 8 twice, above this
+job's trays for the same two decks at 844 x 390 High); `review-decks-1280x720.png`; `trays-844x390-high.png`,
+`trays-844x390-lite.png`, `trays-1280x720-high.png`, `trays-1280x720-lite.png` (Stone to Modern);
+`trays-late-ages.png` (Future and Cosmic, both sizes and presets); `trays-800x360-high.png` (no names, every age).
+
+**A finding for the lead: notched iPhones get no names** (`S/polish/j9/probe_inset.mjs`: the tightest tray in
+Chromium with a phone's safe-area insets set through CDP's `Emulation.setSafeAreaInsetsOverride`; log
+`S/polish/logs/j9-insets.log`). The tray pads each side to `env(safe-area-inset-left/right)`, which a notched iPhone
+reports in landscape (44-59 px a side); Playwright's 844 x 390 has none, so the tray keeps 8 px there. With the
+insets the name box is 31 px at 844 x 390 (insets 47, iPhone 12 to 14) and at 812 x 375 (44), 29 px at 852 x 393 (59,
+iPhone 14 Pro to 16), 39 px at 896 x 414 (48), 40 px at 926 x 428 (47) and 37 px at 932 x 430 (59): under 43 px on
+every one, so no deck shows names there (at 31 px, 101 of the 160 names cannot fit). Neither the specs nor REVIEW's
+runs set insets. In landscape the tray sits below the notch, so its sides need to clear only the display's rounded
+corners: with 16 px side padding the box is 40 px at 844 x 390 (17 names miss), 41 px at 852 x 393 (12 miss) and
+49 px at 926 x 428 and 932 x 430 (all show). The wider notch of the iPhone X to 12 reaches about 20 px into the
+tray's top corners, so a smaller padding needs a look on such a phone. Not changed in this job: the tray's padding
+is HUD's, and the choice is the lead's: nameless trays on notched iPhones (the class mark and FACES' re-framed stills
+carry the card), corner-only padding with about 17 more short names (the test would then walk a 40 px box), or more
+room for the cards on such trays.
 
 ## Checks
 
