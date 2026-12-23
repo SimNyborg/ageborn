@@ -1209,8 +1209,10 @@ def acropolis_temple_extras(c):
 
 
 SKIN_P["windmill_redoubt"] = dict(brick="#82594F", brick_lt="#937062", brick_dk="#6C4B42", brick_dkr="#5E3B2F", cream="#EFE6CF",
-                                  cream_sh="#D9CFB6", wood="#7A5E44", wood_dk="#5A4535", wood_lt="#937458", pink="#C9A0A8",
+                                  cream_sh="#D9CFB6", wood="#7A6552", wood_dk="#5A4B3E", wood_lt="#937A64", pink="#C9A0A8",
                                   lav="#A99BC1", leaf="#6F8A5A")
+# (world F: the woods at saturation 0.33 or under, from 0.40-0.44: the beam piece's shadow tones carried them past the
+# colour rule's 40%, 18% of the piece)
 
 
 def brick_chunk(rig, j, c, r=(9.0, 6.0, 5.0), color="brick", seed=0):
@@ -1232,7 +1234,10 @@ def sail_piece(rig, j, c):
         g.capsule((x, -0.8, -1.4 + k * 0.9), (x + 1.0, -0.8, 9.0 + k * 0.9), 0.55, segs=6, rings=1)
     g.capsule((-11.0, -0.8, 8.6), (11.0, -0.8, 12.2), 0.6, segs=6, rings=1)
     rig.part(j, g, c["wood_lt"], outline=0.3)
-    g = Geo().slab([(-10.0, 1.0), (6.0, 4.0), (8.0, 10.0), (1.0, 8.0), (-4.0, 11.0), (-10.0, 8.0)], -1.2, 0.8)
+    # (world F: a scrap a quarter larger, so the team canvas keeps its share under the detail standard's finish)
+    k = 1.25
+    pts = [(-10.0, 1.0), (6.0, 4.0), (8.0, 10.0), (1.0, 8.0), (-4.0, 11.0), (-10.0, 8.0)]
+    g = Geo().slab([(-1.0 + (x + 1.0) * k, 6.0 + (y - 6.0) * k) for x, y in pts], -1.2, 0.8)
     rig.part(j, g, team=True, outline=0.4)
 
 
@@ -1869,8 +1874,11 @@ def skin_kit_module(skin):
         # (the Ziggurat's gold bits take no core shadow: darkened in linear light, the gold's sRGB saturation rose past
         # the colour rule's 40% on the small gold piece)
         shade = dict(KW.SHADE_WORLD, core=0.0) if skin == "gilded_ziggurat" else KW.SHADE_WORLD
+        # (a skin in KIT_FINISH takes its own finish: no core shadow, a softer highlight, less white on team)
+        fin = KIT_FINISH.get(skin, {})
         LW.opt_in(mod, (WA_KIT_KINDS.get(skin) or WB_KIT_KINDS.get(skin) or WC_KIT_KINDS.get(skin) or WD_KIT_KINDS[skin])(c),
-                  highlight=1.6, shade=shade)
+                  highlight=fin.get("highlight", 1.6), shade=dict(shade, **fin["shade"]) if "shade" in fin else shade,
+                  rim=fin.get("rim"))
         # the kits keep their own lighter line (render_collapse: 1.9 px, fill x 0.5, value <= 0.45) with v4's inner
         # cover, as the decorations keep theirs: v4's wider, darker line added the moss's dark green to the colour
         # rule's yellow band on the small pieces and grew the sheet
@@ -1911,9 +1919,21 @@ WB_KIT_KINDS = {
     "coral_fort": lambda c: {c["coral"]: "bone", c["coral_lt"]: "bone", c["brain"]: "bone", c["brain_dk"]: "bone",
                              c["star"]: "hide", c["wood"]: "wood", c["wood_lt"]: "wood", c["wood_dk"]: "wood",
                              c["iron"]: "iron", c["shell"]: "ceramic", c["shell_pink"]: "ceramic", c["cream"]: "cloth"},
-    # (the Rose Keep, the Windmill Redoubt and the Galleon Bastion keep their shipped kits: with the kits' shared finish
-    # the Rose Keep's bloom piece and the Galleon's gilded chest broke the colour rule once encoded, and the Windmill's
-    # sail piece lost 7.9 points of team share)
+    # world F: the Galleon Bastion's kit (its own finish, KIT_FINISH: with the kits' shared one its gilded chest broke
+    # the colour rule once encoded)
+    "galleon_bastion": lambda c: {c["deck"]: "wood",
+                                  c["canvas"]: "cloth", c["rope"]: "leather", c["iron"]: "iron"},
+    # world F: the Rose Keep's and the Windmill Redoubt's kits (their own finish, KIT_FINISH)
+    "rose_keep": lambda c: {c["leaf"]: "fur", c["leaf_lt"]: "fur"},
+    "windmill_redoubt": lambda c: {c["leaf"]: "fur"},
+}
+
+# world F: a kit's own finish where the kits' shared one (highlight 1.6, wave A's world shading, the team's white rim)
+# breaks a check: the Galleon's gilded chest rose over the colour rule's share with the core shadow and the full highlight
+KIT_FINISH = {
+    "galleon_bastion": dict(highlight=1.4, shade=dict(core=0.0), rim={"team_white": 0.08}),
+    "rose_keep": dict(highlight=1.4, shade=dict(core=0.0), rim={"team_white": 0.08}),
+    "windmill_redoubt": dict(highlight=1.0, shade=dict(core=0.0), rim={"team_white": 0.0}),
 }
 
 # world wave C: the material kinds of the Industrial and Modern skins' kits (their stone, brick, slate, sand, adobe,

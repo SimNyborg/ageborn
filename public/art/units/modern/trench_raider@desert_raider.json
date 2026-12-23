@@ -2,8 +2,8 @@
  "frames": {
   "trench_raider@desert_raider_idle_00": {
    "frame": {
-    "x": 545,
-    "y": 195,
+    "x": 401,
+    "y": 325,
     "w": 71,
     "h": 95
    },
@@ -26,8 +26,8 @@
   },
   "trench_raider@desert_raider_idle_00_team": {
    "frame": {
-    "x": 786,
-    "y": 472,
+    "x": 652,
+    "y": 439,
     "w": 50,
     "h": 75
    },
@@ -50,8 +50,8 @@
   },
   "trench_raider@desert_raider_idle_01": {
    "frame": {
-    "x": 527,
-    "y": 496,
+    "x": 2,
+    "y": 300,
     "w": 67,
     "h": 96
    },
@@ -74,8 +74,8 @@
   },
   "trench_raider@desert_raider_idle_01_team": {
    "frame": {
-    "x": 836,
-    "y": 326,
+    "x": 555,
+    "y": 439,
     "w": 50,
     "h": 76
    },
@@ -98,17 +98,17 @@
   },
   "trench_raider@desert_raider_idle_02": {
    "frame": {
-    "x": 396,
-    "y": 198,
-    "w": 71,
+    "x": 531,
+    "y": 232,
+    "w": 72,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 108,
-    "w": 71,
+    "w": 72,
     "h": 99
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "trench_raider@desert_raider_idle_02_team": {
    "frame": {
-    "x": 835,
-    "y": 163,
+    "x": 325,
+    "y": 603,
     "w": 50,
     "h": 77
    },
@@ -146,17 +146,17 @@
   },
   "trench_raider@desert_raider_idle_03": {
    "frame": {
-    "x": 441,
-    "y": 301,
-    "w": 69,
+    "x": 183,
+    "y": 192,
+    "w": 70,
     "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 106,
-    "w": 69,
+    "w": 70,
     "h": 101
    },
    "sourceSize": {
@@ -170,8 +170,8 @@
   },
   "trench_raider@desert_raider_idle_03_team": {
    "frame": {
-    "x": 732,
-    "y": 171,
+    "x": 162,
+    "y": 581,
     "w": 49,
     "h": 79
    },
@@ -194,8 +194,8 @@
   },
   "trench_raider@desert_raider_idle_04": {
    "frame": {
-    "x": 534,
-    "y": 91,
+    "x": 73,
+    "y": 289,
     "w": 68,
     "h": 100
    },
@@ -218,8 +218,8 @@
   },
   "trench_raider@desert_raider_idle_04_team": {
    "frame": {
-    "x": 836,
-    "y": 244,
+    "x": 2,
+    "y": 579,
     "w": 49,
     "h": 78
    },
@@ -242,8 +242,8 @@
   },
   "trench_raider@desert_raider_idle_05": {
    "frame": {
-    "x": 383,
-    "y": 96,
+    "x": 681,
+    "y": 337,
     "w": 72,
     "h": 98
    },
@@ -266,8 +266,8 @@
   },
   "trench_raider@desert_raider_idle_05_team": {
    "frame": {
-    "x": 731,
-    "y": 540,
+    "x": 499,
+    "y": 520,
     "w": 51,
     "h": 76
    },
@@ -290,8 +290,8 @@
   },
   "trench_raider@desert_raider_walk_00": {
    "frame": {
-    "x": 514,
-    "y": 301,
+    "x": 476,
+    "y": 335,
     "w": 75,
     "h": 92
    },
@@ -314,8 +314,8 @@
   },
   "trench_raider@desert_raider_walk_00_team": {
    "frame": {
-    "x": 621,
-    "y": 549,
+    "x": 442,
+    "y": 520,
     "w": 53,
     "h": 76
    },
@@ -338,8 +338,8 @@
   },
   "trench_raider@desert_raider_walk_01": {
    "frame": {
-    "x": 382,
-    "y": 2,
+    "x": 137,
+    "y": 487,
     "w": 79,
     "h": 90
    },
@@ -362,8 +362,8 @@
   },
   "trench_raider@desert_raider_walk_01_team": {
    "frame": {
-    "x": 841,
-    "y": 552,
+    "x": 668,
+    "y": 594,
     "w": 50,
     "h": 73
    },
@@ -386,8 +386,8 @@
   },
   "trench_raider@desert_raider_walk_02": {
    "frame": {
-    "x": 359,
-    "y": 388,
+    "x": 228,
+    "y": 399,
     "w": 78,
     "h": 95
    },
@@ -410,8 +410,8 @@
   },
   "trench_raider@desert_raider_walk_02_team": {
    "frame": {
-    "x": 677,
-    "y": 181,
+    "x": 544,
+    "y": 600,
     "w": 51,
     "h": 76
    },
@@ -434,8 +434,8 @@
   },
   "trench_raider@desert_raider_walk_03": {
    "frame": {
-    "x": 302,
-    "y": 183,
+    "x": 681,
+    "y": 235,
     "w": 77,
     "h": 98
    },
@@ -458,8 +458,8 @@
   },
   "trench_raider@desert_raider_walk_03_team": {
    "frame": {
-    "x": 660,
-    "y": 387,
+    "x": 299,
+    "y": 521,
     "w": 51,
     "h": 78
    },
@@ -482,8 +482,8 @@
   },
   "trench_raider@desert_raider_walk_04": {
    "frame": {
-    "x": 593,
-    "y": 294,
+    "x": 220,
+    "y": 498,
     "w": 75,
     "h": 89
    },
@@ -506,8 +506,8 @@
   },
   "trench_raider@desert_raider_walk_04_team": {
    "frame": {
-    "x": 773,
-    "y": 2,
+    "x": 487,
+    "y": 600,
     "w": 53,
     "h": 76
    },
@@ -530,8 +530,8 @@
   },
   "trench_raider@desert_raider_walk_05": {
    "frame": {
-    "x": 465,
-    "y": 2,
+    "x": 470,
+    "y": 431,
     "w": 81,
     "h": 85
    },
@@ -554,8 +554,8 @@
   },
   "trench_raider@desert_raider_walk_05_team": {
    "frame": {
-    "x": 786,
-    "y": 552,
+    "x": 652,
+    "y": 671,
     "w": 51,
     "h": 72
    },
@@ -578,8 +578,8 @@
   },
   "trench_raider@desert_raider_walk_06": {
    "frame": {
-    "x": 371,
-    "y": 487,
+    "x": 385,
+    "y": 424,
     "w": 81,
     "h": 91
    },
@@ -602,8 +602,8 @@
   },
   "trench_raider@desert_raider_walk_06_team": {
    "frame": {
-    "x": 672,
-    "y": 294,
+    "x": 215,
+    "y": 672,
     "w": 51,
     "h": 77
    },
@@ -626,8 +626,8 @@
   },
   "trench_raider@desert_raider_walk_07": {
    "frame": {
-    "x": 276,
-    "y": 419,
+    "x": 145,
+    "y": 387,
     "w": 79,
     "h": 96
    },
@@ -650,8 +650,8 @@
   },
   "trench_raider@desert_raider_walk_07_team": {
    "frame": {
-    "x": 727,
-    "y": 261,
+    "x": 554,
+    "y": 520,
     "w": 51,
     "h": 76
    },
@@ -674,8 +674,8 @@
   },
   "trench_raider@desert_raider_attack_00": {
    "frame": {
-    "x": 459,
-    "y": 96,
+    "x": 247,
+    "y": 297,
     "w": 71,
     "h": 98
    },
@@ -698,8 +698,8 @@
   },
   "trench_raider@desert_raider_attack_00_team": {
    "frame": {
-    "x": 715,
-    "y": 375,
+    "x": 270,
+    "y": 672,
     "w": 51,
     "h": 77
    },
@@ -722,8 +722,8 @@
   },
   "trench_raider@desert_raider_attack_01": {
    "frame": {
-    "x": 213,
-    "y": 70,
+    "x": 478,
+    "y": 109,
     "w": 86,
     "h": 109
    },
@@ -746,8 +746,8 @@
   },
   "trench_raider@desert_raider_attack_01_team": {
    "frame": {
-    "x": 710,
-    "y": 2,
+    "x": 707,
+    "y": 671,
     "w": 59,
     "h": 69
    },
@@ -770,8 +770,8 @@
   },
   "trench_raider@desert_raider_attack_02": {
    "frame": {
-    "x": 97,
-    "y": 422,
+    "x": 76,
+    "y": 64,
     "w": 80,
     "h": 124
    },
@@ -794,8 +794,8 @@
   },
   "trench_raider@desert_raider_attack_02_team": {
    "frame": {
-    "x": 678,
-    "y": 545,
+    "x": 56,
+    "y": 661,
     "w": 49,
     "h": 80
    },
@@ -818,8 +818,8 @@
   },
   "trench_raider@desert_raider_attack_03": {
    "frame": {
-    "x": 228,
-    "y": 313,
+    "x": 267,
+    "y": 191,
     "w": 84,
     "h": 102
    },
@@ -842,8 +842,8 @@
   },
   "trench_raider@desert_raider_attack_03_team": {
    "frame": {
-    "x": 303,
-    "y": 102,
+    "x": 706,
+    "y": 439,
     "w": 57,
     "h": 74
    },
@@ -866,7 +866,7 @@
   },
   "trench_raider@desert_raider_attack_04": {
    "frame": {
-    "x": 2,
+    "x": 362,
     "y": 2,
     "w": 112,
     "h": 123
@@ -890,8 +890,8 @@
   },
   "trench_raider@desert_raider_attack_04_team": {
    "frame": {
-    "x": 718,
-    "y": 456,
+    "x": 109,
+    "y": 661,
     "w": 49,
     "h": 80
    },
@@ -914,17 +914,17 @@
   },
   "trench_raider@desert_raider_attack_05": {
    "frame": {
-    "x": 2,
-    "y": 129,
-    "w": 102,
+    "x": 160,
+    "y": 69,
+    "w": 103,
     "h": 119
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
+    "x": 117,
     "y": 89,
-    "w": 102,
+    "w": 103,
     "h": 119
    },
    "sourceSize": {
@@ -938,8 +938,8 @@
   },
   "trench_raider@desert_raider_attack_05_team": {
    "frame": {
-    "x": 782,
-    "y": 86,
+    "x": 162,
+    "y": 664,
     "w": 49,
     "h": 79
    },
@@ -962,8 +962,8 @@
   },
   "trench_raider@desert_raider_attack_06": {
    "frame": {
-    "x": 2,
-    "y": 252,
+    "x": 478,
+    "y": 2,
     "w": 115,
     "h": 103
    },
@@ -986,8 +986,8 @@
   },
   "trench_raider@desert_raider_attack_06_team": {
    "frame": {
-    "x": 830,
-    "y": 2,
+    "x": 2,
+    "y": 661,
     "w": 50,
     "h": 80
    },
@@ -1010,8 +1010,8 @@
   },
   "trench_raider@desert_raider_attack_07": {
    "frame": {
-    "x": 181,
-    "y": 525,
+    "x": 568,
+    "y": 120,
     "w": 83,
     "h": 108
    },
@@ -1034,8 +1034,8 @@
   },
   "trench_raider@desert_raider_attack_07_team": {
    "frame": {
-    "x": 674,
-    "y": 100,
+    "x": 215,
+    "y": 591,
     "w": 53,
     "h": 77
    },
@@ -1058,8 +1058,8 @@
   },
   "trench_raider@desert_raider_attack_08": {
    "frame": {
-    "x": 121,
-    "y": 245,
+    "x": 76,
+    "y": 192,
     "w": 103,
     "h": 93
    },
@@ -1082,8 +1082,8 @@
   },
   "trench_raider@desert_raider_attack_08_team": {
    "frame": {
-    "x": 835,
-    "y": 86,
+    "x": 706,
+    "y": 517,
     "w": 53,
     "h": 73
    },
@@ -1106,17 +1106,17 @@
   },
   "trench_raider@desert_raider_attack_09": {
    "frame": {
-    "x": 181,
-    "y": 422,
-    "w": 91,
+    "x": 355,
+    "y": 219,
+    "w": 92,
     "h": 99
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 109,
-    "w": 91,
+    "w": 92,
     "h": 99
    },
    "sourceSize": {
@@ -1130,8 +1130,8 @@
   },
   "trench_raider@desert_raider_attack_09_team": {
    "frame": {
-    "x": 840,
-    "y": 472,
+    "x": 599,
+    "y": 600,
     "w": 49,
     "h": 76
    },
@@ -1154,8 +1154,8 @@
   },
   "trench_raider@desert_raider_attack_10": {
    "frame": {
-    "x": 316,
-    "y": 285,
+    "x": 451,
+    "y": 222,
     "w": 76,
     "h": 99
    },
@@ -1178,8 +1178,8 @@
   },
   "trench_raider@desert_raider_attack_10_team": {
    "frame": {
-    "x": 770,
-    "y": 341,
+    "x": 379,
+    "y": 601,
     "w": 50,
     "h": 77
    },
@@ -1202,8 +1202,8 @@
   },
   "trench_raider@desert_raider_hit_00": {
    "frame": {
-    "x": 521,
-    "y": 397,
+    "x": 310,
+    "y": 422,
     "w": 71,
     "h": 95
    },
@@ -1226,8 +1226,8 @@
   },
   "trench_raider@desert_raider_hit_00_team": {
    "frame": {
-    "x": 620,
-    "y": 212,
+    "x": 385,
+    "y": 519,
     "w": 53,
     "h": 78
    },
@@ -1250,8 +1250,8 @@
   },
   "trench_raider@desert_raider_hit_01": {
    "frame": {
-    "x": 456,
-    "y": 406,
+    "x": 597,
+    "y": 2,
     "w": 61,
     "h": 114
    },
@@ -1274,8 +1274,8 @@
   },
   "trench_raider@desert_raider_hit_01_team": {
    "frame": {
-    "x": 620,
-    "y": 119,
+    "x": 2,
+    "y": 400,
     "w": 50,
     "h": 89
    },
@@ -1298,8 +1298,8 @@
   },
   "trench_raider@desert_raider_hit_02": {
    "frame": {
-    "x": 456,
-    "y": 524,
+    "x": 2,
+    "y": 193,
     "w": 67,
     "h": 103
    },
@@ -1322,8 +1322,8 @@
   },
   "trench_raider@desert_raider_hit_02_team": {
    "frame": {
-    "x": 550,
-    "y": 2,
+    "x": 2,
+    "y": 493,
     "w": 49,
     "h": 82
    },
@@ -1346,8 +1346,8 @@
   },
   "trench_raider@desert_raider_hit_03": {
    "frame": {
-    "x": 303,
-    "y": 2,
+    "x": 322,
+    "y": 322,
     "w": 75,
     "h": 96
    },
@@ -1370,8 +1370,8 @@
   },
   "trench_raider@desert_raider_hit_03_team": {
    "frame": {
-    "x": 598,
-    "y": 471,
+    "x": 609,
+    "y": 518,
     "w": 55,
     "h": 74
    },
@@ -1394,8 +1394,8 @@
   },
   "trench_raider@desert_raider_hit_04": {
    "frame": {
-    "x": 471,
-    "y": 198,
+    "x": 607,
+    "y": 235,
     "w": 70,
     "h": 99
    },
@@ -1418,8 +1418,8 @@
   },
   "trench_raider@desert_raider_hit_04_team": {
    "frame": {
-    "x": 782,
-    "y": 254,
+    "x": 433,
+    "y": 601,
     "w": 50,
     "h": 77
    },
@@ -1442,8 +1442,8 @@
   },
   "trench_raider@desert_raider_die_00": {
    "frame": {
-    "x": 110,
-    "y": 550,
+    "x": 73,
+    "y": 393,
     "w": 60,
     "h": 91
    },
@@ -1466,8 +1466,8 @@
   },
   "trench_raider@desert_raider_die_00_team": {
    "frame": {
-    "x": 657,
-    "y": 471,
+    "x": 487,
+    "y": 680,
     "w": 57,
     "h": 70
    },
@@ -1490,17 +1490,17 @@
   },
   "trench_raider@desert_raider_die_01": {
    "frame": {
-    "x": 268,
-    "y": 525,
-    "w": 99,
+    "x": 145,
+    "y": 297,
+    "w": 98,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 70,
+    "x": 71,
     "y": 94,
-    "w": 99,
+    "w": 98,
     "h": 86
    },
    "sourceSize": {
@@ -1514,17 +1514,17 @@
   },
   "trench_raider@desert_raider_die_01_team": {
    "frame": {
-    "x": 596,
-    "y": 387,
-    "w": 60,
+    "x": 55,
+    "y": 577,
+    "w": 61,
     "h": 80
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 92,
+    "x": 91,
     "y": 97,
-    "w": 60,
+    "w": 61,
     "h": 80
    },
    "sourceSize": {
@@ -1538,10 +1538,10 @@
   },
   "trench_raider@desert_raider_die_02": {
    "frame": {
-    "x": 228,
-    "y": 183,
+    "x": 2,
+    "y": 64,
     "w": 70,
-    "h": 126
+    "h": 125
    },
    "rotated": false,
    "trimmed": true,
@@ -1549,7 +1549,7 @@
     "x": 91,
     "y": 76,
     "w": 70,
-    "h": 126
+    "h": 125
    },
    "sourceSize": {
     "w": 257,
@@ -1562,7 +1562,7 @@
   },
   "trench_raider@desert_raider_die_02_team": {
    "frame": {
-    "x": 660,
+    "x": 716,
     "y": 2,
     "w": 46,
     "h": 94
@@ -1586,8 +1586,8 @@
   },
   "trench_raider@desert_raider_die_03": {
    "frame": {
-    "x": 108,
-    "y": 129,
+    "x": 662,
+    "y": 119,
     "w": 101,
     "h": 112
    },
@@ -1610,8 +1610,8 @@
   },
   "trench_raider@desert_raider_die_03_team": {
    "frame": {
-    "x": 731,
-    "y": 82,
+    "x": 56,
+    "y": 488,
     "w": 47,
     "h": 85
    },
@@ -1634,8 +1634,8 @@
   },
   "trench_raider@desert_raider_die_04": {
    "frame": {
-    "x": 2,
-    "y": 422,
+    "x": 267,
+    "y": 69,
     "w": 91,
     "h": 118
    },
@@ -1658,7 +1658,7 @@
   },
   "trench_raider@desert_raider_die_04_team": {
    "frame": {
-    "x": 606,
+    "x": 662,
     "y": 2,
     "w": 50,
     "h": 113
@@ -1682,8 +1682,8 @@
   },
   "trench_raider@desert_raider_die_05": {
    "frame": {
-    "x": 2,
-    "y": 550,
+    "x": 362,
+    "y": 129,
     "w": 104,
     "h": 86
    },
@@ -1706,8 +1706,8 @@
   },
   "trench_raider@desert_raider_die_05_team": {
    "frame": {
-    "x": 824,
-    "y": 406,
+    "x": 325,
+    "y": 684,
     "w": 61,
     "h": 62
    },
@@ -1730,18 +1730,18 @@
   },
   "trench_raider@desert_raider_die_06": {
    "frame": {
-    "x": 118,
+    "x": 189,
     "y": 2,
     "w": 169,
-    "h": 64
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 42,
-    "y": 153,
+    "y": 154,
     "w": 169,
-    "h": 64
+    "h": 63
    },
    "sourceSize": {
     "w": 257,
@@ -1754,18 +1754,18 @@
   },
   "trench_raider@desert_raider_die_06_team": {
    "frame": {
-    "x": 118,
-    "y": 70,
+    "x": 555,
+    "y": 389,
     "w": 89,
-    "h": 45
+    "h": 46
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 47,
-    "y": 163,
+    "y": 162,
     "w": 89,
-    "h": 45
+    "h": 46
    },
    "sourceSize": {
     "w": 257,
@@ -1779,17 +1779,17 @@
   "trench_raider@desert_raider_die_07": {
    "frame": {
     "x": 2,
-    "y": 359,
+    "y": 2,
     "w": 183,
-    "h": 59
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 37,
-    "y": 154,
+    "y": 155,
     "w": 183,
-    "h": 59
+    "h": 58
    },
    "sourceSize": {
     "w": 257,
@@ -1802,18 +1802,18 @@
   },
   "trench_raider@desert_raider_die_07_team": {
    "frame": {
-    "x": 527,
-    "y": 596,
+    "x": 555,
+    "y": 338,
     "w": 90,
-    "h": 46
+    "h": 47
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 46,
-    "y": 162,
+    "y": 161,
     "w": 90,
-    "h": 46
+    "h": 47
    },
    "sourceSize": {
     "w": 257,
@@ -1933,8 +1933,8 @@
   "image": "trench_raider@desert_raider.png",
   "format": "RGBA8888",
   "size": {
-   "w": 896,
-   "h": 644
+   "w": 768,
+   "h": 752
   },
   "scale": "1.5",
   "ageborn": {

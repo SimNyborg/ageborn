@@ -288,6 +288,28 @@ class StaticRig:
         _merge(g, geo)
 
 
+def scaled(pt, s, origin, build):
+    """Builds `build(tmp)` into a temporary Parts and adds every group to `pt` scaled by `s` about `origin` (job 5: a kit
+    piece at another size, such as Castle Hills' castle, without threading a scale through the kit). Returns what
+    `build` returns, unscaled (the caller scales any points it needs with `scale_pt`)."""
+    from mathutils import Matrix, Vector
+    tmp = Parts()
+    out = build(tmp)
+    o = Vector(origin)
+    m = Matrix.Translation(o) @ Matrix.Scale(s, 4) @ Matrix.Translation(-o)
+    for key in tmp.order:
+        geo = tmp.groups[key]
+        if geo.bm.verts:
+            color, finish, outline, glow, highlight = key
+            pt.g(color, finish, outline, glow, highlight)._add_bm(geo.bm, m)
+        geo.bm.free()
+    return out
+
+
+def scale_pt(p, s, origin):
+    return tuple(o + (v - o) * s for v, o in zip(p, origin))
+
+
 def _merge(g, tmp):
     """Appends the geometry of the Geo `tmp` to `g` (and frees it)."""
     from mathutils import Matrix

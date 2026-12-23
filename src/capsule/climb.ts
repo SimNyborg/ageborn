@@ -900,7 +900,10 @@ export class CapsuleDrum {
     }
   }
 
-  /** Beams fan out from the tip of every crack that has spread, flickering; longer as `leak` grows. */
+  /**
+   * Light spills from the tip of every crack that has spread, flickering; longer as `leak` grows. Short spills in the
+   * tier colour, never long rays (queue item 55, T-R5): the cracks and the drum's colour carry the build.
+   */
   private drawLeak(): void {
     const g = this.leakG;
     g.clear();
@@ -920,10 +923,10 @@ export class CapsuleDrum {
       const ay = (tip[1] + 118) * 0.6 + (tip[1] - prev[1]) * 0.8;
       const len0 = Math.hypot(ax, ay) || 1;
       const flick = 0.75 + 0.25 * Math.sin(this.time / 37 + i * 2.1);
-      const len = (40 + 110 * leak) * flick * (0.6 + 0.4 * local);
+      const len = (22 + 42 * leak) * flick * (0.6 + 0.4 * local);
       const ux = ax / len0;
       const uy = ay / len0;
-      const w = (5 + 7 * leak) * flick;
+      const w = (5 + 5 * leak) * flick;
       const ex = tip[0] + ux * len;
       const ey = tip[1] + uy * len;
       // A tapered wedge: wide and soft outside, a white-hot core.

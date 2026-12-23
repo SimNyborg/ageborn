@@ -78,6 +78,28 @@ const HL: Record<Material, number> = { matte: 0.32, cloth: 0.28, skin: 0.3, hair
 
 const cache = new Map<string, Ramp>();
 
+/**
+ * The rendered troops' ramp (art/blender/README.md, the detail standard, L3 and L5): the same shadow band, the
+ * outline v4 (fill × 0.46, HSV value at most 0.42) and a top rim in the fill's own hue with its value raised
+ * (toward white only where the value cannot rise; gloss and metal keep their white sheen).
+ */
+export function troopRamp(fill: string, mat: Material = 'matte'): Ramp {
+  const key = `t|${fill}|${mat}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const base = ramp(fill, mat);
+  const [hh, s, v] = rgbToHsv(hex(fill));
+  const line = toHex(hsvToRgb(hh, Math.min(1, s * 1.1), Math.min(0.42, v * 0.46)));
+  let hl = base.hl;
+  if (mat !== 'gloss' && mat !== 'metal' && mat !== 'gold') {
+    const want = v * 1.36 + 0.06;
+    hl = mix(toHex(hsvToRgb(hh, s, Math.min(1, want))), '#ffffff', Math.max(0, Math.min(0.5, want - 1)));
+  }
+  const r = { ...base, hl, line };
+  cache.set(key, r);
+  return r;
+}
+
 /** The full ramp of one fill in one material. */
 export function ramp(fill: string, mat: Material = 'matte'): Ramp {
   const key = `${fill}|${mat}`;

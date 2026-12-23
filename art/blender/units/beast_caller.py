@@ -42,7 +42,7 @@ NO_RETIME = True
 # the head (Track FACES, item 55 T-R2): the Stone lean face as a beast-master: a pointed chin, a hooked nose, sly
 # heavy lids glancing back, a lash line
 HEAD_TYPE = H.card("stone", "lean", jaw="pointed", nose="hook", nose_k=1.0, hair=None, beard=None, lid=0.44, lid_tilt=0.5, brow="arched", mouth="smirk", lash=True, look=(-0.5, 0.0), tone=None)
-SKIN = "#C49C80"
+SKIN = "#EBC4A0"   # the kit's fair (was #C49C80, olive; REVIEW job 8 item 2: complexions re-dealt so no feature follows skin tone)
 HAIR = "#2F2622"
 SKULL = "#E2D8C2"
 SKULL_DK = "#B8AC94"

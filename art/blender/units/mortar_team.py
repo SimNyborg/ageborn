@@ -72,7 +72,7 @@ LOOK_HIGHLIGHT = 1.0     # (the soldiers' 0.7 left the two crewmen near the 0.06
 LOOK_SHADE = MW.SHADE_SOLDIER
 # the head (Track FACES, item 55 T-R2): the Modern round type (jowls, a bulb nose, smiling crescent eyes): the mortar
 # team, a standard build
-HEAD_TYPE = H.card("modern", "round", hair=None, moustache=None, tone="tan")
+HEAD_TYPE = H.card("modern", "round", hair=None, moustache=None, tone="rosy")
 BUILD = "standard"
 SKIN_PALETTE = H.tone_palette(HEAD_TYPE, B.SKIN)   # the complexion on every skin part
 MATERIAL_KINDS = MW.kinds({B.SKIN: "skin", B.HAIR: "fur", B.KHAKI: "cloth", B.KHAKI_LT: "cloth", KM.NET: "cloth",

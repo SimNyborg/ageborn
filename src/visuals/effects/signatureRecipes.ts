@@ -66,8 +66,11 @@ export const SIG_SHOTS = ['arrow', 'javelin', 'stone', 'other'] as const;
 export const SIG_WAR_CRIES = ['shield', 'speed', 'damage'] as const;
 /** `kind` of `fx.formation_glyph` (A18.17.5: shield, spears, musket, arrowhead, paw; the Square and the shell). */
 export const SIG_FORMATION_GLYPHS = ['shield', 'spears', 'musket', 'arrowhead', 'paw', 'square', 'shell'] as const;
-/** `kind` of `fx.state_icon` (A18.17.1: one state icon per unit; the raid glyph on a raider's HP pip). */
-export const SIG_STATE_ICONS = ['charging', 'aiming', 'raid'] as const;
+/**
+ * `kind` of `fx.state_icon` (A18.17.1: one state icon per unit; the raid glyph on a raider's HP pip). Drop 2 adds the
+ * burning, burrowed (Tunnel) and raging (Rampage) states.
+ */
+export const SIG_STATE_ICONS = ['charging', 'aiming', 'raid', 'burning', 'burrowed', 'raging'] as const;
 
 export type SigFormationGlyph = (typeof SIG_FORMATION_GLYPHS)[number];
 export type SigStateIcon = (typeof SIG_STATE_ICONS)[number];
@@ -263,6 +266,18 @@ export const STATE_ICON_LAYERS: Readonly<Record<SigStateIcon, readonly GlyphLaye
     { d: join(rrect(-1.1, 1.8, 2.2, 5.2, 0.9), circle(0, 0.6, 1.6)), line: 0.6 },
     { d: join(arcBand(0, 2.6, 5.0, 6.7, 196, 330), poly([4.0, -0.4, 8.4, -1.4, 6.6, 3.2])) },
   ],
+  // Burning (drop 2): a flame with its inner tongue cut out
+  burning: [
+    { d: blob([0.8, -7.8, 2.5, -4.8, 3.3, -3, 4.9, -5, 5.5, -1.2, 4.7, 2.7, 2.4, 5.5, -2.2, 5.5, -4.7, 2.9, -5.3, -0.6, -4.3, -3.8, -3.1, -1.6, -1.5, -4.6], 0.9) },
+    { d: blob([0.4, -1.9, 1.7, 0.5, 2.1, 2.9, 0.7, 4.3, -1.2, 4.3, -2.1, 2.7, -1.5, 0.5], 0.9), zone: 'dark' },
+  ],
+  // Burrowed (drop 2, Tunnel): an arrow going down into a mound
+  burrowed: [
+    { d: blob([-7.2, 6, -4.6, 2.4, -1.4, 1.2, 1.4, 1.2, 4.6, 2.4, 7.2, 6], 0.8) },
+    { d: poly([-1.15, -7.6, 1.15, -7.6, 1.15, -3.8, 3.4, -3.8, 0, -0.2, -3.4, -3.8, -1.15, -3.8]) },
+  ],
+  // Raging (drop 2, Rampage): three claw slashes
+  raging: [{ d: join(limb(-5.6, -5.4, 0.45, -1.6, 5.6, 1.25), limb(-1.4, -6.2, 0.45, 2.4, 5.2, 1.25), limb(2.8, -6.6, 0.45, 6.0, 3.8, 1.1)) }],
 };
 
 function glyphLayer(l: GlyphLayer): { d: string; zone: string; line: number; shade: false; light: false } {
@@ -281,6 +296,9 @@ for (const g of SIG_FORMATION_GLYPHS) part(`icon.formation.${g}`, [teamDisc, ...
 part('icon.state.charging', [teamDisc, ...STATE_ICON_LAYERS.charging.map(glyphLayer)]);
 part('icon.state.aiming', [teamDisc, ...STATE_ICON_LAYERS.aiming.map(glyphLayer)]);
 part('icon.raid', [teamDisc, ...STATE_ICON_LAYERS.raid.map(glyphLayer)]);
+part('icon.state.burning', [teamDisc, ...STATE_ICON_LAYERS.burning.map(glyphLayer)]);
+part('icon.state.burrowed', [teamDisc, ...STATE_ICON_LAYERS.burrowed.map(glyphLayer)]);
+part('icon.state.raging', [teamDisc, ...STATE_ICON_LAYERS.raging.map(glyphLayer)]);
 
 /** The palette the icon puppets bake with (A11 effect zones plus the UI cream and gold). */
 const ICON_PALETTE: Record<string, number> = { ...FX_ZONES, bone: 0xede3c8, gold: 0xe6c45c, plate: 0x3a3656, ink: 0x4a3f36 };
@@ -307,6 +325,9 @@ export const SIGNATURE_ICON_PUPPETS: readonly PuppetDef[] = [
   iconPuppet('icon.state.charging', 18),
   iconPuppet('icon.state.aiming', 18),
   iconPuppet('icon.raid', 18),
+  iconPuppet('icon.state.burning', 18),
+  iconPuppet('icon.state.burrowed', 18),
+  iconPuppet('icon.state.raging', 18),
 ];
 
 /** The parts the custom players draw themselves (the colour-rule test rasterises them). */
@@ -319,6 +340,12 @@ export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.bracket',
   'fx.sig.p.shout',
   'fx.sig.p.shieldPip',
+  'fx.sig.p.flame',
+  'fx.sig.p.mound',
+  'fx.sig.p.cracks',
+  'fx.sig.p.flare',
+  'fx.sig.p.stamp',
+  'fx.sig.p.claws',
   ...SIG_FORMATION_GLYPHS.map(formationGlyphPart),
   ...SIG_STATE_ICONS.map(stateIconPart),
 ];
@@ -1118,6 +1145,8 @@ class GlyphFx implements CustomFx {
   private readonly reduce: boolean;
   private readonly nudge: boolean;
   private readonly dir: 1 | -1;
+  /** Drop 2: a Rampage's stacks as pips under the plate (`stacks` 1-2). */
+  private readonly dots: Sprite[] = [];
   done = false;
 
   constructor(ctx: CustomFxContext, glyphPart: string, nudge: boolean) {
@@ -1132,6 +1161,13 @@ class GlyphFx implements CustomFx {
     this.plate.tint = ctx.teamColor(o['side'] ?? 0);
     this.glyph = ctx.sprite(glyphPart);
     ctx.layer.addChild(this.plate, this.glyph);
+    const stacks = Math.max(0, Math.min(3, Math.round(o['stacks'] ?? 0)));
+    for (let i = 0; i < stacks; i++) {
+      const d = ctx.sprite('fx.sig.p.plate');
+      d.tint = 0xf6e2c8;
+      ctx.layer.addChild(d);
+      this.dots.push(d);
+    }
     this.update(0);
   }
 
@@ -1158,17 +1194,725 @@ class GlyphFx implements CustomFx {
     this.glyph.position.set(nx * this.dir, 0);
     this.plate.alpha = a;
     this.glyph.alpha = a;
+    // the stack pips sit in a row under the plate, popping in after it
+    const n = this.dots.length;
+    for (let i = 0; i < n; i++) {
+      const d = this.dots[i] as Sprite;
+      const pop = this.out ? k : this.reduce ? 1 : Math.min(1, Math.max(0, (this.t - 120 - i * 60) / 120));
+      d.position.set((i - (n - 1) / 2) * 6.2, 11.2);
+      d.scale.set(0.3 * pop);
+      d.alpha = a;
+    }
   }
 
   destroy(): void {
     this.plate.destroy();
     this.glyph.destroy();
+    for (const d of this.dots) d.destroy();
   }
 }
 
 function easeOut(u: number): number {
   const x = Math.max(0, Math.min(1, u));
   return 1 - (1 - x) * (1 - x);
+}
+
+// =============================================================================================
+// Drop 2 (DESIGN A18.17.17, docs/signatures/PLAN-2.md 6.4, track VIEW-2): Burn, Focus, Backstep, Tunnel, Overrun,
+// Rampage and Spotting. Same rules as drop 1: the sim owns every timing, the view only reads its events and state;
+// options are numbers; `lite` keeps each tell as sprites, `reduce` drops shake, trails and drift. Fire, heat and the
+// surfacing cracks glow because they are the signal (ai-tells ART-8); dust and dirt stay in the ages' muted earths.
+
+/** Pale flame tones (A11: under 40% saturation in the team bands) and the few hot accents that make fire read. */
+const FLAME_GLOW = 0xffb25c;
+const EMBER_HOT = 0xffc27a;
+/** Earth tones of a dug lane: the fresh dirt, its shaded side and the clods. */
+const DIRT = 0xa48c72;
+const DIRT_DARK = 0x6e5c4a;
+const DIRT_LIGHT = 0xcdb89c;
+/** The heat ramp of a Focus attack by step (1: a first hit, no glow; 2 dull red ... 6+ white-hot). */
+const HEAT_RAMP: readonly number[] = [0xffffff, 0xd8644a, 0xf0823c, 0xffa83c, 0xffd27a, 0xfff2d2];
+/** The Rampage's colour: a dark blood-amber, desaturated toward the A11 earths except at its peak. */
+const RAGE = 0xe0784e;
+/** A Spotting flare: a pale signal yellow. */
+const FLARE = 0xfff0b0;
+
+/**
+ * A flame tongue standing on its base (y 0), about 15 lu tall at scale 1: A11's brown rim (as the damage fire's
+ * `fx.p.dmgFlame`, under the colour rule's 40% saturation), a peach body and a pale core.
+ */
+part('fx.sig.p.flame', [
+  { d: blob([0, -15, 3.2, -9.4, 5.6, -3.8, 5.2, 0.8, 2.6, 3.2, -2.6, 3.2, -5.2, 0.8, -5.4, -3.8, -2.4, -7.8], 0.9), zone: '#A2806A', line: 0, shade: false, light: false },
+  { d: blob([0.3, -13, 2.7, -7.8, 4.3, -2.6, 3.8, 1.5, 0, 2.5, -3.8, 1.5, -4.3, -2.8, -2, -6.6], 0.9), zone: '#F2D2A8', line: 0, shade: false, light: false },
+  { d: ellipse(0, -0.8, 2.1, 2.6), zone: '#FFF6E6', line: 0, shade: false, light: false },
+]);
+
+/** The dirt hump over a tunneler (about 34 x 11 lu): a shaded base, a lit crown and two clods on it. */
+part('fx.sig.p.mound', [
+  { d: blob([-17, 1.5, -12, -4.4, -5, -9, 3, -10.6, 10, -7.4, 16.5, -1.6, 17, 1.6, 0, 3], 0.85), zone: '#6E5C4A', line: 0, shade: false, light: false },
+  { d: blob([-13.6, -1.2, -9, -5.6, -2.4, -8.8, 4.2, -9.4, 10.4, -5.6, 13.4, -1.8, 0, 0.4], 0.85), zone: '#A48C72', line: 0, shade: false, light: false },
+  { d: blob([-7.4, -5.6, -2.6, -8.2, 3.4, -8.6, 6.8, -6.6, 0, -5.2], 0.9), zone: '#CDB89C', line: 0, shade: false, light: false },
+  { d: join(circle(-9.6, -4.6, 1.5), circle(8.6, -7.6, 1.3), circle(1.4, -10.2, 1.1)), zone: '#5A4A3C', line: 0, shade: false, light: false },
+]);
+
+/** Ground cracks radiating from a centre, drawn flat (the player squashes them onto the ground). */
+part('fx.sig.p.cracks', [
+  {
+    d: join(
+      ...Array.from({ length: 9 }, (_, i) => {
+        const a = ((i * 40 + (i % 2) * 13) * Math.PI) / 180;
+        const r1 = i % 3 === 0 ? 10 : 8.2;
+        const bend = (i % 2 === 0 ? 1 : -1) * 0.22;
+        const p = (r: number, da: number): [number, number] => [Math.cos(a + da) * r, Math.sin(a + da) * r];
+        const [x0, y0] = p(1.6, 0.18);
+        const [x1, y1] = p(r1 * 0.55, bend);
+        const [x2, y2] = p(r1, 0);
+        const [x3, y3] = p(r1 * 0.55, bend + 0.1);
+        const [x4, y4] = p(1.6, -0.18);
+        return poly([x0, y0, x1, y1, x2, y2, x3, y3, x4, y4]);
+      }),
+    ),
+    zone: 'white',
+    line: 0,
+    shade: false,
+    light: false,
+  },
+]);
+
+/** A spotted shot's dotted arc dot and the Spotting flare's star (white, tinted per use). */
+part('fx.sig.p.flare', [
+  { d: star(0, 0, 4, 1.1, 5.2, -90), zone: 'white', line: 0, shade: false, light: false },
+  { d: circle(0, 0, 1.9), zone: 'white', line: 0, shade: false, light: false },
+]);
+
+/** A trampled troop's hoof-print stamp in the dust (Overrun), flat on the ground. */
+part('fx.sig.p.stamp', [{ d: join(ellipse(0, 0, 5.2, 4), ellipse(-6.4, -2.6, 1.6, 1.4), ellipse(6.4, -2.6, 1.6, 1.4)), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** The Rampage's claw marks (three tapered slashes), white, tinted per use. */
+part('fx.sig.p.claws', [{ d: join(limb(-6.4, -6, 0.5, -1.6, 6.4, 1.5), limb(-1.6, -7, 0.5, 2.8, 6, 1.5), limb(3.2, -7.6, 0.5, 7, 4.6, 1.3)), zone: 'white', line: 0, shade: false, light: false }]);
+
+// ---------------------------------------------------------------------------------------------
+// fx.burn (custom: flames licking over the body while it burns, embers and a wisp of smoke; `out: 1` dies down)
+
+/** Where the tongues stand on the body, as shares of its width (x) and height (y, up), and their sizes. */
+const TONGUES: readonly (readonly [x: number, y: number, k: number])[] = [
+  [-0.22, 0.2, 1.0],
+  [0.22, 0.36, 0.85],
+  [-0.04, 0.58, 0.7],
+  [0.3, 0.1, 0.75],
+];
+
+class BurnFx implements CustomFx {
+  private t = 0;
+  private outT = -1;
+  private emberAcc = 0;
+  private smokeAcc = 0;
+  private readonly tongues: { s: Sprite; x: number; y: number; k: number; ph: number; w: number }[] = [];
+  private readonly glow: Sprite;
+  private readonly motes: Motes;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  private readonly dur: number;
+  private readonly h: number;
+  private readonly kBody: number;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    const size = code(o, 'size', SIG_SIZES.length);
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.dur = Math.max(100, o['durationMs'] ?? 3000);
+    // the body's height (lu) when the view knows it, else its class
+    this.h = Math.max(30, Math.min(220, o['heightLu'] ?? SIZE_H[size] ?? 62));
+    this.kBody = this.h / 62;
+    const w = this.h * 0.42;
+    this.motes = new Motes(ctx);
+    // the warm light the fire throws on the body: the signal, so it glows (ART-8). Normal blend, like the tongues and
+    // embers: a burn draws in one batch with its neighbours' (G9: an additive glow under each fire split the batches)
+    this.glow = ctx.sprite('fx.p.glow');
+    this.glow.tint = FLAME_GLOW;
+    this.glow.position.set(0, -this.h * 0.3);
+    ctx.layer.addChild(this.glow);
+    const n = this.lite ? 2 : size >= 2 ? 4 : 3;
+    for (let i = 0; i < n; i++) {
+      const [sx, sy, k] = TONGUES[i] ?? [0, 0.2, 0.8];
+      const s = ctx.sprite('fx.sig.p.flame');
+      ctx.layer.addChild(s);
+      this.tongues.push({ s, x: sx * w, y: -sy * this.h, k: k * (1.2 + 0.35 * this.kBody), ph: ctx.rng.next() * Math.PI * 2, w: 9 + ctx.rng.next() * 5 });
+    }
+    // `out: 1` (the overlay retires a burn that ran out): the flames start full and die down
+    if (flag(o, 'out')) {
+      this.outT = 0;
+      this.t = 200;
+    }
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    if (this.outT < 0 && this.t >= this.dur) this.outT = 0;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 240);
+    }
+    // the flames lick up in turn: each tongue grows, leans with the flicker and settles, out of phase with the others
+    const amp = this.reduce ? 0.35 : 1;
+    const ts = this.t / 1000;
+    const catchK = Math.min(1, this.t / 140);
+    for (const g of this.tongues) {
+      const f = Math.sin(g.ph + ts * g.w);
+      const f2 = Math.sin(g.ph * 1.7 + ts * g.w * 1.9);
+      const k = g.k * catchK * (0.82 + 0.16 * amp * f + 0.06 * amp * f2) * (0.55 + 0.45 * fade);
+      g.s.position.set(g.x + 0.8 * amp * f2, g.y);
+      g.s.scale.set(k * (1 - 0.08 * amp * f), k * (1 + 0.14 * amp * f));
+      g.s.rotation = 0.1 * amp * f2;
+      g.s.alpha = 0.95 * fade;
+    }
+    this.glow.scale.set((1.5 + 0.12 * amp * Math.sin(ts * 11)) * this.kBody);
+    this.glow.alpha = (0.2 + 0.05 * amp * Math.sin(ts * 7.3)) * fade * catchK;
+    // embers rise and drift behind a walker (they stay where they rose); a wisp of smoke now and then
+    if (!this.lite && !this.reduce && this.outT < 0) {
+      const r = this.ctx.rng;
+      this.emberAcc += dtMs;
+      while (this.emberAcc >= 110) {
+        this.emberAcc -= 110;
+        this.motes.add('fx.p.ember', { x: (r.next() - 0.5) * this.h * 0.4, y: -this.h * (0.2 + r.next() * 0.35), vx: (r.next() - 0.5) * 14, vy: -(28 + r.next() * 30), drag: 0.6, life: 420 + r.next() * 260, s0: 1.1, s1: 0.4, a0: 1, a1: 0, world: true }, EMBER_HOT);
+      }
+      this.smokeAcc += dtMs;
+      while (this.smokeAcc >= 340) {
+        this.smokeAcc -= 340;
+        this.motes.add('fx.p.smoke', { x: (r.next() - 0.5) * 6, y: -this.h * 0.62, vx: (r.next() - 0.5) * 8, vy: -(16 + r.next() * 10), life: 700, s0: 0.35 * this.kBody, s1: 0.9 * this.kBody, a0: 0.3, a1: 0, world: true, inShare: 0.2 }, 0xb8b0a6);
+      }
+    }
+    this.motes.update(dtMs);
+    if (fade <= 0 && this.motes.empty) {
+      for (const g of this.tongues) g.s.visible = false;
+      this.glow.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    for (const g of this.tongues) g.s.destroy();
+    this.glow.destroy();
+    this.motes.destroy();
+  }
+}
+
+/** A Burn tick (A18.17.17: a `hit` with `burn`): the flames flare up for a moment with a puff of embers. */
+export function burnTickRecipe(size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const h = SIZE_H[size] ?? 62;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.flame', life: 260, keys: [{ t: 0, y: -h * 0.12, sx: 0.6 * s, sy: 0.5 * s, a: 0.9 }, { t: 0.35, y: -h * 0.12, sx: 1.25 * s, sy: 1.6 * s, a: 1 }, { t: 1, y: -h * 0.2, sx: 0.9 * s, sy: 1.1 * s, a: 0 }], tint: WHITE },
+    { sprite: 'fx.sig.p.flame', life: 220, delay: 40, keys: [{ t: 0, x: 6 * s, y: -h * 0.24, sx: 0.4 * s, sy: 0.4 * s, a: 0.85 }, { t: 0.4, x: 6 * s, y: -h * 0.24, sx: 0.9 * s, sy: 1.2 * s, a: 0.9 }, { t: 1, x: 6 * s, y: -h * 0.3, sx: 0.6 * s, sy: 0.8 * s, a: 0 }], tint: 0xfffaf2 },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ sprite: 'fx.p.ember', count: reduce ? 2 : 4, life: [260, 420], speed: reduce ? [20, 40] : [40, 90], angle: [-120, -60], box: [h * 0.18, 2], gravity: -20, drag: 1, scale: [1.1, 0.4], alpha: [1, 0] });
+  return { id: `fx.burn_tick/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 420, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.focus_heat (custom: the drill or beam heating where it bites, hotter with each consecutive hit)
+
+class FocusHeatFx implements CustomFx {
+  private t = 0;
+  private sparkAcc = 0;
+  private readonly glow: Sprite;
+  private readonly disc: Sprite;
+  private readonly core: Sprite;
+  private readonly ring: Sprite | null;
+  private readonly motes: Motes;
+  private readonly step: number;
+  private readonly heat: number;
+  private readonly dur: number;
+  private readonly dir: 1 | -1;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.step = Math.max(1, Math.min(HEAT_RAMP.length, Math.round(o['step'] ?? 1)));
+    // 0 at the second hit, 1 at the cap (the sixth: x2.5)
+    this.heat = (this.step - 2) / (HEAT_RAMP.length - 2);
+    this.dur = Math.max(150, Math.min(2000, o['durationMs'] ?? 500));
+    this.dir = dirOf(o);
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    const tint = HEAT_RAMP[this.step - 1] ?? WHITE;
+    this.motes = new Motes(ctx);
+    this.glow = ctx.sprite('fx.p.glow');
+    this.glow.tint = tint;
+    this.glow.blendMode = 'add';
+    // the heated metal itself, drawn plain (an additive glow alone washes out on a pale sky): dull red to white
+    this.disc = ctx.sprite('fx.p.disc');
+    this.disc.tint = tint;
+    this.core = ctx.sprite('fx.p.flash');
+    this.core.tint = mixRgb(tint, WHITE, 0.55);
+    this.core.blendMode = 'add';
+    // the plain disc under the additive glow and core, so the bite costs one blend switch (G9)
+    ctx.layer.addChild(this.disc, this.glow, this.core);
+    // from the fourth hit on, a heat ring shimmers out from the bite on the wind-up
+    this.ring = this.step >= 4 && !this.lite ? ctx.sprite('fx.p.ring') : null;
+    if (this.ring) {
+      this.ring.tint = mixRgb(tint, WHITE, 0.3);
+      this.ring.blendMode = 'add';
+      ctx.layer.addChild(this.ring);
+    }
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const u = Math.min(1, this.t / this.dur);
+    // builds over the wind-up and peaks at the bite, then cools in 180 ms
+    const cool = this.t > this.dur ? Math.max(0, 1 - (this.t - this.dur) / 180) : 1;
+    // the heat the earlier hits left shows from the start of the wind-up; it builds to the bite
+    const build = 0.6 + 0.4 * u * u;
+    const k = (0.95 + 1.1 * this.heat) * build;
+    const pulse = this.reduce ? 0 : 0.06 * Math.sin(this.t / 28);
+    this.glow.scale.set(k * (1 + pulse));
+    this.glow.alpha = (0.6 + 0.4 * this.heat) * cool * build;
+    this.disc.scale.set((0.32 + 0.22 * this.heat) * build * (1 + pulse));
+    this.disc.alpha = 0.9 * cool;
+    this.core.scale.set(0.26 + 0.36 * this.heat * build);
+    this.core.alpha = (0.6 + 0.4 * this.heat) * cool * build;
+    if (this.ring) {
+      const rr = (this.t % 260) / 260;
+      this.ring.scale.set(0.5 + 1.1 * rr, (0.5 + 1.1 * rr) * 0.8);
+      this.ring.alpha = 0.5 * (1 - rr) * cool;
+    }
+    // sparks thrown back off the bite, more and faster the hotter it runs (none in Lite: the glow carries it)
+    if (!this.lite && cool > 0 && this.t <= this.dur) {
+      const every = Math.max(30, 110 - 16 * (this.step - 2));
+      this.sparkAcc += dtMs;
+      const r = this.ctx.rng;
+      while (this.sparkAcc >= every) {
+        this.sparkAcc -= every;
+        const v = (this.reduce ? 0.55 : 1) * (60 + 50 * this.heat + r.next() * 50);
+        const a = (-150 + r.next() * 80) * (Math.PI / 180);
+        this.motes.add(this.step >= 5 ? 'fx.p.sparkHot' : 'fx.p.spark', { vx: -this.dir * Math.abs(Math.cos(a)) * v, vy: Math.sin(a) * v, g: 320, life: 160 + r.next() * 140, s0: 0.9, s1: 0.4, a0: 1, a1: 0, rot: Math.atan2(Math.sin(a), -this.dir * Math.abs(Math.cos(a))) }, mixRgb(HEAT_RAMP[this.step - 1] ?? WHITE, WHITE, 0.45), true);
+      }
+    }
+    this.motes.update(dtMs);
+    if (cool <= 0 && this.motes.empty) {
+      this.glow.visible = false;
+      this.disc.visible = false;
+      this.core.visible = false;
+      if (this.ring) this.ring.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    this.glow.destroy();
+    this.disc.destroy();
+    this.core.destroy();
+    this.ring?.destroy();
+    this.motes.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.backstep_dust (the push-off: dust thrown toward the melee foe as the feet kick back, a skid under them)
+
+export function backstepDustRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  // the recipe faces +x = toward the foe (the hop goes the other way)
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.skid', life: 360, keys: [{ t: 0, x: 2, y: 1, sx: 0.2, sy: 1.0 * s, a: 0.5 }, { t: 0.4, x: -4, sx: 1.3, sy: 1.0 * s, a: 0.45 }, { t: 1, x: -4, sx: 1.4, sy: 1.0 * s, a: 0 }], tint: EARTH },
+    { ...k.ring(1.4 * s, 240, 0xf4ecdc, 0.26) },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ ...k.dust(4, 0.75 * s), angle: [-30, -6], speed: [60 * v, 120 * v], drag: 3, gravity: -6, spread: 2, life: [300, 480] });
+  if (!lite && !reduce) particles.push({ sprite: 'fx.p.clod', count: 1, life: [280, 380], speed: [60, 100], angle: [-55, -30], gravity: 700, scale: [0.7, 0.6], alpha: [1, 0.3], spin: [-500, 500] });
+  return { id: `fx.backstep_dust/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 480, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tunnel: the burst where it digs in or breaks out, the mound that travels the lane, its trail, the surfacing cracks
+
+/** `fx.tunnel_burst` `{ dir, out }`: dirt thrown up where a tunneler digs in (`out: 0`) or breaks out (`out: 1`). */
+export function tunnelBurstRecipe(k: FxKit, out: boolean, lite: boolean, reduce: boolean): FxRecipe {
+  const v = reduce ? 0.55 : 1;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.mound', life: out ? 520 : 700, keys: out ? [{ t: 0, sx: 1.25, sy: 1.6, a: 1 }, { t: 0.25, sx: 1.4, sy: 0.7, a: 1 }, { t: 1, sx: 1.5, sy: 0.35, a: 0 }] : [{ t: 0, sx: 0.4, sy: 0.3, a: 0.9 }, { t: 0.5, sx: 1.0, sy: 0.85, a: 1 }, { t: 1, sx: 1.05, sy: 0.9, a: 0 }], tint: WHITE },
+    { ...k.ring(out ? 3.2 : 2.2, out ? 340 : 300, DIRT_LIGHT, 0.28) },
+  ];
+  if (out) sprites.push(k.flash(1.4, 0xfff0dc, 110));
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ sprite: 'fx.p.clod', count: out ? 7 : 4, life: [380, 620], speed: [70 * v, (out ? 210 : 140) * v], angle: [-150, -30], box: [8, 2], gravity: 720, scale: [1.05, 0.8], alpha: [1, 0.4], spin: reduce ? [0, 0] : [-600, 600] });
+    particles.push({ ...k.dust(out ? 6 : 4, out ? 1.1 : 0.9), tint: DIRT_LIGHT, angle: [-170, -10], speed: [30 * v, 90 * v], drag: 2.2, gravity: -10, box: [10, 2], life: [420, 700] });
+  }
+  if (out && !lite && !reduce) particles.push({ sprite: 'fx.p.rock2', count: 3, life: [360, 520], speed: [120, 200], angle: [-120, -60], gravity: 820, scale: [0.8, 0.6], alpha: [1, 0.5], spin: [-400, 400], tint: DIRT_DARK });
+  return { id: `fx.tunnel_burst/${out ? 'out' : 'in'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: out ? 640 : 760, sprites, particles };
+}
+
+/** The mound's scale over its part (34 x 11 lu): about 50 x 16 lu, wide enough to read under a troop's bar at 844 px. */
+const MOUND_K = 1.45;
+
+/**
+ * `fx.tunnel_mound` `{ dir, durationMs }` (custom, a loop the view moves with the tunneler): the hump of dirt rolling
+ * forward, heaving with each scoop, clods spilling off its crown.
+ */
+class MoundFx implements CustomFx {
+  private t = 0;
+  private outT = -1;
+  private acc = 0;
+  private readonly mound: Sprite;
+  private readonly back: Sprite;
+  private readonly motes: Motes;
+  private readonly dir: 1 | -1;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  private readonly dur: number;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dir = dirOf(o);
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.dur = Math.max(100, o['durationMs'] ?? 600_000);
+    this.motes = new Motes(ctx);
+    // a second, darker hump behind: the dirt settling where it has just passed
+    this.back = ctx.sprite('fx.sig.p.mound');
+    this.back.tint = 0xb8a690;
+    this.mound = ctx.sprite('fx.sig.p.mound');
+    ctx.layer.addChild(this.back, this.mound);
+    if (flag(o, 'out')) this.outT = 0;
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    if (this.outT < 0 && this.t >= this.dur) this.outT = 0;
+    let fade = 1;
+    if (this.outT >= 0) {
+      this.outT += dtMs;
+      fade = Math.max(0, 1 - this.outT / 200);
+    }
+    const grow = Math.min(1, this.t / 180);
+    // a heave every 420 ms (a scoop underground); Reduce motion keeps a slow swell
+    const ph = (this.t % 420) / 420;
+    const heave = this.reduce ? 0.03 * Math.sin((this.t / 900) * Math.PI * 2) : 0.1 * Math.sin(ph * Math.PI) * Math.sin(ph * Math.PI);
+    this.mound.scale.set(MOUND_K * (1.02 - heave * 0.4) * this.dir * grow, MOUND_K * (0.95 + heave) * grow * fade);
+    this.mound.alpha = fade;
+    this.back.position.set(-this.dir * 13 * MOUND_K, 1);
+    this.back.scale.set(0.8 * MOUND_K * this.dir * grow, 0.55 * MOUND_K * grow * fade);
+    this.back.alpha = 0.85 * fade;
+    if (!this.lite && this.outT < 0) {
+      this.acc += dtMs;
+      const r = this.ctx.rng;
+      while (this.acc >= 150) {
+        this.acc -= 150;
+        // clods tumble off the crown and roll back down the lane (they stay where they fell)
+        this.motes.add('fx.p.clod', { x: this.dir * (2 + r.next() * 8) * MOUND_K, y: -9 * MOUND_K, vx: -this.dir * (20 + r.next() * 40), vy: -(this.reduce ? 20 : 50 + r.next() * 50), g: 520, life: 320 + r.next() * 120, s0: 0.75, s1: 0.6, a0: 1, a1: 0.2, spin: this.reduce ? 0 : (r.next() - 0.5) * 12, world: true }, DIRT);
+      }
+    }
+    this.motes.update(dtMs);
+    if (fade <= 0 && this.motes.empty) {
+      this.mound.visible = false;
+      this.back.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    this.mound.destroy();
+    this.back.destroy();
+    this.motes.destroy();
+  }
+}
+
+/**
+ * `fx.tunnel_trail` `{ dir, durationMs }` (custom, re-emitted along the way): a furrow of turned earth left on the lane
+ * behind the mound and a low dust haze, both settling where they were made.
+ */
+class TunnelTrailFx implements CustomFx {
+  private readonly motes: Motes;
+  private readonly off: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    const dir = dirOf(o);
+    const lite = flag(o, 'lite');
+    const reduce = flag(o, 'reduce');
+    // Reduce motion: no trail (the mound and the burrowed icon carry the tell, A18.17.1)
+    this.off = reduce;
+    this.motes = new Motes(ctx);
+    if (this.off) {
+      this.done = true;
+      return;
+    }
+    const r = ctx.rng;
+    const life = Math.max(600, Math.min(2600, o['durationMs'] ?? 1800));
+    // the furrow: a flat dark streak with a crest of fresh, paler earth along it (stays on the ground where it was dug)
+    this.motes.add('fx.sig.p.skid', { x: -dir * 14, y: 1, life, s0: 2.2, s1: 2.2, sy: 1.8, a0: 0.75, a1: 0, world: true, rot: dir < 0 ? Math.PI : 0 }, DIRT_DARK);
+    this.motes.add('fx.sig.p.skid', { x: -dir * 14, y: -1.2, life: life * 0.8, s0: 2, s1: 2, sy: 0.8, a0: 0.8, a1: 0, world: true, rot: dir < 0 ? Math.PI : 0 }, DIRT_LIGHT);
+    if (lite) return;
+    for (let i = 0; i < 3; i++) {
+      this.motes.add('fx.p.dust', { x: -dir * (8 + r.next() * 14), y: -2, vx: -dir * (6 + r.next() * 10), vy: -(6 + r.next() * 8), drag: 1.2, life: 700 + r.next() * 300, s0: 0.6, s1: 1.4, sy: 0.7, a0: 0.5, a1: 0, world: true, inShare: 0.15 }, DIRT_LIGHT);
+    }
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.motes.update(dtMs);
+    if (this.motes.empty) this.done = true;
+  }
+
+  destroy(): void {
+    this.motes.destroy();
+  }
+}
+
+const CRACK_DARK = 0x3a2e26;
+const CRACK_HOT = 0xfff0d2;
+const CRACK_GLOW = 0xffcf98;
+
+/** The telegraph's beat, 0..1: twice a second, quickening to four at the breakout; held at half with Reduce motion. */
+function beatOf(t: number, u: number, reduce: boolean): number {
+  return reduce ? 0.5 : 0.5 + 0.5 * Math.sin((t / 1000) * Math.PI * 2 * (2 + 2 * u));
+}
+
+/**
+ * `fx.surface_crack` `{ durationMs, side }` (custom, the whole surfacing telegraph): the ground cracks open in a ring
+ * that widens over the telegraph, the cracks glowing hotter (a warning: the defender can still answer it), pebbles
+ * jumping on the trembling ground. The breakout's burst is `fx.tunnel_burst`.
+ */
+class SurfaceCrackFx implements CustomFx {
+  private t = 0;
+  private acc = 0;
+  private readonly cracks: Sprite;
+  private readonly glow: Sprite;
+  private readonly rim: Sprite;
+  private readonly motes: Motes;
+  private readonly dur: number;
+  private readonly lite: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(private readonly ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(200, Math.min(4000, o['durationMs'] ?? 1500));
+    this.lite = flag(o, 'lite');
+    this.reduce = flag(o, 'reduce');
+    this.motes = new Motes(ctx);
+    // the warm glow under the cracks (the signal) and a darker rim of heaved earth around them
+    this.rim = ctx.sprite('fx.p.groundDisc');
+    this.rim.tint = DIRT_DARK;
+    this.glow = ctx.sprite('fx.p.glow');
+    this.glow.tint = CRACK_GLOW;
+    this.glow.blendMode = 'add';
+    this.cracks = ctx.sprite('fx.sig.p.cracks');
+    this.cracks.tint = CRACK_DARK;
+    // the additive glow last, over the cracks (it runs them hot), so the plain rim and cracks batch together (G9)
+    ctx.layer.addChild(this.rim, this.cracks, this.glow);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    const u = Math.min(1, this.t / this.dur);
+    const e = 1 - (1 - u) * (1 - u);
+    const end = this.t > this.dur ? Math.max(0, 1 - (this.t - this.dur) / 220) : 1;
+    // the ring widens from 20 lu to 40 lu across the ground (flat: y x 0.32), wider than the troop rising in it
+    const r = (2 + 2 * e) * (1 + (this.t > this.dur ? 0.2 * (1 - end) : 0));
+    // the ground trembles faster as it nears the breakout (not with Reduce motion)
+    const shake = this.reduce ? 0 : (0.4 + 1.2 * u) * Math.sin(this.t / (30 - 14 * u));
+    this.cracks.position.set(shake, 0);
+    this.cracks.scale.set(r, r * 0.32);
+    this.cracks.alpha = (0.55 + 0.45 * e) * end;
+    // the cracks open dark and run hot toward the breakout (pale, so the glow is not mistaken for a team's colour)
+    this.cracks.tint = mixRgb(CRACK_DARK, CRACK_HOT, e * (0.75 + 0.25 * beatOf(this.t, u, this.reduce)));
+    this.rim.scale.set(r * 1.05, r * 0.3);
+    this.rim.alpha = 0.45 * end * Math.min(1, this.t / 200);
+    // the glow beats twice a second, quickening, and swells to the breakout
+    const beat = beatOf(this.t, u, this.reduce);
+    this.glow.scale.set(r * (0.9 + 0.2 * beat), r * 0.42 * (0.9 + 0.2 * beat));
+    this.glow.alpha = (0.3 + 0.5 * e) * (0.75 + 0.25 * beat) * end;
+    if (!this.lite && !this.reduce && this.t < this.dur) {
+      this.acc += dtMs;
+      const rng = this.ctx.rng;
+      while (this.acc >= 140 - 70 * u) {
+        this.acc -= 140 - 70 * u;
+        const a = rng.next() * Math.PI * 2;
+        this.motes.add('fx.p.clod', { x: Math.cos(a) * r * 8, y: Math.sin(a) * r * 2.6, vy: -(40 + rng.next() * 50), g: 600, life: 220 + rng.next() * 80, s0: 0.6, s1: 0.55, a0: 1, a1: 0.4, spin: (rng.next() - 0.5) * 10 }, DIRT);
+      }
+    }
+    this.motes.update(dtMs);
+    if (end <= 0 && this.motes.empty) {
+      this.cracks.visible = false;
+      this.glow.visible = false;
+      this.rim.visible = false;
+      this.done = true;
+    }
+  }
+
+  destroy(): void {
+    this.cracks.destroy();
+    this.glow.destroy();
+    this.rim.destroy();
+    this.motes.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.trample (Overrun: a troop run over is knocked aside in a puff of dust, a hoof-print stamped where it stood)
+
+export function trampleRecipe(k: FxKit, size: number, lite: boolean, reduce: boolean): FxRecipe {
+  const s = SIZE_K[size] ?? 1;
+  const v = reduce ? 0.6 : 1;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.stamp', life: 520, keys: [{ t: 0, sx: 1.4 * s, sy: 0.45 * s, a: 0 }, { t: 0.12, sx: 1.0 * s, sy: 0.34 * s, a: 0.6 }, { t: 1, sx: 1.0 * s, sy: 0.34 * s, a: 0 }], tint: EARTH },
+    { ...k.ring(2.2 * s, 280, 0xf4ecdc, 0.28) },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) {
+    particles.push({ ...k.dust(5, 0.95 * s), angle: [-175, -5], speed: [50 * v, 120 * v], drag: 2.4, gravity: -8, box: [6, 2], life: [360, 560] });
+    if (!reduce) particles.push({ sprite: 'fx.p.clod', count: 2, life: [300, 420], speed: [70, 130], angle: [-140, -40], gravity: 700, scale: [0.8, 0.6], alpha: [1, 0.3], spin: [-500, 500] });
+  }
+  return { id: `fx.trample/${SIG_SIZES[size] ?? 'm'}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 560, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.rampage (a stack gained: a roar ring, claw marks slashing across, embers of rage)
+
+export function rampageRecipe(k: FxKit, stacks: number, lite: boolean, reduce: boolean): FxRecipe {
+  const n = Math.max(1, Math.min(2, stacks));
+  const v = reduce ? 0.6 : 1;
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.p.ringThick', life: 380, keys: [{ t: 0, y: -40, sx: 0.8, sy: 0.8, a: 0.85 }, { t: 1, y: -40, sx: 3.6 + n, sy: 3.6 + n, a: 0 }], tint: mixRgb(RAGE, WHITE, 0.45) },
+    { sprite: 'fx.sig.p.claws', life: 300, keys: [{ t: 0, y: -46, sx: 0.6, sy: 0.6, a: 0 }, { t: 0.15, y: -46, sx: 1.5 + 0.3 * n, sy: 1.5 + 0.3 * n, a: 1 }, { t: 1, y: -46, sx: 1.7 + 0.3 * n, sy: 1.7 + 0.3 * n, a: 0 }], tint: mixRgb(RAGE, WHITE, 0.6) },
+  ];
+  if (!lite) sprites.unshift(k.bloom(2.2 + 0.4 * n, 260, mixRgb(RAGE, WHITE, 0.55), 0.4));
+  const particles: ParticleSpec[] = [];
+  if (!lite && !reduce) particles.push({ sprite: 'fx.p.ember', count: 4 + 3 * n, life: [300, 520], speed: [60 * v, 140 * v], angle: [-170, -10], box: [16, 10], gravity: -30, drag: 1.4, scale: [1.2, 0.4], alpha: [1, 0] });
+  return { id: `fx.rampage/${n}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 520, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.spot_mark (a spotted shot leaves: the flare over the marked target flashes and brackets snap onto it)
+
+export function spotMarkRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const sprites: SpriteSpec[] = [
+    { sprite: 'fx.sig.p.flare', life: 340, keys: [{ t: 0, y: -14, sx: 0.4, sy: 0.4, a: 1, r: 0 }, { t: 0.25, y: -14, sx: 1.35, sy: 1.35, a: 1, r: reduce ? 0 : 20 }, { t: 1, y: -14, sx: 0.9, sy: 0.9, a: 0, r: reduce ? 0 : 45 }], tint: FLARE },
+    { ...k.ring(1.6, 260, FLARE, 1) },
+  ];
+  if (!lite) sprites.unshift(k.bloom(1.4, 220, FLARE, 0.45));
+  for (let i = 0; i < 4; i++) {
+    const [bx, by] = RETICLE_CORNERS[i] ?? [1, 1];
+    const from = reduce ? 9 : 14;
+    sprites.push({ sprite: 'fx.sig.p.bracket', life: 380, keys: [{ t: 0, x: bx * from, y: by * from, r: i * 90, a: 0 }, { t: 0.3, x: bx * 8, y: by * 8, r: i * 90, a: 1 }, { t: 0.7, x: bx * 8, y: by * 8, r: i * 90, a: 1 }, { t: 1, x: bx * 8, y: by * 8, r: i * 90, a: 0 }], tint: FLARE });
+  }
+  return { id: `fx.spot_mark${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 400, sprites };
+}
+
+/** Every concrete drop-2 variant recipe (the colour-rule test runs over them). */
+export function signatureVariantRecipes2(k: FxKit): FxRecipe[] {
+  const out: FxRecipe[] = [];
+  for (const lite of [false, true]) {
+    for (const reduce of [false, true]) {
+      for (let size = 0; size < SIG_SIZES.length; size++) out.push(burnTickRecipe(size, lite, reduce), backstepDustRecipe(k, size, lite, reduce), trampleRecipe(k, size, lite, reduce));
+      for (const o of [false, true]) out.push(tunnelBurstRecipe(k, o, lite, reduce));
+      for (let n = 1; n <= 2; n++) out.push(rampageRecipe(k, n, lite, reduce));
+      out.push(spotMarkRecipe(k, lite, reduce));
+    }
+  }
+  return out;
+}
+
+/** The drop-2 effect ids (PLAN-2 section 6.4) and their players. */
+export const SIGNATURE_FX_IDS_2 = ['fx.burn', 'fx.burn_tick', 'fx.focus_heat', 'fx.backstep_dust', 'fx.tunnel_burst', 'fx.tunnel_mound', 'fx.tunnel_trail', 'fx.surface_crack', 'fx.trample', 'fx.rampage', 'fx.spot_mark'] as const;
+
+function signatureFxRecipes2(k: FxKit, cached: (key: string, make: () => FxRecipe) => FxRecipe): FxRecipe[] {
+  const motion = (o: Opts): [boolean, boolean] => [flag(o, 'lite'), flag(o, 'reduce')];
+  const sizeOf = (o: Opts): number => code(o, 'size', SIG_SIZES.length);
+  return [
+    { id: 'fx.burn', durationMs: 3000, maxInstances: 1, loops: true, custom: (ctx) => new BurnFx(ctx) },
+    {
+      id: 'fx.burn_tick',
+      durationMs: 420,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const size = sizeOf(ctx.o);
+        ctx.play(cached(`burnTick|${size}|${lite}|${reduce}`, () => burnTickRecipe(size, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    { id: 'fx.focus_heat', durationMs: 700, maxInstances: 1, loops: true, custom: (ctx) => new FocusHeatFx(ctx) },
+    {
+      id: 'fx.backstep_dust',
+      durationMs: 480,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const size = sizeOf(ctx.o);
+        ctx.play(cached(`backstep|${size}|${lite}|${reduce}`, () => backstepDustRecipe(k, size, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.tunnel_burst',
+      durationMs: 760,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const out = flag(ctx.o, 'out');
+        ctx.play(cached(`tunnel|${out}|${lite}|${reduce}`, () => tunnelBurstRecipe(k, out, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    { id: 'fx.tunnel_mound', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new MoundFx(ctx) },
+    { id: 'fx.tunnel_trail', durationMs: 1800, maxInstances: 1, loops: true, custom: (ctx) => new TunnelTrailFx(ctx) },
+    { id: 'fx.surface_crack', durationMs: 1500, maxInstances: 1, loops: true, custom: (ctx) => new SurfaceCrackFx(ctx) },
+    {
+      id: 'fx.trample',
+      durationMs: 560,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const size = sizeOf(ctx.o);
+        ctx.play(cached(`trample|${size}|${lite}|${reduce}`, () => trampleRecipe(k, size, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.rampage',
+      durationMs: 520,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        const n = Math.max(1, Math.min(2, Math.round(ctx.o['stacks'] ?? 1)));
+        const h = Math.max(30, Math.min(220, ctx.o['heightLu'] ?? 80));
+        // the roar sits at the head (the recipe is authored for a body about 80 lu tall)
+        ctx.play(cached(`rampage|${n}|${lite}|${reduce}`, () => rampageRecipe(k, n, lite, reduce)), 0, -(h - 80) * 0.6);
+        return NOTHING;
+      },
+    },
+    {
+      id: 'fx.spot_mark',
+      durationMs: 400,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`spot|${lite}|${reduce}`, () => spotMarkRecipe(k, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
+  ];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1191,6 +1935,7 @@ export function signatureVariantRecipes(k: FxKit): FxRecipe[] {
       out.push(tortoiseLockRecipe(k, lite, reduce));
     }
   }
+  out.push(...signatureVariantRecipes2(k));
   return out;
 }
 
@@ -1352,5 +2097,6 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
         return new GlyphFx(ctx, stateIconPart(kind), kind === 'charging');
       },
     },
+    ...signatureFxRecipes2(k, cached),
   ];
 }

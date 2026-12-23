@@ -386,7 +386,7 @@
   },
   "tankette@tin_tankette_walk_02": {
    "frame": {
-    "x": 667,
+    "x": 638,
     "y": 474,
     "w": 166,
     "h": 146
@@ -578,7 +578,7 @@
   },
   "tankette@tin_tankette_walk_06": {
    "frame": {
-    "x": 339,
+    "x": 310,
     "y": 474,
     "w": 167,
     "h": 147
@@ -722,7 +722,7 @@
   },
   "tankette@tin_tankette_attack_01": {
    "frame": {
-    "x": 510,
+    "x": 481,
     "y": 474,
     "w": 153,
     "h": 147
@@ -770,7 +770,7 @@
   },
   "tankette@tin_tankette_attack_02": {
    "frame": {
-    "x": 1346,
+    "x": 1317,
     "y": 474,
     "w": 157,
     "h": 144
@@ -818,7 +818,7 @@
   },
   "tankette@tin_tankette_attack_03": {
    "frame": {
-    "x": 1187,
+    "x": 1158,
     "y": 474,
     "w": 155,
     "h": 145
@@ -1058,7 +1058,7 @@
   },
   "tankette@tin_tankette_attack_08": {
    "frame": {
-    "x": 183,
+    "x": 2,
     "y": 474,
     "w": 152,
     "h": 148
@@ -1490,18 +1490,18 @@
   },
   "tankette@tin_tankette_die_01": {
    "frame": {
-    "x": 1261,
-    "y": 319,
+    "x": 158,
+    "y": 474,
     "w": 148,
-    "h": 149
+    "h": 148
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 96,
-    "y": 102,
+    "y": 103,
     "w": 148,
-    "h": 149
+    "h": 148
    },
    "sourceSize": {
     "w": 359,
@@ -1541,15 +1541,15 @@
     "x": 523,
     "y": 626,
     "w": 167,
-    "h": 136
+    "h": 134
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 87,
-    "y": 124,
+    "y": 126,
     "w": 167,
-    "h": 136
+    "h": 134
    },
    "sourceSize": {
     "w": 359,
@@ -1634,7 +1634,7 @@
   },
   "tankette@tin_tankette_die_04": {
    "frame": {
-    "x": 1024,
+    "x": 995,
     "y": 474,
     "w": 159,
     "h": 145
@@ -1826,8 +1826,8 @@
   },
   "tankette@tin_tankette_die_08": {
    "frame": {
-    "x": 2,
-    "y": 474,
+    "x": 1261,
+    "y": 319,
     "w": 177,
     "h": 148
    },
@@ -1874,7 +1874,7 @@
   },
   "tankette@tin_tankette_die_09": {
    "frame": {
-    "x": 837,
+    "x": 808,
     "y": 474,
     "w": 183,
     "h": 145

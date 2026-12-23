@@ -76,6 +76,19 @@ export const ARRIVAL_FADE_MS = 300;
  */
 export const LAYER_CONTENT_LU: Record<LayerKind, number> = { sky: 0, back: 400, far: 330, mid: 250 };
 
+/**
+ * The sky's drifters (the code flocks of `extraAmbient`, 312-418 lu up, and the classic skies' birds, sky cars and
+ * asteroid) fly in a band that follows the view's top (world wave A part 2's flocks nit): a view that shows less sky
+ * than the band needs (a phone ends about 317 lu up) brings the band down toward the ground line, as the layers
+ * shrink (`LAYER_CONTENT_LU`), so its top stays `SKY_BAND_MARGIN_LU` under the view's top edge. A tall view (a
+ * desktop) keeps the band where it is authored.
+ */
+export const SKY_BAND_TOP_LU = 420;
+export const SKY_BAND_MARGIN_LU = 60;
+export function skyBandScale(viewAbove: number): number {
+  return Math.max(0.3, Math.min(1, (viewAbove - SKY_BAND_MARGIN_LU) / SKY_BAND_TOP_LU));
+}
+
 /** Where a parallax layer sits for a view: world x = `offset` + local x × `stretch`, world y = local y × `scaleY`. */
 export interface LayerPlacement {
   offset: number;
@@ -1008,6 +1021,22 @@ export function hazeAlpha(t: number): number {
   return WORLD.seamDesaturate * Math.sin(Math.PI * t);
 }
 
+/** What a half shows: its age, its scene in that age and its backdrop skin (`backdrop.<id>`, absent: none). */
+export interface HalfLook {
+  age: AgeId;
+  scene: string;
+  skin?: string | undefined;
+}
+
+/**
+ * Whether the seam draws its haze: only between two different looks (age, scene or skin). In a same-age battle
+ * both halves show one scene and there is no seam to mark, so the 30% grey band would stand as a pale column through
+ * the middle of the sky (item 55's T-R3, job 5).
+ */
+export function seamHazeShown(a: HalfLook, b: HalfLook): boolean {
+  return a.age !== b.age || a.scene !== b.scene || (a.skin ?? '') !== (b.skin ?? '');
+}
+
 /**
  * The seam's 30% desaturation (A11): thin vertical strips of a neutral grey (the luma of the two ages'
  * sky and silhouette colours) whose alpha rises from 0 at the seam edges to 30% at the seam. Drawn
@@ -1109,6 +1138,8 @@ export class ProceduralBackdropView implements BackdropView {
   private viewWidth: number = WORLD.worldWidthLu;
   /** World height (lu) the camera shows above the ground line. */
   private viewAbove = 1000;
+  /** The sky drifters' band for the view (`skyBandScale`). */
+  private skyBand = 1;
   private placements: Partial<Record<LayerKind, LayerPlacement>> = {};
   private regions: Region[] = [];
   /** Each half's backdrop skin key, when it has a known theme. */
@@ -1254,6 +1285,7 @@ export class ProceduralBackdropView implements BackdropView {
     this.viewLeft = left;
     this.viewWidth = Math.max(1, width);
     this.viewAbove = Math.max(1, above);
+    this.skyBand = skyBandScale(this.viewAbove);
     this.dirty = true;
   }
 
@@ -1382,8 +1414,13 @@ export class ProceduralBackdropView implements BackdropView {
         lc.scale.set(at.stretch, at.scaleY);
       }
     }
-    // seam haze: a soft grey veil (A11: 30% desaturation)
-    this.haze.layout(this.seam, this.left, this.right);
+    // seam haze: a soft grey veil (A11: 30% desaturation), only where the two halves differ (`seamHazeShown`)
+    const hazed = seamHazeShown(
+      { age: this.left, scene: this.sceneOf(0, this.left), skin: this.skins.left },
+      { age: this.right, scene: this.sceneOf(1, this.right), skin: this.skins.right },
+    );
+    this.haze.container.visible = hazed;
+    if (hazed) this.haze.layout(this.seam, this.left, this.right);
     // a themed half's ground, faded across the seam (review 11)
     // (a half in space keeps its deck free of snow and leaves; review 2)
     const space = (side: Side): boolean => {
@@ -1588,7 +1625,7 @@ export class ProceduralBackdropView implements BackdropView {
           break;
         case 'drift': {
           a.node.x += (s.speed ?? 20) * dt * (a.frames && this.reduceMotion ? 0.5 : 1);
-          a.node.y = s.y + Math.sin(a.t / 700) * 4;
+          a.node.y = (s.layer === 'sky' ? s.y * this.skyBand : s.y) + Math.sin(a.t / 700) * 4;
           if (a.frames && a.frames.length >= 6) {
             // UI art audit #5: five flap frames at `period` ms each, a glide pose for 1-2 s every few seconds
             const glide = this.reduceMotion || Math.sin(a.t / 2300 + a.spec.x * 0.01) > 0.62;

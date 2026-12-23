@@ -3,7 +3,7 @@
  * kick-back and the live muzzle point; base mount points from the sheet (mirrored for side 1) and
  * the capped rubble of hits and the collapse.
  */
-import { Texture } from 'pixi.js';
+import { type Container, Rectangle, Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
 import type { VisualDef } from '@/contracts/art';
 import { WorldAtlas, type WorldSheet } from '../adapters/worldAtlas';
@@ -170,5 +170,69 @@ describe('AtlasBaseView', () => {
     for (let t = 0; t < 1200; t += 16) v.update(16);
     for (const c of chunks) expect(c.s.y).toBeLessThanOrEqual(0.001);
     v.destroy();
+  });
+
+  describe('crumble debris from the collapse kit', () => {
+    const KIT = 'art/bases/stone.collapse.json';
+    const piece = (w: number, h: number): Texture => new Texture({ orig: new Rectangle(0, 0, w, h), frame: new Rectangle(0, 0, w, h), defaultAnchor: { x: 0.5, y: 0.5 } });
+    const kitSheet: WorldSheet = {
+      animations: { piece: [piece(30, 20), piece(24, 24)], piece_team: [piece(30, 20), Texture.EMPTY] },
+      luPerUnit: 0.8,
+      meta: { heightLu: 40, pxPerLu: 1.25, clips: {} },
+    };
+    const makeKit = (asked: string[], loaded: boolean): AtlasBaseView => {
+      const world = new WorldAtlas(
+        (src) => src,
+        async (url) => {
+          asked.push(url);
+          return kitSheet;
+        },
+      );
+      world.register('art/bases/stone.json', baseSheet);
+      if (loaded) world.register(KIT, kitSheet);
+      return new AtlasBaseView({ age: 'stone', side: 0, teamColor: 0x2f7df6, decor: baker(), seed: 3, world, sourceFor: () => 'art/bases/stone.json', collapseKitFor: () => KIT, def: { ...def, source: 'art/bases/stone.json' } });
+    };
+    const chunksOf = (v: AtlasBaseView): { s: Container }[] => (v as unknown as { chunks: { s: Container }[] }).chunks;
+
+    it('asks for the kit only after the opening (a first hit or a few seconds in), once', () => {
+      const asked: string[] = [];
+      const v = makeKit(asked, false);
+      for (let t = 0; t < 3000; t += 16) v.update(16);
+      expect(asked).toEqual([]);
+      for (let t = 0; t < 1200; t += 16) v.update(16);
+      expect(asked.length).toBe(1);
+      v.hit();
+      v.setCrumble(1);
+      expect(asked.length).toBe(1);
+      v.destroy();
+      const b: string[] = [];
+      const w = makeKit(b, false);
+      w.hit();
+      expect(b.length).toBe(1);
+      w.destroy();
+    });
+
+    it("throws the kit's own pieces once it has loaded (team layer under the piece), about chip size", () => {
+      const v = makeKit([], true);
+      v.setCrumble(2);
+      const cs = chunksOf(v);
+      expect(cs.length).toBe(8);
+      for (const c of cs) {
+        expect(c.s.label).toBe('kit-piece');
+        const longLu = Math.max(c.s.width, c.s.height);
+        expect(longLu).toBeGreaterThan(3);
+        expect(longLu).toBeLessThan(25);
+      }
+      // the first piece has a team layer, the second none
+      expect(cs.some((c) => c.s.children.length === 2)).toBe(true);
+      v.destroy();
+    });
+
+    it('falls back to palette rocks until the kit is there', () => {
+      const v = makeKit([], false);
+      v.setCrumble(1);
+      for (const c of chunksOf(v)) expect(c.s.label).not.toBe('kit-piece');
+      v.destroy();
+    });
   });
 });

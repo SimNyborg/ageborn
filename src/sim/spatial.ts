@@ -9,6 +9,7 @@
  */
 import type { Side } from '@/contracts';
 import type { Ctx, UnitRt } from './state';
+import { isUnder } from './sig2bRules';
 import { alive } from './units';
 
 /** Largest half-width (huge, 40 lu) in mlu: widens queries so edge-distance checks see every body. */
@@ -29,7 +30,8 @@ export function buildSpatial(ctx: Ctx): void {
   a.length = 0;
   b.length = 0;
   for (const u of ctx.s.units) {
-    if (!alive(u)) continue;
+    // A tunneler underground (A18.17.17) is outside every range query and the formation file.
+    if (!alive(u) || isUnder(u)) continue;
     (u.side === 0 ? a : b).push(u);
   }
   a.sort(byX);

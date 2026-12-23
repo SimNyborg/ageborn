@@ -75,7 +75,7 @@ FERN_STEM = "#4E6B2E"
 
 def deco_module(slug, name, build, height, canvas=(150, 160), feet=(75, 140), team=False, loop=None, glow=None,
                 motion=None, glints=(), mirror=True, shadow=16.0, loop_ms=LOOP_MS, loop_outline="body",
-                outline=PROP_OUTLINE):
+                outline=PROP_OUTLINE, occlude=False):
     """A pipeline module for `decoration.<slug>`.
 
     build(rig): adds parts under the joint `body` (static) and, when `loop` is given, under the joint `loop`
@@ -83,7 +83,10 @@ def deco_module(slug, name, build, height, canvas=(150, 160), feet=(75, 140), te
     hides the body. glow: (character-space point, radius lu, '#RRGGBB'); glints: [(point, radius)];
     shadow: the contact shadow's half width (lu). loop_outline: "body" outlines the loop like the body (a
     banner's cloth), else a pipeline outline spec or None for the loop alone (a flame: FIRE_LINE).
-    outline: the outer line (px at 1x, fill factor, value cap)."""
+    outline: the outer line (px at 1x, fill factor, value cap). occlude: the body renders as a holdout in the loop
+    frames (an invisible cut-out, render_world's holdout hook), so a moving part that sits behind or inside the body
+    (a plume behind a helm's crown, a lamp's light inside its iron frame) is hidden where the body stands in front of
+    it, and the loop can be drawn over the body (world F)."""
 
     def _build(rig):
         rig.joint("body", "root", (0, 0, 0))
@@ -95,8 +98,8 @@ def deco_module(slug, name, build, height, canvas=(150, 160), feet=(75, 140), te
         out = [Clip("body", 1, lambda f: {"loop": {"hide": True}} if loop else {}, durations=[1000])]
         if loop:
             n, pose = loop
-            out.append(Clip("loop", n, lambda f: merge({"body": {"hide": True}}, pose(f)), loop=True,
-                            durations=loop_ms))
+            body = {"body": {"holdout": True}} if occlude else {"body": {"hide": True}}
+            out.append(Clip("loop", n, lambda f: merge(body, pose(f)), loop=True, durations=loop_ms))
         return out
 
     meta = {"kind": "decoration", "id": slug, "motion": motion, "mirror": mirror, "shadowLu": round(shadow, 1)}
@@ -114,6 +117,8 @@ def deco_module(slug, name, build, height, canvas=(150, 160), feet=(75, 140), te
     )
     if loop and loop_outline != "body":
         mod.LOOP_OUTLINE = loop_outline
+    if loop and occlude:
+        mod.OCCLUDED_CLIPS = ("loop",)
     return mod
 
 
@@ -1402,7 +1407,7 @@ LAMP_LT = "#46534A"
 GASLIGHT = "#FFE08A"
 
 
-def build_gas_lamp(rig):
+def build_gas_lamp(rig, loop=False):
     """A cast-iron gas street lamp: a stepped foot, a fluted post with moulded collars, a ladder bar with ball ends,
     a lantern of warm glass panes in an iron frame under a pyramid cap and a finial, the mantle glowing inside."""
     g = Geo()
@@ -1442,13 +1447,12 @@ def build_gas_lamp(rig):
     rig.part("body", g, LAMP, outline=0, highlight=False)
     # the lantern: warm panes, the frame's corner bars, a bottom plate, the pyramid cap and finial
     z0 = 40.2
-    # the glass: a lit frustum, wider at the top, the mantle's hot core inside it
-    g = Geo()
-    box(g, (0.0, 1.0, z0 + 6.0), (3.2, 3.2, 5.0), p=8, taper=(0.82, 1.0))
-    rig.part("body", g, glow=GASLIGHT, outline=0)
-    g = Geo()
-    g.blob((0.0, -2.4, z0 + 5.4), (1.4, 0.8, 2.2), p=2.0, cuts=2)
-    rig.part("body", g, glow="#FFFBEA", outline=0)
+    # the glass: a lit frustum, wider at the top, the mantle's hot core inside it (world F: in the loop, the gas light
+    # breathing, drawn over the body at all times)
+    if loop:
+        lamp_light(rig, z0)
+    else:
+        lamp_light_frame(rig, "body", z0, 0)
     # the frame round the glass: corner bars outside it, a bottom tray, a band under the cap
     g = Geo()
     for sx in (-1, 1):
@@ -1467,10 +1471,36 @@ def build_gas_lamp(rig):
 
 SIGN = "#EFE6CF"         # world wave A part 2: the street sign's cream enamel
 
+# world F: the gas light breathes (the decorations' idle loop): the glass a shade warmer or paler, the mantle a little
+# larger or smaller, frame by frame; slow, a gas flame, not a fire
+LAMP_LIGHT = (("#FFE08A", 1.00), ("#FFE59A", 1.08), ("#FFDC80", 0.94), ("#FFE292", 1.04))
+LAMP_LIGHT_MS = 170
+
+
+def lamp_light_frame(rig, joint, z0, f):
+    """One frame of the lantern's light under `joint`: the lit glass frustum and the mantle's hot core."""
+    color, k = LAMP_LIGHT[f]
+    g = Geo()
+    box(g, (0.0, 1.0, z0 + 6.0), (3.2, 3.2, 5.0), p=8, taper=(0.82, 1.0))
+    rig.part(joint, g, glow=color, outline=0)
+    g = Geo()
+    g.blob((0.0, -2.4, z0 + 5.4), (1.4 * k, 0.8 * k, 2.2 * k), p=2.0, cuts=2)
+    rig.part(joint, g, glow="#FFFBEA", outline=0)
+
+
+def lamp_light(rig, z0):
+    """The lantern's light as the loop: one hidden joint a frame (shown one at a time)."""
+    for f in range(len(LAMP_LIGHT)):
+        rig.joint(f"light{f}", "loop", (0, 0, 0), hidden=True)
+        lamp_light_frame(rig, f"light{f}", z0, f)
+
 
 def gas_lamp():
-    return deco_module("gas_lamp", "Gas Lamp", build_gas_lamp, height=60, canvas=(100, 160), feet=(50, 144),
-                       glow=((0.0, -1.0, 45.8), 15.0, "#FFE08A"), shadow=8.0)
+    n = len(LAMP_LIGHT)
+    return deco_module("gas_lamp", "Gas Lamp", lambda rig: build_gas_lamp(rig, loop=True), height=60,
+                       canvas=(100, 160), feet=(50, 144), glow=((0.0, -1.0, 45.8), 15.0, "#FFE08A"), shadow=8.0,
+                       loop=(n, lambda f: {f"light{i}": {"show": i == f} for i in range(n)}), loop_ms=LAMP_LIGHT_MS,
+                       loop_outline=None, occlude=True)
 
 
 PLASMA = "#B064FF"       # violet plasma (hue 272: outside the team blue band)
@@ -1687,19 +1717,35 @@ def build_knight_helm(rig):
     g = Geo()
     g.capsule((0.0, 1.2, z0 + 16.6), (0.0, 1.2, z0 + 18.4), 1.2, segs=8, rings=1)
     rig.part("body", g, GOLD, finish="bronze", outline=0.3)
+    # (world F: the plume is the idle loop, its feathers stirring in the lane's breeze: one hidden joint a frame)
+    for f, sway in enumerate(PLUME_SWAY):
+        rig.joint(f"plume{f}", "loop", (0, 0, 0), hidden=True)
+        plume(rig, f"plume{f}", z0, sway)
+
+
+# world F: the plume's sway (degrees a frame at the longest feather; the shorter ones follow a beat behind)
+PLUME_SWAY = (0.0, 4.0, 1.5, -3.0)
+PLUME_MS = 190
+
+
+def plume(rig, joint, z0, sway):
+    """The helm's plume of feathers in the side's colour, fanning up and back from the crown's socket, every feather
+    turned `sway` degrees about the socket (the long ones most, the tips trailing)."""
     g = Geo()
     for k, (ang, L) in enumerate(((-28, 10.0), (-8, 11.6), (14, 10.4), (34, 8.6))):
-        a = math.radians(90 + ang)
+        a = math.radians(90 + ang + sway * L / 11.6)
         tip = (math.cos(a) * L * -1.0 - 1.0, 1.4 + k * 0.4, z0 + 18.0 + math.sin(a) * L)
         mid = ((tip[0] - 1.0) / 2, 1.3 + k * 0.4, (z0 + 18.0 + tip[2]) / 2 + 0.6)
         d = (tip[0] - mid[0], 0.0, tip[2] - mid[2])
         g.blob(mid, (L * 0.55, 1.6, 1.9), p=2.0, cuts=3, taper=(1.0, 1.0), rot=orient(d))
-    rig.part("body", g, team=True, outline=0.4)
+    rig.part(joint, g, team=True, outline=0.4)
 
 
 def knight_helm():
+    n = len(PLUME_SWAY)
     return deco_module("knight_helm", "Knight Helm", build_knight_helm, height=56, canvas=(110, 160), feet=(55, 144),
-                       team=True, shadow=11.0)
+                       team=True, shadow=11.0, loop=(n, lambda f: {f"plume{i}": {"show": i == f} for i in range(n)}),
+                       loop_ms=PLUME_MS, occlude=True)
 
 
 def build_golden_cup(rig):

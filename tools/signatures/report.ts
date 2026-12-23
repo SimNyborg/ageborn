@@ -18,16 +18,17 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { AgeId, CompiledContent } from '../../src/contracts';
-import { metaTables } from '../../src/content';
+import { LIVE_SIGNATURE_DROP, metaTables } from '../../src/content';
 import { applySignatures, counterFileFor } from '../../src/content/drops';
 import { counterInputHash } from '../../src/content/counters/matrix';
 import { raw } from '../../src/content/raw';
 import { SIM_VERSION } from '../../src/sim';
+import { referenceDrop } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import type { Estimate } from '../lib/stats';
 import { ciWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
-import { changedCards, type ChangedCard } from './cards';
+import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
 export type GateId = 'G1' | 'G1P' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'SIG' | 'LEG' | 'RAID' | 'AI';
@@ -121,6 +122,16 @@ export const G1_PROBES: Readonly<Record<number, readonly { baseline: string; pro
     { baseline: 'destrier_knight', probe: 'greatsword_knight' },
   ],
 };
+
+/**
+ * The probes G1P reads for a drop: the lead's hand list when there is one, else the tool's picks (`baselineProbes`,
+ * from drop 2 on; a changed baseline card without an unchanged card in its group has none and gets an info row).
+ */
+export function g1Probes(drop: number, picks: readonly BaselineProbe[]): readonly { baseline: string; probe: string; today?: boolean }[] {
+  const hand = G1_PROBES[drop];
+  if (hand) return hand;
+  return picks.flatMap((p) => (p.probe ? [{ baseline: p.baseline, probe: p.probe }] : []));
+}
 
 /** A card result of a balance report, as G1's probes read it (`tools/balance.ts` CardResult). */
 interface ProbeCard {
@@ -219,6 +230,9 @@ export function gateOf(tool: string, checkId: string, changed: ReadonlySet<strin
     }
     case 'formations':
       return { gate: 'G6', info: false };
+    case 'kinds':
+      // drop 2's family scenarios (A18.17.17) are G2 rows
+      return { gate: 'G2', info: false };
     case 'forts':
       // the fort rows (A16.14.9; the camps' levies copy 35% of the age's Infantry Common, which the drop changes)
       return { gate: 'G7', info: false };
@@ -273,6 +287,8 @@ export interface GatesData {
   g4: G4Pair[];
   families: FamilyCheck[];
   changed: ChangedCard[];
+  /** G1's baseline probes (A18.17.14's G1 reading): unchanged cards read for the drop's changed baseline cards. */
+  probes: BaselineProbe[];
   /** G8 static: per age the weakest Heavy Common's score against the starter Infantry Common (bp). */
   heavyVsInfantry: { age: AgeId; heavy: string; infantry: string; scoreBp: number }[];
   reports: { file: string; tool: string; createdAt: string; contentHash: string }[];
@@ -289,7 +305,10 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const add = (r: Omit<GateRow, 'contentHash' | 'date' | 'source'> & Partial<Pick<GateRow, 'contentHash' | 'date' | 'source'>>): void => {
     rows.push({ contentHash: hash, date: now, source: 'static', ...r });
   };
-  const ages = signatureAges(o.content);
+  // The drop's own ages: those its content gives signatures and its reference content does not (drop 1: every
+  // signature age; drop 2: Gunpowder and Industrial, whatever drop 1's content holds).
+  const refAges = new Set(signatureAges(o.live));
+  const ages = signatureAges(o.content).filter((a) => !refAges.has(a));
   const matrix = matrixFreshness(o.drop);
   const stale = matrix.stale ? ` (matrix ${matrix.file} is stale: the drop's inputs are ${matrix.expected})` : '';
 
@@ -336,8 +355,13 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   }
 
   // The match gates from the drop's reports (newest first; the newest wins per tool and check).
-  const changed = changedCards(o.live, o.content, ages);
+  // Drop 1 keeps its ages; a later drop also changes cards in earlier ages (drop 2's Legendary showpieces).
+  const changed = changedCards(o.live, o.content, o.drop <= 1 ? ages : undefined);
   const changedSet = new Set(changed.map((c) => c.card));
+  const base = baselinePlan(o.content);
+  // drop 1's lead picked its probes by hand (G1_PROBES); a later drop without a hand list gets the tool's picks
+  const probes = o.drop >= 2 ? baselineProbes(o.content, base, changed, [...new Set(changed.map((c) => c.age))]) : [];
+  const probeList = g1Probes(o.drop, probes);
   // A diagnosis run (a content variant in every job, `exploits --variant`) is no gate row; a live-rules run
   // (`--variant live`) is the reference of the G5 rows read against the same cards on the live rules.
   const all = readReports(o.reportsDir).filter((r) => r.params['signatures'] === o.drop || r.params['signatures'] === undefined);
@@ -352,7 +376,9 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   const liveDir = o.liveDir ?? `${o.reportsDir}-live`;
   const liveChecks = new Map<string, Check>();
   if (existsSync(liveDir)) {
-    for (const r of readReports(liveDir).filter((x) => x.params['signatures'] === undefined)) {
+    // the reference content's reports: the live game's, or drop n-1's while it is not live (`tools/gates/run.sh`)
+    const ref = referenceDrop(o.drop);
+    for (const r of readReports(liveDir).filter((x) => x.params['signatures'] === undefined || (ref > LIVE_SIGNATURE_DROP && x.params['signatures'] === ref))) {
       for (const c of r.checks) if (!liveChecks.has(`${r.tool}|${c.id}`)) liveChecks.set(`${r.tool}|${c.id}`, c);
     }
   }
@@ -388,7 +414,10 @@ export function runGates(o: GatesOptions): Report<GatesData> {
     }
   }
   // G1's probes: the newest measurement of each probe per size (smoke ±6, release ±3); pending until measured
-  for (const p of G1_PROBES[o.drop] ?? []) {
+  for (const p of probes.filter((x) => x.probe === null && !probeList.some((y) => y.baseline === x.baseline))) {
+    add({ gate: 'G1P', row: `no probe for ${p.baseline} (${p.age})`, target: 'an unchanged card in its slot', value: '-', verdict: 'info', note: `${p.how}; the lead names one by hand (G1_PROBES)` });
+  }
+  for (const p of probeList) {
     const name = `${p.today ? `today's ${p.probe} on the drop's content` : p.probe} for ${p.baseline}`;
     const bySize = new Map<number, GateRow>();
     for (const r of all) {
@@ -415,11 +444,10 @@ export function runGates(o: GatesOptions): Report<GatesData> {
   }
   // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
   // others are pending until their one-age window's batch has run.
-  const base = baselinePlan(o.content);
   for (const c of changed) {
     if (g1Seen.has(c.card)) continue;
     const control = base[c.age]?.units.includes(c.card) === true;
-    const probe = (G1_PROBES[o.drop] ?? []).find((x) => x.baseline === c.card);
+    const probe = probeList.find((x) => x.baseline === c.card);
     add({
       gate: 'G1',
       row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`,
@@ -463,6 +491,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       g4,
       families,
       changed,
+      probes,
       heavyVsInfantry,
       reports: reports.map((r) => ({ file: path.relative(o.reportsDir, r.file), tool: r.tool, createdAt: r.createdAt, contentHash: String(r.params['contentHash'] ?? '-') })),
     },
@@ -486,6 +515,13 @@ export function gatesSections(r: Report<GatesData>): string[] {
     markdownTable(
       ['Card', 'Age', 'Why'],
       d.changed.map((c) => [c.card, c.age, c.why]),
+    ),
+    '',
+    '## G1 baseline probes',
+    '',
+    markdownTable(
+      ['Age', 'Changed baseline card', 'Probe', 'How'],
+      d.probes.map((p) => [p.age, p.baseline, p.probe ?? '-', p.how]),
     ),
     '',
     '## G2 named counters',

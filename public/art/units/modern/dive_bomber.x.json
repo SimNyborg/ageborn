@@ -197,15 +197,15 @@
     "x": 542,
     "y": 2,
     "w": 104,
-    "h": 60
+    "h": 58
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 133,
-    "y": 137,
+    "y": 139,
     "w": 104,
-    "h": 60
+    "h": 58
    },
    "sourceSize": {
     "w": 325,
@@ -293,15 +293,15 @@
     "x": 541,
     "y": 67,
     "w": 106,
-    "h": 60
+    "h": 59
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 133,
-    "y": 138,
+    "y": 139,
     "w": 106,
-    "h": 60
+    "h": 59
    },
    "sourceSize": {
     "w": 325,

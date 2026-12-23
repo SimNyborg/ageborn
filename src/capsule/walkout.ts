@@ -7,17 +7,20 @@
  * a gold-rimmed silhouette grows from 20% to full size; a bass drop as the unit bursts into colour
  * and performs its signature move across a lane backdrop; its victory pose; last the age glyph and
  * name banner with "LEGENDARY", confetti, and "NEW!" or the copies bar. Beats come from the plan.
+ *
+ * The light is the spotlight's and the flare's (queue item 55, T-R5): no rays behind the hero, no glow
+ * sphere and no lightning; the unit, its rarity colour on the floor and the shockwave carry the moment.
  */
 import { BlurFilter, ColorMatrixFilter, Container, FillGradient, Graphics, Sprite, type Text } from 'pixi.js';
 import type { AgeId, ArtProvider, I18n, RoleGroup, TeamPreset, UnitView } from '@/contracts';
 import type { CosmeticRng } from '@/core';
 import { clamp01, easeInCubic, easeInOutCubic, easeOutBack, easeOutCubic, easeOutElastic, hump, lerp, span } from './ease';
 import { CLASS_KEY, classBadge } from './classBadge';
-import { drawBolt, glowSprite, label, type Particles } from './fx';
+import { glowSprite, label, type Particles } from './fx';
 import { AGE_COLORS, RARITY_COLORS, ROOM, shade } from './palette';
 import { MINI_BEATS, type MiniWalkoutStep, type WalkoutBeats, type WalkoutStep } from './plan';
 import type { RevealCard } from './summaryModel';
-import { confettiTexture, coneTexture, dotTexture, glowTexture, raysTexture, starTexture } from './textures';
+import { confettiTexture, coneTexture, dotTexture, glowTexture } from './textures';
 import type { CapsuleCatalog, CardInfo, CardProgress } from './types';
 
 export interface WalkoutDeps {
@@ -277,10 +280,6 @@ export class Walkout {
   private readonly rings: FloorRings;
   private readonly lane: Container;
   private readonly flare = new Container();
-  private readonly flareRays: Sprite;
-  /** God rays behind the unit once it has burst into colour. */
-  private readonly heroRays: Sprite;
-  private readonly heroGlow: Sprite;
   private slammed = false;
   private readonly unitHolder = new Container();
   private readonly unit: UnitPair;
@@ -288,7 +287,6 @@ export class Walkout {
   private readonly bannerTop: Text;
   private readonly bannerName = new Container();
   private readonly stampOrBar = new Container();
-  private readonly bolts = new Graphics();
   private readonly beats: WalkoutBeats | null;
   private readonly mini: boolean;
   private readonly color: number;
@@ -326,28 +324,12 @@ export class Walkout {
     this.lane = laneBackdrop(info.age);
     this.lane.alpha = 0;
 
-    this.flareRays = new Sprite(raysTexture(18));
-    this.flareRays.anchor.set(0.5);
-    this.flareRays.tint = this.color;
-    this.flareRays.blendMode = 'add';
-    this.flareRays.width = this.flareRays.height = 900;
-    const flareCore = glowSprite(glowTexture(), 0xffffff, 320, 1);
-    const flareStar = new Sprite(starTexture());
-    flareStar.anchor.set(0.5);
-    flareStar.blendMode = 'add';
-    flareStar.width = flareStar.height = 520;
-    flareStar.tint = shade(this.color, 0.5);
-    this.flare.addChild(this.flareRays, flareCore, flareStar);
+    // The flare: a white-hot core in a glow of the rarity colour (no rays, no star).
+    const flareGlow = glowSprite(glowTexture(), this.color, 640, 0.85);
+    const flareCore = glowSprite(glowTexture(), 0xffffff, 300, 1);
+    this.flare.addChild(flareGlow, flareCore);
     this.flare.position.set(640, 300);
     this.flare.alpha = 0;
-
-    this.heroRays = new Sprite(raysTexture(16));
-    this.heroRays.anchor.set(0.5);
-    this.heroRays.tint = this.color;
-    this.heroRays.blendMode = 'add';
-    this.heroRays.width = this.heroRays.height = 1100;
-    this.heroRays.alpha = 0;
-    this.heroGlow = glowSprite(glowTexture(), shade(this.color, 0.2), 620, 0);
 
     // The Legendary hero stands larger than a mini-walkout's Epic: it owns the screen.
     this.unit = new UnitPair(d.art, info, card.skin, d.teamPreset, this.color, this.mini ? 'epic' : 'legendary', this.mini ? 1 : 1.25);
@@ -356,7 +338,6 @@ export class Walkout {
     this.unitHolder.scale.set(0);
 
     this.shock.blendMode = 'add';
-    this.bolts.blendMode = 'add';
 
     // The mini-walkout is a NEW Epic's, or a NEW card's in the first onboarding capsule (A8).
     const top = !this.mini ? d.i18n.t('capsule.legendary') : card.rarity === 'epic' ? d.i18n.t('capsule.newEpic') : d.i18n.t('capsule.newCard');
@@ -384,7 +365,7 @@ export class Walkout {
     this.buildStampOrBar(card);
     this.stampOrBar.alpha = 0;
 
-    this.root.addChild(this.dim, this.heroRays, this.heroGlow, this.lane, this.cone, this.floorGlow, this.rings.root, this.flare, this.shock, this.unitHolder, this.bolts, this.bannerTop, this.bannerName, this.stampOrBar);
+    this.root.addChild(this.dim, this.lane, this.cone, this.floorGlow, this.rings.root, this.flare, this.shock, this.unitHolder, this.bannerTop, this.bannerName, this.stampOrBar);
     if (this.mini) {
       this.unit.setSilhouette(0);
       this.unit.setRim(0, 1);
@@ -445,7 +426,6 @@ export class Walkout {
     const f = span(t, b.flare[0], b.flare[1]);
     this.flare.alpha = hump(f) * (1 - outro);
     this.flare.scale.set(lerp(0.2, 1.3, easeOutCubic(f)));
-    this.flareRays.rotation += dtMs / 900;
 
     // Silhouette grows 20% → 100% with a slow anticipation, a hover bob and a gold rim.
     const g = span(t, b.grow[0], b.grow[1]);
@@ -467,15 +447,6 @@ export class Walkout {
     const col = span(t, b.drop, b.drop + 260);
     this.unit.setSilhouette(1 - col);
     this.lane.alpha = easeOutCubic(span(t, b.drop, b.drop + 400)) * (1 - outro);
-    // God rays and a halo behind the hero from the drop on; they swell as the banner lands.
-    const hr = span(t, b.drop, b.drop + 300);
-    const pulse = 1 + 0.15 * hump(span(t, b.banner[0] + 330, b.banner[0] + 900));
-    this.heroRays.alpha = 0.55 * hr * (1 - outro);
-    this.heroRays.rotation += dtMs / 2600;
-    this.heroRays.scale.set(((1100 / 512) * (0.85 + 0.15 * hr)) * pulse);
-    this.heroRays.position.set(this.unitHolder.x, FLOOR_Y - 150);
-    this.heroGlow.alpha = 0.45 * hr * (1 - outro);
-    this.heroGlow.position.set(this.unitHolder.x, FLOOR_Y - 150);
     const sw = span(t, b.drop, b.drop + 700);
     this.shock.clear();
     if (sw > 0 && sw < 1) {
@@ -547,13 +518,6 @@ export class Walkout {
       this.burst(640, 400, 36, [this.color, 0xffffff]);
     }
     this.unitHolder.scale.set(this.unit.baseScale * 0.72 * easeOutElastic(pop) * (1 - easeInCubic(out)));
-    // Rays burst out behind the unit as it pops.
-    this.heroRays.alpha = 0.4 * easeOutCubic(pop) * (1 - out);
-    this.heroRays.rotation += 0.012;
-    this.heroRays.scale.set((800 / 512) * (0.6 + 0.4 * easeOutBack(pop, 1.6)));
-    this.heroRays.position.set(640, 380);
-    this.heroGlow.alpha = 0.35 * pop * (1 - out);
-    this.heroGlow.position.set(640, 390);
     const act = span(t, B.act[0], B.act[1]);
     if (act > 0 && !this.moved.attack) {
       this.moved.attack = true;
@@ -562,15 +526,6 @@ export class Walkout {
     if (t >= B.pose[0] && !this.moved.pose) {
       this.moved.pose = true;
       this.unit.play('victory');
-    }
-    // Violet lightning while it performs.
-    const crackle = t < B.pose[1] ? 1 : 0;
-    this.bolts.clear();
-    if (crackle && Math.floor(t / 70) !== Math.floor(this.lastT / 70)) {
-      for (let i = 0; i < 2; i++) {
-        const a = this.d.rng.next() * Math.PI * 2;
-        drawBolt(this.bolts, this.d.rng, 640 + Math.cos(a) * 220, 360 + Math.sin(a) * 160, 640 + (this.d.rng.next() - 0.5) * 80, 380, this.color, 4, 22);
-      }
     }
     const bn = span(t, 250, 650);
     this.bannerTop.alpha = bn * (1 - out);
@@ -594,7 +549,7 @@ export class Walkout {
       const a = this.d.rng.next() * Math.PI * 2;
       const sp = 250 + this.d.rng.next() * 650;
       this.d.particles.spawn({
-        tex: this.d.rng.next() < 0.4 ? starTexture() : dotTexture(),
+        tex: dotTexture(),
         x,
         y,
         vx: Math.cos(a) * sp,

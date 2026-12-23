@@ -1,5 +1,5 @@
 /**
- * Soft textures for the capsule show, drawn once on a 2D canvas and cached (glows, god rays,
+ * Soft textures for the capsule show, drawn once on a 2D canvas and cached (glows, the spotlight cone,
  * sparks, shards, confetti, the room backdrop). Canvas-made textures do not depend on the Pixi
  * renderer, so any stage can use them. Browser only.
  */
@@ -43,27 +43,6 @@ export function dotTexture(): Texture {
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 32, 32);
-  });
-}
-
-/** God rays: `n` soft wedges from the centre. */
-export function raysTexture(n = 14): Texture {
-  return canvasTexture(`rays${n}`, 512, 512, (ctx) => {
-    ctx.translate(256, 256);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const w = (i % 2 === 0 ? 0.11 : 0.06) * Math.PI;
-      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 256);
-      g.addColorStop(0, 'rgba(255,255,255,0.85)');
-      g.addColorStop(0.45, 'rgba(255,255,255,0.28)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.arc(0, 0, 256, a - w / 2, a + w / 2);
-      ctx.closePath();
-      ctx.fill();
-    }
   });
 }
 
@@ -111,30 +90,6 @@ export function confettiTexture(): Texture {
     ctx.fillRect(0, 0, 12, 8);
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.fillRect(0, 5, 12, 3);
-  });
-}
-
-/** A four-point star twinkle. */
-export function starTexture(): Texture {
-  return canvasTexture('star', 64, 64, (ctx) => {
-    ctx.translate(32, 32);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 32);
-    g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    for (const r of [0, Math.PI / 2]) {
-      ctx.save();
-      ctx.rotate(r);
-      ctx.beginPath();
-      ctx.moveTo(-32, 0);
-      ctx.quadraticCurveTo(0, -3, 32, 0);
-      ctx.quadraticCurveTo(0, 3, -32, 0);
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.beginPath();
-    ctx.arc(0, 0, 7, 0, Math.PI * 2);
-    ctx.fill();
   });
 }
 
@@ -202,35 +157,6 @@ export function holoTexture(): Texture {
     hues.forEach((h, i) => g.addColorStop(i / (hues.length - 1), h));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 256, 32);
-  });
-}
-
-/** Sunlight shafts falling from above (the Gold burst): soft beams fanning down from the top centre. */
-export function shaftsTexture(): Texture {
-  return canvasTexture('shafts', 512, 512, (ctx) => {
-    const beams: [number, number, number][] = [
-      [-0.34, 0.05, 0.5],
-      [-0.2, 0.08, 0.8],
-      [-0.08, 0.05, 0.6],
-      [0.03, 0.09, 1],
-      [0.15, 0.05, 0.65],
-      [0.27, 0.07, 0.8],
-      [0.38, 0.04, 0.45],
-    ];
-    for (const [a, w, k] of beams) {
-      const g = ctx.createLinearGradient(256, 0, 256, 512);
-      g.addColorStop(0, `rgba(255,255,255,${0.75 * k})`);
-      g.addColorStop(0.55, `rgba(255,255,255,${0.25 * k})`);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(256 + Math.sin(a - w * 0.2) * 20, 0);
-      ctx.lineTo(256 + Math.sin(a + w * 0.2) * 20, 0);
-      ctx.lineTo(256 + Math.tan(a + w) * 512, 512);
-      ctx.lineTo(256 + Math.tan(a - w) * 512, 512);
-      ctx.closePath();
-      ctx.fill();
-    }
   });
 }
 

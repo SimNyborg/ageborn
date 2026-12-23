@@ -18,7 +18,10 @@ import { FORM_SQUARE } from './sigRules';
 import { shieldOver } from './signatures';
 import { NO_TARGET, baseHpBp, other, type Ctx, type Impact, type UnitRt } from './state';
 import { addXp } from './systems/economy';
+import { burnHealBp } from './systems/burn';
+import { rampageBp } from './systems/rampage';
 import { dropShell, shellBp } from './systems/testudo';
+import { underPowerBp } from './systems/tunnel';
 
 /** The first mod whose tag the target has, else ×1.0 (A2.6). */
 export function typeModBp(mods: readonly DamageMod[], r: UnitRules): number {
@@ -91,7 +94,8 @@ export function frenzyBp(ctx: Ctx, u: UnitRt, stat: 0 | 1): number {
 /** Damage dealt bonus of a unit's attack now, bp: research and side modifiers plus buffs, capped (A18.2). */
 export function unitDamageBonusBp(ctx: Ctx, u: UnitRt): number {
   // A formation's damage bonus (Phalanx, Firing Line; A18.17.5) sits inside the cap like research.
-  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0) + u.formDamageBp;
+  // Rampage (A18.17.17): its stacks sit inside the cap too.
+  const fixed = (u.fx ? u.fx.damageBp : 0) + hornsDamageBp(ctx, u) + frenzyBp(ctx, u, 0) + u.formDamageBp + (u.kills !== undefined ? rampageBp(ctx, u) : 0);
   return capSum(fixed, damageBuffBp(u), ctx.econ.caps.damageBp);
 }
 
@@ -120,6 +124,8 @@ export function cancelWindups(u: UnitRt): void {
     if (a.chargeSwing) a.chargeSwing = false;
     if (a.wedgeSwing) a.wedgeSwing = false;
     if (a.shoveSwing) a.shoveSwing = false;
+    // Focus (A18.17.17): a stun or a stagger breaks the run of hits.
+    if (a.focusStep) a.focusStep = 0;
   }
 }
 
@@ -155,6 +161,8 @@ export function healUnit(ctx: Ctx, u: UnitRt, amount: number): number {
   if (u.hp <= 0 || amount <= 0 || u.fort) return 0;
   const r = ctx.rules.unitList[u.ci] as UnitRules;
   let a = r.legendary ? Math.trunc((amount * ctx.econ.healLegendaryBp) / BP) : amount;
+  // Burn (A18.17.17): a burning troop receives `economy.burn.healBp` of its heals and regen.
+  if (u.burnBy !== undefined) a = burnHealBp(ctx, u, a);
   if (u.hp + a > u.maxHp) a = u.maxHp - u.hp;
   if (a <= 0) return 0;
   u.hp += a;
@@ -180,6 +188,8 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   let v = imp.dmg;
   // 1. first-hit bonus belongs to the base hit of the primary; Brace ignores it (A2.7), and so does a Square (A18.17.5).
   if (primary && imp.bonusBp !== BP && !tr.brace && target.form !== FORM_SQUARE) v = Math.trunc((v * imp.bonusBp) / BP);
+  // Focus (A18.17.17) rides the same step, outside the cap, and Brace does not cancel it.
+  if (primary && imp.focusBp !== undefined) v = Math.trunc((v * imp.focusBp) / BP);
   // 2. type mod
   const modBp = imp.atk ? typeModBp(imp.atk.mods, tr) : BP;
   if (modBp !== BP) v = Math.trunc((v * modBp) / BP);
@@ -231,6 +241,8 @@ export function unitDamage(ctx: Ctx, imp: Impact, target: UnitRt, primary: boole
   // 8. Legendary target of a power or Last Stand; an Epic hit by a strike (A2.9.6; not stacked)
   if (imp.power && tr.legendary) v = Math.trunc((v * ctx.econ.legendaryPowerDamageBp) / BP);
   else if (imp.strike && tr.def.rarity === 'epic') v = Math.trunc((v * ctx.econ.power.strikeEpicBp) / BP);
+  // A tunneler underground takes a power's damage × its `powerBp` (A18.17.17).
+  if (imp.power && target.tunnel !== undefined) v = underPowerBp(ctx, imp, target, v);
   // Mail (A18.5.2) and Hardened (A18.17.3): a flat cut per hit, never below 1 HP and never past the −35%
   // damage-taken floor. A Shatter hit ignores both.
   if (target.mail > 0 && shell === 0 && !(imp.atk !== null && imp.atk.shatter)) {
@@ -256,6 +268,8 @@ function fortDamage(ctx: Ctx, imp: Impact, primary: boolean): { dmg: number; mod
   const siegeOnly = src?.siegeOnly === true && imp.sourceKind === 'unit';
   if (siegeOnly) v = imp.vsBase;
   else if (primary && imp.bonusBp !== BP) v = Math.trunc((v * imp.bonusBp) / BP);
+  // Focus (A18.17.17): a drill on a wall ramps like one on a troop.
+  if (!siegeOnly && primary && imp.focusBp !== undefined) v = Math.trunc((v * imp.focusBp) / BP);
   // 2. type mod
   let modBp = BP;
   if (!siegeOnly) {
@@ -275,7 +289,7 @@ function fortDamage(ctx: Ctx, imp: Impact, primary: boolean): { dmg: number; mod
 }
 
 /** Applies damage to a unit: temporary shield, innate shield, then HP. Emits `hit`. */
-export function dealDamage(ctx: Ctx, imp: Impact, target: UnitRt, dmg: number, modBp: number): void {
+export function dealDamage(ctx: Ctx, imp: Impact, target: UnitRt, dmg: number, modBp: number, burn = false): void {
   if (target.hp <= 0) return;
   let rest = dmg;
   let absorbed = 0;
@@ -317,6 +331,7 @@ export function dealDamage(ctx: Ctx, imp: Impact, target: UnitRt, dmg: number, m
     modBp,
     x: target.x,
     dmgType: imp.dmgType,
+    ...(burn ? { burn: true as const } : {}),
   });
 }
 

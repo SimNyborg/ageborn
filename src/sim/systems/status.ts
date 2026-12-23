@@ -15,6 +15,7 @@ import { emit } from '../events';
 import type { UnitRules } from '../rules';
 import type { Ctx, UnitRt } from '../state';
 import { alive, unitRules } from '../units';
+import { burnPulse } from './burn';
 import { fortStatusSystem } from './forts';
 
 export function statusSystem(ctx: Ctx): void {
@@ -31,6 +32,8 @@ export function statusSystem(ctx: Ctx): void {
       for (let k = 0; k < u.statuses.length; k += 1) {
         const st = u.statuses[k];
         if (!st) continue;
+        // Burn (A18.17.17) ticks on the pulse grid up to and including its last tick.
+        if (st.kind === 'burn') burnPulse(ctx, u, st, onGrid);
         if (st.untilTick <= tick) {
           if (st.kind === 'shield') u.shield = 0;
           continue;

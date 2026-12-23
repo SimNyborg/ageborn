@@ -50,7 +50,7 @@
   },
   "rifle_grenadier_attack_b_02": {
    "frame": {
-    "x": 676,
+    "x": 677,
     "y": 2,
     "w": 134,
     "h": 194
@@ -98,7 +98,7 @@
   },
   "rifle_grenadier_attack_b_03": {
    "frame": {
-    "x": 676,
+    "x": 677,
     "y": 200,
     "w": 118,
     "h": 190
@@ -194,7 +194,7 @@
   },
   "rifle_grenadier_attack_b_05": {
    "frame": {
-    "x": 547,
+    "x": 548,
     "y": 2,
     "w": 125,
     "h": 196
@@ -266,7 +266,7 @@
   },
   "rifle_grenadier_attack_b_06_team": {
    "frame": {
-    "x": 547,
+    "x": 548,
     "y": 202,
     "w": 94,
     "h": 151
@@ -292,7 +292,7 @@
    "frame": {
     "x": 438,
     "y": 2,
-    "w": 105,
+    "w": 106,
     "h": 197
    },
    "rotated": false,
@@ -300,7 +300,7 @@
    "spriteSourceSize": {
     "x": 263,
     "y": 249,
-    "w": 105,
+    "w": 106,
     "h": 197
    },
    "sourceSize": {
@@ -314,7 +314,7 @@
   },
   "rifle_grenadier_attack_b_07_team": {
    "frame": {
-    "x": 798,
+    "x": 799,
     "y": 200,
     "w": 89,
     "h": 152

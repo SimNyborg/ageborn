@@ -2,17 +2,17 @@
  "frames": {
   "bulldog_sergeant_attack_b_01": {
    "frame": {
-    "x": 363,
-    "y": 97,
-    "w": 58,
+    "x": 202,
+    "y": 2,
+    "w": 59,
     "h": 86
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 111,
     "y": 121,
-    "w": 58,
+    "w": 59,
     "h": 86
    },
    "sourceSize": {
@@ -26,9 +26,9 @@
   },
   "bulldog_sergeant_attack_b_01_team": {
    "frame": {
-    "x": 68,
-    "y": 193,
-    "w": 50,
+    "x": 2,
+    "y": 271,
+    "w": 51,
     "h": 68
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 109,
     "y": 129,
-    "w": 50,
+    "w": 51,
     "h": 68
    },
    "sourceSize": {
@@ -50,17 +50,17 @@
   },
   "bulldog_sergeant_attack_b_02": {
    "frame": {
-    "x": 2,
-    "y": 176,
-    "w": 62,
+    "x": 71,
+    "y": 87,
+    "w": 64,
     "h": 82
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 112,
+    "x": 110,
     "y": 125,
-    "w": 62,
+    "w": 64,
     "h": 82
    },
    "sourceSize": {
@@ -74,8 +74,8 @@
   },
   "bulldog_sergeant_attack_b_02_team": {
    "frame": {
-    "x": 363,
-    "y": 187,
+    "x": 260,
+    "y": 104,
     "w": 56,
     "h": 66
    },
@@ -98,17 +98,17 @@
   },
   "bulldog_sergeant_attack_b_03": {
    "frame": {
-    "x": 196,
-    "y": 2,
-    "w": 64,
+    "x": 191,
+    "y": 94,
+    "w": 65,
     "h": 79
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 128,
-    "w": 64,
+    "w": 65,
     "h": 79
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "bulldog_sergeant_attack_b_03_team": {
    "frame": {
-    "x": 193,
-    "y": 189,
+    "x": 75,
+    "y": 2,
     "w": 58,
     "h": 66
    },
@@ -146,17 +146,17 @@
   },
   "bulldog_sergeant_attack_b_04": {
    "frame": {
-    "x": 425,
+    "x": 320,
     "y": 95,
-    "w": 53,
+    "w": 54,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 115,
+    "x": 114,
     "y": 117,
-    "w": 53,
+    "w": 54,
     "h": 91
    },
    "sourceSize": {
@@ -170,8 +170,8 @@
   },
   "bulldog_sergeant_attack_b_04_team": {
    "frame": {
-    "x": 482,
-    "y": 100,
+    "x": 304,
+    "y": 264,
     "w": 45,
     "h": 74
    },
@@ -194,7 +194,7 @@
   },
   "bulldog_sergeant_attack_b_05": {
    "frame": {
-    "x": 537,
+    "x": 437,
     "y": 2,
     "w": 48,
     "h": 99
@@ -218,9 +218,9 @@
   },
   "bulldog_sergeant_attack_b_05_team": {
    "frame": {
-    "x": 526,
-    "y": 181,
-    "w": 41,
+    "x": 449,
+    "y": 177,
+    "w": 42,
     "h": 76
    },
    "rotated": false,
@@ -228,7 +228,7 @@
    "spriteSourceSize": {
     "x": 117,
     "y": 119,
-    "w": 41,
+    "w": 42,
     "h": 76
    },
    "sourceSize": {
@@ -242,8 +242,8 @@
   },
   "bulldog_sergeant_attack_b_06": {
    "frame": {
-    "x": 255,
-    "y": 85,
+    "x": 251,
+    "y": 177,
     "w": 49,
     "h": 103
    },
@@ -266,17 +266,17 @@
   },
   "bulldog_sergeant_attack_b_06_team": {
    "frame": {
-    "x": 264,
-    "y": 2,
-    "w": 40,
+    "x": 403,
+    "y": 250,
+    "w": 42,
     "h": 77
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
+    "x": 117,
     "y": 115,
-    "w": 40,
+    "w": 42,
     "h": 77
    },
    "sourceSize": {
@@ -290,8 +290,8 @@
   },
   "bulldog_sergeant_attack_b_07": {
    "frame": {
-    "x": 308,
-    "y": 97,
+    "x": 265,
+    "y": 2,
     "w": 51,
     "h": 98
    },
@@ -314,18 +314,18 @@
   },
   "bulldog_sergeant_attack_b_07_team": {
    "frame": {
-    "x": 571,
-    "y": 181,
-    "w": 42,
-    "h": 74
+    "x": 449,
+    "y": 257,
+    "w": 43,
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 117,
     "y": 119,
-    "w": 42,
-    "h": 74
+    "w": 43,
+    "h": 73
    },
    "sourceSize": {
     "w": 257,
@@ -338,17 +338,17 @@
   },
   "bulldog_sergeant_attack_b_08": {
    "frame": {
-    "x": 482,
+    "x": 380,
     "y": 2,
-    "w": 51,
+    "w": 53,
     "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 114,
+    "x": 113,
     "y": 114,
-    "w": 51,
+    "w": 53,
     "h": 94
    },
    "sourceSize": {
@@ -362,18 +362,18 @@
   },
   "bulldog_sergeant_attack_b_08_team": {
    "frame": {
-    "x": 531,
-    "y": 105,
-    "w": 45,
-    "h": 72
+    "x": 353,
+    "y": 264,
+    "w": 46,
+    "h": 71
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 114,
     "y": 122,
-    "w": 45,
-    "h": 72
+    "w": 46,
+    "h": 71
    },
    "sourceSize": {
     "w": 257,
@@ -386,17 +386,17 @@
   },
   "bulldog_sergeant_attack_c_01": {
    "frame": {
-    "x": 308,
-    "y": 2,
-    "w": 55,
+    "x": 191,
+    "y": 177,
+    "w": 56,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 111,
+    "x": 110,
     "y": 116,
-    "w": 55,
+    "w": 56,
     "h": 91
    },
    "sourceSize": {
@@ -410,9 +410,9 @@
   },
   "bulldog_sergeant_attack_c_01_team": {
    "frame": {
-    "x": 475,
-    "y": 190,
-    "w": 47,
+    "x": 378,
+    "y": 176,
+    "w": 48,
     "h": 70
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 109,
     "y": 124,
-    "w": 47,
+    "w": 48,
     "h": 70
    },
    "sourceSize": {
@@ -434,17 +434,17 @@
   },
   "bulldog_sergeant_attack_c_02": {
    "frame": {
-    "x": 367,
+    "x": 320,
     "y": 2,
-    "w": 55,
+    "w": 56,
     "h": 89
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 110,
+    "x": 109,
     "y": 118,
-    "w": 55,
+    "w": 56,
     "h": 89
    },
    "sourceSize": {
@@ -458,9 +458,9 @@
   },
   "bulldog_sergeant_attack_c_02_team": {
    "frame": {
-    "x": 122,
-    "y": 193,
-    "w": 49,
+    "x": 57,
+    "y": 271,
+    "w": 50,
     "h": 69
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 107,
     "y": 126,
-    "w": 49,
+    "w": 50,
     "h": 69
    },
    "sourceSize": {
@@ -482,17 +482,17 @@
   },
   "bulldog_sergeant_attack_c_03": {
    "frame": {
-    "x": 193,
-    "y": 97,
-    "w": 58,
+    "x": 139,
+    "y": 2,
+    "w": 59,
     "h": 88
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 109,
+    "x": 108,
     "y": 119,
-    "w": 58,
+    "w": 59,
     "h": 88
    },
    "sourceSize": {
@@ -506,9 +506,9 @@
   },
   "bulldog_sergeant_attack_c_03_team": {
    "frame": {
-    "x": 589,
-    "y": 79,
-    "w": 49,
+    "x": 431,
+    "y": 105,
+    "w": 50,
     "h": 68
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 107,
     "y": 127,
-    "w": 49,
+    "w": 50,
     "h": 68
    },
    "sourceSize": {
@@ -530,17 +530,17 @@
   },
   "bulldog_sergeant_attack_c_04": {
    "frame": {
-    "x": 133,
-    "y": 97,
-    "w": 56,
+    "x": 130,
+    "y": 173,
+    "w": 57,
     "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 118,
+    "x": 117,
     "y": 116,
-    "w": 56,
+    "w": 57,
     "h": 92
    },
    "sourceSize": {
@@ -554,10 +554,10 @@
   },
   "bulldog_sergeant_attack_c_04_team": {
    "frame": {
-    "x": 423,
-    "y": 190,
+    "x": 139,
+    "y": 94,
     "w": 48,
-    "h": 72
+    "h": 73
    },
    "rotated": false,
    "trimmed": true,
@@ -565,7 +565,7 @@
     "x": 115,
     "y": 125,
     "w": 48,
-    "h": 72
+    "h": 73
    },
    "sourceSize": {
     "w": 257,
@@ -578,17 +578,17 @@
   },
   "bulldog_sergeant_attack_c_05": {
    "frame": {
-    "x": 70,
-    "y": 87,
-    "w": 59,
+    "x": 2,
+    "y": 176,
+    "w": 60,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 124,
+    "x": 123,
     "y": 117,
-    "w": 59,
+    "w": 60,
     "h": 91
    },
    "sourceSize": {
@@ -602,10 +602,10 @@
   },
   "bulldog_sergeant_attack_c_05_team": {
    "frame": {
-    "x": 589,
-    "y": 2,
+    "x": 378,
+    "y": 100,
     "w": 49,
-    "h": 73
+    "h": 72
    },
    "rotated": false,
    "trimmed": true,
@@ -613,7 +613,7 @@
     "x": 121,
     "y": 126,
     "w": 49,
-    "h": 73
+    "h": 72
    },
    "sourceSize": {
     "w": 257,
@@ -628,15 +628,15 @@
    "frame": {
     "x": 2,
     "y": 2,
-    "w": 68,
+    "w": 69,
     "h": 81
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 126,
+    "x": 125,
     "y": 127,
-    "w": 68,
+    "w": 69,
     "h": 81
    },
    "sourceSize": {
@@ -650,10 +650,10 @@
   },
   "bulldog_sergeant_attack_c_06_team": {
    "frame": {
-    "x": 255,
-    "y": 199,
+    "x": 130,
+    "y": 269,
     "w": 57,
-    "h": 62
+    "h": 63
    },
    "rotated": false,
    "trimmed": true,
@@ -661,7 +661,7 @@
     "x": 123,
     "y": 135,
     "w": 57,
-    "h": 62
+    "h": 63
    },
    "sourceSize": {
     "w": 257,
@@ -676,15 +676,15 @@
    "frame": {
     "x": 2,
     "y": 87,
-    "w": 64,
+    "w": 65,
     "h": 85
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 127,
+    "x": 126,
     "y": 123,
-    "w": 64,
+    "w": 65,
     "h": 85
    },
    "sourceSize": {
@@ -698,8 +698,8 @@
   },
   "bulldog_sergeant_attack_c_07_team": {
    "frame": {
-    "x": 74,
-    "y": 2,
+    "x": 191,
+    "y": 272,
     "w": 53,
     "h": 66
    },
@@ -722,17 +722,17 @@
   },
   "bulldog_sergeant_attack_c_08": {
    "frame": {
-    "x": 133,
-    "y": 2,
-    "w": 59,
+    "x": 66,
+    "y": 176,
+    "w": 60,
     "h": 91
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
-    "x": 119,
+    "x": 118,
     "y": 117,
-    "w": 59,
+    "w": 60,
     "h": 91
    },
    "sourceSize": {
@@ -746,9 +746,9 @@
   },
   "bulldog_sergeant_attack_c_08_team": {
    "frame": {
-    "x": 426,
-    "y": 2,
-    "w": 47,
+    "x": 304,
+    "y": 190,
+    "w": 48,
     "h": 70
    },
    "rotated": false,
@@ -756,7 +756,7 @@
    "spriteSourceSize": {
     "x": 117,
     "y": 125,
-    "w": 47,
+    "w": 48,
     "h": 70
    },
    "sourceSize": {
@@ -829,8 +829,8 @@
   "image": "bulldog_sergeant.x.png",
   "format": "RGBA8888",
   "size": {
-   "w": 640,
-   "h": 264
+   "w": 512,
+   "h": 344
   },
   "scale": "1.5",
   "ageborn": {

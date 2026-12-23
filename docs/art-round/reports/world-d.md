@@ -8,6 +8,11 @@
 
 ## State (read this first after a restart)
 
+- **Job 5 (2026-12-22): item 55's batch B3, the 24 backdrops composed by hand, age by age.** All eight ages are
+  committed, each checked from its board, its battle captures and the tests. The job also removes the sun's rays,
+  lowers the haze, makes the flocks follow a phone's view, and draws the seam's haze only between two different looks.
+  Every scene's last version is captured at game scale. See "Job 5" at the end of this report: the boards, each age's
+  changes, captures, scores and commits.
 - **Job 4 (2026-12-22): waves B and C's seven traps got the bolder 1x read.** The work is inside the shipped boxes,
   checked against `main-ipy06f`, with phone and desktop captures. See "Job 4" at the end of this report.
 - **Job 3 (2026-12-22), the follow-ups from REVIEW job 7:** the collapse kits, the two bases, the three traps at 1x and
@@ -891,3 +896,703 @@ needs no change: no base, skin, turret or decoration changed.
 - da6b7b3: the Chrono Rift ground's code paths (the job 3 grant);
 - 6d380af: the seven traps, a WIP backup;
 - this commit: the report and the `docs/decisions.md` entry.
+
+## Job 5: the backdrops composed by hand (item 55's batch B3, 2026-12-22)
+
+- **Brief:** `docs/art-round/backdrops-1.md` (T-R3, and the backdrop half of T-R5). **Look reference:** `main` 35372c9
+  (`S/world-d/rc`). **Order:** Future, Stone, Medieval, Cosmic, Bronze, Gunpowder, Industrial, Modern.
+- **Boards** (before rendering, one per age): `S/world-d/boards/j5/<age>_board.jpg`. Each shows the age's three
+  scenes in battle as they are, at game scale (phone 844 x 390, desktop 1280 x 720, troops on the lane), the whole
+  strip with the plan painted over it, and the plan's lines.
+- **Captures** (`tools/art/scenarios/wd-j5.json`): the 24 scenes in battle with two troops a side, phone (camera
+  400-1323) and desktop (300-1700), the same seeds before (35372c9) and after, in `S/world-d/cap_j5/`. The classics use
+  `scenes=game`, because without it the capture page dresses an age in its best skin.
+
+### Across every age
+
+- **No light rays** (93c8f12, its own commit, `src/visuals/backdrops/sky.ts`). `paintSky` and `paintSceneSky` drew
+  seven additive rays from the sun. They fell from the top left over Stone and Medieval, and over every format 2 scene
+  with a sun. Decorative rays are a stock tell (T-R5): a scene's light comes from its own sources. The sun disc, its
+  glow and the side glow stay. No test pinned the rays, and the sim's timing is not touched.
+- **Less haze** (`scenes/common.py` `LOOK`, as desaturation / haze at the top / haze at the foot):
+  - back 0.30/0.30/0.40 → 0.24/0.24/0.32;
+  - far 0.22/0.14/0.26 → 0.15/0.08/0.17;
+  - mid 0.14/0.04/0.12 → 0.09/0.02/0.07.
+
+  Each scene's own `look` drops by about a third too. The change reaches an age only when that age is re-rendered in
+  this job. The colour rule (`sizes.py`: team-band saturation, at most 2% per strip and 3% for the thumbnail) is checked
+  per scene.
+- **The flocks fly in a band that follows the view's top** (its own commit; `backdropView.ts` `skyBandScale`, test in
+  `parallax.test.ts`). This was wave A part 2's open nit: a phone's view ends about 317 lu up, and the code flocks flew
+  just above it. Now a short view brings the sky's drifters down with it, as the layers shrink, with the band's top
+  60 lu under the view's edge. A tall view (a desktop) keeps the band where it is authored. The phone captures show
+  it: the Future drones, the Stone crows.
+- **The seam's haze only between two different looks** (b311dc0, its own commit; `backdropView.ts` `seamHazeShown`,
+  tests in `provider.test.ts` and `backdropScenes.test.ts`). The pale 30% column at the seam drew in every battle. In
+  a battle where both halves show the same age, scene and skin there is no seam to mark, so the column was residue: it
+  read as a stripe of fog down the middle of the view. It now draws only when the halves differ.
+- **`kit.scaled`** (`scenes/kit.py`): a kit piece built at another size (Castle Hills' castle, the Misty Moor abbey,
+  Harbour Town's crane, the siege's ram) without threading a scale through the kit. Two local helpers do the same for a
+  whole build: Gunpowder's `_moved` (Treasure Cove's fort, moved left) and Modern's `_placed` (the gate guardian, turned
+  nose-up). Nothing else calls them, so no other scene renders differently.
+
+### Future (white on white)
+
+Board: `boards/j5/future_board.jpg`. The orchestrator approved the plan.
+
+- **Spire City** (classic):
+  - the city parts: open sky over the park and the canal mouth (x 372-618), and a narrow gap at the river mouth;
+  - the sky arch moves over the gap (x 366-604, apex 214), so the left half's landmark stands against the sky;
+  - the skyline follows a profile (`sc_profile`): downtown rises left of the arch, with the crown spire the city's
+    tallest; the mid district runs lower, and the twisted tower's district rises on the right (crisper haze);
+  - fewer domed and ringed caps (they read as a field of pills), with flat roofs, setbacks and a few slanted crowns
+    instead;
+  - a near tree about twice its size at the plaza's front, and a near dark-glass tower block with white blades and a
+    lit lobby (x 944), frame the view and overlap the city;
+  - the monorail moves back to the city's foot (the far strip), with a long white span over the park. It ran on the
+    plaza at one height across the whole strip, right over the robots; now the near tree and tower overlap it and its
+    train;
+  - the railing is charcoal and in segments (a pale rail ran at the robots' head height);
+  - the far haze drops from 0.18/0.09/0.20 to 0.12/0.05/0.12.
+- **Skyway Metropolis:**
+  - one great terraced arcology (sandstone tiers, slate glass bands, white parapets, green terraces, a garden crown) is
+    the left half's landmark, in place of four alike in the back haze;
+  - open sky between it and the right cluster, where the flying-car lanes cross;
+  - the towers are blue-grey glass, slate glass and sandstone (`#6A7C90`, `#56667A`, `#B4A48C`, saturation under the
+    colour rule's 40%), with white floor bands, frames and skyways, in place of pale grey `#BEC4CE`, which sat close to
+    the robots' white. This is the white-on-white fix;
+  - the tallest needle tower (352 lu, a white halo ring, a spire and a beacon) is the right half's landmark, its
+    cluster joined by skyways at three heights;
+  - the guideway starts at a station at the arcology's flank (a white hall, a vaulted canopy over the track's end),
+    and the maglev fades in at its mouth;
+  - a near plaza tree, planters of three builds, lamps of three builds, one holo kiosk;
+  - the parapet is slate under a thin white coping, and the paving is a value darker;
+  - the sky's zenith is deeper (`#7EA4C9`; the thumbnail's colour rule held it under 40% saturation).
+- **Terraformed Gardens:**
+  - the waterfall sky bridge moves right of centre (x 858-1042) and grows (deck 226, towers to 288);
+  - one great bio-dome (r 140) as the left half's landmark, and a small one by the lake, in place of three alike;
+  - the hills part at x 430-700, and the lake runs to the horizon there;
+  - a near old tree (a forked trunk, a broad crown) overlaps the great dome;
+  - one vertical farm, and at the left a low orchard terrace;
+  - trees of different builds at uneven spacing (broadleaves, a birch pair, an olive, cypresses), and lamps of two
+    builds;
+  - the lawn is a value darker behind the robots, and the far haze drops from 0.18/0.08/0.20 to 0.12/0.05/0.12.
+- **Motion:** every scene keeps its life: the hover discs, the monorail (now behind the near pieces), the beacons, the
+  flying cars, the maglev, the holo, the turbines, the waterfall, the drones. The code drones now fly inside a phone's
+  view.
+- **Budgets** (`sizes.py` OK, colour rule 0.00% in every strip):
+
+  | Scene | Before | After |
+  |---|---|---|
+  | Spire City | 79,603 B | 79,014 B |
+  | Skyway Metropolis | 86,616 B | 80,335 B |
+  | Terraformed Gardens | 87,842 B | 89,134 B |
+
+**At game scale** (`cap_j5/j5_future_*_{phone,desktop}_{before,after}`):
+
+- The robots' white now sits a value step over the city. Behind their heads and shoulders are the slate city, the
+  charcoal railing, the slate parapet and the darker lawn, where before they had pale grey towers and a pale rail.
+- Each scene shows one landmark per half:
+  - Spire City: the arch against the sky, and the twisted tower;
+  - Skyway Metropolis: the arcology, and the needle tower;
+  - Terraformed Gardens: the dome, and the bridge.
+- The near pieces overlap the far strip.
+- The three scenes no longer share a layout. Spire City is a dense dusk city parted by a park. Skyway Metropolis is a
+  bright day of one megastructure and a tower cluster around open sky. Terraformed Gardens is an open lake landscape
+  with a low horizon.
+- What stays: the seam's 30% grey haze. When both halves show the same scene it draws a pale column through the
+  middle of the sky (`HazeLayer`, at the seam between halves). That is the runtime's A11 seam, outside the scene art; it
+  is raised with the orchestrator, not changed.
+
+**AI tells** (Part 8, rules 1-6; 7-12 do not apply to scenes):
+
+1. Specific, not average: yes. Each scene now has its own layout and landmarks. The Future reads as slate glass,
+   ceramic and sandstone, not white-on-white neon.
+2. Seen in its set at game scale: yes, in battle on both viewports beside the lane and the troops.
+3. No residue: yes.
+4. One measured look: yes. The scene outline, the light from the upper left, the palette and the detail density hold.
+5. Detail with a purpose: yes. Detail sits at the landmarks and near pieces, and the rest areas are quieter (fewer
+   caps, fewer pill tops).
+6. Things work, and glow is a signal: yes. The light comes from windows, lamps, beacons and lobbies only; no rays, no
+   glowing seams. The station's mouth is where the train fades in (a dark opening, not a glow).
+
+**Scores** (REVIEW's scale, SS MAT SHD OUT READ MOT; before = REVIEW job 7's after for wave D):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Spire City | 3.33 | 3.6 3.3 3.4 3.3 3.6 3.3 (3.42) | the towers stay one material family; the monorail is thinner now |
+| Skyway Metropolis | 3.32 | 3.6 3.4 3.4 3.3 3.6 3.4 (3.45) | the station's pod shape; the open sky is pale at the horizon |
+| Terraformed Gardens | 3.33 | 3.5 3.3 3.3 3.3 3.5 3.4 (3.38) | the hills stay soft lumps; the lake band is flat |
+
+**Checks** (checks.sh through `heavy.sh`, on the tree with the Future scenes and the flocks band):
+`tests/integrity`, `src/visuals/test`, the Customize screen and the i18n tests: 69 files, 4,074 tests pass. Typecheck 0,
+lint 0.
+
+
+### Stone (the light shafts)
+
+Board: `boards/j5/stone_board.jpg`. The light shafts were the sky's runtime rays, gone with 93c8f12.
+
+- **Smoke Mountain** (classic):
+  - the volcano becomes the scene's one landmark: base radius 290 → 340 and height 194 → 252 (it stood no taller than
+    the snow peaks beside it), with its forest belt, crater glow and plume;
+  - a near stand of three big spruces on a mossy rock knoll at the left (x -34..72, up to 236 lu), behind a grassy lip,
+    overlapping the far peaks;
+  - the bank's pines gather in two stands and the near stand, with clearings between them (sixteen were spread along
+    the bank);
+  - the far forest clusters have uneven sizes and gaps (sixteen stood every 112 lu);
+  - a split erratic boulder and a birch stand by the lean-to, as the right half's near piece;
+  - the far haze drops from 0.20/0.10/0.22 to 0.13/0.05/0.12.
+- **Glacier Valley:**
+  - a near snow-laden spruce (226 lu) and an ice boulder at the bank's front on the left;
+  - the ice-cave crag under the frozen fall is a third bigger and closer, with a wider mouth and longer icicles: the
+    right half's near piece;
+  - the spruce stands are uneven, with gaps by the crag and on the right (they repeated at one height);
+  - a dark rock ledge breaks the bank's front under the camp, and a meltwater channel runs from the cave;
+  - the haze is the new default.
+- **Sabre Savanna:**
+  - one huge near acacia (236 lu) at x 1058, its crown over the escarpment: the right half's foreground piece;
+  - the bank's acacias come in three builds (a broad flat-topped thorn, a tall narrow umbrella, a low wide young tree)
+    at uneven spacing, where five of one build stood; the far acacias vary the same way;
+  - the escarpment parts at x 700-1000, so the plain runs to the horizon behind the herd;
+  - the far haze drops from 0.20/0.10/0.22 to 0.13/0.05/0.12. The dust stays as the scene's warm horizon, and the
+    colour rule holds (mid 1.07% → 0.93%).
+- **Motion:** the plume, the camp smoke and fire, the waterfall, the aurochs, the hunters, the mammoths, the eagle,
+  the sabre-tooth's tail, the deer, the vultures and the dust devil all stay. The code flocks now fly inside a phone's
+  view.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule mid (before → after) |
+  |---|---|---|---|
+  | Smoke Mountain | 94,085 B | 98,235 B | 0.03% → 0.26% |
+  | Glacier Valley | 102,249 B | 103,959 B | 0% |
+  | Sabre Savanna | 93,634 B | 96,676 B | 1.07% → 0.93% |
+
+**At game scale** (`cap_j5/j5_stone_*`):
+
+- No rays.
+- The volcano dominates the classic's middle.
+- The greens and browns are less grey.
+- The crows' code flock sits inside the phone view's top, and was cut at the edge before.
+- The three scenes keep different layouts: a summer valley under the volcano, a winter glacier between twin peaks, and
+  a hazy savanna under a natural arch.
+- What holds them: the near pieces sit at the strips' ends, so the capture camera (x 400-1323) shows them only at its
+  edges. A player sees them when the camera is at their base or follows a push.
+
+**AI tells** (rules 1-6):
+
+1. Specific: yes (the volcano, the glacier, the arch; the hide camps).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes, with fewer repeats (the pines' and acacias' rows broken).
+6. Glow as signal: yes, with no rays; the fire, the crater and the tents' doors at night.
+
+**Scores** (REVIEW's scale; before = REVIEW's latest scene scores, wave A part 2 and job 2):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Smoke Mountain | 3.47 | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the far hills stay soft lumps; the spruces are one build at many sizes |
+| Glacier Valley | 3.50 | 3.6 3.4 3.3 3.4 3.7 3.6 (3.50) | the camp still stands on one band; the snow bank is pale |
+| Sabre Savanna | 3.45 | 3.6 3.2 3.3 3.4 3.8 3.6 (3.48) | the dust haze on the far strip; the near acacia shows at the phone view's edge |
+
+
+### Medieval
+
+Board: `boards/j5/medieval_board.jpg`.
+
+- **Castle Hills** (classic):
+  - the castle is built at 1.25 (`kit.scaled` about its base, with its footing, the keep's cones and the pennants'
+    anchors) on a higher hill (102 → 122): the scene's landmark, where it read as a small block on the horizon line;
+  - a near oak with a forked trunk and a broad crown at the bank's front on the left;
+  - trees of different builds at uneven spacing (two oaks, a pair of poplars, a willow at the mill pond, the orchard),
+    where seven broadleaves of one build stood along the bank;
+  - the church's tower and spire are taller, the right half's landmark;
+  - the far haze drops from 0.18/0.09/0.22 to 0.12/0.05/0.12.
+- **Misty Moor:**
+  - the abbey ruin is built at 1.2 about its rise, the left half's landmark. The bell's pivot sits at the belfry now
+    (x 548; it hung 28 lu left of it);
+  - a near wind-bent hawthorn, its crown streaming downwind, and a leaning standing stone on the left. The moor's one
+    small hawthorn by the wall became gorse in flower;
+  - the moor dips into a valley at x 860-1100, beyond the lone tower's rise;
+  - the far haze drops from 0.18/0.08/0.20 to 0.12/0.05/0.12, and the fog banks stay (the scene's own weather).
+- **Harbour Town:**
+  - the waterfront's merchants' houses come in uneven widths and heights (seven heights, four gable steps), with two
+    streets climbing between them and the market belfry over them, where eighteen gables of one height stood in an
+    even row;
+  - on the quay, four builds at different heights with a stepped street between them: broad and tall-narrow timber
+    houses, a stone crow-stepped warehouse with a hoist, and a low thatched tavern with a sign. Eight houses of two
+    builds stood there;
+  - the treadwheel crane at 1.35 and a moored cog's mast with its furled sail and shrouds beside it, the right half's
+    near pieces; the lighthouse stays the landmark;
+  - the far haze is lower.
+- **Motion:** the pennants, the mill wheel, the cart, the swans, the crows, the bell, the fog banks, the gulls, the
+  windmill and the cogs all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Castle Hills | 99,291 B | 104,765 B | at most 0.03% |
+  | Misty Moor | 69,383 B | 77,491 B | at most 0.10% |
+  | Harbour Town | 84,339 B | 89,659 B | at most 0.01% |
+
+**At game scale** (`cap_j5/j5_medieval_*`):
+
+- The castle dominates the classic's left, and the near oak frames it.
+- Harbour Town reads as a town that climbs, with the crane and the mast as the near pieces.
+- The seam haze is gone in these captures (b311dc0).
+
+**AI tells:**
+
+1. Specific: yes.
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes, with no row of one build left in these views.
+6. Glow as signal: yes (windows, the lighthouse, the tavern's lamp; no rays).
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Castle Hills | 3.13 (under Winterfall) | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the downs stay soft lumps |
+| Misty Moor | 3.42 | 3.5 3.3 3.3 3.4 3.7 3.6 (3.47) | the moor's band of rises is still long |
+| Harbour Town | 3.42 | 3.6 3.4 3.4 3.4 3.7 3.6 (3.52) | the crane reads as a dark tower |
+
+
+### Cosmic
+
+Board: `boards/j5/cosmic_board.jpg`.
+
+- **Basalt Moon** (classic):
+  - the basalt and the dust turn from violet-grey to near-neutral charcoal greys. The violet stays in the sky and the
+    nebula, so the age's purple troops now read against the moon by hue as well as by value (troops, lane and rock
+    were one purple);
+  - the fluted column tower grows by about a third (224 lu), the left half's landmark, and the slanting outcrop on the
+    right becomes the right half's;
+  - the broken column stand comes nearer and twice as tall at the left, with fallen columns at its foot: a near piece
+    over the far plain;
+  - the tablelands on the horizon break into one tall butte, one low one, a tall one and a middling one, with a gap
+    where the planet hangs, where five flat tops stood at one height.
+- **Ringed Giant:**
+  - the asteroid belt gathers into five clumps of mixed sizes along the rings' plane, with gaps between them. Before,
+    forty-six rocks of one size ran across the sky as a dotted line;
+  - the deck's second panel truss becomes a rack of cargo pods, and the right habitat becomes a dome. No prop repeats
+    in a view;
+  - a near piece: a big relay dish on a truss mast at the deck's front (x 944, to z 214), with a blinking beacon;
+  - the regolith turns near-neutral grey; the giant keeps its ochre-violet bands.
+- **Nebula Shipyard:**
+  - the nebula's baked clouds turn from the stock bright violet to a dusty violet-grey with a cool grey-teal second
+    tone at low saturation: a lit cloud, not a glow (T-R5);
+  - the right-hand gantry becomes a lattice service tower with two platforms, so the two sides of the drydock are no
+    longer one build twice;
+  - a near piece: a hull plate on its cradle at the deck's front (x 930), with a crane hook hanging over it;
+  - the deck turns near-neutral grey under the troops. The ark under construction stays the landmark, left of centre.
+- **Haze:** the looks stay as wave D set them; the far strip was already a step clear of the sky.
+- **Motion:** the shooting stars, the shuttle, the drifting asteroids, the welding sparks and the beacons all stay.
+- **Budgets** (`sizes.py` OK; the Nebula's far strip is at 38,568 B of 38,912 B):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Basalt Moon | 55,007 B | 55,647 B | at most 0.03% |
+  | Ringed Giant | 71,206 B | 67,224 B | at most 0.09% |
+  | Nebula Shipyard | 87,475 B | 89,294 B | at most 0.08% |
+
+**At game scale** (`cap_j5/j5_cosmic_*`; the lane strip below differs because of job 3's Chrono Rift ground change):
+
+- On the Basalt Moon the purple troops now stand off the grey rock, and the near column stand is the darkest value
+  in the view.
+- The Ringed Giant's dish and the Nebula's hull plate first stood at x 1080-1140, right of the phone's view at the
+  capture's camera. A follow-up commit moved both to about x 940, where the phone's view shows them on its right edge
+  from the first frame (re-captured).
+- The Nebula's clouds read as cloud, not light.
+
+**AI tells:**
+
+1. Specific: yes.
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes. The asteroid line and the twin gantries are gone.
+6. Glow as signal: yes. The nebula no longer glows; only the beacons, the welding sparks and the windows do.
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Basalt Moon | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the plain between the buttes is still wide and even |
+| Ringed Giant | 3.33 | 3.5 3.3 3.3 3.4 3.7 3.5 (3.45) | the deck's props stay small beside the giant |
+| Nebula Shipyard | 3.30 | 3.5 3.3 3.4 3.4 3.7 3.5 (3.47) | the clouds stay soft bands |
+
+### Gunpowder
+
+Board: `boards/j5/gunpowder_board.jpg`.
+
+- **Star Fort Coast** (classic):
+  - a near piece: a stone pine at the bank's front, right of the cottage (x 900-1000, about 210 lu), its bare trunk
+    forking under a flat umbrella crown: the right frame of the phone's view;
+  - the poplars gather into a pair by the powder magazine, a tall pair on the far-left dunes and a lone one on the
+    right dunes, instead of eight in two even rows of three;
+  - the star fort stays the landmark, left of the strip's centre, with the lighthouse on the right; the far haze drops
+    from 0.15/0.05/0.12 to 0.11/0.04/0.10, so the fort's pale stone keeps its edge against the sea.
+- **Treasure Cove:**
+  - the fort's headland moves 80 lu left, off the strip's centre (built about its old place and moved whole);
+  - the islands lose their mirror: low wooded hills on the left, and one tall old volcano with a shoulder on the
+    right, instead of two matching pairs of peaks;
+  - a near piece: one great palm at the bank's front on the left (about 280 lu), leaning in over the lane, with long,
+    narrow fronds of its own. Its crown frames the top-left of the view;
+  - one swaying crown (x 700) instead of two: both drew the same crown in one view, and a second crown would not fit
+    the 14 KB props budget. The other palms stand in clusters of different heights and leans;
+  - the far haze drops from 0.22/0.14/0.26 to 0.12/0.05/0.12.
+- **Windmill Polder:**
+  - the mills come in four builds: the near gallery mill stays the landmark (x 360); in the far strip a post mill (a
+    tarred timber body on a brick roundhouse, with a ladder and a tail pole), a round brick tower mill and a thatched
+    ground-sailer, instead of three of the near mill's build. Each keeps its turning sails;
+  - pollard willows (knotwilgen) stand along the ditch in a row of three, a pair, lone ones and a row on the right,
+    instead of ten round crowns on sticks. A great one at the bank's front over the farmhouse is the near piece;
+  - the farms come in four builds: stolp farms under their pyramid of thatch, long farms with a hay barrack beside
+    them, and a cottage with a tiled roof, instead of five brick boxes. The farm's white gate stands in the fence, and
+    the cows come in four poses (grazing, lying, standing, a calf);
+  - the horizon keeps one poplar row (three drew the same comb), and the second village has a lantern tower instead of
+    a second spire;
+  - the far haze drops from 0.18/0.08/0.18 to 0.13/0.05/0.12.
+- **Motion:** the fort's flag, the frigates, the sloop, the gulls, the parrots, the swaying crown, the foam, the
+  campfire's smoke, the mills' sails, the drawbridge and the barge all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Star Fort Coast | 73,990 B | 76,364 B | 0 |
+  | Treasure Cove | 95,217 B | 95,740 B | at most 0.09% |
+  | Windmill Polder | 82,677 B | 91,833 B | at most 0.42% |
+
+  Treasure Cove's props stay at 14.0 KB of 14 KB with one crown fewer; the Windmill Polder's props sheet was already at
+  the encoder's lowest step (q58) before this job and is unchanged.
+
+**At game scale** (`cap_j5/j5_gunpowder_*`):
+
+- The stone pine frames the Star Fort's phone view on the right, and the fort still carries the view.
+- Treasure Cove's near palm hangs its fronds over the top-left corner; the fort sits left of centre with the cove's
+  water and the sloop beside it.
+- The polder reads as a Dutch polder: four mills of four builds, the pollard rows, the stolp farms, the white gate.
+
+**AI tells:**
+
+1. Specific: yes (the stone pine, the knotwilgen, the stolp farms and hay barracks, the post mill).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes, with no row of one build left in these views.
+6. Glow as signal: yes (windows, the lighthouse, the bridge's lamps; no rays).
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Star Fort Coast | 3.37 | 3.6 3.3 3.3 3.3 3.6 3.3 (3.43) | the clouds stay flat cut-outs |
+| Treasure Cove | 3.40 | 3.6 3.3 3.3 3.3 3.7 3.5 (3.45) | one swaying crown instead of two |
+| Windmill Polder | 3.40 | 3.6 3.3 3.3 3.4 3.7 3.6 (3.48) | the field strips stay a busy band |
+
+### Modern
+
+Board: `boards/j5/modern_board.jpg`.
+
+- **City Skyline** (classic):
+  - the Art Deco tower grows to 128 lu (from 92) and stands alone over the centre-left: the back row's towers beside it
+    come down from 96 and 100 to about 60, and the tall group stays on the left;
+  - a near piece: a great timber water tank on its own steel tower at the bank's front (x 930, about 190 lu), its legs
+    braced in two stages, a catwalk round the tank's foot and a ladder up to it. Two more roof tanks of the same build
+    go;
+  - a park cuts a green notch into the city's front blocks (x 70-190), so the wall of blocks breaks. A plane tree with
+    a broken crown stands by the siding instead of a third round tree, and the riverside lamps come in two builds, four
+    instead of six;
+  - the far haze drops from 0.20/0.09/0.20 to 0.13/0.05/0.12; the rows keep their own steps of haze toward the sky.
+- **Desert Airbase:**
+  - one great mesa left of the control tower is the landmark (x 330, 188 lu with a second tier), with a long low
+    escarpment on the right and one spire on the left, instead of big and slender buttes taking turns along the
+    horizon;
+  - a near piece: the gate guardian, a retired jet fighter climbing at 26 degrees on its concrete pylon at the bank's
+    front (x 128, about 130 lu), instead of a second transport parked on the sand;
+  - two small planes on the far apron instead of five of one model. The near half keeps its own transport at the big
+    hangar;
+  - the far haze drops from 0.18/0.08/0.18 to 0.13/0.05/0.12, so the mesas' ochres keep their colour.
+- **Monsoon River:**
+  - limestone karst towers rise out of the misty ridges behind the jungle, in two groups with a gap between them, with
+    the jungle clinging to their crowns: the horizon breaks, and the scene gets a shape of its own;
+  - a near piece: a great clump of bamboo at the bank's front on the left (x 112, about 230 lu), its culms fanning out
+    and arching over, with sprays of narrow leaves;
+  - the stilt village comes in three builds: a longhouse in the middle with its ridge along the bank, a rice store on
+    posts with rat guards, and three huts of three sizes. One rain tree with a wide flat crown replaces two round ones,
+    and the palms stand as a pair, two lone ones and a pair, where eight stood in even pairs. A third of the fern clumps
+    go to give the strip's bytes to the bamboo;
+  - the far strip keeps the global look's haze and a little more (0.16/0.08/0.16, from 0.22/0.14/0.26): the dense
+    canopy is the monsoon's air, and its bytes stay in budget.
+- **Motion:** the bridge traffic, the tug, the freight train, the pigeons, the radar dish, the windsock, the plane
+  landing, the vultures, the patrol boat, the waterfalls' sheen, the fog bank and the birds all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | City Skyline | 96,188 B | 100,117 B | 0 |
+  | Desert Airbase | 89,669 B | 91,875 B | at most 0.02% |
+  | Monsoon River | 101,959 B | 109,666 B | at most 0.01% |
+
+  The Monsoon River is the heaviest scene in bytes: its mid strip is at 49,082 B of 49,152 B, at the encoder's q72 (a
+  first render with fourteen bamboo culms and all the ferns fell to q60).
+
+**At game scale** (`cap_j5/j5_modern_*`):
+
+- City Skyline's dark Art Deco tower now carries the skyline, and the water tank frames the right of the view.
+- The Desert Airbase's great mesa fills the left half's horizon; the gate guardian climbs at the phone's left edge.
+- The Monsoon River's bamboo clump frames the left; the longhouse breaks the village's row of peaks.
+
+**AI tells:**
+
+1. Specific: yes (the timber water tank, the gate guardian, the karst towers, the longhouse and the rice store).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes. The rows of one build (water tanks, round trees, parked planes, stilt huts, palms in
+   pairs) are gone from these views.
+6. Glow as signal: yes (windows, the beacons, the lamps; no rays).
+
+**Scores** (before = REVIEW's latest scene notes):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| City Skyline | 3.37 | 3.6 3.3 3.4 3.4 3.7 3.5 (3.48) | the city's fabric is still a dense pale wall behind the park |
+| Desert Airbase | 3.38 | 3.6 3.3 3.4 3.3 3.7 3.5 (3.47) | the jet on its pylon is small at game scale |
+| Monsoon River | 3.38 | 3.5 3.3 3.3 3.4 3.6 3.5 (3.43) | the canopy stays a texture of round crowns; the mid at q72 |
+
+### Bronze
+
+Board: `boards/j5/bronze_board.jpg`.
+
+- **Hill Temples** (classic):
+  - a near piece: one great gnarled olive at the bank's front (x 660, about 140 lu), its trunk twisting into three limbs
+    and its crown in flattened clumps of two silvery greens with gaps between them. It stands right of the hill temple
+    and frames it. The first render put it at x 470, in front of the temple: at game scale it hid the landmark, and its
+    crown, the kit's olive scaled up, read as a cloud of round puffs;
+  - the cypresses gather into a tall stand of three by the shrine, a lone tall one in the vineyard and a pair on the
+    right, where eleven stood in even pairs along the bank;
+  - the olives stand in two groves with a clear gap between them;
+  - the far haze drops from 0.22/0.14/0.26 to 0.12/0.05/0.12, so the limestone, the olive greens and the terracotta
+    keep their colour, and the volcano's ash cone reads on the horizon.
+- **Aegean Harbour:**
+  - the whitewashed town on its headland breaks its stack of equal cubes: houses of four sizes and heights, stair
+    streets between them, domes and roof terraces;
+  - a near piece at the quay: a beached galley's high curved stern with its steering oar, and an amphora stack beside
+    it;
+  - the cypresses stand as a pair, a lone one and a pair, instead of a row along the shore; lanterns of the quay at
+    three places;
+  - the lighthouse column stays the landmark right of the town.
+- **Siege of the Bronze City:**
+  - the besieged city grows into the landmark: its walls rise from 58 to 70, with the citadel's temple and the smoke
+    plumes over them, and the wooden horse stands left of it, taller than the walls;
+  - the camp's tents come in three builds (ridge tents, bell tents, lean-tos) in clusters with lanes between them,
+    instead of rows of one ridge tent; the command pavilion stays the right half's mark;
+  - a near piece: the battering ram's shed at the bank's front, at 1.32;
+  - the dust haze drops from 0.20/0.10/0.22 to 0.13/0.05/0.12, and the dust stays at the horizon.
+- **Motion:** the altar flame, the goatherd and his goats, the lighthouse fire, the galleys at sea and at their moorings,
+  the gulls, the city's banners, the chariot, the crows and the smoke all stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Hill Temples | 87,551 B | 92,472 B | at most 0.04% |
+  | Aegean Harbour | 74,138 B | 75,359 B | at most 0.30% |
+  | Siege of the Bronze City | 87,717 B | 87,966 B | at most 0.19% |
+
+**At game scale** (`cap_j5/j5_bronze_*`; Hill Temples re-captured at 22:57 with the olive at x 660):
+
+- The hill temple stays the landmark of the classic's view, with the great olive framing it on the right.
+- The Aegean town reads as a town of houses of different sizes climbing its headland, not a stack of one cube.
+- The besieged city is the siege's landmark, its walls over the camp; the ram's shed stands in front.
+
+**AI tells:**
+
+1. Specific: yes (the olive, the galley's stern, the ram's shed, the bell tents).
+2. Seen at game scale: yes.
+3. No residue: yes.
+4. One look: yes.
+5. Detail with a purpose: yes. The rows of one build (cypress pairs, cube houses, ridge tents) are gone from these
+   views.
+6. Glow as signal: yes (the altar flame, the lighthouse fire, the camp fires, windows; no rays).
+
+**Scores** (before = REVIEW's latest scene notes; Hill Temples has none, so its before is mine):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Hill Temples | 3.35 (mine) | 3.5 3.3 3.4 3.4 3.7 3.5 (3.47) | the olive groves stay kit puffs |
+| Aegean Harbour | 3.42 | 3.6 3.3 3.3 3.3 3.7 3.7 (3.48) | the galley's stern stands right of the phone's view |
+| Siege of the Bronze City | 3.45 | 3.6 3.3 3.3 3.4 3.8 3.6 (3.50) | the camp's tents are small at game scale |
+
+### Industrial
+
+Board: `boards/j5/industrial_board.jpg`.
+
+- **Iron Valley** (classic):
+  - a cotton mill by the canal becomes the landmark right of centre (x 790-1000): five brick storeys with stone string
+    courses and rows of tall windows, a stair tower with a pyramid cap at its left end, the engine house with its great
+    arched window at its right. Its roof rises over the viaduct's deck, so the viaduct stops reading as one band across
+    the view;
+  - a near piece: the mill's own chimney at the bank's front (x 958, about 275 lu), octagonal on a square plinth with a
+    corbelled stone crown and soot at its mouth, smoking. It stands over the mill's right end;
+  - the rows vary: the right flank's terrace is stone weavers' cottages with a long band of top-floor windows; a
+    foundry hall with a raised lantern replaces the second row of saw-tooth sheds; three far chimneys of three heights
+    replace five; the lamps come in three builds (a swan-neck, a lantern on a column with its ladder bar, a double arm)
+    instead of six of one;
+  - the far haze drops from 0.22/0.14/0.26 to 0.11/0.04/0.10. The smog stays in the sky, and the brick and slate keep
+    their colour.
+- **Viaduct Gorge:**
+  - a near piece: a great Scots pine at the bank's front (x 926, about 260 lu), its trunk orange-brown above a kink, its
+    crown in dark clumps;
+  - the mid's trees come in four kinds: spruce stands of different sizes, a larch (slim, light, many short tiers), a
+    pair of birches, and the Scots pine, instead of fifteen spruces of one build;
+  - the telegraph poles carry their wires (two sagging lines from pole to pole) and stand a little out of true, so they
+    read as one line, where poles stood alone at even steps; the pole beside the signal steps aside;
+  - the mountains form one massif with its summit left of the gorge, a ridge falling away to the right and a second
+    group far right, instead of twelve peaks at even steps;
+  - the far haze drops to 0.12/0.05/0.12. Grass tufts and boulders are thinned to give the strip's bytes to the trees
+    and the wires.
+- **Zeppelin Docks:**
+  - a near piece: the tail of an airship's hull frame on two timber cradles on the apron (x 760-950), turned so its
+    length shows: four main rings of duralumin girders narrowing to the tail cone's point, stringers, and wire bracing
+    in some panels. A first try, a single ring with spokes, read as a fairground wheel at game scale;
+  - the hangars stay the landmark on the left, with the mast and its swaying airship right of them. The second mast
+    becomes a squat stub mast on its bogie, its airship low over the field;
+  - the works on the field's far edge are now a saw-tooth shed, a row of poplars, the envelope works with a water tank
+    on its roof, and a low store, instead of nine of one block. The huts come in three builds on the field and three
+    on the apron, instead of five and five of one. One gas holder fewer opens up the right;
+  - one lattice searchlight tower and one timber one instead of three of one build; a drum winch and a capstan
+    instead of three drums; two lamps of two heights; less far haze (0.13/0.05/0.12 from 0.18/0.08/0.18).
+- **Motion:** the train on the viaduct, the winding wheel, the crane's jib, the narrowboat, the smoke, the steam
+  train into the tunnel, the waterfall's sheen, the hawks, the moored airship, the drifting airship and the gulls all
+  stay.
+- **Budgets** (`sizes.py` OK):
+
+  | Scene | Before | After | Colour rule |
+  |---|---|---|---|
+  | Iron Valley | 68,635 B | 77,229 B | at most 0.06% |
+  | Viaduct Gorge | 98,611 B | 100,807 B | at most 0.39% (thumbnail 2.75% of 3%) |
+  | Zeppelin Docks | 75,355 B | 87,267 B | 0 |
+
+  The Viaduct Gorge's mid strip sits at the encoder's q76 within 48 KB, as before this job. Its thumbnail's team-band
+  share rose from 1.44% to 2.75% with less haze on the far strip, under the 3% rule.
+
+**At game scale** (`cap_j5/j5_industrial_*`; Viaduct Gorge re-captured at 22:58 with the thinner wires):
+
+- Iron Valley's mill and its chimney carry the right of the view, and the viaduct no longer runs as one band; with less
+  haze the chimneys, the viaduct and the terraces read in their brick.
+- The Scots pine frames Viaduct Gorge's view on the right; the viaduct stays the landmark under the thinner wires.
+- The airship's tail frame stands at the right of the Zeppelin Docks' phone view, with the stub mast and its airship
+  behind it.
+
+**AI tells:**
+
+1. Specific: yes (the cotton mill and its octagonal chimney, the weavers' cottages, the Scots pine, the stub mast, the
+   tail frame).
+2. Seen at game scale: yes. The first Zeppelin near piece read as a Ferris wheel at game scale and was replaced.
+3. No residue: yes. The unused ring frame builder was deleted.
+4. One look: yes.
+5. Detail with a purpose: yes. The rows of one build (chimneys, lamps, spruces, works blocks, huts, searchlight
+   towers) are gone from these views.
+6. Glow as signal: yes (windows, lamps, the signal box, the searchlights; no rays).
+
+**Scores** (before = REVIEW's latest scene notes; Iron Valley has none, so its before is mine):
+
+| Scene | Before | After | What holds it back |
+|---|---|---|---|
+| Iron Valley | 3.30 (mine) | 3.6 3.3 3.4 3.4 3.7 3.6 (3.50) | the viaduct still spans most of the strip |
+| Viaduct Gorge | 3.40 | 3.6 3.3 3.3 3.4 3.6 3.5 (3.45) | the mid strip at q76; the far forest is a texture |
+| Zeppelin Docks | 3.40 | 3.6 3.3 3.3 3.4 3.7 3.5 (3.47) | the field between the hangars and the mast stays open and flat |
+
+### Frame time
+
+Not measured. `quiet.sh` waits until neither Blender slot is held, and FACES held `blender-1` for its roll-out from
+21:02 to about 01:30. What the job changed cannot add cost at runtime:
+
+- every strip keeps its pixel size, and only the texture contents changed;
+- no scene gains a sprite, a prop frame or an emitter:
+  - Treasure Cove loses one crown sprite;
+  - Iron Valley loses one smoke emitter (two chimneys out, the mill's in);
+- the seam's haze now draws in fewer battles (b311dc0);
+- the flocks' band is one multiply per drifter (971cff7).
+
+The heaviest scene in bytes is the Monsoon River (109,666 B, from 101,959 B). That is the one to time when the
+`quiet` lock is free.
+
+### Checks
+
+- `sizes.py`: OK for all 24 scenes (budgets and the colour rule).
+- Full install: 69 test files, 4,076 tests, typecheck and lint green (`tests/integrity`, `src/visuals/test`, the
+  Customize screen test, `src/i18n`), before every age's commit from Cosmic on. The Future, Stone and Medieval commits
+  and the two runtime commits ran the same checks.
+- Captures: all 48 scenarios before (35372c9) and after, each after of a scene's last version. The Future and Stone
+  afters were re-taken without the seam column.
+- Final run on the closing tree (22:48-22:53): 69 test files, 4,076 tests, typecheck and lint green.
+
+### Evidence (job 5)
+
+All under `S/world-d/`:
+
+- **Boards:** `boards/j5/<age>_board.jpg`, with their plans in `boards/j5/<age>_plan.json`.
+- **Strips before and after:** `boards/j5/<age>_strips_now.png` and `<age>_strips_after*.png`.
+- **Captures:** `cap_j5/j5_<age>_<scene>_<phone|desktop>_<before|after>/`.
+- **Before/after pairs at game scale:** `boards/j5/pairs/j5_<age>_<scene>_<vp>.png`.
+
+### Scores (job 5; REVIEW's scale: SS MAT SHD OUT READ MOT; before from REVIEW's latest scene notes)
+
+| Age | Scene | Before | After |
+|---|---|---|---|
+| Stone | Smoke Mountain | 3.47 | 3.50 |
+| Stone | Glacier Valley | 3.50 | 3.50 |
+| Stone | Sabre Savanna | 3.45 | 3.48 |
+| Bronze | Hill Temples | 3.35 (mine) | 3.47 |
+| Bronze | Aegean Harbour | 3.42 | 3.48 |
+| Bronze | Siege of the Bronze City | 3.45 | 3.50 |
+| Medieval | Castle Hills | 3.13 | 3.50 |
+| Medieval | Misty Moor | 3.42 | 3.47 |
+| Medieval | Harbour Town | 3.42 | 3.52 |
+| Gunpowder | Star Fort Coast | 3.37 | 3.43 |
+| Gunpowder | Treasure Cove | 3.40 | 3.45 |
+| Gunpowder | Windmill Polder | 3.40 | 3.48 |
+| Industrial | Iron Valley | 3.30 (mine) | 3.50 |
+| Industrial | Viaduct Gorge | 3.40 | 3.45 |
+| Industrial | Zeppelin Docks | 3.40 | 3.47 |
+| Modern | City Skyline | 3.37 | 3.48 |
+| Modern | Desert Airbase | 3.38 | 3.47 |
+| Modern | Monsoon River | 3.38 | 3.43 |
+| Future | Spire City | 3.33 | 3.42 |
+| Future | Skyway Metropolis | 3.32 | 3.45 |
+| Future | Terraformed Gardens | 3.33 | 3.38 |
+| Cosmic | Basalt Moon | 3.37 | 3.48 |
+| Cosmic | Ringed Giant | 3.33 | 3.45 |
+| Cosmic | Nebula Shipyard | 3.30 | 3.47 |
+
+The mean goes from 3.38 to 3.47. Three things hold the scenes under 3.5:
+
+- **MAT:** the strips stay flat toon fills at their budgets.
+- **MOT:** the ambient set is the shipped one, unchanged.
+- **The far textures:** the far canopies, forests and city fabrics are still made of many small repeated forms, and
+  only a new kit piece per texture would lift them.
+
+### Commits (job 5)
+
+- **Runtime and set-up:**
+  - 93c8f12: `sky.ts`, the rays removed;
+  - c0bef01: the scenarios;
+  - 030d4c7: the merge of `main-ipy06f` 85e8ae7;
+  - 971cff7: the flocks' band;
+  - b311dc0: the seam's haze.
+- **The ages:**
+  - Future: 29192c1 (WIP, with `common.py`'s lower `LOOK`) and 5c7b282;
+  - Stone: 0d352b9;
+  - Medieval: 1c1d09e, with `kit.scaled`;
+  - Cosmic: 0876095, with the near-piece follow-up 11cb6e8;
+  - Gunpowder: fca9e9a;
+  - Modern: 99a7045;
+  - Bronze: 88cb356;
+  - Industrial: 142fef0.
+- **The close:** c9a8eab (this report's close and the `decisions.md` entry); the last captures' notes in the commit
+  after it.

@@ -482,7 +482,7 @@
   },
   "antimatter_rifler_walk_04": {
    "frame": {
-    "x": 2199,
+    "x": 2194,
     "y": 170,
     "w": 130,
     "h": 163
@@ -602,7 +602,7 @@
   },
   "antimatter_rifler_walk_06_team": {
    "frame": {
-    "x": 2625,
+    "x": 2620,
     "y": 165,
     "w": 92,
     "h": 159
@@ -698,7 +698,7 @@
   },
   "antimatter_rifler_attack_00_team": {
    "frame": {
-    "x": 2101,
+    "x": 2096,
     "y": 171,
     "w": 94,
     "h": 164
@@ -842,8 +842,8 @@
   },
   "antimatter_rifler_attack_03_team": {
    "frame": {
-    "x": 2945,
-    "y": 156,
+    "x": 2838,
+    "y": 313,
     "w": 115,
     "h": 150
    },
@@ -890,7 +890,7 @@
   },
   "antimatter_rifler_attack_04_team": {
    "frame": {
-    "x": 2721,
+    "x": 2716,
     "y": 161,
     "w": 115,
     "h": 152
@@ -914,7 +914,7 @@
   },
   "antimatter_rifler_attack_05": {
    "frame": {
-    "x": 2333,
+    "x": 2328,
     "y": 169,
     "w": 184,
     "h": 162
@@ -938,7 +938,7 @@
   },
   "antimatter_rifler_attack_05_team": {
    "frame": {
-    "x": 2850,
+    "x": 2955,
     "y": 2,
     "w": 117,
     "h": 150
@@ -986,7 +986,7 @@
   },
   "antimatter_rifler_attack_06_team": {
    "frame": {
-    "x": 1890,
+    "x": 1885,
     "y": 173,
     "w": 107,
     "h": 167
@@ -1034,8 +1034,8 @@
   },
   "antimatter_rifler_attack_07_team": {
    "frame": {
-    "x": 2840,
-    "y": 158,
+    "x": 2850,
+    "y": 2,
     "w": 101,
     "h": 151
    },
@@ -1130,7 +1130,7 @@
   },
   "antimatter_rifler_attack_09_team": {
    "frame": {
-    "x": 2001,
+    "x": 1996,
     "y": 171,
     "w": 96,
     "h": 164
@@ -1226,8 +1226,8 @@
   },
   "antimatter_rifler_hit_00_team": {
    "frame": {
-    "x": 2971,
-    "y": 2,
+    "x": 2957,
+    "y": 313,
     "w": 98,
     "h": 150
    },
@@ -1370,7 +1370,7 @@
   },
   "antimatter_rifler_hit_03_team": {
    "frame": {
-    "x": 2521,
+    "x": 2516,
     "y": 168,
     "w": 100,
     "h": 159
@@ -1442,8 +1442,8 @@
   },
   "antimatter_rifler_die_00": {
    "frame": {
-    "x": 2838,
-    "y": 317,
+    "x": 2835,
+    "y": 158,
     "w": 150,
     "h": 151
    },
@@ -1466,8 +1466,8 @@
   },
   "antimatter_rifler_die_00_team": {
    "frame": {
-    "x": 2992,
-    "y": 310,
+    "x": 2989,
+    "y": 156,
     "w": 103,
     "h": 139
    },
@@ -1490,8 +1490,8 @@
   },
   "antimatter_rifler_die_01": {
    "frame": {
-    "x": 3064,
-    "y": 156,
+    "x": 3076,
+    "y": 2,
     "w": 196,
     "h": 138
    },
@@ -1514,8 +1514,8 @@
   },
   "antimatter_rifler_die_01_team": {
    "frame": {
-    "x": 3355,
-    "y": 387,
+    "x": 3317,
+    "y": 275,
     "w": 185,
     "h": 87
    },
@@ -1660,7 +1660,7 @@
    "frame": {
     "x": 1700,
     "y": 173,
-    "w": 186,
+    "w": 181,
     "h": 167
    },
    "rotated": false,
@@ -1668,7 +1668,7 @@
    "spriteSourceSize": {
     "x": 126,
     "y": 258,
-    "w": 186,
+    "w": 181,
     "h": 167
    },
    "sourceSize": {
@@ -1706,8 +1706,8 @@
   },
   "antimatter_rifler_die_05_team": {
    "frame": {
-    "x": 3352,
-    "y": 2,
+    "x": 3315,
+    "y": 411,
     "w": 228,
     "h": 89
    },
@@ -1730,7 +1730,7 @@
   },
   "antimatter_rifler_die_06": {
    "frame": {
-    "x": 3073,
+    "x": 3276,
     "y": 2,
     "w": 275,
     "h": 137
@@ -1754,8 +1754,8 @@
   },
   "antimatter_rifler_die_06_team": {
    "frame": {
-    "x": 3264,
-    "y": 275,
+    "x": 3059,
+    "y": 299,
     "w": 254,
     "h": 108
    },
@@ -1778,7 +1778,7 @@
   },
   "antimatter_rifler_die_07": {
    "frame": {
-    "x": 3264,
+    "x": 3276,
     "y": 143,
     "w": 273,
     "h": 128
@@ -1802,8 +1802,8 @@
   },
   "antimatter_rifler_die_07_team": {
    "frame": {
-    "x": 3099,
-    "y": 387,
+    "x": 3059,
+    "y": 411,
     "w": 252,
     "h": 103
    },

@@ -1298,7 +1298,7 @@
   },
   "sky_fortress@origami_fortress_die_01": {
    "frame": {
-    "x": 2165,
+    "x": 2164,
     "y": 2,
     "w": 186,
     "h": 128
@@ -1322,7 +1322,7 @@
   },
   "sky_fortress@origami_fortress_die_01_team": {
    "frame": {
-    "x": 2355,
+    "x": 2354,
     "y": 2,
     "w": 154,
     "h": 126
@@ -1346,7 +1346,7 @@
   },
   "sky_fortress@origami_fortress_die_02": {
    "frame": {
-    "x": 1844,
+    "x": 1843,
     "y": 2,
     "w": 172,
     "h": 132
@@ -1370,7 +1370,7 @@
   },
   "sky_fortress@origami_fortress_die_02_team": {
    "frame": {
-    "x": 2020,
+    "x": 2019,
     "y": 2,
     "w": 141,
     "h": 131
@@ -1394,7 +1394,7 @@
   },
   "sky_fortress@origami_fortress_die_03": {
    "frame": {
-    "x": 1418,
+    "x": 1417,
     "y": 2,
     "w": 166,
     "h": 155
@@ -1418,7 +1418,7 @@
   },
   "sky_fortress@origami_fortress_die_03_team": {
    "frame": {
-    "x": 1707,
+    "x": 1706,
     "y": 2,
     "w": 133,
     "h": 150
@@ -1466,7 +1466,7 @@
   },
   "sky_fortress@origami_fortress_die_04_team": {
    "frame": {
-    "x": 1588,
+    "x": 1587,
     "y": 2,
     "w": 115,
     "h": 154
@@ -1540,7 +1540,7 @@
    "frame": {
     "x": 1173,
     "y": 2,
-    "w": 131,
+    "w": 130,
     "h": 166
    },
    "rotated": false,
@@ -1548,7 +1548,7 @@
    "spriteSourceSize": {
     "x": 196,
     "y": 136,
-    "w": 131,
+    "w": 130,
     "h": 166
    },
    "sourceSize": {
@@ -1562,7 +1562,7 @@
   },
   "sky_fortress@origami_fortress_die_06_team": {
    "frame": {
-    "x": 1308,
+    "x": 1307,
     "y": 2,
     "w": 106,
     "h": 165

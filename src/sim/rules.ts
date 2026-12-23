@@ -46,7 +46,9 @@ import {
   type PowerReachRules,
 } from '@/core';
 import { researchRules, type ResearchSimRules } from './researchRules';
+import { sig2bRules, type Sig2bRules } from './sig2bRules';
 import { linkRules, sigUnitRules, type LinkRules, type SigUnitRules } from './sigRules';
+import { burnRules, focusRules, rampageRules, spottingRules, type BurnRules, type FocusRules, type RampageRules, type SpottingRules } from './sig2aRules';
 
 /** Tag bit flags (DESIGN A2.6). */
 export const TAG: Readonly<Record<Tag, number>> = {
@@ -257,6 +259,8 @@ export interface AttackRules {
   aim: boolean;
   /** Shove (A18.17.3): every `every`-th swing knocks the primary back `kb` mlu; null = none. */
   shove: { every: number; kb: number } | null;
+  /** Focus (signatures drop 2, A18.17.17): the ramp on consecutive hits on one target; null = none. */
+  focus: FocusRules | null;
 }
 
 export interface UnitRules {
@@ -348,6 +352,10 @@ export interface UnitRules {
   rankCloseUp: number;
   /** Signatures (A18.17): Momentum, Cover, Hardened, Raider and the formation role; null when the card uses none. */
   sig: SigUnitRules | null;
+  /** Rampage (signatures drop 2, A18.17.17); null on every unit without it. */
+  rampage: RampageRules | null;
+  /** Signatures drop 2 (A18.17.17): Backstep, Tunnel and Overrun (`sig2bRules.ts`); null when the card uses none. */
+  sig2b: Sig2bRules | null;
 }
 
 /** A fort card in runtime units (DESIGN A16.14): distances in mlu, times in ticks, HP and damage whole. */
@@ -607,6 +615,10 @@ export interface EconRules {
    * whose first attack reaches this far, or a support follower, never blocks a raider.
    */
   raidLine: number;
+  /** Burn (signatures drop 2, A18.17.17): heals on a burning troop; null = they are not scaled. */
+  burn: BurnRules | null;
+  /** Spotting (signatures drop 2, A18.17.17); null = no troop fires beyond its range. */
+  spotting: SpottingRules | null;
 }
 
 export interface SimRules {
@@ -766,6 +778,7 @@ function attackRules(
     shatter: a.shatter === true,
     aim: a.aim === true,
     shove: a.shove && a.shove.every > 0 ? { every: Math.trunc(a.shove.every), kb: mlu(a.shove.knockback) } : null,
+    focus: focusRules(a),
   };
 }
 
@@ -829,6 +842,8 @@ function unitRules(def: UnitDef, idx: number, content: CompiledContent, battle: 
     rankGap: 0,
     rankCloseUp: 0,
     sig: sigUnitRules(def),
+    rampage: rampageRules(def),
+    sig2b: sig2bRules(def),
   };
   def.abilities.forEach((ab: AbilityDef, slot) => {
     switch (ab.kind) {
@@ -1263,6 +1278,8 @@ function econRules(content: CompiledContent, battle: BattleRulesLike): EconRules
     links: linkRules(content, battle.braceKnockbackResistBp),
     momentumStall: posOr(battle.momentumStallTicks, DEFAULT_BATTLE.momentumStallTicks),
     raidLine: mlu(posOr(e.formation?.meleeRangeLu, DEFAULT_RAID_LINE_LU)),
+    burn: burnRules(content),
+    spotting: spottingRules(content),
   };
 }
 

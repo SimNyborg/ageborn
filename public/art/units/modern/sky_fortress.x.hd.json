@@ -26,9 +26,9 @@
   },
   "sky_fortress_attack_b_01_team": {
    "frame": {
-    "x": 3237,
+    "x": 3234,
     "y": 2,
-    "w": 317,
+    "w": 316,
     "h": 202
    },
    "rotated": false,
@@ -36,7 +36,7 @@
    "spriteSourceSize": {
     "x": 359,
     "y": 302,
-    "w": 317,
+    "w": 316,
     "h": 202
    },
    "sourceSize": {
@@ -50,8 +50,8 @@
   },
   "sky_fortress_attack_b_02": {
    "frame": {
-    "x": 1151,
-    "y": 486,
+    "x": 1912,
+    "y": 429,
     "w": 375,
     "h": 204
    },
@@ -74,9 +74,9 @@
   },
   "sky_fortress_attack_b_02_team": {
    "frame": {
-    "x": 3237,
+    "x": 2953,
     "y": 414,
-    "w": 313,
+    "w": 312,
     "h": 211
    },
    "rotated": false,
@@ -84,7 +84,7 @@
    "spriteSourceSize": {
     "x": 364,
     "y": 301,
-    "w": 313,
+    "w": 312,
     "h": 211
    },
    "sourceSize": {
@@ -122,9 +122,9 @@
   },
   "sky_fortress_attack_b_03_team": {
    "frame": {
-    "x": 2908,
-    "y": 419,
-    "w": 313,
+    "x": 3269,
+    "y": 414,
+    "w": 312,
     "h": 207
    },
    "rotated": false,
@@ -132,7 +132,7 @@
    "spriteSourceSize": {
     "x": 364,
     "y": 301,
-    "w": 313,
+    "w": 312,
     "h": 207
    },
    "sourceSize": {
@@ -170,9 +170,9 @@
   },
   "sky_fortress_attack_b_04_team": {
    "frame": {
-    "x": 3237,
+    "x": 3234,
     "y": 208,
-    "w": 315,
+    "w": 314,
     "h": 202
    },
    "rotated": false,
@@ -180,7 +180,7 @@
    "spriteSourceSize": {
     "x": 362,
     "y": 303,
-    "w": 315,
+    "w": 314,
     "h": 202
    },
    "sourceSize": {
@@ -218,9 +218,9 @@
   },
   "sky_fortress_attack_b_05_team": {
    "frame": {
-    "x": 2909,
-    "y": 2,
-    "w": 323,
+    "x": 2906,
+    "y": 220,
+    "w": 322,
     "h": 176
    },
    "rotated": false,
@@ -228,7 +228,7 @@
    "spriteSourceSize": {
     "x": 353,
     "y": 305,
-    "w": 323,
+    "w": 322,
     "h": 176
    },
    "sourceSize": {
@@ -266,9 +266,9 @@
   },
   "sky_fortress_attack_b_06_team": {
    "frame": {
-    "x": 2577,
-    "y": 201,
-    "w": 327,
+    "x": 1151,
+    "y": 486,
+    "w": 325,
     "h": 187
    },
    "rotated": false,
@@ -276,7 +276,7 @@
    "spriteSourceSize": {
     "x": 349,
     "y": 305,
-    "w": 327,
+    "w": 325,
     "h": 187
    },
    "sourceSize": {
@@ -314,9 +314,9 @@
   },
   "sky_fortress_attack_b_07_team": {
    "frame": {
-    "x": 2908,
-    "y": 201,
-    "w": 325,
+    "x": 2906,
+    "y": 2,
+    "w": 324,
     "h": 214
    },
    "rotated": false,
@@ -324,7 +324,7 @@
    "spriteSourceSize": {
     "x": 351,
     "y": 305,
-    "w": 325,
+    "w": 324,
     "h": 214
    },
    "sourceSize": {
@@ -362,9 +362,9 @@
   },
   "sky_fortress_attack_alt_00_team": {
    "frame": {
-    "x": 1912,
-    "y": 429,
-    "w": 328,
+    "x": 1913,
+    "y": 2,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -372,7 +372,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -411,8 +411,8 @@
   "sky_fortress_attack_alt_01_team": {
    "frame": {
     "x": 1913,
-    "y": 2,
-    "w": 328,
+    "y": 201,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -420,7 +420,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -458,9 +458,9 @@
   },
   "sky_fortress_attack_alt_02_team": {
    "frame": {
-    "x": 1913,
-    "y": 201,
-    "w": 328,
+    "x": 2244,
+    "y": 2,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -468,7 +468,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -507,8 +507,8 @@
   "sky_fortress_attack_alt_03_team": {
    "frame": {
     "x": 2244,
-    "y": 400,
-    "w": 328,
+    "y": 201,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -516,7 +516,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -554,9 +554,9 @@
   },
   "sky_fortress_attack_alt_down_00_team": {
    "frame": {
-    "x": 2245,
-    "y": 2,
-    "w": 328,
+    "x": 2291,
+    "y": 400,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -564,7 +564,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -602,9 +602,9 @@
   },
   "sky_fortress_attack_alt_down_01_team": {
    "frame": {
-    "x": 2245,
-    "y": 201,
-    "w": 328,
+    "x": 2575,
+    "y": 2,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -612,7 +612,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -650,9 +650,9 @@
   },
   "sky_fortress_attack_alt_down_02_team": {
    "frame": {
-    "x": 2576,
-    "y": 400,
-    "w": 328,
+    "x": 2575,
+    "y": 201,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -660,7 +660,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -698,9 +698,9 @@
   },
   "sky_fortress_attack_alt_down_03_team": {
    "frame": {
-    "x": 2577,
-    "y": 2,
-    "w": 328,
+    "x": 2622,
+    "y": 400,
+    "w": 327,
     "h": 195
    },
    "rotated": false,
@@ -708,7 +708,7 @@
    "spriteSourceSize": {
     "x": 347,
     "y": 316,
-    "w": 328,
+    "w": 327,
     "h": 195
    },
    "sourceSize": {
@@ -776,7 +776,7 @@
   "format": "RGBA8888",
   "size": {
    "w": 3584,
-   "h": 692
+   "h": 676
   },
   "scale": "3",
   "ageborn": {

@@ -131,10 +131,12 @@ def shed_row(P, x0, n, y, z, w, h, d, roof=None):
             box(gw, (cx + w * (0.3 + 0.4 * k), y - d / 2 - 0.3, z + h * 0.5), (w * 0.08, 0.6, h * 0.28), p=5, cuts=1)
 
 
-def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=True, seed=0, smoke=0):
-    """A row of two-storey terraced houses: brick fronts, slate roofs, chimney pots, doors and windows."""
+def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=True, seed=0, smoke=0, wall=None, loom=False):
+    """A row of two-storey terraced houses: brick fronts, slate roofs, chimney pots, doors and windows. `wall` gives
+    other fronts (job 5: stone), `loom` a weavers' row's long band of windows along the top floor."""
     rnd = random.Random(seed)
-    gb, gb2 = P.g(K["brick"], outline=0.5), P.g(K["brick_dk"], outline=0.5)
+    wa, wb = wall or (K["brick"], K["brick_dk"])
+    gb, gb2 = P.g(wa, outline=0.5), P.g(wb, outline=0.5)
     gr = P.g(K["slate"], outline=0.5)
     gc = P.g(K["brick_dk"], outline=0.4)
     gp = P.g(K["copper"], outline=0.3)
@@ -157,8 +159,13 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
         box(gs, (cx - w * 0.22, fy, zz + h * 0.44), (w * 0.12, 0.7, 1.0), p=4, cuts=1)
         for k, wx in enumerate((cx + w * 0.16, cx - w * 0.16)):
             wz = zz + h * (0.28 if k == 0 else 0.72)
-            box(gw, (wx, fy, wz), (w * 0.1, 0.6, h * 0.12), p=5, cuts=1)
-            box(gs, (wx, fy - 0.2, wz - h * 0.13), (w * 0.12, 0.8, 0.8), p=4, cuts=1)
+            if loom and k == 1:
+                wx, wz = cx, zz + h * 0.74
+                box(gw, (wx, fy, wz), (w * 0.38, 0.6, h * 0.08), p=5, cuts=1)
+                box(gs, (wx, fy - 0.2, wz - h * 0.1), (w * 0.4, 0.8, 0.8), p=4, cuts=1)
+            else:
+                box(gw, (wx, fy, wz), (w * 0.1, 0.6, h * 0.12), p=5, cuts=1)
+                box(gs, (wx, fy - 0.2, wz - h * 0.13), (w * 0.12, 0.8, 0.8), p=4, cuts=1)
             if lights and rnd.random() < 0.45:
                 lit.append((wx, fy, wz))
     for p in lit:
@@ -167,6 +174,70 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
         cx = x0 + (1 + i * 3) * w
         st.amb("emit", "fx.p.smoke", (cx + w * 0.3, y + 4, z + (1 + i * 3) * step + h * 1.3 + 12), rate=0.45, speed=10, scale=1.0,
                tint=lt(K["smoke"], 0.2), alpha=0.4, life=2600)
+
+
+def foundry(P, x0, L, y, z, h, d):
+    """A foundry hall (job 5, in place of a second row of saw-tooth sheds): a long brick hall under a pitched slate roof,
+    a raised iron lantern along its ridge, tall dark doors."""
+    gb, gr = P.g(K["brick_dk"], outline=0.5), P.g(K["slate"], outline=0.5)
+    gw = P.g(K["window"], outline=0.0, highlight=False)
+    box(gb, (x0 + L / 2, y, z + h / 2), (L / 2, d / 2, h / 2), p=8, cuts=2)
+    kit.gable_roof(gr, x0 + L / 2, y, z + h, L, d, h * 0.34)
+    box(P.g(K["iron"], finish="metal", outline=0.4), (x0 + L / 2, y + 1, z + h + h * 0.34 + 2), (L / 2 - 8, d * 0.16, 3.0), p=6, cuts=1)
+    for k in range(int(L / 36)):
+        box(gw, (x0 + 18 + k * 36, y - d / 2 - 0.3, z + h * 0.32), (5, 0.6, h * 0.28), p=5, cuts=1)
+
+
+def mill_chimney(P, x, y, z, h, r):
+    """The mill's own chimney (job 5; Iron Valley's near piece): a square brick plinth with a stone cap, an octagonal
+    shaft tapering to a corbelled stone crown, soot at its mouth. Returns the mouth point."""
+    gb, gs = P.g(K["brick"], outline=0.6), P.g(K["stone"], outline=0.5)
+    box(gb, (x, y, z + h * 0.06), (r * 1.3, r * 1.3, h * 0.06), p=8, cuts=1)
+    box(gs, (x, y, z + h * 0.12 + 1.4), (r * 1.42, r * 1.42, 1.6), p=6, cuts=1)
+    z1 = z + h * 0.12 + 3.0
+    z2 = z + h * 0.92 + 3.0
+    gb.lathe([(0.01, 0), (r, 0), (r * 0.66, z2 - z1), (0.01, z2 - z1)], (x, y, z1), (x, y, z2), segs=8, rot=(0, 0, 22.5))
+    P.g(K["brick_dk"], outline=0.0).lathe([(r * 0.7, 0), (r * 0.69, 10), (r * 0.69, 10.4), (r * 0.7, 0.4)], (x, y, z2 - 14), (x, y, z2 - 3.6), segs=8,
+                                          rot=(0, 0, 22.5))
+    gs.lathe([(0.01, 0), (r * 0.7, 0), (r * 0.88, 3.0), (r * 0.88, 6.2), (r * 0.76, 7.6), (0.01, 7.6)], (x, y, z2), (x, y, z2 + 7.6), segs=8,
+             rot=(0, 0, 22.5))
+    P.g(K["soot"], outline=0.0, highlight=False).lathe([(0.01, 0), (r * 0.64, 0), (r * 0.64, 2.0), (0.01, 2.0)], (x, y, z2 + 7.4), (x, y, z2 + 9.4),
+                                                       segs=8, rot=(0, 0, 22.5))
+    return (x, y, z2 + 10)
+
+
+def cotton_mill(P, st, x, y, z, w, floors, fh=26.0, d=40.0):
+    """A cotton mill (job 5; Iron Valley's landmark, right of centre): a long block of brick storeys with stone string
+    courses and rows of tall windows, a low slate roof, a stair tower at its left end with a pyramid cap, the engine
+    house at its right end with its great arched window."""
+    gb, gs = P.g(K["brick"], outline=0.6), P.g(K["stone"], outline=0.3)
+    gr, gw = P.g(K["slate"], outline=0.5), P.g(K["window"], outline=0.0, highlight=False)
+    H = floors * fh
+    box(gb, (x, y, z + H / 2), (w / 2, d / 2, H / 2), p=8, cuts=2)
+    fy = y - d / 2 - 0.3
+    n = int(w / 17)
+    rnd = random.Random(int(x))
+    for f in range(floors):
+        zf = z + f * fh
+        if f:
+            box(gs, (x, fy + 0.2, zf), (w / 2 + 0.6, 0.8, 1.0), p=4, cuts=1)
+        for k in range(n):
+            wx = x - w / 2 + (k + 0.5) * w / n
+            box(gw, (wx, fy, zf + fh * 0.5), (w / n * 0.26, 0.6, fh * 0.3), p=5, cuts=1)
+            if rnd.random() < 0.12:
+                st.light((wx, fy - 0.6, zf + fh * 0.5), 4.5)
+    kit.gable_roof(gr, x, y, z + H, w + 2, d, 16)
+    tx = x - w / 2 - 9
+    box(gb, (tx, y - 4, z + (H + 30) / 2), (11, 13, (H + 30) / 2), p=8, cuts=2)
+    for f in range(floors + 1):
+        box(gw, (tx, y - 17.3, z + f * fh + fh * 0.5), (2.6, 0.6, fh * 0.22), p=5, cuts=1)
+    gr.lathe([(0.01, 0), (17, 0), (0.01, 20)], (tx, y - 4, z + H + 30), (tx, y - 4, z + H + 50), segs=4, rot=(0, 0, 45))
+    ex = x + w / 2 + 14
+    box(gb, (ex, y + 2, z + 36), (14, 16, 36), p=8, cuts=2)
+    kit.gable_roof(gr, ex, y + 2, z + 72, 30, 34, 12, along_x=False)
+    pts = [(ex - 6, z + 14), (ex + 6, z + 14), (ex + 6, z + 46)] + [(ex + 6 * math.cos(math.pi * k / 8), z + 46 + 6 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(ex - 6, z + 46)]
+    gw.slab(pts, y + 2 - 16.4, 1.0)
+    st.light((ex, y - 15, z + 34), 5)
 
 
 def back(st, P):
@@ -205,10 +276,11 @@ def far(st, P):
     pt.g(K["slate"], outline=0.4).lathe([(0, 0), (22, 0), (0.4, 12), (0, 13)], (-36, 250, 164), (-36, 250, 177), segs=4,
                                        rot=(0, 0, 45), squash=(1.0, 0.5))
     terrace_row(pt, st, -230, 6, 270, 70, w=20, h=18, d=14, step=9, lights=True, seed=1)
-    terrace_row(pt, st, 1180, 6, 270, 110, w=20, h=18, d=14, step=-7, lights=True, seed=2)
-    # saw-tooth works sheds on the valley floor (below the viaduct's deck)
+    # (job 5: the right flank's row is stone weavers' cottages with their long top-floor windows, not a second brick row)
+    terrace_row(pt, st, 1180, 6, 270, 110, w=20, h=18, d=14, step=-7, lights=True, seed=2, wall=(K["stone"], dk(K["stone"], 0.1)), loom=True)
+    # saw-tooth weaving sheds and a foundry hall on the valley floor (below the viaduct's deck)
     shed_row(pt, 210, 8, 196, 10, 28, 34, 24)
-    shed_row(pt, 760, 6, 192, 14, 30, 30, 24)
+    foundry(pt, 760, 186, 192, 14, 38, 26)
     # the viaduct across the valley
     viaduct(pt, DECK["x0"], DECK["x1"], DECK["y"], DECK["z"], 13, foot=-10)
     # the embankments where the viaduct meets the valley sides
@@ -216,8 +288,8 @@ def far(st, P):
     for x, seed in ((-150, 21), (1340, 22)):
         rock(ge, (x, 290, 40), (120, 26, 104), seed=seed, jag=0.04, p=2.4)
     # chimneys with their smoke
-    for x, y, z, h, r in ((150, 330, 20, 230, 11.0), (470, 340, 10, 270, 13.0), (518, 350, 10, 210, 10.5), (1010, 336, 20, 250, 12.0),
-                          (1290, 300, 80, 170, 9.0)):
+    # (job 5: three, of three heights, in place of five; the mill's own chimney stands near on the right)
+    for x, y, z, h, r in ((150, 330, 20, 230, 11.0), (470, 340, 10, 270, 13.0), (1290, 300, 80, 170, 9.0)):
         top = chimney(pt, x, y, z, h, r)
         st.amb("emit", "fx.p.smoke", top, rate=0.9, speed=12, scale=2.6, tint=lt(K["smoke"], 0.1), alpha=0.5, life=3600)
     # gas holders
@@ -253,7 +325,12 @@ def mid(st, P):
                        flat=0.6)
     # terraced rows on the bank, left and right
     terrace_row(pt, st, -240, 9, 76, 38, w=30, h=30, d=22, step=1.6, seed=3, smoke=2)
-    terrace_row(pt, st, 1000, 8, 76, 40, w=30, h=30, d=22, step=-1.2, seed=4, smoke=1)
+    terrace_row(pt, st, 1066, 7, 76, 40, w=30, h=30, d=22, step=-1.2, seed=4, smoke=1)
+    # the cotton mill by the canal (job 5: Iron Valley's landmark, its roof over the viaduct's deck) and the mill's own
+    # chimney at the bank's front (the near piece), smoking
+    cotton_mill(pt, st, 886, 116, 40, 168, 5)
+    top = mill_chimney(pt, 958, 42, 34, 246, 15)
+    st.amb("emit", "fx.p.smoke", top, rate=0.8, speed=12, scale=2.2, tint=lt(K["smoke"], 0.1), alpha=0.45, life=3400)
     # the brick works with a bottle kiln (x 280-500)
     gb = pt.g(K["brick_dk"], outline=0.5)
     gr = pt.g(K["slate_dk"], outline=0.5)
@@ -299,13 +376,24 @@ def mid(st, P):
     gbar = pt.g(K["iron"], finish="metal", outline=0.4)
     for x in (226, 234, 242, 980):
         cyl(gbar, (x, 30, 36), (x, 30, 46), 3.4, bevel=0.6, segs=12)
-    # lamp posts (lit under night skies)
-    gp = pt.g(K["iron_dk"], outline=0.3)
-    for x in (-130, 120, 320, 690, 940, 1240):
-        gp.capsule((x, 24, 34), (x, 24, 96), 1.2)
-        gp.capsule((x, 24, 96), (x + 6, 24, 98), 0.9)
-        box(pt.g(K["cream"], outline=0.3), (x + 7, 23, 95), (2.6, 2.2, 3.2), p=4, cuts=1)
-        st.light((x + 7, 22, 95), 7)
+    # lamp posts (lit under night skies; job 5: three builds, in place of six of one): a swan-neck by the terrace, a
+    # lantern on a fluted column with its ladder bar by the works, a double-armed lamp at the lock
+    gp, glm = pt.g(K["iron_dk"], outline=0.3), pt.g(K["cream"], outline=0.3)
+    gp.capsule((-130, 24, 34), (-130, 24, 96), 1.2)
+    gp.capsule((-130, 24, 96), (-124, 24, 98), 0.9)
+    box(glm, (-123, 23, 95), (2.6, 2.2, 3.2), p=4, cuts=1)
+    st.light((-123, 22, 95), 7)
+    gp.capsule((236, 24, 34), (236, 24, 44), 2.6, 1.8)
+    gp.capsule((236, 24, 44), (236, 24, 88), 1.3)
+    gp.capsule((229, 24, 80), (243, 24, 80), 0.7)
+    box(glm, (236, 23, 93), (3.0, 2.6, 4.0), p=4, cuts=1)
+    gp.lathe([(0.01, 0), (4.2, 0), (0.6, 4.0), (0.01, 4.6)], (236, 24, 97), (236, 24, 101.6), segs=6)
+    st.light((236, 22, 93), 7)
+    gp.capsule((700, 24, 34), (700, 24, 104), 1.3)
+    for sx in (-1, 1):
+        gp.capsule((700, 24, 98), (700 + sx * 9, 24, 101), 0.8)
+        box(glm, (700 + sx * 10, 23, 98), (2.4, 2.0, 3.0), p=4, cuts=1)
+        st.light((700 + sx * 10, 22, 98), 6)
     pt.flush(st)
 
 
@@ -437,9 +525,11 @@ def vg_back(st, P):
     pt = Parts()
     gr, gs = pt.g(hz(VG["mount"], 0.26), outline=0.0), pt.g(hz(VG["snow"], 0.1), outline=0.0)
     rnd = random.Random(5)
-    for i, x in enumerate((-260, -100, 60, 240, 420, 600, 760, 900, 1040, 1200, 1360, 1500)):
-        h = rnd.uniform(220, 330) if not (720 <= x <= 1000) else rnd.uniform(90, 120)
-        kit.peak(gr, gs, x, 1500 + rnd.uniform(-60, 60), -60, rnd.uniform(130, 180), h, seed=80 + i, snow=rnd.uniform(0.72, 0.84), jag=0.18)
+    # (job 5: one massif with its main summit left of the gorge, a lower ridge falling away to the right and a far
+    # second group, in place of twelve peaks at even steps)
+    for i, (x, h, rx, sn) in enumerate(((-250, 236, 150, 0.8), (-90, 292, 170, 0.76), (110, 352, 196, 0.7), (300, 262, 150, 0.78), (470, 214, 140, 0.82),
+                                        (620, 160, 130, 0.86), (880, 104, 150, 0.92), (1150, 270, 180, 0.76), (1330, 224, 130, 0.8), (1500, 300, 170, 0.74))):
+        kit.peak(gr, gs, x, 1500 + rnd.uniform(-60, 60), -60, rx, h, seed=80 + i, snow=sn, jag=0.18)
     pt.flush(st)
 
 
@@ -541,9 +631,17 @@ def vg_far(st, P):
                                         rot=(0, 0, 45), squash=(1.0, 0.5))
     st.light((872, vy + 7, dz + 14), 5)
     gpl = pt.g(VG["wood"], outline=0.3)
-    for x in (-180, 0, 760, 960, 1160, 1360):
+    gwr = pt.g(VG["iron_dk"], outline=0.0, highlight=False)
+    xs = (760, 960, 1160, 1360)
+    for x in xs:
         gpl.capsule((x, vy - 14, dz), (x, vy - 14, dz + 40), 1.0)
         gpl.capsule((x - 6, vy - 14, dz + 36), (x + 6, vy - 14, dz + 36), 0.7)
+    # (job 5: the wires between them, so the poles read as one line)
+    for a, b in zip(xs, xs[1:]):
+        for dx in (-5, 5):
+            pts = [(a + dx + (b - a) * t, vy - 14, dz + 37 - 7 * math.sin(math.pi * t)) for t in (0, 0.25, 0.5, 0.75, 1.0)]
+            for p_, q_ in zip(pts, pts[1:]):
+                gwr.capsule(p_, q_, 0.3)
     pt.flush(st)
 
 
@@ -556,13 +654,32 @@ def vg_mid(st, P):
         x = -300 + i * 130
         rock(g, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
     gg = pt.g(VG["grass_dk"], finish="hair", outline=0.3)
-    for i in range(50):
+    for i in range(34):            # (job 5: 34 tufts, from 50: the strip's bytes went to the trees and the wires)
         kit.round_bush(gg, rnd.uniform(-250, 1450), rnd.uniform(26, 44), rnd.uniform(4, 7), seed=1000 + i, z=rnd.uniform(36, 46), flat=0.6)
     # pines in clusters
     gp, gp2, gt = pt.g(VG["pine"], outline=0.5), pt.g(VG["pine_dk"], outline=0.5), pt.g(VG["wood"], outline=0.4)
-    for i, (x, h) in enumerate(((-220, 170), (-176, 136), (-120, 186), (-70, 126), (140, 150), (180, 120), (640, 160), (690, 130),
-                                (900, 176), (944, 140), (1110, 160), (1160, 190), (1210, 136), (1380, 170), (1430, 138))):
+    # (job 5: spruce stands of different sizes, a larch and a pair of birches among them, and one great Scots pine at the
+    # bank's front, in place of fifteen spruces of one build)
+    for i, (x, h) in enumerate(((-220, 170), (-176, 136), (-120, 186), (140, 150), (180, 120), (640, 160), (1110, 160), (1160, 190), (1380, 170),
+                                (1430, 138))):
         kit.spruce(gp if i % 2 else gp2, None, gt, x, 66 + (i % 3) * 8, h, h * 0.2, seed=700 + i, z=28, tiers=4, snow=False)
+    glr = pt.g(mixc(VG["pine_lt"], VG["grass"], 0.35), outline=0.5)
+    for i, (x, h) in enumerate(((692, 122),)):      # a larch: slim, light, many short tiers
+        kit.spruce(glr, None, gt, x, 72, h, h * 0.15, seed=760 + i, z=28, tiers=6, snow=False)
+    gbc, gbc2, gbt, gbm = pt.g(mixc(VG["grass"], VG["pine_lt"], 0.5), outline=0.4), pt.g(VG["grass"], outline=0.4), pt.g(0xD8D4CA, outline=0.4), \
+        pt.g(0x45433F, outline=0.0)
+    kit.birch(gbc, gbc2, gbt, gbm, 1214, 64, 120, 40, seed=731, z=34, lean=0.05)
+    kit.birch(gbc2, gbc, gbt, gbm, 1236, 72, 92, 32, seed=732, z=34, lean=-0.07)
+    # the Scots pine: a tall bare trunk, orange-brown above, a kink, and its crown in flat dark plates
+    gsc, gsc2 = pt.g(VG["pine_dk"], outline=0.5), pt.g(VG["pine"], outline=0.5)
+    gbk, gbk2 = pt.g(0x6A4E3E, outline=0.5), pt.g(0xA0664A, outline=0.5)
+    gbk.capsule((926, 40, 28), (934, 40, 124), 7.6, 5.6)
+    gbk2.capsule((934, 40, 120), (924, 40, 188), 5.6, 3.6)
+    gbk2.capsule((926, 40, 172), (900, 40, 198), 3.0, 1.8)
+    gbk2.capsule((928, 40, 166), (964, 40, 194), 3.2, 1.8)
+    for k, (cx_, cz_, rx_, rz_) in enumerate(((898, 204, 32, 17), (962, 198, 34, 17), (930, 216, 42, 22), (910, 236, 28, 15), (952, 234, 26, 14),
+                                              (932, 248, 20, 11))):
+        (gsc if k % 2 else gsc2).blob((cx_, 40 - k % 2 * 3, cz_), (rx_, rx_ * 0.62, rz_), p=2.2, cuts=3)
     # the signal box (x 330): brick base, a timber cabin with a band of windows, a hipped slate roof
     gb, gw = pt.g(VG["brick"], outline=0.5), pt.g(VG["cream"], outline=0.5)
     box(gb, (330, 84, 54), (30, 18, 16), p=6, cuts=2)
@@ -596,17 +713,28 @@ def vg_mid(st, P):
     gid.capsule((498, 70, 112), (486, 66, 100), 2.0, 1.6)
     # telegraph poles with wires
     gpo = pt.g(VG["wood"], outline=0.4)
-    xs = list(range(-240, 1500, 160))
-    for x in xs:
-        gpo.capsule((x, 50, 40), (x, 50, 150), 1.6)
-        gpo.capsule((x - 9, 50, 142), (x + 9, 50, 142), 1.0)
-    gins = pt.g(VG["cream"], outline=0.0)
-    for x in xs:
+    # (job 5: the poles stand at the line's own steps, a little out of true, and carry their wires; the pole by the Scots
+    # pine is left out)
+    gins, gwi = pt.g(VG["cream"], outline=0.0), pt.g(mixc(VG["iron_dk"], VG["grass"], 0.35), outline=0.0, highlight=False)
+    poles = [(-240, 150, 0.0), (-80, 146, 1.5), (80, 152, -1.0), (240, 148, 0.5), (424, 150, -1.5), (580, 144, 1.0), (730, 150, 0.0),
+             (1090, 148, -1.0), (1250, 152, 1.5), (1410, 146, -0.5)]
+    tops = []
+    for x, h, lean in poles:
+        gpo.capsule((x, 50, 40), (x + lean, 50, 40 + h), 1.6)
+        gpo.capsule((x + lean - 9, 50, 32 + h), (x + lean + 9, 50, 32 + h), 1.0)
         for dx in (-7, 7):
-            gins.sphere((x + dx, 49, 144), 1.4, cuts=2)
+            gins.sphere((x + lean + dx, 49, 34 + h), 1.4, cuts=2)
+        tops.append((x + lean, 34 + h))
+    for (ax, az), (bx, bz) in zip(tops, tops[1:]):
+        if bx - ax > 200:
+            continue
+        for dx in (-7, 7):
+            pts = [(ax + dx + (bx - ax) * t, 49, az + (bz - az) * t - 9 * math.sin(math.pi * t)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+            for p_, q_ in zip(pts, pts[1:]):
+                gwi.capsule(p_, q_, 0.24)      # (thin and a step lighter: two dark lines read across the viaduct's arches)
     # boulders and a lamp by the box
     gr = pt.g(VG["stone_dk"], outline=0.5)
-    for i in range(12):
+    for i in range(6):             # (job 5: six, from twelve)
         rock(gr, (rnd.uniform(-240, 1440), rnd.uniform(34, 50), 38), (rnd.uniform(7, 12), 7, rnd.uniform(5, 8)), seed=900 + i, jag=0.2)
     gpo.capsule((262, 60, 40), (262, 60, 100), 1.2)
     box(pt.g(VG["cream"], outline=0.3), (268, 59, 99), (2.8, 2.4, 3.4), p=4, cuts=1)
@@ -686,7 +814,11 @@ def zd_back(st, P):
     rnd = random.Random(5)
     for k in range(16):
         x = 1050 + k * 26 + rnd.uniform(-6, 6)
+        if k in (5, 6, 11):         # job 5: the town in three clusters, not one even row
+            continue
         box(gt, (x, 1440, 120 + 6), (9, 6, rnd.uniform(6, 12)), p=8, cuts=1)
+    cyl(gt, (1200, 1440, 120), (1200, 1440, 150), 4.0, 3.6, bevel=0.3, segs=8)
+    gt.lathe([(0.01, 0), (4.4, 0), (0.3, 22), (0.01, 23)], (1200, 1440, 150), (1200, 1440, 173), segs=8)
     for x in (1100, 1230, 1330):
         cyl(gt, (x, 1440, 120), (x, 1440, 120 + rnd.uniform(46, 60)), 3.0, 2.2, bevel=0.3, segs=10)
     pt.flush(st)
@@ -760,22 +892,37 @@ def zd_far(st, P):
     box(pt.g(ZD["brick"], outline=0.4), (mx + 22, my + 4, fz + 8), (12, 10, 8), p=8, cuts=1)
     kit.gable_roof(pt.g(ZD["roof"], outline=0.3), mx + 22, my + 4, fz + 16, 26, 22, 8)
     st.light((mx, my - 6, fz + mh - 4), 4)
-    # a second, shorter mast farther out on the field with a smaller airship moored nose-on to it (static)
-    m2x, m2y, m2h = 1010.0, 520.0, 120.0
-    kit.lattice_mast(gi, m2x, m2y, fz, m2h, base=13, segs=10)
+    # a stub mast farther out on the field with a smaller airship moored nose-on to it (static; job 5: a squat tripod on its
+    # rail bogie, not a second lattice tower)
+    m2x, m2y, m2h = 1010.0, 520.0, 74.0
+    for dx, dy in ((-18, -8), (18, -8), (0, 16)):
+        gi.capsule((m2x + dx, m2y + dy, fz + 6), (m2x, m2y, fz + m2h - 4), 1.8, 1.2)
+    for t in (0.3, 0.6):
+        gi.capsule((m2x - 18 * (1 - t), m2y - 8 * (1 - t), fz + 6 + (m2h - 10) * t), (m2x + 18 * (1 - t), m2y - 8 * (1 - t), fz + 6 + (m2h - 10) * t), 0.8)
+    box(pt.g(ZD["iron"], finish="metal", outline=0.4), (m2x, m2y, fz + 3), (24, 12, 3), p=6, cuts=1)
     cyl(pt.g(ZD["iron"], outline=0.4), (m2x, m2y, fz + m2h - 5), (m2x, m2y, fz + m2h - 1), 6, bevel=0.4, segs=12)
     fauna.airship(size=1.25, envelope="#D2CABA")(kit.StaticRig(pt, (m2x - 50, m2y - 2, fz + m2h - 6)))
     st.light((m2x, m2y - 5, fz + m2h - 3), 3)
-    # a row of workshops along the field's far edge (brick, sawtooth roofs)
+    # the works along the field's far edge (job 5: a saw-tooth shed, a row of poplars, the envelope works with a water tank
+    # on its roof and a low store, in place of nine of one block)
     gws, gws2 = pt.g(mixc(ZD["brick"], ZD["hill"], 0.2), outline=0.3), pt.g(mixc(ZD["roof"], ZD["hill"], 0.2), outline=0.2)
-    for k in range(9):
-        x = 640 + k * 62
-        box(gws, (x, 720, fz + 12), (28, 16, 12), p=8, cuts=1)
-        for j in range(3):
-            gws2.slab([(x - 28 + j * 18.7, fz + 24), (x - 9.3 + j * 18.7, fz + 24), (x - 9.3 + j * 18.7, fz + 33)], 720, 30)
+    box(gws, (750, 720, fz + 12), (110, 16, 12), p=8, cuts=1)
+    for j in range(7):
+        gws2.slab([(640 + j * 31.4, fz + 24), (640 + (j + 1) * 31.4, fz + 24), (640 + (j + 1) * 31.4, fz + 34)], 720, 30)
+    gpp = pt.g(mixc(ZD["grass_dk"], ZD["hill"], 0.15), outline=0.2)
+    for k, (x, h) in enumerate(((888, 46), (900, 54), (913, 50), (927, 58), (940, 44))):
+        gpp.blob((x, 734, fz + h * 0.5), (4.6, 4.0, h * 0.5), p=2.0, cuts=3)
+    box(gws, (1010, 716, fz + 20), (40, 18, 20), p=8, cuts=1)
+    kit.gable_roof(gws2, 1010, 716, fz + 40, 82, 38, 12)
+    gwt_ = pt.g(mixc(ZD["iron"], ZD["hill"], 0.2), outline=0.3)
+    for dx in (-6, 6):
+        gwt_.capsule((1030 + dx, 712, fz + 46), (1030 + dx, 712, fz + 58), 0.7)
+    cyl(gwt_, (1030, 712, fz + 58), (1030, 712, fz + 70), 9, bevel=0.6, segs=14)
+    box(gws, (1110, 726, fz + 8), (30, 14, 8), p=8, cuts=1)
+    box(gws2, (1110, 726, fz + 16.6), (31, 15, 0.8), p=6, cuts=1)
     # 4. gas holders between the hangars and the mast (the gas works that fill the airships), a rail siding
     # with tank wagons in front of them, a boiler house with its chimney far right, huts
-    for (x, y, r, h, f) in ((468, 640, 44, 96, 0.72), (574, 664, 36, 80, 0.5), (1210, 600, 40, 84, 0.6)):
+    for (x, y, r, h, f) in ((468, 640, 44, 96, 0.72), (574, 664, 36, 80, 0.5)):
         _gas_holder_zd(pt, x, y, fz, r, h, f)
     grl, gwg, gwg2 = pt.g(ZD["iron_dk"], outline=0.0), pt.g(ZD["tank"], finish="metal", outline=0.4), pt.g(ZD["iron_dk"], outline=0.3)
     for dy in (-3, 3):
@@ -794,12 +941,19 @@ def zd_far(st, P):
     kit.gable_roof(pt.g(ZD["roof"], outline=0.3), 1340, 500, fz + 32, 72, 40, 14)
     cyl(pt.g(ZD["brick_dk"], outline=0.4), (1370, 508, fz), (1370, 508, fz + 96), 5.0, 3.4, bevel=0.5, segs=12)
     st.amb("emit", "bd.puff", (1370, 508, fz + 104), rate=0.6, speed=10, scale=1.1, tint=0xE2E0DA, alpha=0.4, life=3600, drift=7)
+    # huts on the field (job 5: three builds, in place of five of one): a gabled crew hut, the brick field office with its
+    # parapet, a lean-to store
     gh = pt.g(ZD["wood"], outline=0.3)
-    for k, x in enumerate((-200, -150, 880, 960, 1440)):
-        box(gh, (x, 440, fz + 7), (14, 9, 7), p=8, cuts=1)
-        kit.gable_roof(pt.g(ZD["roof"], outline=0.2), x, 440, fz + 14, 30, 20, 6)
-        if k in (0, 2):
-            st.light((x - 4, 430, fz + 6), 3)
+    box(gh, (-200, 440, fz + 7), (14, 9, 7), p=8, cuts=1)
+    kit.gable_roof(pt.g(ZD["roof"], outline=0.2), -200, 440, fz + 14, 30, 20, 6)
+    st.light((-204, 430, fz + 6), 3)
+    gbo = pt.g(ZD["brick"], outline=0.3)
+    box(gbo, (900, 440, fz + 10), (20, 10, 10), p=8, cuts=1)
+    box(gbo, (900, 440, fz + 21), (21, 11, 1.4), p=6, cuts=1)
+    box(pt.g(ZD["dark"], outline=0.0, highlight=False), (892, 429.6, fz + 9), (3, 0.5, 4), p=4, cuts=1)
+    st.light((906, 429, fz + 10), 3)
+    box(gh, (1440, 440, fz + 6), (12, 8, 6), p=8, cuts=1)
+    pt.g(ZD["roof"], outline=0.2).slab([(1426, fz + 12), (1454, fz + 12), (1454, fz + 16), (1426, fz + 20)], 440, 20)
     for l in lamps:
         st.light(l, 5)
     pt.flush(st)
@@ -839,25 +993,50 @@ def zd_mid(st, P):
         rock(g if i % 2 else g2, (-300 + i * 130, 80, 8), (96, 60, 40 + rnd.uniform(0, 8)), seed=i, jag=0.05, p=2.4)
     pt.g(ZD["cinder"], outline=0.0).blob((600, 60, 41), (900, 20, 1.2), p=4, cuts=2)
     # 1. the ground crew's huts (timber with corrugated roofs), lit windows
-    for k, (x, w) in enumerate(((-180, 54), (-90, 40), (420, 50), (1100, 56), (1200, 44))):
+    # (job 5: three builds, in place of five of one: the crew hut, the mess hut with its veranda, the brick store)
+    for k, (x, w, kind) in enumerate(((-180, 54, "hut"), (420, 50, "mess"), (1100, 56, "store"))):
+        gd = pt.g(ZD["dark"], outline=0.0, highlight=False)
+        if kind == "store":
+            box(pt.g(ZD["brick"], outline=0.5), (x, 110, 40 + 16), (w / 2, 16, 16), p=8, cuts=2)
+            box(pt.g(ZD["brick_dk"], outline=0.5), (x, 110, 40 + 33), (w / 2 + 1.5, 17, 1.8), p=6, cuts=1)
+            gd.slab([(x - 8, 40), (x + 8, 40), (x + 8, 62), (x - 8, 62)], 93.6, 0.6)
+            continue
         box(pt.g(ZD["wood"], outline=0.5), (x, 110, 40 + 14), (w / 2, 16, 14), p=8, cuts=2)
         kit.gable_roof(pt.g(ZD["roof"], finish="metal", outline=0.5), x, 110, 68, w + 4, 34, 12)
-        gd = pt.g(ZD["dark"], outline=0.0, highlight=False)
         for j in range(2):
             gd.slab([(x - w * 0.3 + j * w * 0.5 - 3, 50), (x - w * 0.3 + j * w * 0.5 + 3, 50), (x - w * 0.3 + j * w * 0.5 + 3, 58),
                      (x - w * 0.3 + j * w * 0.5 - 3, 58)], 93.6, 0.6)
-        if k % 2 == 0:
-            st.light((x - w * 0.3, 92, 54), 4)
+        st.light((x - w * 0.3, 92, 54), 4)
+        if kind == "mess":
+            gvp = pt.g(ZD["wood_dk"], outline=0.4)
+            for px in (x - w / 2, x, x + w / 2):
+                gvp.capsule((px, 86, 40), (px, 86, 60), 1.0)
+            pt.g(ZD["roof"], finish="metal", outline=0.4).slab([(x - w / 2 - 3, 60), (x + w / 2 + 3, 60), (x + w / 2 + 3, 64), (x - w / 2 - 3, 64)], 88, 16,
+                                                               rot=(-14, 0, 0), origin=(x, 88, 62))
     # 2. cable winches: drums of mooring line on iron frames
     gi, gw = pt.g(ZD["iron_dk"], outline=0.4), pt.g(ZD["iron"], finish="metal", outline=0.4)
-    for (x, y) in ((160, 70), (620, 66), (900, 72)):
-        for sx in (-8, 8):
-            gi.capsule((x + sx, y, 40), (x + sx, y, 56), 1.2)
-        cyl(gw, (x - 7, y, 54), (x + 7, y, 54), 6.0, bevel=0.6, segs=16)
-        pt.g(ZD["dark"], outline=0.0).capsule((x - 7, y - 6.2, 54), (x + 7, y - 6.2, 54), 1.2)
-    # 3. searchlight towers (lit at night), fuel tanks, gas cylinder racks, crates
-    for (x, h) in ((40, 110), (760, 120), (1320, 106)):
-        _searchlight_tower(pt, st, x, 96, 40, h)
+    for sx in (-8, 8):
+        gi.capsule((160 + sx, 70, 40), (160 + sx, 70, 56), 1.2)
+    cyl(gw, (153, 70, 54), (167, 70, 54), 6.0, bevel=0.6, segs=16)
+    pt.g(ZD["dark"], outline=0.0).capsule((153, 63.8, 54), (167, 63.8, 54), 1.2)
+    # (job 5: a capstan in place of a second and a third drum winch: an upright iron drum on its base, its bars)
+    cyl(gi, (1086, 74, 40), (1086, 74, 44), 9.0, bevel=0.6, segs=16)
+    cyl(gw, (1086, 74, 44), (1086, 74, 56), 6.0, 5.0, bevel=0.6, segs=16)
+    for a in (0.3, 1.9, 3.5, 5.1):
+        gi.capsule((1086, 74, 54), (1086 + math.cos(a) * 14, 74 + math.sin(a) * 8, 55), 0.8)
+    # 3. searchlight towers (lit at night; job 5: two, the second a timber tower), fuel tanks, gas cylinder racks, crates
+    _searchlight_tower(pt, st, 40, 96, 40, 110)
+    gtt_ = pt.g(ZD["wood_dk"], outline=0.4)
+    for sx in (-6, 6):
+        gtt_.capsule((1320 + sx, 96, 40), (1320 + sx * 0.5, 96, 140), 1.4)
+    for k in range(5):
+        gtt_.capsule((1320 - 6 + k * 0.6, 95, 44 + k * 19), (1320 + 6 - (k + 1) * 0.6, 95, 44 + (k + 1) * 19), 0.7)
+    box(pt.g(ZD["wood"], outline=0.4), (1320, 96, 141), (8, 8, 1.4), p=5, cuts=1)
+    cyl(pt.g(ZD["lamp"], outline=0.4), (1318, 96, 147), (1324, 93, 148), 3.6, bevel=0.4, segs=12)
+    st.light((1324, 92, 147), 6)
+    # the near piece (job 5): the tail of an airship's hull frame on its timber cradles on the apron, turned so its length
+    # shows: main rings of duralumin girders narrowing to the tail cone's point, stringers, wire bracing in some panels
+    _hull_section(pt, 850, 60, 40, 58, 150, 24.0)
     gt = pt.g(ZD["tank"], finish="metal", outline=0.5)
     for (x, r) in ((290, 16), (320, 14)):
         cyl(gt, (x, 94, 40), (x, 94, 40 + r * 2.2), r, bevel=1.2, segs=20)
@@ -898,11 +1077,47 @@ def zd_mid(st, P):
         cyl(gbr, (x, y, 40), (x, y, 50), 4.0, bevel=0.6, segs=12)
     for k in range(7):
         gsb.blob((470 + (k % 4) * 9 + (k // 4) * 4.5, 66, 42 + (k // 4) * 4.4), (5, 3.4, 2.4), p=2.6, cuts=2)
-    for x in (-40, 360, 980):
-        gfp.capsule((x, 60, 40), (x, 60, 92), 0.9)
-        box(pt.g(ZD["lamp"], outline=0.3), (x, 60, 95), (2.6, 2.6, 3.4), p=4, cuts=1)
-        st.light((x, 57, 95), 4)
+    for x, h in ((-40, 52), (1180, 64)):
+        gfp.capsule((x, 60, 40), (x, 60, 40 + h), 0.9)
+        box(pt.g(ZD["lamp"], outline=0.3), (x, 60, 43 + h), (2.6, 2.6, 3.4), p=4, cuts=1)
+        st.light((x, 57, 43 + h), 4)
     pt.flush(st)
+
+
+def _hull_section(pt, x, y, z, R, L, yaw):
+    """The tail of an airship's hull frame (job 5; Zeppelin Docks' near piece): four main rings of duralumin girders
+    along an axis turned `yaw` degrees from the strip, narrowing to the tail cone's point, stringers along their nodes,
+    wire bracing in some panels, the frame on two timber cradles."""
+    n = 15
+    a = math.radians(yaw)
+    d = (math.cos(a), math.sin(a))
+    u = (-math.sin(a), math.cos(a))
+    cz = z + R + 10
+    gd, gd2 = pt.g(0xA8A69E, finish="metal", outline=0.45), pt.g(0x8E8C86, finish="metal", outline=0.3)
+    gwi = pt.g(ZD["iron_dk"], outline=0.0, highlight=False)
+    rings = []
+    for s_, f in ((-0.5, 1.0), (-0.17, 0.97), (0.16, 0.84), (0.5, 0.52)):
+        cx, cy = x + d[0] * L * s_, y + d[1] * L * s_
+        r = R * f
+        rings.append([(cx + u[0] * r * math.sin(2 * math.pi * k / n), cy + u[1] * r * math.sin(2 * math.pi * k / n), cz + r * math.cos(2 * math.pi * k / n))
+                      for k in range(n)])
+    tip = (x + d[0] * L * 0.74, y + d[1] * L * 0.74, cz)
+    for q, ring in enumerate(rings):
+        for k in range(n):
+            gd.capsule(ring[k], ring[(k + 1) % n], 1.8 - 0.25 * q)
+    for q in range(len(rings)):
+        for k in range(n):
+            p0 = rings[q][k]
+            p1 = rings[q + 1][k] if q + 1 < len(rings) else tip
+            gd2.capsule(p0, p1, 0.9)
+            if q + 1 < len(rings) and (k + q) % 3 == 0:
+                gwi.capsule(p0, rings[q + 1][(k + 1) % n], 0.3)
+    gw = pt.g(ZD["wood"], outline=0.45)
+    for s_ in (-0.5, -0.1):
+        cx, cy = x + d[0] * L * s_, y + d[1] * L * s_
+        box(gw, (cx, cy, z + 6), (14, 10, 6), p=6, cuts=1, rot=(0, 0, yaw))
+        gw.capsule((cx - u[0] * 18, cy - u[1] * 18, z + 12), (cx - u[0] * 8, cy - u[1] * 8, cz - R * 0.86), 1.6)
+        gw.capsule((cx + u[0] * 18, cy + u[1] * 18, z + 12), (cx + u[0] * 8, cy + u[1] * 8, cz - R * 0.86), 1.6)
 
 
 def zd_props():
@@ -954,10 +1169,14 @@ class _Shift:
 
 SCENES = {
     "classic": Scene("industrial", "classic", PAL, far, mid, back=back, sky=SKY, props=props,
-                     hints={"celestial": "keep", "weather": "ground"}, ground="earth"),
+                     hints={"celestial": "keep", "weather": "ground"}, ground="earth",
+                     # job 5: the smog is the sky's; the far strip keeps its brick and slate
+                     look={"far": (0.11, 0.04, 0.1)}),
     "viaduct_gorge": Scene("industrial", "viaduct_gorge", VG_PAL, vg_far, vg_mid, back=vg_back, sky=VG_SKY, props=vg_props,
-                           hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth"),
+                           hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
+                           look={"far": (0.12, 0.05, 0.12)}),
     "zeppelin_docks": Scene("industrial", "zeppelin_docks", ZD_PAL, zd_far, zd_mid, back=zd_back, sky=ZD_SKY, props=zd_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                            look={"far": (0.18, 0.08, 0.18)}),
+                            # job 5: less haze (the hangars' iron and the brick keep their colour)
+                            look={"far": (0.13, 0.05, 0.12)}),
 }

@@ -2,9 +2,9 @@
  "frames": {
   "combat_medic_attack_b_01": {
    "frame": {
-    "x": 552,
-    "y": 2,
-    "w": 106,
+    "x": 506,
+    "y": 575,
+    "w": 108,
     "h": 172
    },
    "rotated": false,
@@ -12,7 +12,7 @@
    "spriteSourceSize": {
     "x": 209,
     "y": 237,
-    "w": 106,
+    "w": 108,
     "h": 172
    },
    "sourceSize": {
@@ -26,8 +26,8 @@
   },
   "combat_medic_attack_b_01_team": {
    "frame": {
-    "x": 1302,
-    "y": 598,
+    "x": 951,
+    "y": 626,
     "w": 105,
     "h": 140
    },
@@ -50,9 +50,9 @@
   },
   "combat_medic_attack_b_02": {
    "frame": {
-    "x": 881,
-    "y": 2,
-    "w": 120,
+    "x": 383,
+    "y": 576,
+    "w": 119,
     "h": 158
    },
    "rotated": false,
@@ -60,7 +60,7 @@
    "spriteSourceSize": {
     "x": 205,
     "y": 251,
-    "w": 120,
+    "w": 119,
     "h": 158
    },
    "sourceSize": {
@@ -74,8 +74,8 @@
   },
   "combat_medic_attack_b_02_team": {
    "frame": {
-    "x": 1413,
-    "y": 295,
+    "x": 834,
+    "y": 509,
     "w": 113,
     "h": 137
    },
@@ -98,9 +98,9 @@
   },
   "combat_medic_attack_b_03": {
    "frame": {
-    "x": 456,
-    "y": 384,
-    "w": 107,
+    "x": 590,
+    "y": 390,
+    "w": 106,
     "h": 174
    },
    "rotated": false,
@@ -108,7 +108,7 @@
    "spriteSourceSize": {
     "x": 213,
     "y": 241,
-    "w": 107,
+    "w": 106,
     "h": 174
    },
    "sourceSize": {
@@ -122,8 +122,8 @@
   },
   "combat_medic_attack_b_03_team": {
    "frame": {
-    "x": 1189,
-    "y": 153,
+    "x": 922,
+    "y": 321,
     "w": 106,
     "h": 146
    },
@@ -146,9 +146,9 @@
   },
   "combat_medic_attack_b_04": {
    "frame": {
-    "x": 696,
-    "y": 540,
-    "w": 104,
+    "x": 811,
+    "y": 343,
+    "w": 107,
     "h": 162
    },
    "rotated": false,
@@ -156,7 +156,7 @@
    "spriteSourceSize": {
     "x": 204,
     "y": 247,
-    "w": 104,
+    "w": 107,
     "h": 162
    },
    "sourceSize": {
@@ -170,8 +170,8 @@
   },
   "combat_medic_attack_b_04_team": {
    "frame": {
-    "x": 1413,
-    "y": 436,
+    "x": 1156,
+    "y": 617,
     "w": 98,
     "h": 137
    },
@@ -194,9 +194,9 @@
   },
   "combat_medic_attack_b_05": {
    "frame": {
-    "x": 588,
-    "y": 540,
-    "w": 104,
+    "x": 700,
+    "y": 343,
+    "w": 107,
     "h": 167
    },
    "rotated": false,
@@ -204,7 +204,7 @@
    "spriteSourceSize": {
     "x": 208,
     "y": 242,
-    "w": 104,
+    "w": 107,
     "h": 167
    },
    "sourceSize": {
@@ -218,8 +218,8 @@
   },
   "combat_medic_attack_b_05_team": {
    "frame": {
-    "x": 1420,
-    "y": 2,
+    "x": 1032,
+    "y": 163,
     "w": 103,
     "h": 143
    },
@@ -242,9 +242,9 @@
   },
   "combat_medic_attack_b_06": {
    "frame": {
-    "x": 447,
-    "y": 197,
-    "w": 98,
+    "x": 581,
+    "y": 203,
+    "w": 101,
     "h": 183
    },
    "rotated": false,
@@ -252,7 +252,7 @@
    "spriteSourceSize": {
     "x": 207,
     "y": 226,
-    "w": 98,
+    "w": 101,
     "h": 183
    },
    "sourceSize": {
@@ -266,8 +266,8 @@
   },
   "combat_medic_attack_b_06_team": {
    "frame": {
-    "x": 1122,
-    "y": 473,
+    "x": 1132,
+    "y": 314,
     "w": 94,
     "h": 147
    },
@@ -290,7 +290,7 @@
   },
   "combat_medic_attack_up45_01": {
    "frame": {
-    "x": 117,
+    "x": 363,
     "y": 2,
     "w": 103,
     "h": 197
@@ -314,8 +314,8 @@
   },
   "combat_medic_attack_up45_01_team": {
    "frame": {
-    "x": 1211,
-    "y": 303,
+    "x": 1407,
+    "y": 2,
     "w": 88,
     "h": 146
    },
@@ -338,8 +338,8 @@
   },
   "combat_medic_attack_up45_02": {
    "frame": {
-    "x": 232,
-    "y": 202,
+    "x": 238,
+    "y": 401,
     "w": 108,
     "h": 192
    },
@@ -362,8 +362,8 @@
   },
   "combat_medic_attack_up45_02_team": {
    "frame": {
-    "x": 1027,
-    "y": 319,
+    "x": 1218,
+    "y": 2,
     "w": 92,
     "h": 150
    },
@@ -386,7 +386,7 @@
   },
   "combat_medic_attack_up45_03": {
    "frame": {
-    "x": 2,
+    "x": 135,
     "y": 2,
     "w": 111,
     "h": 200
@@ -410,8 +410,8 @@
   },
   "combat_medic_attack_up45_03_team": {
    "frame": {
-    "x": 826,
-    "y": 338,
+    "x": 1139,
+    "y": 156,
     "w": 90,
     "h": 154
    },
@@ -434,8 +434,8 @@
   },
   "combat_medic_attack_up45_04": {
    "frame": {
-    "x": 330,
-    "y": 398,
+    "x": 2,
+    "y": 190,
     "w": 122,
     "h": 188
    },
@@ -458,8 +458,8 @@
   },
   "combat_medic_attack_up45_04_team": {
    "frame": {
-    "x": 907,
-    "y": 496,
+    "x": 919,
+    "y": 166,
     "w": 109,
     "h": 151
    },
@@ -482,8 +482,8 @@
   },
   "combat_medic_attack_up45_05": {
    "frame": {
-    "x": 119,
-    "y": 203,
+    "x": 250,
+    "y": 2,
     "w": 109,
     "h": 196
    },
@@ -506,8 +506,8 @@
   },
   "combat_medic_attack_up45_05_team": {
    "frame": {
-    "x": 1020,
-    "y": 475,
+    "x": 1116,
+    "y": 2,
     "w": 98,
     "h": 150
    },
@@ -530,8 +530,8 @@
   },
   "combat_medic_attack_up45_06": {
    "frame": {
-    "x": 2,
-    "y": 409,
+    "x": 576,
+    "y": 2,
     "w": 101,
     "h": 197
    },
@@ -554,7 +554,7 @@
   },
   "combat_medic_attack_up45_06_team": {
    "frame": {
-    "x": 1299,
+    "x": 1407,
     "y": 152,
     "w": 88,
     "h": 146
@@ -578,8 +578,8 @@
   },
   "combat_medic_attack_up70_01": {
    "frame": {
-    "x": 224,
-    "y": 2,
+    "x": 475,
+    "y": 203,
     "w": 102,
     "h": 196
    },
@@ -602,8 +602,8 @@
   },
   "combat_medic_attack_up70_01_team": {
    "frame": {
-    "x": 118,
-    "y": 610,
+    "x": 1423,
+    "y": 302,
     "w": 86,
     "h": 149
    },
@@ -626,8 +626,8 @@
   },
   "combat_medic_attack_up70_02": {
    "frame": {
-    "x": 330,
-    "y": 2,
+    "x": 238,
+    "y": 206,
     "w": 116,
     "h": 191
    },
@@ -650,8 +650,8 @@
   },
   "combat_medic_attack_up70_02_team": {
    "frame": {
-    "x": 990,
-    "y": 164,
+    "x": 951,
+    "y": 471,
     "w": 102,
     "h": 151
    },
@@ -675,7 +675,7 @@
   "combat_medic_attack_up70_03": {
    "frame": {
     "x": 2,
-    "y": 206,
+    "y": 382,
     "w": 113,
     "h": 199
    },
@@ -698,8 +698,8 @@
   },
   "combat_medic_attack_up70_03_team": {
    "frame": {
-    "x": 804,
-    "y": 515,
+    "x": 1013,
+    "y": 2,
     "w": 99,
     "h": 157
    },
@@ -722,8 +722,8 @@
   },
   "combat_medic_attack_up70_04": {
    "frame": {
-    "x": 330,
-    "y": 590,
+    "x": 2,
+    "y": 2,
     "w": 129,
     "h": 184
    },
@@ -746,8 +746,8 @@
   },
   "combat_medic_attack_up70_04_team": {
    "frame": {
-    "x": 1005,
-    "y": 2,
+    "x": 686,
+    "y": 189,
     "w": 122,
     "h": 150
    },
@@ -770,8 +770,8 @@
   },
   "combat_medic_attack_up70_05": {
    "frame": {
-    "x": 211,
-    "y": 403,
+    "x": 119,
+    "y": 382,
     "w": 115,
     "h": 194
    },
@@ -794,8 +794,8 @@
   },
   "combat_medic_attack_up70_05_team": {
    "frame": {
-    "x": 920,
-    "y": 320,
+    "x": 128,
+    "y": 206,
     "w": 103,
     "h": 151
    },
@@ -818,9 +818,9 @@
   },
   "combat_medic_attack_up70_06": {
    "frame": {
-    "x": 107,
-    "y": 409,
-    "w": 100,
+    "x": 470,
+    "y": 2,
+    "w": 102,
     "h": 197
    },
    "rotated": false,
@@ -828,7 +828,7 @@
    "spriteSourceSize": {
     "x": 191,
     "y": 212,
-    "w": 100,
+    "w": 102,
     "h": 197
    },
    "sourceSize": {
@@ -842,8 +842,8 @@
   },
   "combat_medic_attack_up70_06_team": {
    "frame": {
-    "x": 1234,
-    "y": 2,
+    "x": 1060,
+    "y": 617,
     "w": 92,
     "h": 146
    },
@@ -866,9 +866,9 @@
   },
   "combat_medic_attack_b_up45_01": {
    "frame": {
-    "x": 549,
-    "y": 189,
-    "w": 100,
+    "x": 727,
+    "y": 514,
+    "w": 103,
     "h": 173
    },
    "rotated": false,
@@ -876,7 +876,7 @@
    "spriteSourceSize": {
     "x": 208,
     "y": 236,
-    "w": 100,
+    "w": 103,
     "h": 173
    },
    "sourceSize": {
@@ -890,8 +890,8 @@
   },
   "combat_medic_attack_b_up45_01_team": {
    "frame": {
-    "x": 1220,
-    "y": 453,
+    "x": 1230,
+    "y": 314,
     "w": 92,
     "h": 141
    },
@@ -914,7 +914,7 @@
   },
   "combat_medic_attack_b_up45_02": {
    "frame": {
-    "x": 769,
+    "x": 901,
     "y": 2,
     "w": 108,
     "h": 160
@@ -938,8 +938,8 @@
   },
   "combat_medic_attack_b_up45_02_team": {
    "frame": {
-    "x": 1316,
-    "y": 447,
+    "x": 1326,
+    "y": 302,
     "w": 93,
     "h": 138
    },
@@ -962,8 +962,8 @@
   },
   "combat_medic_attack_b_up45_03": {
    "frame": {
-    "x": 463,
-    "y": 562,
+    "x": 350,
+    "y": 401,
     "w": 121,
     "h": 171
    },
@@ -986,8 +986,8 @@
   },
   "combat_medic_attack_b_up45_03_team": {
    "frame": {
-    "x": 1122,
-    "y": 624,
+    "x": 1326,
+    "y": 444,
     "w": 87,
     "h": 147
    },
@@ -1010,8 +1010,8 @@
   },
   "combat_medic_attack_b_up45_04": {
    "frame": {
-    "x": 2,
-    "y": 610,
+    "x": 785,
+    "y": 2,
     "w": 112,
     "h": 163
    },
@@ -1034,8 +1034,8 @@
   },
   "combat_medic_attack_b_up45_04_team": {
    "frame": {
-    "x": 1020,
-    "y": 629,
+    "x": 1233,
+    "y": 156,
     "w": 89,
     "h": 145
    },
@@ -1058,8 +1058,8 @@
   },
   "combat_medic_attack_b_up45_05": {
    "frame": {
-    "x": 662,
-    "y": 2,
+    "x": 812,
+    "y": 169,
     "w": 103,
     "h": 168
    },
@@ -1082,8 +1082,8 @@
   },
   "combat_medic_attack_b_up45_05_team": {
    "frame": {
-    "x": 1330,
-    "y": 2,
+    "x": 1258,
+    "y": 595,
     "w": 86,
     "h": 146
    },
@@ -1106,9 +1106,9 @@
   },
   "combat_medic_attack_b_up45_06": {
    "frame": {
-    "x": 450,
+    "x": 681,
     "y": 2,
-    "w": 98,
+    "w": 100,
     "h": 183
    },
    "rotated": false,
@@ -1116,7 +1116,7 @@
    "spriteSourceSize": {
     "x": 202,
     "y": 226,
-    "w": 98,
+    "w": 100,
     "h": 183
    },
    "sourceSize": {
@@ -1130,8 +1130,8 @@
   },
   "combat_medic_attack_b_up45_06_team": {
    "frame": {
-    "x": 1123,
-    "y": 308,
+    "x": 1437,
+    "y": 455,
     "w": 84,
     "h": 147
    },
@@ -1154,9 +1154,9 @@
   },
   "combat_medic_attack_b_up70_01": {
    "frame": {
-    "x": 211,
-    "y": 601,
-    "w": 102,
+    "x": 618,
+    "y": 568,
+    "w": 105,
     "h": 173
    },
    "rotated": false,
@@ -1164,7 +1164,7 @@
    "spriteSourceSize": {
     "x": 202,
     "y": 236,
-    "w": 102,
+    "w": 105,
     "h": 173
    },
    "sourceSize": {
@@ -1178,8 +1178,8 @@
   },
   "combat_medic_attack_b_up70_01_team": {
    "frame": {
-    "x": 1303,
-    "y": 302,
+    "x": 1437,
+    "y": 606,
     "w": 85,
     "h": 141
    },
@@ -1202,8 +1202,8 @@
   },
   "combat_medic_attack_b_up70_02": {
    "frame": {
-    "x": 768,
-    "y": 174,
+    "x": 261,
+    "y": 597,
     "w": 118,
     "h": 160
    },
@@ -1226,8 +1226,8 @@
   },
   "combat_medic_attack_b_up70_02_team": {
    "frame": {
-    "x": 1420,
-    "y": 149,
+    "x": 1160,
+    "y": 465,
     "w": 94,
     "h": 142
    },
@@ -1250,8 +1250,8 @@
   },
   "combat_medic_attack_b_up70_03": {
    "frame": {
-    "x": 567,
-    "y": 366,
+    "x": 2,
+    "y": 585,
     "w": 129,
     "h": 170
    },
@@ -1274,8 +1274,8 @@
   },
   "combat_medic_attack_b_up70_03_team": {
    "frame": {
-    "x": 890,
-    "y": 164,
+    "x": 1032,
+    "y": 310,
     "w": 96,
     "h": 152
    },
@@ -1298,8 +1298,8 @@
   },
   "combat_medic_attack_b_up70_04": {
    "frame": {
-    "x": 700,
-    "y": 350,
+    "x": 135,
+    "y": 597,
     "w": 122,
     "h": 161
    },
@@ -1322,8 +1322,8 @@
   },
   "combat_medic_attack_b_up70_04_team": {
    "frame": {
-    "x": 1131,
-    "y": 2,
+    "x": 1057,
+    "y": 466,
     "w": 99,
     "h": 147
    },
@@ -1346,8 +1346,8 @@
   },
   "combat_medic_attack_b_up70_05": {
    "frame": {
-    "x": 653,
-    "y": 178,
+    "x": 475,
+    "y": 403,
     "w": 111,
     "h": 168
    },
@@ -1370,8 +1370,8 @@
   },
   "combat_medic_attack_b_up70_05_team": {
    "frame": {
-    "x": 1096,
-    "y": 156,
+    "x": 1314,
+    "y": 2,
     "w": 89,
     "h": 148
    },
@@ -1394,9 +1394,9 @@
   },
   "combat_medic_attack_b_up70_06": {
    "frame": {
-    "x": 344,
-    "y": 197,
-    "w": 99,
+    "x": 358,
+    "y": 203,
+    "w": 102,
     "h": 183
    },
    "rotated": false,
@@ -1404,7 +1404,7 @@
    "spriteSourceSize": {
     "x": 198,
     "y": 226,
-    "w": 99,
+    "w": 102,
     "h": 183
    },
    "sourceSize": {
@@ -1418,8 +1418,8 @@
   },
   "combat_medic_attack_b_up70_06_team": {
    "frame": {
-    "x": 1213,
-    "y": 624,
+    "x": 1348,
+    "y": 595,
     "w": 85,
     "h": 147
    },
@@ -1550,14 +1550,14 @@
   "format": "RGBA8888",
   "size": {
    "w": 1536,
-   "h": 776
+   "h": 768
   },
   "scale": "3",
   "ageborn": {
    "visualId": "unit.combat_medic",
    "name": "Combat Medic",
    "heightLu": 68,
-   "widthLu": 34.1,
+   "widthLu": 35.4,
    "pxPerLu": 2.46,
    "feetPx": [
     244,

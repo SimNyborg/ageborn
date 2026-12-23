@@ -169,6 +169,27 @@ Reviewer: REVIEW (strict art director). Brief: `docs/art-round/review-1.md`; sha
     its PID files by build name, so two scripts serving the same build stop each other's servers; the gallery's
     Result screens never draw the battle-behind variant, and its fixture saves never show the Medieval card names, so
     a flow capture has to cover them.
+- **Job 8** (brief `docs/art-round/review-8.md`: POLISH's jobs 4-6, FACES' roll-out, WORLD-D's jobs 3 and 4, the live
+  game under rounds 4-6, SIG-AI's jobs 2 and 3) started 2026-12-22 20:21 UTC by job 7's agent after a context reset.
+  Branch `review` = `main-ipy06f` 85e8ae7 (fast-forward). Live reference = `main` 35372c9 (released 17:17 UTC):
+  `S/wt-review-before` moved from b6f4d52 to 35372c9 (detached), with the after tree's probe page.
+  - Scratch `S/review/j8/` (`bin/`, `logs/`, `runs/`, `frames/`, `boards/`, `metrics/`, `scores/`); `bin/` is j7's with
+    the paths moved, plus `tests8.sh` (item 4's tests and the touched units'), `chainA8.sh` (both builds, then
+    tests8), `chainB8.sh` (five `capture.sh` calls: the gallery on both builds at 844 x 390 and 1280 x 720, the flows
+    `ladderwin,trays,slow,splash`, then `scen-j8.json` before and after at 1x). `flow7.mjs` gains `trays` (the
+    onboarding battle at 667 x 375, 800 x 360, 844 x 390 and 1280 x 720 with the tray names' facts); `ladderwin` also
+    sets the real Ladder Result's class to win and draw over its battle.
+  - Cleaned at the start: j7's frames, builds and flow PNGs (`S/review` 1.8 GB -> 1.2 GB). Later (the log is
+    `S/review/j8/logs/cleanup.txt`): the gallery's raw screenshots and pairs except the cited ones (contact boards and
+    facts kept), the splash shots, jobs 4-6's boarded raw folders and old builds, job 8's two builds.
+  - Later tools: `bin/chainB8b.sh` (the flows, then 14 battle scenes), `bin/chainC8.sh`, `chainD8.sh`, `chainF8.sh`,
+    `chainH8.sh` (item 5's runs, `heavy.sh`), `bin/chainE8b.sh` and `bin/ballwatch.mjs` (item 5's replays in the app's
+    replay viewer), `bin/chainU8.sh` (ui-budget), `bin/cmp_ordinary.py`, `bin/feat_by_complexion.py`,
+    `bin/boards8.sh`; item 5's scratch scripts `item5/ordinary.ts` and `item5/ballmatch.ts` (copied into each tree's
+    untracked `rvscratch/`).
+  - Lessons: a capture chain file edited while it runs keeps running its old text (bash holds the old inode), so
+    re-queue a changed chain instead; the War Path's tier V+ levels and both grids are the cheapest way to see what an
+    ordinary player meets (about 10 minutes a tree at this load).
 
 ## Job 1: the W4 review's fixes and two runtime fixes (before the next release)
 
@@ -3180,3 +3201,403 @@ Nits:
    at card size; when an age has several, vary their hair value or headgear colour, not only the eyes.
 
 Counts: 17 cards and 2 skins judged; 56 sheets' clip data checked; asks: 0 S1, 2 S2, 2 nits.
+
+## Job 8: POLISH's jobs 4-6, FACES' roll-out, wave D's follow-ups and the B and C traps, the live game under rounds 4-6, the bot's answers to held balls
+
+Under review: `main-ipy06f` 85e8ae7. Before: live `main` 35372c9 (released 2026-12-22 17:17 UTC). Same seeds on both
+sides, DPR 2, phone 844 x 390 and desktop 1280 x 720, plus 667 x 375 and 800 x 360 for the HUD's tray rule.
+
+Progress (kept current until the verdicts): all five items have their verdicts (item 4 at 23:07 UTC). Of FACES'
+re-dealt sheets, Stone (`faces` f965376), Gunpowder (303bbbe) and Medieval (4af11db) are confirmed; Industrial (f3c08ad)
+and Modern are judged with their roll-outs in a later round.
+
+### 1. POLISH's jobs 4, 5 and 6 (item 55: job 7's S2 and nits, Q4's calmer screens, Q1's copy pass)
+
+What I judged on `main-ipy06f` 85e8ae7 against live 35372c9 (production builds `S/review/j8/dist-{live,after}`):
+- every gallery screen on both builds at 844 x 390 and 1280 x 720 (`bin/scr7.mjs`: 129 screens each, with the facts of
+  every visible text element), their pairs (`boards/scr/`) and text-fit diff (`metrics/fitdiff_{844,1280}.txt`);
+- the flows (`bin/flow7.mjs` on both builds): a real Ladder battle on the autopilot to its Result over the battle, with
+  the Result's class then set to a win's and a draw's over the same battle (`ladderwin`); the onboarding battle's tray at
+  667 x 375, 800 x 360, 844 x 390 and 1280 x 720 with every name's facts (`trays`); a veteran's Ladder tray at the four
+  sizes (`traysfull`); the slow first visit and the splash;
+- POLISH's boards (`S/polish/boards4`, `boards5`, `boards6`) for what the gallery does not reach (Mode select's
+  selection, More stats open, the HUD at four sizes);
+- the strings and the content diff, the nine re-voiced lines (`metrics/voice_new.txt`), and the repository's
+  `ui-budget.spec.ts` on the merged build (`heavy.sh`, Chromium, 2 workers): **280 passed** (37.0 min,
+  `logs/budget-afterb.log`).
+
+**Job 4 (job 7's S2 and nits).** The Result over its battle is slate for a win and a draw (`meta.css`; the palette test
+keeps violet out of `meta.css`, `result.css` and `lobby.css`). Confirmed on a real Ladder Victory over its battle on
+both builds (the dev autopilot, a veteran save; `runs/flow/*/ladderwin/`, board `boards/ladder_scrim_phone.png`): live
+`rgba(40, 28, 72) -> rgba(18, 14, 40)` under the gold glow, 85e8ae7 `rgba(29, 31, 36) -> rgba(15, 18, 24)`; with the
+draw's class over the same battle, live `rgba(36, 32, 60) -> rgba(16, 14, 32)`, 85e8ae7 `rgba(26, 29, 36) -> rgba(14,
+17, 23)` under a stone glow. The Friend tile, the Profile icon, the crate's seal, the foil pill, the AI tier pills, the
+Aeon rim and the Power mint read as POLISH's crops show (`S/polish/boards4/crops-*.png`). On a slow first visit
+(`boards/slow_splash.png`) live shows three dark shadow smudges under the light before the troops arrive; 85e8ae7 the
+light alone, then the road; the troops come with their shadows.
+
+**Job 5 (Q4, calmer screens).**
+- Mode select: one gold primary (the selected card's button); the others slate; one shared dusk stage with each mode's
+  own picture from the game's art; titles in sentence case. Live had two gold Battle buttons side by side.
+- Tiles: one class mark per tile where the name shows (glyph and word under it, sentence case: the Album, the Army
+  grid on desktop); one state mark. Caps only on short tags (Victory, the rarity word, LIVE, VS, AI).
+- Card detail: three key figures with icons and the next level's gain, then the card text, then More stats (a quiet
+  44 px row); the class counters stay first. Profile: best trophies, record and collection large, the rest behind
+  More stats. Nothing a decision needs is behind More: the counters, the three figures and the cost stay out.
+- The gallery's text-fit diff finds no new own-overflow, ellipsis or condensed text at either size
+  (`metrics/fitdiff_{844,1280}.txt`); its "clip" and "wrap" flags are scroll positions and the key figures' tall
+  display face (checked on the screenshots), its overlaps scrolled content under the action bar or a child inside its
+  parent.
+
+**Job 6 (the tray rule, fit.ts, the renames, the copy pass).**
+- `fit.ts` never squeezes: a label shrinks evenly in half pixels to 11 px, then the Council, Evolve and Stance labels
+  give way to their icons and the foe's name ends in an ellipsis (no `scaleX` on any text). In the onboarding battle
+  (`runs/flow/after/trays/`): no text has a transform at any size; the tray names are hidden at 667 x 375 and
+  800 x 360 and shown at 844 x 390 (11 px) and 1280 x 720 (12 px), one rule per size; the Council label gives way to
+  its icon at the two small sizes; no label overflows.
+- A veteran's Ladder tray without names (`boards/traysfull_small_android.png`; seven slots, four troops of four
+  classes) still tells its cards apart by the class glyph on each card's corner, the cost and the portrait; live showed
+  the same names condensed sideways ("Phalangite") or half under the cooldown timers. Two cards of one class would rest on their
+  portraits alone (35-54 px). At 844 x 390 names show and break with a hyphen ("Pha-langite", "Jave-lineer").
+- The renames are all in the strings (29 Cosmic, 11 Future, the four War Path levels, the ten cosmetics), and the
+  descriptions follow them ("Four Deckhands drop in", "a Stand-In every 6 s", "sent by the Shuttle Pad"). The old
+  names survive only in code comments.
+- The copy pass reads well: "epic", "unleashes" and the number-word mix are gone, one wording per keyword, the narrator's
+  new lines have the house voice ("New age! The old spears go to the museum."). The nine re-voiced lines sit with the
+  kept ones: 1.9-3.1 s, mean -16.0 to -16.7 dB, peaks -0.9 to -1.4 dBFS (kept: -15.8 to -16.7, -1.2 to -1.4).
+
+**The brief's questions.**
+- *One obvious primary per screen, nothing needed behind More?* Yes. Mode select now has one gold button (live had two);
+  Home, the Result and the card detail keep one each; the counters, the three figures and the cost stay out of More.
+- *Do the names carry the house voice?* Most do: a job (Deckhand, Lance Corporal, Projectionist, Beacon Keeper, Tendril
+  Nurse, Hush Monk, Sky Hermit, Space Cadet), a material (Bulkhead, Glass Rain, Crater Bunker), a joke (Can Opener,
+  Queue Jumper, Plughole, Laser Pointer, Huddle Gun, Freeze Frame, Stand-In, Moon Whale, Glitter Trap, Sparkler, Long
+  Shot, Clock Titan). Four would fit ten other games unchanged (Black Hole, Drop Pods, Ray Gun, Shard Launcher), and Ray
+  Gun is also a famous named weapon in another series. The owner has the veto; I would swap those four.
+- *Can a battle without tray names tell the cards apart?* Yes (above), by class glyph, cost and portrait.
+
+**Asks, item 1.**
+- **S2-1 (POLISH, copy): the Gunpowder age has two names.** "Gunpowder Age" in full, "Muskets" in its short form
+  (`ui.army.ageShort.gunpowder`, `warPath.regionShort.gunpowder`: the Army's age tabs, the War Path's spans). The copy
+  guide's pattern makes it "Gunpowder".
+- **S2-2 (POLISH, Army on phones): the In battle tiles show no class mark at 844 x 390** (live showed the corner glyph).
+  `CardTile` counts them as named and drops the corner glyph; the phone container query in `warplan.css` then hides the
+  name and the class word, so the tile has none. Desktop is right (the name and the class word). Same on the Result's
+  MVP tile (a nit there).
+- Nits:
+  1. The four stock names above (the owner's call).
+  2. "Crater Bunker: A starlit wall." The name says a bunker in a crater; one of them should give.
+  3. The new "Overtime Armour" is spelled the British way where the card text says "armored"; the copy lint could hold
+     one spelling.
+  4. The old names live on in code comments (cosmic.ts, future.ts, warPath.ts, rosterShape.ts, types.ts).
+  5. "Jave-lineer" breaks inside "javelin"; prefer the break after the stem ("Javelin-eer") or a short tray name.
+  6. 800 x 360 loses every name because three roster names need a third line there (Battering Ram, Rifle Grenadier,
+     Overclock Engineer); three more short tray names would bring names back at that common Android size.
+  7. POLISH's own open items: Mode select's gold-tinted length note and Gold Rush box.
+
+**Verdict, item 1: can ship once S2-1 and S2-2 are fixed** (a string each and one tile rule; or with the exception
+recorded). Job 7's S2 and all six nits are fixed. Asks: 0 S1, 2 S2, 7 nits.
+
+### 2. FACES' roll-out: the Medieval re-check, Stone, Bronze, Gunpowder
+
+What I judged: FACES' plan tables (`faces.md` 3.1-3.4, generated from the unit scripts, so they are what renders);
+the deck boards at card scale x1 and x2 and game scale x1, before, planned and after (`S/faces/boards/deck_<age>_*.png`;
+my before/after stacks `S/review/j8/boards/deck_<age>_pair.png`); the x4 zoom and portrait boards; FACES' battle and
+Army-screen pairs (`S/faces/evidence/`); my own parity check of every sheet JSON; my battle captures of the four ages
+on 85e8ae7 against live (item 4: `u_stone`, `u_stonectl`, `u_bronze`, `n_bronze`, `u_medieval_desktop`, `u_gunpowder`,
+the B and C fort rows), where the new faces hold their clips, timing and place frame for frame.
+
+- **Parity**, 35372c9 against 85e8ae7, every sheet JSON of the four ages (`S/review/j8/metrics/faces_parity.txt`):
+  `animations` are identical on all of them (Stone 112, Bronze 96, Medieval 104, Gunpowder 100 sheets). `meta.ageborn`
+  differs only in `widthLu` and the two death-puff scales that follow it: Bronze 8 sheets (Cretan Archer 48.0 -> 46.7,
+  Discus Thrower 40.7 -> 41.9), Medieval 8 (Flailman, Kennel Master), Gunpowder 28 (seven units, 1-2.5%). PNG bytes:
+  Stone +0.3%, Bronze -0.0%, Medieval -0.5%, Gunpowder -0.0%. FACES' timing check, manifest check and HD pixel
+  budget (at most 1.017 x shipped, the Fireworks Grenadier) agree.
+
+**The Medieval re-check (job 7's asks).**
+- S2-1, lids followed complexion: fixed. The heavy band holds three light and three dark faces, the open band light,
+  warm and dark ones, and the wide-open eyes sit on light, warm and dark faces.
+- Nit 1, the women: the Herald's black braid reads at card and game scale (a dark mass over the near shoulder). The
+  Alchemist's grey knot at the back does not: at card scale it merges with her grey hair and goggles. **Decision: too
+  quiet; take the crown knot** (the 1.027 x pixel exception already allowed), no earrings.
+- Nit 2, the young and hooded faces: done (the Squire Pair flax, the Herald black, the Brigand's dark kerchief).
+
+**New: features other than lids still follow complexion** (`S/review/j8/bin/feat_by_complexion.py` over the plan
+tables; `S/review/j8/metrics/feat_by_complexion.txt`). FACES' check covers lids and wide eyes only. Per feature value
+held by three or more faces of an age (light = porcelain, fair, rosy; dark = tan, olive, brown, deep):
+
+| Age (dark share) | Values on one side | The bruiser face (small eyes, boxer nose, stern brow, grim) |
+|---|---|---|
+| Stone (56%) | youth 4 of 4 light (every child: the Pebbler, the Torch Runner, both Mammoth kids; wide tall eyes 3 of 3 light); lean 3 of 3 dark; hook nose 3 of 3 dark; both elders dark | 1 light, 1 warm, 2 dark |
+| Bronze (53%) | none | 1 light, 2 dark |
+| Medieval (39%) | hook nose 3 of 3 light, almond eyes 3 of 3 light (no harmful trope) | 1 light, 1 warm, 2 dark |
+| Gunpowder (50%) | stern brow 5 of 5 dark; stubble 3 of 3 dark; hook nose 3 of 3 dark; no dark youth | 1 light, 4 dark |
+| Industrial (41%, rendered, not yet judged) | stubble 0 light; stern brow 1 light of 5 | 1 light, 1 warm, 3 dark |
+| Modern (45%, rendering) | stern brow 0 light of 4 | 1 light, 1 warm, 3 dark |
+
+Every age has exactly one light bruiser; over the six human ages the bruiser face is 6 light, 4 warm, 16 dark against
+an overall dark share of 47%. At card scale on the Army screen the types barely show (the skin does); in the card
+detail, the x2 deck board and the x4 heads they do. Stone puts every child on a light face and every hooked nose,
+lean hunter and elder shaman on a dark one; Gunpowder puts the stubbled, stern-browed bruiser on dark faces and the
+lean, refined officers (the Fusilier, the Hussar, the Mesmerist) on light ones. That is the pattern the brief rules
+out, and the live game (one face for all) does not have it.
+
+**Asks, item 2.**
+- **S2-1 (FACES, before Stone and Gunpowder ship): extend the plan check from lids to every feature, and re-deal.**
+  Every feature value held by three or more faces of an age (type, nose, eyes, brow, mouth, facial hair) must hold a
+  light and a dark face, and its dark share must stay within 25 points of the age's. Complexion is per-card data, so
+  the fix is a re-deal and a re-render of the cards that move: in Stone, for example, one Mammoth kid and the Torch
+  Runner darker and one shaman and the Atlatl Thrower or the Beast Caller light; in Gunpowder two of the Corsair,
+  Coehorn Crew, Cuirassier and Bronze Cannon light, a youth dark, and the stubble on a light face too. Industrial and
+  Modern need the same re-deal before I judge them. Medieval's light-only hooks and almond eyes can move in the same
+  pass (a nit; no harmful trope).
+- Nit 1, Gunpowder: 14 of 20 faces have half or heavy lids; at card scale the Fusilier, Voltigeurs, Blunderbuss,
+  Bagpiper, Wall Gunner and Mesmerist read as the same half-shut slit. Open a few of the lean and round eyes.
+- Nit 2, the zoom boards: for riders (the four Gunpowder horsemen, the Elk Chieftain, the Matriarch's kids) the crop
+  frames the mount's head or the rider's back, so their faces are judged only in battle. Frame the riders' heads.
+- Nit 3, the Alchemist: the crown knot (above).
+
+**Verdict, item 2, per age:**
+- **Medieval (the pilot with its fixes): can ship.** The crown knot can follow.
+- **Bronze: can ship.**
+- **Stone: not as rendered.** It ships once S2-1's re-deal is rendered and I have re-checked the table and the deck
+  board; with this release if that lands in time, otherwise with the next.
+- **Gunpowder: the same as Stone.**
+
+Counts: 4 ages, 69 human faces and 11 skins judged; asks 0 S1, 1 S2, 3 nits.
+
+**FACES' re-deal plan (21:08 UTC, for S2-1).** The check now covers every feature held by three or more faces of an
+age (type, nose, eyes, brow, mouth, facial hair, lid band). On the new tables (`faces` worktree) my script flags
+nothing and every value is within 25 points of its age's dark share (Gunpowder's half-lid band at the edge: 4 of 5
+dark, 80% against 55%). The bruiser face over the six ages is 9 light, 4 warm, 13 dark (50% against 46%). The plan deck
+boards (`S/faces/boards/deck_{stone,gunpowder,medieval}_j8plan.png`, card scale x1 and x2) agree: in Stone one of the
+Matriarch's kids is deep, the Drum Shaman rosy, the Beast Caller fair and the Pelt Rager porcelain; in Gunpowder the
+Coehorn Crew is rosy, the Wall Gunner porcelain, the Powder Monkey brown and the Hussar tan, with fewer slits (open 10,
+half 5, heavy 5: nit 1); in Medieval the Alchemist's crown knot reads at card x2 (nit 3) and the two women are one light,
+one dark. So the plan answers S2-1; the installed sheets of Stone, Gunpowder and Medieval need only a confirmation
+(clips, timing, budget, one look at the installed deck board) as their hashes land.
+
+**The re-dealt sheets, confirmed** (on `faces`, against 85e8ae7; JSONs in `S/review/j8/faces_j8/`):
+- Stone, f965376 (four cards and the Frost skin): PNGs only (sheets, HD, x, portraits); every JSON is byte-identical
+  to 85e8ae7. The installed deck board (`deck_stone_j8after.png`) is the plan's.
+- Gunpowder, 303bbbe (seven cards and the Toy Soldier): PNGs, plus one JSON, the Blunderbuss's: the same animations,
+  `meta.ageborn` and anchors, a new packing and a 1 px shorter trim on two death frames. The installed deck board
+  (`deck_gunpowder_j8after.png`) is the plan's.
+- Medieval, 4af11db (the Brigand olive and the Friar tan, PNGs only; the Alchemist deep with her crown knot): the
+  Alchemist's four JSONs keep their animations, clip durations, FX timing and anchors; `widthLu` goes 36.2 -> 37.0 and
+  her death puff's scale 0.452 -> 0.462 with it; the knot moves trims by at most 4 px at 1x (8 at HD) on a new packing.
+  Her sheets grow 1.4% (1x), 1.1% (HD) and 2.5% (x) in pixels, inside the 1.027 x exception. The installed deck board
+  (`deck_medieval_j8after.png`): at card x2 the knot reads as a bun on her crown, at card x1 as a bump on the
+  silhouette; at game scale it is lost, as expected. The decision stands: the crown knot is her cue.
+- Industrial, f3c08ad (the Iron Mantlet fair): PNGs only. Industrial is judged with its roll-out in a later round.
+- My script on the rendered tables (`faces.md` at f3c08ad) flags nothing and matches the plan's output line for line
+  (`S/review/j8/metrics/feat_by_complexion_f3c08ad.txt`).
+
+**Updated verdict, item 2 (23:08 UTC):** Stone can ship with f965376 merged, Gunpowder with 303bbbe merged; Medieval
+can ship as on 85e8ae7 or with 4af11db; Bronze can ship. As rendered on 85e8ae7, Stone and Gunpowder still carry
+S2-1, so they must not ship without their re-deal. Industrial and Modern: when they are sent.
+
+### 3. Wave D's follow-ups and the B and C traps (WORLD-D, jobs 3 and 4)
+
+What I judged: WORLD-D's captures and boards (`S/world-d/boards/j3c/`: `collapse_phone_x1`, `collapse_fu_detail`,
+`collapse_co_detail`, `bases_phone_x1`, `traps_{fu,co}_phone_x1`, `ground_sparkles_phone`; `S/world-d/boards/j4/`:
+`caps_{md,gp,in,mo}_phone_x1`, 1:1 device pixels, RC 35372c9 above the job), the sheet JSONs and `ground.ts` diff
+against 35372c9. My own captures (`scen-j8.json`, live 35372c9 against 85e8ae7 at 1x, same seeds and frames: both
+bases' collapse, the four wave B and C fort rows, arena 8 under Stone) confirm it in the game: boards
+`S/review/j8/boards/j8/traps/{md,gp,in,mo}_traps_x{1,2}.png` and `all_traps_x1.png`, `bases/{spire,star_ark}_phone_x3.png`,
+`pairs/{b_spire,b_star_ark,a8_stone}_phone_before_vs_after1x.jpg`. Every trap reads better at 1x than on live and sits
+on the same pad and frame; the Spire and the Star Ark show their new ports, vents and dark bays at x3; the Spire's
+collapse is mint and charcoal where live threw magenta shards; arena 8 has lost its lilac zigzags, crystals and
+sparkles for fissures and basalt stubs. The nits below hold as written.
+
+- **S2-1, the collapse kits (the must): met.** Both kits now fall into the models' own parts: the Spire into ceramic
+  panels, charcoal blocks, pipes and a dead lamp; the Star Ark into hull panels with ports, window strips, landing legs
+  and armour chunks. No magenta or violet crystal and no glow slab is left in the kit; the Spire's damage fire is mint.
+  What still glitters is the runtime's own (the shield ring's diamond shards, mint in Future and violet in Cosmic, and
+  the fracture pieces' damage fire). No HD pair is right: collapse kits have no HD tier in the game.
+- **S2-2, the bases (scope): met, modestly.** The Spire's open gate bay is now its darkest value and its cladding sits a
+  step under its lit decks; the service bay, hatch row and vents fill the space between the turret boxes. The Star
+  Ark's unlit doorway and cargo bay anchor its hull. At game scale both still read close to their pale or violet
+  cities; that is the backdrops' part (WORLD-D's job 5).
+- **S2-3, the three traps at 1x: met.** On the phone at 1:1 the Grav Mire is a dark three-clawed grab on the pale deck,
+  the Void Mine a pale spiked sea mine on the dark one, the Stardust Snare a pale crown round its hub, each inside its
+  shipped box and trigger width.
+- **The nit, the Chrono Rift ground: met.** Basalt fissures, column stubs and craters replace the lilac zigzags and hex
+  crystals; the painted fallback is the plain fill and the lilac sparkles are gone (`ground.ts`).
+- **Job 4, the seven B and C traps at 1x on a phone: six read, one is light.** The Wolf Pits' fan of pale spikes, the
+  Bear Snares' dark jaws with pale teeth, the Powder Keg's banded keg, the Tripwire Charge's tin and burst between its
+  posts, the Minefield's three round plates and the Fougasse's grey cairn on the pale sand each read as the object.
+  The Wire Snare's coil is bigger and denser but still wire, the lightest of the seven. Sheets keep their sizes, clip
+  frames and durations (4 x 1000 ms); `widthLu` unchanged.
+
+Nits:
+1. The Wire Snare at 1x: a darker picket head or a pale tag on the coil would give it the value step the other six have.
+2. The Fougasse reads as a stone heap; that it is a charge shows only when it springs. A fuse end or a dark mouth in
+   the cairn would say so at rest.
+3. The Cosmic collapse still showers violet diamonds: the runtime's shield-ring shards, not the kit. If RUNTIME takes
+   the stock-crystal rule further, those shards could take the base's debris colours.
+
+**Verdict, item 3: can ship.** The exception's must (S2-1) and its scope (S2-2, S2-3) are met, and the seven traps of
+waves B and C read at 1x on a phone (the Wire Snare the lightest). Asks: 0 S1, 0 S2, 3 nits. WORLD-D's scores (bases
+3.47, Future and Cosmic traps 3.27-3.30, B and C traps 3.18-3.30) are fair on my scale.
+
+### 4. The live game under rounds 4-6
+
+- **Tests** (`heavy.sh`, 20:24-20:25 UTC, 85e8ae7; `S/review/j8/logs/tests8.log`): 35 files, 334 passed, 1 skipped.
+  Goldens 01-18 re-simulate, and the golden folder has no diff against 35372c9; the content hash test asserts
+  `7261ed9b`; `counters.json`'s `inputHash` is `53203c9e`; SIG-AI's live regression (`signatures.live.test.ts`) gives
+  its recorded commands and final hashes; the release, strings, HUD fit, name fit, tray keyword, world HD and replay
+  tests pass.
+- **Production build** of 85e8ae7 (`S/review/j8/dist-after`, `BUILT_FROM` checked): none of `sig1-`, `contentFor`,
+  `SIGNATURE_DROP_IDS`, `previewLoaders` or `drop1` in any JS file (`testudo` in 7 files, code and i18n strings, as in
+  job 7). The content chunk `content-aNP6fvfI.js` is 764,628 B, the same name and size as on live 35372c9.
+- **The sim's one rule change** (SIG-LEAD 4220358) is gated on an attack with a shove rule: a shove with knockback 0
+  now staggers, a shove with knockback keeps its push and spoil, and `hashState` hashes the same fields for both. Only
+  drop 1's shoves have knockback 0, so live battles cannot meet it; the unchanged goldens say the same.
+- **Battle frames, live against 85e8ae7** (chain B8b, capture slot, 22:35-22:56 UTC; `scen-j8.json`, 14 scenes with
+  scripted spawns, so no AI in them; both at 1x world art, the same seeds and stepped frames; `S/review/j8/metrics/pairs8.txt`,
+  boards `S/review/j8/boards/j8/pairs/`): 934 frame pairs, 11 byte-identical. What differs, and why:
+  - FACES' faces on the Stone, Bronze, Medieval and Gunpowder humans. The Gunpowder troops are re-rendered whole, so
+    their outlines differ by a few levels too. In every changed frame of the six troop scenes (49 of 49 measured on the
+    kept frames) the best alignment is the zero shift, and the poses match frame for frame: the re-rendered troops hold
+    their clips, timing and aim. Arrows, shots and hit sparks fire on the same frames from the same points, and the
+    HP bars sit where they did.
+  - WORLD-D's intended art: the seven B and C traps, the Spire's and the Star Ark's details and collapse kits, and the
+    Chrono Rift ground (item 3).
+  - Noise, not the build: the backdrop's birds and a faint soft arc (at most 20 levels) in the mid-ground of the
+    Medieval and Gunpowder arenas. A second run of two scenes on 85e8ae7 (23:02 UTC, tag `after1x_b`, boards
+    `S/review/j8/boards/j8/repeat/`) differs from the first in exactly these and in nothing else, so the capture's
+    ambient layer is not fully held by the stepped clock. It does not touch the sim or the readable art. For future
+    frame pairs, mask the sky's birds and the mid-ground's soft shading, or compare two runs per side.
+  - Nothing else moves: bases, turrets, forts' bodies, projectiles, FX timing and the camera are the same.
+
+**Verdict, item 4: `main-ipy06f` 85e8ae7 can ship with rounds 4-6 inside.** The goldens, the content hash and the
+matrix hold, no drop data reaches a production chunk, the content chunk is unchanged, the one sim change cannot reach
+live content, and live battles differ only where FACES and WORLD-D meant them to. The AI's one live change is item 5's.
+Asks: 0 S1, 0 S2, 0 nits (the capture noise above is a note for my own method). This is the integrity verdict; the
+art verdicts stand per item, so Stone's and Gunpowder's faces ship with their re-deal merged (item 2).
+
+### 5. SIG-AI's jobs 2 and 3: the bot's answers to held balls (a live AI change)
+
+What I ran, on both trees (live 35372c9, where neither answer exists, and 85e8ae7), the same scratch scripts, all
+through `heavy.sh` (`S/review/j8/item5/`; scripts copied into each tree's untracked `rvscratch/`):
+- `ordinary.ts` (from SIG-AI's `players.ts`): scripted ordinary players against the bot, each seed from both seats,
+  every card at the level's (or L7):
+  - the players: the Balanced script on Charge; an archer lover on Charge (Ranged weight 5 of 10); the stance toggler
+    (Charge and Hold on every engagement); a Balanced holder (Hold at 600); an archer lover who Holds (800); an archer
+    lover who owns the age's Long range Rare and Holds (600); the same archer lover toggling;
+  - **War Path**: every level whose Normal tier is V or more (40 levels, tiers V-IX: Gunpowder's boss, Industrial,
+    Modern, Future and Cosmic), built as the game builds it: the level's General at that tier with its War Plan, the
+    level's bot level, format, modifiers and boss base; 4 matches per level and player (1,120 per tree);
+  - **Short War grid**: the plain Balanced brain (Echo) at V, VII and X, 20 matches per cell;
+  - **Medieval window grid** (`w1.medieval`): Echo, Boomsworth, Ledger and Tempest at V, VII and X, 20 per cell (the
+    archer holder the brief names);
+  - per row: the player's wins and draws, the match length, both bases' HP at the end, the share of the bot's
+    decisions that read a ball (85e8ae7 only; the trace field is new), the bot's longest run of one card trained in a
+    row, and one hash over every match's final state hash, length and winner.
+- **B12 subset**: the nine holding rows (flag ball, the four turtles, Heavy plus mass Ranged, the stance toggler and
+  dancer, the power hoarder) against tier VII, `sim-cli exploits`, n = 40 per format.
+- **Four matches where the bot answers a ball** (`ballmatch.ts`: the bot's reads, decisions and trains per 20 s, and
+  the replay), rendered in the app's own replay viewer at 844 x 390 (`bin/ballwatch.mjs`, frames at match times from
+  20 s before the read to 90 s after):
+  - m1: the long-range ball against Tempest VII, Short War (read at 1:23);
+  - m2: the shield ball against Echo VII, Short War (read at 3:35);
+  - m3: an archer lover with the Long range card who Holds, against Rook V in `short.medieval` (Industrial's War Path
+    level 5; read at 4:00);
+  - m4: the archer holder against Tempest VII in the Medieval window (read at 4:15).
+
+**The moved matches of the live regression (job 2's four; job 3 moved none): plausible.**
+- `short boomsworth VI vs twins VII`: Twins VII (the higher tier) read Boomsworth's ball from 4:08 and wins as before,
+  16 s sooner (9,180 -> 8,868 ticks).
+- Fuzz 1 (Warden VIII vs Moss IX): Warden read Moss's Yeoman Archers from 5:48; Moss wins as before, 2 s later.
+- Fuzz 3 (Standard, Tempest X vs Boomsworth VI): the tier VI side used to win; now tier X does (14,880 -> 14,260
+  ticks), after reading Boomsworth's ball from 3:48.
+- Fuzz 5 (Standard, Tempest VI vs Echo VI): equal tiers; the reader now wins at 12,660 ticks where the match used to
+  run to 15,000.
+In each the side that reads gets the better of it, from a read well after the Long range cards are on the lane.
+
+**Ordinary players: on Charge they meet the same bot; when they Hold, a slightly harsher one.**
+
+| Run (rows) | Charge players: same final hashes | Holders: rows changed | Holders' score, live -> after | Reads (share of the bot's decisions) |
+|---|---|---|---|---|
+| War Path, tiers V-IX, Normal (40 levels x 4) | Balanced 40/40, archer lover 40/40, toggler 40/40 | holder 14, archer holder 13, Long range holder 38, Long range toggler 35 | holder 10.6% -> 8.4%; archer holder 9.1% -> 9.1%; Long range holder 20.9% -> 18.8%; Long range toggler 30.6% -> 28.8% | 11%, 10%, 37%, 8% |
+| Short War, Echo V/VII/X (20 per cell) | 3/3 each | all 9 | 0% both (the bot ends with 97-99% of its base instead of 91-99%, 2-17 s sooner) | 24-35% |
+| Medieval window, 4 Generals x V/VII/X (20 per cell) | Balanced 12/12, toggler 12/12 | all 36 | holder 2.7% -> 1.5%; archer holder 1.9% -> 1.2%; Long range holder 2.9% -> 2.5% (their base HP at the end 4-5 points lower); Long range toggler 6.7% -> 8.3% | 19-22% (toggler 4%) |
+| B12 holding rows at VII (n = 40 per format) | stance toggler and dancer unchanged (0%) | flag ball only | flag ball Short 40.0% -> 25.0%, Standard 20.0% -> 10.0%; the four turtles, Heavy plus mass Ranged and the power hoarder unchanged | - |
+
+(Scores count draws half. The scripted ordinary players lose most matches to tiers V-X before and after, so the change
+shows mostly in draws, match length and the bases' HP; a real player who holds will feel it more than these numbers.)
+
+**Does it look like a person? The long-range answer does; the shield answer turns the bot into a one-card stream.**
+Four traced matches (the bot's trains per 20 s and its decisions: `S/review/j8/item5/replays/m*.log.txt`):
+- m1, the long-range ball against Tempest VII: the read comes at 1:23, once the ball holds with Long range troops on
+  the lane; the bot charges at 1:24 (its observation delay and decision interval, about the reaction of a quick
+  player) and keeps a mixed army (Spear Hunters, Minotaurs, Hoplites; later Footmen, Destrier Knights, Pikemen, a
+  Longbowman and an Alchemist). It reads the line on and off as the ball holds and charges, and its stance follows.
+- m3, an archer lover with the Long range card holding against Rook V (`short.medieval`): the read from 4:00 changes
+  little; the bot trains the same Steam Tractors and Riveters as on live, with a Steam Driller and a Bomb Bowler.
+- m2, the shield ball against Echo VII (Short War): before the read (3:35) the bot trains one or two units per 20 s, a
+  mix (Bonkers, Pebblers, a Spear Hunter, War Chariots, Hoplites). From 4:16 it trains **Footmen only, 39 in a row
+  until 6:19** (2, 5, 7, 11, 8, 5 per 20 s), then a Pikeman and Destrier Knights.
+- m4, the ordinary archer holder against Tempest VII in the Medieval window: the read comes at 4:15 and **the same
+  decision starts a stream of 43 Footmen in 83 s and nothing else** (3, 9, 10, 11, 10 per 20 s). On live, the same
+  seed from 4:00 trains 16 Footmen, 9 Destrier Knights, a Pikeman and a Longbowman.
+
+The shield answer's Infantry bonus (+8,000 on every Infantry card, `balls.ts`) wins every pick where the bot's
+loadout has one Infantry card, so the bot's play changes in one decision, from a banked mixed army to a column of
+identical Footmen. SIG-AI's aggregate (Infantry 76% of trains by value at VII, from 54%) hides it. Over the grids it is
+the rule, not two matches: the bot's longest run of one card trained in a row (per match, mean and largest):
+
+| Grid | Charge players (Balanced, archer lover, toggler) | Holder | Archer holder | Long range holder |
+|---|---|---|---|---|
+| Short War, Echo V/VII/X (60 matches each) | unchanged (5.9-6.7, at most 16) | 7.4 (21) -> 40.0 (77) | 11.5 (33) -> 43.4 (75) | 7.0 (18) -> 36.6 (72) |
+| Medieval window, 4 Generals x V/VII/X (240 each) | unchanged (5.7-6.0, at most 19) | 6.5 (17) -> 25.4 (62) | 6.6 (24) -> 22.1 (65) | 4.8 (14) -> 13.9 (52) |
+| War Path, tiers V-IX (160 each) | unchanged (5.4-6.6, at most 27) | 9.2 (43) -> 17.8 (95) | 11.3 (60) -> 17.1 (84) | 7.4 (18) -> 15.8 (84) |
+
+Rendered at phone size in the app's replay viewer (`S/review/j8/frames/ballwatch/`, boards
+`S/review/j8/boards/ballwatch_m{2,3,4}.png`), it shows on the lane. m2: at the read the bot fields War Chariots and
+Hoplites; 40 s later its first Footmen; 90 s later a pack of eight to ten identical orange Footmen pushes into the held
+line. m4: Destrier Knights before the read; from 20 s after it a column of Footmen, by 60 s a pack of eight. m3 (the
+long-range answer) looks like the live bot: a Steam Tractor and Riveters. The replay viewer's own check passed at the
+end of m4 ("Same result as the match"). That is the
+instant switch the brief rules out, and in the online preview a bot that floods one card reads as a bot. The read
+itself is fair: it needs the enemy's line held 20 s with Shield Wall troops a quarter of it, all of which is on the
+lane, so nothing is telepathic.
+
+**The plumbing.**
+- Determinism: the live regression (`signatures.live.test.ts`) gives its recorded commands and final hashes (tests8);
+  `balls.test.ts` passes; every Charge row of my runs gives the same final hashes on both trees (153 rows of 153); the
+  merged tree's runs made twice give the same hashes in every row (Short 18 of 18, Medieval 72 of 72, War Path 287 of
+  287).
+- Tier ordering: the live tier-order files pass on 85e8ae7 (`tierOrder.{i-0,upper,vii-iii,x-i}`, `tiers.test.ts`,
+  `balls.test.ts`: 6 files, 26 tests, `heavy.sh`, 295 s). Against the balls the order is upside down. My runs on
+  85e8ae7 (`sim-cli exploits --tier 5|7|10`, n = 40 per format, `item5/balls_t*.txt`), the ball's win rate, Short /
+  Standard War:
+
+| Ball | Tier V | Tier VII | Tier X |
+|---|---|---|---|
+| Long range ball | 15.0% / 27.5% | 27.5% / 35.0% | **62.5% / 77.5%** |
+| Shield ball | 20.0% / 30.0% | 35.0% / 27.5% | 32.5% / 47.5% |
+| Flag ball | 17.5% / 27.5% | 25.0% / 10.0% | 27.5% / 7.5% |
+
+  The B12 gate reads tier VII only. Against tier X, the bot of Legendary War Path levels and the top Ladder, the
+  long-range ball still wins most matches. It is not a regression (job 2 measured 92.5% at X before its answer), but
+  the answers fade where the bot should be strongest.
+
+**Asks, item 5.**
+- **S2-1 (SIG-AI, before the shield answer ships): keep a mix after a shield read.** The Infantry bonus should fade as
+  Infantry fills the bot's recent trains (or a card trained N times in a row should lose it), so no column of one card
+  forms; check on m2 and m4 (seeds above) and on the Medieval grid's longest same-card runs against live, with the B12
+  shield row still under its gate.
+- **S2-2 (SIG-AI, the next job; it does not block this release, since the answer improves every tier): the answers
+  must hold at the top tiers.** The long-range ball beats tier X 62.5% / 77.5% (n = 40), against 27.5% / 35% at VII;
+  the shield ball 32.5% / 47.5%. Add tier X rows to the B12 ball rows (the gate reads VII only) and find what tier X does
+  differently (job 2 found the better bot banking and baiting into the ball; tier X's second base turret was job 3's
+  difference).
+- Nit (for the owner, no ask): a player who holds feels the change: the flag ball at VII loses 15 points in Short War
+  and 10 in Standard, and the War Path's holders 2 points.
+
+**Verdict, item 5:** the long-range answer (job 2) can ship. The shield answer (job 3) can ship once S2-1 is fixed (or
+with an exception the owner records). Ordinary players on Charge meet exactly the bot of before; the read is fair and
+deterministic; the live regression's moved matches are plausible. Asks: 0 S1, 2 S2 (one blocking job 3, one for the
+next job), 1 nit.

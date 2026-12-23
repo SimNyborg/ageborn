@@ -29,6 +29,7 @@ import { makeImpact } from '../damage';
 import { emit } from '../events';
 import { centreDist, edgeDist, isAheadOrLevel, pOf, xOf } from '../geometry';
 import { scaleCenti, type FortRules, type UnitRules } from '../rules';
+import { isUnder } from '../sig2bRules';
 import { NEVER, NO_TARGET, slotFort, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, spawnFort, spawnUnit, unitRules } from '../units';
 import { loadoutLevelBp } from './powers';
@@ -253,7 +254,7 @@ function complete(ctx: Ctx, u: UnitRt, r: UnitRules): void {
   // are set to its near edge. Own units are never moved.
   const fp = pOf(u.x, u.side);
   for (const e of ctx.s.units) {
-    if (e.side === u.side || !alive(e) || e.air || e.fort || e.leapEnd > 0) continue;
+    if (e.side === u.side || !alive(e) || e.air || e.fort || e.leapEnd > 0 || isUnder(e)) continue;
     const er = unitRules(ctx, e);
     const d = centreDist(u.x, e.x);
     if (d >= r.half + er.half) continue;
@@ -361,7 +362,7 @@ export function pickContacts(ctx: Ctx): void {
     FRONT.length = 0;
     BEHIND.length = 0;
     for (const e of units) {
-      if (e.side === fort.side || !alive(e) || e.air || e.fort || e.leapEnd > 0 || c.has(e.id)) continue;
+      if (e.side === fort.side || !alive(e) || e.air || e.fort || e.leapEnd > 0 || c.has(e.id) || isUnder(e)) continue;
       if (!isAheadOrLevel(e.side, e.x, fort.x)) continue;
       const er = unitRules(ctx, e);
       const reach = er.attacks[0]?.range ?? 0;
@@ -415,7 +416,7 @@ export function towerFire(ctx: Ctx, u: UnitRt, r: UnitRules): void {
   let best: UnitRt | null = null;
   let bestD = 0;
   for (const e of ctx.s.units) {
-    if (e.side === u.side || !alive(e) || e.fort) continue;
+    if (e.side === u.side || !alive(e) || e.fort || isUnder(e)) continue;
     if (e.air ? !a.hitsAir : !a.hitsGround) continue;
     const d = edgeDist(u.x, r.half, e.x, unitRules(ctx, e).half);
     if (d > range || d < a.minRange) continue;
@@ -473,7 +474,7 @@ export function trapSystem(ctx: Ctx): void {
     let prim: UnitRt | null = null;
     let pd = 0;
     for (const e of ctx.s.units) {
-      if (e.side === t.side || !alive(e) || e.air || e.fort || e.leapEnd > 0) continue;
+      if (e.side === t.side || !alive(e) || e.air || e.fort || e.leapEnd > 0 || isUnder(e)) continue;
       const d = centreDist(x, e.x);
       if (d > tr.trigger) continue;
       if (!prim || d < pd || (d === pd && e.id < prim.id)) {

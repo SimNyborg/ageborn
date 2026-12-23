@@ -1757,15 +1757,15 @@
     "x": 1985,
     "y": 977,
     "w": 297,
-    "h": 84
+    "h": 83
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 341,
-    "y": 374,
+    "y": 375,
     "w": 297,
-    "h": 84
+    "h": 83
    },
    "sourceSize": {
     "w": 786,

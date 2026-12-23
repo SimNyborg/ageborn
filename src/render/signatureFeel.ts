@@ -12,9 +12,14 @@
  * never move the sim x (the minimap, camera and power zones keep it). Live content never produces a drop-1 event or
  * carries a drop-1 field (the release switch, A18.17.13), so on live content all of this stays empty.
  *
+ * Drop 2 (A18.17.17, `docs/signatures/PLAN-2.md` 6.4, track VIEW-2) adds the same two kinds of tell: one-shots (a burn
+ * tick, Focus's heat, a backstep's push-off, a tunneler digging in and breaking out, a trample, a Rampage stack, a
+ * spotted shot's flare) and state the overlay draws (the flames on a burning troop, a tunneler's mound, trail and the
+ * surfacing cracks, a trampled troop tumbling aside, a raging troop's growth and pips, a spotted shot's dotted arc).
+ *
  * The option codes below mirror `src/visuals/effects/signatureRecipes.ts` (render may not import visuals).
  */
-import type { ArtProvider, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, UnitDef, UnitView } from '@/contracts';
+import type { ArtProvider, EffectView, FormationKind, FormationRole, Side, StatusApply, TestudoPhase, TunnelPhase, UnitDef, UnitView } from '@/contracts';
 import { Graphics, type Container } from 'pixi.js';
 import { formationRows, shellLayout, type ShellRole } from './depth';
 import { facingOf, gateX } from './layout';
@@ -31,9 +36,12 @@ export type SigShot = keyof typeof SIG_SHOT_CODE;
 /** `variant` of `fx.war_cry_ring`. */
 export const WAR_CRY_CODE = { shield: 0, speed: 1, damage: 2 } as const;
 /** `kind` of `fx.formation_glyph` by formation (A18.17.5: shield, spears, musket, arrowhead, paw; square, shell). */
+/** The height of a tunneler's mound over the ground (lu, `fx.tunnel_mound` at its size): the burrowed pip rides on it. */
+const MOUND_TOP_LU = 16;
+
 export const FORMATION_GLYPH_CODE: Readonly<Record<FormationKind, number>> = { shieldWall: 0, phalanx: 1, firingLine: 2, wedge: 3, pack: 4, square: 5, testudo: 6 };
 /** `kind` of `fx.state_icon`. */
-export const STATE_ICON_CODE = { charging: 0, aiming: 1, raid: 2 } as const;
+export const STATE_ICON_CODE = { charging: 0, aiming: 1, raid: 2, burning: 3, burrowed: 4, raging: 5 } as const;
 export type SigStateIcon = keyof typeof STATE_ICON_CODE;
 
 // ---------------------------------------------------------------------------------------------
@@ -82,6 +90,13 @@ export interface SignatureTuning {
   warCryFlash: { color: number; ms: number };
   /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
   warCrySounds: Readonly<Record<string, string>>;
+  /**
+   * Drop 2 (A18.17.17): a trampled troop tumbles aside (`ms`, how far in depth `lu`, a tilt `tiltDeg`; view only); a
+   * raging troop grows `rampageGrowBp` per stack and pops `rampagePopBp` for `rampagePopMs` on a new one; a tunneler
+   * leaves a furrow every `tunnelTrailEveryMs`, and sinks over `digFallbackMs` when its view has no `burrow` clip; a
+   * spotted shot's dotted arc fades `spotFadeMs` after the shot lands.
+   */
+  drop2: { tumbleMs: number; tumbleLu: number; tumbleTiltDeg: number; rampageGrowBp: number; rampagePopBp: number; rampagePopMs: number; tunnelTrailEveryMs: number; spotFadeMs: number };
 }
 
 export const SIGNATURE_DEFAULTS: SignatureTuning = {
@@ -103,6 +118,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   formationShow: { afterMs: 250, lingerMs: 300 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
+  drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
 };
 
 /** The default shield material by age, for a card the table does not name. */
@@ -180,6 +196,17 @@ export interface SigSwing {
   knockback: number;
 }
 
+/** A spotted shot in flight (A18.17.17, Spotting): its dotted arc runs from the shooter to the target, view only. */
+export interface SigSpot {
+  from: number;
+  targetId: number;
+  side: Side;
+  /** Where the shot lands (lu), when the target is gone. */
+  toX: number;
+  tick: number;
+  travelTicks: number;
+}
+
 /** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
 const SWING_SLACK_TICKS = 1;
 /** The same troops forming a formation again within this many ticks of its end do not lock again (300 ms). */
@@ -210,6 +237,48 @@ export class SignatureState {
   private nextKey = 1;
   /** Bumped on every change of formations or charging (the overlay refreshes poses then). */
   version = 0;
+
+  // Drop 2 (A18.17.17): only drop-2 events fill these
+
+  /** Burning troops (Burn) and the tick their burn runs out (re-applying keeps the later expiry, A2.7). */
+  readonly burning = new Map<number, number>();
+  /** Tunnelers in their phases (Tunnel), with the tick the phase began; `up` stays a moment for the breakout. */
+  readonly tunnels = new Map<number, { phase: TunnelPhase; tick: number }>();
+  /** Troops an Overrun troop ran over: they tumble aside (view only), with the tick and the trampler. */
+  readonly tumbles = new Map<number, { tick: number; by: number }>();
+  /** Rampage stacks by troop, with the tick of the last stack gained. */
+  readonly rampage = new Map<number, { stacks: number; tick: number }>();
+  /** Spotted shots in flight (Spotting). */
+  readonly spots: SigSpot[] = [];
+  /** Troops that backstepped since the view last looked (a `hop_back` clip when the view has one). */
+  readonly hops = new Set<number>();
+
+  /** A burn lands or is renewed until `untilTick`. */
+  burn(id: number, untilTick: number): void {
+    const had = this.burning.get(id);
+    if (had === undefined || untilTick > had) this.burning.set(id, untilTick);
+  }
+
+  tunnel(id: number, phase: TunnelPhase, tick: number): void {
+    this.tunnels.set(id, { phase, tick });
+  }
+
+  trampled(id: number, by: number, tick: number): void {
+    this.tumbles.set(id, { tick, by });
+  }
+
+  rampaged(id: number, stacks: number, tick: number): void {
+    this.rampage.set(id, { stacks, tick });
+  }
+
+  spotted(s: SigSpot): void {
+    if (this.spots.length >= 64) this.spots.shift();
+    this.spots.push(s);
+  }
+
+  backstep(id: number): void {
+    this.hops.add(id);
+  }
 
   charged(id: number, on: boolean, tick: number): void {
     if (on) this.charging.set(id, tick);
@@ -340,6 +409,12 @@ export class SignatureState {
     this.testudo.delete(id);
     this.weaves.delete(id);
     this.shellGlanced.delete(id);
+    this.burning.delete(id);
+    this.tunnels.delete(id);
+    this.tumbles.delete(id);
+    this.rampage.delete(id);
+    this.hops.delete(id);
+    for (let i = this.spots.length - 1; i >= 0; i--) if (this.spots[i]?.from === id) this.spots.splice(i, 1);
     for (const f of this.formations.values()) {
       const i = f.ids.indexOf(id);
       if (i < 0) continue;
@@ -405,6 +480,8 @@ interface Pip {
   fx: EffectView;
   kind: SigStateIcon;
   leaving: boolean;
+  /** A raging pip's stacks (drop 2): a new stack remakes it with one more dot. */
+  stacks: number;
 }
 
 interface Shown {
@@ -480,6 +557,21 @@ export class SignatureOverlay {
   private readonly reticles = new Map<number, { fx: EffectView; aimTick: number; targetId: number; side: Side; ended: boolean; gone: boolean }>();
   private clockMs = 0;
   private marchPx = 0;
+  // Drop 2 (A18.17.17)
+  private readonly spotG = new Graphics();
+  /** The flames on each burning troop (a loop the overlay ends when its burn runs out). */
+  private readonly burns = new Map<number, EffectView>();
+  /** A tunneler's mound while it travels under, and the cracks at its surfacing point for the telegraph. */
+  private readonly mounds = new Map<number, EffectView>();
+  private readonly cracks = new Map<number, EffectView>();
+  /** The furrows a tunneler leaves (each settles by itself), and when each tunneler left its last. */
+  private readonly furrows: EffectView[] = [];
+  private readonly furrowAt = new Map<number, number>();
+  /** The phase beat each tunneler last played (`phase@tick`), so a clip plays once per phase. */
+  private readonly tunnelBeat = new Map<number, string>();
+  /** Units whose root the drop-2 tells transform (a sink, a rise, a growth, a tilt): put back once they end. */
+  private readonly posed = new Set<number>();
+  private readonly tilted = new Set<number>();
 
   constructor(
     private readonly host: SignatureHost,
@@ -489,6 +581,9 @@ export class SignatureOverlay {
     this.aimG.label = 'sigAimLines';
     this.aimG.eventMode = 'none';
     host.layers.vfx.addChildAt(this.aimG, 0);
+    this.spotG.label = 'sigSpotArcs';
+    this.spotG.eventMode = 'none';
+    host.layers.vfx.addChildAt(this.spotG, 0);
   }
 
   setTuning(t: SignatureTuning): void {
@@ -507,6 +602,12 @@ export class SignatureOverlay {
     this.updatePips(gameDt);
     this.updateReticles(gameDt);
     this.drawAims();
+    // drop 2: after the pips (a burrowed troop's pip reads the cull's visibility before the tunnel hides its body)
+    this.updateBurns(gameDt);
+    this.updateTunnels(gameDt);
+    this.updateRampage();
+    this.updateHops();
+    this.drawSpots();
     for (let i = this.leaving.length - 1; i >= 0; i--) {
       const fx = this.leaving[i] as EffectView;
       fx.update(gameDt);
@@ -520,7 +621,7 @@ export class SignatureOverlay {
   /** The raider's duck-and-weave now (A18.17.3): a depth offset (lu) and a crouch (0..1) at game ms `nowMs`. */
   weaveOf(u: SigUnit, tick: number, alpha: number): { dy: number; duck: number } | null {
     const w = this.state.weaves.get(u.id);
-    if (!w) return null;
+    if (!w) return this.tumbleOf(u, tick, alpha);
     const ms = this.tuning.weave.ms;
     const t = (tick - w.tick + alpha) * 50;
     if (t >= ms) {
@@ -534,6 +635,37 @@ export class SignatureOverlay {
     const away = past && past.y > u.y + 0.5 ? -1 : 1;
     const lu = this.tuning.weave.lu * (this.host.motion().reduce ? 0.5 : 1);
     return { dy: away * lu * k, duck: k };
+  }
+
+  /**
+   * A trampled troop tumbles aside (Overrun, A18.17.17; view only): it is shoved out of the path in depth, crouches and
+   * tilts along the trampler's run, and rights itself, over `drop2.tumbleMs`. Reduce motion: half the slip, no tilt.
+   */
+  private tumbleOf(u: SigUnit, tick: number, alpha: number): { dy: number; duck: number } | null {
+    const tm = this.state.tumbles.get(u.id);
+    if (!tm) {
+      if (this.tilted.delete(u.id)) u.view.root.rotation = 0;
+      return null;
+    }
+    const d2 = this.tuning.drop2;
+    const t = (tick - tm.tick + alpha) * 50;
+    if (t >= d2.tumbleMs || t < 0 || u.dying) {
+      if (t >= d2.tumbleMs || u.dying) this.state.tumbles.delete(u.id);
+      if (this.tilted.delete(u.id)) u.view.root.rotation = 0;
+      return null;
+    }
+    const v = t / d2.tumbleMs;
+    // a quick shove out (the first third), then the slower recovery
+    const k = v < 0.3 ? Math.sin((v / 0.3) * (Math.PI / 2)) : Math.cos(((v - 0.3) / 0.7) * (Math.PI / 2));
+    const by = this.host.unit(tm.by);
+    const away = by && by.y > u.y + 0.5 ? -1 : 1;
+    const reduce = this.host.motion().reduce;
+    if (!reduce) {
+      const run = by ? facingOf(by.side) : -facingOf(u.side);
+      u.view.root.rotation = (run * d2.tumbleTiltDeg * k * Math.PI) / 180;
+      this.tilted.add(u.id);
+    }
+    return { dy: away * d2.tumbleLu * k * (reduce ? 0.5 : 1), duck: k };
   }
 
   /** Is this unit charging now (the view leans or swaps its walk)? */
@@ -615,6 +747,15 @@ export class SignatureOverlay {
 
   destroy(): void {
     this.aimG.destroy();
+    this.spotG.destroy();
+    for (const fx of this.burns.values()) fx.destroy();
+    for (const fx of this.mounds.values()) fx.destroy();
+    for (const fx of this.cracks.values()) fx.destroy();
+    for (const fx of this.furrows) fx.destroy();
+    this.burns.clear();
+    this.mounds.clear();
+    this.cracks.clear();
+    this.furrows.length = 0;
     for (const p of this.pips.values()) p.fx.destroy();
     for (const s of this.shown.values()) {
       s.band.destroy();
@@ -744,6 +885,9 @@ export class SignatureOverlay {
   // -- state pips: aiming, charging, or a raider's glyph on its HP pip (one per unit, A18.17.1)
 
   private pipKindOf(u: SigUnit): SigStateIcon | null {
+    // one state icon per unit, by A18.17.1's priority: burrowed, aiming, charging, burning, raging (then the raid glyph)
+    const tn = this.state.tunnels.get(u.id);
+    if (tn && tn.phase !== 'up') return 'burrowed';
     if (this.state.aims.has(u.id)) return 'aiming';
     const since = this.state.charging.get(u.id);
     if (since !== undefined) {
@@ -760,6 +904,8 @@ export class SignatureOverlay {
       if (this.host.tick() - since < CHARGE_PIP_SETTLE_TICKS || this.inFormedWedge(u.id)) return null;
       return 'charging';
     }
+    if (this.state.burning.has(u.id)) return 'burning';
+    if ((this.state.rampage.get(u.id)?.stacks ?? 0) > 0) return 'raging';
     if (abilityOf(u.def, 'raider')) return 'raid';
     return null;
   }
@@ -789,23 +935,29 @@ export class SignatureOverlay {
       if (!kind || !this.host.near(u.drawX)) continue;
       seen.add(u.id);
       let p = this.pips.get(u.id);
-      if (p && (p.kind !== kind || p.leaving)) {
-        this.retire(p.fx);
+      const stacks = kind === 'raging' ? (this.state.rampage.get(u.id)?.stacks ?? 0) : 0;
+      if (p && (p.kind !== kind || p.leaving || p.stacks !== stacks)) {
+        // a new Rampage stack swaps the pip at once (its glyph stays; the new dot pops in)
+        this.retire(p.fx, p.kind === kind);
         this.pips.delete(u.id);
         p = undefined;
       }
       if (!p) {
-        const fx = this.host.art.createEffect('fx.state_icon', { kind: STATE_ICON_CODE[kind], side: u.side, dir: facingOf(u.side), ...(reduce ? { reduce: 1 } : {}) });
+        const o = { kind: STATE_ICON_CODE[kind], side: u.side, dir: facingOf(u.side), ...(stacks > 0 ? { stacks } : {}), ...(reduce ? { reduce: 1 } : {}) };
+        const fx = this.host.art.createEffect('fx.state_icon', o);
         this.host.layers.bars.addChild(fx.root);
-        fx.playAt({ x: 0, y: 0 }, { kind: STATE_ICON_CODE[kind], side: u.side, dir: facingOf(u.side), ...(reduce ? { reduce: 1 } : {}) });
-        p = { fx, kind, leaving: false };
+        fx.playAt({ x: 0, y: 0 }, o);
+        p = { fx, kind, leaving: false, stacks };
         this.pips.set(u.id, p);
       }
-      // on the left end of the bar (the HP pip), a little below its top
+      // on the left end of the bar (the HP pip), a little below its top; a burrowed tunneler's rides over its mound
+      // (the body it would sit on is hidden underground)
       const w = this.host.barWidth(u);
-      p.fx.root.position.set(u.drawX - w / 2 - 5 / scale, this.host.barTop(u) + 2.5 / scale);
+      const under = kind === 'burrowed' && this.underground(u.id);
+      if (under) p.fx.root.position.set(u.drawX, u.y - MOUND_TOP_LU - 9 / scale);
+      else p.fx.root.position.set(u.drawX - w / 2 - 5 / scale, this.host.barTop(u) + 2.5 / scale);
       p.fx.root.scale.set(k);
-      p.fx.root.visible = u.view.root.visible;
+      p.fx.root.visible = under || u.view.root.visible;
       p.fx.update(gameDt);
     }
     for (const [id, p] of this.pips) {
@@ -1072,4 +1224,273 @@ export class SignatureOverlay {
     }
     return targetId === -1 ? { x: gateX(side === 0 ? 1 : 0), y: BASE_AIM_Y } : null;
   }
+
+  // -- drop 2 (A18.17.17): Burn's flames, the tunneler's mound, trail and cracks, the Rampage's growth, the backstep's
+  //    clip and the spotted shot's dotted arc. Only drop-2 events fill the state they read.
+
+  /** The motion flags as effect options. */
+  private motionOpts(): Record<string, number> {
+    const { lite, reduce } = this.host.motion();
+    return { ...(lite ? { lite: 1 } : {}), ...(reduce ? { reduce: 1 } : {}) };
+  }
+
+  /** Makes an overlay effect on a layer and plays it at the origin (the overlay places its root every frame). */
+  /** An effect played at `at` from its start (a player's world motes measure the root's moves from there). */
+  private make(effectId: string, layer: Container, o: Record<string, number>, at: { x: number; y: number }): EffectView {
+    const opts = { ...o, ...this.motionOpts() };
+    const fx = this.host.art.createEffect(effectId, opts);
+    layer.addChild(fx.root);
+    fx.playAt(at, opts);
+    return fx;
+  }
+
+  /** Burn: flames lick over each burning troop for as long as it burns (renewals extend it), then die down. */
+  private updateBurns(gameDt: number): void {
+    const tick = this.host.tick();
+    for (const [id, until] of this.state.burning) {
+      const u = this.host.unit(id);
+      if (!u || u.dying || tick >= until) {
+        this.state.burning.delete(id);
+        continue;
+      }
+      let fx = this.burns.get(id);
+      if (!fx) {
+        fx = this.make('fx.burn', this.host.layers.vfx, { size: sizeCodeOf(u.def), heightLu: bodyHeightLu(u), durationMs: 600_000 }, { x: u.drawX, y: u.y });
+        this.burns.set(id, fx);
+      }
+      fx.root.position.set(u.drawX, u.y);
+      fx.root.visible = u.view.root.visible && !this.underground(id);
+      fx.update(gameDt);
+    }
+    for (const [id, fx] of this.burns) {
+      if (this.state.burning.has(id)) continue;
+      this.burns.delete(id);
+      const u = this.host.unit(id);
+      // a burn that ran out dies down; a troop that fell takes its flames with it
+      this.retire(fx, !u || u.dying);
+    }
+  }
+
+  private underground(id: number): boolean {
+    return this.state.tunnels.get(id)?.phase === 'under';
+  }
+
+  /**
+   * Tunnel (A18.17.17): digging, the `burrow` clip (or a sink into the ground); under, the body hides and its mound
+   * rolls along the lane leaving a furrow; surfacing, the `surface` clip (or a rise out of the ground) over the cracks
+   * at the gate for the whole telegraph; up, the breakout (the mapper's burst). Each tunneler's pip says burrowed.
+   */
+  private updateTunnels(gameDt: number): void {
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    const reduce = this.host.motion().reduce;
+    const d2 = this.tuning.drop2;
+    for (const [id, tn] of this.state.tunnels) {
+      const u = this.host.unit(id);
+      if (!u || u.dying || (tn.phase === 'up' && tick - tn.tick > 6)) {
+        this.state.tunnels.delete(id);
+        continue;
+      }
+      const v = u.view as UnitView & PoseView;
+      const beat = `${tn.phase}@${tn.tick}`;
+      const fresh = this.tunnelBeat.get(id) !== beat;
+      if (fresh) this.tunnelBeat.set(id, beat);
+      const ms = Math.max(0, (tick - tn.tick + alpha) * 50);
+      const ab = abilityOf(u.def, 'tunnel');
+      const root = u.view.root;
+      if (tn.phase === 'digging') {
+        if (v.hasPose?.('burrow') === true) {
+          if (fresh) u.view.play('burrow');
+        } else {
+          // the fallback: it crouches and sinks into its dirt (squashed down, fading at the end)
+          const k = Math.min(1, ms / Math.max(1, ab?.digMs ?? 1000));
+          root.scale.set(1 + 0.12 * k, 1 - 0.7 * k * k);
+          root.alpha = k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3);
+          this.posed.add(id);
+        }
+      } else if (tn.phase === 'under') {
+        root.visible = false;
+        let m = this.mounds.get(id);
+        if (!m) {
+          m = this.make('fx.tunnel_mound', this.host.layers.ground, { dir: facingOf(u.side) }, { x: u.drawX, y: u.y });
+          this.mounds.set(id, m);
+        }
+        m.root.position.set(u.drawX, u.y);
+        m.root.visible = this.host.near(u.drawX);
+        m.update(gameDt);
+        const last = this.furrowAt.get(id);
+        if (!reduce && (last === undefined || this.clockMs - last >= d2.tunnelTrailEveryMs) && this.host.near(u.drawX)) {
+          this.furrowAt.set(id, this.clockMs);
+          const f = this.make('fx.tunnel_trail', this.host.layers.ground, { dir: facingOf(u.side), durationMs: 1800 }, { x: u.drawX, y: u.y });
+          this.furrows.push(f);
+        }
+      } else if (tn.phase === 'surfacing') {
+        if (fresh) {
+          if (v.hasPose?.('surface') === true) u.view.play('surface');
+          const tele = Math.max(200, (ab?.telegraphMs ?? 1500) - ms);
+          const c = this.make('fx.surface_crack', this.host.layers.ground, { durationMs: tele, side: u.side }, { x: u.drawX, y: u.y });
+          this.cracks.get(id)?.destroy();
+          this.cracks.set(id, c);
+        }
+        if (v.hasPose?.('surface') !== true) {
+          // the fallback: it pushes up out of the ground, a stretch and a settle (Reduce motion: no overshoot)
+          const k = Math.min(1, ms / 420);
+          const rise = reduce ? k : easeOutBackR(k);
+          root.scale.set(1 - 0.1 * (1 - k), 0.25 + 0.75 * rise);
+          root.alpha = Math.min(1, 0.2 + k * 1.6);
+          this.posed.add(id);
+        }
+      }
+      // the mound goes with the tunneler's going up (a stun or death above ground keeps none)
+      if (tn.phase !== 'under') {
+        const m = this.mounds.get(id);
+        if (m) {
+          this.mounds.delete(id);
+          this.retire(m);
+        }
+        if (tn.phase !== 'digging' && tn.phase !== 'surfacing' && this.posed.delete(id)) {
+          root.scale.set(1, 1);
+          root.alpha = 1;
+        }
+      }
+    }
+    // a tunneler that left the state: its mound and posing go; cracks and furrows play out by themselves
+    for (const [id, m] of this.mounds) {
+      if (this.state.tunnels.get(id)?.phase === 'under') continue;
+      this.mounds.delete(id);
+      this.retire(m, this.host.unit(id) === undefined);
+    }
+    for (const id of this.posed) {
+      if (this.state.tunnels.has(id)) continue;
+      this.posed.delete(id);
+      const u = this.host.unit(id);
+      if (u && !this.state.rampage.has(id)) {
+        u.view.root.scale.set(1, 1);
+        u.view.root.alpha = 1;
+      }
+    }
+    for (const [id, c] of this.cracks) {
+      const u = this.host.unit(id);
+      if (!u || u.dying) {
+        // the tunneler fell during the telegraph: its cracks close at once
+        c.destroy();
+        this.cracks.delete(id);
+        continue;
+      }
+      c.root.position.set(u.drawX, u.y);
+      c.root.visible = this.host.near(u.drawX);
+      c.update(gameDt);
+      if (c.done) {
+        c.destroy();
+        this.cracks.delete(id);
+      }
+    }
+    for (let i = this.furrows.length - 1; i >= 0; i--) {
+      const f = this.furrows[i] as EffectView;
+      f.update(gameDt);
+      if (f.done) {
+        f.destroy();
+        this.furrows.splice(i, 1);
+      }
+    }
+    for (const id of this.furrowAt.keys()) if (!this.state.tunnels.has(id)) this.furrowAt.delete(id);
+    for (const id of this.tunnelBeat.keys()) if (!this.state.tunnels.has(id)) this.tunnelBeat.delete(id);
+  }
+
+  /** Rampage: a raging troop grows a little per stack, and pops on a new one (the pip shows the stacks, the mapper roars). */
+  private updateRampage(): void {
+    if (this.state.rampage.size === 0) return;
+    const d2 = this.tuning.drop2;
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    const reduce = this.host.motion().reduce;
+    for (const [id, r] of this.state.rampage) {
+      const u = this.host.unit(id);
+      if (!u || u.dying) continue;
+      const t = (tick - r.tick + alpha) * 50;
+      const pop = !reduce && t >= 0 && t < d2.rampagePopMs ? Math.sin((t / d2.rampagePopMs) * Math.PI) * (1 - t / d2.rampagePopMs) : 0;
+      const k = 1 + (d2.rampageGrowBp * r.stacks + d2.rampagePopBp * pop) / 10000;
+      u.view.root.scale.set(k, k);
+      this.posed.add(id);
+    }
+  }
+
+  /** Backstep: a view with a `hop_back` clip plays it over the hop (the hop itself is the mapper's `unitLeap`). */
+  private updateHops(): void {
+    if (this.state.hops.size === 0) return;
+    for (const id of this.state.hops) {
+      const u = this.host.unit(id);
+      const v = u?.view as (UnitView & PoseView) | undefined;
+      if (u && !u.dying && v?.hasPose?.('hop_back') === true) u.view.play('hop_back');
+    }
+    this.state.hops.clear();
+  }
+
+  /**
+   * Spotting: a spotted shot (fired past the gun's own range at a marked enemy) draws a dotted arc from the gun to its
+   * target while it flies, fading as it lands: the flare's light showed the gun where to aim.
+   */
+  private drawSpots(): void {
+    const g = this.spotG;
+    g.clear();
+    const spots = this.state.spots;
+    if (spots.length === 0) return;
+    const d2 = this.tuning.drop2;
+    const scale = Math.max(0.0001, this.host.scale());
+    const px = 1 / scale;
+    const tick = this.host.tick();
+    const alpha = this.host.alpha();
+    const { lite, reduce } = this.host.motion();
+    for (let i = spots.length - 1; i >= 0; i--) {
+      const s = spots[i] as SigSpot;
+      const t = (tick - s.tick + alpha) * 50;
+      const travel = Math.max(1, s.travelTicks) * 50;
+      if (t > travel + d2.spotFadeMs) {
+        spots.splice(i, 1);
+        continue;
+      }
+      const u = this.host.unit(s.from);
+      const from = u && !u.dying ? this.muzzle(u) : null;
+      const to = this.aimPoint(s.targetId, s.side) ?? { x: s.toX, y: -30 };
+      if (!from || (!this.host.near(from.x) && !this.host.near(to.x))) continue;
+      const dist = Math.abs(to.x - from.x);
+      const lift = Math.max(30, Math.min(150, dist * 0.32));
+      const cx = (from.x + to.x) / 2;
+      const cy = Math.min(from.y, to.y) - lift;
+      const fade = t <= travel ? Math.min(1, t / 80) : Math.max(0, 1 - (t - travel) / d2.spotFadeMs);
+      // dots every 9 CSS px along the arc (Lite: every 14), marching toward the target (not with Reduce motion)
+      const gapPx = (lite ? 14 : 9) * px;
+      const len = dist + lift * 1.2;
+      const n = Math.max(4, Math.floor(len / gapPx));
+      const march = reduce ? 0 : ((this.clockMs / 1000) * 3) % 1;
+      const team = this.host.teamColor(s.side);
+      const head = Math.min(1, t / travel);
+      for (let j = 0; j < n; j++) {
+        const q = (j + march) / n;
+        if (q > 1) continue;
+        const x = (1 - q) * (1 - q) * from.x + 2 * (1 - q) * q * cx + q * q * to.x;
+        const y = (1 - q) * (1 - q) * from.y + 2 * (1 - q) * q * cy + q * q * to.y;
+        // the dots the shot has passed burn brighter
+        const a = (q <= head ? 0.9 : 0.5) * fade;
+        g.circle(x, y, 1.9 * px).fill({ color: team, alpha: a });
+        g.circle(x, y, 0.9 * px).fill({ color: 0xffffff, alpha: a });
+      }
+    }
+  }
+}
+
+/** A body class code for the effects (small, medium, large), as the charge trail picks it. */
+function sizeCodeOf(def: UnitDef | undefined): number {
+  return def?.size === 'huge' || def?.group === 'legendary' ? 2 : def?.group === 'heavy' || def?.size === 'large' ? 1 : 0;
+}
+
+/** How tall a unit is drawn (lu), from its head anchor. */
+function bodyHeightLu(u: SigUnit): number {
+  const h = Math.abs(u.view.anchors.head.y);
+  return h > 10 ? h : 62;
+}
+
+function easeOutBackR(u: number, s = 1.70158): number {
+  const x = u - 1;
+  return 1 + (s + 1) * x * x * x + s * x * x;
 }

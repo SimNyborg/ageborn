@@ -2,18 +2,18 @@
  "frames": {
   "armoured_car_idle_00": {
    "frame": {
-    "x": 257,
-    "y": 222,
+    "x": 934,
+    "y": 2,
     "w": 109,
-    "h": 100
+    "h": 97
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 135,
+    "y": 138,
     "w": 109,
-    "h": 100
+    "h": 97
    },
    "sourceSize": {
     "w": 376,
@@ -26,8 +26,8 @@
   },
   "armoured_car_idle_00_team": {
    "frame": {
-    "x": 1163,
-    "y": 304,
+    "x": 497,
+    "y": 326,
     "w": 74,
     "h": 51
    },
@@ -50,18 +50,18 @@
   },
   "armoured_car_idle_01": {
    "frame": {
-    "x": 714,
-    "y": 206,
+    "x": 229,
+    "y": 227,
     "w": 111,
-    "h": 98
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 137,
+    "y": 141,
     "w": 111,
-    "h": 98
+    "h": 94
    },
    "sourceSize": {
     "w": 376,
@@ -74,8 +74,8 @@
   },
   "armoured_car_idle_01_team": {
    "frame": {
-    "x": 1371,
-    "y": 2,
+    "x": 237,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -98,18 +98,18 @@
   },
   "armoured_car_idle_02": {
    "frame": {
-    "x": 404,
-    "y": 2,
+    "x": 696,
+    "y": 127,
     "w": 109,
-    "h": 99
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 136,
+    "y": 139,
     "w": 109,
-    "h": 99
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -122,8 +122,8 @@
   },
   "armoured_car_idle_02_team": {
    "frame": {
-    "x": 1241,
-    "y": 292,
+    "x": 575,
+    "y": 326,
     "w": 74,
     "h": 51
    },
@@ -146,18 +146,18 @@
   },
   "armoured_car_idle_03": {
    "frame": {
-    "x": 864,
-    "y": 2,
+    "x": 344,
+    "y": 227,
     "w": 111,
-    "h": 97
+    "h": 94
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 138,
+    "y": 141,
     "w": 111,
-    "h": 97
+    "h": 94
    },
    "sourceSize": {
     "w": 376,
@@ -170,8 +170,8 @@
   },
   "armoured_car_idle_03_team": {
    "frame": {
-    "x": 1434,
-    "y": 55,
+    "x": 317,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -194,18 +194,18 @@
   },
   "armoured_car_idle_04": {
    "frame": {
-    "x": 484,
-    "y": 208,
+    "x": 809,
+    "y": 127,
     "w": 109,
-    "h": 99
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 136,
+    "y": 139,
     "w": 109,
-    "h": 99
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -218,8 +218,8 @@
   },
   "armoured_car_idle_04_team": {
    "frame": {
-    "x": 1199,
-    "y": 101,
+    "x": 653,
+    "y": 326,
     "w": 74,
     "h": 51
    },
@@ -242,18 +242,18 @@
   },
   "armoured_car_idle_05": {
    "frame": {
-    "x": 943,
-    "y": 206,
+    "x": 922,
+    "y": 127,
     "w": 111,
-    "h": 97
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 138,
+    "y": 140,
     "w": 111,
-    "h": 97
+    "h": 95
    },
    "sourceSize": {
     "w": 376,
@@ -266,8 +266,8 @@
   },
   "armoured_car_idle_05_team": {
    "frame": {
-    "x": 1451,
-    "y": 2,
+    "x": 397,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -290,18 +290,18 @@
   },
   "armoured_car_walk_00": {
    "frame": {
-    "x": 625,
-    "y": 104,
+    "x": 236,
+    "y": 127,
     "w": 112,
-    "h": 98
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 137,
+    "y": 139,
     "w": 112,
-    "h": 98
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -314,8 +314,8 @@
   },
   "armoured_car_walk_00_team": {
    "frame": {
-    "x": 1288,
-    "y": 218,
+    "x": 477,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -338,18 +338,18 @@
   },
   "armoured_car_walk_01": {
    "frame": {
-    "x": 262,
-    "y": 112,
+    "x": 1047,
+    "y": 2,
     "w": 113,
-    "h": 99
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 136,
+    "y": 139,
     "w": 113,
-    "h": 99
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -362,8 +362,8 @@
   },
   "armoured_car_walk_01_team": {
    "frame": {
-    "x": 1447,
-    "y": 214,
+    "x": 797,
+    "y": 386,
     "w": 75,
     "h": 49
    },
@@ -386,18 +386,18 @@
   },
   "armoured_car_walk_02": {
    "frame": {
-    "x": 370,
-    "y": 215,
+    "x": 468,
+    "y": 127,
     "w": 110,
-    "h": 99
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 136,
+    "y": 139,
     "w": 110,
-    "h": 99
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -410,18 +410,18 @@
   },
   "armoured_car_walk_02_team": {
    "frame": {
-    "x": 1005,
-    "y": 307,
+    "x": 891,
+    "y": 326,
     "w": 75,
-    "h": 53
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 170,
-    "y": 151,
+    "y": 154,
     "w": 75,
-    "h": 53
+    "h": 50
    },
    "sourceSize": {
     "w": 376,
@@ -434,18 +434,18 @@
   },
   "armoured_car_walk_03": {
    "frame": {
-    "x": 517,
+    "x": 1164,
     "y": 2,
     "w": 113,
-    "h": 98
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 137,
+    "y": 139,
     "w": 113,
-    "h": 98
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -458,8 +458,8 @@
   },
   "armoured_car_walk_03_team": {
    "frame": {
-    "x": 1212,
-    "y": 2,
+    "x": 731,
+    "y": 326,
     "w": 76,
     "h": 50
    },
@@ -482,18 +482,18 @@
   },
   "armoured_car_walk_04": {
    "frame": {
-    "x": 634,
-    "y": 2,
+    "x": 352,
+    "y": 127,
     "w": 112,
-    "h": 98
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 137,
+    "y": 139,
     "w": 112,
-    "h": 98
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -506,8 +506,8 @@
   },
   "armoured_car_walk_04_team": {
    "frame": {
-    "x": 1367,
-    "y": 164,
+    "x": 557,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -530,18 +530,18 @@
   },
   "armoured_car_walk_05": {
    "frame": {
-    "x": 287,
-    "y": 2,
+    "x": 2,
+    "y": 127,
     "w": 113,
-    "h": 99
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 136,
+    "y": 139,
     "w": 113,
-    "h": 99
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -554,8 +554,8 @@
   },
   "armoured_car_walk_05_team": {
    "frame": {
-    "x": 1368,
-    "y": 217,
+    "x": 876,
+    "y": 386,
     "w": 75,
     "h": 49
    },
@@ -578,18 +578,18 @@
   },
   "armoured_car_walk_06": {
    "frame": {
-    "x": 379,
-    "y": 105,
+    "x": 582,
+    "y": 127,
     "w": 110,
-    "h": 99
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 136,
+    "y": 139,
     "w": 110,
-    "h": 99
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -602,18 +602,18 @@
   },
   "armoured_car_walk_06_team": {
    "frame": {
-    "x": 1084,
-    "y": 304,
+    "x": 970,
+    "y": 326,
     "w": 75,
-    "h": 53
+    "h": 50
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 170,
-    "y": 151,
+    "y": 154,
     "w": 75,
-    "h": 53
+    "h": 50
    },
    "sourceSize": {
     "w": 376,
@@ -626,18 +626,18 @@
   },
   "armoured_car_walk_07": {
    "frame": {
-    "x": 597,
-    "y": 207,
+    "x": 119,
+    "y": 127,
     "w": 113,
-    "h": 98
+    "h": 96
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 137,
+    "y": 139,
     "w": 113,
-    "h": 98
+    "h": 96
    },
    "sourceSize": {
     "w": 376,
@@ -650,8 +650,8 @@
   },
   "armoured_car_walk_07_team": {
    "frame": {
-    "x": 1277,
-    "y": 56,
+    "x": 811,
+    "y": 326,
     "w": 76,
     "h": 50
    },
@@ -674,18 +674,18 @@
   },
   "armoured_car_attack_00": {
    "frame": {
-    "x": 750,
-    "y": 2,
+    "x": 1152,
+    "y": 127,
     "w": 110,
-    "h": 98
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 137,
+    "y": 140,
     "w": 110,
-    "h": 98
+    "h": 95
    },
    "sourceSize": {
     "w": 376,
@@ -698,8 +698,8 @@
   },
   "armoured_car_attack_00_team": {
    "frame": {
-    "x": 1292,
-    "y": 2,
+    "x": 1049,
+    "y": 326,
     "w": 75,
     "h": 50
    },
@@ -722,18 +722,18 @@
   },
   "armoured_car_attack_01": {
    "frame": {
-    "x": 1095,
-    "y": 2,
+    "x": 805,
+    "y": 227,
     "w": 113,
-    "h": 95
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 140,
+    "y": 143,
     "w": 113,
-    "h": 95
+    "h": 92
    },
    "sourceSize": {
     "w": 376,
@@ -746,8 +746,8 @@
   },
   "armoured_car_attack_01_team": {
    "frame": {
-    "x": 1435,
-    "y": 108,
+    "x": 637,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -770,18 +770,18 @@
   },
   "armoured_car_attack_02": {
    "frame": {
-    "x": 856,
-    "y": 104,
+    "x": 116,
+    "y": 227,
     "w": 109,
-    "h": 98
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 137,
+    "y": 140,
     "w": 109,
-    "h": 98
+    "h": 95
    },
    "sourceSize": {
     "w": 376,
@@ -794,8 +794,8 @@
   },
   "armoured_car_attack_02_team": {
    "frame": {
-    "x": 1277,
-    "y": 110,
+    "x": 1128,
+    "y": 326,
     "w": 75,
     "h": 50
    },
@@ -818,18 +818,18 @@
   },
   "armoured_car_attack_03": {
    "frame": {
-    "x": 829,
-    "y": 206,
+    "x": 2,
+    "y": 227,
     "w": 110,
-    "h": 98
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 152,
-    "y": 137,
+    "y": 140,
     "w": 110,
-    "h": 98
+    "h": 95
    },
    "sourceSize": {
     "w": 376,
@@ -842,8 +842,8 @@
   },
   "armoured_car_attack_03_team": {
    "frame": {
-    "x": 1288,
-    "y": 164,
+    "x": 2,
+    "y": 386,
     "w": 75,
     "h": 50
    },
@@ -866,18 +866,18 @@
   },
   "armoured_car_hit_00": {
    "frame": {
-    "x": 1168,
-    "y": 201,
+    "x": 1032,
+    "y": 227,
     "w": 116,
-    "h": 87
+    "h": 84
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 146,
-    "y": 148,
+    "y": 151,
     "w": 116,
-    "h": 87
+    "h": 84
    },
    "sourceSize": {
     "w": 376,
@@ -890,8 +890,8 @@
   },
   "armoured_car_hit_00_team": {
    "frame": {
-    "x": 1400,
-    "y": 320,
+    "x": 1114,
+    "y": 386,
     "w": 79,
     "h": 46
    },
@@ -914,18 +914,18 @@
   },
   "armoured_car_hit_01": {
    "frame": {
-    "x": 1058,
-    "y": 204,
+    "x": 922,
+    "y": 227,
     "w": 106,
-    "h": 96
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 150,
-    "y": 138,
+    "y": 142,
     "w": 106,
-    "h": 96
+    "h": 92
    },
    "sourceSize": {
     "w": 376,
@@ -938,8 +938,8 @@
   },
   "armoured_car_hit_01_team": {
    "frame": {
-    "x": 1357,
-    "y": 56,
+    "x": 160,
+    "y": 386,
     "w": 73,
     "h": 50
    },
@@ -962,18 +962,18 @@
   },
   "armoured_car_hit_02": {
    "frame": {
-    "x": 969,
-    "y": 103,
+    "x": 575,
+    "y": 227,
     "w": 108,
-    "h": 97
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 138,
+    "y": 142,
     "w": 108,
-    "h": 97
+    "h": 93
    },
    "sourceSize": {
     "w": 376,
@@ -986,8 +986,8 @@
   },
   "armoured_car_hit_02_team": {
    "frame": {
-    "x": 1447,
-    "y": 267,
+    "x": 955,
+    "y": 386,
     "w": 74,
     "h": 49
    },
@@ -1010,18 +1010,18 @@
   },
   "armoured_car_hit_03": {
    "frame": {
-    "x": 979,
-    "y": 2,
+    "x": 459,
+    "y": 227,
     "w": 112,
-    "h": 96
+    "h": 93
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 150,
-    "y": 139,
+    "y": 142,
     "w": 112,
-    "h": 96
+    "h": 93
    },
    "sourceSize": {
     "w": 376,
@@ -1034,8 +1034,8 @@
   },
   "armoured_car_hit_03_team": {
    "frame": {
-    "x": 1447,
-    "y": 161,
+    "x": 717,
+    "y": 386,
     "w": 76,
     "h": 49
    },
@@ -1058,18 +1058,18 @@
   },
   "armoured_car_hit_04": {
    "frame": {
-    "x": 741,
-    "y": 104,
+    "x": 1037,
+    "y": 127,
     "w": 111,
-    "h": 98
+    "h": 95
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 151,
-    "y": 137,
+    "y": 140,
     "w": 111,
-    "h": 98
+    "h": 95
    },
    "sourceSize": {
     "w": 376,
@@ -1082,8 +1082,8 @@
   },
   "armoured_car_hit_04_team": {
    "frame": {
-    "x": 1356,
-    "y": 110,
+    "x": 81,
+    "y": 386,
     "w": 75,
     "h": 50
    },
@@ -1106,18 +1106,18 @@
   },
   "armoured_car_die_00": {
    "frame": {
-    "x": 1081,
-    "y": 102,
+    "x": 687,
+    "y": 227,
     "w": 114,
-    "h": 95
+    "h": 92
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 139,
+    "y": 142,
     "w": 114,
-    "h": 95
+    "h": 92
    },
    "sourceSize": {
     "w": 376,
@@ -1130,8 +1130,8 @@
   },
   "armoured_car_die_00_team": {
    "frame": {
-    "x": 1319,
-    "y": 320,
+    "x": 1033,
+    "y": 386,
     "w": 77,
     "h": 48
    },
@@ -1154,18 +1154,18 @@
   },
   "armoured_car_die_01": {
    "frame": {
-    "x": 147,
-    "y": 222,
+    "x": 692,
+    "y": 2,
     "w": 106,
-    "h": 104
+    "h": 101
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 149,
-    "y": 122,
+    "y": 125,
     "w": 106,
-    "h": 104
+    "h": 101
    },
    "sourceSize": {
     "w": 376,
@@ -1178,8 +1178,8 @@
   },
   "armoured_car_die_01_team": {
    "frame": {
-    "x": 676,
-    "y": 309,
+    "x": 86,
+    "y": 326,
     "w": 73,
     "h": 55
    },
@@ -1202,18 +1202,18 @@
   },
   "armoured_car_die_02": {
    "frame": {
-    "x": 147,
-    "y": 112,
+    "x": 577,
+    "y": 2,
     "w": 111,
-    "h": 106
+    "h": 104
    },
    "rotated": false,
    "trimmed": true,
    "spriteSourceSize": {
     "x": 146,
-    "y": 117,
+    "y": 119,
     "w": 111,
-    "h": 106
+    "h": 104
    },
    "sourceSize": {
     "w": 376,
@@ -1226,8 +1226,8 @@
   },
   "armoured_car_die_02_team": {
    "frame": {
-    "x": 597,
-    "y": 309,
+    "x": 1152,
+    "y": 227,
     "w": 75,
     "h": 61
    },
@@ -1250,8 +1250,8 @@
   },
   "armoured_car_die_03": {
    "frame": {
-    "x": 493,
-    "y": 105,
+    "x": 802,
+    "y": 2,
     "w": 128,
     "h": 98
    },
@@ -1274,8 +1274,8 @@
   },
   "armoured_car_die_03_team": {
    "frame": {
-    "x": 484,
-    "y": 311,
+    "x": 2,
+    "y": 326,
     "w": 80,
     "h": 56
    },
@@ -1298,7 +1298,7 @@
   },
   "armoured_car_die_04": {
    "frame": {
-    "x": 144,
+    "x": 434,
     "y": 2,
     "w": 139,
     "h": 106
@@ -1322,8 +1322,8 @@
   },
   "armoured_car_die_04_team": {
    "frame": {
-    "x": 921,
-    "y": 308,
+    "x": 331,
+    "y": 326,
     "w": 80,
     "h": 53
    },
@@ -1346,8 +1346,8 @@
   },
   "armoured_car_die_05": {
    "frame": {
-    "x": 2,
-    "y": 251,
+    "x": 289,
+    "y": 2,
     "w": 141,
     "h": 114
    },
@@ -1370,8 +1370,8 @@
   },
   "armoured_car_die_05_team": {
    "frame": {
-    "x": 753,
-    "y": 308,
+    "x": 163,
+    "y": 326,
     "w": 80,
     "h": 54
    },
@@ -1394,8 +1394,8 @@
   },
   "armoured_car_die_06": {
    "frame": {
-    "x": 2,
-    "y": 127,
+    "x": 144,
+    "y": 2,
     "w": 141,
     "h": 120
    },
@@ -1418,8 +1418,8 @@
   },
   "armoured_car_die_06_team": {
    "frame": {
-    "x": 837,
-    "y": 308,
+    "x": 247,
+    "y": 326,
     "w": 80,
     "h": 54
    },
@@ -1466,8 +1466,8 @@
   },
   "armoured_car_die_07_team": {
    "frame": {
-    "x": 370,
-    "y": 318,
+    "x": 415,
+    "y": 326,
     "w": 78,
     "h": 52
    },
@@ -1587,8 +1587,8 @@
   "image": "armoured_car.png",
   "format": "RGBA8888",
   "size": {
-   "w": 1536,
-   "h": 372
+   "w": 1280,
+   "h": 440
   },
   "scale": "1.5",
   "ageborn": {

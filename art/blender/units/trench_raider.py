@@ -235,7 +235,8 @@ def build(rig):
     _spade(rig, "spade")
     KI.loose(rig, "spade_loose", FIST, lambda j: _spade(rig, j))
     rig.track("spadeTip", "spade", TIP)
-    H.apply_build(rig, BUILD)
+    # stocky above the belt only: with stocky legs too the Desert Raider (goggles, neck cloth) fell to 17.8% team fill
+    H.apply_build(rig, BUILD, limbs=("arm_r", "arm_l", "fore_r", "fore_l"))
     H.pin_head(rig, (2.3, 48.2), torso=("torso", "hips"))   # the head tracker stays where the shipped head put it
     if getattr(rig, "skin", None) is None:     # a skin uses its unit's damage entry (COMMON C1)
         _damage_spots(rig)

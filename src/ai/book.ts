@@ -15,6 +15,7 @@ import type {
   FormationRole,
   FortKind,
   Observation,
+  StatusKind,
   PowerDef,
   RoleGroup,
   TurretDef,
@@ -86,6 +87,25 @@ export interface SigCard {
   testudo: { bp: number; shield: ShieldFacts } | null;
   /** Its formation role (A18.17.5), or null. */
   role: FormationRole | null;
+  /**
+   * Drop 2 (A18.17.17, docs/signatures/PLAN-2.md 6.6). Burn: one of its attacks sets its target burning (`onHit`
+   * `burn`), which halves the heals on it (item51 4.2 "Burn: AI": the `vsHeal` hint).
+   */
+  burn: boolean;
+  /** Focus: its first attack ramps on one target (`AttackDef.focus`); chaff and summons waste the ramp. */
+  focus: boolean;
+  /** Backstep: it hops back from melee (the `backstep` ability). */
+  backstep: boolean;
+  /** Tunnel: spawned on Charge it digs in and surfaces `surface` milli-lu before the enemy gate; null = none. */
+  tunnel: { surface: number } | null;
+  /** Overrun: small and medium unbraced enemies do not block it. */
+  overrun: boolean;
+  /** Rampage: each kill adds damage and a bite target. */
+  rampage: boolean;
+  /** Spotting: one of its attacks applies a status in `economy.spotting.marks` (the Flare Spotter's flares). */
+  marker: boolean;
+  /** Spotting: its first attack has a minimum range (Long range, siege range), so it may fire beyond its range at a mark. */
+  spotter: boolean;
 }
 
 /** Siege range (A18.17.3): range 560-600 with a minimum range of 150; live content has no first attack this long. */
@@ -169,6 +189,8 @@ export interface UnitCard {
    * from range, A5.3) or, in drop 1, its Cover (A18.17.4). A held line with these in front is a shield ball.
    */
   shieldWall: boolean;
+  /** A healer (the `heal` ability): Burn halves its heals (drop 2's `vsHeal` hint reads it). */
+  healer: boolean;
   /** The card's signature facts, or null for a card without any drop field (every card of live content). */
   sig: SigCard | null;
 }
@@ -258,6 +280,8 @@ export interface CardBook {
   sigActive: boolean;
   /** The formation table (`economy.formation.links`, A18.17.5), or null (live content). */
   links: FormationLinkRules | null;
+  /** Drop 2's Spotting (A18.17.17, `economy.spotting`): the reach beyond range at a marked enemy, milli-lu; null = none. */
+  spotting: { extra: number } | null;
   econ: {
     queueMax: number;
     popCap: number;
@@ -393,14 +417,21 @@ export function stopsShot(shield: ShieldFacts, shot: ShotFacts | null): boolean 
   return shield.roof || !shot.arc;
 }
 
-/** The card's signature facts from its drop fields (A18.17.11 "Book"), or null when it has none. */
-export function sigCard(u: UnitDef): SigCard | null {
+/**
+ * The card's signature facts from its drop fields (A18.17.11 "Book"), or null when it has none. `spotMarks` are the
+ * content's `economy.spotting.marks` (drop 2; none without Spotting), which make a card that applies one a marker.
+ */
+export function sigCard(u: UnitDef, spotMarks: readonly StatusKind[] = []): SigCard | null {
   let raider = false;
   let plunder = 0;
   let cover: SigCard['cover'] = null;
   let hardened = 0;
   let momentum: SigCard['momentum'] = null;
   let testudo: SigCard['testudo'] = null;
+  let backstep = false;
+  let tunnel: SigCard['tunnel'] = null;
+  let overrun = false;
+  let rampage = false;
   for (const ab of u.abilities) {
     switch (ab.kind) {
       case 'raider':
@@ -419,6 +450,18 @@ export function sigCard(u: UnitDef): SigCard | null {
       case 'testudo':
         testudo = { bp: ab.bp, shield: { stops: [...ab.stops], roof: true, maxSplash: ab.maxSplashLu * MILLI } };
         break;
+      case 'backstep':
+        backstep = true;
+        break;
+      case 'tunnel':
+        tunnel = { surface: ab.surfaceLu * MILLI };
+        break;
+      case 'overrun':
+        overrun = true;
+        break;
+      case 'rampage':
+        rampage = true;
+        break;
       default:
         break;
     }
@@ -431,8 +474,15 @@ export function sigCard(u: UnitDef): SigCard | null {
   const coverPass = a?.coverPass === true;
   const siegeRange = a !== undefined && a.range >= SIEGE_RANGE_MIN_LU && (a.minRange ?? 0) >= SIEGE_MIN_RANGE_LU;
   const role = u.formation ?? null;
-  const any = raider || cover !== null || hardened > 0 || momentum !== null || testudo !== null || shatter || shove || aimed || coverPass || siegeRange || role !== null;
-  return any ? { raider, plunder, plunderTicks, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role } : null;
+  const burn = u.attacks.some((x) => (x.onHit ?? []).some((st) => st.kind === 'burn'));
+  const focus = a?.focus !== undefined && a.focus.stepBp > 0;
+  const marker = spotMarks.length > 0 && u.attacks.some((x) => (x.onHit ?? []).some((st) => spotMarks.includes(st.kind)));
+  const spotter = spotMarks.length > 0 && a !== undefined && (a.minRange ?? 0) > 0;
+  const drop1 = raider || cover !== null || hardened > 0 || momentum !== null || testudo !== null || shatter || shove || aimed || coverPass || siegeRange || role !== null;
+  const drop2 = burn || focus || backstep || tunnel !== null || overrun || rampage || marker || spotter;
+  return drop1 || drop2
+    ? { raider, plunder, plunderTicks, cover, hardened, shatter, momentum, shove, aimed, siegeRange, coverPass, testudo, role, burn, focus, backstep, tunnel, overrun, rampage, marker, spotter }
+    : null;
 }
 
 /** The structure row's melee line and the raider's blocking line (A2.7 ranks, A18.17.3): range under 100 lu. */
@@ -528,6 +578,8 @@ export function cardBook(content: CompiledContent): CardBook {
   const meleeBelowLu = e.formation?.meleeRangeLu ?? MELEE_BELOW_LU;
   const units: Record<CardId, UnitCard> = {};
   let sigActive = false;
+  // Drop 2's Spotting (A18.17.17): the statuses that mark an enemy for Long range and siege range shots.
+  const spotMarks: readonly StatusKind[] = e.spotting?.marks ?? [];
   for (const id of Object.keys(content.units).sort()) {
     const u = content.units[id];
     if (!u) continue;
@@ -535,7 +587,7 @@ export function cardBook(content: CompiledContent): CardBook {
     const summon = u.abilities.find((a) => a.kind === 'summon');
     const a0 = u.attacks[0];
     const shot = a0 ? shotFacts(a0) : null;
-    const sig = sigCard(u);
+    const sig = sigCard(u, spotMarks);
     if (sig) sigActive = true;
     const diver = u.abilities.some((a) => a.kind === 'pounce');
     const follower = u.abilities.some((a) => a.kind === 'followSupport');
@@ -578,6 +630,7 @@ export function cardBook(content: CompiledContent): CardBook {
       formationBreaker: diver || (shot !== null && (shot.area === 'splash' || shot.arc || shot.shatter)) || sig?.shove === true,
       warCryTicks: cry?.kind === 'periodicShieldAura' ? msToTicks(cry.everyMs) : 0,
       shieldWall: u.abilities.some((a) => (a.kind === 'resist' && a.minSourceRange > 0) || a.kind === 'cover'),
+      healer: u.abilities.some((a) => a.kind === 'heal'),
       sig,
     };
   }
@@ -639,6 +692,7 @@ export function cardBook(content: CompiledContent): CardBook {
     counterBp,
     sigActive: sigActive || links !== null,
     links,
+    spotting: e.spotting ? { extra: e.spotting.extraLu * MILLI } : null,
     econ: {
       queueMax: e.queueMax,
       popCap: e.popCap,

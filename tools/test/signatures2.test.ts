@@ -1,0 +1,222 @@
+/**
+ * GATES-2 (docs/signatures/PLAN-2.md 6.7): the drop-2 tools on a drop-2-shaped test content (`drop2Fixture.ts`) until
+ * CONTENT-2's overlay lands, and the guarantee that drop 1's runs measure what they did.
+ */
+import { describe, expect, it } from 'vitest';
+import type { CardId, Loadout, UnitDef } from '../../src/contracts';
+import { content as liveContent, LIVE_SIGNATURE_DROP } from '../../src/content';
+import { contentFor } from '../../src/content/drops';
+import { DROP_FORMATS, exploitDefaults, proxyChecks, withControls } from '../exploits';
+import { baselinePlan } from '../lib/plans';
+import { dropOfContent, referenceContent, referenceDrop } from '../lib/signatures';
+import { proportion } from '../lib/stats';
+import { SIGNATURE_PROXIES, signatureProxies, STRATEGIES, inMonoGroup } from '../proxies';
+import { baselineProbes, changedCards } from '../signatures/cards';
+import { breakerScenario, memberOf, runBreakers } from '../signatures/formations';
+import { answersFor, burnRow, kindAges, runKinds, spottingRow } from '../signatures/kinds';
+import { G1_PROBES, g1Probes, gateOf } from '../signatures/report';
+import { canSpot, isBackstep, isBurn, isFocus, isLine, isMarker, isOverrun, isRampage, isTunneler } from '../signatures/roles';
+import { DROP2_SCENARIOS, drop2Kind, runScenario, scenarioKind } from '../signatures/scenarios';
+import { contentVariant, isVariantId, kindOff } from '../signatures/variants';
+import { drop2Fixture } from './drop2Fixture';
+
+const d1 = contentFor({ signatures: 1 });
+const d2 = drop2Fixture();
+const unit = (id: string): UnitDef => d2.units[id] as UnitDef;
+
+describe('the reference content (drop n − 1)', () => {
+  it('is the live content for drop 1 and drop 1 for drop 2', () => {
+    expect(LIVE_SIGNATURE_DROP).toBe(0);
+    expect(referenceDrop(1)).toBe(0);
+    expect(referenceDrop(2)).toBe(1);
+    expect(referenceContent(1)).toBe(liveContent);
+  });
+  it('names the drop of a content by its hash', () => {
+    expect(dropOfContent(liveContent)).toBe(0);
+    expect(dropOfContent(d1)).toBe(1);
+    expect(dropOfContent(contentVariant(d1, 'links.off'))).toBe(1);
+    expect(dropOfContent(d2)).toBe(1); // the fixture keeps drop 1's hash before its suffix
+  });
+  it('keeps the `live` variant of drop 1 the live content', () => {
+    const v = contentVariant(d1, 'live');
+    expect(v.units).toBe(liveContent.units);
+    expect(v.hash).toBe(`${d1.hash}~live`);
+  });
+});
+
+describe("drop 2's roles and kind-off variants", () => {
+  it('reads every kind from its field', () => {
+    expect(isFocus(unit('steam_driller'))).toBe(true);
+    expect(isBackstep(unit('voltigeurs'))).toBe(true);
+    expect(isTunneler(unit('sapper'))).toBe(true);
+    expect(isOverrun(unit('mammoth_matriarch'))).toBe(true);
+    expect(isRampage(unit('hydra'))).toBe(true);
+    expect(isBurn(unit('lindworm'))).toBe(true);
+    expect(isMarker(unit('flare_spotter'))).toBe(true);
+    expect(canSpot(unit('trench_mortar'))).toBe(true);
+    expect(isLine(unit('fusilier')) && isLine(unit('carbineer'))).toBe(true);
+    // drop 1's content carries none of them
+    for (const u of Object.values(d1.units)) expect([isFocus, isBackstep, isTunneler, isOverrun, isRampage, isBurn, isLine].some((f) => f(u)), u.id).toBe(false);
+  });
+
+  it('switches each kind off, for every card or one', () => {
+    for (const id of ['burn.off', 'focus.off', 'backstep.off.voltigeurs', 'tunnel.off', 'overrun.off', 'rampage.off', 'spotting.off', 'marks.off.flare_spotter']) expect(isVariantId(id), id).toBe(true);
+    expect(isVariantId('spotting.off.flare_spotter')).toBe(false);
+    expect(isVariantId('wobble.off')).toBe(false);
+    const off = contentVariant(d2, 'focus.off');
+    expect(isFocus(off.units['steam_driller'] as UnitDef)).toBe(false);
+    expect(isFocus(d2.units['steam_driller'] as UnitDef)).toBe(true);
+    expect(isTunneler(contentVariant(d2, 'tunnel.off.sapper').units['sapper'] as UnitDef)).toBe(false);
+    expect(isBurn(contentVariant(d2, 'burn.off.lindworm').units['lindworm'] as UnitDef)).toBe(false);
+    expect(isMarker(contentVariant(d2, 'marks.off.flare_spotter').units['flare_spotter'] as UnitDef)).toBe(false);
+    expect(contentVariant(d2, 'spotting.off').economy.spotting).toBeUndefined();
+    // a card without the kind is the same object
+    const corsair = d2.units['corsair'] as UnitDef;
+    expect(kindOff(corsair, 'focus')).toBe(corsair);
+    expect(() => contentVariant(d2, 'focus.off.no_such_card')).toThrow();
+  });
+});
+
+describe("drop 2's proxies (A18.17.17 G5)", () => {
+  it('adds three proxies to drop 2 and keeps drop 1 as it was', () => {
+    expect(SIGNATURE_PROXIES[1]).toHaveLength(9);
+    expect(signatureProxies(1)).toEqual(SIGNATURE_PROXIES[1]);
+    expect(signatureProxies(2)).toEqual([...(SIGNATURE_PROXIES[1] ?? []), 'tunnel_rush', 'line_ball', 'focus_wall']);
+  });
+
+  it('builds each plan from the content fields and falls back to the baseline without them', () => {
+    const tunnel = STRATEGIES.tunnel_rush.plan(d2).industrial as Loadout;
+    expect(tunnel.units).toContain('sapper');
+    expect(inMonoGroup(unit('sapper'), 'tunnel')).toBe(true);
+    expect((STRATEGIES.line_ball.plan(d2).gunpowder as Loadout).units[1]).toBe('fusilier');
+    const wall = STRATEGIES.focus_wall.plan(d2).industrial as Loadout;
+    expect(wall.units[0]).toBe('iron_mantlet');
+    expect(wall.units[3]).toBe('steam_driller');
+    for (const id of ['tunnel_rush', 'line_ball', 'focus_wall'] as const) expect(STRATEGIES[id].plan(liveContent)).toEqual(baselinePlan(liveContent));
+  });
+
+  it("keeps drop 1's formation ball plan: no drop-1 card is a line member", () => {
+    expect(Object.values(d1.units).some(isLine)).toBe(false);
+    expect(STRATEGIES.formation_ball.plan(d2).gunpowder).toEqual(STRATEGIES.formation_ball.plan(d2).gunpowder);
+  });
+
+  it('plays short.medieval beside Short and Standard from drop 2 on', () => {
+    expect(exploitDefaults('smoke', 1).formats).toEqual(['short', 'standard']);
+    expect(exploitDefaults('smoke', 0).formats).toEqual(['short', 'standard']);
+    expect(exploitDefaults('smoke', 2).formats).toEqual(['short', ...(DROP_FORMATS[2] ?? []), 'standard']);
+    expect(exploitDefaults('smoke', 2).proxies).toEqual(expect.arrayContaining(['tunnel_rush', 'line_ball', 'focus_wall']));
+  });
+
+  it('gates the line ball by the turtle band and rides formation_ball along as its control', () => {
+    expect(withControls(['line_ball'])).toEqual(['line_ball', 'formation_ball']);
+    const p = { proxy: 'line_ball' as const, title: 'Line ball', format: 'short.medieval' as const, matches: 100, winRate: proportion(40, 100), bellPct: 10, futureMedianSec: Number.NaN, futureReached: 0, futureReachedPct: 0, botFutureMedianSec: Number.NaN, medianLengthSec: 0, rejectedPerMatch: 0, stancePerMatch: 0 };
+    const checks = proxyChecks(p as Parameters<typeof proxyChecks>[0]);
+    expect(checks.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('pass');
+    const high = proxyChecks({ ...p, winRate: proportion(60, 100) } as Parameters<typeof proxyChecks>[0]);
+    expect(high.find((c) => c.id === 'exploit.line_ball.short.medieval.winRate')?.verdict).toBe('fail');
+    const tunnel = proxyChecks({ ...p, proxy: 'tunnel_rush', winRate: proportion(30, 100) } as Parameters<typeof proxyChecks>[0]);
+    expect(tunnel.find((c) => c.id === 'exploit.tunnel_rush.short.medieval.winRate')?.verdict).toBe('fail');
+  });
+
+  it('puts the drop-2 proxies into G5 of the gate table', () => {
+    expect(gateOf('exploits', 'exploit.tunnel_rush.short.winRate', new Set(), 2, null)?.gate).toBe('G5');
+    expect(gateOf('exploits', 'exploit.tunnel_rush.short.winRate', new Set(), 1, null)?.gate).toBe('G7');
+    expect(gateOf('kinds', 'kind.focus.steam_driller.coal_miners', new Set(), 2, null)?.gate).toBe('G2');
+  });
+});
+
+describe("drop 2's G2 scenarios", () => {
+  it('picks a drop-2 scenario only for drop-2 kinds', () => {
+    expect(drop2Kind(unit('sapper'), unit('steam_tractor'))).toBe('tunnel');
+    expect(drop2Kind(unit('steam_driller'), unit('coal_miners'))).toBe('focus');
+    expect(drop2Kind(unit('steam_driller'), unit('clockwork_tinker'))).toBe('focus');
+    expect(drop2Kind(unit('voltigeurs'), unit('hussar'))).toBe('backstep');
+    expect(drop2Kind(unit('voltigeurs'), unit('corsair'))).toBe('backstep');
+    expect(drop2Kind(unit('voltigeurs'), unit('dragoon'))).toBeNull();
+    expect(drop2Kind(unit('mammoth_matriarch'), unit('spear_hunter'))).toBe('overrun');
+    expect(drop2Kind(unit('fusilier'), unit('coehorn_crew'))).toBe('line');
+    expect(scenarioKind(unit('cuirassier'), unit('fusilier'))).toBe('square');
+    // every drop-1 pair keeps its drop-1 scenario
+    for (const u of Object.values(d1.units)) for (const c of u.signature?.counters ?? []) expect(drop2Kind(u, d1.units[c] as UnitDef), `${u.id} vs ${c}`).toBeNull();
+  });
+
+  it.each(DROP2_SCENARIOS.map((k) => [k]))('plays the %s scenario end to end', (kind) => {
+    const pair: Record<string, [CardId, CardId]> = {
+      focus: ['steam_driller', 'coal_miners'],
+      backstep: ['voltigeurs', 'hussar'],
+      tunnel: ['sapper', 'coal_miners'],
+      overrun: ['mammoth_matriarch', 'woolly_rhino'],
+      line: ['fusilier', 'coehorn_crew'],
+    };
+    const [threat, counter] = pair[kind] as [CardId, CardId];
+    const r = runScenario(d2, kind, threat, counter, 1);
+    expect(r.kind).toBe(kind);
+    expect(r.seeds).toBe(1);
+    expect(typeof r.fired).toBe('boolean');
+    expect(r.note.length).toBeGreaterThan(0);
+    if (kind === 'tunnel') expect(r.note).toMatch(/gate turrets alone \(gatling_gun, mortar_pit\)/);
+  });
+
+  it('lists the answers A18.17.17 names for each drop-2 card, by field', () => {
+    const names = (id: string) => answersFor(d2, unit(id)).map((a) => `${a.family}:${a.what}:${a.answer.id}`);
+    expect(names('steam_driller')).toEqual(['focus:chaff:coal_miners', 'focus:a summoner:clockwork_tinker']);
+    expect(names('voltigeurs')).toEqual(['backstep:fast melee:corsair', 'backstep:a leaper:hussar']);
+    expect(names('sapper')).toEqual(['tunnel:a gate defender (Infantry):riveter', 'tunnel:a gate defender (Heavy):steam_golem']);
+    expect(names('mammoth_matriarch')).toEqual(['overrun:braced:spear_hunter', 'overrun:large:tuskback']);
+    expect(names('fusilier')).toEqual(['firingLine:artillery:bronze_cannon', 'firingLine:a lob:grenadier', 'square:a charger:cuirassier', 'square:a leaper:hussar']);
+    expect(kindAges(d2)).toEqual(['stone', 'medieval', 'gunpowder', 'industrial']);
+    expect(kindAges(d1)).toEqual([]);
+  });
+
+  it('plays the Spotting and Burn checks', () => {
+    const sp = spottingRow(d2, 'industrial', 1);
+    expect(sp?.threat).toBe('trench_mortar');
+    expect(sp?.answer).toBe('flare_spotter');
+    expect(spottingRow(d1, 'industrial', 1)).toBeNull(); // no economy.spotting
+    const burn = burnRow(d2, unit('lindworm'), 1);
+    expect(burn?.answer).toBe('friar');
+    expect(burn?.note).toMatch(/Burn ticks/);
+  });
+
+  it('writes a kinds report whose rows are G2 checks', () => {
+    const r = runKinds({ ages: ['industrial'], seeds: 1 }, d2);
+    expect(r.data.rows.map((x) => x.family)).toEqual(expect.arrayContaining(['focus', 'tunnel', 'firingLine', 'square', 'spotting']));
+    expect(r.checks.every((c) => c.id.startsWith('kind.'))).toBe(true);
+    expect(runKinds({ ages: null, seeds: 1 }, d1).data.rows).toEqual([]);
+  });
+});
+
+describe("G6's Firing Line and Square rows", () => {
+  it('makes the line cards members of both and gives each a breaker scenario', () => {
+    expect(memberOf(d2, unit('fusilier'), 'firingLine')).toBe(true);
+    expect(memberOf(d2, unit('fusilier'), 'square')).toBe(true);
+    expect(memberOf(d2, unit('blunderbuss'), 'firingLine')).toBe(false);
+    const fl = breakerScenario(d2, 'firingLine', 'gunpowder');
+    expect(fl?.formation).toEqual([{ card: 'fusilier', count: 3, p: 450 }]);
+    expect(fl?.breakers.map((b) => b.what)).toEqual(['artillery', 'a lob', 'a charger in the open', 'a leaper']);
+    const sq = breakerScenario(d2, 'square', 'industrial');
+    expect(sq?.oppEscort[0]).toMatchObject({ card: 'steam_golem', charged: true });
+    expect(breakerScenario(d1, 'square', 'gunpowder')).toBeNull();
+    const rs = runBreakers(d2, { ...(sq as NonNullable<typeof sq>), breakers: (sq as NonNullable<typeof sq>).breakers.slice(0, 1) }, 1);
+    expect(rs).toHaveLength(2);
+    expect(rs[0]?.what).toBe('neutral');
+  });
+});
+
+describe("G1's baseline probes", () => {
+  it('picks an unchanged card of the same group for each changed baseline card', () => {
+    const changed = changedCards(d1, d2);
+    expect(changed.map((c) => c.card)).toEqual(expect.arrayContaining(['fusilier', 'carbineer', 'cuirassier', 'steam_golem', 'steam_driller', 'mammoth_matriarch', 'lindworm', 'hydra']));
+    const probes = baselineProbes(d2, baselinePlan(d2), changed, ['gunpowder', 'industrial']);
+    const by = Object.fromEntries(probes.map((p) => [p.baseline, p.probe]));
+    expect(by['fusilier']).toBe('blunderbuss');
+    expect(by['carbineer']).toBe('bomb_bowler');
+    expect(by['cuirassier']).toBe('dragoon');
+    expect(by['steam_golem']).toBeNull(); // the Steam Tractor changed too: no unchanged Heavy in Industrial
+    for (const p of probes) if (p.probe) expect(changed.some((c) => c.card === p.probe)).toBe(false);
+    // G1P reads the tool's picks when a drop has no hand list (drop 1 keeps the lead's)
+    expect(g1Probes(2, probes).map((p) => p.probe)).toContain('blunderbuss');
+    expect(g1Probes(2, probes).some((p) => p.baseline === 'steam_golem')).toBe(false);
+    expect(g1Probes(1, probes)).toBe(G1_PROBES[1]);
+  });
+});

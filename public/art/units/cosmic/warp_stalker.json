@@ -218,7 +218,7 @@
   },
   "warp_stalker_idle_04_team": {
    "frame": {
-    "x": 1578,
+    "x": 1577,
     "y": 2,
     "w": 71,
     "h": 72
@@ -314,7 +314,7 @@
   },
   "warp_stalker_walk_00_team": {
    "frame": {
-    "x": 1805,
+    "x": 1804,
     "y": 2,
     "w": 77,
     "h": 67
@@ -338,7 +338,7 @@
   },
   "warp_stalker_walk_01": {
    "frame": {
-    "x": 1437,
+    "x": 1436,
     "y": 2,
     "w": 81,
     "h": 76
@@ -362,7 +362,7 @@
   },
   "warp_stalker_walk_01_team": {
    "frame": {
-    "x": 1653,
+    "x": 1652,
     "y": 2,
     "w": 71,
     "h": 71
@@ -482,8 +482,8 @@
   },
   "warp_stalker_walk_04": {
    "frame": {
-    "x": 1372,
-    "y": 85,
+    "x": 1350,
+    "y": 2,
     "w": 82,
     "h": 79
    },
@@ -578,9 +578,9 @@
   },
   "warp_stalker_walk_06": {
    "frame": {
-    "x": 1350,
-    "y": 2,
-    "w": 83,
+    "x": 1372,
+    "y": 85,
+    "w": 82,
     "h": 79
    },
    "rotated": false,
@@ -588,7 +588,7 @@
    "spriteSourceSize": {
     "x": 84,
     "y": 116,
-    "w": 83,
+    "w": 82,
     "h": 79
    },
    "sourceSize": {
@@ -602,7 +602,7 @@
   },
   "warp_stalker_walk_06_team": {
    "frame": {
-    "x": 1728,
+    "x": 1727,
     "y": 2,
     "w": 73,
     "h": 69
@@ -1130,7 +1130,7 @@
   },
   "warp_stalker_attack_09_team": {
    "frame": {
-    "x": 1964,
+    "x": 1963,
     "y": 2,
     "w": 73,
     "h": 66
@@ -1370,7 +1370,7 @@
   },
   "warp_stalker_hit_03_team": {
    "frame": {
-    "x": 1886,
+    "x": 1885,
     "y": 2,
     "w": 74,
     "h": 66
@@ -1514,7 +1514,7 @@
   },
   "warp_stalker_die_01_team": {
    "frame": {
-    "x": 1522,
+    "x": 1521,
     "y": 2,
     "w": 52,
     "h": 75

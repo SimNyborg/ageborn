@@ -1,6 +1,7 @@
 /**
  * Cards of the capsule show (DESIGN A10 steps 5 and 7): the face-down fan, the honest rarity
- * pre-signal, flips by rarity (Common snap, Rare cyan shimmer, Epic violet lightning), foil sweeps,
+ * pre-signal (a glow in the rarity colour; no rays: queue item 55, T-R5), flips by rarity (Common snap,
+ * Rare cyan shimmer; an Epic's and a Legendary's moment is the rarity burst before the flip), foil sweeps,
  * the NEW stamp with a silhouette-fill reveal, and the copies bars that fill with ticks.
  */
 import { Container, Graphics, Sprite, Texture, type Text } from 'pixi.js';
@@ -8,10 +9,10 @@ import type { AgeId, ArtProvider, I18n } from '@/contracts';
 import { mulberry32, type CosmeticRng } from '@/core';
 import { clamp01, easeInOutCubic, easeOutBack, easeOutCubic, easeOutElastic, hump, lerp, span } from './ease';
 import { classBadge } from './classBadge';
-import { drawBolt, glowSprite, label, type Particles } from './fx';
+import { glowSprite, label, type Particles } from './fx';
 import { AGE_COLORS, FOIL_COLORS, RARITY_COLORS, ROOM, shade } from './palette';
 import type { RevealCard } from './summaryModel';
-import { dotTexture, glowTexture, holoTexture, raysTexture, starTexture, sweepTexture } from './textures';
+import { dotTexture, glowTexture, holoTexture, sweepTexture } from './textures';
 import type { CapsuleCatalog, CardProgress } from './types';
 
 export const CARD_W = 132;
@@ -78,7 +79,6 @@ export class CardView {
   /** Lift and scale for focus live here, so layout and flips never fight. */
   readonly body = new Container();
   private readonly glow: Sprite;
-  private readonly rays: Sprite;
   private readonly back = new Container();
   private readonly front = new Container();
   private readonly portrait = new Container();
@@ -89,7 +89,6 @@ export class CardView {
   private readonly foilSweep: Sprite;
   private readonly foilTint = new Graphics();
   private readonly stamp = new Container();
-  private readonly bolts = new Graphics();
   /** Light leaking from the face-down card's edges and cracks (the rarity burst's anticipation). */
   private readonly leakG = new Graphics();
   private leakK = 0;
@@ -131,12 +130,6 @@ export class CardView {
     this.name = d.i18n.t(info.nameKey);
     const age: AgeId | null = card.kind === 'card' ? d.catalog.card(card.card).age : null;
 
-    this.rays = new Sprite(raysTexture(12));
-    this.rays.anchor.set(0.5);
-    this.rays.tint = color;
-    this.rays.blendMode = 'add';
-    this.rays.alpha = 0;
-    this.rays.width = this.rays.height = 420;
     this.glow = glowSprite(glowTexture(), color, 300, 0);
 
     this.buildBack();
@@ -156,7 +149,6 @@ export class CardView {
     this.foilLayer.mask = foilMask;
     this.front.addChild(this.foilLayer);
 
-    this.bolts.blendMode = 'add';
     this.fillEdge.blendMode = 'add';
 
     // Copies bar (A10 step 7), hidden until the duplicates step.
@@ -178,7 +170,7 @@ export class CardView {
     this.flashG.alpha = 0;
     this.leakG.blendMode = 'add';
     this.buildCracks();
-    this.body.addChild(this.rays, this.glow, this.back, this.leakG, this.front, this.flashG, this.bolts);
+    this.body.addChild(this.glow, this.back, this.leakG, this.front, this.flashG);
     this.root.addChild(this.body, this.barRoot, this.chip);
   }
 
@@ -267,11 +259,12 @@ export class CardView {
       const dy = Math.sin(a);
       // Out to the frame: the nearer of the side and the top/bottom edge.
       const reach = Math.min(Math.abs(dx) > 1e-3 ? hw / Math.abs(dx) : 1e9, Math.abs(dy) > 1e-3 ? hh / Math.abs(dy) : 1e9);
+      // Straight runs with a slight kink, so they read as cracks splitting the back, not as lightning (queue item 55, T-R5).
       const pts: [number, number][] = [];
-      const steps = 5;
+      const steps = 3;
       for (let k = 0; k <= steps; k++) {
         const d = 30 + (reach - 30) * (k / steps);
-        const jag = k === 0 || k === steps ? 0 : (r.next() - 0.5) * 16;
+        const jag = k === 0 || k === steps ? 0 : (r.next() - 0.5) * 6;
         pts.push([dx * d - dy * jag, dy * d + dx * jag]);
       }
       this.cracks.push(pts);
@@ -467,8 +460,6 @@ export class CardView {
     const legendary = this.card.rarity === 'legendary';
     this.glow.alpha = u * (legendary ? 1 : 0.85);
     this.glow.width = this.glow.height = 250 + 40 * Math.sin(t / 70) * u;
-    this.rays.alpha = legendary ? u * 0.9 : this.card.rarity === 'epic' ? u * 0.45 : 0;
-    this.rays.rotation += 0.01;
   }
 
   /**
@@ -576,20 +567,6 @@ export class CardView {
     this.stamp.alpha = Math.min(1, s * 3);
   }
 
-  /** Crackling bolts around the card (Epic flips, mini-walkouts). */
-  drawBolts(on: boolean, color: number): void {
-    const g = this.bolts;
-    g.clear();
-    if (!on) return;
-    const r = this.d.rng;
-    for (let i = 0; i < 3; i++) {
-      const a = r.next() * Math.PI * 2;
-      const x0 = Math.cos(a) * 110;
-      const y0 = Math.sin(a) * 140;
-      drawBolt(g, r, x0, y0, (r.next() - 0.5) * 60, (r.next() - 0.5) * 80, color, 3.5, 16);
-    }
-  }
-
   /** Copies bar: `u` 0..1 through the duplicates step. */
   setBar(u: number, p: CardProgress | null, t: (k: string, o?: Record<string, string | number>) => string): void {
     this.barShown = true;
@@ -646,10 +623,8 @@ export class CardView {
     this.setCount(1);
     this.wobble = 0;
     this.glow.alpha = 0;
-    this.rays.alpha = 0;
     this.setLeak(0);
     this.setBurstShape(1, 1);
-    this.drawBolts(false, 0);
     this.setLift(0);
   }
 
@@ -757,16 +732,16 @@ export class CardFan {
     for (const v of this.views) v.tick(dtMs);
   }
 
-  /** Sparkle bursts when a card's flip completes. */
+  /** Motes in the rarity colour when a card's face lands (dots, no star sparkles). */
   flipBurst(v: CardView, strong: boolean): void {
     const color = RARITY_COLORS[v.card.rarity];
     const p = this.d.particles;
-    const n = this.d.reduceMotion ? 8 : strong ? 26 : 12;
+    const n = this.d.reduceMotion ? 6 : strong ? 14 : 10;
     for (let i = 0; i < n; i++) {
       const a = this.rng.next() * Math.PI * 2;
       const sp = 140 + this.rng.next() * (strong ? 360 : 200);
       p.spawn({
-        tex: this.rng.next() < 0.3 ? starTexture() : dotTexture(),
+        tex: dotTexture(),
         x: v.root.x + Math.cos(a) * 40 * v.root.scale.x,
         y: v.root.y + Math.sin(a) * 60 * v.root.scale.x,
         vx: Math.cos(a) * sp,
@@ -776,7 +751,7 @@ export class CardFan {
         gravity: 200,
         scale: [0.6 + this.rng.next() * 0.6, 0],
         alpha: [1, 0],
-        tint: this.rng.next() < 0.3 ? 0xffffff : color,
+        tint: this.rng.next() < 0.3 ? shade(color, 0.5) : color,
         add: true,
       });
     }

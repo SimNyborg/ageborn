@@ -451,12 +451,12 @@ B_SHL = [-4, -16, -22, -22, -20, -12, -6]
 B_EYES = ["g_angry", "g_angry", "g_angry", "g_squint", "g_squint", "g_hurt", "eyes"]
 
 
-def _b_pose(i):
+def _b_pose(i, turn=0.0):
     if i in (7, 8):
-        return _attack_pose(i)
+        return _attack_pose(i, turn)
     k = i
-    pose = merge(hold(B_GX[k], B_GZ[k], B_DEG[k]), {
-        "torso": {"r": B_TR[k]}, "head": {"r": B_HR[k]},
+    pose = merge(hold(*_aim(B_GX[k], B_GZ[k], B_DEG[k], turn)), {
+        "torso": {"r": B_TR[k] + AIM_LEAN * turn}, "head": {"r": B_HR[k] + AIM_HEAD * turn},
         "thigh_r": {"r": B_THR[k]}, "shin_r": {"r": B_SHR[k]},
         "thigh_l": {"r": B_THL[k]}, "shin_l": {"r": B_SHL[k]},
         "charge": {"show": k in (2, 3), "s": 0.8 if k == 2 else 1.05},
@@ -560,22 +560,24 @@ def _die(k):
 def clips():
     attack = _attack_clip()
     attack_c = _attack_c()
+    attack_b = _attack_b()
     # aimed up about 45 and 70 degrees at flyers (the Pulse Trooper hits air; they go to the extras sheet): the
-    # shouldered shot (A) and the kneeling shot (C); the hip-fire snap (B) keeps the runtime's lean
+    # shouldered shot (A), the hip-fire snap (B; REVIEW's aim nit, Track FACES 2026-12: its shots left about 16
+    # degrees steeper than the barrel on the runtime's lean alone) and the kneeling shot (C)
     aimed_a = AIMED.variants(RIG, attack, _attack_pose, AIM_W, aims=("up45", "up70"))
+    aimed_b = AIMED.variants(RIG, attack_b, _b_pose, AIM_W, aims=("up45", "up70"))
     aimed_c = AIMED.variants(RIG, attack_c, _c_pose, AIM_W_C, aims=("up45", "up70"))
-    for v in aimed_a:
-        AIMED.check_timing(attack, v)
-    for v in aimed_c:
-        AIMED.check_timing(attack_c, v)
+    for base, vs in ((attack, aimed_a), (attack_b, aimed_b), (attack_c, aimed_c)):
+        for v in vs:
+            AIMED.check_timing(base, v)
     cl = [
         M.clip("idle", [_idle(f) for f in range(6)], [153, 154, 153, 153, 154, 153], loop=True),
         M.walk_clip("walk", RIG, _walk, GAIT, "biped"),
         attack,
-        _attack_b(),
+        attack_b,
         attack_c,
         M.clip("hit", [_hit(k) for k in range(5)], M.HIT_MS),
         M.clip("die", [_die(k) for k in (0, 1, 2, 3, 4, 5, 6, 8)], M.DIE_MS,
                sequence=[0, 1, 2, 3, 4, 5, 6, 6, 7, 7], extra=M.die_meta(HEIGHT_LU)),
-    ] + aimed_a + aimed_c
+    ] + aimed_a + aimed_b + aimed_c
     return M.check_variants(M.check_contract(cl, attack_ms=748, attack_impact_at=0.5))
