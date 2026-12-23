@@ -3611,6 +3611,10 @@ other branches). The causes and the fixes:
   stand-ins at the opening under either budget, 320 MB included), so its numbers are a peak, not the opening check.
   This gives headroom but may not end the crashes: they came at totals from 299 MB, and W0's bisection saw the WebKit
   web process grow from 2.2 to 4.4 GB over a war whatever the game did. CI's retry still absorbs a single crash.
+- **Checked here** (Chromium; WebKit cannot run on this machine): the unit suites of `src/app`, the HUD's live tests
+  and the governor's; live.spec's eight cases and homeLive.spec's five; live.spec again at 2x, 4x and 10x CPU
+  throttling (at 10x, frames p50 0.5-1.2 s and p95 up to 2.6 s, as in CI's WebKit): all pass. The base commit's spec on
+  its own build at 10x failed the Settings case the way CI's WebKit once did (no card back within 5 s after Settings).
 - **CI must confirm** what WebKit runs only there: live.spec's eight cases in WebKit, memory.spec's three wars in
   WebKit (the `[memory] webkit` lines should now read under 400 MB with at most about 224 MB of unit sheets; a crash
   shows as "the war stopped"), flows.spec:152 on webkit-phone and homeLive.spec:166 in WebKit.
