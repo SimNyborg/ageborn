@@ -863,6 +863,13 @@ after); `army-ages-desktop-zoom.png` (the Army's header at 1280 x 720, before ov
   (4 passed in 34.4 s), so **280/280**, no clip and no backlog note. c5bbf0c came after the build and changes only
   the capsule stage's canvas, which the spec does not measure.
 
+- **Job 8** (through `heavy.sh`, at a machine load of 25-68 on 4 cores from the other tracks): `npm run typecheck`
+  and `npm run lint` (the whole tree) pass on 9a9273c; `tests/integrity`, `src/visuals/test`, `src/content`,
+  `src/i18n`, `src/ui/components`, `src/ui/hud`, `src/ui/screens/test` and `src/app/test` with
+  `--testTimeout=120000`: 171 files, 6,094 passed and 1 skipped; four files hit their own 30 s and 60 s timeouts
+  (`hard-rules`, `fallbackBot`, `liveMoments`, `replayPlayer`; none touched by this job) and pass alone, each file
+  on its own. E2E_TBD
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
