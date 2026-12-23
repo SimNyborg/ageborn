@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CapsuleTier, Rarity } from '@/contracts/ids';
-import { seedSfc32 } from '@/core/rng';
+import { cloneSfc32, seedSfc32, sfc32Next } from '@/core/rng';
 import { AGE_ORDER, FORMAT_MODES, FORMAT_ORDER, commanderName, content, playerName, roadAmber } from '../index';
 import { contentAllReleased as full } from '../../../tests/fixtures/allReleased';
 
@@ -566,6 +566,45 @@ describe('Names (A6.1, A7.4)', () => {
     const many = new Set(Array.from({ length: 50 }, (_, i) => commanderName(seedSfc32(i))));
     expect(many.size).toBeGreaterThan(40);
     expect(names.aiPrefix).toBe('AI · ');
+  });
+
+  it("draws a Commander from one of the war's ages, in the same four draws as before (queue item 55, T-C8)", () => {
+    for (const age of AGE_ORDER) {
+      const table = names.commanders[age];
+      for (let i = 0; i < 30; i += 1) {
+        const [given, surname] = commanderName(seedSfc32(i), names, [age]).slice(names.aiPrefix.length).split(' ');
+        expect(table.given).toContain(given);
+        expect(table.surnames).toContain(surname);
+      }
+    }
+    // A Short War's Commanders come from its four ages only.
+    const short = ['stone', 'bronze', 'medieval', 'gunpowder'] as const;
+    const pool = new Set(short.flatMap((a) => names.commanders[a].surnames));
+    for (let i = 0; i < 60; i += 1) expect(pool.has(commanderName(seedSfc32(i), names, short).split(' ').at(-1) ?? '')).toBe(true);
+    // Four draws, as the syllable names took: the level roll and favourite card drawn after it do not move.
+    const s = seedSfc32(42);
+    const ref = cloneSfc32(s);
+    commanderName(s, names, short);
+    for (let i = 0; i < 4; i += 1) sfc32Next(ref);
+    expect(s).toEqual(ref);
+  });
+
+  it('keeps the Commander names our own: whole names, no General, no stock name, short enough for the plate', () => {
+    const all = AGE_ORDER.flatMap((a) => [...names.commanders[a].given, ...names.commanders[a].surnames]);
+    expect(new Set(all).size).toBe(all.length);
+    const generals = ['grogg', 'pip', 'kettle', 'moss', 'ledger', 'boomsworth', 'ada', 'ivo', 'rook', 'tempest', 'warden', 'echo'];
+    const stockNames = ['elara', 'elias', 'mara', 'kael', 'lyra', 'thorne', 'voss', 'marcus', 'elena'];
+    const stockStems = ['aether', 'shadow', 'void', 'ember', 'nexus', 'star', 'nova', 'ion', 'warp', 'tachyon', 'storm', 'frost'];
+    for (const n of all) {
+      const low = n.toLowerCase();
+      expect([...generals, ...stockNames].includes(low) ? n : null).toBeNull();
+      expect(stockStems.some((stem) => low.startsWith(stem)) ? n : null).toBeNull();
+    }
+    for (const age of AGE_ORDER) {
+      const { given, surnames } = names.commanders[age];
+      const longest = Math.max(...given.map((g) => g.length)) + 1 + Math.max(...surnames.map((g) => g.length));
+      expect(longest, age).toBeLessThanOrEqual(21);
+    }
   });
 
   it('builds profile names like "Chief-4821"', () => {

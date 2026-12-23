@@ -6,6 +6,7 @@
 import type { Foil } from '@/contracts/ids';
 import { drawPart, drawPuppet, puppetBounds } from './draw';
 import { ICON_ZONES } from './parts/icons';
+import { drawPowerVignette, powerVignette } from './parts/powerVignettes';
 import { getPart } from './parts/registry';
 import { AGE_PALETTES, BACKDROP_PALETTES, darken, lighten, mix, toCss } from './palette';
 import { CanvasTarget } from './targets';
@@ -85,6 +86,15 @@ export function drawPortrait(ctx: Ctx, o: PortraitOptions): void {
   ctx.save();
   ctx.clearRect(0, 0, size, size);
   const isIcon = p.kind === 'sprite';
+  // A power's card: its effect on its age's plate, in the troops' look (queue item 55, T-R4).
+  const vignette = isIcon ? powerVignette(p.id) : null;
+  if (vignette) {
+    if (o.plate !== false) plate(ctx, { age: vignette.age }, size);
+    drawPowerVignette(ctx, p.id, size, o.foil === 'none' ? 0 : size * 0.06);
+    ctx.restore();
+    foilFrame(ctx, o.foil, size);
+    return;
+  }
   if (!isIcon && o.plate !== false) plate(ctx, p, size);
   const b = puppetBounds(p, getPart);
   const inner = size * (o.foil === 'none' ? 0.9 : 0.8);

@@ -165,6 +165,14 @@ describe('ReplayDoc schema', () => {
     expect(validateReplay({ ...r, sides: [r.sides[0], { ...r.sides[1], online: { ...online, bars: 7 } }] }).ok).toBe(false);
   });
 
+  it('keeps an AI Commander name from the old syllable tables, so stored replays show it as they did (queue item 55, T-C8)', () => {
+    const base = golden[0]!;
+    const r: ReplayDoc = { ...base, sides: [base.sides[0], { ...base.sides[1], label: 'AI · Velwyn Stormfang' }] };
+    const res = validateReplay(JSON.parse(JSON.stringify(r)));
+    expect(res.ok ? 'ok' : res.issues).toBe('ok');
+    if (res.ok) expect(res.value.sides[1].label).toBe('AI · Velwyn Stormfang');
+  });
+
   it('rejects a damaged command, outcome or version', () => {
     const base = golden[0]!;
     expect(validateReplay({ ...base, v: 2 }).ok).toBe(false);

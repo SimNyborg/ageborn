@@ -3,8 +3,11 @@
  * shading in `art/blender/ageborn_art/config.py`), so icons, the Home diorama and the War Path map
  * shade like the battle sheets:
  * - shadow band: fill × 0.74 (matte) or × 0.65 (metal), warm fills shifted 8° toward red;
- * - highlight: 32% toward white (matte) or 60% (gloss and metal), warm `#FFF3D6` for gold;
- * - outline: fill × 0.40 with HSV value capped at 0.38, never pure black and never one fixed colour.
+ * - highlight: the troops' top rim (matte): the fill's own colour with its value raised by a third, hue and
+ *   saturation kept, toward white only where the value cannot rise; 60% toward white for gloss and metal, warm
+ *   `#FFF3D6` for gold;
+ * - outline: the troops' outline v4, fill × 0.46 with HSV value capped at 0.42, never pure black and never one
+ *   fixed colour (queue item 55, T-R4: the code-drawn families follow the rendered troops).
  *
  * Pure string maths with a small cache (icons call these on every render).
  */
@@ -75,17 +78,24 @@ export function shade(fill: string, material: 'matte' | 'metal' | 'skin' = 'matt
 export function light(fill: string, material: 'matte' | 'gloss' | 'gold' = 'matte'): string {
   return memo(`l|${fill}|${material}`, () => {
     const c = parse(fill);
+    if (material === 'matte') {
+      // The rim: value up by a third in the fill's own hue; what the value cannot take goes toward white.
+      const [h, s, v] = toHsv(c);
+      const want = v * 1.36 + 0.06;
+      const lifted = fromHsv(h, s, Math.min(1, want));
+      const over = Math.max(0, Math.min(0.5, want - 1));
+      return hex([lifted[0] + (255 - lifted[0]) * over, lifted[1] + (255 - lifted[1]) * over, lifted[2] + (255 - lifted[2]) * over]);
+    }
     const to: Rgb = material === 'gold' ? [255, 243, 214] : [255, 255, 255];
-    const t = material === 'matte' ? 0.32 : 0.6;
-    return hex([c[0] + (to[0] - c[0]) * t, c[1] + (to[1] - c[1]) * t, c[2] + (to[2] - c[2]) * t]);
+    return hex([c[0] + (to[0] - c[0]) * 0.6, c[1] + (to[1] - c[1]) * 0.6, c[2] + (to[2] - c[2]) * 0.6]);
   });
 }
 
-/** The outline colour of a fill: fill × 0.40, HSV value capped at 0.38. */
+/** The outline colour of a fill: the troops' outline v4, fill × 0.46, HSV value capped at 0.42. */
 export function ink(fill: string): string {
   return memo(`i|${fill}`, () => {
     const [h, s, v] = toHsv(parse(fill));
-    return hex(fromHsv(h, Math.min(1, s * 1.1), Math.min(0.38, v * 0.4)));
+    return hex(fromHsv(h, Math.min(1, s * 1.1), Math.min(0.42, v * 0.46)));
   });
 }
 

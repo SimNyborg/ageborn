@@ -3593,3 +3593,26 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
   decoration sheet shipped with one (192 x 104 at 1x); its team is held by the composed item. The tests list the
   looping props; statues, cups, trophies and potted plants stand still. A loop may cut itself behind the body
   (`occlude`).
+
+## Queue item 55, job 7: the last stock level names, age-tied Commanders and one art family (Track POLISH; 2026-12-22)
+
+The orchestrator's job 7: the rest of T-C1, T-C8 and batch B4's UI side (T-R4, T-R5). Report:
+`docs/art-round/reports/polish.md`, section 11.
+- **The Cosmic War Path levels follow the house method.** Each name ties to its General, its unlock or its modifier
+  (Moon Customs for Rook's "I see what you brought", Tin Can Alley where the Can Opener unlocks, Early Bird for the
+  early Sudden Siege). Every name is web-checked; a name that is another game's title is dropped.
+- **An AI Commander belongs to one of the war's ages**: a given name of the time and a job of that age's world, whole
+  names and never syllables. The name still takes four draws, so a seed's opponent is otherwise unchanged; stored names
+  are plain strings and load as they were. The online preview's player tags are a separate system and stay.
+- **Code-drawn art follows the rendered troops' rule**: the outline v4 (fill × 0.46, value at most 0.42) and a top
+  rim in the fill's own hue. `tone.ts` carries it for the menus' art, `iconLook.ts` for canvas card art,
+  `troopRamp` for the emotes' props; the avatar faces keep the sheet's rule until FACES renders them.
+- **A power's card shows its in-battle effect** on the age plate a troop's portrait stands on, built from the battle's
+  own effect sprites; the medallion disc is only the fallback.
+- **Light only where it signals.** The capsule stage has no rays behind any phase, no lightning, no star flares,
+  twinkles or sparkle trails and no Aeon starfield; the climb and the capsule's burst are carried by the tier colour
+  and its material; the Epic and Legendary rarity burst (owner item 11) is the one big flash and keeps every part of
+  it. The Home island and its sky lose the decorative glows, the sparks and the sun's rays.
+- **DESIGN waits.** A7.4's example name and A10's rows 3 to 5a (the back rays, the Gold shafts, the Platinum glints,
+  the Aeon starfield and star dust, the Epic lightning, the glints in the burst) still describe the old show; the
+  lead updates them with the owner's view of this job.

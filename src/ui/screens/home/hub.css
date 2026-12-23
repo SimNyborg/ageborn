@@ -320,39 +320,6 @@
     transform: translate(300px, 200px) scale(1.08);
   }
 }
-.hd__spark {
-  position: absolute;
-  left: 50%;
-  top: 58%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffe39a;
-  box-shadow: 0 0 6px 2px rgba(255, 207, 90, 0.7);
-  opacity: 0;
-  animation: hd-spark 2600ms var(--ui-ease-out) infinite;
-}
-.hd__spark--2 {
-  --sx: -26px;
-  animation-delay: 900ms;
-}
-.hd__spark--3 {
-  --sx: 22px;
-  animation-delay: 1700ms;
-}
-@keyframes hd-spark {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.6);
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--sx, 8px), -38px) scale(1.2);
-  }
-}
 .hd-smoke__puff {
   opacity: 0;
   transform-box: fill-box;
@@ -1287,7 +1254,7 @@
 }
 
 /* ---- reduce motion: ambient loops still; entrances become fades (U14) ---- */
-.ui-root[data-reduce-motion='true'] .hub :is(.hd__bob, .hd__unitStrip, .hd__art, .hd__base, .hd__base img, .hd-clash, .hd__spark, .hd-smoke__puff, .hd-sway, .hd-shimmer, .hd-ship, .hd-glow, .hd-bubble, .hd-snow circle, .hd-neon, .hd-blink, .hd-twinkle, .hd-orbit, .hd-rift, .hd-windows rect, .hd-chunk, .hd-root, .hd-win, .home-scene__rays, .hub-slot__drum, .hub-camp__node, .hub-camp__flag::after, .hub-road__shine, .home-scene__layer, .home-scene__motes i) {
+.ui-root[data-reduce-motion='true'] .hub :is(.hd__bob, .hd__unitStrip, .hd__art, .hd__base, .hd__base img, .hd-clash, .hd-smoke__puff, .hd-sway, .hd-shimmer, .hd-ship, .hd-glow, .hd-bubble, .hd-snow circle, .hd-neon, .hd-blink, .hd-twinkle, .hd-orbit, .hd-rift, .hd-windows rect, .hd-chunk, .hd-root, .hd-win, .hub-slot__drum, .hub-camp__node, .hub-camp__flag::after, .hub-road__shine, .home-scene__layer, .home-scene__motes i) {
   animation: none !important;
 }
 .ui-root[data-reduce-motion='true'] .hub :is(.hd__float, .hub-camp, .hub-slots, .hub-stage__caption, .hub-plate) {
@@ -1298,9 +1265,6 @@
   from {
     opacity: 0;
   }
-}
-.ui-root[data-reduce-motion='true'] .hd__spark {
-  display: none;
 }
 
 /* MR-40 beside a tall target (the Campaign card): the line sits to its right, centred on it. */

@@ -35,6 +35,14 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   `fit.ts` without condensing, and item 55's Q1 copy pass (section 10). The worktree on 8207, the production build
   `S/polish/dist6` on 8208 for ui-budget; the Kokoro voice in `S/polish/kokoro` (models from the kokoro-onnx release,
   SHA-256 as the recipe), deleted after the render.
+- **Job 7** (2026-12-22, from 20:22 UTC; `main-ipy06f` 85e8ae7, round 6, a fast-forward): the last seven stock level
+  names, age-tied Commanders and item 55's B4 on the UI side (section 11). The before tree `S/polish/before7`
+  (12d0cc1) on 8207, the worktree on 8206, the production build `S/polish/dist7` on 8208 for ui-budget. ui-budget ran
+  through `heavy.sh`: a quiet or e2e run waits for every Blender slot, and FACES held one for about 4.5 hours that
+  night (my quiet waiter held the queue for 3.5 minutes before I stopped it). The final recordings: the worktree's
+  server restarted on c5bbf0c at 22:16 (`S/polish/logs/final.start`), two capture batches (`S/polish/tools/after7x.sh`,
+  `left7.sh`), the before as stills at the boards' moments (`cap7.mjs stills`). **Job 7 done 23:40 UTC**; servers
+  stopped by PID.
 
 ## 1. Fonts (T-U1)
 
@@ -585,6 +593,172 @@ old Graviton Halberdier and Grapeshot Gun = the old Starburst Gun left it with t
 **Boards** (`S/polish/boards6/`): `hud-{small,android,phone,desktop}`: the tray and labels at the four sizes (job 5's
 frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renamed cards' details.
 
+## 11. Job 7: the last stock level names, age-tied Commanders and one art family (item 55: T-C1, T-C8, B4)
+
+On `polish` 85e8ae7 (`main-ipy06f` round 6, a fast-forward). The before tree `S/polish/before7` (a `git archive` of
+12d0cc1, the job's first two commits, with `public` and `node_modules` linked) on 8207, the worktree on 8206. Captures
+`S/polish/cap7.mjs`: the screens gallery, and the capsule bench stepped frame by frame in virtual time
+(`__capsuleBench.advance`, a stage screenshot per frame, then ffmpeg), so every recording has exact timing whatever the
+machine's load. Scratch previews of every power card: `S/polish/j7/`.
+
+### The seven Cosmic War Path levels (T-C1)
+
+| Level | General, role | Old | New | Why |
+|---|---|---|---|---|
+| l02 | Rook, practice | Orbital Ring | Moon Customs | Rook's "I see what you brought"; the Apollo 11 crew filled in a customs form for their moon rocks |
+| l03 | Ada & Ivo, mix (the Can Opener unlocks here) | Ion Fields | Tin Can Alley | the fairground game of knocking tins down, the period's "tin can" for a small craft, and a lane |
+| l04 | Boomsworth, feature | Warp Rift | Sea of Showers | the real lunar plain (Mare Imbrium) under his shells; the Cosmic scene is the Basalt Moon |
+| l05 | Tempest, Lieutenant | Tempest Eclipse | Tempest's Countdown | her "Wait for it..." and a launch countdown; the Lieutenant's "<General>'s ..." pattern |
+| l06 | Ledger, relief (Gold Rush) | Starlight Parade | Ticker-Tape Parade | Ledger's money, the gold rush and New York's parades for the astronauts |
+| l07 | Rook, ramp (Sudden Siege) | Graviton Well | Early Bird | the siege comes 1:15 early; a rook is a bird; Early Bird was the first commercial satellite (1965) |
+| l08 | Ada & Ivo, puzzle (no economy) | Void Puzzle | Square Peg | the engineers' Apollo 13 fix: square filters in round sockets with only what was on board |
+
+The web check (games, brands, films) dropped The Cannery (a 2025 horror game on PC and PlayStation, and Edith Finch's
+"Cannery" chapter), Moon Golf (several indie games), Moonquake (a 1992 Acorn game), Wake-Up Call (a sci-fi shooter
+announced in 2014) and Splashdown (a 2001 PlayStation 2 game). Kept, with what the search found: Tin Can Alley is the
+generic name of the fairground throwing game (garden sets and an electronic toy carry it; no video game); Square Peg is
+the idiom (small jam games are called "Square Peg, Round Hole"); Early Bird is the idiom and the satellite (an Apple II
+game of that name is listed on MobyGames); Ticker-Tape Parade is a quest reward in Kingdom of Loathing. Nothing found
+for Moon Customs, Sea of Showers and Tempest's Countdown. No test or e2e spec names a level.
+
+### AI Commanders belong to an age (T-C8)
+
+- `src/content/names.ts`: the syllable tables ("Brak/Vel/Kel + ka/mir/wyn" and "Storm/Ember/Frost + fang/heart/crest",
+  "AI · Velwyn Stormfang") become whole names per age: ten given names of the time and ten surnames that are jobs of the
+  age's world, by the cards' method. Stone "Burr Flintknapper", "Nettle Tarwader"; Bronze "Thea Olivepresser"; Medieval
+  "Hob Moatdigger"; Gunpowder "Hester Powdermonkey"; Industrial "Ethel Boilerstoker"; Modern "Reg Spudpeeler"; Future
+  "Wren Dronewrangler"; Cosmic "Gus Moonduster".
+- The age is one of the war's own ages (matchmaking passes the format's), so a Short War's Commander comes from Stone
+  to Gunpowder.
+- Still four draws: the age, the given name, the surname and one spent draw, so the rest of a seed's opponent (its
+  level roll and favourite card) is drawn exactly as before. A test compares the RNG's state with four plain draws.
+- Checked by tests: no General's name, none of the copy guide's stock names or stems, no name in two ages, at most 21
+  letters with the space (the old longest). The surnames are jobs, not family names, so no real person is likely to
+  carry a full name; famous single names were left out (no Pebbles beside a Flintknapper, no Percy on the railway).
+- Stored names load as they were: saves and replays keep the label as a plain string, and a replay test keeps
+  "AI · Velwyn Stormfang". The screens' fixtures still use "Brakka Stonejaw" and show it unchanged.
+- The online preview's player tags are a separate system and stay as they are.
+
+### One art family (B4: T-R4 and T-R5)
+
+**The rule.** The troops are rendered sheets (`art/blender/README.md`, the detail standard): an outline in the fill's
+own dark (outline v4, fill x 0.46 with HSV value at most 0.42, never black), a shadow band (x 0.74, warm fills nudged
+toward red) and a top rim, the band just inside the silhouette that faces up, in the part's own colour with its value
+raised. The code-drawn families now use the same rule:
+- `src/ui/components/tone.ts`, the ramps of the menus' code-drawn art (Home, the War Path map, the icons): the outline
+  moves from x 0.40 / 0.38 to v4, and the matte highlight raises the fill's value in its own hue instead of mixing 32%
+  toward white;
+- `src/visuals/iconLook.ts`, new, for card art drawn on a canvas: the same outline, band and rim, in canvas pixels so a
+  card's line weighs the same at every size;
+- `troopRamp` in the avatar's `color.ts` for the emotes' props; the faces keep the avatar sheet's rule until FACES
+  renders them from its head kit.
+
+**Age Power cards (T-R4).** The Army row set the first-pass medallions (a symbol on a dark disc with a brass rim)
+beside the rendered troop portraits. Each of the 64 content powers now shows its own in-battle effect at the moment it
+lands (`src/visuals/parts/powerVignettes.ts`), on the same age plate a troop's portrait stands on, built from the
+sprites the battle plays (`effects/powerSprites.ts`, `effects/sprites.ts`, the projectiles): the meteors falling on
+fire trails, the aurochs mid-charge in the dust, the tar pool bubbling, Zeus's bolt from its cloud, the zeppelin over
+its bombs, the portal with its drop pod. Five props the battle draws only as glyphs are new (the bell, the decree, the
+lance's satellite, the drop pod, the cauldron). The ground line sits above the card's reload chip, and the subject
+stays inside the HUD's round power button. A power without a vignette falls back to its medallion.
+
+**The Home island (T-R4, T-R5).** The island loses its soft gradient top (a flat fill; its shadow band and lit lip
+stay), the glow under it, the glow behind the clash mark and the three glowing sparks; its outlines and rims follow the
+rule through `tone.ts`. The Home sky loses the glow behind the diorama and the sun's rays and outer haze; the sun keeps
+its halo.
+
+**The emotes (T-R4).** The glove, the trophy, the tears, the flush, the steam and the sparkles take the troops' outline
+and rim; the faces are FACES' and untouched.
+
+**The capsule stage (T-R5).** Light only where it signals:
+- gone: the rays behind the drum through the climb, the big rays at the burst, the fan, the flips, the volley and the
+  crate, the Gold sunlight shafts, the cards' pre-signal rays, the walkouts' hero rays and the glow sphere behind the
+  hero, the Epic lightning (at the pop, the flip and the mini-walkout), the star flares and star sparkles, the cards'
+  sparkle trails, the Platinum prismatic glints, the Aeon starfield, nebula and star dust; no four-point twinkle is
+  left on the stage (the hammer head's gleam, the cue on the last count-in tick, is round, and so is the hit's flash);
+- calmer: the capsule's burst flash is smaller and tinted with the tier (0.5 instead of a 0.95 white), its streaks
+  fewer and in the tier colour, the hit's flash smaller and round (the tap's feedback, never a rival), the embers
+  after the burst sparse and in the tier colour, the halo behind the drum lower through the climb; the drum's crack
+  light spills short from each crack tip instead of beaming past the drum (about 40% of the old reach at the peak), and
+  the face-down card's light-leak cracks run straight with a slight kink, where five jagged steps read as purple
+  lightning on the card back;
+- the tier's own material carries the climb and the burst: the drum and its cracks, gold leaf, ice and indigo crystal
+  splinters, the frost ring, the eight age glyphs round the Aeon;
+- kept and stronger by contrast (owner item 11): the Epic and Legendary rarity burst, its anticipation (the card's glow,
+  the tremble, the leaks and cracks, the riser, the darkened room), the flash, the shockwave rings (an Epic now also
+  gets the slow second wave), the shake, the hit-stop, the blast and slam, the debris and embers in the rarity colour;
+  its light is a wider glow in the rarity colour with a white-hot core where the rays and the star flare were.
+
+### Before and after
+
+Boards in `S/polish/boards7/`, before left and after right, at 844 x 390 and 1280 x 720:
+- `power-cards-84px.png`: all 64 power cards at the Army tile's size, cover-cropped under the reload chip as the tile
+  shows them (the medallions, then the vignettes);
+- `gallery-{phone,desktop}-1.png`: the Army row (the power row and the deck's power slots beside the troops),
+  Customize's emotes and Home (the island and its sky);
+- `cards-{phone,desktop}-1..2.png`: six power cards' detail pages (Arrow Storm, Meteor Shower, Paratroopers,
+  Rockslide, Stampede, Sticky Tar);
+- `battle-{phone,desktop}-1.png`: the onboarding battle on the autopilot (the HUD's round power button is charging in
+  every frame, so it is greyed); `battle-power-button-phone.png`: that button close up at 2x, before and after, in
+  the Medieval and the Gunpowder age (the power's own effect where the medallion was, readable even greyed);
+- `capsule-<tier>-{phone,desktop}.png`: every tier's opening at up to ten moments (the charge, the first strike,
+  the capsule's burst, the fan, the rarity burst, the mini-walkout and the walkout), the before found by its distance
+  from its own charge step (a run's start depends on the load; everything after it is virtual time and the same in
+  both trees).
+
+The motion, for REVIEW: `S/polish/shots7/after/capsule/<tier>-<phone|desktop>.mp4` for Clay, Bronze, Silver, Jade,
+Gold, Platinum and Aeon (the bench's `climb-clay-<tier>` case with perfect taps, stepped frame by frame in virtual time
+at 20 fps, so the timing is the game's whatever the machine's load); the before on the phone:
+`S/polish/shots7/before/capsule/<tier>-phone.mp4` (Clay to Platinum, cut at 32 s; Aeon only as stills).
+
+### The AI-tells pass (`docs/research/ai-tells.md` Part 8)
+
+The twelve rules as yes or no for the job's six items: the seven level names, the Commanders' names, the power cards,
+the Home island and sky, the emotes' props and the capsule stage.
+- **1. Specific, not average: yes.** Each level name ties to its General's line, its unlock or its modifier; each
+  Commander is a name of an age and a job of its world; each power card shows its own effect; the tier's own material
+  carries each climb.
+- **2. Seen in its set: yes.** The 64 power cards on one sheet at the Army tile's size with the reload chip, and in
+  the Army row, the card details and the HUD's power button at both sizes; the eight Commander pools side by side
+  (here and in the test); every tier's opening recorded at both sizes.
+- **3. No residue: yes.** The copy lint passes on the new names; the medallion fallback is unused (a test fails if a
+  content power has no vignette).
+- **4. One measured look: mostly.** The outline, the band and the rim use the sheets' numbers. The vignettes are
+  drawn, not rendered, so they have no cavity shading or material response; beside the rendered troops that shows
+  most on the card detail at 1280 x 720 (ART-6).
+- **5. Detail with a purpose, reads in greyscale: mostly.** In greyscale every card reads by its outline except four
+  that are light by nature: the two crosshairs (Sharpshooter, Sniper Team) and the two clouds (Smoke Screen,
+  Sandstorm), which read by shape but weakly (ART-5, X-2).
+- **6. Things work; glow only as a signal: yes.** The capsule's rays, lightning, star flares, sparkles and starfield
+  and the island's glows are gone; the light left is a signal: the charge halo, the hit's round flash, the climb's
+  flash, the capsule's burst in its tier colour, the rarity burst.
+- **7. No web defaults: yes.** No new violet surface; the Future and Cosmic plates are those ages' skies, the same
+  plates the troop portraits stand on.
+- **8. Hierarchy, every animation has a job: yes.** The rarity burst is now the one big light of an opening, and the
+  phases before it are calmer.
+- **9. Plain copy: yes.** Seven names in the level-name pattern, no "!", no em dash.
+- **10. Names by method: yes.** The levels web-checked (five candidates dropped); the Commanders checked by test
+  against the stock names and stems and the Generals.
+- **11. Distinct: yes.** 64 different scenes (a test fails on a repeat); each age's Commanders come from its own pool.
+- **12. Audio:** not touched.
+
+One drift across the set (X-3): 18 of the 64 cards land with the same impact kit (the flash, three chunks and the
+dust), the battle's own landing; it reads as one family, but a second landing per age would vary the row.
+
+### Left for others
+
+- **DESIGN (the lead):** A7.4's example Commander name and A10's rows 3 to 5a still describe the old show (the back
+  rays, the Gold shafts, the Platinum glints, the Aeon starfield and star dust, the Epic lightning, the glints in the
+  burst); they wait for the owner's view of this job (decisions entry).
+- **FACES:** the emotes' faces keep the avatar sheet's rule until FACES renders them from its head kit; their props
+  already follow the troops' rule.
+- **A rendered pass of the power cards (optional, ART or WORLD):** cavity shading and material response would close
+  the last gap to the troop sheets (rule 4). `powerVignette()` is the one switch in `drawPortrait`, so rendered art
+  replaces it without touching the UI.
+- **The impact kit (X-3):** a second landing per age for the 18 cards that share it.
+- **Fixtures:** the screens' fixtures still show "Brakka Stonejaw", a stored name that loads as it was; the next
+  fixture refresh can use the new pools.
+
 ## Checks
 
 - `npm run typecheck`: passes (the tree of 5a9d69d).
@@ -631,6 +805,16 @@ frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renam
   `/ageborn/`, inside `quiet.sh` with the e2e lock inside, 18:37-18:48 UTC): **280 passed** in 10.9 min, no clip, no
   flaky test and no backlog note (the renamed cards and the new strings fit everywhere it looks).
 
+- **Job 7** (through `heavy.sh`, on c5bbf0c): `npm run typecheck` and `npm run lint` (the whole tree) pass;
+  `tests/integrity`, `src/visuals/test`, `src/capsule`, `src/dev/capsuleBench`, `src/content`, `src/meta`, `src/save`,
+  `src/i18n`, `src/ui/components`, `src/ui/screens/test` and `src/app/test` with `--testTimeout=120000`: 224 files,
+  6,919 passed, 2 skipped (22:35-22:41 UTC). **ui-budget** (the whole spec, every page at 844 x 390, 844 x 340,
+  800 x 360 and 1280 x 720, Chromium, against a4123b4's production build served under `/ageborn/`, through
+  `heavy.sh` as the State note says, 21:56-22:31 UTC at a machine load of 25-31 on 4 cores): 279 passed and one hit
+  the 30 s test timeout (the Bonker's card page at 844 x 390, at load 30); that page alone passes at all four sizes
+  (4 passed in 34.4 s), so **280/280**, no clip and no backlog note. c5bbf0c came after the build and changes only
+  the capsule stage's canvas, which the spec does not measure.
+
 ## Commits
 
 - cc4b847 battle numbers in the display face, drawn once the face is in (SIG-VIEW's `numbers.ts`: the font line and a
@@ -668,3 +852,10 @@ frames left, job 6's right where job 5 has them); `cards-{phone,desktop}`: renam
   the copy lint and the copy guide; 2525c10 the tray's measured name box and three more tray names (HUD's files);
   2f522f9 the guide's tray rule; d016476 the decisions entry and the report; the commit carrying this version of the
   report: the checks.
+- (job 7, on `main-ipy06f` 85e8ae7, a fast-forward) be9543b the seven Cosmic level names; 12d0cc1 the age Commanders
+  (`names.ts`, the schema, matchmaking's one line, the tests); 4efe897 the power cards (`iconLook.ts`,
+  `powerVignettes.ts`, `portraits.ts`); 2131249 the capsule stage's light; 2be7544 the Home island and `tone.ts`;
+  09b94ec the emotes' props (the avatar module's `color.ts`, `render.ts`, `types.ts`, `emotes.ts`; the faces
+  untouched); 065ee0a the cards' ground line; 4a847fc the embers; bdee6e3 the cracks and the crack light; a4123b4 the
+  power cards' and the look's tests; c5bbf0c no twinkles; the commit carrying this version of the report: the
+  decisions entry, the report and the checks.
