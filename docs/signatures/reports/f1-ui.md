@@ -152,7 +152,11 @@ their notes. The class table in `src/core/cardClass.ts`, the tray's tip and the 
   average was 28-50 all afternoon: `hard-rules` hit its own 30 s limit there and passes alone (4/4); goldens 12, 13
   and 15 and `uxFlow` timed out at the 5 s default and pass at `--testTimeout 90000`. After ac30505: `matchSetup`,
   `battleScreen`, `onboarding` and `src/tutorial` green (79).
-- e2e: see below.
+- **e2e (POLISH's rules): `ui-budget.spec` and `hud.spec` in Chromium, 301 of 301 passed** (27.5 min, 2 workers;
+  the production build of ac30505 served from `S/sig-ui/dist` on 8202 through `tests/e2e/playwright.local.config.ts`;
+  log `S/sig-ui/e2e4.log`). Earlier runs at load 40-50 timed out across the board, untouched screens included; at one
+  worker, hud.spec and every card and Album page passed 54 of 57, and the 3 that timed out passed on rerun on f1-ui and
+  on a 2d0da75 build alike.
 
 ## Evidence
 
