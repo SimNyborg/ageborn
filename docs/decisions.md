@@ -3568,3 +3568,21 @@ The orchestrator's job 7: the rest of T-C1, T-C8 and batch B4's UI side (T-R4, T
 - **DESIGN waits.** A7.4's example name and A10's rows 3 to 5a (the back rays, the Gold shafts, the Platinum glints,
   the Aeon starfield and star dust, the Epic lightning, the glints in the burst) still describe the old show; the
   lead updates them with the owner's view of this job.
+
+## REVIEW job 8 on POLISH's jobs 4-6: two S2s and the plain nits (Track POLISH, job 8; 2026-12-23)
+
+The orchestrator's job 8 from REVIEW job 8, item 1 (`docs/art-round/reports/review.md` on `review`). Report:
+`docs/art-round/reports/polish.md`, section 12.
+- **An age has one name.** Every age is "<Name> Age"; every short form drops "Age" alone ("Gunpowder", never
+  "Muskets"); the theme stays in the flavour line. The copy lint holds it.
+- **The armor family has one spelling**, the game's "Armored" tag's: armor, armored (Armored Car, Overtime Armor). The
+  copy lint holds it. The rest of the strings' regional spelling (colour, favourite, centre, harbour) is a wider
+  choice left to the lead.
+- **A tile shows exactly one class mark at every size.** Where a screen's container query hides a named tile's name
+  and class word (the Army's In battle slots and the Result's MVP on phones, the drag ghost), the tile's spare corner
+  glyph shows instead.
+- **The tray breaks a word before "-eer" after a long stem** ("Javelin-eer"); short stems keep the syllable rule.
+- **On Mode select, gold is the choice's alone**: the notes under the pickers and the Daily's modifier sit on slate.
+- **Left to their owners:** the four stock names REVIEW names (Black Hole, Drop Pods, Ray Gun, Shard Launcher) are
+  the owner's call; names at 800 x 360 (three more tray names) would revisit the orchestrator's all-or-none decision
+  of job 7.

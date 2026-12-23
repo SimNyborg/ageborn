@@ -43,6 +43,9 @@ Brief: `docs/art-round/polish-1.md`; shared rules: `docs/art-round/COMMON.md`. T
   server restarted on c5bbf0c at 22:16 (`S/polish/logs/final.start`), two capture batches (`S/polish/tools/after7x.sh`,
   `left7.sh`), the before as stills at the boards' moments (`cap7.mjs stills`). **Job 7 done 23:40 UTC**; servers
   stopped by PID.
+- **Job 8** (2026-12-23, from 13:05 UTC after the container's restart; `main-ipy06f` 7e94cd0 merged first, a573489):
+  REVIEW job 8's two S2s and its plain nits (section 12). The before tree `S/polish/before8` on 8207, the worktree on
+  8206, the production build `S/polish/dist8` on 8208 for ui-budget and, from this job on, hud.spec.
 
 ## 1. Fonts (T-U1)
 
@@ -758,6 +761,48 @@ dust), the battle's own landing; it reads as one family, but a second landing pe
 - **The impact kit (X-3):** a second landing per age for the 18 cards that share it.
 - **Fixtures:** the screens' fixtures still show "Brakka Stonejaw", a stored name that loads as it was; the next
   fixture refresh can use the new pools.
+
+## 12. Job 8: REVIEW job 8's two S2s and its plain nits
+
+REVIEW job 8, item 1 (`docs/art-round/reports/review.md` on `review`): jobs 4-6 can ship once two S2s are fixed; seven
+nits. On `polish` a573489 (`main-ipy06f` 7e94cd0 merged, the HUD's `data-tag` on the foe's fitted name). The before
+tree `S/polish/before8` (a573489) on 8207, the worktree on 8206, the production build `S/polish/dist8` on 8208.
+
+- **S2-1, the Gunpowder age's two names (d62712e).** The short form follows the copy guide's one pattern:
+  "Gunpowder" in the Army's age tabs, the card detail's age chip ("Horse Artillery · Gunpowder") and the War Path's
+  spans and power sources ("War Path · Gunpowder 7"). The copy lint now checks every age: "<Name> Age" in full, the
+  same name without "Age" in both short forms. DESIGN still says "Age of Muskets" (A18.8.2 and its tables), as it
+  waits for the owner's view of the renames.
+- **S2-2, no class mark on the Army's In battle tiles on phones (06fb1ac).** A named tile drops its corner glyph for
+  the glyph and word under its name (T-U6); on phones the slots' container query then hid the word, so the tile had
+  no class. A named tile now carries a spare corner glyph, hidden by default and shown where a screen hides the word:
+  the Army's slots and the Result's MVP on phones, and the drag ghost. One class mark per tile at every size; desktop
+  unchanged. Measured on the Result's MVP (`S/polish/j8mvp.mjs`): at 844 x 390 the name and the corner glyph show
+  (before: the name alone), at 1280 x 720 the name and the class word (the spare stays hidden), on the win, the loss
+  and the no-capsule Result. A unit test holds the tile's anatomy.
+- **The nits.**
+  1. The four stock names (Black Hole, Drop Pods, Ray Gun, Shard Launcher): the owner's call, not changed.
+  2. "Crater Bunker: A starlit wall." is now "A bunker dug into a crater's rim." (d62712e).
+  3. One spelling of the armor family, the game's "Armored" tag's (d62712e): Armored Car, Armored Train, Overtime
+     Armor, Steamplate Armor, the War Path's Armor Column, the rules' "armor" (Shatter, Sunder, three signatures, three
+     skins). The copy lint holds it. The strings' other regional spellings (colour, favourite, centre, harbour) are
+     British; one locale for all of them is a wider choice for the lead.
+  4. The old card names in comments (18ce7e7): the five content files REVIEW names and my vignettes now use the new
+     names. Comments in other packages' files (visuals parts and effects, sim, render, ai and their tests) keep the
+     old names; they are comments only.
+  5. "Jave-lineer" (ae35b8b, HUD's files): the tray breaks a word before "-eer" after a stem of seven letters or more
+     ("Javelin-eer"); short stems keep the syllable rule ("Engi-neer", "Volun-teer"). Only the break changes, so no
+     tray gains or loses its names.
+  6. Names at 800 x 360: three more tray names would bring them back, but that revisits the orchestrator's
+     all-or-none decision of job 7 ("no tray names there is consistent"), and "Grenadier" for Rifle Grenadier would
+     repeat another card's name. Left to the orchestrator.
+  7. Mode select (77e31f5): the war's note under the pickers and the Daily's modifier box sit on slate; gold is the
+     selected card's alone.
+
+**Boards** (`S/polish/boards8/`, before left, after right): `gallery-{phone,desktop}-1..2.png` (the Army with its
+age tabs and slots, Horse Artillery's card, Mode select, the Result, the War Plan); `army-slots-phone-zoom.png` (the
+In battle band at 844 x 390, before over after); `result-mvp.png` (the MVP at 844 x 390 and 1280 x 720, before and
+after).
 
 ## Checks
 
