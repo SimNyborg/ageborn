@@ -313,6 +313,8 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   }
   const fromX = u.x;
   u.x = xOf(p, u.side);
+  // A shove's stagger that cancels a pending windup is a spoiled swing (`knockback.spoiled`, F1).
+  const spoiled = k.spoil === true && windupPending(u);
   for (const a of u.attacks) {
     a.impactTick = 0;
     a.firstHit = false;
@@ -324,7 +326,7 @@ function applyKnock(ctx: Ctx, k: Knock): void {
   breakFocus(u.attacks);
   // Momentum (A18.17.3): a knockback, pull or drag empties the run-up.
   if (u.runUp !== undefined) emptyRunUp(ctx, u);
-  emit(ctx, { e: 'knockback', id: u.id, fromX, toX: u.x });
+  emit(ctx, spoiled ? { e: 'knockback', id: u.id, fromX, toX: u.x, spoiled: true } : { e: 'knockback', id: u.id, fromX, toX: u.x });
   // The Legion's testudo (A18.17.6): a knockback, pull or drag drops the shell open.
   if (u.testudo !== undefined) dropShell(ctx, u);
 }
@@ -335,8 +337,15 @@ function applyKnock(ctx: Ctx, k: Knock): void {
  */
 function stagger(ctx: Ctx, u: UnitRt, k: Knock): void {
   if (!k.spoil) return;
+  const spoiled = windupPending(u);
   cancelWindups(u);
-  emit(ctx, { e: 'knockback', id: u.id, fromX: u.x, toX: u.x });
+  emit(ctx, spoiled ? { e: 'knockback', id: u.id, fromX: u.x, toX: u.x, spoiled: true } : { e: 'knockback', id: u.id, fromX: u.x, toX: u.x });
+}
+
+/** Has the unit a swing or aim under way (an attack whose impact is pending)? */
+function windupPending(u: UnitRt): boolean {
+  for (const a of u.attacks) if (a.impactTick > 0) return true;
+  return false;
 }
 
 /**

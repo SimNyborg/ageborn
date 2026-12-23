@@ -370,6 +370,8 @@ const FormationLinksSchema = v.strictObject({
   pack: v.optional(v.strictObject({ min: minTwo, speedBp: bp, attackSpeedBp: bp })),
   firingLine: v.optional(v.strictObject({ min: minTwo, damageBp: bp, kneelBp: bp })),
   square: v.optional(v.strictObject({ min: minTwo, triggerLu: pos, holdMs: pos, vsChargeBp: bp, fireRateBp: pos, speedBp: pos })),
+  /** The grace (F1): a member keeps its formation this long after its link fails; absent = 0. */
+  graceMs: v.optional(nonNeg),
 });
 
 const EconomySchema = v.strictObject({

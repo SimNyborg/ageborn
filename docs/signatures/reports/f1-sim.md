@@ -1,0 +1,275 @@
+# Track F1-SIM report: the formation grace, Momentum only on Charge, the spoiled stagger
+
+Worktree `S/wt-sig`, branch `f1-sim` (from `2d0da75`), lock tag `SIG`. Brief: `docs/signatures/PLAN.md` 10.3, F1-SIM.
+The lead runs this track (the coordinator's message of 2026-12-23); F1-TUNE follows on the same branch.
+
+## Status (newest first)
+
+- 2026-12-23 ~18:10 UTC: **the Destrier re-read on the final Wedge.**
+  - With the Wedge's 10 lu, damage 50 read +2.4 [-0.4, 5.3], now too weak. Damage 52 reads +0.6 [-2.2, 3.4].
+  - The matrix is regenerated again: `sig1-2308c11b`. G2 is unchanged (142, the same 22 rows). G4 has 30 pairs: the
+    Destrier and the Lindworm join at r 0.922.
+  - On G1P at release size: no setting can pass. The paired CI is ±2.8, so it passes only within ±0.2 of the live row,
+    and one damage point moves the probe about 1.45 points.
+- 2026-12-23 ~17:30 UTC: **F1-TUNE, part 2 (dbabc7f)**: the drop-1 matrix is regenerated (`sig1-80bd7fc1`).
+  - It showed the Wedge's extra knockback pushing artillery out past its minimum range, so that knockback is now
+    10 lu, not 30.
+  - The static gates on the matrix:
+
+    | Gate | This matrix | GATES on e00c89b |
+    |---|---|---|
+    | G2 | 142 of 164 | 143 |
+    | G3 | 49 of 61 | 49 |
+    | G4 | 29 pairs | 31 |
+
+  - The held balls need no data change from this track (see "The held balls").
+  - What is left reads on the merged tree.
+- 2026-12-23 ~17:00 UTC: **F1-TUNE, part 1**:
+  - The Wedge's numbers are in (e22b157).
+  - The Destrier passes G1P (cc011ff).
+  - The Wedge reads ~0 in bot play and +14.9 in the lane scenarios (G6 smoke).
+  - The held balls wait for the ablation; the matrix is regenerated once, after them.
+- 2026-12-23: **F1-SIM done.** All three rules are in, with tests, and the DESIGN text is applied. Goldens 01-17 are
+  byte-identical and only `18-signatures-1` is re-recorded. `SIM_VERSION` stays 10.0.0. The commit hash is in the
+  message to the coordinator.
+
+## What changed (for the other tracks)
+
+| Piece | Where | Notes |
+|---|---|---|
+| Contract `links.graceMs?` | `src/contracts/content.ts` `FormationLinkRules` | absent = 0: a formation ends the tick it breaks (every content but drop 1's) |
+| Contract `knockback.spoiled?` | `src/contracts/events.ts` | `true` only when a shove's stagger cancelled a pending windup |
+| Compiled grace | `src/sim/sigRules.ts` `LinkRules.graceTicks` | `msToTicks(graceMs)`, 10 ticks for 500 ms |
+| State and hash | `UnitRt.graceForm`, `graceUntil` (`state.ts`, both unit literals in `units.ts`); `hashState.ts` marker −23 | set on members of a formation and kept through the grace; content with `graceMs` only, so goldens 01-17 keep their hashes |
+| The grace | `src/sim/systems/formations.ts` `graceSide`, after each side's `passSide` | see "The rules as built" |
+| Momentum on Charge only | `src/sim/signatures.ts` `runUpStep` | a side not on Charge empties the run-up (`charged { on: false }` if charging); levies and summons are exempt |
+| The spoil flag | `src/sim/systems/impacts.ts` `applyKnock` (a push) and `stagger` (no push) | `windupPending`: an attack whose impact is pending at the knock |
+| Data | `src/content/raw/signatures/drop1.ts` `links.graceMs: 500`; `tests/fixtures/signatures1.ts` `SIG1_LINKS.graceMs: 500` | golden 18 now plays the grace |
+| Schema | `src/content/schema.ts` `FormationLinksSchema.graceMs?` (a non-negative integer); the pin in `src/content/test/signatures.drop1.test.ts` | the contract field's one-line follow-up in CONTENT's file |
+
+## The rules as built
+
+1. **The grace.**
+   - Each tick, every member of a formation restarts its grace: `graceForm` = its kind and `graceUntil` = this tick + 10.
+   - A troop of the file that no longer qualifies keeps its formation while `graceUntil` ≥ the tick, with its kind's
+     bonus:
+     - the Shield Wall's 100 lu and 3,500 bp, on a Cover troop that is not stunned;
+     - the Phalanx's and the Firing Line's damage;
+     - the Pack's pace and attack speed;
+     - the Wedge's membership.
+   - It also joins the pass's groups, so `events` sees it stay:
+     - a blink shorter than the grace emits neither `unformed` nor a second `formed`;
+     - a lasting break emits `unformed` on the 11th tick after the troop last qualified.
+   - A troop that dies, is stunned, leaps or takes flight loses its grace at once. Its partners keep theirs.
+2. **Momentum only on Charge.**
+   - `runUpStep` empties the run-up of a troop whose side's stance is Hold or Fall back, and it emits `charged off`
+     if the troop was charging. So the run-up never builds there, and a charge in progress ends when its side leaves
+     Charge.
+   - After a switch to Charge, the run-up builds from the troop's position.
+   - Levies and summons (`UnitRules.levy`) march whatever the stance (A16.14.3), so they build it as before.
+3. **The spoiled stagger.**
+   - A shove's knock (`Knock.spoil`) checks for a pending windup before it cancels the windups.
+   - The `knockback` event carries `spoiled: true` only then, on the push path and on the no-push stagger alike.
+   - A charge knockback, a pull or a drag also cancels windups (A2.7), but never carries the flag. The view's tell
+     belongs to Stagger, the player-facing keyword.
+
+## Decisions made inside the brief
+
+- **The kneel needs the line.** A Firing Line front in its grace keeps the line's damage but does not kneel.
+- **The grace never lengthens the Square.** A Square member in its grace keeps the Square only while its own end
+  timer (`squareUntil`) runs, so the Square's 2 s hold after the last threat stays as tuned.
+- **Leaving Charge ends a charge.** A charger whose side leaves Charge loses its run-up at once, rather than keeping a
+  charge it cannot use. The brief said "under Hold the charging state never starts". This also covers a switch made
+  in the middle of a charge.
+- **Only the troop that dies, is stunned or leaps leaves at once.** Its partners keep the formation for the grace,
+  like any other break. A wall of two whose back troop is stunned keeps one wall troop for 500 ms.
+- **`spoiled` is Stagger's alone.** It is never set on non-shove knocks, as above.
+
+## Tests
+
+| Test | File |
+|---|---|
+| A Shield Wall keeps its members, share and glyph through a 300 ms gap: no `unformed`, no second `formed` | `src/sim/test/signatures.formations.test.ts` |
+| A lasting break ends the wall 500 ms after it last held, and the fields clear | same |
+| A Phalanx spear keeps its +25% through a 300 ms step back and leaves 500 ms after a lasting one | same |
+| A Pack keeps its pace through a gap | same |
+| A stunned member leaves at once; its partner keeps the wall for the grace | same |
+| A member that dies leaves at once | same |
+| Without `graceMs` no grace state is kept and a break ends the formation at once | same |
+| A stance other than Charge empties a charge | `src/sim/test/signatures.momentum.test.ts` |
+| Under Hold the walk up to the flag (220 lu) builds no run-up and no charge | same |
+| Under Fall back neither (a troop behind the fall-back line walks 160 lu up to it) | same |
+| Hold, then Charge: the run-up builds from the switch and one ×2 charge lands on the held foe | same |
+| The stall rule, now shown on Charge: stopped behind a front of three stunned allies, the charge ends 5 ticks later | same (it replaces "held at the flag", which the new rule makes impossible) |
+| A charge knockback carries no `spoiled` | same |
+| `spoiled` marks exactly the staggers that cost the target a swing (push and no-push paths) | `src/sim/test/signatures.shove.test.ts` |
+
+A mutation check proved that the tests catch each rule. With each rule switched off in turn, 12 of the new tests fail:
+
+| Rule switched off | Tests that fail |
+|---|---|
+| The grace | 6 |
+| Momentum only on Charge | 4 |
+| The spoil flag | 2 |
+
+The control test without `graceMs` passes in both runs, as it should.
+
+## Checks (on the commit)
+
+- `tsc --noEmit`: `tsconfig.json` and `tsconfig.node.json` are clean.
+- `eslint` on the changed files is clean.
+- vitest on `src/sim`, `src/content`, `src/ai`, `src/contracts`, `src/render`, `tools` and `tests/integrity`: see the
+  coordinator message.
+- Goldens 01-17 re-simulate to their recorded hashes. `UPDATE_GOLDEN=1` rewrote only `18-signatures-1.json`; git
+  shows no other golden file changed.
+- Golden 18 still plays every drop-1 kind and every formation:
+
+  | | Before | After |
+  |---|---|---|
+  | Content hash | `5c10bf62` | `dc80f491` |
+  | Final hash | 3596477335 | 2881103935 |
+  | Winner | side 1, tick 6280 | side 1, tick 5967 |
+
+## Requests and notes for other tracks
+
+- **VIEW (F1-VIEW 1):** the `spoiled` flag is live on `knockback`. The grace means fewer `formed` / `unformed` pairs, and
+  `units[].formation` holds through a blink, so the view needs no change to stop the blink.
+- **CONTENT (sent through the coordinator):**
+  - `kw.momentum.rule` could say that the charge needs Charge, e.g. "After a clear run on Charge, it charges: ...".
+  - The card descs can stay as they are.
+- **AI (F1-AI):**
+  - Held chargers build their run-up only after a switch to Charge.
+  - The bot's charger release rule (the lane clear for the run-up plus the reach plus 30 lu) is still the right test.
+  - Its "hold to form up" check ("could form and stand in none") now sees formations that hold through blinks.
+- **GATES:**
+  - G6 needs its release-size run after this (PLAN 10.1, decision 5).
+  - G9 should be re-read. The grace adds one pass over each side's file per tick, on drop content only.
+- **DESIGN (applied by the lead in this commit):**
+  - A18.17.3: Momentum only on Charge, and the stall list without "held at the flag"; Shove's `spoiled` and the
+    stagger pose.
+  - A18.17.5: the grace paragraph, and the link break note.
+  - A18.17.13: the inert-until-used list.
+  - B15.3: `graceMs?`, `spoiled?`.
+
+## F1-TUNE (same branch)
+
+### The Wedge (e22b157, then dbabc7f)
+
+- `links.wedge.behindBp` 5,000 → 10,000 (the whole hit on the troop behind), as PLAN 10.1 decision 5 says. The change
+  is data only; the Wedge's rule text names no number.
+- `extraKnockbackLu`: 20 → 30 as planned (e22b157), then **10** (dbabc7f).
+  - The regenerated matrix showed that 20 lu or more pushes artillery out past its minimum range, so it shells the
+    wedge.
+  - Matrix cells, a charger against artillery or the War Elephant, at the Wedge's `behindBp` / `extraKnockbackLu`
+    (none = the Wedge off):
+
+    | Pair | none | 10,000 / 0 | 10,000 / 10 | 10,000 / 20 | 10,000 / 30 | 5,000 / 20 (before F1) |
+    |---|---|---|---|---|---|---|
+    | Tuskback vs Star Mortar | 80.0 | 80.0 | 80.0 | 34.2 | 13.1 | 33.2 |
+    | Tuskback vs Mortar Team | 80.0 | 80.0 | 80.0 | 51.1 | 31.3 | 51.1 |
+    | Tuskback vs Arc Lobber | 80.0 | 80.0 | 80.0 | 46.4 | 21.4 | 44.9 |
+    | Destrier vs Star Mortar | 80.0 | 80.0 | 80.0 | 42.8 | 17.9 | 42.3 |
+    | War Chariot vs Particle Cannon | 63.7 | 63.7 | 63.7 | 44.6 | 18.7 | 44.1 |
+    | War Chariot vs War Elephant (a named counter) | 47.9 | 53.6 | **61.5** | 61.5 | 59.5 | 60.9 |
+
+  - 10 lu keeps the knock, the chargers' 80% against artillery, and the War Chariot's named counter on the Elephant.
+  - The grace moves none of these cells.
+- G6 at smoke size on cc011ff (`formations --formations wedge`):
+  - **Bot rows** (tier V Balanced): the Tuskback +0.3 [-0.2, 0.7], the War Chariot -0.3 [-1.4, 0.9], the Destrier -1.0
+    [-2.4, 0.4]. No row was identical on and off, so no forced rows ran.
+  - **The lane scenarios** (chargers that do charge together):
+
+    | Age | Value against a neutral opponent | Breakers |
+    |---|---|---|
+    | Stone | +14.9 points (on 67.4%, off 52.5%) | the braced troop and the slow both pass |
+    | Bronze | +14.9 | both pass |
+    | Medieval (the Destrier against the Squires) | +2.1 | both fail: a cut of 5 is impossible from +2.1 |
+
+- Reading: the Wedge now pays when it forms; the bots rarely form it. F1-AI's charger release is the other half. The
+  owner's Wedge decision (decision 5) is read on the merged tree.
+
+### The Destrier (cc011ff)
+
+The Greatsword Knight probe (G1P), release size: 2,000 matches with the live rows. The live row is +2.5 [0.5, 4.5].
+"Drop row" scans skip the live rows, and their drop minus live is unpaired.
+
+| Tree and lever | Drop row | Drop − live |
+|---|---|---|
+| F1-SIM and the Wedge (e22b157), run-up 120, ×2 | -4.6 [-6.6, -2.7] | -7.2 [-9.9, -4.4] |
+| run-up 160 | -3.4 [-5.5, -1.4] | -5.9 [-8.8, -3.1] |
+| run-up 160, ×1.75 | -3.5 [-5.5, -1.5] | -6.0 [-8.8, -3.2] |
+| today's Destrier on the drop content (`--variant revert.destrier_knight`) | +1.9 [0.0, 3.9] | about -0.6 |
+| run-up 160, charge pace +25% (drop row only) | -2.3 [-4.3, -0.3] | about -4.8 |
+| run-up 160, HP 756 → 700 (drop row only) | +1.9 [-0.1, 3.9] | about -0.6 |
+| **run-up 160, damage 54 → 50** | +2.4 [0.3, 4.4] | **-0.1 [-3.0, 2.7], pass** (the Wedge at +30 lu) |
+| run-up 160, damage 50, the Wedge's final +10 lu (75df361) | +4.9 [2.9, 7.0] | +2.4 [-0.4, 5.3] |
+| **run-up 160, damage 52, the Wedge's final +10 lu (the data now)** | +3.1 [1.1, 5.2] | **+0.6 [-2.2, 3.4]** |
+
+What the table shows:
+- The multiplier is no lever. Under the Charge-only rule few charge hits land, which is also why ×1.75 needs no string.
+- The revert row shows that the gap is the Destrier's own: its Momentum and its charger role (the bots' pair training
+  and release).
+- Damage 50 brought it to about 0 with the Wedge at +30 lu. The Wedge's final +10 lu (below) took about 2.5 points off
+  the Destrier, so its damage is **52**: +0.6 [-2.2, 3.4]. The lance still deals double.
+- **G1P's bound at release size.** The paired CI of drop − live is ±2.8 at 2,000 matches, so a probe passes ±3 only
+  within ±0.2 of its live row. One damage point moves this probe about 1.45 points, so no integer setting can be shown
+  to pass. Damage 52 is the closest measured estimate. GATES can either judge G1P on the point estimate with the CI
+  shown, or play the probes at 8,000 matches (CI about ±1.4).
+- The Tuskback and the War Chariot keep their run-up of 120 and their damage.
+- Pins: `src/content/test/signatures.drop1.test.ts`, and `src/ai/test/signatures.book.test.ts` (SIG-AI's file, one
+  line: the Destrier's run-up 160).
+
+### The matrix (dbabc7f)
+
+- `counters.sig1.json` is regenerated: `sig1-80bd7fc1`, 12,880 pairs in 3.7 minutes. It covers the grace, the Wedge
+  and the Destrier.
+- After the Destrier's damage 52 it is `sig1-2308c11b`.
+- Static gates on `sig1-2308c11b`: G2 142 of 164 (1 not judged, the same 22 failing rows), G3 49 of 61, G4 30 pairs at
+  r ≥ 0.92 (the Destrier and the Lindworm join at 0.922).
+- The 22 failing named counters, for CONTENT's G2 renames (matrix %; the scenario where one fits):
+
+  | Card | Failing named counters |
+  |---|---|
+  | Bonker | Pebbler (40.0; front 35.6) |
+  | Tuskback | Bolas Thrower (11.5; charge 11.1) |
+  | Sabertooth | Bonker (59.0) |
+  | Mammoth Matriarch | Spear Hunter (27.7); Boulder Hurler (44.9; front 38.2) |
+  | Hunting Wolves | Pebbler (28.2; front 32.0) |
+  | Woolly Rhino | Atlatl Thrower (19.0; front 47.7) |
+  | Cave Bear | Pebbler (24.8; front 28.9) |
+  | Hoplite | Javelineer (38.7; front 31.3) |
+  | War Chariot | Tragic Chorus (9.1; charge 9.1); Rhodian Slingers (20.6; charge 14.9) |
+  | Phalangite | Rhodian Slingers (32.6; front 18.6) |
+  | Amazon Rider | Hoplite (58.2) |
+  | Legion | Tragic Chorus (12.9; testudo 25.7) |
+  | Destrier Knight | Longbowman (22.5; charge 20.3) |
+  | Pikeman | Squire Pair (56.1) |
+  | Flailman | Longbowman (27.2; front 24.8) |
+  | Greatsword Knight | Crossbowman (26.0; front 22.8) |
+  | Yeoman Archer | Kennel Master (14.2; artillery 6.6) |
+  | Warhammer Sergeant | Squire Pair (58.4) |
+  | Lindworm | Pikeman (57.7); Crossbowman (39.9; front 35.6) |
+
+- The slows named against the chargers fail in both the matrix and the charge scenario. A slow empties the run-up, but
+  these shooters lose the fight anyway. They need counters that win the fight (CONTENT), or the owner accepts a
+  mechanic counter there.
+
+### The held balls
+
+- No data change from this track.
+- GATES' G5 ablation (`sig-gates` 44be3d1) put the cover ball's gain in the live content: shooters held behind Shield
+  Wall infantry win 83% on the live rules and 82% on the drop's. SIG-AI's live fixes answer that (job 3 on this branch,
+  job 4 and F1-AI item 7 on `f1-ai`).
+- The flag, shield and long-range balls' G7 rows (drop against live) are read on the merged tree. If one still sits
+  more than +5 over its live row there, the data levers are this track's, in DESIGN's order: Cover 25 → 20%, the link
+  48 → 40 lu, the Shield Wall 35 → 30%.
+
+## Next
+
+On the merged tree (PLAN 10.2 step 3):
+1. **The Destrier's Greatsword probe again.** F1-AI's "chargers together" makes Wedges likelier, and the probe here was
+   measured with the Wedge at +30 lu, before the knockback went to 10.
+2. **G6** at release size, the Wedge's included (the owner's Wedge decision).
+3. **The held balls' G7 rows.**
+4. **CONTENT's G2 renames** on `sig1-2308c11b`. A second regeneration is needed only if the held balls move Cover or
+   Shield Wall numbers.

@@ -822,6 +822,12 @@ export interface FormationLinkRules {
    * intervals ×`fireRateBp` slower and pace ×`speedBp` (5,000 each); it ends `holdMs` after the last threat.
    */
   square?: { min: number; triggerLu: number; holdMs: number; vsChargeBp: number; fireRateBp: number; speedBp: number };
+  /**
+   * The grace (F1, 2026-12-23): a member whose link condition fails keeps its formation, bonus and glyph for
+   * `graceMs` after the last tick it qualified, and leaves (`unformed`) only if it has not qualified again by then; a
+   * member that dies, is stunned or leaps leaves at once. Absent = 0, a formation ends the tick it breaks.
+   */
+  graceMs?: number;
 }
 
 /**
