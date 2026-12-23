@@ -470,3 +470,22 @@ After F1-TUNE regenerates the matrix:
 The Destrier (decision 3), the Wedge (decision 5), the held balls' data side (decision 4), G6 after the grace, each
 candidate measured with its own matrix cells recomputed (the T method, section 7's T row), then one matrix
 regeneration and the changed rows at smoke size; DESIGN and `docs/decisions.md` follow. Then F1-CONTENT's step 8.
+
+### 10.4 F1-TUNE and F1-TUNE 2: the lead's readings (2026-12-23)
+
+F1-TUNE (`f1-sim`, merged in `orch-check` b1349a3; the report is `docs/signatures/reports/f1-sim.md`):
+- **The Destrier Knight:** run-up 160 lu, damage 54 → 52, ×2 kept.
+  - Its Greatsword probe reads +0.6 [-2.2, 3.4] against the live row.
+  - ×1.75 moved nothing: under the Charge-only rule few charge hits land.
+- **The Wedge:** the whole hit on the troop behind (10,000 bp), and +10 lu extra knockback, not the plan's +30. At 20 lu
+  or more, the knock pushed artillery out past its minimum range, so it shelled the wedge.
+
+F1-TUNE 2 (`f1-tune2`, from b1349a3):
+1. **The judging rule for G1 and its probes** (DESIGN A18.17.14, after "G1's reading"):
+   - A reading passes when its estimate lies within the bound (±3 at release size, ±6 at smoke) and its 95% CI lies
+     within twice the bound (±6, ±12).
+   - The rule applies to both of G1's readings (against 0 and against the card's live row) and to every probe.
+   - The first wording, "the 95% CI within the bound", passed only within ±0.8 of 0, or ±0.2 of a live row, at 2,000
+     matches. No setting could be shown to pass.
+   - GATES' checks (`g1Check` in `tools/balance.ts`, G1P in `tools/signatures/report.ts`) follow the rule before the
+     release-size run.
