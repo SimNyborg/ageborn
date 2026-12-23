@@ -83,7 +83,7 @@ part('vig.lance', [
   { d: poly([-4, 6, 4, 6, 2, 11, -2, 11]), zone: 'iron' },
   { d: circle(0, 0, 2.4), zone: 'mint', line: 0 },
 ]);
-/** Warp Strike: a drop pod coming through, fins out, its hatch window lit. */
+/** Drop Pods: a drop pod coming through, fins out, its hatch window lit. */
 part('vig.pod', [
   { d: join(poly([-9, 2, -15, 12, -8, 10]), poly([9, 2, 15, 12, 8, 10])), zone: 'iron' },
   { d: 'M0 -16C7 -16 10 -8 10 0L9 10C9 12 7 13 5 13H-5C-7 13 -9 12 -9 10L-10 0C-10 -8 -7 -16 0 -16Z', zone: 'silver' },
