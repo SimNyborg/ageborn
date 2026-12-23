@@ -362,11 +362,12 @@ describe('the drop-1 strings (A18.17.9)', () => {
     for (const id of ['bonker', 'hoplite']) expect(a0(id)?.shove?.knockback, id).toBe(0);
     expect(s('kw.shove.name')).toBe('Stagger');
     expect(keys.filter((k) => /\bshov|push far/i.test(s(k))).map((k) => `${k}: ${s(k)}`)).toEqual([]);
-    for (const id of ['bonker', 'hoplite']) expect(s(`card.${id}.weak`), id).toContain('(they shrug off a spoiled swing)');
+    for (const id of ['bonker', 'hoplite']) expect(s(`card.${id}.weak`), id).toContain('shrug off a spoiled swing');
     for (const id of ['bolas_thrower', 'tragic_chorus', 'longbowman']) {
       const slows = a0(id)?.onHit?.some((x) => x.kind === 'slow') || unit(id).abilities.some((x) => x.kind === 'aura' && x.foe === true && x.status.kind === 'slow');
       expect(slows, id).toBe(true);
-      expect(s(`card.${id}.strong`), id).toContain('raiders it slows for a blocker');
+      // A slow helps a blocker and the spears, and wins no fight on its own (F1: the chargers name the Anti-heavies)
+      expect(s(`card.${id}.strong`), id).toContain('(no charge while slowed), and raiders for a blocker to catch');
     }
   });
 
