@@ -102,8 +102,9 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
       linkLu: 48,
       shieldWall: { min: 2, behindLu: 100, bp: 3500 },
       phalanx: { damageBp: 2500 },
-      wedge: { min: 2, behindBp: 5000, extraKnockbackLu: 20 },
+      wedge: { min: 2, behindBp: 10000, extraKnockbackLu: 10 },
       pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
+      graceMs: 500,
     });
     expect(c.economy.formation?.meleeRangeLu).toBe(content.economy.formation?.meleeRangeLu);
     expect(formationsIn(c)).toEqual(['testudo', 'shieldWall', 'phalanx', 'wedge', 'pack']);
@@ -113,9 +114,11 @@ describe('drop 1 holds the roster (A18.17.7)', () => {
   });
 
   it('builds the new mechanics as the roster says', () => {
-    for (const id of ['tuskback', 'war_chariot', 'destrier_knight']) {
-      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 }]);
+    for (const [id, runUpLu] of [['tuskback', 120], ['war_chariot', 120], ['destrier_knight', 160]] as const) {
+      expect(unit(id).abilities, id).toEqual([{ kind: 'firstHitBonus', multBp: 20000, knockback: 30, idleResetMs: 2000, runUpLu, chargeSpeedBp: 5000 }]);
     }
+    // F1-TUNE: the Destrier pays for its charge in damage (54 today)
+    expect(unit('destrier_knight').attacks[0]?.damage).toBe(52);
     for (const id of ['hide_shield', 'shield_bearer', 'footman']) {
       expect(unit(id).abilities, id).toEqual([{ kind: 'cover', behindLu: 60, bp: 2500, stops: ['blunt', 'pierce', 'slash'] }]);
     }

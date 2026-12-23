@@ -44,9 +44,9 @@ const text = (id: CardId): string => `card.${id}.sig.desc`;
 /** What every shield of hide, bronze or wood stops (A18.17.3): blunt, pierce and slash shots. */
 const SHIELD_STOPS: Extract<AbilityDef, { kind: 'cover' }> = { kind: 'cover', behindLu: 60, bp: 2500, stops: ['blunt', 'pierce', 'slash'] };
 
-/** Momentum (A18.17.3): today's ×2 and knockback, a 120 lu run-up and a +50% charge pace. */
-function momentum(knockback: number): AbilityDef {
-  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu: 120, chargeSpeedBp: 5000 };
+/** Momentum (A18.17.3): today's ×2 and knockback, a 120 lu run-up (the card's own where given) and a +50% charge pace. */
+function momentum(knockback: number, runUpLu = 120): AbilityDef {
+  return { kind: 'firstHitBonus', multBp: 20000, knockback, idleResetMs: 2000, runUpLu, chargeSpeedBp: 5000 };
 }
 
 /** A War Cry (A18.17.3): every `everyMs` up to 8 allies within `radius` get the timed boons; no shield. */
@@ -207,8 +207,13 @@ const medieval: Record<CardId, UnitPatch> = {
     attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 2000, durationMs: 1500 }] } }, descKey: text('longbowman'),
     signature: sig('longbowman', 'snag', ['footman', 'yeoman_archer', 'kennel_master']),
   },
-  // Momentum "Lance": run-up 120, +50% pace, ×2, knockback 30
-  destrier_knight: { abilities: [momentum(30)], formation: 'charger', descKey: text('destrier_knight'), signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']) },
+  // Momentum "Lance": run-up 160, +50% pace, ×2, knockback 30; damage 54 -> 52 (F1-TUNE, 2026-12-23: the Greatsword
+  // probe read -7.2 against its live row; the run-up gave 1.3 points, ×1.75 none, the pace 1.1; with the Wedge's final
+  // 10 lu, damage 52 reads +0.6 [-2.2, 3.4] (50: +2.4), so the lance still deals double)
+  destrier_knight: {
+    abilities: [momentum(30, 160)], attackPatches: { 0: { damage: 52 } }, formation: 'charger', descKey: text('destrier_knight'),
+    signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']),
+  },
   pikeman: { formation: 'reach', signature: sig('pikeman', 'reach', ['footman', 'squire_pair', 'flailman']) },
   friar: { signature: sig('friar', 'heal', ['yeoman_archer', 'mangonel_cart', 'kennel_master']) },
   battering_ram: { signature: sig('battering_ram', 'siege', ['pikeman', 'warhammer_sergeant', 'footman']) },
@@ -301,8 +306,14 @@ export const drop1: SignatureOverlay = {
         linkLu: 48,
         shieldWall: { min: 2, behindLu: 100, bp: 3500 },
         phalanx: { damageBp: 2500 },
-        wedge: { min: 2, behindBp: 5000, extraKnockbackLu: 20 },
+        // F1 (2026-12-23): the whole hit on the enemy behind (5,000 bp added 0.0 in G6) and 10 lu further. The plan's
+        // 30 lu, like the old 20, pushed artillery out past its minimum range, so it shelled the wedge: chargers fell
+        // from 80% to 13-34% against mortars in the matrix (10 lu keeps 80% and the War Chariot's 61.5% on the Elephant)
+        wedge: { min: 2, behindBp: 10000, extraKnockbackLu: 10 },
         pack: { min: 3, speedBp: 1500, attackSpeedBp: 1500 },
+        // F1 (2026-12-23): a member keeps its formation for 500 ms after its link fails, so a shove, a step or a
+        // death in the file no longer makes the glyph blink (REVIEW 9: Phalanx median 0.3 s)
+        graceMs: 500,
       },
     },
   },

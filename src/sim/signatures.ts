@@ -101,13 +101,14 @@ export function slowNowBp(u: UnitRt): number {
 
 /**
  * The run-up after this tick's movement (B3 step 15; `moved` is the forward step in mlu): a stunned, slowed or
- * snared unit loses it at once; forward movement builds it up to the card's run-up (`charged { on: true }` when it
+ * snared unit loses it at once, and so does a unit whose side is not on Charge (F1: a walk to the Hold flag or a
+ * Fall back is no charge; levies march whatever the stance, A16.14.3); forward movement builds it up to the card's run-up (`charged { on: true }` when it
  * fills); `economy`'s stall ticks without forward movement empty it.
  */
 export function runUpStep(ctx: Ctx, u: UnitRt, r: UnitRules, moved: number, stunned: boolean): void {
   const m = r.sig?.momentum;
   if (!m || u.runUp === undefined) return;
-  if (stunned || slowNowBp(u) > 0) {
+  if (stunned || slowNowBp(u) > 0 || (ctx.s.sides[u.side].stance !== 'charge' && !r.levy)) {
     emptyRunUp(ctx, u);
     return;
   }

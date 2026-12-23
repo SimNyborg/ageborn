@@ -17,8 +17,14 @@
  *   charge has not landed). A charge swing started in a wedge is a wedge swing (`combat.ts`).
  * - Pack: `min`+ consecutive linked `beast` troops: +move and attack speed.
  * The bonus never grows with the formation's size. Everything here is derived from positions and hashed state
- * every tick (the Square's end timer aside), so it adds no other hashed state; `formed` / `unformed` tell the view
- * and the AI what changed.
+ * every tick (the Square's end timer and the grace aside), so it adds no other hashed state; `formed` / `unformed`
+ * tell the view and the AI what changed.
+ *
+ * The grace (F1, `links.graceMs`): a member that stops qualifying keeps its formation, bonus and glyph until
+ * `graceUntil` (its last qualifying tick plus the grace), unless it qualifies for a formation again first; a member
+ * that dies, is stunned or leaps leaves at once. A troop in its grace is still a member for `formed` / `unformed`, so
+ * a formation that blinks for less than the grace emits nothing. The grace fields are the formations' second hashed
+ * state, present on a member and through its grace (content with `links.graceMs` only).
  *
  * It also lists each side's troops holding a shield up this tick (`ctx.coverers`: Cover troops that are not
  * stunned, with their own or their wall's reach and share, and kneeling Firing Line fronts), which
@@ -108,6 +114,11 @@ export function formationSystem(ctx: Ctx): void {
     u.coverBehind = 0;
     u.coverBp = 0;
     u.coverStops = 0;
+    // A grace ends when it runs out, and at once for a troop that died, is stunned or leaps (F1).
+    if (u.graceUntil !== undefined && (u.graceUntil < ctx.tick || !alive(u) || u.air || isLeaping(u) || isStunned(u))) {
+      u.graceUntil = undefined;
+      u.graceForm = undefined;
+    }
     if (!alive(u) || u.fort) continue;
     const leaping = isLeaping(u);
     if (square && (leaping || chargeLive(ctx, u))) threats[u.side].push(u);
@@ -163,8 +174,53 @@ export function formationSystem(ctx: Ctx): void {
       }
     }
     passSide(ctx, links, side, file, roles, groups, threats[side === 0 ? 1 : 0]);
+    if (links.graceTicks > 0) graceSide(ctx, links, side, file, groups);
   }
   events(ctx, groups);
+}
+
+/**
+ * The grace (F1): every member that qualified this tick restarts its grace; every other troop of the file whose grace
+ * runs keeps the formation it last qualified for, with that formation's bonus (the kneel of a Firing Line's front
+ * aside, which needs the line itself), and joins the pass's groups on its own, so `events` sees it stay.
+ */
+function graceSide(ctx: Ctx, links: LinkRules, side: Side, file: readonly Entry[], groups: Group[]): void {
+  const until = ctx.tick + links.graceTicks;
+  for (const e of file) {
+    const u = e.u;
+    if (u.form !== FORM_NONE) {
+      u.graceForm = u.form;
+      u.graceUntil = until;
+      continue;
+    }
+    if (!e.member || u.graceUntil === undefined || u.graceForm === undefined) continue;
+    const kind = u.graceForm;
+    if (kind === FORM_SQUARE) {
+      // The Square ends with its own timer (`holdTicks` after the last threat); the grace keeps it only meanwhile.
+      if (!links.square || (u.squareUntil ?? -1) < ctx.tick) continue;
+    } else if (kind === FORM_WALL) {
+      const wall = links.shieldWall;
+      if (!wall || u.coverBp === 0) continue;
+      u.coverBehind = wall.behind;
+      u.coverBp = wall.bp;
+    } else if (kind === FORM_PHALANX) {
+      if (!links.phalanx) continue;
+      u.formDamageBp = links.phalanx.damageBp;
+    } else if (kind === FORM_LINE) {
+      if (!links.firingLine) continue;
+      u.formDamageBp = links.firingLine.damageBp;
+    } else if (kind === FORM_WEDGE) {
+      if (!links.wedge) continue;
+    } else if (kind === FORM_PACK) {
+      if (!links.pack) continue;
+      u.formSpeedBp = links.pack.speedBp;
+      u.formAttackSpeedBp = links.pack.attackSpeedBp;
+    } else {
+      continue;
+    }
+    u.form = kind;
+    groups.push(group(side, kind, [e], [e]));
+  }
 }
 
 /** `linked[i]`: entries i and i + 1 are linked (both members, centres within the link distance). */

@@ -49,7 +49,11 @@ type EventBody =
     }
   | { e: 'healed'; id: number; amount: number }
   | { e: 'statusApplied'; id: number; kind: StatusKind; ms: number; frozen: boolean }
-  | { e: 'knockback'; id: number; fromX: number; toX: number }
+  /**
+   * `spoiled` (F1, 2026-12-23): a shove's stagger cancelled the target's pending windup, so that swing or aim is lost
+   * (the view's tell for Stagger). Absent on every other knock, and on a shove that caught no windup.
+   */
+  | { e: 'knockback'; id: number; fromX: number; toX: number; spoiled?: true }
   | { e: 'abilityUsed'; id: number; ability: AbilityDef['kind']; x: number }
   | {
       e: 'died';

@@ -1,10 +1,10 @@
 /**
  * The formation pass (DESIGN A18.17.5, queue item 52): links between neighbours in a side's ground file,
  * memberships by priority (Shield Wall, Phalanx, Pack here; the Wedge with Momentum), bonuses that never grow
- * with size, and the `formed` / `unformed` events. Off on content without signatures.
+ * with size, the grace (F1) and the `formed` / `unformed` events. Off on content without signatures.
  */
 import { describe, expect, it } from 'vitest';
-import type { UnitDef } from '@/contracts';
+import type { Sim, UnitDef } from '@/contracts';
 import { unitDamageBonusBp } from '../damage';
 import { devMove, devSpawn, simCtx, stepN } from '../debug';
 import { rulesFor } from '../rules';
@@ -19,7 +19,12 @@ const cover = (u: UnitDef): UnitDef => ({
 });
 const role = (r: UnitDef['formation']) => (u: UnitDef): UnitDef => ({ ...u, formation: r });
 
-const WALLS = sigFixture({ units: { bonker: cover, footman: role('shove'), spear_hunter: role('reach'), sabertooth: role('beast') }, links: LINKS });
+const PATCHES = { bonker: cover, footman: role('shove'), spear_hunter: role('reach'), sabertooth: role('beast') };
+const WALLS = sigFixture({ units: PATCHES, links: LINKS });
+/** The same cards with drop 1's grace (F1): a member keeps its formation 500 ms (10 ticks) after it last qualified. */
+const GRACE = sigFixture({ units: PATCHES, links: { ...LINKS, graceMs: 500 } });
+/** A side-0 unit's progress, lu. */
+const pLu = (sim: Sim, id: number): number => Math.trunc(rt(sim, id).x / 1000);
 const NO_LINKS = sigFixture({ units: { bonker: cover } });
 
 describe('formation pass: inert without signatures (A18.17.13)', () => {
@@ -183,5 +188,113 @@ describe('Pack (A18.17.5)', () => {
     stepN(sim, 1);
     expect(rt(sim, lead).moved).toBeGreaterThan(rt(lone, l).moved);
     expect(rt(sim, lead).moved).toBe(Math.trunc((rt(lone, l).moved * 11500) / 10000));
+  });
+});
+
+describe('the grace (F1, A18.17.5)', () => {
+  it('a Shield Wall keeps its members, share and glyph through a 300 ms gap: no `unformed`, no second `formed`', () => {
+    const sim = arena({ content: GRACE });
+    const a = devSpawn(sim, 0, 'bonker', { p: 300 }).id;
+    const b = devSpawn(sim, 0, 'bonker', { p: 270 }).id;
+    expect(ofKind(stepN(sim, 1), 'formed')).toHaveLength(1);
+    devMove(sim, b, pLu(sim, a) - 150);
+    const gap = stepN(sim, 6);
+    for (const id of [a, b]) {
+      expect(rt(sim, id).form).toBe(FORM_WALL);
+      expect(rt(sim, id).coverBp).toBe(3500);
+      expect(rt(sim, id).coverBehind).toBe(100000);
+    }
+    expect(sim.observe(0).units.filter((u) => u.formation === 'shieldWall')).toHaveLength(2);
+    devMove(sim, b, pLu(sim, a) - 30);
+    const back = stepN(sim, 20);
+    expect(ofKind([...gap, ...back], 'unformed')).toHaveLength(0);
+    expect(ofKind([...gap, ...back], 'formed')).toHaveLength(0);
+    for (const id of [a, b]) expect(rt(sim, id).form).toBe(FORM_WALL);
+  });
+
+  it('a lasting break ends the wall 500 ms after it last held', () => {
+    const sim = arena({ content: GRACE });
+    const a = devSpawn(sim, 0, 'bonker', { p: 300 }).id;
+    const b = devSpawn(sim, 0, 'bonker', { p: 270 }).id;
+    stepN(sim, 1);
+    devMove(sim, b, pLu(sim, a) - 200);
+    const held = stepN(sim, 10);
+    expect(ofKind(held, 'unformed')).toHaveLength(0);
+    for (const id of [a, b]) expect(rt(sim, id).form).toBe(FORM_WALL);
+    const ev = stepN(sim, 1);
+    expect(ofKind(ev, 'unformed')).toEqual([expect.objectContaining({ side: 0, kind: 'shieldWall', ids: [a, b] })]);
+    for (const id of [a, b]) {
+      expect(rt(sim, id).form).toBe(FORM_NONE);
+      expect(rt(sim, id).coverBp).toBe(2500);
+      expect(rt(sim, id).graceUntil).toBeUndefined();
+    }
+  });
+
+  it('a Phalanx spear keeps its +25% through a 300 ms step back and leaves 500 ms after a lasting one', () => {
+    const sim = arena({ content: GRACE });
+    const shield = devSpawn(sim, 0, 'footman', { p: 300 }).id;
+    const spear = devSpawn(sim, 0, 'spear_hunter', { p: 270 }).id;
+    stepN(sim, 1);
+    devMove(sim, spear, pLu(sim, shield) - 120);
+    const ev = stepN(sim, 6);
+    expect(rt(sim, spear).form).toBe(FORM_PHALANX);
+    expect(unitDamageBonusBp(simCtx(sim), rt(sim, spear))).toBe(2500);
+    expect(ofKind(ev, 'unformed')).toHaveLength(0);
+    const later = stepN(sim, 5);
+    expect(ofKind(later, 'unformed')).toEqual([expect.objectContaining({ kind: 'phalanx', ids: [spear] })]);
+    expect(rt(sim, spear).form).toBe(FORM_NONE);
+    expect(unitDamageBonusBp(simCtx(sim), rt(sim, spear))).toBe(0);
+  });
+
+  it('a Pack keeps its pace through a gap', () => {
+    const sim = arena({ content: GRACE });
+    const ids = [300, 270, 240].map((p) => devSpawn(sim, 0, 'sabertooth', { p }).id);
+    stepN(sim, 1);
+    devMove(sim, ids[2] as number, pLu(sim, ids[0] as number) - 200);
+    const ev = stepN(sim, 6);
+    expect(ofKind(ev, 'unformed')).toHaveLength(0);
+    for (const id of ids) {
+      expect(rt(sim, id).form).toBe(FORM_PACK);
+      expect(rt(sim, id).formSpeedBp).toBe(1500);
+      expect(rt(sim, id).formAttackSpeedBp).toBe(1500);
+    }
+  });
+
+  it('a stunned member leaves at once; its partner keeps the wall for the grace', () => {
+    const sim = arena({ content: GRACE });
+    const a = devSpawn(sim, 0, 'bonker', { p: 300 }).id;
+    const b = devSpawn(sim, 0, 'bonker', { p: 270 }).id;
+    stepN(sim, 1);
+    stun(sim, b, 100);
+    const ev = stepN(sim, 1);
+    expect(ofKind(ev, 'unformed')).toEqual([expect.objectContaining({ kind: 'shieldWall', ids: [b] })]);
+    expect(rt(sim, b).form).toBe(FORM_NONE);
+    expect(rt(sim, b).coverBp).toBe(0);
+    expect(rt(sim, b).graceUntil).toBeUndefined();
+    expect(rt(sim, a).form).toBe(FORM_WALL);
+    expect(rt(sim, a).coverBp).toBe(3500);
+    const later = stepN(sim, 10);
+    expect(ofKind(later, 'unformed')).toEqual([expect.objectContaining({ kind: 'shieldWall', ids: [a] })]);
+  });
+
+  it('a member that dies leaves at once', () => {
+    const sim = arena({ content: GRACE });
+    const a = devSpawn(sim, 0, 'bonker', { p: 300 }).id;
+    const b = devSpawn(sim, 0, 'bonker', { p: 270 }).id;
+    stepN(sim, 1);
+    rt(sim, b).hp = 0;
+    const ev = stepN(sim, 1);
+    expect(ofKind(ev, 'unformed')).toEqual([expect.objectContaining({ kind: 'shieldWall', ids: [b] })]);
+    expect(rt(sim, a).form).toBe(FORM_WALL);
+  });
+
+  it('without `graceMs` no grace state is kept and a break ends the formation at once', () => {
+    const sim = arena({ content: WALLS });
+    const a = devSpawn(sim, 0, 'bonker', { p: 300 }).id;
+    const b = devSpawn(sim, 0, 'bonker', { p: 270 }).id;
+    stepN(sim, 1);
+    expect(rt(sim, a).graceUntil).toBeUndefined();
+    devMove(sim, b, pLu(sim, a) - 150);
+    expect(ofKind(stepN(sim, 1), 'unformed')).toHaveLength(1);
   });
 });

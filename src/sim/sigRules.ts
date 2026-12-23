@@ -101,6 +101,8 @@ export interface LinkRules {
   firingLine: { min: number; damageBp: number; kneelBp: number } | null;
   /** The Square; `braceKb` is the content's Brace knockback resist (A2.7), which its members take. */
   square: { min: number; trigger: number; holdTicks: number; vsChargeBp: number; fireRateBp: number; speedBp: number; braceKb: number } | null;
+  /** The grace (F1): ticks a member keeps its formation after it last qualified; 0 = none. */
+  graceTicks: number;
 }
 
 const mlu = (lu: number): number => Math.round(lu * MILLI);
@@ -182,5 +184,6 @@ export function linkRules(content: CompiledContent, braceKb: number): LinkRules 
           braceKb,
         }
       : null,
+    graceTicks: l.graceMs !== undefined && l.graceMs > 0 ? msToTicks(l.graceMs) : 0,
   };
 }

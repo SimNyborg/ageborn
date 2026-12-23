@@ -117,6 +117,8 @@ export function spawnUnit(
     runUp: undefined,
     stall: undefined,
     squareUntil: undefined,
+    graceForm: undefined,
+    graceUntil: undefined,
     testudo: undefined,
   };
   if (momentum) {
@@ -224,6 +226,8 @@ export function spawnFort(ctx: Ctx, side: Side, card: CardId, pad: number, x: nu
     runUp: undefined,
     stall: undefined,
     squareUntil: undefined,
+    graceForm: undefined,
+    graceUntil: undefined,
     testudo: undefined,
   };
   ctx.s.nextId += 1;

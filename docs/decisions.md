@@ -3767,3 +3767,68 @@ The orchestrator's job 8 from REVIEW job 8, item 1 (`docs/art-round/reports/revi
 - **Drop content**: the drop's cover ball (Cover is a shield to the read) pays the same price: 25% / 33% with job
   3's answer on today's matrix, 44% / 47% now (n = 100; its Standard row 2 points over its 45% gate). It goes to the
   F1 round's held balls on drop content (F1-AI item 7), where the drop's answer can be tuned on its own.
+
+## Signatures drop 1 (SIG-LEAD): the fix round F1 before the switch-on (2026-12-23)
+
+From REVIEW job 9, REVIEW job 9b and GATES' smoke table on e00c89b (`docs/signatures/PLAN.md` section 10 has the
+briefs and the order).
+- **The Legion stays held back** (`released: false`) at the switch-on. It ships in its own job once its four sounds
+  exist, its testudo adds +2 or more in G6, and it does one thing a Hoplite cannot (counter profiles 0.987 today).
+- **`legion_screen` is not a switch-on blocker** while nobody can field the Legion. Its Short excess (+11) has the held
+  balls' cause: the testudo adds 0.0 in G6, and the screen read the same with the testudo off. The bot's shield-ball
+  read counts the testudo as a shield troop; the row is read again before the Legion's release.
+- **The Destrier Knight's charge is about 8 points too strong** (the Greatsword Knight probe, -8.2 [-11.0, -5.4] at
+  release size): its run-up 120 → 160 lu, then ×2 → ×1.75 if needed, until the probe is within ±3 of its live row. The
+  Tuskback and the War Chariot keep 120, so the three chargers no longer share one set of numbers.
+- **The held balls' drop-only gain** (G7: +13 to +19 points) is diagnosed by an ablation first, then fixed by its
+  cause's owner (the bots' held-ball read, or the Shield Wall's reach and stop); target within +5 of the live row and
+  under the B12 ceiling.
+- **Formations:** a 500 ms grace before a formation breaks (the Phalanx lived a median 0.3 s); the Wedge's hit behind
+  5,000 → 10,000 bp and +30 lu, chargers released together; a Wedge still under +2 with forced rows goes to the owner
+  as a cut for drop 1.
+- **No silent switch-on:** the 16 sound ids and a registry test are an S1.
+- **"Stagger" replaces "Shove" as the keyword players read**; the code id and the flavour names stay.
+- **Reported, not fixed:** G3 and G4 where the live game has the same property, the Crossbowman, the age-true
+  mechanical twists and the Stone infantry's silhouettes (after the switch-on).
+
+
+## Signatures drop 1 (SIG-LEAD, F1-SIM): the grace, Momentum on Charge, the spoiled stagger (2026-12-23)
+
+The F1-SIM brief (`docs/signatures/PLAN.md` 10.3), as built. The report is `docs/signatures/reports/f1-sim.md`.
+
+- **The grace keeps the formation, its bonus and its glyph**, with these limits:
+  - A Firing Line front in its grace keeps the line's damage but does not kneel; the kneel needs the line itself.
+  - A Square member keeps the Square only while its own end timer runs, so the grace never lengthens the Square's 2 s
+    hold.
+- **Only the troop that dies, is stunned or leaps leaves at once.** Its partners keep the formation for the grace, as
+  after any other break.
+- **Leaving Charge ends a charge.** Hold and Fall back empty the run-up, and a charge in progress ends (`charged off`)
+  when its side leaves Charge. Levies and summons march whatever the stance, so their run-up is as before.
+- **`knockback.spoiled` belongs to Stagger.** Only a shove's knock carries it, when it cancelled a pending windup. A
+  charge knockback, a pull or a drag also cancels windups, but never carries the flag, so the view's lost-swing tell
+  always means Stagger.
+- **The content schema accepts `links.graceMs`.** It is a non-negative integer, a consequence of the pre-approved
+  contract field.
+
+## Signatures drop 1 (SIG-LEAD, F1-TUNE): the Destrier pays in damage, the Wedge knocks 10 lu (2026-12-23)
+
+The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE").
+- **The Destrier Knight: run-up 160 lu and damage 54 → 50; ×2 stays.**
+  - Its Greatsword probe read −7.2 against the live row. The run-up gave 1.3 points, ×1.75 none, and the pace +25%
+    1.1.
+  - Today's Destrier on the drop content puts the row back at its live value, so the gap is the Destrier's own.
+  - Damage 50 brings the probe to −0.1 [−3.0, 2.7] (release size, paired), and the lance still deals double, so no
+    text changes.
+- **The Wedge: the whole hit on the troop behind (10,000 bp), and 10 lu extra knockback, not the plan's 30.**
+  - In the regenerated matrix, 20 lu or more pushed artillery out past its minimum range, so it shelled the wedge:
+    the Tuskback against the Star Mortar read 80.0% with no Wedge, 34.2% at 20 lu and 13.1% at 30 lu.
+  - 10 lu keeps 80% and the War Chariot's named counter on the War Elephant (61.5%).
+- **The held balls need no data change from SIG-LEAD.** GATES' ablation put the cover ball's gain in the live
+  content, which SIG-AI's live fixes answer. The balls' G7 rows are read on the merged tree. If one stays more than +5
+  over its live row, the data levers follow DESIGN's order: Cover, then the link, then the Shield Wall.
+- **The drop-1 matrix is `sig1-80bd7fc1`** (G2 142 of 164, G3 49, G4 29 pairs). CONTENT's G2 renames work on it.
+- **Correction, the same day: the Destrier hits 52, not 50.**
+  - With the Wedge's final 10 lu, damage 50 read +2.4 [−0.4, 5.3]; damage 52 reads +0.6 [−2.2, 3.4].
+  - G1P's ±3 bound on a paired difference (CI ±2.8 at 2,000 matches) cannot be met within one damage point. So the
+    point estimate decides, and the CI is reported.
+  - The matrix is `sig1-2308c11b`.

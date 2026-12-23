@@ -182,6 +182,7 @@ regeneration (G1).
 | M4 | Golden `18-signatures-1.json` on `tests/fixtures/signatures1.ts` | lead | done (625892b, 2026-12-15): it plays every drop-1 kind and formation, and a test counts them |
 | G-smoke | Smoke gates on drop-1 content (G1-G6, G8) | GATES with the lead | `docs/signatures/reports/gates.md` |
 | T | Tuning to the gates | lead + a tuning agent | every row green or reported to the owner; the lead's T on the drop's regenerated matrix done (2026-12-22, `sig1-4896cdb9`), GATES' table on the final tree next |
+| F1 | The fix round after REVIEW 9, REVIEW 9b and GATES' smoke table (section 10) | lead + six tracks | the release-size table, a REVIEW re-check, the video, the owner |
 | R | The owner's video check, then the switch-on (section 9) | lead | `SIM_VERSION` 11.0.0, live |
 
 The switch-on checklist is R4 in section 9.
@@ -257,3 +258,215 @@ ships it):
   switched live content (a G1 sample and G7's rows) that matches the drop's table.
 - Rollback: one revert commit (`LIVE_SIGNATURE_DROP` 0, `SIM_VERSION` 10.0.0). Saves are untouched either way;
   replays recorded on the drop then read as "older build".
+
+## 10. Fix round F1 (2026-12-23): what stands between drop 1 and its switch-on
+
+Three readings say drop 1 is not ready: REVIEW job 9 (`docs/art-round/reports/review-drop1.md` on branch
+`review-drop1`: 2 S1, 8 S2), REVIEW job 9b (`docs/art-round/reports/review-drop1b.md` on branch `review-drop1b`: 2 S1,
+10 S2, the Legion) and GATES' smoke table on e00c89b (`docs/signatures/reports/gates.md` on branch `sig-gates`,
+a8fb503). F1 fixes what blocks the switch-on and the S2s that are cheap now; R (section 9) then resumes at R1.
+
+### 10.1 The lead's decisions
+
+1. **The Legion stays held back** (`released: false`) at the switch-on, as both reviews advise. It ships later, in its
+   own job, when three things hold: its four sounds exist (`gladius_thrust`, `legion_lock`, `legion_glance`,
+   `legion_break`); its testudo adds at least +2 in G6 (levers: `bp` 7,000 → 7,500, pace 50% → 60%); and it does one
+   thing a Hoplite cannot (today their counter profiles correlate 0.987). Its art is ready. No F1 track works on it,
+   except that its sound ids are made with the others (10.3, AUDIO).
+2. **`legion_screen` does not block the switch-on** while no player can field the Legion. Its Short excess (+11: drop
+   50% against live 39%) has the same source as the held balls below: the testudo adds nothing in G6, and on ec1f521 the
+   screen read the same with the testudo off. So it is fixed with the held balls; the bot's shield-ball read also
+   counts the testudo as a shield troop (small, F1-AI); it is read again before the Legion's release.
+3. **The Destrier Knight's charge is about 8 points too strong** (the Greatsword Knight probe, -8.2 [-11.0, -5.4] at
+   release size). Lever: the Destrier's run-up 120 → 160 lu (A18.17.3's own lever), then its ×2 → ×1.75 if that is not
+   enough; target: the probe within ±3 of its live row at release size. The Tuskback and the War Chariot keep 120: no
+   probe shows them too strong, and the three chargers stop sharing one set of numbers (review 9, S2 7). F1-TUNE.
+4. **The held balls are a drop-only gain** (G7: `flag_ball` 47% against 29% live, `shield_ball` 48% against 29%,
+   `longrange_ball` 54.5% against 41%). First an ablation on the drop's content: links off, Cover off, the bots'
+   drop-1 rules off, the changed cards one by one (`sim-cli ablation`, Short and Standard, 100 matches an entry). Then
+   the cause's owner fixes it: if the bots' held-ball answers (SIG-AI's jobs 2 and 3) miss a ball on drop content, F1-AI
+   widens the read; if the formations make held balls stronger (A18.17.15's risk), F1-TUNE turns the Shield Wall's
+   levers (its 100 lu reach, its 3,500 bp stop). Target: each held ball within +5 of its live row and under its B12
+   ceiling.
+5. **The formations that add nothing** (G6). The formation grace (F1-SIM) comes first: the Phalanx lives a median
+   0.3 s in play, which also hides its value. Then:
+   - **the Wedge** (0.0 in every age): `links.wedge.behindBp` 5,000 → 10,000 and `extraKnockbackLu` 20 → 30, and the
+     bots release chargers together after a Hold (F1-AI). If forced rows still read under +2 at release size, the
+     owner decides whether drop 1 ships without the Wedge (`links.wedge` absent: no glyph, no rule);
+   - **the testudo**: the Legion's job (decision 1);
+   - **the Shield Wall, the Phalanx and the Pack** (inside the noise at smoke size): G6 at release size after the grace;
+     a formation still under +2 gets a lever in F1-TUNE, or goes to the owner.
+6. **Sound is an S1.** No silent switch-on: the 16 drop-1 ids and a test that every sound id content and the view name
+   exists (F1-AUDIO).
+7. **The player-facing keyword "Shove" becomes "Stagger"** (review 9b): drop 1's shove pushes nothing. The code id
+   `shove`, the flavour names "Bonk" and "Shield Bash" and DESIGN's family rule stay; drop 2's Steam Tractor staggers too
+   (A18.17.17).
+8. **Look-alike cards** (review 9, S2 7): F1 gives each charger, shield and shover its own card text with one age-true
+   detail, and the Destrier its own numbers (decision 3). New mechanical twists per age and the Stone infantry's
+   silhouettes are a follow-up after the switch-on (design and ART), reported to the owner, not blockers.
+9. **Reported to the owner, not fixed in F1:** G3 (49 of 61) and G4 (31 pairs) where the live content has the same
+   property (the Mammoth Matriarch, the Bronze Colossus and the Siege Belfry have no second answer today either); the
+   Crossbowman (-5.6 against +0.1 live: the Longbowman's Snag in the baseline). G2 (143 of 164) is fixed: the failing
+   named counters are renamed on the final matrix (F1-CONTENT).
+
+### 10.2 Order, and what gates the switch-on
+
+```
+F1a (parallel, now)   AUDIO   SIM   AI   UI   VIEW   CONTENT(strings)
+                                │     └──────────┐ (VIEW's "spoiled" fizzle waits for SIM's flag)
+F1b (after SIM)       TUNE (lead): Destrier, Wedge, held balls (with AI's ablation), G6; the matrix regenerated
+                        └──▶ CONTENT(counters): G2 renames and the Weak lines on the final matrix
+F1c (all merged)      the release-size gate run (own machine)  ‖  a REVIEW re-check (fresh session)
+F1d                   fixes from F1c, if any; the video (video-1.md, seeds re-scanned)  ──▶  the owner
+R4                    the switch-on (section 9)
+```
+
+The switch-on waits for all of these:
+- **Sound:** the 16 ids registered, mapped and heard in play; the registry test green.
+- **The release-size table** (`tools/gates/`, on its own machine): G1 at 2,000 mirrored matches (±3 of 0 or of the
+  card's live row) with the probes (±3 of their live rows); G2 passing after the renames; G5 and G7 with the held balls
+  inside decision 4's target; G6 per decision 5; G8; G9 (≤ +15% per unit-tick, ≤ 850 ms) measured on an idle
+  machine; plus the War Path's Bronze and Medieval levels 1-3 (live against drop, review 9b) and a full-mode camp
+  run (the Stone camp's Bell). Every red row is fixed or reported to the owner with the lead's reading.
+- **A REVIEW re-check:** a fresh session plays the S1 and S2 lists of both reviews again (sounds, the stagger and
+  Hardened at phone size in High, Lite and Reduce motion, match 1, captions, the Info preview, copy, the Cover zone, the
+  glyph contrast, the bots' batch from `tools/review-drop1/bots/`). Exit: no S1; every S2 fixed or accepted by the
+  owner.
+- **The video** (`video-1.md`), recorded on the tree the re-check passed, seeds re-scanned there; while the Legion is
+  held back its shot 10 (the testudo) becomes Shatter on a Shield Wall.
+- **The owner's go.**
+
+### 10.3 Briefs
+
+Every brief assumes only the repo. Each track works on its own branch from `main-ipy06f` (at or after the F1 plan's
+commit), named `f1-<track>`, commits at least every 45 minutes and pushes it (a container can be reclaimed), and keeps
+a report `docs/signatures/reports/f1-<track>.md` (`git add -f`: the folder is git-ignored). Rules: section 2 of this
+plan: on a machine of its own no lock scripts are needed (`npm install` first; Chromium and Playwright are installed,
+`require('playwright')` works); on this machine, heavy jobs go through `S/bin/heavy.sh` as rule 7 says. The live game must not change, except where a brief says a change is a live
+fix (then the AI's live regression is re-recorded on purpose and `docs/decisions.md` says why). Goldens 01-17 stay
+byte-identical; golden 18 may be re-recorded only where a brief says so. Before each push: `npx tsc -p tsconfig.json
+--noEmit`, `npx tsc -p tsconfig.node.json --noEmit`, `npx eslint` on your paths, vitest on what you touched plus
+`src/sim/test/golden.test.ts` and `src/content/test/signatures.test.ts`; screen changes with Playwright at 844 × 390
+and 1280 × 720.
+
+Read first, every track: `CLAUDE.md`; this section (10) and section 2; the two review reports (`git fetch origin
+review-drop1 review-drop1b`, then `git show origin/review-drop1:docs/art-round/reports/review-drop1.md` and
+`git show origin/review-drop1b:docs/art-round/reports/review-drop1b.md`); GATES' table (`git fetch origin sig-gates`,
+`git show origin/sig-gates:docs/signatures/reports/gates.md`); `docs/DESIGN.md` A18.17 (read the parts you need with
+offsets); `docs/copy-guide.md` for any string.
+
+#### F1-AUDIO: the drop's sounds and the registry test
+
+1. Make the 16 cue ids that drop-1 content and the view already name: `charge_rise`, `shield_glance`, `armour_clink`,
+   `shield_shatter`, `aim_draw`, `warcry_horn` (Stone), `warcry_tune` (Bronze), `warcry_fanfare` (Medieval),
+   `raid_dash`, `plunder_coins`, `shield_lock`, `pike_set`, `legion_lock`, `legion_glance`, `legion_break`,
+   `gladius_thrust`; with 2-3 variants for the frequent ones (glances, plunder). Also a loss cue for the enemy's
+   Plunder (gold leaving you must not sound like gold arriving) and a short stagger thud. Generate within the
+   ElevenLabs budget the orchestrator cleared, in the game's audio style (`src/audio/`, A13); register them in
+   `src/audio/sounds.ts` and the asset list the registry builds from.
+2. Map them in the view's sound fields (`src/render/feel.config.json`, the `sig.*` rules and
+   `signature.warCrySounds`), replacing SIG-VIEW's stand-ins, four of which mean something else today (the escalation
+   bell, the Hold button, the power lock, your own coin gain; review 9b item 1). Mix: impacts stay loudest (A13); a
+   War Cry at most once per 4 s per side, the enemy's 3 dB lower; the enemy's Plunder plays the loss cue.
+3. A test that fails on a missing id: every `sfx` in `contentFor({ signatures: 1 })` (units, attacks, abilities,
+   turrets, powers, forts) and every sound the feel rules name exists in the registry; for the live content too.
+4. Done: no stand-in left for these beats, the test green, a short listening note per cue in your report.
+
+#### F1-SIM: the formation grace, the run-up under Hold, the spoiled stagger
+
+1. **The formation grace.** A formation whose link condition fails keeps its members, bonus and glyph for `graceMs`
+   (new contract field `economy.formation.links.graceMs`, 500 in drop 1's data; absent = 0, so no other content
+   changes) and ends with `unformed` only if it does not qualify again within the grace; a member that dies, is
+   stunned or leaps leaves at once. A formation that re-qualifies inside the grace emits no new `formed`. Grace timers
+   are hashed only when present. Tests: the Phalanx and the Shield Wall survive a spacing blip of 300 ms and end after
+   500 ms; deaths and stuns end membership at once; no `formed` repeats; the bonuses during the grace.
+2. **No run-up under Hold or Fall back.** Momentum's run-up fills only while the troop's side is on Charge
+   (`runUpStep` in `src/sim/systems/movement.ts`), so a charger walking to its own Hold flag no longer charges into
+   nothing (review 9: 2.6 fizzled charges per side per match). Tests: Hold, then Charge, gives one charge that lands;
+   under Hold the charging state never starts.
+3. **The spoiled stagger.** The `knockback` event of a shove that cancels a pending windup carries `spoiled: true`
+   (new contract field), so the view can show the spoil (F1-VIEW).
+4. The contract fields (1 and 3) are pre-approved for this track: add them to `src/contracts/` with comments in the
+   style of A18.17's fields. Golden 18 may be re-recorded (item 2 changes the fixture's charges); goldens 01-17 must
+   not move. Add the three rules to DESIGN A18.17.3 and A18.17.5 as a request in your report (the lead applies it).
+
+#### F1-VIEW: the stagger, Hardened, the Cover zone, the glyphs
+
+1. **The stagger is a pose on its victim:** a 150-200 ms reel back, head snapped, and when the event says `spoiled`
+   (F1-SIM) the victim's weapon trail breaks off with a small fizzle. Not particles, so it survives Lite and Reduce
+   motion. Drop the `knockback ?? 20` fallback in `eventMapper.ts` (drop 1's shoves push 0).
+2. **Hardened reads:** a hit that Hardened reduces gets a dull grey spark (not the warm impact) as big as a normal
+   impact burst, and the target's hide or plates flash grey for about 120 ms; a big hit still lands as a normal impact.
+3. **The Cover zone:** while a friendly shooter stands in a Cover troop's zone, draw the zone on the ground behind it
+   (60 lu, 100 lu in a Shield Wall), faint and team-coloured, visible at DPR 1; the Shield Wall glyph at least 20 px at
+   DPR 1.
+4. **Glyph contrast:** the white glyph on the enemy's disc reaches 3:1 on every team preset, `blueYellow` included (a
+   1 px ink outline on the white shape, or the disc in a darkened team colour).
+5. **Formations do not blink:** keep a formation's glyph and band 0.5 s after `unformed` and drop them only if no
+   `formed` for it follows (with F1-SIM's grace this hides the rest of the churn).
+6. **A War Cry is not its crier's attack note:** on the tick a crier cries, skip its attack sound.
+7. Check every drop-1 tell in High, Lite and Reduce motion at 844 × 390 on `?dev=1#sigfx` (real scenes) and in one
+   real `?dev=1&sig=1` match; screenshots in your report.
+
+#### F1-CONTENT: words that teach the right thing
+
+Now:
+1. `kw.shove.name` "Stagger"; every player-facing "shove" that means drop 1's stagger becomes "stagger"; the Weak lines
+   "(too big to push far)" on the Bonker and the Hoplite become "(they shrug off a spoiled swing)".
+2. The Legion's text: "arrows, javelins, stones and crossbow bolts"; its Weak line "the Scorpion's siege bolts".
+3. The Kennel Master: drop "hunt in packs", or "with a second Kennel Master they hunt as a Pack".
+4. The Crossbowman "about 1.8 s"; `kw.warCry.rule` "every 9-12 s"; one word for the charge's hit ("first hit"); the copy
+   guide's spelling of armour or armored everywhere; the Elk's "horn rallies the troops around it".
+5. One age-true detail in each look-alike card's `sig.desc`: the Tuskback, War Chariot and Destrier Knight; the Hide
+   Shield and Shield Bearer; the Bonker and Hoplite (review 9, item 4).
+6. The Weak lines with reasons: the Siege Belfry and the Wooden Horse as two-step answers a player can use (review 9b
+   item 4); the Shield Bearer's Bronze Colossus last or dropped from the line (it stays in `counters` for G2).
+7. Keep `signatures.drop1.test.ts`'s string pins in step.
+
+After F1-TUNE regenerates the matrix:
+8. G2's failing named counters renamed to a same-age card that scores ≥ 60 (A18.17.14's readings), and their Weak lines
+   with them.
+
+#### F1-UI: the Info preview, the captions, match 1
+
+1. **The Info preview on phones:** at 844 × 390 the card tile and the Lv and Copies block leave the stage (or shrink to
+   a corner badge while a keyword beat plays), and the stage draws above the tile at every size (the Torch Runner
+   covers the cost badge at 1280 × 720 today).
+2. **Captions** (`src/tutorial/hints.ts`, `src/i18n/tutorial.en.json`): one template, "Keyword: what it does. What
+   stops it."; Momentum's becomes "Momentum: a running start makes its first hit deal double. Braced spears stop it.";
+   the aim caption says "stagger or stun"; new captions for Hardened and the Stagger; the raider caption also fires on
+   the first enemy Plunder against the player ("Raiders steal gold when they hit your base. Block them with melee.").
+3. **Match 1 is not crowded:** no drop-1 caption in the scripted training match; a caption counts the screen busy while
+   a tutorial prompt is due or was shown in the last 10 s, and one still waiting at a match's end carries to the next;
+   two teaching texts never show at once (queue the second).
+4. **Strong and Weak against the class line:** when a card named in the Weak line belongs to a class the class line
+   calls a strength (or the other way round), that class leaves the class line (the card detail's model,
+   `src/ui/screens/model/cards.ts`, with `CardDetailScreen.tsx`; the class table in `src/core/cardClass.ts` stays).
+5. Nits if time allows: the "Drag the flag" hint hides after the first drag or 10 s; the Album's keyword chips sorted by
+   name, one "Siege".
+
+#### F1-AI: six bot issues and the held balls
+
+1. **The over-commit flicker** (`brain.ts`, the mistake branch near line 996): set `stanceTick` and `notePair` there
+   too, so the 8 s dwell starts. A live fix: re-record the live regression and say so in `docs/decisions.md`.
+2. **The hunting Hold flag** (`flagSpot`, near line 1098): a margin on the switch between "defend" and "army centre",
+   and no opposite move within about 4 s. A live fix, as 1.
+3. **Kettle's raider spam** (the raider style bonus, `personalities.ts` near line 133): only while `raidOpen` holds, and
+   at most about one raider in three trains per wave.
+4. **"Cover before shooters"** (`brain.ts` near line 661): any burst of 2+ trains while no Cover troop of the bot's is
+   out, not only the banked wave.
+5. **An answer to Cover:** after an enemy Cover troop shows, the bot's share of the Cover card's named counters, splash,
+   arcs and Shatter rises as it does for chargers (review 9: 29% before and after today, chargers 5-10% → 25-41%).
+6. **Chargers released together:** after a Hold, a bot releases its chargers in one wave, so Wedges can form.
+7. **The held balls:** run the ablation of decision 4 (`npx tsx tools/sim-cli.ts ablation --signatures 1 ...`, see
+   `tools/gates/README.md`), and if the held-ball answers of jobs 2 and 3 (`src/ai/balls.ts`) miss balls on drop
+   content, widen the read (Cover and testudo troops count as the ball's shields); report the ablation either way, so
+   F1-TUNE can take the data side.
+8. Re-run review 9's bot batch (`tools/review-drop1/bots/`, on `origin/review-drop1`) before and after; the numbers in
+   your report. Rules 3-7 read the book's drop-1 facts, so live play changes only through 1 and 2.
+
+#### F1-TUNE (the lead, after F1-SIM merges)
+
+The Destrier (decision 3), the Wedge (decision 5), the held balls' data side (decision 4), G6 after the grace, each
+candidate measured with its own matrix cells recomputed (the T method, section 7's T row), then one matrix
+regeneration and the changed rows at smoke size; DESIGN and `docs/decisions.md` follow. Then F1-CONTENT's step 8.
