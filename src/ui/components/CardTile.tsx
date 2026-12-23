@@ -7,8 +7,11 @@
  * - Cost top-left (coin and number), the level along the bottom ("Lv 4"), the name under the art (sm
  *   and up unless a screen hides it) and under it the class: its glyph and word in sentence case. A
  *   tile without the name shows the class glyph on the top-right corner instead (A18.9.1): one class
- *   mark per tile, never both (item 55, T-U6). A power's corner shows where it lands, unless the slot
- *   under it already says so (`hideReach`).
+ *   mark per tile, never both (item 55, T-U6). A named tile also carries a spare corner glyph, hidden;
+ *   a screen whose container query hides the name and the class word shows the spare instead
+ *   (`.ui-card__class--spare`: the Army's slots and the Result's MVP on phones; REVIEW job 8, S2-2), so
+ *   the tile always has exactly one. A power's corner shows where it lands, unless the slot under it
+ *   already says so (`hideReach`).
  * - States, one mark at a time (item 55, T-U6), in this order: not owned (silhouette and padlock),
  *   NEW (a tag; the frame wobbles once), upgrade ready (the green arrow; with `showCopies` the copies
  *   bar turns full and green), equipped (a check badge on the bottom-left corner; the green underline
@@ -249,6 +252,16 @@ export function CardTile(p: {
           )
         ) : c.cls && !classInline ? (
           <span class="ui-card__class" data-testid={p.testid ? `${p.testid}-class` : undefined} data-class={c.cls}>
+            <ClassIcon id={c.cls} size={CLASS_PX[size]} />
+            {c.legendary ? <ClassIcon id="legendary" size={Math.round(CLASS_PX[size] * 0.8)} class="ui-card__crown" /> : null}
+          </span>
+        ) : null}
+        {classInline && c.fort ? (
+          <span class="ui-card__class ui-card__fortkind ui-card__class--spare" data-class="fort" data-kind={c.fort.kind} aria-hidden="true">
+            <FortKindBadge kind={c.fort.kind} size={CLASS_PX[size]} />
+          </span>
+        ) : classInline && c.cls ? (
+          <span class="ui-card__class ui-card__class--spare" data-class={c.cls} aria-hidden="true">
             <ClassIcon id={c.cls} size={CLASS_PX[size]} />
             {c.legendary ? <ClassIcon id="legendary" size={Math.round(CLASS_PX[size] * 0.8)} class="ui-card__crown" /> : null}
           </span>

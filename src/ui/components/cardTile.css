@@ -237,6 +237,11 @@
   display: inline-flex;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
+/* A named tile's spare corner glyph: hidden while the name and the class word show; a screen that hides
+   them in a container query shows it instead, so the tile keeps one class mark (REVIEW job 8, S2-2). */
+.ui-card__class--spare {
+  display: none;
+}
 .ui-card__class .ui-card__crown {
   position: absolute;
   left: 50%;

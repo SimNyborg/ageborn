@@ -835,6 +835,10 @@
 .ui-flight .army-bar {
   display: none;
 }
+/* Without its name the ghost keeps the class on its corner, as every unnamed tile does. */
+.ui-drag-ghost .ui-card__class--spare {
+  display: inline-flex;
+}
 
 /* ---- 2. Available and 3. Locked: one scrolling pool --------------------------------------------- */
 
@@ -1180,6 +1184,10 @@
   .army-slot .ui-card__name,
   .army-slot .ui-card__classname {
     display: none;
+  }
+  /* The slot keeps one class mark: the corner glyph stands in for the hidden class word (REVIEW job 8, S2-2). */
+  .army-slot .ui-card__class--spare {
+    display: inline-flex;
   }
   .army-head .army-avg {
     display: none;

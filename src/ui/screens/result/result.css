@@ -336,9 +336,13 @@
   .result__mvp .ui-card--md {
     --card-w: 76px;
   }
-  /* The class badge stays on the card; the class word would push the tile out of a 340 px phone. */
+  /* The class word would push the tile out of a 340 px phone: the corner glyph stands in for it, so the
+     MVP keeps one class mark (REVIEW job 8). */
   .result__mvp .ui-card__classname {
     display: none;
+  }
+  .result__mvp .ui-card__class--spare {
+    display: inline-flex;
   }
   .result__recapBody {
     gap: 10px;
