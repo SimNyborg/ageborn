@@ -1154,10 +1154,40 @@ commit of its own; `skinSheetGen.test.ts` still looked for PNG skin stills there
 
 **Checks.** All 406 WebP files decode as 320 x 320 RGBA and every card has its pair. Evidence, old over new at lg and
 xs: `S/faces/boards/q5_<age>.png` (eight ages); the 25 exceptions old beside new at full size:
-`S/faces/boards/q5_exceptions_{a,b,c,d}.png`; contact sheets of the new stills: `S/faces/q5/_cs_<age>.png`. The heavy
-checks on the commit's export are in the commit message.
+`S/faces/boards/q5_exceptions_{a,b,c,d}.png`; contact sheets of the new stills: `S/faces/q5/_cs_<age>.png`. The Army
+screen with the new stills at phone and desktop, DPR 2 (Gunpowder: the sabre riders' busts, the Rocket Cart whole;
+Future: the eyed machines whole, the visor troopers): `S/faces/cards_ec/cards_{gunpowder,future}_{phone,desktop}_q5/`.
+Heavy checks on the export of 279b3c4 (81be0b3 merged with main-ipy06f 7e94cd0): the regenerated pixel table and
+manifests unchanged, typecheck 0, lint 0, vitest (tests/integrity and src/visuals/test) 66 of 67 files, 4037 passed,
+1 skipped; the 67th, `hard-rules.test.ts`, hit its own 30 s limit on "no external requests" at load 40 on 4 cores and
+passes alone (4 of 4, 13 s).
 
 **Left for others.** `gen_portraits.py` stays, marked superseded. `art/blender/styles/realistic/render.py`
 (`post_install`) still calls it, so a realistic-style install would write PNG stills the game no longer reads; that
 style's owner moves it to `render_portraits.py` if it is ever installed. `ageborn_art/skins.py`'s docstring still names
 `gen_portraits.py`.
+
+## 7. T-R4 (not decided): three sample General avatars from existing parts
+
+The orchestrator's ask (2026-12-22): three sample avatars built only from parts that exist now (the head kit's face,
+features, hair and beard; one troop's hat; one troop's top) at 150, 64 and 26 px, while POLISH makes the same three
+looks as restyled vectors; REVIEW and the orchestrator pick a direction.
+
+`S/faces/tools/avatar_samples.py` (scratch, not committed) builds a troop's rig with its head type replaced by the
+look, hides its arms and props (an avatar is a head, a hat and a top), turns it three-quarters to the viewer (yaw -50;
+the face kit lays its decals for the rig's own yaw), poses its first idle frame and frames head and shoulders, rendered
+at 300 px with the portrait renderer's outlines and filtered down. The looks carry the creator's part ids for POLISH:
+
+| Look | Troop (hat, top) | Face | Cloth |
+|---|---|---|---|
+| a_ranger | Carbineer (slouch hat, jacket) | Industrial lean: long nose, almond eyes, arched brows, smirk, ponytail, stubble; warm | brown |
+| b_gunner | Trench Raider (Brodie helmet, field tunic) | Modern bruiser: grin, crop, short beard; brown | slate |
+| c_piper | Javelineer (headband, tunic) | Bronze youth: arched brows, smile, bun, lashes; deep | violet |
+
+Board: `S/faces/boards/tr4_samples.png` (each look at 150, 64 and 26 px, square and in a round chip crop); the
+images in `S/faces/tr4/`. What it shows: the 3D route keeps the game's own sculpt, light and line, so a General sits
+next to the troops without a style break, and the faces still read at 64 px; at 26 px only the hat, the skin and the
+beard carry. Its limits: every part comes with its troop's shape (a cream piece of the Javelineer's kit shows beside the
+Piper's cheek), the hair styles under a hat are the kit's few, and each look here is a render: a creator on this
+route needs per-part layers rendered from the kit and composited at runtime (with their tints), which the vector
+route has by construction.
