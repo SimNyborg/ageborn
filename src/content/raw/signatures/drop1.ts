@@ -207,11 +207,11 @@ const medieval: Record<CardId, UnitPatch> = {
     attackPatches: { 0: { onHit: [{ kind: 'slow', magnitudeBp: 2000, durationMs: 1500 }] } }, descKey: text('longbowman'),
     signature: sig('longbowman', 'snag', ['footman', 'yeoman_archer', 'kennel_master']),
   },
-  // Momentum "Lance": run-up 160, +50% pace, ×2, knockback 30; damage 54 -> 50 (F1-TUNE, 2026-12-23: the Greatsword
-  // probe read -7.2 against its live row; the run-up gave 1.3 points, ×1.75 none, the pace 1.1; damage 50 brings it to
-  // about 0, so the lance still deals double)
+  // Momentum "Lance": run-up 160, +50% pace, ×2, knockback 30; damage 54 -> 52 (F1-TUNE, 2026-12-23: the Greatsword
+  // probe read -7.2 against its live row; the run-up gave 1.3 points, ×1.75 none, the pace 1.1; with the Wedge's final
+  // 10 lu, damage 52 reads +0.6 [-2.2, 3.4] (50: +2.4), so the lance still deals double)
   destrier_knight: {
-    abilities: [momentum(30, 160)], attackPatches: { 0: { damage: 50 } }, formation: 'charger', descKey: text('destrier_knight'),
+    abilities: [momentum(30, 160)], attackPatches: { 0: { damage: 52 } }, formation: 'charger', descKey: text('destrier_knight'),
     signature: sig('destrier_knight', 'momentum', ['pikeman', 'longbowman', 'squire_pair']),
   },
   pikeman: { formation: 'reach', signature: sig('pikeman', 'reach', ['footman', 'squire_pair', 'flailman']) },

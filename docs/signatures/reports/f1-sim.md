@@ -5,7 +5,13 @@ The lead runs this track (the coordinator's message of 2026-12-23); F1-TUNE foll
 
 ## Status (newest first)
 
-- 2026-12-23 ~18:00 UTC: **F1-TUNE, part 2 (dbabc7f)**: the drop-1 matrix is regenerated (`sig1-80bd7fc1`).
+- 2026-12-23 ~18:10 UTC: **the Destrier re-read on the final Wedge.**
+  - With the Wedge's 10 lu, damage 50 read +2.4 [-0.4, 5.3], now too weak. Damage 52 reads +0.6 [-2.2, 3.4].
+  - The matrix is regenerated again: `sig1-2308c11b`. G2 is unchanged (142, the same 22 rows). G4 has 30 pairs: the
+    Destrier and the Lindworm join at r 0.922.
+  - On G1P at release size: no setting can pass. The paired CI is ±2.8, so it passes only within ±0.2 of the live row,
+    and one damage point moves the probe about 1.45 points.
+- 2026-12-23 ~17:30 UTC: **F1-TUNE, part 2 (dbabc7f)**: the drop-1 matrix is regenerated (`sig1-80bd7fc1`).
   - It showed the Wedge's extra knockback pushing artillery out past its minimum range, so that knockback is now
     10 lu, not 30.
   - The static gates on the matrix:
@@ -195,13 +201,20 @@ The Greatsword Knight probe (G1P), release size: 2,000 matches with the live row
 | today's Destrier on the drop content (`--variant revert.destrier_knight`) | +1.9 [0.0, 3.9] | about -0.6 |
 | run-up 160, charge pace +25% (drop row only) | -2.3 [-4.3, -0.3] | about -4.8 |
 | run-up 160, HP 756 → 700 (drop row only) | +1.9 [-0.1, 3.9] | about -0.6 |
-| **run-up 160, damage 54 → 50** | +2.4 [0.3, 4.4] | **-0.1 [-3.0, 2.7], pass** |
+| **run-up 160, damage 54 → 50** | +2.4 [0.3, 4.4] | **-0.1 [-3.0, 2.7], pass** (the Wedge at +30 lu) |
+| run-up 160, damage 50, the Wedge's final +10 lu (75df361) | +4.9 [2.9, 7.0] | +2.4 [-0.4, 5.3] |
+| **run-up 160, damage 52, the Wedge's final +10 lu (the data now)** | +3.1 [1.1, 5.2] | **+0.6 [-2.2, 3.4]** |
 
 What the table shows:
 - The multiplier is no lever. Under the Charge-only rule few charge hits land, which is also why ×1.75 needs no string.
 - The revert row shows that the gap is the Destrier's own: its Momentum and its charger role (the bots' pair training
   and release).
-- Damage 50 brings it to about 0, and the lance still deals double.
+- Damage 50 brought it to about 0 with the Wedge at +30 lu. The Wedge's final +10 lu (below) took about 2.5 points off
+  the Destrier, so its damage is **52**: +0.6 [-2.2, 3.4]. The lance still deals double.
+- **G1P's bound at release size.** The paired CI of drop − live is ±2.8 at 2,000 matches, so a probe passes ±3 only
+  within ±0.2 of its live row. One damage point moves this probe about 1.45 points, so no integer setting can be shown
+  to pass. Damage 52 is the closest measured estimate. GATES can either judge G1P on the point estimate with the CI
+  shown, or play the probes at 8,000 matches (CI about ±1.4).
 - The Tuskback and the War Chariot keep their run-up of 120 and their damage.
 - Pins: `src/content/test/signatures.drop1.test.ts`, and `src/ai/test/signatures.book.test.ts` (SIG-AI's file, one
   line: the Destrier's run-up 160).
@@ -210,7 +223,9 @@ What the table shows:
 
 - `counters.sig1.json` is regenerated: `sig1-80bd7fc1`, 12,880 pairs in 3.7 minutes. It covers the grace, the Wedge
   and the Destrier.
-- Static gates: G2 142 of 164 (1 not judged), G3 49 of 61, G4 29 pairs at r ≥ 0.92.
+- After the Destrier's damage 52 it is `sig1-2308c11b`.
+- Static gates on `sig1-2308c11b`: G2 142 of 164 (1 not judged, the same 22 failing rows), G3 49 of 61, G4 30 pairs at
+  r ≥ 0.92 (the Destrier and the Lindworm join at 0.922).
 - The 22 failing named counters, for CONTENT's G2 renames (matrix %; the scenario where one fits):
 
   | Card | Failing named counters |
@@ -256,5 +271,5 @@ On the merged tree (PLAN 10.2 step 3):
    measured with the Wedge at +30 lu, before the knockback went to 10.
 2. **G6** at release size, the Wedge's included (the owner's Wedge decision).
 3. **The held balls' G7 rows.**
-4. **CONTENT's G2 renames** on `sig1-80bd7fc1`. A second regeneration is needed only if the held balls move Cover or
+4. **CONTENT's G2 renames** on `sig1-2308c11b`. A second regeneration is needed only if the held balls move Cover or
    Shield Wall numbers.

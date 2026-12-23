@@ -3605,3 +3605,8 @@ The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE").
   content, which SIG-AI's live fixes answer. The balls' G7 rows are read on the merged tree. If one stays more than +5
   over its live row, the data levers follow DESIGN's order: Cover, then the link, then the Shield Wall.
 - **The drop-1 matrix is `sig1-80bd7fc1`** (G2 142 of 164, G3 49, G4 29 pairs). CONTENT's G2 renames work on it.
+- **Correction, the same day: the Destrier hits 52, not 50.**
+  - With the Wedge's final 10 lu, damage 50 read +2.4 [−0.4, 5.3]; damage 52 reads +0.6 [−2.2, 3.4].
+  - G1P's ±3 bound on a paired difference (CI ±2.8 at 2,000 matches) cannot be met within one damage point. So the
+    point estimate decides, and the CI is reported.
+  - The matrix is `sig1-2308c11b`.
