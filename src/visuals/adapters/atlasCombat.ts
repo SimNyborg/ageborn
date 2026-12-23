@@ -296,6 +296,34 @@ export function reactionShape(u: number): { push: number; tilt: number; squash: 
   return { push, tilt, squash };
 }
 
+/**
+ * F1 (items 51/52, A18.17.3): a shove's stagger by mass: the reel back on the feet (lu of push, degrees of tilt about
+ * the feet with the head snapped back, the impact squash) and its length (150-200 ms, the reviews' "a pose, not a
+ * flicker"). A light troop reels clearly at phone size (about 9 px of head travel on a 40 px body); a heavy one sways.
+ */
+export const STAGGER: Readonly<Record<ReactMass, { pushLu: number; tiltDeg: number; squash: number; ms: number }>> = {
+  light: { pushLu: 3.6, tiltDeg: 13, squash: 0.05, ms: 190 },
+  medium: { pushLu: 2.4, tiltDeg: 9, squash: 0.04, ms: 200 },
+  heavy: { pushLu: 1.1, tiltDeg: 4.5, squash: 0.03, ms: 200 },
+};
+
+/** How long a stagger holds the hit pose's extreme (ms; a plain hit's insert holds `HIT_INSERT_MS[1]`). */
+export const STAGGER_HOLD_MS = 130;
+
+/**
+ * The shape of a stagger at `u` (0..1 of its length), each 0..1 at its peak: the head snaps back in the first 12% and
+ * stays back, dazed, to 55% (easing off by 15%), then the body comes forward past upright and settles; the push goes
+ * out with the snap, holds and walks back in without a rebound; a small squash on the blow, gone by 40%.
+ */
+export function staggerShape(u: number): { push: number; tilt: number; squash: number } {
+  if (!(u > 0) || u >= 1) return { push: 0, tilt: 0, squash: 0 };
+  const rise = (x: number): number => Math.sin(Math.min(1, x) * (Math.PI / 2));
+  const tilt = u < 0.12 ? rise(u / 0.12) : u < 0.55 ? 1 - 0.15 * ((u - 0.12) / 0.43) : 0.85 * settle((u - 0.55) / 0.45, 1.3);
+  const push = u < 0.15 ? rise(u / 0.15) : u < 0.55 ? 1 - 0.1 * ((u - 0.15) / 0.4) : 0.9 * (1 - smoothstep01((u - 0.55) / 0.45));
+  const squash = u < 0.08 ? rise(u / 0.08) : u < 0.4 ? 1 - (u - 0.08) / 0.32 : 0;
+  return { push, tilt, squash };
+}
+
 /** The hit-pose insert for a walking or recovering victim (ms): the hit clip's first step, then its extreme pose. */
 export const HIT_INSERT_MS: readonly [number, number] = [30, 42];
 /**

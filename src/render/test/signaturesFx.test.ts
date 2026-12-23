@@ -8,9 +8,11 @@ import { Container, Sprite } from 'pixi.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { EffectView } from '@/contracts/art';
 import { effectColorRule } from '@/visuals/checks';
-import { signatureFxVariants } from '@/visuals/effects/recipes';
+import { combatFxVariants, signatureFxVariants } from '@/visuals/effects/recipes';
 import {
   FORMATION_GLYPH_LAYERS,
+  GLYPH_RIM_LU,
+  PIP_RIM_LU,
   SIGNATURE_FX_IDS,
   SIGNATURE_ICON_PUPPETS,
   SIGNATURE_PARTS,
@@ -20,6 +22,7 @@ import {
   SIG_WAR_CRIES,
   STATE_ICON_LAYERS,
 } from '@/visuals/effects/signatureRecipes';
+import { defaultFeelConfig, signatureTuning } from '@/render/feelConfig';
 import { MANIFEST } from '@/visuals/manifest';
 import { getPart } from '@/visuals/parts/registry';
 import { createArtProvider } from '@/visuals/provider';
@@ -181,6 +184,120 @@ describe('signature effects play inside the tell budget (A18.17.1: an event tell
     for (const id of ['fx.formation_band', 'fx.formation_glyph', 'fx.state_icon', 'fx.aim_line']) expect(runOut(play(id, { out: 1, side: 0 })), id).toBeLessThanOrEqual(260);
   });
 });
+
+describe('signature effects: the F1 round (PLAN 10.3, F1-VIEW)', () => {
+  it('a Hardened clink is as big as the blunt impact it replaces, in a dull grey, and Lite keeps all of it', () => {
+    const hits = combatFxVariants();
+    const sigs = signatureFxVariants();
+    const peak = (r: FxRecipeLike, sprite: string): number => Math.max(...(r.sprites ?? []).filter((x) => x.sprite === sprite).flatMap((x) => x.keys.map((k) => k.sx ?? 0)));
+    for (const tier of [0, 1]) {
+      const hit = hits.find((r) => r.id === `fx.contact_spark/blunt/${tier}`) as FxRecipeLike;
+      for (const mat of ['hide', 'metal']) {
+        const clink = sigs.find((r) => r.id === `fx.hardened_clink/${mat}/${tier}`) as FxRecipeLike;
+        expect(peak(clink, 'fx.sig.p.clinkStar'), `${mat} ${tier}`).toBeCloseTo(peak(hit, 'fx.p.flash'), 5);
+        expect(peak(clink, 'fx.p.ring'), `${mat} ${tier}`).toBeCloseTo(peak(hit, 'fx.p.ring'), 5);
+        // dull grey, not the warm impact: every tinted sprite within 16 levels across its channels
+        for (const x of clink.sprites ?? []) {
+          if (typeof x.tint !== 'number') continue;
+          const ch = [(x.tint >> 16) & 255, (x.tint >> 8) & 255, x.tint & 255];
+          expect(Math.max(...ch) - Math.min(...ch), x.sprite).toBeLessThanOrEqual(16);
+        }
+        const lite = sigs.find((r) => r.id === `fx.hardened_clink/${mat}/${tier}/lite`) as FxRecipeLike;
+        expect(lite.sprites?.map((x) => x.sprite)).toEqual(clink.sprites?.map((x) => x.sprite));
+      }
+    }
+    // the same keys draw the same size: the clink's star is the impact star's shape (seven points, radius 10), on an ink rim
+    const reach = (id: string): number => {
+      const n = (getPart(id)?.layers[0]?.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+      let r = 0;
+      for (let i = 0; i + 1 < n.length; i += 2) r = Math.max(r, Math.hypot(n[i] ?? 0, n[i + 1] ?? 0));
+      return r;
+    };
+    expect(reach('fx.sig.p.clinkStar')).toBeCloseTo(reach('fx.p.flash'), 2);
+    expect(getPart('fx.sig.p.clinkStar')?.layers[0]?.zone).toBe('pitch');
+  });
+
+  it('every glyph and state pip draws its white shape on an ink rim, about 1 px at the size it is drawn (3:1 or better)', () => {
+    const t = signatureTuning(defaultFeelConfig);
+    const lanes: [string, number, number][] = [
+      ...SIG_FORMATION_GLYPHS.map((g): [string, number, number] => [`fx.sig.p.glyph.${g}`, GLYPH_RIM_LU, t.glyphPx]),
+      ...SIG_STATE_ICONS.map((x): [string, number, number] => [`fx.sig.p.state.${x}`, PIP_RIM_LU, t.iconPx]),
+    ];
+    for (const [id, rim, px] of lanes) {
+      const layers = getPart(id)?.layers ?? [];
+      const inks = layers.filter((l) => l.zone === 'pitch');
+      const shapes = layers.filter((l) => l.zone !== 'pitch');
+      expect(inks.length, id).toBe(shapes.length);
+      expect(inks.map((l) => l.d), id).toEqual(shapes.map((l) => l.d));
+      // under the shapes, wide enough to show about a pixel outside them where the glyph is drawn (17.2 lu across)
+      expect(layers.indexOf(inks[inks.length - 1] as (typeof layers)[number]), id).toBeLessThan(layers.indexOf(shapes[0] as (typeof layers)[number]));
+      for (const l of inks) {
+        expect(l.line, id).toBe(rim);
+        expect((rim / 2) * (px / 17.2), id).toBeGreaterThanOrEqual(0.99);
+      }
+    }
+    // the white shape against its rim: far above 3:1 (the warm near-black pitch)
+    const lum = (c: number): number => {
+      const f = (v: number): number => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * f(((c >> 16) & 255) / 255) + 0.7152 * f(((c >> 8) & 255) / 255) + 0.0722 * f((c & 255) / 255);
+    };
+    expect((1 + 0.05) / (lum(0x3a342e) + 0.05)).toBeGreaterThan(3);
+    // the formation glyphs are drawn at 20 px at least (review 9: the Shield Wall's was 17)
+    expect(t.glyphPx).toBeGreaterThanOrEqual(20);
+  });
+
+  it('a spoiled swing\'s fizzle keeps its broken arc and puff in Lite; Reduce motion only fades them where they broke', () => {
+    const sigs = signatureFxVariants();
+    const high = sigs.find((r) => r.id === 'fx.swing_fizzle') as FxRecipeLike;
+    const lite = sigs.find((r) => r.id === 'fx.swing_fizzle/lite') as FxRecipeLike;
+    const reduce = sigs.find((r) => r.id === 'fx.swing_fizzle/reduce') as FxRecipeLike;
+    // Lite keeps every shard and the puff (High's sprites less its sputters)
+    expect(high.sprites?.slice(0, lite.sprites?.length).map((x) => x.sprite)).toEqual(lite.sprites?.map((x) => x.sprite));
+    expect(lite.particles ?? []).toHaveLength(0);
+    for (const x of reduce.sprites ?? []) if (x.sprite === 'fx.sig.p.arcSeg') expect(new Set(x.keys.map((k) => k.r ?? 0)).size, 'no spin').toBe(1);
+    // High adds three sputters; the shards are cream on an ink rim like the glyphs (they read over the hit's flash)
+    expect(high.sprites?.length).toBe((lite.sprites?.length ?? 0) + 3);
+    expect(reduce.sprites?.map((x) => x.sprite)).toEqual(lite.sprites?.map((x) => x.sprite));
+    expect(getPart('fx.sig.p.arcSeg')?.layers.map((l) => l.zone)).toEqual(['pitch', '#F4EFE6']);
+    const e = play('fx.swing_fizzle', { dir: -1, lite: 1 });
+    e.update(110);
+    expect(sprites(e.root).length).toBeGreaterThanOrEqual(4);
+    expect(runOut(e)).toBeLessThanOrEqual(400);
+  });
+
+  it('a stagger\'s daze is three stars over the head in High, Lite and Reduce motion, gone within about 400 ms', () => {
+    const modes: Record<string, number>[] = [{}, { lite: 1 }, { reduce: 1 }];
+    for (const o of modes) {
+      const e = play('fx.stagger_daze', o);
+      e.update(90);
+      expect(sprites(e.root), JSON.stringify(o)).toHaveLength(3);
+      expect(runOut(e), JSON.stringify(o)).toBeLessThanOrEqual(440);
+    }
+    // the stars settle above the HP bar (the anchor is 6 lu over the crown; the bar fills the 6 lu over that):
+    // their lowest point clears it, in every mode
+    const outer = 6.4;
+    for (const r of signatureFxVariants().filter((x) => x.id.startsWith('fx.stagger_daze'))) {
+      for (const sp of r.sprites ?? []) {
+        const settled = sp.keys.find((k) => k.t >= 0.3 && k.t <= 0.7);
+        expect((settled?.y ?? 0) + outer * (settled?.sy ?? 1), r.id).toBeLessThan(-6);
+      }
+    }
+  });
+
+  it('the Cover zone is a ground loop: it sweeps in, stays and fades out with out: 1, the same in Lite', () => {
+    const z = play('fx.cover_zone', { side: 1 });
+    z.update(400);
+    expect(z.done).toBe(false);
+    expect(sprites(z.root).length).toBe(3);
+    const out = play('fx.cover_zone', { side: 1, out: 1 });
+    expect(runOut(out)).toBeLessThanOrEqual(260);
+    const lite = play('fx.cover_zone', { side: 0, lite: 1, reduce: 1 });
+    lite.update(200);
+    expect(sprites(lite.root).length).toBe(3);
+  });
+});
+
+type FxRecipeLike = { id: string; sprites?: readonly { sprite: string; keys: readonly { sx?: number; r?: number }[]; tint?: number | 'team' }[]; particles?: readonly unknown[] };
 
 describe('signature effects: Lite and Reduce motion (A18.17.1)', () => {
   it('the shell\'s break kicks dust in High, rings in Lite and draws nothing with Reduce motion', () => {

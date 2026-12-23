@@ -9,13 +9,14 @@
  * - real (`r.wall`, `r.charge`, ...; `real.ts`): the real sim with troops placed by its debug spawn, so a tell is seen
  *   as the sim really plays it.
  *
- * `&lite=1` runs Graphics Lite, `&reduce=1` Reduce motion, `&art=fake` the fake art, `&shudder=0` the Legion's glance
- * without its scutum's shudder (for a side-by-side). `window.__sigfx` drives frame-exact
+ * `&lite=1` runs Graphics Lite, `&reduce=1` Reduce motion, `&team=blueYellow|highContrast` a team colour preset,
+ * `&art=fake` the fake art, `&shudder=0` the Legion's glance without its scutum's shudder (for a side-by-side).
+ * `window.__sigfx` drives frame-exact
  * captures: `load(scene)`, `step(ms)`, `tick()`, `ready`, and `log()` (a real scene's drop-1 events, to find its beats).
  *
  * Dev pages are internal tools: exempt from i18n; they may build content and events by hand.
  */
-import type { ArtProvider, CardId, MatchConfig, Sim, SimEvent } from '@/contracts';
+import type { ArtProvider, CardId, MatchConfig, Sim, SimEvent, TeamPreset } from '@/contracts';
 import { content as liveContent } from '@/content';
 import { FakeArtProvider } from '@/contracts/fakes/art';
 import { FakeAudio } from '@/contracts/fakes/audio';
@@ -82,6 +83,8 @@ function SigFxPage() {
     const q = new URLSearchParams(window.location.search);
     const lite = q.get('lite') === '1';
     const reduce = q.get('reduce') === '1';
+    const team = q.get('team');
+    const teamPreset: TeamPreset = team === 'blueYellow' || team === 'highContrast' ? team : 'default';
     const fakeArt = q.get('art') === 'fake';
     const feel = cloneFeelConfig(defaultFeelConfig);
     if (q.get('shudder') === '0') feel.tuning.signatures = { ...(feel.tuning.signatures ?? {}), glanceShudder: { on: false, gapMs: 260 } };
@@ -109,7 +112,7 @@ function SigFxPage() {
         const load = Object.values(visualsModules)[0];
         const mod = load ? await load() : undefined;
         if (mod?.createArtProvider) {
-          art = mod.createArtProvider({ quality: lite ? 'lite' : 'high', dpr: Math.min(2, window.devicePixelRatio || 1) });
+          art = mod.createArtProvider({ quality: lite ? 'lite' : 'high', dpr: Math.min(2, window.devicePixelRatio || 1), teamPreset });
           await art.preload(['stone', 'bronze', 'medieval', 'gunpowder', 'industrial']);
         }
       }
@@ -139,11 +142,11 @@ function SigFxPage() {
           title = s.title;
           stepSim = () => script.step([]);
         }
-        view = new BattleView({ sim, art, audio: new FakeAudio(), feel, settings: { ...DEFAULT_VIEW_SETTINGS, graphics: lite ? 'lite' : 'high', reduceMotion: reduce } });
+        view = new BattleView({ sim, art, audio: new FakeAudio(), feel, settings: { ...DEFAULT_VIEW_SETTINGS, graphics: lite ? 'lite' : 'high', reduceMotion: reduce, teamPreset } });
         view.resize(app.screen.width, app.screen.height);
         app.stage.addChild(view.root);
         clock = new FixedStepClock();
-        setLabel(`${scene}: ${title}${lite ? ' · Lite' : ''}${reduce ? ' · Reduce motion' : ''}`);
+        setLabel(`${scene}: ${title}${lite ? ' · Lite' : ''}${reduce ? ' · Reduce motion' : ''}${teamPreset !== 'default' ? ` · ${teamPreset}` : ''}`);
       };
       const manualOn = (): void => {
         if (manual) return;
