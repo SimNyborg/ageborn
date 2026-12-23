@@ -237,10 +237,10 @@ export const COVER_ANSWER_BONUS = 4000;
 /**
  * The answers to the enemy's Cover troops on the lane (A18.17.3: Cover stops straight shots from the front): the named
  * counters of their cards (`signature.counters`), and any card whose first attack splashes, arcs over the shield or
- * shatters it. Each card's train bonus ({@link COVER_ANSWER_BONUS}, halved per own answer out); null while no enemy
- * Cover troop stands on the lane.
+ * shatters it. Each card's train bonus ({@link COVER_ANSWER_BONUS}, halved per own answer out or queued and per answer
+ * among `recent`, the bot's last trains); null while no enemy Cover troop stands on the lane.
  */
-export function coverAnswers(v: View, book: CardBook): ((c: UnitCard) => number) | null {
+export function coverAnswers(v: View, book: CardBook, recent: readonly CardId[] = []): ((c: UnitCard) => number) | null {
   const named = new Set<CardId>();
   let seen = false;
   for (const u of v.foes) {
@@ -252,7 +252,7 @@ export function coverAnswers(v: View, book: CardBook): ((c: UnitCard) => number)
   const answers = (c: UnitCard): boolean => named.has(c.id) || (c.shot !== null && (c.shot.area === 'splash' || c.shot.arc || c.shot.shatter));
   let out = 0;
   for (const u of v.mine) if (u.def && answers(u.def)) out += 1;
-  for (const id of v.queue) {
+  for (const id of [...v.queue, ...recent]) {
     const d = book.units[id];
     if (d && answers(d)) out += 1;
   }

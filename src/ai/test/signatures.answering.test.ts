@@ -68,10 +68,12 @@ describe('answering Cover (F1-AI, review 9: "Cover walls get no answer")', () =>
     for (const id of ['bonker', 'pebbler']) expect(answer(card(id)), id).toBe(0);
   });
 
-  it('halves with each own answer out or queued, so it adds answers without a stream of one card', () => {
+  it('halves with each own answer out, queued or among its last trains, so it adds answers without a stream of one card', () => {
     const cover = [sigUnit(FOE, 'hide_shield', 1200)];
     expect(coverAnswers(lane([...cover, sigUnit(ME, 'atlatl_thrower', 300)]), sigBook)!(card('boulder_hurler'))).toBe(COVER_ANSWER_BONUS / 2);
     expect(coverAnswers(lane([...cover, sigUnit(ME, 'tuskback', 300)], ['atlatl_thrower', 'boulder_hurler']), sigBook)!(card('atlatl_thrower'))).toBe(COVER_ANSWER_BONUS / 4);
+    // An answer among the bot's last trains counts as well, so a run of one answer card fades even while it dies fast.
+    expect(coverAnswers(lane(cover), sigBook, ['bonker', 'atlatl_thrower'])!(card('atlatl_thrower'))).toBe(COVER_ANSWER_BONUS / 2);
   });
 });
 

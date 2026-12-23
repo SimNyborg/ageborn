@@ -530,7 +530,10 @@ export class Brain {
    * before; SIG-AI job 4: the shield answer keeps the bot's card variety).
    */
   private lastTrain: { card: CardId; run: number; cap: number } | null = null;
-  /** The bot's last two trains, newest last (F1-AI: a raider's bonuses wait while one of them was a raider). */
+  /**
+   * The bot's last four trains, newest last (F1-AI: a raider's bonuses wait while one of the last two was a raider;
+   * Cover's answers halve per answer among them).
+   */
   private recentTrains: CardId[] = [];
   /** Own camp ids already seen (`trackCamps`). */
   private readonly seenCamps = new Set<number>();
@@ -1063,11 +1066,11 @@ export class Brain {
     return trace;
   }
 
-  /** Counts the bot's trains of one card in a row (SIG-AI job 4) and keeps its last two (F1-AI). */
+  /** Counts the bot's trains of one card in a row (SIG-AI job 4) and keeps its last four (F1-AI). */
   private noteTrain(a: BotAction | null): void {
     if (a?.kind !== 'train') return;
     this.lastTrain = this.lastTrain?.card === a.card ? { ...this.lastTrain, run: this.lastTrain.run + 1 } : { card: a.card, run: 1, cap: 0 };
-    this.recentTrains = [...this.recentTrains.slice(-1), a.card];
+    this.recentTrains = [...this.recentTrains.slice(-3), a.card];
   }
 
   /**
@@ -1439,11 +1442,11 @@ export class Brain {
     const scouted = P.sigStyle.answers ? scoutedFamilies(v, book) : { armour: false, chargers: false };
     // F1-AI (review 9's "Kettle spams raiders and loses"): the raider style and the raid bonus only while the raid is
     // open, and not while one of the bot's last two trains was a raider (about one raider in three trains).
-    const raidOk = raidOpen(v) && !this.recentTrains.some((id) => book.units[id]?.sig?.raider === true);
+    const raidOk = raidOpen(v) && !this.recentTrains.slice(-2).some((id) => book.units[id]?.sig?.raider === true);
     const raiding = t.counterDepth > 0 && raidOk;
     const pair = t.sigFormations && this.pairOpen !== null && v.now < this.pairOpen.until ? this.pairOpen.roles : null;
     const coverFirst = t.sigCoverFirst && (wave || coverBurst(v)) && !coverOut(v, book, book.econ.midLane);
-    const answersCover = t.counterDepth > 0 ? coverAnswers(v, book) : null;
+    const answersCover = t.counterDepth > 0 ? coverAnswers(v, book, this.recentTrains) : null;
     return {
       style: (c) => sigStyleBonus(book, P, c, scouted, raidOk),
       bonus: (c) =>
