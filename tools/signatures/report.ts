@@ -27,7 +27,7 @@ import { referenceDrop } from '../lib/signatures';
 import { baselinePlan, unitsOfAge } from '../lib/plans';
 import { signatureProxies } from '../proxies';
 import type { Estimate } from '../lib/stats';
-import { ciWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
+import { estimateWithinCheck, fmtEstimate, markdownTable, startReport, type Check, type Report } from '../report';
 import { baselineProbes, changedCards, type BaselineProbe, type ChangedCard } from './cards';
 import { familyChecks, g2Rows, g3Rows, g4Failures, G2_MIN_BP, G3_MIN_BP, G4_MAX_R, matrixBp, profilePairs, signatureAges, type FamilyCheck, type G2Row, type G3Row, type G4Pair } from './static';
 
@@ -66,8 +66,8 @@ export interface ToolReport {
 
 /** The gates' order and names, for the summary table. */
 export const GATES: readonly { id: GateId; name: string; target: string }[] = [
-  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta within ±6 at smoke (±3 at release) of 0, or of the card\'s live row (paired), one-age window, tier V Balanced, L7; a new card against 0' },
-  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: its drop row within the bound of its live row (A18.17.14\'s G1 note)' },
+  { id: 'G1', name: 'Per-card rows', target: 'win-rate delta of 0, or of the card\'s live row (paired): the estimate within ±6 at smoke (±3 at release) and its 95% CI within twice that; one-age window, tier V Balanced, L7; a new card against 0' },
+  { id: 'G1P', name: 'G1\'s probes', target: 'an unchanged card in a changed baseline card\'s slot: drop − live with its estimate within the bound and its 95% CI within twice the bound (A18.17.14\'s G1 note and judging rule)' },
   { id: 'G2', name: 'Named counter', target: '≥ 60 in the drop\'s matrix, or the scenario passes (raiders: the raider scenario only; breakers of Cover and the testudo: G6\'s cut)' },
   { id: 'G3', name: 'Two answers', target: 'two same-age answers ≥ 55, one costing no more' },
   { id: 'G4', name: 'Distinctness', target: 'no same-age fighting pair with profile r ≥ 0.92' },
@@ -425,12 +425,12 @@ export function runGates(o: GatesOptions): Report<GatesData> {
       const bound = Number(r.params['ciBound']);
       const c = ((r.data as { cards?: ProbeCard[] } | null)?.cards ?? []).find((x) => x.card === p.probe);
       if (!c?.live || bySize.has(bound)) continue;
-      const v = ciWithinCheck(`probe.${p.probe}`, name, c.live.diff, bound);
+      const v = estimateWithinCheck(`probe.${p.probe}`, name, c.live.diff, bound);
       const window = typeof r.params['cardFormat'] === 'string' ? ` [${r.params['cardFormat'] as string}]` : '';
       bySize.set(bound, {
         gate: 'G1P',
         row: `${name}${window}`,
-        target: `drop − live within ±${bound} (95% CI, paired seeds)`,
+        target: `drop − live: estimate within ±${bound} and its 95% CI within ±${2 * bound} (paired seeds)`,
         value: `drop ${fmtEstimate(c.delta, 1, ' pts')}; live ${fmtEstimate(c.live.delta, 1, ' pts')}; drop − live ${fmtEstimate(c.live.diff, 1, ' pts')}`,
         verdict: v.verdict,
         contentHash: typeof r.params['contentHash'] === 'string' ? (r.params['contentHash'] as string) : '-',
@@ -439,7 +439,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
         note: [`${bound <= 3 ? 'release' : 'smoke'} size, ${c.matches} matches a row`, v.note, c.replaces !== p.baseline ? `replaces ${c.replaces ?? 'nothing'}, not ${p.baseline}` : undefined].filter((x) => x).join('; '),
       });
     }
-    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: 'drop − live within the bound (95% CI, paired seeds)', value: '-', verdict: 'pending', note: 'not measured yet' });
+    if (bySize.size === 0) add({ gate: 'G1P', row: name, target: 'drop − live: estimate within the bound and its 95% CI within twice the bound (paired seeds)', value: '-', verdict: 'pending', note: 'not measured yet' });
     else rows.push(...[...bySize.values()].sort((a, b) => a.target.localeCompare(b.target)));
   }
   // G1: every changed card has a row: a baseline card is the control (the Balanced mirror measures it, A2.14); the
@@ -451,7 +451,7 @@ export function runGates(o: GatesOptions): Report<GatesData> {
     add({
       gate: 'G1',
       row: `Win-rate delta, ${c.card} (${c.age}, ${c.why})`,
-      target: 'within ±6 (smoke), w1 window',
+      target: 'estimate within ±6 (smoke) and its 95% CI within ±12, w1 window',
       value: control ? 'control (in the baseline plan)' : '-',
       verdict: control ? 'info' : 'pending',
       note: control
