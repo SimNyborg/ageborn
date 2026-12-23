@@ -69,10 +69,10 @@ describe('G2 named counters', () => {
       const raider = isRaider(drop1.units[r.card]!);
       expect(r.verdict, `${r.counter} vs ${r.card}`).toBe(!raider && r.matrixBp !== null && r.matrixBp >= G2_MIN_BP ? 'pass' : 'fail');
     }
-    const c = withMatrix({ spear_hunter: { tuskback: 0.6 }, bolas_thrower: { tuskback: 0.59 } });
+    const c = withMatrix({ spear_hunter: { tuskback: 0.6 }, boulder_hurler: { tuskback: 0.59 } });
     const rows = g2Rows(c, { scenarios: false, ages: ['stone'] }).filter((r) => r.card === 'tuskback');
     expect(rows.find((r) => r.counter === 'spear_hunter')).toMatchObject({ matrixBp: 6000, verdict: 'pass' });
-    expect(rows.find((r) => r.counter === 'bolas_thrower')).toMatchObject({ matrixBp: 5900, verdict: 'fail' });
+    expect(rows.find((r) => r.counter === 'boulder_hurler')).toMatchObject({ matrixBp: 5900, verdict: 'fail' });
     expect(matrixBp(c, 'tuskback', 'spear_hunter')).toBe(4000);
   });
 
