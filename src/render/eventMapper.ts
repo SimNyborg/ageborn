@@ -336,6 +336,13 @@ export class EventMapper {
   /** Sides whose War Cry sounded this batch (their boons flash the allies once), and the units flashed. */
   private readonly warCriesNow = new Set<Side>();
   private readonly flashedNow = new Set<number>();
+  /**
+   * F1 (review 9b): each crier's attack sounds stay silent until this tick after it cries (its tune or fanfare is its
+   * own attack note: the cry must not be lost in it).
+   */
+  private readonly cryMuteUntil = new Map<number, number>();
+  /** Troops a shove staggered this batch, with the shove's world direction (the stagger pose leans along it). */
+  private readonly shovesNow = new Map<number, 1 | -1>();
   /** Legionaries closing this batch, front first per side (the lock ripples from the front, A18.17.6). */
   private readonly lockRank = new Map<number, number>();
   /** Per covering troop, the game ms of its last glance effect and its last cover arc (rate limits). */
@@ -347,6 +354,8 @@ export class EventMapper {
     this.feel = o.feel;
     this.mySide = o.mySide;
     this.rng = o.rng;
+    // F1: the Shield Wall's reach behind its members, for the overlay's Cover zone (A18.17.5)
+    this.sig.wallLu = o.content.economy.formation?.links?.shieldWall?.behindLu ?? 100;
     for (const def of Object.values(o.content.units)) {
       const heal = def.attacks.length === 0 ? def.abilities.find((ab) => ab.kind === 'heal') : undefined;
       if (heal?.kind === 'heal') this.silentHealerCards.set(def.id, heal.radius);
@@ -563,7 +572,7 @@ export class EventMapper {
         if (atk && !atk.projectile) {
           // Melee: the swing sound lands just before the impact frame, placed (pan, fade off view) like its hit
           const r = feelRule(this.feel, 'attack.melee');
-          const id = r.sound ? resolve(r.sound, { attackSound: atk.sfx }) : null;
+          const id = r.sound && !this.cryMuted(ev.id, ev.tick) ? resolve(r.sound, { attackSound: atk.sfx }) : null;
           if (id) out.push({ a: 'sound', id, delayMs: Math.max(0, windupMs - 80), ...(u ? { x: u.x } : {}) });
         }
         if (u) this.sigAttack(ev, u, atk, unit, out);
@@ -604,7 +613,7 @@ export class EventMapper {
           arc,
           ...(attackIndex > 0 ? { attackIndex } : {}),
         });
-        if (sound) this.rule('projectile.fire', { at: { k: 'unit', id: ev.from, part: 'hit' }, subs: { attackSound: sound }, ...(src ? { x: src.x } : {}) }, out);
+        if (sound && !this.cryMuted(ev.from, ev.tick)) this.rule('projectile.fire', { at: { k: 'unit', id: ev.from, part: 'hit' }, subs: { attackSound: sound }, ...(src ? { x: src.x } : {}) }, out);
         // A5: a gunshot's muzzle flash lights the ground under the shooter for a moment
         if (src && gun) this.rule('shot.gun', { at: { k: 'unit', id: ev.from, part: 'feet' }, opts: { size: 0, dir: dirOf(src.side) } }, out);
         return;
@@ -700,6 +709,8 @@ export class EventMapper {
           const jitter = feelRule(this.feel, ruleKey).jitterPx;
           if (hs.victim > 0) out.push({ a: 'unitFreeze', id: ev.targetId, ms: hs.victim, ...(jitter ? { jitterPx: jitter } : {}) });
           if (melee && hs.attacker > 0) out.push({ a: 'unitFreeze', id: ev.sourceId, ms: hs.attacker });
+          // F1 (review 9): a blow Hardened cut flashes the hide or plates grey (in place of the white hit flash)
+          if (clink) out.push({ a: 'unitFlash', id: ev.targetId, ms: sigT.hardenedFlash.ms, color: sigT.hardenedFlash.color });
           // the victim's material rings under the hit (armour clanks, wood thocks), never for lasers and blasts
           if (material && ev.dmgType !== 'laser' && ev.dmgType !== 'blast' && !clink && !ownShield) this.rule(`hit.material.${material}`, { at, x, opts: { dir: dirX, tier: TIER_CODE[tier] }, ...(contact ? { contact } : {}) }, out);
           // queue item 40: the blow's damage type keys the damage mark of a step it crosses (an effective hit draws bigger);
@@ -804,6 +815,9 @@ export class EventMapper {
         if (Math.abs(dx) >= 0.5 && unit(ev.id)) out.push({ a: 'unitKnock', id: ev.id, dx, ms: combatTuning(this.feel).knockMs });
         // a knockback spoils an aim (A18.17.3: a shove spoils it)
         this.sigSpoil(ev.id, unit, out);
+        // F1: a shove that pushes nobody (drop 1's) staggers its victim: a reel back on its feet, its swing cut short
+        const shoveDir = this.shovesNow.get(ev.id);
+        if (shoveDir !== undefined && Math.abs(dx) < 0.5 && unit(ev.id)) out.push({ a: 'unitStagger', id: ev.id, dir: shoveDir });
         return;
       }
       case 'abilityUsed': {
@@ -1288,12 +1302,17 @@ export class EventMapper {
     this.flashedNow.clear();
     this.lockRank.clear();
     this.sig.shoved.clear();
+    this.shovesNow.clear();
+    for (const [id, until] of this.cryMuteUntil) if (until < this.tick) this.cryMuteUntil.delete(id);
     let closing: { id: number; side: Side; x: number }[] | null = null;
     for (const ev of events) {
       if (ev.e === 'glanced') this.glancesNow.set(`${ev.sourceId}>${ev.id}`, ev);
       else if (ev.e === 'abilityUsed' && ev.ability === 'periodicShieldAura') {
         const u = unit(ev.id);
-        if (u && isWarCry(this.content.units[u.card])) this.warCriesNow.add(u.side);
+        if (u && isWarCry(this.content.units[u.card])) {
+          this.warCriesNow.add(u.side);
+          this.cryMuteUntil.set(ev.id, ev.tick + Math.ceil(signatureTuning(this.feel).warCryMuteMs / 50));
+        }
       } else if (ev.e === 'testudo' && ev.phase === 'closing') {
         const u = unit(ev.id);
         if (u) (closing ??= []).push({ id: ev.id, side: u.side, x: u.x });
@@ -1309,7 +1328,7 @@ export class EventMapper {
   /** An attack starts (A18.17.3): a charge swing or a shove swing waits for its hit; an aimed shot shows its aim. */
   private sigAttack(ev: Extract<SimEvent, { e: 'attackStarted' }>, u: UnitInfo, atk: AttackDef | undefined, unit: (id: number) => UnitInfo | undefined, out: ViewAction[]): void {
     if (ev.charge || ev.shove) {
-      this.sig.swing(ev.id, { targetId: ev.targetId, impactTick: ev.tick + ev.windupTicks, charge: ev.charge === true, shove: ev.shove === true, knockback: atk?.shove?.knockback ?? 20 });
+      this.sig.swing(ev.id, { targetId: ev.targetId, impactTick: ev.tick + ev.windupTicks, charge: ev.charge === true, shove: ev.shove === true, knockback: atk?.shove?.knockback ?? 0 });
     }
     if (ev.attackIndex !== 0) return;
     if (!atk?.aim || ev.windupTicks <= 0) {
@@ -1333,8 +1352,10 @@ export class EventMapper {
       this.rule('sig.charge.hit', { at: h.at, victim: ev.targetId, attacker: ev.sourceId, ...(h.dir ? { dir: h.dir } : {}), opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.aDef)] }, x: h.x, ...(h.contact ? { contact: h.contact } : {}) }, out);
     }
     if (swing?.shove) {
-      // the shove: dust at the target's feet along the push, its knockback drawn as a slide (the view)
+      // the shove: dust at the target's feet along the push, its knockback drawn as a slide (the view); one that pushes
+      // nobody staggers its victim (its zero-length `knockback`, after the damage)
       this.sig.shoved.add(ev.targetId);
+      this.shovesNow.set(ev.targetId, h.dirX);
       this.rule('sig.shove.hit', { at: { k: 'unit', id: ev.targetId, part: 'feet' }, opts: { dir: h.dirX, size: SIZE_CODE[bodySizeOf(h.vDef)], distance: swing.knockback }, x: h.x, gapKey: String(ev.targetId) }, out);
     }
     if (h.srcAtk?.shatter) {
@@ -1367,6 +1388,12 @@ export class EventMapper {
     const t = signatureTuning(this.feel);
     const sound = def ? t.warCrySounds[def.age] : undefined;
     if (sound) out.push({ a: 'sound', id: sound, x: u.x, gap: { key: `sig.warcry:${u.side}`, gapMs: 600 } });
+  }
+
+  /** Is this troop's attack sound held back (it cried a War Cry a moment ago: its cry is not its attack note)? */
+  private cryMuted(id: number, tick: number): boolean {
+    const until = this.cryMuteUntil.get(id);
+    return until !== undefined && tick <= until;
   }
 
   /** A shield stopped part of a shot (A18.17.3-6): the glance at the shield and, for the troops it covers, the arc. */

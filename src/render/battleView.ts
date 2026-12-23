@@ -2558,6 +2558,16 @@ export class BattleView {
         }
         return;
       }
+      case 'unitStagger': {
+        // F1 (items 51/52): a shove that pushes nobody: the victim reels on its feet and its swing breaks off (a view
+        // without `stagger` takes it as a medium hit's reaction)
+        const e = this.units.get(a.id);
+        if (!e || e.dying || e.fort) return;
+        const cv = e.view as CombatView;
+        if (typeof cv.stagger === 'function') cv.stagger(a.dir, a.spoiled === true);
+        else cv.react?.('medium', a.dir);
+        return;
+      }
       case 'kick': {
         // A3: a directional kick only for what the player can see
         const at = this.anchor(a.at);
@@ -4166,6 +4176,11 @@ export interface CombatView {
   react?(tier: HitTier, dir: 1 | -1, kind?: string, effective?: boolean): void;
   /** A2/A8: a lift arc of the body over `ms` (x is the battle view's); `onLand` fires on touch-down. */
   airborne?(o: { ms: number; liftLu: number; kind: 'knockback' | 'pounce' | 'leap'; tumble: boolean; onLand?: () => void }): void;
+  /**
+   * F1 (items 51/52): a shove's stagger: a reel back on the feet along `dir` (world), the pending swing cut short;
+   * `spoiled`: the swing broke off (the sim cancelled a windup).
+   */
+  stagger?(dir: 1 | -1, spoiled: boolean): void;
   /** A4: a death with weight: the fall along `dir`, a landing beat, then the body lies `lieMs` and fades over `fadeMs`. */
   dieWith?(o: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void }): void;
 }

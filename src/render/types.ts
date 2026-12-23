@@ -159,6 +159,12 @@ export type ViewAction =
   | { a: 'unitDie'; id: number; dir?: 1 | -1; tier?: Exclude<HitTier, 'kill'>; heavy?: boolean; size?: BodySize }
   /** A sim knockback (A2): the drawn x follows the sim's jump of `dx` lu over `ms` instead of in one tick, with a hop. */
   | { a: 'unitKnock'; id: number; dx: number; ms: number }
+  /**
+   * A shove that pushes nobody staggers its victim (signatures, A18.17.3; F1): a reel back on its feet along `dir`
+   * (the world direction of the shove), its pending swing cut short; `spoiled` when the sim says the shove cancelled a
+   * windup (the swing breaks off with a fizzle). A pose on the unit, not particles: it shows in Lite and Reduce motion.
+   */
+  | { a: 'unitStagger'; id: number; dir: 1 | -1; spoiled?: true }
   /** A directional screen kick (A3) along `dir`, if `at` is in view; the director keeps one per about 120 ms. */
   | { a: 'kick'; px: number; dir: Pt; at: Anchor }
   /**

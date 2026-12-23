@@ -131,8 +131,9 @@ describe('signatures in the battle view: drop-1 content', () => {
     const ground = s.view.layers.ground.children[0];
     expect(ground?.label).toBe('fx.formation_band');
     expect(ground?.visible).toBe(true);
-    // broken at tick 41: it lingers a moment (300 ms), then exits
-    runTo(s, 44);
+    // broken at tick 41: it lingers half a second (F1: a formation the sim breaks and forms again keeps its band),
+    // then exits
+    runTo(s, 49);
     expect(s.view.layers.ground.children.some((c) => c.label === 'fx.formation_band' && !c.destroyed)).toBe(true);
     runTo(s, 50);
     frames(s, 40);
@@ -240,6 +241,43 @@ describe('signatures in the battle view: drop-1 content', () => {
     expect(chargePipsMade()).toBe(2);
     expect(s.art.effects('fx.formation_glyph')).toHaveLength(0);
     s.view.destroy();
+  });
+
+  it('a lone shield lays its Cover zone behind it while a friendly shooter stands in its 60 lu; a wall reaches 100', () => {
+    const zones = (v: BattleView): Container[] => v.layers.ground.children.filter((c): c is Container => c.label === 'fx.cover_zone' && !c.destroyed && c.visible);
+    const shield = spawn(1, 0, 'hide_shield', 520_000);
+    // a slinger 40 lu behind the lone shield: covered (after 200 ms the zone shows, from the shield back over 60 lu)
+    const near = setup({ events: [shield, spawn(2, 0, 'pebbler', 480_000), { tick: 90, e: 'queueChanged', side: 0 } as SimEvent] });
+    runTo(near, 2);
+    frames(near, 4);
+    expect(zones(near.view)).toHaveLength(0);
+    runTo(near, 8);
+    frames(near, 20);
+    const z = zones(near.view);
+    expect(z).toHaveLength(1);
+    expect(near.art.effects('fx.cover_zone')[0]).toMatchObject({ side: 0 });
+    // it lies at the shield and runs back down the lane (the part's own way for a troop facing right), 60 lu long
+    expect(z[0]?.scale.x).toBeCloseTo(0.6, 2);
+    near.view.destroy();
+    // a slinger 80 lu behind a lone shield is out of its reach; one ahead of it is not covered at all
+    for (const x of [440_000, 560_000]) {
+      const far = setup({ events: [shield, spawn(2, 0, 'pebbler', x), { tick: 90, e: 'queueChanged', side: 0 } as SimEvent] });
+      runTo(far, 12);
+      frames(far, 20);
+      expect(zones(far.view), String(x)).toHaveLength(0);
+      far.view.destroy();
+    }
+    // in a Shield Wall the same slinger 80 lu behind the front shield stands in the wall's reach (100 lu behind each)
+    const wall = setup({
+      events: [shield, spawn(3, 0, 'shield_bearer', 494_000), spawn(2, 0, 'pebbler', 440_000), { tick: 2, e: 'formed', side: 0, kind: 'shieldWall', ids: [1, 3] } as SimEvent, { tick: 90, e: 'queueChanged', side: 0 } as SimEvent],
+    });
+    runTo(wall, 16);
+    frames(wall, 30);
+    const w = zones(wall.view);
+    expect(w).toHaveLength(1);
+    // from the front shield back past the rear one's reach: 26 + 100 lu
+    expect(w[0]?.scale.x).toBeCloseTo(1.26, 1);
+    wall.view.destroy();
   });
 
   it('two formations of one kind standing end to end show one glyph, over the frontmost, and both bands', () => {

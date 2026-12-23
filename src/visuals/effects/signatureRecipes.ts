@@ -14,8 +14,9 @@
  *   and the shot flipping off back toward the shooter (a stone bounces). `dir` is the shot's world direction.
  * - `fx.cover_arc` `{ dir, length, side }` over the troops a shield covers, only when it stops a shot: a faint team
  *   arc sweeping from the shield top back over `length` lu. `dir` is the covering troop's facing.
- * - `fx.hardened_clink` `{ dir, mat, tier }` at the contact point: a dull grey tink and a ring, a few slow sparks or a
- *   tuft of hide: a small hit bouncing off armour (it replaces the contact spark of light and medium hits).
+ * - `fx.hardened_clink` `{ dir, mat, tier }` at the contact point: a dull grey star and ring as big as the impact
+ *   they replace, a few slow sparks or a tuft of hide: a small hit Hardened cut (the contact spark of light and medium
+ *   hits; F1: as big as an impact, so it reads in a melee).
  * - `fx.shatter` `{ dir, mat, pop, size }` at the contact point: a crack star, shield shards along the blow, and with
  *   `pop: 1` a shield bubble bursting into pale shards.
  * - `fx.aim_line` `{ side, durationMs }` on an aimed shot's target: brackets closing in over the aim. The line from the
@@ -28,6 +29,9 @@
  * - `fx.plunder_coins` at the enemy base where a plundering hit lands: coins leaping out with a glint.
  * - `fx.formation_band` `{ side, durationMs, out }` under a formation: a faint team band 100 lu long that the view
  *   stretches over the members (`root.scale.x`).
+ * - `fx.cover_zone` `{ side, out }` (F1) on the ground behind a shield while a friendly shooter stands in its reach: a
+ *   faint team zone 100 lu long from the shield back, which the view stretches over the reach (`root.scale.x`).
+ * - `fx.swing_fizzle` `{ dir }` (F1) on a troop whose swing a shove spoiled: the swing's arc breaking off with a puff.
  * - `fx.shield_glance` `{ dir, shot, stick }`: the Legion's glance, bronze, louder in shape than a lone shield's.
  * - `fx.tortoise_lock` `{ dir, delayMs }` at a legionary's feet: the slam's dust and the clack along the shield tops.
  * - `fx.formation_glyph` `{ kind, side, out }` and `fx.state_icon` `{ kind, side, out }`: the formation's glyph over its
@@ -50,6 +54,7 @@ import { arcBand, blob, circle, ellipse, join, limb, poly, rect, reversePath, rr
 import { part } from '../parts/registry';
 import type { PuppetDef } from '../types';
 import type { FxKit } from './powerRecipes';
+import { SPARK_TIER_SCALE } from './combat';
 import type { CustomFx, CustomFxContext, FxRecipe, ParticleSpec, SpriteSpec } from './recipes';
 import { FX_ZONES } from './sprites';
 
@@ -165,6 +170,21 @@ part('fx.sig.p.band', [
 /** The band's rim: a thin ellipse ring. */
 part('fx.sig.p.bandRim', [{ d: join(ellipse(0, 0, 50, 7.4), reversePath(ellipse(0, 0, 49, 6.5))), zone: 'white', line: 0, shade: false, light: false }]);
 
+/**
+ * F1: a Cover zone on the ground (tinted with the team colour), from the shield at x 0 back to x -100, 14 lu deep: six
+ * stacked slices, so it is strongest at the shield (about 40%) and fades toward the back of its reach.
+ */
+part(
+  'fx.sig.p.zone',
+  [100, 83, 67, 50, 33, 17].map((len) => ({ d: rrect(-len, -7, len, 14, 7), zone: 'white', line: 0, alpha: 0.085, shade: false as const, light: false as const })),
+);
+/** The zone's rim (a thin outline of its whole reach) and its front edge (the shield's line on the ground). */
+part('fx.sig.p.zoneRim', [{ d: join(rrect(-100, -7, 100, 14, 7), reversePath(rrect(-99.2, -6.2, 98.4, 12.4, 6.2))), zone: 'white', line: 0, shade: false, light: false }]);
+part('fx.sig.p.zoneEdge', [{ d: rrect(-1.5, -7.6, 3, 15.2, 1.5), zone: 'white', line: 0, shade: false, light: false }]);
+
+/** F1: one piece of a swing's arc (a 40 degree slice of a ring of radius 9, centred on +x): a spoiled swing breaking off. */
+part('fx.sig.p.arcSeg', [{ d: arcBand(0, 0, 8.1, 9.7, -20, 20), zone: 'white', line: 0, shade: false, light: false }]);
+
 /** One corner bracket of an aim reticle (its corner at the origin, arms along +x and +y). */
 part('fx.sig.p.bracket', [{ d: poly([0, 0, 4.6, 0, 4.6, 1.3, 1.3, 1.3, 1.3, 4.6, 0, 4.6]), zone: 'white', line: 0.7, shade: false, light: false }]);
 
@@ -175,6 +195,15 @@ part('fx.sig.p.shout', [{ d: arcBand(0, 0, 8, 9.6, -52, 52), zone: 'white', line
 part('fx.sig.p.shieldPip', [
   { d: blob([-3.6, -3.4, 0, -4.3, 3.6, -3.4, 3.2, 1.0, 0, 4.2, -3.2, 1.0], 0.7), zone: 'white', line: 0.9 },
   { d: rect(-0.45, -3.2, 0.9, 6.6), zone: '#B8B0A0', line: 0, shade: false, light: false },
+]);
+
+/**
+ * A Hardened clink's star (F1): blunt, cool grey with a darker rim, the size of an impact star (radius 7): it reads on a
+ * grey hide or plate, and as dull next to the warm white star of a blow that gets through.
+ */
+part('fx.sig.p.clinkStar', [
+  { d: star(0, 0, 7, 3.9, 6, 0), zone: '#C3C7CC', line: 1.3, shade: false, light: false },
+  { d: circle(0, 0, 2.5), zone: '#E3E5E8', line: 0, shade: false, light: false },
 ]);
 
 /** The disc under a glyph or state icon (white, tinted with the team colour; its outline darkens with the tint). */
@@ -269,18 +298,30 @@ function glyphLayer(l: GlyphLayer): { d: string; zone: string; line: number; sha
   return { d: l.d, zone: l.zone === 'dark' ? 'dark' : 'white', line: l.line ?? 0, shade: false, light: false };
 }
 
-/** The lane parts of a glyph: the white shape alone (the plate is its own sprite). */
+/**
+ * F1 (review 9b, colour vision): the white shape gets an ink rim, so it reads at 3:1 or better on any team disc (the
+ * enemy's pale orange or yellow disc gave the bare white shape 1.6 to 2.9:1). The rim is the shape's own outline drawn
+ * under it in the warm near-black `pitch`, `rimLu` wide (half outside the shape): about 1 px at the size it is drawn.
+ */
+function inkedGlyph(layers: readonly GlyphLayer[], rimLu: number): { d: string; zone: string; line: number; shade: false; light: false }[] {
+  return [...layers.map((l) => ({ d: l.d, zone: 'pitch', line: rimLu, shade: false as const, light: false as const })), ...layers.map(glyphLayer)];
+}
+/** The ink rim's width (lu) on a formation glyph (drawn at `glyphPx`, 20 px) and on a state pip (`iconPx`, 13 px). */
+export const GLYPH_RIM_LU = 2;
+export const PIP_RIM_LU = 2.8;
+
+/** The lane parts of a glyph: the white shape on its ink rim (the plate is its own sprite). */
 const formationGlyphPart = (g: SigFormationGlyph): string => `fx.sig.p.glyph.${g}`;
 const stateIconPart = (s: SigStateIcon): string => `fx.sig.p.state.${s}`;
-for (const g of SIG_FORMATION_GLYPHS) part(formationGlyphPart(g), FORMATION_GLYPH_LAYERS[g].map(glyphLayer));
-for (const s of SIG_STATE_ICONS) part(stateIconPart(s), STATE_ICON_LAYERS[s].map(glyphLayer));
+for (const g of SIG_FORMATION_GLYPHS) part(formationGlyphPart(g), inkedGlyph(FORMATION_GLYPH_LAYERS[g], GLYPH_RIM_LU));
+for (const s of SIG_STATE_ICONS) part(stateIconPart(s), inkedGlyph(STATE_ICON_LAYERS[s], PIP_RIM_LU));
 
-// The manifest icons: white on a team disc, like `icon.role.<group>` (parts/shared.ts)
+// The manifest icons: white on a team disc, like `icon.role.<group>` (parts/shared.ts), with the lane glyph's ink rim
 const teamDisc = { d: circle(0, 0, 8.6), zone: 'team', line: 1.6, shade: false as const, light: false as const };
-for (const g of SIG_FORMATION_GLYPHS) part(`icon.formation.${g}`, [teamDisc, ...FORMATION_GLYPH_LAYERS[g].map(glyphLayer)]);
-part('icon.state.charging', [teamDisc, ...STATE_ICON_LAYERS.charging.map(glyphLayer)]);
-part('icon.state.aiming', [teamDisc, ...STATE_ICON_LAYERS.aiming.map(glyphLayer)]);
-part('icon.raid', [teamDisc, ...STATE_ICON_LAYERS.raid.map(glyphLayer)]);
+for (const g of SIG_FORMATION_GLYPHS) part(`icon.formation.${g}`, [teamDisc, ...inkedGlyph(FORMATION_GLYPH_LAYERS[g], GLYPH_RIM_LU)]);
+part('icon.state.charging', [teamDisc, ...inkedGlyph(STATE_ICON_LAYERS.charging, GLYPH_RIM_LU)]);
+part('icon.state.aiming', [teamDisc, ...inkedGlyph(STATE_ICON_LAYERS.aiming, GLYPH_RIM_LU)]);
+part('icon.raid', [teamDisc, ...inkedGlyph(STATE_ICON_LAYERS.raid, GLYPH_RIM_LU)]);
 
 /** The palette the icon puppets bake with (A11 effect zones plus the UI cream and gold). */
 const ICON_PALETTE: Record<string, number> = { ...FX_ZONES, bone: 0xede3c8, gold: 0xe6c45c, plate: 0x3a3656, ink: 0x4a3f36 };
@@ -312,6 +353,9 @@ export const SIGNATURE_ICON_PUPPETS: readonly PuppetDef[] = [
 /** The parts the custom players draw themselves (the colour-rule test rasterises them). */
 export const SIGNATURE_PARTS: readonly string[] = [
   'fx.sig.p.burst',
+  'fx.sig.p.zone',
+  'fx.sig.p.zoneRim',
+  'fx.sig.p.zoneEdge',
   'fx.sig.p.crack',
   'fx.sig.p.shard',
   'fx.sig.p.shieldFace',
@@ -753,12 +797,15 @@ class CoverArcFx implements CustomFx {
 // fx.hardened_clink
 
 export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean, reduce: boolean): FxRecipe {
-  const s = [0.85, 1, 1.12, 1.2][tier] ?? 1;
+  // F1 (review 9: Hardened could not be seen in a melee): the star and the ring of the blunt impact of the same tier
+  // (`SPARK_TIER_SCALE`), as big, but a dull grey with a darker rim and no bloom: a blow that hit armour, not a body.
+  // Sprites only, so Lite and Reduce motion keep the whole tell (they grow in place); the chips below are extra.
+  const s = SPARK_TIER_SCALE[tier] ?? 1;
   const v = reduce ? 0.6 : 1;
+  const star = 0.9 * s;
   const sprites: SpriteSpec[] = [
-    // a dull grey-white tink (smaller and greyer than a contact spark: the blow did not get through)
-    { sprite: 'fx.p.glint', life: 130, jitter: { r: 25 }, keys: [{ t: 0, sx: 0.3 * s, sy: 0.3 * s, a: 1 }, { t: 0.3, sx: 0.72 * s, sy: 0.72 * s, a: 1 }, { t: 1, sx: 0.8 * s, sy: 0.8 * s, a: 0 }], tint: 0xf2efe8 },
-    k.ring(0.95 * s, 150, 0xd6d0c4, 0.9),
+    { sprite: 'fx.sig.p.clinkStar', life: 120, jitter: { r: 25, s: [0.92, 1.08] }, keys: [{ t: 0, sx: 0.35 * star, sy: 0.35 * star, a: 1 }, { t: 0.3, sx: star, sy: star, a: 1 }, { t: 1, sx: 1.12 * star, sy: 1.12 * star, a: 0 }] },
+    k.ring(1.3 * s, 190, 0xaeb3b9, 0.85),
   ];
   const particles: ParticleSpec[] = [];
   if (!lite) {
@@ -771,6 +818,39 @@ export function clinkRecipe(k: FxKit, hide: boolean, tier: number, lite: boolean
     }
   }
   return { id: `fx.hardened_clink/${hide ? 'hide' : 'metal'}/${tier}${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 380, sprites, particles };
+}
+
+// ---------------------------------------------------------------------------------------------
+// fx.swing_fizzle
+
+/**
+ * F1 (review 9: "a small 'spoiled' fizzle, the attacker's weapon trail breaking off"): at a staggered troop's body,
+ * facing its foe (`dir`), the arc its spoiled swing would have drawn breaks into three pieces that spread and fade, with
+ * a grey puff where it broke (a few grey sputters besides, not in Lite). The pieces and the puff are sprites, so Lite
+ * keeps the whole tell; Reduce motion keeps them where they broke (they only fade).
+ */
+export function fizzleRecipe(k: FxKit, lite: boolean, reduce: boolean): FxRecipe {
+  const spread = reduce ? 0 : 1;
+  const seg = (r0: number, dr: number, dy: number, delay: number): SpriteSpec => ({
+    sprite: 'fx.sig.p.arcSeg',
+    life: 230,
+    delay,
+    keys: [
+      { t: 0, r: r0, sx: 1, sy: 1, a: 1 },
+      { t: 0.35, r: r0 + dr * 0.5 * spread, y: dy * 0.4 * spread, sx: 1.06, sy: 1.06, a: 0.95 },
+      { t: 1, r: r0 + dr * spread, y: dy * spread, sx: 1 + 0.16 * spread, sy: 1 + 0.16 * spread, a: 0 },
+    ],
+    tint: 0xeef0f2,
+  });
+  const sprites: SpriteSpec[] = [
+    seg(-46, -16, -2, 0),
+    seg(0, 0, 3.5, 20),
+    seg(46, 16, -1, 40),
+    { sprite: 'fx.p.disc', life: 260, delay: 30, keys: [{ t: 0, x: 9, sx: 0.12, sy: 0.12, a: 0.55 }, { t: 1, x: 9 + 2 * spread, y: -2 * spread, sx: reduce ? 0.3 : 0.5, sy: reduce ? 0.3 : 0.5, a: 0 }], tint: 0xb9b4ad },
+  ];
+  const particles: ParticleSpec[] = [];
+  if (!lite) particles.push({ ...k.sparks(3, [30 * (reduce ? 0.6 : 1), 70 * (reduce ? 0.6 : 1)], 'fx.p.spark', [-120, -60]), tint: 0xc9c5bf, gravity: 260, life: [120, 220] });
+  return { id: `fx.swing_fizzle${lite ? '/lite' : ''}${reduce ? '/reduce' : ''}`, durationMs: 320, sprites, particles };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1103,6 +1183,67 @@ class BandFx implements CustomFx {
   }
 }
 
+/**
+ * F1 (review 9, item 1): `fx.cover_zone` `{ side, out, reduce }`, the Cover zone the view lays on the ground behind a
+ * shield while a friendly shooter stands in it. The view places it at the shield and stretches it over the reach
+ * (`root.scale.x`, negative behind a troop facing left); it sweeps back from the shield as it shows (Reduce motion: a
+ * fade) and fades out with `out: 1`.
+ */
+class CoverZoneFx implements CustomFx {
+  private t = 0;
+  private readonly zone: Sprite;
+  private readonly rim: Sprite;
+  private readonly edge: Sprite;
+  private readonly dur: number;
+  private readonly out: boolean;
+  private readonly reduce: boolean;
+  done = false;
+
+  constructor(ctx: CustomFxContext) {
+    const o = ctx.o;
+    this.dur = Math.max(1, o['durationMs'] ?? 600_000);
+    this.out = flag(o, 'out');
+    this.reduce = flag(o, 'reduce');
+    const team = ctx.teamColor(o['side'] ?? 0);
+    this.zone = ctx.sprite('fx.sig.p.zone');
+    this.zone.tint = team;
+    this.rim = ctx.sprite('fx.sig.p.zoneRim');
+    this.rim.tint = mixRgb(team, WHITE, 0.4);
+    this.edge = ctx.sprite('fx.sig.p.zoneEdge');
+    this.edge.tint = mixRgb(team, WHITE, 0.3);
+    ctx.layer.addChild(this.zone, this.rim, this.edge);
+    this.update(0);
+  }
+
+  update(dtMs: number): void {
+    if (this.done) return;
+    this.t += dtMs;
+    let a: number;
+    let sweep: number;
+    if (this.out) {
+      const u = Math.min(1, this.t / 240);
+      a = 1 - u;
+      sweep = 1;
+      if (u >= 1) this.done = true;
+    } else {
+      a = Math.min(1, this.t / 160);
+      sweep = this.reduce ? 1 : 0.2 + 0.8 * easeOut(Math.min(1, this.t / 280));
+      if (this.t >= this.dur) this.done = true;
+    }
+    this.zone.scale.set(sweep, 1);
+    this.rim.scale.set(sweep, 1);
+    this.zone.alpha = a;
+    this.rim.alpha = 0.34 * a;
+    this.edge.alpha = 0.85 * a;
+  }
+
+  destroy(): void {
+    this.zone.destroy();
+    this.rim.destroy();
+    this.edge.destroy();
+  }
+}
+
 function easeOutBack(u: number, s = 1.70158): number {
   const x = u - 1;
   return 1 + (s + 1) * x * x * x + s * x * x;
@@ -1189,6 +1330,7 @@ export function signatureVariantRecipes(k: FxKit): FxRecipe[] {
       for (let tier = 0; tier < 4; tier++) for (const hide of [false, true]) out.push(clinkRecipe(k, hide, tier, lite, reduce));
       for (let v = 0; v < SIG_WAR_CRIES.length; v++) out.push(warCryRingRecipe(k, v, 200, lite, reduce), warCryShoutRecipe(v, lite, reduce));
       out.push(tortoiseLockRecipe(k, lite, reduce));
+      out.push(fizzleRecipe(k, lite, reduce));
     }
   }
   return out;
@@ -1212,6 +1354,9 @@ export const SIGNATURE_FX_IDS = [
   'fx.tortoise_lock',
   'fx.formation_glyph',
   'fx.state_icon',
+  // F1 (the fix round before the switch-on, PLAN section 10.3): the Cover zone and a spoiled swing's fizzle
+  'fx.cover_zone',
+  'fx.swing_fizzle',
 ] as const;
 
 /**
@@ -1268,6 +1413,18 @@ export function signatureFxRecipes(k: FxKit): FxRecipe[] {
       },
     },
     { id: 'fx.cover_arc', durationMs: 380, maxInstances: 1, custom: (ctx) => new CoverArcFx(ctx) },
+    // F1: the Cover zone (a loop the view places, stretches and ends) and a spoiled swing's fizzle
+    { id: 'fx.cover_zone', durationMs: 600_000, maxInstances: 1, loops: true, custom: (ctx) => new CoverZoneFx(ctx) },
+    {
+      id: 'fx.swing_fizzle',
+      durationMs: 320,
+      maxInstances: 1,
+      custom: (ctx) => {
+        const [lite, reduce] = motion(ctx.o);
+        ctx.play(cached(`fizzle|${lite}|${reduce}`, () => fizzleRecipe(k, lite, reduce)), 0, 0);
+        return NOTHING;
+      },
+    },
     {
       id: 'fx.hardened_clink',
       durationMs: 380,

@@ -78,6 +78,10 @@ export interface SignatureTuning {
    * ms).
    */
   formationShow: { afterMs: number; lingerMs: number };
+  /** F1 (review 9b): a crier's attack sounds stay silent this long after its War Cry (a tune is its attack note). */
+  warCryMuteMs: number;
+  /** F1 (review 9): a blow Hardened cuts flashes the hide or plates this grey, this long (game ms). */
+  hardenedFlash: { color: number; ms: number };
   /** A War Cry's allies flash once in this colour and length. */
   warCryFlash: { color: number; ms: number };
   /** The War Cry sound by the crier's age (a horn, a tune, a fanfare; A18.17.10). */
@@ -94,13 +98,15 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   trailEveryMs: 240,
   weave: { ms: 200, lu: 14 },
   iconPx: 13,
-  glyphPx: 17,
+  glyphPx: 20,
   arcGapMs: 650,
   glanceGapMs: 70,
   chargeLeanDeg: 7,
   lockRippleMs: 40,
   glanceShudder: { on: true, gapMs: 260 },
-  formationShow: { afterMs: 250, lingerMs: 300 },
+  formationShow: { afterMs: 250, lingerMs: 500 },
+  warCryMuteMs: 600,
+  hardenedFlash: { color: 0xc6cacf, ms: 120 },
   warCryFlash: { color: 0xfff1d0, ms: 130 },
   warCrySounds: {},
 };
@@ -182,8 +188,11 @@ export interface SigSwing {
 
 /** How far past its impact tick a swing still claims its hit (a hit-stop never delays the sim; one tick of slack). */
 const SWING_SLACK_TICKS = 1;
-/** The same troops forming a formation again within this many ticks of its end do not lock again (300 ms). */
-export const RELOCK_TICKS = 6;
+/**
+ * The same troops forming a formation again within this many ticks of its end do not lock again (500 ms: the band and
+ * glyph linger as long, F1).
+ */
+export const RELOCK_TICKS = 10;
 
 export class SignatureState {
   /** Momentum troops charging now (A18.17.3), with the tick the charge began. */
@@ -198,6 +207,8 @@ export class SignatureState {
   readonly weaves = new Map<number, { tick: number; pastId: number }>();
   /** Units knocked back by a shove this batch (their knockback is drawn as a slide). */
   readonly shoved = new Set<number>();
+  /** How far a Shield Wall covers behind its members (lu): the content's `links.shieldWall.behindLu` (the mapper's). */
+  wallLu = 100;
   /** Shooters whose aim a stun or a knockback spoiled since the view last looked (it breaks their reticles). */
   readonly spoiled = new Set<number>();
   /** Legionaries whose own shield took a glance since the view last looked (their scutum shudders), with the tick. */
@@ -443,6 +454,11 @@ const RETICLE_PX = 13;
  * each with its Phalangite behind, are two Phalanxes to the sim): only the frontmost shows its glyph.
  */
 const LINE_GAP_LU = 30;
+/** F1: a troop whose first attack reaches this far is a shooter a shield covers (the A2.7 ranks' line, lu). */
+const RANKS_LINE_LU = 100;
+/** F1: a Cover zone shows once a shooter has stood in it this long, and lingers this long after (game ms). */
+const ZONE_AFTER_MS = 200;
+const ZONE_LINGER_MS = 400;
 /** Ticks a charge's pip waits: the sim forms a Wedge in the tick after its troops begin to charge (then no pip shows). */
 const CHARGE_PIP_SETTLE_TICKS = 2;
 
@@ -454,6 +470,11 @@ export class SignatureOverlay {
    * of it (the Wedge breaks at its first hit, while the rider behind still charges a few ticks: a pip then would blink).
    */
   private readonly wedgeCharges = new Set<number>();
+  /**
+   * F1 (review 9, item 1): the Cover zones on the ground, by the covering front's unit id: shown while a friendly
+   * shooter stands in it (`since`, `seen`: the game ms it began to and last did, for the show delay and the linger).
+   */
+  private readonly zones = new Map<number, { fx: EffectView | null; since: number; seen: number; length: number }>();
   private readonly shown = new Map<number, Shown>();
   private readonly leaving: EffectView[] = [];
   /** The poses last sent to each view (`stand|move`), so a view is told only on a change. */
@@ -500,6 +521,7 @@ export class SignatureOverlay {
     this.clockMs += gameDt;
     const { reduce } = this.host.motion();
     if (!reduce) this.marchPx = (this.marchPx + (AIM_MARCH_PX_S * gameDt) / 1000) % (AIM_DASH_PX + AIM_GAP_PX);
+    this.updateCoverZones(gameDt);
     this.updateTrails();
     this.updatePoses(gameDt);
     // formations first: a charger's pip gives way to the Wedge glyph shown this frame
@@ -622,6 +644,8 @@ export class SignatureOverlay {
     }
     for (const fx of this.leaving) fx.destroy();
     for (const r of this.reticles.values()) r.fx.destroy();
+    for (const z of this.zones.values()) z.fx?.destroy();
+    this.zones.clear();
     this.reticles.clear();
     this.pips.clear();
     this.wedgeCharges.clear();
@@ -943,6 +967,82 @@ export class SignatureOverlay {
     fx.playAt(at, { out: 1 });
     fx.root.scale.set(sx, sy);
     this.leaving.push(fx);
+  }
+
+  // -- F1 (review 9, item 1): the Cover zone on the ground behind a shield, while a friendly shooter stands in it
+
+  /**
+   * A lone Cover troop covers `behindLu` (60) behind its centre, a Shield Wall `wallLu` (100) behind each member
+   * (A18.17.3-5): while a friendly ground shooter (a first attack reaching the ranks' line, 100 lu) stands with its
+   * centre in that reach, a faint team-coloured zone lies on the ground from the shield back over it, so "my archers
+   * behind the wall take less" can be seen. One zone per covering front (a wall's frontmost member, else the troop),
+   * kept by that troop's id, so a lone shield's zone grows into its wall's. It shows once the shooter has stood in it
+   * `ZONE_AFTER_MS`, lingers `ZONE_LINGER_MS` after (a shooter stepping in and out does not blink it), and only near
+   * the view. A sprite on the ground: the same in Lite and with Reduce motion (which keeps only its fade).
+   */
+  private updateCoverZones(gameDt: number): void {
+    const fronts = new Map<number, { front: SigUnit; side: Side; lo: number; hi: number; reach: number }>();
+    const inWall = new Set<number>();
+    // the Shield Walls the overlay shows (or keeps a moment after they end): one zone from the front member back
+    for (const s of this.shown.values()) {
+      if (s.kind !== 'shieldWall') continue;
+      const members = s.ids.map((id) => this.host.unit(id)).filter((u): u is SigUnit => u !== undefined && !u.dying && !u.air);
+      if (members.length === 0) continue;
+      const dir = facingOf(s.side);
+      let front = members[0] as SigUnit;
+      let back = front;
+      for (const m of members) {
+        inWall.add(m.id);
+        if ((m.x - front.x) * dir > 0) front = m;
+        if ((m.x - back.x) * dir < 0) back = m;
+      }
+      fronts.set(front.id, { front, side: s.side, lo: back.x * dir - this.state.wallLu, hi: front.x * dir, reach: this.state.wallLu });
+    }
+    const shooters: SigUnit[] = [];
+    for (const u of this.host.units()) {
+      if (u.dying || u.air) continue;
+      if ((u.def?.attacks[0]?.range ?? 0) >= RANKS_LINE_LU) shooters.push(u);
+      const cover = abilityOf(u.def, 'cover');
+      if (!cover || inWall.has(u.id)) continue;
+      const dir = facingOf(u.side);
+      fronts.set(u.id, { front: u, side: u.side, lo: u.x * dir - cover.behindLu, hi: u.x * dir, reach: cover.behindLu });
+    }
+    const now = this.clockMs;
+    for (const [id, f] of fronts) {
+      const dir = facingOf(f.side);
+      const covered = shooters.some((u) => u.side === f.side && u.id !== f.front.id && u.x * dir <= f.hi && u.x * dir >= f.lo);
+      const z = this.zones.get(id);
+      if (!covered) continue;
+      if (z) z.seen = now;
+      else this.zones.set(id, { fx: null, since: now, seen: now, length: f.reach });
+    }
+    for (const [id, z] of this.zones) {
+      const f = fronts.get(id);
+      if (!f || now - z.seen > ZONE_LINGER_MS) {
+        this.zones.delete(id);
+        if (z.fx) this.retire(z.fx, this.host.unit(id) === undefined);
+        continue;
+      }
+      if (!z.fx && (now - z.since < ZONE_AFTER_MS || !this.host.near(f.front.drawX))) continue;
+      const dir = facingOf(f.side);
+      // the covered span: from the front shield back over its reach (a wall's: from its front member to its rear one's)
+      const span = f.hi - f.lo;
+      if (!z.fx) {
+        const reduce = this.host.motion().reduce;
+        const fx = this.host.art.createEffect('fx.cover_zone', { side: f.side, ...(reduce ? { reduce: 1 } : {}) });
+        this.host.layers.ground.addChild(fx.root);
+        fx.playAt({ x: 0, y: 0 }, { side: f.side, ...(reduce ? { reduce: 1 } : {}) });
+        z.fx = fx;
+        z.length = span;
+      }
+      // the zone's length eases to the span (a lone shield's 60 lu growing into its wall's 100), over about 200 ms
+      z.length += (span - z.length) * Math.min(1, gameDt / 70);
+      // the part runs from x 0 (the shield) back to x -100; on the shield's row
+      z.fx.root.position.set(f.front.drawX, f.front.y + 1);
+      z.fx.root.scale.set((dir * z.length) / 100, 1);
+      z.fx.root.visible = this.host.near(f.front.drawX);
+      z.fx.update(gameDt);
+    }
   }
 
   // -- the reticle of an aimed shot: it closes on the target over the wind-up and locks as the shot leaves; a stun or
