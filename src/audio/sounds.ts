@@ -30,10 +30,10 @@ export type SoundBus = 'sfx' | 'ui';
  * Siege, Last Stand, Legendary spawns, the end of the match); the capsule show; and `currency`, Amber and
  * Dust's collect moment (queue item 48, on the UI bus; its small sheet loads with the UI's).
  */
-export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'currency';
+export type SoundGroup = 'ui' | 'battle' | AgeId | 'match' | 'capsule' | 'currency' | 'signatures';
 
 /** Every group, in lazy render order after boot (the eight ages in match order, A17.8). */
-export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency'];
+export const SOUND_GROUPS: readonly SoundGroup[] = ['ui', 'battle', 'stone', 'bronze', 'medieval', 'match', 'gunpowder', 'industrial', 'modern', 'future', 'cosmic', 'capsule', 'currency', 'signatures'];
 
 /**
  * Groups rendered at boot (B7 with A17.17: UI and the first two ages, now Stone and Bronze, plus the
@@ -2151,6 +2151,132 @@ const DAMAGE_SOUNDS: Record<SoundId, SoundDef> = {
 export const DAMAGE_SOUND_IDS: readonly SoundId[] = Object.keys(DAMAGE_SOUNDS);
 
 /**
+ * Signatures drop 1 (DESIGN A18.17.10, docs/signatures/PLAN.md 10.3, F1-AUDIO): the sounds that tell the drop's
+ * mechanics apart, named by its content (`gladius_thrust`) and by the view's feel rules (`sig.*`,
+ * `tuning.signatures`). The recorded `signatures` sheet (`signatures.gen.ts`, ElevenLabs takes mastered with
+ * `tools/audio/eleven`) carries them; these ZzFX versions are the fallback while it decodes or where it cannot, and
+ * render on first use. Only drop-1 events play them (the release switch, A18.17.13). The War Cries hold their pitch
+ * (in the age's key: Stone C, Bronze and Medieval D) and are lower and longer than their criers' own attack notes.
+ */
+const SIG: Extra = { lazy: true };
+const SIGNATURE_SOUNDS: Record<SoundId, SoundDef> = {
+  // A charge's run-up by age: hooves breaking into a gallop (Medieval and later ages)...
+  charge_rise: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 150, 270, 370, 450, 520, 580].map((t, i) => at(t, { vol: 0.2 + 0.035 * i, freq: 260 * (1 + 0.05 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -4 })),
+    noiseBurst(200, { vol: 0.08, freq: 5200, attack: 0.15, sustain: 0.2, release: 0.15, tremolo: 0.6, repeat: 0.04, highpass: 3500 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // ...a chariot's wheels rattling up to speed (Bronze)...
+  charge_rise_bronze: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.2, freq: 300 * (1 + 0.05 * v), attack: 0.35, sustain: 0.2, release: 0.12, tremolo: 0.7, repeat: 0.03, slide: 0.6, lowpass: 2400 }),
+    ...[0, 180, 320, 430, 520].map((t, i) => at(t, { vol: 0.2 + 0.04 * i, freq: 220 * (1 + 0.05 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -4 })),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // ...and a beast's trampling with a snort (Stone).
+  charge_rise_stone: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 170, 310, 420, 510].map((t, i) => thump(t, 90 * (1 + 0.06 * v), 0.3 + 0.06 * i, 0.1, -1)),
+    noiseBurst(380, { vol: 0.16, freq: 900 * (1 + 0.05 * v), attack: 0.02, sustain: 0.06, release: 0.08, lowpass: 3000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // A shot glancing off a Cover troop's shield or a Shield Wall: a dull tock and a deflected whizz (not a hit).
+  shield_glance: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.4, freq: 600 * (1 + 0.06 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -3 }),
+    at(15, { vol: 0.12, freq: 2400 * (1 + 0.05 * v), attack: 0.005, sustain: 0.03, release: 0.08, shape: 'sin', slide: -12 }),
+  ]), { ...SIG, maxVoices: 3 }),
+  // A small blow on a Hardened troop: a muted knock that does not get through (softer than a body hit).
+  armour_clink: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.34, freq: 340 * (1 + 0.06 * v), attack: 0.001, release: 0.04, shape: 'tri', slide: -2 }),
+    noiseBurst(0, { vol: 0.12, freq: 3800, release: 0.015, highpass: 2800 }),
+  ]), { ...SIG, maxVoices: 3 }),
+  // A Shatter blow breaking a shield, a hide or a shield bubble: a crack and splinters (not the Anti-heavy crack).
+  shield_shatter: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.42, freq: 1200 * (1 + 0.05 * v), attack: 0.001, decay: 0.03, sustainVol: 0.3, release: 0.12, lowpass: 7000 }),
+    thump(0, 120 * (1 + 0.05 * v), 0.36, 0.15, -1),
+    noiseBurst(60, { vol: 0.18, freq: 2600, sustain: 0.12, release: 0.12, tremolo: 0.7, repeat: 0.025, lowpass: 8000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 90 }),
+  // An aimed shot's wind-up: a bow or crossbow creaking as it is drawn, and the click as it holds.
+  aim_draw: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.14, freq: 140 * (1 + 0.05 * v), attack: 0.08, sustain: 0.25, release: 0.06, shape: 'saw', tremolo: 0.5, repeat: 0.03, slide: 0.3, lowpass: 1800 }),
+    at(380, { vol: 0.3, freq: 1800 * (1 + 0.04 * v), attack: 0.001, release: 0.02, shape: 'square', lowpass: 6000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 300 }),
+  // The War Cries: a raw horn (Stone), a marching phrase on double pipes (Bronze), a herald's fanfare (Medieval).
+  warcry_horn: mix('signatures', mixVariants(3, (_v, k) => [
+    note(0, ['C3', 'C3', 'G2'][k] as string, { vol: 0.34, attack: 0.05, sustain: 0.5, release: 0.25, shape: 'saw', curve: 0.8, slide: 0.02, lowpass: 1400, tremolo: 0.08, repeat: 0.09 }),
+    note(0, ['C4', 'G3', 'G3'][k] as string, { vol: 0.12, attack: 0.08, sustain: 0.45, release: 0.25, shape: 'saw', lowpass: 2200 }),
+  ]), { ...MUSICAL, ...SIG, maxVoices: 1, gapMs: 1000 }),
+  warcry_tune: mix('signatures', mixVariants(3, (_v, k) => {
+    const reed: Zz = { attack: 0.015, release: 0.05, shape: 'saw', lowpass: 2600, tremolo: 0.06, repeat: 0.12 };
+    const lines = [['D4', 'F#4', 'A4', 'D5'], ['A3', 'D4', 'F#4', 'A4'], ['D4', 'E4', 'F#4', 'A4']] as const;
+    const line = lines[k] ?? lines[0];
+    return line.flatMap((n, i) => [
+      note(i * 170, n, { ...reed, vol: 0.2, sustain: i === 3 ? 0.3 : 0.1 }),
+      // the second pipe, a few cents sharp (the aulos is a double pipe)
+      note(i * 170, n, { ...reed, vol: 0.1, sustain: i === 3 ? 0.3 : 0.1 }, 0.08),
+    ]);
+  }), { ...MUSICAL, ...SIG, maxVoices: 1, gapMs: 1000 }),
+  warcry_fanfare: mix('signatures', mixVariants(3, (_v, k) => {
+    const horn: Zz = { attack: 0.02, release: 0.12, shape: 'saw', lowpass: 5200 };
+    const lines = [['A4', 'D5', 'F#5'], ['D5', 'F#5', 'A5'], ['A4', 'A4', 'D5']] as const;
+    const [a, b, c] = lines[k] ?? lines[0];
+    return [
+      note(0, a, { ...horn, vol: 0.28, sustain: 0.08 }),
+      note(150, b, { ...horn, vol: 0.3, sustain: 0.08 }),
+      note(300, c, { ...horn, vol: 0.34, sustain: 0.4, release: 0.25 }),
+    ];
+  }), { ...MUSICAL, ...SIG, maxVoices: 1, gapMs: 1000 }),
+  // A raider slipping past a shooter: a sharp whoosh over quick footfalls.
+  raid_dash: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.25, freq: 900 * (1 + 0.05 * v), attack: 0.12, sustain: 0.04, release: 0.14, slide: 3, lowpass: 5000 }),
+    ...[20, 95, 170, 245].map((t) => at(t, { vol: 0.18, freq: 420 * (1 + 0.05 * v), attack: 0.001, release: 0.03, shape: 'tri', slide: -3 })),
+  ]), { ...SIG, maxVoices: 2, gapMs: 200 }),
+  // Plunder: coins flying out of the enemy's base for your raider (bright), and out of yours for theirs (dull, falling).
+  plunder_coins: mix('signatures', mixVariants(3, (v) => [
+    coin(0, 1700 * (1 + 0.03 * v), 0.3),
+    coin(55, 2100 * (1 + 0.03 * v), 0.26),
+    coin(110, 1500 * (1 + 0.03 * v), 0.24),
+    noiseBurst(0, { vol: 0.1, freq: 4200, sustain: 0.12, release: 0.08, tremolo: 0.8, repeat: 0.02, highpass: 3000 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  plunder_loss: mix('signatures', mixVariants(3, (v) => [
+    ...[[0, 1100, 0.26], [90, 900, 0.22], [190, 700, 0.2]].map(([t, f, vol]) =>
+      at(t!, { vol, freq: f! * (1 + 0.03 * v), attack: 0.001, sustain: 0.02, release: 0.12, shape: 'tri', curve: 1.6, jump: -f! / 4, jumpTime: 0.04, lowpass: 3000 })),
+    at(0, { vol: 0.2, freq: 420 * (1 + 0.04 * v), attack: 0.01, sustain: 0.1, release: 0.2, shape: 'tri', slide: -1.5, lowpass: 1500 }),
+  ]), { ...SIG, maxVoices: 2, gapMs: 150 }),
+  // Formations locking: shields slammed into a wall, and a pike's butt thudding into the ground (the Phalanx).
+  shield_lock: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 70, 140].map((t, i) => at(t, { vol: 0.32, freq: (360 - 30 * i) * (1 + 0.05 * v), attack: 0.001, release: 0.07, shape: 'tri', slide: -3 })),
+    thump(140, 95 * (1 + 0.05 * v), 0.4, 0.14, -1),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  pike_set: mix('signatures', mixVariants(3, (v) => [
+    thump(0, 110 * (1 + 0.05 * v), 0.5, 0.12, -1),
+    at(0, { vol: 0.2, freq: 300 * (1 + 0.05 * v), attack: 0.001, release: 0.06, shape: 'tri', slide: -2 }),
+    noiseBurst(30, { vol: 0.14, freq: 1500, sustain: 0.08, release: 0.06, tremolo: 0.7, repeat: 0.02, lowpass: 5000 }),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  // A shove's stagger: a dull bash into the body and the victim's stumble (the hit sound plays with it).
+  stagger_thud: mix('signatures', mixVariants(3, (v) => [
+    thump(0, 100 * (1 + 0.06 * v), 0.55, 0.12, -1),
+    noiseBurst(60, { vol: 0.16, freq: 500, attack: 0.01, sustain: 0.05, release: 0.07, lowpass: 2200 }),
+  ]), { ...SIG, maxVoices: 3, gapMs: 60 }),
+  // The Legion (item 45 4.1): the shell's lock (four clacks 60 ms apart and a low thud), an arrow off a scutum (a
+  // dull tock with a bronze ping), the shell breaking (shields swung out, swords drawn) and the gladius's thrust.
+  legion_lock: mix('signatures', mixVariants(3, (v) => [
+    ...[0, 60, 120, 180].map((t, i) => at(t, { vol: 0.28, freq: (620 - 25 * i) * (1 + 0.05 * v), attack: 0.001, release: 0.045, shape: 'tri', slide: -2.5 })),
+    thump(190, 80 * (1 + 0.05 * v), 0.5, 0.18, -0.8),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  legion_glance: mix('signatures', mixVariants(3, (v) => [
+    at(0, { vol: 0.36, freq: 480 * (1 + 0.06 * v), attack: 0.001, release: 0.05, shape: 'tri', slide: -3 }),
+    at(5, { vol: 0.16, freq: 2900 * (1 + 0.04 * v), attack: 0.001, release: 0.16, shape: 'sin', curve: 1.5 }),
+  ]), { ...SIG, maxVoices: 3, gapMs: 60 }),
+  legion_break: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.24, freq: 700 * (1 + 0.05 * v), attack: 0.06, sustain: 0.05, release: 0.12, slide: 2, lowpass: 3000 }),
+    at(150, { vol: 0.12, freq: 3200 * (1 + 0.04 * v), attack: 0.02, sustain: 0.12, release: 0.08, shape: 'saw', tremolo: 0.3, repeat: 0.01, highpass: 2000 }),
+  ]), { ...SIG, maxVoices: 1, gapMs: 300 }),
+  gladius_thrust: mix('signatures', mixVariants(3, (v) => [
+    noiseBurst(0, { vol: 0.22, freq: 1500 * (1 + 0.05 * v), attack: 0.03, release: 0.06, slide: 4, lowpass: 6000 }),
+    thump(70, 140 * (1 + 0.06 * v), 0.4, 0.08, -1.2),
+  ]), SIG),
+};
+
+/** Signatures drop 1's ids (F1-AUDIO), for the DESIGN A13 row ("Signatures drop 1") and the tests. */
+export const SIGNATURE_SOUND_IDS: readonly SoundId[] = Object.keys(SIGNATURE_SOUNDS);
+
+/**
  * Content-wave sounds in the boot groups (the Stone and Bronze waves' attacks, turrets and powers) that skip
  * the boot ZzFX render (`docs/requests/done/audio-boot-budget.md`): the boot set was at 299.6 of its 300 ms
  * before the waves. The recorded sheets carry them; the ZzFX fallback renders on first use or when idle.
@@ -2173,7 +2299,10 @@ function withLazy(all: Record<SoundId, SoundDef>, ids: readonly SoundId[]): Reco
   return out;
 }
 
-export const sounds: Readonly<Record<SoundId, SoundDef>> = withLazy({ ...BASE_SOUNDS, ...MVP_SOUNDS, ...MOMENT_SOUNDS, ...COMBAT_SOUNDS, ...DAMAGE_SOUNDS, ...CURRENCY_SOUNDS }, LAZY_BOOT_SOUNDS);
+export const sounds: Readonly<Record<SoundId, SoundDef>> = withLazy(
+  { ...BASE_SOUNDS, ...MVP_SOUNDS, ...MOMENT_SOUNDS, ...COMBAT_SOUNDS, ...DAMAGE_SOUNDS, ...CURRENCY_SOUNDS, ...SIGNATURE_SOUNDS },
+  LAZY_BOOT_SOUNDS,
+);
 
 /** Every sound id in the manifest, in declaration order. */
 export const SOUND_IDS: readonly SoundId[] = Object.keys(sounds);

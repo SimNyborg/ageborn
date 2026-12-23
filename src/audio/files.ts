@@ -17,6 +17,7 @@
 import type { SoundId } from '@/contracts';
 import { MUSIC_FILES, SFX_FILES, SFX_SHEETS, type MusicFile, type SfxFileEntry, type SfxSheetFile } from './assets.gen';
 import { ELEVEN_MUSIC_FILES, ELEVEN_SFX_SHEETS } from './eleven.gen';
+import { RECORDED_SFX_FILES, RECORDED_SFX_SHEETS } from './recorded.gen';
 
 export { MUSIC_FILES, type MusicFile };
 
@@ -27,15 +28,21 @@ export interface SfxFiles {
   entries: Readonly<Record<SoundId, SfxFileEntry>>;
 }
 
-/** The files `tools/audio/build.py` produced. */
-export const sfxFiles: SfxFiles = { sheets: SFX_SHEETS, entries: SFX_FILES };
+/**
+ * The shipped effect files: the sheets `tools/audio/build.py` rendered (`assets.gen.ts`) and the groups made from
+ * recorded takes (`recorded.gen.ts`, `tools/audio/eleven/install_rec.py`: signatures drop 1's cues).
+ */
+export const sfxFiles: SfxFiles = {
+  sheets: { ...SFX_SHEETS, ...RECORDED_SFX_SHEETS },
+  entries: { ...SFX_FILES, ...RECORDED_SFX_FILES },
+};
 
 /**
  * AAC copies by Ogg source path (from the manifests' `alt`), the ElevenLabs test batch's files included (they play
  * behind the dev switch, `soundSet.ts`).
  */
 const ALT_SOURCES: ReadonlyMap<string, string> = new Map(
-  [...Object.values(SFX_SHEETS), ...Object.values(MUSIC_FILES), ...Object.values(ELEVEN_SFX_SHEETS), ...Object.values(ELEVEN_MUSIC_FILES)].flatMap((f) =>
+  [...Object.values(SFX_SHEETS), ...Object.values(RECORDED_SFX_SHEETS), ...Object.values(MUSIC_FILES), ...Object.values(ELEVEN_SFX_SHEETS), ...Object.values(ELEVEN_MUSIC_FILES)].flatMap((f) =>
     f.alt ? [[f.src, f.alt] as const] : [],
   ),
 );
