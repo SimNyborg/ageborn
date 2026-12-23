@@ -149,6 +149,14 @@ describe('held long-range balls (SIG-AI job 2)', () => {
     expect(plain.banking).toBe(true);
   });
 
+  it('makes no over-commit into a held ball it reads, where it would against the same army on Charge (F1-AI)', () => {
+    const forced = () => sigBrain({ tier: 7, book, tierOverride: { mistakeBp: 10000 } }).brain;
+    const held = decideAt(forced(), (tick) => lane({ tick, mine: [['footman', 400]], foes: ball(true) }), [1200]);
+    expect(held.mistake).not.toBe('overCommit');
+    const open = decideAt(forced(), (tick) => lane({ tick, mine: [['footman', 400]], foes: ball(true), foeStance: 'charge' }), [1200]);
+    expect(open.mistake).toBe('overCommit');
+  });
+
   it('sends no bait into a held long-range ball', () => {
     // A wave's worth banked, the gate passed and the enemy's Home ring full: the bait's cheap trains (score 16,000)
     // go into a ball without Long range troops, never into one with them.

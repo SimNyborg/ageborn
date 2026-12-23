@@ -225,30 +225,39 @@ export function coverBurst(v: View): boolean {
 // Answering Cover (F1-AI, review 9's "Cover walls get no answer")
 
 /**
- * A card's train bonus once an enemy Cover troop has shown (bp of score, tiers III+ like the raid bonus): the bot's
- * share of Cover's answers rises as the charge threat (×2) raises its share of charger answers. Review 9 measured the
- * defender's share of the named counters at 29.3% before a Cover troop showed and 28.9% after, against 5-10% → 25-41%
- * for chargers.
+ * A card's train bonus while enemy Cover troops stand on the lane (bp of score, tiers III+ like the raid bonus): the
+ * bot's share of Cover's answers rises as the charge threat (×2) raises its share of charger answers (review 9 measured
+ * the defender's share of the named counters at 29.3% before a Cover troop showed and 28.9% after, against 5-10% →
+ * 25-41% for chargers). It halves with each own answer already out or queued, as the role term does, so it adds
+ * answers without a stream of one card: always on once a Cover card was scouted, it made the Flailman (the Footman's
+ * named counter) the top card of 68 of Echo's age segments at tier VII, from 19.
  */
 export const COVER_ANSWER_BONUS = 4000;
 
 /**
- * The answers to the enemy's Cover troops the bot has seen (A18.17.3: Cover stops straight shots from the front):
- * the named counters of each Cover card scouted or on the lane (`signature.counters`), and any card whose first attack
- * splashes, arcs over the shield or shatters it. Null while no enemy Cover troop has shown.
+ * The answers to the enemy's Cover troops on the lane (A18.17.3: Cover stops straight shots from the front): the named
+ * counters of their cards (`signature.counters`), and any card whose first attack splashes, arcs over the shield or
+ * shatters it. Each card's train bonus ({@link COVER_ANSWER_BONUS}, halved per own answer out); null while no enemy
+ * Cover troop stands on the lane.
  */
-export function coverAnswers(v: View, book: CardBook): ((c: UnitCard) => boolean) | null {
+export function coverAnswers(v: View, book: CardBook): ((c: UnitCard) => number) | null {
   const named = new Set<CardId>();
   let seen = false;
-  const read = (id: CardId): void => {
-    if (!book.units[id]?.sig?.cover) return;
+  for (const u of v.foes) {
+    if (u.air || u.summoned || !u.def?.sig?.cover) continue;
     seen = true;
-    for (const x of book.content.units[id]?.signature?.counters ?? []) named.add(x);
-  };
-  for (const id of v.obs.foe.scouted ?? []) read(id);
-  for (const u of v.foes) read(u.card);
+    for (const x of book.content.units[u.card]?.signature?.counters ?? []) named.add(x);
+  }
   if (!seen) return null;
-  return (c) => named.has(c.id) || (c.shot !== null && (c.shot.area === 'splash' || c.shot.arc || c.shot.shatter));
+  const answers = (c: UnitCard): boolean => named.has(c.id) || (c.shot !== null && (c.shot.area === 'splash' || c.shot.arc || c.shot.shatter));
+  let out = 0;
+  for (const u of v.mine) if (u.def && answers(u.def)) out += 1;
+  for (const id of v.queue) {
+    const d = book.units[id];
+    if (d && answers(d)) out += 1;
+  }
+  const bonus = Math.trunc(COVER_ANSWER_BONUS / (1 + out));
+  return (c) => (answers(c) ? bonus : 0);
 }
 
 // ---------------------------------------------------------------------------------------------

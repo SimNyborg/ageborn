@@ -80,7 +80,6 @@ import type { Personality } from './personalities';
 import {
   atFlag,
   chargerComing,
-  COVER_ANSWER_BONUS,
   coverAnswers,
   coverBurst,
   coverOut,
@@ -931,7 +930,10 @@ export class Brain {
       if (want !== v.stance && !formUp) {
         const spot = want === 'hold' && t.movesFlag ? this.flagSpot(v, weak || facingBall || ballCharging, ropeSoon(obs, v.now)) : null;
         add(spot !== null && spot * MILLI !== v.holdP && !this.flagReverses(v, spot) ? { kind: 'stance', stance: want, holdP: spot } : { kind: 'stance', stance: want }, SCORE.stance);
-      } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS) {
+      } else if (want !== 'charge' && v.now - this.stanceTick >= OVERCOMMIT_AFTER_TICKS && !facingBall && !lrHeld && !shieldHeld) {
+        // Not into a held ball it reads (F1-AI): since a mistaken stance keeps the stance dwell, an over-commit into a
+        // held ball is a charge of 8 s or more into it, which made the shield and flag balls win 10 points more in
+        // Standard War (tier VII, n = 200: 38.5% → 48% and 8.5% → 19.5%); an impatient charge elsewhere stays.
         opts.overCommit = { kind: 'stance', stance: 'charge' };
       }
     }
@@ -1425,8 +1427,8 @@ export class Brain {
    * The signature rules of the train scores (A18.17.11; `signatures.ts`), each on drop-1 facts only:
    * - `style`: the General's style by signature (on content with the drop in play), added like a group bias;
    * - `bonus`: raids into an all-ranged army or a held line with no melee troop (III+), at most one raider in three
-   *   trains (F1-AI); the partner of a formation card trained in a banked wave (V+); Cover's answers once an enemy
-   *   Cover troop has shown (III+, F1-AI);
+   *   trains (F1-AI); the partner of a formation card trained in a banked wave (V+); Cover's answers while enemy
+   *   Cover troops stand on the lane (III+, F1-AI);
    * - `order`: Cover first (III+): in a banked wave or any burst of two or more trains (F1-AI), while no own Cover troop
    *   is out or queued, the Cover card goes ahead of every shooter.
    */
@@ -1447,7 +1449,7 @@ export class Brain {
       bonus: (c) =>
         (raiding && c.sig?.raider ? RAID_OPEN_BONUS : 0) +
         (pair && c.sig?.role && pair.includes(c.sig.role) ? PAIR_BONUS : 0) +
-        (answersCover?.(c) ? COVER_ANSWER_BONUS : 0),
+        (answersCover?.(c) ?? 0),
       order: (scored) => {
         if (!coverFirst) return;
         let shooter = -1;

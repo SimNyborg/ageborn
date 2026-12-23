@@ -12,7 +12,7 @@ import { Ledger } from '../ledger';
 import { BotMemory } from '../memory';
 import { BALANCED_WEIGHTS, personalityFor, weightsBp } from '../personalities';
 import { targetValue, type PowerContext } from '../scoring';
-import { COVER_ANSWER_BONUS, RAID_OPEN_BONUS, raidOpen, SHELL_POWER_BP } from '../signatures';
+import { COVER_ANSWER_BONUS, coverAnswers, RAID_OPEN_BONUS, raidOpen, SHELL_POWER_BP } from '../signatures';
 import { tierParams } from '../tiers';
 import { buildView } from '../view';
 import { liveBook, observation, sig1, sigBook, sigBrain, sigDecide, sigUnit, viewOf } from './sigHelpers';
@@ -56,19 +56,22 @@ describe('raids (A18.17.11): raiders into armies that cannot stop them', () => {
 
 describe('answering Cover (F1-AI, review 9: "Cover walls get no answer")', () => {
   const TRAY = ['bonker', 'pebbler', 'tuskback', 'atlatl_thrower', 'boulder_hurler'];
-  const lane = (scouted: string[]) =>
-    observation({ side: ME, tick: 1200, gold: 300 * MILLI, treasury: 3, tray: TRAY, foe: { scouted }, units: [sigUnit(FOE, 'pebbler', 1200)] });
-  const at = (tier: number, scouted: string[]) => sigDecide(sigBrain({ tier }).brain, lane(scouted));
+  const lane = (units: Observation['units'], queue: string[] = []) => viewOf(observation({ side: ME, tick: 1200, gold: 300 * MILLI, tray: TRAY, queue, units }));
+  const card = (id: string) => sigBook.units[id]!;
 
-  it('once an enemy Cover troop shows, its named counters and splash, arcs and Shatter score more (III+)', () => {
+  it('while enemy Cover troops stand on the lane, their named counters and splash, arcs and Shatter score more', () => {
+    expect(coverAnswers(lane([sigUnit(FOE, 'pebbler', 1200)]), sigBook)).toBeNull();
     // The Hide Shield's named counters include the Tuskback; the Atlatl Thrower arcs and splashes; the Boulder
     // Hurler shatters.
-    const seen = at(5, ['hide_shield']);
-    const none = at(5, []);
-    for (const id of ['tuskback', 'atlatl_thrower', 'boulder_hurler']) expect(trainScore(seen, id) - trainScore(none, id), id).toBe(COVER_ANSWER_BONUS);
-    for (const id of ['bonker', 'pebbler']) expect(trainScore(seen, id), id).toBe(trainScore(none, id));
-    // Tiers 0-II play no counters, so no answer either.
-    expect(trainScore(at(2, ['hide_shield']), 'atlatl_thrower')).toBe(trainScore(at(2, []), 'atlatl_thrower'));
+    const answer = coverAnswers(lane([sigUnit(FOE, 'hide_shield', 1200), sigUnit(FOE, 'pebbler', 1250)]), sigBook)!;
+    for (const id of ['tuskback', 'atlatl_thrower', 'boulder_hurler']) expect(answer(card(id)), id).toBe(COVER_ANSWER_BONUS);
+    for (const id of ['bonker', 'pebbler']) expect(answer(card(id)), id).toBe(0);
+  });
+
+  it('halves with each own answer out or queued, so it adds answers without a stream of one card', () => {
+    const cover = [sigUnit(FOE, 'hide_shield', 1200)];
+    expect(coverAnswers(lane([...cover, sigUnit(ME, 'atlatl_thrower', 300)]), sigBook)!(card('boulder_hurler'))).toBe(COVER_ANSWER_BONUS / 2);
+    expect(coverAnswers(lane([...cover, sigUnit(ME, 'tuskback', 300)], ['atlatl_thrower', 'boulder_hurler']), sigBook)!(card('atlatl_thrower'))).toBe(COVER_ANSWER_BONUS / 4);
   });
 });
 
