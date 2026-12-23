@@ -3579,3 +3579,17 @@ The orchestrator's decisions on T-U8, then item 55's batch Q1. Report: `docs/art
   the cost, and grass tufts, boulders or ferns were thinned to give the bytes to the near piece. The runtime cost does
   not grow: the strips keep their sizes, and the sprite and emitter counts stay the same or fall (Treasure Cove loses one
   crown sprite, Iron Valley one smoke emitter net).
+
+## The world's finish wave (Track WORLD-F; WP4 visuals art; 2026-12-23)
+
+- **Debris is the base's own.** A hit's or a crumble's chunks are pieces of the age's (or skin's) collapse kit once it
+  has loaded; the kit is asked for on the first hit or 4 s into the battle, never in the opening load. Palette rocks
+  stay as the fallback.
+- **A sheet may be packed for bytes.** A world module may set `LOOK_PACKER` (`world/pack_bytes.py`): the same frames,
+  placed for the smallest PNG8 within 1.5% of the shared packer's area. Only the Foundry uses it today (-22% at 1x).
+- **A kit may take its own finish** (`base_collapse.KIT_FINISH`) where the shared one breaks a check; dark woods in the
+  kits take no wood kind.
+- **Decorations loop only where their fiction moves.** A decoration that gains a `loop` may grow to the largest
+  decoration sheet shipped with one (192 x 104 at 1x); its team is held by the composed item. The tests list the
+  looping props; statues, cups, trophies and potted plants stand still. A loop may cut itself behind the body
+  (`occlude`).

@@ -669,3 +669,7 @@ IND_BASE_KINDS = {IRON: "iron", IRON_LT: "iron", IRON_DK: "iron", BRASS: "bronze
                   COPPER: "bronze", GOLD: "gold", WOOD: "wood", SACK: "cloth", "#5A4A3E": "leather"}
 LW.opt_in(MODULE, IND_BASE_KINDS, highlight=2.0,
           shade=dict(KWA.SHADE_WORLD, top=0.24, core=0.40, core_width=0.34, shadow=0.76))
+# (WORLD-F, the finish wave: the Foundry's bytes in the opening load) the four crumble frames packed side by side where
+# that encodes smaller, within 1.5% of the smallest sheet's pixels: the same pixels, about a fifth fewer bytes
+from world import pack_bytes as PB  # noqa: E402
+MODULE.LOOK_PACKER = PB.packer

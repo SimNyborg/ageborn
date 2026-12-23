@@ -1261,9 +1261,21 @@ def build_clockworks(rig, M):
     # a recessed panel a step darker framing each window, a stone string course between the two stages)
     yf = ty - tw
     g = Geo()
-    for x in (tx - tw + 3.4, tx + tw - 3.4):
+    for x in (tx + tw - 3.4,):
         box(g, (x, yf - 0.5, 188.0), (3.4, 1.0, 92.0), p=6, cuts=2)
     rig.part("body", g, CW_BRICK_LT, outline=0.4)
+    # (WORLD-F, the finish wave: REVIEW's nit, "bring back a lit corner") the lit corner as one pale stone pilaster
+    # with long-and-short quoins: a continuous strip 5.6 lu across the full height, and every other course of 18 lu a
+    # long block reaching 9 lu into the brick. No joint lines (a first try with 10 lu blocks and dark joints read as the
+    # row of dashes world wave C removed): the long blocks' rounded ends make the steps
+    x0 = tx - tw
+    g = Geo()
+    box(g, (x0 + 2.8, yf - 0.6, 188.0), (2.8, 1.1, 92.0), p=6, cuts=2)
+    z = 104.0
+    while z + 18.0 <= 280.0:
+        box(g, (x0 + 4.5, yf - 0.7, z + 9.0), (4.5, 1.1, 8.4), p=6, cuts=2)
+        z += 36.0
+    rig.part("body", g, CW_STONE, outline=0.4)
     g = Geo()
     for z0, z1 in ((112.0, 180.0), (192.0, 272.0)):
         box(g, (tx, yf - 0.15, (z0 + z1) / 2), (tw - 9.5, 0.35, (z1 - z0) / 2), p=6, cuts=2)

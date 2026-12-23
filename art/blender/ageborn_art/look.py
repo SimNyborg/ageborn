@@ -110,7 +110,8 @@ def begin(mod):
              # outline v4, or an item's own 4-tuple (LOOK_OUTLINE: a world decoration keeps its thinner prop line
              # with v4's inner cover)
              "outline": tuple(getattr(mod, "LOOK_OUTLINE", UNIT_OUTLINE_V4))}
-    sheet.PACKER = lambda images: look2d.maxrects(images, shelf=sheet.pack)   # never larger than the shelf packer
+    # never larger than the shelf packer; an item may bring its own (LOOK_PACKER: world/pack_bytes.py, the Foundry)
+    sheet.PACKER = getattr(mod, "LOOK_PACKER", None) or (lambda images: look2d.maxrects(images, shelf=sheet.pack))
     return STATE
 
 

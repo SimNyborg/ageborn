@@ -175,7 +175,9 @@ LW.opt_in(GABION_WALL, {**GW_KINDS, **{c: "wood" for t in GW_TIER for c in t}, G
 # (job 2, S1-a: the Keep's light split) the three courses bottom up from the core shadow at the foot to a lit top:
 # (earth, fascines, ties), the groups about 15-20 levels apart; new shapes at game scale: pale earth caps mounded in
 # the parapet's baskets under a lit rim, and the platform's front plank lit (one lit plank course over the mound)
-MR_COURSE = (("#655646", "#857359", "#6A5946"), ("#7A6955", "#9E8B6C", "#7F6D57"), ("#8F7D67", "#B7A483", "#958269"))
+MR_COURSE = (("#574A3C", "#76654F", "#5C4D3E"), ("#7A6955", "#9E8B6C", "#7F6D57"), ("#9C8970", "#C7B493", "#A28E74"))
+# (WORLD-F, the finish wave: the courses' groups 25-30 levels apart, as the Gabion Wall's tiers, so the mound turns from
+# a dark foot to a lit top at 1x; they were 15-20)
 MR_EARTH = "#D1C4A3"
 MR_RIM = "#CCB791"
 PLANK_LT = "#CDB690"
@@ -274,7 +276,8 @@ LW.opt_in(MUSKET_REDOUBT, MR_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 
 
 # ============================================================================== Militia Muster (camp)
-MM_CANVAS = ("#E2D8C0", "#B9AE96")     # (job 2: the light split) the canvas lit above, its lower third in shadow
+MM_CANVAS = ("#E6DCC4", "#9F947C")     # (WORLD-F: the shadow 70 levels under the lit canvas, was 41)
+KEG_LID = "#D9CCAE"                    # (WORLD-F) the kegs' pale heads, light on the dark walnut (and the Powder Keg's)
 MM_CAP = "#E7DCC1"                     # (job 2) the frame posts' turned caps
 HOOP = "#ECE2C8"                       # (job 2) the drum's bold hoops
 
@@ -354,6 +357,9 @@ def _militia_muster(f):
         for z in (1.6, 7.4):
             g.lathe([(3.5, -0.5), (3.8, 0), (3.5, 0.5)], (x, y, z), (x, y, z + 0.05), segs=16)
         f.add(g, IRON, "body", 0, 2, finish="metal", outline=0.3)
+        # (WORLD-F: a value step at the Gabion Wall's tops' size) the keg's pale head, 6.4 lu across, on the dark staves
+        f.add(Geo().lathe([(0, 0), (3.2, 0), (3.2, 0.35), (0, 0.45)], (x, y, 9.0), (x, y, 9.45), segs=16), KEG_LID,
+              "body", 0, 2, outline=0.3)
     f.add(Geo().blob((30, 18, 3), (4.6, 3.6, 3.0), p=5.0), WOOD, "body", 0, 3)
     for k in range(5):
         a = k * 1.3
@@ -371,7 +377,7 @@ MILITIA_MUSTER = make("militia_muster", "Militia Muster", AGE, "camp", _militia_
 # World wave B (the detail standard): the valance in team-dark (the stripes stay team), the drum's cords, the flag's hems
 MM_KINDS = {CANVAS: "cloth", CREAM: "cloth", "#EFE9DA": "cloth", WALNUT: "wood", WOOD: "wood", IRON: "iron",
             IRON_LT: "iron", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather", "team": "cloth",
-            MM_CANVAS[0]: "cloth", MM_CANVAS[1]: "cloth", MM_CAP: "wood", HOOP: "wood"}
+            MM_CANVAS[0]: "cloth", MM_CANVAS[1]: "cloth", MM_CAP: "wood", HOOP: "wood", KEG_LID: "wood"}
 KW.banner_hems(MILITIA_MUSTER, (-30.0, -18.0, 0.0), 66.0, 22.0, 10.0)
 # (team-heavy, as the Shield Barricade: highlight 1.4 and a faint white rim on team, so the two overlays together stay
 # under half cover and the lit team still counts as team)
@@ -414,6 +420,11 @@ def _keg(f, lo, hi, x=0.0, y=0.0, z=0.0, s=1.0, fill=WALNUT, band_z=None):
         g = Geo().lathe([(r_at(zb - 1.5) - 0.1, -1.55), (r_at(zb - 1.5) + 0.5, -1.4), (r_at(zb + 1.5) + 0.5, 1.4),
                          (r_at(zb + 1.5) - 0.1, 1.55)], (x, y, zb), (x, y, zb + 0.05), segs=24)   # (over the stave joints)
         f.add(g, KEG_BAND, "trap", lo, hi, outline=0.3)
+        # (WORLD-F, the finish wave: the Powder Keg's sign) the keg's head in pale wood, seen from above the dark keg:
+        # a second pale shape, 8 lu across, over the band
+        zt = z + 10.0 * s
+        f.add(Geo().lathe([(0, 0), (4.05 * s, 0), (4.05 * s, 0.35), (0, 0.45)], (x, y, zt), (x, y, zt + 0.45), segs=18),
+              KEG_LID, "trap", lo, hi, outline=0.3)
     else:
         f.add(Geo().blob((x, y - 4.6 * s, z + 5.0 * s), (2.0 * s, 0.6, 2.0 * s), p=2.4), CREAM, "trap", lo, hi,
               outline=0.2)
@@ -461,12 +472,12 @@ POWDER_KEG = make("powder_keg", "Powder Keg", AGE, "trap", _powder_keg, canvas=(
 # World wave B (the detail standard): the keg's stave joints, the rag in two tones; the straw and the earth take the
 # lifts
 PK_KINDS = {EARTH: "leather", WALNUT: "wood", "#3E3129": "wood", IRON: "iron", CREAM: "cloth", STRAW: "fur",
-            "team": "cloth", KEG_DK: "wood", KEG_BAND: "cloth"}
+            "team": "cloth", KEG_DK: "wood", KEG_BAND: "cloth", KEG_LID: "wood"}
 LW.opt_in(POWDER_KEG, PK_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)   # (1.8 put the team overlay over the 0.5 cut)
 
 
 # ============================================================================= Cavalry Picket (camp)
-CP_WALL = ("#A68D6E", "#7C6851")       # (job 2) the back wall lit above, its lower third in the core shadow
+CP_WALL = ("#A68D6E", "#5C4C3D")       # (WORLD-F: the lower third a dark recess under the roof, was #7C6851)       # (job 2) the back wall lit above, its lower third in the core shadow
 BALE = "#D8C793"                       # (job 2) the pale straw bale inside the lean-to
 BALE_TIE = "#9C8758"
 FASCIA = "#CDB690"                     # (job 2) the lean-to's lit front beam

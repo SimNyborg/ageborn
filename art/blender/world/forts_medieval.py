@@ -506,8 +506,9 @@ LW.opt_in(CROSSBOW_KEEP, CK_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)
 # (job 2, S1-a: the canvas's lit side against its shadow side) the tent's canvas wall in three sectors, the left lit,
 # the front a step down, the right (toward the cook fire and the door) in shadow, about 20 levels apart; the seams in
 # each sector's own shade
-LC_CANVAS = ("#ECE3CC", "#C9BEA6", "#A2977F")
-LC_SEAM = ("#D0C7AF", "#B0A58D", "#8C826D")
+LC_CANVAS = ("#F0E8D2", "#C2B79E", "#8F846D")     # (WORLD-F: the sectors 25-50 levels apart, so the split reads at 1x)
+LC_SEAM = ("#D3CAB2", "#A99E86", "#776D5A")
+LC_HEM = ("#7D725D", "#625948", "#4C4538")       # (WORLD-F) the wall's muddy hem: a dark band under the pale canvas
 LC_CUTS = (math.pi * 0.5, math.pi * 1.36, math.pi * 1.7, math.pi * 2.5)
 BARREL = "#5A4A3E"
 HOOP_LT = "#D9CDB0"
@@ -549,6 +550,14 @@ def _levy_camp(f):
                                                                               15.6 - sag), 0.42)
         for si, g in enumerate(gs):
             f.add(g, LC_SEAM[si], "body", lo, hi, outline=0)
+        # (WORLD-F, the finish wave: the camp's value step at the Gabion Wall's size) the canvas wall's lower 6.5 lu
+        # splashed with mud in each sector's own dark, just proud of the wall, so the pale canvas stands on a dark hem
+        # (inside the silhouette: the sheet keeps its pixels)
+        for si in range(3):
+            g = Geo().lathe([(20.12, 0), (20.12, 6.5)], (0, 0, 0), (0, 0, 6.5), segs=56)
+            g.clip((0, 0, 3.25), (math.sin(LC_CUTS[si]), -math.cos(LC_CUTS[si]), 0.0))
+            g.clip((0, 0, 3.25), (-math.sin(LC_CUTS[si + 1]), math.cos(LC_CUTS[si + 1]), 0.0))
+            f.add(g, LC_HEM[si], "body", lo, hi, outline=0)
     tent(0, 1, k_=1.04)            # (the shipped v3 line round the left guy rope was team-coloured: 1.8 points)
     tent(2, 2, sag=5.0, k_=1.08)
     g = Geo().lathe([(21.0, 0), (21.0, 10.0), (12.0, 18.0), (0, 20.0)], (0, 0, 0), (0, 0, 20.0), segs=28)
@@ -622,7 +631,7 @@ LEVY_CAMP = make("levy_camp", "Levy Camp", AGE, "camp", _levy_camp, canvas=(300,
 # wall, pegs at the guy ropes' feet, the flag's hems; the parchment stripes kept
 LC_KINDS = {CANVAS: "cloth", "#BDB29A": "cloth", PARCH: "cloth", OAK: "wood", WOOD: "wood", ROPE: "leather",
             STONE_DK: "stone", ASH: "stone", IRON: "iron", "#6E5A45": "wood", "#9C8468": "wood", "#CDBB92": "leather",
-            "team": "cloth", BARREL: "wood", HOOP_LT: "wood", **{c: "cloth" for c in LC_CANVAS + LC_SEAM}}
+            "team": "cloth", BARREL: "wood", HOOP_LT: "wood", **{c: "cloth" for c in LC_CANVAS + LC_SEAM}, **{c: "leather" for c in LC_HEM}}
 KW.banner_hems(LEVY_CAMP, (-26.0, -20.0, 0.0), 74.0, 20.0, 10.0)
 LW.opt_in(LEVY_CAMP, LC_KINDS, highlight=1.6, shade=KW.SHADE_WORLD)     # (team-heavy: highlight at most 1.6)
 
