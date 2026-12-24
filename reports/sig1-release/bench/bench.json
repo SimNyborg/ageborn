@@ -1,0 +1,131 @@
+{
+  "tool": "bench",
+  "title": "Worst-case Full War bench, live and drop content (DESIGN A18.17.14 G9), signatures drop 1",
+  "createdAt": "2026-12-24T10:01:53.959Z",
+  "durationMs": 41740,
+  "params": {
+    "runs": 3,
+    "rounds": 3,
+    "seed": 1,
+    "isolate": true,
+    "contentHash": "01fd449e",
+    "liveContentHash": "7261ed9b",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "bench.fullwar.perUnitTick",
+      "metric": "Worst-case Full War per unit-tick: the drop over the live content",
+      "target": "≤ +15%",
+      "value": "+3.7% (1.03 against 1.00 µs; unit-ticks 705195 against 619755)",
+      "verdict": "pass"
+    },
+    {
+      "id": "bench.fullwar.drop",
+      "metric": "Worst-case Full War on the drop's content",
+      "target": "≤ 850 ms (B3)",
+      "value": "728 ms",
+      "verdict": "pass"
+    },
+    {
+      "id": "bench.fullwar.legion",
+      "metric": "Worst-case Full War with the Legion",
+      "target": "≤ 850 ms (B3)",
+      "value": "789 ms",
+      "verdict": "pass"
+    },
+    {
+      "id": "info.bench.raw",
+      "metric": "Worst-case Full War, raw: the drop over the live content",
+      "target": "reported, not gated",
+      "value": "+18.0% (728 against 617 ms)",
+      "verdict": "info",
+      "note": "reported: the drop's battle keeps more troops alive, so the raw ratio counts the bigger armies as code"
+    },
+    {
+      "id": "info.bench.minPerUnitTick",
+      "metric": "Worst-case Full War per unit-tick, fastest replays: the drop over the live content",
+      "target": "reported, not gated",
+      "value": "+11.0% (709 against 561 ms)",
+      "verdict": "info",
+      "note": "reported beside the gated medians: interference only ever adds time"
+    },
+    {
+      "id": "info.bench.size",
+      "metric": "Battle sizes (ticks, units spawned, unit-ticks)",
+      "target": "reported, not gated",
+      "value": "live content: 20380 ticks, 810 units, 619755 unit-ticks; drop content: 20760 ticks, 746 units, 705195 unit-ticks; drop content with the Legion: 21000 ticks, 763 units, 720456 unit-ticks",
+      "verdict": "info"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "rows": [
+      {
+        "name": "live content",
+        "contentHash": "7261ed9b",
+        "ticks": 20380,
+        "spawned": 810,
+        "unitTicks": 619755,
+        "usPerUnitTick": 0.9952594605933005,
+        "ms": [
+          574.6342199999999,
+          627.8563590000003,
+          622.3701430000001,
+          561.1014649999997,
+          616.817027000001,
+          593.0056600000025,
+          567.5190450000009,
+          678.6710449999955,
+          650.4667419999969
+        ],
+        "medianMs": 616.817027000001,
+        "minMs": 561.1014649999997
+      },
+      {
+        "name": "drop content",
+        "contentHash": "01fd449e",
+        "ticks": 20760,
+        "spawned": 746,
+        "unitTicks": 705195,
+        "usPerUnitTick": 1.0316911606009689,
+        "ms": [
+          721.4861470000005,
+          727.5434480000004,
+          877.8469609999993,
+          726.9852150000006,
+          708.5607960000016,
+          834.3281980000029,
+          733.2946990000055,
+          714.634861999999,
+          905.4223790000033
+        ],
+        "medianMs": 727.5434480000004,
+        "minMs": 708.5607960000016
+      },
+      {
+        "name": "drop content with the Legion",
+        "contentHash": "01fd449e",
+        "ticks": 21000,
+        "spawned": 763,
+        "unitTicks": 720456,
+        "usPerUnitTick": 1.0952187558990423,
+        "ms": [
+          758.8380519999992,
+          794.5930340000014,
+          875.6792229999992,
+          745.1379830000005,
+          785.4235020000015,
+          832.3554469999981,
+          745.4345470000007,
+          789.0569240000004,
+          825.3216319999956
+        ],
+        "medianMs": 789.0569240000004,
+        "minMs": 745.1379830000005
+      }
+    ],
+    "slowdownPct": 17.951258826063377,
+    "perUnitTickSlowdownPct": 3.660522853603469
+  }
+}
