@@ -73,13 +73,16 @@ SHADE = {"shadow": 1.0, "core": 0.0, "core_width": 0.32, "team_core": 0.5, "grad
 # The deepest complexion's light structure (Track FACES, the deep complexions, 2026-12-24; the orchestrator's note on
 # the Squire Pair): ebony keeps its depth but gets the planes dark skin shows in light, so a face under a helmet reads
 # as a face and not a hole: a warm key-side plane on the planes that face the light (cheeks, nose bridge, brow
-# ridge; `key` x the value, `key_hue` degrees warmer, laid over the occlusion with `key_after` so a helmet's shadow
-# keeps it), a milder shadow band (`band` of the way back to the fill), less darkening from the gradient, occlusion
-# and cavity (`floor` of it: the helmet's shadow no longer takes the face to black) and a cool bounce on the shadow
-# side's grazing edges. Chosen from three settings on the Squire Pair and the Hoplite (S/faces/cx/var_*.png). Only ebony and its shaded copies (heads.ebony: a
+# ridge; `key` x the value, at most 0.48, `key_hue` degrees warmer, laid over the occlusion with `key_after` so a
+# helmet's shadow keeps it), a shadow band `band` of the way back to the fill and `cool_k` toward a cool reflected
+# light (warm key against cool shade: the planes part by temperature as well as value, without an ashy grey), less
+# darkening from the gradient, occlusion and cavity (`floor` of it: the helmet's shadow no longer takes the face to
+# black) and a cool bounce on the shadow side's grazing edges. Chosen between five settings on the Squire Pair and
+# the Hoplite (S/faces/cx/var_squire2.png, var_hoplite2.png). Only ebony and its shaded copies (heads.ebony: a
 # deep warm skin at 0.54+ saturation under value 0.33); every other complexion and kind renders as before.
-DEEP_SKIN = {"key": 1.7, "key_hue": 4.0, "key_t": (0.30, 0.46), "key_mix": 0.8, "key_after": True, "band": 0.45,
-             "floor": 0.40, "bounce": "#8A86A8", "bounce_mix": 0.5, "bounce_k": 0.8}
+DEEP_SKIN = {"key": 1.85, "key_hue": 4.0, "key_t": (0.30, 0.42), "key_mix": 0.8, "key_after": True, "band": 0.6,
+             "floor": 0.30, "cool": "#4E4A62", "cool_k": 0.15, "bounce": "#8A86A8", "bounce_mix": 0.5,
+             "bounce_k": 0.8}
 DIRT_BANDS = (0.20, 0.34)   # of the unit's height: full dirt below the first, half up to the second
 # outline v4 (audit rule 7): (width px at render scale 1, fill factor, HSV value cap, inner cover px at scale 1)
 # 2.30 x 3 = 6.9 px = 2.8 lu on the HD sheet; 0.287 x 3 = 0.86 px = 0.35 lu
@@ -321,8 +324,8 @@ def _lifted(nodes, links, fill_hex, finish, kind, team=False):
         hh, ss, vv = colorsys.rgb_to_hsv(*hex_to_rgb(dark))
         dark = rgb_to_hex(colorsys.hsv_to_rgb(hh, ss * F["shadow_sat"], vv))
     deep = not team and kind == "skin" and deep_skin(fill_hex)
-    if deep:
-        dark = mix(dark, fill_hex, DEEP_SKIN["band"])
+    if deep:   # the shadow band: nearer the fill, and cooler (reflected light), so warm key and cool shade part
+        dark = mix(mix(dark, fill_hex, DEEP_SKIN["band"]), DEEP_SKIN["cool"], DEEP_SKIN.get("cool_k", 0.0))
     col = M._mix_rgb(nodes, links, m["lit"], to_linear(dark), to_linear(fill_hex))
     geo = nodes.new("ShaderNodeNewGeometry")
     N = geo.outputs["Normal"]
