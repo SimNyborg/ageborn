@@ -35,6 +35,7 @@ import { drawnScene, parseScene, sceneDir, sceneIdOf } from './backdrops/scenes'
 import { groundImageUrl } from './adapters/procedural/backdropView';
 import { puppetById } from './library';
 import { MANIFEST, PROCEDURAL_MANIFEST, type VisualManifest } from './manifest';
+import { PortraitCache, portraitCacheBytes, type PortraitCacheStats } from './portraitCache';
 import { DEMOTE_CONFIRM_MS, HD_HOLD_MS, holdBackNewHd, LEAVING_LANE_BYTES, leavingRoom, planSheetDensities, plannedBytes, SHEET_RANK, unitSheetBudget, unitSheetBudgetBytes, unitSheetBytes, UNKNOWN_SHEET_BYTES, type SheetDensity, type SheetWant } from './sheetBudget';
 import { SKIN_PUPPETS } from './skins';
 import { STYLE } from './style';
@@ -135,6 +136,20 @@ function mergeWant(had: HoldWant | undefined, w: HoldWant): HoldWant {
   return { rank: Math.min(had.rank, w.rank), optional: had.optional && w.optional, canWait: had.canWait && w.canWait, noRaise: had.noRaise && w.noRaise, leaving: had.leaving && w.leaving };
 }
 
+/**
+ * A portrait request as the provider takes it: the contract's fields, `plate` (WP9, docs/requests/wp9-transparent-
+ * portraits.md) and `skinStill` (the battle HUD's training card, queue item 46), both duck-typed.
+ */
+export interface PortraitAsk {
+  card: CardId;
+  skin?: SkinId;
+  foil?: Foil;
+  size: number;
+  side?: Side;
+  plate?: boolean;
+  skinStill?: boolean;
+}
+
 /** How long VS's warm-up keeps a match's opening sheets (the battle's own hold takes over long before). */
 export const PREFETCH_HOLD_MS = 30_000;
 
@@ -181,7 +196,11 @@ export class VisualsArtProvider implements ArtProvider {
    */
   readonly loadGate = new LoadGate();
   private readonly adapters: Record<VisualKind, VisualAdapter>;
-  private readonly portraits = new Map<string, Promise<string>>();
+  /**
+   * The portraits and sprite strips drawn for the menus, by request (`portraitCache.ts`): portraits within a byte
+   * bound, less on WebKit, the least recently used going first; strips and requests still drawing stay.
+   */
+  private readonly portraits = new PortraitCache(portraitCacheBytes(webKitBrowser()));
   private readonly warned = new Set<string>();
   /** Cosmetic RNG seeds for new views, per provider so a fresh provider replays identically (gallery `t=` screenshots). */
   private nextSeed = 1;
@@ -1422,20 +1441,17 @@ export class VisualsArtProvider implements ArtProvider {
   }
 
   /**
-   * Portrait data URL, cached by (card, skin, foil, size, side, plate, team preset). `plate: false`
-   * (an additive option requested by WP9, docs/requests/wp9-transparent-portraits.md) leaves the
-   * background transparent so the UI can draw silhouettes of unowned cards. Team areas use the
-   * current colourblind preset (`setTeamPreset`), like the lane.
+   * Portrait data URL, cached by (card, skin, foil, size, side, plate, team preset) within the portrait cache's
+   * bound (`portraitCache.ts`). `plate: false` (an additive option requested by WP9,
+   * docs/requests/wp9-transparent-portraits.md) leaves the background transparent so the UI can draw
+   * silhouettes of unowned cards. Team areas use the current colourblind preset (`setTeamPreset`), like the lane.
    */
-  portrait(o: { card: CardId; skin?: SkinId; foil?: Foil; size: number; side?: Side; plate?: boolean; skinStill?: boolean }): Promise<string> {
+  portrait(o: PortraitAsk): Promise<string> {
     // `strip:<clip>:<card>`: a unit clip as a CSS sprite strip for the menus, `stripinfo:` its layout (adapters/spriteStrip.ts)
     const strip = stripRequest(o.card);
     if (strip) return this.spriteStrip(strip.card, strip.clip, o.size, o.side ?? 0, o.skin, strip.part);
-    const visualId = this.visualIdForCard(o.card);
-    // `skinStill` (duck-typed, the battle HUD's training card, queue item 46): the skin's rendered still when it has
-    // one, else the card's own portrait (never a skin's puppet drawing next to the lane's sheets)
-    if (o.skin && o.skinStill === true && !this.hasSkinStill(visualId, o.skin)) o = { ...o, skin: undefined };
-    const cacheKey = `${skinnedVisualId(visualId, o.skin)}|${o.foil ?? 'none'}|${o.size}|${o.side ?? 0}|${o.plate === false ? 'bare' : 'plate'}|${this.preset}`;
+    const { visualId, ask, key: cacheKey } = this.portraitKey(o);
+    o = ask;
     const hit = this.portraits.get(cacheKey);
     if (hit) return hit;
     // A base skin still on its tint (no model yet, PLAN 2c): the age's standard base with the skin's body
@@ -1463,6 +1479,42 @@ export class VisualsArtProvider implements ArtProvider {
   }
 
   /**
+   * A portrait request's visual id, the request as drawn and its cache key. `skinStill` (the battle HUD's training
+   * card, queue item 46): the skin's rendered still when it has one, else the card's own portrait (never a skin's
+   * puppet drawing next to the lane's sheets).
+   */
+  private portraitKey(o: PortraitAsk): { visualId: VisualId; ask: PortraitAsk; key: string } {
+    const visualId = this.visualIdForCard(o.card);
+    const ask = o.skin && o.skinStill === true && !this.hasSkinStill(visualId, o.skin) ? { ...o, skin: undefined } : o;
+    const key = `${skinnedVisualId(visualId, ask.skin)}|${ask.foil ?? 'none'}|${ask.size}|${ask.side ?? 0}|${ask.plate === false ? 'bare' : 'plate'}|${this.preset}`;
+    return { visualId, ask, key };
+  }
+
+  /**
+   * Lets go of a portrait the UI no longer shows at this size (POLISH's request: a far list tile back on its
+   * preview), before the cache's bound would: at once, or once drawn when it is still drawing. A later ask draws it
+   * again; sprite strips stay. True when the cache held it. Duck-typed for the UI.
+   */
+  dropPortrait(o: PortraitAsk): boolean {
+    if (stripRequest(o.card)) return false;
+    return this.portraits.drop(this.portraitKey(o).key);
+  }
+
+  /** The portrait cache now: drawn portraits' bytes within the bound, requests still drawing, strips (the dev memory hook). */
+  portraitStats(): PortraitCacheStats {
+    return this.portraits.stats();
+  }
+
+  /** The portrait cache's bound (bytes of data URLs; `portraitCacheBytes`, less on WebKit; tests set it). */
+  get portraitBudget(): number {
+    return this.portraits.bound;
+  }
+
+  set portraitBudget(bytes: number) {
+    this.portraits.bound = bytes;
+  }
+
+  /**
    * True when a troop skin is drawn from its own sheet and that sheet's card still is installed (queue item 46): the
    * still a card shows for it. False under a forced tier (the comparison tiers draw no stills).
    */
@@ -1482,8 +1534,9 @@ export class VisualsArtProvider implements ArtProvider {
    * A unit clip (`idle`, `walk`) as a horizontal strip of square `size` cells for CSS `steps()` playback (UI
    * art audit #6), drawn with the troop's `skin` (its own sheet, or its puppet when it has none; else the
    * card's own strip), or with `part: 'info'` the strip's layout as a JSON data URL (where its feet are and how
-   * large it stands). Cached like portraits; kept between visits and drawn off the main thread where the
-   * browser can (`adapters/spriteStrip.ts`); '' when the unit has no sprite sheet.
+   * large it stands). Cached with the portraits but never evicted (outside the cache's bound); kept between visits
+   * and drawn off the main thread where the browser can (`adapters/spriteStrip.ts`); '' when the unit has no sprite
+   * sheet.
    */
   spriteStrip(card: CardId, clip: string, size: number, side: Side, skin?: SkinId, part?: 'info'): Promise<string> {
     const visualId = this.visualIdForCard(card);
@@ -1506,10 +1559,12 @@ export class VisualsArtProvider implements ArtProvider {
     this.portraits.set(
       cacheKey,
       art.then((a) => a?.url ?? '').catch(() => ''),
+      { keep: true },
     );
     this.portraits.set(
       `${cacheKey}|info`,
       art.then((a) => (a ? stripInfoUrl(a.info) : '')).catch(() => ''),
+      { keep: true },
     );
     return this.portraits.get(part ? `${cacheKey}|${part}` : cacheKey) ?? Promise.resolve('');
   }
