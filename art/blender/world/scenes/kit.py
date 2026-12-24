@@ -985,10 +985,12 @@ def castle(P, cx, cy, z, yaw=-12.0, stone=0xBDB4A2, stone_dk=0x9E9584, roof=0x6B
 
 
 def timber_house(P, x, y, z, w, d, h1, h2, rh, plaster=0xE8DFC8, timber=0x5E4A3E, roof=0x6B7682, base=0xA09888, dark=0x46404A,
-                 yaw=0.0, jetty=1.6, thatch=False, chimney=0x8E7E70, seed=0, outline=0.5, along_x=True):
+                 yaw=0.0, jetty=1.6, thatch=False, chimney=0x8E7E70, seed=0, outline=0.5, along_x=True, courses=None):
     """A timber-framed house (round 3, Medieval): a plaster ground floor on a stone sill, a jettied upper
     floor, dark posts, rails and braces on the camera face, a steep gable roof (slate, or thatch with a
-    rounded ridge), a chimney stack. Returns (a window point, the chimney top or None)."""
+    rounded ridge), a chimney stack. Returns (a window point, the chimney top or None).
+    (job 6) `courses` set (0 or more): the roof is `roof3`, its planes in three values with that many courses and a
+    ridge line, in place of the one-value prism (a slab roof reads as a lid)."""
     rnd = random.Random(seed)
     gw, gt = P.g(plaster, outline=outline), P.g(timber, outline=0.0)
     gr, gd, gb = P.g(roof, outline=outline), P.g(dark, outline=0.0, highlight=False), P.g(base, outline=outline)
@@ -1034,7 +1036,10 @@ def timber_house(P, x, y, z, w, d, h1, h2, rh, plaster=0xE8DFC8, timber=0x5E4A3E
     # the roof
     rz = z + h1 + h2
     rx, ry = at(0, -jetty / 2)
-    gable_roof(gr, rx, ry, rz - 0.4, w + 1.2, d + jetty + 1.2, rh, oh=1.8 if thatch else 1.2, yaw=yaw, along_x=along_x)
+    if courses is not None and along_x and not thatch:
+        roof3(P, roof, rx, ry, rz - 0.4, w + 1.2, d + jetty + 1.2, rh, kind="gable", yaw=yaw, oh=1.2, courses=courses, outline=outline)
+    else:
+        gable_roof(gr, rx, ry, rz - 0.4, w + 1.2, d + jetty + 1.2, rh, oh=1.8 if thatch else 1.2, yaw=yaw, along_x=along_x)
     if thatch:
         if along_x:
             a, b = at(-w / 2 - 1.4, -jetty / 2), at(w / 2 + 1.4, -jetty / 2)
@@ -1082,6 +1087,65 @@ def star_outline(cx, cy, Rb, n=4, yaw=0.0, k_sh=0.7, a_sh=19.0, k_fl=0.56, a_fl=
     return pts
 
 
+def _parapet(g, outer, inner, z, h, closed=True, gap=2.6):
+    """(job 6) A parapet along a plan's edges: one crisp band between the `outer` and `inner` outlines (point for point),
+    `h` high from `z`, broken by square embrasures (one on a face of medium length, two on a long one, none on a short
+    flank), each segment a flat-shaded prism."""
+    n = len(outer)
+    for i in range(n if closed else n - 1):
+        (ax, ay), (bx, by) = outer[i], outer[(i + 1) % n]
+        (iax, iay), (ibx, iby) = inner[i], inner[(i + 1) % n]
+        L = math.hypot(bx - ax, by - ay)
+        emb = [] if L < 16.0 else ([0.5] if L < 44.0 else [0.3, 0.7])
+        cuts = [0.0]
+        for t in emb:
+            cuts += [t - gap / 2 / L, t + gap / 2 / L]
+        cuts.append(1.0)
+        for t0, t1 in zip(cuts[0::2], cuts[1::2]):
+            q = [(ax + (bx - ax) * t0, ay + (by - ay) * t0), (ax + (bx - ax) * t1, ay + (by - ay) * t1),
+                 (iax + (ibx - iax) * t1, iay + (iby - iay) * t1), (iax + (ibx - iax) * t0, iay + (iby - iay) * t0)]
+            plate(g, q, z, z + h)
+
+
+def strata_cliff(P, colors, front, depth, z0, layers, seed=0, outline=0.4, joint=(26.0, 58.0), cap=None, cap_h=2.2):
+    """(job 6, the review: cliffs as rows of rounded pillows) a sea cliff of bedded rock along a plan line `front`
+    [(x, y)], left to right: `layers` [(height, outset)] stacked from `z0`, each bed a crisp prism `depth` deep whose face
+    stands `outset` (plus a little jitter) proud of the line, so the beds step in and out; vertical joints every
+    `joint` lu split each bed into blocks of their own outsets. Colours cycle through `colors` bed by bed (softer and
+    harder beds); `cap` adds a turf lip over the top bed, overhanging a little. Returns the top's height."""
+    rnd = random.Random(seed)
+    xs = [p[0] for p in front]
+
+    def y_at(x):
+        for (xa, ya), (xb, yb) in zip(front, front[1:]):
+            if xa <= x <= xb:
+                return ya + (yb - ya) * (x - xa) / max(1e-6, xb - xa)
+        return front[0][1] if x < xs[0] else front[-1][1]
+
+    z = z0
+    for k, (hh, out) in enumerate(layers):
+        g = P.g(colors[k % len(colors)], outline=outline)
+        x = xs[0]
+        while x < xs[-1] - 1e-6:
+            x1 = min(xs[-1], x + rnd.uniform(*joint))
+            if xs[-1] - x1 < joint[0] * 0.5:
+                x1 = xs[-1]
+            o = out + rnd.uniform(-1.6, 1.6)
+            n = max(2, int((x1 - x) / 8.0) + 1)
+            pts = [(x + (x1 - x) * i / (n - 1), y_at(x + (x1 - x) * i / (n - 1)) - o) for i in range(n)]
+            back = [(px, py + o + depth) for px, py in reversed(pts)]
+            plate(g, pts + back, z, z + hh)
+            x = x1
+        z += hh
+    if cap is not None:
+        n = max(2, int((xs[-1] - xs[0]) / 8.0) + 1)
+        pts = [(xs[0] + (xs[-1] - xs[0]) * i / (n - 1), 0.0) for i in range(n)]
+        pts = [(px, y_at(px) - layers[-1][1] - 2.4) for px, _ in pts]
+        back = [(px, py + depth + 2.4) for px, py in reversed(pts)]
+        plate(P.g(cap, outline=outline), pts + back, z - 0.4, z + cap_h)
+    return z
+
+
 def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0, cord=0xD8CCB0, grass=0x7E9466, roof=0x6E6A70,
               roof2=0x8A6E5E, dark=0x3E3A40, outline=0.4, front=-45.0, ravelin=True):
     """A bastioned star fort (round 3, Gunpowder classic): four arrowhead bastions (one pointing at the
@@ -1099,14 +1163,10 @@ def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0
     plate(P.g(cord, outline=0.2), cords, z0 + h - 3.2, z0 + h - 1.6)
     # the rampart: grass a little inside the parapet
     plate(P.g(grass, outline=0.0), star_outline(cx, cy, Rb * 0.93, yaw=yaw, front=front), z0 + h, z0 + h + 1.6)
-    # the parapet with its embrasures, along every outer edge
-    for (ax, ay), (bx, by) in zip(star, star[1:] + star[:1]):
-        L = math.hypot(bx - ax, by - ay)
-        n = max(1, int(L / 9.0))
-        ang = math.degrees(math.atan2(by - ay, bx - ax))
-        for k in range(n):
-            t = (k + 0.5) / n
-            box(gs, (ax + (bx - ax) * t, ay + (by - ay) * t, z0 + h + 2.2), (L / n / 2 - 1.6, 1.6, 2.4), p=6, cuts=1, rot=(0, 0, ang))
+    # the parapet with its embrasures, along every outer edge (job 6, the review's bead rows: one continuous band of crisp
+    # stone with a few square embrasures where the guns look out, in place of a rounded block every 9 lu, which read as a
+    # string of beads at the strip's scale)
+    _parapet(gs, star, star_outline(cx, cy, Rb * 0.955, yaw=yaw, front=front), z0 + h, 3.6)
     # sentry boxes (guerites) on the bastion tips
     for k in range(4):
         tx, ty = star[k * 5 + 2]
@@ -1170,13 +1230,12 @@ def star_fort(P, cx, cy, z0, h, Rb, yaw=-10.0, stone=0xE6DCC2, stone_dk=0xC8BCA0
         hr = h * 0.62
         plate(gs2, [(x_ + (x_ - (bl[0] + br[0] + tip[0]) / 3) * 0.07, y_ + (y_ - (bl[1] + br[1] + tip[1]) / 3) * 0.07) for x_, y_ in tri], z0 - 8, z0 + 2)
         plate(gs, tri, z0 - 2, z0 + hr)
-        for (ax_, ay_), (bx_, by_) in ((bl, tip), (tip, br)):
-            L = math.hypot(bx_ - ax_, by_ - ay_)
-            a_ = math.degrees(math.atan2(by_ - ay_, bx_ - ax_))
-            n = max(1, int(L / 9.0))
-            for k in range(n):
-                t = (k + 0.5) / n
-                box(gs, (ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t, z0 + hr + 2.2), (L / n / 2 - 1.6, 1.4, 2.2), p=6, cuts=1, rot=(0, 0, a_))
+        cen = ((bl[0] + br[0] + tip[0]) / 3, (bl[1] + br[1] + tip[1]) / 3)
+        inn = [(x_ + (cen[0] - x_) * 0.07, y_ + (cen[1] - y_) * 0.07) for x_, y_ in tri]
+        i_tip = tri.index(tip)
+        # (job 6) the ravelin's two faces' parapet, as the fort's: a band with an embrasure on each face
+        _parapet(gs, [tri[(i_tip - 1) % 3], tip, tri[(i_tip + 1) % 3]], [inn[(i_tip - 1) % 3], inn[i_tip], inn[(i_tip + 1) % 3]], z0 + hr, 3.2,
+                 closed=False)
         sb = max(2.4, Rb * 0.034)
         gx, gy = tip[0] - nx * 2.4, tip[1] - ny * 2.4
         cyl(gs, (gx, gy, z0 + hr - 2), (gx, gy, z0 + hr + sb * 2.6), sb, bevel=0.3, segs=12)
@@ -2174,6 +2233,46 @@ def terrain(g, x0, x1, y0, y1, fz, step_x=10.0, step_y=4.0, skirt=24.0):
             faces.append([b, a, d, c] if j == 0 else [a, b, c, d])
     g._add(verts, faces, Matrix.Identity(4), smooth=True)
     return g
+
+
+def terrain_split(groups, x0, x1, y0, y1, fz, pick, step_x=6.0, step_y=5.0, skirt=24.0):
+    """(job 6, the audit: sand and grass lumps butting with a straight seam) one ground sheet as `terrain`, its faces
+    shared out among `groups` by `pick(x, y)` (an index) at each face's centre: a dune running into the grass along a
+    ragged edge, on one continuous surface (the edge's steps lie across the depth, which the camera foreshortens to a
+    fringe). The skirts take the colour of the face above them."""
+    from mathutils import Matrix
+    nx = max(2, int(math.ceil((x1 - x0) / step_x)) + 1)
+    ny = max(2, int(math.ceil((y1 - y0) / step_y)) + 1)
+    xs = [x0 + (x1 - x0) * i / (nx - 1) for i in range(nx)]
+    ys = [y0 + (y1 - y0) * j / (ny - 1) for j in range(ny)]
+    quads = {k: [] for k in range(len(groups))}
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            k = pick((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2)
+            quads[k].append(((xs[i], ys[j]), (xs[i + 1], ys[j]), (xs[i + 1], ys[j + 1]), (xs[i], ys[j + 1])))
+            if j in (0, ny - 2):                       # the skirt under this edge face
+                yy = ys[0] if j == 0 else ys[-1]
+                quads[k].append(("skirt", xs[i], xs[i + 1], yy, j == 0))
+    for k, g in enumerate(groups):
+        verts, faces, index = [], [], {}
+
+        def vid(p):
+            if p not in index:
+                index[p] = len(verts)
+                verts.append(p)
+            return index[p]
+        for q in quads[k]:
+            if q[0] == "skirt":
+                _, xa, xb, yy, front = q
+                za, zb = fz(xa, yy), fz(xb, yy)
+                a, b = vid((xa, yy, za)), vid((xb, yy, zb))
+                c, d = vid((xb, yy, zb - skirt)), vid((xa, yy, za - skirt))
+                faces.append([b, a, d, c] if front else [a, b, c, d])
+            else:
+                faces.append([vid((x, y, fz(x, y))) for (x, y) in q])
+        if faces:
+            g._add(verts, faces, Matrix.Identity(4), smooth=True)
+    return groups
 
 
 def faceted(P, color, verts, faces, matrix=None, outline=0.4, k=(1.1, 1.0, 0.8), finish="matte", sun_x=-1.0, highlight=True):

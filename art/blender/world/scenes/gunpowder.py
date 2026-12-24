@@ -68,6 +68,13 @@ SF_SHIP_A = 980.0                            # the ships' depths (far; job 6: A'
 SF_SHIP_B = 1100.0
 SF_SLOOP = (150.0, 700.0)                    # the sloop at anchor in the bay (far): x, depth
 SF_GULLS = (980.0, -170.0)                   # the gulls' ring (mid, screen lu)
+SF_FS = (1.1, 2.2, 1.1)                      # (job 6) the fort's block is built at this scale about (fort x, fort y, sea)
+
+
+def _sf_fs(p):
+    """A point of the fort's block where the stretched build puts it (`kit.scaled_xyz` about the fort's foot)."""
+    fx, fy = SF_FORT[0], SF_FORT[1]
+    return (fx + (p[0] - fx) * SF_FS[0], fy + (p[1] - fy) * SF_FS[1], SF_SEA_Z + (p[2] - SF_SEA_Z) * SF_FS[2])
 
 
 SF_CLOUD = 0xF6F4EE         # the cloud banks' lit tops (world wave B); their bellies take the toon shade
@@ -150,10 +157,12 @@ def sf_back(st, P):
     # (job 6: the sky is painted under this strip, skies.coast; the 3D cloud banks read as plaster)
 
 
-def sf_far_paint(arr, f, depth):
+def sf_far_paint(arr, f, depth, normals):
     """(job 6) Light on the coast, laid on the ground plan: the fort's island in the sun (the hero takes the light),
-    the island's left end and the lighthouse's point in a cloud's shade, faint bands of shade on the open sea."""
+    the island's left end and the lighthouse's point in a cloud's shade, faint bands of shade on the open sea. The
+    forms lit from the sun at the side first (the normal pass): the bastions' sunward faces, the cliffs' left faces."""
     from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.26)
     arr = skypaint.ground_light(arr, f, shadows=[(150, 420, 300, 200), (1240, 470, 320, 200)], lights=[(SF_FORT[0], SF_FORT[1], 520, 220)], top=150,
                                 bottom=1400, shade=0x34463A, sun=0xFFF2D8, ks=0.3, kl=0.16, seed=29, depth=depth)
     return skypaint.ground_light(arr, f, shadows=[(-60, 900, 520, 420), (860, 1000, 480, 380)], top=600, bottom=1400, shade=0x3A5A62, ks=0.12,
@@ -161,13 +170,18 @@ def sf_far_paint(arr, f, depth):
 
 
 sf_far_paint.wants_depth = True
+sf_far_paint.wants_normals = True
 
 
-def sf_mid_paint(arr, f):
-    """(job 6) The battery's dunes on the left and the boat's dunes on the right in a cloud's shade, framing the fields
-    and the cottage in the light."""
+def sf_mid_paint(arr, f, normals):
+    """(job 6) The bank's forms lit from the sun at the side; the battery's dunes on the left and the boat's dunes on the
+    right in a cloud's shade, framing the fields and the cottage in the light."""
     from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, kl=0.1, ks=0.24)
     return skypaint.ground_light(arr, f, shadows=[(-120, 0, 420, 0), (1340, 0, 360, 0)], columns=True, ks=0.2, seed=31)
+
+
+sf_mid_paint.wants_normals = True
 
 
 def _lighthouse(pt, st, x, y, z):
@@ -211,15 +225,26 @@ def sf_far(st, P):
     for k, (x, rx, h) in enumerate(((-200, 140, 52), (-30, 120, 44), (120, 90, 30))):
         rock(gr if k % 2 else gr2, (x, 400, SF_SEA_Z + h * 0.45), (rx, 40, h * 0.55), seed=10 + k, jag=0.16, p=2.8)
         kit.hill(gg if k % 2 else gg2, x, 410, SF_SEA_Z + h * 0.7, rx * 1.02, 44, h * 0.42, seed=20 + k, jag=0.04, p=2.6)
+    Gl = kit.Ground(gg, gg2)
     for k, (x, y, w, roof, yaw) in enumerate(((-210, 420, 18, SF["tile"], -8), (-176, 430, 14, SF["slate"], -8), (-60, 420, 16, SF["tile"], -8), (40, 426, 14, SF["slate"], -8))):
-        zz = SF_SEA_Z + (52, 52, 44, 30)[k] * 0.7 + (52, 52, 44, 30)[k] * 0.42 - 6
+        # (job 6: each on the clifftop under it; the last stood on a formula, 18 lu down inside its neighbour's hill)
+        zz = Gl.at(x, y, SF_SEA_Z + (52, 52, 44, 30)[k] * 1.12 - 6) - 1.0
         kit.timber_house(pt, x, y, zz, w, 10, 8, 0.6, 9, plaster=SF["plaster"], timber=SF["plaster"], roof=roof, base=SF["stone_dk"], dark=SF["dark"],
-                         yaw=yaw, jetty=0.0, chimney=None, seed=80 + k, outline=0.3)
+                         yaw=yaw, jetty=0.0, chimney=None, seed=80 + k, outline=0.3, courses=1)
     gtc, gtc2, gtt = pt.g(SF["poplar"], outline=0.3), pt.g(SF["poplar_dk"], outline=0.3), pt.g(SF["wood"], outline=0.0)
+    # (job 6, the review's rule 4: trees by species, no ball crowns) the clifftops' trees as the coast's own: umbrella
+    # pines in loose groups, a cypress by each pair of houses, each on the ground under it (they stood on a formula)
     for k in range(12):
         x = rnd.uniform(-250, 160)
-        kit.broadleaf(gtc if k % 2 else gtc2, gtt, x, 440 + rnd.uniform(-10, 10), rnd.uniform(16, 22), rnd.uniform(6, 8), seed=850 + k,
-                      z=SF_SEA_Z + 40 - abs(x + 60) * 0.08)
+        y, h, r = 440 + rnd.uniform(-10, 10), rnd.uniform(16, 22), rnd.uniform(6, 8)
+        zz = Gl.z(x, y)
+        if zz is None:
+            continue
+        if k in (2, 7, 10):
+            kit.cypress(gtc2, gtt, x, y, h * 1.25, r * 0.42, seed=850 + k, z=zz - 0.8)
+        else:
+            kit.tree(gtt, gtc if k % 2 else gtc2, gtc2 if k % 2 else gtc, x, y, zz - 0.8, h * 1.1, preset="stone_pine", seed=850 + k,
+                     lean=(k % 3 - 1) * 0.06, width=0.9 + (k % 4) * 0.08)
     gdn = pt.g(SF["dune"], outline=0.0)
     gdn.blob((250, 380, SF_SEA_Z), (120, 30, 7), p=2.4, cuts=3)
     # (job 6, the review and the audit: the star fort small and pale on a flat island; its star must read from the game's
@@ -234,19 +259,35 @@ def sf_far(st, P):
         # 3. the fort's headland: a green plateau with cliffs to the sea, surf at their foot, a gentle glacis
         # round the fort, a quay with boats below it
         kit.hill(tp.g(SF["grass"], outline=0.0), fx, fy + 20, SF_SEA_Z, 300, 130, fz + 6 - SF_SEA_Z, seed=40, jag=0.03, p=3.4)
+        yfront = lambda x: fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)  # noqa: E731
         for L, (zc, rz, half) in enumerate(((SF_SEA_Z + 12, 16, 300), (SF_SEA_Z + 34, 15, 280), (SF_SEA_Z + 54, 10, 250))):
             n = max(3, int(half / 30))
             for k in range(n):
                 x = fx - half + (k + 0.5) * 2 * half / n + rnd.uniform(-10, 10)
-                yfront = fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)
-                rock(gr if (k + L) % 3 else gr2, (x, yfront + 10 + L * 10, zc + rnd.uniform(-5, 5)), (half / n + rnd.uniform(8, 16), 26, rz * rnd.uniform(0.7, 1.25)),
-                     seed=30 + L * 40 + k, jag=0.28, p=2.4)
+                sz = (half / n + rnd.uniform(8, 16), 26, rz * rnd.uniform(0.7, 1.25))
+                # (job 6) the flanks only, where the headland comes down to the sea: the front is a cliff of beds now
+                if L == 0 and abs(x - fx) > 200:
+                    rock(gr if k % 3 else gr2, (x, yfront(x) + 10, zc + rnd.uniform(-5, 5)), sz, seed=30 + k, jag=0.28, p=2.4)
+                else:
+                    rnd.uniform(-5, 5)
+        # (job 6, the review: the headland's front was rows of grey pillows) a limestone sea cliff: beds of their own
+        # thicknesses stepping in and out, jointed into blocks, the lower beds running further along than the upper (the
+        # cliff steps down toward the flanks), a turf lip over the top, fallen blocks and a white foam line at its foot
+        rc = (SF["rock_dk"], 0x9A9282, SF["rock"])
+        line = lambda h: [(x, yfront(x)) for x in np.linspace(fx - h, fx + h, max(3, int(2 * h / 12)))]  # noqa: E731
+        # (the mid bank hides the headland's foot at the game's framing: the beds top out under the green slope, which
+        # rises on above them to the glacis; no turf lip, which read as a flat table across the slope)
+        z1 = kit.strata_cliff(tp, rc, line(222), 34, SF_SEA_Z - 2, [(16, 3.4), (12, 1.4)], seed=401, outline=0.4)
+        kit.strata_cliff(tp, rc[1:] + rc[:1], line(196), 30, z1, [(10, 3.0)], seed=402, outline=0.4)
+        for k, (x, w_, d_) in enumerate(((fx - 168, 9, 6), (fx - 92, 6, 5), (fx - 20, 11, 7), (fx + 64, 7, 5), (fx + 140, 10, 6), (fx + 196, 6, 4))):
+            kit.faceted_box(tp, SF["rock_dk"], (x, yfront(x) - 9 - k % 2 * 4, SF_SEA_Z + 1.6), (w_, d_, 3.6 + k % 3), yaw=17 * (k % 3 - 1), outline=0.4)
         gsf = tp.g(SF["foam"], outline=0.0, highlight=False)
         for k in range(26):
             x = fx - 300 + k * 24 + rnd.uniform(-6, 6)
-            yfront = fy + 20 - 130 * (1 - min(1.0, abs((x - fx) / 300)) ** 3.4) ** (1 / 3.4)
-            gsf.blob((x, yfront + 4, SF_SEA_Z + 1.0), (rnd.uniform(9, 16), 3.0, 1.4), p=2.2, cuts=2)
-        kit.hill(tp.g(SF["grass_dk"], outline=0.0), fx, fy, fz - 12, frb * 1.6, frb * 1.0, 13, seed=41, jag=0.03, p=2.8)
+            gsf.blob((x, yfront(x) - (8 if abs(x - fx) < 222 else -4), SF_SEA_Z + 1.0), (rnd.uniform(9, 16), 3.0, 1.4), p=2.2, cuts=2)
+        # the glacis (job 6: its depth held to the plateau; built 2.2 x deeper, its front rim stood out over the headland's
+        # slope as a flat shelf)
+        kit.hill(tp.g(SF["grass_dk"], outline=0.0), fx, fy, fz - 12, frb * 1.6, 80.0, 13, seed=41, jag=0.03, p=2.8)
         ditch = kit.star_outline(fx, fy, frb * 1.24, yaw=-8.0, front=-45.0)
         kit.plate(tp.g(SF["stone_dk"], outline=0.3), kit.star_outline(fx, fy, frb * 1.3, yaw=-8.0, front=-45.0), fz - 9, fz + 1.4)
         kit.plate(tp.g(SF["sea_dk"], finish="gloss", outline=0.0), ditch, fz - 9, fz + 1.8)
@@ -264,10 +305,9 @@ def sf_far(st, P):
             for idx in (1, 3):
                 tx, ty = inner[k * 5 + idx]
                 gi.capsule((tx, ty, fz + fh + 3.2), (tx + (tx - fx) * 0.1, ty + (ty - fy) * 0.1 - 1, fz + fh + 3.6), 1.4, 1.0)
-    FS = (1.1, 2.2, 1.1)
-    kit.scaled_xyz(pt, FS, (fx, fy, SF_SEA_Z), _fort_block)
-    for (wx_, wy_, wz_) in wins:
-        st.light((fx + (wx_ - fx) * FS[0], fy + (wy_ - fy) * FS[1], SF_SEA_Z + (wz_ - SF_SEA_Z) * FS[2]), 3)
+    kit.scaled_xyz(pt, SF_FS, (fx, fy, SF_SEA_Z), _fort_block)
+    for w in wins:
+        st.light(_sf_fs(w), 3)
     # 5. the right: cliffs and the lighthouse on its rock
     lx, ly, lz = SF_LIGHT
     for k, (x, rx, h) in enumerate(((1060, 110, 40), (1190, 90, 56), (1330, 140, 62), (1460, 120, 50))):
@@ -275,11 +315,11 @@ def sf_far(st, P):
         kit.hill(gg if k % 2 else gg2, x, 490, SF_SEA_Z + h * 0.82, rx * 1.02, 46, h * 0.34, seed=60 + k, jag=0.04, p=2.6)
     lamp = _lighthouse(pt, st, lx, ly, lz)
     # (job 6: the HUD fit guard) the star fort is the landmark
-    st.mark("star fort", "landmark", (fx - (frb + 20) * 1.1, fy - frb * 2.2, SF_SEA_Z + (fz - SF_SEA_Z) * 1.1),
-            (fx + (frb + 20) * 1.1, fy + 20 * 2.2, SF_SEA_Z + (fz + fh + 64 - SF_SEA_Z) * 1.1))
+    st.mark("star fort", "landmark", _sf_fs((fx - frb - 20, fy - frb, fz)), _sf_fs((fx + frb + 20, fy + 20, fz + fh + 64)))
     del lamp
-    box(pt.g(SF["plaster"], outline=0.3), (lx + 18, ly + 4, lz + 5), (8, 6, 5), p=7, cuts=2)
-    kit.gable_roof(pt.g(SF["tile"], outline=0.3), lx + 18, ly + 4, lz + 10, 16, 12, 6)
+    # the keeper's cottage (job 6: turned a little, so its gable end shows the roof's pitch; the roof in three values)
+    box(pt.g(SF["plaster"], outline=0.3), (lx + 18, ly + 4, lz + 5), (8, 6, 5), p=7, cuts=2, rot=(0, 0, -12))
+    kit.roof3(pt, SF["tile"], lx + 18, ly + 4, lz + 10, 16, 12, 6, kind="gable", yaw=-12, oh=1.4, courses=1, outline=0.3)
     # a frigate at anchor in the bay and two fishing boats (static: the moving ships sail beyond the fort)
     fauna.frigate(size=1.0, hull="#52443A")(kit.StaticRig(pt, (110, 800, SF_SEA_Z), s=1.0, flip=True))   # (job 6: clear of the deeper headland)
     fauna.sloop(size=0.5, hull="#6A5642")(kit.StaticRig(pt, (60, 560, SF_SEA_Z), s=1.0))
@@ -290,130 +330,204 @@ def sf_far(st, P):
     pt.flush(st)
 
 
+def _sf_dune(x, y):
+    """(job 6) Where the Star Fort's bank is dune: 1 on the sand, 0 on the grass. The edges run ragged across the depth
+    (the audit: sand and grass butted in a straight seam), with blown-out sandy patches in the grass beside them."""
+    xl = -70.0 + 22.0 * math.sin(y * 0.071 + 0.9) + 9.0 * math.sin(y * 0.19 + 2.0)
+    xr = 1130.0 + 20.0 * math.sin(y * 0.066 + 2.6) + 8.0 * math.sin(y * 0.21)
+    if x < xl or x > xr:
+        return 1
+    near = min(x - xl, xr - x)
+    if near < 70.0 and math.sin(x * 0.13 + y * 0.4) * math.sin(x * 0.07 - y * 0.21) > 0.55 + near / 200.0:
+        return 1
+    return 0
+
+
+def _sf_bank_z(x, y):
+    """(job 6) The Star Fort's bank: one continuous surface rolling a little along the fields, its front falling away to
+    the lane, the dunes rising inward from their ragged edges."""
+    z = 41.0 + 1.6 * math.sin(x * 0.011 + 0.6) + 1.0 * math.sin(x * 0.031 + 2.3) - max(0.0, 26.0 - y) * 0.42
+    xl = -70.0 + 22.0 * math.sin(y * 0.071 + 0.9) + 9.0 * math.sin(y * 0.19 + 2.0)
+    xr = 1130.0 + 20.0 * math.sin(y * 0.066 + 2.6) + 8.0 * math.sin(y * 0.21)
+    w = max(min(1.0, max(0.0, (xl - x) / 60.0)), min(1.0, max(0.0, (x - xr) / 60.0)))
+    w = w * w * (3.0 - 2.0 * w)
+    return z + w * (5.0 + 4.0 * math.sin(x * 0.045 + y * 0.03)) * min(1.0, max(0.0, (y - 4.0) / 40.0))
+
+
+def _marram(g, x, y, z, h, seed):
+    """A tuft of marram grass: stiff tapering blades fanned from one root, leaning with the sea wind (to the right)."""
+    r = random.Random(seed)
+    n = r.randint(5, 8)
+    for i in range(n):
+        a = -0.85 + 1.7 * (i + r.uniform(-0.3, 0.3)) / (n - 1) + 0.25
+        L = h * r.uniform(0.55, 1.0)
+        g.capsule((x + r.uniform(-1.2, 1.2), y + r.uniform(-1.5, 1.5), z - 1.0), (x + math.sin(a) * L * 0.6, y + r.uniform(-2, 2), z + math.cos(a) * L),
+                  0.95, 0.25)
+
+
 def sf_mid(st, P):
     pt = Parts()
-    rnd = random.Random(59)
-    # the bank: dunes on the far left and right, farmland between
+    # the bank (job 6: one continuous bank in place of fifteen cushions side by side, which read as clones with a seam at
+    # every join; the dunes at its ends run into the grass along a ragged edge, not a straight seam)
     g, gd_ = pt.g(SF["grass"], outline=0.0), pt.g(SF["dune"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        dune = x < -60 or x > 1120
-        rock(gd_ if dune else g, (x, 80, 8), (96, 60, 40 + rnd.uniform(0, 12)), seed=i, jag=0.05, p=2.4)
-    gm, gm2 = pt.g(SF["marram"], finish="hair", outline=0.3), pt.g(SF["grass_dk"], finish="hair", outline=0.3)
-    for i in range(80):
-        x = rnd.uniform(-250, 1450)
-        dune = x < -60 or x > 1120
-        kit.round_bush(gm if dune else gm2, x, rnd.uniform(26, 46), rnd.uniform(4, 7), seed=1000 + i, z=rnd.uniform(36, 46), flat=0.7 if dune else 0.6)
-    # crop rows in the middle fields (low: the fort stands behind them at the game's camera)
+    kit.terrain_split((g, gd_), -320, 1520, -20, 150, _sf_bank_z, _sf_dune, step_x=3.0, step_y=4.0, skirt=60.0)
+    G = kit.Ground(g, gd_)
+    gz = lambda x, y: G.at(x, y, 40.0)  # noqa: E731
+    # marram in tufts on the dunes, in clumps with bare sand between (they were round beads at random heights)
+    gm = pt.g(SF["marram"], finish="hair", outline=0.3)
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 24, 140, 150, seed=5901, clusters=26, gap=7, spread=30)):
+        if _sf_dune(x, y) and -250 < x < 1450:
+            _marram(gm, x, y, gz(x, y), random.Random(5900 + i).uniform(8.0, 13.0), 5900 + i)
+    # (job 6) the field's crop in rows: long ridges along the field, unbroken but for the cart track, in place of beads at
+    # 9 lu steps
     gc1, gc2 = pt.g(SF["crop"], outline=0.3), pt.g(SF["crop2"], outline=0.3)
-    for r in range(4):
-        gcr = gc1 if r % 2 else gc2
-        for x in range(180 + r * 6, 500, 9):
-            gcr.blob((x, 96 + r * 8, 44), (4.2, 3.0, 3.2), p=2.2, cuts=2)
-    # stooks in the field, a few sheep, a low stone wall along the track
+    for r in range(5):
+        y = 92 + r * 7 + (r % 2) * 1.2
+        for (xa, xb) in ((178 + r * 5, 330 - r * 2), (346 + r * 3, 498 - r * 4)):
+            xs = [xa + (xb - xa) * t / 8 for t in range(9)]
+            for x0, x1 in zip(xs, xs[1:]):
+                (gc1 if r % 2 else gc2).capsule((x0, y + math.sin(x0 * 0.05) * 0.8, gz(x0, y) + 1.4), (x1, y + math.sin(x1 * 0.05) * 0.8, gz(x1, y) + 1.4),
+                                                2.6, 2.6)
+    # stooks in the harvested strip, a few sheep grazing, a low stone wall along the track (job 6: each where it stands,
+    # of its own size, not pairs at even steps)
     gst = pt.g(SF["crop"], outline=0.4)
-    for k, x in enumerate((206, 236, 300, 330, 404, 434)):
-        gst.lathe([(0.01, 0), (5.6, 0), (4.6, 5), (1.6, 11), (0.01, 12)], (x, 70 + (k % 2) * 8, 40), (x, 70 + (k % 2) * 8, 52), segs=10)
+    for k, (x, y, s) in enumerate(((204, 72, 1.0), (229, 79, 0.9), (262, 70, 1.08), (306, 77, 0.94), (338, 69, 1.0), (401, 74, 1.1), (441, 80, 0.88))):
+        zz = gz(x, y) - 0.5
+        gst.lathe([(0.01, 0), (5.6 * s, 0), (4.6 * s, 5 * s), (1.6 * s, 11 * s), (0.01, 12 * s)], (x, y, zz), (x + (k % 3 - 1) * 0.8, y, zz + 12 * s), segs=10)
     gwl, gwh = pt.g(SF["plaster"], outline=0.4), pt.g(SF["dark"], outline=0.0)
-    for k, x in enumerate((112, 140, 168, 470)):
-        gwl.blob((x, 60 + k * 3, 45), (6.4, 4.0, 4.0), p=2.2)
-        gwh.sphere((x + 6.8, 59 + k * 3, 46.6), 2.0)
-    kit.dry_wall(pt.g(SF["stone_dk"], outline=0.5), 90, 520, 52, 38, 7, seed=6, block=9)
+    for k, (x, y, face) in enumerate(((104, 60, 1), (131, 66, -1), (176, 58, 1), (468, 64, -1))):
+        zz = gz(x, y)
+        gwl.blob((x, y, zz + 4.6), (6.4, 4.0, 4.0), p=2.2)
+        gwh.sphere((x + face * 6.8, y - 1, zz + 5.2 - (k % 2) * 1.6), 2.0)
+    kit.wall_on(pt.g(SF["stone_dk"], outline=0.5), G, 90, 520, 52, h=7, seed=6, block=9)
     # 1. the coastal battery on the dunes (x -220..60): an earthwork with gabions, a cannon, shot
     ge, gwk = pt.g(SF["grass_dk"], outline=0.5), pt.g(SF["wicker"], outline=0.5)
-    rock(ge, (-90, 92, 40), (90, 26, 14), seed=91, jag=0.06, p=2.6)
-    for k in range(9):
-        x = -170 + k * 18
-        cyl(gwk, (x, 74, 38), (x, 74, 54), 6.4, bevel=0.6, segs=12)
-        gwk.lathe([(0.01, 0), (6.6, 0), (0.01, 1.0)], (x, 74, 54), (x, 74, 55), segs=12)
+    rock(ge, (-90, 92, gz(-90, 92) - 1.0), (90, 26, 14), seed=91, jag=0.06, p=2.6)
+    # (job 6) the gabions of their own girths and heights, set close as a parapet is, one leaning, a gap where the gun
+    # stands (they were nine clones at 18 lu steps)
+    rg = random.Random(911)
+    xg = -178.0
+    while xg < -24.0:
+        r_, h_ = rg.uniform(5.6, 6.8), rg.uniform(13.0, 17.0)
+        lean = rg.uniform(-1.0, 1.0) + (2.6 if -130 < xg < -116 else 0.0)
+        if not -72.0 < xg < -46.0:
+            zg = gz(xg, 74) - 2.0
+            cyl(gwk, (xg, 74, zg), (xg + lean, 74, zg + h_), r_, bevel=0.6, segs=12)
+            gwk.lathe([(0.01, 0), (r_ + 0.2, 0), (0.01, 1.0)], (xg + lean, 74, zg + h_), (xg + lean, 74, zg + h_ + 1), segs=12)
+        xg += r_ * 2.0 + rg.uniform(-0.6, 2.4)
     gi, gwo = pt.g(SF["iron"], outline=0.5), pt.g(SF["wood"], outline=0.5)
-    box(gwo, (-60, 60, 44), (12, 6, 4), p=5, cuts=1)
+    zc = gz(-60, 56) - 40.0
+    box(gwo, (-60, 60, 44 + zc), (12, 6, 4), p=5, cuts=1)
     for dx in (-8, 8):
-        cyl(gwo, (-60 + dx, 52.6, 41), (-60 + dx, 51, 41), 4.6, bevel=0.4, segs=14)
-    gi.capsule((-74, 58, 47), (-34, 58, 51), 3.4, 2.4)
-    gi.sphere((-75, 58, 47), 3.0)
+        cyl(gwo, (-60 + dx, 52.6, 41 + zc), (-60 + dx, 51, 41 + zc), 4.6, bevel=0.4, segs=14)
+    gi.capsule((-74, 58, 47 + zc), (-34, 58, 51 + zc), 3.4, 2.4)
+    gi.sphere((-75, 58, 47 + zc), 3.0)
     gb = pt.g(SF["iron"], outline=0.3)
+    zs = gz(-105, 50) - 40.0
     for k, (dx, dz) in enumerate(((0, 0), (5, 0), (10, 0), (2.5, 4), (7.5, 4), (5, 8))):
-        gb.sphere((-110 + dx, 50, 40 + dz + 2), 2.4)
-    st.light((-24, 54, 50), 4)
+        gb.sphere((-110 + dx, 50, 40 + dz + 2 + zs), 2.4)
+    st.light((-24, 54, 50 + zc), 4)
     # 2. the powder magazine (x 540-620): a stocky stone store with heavy buttresses, a steep stone-slab
     # roof, a green iron-bound door, a lightning rod, its own low wall, powder kegs by the door
     gs, gs2 = pt.g(SF["stone"], outline=0.5), pt.g(SF["stone_dk"], outline=0.5)
     mx, my, yaw = 584.0, 100.0, -14.0
-    box(gs, (mx, my, 40 + 13), (28, 16, 13), p=7, cuts=2, rot=(0, 0, yaw))
+    m0 = gz(mx, my) - 1.0
+    box(gs, (mx, my, m0 + 13), (28, 16, 13), p=7, cuts=2, rot=(0, 0, yaw))
     for lx in (-28, -9.5, 9.5, 28):
         bx, by = kit._at(mx, my, lx, -17.5, yaw)
-        box(gs2, (bx, by, 40 + 8), (3.0, 3.6, 8), p=5, cuts=1, rot=(0, 0, yaw), taper=(1.25, 0.7))
-    kit.gable_roof(pt.g(SF["stone_dk"], outline=0.5), mx, my, 40 + 25.6, 58, 34, 20, oh=1.6, yaw=yaw)
+        box(gs2, (bx, by, m0 + 8), (3.0, 3.6, 8), p=5, cuts=1, rot=(0, 0, yaw), taper=(1.25, 0.7))
+    # (job 6, the review: a one-value lid; the gable walls were boxes whose corners stood out over the roof's slopes) the
+    # stone-slab roof in three values with its courses, the gable walls triangles a hand over the roof's pitch
+    kit.roof3(pt, SF["stone_dk"], mx, my, m0 + 25.6, 58, 34, 20, kind="gable", yaw=yaw, oh=1.6, courses=3, outline=0.5)
     ex, ey = kit._at(mx, my, 0, 0, yaw)
     for lx in (-30, 30):
         gx_, gy_ = kit._at(mx, my, lx, 0, yaw)
-        box(gs, (gx_, gy_, 40 + 34), (1.6, 17, 9), p=5, cuts=1, rot=(0, 0, yaw))
+        gs.slab([(gx_ - 18.6, m0 + 25.2), (gx_ + 18.6, m0 + 25.2), (gx_ + 1.4, m0 + 47.0), (gx_ - 1.4, m0 + 47.0)], gy_, 3.2, rot=(0, 0, 90 + yaw),
+                origin=(gx_, gy_, 0))
     dx_, dy_ = kit._at(mx, my, -2, -16.6, yaw)
-    box(pt.g(SF["green"], outline=0.4), (dx_, dy_, 40 + 8), (5.4, 0.6, 8), p=4, cuts=1, rot=(0, 0, yaw))
+    box(pt.g(SF["green"], outline=0.4), (dx_, dy_, m0 + 8), (5.4, 0.6, 8), p=4, cuts=1, rot=(0, 0, yaw))
     for dz in (3, 8, 13):
-        box(pt.g(SF["iron"], outline=0.0), (dx_, dy_ - 0.6, 40 + dz), (5.6, 0.3, 0.5), p=4, cuts=1, rot=(0, 0, yaw))
-    pt.g(SF["iron"], outline=0.3).capsule((ex + 18, ey + 4, 40 + 40), (ex + 18, ey + 4, 40 + 62), 0.6)
-    st.light((dx_ + 8, dy_ - 0.6, 62), 4)
-    kit.dry_wall(gs2, 534, 640, 70, 38, 8, seed=4, block=8)
+        box(pt.g(SF["iron"], outline=0.0), (dx_, dy_ - 0.6, m0 + dz), (5.6, 0.3, 0.5), p=4, cuts=1, rot=(0, 0, yaw))
+    pt.g(SF["iron"], outline=0.3).capsule((ex + 18, ey + 4, m0 + 40), (ex + 18, ey + 4, m0 + 62), 0.6)
+    st.light((dx_ + 8, dy_ - 0.6, m0 + 22), 4)
+    kit.wall_on(gs2, G, 534, 640, 70, h=8, seed=4, block=8)
     for k, (x, y) in enumerate(((612, 62), (624, 68), (618, 56))):
-        cyl(gwo, (x, y, 38 + (7 if k == 2 else 0)), (x, y, 46 + (7 if k == 2 else 0)), 4.0, 4.6, bevel=0.8, segs=14)
-        cyl(pt.g(SF["iron"], outline=0.0), (x, y, 41 + (7 if k == 2 else 0)), (x, y, 42.2 + (7 if k == 2 else 0)), 4.7, bevel=0.2, segs=14)
+        zk = gz(x, y) - 1.5 + (8.0 if k == 2 else 0.0)
+        cyl(gwo, (x, y, zk), (x, y, zk + 8), 4.0, 4.6, bevel=0.8, segs=14)
+        cyl(pt.g(SF["iron"], outline=0.0), (x, y, zk + 3), (x, y, zk + 4.2), 4.7, bevel=0.2, segs=14)
     # 3. poplars, and the cottage with green shutters and a smoking chimney (x 760-860)
     gp, gp2, gt = pt.g(SF["poplar"], outline=0.5), pt.g(SF["poplar_dk"], outline=0.5), pt.g(SF["wood"], outline=0.4)
     # (job 5: a pair, a lone one and a tall pair on the left, in place of eight poplars in two even rows of three)
     # (job 6: the pair moved from x 664/690, where the camera's pan at the right base put it in front of the fort, to the
     # track's left end: the middle of the bank stays low, so the fort behind it stands clear at every pan)
     for k, (x, y, h) in enumerate(((112, 110, 166), (138, 120, 128), (1186, 116, 176), (-236, 120, 130), (-210, 112, 104))):
-        kit.cypress(gp if k % 2 else gp2, gt, x, y, h, h * 0.13, seed=1300 + k, z=34)
+        kit.cypress(gp if k % 2 else gp2, gt, x, y, h, h * 0.13, seed=1300 + k, z=gz(x, y) - 3.0)
     # (job 6: the HUD fit guard) the near pieces composed beside the fort
-    for (name, lo, hi) in (("cypress pair", (98, 104, 34), (152, 126, 34 + 170)), ("cottage", (770, 80, 40), (830, 112, 100)),
-                           ("stone pine", (860, 30, 34), (1036, 58, 216)), ("cypress R", (1172, 110, 34), (1200, 122, 34 + 180)),
+    for (name, lo, hi) in (("cypress pair", (98, 104, 38), (152, 126, 38 + 170)), ("cottage", (770, 80, 40), (830, 112, 100)),
+                           ("stone pine", (860, 30, 38), (1036, 58, 216)), ("cypress R", (1172, 110, 38), (1200, 122, 38 + 180)),
                            ("magazine", (536, 60, 38), (624, 100, 96))):
         st.mark(name, "near", lo, hi)
     # the near piece (job 5): a stone pine at the bank's front, right of the cottage, a tall bare trunk forking under a flat
-    # umbrella crown (the right frame of the phone's view)
+    # umbrella crown (the right frame of the phone's view); (job 6) a third limb into the crown's middle, every pad on a limb
     gsp, gsp2 = pt.g(SF["poplar_dk"], outline=0.5), pt.g(SF["poplar"], outline=0.5)
     gtw = pt.g(SF["wood"], outline=0.5)
-    gtw.capsule((936, 44, 34), (946, 44, 150), 5.6, 3.6)
+    z0 = gz(936, 44) - 4.0
+    gtw.capsule((936, 44, z0), (946, 44, 150), 5.6, 3.6)
     gtw.capsule((946, 44, 140), (910, 44, 176), 3.2, 2.0)
     gtw.capsule((946, 44, 146), (984, 44, 184), 3.0, 1.8)
-    for k, (cx_, cz_, rx_) in enumerate(((900, 182, 40), (950, 196, 54), (996, 186, 38), (926, 206, 34), (972, 208, 30))):
-        (gsp if k % 2 else gsp2).blob((cx_, 44, cz_), (rx_, rx_ * 0.6, 12), p=2.2, cuts=3)
-    win, chim = kit.timber_house(pt, 800, 96, 40, 46, 24, 18, 14, 22, plaster=SF["plaster"], timber=SF["plaster"], roof=SF["tile"],
-                                 base=SF["stone_dk"], dark=SF["dark"], yaw=-14, jetty=0.0, chimney=SF["stone_dk"], seed=5)
+    gtw.capsule((946, 44, 148), (940, 44, 192), 2.8, 1.6)
+    gtw.capsule((912, 44, 172), (926, 44, 198), 1.8, 1.2)
+    gtw.capsule((980, 44, 180), (972, 44, 200), 1.7, 1.1)
+    # (job 6: the five flat pads read as stacked plates) one umbrella canopy: a broad flat-bottomed mass, a dark underside
+    # under its rim, lumps of their own sizes breaking its top and ends
+    rock(gsp, (948, 46, 186), (84, 30, 9), seed=1401, jag=0.1, p=2.6)
+    for k, (cx_, cz_, rx_, rz_) in enumerate(((892, 188, 30, 10), (936, 198, 36, 12), (982, 196, 34, 11), (1012, 186, 22, 8), (958, 205, 26, 9))):
+        rock(gsp2 if k % 2 else gsp, (cx_, 42 + k % 2 * 3, cz_), (rx_, rx_ * 0.55, rz_), seed=1410 + k, jag=0.16, p=2.3)
+    zh = gz(800, 96) - 0.6
+    win, chim = kit.timber_house(pt, 800, 96, zh, 46, 24, 18, 14, 22, plaster=SF["plaster"], timber=SF["plaster"], roof=SF["tile"],
+                                 base=SF["stone_dk"], dark=SF["dark"], yaw=-14, jetty=0.0, chimney=SF["stone_dk"], seed=5, courses=2)
     for lx in (-12, 12):
         sx, sy = kit._at(800, 96, lx, -12.6, -14)
         for side in (-1, 1):
             px_, py_ = kit._at(sx, sy, side * 4.4, 0, -14)
-            box(pt.g(SF["green"], outline=0.3), (px_, py_, 40 + 18 + 7.7), (1.3, 0.5, 2.8), p=4, cuts=1, rot=(0, 0, -14))
+            box(pt.g(SF["green"], outline=0.3), (px_, py_, zh + 18 + 7.7), (1.3, 0.5, 2.8), p=4, cuts=1, rot=(0, 0, -14))
     st.light(win, 5)
-    st.light((790, 70, 48), 4)
+    st.light((790, 70, zh + 8), 4)
     st.amb("emit", "bd.puff", chim, rate=0.6, speed=10, scale=1.0, tint=0xE4E2DC, alpha=0.4, life=2800, drift=7)
     gfe = pt.g(SF["wood"], outline=0.3)
-    for x in range(740, 900, 16):
-        gfe.capsule((x, 60, 38), (x, 60, 50), 0.9)
-    gfe.capsule((740, 60, 47), (884, 60, 47), 0.7)
+    posts = list(range(740, 900, 16))
+    for x in posts:
+        gfe.capsule((x, 60, gz(x, 60) - 2.0), (x, 60, gz(x, 60) + 10.0), 0.9)
+    for x0, x1 in zip(posts, posts[1:]):
+        gfe.capsule((x0, 60, gz(x0, 60) + 7.0), (x1, 60, gz(x1, 60) + 7.0), 0.7)
     # 4. nets drying on poles and a boat pulled up on the right dunes
+    zn = gz(1240, 80) - 40.0
     for x in (1200, 1240, 1280):
-        gfe.capsule((x, 80, 40), (x, 80, 70), 1.0)
+        gfe.capsule((x, 80, gz(x, 80) - 2.0), (x, 80, 70 + zn), 1.0)
     gn = pt.g(SF["wood_lt"], outline=0.3)
-    gn.slab([(1200, 68), (1240, 66), (1240, 52), (1200, 56)], 79, 0.6)
-    gn.slab([(1240, 66), (1280, 69), (1280, 55), (1240, 52)], 79, 0.6)
-    fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (1330, 56, 40), s=2.2))
+    gn.slab([(1200, 68 + zn), (1240, 66 + zn), (1240, 52 + zn), (1200, 56 + zn)], 79, 0.6)
+    gn.slab([(1240, 66 + zn), (1280, 69 + zn), (1280, 55 + zn), (1240, 52 + zn)], 79, 0.6)
+    fauna.rowboat(hull="#6A5642", inner="#4A3B2E")(kit.StaticRig(pt, (1330, 56, gz(1330, 56) - 1.0), s=2.2))
     # hedges along the field edges (job 6: each one continuous mass with an uneven top, of overlapping long lobes of
     # their own lengths, in place of a row of round beads at even steps; the houses in the far hamlet share the fort's
     # grid, -8 degrees, as a street does)
-    gh, gh2 = pt.g(SF["grass_dk"], outline=0.5), pt.g(SF["hedge"], outline=0.5)
-    for (x0, x1, y) in ((60, 200, 134), (260, 420, 140), (700, 860, 136), (1000, 1120, 138)):
+    # (job 6, the review: the long lobes still read as green pills) each hedge a band of rough clumps of their own sizes,
+    # its top edge broken, a taller clump standing out of it here and there, a field gate's gap in the longer ones
+    gh, gh2 = pt.g(SF["grass_dk"], outline=0.0), pt.g(SF["hedge"], outline=0.0)     # (no line round each clump: one band)
+    rh = random.Random(5931)
+    for hk, (x0, x1, y) in enumerate(((60, 200, 134), (260, 420, 140), (700, 860, 136), (1000, 1120, 138))):
+        gate = x0 + (x1 - x0) * rh.uniform(0.3, 0.7) if x1 - x0 > 140 else None
         x = x0
-        k = 0
         while x < x1:
-            L = min(x1 - x, rnd.uniform(26, 52))
-            hh = rnd.uniform(7.0, 10.5)
-            (gh if k % 3 else gh2).blob((x + L / 2, y + rnd.uniform(-2, 2), 40 + hh * 0.55), (L / 2 + 4, 6.5, hh * 0.62), p=2.2, cuts=2)
-            x += L * rnd.uniform(0.62, 0.8)
-            k += 1
+            if gate is not None and gate - 5 < x < gate + 5:
+                x = gate + 5
+                continue
+            r_ = rh.uniform(4.2, 7.4)
+            hh = rh.uniform(5.5, 9.5) * (1.5 if rh.random() < 0.12 else 1.0)
+            zz = gz(x, y) - 1.0
+            rock(gh if rh.random() < 0.7 else gh2, (x, y + rh.uniform(-2.5, 2.5), zz + hh * 0.5), (r_, 5.6, hh * 0.62), seed=5931 + hk * 100 + int(x),
+                 jag=0.22, p=2.0)
+            x += r_ * rh.uniform(0.9, 1.4)
     pt.flush(st)
 
 
@@ -422,7 +536,7 @@ def sf_props():
     sc = frb / 72.0
     flag_foot = kit._at(fx, fy, 30 * sc, 4 * sc, -8.0)
     zi = fz + fh + 1.6
-    fl = _scr((flag_foot[0], flag_foot[1], zi), SF_FAR_E)
+    fl = _scr(_sf_fs((flag_foot[0], flag_foot[1], zi)), SF_FAR_E)       # (job 6: on the stretched fort's block)
     a_y = _scr((0, SF_SHIP_A, SF_SEA_Z), SF_FAR_E)[1]
     b_y = _scr((0, SF_SHIP_B, SF_SEA_Z), SF_FAR_E)[1]
     sl = _scr((SF_SLOOP[0], SF_SLOOP[1], SF_SEA_Z), SF_FAR_E)
