@@ -447,6 +447,17 @@ snow lids on them are gone. The back range's light comes from smoothed normals, 
 weaker. Some short vertical tongues remain at the snow edge on the far-right peaks' steep faces.
 Sizes: total 106,577 B, far 38,844 B. No lint line. Guard tests 51/51.
 
+### Siege of the Bronze City (`bronze.bronze_city_siege`), round 2
+
+1. **The ram aimed at the gate.** The shed is turned to yaw 62, so its front with the ram's bronze head faces up the
+   plain toward the gate and we see its rear gable and its near long side in three-quarter view, the ridge running
+   away toward the city. The rear gable is hide over its A-frame timbers with the ram log's butt out of it (a dark
+   opening there read as a tent's door). The eave is raised to 50, so three solid wheels (radius 7, with hubs) show
+   under the near side. The ridge tent that stood at its nose moved from x 440 to 476.
+
+Nit: the lintel has a dark shadow line under it, and the two lions are a darker relief on the pale relieving slab.
+Sizes: total 104,863 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | First pass | REVIEW round 1 | REVIEW round 2 | Status |
@@ -456,7 +467,7 @@ Sizes: total 106,577 B, far 38,844 B. No lint line. Guard tests 51/51.
 | Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | round 2 fixes pushed, awaiting review |
 | Sabre Savanna | `60372e47` | `0113b34c` | | PASS (round 2) |
 | Aegean Harbour | `4a88191d` | `44cf1bd1` | | round 1 fixes pushed, awaiting review |
-| Siege of the Bronze City | `5c91b1d9` | `50550851` | | round 1 fixes pushed, awaiting review |
+| Siege of the Bronze City | `5c91b1d9` | `50550851` | see the log | round 2 fixes pushed, awaiting review |
 
 ## Scenes with no lint line (for STRICT)
 

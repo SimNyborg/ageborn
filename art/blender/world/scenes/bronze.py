@@ -1459,8 +1459,9 @@ def sb_far(st, P):
     # the gateway: a dark opening, the doors ajar, a lit stone lintel, the lion relief in its relieving triangle
     gd.slab([(SB_GATE - 16, zg), (SB_GATE + 16, zg), (SB_GATE + 15, zg + 46), (SB_GATE - 15, zg + 46)], wy - 10.5, 1.0)
     kit.faceted_box(pt, 0xE6D8BA, (SB_GATE, wy - 11, zg + 49.5), (20, 3, 3.5), outline=0.5, k=(1.06, 1.0, 0.86))
+    gd.slab([(SB_GATE - 19, zg + 44.6), (SB_GATE + 19, zg + 44.6), (SB_GATE + 19, zg + 46.2), (SB_GATE - 19, zg + 46.2)], wy - 14.2, 0.6)   # (round 2 nit) its shadow
     pt.g(SB["brick_lt"], outline=0.3).slab([(SB_GATE - 14, zg + 53), (SB_GATE + 14, zg + 53), (SB_GATE, zg + 70)], wy - 11.2, 1.2)
-    glion = pt.g(SB["stone_dk"], outline=0.25)
+    glion = pt.g(mixc(SB["stone_dk"], SB["dark"], 0.45), outline=0.25)        # (round 2 nit: a pale pyramid) a darker relief
     glion.capsule((SB_GATE, wy - 12.2, zg + 54), (SB_GATE, wy - 12.2, zg + 64), 1.2, 0.9)              # the column between the lions
     for sd in (-1, 1):                                                       # two lions rampant, facing it
         glion.capsule((SB_GATE + sd * 9, wy - 12.2, zg + 54.5), (SB_GATE + sd * 4, wy - 12.2, zg + 62), 1.7, 1.4)
@@ -1612,7 +1613,7 @@ def sb_mid(st, P):
     # (job 5, T-R3: three builds in clusters with lanes between them, in place of thirteen ridge tents in loose rows: ridge
     # tents of three sizes, round bell tents on a short wall, lean-to shelters on poles)
     gpo_ = pt.g(SB["wood_dk"], outline=0.3)
-    for k, (x, y, w, d, h, yaw) in enumerate(((-196, 112, 46, 72, 46, 32), (-110, 128, 30, 48, 28, -28), (440, 112, 40, 64, 40, -30),
+    for k, (x, y, w, d, h, yaw) in enumerate(((-196, 112, 46, 72, 46, 32), (-110, 128, 30, 48, 28, -28), (476, 118, 40, 64, 40, -30),
                                              (1150, 110, 48, 74, 48, -30), (1262, 124, 32, 50, 30, 28))):
         g = (gc, gc2, gch)[k % 3]
         door = _ridge_tent(g, gcd, gpo_, x, y, 40, w, d, h, yaw)
@@ -1653,16 +1654,20 @@ def sb_mid(st, P):
         # (round 1 #1: it read as a covered wagon) the tortoise as a steep A-frame turned so its front gable faces the
         # gate and the camera sees it with the long slope and the ridge line; the hide roof comes down nearly to the
         # ground, so the wheels barely show under the eaves; the ram's bronze head sticks out of the front
-        rx_, ry_, yaw = 356.0, 72.0, -50.0
+        # (round 2 #1: turned to -50 it pointed its head into the tent beside it) aimed up the plain at the gate: we see
+        # its rear gable and its near long side in three-quarter view, the ridge running away toward the city
+        rx_, ry_, yaw = 356.0, 72.0, 62.0
         c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
 
         def P(lx, ly, z):
             return (rx_ + lx * c - ly * s_, ry_ + lx * s_ + ly * c, z)
-        L, Wd, H, z0 = 42.0, 22.0, 40.0, 42.0
+        L, Wd, H, z0 = 42.0, 22.0, 40.0, 50.0
         gdk, gwh = tp.g(SB["dark"], outline=0.4), tp.g(SB["wood"], outline=0.4)
-        for lx in (-28, 0, 28):                                               # the wheels, under the near eave
-            a_, b_ = P(lx, -Wd + 4, 44.5), P(lx, -Wd + 7, 44.5)
-            cyl(gdk, a_, b_, 4.6, bevel=0.4, segs=14)
+        gwl = tp.g(SB_WOOD_LT, outline=0.5)
+        for lx in (-30, -2, 26):                                              # three solid wheels showing under the near eave
+            a_, b_ = P(lx, -Wd + 0.5, 47.0), P(lx, -Wd + 4.0, 47.0)
+            cyl(gwl, a_, b_, 7.0, bevel=0.6, segs=16)
+            gdk.sphere(P(lx, -Wd + 0.1, 47.0), 1.6)
         verts = [P(-L, -Wd, z0), P(L, -Wd, z0), P(L + 2, 0, z0 + H), P(-L - 2, 0, z0 + H), P(-L, Wd, z0), P(L, Wd, z0)]
         kit.faceted(tp, SB["hide"], verts, [[0, 1, 2, 3], [5, 4, 3, 2], [1, 5, 2], [4, 0, 3]], outline=0.5, k=(1.1, 1.0, 0.72))
         gfr = tp.g(SB_WOOD_LT, outline=0.4)
@@ -1673,6 +1678,12 @@ def sb_mid(st, P):
         for k in range(5):                                                    # the hides' seams down the near slope
             lx = -L + 11 + k * 17 + (k % 2) * 3
             ghs.capsule(P(lx, -Wd + 0.4, z0 + 0.6), P(lx + 1.0, -0.8, z0 + H - 0.8), 0.55)
+        # the rear gable toward us: hide over its A-frame timbers, the ram log's butt out of it (a dark opening read as a
+        # tent's door)
+        gwh.capsule(P(-L - 9, 0, 59), P(-L + 6, 0, 59), 3.6, 3.8)
+        for (p0, p1) in ((P(-L, -Wd, z0), P(-L - 2, 0, z0 + H)), (P(-L, Wd, z0), P(-L - 2, 0, z0 + H))):
+            gfr_r = tp.g(SB_WOOD_LT, outline=0.4)
+            gfr_r.capsule(p0, p1, 1.4, 1.2)
         gwh.capsule(P(L - 6, 0, 58), P(L + 26, 0, 57), 3.8, 3.6)              # the ram log, out of the front
         gbr = tp.g(SB["bronze"], finish="bronze", outline=0.4)
         gbr.lathe([(0.01, 0), (5.0, 0), (5.2, 3), (4.0, 7), (0.01, 10)], P(L + 26, 0, 57), P(L + 36, 0, 56.6), segs=14)   # the bronze head

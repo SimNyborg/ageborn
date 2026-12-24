@@ -20,18 +20,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0003,
-   "mid.webp": 0.0045,
-   "thumb.webp": 0.0012
+   "mid.webp": 0.0044,
+   "thumb.webp": 0.0013
   },
   "sizes": {
    "back.webp": 13660,
-   "far.webp": 38394,
+   "far.webp": 38404,
    "layers.json": 2413,
-   "mid.webp": 33906,
+   "mid.webp": 33978,
    "props.webp": 11264,
-   "thumb.webp": 5106
+   "thumb.webp": 5144
   },
-  "total": 104743
+  "total": 104863
  },
  "bronze.classic": {
   "rule": {
