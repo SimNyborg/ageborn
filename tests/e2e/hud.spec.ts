@@ -259,35 +259,39 @@ test.describe('Battle HUD (ui-plan 4.7)', () => {
   // R2's CI run (Chromium): the tray measured its names before the text face was in, the face landed before the cards
   // listened for it, and the names stayed off for good. Here the faces wait until the first measure, and no
   // 'loadingdone' reaches the page: the tray asks for its face itself and fits again once it is in.
-  test('the tightest tray shows its names when the text face lands after the first measure, unannounced', async ({ page }) => {
-    test.setTimeout(120_000);
-    let release: () => void = () => undefined;
-    const measured = new Promise<void>((r) => (release = r));
-    let hold = false;
-    await page.exposeBinding('__trayMeasured', () => release());
-    await page.addInitScript(() => {
-      document.fonts.addEventListener('loadingdone', (e) => e.stopImmediatePropagation());
-      let sent = false;
-      new MutationObserver(() => {
-        if (sent || !document.querySelector('.hud-card-name[data-name-misses]')) return;
-        sent = true;
-        (window as unknown as { __trayMeasured(): void }).__trayMeasured();
-      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-name-misses'] });
+  // And again with document.fonts.check() saying "in" before the face is: the fit keys on the widths it measures.
+  for (const lies of [false, true]) {
+    test(`the tightest tray shows its names when the text face lands after the first measure, unannounced${lies ? ', and check() says it is in' : ''}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      let release: () => void = () => undefined;
+      const measured = new Promise<void>((r) => (release = r));
+      let hold = false;
+      await page.exposeBinding('__trayMeasured', () => release());
+      if (lies) await page.addInitScript(() => (document.fonts.check = () => true));
+      await page.addInitScript(() => {
+        document.fonts.addEventListener('loadingdone', (e) => e.stopImmediatePropagation());
+        let sent = false;
+        new MutationObserver(() => {
+          if (sent || !document.querySelector('.hud-card-name[data-name-misses]')) return;
+          sent = true;
+          (window as unknown as { __trayMeasured(): void }).__trayMeasured();
+        }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-name-misses'] });
+      });
+      await page.route('**/fonts/*.woff2', async (r) => {
+        if (hold) await measured;
+        await r.continue().catch(() => undefined);
+      });
+      await page.setViewportSize({ width: 844, height: 390 });
+      await battle(page, true, () => {
+        hold = true;
+      });
+      await fastForward(page, 400);
+      await page.waitForTimeout(600);
+      const names = await trayNames(page);
+      expect(names).toHaveLength(7);
+      for (const n of names) expect(n.hidden, n.misses).toBe(false);
     });
-    await page.route('**/fonts/*.woff2', async (r) => {
-      if (hold) await measured;
-      await r.continue().catch(() => undefined);
-    });
-    await page.setViewportSize({ width: 844, height: 390 });
-    await battle(page, true, () => {
-      hold = true;
-    });
-    await fastForward(page, 400);
-    await page.waitForTimeout(600);
-    const names = await trayNames(page);
-    expect(names).toHaveLength(7);
-    for (const n of names) expect(n.hidden, n.misses).toBe(false);
-  });
+  }
 
   // POLISH job 10: a notched iPhone in landscape reports 44-62 px of safe area a side (and 21 px at the foot); the
   // tray's sides keep 14 px there (its controls sit below the sensor housing, clear of the rounded corners), so the

@@ -44,7 +44,13 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        launchOptions: chromiumPath !== undefined && chromiumPath !== '' ? { executablePath: chromiumPath } : {},
+        // Glyphs at their true widths, as phones and desktop browsers draw them: CI's headless shell (Chromium 141)
+        // hinted text fully, which rounds every glyph's advance to a whole pixel and made the HUD's names about 15 %
+        // wider than on any device ("Wooden" 44 px against 38.4), so the tightest tray rightly hid them (R2's CI runs).
+        launchOptions: {
+          args: ['--font-render-hinting=none'],
+          ...(chromiumPath !== undefined && chromiumPath !== '' ? { executablePath: chromiumPath } : {}),
+        },
       },
     },
     // WebKit runs in CI (B13, C4.3: determinism across engines) and locally with PW_WEBKIT=1. G3
