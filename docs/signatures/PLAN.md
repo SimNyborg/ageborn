@@ -577,6 +577,15 @@ pass. Every red row is read below: an F1d job, or the owner's, with the reason.
    - First, find the rule with mirrors played on variants (links off, Cover off, AI rules off, one kind at a time).
      Then fix it with a test that plays a symmetric setup from both sides.
    - It may move other rows, so it comes first.
+   - **Done (the lead, 2026-12-24): no side bias; the row is paired.**
+     - The sim is symmetric: a symmetric setup played from both sides stays a mirror image in five kits (every drop-1
+       kind), apart from two fair id-hash tie-breaks (the de-phase and the ranks' jitter).
+     - Each seed played twice with the bots' random streams swapped: side 0 48.5% ± 2.0 (Standard, release run 1's
+       seeds), 50.2% ± 3.0 (fresh seeds), 47.1% ± 4.4 (Full, 240 seeds).
+     - The release run's 44.9% was luck in the bots' streams on those seeds.
+     - The first-mover row now plays each seed twice with the streams swapped (`BotProfile.seedSide`; 1,000 seeds,
+       2,000 matches at release size).
+     - `reports/f1-sim.md`, "F1d item 1".
 2. **The held balls (SIG-AI job 5, started).** `line_ball` Short 50.5% against 17.8% live; `flag_ball` +18.0 and +9.2;
    `shield_ball` +8.7. Decision 4 holds. The owner gets the facts (`reports/f1-sim.md`).
 3. **G1 and G1P (TUNE, the lead, after 1):**

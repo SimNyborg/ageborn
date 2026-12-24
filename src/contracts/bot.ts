@@ -16,6 +16,12 @@ export interface BotProfile {
   mistakeBonusBp: number;
   weights: { aggr: number; turret: number; economy: number; greed: number; patience: number; legendary: number; hold: number };
   openings: string[];
+  /**
+   * The side whose random streams the bot draws (A7.2 seeds them from the match seed and a side); its own side when
+   * absent, and the game never sets it. The tools' mirror rows play each seed a second time with the two bots' streams
+   * swapped, so the first-mover row reads the side and not the streams' luck (signatures drop 1, F1d, 2026-12-24).
+   */
+  seedSide?: Side;
 }
 
 /**

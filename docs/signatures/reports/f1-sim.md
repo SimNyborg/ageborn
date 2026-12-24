@@ -478,3 +478,75 @@ What the table says:
 - The cover ball (G5), with its live-rules read, in Short, Standard and Full.
 - **The line ball is not in the run** (it is a drop-2 proxy), and neither are the Medieval-start rows. Their numbers
   here come from this machine, 400 matches a row: one shard batch could add them, about 1,600 matches.
+
+## F1d item 1: the side bias in mirror matches (2026-12-24)
+
+Release run 1's first-mover rows read side 0 at 44.9% in Standard and 46.1% in Full on drop content (live 50.5% and
+52.5%; band 47-53). The player is side 0, so the lead took it as a fairness bug until shown otherwise.
+
+**Finding: the sim and the AI treat the sides alike. The row read the bots' luck, and the row is now paired.**
+
+### 1. The sim is symmetric, apart from two fair tie-breaks
+
+- **A symmetric setup played from both sides** (the same kit on both sides, golden 18's build-order player, no
+  randomness) stays a mirror image tick for tick: units, projectiles, casts, traps and both sides' state. It held for
+  7,200 ticks in five kits: golden 18's two Stone kits, two Medieval kits (every drop-1 kind) and a live Stone kit.
+  That is `src/sim/test/signatures.mirror.test.ts` (4 minutes a kit).
+- Two tie-breaks part the twins on purpose and are off for that check:
+  - **The A9a de-phase**: a fresh first swing waits 0 or 3 ticks by a hash of the unit's id and the tick, and the unit
+    processed second keeps the two impacts 3 ticks apart.
+    - Worked through for windup gaps of -3 to +3 ticks, it gives the same result whichever twin is processed first: the
+      faster swing lands first, and equal swings go by the first unit's coin.
+    - The coin is fair: 50.0% over 12 million id-tick pairs, and 49.5-51.7% for each of the ids 1-8.
+  - **The ranks' jitter**: a ranked unit's gap behind its front, plus or minus a share, by a hash of its id.
+- Both are hashes of a unit's id: a fair coin for each unit, whichever side it is on. So neither tie-break favours a
+  side.
+- **Ruled out first, with variant mirrors** (600 Standard matches each, side 0): AI rules off 47.6%, every formation off
+  47.1%, Cover off 47.7%, against 47.1% for the drop and 50.7% live.
+
+### 2. The paired bot test
+
+Each seed is played twice. The second game swaps the two bots' random streams: each bot is built with the other side's
+seed streams, its opening included, and plays its own side. If the sim and the AI are fair, game B is game A's mirror
+image.
+
+- **With the de-phase off**, 226 of 231 seeds ended as mirror images: the other side won game B. Where two games'
+  states parted, it was at a twin archer's place in the ranks (the ranks' jitter, still on in that run).
+- **With them on** (the game as shipped), side 0's score over both games:
+
+| Format | Seeds | Pairs: mirror / side 0 won both / side 1 won both | Side 0, paired | Side 0, single games |
+|---|---|---|---|---|
+| Standard | 1-1000 (release run 1's) | 601 / 184 / 215 | **48.5% ± 2.0** | 44.8% (the run read 44.9%) |
+| Standard | 5001-5400 | 252 / 75 / 73 | **50.2% ± 3.0** | 49.8% |
+| Full | 1-240 | 126 / 50 / 64 | 47.1% ± 4.4 | 45.4% |
+
+- Standard pooled is 49.0% ± 1.6.
+- On seeds 1-1000, the bot drawing side 0's random streams won 46.4% across both games, whichever side it played. On
+  seeds 5001-5400 the same bot won 49.4%.
+- So most of the release run's -5.1 was luck in the streams on those seeds. A single-game row of 1,000 matches carries
+  ±3.1 of that luck at 95%, about the width of its band (±3).
+- Full's 47.1% ± 4.4 is consistent with no effect. Release run 2 reads it to ±2.
+
+### 3. The fix: the first-mover row is paired
+
+- **`BotProfile.seedSide`** (contracts) names the side whose random streams a bot draws; it is its own side when absent.
+  The game never sets it. The AI's two controllers seed from it: `src/ai/controller.ts` and `scripted.ts`, 3 lines.
+- **The tools' Balanced mirror** (`tools/balance.ts`; the seat spec and the bot request in `tools/lib`) plays each seed
+  twice, the second time with the two bots' streams swapped. A pair is one war seen from both sides, so the row reads
+  the side alone.
+- At release size, `mirrorMatches` is now 2,000 per format: 1,000 seeds, paired. The paired row's 95% CI is about ±2.0,
+  against ±3.1 for 1,000 single games.
+- The live rows run the same jobs on live content, so they are paired too.
+- **Tests**: `tools/test/mirror.paired.test.ts` checks the jobs, and that with the tie-breaks off a pair is one war: the
+  same length, the mirrored base HP and swapped per-side stats.
+
+### 4. Found on the way (live, not drop 1)
+
+- **The Cave Bear's Time Stop is cast in unit order.**
+  - When two bears come into range on the same tick, the one processed first casts and stuns the other.
+  - The stunned bear casts 20 ticks later, nearer contact, and wins: a 1-against-1 mirror duel goes to side 1 at
+    every start offset tried.
+  - It only matters when two Time Stops meet. It is a live rule, so it stays as it is until after the switch-on, and
+    then gets its own fix (a same-tick cast lands for both).
+- **A leap's `moved` is a signed x step**, while a walk's is an own-side step. No rule reads its sign. The symmetry
+  test compares its size.

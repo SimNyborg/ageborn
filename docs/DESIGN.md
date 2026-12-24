@@ -878,7 +878,7 @@ All card tests use both sides at tier V with the Balanced brain and every card a
 | War Council, stances, difficulty, War Path (A18.12) | Research share of gold 15-25%; 5-8 items per Standard War; `no_research` loses ≥ 70%; `few_then_evolve` wins ≤ 10% vs Normal and ≤ 2% vs Hard; each pick pair within ±5 points with pick-flip ≥ 30%; `flag_ball` ≤ 45% vs tier VII; `stance_toggler` no better than without toggling; War Path levels in their role bands (A18.7.2) |
 | Per-card win-rate delta vs baseline | The 95% confidence interval lies within ±3 points; 2,000 mirrored matches per card (smoke run: 400 matches, ±6) |
 | Per-card Final Bell delta | Reported |
-| First-mover advantage (side 0 vs side 1, mirrored) | 47-53% |
+| First-mover advantage (side 0 vs side 1, mirrored) | 47-53%. Each mirror seed is played twice, the second time with the two bots' random streams swapped (`BotProfile.seedSide`; signatures F1d, 2026-12-24), so the row reads the side and not the streams' luck: release size 1,000 seeds, 2,000 matches, a 95% CI of about ±2 |
 | Turret share of kills | Reported only |
 | Cheapest-unit spam vs tier VII | Wins ≤ 20% |
 | Random spam vs tier VII | Wins ≤ 15% |
@@ -6608,7 +6608,7 @@ Same commands and public observation (A7.1); persona and AI labels unchanged.
 | **G4 distinctness** | No pair of same-age fighting cards (supports, summoners and air excluded) with a duel-profile correlation ≥ 0.92 (46 pairs reach 0.95 today) |
 | **G5 exploit proxies** against tier VII, Short and Standard (400 each; Full at release) | `raider_rush` ≤ 25%; `cover_ball` (Cover, mass shooters, Hold at the flag) ≤ 45% with a Bell share ≤ the baseline + 2; `formation_ball` (hold to form walls and phalanxes, then Charge) ≤ 50%; `mono_momentum` ≤ 35%; `mono_hardened` ≤ 35%; `siege_turtle` (siege range, Cover, Hold) in the turtle band; the Legion's `mono_legion` ≤ 35%, `legion_screen` ≤ 45% (Bell ≤ `flag_ball` + 5) and `legion_push` ≤ 55% |
 | **G6 formations** | Each formation adds +2 to +8 points to its cards (the per-card rows with `links` on and off, paired seeds; where the bots never link a card's members, on and off identical in every seed, a forced row trains the card in threes and the bots' row is reported); its named breaker takes the formation's value in its scenario to ≤ 0, or cuts its win share by ≥ 5 points; the Legion's `formation.off` row (testudo off) +2 to +8 |
-| **G7 unchanged rows** | Final Bell and medians (A18.12), first-mover 47-53%, spam and mono rows (A2.14), the Anti-heavy lane gate, research rows, power rows (A2.9.12), turtle band |
+| **G7 unchanged rows** | Final Bell and medians (A18.12), first-mover 47-53% (paired seeds since F1d: A2.14), spam and mono rows (A2.14), the Anti-heavy lane gate, research rows, power rows (A2.9.12), turtle band |
 | **G8 item 13** | Mono-Heavy against tier VII ≤ 35%; Heavy beats Infantry ≥ 65; the Heavy share of winning armies reported (expected to fall from 28.5-31.2%) |
 | **G9 performance** | Worst-case Full War bench: the replay time per unit-tick within +15% of the live content's (the raw ratio and the battle sizes reported: the drop's battle keeps more troops alive), within the 850 ms budget; the 80-unit stress battle within +1 ms a frame (High), draw calls and particles within their caps |
 | **G10 readability** | Playwright captures of every family's tell and every formation at 844 × 390 and 1280 × 720; the owner's video check after drop 1 |
