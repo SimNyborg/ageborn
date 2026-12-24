@@ -70,19 +70,19 @@
  "cosmic.nebula_shipyard": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0001,
+   "far.webp": 0.0,
    "mid.webp": 0.0008,
    "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 7696,
-   "far.webp": 38568,
-   "layers.json": 2168,
+   "back.webp": 14104,
+   "far.webp": 38234,
+   "layers.json": 2332,
    "mid.webp": 30448,
    "props.webp": 4744,
-   "thumb.webp": 5690
+   "thumb.webp": 6386
   },
-  "total": 89314
+  "total": 96248
  },
  "cosmic.ringed_giant": {
   "rule": {

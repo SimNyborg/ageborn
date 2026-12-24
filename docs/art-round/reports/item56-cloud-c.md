@@ -238,3 +238,31 @@ the phone's view; the left truss with its two arrays is the same as before.
 
 **Requests.** None. Local helpers: `_rg_crater_dz`, `_rg_shard`, `_rg_cluster`, `_rg_lander`, `_rg_far_ground`,
 `_rg_mid_ground`, `rg_back_paint`, `rg_light`. Shared cosmic helpers (`dome`, `habitat`, `crater`) are only called.
+
+## cosmic.nebula_shipyard (Nebula Shipyard)
+
+**Audit items fixed.**
+- S2 the ark floats: it now sits on keel blocks along its whole length (a concrete foot and a timber cap, their heights
+  following the keel line, spaced unevenly), and four cradles hug the hull: a sole on the floor, two arms rising to the
+  turn of the bilge with braces and pads against the plating. The old thin struts under the plated half are gone.
+- S2 the ribs read as a coil spring: the bare stern is frames, not hoops. Each frame is a flanged rib (outer and inner
+  flange, web ties), deep at the keel and slight at the crown; the three aft frames are still open U's rising from the
+  keel; the turn toward the camera dropped from 22 to 9 degrees; a deep keel beam; stringers run only where frames are
+  closed. The work front: plates fitted aft of the seam in strakes of their own lengths (a ragged edge, darker for
+  unpainted), a scaffold tower with five platforms at the front, the welding point kept.
+- S2 the nebula is pancakes: the felt blobs are gone. `ns_nebula` paints one nebula as a drift rising from the lower
+  left, warped by large-scale noise, with ridged filaments along it, two dark dust lanes across it and a hot young
+  star in its heart lighting it (warm white core, dusty violet, a cool grey-teal at its thin edges). It is painted at a
+  third of the size and scaled up, and its alpha is stepped in four cel levels: a smooth alpha took 19 KB of the back
+  strip's 14 KB budget; the steps read as layered cloud like the painted cumulus elsewhere.
+
+**Cosmic brief applied.** Ships of different sizes and stages: the ark half plated in its drydock, and a second berth
+on the right with a smaller hull just begun (keel blocks, keel beam, six open frames stopped at their own heights,
+two stringers) and a tower crane lowering the next frame (tagged `berth crane`). The distant blob hulls are down to
+one finished ship far off in orbit.
+
+**Self-checks.** Lint clean. Sizes 94.0 KB of 110 (back 13.8 KB); colour rule 0%. The two vitest files: 51 passed.
+Proofs in `../proof/cosmic.nebula_shipyard`. **Still missing:** the second berth's frames are thin at 1x; the yard
+floor's even mint light row and seams are unchanged; the mid strip is unchanged from round 3.
+
+**Requests.** None. Local helpers: `_ns_fbm`, `ns_nebula`, `_ns_berth`.

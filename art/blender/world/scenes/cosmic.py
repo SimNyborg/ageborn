@@ -1007,28 +1007,106 @@ NS_MID_E = math.radians(12.0)
 NS_DOCK = (150.0, 790.0, 600.0, 30.0, 270.0)   # the drydock: x0, x1, depth, foot z, top girder z (far)
 NS_ARK = (170.0, 770.0, 600.0, 132.0, 64.0)    # the ark: stern x, bow x, depth, axis z, radius (far)
 NS_SEAM = 0.46                                 # where the plating ends (a share of the ark's length from the stern)
-NS_HOOP_YAW = 22.0                             # the bare hoops turn this much toward the camera (they read as a cage)
+NS_HOOP_YAW = 9.0                              # the bare frames turn this much toward the camera (item 56: at 22 deg
+                                               # ten equal hoops read as a coil spring)
 NS_CRANE = (480.0, 600.0, 282.0)               # the swinging crane arm's pivot (far)
 NS_POD_Y = -250.0                              # the drifting cargo pods' height (far, screen lu)
 
 
 def ns_back(st, P):
-    """The nebula: a wide drift of soft violet glows with bright knots, stars between."""
+    """The stars beyond the yard (a few brighter ones); the nebula itself is painted by `ns_nebula` (item 56: soft
+    pancakes of one shape in rows read as clouds cut from felt)."""
     pt = Parts()
     rnd = random.Random(19)
-    # soft bands close to the sky's colour (their edges melt into it), brighter knots in their hearts
-    gvs = [pt.g(mixc(c, P["skyBottom"], t), outline=0.0, highlight=False) for c, t in ((NS["dust_v"], 0.6), (NS["dust_t"], 0.5), (NS["dust_v"], 0.35))]
-    for layer, (n, sz, zoff) in enumerate(((30, (70, 120, 24, 44), 0), (22, (40, 80, 14, 30), 6), (12, (20, 40, 8, 16), 12))):
-        for k in range(n):
-            x = rnd.uniform(-260, 1460)
-            if 760 < x < 1000:
-                continue
-            z = 160 + 70 * math.sin((x + 300) / 340) + rnd.uniform(-24, 24) + zoff
-            gvs[layer].blob((x, 1500 - layer * 20, z), (rnd.uniform(sz[0], sz[1]), 24, rnd.uniform(sz[2], sz[3])), p=2.0, cuts=3)
     gs = pt.g(0xF2F0FF, glow=True)
     for k in range(40):
         gs.sphere((rnd.uniform(-260, 1460), 1440, rnd.uniform(80, 330)), rnd.uniform(1.0, 2.2), cuts=2)
     pt.flush(st)
+
+
+def _ns_fbm(shape, cell, octaves, seed):
+    """Smooth value noise in 0..1 over an array `shape`: `octaves` layers, the first with cells `cell` px across."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    h, w = shape
+    out = np.zeros(shape, np.float32)
+    amp, tot = 1.0, 0.0
+    for o in range(octaves):
+        c = max(2.0, cell / (2 ** o))
+        gh, gw = int(h / c) + 3, int(w / c) + 3
+        grid = rng.random((gh, gw)).astype(np.float32)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        fy, fx = yy / c, xx / c
+        y0, x0 = fy.astype(int), fx.astype(int)
+        ty, tx = fy - y0, fx - x0
+        ty, tx = ty * ty * (3 - 2 * ty), tx * tx * (3 - 2 * tx)
+        a = grid[y0, x0] * (1 - tx) + grid[y0, x0 + 1] * tx
+        b = grid[y0 + 1, x0] * (1 - tx) + grid[y0 + 1, x0 + 1] * tx
+        out += amp * (a * (1 - ty) + b * ty)
+        tot += amp
+        amp *= 0.55
+    return out / tot
+
+
+def ns_nebula(arr, f):
+    """One nebula over the yard, lit like a cloud: a broad drift rising from the lower left to the upper right, its
+    body warped and torn, bright filaments combed along its length, dark dust lanes cutting across it, lit from a hot
+    young star in its heart (a warm-white core fading through dusty violet to a cool grey-teal at its thin edges)."""
+    import numpy as np
+    from world.scenes import skypaint as sp
+    from PIL import Image
+    H, Wd = arr.shape[:2]
+    k_ = 3                                          # (painted at a third of the size and scaled up: soft, and cheap in bytes)
+    h, w = H // k_ + 1, Wd // k_ + 1
+    ppl = f["ppl"] / k_
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    X = xx / ppl + f["x0"]
+    Ys = yy / ppl + f["yTop"]                       # screen lu, negative up
+    n1 = _ns_fbm((h, w), 130 * ppl, 3, 31)
+    n2 = _ns_fbm((h, w), 60 * ppl, 2, 32)
+    # the drift: a band along a gentle curve, its width breathing along x, warped by the noise
+    axis = -300.0 - 0.07 * (X - 300) - 40.0 * np.sin((X + 200) / 420.0)
+    dist = (Ys - axis + (n1 - 0.5) * 90.0) / (64.0 + 26.0 * np.sin(X / 260.0 + 1.0))
+    body = np.exp(-dist * dist) * (0.55 + 0.45 * np.clip(1 - np.abs(X - 620) / 900, 0, 1))
+    # filaments: ridged noise stretched along the drift
+    fil = 1.0 - np.abs(2.0 * _ns_fbm((h, w), 44 * ppl, 2, 33) - 1.0)
+    fil = np.clip((fil - 0.82) / 0.18, 0, 1) ** 1.2 * np.exp(-(dist * 0.8) ** 2)
+    # the dark lanes: two winding bands of dust across the body
+    lane = np.exp(-((Ys - (-330 + 0.25 * (X - 500) + (n2 - 0.5) * 60)) / 9.0) ** 2) * np.clip(1 - np.abs(X - 520) / 360, 0, 1)
+    lane += np.exp(-((Ys - (-270 - 0.18 * (X - 1000) + (n2 - 0.5) * 50)) / 7.0) ** 2) * np.clip(1 - np.abs(X - 1020) / 260, 0, 1)
+    dens = np.clip(body * (0.75 + 0.35 * n2) + fil * 0.3 - lane * 0.8, 0, 1)
+    # the light from the star in its heart
+    sx, sy = 640.0, -330.0
+    r = np.sqrt(((X - sx) / 1.6) ** 2 + (Ys - sy) ** 2)
+    heat = np.clip(1 - r / 360.0, 0, 1) ** 1.6
+    core, mid, edge = (np.array(sp.rgb(c), np.float32) for c in (0xE8DCEC, mixc(NS["dust_v"], NS["nebula"], 0.25), mixc(NS["dust_t"], NS["dust_v"], 0.4)))
+    col = edge[None, None] * (1 - np.clip(heat * 1.6, 0, 1)[..., None]) + mid[None, None] * np.clip(heat * 1.6, 0, 1)[..., None]
+    col = col * (1 - np.clip(heat - 0.45, 0, 1)[..., None] * 1.6) + core[None, None] * np.clip(heat - 0.45, 0, 1)[..., None] * 1.6
+    a = np.clip(dens * (0.7 + 0.5 * heat), 0, 0.88)
+
+    def up(c):
+        return np.asarray(Image.fromarray(c.astype(np.float32), "F").resize((Wd, H), Image.BICUBIC), np.float32)
+    # (the nebula's alpha in four cel steps: its body reads in layers like the painted clouds, and a stepped alpha
+    # packs into the back strip's 14 KB where a smooth one took 19)
+    a = np.round(np.clip(up(a) - 0.04, 0, 1) * 4.0) / 4.0
+    col = np.stack([up(col[..., c]) for c in range(3)], -1)
+    h, w = H, Wd
+    ppl = f["ppl"]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    X = xx / ppl + f["x0"]
+    Ys = yy / ppl + f["yTop"]
+    out = arr.copy()
+    base_a = out[..., 3:4]
+    out[..., :3] = out[..., :3] * base_a + col * a[..., None] * (1 - base_a)
+    out[..., 3:4] = np.clip(base_a + a[..., None] * (1 - base_a), 0, 1)
+    # the star itself, small and hard, with a faint cross of light
+    d = np.sqrt((X - sx) ** 2 + (Ys - sy) ** 2)
+    st_ = np.clip(1.6 - d / 2.2, 0, 1) + np.clip(1 - np.abs(Ys - sy) / 0.8, 0, 1) * np.clip(1 - np.abs(X - sx) / 24, 0, 1) * 0.5 \
+        + np.clip(1 - np.abs(X - sx) / 0.8, 0, 1) * np.clip(1 - np.abs(Ys - sy) / 18, 0, 1) * 0.5
+    st_ = np.clip(st_, 0, 1)[..., None]
+    out[..., :3] = out[..., :3] * (1 - st_) + np.array(sp.rgb(0xFFF8F0), np.float32) * st_
+    out[..., 3:4] = np.maximum(out[..., 3:4], st_)
+    return out
 
 
 def _ark_radius(x):
@@ -1148,31 +1226,86 @@ def ns_far(st, P):
     pt.g(NS["frame_dk"], outline=0.2).capsule((tx_ - 6, ay, tz_ + 22), (tx_ - 6, ay, tz_ + 44), 0.6)
     st.amb("blink", "bd.light", (tx_ - 6, ay - 1, tz_ + 45), "far", period=1100, tint=0x9CF0D4)
     st.light((tx_ + 2, ay - 9, tz_ + 18), 3)
-    # cradle struts from the dock floor to the plated keel
+    # item 56 ("the ark floats"): the hull sits on keel blocks along its whole length (a concrete foot, a timber cap,
+    # their heights following the keel), and four cradles hug it: a saddle under the keel with two arms rising to the
+    # turn of the bilge, braced back to the floor
+    gkb, gkc = pt.g(NS["deck_dk"], outline=0.35), pt.g(0x8A7A66, outline=0.3)
     gcr = pt.g(NS["frame_dk"], outline=0.4)
-    for xx in (mid_x + 24, mid_x + 0.36 * L, mid_x + 0.66 * L):
-        zb = az - rad(xx) + 3
-        for dx in (-12, 12):
-            gcr.capsule((xx + dx, ay - 22, fz), (xx, ay - 14, zb), 1.6)
+    rk = random.Random(77)
+    xx = sx + 10
+    while xx < bx - 40:
+        zk = az - rad(xx) - 2.6
+        if zk - fz > 6:
+            box(gkb, (xx, ay, (fz + zk - 3) / 2), (5.0, 9.0, (zk - 3 - fz) / 2), p=8, cuts=1)
+            box(gkc, (xx, ay, zk - 1.5), (5.6, 9.6, 1.5), p=6, cuts=1)
+        xx += 30 + rk.uniform(-5, 5)
+    for xx in (sx + 60, mid_x - 40, mid_x + 0.3 * L, mid_x + 0.62 * L):
+        r_ = rad(xx)
+        zk = az - r_
+        box(gcr, (xx, ay, fz + 2.5), (7, r_ * 0.9, 2.5), p=8, cuts=1)                     # the cradle's sole on the floor
+        for side in (-1, 1):
+            a = math.radians(270 + side * 48)
+            hx, hy, hzz = xx, ay + math.cos(a) * r_ * 1.03, az + math.sin(a) * r_ * 1.03
+            gcr.capsule((xx, ay + side * r_ * 0.86, fz + 4), (hx, hy, hzz), 2.2, 1.6)         # the arm up to the bilge
+            gcr.capsule((xx, ay + side * r_ * 0.5, fz + 4), (hx, hy, hzz), 1.2)               # its brace
+            box(gkc, (hx, hy, hzz - 1.0), (4, 3, 1.6), p=6, cuts=1)                          # the pad against the hull
     # the bare stern: hoops, stringers, the keel, two engine rings
     gr, gk = pt.g(NS["rib"], outline=0.3), pt.g(NS["frame_dk"], outline=0.4)
+    # item 56 ("the ribs read as a coil spring"): frames, not hoops. Each frame is a flanged rib (an outer flange, an
+    # inner one, web ties), deep at the keel and slight at the crown; the three at the stern end are still open U's
+    # rising from the keel (the crown not yet closed), the rest full rings; the keel a deep beam, the stringers run only
+    # where the frames are closed
     hoops = [sx + 8 + k * (mid_x - 2 - sx - 8) / 9 for k in range(10)]
-    for xx in hoops:
+    spans = [(math.pi * 1.12, math.pi * 1.88), (math.pi * 1.02, math.pi * 1.98), (math.pi * 0.86, math.pi * 2.14)] + [(0.0, math.tau)] * 7
+    for i, xx in enumerate(hoops):
+        a0, a1 = spans[i]
+        nseg = max(6, int((a1 - a0) / math.tau * 40))
         r = rad(xx)
-        kit.annulus(gr, (xx, ay, az), r - 3.0, r, 2.6, rot=(0, 90, NS_HOOP_YAW), segs=44)
-    for a_deg, rr in ((90, 1.7), (145, 1.0), (195, 1.0), (240, 1.1), (270, 2.8), (35, 0.8), (320, 0.8)):
+        prev = None
+        for kk in range(nseg + 1):
+            a = a0 + (a1 - a0) * kk / nseg
+            bottom = max(0.0, -math.sin(a))
+            depth = 2.0 + 3.4 * bottom
+            po = _hoop_point(xx, a)
+            pi_ = (po[0], ay + (po[1] - ay) * (r - depth) / r, az + (po[2] - az) * (r - depth) / r)
+            if prev is not None:
+                gr.capsule(prev[0], po, 0.9 + 0.5 * bottom)
+                gr.capsule(prev[1], pi_, 0.6 + 0.3 * bottom)
+            if kk % 3 == 0:
+                gr.capsule(po, pi_, 0.45)
+            prev = (po, pi_)
+    def covers(i, a):
+        a0, a1 = spans[i]
+        return a0 <= a <= a1 or a0 <= a + math.tau <= a1
+    for a_deg, rr in ((90, 1.4), (145, 1.0), (195, 1.0), (240, 1.1), (35, 0.8), (320, 0.8)):
         a = math.radians(a_deg)
-        pts = [_hoop_point(xx, a) for xx in hoops] + [_hoop_point(mid_x + 3, a)]
+        pts = [_hoop_point(xx, a) for i, xx in enumerate(hoops) if covers(i, a)] + [_hoop_point(mid_x + 3, a)]
         for p_, q_ in zip(pts, pts[1:]):
             gk.capsule(p_, q_, rr)
+    kp0, kp1 = _hoop_point(hoops[0] - 6, math.radians(270)), _hoop_point(mid_x + 3, math.radians(270))
+    box(gk, ((kp0[0] + kp1[0]) / 2, ay, kp0[2] + 1.0), ((kp1[0] - kp0[0]) / 2, 2.4, 3.2), p=8, cuts=1)     # the keel beam
     for dz in (0.44, -0.44):
         c_ = (sx - 6, ay, az + R * dz)
         kit.annulus(gk, c_, R * 0.2, R * 0.3, 4.0, rot=(0, 90, NS_HOOP_YAW), segs=32)
         gk.capsule((sx - 6, ay, az + R * dz), (hoops[0], ay, az + R * dz * 0.7), 1.6)
-    # plates being fitted on the bare hoops next to the seam (darker, not yet painted)
-    for (xx, a_deg) in ((hoops[-1] - 4, 160), (hoops[-2] - 4, 150), (hoops[-1] - 6, 205)):
-        p_ = _hoop_point(xx, math.radians(a_deg))
-        ghd.blob((p_[0], p_[1] - 1.0, p_[2]), (13, 1.6, 9), p=5, cuts=2, rot=(a_deg - 180, 0, NS_HOOP_YAW * 0.5))
+    # the work front: plates being fitted on the frames aft of the seam, a ragged edge (each strake of plating reaches
+    # its own frame), darker for not yet painted; a scaffold tower stands at the front with its platforms
+    sp_ = hoops[1] - hoops[0]
+    reach = {150: 2, 165: 1, 180: 3, 210: 2, 225: 1, 240: 2, 135: 1}
+    for a_deg, nfr in reach.items():
+        for j in range(nfr):
+            xx = mid_x - 2 - sp_ * (j + 0.5)
+            p_ = _hoop_point(xx, math.radians(a_deg))
+            ghd.blob((p_[0], p_[1] - 0.8, p_[2]), (sp_ * 0.5 - 0.6, 1.4, 5.4), p=5, cuts=1, rot=(a_deg - 180, 0, NS_HOOP_YAW * 0.5))
+    gsc = pt.g(NS["frame_dk"], outline=0.3)
+    scx, scy = mid_x - sp_ * 2.2, ay - R - 16
+    for dx_ in (-9, 9):
+        gsc.capsule((scx + dx_, scy, fz), (scx + dx_, scy, az + R * 0.7), 0.8)
+    for k in range(5):
+        zp = fz + 20 + k * (az + R * 0.7 - fz - 20) / 4
+        box(pt.g(NS["deck"], outline=0.3), (scx, scy, zp), (12, 4, 0.7), p=6, cuts=1)
+        gsc.capsule((scx - 9, scy, zp), (scx + 9, scy, zp + (az + R * 0.7 - fz - 20) / 4), 0.4)
+        gsc.capsule((scx - 9, scy - 3.6, zp + 4), (scx + 9, scy - 3.6, zp + 4), 0.3)
     for k, (xx, a_deg) in enumerate(((mid_x - 2, 165), (mid_x - 2, 212), (hoops[-3], 172))):
         p_ = _hoop_point(xx, math.radians(a_deg))
         # one welding point throws sparks, a little brisker (review 3b: three were the frame time's cost)
@@ -1188,14 +1321,83 @@ def ns_far(st, P):
         gf2.capsule((x, dy - 20, gz + 6), (x, dy - 20, az + R + 32), 0.4)
         box(gpl, (x, dy - 20, az + R + 24), (13, 1.2, 8), p=6, cuts=1)
     box(gf, (NS_CRANE[0], NS_CRANE[1], NS_CRANE[2] - 6), (6, 30, 5), p=8, cuts=1)
-    # 5. distant hulls and beacons beyond the yard (right of the moons' place)
+    # 5. the second berth (item 56: ships of different sizes and stages): a smaller hull just begun, its keel on its
+    # blocks and six open frames rising from it, two stringers, a tower crane lowering the next frame
+    _ns_berth(pt, st, 1020.0, 1230.0, 600.0, fz)
+    # a finished ship waiting in orbit beyond the yard, small with distance
     gd, gd2 = pt.g(hz(NS["hull_dk"], 0.25), outline=0.2), pt.g(hz(NS["band"], 0.3), outline=0.0)
-    for (x, y, z, L, r) in ((1150, 720, 180, 150, 13), (1330, 760, 236, 104, 9)):
+    for (x, y, z, L, r) in ((1420, 760, 250, 104, 9),):
         gd.blob((x, y, z), (L / 2, r * 1.2, r), p=3.2, taper=(1.0, 0.6))
         gd.blob((x - L * 0.25, y - 2, z + r * 0.9), (L * 0.12, r * 0.8, r * 0.5), p=3.0)
         gd2.blob((x + L * 0.1, y - r * 1.1, z), (L * 0.3, 0.6, r * 0.25), p=3.0)
         pt.g(NS["mint_lt"], glow=True).blob((x - L / 2 - 2, y, z), (3, r * 0.6, r * 0.5), p=2.0)
     pt.flush(st)
+
+
+def _ns_berth(pt, st, x0, x1, y, fz):
+    """A second building berth: keel blocks of their own heights, a keel beam, open U frames of a smaller hull
+    (tallest amidships), two stringers along their sides, and a tower crane beside it lowering the next frame."""
+    rnd = random.Random(55)
+    R = 44.0
+    az = fz + 16 + R
+    gkb, gkc = pt.g(NS["deck_dk"], outline=0.35), pt.g(0x8A7A66, outline=0.3)
+    gk, gr = pt.g(NS["frame_dk"], outline=0.4), pt.g(NS["rib"], outline=0.3)
+
+    def rad(x):
+        t = (x - x0) / (x1 - x0)
+        return R * max(0.25, math.sin(math.pi * (0.12 + 0.82 * t)) ** 0.6)
+    x = x0 + 6
+    while x < x1 - 4:
+        zk = az - R - 2.4
+        box(gkb, (x, y, (fz + zk - 2.5) / 2), (4, 7, (zk - 2.5 - fz) / 2), p=8, cuts=1)
+        box(gkc, (x, y, zk - 1.3), (4.6, 7.6, 1.3), p=6, cuts=1)
+        x += 26 + rnd.uniform(-4, 4)
+    box(gk, ((x0 + x1) / 2, y, az - R + 1.0), ((x1 - x0) / 2, 2.2, 3.0), p=8, cuts=1)
+    frames = [x0 + 30 + k * 26 for k in range(6)]
+    tops = []
+    for i, xf in enumerate(frames):
+        r = rad(xf)
+        reach_ = (0.92, 0.86, 0.8, 0.9, 0.98, 0.84)[i]            # each frame's arms stopped at their own height
+        prev = None
+        for kk in range(15):
+            a = math.pi * (1.0 + (1 - reach_) * 0.5) + math.pi * reach_ * kk / 14
+            p_ = (xf - r * math.cos(a) * 0.16, y + r * math.cos(a) * 0.99, az + r * math.sin(a))
+            if prev is not None:
+                gr.capsule(prev, p_, 0.8 + 0.5 * max(0.0, -math.sin(a)))
+            prev = p_
+            if kk == 0:
+                tops.append(p_)
+    for a_deg in (200.0, 340.0):
+        a = math.radians(a_deg)
+        pts = [(xf - rad(xf) * math.cos(a) * 0.16, y + rad(xf) * math.cos(a) * 0.99, az + rad(xf) * math.sin(a)) for xf in frames]
+        for p_, q_ in zip(pts, pts[1:]):
+            gk.capsule(p_, q_, 0.7)
+    # the tower crane: a lattice mast, the jib over the berth, the counter-jib with its weights, the next frame on the hook
+    cx_, cy_ = x1 + 34, y + 30
+    top = fz + 210
+    gm = pt.g(NS["frame"], outline=0.35)
+    for sx_, sy_ in ((-4, -4), (4, -4), (4, 4), (-4, 4)):
+        gm.capsule((cx_ + sx_, cy_ + sy_, fz), (cx_ + sx_, cy_ + sy_, top), 0.6)
+    for k in range(10):
+        z0, z1 = fz + (top - fz) * k / 10, fz + (top - fz) * (k + 1) / 10
+        gm.capsule((cx_ - 4, cy_ - 4, z0), (cx_ + 4, cy_ - 4, z1), 0.3)
+    box(gm, (cx_ - 60, cy_, top + 3), (74, 2.4, 1.6), p=8, cuts=1)                   # the jib
+    box(gm, (cx_ + 24, cy_, top + 3), (22, 2.4, 1.6), p=8, cuts=1)                   # the counter-jib
+    box(pt.g(NS["deck_dk"], outline=0.3), (cx_ + 38, cy_, top - 2), (7, 3, 4), p=6, cuts=1)
+    gm.capsule((cx_, cy_, top + 4), (cx_, cy_, top + 18), 0.6)
+    gm.capsule((cx_, cy_, top + 18), (cx_ - 120, cy_, top + 4), 0.25)
+    gm.capsule((cx_, cy_, top + 18), (cx_ + 44, cy_, top + 4), 0.25)
+    hx = (frames[-1] + frames[-2]) / 2 + 13
+    gm.capsule((hx, cy_, top + 2), (hx, cy_, az + R + 26), 0.2)
+    prev = None
+    for kk in range(11):
+        a = math.pi * (1.1 + 0.8 * kk / 10)
+        p_ = (hx, cy_ - 6 + math.cos(a) * 22, az + R + 30 + math.sin(a) * 22 + 22)
+        if prev is not None:
+            gr.capsule(prev, p_, 0.7)
+        prev = p_
+    st.amb("blink", "bd.light", (cx_ - 132, cy_, top + 4), "far", period=1500, tint=0xF6C6E4)
+    st.mark("berth crane", "landmark", (cx_ - 130, cy_ - 4, fz), (cx_ + 46, cy_ + 4, top + 18))
 
 
 def _welding_rig(pt, st, x, y, z, flip=1, sparks=True):
@@ -1381,5 +1583,6 @@ SCENES = {
                           paint={"back": rg_back_paint, "far": rg_light, "mid": rg_light}),
     "nebula_shipyard": Scene("cosmic", "nebula_shipyard", NS_PAL, ns_far, ns_mid, back=ns_back, sky=NS_SKY, props=ns_props,
                              hints={"celestial": "own", "weather": "space", "skyGrade": 0.35}, ground="deck", back_fade=10.0,
-                             look={"back": (0.1, 0.04, 0.1), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)}),
+                             look={"back": (0.1, 0.04, 0.1), "far": (0.16, 0.06, 0.14), "mid": (0.1, 0.0, 0.06)},
+                             paint={"back": ns_nebula}),
 }
