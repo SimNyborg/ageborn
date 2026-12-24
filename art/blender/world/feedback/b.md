@@ -150,3 +150,8 @@ Nits (nit 1 must be folded in before the merge; none needs a re-review):
 Nits (fold in, no re-review):
 - A few stratus pieces still end in a clean tapered point at both ends, most visibly the long one over the abbey's left at desktop. Let one or two more of them fray into streaks.
 - At desktop the hawthorn's crown is still one heavy mass of smooth lobes. Break its outline a little more on the lee side, where the wind would leave the longest shoots.
+
+## medieval.classic round 3: PASS
+Nits (fold in, no re-review):
+- At desktop 2x the crag's blocks all have the same soft, rounded corners and one light grey, so they read a little like stacked pillars. Crisp their edges, and put the faces turned from the sun a step darker.
+- The water in the wheel pit is one pale flat slab at desktop. Give it a darker band under the wheel and a white break where the paddles strike.
