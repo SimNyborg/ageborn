@@ -48,6 +48,7 @@ import { unitKeywords } from '../components/keyword';
 import { KeywordInline } from '../components/KeywordChip';
 import { animate, ease, reducedMotion, scaleOf } from '../components/motion';
 import { haptic } from '../components/haptics';
+import { usePortraitPx } from '../components/portraitPx';
 import { CouncilButton } from './Council';
 import type { CouncilView } from './council';
 import { AgeGlyph, CoinIcon, HornIcon, RoleGlyph } from './icons';
@@ -78,19 +79,30 @@ import { usePortrait } from './usePortrait';
 let measureCanvas: CanvasRenderingContext2D | null | undefined;
 /** One 2D context for measuring card names (null where there is no canvas, as in the unit tests). */
 /**
- * Whether the tray shows no names at this card width: true when any troop a tray can hold would lose its name there
- * (`trayNamesHidden`), so no card shows a name and the tray never mixes named and nameless cards (item 55, job 6).
- * Every troop's tray name fits the tightest tray at 844 x 390 and up (`test/trayNames.test.ts`), so this is true only
- * on the narrower phones. Cached per font, width and size.
+ * The troops that would lose their name at this card width (`trayNamesHidden`): any at all, and no card shows a name,
+ * so the tray never mixes named and nameless cards (item 55, job 6). Every troop's tray name fits a 39 px box
+ * (`test/trayNames.test.ts`), so the list is empty on every tray from 800 x 360 and every notched iPhone up. Cached
+ * per font, width, size and finished font load: a list measured before the text face had arrived (the fallback
+ * face's widths) is never reused once a face loads (POLISH job 10: on CI's cold page the first measure hid every name
+ * for good).
  */
-const namesOffCache = new Map<string, boolean>();
-function trayNamesOff(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): boolean {
-  const key = `${font}|${avail}|${base}|${Object.keys(content.units).length}`;
+const namesOffCache = new Map<string, string[]>();
+/** Finished font loads so far ({@link trayNameMisses}' cache key); counted from the first measure on. */
+let faceLoads = 0;
+let watchingFaces = false;
+function trayNameMisses(content: HudCtx['config']['content'], t: HudCtx['t'], measure: MeasureText, font: string, avail: number, base: number): string[] {
+  if (!watchingFaces && typeof document !== 'undefined') {
+    watchingFaces = true;
+    document.fonts?.addEventListener?.('loadingdone', () => {
+      faceLoads += 1;
+    });
+  }
+  const key = `${faceLoads}|${font}|${avail}|${base}|${Object.keys(content.units).length}`;
   const hit = namesOffCache.get(key);
   if (hit !== undefined) return hit;
-  const off = trayNamesHidden(Object.values(content.units), t, measure, avail, base).length > 0;
-  namesOffCache.set(key, off);
-  return off;
+  const misses = trayNamesHidden(Object.values(content.units), t, measure, avail, base);
+  namesOffCache.set(key, misses);
+  return misses;
 }
 
 function measureCtx(): CanvasRenderingContext2D | null {
@@ -237,7 +249,9 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   const def = card.card ? c.config.content.units[card.card] : undefined;
   // queue item 46: the equipped skin's still where it has one (the provider gives the card's own portrait otherwise)
   const skin = card.card ? (c.config.sides[c.side]?.skins?.[card.card] ?? null) : null;
-  const url = usePortrait(c.portrait, card.card, card.foil, c.compact ? 72 : 88, true, skin);
+  // the portrait at the size its box shows on this screen (FACES: a fixed 72 px was upscaled about 2x on a 2x phone)
+  const [px, artEl] = usePortraitPx(c.compact ? 72 : 88);
+  const url = usePortrait(c.portrait, card.card, card.foil, px, true, skin);
   const press = useRef<Press | null>(null);
   const [pressed, setPressed] = useState(false);
   // The tip: pinned by a long-press (touch) until a tap elsewhere; hover shows it through CSS.
@@ -298,7 +312,10 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     };
     // the name's own box: the card's inner width less its 2 px side padding (`.hud-card-name`)
     const avail = box.clientWidth - 4;
-    const off = trayNamesOff(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const misses = trayNameMisses(c.config.content, t, measure, `${cs.fontWeight} ${cs.fontFamily}`, avail, base);
+    const off = misses.length > 0;
+    // which names switched the tray's names off, and at what box (read by hud.spec when names are hidden)
+    el.dataset['nameMisses'] = off ? `${avail}px: ${misses.slice(0, 8).join(', ')}${misses.length > 8 ? ` and ${misses.length - 8} more` : ''}` : '';
     const next: NameFit = off || !def ? { px: base, lines: [], hidden: true } : fitTrayName(trayNames(t, def), measure, avail, base);
     setFit((f) => (f && f.px === next.px && f.hidden === next.hidden && f.lines.join('|') === next.lines.join('|') ? f : next));
   }, [nameText, c.compact, fitSeq]);
@@ -355,6 +372,9 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     }
   };
   const name = t(def.nameKey);
+  // A state tag keeps clear of a shown name: the name's text rises this far from the card's foot (POLISH job 10: on
+  // the short cards of 812 x 375 and 800 x 360 the tag at 36 % covered a two-line name's first line).
+  const tagAt = fit && !fit.hidden ? { '--name-top': `${3 + fit.lines.length * fit.px}px` } : undefined;
   const fill = card.trainFillBp / 10000;
   const poor = card.state === 'unaffordable' && m.me.gold < card.cost;
   const waitS = poor ? secondsUntilAffordable(card.cost, m.me.gold, m.me.goldPerSec) : null;
@@ -418,7 +438,9 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           c.act(cancelIntent(m, c.side, card.slot));
         }}
       >
-        <span class="hud-card-art">{url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}</span>
+        <span class="hud-card-art" ref={artEl}>
+          {url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}
+        </span>
         {poor ? <i class="hud-card-afford" /> : null}
         <i class="hud-card-train" aria-hidden="true" />
         <span
@@ -454,10 +476,14 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
             {t('hud.wait', { s: waitS })}
           </span>
         ) : null}
-        {card.state === 'armyFull' ? <span class="hud-card-tag">{t('hud.armyFull')}</span> : null}
+        {card.state === 'armyFull' ? (
+          <span class="hud-card-tag" style={tagAt}>
+            {t('hud.armyFull')}
+          </span>
+        ) : null}
         {card.state === 'legendaryInField' ? (
           // The short form fits the card; a press says it in full ("Legendary in field", MR-67).
-          <span class="hud-card-tag is-legendary" title={t('hud.legendaryInField')}>
+          <span class="hud-card-tag is-legendary" style={tagAt} title={t('hud.legendaryInField')}>
             {t('hud.inField')}
           </span>
         ) : null}
