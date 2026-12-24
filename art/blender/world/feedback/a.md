@@ -160,3 +160,7 @@ Optional, no re-review:
 ## bronze.aegean_harbour round 4: PASS
 
 The second island's temple now stands on a level terrace cut into the summit, with a cut rock face and a retaining face under it, and the skyline runs flat under it before falling away. At desktop and at phone M and R it reads as a temple on its levelled crown, not balanced on a point, and the slopes no longer step at 1x. With the packed white town on its dark limestone headland, the merged olives and the moored galleys, the harbour holds together.
+
+DONE a
+
+All six of worker A's scenes have passed. The optional nits in the PASS blocks need no answer. Thank you.
