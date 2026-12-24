@@ -64,6 +64,19 @@ export const POWER_DRAG_PX = 12;
  * cancel keeps its right-click and Backspace).
  */
 export const LONG_PRESS_MS = 450;
+
+/**
+ * Whether a release ends a long press, read from the press's and the release's own event timestamps (REVIEW, job 10:
+ * a slow phone's late frame must never eat a tap). One long frame can hold back a quick release until after the hold
+ * timer has run; the events keep the times they happened at, so the tap still trains (and a hold whose timer has not
+ * run yet still opens the tip). Without usable timestamps (a synthetic event at 0, a clock that went back) the
+ * timer's word stands.
+ */
+export function heldByEvents(downAt: number, upAt: number, timerHeld: boolean): boolean {
+  if (!Number.isFinite(downAt) || !Number.isFinite(upAt) || downAt <= 0 || upAt < downAt) return timerHeld;
+  return upAt - downAt >= LONG_PRESS_MS;
+}
+
 /** The long-press ring (MR-07) starts this long after the press, so a quick tap never shows it. */
 export const PRESS_RING_DELAY_MS = 150;
 /** A card press that travels further than this (CSS px) is not a tap and never trains (ui-plan 4.7). */

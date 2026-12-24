@@ -63,6 +63,7 @@ import {
   evolveIntent,
   fortSlotView,
   goldIntent,
+  heldByEvents,
   lastStandIntent,
   lastStandVisible,
   secondsUntilAffordable,
@@ -238,8 +239,10 @@ interface Press {
   id: number;
   x: number;
   y: number;
+  /** The press event's own timestamp: tap or hold is read from the events (`heldByEvents`), never from the timer alone. */
+  t0: number;
   timer: ReturnType<typeof setTimeout> | null;
-  /** The long-press fired: the release opens nothing and trains nothing. */
+  /** The long-press timer ran (the tip opened). */
   held: boolean;
 }
 
@@ -403,7 +406,7 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           if (c.readOnly || (e.pointerType === 'mouse' && e.button !== 0)) return;
           if (press.current?.timer) clearTimeout(press.current.timer);
           (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-          const pr: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: null, held: false };
+          const pr: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: e.timeStamp, timer: null, held: false };
           pr.timer = setTimeout(() => {
             pr.timer = null;
             pr.held = true;
@@ -423,9 +426,21 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
         onPointerUp={(e) => {
           const pr = press.current;
           if (!pr || pr.id !== e.pointerId) return;
-          const held = pr.held;
+          // Tap or hold by the events' own times (REVIEW job 10): a quick release that a late frame held back until
+          // after the timer still trains, and takes the tip back; a long press whose timer has not run yet opens it.
+          const timerHeld = pr.held;
+          const held = heldByEvents(pr.t0, e.timeStamp, timerHeld);
           endPress();
-          if (!held) train(e.currentTarget as HTMLElement);
+          if (held) {
+            if (!timerHeld) {
+              setPinned(true);
+              latest.current.audio?.play('ui_toggle');
+              haptic('tick');
+            }
+            return;
+          }
+          if (timerHeld) setPinned(false);
+          train(e.currentTarget as HTMLElement);
         }}
         onPointerCancel={endPress}
         onClick={(e) => {
