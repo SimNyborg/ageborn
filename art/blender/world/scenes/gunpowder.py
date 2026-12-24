@@ -492,9 +492,13 @@ def tc_far_paint(arr, f, depth):
     beyond it, two trade cumulus throw their shadows on the open sea, the low hills on the left lie in a cloud's
     shade (they frame), while the fort's islet and the water round it stand in the sun: the hero takes the light."""
     from world.scenes import skypaint
-    return skypaint.ground_light(arr, f, shadows=[(1300, 600, 300, 240), (160, 760, 320, 200), (780, 880, 300, 180), (-140, 520, 300, 220)],
-                                 lights=[(TC_HEAD, 340, 560, 160)], top=150, bottom=1400, shade=0x2E4A50, sun=0xFFF2D8, ks=0.32, kl=0.18,
-                                 seed=9, depth=depth)
+    # the land: the volcano's lee and the low hills on the left in shade, the fort's islet in the sun
+    arr = skypaint.ground_light(arr, f, shadows=[(1300, 600, 300, 240), (-140, 520, 300, 220)], lights=[(TC_HEAD, 340, 560, 160)], top=150,
+                                bottom=1400, shade=0x2E4A50, sun=0xFFF2D8, ks=0.32, kl=0.18, seed=9, depth=depth)
+    # the open sea: broad, faint bands where two cumulus throw their shade (seen this low, a cloud's shadow on water is
+    # a long darker band, never a dark oval: a hard small one reads as a sandbar)
+    return skypaint.ground_light(arr, f, shadows=[(170, 820, 520, 420), (800, 980, 480, 380)], top=300, bottom=1400, shade=0x3A5A62, ks=0.14,
+                                 seed=19, depth=depth)
 
 
 tc_far_paint.wants_depth = True

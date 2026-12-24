@@ -174,17 +174,17 @@
    "back.webp": 0.0,
    "far.webp": 0.0,
    "mid.webp": 0.0055,
-   "thumb.webp": 0.0001
+   "thumb.webp": 0.0002
   },
   "sizes": {
    "back.webp": 14160,
-   "far.webp": 23884,
+   "far.webp": 23504,
    "layers.json": 2423,
    "mid.webp": 45346,
    "props.webp": 12848,
-   "thumb.webp": 5542
+   "thumb.webp": 5514
   },
-  "total": 104203
+  "total": 103795
  },
  "gunpowder.windmill_polder": {
   "rule": {
