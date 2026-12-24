@@ -18,6 +18,12 @@ def rgb(c):
     return np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255], np.float32) / 255.0
 
 
+def mixhex(a, b, t):
+    """The colour t of the way from hex `a` to hex `b` (as an int)."""
+    ca, cb = ((a >> 16) & 255, (a >> 8) & 255, a & 255), ((b >> 16) & 255, (b >> 8) & 255, b & 255)
+    return (int(ca[0] + (cb[0] - ca[0]) * t) << 16) | (int(ca[1] + (cb[1] - ca[1]) * t) << 8) | int(ca[2] + (cb[2] - ca[2]) * t)
+
+
 def _smooth(e0, e1, x):
     t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -141,6 +147,28 @@ class Sky:
             col = body[None, None, :] + (lit - body)[None, None, :] * _smooth(-0.1, -0.6, dv)[..., None]
             col = col + (shade - col) * _smooth(0.2, 0.8, dv)[..., None]
             self._over(y0, y1, x0, x1, col.astype(np.float32), (a * (0.92 if k == 0 else 0.85)).astype(np.float32))
+
+    def disc(self, x, y, r, color, halo=0.0, halo_color=None, halo_alpha=0.12):
+        """A low sun seen through haze: a pale, soft-edged disc (no rays, no ring), with an optional faint halo `halo` x r
+        wide where the haze scatters its light (the light has a cause: smoke in front of it)."""
+        c = rgb(color)
+        R = r * (1.0 + halo) + 2.0
+        px0, py0 = self.px(x - R, y - R)
+        px1, py1 = self.px(x + R, y + R)
+        x0, x1 = int(max(0, math.floor(px0))), int(min(self.w, math.ceil(px1)))
+        y0, y1 = int(max(0, math.floor(py0))), int(min(self.h, math.ceil(py1)))
+        if x1 <= x0 or y1 <= y0:
+            return
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        X = (xx + 0.5) / self.ppl + self.f["x0"]
+        Y = (yy + 0.5) / self.ppl + self.f["yTop"]
+        d = np.sqrt((X - x) ** 2 + (Y - y) ** 2)
+        if halo > 0:
+            hc = rgb(halo_color if halo_color is not None else color)
+            ha = halo_alpha * np.clip(1.0 - (d - r) / (r * halo), 0.0, 1.0) ** 2 * (d > r * 0.9)
+            self._over(y0, y1, x0, x1, np.broadcast_to(hc, ha.shape + (3,)).astype(np.float32), ha.astype(np.float32))
+        a = np.clip((r - d) * self.ppl * 0.8 + 0.5, 0.0, 1.0)
+        self._over(y0, y1, x0, x1, np.broadcast_to(c, a.shape + (3,)).astype(np.float32), a.astype(np.float32))
 
     def veil(self, x, top, bottom, w, color, alpha=0.3, slant=0.12, seed=0):
         """Distant rain under a cloud: soft streaks falling from `top` to `bottom` (screen y), thinning out below."""

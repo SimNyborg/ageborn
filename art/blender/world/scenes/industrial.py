@@ -32,7 +32,7 @@ import random
 from ageborn_art.geometry import Geo
 
 from world.common import box, cyl, rock
-from world.scenes import fauna, kit
+from world.scenes import fauna, kit, skies
 from world.scenes.common import PaintedProp, Prop, Scene, dk, lt, mixc, ridge
 from world.scenes.kit import Parts
 
@@ -43,8 +43,8 @@ K = dict(
     hill=0x8C8C74, hill_dk=0x76786A, grass=0x7E8862, grass_dk=0x6A7454, stone=0xA8A296, water=0x7E9294,
     wood=0x6A5444, window=0x3C3B42, cream=0xD8D0BE,
 )
-SKY = {"top": "#96A2AA", "bottom": "#E2D8C4", "horizon": "#E8DECA", "cloudTint": "#D4CEC2", "celestial": "sun",
-       "sunAt": [380, -520, 40], "smog": 0.3}
+SKY = {"top": "#96A2AA", "bottom": "#E2D8C4", "horizon": "#E8DECA", "cloudTint": "#D4CEC2", "celestial": "none",
+       "sunAt": [380, -520, 40], "smog": 0.3, "clouds": 0.0}
 FAR_E = math.radians(8.0)
 MID_E = math.radians(12.0)
 # the viaduct deck (far layer): the train runs on it
@@ -343,6 +343,9 @@ def far(st, P):
         gi.capsule((wx - 18 * (1 - t * 0.75), wy, pz + (wz - 6 - pz) * t), (wx + 18 * (1 - t * 0.75), wy, pz + (wz - 6 - pz) * t), 1.2)
     box(pt.g(K["brick_dk"], outline=0.5), (wx + 30, wy - 4, pz + 15), (22, 14, 16), p=7, cuts=2)
     st.light((wx + 30, wy - 18, pz + 15), 5)
+    # (job 6: the HUD fit guard) the landmark is the winding wheel over the headframe (its legs stand behind the brick
+    # works' roof by design: the pithead rises over the valley floor's halls)
+    st.mark("winding wheel", "landmark", (wx - 22, wy - 6, wz - 30), (wx + 22, wy + 6, wz + 18))
     # windows of the sheds light up at night
     for x in (300, 420, 560, 820, 920):
         st.light((x, 186, 36), 5)
@@ -371,6 +374,11 @@ def mid(st, P):
     # chimney at the bank's front (the near piece), smoking
     cotton_mill(pt, st, 886, 116, 40, 168, 5)
     top = mill_chimney(pt, 958, 42, 34, 246, 15)
+    # (job 6: the HUD fit guard) the mill is the hero; the near pieces composed beside the far pithead
+    st.mark("cotton mill", "landmark", (782, 96, 40), (1004, 136, 40 + 5 * 26 + 50))
+    st.mark("brick works", "near", (276, 66, 38), (444, 102, 116))
+    st.mark("bottle kiln", "near", (444, 64, 38), (496, 116, 124))
+    st.mark("crane", "near", (548, 56, 40), (578, 72, 140))
     st.amb("emit", "fx.p.smoke", top, rate=0.9, speed=13, scale=2.4, tint=lt(K["smoke"], 0.1), alpha=0.45, life=5600, drift=9)
     # the brick works with a bottle kiln (x 280-500)
     gb = pt.g(K["brick_dk"], outline=0.5)
@@ -438,6 +446,25 @@ def mid(st, P):
         box(glm, (700 + sx * 10, 23, 98), (2.4, 2.0, 3.0), p=4, cuts=1)
         st.light((700 + sx * 10, 22, 98), 6)
     pt.flush(st)
+
+
+def far_paint(arr, f, depth):
+    """(job 6) Light in the valley, laid on the ground plan: the smoke canopy thick over the right half shades the
+    valley there (the foundry, the gas holder, the right slope), the low sun from the left finds the valley floor in
+    the middle (the sheds, the pithead) through a break in it; the left slope half lit."""
+    from world.scenes import skypaint
+    return skypaint.ground_light(arr, f, shadows=[(1160, 380, 640, 320), (-200, 420, 300, 200)], lights=[(380, 250, 640, 180)], top=120, bottom=900,
+                                 shade=0x3A3836, sun=0xFFE8C8, ks=0.3, kl=0.2, seed=12, depth=depth)
+
+
+far_paint.wants_depth = True
+
+
+def mid_paint(arr, f):
+    """(job 6) The bank's two ends, the terraced rows, under the smoke's shade; the mill and its chimney between them
+    in the light: the hero lit, the near plane framing it."""
+    from world.scenes import skypaint
+    return skypaint.ground_light(arr, f, shadows=[(-80, 0, 560, 0), (1320, 0, 520, 0)], columns=True, ks=0.2, seed=13)
 
 
 # -- props ----------------------------------------------------------------------------------------
@@ -1212,8 +1239,11 @@ class _Shift:
 SCENES = {
     "classic": Scene("industrial", "classic", PAL, far, mid, back=back, sky=SKY, props=props,
                      hints={"celestial": "keep", "weather": "ground"}, ground="earth",
-                     # job 5: the smog is the sky's; the far strip keeps its brick and slate
-                     look={"far": (0.11, 0.04, 0.1)}),
+                     # job 5: the smog is the sky's; the far strip keeps its brick and slate. Job 6, the value ladder:
+                     # the far strip paler toward its top (the hills, the chimneys' heads in the smoke), clear at its
+                     # foot; the sky and the light in the valley painted
+                     look={"back": (0.25, 0.28, 0.4), "far": (0.12, 0.3, 0.06), "mid": (0.02, 0.0, 0.0)},
+                     paint={"back": skies.iron, "far": far_paint, "mid": mid_paint}),
     "viaduct_gorge": Scene("industrial", "viaduct_gorge", VG_PAL, vg_far, vg_mid, back=vg_back, sky=VG_SKY, props=vg_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                            look={"far": (0.12, 0.05, 0.12)}),

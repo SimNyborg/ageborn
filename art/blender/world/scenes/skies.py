@@ -98,3 +98,29 @@ def cove(arr, f):
     sp.paint_heap(sky, lobes, -334, -570, (0xFFFEF8, 0xEDEFEE, 0xC4CFD8, 0xA9B6C2), height_k=0.7, v0=0.35)
     sp.base_band(sky, 1190, -334, 370, 16, 0xA4B1BE, 0xB9C5CF, seed=33)
     return sp.over_under(arr, sky.buf)
+
+
+def iron(arr, f):
+    """Iron Valley: a smoggy afternoon. A low sun on the left glows pale through the haze (a soft disc, no rays), a
+    streak of smoke drawn across it; the chimneys' smoke has spread into a canopy of long brown-grey banks that lean
+    and thicken downwind to the right, highest on the desktop; lighter, thinner banks lower down; a warm haze along the
+    horizon. No heaps: in this valley the cloud is smoke."""
+    sky = sp.Sky(f, sun=(-0.7, 0.5, 0.5))
+    # the haze along the horizon (behind the viaduct and the ridges)
+    for (x, y, w, h, seed) in ((-120, -214, 520, 16, 1), (420, -210, 600, 14, 2), (980, -216, 560, 18, 3), (1380, -212, 300, 12, 4)):
+        sky.wisp(x, y, w, h, (0xEDE4D2, 0xE4DACA, 0xD8CEBE), seed=70 + seed, n=3)
+    # the sun, low on the left, a smoke streak across its lower part
+    sky.disc(170, -352, 21, 0xF8F0DE, halo=1.6, halo_color=0xF2E6CE, halo_alpha=0.16)
+    sky.wisp(150, -344, 240, 7, (0xE2D8C6, 0xD8CEBC, 0xCCC2B2), seed=81, n=3)
+    # the lower, thinner banks (phone and desktop)
+    for (x, y, w, h, seed) in ((40, -292, 380, 12, 11), (560, -300, 460, 14, 12), (1080, -284, 520, 16, 13), (1420, -306, 300, 12, 14)):
+        sky.wisp(x, y, w, h, (0xE0D6C6, 0xD2C8B8, 0xC4BAAC), seed=90 + seed, n=4)
+    # the canopy (desktop): long banks leaning downwind, thicker and darker to the right where the plumes go
+    for (x, y, w, h, seed, t) in ((120, -436, 560, 34, 21, 0.0), (640, -462, 720, 48, 22, 0.35), (1180, -448, 660, 64, 23, 0.7),
+                                  (380, -398, 420, 24, 24, 0.15), (980, -392, 540, 38, 25, 0.55), (1400, -414, 400, 54, 26, 0.85),
+                                  (820, -512, 780, 56, 27, 0.6)):
+        lit = sp.mixhex(0xE4DAC8, 0xC9BEAE, t)
+        body = sp.mixhex(0xD2C6B4, 0xB0A496, t)
+        shade = sp.mixhex(0xC0B4A4, 0x968A7E, t)
+        sky.wisp(x, y, w, h, (lit, body, shade), seed=100 + seed, n=7)
+    return sp.over_under(arr, sky.buf)

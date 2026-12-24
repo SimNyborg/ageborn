@@ -206,19 +206,19 @@
  "industrial.classic": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0002,
-   "mid.webp": 0.0006,
+   "far.webp": 0.0,
+   "mid.webp": 0.0003,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 3696,
-   "far.webp": 26918,
-   "layers.json": 2617,
-   "mid.webp": 36842,
-   "props.webp": 3786,
-   "thumb.webp": 4336
+   "back.webp": 11966,
+   "far.webp": 24274,
+   "layers.json": 2957,
+   "mid.webp": 36482,
+   "props.webp": 3782,
+   "thumb.webp": 5092
   },
-  "total": 78195
+  "total": 84553
  },
  "industrial.viaduct_gorge": {
   "rule": {
