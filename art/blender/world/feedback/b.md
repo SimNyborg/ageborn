@@ -145,3 +145,8 @@ Nits (nit 1 must be folded in before the merge; none needs a re-review):
 1. A pale, translucent, glass-like band hangs along the outer edge of the gorge's near rims. It is clearest just right of the right rim, in the opening view and at phone L and M, and it reads as a sheet of glass beside the viaduct. It is probably a ground sheet's or skirt's edge, or a light patch's rim, drawn half-transparent over the rock. Remove it or make it opaque turf, so the rim meets the slope cleanly.
 2. Now that the water tower and spruces have moved out, the valley floor right of the viaduct is a flat, empty green plane across half of the opening view. Give it something low that does not reach the viaduct: a field wall, a track to the signal box, a band of hay meadow, grazing cattle.
 3. At desktop 2x the boundary between the head peak's two rock tones and the right hill's shading still follow the sheet's grid in small steps, and the rims' beds read as a regular grid of blocks. Smooth the first, and vary the block widths of the second.
+
+## medieval.misty_moor round 3: PASS
+Nits (fold in, no re-review):
+- A few stratus pieces still end in a clean tapered point at both ends, most visibly the long one over the abbey's left at desktop. Let one or two more of them fray into streaks.
+- At desktop the hawthorn's crown is still one heavy mass of smooth lobes. Break its outline a little more on the lee side, where the wind would leave the longest shoots.
