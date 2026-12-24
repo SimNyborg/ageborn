@@ -132,3 +132,21 @@ bank, no row of identical sandbags, no fence across the whole frame.
 
 **Local helpers** (in `modern.py`): `_da_noise`, `_poly_sd`, `_angular_plan`, `_DaForm`, `_DaField`, `_da_far_ground`,
 `_da_forms`, `_da_mid_ground`, `_da_sandbags`, `da_far_paint`, `da_mid_paint`, `da_sky`.
+
+## modern.classic round 1 (REVIEW FIX)
+
+1. Needle (S2): the needle is cut from 53 to 18 lu and the shaft and setbacks lowered (the crown stands well clear of
+   the bar at L, M and R). The tip itself still lands 6 lu under the HUD band on phone: the far strip is fitted to the
+   band (`bandFit`, `HUD_CLEAR_LU = 6` in `src/`), so its tallest point always sits there whatever its height.
+   Request: `docs/requests/world56-c-hud-clearance.md` (raise the constant to 8).
+2. East end (S2): the city's ground behind the quay is a sheet whose east shore recedes toward the hills in a ragged
+   embankment (no grey box, no vertical cut over the water); the waterfront row steps down to the wharf; the back row's
+   last tower moved inland. The mole has a dark coursed face, a paved top, a pale coping at its edge and a dark weed
+   line at the water; the approach ramp is darker under a pale parapet coping.
+3. Trees (S2): `_cs_tree`, City Skyline's own builder: a London plane (low fork, three limbs, a broad broken crown of
+   flattened leaf masses at several heights, limbs showing in the gaps) and a narrower street tree; the near bank has
+   two planes of different sizes and a street tree, the quay park both kinds. The far hills' lollipops are small
+   irregular clumps (`_cs_clump`).
+4. Nit: the near trees are a step lighter, so the tower stays the darkest tall shape.
+
+Checks: no lint line; 96.6 KB of 110 KB, colour rule 0%; the two vitest files 51 passed; proofs redone.

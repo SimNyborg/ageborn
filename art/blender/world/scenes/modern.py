@@ -203,10 +203,10 @@ def _cs_deco(pt, st, x, y, z, s=1.0):
     lights = []
     lights.append(_cs_block(pt, x, y, z, 66 * s, 44 * s, 22 * s, CS["deco_pier"], CS["glass"], yaw=hz, kind="piers", trim=CS["deco_trim"], seed=71))
     zz = z + 22 * s
-    for (w, d, h) in ((46, 32, 128), (38, 26, 34), (30, 21, 22), (22, 16, 14)):
+    for (w, d, h) in ((46, 32, 98), (38, 26, 28), (30, 21, 20), (22, 16, 13)):
         w, d, h = w * s, d * s, h * s
         p = _cs_block(pt, x, y, zz, w, d, h, CS["deco"], 0x2E3038, yaw=hz, kind="piers", trim=CS["deco_trim"], seed=72 + int(h))
-        if h > 100:
+        if h > 90:
             lights.append(p)
         zz += h
     # the crown: stepped fins at the corners, then the sunburst's ribs over the top block
@@ -218,11 +218,61 @@ def _cs_deco(pt, st, x, y, z, s=1.0):
         a = math.radians(-60 + 20 * k)
         gr.capsule((x + math.sin(a) * 3 * s, y - 9 * s, zz + 10), (x + math.sin(a) * 9 * s, y - 9 * s, zz + 10 + math.cos(a) * 7 * s), 0.45)
     zz += 10
-    pt.g(gt, outline=0.3).lathe([(0.01, 0), (3.0 * s, 0), (0.9 * s, 26 * s), (0.25, 52 * s), (0.01, 53 * s)], (x, y, zz), (x, y, zz + 53 * s), segs=8)
-    top = (x, y, zz + 53 * s)
+    # (REVIEW round 1, item 1: the needle touched the war-progress bar at the phone views; shortened from 53 lu to 18, the shaft lowered 30, the setbacks 9)
+    pt.g(gt, outline=0.3).lathe([(0.01, 0), (2.2 * s, 0), (0.7 * s, 8 * s), (0.25, 17 * s), (0.01, 18 * s)], (x, y, zz), (x, y, zz + 18 * s), segs=8)
+    top = (x, y, zz + 18 * s)
     st.amb("blink", "bd.light", (top[0], top[1], top[2] + 1), "far", period=1600, tint=0xF06A9A)
     st.mark("deco tower", "landmark", (x - 34 * s, y - 22 * s, z), (x + 34 * s, y + 22 * s, top[2]))
     return lights, top
+
+
+def _cs_tree(gl, gd, gb, x, y, z, h, seed, kind="plane"):
+    """(REVIEW round 1, item 3: the kit's ball-lobe crowns read as two copies of one bush of balls) City Skyline's own
+    street trees. "plane": a London plane, its trunk forking low into three limbs that carry a broad, broken crown of
+    flattened leaf masses at several heights, sky showing between them and the limbs visible in the gaps. "street": a
+    younger, narrower street tree, its crown an upright oval of fewer masses. The masses lit on the sun's side (upper
+    left) take the light group, the rest the dark."""
+    from world.common import rock
+    rnd = random.Random(seed)
+    kit.note_base("tree:" + kind, x, y, z, h)
+    if kind == "plane":
+        fork = z + h * rnd.uniform(0.3, 0.36)
+        gb.capsule((x, y, z - 1.0), (x + h * 0.01, y, fork), h * 0.05, h * 0.042)
+        n, spread, lo, hi, size = 13, 0.38, 0.44, 0.96, 0.17
+    else:
+        fork = z + h * 0.3
+        gb.capsule((x, y, z - 1.0), (x, y, fork), h * 0.04, h * 0.032)
+        n, spread, lo, hi, size = 9, 0.22, 0.36, 0.98, 0.16
+    limbs = []
+    for k in range(3 if kind == "plane" else 2):
+        a = (-0.9 + 0.9 * k + rnd.uniform(-0.2, 0.2)) if kind == "plane" else (-0.4 + 0.8 * k)
+        tip = (x + math.sin(a) * h * spread * 0.62, y + rnd.uniform(-2, 2), z + h * rnd.uniform(0.6, 0.72))
+        gb.capsule((x, y, fork), tip, h * 0.028, h * 0.016)
+        limbs.append(tip)
+    for k in range(n):
+        u = (k + rnd.uniform(0.1, 0.9)) / n * 2 - 1                    # across the crown, -1..1
+        f = 1.0 - abs(u) ** 2.2
+        zc = z + h * (lo + (hi - lo) * (f * rnd.uniform(0.7, 1.0) if kind == "plane" else rnd.uniform(0.0, 1.0) * (0.4 + 0.6 * f)))
+        xc = x + u * h * spread + rnd.uniform(-0.03, 0.03) * h
+        rx = h * size * rnd.uniform(0.75, 1.15) * (1.0 if kind == "plane" else 0.9)
+        r = (rx, rx * rnd.uniform(0.6, 0.8), rx * rnd.uniform(0.58, 0.78) * (1.0 if kind == "plane" else 1.2))
+        lit = (u < 0.15 and zc > z + h * 0.62) or rnd.random() < 0.15
+        rock(gl if lit else gd, (xc, y + rnd.uniform(-3, 3), zc), r, seed=seed * 13 + k, jag=0.24, p=2.0, cuts=3)
+        if kind == "plane" and k % 2 == 0:                            # a branch into the mass (seen in the gaps)
+            src = limbs[min(2, int((u + 1) * 1.5))]
+            gb.capsule(src, (xc, y, zc - r[2] * 0.4), h * 0.012, h * 0.008)
+
+
+def _cs_clump(gl, gd, x, y, z, s, seed):
+    """(REVIEW round 1, item 3: the far hills' trees read as lollipops) a small wood on the hill: two to four low leaf
+    masses run together, no trunk showing at this distance."""
+    from world.common import rock
+    rnd = random.Random(seed)
+    kit.note_base("tree:clump", x, y, z, s)
+    for k in range(rnd.randint(2, 4)):
+        rx = s * rnd.uniform(0.5, 0.85)
+        c = (x + rnd.uniform(-0.9, 0.9) * s, y + rnd.uniform(-2, 2), z + rx * 0.35 + rnd.uniform(0, 0.4) * s)
+        rock(gl if k == 0 else gd, c, (rx, rx * 0.7, rx * rnd.uniform(0.55, 0.75)), seed=seed * 7 + k, jag=0.22, p=2.0, cuts=3)
 
 
 def _cs_stack(pt, x, y, z, h, r):
@@ -254,7 +304,18 @@ def cs_far(st, P):
     kit.note_water(CS["water"], ("tug",))
     # 2. the city's ground behind a stone quay wall (the wall's foot in the river, a darker course at the waterline)
     gq = pt.g(CS["grey_dk"], outline=0.0)
-    gq = kit.faceted_box(pt, CS["grey_dk"], (250, 833, zb - 8), (550, 263, 8), outline=0.0, k=(1.0, 1.0, 1.0), highlight=False)   # (square: it ends at its quays)
+    gq = kit.faceted_box(pt, CS["grey_dk"], (250, 603, zb - 8), (550, 37, 8), outline=0.0, k=(1.0, 1.0, 1.0), highlight=False)   # (the quay's block)
+    # (REVIEW round 1, item 2: the ground behind the city ended over the water in a straight-edged grey box) behind the
+    # quay the city's ground as a sheet whose east shore recedes toward the hills in a ragged embankment, so the town
+    # thins out into the bay instead of ending in a cut
+    gcity = pt.g(CS["grey_dk"], outline=0.0)
+
+    def city_z(x, y):
+        shore = 800.0 - (y - 636.0) * 0.42 + 9.0 * _cs_wave(y * 1.3, 61)
+        d = x - shore
+        return zb - 0.4 if d < 0 else max(zr - 6.0, zb - 0.4 - d * 1.4)
+    kit.terrain(gcity, -300, 830, 632, 1100, city_z, step_x=6, step_y=8, skirt=20)
+    gq = list(gq) + [gcity]
     # behind the city its ground rises into the wooded foot of the hills (no flat edge, no lake behind the town)
     ghl = pt.g(hz(CS["grass_dk"], 0.34), outline=0.0)
 
@@ -286,7 +347,7 @@ def cs_far(st, P):
     walls = {"brick": CS["brick"], "brick_dk": CS["brick_dk"], "stone": CS["stone"], "tan": CS["tan"], "grey": CS["grey"], "cream": CS["cream"]}
     # the back of the city: a few tall office towers far off, hazed toward the sky (their silhouettes, not a wall)
     for (x, w, d, h, wall, kind, haze) in ((-200, 34, 24, 96, "grey", "ribbon", 0.5), (40, 30, 22, 74, "stone", "piers", 0.52), (250, 28, 22, 110, "tan", "piers", 0.48),
-                                          (600, 40, 26, 88, "grey", "ribbon", 0.5), (712, 26, 20, 64, "stone", "punched", 0.54)):
+                                          (600, 40, 26, 88, "grey", "ribbon", 0.5), (650, 26, 20, 64, "stone", "punched", 0.54)):
         y = 900 + rnd.uniform(-10, 10)
         z = G.at(x, y, zb)
         _cs_block(pt, x, y, z, w, d, h, hz(walls[wall], haze), hz(CS["glass"], haze * 0.9), kind=kind, trim=hz(CS["cream"], haze), outline=0.2, seed=300 + x)
@@ -332,6 +393,8 @@ def cs_far(st, P):
         if x > -180 and rnd.random() < 0.22:                    # (a cross street now and then)
             x += rnd.uniform(8, 14)
         z = G.at(x + w / 2, y, zb)
+        if x > 650:                                             # (the east end steps down to the wharf)
+            h = 12 + (h - 12) * max(0.3, (760 - x) / 110)
         p = _cs_block(pt, x + w / 2, y, z, w, 22, h, walls[wall], 0x34363C, kind=kind, trim=mixc(CS["cream"], walls[wall], 0.3), outline=0.35, seed=600 + k)
         if k % 3 == 1:
             lights.append(p)
@@ -349,8 +412,8 @@ def cs_far(st, P):
     gpk = pt.g(CS["grass"], outline=0.0)
     box(gpk, (98, 600, zb + 0.2), (40, 30, 0.3), p=8, cuts=1)
     gt, gt2, gtr = pt.g(CS["tree"], outline=0.3), pt.g(CS["tree_dk"], outline=0.3), pt.g(CS["bark"], outline=0.0)
-    for k, (tx, ty, th, pr) in enumerate(((72, 584, 24, "plane"), (90, 600, 30, "plane"), (112, 590, 20, "linden"), (128, 612, 26, "linden"), (102, 624, 22, "plane"))):
-        kit.tree(gtr, gt, gt2, tx, ty, G.at(tx, ty, zb), th, preset=pr, seed=640 + k)
+    for k, (tx, ty, th, pr) in enumerate(((72, 584, 24, "plane"), (90, 600, 30, "plane"), (112, 590, 20, "street"), (128, 612, 26, "street"), (102, 624, 22, "plane"))):
+        _cs_tree(gt, gt2, gtr, tx, ty, G.at(tx, ty, zb), th, 640 + k, kind=pr)
     # the hero's plaza and the hero
     box(pt.g(CS["pave"], outline=0.0), (428, 610, zb + 0.15), (40, 28, 0.25), p=8, cuts=1)
     hl, htop = _cs_deco(pt, st, CS_HERO[0], CS_HERO[1], zb, s=1.0)
@@ -358,10 +421,18 @@ def cs_far(st, P):
     # 4. the bridge: the city's anchorage at the end of the quay (a masonry block the cables run into), the approach
     # from the riverside street, the towers on caissons in the bay, the far end on the bluff
     ax = bx0
-    kit.faceted_box(pt, mixc(CS["quay_dk"], CS["dark"], 0.25), (ax - 40, by + 38, (zr + zb) / 2), (46, 60, (zb - zr) / 2 + 0.5), outline=0.3)     # the mole
+    kit.faceted_box(pt, mixc(CS["quay_dk"], CS["dark"], 0.5), (ax - 40, by + 38, (zr + zb) / 2), (46, 60, (zb - zr) / 2 + 0.5), outline=0.3)     # the mole
+    gco = pt.g(mixc(CS["quay_dk"], CS["dark"], 0.75), outline=0.0, highlight=False)
+    for zc_ in (zr + 4.2, zr + 7.6):                    # its coursed face
+        box(gco, (ax - 40, by + 38 - 60.3, zc_), (45, 0.3, 0.35), p=6, cuts=1)
+    # (REVIEW round 1, item 2) its masonry: a pale coping on top, a dark weed line at the water
+    kit.faceted_box(pt, mixc(CS["quay"], CS["grey_dk"], 0.4), (ax - 40, by + 38, zb + 0.7), (45.6, 59.6, 0.4), outline=0.0)     # its paving
+    kit.faceted_box(pt, CS["stone"], (ax - 40, by - 21.4, zb + 0.9), (46.8, 1.4, 0.7), outline=0.25)                          # the coping
+    kit.faceted_box(pt, mixc(CS["water_dk"], CS["dark"], 0.4), (ax - 40, by + 38, zr + 0.9), (46.5, 60.5, 1.1), outline=0.0, highlight=False)
     kit.faceted_box(pt, CS["stone_dk"], (ax, by + 2, (zb + bz - 2) / 2), (16, 14, (bz - 2 - zb) / 2), outline=0.35)     # the anchorage
     kit.faceted_box(pt, CS["stone"], (ax, by + 2, bz - 1.6), (17, 15, 0.6), outline=0.25)
-    pt.g(CS["stone_dk"], outline=0.35).slab([(ax - 92, zb), (ax - 16, zb), (ax - 16, bz - 1.2), (ax - 92, zb + 0.6)], by, 7.6)   # the approach ramp
+    pt.g(mixc(CS["stone_dk"], CS["dark"], 0.25), outline=0.35).slab([(ax - 92, zb), (ax - 16, zb), (ax - 16, bz - 1.2), (ax - 92, zb + 0.6)], by, 7.6)   # the approach ramp
+    pt.g(CS["stone"], outline=0.25).slab([(ax - 94, zb + 0.6), (ax - 16, bz - 1.4), (ax - 16, bz + 0.4), (ax - 94, zb + 2.4)], by - 4.0, 0.8)   # its parapet's coping
     gap = pt.g(mixc(CS["stone_dk"], CS["dark"], 0.35), outline=0.0, highlight=False)
     for k in range(3):                                   # its arches' dark openings
         cx_ = ax - 80 + k * 22
@@ -385,7 +456,7 @@ def cs_far(st, P):
             z = GB.z(tx, ty)
             if z is None or z < zr + 2:
                 continue
-            kit.tree(gtr, gt, gt2, tx, ty, z, rnd.uniform(16, 26) * (1.0 if cy < 900 else 0.75), preset=("oak", "scots_pine", "broadleaf")[k % 3], seed=800 + k)
+            _cs_clump(gt, gt2, tx, ty, z - 0.5, rnd.uniform(6, 10) * (1.0 if cy < 900 else 0.75), 800 + k)
             k += 1
     for p_ in lights[:9]:
         st.light(p_, 3)
@@ -519,9 +590,10 @@ def cs_mid(st, P):
         kit.faceted_box(pt, (CS["wood"], 0x6A5A48, CS["wood"], 0x847058)[k], (x, 92, z + w), (w, w, w), yaw=CS_GRID, outline=0.4)
     fauna.truck(body="#7E8064", cab="#62664A", tank="#8A8C74", size=1.6)(kit.StaticRig(pt, (1160, 66, G.at(1160, 66, 40)), flip=True))
     # 6. trees: an old oak by the siding (wide, gnarled), planes at the left landing and the far right
-    gt, gt2, gtr = pt.g(CS["tree"], outline=0.5), pt.g(CS["tree_dk"], outline=0.5), pt.g(CS["bark"], outline=0.45)
-    for k, (x, y, h, pr) in enumerate(((600, 98, 96, "oak"), (-30, 96, 88, "plane"), (1420, 98, 104, "plane"))):
-        kit.tree(gtr, gt, gt2, x, y, G.at(x, y, 40), h, preset=pr, seed=900 + k, width=1.2)
+    # (REVIEW round 1, items 3 and 4: two species of their own silhouette, a step lighter than the hero's dark stone)
+    gt, gt2, gtr = pt.g(mixc(CS["tree"], 0xD8E0B0, 0.16), outline=0.5), pt.g(CS["tree"], outline=0.5), pt.g(CS["bark"], outline=0.45)
+    for k, (x, y, h, pr) in enumerate(((600, 98, 92, "plane"), (-30, 96, 70, "street"), (1420, 98, 104, "plane"))):
+        _cs_tree(gt, gt2, gtr, x, y, G.at(x, y, 40), h, 900 + k, kind=pr)
     pt.flush(st)
 
 
