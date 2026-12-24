@@ -111,7 +111,8 @@ export function CardArt(p: {
   // role glyph stands in (docs/requests/wp4-portrait-plate-contract.md). The portrait is asked for at the size the
   // box shows it on this screen (`portraitPx.ts`); `size` is only the drawing size of the fallbacks.
   const fortArt = p.fortKind !== undefined && !FORT_PORTRAITS;
-  const [px, box] = usePortraitPx(Math.round(p.size * 2));
+  // a tile asks once it is near its scroller's view: a long list (the Collection) draws what is near the screen
+  const [px, box] = usePortraitPx(Math.round(p.size * 2), 'cover', true);
   const url = usePortrait(fortArt ? '' : p.card, { skin: p.skin ?? null, foil: 'none', size: px, plate: !p.silhouette && p.plate !== false, ...(p.side ? { side: p.side } : {}) });
   const age = AGE_COLOR[p.age];
   return (

@@ -107,6 +107,37 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen).toEqual([144]);
   });
 
+  it('with `near` (a long list), asks for nothing far away, a preview when near and its size when about to show', () => {
+    const box = fakeBox(47, 65);
+    const ios: { cb: (e: { isIntersecting: boolean }[]) => void; o: { rootMargin?: string } }[] = [];
+    class IO {
+      constructor(
+        public cb: (e: { isIntersecting: boolean }[]) => void,
+        public o: { rootMargin?: string },
+      ) {
+        ios.push(this);
+      }
+      observe(): void {}
+      disconnect(): void {}
+    }
+    const view = (box.el as unknown as { ownerDocument: { defaultView: Record<string, unknown> } }).ownerDocument.defaultView;
+    view['IntersectionObserver'] = IO;
+    view['getComputedStyle'] = () => ({ overflowX: 'visible', overflowY: 'visible' });
+    const seen: number[] = [];
+    watchPortraitBox(box.el, 72, 'cover', (px) => seen.push(px), true);
+    expect(seen).toEqual([]);
+    const [far, show] = ios;
+    expect(far?.o.rootMargin).toBe('200%');
+    expect(show?.o.rootMargin).toBe('50%');
+    far!.cb([{ isIntersecting: false }]);
+    show!.cb([{ isIntersecting: false }]);
+    expect(seen).toEqual([]);
+    far!.cb([{ isIntersecting: true }]);
+    expect(seen).toEqual([48]);
+    show!.cb([{ isIntersecting: true }]);
+    expect(seen).toEqual([48, 144]);
+  });
+
   it('reports the fallback where there is no layout (the unit tests’ DOM)', () => {
     const seen: number[] = [];
     watchPortraitBox({ ownerDocument: {} } as unknown as HTMLElement, 88, 'cover', (px) => seen.push(px));
