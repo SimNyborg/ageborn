@@ -377,18 +377,18 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0,
-   "thumb.webp": 0.0
+   "mid.webp": 0.0008,
+   "thumb.webp": 0.0007
   },
   "sizes": {
-   "back.webp": 5052,
-   "far.webp": 34676,
-   "layers.json": 2481,
-   "mid.webp": 46252,
-   "props.webp": 8982,
-   "thumb.webp": 6536
+   "back.webp": 13166,
+   "far.webp": 34848,
+   "layers.json": 2554,
+   "mid.webp": 44856,
+   "props.webp": 9240,
+   "thumb.webp": 7212
   },
-  "total": 103979
+  "total": 111876
  },
  "stone.sabre_savanna": {
   "rule": {

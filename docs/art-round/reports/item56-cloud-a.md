@@ -130,3 +130,45 @@ Smoke Mountain's commit is `ade5406b`.
   has one sharp peak.
 - **Local kit copies:** `_olive` (instead of `kit.tree(preset="olive")`). Helpers `_range`, `_ridge`, `_wave`,
   `_tussocks` are imported from `stone.py`. Request: `docs/requests/world56-a-olive.md`.
+
+## Glacier Valley (`stone.glacier_valley`)
+
+Hill Temples' commit is `69e56cc9`.
+
+### Plan
+
+- **Hero:** the glacier between the twin horns (kept: the loft, its crevasses, moraines, the serac snout and its cave);
+  the land round it rebuilt so the ice runs in a real valley.
+- **Audit:** S1 #1 ice from nowhere: the icefall drops from the lip of a hanging valley, a snowfield trough cut into a
+  spur of the peak behind it. Nit #2 slab valley walls: the walls are part of one ground sheet, rising from the ice's
+  edge in a concave curve with buttresses, snow lying on the gentler ground.
+- **Also at 1x:** rows of cone peaks in the back and far strips, a row of snow cushions on the floor and the bank, the
+  kit spruces' snow lumps (cotton balls), the meltwater as a chain of ovals, the terminal moraine as a row of stones,
+  the frozen fall as five even pipes, a bare sun disc and runtime clouds.
+
+### Result
+
+- **Commit:** the `Art: item 56, Glacier Valley` commit on `world56-a` (hash in the next section).
+- **Audit items fixed:**
+  - S1 #1: the icefall hangs from the lip of a hanging trough cut into a spur that rises back into the flank of the
+    peak behind it (`GV_HANG`); its snowfield's tongue spills over the lip, its columns are of their own widths and
+    lengths, the fall's source is the snowfield (`note_fall`).
+  - Nit #2: the valley walls rise from the ice's edge as concave slopes with buttresses into the horns and shoulders,
+    all one terrain sheet (`_gv_far_z`); rock where steep, snow on the gentler and higher ground.
+- **Other changes:**
+  - Back and far ranges: ridged sheets with saddles (`_range`, `_ridge`), no cones; the col the glacier is born in is a
+    real low point between the horns.
+  - Floor and bank: terrain sheets (no cushion rows); spruces and the camp placed on the ground.
+  - Spruces: a local `_snow_spruce` with one thin snow cap per tier instead of the kit's snow lumps.
+  - Meltwater from the snout and the channel from the cave: one sunk ribbon each.
+  - Terminal moraine: a scatter of stones of their own sizes, sunk.
+  - The ice cave moved right (x 950) so it no longer slides over the glacier at the phone's far pan (the HUD-fit guard).
+  - Sky painted (small cumulus at their own heights, torn streaks), the runtime sun kept for the themes but above every
+    frame's top, runtime clouds off. Light from the left by the normal pass, a cloud's shade over the right shoulder.
+- **Self-checks:** posterize: the near spruces darkest, the ice and snowfields brightest, the walls mid. 1x crop: no
+  pipes, no ovals, no cushion rows; the spruce stands are of their own heights. Tags: landmark "glacier", near "big
+  spruce", "ice cave". No lint line. Sizes: total 111,876 B, json 2,554 B, mid quality 86. Guard tests 51/51.
+- **Missing / nits:** the far-right range's rock shows vertical streaks from its ribs; the twin horns are still the
+  biggest forms and fairly symmetric; the mammoth path in front of the snout was not moved.
+- **Local kit copies:** `_snow_spruce` (instead of `kit.spruce(..., snow=True)`). Request:
+  `docs/requests/world56-a-snow-spruce.md`.
