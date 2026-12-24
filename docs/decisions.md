@@ -4123,3 +4123,28 @@ The orchestrator's job 11 (follow-ups for the release after R2). Report: `docs/a
     takes the Carbineer's neckerchief and bandolier, the padded jacket the Trench Raider's webbing and pocket, the
     tunic the Javelineer's brooches. Names unchanged. No troop wears a horned helm or a crown: Horned Helm and Tin
     Crown stay costume pieces in the new rule. The 96 earned wearables take the rule and keep their own drawings.
+
+## The provider's portrait cache within a byte bound (Track SIG-ART, POLISH's request; WP4 visuals; 2026-12-24)
+
+POLISH's request `docs/requests/polish-portrait-cache-bound.md` (job 11; DESIGN B5's provider, G7's Safari memory):
+the provider kept every portrait data URL it drew for the session, and a scroll through the whole Collection on a 3x
+phone draws about 23-27 MB of them.
+- **A byte bound, the least recently used going first** (`src/visuals/portraitCache.ts`): drawn portraits stay within
+  8 MB of data URLs on WebKit (its tabs plan with 200 MB) and 24 MB elsewhere, the request's numbers. An ask and a
+  portrait coming in both count as a use, so a portrait is not evicted as it is handed out while older ones could go. A
+  data URL is ASCII, one byte a character in V8 and JavaScriptCore, so its length is its size.
+- **Never evicted, outside the bound**: requests still drawing (a second ask joins the first rather than drawing
+  twice) and the menus' sprite strips with their layouts, which Home keeps between visits (7 strips and their layouts,
+  3.4 MB, after Home's opening on 3x).
+- **`dropPortrait(req)` as well** (duck-typed, the same request as `portrait`, the same `skinStill` key rule): the UI
+  can let go of a size it no longer shows before the bound would; a size still drawing goes once drawn, unless it is
+  asked for again first. An evicted or dropped portrait is drawn again on the next ask; a URL already handed out stays
+  valid wherever it is shown.
+- **The dev memory hook reports it**: `__agebornDev.memory().portraits` (bytes, bound, peak, evictions, drops,
+  requests still drawing, kept strips).
+- **Proof** (production builds at 844 x 390 on 3x; the game's Collection, all 272 tiles, scrolled to its end at
+  300 px/s and back to the top): with POLISH's job 11 merged in, the cache peaked at 23,996,696 bytes under the
+  Chromium bound (73 evicted) and 7,999,990 under the WebKit bound with an iPhone agent (448 evicted); on the branch
+  alone, which asks for every tile at the opening, 23,990,030 and 7,999,874. No tile was without its art on screen on
+  the way back or anywhere in the list after it. The page's heap after a forced collection stayed about 44 MB in every
+  run: the UI kit's own cache and the tiles still hold every URL until POLISH's UI side bounds them.
