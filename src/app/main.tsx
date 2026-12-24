@@ -24,6 +24,7 @@ import { silenceable } from './live/silence';
 import { createNarration } from './narration';
 import { createPixiHost, releaseGpuOnPageHide } from './pixiHost';
 import { documentVisibility, type SessionView } from './session';
+import { pagePaths, pathsFromUrl, pathsStorage } from './pathsSwitch';
 import { previewStorage, signatureDropFromUrl } from './sigSwitch';
 import { AppRoot } from './ui/AppRoot';
 import type { AppUi } from './ui/context';
@@ -44,7 +45,8 @@ function safeStorage(): KeyValueStore | null {
 }
 
 function previewKv(s: KeyValueStore | null, drop: number): KeyValueStore | null {
-  return s ? previewStorage(s, drop) : null;
+  // the upgrade paths preview (`?dev=1&paths=1`) keeps its records apart too (`pathsSwitch.ts`)
+  return s ? pathsStorage(previewStorage(s, drop), pagePaths()) : null;
 }
 
 function idle(task: () => void): void {
@@ -260,6 +262,8 @@ async function start(root: HTMLElement): Promise<void> {
         return { x: box.left + p.x, y: box.top + p.y };
       },
     };
+    // The upgrade paths preview's own hooks (`?dev=1&paths=1`, queue item 12 prototype; dev builds only).
+    if (import.meta.env.DEV && pagePaths()) void import('./pathsPreview').then(async (m) => Object.assign((window as Window & { __agebornDev?: object }).__agebornDev ?? {}, { paths: await m.pathsDevHooks(() => { const r = controller.route.peek(); return r.id === 'battle' ? r.battle.session.sim : null; }) }));
   }
   await stylesReady();
   render(<AppRoot ui={ui} />, uiHost);
@@ -305,7 +309,7 @@ if (!root) throw new Error('#app element missing');
 const devGame =
   bootFlags(window.location.search).autopilot ||
   new URLSearchParams(window.location.search).get('game') === '1' ||
-  (signatureDropFromUrl(window.location.search) > 0 && window.location.hash.replace(/^#/, '') === '');
+  ((signatureDropFromUrl(window.location.search) > 0 || pathsFromUrl(window.location.search)) && window.location.hash.replace(/^#/, '') === '');
 if (isDevMode() && !devGame) {
   void stylesReady().then(() => {
     render(<DevRouter />, root);

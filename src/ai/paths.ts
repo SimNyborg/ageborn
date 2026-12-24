@@ -11,7 +11,7 @@
  * - **Guildhall** shortens the queue: the view's `queueMax` reads the owned picks.
  */
 import type { CompiledContent, ResearchView, TurretPathRules } from '@/contracts';
-import { BP, MILLI, msToTicks, TICKS_PER_SECOND } from '@/core';
+import { BP, MILLI, msToTicks, queueMaxOwned, TICKS_PER_SECOND, unitCostCutBp } from '@/core';
 import type { BotAction } from './actions';
 import type { CardBook } from './book';
 import { fSpare, mulBp } from './scoring';
@@ -72,13 +72,7 @@ export function turretPathsOf(content: CompiledContent): TurretPathRules | null 
 
 /** The training queue size for a side owning `owned` (Guildhall's −1; never below 1). */
 export function queueMaxWith(content: CompiledContent, base: number, research: ResearchView): number {
-  let n = base;
-  for (const id of research.owned) {
-    const p = content.research.picks.find((q) => q.id === id);
-    if (!p) continue;
-    for (const fx of p.effects) if (fx.kind === 'queue') n += fx.delta;
-  }
-  return n < 1 ? 1 : n;
+  return queueMaxOwned(content, base, research.owned);
 }
 
 /** Is the seen unit armored or mech (the tags Heavy Shot's type mod names)? */
@@ -114,14 +108,7 @@ export function foeWaveGathering(foes: readonly { p: number; value: number; air:
  * of the side changes it (always on live content).
  */
 export function trainCostWith(content: CompiledContent, owned: readonly string[], card: string, cost: number): number {
-  const rarity = content.units[card]?.rarity;
-  if (!rarity || owned.length === 0) return cost;
-  let bp = 0;
-  for (const id of owned) {
-    const p = content.research.picks.find((q) => q.id === id);
-    if (!p) continue;
-    for (const fx of p.effects) if (fx.kind === 'unitCost' && fx.rarity === rarity) bp += fx.bp;
-  }
+  const bp = unitCostCutBp(content, owned, card);
   return bp > 0 ? Math.trunc((cost * (BP - bp)) / BP) : cost;
 }
 

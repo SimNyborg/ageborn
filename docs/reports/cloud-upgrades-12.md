@@ -12,7 +12,7 @@ switch, off in the live game.
 | 0. Addendum against today's code | done | `Item 12 prototype, phase 0` |
 | 1. Sim and content behind the switch | done | `7c58c4bb` (report in the next commit) |
 | 2. AI | done | `ce8252e2`; the FIX round's AI work in the next commit |
-| 3. UI | not started | |
+| 3. UI | done | `Item 12 prototype, phase 3` (this commit) |
 | 4. Measurements and tuning | not started | |
 
 ## Feedback answered
@@ -162,13 +162,40 @@ worker threads playing the same overlay). Every existing AI and tools test passe
 
 None yet (phase 4).
 
+## Phase 3: what was built
+
+All of it shows only on content with paths (`?dev=1&paths=1`); on live content the HUD model carries no path, rank or
+queue field and the battle view makes no mark (tested).
+
+- **Turret popover** (`src/ui/hud/TurretPath.tsx`, `paths.ts`, `paths.css`): the turret's pips and rank name, the next
+  rank's row with its price, the rank III fork (Heavy Shot, Tar Shot), two-tap buy ("Tap again (100)"), and a denied
+  press that shakes and says why on its own line ("Opens in the Bronze Age", "Need 60 gold", "Refitting", "Not in
+  this war"). A tall popover is kept inside the HUD (nudged, scrolls on a phone).
+- **Tray pips** (`CardPips`): a short ladder on the card's right edge for its class line's ranks.
+- **HUD model** (`src/render/hudModel.ts`): `mounts[i].path`, `cards[i].councilRank`, `me.queueMax` (Guildhall),
+  and Levy's price in each card's cost; key 1-7 and the train intent read the Guildhall queue. `src/core/research.ts`
+  holds `unitCostCutBp` and `queueMaxOwned`, shared with the AI.
+- **Battle marks** through the provider (`ArtProvider.createCouncilMarks`, `src/visuals/councilMarks.ts`, synced by
+  `src/render/councilMarks.ts`): Council pips at a troop's feet, turret plate pips, the iron cap / tar pot at rank III
+  (the pot smokes), and the rank-up stamp (dip, puff, 1.35 → 1 pop; Reduce motion fades; Lite drops the smoke).
+  Tagged `proto-item12`; a test blocks a release while tagged and the switch is on.
+- **Dev preview** `?dev=1&paths=1` with its own storage and `__agebornDev.paths` hooks; **contact sheet**
+  `?dev=1#council/...`.
+- Changes against the A.6 plan are written in A.6 "As built in phase 3" (pips on the card's right edge, no turret
+  bands, no wall courses, the sheet without P3's art marks until that branch merges).
+
 ## Screenshots
 
-None yet (phase 3).
+In `docs/design-history/item12-shots/` (JPEG copies; looked at and fixed before the commit):
+phone popover armed, locked and rank III fork, desktop rank III fork, the contact sheet at 0.915 px/lu (Blue/Yellow,
+gold trim, DPR 2) and at 2 px/lu. Fixed after looking: tray pips covered card names (moved), the rank III popover ran
+off a phone screen (kept inside, tighter rows), the rank III parts were too small and sat on the pips (bigger, moved),
+side 1's plate pips filled right to left (now left to right), "1.5 s." broke before "s." (no-break space).
 
 ## Not done yet
 
-- Phase 3: no UI. The two new events are ignored by the render event mapper for now.
+- Phase 3 limits: no wall courses on the base; no rank-up sound of its own; the contact sheet
+  does not show P3's art marks (other branch).
 - Phase 4: no measurements.
 
 ## Questions

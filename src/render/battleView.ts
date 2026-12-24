@@ -48,6 +48,7 @@ import { aimedPath, attackAt, firesVisual, leanFor, lineDeg, lineDegXY, pickAimV
 import { aimWantDeg } from './aim';
 import { CAMERA, Camera, type CameraHold } from './camera';
 import { bodySizeOf, LEAP_DEFAULTS, leapLift, SIZE_CODE, type BodySize, type HitTier } from './combatFeel';
+import { CouncilMarksSync } from './councilMarks';
 import { CONTACT_DEFAULTS, springOffset, stage, type OffsetState, type Reach, type StageBody, type StageUnit } from './contact';
 import { DAMAGE_TUNING_DEFAULTS, DamageFeel, type DamageStepInfo, type DamageTuning, type DamageView } from './damageFeel';
 import { depthZ, easeToward } from './depth';
@@ -477,6 +478,8 @@ export class BattleView {
   private readonly markers: MountMarkers;
   /** Traps on the lane (A16.14.3; not units). */
   private readonly trapViews: TrapViews;
+  /** War Council III marks (queue item 12 prototype, `councilMarks.ts`); inert on live content. */
+  private readonly councilMarks: CouncilMarksSync;
   /** Your Hold flag on the lane (A18.4.2) and the p a flag drag previews (null when not dragging). */
   private readonly holdFlag = new HoldFlagMarker();
   private flagGhostP: number | null = null;
@@ -674,6 +677,7 @@ export class BattleView {
     this.layers.ground.addChild(this.zones.groundRoot);
     this.layers.structures.addChildAt(this.holdFlag.root, 0);
     this.trapViews = new TrapViews(o.art, this.layers.ground, this.config.content, () => this.settings.teamPreset, (p, side) => (side === 0 ? p : LANE_LU * MILLI_LU - p));
+    this.councilMarks = new CouncilMarksSync(o.art, this.config.content, () => this.settings.teamPreset);
 
     this.applySettings(this.settings);
     this.resize(1280, 720);
@@ -2280,6 +2284,7 @@ export class BattleView {
     }
     for (const e of this.turrets?.values() ?? []) withMotion(e.view, this.viewMotion());
     for (const e of this.units?.values() ?? []) withMotion(e.fort ? e.fort.fort : e.view, this.viewMotion());
+    this.councilMarks?.setMotion(this.viewMotion());
   }
 
   private viewMotion(): ViewMotion {
@@ -3135,6 +3140,7 @@ export class BattleView {
       // R7: one seed per unit (idle phase, jitter, hover phase); the id offsets its attack variants (R4)
       (view as GaitView).setIdentity?.({ id, seed: (id ^ this.config.seed) >>> 0 });
       withMotion(view, this.viewMotion());
+      this.councilMarks.unit(view, side, card, this.sim.state.sides[side].research);
     }
     // it starts on the row the staging gives it among the units on the field (A1; refined every frame), kept as its
     // sticky row so the next frame's staging does not move it at once (review A, N5)
@@ -4073,6 +4079,7 @@ export class BattleView {
         // item 44: the barrel follows the turret's target as drawn, so it already points there when it fires
         if (e && t && !e.selling && !e.wrecked) this.trackTurretTarget(e, t.attack.targetId);
         e?.view.update(gameDt);
+        if (e && t) this.councilMarks.turret(e.view, side, t, gameDt);
       }
     }
     if (this.leavingTurrets.length > 0) {

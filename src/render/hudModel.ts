@@ -18,8 +18,10 @@ import type {
   HudModel,
   HudPowerSlot,
   HudResearch,
+  HudTurretPath,
   MatchConfig,
   Observation,
+  ObservedTurret,
   PowerSlot,
   RoleGroup,
   Side,
@@ -27,7 +29,7 @@ import type {
   SimState,
 } from '@/contracts';
 import { heavyThreat } from '@/core/cardClass';
-import { fortEconomyOf, incomeMilliPerSec, LANE_MLU, matchMods, msToTicks, nextIncomePick, reloadTicksLeft, researchCost, slotIndex, type MatchMods } from '@/core';
+import { fortEconomyOf, incomeMilliPerSec, LANE_MLU, matchMods, msToTicks, nextIncomePick, queueMaxOwned, rankOpensAt, reloadTicksLeft, researchCost, slotIndex, unitCostCutBp, type MatchMods } from '@/core';
 
 /**
  * One power slot for the dock (A2.9.10): effective cost and reload from the observation, seconds left
@@ -217,6 +219,44 @@ export function unitPrice(config: Readonly<MatchConfig>, card: CardId): number {
   return Math.trunc((def.cost * 1000 * (hudMods(config).costBp[def.group] ?? 10000)) / 10000) / 1000;
 }
 
+/** The ranks a side owns in a card's class line (War Council III's pips, queue item 12 prototype), 0-3. */
+export function classRankOf(content: CompiledContent, owned: readonly string[], card: CardId): number {
+  const role = content.units[card]?.role;
+  if (!role || role === 'fort') return 0;
+  const group = content.research.classOfRole[role];
+  let rank = 0;
+  for (const id of owned) {
+    const p = content.research.picks.find((q) => q.id === id);
+    if (p && p.track === 'troops' && p.group === group && p.rank > rank) rank = p.rank;
+  }
+  return rank;
+}
+
+/** A turret's path for the HUD (queue item 12 prototype), or null on content without turret paths. */
+function turretPathOf(config: Readonly<MatchConfig>, t: ObservedTurret | null, ranksOpen: number, discount: boolean): HudTurretPath | null {
+  const p = config.content.turretPaths;
+  if (!p || !t) return null;
+  const rank = t.rank ?? 0;
+  const nextRank = rank + 1;
+  const list = p.cost[nextRank - 1];
+  let next: HudTurretPath['next'] = null;
+  if (list !== undefined) {
+    const bp = config.content.research.underdog.discountBp;
+    const price = discount && bp > 0 ? Math.trunc((list * 1000 * (10000 - bp)) / 10000) / 1000 : list;
+    const windowLen = config.content.formats[config.format]?.ages.length ?? 0;
+    const at = rankOpensAt(config.content, nextRank as 1 | 2 | 3, windowLen);
+    const ages = ageOrder(config);
+    next = { rank: nextRank, price, open: nextRank <= ranksOpen, opensAt: at === null ? null : (ages[at] ?? null) };
+  }
+  return { rank, branch: t.branch ?? -1, refitting: t.refitting === true, next };
+}
+
+/** A unit's price after the side's Levy (War Council III, queue item 12 prototype), whole gold; `price` without it. */
+export function levyPrice(config: Readonly<MatchConfig>, owned: readonly string[], card: CardId, price: number): number {
+  const bp = unitCostCutBp(config.content, owned, card);
+  return bp > 0 ? Math.trunc((price * 1000 * (10000 - bp)) / 10000) / 1000 : price;
+}
+
 /** XP bar fill in bp: of the threshold, or of the Overcharge amount in the final age (A2.4). */
 export function xpBarBp(config: Readonly<MatchConfig>, ageIndex: number, xpMilli: number): number {
   const need = xpThreshold(config, ageIndex) ?? config.content.economy.overchargeXp;
@@ -312,6 +352,7 @@ function cardFor(
   card: CardId | null,
   unlocked: boolean,
   foils: Partial<Record<CardId, Foil>>,
+  owned: readonly string[] = [],
 ): HudCard {
   const def = card ? config.content.units[card] : undefined;
   const empty: HudCard = { slot, card: null, cost: 0, queued: 0, trainFillBp: 0, state: 'empty', foil: 'none' };
@@ -325,7 +366,9 @@ function cardFor(
   let fill = 0;
   if (waiting) fill = 10000;
   else if (training && training.card === card && training.total > 0) fill = Math.min(10000, Math.floor((training.progress * 10000) / training.total));
-  const cost = unitPrice(config, card);
+  // War Council III's Levy (queue item 12 prototype): the price the side pays; unchanged on live content.
+  const cost = levyPrice(config, owned, card, unitPrice(config, card));
+  const queueMax = queueMaxOwned(config.content, eco.queueMax, owned);
   let st: CardState = 'ready';
   const legendary = def.group === 'legendary';
   const legendaryOut =
@@ -334,7 +377,7 @@ function cardFor(
       state.units.some((u) => u.side === side && !u.summoned && config.content.units[u.card]?.group === 'legendary'));
   if (waiting) st = 'armyFull';
   else if (legendaryOut) st = 'legendaryInField';
-  else if (s.gold < cost * 1000 || queue.length >= eco.queueMax || state.phase === 'ended') st = 'unaffordable';
+  else if (s.gold < cost * 1000 || queue.length >= queueMax || state.phase === 'ended') st = 'unaffordable';
   return { slot, card, cost, queued, trainFillBp: fill, state: st, foil: foils[card] ?? 'none' };
 }
 
@@ -376,8 +419,10 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
   for (let slot = 0; slot < 7; slot++) {
     const card = loadout?.units[slot] ?? null;
     const unlocked = tray ? tray.unlocked(side, myAge, slot) : true;
-    const hc = cardFor(state, config, side, slot, card, unlocked, foils);
+    const hc = cardFor(state, config, side, slot, card, unlocked, foils, obsMe.research.owned);
     if (threat && hc.card && content.units[hc.card]?.group === 'antiArmor') hc.beatsHeavy = true;
+    // War Council III (queue item 12 prototype): the card's class line ranks, for its pips.
+    if (content.turretPaths && hc.card) hc.councilRank = classRankOf(content, obsMe.research.owned, hc.card);
     cards.push(hc);
   }
   const retreatAfter = fmt?.retreatAfterMs ?? null;
@@ -402,6 +447,7 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
       gold: Math.floor(me.gold / 1000),
       goldPerSec: Math.round(goldPerSec * 10) / 10,
       nextTreasuryCost: incomePick ? researchCost(content, incomePick) : null,
+      ...(content.turretPaths ? { queueMax: queueMaxOwned(content, eco.queueMax, obsMe.research.owned) } : {}),
       nextIncome: incomePick ? { track: incomePick.track, rank: incomePick.rank, pick: incomePick.pick } : null,
       baseHpBp: hpBp(me.baseHp, me.baseMaxHp),
       ageIndex: me.ageIndex,
@@ -440,12 +486,14 @@ export function buildHudModel(src: HudSource, extras: HudExtras, side: Side = 0,
     mounts: [0, 1, 2, 3].map((index) => {
       const t = me.turrets[index] ?? null;
       const tAge = t ? content.ages[t.age] : undefined;
+      const path = t ? turretPathOf(config, obsMe.turrets[index] ?? null, obsMe.research.ranksOpen, researchDiscount(state, config, side)) : null;
       return {
         index,
         owned: index < me.mountsOwned,
         card: t?.card ?? null,
         outdated: t !== null && tAge !== undefined && tAge.index < me.ageIndex,
         state: t ? t.state : 'empty',
+        ...(path ? { path } : {}),
       };
     }),
     fort: hudFort(state, content, obs),

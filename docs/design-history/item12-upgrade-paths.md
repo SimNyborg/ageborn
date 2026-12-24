@@ -751,6 +751,15 @@ Command: `turretRank { side, mount, branch? }`. Rejections in order: `badCommand
 - **Levy prices shown:** the sim exposes a per-group price multiplier for each side (`unitCostBp`, Levy's −12% for Commons), and the HUD joins it into `hudMods(config).costBp` (`src/render/hudModel.ts`), so the tray card's price, the deny reason ("Need 6 gold") and every price label read the effective price. The bots read the same price (A.5).
 - **The dev preview `?dev=1&paths=1`** keeps its own save, replays, event log and open-match record, as the signature preview does (`sigSwitch.ts` `previewStorage`): a preview match never writes into the player's real save. It offers Quick Battle and the sandbox page only.
 - **Motion:** a new rank stamps in (scale 1.35 → 1 with an overshoot, 220 ms), a turret dips 80 ms, puffs and pops its new part with an overshoot; Reduce motion cross-fades.
+- **As built in phase 3 (changes to the plan above, and why):**
+  - *Tray cards:* the pips stand as a short ladder on the card's right edge under the class icon, not along the bottom edge: at 844 × 390 the bottom edge is the card's name, and pips there covered two-line names ("Spear Hunter").
+  - *Turrets:* three plate pips (filled for the ranks owned, an ink ring for the rest) and the rank III part beside the turret's foot on the lane side; **no metal bands**. Bands would have to be fitted to every turret's art in every age (16 turret puppets with different barrels); a code-drawn band over them read as a sticker in the screenshots, and the pips already carry the count. A real art pass can add them later under the same id (`turret.path.band`, kept reserved).
+  - *Base walls:* not drawn in the prototype (cut for time; the wall picks show in the Council sheet and the base's HP).
+  - *Troops:* the pips are taken from the side's class rank when the troop's view is made (one frame after spawn), the same moment the sim snapshots the ranks for that troop.
+  - *Colour-vision presets:* the pips use the team colour of the preset; in Blue/Yellow the second team's pips are yellow. They stay a shape and a count, sit apart from the trims, and the ink rim keeps them from reading as a gold trim.
+  - *The dev preview* is app-wide: `?dev=1&paths=1` opens Quick Battle and every other screen on content with paths, with its own storage (prefix `ageborn.paths/`); `window.__agebornDev.paths` has gold, grant, turret, spawn, xp, age and clear hooks for screenshots.
+  - *Contact sheet:* `?dev=1#council/age=stone&zoom=0.915&t=400` (with `preset=` and `trim=`): every troop of an age at Council ranks 0-3 on both teams, and the age's turret at path ranks 0, I, II, III Heavy and III Tar. P3's packed marks are on another branch (`p3-marks`), so this sheet shows the pips beside P3's ring trims (`trim=gold`); the check against P3's own art marks waits for the merge.
+  - *Release block:* `COUNCIL_MARK_VISUALS` in `src/visuals/councilMarks.ts` lists the ids with their `proto-item12` tag, and `src/visuals/test/councilMarks.test.ts` fails once `LIVE_UPGRADE_PATHS` is true while any is still tagged.
 
 ### A.7 What phase 4 measures
 
