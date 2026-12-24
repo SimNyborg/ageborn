@@ -1538,7 +1538,9 @@ def zd_far(st, P):
     # (item 56 #3: the nose seen head-on read as a fan or a clock) an airship being walked out of the first hangar, turned
     # toward the field so its bow and flank show in three-quarter view; the rest of it is still in the dark hall
     # (item 56 review round 1 #2) centred in the half-open doors, her stern still in the hall behind the door plane
-    fauna.airship(size=1.7)(_ZdYaw(kit.StaticRig(pt, (44, 552, fz + 40)), -30.0))
+    # (item 56 review round 2 nit: she was drawn whole in front of the dark hall) bigger and turned further, her centre
+    # well inside the hall, so the door plane and the hall cut her and only her bow is out in the light
+    fauna.airship(size=2.0)(_ZdYaw(kit.StaticRig(pt, (26, 566, fz + 36)), -45.0))
     gcr_ = pt.g(ZD["dark"], outline=0.0)
     for k, (dx, dy) in enumerate(((84, 528), (66, 536), (100, 522))):   # the handling lines down to the crew's winches
         gcr_.capsule((dx, dy, fz + 22), (dx + 12 + k * 4, dy - 30, fz), 0.3)
@@ -1596,8 +1598,10 @@ def zd_far(st, P):
             gwl.slab([(wx - 3.4, fz + 8), (wx + 3.4, fz + 8), (wx + 3.4, fz + 18), (wx - 3.4, fz + 18)], 703.4, 0.6)
     gwl.slab([(842, fz - 1), (854, fz - 1), (854, fz + 16), (842, fz + 16)], 703.2, 0.6)
     gpp = pt.g(mixc(ZD["grass_dk"], ZD["hill"], 0.15), outline=0.2)
-    for k, (x, h) in enumerate(((888, 46), (900, 54), (913, 50), (927, 58), (940, 44))):
-        gpp.blob((x, 734, fz + h * 0.5), (4.6, 4.0, h * 0.5), p=2.0, cuts=3)
+    # (item 56 review round 2 nit: five poplars of one spindle at even spacing) three of their own heights and girths,
+    # unevenly spaced, and a young one
+    for k, (x, h, r) in enumerate(((882, 40, 4.2), (899, 64, 5.6), (934, 50, 4.8), (946, 26, 3.0))):
+        gpp.blob((x, 734, fz + h * 0.5), (r, 4.0, h * 0.5), p=2.0, cuts=3)
     # (item 56 review round 1 #3: the envelope works and its store, far right behind the tripod, lost their feet in the
     # haze and read as two brown blocks floating; the field ends there in grass and poplars)
     # 4. gas holders between the hangars and the mast (the gas works that fill the airships), a rail siding
@@ -1732,11 +1736,13 @@ def zd_sky(arr, f):
                                          (1380, -232, 80, 14, 23, [(0.0, 1.0, 0.5)]), (-160, -270, 150, 34, 24, [(-0.2, 1.0, 0.36), (0.3, 0.7, 0.3)]),
                                          (1240, -300, 180, 44, 25, [(-0.25, 1.0, 0.3), (0.28, 0.74, 0.26)])):
         skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR if base > -260 else skies.TONES_MID)
-    lobes = sp.heap(600, -226, 540, 160, peaks=[(-0.34, 0.8, 0.24), (0.0, 1.0, 0.3), (0.36, 0.72, 0.24)], seed=32, lean=0.06, r_top=0.12, r_bot=0.22,
+    # (item 56 review round 2 nit: the cumulus sat dead centre behind the mast, a backdrop) off the mast to the right,
+    # its tower leaning downwind, so it reads as weather passing over
+    lobes = sp.heap(800, -226, 540, 160, peaks=[(-0.34, 0.72, 0.24), (0.06, 1.0, 0.3), (0.4, 0.78, 0.24)], seed=32, lean=0.16, r_top=0.12, r_bot=0.22,
                     density=0.62)
     sp.paint_heap(sky, lobes, -226, -416, (0xE6E9EB, 0xB0B9C3, 0x848F9D, 0x6A7685), height_k=0.75, v0=0.5)
-    sp.base_band(sky, 600, -226, 520, 26, 0x687482, 0x7E8A98, seed=32)
-    arr = sp.ground_light(arr, f, shadows=[(600, -200, 460, 40)], top=-280, bottom=-150, shade=0x4A5460, ks=0.32, seed=33, columns=True)
+    sp.base_band(sky, 800, -226, 520, 26, 0x687482, 0x7E8A98, seed=32)
+    arr = sp.ground_light(arr, f, shadows=[(800, -200, 460, 40)], top=-280, bottom=-150, shade=0x4A5460, ks=0.32, seed=33, columns=True)
     return sp.over_under(arr, sky.buf)
 
 

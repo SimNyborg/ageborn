@@ -294,6 +294,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 2 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 2 fixes |
 | 2 | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 2 fixes |
 | 2 (PASS, nits) | Harbour Town (`medieval.harbour_town`) | Art: item 56, Harbour Town: review round 2 nits |
+| 2 (PASS, nits) | Zeppelin Docks (`industrial.zeppelin_docks`) | Art: item 56, Zeppelin Docks: review round 2 nits |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -552,3 +553,14 @@ berries.
   over the street and a door, and the slope banked up against its foot so it sits in the hill.
 
 Total 104.0 KB of 110 KB; the fit guard passes.
+
+### Zeppelin Docks, review round 2 nits (PASS)
+
+- The ship in the first hangar is bigger, turned 45 degrees and set with her centre well inside the hall, lower, at
+  handling height. The door plane and the dark hall now cut her, so only the front third of her hull is out in the light.
+- The poplars behind the hull works are three trees of their own heights and girths (40, 64 and 50 lu) at uneven gaps,
+  and a young one.
+- The grey cumulus has moved off the mast to the right, and its tower leans downwind (its base band and shadow moved
+  with it), so it reads as weather passing over.
+
+Total 89.8 KB of 110 KB; the fit guard passes.
