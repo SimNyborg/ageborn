@@ -279,3 +279,47 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 
 - `npx vitest run tests/integrity src/visuals/test`: 73 files, 4124 passed, 1 skipped.
 - `.venv-blender/bin/python art/blender/world/scenes/sizes.py`: `sizes: OK`.
+
+## Review rounds answered
+
+| Round | Scene | Commit message |
+|---|---|---|
+| 1 and 1b | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 1 fixes |
+
+### Castle Hills, REVIEW round 1 and 1b
+
+1. **Broadleaf crowns.** `_crown_tree` now builds a scalloped crown from 5 to 8 lobes of different sizes per kind
+   (oak, lime, apple). Each lobe has a dark underside, a mid body and a lit top-left cap; the edge masses sit only on
+   the outline, and limbs reach only the low lobes and the top. The apple trees in the orchard are low and round. The
+   near oak's and the lime's tops take the lit green (`0x84A062`).
+2. **Willow.** The palm-like willow is gone. Two pollard willows (`_ch_pollard`: a short thick trunk, a knuckle and a
+   fan of rods) stand on the pond's far shore, with their reflections in the water.
+3. **Rock spur.** `_ch_spur` is rewritten as one outcrop along the walls' front: limestone beds dip 20 degrees, so the
+   top line is a ragged run of tilted bed tops that steps up at deep joints. The face is in shade (`0x4E4A44` to
+   `0x57524B`, about two value steps under the walls), with bands of a second tone, dark bedding lines with lit ledges,
+   bed lines broken at random, dark clefts down from the joints, and a lit edge along the crag's top. The walls'
+   battered foot goes down into each dip, and the crag's end breaks down in ledges into the hill. The road climbs a cut
+   ramp to the gate, and scree fans spill under the clefts.
+4. **Pond and wheel.** The pond lay in a dip the 12-degree camera could not see into. Its water is now level with the
+   bank (surface z 46.4), in the sky's value (`0xC6D6DC`), with a dark near lip, a far-shore reflection and the
+   pollards' reflections. The wheel prop carries its own race water, white foam and a spill (`#F2F6F4`), so its foot
+   stands in lit water.
+5. **Value of the hero.** The shower cloud's shadow lies on the downs and back hills around the castle
+   (`ground_light` shadows in `ch_sky` and `ch_far_paint`); the castle's pixels are restored after the shadow pass, so
+   it stands in a sunlit patch on dark rock. The value board shows the castle as the lightest shape on mid-step downs.
+6. **Castle clear at the pans (1 and 1b).** Measured both on the fit guard (phones at the left base, mid lane and right
+   base) and on the proof boards (phone L, M, R and the Lite opening shot). The pollards (x 340-394), the mill
+   (610-696) and the farm with its two poplars (from 944) stand in the gaps between the castle's bands; the lime and
+   the near oak stand left of them. Every mid piece near the castle is tagged `near`. backdropFit passes 51/51, and on
+   the boards the castle is clear in all four views (at phone R the mill's roof touches the castle's left tower, under
+   12%). The fuller middle ground is kept.
+
+**Nits.** Merlons about 5 lu with 3 lu crenels (gatehouse and outer wall slightly smaller, to match their scale). The
+church tower is crisp, with a string course, broaches, an octagonal spire and a belfry opening with louvres. The thin
+stair turret has a conical cap. The far downs have shoulder hills and saddle knolls.
+
+**Budget.** Total 100.6 KB of 110 KB; `layers.json` 3060 B (lights and mark ids trimmed to fit); mid colour rule
+0.39%.
+
+**What is missing.** The crag is stylised: at far scale its runs still read a little as panels. The church light and
+two castle window lights were removed to keep `layers.json` under budget.
