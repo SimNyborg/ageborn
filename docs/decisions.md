@@ -3953,3 +3953,23 @@ is `docs/signatures/reports/f1-content.md` ("Item 8").
   against her (G3). The Kennel Master, which beats 18 of 19 Medieval cards with its hounds counted, is now named
   against 12. That is a tuning note for the lead.
 - **The Lindworm's drop-2 counters follow drop 1's**, as the drop-2 test requires of the showpieces.
+
+## Signatures drop 1 (SIG-LEAD, F1-TUNE 2): the judging rule, the Hoplite's HP, the held balls (2026-12-24)
+
+The report is `docs/signatures/reports/f1-sim.md` ("F1-TUNE 2").
+- **G1 and its probes are judged on the estimate.** A reading passes within the bound (±3 at release, ±6 at smoke),
+  with its 95% CI within twice the bound (DESIGN A18.17.14). "The CI within the bound" could pass only within ±0.2 of a
+  live row at 2,000 matches.
+- **The Hoplite: HP 186 → 190, damage 19 kept.**
+  - On the merged F1 tree its probe (today's Shield Bearer) read +3.05 at damage 19 and −4.9 at 20.
+  - At HP 190 it reads +1.8 [−1.1, 4.7]. Its stagger and texts are unchanged.
+- **The held balls get no lever.**
+  - On the merged tree the flag ball's Short gain (+19.7) is a third to a half the Hoplite's (ablation, 200 an
+    entry). Every other single revert raises the ball.
+  - No Hoplite setting reaches +5: today's Hoplite reads 30.1% against a live row of 19.8%.
+  - The flag ball and the shield ball are under their 45% ceiling in every format. Their Short gains (+19.7, +12.0)
+    go to the owner. The bot's answer to a held ball on drop content becomes an AI job after the switch-on (pending
+    the coordinator's call on decision 4's target).
+- **The Mammoth Matriarch's two G2 rows are a live property**, reported. She is unchanged by drop 1 and beats every
+  Stone card on both contents.
+- **The matrix is `sig1-8c84e76a`.**

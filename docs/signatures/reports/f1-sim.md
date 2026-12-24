@@ -5,6 +5,13 @@ The lead runs this track (the coordinator's message of 2026-12-23); F1-TUNE foll
 
 ## Status (newest first)
 
+- 2026-12-24 ~00:50 UTC: **F1-TUNE 2 final.**
+  - The G1 judging rule is decided.
+  - The Hoplite's HP is 190: its probe reads +1.8 [-1.1, 4.7].
+  - The held balls have no lever; their Short gains go to the owner.
+  - The matrix is `sig1-8c84e76a`: G2 160 of 162.
+  - The release-size plan is in PLAN 10.5.
+
 - 2026-12-23 ~18:10 UTC: **the Destrier re-read on the final Wedge.**
   - With the Wedge's 10 lu, damage 50 read +2.4 [-0.4, 5.3], now too weak. Damage 52 reads +0.6 [-2.2, 3.4].
   - The matrix is regenerated again: `sig1-2308c11b`. G2 is unchanged (142, the same 22 rows). G4 has 30 pairs: the
@@ -273,3 +280,100 @@ On the merged tree (PLAN 10.2 step 3):
 3. **The held balls' G7 rows.**
 4. **CONTENT's G2 renames** on `sig1-2308c11b`. A second regeneration is needed only if the held balls move Cover or
    Shield Wall numbers.
+
+## F1-TUNE 2 (branch `f1-tune2`, from orch-check b1349a3; 2026-12-23/24)
+
+The base:
+- The merged F1 tree (b1349a3).
+- SIG-GATES' shield-ball proxy fix (6d5844d).
+- orch-check 9e4a76a with SIG-CONTENT's final names (merge 13276ed).
+
+All rows below are at n = 400, tier VII, unless marked.
+
+### 1. The judging rule (47676c1)
+
+G1 and its probes pass on the estimate within the bound, with the 95% CI within twice the bound. See DESIGN A18.17.14
+and PLAN 10.4 item 1. SIG-GATES built it into the tools in 6ebc09d.
+
+### 2. The held balls
+
+**Before any change:**
+
+| Row | Format | Drop | Live | Drop − live |
+|---|---|---|---|---|
+| `flag_ball` | Short | 39.5% [34.8, 44.4] | 19.8% [16.1, 23.9] | +19.7 |
+| `flag_ball` | Standard | 13.0% | 8.8% | +4.2 |
+| `shield_ball` (GATES' plan: the Hide Shield and the Shield Bearer in front) | Short | 43.3% [38.5, 48.1] | 31.3% [26.9, 36.0] | +12.0 |
+| `shield_ball` | Standard | 37.5% | 39.0% | -1.5 |
+
+**The Hoplite's levers**, `flag_ball` Short:
+
+| Hoplite | `flag_ball` Short |
+|---|---|
+| as now (stagger every 3rd, damage 19) | 39.5% |
+| no stagger, damage 23 | 33.4% |
+| HP 160, damage 21 | 31.0% |
+| the stagger and today's first-hit knockback (15) | 31.0% |
+| today's Hoplite (`--variant revert.hoplite`) | 30.1% |
+
+**The ablation** (`ablation --proxy flag_ball --format short --matches 200`):
+- The gain is 17.5 [8.8, 26.2]: drop 37.5%, live rules 20.0%.
+- Reverting the Hoplite is the only single entry that lowers the ball: 32.5%, 5.0 points, 29% of the gain.
+- Every other single revert raises it:
+
+  | Entry | Points |
+  |---|---|
+  | the Footman | -6.5 [-12.1, -0.9] |
+  | the War Chariot | -6.8 |
+  | the links off | -3.8 |
+  | the Bonker | -3.5 |
+  | the Destrier | -3.5 |
+  | the Pikeman | -3.0 |
+  | the Longbowman | -2.5 |
+  | the AI's drop-1 rules off | -2.0 |
+  | the Spear Hunter and the Tuskback | about 0 |
+
+**Reading:**
+- F1-AI's earlier ablation (3a79f31, before F1-AI, the grace and round 8) put the whole gain on the Hoplite.
+- On the merged tree the Hoplite carries a third to a half of it. The rest comes from the drop's changes together;
+  no other single card carries it.
+- No Hoplite setting reaches decision 4's +5. HP 160 with damage 21 also breaks the Hoplite's probe: today's Shield
+  Bearer reads +32.4 [29.6, 35.2] against its live row.
+
+**What f1-tune2 does about the held balls:**
+- No lever on the balls themselves. The Hoplite keeps its stagger (below).
+- The flag ball and the shield ball are under their B12 ceiling in every format. Their Short gains, +19.7 and +12.0,
+  go to the owner. The bot's answer to a held ball on drop content becomes an AI job after the switch-on.
+- This replaces decision 4's "within +5 of the live row" for these two balls, pending the coordinator's call.
+- The release run measures both again at 400 matches in three formats.
+
+### 3. The Hoplite's probe (today's Shield Bearer in its slot; release size, paired with the live row)
+
+| Hoplite | Drop row | Live row | Drop − live | The rule (±3, CI ±6) |
+|---|---|---|---|---|
+| HP 186, damage 19 (as merged) | -1.3 [-3.3, 0.8] | -4.3 [-6.4, -2.2] | +3.05 [0.1, 6.0] | fails by 0.05 |
+| HP 186, damage 20 (matrix sig1-92decf6b) | -9.2 [-11.2, -7.1] | -4.3 | -4.9 [-7.7, -2.0] | fails |
+| HP 160, damage 21 (its own cells, the T method) | +28.1 | -4.3 | +32.4 [29.6, 35.2] | fails |
+| **HP 190, damage 19 (matrix sig1-8c84e76a, final)** | -2.5 [-4.6, -0.4] | -4.3 | **+1.8 [-1.1, 4.7]** | **passes** |
+
+- One damage point moves the probe about 8 points, so the last step was HP: 186 → 190 (+2%).
+- The release run plays the same seeds. On the same tree it reproduces these readings exactly.
+- The Hoplite's texts and pins are unchanged ("every third blow", knockback 0, damage 19).
+
+### 4. The Destrier on the merged tree
+
+The Greatsword probe reads drop − live +0.5 [-2.4, 3.4] (live row +3.1), which passes. The Destrier is not changed.
+
+### 5. The final matrix and the static gates (sig1-8c84e76a)
+
+| Gate | Result |
+|---|---|
+| G2 | 160 of 162 (1 not judged). Only the Mammoth Matriarch's two rows fail; they are a live property, reported (PLAN 10.4 item 2) |
+| G3 | 49 of 61 |
+| G4 | 30 pairs at r ≥ 0.92 |
+
+### 6. Checks
+
+- The drop-1 content, matrix, schema, AI-book and static-gate tests are green (85 tests).
+- The whole suite runs in the coordinator's verification of the merge with `f1-gates`. f1-tune2 changes only drop-1
+  data (the Hoplite's HP), the drop-1 matrix and documents since the merged tree's own verification.

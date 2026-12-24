@@ -466,13 +466,23 @@ function longRangeBallPlan(content: CompiledContent): Plan {
   return plan;
 }
 
-/** A Shield Wall troop (A5.3): an Infantry Common with the `resist` ability (drop 1 gives three of them Cover instead). */
-export const hasShieldWall = (u: UnitDef): boolean => u.group === 'infantry' && u.rarity === 'common' && u.abilities.some((a) => a.kind === 'resist');
+/**
+ * A shield troop, read the way the bot reads one (`src/ai/book.ts` UnitCard.shieldWall): an Infantry Common with the
+ * Shield Wall (the `resist` ability against attacks from range, A5.3) or, on a signature drop's content, its Cover
+ * (A18.17.4) or the testudo (A18.17.6). Drop 1 gives the Hide Shield, the Shield Bearer and the Footman Cover in place
+ * of `resist` (F1-AI's item 7: reading `resist` alone left the Bonker and the Hoplite in front there). The live content
+ * has no Cover and no testudo, and every `resist` of its troops is against range, so its plans are as before.
+ */
+export const hasShieldWall = (u: UnitDef): boolean =>
+  u.group === 'infantry' &&
+  u.rarity === 'common' &&
+  u.abilities.some((a) => (a.kind === 'resist' && a.minSourceRange > 0) || a.kind === 'cover' || a.kind === 'testudo');
 
 /**
  * `shield_ball`: `cover_ball`'s plan on the live rules: the age's Shield Wall Infantry Common in the Infantry slot and
  * its other non-Legendary Ranged cards in the empty slots. In Short War these are the cards of G5's ablation live entry
- * (Hide Shield, Shield Bearer and Footman in front); later ages field their own Shield Wall troop.
+ * (Hide Shield, Shield Bearer and Footman in front; on drop 1's content the same cards with their Cover); later ages
+ * field their own Shield Wall troop.
  */
 function shieldBallPlan(content: CompiledContent): Plan {
   const plan = clonePlan(baselinePlan(content));

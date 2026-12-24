@@ -470,3 +470,95 @@ After F1-TUNE regenerates the matrix:
 The Destrier (decision 3), the Wedge (decision 5), the held balls' data side (decision 4), G6 after the grace, each
 candidate measured with its own matrix cells recomputed (the T method, section 7's T row), then one matrix
 regeneration and the changed rows at smoke size; DESIGN and `docs/decisions.md` follow. Then F1-CONTENT's step 8.
+
+### 10.4 F1-TUNE and F1-TUNE 2: the lead's readings (2026-12-23)
+
+F1-TUNE (`f1-sim`, merged in `orch-check` b1349a3; the report is `docs/signatures/reports/f1-sim.md`):
+- **The Destrier Knight:** run-up 160 lu, damage 54 → 52, ×2 kept.
+  - Its Greatsword probe reads +0.6 [-2.2, 3.4] against the live row.
+  - ×1.75 moved nothing: under the Charge-only rule few charge hits land.
+- **The Wedge:** the whole hit on the troop behind (10,000 bp), and +10 lu extra knockback, not the plan's +30. At 20 lu
+  or more, the knock pushed artillery out past its minimum range, so it shelled the wedge.
+
+F1-TUNE 2 (`f1-tune2`, from b1349a3):
+1. **The judging rule for G1 and its probes** (DESIGN A18.17.14, after "G1's reading"):
+   - A reading passes when its estimate lies within the bound (±3 at release size, ±6 at smoke) and its 95% CI lies
+     within twice the bound (±6, ±12).
+   - The rule applies to both of G1's readings (against 0 and against the card's live row) and to every probe.
+   - The first wording, "the 95% CI within the bound", passed only within ±0.8 of 0, or ±0.2 of a live row, at 2,000
+     matches. No setting could be shown to pass.
+   - GATES' checks (`g1Check` in `tools/balance.ts`, G1P in `tools/signatures/report.ts`) follow the rule before the
+     release-size run.
+2. **The Mammoth Matriarch's two G2 rows are a live property.** No Stone card scores 60 against her, on the live
+   content as on drop 1's: the Spear Hunter reads 29.2 live and 27.7 drop, the Boulder Hurler 47.4 and 44.9. Drop 1
+   does not change her. The rows are reported to the owner with decision 9's G3 and G4 rows. Her fix is a live balance
+   change, in its own job after the switch-on.
+3. **The slows as named counters** are settled by SIG-CONTENT's renames on `sig1-2308c11b` (`docs/signatures/reports/f1-content.md`,
+   item 8):
+   - Each charger names counters that win the fight: braced Anti-heavies and chaff.
+   - "Slows end the charge" stays in the card texts and the keyword rule.
+   - DESIGN A18.17.7's "Weak vs" column now follows the data.
+
+4. **The Hoplite: HP 186 → 190** (damage 19, the stagger and its texts unchanged). On the merged tree its probe read
+   +3.05 at damage 19 and −4.9 at 20; at HP 190 it reads +1.8 [−1.1, 4.7]. The matrix is `sig1-8c84e76a`.
+5. **The held balls: no lever** (pending the coordinator's call on decision 4's target).
+   - On the merged tree the Hoplite carries a third to a half of the flag ball's Short gain (ablation, 200 an entry).
+     Every other single revert raises the ball, and no Hoplite setting reaches +5.
+   - Target for `flag_ball` and `shield_ball`: under their B12 ceiling in every format, with the drop gain reported to
+     the owner. They read 39.5% / 13.0% and 43.3% / 37.5%, against live 19.8% / 8.8% and 31.3% / 39.0%.
+   - The bot's answer to a held ball on drop content is an AI job after the switch-on.
+
+### 10.5 The release-size run (F1c)
+
+**When.** f1-tune2 final, merged with SIG-GATES' `f1-gates` (the G1 judging rule in the tools, the shield ball read
+as the bot reads it, the War Path rows) into `main-ipy06f`, then the coordinator's go file. The tree then carries the
+final numbers (G1 and the probes), names (G2) and held-ball lever (G5, G7).
+
+**What.**
+- Every batch of `tools/gates/run.sh` at `GATES_SIZE=release`: 65 batches on f1-gates badb1d9. The War Path rows are
+  now in `sigrows` (WP, reported).
+- The Legion's rows are left out through `GATES_EXCEPT` while it is held back: its G1 row, G6's testudo, and G5's
+  `mono_legion`, `legion_screen` and `legion_push`. They are read in its own job (decisions 1 and 2).
+- The static gates (G2-G4, SIG, LEG) come from the drop's matrix.
+
+| Gate | Release size | Passes when |
+|---|---|---|
+| G1 | 2,000 matches a changed card, and 2,000 on its live row (22 cards) | estimate within ±3 of 0 or of its live row, 95% CI within ±6 (10.4, 1) |
+| G1P | the 5 probes, 2,000 and 2,000 | drop − live: estimate within ±3, CI within ±6 |
+| G2-G4 | static | G2: ≥ 60 or its scenario. G3 and G4 are read; their live-property rows are reported (decision 9, 10.4 item 2) |
+| G5 | 400 matches a proxy and format, in Short, Standard and Full; the cover ball on the live rules | its ceiling; `cover_ball` within +2 of its live-rules row |
+| G6 | 1,000 pairs a member card, on and off; forced rows; the breakers | +2 to +8 on the estimate. The Wedge's row goes to the owner (decision 5) |
+| G7 | the mirror, 1,000 a format in three formats; the B12 rows, 400 a proxy and format; the lane rows (80); the camps (1,000); each with its live baseline | as live; each held ball within +5 of its live row and under its B12 ceiling (decision 4) |
+| G8, RAID, WP | `sigrows` at full size; the War Path's Bronze and Medieval levels 1-3, 200 seeds a level and content, paired | DESIGN A18.17.12, A18.17.14; WP read and reported (review 9b) |
+| G9 | the bench, alone on its machine | at most +15% per unit-tick, within 850 ms |
+
+**Five cloud machines** (the owner's approval of 2026-12-23). These are SIG-GATES' shards, with their exact regexes
+in `tools/gates/README.md`:
+
+| Shard | Batches | Minutes at 4 workers |
+|---|---|---|
+| 1 | G1 Stone and Bronze, B12 Short | about 85 |
+| 2 | `duels`, G1 Medieval, the probes | about 70 |
+| 3 | G6, `sigrows` | about 90 |
+| 4 | G5 with its live rules; G7's mirrors, A18 and power rows, lane and camps | about 80 |
+| 5 | B12 Standard and G7's live baselines, then the bench alone | about 80, then 15-20 |
+
+- Each machine runs its shard at `GATES_SIZE=tiny` first, then `GATES_SIZE=release GATES_WORKERS=4`.
+- The tiny check of the whole kit passed on badb1d9: 36 batches, 15-130 s each under load 25-30.
+- The rates:
+  - SIG-GATES uses about 800 one-age matches a minute in Stone and Bronze and 450 in Medieval, at 3 workers and light
+    load, and 1.3 times that at 4 workers on a dedicated machine.
+  - My release-size Medieval rows here ran at 450-650 a minute when the machine was light.
+- About 268,000 matches in all. **About 2 hours of wall time on five machines** with setup and the merge; one
+  dedicated machine would need about 7 hours.
+
+**This shared 4-core machine**, only as a fallback:
+- Today's release-size rows ran 1 to 4.5 times slower here than on a dedicated machine, by load, at 3 workers through
+  `heavy.sh` and `quiet.sh`.
+- Every quiet window (30-40 minutes) pauses `heavy.sh`.
+- **Expect 14-20 hours of wall time, up to 30 at today's peak loads.** The bench needs an idle night.
+
+**After the run.**
+- The lead reads the table. Each red row is fixed in an F1d job, or reported to the owner with the lead's reading.
+- The Wedge's G6 row is the owner's call (decision 5).
+- Then the REVIEW re-check, the video and the owner's go (10.2).
