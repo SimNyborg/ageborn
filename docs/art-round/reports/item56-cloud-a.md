@@ -485,6 +485,12 @@ Round 3 passed Siege of the Bronze City.
 
 Sizes: total 80,791 B. No lint line. Guard tests 51/51.
 
+## Outcome
+
+REVIEW wrote `DONE a`: all six scenes passed (Smoke Mountain, Hill Temples and Sabre Savanna in round 2, Siege of the
+Bronze City and Glacier Valley in round 3, Aegean Harbour in round 4). The optional nits in the PASS blocks are left
+for a later pass.
+
 ## Commits
 
 | Scene | First pass | REVIEW round 1 | REVIEW round 2 | Status |
@@ -493,7 +499,7 @@ Sizes: total 80,791 B. No lint line. Guard tests 51/51.
 | Hill Temples | `69e56cc9` | `360ef943` | | PASS (round 2) |
 | Glacier Valley | `6123633e` | `61011e91` | `da4cd434` | PASS (round 3) |
 | Sabre Savanna | `60372e47` | `0113b34c` | | PASS (round 2) |
-| Aegean Harbour | `4a88191d` | `44cf1bd1` | `919f9ceb` | round 3 fixes pushed (see the log), awaiting review |
+| Aegean Harbour | `4a88191d` | `44cf1bd1` | `919f9ceb`, round 3 `338a2a47` | PASS (round 4) |
 | Siege of the Bronze City | `5c91b1d9` | `50550851` | `574df11c` | PASS (round 3) |
 
 ## Scenes with no lint line (for STRICT)
