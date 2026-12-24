@@ -161,6 +161,44 @@ def ground_shadows(arr, f, blobs, top, bottom, tint=0x34463A, k=0.3, seed=0):
     return out
 
 
+def ground_light(arr, f, shadows=(), lights=(), top=-1e9, bottom=1e9, shade=0x34463A, sun=0xFFF2D6, ks=0.3, kl=0.16, seed=0, columns=False):
+    """Light on the land under a cumulus sky: cloud shadows (`shadows`: (x, y, w, h) in layer lu, screen y) darken what
+    lies under them toward `shade`, sunlit gaps (`lights`) lift it toward `sun`; each a cluster of soft ellipses with an
+    uneven edge, bigger than a farm, crossing fields and objects alike. `columns`: a shadow covers its whole height span
+    (`y` and `h` ignored): what stands in it is in shadow from foot to top. Only rows between `top` and `bottom`."""
+    ppl = f["ppl"]
+    h_, w_ = arr.shape[:2]
+    yy, xx = np.mgrid[0:h_, 0:w_].astype(np.float32)
+    X = xx / ppl + f["x0"]
+    Y = yy / ppl + f["yTop"]
+    rnd = random.Random(seed)
+
+    def field(blobs):
+        m = np.zeros((h_, w_), np.float32)
+        for (bx, by, bw, bh) in blobs:
+            for _ in range(7):
+                cx = bx + rnd.uniform(-0.3, 0.3) * bw
+                rx = bw * rnd.uniform(0.24, 0.42)
+                if columns:
+                    d = ((X - cx) / rx) ** 2
+                else:
+                    cy = by + rnd.uniform(-0.25, 0.25) * bh
+                    ry = bh * rnd.uniform(0.32, 0.55)
+                    d = ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2
+                m = np.maximum(m, np.clip(1.0 - d, 0.0, 1.0) ** 0.6)
+        return _smooth(0.04, 0.5, m)
+
+    band = _smooth(top - 4, top + 6, Y) * (1.0 - _smooth(bottom - 6, bottom + 4, Y))
+    out = arr.copy()
+    if shadows:
+        sm = (field(shadows) * band * ks)[..., None]
+        out[..., :3] = out[..., :3] + (rgb(shade)[None, None, :] - out[..., :3]) * sm
+    if lights:
+        lm = (field(lights) * band * kl)[..., None]
+        out[..., :3] = out[..., :3] + (rgb(sun)[None, None, :] - out[..., :3]) * lm
+    return out
+
+
 def over_under(arr, under):
     """The strip `arr` (straight alpha) over the painted `under` (the clouds lie behind what the strip rendered)."""
     ta, ba = arr[..., 3:4], under[..., 3:4]
@@ -243,7 +281,7 @@ def heap(cx, base, w, h, peaks, seed=0, lean=0.05, body=0.34, r_top=0.09, r_bot=
             if top >= v - 0.02:
                 vv = min(v, top) - r / h * 0.9
                 x = cx + u * w / 2 + lean * h * max(0.0, vv) + rnd.uniform(-0.2, 0.2) * r
-                rr = r * rnd.uniform(0.72, 1.3)
+                rr = r * rnd.uniform(0.6, 1.45)
                 if top - v < 0.12:                     # at the silhouette's top edge: the lobe's crown on the profile
                     vv = top - rr / h
                 lobes.append((x, base - max(vv * h, rr * 0.4), rr))
@@ -253,7 +291,8 @@ def heap(cx, base, w, h, peaks, seed=0, lean=0.05, body=0.34, r_top=0.09, r_bot=
     return lobes
 
 
-def paint_heap(sky, lobes, base, top, tones, height_k=0.65, lit_t=0.6, shade_t=0.2, under_t=-0.08, soft=0.04, flank=0.15, edge=0.06, v0=0.3):
+def paint_heap(sky, lobes, base, top, tones, height_k=0.65, lit_t=0.6, shade_t=0.2, under_t=-0.08, soft=0.04, flank=0.3, edge=0.06, v0=0.3,
+               feather=3.0):
     """Paints `heap` lobes in order (the highest first, each lower one over the feet of those above), each a soft-cel
     sphere lit from the sky's sun, plus the cloud's height in it (its mass shades its lower part); the flat base cuts
     them all. `edge` darkens each lobe's rim a touch where it lies over the one behind, so the turrets read."""
@@ -276,7 +315,10 @@ def paint_heap(sky, lobes, base, top, tones, height_k=0.65, lit_t=0.6, shade_t=0
         yy += 0.5
         dx, dy = (xx - px) / rp, (yy - py) / rp
         d = np.sqrt(dx * dx + dy * dy)
-        a = np.clip((1.0 - d) * rp + 0.5, 0.0, 1.0) * np.clip(yb - yy + 0.5, 0.0, 1.0)
+        # crisp toward the sun, soft and wispy on the downwind flank (`feather` px at the far side)
+        lx_rel = np.clip(((lx - cx) / half) * (-np.sign(L[0])), 0.0, 1.0)
+        fe = 1.0 + feather * lx_rel
+        a = np.clip((1.0 - d) * rp / fe + 0.5 / fe, 0.0, 1.0) * np.clip(yb - yy + 0.5, 0.0, 1.0)
         if not a.any():
             continue
         nz = np.sqrt(np.clip(1.0 - dx * dx - dy * dy, 0.0, 1.0))
@@ -292,11 +334,12 @@ def paint_heap(sky, lobes, base, top, tones, height_k=0.65, lit_t=0.6, shade_t=0
         sky._over(y0, y1, x0, x1, col.astype(np.float32), a.astype(np.float32))
 
 
-def base_band(sky, cx, base, w, h, tone, top_tone, seed=0, amp=0.35):
+def base_band(sky, cx, base, w, h, tone, top_tone, seed=0, amp=0.35, inset=0.72):
     """The flat, shadowed underside of a cumulus painted over the feet of its lowest lobes: a band from the base up to
     about `h` (lu), its top edge a gentle, uneven swell (not a row of domes), `tone` at the base, `top_tone` along its
     upper edge; the ends taper into the cloud's rounded corners."""
     rnd = random.Random(seed)
+    w = w * inset                                        # (it ends inside the silhouette, not out past it like a plate)
     c0, c1 = rgb(tone), rgb(top_tone)
     px0, _ = sky.px(cx - w / 2, base)
     px1, py1 = sky.px(cx + w / 2, base)

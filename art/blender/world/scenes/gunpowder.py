@@ -800,12 +800,11 @@ WP_LAND_Z = 40.0
 WP_MILLS = ((-60.0, 470.0, 66.0, 20.0, "post"), (120.0, 500.0, 84.0, 17.0, "round"), (1020.0, 560.0, 74.0, 20.0, "ground"),
             (1096.0, 600.0, 66.0, 18.0, "ground"), (1166.0, 640.0, 60.0, 16.0, "round"), (1232.0, 680.0, 54.0, 15.0, "ground"))
 # the hero (mid): x, y, ground z, height to the cap's foot, foot radius, the cap's turn (deg; the sails face the camera's
-# left, so the tail and its winding wheel show on the right), the sails' length. The phone's HUD bar covers the strip
-# down to screen y -205 at the game's default zoom (the mid strip is not shrunk there), so the top sail tip stays at
-# -198 at every pan; the mill stands at the dyke's foot on the road side, nearer than the bank, its brick foot behind the
-# lane's edge (it reads bigger for being cut by the foreground), the stage's railing just showing; its lowest sail tip
-# clears the railing.
-WP_HERO = (300.0, -16.0, 30.0, 99.0, 30.0, 50.0, 69.0)
+# left, so the tail and its winding wheel show on the right), the sails' length. Sized for the desktop, where its sails
+# cut the sky (the runtime fits the mid strip under the HUD on a phone: backdropView bandFit); it stands at the dyke's
+# foot on the road side, nearer than the bank, a sliver of its brick base showing under the stage above the lane's
+# edge; its lowest sail tip clears the stage's railing.
+WP_HERO = (300.0, -10.0, 34.0, 155.0, 40.0, 50.0, 112.0)
 WP_CANAL = (100.0, 176.0, 38.2)         # far: the ringvaart's near and far edges (depth) and its water level
 WP_TOW = (184.0, 40.75)                 # far: the towpath's middle (depth) and its top
 WP_SIDE = (783.0, 817.0)                # far: the side canal's banks (x), from the towpath back to the town's canal
@@ -870,15 +869,46 @@ def _drawbridge(pt, x0, x1, y0, y1, z_top, gx, zl):
     gwh.capsule((gx, yb, z_top - 1), (gx, yb, z_top + 44), 1.4)                         # the galg post
     gwh.capsule((gx, y0 - 1, z_top + 44.6), (gx, yb + 1, z_top + 44.6), 1.2)            # its crossbeam (end on)
     gwh.capsule((gx, yb, z_top + 12), (gx + 9, yb, z_top - 0.5), 0.7)                   # a brace at its foot
-    gwh.capsule((x0 + 2, yb, z_top + 46.8), (gx + 44, yb, z_top + 46.8), 1.5, 1.2)      # the balance beam
-    gwh.capsule((x0 + 2, y0 - 1, z_top + 46.8), (x0 + 2, yb, z_top + 46.8), 1.0)       # its front cross-piece
-    gdk.capsule((x0 + 2.4, yb, z_top + 46), (x0 + 2.4, yb, z_top + 0.4), 0.42)          # the rod to the deck's free end
-    box(gdk, (gx + 40, (y0 + y1) / 2, z_top + 41.5), (6, (y1 - y0) / 2 + 1, 4.6), p=5, cuts=1)  # the ballast box
+    # the balance: a white double beam, its two chords meeting at the front (over the deck's tip) and at the tail,
+    # parted over the pivot, with struts and braces between them; the ballast box hangs under the tail; two chains from
+    # the front down to the deck's tip
+    xf, xt, zb_ = x0 + 1, gx + 46, z_top + 46.8
+    up = lambda x: zb_ + 3.6 * max(0.0, 1.0 - abs(x - gx) / (gx - xf if x < gx else xt - gx))  # noqa: E731
+    lo = lambda x: zb_ - 3.0 * max(0.0, 1.0 - abs(x - gx) / (gx - xf if x < gx else xt - gx))  # noqa: E731
+    gwh.capsule((xf, yb, zb_), (gx, yb, up(gx)), 1.2)
+    gwh.capsule((gx, yb, up(gx)), (xt, yb, zb_), 1.2)
+    gwh.capsule((xf, yb, zb_), (gx, yb, lo(gx)), 1.0)
+    gwh.capsule((gx, yb, lo(gx)), (xt, yb, zb_), 1.0)
+    for f_ in (0.3, 0.6):
+        for xa in (xf + (gx - xf) * f_, gx + (xt - gx) * f_):
+            gwh.capsule((xa, yb, lo(xa)), (xa, yb, up(xa)), 0.55)
+    gwh.capsule((xf, y0 - 1, zb_), (xf, yb, zb_), 1.0)                                 # its front cross-piece
+    gch = pt.g(0x2E2A28, outline=0.0)
+    for dy_ in (0.0, -0.6):
+        pts = [(xf + 0.6 + 0.8 * math.sin(math.pi * t), yb + dy_, zb_ - 1 - (zb_ - 1 - z_top - 0.6) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+        for a_, b_ in zip(pts, pts[1:]):
+            gch.capsule(a_, b_, 0.32)
+    box(gdk, (xt - 3, (y0 + y1) / 2, zb_ - 6.5), (5.5, (y1 - y0) / 2 + 1, 4.2), p=5, cuts=1)  # the ballast box
     box(gdk, (gx, yb, z_top + 46.8), (1.8, 1.8, 1.8), p=4, cuts=1)                      # the pivot
     for k in range(4):                                  # the railing, inland side
         px = x0 + 1 + (x1 - x0 - 2) * k / 3
         gwh.capsule((px, yb + 0.5, z_top), (px, yb + 0.5, z_top + 8.5), 0.5)
     gwh.capsule((x0 + 1, yb + 0.5, z_top + 8.5), (x1 - 1, yb + 0.5, z_top + 8.5), 0.55)
+
+
+def _praam(pt, x, y, z):
+    """A praam moored at the towpath by the drawbridge (far): a broad, blunt, tarred hull with a lighter wale, a short
+    mast with its brown spritsail brailed up against it and the sprit along the mast, a leeboard, the mooring line to a
+    post on the bank."""
+    gh, gw_, gs = pt.g(0x3E342C, outline=0.4), pt.g(0x6A5A48, outline=0.0), pt.g(0x8A5A3E, outline=0.35)
+    gh.blob((x, y, z + 2.2), (22, 6.4, 3.4), p=3.2, taper=(0.9, 1.0))
+    gw_.capsule((x - 20, y - 6.2, z + 4.6), (x + 20, y - 6.2, z + 4.6), 0.6)
+    pt.g(0x5A4A3A, outline=0.3).blob((x - 6, y - 6.6, z + 2), (4, 0.6, 5), p=2.4)                       # the leeboard
+    pt.g(0x6E5A46, outline=0.3).capsule((x + 6, y, z + 5), (x + 6, y, z + 30), 0.6)                     # the mast
+    gs.blob((x + 7.4, y - 0.4, z + 19), (2.0, 1.6, 9.6), p=2.2)                                         # the sail, brailed
+    pt.g(0x6E5A46, outline=0.2).capsule((x + 6.6, y - 0.8, z + 8), (x + 8.4, y - 0.8, z + 31), 0.4)    # the sprit
+    pt.g(0x4A4036, outline=0.0).capsule((x - 20, y, z + 4.6), (x - 34, y + 12, z + 3.8), 0.3)          # the mooring line
+    pt.g(WP["bark"], outline=0.3).capsule((x - 34, y + 13, z + 0.5), (x - 34, y + 13, z + 6.5), 0.9)
 
 
 def _far_knotwilg(gt, gr, gl, gl2, x, y, z, h, rnd, age):
@@ -958,6 +988,7 @@ def wp_far(st, P):
             bx = cx_ + off + rs * (hw + 1.5) + rnd.uniform(-2, 2)
             grs.capsule((bx, ry + k * 3, zl), (bx + rnd.uniform(-1.5, 1.5), ry + k * 3, zl + rnd.uniform(5, 8)), 0.45, 0.2)
     _drawbridge(pt, sx0, sx1, ty - 8, ty + 8, tz, sx1 + 6, zl)
+    _praam(pt, sx1 + 64, cy1 - 9, wz)
     # the far bank's knotwilgen along the towpath, of their own ages and spacing, with gaps (planted)
     grd, grr = pt.g(WP["bark"], outline=0.25), pt.g(WP["rod"], outline=0.0)
     gfl, gfl2 = pt.g(mixc(WP["leaf"], P["skyBottom"], 0.15), outline=0.0), pt.g(mixc(WP["leaf_dk"], P["skyBottom"], 0.15), outline=0.0)
@@ -1061,6 +1092,10 @@ def wp_far(st, P):
         x += w
         k += 1
     _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 62, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
+    gcr, grg = pt.g(0x4C535C, outline=0.0, highlight=False), pt.g(0x7A828C, outline=0.0)       # (the nave roof's courses and ridge)
+    for t in (0.22, 0.44, 0.66, 0.86):
+        gcr.capsule((560 + 54 - 46.2, 546 - 10.4 * (1 - t) - 0.3, zl + 40 + 28 * t + 0.25), (560 + 54 + 46.2, 546 - 10.4 * (1 - t) - 0.3, zl + 40 + 28 * t + 0.25), 0.35)
+    grg.capsule((560 + 54 - 46.6, 546, zl + 40 + 28.4), (560 + 54 + 46.6, 546, zl + 40 + 28.4), 0.9)
     wins.append(cwin)
     gtr, gtr2, gtt = pt.g(WP["willow"], outline=0.3), pt.g(WP["willow_dk"], outline=0.3), pt.g(WP["trunk"], outline=0.0)
     with kit.planted():
@@ -1106,10 +1141,19 @@ def wp_far(st, P):
 
 
 def wp_far_paint(arr, f):
-    """Cloud shadows lying across the fields (large, soft, uneven), between the horizon and the towpath."""
+    """Light on the polder as under a Ruisdael sky: the near fields behind the canal in the shadow of the clouds, a
+    sunlit band across the middle distance under the gap between them (the town catching the light), shadows again far
+    off; every shadow bigger than a farm, crossing fields and buildings alike."""
     from world.scenes import skypaint
-    return skypaint.ground_shadows(arr, f, [(120, -118, 460, 40), (700, -150, 380, 26), (1180, -104, 470, 44)], top=-196, bottom=-70,
-                                   tint=0x3A4C3E, k=0.26, seed=6)
+    return skypaint.ground_light(arr, f, shadows=[(260, -84, 820, 34), (1240, -86, 560, 36), (420, -176, 560, 18), (1160, -170, 520, 20)],
+                                 lights=[(760, -126, 1000, 40)], top=-196, bottom=-68, shade=0x34463A, sun=0xFFF0D0, ks=0.3, kl=0.18, seed=6)
+
+
+def wp_mid_paint(arr, f):
+    """The near bank under a cloud's shadow from the left edge past the mill (the mill darker against the lit sky), the
+    right part of the bank in the sun."""
+    from world.scenes import skypaint
+    return skypaint.ground_light(arr, f, shadows=[(300, 0, 1300, 0)], columns=True, ks=0.22, seed=7)
 
 
 def _post_mill(pt, x, y, z, h, r):
@@ -1177,14 +1221,14 @@ def _knotwilg(gt, gt2, gr, gl, gl2, x, y, z, h, seed=0, lean=0.06, age="mature",
         gh.blob((hx + math.cos(a) * rw * 0.95, y + math.sin(a) * rw * 0.55, hz + rnd.uniform(-0.1, 0.55) * rw), (rr, rr * 0.85, rr * 0.8), p=2.2, cuts=2)
     gh.blob((hx, y, hz + rw * 0.4), (rw * 1.35, rw * 1.0, rw * 0.8), p=2.2, cuts=2)
     if age == "cut":
-        for k in range(12):                                                                   # stubs, a few with fresh shoots
+        for k in range(9):                                                                    # stubs, two with a dark fresh shoot
             a = math.radians(rnd.uniform(-70, 70))
             L = h * rnd.uniform(0.07, 0.16)
             b0 = (hx + math.sin(a) * rw * 0.7, y + rnd.uniform(-0.5, 0.5) * rw, hz + rw * 0.4 + math.cos(a) * rw * 0.3)
             gr.capsule(b0, (b0[0] + math.sin(a) * L, b0[1], b0[2] + math.cos(a) * L), max(0.5, h * 0.03), max(0.4, h * 0.024))
-            if k % 4 == 0:
-                gl.blob((b0[0] + math.sin(a) * L * 1.3, b0[1] - 0.5, b0[2] + math.cos(a) * L * 1.3), (h * 0.02, h * 0.015, h * 0.05), p=2.0, cuts=1,
-                        rot=(0, math.degrees(a), 0))
+            if k in (2, 6):
+                gl2.blob((b0[0] + math.sin(a) * L * 1.3, b0[1] - 0.5, b0[2] + math.cos(a) * L * 1.3), (h * 0.016, h * 0.012, h * 0.04), p=2.0, cuts=1,
+                         rot=(0, math.degrees(a), 0))
         kit.note_base("tree:knotwilg", x, y, z, h)
         return (hx, y, hz)
     n = {"young": 9, "mature": 13, "old": 11}[age]
@@ -1512,10 +1556,10 @@ def wp_mid(st, P):
     ghd = pt.g(WP["head"], outline=0.4)
     grod = pt.g(WP["rod"], outline=0.2)
     glf, glf2 = pt.g(WP["leaf"], outline=0.0), pt.g(WP["leaf_dk"], outline=0.0)
-    for k, (x, y, h, lean, age) in enumerate(((-152, 48, 19, 0.08, "old"), (-122, 50, 15, -0.06, "mature"), (-98, 47, 12, 0.1, "young"),
-                                              (138, 49, 19, 0.06, "old"), (166, 51, 15, -0.08, "mature"), (196, 48, 11, 0.08, "cut"),
-                                              (522, 49, 14, 0.05, "cut"), (546, 47, 17, -0.08, "mature"), (1100, 50, 13, 0.1, "young"),
-                                              (1136, 48, 11, -0.04, "cut"), (1300, 48, 19, -0.06, "old"), (1328, 51, 15, 0.08, "mature"))):
+    for k, (x, y, h, lean, age) in enumerate(((-156, 48, 27, 0.08, "old"), (-118, 50, 21, -0.06, "mature"), (-88, 47, 16, 0.1, "young"),
+                                              (118, 49, 26, 0.06, "old"), (156, 51, 20, -0.08, "mature"), (190, 48, 14, 0.08, "cut"),
+                                              (520, 49, 18, 0.05, "cut"), (550, 47, 23, -0.08, "mature"), (1100, 50, 17, 0.1, "young"),
+                                              (1138, 48, 14, -0.04, "cut"), (1300, 48, 27, -0.06, "old"), (1334, 51, 21, 0.08, "mature"))):
         _knotwilg(gbk, gbk2, grod, glf, glf2, x, y, G.at(x, y, 40.0) - 1, h, seed=820 + k, lean=lean, age=age, headg=ghd)
     # the white gate in the fence along the bank, the cattle's way down to the water
     gfe = pt.g(WP["wood"], outline=0.25)
@@ -1579,9 +1623,9 @@ def wp_props():
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in range(4)], "fps": 3, "at": mills[0]},
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (1, 2, 3, 0)], "fps": 2.6, "at": mills[1]},
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (2, 3, 0, 1)], "fps": 3.4, "at": mills[2]},
-        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (3, 0, 1, 2)], "fps": 2.8, "at": mills[3]},
-        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (1, 2, 3, 0)], "fps": 3.1, "at": mills[4]},
-        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (2, 0, 3, 1)], "fps": 2.7, "at": mills[5]},
+        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (0, 1, 2, 3)], "fps": 2.8, "at": mills[3]},
+        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (3, 0, 1, 2)], "fps": 3.1, "at": mills[4]},
+        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (1, 2, 3, 0)], "fps": 2.7, "at": mills[5]},
         {"kind": "loop", "layer": "mid", "frames": [f"hsail_{i}" for i in range(4)], "fps": 2.6, "at": big},
         # the story: the trekschuit towed along the ringvaart by the horse on the towpath, which crosses the drawbridge
         {"kind": "path", "layer": "far", "fps": 6, "periodS": 150, "keys": [[0, -420, boat_y, 1], [124, 1660, boat_y, 1]],
@@ -1609,5 +1653,5 @@ SCENES = {
                              # front (the canal, the bridge), the near strip at full value; the sky and the fields' cloud
                              # shadows painted
                              look={"back": (0.3, 0.3, 0.42), "far": (0.16, 0.36, 0.06), "mid": (0.02, 0.0, 0.0)},
-                             paint={"back": skies.polder, "far": wp_far_paint}),
+                             paint={"back": skies.polder, "far": wp_far_paint, "mid": wp_mid_paint}),
 }

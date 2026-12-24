@@ -205,8 +205,8 @@ def decor_powder_bay(st, G, rnd, xa, xb):
                 x += w + 1.4
                 continue
             jag = q.uniform(-0.6, 0.6)
-            (ga if (k * 7 + ci) % 3 else gb).blob((x + w / 2, (dpt(y0) + dpt(y1)) / 2, -3.2 + jag * 0.2),
-                                                  (w / 2 - 0.7, (dpt(y0) - dpt(y1)) / 2 - 0.6, 1.4), p=9, cuts=1)
+            (ga if (k * 7 + ci) % 3 else gb).blob((x + w / 2, (dpt(y0) + dpt(y1)) / 2, -3.4 + jag * 0.15),
+                                                  (w / 2 - 0.7, (dpt(y0) - dpt(y1)) / 2 - 0.6, 1.0), p=18, cuts=1)   # (dressed: flat faces, crisp arrises)
             x += w + 1.4
             k += 1
         st.part(ga, c_a, outline=0.35)
