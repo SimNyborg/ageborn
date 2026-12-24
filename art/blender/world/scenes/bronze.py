@@ -51,16 +51,16 @@ K = dict(
 # (item 56) Hill Temples: colours of the rebuilt land (the sea island, the limestone hills, the dry grass, the olive's
 # silver-green and grey bark)
 HT = dict(
-    sea=0x9CB4B4, isle=0x9A8E8E, isle_dk=0x847A7C, ridge=0xA49EA8, cliff=0xCFC2A6, cliff_dk=0xB4A68C, dry=0xB2AA7E, dry_dk=0x9E9870,
+    sea=0x9CB4B4, isle=0x6E625C, isle_dk=0x5E5450, lava=0x3E3634, lava_lt=0x8E8076, ridge=0xA49EA8, cliff=0xCFC2A6, cliff_dk=0xB4A68C, dry=0xB2AA7E, dry_dk=0x9E9870,
     bank=0x9CA06C, bank_dk=0x8C9262, grass=0x88925C, grass_dk=0x76804E, bark=0x8A8276, bark_dk=0x6E665C, leaf=0x95A47C,
-    leaf_lt=0xAEBA98, leaf_dk=0x7A8A64, shadow=0x5E6048,
+    leaf_lt=0xAEBA98, leaf_dk=0x7A8A64, shadow=0x5E6048, leaf_under=0xACB596,
 )
 # (item 56: no bare sun disc in a clear sky, no runtime clouds) the sky is painted in the back strip (ht_sky); the
 # sun stays a sun for the sky themes but stands high on the left above every frame's top, so the light direction
 # carries it
 SKY = {"top": "#7FAED0", "bottom": "#F2E4C8", "horizon": "#F5EAD4", "cloudTint": "#F8F2E6", "celestial": "sun",
        "sunAt": [-160, -780, 46], "clouds": 0.0}
-VOLCANO_X = 640.0
+VOLCANO_X = 470.0          # (round 1 #1) behind the acropolis, so the temple stands against its dark flank
 BACK_E = math.radians(5.0)
 FAR_E = math.radians(8.0)
 MID_E = math.radians(12.0)
@@ -120,22 +120,133 @@ def _olive(gt, gl, gl2, x, y, z, h, seed=0, lean=0.0, w=1.0, gl3=None):
     kit.note_base("tree:olive", x, y, z, h)
 
 
+def _olive_mass(gt, gl, gl2, glu, x, y, z, h, seed=0, lean=0.0, w=1.0):
+    """(round 1 #3: the great olive read as a cloud-pruned bonsai) an old olive: the short, thick, split, leaning trunk of
+    `_olive`, its limbs spreading into one irregular crown wider than tall, in which the clumps merge (a few gaps where
+    a limb shows), silver-green, its pale undersides (`glu`) along the crown's lower edge."""
+    rnd = random.Random(seed)
+    r0 = h * 0.075
+    gt.blob((x, y, z + r0 * 0.5), (r0 * 1.7, r0 * 1.2, r0 * 1.0), p=2.2, cuts=2)               # the flared foot
+    fork = h * rnd.uniform(0.26, 0.32)
+    stems = []
+    for s_ in (-1, 1):
+        a = (x + s_ * r0 * 0.45, y + s_ * 0.4, z)
+        m = (x + s_ * r0 * 0.2 + lean * h * 0.08 - s_ * r0 * 0.5, y, z + fork * 0.5)
+        b = (x + s_ * h * rnd.uniform(0.06, 0.12) + lean * h * 0.16, y + rnd.uniform(-1, 1), z + fork * rnd.uniform(0.95, 1.15))
+        gt.capsule(a, m, r0 * 0.75, r0 * 0.62)
+        gt.capsule(m, b, r0 * 0.62, r0 * 0.48)
+        stems.append(b)
+    cx, cz = x + lean * h * 0.3, z + h * 0.66                 # the crown's centre
+    RX, RZ = h * 0.56 * w, h * 0.27
+    n = rnd.randint(5, 6)
+    tips = []
+    for k in range(n):                                        # the limbs, reaching into the crown
+        base = stems[k % 2]
+        ang = math.radians(-68 + 136 * (k + rnd.uniform(0.25, 0.75)) / n + lean * 20)
+        tip = (cx + math.sin(ang) * RX * rnd.uniform(0.55, 0.8), y + rnd.uniform(-2, 2), cz + math.cos(ang) * RZ * rnd.uniform(0.2, 0.6))
+        kink = ((base[0] + tip[0]) / 2 + rnd.uniform(-1, 1) * r0 * 0.5, y + rnd.uniform(-1.5, 1.5), (base[2] + tip[2]) / 2 + rnd.uniform(-0.5, 1) * r0)
+        gt.capsule(base, kink, r0 * 0.42, r0 * 0.3)
+        gt.capsule(kink, tip, r0 * 0.3, r0 * 0.15)
+        tips.append(tip)
+    # the crown: overlapping masses inside an irregular outline (the rim wavers), a few gaps kept open where limbs show
+    gaps = [(cx + rnd.uniform(-0.5, 0.5) * RX, cz + rnd.uniform(-0.35, 0.1) * RZ) for _ in range(2)]
+    m = 0
+    tries = 0
+    while m < 34 and tries < 300:
+        tries += 1
+        a = rnd.uniform(0, 6.283)
+        rr = rnd.uniform(0, 1) ** 0.42
+        edge = 1.0 + 0.12 * math.sin(a * 3 + seed) + 0.07 * math.sin(a * 5 + seed * 2)
+        px, pz = cx + math.cos(a) * RX * rr * edge * 0.92, cz + math.sin(a) * RZ * rr * edge * 0.9
+        if any(math.hypot((px - gx) / RX, (pz - gz) / RZ) < 0.16 for (gx, gz) in gaps):
+            continue
+        r = h * rnd.uniform(0.12, 0.19) * (1.15 - 0.3 * rr)
+        g = (gl, gl2)[(m + seed) % 2] if pz > cz - RZ * 0.35 else glu
+        rock(g, (px, y + rnd.uniform(-3, 3), pz), (r * 1.25, r * 0.8, r * 0.72), seed=seed * 31 + m, jag=0.26, p=2.2)
+        m += 1
+    for k in range(5):                                        # the pale undersides along the crown's lower edge
+        u = (k + rnd.uniform(0.2, 0.8)) / 5 - 0.5
+        r = h * rnd.uniform(0.07, 0.11)
+        rock(glu, (cx + u * RX * 1.4, y - 2.5, cz - RZ * rnd.uniform(0.42, 0.6)), (r * 1.5, r * 0.7, r * 0.55), seed=seed * 17 + k, jag=0.22, p=2.2)
+    kit.note_base("tree:olive", x, y, z, h)
+
+
 # -- the back: the sea, the volcano island, the sky ---------------------------------------------------
-def _isle_z(x, y):
-    """The volcano island and two low islets on the sea (z 54): the volcano a broad stratovolcano with an older shoulder on
-    its left and a breached caldera (its rim higher on the left), so its outline has a saddle, not a cone's two lines."""
+ISLE_TOP = 250.0
+LAVA_A = 0.3            # the lava channel's angle from the breach (radians, + to the right)
+# the gullies: their angle from the summit, the highest and lowest z they reach
+GULLIES = ((-0.66, 200, 70), (-0.44, 228, 96), (-0.22, 214, 64), (0.62, 190, 80), (0.86, 170, 66))
+
+
+def _isle_base(x):
+    """The island's skyline height at x before its gullies: a broad stratovolcano with an older, lower shoulder on its
+    left (a saddle between), a summit crater whose right rim is breached far lower than its left, a low shoulder on
+    the right, two far islets; the ridge ragged."""
     vx = VOLCANO_X
-    peaks = ((vx, 236, 210, 260), (vx - 130, 150, 170, 120), (vx + 120, 128, 70, 140), (290, 84, 110, 80), (1250, 78, 100, 120))
+    peaks = ((vx, ISLE_TOP, 240, 300), (vx - 170, 150, 150, 110), (vx + 190, 112, 80, 150), (-150, 74, 90, 70), (1180, 80, 100, 120))
     z = 40.0
     for (cx, h, wl, wr) in peaks:
         t = min(1.0, abs(x - cx) / (wl if x < cx else wr))
         z = max(z, 40.0 + (h - 40.0) * max(0.0, 1.0 - t ** 1.3 * (1.6 - 0.6 * t)))
-    z -= 9.0 * max(0.0, 1.0 - ((x - vx - 8) / 40.0) ** 2) * _ss(150, 220, z)      # the caldera's notch
-    z *= 1.0 + 0.03 * _wave(x, 211, ((0.06, 1.0), (0.14, 0.5)))
+    # the summit: the left rim highest, the crater, the right rim 24 lower, and the breach notched into it, where the
+    # lava channel starts
+    z -= 26.0 * _ss(vx - 30, vx + 22, x) * (1.0 - _ss(vx + 60, vx + 120, x)) * _ss(150, 220, z)
+    z -= 12.0 * max(0.0, 1.0 - ((x - vx + 6) / 18.0) ** 2) * _ss(200, 245, z)
+    z -= 11.0 * math.exp(-((x - vx - 34) / 7.0) ** 2) * _ss(170, 220, z)
+    near = math.exp(-((x - vx) / 300.0) ** 2)
+    return z * (1.0 + (0.03 + 0.03 * near) * _wave(x, 211, ((0.06, 1.0), (0.14, 0.5), (0.31, 0.35), (0.7, 0.18))))
+
+
+def _isle_ang(x, z):
+    """A point's angle on the cone, seen from the front, from the summit (0 straight down, + to the right)."""
+    return math.atan2(x - VOLCANO_X - 6, max(4.0, (ISLE_TOP - z) * 1.25))
+
+
+def _isle_cut(x, z0):
+    """(round 1 #2) The gullies cut into the cone's front as V-clefts (radial from the summit) and the lava channel down
+    from the breach: (depth, signed distance in angle to the nearest cleft's line)."""
+    if z0 < 60 or z0 > ISLE_TOP - 18:
+        return 0.0, 9.0
+    a = _isle_ang(x, z0)
+    best, bd = 0.0, 9.0
+    for i, (g, ztop, zlo) in enumerate(GULLIES):
+        if not (zlo < z0 < ztop):
+            continue
+        gg = g + 0.05 * math.sin(z0 / 26.0 + i * 1.7)              # each wanders a little, none a ruled line
+        w = 0.05 + 0.02 * (ztop - z0) / 160.0
+        d = a - gg
+        if abs(d) < abs(bd):
+            bd = d
+        if abs(d) < w:
+            best = max(best, 5.0 * (1.0 - abs(d) / w) * _ss(zlo, zlo + 30, z0) * (1.0 - _ss(ztop - 20, ztop, z0)))
+    return best, bd
+
+
+def _lava_d(x, z):
+    """How far a point is from the lava channel's line (in angle about the breach), and the channel's half width."""
+    bx, bz = VOLCANO_X + 34, ISLE_TOP - 36
+    if z > bz or z < 64:
+        return 9.0, 0.0
+    a = math.atan2(x - bx, max(2.0, (bz - z) * 1.25))
+    return abs(a - LAVA_A - 0.04 * math.sin(z / 22.0)), 0.06 + 0.06 * (bz - z) / 150.0
+
+
+def _isle_z(x, y):
+    """The volcano island and its islets on the sea (z 54), one sheet: its front face cut by the gullies."""
+    z = _isle_base(x)
     v = (y - 1470.0) / 80.0
     prof = max(0.0, 1.0 - abs(v) ** 1.6) if v < 0 else max(0.0, 1.0 - v * v)
     rib = 3.0 * _wave(x, 213, ((0.09, 1.0), (0.2, 0.4))) * (1.0 - prof)
-    return 30.0 + (z - 30.0) * prof + rib
+    zz = 30.0 + (z - 30.0) * prof + rib
+    if v < 0 and abs(x - VOLCANO_X) < 330:
+        zz -= _isle_cut(x, zz)[0] * min(1.0, prof * 1.6)
+    return zz
+
+
+def _isle_pick(x, y):
+    """The island's faces: two tones of lava rock; the gullies' shaded left walls and the lava channel near black,
+    their sunlit right lips paler (painted: back_paint)."""
+    return 1 if _wave(x * 1.6, 215) > 0.2 else 0
 
 
 def back(st, P):
@@ -145,27 +256,70 @@ def back(st, P):
     pt = Parts()
     sea = pt.g(haze(HT["sea"], 0.36), finish="gloss", outline=0.0)
     box(sea, (600, 1600, 54), (1100, 240, 4), p=6, cuts=2)
-    gi, gi2 = pt.g(haze(HT["isle"], 0.1), outline=0.0), pt.g(haze(HT["isle_dk"], 0.08), outline=0.0)
-    kit.terrain_split((gi, gi2), -320, 1520, 1390, 1520, _isle_z,
-                      lambda x, y: 1 if _wave(x * 1.6, 215) > 0.2 else 0, step_x=3.0, step_y=3.5, skirt=30.0)
+    gi, gi2 = pt.g(HT["isle"], outline=0.0), pt.g(HT["isle_dk"], outline=0.0)
+    gl, gl2 = pt.g(HT["lava"], outline=0.0), pt.g(HT["lava_lt"], outline=0.0)
+    kit.terrain_split((gi, gi2, gl, gl2), -320, 1520, 1390, 1520, _isle_z, _isle_pick, step_x=2.5, step_y=3.0, skirt=30.0)
     pt.flush(st)
-    crater = (VOLCANO_X + 8, 1470, _isle_z(VOLCANO_X + 8, 1470) - 2)
+    crater = (VOLCANO_X - 4, 1470, _isle_z(VOLCANO_X - 4, 1470) - 2)
     BACK_CRATER[:] = _scr(crater, BACK_E)
 
 
 BACK_CRATER = [0.0, 0.0]
 
 
-def back_paint(arr, f, normals):
-    """The island lit from the left, its plume (a thin column bent downwind to the right), the painted sky under it."""
+def _isle_clefts(arr, depth):
+    """(round 1 #2) The cone's gullies and the lava channel painted per pixel (the terrain's quads stepped them): each
+    gully's shaded left wall dark, its sunlit right lip paler; the channel from the breach near black."""
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    cand = (depth[..., 3] > 0.5) & (np.abs(X - VOLCANO_X) < 330) & (Y < 1470) & (Z > 58) & (Z < ISLE_TOP)
+    out = arr.copy()
+    lava = np.array([((HT["lava"] >> s_) & 255) / 255.0 for s_ in (16, 8, 0)], np.float32)
+    for (r, c) in zip(*np.nonzero(cand)):
+        x, z = float(X[r, c]), float(Z[r, c])
+        z0 = _isle_base(x)
+        if z > z0 + 2:
+            continue
+        ld, lw = _lava_d(x, z)
+        if ld < lw:
+            k = 1.0 - ld / lw
+            out[r, c, :3] = out[r, c, :3] + (lava - out[r, c, :3]) * min(1.0, 2.2 * k) * _ss(64, 96, z)
+            continue
+        cut, d = _isle_cut(x, z)
+        if cut <= 0.0:
+            continue
+        q = max(0.0, 1.0 - abs(d) / 0.06)
+        if q <= 0.0:
+            continue
+        if d < 0:
+            out[r, c, :3] *= 1.0 - 0.38 * q ** 0.6 * _ss(60, 100, z)
+        else:
+            out[r, c, :3] = np.clip(out[r, c, :3] * (1.0 + 0.16 * q * _ss(60, 100, z)), 0, 1)
+    return out
+
+
+def back_paint(arr, f, normals, depth):
+    """The island lit from the left (a dark lava island: the temple's marble stands against it), the sea haze on its
+    lower third only, its plume (a thin column bent downwind to the right), the painted sky under it."""
+    import numpy as np
     from world.scenes import skypaint
-    arr = skypaint.sun_shade(arr, normals, kl=0.1, ks=0.2)
+    arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.26)
+    arr = _isle_clefts(arr, depth)
+    e = BACK_E
+    row = lambda z: (-(z * math.cos(e) + 1470 * math.sin(e)) - f["yTop"]) * f["ppl"]  # noqa: E731
+    r0, r1 = row(54 + (ISLE_TOP - 54) / 3), row(54)
+    rows = np.arange(arr.shape[0], dtype=np.float32)[:, None, None]
+    k = 0.45 * np.clip((rows - r0) / max(1.0, r1 - r0), 0, 1) ** 1.3
+    hz = np.array([((0xEFE4CE >> s_) & 255) / 255.0 for s_ in (16, 8, 0)], np.float32)
+    arr = arr.copy()
+    arr[..., :3] = arr[..., :3] + (hz - arr[..., :3]) * k
     cx, cy = BACK_CRATER
     arr = skypaint.plume(arr, f, cx, cy, h=130, w0=10, w1=90, tones=(0xF4EEE6, 0xDCD4CC, 0xB8AEA8), lean=1.1, amax=0.45, seed=61, n=24)
     return ht_sky(arr, f)
 
 
 back_paint.wants_normals = True
+back_paint.wants_depth = True
 
 
 def ht_sky(arr, f):
@@ -284,8 +438,8 @@ def far(st, P):
             box(pt.g(dk(K["whitewash"], 0.12), outline=0.4), (x, hy, (fz[0] + fz[1]) / 2), (w / 2 + 0.4, 7.4, (fz[0] - fz[1]) / 2 + 0.8), p=8,
                 rot=(0, 0, -6), cuts=1)
         zc = G.at(x, hy, fz[0]) - 0.8              # (item 56) the floor at the ground under the house's middle, its back cut in
-        wx, wy, wz = kit.cube_house(pt, x, hy, zc, w, h, 14, yaw=-6.0, wall=K["whitewash"],
-                                    roof=roof, dark=K["plum"], windows=1 + (i % 2), seed=i)
+        # (round 1 nit) crisp blocks (the kit's cube houses read soft-cornered at 1x)
+        wx, wy, wz = _ah_house(pt, x, hy, zc, w, h, 14, -6.0, K["whitewash"] if roof is None else dk(K["whitewash"], 0.05), 400 + i)
         if i % 2 == 0:
             st.light((wx, wy, wz), 4)
     for x, y, h in ((716, 284, 34), (900, 280, 38), (790, 266, 30)):
@@ -346,7 +500,7 @@ def far_paint(arr, f, depth, normals):
     """(item 56) The far strip lit from the sun on the left: the marble warm on its lit faces with the shaded sides cool;
     a cloud's shade over the left hill and one on the far right, the acropolis and the village in the light."""
     from world.scenes import skypaint
-    arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.26, lit=0xFFF0D8)
+    arr = skypaint.sun_shade(arr, normals, kl=0.14, ks=0.4, lit=0xFFF0D8)
     return skypaint.ground_light(arr, f, shadows=[(-120, 300, 380, 150), (1400, 300, 300, 140)], lights=[(440, 260, 460, 120)], top=150,
                                  bottom=900, shade=0x4A4A52, sun=0xFFF0D2, ks=0.26, kl=0.14, seed=31, depth=depth)
 
@@ -422,14 +576,19 @@ def mid(st, P):
     kit.hip_roof(pt.g(K["roof"], outline=0.5), 964, 146, hz_ + 16.7, 24, 16, 6, oh=1.0)
     box(pt.g(K["plum"], outline=0.0, highlight=False), (958, 137.8, hz_ + 5), (2.2, 0.4, 5), p=8, cuts=1)
     # olive groves on the bank (two, a clear gap between): loose rows, each tree on its grey trunk, crowns wider than tall
-    gol, gol2, gol3 = pt.g(HT["leaf"], outline=0.45), pt.g(HT["leaf_dk"], outline=0.45), pt.g(HT["leaf_lt"], outline=0.45)
+    gol, gol2, gol3 = pt.g(HT["leaf"], outline=0.0), pt.g(HT["leaf_dk"], outline=0.0), pt.g(HT["leaf_lt"], outline=0.0)
+    gou = pt.g(HT["leaf_under"], outline=0.0)
     got = pt.g(HT["bark"], outline=0.45)
-    for i, (x, y, h) in enumerate(((-236, 70, 60), (-180, 92, 48), (-128, 98, 42), (1084, 74, 62), (1150, 96, 46),
-                                   (1214, 70, 70), (1290, 92, 50), (1352, 76, 58))):
-        _olive(got, gol, gol2, x, y, gz(x, y) - 1.5, h, seed=700 + i, lean=rnd.uniform(-0.2, 0.2), w=1.1, gl3=gol3)
+    # (round 1 #4: a bead row of one build) loose groups across the slope with gaps, trees of their own sizes and ages:
+    # an old wide one in each group, young ones beside it, the ground showing between
+    for i, (x, y, h, w, lean) in enumerate(((-236, 70, 62, 1.2, 0.15), (-170, 96, 40, 0.95, -0.1), (-138, 104, 30, 0.9, 0.12),
+                                            (1094, 72, 76, 1.4, -0.12), (1140, 100, 36, 0.9, 0.15),
+                                            (1232, 96, 48, 1.05, 0.08), (1258, 108, 28, 0.85, -0.14),
+                                            (1340, 70, 84, 1.35, 0.18))):
+        _olive_mass(got, gol, gol2, gou, x, y, gz(x, y) - 1.5, h, seed=700 + i, lean=lean, w=w)
     # the great olive (the left frame, left of the shrine's cypresses: right of the shrine it slid over the acropolis at
     # the phone's far pan)
-    _olive(got, gol, gol2, 40, 40, gz(40, 40) - 2, 128, seed=771, lean=0.16, w=1.25, gl3=gol3)
+    _olive_mass(got, gol3, gol, gou, 40, 40, gz(40, 40) - 2, 128, seed=771, lean=0.16, w=1.2)
     st.mark("great olive", "near", (-40, 20, 40), (130, 60, 170))
     # cypresses: a stand of three by the shrine, a tall one at the vineyard's end, a pair on the right (the frame)
     gc, gc2, gt = pt.g(K["cypress"], outline=0.5), pt.g(K["cypress_dk"], outline=0.5), pt.g(K["trunk"], outline=0.4)
@@ -616,6 +775,7 @@ def ah_back_paint(arr, f, normals):
 
 
 ah_back_paint.wants_normals = True
+back_paint.wants_depth = True
 
 
 def ah_sky(arr, f):
@@ -692,11 +852,13 @@ def _ah_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None):
     gd = pt.g(AH["door"], outline=0.0, highlight=False)
     gs = pt.g(AH["wood"], outline=0.0, highlight=False)
     if foot is not None and z - foot > 0.6:                                  # the footing down to the lower corner
-        box(pt.g(AH["lime_dk"], outline=0.4), (x, y, (z + foot) / 2), (w / 2 + 0.3, d / 2 + 0.3, (z - foot) / 2 + 0.8), p=10, rot=(0, 0, yaw), cuts=1)
-    box(gw, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=12, rot=(0, 0, yaw), cuts=1)
+        kit.faceted_box(pt, AH["lime_dk"], (x, y, (z + foot) / 2), (w / 2 + 0.3, d / 2 + 0.3, (z - foot) / 2 + 0.8), yaw=yaw, outline=0.4)
+    # (round 1: the houses read as drums) square-cornered blocks in three values: the sunward face lit, the camera face
+    # mid, the far side in shade
+    kit.faceted_box(pt, wall, (x, y, z + h / 2), (w / 2, d / 2, h / 2), yaw=yaw, outline=0.45, k=(1.06, 0.97, 0.78))
     ph = rnd.choice((0.0, 1.4, 2.2))
     if ph:
-        box(gw, (x, y, z + h + ph / 2), (w / 2 + 0.3, d / 2 + 0.3, ph / 2), p=12, rot=(0, 0, yaw), cuts=1)
+        kit.faceted_box(pt, wall, (x, y, z + h + ph / 2), (w / 2 + 0.3, d / 2 + 0.3, ph / 2), yaw=yaw, outline=0.45, k=(1.06, 0.97, 0.78))
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     fy = -d / 2 - 0.3
 
@@ -1039,6 +1201,7 @@ def sb_back_paint(arr, f, normals):
 
 
 sb_back_paint.wants_normals = True
+back_paint.wants_depth = True
 
 
 def sb_sky(arr, f):
@@ -1463,8 +1626,8 @@ SCENES = {
                      # (item 56) the value ladder: the island pale in the sea haze, the far strip lighter toward its
                      # horizon and clear at the acropolis, the near strip at full value; the sky, the plume and the light
                      # on the land painted
-                     look={"back": (0.22, 0.26, 0.34), "far": (0.1, 0.2, 0.04), "mid": (0.02, 0.0, 0.0)},
-                     paint={"back": back_paint, "far": far_paint, "mid": mid_paint}, quality={"far": 86}),
+                     look={"back": (0.14, 0.06, 0.12), "far": (0.1, 0.2, 0.04), "mid": (0.02, 0.0, 0.0)},
+                     paint={"back": back_paint, "far": far_paint, "mid": mid_paint}, quality={"far": 86, "mid": 84}),
     "aegean_harbour": Scene("bronze", "aegean_harbour", AH_PAL, ah_far, ah_mid, back=ah_back, sky=AH_SKY, props=ah_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
                             look={"back": (0.22, 0.26, 0.34), "far": (0.06, 0.16, 0.04)},

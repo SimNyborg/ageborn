@@ -309,6 +309,29 @@ stands with clearings, small trees inside and larger ones along their edges. The
 summit's outcrops; outcrops are off. The desktop's top-left tower is now a smaller heap clear of the frame's edge.
 Sizes: total 110,817 B, json 3,069 B. No lint line. Guard tests 51/51.
 
+### Hill Temples (`bronze.classic`), round 1
+
+1. **The hero's value and the tangent.** The volcano island is now grey-brown lava rock (`isle` 0x6E625C), the back
+   strip's haze cut to a light veil (`look` back 0.14/0.06/0.12), with the sea haze painted on its lower third only.
+   The volcano moved to x 470, behind the acropolis: at phone L, M and R, in the Lite battle shot and on the desktop
+   the temple's colonnade stands in front of the dark cone and never meets its outline. The far strip's side light is
+   stronger (`ks` 0.4), so the temple has a clear shadow side.
+2. **The cone.** The left rim stands highest; the crater; the right rim 24 lu lower with the breach notched into it,
+   and from the breach a near-black lava channel runs down the right flank, widening. The ridge line is ragged. Five
+   gullies of their own lengths are cut into the front as V-clefts and painted per pixel (`_isle_clefts`): the shaded
+   left wall dark, the sunlit lip paler, each wandering a little.
+3. **The great olive.** A new builder, `_olive_mass`: the same short, thick, split, leaning trunk, its limbs reaching
+   into one irregular crown about twice as wide as tall, built of 34 overlapping masses without outlines (so they
+   merge), two small gaps where limbs show, silver-green a step lighter than the cypresses, pale undersides along the
+   lower edge.
+4. **The grove's bead row.** Three loose groups across the slope with gaps, each with one old wide tree and young
+   ones beside it, all of their own sizes and leans, built with `_olive_mass`.
+
+Nits: the village's houses are crisp faceted blocks (`_ah_house` now builds walls and parapets with
+`kit.faceted_box`: the sunward face lit, the camera face mid, the far side in shade). The procession and the swallows
+are left out (they would need new props; the budget allows them, but I put the time into the other scenes' fixes).
+Sizes: total 104,871 B, json 2,189 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |
