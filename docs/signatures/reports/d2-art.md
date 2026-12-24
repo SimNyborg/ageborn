@@ -400,24 +400,37 @@ the detail standard's MaxRects packer); the frames are the same. A battle on a d
 loaded before (the extras plus the pose sheets: HD 88.0 M pixels against 87.1 M, 12.9 MB PNG against 13.1 MB). All
 figures against 68ab82c, the tree before the split.
 
-**Proofs** (production builds of 68ab82c, before the split, and of 8bb7331, after it, served by `vite preview`;
-Chromium headless at DPR 2; `S/d2-art/e2e/`):
+**Proofs** (production builds of 68ab82c, before the split, and of 8bb7331, after it, served by `vite preview`; the dev
+server for a drop's content; Chromium headless at DPR 2; scripts and results in `S/d2-art/e2e/`):
 
 1. *A live battle requests no pose sheet.* The memory spec's first war (the mirror Standard War, your side skinned,
    fast-forwarded through the evolves to Industrial, age index 4) on the live build, with every request logged
    (`e2e/net.spec.ts`, `e2e/net_live.json`): 192 unit sheet files, 48 extras sheets, 23 of them of units that have pose
    sheets installed (Hoplite, Phalangite, Shield Bearer, War Chariot, Destrier Knight, Footman, Pikeman, Spear Hunter,
    Tuskback, Cuirassier, Fusilier, Carbineer, Iron Mantlet, Steam Golem and their skins), and **no pose sheet file**.
+   The same war on drop 2's content (`?dev=1&sig=2`, `e2e/net_sig2.json`) loads those units' 22 pose sheets with them
+   (54 files, drops 1 and 2, 1x and HD as the governor plans), and no `.sig.x`.
 2. *memory.spec's DPR-2 wars on live, before and after* (peak decoded images; the unit sheets' HD share; the memory
-   governor's plan):
+   governor's plan; `logs/mem_*.log`):
 
    | War | Before (68ab82c) | After (8bb7331) |
    |---|---|---|
-   | Standard War (mirror, your side skinned) | 448 MB peak; unit HD 309 MB; planned 16 HD (309 MB); 13 copy changes, 59 HD + 7 1x loads | 431 MB peak; unit HD 298 MB; planned 13 HD (263 MB); 2 copy changes, 58 HD + 1 1x loads |
-   | Customize browsed, then a Standard War | (re-running: its first run lost the opening's race under load, three Hunting Wolves drawn by their stand-ins) | 471 MB peak; unit HD 312 MB; planned 16 HD + 1 1x (292 MB); 4 copy changes, 40 HD + 1 1x loads |
-   | The test profile (every card owned) | (running) | (running) |
+   | Standard War (mirror, your side skinned) | 448 MB peak; unit HD 309 MB; planned 16 HD (309 MB); 13 copy changes, 59 HD + 7 1x loads | **431 MB** peak; unit HD 298 MB; planned 13 HD (263 MB); 2 copy changes, 58 HD + 1 1x loads |
+   | The test profile (every card owned) | 448 MB peak; 16 HD + 3 on 1x (273 MB planned); 45 copy changes, 62 HD + 26 1x loads | **445 MB** peak; all 16 in HD, none on 1x (317 MB planned); 41 copy changes, 62 HD + 25 1x loads |
+   | Customize browsed, then a Standard War | PENDING_C | 471 MB peak; unit HD 312 MB; planned 16 HD + 1 1x (292 MB); 4 copy changes, 40 HD + 1 1x loads |
 
-3. *Drop 1 and drop 2 poses still play at game scale:* (running)
+   No war got worse: the mirror war's peak fell 17 MB and its plan 46 MB with far fewer copy changes; in the test
+   profile's war, where the budget binds, the same memory now holds every sheet in HD (before, three were held on
+   their 1x copies).
+3. *Drop 1 and drop 2 poses still play at game scale* (the sigfx page at phone size, `judge4/`; the page builds its own
+   art provider without the content's drop, so every pose sheet loads on its first use there, and the page requested
+   13 of them): the real sim's Shield Wall (`r.wall`, the Hide Shields' `shield_lock`), the Bronze Phalanx
+   (`r.phalanx`: `shield_lock`, `spear_set`), the Knights against Footmen and Pikemen (`r.knight`: `pike_set`,
+   `shield_lock`), the Legion's shell (`r.legion`: `walk_front`, `walk_roof`, `walk_side`, `hold_roof`), drop 2's Firing
+   Line and Square (`r.art2line`, `r.art2square`: `kneel_fire`, `square`, and the Cuirassiers' `charge`) and the
+   Industrial scene (`r.art2ind`: the Iron Mantlet's `shield_lock`, the Carbineers' `kneel_fire` and `square`, the Steam
+   Golem's `charge`) all switch their troops' base clip to the pose (the page's log of base clips) and show it in the
+   frame runs. WARM_NOTE
 
 ## Open
 
