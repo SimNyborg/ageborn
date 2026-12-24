@@ -4226,3 +4226,42 @@ What the rendered route would need, if the owner prefers it:
   composited at runtime in a fixed order (the hat over the hair);
 - an expression set for the emotes and the Result moments;
 - a byte budget for parts x expressions at the sizes shown.
+
+### A first look at drop 2's branches (`d2-art` 77aad60, `d2-ui` c5e5484; not in R2, inert on live by design)
+
+**`d2-art` (ART-2's pose clips).** Live inertness checked against `orch-check` (`bin/xsheetcmp.py`, the changed files
+in `d2/`):
+- **Live draws the same.**
+  - In the ten changed extras sheets (Fusilier, Toy Soldier, Voltigeurs, Carbineer, Iron Mantlet; 1x and HD), every
+    clip both trees have is pixel for pixel the same, with the same source sizes and anchors, apart from the
+    re-authored drop-2 poses (`kneel_fire`, `square`, `shield_lock`). `kneel_shot`, its aimed variants and `hop_back`
+    are new.
+  - The damage bundles change only those clips' tracks.
+  - The core sheets are byte for byte (ART-2's proof).
+  - The new view code in `atlas.ts` acts only while a unit's stance is drop 2's kneel or for drop 2's poses.
+- **One live cost, the same kind as the audio sheet.** Live loads a unit's extras sheet with it (its aimed variants
+  are there), and the drop-2 frames now ride in it. Live pays this for frames it never draws; ART-2's own table
+  gives the bytes:
+  - the Fusilier's extras +65 KB (1x) and +240 KB (HD), with +1.26 M decoded pixels in HD (about 5 MB RGBA) whenever
+    a Fusilier is on the field;
+  - the Toy Soldier +81 KB and +253 KB (+1.23 M pixels);
+  - the others +2 to +11 KB.
+  - The memory governor counts them (`unitSheetPixels.gen.ts`), so on WebKit's 200 MB budget they push other units
+    to 1x sooner.
+  - Ask, before `d2-art` reaches a live release: by the rule the coordinator set for the audio sheet, put drop-2-only
+    frames where live does not load them (an extras sheet of their own, loaded with drop 2's content), or record the
+    exception.
+- **At game scale** (ART-2's judging frames, `S/d2-art/judge/`; board `d2/look/art2_phone.jpg`):
+  - the Square reads on a phone as a hedge of bayonets against the horse, unlike the port-arms guard;
+  - the Firing Line's kneel reads as the front man a head lower with his musket level, subtle in a crowded clump,
+    where the pip carries it;
+  - both are on model, with the troops' line and light.
+- ART-2 asks the coordinator to approve the Toy Soldier's pixel-check exception (the shipped skin is already 3.85%
+  over its unit). I see no reason against it: its parity with the unit is clean (IoU min 0.936).
+
+**`d2-ui` (SIG-UI's UI-2).**
+- The six new captions (Tunnel, Focus, Burn, Overrun, Firing Line, Square) keep drop 1's template, "Keyword: what it
+  does. What stops it.", in plain words, with no exclamation mark and no em dash. The Sapper warning is the one urgent
+  caption, timed on the telegraph.
+- Its live inertness rests on its tests ("live and drop-1 content have none of the six"). I took no screens of
+  `d2-ui`; drop 2's own gate review should.
