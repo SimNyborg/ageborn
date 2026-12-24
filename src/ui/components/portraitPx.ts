@@ -32,9 +32,10 @@ export type PortraitFit = 'cover' | 'contain';
 /**
  * A long list (the Collection's 272 cards) asks for what is near the screen, not for every tile at once, in two steps
  * (IntersectionObserver margins on the list's scroller). Within {@link PORTRAIT_NEAR_MARGIN} of the view a tile asks for
- * a small preview ({@link PORTRAIT_PREVIEW_PX}, about thirty times cheaper to draw and to hold) at once, and every
- * other tile in idle time, so a fling never meets a tile without its art; within {@link PORTRAIT_SHOW_MARGIN} a tile
- * asks for its full size, which replaces the preview as it lands.
+ * a small preview ({@link PORTRAIT_PREVIEW_PX}, about thirty times cheaper to draw and to hold) on the next frames, and
+ * every other tile in idle time, so a fling rarely meets a tile without its art; within {@link PORTRAIT_SHOW_MARGIN} a
+ * tile asks for its full size, which replaces the preview as it lands. Both go through a per-frame budget
+ * ({@link PORTRAIT_FRAME_BUDGET}).
  */
 export const PORTRAIT_NEAR_MARGIN = '200%';
 /** The margin within which a list's tile asks for its full-size portrait (half a view ahead on every side). */
@@ -69,6 +70,44 @@ function pumpIdlePreviews(view: Window): void {
   idlePump = setTimeout(() => (idle ? idle.call(view, run, { timeout: 1000 }) : run()), 60);
 }
 
+/**
+ * A list's portrait starts are spread over frames: each frame starts at most {@link PORTRAIT_FRAME_BUDGET} worth (a
+ * full size costs 1, a preview {@link PORTRAIT_PREVIEW_COST}), and only for tiles still in their zone when their turn
+ * comes, so a fling never stalls on drawing and encoding portraits (a 3x phone's full-size portrait takes several
+ * milliseconds; a hard fling brings a dozen tiles near in one frame). A tile scrolled past before its turn starts
+ * nothing, and its preview or glyph holds the place meanwhile.
+ */
+export const PORTRAIT_FRAME_BUDGET = 2;
+/** What a preview start costs against {@link PORTRAIT_FRAME_BUDGET}. */
+export const PORTRAIT_PREVIEW_COST = 0.25;
+const frameQueue: { cost: number; run: () => boolean }[] = [];
+let framePump = false;
+
+function nextFrame(view: Window, cb: () => void): void {
+  if (typeof view.requestAnimationFrame === 'function') view.requestAnimationFrame(() => cb());
+  else setTimeout(cb, 16);
+}
+
+function pumpFrame(view: Window): void {
+  framePump = false;
+  let spent = 0;
+  while (frameQueue.length > 0 && spent < PORTRAIT_FRAME_BUDGET) {
+    const job = frameQueue.shift()!;
+    if (job.run()) spent += job.cost;
+  }
+  if (frameQueue.length > 0) {
+    framePump = true;
+    nextFrame(view, () => pumpFrame(view));
+  }
+}
+
+function queueFrame(view: Window, cost: number, run: () => boolean): void {
+  frameQueue.push({ cost, run });
+  if (framePump) return;
+  framePump = true;
+  nextFrame(view, () => pumpFrame(view));
+}
+
 /** The nearest ancestor that scrolls (overflow auto, scroll or overlay on either axis), or null for the page itself. */
 export function scrollParent(el: HTMLElement): HTMLElement | null {
   const view = el.ownerDocument?.defaultView;
@@ -98,7 +137,8 @@ export function portraitPx(w: number, h: number, dpr: number, fit: PortraitFit =
  * at first, when it shows); a box that grows later (a resize, a zoom, a move to a sharper screen) reports the larger
  * size once it has settled ({@link PORTRAIT_SETTLE_MS}); a box that shrinks keeps its sharper picture. With `near` (a
  * long list's tile), it reports nothing until the box comes within {@link PORTRAIT_NEAR_MARGIN} of its scroller's view,
- * then the preview size, then from {@link PORTRAIT_SHOW_MARGIN} on its measured size (once near, it stays so). Where
+ * then the preview size, then from {@link PORTRAIT_SHOW_MARGIN} on its measured size (once near, it stays so), each on
+ * its turn in the per-frame budget ({@link PORTRAIT_FRAME_BUDGET}). Where
  * there is no layout to measure (the unit tests' DOM) it reports `fallback`. Returns the stop function.
  */
 export function watchPortraitBox(el: HTMLElement, fallback: number, fit: PortraitFit, set: (px: number) => void, near = false): () => void {
@@ -111,31 +151,56 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     const root = scrollParent(el);
     let stop: (() => void) | null = null;
     let previewed = false;
-    const preview = (): void => {
-      if (previewed || stop) return;
+    let inShow = false;
+    let queued = { preview: false, show: false };
+    let dead = false;
+    const preview = (): boolean => {
+      queued.preview = false;
+      if (dead || previewed || stop) return false;
       previewed = true;
-      idlePreviews.delete(preview);
+      idlePreviews.delete(idlePreview);
       far.disconnect();
       set(PORTRAIT_PREVIEW_PX);
+      return true;
     };
-    // near: the preview at once (unless the full size came first); far: in idle time
-    const far = new view.IntersectionObserver((entries) => (entries.some((e) => e.isIntersecting) ? preview() : undefined), { root, rootMargin: PORTRAIT_NEAR_MARGIN });
-    idlePreviews.add(preview);
+    const idlePreview = (): void => void preview();
+    // about to show: the full size, measured from then on, if the tile is still about to show when its turn comes
+    const start = (): boolean => {
+      queued.show = false;
+      if (dead || stop || !inShow) return false;
+      idlePreviews.delete(idlePreview);
+      far.disconnect();
+      show.disconnect();
+      stop = watchPortraitBox(el, fallback, fit, set);
+      return true;
+    };
+    const last = (entries: readonly { isIntersecting: boolean }[]): boolean => entries[entries.length - 1]?.isIntersecting ?? false;
+    // near: the preview on the next frames (unless the full size came first); far: in idle time
+    const far = new view.IntersectionObserver(
+      (entries) => {
+        if (!last(entries) || previewed || stop || queued.preview) return;
+        queued.preview = true;
+        queueFrame(view, PORTRAIT_PREVIEW_COST, preview);
+      },
+      { root, rootMargin: PORTRAIT_NEAR_MARGIN },
+    );
+    idlePreviews.add(idlePreview);
     pumpIdlePreviews(view);
-    // about to show: the full size, measured from then on
     const show = new view.IntersectionObserver(
       (entries) => {
-        if (stop || !entries.some((e) => e.isIntersecting)) return;
-        show.disconnect();
-        far.disconnect();
-        stop = watchPortraitBox(el, fallback, fit, set);
+        inShow = last(entries);
+        if (!inShow || stop || queued.show) return;
+        queued.show = true;
+        queueFrame(view, 1, start);
       },
       { root, rootMargin: PORTRAIT_SHOW_MARGIN },
     );
     far.observe(el);
     show.observe(el);
     return () => {
-      idlePreviews.delete(preview);
+      dead = true;
+      queued = { preview: false, show: false };
+      idlePreviews.delete(idlePreview);
       far.disconnect();
       show.disconnect();
       stop?.();
