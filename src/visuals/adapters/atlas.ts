@@ -75,8 +75,6 @@ import {
   hitSquash,
   hoverBob,
   hovers,
-  HOVER_AMP_LU,
-  HOVER_PERIOD_MS,
   HOVER_TILT_RAD,
   HOVER_TILT_TAU_MS,
   impactStepOf,
@@ -99,7 +97,9 @@ import {
   timelineImpactMs,
   timelineStepAt,
   TURN_MS,
+  turnHop,
   turnScale,
+  hoverMotion,
   UNIT_GAITS,
   walkDirection,
   type TimelineSeg,
@@ -1642,6 +1642,8 @@ const CRASH_SQUASH = 0.22;
 const CRASH_BOUNCE_LU = 2.5;
 /** R6: how fast a cheer fades when the unit is busy again (an attack, a walk, a hit), ms. */
 const CHEER_FADE_MS = 120;
+/** R4: the spread of the turn for home over a line falling back together, ms. */
+const TURN_SPREAD_MS = 180;
 /** C6: the melee guard loop a sheet may carry, played in place of the idle while the unit is in contact. */
 const READY_CLIP = 'ready';
 /** R6: how long a cheer waits for a unit that is still stopping before it lets the cheer go, ms. */
@@ -1765,6 +1767,8 @@ class AtlasUnitView implements UnitView {
   private lean = 0;
   private tilt = 0;
   private hoverPeriod: number;
+  /** R3: the hover bob's height by size (lu). */
+  private hoverAmp: number;
   private hoverPhase: number;
   private rootX = 0;
   private lockX = 0;
@@ -1868,7 +1872,7 @@ class AtlasUnitView implements UnitView {
     this.aim = o.aim ?? null;
     this.leanPolicy = leanPolicyOf(this.aim, this.gait);
     this.lite = o.quality === 'lite';
-    this.hoverPeriod = HOVER_PERIOD_MS[0] + this.rng.next() * (HOVER_PERIOD_MS[1] - HOVER_PERIOD_MS[0]);
+    ({ ampLu: this.hoverAmp, periodMs: this.hoverPeriod } = hoverMotion(def.heightLu, this.rng.next()));
     this.hoverPhase = this.rng.next();
     const size = def.heightLu > 150 ? 3.1 : def.heightLu > 90 ? 1.85 : 1;
     // Team ring (A11 redundant cue) behind the contact shadow: flatter and a little wider than the
@@ -1923,7 +1927,7 @@ class AtlasUnitView implements UnitView {
     this.unitId = o.id;
     this.rng = mulberry32(o.seed >>> 0 || 1);
     this.dmg.setSeed(o.seed);
-    this.hoverPeriod = HOVER_PERIOD_MS[0] + this.rng.next() * (HOVER_PERIOD_MS[1] - HOVER_PERIOD_MS[0]);
+    ({ ampLu: this.hoverAmp, periodMs: this.hoverPeriod } = hoverMotion(this.def.heightLu, this.rng.next()));
     this.hoverPhase = this.rng.next();
     if (this.base && this.base.name === 'idle') this.base.t = this.rng.next() * this.base.durationMs;
   }
@@ -2876,7 +2880,8 @@ class AtlasUnitView implements UnitView {
     if (retreating) {
       this.retreatMs += dt;
       this.calmMs = 0;
-      if (!this.turned && this.retreatMs >= RETREAT_TURN_MS) this.setTurned(true);
+      // item 57 R4: each unit on its own beat (0-180 ms later by its id), so a line falling back does not flip as one
+      if (!this.turned && this.retreatMs >= RETREAT_TURN_MS + (this.unitId > 0 ? Math.floor(loopPhase(this.unitId, 'turn') * TURN_SPREAD_MS) : 0)) this.setTurned(true);
     } else {
       this.calmMs += dt;
       if (this.calmMs >= RETREAT_UNTURN_MS) this.retreatMs = 0;
@@ -3152,10 +3157,10 @@ class AtlasUnitView implements UnitView {
         this.tilt = easeExp(this.tilt, !this.dead && this.isMoving() ? HOVER_TILT_RAD : 0, animDt, HOVER_TILT_TAU_MS);
         rot += this.tilt;
         if (!this.dead) {
-          const bob = hoverBob(this.clockMs, this.hoverPeriod, this.hoverPhase) * (this.reduceMotion ? 0.5 : 1);
+          const bob = hoverBob(this.clockMs, this.hoverPeriod, this.hoverPhase, this.hoverAmp) * (this.reduceMotion ? 0.5 : 1);
           oy -= bob;
           // the contact shadow stays on the ground and shrinks at the top of the bob
-          if (this.shadow) this.shadow.scale.x = this.shadowScaleX * (1 - 0.08 * (bob / (2 * HOVER_AMP_LU)) - 0.04);
+          if (this.shadow) this.shadow.scale.x = this.shadowScaleX * (1 - 0.08 * (bob / (2 * this.hoverAmp)) - 0.04);
         }
       }
       rot *= this.facing;
@@ -3165,6 +3170,8 @@ class AtlasUnitView implements UnitView {
         oy += st.y;
         rot += st.rot;
       }
+      // item 57 R4: the turn for home is a little hop (its thin middle happens in the air)
+      if (this.turnT >= 0 && !this.dead) oy -= turnHop(this.turnT, mass);
       // item 57 R6: the cheer (a per-unit delay, then a motion by kind and size); an action, a walk or death fades it out
       this.cheerRot = 0;
       if (this.cheer) {

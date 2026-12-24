@@ -148,6 +148,15 @@ export const RETREAT_UNTURN_MS = 150;
 /** The turn: the body narrows to its edge and widens again, mirrored, over this long (ms). */
 export const TURN_MS = 140;
 
+/**
+ * Item 57 R4: a turn is a little hop, so the thin middle of the flip happens in the air and reads as a jump round
+ * instead of a playing card flipping. Lift (lu, up) `t` ms into the turn: a light body 4 lu, a heavy one 1.5.
+ */
+export function turnHop(t: number, mass: MotionMass): number {
+  if (t <= 0 || t >= TURN_MS) return 0;
+  return Math.sin((Math.PI * t) / TURN_MS) * (mass === 'light' ? 4 : mass === 'medium' ? 3 : 1.5);
+}
+
 /** The x scale factor `t` ms into a turn (1 -> 0.15 -> 1); the facing flips at the midpoint. */
 export function turnScale(t: number): number {
   const u = Math.max(0, Math.min(1, t / TURN_MS));
@@ -565,8 +574,19 @@ export const HOVER_TILT_RAD = (4 * Math.PI) / 180;
 export const HOVER_TILT_TAU_MS = 250;
 
 /** The hover bob's height (lu, + is up) at `clockMs`. */
-export function hoverBob(clockMs: number, periodMs: number, phase: number): number {
-  return Math.sin((clockMs / Math.max(1, periodMs)) * Math.PI * 2 + phase * Math.PI * 2) * HOVER_AMP_LU;
+export function hoverBob(clockMs: number, periodMs: number, phase: number, ampLu = HOVER_AMP_LU): number {
+  return Math.sin((clockMs / Math.max(1, periodMs)) * Math.PI * 2 + phase * Math.PI * 2) * ampLu;
+}
+
+/**
+ * Item 57 R3: the hover bob by size, so a mothership does not bob like a drone. A 40 lu drone bobs 3 lu every second; a
+ * 200 lu craft 1 lu every 2.75 s (big things move slowly and little); `spread` (0..1, per unit) varies the period by
+ * up to 8% either way.
+ */
+export function hoverMotion(heightLu: number, spread: number): { ampLu: number; periodMs: number } {
+  const u = Math.max(0, Math.min(1, (heightLu - 40) / 160));
+  const ease = u * u * (3 - 2 * u);
+  return { ampLu: 3 - 2 * ease, periodMs: (1000 + 1750 * ease) * (0.92 + 0.16 * spread) };
 }
 
 /** Lean against acceleration (R8): at most 3 degrees, full at this acceleration. */

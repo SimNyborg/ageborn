@@ -185,9 +185,45 @@ that they are in contact and once that the fight is over). One existing case in 
 clubs, about the head room) runs without the guard room now, because its idle frame holds the club 60 lu out over a
 45 lu swing, which the room would otherwise act on.
 
+## Step 5: R3 and R4 (R2 and R5 not done)
+
+**R3, the hover bob by size.** Every flyer used to bob 2.5 lu with a 1.2-1.6 s period, so a mothership bobbed like a
+drone. Now `hoverMotion(heightLu, spread)` sets both: a 40 lu drone 3 lu every second, a 200 lu craft 1 lu every
+2.75 s, smoothly in between, with the period varied by up to 8% per unit from its seed (the height not at all). The
+contact shadow's shrink at the top of the bob follows the unit's own height. Measured in the art gallery at
+1280 x 720: the Attack Drone's outline moves 9 px with a period of about 1 s, the Star Leviathan's 3 px over
+about 2.8 s (`r3-hover-by-size-hd.jpg`).
+
+**R4, the turn for home.** A unit falling back flipped like a playing card (x scale 1 to 0.15 to 1 over 140 ms), and
+every unit of a line flipped on the same frame. The audit's first choice, a three-quarter frame, needs drawn art;
+its fallback is done here. The turn is now a little hop (`turnHop`: 4 lu for a light body, 3 for a medium one, 1.5
+for a heavy one, highest at the flip), so the thin middle happens in the air. Each unit turns on its own beat,
+0-180 ms after the shared 700 ms threshold, by its id. At 844 x 390 (`r4-turn-hop-phone.jpg`, a Bonker and a
+Tuskback on Fall back) the Bonker turns about 100 ms before the Tuskback, each lifted at the flip. The flip itself
+still reads as a flip; only the three-quarter frame in the art removes it.
+
+**R5, the row slide: tried and reverted.** I replaced the constant 90 lu/s glide with an eased slide (it speeds up
+and brakes into its row). It broke `signaturesStaging.test.ts` (the Legion's testudo), and the reason is a bug that
+is already there: on `main-ipy06f`, a closed shell's row targets cycle through five values on every sim tick
+(front row -6, 12, 0, 18, 6, -6 ...; logged from the test). The old glide chases whichever target the current tick
+gives, and the test passes by timing; any other easing lands the members in other rows. That is drop content
+(items 51/52, `signatureFeel.ts` `shellLayout` fed back through the staging's sticky rows) and outside this job, so
+I reverted R5 rather than mask the bug. Playing a step while a standing unit changes row also needs a side-step or
+walk-in-place that the R2 frame lock does not fight; not attempted.
+
+**R2, the step-and-stop below a third of the walk's speed: not done.** It needs a new state in the view (one
+stride, then the idle, repeated as the sim inches the unit forward) that works with the R2 frame lock and the
+battle view's walk and idle switch. That is more than a runtime tweak, and with R1 now giving queued units their
+own phases the slide is less visible. Left for a later step or for the reviewer to scope.
+
+**Tests.** `motionRuntime.test.ts`, "R3" (a drone and a big craft, order in between, the per-unit period) and "R4"
+(the hop's shape and mass order; a unit falling back turns round in the air). One case in `atlasMotion.test.ts`
+(the balloon's bob) now checks the new size rule over 3.2 s instead of the old 2.5 lu.
+
 ## Not done yet
 
-R2-R5 follow in the next step.
+- R2 (step-and-stop) and R5 (eased row slide with a step), see step 5.
+- C6's `ready` clips (batch 1 renders them; the hook is ready), and the pike clamps (question 2).
 
 ## Questions for the reviewer
 
@@ -196,3 +232,7 @@ R2-R5 follow in the next step.
 2. C6: pikes and spears still pass through the other body in a duel, because the staging may draw a unit at most
    22 lu back (12 forward) of its sim x, far short of a pike's stand-off. Raise the clamps for long weapons (and
    accept drawn bodies further from the sim x), wait for the `ready` clips with lowered guards, or leave it?
+3. R5 found a bug that is already there: a closed testudo's row targets cycle through five rows on every sim tick
+   (`signatureFeel.ts` `shellLayout` and the staging's sticky rows). Should a follow-up fix that first and then
+   redo R5's eased slide?
+4. R2: is the step-and-stop worth its own job now that R1 gives queued units different phases?

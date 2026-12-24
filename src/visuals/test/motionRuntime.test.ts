@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { UnitView, VisualDef } from '@/contracts/art';
 import { AtlasAdapter, type AtlasData } from '../adapters/atlas';
 import { crashRock, crashTip, CRASH_TIP_MS, fallShape, FALL_REF_LU, flyerFall, standsOnEnd } from '../adapters/atlasCombat';
-import { CHEER_DELAY_MAX_MS, cheerDelayMs, cheerKind, cheerMs, cheerPose, loopPhase, type CheerKind } from '../adapters/atlasMotion';
+import { CHEER_DELAY_MAX_MS, cheerDelayMs, cheerKind, cheerMs, cheerPose, hoverMotion, loopPhase, RETREAT_TURN_MS, TURN_MS, turnHop, type CheerKind } from '../adapters/atlasMotion';
 import { MANIFEST } from '../manifest';
 import { createArtProvider } from '../provider';
 
@@ -533,5 +533,55 @@ describe('C6: the ready-loop hook', () => {
     v.setEngaged(true);
     v.update(16);
     expect(shownIn(s, v)).toMatch(/^idle#/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// R3: the hover bob by size; R4: the turn as a hop
+
+describe('R3: the hover bob by size', () => {
+  it('a drone bobs 3 lu every second, a 200 lu craft 1 lu every 2.75 s, and sizes between in order', () => {
+    expect(hoverMotion(40, 0.5)).toEqual({ ampLu: 3, periodMs: 1000 });
+    const big = hoverMotion(200, 0.5);
+    expect(big.ampLu).toBeCloseTo(1, 9);
+    expect(big.periodMs).toBeCloseTo(2750, 9);
+    let prev = hoverMotion(40, 0.5);
+    for (let h = 50; h <= 220; h += 10) {
+      const m = hoverMotion(h, 0.5);
+      expect(m.ampLu).toBeLessThanOrEqual(prev.ampLu);
+      expect(m.periodMs).toBeGreaterThanOrEqual(prev.periodMs);
+      prev = m;
+    }
+    // per unit the period varies a little (no two flyers of a kind bob in step), the height not at all
+    expect(hoverMotion(100, 0).periodMs).toBeLessThan(hoverMotion(100, 1).periodMs * 0.87);
+    expect(hoverMotion(100, 0).ampLu).toBe(hoverMotion(100, 1).ampLu);
+  });
+});
+
+describe('R4: the turn for home is a hop', () => {
+  it('lifts the body most at the flip and lands it at the end; a heavy body barely leaves the ground', () => {
+    expect(turnHop(0, 'light')).toBe(0);
+    expect(turnHop(TURN_MS, 'light')).toBe(0);
+    expect(turnHop(TURN_MS / 2, 'light')).toBeCloseTo(4, 9);
+    expect(turnHop(TURN_MS / 2, 'heavy')).toBeLessThan(turnHop(TURN_MS / 2, 'medium'));
+    expect(turnHop(TURN_MS / 2, 'medium')).toBeLessThan(turnHop(TURN_MS / 2, 'light'));
+  });
+
+  it('a unit that falls back turns round in the air', () => {
+    const s = loopSheet('biped');
+    const v = loopView(s, 2) as Looping & { setGait(o: { speedLuPerS: number }): void };
+    v.setGait({ speedLuPerS: -60 });
+    v.play('walk', { loop: true });
+    let top = 0;
+    let flipped = false;
+    const x0 = Math.sign(body(v).scale.x);
+    for (let t = 0; t < RETREAT_TURN_MS + TURN_MS + 200; t += 10) {
+      v.update(10);
+      // the walk's own code step bounce is at most 4 lu down and up; the turn adds its hop on top
+      if (Math.sign(body(v).scale.x) !== x0) flipped = true;
+      top = Math.max(top, -body(v).y);
+    }
+    expect(flipped).toBe(true);
+    expect(top).toBeGreaterThan(2.5);
   });
 });
