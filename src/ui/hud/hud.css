@@ -1670,7 +1670,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 36%;
+  /* 36 % down, or higher where a shown name rises above it (`--name-top`, Tray.tsx); the tag is 17 px tall */
+  top: min(36%, calc(100% - var(--name-top, 0px) - 18px));
   z-index: 3;
   padding: 2px 2px;
   background: rgba(201, 57, 47, 0.94);

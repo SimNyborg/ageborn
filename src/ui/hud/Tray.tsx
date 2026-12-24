@@ -358,6 +358,9 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
     }
   };
   const name = t(def.nameKey);
+  // A state tag keeps clear of a shown name: the name's text rises this far from the card's foot (POLISH job 10: on
+  // the short cards of 812 x 375 and 800 x 360 the tag at 36 % covered a two-line name's first line).
+  const tagAt = fit && !fit.hidden ? { '--name-top': `${3 + fit.lines.length * fit.px}px` } : undefined;
   const fill = card.trainFillBp / 10000;
   const poor = card.state === 'unaffordable' && m.me.gold < card.cost;
   const waitS = poor ? secondsUntilAffordable(card.cost, m.me.gold, m.me.goldPerSec) : null;
@@ -459,10 +462,14 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
             {t('hud.wait', { s: waitS })}
           </span>
         ) : null}
-        {card.state === 'armyFull' ? <span class="hud-card-tag">{t('hud.armyFull')}</span> : null}
+        {card.state === 'armyFull' ? (
+          <span class="hud-card-tag" style={tagAt}>
+            {t('hud.armyFull')}
+          </span>
+        ) : null}
         {card.state === 'legendaryInField' ? (
           // The short form fits the card; a press says it in full ("Legendary in field", MR-67).
-          <span class="hud-card-tag is-legendary" title={t('hud.legendaryInField')}>
+          <span class="hud-card-tag is-legendary" style={tagAt} title={t('hud.legendaryInField')}>
             {t('hud.inField')}
           </span>
         ) : null}
