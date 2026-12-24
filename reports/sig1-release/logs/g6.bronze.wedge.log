@@ -1,0 +1,9 @@
+formations: 1/4000 (0%) 1 s, eta 4711 s   formations: 200/4000 (5%) 10 s, eta 199 s   formations: 400/4000 (10%) 18 s, eta 158 s   formations: 600/4000 (15%) 25 s, eta 142 s   formations: 800/4000 (20%) 32 s, eta 129 s   formations: 1000/4000 (25%) 40 s, eta 119 s   formations: 1200/4000 (30%) 47 s, eta 109 s   formations: 1400/4000 (35%) 54 s, eta 100 s   formations: 1600/4000 (40%) 61 s, eta 92 s   formations: 1800/4000 (45%) 69 s, eta 84 s   formations: 2000/4000 (50%) 76 s, eta 76 s   formations: 2200/4000 (55%) 83 s, eta 68 s   formations: 2400/4000 (60%) 90 s, eta 60 s   formations: 2600/4000 (65%) 96 s, eta 52 s   formations: 2800/4000 (70%) 103 s, eta 44 s   formations: 3000/4000 (75%) 110 s, eta 37 s   formations: 3200/4000 (80%) 117 s, eta 29 s   formations: 3400/4000 (85%) 124 s, eta 22 s   formations: 3600/4000 (90%) 131 s, eta 15 s   formations: 3800/4000 (95%) 138 s, eta 7 s   formations: 4000/4000 (100%) 145 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL wedge: its value to war_chariot (bronze, swap-out row vs war_elephant): 0.4 pts [-0.0, 0.9] (target +2 to +8 points)
+  info wedge: mean value over its 1 cards: 0.4 points (target reported, not gated)
+  info wedge (bronze): its value against hoplite (neutral): 14.9 points (on 67.5%, off 52.6%) (target reported, not gated)
+  PASS wedge (bronze): phalangite (braced) breaks it: value 5.7, cut 9.3 (target its value ≤ 0, or ≥ 5 points below the neutral 14.9)
+  PASS wedge (bronze): tragic_chorus (a slow) breaks it: value 0.0, cut 14.9 (target its value ≤ 0, or ≥ 5 points below the neutral 14.9)
+formations: 3 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.bronze.wedge/formations.md

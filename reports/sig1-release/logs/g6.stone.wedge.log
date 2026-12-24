@@ -1,0 +1,9 @@
+formations: 1/4000 (0%) 1 s, eta 5319 s   formations: 200/4000 (5%) 12 s, eta 223 s   formations: 400/4000 (10%) 20 s, eta 180 s   formations: 600/4000 (15%) 30 s, eta 171 s   formations: 800/4000 (20%) 39 s, eta 155 s   formations: 1000/4000 (25%) 47 s, eta 142 s   formations: 1200/4000 (30%) 55 s, eta 129 s   formations: 1400/4000 (35%) 63 s, eta 117 s   formations: 1600/4000 (40%) 73 s, eta 109 s   formations: 1800/4000 (45%) 81 s, eta 100 s   formations: 2000/4000 (50%) 91 s, eta 91 s   formations: 2200/4000 (55%) 98 s, eta 80 s   formations: 2400/4000 (60%) 106 s, eta 71 s   formations: 2600/4000 (65%) 115 s, eta 62 s   formations: 2800/4000 (70%) 124 s, eta 53 s   formations: 3000/4000 (75%) 133 s, eta 44 s   formations: 3200/4000 (80%) 143 s, eta 36 s   formations: 3400/4000 (85%) 152 s, eta 27 s   formations: 3600/4000 (90%) 161 s, eta 18 s   formations: 3800/4000 (95%) 170 s, eta 9 s   formations: 4000/4000 (100%) 178 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL wedge: its value to tuskback (stone, swap-out row vs woolly_rhino): 0.5 pts [0.0, 1.0] (target +2 to +8 points)
+  info wedge: mean value over its 1 cards: 0.5 points (target reported, not gated)
+  info wedge (stone): its value against bonker (neutral): 14.9 points (on 67.4%, off 52.5%) (target reported, not gated)
+  PASS wedge (stone): spear_hunter (braced) breaks it: value 5.7, cut 9.2 (target its value ≤ 0, or ≥ 5 points below the neutral 14.9)
+  PASS wedge (stone): bolas_thrower (a slow) breaks it: value 0.0, cut 14.9 (target its value ≤ 0, or ≥ 5 points below the neutral 14.9)
+formations: 3 pass, 1 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.stone.wedge/formations.md

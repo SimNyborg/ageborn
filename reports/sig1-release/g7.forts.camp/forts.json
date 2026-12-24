@@ -1,0 +1,265 @@
+{
+  "tool": "forts",
+  "title": "Fort gates (A16.14.9), signatures drop 1",
+  "createdAt": "2026-12-24T15:39:18.210Z",
+  "durationMs": 310760,
+  "params": {
+    "groups": [
+      "card"
+    ],
+    "kinds": [
+      "camp"
+    ],
+    "formats": [
+      "short",
+      "standard"
+    ],
+    "matches": 1000,
+    "matchesFull": 400,
+    "cardMatches": 1000,
+    "tier": 7,
+    "level": 7,
+    "seed": 5001,
+    "cardAges": [
+      "stone",
+      "bronze",
+      "medieval"
+    ],
+    "workers": 4,
+    "signatures": 1,
+    "contentHash": "8222bb3c"
+  },
+  "checks": [
+    {
+      "id": "forts.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 6000",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.stone.score",
+      "metric": "camp vs the wall (w1.stone)",
+      "target": "within ±3 points",
+      "value": "2.9 pts [-1.2, 6.9]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.stone.bell",
+      "metric": "camp vs the wall Bell Δ (w1.stone)",
+      "target": "within ±5 points",
+      "value": "1.1 pts [-3.0, 5.2]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.bronze.score",
+      "metric": "camp vs the wall (w1.bronze)",
+      "target": "within ±3 points",
+      "value": "-0.2 pts [-4.2, 3.8]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.bronze.bell",
+      "metric": "camp vs the wall Bell Δ (w1.bronze)",
+      "target": "within ±5 points",
+      "value": "-7.3 pts [-11.6, -3.0]",
+      "verdict": "fail"
+    },
+    {
+      "id": "forts.card.camp.w1.medieval.score",
+      "metric": "camp vs the wall (w1.medieval)",
+      "target": "within ±3 points",
+      "value": "-2.6 pts [-6.7, 1.4]",
+      "verdict": "pass"
+    },
+    {
+      "id": "forts.card.camp.w1.medieval.bell",
+      "metric": "camp vs the wall Bell Δ (w1.medieval)",
+      "target": "within ±5 points",
+      "value": "-6.4 pts [-10.8, -2.0]",
+      "verdict": "fail"
+    },
+    {
+      "id": "forts.matches",
+      "metric": "Matches played",
+      "target": "reported, not gated",
+      "value": "6000",
+      "verdict": "info"
+    }
+  ],
+  "notes": [
+    "Paired seeds: each row is compared with its base row on the same seeds and seat orders (A16.14.9).",
+    "The turret_turtle Bell row is the absolute gate as written (≤ 15%); the paired Δ is shown beside it."
+  ],
+  "data": {
+    "rows": [
+      {
+        "tag": "card.wall@w1.stone",
+        "n": 1000,
+        "score": 50,
+        "win": 47,
+        "bell": 32.8,
+        "medianSec": 331,
+        "meanSec": 324.70770000000005,
+        "placed": 2.252,
+        "destroyed": 0.815,
+        "decayed": 1.226,
+        "levies": 0,
+        "bountyGiven": 50.9375,
+        "fortKillShare": 0
+      },
+      {
+        "tag": "card.camp@w1.stone",
+        "n": 1000,
+        "score": 52.85,
+        "win": 49.2,
+        "bell": 33.9,
+        "medianSec": 330,
+        "meanSec": 324.1821,
+        "placed": 1.945,
+        "destroyed": 0.781,
+        "decayed": 0.971,
+        "levies": 10.566,
+        "bountyGiven": 58.575,
+        "fortKillShare": 2.708346516484212
+      },
+      {
+        "tag": "card.wall@w1.bronze",
+        "n": 1000,
+        "score": 50,
+        "win": 41.8,
+        "bell": 61.6,
+        "medianSec": 360,
+        "meanSec": 346.6961,
+        "placed": 2.189,
+        "destroyed": 0.642,
+        "decayed": 1.507,
+        "levies": 0,
+        "bountyGiven": 40.125,
+        "fortKillShare": 0
+      },
+      {
+        "tag": "card.camp@w1.bronze",
+        "n": 1000,
+        "score": 49.8,
+        "win": 43.7,
+        "bell": 54.3,
+        "medianSec": 360,
+        "meanSec": 340.67279999999977,
+        "placed": 2.031,
+        "destroyed": 0.818,
+        "decayed": 1.144,
+        "levies": 11.939,
+        "bountyGiven": 61.35,
+        "fortKillShare": 2.020392749244713
+      },
+      {
+        "tag": "card.wall@w1.medieval",
+        "n": 1000,
+        "score": 50,
+        "win": 43.2,
+        "bell": 49,
+        "medianSec": 358.775,
+        "meanSec": 344.40900000000016,
+        "placed": 2.222,
+        "destroyed": 0.65,
+        "decayed": 1.536,
+        "levies": 0,
+        "bountyGiven": 40.625,
+        "fortKillShare": 0
+      },
+      {
+        "tag": "card.camp@w1.medieval",
+        "n": 1000,
+        "score": 47.35,
+        "win": 41.5,
+        "bell": 42.6,
+        "medianSec": 351.6,
+        "meanSec": 340.72695000000004,
+        "placed": 2.266,
+        "destroyed": 1.051,
+        "decayed": 1.166,
+        "levies": 12.28,
+        "bountyGiven": 78.825,
+        "fortKillShare": 2.804639423758614
+      }
+    ],
+    "deltas": [
+      {
+        "tag": "card.camp@w1.stone",
+        "base": "card.wall@w1.stone",
+        "n": 1000,
+        "dBell": {
+          "value": 1.0999999999999999,
+          "lo": -3.0453415564883777,
+          "hi": 5.245341556488377,
+          "n": 1000
+        },
+        "dScore": {
+          "value": 2.85,
+          "lo": -1.1516619020168801,
+          "hi": 6.851661902016881,
+          "n": 1000
+        },
+        "dWin": {
+          "value": 2.1999999999999997,
+          "lo": -1.9760111894861603,
+          "hi": 6.37601118948616,
+          "n": 1000
+        },
+        "dMeanSec": -0.5256000000000015,
+        "dMedianSec": -1
+      },
+      {
+        "tag": "card.camp@w1.bronze",
+        "base": "card.wall@w1.bronze",
+        "n": 1000,
+        "dBell": {
+          "value": -7.3,
+          "lo": -11.648131235776885,
+          "hi": -2.9518687642231143,
+          "n": 1000
+        },
+        "dScore": {
+          "value": -0.2,
+          "lo": -4.19472881505536,
+          "hi": 3.7947288150553593,
+          "n": 1000
+        },
+        "dWin": {
+          "value": 1.9,
+          "lo": -2.408008516122598,
+          "hi": 6.208008516122598,
+          "n": 1000
+        },
+        "dMeanSec": -6.023299999999997,
+        "dMedianSec": 0
+      },
+      {
+        "tag": "card.camp@w1.medieval",
+        "base": "card.wall@w1.medieval",
+        "n": 1000,
+        "dBell": {
+          "value": -6.4,
+          "lo": -10.766808556273359,
+          "hi": -2.0331914437266416,
+          "n": 1000
+        },
+        "dScore": {
+          "value": -2.65,
+          "lo": -6.730686583552551,
+          "hi": 1.4306865835525504,
+          "n": 1000
+        },
+        "dWin": {
+          "value": -1.7000000000000002,
+          "lo": -6.017245890200297,
+          "hi": 2.617245890200297,
+          "n": 1000
+        },
+        "dMeanSec": -3.682049999999998,
+        "dMedianSec": -7.1749999999999545
+      }
+    ]
+  }
+}

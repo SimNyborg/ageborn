@@ -1,0 +1,10 @@
+formations: 1/4000 (0%) 1 s, eta 5207 s   formations: 200/4000 (5%) 12 s, eta 221 s   formations: 400/4000 (10%) 20 s, eta 177 s   formations: 600/4000 (15%) 28 s, eta 157 s   formations: 800/4000 (20%) 36 s, eta 146 s   formations: 1000/4000 (25%) 44 s, eta 132 s   formations: 1200/4000 (30%) 51 s, eta 120 s   formations: 1400/4000 (35%) 59 s, eta 109 s   formations: 1600/4000 (40%) 67 s, eta 100 s   formations: 1800/4000 (45%) 75 s, eta 92 s   formations: 2000/4000 (50%) 83 s, eta 83 s   formations: 2200/4000 (55%) 91 s, eta 75 s   formations: 2400/4000 (60%) 100 s, eta 67 s   formations: 2600/4000 (65%) 109 s, eta 59 s   formations: 2800/4000 (70%) 117 s, eta 50 s   formations: 3000/4000 (75%) 125 s, eta 42 s   formations: 3200/4000 (80%) 133 s, eta 33 s   formations: 3400/4000 (85%) 141 s, eta 25 s   formations: 3600/4000 (90%) 150 s, eta 17 s   formations: 3800/4000 (95%) 158 s, eta 8 s   formations: 4000/4000 (100%) 166 s, eta 0 s   
+  PASS Matches that crashed: 0 of 4000 (target 0)
+  FAIL phalanx: its value to spear_hunter (stone, swap-out row vs boulder_hurler): 0.2 pts [-1.5, 2.0] (target +2 to +8 points)
+  info phalanx: mean value over its 1 cards: 0.2 points (target reported, not gated)
+  info phalanx (stone): its value against tuskback (neutral): 2.8 points (on 72.2%, off 69.5%) (target reported, not gated)
+  FAIL phalanx (stone): sabertooth (a leaper) breaks it: value 7.0, cut -4.3 (target its value ≤ 0, or ≥ 5 points below the neutral 2.8)
+  FAIL phalanx (stone): bonker (a shove) breaks it: value 0.5, cut 2.3 (target its value ≤ 0, or ≥ 5 points below the neutral 2.8)
+  PASS phalanx (stone): atlatl_thrower (arcs) breaks it: value 0.0, cut 2.8 (target its value ≤ 0, or ≥ 5 points below the neutral 2.8)
+formations: 2 pass, 3 fail, 0 skipped, 2 info
+report: reports/sig1-release/g6.stone.phalanx/formations.md

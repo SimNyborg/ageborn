@@ -1,0 +1,110 @@
+{
+  "tool": "formations",
+  "title": "Formations, links on and off (DESIGN A18.17.14 G6), signatures drop 1",
+  "createdAt": "2026-12-24T15:31:49.436Z",
+  "durationMs": 151031,
+  "params": {
+    "mode": "full",
+    "pairsPerCard": 1000,
+    "matchesPerCard": 4000,
+    "formations": [
+      "shieldWall"
+    ],
+    "ages": [
+      "bronze"
+    ],
+    "tier": 5,
+    "level": 7,
+    "seed": 1,
+    "workers": 4,
+    "breakerSeeds": 5,
+    "forcedGroup": 3,
+    "contentHash": "8222bb3c",
+    "signatures": 1
+  },
+  "checks": [
+    {
+      "id": "run.crashes",
+      "metric": "Matches that crashed",
+      "target": "0",
+      "value": "0 of 4000",
+      "verdict": "pass"
+    },
+    {
+      "id": "formation.shieldWall.shield_bearer",
+      "metric": "shieldWall: its value to shield_bearer (bronze, card row)",
+      "target": "+2 to +8 points",
+      "value": "-2.8 pts [-5.4, -0.2]",
+      "verdict": "fail"
+    },
+    {
+      "id": "info.formation.shieldWall.mean",
+      "metric": "shieldWall: mean value over its 1 cards",
+      "target": "reported, not gated",
+      "value": "-2.8 points",
+      "verdict": "info"
+    },
+    {
+      "id": "info.formation.shieldWall.bronze.neutral",
+      "metric": "shieldWall (bronze): its value against javelineer (neutral)",
+      "target": "reported, not gated",
+      "value": "0.1 points (on 72.6%, off 72.5%)",
+      "verdict": "info"
+    },
+    {
+      "id": "formation.shieldWall.bronze.breaker.cretan_archer",
+      "metric": "shieldWall (bronze): cretan_archer (arcs) breaks it",
+      "target": "its value ≤ 0, or ≥ 5 points below the neutral 0.1",
+      "value": "value 0.0, cut 0.1",
+      "verdict": "pass"
+    }
+  ],
+  "notes": [],
+  "data": {
+    "bots": {
+      "source": "src/ai",
+      "reason": null
+    },
+    "members": [
+      {
+        "kind": "shieldWall",
+        "card": "shield_bearer",
+        "age": "bronze",
+        "row": "card",
+        "standIn": null,
+        "matches": 4000,
+        "value": {
+          "value": -2.775,
+          "lo": -5.36012045518404,
+          "hi": -0.1898795448159598,
+          "n": 1000
+        },
+        "exercised": true,
+        "forced": null
+      }
+    ],
+    "breakers": [
+      {
+        "kind": "shieldWall",
+        "age": "bronze",
+        "opponent": "javelineer",
+        "what": "neutral",
+        "onBp": 7261,
+        "offBp": 7250,
+        "value": 0.11,
+        "cut": null
+      },
+      {
+        "kind": "shieldWall",
+        "age": "bronze",
+        "opponent": "cretan_archer",
+        "what": "arcs",
+        "onBp": 2112,
+        "offBp": 2112,
+        "value": 0,
+        "cut": 0.11
+      }
+    ],
+    "matches": 4000
+  }
+}
