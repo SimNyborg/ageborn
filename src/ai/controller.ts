@@ -70,10 +70,12 @@ export class UtilityController implements AiBotController {
     this.tier = tierParams(profile.tier);
     this.personality = personalityFor(content, profile.generalId);
     this.snapshotDelayTicks = this.tier.snapshotDelayTicks;
-    this.rng = botSeed(seed, side, 'brain');
+    // `seedSide`: the tools' paired mirrors swap the two bots' streams (BotProfile, F1d); the game never sets it
+    const streams = profile.seedSide ?? side;
+    this.rng = botSeed(seed, streams, 'brain');
     this.memory = new BotMemory(this.book);
     this.ledger = new Ledger(this.book);
-    this.emotes = new EmotePolicy(botSeed(seed, side, 'emote'));
+    this.emotes = new EmotePolicy(botSeed(seed, streams, 'emote'));
     const openings = profile.openings.length > 0 ? profile.openings : this.personality.opening;
     this.brain = new Brain(
       {

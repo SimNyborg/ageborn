@@ -195,10 +195,10 @@ export const EMPTY_RESEARCH: ResearchRules = {
  * Bonker's levy does not shove, A18.17). Levies of content without signatures are returned as they are.
  */
 function plainLevy(u: UnitDef): UnitDef {
-  const marked = (a: AttackDef): boolean => a.shove !== undefined || a.shatter !== undefined || a.aim !== undefined || a.coverPass !== undefined;
+  const marked = (a: AttackDef): boolean => a.shove !== undefined || a.shatter !== undefined || a.aim !== undefined || a.coverPass !== undefined || a.focus !== undefined;
   if (u.signature === undefined && u.formation === undefined && !u.attacks.some(marked)) return u;
   const { signature: _signature, formation: _formation, ...rest } = u;
-  return { ...rest, attacks: u.attacks.map(({ shove: _shove, shatter: _shatter, aim: _aim, coverPass: _coverPass, ...a }) => a) };
+  return { ...rest, attacks: u.attacks.map(({ shove: _shove, shatter: _shatter, aim: _aim, coverPass: _coverPass, focus: _focus, ...a }) => a) };
 }
 
 /** Pop and train time follow the role group (A2.7); the raw values are checked against these by schema tests. */

@@ -4012,3 +4012,18 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
   shows names there; the lead chooses what to do (the report's section 13).
 - **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
   rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
+
+## Signatures drop 1 (SIG-LEAD, F1d item 1): no side bias; the first-mover row is paired (2026-12-24)
+
+- **No sim change.** A symmetric setup played from both sides stays a mirror image, tick for tick, in five kits that
+  play every drop-1 kind and one live kit (`src/sim/test/signatures.mirror.test.ts`). Two tie-breaks part twins on
+  purpose: the A9a de-phase and the ranks' jitter. Both are hashes of a unit's id, so they are fair by side, and the
+  de-phase gives the same result whichever twin is processed first.
+- **The first-mover row is paired.** Each Balanced-mirror seed is played twice, the second time with the two bots'
+  random streams swapped (`BotProfile.seedSide`, which the game never sets). On release run 1's 1,000 Standard seeds,
+  single games gave side 0 44.8%, and the bot holding side 0's streams won 46.4% whichever side it played. The pairs
+  gave 48.5% ± 2.0; fresh seeds gave 50.2% ± 3.0, and Full 47.1% ± 4.4 on 240 seeds.
+- **Release size is 1,000 seeds (2,000 matches) per format**, for a 95% CI of about ±2. A single-game row of 1,000
+  matches carries ±3.1 of luck in the bots' streams, the width of its band.
+- **Left for after the switch-on (live):** the Cave Bear's Time Stop is cast in unit order. Two bears meeting on one
+  tick do not stun each other at once: the one processed first stuns the other, which then casts nearer contact.

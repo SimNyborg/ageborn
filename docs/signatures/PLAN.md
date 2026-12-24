@@ -562,3 +562,75 @@ in `tools/gates/README.md`:
 - The lead reads the table. Each red row is fixed in an F1d job, or reported to the owner with the lead's reading.
 - The Wedge's G6 row is the owner's call (decision 5).
 - Then the REVIEW re-check, the video and the owner's go (10.2).
+
+### 10.6 Release run 1: the lead's reading (2026-12-24)
+
+The table is SIG-GATES' (f1-gates 98746d9; `main-ipy06f` 8b1e041, five machines, 65 batches): G9, G8, SIG and LEG
+pass. Every red row is read below: an F1d job, or the owner's, with the reason.
+
+**F1d jobs (before the switch-on):**
+1. **A side bias in mirror matches (SIM, the lead).**
+   - G7's first-mover row: side 0 scores 46.1% in Full War and 44.9% in Standard on drop content, against 52.5% and
+     50.5% live (band 47-53).
+   - A 5-6 point swing in a mirror on the same seeds means some drop-1 rule treats the sides differently.
+   - The player is side 0, so it is a fairness bug until shown otherwise.
+   - First, find the rule with mirrors played on variants (links off, Cover off, AI rules off, one kind at a time).
+     Then fix it with a test that plays a symmetric setup from both sides.
+   - It may move other rows, so it comes first.
+   - **Done (the lead, 2026-12-24): no side bias; the row is paired.**
+     - The sim is symmetric: a symmetric setup played from both sides stays a mirror image in five kits (every drop-1
+       kind), apart from two fair id-hash tie-breaks (the de-phase and the ranks' jitter).
+     - Each seed played twice with the bots' random streams swapped: side 0 48.5% ± 2.0 (Standard, release run 1's
+       seeds), 50.2% ± 3.0 (fresh seeds), 47.1% ± 4.4 (Full, 240 seeds).
+     - The release run's 44.9% was luck in the bots' streams on those seeds.
+     - The first-mover row now plays each seed twice with the streams swapped (`BotProfile.seedSide`; 1,000 seeds,
+       2,000 matches at release size).
+     - `reports/f1-sim.md`, "F1d item 1".
+2. **The held balls (SIG-AI job 5, started).** `line_ball` Short 50.5% against 17.8% live; `flag_ball` +18.0 and +9.2;
+   `shield_ball` +8.7. Decision 4 holds. The owner gets the facts (`reports/f1-sim.md`).
+3. **G1 and G1P (TUNE, the lead, after 1):**
+
+   | Card | Drop | Live | Drop − live | Lever (one at a time, release size, the matrix after each) |
+   |---|---|---|---|---|
+   | Kennel Master | +5.0 [3.0, 7.0] | -2.1 | +7.0 | its HP 225, or the hounds; CONTENT named it against 12 cards because it beats 18 of 19 |
+   | Hunting Wolves | -16.9 | -11.0 | -5.9 | weaker than live; HP or damage up |
+   | Brigand | +3.9 | -0.6 | +4.5 | HP 213 down |
+   | Flailman | +4.7 | -9.6 | +14.3 | fails both readings by 1.7; damage 28 → 27 |
+   | Pelt Rager (probe for the Bonker) | | | +7.0 [4.1, 9.8] | the Bonker 7 weaker than today: damage 17 → 18 |
+   | Squire Pair (probe for the Footman) | | | -3.6 [-6.4, -0.8] | the Footman 3.6 stronger: damage 27 → 26 |
+   | Yeoman Archer (probe for the Longbowman) | | | +4.5 [1.5, 7.5] | read first: the Yeoman's arcs pass the drop's Cover and the Longbowman's straight shots do not, so this may be Cover working as designed rather than the Longbowman's numbers |
+
+4. **The War Path's early levels against Mama Moss (SIG-AI or CONTENT, with the owner told).**
+   - Bronze level 3 is 24.4% against 48.4% live (-24.0 [-30.4, -17.6]); Medieval level 3 is -19.4; Medieval level 2
+     (Ledger) is -11.9.
+   - Moss plays walls and shooters, which drop 1's Cover and Shield Wall make much harder for a new player.
+   - The levels' difficulty on drop content, or Moss's low-tier style, needs a job, and the new player's win rate
+     there must come back within a few points. This one matters for onboarding.
+
+**For the owner, with the lead's reading (no F1d job):**
+- **G2: the Mammoth Matriarch's two counters** (27.7%, 44.9%). A live property; her own job after the switch-on (10.4,
+  item 2).
+- **G3 (49 of 61) and G4 (30 pairs).** Mostly live properties: the cheap Infantry Commons answered only by dearer cards,
+  and look-alike pairs (decision 9). A follow-up after the switch-on, with design and ART.
+- **G5's `siege_turtle` at 0%** in every format (its band is 35-45%). The turtle is too weak, not too strong, as the
+  live turtles are. Nothing to fix for players.
+- **G5's `cover_ball` Short:** +2.8 over its live-rules row (slack +2, CIs ±5). Its Standard (49.3%) and Full (52.3%)
+  rows are over 45% on the live rules too, which makes them a live exploit. The live shield-ball answer's Medieval and
+  long-format gaps are SIG-AI's: in job 5, or after it.
+- **G6: the formations add +2 or more only for the Pikeman's Phalanx (+3.6) in bot play.**
+  - The Shield Wall, the Phalanx, the Pack and the Wedge are about 0 because the bots rarely hold them long.
+  - When formed on purpose they are worth much more (the Wedge +14.9 in the lane scenarios).
+  - The lead's reading: drop 1 ships formations as a readable layer (glyphs, poses, a small edge) that rewards a
+    player who forms them, not as a pillar of the bots' play. Raising their bonuses would feed the held balls.
+  - The Wedge stays (decision 5): it costs nothing when unused.
+  - The breakers that cannot cut a formation worth about 0 (7 of 22) follow from that.
+- **G7's three A2.14 counter duels** at 85.8-86.7% (band 65-85): the braced Anti-heavies beat the drop's Heavies by 1-2
+  points more than the band allows. Minor. Re-read after item 3's Heavy-adjacent changes.
+- **G7's Full War median** 13:42 against 15:00 ± 45 s (live 14:17). Drop 1's battles end about 35 s sooner. Read again
+  after items 1 and 3.
+- **G7's casts per side per age:** the median is 1.0 on drop against 2.0 live, but the means are 2.08 and 2.45 against
+  2.14 and 2.64. That is a median on a small count tipping over a boundary, not a change in power use. Reported as
+  such.
+
+**Then:** release run 2 on the five machines, for the batches F1d moves: G1, G1P, the G7 mirrors and duels, G5 and G7's
+held balls, WP. The REVIEW re-check, the video, the owner's go.
