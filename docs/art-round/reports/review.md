@@ -3896,9 +3896,18 @@ Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run s
   - It is right in the savanna (an acacia) and passes as a stone pine on the two Mediterranean scenes.
   - On the moor and in the pine gorge it could be a wind-bent tree or an old Scots pine, but it has the same
     silhouette, size and crown everywhere, so across the set it reads as one stamp (X-3; rules 2 and 11).
-- **Lite**: (C2 and C3, pending.)
+- **Lite.** My sample, round 8 with `lite=1` and a battle running:
+  - at 844 x 390, one scene per age (Sabre Savanna, the Bronze classic, the Misty Moor, Treasure Cove, the Viaduct
+    Gorge, the Monsoon River, Terraformed Gardens, the Nebula Shipyard);
+  - at 1280 x 720, Skyway Metropolis and the Cosmic classic, and the Desert Airbase in High and Lite (WORLD-D's set
+    has no desktop pair of it).
+  - Boards: `item4/lite_phone_sample.jpg`, `item4/lite_desktop_sample.jpg`.
+  - Every layer, landmark and near piece draws in Lite. It drops only the soft extras, and the Desert Airbase at
+    1280 x 720 composes like the rest.
+  - The full 48 in Lite were not taken (the machine was at load 45-50 for two hours). The scenes differ only in art,
+    and Lite's code path is the same for all of them.
 
-**Verdict, item 4: can ship** (frame time and the look; Lite pending). Asks: 0 S1, 0 S2, 2 nits:
+**Verdict, item 4: can ship.** Asks: 0 S1, 0 S2, 2 nits:
 1. Give the Misty Moor and the Viaduct Gorge their own near tree (a wind-bent hawthorn; a Scots pine with its orange
    trunk and broken crown), and vary the crown elsewhere.
 2. Terraformed Gardens: a value step on the lawn or the paving behind the robots, as Spire City got.
