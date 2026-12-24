@@ -102,6 +102,8 @@ export interface SignatureTuning {
   warCryEnemyDb: number;
   /** F1-AUDIO: the sound of a small blow on a Hardened troop, in place of its hit sound (not a material layer). */
   clinkSound: string;
+  /** AUDIO-2: the clink by the Hardened troop's hide or plates (`hardMats`: a ball pings off plate); else `clinkSound`. */
+  clinkSounds: Readonly<Record<string, string>>;
   /**
    * Drop 2 (A18.17.17): a trampled troop tumbles aside (`ms`, how far in depth `lu`, a tilt `tiltDeg`; view only); a
    * raging troop grows `rampageGrowBp` per stack and pops `rampagePopBp` for `rampagePopMs` on a new one; a tunneler
@@ -135,6 +137,7 @@ export const SIGNATURE_DEFAULTS: SignatureTuning = {
   warCryGapMs: 4000,
   warCryEnemyDb: -3,
   clinkSound: 'armour_clink',
+  clinkSounds: {},
   drop2: { tumbleMs: 340, tumbleLu: 16, tumbleTiltDeg: 16, rampageGrowBp: 400, rampagePopBp: 1200, rampagePopMs: 320, tunnelTrailEveryMs: 170, spotFadeMs: 260 },
 };
 

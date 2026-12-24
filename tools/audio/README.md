@@ -175,6 +175,15 @@ peak, energy per band (sub < 100 Hz, low 100-300, mid 300-2k, presence 2-5k, air
 presence peak and, for effects, the phone-speaker loudness gap; for loops, the seam error (the audio
 one loop apart must match: below -30 dB passes). Lines that break a target start with `!`.
 
+## The fatigue check
+
+`npx tsx tools/audio/fatigue.ts --set live` plays busy battles headless and counts what a player
+would hear of each battle sound: starts per minute, the most starts in any 5 s and any 1 s, and the
+share of the battle each one sounds. It runs the battle view's event mapper and the audio service's
+voice limits. Use `--set drop1` or `--set drop2` for a signature drop's content, `--ids a,b` to always
+list some sounds, and `--json <file>` to keep the numbers. Lines it flags with `!` sound over a fifth
+of the time or start more than 6 times in some 5 s: listen to those first.
+
 ## Sounds rendered before the game registers them (A17)
 
 `build.py` takes the ids and groups from `src/audio/sounds.ts` (through `list-sounds.ts`). Sounds
