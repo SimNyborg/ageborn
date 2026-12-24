@@ -391,7 +391,7 @@ Merged F1 tree (f1-tune2), tier VII, 400 matches a row:
 
 | Held ball | What the player fields | Short War: drop 1 | Short War: today | Standard War: drop 1 / today |
 |---|---|---|---|---|
-| **line ball** (a GATES drop-2 proxy, which on drop 1 is a shooter ball) | mostly the age's basic shooter, trained in pairs, behind a little infantry | **50.5%** [45.6, 55.4] | 17.8% [14.3, 21.8] | not measured |
+| **line ball** (a GATES drop-2 proxy, which on drop 1 is a shooter ball; now in G7, f1-gates ff3d8cd) | mostly the age's basic shooter, trained in pairs, behind a little infantry | **50.5%** [45.6, 55.4] | 17.8% [14.3, 21.8] | 14.8% / 8.8% (SIG-GATES, 459fd75) |
 | flag ball (B12) | shooters, supports and a Heavy, with the Bulwark and Shield Wall research | 39.5% [34.8, 44.4] | 19.8% [16.1, 23.9] | 13.0% / 8.8% |
 | shield ball (B12) | shooters behind shield infantry (the Hide Shield, the Shield Bearer, the Footman) | 43.3% [38.5, 48.1] | 31.3% [26.9, 36.0] | 37.5% / 39.0% |
 | cover ball (G5, F1-AI's run, 100 matches) | Cover troops and massed shooters | 41% | (live-rules row) | 40% |
@@ -402,7 +402,8 @@ What the table says:
 - In Short War, three held balls win clearly more often with drop 1 than today: the line ball **+32.7** points, the
   flag ball **+19.7**, the shield ball **+12.0**.
 - The line ball is **over the 45% ceiling**; the flag and shield balls are under it.
-- In Standard War the difference is small (+4.2, −1.5), and the cover and long-range balls pass.
+- In Standard War the difference is small (+4.2, −1.5, and the line ball +6.0), and the cover and long-range balls
+  pass.
 - **The cover ball in a Short War that starts in Medieval** wins 67.5% with drop 1 and 71.5% on today's rules with the
   same cards. That is **a live exploit that drop 1 does not cause** (it even lowers it by 4 points): SIG-AI's
   shield-ball answer (job 3) reaches the Stone start but not the Medieval start. It is a live AI job and does not block
@@ -418,7 +419,20 @@ What the table says:
   - Turning off the bots' drop-1 rules changes nothing beyond the noise.
   - So the gain comes from the drop's changes **together** meeting the bot's way of attacking a held ball. No single
     card or number carries it.
-  - The line ball's ablation is running: the next section.
+  - **The line ball's ablation** (Short, 200 matches an entry) is different. Its gain, 37.0 points (drop 53.5%,
+    live rules 16.5%), sits almost wholly on the ball's front, the Infantry Common of each age:
+
+    | Undone | Points | Share of the gain |
+    |---|---|---|
+    | the Hoplite's stagger | 18.0 [8.9, 27.1] | 49% |
+    | the Footman's Cover | 10.5 [4.7, 16.3] | 28% |
+    | the Bonker's stagger | 8.0 [0.1, 15.9] | 22% |
+
+    The bots' drop-1 rules off take 4.5 (inside the noise), and the rest is noise or the other way. A ball that is
+    nearly all shooters gains most from a front that spoils its attackers' swings and shields the shooters behind it.
+    Here **numbers could close it**: the shovers' stagger rate, or Cover's share. Each costs a re-tune of those cards
+    (G1 probes, the matrix), and the stagger rate costs a text change ("every third"). Or the bot learns to read and
+    break such a ball.
 - **The Hoplite alone cannot do it.** Undoing its stagger, giving back today's first-hit push, a full return to
   today's Hoplite, or trading HP for damage all leave the flag ball at 30-33% in Short War, still +10 over today. Its
   numbers are also pinned by its own balance check: one damage point moves its probe about 8 points.
