@@ -770,8 +770,8 @@ const TUNNEL_RUN_LU = 40;
 const OVERRUN_RUN_LU = 48;
 /** The dummy stops this far in front of a skirmisher, inside its Backstep trigger (lu, past the hero's half width). */
 const BACKSTEP_CLOSE_LU = 26;
-/** Where the spotter's gun stands: behind the spotter, a step back in depth (lu). */
-const GUN_GAP_LU = 12;
+/** Where the spotter's gun stands: behind the spotter, a step back in depth, clear of its body (lu). */
+const GUN_GAP_LU = 22;
 /** Rampage's foes walk up to stand this far in front of the dummy (lu). */
 const RAMPAGE_FOE_DX = 14;
 /** The beat's quickest bite rhythm for a slow biter (ms): two kills and the raging bite stay in one beat. */
@@ -782,6 +782,11 @@ const GUN_WINDUP_MS = 600;
 const LINE_IN_LU = 44;
 /** The Square's charger runs in from this far right of the dummy's spot: just past the stage's edge (lu). */
 const CHARGE_IN_LU = 56;
+/** A charger's drawn front past its centre, by its body size, and the gap it stops at from the front man (lu). */
+const CHARGER_FRONT_K = 0.95;
+const CHARGER_GAP_LU = 8;
+/** The charger's row: a step back in depth, so the line draws over the horse's head. */
+const CHARGER_ROW = -8;
 
 /** The Backstep's hop as shown: the real one (60 lu) compressed like the stage's ranges. */
 function backstepHop(b: Extract<SigBeat, { k: 'backstep' }>): number {
@@ -844,7 +849,7 @@ function backstep(p: TroopPlan, b: Extract<SigBeat, { k: 'backstep' }>, beats: B
     const s = memberSpot(p, i);
     const at = arrive - 100 + i * 70;
     beats.push({ at, k: 'events', evs: [ev('backstep', { id, fromX: s.x * 1000, toX: (s.x - hop) * 1000 })] });
-    beats.push({ at, k: 'dash', id, toX: s.x - hop, ms: b.hopMs, lift: 9 });
+    beats.push({ at, k: 'dash', id, toX: s.x - hop, ms: b.hopMs, lift: 12 });
   });
   const landed = arrive - 100 + (ids.length - 1) * 70 + b.hopMs + 140;
   let end = landed;
@@ -1058,7 +1063,9 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
   const partners = o.line ? [PARTNER] : Array.from({ length: f.partners }, (_, i) => PARTNER + i);
   const ids = [...memberIds(p), ...partners];
   const c = f.charger ?? null;
-  const meet = L.heroX + Math.round(p.sizeLu * 0.5) + (c ? Math.round(c.sizeLu * 0.5) + c.reach : 24);
+  // where the charge meets the front: a rider's drawn body reaches well past its collision half (the horse's head), so
+  // it stops with its front at the front man, a row back in depth so the braced line stays in view over it
+  const meet = L.heroX + Math.round(p.sizeLu * 0.5) + (c ? Math.round(c.sizeLu * CHARGER_FRONT_K) + CHARGER_GAP_LU : 24);
   let t = t0;
   if (!o.line) {
     partners.forEach((id, i) => {
@@ -1082,7 +1089,7 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
     return at + 150 + partners.length * 90 + 300;
   };
   if (reduce) {
-    if (c) beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: meet, pop: false });
+    if (c) beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: meet, y: CHARGER_ROW, pop: false });
     if (c) beats.push({ at: t + 200, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: true })] });
     close(t + 200);
     t += 200 + HOLD_MS;
@@ -1100,7 +1107,7 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
   beats.push({ at: t, k: 'vanish', id: DUMMY_ID });
   const from = L.dummyX + CHARGE_IN_LU;
   const go = t + VANISH_GAP_MS;
-  beats.push({ at: go, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: from, pop: false });
+  beats.push({ at: go, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: from, y: CHARGER_ROW, pop: false });
   beats.push({ at: go + 40, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: true })] });
   beats.push({ at: go + 40, k: 'walk', id: SIG_FOE, toX: meet, speed: c.pace });
   const arrive = go + 40 + flightMs(from - meet, c.pace);
