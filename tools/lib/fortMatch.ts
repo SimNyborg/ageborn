@@ -42,6 +42,11 @@ export interface FortSideStats {
   /** Enemy units killed: all, and by forts, towers, traps and levies. */
   kills: number;
   fortKills: number;
+  /** The Mint (queue item 42; zero without `--mint`): gold paid out (milli), payouts, Mints that closed empty, Mints that paid back their cost. */
+  mintGold: number;
+  mintPayouts: number;
+  mintEmptied: number;
+  mintPaidBack: number;
 }
 
 export interface FortResult {
@@ -72,7 +77,7 @@ export function planWithForts(content: CompiledContent, base: Plan, kind: FortCh
   return p;
 }
 
-const emptyStats = (): FortSideStats => ({ placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0 });
+const emptyStats = (): FortSideStats => ({ placed: 0, gold: 0, destroyed: 0, decayed: 0, levies: 0, bountyGiven: 0, kills: 0, fortKills: 0, mintGold: 0, mintPayouts: 0, mintEmptied: 0, mintPaidBack: 0 });
 
 function seatLabel(s: FortSeat): string {
   return s.kind === 'bot' ? `AI ${s.generalId} T${s.tier}` : `Proxy ${s.proxy}`;
@@ -112,6 +117,8 @@ export function playFortJob(job: FortJob, content: CompiledContent): FortResult 
   const st: [FortSideStats, FortSideStats] = [emptyStats(), emptyStats()];
   const forts = new Map<number, Side>();
   const fortish = (card: CardId | null): boolean => !!card && (!!content.forts[card] || content.units[card]?.levy === true);
+  // The Mint: one fort per side stands at a time, so a side's payouts belong to its last placed fort.
+  const mintOf: [{ cost: number; paid: number } | null, { cost: number; paid: number } | null] = [null, null];
   match.run({
     onEvents: (ev: readonly SimEvent[]) => {
       for (const e of ev) {
@@ -119,6 +126,18 @@ export function playFortJob(job: FortJob, content: CompiledContent): FortResult 
           forts.set(e.id, e.side);
           st[e.side].placed += 1;
           st[e.side].gold += e.cost;
+          mintOf[e.side] = content.forts[e.card]?.mint ? { cost: e.cost * 1000, paid: 0 } : null;
+        } else if (e.e === 'goldEarned' && e.reason === 'mint') {
+          const m = mintOf[e.side];
+          st[e.side].mintGold += e.amount;
+          st[e.side].mintPayouts += 1;
+          if (m) {
+            if (m.paid < m.cost && m.paid + e.amount >= m.cost) st[e.side].mintPaidBack += 1;
+            m.paid += e.amount;
+          }
+        } else if (e.e === 'fortEmptied') {
+          const s = forts.get(e.id);
+          if (s !== undefined) st[s].mintEmptied += 1;
         } else if (e.e === 'unitSpawned') {
           if (e.from !== undefined && forts.has(e.from)) st[e.side].levies += 1;
         } else if (e.e === 'fortDecayed') {

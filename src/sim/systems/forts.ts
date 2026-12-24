@@ -34,6 +34,7 @@ import { NEVER, NO_TARGET, slotFort, type Ctx, type UnitRt } from '../state';
 import { alive, findUnit, spawnFort, spawnUnit, unitRules } from '../units';
 import { loadoutLevelBp } from './powers';
 import { fireProjectile } from './projectiles';
+import { addGold } from './economy';
 import { markPlayed } from './training';
 import { unitSpeed } from './movement';
 import { turretRange } from './targeting';
@@ -232,6 +233,7 @@ export function fortSpawnSystem(ctx: Ctx): void {
     const r = unitRules(ctx, u);
     if (!fs.done && tick >= fs.doneTick) complete(ctx, u, r);
     if (fs.done && fs.kind === 'camp' && !siege) campSpawn(ctx, u, r);
+    if (fs.done && fs.kind === 'mint' && !siege) mintPay(ctx, u, r);
   }
 }
 
@@ -245,9 +247,12 @@ function complete(ctx: Ctx, u: UnitRt, r: UnitRules): void {
   const placed = Math.max(1, Math.trunc((u.maxHp * f.scaffoldHpBp) / BP));
   u.hp += u.maxHp - placed;
   if (u.hp > u.maxHp) u.hp = u.maxHp;
-  // A scaffold that completes in Siege decays from its completion (spec 2.6).
-  fs.decayFromTick = ctx.s.phase === 'siege' ? tick : tick + f.decayStartTicks;
+  // A scaffold that completes in Siege decays from its completion (spec 2.6). A Mint never decays before
+  // Siege (queue item 42: its purse is its clock); the Siege switch still anchors it at the Siege start.
+  const mint = fs.kind === 'mint' ? r.fort?.mint : null;
+  fs.decayFromTick = ctx.s.phase === 'siege' ? tick : mint ? MINT_NO_DECAY : tick + f.decayStartTicks;
   if (fs.kind === 'camp' && r.fort?.camp) fs.campNextTick = tick + r.fort.camp.firstTicks;
+  if (mint) fs.mintNextTick = tick + mint.everyTicks;
   const st = u.attacks[0];
   if (st) st.nextAttackTick = tick;
   // Enemy ground units overlapping it: past its centre (toward the owner's gate) keep going; the others
@@ -285,6 +290,32 @@ function campSpawn(ctx: Ctx, u: UnitRt, r: UnitRules): void {
   const levy = spawnUnit(ctx, u.side, camp.spawn, u.x, 1, true, { lvlBp: fs.multBp, from: u.id });
   fs.levyIds.push(levy.id);
   fs.campNextTick = ctx.tick + camp.everyTicks;
+}
+
+/** A Mint's decay anchor before Siege: never reached (queue item 42; Siege moves it to the Siege start). */
+export const MINT_NO_DECAY = 0x7fffffff;
+
+/**
+ * A Mint pays (queue item 42, addendum A3): on the first tick at or after `mintNextTick`, outside Siege (the
+ * caller checks), `goldPerPayout` to its owner, flat (no Overdrive, no research); then the next payout one
+ * interval later. After the last payout it closes at once: no HP left, credited to nobody (the death step
+ * frees its pop and emits `fortEmptied`, no bounty, no XP).
+ */
+function mintPay(ctx: Ctx, u: UnitRt, r: UnitRules): void {
+  const fs = u.fort;
+  const m = r.fort?.mint;
+  if (!fs || !m || fs.mintLeft === undefined || fs.mintNextTick === undefined) return;
+  if (fs.mintLeft <= 0 || ctx.tick < fs.mintNextTick) return;
+  addGold(ctx, u.side, m.goldMilli, 'mint', u.x);
+  fs.mintLeft -= 1;
+  fs.mintNextTick = ctx.tick + m.everyTicks;
+  if (fs.mintLeft > 0) return;
+  u.hp = 0;
+  u.lastHitKind = 'decay';
+  u.lastHitSide = u.side;
+  u.lastHitId = NO_TARGET;
+  u.lastHitCard = '';
+  u.lastHitCast = null;
 }
 
 // ---------------------------------------------------------------------------------------------

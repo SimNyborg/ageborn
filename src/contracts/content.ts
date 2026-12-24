@@ -416,8 +416,27 @@ export interface SignatureDef {
   counters: CardId[];
 }
 
-/** The four fort kinds (DESIGN A16.14.1). */
-export type FortKind = 'wall' | 'tower' | 'camp' | 'trap';
+/**
+ * The fort kinds (DESIGN A16.14.1): the four live kinds, and the Mint (queue item 42, behind the `LIVE_MINT`
+ * switch: only the Mint content, `@/content/mint`, holds Mint cards).
+ */
+export type FortKind = 'wall' | 'tower' | 'camp' | 'trap' | 'mint';
+
+/** The four live fort kinds (every age's roster shape names these; the Mint is counted apart). */
+export type BaseFortKind = Exclude<FortKind, 'mint'>;
+
+/**
+ * A Mint's payout (queue item 42, `docs/design-history/item42-gold-building.md` addendum A3): from its completion,
+ * `goldPerPayout` whole gold every `everyMs`, `payouts` times, then it closes (no bounty). Flat across ages and
+ * phases (never doubled in Overdrive, nothing in Siege, no research). A destroyed Mint pays the fort gold bounty
+ * and `bountyXpBp` of its cost in XP (0).
+ */
+export interface MintDef {
+  goldPerPayout: number;
+  everyMs: number;
+  payouts: number;
+  bountyXpBp: number;
+}
 
 /**
  * How a fort is owned (A16.14.6): `starter` (the 8 walls, granted when the Fort slot unlocks), `unlock`
@@ -479,6 +498,8 @@ export interface FortDef {
   cover?: { behindLu: number; rangedTakenBp: number };
   /** Hardlight Barrier: `bpPerSec` of max HP per second after `delayMs` without damage, until its decay starts. */
   regen?: { bpPerSec: number; delayMs: number };
+  /** A Mint (queue item 42): its payout. Present exactly on `fortKind: 'mint'`. */
+  mint?: MintDef;
   visualId: VisualId;
   sfx: { place: SoundId; complete: SoundId; die: SoundId };
   nameKey: string;

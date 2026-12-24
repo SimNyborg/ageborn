@@ -1163,6 +1163,11 @@ export class EventMapper {
         this.decayed.add(ev.id);
         if (this.decayed.size > 256) this.decayed.clear();
         return;
+      case 'fortEmptied':
+        // A Mint closes quietly (queue item 42): its removal reads like a decay, never a collapse.
+        this.decayed.add(ev.id);
+        if (this.decayed.size > 256) this.decayed.clear();
+        return;
       case 'trapArmed':
         out.push({ a: 'trapClip', id: ev.id, clip: 'armed' });
         out.push({ a: 'sound', id: FORT_SOUNDS.trapArm, gap: { key: FORT_SOUNDS.trapArm, gapMs: 400 } });

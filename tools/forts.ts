@@ -39,6 +39,10 @@ import type { ProxyId } from './proxies';
 
 export type FortsMode = 'smoke' | 'full';
 export const FORT_KINDS: readonly FortKind[] = ['wall', 'tower', 'camp', 'trap'];
+/** The fort kinds a run may measure: the live four, plus the Mint when the run plays the Mint content (`--mint`, queue item 42). */
+export function fortKindsFor(mint: boolean): readonly FortKind[] {
+  return mint ? [...FORT_KINDS, 'mint'] : FORT_KINDS;
+}
 export const FORT_ROW_GROUPS = ['placebo', 'mirror', 'forced', 'value', 'spam', 'turtle', 'hold', 'runner', 'card'] as const;
 export type FortRowGroup = (typeof FORT_ROW_GROUPS)[number];
 
@@ -232,6 +236,10 @@ export interface RowSummary {
   levies: number;
   bountyGiven: number;
   fortKillShare: number;
+  /** The Mint per subject side and match (zero without Mints): gold paid out, Mints that closed empty, Mints that paid back. */
+  mintGold: number;
+  mintEmptied: number;
+  mintPaidBack: number;
 }
 
 export interface RowDelta {
@@ -276,6 +284,9 @@ export function summarize(tag: string, rs: readonly FortResult[]): RowSummary {
     levies: per((r, s) => r.sides[s].levies),
     bountyGiven: per((r, s) => r.sides[s].bountyGiven / 1000),
     fortKillShare: tk ? (100 * fk) / tk : 0,
+    mintGold: per((r, s) => r.sides[s].mintGold / 1000),
+    mintEmptied: per((r, s) => r.sides[s].mintEmptied),
+    mintPaidBack: per((r, s) => r.sides[s].mintPaidBack),
   };
 }
 
@@ -414,6 +425,20 @@ export function fortsSections(report: Report<FortsData>): string[] {
       markdownTable(
         ['Row', 'Base', 'n', 'Bell Δ', 'Score Δ', 'Win Δ', 'Mean length Δ (s)', 'Median Δ (s)'],
         d.deltas.map((x) => [x.tag, x.base, x.n, est(x.dBell), est(x.dScore), est(x.dWin), pts(x.dMeanSec), pts(x.dMedianSec)]),
+      ),
+    ...mintSection(d),
+  ];
+}
+
+/** The Mint's own table (queue item 42): only rows that built one, so live runs print nothing new. */
+function mintSection(d: FortsData): string[] {
+  const rows = d.rows.filter((r) => r.mintGold > 0 || r.tag.includes('mint'));
+  if (rows.length === 0) return [];
+  return [
+    '## The Mint\n\nPer subject side and match (mirrors: per side). A Mint pays back once its payouts reach its cost; a Mint closes empty after its last payout.\n\n' +
+      markdownTable(
+        ['Row', 'n', 'Placed', 'Gold paid out', 'Paid back', 'Closed empty', 'Destroyed', 'Bounty given'],
+        rows.map((r) => [r.tag, r.n, fmtNum(r.placed, 2), fmtNum(r.mintGold, 0), fmtNum(r.mintPaidBack, 2), fmtNum(r.mintEmptied, 2), fmtNum(r.destroyed, 2), fmtNum(r.bountyGiven, 0)]),
       ),
   ];
 }

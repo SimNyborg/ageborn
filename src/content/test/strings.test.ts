@@ -8,6 +8,7 @@ import type { CapsuleTier, Foil, Rarity, Role, RoleGroup, Tag } from '@/contract
 import { flattenStrings, i18n } from '@/i18n';
 import strings from '@/i18n/content.en.json';
 import { SIGNATURE_DROP_IDS, contentFor, signatureStringKeys } from '../drops';
+import { mintContentFor } from '../mint';
 import {
   THEMED_AGES,
   ageFlavourKey,
@@ -81,6 +82,8 @@ function referencedKeys(): string[] {
   for (const p of c.research.picks) keys.push(p.nameKey, p.descKey);
   // A18.17.9: the signature drops behind the release switch (their cards, keywords, formations and lore lines)
   for (const drop of SIGNATURE_DROP_IDS) keys.push(...signatureStringKeys(contentFor({ signatures: drop }), drop));
+  // Queue item 42: the Mints behind the LIVE_MINT switch
+  for (const f of Object.values(mintContentFor().forts)) keys.push(f.nameKey, f.descKey);
   return [...new Set(keys)].sort();
 }
 

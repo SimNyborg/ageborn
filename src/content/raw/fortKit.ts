@@ -131,3 +131,29 @@ export function trap(age: AgeId, id: string, from: FortFrom, t: { charges: numbe
 export function slow(magnitudeBp: number, durationMs: number): StatusApply {
   return { kind: 'slow', magnitudeBp, durationMs };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Queue item 42: the Mint (behind the `LIVE_MINT` switch, `raw/mint/index.ts`)
+
+/**
+ * The Mint's numbers (`docs/design-history/item42-gold-building.md` addendum A3): 150 gold and 3 pop; HP 0.5 × the
+ * age's Heavy Common (the tower's); from completion 25 gold every 10 s, 10 times (250); a kill pays the fort gold
+ * bounty and no XP. The same in every age: gold is flat.
+ */
+export const MINT = { cost: 150, pop: 3, hpBp: 5000, goldPerPayout: 25, everyMs: 10000, payouts: 10, bountyXpBp: 0 } as const;
+
+/** A Mint (Rare, Home pads, a medium body), granted with the unlock set in the prototype (no War Path source yet). */
+export function mint(age: AgeId, id: string): FortSpec {
+  return {
+    ...base(age, id),
+    rarity: 'rare',
+    fortKind: 'mint',
+    source: 'unlock',
+    cost: MINT.cost,
+    pop: MINT.pop,
+    hpBp: MINT.hpBp,
+    mint: { goldPerPayout: MINT.goldPerPayout, everyMs: MINT.everyMs, payouts: MINT.payouts, bountyXpBp: MINT.bountyXpBp },
+    // Placeholder sounds (tagged in the audio manifest): the fort template's place and collapse, a coin on completion.
+    sfx: { place: 'turret_build', complete: 'coin_gain', die: 'base_hit' },
+  };
+}

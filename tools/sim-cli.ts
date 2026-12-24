@@ -38,11 +38,12 @@ import { csvSections, runCsv } from './csv';
 import { dropsDefaults, dropsSections, runDrops } from './drops';
 import { economyDefaults, economySections, MIXED_FORMATS, runEconomy } from './economy';
 import { exploitDefaults, exploitSections, runExploits } from './exploits';
-import { FORT_KINDS, FORT_ROW_GROUPS, fortsDefaults, fortsSections, runForts, type FortRowGroup } from './forts';
+import { FORT_KINDS, FORT_ROW_GROUPS, fortKindsFor, fortsDefaults, fortsSections, runForts, type FortRowGroup } from './forts';
 import { lbsDefaults, lbsSections, runLbs } from './lbs';
 import { runStrength, strengthDefaults, strengthSections } from './strength';
 import { bool, int, list, parseArgs, str, type Args } from './lib/args';
 import { HeadlessMatch } from './lib/driver';
+import { isMintRun, mintReportDir, mintTitle, setMint } from './lib/mint';
 import { PATCH_ENV, patchedGameContent } from './lib/patch';
 import { dropParams, dropReportDir, dropTitle, isDropRun, parseDrop, referenceContent, setSignatureDrop, signatureDrop } from './lib/signatures';
 import { BALANCED_GENERAL, matchTickCap, seatLabel, type SeatSpec } from './lib/jobs';
@@ -87,7 +88,7 @@ Commands:
   forts           fort gates (A16.14.9) with paired seeds: placebo, fort-AI and forced mirrors, fort AI value,
                   fort_spam, turret/home turtles and flag_ball + towers, camp_hold_mirror, runner_camp and the
                   per-card rows (each fort vs its age's wall in every one-age window)
-                  --mode smoke|full --rows ${FORT_ROW_GROUPS.join(',')} --kinds ${FORT_KINDS.join(',')}
+                  --mode smoke|full --rows ${FORT_ROW_GROUPS.join(',')} --kinds ${FORT_KINDS.join(',')}[,mint with --mint]
                   --formats short,standard --matches N --matches-full N --card-matches N --tier 7 --level 7 --seed 5001 --raw f.json
                   --card-ages stone,bronze (the card rows' one-age windows; default every age)
   strength        AI tiers vs human-like scripted strategies, and adjacent tiers head to head
@@ -150,23 +151,25 @@ Common flags: --out <dir> (default reports/), --no-gate (exit 0 even when a targ
 --workers N (default: cores - 1), --patch file.json (balance, exploits: a JSON content override deep-merged
 over the compiled content, for data-only experiments), --signatures n (balance, exploits, strength, forts, lbs,
 match: play signature drop n's content, DESIGN A18.17.13; workers inherit it through AGEBORN_SIGNATURES; the
-reports name the drop and content hash and go to reports/sig<n>/ unless --out). Unknown flags are refused.`;
+reports name the drop and content hash and go to reports/sig<n>/ unless --out), --mint (the same commands: play
+the Mint content, queue item 42, on top of the drop; workers inherit it through AGEBORN_MINT; forts then also
+measures the mint kind; the reports name the Mint and go to <dir>/mint/ unless --out). Unknown flags are refused.`;
 
 /** Flags every command takes. */
 const COMMON_FLAGS = ['out', 'gate', 'workers'];
 
 /** The flags of each command; anything else is a typo and must not silently start a default run. */
 export const COMMAND_FLAGS: Record<string, readonly string[]> = {
-  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant'],
-  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant'],
-  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures'],
-  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures'],
+  balance: ['mode', 'matches', 'mirror', 'cards', 'card-format', 'formats', 'tier', 'level', 'seed', 'bound', 'scenarios', 'patch', 'deck', 'signatures', 'live-rows', 'variant', 'mint'],
+  exploits: ['mode', 'matches', 'proxies', 'formats', 'tier', 'level', 'seed', 'a18', 'power-rows', 'lane', 'lane-matches', 'patch', 'signatures', 'variant', 'mint'],
+  strength: ['mode', 'matches', 'pairs', 'tiers', 'proxies', 'formats', 'general', 'level', 'seed', 'patch', 'signatures', 'mint'],
+  forts: ['mode', 'rows', 'kinds', 'formats', 'matches', 'matches-full', 'card-matches', 'card-ages', 'tier', 'level', 'seed', 'raw', 'patch', 'signatures', 'mint'],
   economy: ['days', 'seed', 'seeds', 'matches-per-day', 'formats', 'plan-days'],
   drops: ['mode', 'openings', 'streams', 'seed'],
   'replay-verify': [],
   csv: ['dir', 'raw', 'dry-run'],
-  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures'],
-  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures'],
+  lbs: ['mode', 'mirror', 'matches', 'proxies', 'format', 'tier', 'level', 'seed', 'patch', 'signatures', 'mint'],
+  match: ['format', 'seed', 'level', 'p0', 'p1', 'replay', 'signatures', 'mint'],
   gates: ['signatures', 'scenarios', 'seeds', 'from', 'patch'],
   formations: ['signatures', 'mode', 'pairs', 'formations', 'ages', 'tier', 'level', 'seed', 'breakers', 'breaker-seeds', 'forced', 'patch'],
   sigrows: ['signatures', 'mode', 'tiers', 'regions', 'short-seeds', 'level-seeds', 'mirror', 'formats', 'wp-regions', 'wp-levels', 'wp-seeds', 'level', 'seed', 'patch'],
@@ -215,7 +218,7 @@ function variantFlag(a: Args): string | undefined {
 
 /** The reports folder: `--out`, else `reports/` (a signature drop run: `reports/sig<n>/`). */
 function outDir(a: Args): string {
-  return str(a, 'out', dropReportDir(REPORTS_DIR, signatureDrop()));
+  return str(a, 'out', mintReportDir(dropReportDir(REPORTS_DIR, signatureDrop())));
 }
 
 /**
@@ -223,7 +226,9 @@ function outDir(a: Args): string {
  * (DESIGN A18.17.14: every report names its drop); a live run's report is written as it always was.
  */
 function finish(report: Report, sections: string[], a: Args): number {
-  const named: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  const dropped: Report = isDropRun() ? { ...report, title: dropTitle(report.title), params: { ...report.params, ...dropParams(patchedGameContent()) } } : report;
+  // `--mint` (queue item 42): the report names the Mint content and its hash.
+  const named: Report = isMintRun() ? { ...dropped, title: mintTitle(dropped.title), params: { ...dropped.params, mint: true, contentHash: patchedGameContent().hash } } : dropped;
   const files = writeReport(named, sections, outDir(a));
   printChecks(named);
   console.log(`report: ${files.md}`);
@@ -297,6 +302,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (patch !== '') process.env[PATCH_ENV] = path.resolve(patch);
   // `--signatures <n>`: signature drop n's content (DESIGN A18.17.13); workers inherit it through the environment.
   if (a.flags['signatures'] !== undefined) setSignatureDrop(parseDrop(String(a.flags['signatures'])));
+  // `--mint`: the Mint content (queue item 42, behind LIVE_MINT); workers inherit it through the environment.
+  if (bool(a, 'mint', false)) setMint(true);
   switch (command) {
     case 'balance': {
       const d = balanceDefaults(mode(a));
@@ -377,12 +384,13 @@ export async function main(argv: readonly string[]): Promise<number> {
       const rows = list(a, 'rows');
       for (const r of rows) if (!(FORT_ROW_GROUPS as readonly string[]).includes(r)) throw new Error(`unknown fort row group "${r}" (${FORT_ROW_GROUPS.join(', ')})`);
       const kinds = list(a, 'kinds');
-      for (const k of kinds) if (!(FORT_KINDS as readonly string[]).includes(k)) throw new Error(`unknown fort kind "${k}" (${FORT_KINDS.join(', ')})`);
+      const allowed = fortKindsFor(isMintRun());
+      for (const k of kinds) if (!(allowed as readonly string[]).includes(k)) throw new Error(`unknown fort kind "${k}" (${allowed.join(', ')}${isMintRun() ? '' : '; mint needs --mint'})`);
       const raw = str(a, 'raw', '');
       const report = await runForts({
         ...d,
         groups: rows.length > 0 ? (rows as FortRowGroup[]) : d.groups,
-        kinds: kinds.length > 0 ? (kinds as typeof d.kinds) : d.kinds,
+        kinds: kinds.length > 0 ? (kinds as typeof d.kinds) : allowed,
         formats: formatList(list(a, 'formats'), [...d.formats]),
         matches: int(a, 'matches', d.matches),
         matchesFull: int(a, 'matches-full', d.matchesFull),
