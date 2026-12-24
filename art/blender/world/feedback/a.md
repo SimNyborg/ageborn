@@ -156,3 +156,7 @@ All three items are in. At phone 1x the twin horns read as dark rock with snow-f
 Optional, no re-review:
 - The horns' couloirs run as nearly parallel white lines at even spacing. Vary their spacing and lengths, and let one or two branch.
 - Between the snout's blocks stand a few small rounded pale pillars, which read as little figures at 2x. Make them jagged shards, or remove them.
+
+## bronze.aegean_harbour round 4: PASS
+
+The second island's temple now stands on a level terrace cut into the summit, with a cut rock face and a retaining face under it, and the skyline runs flat under it before falling away. At desktop and at phone M and R it reads as a temple on its levelled crown, not balanced on a point, and the slopes no longer step at 1x. With the packed white town on its dark limestone headland, the merged olives and the moored galleys, the harbour holds together.
