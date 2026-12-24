@@ -735,7 +735,8 @@ AH_MID_E = math.radians(12.0)
 AH_SEA_Z = 58.0
 AH_LIGHT = (792.0, 300.0, 196.0)      # the lighthouse's fire basket (far)
 AH_SAIL_Y = -104.0                    # the sailing galley's waterline (far, screen lu)
-AH_MOORED = ((540.0, 150.0), (900.0, 156.0))
+AH_MOORED = ((-10.0, 150.0), (1236.0, 156.0))       # (round 1 nit: a mast crossed the town) moored clear of it at every pan
+AH_ROCK = dict(top=0x726D67, cliff=0x64605B, crack=0x504D4A)        # (round 1 #2) the headland's dark grey limestone
 
 
 def _scr(p, e):
@@ -775,7 +776,6 @@ def ah_back_paint(arr, f, normals):
 
 
 ah_back_paint.wants_normals = True
-back_paint.wants_depth = True
 
 
 def ah_sky(arr, f):
@@ -805,7 +805,8 @@ def _ah_head_z(x, y):
     if 120 < x < 700 and 280 < y < 560:
         yf = 304 + 5 * _wave(x * 1.3, 521)
         env = _ss(130, 260, x) * (1 - _ss(622, 660, x + 18 * _wave(y * 1.4, 522) - 0.25 * max(0.0, y - 330)))   # the cliff's edge wanders
-        H = 54 + 118 * _ss(190, 590, x) + 8 * _wave(x * 0.9, 523)
+        # (round 1 #2) an irregular skyline: a shoulder below the crown, a saddle between them
+        H = 54 + 118 * _ss(190, 590, x) + 12 * _wave(x * 0.9, 523) + 18 * math.exp(-((x - 400) / 42.0) ** 2) - 20 * math.exp(-((x - 482) / 30.0) ** 2)
         shelf = 10 * _ss(yf - 8, yf, y)                                     # the sea-worn shelf at the foot
         cliff = 30 * _ss(yf + 4, yf + 12, y)                                # the low sea cliff over it
         slope = 1.05 * max(0.0, y - yf - 12)
@@ -826,7 +827,7 @@ def _ah_head_pick(x, y):
     dz = max(abs(_ah_head_z(x + 3, y) - _ah_head_z(x - 3, y)), abs(_ah_head_z(x, y + 3) - _ah_head_z(x, y - 3))) / 6.0
     if dz > 1.6:
         return 2 if _wave(x * 3.4, 526) > 0.55 else 1                    # the cliff, its vertical cracks
-    if z > AH_SEA_Z + 20 and _wave(x * 1.7 + y * 2.3, 527) > 0.25:
+    if z > AH_SEA_Z + 20 and _wave(x * 1.7 + y * 2.3, 527) > 0.62:      # (round 1 #2) scrub in a few patches on the dark rock
         return 3
     return 0
 
@@ -843,7 +844,7 @@ def _ah_isle_z(x, y):
     return base + h * (1 - _ss(480, 515, y))
 
 
-def _ah_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None):
+def _ah_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None, windows="shutters", foot_color=None):
     """(item 56, the audit: a heap of dice with faces) a whitewashed house of the age: a crisp block with a flat roof and
     a parapet of its own height, a door at street level on one side, its window a pair of shutters set off the door's
     line (never two dots over a door). Returns the window's point (lit at night)."""
@@ -852,7 +853,7 @@ def _ah_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None):
     gd = pt.g(AH["door"], outline=0.0, highlight=False)
     gs = pt.g(AH["wood"], outline=0.0, highlight=False)
     if foot is not None and z - foot > 0.6:                                  # the footing down to the lower corner
-        kit.faceted_box(pt, AH["lime_dk"], (x, y, (z + foot) / 2), (w / 2 + 0.3, d / 2 + 0.3, (z - foot) / 2 + 0.8), yaw=yaw, outline=0.4)
+        kit.faceted_box(pt, foot_color or AH["lime_dk"], (x, y, (z + foot) / 2), (w / 2 + 0.3, d / 2 + 0.3, (z - foot) / 2 + 0.8), yaw=yaw, outline=0.4)
     # (round 1: the houses read as drums) square-cornered blocks in three values: the sunward face lit, the camera face
     # mid, the far side in shade
     kit.faceted_box(pt, wall, (x, y, z + h / 2), (w / 2, d / 2, h / 2), yaw=yaw, outline=0.45, k=(1.06, 0.97, 0.78))
@@ -869,6 +870,11 @@ def _ah_house(pt, x, y, z, w, h, d, yaw, wall, seed, foot=None):
         box(gd, at(side * w * 0.28, 3.6), (1.6, 0.4, 3.6), p=6, rot=(0, 0, yaw), cuts=1)
     wx = -side * w * rnd.uniform(0.12, 0.3)
     wz = h * rnd.uniform(0.55, 0.7)
+    if windows == "dark":                                                    # (Aegean round 1 #1) small dark windows off the centre line
+        box(gd, at(wx, wz), (1.1, 0.4, 1.4), p=8, rot=(0, 0, yaw), cuts=1)
+        if w > 18:
+            box(gd, at(-wx * 0.4 + side * w * 0.12, h * rnd.uniform(0.3, 0.42)), (1.0, 0.4, 1.2), p=8, rot=(0, 0, yaw), cuts=1)
+        return at(wx, wz)
     if rnd.random() < 0.45:                                                  # open: the dark opening, its shutters folded back
         box(gd, at(wx, wz), (1.3, 0.4, 1.8), p=6, rot=(0, 0, yaw), cuts=1)
         for k in (-1, 1):
@@ -889,8 +895,8 @@ def ah_far(st, P):
         L = rnd.uniform(7, 18) * (1.0 - (y - 200) / 1800)
         gw.capsule((x - L, y, AH_SEA_Z + 0.4), (x + L * rnd.uniform(0.6, 1.0), y, AH_SEA_Z + 0.4), 0.9, 0.9)
     # 2. the headland and the lighthouse islet: one ground sheet
-    gl, gl2, gl3, gsc = (pt.g(AH["lime"], outline=0.0), pt.g(AH["lime_dk"], outline=0.0), pt.g(mixc(AH["lime_dk"], AH["dark"], 0.35), outline=0.0),
-                         pt.g(mixc(AH["olive"], AH["lime"], 0.35), outline=0.0))
+    gl, gl2, gl3, gsc = (pt.g(AH_ROCK["top"], outline=0.0), pt.g(AH_ROCK["cliff"], outline=0.0), pt.g(AH_ROCK["crack"], outline=0.0),
+                         pt.g(mixc(AH["olive"], AH_ROCK["top"], 0.62), outline=0.0))
     kit.terrain_split((gl, gl2, gl3, gsc), 100, 900, 270, 580, _ah_head_z, _ah_head_pick, step_x=3.0, step_y=3.0, skirt=16.0)
     G = kit.Ground(gl, gl2, gl3, gsc)
     # surf at the rocks' feet
@@ -901,34 +907,34 @@ def ah_far(st, P):
             L = rnd.uniform(10, 22)
             gfo.capsule((x, yy + rnd.uniform(-3, 3), AH_SEA_Z + 0.9), (x + L, yy + rnd.uniform(-3, 3), AH_SEA_Z + 0.9), 1.5, 1.1)
             x += L + rnd.uniform(6, 28)
-    # 3. the town clinging to the headland's harbour slope: fewer, distinct houses of their own widths and heights, each
-    # on its ground with a footing, along stepped lanes (ramps of steps between the rows)
+    # 3. the town (round 1 #1: white drums standing apart in a grid) packed in tiers up the headland's harbour slope:
+    # crisp square blocks with flat roofs and low parapets that share their walls, each row's roofs the next row's
+    # terrace, of their own widths and heights; lanes as dark gaps stepping up between them; small dark windows
     lights = []
     trnd = random.Random(331)
-    for r, (y, x0, x1) in enumerate(((330, 318, 600), (358, 372, 606), (388, 440, 590))):
-        x = x0 + trnd.uniform(0, 14)
+    glane = pt.g(mixc(AH["dark"], AH_ROCK["cliff"], 0.4), outline=0.0, highlight=False)
+    for r, (y, x0, x1) in enumerate(((326, 312, 606), (346, 340, 612), (366, 372, 608), (386, 408, 606), (406, 444, 524))):
+        x = x0 + trnd.uniform(0, 10)
         i = 0
         while x < x1:
-            w = trnd.choice((24.0, 28.0, 34.0, 40.0))
-            h = trnd.choice((15.0, 19.0, 23.0, 27.0))
-            fz = kit.footprint_z(G, x + w / 2, y, w, 14, -4.0)
-            if fz is None or fz[1] < AH_SEA_Z + 12:
-                x += w + trnd.uniform(4, 10)
+            w = trnd.choice((14.0, 18.0, 22.0, 26.0, 32.0))
+            h = trnd.choice((12.0, 15.0, 18.0, 22.0, 25.0))
+            fz = kit.footprint_z(G, x + w / 2, y, w, 16, -4.0)
+            if fz is None or fz[1] < AH_SEA_Z + 10:
+                x += w
                 continue
-            p_ = _ah_house(pt, x + w / 2, y, fz[0], w, h, 14, -4.0, AH["white"] if (i + r) % 3 else AH["white2"], seed=r * 17 + i, foot=fz[1])
+            p_ = _ah_house(pt, x + w / 2, y, fz[0], w, h, 16, -4.0, AH["white"] if (i + r) % 3 else AH["white2"], seed=r * 17 + i, foot=fz[1],
+                           windows="dark", foot_color=AH_ROCK["cliff"])
             lights.append(p_)
-            if (i + r) % 5 == 2 and w >= 26:       # a barrel vault over a storeroom
-                pt.g(AH["white"], outline=0.4).lathe([(w * 0.4 * math.cos(math.pi / 2 * k / 6), w * 0.4 * math.sin(math.pi / 2 * k / 6)) for k in range(7)],
-                                                     (x + w / 2, y - 7, fz[0] + h), (x + w / 2, y + 7, fz[0] + h), segs=16, squash=(1.0, 0.5))
-            x += w + (trnd.uniform(16, 34) if trnd.random() < 0.5 else trnd.uniform(2, 5))
+            x += w
+            if trnd.random() < 0.2:                     # a lane: a dark gap stepping up the slope between two houses
+                lw = trnd.uniform(5, 8)
+                lz = G.at(x + lw / 2, y, fz[0])
+                glane.blob((x + lw / 2, y + 2, lz + h * 0.4), (lw / 2 + 0.6, 7, h * 0.45), p=6, cuts=1)
+                x += lw
             i += 1
     for p_ in lights[::3]:
         st.light(p_, 4)
-    gstp = pt.g(AH["lime"], outline=0.35)
-    for lx_ in (372, 506):                                                   # the stepped lanes up the slope
-        zs = [G.at(lx_, 314 + k * 10, AH_SEA_Z + 20) for k in range(9)]
-        for k in range(8):
-            box(gstp, (lx_, 316 + k * 10, zs[k] + 0.6), (4.6, 5.0, 1.2), p=8, rot=(0, 0, -4), cuts=1)
     # the shrine at the crown: a small temple of the age on its platform (kit.temple's gable fixed in job 6)
     cz, _ = kit.footprint_z(G, 560, 430, 60, 28)
     kit.temple(pt, 560, 430, cz - 2, 60, 28, 46, 4, yaw=-4, stone=AH["white"], roof=AH["terracotta"], trim=AH["lime"], dark=AH["dark"])
@@ -983,8 +989,33 @@ def ah_far_paint(arr, f, depth, normals):
     shade; a cloud's shade on the second island."""
     from world.scenes import skypaint
     arr = skypaint.sun_shade(arr, normals, kl=0.12, ks=0.3)
-    return skypaint.ground_light(arr, f, shadows=[(1240, 440, 300, 90)], lights=[(440, 380, 300, 100)], top=160, bottom=900, shade=0x4E5260,
-                                 sun=0xFFF4E0, ks=0.2, kl=0.1, seed=545, depth=depth)
+    arr = skypaint.ground_light(arr, f, shadows=[(1240, 440, 300, 90)], lights=[(440, 380, 300, 100)], top=160, bottom=900, shade=0x4E5260,
+                                sun=0xFFF4E0, ks=0.2, kl=0.1, seed=545, depth=depth)
+    return _ah_cliff_marks(arr, depth, normals)
+
+
+def _ah_cliff_marks(arr, depth, normals):
+    """(round 1 #2) The headland's cliff faces broken by vertical cracks (dark) and ledges (a lit lip over a dark line)."""
+    import numpy as np
+    X, Y, Z = depth[..., 0], depth[..., 1], depth[..., 2]
+    nz = normals[..., 2]
+    lum = arr[..., 0] * 0.3 + arr[..., 1] * 0.59 + arr[..., 2] * 0.11
+    k = (depth[..., 3] > 0.5) & (X > 120) & (X < 880) & (Y < 580) & (Z > AH_SEA_Z + 3) & (np.abs(nz) < 0.55) & (lum < 0.56)   # rock, not the houses
+    ph = np.sin(X * 0.031) * 3.0 + np.sin(X * 0.083) * 1.5
+    # irregular joints: their spacing wanders, some stop part-way; the ledges run in broken lengths and tilt a little
+    u = X * 0.055 + 0.9 * np.sin(X * 0.021) + 0.4 * np.sin(X * 0.067 + 1.3) + ph * 0.05
+    crack = np.clip(1.0 - np.abs(u % 1.0 - 0.5) / 0.07, 0, 1) * (np.sin(np.floor(u) * 2.7 + Z * 0.06) > -0.1)
+    zz = (Z + 6.0 * np.sin(X * 0.023) + 0.08 * X) / 17.0
+    fr = zz % 1.0
+    run = np.sin(X * 0.045 + np.floor(zz) * 1.9) > 0.1
+    ledge_dk = np.clip(1.0 - np.abs(fr - 0.08) / 0.06, 0, 1) * run
+    ledge_lt = np.clip(1.0 - np.abs(fr - 0.16) / 0.05, 0, 1) * run
+    out = arr.copy()
+    d = (k * np.maximum(crack * 0.32, ledge_dk * 0.26))[..., None]
+    out[..., :3] = out[..., :3] * (1.0 - d)
+    l_ = (k * ledge_lt * 0.14)[..., None]
+    out[..., :3] = np.clip(out[..., :3] * (1.0 + l_), 0, 1)
+    return out
 
 
 ah_far_paint.wants_depth = True
@@ -1006,9 +1037,11 @@ def ah_mid(st, P):
     box(pt.g(AH["quay"], outline=0.0), (600, 70, 24), (930, 40, 24), p=6, cuts=2)
     kit.dry_wall(pt.g(AH["quay_dk"], outline=0.4), -300, 1500, 108, 34, 14, seed=5, block=16)
     # land at both ends: rocky banks with cypresses and olives
-    gl = pt.g(AH["lime_dk"], outline=0.3)
-    for x, rx in ((-200, 140), (1360, 160)):
-        rock(gl, (x, 120, 30), (rx, 70, 44), seed=int(x) % 97, jag=0.1, p=2.4)
+    # (round 1 nit: rounded rocks) limestone ledges in jointed faceted blocks, stepping down to the water
+    for k, (cx, cy, rx, ry, z1) in enumerate(((-250, 130, 90, 60, 66), (-170, 110, 46, 40, 52), (1430, 132, 96, 62, 70), (1352, 110, 50, 42, 54))):
+        plan = [(cx - rx, cy - ry), (cx + rx * 0.9, cy - ry * 1.1), (cx + rx, cy + ry), (cx - rx * 1.05, cy + ry * 0.9)]
+        kit.faceted_mesa(pt, AH["lime_dk"] if k % 2 else mixc(AH["lime_dk"], AH["dark"], 0.2), plan, 26, z1, inset=rx * 0.18, outline=0.4,
+                         seed=600 + k, jag=5.0, tiers=((26 + (z1 - 26) * 0.5, rx * 0.06),))
     gc, gc2, gt = pt.g(AH["cypress"], outline=0.5), pt.g(AH["cypress_dk"], outline=0.5), pt.g(AH["trunk"], outline=0.4)
     # (job 5: a pair and two lone ones, in place of nine in a row along the shore)
     for i, (x, y, h) in enumerate(((-206, 90, 152), (-182, 98, 116), (60, 80, 164), (1300, 90, 140))):   # (job 6: on the quay or bank)
@@ -1040,9 +1073,13 @@ def ah_mid(st, P):
         gwd2.capsule((tx - 4, 44, 44), (tx, 44, 52), 0.9)
         gwd2.capsule((tx + 4, 44, 44), (tx, 44, 52), 0.9)
     gwd.capsule((hx - 116, 44, 53), (hx - 52, 44, 53), 1.8, 1.4)
-    go, got = pt.g(AH["olive"], outline=0.5), pt.g(AH["trunk"], outline=0.4)
-    for i, x in enumerate((-60, 1180, 1440)):
-        kit.olive(go, got, x, 96, 2.0, seed=700 + i, z=44)
+    # (round 1 #3: balls) the olives at the quay's ends grown with the Hill Temples builder
+    got = pt.g(AH["trunk"], outline=0.4)
+    gol, gol2, gol3 = pt.g(AH["olive"], outline=0.4), pt.g(mixc(AH["olive"], 0x5E6A50, 0.35), outline=0.4), pt.g(mixc(AH["olive"], 0xFFFFFF, 0.15), outline=0.4)
+    for i, (x, h) in enumerate(((-84, 78), (1188, 66))):
+        _olive(got, gol, gol2, x, 96, 44, h, seed=700 + i, lean=(-0.15, 0.2)[i], gl3=gol3)
+    for i, (mx, my) in enumerate(AH_MOORED):           # the moored galleys (props): tagged so the guard keeps them off the town
+        st.mark(f"moored galley {i + 1}", "near", (mx - 70, my - 10, 38), (mx + 70, my + 10, 112))
     # bollards, amphorae, crates, coiled ropes along the quay
     gbo = pt.g(AH["dark"], outline=0.4)
     for x in range(-200, 1480, 120):
@@ -1201,7 +1238,6 @@ def sb_back_paint(arr, f, normals):
 
 
 sb_back_paint.wants_normals = True
-back_paint.wants_depth = True
 
 
 def sb_sky(arr, f):

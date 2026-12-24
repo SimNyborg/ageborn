@@ -380,6 +380,23 @@ upward; the termite mounds are irregular leaning chimneys with one to three side
 both the ridge humps and the kopjes (`docs/requests/world56-a-savanna-kit.md`).
 Sizes: total 103,479 B, props 14,100 B, json 3,069 B. No lint line. Guard tests 51/51.
 
+### Aegean Harbour (`bronze.aegean_harbour`), round 1
+
+1. **The town.** Rebuilt as five packed tiers up the harbour slope: crisp square blocks (`_ah_house`, three-value
+   faceted walls) with flat roofs and low parapets, sharing their walls, each row standing higher on the slope so its
+   roofs make the next row's terrace; widths 14 to 32 lu and heights 12 to 25 lu drawn per block; lanes as dark gaps
+   between houses about one block in five; small dark rectangular windows off the centre line (a `windows="dark"`
+   option, so Hill Temples' village stays as it passed). The old stepped-lane boxes and barrel vaults are gone.
+2. **The headland.** Dark grey limestone (`AH_ROCK`: top 0x726D67, cliff 0x64605B, cracks 0x504D4A, about two value
+   steps under the sea), scrub in a few patches only; the skyline has a shoulder below the crown and a saddle between
+   them; the cliff faces carry irregular vertical joints and broken, slightly tilted ledges painted per pixel on the
+   rock only (`_ah_cliff_marks`); the surf line stays at its foot. The white town and the temple now stand on dark rock.
+3. **The olives** at the quay's ends use `_olive` from Hill Temples.
+
+Nits: the moored galleys moved to x -10 and 1236, clear of the town at every pan, and are tagged near (the guard
+passes); the banks at the quay's ends are jointed faceted limestone ledges stepping down to the water.
+Sizes: total 79,587 B. No lint line. Guard tests 51/51.
+
 ## Commits
 
 | Scene | Commit |
