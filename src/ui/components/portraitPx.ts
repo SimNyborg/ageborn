@@ -42,6 +42,19 @@ export type PortraitFit = 'cover' | 'contain';
  * through the whole list keeps only the full sizes near the view (the UI's caches and the provider's).
  */
 export const PORTRAIT_NEAR_MARGIN = '200%';
+
+/**
+ * The one switch for a long list's lazy portraits (above, and the UI's byte-bounded caches in `kit.ts`). Off: every
+ * card tile asks for its full size as it mounts and the UI keeps every portrait it has drawn, as in R2 (a4d632b).
+ *
+ * Off since REVIEW's R3 (job 11): on a phone-speed CPU (4x slower) a scroll started as the Collection appeared met
+ * bare tiles at about 1 fps while the previews were still drawing, where R2's eager drawing, which shows the list only
+ * once every portrait is drawn, scrolled at 13 fps. It turns on with the art provider's preview sheet
+ * (`portrait({ ..., preview: true })`), once the list's tiles use it and the ship gate passes: at 4x CPU and
+ * 844 x 390 on 3x, a 300 px/s scroll started as the list appears shows no bare tile at about 10 fps or more, the list
+ * appears no later than R2's, and the CPU x1 proofs hold (`docs/art-round/reports/polish.md`, section 15).
+ */
+export const LIST_PORTRAITS_LAZY = false;
 /** The margin within which a list's tile asks for its full-size portrait (half a view ahead on every side). */
 export const PORTRAIT_SHOW_MARGIN = '50%';
 /** The size of a list tile's preview portrait (px): enough to show the card's colours and shape for a moment. */

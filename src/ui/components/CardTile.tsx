@@ -31,7 +31,7 @@ import { AGE_COLOR, ArrowUpIcon, CheckIcon, CoinIcon, LockIcon, RARITY_COLOR, Ra
 import { useKit, usePortrait } from './kit';
 import type { CardKeywords } from './keyword';
 import { CopiesBar } from './Meters';
-import { usePortraitPx } from './portraitPx';
+import { LIST_PORTRAITS_LAZY, usePortraitPx } from './portraitPx';
 import { ReachGlyphIcon, ReloadGlyph } from './PowerGlyphs';
 import type { ReachGlyph } from './powerInfo';
 
@@ -111,16 +111,16 @@ export function CardArt(p: {
   // role glyph stands in (docs/requests/wp4-portrait-plate-contract.md). The portrait is asked for at the size the
   // box shows it on this screen (`portraitPx.ts`); `size` is only the drawing size of the fallbacks.
   const fortArt = p.fortKind !== undefined && !FORT_PORTRAITS;
-  // a tile asks once it is near its scroller's view: a long list (the Collection) draws what is near the screen
-  const [px, box] = usePortraitPx(Math.round(p.size * 2), 'cover', true);
-  // a tile back on its preview (far from the view) lets go of its full size
+  // With the lazy list on (`LIST_PORTRAITS_LAZY`), a tile asks once it is near its scroller's view, and a tile back
+  // on its preview (far from the view) lets go of its full size; off (R2's way), every tile asks for its size at once.
+  const [px, box] = usePortraitPx(Math.round(p.size * 2), 'cover', LIST_PORTRAITS_LAZY);
   const url = usePortrait(fortArt ? '' : p.card, {
     skin: p.skin ?? null,
     foil: 'none',
     size: px,
     plate: !p.silhouette && p.plate !== false,
     ...(p.side ? { side: p.side } : {}),
-    release: true,
+    release: LIST_PORTRAITS_LAZY,
   });
   const age = AGE_COLOR[p.age];
   return (

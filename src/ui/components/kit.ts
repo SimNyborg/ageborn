@@ -13,7 +13,7 @@ import type { ArtProvider, CardId, Foil, Side, SkinId } from '@/contracts';
 import { i18n } from '@/i18n';
 import { createContext } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
-import { PORTRAIT_PREVIEW_PX } from './portraitPx';
+import { LIST_PORTRAITS_LAZY, PORTRAIT_PREVIEW_PX } from './portraitPx';
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -139,13 +139,15 @@ export class UrlCache {
  */
 export const UI_PORTRAIT_BYTES = 8_000_000;
 export const UI_PREVIEW_BYTES = 4_000_000;
-const portraitCache = new UrlCache(UI_PORTRAIT_BYTES);
-const previewCache = new UrlCache(UI_PREVIEW_BYTES);
+/** The bounds above hold with the lazy list (`LIST_PORTRAITS_LAZY`); without it the UI keeps every portrait, as in R2. */
+const bound = (bytes: number): number => (LIST_PORTRAITS_LAZY ? bytes : Number.POSITIVE_INFINITY);
+const portraitCache = new UrlCache(bound(UI_PORTRAIT_BYTES));
+const previewCache = new UrlCache(bound(UI_PREVIEW_BYTES));
 /**
  * The last portrait loaded for each picture (card, skin, foil, plate, side) at any size: shown while another loads.
  * Within 4 MB, so it never keeps alive what the caches above let go of.
  */
-const latestPortrait = new UrlCache(4_000_000);
+const latestPortrait = new UrlCache(bound(4_000_000));
 
 function cacheFor(size: number): UrlCache {
   return size <= PORTRAIT_PREVIEW_PX ? previewCache : portraitCache;
