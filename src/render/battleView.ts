@@ -1848,8 +1848,10 @@ export class BattleView {
     this.layers.world.scale.set(t.scale);
     this.viewL = -t.x / t.scale;
     this.viewR = this.viewL + this.camera.layout.width / t.scale;
-    // The backdrop's layers scroll at their parallax factors (A17.7); it is told the visible range.
-    (this.backdrop as BackdropView & { setView?(left: number, width: number, above: number): void }).setView?.(this.viewL, this.viewR - this.viewL, t.y / t.scale);
+    // The backdrop's layers scroll at their parallax factors (A17.7); it is told the visible range and the world height the
+    // HUD's top band covers (its far and mid strips fit under it: owner item 56).
+    (this.backdrop as BackdropView & { setView?(left: number, width: number, above: number, hud: number): void }).setView?.(
+      this.viewL, this.viewR - this.viewL, t.y / t.scale, this.camera.layout.topBarH / t.scale);
     this.backdrop.update(gameDt);
     // Thunderstorm skin: thunder follows each lightning strike, later and softer the farther it is
     // from the view (audit 2026-10-01: the lightning was silent). Presentation only.

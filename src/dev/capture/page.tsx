@@ -92,6 +92,8 @@ interface Opts extends CaptureOptions {
   maxAbove: number | null;
   /** Lu the camera may show past each world end (the art runs a little further than the battle camera shows). */
   edge: number;
+  /** The battle HUD's insets to frame under (`insets=top,bottom`), or none. */
+  insets: { top: number; bottom: number } | null;
 }
 
 function pageOptions(search: string): Opts {
@@ -112,7 +114,14 @@ function pageOptions(search: string): Opts {
     bg: bg && /^[0-9a-f]{6}$/i.test(bg) ? parseInt(bg, 16) : 0x1b1a2e,
     maxAbove: Number(q.get('maxAbove')) > 0 ? Number(q.get('maxAbove')) : null,
     edge: Math.max(0, Math.min(200, Number(q.get('edge')) || 0)),
+    insets: hudInsets(q.get('insets')),
   };
+}
+
+/** `insets=top,bottom` (CSS px): the battle HUD's measured insets, so a capture frames the backdrop as under the HUD. */
+function hudInsets(v: string | null): { top: number; bottom: number } | null {
+  const n = (v ?? '').split(',').map(Number);
+  return n.length === 2 && n.every((x) => Number.isFinite(x) && x >= 0) ? { top: n[0]!, bottom: n[1]! } : null;
 }
 
 /** Stamps commands for the next tick, as the session does. */
@@ -441,6 +450,7 @@ export default function CapturePage() {
         seed: opts.seed,
       });
       view.resize(width, height);
+      if (opts.insets) view.setHudInsets(opts.insets);
       app.stage.addChild(view.root);
       if (!opts.bars) view.layers.bars.visible = false;
       quietView(view, opts);

@@ -29,7 +29,7 @@ from ageborn_art.geometry import Geo
 from ageborn_art.rig import Rig
 
 from world.common import _jitter, box, cyl, rock  # noqa: F401  (re-exported for the age modules)
-from world.scenes import kit, lint
+from world.scenes import kit, lint, skyline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
@@ -722,6 +722,9 @@ def render_scene(sc, out, install=True, log=print):
             sizes["props"], q = save_webp_budget(arr, p, BUDGET["props"], q=90)
             log(f"[{tag}.props] {sizes['props'] / 1024:.1f} KB (q{q}), {len(frames)} frames")
             doc["props"] = {"image": "props.webp", "frames": frames, "sprites": compact_sprites(sprites)}
+    # (job 6, owner item 56) each far and mid strip's skyline, art and props: the runtime fits them under the HUD by it
+    for layer, t in skyline.tops_for(doc, arrays).items():
+        doc[layer]["top"] = t
     if lights:
         doc["lights"] = compact_lights(lights)
     doc["hints"] = sc.hints
