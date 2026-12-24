@@ -8,7 +8,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CardId } from '@/contracts';
-import { clearPortraitCache, defaultKit, UiKitContext, usePortrait, type PortraitRequest } from '../kit';
+import { clearPortraitCache, defaultKit, portraitCacheStats, providerDropPortrait, UiKitContext, UrlCache, usePortrait, type PortraitRequest } from '../kit';
 import { listSpeed, noteListScroll, portraitPx, PORTRAIT_FLING_PX_S, PORTRAIT_FRAME_BUDGET, PORTRAIT_PX_MAX, PORTRAIT_SETTLE_MS, watchPortraitBox } from '../portraitPx';
 import { installDom, type FakeElement } from '../../screens/test/dom';
 
@@ -215,6 +215,32 @@ describe('watchPortraitBox: following the box', () => {
     expect(seen).toEqual([48, 144]);
   });
 
+  it('goes back to its preview two screens away, and asks for its size again once it is about to show', () => {
+    const l = listView();
+    const seen: number[] = [];
+    const t = l.tile(seen);
+    t.far.cb([{ isIntersecting: true }]);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    l.flush();
+    // about to show at once: the full size goes first, and no preview is asked for
+    expect(seen).toEqual([144]);
+    // scrolled half a screen away: still within two screens, it keeps its full size
+    t.show.cb([{ isIntersecting: false }]);
+    l.flush();
+    expect(seen).toEqual([144]);
+    // two screens away: back to the preview, at once
+    t.far.cb([{ isIntersecting: false }]);
+    expect(seen).toEqual([144, 48]);
+    // back near, then about to show: its full size on its turn
+    t.far.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([144, 48]);
+    t.show.cb([{ isIntersecting: true }]);
+    l.flush();
+    expect(seen).toEqual([144, 48, 144]);
+  });
+
   it('reports the fallback where there is no layout (the unit tests’ DOM)', () => {
     const seen: number[] = [];
     watchPortraitBox({ ownerDocument: {} } as unknown as HTMLElement, 88, 'cover', (px) => seen.push(px));
@@ -274,5 +300,97 @@ describe('usePortrait: nothing asked before the box is measured', () => {
       await Promise.resolve();
     });
     expect(container.querySelector('[data-testid="pic"]')?.getAttribute('src')).toBe('bonker@208');
+  });
+
+  it('with `release`, a smaller size replacing a larger one lets go of the larger, here and in the provider', async () => {
+    container = installDom().container;
+    const calls: number[] = [];
+    const dropped: number[] = [];
+    const portrait = (o: PortraitRequest): Promise<string> => {
+      calls.push(o.size);
+      return Promise.resolve(`bonker@${o.size}`);
+    };
+    const kit = { ...defaultKit, portrait, dropPortrait: (o: PortraitRequest) => void dropped.push(o.size) };
+    function Tile(p: { size: number }) {
+      const url = usePortrait('bonker' as CardId, { size: p.size, release: true });
+      return <img data-testid="pic" src={url ?? ''} />;
+    }
+    const show = async (size: number): Promise<string> => {
+      await act(async () => {
+        render(
+          <UiKitContext.Provider value={kit}>
+            <Tile size={size} />
+          </UiKitContext.Provider>,
+          container as unknown as HTMLElement,
+        );
+        await Promise.resolve();
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      return container.querySelector('[data-testid="pic"]')?.getAttribute('src') ?? '';
+    };
+    expect(await show(48)).toBe('bonker@48');
+    expect(await show(224)).toBe('bonker@224');
+    expect(dropped).toEqual([]);
+    expect(portraitCacheStats().full.entries).toBe(1);
+    // back on its preview (far from the view): the preview at once, the full size let go of
+    expect(await show(48)).toBe('bonker@48');
+    expect(dropped).toEqual([224]);
+    expect(portraitCacheStats().full.entries).toBe(0);
+    expect(calls).toEqual([48, 224]);
+    // about to show again: asked for again
+    expect(await show(224)).toBe('bonker@224');
+    expect(calls).toEqual([48, 224, 224]);
+  });
+
+  it('without `release`, a smaller size lets go of nothing', async () => {
+    container = installDom().container;
+    const dropped: number[] = [];
+    const portrait = (o: PortraitRequest): Promise<string> => Promise.resolve(`bonker@${o.size}`);
+    const kit = { ...defaultKit, portrait, dropPortrait: (o: PortraitRequest) => void dropped.push(o.size) };
+    for (const size of [48, 224, 48]) {
+      await act(async () => {
+        render(
+          <UiKitContext.Provider value={kit}>
+            <Pic size={size} />
+          </UiKitContext.Provider>,
+          container as unknown as HTMLElement,
+        );
+        await Promise.resolve();
+      });
+    }
+    expect(dropped).toEqual([]);
+  });
+});
+
+describe('UrlCache: the UI’s portraits within a byte bound', () => {
+  it('keeps the most recently used within its bound, a get counting as a use and a peek not', () => {
+    const c = new UrlCache(10);
+    c.set('a', 'aaaa');
+    c.set('b', 'bbbb');
+    expect(c.bytes).toBe(8);
+    c.get('a');
+    c.peek('b');
+    // 'b' is now the least recently used
+    c.set('c', 'cccc');
+    expect([c.peek('a'), c.peek('b'), c.peek('c')]).toEqual(['aaaa', undefined, 'cccc']);
+    expect(c.bytes).toBe(8);
+    c.set('a', 'aaaaaa');
+    expect(c.bytes).toBe(10);
+    c.delete('c');
+    expect([c.size, c.bytes]).toEqual([1, 6]);
+  });
+
+  it('finds the provider’s drop only where it has one', () => {
+    const drops: number[] = [];
+    const art = { dropPortrait(o: PortraitRequest): boolean {
+      drops.push(o.size);
+      return true;
+    } };
+    const wired = providerDropPortrait(art);
+    expect(Object.keys(providerDropPortrait({}))).toEqual([]);
+    wired.dropPortrait?.({ card: 'bonker' as CardId, foil: 'none', size: 224 });
+    expect(drops).toEqual([224]);
   });
 });

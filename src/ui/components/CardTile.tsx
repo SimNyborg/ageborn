@@ -113,7 +113,15 @@ export function CardArt(p: {
   const fortArt = p.fortKind !== undefined && !FORT_PORTRAITS;
   // a tile asks once it is near its scroller's view: a long list (the Collection) draws what is near the screen
   const [px, box] = usePortraitPx(Math.round(p.size * 2), 'cover', true);
-  const url = usePortrait(fortArt ? '' : p.card, { skin: p.skin ?? null, foil: 'none', size: px, plate: !p.silhouette && p.plate !== false, ...(p.side ? { side: p.side } : {}) });
+  // a tile back on its preview (far from the view) lets go of its full size
+  const url = usePortrait(fortArt ? '' : p.card, {
+    skin: p.skin ?? null,
+    foil: 'none',
+    size: px,
+    plate: !p.silhouette && p.plate !== false,
+    ...(p.side ? { side: p.side } : {}),
+    release: true,
+  });
   const age = AGE_COLOR[p.age];
   return (
     <span

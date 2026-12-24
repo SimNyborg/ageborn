@@ -38,6 +38,8 @@ export type PortraitFit = 'cover' | 'contain';
  * about 2.5 MB) about 2 s after the list mounts at desktop speed; the stills' decoding on the main thread bounds that.
  * Within {@link PORTRAIT_SHOW_MARGIN} a tile asks for its full size, which replaces the preview as it lands, unless the
  * list is being flung ({@link PORTRAIT_FLING_PX_S}). Both go through a per-frame budget ({@link PORTRAIT_FRAME_BUDGET}).
+ * Beyond {@link PORTRAIT_NEAR_MARGIN} again, a tile goes back to its preview and lets go of its full size, so a scroll
+ * through the whole list keeps only the full sizes near the view (the UI's caches and the provider's).
  */
 export const PORTRAIT_NEAR_MARGIN = '200%';
 /** The margin within which a list's tile asks for its full-size portrait (half a view ahead on every side). */
@@ -180,9 +182,10 @@ export function portraitPx(w: number, h: number, dpr: number, fit: PortraitFit =
  * at first, when it shows); a box that grows later (a resize, a zoom, a move to a sharper screen) reports the larger
  * size once it has settled ({@link PORTRAIT_SETTLE_MS}); a box that shrinks keeps its sharper picture. With `near` (a
  * long list's tile), it reports the preview size on its turn (near the view first), then from
- * {@link PORTRAIT_SHOW_MARGIN} on its measured size (once near, it stays so), each on its turn in the per-frame budget
- * ({@link PORTRAIT_FRAME_BUDGET}) and the full size never while the list is flung ({@link PORTRAIT_FLING_PX_S}). Where
- * there is no layout to measure (the unit tests' DOM) it reports `fallback`. Returns the stop function.
+ * {@link PORTRAIT_SHOW_MARGIN} on its measured size, each on its turn in the per-frame budget
+ * ({@link PORTRAIT_FRAME_BUDGET}) and the full size never while the list is flung ({@link PORTRAIT_FLING_PX_S}); once
+ * it is beyond {@link PORTRAIT_NEAR_MARGIN} again, it goes back to the preview size, so its full size can be let go of.
+ * Where there is no layout to measure (the unit tests' DOM) it reports `fallback`. Returns the stop function.
  */
 export function watchPortraitBox(el: HTMLElement, fallback: number, fit: PortraitFit, set: (px: number) => void, near = false): () => void {
   const view = el.ownerDocument?.defaultView;
@@ -220,8 +223,6 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
         }
         if (listSpeed(list, nowOf(view)) > PORTRAIT_FLING_PX_S) return 'defer';
         fullQueued = false;
-        far.disconnect();
-        show.disconnect();
         stop = watchPortraitBox(el, fallback, fit, set);
         return 'done';
       },
@@ -232,7 +233,18 @@ export function watchPortraitBox(el: HTMLElement, fallback: number, fit: Portrai
     const far = new view.IntersectionObserver(
       (entries) => {
         isNear = last(entries);
-        if (isNear && !previewed && !stop) queueJob(view, nearPreviews, nearPreview);
+        if (isNear) {
+          if (!previewed && !stop) queueJob(view, nearPreviews, nearPreview);
+          return;
+        }
+        // two screens away, a tile on its full size goes back to its preview, so the full size can be let go of
+        // (`usePortrait`'s `release`); it asks again once it is about to show
+        if (stop) {
+          stop();
+          stop = null;
+          previewed = true;
+          set(PORTRAIT_PREVIEW_PX);
+        }
       },
       { root, rootMargin: PORTRAIT_NEAR_MARGIN },
     );

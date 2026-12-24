@@ -12,7 +12,8 @@
 import type { ArtProvider, CardId, Foil, Side, SkinId } from '@/contracts';
 import { i18n } from '@/i18n';
 import { createContext } from 'preact';
-import { useContext, useEffect, useState } from 'preact/hooks';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { PORTRAIT_PREVIEW_PX } from './portraitPx';
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
@@ -24,11 +25,25 @@ export type Translate = (key: string, params?: Record<string, string | number>) 
  */
 export type PortraitRequest = Parameters<ArtProvider['portrait']>[0] & { plate?: boolean };
 export type PortraitFn = (o: PortraitRequest) => Promise<string>;
+/**
+ * Lets the art provider go of a portrait the UI no longer shows at that size (the provider's `dropPortrait`,
+ * duck-typed: SIG-ART's byte-bounded cache, `src/visuals/portraitCache.ts`).
+ */
+export type DropPortraitFn = (o: PortraitRequest) => void;
+
+/** The art provider's `dropPortrait` as a {@link DropPortraitFn}, when it has one (duck-typed: it is not in the contract). */
+export function providerDropPortrait(art: object): { dropPortrait: DropPortraitFn } | Record<string, never> {
+  const drop = (art as { dropPortrait?: unknown }).dropPortrait;
+  if (typeof drop !== 'function') return {};
+  return { dropPortrait: (o) => void (drop as (o: PortraitRequest) => unknown).call(art, o) };
+}
 
 export interface UiKit {
   t: Translate;
   locale: string;
   portrait: PortraitFn | null;
+  /** Optional: a long list's far tiles let go of their full sizes through it (`usePortrait`'s `release`). */
+  dropPortrait?: DropPortraitFn;
   reduceMotion: boolean;
   /** `pitchBp` (10000 = as recorded) raises a caller-pitched sound, e.g. each star a step higher (MR-41). */
   sound?: (id: string, o?: { pitchBp?: number }) => void;
@@ -58,14 +73,111 @@ export function useT(): Translate {
  */
 export const PortalContext = createContext<{ current: HTMLElement | null }>({ current: null });
 
-const portraitCache = new Map<string, string>();
-/** The last portrait loaded for each picture (card, skin, foil, plate, side) at any size: shown while another loads. */
-const latestPortrait = new Map<string, string>();
+/**
+ * Data URLs by key within a byte bound, the least recently used going first. A data URL is ASCII, which the engines
+ * store one byte a character, so its length is its size.
+ */
+export class UrlCache {
+  private readonly urls = new Map<string, string>();
+  private held = 0;
+
+  constructor(readonly bound: number) {}
+
+  /** Bytes held now. */
+  get bytes(): number {
+    return this.held;
+  }
+
+  get size(): number {
+    return this.urls.size;
+  }
+
+  /** The URL under `key`, now the most recently used. */
+  get(key: string): string | undefined {
+    const url = this.urls.get(key);
+    if (url !== undefined) {
+      this.urls.delete(key);
+      this.urls.set(key, url);
+    }
+    return url;
+  }
+
+  /** The URL under `key`, leaving the order as it is. */
+  peek(key: string): string | undefined {
+    return this.urls.get(key);
+  }
+
+  set(key: string, url: string): void {
+    this.delete(key);
+    this.urls.set(key, url);
+    this.held += url.length;
+    for (const [k, u] of this.urls) {
+      if (this.held <= this.bound) break;
+      this.urls.delete(k);
+      this.held -= u.length;
+    }
+  }
+
+  delete(key: string): void {
+    const url = this.urls.get(key);
+    if (url === undefined) return;
+    this.urls.delete(key);
+    this.held -= url.length;
+  }
+
+  clear(): void {
+    this.urls.clear();
+    this.held = 0;
+  }
+}
+
+/**
+ * The portraits the UI keeps so a remounted or resized card shows its picture at once, within byte bounds (REVIEW's
+ * R3: a scroll through the Collection kept every full size it drew): full sizes within 8 MB and previews (a long
+ * list's 48 px, every card's within 2 MB) within 4 MB, apart, so a run of full sizes never pushes the previews out. The
+ * provider keeps its own bounded cache; a size this one let go of is asked of it again.
+ */
+export const UI_PORTRAIT_BYTES = 8_000_000;
+export const UI_PREVIEW_BYTES = 4_000_000;
+const portraitCache = new UrlCache(UI_PORTRAIT_BYTES);
+const previewCache = new UrlCache(UI_PREVIEW_BYTES);
+/**
+ * The last portrait loaded for each picture (card, skin, foil, plate, side) at any size: shown while another loads.
+ * Within 4 MB, so it never keeps alive what the caches above let go of.
+ */
+const latestPortrait = new UrlCache(4_000_000);
+
+function cacheFor(size: number): UrlCache {
+  return size <= PORTRAIT_PREVIEW_PX ? previewCache : portraitCache;
+}
+
+/** What the UI's portrait caches hold (bytes and entries; the tests and the dev memory proof). */
+export function portraitCacheStats(): { full: { bytes: number; entries: number }; preview: { bytes: number; entries: number }; latest: { bytes: number; entries: number } } {
+  const s = (c: UrlCache): { bytes: number; entries: number } => ({ bytes: c.bytes, entries: c.size });
+  return { full: s(portraitCache), preview: s(previewCache), latest: s(latestPortrait) };
+}
 
 /** Clears cached portrait URLs (tests, or after the art provider changes). */
 export function clearPortraitCache(): void {
   portraitCache.clear();
+  previewCache.clear();
   latestPortrait.clear();
+}
+
+/** A portrait a card shows: what the UI lets go of when a smaller size replaces it (`usePortrait`'s `release`). */
+interface Shown {
+  picture: string;
+  key: string;
+  size: number;
+  req: PortraitRequest;
+  url: string;
+}
+
+function letGo(s: Shown, drop: DropPortraitFn | undefined): void {
+  const c = cacheFor(s.size);
+  if (c.peek(s.key) === s.url) c.delete(s.key);
+  if (latestPortrait.peek(s.picture) === s.url) latestPortrait.delete(s.picture);
+  drop?.(s.req);
 }
 
 /**
@@ -73,41 +185,60 @@ export function clearPortraitCache(): void {
  * (card, skin, foil, size, plate, side). `side: 1` paints the team areas in the opponent's colour.
  * `size` 0 asks for nothing yet (the box is not measured: `usePortraitPx`); until the asked size has loaded, the same
  * picture at another size shows if one has loaded before, so a remounted or resized card never flashes its fallback.
- * Returns null while nothing has loaded, on failure (an empty URL), or without a provider.
+ * Returns null while nothing has loaded, on failure (an empty URL), or without a provider. `release` (a long list's
+ * tile): when a smaller size replaces a larger one, the larger is let go of, from these caches and the provider's
+ * (`dropPortrait`), so a scroll through the list does not keep every full size it drew.
  */
-export function usePortrait(card: CardId | null, o: { skin?: SkinId | null; foil?: Foil; size: number; plate?: boolean; side?: Side }): string | null {
-  const { portrait } = useKit();
+export function usePortrait(
+  card: CardId | null,
+  o: { skin?: SkinId | null; foil?: Foil; size: number; plate?: boolean; side?: Side; release?: boolean },
+): string | null {
+  const { portrait, dropPortrait } = useKit();
+  const shown = useRef<Shown | null>(null);
+  const drop = useRef(dropPortrait);
+  drop.current = dropPortrait;
   const skin = o.skin ?? undefined;
   const foil = o.foil ?? 'none';
   const plate = o.plate ?? true;
   const side = o.side ?? 0;
   const picture = card ? `${card}|${skin ?? ''}|${foil}|${plate ? 1 : 0}|${side}` : '';
   const key = picture && o.size > 0 ? `${picture}|${o.size}` : '';
-  const [url, setUrl] = useState<string | null>(() => (key ? portraitCache.get(key) : undefined) ?? (picture ? latestPortrait.get(picture) : undefined) ?? null);
+  const [url, setUrl] = useState<string | null>(() => (key ? cacheFor(o.size).get(key) : undefined) ?? (picture ? latestPortrait.get(picture) : undefined) ?? null);
   useEffect(() => {
     if (!portrait || !card) {
       setUrl(null);
       return;
     }
-    const hit = key ? portraitCache.get(key) : undefined;
+    const size = o.size;
+    // a smaller size replacing a larger one (a far list tile back on its preview) lets go of the larger
+    const prev = shown.current;
+    if (o.release === true && prev && prev.picture === picture && size > 0 && size < prev.size) {
+      shown.current = null;
+      letGo(prev, drop.current);
+    }
+    const req: PortraitRequest = { card, foil, size };
+    if (skin) req.skin = skin;
+    if (!plate) req.plate = false;
+    if (side) req.side = side;
+    const show = (u: string): void => {
+      setUrl(u);
+      latestPortrait.set(picture, u);
+      shown.current = { picture, key, size, req, url: u };
+    };
+    const hit = key ? cacheFor(size).get(key) : undefined;
     if (hit) {
-      setUrl(hit);
+      show(hit);
       return;
     }
     setUrl(latestPortrait.get(picture) ?? null);
     if (!key) return;
     let live = true;
-    const req: PortraitRequest = { card, foil, size: o.size };
-    if (skin) req.skin = skin;
-    if (!plate) req.plate = false;
-    if (side) req.side = side;
     portrait(req).then(
       (u) => {
-        if (u) {
-          portraitCache.set(key, u);
-          latestPortrait.set(picture, u);
-        }
-        if (live) setUrl(u || null);
+        if (u) cacheFor(size).set(key, u);
+        if (!live) return;
+        if (u) show(u);
+        else setUrl(null);
       },
       () => {
         if (live) setUrl(null);
