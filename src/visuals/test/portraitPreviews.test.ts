@@ -46,7 +46,7 @@ const SMALL: PortraitPreviewSheet = {
   pad: 2,
   cols: 4,
   cells: { 'art/portraits/a': [0, 'x'], 'art/portraits/f': [5, 'y'] },
-  world: { 'art/turrets/stone/t.json': [[2, 3], 'z'] },
+  world: { 'art/turrets/stone/t.json': [[2, 3], 'z', 0.9] },
 };
 const O = { url: '/ageborn/art/portraits/f', age: 'medieval' as const, size: 48, foil: 'none' as const, teamColor: 0x3366ff, plate: true };
 
@@ -151,12 +151,22 @@ describe("a turret card's preview from the sheets", () => {
     [4.8, 6.72, 38.4, 38.4].forEach((v, i) => expect(into[i]).toBeCloseTo(v, 9));
   });
 
-  it('gives null (the caller draws from the world sheet) without cells, without the plate, and while the sheets cannot load', async () => {
+  it("without the plate (an unowned card's silhouette) stands the frames on the square's bottom edge", async () => {
+    const draws: unknown[][] = [];
+    vi.stubGlobal('document', fakeDocument(draws));
+    stubLoads();
+    const sheets = new PreviewSheets(SMALL, (p) => p);
+    expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/t.json', { ...W, plate: false })).toBe('data:image/png;base64,PREVIEW');
+    // 96 % of the square, centred, the union's end (90 % down its cell) on the bottom edge less 2 % (`renderWorldPortrait`)
+    const into = (draws.find((d) => d[0] instanceof FakeBitmap && (d[0] as FakeBitmap).from.endsWith('portraits.0000000000.webp')) ?? []).slice(5) as number[];
+    [0.96, 48 * 0.98 - 46.08 * 0.9, 46.08, 46.08].forEach((v, i) => expect(into[i]).toBeCloseTo(v, 9));
+  });
+
+  it('gives null (the caller draws from the world sheet) without cells, and while the sheets cannot load', async () => {
     vi.stubGlobal('document', fakeDocument([]));
     const fetch = stubLoads(true);
     const sheets = new PreviewSheets(SMALL, (p) => p);
     expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/none.json', W)).toBeNull();
-    expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/t.json', { ...W, plate: false })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
     expect(await renderPreviewWorldPortrait(sheets, 'art/turrets/stone/t.json', W)).toBeNull();
   });

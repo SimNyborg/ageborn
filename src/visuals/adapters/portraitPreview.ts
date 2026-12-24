@@ -70,9 +70,13 @@ export class PreviewSheets {
     return this.sheet.cells[still]?.[0];
   }
 
-  /** The cells of a turret card's drawn frames back to front (its world sheet, the card's source), or undefined. */
-  worldCellsOf(source: string): readonly number[] | undefined {
-    return this.sheet.world[source]?.[0];
+  /**
+   * The cells of a turret card's drawn frames back to front (its world sheet, the card's source) and where their union
+   * ends in a cell (a fraction of its side), or undefined.
+   */
+  worldCellsOf(source: string): { cells: readonly number[]; bottom: number } | undefined {
+    const e = this.sheet.world[source];
+    return e ? { cells: e[0], bottom: e[2] } : undefined;
   }
 
   /** Draws `cell` of one sheet into the square at (x, y) of side w. */
@@ -178,14 +182,14 @@ const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
 /**
  * A turret card's portrait drawn from the preview sheets' cells of its frames (its world sheet, the card's source), as
  * `renderWorldPortrait` draws the card from the sheet: the age plate, each frame over its grey team layer tinted in the
- * side's colour, back to front, the frames' union fitted to the plate and set a touch low, and the foil frame. Null
- * without cells, without the plate (a base's picture stands on its square's edge) or when the sheets did not load (the
- * caller draws it from the world sheet).
+ * side's colour, back to front, the frames' union fitted to the plate and set a touch low, and the foil frame; without
+ * the plate (an unowned card's silhouette), the frames alone standing on the square's bottom edge. Null without cells
+ * or when the sheets did not load (the caller draws it from the world sheet).
  */
 export async function renderPreviewWorldPortrait(sheets: PreviewSheets, source: string, o: WorldPreviewOptions): Promise<string | null> {
-  if (typeof document === 'undefined' || !o.plate) return null;
-  const cells = sheets.worldCellsOf(source);
-  if (!cells || cells.length === 0) return null;
+  if (typeof document === 'undefined') return null;
+  const entry = sheets.worldCellsOf(source);
+  if (!entry || entry.cells.length === 0) return null;
   const open = await sheets.use();
   if (!open) return null;
   try {
@@ -193,14 +197,14 @@ export async function renderPreviewWorldPortrait(sheets: PreviewSheets, source: 
     const drawn = portraitCanvas('main', size);
     if (!drawn) return null;
     const { canvas, ctx } = drawn;
-    drawPortraitPlate(ctx, o.age, size);
+    if (o.plate) drawPortraitPlate(ctx, o.age, size);
     // each cell holds the frames' union fitted to its side and centred: the card's square for it (`renderWorldPortrait`)
-    const inner = size * (o.foil === 'none' ? 0.8 : 0.7);
+    const inner = size * (o.plate ? (o.foil === 'none' ? 0.8 : 0.7) : 0.96);
     const x = (size - inner) / 2;
-    const y = x + size * 0.04;
+    const y = o.plate ? x + size * 0.04 : size * 0.98 - inner * entry.bottom;
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    for (const cell of cells) {
+    for (const cell of entry.cells) {
       // the grey team layer x team colour (multiply), clipped back to the layer's own alpha, under the frame
       const team = sheets.layer(open.sheets.team, cell);
       const tint = portraitCanvas('team', size);
@@ -217,7 +221,7 @@ export async function renderPreviewWorldPortrait(sheets: PreviewSheets, source: 
       }
       sheets.layer(open.sheets.base, cell)(ctx, x, y, inner);
     }
-    foilFrame(ctx, o.foil, size);
+    if (o.plate) foilFrame(ctx, o.foil, size);
     return canvas.toDataURL('image/png');
   } finally {
     open.done();

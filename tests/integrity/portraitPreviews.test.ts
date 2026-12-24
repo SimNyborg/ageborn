@@ -109,8 +109,10 @@ describe('the preview sheets and their index', () => {
     expect(Object.keys(SHEET.world).sort()).toEqual([...sheets.keys()].sort());
     for (const [source, files] of sheets) {
       expect(SHEET.world[source]?.[1], `${source}: run art/blender/pack_portrait_previews.py`).toBe(hashOf(files));
-      // the mount and the head at rest (worldPortrait.ts)
+      // the mount and the head at rest (worldPortrait.ts); their union ends in the lower half of its cell
       expect(SHEET.world[source]?.[0], source).toHaveLength(2);
+      expect(SHEET.world[source]?.[2], source).toBeGreaterThan(0.5);
+      expect(SHEET.world[source]?.[2], source).toBeLessThanOrEqual(1);
     }
   });
 
