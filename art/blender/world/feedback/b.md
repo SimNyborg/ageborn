@@ -133,3 +133,9 @@ Nits (fold in, no re-review):
 
 Nit (fold in, no re-review):
 - The valley's spruces are sprinkled one by one at an even density over every slope, a polka-dot forest at 1x. Gather them into belts and clumps with open pasture between, densest along the cleft and the valley floor.
+
+## industrial.zeppelin_docks round 2: PASS
+Nits (fold in, no re-review):
+- The bow coming out of the first hangar is drawn whole in front of the dark hall, so close up it floats in the mouth. Let the door edges and the hall's shadow cut it, so only the front of the hull is out.
+- The five poplars behind the hull works are one spindle at even spacing. Vary their heights and gaps, or plant three of different sizes.
+- The grey cumulus sits dead centre behind the mast, the same device as the cloud behind Castle Hills' castle. Shift it a little off the mast or lean its top downwind, so it reads as passing weather rather than a backdrop.
