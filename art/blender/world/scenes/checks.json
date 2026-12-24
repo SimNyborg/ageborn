@@ -325,19 +325,19 @@
  "modern.desert_airbase": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0,
-   "mid.webp": 0.0002,
-   "thumb.webp": 0.0001
+   "far.webp": 0.0012,
+   "mid.webp": 0.0,
+   "thumb.webp": 0.0011
   },
   "sizes": {
-   "back.webp": 6096,
-   "far.webp": 24252,
-   "layers.json": 2681,
-   "mid.webp": 48464,
+   "back.webp": 12268,
+   "far.webp": 35460,
+   "layers.json": 2659,
+   "mid.webp": 44522,
    "props.webp": 5402,
-   "thumb.webp": 5000
+   "thumb.webp": 6312
   },
-  "total": 91895
+  "total": 106623
  },
  "modern.monsoon_river": {
   "rule": {

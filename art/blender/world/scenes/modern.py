@@ -600,9 +600,11 @@ DA = dict(
     glass=0x5A6A6E, olive=0x7E8064, olive_dk=0x686C54, scrub=0x8A8A68, scrub_dk=0x707256, wood=0x7A6450, drum=0x6E6A52,
     red=0xA05E50, tank=0xC8C2B0, strata=0x9A7C62, strata_lt=0xC4A684, cap=0x7E6450, gully=0x7A6250,
     palm=0x7A8452, palm_dk=0x626C44, trunk=0x8A7458,
+    cliff=0xB08466, talus=0xB8946E, bag=0xB4A274, bag_dk=0x9E8E66,
 )
-DA_SKY = {"top": "#9CB8C8", "bottom": "#F2E6CC", "horizon": "#F6ECD6", "cloudTint": "#FAF4E8", "celestial": "sun",
-          "sunAt": [260, -540, 44], "clouds": 0.45, "smog": 0.12}
+# item 56: the sky is painted (da_sky): no bare sun disc, the light's direction carries it
+DA_SKY = {"top": "#9CB8C8", "bottom": "#F2E6CC", "horizon": "#F6ECD6", "cloudTint": "#FAF4E8", "celestial": "none",
+          "clouds": 0.0, "smog": 0.08}
 DA_FAR_E = math.radians(8.0)
 DA_MID_E = math.radians(12.0)
 DA_FIELD_Z = 68.0                 # round 3: up from 56, so the runway and the apron show over the mid strip
@@ -639,98 +641,165 @@ def _quonset(gmet, gmet2, gd, x, y, z, r, L, yaw=0.0, ribs=5):
     return (p0[0] - dx * 2, p0[1] - dy * 2, z + r * 0.9)
 
 
-# world wave C (the audit's F9: "the mesas read as drums or cake tiers"): a mesa of my own on the kit's irregular
-# butte plan, its cliff one straight battered face (no setbacks and no proud strata bands: those were the tiers), a
-# cap rock with a lit lip, vertical erosion flutes down the camera faces (a dark gully beside a lit rib: the cliff
-# reads as fluted rock, not a turned drum), faint strata lines, and the talus cone with fallen boulders
-_MESA_PROFILE = ((0.0, 1.0), (0.45, 0.975), (0.86, 0.945), (0.875, 0.972), (1.0, 0.962))
+# item 56 (the audit's S1: "every mesa is a grooved drum, the landmark a two-tier cake"): the desert's landforms are
+# one height field per strip. Each mesa, butte or spire is an angular plan with its own top, a battered cliff and a
+# talus apron; where two aprons meet they merge into a saddle, a gully is a V-cleft cut into the edge (cliff and talus
+# alike, so it reads as a dark cleft with a lit edge under the side sun, never a raised rib), and the field takes the
+# highest form at each point. The far strip's paint hook lays the strata, the caprock and the desert varnish along the
+# cliffs by world height (the depth pass gives each pixel its point), so one layer runs at one height across every mesa.
+def _da_noise(x, seed):
+    """A smooth 1D wobble in -1..1 (three sines at unrelated rates)."""
+    return (0.5 * math.sin(x * 0.031 + seed * 1.7) + 0.3 * math.sin(x * 0.077 + seed * 2.9) + 0.2 * math.sin(x * 0.19 + seed * 4.1))
+
+
+def _poly_sd(px, py, poly):
+    """Signed distance from (px, py) to a polygon's edge: negative inside."""
+    inside, dmin, n = False, 1e18, len(poly)
+    for i in range(n):
+        ax, ay = poly[i]
+        bx, by = poly[(i + 1) % n]
+        ex, ey = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((px - ax) * ex + (py - ay) * ey) / max(1e-9, ex * ex + ey * ey)))
+        dx, dy = px - ax - ex * t, py - ay - ey * t
+        dmin = min(dmin, dx * dx + dy * dy)
+        if (ay > py) != (by > py) and px < ax + (py - ay) * ex / ey:
+            inside = not inside
+    d = math.sqrt(dmin)
+    return -d if inside else d
 
 
 def _angular_plan(rx, ry, seed):
-    """A mesa's plan (job 6): seven to ten corners at uneven angles and distances, one or two pulled in as bays, so its
-    cliffs are straight faces of their own lengths and turns (the kit's lobed ellipse read as a drum)."""
+    """A mesa's plan: seven to ten corners at uneven angles and distances, one or two pulled in as bays, so its cliffs
+    are straight faces of their own lengths and turns (a lobed ellipse reads as a drum)."""
     rnd = random.Random(seed * 7 + 3)
     n = rnd.randint(7, 10)
     pts = []
     for i in range(n):
         a = 2 * math.pi * (i + rnd.uniform(-0.32, 0.32)) / n
-        k = rnd.uniform(0.78, 1.12) * (0.72 if rnd.random() < 0.18 else 1.0)
+        k = rnd.uniform(0.8, 1.1) * (0.74 if rnd.random() < 0.18 else 1.0)
         pts.append((math.cos(a) * rx * k, math.sin(a) * ry * k))
     return pts
 
 
-def _mesa(g_body, g_talus, g_cap, g_gully, g_rib, g_line, x, y, z, rx, ry, h, seed=0, tier=0.0, flutes=True):
-    from world.common import _jitter
-    rnd = random.Random(seed)
-    plan = _angular_plan(rx, ry, seed)
+class _DaForm:
+    """One landform of the height field: `top` lu over `base`, its cliff dropping `cliff` of that over `batter` lu
+    outward from the plan's edge, then the talus apron falling to the base over `talus` lu. `gullies`: (x, half width,
+    depth) V-clefts cut into the edge. `tilt`: the top's slope along x (lu per lu)."""
 
-    def inset(f):
-        for (f0, s0), (f1, s1) in zip(_MESA_PROFILE, _MESA_PROFILE[1:]):
-            if f0 <= f <= f1:
-                return s0 + (s1 - s0) * (f - f0) / max(1e-6, f1 - f0)
-        return _MESA_PROFILE[-1][1]
+    def __init__(self, x, y, base, rx, ry, top, seed, cliff=0.56, batter=5.0, talus=None, tilt=0.0, gullies=(), plan=None):
+        self.x, self.y, self.base, self.top, self.seed = x, y, base, top, seed
+        self.plan = plan or _angular_plan(rx, ry, seed)
+        self.cliff, self.batter, self.tilt, self.gullies = cliff, batter, tilt, gullies
+        self.talus = talus if talus is not None else max(14.0, top * 0.5)
+        reach = self.batter + self.talus + max(max(abs(p[0]) for p in self.plan), max(abs(p[1]) for p in self.plan)) + 4
+        self.reach = reach
 
-    kit._prism(g_body, x, y, z, plan, [(z + f * h, sc) for f, sc in _MESA_PROFILE])
-    kit._prism(g_cap, x, y, z, plan, [(z + 0.878 * h, 0.976), (z + h + 0.5, 0.966)])
-    if tier > 0:
-        # (job 6: a second, taller block grown into one end of the mesa from the ground, so the skyline steps up on one side;
-        # a smaller tier centred on top read as a two-tier cake)
-        sub = [(px * 0.36 - rx * 0.7, py * 0.7 + ry * 0.04) for px, py in _angular_plan(rx, ry, seed + 3)]   # (at the left end)
-        th = h * (1.0 + tier)
-        kit._prism(g_body, x, y, z, sub, [(z + f * th, sc) for f, sc in _MESA_PROFILE])
-        kit._prism(g_cap, x, y, z, sub, [(z + 0.878 * th, 0.976), (z + th + 0.5, 0.966)])
-    # the flutes: on every camera-facing side of the plan, gullies from under the cap down to the talus, each with a
-    # lit rib on its left (the light comes from above and in front: the rib's top catches it)
-    n = len(plan)
-    for i in range(n if flutes else 0):
-        j = (i + 1) % n
-        (ax, ay), (bx, by) = plan[i], plan[j]
-        if (ay + by) / 2 > -0.32 * ry:
-            continue
-        side = math.hypot(bx - ax, by - ay)
-        # (few, uneven and of uneven length: a flute every 11 lu read as a row of stripes, a fence on the cliff)
-        for q in range(max(1, int(side / 22))):
-            if rnd.random() < 0.35:
-                continue
-            t = (q + 0.5) / max(1, int(side / 22)) + rnd.uniform(-0.2, 0.2)
-            px, py = ax + (bx - ax) * t, ay + (by - ay) * t
-            f_top, f_bot = rnd.uniform(0.62, 0.86), rnd.uniform(0.22, 0.48)
-            r0 = rnd.uniform(1.6, 2.4)
-            p0 = (x + px * inset(f_top), y + py * inset(f_top) - 0.6, z + h * f_top)
-            p1 = (x + px * inset(f_bot), y + py * inset(f_bot) - 0.6, z + h * f_bot)
-            g_gully.capsule(p0, p1, r0, r0 * 0.6)
-            ox = 2.6 * (bx - ax) / max(1e-6, side)
-            oy = 2.6 * (by - ay) / max(1e-6, side)
-            g_rib.capsule((p0[0] - ox, p0[1] - oy - 0.3, p0[2] - 1.0), (p1[0] - ox, p1[1] - oy - 0.3, p1[2] + 2.0), r0 * 0.7,
-                          r0 * 0.45)
-    # faint strata: two thin lines a step darker round the cliff (no proud tiers)
-    for f in (0.36 + rnd.uniform(-0.03, 0.03), 0.62 + rnd.uniform(-0.03, 0.03)):
-        kit._prism(g_line, x, y, z, plan, [(z + f * h, inset(f) * 1.004), (z + (f + 0.018) * h, inset(f + 0.018) * 1.004)])
-    # the talus: a scree cone flaring round the lower part of the cliffs, boulders fallen onto it
-    n0 = len(g_talus.bm.verts)
-    g_talus.lathe([(0.01, 0.0), (rx * 1.5, 0.0), (rx * 1.24, h * 0.12), (rx * 1.06, h * 0.27), (rx * 0.97, h * 0.4), (0.01, h * 0.41)],
-                  (x, y, z), (x, y, z + h), segs=26, squash=(1.0, ry / rx * 1.04))
-    _jitter(g_talus, n0, (x, y, z), 0.08, seed + 7, 2.2 / max(1.0, min(rx, ry)))
-    for k in range(int(rx / 9)):
-        a = rnd.uniform(math.pi * 1.05, math.pi * 1.95)
-        r = rnd.uniform(1.05, 1.4)
-        bx_, by_ = x + math.cos(a) * rx * r, y + math.sin(a) * ry * r
-        bz = z + h * max(0.0, 0.4 - (r - 1.0) * 1.05)
-        rock(g_body, (bx_, by_, bz), (rnd.uniform(3, 7), rnd.uniform(3, 6), rnd.uniform(2.5, 5)), seed=seed + 30 + k, jag=0.25, p=2.2,
-             cuts=2)
+    def at(self, x, y):
+        if abs(x - self.x) > self.reach or abs(y - self.y) > self.reach:
+            return None
+        d = _poly_sd(x - self.x, y - self.y, self.plan)
+        if d > self.batter + self.talus + 40:
+            return None
+        d0 = d
+        for (gx, w, dep) in self.gullies:      # (the cleft fans out and fades down the talus)
+            fade = max(0.0, 1.0 - max(0.0, d0 - self.batter) / (self.talus * 0.6))
+            d += dep * fade * max(0.0, 1.0 - abs(x - gx) / w)
+        top = self.base + self.top + self.tilt * (x - self.x) + 1.4 * _da_noise(x, self.seed)
+        ht = self.base + self.top * (1.0 - self.cliff)
+        if d <= 0.0:
+            return top, 0
+        if d <= self.batter:
+            return top - (top - ht) * (d / self.batter) ** 0.9, 1
+        t = (d - self.batter) / self.talus
+        if t >= 1.0:
+            return None
+        return self.base + (ht - self.base) * (1.0 - t) ** 1.7, 2
+
+
+class _DaField:
+    """The strip's ground: `ground(x, y)` with the forms standing on it (the highest wins), memoised (the sheet asks
+    for each corner four times). zone: 0 top, 1 cliff, 2 talus, 3 ground."""
+
+    def __init__(self, ground, forms):
+        self.ground, self.forms, self.memo = ground, forms, {}
+
+    def eval(self, x, y):
+        key = (round(x, 3), round(y, 3))
+        hit = self.memo.get(key)
+        if hit is None:
+            z, zone = self.ground(x, y), 3
+            for fm in self.forms:
+                r = fm.at(x, y)
+                if r is not None and r[0] > z:
+                    z, zone = r
+            hit = self.memo[key] = (z, zone)
+        return hit
+
+    def z(self, x, y):
+        return self.eval(x, y)[0]
+
+    def zone(self, x, y):
+        return self.eval(x, y)[1]
+
+
+def _da_far_ground(x, y):
+    """The desert behind the base: level where the field stands (y under 500), dunes swelling behind it."""
+    k = max(0.0, min(1.0, (y - 500.0) / 110.0))
+    return DA_FIELD_Z + k * (3.2 * _da_noise(x * 0.9 + y * 0.7, 3) + 2.4 * _da_noise(x * 2.1 - y * 1.3, 5) + 2.0)
+
+
+# the far landforms (base 64; none tall over x 820-1000, where the sky themes hang their moons). The hero is the great
+# mesa left of the control tower: a long block whose left end rises a step higher (the shoulder), a deep cleft near its
+# middle, a saddle of talus to a detached butte on the right and a chimney rock beyond it.
+DA_FAR_FORMS = (
+    dict(x=300, y=672, rx=132, ry=48, top=176, seed=21, tilt=-0.05, gullies=((258, 12, 18), (334, 16, 30), (380, 10, 12))),
+    dict(x=178, y=680, rx=60, ry=40, top=212, seed=22, gullies=((158, 12, 18),)),
+    dict(x=494, y=668, rx=30, ry=24, top=148, seed=23, gullies=((488, 6, 7),)),
+    dict(x=552, y=654, rx=11, ry=9, top=118, seed=24, cliff=0.72, batter=3.0, talus=40),
+    dict(x=-176, y=664, rx=78, ry=42, top=126, seed=25, tilt=0.04, gullies=((-204, 11, 16), (-138, 13, 22))),
+    dict(x=-40, y=650, rx=14, ry=11, top=150, seed=26, cliff=0.74, batter=3.0, talus=46),
+    dict(x=1250, y=694, rx=200, ry=44, top=94, seed=27, tilt=0.035, gullies=((1112, 11, 14), (1184, 14, 22), (1268, 10, 12), (1334, 15, 24))),
+    dict(x=1446, y=664, rx=50, ry=34, top=136, seed=28, gullies=((1430, 7, 10),)),
+    dict(x=1072, y=654, rx=24, ry=18, top=58, seed=29),
+)
+DA_HERO = (300.0, 672.0)
+DA_FORM_BASE = 64.0
+
+# the back escarpments (base -60, hazed): a broken skyline of plateaus, saddles, a high block and a spire
+DA_BACK_FORMS = (
+    dict(x=-170, y=1500, rx=160, ry=56, top=250, seed=41, tilt=0.04, gullies=((-120, 12, 16),)),
+    dict(x=96, y=1520, rx=66, ry=46, top=292, seed=42),
+    dict(x=110, y=1524, rx=104, ry=62, top=150, seed=54, cliff=0.4),
+    dict(x=420, y=1500, rx=130, ry=50, top=232, seed=43, tilt=-0.05, gullies=((380, 14, 20),)),
+    dict(x=616, y=1490, rx=50, ry=42, top=262, seed=44, tilt=0.08),
+    dict(x=716, y=1496, rx=40, ry=36, top=206, seed=56, tilt=-0.1),
+    dict(x=660, y=1500, rx=120, ry=60, top=126, seed=57, cliff=0.4),
+    dict(x=905, y=1520, rx=64, ry=40, top=112, seed=45),
+    dict(x=1180, y=1500, rx=150, ry=52, top=246, seed=46, tilt=0.05, gullies=((1150, 12, 18),)),
+    dict(x=1306, y=1466, rx=12, ry=10, top=208, seed=47, cliff=0.75, batter=4.0, talus=70),
+    dict(x=1440, y=1494, rx=70, ry=46, top=278, seed=48, tilt=-0.07),
+    dict(x=1450, y=1500, rx=110, ry=64, top=140, seed=55, cliff=0.4),
+    # the benches: wider, lower steps under three of them (cliff, ledge, cliff: a stepped profile, not a box)
+    dict(x=-140, y=1506, rx=215, ry=72, top=128, seed=51, cliff=0.45),
+    dict(x=470, y=1504, rx=190, ry=64, top=118, seed=52, cliff=0.42),
+    dict(x=1200, y=1504, rx=205, ry=70, top=124, seed=53, cliff=0.45),
+)
+
+
+def _da_forms(specs, base, batter=9.0, cliff=0.56):
+    return [_DaForm(s["x"], s["y"], base, s["rx"], s["ry"], s["top"], s["seed"], cliff=s.get("cliff", cliff), batter=s.get("batter", batter),
+                    talus=s.get("talus"), tilt=s.get("tilt", 0.0), gullies=s.get("gullies", ())) for s in specs]
 
 
 def da_back(st, P):
-    """Mesas on the horizon (low under the moons' place, x 820-980)."""
+    """The far escarpments on the horizon, hazed: their tops a broken line (plateaus at their own heights, saddles
+    between them, one spire), low under the moons' place (x 820-1000)."""
     hz = lambda c, t: mixc(c, P["skyBottom"], t)  # noqa: E731
     pt = Parts()
-    gm, gb, gt = pt.g(hz(DA["mesa"], 0.32), outline=0.0), pt.g(hz(DA["strata"], 0.32), outline=0.0), pt.g(hz(DA["sand_dk"], 0.3), outline=0.0)
-    gcap, gg = pt.g(hz(DA["strata_lt"], 0.32), outline=0.0), pt.g(hz(DA["gully"], 0.36), outline=0.0, highlight=False)
-    grib = pt.g(hz(DA["strata_lt"], 0.34), outline=0.0, highlight=False)
-    for x, rx, h, seed in ((-200, 120, 150, 1), (-20, 50, 170, 2), (190, 90, 130, 3), (420, 140, 160, 4), (640, 60, 140, 5), (900, 70, 40, 6),
-                           (1120, 130, 150, 7), (1300, 46, 170, 8), (1460, 100, 130, 9)):
-        _mesa(gm, gt, gcap, gg, grib, gb, x, 1500, -60, rx, rx * 0.55, h + 60, seed=seed, flutes=False)  # (world wave C:
-        # no flutes so far off: hazed thin gullies read as a fringe of grass)
+    field = _DaField(lambda x, y: -60.0 + 4.0 * _da_noise(x * 0.6 + y, 9), _da_forms(DA_BACK_FORMS, -60.0, batter=14.0, cliff=0.46))
+    groups = (pt.g(hz(mixc(DA["cap"], DA["mesa"], 0.5), 0.36), outline=0.0), pt.g(hz(DA["mesa"], 0.36), outline=0.0),
+              pt.g(hz(mixc(DA["mesa"], DA["sand_dk"], 0.5), 0.36), outline=0.0), pt.g(hz(DA["sand_dk"], 0.32), outline=0.0))
+    kit.terrain_split(groups, -330, 1550, 1380, 1650, field.z, field.zone, step_x=3.0, step_y=3.0, skirt=40.0)
     pt.flush(st)
 
 
@@ -738,28 +807,28 @@ def da_far(st, P):
     pt = Parts()
     rnd = random.Random(61)
     fz = DA_FIELD_Z
-    # 1. buttes and mesas behind the field (round 3: tall cliffed columns and two slender spires on talus
-    #    cones; none over x 820-1000, where the sky themes hang their moons) and the rise the field stands on
-    gm, gt = pt.g(DA["mesa"], outline=0.3), pt.g(mixc(DA["mesa_dk"], DA["sand_dk"], 0.45), outline=0.2)
-    gline = pt.g(DA["strata"], outline=0.0, highlight=False)
-    gcap = pt.g(DA["strata_lt"], outline=0.3)
-    ggul = pt.g(mixc(DA["gully"], DA["mesa"], 0.4), outline=0.0, highlight=False)          # (soft: a step, not a line)
-    grib = pt.g(mixc(DA["strata_lt"], DA["mesa"], 0.5), outline=0.0, highlight=False)
-    # (job 5: one great mesa left of the tower is the landmark, a long low escarpment on the right, one spire on the left, in
-    # place of big and slender buttes taking turns along the horizon)
-    for x, y, rx, ry, h, seed, tier in ((-170, 650, 84, 46, 128, 11, 0.0), (-30, 640, 30, 22, 170, 15, 0.0), (330, 640, 150, 70, 188, 12, 0.24),
-                                        (1180, 660, 170, 46, 96, 13, 0.0), (1410, 640, 92, 50, 132, 14, 0.14)):
-        _mesa(gm, gt, gcap, ggul, grib, gline, x, y, 0, rx, ry, h, seed=seed, tier=tier)          # (world wave C)
-    # low dunes behind the buttes, up over the back strip's foot (review 2: the far mesas floated over a
-    # band of sky where the back strip ends; round 3: behind the buttes, so their talus cones show)
-    gdn = pt.g(mixc(DA["sand_dk"], P["skyBottom"], 0.25), outline=0.0)
-    for i in range(12):
-        x = -300 + i * 160 + rnd.uniform(-20, 20)
-        kit.hill(gdn, x, 790, -10, rnd.uniform(140, 180), 70, rnd.uniform(112, 122), seed=40 + i, jag=0.03, p=2.6)
-    gs = pt.g(DA["sand"], outline=0.0)
-    for i in range(12):
-        x = -300 + i * 160 + rnd.uniform(-20, 20)
-        kit.hill(gs, x, 360, -10, rnd.uniform(130, 170), 120, fz + 10 + rnd.uniform(-2, 2), seed=20 + i, jag=0.02, p=3.0)
+    # 1. the desert: the level field and the dunes and landforms behind it, one ground
+    field = _DaField(_da_far_ground, _da_forms(DA_FAR_FORMS, DA_FORM_BASE))
+    gsand = pt.g(DA["sand"], outline=0.0)
+    kit.terrain(gsand, -340, 1580, 200, 528, field.z, step_x=12.0, step_y=8.0, skirt=120.0)
+    groups = (pt.g(mixc(DA["cap"], DA["cliff"], 0.45), outline=0.0), pt.g(DA["cliff"], outline=0.0), pt.g(DA["talus"], outline=0.0), pt.g(DA["sand"], outline=0.0))
+    kit.terrain_split(groups, -340, 1580, 520, 880, field.z, field.zone, step_x=3.0, step_y=3.0, skirt=40.0)
+    G = kit.Ground(gsand, *groups)
+    # boulders fallen from the cliffs, half sunk in the talus (none stuck on a face)
+    grk = pt.g(DA["mesa_dk"], outline=0.3)
+    forms = field.forms
+    for k in range(34):
+        fm = forms[rnd.randrange(len(forms))]
+        if fm.top < 90:
+            continue
+        a = rnd.uniform(math.pi * 1.1, math.pi * 1.9)
+        bx = fm.x + math.cos(a) * (max(abs(p[0]) for p in fm.plan) + rnd.uniform(6, fm.talus * 0.8))
+        by = fm.y + math.sin(a) * (max(abs(p[1]) for p in fm.plan) + rnd.uniform(4, fm.talus * 0.5))
+        z, zone = field.eval(bx, by)
+        if zone not in (2, 3):
+            continue
+        s_ = rnd.uniform(2.6, 5.4)
+        rock(grk, (bx, by, z + s_ * 0.25), (s_ * rnd.uniform(1.0, 1.5), s_, s_ * rnd.uniform(0.7, 1.0)), seed=500 + k, jag=0.25, p=2.2, cuts=2)
     # 2. the runway: concrete with a dashed centre line, edge lights
     gc = pt.g(DA["concrete"], outline=0.0)
     box(gc, (600, DA_RUNWAY_Y, fz), (1000, 26, 1.6), p=6, cuts=2)
@@ -811,10 +880,13 @@ def da_far(st, P):
         fauna.prop_plane(body="#8A8C7A", wing="#7A7C6C", size=s_)(kit.StaticRig(pt, (x, y, fz + 1), flip=fl))
     kit.water_tower(pt, 1262, 452, fz, 64, 11, wood=DA["metal"], wood_dk=DA["metal_dk"], roof=DA["gun"], steel=DA["gun"])
     # scrub on the sand
-    gsc = pt.g(DA["scrub"], outline=0.0)
-    for i in range(40):
-        x = rnd.uniform(-260, 1460)
-        kit.round_bush(gsc, x, rnd.uniform(296, 330), rnd.uniform(3, 6), seed=300 + i, z=fz - 2)
+    # (item 56: sparse tufts of two tones scattered over the whole field, not a band of balls along the runway)
+    gsc, gsc2 = pt.g(DA["scrub"], outline=0.0), pt.g(DA["scrub_dk"], outline=0.0)
+    for i in range(22):
+        x, y = rnd.uniform(-260, 1460), rnd.uniform(292, 500)
+        if abs(x - 600) < 40 and y > 340:
+            continue
+        kit.round_bush(gsc if rnd.random() < 0.6 else gsc2, x, y, rnd.uniform(2.4, 5.0), seed=300 + i, z=G.at(x, y, fz) - 1.0, flat=0.5)
     pt.flush(st)
 
 
@@ -823,60 +895,104 @@ def _scr_far3(p):
     return p
 
 
+def _da_mid_ground(x, y):
+    """The near sand bank (item 56: one sheet in place of a row of cushions): a lip at the lane, the bank level enough
+    to drive on, ripples along it, sand drifted against the sandbags' front, dunes heaped behind the fence."""
+    z = 40.0 + 1.8 * _da_noise(x * 0.8, 11) + 0.9 * _da_noise(x * 2.3 + y * 3.0, 12)
+    if y < 36:
+        z -= (36 - y) * 0.5
+    if 150 < x < 336 and 44 < y < 66:                  # the drift against the emplacement's front wall
+        kx = min(1.0, (x - 150) / 18.0, (336 - x) / 18.0)
+        if 226 < x < 254:                              # (the gap stays clear)
+            kx *= max(0.0, abs(x - 240) - 8) / 6.0
+        z += 5.5 * kx * ((y - 44) / 22.0) ** 1.6
+    if y > 142:                                        # dunes heaped behind the perimeter
+        z += (y - 142) * (0.45 + 0.25 * _da_noise(x * 0.6, 13))
+    return z
+
+
+def _da_sandbags(pt, G, rnd):
+    """A U-shaped sandbag emplacement round the windsock (x 160-324): a front wall with a gap, its two short side walls
+    running back; sacks of uneven size laid overlapping in staggered courses, the top course broken where sacks slumped
+    or were taken, sand drifted against the front (item 56: in place of a straight row of identical pills)."""
+    gb, gb2 = pt.g(DA["bag"], outline=0.4), pt.g(DA["bag_dk"], outline=0.4)
+
+    def sack(x, y, z, along_x):
+        L, D, H = rnd.uniform(6.6, 8.0), rnd.uniform(5.0, 5.8), rnd.uniform(3.6, 4.4)
+        r = (L, D, H) if along_x else (D, L, H)
+        (gb if rnd.random() < 0.62 else gb2).blob((x + rnd.uniform(-0.8, 0.8), y + rnd.uniform(-0.6, 0.6), z + rnd.uniform(-0.4, 0.4)), r, p=2.4)
+
+    y0 = 66.0
+    for (xa, xb) in ((160.0, 228.0), (252.0, 324.0)):
+        z0 = min(G.at(xa, y0, 40.0), G.at(xb, y0, 40.0)) + 2.6
+        for row in range(3):
+            x = xa + (row % 2) * 6.0
+            while x <= xb:
+                if not (row == 2 and rnd.random() < 0.22):
+                    sack(x, y0, z0 + row * 7.2, True)
+                x += rnd.uniform(11.4, 12.8)
+    for xs in (160.0, 324.0):
+        z0 = G.at(xs, y0 + 16, 40.0) + 2.6
+        for row in range(3 if xs < 200 else 2):
+            yy = y0 + 10.0 + (row % 2) * 5.0
+            while yy < y0 + 34:
+                sack(xs, yy, z0 + row * 7.2, False)
+                yy += rnd.uniform(11.4, 12.8)
+
+
 def da_mid(st, P):
     pt = Parts()
     rnd = random.Random(67)
-    # the sand bank with low dunes and scrub
-    g, g2 = pt.g(DA["sand"], outline=0.0), pt.g(DA["sand_lt"], outline=0.0)
-    for i in range(15):
-        x = -300 + i * 130
-        rock(g if i % 2 else g2, (x, 80, 6), (100, 54, 40 + rnd.uniform(0, 10)), seed=i, jag=0.04, p=2.6)
+    g = pt.g(DA["sand"], outline=0.0)
+    kit.terrain(g, -320, 1540, 22, 176, _da_mid_ground, step_x=6.0, step_y=3.0, skirt=64.0)
+    G = kit.Ground(g)
+    gz = lambda x, y: G.at(x, y, 40.0)  # noqa: E731
     gsc, gsc2 = pt.g(DA["scrub"], outline=0.4), pt.g(DA["scrub_dk"], outline=0.4)
-    for i in range(22):
-        x = rnd.uniform(-250, 1450)
-        kit.round_bush(gsc if i % 2 else gsc2, x, rnd.uniform(50, 86), rnd.uniform(6, 11), seed=1000 + i, z=40, flat=0.6)
-    # the sandbag emplacement (x 140-330): stacked sacks with a gap, a sign post
-    gb, gb2 = pt.g(DA["khaki"], outline=0.4), pt.g(DA["khaki_dk"], outline=0.4)
-    for row in range(3):
-        for k in range(12):
-            x = 120 + k * 20 + (row % 2) * 10
-            if 216 < x < 262:
-                continue
-            (gb if (k + row) % 2 else gb2).blob((x, 70, 45 + row * 10.4), (10.6, 8.0, 5.8), p=2.6)
-    # the near piece (job 5, in place of a second transport parked on the sand): the gate guardian, a retired jet fighter
-    # climbing on its concrete pylon at the bank's front
+    for i in range(18):
+        x, y = rnd.uniform(-250, 1450), rnd.uniform(44, 132)
+        if 150 < x < 340 and y < 100:
+            continue
+        kit.round_bush(gsc if rnd.random() < 0.55 else gsc2, x, y, rnd.uniform(4, 10), seed=1000 + i, z=gz(x, y) - 1.0, flat=0.5)
+    _da_sandbags(pt, G, rnd)
+    # the near piece (job 5): the gate guardian, a retired jet fighter climbing on its concrete pylon at the bank's front
     gwh = pt.g(DA["gun"], outline=0.4)
-    _gate_guardian(pt, 128, 40, 36)
+    _gate_guardian(pt, 128, 40, gz(128, 40) - 3.0)
     # oil drums and crates
     gdr = pt.g(DA["drum"], finish="metal", outline=0.4)
-    for (x, z) in ((330, 40), (343, 40), (336, 56)):
-        cyl(gdr, (x, 70, z), (x, 70, z + 15), 6.2, bevel=0.8, segs=14)
+    for (x, dz) in ((338, 0), (351, 0), (344, 15.4)):
+        z = gz(344, 84) - 0.6 + dz
+        cyl(gdr, (x, 84, z), (x, 84, z + 15), 6.2, bevel=0.8, segs=14)
     gcr = pt.g(DA["wood"], outline=0.4)
-    for (x, z, s_) in ((784, 40, 1.0), (804, 40, 0.8), (792, 60, 0.7)):
-        box(gcr, (x, 72, z + 10 * s_), (10 * s_, 10 * s_, 10 * s_), p=5, cuts=1)
+    zc = gz(794, 72) - 0.5
+    for (x, dz, s_) in ((784, 0, 1.0), (804, 0, 0.8), (792, 20, 0.7)):
+        box(gcr, (x, 72, zc + dz + 10 * s_), (10 * s_, 10 * s_, 10 * s_), p=5, cuts=1)
     # the radio shack (x 860) with an antenna, a lamp
+    zs = gz(860, 84) - 1.0
     gw = pt.g(DA["white"], outline=0.5)
-    box(gw, (860, 84, 56), (28, 18, 16), p=6, cuts=2)
-    box(pt.g(DA["khaki_dk"], outline=0.4), (860, 84, 74), (31, 21, 2.4), p=5, cuts=1)
+    box(gw, (860, 84, zs + 16), (28, 18, 16), p=6, cuts=2)
+    box(pt.g(DA["khaki_dk"], outline=0.4), (860, 84, zs + 34), (31, 21, 2.4), p=5, cuts=1)
     gwin = pt.g(DA["gun"], outline=0.0, highlight=False)
-    box(gwin, (848, 65.4, 54), (5, 0.6, 9), p=4, cuts=1)
-    box(gwin, (872, 65.4, 60), (6, 0.6, 4.4), p=4, cuts=1)
-    st.light((872, 64, 60), 6)
-    gwh.capsule((880, 90, 76), (880, 90, 150), 0.8)
-    gwh.capsule((870, 90, 140), (890, 90, 140), 0.5)
-    st.amb("blink", "bd.light", (880, 90, 152), period=1600, tint=0xF2D8C8)
+    box(gwin, (848, 65.4, zs + 14), (5, 0.6, 9), p=4, cuts=1)
+    box(gwin, (872, 65.4, zs + 20), (6, 0.6, 4.4), p=4, cuts=1)
+    st.light((872, 64, zs + 20), 6)
+    gwh.capsule((880, 90, zs + 36), (880, 90, zs + 110), 0.8)
+    gwh.capsule((870, 90, zs + 100), (890, 90, zs + 100), 0.5)
+    st.amb("blink", "bd.light", (880, 90, zs + 112), period=1600, tint=0xF2D8C8)
     # the windsock's pole (the sock is a prop)
     sx, sy, sz = DA_SOCK
-    gwh.capsule((sx, sy, 40), (sx, sy, sz + 2), 1.1)
-    # rocks
+    gwh.capsule((sx, sy, gz(sx, sy) - 1.0), (sx, sy, sz + 2), 1.1)
+    # rocks, half sunk in the sand
     gr = pt.g(DA["mesa_dk"], outline=0.5)
-    for i in range(10):
-        rock(gr, (rnd.uniform(-240, 1440), rnd.uniform(34, 50), 38), (rnd.uniform(7, 12), 7, rnd.uniform(5, 8)), seed=900 + i, jag=0.2)
-    # round 3 (review 2: sparse): a big hangar in the middle of the near half with a transport nosing out
-    # of its open door and the fuel truck by it, a second fuel truck and a jeep, a water tower, a perimeter
-    # fence along the back
+    for i in range(9):
+        x, y = rnd.uniform(-240, 1440), rnd.uniform(36, 54)
+        if 150 < x < 340:
+            continue
+        h = rnd.uniform(4, 7)
+        rock(gr, (x, y, gz(x, y) + h * 0.3), (rnd.uniform(6, 11), 6, h), seed=900 + i, jag=0.2)
+    # round 3 (review 2: sparse): a big hangar in the middle of the near half with a transport nosing out of its open
+    # door, fuel trucks and a jeep, a water tower, the perimeter fence behind
     hx, hy, hr, hl = 560.0, 106.0, 54.0, 60.0
-    hf = 48.0   # its floor stands on the sand bank (lower, the bank hid its door)
+    hf = min(gz(hx + sx_, hy + sy_) for sx_ in (-hr, 0, hr) for sy_ in (-hl / 2, hl / 2)) - 0.5   # its floor on the bank
     gmet, gmet2, gd = pt.g(DA["metal"], finish="metal", outline=0.5), pt.g(DA["metal_dk"], outline=0.3), pt.g(DA["gun"], outline=0.0, highlight=False)
     tmp = Geo()
     cyl(tmp, (hx, hy + hl / 2, hf), (hx, hy - hl / 2, hf), hr, bevel=1.4, segs=32)
@@ -891,26 +1007,134 @@ def da_mid(st, P):
     door = [(hx + hr * 0.82 * math.cos(math.pi * k / 14), hf + hr * 0.82 * math.sin(math.pi * k / 14)) for k in range(15)]
     gd.slab(door, hy - hl / 2 - 0.8, 1.2)
     st.light((hx, hy - hl / 2 - 2, hf + hr * 0.9), 6)
-    fauna.prop_plane(body="#8A8C7A", wing="#7A7C6C", size=1.7)(kit.StaticRig(pt, (hx - 6, hy - hl / 2 - 16, hf - 1), flip=True))
-    fauna.truck(size=1.7)(kit.StaticRig(pt, (700, 62, 38), flip=True))
-    fauna.truck(size=1.6)(kit.StaticRig(pt, (1340, 70, 38)))
-    fauna.jeep(size=1.8)(kit.StaticRig(pt, (400, 56, 38)))
-    kit.water_tower(pt, -170, 110, 40, 92, 13, wood=DA["metal"], wood_dk=DA["metal_dk"], roof=DA["gun"], steel=DA["gun"])
+    fauna.prop_plane(body="#8A8C7A", wing="#7A7C6C", size=1.7)(kit.StaticRig(pt, (hx - 6, hy - hl / 2 - 16, gz(hx - 6, hy - hl / 2 - 16) - 0.5), flip=True))
+    fauna.truck(size=1.7)(kit.StaticRig(pt, (700, 62, gz(700, 62) - 0.5), flip=True))
+    fauna.truck(size=1.6)(kit.StaticRig(pt, (1340, 70, gz(1340, 70) - 0.5)))
+    fauna.jeep(size=1.8)(kit.StaticRig(pt, (400, 56, gz(400, 56) - 0.5)))
+    kit.water_tower(pt, -170, 110, gz(-170, 110) - 0.5, 92, 13, wood=DA["metal"], wood_dk=DA["metal_dk"], roof=DA["gun"], steel=DA["gun"])
+    # the perimeter fence (item 56: in two runs with a gate, not one line across the whole frame)
     gfe = pt.g(DA["gun"], outline=0.0)
-    for x0, x1 in ((-250, 494), (628, 1460)):   # the fence opens behind the big hangar
-        for k in range(int((x1 - x0) / 34) + 1):
+    for x0, x1 in ((-250, 394), (650, 1130)):
+        n = int((x1 - x0) / 34)
+        for k in range(n + 1):
             x = x0 + k * 34
-            gfe.capsule((x, 136, 38), (x, 136, 62), 0.6)
-        for zz in (48, 56, 61):
-            gfe.capsule((x0, 136, zz), (x0 + int((x1 - x0) / 34) * 34, 136, zz), 0.25)
+            z = gz(x, 136)
+            gfe.capsule((x, 136, z - 1.0), (x, 136, z + 24), 0.6)
+        za, zb = gz(x0, 136), gz(x0 + n * 34, 136)
+        for dz in (10, 18, 23):
+            gfe.capsule((x0, 136, za + dz), (x0 + n * 34, 136, zb + dz), 0.25)
     # dust drifting across the sand (pale puffs, blown along)
     for x in (300, 760, 1000):
-        st.amb("emit", "bd.puff", (x, 40, 46), rate=0.35, speed=3, scale=2.4, tint=0xE8DCC0, alpha=0.24, life=5200, drift=14)
+        st.amb("emit", "bd.puff", (x, 40, gz(x, 40) + 6), rate=0.35, speed=3, scale=2.4, tint=0xE8DCC0, alpha=0.24, life=5200, drift=14)
     # date palms by the radio shack and on the left (a set with Desert Bunker, whose towers stand among palms)
     gpf, gpf2, gpt = pt.g(DA["palm"], outline=0.4), pt.g(DA["palm_dk"], outline=0.4), pt.g(DA["trunk"], outline=0.4)
     for i, (x, y, h, lean) in enumerate(((-60, 92, 104, 0.22), (-20, 100, 84, -0.18), (918, 96, 112, -0.2), (956, 104, 92, 0.24), (1260, 98, 100, 0.2))):
-        kit.palm(gpf, gpf2, gpt, x, y, h, lean=lean, seed=60 + i, z=38, r=0.9)
+        kit.palm(gpf, gpf2, gpt, x, y, h, lean=lean, seed=60 + i, z=gz(x, y) - 1.0, r=0.9)
     pt.flush(st)
+
+
+# item 56: the light. A hot afternoon with the sun high on the left and a little behind the mesas: their left flanks
+# and tops catch it, the faces toward the camera stand in a warm shade, so the great mesa is the frame's darkest mass
+# against the brightest light (a towering cumulus behind it, over the desert's haze). Strata, caprock and desert varnish
+# are painted along the cliffs by world height.
+DA_SUN = (-0.78, 0.22, 0.56)
+# the beds by height: a slope-forming base, a dark shale parting, a massive pale sandstone, a thin parting, a ruddier
+# bed, the pale caprock sandstone and a parting above it (bottom of each bed, its tone)
+DA_BEDS = ((0.0, 1.0), (118.0, 0.8), (123.0, 1.06), (166.0, 0.88), (169.0, 0.95), (198.0, 1.08), (234.0, 0.84), (238.0, 0.99))
+
+
+def da_far_paint(arr, f, depth, normals):
+    import numpy as np
+    from world.scenes import skypaint
+    X, Y, Z, W = depth[..., 0], depth[..., 1], depth[..., 2], depth[..., 3]
+    nz = normals[..., 2]
+    rockz = (W > 0.5) & (Y > 540) & (Z > DA_FORM_BASE + 6)
+    steep = rockz & (np.abs(nz) < 0.45) & (normals[..., 3] > 0.5)
+    c = arr[..., :3].copy()
+    # the strata: one layer at one height across every mesa, a faint dip along x; bands of two tones, a darker parting
+    # line under each hard bed
+    zz = Z + 4.0 * np.sin(X * 0.0061 + 0.8) + 1.2 * np.sin(X * 0.031 + 2.0)
+    lv = np.array([b[0] for b in DA_BEDS], np.float32)
+    tv = np.array([b[1] for b in DA_BEDS], np.float32)
+    idx = np.clip(np.searchsorted(lv, zz, side="right") - 1, 0, len(DA_BEDS) - 1)
+    tone = tv[idx]
+    line = 1.0
+    k = np.where(steep, tone * line, 1.0)[..., None]
+    c = c * k
+    # the caprock and the desert varnish: the top few px of every cliff run (counted down each column) a darker,
+    # redder hard bed; dark streaks hanging from it in some columns, fading downward
+    ppl = f["ppl"]
+    run = np.zeros(steep.shape, np.float32)
+    for r in range(1, steep.shape[0]):
+        run[r] = np.where(steep[r], run[r - 1] + 1.0, 0.0)
+    run[0] = steep[0]
+    cap = steep & (run <= 7.0 * ppl)
+    capc = np.array(skypaint.rgb(DA["cap"]), np.float32)
+    c = np.where(cap[..., None], c * 0.6 + capc[None, None, :] * 0.32, c)
+    streak = (np.sin(X * 0.83 + 1.3) * np.sin(X * 0.29 + 0.4) * np.sin(X * 0.071)) > 0.34
+    fade = np.clip(1.0 - run / (70.0 * ppl), 0.0, 1.0)
+    c = c * np.where((steep & streak & ~cap)[..., None], 1.0 - 0.16 * fade[..., None], 1.0)
+    out = arr.copy()
+    out[..., :3] = c
+    # the cliffs' normals smoothed along each row (the height field's steps across an oblique cliff read as planks)
+    nb = normals.copy()
+    wpx = max(2, int(round(4 * ppl)))
+    ker = np.ones(2 * wpx + 1, np.float32) / (2 * wpx + 1)
+    for ch in range(3):
+        sm = np.apply_along_axis(lambda r: np.convolve(r, ker, mode="same"), 1, normals[..., ch] * rockz)
+        wt = np.apply_along_axis(lambda r: np.convolve(r, ker, mode="same"), 1, rockz.astype(np.float32))
+        nb[..., ch] = np.where(rockz & (wt > 0.3), sm / np.maximum(wt, 1e-6), normals[..., ch])
+    out = skypaint.sun_shade(out, nb, sun=DA_SUN, lit=0xFFF0D8, shade=0x4A3A44, kl=0.12, ks=0.3, t_shade=0.04)
+    # the hero's value: the great mesa's shaded faces graded deeper, so its mass carries the frame's strongest contrast
+    # against the cloud behind it (its lit flanks keep their light)
+    hx, hy = DA_HERO
+    m = (np.abs(X - hx) < 260) & (np.abs(Y - hy) < 90) & rockz & (out[..., :3].mean(-1) < 0.62)
+    out[..., :3] = np.where(m[..., None], out[..., :3] * 0.84, out[..., :3])
+    # cloud shadows on the desert's plan: one over the left buttes, one over the right escarpment, the base in the sun
+    return skypaint.ground_light(out, f, shadows=[(-150, 690, 240, 140), (1230, 720, 300, 160), (900, 420, 220, 90)],
+                                 lights=[(560, 360, 640, 140)], top=200, bottom=1000, shade=0x5A4650, sun=0xFFF0D0, ks=0.24, kl=0.1,
+                                 seed=23, depth=depth)
+
+
+da_far_paint.wants_depth = True
+da_far_paint.wants_normals = True
+
+
+def da_mid_paint(arr, f, normals):
+    """The near bank: the side sun on every form; a cloud's shadow over the left (the water tower, the palms)."""
+    from world.scenes import skypaint
+    arr = skypaint.sun_shade(arr, normals, sun=DA_SUN, lit=0xFFF0D8, shade=0x4A3A44, kl=0.12, ks=0.24)
+    return skypaint.ground_light(arr, f, shadows=[(-140, 0, 420, 0), (1240, 0, 300, 0)], columns=True, shade=0x5A4650, ks=0.2, seed=29)
+
+
+da_mid_paint.wants_normals = True
+
+
+def da_sky(arr, f, normals):
+    """Desert Airbase: a hot, pale afternoon. One cumulus has built over the desert behind the great mesa, its sunlit
+    flank the brightest light in the frame; smaller heaps step down toward the horizon on the right, a torn veil of high
+    streaks drifts over the left, a band of dust haze lies along the horizon. No sun disc: it stands high on the left,
+    out of frame, and the light carries it."""
+    from world.scenes import skies
+    from world.scenes import skypaint as sp
+    # the escarpments lit by the same sun, softer under the haze
+    arr = sp.sun_shade(arr, normals, sun=DA_SUN, lit=0xFFF0D8, shade=0x6A5E6A, kl=0.08, ks=0.16, t_shade=0.04)
+    sky = sp.Sky(f, sun=(-0.7, 0.5, 0.5))
+    warm = lambda t: skies.warm(t, 0.5, 0xFFE8C8)  # noqa: E731
+    skies.streaks(sky, -214, ((-160, 240, 7, 1), (520, 170, 6, 2), (1060, 260, 8, 4), (1380, 150, 6, 5)), tones=warm(skies.STREAK))
+    # smaller heaps stepping down toward the horizon on the right, their bases lower and smaller the farther they are
+    for (x, base, w, h, seed, peaks) in ((900, -244, 110, 28, 31, [(0.1, 1.0, 0.45)]), (1150, -252, 150, 40, 32, [(-0.2, 1.0, 0.4), (0.35, 0.64, 0.3)]),
+                                         (1420, -238, 80, 20, 33, [(0.0, 1.0, 0.5)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, warm(skies.TONES_FAR))
+    # behind the great mesa: the tower of cloud, its lit flank the brightest light
+    lobes = sp.heap(330, -246, 360, 236, peaks=[(-0.3, 1.0, 0.28), (0.12, 0.8, 0.24), (0.48, 0.5, 0.2)], seed=21, lean=0.06, r_top=0.14,
+                    r_bot=0.24, density=0.64)
+    sp.paint_heap(sky, lobes, -246, -482, warm((0xFFFFFA, 0xF6F0E6, 0xE2DCD6, 0xD6D0CE)), edge=0.04)
+    sp.base_band(sky, 330, -246, 352, 8, 0xDCD4CC, 0xE6DED6, seed=5)
+    return sp.over_under(arr, sky.buf)
+
+
+da_sky.wants_normals = True
 
 
 def _placed(pt, build, at, pitch=0.0, s=1.0):
@@ -1356,8 +1580,9 @@ SCENES = {
                      paint={"back": cs_sky, "far": cs_far_paint, "mid": cs_mid_paint}),
     "desert_airbase": Scene("modern", "desert_airbase", DA_PAL, da_far, da_mid, back=da_back, sky=DA_SKY, props=da_props,
                             hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                            # job 5: less haze (the mesas' ochres keep their colour)
-                            look={"far": (0.13, 0.05, 0.12)}),
+                            # job 5: less haze (the mesas' ochres keep their colour); item 56: the sky and the light painted
+                            look={"back": (0.26, 0.3, 0.36), "far": (0.13, 0.05, 0.12)},
+                            paint={"back": da_sky, "far": da_far_paint, "mid": da_mid_paint}),
     "monsoon_river": Scene("modern", "monsoon_river", MR_PAL, mr_far, mr_mid, back=mr_back, sky=MR_SKY, props=mr_props,
                            hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.45}, ground="earth",
                            # job 5: the global look's haze, a touch more on the far canopy's dense crowns (the monsoon's air)

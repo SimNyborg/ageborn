@@ -73,3 +73,62 @@ bank.
 
 **Local helpers** (in `modern.py`, not copies of kit functions): `_cs_wave`, `_cs_quads`, `_cs_block`, `_cs_saw`,
 `_cs_deco`, `_cs_stack`.
+
+## modern.desert_airbase (Desert Airbase)
+
+**Plan.** The audit's S1 is the landforms: every mesa a grooved drum, the landmark a two-tier cake. Rebuild the desert
+as land, not props: one height field per strip in which each mesa, butte and chimney rock is an angular plan with its
+own top, a battered cliff and a talus apron, the aprons merging into saddles, gullies cut in as V-clefts. One great
+mesa left of the control tower is the hero, dark against the brightest light. Round 0 on top: no sun disc, no cushion
+bank, no row of identical sandbags, no fence across the whole frame.
+
+**Audit items fixed.**
+- S1 drums and cake: the old prisms and lathed talus cones are gone. `_DaForm`/`_DaField` build each strip's landforms
+  as one ground (`kit.terrain_split`, zones top, cliff, talus, sand): angular plans with straight faces of their own
+  lengths, tops at their own heights with a slight tilt, aprons that meet as saddles. The hero is a long block whose
+  left end rises a step higher (a shoulder, not a centred tier), a deep cleft near its middle, a talus saddle to a
+  detached butte and a chimney rock beyond it: a broken skyline. The far left has a butte and a spire, the far right a
+  long low escarpment with clefts and an end butte, nothing tall over x 820-1000 (the sky themes' moons).
+- Gullies are V-clefts cut into the edge (cliff and talus), fading down the apron as fans; under the side sun one wall
+  lights and the other shades. Boulders lie half sunk in the talus, none on a face.
+- Strata: `da_far_paint` lays the beds by world height from the depth pass (`DA_BEDS`: a slope-forming base, a dark
+  shale parting, a massive pale sandstone, a ruddier bed, the pale caprock sandstone), so one bed runs at one height
+  across every mesa with a faint dip; the caprock is the top of each cliff run, darker and redder, with desert-varnish
+  streaks hanging from it in some columns. The cliffs' normals are smoothed along each row first, so the height
+  field's steps do not read as planks.
+- The back escarpments are the same engine, hazed: plateaus at their own heights, three benches (cliff, ledge, cliff),
+  one high block split from its neighbour by a saddle, one spire; lit by the same sun (`da_sky` takes the normals).
+
+**Round 0 applied.**
+1. No sun disc (`celestial: none`); the sun stands high on the left, out of frame, and the light carries it.
+2. `da_sky`: one towering cumulus over the desert behind the great mesa (the brightest light, the hero darkest against
+   it), smaller heaps stepping down and shrinking toward the horizon on the right, a few torn streaks low along the
+   horizon. The two long "cigar" veils of the first try were removed.
+3. Landforms as above; no box, cone or pyramid silhouette (a spike left between a cleft and a plan corner on the
+   hero's right end was found and removed).
+4. No paired dark marks over a door.
+5. The perimeter fence is two runs with a gate gap, not one line across the frame; the ground opens between the planes.
+6. The cushion bank is one sand sheet (`_da_mid_ground`: a lip at the lane, ripples, sand drifted against the
+   emplacement, dunes heaped behind the fence). The sandbags are a U-shaped emplacement round the windsock: sacks of
+   uneven size laid overlapping in staggered courses, the top course broken, two short side walls; the scrub is sparse
+   tufts of two tones over the whole field, not a band of balls along the runway.
+
+**Self-checks.**
+- Lint: no lint line.
+- Value: the hero's shaded faces are the darkest far mass against the cloud's lit flank; the back escarpments pale
+  under the haze, the near bank at full value.
+- 1x (`board_1x`): no drum, no cake, no bead row; the hero whole and clear of the HUD at all three pans.
+- Sizes: 104.1 KB of 110 KB (back 12.0, far 34.6, mid 43.5, props 5.3, thumb 6.2, json 2.6 KB); colour rule 0%.
+- `npx vitest run src/visuals/test/backdropFit.test.ts src/visuals/test/backdropScenes.test.ts`: 51 passed.
+
+**Proofs** (scratch): `../proof/modern.desert_airbase/board_{1x,value,hud,pairs,lite}_modern_desert_airbase.png`.
+
+**Still missing.**
+- The cliffs keep a fine vertical fluting from the height field at 2x; at 1x it reads as fluted rock. A cliff
+  builder with real ledges (a step at each hard bed) would be the next step up.
+- The quonsets, tower and planes are unchanged from round 3 (the audit raised nothing on them).
+
+**Requests.** None.
+
+**Local helpers** (in `modern.py`): `_da_noise`, `_poly_sd`, `_angular_plan`, `_DaForm`, `_DaField`, `_da_far_ground`,
+`_da_forms`, `_da_mid_ground`, `_da_sandbags`, `da_far_paint`, `da_mid_paint`, `da_sky`.
