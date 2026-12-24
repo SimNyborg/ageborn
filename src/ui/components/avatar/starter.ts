@@ -370,6 +370,30 @@ const HAIR: PartLibrary = {
 
 const METAL = '#9aa0a6';
 const GOLD = '#e8b23a';
+/** The Carbineer's grey felt and the Trench Raider's olive, as their renders show them lit. */
+const FELT = '#8c8883';
+const OLIVE = '#6f7453';
+
+/** An almond leaf centred at (cx, cy), `len` long, `w` wide, turned by `deg`. */
+function leafAt(cx: number, cy: number, len: number, w: number, deg: number): string {
+  const a = (deg * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const r = (v: number): number => Math.round(v * 100) / 100;
+  const p = (u: number, t: number): string => `${r(cx + ux * u - uy * t)} ${r(cy + uy * u + ux * t)}`;
+  return `M${p(-len / 2, 0)}Q${p(0, -w)} ${p(len / 2, 0)}Q${p(0, w)} ${p(-len / 2, 0)}Z`;
+}
+
+/** The Javelineer's laurel sprig: three pairs of leaves along a twig over the brow, rising toward the temple. */
+function sprig(): string {
+  let d = '';
+  for (let i = 0; i < 3; i += 1) {
+    const x = 45.6 - i * 4.4;
+    const y = 36 + i * 2.2;
+    d += leafAt(x - 0.8, y - 2.8, 7.6, 2.6, -150 + i * 4) + leafAt(x + 0.8, y + 2.4, 7.6, 2.6, -210 + i * 4);
+  }
+  return d;
+}
 
 const HATS: PartLibrary = {
   hat_none: { layers: {} },
@@ -385,21 +409,30 @@ const HATS: PartLibrary = {
       ],
     },
   },
+  // The Javelineer's headband (T-R4: a hat means its troop): the red band with its verdigris laurel sprig over the
+  // brow and the ties trailing behind (art/blender/units/javelineer.py).
   hat_headband: {
     layers: {
       hat: [
-        S('M88.6 41.6L100 37.4L98.4 45.6ZM88.6 44L98.6 50.6L92.4 52.6Z', '#a83c32', { ln: 2.4, sh: 1.2 }),
+        S('M88.6 41.6L101 36.6L99.6 45.6ZM88.6 44L99.8 50.2L93 53Z', '#a83c32', { ln: 2.4, sh: 1.2, fx: 'av-sway' }),
         S('M29 39.6C40 33.6 80 33.6 91 39.6V47.2C80 41.2 40 41.2 29 47.2Z', '#c0473a', { sh: 2.4, hl: 1.1, ln: 3, cast: 2 }),
+        S(sprig(), '#4f8f7f', { ln: 1.6, sh: 1, hl: 0.8 }),
+        L('M35.2 42.6Q40.6 37.4 47.6 35.4', '#3e7266', 1.2, { lo: true }),
       ],
     },
   },
+  // The Carbineer's slouch hat (T-R4): grey felt, a very wide soft brim that dips at the front, a pinched crown, a
+  // leather band and the brim's stitched binding (art/blender/units/carbineer.py, `slouch_hat`).
   hat_ranger_hat: {
     capsHair: true,
     layers: {
       hat: [
-        S(ell(60, 38.6, 35, 6.6), '#26503f', { sh: 2.6, ln: 3 }),
-        S('M36 37C36 17.6 46 11.4 60 11.4C74 11.4 84 17.6 84 37Z', '#2e5e4e', { sh: 4, hl: 2, cast: 3 }),
-        S('M36 29.4C46 31.6 74 31.6 84 29.4V36.6C74 38.6 46 38.6 36 36.6Z', '#c9a227', { m: 'gold', sh: 1.6, hl: 1, ln: 2.4 }),
+        // the brim first: the crown hides its far half and sits on its near half
+        S('M14.6 38.4Q17 32.4 30 31.4Q60 28 90 31.4Q103 32.4 105.4 38.4Q101.6 42.6 88.6 41.8Q74 40.8 60 46.6Q46 40.8 31.4 41.8Q18.4 42.6 14.6 38.4Z', FELT, { sh: 2.6, hl: 1.2, cast: 2.6 }),
+        L('M20 39.2L24 40M29 40.6L33 40.8M87 40.8L91 40.6M96 40L100 39.2', '#56524e', 1.1, { lo: true }),
+        S('M36.4 36.6C35.6 20 44.6 11.4 60 11.4C75.4 11.4 84.4 20 83.6 36.6Q60 40.6 36.4 36.6Z', FELT, { sh: 4.2, hl: 2 }),
+        L('M51.6 15.8Q60 20.4 68.4 15.8', FELT, 1.8, { lc: 'inner' }),
+        S('M36.2 29.6C46 32.2 74 32.2 83.8 29.6V36.4Q60 40.4 36.2 36.4Z', '#7a5236', { sh: 1.6, hl: 1, ln: 2.4 }),
       ],
     },
   },
@@ -413,14 +446,20 @@ const HATS: PartLibrary = {
       ],
     },
   },
+  // The Trench Raider's Brodie (T-R4): the wide "soup bowl" brim, the band, khaki netting, the rim's rivets and worn
+  // paint, and the chin strap (art/blender/units/trench_raider.py).
   hat_olive_helmet: {
     capsHair: true,
     layers: {
       hat: [
-        L('M33 46Q34 62 42 70M87 46Q86 62 78 70', '#4e5238', 2.4, { lo: true }),
-        S('M26 46C26 22 42 12.6 60 12.6C78 12.6 94 22 94 46Z', '#62664a', { sh: 6, hl: 2.4, cast: 2.4 }),
-        S(rr(20, 41.6, 80, 7.6, 3.8), '#575b40', { sh: 2.2, hl: 1, ln: 3 }),
-        L('M40 24Q44 20 50 19', '#ffffff', 2, { op: 0.25, lo: true }),
+        L('M34 44Q34.6 61 42 70M86 44Q85.4 61 78 70', '#4e5238', 2.2, { lo: true }),
+        // the brim first: the dome hides its far half and sits on its near half
+        S(ell(60, 39.6, 46, 5.6), OLIVE, { sh: 2.4, hl: 1.2, cast: 2 }),
+        S([24, 36, 48, 60, 72, 84, 96].map((x) => ell(x, 43.6 - ((x - 60) / 46) ** 2 * 2.2, 0.9)).join(''), '#9aa07e', { ln: 0, lo: true }),
+        S('M33.4 38.6C33.4 22.6 45 14.6 60 14.6C75 14.6 86.6 22.6 86.6 38.6Q60 42.4 33.4 38.6Z', OLIVE, { sh: 4.4, hl: 2.2 }),
+        L('M40.4 30.6Q52 22.4 66.4 18.2M50 31.8Q64 24.2 81.6 27.6', '#b8a67a', 1, { op: 0.55, lo: true }),
+        S(ell(50.6, 22.6, 2.4, 1.4) + ell(72, 29.4, 1.8, 1.1), '#8a8e70', { ln: 0, lo: true }),
+        S('M33.4 32.6C44 35.2 76 35.2 86.6 32.6V38.6Q60 42.4 33.4 38.6Z', '#4e5238', { sh: 1.4, hl: 0.8, ln: 2.2 }),
       ],
     },
   },
@@ -438,10 +477,16 @@ const chinShade = (c: Tone = 'clothDark'): Shape => S('M45 90Q60 101 75 90Q60 95
 const fold = (d: string, c: Tone = 'cloth'): Shape => L(d, c, 1.6, { lc: 'inner', lo: true });
 
 const TOPS: PartLibrary = {
+  // The Javelineer's tunic (T-R4): its verdigris brooches pin it at the shoulders.
   top_tunic: {
     layers: {
       body: [body(), sides(), fold('M38 104Q40 112 38 122M82 104Q80 112 82 122')],
-      collar: [S('M50 88.6L60 102L70 88.6Z', 'skin', { ln: 0, sh: 3 }), L('M49 88.6L60 103L71 88.6', 'clothLight', 3)],
+      collar: [
+        S('M50 88.6L60 102L70 88.6Z', 'skin', { ln: 0, sh: 3 }),
+        L('M49 88.6L60 103L71 88.6', 'clothLight', 3),
+        S(both(ell(37.4, 97.6, 3.6)), '#4f8f7f', { m: 'gloss', ln: 1.6, sh: 1.2, hl: 1 }),
+        S(both(ell(37.4, 97.6, 1.4)), '#78ae9f', { ln: 0, lo: true }),
+      ],
     },
   },
   top_hoodie: {
@@ -454,6 +499,8 @@ const TOPS: PartLibrary = {
       ],
     },
   },
+  // The Carbineer's kit (T-R4): the cream neckerchief knotted at the throat and the leather bandolier with its brass
+  // cartridge tips over the vest.
   top_vest: {
     layers: {
       body: [
@@ -461,9 +508,14 @@ const TOPS: PartLibrary = {
         S('M14 124C14 104 24 96 41 92L50 89.6L56 124Z', 'cloth', { sh: 0, hl: 1.6, ln: 3, m: 'matte' }),
         S('M106 124C106 104 96 96 79 92L70 89.6L64 124Z', 'cloth', { hl: 1.6, ln: 3, m: 'matte' }),
         L('M28 104L34 104M86 104L92 104', 'clothLight', 1.6, { lo: true }),
-        S(both(ell(53.4, 108, 1.2)) + both(ell(53.8, 116, 1.2)), '#c9a227', { ln: 0.8, m: 'gold', lo: true }),
+        S('M27.4 98.4L35.4 93.6L91.6 124H79.4Z', '#7a6050', { sh: 1.4, hl: 1, ln: 2.4 }),
+        S([0.18, 0.38, 0.58, 0.78].map((t) => ell(33.2 + t * 50, 97.4 + t * 24.6, 1.5, 2)).join(''), '#b8a776', { m: 'gold', ln: 1, hl: 0.7, lo: true }),
       ],
-      collar: [L('M51 89L60 96.4L69 89', '#d8ccb4', 2.4)],
+      collar: [
+        L('M51 89L60 96.4L69 89', '#d8ccb4', 2.4),
+        S('M52.4 92.6Q60 89.6 67.6 92.6Q66 98.6 60 99.4Q54 98.6 52.4 92.6Z', '#d8cdb6', { sh: 1.4, hl: 0.8, ln: 2 }),
+        S('M56.6 98.6L53 107.4L57.8 106.4L60 99.6ZM63.4 98.6L67 107.4L62.2 106.4L60 99.6Z', '#d8cdb6', { sh: 1, ln: 1.8, fx: 'av-sway' }),
+      ],
     },
   },
   top_tee: {
@@ -472,9 +524,19 @@ const TOPS: PartLibrary = {
       collar: [chinShade(), L('M47.4 89.4Q60 97.4 72.6 89.4', 'clothDark', 3.6)],
     },
   },
+  // The Trench Raider's kit (T-R4): the khaki webbing brace and the breast pocket over the padded jacket.
   top_padded: {
     layers: {
-      body: [body(), sides(), L('M18 106Q60 112 102 106M14 117Q60 123 106 117', 'clothDark', 1.8, { lo: true }), L('M60 96V124', 'clothDark', 2)],
+      body: [
+        body(),
+        sides(),
+        L('M18 106Q60 112 102 106M14 117Q60 123 106 117', 'clothDark', 1.8, { lo: true }),
+        L('M60 96V124', 'clothDark', 2),
+        S(rr(30.6, 100.4, 15, 10.4, 2), 'cloth', { sh: 1.4, hl: 0.8, ln: 2 }),
+        S('M30.6 100.4H45.6V104.6Q38.1 107.4 30.6 104.6Z', 'clothDark', { ln: 1.6, sh: 0.8 }),
+        S('M71.4 91.6L78.6 90.4L82.6 124H75.4Z', '#b8a67a', { sh: 1.2, hl: 0.8, ln: 2 }),
+        S(rr(73.4, 104.4, 8.4, 5.6, 1.2), '#8a7c56', { m: 'gold', ln: 1.4, hl: 0.6, lo: true }),
+      ],
       collar: [S('M44 84.6Q60 90 76 84.6L78 94Q60 100 42 94Z', 'clothDark', { sh: 2, hl: 1, ln: 3 }), S(both(ell(56, 103, 1.3)) + both(ell(56, 113, 1.3)), '#c9c2b4', { ln: 0.8, lc: 'ink', lo: true })],
     },
   },
