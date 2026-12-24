@@ -1347,6 +1347,13 @@ export class EventMapper {
         if (u) this.rule('sig.rampage', { at: { k: 'unit', id: ev.id, part: 'feet' }, opts: { stacks: ev.stacks, heightLu: bodyHeightOf(C.units[u.card]), dir: dirOf(u.side) }, x: u.x, gapKey: String(ev.id) }, out);
         return;
       }
+      // Lead a troop (queue item 28 prototype): the battle view draws the plume, the ring and the strike itself.
+      case 'leadStarted':
+      case 'leadEnded':
+      case 'leadMoved':
+      case 'strikeArmed':
+      case 'struck':
+        return;
       default: {
         const never: never = ev;
         void never;

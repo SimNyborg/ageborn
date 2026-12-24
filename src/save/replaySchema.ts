@@ -145,7 +145,15 @@ export const TimedCommandSchema = v.variant('t', [
   // A starter emote, a collected emote (`emote.<id>`) or a fixed quote (`quote.<id>`, A18.9.4)
   cmd({ t: v.literal('emote'), side: SIDE, emote: v.custom<EmoteId>((x) => typeof x === 'string' && EMOTE_RE.test(x), 'unknown emote') }),
   cmd({ t: v.literal('retreat'), side: SIDE }),
+  // Lead a troop (queue item 28 prototype; only in matches with `MatchConfig.lead`)
+  cmd({ t: v.literal('lead'), side: SIDE, id: int }),
+  cmd({ t: v.literal('leadMove'), side: SIDE, dir: v.picklist([-1, 0, 1]) }),
+  cmd({ t: v.literal('leadStrike'), side: SIDE }),
+  cmd({ t: v.literal('leadEnd'), side: SIDE }),
 ]);
+
+/** The lead tuning of a match that allowed leading (queue item 28 prototype). */
+export const LeadTuningSchema = v.object({ ringMs: int, refillBp: int, startMinMs: int, strikeBp: int, strikeReloadMs: int, backBp: int });
 
 export const MatchOutcomeSchema = v.object({
   winner: v.nullable(SIDE),
@@ -172,6 +180,7 @@ export const ReplayDocSchema = v.object({
       v.object({ kind: v.literal('target'), mount: int, hp: int, side: v.optional(SIDE) }),
     ]),
   ),
+  lead: v.optional(LeadTuningSchema),
   commands: v.array(TimedCommandSchema),
   result: MatchOutcomeSchema,
   finalHash: int,

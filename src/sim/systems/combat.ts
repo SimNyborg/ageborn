@@ -16,6 +16,8 @@ import { isLeaping, isStunned, makeImpact, statusBp, unitAttackSpeedBp, unitDama
 import { emit } from '../events';
 import { xOf } from '../geometry';
 import type { AttackRules, UnitRules } from '../rules';
+import { takeStrike } from '../lead';
+import { ledDir } from '../leadRules';
 import { BASE_TARGET, other, type AttackRt, type Ctx, type UnitRt } from '../state';
 import { isBurrowed } from '../sig2bRules';
 import { chargeBonus, emptyRunUp, isCharging, squareVsBp } from '../signatures';
@@ -44,6 +46,8 @@ export function combatSystem(ctx: Ctx): void {
       continue;
     }
     const stunned = isStunned(u);
+    // Lead (queue item 28): a led troop walking back starts no attack.
+    const backing = ledDir(ctx, u) === -1;
     let engaged = false;
     for (let ai = 0; ai < r.attacks.length; ai += 1) {
       const st = u.attacks[ai] as AttackRt;
@@ -53,7 +57,7 @@ export function combatSystem(ctx: Ctx): void {
       if (st.impactTick === 0) updateTarget(ctx, u, r, ai);
       const inRange = targetInRange(ctx, u, r, ai);
       // The Legion's testudo (A18.17.6): a legionary starts no attack while its shell closes, stands closed or opens.
-      if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange && !shellShut(u)) {
+      if (st.impactTick === 0 && ctx.tick >= st.nextAttackTick && inRange && !shellShut(u) && !backing) {
         startAttack(ctx, u, r, ai, a, st);
       }
       if (ai === 0 && (inRange || st.impactTick !== 0)) engaged = true;
@@ -164,6 +168,9 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
   }
   // Focus (A18.17.17): the swing's step on its target (0 without focus).
   const focus = a.focus ? focusStart(ctx, st, a) : 0;
+  // Lead (queue item 28): an armed strike rides the led troop's next attack-0 swing at a troop.
+  const strike = ai === 0 && ctx.lead !== null && takeStrike(ctx, u, st);
+  if (strike || st.strikeSwing !== undefined) st.strikeSwing = strike;
   st.lastAttackTick = tick;
   st.nextAttackTick = tick + interval;
   st.impactTick = tick + windup;
@@ -176,6 +183,7 @@ function startAttack(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackRul
     ...(st.chargeSwing === true ? { charge: true as const } : {}),
     ...(st.shoveSwing === true ? { shove: true as const } : {}),
     ...(focus > 0 ? { focus } : {}),
+    ...(strike ? { strike: true as const } : {}),
   });
   if (windup === 0) resolveWindup(ctx, u, r, ai, a, st);
 }
@@ -191,6 +199,9 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
   const wedge = charge && st.wedgeSwing === true ? (ctx.econ.links?.wedge ?? null) : null;
   const shoving = st.shoveSwing === true && a.shove !== null;
   const shove = shoving && a.shove !== null ? a.shove.kb : 0;
+  // Lead (queue item 28): a strike swing hits ×strikeBp (`damage.ts`) and staggers its target like a shove.
+  const strikeBp = st.strikeSwing === true && ctx.lead !== null ? ctx.lead.strikeBp : 0;
+  if (st.strikeSwing) st.strikeSwing = false;
   st.impactTick = 0;
   st.firstHit = false;
   if (charge) st.chargeSwing = false;
@@ -240,8 +251,9 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
     if (fh) imp.bonusKb = fh.kb;
     imp.bonusBp = bonusBp;
     if (bite && r.pounce) imp.bonusBp = Math.trunc((imp.bonusBp * r.pounce.biteBp) / BP);
-    imp.shove = shoving;
+    imp.shove = shoving || strikeBp > 0;
     imp.shoveKb = shove;
+    if (strikeBp > 0) imp.strikeBp = strikeBp;
     if (wedge) imp.wedgeBp = wedge.behindBp;
     if (focusBp !== undefined && focusBp > BP) imp.focusBp = focusBp;
     if (extra > 0) imp.extraTargets = extra;
@@ -278,7 +290,8 @@ function resolveWindup(ctx: Ctx, u: UnitRt, r: UnitRules, ai: number, a: AttackR
       // does a Square's bonus against a charger or leaper (A18.17.5).
       ...(fh && v === 0 ? { bonusBp, bonusKb: fh.kb } : vsCharge > 0 && v === 0 ? { bonusBp } : {}),
       // A shove shot (A18.17.3) rides on the first projectile of the volley, like a ranged first hit.
-      ...(shoving && v === 0 ? { shove: true, shoveKb: shove } : {}),
+      ...((shoving || strikeBp > 0) && v === 0 ? { shove: true, shoveKb: shove } : {}),
+      ...(strikeBp > 0 && v === 0 ? { strikeBp } : {}),
       // Focus (A18.17.17) rides on the first projectile of the volley, like a first hit; Rampage on every one.
       ...(focusBp !== undefined && focusBp > BP && v === 0 ? { focusBp } : {}),
       ...(extra > 0 ? { extraTargets: extra } : {}),

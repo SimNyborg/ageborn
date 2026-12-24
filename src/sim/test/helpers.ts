@@ -165,6 +165,7 @@ export function matchConfig(o: Partial<MatchConfig> & { content?: CompiledConten
     ...(o.modifiers ? { modifiers: o.modifiers } : {}),
     ...(o.training ? { training: o.training } : {}),
     ...(o.victory ? { victory: o.victory } : {}),
+    ...(o.lead ? { lead: o.lead } : {}),
   };
 }
 

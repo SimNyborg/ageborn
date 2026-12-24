@@ -54,6 +54,8 @@ export interface FireOpts {
   extraTargets?: number;
   /** Spotting (A18.17.17): a shot at a marked enemy beyond the shooter's range (the event flag only). */
   spotted?: boolean;
+  /** Lead a troop (queue item 28): a strike shot's multiplier for the homing primary, bp. */
+  strikeBp?: number;
 }
 
 /** Travel time in ticks for a distance (mlu) at a speed (lu/s): ceil(d × 20 / (speed × 1,000)), min 1. */
@@ -121,6 +123,7 @@ export function fireProjectile(ctx: Ctx, o: FireOpts): ProjectileRt {
   // Signatures drop 2 (A18.17.17): set only on the shots that use them, hashed then.
   if (o.focusBp !== undefined) p.focusBp = o.focusBp;
   if (o.extraTargets !== undefined && o.extraTargets > 0) p.extraTargets = o.extraTargets;
+  if (o.strikeBp !== undefined && o.strikeBp > 0) p.strikeBp = o.strikeBp;
   ctx.s.nextId += 1;
   ctx.s.projectiles.push(p);
   emit(ctx, {
@@ -230,6 +233,7 @@ function collectProjectileImpact(ctx: Ctx, p: ProjectileRt): void {
       imp.shove = p.shove;
       imp.shoveKb = p.shoveKb;
       if (p.focusBp !== undefined) imp.focusBp = p.focusBp;
+      if (p.strikeBp !== undefined) imp.strikeBp = p.strikeBp;
     }
   }
   ctx.impacts.push(imp);

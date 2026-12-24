@@ -110,6 +110,26 @@ export interface TrainingEvent {
   setPowerPpm?: { slot: PowerSlot; ppm: number };
 }
 
+/**
+ * The tuning of "Lead a troop" (queue item 28 prototype, `item28-unit-control.md` 6.1). The values live in
+ * `src/content/lead.ts` (`LEAD_TUNING`) and travel in the match config, so the content hash is untouched while
+ * the feature is a prototype. Times in ms (the sim rounds to ticks), multipliers in bp.
+ */
+export interface LeadTuning {
+  /** The ring when full: the longest single lead (15,000). */
+  ringMs: number;
+  /** Refill per tick while not leading, bp of the drain rate (5,000: half speed). */
+  refillBp: number;
+  /** A lead may start (not a switch) only with at least this much on the ring (3,000). */
+  startMinMs: number;
+  /** Strike's multiplier on the first-hit path (15,000 = ×1.5). */
+  strikeBp: number;
+  /** Strike's reload from the strike swing's start, per side (6,000). */
+  strikeReloadMs: number;
+  /** Walking back pace, bp of the troop's pace (7,000). */
+  backBp: number;
+}
+
 /** Everything needed to start a deterministic match (DESIGN B3, B11 BattleSession). */
 export interface MatchConfig {
   seed: number;
@@ -120,6 +140,11 @@ export interface MatchConfig {
   modifiers?: string[];
   /** A War Path objective (DESIGN A18.7.3); default: destroy the base. */
   victory?: VictoryRule;
+  /**
+   * "Lead a troop" (queue item 28 prototype): both sides may lead with this tuning. Absent = off: every `lead`
+   * command is rejected (`leadLocked`) and the match plays exactly as before (old configs, replays and goldens).
+   */
+  lead?: LeadTuning;
   /** Tutorial and onboarding overrides (DESIGN A8, A2.11: Last Stand automatic in the first 4 matches). */
   training?: {
     enemyBaseStartBp?: number;
@@ -384,6 +409,8 @@ export interface ReplayDoc {
   training: MatchConfig['training'] | null;
   /** The War Path objective, when the match had one (A18.7.3). */
   victory?: VictoryRule;
+  /** The lead tuning, when the match allowed leading (queue item 28 prototype). */
+  lead?: LeadTuning;
   commands: TimedCommand[];
   result: MatchOutcome;
   finalHash: number;

@@ -31,7 +31,9 @@ export type DenyTarget =
   | 'flag'
   | 'fort'
   /** The live tempo button (queue item 34): a proposal refused (cooldown, one already open). */
-  | 'tempo';
+  | 'tempo'
+  /** The lead controls (queue item 28 prototype). */
+  | 'lead';
 
 /**
  * Why a press was denied, as an i18n key and its params (ui-plan 4.7, MR-03, MR-67): the label pops
@@ -563,6 +565,11 @@ export function denyTargetFor(t: Command['t']): DenyTarget | null {
       return 'emote';
     case 'fort':
       return 'fort';
+    case 'lead':
+    case 'leadMove':
+    case 'leadEnd':
+    case 'leadStrike':
+      return 'lead';
     case 'retreat':
       return null;
   }
