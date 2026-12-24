@@ -3973,3 +3973,23 @@ next touch the bot).
   can emit those events.
 - The rule texts (Backstep, Overrun, Rampage, Tunnel, Spotting, the Stagger caption) are in the strings chunk and show
   only for a signature card.
+
+**The AI-tells pass** (`docs/research/ai-tells.md` Part 8: the twelve rules as yes or no for everything new in R2;
+"n/a" where a rule does not reach the item; each "no" with its tell IDs):
+
+| Item | Yes | No (tells) |
+|---|---|---|
+| F1-AI's live bot | 11 (it holds a stance like a player with a plan; the flicker is gone) | - |
+| CI-FIX's catch-up and WebKit budget | 2 (seen at game scale on an iPhone agent) | - |
+| POLISH: the 64 power cards | 1, 2, 3, 4 (drawn, not rendered: POLISH's own ART-6 note), 8 | 5: six cards have no focal subject at 84 px (X-2); 6: Nano Mesh's glint (ART-8); 11: 18 cards share one impact kit (X-3) |
+| POLISH: the Home island and sky, the emotes' props | 1, 2, 4, 6 (the glows are gone), 8 | - |
+| POLISH: the capsule stage | 2, 6, 8 (the rarity burst is the one big light) | - |
+| POLISH: the copy (Cosmic levels, Commanders, the copy pass) | 9, 10 | 11: "Early Bird" and "Early Riser" (X-3) |
+| FACES: the faces of Industrial, Modern, Future, Cosmic | 1, 2, 4, 6 (on model in every clip at game scale), 11 (complexions spread; job 8's stereotype gone) | - |
+| FACES: the Q5 stills | 1, 3, 4, 6 | 2: in the battle tray at 844 x 390 they read as one head repeated (X-3), the S2 of item 3; 5: the Walker Mech is small in its frame |
+| WORLD-D: the 24 backdrops | 1, 2, 3, 4, 6 (the rays are gone) | 5: Terraformed Gardens has no value step behind its robots (X-2); 11: one tree in six scenes, an acacia on a misty moor (X-4, X-3) |
+| WORLD-F: forts, bases, kits, debris, the loop | 1, 2, 3, 4, 6 (only what moves loops) | 5: the hems and splits do not read at 1x on a phone (ART-5) |
+| SIG-AI job 4 | 11 (the bot's card variety is back) | - |
+
+Rule 7 (no web defaults) and rule 12 (audio) answer "n/a" for every item. R2 adds no new screen and no new sound;
+the nine re-voiced lines were judged in job 8.
