@@ -31,6 +31,7 @@ import { AGE_COLOR, ArrowUpIcon, CheckIcon, CoinIcon, LockIcon, RARITY_COLOR, Ra
 import { useKit, usePortrait } from './kit';
 import type { CardKeywords } from './keyword';
 import { CopiesBar } from './Meters';
+import { usePortraitPx } from './portraitPx';
 import { ReachGlyphIcon, ReloadGlyph } from './PowerGlyphs';
 import type { ReachGlyph } from './powerInfo';
 
@@ -107,12 +108,15 @@ export function CardArt(p: {
   plate?: boolean;
 }) {
   // Silhouettes (unowned cards) use a plate-free portrait darkened by CSS; without a provider the
-  // role glyph stands in (docs/requests/wp4-portrait-plate-contract.md).
+  // role glyph stands in (docs/requests/wp4-portrait-plate-contract.md). The portrait is asked for at the size the
+  // box shows it on this screen (`portraitPx.ts`); `size` is only the drawing size of the fallbacks.
   const fortArt = p.fortKind !== undefined && !FORT_PORTRAITS;
-  const url = usePortrait(fortArt ? '' : p.card, { skin: p.skin ?? null, foil: 'none', size: Math.round(p.size * 2), plate: !p.silhouette && p.plate !== false, ...(p.side ? { side: p.side } : {}) });
+  const [px, box] = usePortraitPx(Math.round(p.size * 2));
+  const url = usePortrait(fortArt ? '' : p.card, { skin: p.skin ?? null, foil: 'none', size: px, plate: !p.silhouette && p.plate !== false, ...(p.side ? { side: p.side } : {}) });
   const age = AGE_COLOR[p.age];
   return (
     <span
+      ref={box}
       class={`ui-art${p.silhouette ? ' is-silhouette' : ''}${url ? ' has-portrait' : ''} ${p.class ?? ''}`}
       style={{ '--age-main': age.main, '--age-accent': age.accent, '--age-light': age.light }}
       data-art-age={p.age}
