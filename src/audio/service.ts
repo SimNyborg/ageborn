@@ -110,8 +110,9 @@ export const SFX_SHEET_IDLE_MS = 60_000;
 const SFX_IDLE_CHECK_MS = 5000;
 
 /**
- * Effect sheets never let go of: the UI and its Amber and Dust (queue item 48), the shared battle sounds, the match's,
- * and the signature cues (drop 1's mechanics play in every age, `recorded.gen.ts`).
+ * Effect sheets never let go of once loaded: the UI and its Amber and Dust (queue item 48), the shared battle sounds,
+ * the match's, and the signature cues (`recorded.gen.ts`; a drop's mechanics play in every age). A signature sheet is
+ * no boot sheet (`BOOT_SHEETS`): it loads on its first cue, which only a drop's content can play.
  */
 const KEPT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'match', 'signatures'];
 
@@ -166,10 +167,12 @@ const SHEETS_FOR_CUE: Readonly<Record<MusicCueId, readonly string[]>> = {
 };
 /**
  * Sheets loaded right after unlock, in order (every match opens in Stone and moves to Bronze). The small `currency`
- * sheet (queue item 48) comes with the UI's: a quest or a road reward can be claimed in the first minute. The
- * `signatures` sheet comes last: its cues (a glance, a stagger, a charge) can sound in a match's first seconds.
+ * sheet (queue item 48) comes with the UI's: a quest or a road reward can be claimed in the first minute. No signature
+ * drop's sheet boots (R2 review): the live game plays no drop, so its cues cannot sound, and a boot sheet would cost
+ * every player its download and about 8 MB decoded (42.5 s mono at 48 kHz) for nothing. A drop's sheet loads on its
+ * first cue (the ZzFX fallback plays that one) and stays (`KEPT_SHEETS`).
  */
-const BOOT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'stone', 'bronze', 'match', 'signatures'];
+const BOOT_SHEETS: readonly string[] = ['ui', 'currency', 'battle', 'stone', 'bronze', 'match'];
 
 export interface ServiceStats {
   started: number;
