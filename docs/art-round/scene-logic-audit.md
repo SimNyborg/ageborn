@@ -198,3 +198,67 @@ hawthorn is new in job 5 (bonsai-like, as is its live small version).
 2. The rhombus roof in the kit (Misty Moor #1; the same builder makes the cube houses' roofs in Bronze and others).
 3. Harbour Town's crane, church and empty right; the moor's tower and hawthorn; Castle Hills' mill.
 4. The kit-wide S2s: windows as framed openings, walls and hedges without beads.
+
+---
+
+## Cosmic
+
+S1: 1. S2: 6. Nits: 1. Lite: 1 (the Basalt Moon's dish mast loses its dish).
+
+Better than its first look: in battle the far ridge hides the table mountains' feet (in the composed stills they
+float), and the shipyard reads as a shipyard. One S1: the Ringed Giant's space-station wheel planted on the moon on
+a stick. The rest is generator-like rather than impossible: tin-can mesas, the same column build four times, a
+nebula drawn as rain clouds, a tub for a docking bay.
+
+### Basalt Moon (classic)
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The table mountains are drums with a flat lid and a lip, like tin cans fading into fog at the foot. (Their foot is behind the ridge in battle, phone and desktop; in a still composed at the authored offsets they float, so keep it behind the ridge if the layers change.) | back, x -260 to -40, 390-490, 930-1180, 1250-1460; y -200 to -350 | S2 | Mesas with a caprock that overhangs a little, vertical gullies, a scree apron widening down to the plain, an uneven top. | `cosmic_classic_2`, `cosmic_classic_1` |
+| 2 | The same fluted-column build stands four times at four sizes, three of them in one phone view. | far, x 170-200, 290-360, 520-760, 1200-1350 | S2 | One great column cluster as the hero; the others become different forms: a crater rim with ejecta rays, a lava-tube skylight, a broken column field. | `cosmic_classic_1` |
+| 3 | A dotted line of identical flat discs on the ground. | mid, x 170-240, y -60 to -70 | nit | A row of solar panels on frames with a cable to the habitat, or nothing. | `cosmic_classic_3` |
+| 4 | **Lite:** the dish (sprite 4 of 4) is dropped, so the mast on the left column stands bare. | far, x 190, y -203 | Lite | List the dish before the moving traffic (or bake a still dish into the layer and keep the sprite for its turn). | `cosmic_classic_4` (High), `cosmic_classic_5` (Lite) |
+
+**Impressive.** The purple sky, the ringed planet and the basalt organ pipes are this age's own. Make one hero:
+the great column cluster, its lit side catching the planet's light with a hard terminator, the planet bigger and
+lower so it sets behind the horizon. A small base camp (a lander, two domes, the rover's tracks) is the human scale
+in the middle plane. On desktop the art fills the lower third and the sky above is empty: a planet and a moon at
+two sizes, a band of the galaxy, would use it. Remove the repeated column builds.
+
+**Compared with live:** the same tin cans (live had five in a row, at one height) and columns; job 5's greys are
+better against the purple troops.
+
+### Ringed Giant
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | **A space-station wheel planted on the moon on a stick.** The "habitat wheel on a pylon" is a 130 lu spoked ring standing on the ground on a thin pole that stops below the hub (it meets the lower spokes only). A habitat wheel is an orbital form (it spins for gravity); on the ground it reads as a ship's wheel or a fairground wheel, and nothing holds it up. | far, x 225-375, y -110 to -300 | S1 | Put the wheel in orbit: a small station turning slowly in the sky in front of the giant (a back-layer sprite), its silhouette against the bands. On the ground, a base that works on a moon: low habitats under regolith berms, an airlock, a pressurised walkway, the dish. | `cosmic_ringed_giant_1` |
+| 2 | The docking bay is a white tub with a black rounded hole, the shuttle perched on its rim. | mid, x 500-750, y -55 to -110 | S2 | A pad flush with the ground (a painted ring and lights) and a half-buried hangar vault with doors; the shuttle on its legs on the pad. | `cosmic_ringed_giant_2` |
+
+**Impressive.** The ringed giant rising over the horizon is the strongest sky in the game. Keep it the hero, a
+little lower and larger so its rings cross the whole left half; the station in orbit (#1) gives it scale. The
+surface base lit at night (windows, beacons) is the middle plane, the dish the near frame (it is). Ambient exists
+(the shuttle, the asteroids); the station's slow turn adds the one motion the sky needs.
+
+**Compared with live:** the wheel on its pylon is the same in live; job 5's cargo rack and dome are better than
+live's twin trusses.
+
+### Nebula Shipyard
+
+| # | What | Where | Sev | Fix | Crop |
+|---|---|---|---|---|---|
+| 1 | The ark floats in its gantry: the hull touches nothing. The clamps hang on thin lines above it and the goliath crane's beam under it leaves a gap. | far, x 445-770, y -160 to -310 | S2 | The hull on keel blocks and cradles on the deck, or gripped by clamp arms from the gantry's top beam, the cables taut to hardpoints on the hull. | `cosmic_nebula_shipyard_1` |
+| 2 | The bare ribs aft are identical tilted ellipses at even steps, so the frame reads as a coil spring. | far, x 160-440, y -150 to -300 | S2 | Ribs that follow the hull's taper toward the stern, stringers and a keel that carry them, a work front where plates are being fitted. | `cosmic_nebula_shipyard_3` |
+| 3 | The nebula is a row of flat-bottomed grey cloud pancakes, like rain clouds over an airless moon. | back, x -260 to 1460, y -300 to -430 | S2 | A nebula as one large soft structure deep in the sky behind the stars: a low-saturation gradient with filaments and dark lanes, never a flat cloud base. | `cosmic_nebula_shipyard_2` |
+
+**Impressive.** A ship being built is a story a player gets at once. Make the ark bigger in the left half with its
+work front facing the lane (welding sparks exist), the gantry's trolley lowering a plate, deck lights and beacons.
+A real nebula (#3) would give this scene a sky of its own. Remove the cloud pancakes.
+
+**Compared with live:** the same ark and ribs; live's nebula was a saturated violet (worse).
+
+### Cosmic: the order to fix
+
+1. The Ringed Giant's wheel (#1).
+2. The ark's support and ribs, the nebula, the docking tub.
+3. The Basalt Moon's tin cans and the repeated column build; the dish on Lite.
