@@ -143,11 +143,56 @@ starts and ends at rest with no jump; size scales the hop, the rear and the swoo
 delay, then the hop, finishing after the battle view moves back to idle; two units leaving the ground on different
 frames; a quad rearing about its hind feet; a walk letting the cheer go.
 
+## Step 4: C6, the ready-loop hook
+
+**What it does now.**
+
+- **The ready loop (view and battle view).** The battle view tells each melee unit's view when it enters and leaves
+  contact (`setEngaged`, from the staging's engaged set, sent only on a change). While in contact, a view whose sheet
+  has a `ready` clip plays it in place of the idle between swings: the battle view still asks for the idle after a
+  swing, and the view swaps in `ready` the way it swaps in a stance (`poseFor`). A stance asked for (items 51/52)
+  wins over it. When the fight ends, the idle comes back. The ready loop starts at the unit's own phase (R1), so a
+  line of fighters does not bob as one. No shipped sheet has a `ready` clip yet (REVIEW's batch plan has batch 1
+  render them), so today this changes nothing on screen. It is in place for the first sheet that brings one.
+- **The guard room (staging, `contact.ts`).** For a unit without a ready loop, the staging now keeps a minimum
+  separation at which its idle frame's held-out weapon (the frame's front, 8 lu or more past its torso) reaches at
+  most `guardInLu` (6 lu) into the foe's front surface, but never past the shallow end of the swing's window, so the
+  blow always lands. It applies to duels, one-sided swings and the walk-up (so a duel starts where its approach left
+  it), and is held through the swing. A unit with a ready loop (`guardDown`) gets none. Only the drawn offset
+  changes. The sim's contact distance is untouched.
+
+**Decision: a constant stand-off, not one that changes between swings.** The brief allowed widening the stand-off
+between swings only. A pair swings about once a second and stands for 200-400 ms in between; with the staging's
+90 ms spring, a stand-off that changes with the swing would visibly step in and out on every blow. That is the
+"breathing" the staging was built to avoid (its mirror exchanges keep their impact tick for that reason). So the
+room is constant while engaged, inside the swing's window.
+
+**Measured, and an honest finding.** In unit tests a spearman whose idle spear reaches past its ideal thrust stands
+at the window's shallow end, and the Bonker needs no room at all (its ideal stand-off already keeps its idle club
+out). Live (capture page, 1280 x 720, level-10 duels of Spear Hunter, Pikeman, Phalangite and Footman, before and
+after), the frames are identical within JPEG noise: on shipped sheets the guard room never binds. What still
+reads wrong in those duels (`c6-spear-duels-hd.jpg`: the pikes and spears pass through the other body) comes from
+the staging's clamps, not from the stand-off rule. The sim parks melee units 37-50 lu apart and the staging may draw
+each at most 22 lu back, while a pike's ideal stand-off is far beyond that. Widening those clamps moves the drawn
+bodies further from the sim x (effects, hit anchors, the minimap). That is a staging decision bigger than C6, so it
+is left for the reviewer (question 2).
+
+**Tests.** `src/render/test/guardRoom.test.ts` (the Bonker needs none; a spearman stands at the shallow end and the
+blow still lands; `guardDown` and a unit holding nothing out get none; the stand-off holds between swings; the
+approach takes the same stand-off); `motionRuntime.test.ts`, "C6" (the ready loop in contact, after a swing, and
+back to the idle; its phase; no change without a ready clip); `combatView.test.ts` (both duelists are told once
+that they are in contact and once that the fight is over). One existing case in `contactTrackers.test.ts` (short
+clubs, about the head room) runs without the guard room now, because its idle frame holds the club 60 lu out over a
+45 lu swing, which the room would otherwise act on.
+
 ## Not done yet
 
-C6's ready hook and R2-R5 follow in the next steps.
+R2-R5 follow in the next step.
 
 ## Questions for the reviewer
 
 1. The Sky Fortress's sim crash splash lands on its death tick, before the visual impact (see above). Leave it, or ask
    the sim owner to delay the splash by the fall time?
+2. C6: pikes and spears still pass through the other body in a duel, because the staging may draw a unit at most
+   22 lu back (12 forward) of its sim x, far short of a pike's stand-off. Raise the clamps for long weapons (and
+   accept drawn bodies further from the sim x), wait for the `ready` clips with lowered guards, or leave it?

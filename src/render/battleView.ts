@@ -167,6 +167,8 @@ interface UnitEntry {
   drawX: number;
   /** In melee contact this frame (an attacker with a stand-off, or its victim): drawn in front of idle units. */
   engaged: boolean;
+  /** Item 57 C6: the contact state last sent to the view (`setEngaged`). */
+  engagedSent: boolean;
   /**
    * How its staging offset eases (review A, S1): `engaged` into a stand-off, `approach` while it walks up to a foe (fast,
    * the target is already smooth), `release` once a stand-off ended (held while the unit stands, then at most its own
@@ -3130,6 +3132,7 @@ export class BattleView {
       stage: { x: 0, v: 0 },
       drawX: x,
       engaged: false,
+      engagedSent: false,
       stageMode: 'free',
       // A1: only a melee attack 0 (it stops the unit, A2.7) is staged against its target
       melee: !fort && !!def?.attacks[0] && def.attacks[0].projectile === undefined,
@@ -3168,7 +3171,7 @@ export class BattleView {
     if (fort) e.y = FORT_ROW_LU;
     else {
       const input = this.stageInput(false);
-      input.push({ id, side, x, air, fort: false, sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined });
+      input.push({ id, side, x, air, fort: false, sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined, guardDown: false });
       e.y = stage(input, this.stageRows, this.feel.tuning.contact ?? CONTACT_DEFAULTS).row.get(id) ?? 0;
       this.stageRows.set(id, e.y);
     }
@@ -3325,6 +3328,12 @@ export class BattleView {
       // a falling body stays where it was drawn (its slide along the blow is A4's)
       if (e.dying) continue;
       e.engaged = r.engaged.has(e.id);
+      // item 57 C6: a melee unit in contact stands in its ready loop between swings (views with one)
+      const inContact = e.engaged && e.melee;
+      if (inContact !== e.engagedSent) {
+        e.engagedSent = inContact;
+        (e.view as CombatView).setEngaged?.(inContact);
+      }
       const target = r.offset.get(e.id) ?? 0;
       e.stageMode = stageModeOf(e.stageMode, e.engaged, r.approach.has(e.id), e.stage.x, target);
       if (e.stageMode === 'engaged') springOffset(e.stage, target, STAGE_ENGAGE_HALF_LIFE_MS, gameDt, STAGE_MAX_SPEED);
@@ -3399,12 +3408,14 @@ export class BattleView {
       if (it > 0) e.impactTick = it;
       // every field present from the start and never deleted (an object that loses a field turns slow in V8, and the
       // staging reads these objects many times a frame)
-      const su = (e.su ??= { id: e.id, side: e.side, x: e.x, air: e.air, fort: !!e.fort, sizeLu: e.sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined });
+      const su = (e.su ??= { id: e.id, side: e.side, x: e.x, air: e.air, fort: !!e.fort, sizeLu: e.sizeLu, target: null, reach: null, body: null, impactTick: undefined, rangeLu: undefined, guardDown: false });
       su.x = e.x;
       su.air = e.air;
       su.target = target;
       su.reach = e.reach;
       su.body = e.body ?? null;
+      // C6: a view with a ready loop lowers its guard between swings (no guard room in the staging)
+      su.guardDown = e.melee && (e.view as CombatView).hasReadyLoop?.() === true;
       // S1: a melee unit walking up to a foe stages on its approach (the sim parks it at its range from the foe), for
       // the swing its view will show next (the attack variants reach differently), so the duel starts on that stand-off
       const range = e.melee && !e.air ? e.def?.attacks[0]?.range : undefined;
@@ -4212,6 +4223,10 @@ export type { HitTier } from './combatFeel';
  * goes through `?.`.
  */
 export interface CombatView {
+  /** Item 57 C6: the unit is in melee contact (its view plays its `ready` loop between swings, when it has one). */
+  setEngaged?(on: boolean): void;
+  /** Item 57 C6: does the view have a `ready` loop (a lowered guard: the staging gives it no guard room)? */
+  hasReadyLoop?(): boolean;
   /** A1: an attack clip's reach at its impact frame, facing +x, lu from the feet; null until the sheet is in. */
   reach?(clip?: string): Reach | null;
   /** A1: a world-x offset added after the R2 frame lock (stand-off, spread, knockback smoothing, a dying slide). */

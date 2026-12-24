@@ -1642,6 +1642,8 @@ const CRASH_SQUASH = 0.22;
 const CRASH_BOUNCE_LU = 2.5;
 /** R6: how fast a cheer fades when the unit is busy again (an attack, a walk, a hit), ms. */
 const CHEER_FADE_MS = 120;
+/** C6: the melee guard loop a sheet may carry, played in place of the idle while the unit is in contact. */
+const READY_CLIP = 'ready';
 /** R6: how long a cheer waits for a unit that is still stopping before it lets the cheer go, ms. */
 const CHEER_WAIT_MS = 600;
 /** A4: a thrown body leans along the throw by up to this (radians) on its way to the ground. */
@@ -1722,6 +1724,8 @@ class AtlasUnitView implements UnitView {
   private stunned = false;
   private frozenPose = false;
   private requested = 'idle';
+  /** Item 57 C6: the battle view says the unit is in melee contact (`setEngaged`). */
+  private engagedNow = false;
   /** Items 51/52: the pose loops asked for in place of the idle and the walk (`setPoses`). */
   private poseStand: string | null = null;
   private poseMove: string | null = null;
@@ -1949,6 +1953,23 @@ class AtlasUnitView implements UnitView {
   }
 
   /**
+   * Item 57 C6 (duck-typed, the battle view): the unit is in melee contact, or no longer. Between swings its idle gives
+   * way to the sheet's `ready` loop (weight forward, the weapon lowered into a guard) when it has one; without one the
+   * idle stays and the battle view's staging stands the pair a little further apart (the guard room, `contact.ts`).
+   */
+  setEngaged(on: boolean): void {
+    if (on === this.engagedNow) return;
+    this.engagedNow = on;
+    const b = this.base;
+    if (b && b.name === 'idle' && !this.stunned && !this.dead && this.hasReadyLoop()) this.play('idle', { loop: true });
+  }
+
+  /** C6 (duck-typed): does the sheet have the `ready` loop? */
+  hasReadyLoop(): boolean {
+    return (this.sheet.animations[READY_CLIP]?.length ?? 0) > 0;
+  }
+
+  /**
    * Items 51/52 (duck-typed): has the sheet (its extras and pose sheets included) loaded this pose clip? A pose not
    * loaded that a drop-only pose sheet holds starts that sheet's load (its first use: a battle on the drop's content
    * loads it with the extras sheet); once it has merged, a pose asked for in place of the base clip takes over.
@@ -1976,7 +1997,9 @@ class AtlasUnitView implements UnitView {
   /** The pose standing in for the base clip `name` (idle or walk), when one is asked for and loaded. */
   private poseFor(name: string): string | undefined {
     const p = name === 'idle' ? this.poseStand : name === 'walk' ? this.poseMove : null;
-    return p !== null && this.hasPose(p) ? p : undefined;
+    if (p !== null && this.hasPose(p)) return p;
+    // C6: a stance asked for wins; else a unit in contact stands in its ready loop between swings
+    return name === 'idle' && this.engagedNow && this.hasReadyLoop() ? READY_CLIP : undefined;
   }
 
   /** Drop 2's Firing Line: does the unit kneel in the line (asked for `kneel_fire`, with the kneeling shot loaded)? */

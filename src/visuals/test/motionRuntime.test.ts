@@ -475,3 +475,63 @@ describe('R6: the cheer on the atlas view', () => {
     expect(rest - bodyY(v)).toBeLessThan(4.5);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// C6: the ready loop between swings
+
+describe('C6: the ready-loop hook', () => {
+  const withReady = () => {
+    const s = loopSheet('biped');
+    const ready = Array.from({ length: 6 }, () => at(0));
+    s.anims['ready'] = ready;
+    return { ...s, animations: { ...s.animations, ready }, clips: { ...s.clips, ready: { durationsMs: Array(6).fill(110), loop: true } } };
+  };
+  type Engaging = Looping & { setEngaged(on: boolean): void; hasReadyLoop(): boolean };
+
+  it('in contact a unit with a ready loop stands in it between swings, and goes back to the idle when the fight ends', () => {
+    const s = withReady();
+    const v = loopView(s, 3) as Engaging;
+    expect(v.hasReadyLoop()).toBe(true);
+    v.play('idle', { loop: true });
+    v.update(16);
+    expect(shownIn(s, v)).toMatch(/^idle#/);
+    v.setEngaged(true);
+    v.update(16);
+    expect(shownIn(s, v)).toMatch(/^ready#/);
+    // a swing, then back to the guard (the battle view asks for the idle after the swing)
+    v.play('attack', { impactAtMs: 200 });
+    v.update(100);
+    expect(shownIn(s, v)).toMatch(/^attack#/);
+    v.update(400);
+    v.play('idle', { loop: true });
+    v.update(16);
+    expect(shownIn(s, v)).toMatch(/^ready#/);
+    v.setEngaged(false);
+    v.update(16);
+    expect(shownIn(s, v)).toMatch(/^idle#/);
+  });
+
+  it('starts the ready loop at the unit phase (R1), so a line of fighters does not bob as one', () => {
+    const s = withReady();
+    const frames = [1, 2, 3, 4].map((id) => {
+      const v = loopView(s, id) as Engaging;
+      v.play('idle', { loop: true });
+      v.update(16);
+      v.setEngaged(true);
+      v.update(1);
+      return shownIn(s, v);
+    });
+    expect(new Set(frames).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('a sheet without a ready loop keeps its idle in contact (the staging gives it the guard room instead)', () => {
+    const s = loopSheet('biped');
+    const v = loopView(s, 3) as Engaging;
+    expect(v.hasReadyLoop()).toBe(false);
+    v.play('idle', { loop: true });
+    v.update(16);
+    v.setEngaged(true);
+    v.update(16);
+    expect(shownIn(s, v)).toMatch(/^idle#/);
+  });
+});

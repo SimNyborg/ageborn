@@ -30,6 +30,7 @@ interface Spy {
   deaths: { dir: 1 | -1; tier: HitTier; heavy: boolean; lieMs: number; fadeMs: number; onLand?: () => void; fallLu?: number }[];
   fall: number;
   marks: boolean[];
+  engagedCalls: boolean[];
   finished: boolean;
 }
 
@@ -41,7 +42,7 @@ class CombatArt extends FakeArtProvider {
   }
   override createUnit(o: Parameters<FakeArtProvider['createUnit']>[0]): FakeUnit {
     const v = super.createUnit(o) as FakeUnit & Spy & CombatView & { setGroundMarks?(on: boolean): void };
-    Object.assign(v, { offsets: [], comps: [], reacts: [], lifts: [], lands: [], deaths: [], marks: [], finished: false, fall: 0 });
+    Object.assign(v, { offsets: [], comps: [], reacts: [], lifts: [], lands: [], deaths: [], marks: [], engagedCalls: [], finished: false, fall: 0 });
     if (this.hooks) {
       v.reach = () => CLUB;
       v.setOffsetX = (lu: number) => void v.offsets.push(lu);
@@ -54,6 +55,7 @@ class CombatArt extends FakeArtProvider {
       v.dieWith = (d) => void v.deaths.push(d);
       (v as unknown as { fallShare(): number }).fallShare = () => v.fall;
       v.setGroundMarks = (on: boolean) => void v.marks.push(on);
+      v.setEngaged = (on: boolean) => void v.engagedCalls.push(on);
     }
     this.views.push(v);
     return v;
@@ -358,6 +360,22 @@ describe('item 57 C11: a dead flyer falls and crashes', () => {
     // the crash beat: a thud, and the wreck now lies among the ground units
     expect(s.audio.played()).toContain('explosion_s');
     expect(vg.root.zIndex).toBeLessThan(10_000_000);
+  });
+});
+
+describe('item 57 C6: the ready-loop hook', () => {
+  it('tells both duelists once that they are in contact, and once that the fight is over', () => {
+    const s = setup();
+    const { a, b, va, vb } = duel(s);
+    expect(va.engagedCalls).toEqual([true]);
+    expect(vb.engagedCalls).toEqual([true]);
+    a.mode = 'walk';
+    b.mode = 'walk';
+    a.attacks = [{ targetId: -1, impactTick: 0, nextAttackTick: 0, lastAttackTick: 0 }];
+    b.attacks = [{ targetId: -1, impactTick: 0, nextAttackTick: 0, lastAttackTick: 0 }];
+    for (let i = 0; i < 10; i++) s.view.render(1, 1000 / 60);
+    expect(va.engagedCalls).toEqual([true, false]);
+    expect(vb.engagedCalls).toEqual([true, false]);
   });
 });
 
