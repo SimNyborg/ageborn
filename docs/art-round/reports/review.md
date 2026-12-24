@@ -3817,6 +3817,64 @@ What I judged:
 **Verdict, item 3:** Industrial, Modern, Future and Cosmic faces **can ship** (0 S1, 0 S2). Q5's stills **cannot ship
 until the tray S2 is fixed** (1 S2, 1 nit: the Walker Mech's frame). T-R4 follows the release items.
 
+### 4. Wave D's backdrops: the 24 scenes composed by hand (WORLD-D job 5)
+
+What I judged: WORLD-D's before/after pairs of all 24 scenes in battle at game scale (`S/world-d/boards/j5/pairs/`, 47
+of 48: the Desert Airbase has no desktop pair), stacked per age (`S/review/j10/item4/boards/wd_<age>_phone.jpg`); my
+own Lite captures of every scene with a battle running (`scen-j10.json` `s_*`, round 8, `lite=1`: the art's quality and
+the view's Graphics, frame 90, two troops a side); the frame time below.
+
+**Frame time** (`bin/bdframes10.mjs` in the quiet window, 22:08-22:23 UTC, after SIG-UI's stray `tsc` of 22:04-22:07):
+a one-age war (`w1.<age>`) with the scene on both halves, your side on the autopilot, 844 x 390 at DPR 2, the Graphics
+setting forced, the CPU throttled 4x for 20 s once the battle runs, live and round 8 interleaved. Software GL
+(SwiftShader), so the absolute numbers are this machine's; the pairs are what counts.
+
+| Scene | Graphics | Live: fps (frame p50 / p95 ms) | Round 8 |
+|---|---|---|---|
+| Monsoon River (the heaviest in bytes) | High | 8.0 (117 / 150) | 8.3 (117 / 150) |
+| | Lite | 20.6 (50 / 67) | 20.4 (50 / 67) |
+| City Skyline (the most props) | High | 8.2 (117 / 150) | 8.4 (117 / 150) |
+| | Lite | 18.3 (50 / 83) | 21.0 (50 / 67) |
+| Skyway Metropolis | High | 8.1 (117 / 150) | 8.9 (117 / 133) |
+| | Lite | 22.4 (50 / 67) | 22.9 (50 / 67) |
+| Smoke Mountain | High | 7.8 (133 / 150) | 8.5 (117 / 150) |
+| | Lite | 21.9 (50 / 50) | 20.0 (50 / 67) |
+| Viaduct Gorge | High | 8.3 (117 / 150) | 7.8 (133 / 150) |
+| | Lite | 18.7 (50 / 67) | 19.1 (50 / 83) |
+| Nebula Shipyard | High | 7.0 (150 / 167) | 8.0 (117 / 150) |
+| | Lite | 18.8 (50 / 67) | 21.9 (50 / 67) |
+
+No scene costs a phone more: round 8 is level or faster in nine pairs of twelve, and the three that are slower (Viaduct
+Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run spread the faster pairs show.
+
+**At game scale** (WORLD-D's pairs in battle, High, both sizes; my boards per age):
+- **Across all 24:**
+  - The sun's rays are gone (a stock tell).
+  - The haze is a third lower, so the far layers carry their colour.
+  - The pale seam column no longer draws when both halves show the same scene.
+  - The flocks fly inside a phone's view.
+  - Each scene has a landmark per half and a near piece that overlaps the far strip. That gives the depth the strips
+    lacked, and the three scenes of an age no longer share one layout.
+- **Future:**
+  - The white-on-white is fixed in the cities: slate glass and sandstone, with the robots a value step over them.
+    Spire City's arch now stands against the sky.
+  - Terraformed Gardens stays the palest scene of the game (sky, hills and lawn). Its robots stand on the same pale
+    paving as live.
+- **Cosmic:** job 7's last stock motif, the hex-and-zigzag deck strip, is gone (a dark basalt band with cracks), and
+  the mesas are bigger and darker.
+- **One tree for six ages.** The same flat-topped tree (a bare trunk under an umbrella crown) is the near piece in Sabre
+  Savanna, Hill Temples, the Misty Moor, the Gunpowder coast, the Viaduct Gorge and City Skyline
+  (`item4/boards/umbrella_trees_desktop.jpg`).
+  - It is right in the savanna (an acacia) and passes as a stone pine on the two Mediterranean scenes.
+  - On the moor and in the pine gorge it could be a wind-bent tree or an old Scots pine, but it has the same
+    silhouette, size and crown everywhere, so across the set it reads as one stamp (X-3; rules 2 and 11).
+- **Lite**: (C2 and C3, pending.)
+
+**Verdict, item 4: can ship** (frame time and the look; Lite pending). Asks: 0 S1, 0 S2, 2 nits:
+1. Give the Misty Moor and the Viaduct Gorge their own near tree (a wind-bent hawthorn; a Scots pine with its orange
+   trunk and broken crown), and vary the crown elsewhere.
+2. Terraformed Gardens: a value step on the lawn or the paving behind the robots, as Spire City got.
+
 ### 5. WORLD-F's finish wave: forts, bases, base skins, collapse kits, debris, the decorations' loop
 
 What I judged:
@@ -3895,60 +3953,23 @@ Charge player, so it comes with F1-AI's stance changes, item 1). Both are one ma
 tier V in Short War, seed and seat in `grid_short_sig0.txt`'s T5 row, and the 38-run with drop 1, when F1-AI or SIG-AI
 next touch the bot).
 
-### 4. Wave D's backdrops: the 24 scenes composed by hand (WORLD-D job 5)
+### 7. The release as a whole (the production build of round 8, 2c88ad5)
 
-What I judged: WORLD-D's before/after pairs of all 24 scenes in battle at game scale (`S/world-d/boards/j5/pairs/`, 47
-of 48: the Desert Airbase has no desktop pair), stacked per age (`S/review/j10/item4/boards/wd_<age>_phone.jpg`); my
-own Lite captures of every scene with a battle running (`scen-j10.json` `s_*`, round 8, `lite=1`: the art's quality and
-the view's Graphics, frame 90, two troops a side); the frame time below.
+**The specs** (the repository's own, unchanged, on `dist-after` built from 2c88ad5, Chromium; `bin/run-specs.sh`,
+`bin/run-specs-redo.sh`; logs `logs/spec-*.log`):
+- `hud.spec.ts`: **21 passed** (8.6 min, 2 workers).
+- `ui-budget.spec.ts`: **280 of 280 pass**.
+  - The first run, from 23:14 UTC at a machine load of 45-50 on 4 cores, passed 262. The other 18 failed only on the
+    30 s test timeout, with no assertion failing (every error is "Test timeout of 30000ms exceeded").
+  - Re-run with `--last-failed` at load 10 (one worker, 3.9 min): all 18 passed.
+  - CI's clip of job 7 (the Home header's name) stays fixed: `home` passes at every size.
 
-**Frame time** (`bin/bdframes10.mjs` in the quiet window, 22:08-22:23 UTC, after SIG-UI's stray `tsc` of 22:04-22:07):
-a one-age war (`w1.<age>`) with the scene on both halves, your side on the autopilot, 844 x 390 at DPR 2, the Graphics
-setting forced, the CPU throttled 4x for 20 s once the battle runs, live and round 8 interleaved. Software GL
-(SwiftShader), so the absolute numbers are this machine's; the pairs are what counts.
-
-| Scene | Graphics | Live: fps (frame p50 / p95 ms) | Round 8 |
-|---|---|---|---|
-| Monsoon River (the heaviest in bytes) | High | 8.0 (117 / 150) | 8.3 (117 / 150) |
-| | Lite | 20.6 (50 / 67) | 20.4 (50 / 67) |
-| City Skyline (the most props) | High | 8.2 (117 / 150) | 8.4 (117 / 150) |
-| | Lite | 18.3 (50 / 83) | 21.0 (50 / 67) |
-| Skyway Metropolis | High | 8.1 (117 / 150) | 8.9 (117 / 133) |
-| | Lite | 22.4 (50 / 67) | 22.9 (50 / 67) |
-| Smoke Mountain | High | 7.8 (133 / 150) | 8.5 (117 / 150) |
-| | Lite | 21.9 (50 / 50) | 20.0 (50 / 67) |
-| Viaduct Gorge | High | 8.3 (117 / 150) | 7.8 (133 / 150) |
-| | Lite | 18.7 (50 / 67) | 19.1 (50 / 83) |
-| Nebula Shipyard | High | 7.0 (150 / 167) | 8.0 (117 / 150) |
-| | Lite | 18.8 (50 / 67) | 21.9 (50 / 67) |
-
-No scene costs a phone more: round 8 is level or faster in nine pairs of twelve, and the three that are slower (Viaduct
-Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run spread the faster pairs show.
-
-**At game scale** (WORLD-D's pairs in battle, High, both sizes; my boards per age):
-- **Across all 24:**
-  - The sun's rays are gone (a stock tell).
-  - The haze is a third lower, so the far layers carry their colour.
-  - The pale seam column no longer draws when both halves show the same scene.
-  - The flocks fly inside a phone's view.
-  - Each scene has a landmark per half and a near piece that overlaps the far strip. That gives the depth the strips
-    lacked, and the three scenes of an age no longer share one layout.
-- **Future:**
-  - The white-on-white is fixed in the cities: slate glass and sandstone, with the robots a value step over them.
-    Spire City's arch now stands against the sky.
-  - Terraformed Gardens stays the palest scene of the game (sky, hills and lawn). Its robots stand on the same pale
-    paving as live.
-- **Cosmic:** job 7's last stock motif, the hex-and-zigzag deck strip, is gone (a dark basalt band with cracks), and
-  the mesas are bigger and darker.
-- **One tree for six ages.** The same flat-topped tree (a bare trunk under an umbrella crown) is the near piece in Sabre
-  Savanna, Hill Temples, the Misty Moor, the Gunpowder coast, the Viaduct Gorge and City Skyline
-  (`item4/boards/umbrella_trees_desktop.jpg`).
-  - It is right in the savanna (an acacia) and passes as a stone pine on the two Mediterranean scenes.
-  - On the moor and in the pine gorge it could be a wind-bent tree or an old Scots pine, but it has the same
-    silhouette, size and crown everywhere, so across the set it reads as one stamp (X-3; rules 2 and 11).
-- **Lite**: (C2 and C3, pending.)
-
-**Verdict, item 4: can ship** (frame time and the look; Lite pending). Asks: 0 S1, 0 S2, 2 nits:
-1. Give the Misty Moor and the Viaduct Gorge their own near tree (a wind-bent hawthorn; a Scots pine with its orange
-   trunk and broken crown), and vary the crown elsewhere.
-2. Terraformed Gardens: a value step on the lawn or the paving behind the robots, as Spire City got.
+**Drop 1 and drop 2 on live, static** (the bundle of 2c88ad5):
+- No drop-1 code or data: no `contentFor`, no `drop1`, no `sig1-` tag and no matrix hash `2308c11b` in any chunk.
+- Drop 2's content rows are only in the dev page `#sigfx`'s lazy chunk (reached by `?dev=1` alone).
+- The signature effects (`signature-*.js`: the reticles, tunnels, rampage, backstep) are view code that runs only on
+  the sim's signature events.
+- `signatureAges(live)` is empty (the repository's own test), so no live unit has a signature family and nothing
+  can emit those events.
+- The rule texts (Backstep, Overrun, Rampage, Tunnel, Spotting, the Stagger caption) are in the strings chunk and show
+  only for a signature card.
