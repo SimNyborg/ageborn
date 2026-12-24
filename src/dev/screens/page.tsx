@@ -38,6 +38,8 @@ import { cosmeticImageUrl, onCosmeticPicturesChanged } from '@/visuals/cosmetics
 import { signal } from '@preact/signals';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { installCollectCapture } from '../collectStep';
+import { levelMarksUi } from '@/ui/screens/cardDetail/levelMarks';
+import { levelMarksEnabled } from '@/visuals/levelMarks/switch';
 
 export const title = 'Meta UI screens (WP9)';
 
@@ -211,6 +213,21 @@ const card = (id: string): Variant => ({
   route: () => [{ id: 'home' }, { id: 'collection' }, { id: 'cardDetail', card: id }],
 });
 
+/**
+ * P3 marks: a card at a given level with the copies and Amber for the next (`?dev=1&marks=1`: its first tap names the
+ * mark, the upgrade plays the moment).
+ */
+const cardAt = (id: string, level: number): Variant => ({
+  ...card(id),
+  id: `card-${id}-l${level}`,
+  label: `Card: ${id} at Lv ${level}`,
+  save: (s) => ({
+    ...s,
+    currencies: { ...s.currencies, amber: 99_999 },
+    collection: { ...s.collection, [id]: { level, copies: 200, isNew: false, foil: s.collection[id]?.foil ?? 'none' } },
+  }),
+});
+
 /** A Fort card's detail with the Fort slot open (A16.14.7). */
 const fortCard = (id: string): Variant => ({ ...card(id), forts: true, save: (s) => withForts(s) });
 
@@ -365,6 +382,10 @@ const VARIANTS: Variant[] = [
   { id: 'collection', label: 'Collection', route: () => [{ id: 'home' }, { id: 'collection' }] },
   { id: 'collection-skins', label: 'Collection: skins', route: () => [{ id: 'home' }, { id: 'collection', tab: 'skins' }] },
   card('bonker'),
+  cardAt('bonker', 3),
+  cardAt('bonker', 6),
+  cardAt('bonker', 9),
+  cardAt('sabertooth', 9),
   card('pikeman'),
   // Anti-heavy (owner feedback 2026-09-29): the counter pair, Strong vs Heavy / Weak vs Anti-heavy.
   card('spear_hunter'),
@@ -404,6 +425,8 @@ function applyRoutes(router: Router, routes: Route[], tab?: TabId) {
 }
 
 const art = createArtProvider({ quality: 'high' });
+// P3: the level marks' switch for the UI's "Before paying" line (the app sets it at boot)
+levelMarksUi.value = levelMarksEnabled();
 /**
  * Card detail's live showcase (owner request 2026-10-07), as the app injects it. Live stages are listed
  * in `window.__showcaseStages` so screenshots can pause one (`setVisible(false)`) and step it.

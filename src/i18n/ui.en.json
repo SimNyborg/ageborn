@@ -70,6 +70,7 @@
       "confirmAction": "Confirm · {n}",
       "leaves": "Leaves {n}",
       "levelStep": "Lv {a} → {b}",
+      "newMark": "Lv {n}: {mark}",
       "needMoreCopies": "Need {n} more copies",
       "needAmber": "Need {n} Amber",
       "needDust": "Need {n} Dust",

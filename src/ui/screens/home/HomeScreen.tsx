@@ -95,6 +95,13 @@ function dioramaAge(ages: readonly AgeId[], reached: readonly AgeId[]): AgeId | 
 }
 
 /** A loadout's first two troops (the ones that walk out first). */
+/** P3: your cards' levels by card (the island's troops wear their level marks). */
+function levelsOf(collection: Readonly<Record<string, { level: number }>>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [card, e] of Object.entries(collection)) out[card] = e.level;
+  return out;
+}
+
 function frontline(l: Loadout | undefined): CardId[] {
   return (l?.units ?? []).filter((c): c is CardId => !!c).slice(0, 2);
 }
@@ -433,6 +440,7 @@ export function HomeScreen(_p: { route: RouteOf<'home'> }) {
     hold: rankedBusy || searching || launching,
     teamPreset: s.settings.teamPreset,
     skins: s.skins.equipped,
+    levels: levelsOf(s.collection),
     foeFlags: found ? { baseFlag: found.side.look?.baseFlag ?? null, nationalFlag: found.side.look?.nationalFlag ?? null } : null,
     // the search's opponent is fixed when it starts: their troops load and stand by meanwhile and drop in on
     // the found beat

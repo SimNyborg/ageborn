@@ -10,7 +10,7 @@
  */
 import { Assets, type Texture } from 'pixi.js';
 import type { AgeId } from '@/contracts/ids';
-import type { KitPiece, MarkFrame, MarkSpot, MarksBundle, MarksKit, MarksUnitData } from './types';
+import { packFrames, type KitPiece, type MarkFrame, type MarkSpot, type MarksBundle, type MarksKit, type MarksUnitData, type PackedFrames } from './types';
 
 /** The ages that ship a marks kit and bundle (phase 1: Stone; later phases add an age at a time). */
 export const MARKS_AGES: readonly AgeId[] = ['stone'];
@@ -66,14 +66,14 @@ export function parseMarksUnit(v: unknown): MarksUnitData | null {
   if (!Array.isArray(o['spots'])) return null;
   const spots = (o['spots'] as unknown[]).map(spotOk).filter((s): s is MarkSpot => s !== null);
   if (spots.length === 0) return null;
-  const clips: Record<string, Record<string, (MarkFrame | null)[]>> = {};
+  const clips: Record<string, Record<string, PackedFrames>> = {};
   if (typeof o['clips'] === 'object' && o['clips'] !== null) {
     for (const [clip, per] of Object.entries(o['clips'] as Record<string, unknown>)) {
       if (typeof per !== 'object' || per === null) continue;
-      const c: Record<string, (MarkFrame | null)[]> = {};
+      const c: Record<string, PackedFrames> = {};
       for (const [id, list] of Object.entries(per as Record<string, unknown>)) {
         const f = framesOk(list);
-        if (f) c[id] = f;
+        if (f) c[id] = packFrames(f);
       }
       clips[clip] = c;
     }
@@ -116,6 +116,7 @@ export function parseKit(age: AgeId, sheet: KitSheet): MarksKit | null {
     const kp: KitPiece = { name, tier, piece: p['piece'], lu: p['lu'], texture: tex };
     if (isNum(p['seg'])) kp.seg = p['seg'];
     if (isNum(p['len'])) kp.len = p['len'];
+    if (typeof p['bits'] === 'string' && /^#[0-9a-f]{6}$/i.test(p['bits'])) kp.bits = Number.parseInt(p['bits'].slice(1), 16);
     pieces.set(name, kp);
   }
   return pieces.size > 0 ? { age, pxPerLu: o['pxPerLu'], pieces } : null;

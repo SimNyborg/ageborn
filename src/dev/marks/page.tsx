@@ -5,6 +5,7 @@
  *
  *   ?dev=1&marks=1#marks/age=stone&zoom=0.915&t=400     (an 844 x 390 phone at 1x: 0.915 CSS px per lu)
  *   ?dev=1&marks=1#marks/zoom=0.915&clip=walk&skins=1   (walking; the skins under their units)
+ *   ?dev=1&marks=1#marks/zoom=4&levels=4               (a close look at one tier)
  *
  * `zoom` is the drawn density in CSS px per lu (the provider picks the HD or 1x sheets and kit page for it, as the game
  * does for its lane); `t` freezes the scene that many ms in (screenshots); `hp` draws everyone at that HP (bp: the
@@ -49,6 +50,8 @@ export default function MarksSheet() {
   const only = p.get('only');
   const hp = p.has('hp') ? Number(p.get('hp')) : null;
   const bg = Number.parseInt(p.get('bg') ?? 'b9c4a4', 16);
+  // `levels=4,10`: only those columns (a close look at one tier)
+  const levels = p.has('levels') ? LEVELS.filter((l) => (p.get('levels') ?? '').split(',').includes(l.label.slice(1))) : LEVELS;
   useEffect(() => {
     const el = host.current;
     if (!el) return undefined;
@@ -94,7 +97,7 @@ export default function MarksSheet() {
         title.scale.set(1 / zoom);
         world.addChild(title);
         x += 96 / zoom;
-        for (const lv of LEVELS) {
+        for (const lv of levels) {
           const plate = new Graphics().roundRect(x, y, bw * 2 + 6, rowH, 5).fill({ color: 0xffffff, alpha: 0.22 });
           world.addChild(plate);
           const t = new Text({ text: lv.label, style: LABEL });

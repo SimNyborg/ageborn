@@ -3,10 +3,15 @@
  * {@link LEVEL_MARKS_LIVE} until REVIEW and the owner have seen them, and `?dev=1&marks=1` turns them on for one page
  * (the dev server, serveTree pages and production builds alike), as `worldHd.ts` does for the world HD tier.
  *
- * Off, nothing changes: no marks bundle or kit loads, the unit views add no display objects, and the over-head stack
- * (health bar, stun stars) stays where it was.
+ * Off, nothing changes: no marks bundle or kit loads, the unit views add no display objects, the over-head stack
+ * (health bar, stun stars) stays where it was, and Card detail names no mark (the app hands the UI the switch).
  */
-import { pageSearch } from '../worldHd';
+
+/** The page's query (empty outside a browser). Its own copy (as `worldHd.ts`), so the app can read the switch cheaply. */
+function pageSearch(): string {
+  const s = (globalThis as { location?: { search?: unknown } }).location?.search;
+  return typeof s === 'string' ? s : '';
+}
 
 /** The release switch: false until REVIEW and the owner pass the marks (then the views show them for every level). */
 export const LEVEL_MARKS_LIVE = false;

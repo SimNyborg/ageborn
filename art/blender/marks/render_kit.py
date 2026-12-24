@@ -3,18 +3,18 @@ page per age, beside the age's marks bundle:
 
     public/art/marks/<age>.kit.hd.png   2.46 px/lu, the HD unit sheets' density
     public/art/marks/<age>.kit.png      1.23 px/lu, downsampled from the same frames (premultiplied 2:1)
-    public/art/marks/<age>.kit.json     {"v": 1, "age", "pxPerLu": {"hd", "sd"}, "pieces": {"<piece>@<lu>[.<seg>]":
-                                         {"tier", "piece", "lu", "seg"?, "len"?, "hd": [x, y, w, h, ox, oy],
-                                          "sd": [...]}}}
+    public/art/marks/<age>.kit.hd.json  a Pixi spritesheet over the HD page: a frame per piece "<piece>@<lu>[.<seg>]"
+    public/art/marks/<age>.kit.json     with its anchor, and meta.ageborn = {"v": 1, "age", "pxPerLu", "pieces":
+                                         {name: {"tier", "piece", "lu", "seg"?, "len"?, "bits"?}}} (the 1x sheet's twin)
 
 Each piece is rendered like a unit frame (`pipeline`'s scene, camera and toon materials, the detail standard's lifts,
 `render.render_frame`, `pipeline.finish_frame`): the game camera's 16 degree tilt, the units' -10 degree yaw, outline
 v4 round a crest's or a tassel's silhouette (where it stands clear of the body it meets the troop's own line), none
-round a token (paint lies on the body). `[ox, oy]` is the anchor's pixel in the piece's rect. A tassel is three
+round a token (paint lies on the body). A frame's anchor is the spot's point in the piece; `bits` is the colour of the bits a piece sheds as it pops on. A tassel is three
 segments (`.0`, `.1`, `.2`), each hanging from its own anchor, `len` lu to the next segment's.
 
-Usage (from the repository root, after art/blender/README.md "Install"):
-  .venv-blender/bin/python art/blender/marks/render_kit.py --age stone [--only crescent,tassel] [--out <dir>]
+Usage (from the repository root, after art/blender/README.md "Install"; `--only` renders a trial page into `--out`):
+  .venv-blender/bin/python art/blender/marks/render_kit.py --age stone [--only crescent,tassel --out <dir>]
 
 Deterministic (no randomness): the same kit gives the same pixels on the same machine and Blender build.
 """
@@ -187,9 +187,12 @@ def main():
         # anchor, and the kit's own data under meta.ageborn (tier, piece, native long side, segment and chain length)
         px_hd = round(C.PX_PER_LU_1X * C.UNIT_SCALE_V3, 4)
         info = {}
+        bits = getattr(kit, "BITS", {})
         for n in sorted(meta):
             m = dict(meta[n])
             m.pop("anchor")
+            if m["piece"] in bits:
+                m["bits"] = bits[m["piece"]]
             info[n] = m
         for tag, div, img, ppl in (("hd", 1, f"{args.age}.kit.hd.png", px_hd), ("sd", 2, f"{args.age}.kit.png", round(px_hd / 2, 4))):
             frames = {}

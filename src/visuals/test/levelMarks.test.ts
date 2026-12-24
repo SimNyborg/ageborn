@@ -10,9 +10,12 @@ import { content } from '@/content';
 import { damageSlug } from '../damage/families';
 import { LevelMarksStore, choosePiece, isMarksSource, marksAgeOf, parseKit, parseMarksBundle, parseMarksUnit, type KitSheet } from '../levelMarks/store';
 import { LEVEL_MARKS_LIVE, levelMarksEnabled, levelMarksOverride } from '../levelMarks/switch';
-import { markTierOf, type MarksBundle, type MarksKit } from '../levelMarks/types';
+import { frameAt, markTierOf, packFrames, type MarksBundle, type MarksKit } from '../levelMarks/types';
 import { MARK_FADE_MS, MARK_POP_MS, UnitLevelMarks } from '../levelMarks/unitMarks';
 import { MANIFEST } from '../manifest';
+import { MARKS_AGES } from '../levelMarks/store';
+import { MARKED_AGES, nextMarkKey } from '@/ui/screens/cardDetail/levelMarks';
+import { braceSquash, MARK_BRACE_MS, trimSweep, TRIM_SWEEP_MS } from '../levelMarks/unitMarks';
 
 const source = new TextureSource({ width: 256, height: 256 });
 function tex(w: number, h: number, ax = 0.5, ay = 0.5): Texture {
@@ -141,7 +144,18 @@ describe('parsing', () => {
   it('drops a frame list that does not fit', () => {
     const u = parseMarksUnit({ spots: BUNDLE.units.bonker.spots, clips: { idle: { token: [[1, 2, 3]], crest: [null, [1, 2, 3, 4, 5]] } } });
     expect(u?.clips['idle']?.['token']).toBeUndefined();
-    expect(u?.clips['idle']?.['crest']).toEqual([null, [1, 2, 3, 4, 5]]);
+    const crest = u?.clips['idle']?.['crest'];
+    expect(frameAt(crest, 0)).toBeNull();
+    expect(frameAt(crest, 1)).toEqual([1, 2, 3, 4, 5]);
+    // past the end: the last frame
+    expect(frameAt(crest, 9)).toEqual([1, 2, 3, 4, 5]);
+  });
+  it('packs frames losslessly at the bundle\'s precision (0.1 lu, whole degrees and percents)', () => {
+    const p = packFrames([[-12.3, 133.5, -158, 93, 80], null, [0.04, -0.06, 4, 101, 0]]);
+    expect(frameAt(p, 0)).toEqual([-12.3, 133.5, -158, 93, 80]);
+    expect(frameAt(p, 1)).toBeNull();
+    expect(frameAt(p, 2)).toEqual([0, -0.1, 4, 101, 0]);
+    expect(frameAt(undefined, 0)).toBeNull();
   });
   it('reads a kit sheet, skipping pieces without a texture', () => {
     const kit = parseKit('stone', sheet());
@@ -378,7 +392,7 @@ describe('the shipped Stone marks', () => {
       expect([...tiers].sort((a, b) => a - b), slug).toEqual([4, 7, 10]);
       for (const s of e?.spots ?? []) expect(pieces.has(s.piece), `${slug} ${s.piece}`).toBe(true);
       // every spot is placed in the idle, walk and attack clips
-      for (const clip of ['idle', 'walk', 'attack']) for (const s of e?.spots ?? []) expect(e?.clips[clip]?.[s.id]?.length ?? 0, `${slug} ${clip} ${s.id}`).toBeGreaterThan(0);
+      for (const clip of ['idle', 'walk', 'attack']) for (const s of e?.spots ?? []) expect(e?.clips[clip]?.[s.id]?.n ?? 0, `${slug} ${clip} ${s.id}`).toBeGreaterThan(0);
     }
   });
 
@@ -390,5 +404,66 @@ describe('the shipped Stone marks', () => {
       expect(crest.reduce((n, s) => n + s.size, 0), slug).toBeGreaterThanOrEqual(10);
       expect(Math.max(...motion.map((s) => s.size)), slug).toBeGreaterThanOrEqual(12);
     }
+  });
+});
+
+describe('the level-up moment (design 4.4)', () => {
+  it('braces (squash) before the pop, then releases into a small stretch and settles', () => {
+    expect(braceSquash(0)).toBe(0);
+    expect(braceSquash(MARK_BRACE_MS / 2)).toBeGreaterThan(0.03);
+    expect(braceSquash(MARK_BRACE_MS - 1)).toBeCloseTo(0.07, 2);
+    expect(Math.min(...[60, 90, 120, 150].map((t) => braceSquash(MARK_BRACE_MS + t)))).toBeLessThan(0);
+    expect(braceSquash(MARK_BRACE_MS + 180)).toBeCloseTo(0, 6);
+  });
+  it('sweeps the trim in from nothing with an overshoot', () => {
+    expect(trimSweep(0)).toBe(0);
+    expect(Math.max(...Array.from({ length: 30 }, (_, i) => trimSweep((i / 30) * TRIM_SWEEP_MS)))).toBeGreaterThan(1.05);
+    expect(trimSweep(TRIM_SWEEP_MS)).toBe(1);
+  });
+  it('holds an armed mark hidden through the brace, then pops it with its bits', () => {
+    const body = new Container();
+    const base = new Sprite(Texture.EMPTY);
+    body.addChild(base);
+    const hits: (number | null)[] = [];
+    const store = storeWith();
+    const marks = new UnitLevelMarks({ body, after: base, slug: 'bonker', age: 'stone', seed: 3, store, onArrive: (_x, _y, b) => hits.push(b) });
+    marks.setTier(4);
+    marks.setFrame('idle', 0);
+    marks.update(16);
+    marks.arm(MARK_BRACE_MS);
+    marks.setTier(7);
+    marks.update(16);
+    marks.layout(0.5);
+    const crest = layer(body, 'levelMarksBehind')?.children[0] as Sprite;
+    expect(crest.visible).toBe(false);
+    expect(hits).toEqual([]);
+    // (a step is capped at 100 ms)
+    marks.update(MARK_BRACE_MS / 2);
+    marks.update(MARK_BRACE_MS / 2);
+    marks.layout(0.5);
+    expect(crest.visible).toBe(true);
+    expect(crest.scale.x).toBeGreaterThan(15 / 12);
+    // the fixture kit has no `bits` colour: the view sheds its default
+    expect(hits).toEqual([null]);
+  });
+});
+
+describe('the Before paying line (design 4.4)', () => {
+  it('covers the same ages as the kits', () => {
+    expect([...MARKED_AGES].sort()).toEqual([...MARKS_AGES].sort());
+  });
+  it('names the L4 and L10 marks of a marked troop, only while the marks show', () => {
+    expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 3, on: true })).toEqual({ key: 'marks.stone.lv4', level: 4 });
+    expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 9, on: true })).toEqual({ key: 'marks.stone.lv10', level: 10 });
+    expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 6, on: true })).toBeNull();
+    expect(nextMarkKey({ kind: 'unit', age: 'bronze', level: 3, on: true })).toBeNull();
+    expect(nextMarkKey({ kind: 'turret', age: 'stone', level: 3, on: true })).toBeNull();
+    expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 3, on: false })).toBeNull();
+    expect(nextMarkKey({ kind: 'unit', age: 'stone', level: 3 })).toBeNull();
+  });
+  it('reads the bits colour from the kit', () => {
+    const sh = sheet();
+    (sh.data.meta?.ageborn as { pieces: Record<string, Record<string, unknown>> }).pieces['crescent@12']!['bits'] = '#EFE4C6';
+    expect(parseKit('stone', sh)?.pieces.get('crescent@12')?.bits).toBe(0xefe4c6);
   });
 });

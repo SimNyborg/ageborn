@@ -54,7 +54,7 @@ import { trackerReach } from '../damage/trackers';
 import { isMarksSource, marksAgeOf } from '../levelMarks/store';
 import { levelMarksEnabled } from '../levelMarks/switch';
 import { markTierOf } from '../levelMarks/types';
-import { UnitLevelMarks } from '../levelMarks/unitMarks';
+import { braceSquash, MARK_BRACE_MS, TRIM_SWEEP_MS, trimSweep, UnitLevelMarks } from '../levelMarks/unitMarks';
 import { AtlasBaseView } from './world/atlasBaseView';
 import { AtlasTurretView } from './world/atlasTurretView';
 import { isWorldSource, WorldAtlas, worldSourceAge, type LoadGate } from './worldAtlas';
@@ -1817,6 +1817,8 @@ class AtlasUnitView implements UnitView {
   private readonly dmg: UnitDamage;
   /** P3: the level marks of the troop's tier (null while the marks are off: `levelMarksEnabled`). */
   private readonly lvl: UnitLevelMarks | null;
+  /** P3: the level-up moment's clock (ms since `levelMoment`, -1 at rest): the brace, then the trim's sweep. */
+  private momentT = -1;
   /** An energy body's mint pulse is on the flash sprite (item 40). */
   private flickering = false;
   /** The stage tint on the base frame (item 40). */
@@ -1879,7 +1881,15 @@ class AtlasUnitView implements UnitView {
     this.dmg = new UnitDamage({ body: this.body, after: this.baseSprite, baker: decor, slug: damageSlug(def.source), heightLu: def.heightLu, anchors: def.anchors, team, seed: o.seed ?? 1, air: hovers(this.gait) });
     // P3: the level marks (behind the body, and right over the base frame under the damage marks), made on first use
     this.lvl = levelMarksEnabled()
-      ? new UnitLevelMarks({ body: this.body, after: this.baseSprite, slug: damageSlug(def.source), age: marksAgeOf(def.source), seed: o.seed ?? 1, onFront: (c) => this.dmg.setAfter(c) })
+      ? new UnitLevelMarks({
+          body: this.body,
+          after: this.baseSprite,
+          slug: damageSlug(def.source),
+          age: marksAgeOf(def.source),
+          seed: o.seed ?? 1,
+          onFront: (c) => this.dmg.setAfter(c),
+          onArrive: (x, y, bits) => this.shedBits(x, y, bits),
+        })
       : null;
     const hk = sheet.heightLu && def.heightLu > 0 ? def.heightLu / sheet.heightLu : 1;
     this.k = sheet.luPerUnit * (Math.abs(hk - 1) > 0.02 ? hk : 1);
@@ -2044,9 +2054,31 @@ class AtlasUnitView implements UnitView {
     return Math.max(0, Math.round((this.anchors.head.y + top - 6) * 10) / 10);
   }
 
-  /** P3 (duck-typed, the level-up moment): the newest marks arrive again (pop, overshoot and the tassel's sway). */
-  popLevelMarks(): void {
-    this.lvl?.pop();
+  /**
+   * P3 (duck-typed, design 4.4 "the moment"): the next level rise is a moment. The troop braces (120 ms), then the new
+   * mark pops on with its bits and the level trim sweeps in; the tassel sways and settles. Call it before the pose's
+   * new level arrives. Reduce motion skips the brace and the sweep: the mark fades in. False without level marks.
+   */
+  levelMoment(): boolean {
+    if (!this.lvl?.hasMarks()) return false;
+    this.momentT = 0;
+    this.lvl.arm(this.reduceMotion ? 0 : MARK_BRACE_MS);
+    return true;
+  }
+
+  /** P3: the few bits a mark's material sheds as it pops on (clay flakes, ivory chips, hide), from its spot. */
+  private shedBits(x: number, y: number, bits: number | null): void {
+    if (this.reduceMotion || this.lite || !this.root.visible) return;
+    const at = this.overlay.toLocal({ x, y }, this.body);
+    const k = Math.max(0.6, Math.min(1.6, this.hk));
+    for (let i = 0; i < 5; i++) {
+      const s = partSprite(this.decor, 'fx.p.chunk', UI_ZONES);
+      if (bits !== null) s.tint = bits;
+      s.position.set(at.x, at.y);
+      const a = -Math.PI / 2 + (i - 2) * 0.55 + (this.rng.next() - 0.5) * 0.3;
+      const v = (34 + this.rng.next() * 26) * k;
+      this.puffs.add(s, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 260, life: 380 + this.rng.next() * 160, s0: 0.32 * k, s1: 0.22 * k, a0: 1, spin: (this.rng.next() - 0.5) * 10 });
+    }
   }
 
   /** Queue item 40 (duck-typed): the damage stage shown (0 unhurt, 1-3 at 75%, 50% and 25% HP). */
@@ -3139,6 +3171,20 @@ class AtlasUnitView implements UnitView {
     sy *= 1 + air.stretch;
     sx *= 1 - 0.7 * air.stretch;
     if (this.landT >= LAND_SQUASH_MS) this.landT = -1;
+    // P3: the level-up moment's brace (crouch, then the release as the mark pops on) and the trim's sweep
+    if (this.momentT >= 0) {
+      this.momentT += dtMs;
+      if (!this.reduceMotion) {
+        const q = braceSquash(this.momentT);
+        sx *= 1 + 0.8 * q;
+        sy *= 1 - q;
+        if (this.trim) this.trim.scale.set(STYLE.levelTrimScale * trimSweep(this.momentT - MARK_BRACE_MS));
+      }
+      if (this.momentT > MARK_BRACE_MS + TRIM_SWEEP_MS) {
+        this.momentT = -1;
+        this.trim?.scale.set(STYLE.levelTrimScale);
+      }
+    }
     if (this.landT >= 0) {
       const q = landSquash(this.landT) * LAND_SQUASH_DEPTH[this.mass()] * (this.reduceMotion ? 0.5 : 1);
       sx *= 1 + 0.8 * q;

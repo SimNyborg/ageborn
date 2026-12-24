@@ -13,12 +13,40 @@
 import { Container, Sprite } from 'pixi.js';
 import type { AgeId } from '@/contracts/ids';
 import { choosePiece, levelMarks, type LevelMarksStore } from './store';
-import type { KitPiece, MarkFrame, MarkSpot, MarkTier, MarksKit, MarksUnitData } from './types';
+import { frameAt, type KitPiece, type MarkSpot, type MarkTier, type MarksKit, type MarksUnitData } from './types';
 
-/** The pop of a mark that just arrived (the level-up moment): 1.25 -> 1.0 with an overshoot over this long (ms). */
-export const MARK_POP_MS = 200;
+/** The pop of a mark that just arrived (the level-up moment, design 4.4): 1.25 -> 1.0 with an overshoot (ms). */
+export const MARK_POP_MS = 120;
 /** Reduce motion: the mark fades in instead, over this long (ms). */
 export const MARK_FADE_MS = 150;
+/** The level-up moment's anticipation: the troop braces this long before the mark pops on (design 4.4, ms). */
+export const MARK_BRACE_MS = 120;
+/** The level trim's sweep in after the pop (the moment's residue, ms). */
+export const TRIM_SWEEP_MS = 360;
+
+/**
+ * The moment's squash at `t` ms (positive squashes, negative stretches): a crouch over the brace, then a release that
+ * overshoots into a small stretch as the mark pops on, settling by about 300 ms.
+ */
+export function braceSquash(t: number): number {
+  if (t <= 0) return 0;
+  if (t < MARK_BRACE_MS) {
+    const u = t / MARK_BRACE_MS;
+    return 0.07 * (1 - (1 - u) * (1 - u));
+  }
+  const v = Math.min(1, (t - MARK_BRACE_MS) / 180);
+  return 0.07 * (1 - v) * (1 - v) - 0.04 * Math.sin(Math.PI * v);
+}
+
+/** The level trim's scale over its sweep (`t` ms from the pop): it grows in from nothing with an overshoot. */
+export function trimSweep(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= TRIM_SWEEP_MS) return 1;
+  const u = t / TRIM_SWEEP_MS;
+  // an ease-out-back: about 1.12 at the peak
+  const c = 1.9;
+  return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2);
+}
 /** The angular kick a tassel gets when it arrives (deg/s): it sways and settles (follow-through). */
 const ARRIVAL_KICK = 160;
 /** deg/s of swing per lu the tassel's spot moves on screen in a frame (the frame steps kick it). */
@@ -43,6 +71,8 @@ interface Placed {
   theta: number[];
   omega: number[];
   bornMs: number;
+  /** A level-up's arrival still to come (at `bornMs`): the tassel's kick and the view's shed bits wait for it. */
+  arriving: boolean;
   lastX: number;
   lastY: number;
   hasLast: boolean;
@@ -61,6 +91,11 @@ export interface UnitLevelMarksOptions {
   store?: LevelMarksStore;
   /** Called once the front layer exists (the view puts its damage marks after it). */
   onFront?: (front: Container) => void;
+  /**
+   * Called as a mark pops on at a level-up (not for marks a troop is made with): where (body-local sheet px, its
+   * frame's spot) and the colour of the bits its material sheds (the kit's `bits`), for the view's little burst.
+   */
+  onArrive?: (x: number, y: number, bits: number | null) => void;
 }
 
 const DEG = Math.PI / 180;
@@ -82,6 +117,9 @@ export class UnitLevelMarks {
   private readonly phase: number;
   private top: number | null = null;
   private destroyed = false;
+  /** The wait before the next rise's marks pop on (the level-up moment's brace), ms. */
+  private armMs = 0;
+  private luPerUnit = 1;
 
   constructor(private readonly o: UnitLevelMarksOptions) {
     this.store = o.store ?? levelMarks;
@@ -101,17 +139,29 @@ export class UnitLevelMarks {
     this.rebuild(rise ? was : null);
   }
 
+  /** Whether the unit has marks (its age's marks loaded and its sheet in them). */
+  hasMarks(): boolean {
+    this.refresh();
+    return this.entry !== null;
+  }
+
   get shownTier(): MarkTier {
     return this.tier;
   }
 
-  /** Replays the arrival of the marks of the current top tier (the level-up moment, the showcase). */
-  pop(): void {
+  /** The next rise's marks pop on after `delayMs` (hidden until then): the moment's anticipation plays first. */
+  arm(delayMs: number): void {
+    this.armMs = Math.max(0, delayMs);
+  }
+
+  /** Replays the arrival of the marks of the current top tier, after `delayMs` (the showcase, the moment). */
+  pop(delayMs = 0): void {
     for (const p of this.placed) {
       if (p.spot.tier !== this.tier) continue;
-      p.bornMs = this.clock;
-      if (p.parts.length > 1) p.omega[0] = (p.omega[0] ?? 0) + ARRIVAL_KICK;
+      p.bornMs = this.clock + Math.max(0, delayMs);
+      p.arriving = true;
     }
+    this.arrive();
   }
 
   setMotion(o: { reduce: boolean; lite: boolean }): void {
@@ -132,7 +182,26 @@ export class UnitLevelMarks {
     const dt = Math.max(0, Math.min(100, dtMs));
     this.clock += dt;
     this.speed = Number.isFinite(speedLuPerS) ? Math.abs(speedLuPerS) : 0;
+    this.arrive();
     for (const p of this.placed) if (p.parts.length > 1 && p.sprites[0]?.visible) this.swing(p, dt);
+  }
+
+  /** The arrivals due: the tassel's kick (it sways and settles) and the view's shed bits. */
+  private arrive(): void {
+    for (const p of this.placed) {
+      if (!p.arriving || this.clock < p.bornMs) continue;
+      p.arriving = false;
+      if (p.parts.length > 1) p.omega[0] = (p.omega[0] ?? 0) + ARRIVAL_KICK;
+      const at = this.spotNow(p);
+      if (at && this.o.onArrive) this.o.onArrive(at.x, at.y, p.parts[0]?.bits ?? null);
+    }
+  }
+
+  /** A spot's point on the frame on screen (body-local sheet px), or null on a frame without it. */
+  private spotNow(p: Placed): { x: number; y: number } | null {
+    const f = frameAt(this.entry?.data.clips[this.anim]?.[p.spot.id], this.frame);
+    const lu = this.luPerUnit || 1;
+    return f ? { x: f[0] / lu, y: -f[1] / lu } : null;
   }
 
   /** Lays the marks out for the frame on screen. */
@@ -141,6 +210,7 @@ export class UnitLevelMarks {
     if (this.o.body.parent?.visible === false) return;
     const e = this.entry;
     if (!e) return;
+    this.luPerUnit = luPerUnit;
     const clips = e.data.clips[this.anim];
     const k = 1 / (luPerUnit || 1);
     const s0 = 1 / (e.kit.pxPerLu * (luPerUnit || 1));
@@ -155,6 +225,11 @@ export class UnitLevelMarks {
       let a = Math.max(0, Math.min(1, (visPct - 35) / 45));
       let pop = 1;
       const age = this.clock - p.bornMs;
+      if (age < 0) {
+        // armed: waiting for the moment's brace to end
+        for (const s of p.sprites) s.visible = false;
+        continue;
+      }
       if (this.reduce) {
         if (age < MARK_FADE_MS) a *= Math.max(0, age / MARK_FADE_MS);
       } else if (age < MARK_POP_MS) {
@@ -280,14 +355,16 @@ export class UnitLevelMarks {
       });
       const rest = pick.parts.map((_, i) => restAngle(spot, i));
       const arrived = risenFrom !== null && spot.tier > risenFrom;
+      const born = arrived ? this.clock + this.armMs : -1e9;
       next.push({
         spot,
         parts: pick.parts,
         scale: pick.scale,
         sprites,
         theta: rest,
-        omega: pick.parts.map((_, i) => (arrived && i === 0 ? ARRIVAL_KICK : 0)),
-        bornMs: arrived ? this.clock : -1e9,
+        omega: pick.parts.map(() => 0),
+        bornMs: born,
+        arriving: arrived,
         lastX: 0,
         lastY: 0,
         hasLast: false,
@@ -295,6 +372,7 @@ export class UnitLevelMarks {
     }
     for (const p of keep.values()) for (const s of p.sprites) s.destroy();
     this.placed = next;
+    if (risenFrom !== null) this.armMs = 0;
   }
 
   private layer(which: 'front' | 'behind'): Container {
@@ -358,11 +436,4 @@ export class UnitLevelMarks {
 /** A hanging piece's rest lean per segment (deg): its spot's turn, each lower segment a little nearer plumb. */
 function restAngle(spot: MarkSpot, seg: number): number {
   return spot.turn * (1 - 0.25 * seg);
-}
-
-/** A clip's spot frame for unique frame `frame` (the last one when the list is shorter), or null. */
-function frameAt(list: readonly (MarkFrame | null)[] | undefined, frame: number): MarkFrame | null {
-  if (!list || list.length === 0) return null;
-  const i = Math.max(0, Math.min(list.length - 1, frame | 0));
-  return list[i] ?? null;
 }

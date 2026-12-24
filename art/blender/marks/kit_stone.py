@@ -298,3 +298,5 @@ PIECES = {
     "cap": (7, cap, 6.0, (1.0, 1.5), True),
     "tassel": (10, (tassel0, tassel1, tassel2), 16.0, (1.0, 1.5, 2.1), "thin"),
 }
+# piece -> the colour of the bits it sheds as it pops on at a level-up (its material: clay flakes, ivory chips, hide)
+BITS = {"stripes": CLAY, "stripes_long": CLAY, "dots": CLAY, "crescent": IVORY, "pins": IVORY, "cap": IVORY, "tassel": HIDE}

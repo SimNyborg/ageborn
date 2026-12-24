@@ -67,6 +67,7 @@ import { arenaOf } from '../model/progress';
 import { reasonKey } from '../model/reasons';
 import { SkinOptions } from '../shared/SkinPicker';
 import { CardStage } from './CardStage';
+import { nextMarkKey } from './levelMarks';
 
 const STAT_KEYS: Record<StatRow['id'], string> = {
   hp: 'ui.stat.hp',
@@ -347,6 +348,8 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
   } else if (up) {
     upgrade.ref.current = upRef.current;
     craftCopy.ref.current = craftRef.current;
+    // P3 (design 4.4): the first tap names the mark the next level brings (L3 -> L4, L9 -> L10)
+    const mark = nextMarkKey({ kind: def.kind, age: tile.age, level });
     primary = (
       <span ref={upRef} class="cd-action">
         <Button
@@ -370,7 +373,9 @@ export function CardDetailScreen(p: { route: RouteOf<'cardDetail'> }) {
               ? upReason
               : upgrade.armed && price * 2 > amber
                 ? t('ui.card.leaves', { n: formatInt(amber - price, locale) })
-                : t('ui.card.levelStep', { a: level, b: level + 1 })}
+                : upgrade.armed && mark
+                  ? t('ui.card.newMark', { n: mark.level, mark: t(mark.key) })
+                  : t('ui.card.levelStep', { a: level, b: level + 1 })}
           </small>
         </Button>
       </span>

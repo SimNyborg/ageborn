@@ -25,6 +25,8 @@ export interface HomeStageTroop {
   slot: 0 | 1;
   card: CardId;
   skin?: SkinId | null;
+  /** P3: the card's level (yours; absent: L1): the troop wears its level marks. */
+  level?: number;
   /** The troop's spot on the island picture (its SVG units). */
   x: number;
   y: number;
