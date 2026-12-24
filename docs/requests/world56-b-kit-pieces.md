@@ -17,3 +17,10 @@ copy it as is and rename without the underscore.
 
 All four call `kit.note_base` where they stand on ground, so lint footing works. Determinism: seeded `random.Random`
 only. Later B scenes (Harbour Town, Misty Moor) may use them too; this file will be updated if so.
+
+## Addendum (Harbour Town)
+
+`_ht_cog(pt, x, y, z)` in `medieval.py` builds a static cog hull from convex quads along a sheer curve (no concave
+n-gons), with strakes, castles, mast, furled sail and rigging. `fauna.cog` (the sprite builder) reads as a barge with
+two tubs when scaled up past about 2x; a kit hull builder of this kind would serve the other harbour scenes (Aegean
+Harbour, Treasure Cove).

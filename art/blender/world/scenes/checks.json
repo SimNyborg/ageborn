@@ -274,19 +274,19 @@
  "medieval.harbour_town": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0001,
-   "mid.webp": 0.0001,
+   "far.webp": 0.0002,
+   "mid.webp": 0.0,
    "thumb.webp": 0.0004
   },
   "sizes": {
-   "back.webp": 3408,
-   "far.webp": 23320,
-   "layers.json": 2260,
-   "mid.webp": 40786,
-   "props.webp": 13550,
-   "thumb.webp": 4530
+   "back.webp": 10358,
+   "far.webp": 27466,
+   "layers.json": 2874,
+   "mid.webp": 47526,
+   "props.webp": 13974,
+   "thumb.webp": 5842
   },
-  "total": 87854
+  "total": 108040
  },
  "medieval.misty_moor": {
   "rule": {

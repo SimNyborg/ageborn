@@ -1170,23 +1170,44 @@ def mm_props():
     return plist, sprites
 
 
-# -- Harbour Town (round 3; Epic, Wardrobe Crate) -----------------------------------------------------
-HT_PAL = dict(skyTop=0x8FAEC4, skyBottom=0xE6EAE6, light=0xFAF6EC, far=0x9A9C98, mid=0x84826E, near=0x625E50)
+# -- Harbour Town (round 3; job 6, item 56) --------------------------------------------------------------
+HT_PAL = dict(skyTop=0x86A8C2, skyBottom=0xE6EAE6, light=0xFAF6EC, far=0x9A9C98, mid=0x84826E, near=0x625E50)
 HT = dict(
     plaster=0xE8DFC8, plaster_dk=0xD2C8B0, timber=0x6A4E3A, brick=0x9A6A58, brick_dk=0x7E5648, brick_lt=0xAE806C, roof=0x7A5E52,
     slate=0x6B7682, slate_dk=0x57616D, stone=0xC2B8A4, stone_dk=0xA29884, cobble=0xAEA492, sea=0x8EA8A8, foam=0xD6DEDA,
     wine=0x8E2A4A, dark=0x3E3834, wood=0x7A6450, wood_dk=0x5E4C3E, sail=0xE2D8C4, grass=0x8A946A, grass_dk=0x727C56, hill=0x8E9878,
-    net=0x6E6A5E, lamp=0x4A4440,
+    net=0x6E6A5E, lamp=0x4A4440, hull=0x5A4636, hull_dk=0x46362C, hull_lt=0x7C6650, shingle=0xB4AA94, shingle_dk=0x9A907C,
+    tar=0x34302C, fish=0xC6CCCC, rock=0x8E8A80, rock_dk=0x74706A,
 )
-HT_SKY = {"top": "#8FAEC4", "bottom": "#E6EAE6", "horizon": "#EEF0EC", "cloudTint": "#F6F7F4", "celestial": "sun",
-          "sunAt": [260, -540, 40], "clouds": 0.8}
+# (job 6, item 56) the sky is painted (no bare sun disc; the light comes from the upper left)
+HT_SKY = {"top": "#86A8C2", "bottom": "#E6EAE6", "horizon": "#EEF0EC", "cloudTint": "#F6F7F4", "celestial": "none", "clouds": 0.0}
 HT_FAR_E = math.radians(8.0)
 HT_MID_E = math.radians(12.0)
 HT_SEA_Z = 50.0
-HT_MILL = (1010.0, 124.0, 52.0, 120.0, 26.0)   # the windmill (mid): x, y, foot z, tower height, radius (job 6: at the quay's end,
-                                                # clear of the moored cog's rigging)
-HT_COGS = ((640.0, 330.0), (1150.0, 380.0))      # the bobbing cogs (far): x, y on the water
-HT_LIGHT = (790.0, 404.0)                        # the lighthouse at the end of the mole (far)
+HT_MILL = (1010.0, 124.0, 66.0, 112.0, 24.0)   # the windmill (mid): x, y, foot z (on its bastion), tower height, radius
+HT_COG = (744.0, 190.0, 36.0)                   # the moored cog (mid): x, y, waterline z (the harbour basin behind the quay)
+HT_COGS = ((430.0, 404.0), (930.0, 420.0))      # the cogs at anchor inside the mole (far, bobbing props): x, y on the water
+HT_LIGHT = (1404.0, 392.0)                      # the lighthouse at the end of the mole (far): the opponent's half has its landmark
+HT_CHURCH = (236.0, 540.0)                      # the church on its terrace above the town (far)
+
+
+def ht_sky(arr, f):
+    """(job 6, item 56) Harbour Town: a fresh sea sky lit from the upper left. Cumulus over the land on the left, their
+    flat bases stepping down toward the far shore; over the open sea on the right only small fair-weather heaps and torn
+    streaks, the air clearer there; no sun disc (review round 0 #1)."""
+    sky = sp.Sky(f, sun=(-0.6, 0.6, 0.53))
+    for (x, base, w, h, seed, torn) in ((-200, -218, 260, 9, 1, 0.3), (220, -206, 150, 7, 2, 0.5), (690, -214, 210, 8, 4, 0.4),
+                                        (1080, -209, 300, 10, 5, 0.35), (1390, -216, 160, 7, 6, 0.6)):
+        sky.wisp(x, base - h * 0.55, w, h * 0.9, skies.STREAK, seed=seed, n=4, torn=torn)
+    for (x, base, w, h, seed, peaks) in ((520, -236, 150, 34, 21, [(-0.1, 1.0, 0.4)]),
+                                         (960, -228, 110, 24, 22, [(0.1, 1.0, 0.45)]),
+                                         (1300, -232, 130, 30, 23, [(-0.2, 1.0, 0.38), (0.35, 0.66, 0.3)])):
+        skies.cu(sky, x, base, w, h, peaks, seed, skies.TONES_FAR)
+    # the big cumulus over the town and its hill (the church spire reads against its shaded foot)
+    skies.cu(sky, 160, -300, 420, 150, [(-0.3, 0.8, 0.26), (0.05, 1.0, 0.3), (0.42, 0.6, 0.22)], 31, skies.TONES_MID, lean=0.07, r_top=0.13,
+             r_bot=0.22, height_k=0.72)
+    skies.cu(sky, 1180, -392, 300, 110, [(-0.2, 1.0, 0.3), (0.3, 0.7, 0.24)], 33, skies.TONES_NEAR, lean=0.08)
+    return sp.over_under(arr, sky.buf)
 
 
 def ht_back(st, P):
@@ -1200,6 +1221,70 @@ def ht_back(st, P):
     pt.flush(st)
 
 
+def _ht_church(pt, x, y, z, yaw=-6.0, foot=None):
+    """(job 6, item 56: the kit church's nave roof overhung one end and its base floated in the haze) the town church
+    on its terrace: a west tower in coursed stone with louvred belfry openings and a tall slate spire, a nave with a
+    lit and a shaded roof plane, buttresses between pointed windows. Returns (a window point, the spire tip)."""
+    gs, gs2 = pt.g(HT["stone"], outline=0.4), pt.g(HT["stone_dk"], outline=0.3)
+    gd = pt.g(HT["dark"], outline=0.0, highlight=False)
+    at = lambda lx, ly: kit._at(x, y, lx, ly, yaw)  # noqa: E731
+    nw, nd, nh = 92.0, 26.0, 40.0
+    nx, ny = at(nw * 0.5 + 6, 4)
+    box(gs2, (nx, ny, z + nh / 2 - 4), (nw / 2, nd / 2, nh / 2 + 4), p=8, cuts=1, rot=(0, 0, yaw))
+    kit.roof3(pt, HT["slate"], nx, ny, z + nh, nw + 2, nd + 2, 24, kind="gable", yaw=yaw, oh=1.4, courses=2, outline=0.4)
+    for k in range(4):
+        lx = 14 + k * 22
+        bx, by = at(lx, 4 - nd / 2 - 1.6)
+        box(gs, (bx, by, z + nh * 0.36), (2.2, 2.0, nh * 0.36 + 4), p=6, cuts=1, rot=(0, 0, yaw), taper=(1.0, 0.7))
+        if k < 3:
+            wx, wy = at(lx + 11, 4 - nd / 2 - 0.4)
+            gd.slab([(wx - 2.4, z + nh * 0.3), (wx + 2.4, z + nh * 0.3), (wx + 2.4, z + nh * 0.66), (wx, z + nh * 0.8), (wx - 2.4, z + nh * 0.66)],
+                    wy, 0.6)
+    tw, th = 26.0, 76.0
+    box(gs, (x, y, z + th / 2 - 4), (tw / 2, tw / 2, th / 2 + 4), p=8, cuts=2, rot=(0, 0, yaw))
+    for zz in (z + th * 0.33, z + th * 0.66):       # string courses
+        box(gs2, (x, y, zz), (tw / 2 + 0.8, tw / 2 + 0.8, 1.0), p=6, cuts=1, rot=(0, 0, yaw))
+    # the belfry: two pointed openings with louvres
+    for dx in (-5.4, 5.4):
+        ox, oy = at(dx, -tw / 2 - 0.4)
+        gd.slab([(ox - 3.0, z + th * 0.74), (ox + 3.0, z + th * 0.74), (ox + 3.0, z + th * 0.9), (ox, z + th * 0.97), (ox - 3.0, z + th * 0.9)], oy, 0.6)
+        for k in range(3):
+            gs2.slab([(ox - 3.0, z + th * (0.77 + k * 0.05)), (ox + 3.0, z + th * (0.77 + k * 0.05)), (ox + 3.0, z + th * (0.785 + k * 0.05)),
+                      (ox - 3.0, z + th * (0.785 + k * 0.05))], oy - 0.5, 0.4)
+    # the west door and a lancet over it, off the belfry's axis
+    dx_, dy_ = at(-3.0, -tw / 2 - 0.4)
+    gd.slab([(dx_ - 3.4, z), (dx_ + 3.4, z), (dx_ + 3.4, z + 9), (dx_, z + 13), (dx_ - 3.4, z + 9)], dy_, 0.6)
+    lx_, ly_ = at(4.0, -tw / 2 - 0.4)
+    gd.slab([(lx_ - 1.4, z + th * 0.42), (lx_ + 1.4, z + th * 0.42), (lx_ + 1.4, z + th * 0.54), (lx_, z + th * 0.58), (lx_ - 1.4, z + th * 0.54)],
+            ly_, 0.6)
+    # the spire on a low parapet, its broaches at the corners
+    box(gs2, (x, y, z + th + 1.4), (tw / 2 + 1.0, tw / 2 + 1.0, 1.4), p=6, cuts=1, rot=(0, 0, yaw))
+    sh = 96.0
+    pt.g(HT["slate_dk"], outline=0.4).lathe([(0.01, 0), (tw * 0.7, 0), (tw * 0.46, sh * 0.07), (0.5, sh), (0.01, sh * 1.01)],
+                                           (x, y, z + th + 2.8), (x, y, z + th + 2.8 + sh), segs=4, rot=(0, 0, 45 + yaw))
+    kit.note_base("house", x, y, z - 4 if foot is None else foot, 40, top=z)
+    kit.note_building(x + nw * 0.4, y, z, nw + tw, nd, yaw, landmark=True)
+    wx, wy = at(nw * 0.5 + 6, 4 - nd / 2 - 1)
+    return (wx, wy, z + nh * 0.5), (x, y, z + th + 2.8 + sh)
+
+
+def _ht_island(pt, G_out, x, y, rx, h, seed, sz):
+    """(job 6, item 56: the islands were flat green lozenges with undercut edges) a low island rising from the sea: a
+    grassy back with a shoulder, bedded rock at its foot standing in the water, a foam line round the rocks."""
+    rnd = random.Random(seed)
+    gg, gg2 = pt.g(HT["hill"], outline=0.2), pt.g(HT["grass_dk"], outline=0.0)
+    kit.hill(gg, x, y, sz - 2, rx, rx * 0.4, h, seed=seed, jag=0.05, p=2.0)
+    kit.hill(gg2, x - rx * 0.35, y + 6, sz - 2, rx * 0.5, rx * 0.24, h * 1.22, seed=seed + 1, jag=0.06, p=2.0)   # the shoulder
+    front = [(x - rx * 0.92 + rx * 1.84 * k / 6, y - rx * 0.34 + rnd.uniform(-4, 4) + 10 * math.sin(k * 1.3)) for k in range(7)]
+    kit.strata_cliff(pt, (HT["rock"], HT["rock_dk"]), front, 16.0, sz - 6, [(7.0 + rnd.uniform(0, 4), 0.0), (5.0 + rnd.uniform(0, 4), -1.5),
+                     (4.0 + rnd.uniform(0, 3), -3.0)], seed=seed + 2, outline=0.3, joint=(10.0, 24.0))
+    for (fx, fy) in front[::2]:                # fallen blocks at the cliff foot
+        rock(pt.g(HT["rock_dk"], outline=0.3), (fx + rnd.uniform(-8, 8), fy - 8, sz - 1), (rnd.uniform(5, 9), 5, rnd.uniform(4, 7)), seed=int(fx), jag=0.25)
+    gf = pt.g(HT["foam"], outline=0.0, highlight=False)
+    for (fx, fy) in front[1:-1]:
+        gf.blob((fx + rnd.uniform(-6, 6), fy - 10, sz + 0.3), (rnd.uniform(14, 24), 3.0, 0.6), p=2.2, cuts=1)
+
+
 def ht_far(st, P):
     pt = Parts()
     rnd = random.Random(113)
@@ -1211,12 +1296,19 @@ def ht_far(st, P):
         x = rnd.uniform(-260, 1460)
         y = rnd.uniform(330, 1300)
         gw.blob((x, y, sz + 0.2), (rnd.uniform(6, 14), 1.0, 0.25), p=2.4, cuts=1)
-    # 2. the town on its slope (left): the shore, stepped-gable warehouses on the waterfront, timber houses
-    # and roofs climbing behind them, the church with its tall spire
+    # 2. the town on its slope (left): the shore, stepped-gable warehouses on the waterfront, timber houses and roofs
+    # climbing behind them to the church on its terrace (job 6, item 56: a hill behind the church, so its nave stands
+    # against green, not on the sea's horizon)
     gl, gl2 = pt.g(HT["hill"], outline=0.0), pt.g(HT["grass"], outline=0.0)
-    for i, (x, rx, h) in enumerate(((-200, 220, 96), (80, 220, 110), (360, 200, 100), (560, 120, 70))):
-        kit.hill(gl if i % 2 else gl2, x, 560, sz - 10, rx, 120, h, seed=20 + i, jag=0.03, p=2.4)
-    box(pt.g(HT["stone_dk"], outline=0.3), (170, 432, sz + 2), (430, 14, 5), p=6, cuts=1)
+    hills = []
+    for i, (x, y, rx, h) in enumerate(((-200, 584, 220, 96), (80, 584, 220, 110), (360, 584, 200, 100), (560, 584, 120, 70), (250, 650, 210, 168),
+                                       (-130, 660, 250, 150))):
+        g_ = gl if i % 2 else gl2
+        kit.hill(g_, x, y, sz - 10, rx, 120, h, seed=20 + i, jag=0.03, p=2.4)
+        hills.append(g_)
+    gqb = pt.g(0xA39884, outline=0.3)     # its own colour key: a shared group would make the houses ground
+    box(gqb, (160, 438, sz + 2), (444, 22, 5), p=6, cuts=1)
+    G = kit.Ground(*hills, gqb)
     wins = []
     # (job 5, T-R3: merchants' houses of uneven widths and heights, two streets climbing between them and the market
     # belfry over them, where eighteen gables of one height stood in an even row)
@@ -1240,96 +1332,265 @@ def ht_far(st, P):
     box(pt.g(HT["stone"], outline=0.4), (bx_, 452, sz + 6 + 52), (13, 12, 52), p=6, cuts=2)
     box(pt.g(HT["stone_dk"], outline=0.3), (bx_, 452, sz + 6 + 104), (15, 14, 2), p=5, cuts=1)
     pt.g(HT["slate"], outline=0.4).lathe([(0.01, 0), (19, 0), (0.6, 34), (0.01, 35)], (bx_, 452, sz + 112), (bx_, 452, sz + 147), segs=4, rot=(0, 0, 45))
-    box(pt.g(HT["dark"], outline=0.0, highlight=False), (bx_, 439.6, sz + 90), (4.4, 0.5, 8), p=4, cuts=1)
-    pt.g(HT["plaster"], outline=0.3).sphere((bx_, 439.4, sz + 70), 4.0, cuts=2)
-    st.light((bx_, 438, sz + 90), 4)
-    for k in range(30):
-        x = rnd.uniform(-240, 520)
-        y = rnd.uniform(470, 540)
-        z = sz + 22 + (y - 470) * 0.55 + rnd.uniform(-3, 3)
-        w, d, h = rnd.uniform(22, 32), rnd.uniform(14, 18), rnd.uniform(16, 24)
-        box(pt.g((HT["plaster"], HT["plaster_dk"], HT["brick_lt"])[k % 3], outline=0.3), (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=1)
-        kit.gable_roof(pt.g(HT["roof"] if k % 2 else HT["slate"], outline=0.3), x, y, z + h, w, d, h * 0.6)
-        if k % 6 == 0:
-            st.amb("emit", "bd.puff", (x + w * 0.3, y, z + h * 1.6), rate=0.25, speed=6, scale=0.6, tint=0xE6E4DE, alpha=0.3, life=3000, drift=6)
-    _, cwin = kit.church(pt, 250, 530, sz + 80, 100, 44, 74, stone=HT["stone"], stone_dk=HT["stone_dk"], roof=HT["slate"], spire=HT["slate_dk"], dark=HT["dark"])
+    box(pt.g(HT["dark"], outline=0.0, highlight=False), (bx_ + 4, 439.6, sz + 90), (3.0, 0.5, 7), p=4, cuts=1)
+    st.light((bx_ + 4, 438, sz + 90), 4)
+    # (job 6, item 56: the hillside houses were pale rounded boxes floating on the slope, some against the sea) the town
+    # climbing the slope in three streets along the contour: houses in short terraces sharing a line, each on the ground
+    # under its front, its walls running down into the slope, eaves to the street; the hill rises behind every roof
+    walls = (mixc(HT["plaster_dk"], HT["hill"], 0.25), mixc(HT["brick"], HT["hill"], 0.2), mixc(HT["plaster"], HT["hill"], 0.3),
+             mixc(HT["brick_lt"], HT["hill"], 0.2))
+    k = 0
+    for j, (y, x0, x1) in enumerate(((472.0, -250.0, 520.0), (500.0, -236.0, 500.0), (528.0, -250.0, 480.0))):
+        x = x0 + rnd.uniform(0, 30)
+        while x < x1:
+            w, d, h = rnd.uniform(18, 28), rnd.uniform(14, 18), rnd.uniform(14, 20)
+            if abs(x - HT_CHURCH[0] - 40) < 96 and j > 0:
+                x += w + 6
+                continue
+            zf = [G.z(x + dx, y - d / 2) for dx in (-w / 2, 0.0, w / 2)]
+            behind = max([zb for zb in (G.z(x, y + dy) for dy in (30, 60, 90, 120, 150)) if zb is not None] or [-1e9])
+            if None in zf or behind < max(zf) + h * 1.6:
+                x += w + rnd.uniform(14, 40)
+                continue
+            z = min(zf)
+            zt = max(zf) + h
+            box(pt.g(walls[k % 4], outline=0.3), (x, y, (z - 6 + zt) / 2), (w / 2, d / 2, (zt - z + 6) / 2), p=12, cuts=1)
+            kit.gable_roof(pt.g(mixc(HT["roof"] if k % 3 else HT["slate"], HT["hill"], 0.15), outline=0.3), x, y, zt, w, d, h * 0.62)
+            if k % 7 == 2:
+                st.amb("emit", "bd.puff", (x + w * 0.3, y, zt + h * 0.7), rate=0.25, speed=6, scale=0.6, tint=0xE6E4DE, alpha=0.3, life=3000, drift=6)
+            k += 1
+            x += w + (rnd.uniform(0.5, 2.0) if rnd.random() < 0.7 else rnd.uniform(16, 34))      # terraces, then a lane
+    # the church on its terrace: a retaining wall in coursed stone with a coping, the churchyard wall on it
+    cx, cy = HT_CHURCH
+    cz = max(G.z(cx, cy) or sz + 100, G.z(cx + 80, cy) or sz + 100) + 2.0
+    gte, gte2 = pt.g(0x8E8676, outline=0.4), pt.g(HT["stone_dk"], outline=0.3)
+    tz0 = (G.z(cx + 40, cy - 30) or cz - 20) - 8
+    box(gte, (cx + 40, cy - 22, (tz0 + cz) / 2), (64, 3.5, (cz - tz0) / 2), p=8, cuts=1, rot=(0, 0, -6), taper=(1.04, 1.0))
+    box(gte2, (cx + 40, cy - 22.6, cz + 0.6), (65, 4.0, 1.0), p=6, cuts=1, rot=(0, 0, -6))
+    box(gte2, (cx + 40, cy - 22, cz + 3.4), (62, 1.6, 2.0), p=6, cuts=1, rot=(0, 0, -6))
+    box(pt.g(HT["grass_dk"], outline=0.0), (cx + 40, cy + 2, (tz0 + cz) / 2 - 0.4), (66, 24, (cz - tz0) / 2), p=5, cuts=1, rot=(0, 0, -6))   # the fill
+    gyt = pt.g(HT["grass_dk"], outline=0.0)
+    for k in range(5):                         # yews in the churchyard
+        yx = cx + 60 + k * 11 + (k % 2) * 3
+        gyt.blob((yx, cy - 12, cz + 6 + (k % 3) * 1.5), (4.2, 3.6, 7.0 + (k % 3) * 1.5), p=2.0, cuts=2)
+    cwin, _ = _ht_church(pt, cx, cy, cz, foot=tz0)
+    st.mark("church", "landmark", (cx - 14, cy - 14, cz), (cx + 100, cy + 14, cz + 176))
     wins.append(cwin)
-    # 3. the harbour mole: a stone breakwater curving out to the harbour mouth, the lighthouse at its end, a
-    # crane and bollards on it
+    # 3. the harbour mole (job 6, item 56: carried to the right end so the opponent's half has its landmark): a stone
+    # breakwater out from the quay's end, curving to the harbour mouth, the lighthouse on its head
     gm, gm2 = pt.g(HT["stone"], outline=0.4), pt.g(HT["stone_dk"], outline=0.3)
-    pts = [(520 + 270 * math.sin(t * math.pi / 2), 440 - 40 * t) for t in [k / 10 for k in range(11)]]
+    lx, ly = HT_LIGHT
+    pts = [(560 + (lx - 560) * t, 440 - (440 - ly) * t ** 1.6 + 18 * math.sin(math.pi * t)) for t in [k / 14 for k in range(15)]]
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         L = math.hypot(bx - ax, by - ay)
         ang = math.degrees(math.atan2(by - ay, bx - ax))
         box(gm, ((ax + bx) / 2, (ay + by) / 2, sz + 3), (L / 2 + 1, 9, 6), p=8, cuts=1, rot=(0, 0, ang))
         box(gm2, ((ax + bx) / 2, (ay + by) / 2 - 8, sz - 1), (L / 2 + 1, 2, 3), p=6, cuts=1, rot=(0, 0, ang))
-    lx, ly = HT_LIGHT
-    rock(gm2, (lx, ly, sz), (22, 16, 8), seed=31, jag=0.2)
-    kit.stone_lighthouse(pt, st, lx, ly, sz + 6, 74, stone=HT["plaster"], band=HT["wine"], stone_dk=HT["stone_dk"], glass=0x9AAAA6, dark=HT["dark"])
-    # 4. two cogs at anchor inside the mole (the bobbing ones are props), rowing boats
-    fauna.cog(size=0.9, sail_set=False)(kit.StaticRig(pt, (420, 404, sz - 2)))
-    fauna.cog(size=0.75, sail_set=False, hull="#6A5646")(kit.StaticRig(pt, (160, 410, sz - 2), flip=True))
+    for (ax, ay) in pts[2:-1:3]:
+        gw.blob((ax, ay - 12, sz + 0.3), (16, 2.6, 0.5), p=2.2, cuts=1)
+    rock(gm2, (lx, ly, sz), (26, 18, 9), seed=31, jag=0.2)
+    gw.blob((lx - 10, ly - 18, sz + 0.3), (30, 3.0, 0.6), p=2.2, cuts=1)
+    st.mark("lighthouse", "landmark", (lx - 12, ly - 12, sz), (lx + 12, ly + 12, sz + 92))
+    kit.stone_lighthouse(pt, st, lx, ly, sz + 7, 78, stone=HT["plaster"], band=HT["wine"], stone_dk=HT["stone_dk"], glass=0x9AAAA6, dark=HT["dark"])
+    # 4. rowing boats inside the mole (the cogs at anchor are bobbing props)
     gb = pt.g(HT["wood_dk"], outline=0.3)
-    for (x, y) in ((300, 396), (560, 400), (40, 398)):
+    for (x, y) in ((300, 396), (640, 410), (40, 398), (820, 404)):
         gb.blob((x, y, sz + 0.8), (7, 2.4, 1.6), p=2.4, taper=(0.8, 1.0))
-    # 5. the right: the open sea, a far island with cliffs (low under the moons' place)
-    gi, gi2 = pt.g(HT["hill"], outline=0.2), pt.g(HT["stone_dk"], outline=0.2)
-    for (x, y, rx, h, seed) in ((1240, 700, 150, 46, 40), (1400, 640, 90, 30, 41)):
-        kit.hill(gi, x, y, sz - 10, rx, 60, h + 10, seed=seed, jag=0.05, p=2.2)
-        rock(gi2, (x - rx * 0.4, y - 30, sz + 8), (rx * 0.3, 14, 16), seed=seed + 5, jag=0.2)
-    for w in wins[:5]:
+    # 5. the open sea beyond the mole: two low islands with rock at their feet (low under the moons' place)
+    _ht_island(pt, None, 1120, 720, 118, 44, 40, sz)
+    _ht_island(pt, None, 1430, 660, 80, 30, 44, sz)
+    for w in wins[:4]:
         st.light(w, 3)
     pt.flush(st)
 
 
-def _crane(pt, st, x, y, z, wood, wood_dk, rope):
-    """A medieval harbour crane: a timber tower with a pitched roof, its long jib over the quay edge and the
-    great treadwheel on its side; a bale hangs from the jib. Returns the wheel's centre (static)."""
-    gw, gd = pt.g(wood, outline=0.5), pt.g(wood_dk, outline=0.4)
-    box(gw, (x, y, z + 30), (12, 12, 30), p=8, cuts=2, taper=(1.0, 0.86))
-    kit.gable_roof(gd, x, y, z + 60, 26, 26, 14)
-    gd.capsule((x + 8, y - 6, z + 54), (x + 58, y - 30, z + 64), 1.8, 1.2)
-    gd.capsule((x + 6, y - 6, z + 40), (x + 30, y - 18, z + 58), 1.2)
-    pt.g(rope, outline=0.0).capsule((x + 56, y - 29, z + 63), (x + 56, y - 29, z + 34), 0.3)
-    pt.g(HT["sail"], outline=0.4).blob((x + 56, y - 29, z + 30), (6, 5, 4.5), p=2.6)
-    wc = (x - 18, y - 2, z + 22)
-    fauna.cyl_ring(gd, wc, 20, 3.2, 3.0, axis_to=(wc[0] - 1, wc[1], wc[2]), segs=32)
-    for k in range(8):
-        a = math.pi * k / 4
-        gw.capsule(wc, (wc[0], wc[1] + math.cos(a) * 18, wc[2] + math.sin(a) * 18), 0.7)
-    return wc
+def _ht_crane(pt, x, y, z, jib_to):
+    """(job 6, item 56: the crane read as a dark box on a post) a harbour treadwheel crane: a stone base, a timber
+    house on corner posts open on the camera side so its great treadwheel shows, a gable roof, the jib out of the gable
+    over the moored cog with its rope, hook and a barrel. `jib_to` is the jib's tip."""
+    gs, gs2 = pt.g(HT["stone"], outline=0.4), pt.g(HT["stone_dk"], outline=0.3)
+    gw, gd = pt.g(HT["wood"], outline=0.4), pt.g(HT["wood_dk"], outline=0.4)
+    gdk = pt.g(HT["dark"], outline=0.0, highlight=False)
+    W, D, H = 26.0, 22.0, 54.0
+    box(gs, (x, y, z + 6), (W + 4, D + 3, 6), p=8, cuts=1)
+    box(gs2, (x, y - 0.5, z + 12.4), (W + 5, D + 3.5, 0.8), p=6, cuts=1)
+    z0 = z + 13.2
+    box(gdk, (x, y + D - 2, z0 + H / 2), (W - 1, 1.2, H / 2), p=6, cuts=1)             # the dark interior's back wall
+    for sx in (-1, 1):
+        box(gd, (x + sx * (W - 1.2), y, z0 + H / 2), (1.2, D - 1, H / 2), p=6, cuts=1)  # the side walls in boards
+        for k in range(5):
+            box(gw, (x + sx * (W - 0.2), y - D + 4 + k * 9, z0 + H / 2), (0.3, 0.6, H / 2), p=4, cuts=1)
+        for sy in (-1, 1):
+            box(gw, (x + sx * (W - 0.6), y + sy * (D - 0.6), z0 + H / 2), (1.8, 1.8, H / 2 + 0.4), p=5, cuts=1)
+    box(gw, (x, y - D + 0.6, z0 + H - 1.6), (W + 0.6, 1.8, 1.6), p=5, cuts=1)             # the tie beam over the opening
+    box(gw, (x, y - D + 0.6, z0 + 1.2), (W + 0.6, 1.6, 1.2), p=5, cuts=1)                 # the sill
+    # the treadwheel: a deep drum (two rims and the treads between them) on its axle, seen through the opening
+    wr, wc = 22.0, (x, y - 2, z0 + 25.0)
+    for dy in (-7.0, 7.0):
+        kit.annulus(gd, (wc[0], wc[1] + dy, wc[2]), wr - 2.2, wr, 2.0, rot=(90, 0, 0), segs=40)
+    for k in range(20):
+        a = 2 * math.pi * k / 20
+        gw.capsule((wc[0] + math.cos(a) * (wr - 1.2), wc[1] - 7, wc[2] + math.sin(a) * (wr - 1.2)),
+                   (wc[0] + math.cos(a) * (wr - 1.2), wc[1] + 7, wc[2] + math.sin(a) * (wr - 1.2)), 0.6)
+    for k in range(6):
+        a = math.pi * k / 3 + 0.3
+        gd.capsule((wc[0], wc[1] - 7.6, wc[2]), (wc[0] + math.cos(a) * (wr - 1.6), wc[1] - 7.6, wc[2] + math.sin(a) * (wr - 1.6)), 0.8)
+    gd.capsule((wc[0], wc[1] - 9, wc[2]), (wc[0], wc[1] + 12, wc[2]), 1.6)
+    # the roof, its gable toward the jib
+    kit.roof3(pt, HT["slate_dk"], x, y, z0 + H, 2 * W + 2, 2 * D + 2, 20, kind="gable", oh=1.6, courses=2, outline=0.4)
+    # the jib out of the right gable, a strut under it, the rope to the hook and a barrel slung on it
+    jx, jy, jz = jib_to
+    root = (x + W - 2, y, z0 + H + 6)
+    gd.capsule(root, (jx, jy, jz), 2.0, 1.3)
+    gd.capsule((x + W, y, z0 + H - 12), (root[0] + (jx - root[0]) * 0.42, root[1] + (jy - root[1]) * 0.42, root[2] + (jz - root[2]) * 0.42), 1.2)
+    pt.g(HT["tar"], outline=0.0).capsule((jx, jy, jz - 1), (jx, jy, jz - 30), 0.35)
+    cyl(pt.g(HT["wood"], finish="matte", outline=0.4), (jx, jy, jz - 41), (jx, jy, jz - 31), 4.6, bevel=0.8, segs=14)
+    kit.note_base("house", x, y, z, 50, top=z + 12.4)
+
+
+def _ht_cog(pt, x, y, z):
+    """(job 6, item 56: a mast with yard and shrouds stood on the quay stones with no ship) a cog moored in the basin, bow
+    to the right: a deep clinker hull whose sheer rises to a straight raked stem and a high sternpost, the sterncastle on
+    its stern and the forecastle over the stem, a stepped mast with its sail furled on the lowered yard, shrouds to the
+    chainwales, a forestay to the stem, a rudder hung on the sternpost. Returns the masthead (the pennant's foot)."""
+    gh, ghd, ghl = pt.g(HT["hull"], outline=0.5), pt.g(HT["hull_dk"], outline=0.0), pt.g(HT["hull_lt"], outline=0.0)
+    gc, gr = pt.g(HT["wood"], outline=0.4), pt.g(HT["tar"], outline=0.0)
+    B = 18.0                                  # half the beam
+    X = [-74, -62, -46, -28, -10, 8, 26, 44, 60, 72, 80]
+    top = [34, 29, 25.5, 24, 23.5, 23.5, 24, 25.5, 28.5, 33, 38]
+    bot = [-6, -12, -14, -14, -14, -14, -14, -14, -12, -6, 2]
+    for i in range(len(X) - 1):
+        gh.slab([(x + X[i], z + bot[i]), (x + X[i + 1], z + bot[i + 1]), (x + X[i + 1], z + top[i + 1]), (x + X[i], z + top[i])], y, 2 * B)
+    # the strakes (the clinker laps), a wale, the rail along the sheer
+    for k, (dz, g_, r_) in enumerate(((-4.0, ghl, 0.5), (-9.5, ghd, 0.9), (-15.0, ghl, 0.5), (-20.0, ghl, 0.5))):
+        for i in range(len(X) - 1):
+            a, b = top[i] + dz, top[i + 1] + dz
+            if a < 0.5 and b < 0.5:
+                continue
+            g_.capsule((x + X[i], y - B - 0.4, z + max(a, 0.5)), (x + X[i + 1], y - B - 0.4, z + max(b, 0.5)), r_)
+    for i in range(len(X) - 1):
+        gc.capsule((x + X[i], y - B - 0.2, z + top[i] + 0.6), (x + X[i + 1], y - B - 0.2, z + top[i + 1] + 0.6), 1.0)
+    # the sterncastle: a raised deck on posts with a rail, overhanging the stern a little
+    box(gc, (x - 60, y, z + 36), (17, B + 1.2, 3.0), p=6, cuts=1)
+    for k in range(6):
+        gc.capsule((x - 75 + k * 6, y - B - 1.0, z + 39), (x - 75 + k * 6, y - B - 1.0, z + 46), 0.7)
+    gc.capsule((x - 76, y - B - 1.0, z + 46.4), (x - 45, y - B - 1.0, z + 46.4), 0.9)
+    box(gh, (x - 60, y, z + 31), (15, B + 0.4, 3.0), p=6, cuts=1)
+    # the forecastle: a triangular platform over the stem
+    gc.slab([(x + 54, z + 34), (x + 86, z + 41), (x + 86, z + 45), (x + 54, z + 40)], y, 2 * B - 4)
+    for k in range(4):
+        gc.capsule((x + 58 + k * 8, y - B + 1.0, z + 40 + k * 1.6), (x + 58 + k * 8, y - B + 1.0, z + 46 + k * 1.6), 0.6)
+    # the rudder on the sternpost
+    gr.slab([(x - 76, z + 30), (x - 74, z + 30), (x - 72, z - 6), (x - 82, z - 4)], y, 2.0)
+    # the mast, a fighting top, the lowered yard and the furled sail
+    mx = x + 6
+    cyl(gc, (mx, y, z + 20), (mx, y, z + 184), 2.4, bevel=0.6, segs=12)
+    cyl(gc, (mx, y, z + 160), (mx, y, z + 166), 6.0, bevel=0.6, segs=14)
+    yz = z + 128
+    gc.capsule((mx - 54, y - 3, yz), (mx + 58, y - 3, yz), 1.4, 1.2)
+    furl = [(mx - 50 + k * 10.4, y - 4, yz - 2.4 - 1.4 * math.sin(math.pi * k / 10)) for k in range(11)]
+    kit.sweep(pt.g(HT["sail"], outline=0.4), furl, [2.2 + 1.6 * math.sin(math.pi * k / 10) + 0.4 * ((k * 7) % 3) / 2 for k in range(11)], squash=0.8,
+              segs=10)
+    for k in range(4):                         # the gaskets round the furled sail
+        gx = mx - 34 + k * 22
+        gr.capsule((gx, y - 7.8, yz - 0.8), (gx, y - 7.8, yz - 6.6), 0.45)
+    # the standing rigging: shrouds from the masthead to the chainwales, the forestay to the stem, halyard and lifts
+    mh = (mx, y, z + 164)
+    for cx_ in (-22.0, -12.0, 22.0, 32.0):
+        gr.capsule(mh, (mx + cx_, y - B - 1.2, z + top[5] + 1.0), 0.32)
+    gr.capsule(mh, (x + 84, y, z + 44), 0.36)
+    gr.capsule((mx, y - 1, z + 182), (mx - 54, y - 3, yz), 0.25)
+    gr.capsule((mx, y - 1, z + 182), (mx + 58, y - 3, yz), 0.25)
+    return (mx, y, z + 184)
+
+
+def _ht_boat(pt, x, y, z, L, s=1.0, flip=False):
+    """A clinker rowing boat drawn up on the shingle on chocks: its sheer rising to both ends, two strakes, the oars laid
+    across the thwarts."""
+    sg = -1 if flip else 1
+    gh, ghl = pt.g(HT["hull"], outline=0.5), pt.g(HT["hull_lt"], outline=0.0)
+    X = [-0.5, -0.36, -0.15, 0.1, 0.32, 0.5]
+    top = [9.0, 6.4, 5.6, 5.6, 6.6, 10.0]
+    bot = [6.0, 0.6, 0.0, 0.0, 0.8, 7.0]
+    for i in range(len(X) - 1):
+        gh.slab([(x + sg * X[i] * L, z + bot[i] * s), (x + sg * X[i + 1] * L, z + bot[i + 1] * s), (x + sg * X[i + 1] * L, z + top[i + 1] * s),
+                 (x + sg * X[i] * L, z + top[i] * s)], y, 9.0 * s)
+    for dz in (-1.8, -3.6):
+        for i in range(len(X) - 1):
+            ghl.capsule((x + sg * X[i] * L, y - 4.7 * s, z + (top[i] + dz) * s), (x + sg * X[i + 1] * L, y - 4.7 * s, z + (top[i + 1] + dz) * s), 0.35)
+    gc = pt.g(HT["wood"], outline=0.3)
+    gc.capsule((x - sg * L * 0.46, y - 2, z + 7 * s), (x + sg * L * 0.52, y + 1, z + 9.5 * s), 0.6)
+    gc.capsule((x - sg * L * 0.38, y + 1, z + 6.8 * s), (x + sg * L * 0.6, y - 1, z + 8.0 * s), 0.6)
+    box(pt.g(HT["wood_dk"], outline=0.3), (x, y, z - 1.0), (L * 0.42, 3.5, 1.2), p=5, cuts=1)
+    kit.note_base("boat", x, y, z - 2.0, L)
 
 
 def ht_mid(st, P):
     pt = Parts()
     rnd = random.Random(127)
-    # the quay: a cobbled bank behind a dressed stone edge (the harbour lies behind, in the far strip)
+    # the quay: a cobbled bank behind a dressed stone edge (the harbour basin lies behind it); from x 1090 the quay
+    # ends at a slipway and the shingle beach runs on to the net sheds (job 6, item 56: the right third was empty)
     g = pt.g(HT["cobble"], outline=0.0)
-    for i in range(15):
-        rock(g, (-300 + i * 130, 84, 8), (96, 60, 40 + rnd.uniform(0, 6)), seed=i, jag=0.04, p=2.6)
+    for i in range(11):
+        rock(g, (-300 + i * 130, 88, 10), (96, 70, 40 + rnd.uniform(0, 6)), seed=i, jag=0.04, p=2.6)
+    gsh = pt.g(HT["shingle"], outline=0.0)
+    for i in range(4):
+        rock(gsh, (1130 + i * 130, 90, 0), (100, 66, 42 + rnd.uniform(-2, 2)), seed=60 + i, jag=0.05, p=2.4)
     gq, gq2 = pt.g(HT["stone"], outline=0.4), pt.g(HT["stone_dk"], outline=0.3)
-    box(gq, (600, 40, 44), (980, 5, 4), p=8, cuts=2)
-    for k in range(40):
-        gq2.slab([(-300 + k * 48, 40.2), (-299 + k * 48, 40.2), (-299 + k * 48, 47.8), (-300 + k * 48, 47.8)], 34.6, 0.4)
-    # 1. timber-framed houses along the quay (x -260..560), some with lit windows and smoking chimneys
+    box(gq, (395, 40, 44), (695, 5, 4), p=8, cuts=2)
+    for k in range(30):
+        x_ = -300 + k * 46 + rnd.uniform(-4, 4)
+        gq2.slab([(x_, 40.2), (x_ + 1, 40.2), (x_ + 1, 47.8), (x_, 47.8)], 34.6, 0.4)
+    # the slipway: timbers on stone sloping down from the quay's end to the shingle
+    gsl = pt.g(HT["wood_dk"], outline=0.3)
+    for k in range(6):
+        gsl.capsule((1092 + k * 1.0, 60 + k * 10, 44 - k * 1.2), (1150 + k * 1.0, 60 + k * 10, 30 - k * 1.2), 1.1)
+    box(gq, (1090, 70, 30), (4, 34, 16), p=6, cuts=1)
+    gG = kit.Ground(g, gsh)
+    # 1. the houses along the quay: four builds at different heights (job 5), framed windows (job 6 kit), a lane of
+    # steps between the left ones
     wins = []
     plasters = (HT["plaster"], 0xE2D4B4, HT["plaster"], 0xD8D6C6, 0xE0D0C6, HT["plaster"], 0xE2D4B4, 0xD8D6C6)
-    # (job 5: four builds at different heights with a stepped street between them, where eight houses of two builds stood
-    # in one row: timber houses broad and tall-and-narrow, a stone warehouse with a loading door, a low tavern)
     for k, (x, w, h1, h2, rh, roof) in enumerate(((-232, 62, 30, 26, 28, HT["roof"]), (-166, 40, 44, 38, 30, HT["slate"]),
                                                   (8, 68, 30, 26, 26, HT["roof"]), (420, 62, 32, 28, 30, HT["roof"]))):
         win, chim = kit.timber_house(pt, x, 110, 44, w, 30, h1, h2, rh, plaster=plasters[k], timber=HT["timber"], roof=roof, base=HT["stone_dk"],
-                                     dark=HT["dark"], jetty=1.6, chimney=HT["brick"] if k % 3 == 0 else None, seed=70 + k, along_x=k % 2 == 0)
+                                     dark=HT["dark"], jetty=1.6, chimney=HT["brick"] if k % 3 == 0 else None, seed=70 + k, along_x=k % 2 == 0,
+                                     courses=2 if k % 2 == 0 else None)
         if k % 2 == 0:
             wins.append(win)
         if chim:
             st.amb("emit", "bd.puff", chim, rate=0.5, speed=9, scale=0.9, tint=0xE4E2DC, alpha=0.38, life=2800, drift=6)
-    # the stepped street (x -112..-76) climbing between the houses toward the town
-    kit.stairs(pt.g(HT["stone_dk"], outline=0.3), -94, 70, 44, 80, 30, 60)
-    box(pt.g(HT["stone"], outline=0.4), (-122, 100, 60), (6, 30, 16), p=5, cuts=1)
-    box(pt.g(HT["stone"], outline=0.4), (-66, 100, 58), (6, 30, 14), p=5, cuts=1)
+    # the stepped lane (job 6, item 56: a head-on stair read as a stack of plates climbing into the water): a flight
+    # climbing across the view from the quay to a landing, on a solid masonry flank with a parapet and a handrail, and
+    # an arch at the top where the lane runs on into the town
+    gsd = pt.g(HT["stone_dk"], outline=0.4)
+    x0, x1, zt = -144.0, -66.0, 82.0
+    n = 12
+    prof = [(x0, 44.0)]
+    for i in range(n):
+        xa = x0 + (x1 - x0) * i / n
+        xb = x0 + (x1 - x0) * (i + 1) / n
+        zz = 44.0 + (zt - 44.0) * (i + 1) / n
+        prof += [(xa, zz), (xb, zz)]
+    for i in range(n):
+        q = prof[1 + 2 * i:3 + 2 * i]
+        gsd.slab([(q[0][0], 44.0), (q[1][0], 44.0), (q[1][0], q[1][1]), (q[0][0], q[0][1])], 104, 24)
+    gq.slab([(x1, 44.0), (-28.0, 44.0), (-28.0, zt), (x1, zt)], 104, 24)
+    # the parapet on the flight's camera side, following its slope, and the handrail over it
+    gq.slab([(x0 - 2, 44.0), (x1, zt - 6), (x1, zt + 4), (x0 - 2, 52.0)], 90.5, 3.0)
+    gq2.slab([(x0 - 2, 52.0), (x1, zt + 4), (x1, zt + 5.4), (x0 - 2, 53.4)], 90.0, 3.6)
+    gw_ = pt.g(HT["wood_dk"], outline=0.3)
+    for t in (0.0, 0.5, 1.0):
+        px_, pz_ = x0 + (x1 - x0) * t, 53.4 + (zt + 5.4 - 53.4) * t
+        gw_.capsule((px_, 90, pz_), (px_, 90, pz_ + 10), 0.6)
+    gw_.capsule((x0, 90, 63.4), (x1, 90, zt + 15.4), 0.7)
+    # the arch at the landing: a stone wall between the houses with a round-headed opening, the lane's light beyond
+    gq.slab([(-74, zt), (-28, zt), (-28, zt + 34), (-74, zt + 34)], 116, 6)
+    pts_ = [(-60 + 9 * math.cos(math.pi * k / 8), zt + 16 + 9 * math.sin(math.pi * k / 8)) for k in range(9)]
+    pt.g(HT["dark"], outline=0.0, highlight=False).slab([(-69, zt), (-51, zt)] + pts_, 112.5, 0.6)
+    gq2.slab([(-74, zt + 34), (-28, zt + 34), (-28, zt + 36.4), (-74, zt + 36.4)], 115.5, 7.4)
+    kit.note_base("house", -105, 104, 44, 60, top=44)
     # the stone warehouse (x 104): a tall crow-stepped store in dressed stone with a loading door stack and a hoist beam
-    # (the waterfront's brick ones stand far behind, half its size)
     win = kit.stepped_gable_house(pt, 104, 112, 44, 66, 84, steps=4, brick=HT["stone"], brick_dk=HT["stone_dk"], trim=HT["plaster"],
                                   dark=HT["dark"], hoist=True)
     if win:
@@ -1340,43 +1601,74 @@ def ht_mid(st, P):
     pt.g(HT["wood_dk"], outline=0.3).capsule((230, 86, 70), (244, 86, 70), 0.8)
     pt.g(HT["wine"], outline=0.3).slab([(238, 68), (246, 68), (246, 60), (238, 60)], 86, 0.8)
     st.light(win, 4)
-    # 2. the harbour crane (x 640) with its treadwheel; barrels, crates, sacks and nets on the quay
-    # (job 5: the crane at about a third over its size, with the cog's mast the right half's near piece over the quay)
-    kit.scaled(pt, 1.35, (610, 80, 44), lambda tp: _crane(tp, st, 610, 80, 44, HT["wood"], HT["wood_dk"], HT["dark"]))
-    # (job 6) a cog moored alongside the quay in the harbour's water, its sail furled on the yard, castles fore and aft,
-    # the mast stepped in its hull (a mast and shrouds stood on the quay stones with no ship)
-    box(pt.g(HT["sea"], finish="gloss", outline=0.0), (600, 184, 33), (980, 40, 3), p=6, cuts=2)
-    fauna.cog(size=3.4, sail_set=False)(kit.StaticRig(pt, (724, 186, 20)))
-    for (fx_, fz_) in ((640, 50), (812, 50)):          # its mooring lines to the quay's bollards
-        pt.g(HT["dark"], outline=0.0).capsule((fx_, 150, fz_), (724 + (fx_ - 724) * 0.5, 176, 66), 0.5)
+    # 2. the harbour basin behind the quay, the cog moored in it and the crane loading her
+    box(pt.g(HT["sea"], finish="gloss", outline=0.0), (520, 184, 33), (620, 40, 3), p=6, cuts=2)
+    cx, cy, cz = HT_COG
+    _ht_cog(pt, cx, cy, cz)
+    st.mark("cog", "near", (cx - 80, cy - 20, cz), (cx + 88, cy + 20, cz + 48))      # her hull and castles (the rigging is open)
+    gdk = pt.g(HT["dark"], outline=0.0)
+    for (fx_, tx_) in ((600, cx - 70), (868, cx + 76)):     # her mooring lines to the quay's bollards
+        cyl(pt.g(HT["stone_dk"], outline=0.3), (fx_, 140, 44), (fx_, 140, 50), 2.4, bevel=0.5, segs=10)
+        gdk.capsule((fx_, 140, 49), (tx_, cy - 14, cz + 26), 0.45)
+    _ht_crane(pt, 560, 112, 44, (cx - 34, cy - 6, cz + 98))
     gbr, gcr = pt.g(HT["wood"], finish="matte", outline=0.4), pt.g(HT["wood_dk"], outline=0.4)
-    for (x, y, z) in ((268, 60, 44), (282, 62, 44), (275, 60, 58), (690, 58, 44), (704, 60, 44)):
+    for (x, y, z) in ((268, 60, 44), (282, 62, 44), (275, 60, 58), (636, 58, 44), (650, 62, 44)):
         cyl(gbr, (x, y, z), (x, y, z + 13), 6.0, bevel=0.8, segs=14)
-    for (x, s_) in ((310, 1.0), (326, 0.8), (880, 0.9)):
+    for (x, s_) in ((310, 1.0), (326, 0.8), (700, 0.9)):
         box(gcr, (x, 64, 44 + 9 * s_), (9 * s_, 9 * s_, 9 * s_), p=5, cuts=1)
-    gn = pt.g(HT["net"], outline=0.2)
+    gn = pt.g(0x57544A, outline=0.2)
     for k in range(3):
         gn.capsule((350 + k * 26, 70, 44), (350 + k * 26, 70, 80), 0.7)
     gn.slab([(350, 78), (402, 78), (398, 56), (354, 56)], 70.6, 0.4)
     # lanterns on posts along the quay (lit at night)
     gla = pt.g(HT["lamp"], outline=0.3)
-    for x in (-120, 230, 540, 900):
+    for x in (-120, 230, 520, 940):
         gla.capsule((x, 46, 44), (x, 46, 86), 0.9)
         box(gla, (x, 46, 89), (2.6, 2.6, 3.2), p=5, cuts=1)
         st.light((x, 43, 89), 5)
-    # 3. the windmill (x 1010) on a grassy rise at the quay's end (its sails turn: a prop)
+    # 3. the windmill on the town wall's last bastion (x 1010), its sails clear of the cog's rigging
     mx, my, mz, mh, mr = HT_MILL
-    gr2 = pt.g(HT["grass"], outline=0.0)
-    rock(gr2, (mx, my + 10, 30), (90, 50, 26), seed=50, jag=0.06, p=2.4)
-    _, mwin = kit.windmill_tower(pt, mx, my, mz, mh, mr, body=HT["plaster_dk"], body_dk=HT["stone_dk"], cap=HT["slate_dk"], trim=HT["plaster"],
+    gb1, gb2 = pt.g(HT["stone"], outline=0.4), pt.g(HT["stone_dk"], outline=0.3)
+    box(gb1, (mx, my + 6, (30 + mz) / 2), (44, 44, (mz - 30) / 2), p=8, cuts=1, rot=(0, 0, 45), taper=(1.08, 1.0))
+    box(gb2, (mx, my + 6, mz + 0.6), (46, 46, 1.2), p=6, cuts=1, rot=(0, 0, 45))
+    box(pt.g(HT["grass"], outline=0.0), (mx, my + 6, mz + 1.6), (42, 42, 1.0), p=5, cuts=1, rot=(0, 0, 45))
+    box(gb1, (mx - 100, my + 30, (30 + mz - 6) / 2), (50, 8, (mz - 36) / 2), p=8, cuts=1, rot=(0, 0, -8))   # the curtain wall back into town
+    kit.note_base("house", mx, my, 30, 60, top=mz)
+    _, mwin = kit.windmill_tower(pt, mx, my, mz + 2, mh, mr, body=HT["plaster_dk"], body_dk=HT["stone_dk"], cap=HT["slate_dk"], trim=HT["plaster"],
                                    dark=HT["dark"], octagon=False)
     wins.append(mwin)
-    # 4. a fishmonger's stall and boats drawn up on the right, a few gulls' perches
-    box(pt.g(HT["wood"], outline=0.4), (1160, 70, 54), (26, 12, 10), p=6, cuts=1)
-    pt.g(HT["wine"], outline=0.3).slab([(1130, 70), (1190, 70), (1196, 62), (1124, 62)], 56, 22)
-    gboat = pt.g(HT["wood_dk"], outline=0.5)
-    for (x, s_) in ((1290, 1.0), (1370, 0.85)):
-        gboat.blob((x, 60, 46), (22 * s_, 7 * s_, 6 * s_), p=2.4, taper=(0.7, 1.0))
+    # 4. on the shingle: the fishmonger's stall (an awning on poles over a counter of fish), boats drawn up with their
+    # oars, a net spread to dry, and the tall tarred net sheds
+    sx, sy, szs = 1176.0, 70.0, (gG.z(1176, 70) or 44.0) - 0.6
+    gp = pt.g(HT["wood_dk"], outline=0.3)
+    for (dx, dy, hh) in ((-26, -10, 30), (26, -10, 30), (-26, 12, 36), (26, 12, 36)):
+        gp.capsule((sx + dx, sy + dy, szs), (sx + dx, sy + dy, szs + hh), 0.9)
+    pt.g(HT["wine"], outline=0.4).slab([(sx - 30, szs + 30), (sx + 30, szs + 30), (sx + 30, szs + 37), (sx - 30, szs + 37)], sy + 1, 26,
+                                       rot=(-14, 0, 0), origin=(sx, sy + 1, szs + 33))
+    for k in range(6):                         # the awning's scalloped edge
+        pt.g(HT["plaster"], outline=0.0).blob((sx - 25 + k * 10, sy - 12.4, szs + 28.6), (4.4, 0.4, 2.2), p=2.0, cuts=1)
+    box(pt.g(HT["wood"], outline=0.4), (sx, sy - 2, szs + 7), (24, 7, 7), p=6, cuts=1)
+    gf = pt.g(HT["fish"], outline=0.2)
+    for k in range(9):
+        gf.blob((sx - 20 + k * 5 + rnd.uniform(-1, 1), sy - 6, szs + 14.6), (2.4, 1.2, 0.9), p=2.0, cuts=1, rot=(0, rnd.uniform(-20, 20), 0))
+    cyl(pt.g(HT["wood"], finish="matte", outline=0.3), (sx + 34, sy - 6, szs), (sx + 34, sy - 6, szs + 8), 5.0, bevel=0.6, segs=12)
+    kit.note_base("house", sx, sy, szs, 50, top=szs)
+    for (bx, by, L, fl) in ((1276.0, 62.0, 58.0, False), (1356.0, 78.0, 48.0, True)):
+        _ht_boat(pt, bx, by, (gG.z(bx, by) or 40.0) + 1.0, L, s=1.0, flip=fl)
+    gnet = pt.g(0x57544A, outline=0.2)
+    for k in range(4):
+        gnet.capsule((1230 + k * 16, 104, (gG.z(1230 + k * 16, 104) or 40) - 1), (1230 + k * 16, 104, (gG.z(1230 + k * 16, 104) or 40) + 26), 0.6)
+    gnet.slab([(1230, (gG.z(1230, 104) or 40) + 25), (1278, (gG.z(1278, 104) or 40) + 25), (1276, (gG.z(1276, 104) or 40) + 6),
+               (1232, (gG.z(1232, 104) or 40) + 8)], 104, 0.4)
+    gsd2, gsdr = pt.g(HT["tar"], outline=0.4), pt.g(HT["wood_dk"], outline=0.3)
+    for (nx, nw, nh) in ((1412.0, 22.0, 58.0), (1444.0, 18.0, 48.0)):
+        nz = (gG.z(nx, 120) or 40.0) - 1.0
+        box(gsd2, (nx, 120, nz + nh / 2), (nw / 2, 12, nh / 2), p=8, cuts=1)
+        for k in range(3):
+            box(gsdr, (nx - nw / 2 + 3 + k * (nw - 6) / 2, 107.6, nz + nh / 2), (0.4, 0.4, nh / 2), p=4, cuts=1)
+        box(pt.g(HT["dark"], outline=0.0, highlight=False), (nx, 107.4, nz + nh * 0.55), (3.2, 0.4, 5), p=6, cuts=1)
+        kit.roof3(pt, HT["tar"], nx, 120, nz + nh, 26, nw + 2, 14, kind="gable", yaw=90.0, oh=1.2, courses=0, outline=0.4)
+        kit.note_base("house", nx, 120, nz, nw, top=nz)
     for w in wins[:4]:
         st.light(w, 4)
     pt.flush(st)
@@ -1384,21 +1676,32 @@ def ht_mid(st, P):
 
 def ht_props():
     mx, my, mz, mh, mr = HT_MILL
-    hub = _scr_m(kit.windmill_hub(mx, my, mz, mh, mr), HT_MID_E)
+    hub = _scr_m(kit.windmill_hub(mx, my, mz + 2, mh, mr), HT_MID_E)
     cogs = [_scr_m((x, y, HT_SEA_Z - 2), HT_FAR_E) for (x, y) in HT_COGS]
+    cx, cy, cz = HT_COG
+    pen = _scr_m((cx + 6, cy - 3, cz + 184), HT_MID_E)
     gull = fauna.bird_v(body="#EEEAE2", wing="#D6D2C8", tip="#55504C", span=27, size=1.0)   # world wave B: the gull-wing M
-    ring = [[i * 2, round(560 + 90 * math.cos(math.pi * i / 3)), round(-228 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
+    ring = [[i * 2, round(560 + 90 * math.cos(math.pi * i / 3)), round(-248 + 14 * math.sin(math.pi * i / 3)), 1] for i in range(7)]
+    inbound_y = _scr_m((0, 560, HT_SEA_Z - 2), HT_FAR_E)[1]
     plist = [
-        Prop("sails", "mid", fauna.windmill_sails(sail="#E6DECC", frame="#5E4C3E", length=46, width=9), [{"s": {"r": -22.5 * f}} for f in range(4)],
-             (110, 56, 56), hub[1]),
-        Prop("cog", "far", fauna.cog(size=1.0), [{}], (60, 60, 3), cogs[0][1]),
-        Prop("cogb", "far", fauna.cog(size=0.8, hull="#6A5646", stripe="#5E6A72"), [{}], (50, 50, 3), cogs[1][1]),
+        Prop("sails", "mid", fauna.windmill_sails(sail="#E6DECC", frame="#5E4C3E", length=44, width=9), [{"s": {"r": -22.5 * f}} for f in range(4)],
+             (106, 54, 54), hub[1]),
+        Prop("pen", "mid", lambda rig: _pennant(rig, length=26.0, width=5.6, pole=4.0), [{f"p{f}": {"show": True}} for f in range(4)], (32, 14, 2),
+             pen[1]),
+        Prop("cog", "far", fauna.cog(size=1.0, sail_set=False), [{}], (60, 60, 3), cogs[0][1]),
+        Prop("cogb", "far", fauna.cog(size=0.8, hull="#6A5646", stripe="#5E6A72", sail_set=False), [{}], (50, 50, 3), cogs[1][1]),
+        Prop("inb", "far", fauna.cog(size=1.1), [{}], (64, 64, 3), inbound_y),
         Prop("gull", "far", gull, [fauna.bird_v_pose(f) for f in range(5)], (40, 24, 24), ring[0][2]),
     ]
     sprites = [
         {"kind": "loop", "layer": "mid", "frames": [f"sails_{i}" for i in range(4)], "fps": 3, "at": hub},
+        {"kind": "loop", "layer": "mid", "frames": [f"pen_{i}" for i in range(4)], "fps": 5, "at": pen},
         {"kind": "bob", "layer": "far", "frames": ["cog_0"], "at": cogs[0], "amp": [0.4, 1.0], "periodS": 4.8, "tilt": 1.6},
         {"kind": "bob", "layer": "far", "frames": ["cogb_0"], "at": cogs[1], "amp": [0.4, 0.9], "periodS": 5.6, "tilt": 1.4},
+        # a cog standing in from the sea under full sail toward the harbour mouth (past the lighthouse, outside the mole)
+        {"kind": "path", "layer": "far", "fps": 1, "periodS": 120,
+         "keys": [[0, 1520, inbound_y, 0], [4, 1500, inbound_y, 1], [96, 1330, inbound_y + 4, 1], [100, 1322, inbound_y + 4, 0], [120, 1322, inbound_y + 4, 0]],
+         "group": [{"frames": ["inb_0"]}]},
         {"kind": "path", "layer": "far", "fps": 6, "periodS": 13, "keys": ring,
          "group": [{"frames": ["gull_4", "gull_4", "gull_0", "gull_1", "gull_2", "gull_3"]}, {"frames": ["gull_4", "gull_0", "gull_1", "gull_2"], "dx": -22, "dy": 8, "phase": 2}]},
     ]
@@ -1424,5 +1727,7 @@ SCENES = {
                         look={"far": (0.12, 0.05, 0.12)}),
     "harbour_town": Scene("medieval", "harbour_town", HT_PAL, ht_far, ht_mid, back=ht_back, sky=HT_SKY, props=ht_props,
                           hints={"celestial": "keep", "weather": "ground", "skyGrade": 0.5}, ground="earth",
-                          look={"far": (0.12, 0.05, 0.12)}),
+                          # (job 6, item 56) the sky painted; the far strip a touch lighter toward the far shore
+                          look={"back": (0.28, 0.3, 0.42), "far": (0.12, 0.08, 0.06)},
+                          paint={"back": ht_sky}),
 }
