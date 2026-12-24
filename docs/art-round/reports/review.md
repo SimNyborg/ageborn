@@ -4002,7 +4002,7 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
 `item7/flow/after_{phone,desktop}/`, contact sheets `item7/flow_phone_{1,2,3}.jpg`):
 - **Phone (844 x 390), 70 steps:** the title and the training match against Old Grogg, the second training match,
   the Starter Capsule, Make your General, Hold the Line against Pip, the first upgrade, then Home's Ranked.
-  - The Ranked battles are five online-preview matches: matchmaking, the VS with the found player's avatar, flags and
+  - The Ranked battles are seven online-preview matches (ten battles in all): matchmaking, the VS with the found player's avatar, flags and
     trophies, the LIVE chip, the persona's quick chat ("Nice move!") and its speed proposal ("1.5x speed?",
     Accept/Decline).
   - Then each match's Result moment (BONK!, the cannon), the onboarding's Legendary walkout ("A Legendary! Try not to
@@ -4019,3 +4019,61 @@ Shot, War Cry, Momentum, Backstep, Overrun, Rampage, Tunnel, Spotting and more) 
      made-up tag 55% of the time, so the smallest and least likely countries appear as often as Brazil (X-4). It is
      older than R2: a nit for the online preview's owner, to weight the pick by a plausible player share and leave
      out the implausible ones.
+
+### T-R4: the General's avatar, rendered or vector (after the release items; not an R2 blocker)
+
+What I compared:
+- FACES' three samples (`S/faces/tr4/`, board `S/faces/boards/tr4_samples.png`) beside the game's vector avatars
+  after POLISH's job 7, built from the same creator parts and tints FACES' looks carry. They are drawn by
+  `AvatarLookView` in an uncommitted dev page, `src/dev/reviewavatar/` in the review tree.
+- Sizes: 150, 64 and 26 px, square and in the round iron chip, at DPR 2 and 3 (`tr4/avatars_dpr{2,3}.png`; halves
+  `tr4/avatars_vector.jpg` and `tr4/avatars_render.jpg`).
+- Both in the Profile's frame: FACES' renders pasted over the shipped one (`tr4/profile_mock.jpg`).
+- Where the avatar lives in R2's first session:
+  - the VS screens (`item7/vs_025.jpg`);
+  - the live battle's chat chip, round, about 32 CSS px (`tr4/battle_chip.png`);
+  - the Result's crest and its comic moments (`tr4/moments.jpg`: the mallet, the pie, the tar and feathers, the
+    cannon);
+  - the emotes (`item2/emotes_crop.jpg`);
+  - Make your General.
+
+What I see:
+- **The look.** FACES' renders are the troops' own sculpt, light and line: a General drawn this way is plainly one of
+  its army. The vector avatars have a near-black outline and flat fills with one soft shade, a second style beside
+  the rendered portraits. The Result shows both at once (the crest and the MVP tile).
+- **The read.**
+  - At 150 and 64 px both read.
+  - At 26-32 px the frontal vector face still reads (eyes, smile, hat, beard). The render is turned three-quarters
+    (yaw -50), so the face looks away from the player and at 26 px only the hat, the skin and the beard are left.
+  - In the Profile's frame the renders sit darker and lower in contrast on the frame's green.
+- **The system.**
+  - The avatar is composed at runtime from parts and four tints, and it acts. It has the emotes' four expressions
+    and props, and the Result moments' dizzy, pied, tarred and launched states. The creator shows a live preview.
+  - The vector route has all of that by construction.
+  - The rendered route has none of it yet; each sample is one render ("a creator on this route needs per-part
+    layers rendered from the kit and composited at runtime", FACES).
+
+**Recommendation: keep the vector route and restyle it to the troops' rule, with FACES' renders as its reference
+sheet.**
+- The avatar is an interface portrait that must read at chip size, compose at runtime and act in expressions; the
+  vector does all three today.
+- The style gap can be closed inside the vector, as POLISH closed it for the other code-drawn art (`tone.ts`,
+  `iconLook.ts`).
+
+What the vector must take from the renders to match them:
+1. The troops' line: the outline in the fill's own dark (x 0.46, value at most 0.42), never near-black, with a weight
+   set per size so 26 px stays clean.
+2. The troops' shading: the shadow band (x 0.74, warm fills nudged toward red) and the top rim, lit from the upper
+   left, on the face, the hat and the top.
+3. The head kit's features: its eye whites and pupils, lids, brows, noses and mouths, so a General's face is of the
+   troops' family. Today the vector's small almond eyes are another family's.
+4. The kit's eight complexions as the skin tints.
+5. Hats and tops redrawn from the troops' own kits. Today the creator's "ranger hat" is a green fedora with a yellow
+   band, not the Carbineer's grey slouch hat; its headband is plain red, not the Javelineer's with its leaves. A hat
+   should mean its troop.
+
+What the rendered route would need, if the owner prefers it:
+- per-part layers rendered from the head kit at one frontal yaw, not three-quarters, each with a tint mask and
+  composited at runtime in a fixed order (the hat over the hair);
+- an expression set for the emotes and the Result moments;
+- a byte budget for parts x expressions at the sizes shown.
