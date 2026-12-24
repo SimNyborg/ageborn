@@ -32,3 +32,16 @@ Nits:
 - N1. A3 says Forage applies to a destroyed Mint's bounty. It never can: Forage pays only for kills in the killer's own half, and a Mint stands in its owner's half. Drop it from the list.
 - N2. "Comet Mine" reads as a trap: the live Gunpowder trap Fougasse is "a buried powder mine" (`src/i18n/content.en.json`). Pick a name without "mine" (e.g. "Ore Crane"), or let item 15's Future/Cosmic merge remove the row.
 - N3. "Gold Printer": check the tray fit (`src/ui/hud/test/trayNames.test.ts`); "Printer" is 7 letters against a line of about 6.
+
+## mint-42 phase 0 round 2: PASS
+
+Judged: origin/mint-42 1622830 against the round 1 FIX. All four items are answered:
+1. `docs/reports/cloud-mint-42.md` is committed. It states no save change (v19 unused) and lists the web checks of all eight names.
+2. A3's Research row now matches the design and item 12: gold and payouts untouched, Engineers' scaffold applies, Breaker's +25% applies as to every fort, and the static check is scoped to gold.
+3. A4 has the gold-estimate rule, and `src/ai/estimate.ts` implements it: +25 per payout seen on a foe Mint (`mintLeft` falls), the 150 stays spent, a Mint gone on its last payout's tick adds that payout and pays no bounty, and an own Mint's close pays the foe nothing.
+4. A9 now covers lead-proto (own HUD components, one mount line each), the preview module beside `sigSwitch.ts`, and composition with `sig` and item 12's `paths`.
+
+All three nits are done too: Forage is dropped, Comet Mine is now Ore Crane, and Hammer Mint is now Penny Forge (fit-tested by `src/ui/hud/test/mintNames.test.ts`).
+
+Nit:
+- N1. A9 says the overlays compose "the signature drop first, then item 12's overlay, then the Mint (`mintContentFor` takes the base the others built)". The code cannot do that: `mintContentFor({ signatures })` patches the raw tables (`applySignatures`, then `applyMint`, then compile), while item 12's `withUpgradePaths(content)` takes compiled content. The order that works with both branches as they are is drop, then Mint, then paths: `withUpgradePaths(mintContentFor({ signatures }))`. Fix the sentence to say that.
