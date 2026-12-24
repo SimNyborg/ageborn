@@ -385,4 +385,20 @@ describe('the bench (G9)', () => {
       else process.env[SIGNATURES_ENV] = before;
     }
   }, 120_000);
+
+  it('plays a later drop\'s reference battle on the drop before it in its own worker thread, not on the live content', async () => {
+    // drop 2's bench times its reference battle on drop 1 (`referenceContent`); the worker built the live content
+    // until 2026-12-24, so the hash check refused drop 2's reference battle
+    const task = { id: 'live' as const, seed: 2, runs: 1, format: 'w1.stone' as const };
+    const before = process.env[SIGNATURES_ENV];
+    setSignatureDrop(2);
+    try {
+      const there = await benchBattleIsolated(task, drop1.hash);
+      expect(there.contentHash).toBe(drop1.hash);
+      await expect(benchBattleIsolated(task, live.hash)).rejects.toThrow(/played content/);
+    } finally {
+      if (before === undefined) delete process.env[SIGNATURES_ENV];
+      else process.env[SIGNATURES_ENV] = before;
+    }
+  }, 120_000);
 });
