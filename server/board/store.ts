@@ -56,7 +56,11 @@ export class CountingStore implements Store {
   delete(keys: string[]): Promise<number>;
   async delete(k: string | string[]): Promise<boolean | number> {
     this.counts.rowsWritten += Array.isArray(k) ? k.length : 1;
-    return Array.isArray(k) ? this.inner.delete(k) : this.inner.delete(k);
+    if (!Array.isArray(k)) return this.inner.delete(k);
+    // Durable Object storage takes at most 128 keys per call
+    let n = 0;
+    for (let i = 0; i < k.length; i += 128) n += await this.inner.delete(k.slice(i, i + 128));
+    return n;
   }
   async list<T = unknown>(o?: { prefix?: string; start?: string; limit?: number }): Promise<Map<string, T>> {
     const m = await this.inner.list<T>(o);

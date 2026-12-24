@@ -15,10 +15,10 @@ import type { AccountsApi, Directory, EndResult, Fail, MeView, StartInput } from
 import { addUsage, DayMeter, guardState, zeroUsage, type BoardMode, type GuardState, type Limits, type Usage } from './budget';
 import { freeNumbers, pairAllowed, type CallSign } from './callSigns';
 import { randomBelow, randomId, sha256Hex } from './crypto';
-import { nextUtcMidnight, seasonOf, utcDay } from './dates';
+import { dateStartUtc, nextUtcMidnight, seasonFreezeAt, seasonOf, utcDay } from './dates';
 import { DELETE, RETIRED_PAIRS } from './moderation';
 import type { Difficulty } from './points';
-import { ACCOUNT_IDLE_MS, ACCOUNT_NO_RUN_MS, JOINS_PER_DAY, JOINS_PER_IP, MAX_STARTS } from './rules';
+import { ACCOUNT_IDLE_MS, ACCOUNT_NO_RUN_MS, DAY_BOARD_KEEP_DAYS, JOINS_PER_DAY, JOINS_PER_IP, MAX_STARTS, SEASON_TOP_KEEP_MS } from './rules';
 import type { CountingStore } from './store';
 
 interface Attempt {
@@ -177,11 +177,12 @@ export class AccountsCore implements AccountsApi {
   private async byHash(hash: string): Promise<Account | null> {
     const p = await this.store.get<string>(`h:${hash}`);
     if (!p) return null;
-    return (await this.store.get<Account>(`a:${p}`)) ?? null;
+    return this.byId(p);
   }
 
   private async byId(p: string): Promise<Account | null> {
-    return (await this.store.get<Account>(`a:${p}`)) ?? null;
+    const acc = await this.store.get<Account>(`a:${p}`);
+    return acc ? this.prune(acc) : null;
   }
 
   /** Picks a free number of a pair and books it for `p`; null when all are taken. */
@@ -370,9 +371,17 @@ export class AccountsCore implements AccountsApi {
   // Runs
   // ---------------------------------------------------------------------------------------------
 
-  private prune(acc: Account): void {
+  /**
+   * Drops what no longer exists from an account in memory (it is saved with the account's next write): attempt slots of
+   * closed dates, and the boards whose retention deleted them, so a Leave, a rename or "me" never wakes a board for
+   * nothing.
+   */
+  private prune(acc: Account): Account {
     const now = this.env.now();
     for (const [k, s] of Object.entries(acc.runs)) if (s.attempts.every((a) => now - a.at > SLOT_KEEP_MS)) delete acc.runs[k];
+    acc.days = acc.days.filter((k) => (dateStartUtc(k.split(':')[0] as string) ?? 0) + DAY_BOARD_KEEP_DAYS * 86_400_000 > now);
+    acc.seasons = acc.seasons.filter((k) => seasonFreezeAt(k) + SEASON_TOP_KEEP_MS > now);
+    return acc;
   }
 
   /** The one-run rule (4.1): two starts, and only while no run of the slot has ended. The Worker checks the rest. */
@@ -383,7 +392,6 @@ export class AccountsCore implements AccountsApi {
     if (!acc) return fail('notJoined', g);
     if (acc.hidden) return fail('practice', g);
     if (!g.runs) return fail(g.mode === 'open' ? 'full' : 'off', g);
-    this.prune(acc);
     const key = `${i.date}:${i.difficulty}`;
     const slot: RunSlot = acc.runs[key] ?? {
       date: i.date,
@@ -554,7 +562,7 @@ export class AccountsCore implements AccountsApi {
     for (const [key, acc] of page) {
       last = key;
       const idle = acc.lastRunAt === null ? now - acc.joinedAt > ACCOUNT_NO_RUN_MS : now - acc.lastRunAt > ACCOUNT_IDLE_MS;
-      if (idle) await this.deleteAccount(acc);
+      if (idle) await this.deleteAccount(this.prune(acc));
     }
     // the next page starts after the last key seen; an empty or short page starts over tomorrow
     await this.store.put('sweep', {

@@ -453,3 +453,40 @@ test('a held entry stays off the season', async () => {
   };
   assert.equal(e.row.st, 'held');
 });
+
+test('a removal, a row lookup or a rename never brings back a deleted board; accounts forget deleted boards', async () => {
+  const w = new World(NOON);
+  const c = new Client(w.app());
+  const { secret, publicId } = await join(c, 13);
+  const s = await start(c, secret);
+  const run = play(s);
+  finishAt(w, s, run);
+  assert.equal((await c.post('/v1/run/end', endBody(s, run))).body.status, 'listed');
+  const store = w.obj(`day:${DATE}:veteran`).store;
+  // keep the account alive past the board's deletion with a run every few weeks
+  for (let k = 0; k < 3; k += 1) {
+    await w.advance(25 * DAY);
+    const date = new Date(w.now).toISOString().slice(0, 10);
+    const t = await start(c, secret, 'recruit', date);
+    assert.equal(t.status, 200, JSON.stringify(t.body));
+    const r = play(t, 'recruit', 5, { date });
+    finishAt(w, t, r);
+    await c.post('/v1/run/end', endBody(t, r));
+  }
+  assert.equal(store.data.size, 0, 'the day board was deleted at 62 days');
+  assert.equal(store.alarm, null);
+  await w.dir.day(DATE, 'veteran').row({ publicId });
+  await w.dir.day(DATE, 'veteran').remove({ publicId });
+  await w.dir.day(DATE, 'veteran').rename({ publicId, sign: { a: 'flint', b: 'bison', n: 10 } });
+  assert.equal(store.data.size, 0, 'nothing brought it back');
+  assert.equal(store.alarm, null);
+  const me = (await c.post('/v1/me', { secret })).body.me as { rows: { board: string }[] };
+  assert.equal(
+    me.rows.some((r) => r.board === `${DATE}:veteran`),
+    false,
+    'me no longer lists the deleted board',
+  );
+  const before = w.calls.get(`day:${DATE}:veteran`) ?? 0;
+  assert.equal((await c.post('/v1/leave', { secret })).body.complete, true);
+  assert.equal(w.calls.get(`day:${DATE}:veteran`) ?? 0, before, 'Leave did not wake the deleted board');
+});

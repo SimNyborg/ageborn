@@ -91,7 +91,7 @@ export class SeasonCore extends BoardBase<SeasonEntry> implements SeasonApi {
   }
 
   async feed(i: { rows: SeasonFeedRow[]; removed: string[]; key?: string }) {
-    await this.enter(i.key);
+    await this.enter(i.key, true);
     if (this.sm.frozen) return { ok: true as const, budget: this.guard };
     const touched = new Set<number>();
     for (const r of i.rows) {
@@ -125,16 +125,21 @@ export class SeasonCore extends BoardBase<SeasonEntry> implements SeasonApi {
     return { ok: true as const, budget: this.guard };
   }
 
-  private async lastSeason(): Promise<{
-    board: string;
-    top: PublicRow[];
-  } | null> {
+  /** When the previous season was last asked and was not frozen yet (in memory: asked again at most once an hour). */
+  private lastMissAt = Number.NEGATIVE_INFINITY;
+
+  private async lastSeason(): Promise<{ board: string; top: PublicRow[] } | null> {
     const cached = await this.store.get<{ board: string; top: PublicRow[] }>('last');
     if (cached) return cached;
+    const now = this.env.now();
+    if (now - this.lastMissAt < 3_600_000) return null;
     const prev = previousSeason(this.sm.key);
     try {
       const r = await this.other(prev).archive();
-      if (!r.ok || !r.frozen) return null;
+      if (!r.ok || !r.frozen) {
+        this.lastMissAt = now;
+        return null;
+      }
       const last = { board: prev, top: r.top };
       await this.store.put('last', last);
       return last;
@@ -144,7 +149,7 @@ export class SeasonCore extends BoardBase<SeasonEntry> implements SeasonApi {
   }
 
   async view(i: { near?: string; score?: number; key?: string }) {
-    await this.enter(i.key);
+    await this.enter(i.key, true);
     if (!this.guard.reads) return { ok: false as const, error: 'full' as const, budget: this.guard };
     const m = this.sm;
     const top = m.frozen ? ((await this.store.get<PublicRow[]>('archive')) ?? []) : this.toRows(this.standings.top(TOP_N));

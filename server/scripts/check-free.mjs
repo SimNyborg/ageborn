@@ -92,6 +92,7 @@ for (const b of cfg.durable_objects?.bindings ?? []) {
   if (!sqlite.has(cls)) problems.push(`durable object ${cls}: not created by new_sqlite_classes`);
 }
 for (const [k, v] of Object.entries(cfg.vars ?? {})) {
+  if (k === 'DEV') problems.push('vars.DEV: local development only (it lets a request set the clock); never deployed');
   if (/secret|key|token|password/i.test(k)) problems.push(`vars.${k}: secrets never go in the config (wrangler secret put)`);
   if (k === 'ALLOWED_ORIGINS' && !/^"https:\/\/[^"\s]+"$/.test(v)) problems.push('vars.ALLOWED_ORIGINS must be https origins');
 }

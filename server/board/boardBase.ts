@@ -69,8 +69,12 @@ export abstract class BoardBase<E extends BoardEntry> {
     return this.guardCache;
   }
 
-  /** Loads the board on wake and counts the request; flushes the meter to Accounts every `FLUSH_EVERY` requests. */
-  protected async enter(key: string | undefined): Promise<void> {
+  /**
+   * Loads the board on wake and counts the request; flushes the meter to Accounts every `FLUSH_EVERY` requests.
+   * `create`: the call may make the board (a result, a feed, a view); a row lookup, a removal or a rename never
+   * does, so a Leave or a rename never brings back a board its retention alarm deleted.
+   */
+  protected async enter(key: string | undefined, create = false): Promise<void> {
     const t0 = this.env.now();
     this.meter.add(t0, { requests: 1 });
     if (!this.loaded) {
@@ -80,7 +84,7 @@ export abstract class BoardBase<E extends BoardEntry> {
       this.rebuild();
       this.loaded = true;
     }
-    if (!this.meta && key) {
+    if (!this.meta && key && create) {
       this.meta = this.initMeta(key);
       await this.store.put('meta', this.meta);
       await this.onCreate();

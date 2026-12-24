@@ -82,7 +82,7 @@ export class DayBoardCore extends BoardBase<DayEntry> implements DayApi {
   }
 
   async submit(i: SubmitInput & { key?: string }) {
-    await this.enter(i.key);
+    await this.enter(i.key, true);
     const old = this.entries.get(i.publicId);
     const e: DayEntry = {
       p: i.publicId,
@@ -125,7 +125,7 @@ export class DayBoardCore extends BoardBase<DayEntry> implements DayApi {
   }
 
   async view(i: { near?: string; score?: number; key?: string }) {
-    await this.enter(i.key);
+    await this.enter(i.key, true);
     if (!this.guard.reads) return { ok: false as const, error: 'full' as const, budget: this.guard };
     const key = this.dm?.key ?? i.key ?? '';
     const top = this.toRows(this.standings.top(TOP_N));

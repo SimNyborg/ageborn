@@ -20,6 +20,7 @@ export const KEY = 'test-attempt-key-0123456789abcdef0123456789';
 interface Obj {
   core: { alarm(): Promise<void> };
   store: MemoryStore;
+  counting: CountingStore;
 }
 
 function hashOf(s: string): number {
@@ -101,7 +102,7 @@ export class World {
         this.dir.day,
       );
     else throw new Error(`unknown object ${name}`);
-    o = { core, store };
+    o = { core, store, counting: cs };
     this.objects.set(name, o);
     return o;
   }
@@ -109,6 +110,30 @@ export class World {
   /** The core of an object (tests that look inside). */
   core<T>(name: string): T {
     return this.obj(name).core as unknown as T;
+  }
+
+  /** Rows read and written by every live object since its creation or the last `resetCounts`. */
+  rows(): { read: number; written: number } {
+    let read = 0;
+    let written = 0;
+    for (const o of this.objects.values()) {
+      read += o.counting.counts.rowsRead;
+      written += o.counting.counts.rowsWritten;
+    }
+    return { read, written };
+  }
+
+  resetCounts(): void {
+    for (const o of this.objects.values()) {
+      o.counting.counts.rowsRead = 0;
+      o.counting.counts.rowsWritten = 0;
+    }
+    this.calls.clear();
+  }
+
+  /** Durable Object requests so far (calls between objects and from the Worker). */
+  requests(): number {
+    return [...this.calls.values()].reduce((a, b) => a + b, 0);
   }
 
   /** Forgets every object in memory, as an eviction or a deploy would; storage stays. */
