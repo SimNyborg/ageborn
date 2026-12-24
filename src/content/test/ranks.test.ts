@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import strings from '@/i18n/content.en.json';
+const uiStrings = import.meta.glob<unknown>('../../i18n/*.en.json', { eager: true, import: 'default' });
 import { content } from '@/content';
 import { ranks } from '../raw/ranks';
 
@@ -48,8 +50,28 @@ describe('service ranks (queue item 9)', () => {
   });
 
   it('uses frame ids no banner, frame or title already has (they share cosmetics.owned)', () => {
-    const taken = new Set([...content.cosmetics.banners, ...content.cosmetics.frames, ...content.cosmetics.titles].map((x) => x.id));
+    const codex = content.cosmetics.frames.filter((f) => f.rank === undefined);
+    const taken = new Set([...content.cosmetics.banners, ...codex, ...content.cosmetics.titles].map((x) => x.id));
     for (const r of ranks) if (r.frame) expect(taken.has(r.frame), r.frame).toBe(false);
+    const all = [...content.cosmetics.banners, ...content.cosmetics.frames, ...content.cosmetics.titles].map((x) => x.id);
+    expect(new Set(all).size).toBe(all.length);
+    // every rank's frame is the service frame of that rank
+    for (const r of ranks) if (r.frame) expect(content.cosmetics.frames.find((f) => f.id === r.frame)?.rank).toBe(r.index);
     expect(new Set(ranks.map((r) => r.id)).size).toBe(40);
+  });
+
+  it('no rank name equals any other name in the game (cards, Generals, titles, frames, banners, arenas ...)', () => {
+    const rankNames = new Set(ranks.map((r) => (strings as unknown as Record<string, Record<string, { name: string }>>)['rank']![r.id]!.name.toLowerCase()));
+    expect(rankNames.size).toBe(40);
+    const clash: string[] = [];
+    const walk = (x: unknown, path: string): void => {
+      if (typeof x === 'string') {
+        if (rankNames.has(x.toLowerCase()) && !path.startsWith('rank.')) clash.push(`${path}: ${x}`);
+      } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) walk(v, path ? `${path}.${k}` : k);
+    };
+    walk(strings, '');
+    for (const [file, json] of Object.entries(uiStrings)) if (!file.endsWith('/content.en.json')) walk(json, `${file}:`);
+    // A War Path level's role label ("Lieutenant": a mini-boss level) is a word, not a name; noted for the copy pass
+    expect(clash.filter((c) => !c.endsWith('.warPath.role.lieutenant: Lieutenant'))).toEqual([]);
   });
 });

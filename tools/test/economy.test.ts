@@ -312,6 +312,16 @@ describe('rankPacingChecks (item 9)', () => {
     expect(checks.find((c) => c.id === 'economy.rank.go.top')?.verdict).toBe('fail');
     expect(checks.find((c) => c.id === 'economy.rank.go.hellas')?.verdict).toBe('fail');
   });
+  it('checks the rank on reaching each arena against the found players\' band (6.6)', () => {
+    const m = { ...at(4.2, 365), arenaWins: [0, 10, 40, 700, null] };
+    const rows = rankPacingChecks(m, null).filter((c) => c.id.startsWith('economy.rank.band.'));
+    expect(rows.map((c) => [c.id, c.value, c.verdict])).toEqual([
+      ['economy.rank.band.1', '1', 'pass'],
+      ['economy.rank.band.2', '3', 'pass'],
+      ['economy.rank.band.3', '6', 'pass'],
+      ['economy.rank.band.4', '18', 'fail'],
+    ]);
+  });
   it('takes the army starts from the grade-1 ranks and the top rank', () => {
     expect(armyStarts(ranks)).toEqual([0, 30, 170, 460, 900, 1490, 2230, 3120, 3940]);
   });

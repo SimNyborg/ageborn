@@ -68,10 +68,21 @@ the edge is slightly off at large gaps; a per-band value is the design's first f
 | Points | 141 | 24 | 430 | −9 | 256 | −1 | 67 | −3 | 45 | −25 |
 
 Tiers 3-4, 5-6, 7-8 and 9-10 play alike (within noise in both formats), and the steps between the pairs are uneven
-(430 points from II to III, 256 from IV to V, about 100 from V to X in all). The cause is structural: `src/ai/tiers.ts`
-interpolates its parameter rows at tiers 0, 1, 3, 5, 7 and 10 and switches its yes/no abilities on at III, V, VII and X,
-so an even tier adds little to the odd tier below it. The `strength` tool only measures pairs two tiers apart (II, IV,
-... X), which is why this was not seen before. Refitted anchors (tier V kept at 1,300, pooled where a pair measured
+(430 points from II to III, 256 from IV to V, about 100 from V to X in all). The cause sits in `src/ai/tiers.ts`, in
+three parts (corrected after REVIEW-3):
+
+- the numeric rows (decision time, mistakes, actions, aim, power use, gold float) are interpolated between the listed
+  rows at tiers 0, 1, 3, 5, 7 and 10;
+- `counterDepth` and `maxTurrets` are **not** interpolated: they take the lower listed row (`lo.counterDepth`,
+  `lo.maxTurrets`), so they step at I, III, V and VII and stay flat inside each pair, which matches the measured pairs
+  at least as well as the interpolation does;
+- most yes/no abilities switch on at odd tiers (III, V, VII, X), but some switch on at even ones: II (forts), IV
+  (`punishThin`), VI (`econPlan`, `waveCommit`, `readsHeldLine`, one base turret) and VIII (two base turrets). The 4v3,
+  6v5 and 8v7 pairs measure flat, so these even-tier switches add almost nothing.
+
+So "interpolate the rows" is not the whole remedy: item 58 should first test which of these carries the pairing (for
+example an A/B with `counterDepth` interpolated against today) before retuning. The `strength` tool only measures pairs
+two tiers apart (II, IV, ... X), which is why this was not seen before. Refitted anchors (tier V kept at 1,300, pooled where a pair measured
 below zero so they never fall): 457, 598, 622, 1,048, 1,048, 1,300, 1,300, 1,364, 1,364, 1,395, 1,395, against A6.8's
 800 ... 1,800. The strongest AI at equal levels is about 1,400, and the whole tier range is worth about four card levels.
 
@@ -121,6 +132,10 @@ to its edge). All 39 promotions pay 16,380 Dust, about 2% of the engaged player'
   with card levels and tiers may differ; this is the measure the design chose, and the only one available offline.
 - 200 matches per edge cell and 400 per tier pair, as the design set before the run. The edge interval (±12%) is well
   inside the gate; the tier pairs that read about 50% do so in both formats, so the pairing is not noise.
+- Each seed plays both seatings (mirrored seeds), so the two matches of a seed are correlated: the binomial intervals of
+  the edge cells and the tier pairs are somewhat too narrow (the effective sample of a 200-match cell lies between 100
+  and 200). No verdict changes: the edge interval would widen to at most about ±17%, still inside ±30%, and the flat
+  pairs stay flat (REVIEW-3's re-run with fresh seeds 7001 landed within about one standard error of every cell).
 
 ### What was built in P0 (committed)
 
@@ -171,3 +186,63 @@ because of the no-go. No screenshots: nothing visible changed.
    - Show the rating but keep today's hidden tier choice (the 60% target then holds only as well as it does today).
 3. **The size of the level edge** (80% wins for one level, 95% at L3 for two) is larger than A16.2 assumed. It matters
    beyond this item: matchmaking by trophies alone, the War Path and the Daily's fairness all lean on it.
+
+## Feedback FIX, phase 0 round 2 (REVIEW-3, answered)
+
+1. The "Tier spacing" paragraph now states that `counterDepth` and `maxTurrets` take the lower listed row (they step at
+   I, III, V and VII), that abilities also switch on at II, IV, VI and VIII, and that item 58 should test which of these
+   carries the pairing (an A/B with `counterDepth` interpolated) before retuning. Checked against `src/ai/tiers.ts`
+   (`FORT_FROM` 2, `PUNISH_THIN_FROM` 4, `CRAFT_FROM` 6, `baseTurrets` 2 from 8; `lo.counterDepth`, `lo.maxTurrets`).
+2. The caveat on the mirrored seeds is added under Caveats.
+
+## Feedback FIX, phase 0 round 1 (answered)
+
+The lead's FIX of 2026-12-24 in `docs/feedback/ranks-code.md`:
+
+1. *Build the ranks alone (item 9), with the rating kept hidden as today; save v17; write the split into the design as an
+   addendum; keep the rating's code paths out of P1.* Done in P1 below. The addendum is
+   `docs/design-history/item9-item1-ranks-and-rating.md` "Addendum A" (what is built, what waits for item 58, the small
+   decisions made while building). Save v17 holds only `stats.countingWins`; no `rating`, `showRatings`, `meta/rating.ts`,
+   `arenaEdge` or rating string exists on the branch.
+2. *The rating and its matchmaking wait for queue item 58; build none of the three options; keep `tools/rating.ts` as
+   it is.* Nothing of the three is built, and `tools/rating.ts` is unchanged since the P0 commit.
+3. *Run every visible string past `docs/copy-guide.md` with P2's screens.* See P2.
+
+## P1: the rules for the ranks (save v17)
+
+**Save version: v17** (the one reserved for this branch). One step, `src/save/migrations/v17.ts`: `stats.countingWins =
+stats.wins` when the doc has no valid count (a re-run keeps it); `mmr` and everything else stay as they are; the store
+writes `ageborn.backup.pre-v17` first. Frozen fixture `src/save/test/fixtures/v17.json` (the v16 fixture migrated).
+
+| Part | What |
+|---|---|
+| Contracts (WP0) | `ProfileStats.countingWins`; `RewardStep { kind: 'rank'; rank; frame: string \| null; dust }`; `OnlinePlayer.rank?`, `frame?` (presentation only, outside every hash) |
+| Content (WP1) | `content.ranks` = `{ enabled: false, list (40), armyKeys }` (`content/ranks.ts`); the nine service frames in `cosmetics.frames` with `rank` and `released: false`; `FrameDef.codexLevel` optional; `names.online.rankBands` and `frameOddsBp`; schema rows (40 rising ranks, frame links both ways, bands, odds sum 10,000, 8 Codex + 9 service frames); `rank.army.<age>` and `frame.<id>.name` strings; `ranksPreview(content)` for dev pages and tests |
+| Meta (WP7) | `meta/ranks.ts`: `rankAt`, `rankOf`, `rankProgress`, `opensArmy`, `addCountingWin` (hooked into `applyMatchResultAt` right after the War Chest, on the same `isCountingWin`), `fillRankFrames` (from `tickTimersAt`; flag `rank.frameEquipped`), `onlineRankFor` (drawn after every existing draw of `onlinePlayerFor`) |
+| Save (WP8) | v17, the schema's `countingWins`, the replay schema's optional `rank` and `frame` |
+| Tools | `tools/economy.ts` records the counting wins at each arena's first arrival and checks the rank there against the found players' band |
+
+**The switch.** `content.ranks.enabled` is false, so with this branch a player sees nothing new: the count runs (from
+v17 on), but no promotion step, no Dust, no frame and no found-player rank. Tested: with the switch off the reward steps,
+currencies, cosmetics, the load fill and the found player are exactly as before; with it on (`ranksPreview`) a crossing
+stages one step with 20 × n Dust and the frame, the whole climb pays 16,380 Dust in 39 steps and grants each of the nine
+frames once, the auto-wear rule holds, an unreleased frame is never granted or worn by a found player, and 200 found
+players per arena keep their name, avatar, trophies, banner and flag.
+
+**Economy** (`npx tsx tools/sim-cli.ts economy`, 30 seeds, 10 min): all 27 rank rows pass, the same numbers as P0 (4.18
+counting wins a day engaged, top after 2.58 years; casual 6.0 years). The new band rows pass in all eight arenas: the
+engaged player reaches Arena 1-8 at ranks 1, 2, 4, 6, 7, 9, 10 and 11, inside every band and one or two below the band's
+usual rank (the model plays only Ranked; real players add War Path and Daily wins, so the usual ranks look right). The
+one failing economy row ("Focused War Plan at L7", 99 days against about 42) is an existing gate this item does not touch
+(it reads 82 with `--plan-days 0`, the P0 run's flag).
+
+**Decisions** (also in the addendum, A.3): the switch is named `ranks.enabled`, because the design's
+`ladder.rating.levelFair` belongs to the rating; the armies are a fixed list, not `AGE_ORDER`; the found player's rank
+draw (60% within one of the usual rank, 25% below, 15% above) and frame draw; a granted service frame joins
+`cosmetics.fresh` under its plain id, which the existing NEW-pip code ignores until P2's Frame row reads it.
+
+**Tests added:** `src/meta/test/ranks.test.ts` (19), `src/save/test/ranksMigration.test.ts` (6), rank rows in
+`src/content/test/ranks.test.ts` (a rank name never equals another name in the game; "Lieutenant" is also War Path's
+mini-boss role label, a word and not a name, noted for the copy pass) and `tools/test/economy.test.ts`. Updated:
+`narratorMigration.test.ts` (the chain now runs on to v17), `content/test/meta.test.ts` (8 Codex + 9 service frames),
+`profileArt.test.ts` (the Codex frame tests read the Codex frames).

@@ -71,22 +71,25 @@ function toneCheck(name: string, svg: string): void {
   expect(svg).not.toMatch(/NaN|undefined|Infinity/);
 }
 
+/** The Codex frames (A5.8); the service frames of queue item 9 are placeholders until their art ships (P3). */
+const codexFrames = content.cosmetics.frames.filter((f) => f.codexLevel !== undefined);
+
 describe('profile frames (PLAN 2a "Profile frames")', () => {
   it('draws every Codex frame of the content as its own material ring', () => {
     const seen = new Set<string>();
-    for (const f of content.cosmetics.frames) {
+    for (const f of codexFrames) {
       const svg = frameSvg(f.id);
       expect(svg, f.id).not.toBeNull();
       expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 120 120">/);
       seen.add(svg!);
       expect(FRAME_COLORS[f.id], f.id).toBeDefined();
     }
-    expect(seen.size).toBe(content.cosmetics.frames.length);
+    expect(seen.size).toBe(codexFrames.length);
     expect(frameSvg('none')).toBeNull();
   });
 
   it('tone test: the ring has its cel bands, every outline is its fill’s dark, never black', () => {
-    for (const f of content.cosmetics.frames) {
+    for (const f of codexFrames) {
       const svg = frameSvg(f.id)!;
       toneCheck(f.id, svg);
       // the ring itself (the biggest part) carries the shadow band and the highlight
@@ -99,7 +102,7 @@ describe('profile frames (PLAN 2a "Profile frames")', () => {
   it('glints (Chrome) and shimmers (Aeon) only in the live picture; reduce motion gets the still', () => {
     expect(frameSvg('chrome', true)).toContain('<animateTransform');
     expect(frameSvg('aeon', true)).toContain('<animateTransform');
-    for (const f of content.cosmetics.frames) expect(frameSvg(f.id, false), f.id).not.toContain('<animate');
+    for (const f of codexFrames) expect(frameSvg(f.id, false), f.id).not.toContain('<animate');
     expect(frameStyle('chrome')['--frame-art-live']).toMatch(/^url\("data:image\/svg\+xml/);
     expect(frameStyle('bark')['--frame-art-live']).toBeUndefined();
     expect(frameStyle('bark')['--frame-art']).toMatch(/^url\("data:image\/svg\+xml/);

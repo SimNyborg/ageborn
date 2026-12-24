@@ -80,8 +80,9 @@ function referencedKeys(): string[] {
   }
   // A18.5 War Council picks
   for (const p of c.research.picks) keys.push(p.nameKey, p.descKey);
-  // Queue item 9: the service ranks (raw data until the rank rules are built)
+  // Queue item 9: the service ranks and their army names
   for (const r of ranks) keys.push(r.nameKey, r.lineKey);
+  keys.push(...Object.values(content.ranks.armyKeys));
   // A18.17.9: the signature drops behind the release switch (their cards, keywords, formations and lore lines)
   for (const drop of SIGNATURE_DROP_IDS) keys.push(...signatureStringKeys(contentFor({ signatures: drop }), drop));
   return [...new Set(keys)].sort();

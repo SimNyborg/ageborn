@@ -320,7 +320,7 @@ function PartGrid(p: {
 function FrameGrid(p: { look: ResolvedLook }) {
   const { save, content, t, services } = useUi();
   const s = save.value;
-  const frames = [{ id: 'none', codexLevel: 0, nameKey: '' }, ...content.cosmetics.frames];
+  const frames = [{ id: 'none', codexLevel: 0, nameKey: '' }, ...content.cosmetics.frames.flatMap((f) => (f.codexLevel !== undefined ? [{ ...f, codexLevel: f.codexLevel }] : []))];
   return (
     <div class="gen-body">
       <div class="gen-grid gen-grid--head" data-testid="gen-frames">

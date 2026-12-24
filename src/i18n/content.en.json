@@ -1151,7 +1151,16 @@
     "brass": { "name": "Brass Frame" },
     "steel": { "name": "Steel Frame" },
     "chrome": { "name": "Chrome Frame" },
-    "aeon": { "name": "Aeon Frame" }
+    "aeon": { "name": "Aeon Frame" },
+    "tusk": { "name": "Tusk Frame" },
+    "crest": { "name": "Crest Frame" },
+    "helm": { "name": "Helm Frame" },
+    "gorget": { "name": "Gorget Frame" },
+    "red_tab": { "name": "Red Tab Frame" },
+    "wings": { "name": "Wings Frame" },
+    "pennant": { "name": "Pennant Frame" },
+    "planet": { "name": "Planet Frame" },
+    "admiralty": { "name": "Admiralty Frame" }
   },
   "title": {
     "recruit": { "name": "Recruit", "unlock": "Start playing" },
@@ -1301,6 +1310,16 @@
     "square": { "name": "Square", "rule": "Line troops facing a charge or a leap close ranks: braced and 50% harder against the attacker, but they fire and move at half speed." }
   },
   "rank": {
+    "army": {
+      "stone": "Stone Age war band",
+      "bronze": "Hellas army",
+      "medieval": "Medieval army",
+      "gunpowder": "Musket army",
+      "industrial": "Great War army",
+      "modern": "Air force",
+      "future": "Sky navy",
+      "cosmic": "Star fleet"
+    },
     "pioneer": { "name": "Pioneer", "line": "First in, carrying the shovel." },
     "leader_five": { "name": "Leader of Five", "line": "Five warriors and one good idea." },
     "leader_ten": { "name": "Leader of Ten", "line": "Counts the band on both hands. Exactly." },

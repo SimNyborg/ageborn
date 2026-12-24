@@ -178,6 +178,7 @@ export function medianMeasures(list: readonly EconomyMeasures[]): EconomyMeasure
     },
     dustTotal: num((m) => m.dustTotal),
     countingWins: { total: num((m) => m.countingWins.total), perDay: num((m) => m.countingWins.perDay) },
+    ...(first.arenaWins ? { arenaWins: first.arenaWins.map((_, i) => day((m) => m.arenaWins?.[i] ?? null)) } : {}),
     allLegendariesDay: day((m) => m.allLegendariesDay),
     cards100Day: day((m) => m.cards100Day),
     albumCompleteDay: day((m) => m.albumCompleteDay),
@@ -248,6 +249,12 @@ export interface EconomyMeasures {
    * `rankPacingChecks` turns the rate into the day each army starts.
    */
   countingWins: { total: number; perDay: number };
+  /**
+   * The counting wins the player had when each arena was first reached (index 0 = Arena 1; null = never reached):
+   * `rankPacingChecks` turns them into the rank a player of that arena holds, against the found players' rank bands
+   * (design item9-item1 6.6). Absent in measures built by hand.
+   */
+  arenaWins?: (number | null)[];
   /** Median day a card of each rarity has received the copies for L10 (null = never). */
   maxDay: Record<Rarity, number | null>;
   allLegendariesDay: number | null;
@@ -308,6 +315,8 @@ export interface EconomyMeasures {
 /** Collects per-day totals and per-card milestones. Feed it in day order. */
 export class EconomyRecorder {
   readonly totals: DayTotals[] = [];
+  /** Counting wins at each arena's first arrival (index 0 = Arena 1). */
+  private readonly arenaFirst: (number | null)[] = [];
   private readonly received = new Map<CardId, number>();
   private readonly copiesDone = new Map<CardId, number>();
   private readonly owned = new Map<CardId, number>();
@@ -351,6 +360,12 @@ export class EconomyRecorder {
   private today(day: number): DayTotals {
     while (this.totals.length <= day) this.totals.push({ copies: 0, amber: 0, dust: 0, capsules: {}, matches: 0, wins: 0, quests: 0 });
     return this.totals[day] as DayTotals;
+  }
+
+  /** The save's arena after a match (0-based) and its lifetime counting wins: the first arrival is kept. */
+  arena(index: number, countingWins: number): void {
+    while (this.arenaFirst.length <= index) this.arenaFirst.push(null);
+    for (let i = 0; i <= index; i += 1) if (this.arenaFirst[i] === null) this.arenaFirst[i] = countingWins;
   }
 
   match(day: number, won: boolean): void {
@@ -493,6 +508,7 @@ export class EconomyRecorder {
         const total = this.totals.reduce((n, t) => n + t.wins, 0);
         return { total, perDay: this.totals.length ? total / this.totals.length : Number.NaN };
       })(),
+      arenaWins: [...this.arenaFirst],
       maxDay: { common: byRarity('common'), rare: byRarity('rare'), epic: byRarity('epic'), legendary: byRarity('legendary') },
       allLegendariesDay: allOwned,
       cards100Day: ownedDays.length >= 100 ? (ownedDays[99] as number) : null,
@@ -650,7 +666,12 @@ export function armyStarts(rs: readonly { index: number; grade: number; wins: nu
   return top ? [...starts, top.wins] : starts;
 }
 
-export function rankPacingChecks(engaged: EconomyMeasures, casual: EconomyMeasures | null, rs: readonly { index: number; grade: number; wins: number; dust: number }[] = rankTable): Check[] {
+export function rankPacingChecks(
+  engaged: EconomyMeasures,
+  casual: EconomyMeasures | null,
+  rs: readonly { index: number; grade: number; wins: number; dust: number }[] = rankTable,
+  bands: readonly (readonly [number, number, number])[] = gameContent.names.online.rankBands,
+): Check[] {
   const P = RANK_PACING;
   const starts = armyStarts(rs);
   const checks: Check[] = [];
@@ -681,6 +702,19 @@ export function rankPacingChecks(engaged: EconomyMeasures, casual: EconomyMeasur
     const top = cr > 0 ? (starts[8] ?? 0) / cr / YEAR_DAYS : Number.POSITIVE_INFINITY;
     checks.push(rangeCheck('economy.rank.go.casualTop', 'P0 go/no-go: casual player reaches the top rank (years)', top, P.casualTopYears[0], P.casualTopYears[1], { target: `${P.casualTopYears[0]}-${P.casualTopYears[1]} years`, show: (v) => fmtNum(v, 2) }));
   }
+  // 6.6: the found players' rank bands against the rank the engaged player holds on reaching each arena
+  (engaged.arenaWins ?? []).forEach((wins, i) => {
+    const band = bands[i];
+    if (!band || wins === null || wins === undefined) return;
+    let rank = 1;
+    for (const r of rs) if (r.wins <= wins) rank = r.index;
+    checks.push(
+      rangeCheck(`economy.rank.band.${i + 1}`, `Service ranks: the engaged player's rank on reaching Arena ${i + 1} (${fmtNum(wins, 0)} counting wins) sits in its found players' band`, rank, band[0], band[2], {
+        target: `ranks ${band[0]}-${band[2]}, usually ${band[1]} (design 6.6)`,
+        show: (v) => fmtNum(v, 0),
+      }),
+    );
+  });
   const dust = rs.reduce((a, r) => a + r.dust, 0);
   checks.push(infoCheck('economy.rank.dust', 'Dust all 39 promotions pay (design 6.1: 20 × n), and its share of the engaged player\'s Dust over the climb', `${dust} Dust; ${fmtPct(engaged.dustTotal > 0 && engaged.days > 0 ? dust / ((engaged.dustTotal / engaged.days) * at(8) + dust) : Number.NaN)}`));
   return checks;
@@ -945,6 +979,7 @@ export function simulateEconomy(meta: Meta, content: CompiledContent, m: Economy
       income(rec, day, save, r.save);
       save = r.save;
       rec.match(day, won);
+      rec.arena(save.arenaIndex, save.stats.countingWins);
       save = openAll(meta, save, day, rec);
     }
     for (const node of c.trophyRoad.nodes) {
