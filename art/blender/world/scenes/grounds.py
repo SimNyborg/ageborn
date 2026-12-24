@@ -53,17 +53,26 @@ def ground_scene(st, arena):
     box(g, ((xa + xb) / 2, (dpt(-27) + dpt(29)) / 2, -1), ((xb - xa) / 2, (dpt(-27) - dpt(29)) / 2, 1), p=8)
     st.part(g, None, glow=hx(G["top"]))
     # worn centre and wheel ruts
-    g = Geo()
-    for i in range(60):
-        x = xa + i * 30 + rnd.uniform(-8, 8)
-        g.blob((x, dpt(rnd.uniform(-8, 10)), 0.2), (rnd.uniform(18, 34), rnd.uniform(18, 40), 0.3), p=2.2, cuts=2)
-    st.part(g, None, glow=hx(G["path"]))
-    g = Geo()
-    for sy in (-14, 12):
-        for i in range(34):
-            x = xa + i * 54 + rnd.uniform(-10, 10)
-            g.blob((x, dpt(sy + rnd.uniform(-2, 2)), 0.3), (rnd.uniform(18, 30), 6, 0.3), p=2.2, cuts=2)
-    st.part(g, None, glow=hx(G["rut"]))
+    if arena == "orbital_ring":
+        # (job 6: on the paved deck the worn centre's pale blotches read as clouds and the ruts' rows of dark ovals as holes)
+        # traffic scuffs along the lane instead: long faint streaks a shade under the plates
+        g = Geo()
+        for i in range(30):
+            x = xa + i * 64 + rnd.uniform(-24, 24)
+            g.blob((x, dpt(rnd.uniform(-16, 18)), 0.2), (rnd.uniform(36, 90), rnd.uniform(2.6, 4.6), 0.3), p=2.2, cuts=2)
+        st.part(g, None, glow=hx(dk(G["top"], 0.035)))
+    else:
+        g = Geo()
+        for i in range(60):
+            x = xa + i * 30 + rnd.uniform(-8, 8)
+            g.blob((x, dpt(rnd.uniform(-8, 10)), 0.2), (rnd.uniform(18, 34), rnd.uniform(18, 40), 0.3), p=2.2, cuts=2)
+        st.part(g, None, glow=hx(G["path"]))
+        g = Geo()
+        for sy in (-14, 12):
+            for i in range(34):
+                x = xa + i * 54 + rnd.uniform(-10, 10)
+                g.blob((x, dpt(sy + rnd.uniform(-2, 2)), 0.3), (rnd.uniform(18, 30), 6, 0.3), p=2.2, cuts=2)
+        st.part(g, None, glow=hx(G["rut"]))
     # the lip: a raised bevel of the path edge, then the front face going down
     g = Geo()
     box(g, ((xa + xb) / 2, dpt(29), -3), ((xb - xa) / 2, 8, 3), p=4)
@@ -80,17 +89,24 @@ def ground_scene(st, arena):
     st.part(ga, None, glow=hx(lt(G["face"], 0.05)))
     st.part(gd, None, glow=hx(dk(G["face"], 0.06)))
     # pebbles on the lane, with a cel shade (lumpy rocks)
-    g, g2 = Geo(), Geo()
-    for i in range(110):
-        x = rnd.uniform(xa, xb)
-        sy = rnd.uniform(-24, 26)
-        s = rnd.uniform(1.6, 4.2)
-        rock(g if i % 3 else g2, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=i, jag=0.2, p=2.4, cuts=2)
-    st.part(g, lt(G["top"], 0.12), outline=0.4)
-    st.part(g2, dk(G["top"], 0.15), outline=0.4)
+    # (job 6, REVIEW: grass tufts and loose pebbles on the orbital ring's paved deck belong to a field) the deck's own
+    # marks there: plate joints, drains, hatch covers; its worn centre and ruts read as scuffs
+    if arena == "orbital_ring":
+        deck_marks(st, G, xa, xb)
+    else:
+        g, g2 = Geo(), Geo()
+        for i in range(110):
+            x = rnd.uniform(xa, xb)
+            sy = rnd.uniform(-24, 26)
+            s = rnd.uniform(1.6, 4.2)
+            rock(g if i % 3 else g2, (x, dpt(sy), s * 0.4), (s * 1.3, s * 1.1, s * 0.8), seed=i, jag=0.2, p=2.4, cuts=2)
+        st.part(g, lt(G["top"], 0.12), outline=0.4)
+        st.part(g2, dk(G["top"], 0.15), outline=0.4)
     # the grass edge where the lane meets the verge (tufts on both edges; the Chrono Rift's basalt moon has basalt chips)
     if arena == "chrono_rift":
         basalt_chips(st, rnd, xa, xb)
+    elif arena == "orbital_ring":
+        pass
     else:
         gt = Geo()
         for sy, n in ((-27, 90), (29, 70)):
@@ -278,21 +294,87 @@ def decor_neon_harbor(st, G, rnd, xa, xb):
     st.part(g, 0x30343E, outline=0.0, finish="gloss")
 
 
+def deck_marks(st, G, xa, xb):
+    """The orbital ring's lane deck (job 6): plate joints across it at their own spacings, a seam along each side, drain
+    slots along the edges, a few square hatch covers with lit rims. Its own random stream."""
+    q = random.Random(7400)
+    gj, gh, gr = Geo(), Geo(), Geo()
+    x = xa + q.uniform(0, 60)
+    while x < xb:                                         # the joints across the lane, between plates of their own lengths
+        gj.capsule((x, dpt(-25.5), 0.25), (x + q.uniform(-1.5, 1.5), dpt(27.5), 0.25), 0.55, 0.55, segs=5, rings=2)
+        x += q.uniform(70, 150)
+    for sy in (-21.0, 23.5):                              # the seams along the sides
+        box(gj, ((xa + xb) / 2, dpt(sy), 0.2), ((xb - xa) / 2, 0.5, 0.06), p=6, cuts=1)
+    x = xa + q.uniform(20, 80)
+    while x < xb:                                         # drain slots along the near edge
+        for k in range(3):
+            box(gj, (x + k * 3.0, dpt(25.5), 0.22), (0.7, 1.6, 0.06), p=6, cuts=1)
+        x += q.uniform(140, 260)
+    x = xa + q.uniform(60, 200)
+    while x < xb:                                         # hatch covers
+        sy = q.uniform(-14, 16)
+        box(gr, (x, dpt(sy), 0.24), (6.6, 6.6 * 1.0 / math.sin(math.radians(16)) * 0.28, 0.06), p=30, cuts=1)
+        box(gh, (x, dpt(sy), 0.3), (5.6, 5.6 * 1.0 / math.sin(math.radians(16)) * 0.28, 0.06), p=30, cuts=1)
+        x += q.uniform(260, 520)
+    st.part(gj, None, glow=hx(dk(G["top"], 0.3)))
+    st.part(gr, None, glow=hx(lt(G["top"], 0.12)))
+    st.part(gh, None, glow=hx(dk(G["top"], 0.1)))
+
+
 def decor_orbital_ring(st, G, rnd, xa, xb):
-    g, g2 = Geo(), Geo()
-    for i in range(30):
-        (g if i % 2 else g2).blob((xa + i * 60 + 28, (dpt(36) + dpt(76)) / 2, -3), (27, (dpt(36) - dpt(76)) / 2, 2), p=6, cuts=2)
-    st.part(g, G["top"], outline=0.4, finish="metal")
-    st.part(g2, dk(G["top"], 0.06), outline=0.4, finish="metal")
-    g = Geo()
-    box(g, ((xa + xb) / 2, dpt(78), -0.5), ((xb - xa) / 2, 1.2, 0.6), p=4, cuts=2)
-    st.part(g, None, glow="#7FE8C4")
+    """The orbital ring's deck edge (job 6, the review: thirty identical white pills at even steps and a glowing mint
+    strip): the deck laid in ceramic plates of the age's Spire, each its own length, two tones, crisp dark joints, a
+    service hatch here and there; a charcoal kerb along the edge with a lit upper bevel, small marker lamps on it at
+    uneven spacing (a light with a reason: the deck's edge); beyond it the void, a few stars. Its own random stream, so
+    the other arenas' grounds come out byte for byte as before."""
+    q = random.Random(7300)
+    g = Geo()                                            # the joints: the structure under the plates, a step darker
+    box(g, ((xa + xb) / 2, (dpt(34) + dpt(78)) / 2, -4.8), ((xb - xa) / 2, (dpt(34) - dpt(78)) / 2, 1.6), p=8)
+    st.part(g, 0x5A5E68, outline=0.0)
+    # (the first look: two staggered courses of near-white plates read as a brick wall; rounded plate corners opened each
+    # joint into an hourglass, a row of balusters) one course of long square-cornered deck plates, hairline joints
+    # in two close mid tones, matte, a hatch here and there; under it the ring's dark fascia, its structural ribs at
+    # uneven steps
+    ga, gb, gh = Geo(), Geo(), Geo()
+    x = xa - q.uniform(0, 150)
+    k = 0
+    y0, y1 = 35.0, 64.0
+    cy, hy = (dpt(y0) + dpt(y1)) / 2, (dpt(y0) - dpt(y1)) / 2
+    while x < xb:
+        w = q.uniform(70, 150)
+        box(ga if k % 3 else gb, (x + w / 2, cy, -3.4), (w / 2 - 0.5, hy - 0.6, 1.0), p=40, cuts=1)
+        if q.random() < 0.3:                             # a service hatch, square, off the plate's centre
+            box(gh, (x + w * q.uniform(0.25, 0.75), cy + hy * q.uniform(-0.3, 0.3), -2.3), (4.2, hy * 0.3, 0.2), p=14, cuts=1)
+        x += w + 1.0
+        k += 1
+    st.part(ga, dk(G["top"], 0.12), outline=0.35)
+    st.part(gb, dk(G["top"], 0.18), outline=0.35)
+    st.part(gh, dk(G["top"], 0.34), outline=0.0)
+    g, gr_ = Geo(), Geo()                                # the fascia and its ribs
+    box(g, ((xa + xb) / 2, (dpt(65) + dpt(77)) / 2, -3.0), ((xb - xa) / 2, (dpt(65) - dpt(77)) / 2, 1.4), p=8, cuts=1)
+    x = xa + q.uniform(10, 60)
+    while x < xb:
+        box(gr_, (x, (dpt(65) + dpt(77)) / 2, -1.5), (2.2, (dpt(65) - dpt(77)) / 2 - 0.6, 0.4), p=10, cuts=1)
+        x += q.uniform(46, 120)
+    st.part(g, 0x464A55, outline=0.25)
+    st.part(gr_, 0x5A5F6B, outline=0.2)
+    g, gb_ = Geo(), Geo()                                # the kerb along the edge and its lit bevel
+    box(g, ((xa + xb) / 2, dpt(78.5), -2.6), ((xb - xa) / 2, 2.0, 2.2), p=10, cuts=1)
+    box(gb_, ((xa + xb) / 2, dpt(77.2), -0.5), ((xb - xa) / 2, 0.7, 0.3), p=8, cuts=1)
+    st.part(g, 0x2C2F38, outline=0.3)
+    st.part(gb_, dk(G["top"], 0.02), outline=0.0)
+    g = Geo()                                            # the marker lamps on the kerb, unevenly spaced
+    x = xa + q.uniform(60, 160)
+    while x < xb:
+        g.sphere((x, dpt(78.6), -0.2), 1.1, cuts=1)
+        x += q.uniform(180, 420)
+    st.part(g, None, glow="#9CF0D4")
     g = Geo()
     box(g, ((xa + xb) / 2, (dpt(80) + dpt(260)) / 2, -5.4), ((xb - xa) / 2, (dpt(80) - dpt(260)) / 2, 2), p=8)
     st.part(g, 0x23262E, outline=0.0)
-    g = Geo()
-    for i in range(90):
-        g.sphere((rnd.uniform(xa, xb), dpt(rnd.uniform(96, 250)), -3.2), rnd.uniform(0.6, 1.4), cuts=1)
+    g = Geo()                                            # the void beyond the edge: a few stars of their own sizes
+    for i in range(40):
+        g.sphere((q.uniform(xa, xb), dpt(q.uniform(100, 250)), -3.2), q.uniform(0.4, 1.1), cuts=1)
     st.part(g, None, glow="#E8ECF4")
 
 

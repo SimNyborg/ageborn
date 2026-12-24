@@ -156,35 +156,35 @@
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0,
+   "mid.webp": 0.0003,
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 6810,
-   "far.webp": 21864,
-   "layers.json": 2233,
-   "mid.webp": 34760,
-   "props.webp": 6278,
-   "thumb.webp": 4476
+   "back.webp": 12366,
+   "far.webp": 27830,
+   "layers.json": 2448,
+   "mid.webp": 37310,
+   "props.webp": 6050,
+   "thumb.webp": 4366
   },
-  "total": 76421
+  "total": 90370
  },
  "gunpowder.treasure_cove": {
   "rule": {
    "back.webp": 0.0,
    "far.webp": 0.0,
-   "mid.webp": 0.0058,
-   "thumb.webp": 0.0004
+   "mid.webp": 0.0059,
+   "thumb.webp": 0.0001
   },
   "sizes": {
-   "back.webp": 14160,
-   "far.webp": 23456,
+   "back.webp": 13892,
+   "far.webp": 23400,
    "layers.json": 2422,
-   "mid.webp": 48302,
-   "props.webp": 13186,
-   "thumb.webp": 6068
+   "mid.webp": 49136,
+   "props.webp": 13196,
+   "thumb.webp": 6032
   },
-  "total": 107594
+  "total": 108078
  },
  "gunpowder.windmill_polder": {
   "rule": {
@@ -194,14 +194,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 14220,
+   "back.webp": 14334,
    "far.webp": 29430,
    "layers.json": 2938,
    "mid.webp": 43700,
    "props.webp": 14304,
-   "thumb.webp": 6168
+   "thumb.webp": 6158
   },
-  "total": 110760
+  "total": 110864
  },
  "industrial.classic": {
   "rule": {
@@ -211,14 +211,14 @@
    "thumb.webp": 0.0
   },
   "sizes": {
-   "back.webp": 12940,
-   "far.webp": 36210,
-   "layers.json": 2947,
-   "mid.webp": 38450,
-   "props.webp": 3782,
-   "thumb.webp": 5460
+   "back.webp": 14270,
+   "far.webp": 38888,
+   "layers.json": 3039,
+   "mid.webp": 38846,
+   "props.webp": 3462,
+   "thumb.webp": 5412
   },
-  "total": 99789
+  "total": 103917
  },
  "industrial.viaduct_gorge": {
   "rule": {

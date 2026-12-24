@@ -105,6 +105,7 @@ pieces (section 5).
 | `kit.cypress`, `kit.windswept`, `kit.spruce`, `kit.birch`, `kit.acacia`, `kit.baobab` | more species |
 | `kit.palm(..., gt2=, gdead=, gnut=)`, `kit.frond` | palms: pinnate fronds, a swollen ringed trunk, dead fronds, a coconut cluster |
 | `kit.creeper(g, g2, x0, x1, y, ground, seed, dens)` | beach and ground creepers in patches of varied sizes and gaps |
+| `kit.hedge(g, g_foot, x0, x1, y, zf, h, seed, gate=, spill=, g_spill=, tall=)` | a hedge, a planted bed or a dry-stone wall as one band with a wandering top and a shaded foot, a gate gap in a long one; `spill` hangs a terrace's planting over its edge. Never a row of round bushes or pebbles |
 | `kit.roof3(P, color, x, y, z, w, d, rh, kind="gable"/"hip", yaw, oh, courses)` | a roof in three values with courses and a ridge line; turn the building a few degrees, or hip it, so the pitch shows |
 | `kit.pyramid3`; `kit.timber_house(..., courses=n)` | a three-value pyramid cap; a timber house with a roof3 roof |
 | `kit.faceted`, `kit.faceted_box`, `kit.faceted_mesa` | crisp walls and cut masses lit by where they turn |

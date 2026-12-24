@@ -48,8 +48,44 @@ SKY = {"top": "#96A2AA", "bottom": "#E2D8C4", "horizon": "#E8DECA", "cloudTint":
 FAR_E = math.radians(8.0)
 MID_E = math.radians(12.0)
 # the viaduct deck (far layer): the train runs on it
-DECK = {"y": 300.0, "z": 140.0, "x0": -60.0, "x1": 1250.0}
+# (job 6, the review's second round: the scene still a frieze, the viaduct one band on the buildings' plane) the
+# viaduct one plane back and at 0.7 of its size (arches of 70 lu, the deck 110 lu over its feet), a step hazier, higher
+# on the screen; straight across the valley to x 900, then its right third turning away up the valley, each arch a
+# step smaller and paler, the deck rising a little, till it runs into the valley's far side
+DECK = {"y": 470.0, "z": 136.0, "x0": -300.0, "x1": 900.0}
 DECK_SCREEN_Y = -round((DECK["z"] + 4) * math.cos(FAR_E) + DECK["y"] * math.sin(FAR_E), 1)
+VIA_SPAN, VIA_FOOT, VIA_DEPTH, VIA_HAZE = 70.0, 26.0, 11.0, 0.16
+VIA_RECEDE = dict(n=9, shrink=0.9, turn=14.0, rise=2.6)
+TRAIN_S = 0.75                                # (the train at the viaduct's new size)
+
+
+def recede_spans():
+    """The receding arches: (x start, x end, depth) of each, from the straight deck's end up the valley."""
+    out, x, y, span = [], DECK["x1"], DECK["y"], VIA_SPAN * 0.95
+    for i in range(VIA_RECEDE["n"]):
+        out.append((x, x + span, y))
+        x += span
+        y += VIA_RECEDE["turn"]
+        span *= VIA_RECEDE["shrink"]
+    return out
+
+
+def recede_deck_z(x, y):
+    """(job 6, the review's nit: the receding deck read as a staircase, one slab a step higher per arch) the deck's
+    height at x on an arch at depth y, so that on the screen the deck is one line rising smoothly from the straight
+    deck's end to the last arch (whatever each arch's depth)."""
+    sp = recede_spans()
+    x0, x1 = sp[0][0], sp[-1][1]
+    n = VIA_RECEDE["n"]
+    rise_screen = VIA_RECEDE["rise"] * (n - 1) * math.cos(FAR_E) + VIA_RECEDE["turn"] * (n - 1) * math.sin(FAR_E)
+    h0 = DECK["z"] * math.cos(FAR_E) + DECK["y"] * math.sin(FAR_E)
+    h = h0 + rise_screen * min(1.0, max(0.0, (x - x0) / (x1 - x0)))
+    return (h - y * math.sin(FAR_E)) / math.cos(FAR_E)
+
+
+def recede_deck():
+    """The receding arches' deck: (x, y, z) at the far end of each arch (the train's path up the valley)."""
+    return [(xb, y, recede_deck_z(xb, y)) for (xa, xb, y) in recede_spans()]
 # the winding wheel (far) and the crane (mid). The moving props stay where your half shows them with your
 # base at the left (far x < 800, mid x < 680 on a phone); from about 850 the seam cross-fades.
 WHEEL = (330.0, 236.0, 156.0)
@@ -73,11 +109,11 @@ def chimney(P, x, y, z, h, r, seed=0):
     return (x, y, z + h + 6)
 
 
-def viaduct(P, x0, x1, y, z_deck, n, foot=-30.0, depth=16.0):
+def viaduct(P, x0, x1, y, z_deck, n, foot=-30.0, depth=16.0, haze=0.0, sky=0xE2D8C4, ends=(True, True)):
     """A many-arched brick viaduct: battered piers, open arches (the valley shows through), a stone
-    cornice and a parapet along the deck."""
-    gb = P.g(K["brick"], outline=0.5)
-    gl = P.g(K["stone"], outline=0.4)
+    cornice and a parapet along the deck. `haze` mixes its colours toward the sky (job 6: a plane back)."""
+    gb = P.g(mixc(K["brick"], sky, haze) if haze else K["brick"], outline=0.5)
+    gl = P.g(mixc(K["stone"], sky, haze) if haze else K["stone"], outline=0.4)
     span = (x1 - x0) / n
     pier = span * 0.22
     r = (span - pier) / 2
@@ -99,19 +135,28 @@ def viaduct(P, x0, x1, y, z_deck, n, foot=-30.0, depth=16.0):
     box(gl, ((x0 + x1) / 2, y - 0.6, z_deck + 2.0), ((x1 - x0) / 2 + 4, depth / 2 + 1.4, 2.2), p=6, cuts=1)
     box(gb, ((x0 + x1) / 2, y + 3, z_deck + 7.5), ((x1 - x0) / 2 + 2, 2.6, 3.6), p=6, cuts=1)
     # (job 6) an abutment at each end: the deck lands on masonry founded in the embankment, not in the air
-    for ax, sgn in ((x0, -1), (x1, 1)):
+    for ax, sgn, on in ((x0, -1, ends[0]), (x1, 1, ends[1])):
+        if not on:
+            continue
         box(gb, (ax + sgn * (pier / 2 + 10), y, (foot + z_deck) / 2), (12, depth / 2 + 1.6, (z_deck - foot) / 2 + 1.0), p=7, taper=(1.3, 1.0), cuts=2)
         box(gl, (ax + sgn * (pier / 2 + 10), y - 0.6, z_deck + 2.0), (13.2, depth / 2 + 1.4, 2.2), p=6, cuts=1)
 
 
-def viaduct_recede(P, x0, y0, z_deck, span0, n, foot=-10.0, depth=16.0, shrink=0.8, turn=10.0, sky=0xE2D8C4):
+def viaduct_recede(P, x0, y0, z_deck, span0, n, foot=-10.0, depth=16.0, shrink=0.8, turn=10.0, sky=0xE2D8C4, rise=0.0, haze0=0.0, deck_z=None):
     """(job 6, the review: the scene a frieze) the viaduct's far end curving away up the valley into the haze: each
     arch a step smaller and a step paler than the one before it (the camera has no perspective, so the arches shrink
     as they would), the deck held at its height and turning back into the valley (`turn` lu deeper per arch), its
     piers' feet rising toward the horizon, till it lands on the embankment."""
     x, y, span = x0, y0, span0
+    z_top = z_deck
     for i in range(n):
-        t = min(1.0, 0.16 * (i + 1))
+        z_deck = z_top + rise * i                         # (job 6, the review's second round: the deck rising a little)
+        if deck_z is not None:                           # (its nit: one deck line rising smoothly, not a step per arch)
+            za, zb = deck_z(x, y), deck_z(x + span, y)
+            z_deck = max(za, zb)
+        else:
+            za = zb = z_deck
+        t = min(1.0, haze0 + (0.75 - haze0) * min(1.0, (i + 1) / n))
         gb = P.g(mixc(K["brick"], sky, t), outline=0.4)
         gl = P.g(mixc(K["stone"], sky, t), outline=0.3)
         pier = span * 0.22
@@ -120,12 +165,18 @@ def viaduct_recede(P, x0, y0, z_deck, span0, n, foot=-10.0, depth=16.0, shrink=0
         spring = z_deck - r - 12 * span / span0
         box(gb, (x + span, y, (f_ + spring) / 2 + 1), (pier / 2, depth / 2, (spring - f_) / 2 + 1), p=6, taper=(1.25, 1.0), cuts=2)
         cx = x + span / 2
-        pts = [(cx - span / 2, z_deck), (cx + span / 2, z_deck), (cx + span / 2, spring), (cx + r, spring)]
+        pts = [(cx - span / 2, za), (cx + span / 2, zb), (cx + span / 2, spring), (cx + r, spring)]
         pts += [(cx + r * math.cos(math.pi * k / 14), spring + r * math.sin(math.pi * k / 14)) for k in range(1, 14)]
         pts += [(cx - r, spring), (cx - span / 2, spring)]
         gb.slab(pts, y, depth)
-        box(gl, (cx, y - 0.6, z_deck + 2.0), (span / 2 + 0.6, depth / 2 + 1.4, 2.2), p=6, cuts=1)
-        box(gb, (cx, y + 3, z_deck + 7.5 * span / span0), (span / 2 + 0.4, 2.6, 3.6 * span / span0), p=6, cuts=1)
+        if deck_z is not None:                           # the cornice and the parapet as sloped bands, end to end
+            xa_, xb_ = cx - span / 2 - 0.3, cx + span / 2 + 0.3
+            gl.slab([(xa_, za - 0.2), (xb_, zb - 0.2), (xb_, zb + 4.2), (xa_, za + 4.2)], y - 0.6, depth + 2.8)
+            ph = 7.2 * span / span0
+            gb.slab([(xa_, za + 4.2), (xb_, zb + 4.2), (xb_, zb + 4.2 + ph), (xa_, za + 4.2 + ph)], y + 3, 5.2)
+        else:
+            box(gl, (cx, y - 0.6, z_deck + 2.0), (span / 2 + 0.6, depth / 2 + 1.4, 2.2), p=6, cuts=1)
+            box(gb, (cx, y + 3, z_deck + 7.5 * span / span0), (span / 2 + 0.4, 2.6, 3.6 * span / span0), p=6, cuts=1)
         x += span
         y += turn
         span *= shrink
@@ -166,19 +217,22 @@ def shed_row(P, x0, n, y, z, w, h, d, roof=None):
             box(gw, (cx + w * (0.3 + 0.4 * k), y - d / 2 - 0.3, z + h * 0.5), (w * 0.08, 0.6, h * 0.28), p=5, cuts=1)
 
 
-def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=True, seed=0, smoke=0, wall=None, loom=False, ground=None):
+def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=True, seed=0, smoke=0, wall=None, loom=False, ground=None,
+                haze=0.0, sky=0xE2D8C4):
     """A row of two-storey terraced houses: brick fronts, slate roofs, chimney stacks on the party walls, doors and
     windows. `wall` gives other fronts (job 5: stone), `loom` a weavers' row's long band of windows along the top floor.
     With `ground` (job 6: a kit.Ground) each house stands on the ground under it, its floor at its highest corner and a
     plinth down to its lowest, so a row climbing a hill steps with the slope (`z` and `step` then go unused)."""
     rnd = random.Random(seed)
+    hz_ = (lambda c: mixc(c, sky, haze)) if haze else (lambda c: c)      # (job 6: a row further up the slope, a step hazier)
     wa, wb = wall or (K["brick"], K["brick_dk"])
+    wa, wb = hz_(wa), hz_(wb)
     gb, gb2 = P.g(wa, outline=0.5), P.g(wb, outline=0.5)
-    gr = P.g(K["slate"], outline=0.5)
-    gc = P.g(K["brick_dk"], outline=0.4)
-    gp = P.g(K["copper"], outline=0.3)
-    gw = P.g(K["window"], outline=0.0, highlight=False)
-    gs = P.g(K["cream"], outline=0.0)
+    gr = P.g(hz_(K["slate"]), outline=0.5)
+    gc = P.g(hz_(K["brick_dk"]), outline=0.4)
+    gp = P.g(hz_(K["copper"]), outline=0.3)
+    gw = P.g(hz_(K["window"]), outline=0.0, highlight=False)
+    gs = P.g(hz_(K["cream"]), outline=0.0)
     gpl = P.g(dk(wb, 0.12), outline=0.4)
     lit, tops = [], []
     rh = d * 0.5
@@ -195,7 +249,7 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
             kit.note_base("terrace", cx, y, zf - 0.5, top=zz, row=True)
             kit.note_building(cx, y, zz, w, d, 0.0)
         (gb if i % 2 else gb2).blob((cx, y, zz + h / 2), (w / 2 - 0.4, d / 2, h / 2), p=8, cuts=2)
-        kit.roof3(P, K["roof"], cx, y, zz + h - 0.3, w + 0.4, d, rh, oh=0.8, courses=2)   # job 6: one roof line along the row, in three values
+        kit.roof3(P, hz_(K["roof"]), cx, y, zz + h - 0.3, w + 0.4, d, rh, oh=0.8, courses=2)   # job 6: one roof line along the row, in three values
         if i % 2 == 0:              # a stack on the party wall, at the ridge, its pots on top
             sx = cx + w / 2
             box(gc, (sx, y + 1, zz + h + rh * 0.5 + 2), (3.0, 2.4, rh * 0.5 + 3.4), p=6, cuts=1)
@@ -312,9 +366,11 @@ def far(st, P):
     g = pt.g(hz(K["hill"], 0.08), outline=0.0)
     kit.hill(g, -120, 330, -10, 300, 90, 170, seed=2, jag=0.05, p=2.4)
     kit.hill(g, 1530, 340, -10, 240, 90, 160, seed=3, jag=0.05, p=2.4)      # (job 6: further right, so the viaduct's far end shows)
-    kit.hill(g, 620, 380, -20, 520, 90, 80, seed=4, jag=0.04, p=2.2)
-    # job 6: the valley floor the sheds, the foundry and the pithead stand on (the strip had none under them)
-    box(pt.g(hz(K["grass_dk"], 0.1), outline=0.0), (600, 300, 4), (1100, 150, 6), p=6, cuts=2)
+    # job 6: the valley floor the sheds, the foundry and the pithead stand on (the strip had none under them); (the
+    # review's second round) it rises gently up the valley to the viaduct's feet, so it shows between the works and the
+    # viaduct (a swell in the middle of the valley hid it)
+    floor_z = lambda x, y: 6.0 + max(0.0, y - 280.0) * 0.17 + 1.2 * math.sin(x * 0.009 + 1.3) * min(1.0, max(0.0, (y - 280.0) / 60.0))  # noqa: E731
+    kit.terrain(pt.g(hz(K["grass_dk"], 0.1), outline=0.0), -300, 1500, 150, 560, floor_z, step_x=20.0, step_y=10.0, skirt=30.0)
     G = kit.Ground(*[grp for key, grp in pt.groups.items()])
     # job 6: the valley sides' fields, walled in dry stone that follows the ground, and trees in clumps along the walls
     # and down the flanks (in place of 70 bushes at random heights, many of them in the air over the valley). Nothing on
@@ -327,7 +383,7 @@ def far(st, P):
     keep_out = ((-270, -30, 240, 320), (1140, 1600, 240, 380), (-240, -80, 320, 346), (1300, 1460, 320, 346),
                 (-62, -18, 312, 346))     # the embankments, the rows and the chapel
     k = 0
-    for (x, y) in kit.scatter(-260, 1460, 240, 420, 90, seed=311, clusters=14, gap=9):
+    for (x, y) in kit.scatter(-260, 1460, 240, 520, 110, seed=311, clusters=16, gap=9):
         z = G.z(x, y)
         if z is None or z < 30 or any(a < x < b and c < y < d for a, b, c, d in keep_out):
             continue
@@ -349,19 +405,25 @@ def far(st, P):
     # valley floor, behind the chapel on the left, behind the gas holder on the right
     terrace_row(pt, st, -4, 6, 380, 0, w=20, h=17, d=14, lights=True, seed=7, ground=G)
     terrace_row(pt, st, 1094, 6, 412, 0, w=20, h=17, d=14, lights=True, seed=8, wall=(K["stone"], dk(K["stone"], 0.1)), ground=G)
+    # (the review's second round: the terraces climb the valley sides) two more rows up each hill behind the first, each a
+    # step smaller and hazier, stacks on every row
+    for k, (x0, n, y, w, h, d) in enumerate(((-252, 6, 364, 16, 14, 11), (-240, 5, 392, 13, 11, 9))):
+        terrace_row(pt, st, x0, n, y, 0, w=w, h=h, d=d, lights=k == 0, seed=50 + k, ground=G, haze=0.1 + 0.1 * k, sky=P["skyBottom"])
+    for k, (x0, n, y, w, h, d) in enumerate(((1338, 6, 364, 16, 14, 11), (1352, 5, 392, 13, 11, 9))):
+        terrace_row(pt, st, x0, n, y, 0, w=w, h=h, d=d, lights=k == 0, seed=60 + k, wall=(K["stone"], dk(K["stone"], 0.1)), ground=G,
+                    haze=0.1 + 0.1 * k, sky=P["skyBottom"])
     # saw-tooth weaving sheds and a foundry hall on the valley floor (below the viaduct's deck)
     shed_row(pt, 210, 8, 196, 10, 28, 34, 24)
     foundry(pt, 760, 186, 192, 10, 38, 26)
     # the viaduct across the valley
-    # (job 6, the review: the frieze) the viaduct crosses the valley to x 1056, then curves away up the valley into the
-    # haze, its arches shrinking, to land on the right hill's embankment
-    span0 = (DECK["x1"] - DECK["x0"]) / 13
-    viaduct(pt, DECK["x0"], DECK["x0"] + span0 * 12, DECK["y"], DECK["z"], 12, foot=-10)
-    viaduct_recede(pt, DECK["x0"] + span0 * 12, DECK["y"], DECK["z"], span0 * 0.9, 6, foot=-10, sky=P["skyBottom"])
-    # the embankments where the viaduct meets the valley sides
-    ge = pt.g(hz(K["hill"], 0.04), outline=0.0)
-    for x, seed in ((-140, 21), (1500, 22)):   # (job 6: level-topped at the deck, as an embankment is)
-        rock(ge, (x, 290, 40), (120, 26, 104), seed=seed, jag=0.03, p=3.4)
+    # (job 6, the review: the frieze; its second round: still one band on the buildings' plane) the viaduct a plane back
+    # at 0.7 of its size, a step hazier, from behind the left hill across the valley floor, then turning away up the
+    # valley: its arches shrinking to half, paler, the deck rising a little, into the valley's far side
+    n_ = int(round((DECK["x1"] - DECK["x0"]) / VIA_SPAN))
+    viaduct(pt, DECK["x0"], DECK["x1"], DECK["y"], DECK["z"], n_, foot=VIA_FOOT, depth=VIA_DEPTH, haze=VIA_HAZE, sky=P["skyBottom"], ends=(True, False))
+    viaduct_recede(pt, DECK["x1"], DECK["y"], DECK["z"], VIA_SPAN * 0.95, VIA_RECEDE["n"], foot=VIA_FOOT, depth=VIA_DEPTH,
+                   shrink=VIA_RECEDE["shrink"], turn=VIA_RECEDE["turn"], sky=P["skyBottom"], rise=VIA_RECEDE["rise"], haze0=VIA_HAZE,
+                   deck_z=recede_deck_z)
     # chimneys with their smoke
     # (job 5: three, of three heights, in place of five; the mill's own chimney stands near on the right)
     PLUMES.clear()
@@ -436,7 +498,12 @@ def mid(st, P):
     # (job 6, the review: a grey box lid) one long hipped roof on its walls in three values with slate courses, and on
     # its ridge the lantern: a raised glazed strip under its own small roof
     kit.roof3(pt, K["roof_dk"], 360, 84, 89.7, 156, 36, 20, kind="hip", oh=1.6, courses=4)
-    box(pt.g(K["window"], outline=0.3), (360, 84, 112.0), (54, 4.0, 2.6), p=8, cuts=1)
+    # (the review's second round: the lantern read as a second lid) its sides a band of light glass panes between thin
+    # glazing bars, under its little roof
+    box(pt.g(0xBCC4C6, finish="gloss", outline=0.3), (360, 84, 112.0), (54, 4.0, 2.6), p=8, cuts=1)
+    gbar_ = pt.g(K["iron_dk"], outline=0.0, highlight=False)
+    for k in range(-8, 9):
+        box(gbar_, (360 + k * 6.3, 79.7, 112.0), (0.4, 0.4, 2.6), p=4, cuts=1)
     kit.roof3(pt, K["slate"], 360, 84, 114.4, 112, 10, 4.0, kind="hip", oh=1.0)
     for k in range(6):
         x = 302 + k * 23
@@ -531,31 +598,34 @@ mid_paint.wants_normals = True
 
 
 # -- props ----------------------------------------------------------------------------------------
-def _loco(rig):
-    """A small tank engine facing right (+x): boiler, chimney, cab, buffers; the wheels' rods move."""
+def _loco(rig, s=TRAIN_S):
+    """A small tank engine facing right (+x): boiler, chimney, cab, buffers; the wheels' rods move. (job 6: built at
+    `s`, the viaduct's size a plane back)"""
+    v = lambda *a: tuple(c * s for c in a)  # noqa: E731
     rig.joint("body", "all", (0, 0, 0))
-    rig.part("body", Geo().blob((4, 0, 9), (12, 5, 4.6), p=3.0), "#3E3F45", finish="metal", outline=0.5)
-    rig.part("body", Geo().capsule((-6, 0, 10), (14, 0, 10), 4.4), "#2E3034", finish="metal", outline=0.5)
-    rig.part("body", Geo().blob((-9, 0, 13), (5, 5, 6), p=4.0), "#4A2F2C", outline=0.5)
-    rig.part("body", Geo().blob((-9, 0, 19.6), (6, 5.6, 1.2), p=4.0), "#2E3034", outline=0.4)
-    rig.part("body", Geo().capsule((13, 0, 13), (13, 0, 19), 1.6, 2.0), "#2E3034", outline=0.4)
-    rig.part("body", Geo().sphere((5, 0, 14.6), 2.0), "#B06A3B", finish="metal", outline=0.3)
+    rig.part("body", Geo().blob(v(4, 0, 9), v(12, 5, 4.6), p=3.0), "#3E3F45", finish="metal", outline=0.5)
+    rig.part("body", Geo().capsule(v(-6, 0, 10), v(14, 0, 10), 4.4 * s), "#2E3034", finish="metal", outline=0.5)
+    rig.part("body", Geo().blob(v(-9, 0, 13), v(5, 5, 6), p=4.0), "#4A2F2C", outline=0.5)
+    rig.part("body", Geo().blob(v(-9, 0, 19.6), v(6, 5.6, 1.2), p=4.0), "#2E3034", outline=0.4)
+    rig.part("body", Geo().capsule(v(13, 0, 13), v(13, 0, 19), 1.6 * s, 2.0 * s), "#2E3034", outline=0.4)
+    rig.part("body", Geo().sphere(v(5, 0, 14.6), 2.0 * s), "#B06A3B", finish="metal", outline=0.3)
     for k in range(2):
         rig.joint(f"rod{k}", "all", (0, 0, 0), hidden=True)
-        g = Geo().capsule((-4, -5.4, 3.6 + k * 1.6), (10, -5.4, 3.6 + (1 - k) * 1.6), 0.6)
+        g = Geo().capsule(v(-4, -5.4, 3.6 + k * 1.6), v(10, -5.4, 3.6 + (1 - k) * 1.6), 0.6 * s)
         rig.part(f"rod{k}", g, "#8C8E92", finish="metal", outline=0.0)
     gw = Geo()
     for x in (-4, 3, 10):
-        gw.lathe([(0, -0.8), (3.2, -0.8), (3.2, 0.8), (0, 0.8)], (x, -5, 3.2), (x, -6, 3.2), segs=14)
+        gw.lathe([(0, -0.8 * s), (3.2 * s, -0.8 * s), (3.2 * s, 0.8 * s), (0, 0.8 * s)], v(x, -5, 3.2), v(x, -6, 3.2), segs=14)
     rig.part("body", gw, "#2A2A2E", outline=0.4)
 
 
-def _wagon(rig):
-    rig.part("all", Geo().blob((0, 0, 8), (10, 5, 4.4), p=4.0), "#6A5444", outline=0.5)
-    rig.part("all", Geo().blob((0, 0, 12.4), (9.4, 4.6, 1.6), p=3.0), "#2E2D31", outline=0.4)
+def _wagon(rig, s=TRAIN_S):
+    v = lambda *a: tuple(c * s for c in a)  # noqa: E731
+    rig.part("all", Geo().blob(v(0, 0, 8), v(10, 5, 4.4), p=4.0), "#6A5444", outline=0.5)
+    rig.part("all", Geo().blob(v(0, 0, 12.4), v(9.4, 4.6, 1.6), p=3.0), "#2E2D31", outline=0.4)
     gw = Geo()
     for x in (-6, 6):
-        gw.lathe([(0, -0.8), (3.0, -0.8), (3.0, 0.8), (0, 0.8)], (x, -5, 3.0), (x, -6, 3.0), segs=14)
+        gw.lathe([(0, -0.8 * s), (3.0 * s, -0.8 * s), (3.0 * s, 0.8 * s), (0, 0.8 * s)], v(x, -5, 3.0), v(x, -6, 3.0), segs=14)
     rig.part("all", gw, "#2A2A2E", outline=0.4)
 
 
@@ -599,17 +669,27 @@ def props():
     wx, wy, wz = WHEEL
     cx, cy, cz = CRANE
     plist = [
-        Prop("loco", "far", _loco, [{"rod0": {"show": True}}, {"rod1": {"show": True}}], (36, 26, 2), DECK_SCREEN_Y),
-        Prop("wagon", "far", _wagon, [{}], (26, 18, 2), DECK_SCREEN_Y),
+        Prop("loco", "far", _loco, [{"rod0": {"show": True}}, {"rod1": {"show": True}}], (28, 20, 2), DECK_SCREEN_Y),
+        Prop("wagon", "far", _wagon, [{}], (20, 14, 2), DECK_SCREEN_Y),
         Prop("wheel", "far", _wheel_build, [{"w": {"r": 22.5 * k}} for k in range(4)], (34, 17, 17), scr(WHEEL, FAR_E)[1]),
         Prop("jib", "mid", _jib_build, [{}], (140, 40, 40), scr((cx, cy, cz + 98), MID_E)[1]),
         Prop("boat", "mid", _boat_build, [{}], (60, 22, 4), scr(BOAT, MID_E)[1]),
     ]
+    # (job 6, the review's second round: the train on the receding viaduct) along the deck to the turn, then up the
+    # valley on the receding arches, fading into the haze as they shrink
+    keys = [[0, -330, DECK_SCREEN_Y, 1], [9.0, DECK["x1"], DECK_SCREEN_Y, 1]]
+    t, px = 9.0, DECK["x1"]
+    for i, (x, y, z) in enumerate(recede_deck()):
+        t += (x - px) / 136.0
+        px = x
+        keys.append([round(t, 1), round(x), round(scr((x, y, z + 4), FAR_E)[1]), round(max(0.0, 1.0 - (i + 1) / 5.0), 1)])
+        if i >= 4:                                     # (the keys rounded: layers.json keeps to its 3 KB)
+            break
     sprites = [
-        {"kind": "path", "layer": "far", "fps": 8, "periodS": 26, "keys": [[0, -330, DECK_SCREEN_Y, 1], [13, 1540, DECK_SCREEN_Y, 1]],
-         "group": [{"frames": ["loco_0", "loco_1"], "dx": 0, "dy": 0}, {"frames": ["wagon_0"], "dx": -27, "dy": 0},
-                   {"frames": ["wagon_0"], "dx": -50, "dy": 0}, {"frames": ["wagon_0"], "dx": -73, "dy": 0}],
-         "trail": {"part": "fx.p.smoke", "rate": 3.2, "dx": 13, "dy": -19, "speed": 9, "scale": 1.1, "tint": 0xE8E2D6, "alpha": 0.55,
+        {"kind": "path", "layer": "far", "fps": 8, "periodS": 26, "keys": keys,
+         "group": [{"frames": ["loco_0", "loco_1"], "dx": 0, "dy": 0}, {"frames": ["wagon_0"], "dx": -20, "dy": 0},
+                   {"frames": ["wagon_0"], "dx": -38, "dy": 0}, {"frames": ["wagon_0"], "dx": -55, "dy": 0}],
+         "trail": {"part": "fx.p.smoke", "rate": 3.2, "dx": 10, "dy": -14, "speed": 9, "scale": 0.9, "tint": 0xE8E2D6, "alpha": 0.5,
                    "life": 2200}},
         {"kind": "loop", "layer": "far", "frames": [f"wheel_{k}" for k in range(4)], "fps": 6, "at": scr(WHEEL, FAR_E)},
         {"kind": "bob", "layer": "mid", "frames": ["jib_0"], "fps": 1, "at": scr((cx, cy, cz + 98), MID_E), "amp": [0, 0],

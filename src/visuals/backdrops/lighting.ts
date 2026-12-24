@@ -103,7 +103,9 @@ export function extraAmbient(age: AgeId): AmbientSpec[] {
   // (art round, world wave A part 2 review nit 3: the band flies 100 lu lower than it did, 312-418 lu up, so a desktop
   // shows the flocks under the HUD's top panel; a phone's view ends about 317 lu up, so the band follows the view's top
   // down there, `skyBandScale` in backdropView.ts)
-  const flocks: [number, number, number][] = [
+  // (owner item 56, REVIEW: a V of star-mantas reads as birds over an airless moon) no flocks in the Cosmic age: its
+  // skies move with shuttles, asteroids and stations, which the scenes draw themselves
+  const flocks: [number, number, number][] = age === 'cosmic' ? [] : [
     [120, -330, 16],
     [860, -400, -12],
   ];
