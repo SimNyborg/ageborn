@@ -44,3 +44,16 @@ Nits:
 - N3. Miracle also skips the owner's loss XP (`deaths.ts:69`). Say so, and record it in the decisions as the one place research touches XP (rule 3.0.6).
 - N4. Master Gunners lost "and heals" against 4.6; say whether heals and shields are in.
 - N5. The tier VII+ timing rule from 3.3 (rank before a scouted wave crosses mid-lane, never while its own wave is committed) is dropped; keep it or say why.
+
+## upgrades-12 phase 0 round 2: PASS
+
+Judged: origin/upgrades-12 21df264 (addendum, report, decisions entry) against the round 1 FIX. All seven items and five nits are answered:
+1. The report is committed (2cdc644, force-added past `.gitignore`'s `reports/`) and says no save change.
+2. A.9 "Files and merge hygiene" lists every shared file and how each edit stays one guarded block. It gives the composition `withUpgradePaths(mintContentFor({ signatures }))` and `--upgrades 1 --mint` (Mint first, paths on top), which is the order the code supports.
+3. A.5 now has "Reading the player": push gate D is 300 + 75 per rank, +75 for Heavy Shot while the bot fields armored or mech, and the Legion halving covers the sum. The foe-gold estimate pays foe ranks at list price, carries them through Modernise, refunds 50% on Sell, and prices foe Commons at Levy. The code is in this push; it is judged with phase 2.
+4. Levy shows in the HUD through `hudMods(config).costBp` (phase 3), and the bots read it through `trainCostWith` in `view.ts`.
+5. A.7 names `no_upgrades`, `turret_rank_turtle` and `keep_turtle`, maps every old turtle's Quick Loaders and Arsenal (`tools/proxies.ts` lines 547, 595, 655, 675), adds the `--mint` cross row, and copies 4.3's go/no-go 1-6 and its levers.
+6. Juggernaut: the reason is corrected (both pulls run through `applyKnock`), and the text now reads "cannot be knocked back or pulled".
+7. The unit marks are "Council pips" (round bosses, not faceted, never bronze, silver or gold, inside A11). They sit 3 px at 1x (6 px at DPR 2) below the ring's front edge, and phase 3 owes a contact sheet against P3's Stone marks.
+
+Nits: N1 the preview keeps its own storage and offers Quick Battle and the sandbox only; N2 the switch-on moves the tables into raw; N3 Miracle's skipped loss XP is recorded in decisions.md; N4 Master Gunners covers heals and shields (code and string); N5 VII+ rank timing (`turretRankTiming`). All answered.
