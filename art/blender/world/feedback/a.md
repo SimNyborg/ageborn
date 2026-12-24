@@ -121,3 +121,12 @@ The hero works now: the white tongue between the dark horns carries the frame's 
 Nits (fold in, no re-review):
 - The snout's blocks are clean rectangles with flat tops, like glass bricks. Give them jagged, leaning tops and broken edges.
 - The far-right range's vertical streaks (your own note).
+
+## bronze.aegean_harbour round 2: FIX
+
+The town and the headland work now. At phone 1x the town reads as a packed Aegean town of crisp white blocks climbing the slope in tiers. It stands on dark grey limestone with jointed cliffs, so the white town and the temple carry the frame's strongest contrast. The galleys are moored clear of it at every pan. Two small things are left:
+
+1. The olives at both ends of the quay still use the first `_olive` builder: separate rounded pads with sky between them. At phone L and R they read as bonsai, the pad crown that Hill Temples' round 1 sent back. Fix: build them with `_olive_mass`, the merged-crown builder that passed in Hill Temples.
+2. The second island, on the right, with its small temple, is still a smooth pale cream dome with a flat lip. At phone M and R it reads as a dune or a meringue on the sea (round 0 item 3; the audit's #3 for this island). Fix: give it an irregular rocky outline at its haze value: a shoulder or saddle, a low cliff toward the viewer with a few vertical joints, a slightly widening foot and a thin foam line. It can stay pale and hazy, as long as its silhouette reads as rock.
+
+Nit (fold in, no re-review): the scrub on the headland's lower left slope is a short row of small pale-green ovals. Scatter it in patches of their own sizes, or leave it out.
