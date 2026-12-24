@@ -1596,3 +1596,48 @@ The mean goes from 3.38 to 3.47. Three things hold the scenes under 3.5:
   - Industrial: 142fef0.
 - **The close:** c9a8eab (this report's close and the `decisions.md` entry); the last captures' notes in the commit
   after it.
+
+## Job 6: the backgrounds made logical and impressive (owner item 56, 2026-12-24)
+
+- **The owner's words:** "Many of the backgrounds are very AI-like, with illogical things such as crooked roofs and things
+  that make no sense. Fix it, so the backgrounds become beautiful and logical, not AI-like, so you get an impressive
+  feeling of playing the game."
+- **Set-up:** `world-d` fast-forwarded to `orch-check` 459fd75. The render set-up is checked: the venv's `bpy`, PIL and
+  numpy are there, every scene script parses with no undefined names, and the lock tools are in place. The audit
+  (SCENE-AUDIT, `docs/art-round/scene-logic-audit.md` on `scene-audit`) arrives age by age.
+
+### The kit-level causes found (before the audit)
+
+1. **Rhombus roofs.** A roof drawn as a four-segment lathe with `squash` and a 45° turn is not a hipped roof:
+   - `Geo.lathe` squashes the section before it turns it, so the eaves come out a rhombus over rectangular walls;
+   - its corners stick out past two walls and fall short of the other two: the crooked roofs;
+   - every Iron Valley terrace (`terrace_row`), the chapel, the brick works, the signal box, the linesman's hut, the
+     Medieval thatch at x 1080 and `kit.cube_house`'s tiled roofs are built this way;
+   - a four-segment spire without the turn sits as a diamond on its square tower.
+2. **Rows of buildings at random yaws:**
+   - Hill Temples' village ±16°;
+   - the Aegean town ±10° and ±12°;
+   - City Skyline's towers and blocks ±8°/±14°;
+   - Spire City ±8°;
+   - the siege city's houses ±4°.
+   Neighbours that face different ways read as a jumble of crooked boxes.
+3. **Roofs placed by hand.** Walls and roof are separate calls with a hand-computed height, so nothing ties the eaves
+   to the wall top.
+4. **Scatter at random heights.** About twenty loops place bushes, trees and olives at a random z on a narrow depth
+   band, with no ground under them, for example:
+   - Treasure Cove's far bushes hang over the sea;
+   - Terraformed Gardens' broadleaves stand 10-60 lu above their land;
+   - the hill bushes and olives of Hill Temples and Iron Valley.
+5. **Crowns as free clumps.** The great trees of job 5 (olive, stone pine, Scots pine, plane tree, rain tree) and the
+   kit's olive scaled up place foliage clumps at fixed points, with branches that do not reach them.
+6. **Structures finished by sprites vanish:**
+   - What is drawn as a sprite: mill sails, palm crowns, the drawbridge's leaves, dishes, jibs, the moored airship.
+   - On Lite: only the first three sprites are kept (`SPRITE_LIMITS.lite`). The polder's landmark mill loses its sails
+     and its drawbridge loses its deck; the Basalt Moon's dish mast loses its dish.
+   - In every scene thumbnail and in the review strips the sprites are never drawn, so the strips show mills without
+     sails and headless palm trunks.
+7. **Cloned rows:** evenly stepped loops of one build remain, for example:
+   - City Skyline's quay trees (sixteen, every 68 lu);
+   - the polder's far bushes;
+   - the Star Fort's far broadleaves;
+   - the telegraph-pole rhythm.
