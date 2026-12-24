@@ -3907,12 +3907,13 @@ Gorge High, Smoke Mountain Lite, Monsoon River Lite) are inside the run-to-run s
 
 What I judged:
 - Battle captures, live 35372c9 against round 8, 844 x 390 at DPR 2, at the same seeds (`scen-j10.json`), frames 30-231
-  through the crumble and the collapse: `f_gunpowder` and `f_medieval` (the forts and traps of wave B), `b_starfort`, `b_bunker`, `b_rose_keep`, `b_galleon`, `b_windmill` and `b_clocktower`, and
-  `d_loop` (the Gas Lamp, the Knight Helm, the Gas Lamp, frames 40-100 one per tick).
+  through the crumble and the collapse: `f_gunpowder` and `f_medieval` (the forts and traps of wave B), `b_starfort`,
+  `b_bunker`, `b_rose_keep`, `b_galleon`, `b_windmill` and `b_clocktower`, and `d_loop` (the Gas Lamp, the Knight
+  Helm, the Gas Lamp, frames 40-100 one per tick).
 - My probe page equips base skins and decorations, which WORLD-F's capture page could not, so the skins, their kits
   and the loop are seen in a battle here for the first time.
-- Boards: `item5_forts_gp.jpg`, `item5_forts_med_pair.jpg`, `item5_starfort_pair.jpg`, `item5_kits_pair.jpg`, `item5_windmill_pair.jpg`,
-  `item5_bunker_clock_pair.jpg` and `item5_deco_strip.jpg`.
+- Boards: `item5_forts_gp.jpg`, `item5_forts_med_pair.jpg`, `item5_starfort_pair.jpg`, `item5_kits_pair.jpg`,
+  `item5_windmill_pair.jpg`, `item5_bunker_clock_pair.jpg` and `item5_deco_strip.jpg`.
 
 At game scale on a phone:
 - **The forts.** The Powder Keg's pale lid and the Militia Muster's keg heads read as pale accents. The Musket
