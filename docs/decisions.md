@@ -4013,6 +4013,39 @@ The orchestrator's job 9 (blocking R2). Report: `docs/art-round/reports/polish.m
 - **One line was not the bar**: in one line at 11 px, 138 of the 160 names miss the 43 px box, so one-line names would
   rename most of the roster in battle. 800 x 360 and 667 x 375 keep no names, as decided in job 7.
 
+## Signatures drop 2 (SIG-UI): UI-2, the drop-2 captions, Info preview beats and keyword glyphs (2026-12-23)
+
+PLAN-2 sections 5 and 6.5. Report: `docs/signatures/reports/d2-ui.md`.
+- **A Sapper surfacing at the player's gate is the one urgent caption.** It shows on its 1.5 s telegraph at once, past
+  the 10 s calm and the 10 s rest between captions, and replaces a calmer caption on screen, so the player can still
+  answer it. It still never shows beside another teaching text, waits no longer than the telegraph, and is never
+  carried to the next match. Focus (from the second hit in a row), Burn, Overrun, the Firing Line and the Square follow
+  drop 1's caption rules and template. Rampage and Backstep have no caption (their pips and hops read on their own).
+- **Each drop-2 family has an Info preview beat of its own,** built from the battle's events: Burn's flames and ticks,
+  Focus's three hits, the Voltigeurs' hop back, the Sapper's whole tunnel, the Matriarch walking through two small foes,
+  the Hydra's two kills and stacks, the flare's mark and the spotted shell, and the Firing Line turning into the Square
+  when the age's charger comes in (no charge blow, no knockback). Reduce motion keeps only the states (the flames, the
+  phases, the stacks, the mark, the Square). No drop-2 beat widens the stage more than drop 1's widest non-Momentum beat,
+  and none runs past 8.5 s.
+- **A role chip never repeats the family:** a Fusilier's chips read "Firing Line" and "Forms: Square".
+- **The drop-2 keyword glyphs come from what each troop does** (the AI-tells pass): Focus is the Steam Driller's bit
+  boring into a plate, Backstep a Voltigeur leaning back with its musket still firing, Spotting the Flare Spotter's star
+  shell over the bracketed foe. Burn, Tunnel, Overrun, Rampage and the Firing Line keep SIG-VIEW's glyphs (a mammoth
+  foot for Overrun read as a jar at chip size; the stamping glyph says "stomp").
+
+## Queue item 55, FACES Q5 after REVIEW job 10 (S2): card stills framed on the card's identifier (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** Head-and-shoulders stills made an age's deck read as one face in the battle tray: the troops share the
+  army's coat and hat, and the weapon and silhouette that told them apart were cut away. Every still now shows what
+  makes it this card.
+- **The rule** (`art/blender/render_portraits.py`, README "Card stills"). A person: a bust from the hat to the waist
+  with the weapon or prop across the frame and the face large. A rider: the bust with the mount's head and neck.
+  Machines, crews at their gun or mortar, vehicles, flyers, beasts and beasts that carry riders: the whole unit, a team
+  flag free to leave the frame. Every subject stays inside the tray's visible middle (the tray shows a still as a
+  52 x 72 CSS px card with `object-fit: cover`) and under the cost and class badges.
+- **Proof.** Squint boards per age at the tray's size, live / Q5 / new, colour and greyscale, before the install; the
+  orchestrator approved the rule on the Bronze board. Bytes: 5.0 MB of stills, +654 KB against live's PNG stills.
+
 ## Card portraits at their shown size, and the tray's names on notched iPhones (Track POLISH, job 10; 2026-12-24)
 
 The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art-round/reports/polish.md`, section 14.

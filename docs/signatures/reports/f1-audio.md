@@ -100,7 +100,8 @@ brief; a short howl would fit the next sound round.
 - `src/audio/sounds.ts`: the `signatures` group, `SIGNATURE_SOUNDS` (the ZzFX fallbacks) and `SIGNATURE_SOUND_IDS`.
 - `src/audio/recorded.gen.ts` (generated) and `public/audio/sfx-rec/signatures.46b1960d.ogg`, `.24909ddf.m4a`.
 - `src/audio/files.ts`: the shipped manifest merges the recorded sheet.
-- `src/audio/service.ts`: the sheet loads after unlock and is kept.
+- `src/audio/service.ts`: the sheet is kept once loaded. Since the R2 fix it is no boot sheet; it loads on the first
+  drop-1 cue.
 - `src/audio/test/registry.test.ts` (new).
 - `src/audio/test/sounds.test.ts`: the A13 copy gains the 20 ids (419 → 439).
 - `src/audio/test/files.test.ts`:

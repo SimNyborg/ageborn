@@ -903,10 +903,6 @@ export interface EconomyRules {
    * Missing or 0 = off.
    */
   openGateLu?: number;
-  /**
-   * Ranks (A2.7 formation, SIM_VERSION 8.0.0): ranged units keep their place behind the melee front.
-   * Missing = off (content that predates it plays as before).
-   */
   /** Burn (signatures drop 2, A18.17.17): heals and regen on a burning troop are scaled by `healBp` (5,000). */
   burn?: { healBp: number };
   /**
@@ -915,6 +911,10 @@ export interface EconomyRules {
    * Absent = no spotting.
    */
   spotting?: { extraLu: number; marks: StatusKind[] };
+  /**
+   * Ranks (A2.7 formation, SIM_VERSION 8.0.0): ranged units keep their place behind the melee front.
+   * Missing = off (content that predates it plays as before).
+   */
   formation?: FormationRules;
   /** Unit walking speed multiplier applied once at compile time (A17.2: 12,500 = ×1.25). */
   marchSpeedBp: number;

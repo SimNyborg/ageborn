@@ -1,0 +1,336 @@
+{
+  "comment": "Signatures drop 2, AUDIO-2 (docs/signatures/PLAN-2.md 6.9): the curated ElevenLabs takes per cue and how each is mastered (master_sfx.py). Targets are the loudest 200 ms window in LUFS, under the hits (-22/-23, A7). Takes are generation ids of the flow 'Ageborn audio' (20 sfx nodes, 4 takes each, one run on 2026-12-24); the takes stay in scratch. The War Cry is retuned (a varispeed, `semitones`) to Gunpowder's battle key E (tools/audio/music/arrangements.py AGE_KEYS).",
+  "sfx": {
+    "burn_ignite": {
+      "target": -27,
+      "hp": 120,
+      "max_s": 0.55,
+      "fade_s": 0.08,
+      "note": "Cloth and leather catching: a soft whoomph into crackling flames, once per burn.",
+      "takes": [
+        "74CbYH1t7vkV9AJibHFB",
+        "E1dt1ZaHC6Lqn6DdTiyo",
+        "tycwve3OM69JGKfl8VEE"
+      ]
+    },
+    "burn_crackle": {
+      "target": -31,
+      "hp": 200,
+      "max_s": 0.4,
+      "fade_s": 0.06,
+      "note": "A soft crackle on each of the burn's ticks (every 450 ms at most). The model made them 45-50 LUFS quiet; they are crackle, so the raised floor is more crackle.",
+      "takes": [
+        "Kr5qsWiKUNa8E3ZEgwdQ",
+        "RkIAy6JINCf0amHl73Mk",
+        "8Dc0hBQzS9Ax5bPn5l63"
+      ]
+    },
+    "focus_drill": {
+      "target": -30,
+      "hp": 200,
+      "max_s": 0.4,
+      "fade_s": 0.05,
+      "note": "A steam drill's whine, which the view raises a whole tone per Focus step (up to +10 semitones, 1.8x). The takes sat at 2.9-5.4 kHz, so each plays 5 semitones lower through a 7 kHz low pass, leaving room for the climb.",
+      "variants": [
+        {
+          "layers": [
+            {
+              "take": "ttKqXkb9w6DSvmEkOm3U",
+              "semitones": -5,
+              "lp": 7000
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "qsBxYXZXUn2CdZRH07tP",
+              "semitones": -5,
+              "lp": 7000
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "epLRlym9EOCn1IRqqPzB",
+              "semitones": -5,
+              "lp": 7000
+            }
+          ]
+        }
+      ]
+    },
+    "backstep_hop": {
+      "target": -29,
+      "hp": 150,
+      "max_s": 0.35,
+      "fade_s": 0.04,
+      "note": "A skirmisher's quick hop back: a scuff of boots and a rattle of kit (the leap's own landing thump plays after it).",
+      "takes": [
+        "aq1DrnATdTTWDSWpnc2E",
+        "XHSLT7afUvQdrDiQAPi8",
+        "bW14GNduj0tZCpqXrRep"
+      ]
+    },
+    "sapper_dig": {
+      "target": -27,
+      "hp": 120,
+      "max_s": 0.75,
+      "fade_s": 0.06,
+      "note": "A shovel biting into hard earth and the dirt thrown, as the Sapper digs in.",
+      "takes": [
+        "4sDxolAdDY6hj3TOn6eW",
+        "DDufplQgDuUwPAI8Su6a",
+        "YmBda7rOly9zTL2NP3in"
+      ]
+    },
+    "tunnel_rumble": {
+      "target": -30,
+      "hp": 60,
+      "max_s": 1.2,
+      "fade_s": 0.25,
+      "eq": "lowpass=f=1800",
+      "note": "The Sapper under the lane: digging heard through the ground. A 1.8 kHz low pass makes the model's scrapes muffled, as from below.",
+      "takes": [
+        "Nh5zfDMN8zvPdy0sjTLx",
+        "6UcDFQUXhcBWbXUAynBI",
+        "aRpO9B9Cf0RDTSKQUO7X"
+      ]
+    },
+    "surface_crack": {
+      "target": -21,
+      "hp": 60,
+      "max_s": 1.5,
+      "fade_s": 0.2,
+      "note": "The 1.5 s warning at the gate: a crack the moment it starts, so it leads the caption, then ground splitting over a rumble that swells toward the breakout (sapper_burst). No take had both, so each variant is a take's opening crack with another take's swell starting under it (150-200 ms in, so the two read as one event).",
+      "variants": [
+        {
+          "layers": [
+            {
+              "take": "ETACatQoLeaL6OEVdnoO",
+              "to_ms": 520
+            },
+            {
+              "take": "rV9wURXqoSZzJvKoeYBC",
+              "at": 150,
+              "gain": -1
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "QHFIU94oAhA2YlaSQWfU",
+              "to_ms": 520
+            },
+            {
+              "take": "ODsMMv4O31fb3u4jU91D",
+              "at": 200,
+              "gain": -1
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "ETACatQoLeaL6OEVdnoO",
+              "to_ms": 520,
+              "semitones": -1
+            },
+            {
+              "take": "ODsMMv4O31fb3u4jU91D",
+              "at": 150,
+              "semitones": -1,
+              "gain": -1
+            }
+          ]
+        }
+      ]
+    },
+    "sapper_burst": {
+      "target": -22,
+      "hp": 60,
+      "max_s": 0.75,
+      "fade_s": 0.08,
+      "note": "Earth bursting open as the Sapper breaks out at the gate: a heavy dirt eruption and falling clods.",
+      "takes": [
+        "waiXe00KHvvrrHrvzrhu",
+        "C78mzO2b2P7UwCr5cKji",
+        "tcwwN6rbh94KrwDUQmlw"
+      ]
+    },
+    "overrun_trample": {
+      "target": -24,
+      "hp": 60,
+      "max_s": 0.55,
+      "fade_s": 0.05,
+      "phone_gap": -5,
+      "note": "The Matriarch's foot coming down on a troop she walks through: a huge thud and a body knocked aside.",
+      "takes": [
+        "sREijQ6ou8zc2tKvHkhW",
+        "sWc9BZrKyXm7ulpdsre6",
+        "kZYgf1TecVW53WoWfdbx"
+      ]
+    },
+    "rampage_roar": {
+      "target": -22,
+      "hp": 90,
+      "max_s": 0.95,
+      "fade_s": 0.12,
+      "note": "The Hydra's heads roaring and hissing together as it grows on a kill.",
+      "takes": [
+        "VvT5AkRD6JGakg2mAgcO",
+        "uulk5ZEyTrcmAFxzWRRw",
+        "VZo8x8xOtvOylhcfA1n8"
+      ]
+    },
+    "spot_flare": {
+      "target": -28,
+      "hp": 200,
+      "max_s": 0.55,
+      "fade_s": 0.08,
+      "note": "A signal flare's pop and fizz over the marked target as the gun fires at it.",
+      "takes": [
+        "SKqAE6OOeefu0QGPsxR3",
+        "A6dKZoh23D465tCoXNJU",
+        "J3l3ooeu5mG7Qa9iDYR5"
+      ]
+    },
+    "line_present": {
+      "target": -27,
+      "hp": 250,
+      "max_s": 0.5,
+      "fade_s": 0.04,
+      "eq": "equalizer=f=2500:t=q:w=1.2:g=3",
+      "note": "A Firing Line kneeling to present: musket stocks clacking in a quick ripple. The takes were 80-130 Hz knee thumps (12-16 LU lost on a phone) with the clacks 11-14 dB under; a 250 Hz high pass leaves the clacks.",
+      "takes": [
+        "WTcCjWvMNIueR4RSFXFF",
+        "oocltEvptnUp6mmtd1SE",
+        "qNGEBX5rNHh12HOoKWPm"
+      ]
+    },
+    "square_form": {
+      "target": -26,
+      "hp": 150,
+      "max_s": 0.5,
+      "fade_s": 0.05,
+      "note": "A Square levelling its bayonets: a sharp metallic clatter and a stamp.",
+      "takes": [
+        "b9flkTTNgsvKgAbW42uv",
+        "pbL49ErJkWzbOEP4YQSJ",
+        "A3BQKseOR5TxudSxnAEb"
+      ]
+    },
+    "warcry_forward": {
+      "target": -23,
+      "hp": 200,
+      "max_s": 1.7,
+      "fade_s": 0.1,
+      "note": "The Grand Marshal's 'Forward!': a bugle's advance call. The takes played Bb, F and Eb, a semitone under Gunpowder's key E: moved up to B, F# and E (the call ends on the key's home note or its fifth). No shout under it until the owner picks a voice.",
+      "variants": [
+        {
+          "layers": [
+            {
+              "take": "AokZ9hnua15Lvq3EEotV",
+              "semitones": 0.68
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "ufUkGP8zagviCDFRlpWI",
+              "semitones": 0.62
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "take": "jF3BT6UpqpwrBVFEdTvP",
+              "semitones": 1.15
+            }
+          ]
+        }
+      ]
+    },
+    "charge_rise_industrial": {
+      "target": -26,
+      "hp": 100,
+      "max_s": 1.2,
+      "fade_s": 0.2,
+      "note": "A steam machine's run-up (the Steam Golem): pistons chuffing faster under iron footfalls.",
+      "takes": [
+        "g8ohINQY23yysC7bCleX",
+        "bST4TkCa3I9SMk1ppjf5",
+        "ZDRCgo5ENG6Wucue6Ghp"
+      ]
+    },
+    "armour_ping": {
+      "target": -28,
+      "hp": 400,
+      "max_s": 0.3,
+      "fade_s": 0.05,
+      "eq": "equalizer=f=3500:t=q:w=1.2:g=3",
+      "note": "A small blow pinging off a Hardened troop's plate (the Dragoon, the Armoured Car), in place of the hide's knock. A 400 Hz high pass leaves the ping without the model's thump.",
+      "takes": [
+        "NLeaRG4Tx6OqpILpg0Ue",
+        "BRQjgISJ4huzfsVPXTnX",
+        "wUDG1LAkIw6QmBV6YbYV"
+      ]
+    },
+    "glance_ricochet": {
+      "target": -28,
+      "hp": 300,
+      "max_s": 0.4,
+      "fade_s": 0.05,
+      "note": "A bullet ricocheting off the Iron Mantlet's steel shield: a ping and a short whine, the metal shield's glance.",
+      "takes": [
+        "D5VFq5AwvP1l5MEV7x4B",
+        "Og4f8lEJq9JgW1pv84dK",
+        "2497tBTmtS6dYctpST5u"
+      ]
+    },
+    "aim_cock": {
+      "target": -29,
+      "hp": 250,
+      "max_s": 0.5,
+      "fade_s": 0.05,
+      "eq": "lowpass=f=9000",
+      "note": "A musket cocked and shouldered for an aimed shot (the Wall Gunner): the hammer's click over a little of the stock's thump. The takes were 120-300 Hz shoulder thumps; a 250 Hz high pass brings the clicks up.",
+      "takes": [
+        "AtrugjauA6jtsc0dC4FJ",
+        "iNB9IBPjHwqecwA3omYX",
+        "DKnwVYskoVHxpcIRWJUF"
+      ]
+    },
+    "raid_dash_motor": {
+      "target": -27,
+      "hp": 150,
+      "max_s": 0.9,
+      "fade_s": 0.15,
+      "phone_gap": -5,
+      "eq": "equalizer=f=1800:t=q:w=1.2:g=4",
+      "note": "The Dispatch Rider's motorbike roaring past a shooter, in place of running feet.",
+      "takes": [
+        "miT8vrSeRUQ2QnCEfLbR",
+        "0vG5nnqPRSPbVGVUV7Q7",
+        "WYNlpupqZSpB6ckEjAA3"
+      ]
+    },
+    "shield_shatter_metal": {
+      "target": -23,
+      "hp": 150,
+      "max_s": 0.6,
+      "fade_s": 0.06,
+      "eq": "lowpass=f=9000",
+      "note": "A steel shield or plate smashed (the Riveter on the Iron Mantlet): a metallic crack and clang, popping rivets.",
+      "takes": [
+        "EUsEXVekxb5yserCF6Op",
+        "rbXLCVIxHeufSmZ8esdh",
+        "FP3qNABE1X0yjHRPpRXR"
+      ]
+    }
+  }
+}
