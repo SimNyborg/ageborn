@@ -20,6 +20,8 @@ export interface BotRequest {
   side: Side;
   seed: number;
   format: FormatId;
+  /** The side whose random streams the bot draws (`BotProfile.seedSide`; its own when absent): the paired mirrors. */
+  seedSide?: Side;
 }
 
 export interface BotFactory {
@@ -70,9 +72,10 @@ export function loadBots(): Promise<BotFactory> {
       source: 'src/ai',
       reason: null,
       create(content, r) {
-        const profile: BotProfile = builder
+        const base: BotProfile = builder
           ? builder(content, { generalId: r.generalId, tier: r.tier })
           : { generalId: r.generalId, tier: r.tier, mistakeBonusBp: 0, weights: { ...BALANCED_WEIGHTS }, openings: [] };
+        const profile: BotProfile = r.seedSide === undefined ? base : { ...base, seedSide: r.seedSide };
         return createBot(profile, r.side, r.seed, content);
       },
     };

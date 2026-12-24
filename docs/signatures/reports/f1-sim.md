@@ -391,7 +391,7 @@ Merged F1 tree (f1-tune2), tier VII, 400 matches a row:
 
 | Held ball | What the player fields | Short War: drop 1 | Short War: today | Standard War: drop 1 / today |
 |---|---|---|---|---|
-| **line ball** (a GATES drop-2 proxy, which on drop 1 is a shooter ball) | mostly the age's basic shooter, trained in pairs, behind a little infantry | **50.5%** [45.6, 55.4] | 17.8% [14.3, 21.8] | not measured |
+| **line ball** (a GATES drop-2 proxy, which on drop 1 is a shooter ball; now in G7, f1-gates ff3d8cd) | mostly the age's basic shooter, trained in pairs, behind a little infantry | **50.5%** [45.6, 55.4] | 17.8% [14.3, 21.8] | 14.8% / 8.8% (SIG-GATES, 459fd75) |
 | flag ball (B12) | shooters, supports and a Heavy, with the Bulwark and Shield Wall research | 39.5% [34.8, 44.4] | 19.8% [16.1, 23.9] | 13.0% / 8.8% |
 | shield ball (B12) | shooters behind shield infantry (the Hide Shield, the Shield Bearer, the Footman) | 43.3% [38.5, 48.1] | 31.3% [26.9, 36.0] | 37.5% / 39.0% |
 | cover ball (G5, F1-AI's run, 100 matches) | Cover troops and massed shooters | 41% | (live-rules row) | 40% |
@@ -402,7 +402,8 @@ What the table says:
 - In Short War, three held balls win clearly more often with drop 1 than today: the line ball **+32.7** points, the
   flag ball **+19.7**, the shield ball **+12.0**.
 - The line ball is **over the 45% ceiling**; the flag and shield balls are under it.
-- In Standard War the difference is small (+4.2, −1.5), and the cover and long-range balls pass.
+- In Standard War the difference is small (+4.2, −1.5, and the line ball +6.0), and the cover and long-range balls
+  pass.
 - **The cover ball in a Short War that starts in Medieval** wins 67.5% with drop 1 and 71.5% on today's rules with the
   same cards. That is **a live exploit that drop 1 does not cause** (it even lowers it by 4 points): SIG-AI's
   shield-ball answer (job 3) reaches the Stone start but not the Medieval start. It is a live AI job and does not block
@@ -418,7 +419,30 @@ What the table says:
   - Turning off the bots' drop-1 rules changes nothing beyond the noise.
   - So the gain comes from the drop's changes **together** meeting the bot's way of attacking a held ball. No single
     card or number carries it.
-  - The line ball's ablation is running: the next section.
+  - **The line ball's ablation** (Short, 200 matches an entry) is different. Its gain, 37.0 points (drop 53.5%,
+    live rules 16.5%), sits almost wholly on the ball's front, the Infantry Common of each age:
+
+    | Undone | Points | Share of the gain |
+    |---|---|---|
+    | the Hoplite's stagger | 18.0 [8.9, 27.1] | 49% |
+    | the Footman's Cover | 10.5 [4.7, 16.3] | 28% |
+    | the Bonker's stagger | 8.0 [0.1, 15.9] | 22% |
+
+    The bots' drop-1 rules off take 4.5 (inside the noise), and the rest is noise or the other way. A ball that is
+    nearly all shooters gains most from a front that spoils its attackers' swings and shields the shooters behind it.
+    **The two numbers that sit on that front do not close it** (400 matches each, patches only):
+
+    | Lever | `line_ball` Short | Change |
+    |---|---|---|
+    | none (the merged tree) | 50.5% [45.6, 55.4] | |
+    | the Bonker's and the Hoplite's stagger every 4th swing, not every 3rd | 47.3% [42.4, 52.1] | -3.2 |
+    | Cover 25% → 20% on all three Cover troops | 50.8% [45.9, 55.6] | +0.3 |
+
+    Undoing a card whole (its stagger and its first-hit push, or the Footman's live guard) moves the ball; trimming its
+    numbers barely does. What carries the gain is the kind of front, which the bot does not read as a shield. So the
+    coordinator started **SIG-AI job 5** (2026-12-24): the bot reads a held shooter ball behind a stagger or Cover
+    front and breaks it (named counters, splash and arcs against Cover, Heavies against a stagger front, waves sent
+    together). Its target is decision 4: under 45% and within +5 of live. The two levers stay in reserve.
 - **The Hoplite alone cannot do it.** Undoing its stagger, giving back today's first-hit push, a full return to
   today's Hoplite, or trading HP for damage all leave the flag ball at 30-33% in Short War, still +10 over today. Its
   numbers are also pinned by its own balance check: one damage point moves its probe about 8 points.
@@ -443,8 +467,8 @@ What the table says:
 | Option | What happens | Cost | Recommendation |
 |---|---|---|---|
 | **A. Ship, with an AI fix right after** | drop 1 switches on as tuned. SIG-AI's next job teaches the bot to read and break a held shooter or flag ball on drop content, as its jobs 2-4 did on live content. Re-measured at release size | the line ball stays over the line in the bots' play until that job lands (a day's work, then about an hour on the cloud machines) | if the owner accepts a known turtle edge in Short War for a few days |
-| **B. Fix first, then ship** | the same AI job before the switch-on; the release-size rows re-run for the held balls only | drop 1 waits about one day | **recommended**, because the line ball crosses the exploit line; the flag and shield balls alone would not need it |
-| C. Cut drop content | for example, the Hoplite's and the Bonker's Shield Bash. The ablation says undoing one change at a time mostly makes the balls stronger | loses signatures the players see; does not close the gap | not recommended |
+| **B. Fix first, then ship** | the same AI job before the switch-on; the release-size rows re-run for the held balls only | drop 1 waits about one day | **recommended**, because the line ball crosses the exploit line; the flag and shield balls alone would not need it. SIG-AI job 5 started 2026-12-24 |
+| C. Cut or trim drop content | the stagger every 4th swing: line ball 47.3% (-3.2); Cover 20%: 50.8% (+0.3); undoing the Hoplite whole: flag ball 30%, line ball 35.5% | loses or blunts signatures the players see; does not close the gap | not recommended |
 | D. Accept and report only | the numbers go into the owner's report; no job | the turtle edge stays | not recommended for the line ball |
 
 ### 5. What the release-size run adds
@@ -454,3 +478,149 @@ What the table says:
 - The cover ball (G5), with its live-rules read, in Short, Standard and Full.
 - **The line ball is not in the run** (it is a drop-2 proxy), and neither are the Medieval-start rows. Their numbers
   here come from this machine, 400 matches a row: one shard batch could add them, about 1,600 matches.
+
+## F1d item 1: the side bias in mirror matches (2026-12-24)
+
+Release run 1's first-mover rows read side 0 at 44.9% in Standard and 46.1% in Full on drop content (live 50.5% and
+52.5%; band 47-53). The player is side 0, so the lead took it as a fairness bug until shown otherwise.
+
+**Finding: the sim and the AI treat the sides alike. The row read the bots' luck, and the row is now paired.**
+
+### 1. The sim is symmetric, apart from two fair tie-breaks
+
+- **A symmetric setup played from both sides** (the same kit on both sides, golden 18's build-order player, no
+  randomness) stays a mirror image tick for tick: units, projectiles, casts, traps and both sides' state. It held for
+  7,200 ticks in five kits: golden 18's two Stone kits, two Medieval kits (every drop-1 kind) and a live Stone kit.
+  That is `src/sim/test/signatures.mirror.test.ts` (4 minutes a kit).
+- Two tie-breaks part the twins on purpose and are off for that check:
+  - **The A9a de-phase**: a fresh first swing waits 0 or 3 ticks by a hash of the unit's id and the tick, and the unit
+    processed second keeps the two impacts 3 ticks apart.
+    - Worked through for windup gaps of -3 to +3 ticks, it gives the same result whichever twin is processed first: the
+      faster swing lands first, and equal swings go by the first unit's coin.
+    - The coin is fair: 50.0% over 12 million id-tick pairs, and 49.5-51.7% for each of the ids 1-8.
+  - **The ranks' jitter**: a ranked unit's gap behind its front, plus or minus a share, by a hash of its id.
+- Both are hashes of a unit's id: a fair coin for each unit, whichever side it is on. So neither tie-break favours a
+  side.
+- **Ruled out first, with variant mirrors** (600 Standard matches each, side 0): AI rules off 47.6%, every formation off
+  47.1%, Cover off 47.7%, against 47.1% for the drop and 50.7% live.
+
+### 2. The paired bot test
+
+Each seed is played twice. The second game swaps the two bots' random streams: each bot is built with the other side's
+seed streams, its opening included, and plays its own side. If the sim and the AI are fair, game B is game A's mirror
+image.
+
+- **With the de-phase off**, 226 of 231 seeds ended as mirror images: the other side won game B. Where two games'
+  states parted, it was at a twin archer's place in the ranks (the ranks' jitter, still on in that run).
+- **With them on** (the game as shipped), side 0's score over both games:
+
+| Format | Seeds | Pairs: mirror / side 0 won both / side 1 won both | Side 0, paired | Side 0, single games |
+|---|---|---|---|---|
+| Standard | 1-1000 (release run 1's) | 601 / 184 / 215 | **48.5% ± 2.0** | 44.8% (the run read 44.9%) |
+| Standard | 5001-5400 | 252 / 75 / 73 | **50.2% ± 3.0** | 49.8% |
+| Full | 1-240 | 126 / 50 / 64 | 47.1% ± 4.4 | 45.4% |
+
+- Standard pooled is 49.0% ± 1.6.
+- On seeds 1-1000, the bot drawing side 0's random streams won 46.4% across both games, whichever side it played. On
+  seeds 5001-5400 the same bot won 49.4%.
+- So most of the release run's -5.1 was luck in the streams on those seeds. A single-game row of 1,000 matches carries
+  ±3.1 of that luck at 95%, about the width of its band (±3).
+- Full's 47.1% ± 4.4 is consistent with no effect. Release run 2 reads it to ±2.
+
+### 3. The fix: the first-mover row is paired
+
+- **`BotProfile.seedSide`** (contracts) names the side whose random streams a bot draws; it is its own side when absent.
+  The game never sets it. The AI's two controllers seed from it: `src/ai/controller.ts` and `scripted.ts`, 3 lines.
+- **The tools' Balanced mirror** (`tools/balance.ts`; the seat spec and the bot request in `tools/lib`) plays each seed
+  twice, the second time with the two bots' streams swapped. A pair is one war seen from both sides, so the row reads
+  the side alone.
+- At release size, `mirrorMatches` is now 2,000 per format: 1,000 seeds, paired. The paired row's 95% CI is about ±2.0,
+  against ±3.1 for 1,000 single games.
+- The live rows run the same jobs on live content, so they are paired too.
+- **Tests**: `tools/test/mirror.paired.test.ts` checks the jobs, and that with the tie-breaks off a pair is one war: the
+  same length, the mirrored base HP and swapped per-side stats.
+
+### 4. Found on the way (live, not drop 1)
+
+- **The Cave Bear's Time Stop is cast in unit order.**
+  - When two bears come into range on the same tick, the one processed first casts and stuns the other.
+  - The stunned bear casts 20 ticks later, nearer contact, and wins: a 1-against-1 mirror duel goes to side 1 at
+    every start offset tried.
+  - It only matters when two Time Stops meet. It is a live rule, so it stays as it is until after the switch-on, and
+    then gets its own fix (a same-tick cast lands for both).
+- **A leap's `moved` is a signed x step**, while a walk's is an own-side step. No rule reads its sign. The symmetry
+  test compares its size.
+
+### 5. The Medieval vanguard was a pair of raiders (SIG-CONTENT's finding, F1d item 4)
+
+- **What happened.** The sim picks each age's vanguard (A2.4: 2 free troops at every age-up) as the age's first Common
+  Infantry by id. In Medieval that is the Brigand, which drop 1 makes a raider (Plunder 3, HP 213). So every age-up into
+  Medieval sent two free raiders past the front to the enemy base.
+  - SIG-CONTENT read +5.2 [-0.4, 10.7] at Ledger's Medieval level 2 (n 300) with the Brigand reverted.
+- **The rule now** (`src/sim/rules.ts`): a raider never marches as the vanguard. The age's starter Infantry takes its
+  place: the first Common Infantry of its table that is no raider.
+  - On drop content that is the Footman, as DESIGN's own Medieval script has it ("2 Vanguard Footmen march out").
+  - The first non-raider by id would have been the Flailman.
+  - Live content has no raider, so it is unchanged: goldens 01-17 keep their hashes. Golden 18 never ages up.
+  - Mail's scale (A18.5.2: a share of the age's Infantry Common damage) keeps the first Common Infantry by id, the
+    Brigand, as live.
+- **Tests** (`src/sim/test/signatures.raider.test.ts`): no age's vanguard is a raider on drop content; the ages whose
+  first Common Infantry is no raider keep it; an age-up into Medieval on drop content sends two Footmen; Mail's scale is
+  unchanged.
+- **Found on the way (live, for the owner after the switch-on).** By id, the live vanguard differs from the age's starter
+  Infantry, the table's first card, in five of eight ages:
+
+  | Age | Live vanguard (by id) | Starter Infantry (by table) |
+  |---|---|---|
+  | Medieval | Brigand | Footman |
+  | Industrial | Coal Miners | Riveter |
+  | Modern | Commando | Trench Raider |
+  | Future | Android Pair | Photon Knight |
+  | Cosmic | Crystal Guard | Star Legionnaire |
+
+  DESIGN's scripts name the starter. Changing it moves the live game, so it is the owner's call, after the switch-on.
+
+## F1d item 3: G1 and its probes (2026-12-24)
+
+Each row was read at 1,000 matches against release run 1's live row (same seeds, live content unchanged). Release run 2
+re-reads them at 2,000. The matrix is regenerated: `sig1-f8f8393c`.
+
+### 1. Applied
+
+| Card | Change | Release run 1 (drop / live) | Read after |
+|---|---|---|---|
+| Hunting Wolves | today's HP 100 and damage 12 again (were 97 and 11) | -16.9 / -11.0 | -10.9 (live -11.0) |
+| Flailman | damage 28 -> 27 | +4.7 / -9.6 | +0.5 |
+| Brigand | HP 213 -> 205 | +3.9 / -0.6 | +0.7 |
+| Kennel Master | HP 225 -> 210 | +5.0 / -2.1 | +2.4 at 216, +2.7 at 214; 210 for margin (about 0.3 a point) |
+
+- The Flailman stops at 27 because 27 keeps 28's hits to kill a War Hound, a Footman and the Squires. At 26, each of
+  those takes one hit more.
+- Static gates on the new matrix:
+  - G2: 160 of 162, as before (the Mammoth Matriarch's two counters).
+  - G3: 48 of 61. The wolves at today's numbers are answered only by dearer cards (the live property of the cheap
+    Infantry Commons).
+  - G4: 29 pairs.
+
+### 2. The three baseline probes stay as they are, for the owner
+
+A baseline card is in every test deck's opponent. A card that takes the baseline card's slot in its own deck moves when
+the baseline card moves, so a lever on a baseline card is a lever on its whole slot.
+
+| Probe | Release run 1 | Tried | What it did |
+|---|---|---|---|
+| Pelt Rager for the Bonker | +7.0 [4.1, 9.8] | Bonker damage 17 -> 18 | probe +0.9. The Hide Shield, which takes the Bonker's slot, went from 0.9 to -7.8 (live 6.9) and would fail. The Torch Runner, a raider, barely moved (2.4) |
+| Squire Pair for the Footman | -3.6 [-6.4, -0.8] | Footman damage 27 -> 26 | probe +0.7, but 26 needs a seventh hit to kill a War Hound: the Kennel Master's row jumped to +19.7 |
+| Yeoman Archer for the Longbowman | +4.5 [1.5, 7.5] | today's Longbowman on drop content; Cover off; Longbowman damage 25 | +0.6 with today's Longbowman; +2.2 with Cover off; with damage 25 the Crossbowman (its slot) fell to -3.3 |
+
+- **The lead's reading:**
+  - Each age's other cards are balanced around the drop's starter cards. A starter-card lever re-tunes its whole slot.
+  - The Bonker lever fails the Hide Shield.
+  - The Footman lever crosses a War Hound breakpoint.
+  - The Longbowman lever is within noise of failing the Crossbowman.
+- **The owner gets three facts:**
+  - The drop's Bonker reads 7 points weaker than today's against the Pelt Rager. It paid 3 damage for its stagger.
+  - The Footman reads 3.6 stronger, from its Cover.
+  - The Longbowman's Snag costs its own deck about 4 points. That is a design smell, not a number. A guess: slowed
+    enemies bunch up and form up, and a slowed charger cannot charge into a bad trade. It gets a design look after the
+    switch-on.

@@ -636,7 +636,12 @@ export interface SimRules {
   baseHp: Readonly<Record<AgeId, number>>;
   /** Age power scale P in bp per age. */
   pBp: Readonly<Record<AgeId, number>>;
-  /** The Common Infantry card of each age (Vanguard, A2.4), or null. */
+  /**
+   * The Vanguard of each age (A2.4), or null: its first Common Infantry card by id. A vanguard is a front-line fighter,
+   * so a raider (A18.17.3) never marches as one: the age's starter Infantry (the first Common Infantry of its table that
+   * is no raider) takes its place. Drop 1 makes the Brigand, the first Medieval one by id, a raider: the Footman
+   * marches instead (F1d, 2026-12-24). Live content has no raider, so it is unchanged.
+   */
   vanguard: Readonly<Record<AgeId, CardId | null>>;
   /** Every id an `emote` command may carry (see {@link emoteIds}). */
   emotes: ReadonlySet<string>;
@@ -675,6 +680,14 @@ export function emoteIds(content: CompiledContent): ReadonlySet<string> {
 const cache = new WeakMap<CompiledContent, SimRules>();
 
 /** Returns the runtime rules for `content`, compiling them once per content object. */
+const isRaiderDef = (d: UnitDef): boolean => d.abilities.some((ab) => ab.kind === 'raider');
+
+/** The age's starter Infantry: the first Common Infantry of its table (A5) that is no raider, or null (A2.4 Vanguard). */
+function starterInfantry(content: CompiledContent, age: AgeId): CardId | null {
+  const d = Object.values(content.units).find((u) => u.age === age && u.group === 'infantry' && u.rarity === 'common' && !u.hidden && !isRaiderDef(u));
+  return d ? d.id : null;
+}
+
 export function rulesFor(content: CompiledContent): SimRules {
   let r = cache.get(content);
   if (!r) {
@@ -1362,13 +1375,16 @@ function compileRules(content: CompiledContent): SimRules {
   const baseHp = {} as Record<AgeId, number>;
   const pBp = {} as Record<AgeId, number>;
   const vanguard = {} as Record<AgeId, CardId | null>;
+  // The Mail research's scale (A18.5.2: a share of the age's Infantry Common damage) keeps the first one, raider or not
+  const infantry = {} as Record<AgeId, CardId | null>;
   for (const a of ageIds) {
     const def = content.ages[a];
     ageIdx[a] = def.index;
     baseHp[a] = def.baseHp;
     pBp[a] = def.pBp;
     const inf = unitList.find((u) => u.age === a && u.group === 'infantry' && u.def.rarity === 'common' && !u.def.hidden);
-    vanguard[a] = inf ? inf.id : null;
+    infantry[a] = inf ? inf.id : null;
+    vanguard[a] = inf && isRaiderDef(inf.def) ? (starterInfantry(content, a) ?? inf.id) : inf ? inf.id : null;
   }
   const formats = {} as Record<FormatId, FormatRules>;
   for (const f of sortedKeys(content.formats)) formats[f] = formatRules(content, f);
@@ -1387,7 +1403,7 @@ function compileRules(content: CompiledContent): SimRules {
     pBp,
     vanguard,
     emotes: emoteIds(content),
-    research: researchRules(content, unitList, vanguard),
+    research: researchRules(content, unitList, infantry),
     forts,
     sigActive: econ.links !== null || unitList.some((u) => u.sig !== null || u.attacks.some((a) => a.shove !== null || a.shatter)),
   };
