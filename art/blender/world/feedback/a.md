@@ -138,3 +138,7 @@ The city and its value work now. The walls are a battered mud-brick curtain on a
 1. The ram's tortoise points at the camp tent beside it. The A-frame is turned so that its gable and the ram's bronze head face down and to the right, straight into the small tent's door a few lu away, not toward the city gate. At phone L and M the skewed hide roof beside that tent reads as a second, bigger tent, with a pole poking into its neighbour. Fix: aim the shed at the gate. Turn it so its front, with the ram's head, faces up the plain toward the city: we see its rear gable and one long side in three-quarter view, with the ridge rising toward the gate. Move the small tent clear of its nose, and let two or three of its solid wheels show under the eave, so it reads as a vehicle and not a tent.
 
 Nit (fold in, no re-review): the relieving triangle over the gate reads as a pale pyramid at 1x. Cut the two lions as a darker relief on a lighter slab, or give the lintel a dark shadow line, so the gate reads as the city's focal point.
+
+## bronze.bronze_city_siege round 3: PASS
+
+The ram's tortoise now reads as a wheeled siege shed at phone 1x: three solid wheels under its near side, the hide A-frame in three-quarter view, its ridge running away up the plain toward the city. The tent stands clear of its nose. With the rectangular towers, the gate between the two biggest, the smoke's pall over the city and the carved horse, the scene tells its story. The lintel's shadow line and the lions' relief are in.
