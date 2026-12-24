@@ -14,6 +14,12 @@ The other three early levels were within 3 points. Target: each level within ±5
 
 ## Status (newest first)
 
+- 2026-12-24 ~12:55 UTC: **SIG-AI's gate is verified** on `f1-ai2` 54b3cb5: the Moss drop rows read 39.9% and
+  43.4%, as predicted. **Ledger's level is two things:** the Kennel Master (+6.5 [2.4, 10.6], the lead's item 3) and
+  the Medieval vanguard, which drop 1 turns into a pair of raiders (+5.2; section "The Medieval vanguard"). The tier
+  lever fails both ways, so GATES' rows.ts change is not needed. Waiting for the lead's item 3 and a decision on the
+  vanguard, then the re-read.
+
 - 2026-12-24 ~12:15 UTC: **the coordinator approved the Moss-only gate; SIG-AI built it** on `f1-ai2` 54b3cb5 (on job
   5's 917961f), to my spec and test. Bronze L3's residual on the gated code is diffuse (section "The residuals"). Next:
   Ledger's level at 150 seeds, the Moss rows on 54b3cb5, then a re-read of Bronze L3 and Medieval L2 after the lead's
@@ -96,6 +102,46 @@ paired): drop 41.3%, live 48.5% (−7.3; the release-size row reads −8.5).
   card, and the drop traded its damage (23 → 19, HP 190) for the stagger, which Heavies shrug off. A lever for the
   lead's item 3, not one I take before it.
 
+**Ledger's Medieval L2** (150 seeds × 2 sides, 300 matches an entry; Ledger's style is untouched by Moss's gate, so
+this is the level as it will play): drop 78.0%, live 88.5% (−10.5).
+
+| Entry | Entry − drop |
+|---|---|
+| Ledger's Kennel Master back to live | **+6.5 [2.4, 10.6]** |
+| The Brigand back to live (the Medieval vanguard, below) | **+5.2 [−0.4, 10.7]** |
+| The Pikeman, the Footman, the Hoplite back to live | +1.7, +0.7, +0.2 (the Hoplite's +5.9 at 160 matches was noise) |
+| The Longbowman back to live | −0.7 |
+
+The Kennel Master is the lead's item 3 lever already (G1 +7.0 over its live row; it beats 18 of 19 Medieval cards with
+its hounds). The Brigand is the surprise: the stand-in never trains it (0% of its gold in 80 matches, with or without
+the revert), yet the match summaries show Brigand damage on both sides.
+
+## The Medieval vanguard is a pair of raiders on drop 1
+
+- `src/sim/rules.ts` gives each age a vanguard (A2.4: two free units, no pop and no bounty, at every age-up): the age's
+  first Infantry Common by sorted id. Stone's is the Bonker, Bronze's the Hoplite, Medieval's the **Brigand**.
+- On live content the Brigand is plain infantry. Drop 1 makes it a raider (Plunder 3, HP 213), so every age-up into
+  Medieval, for every player in every mode, now sends two free raiders past the enemy's ranked troops to its base
+  instead of to the front. A18.17.12 keeps the bots from opening with raids; this pair is a raid nobody chose. It
+  comes from alphabetical order, not from a design decision (drop 2 changes no other age's vanguard).
+- Measured: the Brigand back to live gives Ledger's level +5.2 (n 300) and +5.3 (n 160). With the vanguard skipping
+  raiders (a scratch-tree edit; Medieval's vanguard becomes the Footman, live unchanged), Ledger's level reads 81.2%,
+  +3.2 [−3.2, 9.6] over the drop, and Moss's Medieval L3 +0.7 [−7.3, 8.7].
+- The fix is the sim's (the lead's or SIM's file): the vanguard skips raiders, or it spawns plain, as a camp's levy
+  does. It may bear on F1d item 1's side bias too: the side that ages up first raids first.
+
+## The tier lever
+
+One tier lower on drop content (a content patch on the level's `tierOffset`), against the live rows at today's tier:
+
+| Level | Drop at today's tier | One tier lower | Live |
+|---|---|---|---|
+| Bronze L3 (Moss, gated) | 41.3% (I) | 79.3% (0): **+30.8** over live | 48.5% |
+| Medieval L2 (Ledger) | 78.0% (II) | 81.8% (I): **−6.7** [−12.3, −1.0] | 88.5% |
+
+A whole tier overshoots Bronze L3 by 30 points and leaves Ledger's level short, so neither level gets a tier change and
+GATES' rows.ts change (the live rows' level from live content) is not needed for this item.
+
 ## Proposal (approved 2026-12-24 for Moss only; SIG-AI built it on `f1-ai2` 54b3cb5)
 
 1. **Moss's walls-and-shooters style from tier III**, the Cover-first column of A18.17.11's tiers: the `cover` and
@@ -106,17 +152,30 @@ paired): drop 41.3%, live 48.5% (−7.3; the release-size row reads −8.5).
    s2, Modern L4, Cosmic s2), and so do the ladder's tiers III-IV. No content change,
    so GATES' WP rows measure it as they stand. DESIGN A18.17.11's Tiers line (the lead's) would add: "III+ ... and Mama
    Moss's walls-and-shooters style".
-2. **Bronze L3's residual and Ledger's level** with the lead's F1d item 3: its G1 levers touch both (the Bonker 7
-   weaker than live, the stand-in's most-trained Stone card; the Kennel Master +7). Read both levels again after item
-   3.
-3. **If a level still misses ±5 after item 3**, the level's tier on drop content (a War Path patch in the drop's
-   overlay). GATES' `rows.ts` would then take each live row's level (tier, General plan) from the live content; today
-   both rows play the drop content's level, so a tier or deck change on drop content would move the live row too.
+2. **Ledger's level:** the lead's item 3 on the Kennel Master, and the vanguard fix above (the sim's). Together they
+   carry about 10 of its 10.5 points.
+3. **Bronze L3's residual** (−7 to −8.5 after the gate): the Bonker at 18 damage (item 3's candidate) gives +2.3
+   [−4.5, 9.0]; the rest is the stand-in's own Bronze cards, a few points each. Re-read after item 3. If it still
+   misses ±5, it goes to the lead with this reading: no tier, deck or Cover lever is left that keeps drop 1's design
+   (one tier overshoots by 30, Cover off now adds 1.3, Moss never trains its Hide Shields at tier I).
 4. **The caption** (`hint.sig.cover`, "Arcs and melee get through") already names the answer when Cover is first seen.
    It helps a real player and moves no measured row.
+
+## The per-level table now (drop − live, points; release size unless marked)
+
+| Level | Run 1 | With Moss's gate (54b3cb5) | Read again after |
+|---|---|---|---|
+| Bronze L1 (Pip 0) | −1.9 | −1.9 | - |
+| Bronze L2 (Kettle I) | −1.0 | −1.0 | - |
+| Bronze L3 (Moss I) | −24.0 | **−8.5** [−15.3, −1.7] | item 3 (the Bonker) |
+| Medieval L1 (Kettle I) | −3.0 | −3.0 | - |
+| Medieval L2 (Ledger II) | −11.9 | −11.9 (−10.5 at n 300) | item 3 (the Kennel Master), the vanguard |
+| Medieval L3 (Moss II) | −19.4 | **−2.6** [−9.6, 4.3] | the vanguard (+0.7 measured) |
 
 ## Commits
 
 | Commit | What |
 |---|---|
-| (this) | This report: the finding, the release-size measurement, the proposal |
+| 6eb3c0b | This report: the finding, the release-size measurement, the proposal |
+| 6f7c984 | Bronze L3's residual on the gated code; SIG-AI's gate |
+| (next) | Ledger's carriers, the Medieval vanguard, the tier lever, the per-level table |
