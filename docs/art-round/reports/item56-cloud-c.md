@@ -266,3 +266,15 @@ Proofs in `../proof/cosmic.nebula_shipyard`. **Still missing:** the second berth
 floor's even mint light row and seams are unchanged; the mid strip is unchanged from round 3.
 
 **Requests.** None. Local helpers: `_ns_fbm`, `ns_nebula`, `_ns_berth`.
+
+## End of session
+
+- **Scenes at the bar (all committed, lint clean):** modern.classic (round 1 answered), modern.desert_airbase (round 1
+  answered), modern.monsoon_river, cosmic.ringed_giant, cosmic.nebula_shipyard.
+- **Rounds answered:** all scenes round 0, cosmic scenes round 0, modern.classic round 1, worlds fair kit round 0 (kit
+  taken from main-ipy06f, used in Ringed Giant), modern.desert_airbase round 1.
+- **Local copies and requests:** `docs/requests/world56-c-hud-clearance.md` (raise `HUD_CLEAR_LU`). `_DaForm` in
+  modern.py gained optional `dome`, `scree` and `rough` (defaults keep its old behaviour); no shared helper changed.
+- **Setup check:** `npx vitest run tests/integrity src/visuals/test`: 73 files, 4124 passed, 1 skipped.
+  `sizes.py`: `sizes: OK`.
+- **Questions:** none.
