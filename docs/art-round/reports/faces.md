@@ -1252,3 +1252,35 @@ beard carry. Its limits: every part comes with its troop's shape (a cream piece 
 Piper's cheek), the hair styles under a hat are the kit's few, and each look here is a render: a creator on this
 route needs per-part layers rendered from the kit and composited at runtime (with their tints), which the vector
 route has by construction.
+
+## 8. Deep warm complexions (2026-12-24)
+
+The orchestrator's ask (after REVIEW kept the avatar's own eight tones): the troops' head kit stopped at `deep`
+#7E6151 (saturation 0.36, value 0.49) under the 38% cap, so no troop could have very deep, warm skin; at 38% deep
+skin renders ashen. Three deeper, warmer complexions join `TONES` in `art/blender/ageborn_art/heads.py`, for the next
+troop re-render (no card uses them yet; nothing is re-rendered):
+
+| Tone | Hex | Saturation | Value |
+|---|---|---:|---:|
+| umber | #6B4736 | 0.50 | 0.42 |
+| mahogany | #57362A | 0.52 | 0.34 |
+| ebony | #45291E | 0.57 | 0.27 |
+
+They continue the ramp's value steps under `deep` and reach past the avatar creator's old deepest (#4E2C1C, value
+0.31). The kit follows them on the face: on a deep warm skin (`deep_warm`: over 0.38 saturation and under 0.45 value,
+which no complexion used today meets) a rosy cheek or a drinker's nose mixes toward a rose of the skin's own value at
+the skin's own saturation (`rosy`, public so a unit's own cheek colour can follow its complexion; the light rose
+lifted deep skin into a pale patch), and the mouth is a deeper red (`mouth_col`) so it still reads darker than the
+skin. Today's heads do not change.
+
+**The colour rule.** They cannot ship under today's A11 rule: look.py clamps them to 38%, and even clamped their dark
+outline, shadow and crease pixels push the rule to 10.9-16.3% on the Friar, the Pelt Rager and the Bulldog Sergeant
+(limit 10; the existing tones 3.3-8.6%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks for one exemption in
+`sheet._rule_pct` and `look._clamp_sat`: dark warm browns (value under 0.50, hue 5-40 degrees, saturation up to 0.75:
+deep skin, leather, wood, hair) are outside the rule. No team colour falls in it (the team orange keeps saturation
+0.88). With it the deep warm tones measure 0.5-2.3% unclamped, and every existing tone drops to 0.3-1.2%.
+
+**Board.** `S/faces/boards/tones.png`: the full ramp of eleven complexions on the Friar, the Pelt Rager and the Bulldog
+Sergeant (card stills at 150 and 64 px), the three deep warm tones once as today's look pass renders them and once
+with the exemption, each with its colour rule both ways (`S/faces/tools/tone_ramp.py`, `tone_board.py`; the numbers in
+`S/faces/tones/final/*/ramp.json`).

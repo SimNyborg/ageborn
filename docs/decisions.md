@@ -4076,3 +4076,14 @@ The orchestrator's job 10 and its addition (both blocking R2). Report: `docs/art
   here with the face held back); the cache now counts finished font loads.
 - **800 x 360 now shows names too**: its 40 px box fits every name, so the all-or-none rule shows them; 667 x 375
   (21 px) shows none.
+
+## Queue item 55, FACES: three deep warm complexions in the head kit (Track FACES; WP4 visuals art; 2026-12-24)
+
+- **Why.** The troops' head kit stopped at `deep` #7E6151 under the 38% saturation cap, so no troop could have very
+  deep, warm skin: at 38% deep skin renders ashen.
+- **What.** `heads.py` gains umber #6B4736, mahogany #57362A and ebony #45291E (saturation 0.50-0.57, value
+  0.42-0.27, past the avatar creator's old deepest #4E2C1C), and on such a skin the kit's rosy marks follow the skin's
+  value (`rosy`) and the mouth is a deeper red (`mouth_col`). No card uses them yet; today's heads do not change.
+- **The rule they need.** Under today's A11 colour rule they cannot ship (clamped to 38%, and their dark pixels push
+  the rule over 10%). `docs/requests/wp4-colour-rule-dark-warm-skin.md` asks that dark warm browns (value under 0.5,
+  hue 5-40 degrees, saturation up to 0.75) be outside the rule; no team colour is.
