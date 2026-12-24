@@ -3704,7 +3704,11 @@ What I judged:
 - **The capsule openings.** My own runs on the capsule bench, round 8, stepped in virtual time so the timing is the
   game's (`bin/capsule10.mjs`, `item2/capsule/`, contact sheets `item2/sheet_*.jpg`):
   - a first-time Legendary at 1280 x 720 and a NEW Epic at both sizes, at 10 fps;
-  - the openings of C5a (below).
+  - at 844 x 390, 4 fps: the Clay meter, the Bronze daily, Trophy Road Silver, Jade with a rolled Legendary, the first
+    Gold (with its banner), Gate 8 Platinum, Aeon with three NEW Legendaries, and an owned Epic.
+  - With POLISH's recordings below, that makes 2-3 distinct openings per tier on the phone. On the desktop it is one
+    per tier plus my Legendary and Epic. The stage is the same code at both sizes, so I did not take more desktop
+    runs on a machine at load 45-50.
 - **POLISH's own recordings** of every tier's climb at both sizes, 20 fps, made after its last capsule commit (c5bbf0c)
   on the same code (`S/polish/shots7/after/capsule/`), and its before/after boards per tier (`S/polish/boards7/`).
 - **The power cards** at the Army tile's 84 px (`S/polish/boards7/power-cards-84px.png`), in the HUD's round button
@@ -3751,6 +3755,16 @@ What I judged:
 - No "!" except at peaks, no em dash, and "Muskets" is gone from the strings.
 - Nit: "Early Bird" (a Cosmic level) and "Early Riser" (the Aeon base flag, renamed in this round) are one idiom twice.
 
+**Every tier at game speed** (`item2/sheets_tiers_a.jpg`, `sheet_legendary-jade_phone.jpg`,
+`sheet_legendary-three_phone.jpg`, `sheet_l3_late.jpg`, `sheet_epic-owned_phone.jpg`):
+- Each tier's own material carries its climb: the Silver ring white, the Jade ring green, gold leaf, the Platinum
+  frost on the summit strikes, the Aeon's indigo drum with its ring of age glyphs. The burst comes in the tier's
+  colour.
+- The fixed tiers start at the burst. The first Gold shows its banner after the pop.
+- Every card flips through its silhouette, and the Epics and Legendaries keep their bursts.
+- The Aeon with three NEW Legendaries runs 40 s and more to its third walkout: the longest show in the game, but each
+  of its peaks is earned, and Skip and fast-forward are always there.
+
 **Job 8's asks.**
 - S2-1 (the Gunpowder age's two names) is fixed. The short form is "Gunpowder" everywhere, and at 1280 x 720 the
   Army's header fits it, its mark under the arrow as before (`army-ages-desktop-zoom.png`).
@@ -3759,6 +3773,20 @@ What I judged:
 - Nits 2, 3, 4, 5 and 7 are fixed.
   - Nit 1 (four stock names) is the owner's call.
   - Nit 6 (the names at 800 x 360) is now part of the Q5 tray fix (item 3).
+- Confirmed on the production build's gallery at 844 x 390 (`item2/gal_board1.jpg`, `gal_board2.jpg`):
+  - the In battle tiles carry their corner glyph;
+  - the MVP carries its class mark;
+  - Mode select has one gold primary;
+  - the Army's power row shows the vignettes;
+  - Home's island and sky have no glows;
+  - the emotes' props have the troops' line.
+
+**Verdict, item 2: can ship.** Asks: 0 S1, 0 S2, 4 nits:
+1. The six weak power cards at 84 px (Hunt Cry, Caltrops, Cannon Salute, Smoke Screen with Sandstorm, Gun Line,
+   Pulsar Pulse) need a focal subject.
+2. Drop Nano Mesh's glint.
+3. A second impact kit per age for the 18 cards that share one.
+4. Rename one of "Early Bird" and "Early Riser".
 
 ### 3. FACES: Industrial, Modern, Future and Cosmic, the Q5 stills
 
