@@ -359,19 +359,19 @@
  "stone.classic": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0002,
-   "mid.webp": 0.0026,
-   "thumb.webp": 0.0005
+   "far.webp": 0.0,
+   "mid.webp": 0.0012,
+   "thumb.webp": 0.0016
   },
   "sizes": {
-   "back.webp": 4374,
-   "far.webp": 25878,
-   "layers.json": 3057,
-   "mid.webp": 48654,
-   "props.webp": 11252,
-   "thumb.webp": 5024
+   "back.webp": 14144,
+   "far.webp": 29392,
+   "layers.json": 3068,
+   "mid.webp": 46882,
+   "props.webp": 10690,
+   "thumb.webp": 6010
   },
-  "total": 98239
+  "total": 110186
  },
  "stone.glacier_valley": {
   "rule": {
