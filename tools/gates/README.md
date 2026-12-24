@@ -80,6 +80,80 @@ and the camps play drop 2's own ages, and the live baselines play `--signatures 
 `short.medieval`, since Short War has no drop-2 age. Without a hand list in `G1_PROBES` the probes are the tool's
 picks (`npx tsx tools/sim-cli.ts probes --signatures 2`). The cover ball's ablation stays a drop-1 batch.
 
+### Drop 2 release run 1: five machines
+
+Drop 2's first release-size table, measured against drop 1 on `main-ipy06f` 8e45d24. The go file is
+`tools/gates/release-run-d2-1.json`, committed on top of the measured commit as in drop 1's runs. The run gives T2 a
+head start. The matrix is still drop 1's file until X2 (PLAN-2 section 4), so G2-G4 read drop 1's numbers. The Legion
+stays held back as in drop 1's runs: on drop 2 that only takes `mono_legion`, `legion_screen` and `legion_push` out of
+G5 and the three `live.g5` batches out of the list, which then holds 56 batches.
+
+Eight of drop 2's nine reference batches are drop 1 release run 2's own drop batches. Drop 2's `live.g7.mirror.*`,
+`live.g7.exploits.*` and `live.g7.lane` play drop 1's content with the same commands and seeds as drop 1's
+`g7.mirror.*`, `g7.exploits.*` and `g7.lane`: the mirrors' anchor is the Bonker in both, and drop 1's B12 "a" batches
+also play `line_ball`, which drop 2's table does not read. Nothing that plays a match changed between 8c9145f and
+8e45d24 (`src/sim`, `src/ai`, `src/content`, `src/core`, `src/contracts`, `src/meta` and the gate tools). The tiny
+check matched the eight with drop 1's own tiny run field for field (the three mirrors' 297 checks and their data; the 55 proxy rows of the B12, A18, power and lane batches
+and their 150 checks). So the machines skip them, and the merge
+copies them from `gates-rel2-1` to `-5`. `live.g7.forts.camp` plays drop 2's ages and runs again. The five machines run
+47 batches and the bench:
+
+| Shard | `grep -E` on `run.sh list` | Batches | Minutes at 4 workers |
+|---|---|---|---|
+| 1 | `^(g7\.exploits\.\|sigrows$)` | G7's B12, A18 and power rows (4), `sigrows` | about 53 |
+| 2 | `^(g1\.(stone\|bronze\|medieval\|gunpowder)\.\|g1p\.blunderbuss$\|g6\.gunpowder\.\|kinds$)` | G1's three showpieces and Gunpowder (7), the Gunpowder probe, G6 Gunpowder (3), the `kinds` scenarios | about 51 |
+| 3 | `^(g1\.industrial\.\|g1p\.(coal_miners\|bomb_bowler)$\|g6\.industrial\.)` | G1 Industrial (6), the Industrial probes (2), G6 Industrial (5) | about 56 |
+| 4 | `^(g5\.(short\|standard\|short\.medieval)$\|g5\.liverules\.\|g7\.lane$\|duels$)`, then `g5.liverules.short.medieval` | G5 in Short, Standard and `short.medieval`, its live rules (3, and `short.medieval`'s as the append), the lane rows, the duels | about 52 |
+| 5 | `^(g5\.full$\|g7\.mirror\.\|g7\.forts\.\|live\.g7\.forts\.)`, then `bench` | G5 in Full, the paired mirrors (3), the camps and their reference, the bench last and alone | about 55 |
+
+Shard 4 adds `g5.liverules.short.medieval` to its batches, as shard 5 adds the bench. The list names the live-rules
+batches for Short, Standard and Full only, so without it the cover ball's `short.medieval` row reads PENDING (the tiny
+table showed it).
+
+The minutes are drop 1 release run 2's cloud times for the same tools and formats, scaled by the row counts (drop 2's
+G5 plays 10 rows a format, drop 1's 7). In the tiny check a Gunpowder or Industrial one-age match cost no more than a Stone,
+Bronze or Medieval one. The five expressions cover the 47 exactly once, checked against `run.sh list` with the environment below.
+
+```sh
+# on shard machine N, from the repository root, at the measured commit
+export GATES_DROP=2 GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+RX='<shard N regular expression>'
+B="$(GATES_SIZE=release tools/gates/run.sh list | grep -E "$RX")"
+# shard 4: B="$B g5.liverules.short.medieval"; shard 5: B="$B bench"
+GATES_SIZE=tiny tools/gates/run.sh $B                                   # a plumbing check, into reports/sig2-tiny
+GATES_SIZE=release GATES_WORKERS=4 tools/gates/run.sh $B
+mkdir -p reports/sig2-release reports/sig2-release-live                 # git add fails on a missing folder
+git add -f reports/sig2-release reports/sig2-release-live
+```
+
+**The merge** (on a checkout of the measured commit):
+
+```sh
+M=reports/d2rel1
+REUSE='^live\.g7\.(mirror\.(short|standard|full)|exploits\.(short|standard)\.[ab]|lane)$'   # from drop 1's run 2
+rm -rf "$M" && mkdir -p "$M/d1"
+git fetch origin gates-d2-1 gates-d2-2 gates-d2-3 gates-d2-4 gates-d2-5 \
+  gates-rel2-1 gates-rel2-2 gates-rel2-3 gates-rel2-4 gates-rel2-5
+for n in 1 2 3 4 5; do git archive "origin/gates-d2-$n" reports | tar -x -C "$M"; done
+for n in 1 2 3 4 5; do git archive "origin/gates-rel2-$n" reports | tar -x -C "$M/d1"; done
+export GATES_DROP=2 GATES_SIZE=release GATES_EXCEPT=legion,testudo,mono_legion,legion_screen,legion_push
+folder() { case "$2" in live.*) echo "$1/reports/sig2-release-live/${2#live.}" ;; *) echo "$1/reports/sig2-release/$2" ;; esac; }
+# the five machines played every other batch (prints nothing when complete)
+{ tools/gates/run.sh list | grep -Ev "$REUSE"; echo g5.liverules.short.medieval; } |
+  while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "run missing $b"; done
+# drop 1 run 2's drop batches become drop 2's eight reference batches (drop 1's content)
+tools/gates/run.sh list | grep -E "$REUSE" | while read -r b; do
+  d="$(folder "$M" "$b")"; rm -rf "$d" && mkdir -p "$(dirname "$d")" && cp -r "$M/d1/reports/sig1-release/${b#live.}" "$d"
+done
+rm -rf "$M/d1"
+# every batch has its report (prints nothing when complete)
+tools/gates/run.sh list | while read -r b; do ls "$(folder "$M" "$b")"/*.json > /dev/null 2>&1 || echo "missing $b"; done
+npx tsx tools/sim-cli.ts gates --signatures 2 --from "$M/reports/sig2-release" --out "$M/reports/sig2-release" --no-gate
+```
+
+The table is `reports/d2rel1/reports/sig2-release/gates.md`. Every report in its reference folder plays drop 1's
+content (`signatures` 1), and the eight copied ones keep 8c9145f's dates.
+
 ## The release-size plan for drop 1
 
 DESIGN A18.17.14 gates every drop at smoke size on every run and at full size at the release; PLAN 10.2 lists what

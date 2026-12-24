@@ -5,6 +5,15 @@ Worktree `S/wt-sig-gates`, branch `sig-gates` (from `main-ipy06f` c05a3fd). Brie
 
 ## Status (kept current; newest first)
 
+- 2026-12-24 ~22:50 UTC: **drop 2's release run 1 prepared** (main-ipy06f 8e45d24, drop 2 against drop 1, the Legion
+  held back as in drop 1): go file `tools/gates/release-run-d2-1.json`, README "Drop 2 release run 1: five machines".
+  The list holds 56 batches; eight reference batches are drop 1 run 2's own drop batches (same commands and seeds on
+  drop 1's content, nothing that plays a match changed since 8c9145f; the tiny check matched all eight field for field),
+  so five machines run 47 batches, shard 4 the cover ball's `short.medieval` live-rules row (the list misses it: the
+  tiny table read it PENDING) and shard 5 the bench (about 49-56 minutes each). Tiny check on 8e45d24: all 55 listed
+  batches exit 0; the append and the bench wait for POL's quiet window. Watch at release size: the `kinds` rows for
+  Spotting fired no shot and Overrun's answer rows no trample at 1 seed (not judged); G2-G4 read drop 1's matrix
+  (stale until X2).
 - 2026-12-24 ~19:05 UTC: **the release-size table, run 2** (below): the five shards of 8c9145f (`gates-rel2-1` to
   `-5`: every drop batch and the line ball's live rows) merged with the README's run-2 commands, run 1's six live
   baselines and its bench kept; both completeness checks printed nothing, every drop report is on content `8222bb3c`,
