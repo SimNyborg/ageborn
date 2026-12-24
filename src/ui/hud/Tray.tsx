@@ -48,6 +48,7 @@ import { unitKeywords } from '../components/keyword';
 import { KeywordInline } from '../components/KeywordChip';
 import { animate, ease, reducedMotion, scaleOf } from '../components/motion';
 import { haptic } from '../components/haptics';
+import { usePortraitPx } from '../components/portraitPx';
 import { CouncilButton } from './Council';
 import type { CouncilView } from './council';
 import { AgeGlyph, CoinIcon, HornIcon, RoleGlyph } from './icons';
@@ -237,7 +238,9 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
   const def = card.card ? c.config.content.units[card.card] : undefined;
   // queue item 46: the equipped skin's still where it has one (the provider gives the card's own portrait otherwise)
   const skin = card.card ? (c.config.sides[c.side]?.skins?.[card.card] ?? null) : null;
-  const url = usePortrait(c.portrait, card.card, card.foil, c.compact ? 72 : 88, true, skin);
+  // the portrait at the size its box shows on this screen (FACES: a fixed 72 px was upscaled about 2x on a 2x phone)
+  const [px, artEl] = usePortraitPx(c.compact ? 72 : 88);
+  const url = usePortrait(c.portrait, card.card, card.foil, px, true, skin);
   const press = useRef<Press | null>(null);
   const [pressed, setPressed] = useState(false);
   // The tip: pinned by a long-press (touch) until a tap elsewhere; hover shows it through CSS.
@@ -418,7 +421,9 @@ function Card(p: { c: HudCtx; card: HudCard; floats: Float[]; onFloat: (f: Omit<
           c.act(cancelIntent(m, c.side, card.slot));
         }}
       >
-        <span class="hud-card-art">{url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}</span>
+        <span class="hud-card-art" ref={artEl}>
+          {url ? <img src={url} alt="" draggable={false} /> : <RoleGlyph group={def.group} size={30} />}
+        </span>
         {poor ? <i class="hud-card-afford" /> : null}
         <i class="hud-card-train" aria-hidden="true" />
         <span

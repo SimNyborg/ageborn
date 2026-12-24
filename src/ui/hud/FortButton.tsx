@@ -31,6 +31,7 @@ import { signal } from '@preact/signals';
 import { FORT_KIND_KEY, FORT_PORTRAITS, FortArt, FortKindBadge } from '../components/FortGlyphs';
 import { ageHasSuppress, fortNumbers, fortTraits } from '../components/fortInfo';
 import { haptic } from '../components/haptics';
+import { usePortraitPx } from '../components/portraitPx';
 import { animate, ease, reducedMotion } from '../components/motion';
 import type { HudCtx } from './context';
 import { FORT_EDGE_LU_S, FORT_EDGE_PX, FORT_SNAP_PX, FORT_TAP_PX, type FortAim, type FortCommit } from './fortAim';
@@ -461,7 +462,9 @@ function FortSlot(p: { c: HudCtx; v: FortSlotView; def: FortDef; powerAiming: bo
   const hoverWhy = dragging && aim?.pointer && aim.snap === null && aim.over === 'lane' && !noPad ? blockedAt(aim.pointer.x) : null;
   const team = c.colors?.me;
   // The fort's own still (the same object as on the lane, A16.14.8), bare so the stone frame shows.
-  const still = usePortrait(FORT_PORTRAITS ? c.portrait : undefined, def.id, 'none', 140, false);
+  // at the size the button shows it on this screen (`portraitPx.ts`)
+  const [px, artEl] = usePortraitPx(140);
+  const still = usePortrait(FORT_PORTRAITS ? c.portrait : undefined, def.id, 'none', px, false);
 
   return (
     <div class={cls('hud-fort-slot', ready && 'is-ready', aiming && 'is-aiming')} data-testid="hud-fort-slot" data-state={v.state}>
@@ -579,7 +582,7 @@ function FortSlot(p: { c: HudCtx; v: FortSlotView; def: FortDef; powerAiming: bo
         }}
       >
         <i class="hud-fort-frame" aria-hidden="true" />
-        <span class="hud-fort-art">
+        <span class="hud-fort-art" ref={artEl}>
           <FortArt kind={kind} age={def.age} size={c.compact ? 44 : 70} src={still} {...(team ? { banner: team } : {})} />
         </span>
         <FortRing frac={v.frac} drainKey={drain} />
