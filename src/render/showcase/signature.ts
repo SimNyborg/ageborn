@@ -1092,10 +1092,12 @@ function square(p: TroopPlan, f: SigFormationShow, beats: Beat[], t0: number, re
     return at + 150 + partners.length * 90 + 300;
   };
   if (reduce) {
-    if (c) beats.push({ at: t, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: meet, y: CHARGER_ROW, pop: false });
-    if (c) beats.push({ at: t + 200, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: true })] });
-    close(t + 200);
-    t += 200 + HOLD_MS;
+    // the dummy fades out for the charger (the next move fades it back in, Reduce motion's way)
+    if (c) beats.push({ at: t, k: 'vanish', id: DUMMY_ID });
+    if (c) beats.push({ at: t + VANISH_GAP_MS, k: 'spawn', id: SIG_FOE, card: c.card, side: 1, x: meet, y: CHARGER_ROW, pop: false });
+    if (c) beats.push({ at: t + VANISH_GAP_MS + 200, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: true })] });
+    close(t + VANISH_GAP_MS + 200);
+    t += VANISH_GAP_MS + 200 + HOLD_MS;
     if (c) {
       beats.push({ at: t, k: 'events', evs: [ev('charged', { id: SIG_FOE, on: false })] });
       beats.push({ at: t + 100, k: 'vanish', id: SIG_FOE });
