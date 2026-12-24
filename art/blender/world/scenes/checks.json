@@ -257,19 +257,19 @@
  "medieval.classic": {
   "rule": {
    "back.webp": 0.0,
-   "far.webp": 0.0001,
-   "mid.webp": 0.0039,
+   "far.webp": 0.0,
+   "mid.webp": 0.0035,
    "thumb.webp": 0.0015
   },
   "sizes": {
    "back.webp": 14320,
-   "far.webp": 29740,
+   "far.webp": 29440,
    "layers.json": 3060,
-   "mid.webp": 36060,
-   "props.webp": 13442,
-   "thumb.webp": 6436
+   "mid.webp": 35218,
+   "props.webp": 13348,
+   "thumb.webp": 6458
   },
-  "total": 103058
+  "total": 101844
  },
  "medieval.harbour_town": {
   "rule": {

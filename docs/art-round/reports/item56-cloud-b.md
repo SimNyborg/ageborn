@@ -292,6 +292,7 @@ screens. The stones are still rounded rectangles at close range (crisper than be
 | 1 (PASS, nits) | kingsmoat (the Medieval lane) | Art: item 56, kingsmoat: review round 1 nits |
 | 2 | Viaduct Gorge (`industrial.viaduct_gorge`) | Art: item 56, Viaduct Gorge: REVIEW round 2 fixes |
 | 2 | Misty Moor (`medieval.misty_moor`) | Art: item 56, Misty Moor: REVIEW round 2 fixes |
+| 2 | Castle Hills (`medieval.classic`) | Art: item 56, Castle Hills: REVIEW round 2 fixes |
 
 ### Castle Hills, REVIEW round 1 and 1b
 
@@ -517,3 +518,27 @@ into five limbs of different lengths, small loose tufts along their outer halves
 berries.
 
 **Budget.** Total 85.6 KB of 110 KB; mid colour rule 0.12%.
+
+### Castle Hills, REVIEW round 2
+
+1. **The rock spur read as solar panels or a grandstand.** `_ch_spur` no longer draws runs of one width class tilted
+   by one angle. The crag is now made of limestone blocks of very different sizes, standing in columns along the walls'
+   front line. Widths come from 9 to 40 lu, so some blocks are three or four times others, and each block's height
+   follows its width, so there are no tall narrow slabs. Each column steps down the slope. Every lower block stands
+   further out on the hill and reaches into the slope there, so the crag spreads to a buttressed foot and nothing hangs
+   in the air. The top block of each column is tilted 10 to 30 degrees either way, scaled by its proportions; the
+   lower ones less. A few blocks stand proud. Turf laps over the ledges and the lowest steps, and where the hill comes
+   almost up to the walls the rock only breaks out of the slope in low blocks. Deep dark joints show between the columns
+   from a dark face behind them. One fallen block lies half sunk on the slope. The walls' battered foot stands on each
+   column's top and steps down with it.
+
+**Nits.**
+- The mill race is a straight stone channel with square ends: the water sits a step down between two coped walls of
+  dressed stone, from the pond's outlet on the left past the wheel pit, and the tail race leaves to the right. The water
+  in front of the wheel (the wheel sprite) is cut square, with the race's front wall and coping.
+- The big crown lobes (radius over 12 lu) and the crown's body on trees over 100 lu are one subdivision finer, so the
+  near oak and lime are no longer faceted at desktop 2x.
+- The mid hedgerows (`_hedgerow(..., flat=True)`) have a flatter clipped top with bumps of four sizes and a few taller
+  shrubs standing out of it, drawn from their own stream so the far hedges are unchanged.
+
+**Budget.** Total 99.5 KB of 110 KB; mid colour rule 0.39%; the fit guard passes.

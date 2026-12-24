@@ -161,8 +161,8 @@ def _crown_tree(gt, gl, gl2, gsh, x, y, z, h, seed=0, kind="oak", lean=0.0):
     gt.capsule((x, y, z - 1.0), (fx, y, fz), r0 * 1.2, r0 * 0.85)
     ccx, ccz = fx, z + h * 0.64
     # the crown's body behind the lobes, its lower half in shade (it shows between them as depth, not as holes)
-    gl2.blob((ccx, y + h * 0.1, z + h * 0.72), (h * 0.4, h * 0.1, h * 0.2), p=2.2, cuts=2)
-    gsh.blob((ccx, y + h * 0.12, z + h * 0.6), (h * 0.36, h * 0.1, h * 0.14), p=2.2, cuts=2)
+    gl2.blob((ccx, y + h * 0.1, z + h * 0.72), (h * 0.4, h * 0.1, h * 0.2), p=2.2, cuts=3 if h > 100 else 2)
+    gsh.blob((ccx, y + h * 0.12, z + h * 0.6), (h * 0.36, h * 0.1, h * 0.14), p=2.2, cuts=3 if h > 100 else 2)
     topz = z
     for k, (dx, dz, rr) in enumerate(lobes):
         r = h * rr * rnd.uniform(0.92, 1.08)
@@ -177,9 +177,11 @@ def _crown_tree(gt, gl, gl2, gsh, x, y, z, h, seed=0, kind="oak", lean=0.0):
             gt.capsule((fx, y, fz - r0 * 0.4), mid_, r0 * 0.72, r0 * 0.5)
             gt.capsule(mid_, end, r0 * 0.5, r0 * 0.3)
         n0, n1, n2 = len(gl.bm.verts), len(gl2.bm.verts), len(gsh.bm.verts)
-        gsh.blob((cx_, cy_ + r * 0.25, cz_ - r * 0.06), (r * 1.1, r * 0.75, r * 0.86), p=2.2, cuts=2)         # the underside
-        gl2.blob((cx_, cy_ - r * 0.05, cz_ + r * 0.13), (r * 1.05, r * 0.75, r * 0.76), p=2.2, cuts=2)        # the body
-        gl.blob((cx_ - r * 0.22, cy_ - r * 0.3, cz_ + r * 0.38), (r * 0.72, r * 0.55, r * 0.48), p=2.2, cuts=2)  # the lit top
+        # (item 56 review round 2 nit: the lobes faceted at desktop 2x) the big lobes one subdivision finer when large
+        cl = 3 if r > 12.0 else 2
+        gsh.blob((cx_, cy_ + r * 0.25, cz_ - r * 0.06), (r * 1.1, r * 0.75, r * 0.86), p=2.2, cuts=cl)         # the underside
+        gl2.blob((cx_, cy_ - r * 0.05, cz_ + r * 0.13), (r * 1.05, r * 0.75, r * 0.76), p=2.2, cuts=cl)        # the body
+        gl.blob((cx_ - r * 0.22, cy_ - r * 0.3, cz_ + r * 0.38), (r * 0.72, r * 0.55, r * 0.48), p=2.2, cuts=cl)  # the lit top
         # the lobe's outer edge broken into small masses (only where it is the crown's outline)
         m = rnd.randint(7, 10)
         ox, oz = cx_ - ccx, cz_ - ccz
@@ -191,7 +193,7 @@ def _crown_tree(gt, gl, gl2, gsh, x, y, z, h, seed=0, kind="oak", lean=0.0):
             q = r * rnd.uniform(0.2, 0.3)
             c = (cx_ + ct_ * r * 1.0, cy_ + rnd.uniform(-0.1, 0.2) * r, cz_ + 0.06 * r + st_ * r * 0.8)
             tone = gl if (st_ > 0.3 and ct_ < 0.55) else (gsh if st_ < -0.15 else gl2)
-            tone.blob(c, (q * 1.25, q * 0.8, q * 0.9), p=2.0, cuts=2)
+            tone.blob(c, (q * 1.25, q * 0.8, q * 0.9), p=2.0, cuts=cl)
         for g_, n_ in ((gl, n0), (gl2, n1), (gsh, n2)):
             _jitter(g_, n_, (cx_, cy_, cz_), r * 0.05, seed + k, 0.5 / max(1.0, r * 0.25))
         topz = max(topz, cz_ + r * 0.9)
@@ -220,11 +222,14 @@ def _ch_pollard(gt, gw, gw2, x, y, z, h, seed=0, lean=0.0):
     kit.note_base("tree:willow", x, y, z, h)
 
 
-def _hedgerow(g, g2, pts, r, rnd, gap=0.0, gt=None, oaks=None):
+def _hedgerow(g, g2, pts, r, rnd, gap=0.0, gt=None, oaks=None, flat=False):
     """(job 6, item 56: the audit's hedges were chains of identical round lumps at even steps) a hedgerow along (x, y, z)
     points: one continuous body whose height wanders (a swept band), looser crowns of their own sizes breaking its top
     at uneven spacing, gaps where a gate or a lost stretch is. `oaks` (a list) gets the points where a hedgerow oak
-    could stand in it."""
+    could stand in it. `flat` (the near hedges; item 56 review round 2 nit: bumps of one size along a wavy top) a
+    clipped hedge: its top run flatter, small bumps of very different sizes, a few taller shrubs standing out of it (their
+    own stream, so the other draws stay as they were)."""
+    r2 = random.Random(int(pts[0][0] * 7 + pts[0][1] * 3 + 9001))
     # resample the line every r * 0.7
     line = []
     for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
@@ -250,6 +255,8 @@ def _hedgerow(g, g2, pts, r, rnd, gap=0.0, gt=None, oaks=None):
         if len(run) < 3:
             continue
         rad = [r * (0.72 + 0.22 * math.sin(ph + i * 0.9) + 0.12 * rnd.random()) for i in range(len(run))]
+        if flat:
+            rad = [r * (0.78 + 0.09 * math.sin(ph + i * 0.37) + 0.05 * r2.random()) for i in range(len(run))]
         rad[0] *= 0.6
         rad[-1] *= 0.6
         path = [(x, y, z + rr * 0.55) for (x, y, z), rr in zip(run, rad)]
@@ -258,8 +265,14 @@ def _hedgerow(g, g2, pts, r, rnd, gap=0.0, gt=None, oaks=None):
         while i < len(run):
             x, y, z = run[i]
             rr = r * rnd.uniform(0.45, 0.85)
-            (g2 if rnd.random() < 0.5 else g).blob((x + rnd.uniform(-1, 1) * r * 0.3, y - r * 0.1, z + rad[i] * 1.05 + rr * 0.25),
-                                                   (rr * rnd.uniform(1.0, 1.5), rr * 0.7, rr * 0.8), p=2.0, cuts=2)
+            gg_, ox_, sx_ = (g2 if rnd.random() < 0.5 else g), rnd.uniform(-1, 1) * r * 0.3, rnd.uniform(1.0, 1.5)
+            if flat:
+                tall = r2.random() < 0.2
+                rr = r * (r2.uniform(1.0, 1.3) if tall else r2.choice((0.4, 0.55, 0.7, 0.85)))
+                zc_ = z + rad[i] * 1.0 + rr * (0.75 if tall else 0.3)
+                gg_.blob((x + ox_, y - r * 0.1, zc_), (rr * (0.95 if tall else sx_ * 1.2), rr * 0.7, rr * (1.1 if tall else 0.7)), p=2.0, cuts=2)
+            else:
+                gg_.blob((x + ox_, y - r * 0.1, z + rad[i] * 1.05 + rr * 0.25), (rr * sx_, rr * 0.7, rr * 0.8), p=2.0, cuts=2)
             i += rnd.randint(2, 5)
         if oaks is not None and len(run) > 8:
             oaks.append(run[rnd.randint(2, len(run) - 3)])
@@ -432,33 +445,105 @@ def _ch_spur(pt, rnd):
         # the walls' feet (the low tower and the wall stepping down on the left, the front)
         return cz + (-28.0 if x < 318 else (-14.0 if x < 344 else -2.5))
 
-    tilt = math.tan(math.radians(20.0))
-    # the tilted bed tops along the crag's top: (x0, x1); the gate's ramp between 430 and 455
-    runs, x = [], 282.0
-    while x < 616.0:
-        w = rnd.uniform(18.0, 34.0)
-        x1 = min(622.0, x + w)
-        if x < 430.0 < x1:
-            x1 = 430.0
-        runs.append((x, x1))
-        x = 455.0 if x1 == 430.0 else x1
-    joints = [r[1] for r in runs[:-1] if r[1] != 430.0]
+    # (item 56 review round 2 #1: the bed runs, all one width class and all tilted 20 degrees, read as a row of leaning
+    # panels, a grandstand or a collapsed roof) the crag as blocks of limestone of very different sizes stacked under the
+    # walls: columns along the walls' front line, each of one to three blocks from the hill's surface up to the walls'
+    # foot, each block its own width (some three times others), height and tilt (10 to 30 degrees, either way); deep dark
+    # joints between them (a dark backing face behind the blocks); a few blocks standing proud; one fallen on the slope;
+    # turf lapping over the lower ledges, so the rock grows out of the hill; the walls' battered foot on its top
+    from world.common import _jitter
+    tones = (pt.g(0x6C675F, outline=0.35), pt.g(0x615C55, outline=0.35), pt.g(0x76716A, outline=0.35), pt.g(0x57534D, outline=0.35))
+    gjo = pt.g(0x24221F, outline=0.0, highlight=False)
+    gturf, gturf2 = pt.g(CH["meadow"], outline=0.0), pt.g(mixc(CH["meadow"], CH["meadow_dk"], 0.5), outline=0.0)
+
+    def ground(x, y):
+        z = _ch_hill_z(x, y)
+        return z if z is not None else hz0
+
+    widths = (9.0, 13.0, 18.0, 24.0, 24.0, 30.0, 34.0, 40.0)
+    cols, x = [], 300.0
+    while x < 592.0:
+        w = rnd.choice(widths)
+        if x < 433.0 < x + w:                             # the gate's ramp cut between 433 and 452
+            w = 433.0 - x
+        if w > 2.0:
+            cols.append((x, x + w))
+        x = 452.0 if 433.0 <= x + w < 452.0 else x + w + rnd.uniform(0.6, 2.2)
+    tops = {}
+    joints = []
+    n_blk = 0
+    for ci, (x0, x1) in enumerate(cols):
+        xm = (x0 + x1) / 2
+        yy = yf(xm)
+        a_ = ang(xm)
+        ztop = foot(xm) - rnd.uniform(0.5, 4.0)
+        zg = min(ground(xx_, yy + dy_) for xx_ in (x0, xm, x1) for dy_ in (-16.0, -6.0, 6.0))   # the lowest ground under it
+        tops[ci] = (x0, x1, ztop)
+        joints.append(x1)
+        # the column steps down the slope: each lower block stands further out on the hill (toward the camera) and a
+        # little wider, its foot buried in the slope there, so the crag spreads to a buttressed base, never a hanging
+        # pillar; block heights follow their widths (no tall narrow slabs)
+        hb = max(14.0, min(34.0, (x1 - x0) * rnd.uniform(0.7, 1.1)))
+        zt_, li, yb = ztop, 0, yy + 6.0
+        zs = [zg - 9.0, ztop]
+        while li < 3 and yb > yy - 22.0:
+            zgb = min(ground(xx_, yb - 8.0) for xx_ in (x0, xm, x1))
+            if zt_ < zgb + 5.0:
+                break
+            last = li == 2 or yb - 9.0 <= yy - 22.0
+            zbot = max(zgb - 8.0, zt_ - hb * rnd.uniform(0.75, 1.25)) if (zt_ - hb * 1.6 > zgb and not last) else zgb - 8.0
+            zstep = max(zgb - 8.0, zt_ - hb * rnd.uniform(0.75, 1.25)) if not last else zbot   # the next block's top
+            zbot = zgb - 8.0                                # every block reaches into the slope (none hangs)
+            proud = 4.0 if rnd.random() < 0.18 else 0.0
+            tilt = rnd.choice((-1, 1)) * rnd.uniform(10.0, 30.0)
+            w_ = (x1 - x0) * rnd.uniform(0.75, 1.15) * (1.0 + 0.05 * li)
+            hh_ = (zt_ - zbot) / 2 + 0.6
+            g = tones[(ci * 3 + li + n_blk) % 4]
+            g.bm.verts.ensure_lookup_table()
+            n0 = len(g.bm.verts)
+            box(g, (xm + (x1 - x0) * rnd.uniform(-0.15, 0.15) * min(li, 1), yb - proud, (zt_ + zbot) / 2), (w_ / 2, 10.0 - 2.0 * li, hh_), p=14.0, cuts=2,
+                rot=(0, tilt * min(1.0, w_ / (2.0 * hh_ + 1e-3)) * (0.7 if li == 0 else 0.4), a_), taper=(1.0, rnd.uniform(0.8, 0.96)), shift=(rnd.uniform(-0.12, 0.12), 0.0))
+            _jitter(g, n0, (xm, yb, (zt_ + zbot) / 2), 0.05, 9500 + n_blk, 0.06)
+            n_blk += 1
+            if li == 0:
+                zs = [zbot, zt_]
+            if li and rnd.random() < 0.45:                  # turf lapping over the ledge
+                (gturf if n_blk % 2 else gturf2).blob((xm + rnd.uniform(-4, 4), yb - 9.0, zt_ - 0.5), (w_ * rnd.uniform(0.3, 0.5), 5.0, 2.4), p=1.8, cuts=2)
+            zt_ = zstep + rnd.uniform(1.0, 4.0)
+            yb -= rnd.uniform(7.0, 11.0)
+            li += 1
+        layers = 1
+        # where the hill stands nearly as high as the walls' foot, the rock breaks out of the slope just below them
+        if ztop - zg < 14.0 and rnd.random() < 0.75:
+            for (dy_, hmin, hmax) in ((-11.0, 6.0, 13.0), (-22.0, 4.0, 9.0)):
+                if dy_ < -15.0 and rnd.random() < 0.5:
+                    continue
+                y2 = yy + dy_
+                zg2 = ground(xm, y2)
+                w2 = (x1 - x0) * rnd.uniform(0.6, 1.1)
+                hgt = rnd.uniform(hmin, hmax)
+                g = tones[(ci + n_blk) % 4]
+                g.bm.verts.ensure_lookup_table()
+                n0 = len(g.bm.verts)
+                box(g, (xm + rnd.uniform(-2, 2), y2, zg2 + hgt / 2 - 3.0), (w2 / 2, 7.0, hgt / 2 + 3.0), p=14.0, cuts=2,
+                    rot=(rnd.uniform(-10, 10), rnd.choice((-1, 1)) * rnd.uniform(10, 30) * min(1.0, 18.0 / max(8.0, w2)), a_), taper=(1.0, 0.85))
+                _jitter(g, n0, (xm, y2, zg2), 0.05, 9700 + n_blk, 0.06)
+                n_blk += 1
+                gturf.blob((xm + rnd.uniform(-4, 4), y2 - 5.0, zg2 + 1.0), (w2 * 0.45, 5.0, 2.0), p=1.8, cuts=2)
+        # turf lapping over the lowest ledge
+        if rnd.random() < 0.7:
+            tz = zs[0] + 3.0
+            (gturf if ci % 2 else gturf2).blob((xm + rnd.uniform(-3, 3), yy - 3.0, min(tz, zg + 9.0)), ((x1 - x0) * rnd.uniform(0.35, 0.6), 6.0, 2.6),
+                                               p=1.8, cuts=2)
+    # the dark joints: a backing face behind the blocks, from the hill up to the walls' foot
 
     def top(x):
-        if 430.0 < x < 455.0:
-            return cz - 14.0
-        for (x0, x1) in runs:
-            if x0 <= x <= x1:
-                z = foot(x0 + 0.5) + 1.5 - tilt * (x - x0)
-                if x > 566.0:
-                    # (the crag's end breaks down in ledges, each a bed's end)
-                    z = min(z, foot(x) - 6.0 - 9.0 * math.floor((x - 566.0) / 8.0) - (x - 566.0) % 8.0 * 0.5)
-                return z
-        return cz - 60.0
+        for (x0, x1, zt) in tops.values():
+            if x0 - 1.2 <= x <= x1 + 1.2:
+                return zt
+        return cz - 14.0 if 433.0 <= x <= 452.0 else foot(x) - 3.0
 
-    zb = cz - 66.0
-
-    def strips(g, lo, hi, dy, depth=0.4, step=2.0, xa=282.0, xb=622.0):
+    def strips(g, lo, hi, dy, depth=0.4, step=2.0, xa=298.0, xb=594.0):
         """Quads every `step` lu along the walls' front line between the curves lo(x) and hi(x) (skipped where hi <=
         lo), each turned to the line, `dy` in front of it."""
         x = xa
@@ -473,65 +558,33 @@ def _ch_spur(pt, rnd):
                 g.slab(q, yy, depth, rot=(0, 0, ang(xm)), origin=(xm, yy, 0.0))
             x = x2
 
-    # the walls' battered foot behind the rock's top: its stone goes down into each dip
-    strips(pt.g(0x9A9284, outline=0.0), lambda x: max(top(x) - 3.0, foot(x) - 9.0), lambda x: foot(x) + 0.5, -0.4, depth=1.0, xb=586.0)
-    # the mass: one face along the walls' front line, its top the bed tops
-    # (each run of the face its own tone and its beds offset a little at the joints: faulted, not ruled)
-    faces = (pt.g(0x4E4A44, outline=0.0), pt.g(0x57524B, outline=0.0), pt.g(0x47433E, outline=0.0))
-    off = [rnd.uniform(-3.0, 3.0) for _ in runs]
-
-    def run_of(x):
-        for i, (x0, x1) in enumerate(runs):
-            if x0 <= x < x1:
-                return i
-        return len(runs) - 1
-
-    for i, (x0, x1) in enumerate(runs):
-        strips(faces[(i * 2 + (i // 3)) % 3], lambda x: zb, top, -1.2, depth=2.0, step=1.5, xa=x0, xb=x1)
-    # the beds: bands of the second tone, each with its dark bedding line and the lit ledge over it
-    gb2 = pt.g(0x45413C, outline=0.0, highlight=False)
-    gln = pt.g(0x2C2926, outline=0.0, highlight=False)
-    gld = pt.g(0x7C766B, outline=0.0, highlight=False)
-    w0 = 125.0
-    k = 0
-    while w0 > -40.0:
-        H = rnd.uniform(9.0, 14.0)
-        base = lambda x, w=w0: cz + w - tilt * (x - 282.0) + off[run_of(x)]          # noqa: E731
-        if k % 2:
-            strips(gb2, lambda x, b=base, h=H: b(x) - h, lambda x, b=base: min(b(x), top(x) - 0.3), -2.6)
-        gaps = [(g0, g0 + rnd.uniform(6, 20)) for g0 in (rnd.uniform(282, 600) for _ in range(3))]
-        cut = lambda x, gs=gaps: any(a_ <= x <= b_ for (a_, b_) in gs)          # noqa: E731
-        strips(gln, lambda x, b=base: b(x) - 1.3, lambda x, b=base, c=cut: -1e9 if c(x) else min(b(x), top(x) - 1.0), -2.8)
-        strips(gld, lambda x, b=base: b(x), lambda x, b=base, c=cut: -1e9 if c(x) else min(b(x) + 1.0, top(x) - 1.0), -2.8)
-        w0 -= H
-        k += 1
-    # the lit edge along the crag's top
-    strips(pt.g(0x958F83, outline=0.0, highlight=False), lambda x: top(x) - 1.6, top, -3.0)
-    # the joints: dark clefts from each step down the face, wide at the top, slanting across the beds
-    gjo = pt.g(0x262422, outline=0.0, highlight=False)
-    for jx in joints:
-        d = rnd.uniform(26.0, 46.0)
-        zt = top(jx - 0.01)
-        zn = top(jx + 0.01)
-        yy = yf(jx) - 3.2
-        gjo.slab([(jx - 0.6 - d * 0.36, zt - d), (jx + 0.2 - d * 0.36, zt - d), (jx + 2.2, zn), (jx - 2.4, zt + 0.4)], yy, 0.5,
-                 rot=(0, 0, ang(jx)), origin=(jx, yy, 0.0))
-    # the outline round the crag's top and ends (its silhouette against the walls' foot and the hill)
-    strips(pt.g(0x2E2B28, outline=0.0, highlight=False), lambda x: top(x), lambda x: top(x) + 0.7, -1.4)
+    strips(gjo, lambda x: ground(x, yf(x) - 6.0) - 4.0, lambda x: top(x) - 0.5, 9.0, depth=1.0, step=3.0)
+    # the walls' battered foot on the rock's top: its stone goes down to each block
+    strips(pt.g(0x9A9284, outline=0.0), lambda x: top(x) - 1.5, lambda x: foot(x) + 0.5, -0.4, depth=1.0)
+    # one block fallen from the crag, lying on the slope below it, half sunk
+    fx_, fy0 = 516.0, yf(516.0) - 26.0
+    fz_ = ground(fx_, fy0)
+    g = tones[1]
+    g.bm.verts.ensure_lookup_table()
+    n0 = len(g.bm.verts)
+    box(g, (fx_, fy0, fz_ + 1.0), (8.0, 6.0, 4.6), p=14.0, cuts=2, rot=(6, 9, ang(fx_) - 20))
+    _jitter(g, n0, (fx_, fy0, fz_), 0.05, 9900, 0.06)
+    gturf2.blob((fx_ + 2.0, fy0 - 4.0, fz_ - 1.0), (13.0, 5.0, 2.4), p=1.8, cuts=2)
     # the ramp cut up the rock to the gate, its floor the road's, its cheeks dark
     gy = yf(442.5) - 4.0
+    zb = cz - 66.0
     pt.g(CH["road"], outline=0.3).slab([(432, zb), (453, zb), (449.0, cz - 3.0), (436.0, cz - 3.0)], gy, 2.0,
                                         rot=(0, 0, CH_CASTLE_YAW), origin=(442.5, gy, 0.0))
-    # scree fans spilling from the clefts down the slope, from the rock's foot
+    # scree fans spilling from the joints down the slope
     gsc, gsc2 = pt.g(0x8A867C, outline=0.2), pt.g(0x77736B, outline=0.2)
-    for jx in joints[::2]:
-        fx = jx - 8.0
+    for jx in joints[1::3]:
+        fx = jx - 4.0
         za = _ch_hill_z(fx, yf(fx) - 6.0)
         if za is None:
             continue
-        for j in range(46):
+        for j in range(30):
             t = rnd.random() ** 0.6
-            zz = za - 0.5 - t * 14.0
+            zz = za - 2.0 - t * 14.0
             xx = fx + rnd.uniform(-1, 1) * (2.0 + t * 8.0)
             fy_ = _front_y(xx, zz, hx, hy, hz0, hrx, hry, hh)
             if fy_ is not None:
@@ -883,10 +936,16 @@ def ch_mid(st, P):
     gwr = pt.g(CH["water"], finish="gloss", outline=0.3)
     gfm = pt.g(0xEEF2F2, outline=0.3)
     x0r = px + prx - 8
-    box(gwr, ((x0r + wx + wr) / 2, wy - 1, pz - 0.4), ((wx + wr - x0r) / 2, 6.0, 0.8), p=6, cuts=1)
+    # (item 56 review round 2 nit: a race with rounded ends) a straight stone channel with square ends: the water a
+    # step down between two coped walls of dressed stone from the pond's outlet past the wheel pit
+    ex0, _ey0 = kit._at(mx, my, 38, -14, myaw)
+    box(gwr, ((x0r + wx + wr) / 2, wy - 1, pz - 0.4), ((wx + wr - x0r) / 2, 6.0, 0.8), p=24, cuts=1)
+    gcp = pt.g(CH["stone"], outline=0.4)
     for yy in (wy - 7.4, wy + 5.2):
-        box(gst2, ((x0r + wx - wr) / 2 + 2, yy, pz + 0.6), ((wx - wr - x0r) / 2 + 2, 1.4, 1.6), p=6, cuts=1)
-    box(gst2, (wx + wr + 4, wy - 7.4, pz), (4, 1.4, 1.6), p=6, cuts=1)
+        box(gst2, ((x0r + ex0) / 2, yy, pz + 0.4), ((ex0 - x0r) / 2, 1.4, 1.4), p=24, cuts=1)
+        box(gcp, ((x0r + ex0) / 2, yy - 0.2, pz + 2.0), ((ex0 - x0r) / 2 + 0.4, 1.8, 0.4), p=24, cuts=1)    # the coping
+    for xe in (x0r, ex0):                                                                                # the square ends
+        box(gst2, (xe, wy - 1.1, pz + 0.4), (1.4, 6.4, 1.4), p=24, cuts=1)
     gsl = pt.g(CH["wood_dk"], outline=0.4)
     sx = x0r + 14
     for yy in (wy - 7.4, wy + 5.2):
@@ -899,8 +958,8 @@ def ch_mid(st, P):
         gfm.blob((wx + rnd.uniform(-wr * 0.8, wr * 0.9), wy - 5 - rnd.uniform(0, 2), pz + rnd.uniform(0.0, 1.4)), (rnd.uniform(3, 5), 1.6, rnd.uniform(1.2, 2.2)),
                  p=2.0, cuts=2)
     ex, ey = kit._at(mx, my, 38, -14, myaw)
-    box(gwr, ((wx + wr + ex) / 2, wy - 1, pz - 0.6), ((ex - wx - wr) / 2 + 3, 5.0, 0.7), p=6, cuts=1)
-    box(gwr, (ex + 3, (wy + my + 40) / 2, pz - 0.8), (5.0, (my + 40 - wy) / 2, 0.7), p=6, cuts=1)
+    box(gwr, ((wx + wr + ex) / 2, wy - 1, pz - 0.6), ((ex - wx - wr) / 2 + 3, 5.0, 0.7), p=24, cuts=1)
+    box(gwr, (ex + 3, (wy + my + 40) / 2, pz - 0.8), (5.0, (my + 40 - wy) / 2, 0.7), p=24, cuts=1)
     box(gwd, (ex + 3, wy + 2, pz + 0.8), (8, 3.0, 0.7), p=5, cuts=1)
     # 3. the timber-framed farm: the house with its smoking chimney, a barn in vertical boards under a roof with eaves,
     # haystacks, a fence
@@ -973,7 +1032,7 @@ def ch_mid(st, P):
             yy = y + 7.0 * math.sin(x * 0.011 + x0) + rnd.uniform(-2, 2)
             pts.append((x, yy, G.at(x, yy, 46.0) - 1.2))
             x += rnd.uniform(30, 52)
-        _hedgerow(ghe if x0 % 2 else ghe2, ghe2, pts, r, rnd, gap=0.38)
+        _hedgerow(ghe if x0 % 2 else ghe2, ghe2, pts, r, rnd, gap=0.38, flat=True)
     # 5. the orchard on the right: apple trees of different ages in rows, one gap where a tree has gone, and a well
     gfr, gfr2 = pt.g(CH["oak_lt"], outline=0.0, highlight=False), pt.g(CH["oak"], outline=0.0, highlight=False)
     with kit.planted():
@@ -1040,8 +1099,12 @@ def _wheel(rig):
     # (item 56 review round 1 #4: the wheel stood on grass at game scale) the race's water in front of the wheel's foot,
     # lit (the sky's value), and the white spill where the paddles throw it downstream
     wa = Geo()
-    box(wa, (0, -7.8, 2.7), (wr + 4, 3.8, 2.7), p=8, cuts=1)
+    box(wa, (0, -7.8, 2.7), (wr + 5, 3.8, 2.7), p=24, cuts=1)
     rig.part("all", wa, hx(CH["water"]), outline=0.4)
+    cp = Geo()                                       # (review round 2 nit) the race's front wall and coping, square cut
+    box(cp, (0, -12.0, 2.2), (wr + 5, 0.9, 2.2), p=24, cuts=1)
+    box(cp, (0, -12.2, 4.6), (wr + 5, 1.3, 0.45), p=24, cuts=1)
+    rig.part("all", cp, hx(CH["stone"]), outline=0.4)
     rnd = random.Random(851)
     fm = Geo()
     for k in range(9):
