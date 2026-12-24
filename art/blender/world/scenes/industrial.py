@@ -98,6 +98,10 @@ def viaduct(P, x0, x1, y, z_deck, n, foot=-30.0, depth=16.0):
         gl.slab(ring, y - depth / 2 - 0.4, 0.8)
     box(gl, ((x0 + x1) / 2, y - 0.6, z_deck + 2.0), ((x1 - x0) / 2 + 4, depth / 2 + 1.4, 2.2), p=6, cuts=1)
     box(gb, ((x0 + x1) / 2, y + 3, z_deck + 7.5), ((x1 - x0) / 2 + 2, 2.6, 3.6), p=6, cuts=1)
+    # (job 6) an abutment at each end: the deck lands on masonry founded in the embankment, not in the air
+    for ax, sgn in ((x0, -1), (x1, 1)):
+        box(gb, (ax + sgn * (pier / 2 + 10), y, (foot + z_deck) / 2), (12, depth / 2 + 1.6, (z_deck - foot) / 2 + 1.0), p=7, taper=(1.3, 1.0), cuts=2)
+        box(gl, (ax + sgn * (pier / 2 + 10), y - 0.6, z_deck + 2.0), (13.2, depth / 2 + 1.4, 2.2), p=6, cuts=1)
 
 
 def gas_holder(P, x, y, z, r, h, fill=0.7):
@@ -131,9 +135,11 @@ def shed_row(P, x0, n, y, z, w, h, d, roof=None):
             box(gw, (cx + w * (0.3 + 0.4 * k), y - d / 2 - 0.3, z + h * 0.5), (w * 0.08, 0.6, h * 0.28), p=5, cuts=1)
 
 
-def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=True, seed=0, smoke=0, wall=None, loom=False):
-    """A row of two-storey terraced houses: brick fronts, slate roofs, chimney pots, doors and windows. `wall` gives
-    other fronts (job 5: stone), `loom` a weavers' row's long band of windows along the top floor."""
+def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=True, seed=0, smoke=0, wall=None, loom=False, ground=None):
+    """A row of two-storey terraced houses: brick fronts, slate roofs, chimney stacks on the party walls, doors and
+    windows. `wall` gives other fronts (job 5: stone), `loom` a weavers' row's long band of windows along the top floor.
+    With `ground` (job 6: a kit.Ground) each house stands on the ground under it, its floor at its highest corner and a
+    plinth down to its lowest, so a row climbing a hill steps with the slope (`z` and `step` then go unused)."""
     rnd = random.Random(seed)
     wa, wb = wall or (K["brick"], K["brick_dk"])
     gb, gb2 = P.g(wa, outline=0.5), P.g(wb, outline=0.5)
@@ -142,18 +148,29 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
     gp = P.g(K["copper"], outline=0.3)
     gw = P.g(K["window"], outline=0.0, highlight=False)
     gs = P.g(K["cream"], outline=0.0)
-    lit = []
+    gpl = P.g(dk(wb, 0.12), outline=0.4)
+    lit, tops = [], []
+    rh = d * 0.5
     for i in range(n):
         cx = x0 + i * w
         zz = z + i * step
+        if ground is not None:
+            fz = kit.footprint_z(ground, cx, y, w, d)
+            if fz is None:
+                continue
+            zz, zf = fz
+            if zz - zf > 0.4:
+                box(gpl, (cx, y, (zz + zf) / 2), (w / 2 + 0.2, d / 2 + 0.4, (zz - zf) / 2 + 0.6), p=6, cuts=1)
+            kit.note_base("terrace", cx, y, zf - 0.5, top=zz, row=True)
+            kit.note_building(cx, y, zz, w, d, 0.0)
         (gb if i % 2 else gb2).blob((cx, y, zz + h / 2), (w / 2 - 0.4, d / 2, h / 2), p=8, cuts=2)
-        rh = d * 0.5
         kit.gable_roof(gr, cx, y, zz + h - 0.3, w + 0.4, d, rh, oh=0.8)   # job 6: one roof line along the row
         if i % 2 == 0:              # a stack on the party wall, at the ridge, its pots on top
             sx = cx + w / 2
             box(gc, (sx, y + 1, zz + h + rh * 0.5 + 2), (3.0, 2.4, rh * 0.5 + 3.4), p=6, cuts=1)
             for k in (-1, 1):
                 cyl(gp, (sx + k * 1.4, y + 1, zz + h + rh + 5), (sx + k * 1.4, y + 1, zz + h + rh + 8), 0.9, bevel=0.2, segs=8)
+            tops.append((sx, y + 1, zz + h + rh + 10))
         fy = y - d / 2 - 0.3
         box(gw, (cx - w * 0.22, fy, zz + h * 0.22), (w * 0.09, 0.6, h * 0.2), p=5, cuts=1)
         box(gs, (cx - w * 0.22, fy, zz + h * 0.44), (w * 0.12, 0.7, 1.0), p=4, cuts=1)
@@ -170,10 +187,9 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
                 lit.append((wx, fy, wz))
     for p in lit:
         st.light(p, 4.5)
-    for i in range(smoke):
-        cx = x0 + (1 + i * 3) * w
-        st.amb("emit", "fx.p.smoke", (cx + w * 0.3, y + 4, z + (1 + i * 3) * step + h * 1.3 + 12), rate=0.45, speed=10, scale=1.0,
-               tint=lt(K["smoke"], 0.2), alpha=0.4, life=2600)
+    for i in range(min(smoke, len(tops))):
+        st.amb("emit", "fx.p.smoke", tops[min(len(tops) - 1, i * 2)], rate=0.45, speed=10, scale=1.0, tint=lt(K["smoke"], 0.2), alpha=0.4,
+               life=2600)
 
 
 def foundry(P, x0, L, y, z, h, d):
@@ -264,46 +280,68 @@ def far(st, P):
     kit.hill(g, -120, 330, -10, 300, 90, 170, seed=2, jag=0.05, p=2.4)
     kit.hill(g, 1380, 330, -10, 300, 90, 160, seed=3, jag=0.05, p=2.4)
     kit.hill(g, 620, 380, -20, 520, 90, 80, seed=4, jag=0.04, p=2.2)
-    gd = pt.g(hz(K["hill_dk"], 0.06), outline=0.0)
-    for i in range(70):
-        x = rnd.uniform(-260, 1460)
-        kit.round_bush(gd, x, rnd.uniform(240, 280), rnd.uniform(5, 9), seed=100 + i, z=rnd.uniform(30, 100))
-    # the chapel on the left hill and terraces climbing its flank
+    # job 6: the valley floor the sheds, the foundry and the pithead stand on (the strip had none under them)
+    box(pt.g(hz(K["grass_dk"], 0.1), outline=0.0), (600, 300, 4), (1100, 150, 6), p=6, cuts=2)
+    G = kit.Ground(*[grp for key, grp in pt.groups.items()])
+    # job 6: the valley sides' fields, walled in dry stone that follows the ground, and trees in clumps along the walls
+    # and down the flanks (in place of 70 bushes at random heights, many of them in the air over the valley). Nothing on
+    # the railway's embankments (x -270..-30 and 1220..1460, depth 262..318), which are built after the ground.
+    gwl = pt.g(hz(K["stone"], 0.16), outline=0.0)
+    for k, (x0, x1, y) in enumerate(((-260, -90, 352), (-250, 120, 384), (1180, 1460, 356), (1100, 1460, 388))):
+        kit.wall_on(gwl, G, x0, x1, y, h=3.4, seed=40 + k, block=7.0)
+    gt = pt.g(hz(K["wood"], 0.14), outline=0.0)
+    gl, gl2 = pt.g(hz(K["grass_dk"], 0.08), outline=0.2), pt.g(hz(0x5E6A4C, 0.1), outline=0.2)
+    keep_out = ((-270, -30, 240, 320), (1220, 1460, 240, 320), (-240, -80, 320, 346), (1300, 1460, 320, 346),
+                (-62, -18, 312, 346))     # the embankments, the rows and the chapel
+    k = 0
+    for (x, y) in kit.scatter(-260, 1460, 240, 420, 90, seed=311, clusters=14, gap=9):
+        z = G.z(x, y)
+        if z is None or z < 30 or any(a < x < b and c < y < d for a, b, c, d in keep_out):
+            continue
+        kit.tree(gt, gl, gl2, x, y, z - 1, rnd.uniform(20, 34), preset=("broadleaf", "oak", "plane")[k % 3], seed=3100 + k)
+        k += 1
+    # the chapel on the left hill's top; a row of terraces at the foot of each embankment and one on each hilltop behind,
+    # each house on the ground under it (job 6: the rows were built 50 lu under the hill's surface; two roofs showed)
     gs = pt.g(K["stone"], outline=0.4)
-    box(gs, (-40, 250, 150), (16, 10, 14), p=7, cuts=2)
-    cyl(gs, (-58, 250, 140), (-58, 250, 196), 6, 5, bevel=0.4, segs=10)
-    pt.g(K["slate"], outline=0.4).lathe([(0, 0), (7, 0), (0.4, 30), (0, 31)], (-58, 250, 196), (-58, 250, 227), segs=8)
-    kit.gable_roof(pt.g(K["slate"], outline=0.4), -40, 250, 163.7, 32, 20, 13, oh=1.0)   # job 6: the nave's gable
-    terrace_row(pt, st, -230, 6, 270, 70, w=20, h=18, d=14, step=9, lights=True, seed=1)
-    # (job 5: the right flank's row is stone weavers' cottages with their long top-floor windows, not a second brick row)
-    terrace_row(pt, st, 1180, 6, 270, 110, w=20, h=18, d=14, step=-7, lights=True, seed=2, wall=(K["stone"], dk(K["stone"], 0.1)), loom=True)
+    cz, _ = kit.footprint_z(G, -40, 330, 32, 20)
+    box(gs, (-40, 330, cz + 14), (16, 10, 14), p=7, cuts=2)
+    cyl(gs, (-58, 330, cz - 4), (-58, 330, cz + 52), 6, 5, bevel=0.4, segs=10)
+    pt.g(K["slate"], outline=0.4).lathe([(0, 0), (7, 0), (0.4, 30), (0, 31)], (-58, 330, cz + 52), (-58, 330, cz + 83), segs=8)
+    kit.gable_roof(pt.g(K["slate"], outline=0.4), -40, 330, cz + 27.7, 32, 20, 13, oh=1.0)   # job 6: the nave's gable
+    # (the hills' faces under the embankments are too steep for a street: a row there stood on stilts)
+    terrace_row(pt, st, -226, 7, 336, 0, w=20, h=18, d=14, lights=True, seed=5, ground=G)
+    # (job 5: the right hill's row is stone weavers' cottages with their long top-floor windows, not more brick)
+    terrace_row(pt, st, 1316, 7, 336, 0, w=20, h=18, d=14, lights=True, seed=6, wall=(K["stone"], dk(K["stone"], 0.1)), loom=True, ground=G)
     # saw-tooth weaving sheds and a foundry hall on the valley floor (below the viaduct's deck)
     shed_row(pt, 210, 8, 196, 10, 28, 34, 24)
-    foundry(pt, 760, 186, 192, 14, 38, 26)
+    foundry(pt, 760, 186, 192, 10, 38, 26)
     # the viaduct across the valley
     viaduct(pt, DECK["x0"], DECK["x1"], DECK["y"], DECK["z"], 13, foot=-10)
     # the embankments where the viaduct meets the valley sides
     ge = pt.g(hz(K["hill"], 0.04), outline=0.0)
-    for x, seed in ((-150, 21), (1340, 22)):
-        rock(ge, (x, 290, 40), (120, 26, 104), seed=seed, jag=0.04, p=2.4)
+    for x, seed in ((-140, 21), (1330, 22)):   # (job 6: level-topped at the deck, as an embankment is)
+        rock(ge, (x, 290, 40), (120, 26, 104), seed=seed, jag=0.03, p=3.4)
     # chimneys with their smoke
     # (job 5: three, of three heights, in place of five; the mill's own chimney stands near on the right)
     for x, y, z, h, r in ((150, 330, 20, 230, 11.0), (470, 340, 10, 270, 13.0), (1290, 300, 80, 170, 9.0)):
-        top = chimney(pt, x, y, z, h, r)
+        zg = G.z(x, y) - 2.0     # job 6: on the ground under it, its top where it was
+        top = chimney(pt, x, y, zg, z + h - zg, r)
         st.amb("emit", "fx.p.smoke", top, rate=0.9, speed=12, scale=2.6, tint=lt(K["smoke"], 0.1), alpha=0.5, life=3600)
     # gas holders
-    gas_holder(pt, 660, 360, 10, 54, 108, fill=0.62)
-    gas_holder(pt, 1180, 352, 30, 44, 90, fill=0.82)
+    for x, y, z, r, h, fill in ((660, 360, 10, 54, 108, 0.62), (1180, 352, 30, 44, 90, 0.82)):
+        zg = G.z(x, y - r * 0.9) - 2.0      # job 6: its front columns on the ground, its top where it was
+        gas_holder(pt, x, y, zg, r, z + h - zg, fill=(z + h * fill - zg) / (z + h - zg))
     # the pithead winding tower (the wheel turns as a prop)
     gi = pt.g(K["iron_dk"], outline=0.4)
     wx, wy, wz = WHEEL
+    pz = G.z(wx, wy) - 1.0            # job 6: the headframe's legs and the winding house on the valley floor
     for dx in (-18, 18):
-        gi.capsule((wx + dx, wy, 20), (wx + dx * 0.25, wy, wz - 6), 2.2)
-    gi.capsule((wx - 18, wy + 10, 20), (wx, wy, wz - 6), 1.8)
+        gi.capsule((wx + dx, wy, pz), (wx + dx * 0.25, wy, wz - 6), 2.2)
+    gi.capsule((wx - 18, wy + 10, pz), (wx, wy, wz - 6), 1.8)
     for t in (0.35, 0.65):
-        gi.capsule((wx - 18 * (1 - t * 0.75), wy, 20 + (wz - 26) * t), (wx + 18 * (1 - t * 0.75), wy, 20 + (wz - 26) * t), 1.2)
-    box(pt.g(K["brick_dk"], outline=0.5), (wx + 30, wy - 4, 34), (22, 14, 16), p=7, cuts=2)
-    st.light((wx + 30, wy - 18, 34), 5)
+        gi.capsule((wx - 18 * (1 - t * 0.75), wy, pz + (wz - 6 - pz) * t), (wx + 18 * (1 - t * 0.75), wy, pz + (wz - 6 - pz) * t), 1.2)
+    box(pt.g(K["brick_dk"], outline=0.5), (wx + 30, wy - 4, pz + 15), (22, 14, 16), p=7, cuts=2)
+    st.light((wx + 30, wy - 18, pz + 15), 5)
     # windows of the sheds light up at night
     for x in (300, 420, 560, 820, 920):
         st.light((x, 186, 36), 5)
@@ -318,13 +356,16 @@ def mid(st, P):
     for i in range(15):
         x = -300 + i * 130
         rock(g, (x, 80, 8), (96, 60, 38 + rnd.uniform(0, 10)), seed=i, jag=0.05, p=2.4)
+    G = kit.Ground(g)
     gg = pt.g(K["grass_dk"], finish="hair", outline=0.3)
-    for i in range(60):
-        kit.round_bush(gg, rnd.uniform(-250, 1450), rnd.uniform(26, 44), rnd.uniform(4, 7), seed=1000 + i, z=rnd.uniform(36, 46),
-                       flat=0.6)
-    # terraced rows on the bank, left and right
-    terrace_row(pt, st, -240, 9, 76, 38, w=30, h=30, d=22, step=1.6, seed=3, smoke=2)
-    terrace_row(pt, st, 1066, 7, 76, 40, w=30, h=30, d=22, step=-1.2, seed=4, smoke=1)
+    # job 6: tufts in clumps on the bank's surface (they were at random heights, some in the air)
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 26, 44, 60, seed=1000, clusters=14, gap=6)):
+        z = G.z(x, y)
+        if z is not None:
+            kit.round_bush(gg, x, y, rnd.uniform(4, 7), seed=1000 + i, z=z - 1.5, flat=0.6)
+    # terraced rows on the bank, left and right, each house on the bank under it
+    terrace_row(pt, st, -240, 9, 76, 38, w=30, h=30, d=22, seed=3, smoke=2, ground=G)
+    terrace_row(pt, st, 1066, 7, 76, 40, w=30, h=30, d=22, seed=4, smoke=1, ground=G)
     # the cotton mill by the canal (job 5: Iron Valley's landmark, its roof over the viaduct's deck) and the mill's own
     # chimney at the bank's front (the near piece), smoking
     cotton_mill(pt, st, 886, 116, 40, 168, 5)
@@ -335,7 +376,9 @@ def mid(st, P):
     gr = pt.g(K["slate_dk"], outline=0.5)
     gw = pt.g(K["window"], outline=0.0, highlight=False)
     box(gb, (360, 84, 64), (78, 18, 26), p=8, cuts=2)
-    kit.gable_roof(gr, 360, 84, 89.7, 156, 36, 20, oh=1.6)   # job 6: one long roof on its walls
+    kit.gable_roof(gr, 360, 84, 89.7, 156, 36, 20, oh=1.6)   # job 6: one long roof on its walls, a louvred lantern on its ridge
+    box(pt.g(K["iron"], finish="metal", outline=0.4), (360, 84, 111.6), (62, 4.6, 2.6), p=6, cuts=1)
+    box(gw, (360, 79.2, 111.4), (60, 0.4, 1.2), p=4, cuts=1)
     for k in range(6):
         x = 302 + k * 23
         pts = [(x - 5, 52), (x + 5, 52), (x + 5, 70)]
@@ -378,17 +421,17 @@ def mid(st, P):
     # lamp posts (lit under night skies; job 5: three builds, in place of six of one): a swan-neck by the terrace, a
     # lantern on a fluted column with its ladder bar by the works, a double-armed lamp at the lock
     gp, glm = pt.g(K["iron_dk"], outline=0.3), pt.g(K["cream"], outline=0.3)
-    gp.capsule((-130, 24, 34), (-130, 24, 96), 1.2)
+    gp.capsule((-130, 24, G.at(-130, 24, 35) - 1), (-130, 24, 96), 1.2)     # job 6: the posts stand on the bank, not over it
     gp.capsule((-130, 24, 96), (-124, 24, 98), 0.9)
     box(glm, (-123, 23, 95), (2.6, 2.2, 3.2), p=4, cuts=1)
     st.light((-123, 22, 95), 7)
-    gp.capsule((236, 24, 34), (236, 24, 44), 2.6, 1.8)
+    gp.capsule((236, 24, G.at(236, 24, 35) - 1), (236, 24, 44), 2.6, 1.8)
     gp.capsule((236, 24, 44), (236, 24, 88), 1.3)
     gp.capsule((229, 24, 80), (243, 24, 80), 0.7)
     box(glm, (236, 23, 93), (3.0, 2.6, 4.0), p=4, cuts=1)
     gp.lathe([(0.01, 0), (4.2, 0), (0.6, 4.0), (0.01, 4.6)], (236, 24, 97), (236, 24, 101.6), segs=6)
     st.light((236, 22, 93), 7)
-    gp.capsule((700, 24, 34), (700, 24, 104), 1.3)
+    gp.capsule((700, 24, G.at(700, 24, 35) - 1), (700, 24, 104), 1.3)
     for sx in (-1, 1):
         gp.capsule((700, 24, 98), (700 + sx * 9, 24, 101), 0.8)
         box(glm, (700 + sx * 10, 23, 98), (2.4, 2.0, 3.0), p=4, cuts=1)

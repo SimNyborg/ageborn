@@ -523,12 +523,10 @@ def frond(g, top, a, L, w, segs=4):
 
 
 def palm_heart(g, top, s):
-    """The crown's heart (job 6): a tuft at the trunk's top in the frond colour, with two short young fronds standing up
-    out of it, so the fronds grow from one crown and none starts in the air."""
+    """The crown's heart (job 6): a low tuft at the trunk's top in the frond colour, so the fronds grow from one crown
+    and none starts in the air."""
     x, y, z = top
-    g.blob((x, y, z + s * 0.3), (s * 1.25, s * 1.0, s * 0.9), p=2.0, cuts=3)
-    g.blob((x - s * 0.3, y, z + s * 1.3), (s * 0.4, s * 0.35, s * 1.3), p=2.0, cuts=2, rot=(0, -14, 0))
-    g.blob((x + s * 0.4, y, z + s * 1.1), (s * 0.35, s * 0.3, s * 1.1), p=2.0, cuts=2, rot=(0, 20, 0))
+    g.blob((x, y, z + s * 0.2), (s * 1.3, s * 1.05, s * 0.75), p=2.0, cuts=3)
     return g
 
 
@@ -1804,6 +1802,39 @@ class Ground:
 
     __call__ = z
 
+    def at(self, x, y, default):
+        """The ground's height under (x, y), or `default` where nothing is under it."""
+        zz = self.z(x, y)
+        return default if zz is None else zz
+
+
+def footprint_z(ground, x, y, w, d, yaw=0.0):
+    """The ground under a w x d plan: (the highest corner, the lowest corner), or None where a corner is over nothing.
+    A building stands its floor on the first and its footing on the second."""
+    zs = []
+    for lx in (-w / 2, 0.0, w / 2):
+        for ly in (-d / 2, d / 2):
+            px, py = _at(x, y, lx, ly, yaw)
+            zz = ground(px, py)
+            if zz is None:
+                return None
+            zs.append(zz)
+    return max(zs), min(zs)
+
+
+def wall_on(g, ground, x0, x1, y, h=4.0, seed=0, block=8.0):
+    """A dry-stone field wall that follows the ground from x0 to x1 at depth y (one course of rounded blocks, each on
+    the ground under it); stops where the ground does."""
+    rnd = random.Random(seed)
+    x = x0
+    while x < x1:
+        bw = block * rnd.uniform(0.7, 1.3)
+        zz = ground(x + bw / 2, y)
+        if zz is not None:
+            rock(g, (x + bw / 2, y, zz + h * 0.4), (bw / 2 + 0.6, h * 0.45, h / 2), seed=seed + int(x), jag=0.1, p=3.0, cuts=2)
+        x += bw
+    return g
+
 
 def scatter(x0, x1, y0, y1, n, seed=0, clusters=None, gap=8.0, spread=None):
     """Points for a scatter in clusters with open ground between them (no row at even steps): `n` points about
@@ -1835,6 +1866,8 @@ TREE_PRESETS = {
     "scots_pine": dict(trunk=0.56, limbs=7, spread=70, reach=0.28, clump=0.14, flat=0.42, top=True, broken=True, gnarl=0.08),
     "rain_tree": dict(trunk=0.4, limbs=6, spread=82, reach=0.52, clump=0.16, flat=0.38, top=True, umbrella=0.82),
     "hawthorn": dict(trunk=0.3, limbs=5, spread=50, reach=0.5, clump=0.14, flat=0.6, top=False, gnarl=0.16, wind=1.0, sub=True),
+    "willow": dict(trunk=0.32, limbs=7, spread=74, reach=0.42, clump=0.15, flat=0.95, top=True, gnarl=0.12, sub=True),
+    "linden": dict(trunk=0.34, limbs=6, spread=36, reach=0.4, clump=0.17, flat=1.05, top=True),
 }
 
 
@@ -1842,7 +1875,7 @@ def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.
     """A tree grown from its trunk: limbs leave the upper trunk and end inside foliage clumps centred on their tips
     (sub-clumps along the outer limb for olives and hawthorns), so no clump floats and no limb ends in the air.
     Presets: TREE_PRESETS (broadleaf, oak, plane, olive, stone pine, Scots pine with its broken crown, rain tree,
-    wind-bent hawthorn). `width` widens the fan, `lean` leans the trunk (a share of its height), `gt2` colours the
+    wind-bent hawthorn, white willow, linden). `width` widens the fan, `lean` leans the trunk (a share of its height), `gt2` colours the
     upper trunk (the Scots pine's orange bark). Returns the crown's top point."""
     pr = TREE_PRESETS[preset]
     rnd = random.Random(seed)
@@ -1875,8 +1908,22 @@ def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.
         else:
             tip_z = bz + math.cos(a) * L * (0.75 if wind else 1.0)
         tip = (tip_x, y + rnd.uniform(-1.0, 1.0) * h * 0.05, tip_z)
-        (gt2 if gt2 is not None else gt).capsule((bx, y, bz), tip, r0 * 0.5, r0 * 0.22)
-        clumps.append((tip, 1.0))
+        glimb = gt2 if gt2 is not None else gt
+        if h > 70 and not pr.get("umbrella"):
+            # a big tree's limb forks two thirds out into two shoots, each ending in a smaller leaf mass, so the crown
+            # reads as many masses on its branches rather than a few big balls
+            fk = (bx + (tip[0] - bx) * 0.62, tip[1], bz + (tip[2] - bz) * 0.62)
+            glimb.capsule((bx, y, bz), fk, r0 * 0.5, r0 * 0.3)
+            L2 = L * 0.48
+            for sgn in (-1, 1):
+                a2 = a + math.radians(sgn * rnd.uniform(18, 32))
+                tip2 = (fk[0] + math.sin(a2) * L2, fk[1] + rnd.uniform(-1, 1) * h * 0.05, fk[2] + math.cos(a2) * L2 * (0.75 if wind else 1.0))
+                glimb.capsule(fk, tip2, r0 * 0.3, r0 * 0.14)
+                clumps.append((tip2, 0.72))
+            clumps.append((fk, 0.62))
+        else:
+            glimb.capsule((bx, y, bz), tip, r0 * 0.5, r0 * 0.22)
+            clumps.append((tip, 1.0))
         if pr.get("sub"):
             mid = (bx + (tip[0] - bx) * 0.55, y + (tip[1] - y) * 0.55, bz + (tip[2] - bz) * 0.55)
             clumps.append((mid, 0.7))
@@ -1890,6 +1937,13 @@ def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.
     gl.bm.verts.ensure_lookup_table()
     gl2.bm.verts.ensure_lookup_table()
     n1, n2 = len(gl.bm.verts), len(gl2.bm.verts)
+    if len(clumps) > 3 and not (pr.get("umbrella") or pr.get("broken")):
+        # the crown's body: one mass in the darker tone through the clumps' middle, so the clumps read as the lobes of one
+        # crown (lit bumps on its edge), not as balls (job 6)
+        xs, zs = [c[0][0] for c in clumps], [c[0][2] for c in clumps]
+        cr = h * pr["clump"]
+        rx, rz = (max(xs) - min(xs)) / 2 * 0.74 + cr * 0.2, (max(zs) - min(zs)) / 2 * 0.7 + cr * pr["flat"] * 0.25
+        gl2.blob(((min(xs) + max(xs)) / 2, y + h * 0.03, (min(zs) + max(zs)) / 2 - cr * 0.1), (rx, rx * 0.6, rz), p=2.2, cuts=4)
     for k, (c, s) in enumerate(clumps):
         rx = h * pr["clump"] * rnd.uniform(0.85, 1.15) * s
         (gl if k % 2 else gl2).blob(c, (rx * (1.0 + wind * 0.4), rx * 0.72, rx * pr["flat"]), p=2.0, cuts=3)
@@ -1920,7 +1974,10 @@ def _register_builders():
             b.apply_defaults()
             ar = b.arguments
             out = fn(*a, **k)
-            note_base(kind, ar["x"], ar["y"], ar.get("z", 0.0), ar.get(size_arg, 0.0) or 0.0)
+            size = ar.get(size_arg, 0.0) or 0.0
+            if building:                # one build is one width and one height (a row of one width, each its own height, is no clone)
+                size = round(size) * 100 + round(float(ar.get("h", ar.get("h1", 0.0)) or 0.0) / 4.0)
+            note_base(kind, ar["x"], ar["y"], ar.get("z", 0.0), size)
             if building:
                 note_building(ar["x"], ar["y"], ar.get("z", 0.0), ar.get("w", 0.0), ar.get("d", 0.0) or ar.get("w", 0.0), ar.get("yaw", 0.0) or 0.0,
                               landmark)

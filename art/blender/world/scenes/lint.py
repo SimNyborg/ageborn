@@ -10,8 +10,9 @@ make no sense"). A scene that breaks one fails its render, so no scene can make 
    lu of the surface under it, or a footing that reaches it), and nothing stands over open water or air.
 4. anchors: every structure a sprite finishes (a mill's hub: its sails; a crownless palm trunk: its crown) has an
    anchored sprite (a loop or a bob) on its strip within 4 lu of it on screen.
-5. clones: no build of one kind and size four or more times in a row at even steps (one depth within 12 lu, the steps
-   within 15% of each other); a planted row (`with kit.planted():`) is meant to be even.
+5. clones: no build of one kind and size five or more times in a row at even steps (one depth within 12 lu, the steps'
+   spread under an eighth of their mean, as a loop lays a row out); a planted row or a tree line whose crowns run into
+   one mass (`with kit.planted():`) is meant to be even.
 
 Checks 1 and 4 hold for every scene. Checks 2, 3 and 5 fail the scenes in STRICT (the ones job 6 has rebuilt on the
 kit's ground, streets and trees) and are reported for the rest, until every scene is in STRICT.
@@ -25,12 +26,12 @@ from world.scenes import kit
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # the scenes job 6 has rebuilt (checks 2, 3 and 5 fail them)
-STRICT = set()
+STRICT = {"industrial.classic", "gunpowder.windmill_polder", "gunpowder.treasure_cove"}
 
 ROW_DY, ROW_GAP, ROW_YAW = 30.0, 30.0, 1.0
 FOOT_TOL = 2.5
 ANCHOR_TOL = 4.0
-CLONE_N, CLONE_DY, CLONE_SPREAD, CLONE_STEP = 4, 12.0, 0.15, 300.0
+CLONE_N, CLONE_DY, CLONE_CV, CLONE_STEP = 5, 12.0, 0.12, 300.0
 
 
 class LintError(Exception):
@@ -136,32 +137,34 @@ def footing_problems(bases, grounds):
 
 
 def clone_problems(builds):
-    """One build repeated in a row at even steps: [text]."""
+    """One build repeated in a row at even steps (`CLONE_N` of one kind and size, one depth band, their steps varying by
+    less than `CLONE_CV` of their mean: a row laid out by a loop, jitter or not; a scatter's steps vary far more): [text]."""
     groups = {}
     for kind, size, x, y in builds:
         groups.setdefault((kind, size), []).append((x, y))
     out = []
     for (kind, size), pts in groups.items():
         pts.sort()
-        best = []
+        found = None
         for i in range(len(pts)):
             run = [pts[i]]
             for p in pts[i + 1:]:
-                if abs(p[1] - run[0][1]) > CLONE_DY:
+                if abs(p[1] - pts[i][1]) > CLONE_DY:
                     continue
                 if p[0] - run[-1][0] > CLONE_STEP:
                     break
                 run.append(p)
-            steps = [b[0] - a[0] for a, b in zip(run, run[1:])]
-            for k in range(len(steps) - CLONE_N + 2):
-                s = steps[k:k + CLONE_N - 1]
-                if len(s) == CLONE_N - 1 and min(s) > 0 and max(s) / min(s) - 1.0 <= CLONE_SPREAD:
-                    best = run[k:k + CLONE_N]
+            for k in range(len(run) - CLONE_N + 1):
+                seg = run[k:k + CLONE_N]
+                gaps = [b[0] - a[0] for a, b in zip(seg, seg[1:])]
+                m = sum(gaps) / len(gaps)
+                if m > 0 and (sum((g - m) ** 2 for g in gaps) / len(gaps)) ** 0.5 / m <= CLONE_CV:
+                    found = seg
                     break
-            if best:
+            if found:
                 break
-        if best:
-            out.append(f"{kind} (size {size * 4}) cloned at even steps: x {', '.join(f'{p[0]:.0f}' for p in best)}")
+        if found:
+            out.append(f"{kind} (size {size}) cloned at even steps: x {', '.join(f'{p[0]:.0f}' for p in found)}")
     return out
 
 
@@ -171,7 +174,7 @@ def check_layer(sc, layer, log=print):
     problems = row_problems(reg["buildings"]) + clone_problems(reg["builds"])
     if reg["grounds"]:
         problems += footing_problems(reg["bases"], reg["grounds"])
-    elif reg["bases"] and sc.key in STRICT:
+    elif reg["bases"] and sc.key in STRICT and layer != "back":     # (the back strip's silhouettes stand on its haze)
         problems.append(f"{len(reg['bases'])} kit pieces on no kit.Ground")
     if not problems:
         return

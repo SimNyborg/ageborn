@@ -391,7 +391,8 @@ TC_SEA_Z = 58.0
 TC_SLOOP = (820.0, 360.0)            # the sloop at anchor (far): x, depth
 TC_PALMS = ((700.0, 76.0, 160.0, -0.2, 7),)   # the palm whose crown sways (mid): x, y, h, lean, seed (job 5: one; a second
                                               # drew the same crown in the same view)
-TC_FORT_DX = -80.0                            # job 5: the fort's headland moved left of the strip's centre (far)
+TC_HEAD = 440.0                               # the headland's centre (far x; job 5 moved it left of the strip's centre)
+TC_HEAD_Z = TC_SEA_Z + 84.0                   # its level top, where the fort's walls stand
 TC_WAVES = ((260.0, 112.0), (900.0, 118.0))
 
 
@@ -410,12 +411,6 @@ def tc_back(st, P):
     for x, rx, h, seed in ((-160, 160, 150, 1), (90, 110, 80, 2), (1120, 170, 170, 3), (1380, 120, 90, 4), (600, 90, 46, 5), (900, 60, 26, 6)):
         kit.peak(gi, None, x, 1500, TC_SEA_Z - 6, rx, h, seed=seed, snow=1.0, jag=0.08, squash=0.5)
     pt.flush(st)
-
-
-def _fort_z(x):
-    """Top of the fort's headland (far) at x."""
-    t = max(0.0, 1.0 - ((x - 520.0) / 230.0) ** 2)
-    return TC_SEA_Z + 92.0 * t ** 0.6
 
 
 def tc_far(st, P):
@@ -437,89 +432,115 @@ def tc_far(st, P):
     kit.peak(gj, None, 1200, 540, TC_SEA_Z - 8, 240, 286, seed=13, snow=1.0, jag=0.12, squash=0.5)
     kit.peak(gj2, None, 1096, 520, TC_SEA_Z - 8, 150, 176, seed=15, snow=1.0, jag=0.14, squash=0.5)   # its shoulder (job 5)
     kit.peak(gj2, None, 1430, 480, TC_SEA_Z - 8, 110, 96, seed=14, snow=1.0, jag=0.12, squash=0.5)
+    gi = kit.Ground(gj, gj2)
+    # (job 6: the islands' jungle in clumps on their slopes, in place of 60 bushes at random heights, many over open sea)
     gb = pt.g(mixc(TC["jungle"], TC["jungle_lt"], 0.45), outline=0.0)
-    for i in range(60):
-        x = rnd.uniform(-260, 1460)
-        if 260 + TC_FORT_DX < x < 780 + TC_FORT_DX:
+    for i, (x, y) in enumerate(kit.scatter(-260, 1460, 360, 500, 80, seed=100, clusters=12, gap=9)):
+        z = gi.z(x, y)
+        if z is None or z < TC_SEA_Z + 3 or TC_HEAD - 280 < x < TC_HEAD + 280:
             continue
-        kit.round_bush(gb, x, rnd.uniform(400, 440), rnd.uniform(6, 11), seed=100 + i, z=TC_SEA_Z + rnd.uniform(0, 60))
-    gr, gr2 = pt.g(TC["rock"], outline=0.4), pt.g(TC["rock_dk"], outline=0.4)
-    # 3-4. the headland and the fort, built about x 520 and moved TC_FORT_DX (job 5)
-    _moved(pt, TC_FORT_DX, lambda tp: _tc_fort(tp, rnd))
+        kit.round_bush(gb, x, y, rnd.uniform(6, 11), seed=100 + i, z=z - 2.5)
+    # 3-4. the headland and its fort (job 6: one cliff with a level top the fort stands on, a stair up from a jetty to the
+    # gate, in place of three even tiers of rock with the gate out of reach)
+    _tc_fort(pt, st, rnd, TC_HEAD)
     # rocks in the sea
+    gr2 = pt.g(TC["rock_dk"], outline=0.4)
     for i, (x, s_) in enumerate(((150, 1.0), (790, 0.7), (980, 1.1))):
         rock(gr2, (x, 300, TC_SEA_Z), (18 * s_, 12, 12 * s_), seed=60 + i, jag=0.25)
-    st.light((548 + TC_FORT_DX, 333, TC_SEA_Z + 84 + 60), 5)
     pt.flush(st)
 
 
-def _moved(pt, dx, build):
-    """Builds `build(tmp)` into a temporary Parts and adds every group to `pt` moved `dx` along x (job 5: Treasure Cove's
-    fort off the strip's centre, its numbers kept)."""
-    from mathutils import Matrix
-    tmp = Parts()
-    out = build(tmp)
-    m = Matrix.Translation((dx, 0.0, 0.0))
-    for key in tmp.order:
-        geo = tmp.groups[key]
-        if geo.bm.verts:
-            color, finish, outline, glow, highlight = key
-            pt.g(color, finish, outline, glow, highlight)._add_bm(geo.bm, m)
-        geo.bm.free()
-    return out
-
-
-def _tc_fort(pt, rnd):
-    """Treasure Cove's headland and fort about x 520 (far): rock cliffs to the sea, jungle on top, the bastion walls with
-    embrasures, corner sentry turrets, a broken watchtower, vines, and palms round it."""
-    # 3. the fort's headland: rock cliffs to the sea, jungle on top
+def _tc_fort(pt, st, rnd, cx):
+    """Treasure Cove's headland and fort about x `cx` (far): one cliff of rock from the sea to a level top, buttresses of
+    their own sizes and fallen blocks at its foot, jungle on its ledges and behind the walls; on the top the bastion walls
+    with embrasures, corner sentry turrets and a broken watchtower; a stone stair from a timber jetty up the cliff to the
+    gate (job 6), palms round it."""
     gr, gr2 = pt.g(TC["rock"], outline=0.4), pt.g(TC["rock_dk"], outline=0.4)
-    for L, (zc, rz, half) in enumerate(((TC_SEA_Z + 16, 22, 240), (TC_SEA_Z + 46, 20, 200), (TC_SEA_Z + 72, 16, 160))):
-        n = max(2, int(half / 70))
-        for k in range(n):
-            x = 520 - half + (k + 0.5) * 2 * half / n + rnd.uniform(-10, 10)
-            rock(gr if (k + L) % 2 else gr2, (x, 344 + L * 8, zc), (half / n + 24, 38, rz), seed=20 + L * 10 + k, jag=0.2, p=2.8)
-    gjl = pt.g(TC["jungle"], outline=0.3)
-    for L, (zt, half) in enumerate(((TC_SEA_Z + 36, 230), (TC_SEA_Z + 64, 190))):
-        for k in range(9 - L * 2):
-            x = 520 - half + rnd.uniform(0, 2 * half)
-            kit.round_bush(gjl, x, 312 + L * 8, rnd.uniform(7, 12), seed=600 + L * 20 + k, z=zt - 4, flat=0.7)
-    gjt = pt.g(TC["jungle_dk"], outline=0.4)
-    for k in range(18):
-        x = rnd.uniform(300, 740)
-        kit.round_bush(gjt, x, rnd.uniform(352, 376), rnd.uniform(9, 14), seed=200 + k, z=_fort_z(x) - 6)
-    # 4. the fort: bastion walls with embrasures, corner sentry turrets, a broken watchtower, vines
+    fz = TC_HEAD_Z
+    rock(gr2, (cx, 356, TC_SEA_Z + 14), (262, 60, 40), seed=20, jag=0.12, p=2.2)          # its foot in the sea
+    rock(gr, (cx - 6, 346, fz - 42), (186, 42, 48), seed=21, jag=0.16, p=3.0)             # the cliff, its top level
+    rock(gr2, (cx - 96, 330, fz - 70), (70, 24, 40), seed=28, jag=0.2, p=2.4)             # a spur down its face
+    rock(gr2, (cx - 182, 338, TC_SEA_Z + 34), (66, 34, 52), seed=22, jag=0.2, p=2.6)      # a buttress on the left
+    rock(gr, (cx + 188, 344, TC_SEA_Z + 26), (84, 34, 40), seed=23, jag=0.2, p=2.6)       # a lower one on the right
+    for i, (dx, s_) in enumerate(((-120, 1.0), (40, 0.7), (150, 0.9))):
+        rock(gr2, (cx + dx, 304, TC_SEA_Z + 3), (14 * s_, 9, 9 * s_), seed=24 + i, jag=0.25)   # blocks fallen from it
+    G = kit.Ground(gr, gr2)
+    # the surf breaking at its foot, a sea cave at the waterline, joints down the cliff's face
+    gfo = pt.g(TC["foam"], outline=0.0, highlight=False)
+    x = cx - 262.0
+    while x < cx + 262:
+        L = rnd.uniform(10, 22)
+        yy = 296 + rnd.uniform(-3, 3)
+        gfo.capsule((x, yy, TC_SEA_Z + 0.9), (x + L, yy, TC_SEA_Z + 0.9), 1.5, 1.1)
+        x += L + rnd.uniform(6, 30)
+    gd0 = pt.g(TC["dark"], outline=0.0, highlight=False)
+    kx = cx - 62
+    gd0.slab([(kx - 15, TC_SEA_Z - 1), (kx + 15, TC_SEA_Z - 1), (kx + 15, TC_SEA_Z + 10)]
+             + [(kx + 15 * math.cos(math.pi * k / 8), TC_SEA_Z + 10 + 8 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(kx - 15, TC_SEA_Z + 10)],
+             297.0, 1.4)
+    gj0 = pt.g(mixc(TC["rock_dk"], TC["dark"], 0.35), outline=0.0, highlight=False)
+    for (jx_, z0, L) in ((cx - 150, fz - 16, 40), (cx - 104, fz - 30, 46), (cx + 2, fz - 12, 34), (cx + 70, fz - 22, 50), (cx + 118, fz - 10, 30)):
+        gj0.capsule((jx_, 303.4, z0), (jx_ + rnd.uniform(-3, 3), 303.4, z0 - L), 0.9, 0.6)
+    # jungle on the cliff's ledges, its shoulders and behind the walls (none on the fort or the stair)
+    gjl, gjt = pt.g(TC["jungle"], outline=0.3), pt.g(TC["jungle_dk"], outline=0.4)
+    for i, (x, y) in enumerate(kit.scatter(cx - 270, cx + 280, 304, 392, 46, seed=600, clusters=9, gap=8)):
+        z = G.z(x, y)
+        if z is None or z < TC_SEA_Z + 10 or (cx - 150 < x < cx + 150 and y < 352) or (cx + 40 < x < cx + 190 and y < 316):
+            continue
+        kit.round_bush(gjl if i % 3 else gjt, x, y, rnd.uniform(7, 13), seed=600 + i, z=z - 3, flat=0.72)
+    # 4. the fort: bastion walls with embrasures, corner sentry turrets, a broken watchtower, creepers down the walls
     gf, gf2 = pt.g(TC["fort"], outline=0.5), pt.g(TC["fort_dk"], outline=0.5)
     gd = pt.g(TC["dark"], outline=0.0, highlight=False)
-    fz = TC_SEA_Z + 84
-    box(gf, (520, 332, fz + 24), (130, 14, 30), p=5, cuts=2, taper=(1.08, 1.0))
-    box(gf2, (520, 316.8, fz + 50), (126, 1.6, 3), p=4, cuts=1)
-    box(gf2, (520, 316.6, fz + 2), (128, 1.6, 4), p=4, cuts=1)
-    pts = [(506, fz - 4), (534, fz - 4), (534, fz + 14)] + [(520 + 14 * math.cos(math.pi * k / 8), fz + 14 + 12 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(506, fz + 14)]
+    box(gf, (cx, 332, fz + 24), (130, 14, 30), p=5, cuts=2, taper=(1.08, 1.0))
+    box(gf2, (cx, 316.8, fz + 50), (126, 1.6, 3), p=4, cuts=1)
+    box(gf2, (cx, 316.6, fz + 2), (128, 1.6, 4), p=4, cuts=1)
+    pts = [(cx - 14, fz - 4), (cx + 14, fz - 4), (cx + 14, fz + 14)] + [(cx + 14 * math.cos(math.pi * k / 8), fz + 14 + 12 * math.sin(math.pi * k / 8))
+                                                                      for k in range(1, 8)] + [(cx - 14, fz + 14)]
     gd.slab(pts, 317.6, 1.0)
     for k in range(8):
-        box(gd, (424 + k * 28, 317.4, fz + 30), (5.4, 0.6, 6.4), p=4, cuts=1)
-    for x in (386, 654):
-        box(gf2, (x, 322, fz + 26), (24, 26, 34), p=5, cuts=2, rot=(0, 0, 45), taper=(1.1, 1.0))
+        box(gd, (cx - 96 + k * 28, 317.4, fz + 30), (5.4, 0.6, 6.4), p=4, cuts=1)
+    for x in (cx - 134, cx + 134):
+        box(gf2, (x, 322, fz + 26), (24, 26, 34), p=9, cuts=2, rot=(0, 0, 45), taper=(1.1, 1.0))   # (job 6: crisp masonry)
         cyl(gf, (x, 300, fz + 58), (x, 300, fz + 76), 7.6, bevel=0.6, segs=14)
         gf.lathe([(0.01, 0), (9.4, 0), (0.01, 10)], (x, 300, fz + 76), (x, 300, fz + 86), segs=14)
         box(gd, (x, 292, fz + 66), (2.0, 0.6, 4.2), p=4, cuts=1)
     # the watchtower, its top broken
-    box(gf, (548, 352, fz + 66), (22, 18, 46), p=5, cuts=2)
+    box(gf, (cx + 28, 352, fz + 66), (22, 18, 46), p=5, cuts=2)
     for dx, h in ((-16, 11), (-4, 5), (9, 14), (17, 7)):
-        box(gf2, (548 + dx, 352, fz + 112 + h / 2), (5, 18, h / 2), p=5, cuts=1)
-    box(gd, (548, 333.4, fz + 74), (5, 0.6, 9), p=4, cuts=1)
-    gv = pt.g(TC["vine"], outline=0.3)
-    for (x, z, rx, rz) in ((460, fz + 30, 16, 14), (520, fz + 44, 12, 9), (610, fz + 20, 18, 12), (548, fz + 96, 10, 16), (390, fz + 44, 9, 16),
-                           (660, fz + 50, 8, 12)):
-        gv.blob((x, 316, z), (rx, 4, rz), p=2.2)
+        box(gf2, (cx + 28 + dx, 352, fz + 112 + h / 2), (5, 18, h / 2), p=5, cuts=1)
+    box(gd, (cx + 28, 333.4, fz + 74), (5, 0.6, 9), p=4, cuts=1)
+    st.light((cx + 28, 333, fz + 60), 5)
+    # the black flag on the tower (job 6: the cove is a pirates' hold)
+    pt.g(TC["wood"], outline=0.3).capsule((cx + 42, 344, fz + 110), (cx + 42, 344, fz + 150), 0.9)
+    gfl = pt.g(0x26242A, outline=0.3)
+    gfl.slab([(cx + 43, fz + 133), (cx + 66, fz + 135), (cx + 64, fz + 148), (cx + 43, fz + 149)], 343.4, 0.6)
+    pt.g(TC["foam"], outline=0.0, highlight=False).sphere((cx + 54, 342.6, fz + 141.5), 2.6, cuts=2)
+    gv = pt.g(TC["vine"], outline=0.0)
+    for (x, z0, L) in ((cx - 60, fz + 52, 22), (cx + 90, fz + 52, 30), (cx + 14, fz + 108, 26), (cx - 118, fz + 52, 16)):
+        for j in range(3):
+            gv.capsule((x + j * 3.2, 316.2, z0), (x + j * 3.2 + rnd.uniform(-2, 2), 316.2, z0 - L * rnd.uniform(0.6, 1.0)), 1.4, 0.8)
     gc = pt.g(TC["iron"], outline=0.3)
-    for x in (452, 536, 592):
+    for x in (cx - 68, cx + 16, cx + 72):
         gc.capsule((x, 316, fz + 30), (x, 304, fz + 31), 2.4)
-    # palms round the fort
+    # the way in (job 6): a timber jetty at the cliff's foot and a stone stair on its masonry up the cliff to the gate
+    gwd = pt.g(TC["wood"], outline=0.4)
+    jx = cx + 150
+    box(gwd, (jx + 6, 286, TC_SEA_Z + 4.4), (40, 10, 2.2), p=5, cuts=1)
+    for dx in (-30, -8, 14, 36, 44):
+        gwd.capsule((jx + dx, 277, TC_SEA_Z - 6), (jx + dx, 277, TC_SEA_Z + 11), 1.6)
+    pt.g(TC["rope"], outline=0.3).capsule((jx + 44, 277, TC_SEA_Z + 9), (jx + 70, 300, TC_SEA_Z + 2), 0.5)   # a line out toward the sloop
+    x0, z0, x1, z1 = jx - 26, TC_SEA_Z + 3.0, cx + 26, fz - 2.0
+    gf2.slab([(x0 + 4, TC_SEA_Z - 4), (x1 - 6, TC_SEA_Z - 4), (x1 - 6, z1), (x1, z1), (x0, z0)], 300, 12)
+    n = 18
+    for i in range(n + 1):
+        t = i / n
+        box(gf, (x0 + (x1 - x0) * t, 298, z0 + (z1 - z0) * t + 1.2), (4.8, 6.4, 1.3), p=5, cuts=1)
+    box(gf, (cx + 14, 306, fz - 1.4), (16, 8, 1.6), p=5, cuts=1)     # the landing at the gate
+    # palms round the fort, on the ground under them
     gpf, gpf2, gpt = pt.g(TC["frond"], outline=0.3), pt.g(TC["frond_dk"], outline=0.3), pt.g(TC["trunk"], outline=0.3)
-    for i, x in enumerate((322, 352, 704, 730, 762)):
-        kit.palm(gpf, gpf2, gpt, x, 352, rnd.uniform(56, 70), lean=rnd.uniform(-0.3, 0.3), seed=300 + i, z=_fort_z(x) - 4, r=0.6)
+    for i, x in enumerate((cx - 198, cx - 168, cx + 184, cx + 210, cx + 242)):
+        z = G.at(x, 352, fz - 10)
+        kit.palm(gpf, gpf2, gpt, x, 352, rnd.uniform(56, 70), lean=rnd.uniform(-0.3, 0.3), seed=300 + i, z=z - 2, r=0.6)
 
 
 def tc_mid(st, P):
@@ -532,33 +553,39 @@ def tc_mid(st, P):
     for i in range(15):
         x = -300 + i * 130
         rock(g, (x, 80, 6), (96, 50, 40 + rnd.uniform(0, 8)), seed=i, jag=0.04, p=2.6)
+    G = kit.Ground(g)
     gsd = pt.g(TC["sand_dk"], outline=0.0)
     for i in range(30):
         x = rnd.uniform(-250, 1450)
         gsd.blob((x, rnd.uniform(40, 70), 43), (rnd.uniform(6, 14), 4, 1.4), p=2.0)
     # ferns and tropical bushes
     gfe, gfe2 = pt.g(TC["jungle"], outline=0.4), pt.g(TC["jungle_lt"], outline=0.4)
-    for i in range(26):
-        x = rnd.uniform(-250, 1450)
-        if 820 < x < 1060:
+    for i, (x, y) in enumerate(kit.scatter(-250, 1450, 66, 96, 30, seed=1000, clusters=8, gap=14)):   # (job 6: in clumps, on the sand)
+        z = G.z(x, y)
+        if 820 < x < 1060 or z is None:
             continue
-        kit.round_bush(gfe if i % 2 else gfe2, x, rnd.uniform(66, 96), rnd.uniform(9, 15), seed=1000 + i, z=40, flat=0.7)
+        kit.round_bush(gfe if i % 2 else gfe2, x, y, rnd.uniform(9, 15), seed=1000 + i, z=z - 3, flat=0.7)
     # palms (two crowns sway as props; their trunks are here)
     gpf, gpf2, gpt = pt.g(TC["frond"], outline=0.5), pt.g(TC["frond_dk"], outline=0.5), pt.g(TC["trunk"], outline=0.5)
     # (job 5: clusters of different heights and leans, and one huge near palm over the lane on the left, in place of seven
     # spread along the bank)
     for i, (x, h, lean) in enumerate(((-226, 172, 0.34), (-196, 118, -0.18), (1112, 158, -0.3), (1138, 104, 0.2), (1404, 142, 0.26))):
-        kit.palm(gpf, gpf2, gpt, x, 84, h, lean=lean, seed=400 + i, z=40)
-    top = kit.palm(gpf, gpf2, gpt, 20, 46, 236, lean=0.42, seed=431, z=40, fronds=0, r=1.5)
+        kit.palm(gpf, gpf2, gpt, x, 84, h, lean=lean, seed=400 + i, z=G.at(x, 84, 44.0) - 2)
+    # the near palm (job 6: its lean eased from an arch to a coconut palm's curve; its long fronds of overlapping lobes from
+    # a heart, so none starts in the air)
+    top = kit.palm(gpf, gpf2, gpt, 20, 46, 236, lean=0.3, seed=431, z=G.at(20, 46, 40.0) - 3, fronds=0, r=1.5)
     rnp = random.Random(432)
-    for k in range(10):       # its fronds long and narrow (the kit's are broad for a palm at the bank's back)
-        a = 2 * math.pi * k / 10 + rnp.uniform(-0.15, 0.15)
-        L = rnp.uniform(120, 158)
-        kit.frond(gpf if k % 2 else gpf2, top, a, L, L * 0.085, segs=5)
+    for k in range(12):       # its fronds long and narrow (the kit's are broad for a palm at the bank's back)
+        a = 2 * math.pi * k / 12 + rnp.uniform(-0.15, 0.15)
+        L = rnp.uniform(112, 150)
+        kit.frond(gpf if k % 2 else gpf2, top, a, L, L * 0.09, segs=7)
+    kit.palm_heart(gpf2, top, 9.0)
     for (x, y, h, lean, seed) in TC_PALMS:
-        pts = [(x + lean * h * t * t, y, 40 + h * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+        z0 = G.at(x, y, 40.0) - 2
+        pts = [(x + lean * h * t * t, y, z0 + (40 + h - z0) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
         for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
             gpt.capsule((ax, ay, az), (bx, by, bz), 2.6 - (az - 40) / h * 0.7, 2.6 - (bz - 40) / h * 0.7)
+        kit.note_anchor("palm crown", pts[-1])
     # the beached rowboat, barrels and crates, the open treasure chest
     gwd, gwl = pt.g(TC["wood"], outline=0.5), pt.g(TC["wood_lt"], outline=0.5)
     gwd.blob((270, 60, 50), (36, 13, 9.6), p=2.8, taper=(0.7, 1.0), rot=(0, -6, 8))
@@ -585,23 +612,26 @@ def tc_mid(st, P):
     pt.g(TC["dark"], outline=0.3).capsule((553, 60, 47), (567, 60, 49), 1.6)
     st.light((560, 60, 54), 8)
     st.amb("emit", "fx.p.smoke", (560, 60, 70), rate=0.6, speed=10, scale=0.9, tint=0xEEE8DC, alpha=0.34, life=2600)
-    # the rope bridge between two rock stacks over a creek (x 860-1020)
-    gro, gro2 = pt.g(TC["rock"], outline=0.5), pt.g(TC["rock_dk"], outline=0.5)
-    for x, h in ((860, 96), (1020, 86)):
-        rock(gro, (x, 98, 40 + h / 2), (26, 22, h / 2 + 6), seed=int(x), jag=0.16, p=2.6)
-        rock(gro2, (x + 14, 92, 40 + h * 0.3), (16, 16, h * 0.3), seed=int(x) + 1, jag=0.2)
-        kit.round_bush(pt.g(TC["jungle_dk"], outline=0.4), x, 100, 16, seed=int(x) + 2, z=40 + h - 4)
-    gr = pt.g(TC["rope"], outline=0.3)
-    bz0, bz1 = 40 + 96 - 8, 40 + 86 - 8
-    pts = [(860 + 160 * t, 96, bz0 + (bz1 - bz0) * t - 22 * math.sin(math.pi * t)) for t in [k / 10 for k in range(11)]]
-    for (ax, ay, az), (bx, by, bz) in zip(pts, pts[1:]):
-        gr.capsule((ax, ay, az + 12), (bx, by, bz + 12), 0.7)
-        gr.capsule((ax, ay - 4, az + 12), (bx, by - 4, bz + 12), 0.7)
-    for (ax, ay, az) in pts[1:-1]:
-        box(gwl, (ax, ay - 2, az), (3.2, 5, 1.0), p=4, cuts=1)
-        gr.capsule((ax, ay - 4, az), (ax, ay - 4, az + 12), 0.4)
-    box(pt.g(TC["gold"], outline=0.3), (868, 92, bz0 + 22), (2.6, 2.6, 3.4), p=4, cuts=1)
-    st.light((868, 90, bz0 + 22), 6)
+    # (job 6) a wreck beached on the sand bar, in place of a rope bridge between two rock stacks standing on the sand: the
+    # hull heeled over and half sunk in the sand, its stern broken open to the ribs, the stump of its mast, the fallen
+    # topmast with a torn sail across the sand
+    wx, wy = 940.0, 104.0
+    wz = G.at(wx, wy, 46.0)
+    gh, gh2 = pt.g(TC["wood"], outline=0.5), pt.g(TC["wood_lt"], outline=0.5)
+    gh.blob((wx, wy, wz + 4), (66, 20, 17), p=2.6, taper=(0.72, 1.0), rot=(22, 0, 3))
+    gh2.blob((wx - 6, wy - 9, wz + 14), (56, 2.0, 3.0), p=3.0, rot=(22, 0, 3))                 # the wale
+    pt.g(TC["dark"], outline=0.0, highlight=False).slab([(wx + 22, wz + 2), (wx + 50, wz + 4), (wx + 44, wz + 16), (wx + 26, wz + 12)], wy - 19.5, 1.0)
+    for k in range(6):                                                                         # the ribs past the broken stern
+        rx_ = wx + 64 + k * 8.5
+        h_ = 26 - k * 3.2
+        gh.capsule((rx_, wy + 4, wz - 2), (rx_ + 3, wy - 6, wz + h_ * 0.6), 1.5, 1.2)
+        gh.capsule((rx_ + 3, wy - 6, wz + h_ * 0.6), (rx_ + 5, wy - 2, wz + h_), 1.2, 0.9)
+    gh2.capsule((wx + 60, wy + 2, wz + 4), (wx + 112, wy, wz + 1), 1.6, 1.2)                    # the keel running out
+    gh.capsule((wx - 14, wy - 2, wz + 18), (wx - 26, wy - 14, wz + 58), 2.6, 2.2)              # the mast's stump
+    gh.capsule((wx - 120, wy - 22, wz - 1), (wx - 30, wy - 12, wz + 3), 2.0, 1.6)              # the topmast on the sand
+    gh.capsule((wx - 92, wy - 30, wz + 1), (wx - 78, wy - 6, wz + 2), 1.2)                      # its yard
+    pt.g(TC["canvas"], outline=0.4).slab([(wx - 96, wz + 1), (wx - 60, wz + 3), (wx - 66, wz + 12), (wx - 80, wz + 9), (wx - 94, wz + 14)],
+                                         wy - 24, 0.8)
     pt.flush(st)
 
 
@@ -618,6 +648,7 @@ def _crown(lean, seed):
             a = 2 * math.pi * k / 8 + rnd.uniform(-0.2, 0.2)
             L = rnd.uniform(62, 76)
             kit.frond(gf if k % 2 else gf2, top, a, L, L * 0.13)
+        kit.palm_heart(gf2, top, 5.4)
         for k in range(3):
             a = k * 2.1
             gt.sphere((math.cos(a) * 3.2, -1 + math.sin(a) * 2, -3.6), 2.4, cuts=2)
@@ -648,7 +679,7 @@ def tc_props():
     parrot = fauna.bird_v(body="#2C5E39", wing="#214C2D", tip="#122818", span=24, size=1.0)
     sx, sy = TC_SLOOP
     sloop_at = _scr((sx, sy, TC_SEA_Z - 2), TC_FAR_E)
-    fx = 520.0 + TC_FORT_DX
+    fx = TC_HEAD
     ring = [[i * 2, round(fx + 110 * math.cos(math.pi * i / 4)), round(-230 + 18 * math.sin(math.pi * i / 4)), 1] for i in range(9)]
     plist = [Prop("sloop", "far", fauna.sloop(size=1.3), [{}], (100, 70, 8), sloop_at[1]),
              Prop("parrot", "far", parrot, [fauna.bird_v_pose(f) for f in range(5)], (36, 22, 22), ring[0][2])]
@@ -685,7 +716,10 @@ WP_MID_E = math.radians(12.0)
 WP_LAND_Z = 40.0
 # far mills: x, y, height, radius, build (job 5: a post mill, a round brick tower mill and a thatched ground-sailer, in place
 # of three of the near mill's build)
-WP_MILLS = ((110.0, 470.0, 66.0, 20.0, "post"), (290.0, 500.0, 84.0, 17.0, "round"), (1180.0, 480.0, 72.0, 22.0, "ground"))
+WP_MILLS = ((110.0, 470.0, 66.0, 20.0, "post"), (290.0, 500.0, 84.0, 17.0, "round"), (1180.0, 480.0, 72.0, 22.0, "ground"),
+            (1252.0, 546.0, 62.0, 17.0, "ground"), (1316.0, 610.0, 56.0, 16.0, "round"))
+# (job 6: two more mills on the far boezem's dyke, so the drainage mills read as a row at work, not three that stand apart;
+# each mill's sails are a loop at its hub)
 WP_BIG_MILL = (360.0, 128.0, 40.0, 112.0, 32.0)   # the near mill (mid): x, y, foot z, height, radius
 WP_CANAL_Y = 112.0                                # the canal along the mid strip (its centre, depth)
 WP_BRIDGE = 640.0                                 # the drawbridge over the canal (mid x)
@@ -713,7 +747,8 @@ def wp_far(st, P):
     zl = WP_LAND_Z
     # 1. the flat polder: long fields in strips (grass, and bulb fields in muted rows), ditches between them
     gl = pt.g(WP["green"], outline=0.0)
-    box(gl, (600, 700, zl - 20), (1100, 420, 20), p=6, cuts=2)
+    box(gl, (600, 700, zl - 20), (1100, 420, 20), p=14, cuts=4)   # (job 6: level to its edges, so the horizon's trees stand on it)
+    kit.Ground(gl)                          # (job 6: the ground the checks hold the farms' trees to)
     gw = pt.g(WP["water"], finish="gloss", outline=0.0)
     cols = (WP["green_lt"], WP["green_dk"], WP["rose"], WP["green"], WP["butter"], WP["green_lt"], WP["mauve"], WP["cream_dk"], WP["green_dk"])
     y = 300.0
@@ -741,27 +776,34 @@ def wp_far(st, P):
     x = -300.0
     j = 0
     rows = 0
-    while x < 1500:
+    while x < 1440:
         kind = (j * 5 + 2) % 7
         if kind == 5:               # job 5: one row of poplars on the horizon (three drew the same comb)
             rows += 1
             if rows > 1:
                 kind = 1
-        if kind in (0, 3):          # a gap with a low hedge
+        if kind in (0, 3):          # a gap with a low hedge (planted)
             L = rnd.uniform(50, 90)
-            for k in range(int(L / 9)):
-                kit.round_bush(gtl2, x + k * 9 + rnd.uniform(-2, 2), 1096 + rnd.uniform(-6, 6), rnd.uniform(3.6, 5.2), seed=1100 + j * 20 + k, z=zl - 3, flat=0.5)
-        elif kind == 5:             # a row of poplars
+            with kit.planted():
+                for k in range(int(L / 9)):
+                    kit.round_bush(gtl2, x + k * 9 + rnd.uniform(-2, 2), 1096 + rnd.uniform(-6, 6), rnd.uniform(3.6, 5.2), seed=1100 + j * 20 + k,
+                                   z=zl - 3, flat=0.5)
+        elif kind == 5:             # poplars along a dike (job 6: a few heights and gaps, not a comb)
             L = rnd.uniform(60, 110)
-            for k in range(int(L / 9)):
-                h = rnd.uniform(26, 36)
-                (gtl if k % 2 else gtl3).blob((x + k * 9, 1086 + rnd.uniform(-4, 4), zl + h * 0.5), (3.6, 3.2, h * 0.5), p=2.0, cuts=3)
+            px_ = x
+            while px_ < x + L:
+                h = rnd.choice((18.0, 26.0, 34.0, 38.0)) * rnd.uniform(0.9, 1.08)
+                (gtl if int(px_) % 2 else gtl3).blob((px_, 1086 + rnd.uniform(-4, 4), zl + h * 0.5), (3.4 + h * 0.02, 3.2, h * 0.5), p=2.0, cuts=3)
+                px_ += rnd.uniform(6.5, 11) + (rnd.uniform(14, 26) if rnd.random() < 0.18 else 0.0)
         else:                       # a farmstead clump: round crowns of mixed sizes, now and then a roof
             L = rnd.uniform(70, 130)
-            n = int(L / 12)
-            for k in range(n):
-                kit.round_bush((gtl, gtl2, gtl3)[k % 3], x + k * 12 + rnd.uniform(-4, 4), 1090 + rnd.uniform(-14, 14), rnd.uniform(8, 15),
-                               seed=1100 + j * 20 + k, z=zl - 3, flat=0.62)
+            bx, k = x, 0
+            with kit.planted():         # (a tree line whose crowns run into one mass; job 6: each at its own spacing, not every 12 lu)
+                while bx < x + L:
+                    kit.round_bush((gtl, gtl2, gtl3)[k % 3], bx, 1090 + rnd.uniform(-14, 14), rnd.uniform(8, 15), seed=1100 + j * 20 + k, z=zl - 3,
+                                   flat=0.62)
+                    bx += rnd.uniform(6, 19)
+                    k += 1
             if j % 2 == 0:
                 rx = x + L * rnd.uniform(0.3, 0.6)
                 kit.gable_roof(grf, rx, 1080, zl, 26, 16, 14)
@@ -776,21 +818,30 @@ def wp_far(st, P):
     box(gsp, (1250, 1080, zl + 31), (4.0, 4.0, 3.2), p=6, cuts=1)
     gsp.lathe([(0.01, 0), (3.6, 0), (2.0, 3.0), (0.6, 7.0), (0.01, 8.0)], (1250, 1080, zl + 34), (1250, 1080, zl + 42), segs=8)
     # 2. the town (x 380-720): stepped-gable houses along a canal, the great brick church tower
+    # (job 6: canal houses side by side, each its own width, height, gable and brick, their fronts on one line, in place
+    # of eleven of one width at even steps)
     wins = []
-    for k, x in enumerate([392 + j * 30 for j in range(11)]):
-        b, bd = ((WP["brick"], WP["brick_dk"]), (WP["brick_lt"], WP["brick"]), (WP["cream_dk"], WP["cream_dk"]))[k % 3]
-        win = kit.stepped_gable_house(pt, x, 470 + (k % 3) * 3, zl, 26, rnd.uniform(26, 36), steps=3 + k % 2, brick=b, brick_dk=bd, trim=WP["cream"],
-                                      dark=WP["dark"], hoist=k % 2 == 0, outline=0.4)
+    trnd = random.Random(1310)
+    x, k = 378.0, 0
+    cols = ((WP["brick"], WP["brick_dk"]), (WP["brick_lt"], WP["brick"]), (WP["cream_dk"], WP["cream_dk"]), (WP["brick_dk"], WP["brick_dk"]))
+    while True:
+        w = trnd.choice((18.0, 20.0, 22.0, 24.0, 26.0, 30.0))
+        if x + w > 732:
+            break
+        b, bd = cols[(k * 3 + trnd.randrange(2)) % len(cols)]
+        win = kit.stepped_gable_house(pt, x + w / 2, 470, zl, w, trnd.uniform(24, 40), steps=trnd.choice((1, 2, 3, 3, 4)), brick=b, brick_dk=bd,
+                                      trim=WP["cream"], dark=WP["dark"], hoist=trnd.random() < 0.5, outline=0.4)
         if k % 3 == 0 and win:
             wins.append(win)
+        x += w
+        k += 1
     _, cwin = kit.church(pt, 560, 540, zl, 90, 40, 76, stone=WP["brick"], stone_dk=WP["brick_dk"], roof=WP["slate"], spire=WP["slate"], dark=WP["dark"])
     wins.append(cwin)
     box(gw, (560, 456, zl + 0.3), (200, 5, 0.6), p=6, cuts=1)
     gtr, gtr2, gtt = pt.g(WP["willow"], outline=0.3), pt.g(WP["willow_dk"], outline=0.3), pt.g(WP["trunk"], outline=0.0)
-    for k in range(14):
-        x = 360 + k * 28 + rnd.uniform(-6, 6)
-        kit.round_bush(gtr if k % 2 else gtr2, x, 452, rnd.uniform(7, 10), seed=600 + k, z=zl + 6, flat=0.85)
-        gtt.capsule((x, 452, zl), (x, 452, zl + 8), 0.8)
+    with kit.planted():         # (job 6: lindens planted along the quay, crowns on their limbs, in place of balls on sticks)
+        for k in range(11):
+            kit.tree(gtt, gtr, gtr2, 372 + k * 33 + rnd.uniform(-4, 4), 452, zl, rnd.uniform(20, 29), preset="linden", seed=600 + k)
     # 3. the windmills along the dyke (their sails turn: props); farms with tall thatched roofs, tree rows
     for (x, y, h, r, kind) in WP_MILLS:
         rock(pt.g(WP["green_dk"], outline=0.0), (x, y + 6, zl), (r * (2.4 if kind == "post" else 3.2), r * 2, 8), seed=int(x), jag=0.05, p=2.4)
@@ -817,10 +868,18 @@ def wp_far(st, P):
             kit.gable_roof(pt.g(WP["roof"], outline=0.3), x, y, zl + 10, 24, 18, 9)
         if k < 3:
             st.light((x - 6, y - 13, zl + 6), 3)
-    for k in range(40):
-        x = rnd.choice((rnd.uniform(-260, 360), rnd.uniform(740, 1460)))
-        y = rnd.choice((410, 470, 560, 640))
-        kit.round_bush(gtr if k % 2 else gtr2, x, y, rnd.uniform(6, 9), seed=700 + k, z=zl + 4, flat=0.9)
+    # (job 6: each farm in its windbreak of trees, willows along two ditches, in place of 40 bushes dotted anywhere)
+    k = 0
+    for (fx, fy, kind) in ((-120, 420, "stolp"), (820, 430, "long"), (1360, 440, "stolp"), (60, 600, "cottage"), (1020, 610, "long")):
+        for (x, y) in kit.scatter(fx - 40, fx + 52, fy + 14, fy + 34, 5, seed=700 + k, clusters=2, gap=10):
+            kit.tree(gtt, gtr, gtr2, x, y, zl, rnd.uniform(18, 28), preset=("broadleaf", "linden")[k % 2], seed=700 + k)
+            k += 1
+    gwl, gwl2 = pt.g(mixc(WP["willow"], WP["butter"], 0.15), outline=0.3), pt.g(WP["willow_dk"], outline=0.3)
+    for (x0, x1, y) in ((-230, 40, 520), (900, 1180, 540)):
+        x = x0
+        while x < x1:
+            kit.tree(gtt, gwl, gwl2, x, y, zl, rnd.uniform(12, 18), preset="willow", seed=760 + int(x), lean=rnd.uniform(-0.1, 0.1))
+            x += rnd.uniform(16, 30)
     for w in wins[:4]:
         st.light(w, 3)
     pt.flush(st)
@@ -842,7 +901,9 @@ def _post_mill(pt, x, y, z, h, r):
     gwd.capsule((x + w * 0.3, y + d / 2, zb + 1), (x + w * 1.5, y + d / 2 + 10, z), 0.6)
     gwd.capsule((x + w * 0.5, y + d / 2, zb + 1), (x + w * 1.7, y + d / 2 + 10, z), 0.6)
     gwd.capsule((x + w * 0.1, y + d / 2, zb + hb * 0.4), (x + w * 1.9, y + d / 2 + 14, z + 2), 0.9)
-    return _post_mill_hub(x, y, z, h, r)
+    hub = _post_mill_hub(x, y, z, h, r)
+    kit.note_anchor("mill", hub)
+    return hub
 
 
 def _post_mill_hub(x, y, z, h, r):
@@ -910,6 +971,7 @@ def wp_mid(st, P):
     for k in range(26):
         gwh.blob((rnd.uniform(-260, 1460), cy + rnd.uniform(-18, 10), 40.1), (rnd.uniform(8, 18), 1.0, 0.25), p=2.4, cuts=1)
     rock(pt.g(WP["green_dk"], outline=0.0), (600, cy + 40, 20), (1100, 18, 24), seed=40, jag=0.03, p=3.0)
+    G = kit.Ground(g, g2, pt.g(WP["green_dk"], outline=0.0))
     # bulb field rows on the dyke's slope, muted (rose, cream, mauve, butter), fences
     for k, (x0, x1, c) in enumerate(((-260, -40, WP["rose"]), (-20, 120, WP["butter"]), (420, 580, WP["mauve"]), (760, 1000, WP["rose"]), (1020, 1200, WP["butter"]),
                                      (1220, 1460, WP["cream_dk"]))):
@@ -942,6 +1004,16 @@ def wp_mid(st, P):
         gwt.capsule((bx + sx, cy, 96), (bx + sx * 0.25, cy, 100), 1.2)
         st.light((bx + sx, cy - 16, 92), 4)
     gwt.capsule((bx - 34, cy, 100), (bx + 34, cy, 100), 1.6)
+    # (job 6: the balance beams that lift the leaf, pivoting on the frame over the hinge pier, their rods down to the
+    # leaf's tip and the counterweight's cross-frame behind; without them the frame read as a goalpost)
+    gbm = pt.g(WP["white"], outline=0.45)
+    for sy in (-14, 14):
+        gbm.capsule((bx - 96, cy + sy, 104.6), (bx + 32, cy + sy, 104.6), 1.5, 1.1)
+        gbm.capsule((bx + 30, cy + sy, 103.6), (bx + 30, cy + sy, 49), 0.55)
+    for z_ in (100.4, 108.8):
+        gbm.capsule((bx - 94, cy - 15, z_), (bx - 94, cy + 15, z_), 1.2)
+    gbm.capsule((bx - 94, cy - 15, 100.4), (bx - 94, cy + 15, 108.8), 0.9)
+    box(pt.g(WP["dark"], outline=0.3), (bx - 34, cy, 104.6), (2.2, 17, 2.2), p=4, cuts=1)   # the pivot
     box(gwt, (bx - 70, cy, 44), (30, 18, 2.4), p=6, cuts=1)
     box(gwt, (bx + 70, cy, 44), (30, 18, 2.4), p=6, cuts=1)
     for sx in (-1, 1):
@@ -962,8 +1034,12 @@ def wp_mid(st, P):
     gwh = pt.g(mixc(WP["willow"], WP["butter"], 0.3), outline=0.3)
     for k, (x, h, lean) in enumerate(((-214, 58, 0.1), (-182, 50, -0.08), (-150, 62, 0.14), (470, 54, -0.12), (792, 60, 0.08), (822, 48, -0.16),
                                       (1100, 70, 0.18), (1316, 52, -0.1), (1348, 60, 0.06), (1380, 46, 0.12))):
-        _pollard(gtt, gwh, gwl, gwl2, x, 92, 40, h, seed=820 + k, lean=lean)
-    _pollard(gtt, gwh, gwl, gwl2, 86, 40, 34, 150, seed=861, lean=0.16)
+        _pollard(gtt, gwh, gwl, gwl2, x, 84, G.at(x, 84, 40.0) - 1, h, seed=820 + k, lean=lean)   # (job 6: on the bank, not in the water)
+        kit.note_base("pollard", x, 84, G.at(x, 84, 40.0) - 1, h, row=True)
+    # (job 6: the near piece is a full-grown white willow on the dyke's front, its crown on its limbs, in place of a pollard
+    # 150 lu tall that read as a fan of whips)
+    gwg, gwg2 = pt.g(mixc(WP["willow"], WP["butter"], 0.12), outline=0.0), pt.g(WP["willow_dk"], outline=0.0)   # one crown, not balls
+    kit.tree(gtt, gwg, gwg2, 72, 42, G.at(72, 42, 36.0) - 2, 176, preset="willow", seed=861, lean=0.16)
     # cows on the dyke, black and white, each its own pose (job 5: in place of four of one): grazing head down, lying,
     # standing, a calf
     gcw, gck = pt.g(WP["cow"], outline=0.4), pt.g(WP["cow_dk"], outline=0.3)
@@ -984,10 +1060,10 @@ def _bridge_leaf(rig, length=62.0):
     lift it (`l` rotates about the hinge)."""
     rig.joint("l", "all", (0, 0, 0))
     g = Geo()
-    g.blob((length / 2, 0, 0), (length / 2, 16, 1.4), p=6, cuts=1)
+    g.blob((length / 2, 0, 0), (length / 2, 17, 2.6), p=6, cuts=1)     # (job 6: a deck with a body, not a sliver)
     for k in range(5):
-        g.capsule((k * length / 4, -16, 1), (k * length / 4, -16, 8), 0.5)
-    g.capsule((0, -16, 8), (length, -16, 8), 0.5)
+        g.capsule((k * length / 4, -16, 2), (k * length / 4, -16, 10), 0.7)
+    g.capsule((0, -16, 10), (length, -16, 10), 0.8)
     rig.part("l", g, "#E8E4D8", outline=0.4)
     rig.part("l", Geo().capsule((length * 0.9, 0, 1), (length * 0.9, 0, 30), 0.4), "#3A3634", outline=0.0)
 
@@ -1012,6 +1088,8 @@ def wp_props():
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in range(4)], "fps": 3, "at": mills[0]},
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (1, 2, 3, 0)], "fps": 2.6, "at": mills[1]},
         {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (2, 3, 0, 1)], "fps": 3.4, "at": mills[2]},
+        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (3, 0, 1, 2)], "fps": 2.8, "at": mills[3]},
+        {"kind": "loop", "layer": "far", "frames": [f"sail_{i}" for i in (1, 2, 3, 0)], "fps": 3.1, "at": mills[4]},
         {"kind": "loop", "layer": "mid", "frames": [f"bigsail_{i}" for i in range(4)], "fps": 2.4, "at": big},
         # the signature: the drawbridge rises every 30 s (its leaf turns about the hinge on the left pier), as
         # the barge glides along the canal under it
