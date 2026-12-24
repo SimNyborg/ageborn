@@ -430,9 +430,19 @@ What the table says:
 
     The bots' drop-1 rules off take 4.5 (inside the noise), and the rest is noise or the other way. A ball that is
     nearly all shooters gains most from a front that spoils its attackers' swings and shields the shooters behind it.
-    Here **numbers could close it**: the shovers' stagger rate, or Cover's share. Each costs a re-tune of those cards
-    (G1 probes, the matrix), and the stagger rate costs a text change ("every third"). Or the bot learns to read and
-    break such a ball.
+    **The two numbers that sit on that front do not close it** (400 matches each, patches only):
+
+    | Lever | `line_ball` Short | Change |
+    |---|---|---|
+    | none (the merged tree) | 50.5% [45.6, 55.4] | |
+    | the Bonker's and the Hoplite's stagger every 4th swing, not every 3rd | 47.3% [42.4, 52.1] | -3.2 |
+    | Cover 25% → 20% on all three Cover troops | 50.8% [45.9, 55.6] | +0.3 |
+
+    Undoing a card whole (its stagger and its first-hit push, or the Footman's live guard) moves the ball; trimming its
+    numbers barely does. What carries the gain is the kind of front, which the bot does not read as a shield. So the
+    coordinator started **SIG-AI job 5** (2026-12-24): the bot reads a held shooter ball behind a stagger or Cover
+    front and breaks it (named counters, splash and arcs against Cover, Heavies against a stagger front, waves sent
+    together). Its target is decision 4: under 45% and within +5 of live. The two levers stay in reserve.
 - **The Hoplite alone cannot do it.** Undoing its stagger, giving back today's first-hit push, a full return to
   today's Hoplite, or trading HP for damage all leave the flag ball at 30-33% in Short War, still +10 over today. Its
   numbers are also pinned by its own balance check: one damage point moves its probe about 8 points.
@@ -457,8 +467,8 @@ What the table says:
 | Option | What happens | Cost | Recommendation |
 |---|---|---|---|
 | **A. Ship, with an AI fix right after** | drop 1 switches on as tuned. SIG-AI's next job teaches the bot to read and break a held shooter or flag ball on drop content, as its jobs 2-4 did on live content. Re-measured at release size | the line ball stays over the line in the bots' play until that job lands (a day's work, then about an hour on the cloud machines) | if the owner accepts a known turtle edge in Short War for a few days |
-| **B. Fix first, then ship** | the same AI job before the switch-on; the release-size rows re-run for the held balls only | drop 1 waits about one day | **recommended**, because the line ball crosses the exploit line; the flag and shield balls alone would not need it |
-| C. Cut drop content | for example, the Hoplite's and the Bonker's Shield Bash. The ablation says undoing one change at a time mostly makes the balls stronger | loses signatures the players see; does not close the gap | not recommended |
+| **B. Fix first, then ship** | the same AI job before the switch-on; the release-size rows re-run for the held balls only | drop 1 waits about one day | **recommended**, because the line ball crosses the exploit line; the flag and shield balls alone would not need it. SIG-AI job 5 started 2026-12-24 |
+| C. Cut or trim drop content | the stagger every 4th swing: line ball 47.3% (-3.2); Cover 20%: 50.8% (+0.3); undoing the Hoplite whole: flag ball 30%, line ball 35.5% | loses or blunts signatures the players see; does not close the gap | not recommended |
 | D. Accept and report only | the numbers go into the owner's report; no job | the turtle edge stays | not recommended for the line ball |
 
 ### 5. What the release-size run adds
