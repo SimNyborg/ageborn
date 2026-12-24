@@ -283,3 +283,46 @@ Aegean Harbour's commit is `4a88191d`.
 - **Missing / nits:** the back strip's dunes on the right are soft humps (the shared `ridge`); the horse's head and
   sledge (nit #6) are `fauna.wooden_horse`, outside my files; the citadel's platform is still a box.
 - **Local kit copies:** none.
+
+## Commits
+
+| Scene | Commit |
+|---|---|
+| Smoke Mountain | `ade5406b` |
+| Hill Temples | `69e56cc9` |
+| Glacier Valley | `6123633e` |
+| Sabre Savanna | `60372e47` |
+| Aegean Harbour | `4a88191d` |
+| Siege of the Bronze City | `5c91b1d9` |
+
+## Scenes with no lint line (for STRICT)
+
+All six: `stone.classic`, `bronze.classic`, `stone.glacier_valley`, `stone.sabre_savanna`, `bronze.aegean_harbour`,
+`bronze.bronze_city_siege`. Each was checked on its last render with `grep -iE "lint|total"`.
+
+## Local kit copies and their requests
+
+| Copy | In | Replaces | Request |
+|---|---|---|---|
+| `_birch` | `stone.py` | `kit.birch` (lollipop crowns) | `docs/requests/world56-a-birch.md` |
+| `_range` | `stone.py` (used by `bronze.py` too) | the faceted range cones | `docs/requests/world56-a-birch.md` (same file, second section) |
+| `_olive` | `bronze.py` | `kit.tree(preset="olive")` (round balls) | `docs/requests/world56-a-olive.md` |
+| `_snow_spruce` | `stone.py` | `kit.spruce(..., snow=True)` (snow lumps) | `docs/requests/world56-a-snow-spruce.md` |
+| `_ah_house` | `bronze.py` | `kit.cube_house` (windows over a door read as a face) | `docs/requests/world56-a-house.md` |
+
+## Setup check (end)
+
+- `npx vitest run tests/integrity src/visuals/test`: 73 files, 4,124 passed, 1 skipped.
+- `.venv-blender/bin/python art/blender/world/scenes/sizes.py`: `sizes: OK`.
+- No changes outside my two scene modules, my scenes' installed files, my `checks.json` entries, this report and my
+  request files.
+
+## Questions for WORLD-D / REVIEW
+
+1. The Siege's wooden horse (nit #6: the box head, the small wheels) is `fauna.wooden_horse`. Should WORLD-D take it,
+   or may worker A carry a local copy in `bronze.py` next round?
+2. Several of my scenes now keep `celestial: "sun"` with `sunAt` above every frame's top (the sky themes and
+   `backdropScenes.test.ts` expect a sun), and paint the light's direction into the strips. Is that the reading REVIEW
+   wants, or should the scenes move to a celestial value that hides the disc outright?
+3. The shared `ridge` humps in the Siege's back strip and the kit's kopjes in Sabre Savanna read as soft round forms
+   at 1x. A kit fix would cover every scene that uses them; should I file one request for both?
