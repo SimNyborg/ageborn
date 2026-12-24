@@ -769,7 +769,7 @@ def wp_far(st, P):
         j += 1
     gsp = pt.g(mixc(WP["slate"], P["skyBottom"], 0.3), outline=0.0)
     box(gsp, (180, 1080, zl + 16), (5, 5, 16), p=8, cuts=1)
-    gsp.lathe([(0.01, 0), (5, 0), (0.3, 24), (0.01, 25)], (180, 1080, zl + 32), (180, 1080, zl + 57), segs=4)
+    kit.spire_cap(gsp, 180, 1080, zl + 32, 10, 25)
     # (job 5: the second village keeps a square tower with an open lantern and a little cap, not a second spire)
     gtw = pt.g(mixc(WP["brick_dk"], P["skyBottom"], 0.3), outline=0.0)
     box(gtw, (1250, 1080, zl + 14), (6.4, 6.4, 14), p=8, cuts=1)

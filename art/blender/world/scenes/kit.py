@@ -216,8 +216,7 @@ def cube_house(P, x, y, z, w, h, d, yaw=0.0, wall=0xE8E2D4, roof=None, dark=0x6A
         box(gw, (x, y, z + h + 0.8), (w / 2 + 0.6, d / 2 + 0.6, 1.0), p=6, rot=(0, 0, yaw), cuts=1)
     else:
         gr = P.g(roof, outline=outline)
-        gr.lathe([(0, 0), (w * 0.72, 0), (0.4, h * 0.42), (0, h * 0.44)], (x, y, z + h), (x, y, z + h * 1.44), segs=4,
-                 rot=(0, 0, 45 + yaw), squash=(1.0, d / w))
+        hip_roof(gr, x, y, z + h - 0.3, w, d, min(h * 0.42, min(w, d) * 0.5), oh=1.0, yaw=yaw)   # job 6: on its walls
     fy = y - d / 2 - 0.3
     if door:
         dx = x + rnd.uniform(-0.25, 0.25) * w
@@ -518,8 +517,18 @@ def frond(g, top, a, L, w, segs=4):
         elev = math.degrees(math.atan2(hz, math.hypot(hx, hy)))
         yaw = math.degrees(math.atan2(hy, hx))
         ww = w * (0.75 + 0.6 * math.sin(math.pi * min(1.0, (t - 0.5 / segs) * 1.3)))
-        g.blob((mx, my, mz), (seg * 0.62, ww, max(0.6, w * 0.16)), p=2.0, rot=(0, -elev, yaw))
+        g.blob((mx, my, mz), (seg * 0.74, ww, max(0.6, w * 0.16)), p=2.0, rot=(0, -elev, yaw))   # job 6: lobes overlap (no beads)
         prev = p
+    return g
+
+
+def palm_heart(g, top, s):
+    """The crown's heart (job 6): a tuft at the trunk's top in the frond colour, with two short young fronds standing up
+    out of it, so the fronds grow from one crown and none starts in the air."""
+    x, y, z = top
+    g.blob((x, y, z + s * 0.3), (s * 1.25, s * 1.0, s * 0.9), p=2.0, cuts=3)
+    g.blob((x - s * 0.3, y, z + s * 1.3), (s * 0.4, s * 0.35, s * 1.3), p=2.0, cuts=2, rot=(0, -14, 0))
+    g.blob((x + s * 0.4, y, z + s * 1.1), (s * 0.35, s * 0.3, s * 1.1), p=2.0, cuts=2, rot=(0, 20, 0))
     return g
 
 
@@ -538,6 +547,8 @@ def palm(gf, gf2, gt, x, y, h, lean=0.25, seed=0, z=0.0, fronds=7, r=1.0):
         a = 2 * math.pi * k / fronds + rnd.uniform(-0.2, 0.2)
         L = h * rnd.uniform(0.42, 0.55) * r
         frond(gf if k % 2 else gf2, top, a, L, L * 0.13)
+    if fronds:
+        palm_heart(gf2, top, h * 0.045 * r)
     gc = gt
     for k in range(3):
         a = k * 2.1
@@ -1505,6 +1516,7 @@ def windmill_tower(P, x, y, z, h, r, body=0x8E8270, body_dk=0x766A5A, cap=0x5E54
     gc.blob((x, y + r * 0.06, z + h + r * 0.22), (r * 0.58, r * 0.7, r * 0.3), p=2.4, taper=(1.0, 0.7))
     hub = windmill_hub(x, y, z, h, r)
     P.g(trim, outline=0.3).capsule((x, y - r * 0.4, hub[2]), (hub[0], hub[1] + 0.6, hub[2]), r * 0.12)
+    note_anchor("mill", hub)
     return hub, win
 
 
@@ -1581,3 +1593,346 @@ def stone_lighthouse(P, st, x, y, z, h, stone=0xD6CCB8, band=0x8E6A5A, stone_dk=
     st.light(lamp, 6)
     st.light((x, y - r0, z + h * 0.5), 3)
     return lamp
+
+
+# -- job 6 (owner item 56): buildings that stand true, things on the ground, crowns on branches -------------
+# A registry the build's checks read (`scenes/lint.py`): every house, tree and bush a kit builder makes records its base
+# point, every building its plan and yaw, every structure a sprite finishes its anchor. `begin_layer` clears it for each
+# strip, `begin_scene` the anchors for each scene.
+REG = {"layer": None, "bases": [], "buildings": [], "anchors": [], "builds": [], "grounds": []}
+SCENE_ANCHORS = []
+_PLANTED = [0]
+
+
+def begin_layer(layer):
+    REG.update(layer=layer, bases=[], buildings=[], anchors=[], builds=[], grounds=[])
+
+
+def begin_scene():
+    del SCENE_ANCHORS[:]
+
+
+class planted:
+    """`with kit.planted():` marks the trees, bushes and houses built inside as a planted row (an avenue along a canal,
+    an orchard, a vineyard): even steps are meant there, so the clone check leaves them out."""
+
+    def __enter__(self):
+        _PLANTED[0] += 1
+
+    def __exit__(self, *exc):
+        _PLANTED[0] -= 1
+
+
+def note_base(kind, x, y, z, size=0.0, row=False, top=None):
+    """Records a placed thing's base for the checks: the footing's foot `z` and the floor `top` (for a house on a
+    footing; a tree's or bush's base is both), its kind and size (the clone check groups equal ones)."""
+    REG["bases"].append((kind, float(x), float(y), float(z), float(z if top is None else top)))
+    if not row and not _PLANTED[0]:
+        REG["builds"].append((kind, round(float(size) / 4.0), float(x), float(y)))
+
+
+def note_building(x, y, z, w, d, yaw, landmark=False):
+    REG["buildings"].append((float(x), float(y), float(z), float(w), float(d), float(yaw), bool(landmark)))
+
+
+def note_anchor(kind, p):
+    """A point a sprite must finish (a mill's hub: its sails; a crownless palm trunk's top: its crown), in 3D."""
+    a = (kind, REG["layer"], tuple(float(v) for v in p))
+    REG["anchors"].append(a)
+    SCENE_ANCHORS.append(a)
+
+
+def _shade(c, k):
+    r, g, b = (c >> 16) & 255, (c >> 8) & 255, c & 255
+    return (int(r * k) << 16) | (int(g * k) << 8) | int(b * k)
+
+
+def hip_roof(g, x, y, z, w, d, rh, oh=1.2, yaw=0.0):
+    """A hipped roof over a w x d plan at height z: its eaves a true rectangle round the walls (`oh` past them), a
+    straight ridge along the longer side, four planes; a square plan makes a pyramid. (A four-segment lathe with a
+    squash, which this replaces, came out a rhombus over rectangular walls: the crooked roofs.)"""
+    from mathutils import Matrix
+    W, D = w / 2 + oh, d / 2 + oh
+    a, b, c, e = (-W, -D, 0.0), (W, -D, 0.0), (W, D, 0.0), (-W, D, 0.0)
+    if abs(W - D) < 1e-3:
+        verts = [a, b, c, e, (0.0, 0.0, rh)]
+        faces = [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [3, 2, 1, 0]]
+    elif W > D:
+        r = W - D
+        verts = [a, b, c, e, (-r, 0.0, rh), (r, 0.0, rh)]
+        faces = [[0, 1, 5, 4], [2, 3, 4, 5], [3, 0, 4], [1, 2, 5], [3, 2, 1, 0]]
+    else:
+        r = D - W
+        verts = [a, b, c, e, (0.0, -r, rh), (0.0, r, rh)]
+        faces = [[0, 1, 4], [1, 2, 5, 4], [2, 3, 5], [3, 0, 4, 5], [3, 2, 1, 0]]
+    m = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    g._add(verts, faces, m, smooth=False)
+    return g
+
+
+def pyramid_roof(g, x, y, z, s, rh, oh=1.2, yaw=0.0):
+    """A square pyramid roof (a stolp farm, a hay barrack, a tower's cap) aligned with its walls."""
+    return hip_roof(g, x, y, z, s, s, rh, oh=oh, yaw=yaw)
+
+
+def spire_cap(g, x, y, z, s, h, yaw=0.0):
+    """A four-sided spire on a square tower of side s, its base on the tower's walls (not turned 45 degrees off
+    them, as a bare four-segment lathe sits)."""
+    return hip_roof(g, x, y, z, s, s, h, oh=0.4, yaw=yaw)
+
+
+def house(P, x, y, z, w, d, h, wall=0xD8D0BE, roof_color=0x6E6A70, roof="gable", rh=None, yaw=0.0, along_x=True,
+          base=None, dark=0x3E3834, trim=None, door=True, windows=2, chimney=None, footing=None, oh=1.2, outline=0.5,
+          seed=0, landmark=False, _row=False):
+    """A house that stands true: walls on a footing down to the lowest ground under them (`footing`), the roof's
+    eaves on the wall top by construction ("gable", "hip", "pyramid" or "flat"), a door and windows on the camera
+    face, a chimney that stands on the roof. One yaw for walls, roof and openings. Returns (a window point for a
+    night light, the chimney's top or None)."""
+    rnd = random.Random(seed)
+    at = lambda lx, ly: _at(x, y, lx, ly, yaw)  # noqa: E731
+    gw = P.g(wall, outline=outline)
+    if footing is not None and footing < z - 0.4:
+        box(P.g(base if base is not None else _shade(wall, 0.78), outline=outline), (x, y, (footing + z) / 2 + 0.4),
+            (w / 2 + 0.6, d / 2 + 0.6, (z - footing) / 2 + 0.4), p=6, cuts=1, rot=(0, 0, yaw))
+    box(gw, (x, y, z + h / 2), (w / 2, d / 2, h / 2), p=8, cuts=2, rot=(0, 0, yaw))
+    rz = z + h
+    gr = P.g(roof_color, outline=outline)
+    if rh is None:
+        rh = (min(w, d) if roof != "flat" else 0) * (0.55 if roof == "gable" else 0.45)
+    if roof == "gable":
+        gable_roof(gr, x, y, rz - 0.3, w, d, rh, oh=oh, yaw=yaw, along_x=along_x)
+    elif roof == "hip":
+        hip_roof(gr, x, y, rz - 0.3, w, d, rh, oh=oh, yaw=yaw)
+    elif roof == "pyramid":
+        s = max(w, d)
+        hip_roof(gr, x, y, rz - 0.3, s, s, rh, oh=oh, yaw=yaw)
+    else:
+        box(gr, (x, y, rz + 0.9), (w / 2 + 0.6, d / 2 + 0.6, 1.0), p=6, cuts=1, rot=(0, 0, yaw))
+        rh = 1.8
+    # openings by storeys (about 12 lu each) on the camera face: a door on the ground floor, windows over each other
+    gd = P.g(dark, outline=0.0, highlight=False)
+    fy = -d / 2 - 0.35
+    storeys = max(1, int(round(h / 12.0)))
+    sh = h / storeys
+    cols = max(1, windows)
+    door_col = rnd.randrange(cols) if door else None
+    win = None
+    for s_ in range(storeys):
+        for c in range(cols):
+            lx = (c - (cols - 1) / 2) * (w * 0.78 / cols)
+            px, py = at(lx, fy)
+            if s_ == 0 and c == door_col:
+                box(gd, (px, py, z + sh * 0.37), (min(2.4, w * 0.09), 0.4, sh * 0.37), p=5, cuts=1, rot=(0, 0, yaw))
+                continue
+            wz = z + sh * (s_ + 0.56)
+            box(gd, (px, py, wz), (min(2.0, w * 0.07), 0.4, sh * 0.21), p=5, cuts=1, rot=(0, 0, yaw))
+            if trim is not None:
+                box(P.g(trim, outline=0.0), (px, py - 0.2, wz - sh * 0.24), (min(2.5, w * 0.09), 0.5, 0.5), p=4, cuts=1, rot=(0, 0, yaw))
+            if s_ == storeys - 1 or win is None:
+                win = (px, py - 0.5, wz)
+    top = None
+    if chimney is not None and roof != "flat":
+        cx_, cy_ = at(w * 0.28, d * 0.12)
+        ch = rh * 0.75 + 3.0
+        box(P.g(chimney, outline=outline), (cx_, cy_, rz + ch / 2 - 1.0), (1.8, 1.8, ch / 2 + 1.0), p=6, cuts=1, rot=(0, 0, yaw))
+        top = (cx_, cy_, rz + ch)
+    note_building(x, y, z, w, d, yaw, landmark)
+    note_base("house", x, y, footing if footing is not None else z, max(w, h), row=_row, top=z)
+    return win, top
+
+
+def street(P, x0, x1, y, ground, widths=(20.0, 32.0), heights=(18.0, 30.0), d=20.0, yaw=0.0, roofs=("gable",),
+           walls=(0xD8D0BE,), roof_colors=(0x6E6A70,), seed=0, every=None, max_footing=8.0, **kw):
+    """Houses side by side along a street from x0 to x1 at depth y: one yaw for the whole row, party walls touching (no
+    gaps, no overlaps), each house its own width, height, roof and colour, each standing on the ground under it with a
+    footing down to its lowest corner (`ground` is a callable (x, y) -> z or None; None skips the plot, and so does a
+    plot whose corners differ by more than `max_footing`). `every` is called with each house's (window, chimney top).
+    Returns the houses' window points."""
+    rnd = random.Random(seed)
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    s, wins, k = 0.0, [], 0
+    L = x1 - x0
+    while s < L:
+        w = rnd.uniform(*widths)
+        if s + w > L:
+            break
+        cx, cy = x0 + (s + w / 2) * ca, y + (s + w / 2) * sa
+        corners = [(cx + lx * ca - ly * sa, cy + lx * sa + ly * ca) for lx in (-w / 2, w / 2) for ly in (-d / 2, d / 2)]
+        zs = [ground(px, py) for px, py in corners]
+        if any(zz is None for zz in zs) or max(zs) - min(zs) > max_footing:   # no plot over water or on a cliff edge
+            s += w
+            continue
+        zt, zb = max(zs), min(zs)
+        h = rnd.uniform(*heights)
+        res = house(P, cx, cy, zt, w, d, h, wall=walls[k % len(walls)] if len(walls) < 3 else rnd.choice(walls),
+                    roof_color=rnd.choice(roof_colors), roof=rnd.choice(roofs), yaw=yaw, footing=zb - 0.5 if zt - zb > 0.4 else None,
+                    seed=seed * 31 + k, _row=True, **kw)
+        if res[0]:
+            wins.append(res[0])
+        if every:
+            every(res)
+        s += w
+        k += 1
+    REG["builds"].append(("street", round(L / 40.0), float(x0), float(y)))
+    return wins
+
+
+class Ground:
+    """The ground under a strip's things: a BVH of the given groups' faces. `z(x, y)` is the height of the surface
+    under a point (a ray straight down), None where nothing is under it (the sea, the sky): every scattered tree, bush,
+    rock and house stands on it, or is not placed."""
+
+    def __init__(self, *groups, top=4000.0):
+        from mathutils.bvhtree import BVHTree
+        self.top = top
+        self.trees = []
+        for g in groups:
+            if g is not None and len(g.bm.faces):
+                g.bm.verts.ensure_lookup_table()
+                g.bm.faces.ensure_lookup_table()
+                self.trees.append(BVHTree.FromBMesh(g.bm))
+        REG["grounds"].append(self)
+
+    def z(self, x, y):
+        from mathutils import Vector
+        best = None
+        for t in self.trees:
+            hit = t.ray_cast(Vector((x, y, self.top)), Vector((0.0, 0.0, -1.0)))
+            if hit[0] is not None and (best is None or hit[0].z > best):
+                best = hit[0].z
+        return best
+
+    __call__ = z
+
+
+def scatter(x0, x1, y0, y1, n, seed=0, clusters=None, gap=8.0, spread=None):
+    """Points for a scatter in clusters with open ground between them (no row at even steps): `n` points about
+    `clusters` centres along x, none closer than `gap` to another, depth spread over [y0, y1]. Returns [(x, y)]."""
+    rnd = random.Random(seed)
+    k = clusters or max(1, n // 5)
+    centres = sorted(rnd.uniform(x0, x1) for _ in range(k))
+    sd = spread or max(gap, (x1 - x0) / (k * 7.0))
+    pts, tries = [], 0
+    while len(pts) < n and tries < n * 60:
+        tries += 1
+        x = rnd.choice(centres) + rnd.gauss(0.0, sd)
+        y = rnd.uniform(y0, y1)
+        if not x0 <= x <= x1 or any((x - px) ** 2 + ((y - py) * 0.5) ** 2 < gap * gap for px, py in pts):
+            continue
+        pts.append((x, y))
+    return pts
+
+
+TREE_PRESETS = {
+    # trunk: share of the height to the crown's base; limbs: count; spread: half the fan (degrees from upright); reach:
+    # limb length (share of h); clump: clump radius (share of h); flat: clump height/width; umbrella: tips level at
+    # `crown` of the height (a flat-topped canopy); top: a leader clump over the trunk
+    "broadleaf": dict(trunk=0.42, limbs=5, spread=62, reach=0.3, clump=0.17, flat=0.8, top=True),
+    "oak": dict(trunk=0.34, limbs=6, spread=78, reach=0.38, clump=0.17, flat=0.72, top=True, gnarl=0.12),
+    "plane": dict(trunk=0.4, limbs=6, spread=70, reach=0.36, clump=0.16, flat=0.7, top=True, gnarl=0.06),
+    "olive": dict(trunk=0.3, limbs=5, spread=74, reach=0.42, clump=0.15, flat=0.55, top=False, gnarl=0.2, sub=True),
+    "stone_pine": dict(trunk=0.66, limbs=7, spread=64, reach=0.36, clump=0.17, flat=0.4, top=True, umbrella=0.9),
+    "scots_pine": dict(trunk=0.56, limbs=7, spread=70, reach=0.28, clump=0.14, flat=0.42, top=True, broken=True, gnarl=0.08),
+    "rain_tree": dict(trunk=0.4, limbs=6, spread=82, reach=0.52, clump=0.16, flat=0.38, top=True, umbrella=0.82),
+    "hawthorn": dict(trunk=0.3, limbs=5, spread=50, reach=0.5, clump=0.14, flat=0.6, top=False, gnarl=0.16, wind=1.0, sub=True),
+}
+
+
+def tree(gt, gl, gl2, x, y, z, h, preset="broadleaf", seed=0, lean=0.0, width=1.0, gt2=None):
+    """A tree grown from its trunk: limbs leave the upper trunk and end inside foliage clumps centred on their tips
+    (sub-clumps along the outer limb for olives and hawthorns), so no clump floats and no limb ends in the air.
+    Presets: TREE_PRESETS (broadleaf, oak, plane, olive, stone pine, Scots pine with its broken crown, rain tree,
+    wind-bent hawthorn). `width` widens the fan, `lean` leans the trunk (a share of its height), `gt2` colours the
+    upper trunk (the Scots pine's orange bark). Returns the crown's top point."""
+    pr = TREE_PRESETS[preset]
+    rnd = random.Random(seed)
+    wind = pr.get("wind", 0.0)
+    th = h * pr["trunk"]
+    r0 = max(1.0, h * 0.04)
+    # the trunk: two capsules with a kink (gnarl) toward the lean
+    pts = [(x, y, z)]
+    for t in (0.5, 1.0):
+        g_ = pr.get("gnarl", 0.0) * h * rnd.uniform(-1, 1) * (1 - t * 0.5)
+        pts.append((x + lean * th * t + g_ + wind * h * 0.18 * t * t, y, z + th * t))
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        (gt2 if (gt2 is not None and i == 1) else gt).capsule(a, b, r0 * (1.0 - 0.2 * i), r0 * (0.8 - 0.2 * i))
+    tx, _, tz = pts[-1]
+
+    def on_trunk(f):
+        a, b, t = (pts[0], pts[1], f / 0.5) if f <= 0.5 else (pts[1], pts[2], (f - 0.5) / 0.5)
+        return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+    clumps = []
+    n = pr["limbs"]
+    for k in range(n):
+        t = (k + 0.5) / n
+        a = math.radians((-pr["spread"] + 2 * pr["spread"] * t) * width + rnd.uniform(-7, 7) + wind * 32)
+        bx, _, bz = on_trunk(rnd.uniform(0.72, 1.0))
+        L = h * pr["reach"] * rnd.uniform(0.82, 1.15) * (1.0 + 0.4 * wind * (math.sin(a) > 0))
+        tip_x = bx + math.sin(a) * L
+        if pr.get("umbrella"):
+            tip_z = z + h * pr["umbrella"] * rnd.uniform(0.95, 1.04) - h * pr["clump"] * 0.3
+        else:
+            tip_z = bz + math.cos(a) * L * (0.75 if wind else 1.0)
+        tip = (tip_x, y + rnd.uniform(-1.0, 1.0) * h * 0.05, tip_z)
+        (gt2 if gt2 is not None else gt).capsule((bx, y, bz), tip, r0 * 0.5, r0 * 0.22)
+        clumps.append((tip, 1.0))
+        if pr.get("sub"):
+            mid = (bx + (tip[0] - bx) * 0.55, y + (tip[1] - y) * 0.55, bz + (tip[2] - bz) * 0.55)
+            clumps.append((mid, 0.7))
+    if pr.get("top") and not (pr.get("broken") and rnd.random() < 0.5):
+        lead = (tx + wind * h * 0.1, y, z + h * (pr.get("umbrella") or 0.92) - h * pr["clump"] * 0.4)
+        (gt2 if gt2 is not None else gt).capsule((tx, y, tz), lead, r0 * 0.5, r0 * 0.25)
+        clumps.append((lead, 1.1))
+    if pr.get("broken"):            # an old pine's crown: plates with gaps where a limb has lost its foliage
+        clumps = [c for i, c in enumerate(clumps) if i % 4 != 2] or clumps
+    topz = 0.0
+    gl.bm.verts.ensure_lookup_table()
+    gl2.bm.verts.ensure_lookup_table()
+    n1, n2 = len(gl.bm.verts), len(gl2.bm.verts)
+    for k, (c, s) in enumerate(clumps):
+        rx = h * pr["clump"] * rnd.uniform(0.85, 1.15) * s
+        (gl if k % 2 else gl2).blob(c, (rx * (1.0 + wind * 0.4), rx * 0.72, rx * pr["flat"]), p=2.0, cuts=3)
+        topz = max(topz, c[2] + rx * pr["flat"])
+    cz = z + h * 0.75
+    _jitter(gl, n1, (x, y, cz), 0.07, seed, 0.25 / max(1.0, h * 0.02))
+    if gl2 is not gl:
+        _jitter(gl2, n2, (x, y, cz), 0.07, seed + 1, 0.25 / max(1.0, h * 0.02))
+    note_base("tree:" + preset, x, y, z, h)
+    return (x, y, topz)
+
+
+def _register_builders():
+    """Records the base of the kit's older builders for the checks (job 6), without changing what they draw; a building
+    builder takes `landmark=True` (a building that may turn on its own in a row)."""
+    import functools
+    import inspect
+    g = globals()
+
+    def wrap(name, kind, size_arg, building=False):
+        fn = g[name]
+        sig = inspect.signature(fn)
+
+        @functools.wraps(fn)
+        def inner(*a, **k):
+            landmark = k.pop("landmark", False)
+            b = sig.bind(*a, **k)
+            b.apply_defaults()
+            ar = b.arguments
+            out = fn(*a, **k)
+            note_base(kind, ar["x"], ar["y"], ar.get("z", 0.0), ar.get(size_arg, 0.0) or 0.0)
+            if building:
+                note_building(ar["x"], ar["y"], ar.get("z", 0.0), ar.get("w", 0.0), ar.get("d", 0.0) or ar.get("w", 0.0), ar.get("yaw", 0.0) or 0.0,
+                              landmark)
+            return out
+        g[name] = inner
+
+    for name, kind, size_arg in (("round_bush", "bush", "r"), ("broadleaf", "broadleaf", "h"), ("spruce", "spruce", "h"),
+                                 ("cypress", "cypress", "h"), ("olive", "olive", "s"), ("palm", "palm", "h"), ("birch", "birch", "h"),
+                                 ("acacia", "acacia", "h"), ("baobab", "baobab", "h")):
+        wrap(name, kind, size_arg)
+    for name in ("cube_house", "timber_house", "stepped_gable_house", "warehouse", "setback_tower"):
+        wrap(name, "house", "w", building=True)
+
+
+_register_builders()

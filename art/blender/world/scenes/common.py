@@ -29,6 +29,7 @@ from ageborn_art.geometry import Geo
 from ageborn_art.rig import Rig
 
 from world.common import _jitter, box, cyl, rock  # noqa: F401  (re-exported for the age modules)
+from world.scenes import kit, lint
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
@@ -499,12 +500,18 @@ def _still_path_point(sp):
 def with_still_props(arrays, atlas, frames, sprites, limit=6):
     """Copies of the layer strips with the props drawn in at the pose the lane holds under Reduce motion
     (a loop or bob on its first frame at its point, a path group in the middle of its longest visible
-    span; emitters left out), within the lane's High limit of moving sprites, so the thumbnail shows the
-    palm crowns, boats and herds the battle shows."""
+    span; emitters left out): every anchored sprite and the lane's High limit of travelling ones, so the thumbnail
+    shows the sails, palm crowns, boats and herds the battle shows."""
     if atlas is None or not frames:
         return arrays
     out = {k: v.copy() for k, v in arrays.items()}
-    moving = [s for s in sprites if s.get("kind") != "emit"][:limit]
+    moving, paths = [], 0      # job 6: every anchored sprite (sails, crowns, a bridge's leaf) and the first `limit` paths, as the lane draws
+    for s in sprites:
+        if s.get("kind") in ("loop", "bob"):
+            moving.append(s)
+        elif s.get("kind") == "path" and paths < limit:
+            moving.append(s)
+            paths += 1
     for sp in moving:
         layer = sp.get("layer")
         if layer not in out:
@@ -663,11 +670,15 @@ def render_scene(sc, out, install=True, log=print):
     P = sc.pal
     arrays, meta, sizes, lights = {}, {}, {}, []
     order = [("back", sc.back), ("far", sc.far), ("mid", sc.mid)]
+    lint.check_sources(log)
+    kit.begin_scene()
     for layer, fn in order:
         if fn is None:
             continue
         st = Stage(layer)
+        kit.begin_layer(layer)
         fn(st, P)
+        lint.check_layer(sc, layer, log)
         raw = st.render(os.path.join(work, f"{layer}_raw.png"))
         arr = sheet.load(raw)
         os.remove(raw)
@@ -689,6 +700,8 @@ def render_scene(sc, out, install=True, log=print):
     atlas, frames, sprites = None, {}, []
     if sc.props:
         props, sprites = sc.props()
+    lint.check_anchors(sc, sprites, log)
+    if sc.props:
         atlas, frames = render_props(props, P, work, log, looks=sc.look)
         if atlas is not None:
             p = os.path.join(work, "props.webp")

@@ -406,8 +406,7 @@ def ch_mid(st, P):
     cyl(gst, (1230, 70, 38), (1230, 70, 48), 9, bevel=0.8, segs=16)
     for dx in (-7, 7):
         gwd2.capsule((1230 + dx, 70, 46), (1230 + dx, 70, 66), 0.9)
-    pt.g(CH["slate_dk"], outline=0.4).lathe([(0.01, 0), (12, 0), (0.4, 8), (0.01, 8.4)], (1230, 70, 66), (1230, 70, 74.4), segs=4, rot=(0, 0, 45),
-                                            squash=(1.0, 0.6))
+    kit.gable_roof(pt.g(CH["slate_dk"], outline=0.4), 1230, 70, 66, 18, 12, 8, oh=1.2)   # job 6: a gable between its posts
     # boulders
     gb = pt.g(CH["rock"], outline=0.5)
     for i in range(10):
@@ -710,7 +709,7 @@ def mm_mid(st, P):
     # the shepherd's bothy (x 1080): stone walls, a thatched roof, a chimney, a lit window
     gwl, gth = pt.g(MM["stone"], outline=0.5), pt.g(MM["thatch"], outline=0.5)
     box(gwl, (1080, 90, 60), (36, 22, 20), p=6, cuts=2)
-    gth.lathe([(0, 0), (54, 0), (0.6, 30), (0, 31)], (1080, 92, 78), (1080, 92, 109), segs=4, rot=(0, 0, 45), squash=(1.0, 0.5))
+    kit.hip_roof(gth, 1080, 90, 78, 72, 44, 31, oh=3.0)   # job 6: a hipped thatch on its walls
     box(gwl, (1108, 96, 106), (5, 5, 14), p=5, cuts=1)
     gd = pt.g(MM["dark"], outline=0.0, highlight=False)
     box(gd, (1066, 67.4, 56), (5, 0.6, 12), p=4, cuts=1)
@@ -786,7 +785,7 @@ def ht_back(st, P):
     g, g2 = pt.g(hz(HT["hill"], 0.42), outline=0.0), pt.g(hz(HT["grass_dk"], 0.4), outline=0.0)
     for x, rx, h, seed in ((-180, 230, 76, 1), (150, 200, 58, 2), (460, 180, 40, 3), (1180, 240, 80, 4), (1450, 180, 62, 5), (720, 120, 28, 6)):
         kit.hill(g if seed % 2 else g2, x, 1500, HT_SEA_Z - 4, rx, 60, h, seed=seed, jag=0.04, p=2.4)
-    pt.g(hz(HT["slate"], 0.4), outline=0.0).lathe([(0.01, 0), (5, 0), (0.3, 40), (0.01, 41)], (1240, 1500, HT_SEA_Z + 60), (1240, 1500, HT_SEA_Z + 101), segs=4)
+    kit.spire_cap(pt.g(hz(HT["slate"], 0.4), outline=0.0), 1240, 1500, HT_SEA_Z + 60, 7, 41)
     pt.flush(st)
 
 

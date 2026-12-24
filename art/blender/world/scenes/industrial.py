@@ -147,13 +147,13 @@ def terrace_row(P, st, x0, n, y, z, w=26.0, h=26.0, d=20.0, step=0.0, lights=Tru
         cx = x0 + i * w
         zz = z + i * step
         (gb if i % 2 else gb2).blob((cx, y, zz + h / 2), (w / 2 - 0.4, d / 2, h / 2), p=8, cuts=2)
-        gr.lathe([(0, 0), (w * 0.74, 0), (0.4, h * 0.4), (0, h * 0.42)], (cx, y + 2, zz + h), (cx, y + 2, zz + h * 1.42), segs=4,
-                 rot=(0, 0, 45), squash=(1.0, d / w * 0.9))
-        if i % 2 == 0:
-            box(gc, (cx + w * 0.3, y + 4, zz + h * 1.3), (3.0, 3.0, 6), p=6, cuts=1)
+        rh = d * 0.5
+        kit.gable_roof(gr, cx, y, zz + h - 0.3, w + 0.4, d, rh, oh=0.8)   # job 6: one roof line along the row
+        if i % 2 == 0:              # a stack on the party wall, at the ridge, its pots on top
+            sx = cx + w / 2
+            box(gc, (sx, y + 1, zz + h + rh * 0.5 + 2), (3.0, 2.4, rh * 0.5 + 3.4), p=6, cuts=1)
             for k in (-1, 1):
-                cyl(gp, (cx + w * 0.3 + k * 1.4, y + 2.6, zz + h * 1.3 + 6), (cx + w * 0.3 + k * 1.4, y + 2.6, zz + h * 1.3 + 9), 0.9,
-                    bevel=0.2, segs=8)
+                cyl(gp, (sx + k * 1.4, y + 1, zz + h + rh + 5), (sx + k * 1.4, y + 1, zz + h + rh + 8), 0.9, bevel=0.2, segs=8)
         fy = y - d / 2 - 0.3
         box(gw, (cx - w * 0.22, fy, zz + h * 0.22), (w * 0.09, 0.6, h * 0.2), p=5, cuts=1)
         box(gs, (cx - w * 0.22, fy, zz + h * 0.44), (w * 0.12, 0.7, 1.0), p=4, cuts=1)
@@ -273,8 +273,7 @@ def far(st, P):
     box(gs, (-40, 250, 150), (16, 10, 14), p=7, cuts=2)
     cyl(gs, (-58, 250, 140), (-58, 250, 196), 6, 5, bevel=0.4, segs=10)
     pt.g(K["slate"], outline=0.4).lathe([(0, 0), (7, 0), (0.4, 30), (0, 31)], (-58, 250, 196), (-58, 250, 227), segs=8)
-    pt.g(K["slate"], outline=0.4).lathe([(0, 0), (22, 0), (0.4, 12), (0, 13)], (-36, 250, 164), (-36, 250, 177), segs=4,
-                                       rot=(0, 0, 45), squash=(1.0, 0.5))
+    kit.gable_roof(pt.g(K["slate"], outline=0.4), -40, 250, 163.7, 32, 20, 13, oh=1.0)   # job 6: the nave's gable
     terrace_row(pt, st, -230, 6, 270, 70, w=20, h=18, d=14, step=9, lights=True, seed=1)
     # (job 5: the right flank's row is stone weavers' cottages with their long top-floor windows, not a second brick row)
     terrace_row(pt, st, 1180, 6, 270, 110, w=20, h=18, d=14, step=-7, lights=True, seed=2, wall=(K["stone"], dk(K["stone"], 0.1)), loom=True)
@@ -336,7 +335,7 @@ def mid(st, P):
     gr = pt.g(K["slate_dk"], outline=0.5)
     gw = pt.g(K["window"], outline=0.0, highlight=False)
     box(gb, (360, 84, 64), (78, 18, 26), p=8, cuts=2)
-    gr.lathe([(0, 0), (112, 0), (0.4, 22), (0, 23)], (360, 86, 90), (360, 86, 113), segs=4, rot=(0, 0, 45), squash=(1.0, 0.24))
+    kit.gable_roof(gr, 360, 84, 89.7, 156, 36, 20, oh=1.6)   # job 6: one long roof on its walls
     for k in range(6):
         x = 302 + k * 23
         pts = [(x - 5, 52), (x + 5, 52), (x + 5, 70)]
@@ -627,8 +626,7 @@ def vg_far(st, P):
     pt.g(VG["window"], outline=0.0, highlight=False).slab(pts, vy - 10, 2)
     # 4. a linesman's hut on the right, telegraph poles along the line
     box(pt.g(VG["brick"], outline=0.5), (880, vy + 20, dz + 14), (18, 12, 14), p=6, cuts=2)
-    pt.g(VG["roof"], outline=0.5).lathe([(0, 0), (28, 0), (0.4, 14), (0, 15)], (880, vy + 22, dz + 28), (880, vy + 22, dz + 43), segs=4,
-                                        rot=(0, 0, 45), squash=(1.0, 0.5))
+    kit.hip_roof(pt.g(VG["roof"], outline=0.5), 880, vy + 20, dz + 27.7, 36, 24, 13, oh=1.2)   # job 6: on its walls
     st.light((872, vy + 7, dz + 14), 5)
     gpl = pt.g(VG["wood"], outline=0.3)
     gwr = pt.g(VG["iron_dk"], outline=0.0, highlight=False)
@@ -684,7 +682,7 @@ def vg_mid(st, P):
     gb, gw = pt.g(VG["brick"], outline=0.5), pt.g(VG["cream"], outline=0.5)
     box(gb, (330, 84, 54), (30, 18, 16), p=6, cuts=2)
     box(gw, (330, 84, 84), (32, 19, 14), p=6, cuts=2)
-    pt.g(VG["roof"], outline=0.5).lathe([(0, 0), (50, 0), (0.4, 18), (0, 19)], (330, 86, 98), (330, 86, 117), segs=4, rot=(0, 0, 45), squash=(1.0, 0.56))
+    kit.hip_roof(pt.g(VG["roof"], outline=0.5), 330, 84, 97.7, 64, 38, 17, oh=1.6)   # job 6: the hipped roof on its walls
     gwin = pt.g(VG["window"], outline=0.0, highlight=False)
     gfr = pt.g(0x6E5A48, outline=0.0)
     for k in range(3):
