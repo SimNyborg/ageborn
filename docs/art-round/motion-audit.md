@@ -83,9 +83,12 @@ the same rhythm on figures that should differ.
    fall for a dead flyer (`atlas.ts` `stepDeath` only lifts and bounces; the hover bob just stops). In battle a
    Dive Bomber and a Sky Fortress stood on their noses above the road for about 2 s and then faded out, never
    crashing (sheet 09); the other five end their clips the same way and share the code.
-4. **Every troop flinches on the same five beats (S1, all 168 sheets).** One hit timing (`HIT_MS` 45/75/60/60/70,
-   310 ms) for a pup, a man, a mammoth and a land dreadnought. The runtime react already scales the push by mass,
-   but the drawn flinch does not, so heavy troops shiver like light ones. Sheet 03.
+4. **Every troop flinches on the same five beats (S2, all 168 sheets).** One hit timing (`HIT_MS` 45/75/60/60/70,
+   310 ms) for a pup, a man, a mammoth and a land dreadnought. It is S2, not S1: the hit clip never plays on a unit
+   that is walking (`atlas.ts` keeps the walk and only squashes and flashes) or before an attack's impact, on big
+   bodies the five beats barely move the sprite (sheet 03), and the runtime react by mass carries most of what the
+   eye sees. What does show is the drawn flinch that stretches upwards (Bonker, Standard Bearer, Greatsword Knight;
+   S2 rows in their tables).
 5. **Everyone breathes on one metronome (S2, 166 of 168 idles).** 164 of the 168 idles loop in 900 or 920 ms, and
    166 are evenly timed steps of one cosine (`moves.idle_v2`), the same for a pup and a colossus; and units that
    stop together start the loop together (a clip switch restarts at t = 0, `atlas.ts`), so a waiting line pulses in unison. Sheet 04.
@@ -93,7 +96,7 @@ the same rhythm on figures that should differ.
    (`SMALL_MELEE_MS`, 680 ms, impact at 42.6%), 29 heavies on another (`HEAVY_MELEE_MS`, 1,230 ms). A club, a
    javelin, a sling, a discus and a pike share one beat; within an age only the poses differ.
 7. **Melee stand-offs look paused and interpenetrate (S2, every melee pair).** Between swings a fighter falls
-   back to its idle, which at 62 px barely moves, so pairs stand like statues for 250-300 ms; at the stand-off
+   back to its idle, which at 62 px barely moves, so pairs stand like statues for 130-300 ms; at the stand-off
    distance the raised guard of one passes through the other's head and weapon. Sheet 07.
 8. **Helmets and hats float off the head (S2, about 20 troops).** The D2 topple and some D1 deaths pop the helmet
    or hat and hang it over the body for several steps; at game scale a Bronze crest helmet above a falling body
@@ -131,7 +134,8 @@ Runtime causes that make good sheets look worse (all presentation only; the sim 
 
 | # | Cause | Where | What a player sees | Fix |
 |---|---|---|---|---|
-| R1 | Loops restart in phase | `atlas.ts` `track()` restarts any new clip at t = 0; idle gets a random phase only at construction | a queue that stops together breathes together; a line that starts together steps together | start every looping clip at a seeded random phase per unit and switch |
+| R1 | Loops restart in phase | `atlas.ts` `track()` restarts any new clip at t = 0 (the phase is kept only when the same anim restarts); idle gets a random phase only at construction | a queue that stops together breathes together. A blocked queue resumes as a stack of clones: five Bonkers queued behind a Hide Shield, three of them on one x, all restarted the walk in the same frame when it died and stayed on the same walk frame for the whole march, overlapping like a deck of cards | start every looping clip at a seeded random phase per unit and switch, including a walk started from idle or attack; units that share an x also get a spread: a small drawn offset within the contact gap, or a start delay of 1-3 frames per unit |
+| R6 | The cheer hop | `battleView.ts` `cheer` plays `victory` on every unit of the side in the same frame; `atlas.ts` hops each one abs(sin(t / 700 ms)) x 8 lu from t = 0 | on your own age-up and on a win, the two moments the game celebrates most, a pup and a mammoth hop the same height on the same beat | a per-unit delay of 0-250 ms from the unit id; hop height and period by mass; heavies and vehicles rear, raise a weapon or rev instead of hopping |
 | R2 | Walk slows below a third of natural speed | `atlasMotion.ts` `GAIT_RATE_MIN 0.33` | units shuffling forward slowly in a queue (between 0.2 x and 0.33 x their speed) slide, because the cycle cannot slow further | below the clamp, play a short step-and-stop (one stride, then idle) instead of a slowed walk |
 | R3 | Same hover bob for every flyer | `atlasMotion.ts` hover: 2.5 lu, period 1.2-1.6 s | a mothership and a drone bob the same height; huge flyers look light | amplitude and period by size (a 200 lu flyer about 1 lu and 2.5-3 s; a drone 3 lu and 1 s) |
 | R4 | Retreat turn as a squash | `atlasMotion.ts` turn: x-scale 1 → 0.15 → 1 over 140 ms | a troop flips like a playing card when it falls back | a two-step turn in the art (a three-quarter frame), or at least a hop with the squash hidden in it |
@@ -265,7 +269,8 @@ that uses it.
 | Coehorn Crew (R) | die | S1 | D1 fling of the gunner; his cap hangs over him for four steps | C1, C7 | new D1; the cap falls |
 | Field Surgeon (R), Drummer Boy (R), Bagpiper (R), Mesmerist (E) | die | S2 | the same D3 yaw strobe on four supports | C9, C10 | new D3 with variants |
 | Balloon Admiral (L) | die | S2 | the envelope sags and tips over, but the balloon stays at its altitude and fades | C11 | the basket drops with the falling envelope and lands |
-| Bronze Cannon (E), Rocket Cart (E) | die | nit | the wrecks read (a wheel rolls off, a rocket fizzes), but on the light 695 ms table and, for the cannon, in 45-60 ms steps | C12 | heavy timing |
+| Bronze Cannon (E) | die | nit | the wreck reads (the gun hops, a wheel pops off), but on the light 695 ms table in 45-60 ms steps | C12 | heavy timing |
+| Rocket Cart (E) | die | keep | the rack tips, a rocket fizzes off and a wheel rolls away, on the heavy 990 ms table (12 steps) | own script | keep |
 | Rocket Cart | idle | nit | almost still (the silhouette top moves 2.4 lu) | its idle | the crew checks a fuse, the rack creaks |
 | every troop | idle, hit | S2 | one metronome; one flinch | C3, C4, R1 | as C3, C4 |
 
@@ -360,14 +365,18 @@ cycle), C9 (D3 without the strobe), C7 (helmets), C5 (weapon timing families, ke
 `impactAt`), C11 and C12 (a D8 fall that ends on the ground, heavy timing for vehicles and aircraft), and the
 death variants C10 needs. Each gets a worked example on one Stone troop (Bonker for D1, light hit and idle; Tuskback for heavy
 death and hit; Pebbler for the throw beat) and a check in `check_timing.mjs` for the new tables. And the runtime
-fixes R1 (random phase on every loop switch; small, one file), C6's ready loop hook in `atlas.ts` and
-`battleView.ts`, and a fall for dead flyers (C11) until their clips are redone (about 1.5 days of code with tests,
-outside the Blender slot). The flyer fall alone is a few hours and removes an S1 at once: do it first.
+fixes R1 (random phase on every loop switch, the walk included, plus the spread for units on one x), R6 (the
+cheer hop staggered and scaled by mass; same file as R1, about an hour), C6's ready loop hook in `atlas.ts` and
+`battleView.ts`, and a fall for dead flyers (C11) until their clips are redone (about 1.5-2 days of code with
+tests, outside the Blender slot). Until a melee unit has a rendered `ready` clip, the hook plays its idle at the
+widened stand-off, so the hook can land before the art. The flyer fall alone is a few hours and removes an S1 at once: do it first.
 
 **Batch 1, the most-seen troops (about 4 days).** The 32 starter cards (four per age) and every age's other
 Commons, re-rendered with the new library: Stone first (Bonker, Pebbler, Tuskback, Spear Hunter, Hunting Wolves,
 Hide Shield, Torch Runner, Bolas Thrower, Woolly Rhino), then Bronze, Medieval, and the five later ages' starters.
-The idle, hit and death clips only, plus the attack beats where C5 applies; walks stay unless C8 applies.
+The idle, hit and death clips only, plus the attack beats where C5 applies; walks stay unless C8 applies. Every
+melee troop in the batch also gets its rendered `ready` loop (C6); batches 2-6 render `ready` for their own melee
+troops the same way (about half a day more for batch 1, and a few hours per later batch).
 
 **Batch 2, march gaits (about 2 days).** C8 for the armoured and pike infantry of every age (Hoplite, Phalangite,
 Shield Bearer, Footman, Pikeman, Greatsword Knight and their later-age counterparts).
@@ -381,7 +390,7 @@ needs the most variety work (four paths for 20 troops, C10); Industrial the most
 on the card stage, with the "AI tells" pass (`ai-tells.md` Part 8): no two troops of one age with the same death
 side by side, no clip that would fit ten other games unchanged.
 
-Total: about 15-18 agent-days, of which about 7 days (batches 0 and 1) fix most of what a player sees.
+Total: about 16-19 agent-days, of which about 8 days (batches 0 and 1) fix most of what a player sees.
 
 ## What already moves well (keep it)
 
@@ -397,7 +406,7 @@ Total: about 15-18 agent-days, of which about 7 days (batches 0 and 1) fix most 
   varies the recovery 0.85-1.15. The fault is the shared beat (C5), not the posing.
 - **The runtime feel layer.** Item 38 Phase A's hit react scaled by mass and tier, knockback with lift and
   landing squash, the death slide and second touch, hit-stop, lean against acceleration and item 44's aim tilt
-  all help; they are the reason the sheets' faults are not worse. Keep them; R1-R5 are tuning.
+  all help; they are the reason the sheets' faults are not worse. Keep them; R1-R6 are tuning.
 - **The hand-made deaths.** Bronze Colossus (a crumple onto one knee and a burst), Hydra (heads droop one by one),
   Lindworm (belly first, neck last), the vehicle wrecks (a wheel rolls off, the crew bails) and Warp Stalker's
   blink-out show weight, order and a story. They are the model for C10.
@@ -416,7 +425,7 @@ Fly, der bliver skudt ned, styrter ikke. De bliver hængende i luften med næsen
 så. I krudtalderen dør alle ryttere på præcis samme måde, og det samme gælder musketererne.
 
 Desuden ryster alle figurer på samme måde, når de bliver ramt, uanset om det er en lille hund eller en kæmpe
-kampvogn. Og alle trækker vejret i samme takt, så en række soldater, der venter, pulserer som en metronom.
+kampvogn. Og alle trækker vejret i samme takt, så en række soldater, der venter, pulserer som en metronom. Når man vinder, hopper alle figurer i præcis samme takt, både en lille hund og en mammut.
 
 Gåturen er derimod god. Fødderne står fast på jorden og glider ikke.
 
@@ -424,5 +433,5 @@ Planen er først at få flyene til at styrte rigtigt. Det er en lille rettelse, 
 samme. Derefter retter vi de fælles bevægelser. Så bliver alle figurer bedre på én gang. Derefter laver vi de
 figurer om, man ser mest: startkortene og de almindelige kort i hver tidsalder, begyndende med stenalderen.
 
-Det tager cirka 15 til 18 arbejdsdage for agenterne. De første 7 dage retter det meste af det, man lægger mærke
+Det tager cirka 16 til 19 arbejdsdage for agenterne. De første 8 dage retter det meste af det, man lægger mærke
 til. Du skal ikke gøre noget nu.

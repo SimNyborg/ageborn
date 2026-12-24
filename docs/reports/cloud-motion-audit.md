@@ -86,6 +86,38 @@ death out of a capture by its id.
 
 All ten sheets total about 3.4 MB.
 
+## Answers to the feedback (`docs/feedback/motion-audit.md`)
+
+I checked each ask against the code before changing the audit.
+
+**Part 1 FIX**
+
+1. **Hit timing is now S2 (top ten, item 4).** I confirmed that a hit taken on the move keeps the walk running
+   (`atlas.ts`, review M2). The item now says why it is S2. The upward stretches stay as S2 rows in the age tables.
+2. **Cheer hop, added as R6.** I confirmed it in the code. `battleView.ts` `cheer` plays `victory` on every unit
+   of the side. In `atlas.ts`, `hop` resets to 0 in `play('victory')`, and the hop is
+   abs(sin(hop / 700 ms)) x 8 lu. R6 is in batch 0's runtime fixes with the proposed fix.
+3. **Clone queue, folded into R1.** I confirmed in `track()` that a new clip restarts at t = 0 and keeps its phase
+   only when the same anim restarts. R1 now covers a walk started from idle or attack, and gives units that share
+   an x a spread (a drawn offset, or a start delay of 1 to 3 frames). My own queue capture (five Bonkers against a
+   Mammoth) showed the same overlap.
+4. **`ready` clip, now in the batch plan.** Batch 0 ships the hook, which plays the idle at the widened stand-off
+   until a unit has the clip. Batch 1 renders `ready` for its melee troops, and batches 2 to 6 render their own.
+   The estimate grows by about 1 day, to 16-19 agent-days in total. The first 8 days fix most of what a player
+   sees.
+5. **Sheet 07 caption, fixed.** The times are now in ms: the guards pass through heads from 1,254 to 1,518 ms,
+   about 270 ms. The statue pauses are given as 130-300 ms in the caption and in the text. That covers both your
+   measurement (130-200 ms) and mine (up to 300 ms).
+
+**Part 2 correction**
+
+1. **Rocket Cart, corrected.** It dies on the 990 ms heavy table (12 steps). It now has its own keep row, and the
+   Bronze Cannon row stands alone.
+
+**Drift count.** Your 106 and 129 on today's main are against my 102 and 128 on c3852155. The difference
+probably comes from sheets re-rendered since then. The text keeps my figures, because they belong to the audited
+commit.
+
 ## Not done yet
 
 - **Skins.** Not captured separately. They share their unit's clips frame for frame (item 46), so they move the
