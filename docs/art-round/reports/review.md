@@ -3698,7 +3698,32 @@ software-GL browsers, a weak phone): a second quiet window measures 12x and 20x 
 visibility path (live.spec's way: hidden, then visible with the wall clock moved on 8 s; the first window's hidden tab
 used the dev hook `live.dev.away`, which the two builds treat differently, so it is not counted).
 
-### 2. POLISH's jobs 7 and 8: one art family, the last stock names, job 8's asks
+**The second quiet window** (01:03-01:13 UTC, load 1.5-2.9, nothing else of mine running): the same battle at 4x, 12x
+and 20x on both builds, then the tab hidden and brought back with 8 s owed (`item1/catchup/{live,after}_b_x*.json`).
+
+| CPU | Build | Frames p50 / p95 / max (ms) | Catching up in play | Taps that took | Dropped | Hidden 8 s: caught up in | Largest step on the way back |
+|---|---|---|---|---|---|---|---|
+| 4x | live | 50 / 67 / 284 | 0% of frames | 15 of 15 | 0 of 16 | 2.8 s, 61 frames | 2.75 s of game in one frame |
+| 4x | round 8 | 50 / 67 / 267 | 0% | 15 of 15 | 0 of 16 | 2.8 s, 60 frames | 2.2 s |
+| 12x | live | 133 / 233 / 867 | 0% | 13 of 13 | 0 of 13 | 4.3 s, 37 frames, cue on 30% | 1.0 s |
+| 12x | round 8 | 133 / 216 / 567 | 0% | 14 of 14 | 0 of 14 | 4.5 s, 36 frames, cue on 17% | 1.85 s |
+| 20x | live | 217 / 466 / 1017 | 2% (input held) | 11 of 11 | 0 of 11 | 9.3 s, 38 frames, cue on 45% | 1.45 s |
+| 20x | round 8 | 217 / 417 / 967 | 0% | 12 of 12 | 0 of 12 | 6.2 s, 28 frames, cue on 25% | 1.65 s |
+
+- **No command is lost** on either build at any rate, in play or across the return.
+- **Round 8 never holds input in play**, even at 20x where a quarter of the frames pass the clamp. Live goes into
+  "catching up" on 2% of those frames, holding input and freezing the opponent: the bug CI-FIX fixed. A slow frame
+  now runs its own excess.
+- **The way back from a hidden tab is quicker at 20x** (6.2 s against 9.3 s): 4ebc76c's quarter-frame slices.
+- **Nothing jumps beyond the design.** The game keeps real time (19.3-19.4 ticks a second at 20x on both builds), and
+  an absence comes back as a fast-forward in slices under the cue.
+  - On a fast frame rate the first slices are large: up to 2.2 s of game in one frame at 4x, against 2.75 s on live.
+  - It is the same short fast-forward as live's, done in under a second at 4x and under the cue at 12x and 20x.
+  - A shorter slice cap on the return would make it look smoother. That would be a design change and is not a
+    regression: a note for CI-FIX, no ask.
+
+**Verdict, the live catch-up: can ship.** **Verdict, item 1 as a whole: can ship** (the bot's feel, the WebKit
+budget and the catch-up; 0 S1, 0 S2; one note each for F1-AI's held-ball pushes and the return's slice size).: one art family, the last stock names, job 8's asks
 
 What I judged:
 - **The capsule openings.** My own runs on the capsule bench, round 8, stepped in virtual time so the timing is the
