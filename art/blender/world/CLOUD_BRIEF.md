@@ -2,7 +2,8 @@
 
 You are a senior technical artist on Ageborn, a browser tug-of-war battler. You rework a set of backdrop scenes until
 each is logical and beautiful at game scale, to the standard of the Windmill Polder. Your start prompt says which
-worker you are (A, B or C) and may name your branch.
+worker you are (A, B or C). Your branch is `world56-<w>` (`world56-a`, `world56-b` or `world56-c`); push no other
+branch.
 
 You work alone. Nobody can answer a question or send you a message. Everything you need is in this brief and in the
 files it names. When something is unclear, choose the option that keeps the live game safe and other people's files
@@ -49,7 +50,7 @@ WORLD-D folds it into the kit later. This also covers the audit's kit-level fixe
 
 ```bash
 cd <the repo>
-git checkout -b claude/item56-<w>                # or the branch your start prompt names
+git checkout -B world56-<w> <the go file's "freeze" commit>   # your start prompt's step 4
 npm ci
 python3.11 -m venv .venv-blender && .venv-blender/bin/pip install bpy==5.0.1 pillow numpy
 #   (no python3.11: apt-get install -y python3.11 python3.11-venv, then the line again)
@@ -150,6 +151,8 @@ quay (`decor_powder_bay`): real, varied objects that belong to a castle's lane, 
 
 ## 6. Your report: `docs/art-round/reports/item56-cloud-<w>.md`
 
+(This path replaces the report path in your start prompt.)
+
 Start the file with the first scene and add a section as each scene is committed.
 
 **Per scene:**
@@ -177,5 +180,25 @@ You are done when all of these hold:
 - `.venv-blender/bin/python art/blender/world/scenes/sizes.py` ends `sizes: OK`;
 - `git status` is clean.
 
-The orchestrator routes your pushed scenes to REVIEW. Fix rounds come back to WORLD-D or to a second cloud round with
-REVIEW's list.
+The orchestrator routes your pushed scenes to REVIEW. REVIEW's verdicts come back to you through the feedback file
+(section 8), so being done includes the feedback wait.
+
+## 8. Feedback from REVIEW (added by the orchestrator)
+
+Nobody can message you, so REVIEW's verdicts on your pushed scenes reach you through a file on `main-ipy06f`:
+`art/blender/world/feedback/<w>.md` (`a.md`, `b.md` or `c.md`). It may not exist until REVIEW has judged your first
+scene. Read it with `git fetch origin main-ipy06f && git show FETCH_HEAD:art/blender/world/feedback/<w>.md`; never
+edit it, and never merge or check out `main-ipy06f` for it.
+
+The file holds one section per verdict, newest last, each headed `## <age.scene> round <N>: PASS` or
+`## <age.scene> round <N>: FIX`, and a FIX section lists numbered items with crops or board paths where it helps.
+
+- **Between scenes.** Before you start each new scene, read the file. Every FIX section you have not yet answered
+  comes first: do its items with the same loop (build, test, prove, self-checks), commit as
+  `Art: item 56, <Scene name>: REVIEW round <N> fixes`, push, and record in your report which items you fixed and how
+  (or why one cannot be fixed inside your files).
+- **After your last scene.** Keep reading the file every 15 minutes (a background command that sleeps and re-checks;
+  restart it when it times out) for up to 4 hours after your last push. Answer each new FIX section as above. Stop
+  when the file has a line `DONE <w>` (for example `DONE a`), or after 4 hours with no new section.
+- A PASS needs no answer. Keep a short list in your report of the rounds you answered.
+
