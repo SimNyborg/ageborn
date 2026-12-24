@@ -4415,3 +4415,43 @@ thin strip under a big sky. Each scene needs:
 - Treasure Cove: `tc_*`
 - Windmill Polder: `wp_*`
 - Ground strips: `bands_3.png`, `ground/`
+
+#### The Windmill Polder taken to impressive (WORLD-D, iterations 1 to 3b, then the runtime HUD fit)
+
+The coordinator had WORLD-D take the polder alone to excellence first, iterating with me, and only then carry the kit
+into the other 23 scenes. My iteration looks are in `S/review/j10/j6look/iter/` (`bin/polder-look.sh`: before-over-after
+pairs, the 5-step value posterize, a squint). WORLD-D's boards are in `S/world-d/boards/`.
+
+| Iteration | What changed | Verdict |
+|---|---|---|
+| 1 (d798d01) | The gallery mill at 1.7x; a value ladder; three cumulus; knotwilgen | A real step, not impressive. **In the real game on phone, the HUD's tug-of-war bar hid the hero's cap and three of its four sails.** The cumulus read as plaster and stood in a row; the willows read as potted yuccas |
+| 2 (fb184da) | Painted 2D sky; the hero cut to 99 lu to clear the bar; real knotwilgen; the smock mill's craft (cap, tail, wheel, stage); the molengang; the trekschuit and a towpath drawbridge; the meadows, the stolps, the quay | Logical and beautiful on phone, with nothing generator-made at game scale. Not impressive: the land had no light, the clouds were cauliflowers, and on desktop the hero no longer held the frame |
+| 3b (123559a) | Cloud shadows and a sunlit band; one dominant tower, a heavy cloud with a shower; brick under the stage; the bridge's double beam, ballast box and chains, with a moored praam; plus the runtime HUD fit (031eac6, b2f2d7b), so the hero is sized for the desktop again | **Impressive**, on phone (real framing with the HUD, L/M/R) and on desktop. The roll-out may start once the two must-fixes below are in the kit |
+
+**Iteration 3b, the must-fixes before the roll-out:**
+1. **The cloud shadows are screen bands.** They slice vertical objects: each far mill carries a dark stripe that
+   continues the field band behind it, so the mills read as see-through. The church's upper half sits in a band whose
+   edge runs straight across it (`iter/it3b/desk_molengang.png`, `desk_town.png`, `phoneR_molengang.png`).
+   - A cloud shadow is a patch on the ground. An object is in it or out of it from its foot to its top.
+   - Fix: project the shadows from the sun lamp through a cloud gobo, or mask a 2D overlay per object by its foot.
+2. **The runtime fit's one regression, the City Siege.** At 844 x 390 and 812 x 375 the Trojan horse (mid strip,
+   scaled) now stands half hidden behind the siege shed (near strip, unscaled), and is smaller than the near tent.
+   - Cause: the fit moves mid pieces against near pieces (scale and pan).
+   - Fix the Siege, and add a guard: no landmark of a fitted strip may overlap a near piece at the phone's pans.
+
+**The runtime fit across the 24 scenes** (WORLD-D's contact sheets at 844 x 390, 812 x 375 and desktop) is
+approved:
+- Every skyline now sits under the HUD's bar on phone. Aegean's temple, Iron Valley's stacks, Cosmic's towers and
+  planet, the monsoon's rope bridge and temple, and the volcano's plume come out from behind the HUD.
+- The desktop is unchanged except three far strips, which shrink a little.
+- Side effects for the roll-out:
+  - Mid-strip heroes are smaller on phone (Medieval's castle about two thirds, the cove's fort about half, the moor's
+    abbey). Size each hero for the desktop, as the polder's is.
+  - The Ringed Giant's planet (back strip) still sits under the bar.
+  - The Future ground's white pills and the Medieval ground's blue ovals are the same cloned rows that Powder Bay's
+    quay had.
+
+**Polder nits:**
+- the horizon's streak clouds are pills;
+- cloud C's dark belly sits behind the phone HUD's right-hand cluster;
+- the freshly cut pollards read as pale whisk brooms at 1x.
