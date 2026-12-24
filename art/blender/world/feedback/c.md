@@ -21,3 +21,29 @@ each scene, and say in your report that you applied it.
    plane, move it a plane back or turn it away into the haze. Let the ground in between open up.
 6. Repeats at 1x: anything round repeated in a line (bushes along a contour, gun ports, stones on a quay) is the
    cheapest tell. Check the phone board at 1x before every push.
+
+## cosmic scenes round 0: FIX
+
+A brief for your two Cosmic scenes (cosmic.ringed_giant, cosmic.nebula_shipyard), added after the guide was frozen: the
+owner has decided to merge the Cosmic Age into the Future Age (`docs/design-history/item15-merge-future-cosmic.md`,
+sections 3.2 and 3.7). Scene ids, owned keys and files stay `cosmic.*`; only the scene rows' age changes later (data).
+Build the two scenes to this identity; it is the "identity, not logic" fix the scene audit asks for. Say in your report
+how you applied it.
+
+1. One idea: the future as the twentieth century promised it, all of it working at once. The Cosmic scenes are the
+   Fleet's and the Moon's half of that future: rocket-age craft with fins on their gantries, a lander, pressurised
+   domes and walkways, beacons and hangars of the same World's Fair city that WORLD-D's passed Spire City, Skyway and
+   Gardens show (domes, saucer-topped towers on stalks, monorail pylons, boomerang roofs). Reuse their kit pieces where
+   they fit, so the two halves read as one age.
+2. No median sci-fi: no anonymous greebled megastructures, no glowing panel grids, no generic spaceship hulls. Every
+   structure needs a job a player can guess (a dock, a fuel tower, a crane, a hangar, a landing ring) and a scale cue
+   (a door, a window row, a walkway rail).
+3. The Moon crew's look stays: crystal shards, moon rock and violet for natural ground; the Cosmic void, violet and
+   star white for the sky; mint as the shared signal colour on lights and markings. Keep Basalt Moon (passed) as the
+   reference for ground, rock and light.
+4. The Ringed Giant: the giant planet is the backdrop, not the subject. Put the Fleet's outpost in front (a gantry with
+   a finned rocket, a landing ring, a dome or two), and keep the planet's rings clean, unbroken and consistent with
+   one light direction.
+5. The Nebula Shipyard: a yard where the Fleet's finned ships are built and serviced (slipways, cranes, scaffolds,
+   half-built hulls with visible ribs), not a field of identical parked ships. Vary the ships' sizes and stages of
+   build.
